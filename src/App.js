@@ -5485,6 +5485,7 @@ function ResearchHub() {
         { key: 'lab', label: 'Research/Lab', hash: '/research/lab', match: ['lab'], el: <ResearchPage /> },
         { key: 'intersect', label: 'Intersections', hash: '/research/intersect', match: ['intersect'], el: <IntersectionPage /> },
         { key: 'rsiintraday', label: 'RSI Intraday', hash: '/research/rsiintraday', match: ['rsiintraday'], el: <RsiIntradayPage /> },
+        { key: 'h4', label: 'H4 Short-Horizon', hash: '/research/h4', match: ['h4'], el: <H4StudiesPage /> },
       ]} />
     </div>
   );
@@ -6419,6 +6420,101 @@ function RsiIntradayPage() {
       </div>
 
       {data.note && <p className="subtitle" style={{ marginTop: 8, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
+// ---- H4 Short-Horizon Studies -----------------------------------------------
+// Reads GET /h4-study. Five signal families × bar-based exit ladder over the liquid top-250, held
+// 0-3 days. Every signal bucketed by magnitude (tail-not-average) + split by the stock's daily trend,
+// with the same signal on daily candles as a scale benchmark. Mirrors RsiIntradayPage's rendering.
+const H4_FAMILY_LABEL = {
+  mean_reversion: 'Mean-reversion (snap-back)', momentum: 'Momentum / breakout',
+  event: 'Event-driven (price-based)', structure: 'Trend / structure',
+};
+
+function H4SignalCard({ sig }) {
+  const [open, setOpen] = useState(false);
+  const border = sig.bucket_order || [];
+  const strip = border.map(b => {
+    const rows = sig.by_bucket?.[b] || [];
+    const r = rows.find(x => x.exit === '3b') || rows[rows.length - 1];
+    return { label: b, value: r ? r.avg_pct : null, n: r ? r.trades : null };
+  });
+  return (
+    <div className="darkpool-card">
+      <div className="darkpool-card-head" style={{ cursor: 'pointer' }} onClick={() => setOpen(o => !o)}>
+        <h2>{open ? '▾' : '▸'} {sig.name} <span className="dim" style={{ fontSize: 12 }}>({sig.key})</span></h2>
+      </div>
+      <div style={{ maxWidth: 360 }}><TailStrip buckets={strip} /></div>
+      {open && (
+        <>
+          <h3 style={{ marginTop: 12 }}>Exit ladder by magnitude bucket</h3>
+          {border.filter(b => (sig.by_bucket?.[b] || []).length).map(b => (
+            <RsiBucketTable key={b} bucket={b} rows={sig.by_bucket[b]} />
+          ))}
+          <h3 style={{ marginTop: 12 }}>All entries (no bucket)</h3>
+          <RsiLadderTable rows={sig.all || []} />
+          <h3 style={{ marginTop: 12 }}>Split by daily trend</h3>
+          <div className="dim" style={{ fontSize: 12, marginBottom: 4 }}>Daily up-trend</div>
+          <RsiLadderTable rows={sig.by_dtrend?.up || []} />
+          <div className="dim" style={{ fontSize: 12, margin: '8px 0 4px' }}>Daily down-trend</div>
+          <RsiLadderTable rows={sig.by_dtrend?.dn || []} />
+          <h3 style={{ marginTop: 12 }}>Daily benchmark (same signal, daily bars)</h3>
+          <RsiLadderTable rows={sig.daily || []} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function H4StudiesPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const load = () => { setErr(null); apiFetch('/h4-study').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-study', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-study').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 10000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 Short-Horizon Studies</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading H4 studies...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 Short-Horizon Studies</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running (fetch + backtest)…' : 'Run study'}</button>
+      </div>
+    </div>
+  );
+
+  const fams = data.families || {};
+  const sigs = data.signals || {};
+  const hist = (data.params || {}).history || {};
+  return (
+    <div className="darkpool-page">
+      <h1>H4 Short-Horizon Studies <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle darkpool-muted">
+        5 signal families on the 4-hour bar, held <b>0–3 days</b>, over the liquid top-250 stocks.
+        Every signal is bucketed by magnitude — the edge lives in the tail, not the average.
+        {hist.from ? ` History ${hist.from} → ${hist.to}.` : ''}
+        {(data.params || {}).n_with_data != null ? ` ${data.params.n_with_data} names with 4h data.` : ''}
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Running…' : 'Recompute'}</button>
+      </p>
+      {Object.keys(fams).map(fam => (
+        <div key={fam}>
+          <h2 style={{ marginTop: 18 }}>{H4_FAMILY_LABEL[fam] || fam}</h2>
+          {(fams[fam] || []).map(k => sigs[k] && <H4SignalCard key={k} sig={{ ...sigs[k], key: k }} />)}
+        </div>
+      ))}
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
     </div>
   );
 }
