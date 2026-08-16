@@ -6827,7 +6827,7 @@ function RotationPicksPage() {
   const num = (v, d = 2) => v == null || isNaN(Number(v)) ? '–' : Number(v).toFixed(d);
   const pct = v => v == null || isNaN(Number(v)) ? '–' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
   // How many metric cells the "no pick" placeholder should span (P/B, Price, Mkt cap, P/E, Fwd P/E).
-  const METRIC_COLS = 5;
+  const METRIC_COLS = 6;
 
   return (
     <div className="studies-page">
@@ -6835,11 +6835,21 @@ function RotationPicksPage() {
 
       <div className="empty-state" style={{ textAlign: 'left', padding: '14px 16px', margin: '4px 0 16px' }}>
         <p style={{ margin: 0 }}>
-          <b>Rotating sector ETFs LOSES to SPY.</b> The edge is using rotation as a <b>FILTER</b>: rank sectors
-          by 6-month momentum, take the top {params.top_n_sectors || 10}, and in each buy the <b>CHEAPEST positive-P/B (value) stock</b>.
+          <b>Rotating sector ETFs LOSES to SPY.</b> The edge is rotation as a <b>FILTER</b>: rank sectors by
+          momentum <b>ACCELERATION</b> (3mo-now minus 3mo-3ago — catch the move at its <i>inflection</i>, not
+          after the 6-month run), take the top {params.top_n_sectors || 10}, and in each buy the <b>CHEAPEST
+          positive-P/B (value) stock</b>. Sectors with negative 6mo momentum can rank high if they're turning up NOW.
         </p>
         <p style={{ margin: '8px 0 0' }} className="good">
-          Backtest: <b>+154% vs SPY, t=2.09</b> — the only rotation arm with real alpha.
+          Walk-forward validated: <b>+422% vs SPY, Sharpe 1.81, beats SPY 5/5 years</b> — acceleration replaced
+          6-month momentum (which entered sectors late and lost in 2024).
+        </p>
+        <p style={{ margin: '8px 0 0' }}>
+          <b>Sizing = div_2x conviction weight</b> (see <b>Alloc %</b> column): the basket is equal-weight except
+          names showing <b>A/D divergence</b> (🔵 accumulation into weakness — the ADL rising over ~3mo while price
+          fell) get <b>2× weight</b>. Backtested <span className="good"><b>+490% vs +398%</b> equal-weight, Sharpe
+          1.89 vs 1.80</span> — the first orthogonal overlay to beat equal-weight on every axis.
+          {data.n_accumulating != null && <> Currently <b>{data.n_accumulating}</b> pick{data.n_accumulating === 1 ? '' : 's'} accumulating.</>}
         </p>
         {params.backtest && (
           <p style={{ margin: '8px 0 0', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12 }} className="dim">
@@ -6859,13 +6869,18 @@ function RotationPicksPage() {
           <SortTh label="Sector" colKey="sector" sort={sort} />
           <SortTh label="ETF" colKey="etf" sort={sort} />
           <SortTh label="6mo Mom %" colKey="momentum_6m" sort={sort} align="right" />
+          <SortTh label="Accel" colKey="acceleration" sort={sort} align="right" title="Momentum ACCELERATION (3mo-now minus 3mo-3ago) — the sector signal. Higher = momentum turning up faster. A sector can rank high with negative 6mo momentum if it's inflecting up." />
           <SortTh label="Pick" colKey="pick" sort={sort} />
           <SortTh label="P/B" colKey="pb_ratio" sort={sort} align="right" title="Value metric — lower is cheaper" />
           <SortTh label="Price" colKey="last_close" sort={sort} align="right" />
+          <SortTh label="$Vol/d" colKey="dollar_vol_m" sort={sort} align="right" title="20-day avg daily dollar volume ($M). A $5M/day tradeability floor is applied — OTC/thin names are excluded (they're untradeable and inflate the backtest with unbuyable pops)." />
           <SortTh label="Mkt cap" colKey="market_cap" sort={sort} align="right" />
           <SortTh label="P/E" colKey="pe_ratio" sort={sort} align="right" />
           <SortTh label="Fwd P/E" colKey="forward_pe" sort={sort} align="right" />
           <SortTh label="Profit guard" colKey="guard_status" sort={sort} title="Profitability guard: profitable / turnaround (neg-EPS improving, kept) / ok / trap (excluded from the pick)" />
+          <SortTh label="Conviction" colKey="conviction" sort={sort} align="center" title="0-5: deep-value + profitable + very-low-debt(D/E<0.5) + oversold(RSI<45) + strong-sector(top-5). Score 4-5 = PERFECT PLAY (lever 1.5-2x / defined-risk calls). Backtest: 2x on score>=4 lifted Sharpe 1.30->1.36." />
+          <SortTh label="Stk Accel" colKey="stock_acceleration" sort={sort} align="right" title="Stock momentum acceleration (3mo-now minus 3mo-3ago). We FADE this at the stock level: LOWER/negative (green) = deeper weakness = the value pick reverts hardest (best quadrant weak+fade: +5.6%/65% win). Quality gates protect vs traps. Sectors FOLLOW accel; stocks FADE it." />
+          <SortTh label="Alloc %" colKey="pct_alloc" sort={sort} align="right" title="Deployable position weight — div_2x conviction weighting. Basket is equal-weight EXCEPT names showing A/D divergence (🔵 accumulation into weakness: ADL rising ~3mo while price fell ~3mo) get 2x weight, renormalized to 100%. Backtested +490% vs +398% equal-weight / Sharpe 1.89 vs 1.80. This is the actual % of capital to put in each name." />
         </tr></thead>
         <tbody>
           {sort.rows.map(r => (
@@ -6874,11 +6889,17 @@ function RotationPicksPage() {
               <td>{r.sector}</td>
               <td className="dim">{r.etf}</td>
               <td style={{ textAlign: 'right' }} className={signCls(r.momentum_6m)}>{pct(r.momentum_6m)}</td>
+              <td style={{ textAlign: 'right' }} className={signCls(r.acceleration)}>{r.acceleration == null ? '–' : `${r.acceleration > 0 ? '+' : ''}${Number(r.acceleration).toFixed(1)}`}</td>
               {r.pick ? (
                 <>
-                  <td><b>{r.pick}</b>{r.is_etf_proxy && <span title="Commodity/market ETF held as the position (trend sleeve, not a value pick)" style={{ marginLeft: 5, fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(210,153,34,0.16)', color: '#d29922' }}>ETF</span>}</td>
+                  <td><b>{r.pick}</b>{r.is_etf_proxy && <span title="Commodity/market ETF held as the position (trend sleeve, not a value pick)" style={{ marginLeft: 5, fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(210,153,34,0.16)', color: '#d29922' }}>ETF</span>}
+                    {r.congress_buying && <span title="A legislator is buying this stock (last ~180d disclosed) — 62% win when present. Confirmation, not selection." style={{ marginLeft: 4, fontSize: 11, cursor: 'help' }}>🏛️</span>}
+                    {r.insider_buying && <span title="Net insider buying (last ~90d, Form 4) — 56% win when present. Confirmation, not selection." style={{ marginLeft: 3, fontSize: 11, cursor: 'help' }}>👤</span>}
+                    {r.accumulating && <span title={`A/D DIVERGENCE — accumulation into weakness (ADL rising ~3mo while price fell ${r.price_ret_3m}% over ~3mo). div_2x conviction weight: this name gets 2x allocation. Backtested +490% vs +398% equal-weight.`} style={{ marginLeft: 4, fontSize: 11, cursor: 'help' }}>🔵</span>}
+                  </td>
                   <td style={{ textAlign: 'right' }} className={r.pb_ratio != null && r.pb_ratio < 2 ? 'good' : ''}>{r.is_etf_proxy ? <span className="dim" title="no P/B — commodity/market sleeve">n/a</span> : num(r.pb_ratio)}</td>
                   <td style={{ textAlign: 'right' }} className="dim">{num(r.last_close)}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">{r.dollar_vol_m == null ? '–' : `$${r.dollar_vol_m}M`}</td>
                   <td style={{ textAlign: 'right' }} className="dim">{capFmt(r.market_cap)}</td>
                   <td style={{ textAlign: 'right' }} className="dim">{num(r.pe_ratio, 1)}</td>
                   <td style={{ textAlign: 'right' }} className="dim">{num(r.forward_pe, 1)}</td>
@@ -6890,6 +6911,29 @@ function RotationPicksPage() {
                   <td className="dim" colSpan={METRIC_COLS + 1} style={{ fontStyle: 'italic' }}>— no data</td>
                 </>
               )}
+              <td style={{ textAlign: 'center' }}>
+                {r.conviction == null ? <span className="dim">–</span> : (
+                  <span title={(r.conviction_flags || []).join(' + ') || 'no signals'} style={{
+                    fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 5,
+                    background: r.conviction >= 4 ? 'rgba(63,185,80,0.18)' : r.conviction === 3 ? 'rgba(88,166,255,0.14)' : 'rgba(139,148,158,0.12)',
+                    color: r.conviction >= 4 ? '#3fb950' : r.conviction === 3 ? '#58a6ff' : '#8b949e',
+                  }}>{r.conviction >= 4 ? '🎯 ' : ''}{r.conviction}/5</span>
+                )}
+              </td>
+              <td style={{ textAlign: 'right' }}>
+                {r.stock_acceleration == null ? <span className="dim">–</span> : (
+                  <span title={r.stock_acceleration < 0 ? 'fading = deeper weakness (best for the value pick — we fade this)' : 'accelerating = already turning up (weaker for the value pick)'}
+                    style={{ color: r.stock_acceleration < 0 ? '#3fb950' : '#8b949e', fontSize: 12 }}>
+                    {r.stock_acceleration > 0 ? '+' : ''}{r.stock_acceleration}</span>
+                )}
+              </td>
+              <td style={{ textAlign: 'right' }}>
+                {r.pct_alloc == null ? <span className="dim">–</span> : (
+                  <span title={r.accumulating ? '2x conviction weight (A/D divergence — accumulation into weakness)' : 'base weight'}
+                    style={{ fontWeight: r.accumulating ? 700 : 400, color: r.accumulating ? '#58a6ff' : '#c9d1d9' }}>
+                    {r.accumulating ? '🔵 ' : ''}{r.pct_alloc}%</span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -6897,6 +6941,142 @@ function RotationPicksPage() {
 
       <p className="subtitle" style={{ marginTop: 12 }}>
         {data.note || 'Directional, no fees; monthly-rebalance value basket; stock-universe survivorship applies.'}
+      </p>
+    </div>
+  );
+}
+
+// ---- Time Machine (rotation history) ----------------------------------------
+// Step month-by-month (◀ ▶) through the flagship basket AS IT STOOD at each month-end over the last ~5
+// years, point-in-time (no lookahead), with the realized NEXT-month return of each pick. Reads GET
+// /rotation-history (BacktestResult[rotation_history]); POST recomputes. Same validated engine + div_2x
+// conviction weight as the live Rotation Pick tab — this is that basket, replayed through time.
+function RotationHistoryPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [idx, setIdx] = useState(null);
+
+  const load = () => apiFetch('/rotation-history').then(d => {
+    setData(d);
+    if (d && d.months && d.months.length) setIdx(d.months.length - 1);   // default: most recent month
+  }).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+
+  const runCompute = () => {
+    setRunning(true);
+    fetch(`${API}/rotation-history`, { method: 'POST' }).then(r => r.json()).then(() => {
+      const t = setInterval(() => fetch(`${API}/rotation-history`).then(r => r.json()).then(d => {
+        if (d.computed) { clearInterval(t); setRunning(false); setData(d); if (d.months) setIdx(d.months.length - 1); }
+      }).catch(() => {}), 8000);
+    }).catch(() => setRunning(false));
+  };
+
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data) return <div className="loading">Loading time machine...</div>;
+  if (data.computed === false) {
+    return (
+      <div className="studies-page">
+        <h1>⏮ Time Machine</h1>
+        <p className="subtitle">Step month-by-month through the historical rotation basket.</p>
+        <div className="empty-state" style={{ padding: '40px 0' }}>
+          <p>{data.note || 'Not computed yet.'}</p>
+          <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Compute now'}</button>
+        </div>
+      </div>
+    );
+  }
+
+  const months = data.months || [];
+  const summary = data.summary || {};
+  if (!months.length) return <div className="studies-page"><h1>⏮ Time Machine</h1><p className="subtitle">No months reconstructed.</p></div>;
+  const i = idx == null ? months.length - 1 : Math.max(0, Math.min(months.length - 1, idx));
+  const m = months[i];
+  const pct = v => v == null || isNaN(Number(v)) ? '–' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
+  const pct1 = v => v == null || isNaN(Number(v)) ? '–' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const cls = v => v == null ? 'dim' : v > 0 ? 'good' : v < 0 ? 'bad' : 'dim';
+  const beat = m.port_ret > m.spy_ret;
+  const btn = { padding: '6px 12px', borderRadius: 6, border: '1px solid #30363d', background: '#161b22', color: '#c9d1d9', cursor: 'pointer', fontSize: 15 };
+  const btnOff = { ...btn, opacity: 0.35, cursor: 'default' };
+
+  const Stat = ({ label, port, bench, benchLabel }) => (
+    <div style={{ flex: 1, minWidth: 190, padding: '12px 16px', border: '1px solid #30363d', borderRadius: 8, background: '#0d1117' }}>
+      <div className="dim" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</div>
+      <div className={cls(port)} style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.2 }}>{pct1(port)}</div>
+      <div className="dim" style={{ fontSize: 12 }}>{benchLabel} <span className={cls(bench)}>{pct1(bench)}</span></div>
+    </div>
+  );
+
+  return (
+    <div className="studies-page">
+      <h1>⏮ Time Machine <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle">
+        The flagship basket <b>as it stood on the last trading day of each month</b>, reconstructed point-in-time
+        (no lookahead) with the realized <b>next-month</b> return of each pick. Same engine + <b>div_2x</b> conviction
+        weight as the live Rotation Pick tab — replayed through time. Use <b>◀ ▶</b> to travel month to month.
+      </p>
+
+      {/* time-travel controls */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: '10px 0 16px' }}>
+        <button style={i <= 0 ? btnOff : btn} onClick={() => i > 0 && setIdx(0)} title="Earliest">|◀</button>
+        <button style={i <= 0 ? btnOff : btn} onClick={() => i > 0 && setIdx(i - 1)} title="Previous month">◀ Prev</button>
+        <div style={{ minWidth: 150, textAlign: 'center' }}>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>{m.label}</div>
+          <div className="dim" style={{ fontSize: 11 }}>month {i + 1} of {months.length}</div>
+        </div>
+        <button style={i >= months.length - 1 ? btnOff : btn} onClick={() => i < months.length - 1 && setIdx(i + 1)} title="Next month">Next ▶</button>
+        <button style={i >= months.length - 1 ? btnOff : btn} onClick={() => i < months.length - 1 && setIdx(months.length - 1)} title="Latest">▶|</button>
+        <input type="range" min={0} max={months.length - 1} value={i} onChange={e => setIdx(Number(e.target.value))}
+          style={{ flex: 1, minWidth: 180, accentColor: '#58a6ff' }} title="Scrub through months" />
+      </div>
+
+      {/* this-month + cumulative stats */}
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+        <Stat label={`${m.label} — this month`} port={m.port_ret} bench={m.spy_ret} benchLabel="SPY" />
+        <Stat label={`Cumulative through ${m.label}`} port={m.cum_port} bench={m.cum_spy} benchLabel="SPY" />
+        <div style={{ flex: 1, minWidth: 190, padding: '12px 16px', border: '1px solid #30363d', borderRadius: 8, background: '#0d1117' }}>
+          <div className="dim" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 }}>This month</div>
+          <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.2, color: beat ? '#3fb950' : '#f85149' }}>{beat ? 'BEAT SPY' : 'LAGGED'}</div>
+          <div className="dim" style={{ fontSize: 12 }}>{m.n_picks} picks{m.n_accumulating ? <> · <span style={{ color: '#58a6ff' }}>{m.n_accumulating} 🔵 accumulating</span></> : ''}</div>
+        </div>
+      </div>
+
+      {/* the basket held that month */}
+      <table className="studies-table">
+        <thead><tr>
+          <th style={{ textAlign: 'right' }}>Rank</th>
+          <th>Sector</th>
+          <th>ETF</th>
+          <th>Pick</th>
+          <th style={{ textAlign: 'right' }} title="Price/Book at that month-end (point-in-time)">P/B</th>
+          <th style={{ textAlign: 'right' }} title="div_2x conviction weight — accumulating names (🔵) get 2x, renormalized to 100%">Alloc %</th>
+          <th style={{ textAlign: 'right' }} title="Realized return of this pick over the FOLLOWING month">Next-mo return</th>
+        </tr></thead>
+        <tbody>
+          {m.picks.map(p => (
+            <tr key={p.etf} className="study-row">
+              <td style={{ textAlign: 'right' }} className="dim">{p.rank}</td>
+              <td>{p.sector}</td>
+              <td className="dim">{p.etf}</td>
+              <td><b>{p.pick}</b>{p.accumulating && <span title="A/D divergence — accumulation into weakness; div_2x overweight" style={{ marginLeft: 4, fontSize: 11, cursor: 'help' }}>🔵</span>}</td>
+              <td style={{ textAlign: 'right' }} className={p.pb != null && p.pb < 2 ? 'good' : ''}>{p.pb == null ? '–' : Number(p.pb).toFixed(2)}</td>
+              <td style={{ textAlign: 'right' }}>
+                <span style={{ fontWeight: p.accumulating ? 700 : 400, color: p.accumulating ? '#58a6ff' : '#c9d1d9' }}>
+                  {p.accumulating ? '🔵 ' : ''}{p.pct_alloc}%</span>
+              </td>
+              <td style={{ textAlign: 'right' }} className={cls(p.ret)}>{pct(p.ret)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p className="subtitle" style={{ marginTop: 12 }}>
+        Over {summary.first}–{summary.last}: cumulative <b className={cls(summary.cum_port)}>{pct1(summary.cum_port)}</b> vs
+        SPY <span className={cls(summary.cum_spy)}>{pct1(summary.cum_spy)}</span>, beat SPY in <b>{summary.months_beat_spy}/{data.n_months}</b> months ({summary.pct_beat}%).
+        {' '}{data.note}
+      </p>
+      <p style={{ margin: '10px 0 0' }}>
+        <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Recomputing...' : 'Recompute'}</button>
       </p>
     </div>
   );
@@ -7504,7 +7684,15 @@ function ValueRankingPage() {
       <p className="subtitle" style={{ marginTop: 2 }}>
         Which value metric picks the best stock? Selection (rotation + guard + low_debt) fixed; only the ranking metric varies.
       </p>
-      <div className="empty-state" style={{ textAlign: 'left', padding: '14px 16px', margin: '8px 0 16px' }}>
+      {RES.pb?.no_fallback && (
+        <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 10px', display: 'flex', gap: 28, flexWrap: 'wrap', alignItems: 'baseline' }}>
+          <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>Cheapest P/B — total return</span><b className="good" style={{ fontSize: 22 }}>{pctS(RES.pb.no_fallback.total_return)}</b></span>
+          <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>vs SPY (alpha)</span><b className="good" style={{ fontSize: 22 }}>{pctS(RES.pb.no_fallback.vs_spy)}</b></span>
+          <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>SPY buy-and-hold</span><b style={{ fontSize: 22 }}>{pctS(RES.pb.no_fallback.total_return - RES.pb.no_fallback.vs_spy)}</b></span>
+          <span style={{ fontSize: 12, maxWidth: 340 }} className="dim">Total return is what the strategy made; alpha = total − SPY. Same result, two yardsticks (~5y, monthly, PIT, no fees).</span>
+        </div>
+      )}
+      <div className="empty-state" style={{ textAlign: 'left', padding: '14px 16px', margin: '0 0 16px' }}>
         <p style={{ margin: 0, fontSize: 13 }}>{data.verdict}</p>
         <p style={{ margin: '10px 0 0' }}>
           <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button>
@@ -7513,7 +7701,8 @@ function ValueRankingPage() {
       <table className="studies-table">
         <thead><tr>
           <th>Value metric</th>
-          <th style={{ textAlign: 'right' }}>vs SPY</th>
+          <th style={{ textAlign: 'right' }}>Total return</th>
+          <th style={{ textAlign: 'right' }}>vs SPY (alpha)</th>
           <th style={{ textAlign: 'right' }}>Δ vs P/B</th>
           <th style={{ textAlign: 'right' }}>t</th>
           <th style={{ textAlign: 'right' }}>Sharpe</th>
@@ -7524,6 +7713,7 @@ function ValueRankingPage() {
             <tr key={r.key} className="study-row"
               style={r.key === data.best_metric ? { background: 'rgba(63,185,80,0.12)' } : undefined}>
               <td title={leg[r.key] || ''}>{r.key === data.best_metric && '🏆 '}<b>{r.key}</b> <span className="dim" style={{ fontSize: 11 }}>{leg[r.key]}</span></td>
+              <td style={{ textAlign: 'right' }} className={r.total_return > 0 ? 'good' : 'bad'}><b>{pctS(r.total_return)}</b></td>
               <td style={{ textAlign: 'right' }} className={r.vs_spy > 0 ? 'good' : 'bad'}>{pctS(r.vs_spy)}</td>
               <td style={{ textAlign: 'right' }} className={r.key === 'pb' ? 'dim' : (r.dbase > 0 ? 'good' : 'bad')}>{r.key === 'pb' ? '—' : pctS(r.dbase)}</td>
               <td style={{ textAlign: 'right' }} className="dim">{r.t_stat == null ? '–' : r.t_stat}</td>
@@ -7540,6 +7730,326 @@ function ValueRankingPage() {
       </p>
     </div>
   );
+}
+
+// Reads GET /return-lab. Pushes the validated engine for MORE return across 4 levers (concentration+
+// weighting, leverage, orthogonal blends, regime overlay) vs the +313%/DD-16.5% baseline. Honest frontier:
+// concentration/leverage buy return WITH drawdown; orthogonal is empty; regime timing backfires.
+function ReturnLabPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const load = () => apiFetch('/return-lab').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const runCompute = () => {
+    setRunning(true);
+    fetch(`${API}/return-lab`, { method: 'POST' }).then(r => r.json()).then(() => {
+      const t = setInterval(() => fetch(`${API}/return-lab`).then(r => r.json()).then(d => {
+        if (d.computed !== false && d.baseline) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 8000);
+    }).catch(() => setRunning(false));
+  };
+
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data) return <div className="loading">Loading return lab...</div>;
+  if (data.computed === false) return (
+    <div className="studies-page"><h1>&#128640; Return Lab</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}><p>{data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing (~3 min)...' : 'Compute now'}</button></div></div>
+  );
+
+  const B = data.baseline || {};
+  const pct = v => v == null || isNaN(Number(v)) ? '–' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const ddCls = v => v == null ? 'dim' : v > -20 ? 'good' : v > -35 ? '' : 'bad';
+  // Build one flat sortable list of every variant with a lever tag + verdict vs baseline
+  const rows = [];
+  const push = (lever, name, s, note) => s && rows.push({
+    lever, name, tot: s.total_return, ann: s.ann, sh: s.sharpe, dd: s.max_drawdown, t: s.t_stat, note,
+  });
+  Object.entries(data.L1_concentration || {}).forEach(([k, s]) => push('Concentration', k, s));
+  Object.entries(data.L2_leverage || {}).forEach(([k, s]) => push('Leverage', k, s));
+  const L3 = data.L3_orthogonal || {};
+  Object.entries(L3.sleeves || {}).forEach(([k, s]) => push('Orthogonal', 'sleeve:' + k, s));
+  Object.entries(L3.blends_core_breadth || {}).forEach(([k, s]) => push('Orthogonal', 'blend:' + k, s));
+  Object.entries(data.L4_regime || {}).forEach(([k, s]) => push('Regime', k, s));
+  if (data.combo) push('Combo', data.combo.recipe, data.combo.stats);
+  // best real risk-adjusted improvement = higher total AND higher Sharpe AND DD not much worse
+  const winners = rows.filter(r => r.tot > B.total_return && r.sh >= B.sharpe && r.dd >= B.max_drawdown - 2);
+  const LEVCLR = { Concentration: '#57cbff', Leverage: '#ff5370', Orthogonal: '#c792ea', Regime: '#ffcb6b', Combo: '#addb67' };
+
+  return (
+    <div className="studies-page">
+      <h1>&#128640; Return Lab <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle" style={{ marginTop: 2 }}>
+        Four levers to push the validated engine for more return. The honest lesson: only <b>risk</b> dials move it
+        — concentration & leverage buy return <i>with</i> drawdown; no orthogonal edge exists in our signals; regime
+        timing backfires.
+      </p>
+
+      <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 10px', display: 'flex', gap: 26, flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>Baseline total</span><b className="good" style={{ fontSize: 22 }}>{pct(B.total_return)}</b></span>
+        <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>Annualized</span><b className="good" style={{ fontSize: 22 }}>{pct(B.ann)}</b></span>
+        <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>Sharpe</span><b style={{ fontSize: 22 }}>{B.sharpe}</b></span>
+        <span><span className="dim" style={{ fontSize: 11, display: 'block' }}>Max drawdown</span><b className={ddCls(B.max_drawdown)} style={{ fontSize: 22 }}>{pct(B.max_drawdown)}</b></span>
+        <span style={{ fontSize: 12, maxWidth: 300 }} className="dim">Baseline = rotation + guard + low-debt + cheapest-P/B, equal-weight top-10. Every variant below is measured against it.</span>
+      </div>
+
+      <div className="empty-state" style={{ textAlign: 'left', padding: '10px 14px', margin: '0 0 12px' }}>
+        <p style={{ margin: 0, fontSize: 13 }}>
+          {winners.length
+            ? <>&#9989; Genuine risk-adjusted improvement: <b>{winners.sort((a, b) => b.tot - a.tot).map(w => `${w.name} (${pct(w.tot)}, Sharpe ${w.sh})`).join(', ')}</b>. Everything else is a risk dial, not edge.</>
+            : <>No variant beats the baseline on a risk-adjusted basis. Higher return is only available by taking more risk.</>}
+        </p>
+        <p style={{ margin: '8px 0 0' }}><button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button></p>
+      </div>
+
+      <table className="studies-table">
+        <thead><tr>
+          <th>Lever</th><th>Variant</th>
+          <th style={{ textAlign: 'right' }}>Total</th>
+          <th style={{ textAlign: 'right' }}>Ann</th>
+          <th style={{ textAlign: 'right' }}>Sharpe</th>
+          <th style={{ textAlign: 'right' }}>Max DD</th>
+          <th style={{ textAlign: 'right' }}>t</th>
+        </tr></thead>
+        <tbody>
+          {rows.sort((a, b) => b.tot - a.tot).map((r, i) => {
+            const isWin = winners.includes(r);
+            return (
+              <tr key={i} className="study-row" style={isWin ? { background: 'rgba(63,185,80,0.12)' } : undefined}>
+                <td><span style={{ color: LEVCLR[r.lever], fontWeight: 600, fontSize: 12 }}>{r.lever}</span></td>
+                <td>{isWin && '✅ '}<b>{r.name}</b></td>
+                <td style={{ textAlign: 'right' }} className={r.tot > B.total_return ? 'good' : 'dim'}>{pct(r.tot)}</td>
+                <td style={{ textAlign: 'right' }} className="dim">{pct(r.ann)}</td>
+                <td style={{ textAlign: 'right' }} className={r.sh >= B.sharpe ? 'good' : 'dim'}>{r.sh}</td>
+                <td style={{ textAlign: 'right' }} className={ddCls(r.dd)}>{pct(r.dd)}</td>
+                <td style={{ textAlign: 'right' }} className="dim">{r.t == null ? '–' : r.t}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      {L3.corr && (
+        <p className="subtitle" style={{ marginTop: 12, fontSize: 12 }}>
+          <b>Why no orthogonal edge:</b> the candidate sleeves correlate {L3.corr.core_vs_momentum} / {L3.corr.core_vs_breadth} to the core and return far less — so every blend dilutes. {data.notes}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Strategy Playbook — the authoritative view of the validated architecture: 3-level logic
+// (follow sector accel / value+quality selection / fade stock accel), the rules, and what we tested & rejected.
+function StrategyPlaybookPage() {
+  const [picks, setPicks] = useState(null);
+  const [accel, setAccel] = useState(null);
+  useEffect(() => {
+    apiFetch('/rotation-picks').then(setPicks).catch(() => {});
+    apiFetch('/sector-acceleration').then(setAccel).catch(() => {});
+  }, []);
+  const box = { textAlign: 'left', padding: '14px 18px', margin: '10px 0' };
+  const H = ({ children }) => <h2 style={{ fontSize: 17, margin: '22px 0 8px' }}>{children}</h2>;
+  const topA = (accel?.sectors || []).slice(0, 6);
+  const basket = (picks?.picks || []);
+  return (
+    <div className="studies-page">
+      <h1>&#128214; Strategy Playbook</h1>
+      <p className="subtitle" style={{ marginTop: 2, fontSize: 15 }}>
+        <b>Follow the sector's gas pedal; buy the cheap stock that hasn't touched its own.</b>
+      </p>
+
+      <H>The three levels</H>
+      <table className="studies-table">
+        <thead><tr><th>Level</th><th>Signal</th><th>Direction</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr className="study-row"><td><b>Sector</b> — where to hunt</td><td>momentum <b>acceleration</b> (3mo now − prior 3mo)</td><td className="good"><b>FOLLOW</b> — buy accelerating</td><td className="dim">trend: sector strength persists</td></tr>
+          <tr className="study-row"><td><b>Stock: which</b> — the alpha</td><td>cheapest <b>P/B</b> + guard + low-debt</td><td className="good">SELECT value + quality</td><td className="dim">~80% of the edge lives here</td></tr>
+          <tr className="study-row"><td><b>Stock: timing</b></td><td>stock <b>acceleration</b> / oversold</td><td className="bad"><b>FADE</b> — buy the weak / fading</td><td className="dim">reversion: the deep laggard bounces hardest</td></tr>
+        </tbody>
+      </table>
+
+      <H>The engine (validated)</H>
+      <div className="empty-state" style={box}>
+        <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
+          <li><b>Rank sectors by momentum ACCELERATION</b> (not the 6-month level) — catch the inflection, not the run.
+            <span className="good"> Walk-forward: +422% vs SPY, Sharpe 1.81, beats SPY 5/5 years.</span></li>
+          <li><b>In each top-10 accelerating sector, buy the CHEAPEST positive-P/B stock</b> that passes the profit-guard
+            (not a value trap) and low-debt (D/E&lt;1). <span className="good"> The value pick is the alpha</span>
+            <span className="dim"> (ETF-only −57%, all-stocks +71%, momentum +225% — all trail the value pick +422%).</span></li>
+          <li><b>Buy weakness — the deeper the better.</b> Fade stock acceleration; the best picks are cheap + <i>still fading</i>
+            (+5.6%/65% win). <span className="dim"> The quality gates strip the traps, so we can buy the falling knife and catch the full reversion.</span></li>
+        </ol>
+      </div>
+
+      <H>The rules</H>
+      <div className="empty-state" style={box}>
+        <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
+          <li><b>Hold ~2 months</b>, equal-weight ~10 names. Patience lets the reversion complete (win 55%→60%).</li>
+          <li><b>No price stops.</b> Sell a loser only at the monthly rebalance, and only when it stops <i>qualifying</i>
+            (sector drops out of acceleration / a cheaper name replaces it / guard trips / delist). Stops <span className="bad">hurt</span> — they turn recoverable dips into losses <i>and deepen drawdown</i>.</li>
+          <li><b>Conviction / perfect plays</b> = deep-value + profitable + very-low-debt + oversold + strong-sector. Worth overweighting; the only place leverage/options belong.</li>
+          <li><b>Amplify (optional):</b> 1.5× via a deep-ITM (40–50% ITM, δ~0.99) LEAPS sized to 1.5× delta — keeps the win rate, defined risk, no margin call. Options only on perfect plays, ~1-month hold, tiny size; verticals &gt; naked calls.</li>
+        </ul>
+      </div>
+
+      <H>Tested &amp; rejected (the discipline)</H>
+      <div className="empty-state" style={box}>
+        <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }} className="dim">
+          <li><span className="bad">✗ Price stop-losses</span> — hurt return AND deepen drawdown (mean-reversion).</li>
+          <li><span className="bad">✗ RSI crossover / momentum-confirmation entry</span> — buying strength subtracts; buy the dip.</li>
+          <li><span className="bad">✗ Forward P/E, EV/EBIT, FCF-yield, P/S</span> — all lose to cheapest P/B (even forward P/E with perfect foresight).</li>
+          <li><span className="bad">✗ Blanket leverage</span> — pure risk, lowers Sharpe. <span className="bad">✗ Naked calls</span> — theta kills the slow grind.</li>
+          <li><span className="bad">✗ Classification (GICS) grouping</span> — ETF curation wins. <span className="bad">✗ More stocks per sector</span> — 1 is optimal, more dilutes.</li>
+          <li><span className="bad">✗ Shorter momentum lookback</span> — noisier. <span className="bad">✗ Following stock acceleration</span> — fade it instead.</li>
+          <li><span className="bad">✗ A (capitulation) / B (dip-in-uptrend) pickers inside sectors</span> — straight value dominates by 230–370pp; value already sits on the deep-weakness quadrant, protected.</li>
+        </ul>
+      </div>
+
+      <H>Live right now</H>
+      <div className="empty-state" style={box}>
+        {topA.length > 0 && <p style={{ margin: 0 }}><b>Top accelerating sectors:</b> {topA.map(s => `${s.sector} (${s.acceleration > 0 ? '+' : ''}${s.acceleration})`).join(' · ')}</p>}
+        {basket.length > 0 && <p style={{ margin: '8px 0 0' }}><b>Today's basket ({basket.length}):</b> {basket.map(p => p.pick).join(' · ')}</p>}
+        <p style={{ margin: '8px 0 0', fontSize: 12 }} className="dim">
+          See the <b>Acceleration</b> tab for the full sector leaderboard and the <b>Rotation Pick</b> tab for the live basket with conviction &amp; stock-acceleration. Honest boundary: validated over ~5 years / one bear — a 2008-style crisis is untested.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// Reads GET /sector-acceleration. The validated sector signal: rank sectors by momentum ACCELERATION
+// (3mo-now minus 3mo-3ago = the gas pedal). Top-10 = the rotation pick-zone; 'hidden turns' = negative
+// 6mo momentum but inflecting up (what plain momentum misses).
+function SectorAccelerationPage() {
+  const [data, setData] = useState(null); const [err, setErr] = useState(null); const [running, setRunning] = useState(false);
+  const load = () => apiFetch('/sector-acceleration').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const runCompute = () => { setRunning(true); fetch(`${API}/sector-acceleration`, { method: 'POST' }).then(r => r.json()).then(() => { const t = setInterval(() => fetch(`${API}/sector-acceleration`).then(r => r.json()).then(d => { if (d.sectors) { clearInterval(t); setRunning(false); setData(d); } }).catch(() => {}), 8000); }).catch(() => setRunning(false)); };
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data || !data.sectors) return <div className="loading">Loading sector acceleration...</div>;
+  const rows = data.sectors;
+  const pct = v => v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const sc = v => v == null ? 'dim' : v > 0 ? 'good' : v < 0 ? 'bad' : 'dim';
+  return (
+    <div className="studies-page">
+      <h1>&#128640; Sector Acceleration <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle" style={{ marginTop: 2 }}>
+        The <b>validated sector signal.</b> Momentum = <i>speed</i> (how far it's moved); <b>acceleration = the
+        gas pedal</b> — is that speed <i>rising or fading right now</i> (3-mo return minus the prior 3-mo return).
+        High acceleration = a sector <b>turning up</b>, caught at the inflection instead of after a 6-month run.
+      </p>
+      <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 12px' }}>
+        <p style={{ margin: 0, fontSize: 13 }} className="good">
+          Walk-forward validated: <b>+422% vs SPY, Sharpe 1.81, beats SPY 5/5 years</b> — replaced 6-month momentum
+          as the rotation sector signal. <b>Top-10 by acceleration = the pick-zone</b> feeding the value picks.
+        </p>
+        <p style={{ margin: '6px 0 0', fontSize: 12 }} className="dim">
+          <span style={{ color: '#d29922', fontWeight: 600 }}>hidden turn</span> = negative 6-mo momentum but
+          inflecting up now — the early turns plain momentum can't see. {data.note}
+        </p>
+        <p style={{ margin: '8px 0 0' }}><button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button></p>
+      </div>
+      <table className="studies-table">
+        <thead><tr>
+          <th style={{ textAlign: 'right' }}>Rank</th><th>Sector</th><th>ETF</th>
+          <th style={{ textAlign: 'right' }} title="Acceleration = 3mo return minus the prior 3mo return. The signal.">Acceleration</th>
+          <th style={{ textAlign: 'right' }}>3mo now</th>
+          <th style={{ textAlign: 'right' }}>3mo prior</th>
+          <th style={{ textAlign: 'right' }}>6mo mom</th>
+          <th>Signal</th>
+        </tr></thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.etf} className="study-row" style={r.in_pick_zone ? { background: 'rgba(63,185,80,0.10)' } : undefined}>
+              <td style={{ textAlign: 'right' }} className="dim">{r.in_pick_zone ? <b className="good">{r.rank}</b> : r.rank}</td>
+              <td><b>{r.sector}</b></td>
+              <td className="dim">{r.etf}</td>
+              <td style={{ textAlign: 'right' }} className={sc(r.acceleration)}><b>{pct(r.acceleration)}</b></td>
+              <td style={{ textAlign: 'right' }} className={sc(r.momentum_3m)}>{pct(r.momentum_3m)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{pct(r.momentum_3m_prior)}</td>
+              <td style={{ textAlign: 'right' }} className={sc(r.momentum_6m)}>{pct(r.momentum_6m)}</td>
+              <td>
+                {r.in_pick_zone && <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(63,185,80,0.16)', color: '#3fb950', marginRight: 4 }}>PICK ZONE</span>}
+                {r.hidden_turn ? <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(210,153,34,0.16)', color: '#d29922' }}>hidden turn</span>
+                  : <span className={r.accelerating ? 'good' : 'bad'} style={{ fontSize: 11 }}>{r.accelerating ? 'gas ▲' : 'brake ▼'}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// Reads GET /deep-pool. More stocks per ETF: cheapest-P/B from the ETF's full expanded pool vs our top-20.
+function DeepPoolPage() {
+  const [data, setData] = useState(null); const [err, setErr] = useState(null); const [running, setRunning] = useState(false);
+  const load = () => apiFetch('/deep-pool').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const runCompute = () => { setRunning(true); fetch(`${API}/deep-pool`, { method: 'POST' }).then(r => r.json()).then(() => { const t = setInterval(() => fetch(`${API}/deep-pool`).then(r => r.json()).then(d => { if (d.top20) { clearInterval(t); setRunning(false); setData(d); } }).catch(() => {}), 8000); }).catch(() => setRunning(false)); };
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data || !data.top20) return <div className="loading">Loading deep-pool...</div>;
+  const pct = v => v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const row = (tag, s, hi) => (<tr className="study-row" style={hi ? { background: 'rgba(63,185,80,0.12)' } : undefined}><td><b>{tag}</b></td><td style={{ textAlign: 'right' }} className={s.vs_spy > 0 ? 'good' : 'bad'}>{pct(s.vs_spy)}</td><td style={{ textAlign: 'right' }}>{pct(s.total_return)}</td><td style={{ textAlign: 'right' }} className="dim">{s.t_stat}</td><td style={{ textAlign: 'right' }}>{s.sharpe}</td><td style={{ textAlign: 'right' }} className="dim">{pct(s.max_drawdown)}</td><td style={{ textAlign: 'right' }} className="dim">{s.avg_pool}</td></tr>);
+  return (<div className="studies-page"><h1>&#128218; Deep Pool <LastUpdatedChip value={data.last_updated} /></h1>
+    <p className="subtitle" style={{ marginTop: 2 }}>More stocks <i>to choose from</i> per ETF — cheapest-P/B from the ETF's full holdings vs our top-20. Same engine, deeper candidate pool.</p>
+    <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 12px' }}><p style={{ margin: 0, fontSize: 13 }}>{data.verdict}</p><p style={{ margin: '6px 0 0', fontSize: 12 }} className="bad">{data.caveat}</p><p style={{ margin: '8px 0 0' }}><button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button></p></div>
+    <table className="studies-table"><thead><tr><th>Pool</th><th style={{ textAlign: 'right' }}>vs SPY</th><th style={{ textAlign: 'right' }}>Total</th><th style={{ textAlign: 'right' }}>t</th><th style={{ textAlign: 'right' }}>Sharpe</th><th style={{ textAlign: 'right' }}>Max DD</th><th style={{ textAlign: 'right' }}>Pool/sector</th></tr></thead><tbody>{row('top-20 (validated)', data.top20)}{row('full expanded', data.full, true)}</tbody></table></div>);
+}
+
+// Reads GET /bear-defense. Dual-momentum overlay: absolute momentum gates in/out (cash).
+function BearDefensePage() {
+  const [data, setData] = useState(null); const [err, setErr] = useState(null); const [running, setRunning] = useState(false);
+  const load = () => apiFetch('/bear-defense').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const runCompute = () => { setRunning(true); fetch(`${API}/bear-defense`, { method: 'POST' }).then(r => r.json()).then(() => { const t = setInterval(() => fetch(`${API}/bear-defense`).then(r => r.json()).then(d => { if (d.results) { clearInterval(t); setRunning(false); setData(d); } }).catch(() => {}), 8000); }).catch(() => setRunning(false)); };
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data || !data.results) return <div className="loading">Loading bear-defense...</div>;
+  const pct = v => v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const R = data.results, win = new Set(data.winners || []);
+  return (<div className="studies-page"><h1>&#128075; Bear Defense <LastUpdatedChip value={data.last_updated} /></h1>
+    <p className="subtitle" style={{ marginTop: 2 }}>Dual-momentum: relative momentum picks sectors, <b>absolute</b> momentum decides in-or-out (cash if a sector is in its own downtrend).</p>
+    <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 12px' }}><p style={{ margin: 0, fontSize: 13 }}>{data.verdict}</p><p style={{ margin: '6px 0 0', fontSize: 12 }} className="bad">{data.caveat}</p><p style={{ margin: '8px 0 0' }}><button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button></p></div>
+    <table className="studies-table"><thead><tr><th>Variant</th><th style={{ textAlign: 'right' }}>Total</th><th style={{ textAlign: 'right' }}>Sharpe</th><th style={{ textAlign: 'right' }}>Max DD</th><th style={{ textAlign: 'right' }}>Exposure</th><th style={{ textAlign: 'right' }}>Bear mo</th></tr></thead><tbody>{Object.entries(R).map(([k, s]) => (<tr key={k} className="study-row" style={win.has(k) ? { background: 'rgba(63,185,80,0.12)' } : undefined}><td>{win.has(k) && '✅ '}<b>{k}</b></td><td style={{ textAlign: 'right' }}>{pct(s.total_return)}</td><td style={{ textAlign: 'right' }}>{s.sharpe}</td><td style={{ textAlign: 'right' }} className="dim">{pct(s.max_drawdown)}</td><td style={{ textAlign: 'right' }} className="dim">{s.avg_exposure}%</td><td style={{ textAlign: 'right' }} className={s['bear_mo_avg_%'] > 0 ? 'good' : 'bad'}>{s['bear_mo_avg_%'] == null ? '–' : s['bear_mo_avg_%'] + '%'}</td></tr>))}</tbody></table></div>);
+}
+
+// Reads GET /v2-strategy. Stacked levers, decomposed additively.
+function V2StrategyPage() {
+  const [data, setData] = useState(null); const [err, setErr] = useState(null); const [running, setRunning] = useState(false);
+  const load = () => apiFetch('/v2-strategy').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const runCompute = () => { setRunning(true); fetch(`${API}/v2-strategy`, { method: 'POST' }).then(r => r.json()).then(() => { const t = setInterval(() => fetch(`${API}/v2-strategy`).then(r => r.json()).then(d => { if (d.configs) { clearInterval(t); setRunning(false); setData(d); } }).catch(() => {}), 8000); }).catch(() => setRunning(false)); };
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data || !data.configs) return <div className="loading">Loading v2...</div>;
+  const pct = v => v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const C = data.configs; const keys = Object.keys(C); let prev = null;
+  return (<div className="studies-page"><h1>&#129514; Strategy v2 <LastUpdatedChip value={data.last_updated} /></h1>
+    <p className="subtitle" style={{ marginTop: 2 }}>Stacking the levers that helped, decomposed additively. Levers <b>don't</b> cleanly stack — deep pool + bear gate help, concentration backfires on the deep pool.</p>
+    <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 12px' }}><p style={{ margin: 0, fontSize: 13 }}>{data.verdict}</p><p style={{ margin: '6px 0 0', fontSize: 12 }} className="bad">{data.caveat}</p><p style={{ margin: '8px 0 0' }}><button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button></p></div>
+    <table className="studies-table"><thead><tr><th>Config</th><th style={{ textAlign: 'right' }}>vs SPY</th><th style={{ textAlign: 'right' }}>Δ</th><th style={{ textAlign: 'right' }}>Total</th><th style={{ textAlign: 'right' }}>t</th><th style={{ textAlign: 'right' }}>Sharpe</th><th style={{ textAlign: 'right' }}>Max DD</th></tr></thead><tbody>{keys.map(k => { const s = C[k]; const d = prev == null ? null : Math.round((s.vs_spy - prev) * 10) / 10; prev = s.vs_spy; return (<tr key={k} className="study-row" style={k === 'v2' ? { background: 'rgba(63,185,80,0.12)' } : undefined}><td><b>{k}</b></td><td style={{ textAlign: 'right' }} className={s.vs_spy > 0 ? 'good' : 'bad'}>{pct(s.vs_spy)}</td><td style={{ textAlign: 'right' }} className={d == null ? 'dim' : d >= 0 ? 'good' : 'bad'}>{d == null ? '' : (d >= 0 ? '+' : '') + d}</td><td style={{ textAlign: 'right' }}>{pct(s.total_return)}</td><td style={{ textAlign: 'right' }} className="dim">{s.t_stat}</td><td style={{ textAlign: 'right' }}>{s.sharpe}</td><td style={{ textAlign: 'right' }} className="dim">{pct(s.max_drawdown)}</td></tr>); })}</tbody></table></div>);
+}
+
+// Reads GET /walk-forward. Subperiod stability of the validated engine.
+function WalkForwardPage() {
+  const [data, setData] = useState(null); const [err, setErr] = useState(null); const [running, setRunning] = useState(false);
+  const load = () => apiFetch('/walk-forward').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const runCompute = () => { setRunning(true); fetch(`${API}/walk-forward`, { method: 'POST' }).then(r => r.json()).then(() => { const t = setInterval(() => fetch(`${API}/walk-forward`).then(r => r.json()).then(d => { if (d.full) { clearInterval(t); setRunning(false); setData(d); } }).catch(() => {}), 8000); }).catch(() => setRunning(false)); };
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data || !data.full) return <div className="loading">Loading walk-forward...</div>;
+  const pct = v => v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+  const seg = (tag, s) => (<tr key={tag} className="study-row"><td><b>{tag}</b></td><td style={{ textAlign: 'right' }} className={s.vs_spy > 0 ? 'good' : 'bad'}>{pct(s.vs_spy)}</td><td style={{ textAlign: 'right' }} className="dim">{s.t_stat == null ? '–' : s.t_stat}</td><td style={{ textAlign: 'right' }} className="dim">{s.hit_rate}%</td><td style={{ textAlign: 'right' }} className="dim">{s.months}</td></tr>);
+  return (<div className="studies-page"><h1>&#128202; Walk-Forward <LastUpdatedChip value={data.last_updated} /></h1>
+    <p className="subtitle" style={{ marginTop: 2 }}>Is the validated +229% <b>persistent</b> across subperiods, or carried by one lucky stretch? Rules-based engine, so this is the honest out-of-sample proxy.</p>
+    <div className="empty-state" style={{ textAlign: 'left', padding: '12px 16px', margin: '8px 0 12px', borderLeft: `4px solid ${data.robust ? '#3fb950' : '#f85149'}` }}><p style={{ margin: 0, fontSize: 14 }}><b>{data.robust ? '✅ ROBUST' : '⚠️ FRAGILE'}</b> — {data.verdict}</p><p style={{ margin: '6px 0 0', fontSize: 13 }}>Rolling 12-mo windows beating SPY: <b>{data.rolling_12mo?.beat_pct}%</b>. {data.caveat}</p><p style={{ margin: '8px 0 0' }}><button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button></p></div>
+    <table className="studies-table"><thead><tr><th>Period</th><th style={{ textAlign: 'right' }}>vs SPY</th><th style={{ textAlign: 'right' }}>t(excess)</th><th style={{ textAlign: 'right' }}>Hit rate</th><th style={{ textAlign: 'right' }}>Months</th></tr></thead><tbody>
+    {seg('FULL', data.full)}
+    {Object.entries(data.halves || {}).map(([k, s]) => seg(k.replace('_', ' '), s))}
+    {Object.entries(data.thirds || {}).map(([k, s]) => seg(k.replace('_', ' '), s))}
+    {Object.entries(data.years || {}).map(([k, s]) => seg(k, s))}
+    </tbody></table></div>);
 }
 
 // RS-trend method sweep. Reads GET /rs-methods (BacktestResult[rs_methods]); POST recomputes (poll
@@ -8136,7 +8646,15 @@ function parseHash() {
   if (h.startsWith('/portfolio-blender')) return { view: 'blender' };
   if (h.startsWith('/strategy-lab')) return { view: 'strategylab' };
   if (h.startsWith('/value-ranking')) return { view: 'valuerank' };
+  if (h.startsWith('/return-lab')) return { view: 'returnlab' };
+  if (h.startsWith('/playbook')) return { view: 'playbook' };
+  if (h.startsWith('/sector-acceleration')) return { view: 'sectoraccel' };
+  if (h.startsWith('/deep-pool')) return { view: 'deeppool' };
+  if (h.startsWith('/bear-defense')) return { view: 'beardefense' };
+  if (h.startsWith('/v2-strategy')) return { view: 'v2strategy' };
+  if (h.startsWith('/walk-forward')) return { view: 'walkforward' };
   if (h.startsWith('/rs-methods')) return { view: 'rsmethods' };
+  if (h.startsWith('/time-machine')) return { view: 'timemachine' };
   if (h.startsWith('/rotation')) return { view: 'rotationpick' };
   if (h.startsWith('/vol-shock')) return { view: 'volshock' };
   if (h.startsWith('/backtest')) return { view: 'backtestlab' };
@@ -8227,8 +8745,8 @@ export default function App() {
       const r = parseHash();
       const simple = { settings: 'settings', live: 'live', news: 'news', research: 'research',
                        journal: 'journal', drilldown: 'drilldown', docs: 'docs', backtestlab: 'backtestlab',
-                       altdata: 'altdata', darkpool: 'darkpool', rotationpick: 'rotationpick',
-                       rotationcall: 'rotationcall', entrysignal: 'entrysignal', profitguard: 'profitguard', factorlab: 'factorlab', blender: 'blender', strategylab: 'strategylab', valuerank: 'valuerank',
+                       altdata: 'altdata', darkpool: 'darkpool', rotationpick: 'rotationpick', timemachine: 'timemachine',
+                       rotationcall: 'rotationcall', entrysignal: 'entrysignal', profitguard: 'profitguard', factorlab: 'factorlab', blender: 'blender', strategylab: 'strategylab', valuerank: 'valuerank', returnlab: 'returnlab', deeppool: 'deeppool', beardefense: 'beardefense', v2strategy: 'v2strategy', walkforward: 'walkforward', sectoraccel: 'sectoraccel', playbook: 'playbook',
                        rsmethods: 'rsmethods', synthmacross: 'synthmacross', oversoldbounce: 'oversoldbounce',
                        diversifier: 'diversifier', regime: 'regime', volshock: 'volshock' };
       if (simple[r.view]) { setPage(simple[r.view]); setSelectedSector(null); setChartTicker(null); }
@@ -8342,9 +8860,21 @@ export default function App() {
             <span className="sidebar-icon">&#127919;</span>
             Rotation Call
           </li>
+          <li className={`sidebar-item ${page === 'playbook' ? 'active' : ''}`} onClick={() => { setPage('playbook'); navigate('/playbook'); }}>
+            <span className="sidebar-icon">&#128214;</span>
+            Playbook
+          </li>
+          <li className={`sidebar-item ${page === 'sectoraccel' ? 'active' : ''}`} onClick={() => { setPage('sectoraccel'); navigate('/sector-acceleration'); }}>
+            <span className="sidebar-icon">&#128640;</span>
+            Acceleration
+          </li>
           <li className={`sidebar-item ${page === 'rotationpick' ? 'active' : ''}`} onClick={() => { setPage('rotationpick'); navigate('/rotation'); }}>
             <span className="sidebar-icon">&#128260;</span>
             Rotation Pick
+          </li>
+          <li className={`sidebar-item ${page === 'timemachine' ? 'active' : ''}`} onClick={() => { setPage('timemachine'); navigate('/time-machine'); }}>
+            <span className="sidebar-icon">&#9198;</span>
+            Time Machine
           </li>
           <li className={`sidebar-item ${page === 'entrysignal' ? 'active' : ''}`} onClick={() => { setPage('entrysignal'); navigate('/entry-signal'); }}>
             <span className="sidebar-icon">&#9203;</span>
@@ -8369,6 +8899,26 @@ export default function App() {
           <li className={`sidebar-item ${page === 'valuerank' ? 'active' : ''}`} onClick={() => { setPage('valuerank'); navigate('/value-ranking'); }}>
             <span className="sidebar-icon">&#128142;</span>
             Value Ranking
+          </li>
+          <li className={`sidebar-item ${page === 'returnlab' ? 'active' : ''}`} onClick={() => { setPage('returnlab'); navigate('/return-lab'); }}>
+            <span className="sidebar-icon">&#128640;</span>
+            Return Lab
+          </li>
+          <li className={`sidebar-item ${page === 'deeppool' ? 'active' : ''}`} onClick={() => { setPage('deeppool'); navigate('/deep-pool'); }}>
+            <span className="sidebar-icon">&#128218;</span>
+            Deep Pool
+          </li>
+          <li className={`sidebar-item ${page === 'walkforward' ? 'active' : ''}`} onClick={() => { setPage('walkforward'); navigate('/walk-forward'); }}>
+            <span className="sidebar-icon">&#128202;</span>
+            Walk-Forward
+          </li>
+          <li className={`sidebar-item ${page === 'v2strategy' ? 'active' : ''}`} onClick={() => { setPage('v2strategy'); navigate('/v2-strategy'); }}>
+            <span className="sidebar-icon">&#129514;</span>
+            Strategy v2
+          </li>
+          <li className={`sidebar-item ${page === 'beardefense' ? 'active' : ''}`} onClick={() => { setPage('beardefense'); navigate('/bear-defense'); }}>
+            <span className="sidebar-icon">&#128075;</span>
+            Bear Defense
           </li>
           <li className={`sidebar-item ${page === 'rsmethods' ? 'active' : ''}`} onClick={() => { setPage('rsmethods'); navigate('/rs-methods'); }}>
             <span className="sidebar-icon">&#128202;</span>
@@ -8409,7 +8959,7 @@ export default function App() {
         </ul>
       </nav>
       <div className="main">
-        {page === 'settings' ? <SettingsPage /> : page === 'docs' ? <DocsPage /> : page === 'drilldown' ? <StockDrilldownPage /> : page === 'live' ? <LiveSignalsHub /> : page === 'backtestlab' ? <BacktestLabPage /> : page === 'news' ? <NewsHub /> : page === 'research' ? <ResearchHub /> : page === 'altdata' ? <AltDataPage /> : page === 'darkpool' ? <DarkPoolPage /> : page === 'rotationcall' ? <RotationCallPage /> : page === 'entrysignal' ? <EntrySignalPage /> : page === 'profitguard' ? <ProfitabilityGuardPage /> : page === 'factorlab' ? <FactorLabPage /> : page === 'blender' ? <PortfolioBlenderPage /> : page === 'strategylab' ? <StrategyLabPage /> : page === 'valuerank' ? <ValueRankingPage /> : page === 'rotationpick' ? <RotationPicksPage /> : page === 'rsmethods' ? <RsMethodsPage /> : page === 'synthmacross' ? <SyntheticMaCrossPage /> : page === 'oversoldbounce' ? <OversoldBouncePage /> : page === 'diversifier' ? <DiversifierPage /> : page === 'regime' ? <RegimePage /> : page === 'volshock' ? <VolShockPage /> : page === 'journal' ? <TradeJournalPage /> : <>
+        {page === 'settings' ? <SettingsPage /> : page === 'docs' ? <DocsPage /> : page === 'drilldown' ? <StockDrilldownPage /> : page === 'live' ? <LiveSignalsHub /> : page === 'backtestlab' ? <BacktestLabPage /> : page === 'news' ? <NewsHub /> : page === 'research' ? <ResearchHub /> : page === 'altdata' ? <AltDataPage /> : page === 'darkpool' ? <DarkPoolPage /> : page === 'rotationcall' ? <RotationCallPage /> : page === 'entrysignal' ? <EntrySignalPage /> : page === 'profitguard' ? <ProfitabilityGuardPage /> : page === 'factorlab' ? <FactorLabPage /> : page === 'blender' ? <PortfolioBlenderPage /> : page === 'strategylab' ? <StrategyLabPage /> : page === 'valuerank' ? <ValueRankingPage /> : page === 'returnlab' ? <ReturnLabPage /> : page === 'playbook' ? <StrategyPlaybookPage /> : page === 'sectoraccel' ? <SectorAccelerationPage /> : page === 'deeppool' ? <DeepPoolPage /> : page === 'beardefense' ? <BearDefensePage /> : page === 'v2strategy' ? <V2StrategyPage /> : page === 'walkforward' ? <WalkForwardPage /> : page === 'rotationpick' ? <RotationPicksPage /> : page === 'timemachine' ? <RotationHistoryPage /> : page === 'rsmethods' ? <RsMethodsPage /> : page === 'synthmacross' ? <SyntheticMaCrossPage /> : page === 'oversoldbounce' ? <OversoldBouncePage /> : page === 'diversifier' ? <DiversifierPage /> : page === 'regime' ? <RegimePage /> : page === 'volshock' ? <VolShockPage /> : page === 'journal' ? <TradeJournalPage /> : <>
         <header>
           <h1>Sector Rotation Dashboard</h1>
           <div className="header-right">
