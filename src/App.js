@@ -6836,6 +6836,40 @@ function H4CConvictionPage() {
             ))}
           </tbody>
         </table>
+        {v.stop_sweep && (() => {
+          const srows = v.stop_sweep.rows || [];
+          const noStop = srows.find(s => s.stop_pct == null);
+          return (
+            <div style={{ padding: '4px 16px 12px' }}>
+              <div className="dim" style={{ fontSize: 12, margin: '8px 0 4px' }}>Stop-loss sweep on <b>{v.stop_sweep.scheme}</b> (intrabar; none = fixed {v.hold_bars}b hold)</div>
+              <table className="studies-table">
+                <thead><tr>
+                  <th>stop</th>
+                  <th style={{ textAlign: 'right' }}>total %</th>
+                  <th style={{ textAlign: 'right' }}>Δ vs none</th>
+                  <th style={{ textAlign: 'right' }}>Sharpe</th>
+                  <th style={{ textAlign: 'right' }}>max DD %</th>
+                  <th style={{ textAlign: 'right' }}>stopped %</th>
+                </tr></thead>
+                <tbody>
+                  {srows.map((s, i) => {
+                    const d = noStop ? s.total_return_pct - noStop.total_return_pct : null;
+                    return (
+                      <tr key={i} className="study-row" style={s.stop_pct == null ? { background: 'rgba(120,120,120,0.10)' } : undefined}>
+                        <td><b>{s.stop_pct == null ? 'none' : `${s.stop_pct}%`}</b></td>
+                        <td style={{ textAlign: 'right' }} className={s.total_return_pct > 0 ? 'good' : 'bad'}>{num(s.total_return_pct)}%</td>
+                        <td style={{ textAlign: 'right' }} className={d == null ? 'dim' : d >= 0 ? 'good' : 'bad'}>{d == null ? '–' : `${d >= 0 ? '+' : ''}${d.toFixed(0)}pp`}</td>
+                        <td style={{ textAlign: 'right' }}>{s.sharpe}</td>
+                        <td style={{ textAlign: 'right' }} className="bad">{s.max_dd_pct}%</td>
+                        <td style={{ textAlign: 'right' }} className="dim">{s.pct_stopped}%</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
       </div>
     );
   };
