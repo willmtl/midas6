@@ -7051,13 +7051,15 @@ function H4DipLivePage() {
       <p className="subtitle darkpool-muted">
         The current <b>C value basket</b> (div_2x rotation picks), scanned for an <b>H4 oversold dip firing now</b>,
         ranked by the h4_c_upside study's expected 3-bar return for the signal × <b>analyst-upside</b> bucket.
-        The dip pays hardest on high-upside deep-value names; <b>size</b> = steep_2x conviction weight (the
-        h4_c_conviction backtest winner). <b>{data.n_firing}/{data.n_basket}</b> firing.
+        The dip pays hardest on high-upside deep-value names; <b>size</b> = steep_4× conviction weight, and on a
+        stress day you <b>add the dip and short QQQ ~{data.hedge_pct ? Math.round(data.hedge_pct * 100) : 50}%</b> of
+        the book (final config: +1823% / −20.1% DD / Sharpe 1.80). <b>{data.n_firing}/{data.n_basket}</b> firing.
         <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Scanning…' : 'Re-scan (fetch 4h)'}</button>
       </p>
-      {data.market_gated && (
-        <p className="subtitle" style={{ margin: '0 0 10px', color: '#f0736b', fontWeight: 600 }}>
-          ⚠ Selloff gate ON — SPY {data.spy_ret_1d}% today / {data.spy_ret_3d}% over 3d. Hold new adds (h4_c_portfolio: don't buy into the crash).
+      {data.market_stress && (
+        <p className="subtitle" style={{ margin: '0 0 10px', color: '#e0a53f', fontWeight: 600 }}>
+          ⚠ Stress tape — SPY {data.spy_ret_1d}% today / {data.spy_ret_3d}% over 3d. Still add the dips, but
+          HEDGE: short {data.hedge_index || 'QQQ'} ~{data.hedge_pct ? Math.round(data.hedge_pct * 100) : 50}% of the book (catches the bounce — don't sit out).
         </p>
       )}
       <div className="darkpool-card">
