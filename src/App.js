@@ -5486,6 +5486,7 @@ function ResearchHub() {
         { key: 'intersect', label: 'Intersections', hash: '/research/intersect', match: ['intersect'], el: <IntersectionPage /> },
         { key: 'rsiintraday', label: 'RSI Intraday', hash: '/research/rsiintraday', match: ['rsiintraday'], el: <RsiIntradayPage /> },
         { key: 'h4', label: 'H4 Short-Horizon', hash: '/research/h4', match: ['h4'], el: <H4StudiesPage /> },
+        { key: 'h4sig', label: 'H4 on Signals', hash: '/research/h4sig', match: ['h4sig'], el: <H4OnSignalsPage /> },
       ]} />
     </div>
   );
@@ -6512,6 +6513,78 @@ function H4StudiesPage() {
         <div key={fam}>
           <h2 style={{ marginTop: 18 }}>{H4_FAMILY_LABEL[fam] || fam}</h2>
           {(fams[fam] || []).map(k => sigs[k] && <H4SignalCard key={k} sig={{ ...sigs[k], key: k }} />)}
+        </div>
+      ))}
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
+// ---- H4 on Daily Signals ----------------------------------------------------
+// Reads GET /h4-on-signals. Daily A/B/C selects the name; the H4 engine times a 0-3 day entry inside
+// the candidate window. Selector toggle; each signal shows its ladder + magnitude buckets + the
+// standalone-H4 (broad universe) ladder as the benchmark.
+function H4OnSignalsPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [sel, setSel] = useState('C');
+
+  const load = () => { setErr(null); apiFetch('/h4-on-signals').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-on-signals', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-on-signals').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 10000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 on Daily Signals</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading H4-on-signals...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 on Daily Signals</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running (fetch + backtest)…' : 'Run study'}</button>
+      </div>
+    </div>
+  );
+
+  const bysel = data.by_selector || {};
+  const cur = bysel[sel] || bysel[Object.keys(bysel)[0]];
+  const fams = (cur && cur.families) || {};
+  const sigs = (cur && cur.signals) || {};
+  return (
+    <div className="darkpool-page">
+      <h1>H4 on Daily Signals <LastUpdatedChip value={data.last_updated} /></h1>
+      <div className="filters" style={{ margin: '4px 0 8px' }}>
+        {['C', 'A', 'B', 'union'].map(k => (
+          <button key={k} className={sel === k ? 'active' : ''} onClick={() => setSel(k)} disabled={!bysel[k]}>{k}</button>
+        ))}
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Running…' : 'Recompute'}</button>
+      </div>
+      <p className="subtitle darkpool-muted">
+        Daily <b>{sel}</b> selects the name; the H4 engine times a <b>0–3 day</b> entry inside the candidate window.
+        {cur ? ` Candidates: ${cur.candidates.n_names} names (${cur.candidates.n_with_4h} with 4h, ${cur.candidates.n_dropped_no_4h} dropped). Base 3b ${cur.base_rate_3b}%.` : ''}
+        {' '}Each signal shows the on-signal ladder + magnitude buckets, with the standalone-H4 (broad universe) ladder as the benchmark.
+      </p>
+      {cur && Object.keys(fams).map(fam => (
+        <div key={fam}>
+          <h2 style={{ marginTop: 18 }}>{fam}</h2>
+          {(fams[fam] || []).map(k => sigs[k] && (
+            <div className="darkpool-card" key={k}>
+              <div className="darkpool-card-head"><h2>{sigs[k].name} <span className="dim" style={{ fontSize: 12 }}>({k})</span></h2></div>
+              <h3>On-signal ladder</h3>
+              <RsiLadderTable rows={sigs[k].all || []} />
+              <h3 style={{ marginTop: 10 }}>Standalone H4 (broad universe)</h3>
+              <RsiLadderTable rows={sigs[k].standalone_h4 || []} />
+              {(sigs[k].bucket_order || []).filter(b => (sigs[k].by_bucket?.[b] || []).length).map(b => (
+                <RsiBucketTable key={b} bucket={b} rows={sigs[k].by_bucket[b]} />
+              ))}
+            </div>
+          ))}
         </div>
       ))}
       {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
