@@ -5487,6 +5487,7 @@ function ResearchHub() {
         { key: 'rsiintraday', label: 'RSI Intraday', hash: '/research/rsiintraday', match: ['rsiintraday'], el: <RsiIntradayPage /> },
         { key: 'h4', label: 'H4 Short-Horizon', hash: '/research/h4', match: ['h4'], el: <H4StudiesPage /> },
         { key: 'h4sig', label: 'H4 on Signals', hash: '/research/h4sig', match: ['h4sig'], el: <H4OnSignalsPage /> },
+        { key: 'h4clib', label: 'H4 C-Library', hash: '/research/h4clib', match: ['h4clib'], el: <H4CLibraryPage /> },
       ]} />
     </div>
   );
@@ -6587,6 +6588,79 @@ function H4OnSignalsPage() {
           ))}
         </div>
       ))}
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
+// ---- H4 C-Library sweep -----------------------------------------------------
+// Reads GET /h4-c-indicators. Full studies.py indicator library (singles) + dip->confirmation combos
+// swept as H4 0-3 day entries inside daily-C windows, t-ranked with a Bonferroni guard.
+function H4CLibraryPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const load = () => { setErr(null); apiFetch('/h4-c-indicators').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-c-indicators', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-c-indicators').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 10000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 C-Library</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading H4 C-library sweep...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 C-Library</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running (long)…' : 'Run sweep'}</button>
+      </div>
+    </div>
+  );
+
+  const bonf = data.bonferroni_t;
+  const champ = data.champ_mr_rsi_os_3b;
+  const Row = ({ r }) => {
+    const x = r.r3b || r.best; if (!x) return null;
+    const notable = x.t != null && x.t > 3 && x.trades >= 100;
+    const survives = x.t != null && bonf != null && x.t >= bonf;
+    return (
+      <tr className="study-row" style={survives ? { background: 'rgba(63,185,80,0.12)' } : undefined}>
+        <td><b>{r.key}</b> <span className="dim" style={{ fontSize: 11 }}>{r.key !== r.name ? r.name : ''}</span></td>
+        <td style={{ textAlign: 'right' }}>{x.exit}</td>
+        <td style={{ textAlign: 'right' }} className={x.avg_pct > 0 ? 'good' : 'bad'}>{x.avg_pct > 0 ? '+' : ''}{x.avg_pct}%</td>
+        <td style={{ textAlign: 'right' }}>{x.win_pct}%</td>
+        <td style={{ textAlign: 'right' }} className={survives ? 'good' : (notable ? '' : 'dim')}>{x.t}{survives ? ' ★' : (notable ? ' •' : '')}</td>
+        <td style={{ textAlign: 'right' }} className="dim">{x.trades}</td>
+      </tr>
+    );
+  };
+  const Table = ({ rows, title }) => (
+    <div className="darkpool-card">
+      <div className="darkpool-card-head"><h2>{title}</h2></div>
+      <table className="studies-table">
+        <thead><tr><th>Signal</th><th style={{ textAlign: 'right' }}>exit</th><th style={{ textAlign: 'right' }}>avg</th><th style={{ textAlign: 'right' }}>win</th><th style={{ textAlign: 'right' }}>t</th><th style={{ textAlign: 'right' }}>n</th></tr></thead>
+        <tbody>{rows.map(r => <Row key={r.key} r={r} />)}</tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <div className="darkpool-page">
+      <h1>H4 C-Library <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle darkpool-muted">
+        Full indicator library ({data.n_signals_tested} tested) + dip→confirmation combos, swept as H4 0–3 day
+        entries on daily-C value picks. Bar to beat: <b>mr_rsi_os {champ ? `${champ.avg_pct}%/3b (t=${champ.t})` : ''}</b>.
+        Base 3b {data.base_rate_3b}%. <b>★</b> survives Bonferroni (t≥{bonf}); <b>•</b> notable (t&gt;3, n≥100); the rest is noise.
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Running…' : 'Recompute'}</button>
+      </p>
+      <Table rows={(data.combos || []).slice(0, 20)} title="Combos (dip → confirmation)" />
+      <Table rows={(data.singles || []).filter(r => (r.r3b || {}).trades >= 100).slice(0, 30)} title="Singles (full library, n≥100, top 30 by t)" />
       {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
     </div>
   );
