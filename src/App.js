@@ -5199,6 +5199,7 @@ function LiveSignalsHub() {
         { key: 'shortterm', label: 'Short-term', hash: '/live/shortterm', match: ['shortterm'], el: <ShortTermPage /> },
         { key: 'global', label: 'Global', hash: '/live/global', match: ['global'], el: <GlobalPage /> },
         { key: 'addiv', label: 'A/D Divergence', hash: '/live/addiv', match: ['addiv'], el: <AdDivergencePage /> },
+        { key: 'h4dip', label: 'H4 Dip-Buy', hash: '/live/h4dip', match: ['h4dip'], el: <H4DipLivePage /> },
       ]} />
     </div>
   );
@@ -6757,6 +6758,86 @@ function H4CUpsidePage() {
                 </tr>
               );
             })}
+          </tbody>
+        </table>
+      </div>
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
+// LIVE H4 dip-buy on the current C basket. Reads GET /h4-c-live (BacktestResult[h4_c_live]); POST re-scans.
+function H4DipLivePage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const load = () => { setErr(null); apiFetch('/h4-c-live').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-c-live', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-c-live').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 8000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 Dip-Buy</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading H4 dip-buy scan...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 Dip-Buy</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not scanned yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Scanning…' : 'Run scan'}</button>
+      </div>
+    </div>
+  );
+
+  const rows = data.rows || [];
+  const convColor = (c) => c === 'HIGH' ? '#3fb950' : c === 'MED' ? '#d29922' : c === 'LOW' ? '#8b949e' : 'inherit';
+  const pct = (v) => (v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
+  const pct2 = (v) => (v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}%`);
+
+  return (
+    <div className="darkpool-page">
+      <h1>H4 Dip-Buy <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle darkpool-muted">
+        The current <b>C value basket</b> (div_2x rotation picks), scanned for an <b>H4 oversold dip firing now</b>,
+        ranked by the h4_c_upside study's expected 3-bar return for the signal × <b>analyst-upside</b> bucket.
+        The dip pays hardest on high-upside deep-value names. <b>{data.n_firing}/{data.n_basket}</b> firing.
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Scanning…' : 'Re-scan (fetch 4h)'}</button>
+      </p>
+      <div className="darkpool-card">
+        <table className="studies-table">
+          <thead><tr>
+            <th>Ticker</th><th>Sector</th>
+            <th style={{ textAlign: 'right' }}>alloc</th>
+            <th style={{ textAlign: 'right' }}>P/B</th>
+            <th style={{ textAlign: 'right' }}>RSI 4h</th>
+            <th style={{ textAlign: 'right' }}>upside</th>
+            <th>bucket</th>
+            <th style={{ textAlign: 'right' }}>exp 3b</th>
+            <th>conviction</th>
+            <th>state</th>
+            <th>signals</th>
+          </tr></thead>
+          <tbody>
+            {rows.map(r => (
+              <tr key={r.ticker} className="study-row" style={r.is_firing ? { background: 'rgba(63,185,80,0.12)' } : undefined}>
+                <td><b>{r.ticker}</b></td>
+                <td className="dim">{r.sector}</td>
+                <td style={{ textAlign: 'right' }} className="dim">{r.pct_alloc != null ? `${r.pct_alloc}%` : '–'}</td>
+                <td style={{ textAlign: 'right' }} className="dim">{r.pb_ratio ?? '–'}</td>
+                <td style={{ textAlign: 'right' }}>{r.rsi_4h ?? '–'}</td>
+                <td style={{ textAlign: 'right' }} className={r.upside_pct > 0 ? 'good' : r.upside_pct < 0 ? 'bad' : 'dim'}>{pct(r.upside_pct)}</td>
+                <td className="dim">{r.upside_bucket || '–'}</td>
+                <td style={{ textAlign: 'right' }} className={r.expected_3b > 0 ? 'good' : 'dim'}>{pct2(r.expected_3b)}</td>
+                <td style={{ fontWeight: 700, color: convColor(r.conviction) }}>{r.conviction}</td>
+                <td className={r.is_firing ? 'good' : 'dim'}>{r.state}</td>
+                <td className="dim" style={{ fontSize: 11 }}>{(r.fired_signals || []).map(s => s.key).join(', ') || (r.has_4h ? '' : 'no 4h')}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
