@@ -5488,6 +5488,7 @@ function ResearchHub() {
         { key: 'h4', label: 'H4 Short-Horizon', hash: '/research/h4', match: ['h4'], el: <H4StudiesPage /> },
         { key: 'h4sig', label: 'H4 on Signals', hash: '/research/h4sig', match: ['h4sig'], el: <H4OnSignalsPage /> },
         { key: 'h4clib', label: 'H4 C-Library', hash: '/research/h4clib', match: ['h4clib'], el: <H4CLibraryPage /> },
+        { key: 'h4cups', label: 'H4 C-Upside', hash: '/research/h4cups', match: ['h4cups'], el: <H4CUpsidePage /> },
       ]} />
     </div>
   );
@@ -6661,6 +6662,104 @@ function H4CLibraryPage() {
       </p>
       <Table rows={(data.combos || []).slice(0, 20)} title="Combos (dip → confirmation)" />
       <Table rows={(data.singles || []).filter(r => (r.r3b || {}).trades >= 100).slice(0, 30)} title="Singles (full library, n≥100, top 30 by t)" />
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
+function H4CUpsidePage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+  const [exit, setExit] = useState('3b');
+
+  const load = () => { setErr(null); apiFetch('/h4-c-upside').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-c-upside', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-c-upside').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 10000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 C-Upside</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading H4 C-upside sweep...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 C-Upside</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running (long)…' : 'Run sweep'}</button>
+      </div>
+    </div>
+  );
+
+  const buckets = (data.bucket_order || []).filter(b => b !== 'no_target');
+  const sigs = data.signals || {};
+  const cellFor = (sig, b) => {
+    const rows = (sigs[sig] && sigs[sig].by_upside && sigs[sig].by_upside[b]) || [];
+    return rows.find(x => x.exit === exit) || null;
+  };
+  // monotone-increasing in avg across the ordered upside buckets (cells with n>=30 only)
+  const isMonotone = (sig) => {
+    const vals = buckets.map(b => cellFor(sig, b)).filter(c => c && c.trades >= 30).map(c => c.avg_pct);
+    if (vals.length < 3) return false;
+    for (let i = 1; i < vals.length; i++) if (vals[i] < vals[i - 1] - 0.05) return false;
+    return vals[vals.length - 1] - vals[0] > 0.3;
+  };
+  const order = Object.keys(sigs).sort((a, b) => (isMonotone(b) ? 1 : 0) - (isMonotone(a) ? 1 : 0));
+  const Cell = ({ c }) => {
+    if (!c) return <td style={{ textAlign: 'right' }} className="dim">–</td>;
+    const dim = c.trades < 30;
+    return (
+      <td style={{ textAlign: 'right', opacity: dim ? 0.4 : 1 }} className={c.avg_pct > 0 ? 'good' : 'bad'}>
+        {c.avg_pct > 0 ? '+' : ''}{c.avg_pct}%
+        <span className="dim" style={{ fontSize: 10, marginLeft: 4 }}>n{c.trades}</span>
+      </td>
+    );
+  };
+
+  return (
+    <div className="darkpool-page">
+      <h1>H4 C-Upside <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle darkpool-muted">
+        H4 0–3 day dip-buy entries on daily-C value picks, bucketed by <b>PIT analyst implied-upside</b> (target/price−1,
+        dated Benzinga archive). Does the dip-buy pay more on high-upside deep-value C names?
+        Cells dimmed at n&lt;30 (noise). <b>▲</b> = edge monotone-rising in upside.{' '}
+        {data.coverage ? `${data.coverage.n_covered_by_archive}/${data.coverage.n_c_names} C names covered.` : ''}
+        <span style={{ marginLeft: 10 }}>
+          Exit:&nbsp;
+          {['1b', '2b', '3b', '4b', '6b', '10b'].map(e => (
+            <button key={e} className="refresh-btn" style={{ marginRight: 4, opacity: exit === e ? 1 : 0.5 }}
+              onClick={() => setExit(e)}>{e}</button>
+          ))}
+        </span>
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Running…' : 'Recompute'}</button>
+      </p>
+      <div className="darkpool-card">
+        <div className="darkpool-card-head"><h2>{exit} return by analyst upside (avg%)</h2></div>
+        <table className="studies-table">
+          <thead><tr>
+            <th>Signal</th>
+            {buckets.map(b => <th key={b} style={{ textAlign: 'right' }}>{b}</th>)}
+            <th style={{ textAlign: 'right' }}>ALL</th>
+          </tr></thead>
+          <tbody>
+            {order.map(sig => {
+              const mono = isMonotone(sig);
+              const all = ((sigs[sig].all || []).find(x => x.exit === exit)) || null;
+              return (
+                <tr key={sig} className="study-row" style={mono ? { background: 'rgba(63,185,80,0.12)' } : undefined}>
+                  <td><b>{mono ? '▲ ' : ''}{sig}</b> <span className="dim" style={{ fontSize: 11 }}>{sig !== sigs[sig].name ? sigs[sig].name : ''}</span></td>
+                  {buckets.map(b => <Cell key={b} c={cellFor(sig, b)} />)}
+                  <Cell c={all} />
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
     </div>
   );
