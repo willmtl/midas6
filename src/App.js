@@ -6967,6 +6967,46 @@ function H4CPortfolioPage() {
         sequential, not simultaneous) and the circuit breaker costs return for no DD benefit (de-risking a fast
         mean-reversion book just misses the bounce).
       </p>
+      {data.gate_sweep && (() => {
+        const g = data.gate_sweep;
+        const bestDD = g.reduce((m, r) => Math.min(m, r.max_dd_pct), 0);
+        return (
+          <div className="darkpool-card" style={{ marginTop: 16 }}>
+            <div className="darkpool-card-head"><h2>Stress-persistence gate sweep — the fix for sequential cascades</h2></div>
+            <p className="subtitle darkpool-muted" style={{ margin: '0 16px 6px' }}>
+              A single-day gate misses a multi-day grind. These detect the acute slide (trailing 3-day drop) and
+              add a cooldown so the book stops re-entering until stress clears — then re-engages fast (keeping
+              calm-bear-market trades). <b>Loss-streak</b> = longest run of consecutive losing trades taken.
+            </p>
+            <table className="studies-table">
+              <thead><tr>
+                <th>Gate</th>
+                <th style={{ textAlign: 'right' }}>total %</th>
+                <th style={{ textAlign: 'right' }}>Δ ret</th>
+                <th style={{ textAlign: 'right' }}>max DD %</th>
+                <th style={{ textAlign: 'right' }}>Δ DD</th>
+                <th style={{ textAlign: 'right' }}>Sharpe</th>
+                <th style={{ textAlign: 'right' }}>loss streak</th>
+                <th style={{ textAlign: 'right' }}>skipped</th>
+              </tr></thead>
+              <tbody>
+                {g.map((r, i) => (
+                  <tr key={i} className="study-row" style={r.max_dd_pct === bestDD && i > 0 ? { background: 'rgba(63,185,80,0.14)' } : (i === 0 ? { background: 'rgba(120,120,120,0.08)' } : undefined)}>
+                    <td><b>{r.max_dd_pct === bestDD && i > 0 ? '★ ' : ''}{r.gate}</b></td>
+                    <td style={{ textAlign: 'right' }} className={r.total_return_pct > 0 ? 'good' : 'bad'}>{num(r.total_return_pct)}%</td>
+                    <td style={{ textAlign: 'right' }} className={i === 0 ? 'dim' : r.ret_vs_base_pp >= 0 ? 'good' : 'bad'}>{i === 0 ? '–' : `${r.ret_vs_base_pp >= 0 ? '+' : ''}${r.ret_vs_base_pp}pp`}</td>
+                    <td style={{ textAlign: 'right' }} className="bad">{r.max_dd_pct}%</td>
+                    <td style={{ textAlign: 'right' }} className={i === 0 ? 'dim' : r.dd_vs_base_pp >= 0 ? 'good' : 'bad'}>{i === 0 ? '–' : `${r.dd_vs_base_pp >= 0 ? '+' : ''}${r.dd_vs_base_pp}pp`}</td>
+                    <td style={{ textAlign: 'right' }}>{r.sharpe}</td>
+                    <td style={{ textAlign: 'right' }} className="dim">{r.max_loss_streak}</td>
+                    <td style={{ textAlign: 'right' }} className="dim">{r.n_skipped_gate}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })()}
       {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
     </div>
   );
@@ -7017,7 +7057,7 @@ function H4DipLivePage() {
       </p>
       {data.market_gated && (
         <p className="subtitle" style={{ margin: '0 0 10px', color: '#f0736b', fontWeight: 600 }}>
-          ⚠ Selloff gate ON — SPY {data.spy_ret_1d}% today. Hold new adds (h4_c_portfolio: don't buy into the crash).
+          ⚠ Selloff gate ON — SPY {data.spy_ret_1d}% today / {data.spy_ret_3d}% over 3d. Hold new adds (h4_c_portfolio: don't buy into the crash).
         </p>
       )}
       <div className="darkpool-card">
