@@ -5491,6 +5491,7 @@ function ResearchHub() {
         { key: 'h4clib', label: 'H4 C-Library', hash: '/research/h4clib', match: ['h4clib'], el: <H4CLibraryPage /> },
         { key: 'h4cups', label: 'H4 C-Upside', hash: '/research/h4cups', match: ['h4cups'], el: <H4CUpsidePage /> },
         { key: 'h4cconv', label: 'H4 Conviction', hash: '/research/h4cconv', match: ['h4cconv'], el: <H4CConvictionPage /> },
+        { key: 'h4cport', label: 'H4 DD Controls', hash: '/research/h4cport', match: ['h4cport'], el: <H4CPortfolioPage /> },
       ]} />
     </div>
   );
@@ -6890,6 +6891,87 @@ function H4CConvictionPage() {
   );
 }
 
+// Portfolio-level drawdown controls on the H4-on-C dip-buy. Reads GET /h4-c-portfolio.
+function H4CPortfolioPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const load = () => { setErr(null); apiFetch('/h4-c-portfolio').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-c-portfolio', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-c-portfolio').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 8000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 DD Controls</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading portfolio-controls backtest...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 DD Controls</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running (long)…' : 'Run backtest'}</button>
+      </div>
+    </div>
+  );
+  const num = (v) => (v == null ? '–' : Number(v).toLocaleString());
+  const rows = data.rows || [];
+  const label = { baseline: 'Baseline (no control)', cap6: 'Concurrent cap (≤6)', selloff_gate: 'Selloff gate (skip adds on down days)', breaker15: 'DD circuit breaker (½ size <−15%)', all_three: 'All three combined' };
+  return (
+    <div className="darkpool-page">
+      <h1>H4 DD Controls <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle darkpool-muted">
+        Three portfolio-level drawdown controls on the H4-on-C dip-buy (steep_2x/combined), sequential
+        cash-aware simulation, gross capped at 1×. The −26% baseline drawdown is <b>correlated clustering</b>
+        (one macro shock dips every C name at once). Δ vs baseline; green = better.{' '}
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Running…' : 'Recompute'}</button>
+      </p>
+      <div className="darkpool-card">
+        <table className="studies-table">
+          <thead><tr>
+            <th>Control</th>
+            <th style={{ textAlign: 'right' }}>total %</th>
+            <th style={{ textAlign: 'right' }}>Δ ret</th>
+            <th style={{ textAlign: 'right' }}>max DD %</th>
+            <th style={{ textAlign: 'right' }}>Δ DD</th>
+            <th style={{ textAlign: 'right' }}>Sharpe</th>
+            <th style={{ textAlign: 'right' }}>taken</th>
+            <th style={{ textAlign: 'right' }}>skipped</th>
+          </tr></thead>
+          <tbody>
+            {rows.map(r => {
+              const win = r.variant === 'selloff_gate';
+              return (
+                <tr key={r.variant} className="study-row" style={win ? { background: 'rgba(63,185,80,0.14)' } : (r.variant === 'baseline' ? { background: 'rgba(120,120,120,0.08)' } : undefined)}>
+                  <td><b>{win ? '★ ' : ''}{label[r.variant] || r.variant}</b></td>
+                  <td style={{ textAlign: 'right' }} className={r.total_return_pct > 0 ? 'good' : 'bad'}>{num(r.total_return_pct)}%</td>
+                  <td style={{ textAlign: 'right' }} className={r.ret_vs_base_pp > 0 ? 'good' : r.ret_vs_base_pp < 0 ? 'bad' : 'dim'}>{r.variant === 'baseline' ? '–' : `${r.ret_vs_base_pp >= 0 ? '+' : ''}${r.ret_vs_base_pp}pp`}</td>
+                  <td style={{ textAlign: 'right' }} className="bad">{r.max_dd_pct}%</td>
+                  <td style={{ textAlign: 'right' }} className={r.dd_vs_base_pp > 0 ? 'good' : r.dd_vs_base_pp < 0 ? 'bad' : 'dim'}>{r.variant === 'baseline' ? '–' : `${r.dd_vs_base_pp >= 0 ? '+' : ''}${r.dd_vs_base_pp}pp`}</td>
+                  <td style={{ textAlign: 'right' }}>{r.sharpe}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">{num(r.n_taken)}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">{(r.n_skipped_cap || 0) + (r.n_skipped_gate || 0)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="subtitle darkpool-muted" style={{ marginTop: 12 }}>
+        <b>Verdict:</b> only the <b>selloff gate</b> helps (higher return AND lower DD) — the losses are correlated
+        macro air-pockets, so not adding on hard-down days is the fix. The concurrent cap is useless (losses are
+        sequential, not simultaneous) and the circuit breaker costs return for no DD benefit (de-risking a fast
+        mean-reversion book just misses the bounce).
+      </p>
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
 // LIVE H4 dip-buy on the current C basket. Reads GET /h4-c-live (BacktestResult[h4_c_live]); POST re-scans.
 function H4DipLivePage() {
   const [data, setData] = useState(null);
@@ -6933,6 +7015,11 @@ function H4DipLivePage() {
         h4_c_conviction backtest winner). <b>{data.n_firing}/{data.n_basket}</b> firing.
         <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Scanning…' : 'Re-scan (fetch 4h)'}</button>
       </p>
+      {data.market_gated && (
+        <p className="subtitle" style={{ margin: '0 0 10px', color: '#f0736b', fontWeight: 600 }}>
+          ⚠ Selloff gate ON — SPY {data.spy_ret_1d}% today. Hold new adds (h4_c_portfolio: don't buy into the crash).
+        </p>
+      )}
       <div className="darkpool-card">
         <table className="studies-table">
           <thead><tr>
