@@ -5490,6 +5490,7 @@ function ResearchHub() {
         { key: 'h4sig', label: 'H4 on Signals', hash: '/research/h4sig', match: ['h4sig'], el: <H4OnSignalsPage /> },
         { key: 'h4clib', label: 'H4 C-Library', hash: '/research/h4clib', match: ['h4clib'], el: <H4CLibraryPage /> },
         { key: 'h4cups', label: 'H4 C-Upside', hash: '/research/h4cups', match: ['h4cups'], el: <H4CUpsidePage /> },
+        { key: 'h4cconv', label: 'H4 Conviction', hash: '/research/h4cconv', match: ['h4cconv'], el: <H4CConvictionPage /> },
       ]} />
     </div>
   );
@@ -6766,6 +6767,95 @@ function H4CUpsidePage() {
   );
 }
 
+// Conviction-weighted position-sizing backtest on the H4-on-C dip-buy. Reads GET /h4-c-conviction.
+function H4CConvictionPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const load = () => { setErr(null); apiFetch('/h4-c-conviction').then(setData).catch(e => setErr(e.message)); };
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    apiFetch('/h4-c-conviction', { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/h4-c-conviction').then(d => {
+        if (d && d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 8000);
+    }).catch(e => { setErr(e.message); setRunning(false); });
+  };
+
+  if (err) return <div className="darkpool-page"><h1>H4 Conviction Sizing</h1><ErrorBanner message={err} onRetry={load} onDismiss={() => setErr(null)} /></div>;
+  if (!data) return <div className="loading">Loading conviction backtest...</div>;
+  if (!data.computed) return (
+    <div className="darkpool-page"><h1>H4 Conviction Sizing</h1>
+      <div className="empty-state" style={{ padding: '40px 0' }}>
+        <p>{data.note || data.message || 'Not computed yet.'}</p>
+        <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running (long)…' : 'Run backtest'}</button>
+      </div>
+    </div>
+  );
+
+  const num = (v) => (v == null ? '–' : Number(v).toLocaleString());
+  const Variant = ({ v }) => {
+    const rows = (v.rows || []);
+    const best = rows[0];
+    const eq = rows.find(r => r.scheme === 'equal');
+    return (
+      <div className="darkpool-card" style={{ marginBottom: 18 }}>
+        <div className="darkpool-card-head">
+          <h2>{v.label}</h2>
+          <span className="dim" style={{ fontSize: 12 }}>{num(v.n_total_entries)} entries · {v.n_c_names_with_4h} names · hold {v.hold_bars}b</span>
+        </div>
+        {best && eq && best.scheme !== 'equal' && (
+          <p className="subtitle darkpool-muted" style={{ margin: '2px 16px 8px' }}>
+            Best: <b>{best.scheme}</b> {best.total_return_pct}% vs equal {eq.total_return_pct}% —{' '}
+            <span className={best.total_return_pct > eq.total_return_pct ? 'good' : 'bad'}>
+              {best.total_return_pct > eq.total_return_pct ? '+' : ''}{(best.total_return_pct - eq.total_return_pct).toFixed(0)}pp
+            </span>{' '}from sizing by conviction.
+          </p>
+        )}
+        <table className="studies-table">
+          <thead><tr>
+            <th>Scheme</th>
+            <th style={{ textAlign: 'right' }}>total %</th>
+            <th style={{ textAlign: 'right' }}>Sharpe</th>
+            <th style={{ textAlign: 'right' }}>max DD %</th>
+            <th style={{ textAlign: 'right' }}>trades</th>
+            <th style={{ textAlign: 'right' }}>wmean 3b</th>
+          </tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.scheme} className="study-row" style={i === 0 ? { background: 'rgba(63,185,80,0.12)' } : undefined}>
+                <td><b>{i === 0 ? '★ ' : ''}{r.scheme}</b>{r.scheme === 'equal' ? <span className="dim" style={{ fontSize: 11 }}> (baseline)</span> : ''}</td>
+                <td style={{ textAlign: 'right' }} className={r.total_return_pct > 0 ? 'good' : 'bad'}>{num(r.total_return_pct)}%</td>
+                <td style={{ textAlign: 'right' }}>{r.sharpe}</td>
+                <td style={{ textAlign: 'right' }} className="bad">{r.max_dd_pct}%</td>
+                <td style={{ textAlign: 'right' }} className="dim">{num(r.n_trades)}</td>
+                <td style={{ textAlign: 'right' }} className={r.weighted_mean_3b > 0 ? 'good' : 'dim'}>{r.weighted_mean_3b}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+
+  const variants = data.variants || {};
+  return (
+    <div className="darkpool-page">
+      <h1>H4 Conviction Sizing <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle darkpool-muted">
+        Does sizing the H4-on-C dip-buy by <b>conviction</b> (analyst-upside bucket) beat trading every dip equally?
+        Each oversold dip inside the point-in-time C window is weighted by its upside bucket; the weighted portfolio's
+        <b> total return</b> (return-priority) is compared to equal-weight. <b>★</b> = best scheme.
+        <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Running…' : 'Recompute'}</button>
+      </p>
+      {Object.keys(variants).map(k => <Variant key={k} v={variants[k]} />)}
+      {data.note && <p className="subtitle" style={{ marginTop: 10, fontStyle: 'italic' }}>{data.note}</p>}
+    </div>
+  );
+}
+
 // LIVE H4 dip-buy on the current C basket. Reads GET /h4-c-live (BacktestResult[h4_c_live]); POST re-scans.
 function H4DipLivePage() {
   const [data, setData] = useState(null);
@@ -6805,7 +6895,8 @@ function H4DipLivePage() {
       <p className="subtitle darkpool-muted">
         The current <b>C value basket</b> (div_2x rotation picks), scanned for an <b>H4 oversold dip firing now</b>,
         ranked by the h4_c_upside study's expected 3-bar return for the signal × <b>analyst-upside</b> bucket.
-        The dip pays hardest on high-upside deep-value names. <b>{data.n_firing}/{data.n_basket}</b> firing.
+        The dip pays hardest on high-upside deep-value names; <b>size</b> = steep_2x conviction weight (the
+        h4_c_conviction backtest winner). <b>{data.n_firing}/{data.n_basket}</b> firing.
         <button className="refresh-btn" style={{ marginLeft: 10 }} onClick={run} disabled={running}>{running ? 'Scanning…' : 'Re-scan (fetch 4h)'}</button>
       </p>
       <div className="darkpool-card">
@@ -6819,6 +6910,7 @@ function H4DipLivePage() {
             <th>bucket</th>
             <th style={{ textAlign: 'right' }}>exp 3b</th>
             <th>conviction</th>
+            <th style={{ textAlign: 'right' }}>size</th>
             <th>state</th>
             <th>signals</th>
           </tr></thead>
@@ -6834,6 +6926,7 @@ function H4DipLivePage() {
                 <td className="dim">{r.upside_bucket || '–'}</td>
                 <td style={{ textAlign: 'right' }} className={r.expected_3b > 0 ? 'good' : 'dim'}>{pct2(r.expected_3b)}</td>
                 <td style={{ fontWeight: 700, color: convColor(r.conviction) }}>{r.conviction}</td>
+                <td style={{ textAlign: 'right' }} className={r.position_weight > 1 ? 'good' : 'dim'}>{r.position_weight != null ? `${r.position_weight}×` : '–'}</td>
                 <td className={r.is_firing ? 'good' : 'dim'}>{r.state}</td>
                 <td className="dim" style={{ fontSize: 11 }}>{(r.fired_signals || []).map(s => s.key).join(', ') || (r.has_4h ? '' : 'no 4h')}</td>
               </tr>
