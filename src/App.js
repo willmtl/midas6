@@ -5497,6 +5497,153 @@ function ResearchHub() {
   );
 }
 
+// ── Strategy G — analyst-gap diversified value book ──────────────────────────
+// High-capacity flagship complement: top-5% below-target + TTM-profit gate, EW monthly, $5M/day floor.
+function StrategyGPage() {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+  const load = () => apiFetch('/strategy-g').then(setD).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+  const run = () => {
+    setRunning(true);
+    fetch(`${API}/strategy-g`, { method: 'POST' }).then(() => {
+      const t = setInterval(() => apiFetch('/strategy-g').then(x => {
+        if (x.computed) { clearInterval(t); setRunning(false); setD(x); }
+      }).catch(() => {}), 10000);
+    }).catch(() => setRunning(false));
+  };
+  const pc = (v) => (v == null ? '–' : `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`);
+  const num = (v, dp = 2) => (v == null ? '–' : Number(v).toFixed(dp));
+  const cls = (v) => (v == null ? 'dim' : v > 0 ? 'good' : 'bad');
+  const updated = d && (d.last_updated || d.computed_at);
+  const grid = (d && d.cost_grid) || [];
+  const core = grid.filter(r => r.weight === 'equal');
+  const smooth = grid.filter(r => r.weight === 'invvol');
+  const subs = (d && d.walk_forward && d.walk_forward.subperiods) || [];
+  const verdict = d && d.walk_forward && d.walk_forward.verdict;
+  const spy = (d && d.spy) || {};
+  const picks = (d && d.live_picks && d.live_picks.picks) || [];
+
+  const CostTable = ({ title, rows }) => (
+    <div style={{ minWidth: 320, flex: '1 1 360px' }}>
+      <h4 style={{ margin: '4px 0 6px' }}>{title}</h4>
+      <table className="studies-table">
+        <thead><tr>
+          <th style={{ textAlign: 'left' }}>Cost (bps/side)</th>
+          <th style={{ textAlign: 'right' }}>Total</th>
+          <th style={{ textAlign: 'right' }}>CAGR</th>
+          <th style={{ textAlign: 'right' }}>Sharpe</th>
+          <th style={{ textAlign: 'right' }}>maxDD</th>
+          <th style={{ textAlign: 'right' }}>hit%</th>
+          <th style={{ textAlign: 'right' }}>&gt;SPY%</th>
+        </tr></thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.cost_bps}>
+              <td>{r.cost_bps}</td>
+              <td style={{ textAlign: 'right' }} className={cls(r.total)}>{pc(r.total)}</td>
+              <td style={{ textAlign: 'right' }} className={cls(r.cagr)}>{pc(r.cagr)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{num(r.sharpe)}</td>
+              <td style={{ textAlign: 'right' }} className="bad">{pc(r.maxdd)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{num(r.hit, 1)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{num(r.beat_spy, 1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <div className="altdata-page">
+      <h1>&#127775; Strategy G</h1>
+      <p className="subtitle">Analyst-gap diversified value book — top-5% below analyst target + TTM-profit gate, equal-weight, monthly, $5M/day floor. High-capacity complement to the flagship (not return-max — the objective is lower DD + higher win rate).</p>
+      <div className="altdata-card">
+        <div className="altdata-card-head">
+          <h2>Net-of-cost performance (2016–2026)</h2>
+          <LastUpdatedChip value={updated} />
+        </div>
+        {err && <ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} onDismiss={() => setErr(null)} />}
+        {!d && !err && <div className="loading">Loading Strategy G…</div>}
+        {d && d.computed === false && (
+          <div className="empty-state" style={{ padding: '24px 0' }}>
+            <p>{d.message || 'Not computed yet.'}</p>
+            <button className="refresh-btn" onClick={run} disabled={running}>{running ? 'Running…' : 'Run Strategy G'}</button>
+          </div>
+        )}
+        {d && d.computed !== false && (
+          <>
+            {verdict && (
+              <p className="subtitle" style={{ marginTop: 4 }}>
+                Walk-forward verdict: <b className={verdict === 'robust' ? 'good' : 'bad'}>{verdict}</b>
+                {' · '}SPY buy&hold: CAGR {pc(spy.cagr)} · maxDD {pc(spy.maxdd)} · Sharpe {num(spy.sharpe)}
+                {' · '}turnover {num((d.turnover_oneway_monthly || 0) * 100, 0)}%/mo one-way
+              </p>
+            )}
+            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+              <CostTable title="G-core (equal-weight — canonical)" rows={core} />
+              <CostTable title="G-smooth (inverse-vol variant)" rows={smooth} />
+            </div>
+          </>
+        )}
+      </div>
+
+      {d && d.computed !== false && subs.length > 0 && (
+        <div className="altdata-card">
+          <div className="altdata-card-head"><h2>Walk-forward subperiods (G-core @ 25 bps vs SPY)</h2></div>
+          <table className="studies-table">
+            <thead><tr>
+              <th style={{ textAlign: 'left' }}>Window</th>
+              <th style={{ textAlign: 'right' }}>G CAGR</th>
+              <th style={{ textAlign: 'right' }}>SPY CAGR</th>
+              <th style={{ textAlign: 'right' }}>maxDD</th>
+              <th style={{ textAlign: 'right' }}>hit%</th>
+              <th style={{ textAlign: 'right' }}>&gt;SPY%</th>
+            </tr></thead>
+            <tbody>
+              {subs.map(s => (
+                <tr key={s.label}>
+                  <td>{s.label}</td>
+                  <td style={{ textAlign: 'right' }} className={cls(s.cagr)}>{pc(s.cagr)}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">{pc(s.spy_cagr)}</td>
+                  <td style={{ textAlign: 'right' }} className="bad">{pc(s.maxdd)}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">{num(s.hit, 0)}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">{num(s.beat_spy, 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {d && d.computed !== false && picks.length > 0 && (
+        <div className="altdata-card">
+          <div className="altdata-card-head">
+            <h2>Current picks {d.live_picks && d.live_picks.date ? `(${d.live_picks.date})` : ''} — {picks.length} names</h2>
+          </div>
+          <table className="studies-table">
+            <thead><tr>
+              <th style={{ textAlign: 'left' }}>Ticker</th>
+              <th style={{ textAlign: 'right' }}>Implied upside</th>
+              <th style={{ textAlign: 'right' }}>Close</th>
+            </tr></thead>
+            <tbody>
+              {picks.map(p => (
+                <tr key={p.ticker}>
+                  <td>{p.ticker}</td>
+                  <td style={{ textAlign: 'right' }} className="good">{pc(p.upside * 100)}</td>
+                  <td style={{ textAlign: 'right' }} className="dim">${num(p.close)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Alt-data validation (exploratory) ────────────────────────────────────────
 // Two OBSERVATIONAL studies surfaced side-by-side. NOT wired into signals/risk-rating.
 function AltDataPage() {
@@ -9323,6 +9470,7 @@ function parseHash() {
   if (h.startsWith('/profitability-guard')) return { view: 'profitguard' };
   if (h.startsWith('/factor-lab')) return { view: 'factorlab' };
   if (h.startsWith('/portfolio-blender')) return { view: 'blender' };
+  if (h.startsWith('/strategy-g')) return { view: 'strategyg' };
   if (h.startsWith('/strategy-lab')) return { view: 'strategylab' };
   if (h.startsWith('/value-ranking')) return { view: 'valuerank' };
   if (h.startsWith('/return-lab')) return { view: 'returnlab' };
@@ -9427,7 +9575,7 @@ export default function App() {
                        altdata: 'altdata', darkpool: 'darkpool', rotationpick: 'rotationpick', timemachine: 'timemachine',
                        rotationcall: 'rotationcall', entrysignal: 'entrysignal', profitguard: 'profitguard', factorlab: 'factorlab', blender: 'blender', strategylab: 'strategylab', valuerank: 'valuerank', returnlab: 'returnlab', deeppool: 'deeppool', beardefense: 'beardefense', v2strategy: 'v2strategy', walkforward: 'walkforward', sectoraccel: 'sectoraccel', playbook: 'playbook',
                        rsmethods: 'rsmethods', synthmacross: 'synthmacross', oversoldbounce: 'oversoldbounce',
-                       diversifier: 'diversifier', regime: 'regime', volshock: 'volshock' };
+                       diversifier: 'diversifier', regime: 'regime', volshock: 'volshock', strategyg: 'strategyg' };
       if (simple[r.view]) { setPage(simple[r.view]); setSelectedSector(null); setChartTicker(null); }
       else if (r.view === 'sector') { setPage('dashboard'); handleSectorClick(r.sector); }
       else if (r.view === 'chart') { setPage('dashboard'); setChartTicker(r.ticker); }
@@ -9503,142 +9651,67 @@ export default function App() {
       <nav className="sidebar">
         <div className="sidebar-logo">Rotation</div>
         <ul className="sidebar-menu">
-          <li className={`sidebar-item ${page === 'dashboard' ? 'active' : ''}`} onClick={() => { setPage('dashboard'); setSelectedSector(null); setChartTicker(null); setChartSectorEtf(null); navigate(''); }}>
-            <span className="sidebar-icon">&#9678;</span>
-            Rotation Dashboard
-          </li>
-          <li className={`sidebar-item ${page === 'live' ? 'active' : ''}`} onClick={() => { setPage('live'); navigate('/live'); }}>
-            <span className="sidebar-icon">&#9889;</span>
-            Live Signals
-          </li>
-          <li className={`sidebar-item ${page === 'news' ? 'active' : ''}`} onClick={() => { setPage('news'); navigate('/news'); }}>
-            <span className="sidebar-icon">&#128240;</span>
-            News
-          </li>
-          <li className={`sidebar-item ${page === 'research' ? 'active' : ''}`} onClick={() => { setPage('research'); navigate('/research'); }}>
-            <span className="sidebar-icon">&#9733;</span>
-            Research
-          </li>
-          <li className={`sidebar-item ${page === 'backtestlab' ? 'active' : ''}`} onClick={() => { setPage('backtestlab'); navigate('/backtest'); }}>
-            <span className="sidebar-icon">&#128200;</span>
-            Backtest
-          </li>
-          <li className={`sidebar-item ${page === 'drilldown' ? 'active' : ''}`} onClick={() => { setPage('drilldown'); navigate('/drilldown'); }}>
-            <span className="sidebar-icon">&#9660;</span>
-            Stock Drilldown
-          </li>
-          <li className={`sidebar-item ${page === 'altdata' ? 'active' : ''}`} onClick={() => { setPage('altdata'); navigate('/alt-data'); }}>
-            <span className="sidebar-icon">&#127963;</span>
-            Alt-Data
-          </li>
-          <li className={`sidebar-item ${page === 'darkpool' ? 'active' : ''}`} onClick={() => { setPage('darkpool'); navigate('/dark-pool'); }}>
-            <span className="sidebar-icon">&#9899;</span>
-            Dark Pool
-          </li>
-          <li className={`sidebar-item ${page === 'rotationcall' ? 'active' : ''}`} onClick={() => { setPage('rotationcall'); navigate('/rotation-call'); }}>
-            <span className="sidebar-icon">&#127919;</span>
-            Rotation Call
-          </li>
-          <li className={`sidebar-item ${page === 'playbook' ? 'active' : ''}`} onClick={() => { setPage('playbook'); navigate('/playbook'); }}>
-            <span className="sidebar-icon">&#128214;</span>
-            Playbook
-          </li>
-          <li className={`sidebar-item ${page === 'sectoraccel' ? 'active' : ''}`} onClick={() => { setPage('sectoraccel'); navigate('/sector-acceleration'); }}>
-            <span className="sidebar-icon">&#128640;</span>
-            Acceleration
-          </li>
-          <li className={`sidebar-item ${page === 'rotationpick' ? 'active' : ''}`} onClick={() => { setPage('rotationpick'); navigate('/rotation'); }}>
-            <span className="sidebar-icon">&#128260;</span>
-            Rotation Pick
-          </li>
-          <li className={`sidebar-item ${page === 'timemachine' ? 'active' : ''}`} onClick={() => { setPage('timemachine'); navigate('/time-machine'); }}>
-            <span className="sidebar-icon">&#9198;</span>
-            Time Machine
-          </li>
-          <li className={`sidebar-item ${page === 'entrysignal' ? 'active' : ''}`} onClick={() => { setPage('entrysignal'); navigate('/entry-signal'); }}>
-            <span className="sidebar-icon">&#9203;</span>
-            Entry Signal
-          </li>
-          <li className={`sidebar-item ${page === 'profitguard' ? 'active' : ''}`} onClick={() => { setPage('profitguard'); navigate('/profitability-guard'); }}>
-            <span className="sidebar-icon">&#128737;</span>
-            Profit Guard
-          </li>
-          <li className={`sidebar-item ${page === 'factorlab' ? 'active' : ''}`} onClick={() => { setPage('factorlab'); navigate('/factor-lab'); }}>
-            <span className="sidebar-icon">&#129514;</span>
-            Factor Lab
-          </li>
-          <li className={`sidebar-item ${page === 'blender' ? 'active' : ''}`} onClick={() => { setPage('blender'); navigate('/portfolio-blender'); }}>
-            <span className="sidebar-icon">&#128256;</span>
-            Blender
-          </li>
-          <li className={`sidebar-item ${page === 'strategylab' ? 'active' : ''}`} onClick={() => { setPage('strategylab'); navigate('/strategy-lab'); }}>
-            <span className="sidebar-icon">&#128300;</span>
-            Strategy Lab
-          </li>
-          <li className={`sidebar-item ${page === 'valuerank' ? 'active' : ''}`} onClick={() => { setPage('valuerank'); navigate('/value-ranking'); }}>
-            <span className="sidebar-icon">&#128142;</span>
-            Value Ranking
-          </li>
-          <li className={`sidebar-item ${page === 'returnlab' ? 'active' : ''}`} onClick={() => { setPage('returnlab'); navigate('/return-lab'); }}>
-            <span className="sidebar-icon">&#128640;</span>
-            Return Lab
-          </li>
-          <li className={`sidebar-item ${page === 'deeppool' ? 'active' : ''}`} onClick={() => { setPage('deeppool'); navigate('/deep-pool'); }}>
-            <span className="sidebar-icon">&#128218;</span>
-            Deep Pool
-          </li>
-          <li className={`sidebar-item ${page === 'walkforward' ? 'active' : ''}`} onClick={() => { setPage('walkforward'); navigate('/walk-forward'); }}>
-            <span className="sidebar-icon">&#128202;</span>
-            Walk-Forward
-          </li>
-          <li className={`sidebar-item ${page === 'v2strategy' ? 'active' : ''}`} onClick={() => { setPage('v2strategy'); navigate('/v2-strategy'); }}>
-            <span className="sidebar-icon">&#129514;</span>
-            Strategy v2
-          </li>
-          <li className={`sidebar-item ${page === 'beardefense' ? 'active' : ''}`} onClick={() => { setPage('beardefense'); navigate('/bear-defense'); }}>
-            <span className="sidebar-icon">&#128075;</span>
-            Bear Defense
-          </li>
-          <li className={`sidebar-item ${page === 'rsmethods' ? 'active' : ''}`} onClick={() => { setPage('rsmethods'); navigate('/rs-methods'); }}>
-            <span className="sidebar-icon">&#128202;</span>
-            RS Methods
-          </li>
-          <li className={`sidebar-item ${page === 'synthmacross' ? 'active' : ''}`} onClick={() => { setPage('synthmacross'); navigate('/synthetic-ma-cross'); }}>
-            <span className="sidebar-icon">&#10005;</span>
-            Synthetic MA-Cross
-          </li>
-          <li className={`sidebar-item ${page === 'oversoldbounce' ? 'active' : ''}`} onClick={() => { setPage('oversoldbounce'); navigate('/oversold-bounce'); }}>
-            <span className="sidebar-icon">&#8623;</span>
-            Oversold Bounce
-          </li>
-          <li className={`sidebar-item ${page === 'diversifier' ? 'active' : ''}`} onClick={() => { setPage('diversifier'); navigate('/diversifier'); }}>
-            <span className="sidebar-icon">&#9878;</span>
-            Diversifiers
-          </li>
-          <li className={`sidebar-item ${page === 'regime' ? 'active' : ''}`} onClick={() => { setPage('regime'); navigate('/regime'); }}>
-            <span className="sidebar-icon">&#127760;</span>
-            Regime
-          </li>
-          <li className={`sidebar-item ${page === 'volshock' ? 'active' : ''}`} onClick={() => { setPage('volshock'); navigate('/vol-shock'); }}>
-            <span className="sidebar-icon">&#9889;</span>
-            Vol-Shock
-          </li>
-          <li className={`sidebar-item ${page === 'journal' ? 'active' : ''}`} onClick={() => { setPage('journal'); navigate('/journal'); }}>
-            <span className="sidebar-icon">&#9998;</span>
-            Trade Journal
-          </li>
-          <li className={`sidebar-item ${page === 'docs' ? 'active' : ''}`} onClick={() => { setPage('docs'); navigate('/docs'); }}>
-            <span className="sidebar-icon">&#9776;</span>
-            Docs
-          </li>
-          <li className={`sidebar-item ${page === 'settings' ? 'active' : ''}`} onClick={() => { setPage('settings'); navigate('/settings'); }}>
-            <span className="sidebar-icon">&#9881;</span>
-            Settings
-          </li>
+          {[
+            { sec: 'Flagship', items: [
+              { id: 'dashboard', ic: 9678, label: 'Rotation Dashboard', path: '' },
+              { id: 'rotationpick', ic: 128260, label: 'Rotation Pick', path: '/rotation' },
+              { id: 'rotationcall', ic: 127919, label: 'Rotation Call', path: '/rotation-call' },
+              { id: 'timemachine', ic: 9198, label: 'Time Machine', path: '/time-machine' },
+              { id: 'sectoraccel', ic: 128640, label: 'Acceleration', path: '/sector-acceleration' },
+              { id: 'live', ic: 9889, label: 'Live Signals', path: '/live' },
+            ] },
+            { sec: 'Research', items: [
+              { id: 'research', ic: 9733, label: 'Research', path: '/research' },
+              { id: 'entrysignal', ic: 9203, label: 'Entry Signal', path: '/entry-signal' },
+              { id: 'oversoldbounce', ic: 8623, label: 'Oversold Bounce', path: '/oversold-bounce' },
+              { id: 'volshock', ic: 9889, label: 'Vol-Shock', path: '/vol-shock' },
+              { id: 'regime', ic: 127760, label: 'Regime', path: '/regime' },
+              { id: 'diversifier', ic: 9878, label: 'Diversifiers', path: '/diversifier' },
+              { id: 'rsmethods', ic: 128202, label: 'RS Methods', path: '/rs-methods' },
+              { id: 'synthmacross', ic: 10005, label: 'Synthetic MA-Cross', path: '/synthetic-ma-cross' },
+            ] },
+            { sec: 'Strategy Labs', items: [
+              { id: 'backtestlab', ic: 128200, label: 'Backtest', path: '/backtest' },
+              { id: 'factorlab', ic: 129514, label: 'Factor Lab', path: '/factor-lab' },
+              { id: 'valuerank', ic: 128142, label: 'Value Ranking', path: '/value-ranking' },
+              { id: 'returnlab', ic: 128640, label: 'Return Lab', path: '/return-lab' },
+              { id: 'strategyg', ic: 127775, label: 'Strategy G', path: '/strategy-g' },
+              { id: 'strategylab', ic: 128300, label: 'Strategy Lab', path: '/strategy-lab' },
+              { id: 'v2strategy', ic: 129514, label: 'Strategy v2', path: '/v2-strategy' },
+              { id: 'profitguard', ic: 128737, label: 'Profit Guard', path: '/profitability-guard' },
+              { id: 'blender', ic: 128256, label: 'Blender', path: '/portfolio-blender' },
+              { id: 'deeppool', ic: 128218, label: 'Deep Pool', path: '/deep-pool' },
+              { id: 'walkforward', ic: 128202, label: 'Walk-Forward', path: '/walk-forward' },
+              { id: 'beardefense', ic: 128075, label: 'Bear Defense', path: '/bear-defense' },
+            ] },
+            { sec: 'Data', items: [
+              { id: 'drilldown', ic: 9660, label: 'Stock Drilldown', path: '/drilldown' },
+              { id: 'altdata', ic: 127963, label: 'Alt-Data', path: '/alt-data' },
+              { id: 'darkpool', ic: 9899, label: 'Dark Pool', path: '/dark-pool' },
+              { id: 'news', ic: 128240, label: 'News', path: '/news' },
+            ] },
+            { sec: 'Tools', items: [
+              { id: 'playbook', ic: 128214, label: 'Playbook', path: '/playbook' },
+              { id: 'journal', ic: 9998, label: 'Trade Journal', path: '/journal' },
+              { id: 'docs', ic: 9776, label: 'Docs', path: '/docs' },
+              { id: 'settings', ic: 9881, label: 'Settings', path: '/settings' },
+            ] },
+          ].map(grp => (
+            <React.Fragment key={grp.sec}>
+              <li className="sidebar-section" style={{ padding: '15px 18px 4px', fontSize: '9.5px', letterSpacing: '0.11em', textTransform: 'uppercase', color: '#6b7c85', fontWeight: 700, cursor: 'default' }}>{grp.sec}</li>
+              {grp.items.map(it => (
+                <li key={it.id} className={`sidebar-item ${page === it.id ? 'active' : ''}`}
+                    onClick={() => { setPage(it.id); if (it.id === 'dashboard') { setSelectedSector(null); setChartTicker(null); setChartSectorEtf(null); } navigate(it.path); }}>
+                  <span className="sidebar-icon">{String.fromCodePoint(it.ic)}</span>
+                  {it.label}
+                </li>
+              ))}
+            </React.Fragment>
+          ))}
         </ul>
       </nav>
       <div className="main">
-        {page === 'settings' ? <SettingsPage /> : page === 'docs' ? <DocsPage /> : page === 'drilldown' ? <StockDrilldownPage /> : page === 'live' ? <LiveSignalsHub /> : page === 'backtestlab' ? <BacktestLabPage /> : page === 'news' ? <NewsHub /> : page === 'research' ? <ResearchHub /> : page === 'altdata' ? <AltDataPage /> : page === 'darkpool' ? <DarkPoolPage /> : page === 'rotationcall' ? <RotationCallPage /> : page === 'entrysignal' ? <EntrySignalPage /> : page === 'profitguard' ? <ProfitabilityGuardPage /> : page === 'factorlab' ? <FactorLabPage /> : page === 'blender' ? <PortfolioBlenderPage /> : page === 'strategylab' ? <StrategyLabPage /> : page === 'valuerank' ? <ValueRankingPage /> : page === 'returnlab' ? <ReturnLabPage /> : page === 'playbook' ? <StrategyPlaybookPage /> : page === 'sectoraccel' ? <SectorAccelerationPage /> : page === 'deeppool' ? <DeepPoolPage /> : page === 'beardefense' ? <BearDefensePage /> : page === 'v2strategy' ? <V2StrategyPage /> : page === 'walkforward' ? <WalkForwardPage /> : page === 'rotationpick' ? <RotationPicksPage /> : page === 'timemachine' ? <RotationHistoryPage /> : page === 'rsmethods' ? <RsMethodsPage /> : page === 'synthmacross' ? <SyntheticMaCrossPage /> : page === 'oversoldbounce' ? <OversoldBouncePage /> : page === 'diversifier' ? <DiversifierPage /> : page === 'regime' ? <RegimePage /> : page === 'volshock' ? <VolShockPage /> : page === 'journal' ? <TradeJournalPage /> : <>
+        {page === 'settings' ? <SettingsPage /> : page === 'docs' ? <DocsPage /> : page === 'drilldown' ? <StockDrilldownPage /> : page === 'live' ? <LiveSignalsHub /> : page === 'backtestlab' ? <BacktestLabPage /> : page === 'news' ? <NewsHub /> : page === 'research' ? <ResearchHub /> : page === 'altdata' ? <AltDataPage /> : page === 'darkpool' ? <DarkPoolPage /> : page === 'rotationcall' ? <RotationCallPage /> : page === 'entrysignal' ? <EntrySignalPage /> : page === 'profitguard' ? <ProfitabilityGuardPage /> : page === 'factorlab' ? <FactorLabPage /> : page === 'blender' ? <PortfolioBlenderPage /> : page === 'strategyg' ? <StrategyGPage /> : page === 'strategylab' ? <StrategyLabPage /> : page === 'valuerank' ? <ValueRankingPage /> : page === 'returnlab' ? <ReturnLabPage /> : page === 'playbook' ? <StrategyPlaybookPage /> : page === 'sectoraccel' ? <SectorAccelerationPage /> : page === 'deeppool' ? <DeepPoolPage /> : page === 'beardefense' ? <BearDefensePage /> : page === 'v2strategy' ? <V2StrategyPage /> : page === 'walkforward' ? <WalkForwardPage /> : page === 'rotationpick' ? <RotationPicksPage /> : page === 'timemachine' ? <RotationHistoryPage /> : page === 'rsmethods' ? <RsMethodsPage /> : page === 'synthmacross' ? <SyntheticMaCrossPage /> : page === 'oversoldbounce' ? <OversoldBouncePage /> : page === 'diversifier' ? <DiversifierPage /> : page === 'regime' ? <RegimePage /> : page === 'volshock' ? <VolShockPage /> : page === 'journal' ? <TradeJournalPage /> : <>
         <header>
           <h1>Sector Rotation Dashboard</h1>
           <div className="header-right">
