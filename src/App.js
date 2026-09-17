@@ -7999,6 +7999,11 @@ function RotationCallPage() {
           <b>{data.ready_to_enter || 0}</b> pick(s) at an oversold-dip entry now (RSI(10) &lt; 45).{' '}
           {data.ready_to_enter === 0 && 'The book is extended — the entry rule says wait for a pullback rather than chase.'}
         </p>
+        <p style={{ margin: '8px 0 0', fontSize: 13 }} className="dim">
+          <b>Execution</b> — buy new picks at that day’s <b>close</b>; sell exited picks at the <b>next session’s open</b>.
+          Backtested fill edge <b>+39.5&nbsp;bps/trade</b> (t&nbsp;2.89) vs closing both legs — the flagship’s oversold names
+          gap up overnight. Do <b>not</b> buy at the morning open (−36&nbsp;bps, t&nbsp;−3.57).
+        </p>
         <p style={{ margin: '10px 0 0' }}>
           <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button>
         </p>
@@ -8040,6 +8045,104 @@ function RotationCallPage() {
       </table>
 
       <p className="subtitle" style={{ marginTop: 12, fontSize: 12 }}>{data.caveat}</p>
+    </div>
+  );
+}
+
+// ---- Analyst Revision book (2nd book, uncorrelated w/ flagship) --------------
+// Reads GET /analyst-revision (BacktestResult[analyst_revision_live]); POST re-runs the book's LIVE mode.
+// Long the top-quintile of large-caps by tgt_rev_3m (3mo consensus-target change / price), EW, monthly,
+// held to month-end. Validated ~Sharpe 0.95 / +109pp vs SPY (two PIT methods agree, both halves positive).
+function AnalystRevisionPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(null);
+  const [running, setRunning] = useState(false);
+
+  const picks = (data && data.picks) || [];
+  const sort = useSortedRows(picks, 'tgt_rev_3m', 'desc');
+
+  const load = () => apiFetch('/analyst-revision').then(setData).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, []);
+
+  const runCompute = () => {
+    setRunning(true);
+    fetch(`${API}/analyst-revision`, { method: 'POST' }).then(r => r.json()).then(() => {
+      const t = setInterval(() => fetch(`${API}/analyst-revision`).then(r => r.json()).then(d => {
+        if (d.computed) { clearInterval(t); setRunning(false); setData(d); }
+      }).catch(() => {}), 8000);
+    }).catch(() => setRunning(false));
+  };
+
+  if (err) return <div className="studies-page"><ErrorBanner message={err} onRetry={() => { setErr(null); load(); }} /></div>;
+  if (!data) return <div className="loading">Loading analyst-revision book...</div>;
+  if (!data.computed) return (
+    <div className="studies-page">
+      <h1>📈 Analyst Revision Book</h1>
+      <div className="empty-state"><p>Not computed yet.</p>
+        <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Compute now'}</button></div>
+    </div>
+  );
+
+  const st = data.validated_stats || {};
+  const h1 = st.h1_2016_2020 || {}, h2 = st.h2_2021_2026 || {}, ct = st.costed_20bps || {};
+  const num = (v, d = 2) => v == null || isNaN(Number(v)) ? '–' : Number(v).toFixed(d);
+  const capFmt = v => v == null ? '–' : v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(0)}M` : `$${(v / 1e3).toFixed(0)}K`;
+  const pctS = (v, d = 1) => v == null || isNaN(Number(v)) ? '–' : `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(d)}%`;
+
+  return (
+    <div className="studies-page">
+      <h1>📈 Analyst Revision Book <LastUpdatedChip value={data.last_updated} /></h1>
+      <p className="subtitle" style={{ marginTop: 2 }}>
+        The <b>2nd book</b> — a separate, high-capacity, ~uncorrelated engine. Not the flagship (which is small-cap
+        contrarian value); this is <b>large-cap analyst-revision momentum</b>: long the names whose consensus price
+        targets are being <b>raised</b> fastest (post-revision drift). Analysts cover large-caps densely, so revisions
+        carry information.
+      </p>
+
+      <div className="empty-state" style={{ textAlign: 'left', padding: '14px 16px', margin: '8px 0 16px' }}>
+        <p style={{ margin: 0, fontSize: 13 }}>
+          <b>Signal</b> — <code>tgt_rev_3m</code> = (3-month change in consensus target) ÷ price. Long the top quintile,
+          equal-weight, rebalanced monthly, held to month-end (no take-profit / stop-loss — both hurt this book).
+          {' '}<b>Universe</b> — {data.universe}. <b>This month:</b> {data.n_picks} picks of {data.n_candidates} candidates.
+        </p>
+        {ct.sharpe != null && (
+          <p style={{ margin: '8px 0 0', fontSize: 13 }}>
+            <b>Validated edge</b> (point-in-time membership, costed 20bps/side — the honest, tradeable number, not
+            the static-cap figure): Sharpe <b>{num(ct.sharpe)}</b>, {pctS(ct.cagr_pct, 0)} CAGR,
+            {' '}<b>{pctS(ct.vs_spy_pp, 0)}pp</b> vs SPY; both halves positive
+            {' '}(H1 Sharpe {num(h1.sharpe)} / H2 {num(h2.sharpe)}). PIT-confirmed real (two methods agree ~0.9-1.0);
+            {' '}the static-cap Sharpe 1.32 / +889pp was look-ahead inflation. <code>upside_level</code> dropped as look-ahead.
+          </p>
+        )}
+        <p style={{ margin: '10px 0 0' }}>
+          <button className="refresh-btn" onClick={runCompute} disabled={running}>{running ? 'Computing...' : 'Recompute'}</button>
+        </p>
+      </div>
+
+      <table className="studies-table">
+        <thead><tr>
+          <SortTh label="Ticker" colKey="ticker" sort={sort} />
+          <SortTh label="Target rev (3mo)" colKey="tgt_rev_3m" sort={sort} align="right" title="3-month change in consensus target ÷ price — the signal (higher = targets rising faster)" />
+          <SortTh label="Upside to target" colKey="upside_pct" sort={sort} align="right" title="Consensus target / price − 1 (context only; not the signal — level is look-ahead-prone)" />
+          <SortTh label="Price" colKey="last_close" sort={sort} align="right" />
+          <SortTh label="Market cap" colKey="mktcap_usd" sort={sort} align="right" />
+          <SortTh label="Avg $ vol" colKey="avg_dollar_vol" sort={sort} align="right" title="Average daily dollar volume (liquidity)" />
+        </tr></thead>
+        <tbody>
+          {sort.rows.map(r => (
+            <tr key={r.ticker} className="study-row">
+              <td><b>{r.ticker}</b></td>
+              <td style={{ textAlign: 'right' }} className={r.tgt_rev_3m > 0 ? 'good' : 'bad'}>{pctS(r.tgt_rev_3m)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{pctS(r.upside_pct)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{num(r.last_close)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{capFmt(r.mktcap_usd)}</td>
+              <td style={{ textAlign: 'right' }} className="dim">{capFmt(r.avg_dollar_vol)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p className="subtitle" style={{ marginTop: 12, fontSize: 12 }}>{data.note}</p>
     </div>
   );
 }
@@ -9466,6 +9569,7 @@ function parseHash() {
   if (h.startsWith('/diversifier')) return { view: 'diversifier' };
   if (h.startsWith('/synthetic-ma-cross')) return { view: 'synthmacross' };
   if (h.startsWith('/rotation-call')) return { view: 'rotationcall' };
+  if (h.startsWith('/analyst-revision')) return { view: 'analystrevision' };
   if (h.startsWith('/entry-signal')) return { view: 'entrysignal' };
   if (h.startsWith('/profitability-guard')) return { view: 'profitguard' };
   if (h.startsWith('/factor-lab')) return { view: 'factorlab' };
@@ -9656,6 +9760,7 @@ export default function App() {
               { id: 'dashboard', ic: 9678, label: 'Rotation Dashboard', path: '' },
               { id: 'rotationpick', ic: 128260, label: 'Rotation Pick', path: '/rotation' },
               { id: 'rotationcall', ic: 127919, label: 'Rotation Call', path: '/rotation-call' },
+              { id: 'analystrevision', ic: 128200, label: 'Analyst Revision', path: '/analyst-revision' },
               { id: 'timemachine', ic: 9198, label: 'Time Machine', path: '/time-machine' },
               { id: 'sectoraccel', ic: 128640, label: 'Acceleration', path: '/sector-acceleration' },
               { id: 'live', ic: 9889, label: 'Live Signals', path: '/live' },
@@ -9711,7 +9816,7 @@ export default function App() {
         </ul>
       </nav>
       <div className="main">
-        {page === 'settings' ? <SettingsPage /> : page === 'docs' ? <DocsPage /> : page === 'drilldown' ? <StockDrilldownPage /> : page === 'live' ? <LiveSignalsHub /> : page === 'backtestlab' ? <BacktestLabPage /> : page === 'news' ? <NewsHub /> : page === 'research' ? <ResearchHub /> : page === 'altdata' ? <AltDataPage /> : page === 'darkpool' ? <DarkPoolPage /> : page === 'rotationcall' ? <RotationCallPage /> : page === 'entrysignal' ? <EntrySignalPage /> : page === 'profitguard' ? <ProfitabilityGuardPage /> : page === 'factorlab' ? <FactorLabPage /> : page === 'blender' ? <PortfolioBlenderPage /> : page === 'strategyg' ? <StrategyGPage /> : page === 'strategylab' ? <StrategyLabPage /> : page === 'valuerank' ? <ValueRankingPage /> : page === 'returnlab' ? <ReturnLabPage /> : page === 'playbook' ? <StrategyPlaybookPage /> : page === 'sectoraccel' ? <SectorAccelerationPage /> : page === 'deeppool' ? <DeepPoolPage /> : page === 'beardefense' ? <BearDefensePage /> : page === 'v2strategy' ? <V2StrategyPage /> : page === 'walkforward' ? <WalkForwardPage /> : page === 'rotationpick' ? <RotationPicksPage /> : page === 'timemachine' ? <RotationHistoryPage /> : page === 'rsmethods' ? <RsMethodsPage /> : page === 'synthmacross' ? <SyntheticMaCrossPage /> : page === 'oversoldbounce' ? <OversoldBouncePage /> : page === 'diversifier' ? <DiversifierPage /> : page === 'regime' ? <RegimePage /> : page === 'volshock' ? <VolShockPage /> : page === 'journal' ? <TradeJournalPage /> : <>
+        {page === 'settings' ? <SettingsPage /> : page === 'docs' ? <DocsPage /> : page === 'drilldown' ? <StockDrilldownPage /> : page === 'live' ? <LiveSignalsHub /> : page === 'backtestlab' ? <BacktestLabPage /> : page === 'news' ? <NewsHub /> : page === 'research' ? <ResearchHub /> : page === 'altdata' ? <AltDataPage /> : page === 'darkpool' ? <DarkPoolPage /> : page === 'rotationcall' ? <RotationCallPage /> : page === 'analystrevision' ? <AnalystRevisionPage /> : page === 'entrysignal' ? <EntrySignalPage /> : page === 'profitguard' ? <ProfitabilityGuardPage /> : page === 'factorlab' ? <FactorLabPage /> : page === 'blender' ? <PortfolioBlenderPage /> : page === 'strategyg' ? <StrategyGPage /> : page === 'strategylab' ? <StrategyLabPage /> : page === 'valuerank' ? <ValueRankingPage /> : page === 'returnlab' ? <ReturnLabPage /> : page === 'playbook' ? <StrategyPlaybookPage /> : page === 'sectoraccel' ? <SectorAccelerationPage /> : page === 'deeppool' ? <DeepPoolPage /> : page === 'beardefense' ? <BearDefensePage /> : page === 'v2strategy' ? <V2StrategyPage /> : page === 'walkforward' ? <WalkForwardPage /> : page === 'rotationpick' ? <RotationPicksPage /> : page === 'timemachine' ? <RotationHistoryPage /> : page === 'rsmethods' ? <RsMethodsPage /> : page === 'synthmacross' ? <SyntheticMaCrossPage /> : page === 'oversoldbounce' ? <OversoldBouncePage /> : page === 'diversifier' ? <DiversifierPage /> : page === 'regime' ? <RegimePage /> : page === 'volshock' ? <VolShockPage /> : page === 'journal' ? <TradeJournalPage /> : <>
         <header>
           <h1>Sector Rotation Dashboard</h1>
           <div className="header-right">
