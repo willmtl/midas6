@@ -139,6 +139,9 @@ def run(limit=None):
         if b:
             by_year[int(y)] = {"excess": b["excess"], "n": b["n"], "win": b["win_vs_spy"]}
 
+    # ---------- (1b) BUY DIP + sell a CALL ABOVE the expected bounce ----------
+    cc = _covered_above_bounce(df, cds)
+
     # ---------- (2) overlapping EW BOOK vs SPY (H=63) ----------
     H = 63
     book = _book(df[df["drop"] == -0.05], cds, names, spy_c, H)
@@ -148,6 +151,7 @@ def run(limit=None):
                    drops=DROPS, horizons=HS, per_trade=per,
                    both_halves=half, by_cap={k: v for k, v in seg_cap.items() if v},
                    by_sector={k: v for k, v in seg_sec.items() if v}, by_year=by_year, book=book,
+                   covered_above_bounce=cc,
                    note="Buy blue-chip at close on a <=-X% day, hold H trading days; excess=stock-SPY "
                         "over same dates. Book=overlapping EW of all positions open in last H days vs SPY. "
                         "CAVEATS: current-snapshot blue-chip membership (survivorship); overlapping "
@@ -161,6 +165,64 @@ def run(limit=None):
         print("\nsaved BacktestResult[bluechip_dip_stock]", flush=True)
     except Exception as e:
         print("DB save failed:", e, flush=True)
+
+
+def _bs_call(S, K, T, sig, r=0.04):
+    import math
+    from statistics import NormalDist
+    if sig <= 0 or T <= 0 or S <= 0 or K <= 0:
+        return max(0.0, S - K)
+    d1 = (math.log(S / K) + (r + 0.5 * sig * sig) * T) / (sig * math.sqrt(T))
+    d2 = d1 - sig * math.sqrt(T)
+    N = NormalDist().cdf
+    return S * N(d1) - K * math.exp(-r * T) * N(d2)
+
+
+def _covered_above_bounce(df, cds):
+    """Your idea: after buying the dip, sell a CALL struck ABOVE the expected bounce so the move isn't
+    capped. Per trade: covered_ret = min(stock_ret, B) + call_premium_yield, where the call strike is
+    +B% above entry and premium is BS-priced off trailing 63d realized vol (CONSERVATIVE — no VRP, so
+    real premium is higher). Buffers B chosen around/above the expected bounce. vs just buying the dip."""
+    # trailing 63d annualized realized vol per name
+    rvmap = {}
+    for tk in df["tk"].unique():
+        s = cds.get(tk)
+        if s is not None and not s.empty:
+            rvmap[tk] = s["Close"].pct_change().rolling(63, min_periods=30).std() * np.sqrt(252)
+    BUFFERS = (0.10, 0.20, 0.30)
+    rows = []
+    for r in df.itertuples():
+        rv = rvmap.get(r.tk)
+        if rv is None:
+            continue
+        vol = rv.asof(pd.Timestamp(r.date)); vol = float(vol) if pd.notna(vol) else 0.35
+        T = r.H / 252.0
+        for B in BUFFERS:
+            prem = _bs_call(1.0, 1.0 + B, T, vol)          # per $1 of stock; strike = entry*(1+B)
+            capped = min(r.stock, B)                        # called away if stock rises past +B
+            rows.append(dict(drop=r.drop, H=r.H, B=B, called=(r.stock > B),
+                             covered=capped + prem, buy_dip=r.stock, spy=r.spy))
+    v = pd.DataFrame(rows)
+    if v.empty:
+        return {}
+    out = {}
+    print("\n=== BUY DIP + sell CALL above the bounce (BS prem off realized vol = conservative) ===", flush=True)
+    print(f"  {'seg':20}{'n':>6}{'buyDip%':>9}{'covered%':>10}{'cov-dip%':>10}{'cov-SPY%':>10}{'called%':>9}", flush=True)
+    for drop in DROPS:
+        for H in (63, 126):
+            for B in BUFFERS:
+                sub = v[(v["drop"] == drop) & (v["H"] == H) & (v["B"] == B)]
+                if len(sub) < 30:
+                    continue
+                bd = float(sub["buy_dip"].mean()); cov = float(sub["covered"].mean())
+                b = dict(n=int(len(sub)), buy_dip=round(bd * 100, 2), covered=round(cov * 100, 2),
+                         cov_minus_dip=round((cov - bd) * 100, 2),
+                         cov_minus_spy=round((cov - float(sub["spy"].mean())) * 100, 2),
+                         called=round(float(sub["called"].mean()) * 100, 1))
+                key = f"drop{int(drop*100)}_H{H}_B{int(B*100)}"; out[key] = b
+                print(f"  {key:20}{b['n']:>6}{b['buy_dip']:>9.2f}{b['covered']:>10.2f}"
+                      f"{b['cov_minus_dip']:>10.2f}{b['cov_minus_spy']:>10.2f}{b['called']:>9.1f}", flush=True)
+    return out
 
 
 def _book(sub, cds, names, spy_c, H):
