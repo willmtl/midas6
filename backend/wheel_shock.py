@@ -158,15 +158,18 @@ def run_fetch(limit=None, workers=10):
         trigs = [t for t in triggers_for(tk, close) if (tk, t["date"]) not in done]
         if not trigs:
             continue
-        # per-trigger IV as-of (strictly <= trigger date), else realized vol
-        rv = close.pct_change().rolling(30, min_periods=15).std() * np.sqrt(252)
+        # IV-LAG FIX: atm_iv is 30-day and lags a fresh crash, so it understates the spiked vol and
+        # places strikes too close to spot. Use max(atm_iv_asof, 10-day realized vol) — right after a
+        # >=5% day the short realized vol spikes well above the stale atm_iv, giving the TRUE post-shock
+        # delta->strike mapping. (Pricing is still the real OPRA fill; only strike selection uses this.)
+        rv10 = close.pct_change().rolling(10, min_periods=5).std() * np.sqrt(252)
         ivser = ivmap.get(tk, [])
 
         def sig_for(d):
-            prior = [v for (dd, v) in ivser if dd <= dt.date.fromisoformat(d)]
-            if prior:
-                return prior[-1]
-            r = rv.asof(pd.Timestamp(d)); return float(r) if pd.notna(r) else 0.5
+            iv = [v for (dd, v) in ivser if dd <= dt.date.fromisoformat(d)]
+            iv = iv[-1] if iv else 0.0
+            r = rv10.asof(pd.Timestamp(d)); r = float(r) if pd.notna(r) else 0.0
+            return max(iv, r, 0.10)        # capture the post-shock vol spike; floor 10%
 
         def work(t):
             try:
