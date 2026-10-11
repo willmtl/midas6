@@ -66,6 +66,22 @@ def test_friction_reduces_premium():
     assert abs(eq.iloc[-1] - (1 + (2.0 * 0.95) / 95.0)) < 1e-6, f"friction not applied: {eq.iloc[-1]}"
 
 
+def test_perf_doubling_over_one_year():
+    idx = pd.date_range("2023-01-01", periods=253, freq="B")
+    eq = pd.Series([1.0 * (2.0 ** (i / 252)) for i in range(len(idx))], index=idx)
+    m = W.perf(eq)
+    assert abs(m["total_ret"] - (eq.iloc[-1] - 1)) < 1e-9
+    # 253 business days span ~352 calendar days (<1yr), so a double annualizes to ~105%, not exactly 100%
+    assert 0.95 <= m["cagr"] <= 1.07, f"CAGR ~100% expected: {m['cagr']}"
+    assert m["maxdd"] <= 0.0
+
+
+def test_buy_hold_tracks_close():
+    close = _series([("2023-01-03", 100), ("2023-01-04", 110), ("2023-01-05", 99)])
+    bh = W.buy_hold(close)
+    assert abs(bh.iloc[-1] - 0.99) < 1e-9, f"buy&hold wrong: {bh.iloc[-1]}"
+
+
 ALL = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
 if __name__ == "__main__":
     tests = [globals()[sys.argv[1]]] if len(sys.argv) > 1 else ALL

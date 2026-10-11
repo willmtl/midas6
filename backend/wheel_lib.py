@@ -84,3 +84,27 @@ def simulate_wheel(legs, daily_close, friction, roll):
         # 3) mark equity
         out[d] = cash + shares * float(daily_close.loc[d])
     return (pd.Series(out) / k0).ffill()
+
+
+import numpy as np
+
+
+def perf(equity):
+    """Total return, CAGR, annualized Sharpe (daily, 252), and max drawdown from an equity curve."""
+    eq = equity.dropna()
+    if len(eq) < 2:
+        return dict(total_ret=0.0, cagr=0.0, sharpe=0.0, maxdd=0.0)
+    rets = eq.pct_change().dropna()
+    years = (eq.index[-1] - eq.index[0]).days / 365.25 or 1e-9
+    cagr = eq.iloc[-1] ** (1 / years) - 1 if eq.iloc[-1] > 0 else -1.0
+    sharpe = float(rets.mean() / rets.std() * np.sqrt(252)) if rets.std() > 0 else 0.0
+    dd = (eq / eq.cummax() - 1.0).min()
+    return dict(total_ret=float(eq.iloc[-1] - 1), cagr=float(cagr), sharpe=sharpe, maxdd=float(dd))
+
+
+def buy_hold(daily_close):
+    """Base-1.0 equity of holding the underlying over the series."""
+    c = daily_close.dropna()
+    if c.empty:
+        return pd.Series(dtype=float)
+    return c / c.iloc[0]
