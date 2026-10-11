@@ -47,8 +47,17 @@ def run_stock_studies():
     """Periodic: re-run the all-on-all stock sweep (every signal × exit over all stocks
     + fundamental buckets) so the Individual Stocks tab stays current as candles update."""
     from api.tasks import run_stock_studies_task
-    logger.info("Running all-on-all stock studies sweep")
-    rc = run_stock_studies_task()
+    import os
+    # Optional runtime cap: if /app/.data/stock_studies_jobs exists, use it (memory-safe one-off
+    # re-runs on the shared box). Absent -> default 16, so nightly behavior is unchanged.
+    jobs = 16
+    try:
+        with open("/app/.data/stock_studies_jobs") as _f:
+            jobs = int(_f.read().strip())
+    except Exception:
+        pass
+    logger.info(f"Running all-on-all stock studies sweep (jobs={jobs})")
+    rc = run_stock_studies_task(jobs=jobs)
     logger.info(f"Stock studies sweep complete (rc={rc})")
     return rc
 
