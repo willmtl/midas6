@@ -51,12 +51,12 @@ def cached_snaps(ticker):
 
 
 def fundamentals():
-    """ticker -> (cap_bucket, sector), from the latest Fundamental row per name."""
+    """ticker -> (cap_bucket, sector, pb_ratio), from the latest Fundamental row per name."""
     if not _fund_cache:
-        for tk, mc, sec in (Fundamental.objects.order_by("ticker", "-date")
-                            .values_list("ticker", "market_cap", "sector")):
+        for tk, mc, sec, pb in (Fundamental.objects.order_by("ticker", "-date")
+                                .values_list("ticker", "market_cap", "sector", "pb_ratio")):
             if tk not in _fund_cache:
-                _fund_cache[tk] = (cap_bucket(mc), sec or "sector?")
+                _fund_cache[tk] = (cap_bucket(mc), sec or "sector?", pb)
     return _fund_cache
 
 
@@ -97,10 +97,11 @@ def series_val(band_entry, day):
     return None
 
 
-def build_legs(ticker, close, delta, dte, exit_mode, regime):
+def build_legs(ticker, close, delta, dte, exit_mode, regime, months_allowed=None):
     """Walk cache chain-snapshots and resolve real legs. In 'assign' mode the state flips put<->call
     (full wheel, owns stock); in the sell-before-assignment modes it stays all-puts (never owns stock).
-    Returns (legs, n_assignments)."""
+    `months_allowed` (set of 'YYYY-MM') restricts entries to those months — used by the flagship
+    selector to only sell when the name is a current value pick. Returns (legs, n_assignments)."""
     snaps = [s for s in cached_snaps(ticker) if s["dte"] == dte and s.get("expiry") and s["band"]]
     snaps.sort(key=lambda s: s["entry_date"])
     iv = iv_asof(ticker); rv = realized_vol(ticker, close)
@@ -108,6 +109,8 @@ def build_legs(ticker, close, delta, dte, exit_mode, regime):
     state = "put"; legs = []; n_assign = 0
     for s in snaps:
         if s["right"] != state:
+            continue
+        if months_allowed is not None and s["entry_date"][:7] not in months_allowed:
             continue
         entry = s["entry_date"]; ets = pd.Timestamp(entry)
         spot = float(close.asof(ets))
@@ -161,8 +164,14 @@ def _seg_perf(per_name_eq, keyfn):
     return {g: float(np.median(v)) for g, v in groups.items()}
 
 
+def _selector():
+    """--selector value|flagship|none (default none = whole options universe)."""
+    return sys.argv[sys.argv.index("--selector") + 1] if "--selector" in sys.argv else "none"
+
+
 def run(limit=None):
     etf = "--etf" in sys.argv
+    selector = _selector()
     if etf:
         names = ["SPY", "QQQ", "IWM"]
     else:
@@ -173,8 +182,30 @@ def run(limit=None):
     _spy_df = candles.get("SPY")
     spy = _spy_df["Close"] if _spy_df is not None and not _spy_df.empty else None
     fmap = fundamentals()
-    cap_of = lambda tk: fmap.get(tk, ("cap?", "sector?"))[0]
-    sector_of = lambda tk: fmap.get(tk, ("cap?", "sector?"))[1]
+    cap_of = lambda tk: fmap.get(tk, ("cap?", "sector?", None))[0]
+    sector_of = lambda tk: fmap.get(tk, ("cap?", "sector?", None))[1]
+
+    # --- pick selection (intent #1 / value gate). membership = per-ticker allowed 'YYYY-MM' months ---
+    membership = None
+    if selector == "value":
+        pbs = {tk: fmap[tk][2] for tk in names if fmap.get(tk) and fmap[tk][2] and fmap[tk][2] > 0}
+        if pbs:
+            med = float(np.median(list(pbs.values())))
+            names = [tk for tk in names if tk in pbs and pbs[tk] <= med]   # cheap half by P/B
+            print(f"selector=value: median P/B {med:.2f} -> {len(names)} cheap names", flush=True)
+    elif selector == "flagship":
+        H = json.load(open("/app/.data/studies/flagship_history.json"))
+        from collections import defaultdict
+        pm = defaultdict(set)
+        for mo in H.get("months", []):
+            d = str(mo.get("date", ""))[:7]
+            for p in (mo.get("picks") or []):
+                if p.get("ticker") and d:
+                    pm[p["ticker"]].add(d)
+        membership = pm
+        names = [tk for tk in names if tk in pm]        # only names the flagship ever picked (+ cached)
+        print(f"selector=flagship: {len(names)} optionable+cached value picks", flush=True)
+
     results = []
     combos = list(itertools.product(DELTAS, DTES, FRICTIONS, EXIT_MODES, ALLOCS, REGIMES))
     print(f"names={len(names)} combos={len(combos)}", flush=True)
@@ -194,7 +225,8 @@ def run(limit=None):
             if sdf is None or sdf.empty:
                 continue
             close = sdf["Close"]
-            legs, n_assign = build_legs(tk, close, delta, dte, exit_mode, regime)
+            legs, n_assign = build_legs(tk, close, delta, dte, exit_mode, regime,
+                                        membership.get(tk) if membership else None)
             if not legs:
                 continue
             # bound to the wheel's ACTIVE window [first entry, last expiry] so benchmarks are
@@ -239,6 +271,7 @@ def run(limit=None):
               f"vsHOLD {r['vs_hold_portfolio']*100:+6.1f}% assign {r['assignment_rate']*100:3.0f}% "
               f"vsSPY {(r['vs_spy']*100 if r['vs_spy'] is not None else float('nan')):+7.1f}%", flush=True)
     payload = dict(computed_at=timezone.now().isoformat(), universe=("etf" if etf else "stocks"),
+                   selector=selector,
                    n_names=len(names), window=[WINDOW[0].isoformat(), WINDOW[1].isoformat()],
                    deltas=DELTAS, dtes=DTES, frictions=FRICTIONS, exit_modes=EXIT_MODES, results=results,
                    note="Wheel. Options priced from real OPRA closes; atm_iv only for delta->strike. "
@@ -246,7 +279,7 @@ def run(limit=None):
                         "assignment (pure short-put, never owns stock); roll_all=blanket roll. "
                         "bench_A_median_vs_hold=per-name wheel vs hold; vs_hold_portfolio=BETA-STRIPPED "
                         "(wheel portfolio vs buy-hold portfolio of SAME names); vs_spy vs SPY.")
-    tag = "wheel_scanner_etf" if etf else "wheel_scanner"
+    tag = "wheel_scanner_etf" if etf else ("wheel_scanner" if selector == "none" else f"wheel_scanner_{selector}")
     Path(f"/app/.data/studies/{tag}.json").write_text(json.dumps(payload, default=str))
     BacktestResult.objects.update_or_create(kind=tag,
         defaults=dict(computed_at=timezone.now(), payload=json.loads(json.dumps(payload, default=str))))
