@@ -73,7 +73,12 @@ def build_cache(tickers, start, end, dtes=(7, 30, 45), workers=10, band_pct=BAND
                         continue
                     exp_lo = anchor + dt.timedelta(days=max(1, dte - 4))
                     exp_hi = anchor + dt.timedelta(days=dte + 7)
-                    lo, hi = round(spot * (1 - band_pct), 1), round(spot * (1 + band_pct), 1)
+                    # one-sided band per right: 0.10-0.30-delta puts sit BELOW spot, calls ABOVE.
+                    # Only fetch the relevant side (+ a small cushion past ATM) — ~halves the strikes.
+                    if right == "put":
+                        lo, hi = round(spot * (1 - band_pct), 1), round(spot * 1.03, 1)
+                    else:
+                        lo, hi = round(spot * 0.97, 1), round(spot * (1 + band_pct), 1)
                     contracts = _polygon_paginate(
                         "/v3/reference/options/contracts", cap=2000,
                         underlying_ticker=tk, as_of=anchor.isoformat(), limit=1000,
