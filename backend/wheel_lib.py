@@ -39,26 +39,30 @@ import pandas as pd
 
 
 def simulate_wheel(legs, daily_close, friction, roll):
-    """Daily equity (base 1.0) for one underlying running the 1-lot wheel continuously over `legs`
-    (time-ordered). Modelled in absolute dollars on a single-share contract, then normalized by the
-    first put's strike (the initial collateral) so the curve starts at 1.0.
+    """Daily equity (base 1.0) for one underlying running the wheel continuously over `legs`
+    (time-ordered). SELF-FINANCING / multiplicative: every cycle is sized to CURRENT capital, so
+    the curve can never cross zero (an earlier fixed-1-share model blew up when the underlying
+    multiplied far past the initial strike — assignment drove cash negative and pct_change exploded).
 
-    State FLAT (shares=0): short a put, collateral = strike. On expiry, if underlying < strike ->
-    ASSIGNED: pay strike for 1 share (cash -= strike, shares = 1), flip to LONG.
-    State LONG (shares=1): short a covered call. On expiry, if underlying > strike -> CALLED AWAY:
-    deliver the share for strike (cash += strike, shares = 0), flip to FLAT.
+    Track `cash` (dollars) and `n_shares` (fractional share count); account value V = cash + n_shares*spot.
+    FLAT (n_shares=0, all cash is put collateral): short a put strike K, premium p. Securable
+      shares = cash/K. premium income = (cash/K)*p_net.
+        - not assigned (underlying >= K): cash += premium (stay FLAT).
+        - assigned (underlying < K): buy cash/K shares at K -> n_shares = cash/K, cash = premium (LONG).
+    LONG (hold n_shares, covered call strike Kc, premium pc): premium = n_shares*pc_net; cash += premium.
+        - not called (underlying <= Kc): stay LONG.
+        - called away (underlying > Kc): cash += n_shares*Kc; n_shares = 0 (FLAT).
 
-    Premium is credited net of friction: sell at bid = px*(1-friction). For `roll=True`, if a leg
-    carries buyback_px/buyback_date, the short option is closed early at ask = px*(1+friction) on the
-    buyback date (no assignment that cycle). FLAT equity is cash (flat between resolutions — the short
-    option is not marked daily, a conservative stepwise curve); LONG equity marks the share at close."""
+    Premium net of friction: sell at bid = px*(1-friction). For `roll=True`, a leg carrying
+    buyback_px/buyback_date is closed early at ask = px*(1+friction) (no assignment that cycle).
+    FLAT value is cash (flat between resolutions — short option not marked daily, conservative);
+    LONG value marks the shares at the daily close."""
     if not legs:
         return pd.Series(dtype=float)
     legs = sorted(legs, key=lambda L: pd.Timestamp(L["entry_date"]))
-    k0 = float(legs[0]["strike"]) or 1.0           # initial collateral for normalization
     idx = daily_close.sort_index().index
-    cash = k0
-    shares = 0                                     # 0 (FLAT) or 1 (LONG), 1-lot wheel
+    cash = 1.0            # account starts fully in cash (normalized)
+    n_shares = 0.0        # fractional shares held when LONG
     leg_i = 0
     cur = None
     out = {}
@@ -68,22 +72,25 @@ def simulate_wheel(legs, daily_close, friction, roll):
             rolled = roll and cur.get("buyback_date") is not None and cur.get("buyback_px") is not None
             end = pd.Timestamp(cur["buyback_date"]) if rolled else pd.Timestamp(cur["expiry"])
             if d >= end:
-                cash += cur["entry_px"] * (1 - friction)        # premium collected at entry price
-                if rolled:
-                    cash -= cur["buyback_px"] * (1 + friction)  # bought back early; no assignment
-                else:
-                    underK = cur["expiry_underlying"]
-                    if cur["right"] == "put" and underK < cur["strike"]:
-                        cash -= cur["strike"]; shares = 1       # assigned 1 share at strike
-                    elif cur["right"] == "call" and underK > cur["strike"]:
-                        cash += cur["strike"]; shares = 0       # called away at strike
+                K = cur["strike"]; underK = cur["expiry_underlying"]
+                if cur["right"] == "put":                       # FLAT: collateral = cash
+                    contracts = cash / K if K > 0 else 0.0
+                    net = cur["entry_px"] * (1 - friction) - (cur["buyback_px"] * (1 + friction) if rolled else 0.0)
+                    cash += contracts * net
+                    if (not rolled) and underK < K:             # assigned: convert cash -> shares at K
+                        n_shares = contracts; cash -= contracts * K
+                else:                                           # LONG: covered call on n_shares
+                    net = cur["entry_px"] * (1 - friction) - (cur["buyback_px"] * (1 + friction) if rolled else 0.0)
+                    cash += n_shares * net
+                    if (not rolled) and underK > K:             # called away at K
+                        cash += n_shares * K; n_shares = 0.0
                 cur = None
         # 2) open the next leg in sequence once flat-of-leg and its entry date has arrived
         if cur is None and leg_i < len(legs) and d >= pd.Timestamp(legs[leg_i]["entry_date"]):
             cur = legs[leg_i]; leg_i += 1
-        # 3) mark equity
-        out[d] = cash + shares * float(daily_close.loc[d])
-    return (pd.Series(out) / k0).ffill()
+        # 3) mark equity: cash + shares marked at the daily close
+        out[d] = cash + n_shares * float(daily_close.loc[d])
+    return pd.Series(out).ffill()
 
 
 import numpy as np

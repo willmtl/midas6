@@ -111,7 +111,15 @@ def load_cache(ticker):
     fp = CACHE_DIR / f"{ticker}.jsonl"
     if not fp.exists():
         return []
-    return [json.loads(l) for l in fp.read_text().splitlines() if l.strip()]
+    out = []
+    for l in fp.read_text().splitlines():
+        if not l.strip():
+            continue
+        try:                       # tolerate a half-written trailing line while a build is appending
+            out.append(json.loads(l))
+        except Exception:
+            continue
+    return out
 
 
 if __name__ == "__main__":

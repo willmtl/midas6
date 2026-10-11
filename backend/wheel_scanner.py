@@ -32,7 +32,7 @@ REGIMES = ("always", "iv_rich")
 R = 0.04
 WINDOW = (dt.date(2022, 10, 1), dt.date(2026, 1, 1))
 
-_iv_cache, _cache_cache, _fund_cache = {}, {}, {}
+_iv_cache, _cache_cache, _fund_cache, _rank_cache, _rv_cache = {}, {}, {}, {}, {}
 
 
 def iv_asof(ticker):
@@ -67,8 +67,20 @@ def cap_bucket(mc):
     return "mega>200" if b >= 200 else "large10-200" if b >= 10 else "mid2-10" if b >= 2 else "small<2"
 
 
-def realized_vol(close):
-    return close.pct_change().rolling(30, min_periods=15).std() * np.sqrt(252)
+def realized_vol(ticker, close):
+    """Trailing 30d annualized realized vol — memoized per ticker (independent of sweep combo)."""
+    if ticker not in _rv_cache:
+        _rv_cache[ticker] = close.pct_change().rolling(30, min_periods=15).std() * np.sqrt(252)
+    return _rv_cache[ticker]
+
+
+def iv_rank_of(ticker, iv):
+    """Trailing 252d percentile rank of atm_iv — memoized per ticker (the slow bit; was recomputed
+    once per sweep combo before). raw=True for a C-speed rolling apply."""
+    if ticker not in _rank_cache:
+        _rank_cache[ticker] = (iv.rolling(252, min_periods=60).apply(
+            lambda a: (a <= a[-1]).mean(), raw=True) if iv is not None and len(iv) > 20 else None)
+    return _rank_cache[ticker]
 
 
 def nearest_strike(band, target):
@@ -90,10 +102,8 @@ def build_legs(ticker, close, delta, dte, roll, regime):
     Returns (legs, n_assignments)."""
     snaps = [s for s in cached_snaps(ticker) if s["dte"] == dte and s.get("expiry") and s["band"]]
     snaps.sort(key=lambda s: s["entry_date"])
-    iv = iv_asof(ticker); rv = realized_vol(close)
-    iv_rank = None
-    if iv is not None and len(iv) > 20:
-        iv_rank = iv.rolling(252, min_periods=60).apply(lambda w: (w <= w.iloc[-1]).mean(), raw=False)
+    iv = iv_asof(ticker); rv = realized_vol(ticker, close)
+    iv_rank = iv_rank_of(ticker, iv)
     state = "put"; legs = []; n_assign = 0
     for s in snaps:
         if s["right"] != state:
@@ -117,7 +127,8 @@ def build_legs(ticker, close, delta, dte, roll, regime):
         if not be:
             continue
         entry_px = series_val(be, entry)
-        if entry_px is None or entry_px <= 0:
+        # guard against bad OPRA prints: a 0.10-0.30-delta premium above 60% of strike is impossible
+        if entry_px is None or entry_px <= 0 or entry_px > 0.6 * be["strike"]:
             continue
         exp = s["expiry"]; underK = float(close.asof(pd.Timestamp(exp)))
         if not np.isfinite(underK):
