@@ -32,8 +32,9 @@ OUT = Path("/app/.data/studies/wheel_shock.jsonl")
 OPT_START = dt.date(2022, 10, 1)          # OPRA aggs 403 before ~2022-10
 DROP_1D = -0.05                           # fetch trigger: single-day close-to-close <= -5%
 DROP_2D = -0.08                           # or 2-day cumulative <= -8%
-DTES = (30, 45)
+DTES = (7, 30, 45)                        # add 7d weeklies — best tenor for fading an IV spike
 DELTAS = (0.16, 0.30)
+HORIZONS = (90, 180)                       # v2: hold-structure horizons (calendar days from the dip)
 R = 0.04
 MAX_TRIG_PER_NAME = 40                    # cap (most-recent) to bound the fetch
 
@@ -187,6 +188,61 @@ def run_fetch(limit=None, workers=10):
     print(f"DONE fetch: {got} legs from {nt} triggers", flush=True)
 
 
+def _v2_structures(df, fr=0.02):
+    """v2 — the 3 structures OVER A HORIZON (where they diverge), computed from candles (no new
+    option fetches). Per leg, capital = strike K; held to the put's expiry, then:
+      buy_dip     : deploy K in the stock at the dip spot, hold to entry+H. (the benchmark)
+      csp_only    : realize the put at expiry, then CASH to H (never owns stock).
+      assign_hold : keep premium; if ITM-at-expiry own 1 share (basis K), hold to H; else cash.
+      wheel       : <= assign_hold by construction (covered calls only cap the held share further).
+    Shows WHY the family loses: assignment (participation in the bounce) is rare, so most of the time
+    assign_hold sits in cash while buy_dip rides the bounce."""
+    names = sorted(df["tk"].unique())
+    cds = load_candles(list(names))
+    closes = {tk: (cds[tk]["Close"] if tk in cds and not cds[tk].empty else None) for tk in names}
+    recs = []
+    for r in df.itertuples():
+        c = closes.get(r.tk)
+        if c is None:
+            continue
+        K = r.strike; prem = r.entry_px * (1 - fr); spot = r.spot
+        underK_exp = r.expiry_underlying
+        assigned = underK_exp < K
+        intrinsic = max(0.0, K - underK_exp)
+        for H in HORIZONS:
+            ch = c.asof(pd.Timestamp(r.date) + pd.Timedelta(days=H))
+            if pd.isna(ch):
+                continue
+            ch = float(ch)
+            buy_dip = ch / spot - 1.0
+            csp_only = (prem - intrinsic * (1 + fr)) / K                      # realized at expiry, flat after
+            assign_hold = ((prem + ch) / K - 1.0) if assigned else (prem / K)  # own share to H, else cash
+            recs.append(dict(delta=r.delta, dte=r.dte, H=H, assigned=assigned,
+                             buy_dip=buy_dip, csp_only=csp_only, assign_hold=assign_hold))
+    v = pd.DataFrame(recs)
+    if v.empty:
+        return {}
+    out = {}
+    print(f"\n=== v2 STRUCTURES over horizon (friction {int(fr*100)}%/leg) — mean return on capital ===", flush=True)
+    print(f"  {'seg':16}{'n':>6}{'buy_dip%':>10}{'csp_only%':>11}{'assign_hold%':>14}{'assign%':>9}", flush=True)
+    for H in HORIZONS:
+        for de in DELTAS:
+            sub = v[(v["H"] == H) & (v["delta"] == de)]
+            if len(sub) < 20:
+                continue
+            b = dict(n=int(len(sub)), buy_dip=round(float(sub["buy_dip"].mean()) * 100, 2),
+                     csp_only=round(float(sub["csp_only"].mean()) * 100, 2),
+                     assign_hold=round(float(sub["assign_hold"].mean()) * 100, 2),
+                     assign_rate=round(float(sub["assigned"].mean()) * 100, 1),
+                     ah_beat_dip=round(float((sub["assign_hold"] > sub["buy_dip"]).mean()) * 100, 1))
+            key = f"H{H}_d{de}"; out[key] = b
+            print(f"  {key:16}{b['n']:>6}{b['buy_dip']:>10.2f}{b['csp_only']:>11.2f}"
+                  f"{b['assign_hold']:>14.2f}{b['assign_rate']:>9.1f}", flush=True)
+    out["_note"] = ("wheel <= assign_hold (covered calls cap the held share). assign_hold beats buy_dip "
+                    "ONLY when assigned (rare), so on average it sits in cash and misses the bounce.")
+    return out
+
+
 def summarize():
     rows = [json.loads(l) for l in OUT.read_text().splitlines() if l.strip()]
     df = pd.DataFrame(rows)
@@ -232,9 +288,11 @@ def summarize():
             for k, b in seg_out.items():
                 print(f"  {k:10}{b['n']:>6}{b['ror']:>8.2f}{b['win']:>7.1f}{b['stock']:>8.2f}"
                       f"{b['excess']:>9.2f}{b['beat_stock']:>9.1f}{b['assign']:>8.1f}", flush=True)
+    v2 = _v2_structures(df)
+
     payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_legs=int(len(df)),
                    n_names=int(df["tk"].nunique()), window=[df["date"].min(), df["date"].max()],
-                   deltas=DELTAS, dtes=DTES, by_friction=out,
+                   deltas=DELTAS, dtes=DTES, by_friction=out, v2_structures=v2,
                    note="Blue-chip dip CSP, single put held to expiry, real OPRA. ROR=(prem(1-f)-"
                         "max(0,K-underK)(1+f))/K. stock=buy-the-dip return to expiry. excess=ROR-stock. "
                         "thr5/thr10/twoday/oversold are trigger tags. v1: 3 structures coincide at one expiry.")
