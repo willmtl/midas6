@@ -30,6 +30,42 @@ def test_strike_for_delta_call_is_otm_above():
     assert k > 100, f"0.16-delta call should be OTM (above spot): {k}"
 
 
+import datetime as dt
+import pandas as pd
+
+
+def _series(pairs):
+    return pd.Series({pd.Timestamp(d): v for d, v in pairs}).sort_index()
+
+
+def test_csp_expires_worthless_earns_premium():
+    # One put, strike 95, premium 2.0, underlying ends at 100 (>strike) => keep full premium, stay FLAT.
+    close = _series([("2023-01-03", 100), ("2023-02-03", 100)])
+    legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
+                 strike=95.0, entry_px=2.0, expiry_underlying=100.0, buyback_px=None, buyback_date=None)]
+    eq = W.simulate_wheel(legs, close, friction=0.0, roll=False)
+    # premium 2.0 on collateral 95 => +2.105%
+    assert abs(eq.iloc[-1] - (1 + 2.0 / 95.0)) < 1e-6, f"CSP premium wrong: {eq.iloc[-1]}"
+
+
+def test_csp_assigned_then_holds_shares():
+    # Put strike 100, premium 3, underlying ends 90 => assigned at 100, now LONG shares worth 90,
+    # but received 3 premium. Equity per unit collateral = (90 + 3) / 100 = 0.93.
+    close = _series([("2023-01-03", 105), ("2023-02-03", 90)])
+    legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
+                 strike=100.0, entry_px=3.0, expiry_underlying=90.0, buyback_px=None, buyback_date=None)]
+    eq = W.simulate_wheel(legs, close, friction=0.0, roll=False)
+    assert abs(eq.iloc[-1] - 0.93) < 1e-6, f"assignment equity wrong: {eq.iloc[-1]}"
+
+
+def test_friction_reduces_premium():
+    close = _series([("2023-01-03", 100), ("2023-02-03", 100)])
+    legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
+                 strike=95.0, entry_px=2.0, expiry_underlying=100.0, buyback_px=None, buyback_date=None)]
+    eq = W.simulate_wheel(legs, close, friction=0.05, roll=False)  # 5% of premium
+    assert abs(eq.iloc[-1] - (1 + (2.0 * 0.95) / 95.0)) < 1e-6, f"friction not applied: {eq.iloc[-1]}"
+
+
 ALL = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
 if __name__ == "__main__":
     tests = [globals()[sys.argv[1]]] if len(sys.argv) > 1 else ALL
