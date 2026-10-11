@@ -46,7 +46,7 @@ def _anchors(index, start, end):
     return [ts.date() for ts in months]
 
 
-def build_cache(tickers, start, end, dtes=(7, 30, 45), workers=10):
+def build_cache(tickers, start, end, dtes=(7, 30, 45), workers=10, band_pct=BAND):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     candles = load_candles(list(tickers))
     for tk in tickers:
@@ -73,7 +73,7 @@ def build_cache(tickers, start, end, dtes=(7, 30, 45), workers=10):
                         continue
                     exp_lo = anchor + dt.timedelta(days=max(1, dte - 4))
                     exp_hi = anchor + dt.timedelta(days=dte + 7)
-                    lo, hi = round(spot * (1 - BAND), 1), round(spot * (1 + BAND), 1)
+                    lo, hi = round(spot * (1 - band_pct), 1), round(spot * (1 + band_pct), 1)
                     contracts = _polygon_paginate(
                         "/v3/reference/options/contracts", cap=2000,
                         underlying_ticker=tk, as_of=anchor.isoformat(), limit=1000,

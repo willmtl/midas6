@@ -175,8 +175,11 @@ def run(limit=None):
             legs, n_assign = build_legs(tk, close, delta, dte, roll, regime)
             if not legs:
                 continue
+            # bound to the wheel's ACTIVE window [first entry, last expiry] so benchmarks are
+            # measured over the same span (else a partial cache compares a short wheel to a long hold)
             lo = pd.Timestamp(min(L["entry_date"] for L in legs))
-            dc = close[close.index >= lo]
+            hi = pd.Timestamp(max(L["expiry"] for L in legs))
+            dc = close[(close.index >= lo) & (close.index <= hi)]
             eq = W.simulate_wheel(legs, dc, fric, roll)
             if eq.empty:
                 continue
@@ -196,7 +199,8 @@ def run(limit=None):
         pm = W.perf(port_eq)
         spy_tr = None
         if spy is not None and len(port_eq):
-            spy_tr = W.perf(W.buy_hold(spy[spy.index >= port_eq.index[0]]))["total_ret"]
+            spy_win = spy[(spy.index >= port_eq.index[0]) & (spy.index <= port_eq.index[-1])]
+            spy_tr = W.perf(W.buy_hold(spy_win))["total_ret"]
         results.append(dict(
             delta=delta, dte=dte, friction=fric, roll=roll, alloc=alloc, regime=regime,
             n_names=len(per_name_eq),
