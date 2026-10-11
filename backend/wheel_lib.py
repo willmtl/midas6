@@ -38,53 +38,63 @@ def strike_for_delta(spot, target_abs_delta, t_years, sigma, right, r=0.04):
 import pandas as pd
 
 
-def simulate_wheel(legs, daily_close, friction, roll):
+def simulate_wheel(legs, daily_close, friction, exit_mode):
     """Daily equity (base 1.0) for one underlying running the wheel continuously over `legs`
     (time-ordered). SELF-FINANCING / multiplicative: every cycle is sized to CURRENT capital, so
-    the curve can never cross zero (an earlier fixed-1-share model blew up when the underlying
-    multiplied far past the initial strike — assignment drove cash negative and pct_change exploded).
+    the curve can never cross zero. V = cash + n_shares*spot; starts fully in cash.
 
-    Track `cash` (dollars) and `n_shares` (fractional share count); account value V = cash + n_shares*spot.
-    FLAT (n_shares=0, all cash is put collateral): short a put strike K, premium p. Securable
-      shares = cash/K. premium income = (cash/K)*p_net.
-        - not assigned (underlying >= K): cash += premium (stay FLAT).
-        - assigned (underlying < K): buy cash/K shares at K -> n_shares = cash/K, cash = premium (LONG).
-    LONG (hold n_shares, covered call strike Kc, premium pc): premium = n_shares*pc_net; cash += premium.
-        - not called (underlying <= Kc): stay LONG.
-        - called away (underlying > Kc): cash += n_shares*Kc; n_shares = 0 (FLAT).
+    `exit_mode` decides how an ITM short option is handled at expiry:
+      - 'assign'      : full WHEEL. ITM put -> take shares (n_shares=cash/K, cash=premium), then sell
+                        covered calls; ITM call -> called away at K (cash += n_shares*K). Owns stock.
+      - 'close_exp'   : SELL BEFORE ASSIGNMENT. Pure short-put, never owns stock. OTM puts expire
+                        worthless (keep full premium); ITM puts are bought back at INTRINSIC (K-underK).
+      - 'close_early' : like close_exp but ITM puts (judged ITM at the buyback date) are bought back
+                        ~2 trading days early at the real market price (buyback_px, incl. time value).
+      - 'roll_all'    : crude blanket roll — buy back EVERY put ~2d early at market, moneyness-blind.
 
-    Premium net of friction: sell at bid = px*(1-friction). For `roll=True`, a leg carrying
-    buyback_px/buyback_date is closed early at ask = px*(1+friction) (no assignment that cycle).
-    FLAT value is cash (flat between resolutions — short option not marked daily, conservative);
-    LONG value marks the shares at the daily close."""
+    Premium net of friction: sell at bid = px*(1-friction); buy-backs at ask = px*(1+friction).
+    Non-'assign' modes never hold shares (pure premium harvest). FLAT value is cash (short option not
+    marked daily — conservative stepwise curve); only held shares mark daily."""
     if not legs:
         return pd.Series(dtype=float)
     legs = sorted(legs, key=lambda L: pd.Timestamp(L["entry_date"]))
     idx = daily_close.sort_index().index
     cash = 1.0            # account starts fully in cash (normalized)
-    n_shares = 0.0        # fractional shares held when LONG
+    n_shares = 0.0        # fractional shares held when LONG (only in 'assign' mode)
     leg_i = 0
     cur = None
     out = {}
     for d in idx:
-        # 1) resolve the live leg if its end (buyback date in roll mode, else expiry) has arrived
-        if cur is not None:
-            rolled = roll and cur.get("buyback_date") is not None and cur.get("buyback_px") is not None
-            end = pd.Timestamp(cur["buyback_date"]) if rolled else pd.Timestamp(cur["expiry"])
-            if d >= end:
-                K = cur["strike"]; underK = cur["expiry_underlying"]
+        # 1) resolve the live leg at its expiry
+        if cur is not None and d >= pd.Timestamp(cur["expiry"]):
+            K = cur["strike"]; underK = cur["expiry_underlying"]
+            if exit_mode == "assign":
                 if cur["right"] == "put":                       # FLAT: collateral = cash
                     contracts = cash / K if K > 0 else 0.0
-                    net = cur["entry_px"] * (1 - friction) - (cur["buyback_px"] * (1 + friction) if rolled else 0.0)
-                    cash += contracts * net
-                    if (not rolled) and underK < K:             # assigned: convert cash -> shares at K
+                    cash += contracts * cur["entry_px"] * (1 - friction)
+                    if underK < K:                              # assigned: cash -> shares at K
                         n_shares = contracts; cash -= contracts * K
                 else:                                           # LONG: covered call on n_shares
-                    net = cur["entry_px"] * (1 - friction) - (cur["buyback_px"] * (1 + friction) if rolled else 0.0)
-                    cash += n_shares * net
-                    if (not rolled) and underK > K:             # called away at K
+                    cash += n_shares * cur["entry_px"] * (1 - friction)
+                    if underK > K:                              # called away at K
                         cash += n_shares * K; n_shares = 0.0
-                cur = None
+            else:                                               # pure short-put (never owns stock)
+                contracts = cash / K if K > 0 else 0.0
+                cash += contracts * cur["entry_px"] * (1 - friction)    # premium in
+                buyback = 0.0                                   # per-share cost to close, if any
+                if exit_mode == "close_exp":
+                    if underK < K:
+                        buyback = K - underK                    # intrinsic
+                elif exit_mode == "close_early":
+                    bpx = cur.get("buyback_px"); bu = cur.get("buyback_underlying")
+                    if bpx is not None and bu is not None and bu < K:
+                        buyback = bpx                           # market price ~2d early, ITM only
+                elif exit_mode == "roll_all":
+                    if cur.get("buyback_px") is not None:
+                        buyback = cur["buyback_px"]             # blanket, moneyness-blind
+                if buyback > 0:
+                    cash -= contracts * buyback * (1 + friction)
+            cur = None
         # 2) open the next leg in sequence once flat-of-leg and its entry date has arrived
         if cur is None and leg_i < len(legs) and d >= pd.Timestamp(legs[leg_i]["entry_date"]):
             cur = legs[leg_i]; leg_i += 1

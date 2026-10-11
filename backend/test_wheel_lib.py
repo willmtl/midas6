@@ -43,7 +43,7 @@ def test_csp_expires_worthless_earns_premium():
     close = _series([("2023-01-03", 100), ("2023-02-03", 100)])
     legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
                  strike=95.0, entry_px=2.0, expiry_underlying=100.0, buyback_px=None, buyback_date=None)]
-    eq = W.simulate_wheel(legs, close, friction=0.0, roll=False)
+    eq = W.simulate_wheel(legs, close, friction=0.0, exit_mode="assign")
     # premium 2.0 on collateral 95 => +2.105%
     assert abs(eq.iloc[-1] - (1 + 2.0 / 95.0)) < 1e-6, f"CSP premium wrong: {eq.iloc[-1]}"
 
@@ -54,15 +54,30 @@ def test_csp_assigned_then_holds_shares():
     close = _series([("2023-01-03", 105), ("2023-02-03", 90)])
     legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
                  strike=100.0, entry_px=3.0, expiry_underlying=90.0, buyback_px=None, buyback_date=None)]
-    eq = W.simulate_wheel(legs, close, friction=0.0, roll=False)
+    eq = W.simulate_wheel(legs, close, friction=0.0, exit_mode="assign")
     assert abs(eq.iloc[-1] - 0.93) < 1e-6, f"assignment equity wrong: {eq.iloc[-1]}"
+
+
+def test_close_before_assignment_stays_cash():
+    # Same ITM put, but exit_mode='close_exp' closes at intrinsic (K-underK=10) instead of taking
+    # shares -> stays fully in cash. After a later crash to 50, equity must NOT move (no shares held),
+    # unlike take-assignment which would mark the shares down.
+    close = _series([("2023-01-03", 105), ("2023-02-03", 90), ("2023-03-01", 50)])
+    legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
+                 strike=100.0, entry_px=3.0, expiry_underlying=90.0, buyback_px=None, buyback_date=None)]
+    eq_close = W.simulate_wheel(legs, close, friction=0.0, exit_mode="close_exp")
+    eq_assign = W.simulate_wheel(legs, close, friction=0.0, exit_mode="assign")
+    # close_exp: cash = 1 + 0.01*3 - 0.01*(100-90) = 0.93, flat through the crash
+    assert abs(eq_close.iloc[-1] - 0.93) < 1e-6, f"close_exp equity wrong: {eq_close.iloc[-1]}"
+    # take-assignment holds 0.01 shares -> marked down to 0.03 + 0.01*50 = 0.53 after the crash
+    assert abs(eq_assign.iloc[-1] - 0.53) < 1e-6, f"assign equity wrong: {eq_assign.iloc[-1]}"
 
 
 def test_friction_reduces_premium():
     close = _series([("2023-01-03", 100), ("2023-02-03", 100)])
     legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",
                  strike=95.0, entry_px=2.0, expiry_underlying=100.0, buyback_px=None, buyback_date=None)]
-    eq = W.simulate_wheel(legs, close, friction=0.05, roll=False)  # 5% of premium
+    eq = W.simulate_wheel(legs, close, friction=0.05, exit_mode="assign")  # 5% of premium
     assert abs(eq.iloc[-1] - (1 + (2.0 * 0.95) / 95.0)) < 1e-6, f"friction not applied: {eq.iloc[-1]}"
 
 

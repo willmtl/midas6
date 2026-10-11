@@ -26,7 +26,7 @@ from django.utils import timezone
 DELTAS = (0.10, 0.16, 0.30)
 DTES = (7, 30, 45)
 FRICTIONS = (0.05, 0.02, 0.01)
-ROLLS = (False, True)
+EXIT_MODES = ("assign", "close_exp", "close_early", "roll_all")  # at-assignment vs sell-before (3 ways)
 ALLOCS = ("ew", "concentrated")
 REGIMES = ("always", "iv_rich")
 R = 0.04
@@ -97,8 +97,9 @@ def series_val(band_entry, day):
     return None
 
 
-def build_legs(ticker, close, delta, dte, roll, regime):
-    """Walk cache chain-snapshots, flip put<->call by wheel state, resolve real legs.
+def build_legs(ticker, close, delta, dte, exit_mode, regime):
+    """Walk cache chain-snapshots and resolve real legs. In 'assign' mode the state flips put<->call
+    (full wheel, owns stock); in the sell-before-assignment modes it stays all-puts (never owns stock).
     Returns (legs, n_assignments)."""
     snaps = [s for s in cached_snaps(ticker) if s["dte"] == dte and s.get("expiry") and s["band"]]
     snaps.sort(key=lambda s: s["entry_date"])
@@ -133,16 +134,17 @@ def build_legs(ticker, close, delta, dte, roll, regime):
         exp = s["expiry"]; underK = float(close.asof(pd.Timestamp(exp)))
         if not np.isfinite(underK):
             continue
-        bbpx = bbdate = None
-        if roll:
+        bbpx = bbdate = bbund = None
+        if exit_mode in ("close_early", "roll_all"):     # need the ~2d-early market price (+ its spot)
             days = [d for d, _ in be["series"]]
             if len(days) >= 3:
                 bbdate = days[-3]; bbpx = series_val(be, bbdate)
+                bu = close.asof(pd.Timestamp(bbdate)); bbund = float(bu) if pd.notna(bu) else None
         legs.append(dict(entry_date=dt.date.fromisoformat(entry), expiry=dt.date.fromisoformat(exp),
                          right=state, strike=be["strike"], entry_px=entry_px,
-                         expiry_underlying=underK, buyback_px=bbpx,
+                         expiry_underlying=underK, buyback_px=bbpx, buyback_underlying=bbund,
                          buyback_date=dt.date.fromisoformat(bbdate) if bbdate else None))
-        if not (roll and bbpx is not None):      # a bought-back leg is never assigned
+        if exit_mode == "assign":                 # only the full wheel flips state / takes stock
             if state == "put" and underK < be["strike"]:
                 state = "call"; n_assign += 1
             elif state == "call" and underK > be["strike"]:
@@ -174,16 +176,25 @@ def run(limit=None):
     cap_of = lambda tk: fmap.get(tk, ("cap?", "sector?"))[0]
     sector_of = lambda tk: fmap.get(tk, ("cap?", "sector?"))[1]
     results = []
-    combos = list(itertools.product(DELTAS, DTES, FRICTIONS, ROLLS, ALLOCS, REGIMES))
+    combos = list(itertools.product(DELTAS, DTES, FRICTIONS, EXIT_MODES, ALLOCS, REGIMES))
     print(f"names={len(names)} combos={len(combos)}", flush=True)
-    for (delta, dte, fric, roll, alloc, regime) in combos:
-        per_name_eq = {}; vs_bh = []; assign_events = {}
+
+    def _port(ret_mat, alloc):                       # combine per-name daily returns into one curve
+        if alloc == "ew":
+            pr = ret_mat.mean(axis=1)
+        else:                                        # concentrated = weight by realized vol
+            w = ret_mat.std().replace(0, np.nan)
+            pr = (ret_mat * w).sum(axis=1) / w.sum()
+        return (1 + pr.fillna(0)).cumprod()
+
+    for (delta, dte, fric, exit_mode, alloc, regime) in combos:
+        per_name_eq = {}; per_name_hold = {}; vs_bh = []; assign_events = {}
         for tk in names:
             sdf = candles.get(tk)
             if sdf is None or sdf.empty:
                 continue
             close = sdf["Close"]
-            legs, n_assign = build_legs(tk, close, delta, dte, roll, regime)
+            legs, n_assign = build_legs(tk, close, delta, dte, exit_mode, regime)
             if not legs:
                 continue
             # bound to the wheel's ACTIVE window [first entry, last expiry] so benchmarks are
@@ -191,32 +202,31 @@ def run(limit=None):
             lo = pd.Timestamp(min(L["entry_date"] for L in legs))
             hi = pd.Timestamp(max(L["expiry"] for L in legs))
             dc = close[(close.index >= lo) & (close.index <= hi)]
-            eq = W.simulate_wheel(legs, dc, fric, roll)
+            eq = W.simulate_wheel(legs, dc, fric, exit_mode)
             if eq.empty:
                 continue
             per_name_eq[tk] = eq
+            per_name_hold[tk] = W.buy_hold(dc)
             assign_events[tk] = n_assign
-            vs_bh.append(W.perf(eq)["total_ret"] - W.perf(W.buy_hold(dc))["total_ret"])  # Benchmark A
+            vs_bh.append(W.perf(eq)["total_ret"] - W.perf(W.buy_hold(dc))["total_ret"])  # Benchmark A (per name)
         if not per_name_eq:
             continue
-        # Benchmark B: portfolio equity (EW or vol-weighted/concentrated)
-        mat = pd.DataFrame({t: e.pct_change() for t, e in per_name_eq.items()})
-        if alloc == "ew":
-            port_ret = mat.mean(axis=1)
-        else:
-            w = mat.std().replace(0, np.nan)
-            port_ret = (mat * w).sum(axis=1) / w.sum()
-        port_eq = (1 + port_ret.fillna(0)).cumprod()
+        # Benchmark B: wheel portfolio equity (EW or vol-weighted/concentrated)
+        port_eq = _port(pd.DataFrame({t: e.pct_change() for t, e in per_name_eq.items()}), alloc)
         pm = W.perf(port_eq)
+        # Beta-stripped: buy-and-hold PORTFOLIO of the SAME names, same alloc & windows
+        hold_port = _port(pd.DataFrame({t: h.pct_change() for t, h in per_name_hold.items()}), alloc)
+        hold_tr = W.perf(hold_port)["total_ret"]
         spy_tr = None
         if spy is not None and len(port_eq):
             spy_win = spy[(spy.index >= port_eq.index[0]) & (spy.index <= port_eq.index[-1])]
             spy_tr = W.perf(W.buy_hold(spy_win))["total_ret"]
         results.append(dict(
-            delta=delta, dte=dte, friction=fric, roll=roll, alloc=alloc, regime=regime,
+            delta=delta, dte=dte, friction=fric, exit_mode=exit_mode, alloc=alloc, regime=regime,
             n_names=len(per_name_eq),
             bench_A_median_vs_hold=float(np.median(vs_bh)),
             bench_A_pct_beat_hold=float(np.mean(np.array(vs_bh) > 0)),
+            vs_hold_portfolio=float(pm["total_ret"] - hold_tr),   # beta-stripped: wheel vs hold same names
             assignment_rate=float(np.mean([a > 0 for a in assign_events.values()])),
             port_total_ret=pm["total_ret"], port_cagr=pm["cagr"],
             port_sharpe=pm["sharpe"], port_maxdd=pm["maxdd"],
@@ -224,16 +234,18 @@ def run(limit=None):
             by_cap=_seg_perf(per_name_eq, cap_of),
             by_sector=_seg_perf(per_name_eq, sector_of)))
         r = results[-1]
-        print(f"  d{delta} dte{dte} fr{fric} roll{int(roll)} {alloc:12} {regime:8}: "
+        print(f"  d{delta} dte{dte} fr{fric} {exit_mode:11} {alloc:12} {regime:8}: "
               f"port {r['port_total_ret']*100:+7.1f}% Sh{r['port_sharpe']:5.2f} "
-              f"A_med {r['bench_A_median_vs_hold']*100:+6.1f}% assign {r['assignment_rate']*100:3.0f}% "
+              f"vsHOLD {r['vs_hold_portfolio']*100:+6.1f}% assign {r['assignment_rate']*100:3.0f}% "
               f"vsSPY {(r['vs_spy']*100 if r['vs_spy'] is not None else float('nan')):+7.1f}%", flush=True)
     payload = dict(computed_at=timezone.now().isoformat(), universe=("etf" if etf else "stocks"),
                    n_names=len(names), window=[WINDOW[0].isoformat(), WINDOW[1].isoformat()],
-                   deltas=DELTAS, dtes=DTES, frictions=FRICTIONS, results=results,
-                   note="Wheel (CSP->assign->covered call). Options priced from real OPRA closes; "
-                        "atm_iv used only for delta->strike. Benchmark A = per-name wheel total return "
-                        "minus buy-and-hold; B = portfolio vs SPY. Friction = fraction of premium/leg.")
+                   deltas=DELTAS, dtes=DTES, frictions=FRICTIONS, exit_modes=EXIT_MODES, results=results,
+                   note="Wheel. Options priced from real OPRA closes; atm_iv only for delta->strike. "
+                        "exit_mode: assign=full wheel owns stock; close_exp/close_early=sell before "
+                        "assignment (pure short-put, never owns stock); roll_all=blanket roll. "
+                        "bench_A_median_vs_hold=per-name wheel vs hold; vs_hold_portfolio=BETA-STRIPPED "
+                        "(wheel portfolio vs buy-hold portfolio of SAME names); vs_spy vs SPY.")
     tag = "wheel_scanner_etf" if etf else "wheel_scanner"
     Path(f"/app/.data/studies/{tag}.json").write_text(json.dumps(payload, default=str))
     BacktestResult.objects.update_or_create(kind=tag,
