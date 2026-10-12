@@ -82,7 +82,10 @@ for tk in uni:
         if isb and open_end and len(seg_r):
             seg_r[-1] = -1.0                      # confirmed-bankrupt still-open -> -100% on last bar
         trips_pf.append(dict(entry=dts[ei], exit=dts[xi], dates=seg_d, rets=seg_r,
-                             ulcer=float(ulv) if np.isfinite(ulv) else 0.0, tail=tail))
+                             ulcer=float(ulv) if np.isfinite(ulv) else 0.0, tail=tail,
+                             srsi=float(srv) if np.isfinite(srv) else 999.0, cap=cap,
+                             mom=float(mom[ei]) if np.isfinite(mom[ei]) else 999.0,
+                             entry_date=str(idx[ei].date())))
         all_dates.update(seg_d.tolist())
 
 t = pd.DataFrame(entries)
@@ -94,8 +97,18 @@ pos = {d: i for i, d in enumerate(master)}
 M = len(master)
 spyqqq = S.load_candles(["SPY", "QQQ"])
 
-def book(trips, maxpos=0, weight_by=None, tail_only=False):
+def book(trips, maxpos=0, weight_by=None, tail_only=False, cost_side=0.0,
+         profile=False, date_from=None, date_to=None):
     ts = [x for x in trips if (x["tail"] or not tail_only)]
+    if profile:
+        # WINNER-PROFILE strategy: ulcer>=5 + small/mid cap + deep entry (Sortino-RSI<40)
+        # + beaten-down (recent momentum<0). Derived from top-1% round-trip trait analysis.
+        ts = [x for x in ts if x.get("ulcer", 0) >= 5 and x.get("cap") in ("small", "mid")
+              and x.get("srsi", 999) < 40 and x.get("mom", 999) < 0]
+    if date_from:
+        ts = [x for x in ts if x.get("entry_date", "") >= date_from]
+    if date_to:
+        ts = [x for x in ts if x.get("entry_date", "") < date_to]
     if maxpos > 0:
         ts_sorted = sorted(ts, key=lambda x: x["entry"]); adm = []; ends = []
         for x in ts_sorted:
@@ -103,12 +116,16 @@ def book(trips, maxpos=0, weight_by=None, tail_only=False):
             if len(ends) < maxpos:
                 adm.append(x); ends.append(x["exit"])
         ts = adm
+    c = cost_side / 10000.0                                  # bps/side -> fraction (deducted on entry + exit day)
     dsum = np.zeros(M); wsum = np.zeros(M)
     for x in ts:
         w = x["ulcer"] if weight_by == "ulcer" else 1.0
         p = np.array([pos[d] for d in x["dates"]])
         if len(p) == 0: continue
-        np.add.at(dsum, p, w * x["rets"]); np.add.at(wsum, p, w)
+        rets = np.asarray(x["rets"], dtype=float)
+        if c and len(rets):
+            rets = rets.copy(); rets[0] -= c; rets[-1] -= c     # buy + sell slippage/commission
+        np.add.at(dsum, p, w * rets); np.add.at(wsum, p, w)
     port = np.where(wsum > 0, dsum / wsum, 0.0)
     inv = np.where(wsum > 0)[0]
     if len(inv) < 2: return None
@@ -154,7 +171,15 @@ for u in [0, 5, 10, 14, 20]:
 print("\n=== PORTFOLIO BOOKS (clean) ===")
 books = {}
 specs = [("ALL-EW", dict()), ("max10-EW", dict(maxpos=10)), ("max5-EW", dict(maxpos=5)),
-         ("TAIL-only EW", dict(tail_only=True)), ("TAIL max5", dict(maxpos=5, tail_only=True))]
+         ("TAIL-only EW", dict(tail_only=True)), ("TAIL max5", dict(maxpos=5, tail_only=True)),
+         ("ALL-EW net20", dict(cost_side=20)),
+         ("TAIL-only EW net20", dict(tail_only=True, cost_side=20)),
+         ("max10-EW net20", dict(maxpos=10, cost_side=20)),
+         # --- WINNER-PROFILE strategy (ulcer>=5 + small/mid + srsi<40 + mom<0) + GAUNTLET ---
+         ("WINNER-PROFILE EW", dict(profile=True)),
+         ("WINNER-PROFILE net20", dict(profile=True, cost_side=20)),
+         ("WINNER-PROFILE IS net20 (16-20)", dict(profile=True, cost_side=20, date_to="2021-01-01")),
+         ("WINNER-PROFILE OOS net20 (21-26)", dict(profile=True, cost_side=20, date_from="2021-01-01"))]
 for lab, kw in specs:
     r = book(trips_pf, **kw)
     if r:
