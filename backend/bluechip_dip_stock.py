@@ -144,6 +144,9 @@ def run(limit=None):
     # ---------- (1c) BUY DIP, ride uncapped to recovery, THEN sell a covered call ----------
     cc_late = _covered_after_bounce(names, cds)
 
+    # ---------- (1d) SELL PUT vs BUY STOCK, conditioned on TREND (uptrend vs falling knife) ----------
+    pvt = _put_vs_stock_by_trend(names, cds)
+
     # ---------- (2) overlapping EW BOOK vs SPY (H=63) ----------
     H = 63
     book = _book(df[df["drop"] == -0.05], cds, names, spy_c, H)
@@ -153,7 +156,7 @@ def run(limit=None):
                    drops=DROPS, horizons=HS, per_trade=per,
                    both_halves=half, by_cap={k: v for k, v in seg_cap.items() if v},
                    by_sector={k: v for k, v in seg_sec.items() if v}, by_year=by_year, book=book,
-                   covered_above_bounce=cc, covered_after_bounce=cc_late,
+                   covered_above_bounce=cc, covered_after_bounce=cc_late, put_vs_stock_by_trend=pvt,
                    note="Buy blue-chip at close on a <=-X% day, hold H trading days; excess=stock-SPY "
                         "over same dates. Book=overlapping EW of all positions open in last H days vs SPY. "
                         "CAVEATS: current-snapshot blue-chip membership (survivorship); overlapping "
@@ -224,6 +227,65 @@ def _covered_above_bounce(df, cds):
                 key = f"drop{int(drop*100)}_H{H}_B{int(B*100)}"; out[key] = b
                 print(f"  {key:20}{b['n']:>6}{b['buy_dip']:>9.2f}{b['covered']:>10.2f}"
                       f"{b['cov_minus_dip']:>10.2f}{b['cov_minus_spy']:>10.2f}{b['called']:>9.1f}", flush=True)
+    return out
+
+
+def _bs_put(S, K, T, sig, r=0.04):
+    import math
+    return _bs_call(S, K, T, sig, r) - S + K * math.exp(-r * T)
+
+
+def _put_vs_stock_by_trend(names, cds):
+    """Your point: the put beats the stock when the dip DOESN'T bounce (flat/down). Can we select those
+    ex-ante by TREND? Uptrend dip (price > 200d MA) = expected bounce -> buy stock. Downtrend dip
+    (falling knife, price < 200d MA) = expected to keep sliding -> the put's cushion should win.
+    Synthetic OTM put: strike = entry*(1-M); BS premium off realized vol (CONSERVATIVE). Both returns
+    on $1 of deployed capital: stock = underK/entry-1; CSP = (prem*(1-f) - max(0,K-underK))/K."""
+    M = 0.05; FR = 0.0
+    rows = []
+    for tk in names:
+        s = cds.get(tk)
+        if s is None or s.empty or len(s) < 220:
+            continue
+        c = s["Close"]; arr = c.values; n = len(arr)
+        r1 = c.pct_change().values
+        ma = c.rolling(200, min_periods=150).mean().values
+        rvv = (c.pct_change().rolling(63, min_periods=30).std() * np.sqrt(252)).values
+        for drop in DROPS:
+            for i in np.where(r1 <= drop)[0]:
+                if i < 1 or not np.isfinite(ma[i]) or arr[i] <= 0:
+                    continue
+                trend = "up" if arr[i] > ma[i] else "down"
+                entry = arr[i]; K = entry * (1 - M)
+                vol = rvv[i] if np.isfinite(rvv[i]) else 0.35
+                for H in (63, 126):
+                    je = i + H
+                    if je >= n:
+                        continue
+                    underK = arr[je]
+                    stock_ret = underK / entry - 1.0
+                    prem = _bs_put(entry, K, H / 252.0, vol)
+                    put_ret = (prem * (1 - FR) - max(0.0, K - underK)) / K
+                    rows.append(dict(drop=drop, H=H, trend=trend, stock=stock_ret, put=put_ret))
+    v = pd.DataFrame(rows)
+    if v.empty:
+        return {}
+    out = {}
+    print("\n=== SELL PUT (strike -5%) vs BUY STOCK, by TREND at the dip (synthetic put, conservative) ===", flush=True)
+    print(f"  {'seg':20}{'n':>7}{'stock%':>8}{'put%':>8}{'put-stock%':>12}{'putWins%':>10}", flush=True)
+    for drop in DROPS:
+        for H in (63, 126):
+            for tr in ("up", "down"):
+                sub = v[(v["drop"] == drop) & (v["H"] == H) & (v["trend"] == tr)]
+                if len(sub) < 30:
+                    continue
+                st = float(sub["stock"].mean()); pu = float(sub["put"].mean())
+                b = dict(n=int(len(sub)), stock=round(st * 100, 2), put=round(pu * 100, 2),
+                         put_minus_stock=round((pu - st) * 100, 2),
+                         put_wins=round(float((sub["put"] > sub["stock"]).mean()) * 100, 1))
+                out[f"drop{int(drop*100)}_H{H}_{tr}"] = b
+                print(f"  drop{int(drop*100)}_H{H}_{tr:<5}{'':>2}{b['n']:>7}{b['stock']:>8.2f}{b['put']:>8.2f}"
+                      f"{b['put_minus_stock']:>12.2f}{b['put_wins']:>10.1f}", flush=True)
     return out
 
 
