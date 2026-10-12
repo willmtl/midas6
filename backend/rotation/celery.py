@@ -83,12 +83,14 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.run_new_studies",
         "schedule": crontab(hour=21, minute=20),
     },
-    # All-on-all stock sweep. Heavy but parallelized (minutes), so run once daily after
-    # candles refresh. Keeps the Individual Stocks tab current. 21:45 UTC ≈ after US close.
-    "stock-studies-daily": {
-        "task": "api.celery_tasks.run_stock_studies",
-        "schedule": crontab(hour=21, minute=45),
-    },
+    # All-on-all stock sweep. DEACTIVATED 2026-10-11 (per user): heaviest job in the system
+    # (~25.6k combos/stock, peaks ~31GiB at jobs=16 and can OOM Postgres on the shared box),
+    # and the Individual-Stocks research tab it feeds is no longer needed. Re-enable by
+    # uncommenting; see [[stock-sweep-memory-oom]] for the memory/jobs caveats.
+    # "stock-studies-daily": {
+    #     "task": "api.celery_tasks.run_stock_studies",
+    #     "schedule": crontab(hour=21, minute=45),
+    # },
     # LOCAL-LLM news classification (on-box qwen, nothing leaves Docker): category + off-ticker
     # guard for news rows added by the nightly EODHD import. Incremental (off_ticker IS NULL,
     # moved-first, bounded). Runs late, after the heavy compute chain, so it doesn't contend with

@@ -896,8 +896,11 @@ def run_signal_firing():
     import subprocess, os
     if not os.path.exists("/app/signal_firing_scan.py"):
         return {"error": "not mounted"}
+    # timeout 2h: at the memory-safe --jobs 2 (script OOMs at jobs=4) the full 366-signal ×
+    # ~1100-ticker scan runs >60min, so the old 3600s timed out nightly → SignalFiring went
+    # stale (stuck Aug-2026). 7200s gives it headroom. See [[stock-sweep-memory-oom]].
     proc = subprocess.run(["python", "-u", "/app/signal_firing_scan.py", "--db", "--jobs", "2"],
-                          cwd="/app", capture_output=True, text=True, timeout=3600)
+                          cwd="/app", capture_output=True, text=True, timeout=7200)
     if proc.returncode != 0:
         logger.error("signal_firing_scan failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
     return proc.returncode
