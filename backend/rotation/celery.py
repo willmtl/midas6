@@ -91,6 +91,12 @@ app.conf.beat_schedule = {
     #     "task": "api.celery_tasks.run_stock_studies",
     #     "schedule": crontab(hour=21, minute=45),
     # },
+    # Sortino-RSI cross scan (4-bar window) + TradingView-importable watchlist. Single-process,
+    # light. 22:05 UTC, after the data refresh. Produces sortino_watchlist.txt (import into TV).
+    "sortino-watchlist-nightly": {
+        "task": "api.celery_tasks.run_sortino_watchlist",
+        "schedule": crontab(hour=22, minute=5),
+    },
     # LOCAL-LLM news classification (on-box qwen, nothing leaves Docker): category + off-ticker
     # guard for news rows added by the nightly EODHD import. Incremental (off_ticker IS NULL,
     # moved-first, bounded). Runs late, after the heavy compute chain, so it doesn't contend with

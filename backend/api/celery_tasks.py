@@ -907,6 +907,27 @@ def run_signal_firing():
 
 
 @shared_task
+def run_sortino_watchlist():
+    """Nightly: regenerate the Sortino-RSI cross scan (4-bar window) + the TradingView-importable
+    watchlist (sortino_watchlist.txt) and HTML board. Single-process, light. NOT auto-pushed to
+    TradingView (no watchlist-write API) — produces the importable file on the served site."""
+    import subprocess, os
+    steps = [("/app/_sortino_cross_scan.py", {"CROSS_WIN": "4"}),
+             ("/app/_build_potential_site.py", {})]
+    for script, extra in steps:
+        if not os.path.exists(script):
+            logger.error("run_sortino_watchlist: %s not mounted", script)
+            return {"error": f"{script} not mounted"}
+        proc = subprocess.run(["python", "-u", script], cwd="/app",
+                              env={**os.environ, **extra}, capture_output=True, text=True, timeout=3600)
+        if proc.returncode != 0:
+            logger.error("%s failed (rc=%s): %s", script, proc.returncode, proc.stderr[-2000:])
+            return proc.returncode
+        logger.info("%s ok: %s", script, proc.stdout[-300:])
+    return 0
+
+
+@shared_task
 def run_ground_earnings():
     """Nightly: ground the earnings categorization (EPS surprise + forward guidance) on EarningsEvent.
     After the earnings (21:05) + financials (21:30) imports so the inputs are fresh."""
