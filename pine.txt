@@ -48,7 +48,7 @@ riskFreeRate = input.float(
 )
 
 confirmationWindow = input.int(
-     10,
+     4,
      "Bars Allowed After Bull Sortino Cross",
      minval=0,
      group="1. Rolling Sortino"
