@@ -17,8 +17,8 @@ from pathlib import Path
 from seq_fundamental_study import load_candles
 from bluechip_dip_stock import _bs_call
 
-BUFFERS = (0.10, 0.20, 0.30)      # call strike +B% above the reference price
-RUNUP = 0.15                      # covered_runup: sell the call once the position is +15% up
+BUFFERS = (0.20,)                 # call strike +B% above the reference price (fixed for the runup sweep)
+RUNUPS = (0.15, 0.30, 0.50, 1.00)  # sell the call only AFTER the position is up +G% — sweep the "move is spent" point
 
 
 def flagship_trades():
@@ -85,35 +85,37 @@ def overlay(trades, label):
         vol = rvv[ei] if (ei < len(rvv) and np.isfinite(rvv[ei])) else 0.6
         Hd = xi - ei; T = Hd / 252.0
         raw = arr[xi] / entry - 1.0
+        win = arr[ei + 1: xi + 1]
+        upfrac = win / entry - 1.0
         for B in BUFFERS:
-            prem = _bs_call(1.0, 1.0 + B, T, vol)
-            cov_entry = min(raw, B) + prem
-            # covered_runup: ride to +RUNUP, then sell +B% call on the remainder
-            win = arr[ei + 1: xi + 1]
-            up = np.where(win / entry - 1.0 >= RUNUP)[0]
-            if len(up) == 0:
-                cov_runup = raw
-            else:
-                r = ei + 1 + int(up[0]); leg1 = arr[r] / entry - 1.0
-                T2 = max(xi - r, 1) / 252.0
-                prem2 = _bs_call(1.0, 1.0 + B, T2, vol)
-                cov_runup = (1 + leg1) * (1 + min(arr[xi] / arr[r] - 1.0, B) + prem2) - 1.0
-            rows.append(dict(B=B, raw=raw, cov_entry=cov_entry, cov_runup=cov_runup))
+            for G in RUNUPS:
+                up = np.where(upfrac >= G)[0]
+                if len(up) == 0:
+                    cov = raw                               # never reached +G -> no call sold, just hold
+                    reached = False
+                else:
+                    r = ei + 1 + int(up[0]); leg1 = arr[r] / entry - 1.0
+                    T2 = max(xi - r, 1) / 252.0
+                    prem2 = _bs_call(1.0, 1.0 + B, T2, vol)
+                    cov = (1 + leg1) * (1 + min(arr[xi] / arr[r] - 1.0, B) + prem2) - 1.0
+                    reached = True
+                rows.append(dict(B=B, G=G, raw=raw, cov=cov, reached=reached))
     v = pd.DataFrame(rows)
     if v.empty:
         print(f"{label}: no trades"); return {}
+    ntr = int((v["G"] == RUNUPS[0]).sum() / len(BUFFERS))
     out = {}
-    print(f"\n=== {label}: covered calls on strategy positions (mean per-trade return) — n={len(v)//len(BUFFERS)} trades ===", flush=True)
-    print(f"  {'strike':8}{'raw%':>8}{'cov@entry%':>12}{'entry-raw':>11}{'cov@runup%':>12}{'runup-raw':>11}", flush=True)
-    for B in BUFFERS:
-        sub = v[v["B"] == B]
+    print(f"\n=== {label}: sell call ONLY after position is up +G% (strike +20%) — n={ntr} trades ===", flush=True)
+    print(f"  {'+G runup':10}{'raw%':>8}{'covered%':>10}{'cov-raw%':>10}{'reached+G%':>12}", flush=True)
+    for G in RUNUPS:
+        sub = v[(v["B"] == 0.20) & (v["G"] == G)]
         raw = float(sub["raw"].mean()) * 100
-        ce = float(sub["cov_entry"].mean()) * 100
-        cr = float(sub["cov_runup"].mean()) * 100
-        out[f"B{int(B*100)}"] = dict(raw=round(raw, 2), cov_entry=round(ce, 2),
-                                     entry_minus_raw=round(ce - raw, 2), cov_runup=round(cr, 2),
-                                     runup_minus_raw=round(cr - raw, 2))
-        print(f"  +{int(B*100):>3}%  {raw:>8.2f}{ce:>12.2f}{ce-raw:>11.2f}{cr:>12.2f}{cr-raw:>11.2f}", flush=True)
+        cv = float(sub["cov"].mean()) * 100
+        reach = float(sub["reached"].mean()) * 100
+        out[f"G{int(G*100)}"] = dict(raw=round(raw, 2), covered=round(cv, 2),
+                                     cov_minus_raw=round(cv - raw, 2), reached_pct=round(reach, 1))
+        flag = "  <-- ADDS" if cv - raw > 0 else ""
+        print(f"  +{int(G*100):>3}%     {raw:>8.2f}{cv:>10.2f}{cv-raw:>10.2f}{reach:>12.1f}{flag}", flush=True)
     return out
 
 
