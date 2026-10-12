@@ -21,6 +21,9 @@ EXCH = {
     "SS": ("SSE · Shanghai", "SSE"),          "SW": ("SIX · Switzerland", "SIX"),
     "SZ": ("SZSE · Shenzhen", "SZSE"),        "TW": ("TWSE · Taiwan", "TWSE"),
     "TWO": ("TPEx · Taiwan", "TPEX"),         "WA": ("GPW · Warsaw", "GPW"),
+    "L": ("LSE · London", "LSE"),             "TO": ("TSX · Toronto", "TSX"),
+    "KS": ("KRX · Korea", "KRX"),             "ST": ("Nasdaq Stockholm", "OMXSTO"),
+    "OL": ("Oslo Børs", "OSL"),
 }
 try:
     TV_NAMES = json.load(open("/app/.data/served/tv_names.json", encoding="utf-8"))
