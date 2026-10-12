@@ -912,13 +912,18 @@ def run_sortino_watchlist():
     watchlist (sortino_watchlist.txt) and HTML board. Single-process, light. NOT auto-pushed to
     TradingView (no watchlist-write API) — produces the importable file on the served site."""
     import subprocess, os
-    steps = [("/app/_sortino_cross_scan.py", {"CROSS_WIN": "4"}),
-             ("/app/_build_potential_site.py", {})]
-    for script, extra in steps:
+    # (script, extra_env, extra_args): regen cross scan (4-bar) -> build watchlist file ->
+    # push to the TradingView account (soft-skips if TV_SESSION is unset).
+    steps = [
+        ("/app/_sortino_cross_scan.py", {"CROSS_WIN": "4"}, []),
+        ("/app/_build_potential_site.py", {}, []),
+        ("/app/tv_push_watchlist.py", {}, ["/app/.data/served/sortino_watchlist.txt", "Sortino 4-bar (auto)"]),
+    ]
+    for script, extra, args in steps:
         if not os.path.exists(script):
             logger.error("run_sortino_watchlist: %s not mounted", script)
             return {"error": f"{script} not mounted"}
-        proc = subprocess.run(["python", "-u", script], cwd="/app",
+        proc = subprocess.run(["python", "-u", script, *args], cwd="/app",
                               env={**os.environ, **extra}, capture_output=True, text=True, timeout=3600)
         if proc.returncode != 0:
             logger.error("%s failed (rc=%s): %s", script, proc.returncode, proc.stderr[-2000:])

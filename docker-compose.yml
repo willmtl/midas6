@@ -181,6 +181,8 @@ services:
         condition: service_started
     environment:
       <<: *backend-env
+      TV_SESSION: ${TV_SESSION:-}          # for run_sortino_watchlist's TradingView push
+      TV_SIGNATURE: ${TV_SIGNATURE:-}
 
   celery-beat:
     build:
