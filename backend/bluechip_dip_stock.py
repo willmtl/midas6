@@ -139,8 +139,10 @@ def run(limit=None):
         if b:
             by_year[int(y)] = {"excess": b["excess"], "n": b["n"], "win": b["win_vs_spy"]}
 
-    # ---------- (1b) BUY DIP + sell a CALL ABOVE the expected bounce ----------
+    # ---------- (1b) BUY DIP + sell a CALL ABOVE the expected bounce (at entry) ----------
     cc = _covered_above_bounce(df, cds)
+    # ---------- (1c) BUY DIP, ride uncapped to recovery, THEN sell a covered call ----------
+    cc_late = _covered_after_bounce(names, cds)
 
     # ---------- (2) overlapping EW BOOK vs SPY (H=63) ----------
     H = 63
@@ -151,7 +153,7 @@ def run(limit=None):
                    drops=DROPS, horizons=HS, per_trade=per,
                    both_halves=half, by_cap={k: v for k, v in seg_cap.items() if v},
                    by_sector={k: v for k, v in seg_sec.items() if v}, by_year=by_year, book=book,
-                   covered_above_bounce=cc,
+                   covered_above_bounce=cc, covered_after_bounce=cc_late,
                    note="Buy blue-chip at close on a <=-X% day, hold H trading days; excess=stock-SPY "
                         "over same dates. Book=overlapping EW of all positions open in last H days vs SPY. "
                         "CAVEATS: current-snapshot blue-chip membership (survivorship); overlapping "
@@ -222,6 +224,72 @@ def _covered_above_bounce(df, cds):
                 key = f"drop{int(drop*100)}_H{H}_B{int(B*100)}"; out[key] = b
                 print(f"  {key:20}{b['n']:>6}{b['buy_dip']:>9.2f}{b['covered']:>10.2f}"
                       f"{b['cov_minus_dip']:>10.2f}{b['cov_minus_spy']:>10.2f}{b['called']:>9.1f}", flush=True)
+    return out
+
+
+def _covered_after_bounce(names, cds):
+    """Your refinement: ride the dip uncapped until the price RECOVERS to its pre-drop level, THEN
+    sell a covered call for the remaining hold (harvest premium on the post-bounce leg, where the easy
+    move is done). leg1 = entry->recovery (uncapped, the edge); leg2 = recovery->H capped at strike
+    (+B% above the recovered price) + BS premium (conservative, realized vol). If it never recovers
+    within H, no call is sold (just hold). vs just buying the dip."""
+    BUFFERS = (0.05, 0.10, 0.20)
+    rows = []
+    for tk in names:
+        s = cds.get(tk)
+        if s is None or s.empty or len(s) < 150:
+            continue
+        c = s["Close"]; arr = c.values; n = len(arr)
+        r1 = c.pct_change().values
+        rvv = (c.pct_change().rolling(63, min_periods=30).std() * np.sqrt(252)).values
+        for drop in DROPS:
+            hits = np.where(r1 <= drop)[0]
+            for i in hits:
+                if i < 1:
+                    continue
+                pre = arr[i - 1]; entry = arr[i]
+                if not (entry > 0 and np.isfinite(pre)):
+                    continue
+                for H in (63, 126):
+                    je = i + H
+                    if je >= n:
+                        continue
+                    buy_dip = arr[je] / entry - 1.0
+                    win = arr[i + 1: je + 1]
+                    rec = np.where(win >= pre)[0]                 # first recovery to pre-drop level
+                    for B in BUFFERS:
+                        if len(rec) == 0:
+                            covered_late = buy_dip               # never recovered -> no call, just hold
+                        else:
+                            r = i + 1 + int(rec[0])
+                            leg1 = arr[r] / entry - 1.0
+                            leg2_stock = arr[je] / arr[r] - 1.0
+                            vol = rvv[r] if (r < n and np.isfinite(rvv[r])) else 0.35
+                            T = max(je - r, 1) / 252.0
+                            prem = _bs_call(1.0, 1.0 + B, T, vol)
+                            leg2 = min(leg2_stock, B) + prem
+                            covered_late = (1 + leg1) * (1 + leg2) - 1.0
+                        rows.append(dict(drop=drop, H=H, B=B, buy_dip=buy_dip, covered_late=covered_late,
+                                         recovered=(len(rec) > 0)))
+    v = pd.DataFrame(rows)
+    if v.empty:
+        return {}
+    out = {}
+    print("\n=== BUY DIP, ride to recovery, THEN sell covered call (your refinement) ===", flush=True)
+    print(f"  {'seg':20}{'n':>6}{'buyDip%':>9}{'covLate%':>10}{'cov-dip%':>10}{'recov%':>9}", flush=True)
+    for drop in DROPS:
+        for H in (63, 126):
+            for B in BUFFERS:
+                sub = v[(v["drop"] == drop) & (v["H"] == H) & (v["B"] == B)]
+                if len(sub) < 30:
+                    continue
+                bd = float(sub["buy_dip"].mean()); cl = float(sub["covered_late"].mean())
+                b = dict(n=int(len(sub)), buy_dip=round(bd * 100, 2), cov_late=round(cl * 100, 2),
+                         cov_minus_dip=round((cl - bd) * 100, 2),
+                         recov=round(float(sub["recovered"].mean()) * 100, 1))
+                out[f"drop{int(drop*100)}_H{H}_B{int(B*100)}"] = b
+                print(f"  drop{int(drop*100)}_H{H}_B{int(B*100):<4}{'':>2}{b['n']:>6}{b['buy_dip']:>9.2f}"
+                      f"{b['cov_late']:>10.2f}{b['cov_minus_dip']:>10.2f}{b['recov']:>9.1f}", flush=True)
     return out
 
 
