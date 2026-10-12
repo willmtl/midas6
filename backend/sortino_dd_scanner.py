@@ -503,6 +503,20 @@ def main():
         elif recent_cross and gates_ok and liq_ok and not fresh:
             live_armed.append(row)
 
+    if os.environ.get("DUMP_ENTRIES"):          # dump the trade log for the covered-call overlay study
+        import json as _json
+        def _conv(o):
+            if isinstance(o, np.floating):
+                return float(o)
+            if isinstance(o, np.integer):
+                return int(o)
+            if isinstance(o, np.bool_):
+                return bool(o)
+            return str(o)
+        with open("/app/.data/studies/sortino_entries.json", "w") as _fh:
+            _json.dump(entries, _fh, default=_conv)
+        print(f"DUMP_ENTRIES: wrote {len(entries)} entries -> sortino_entries.json", flush=True)
+
     n_ent = len(entries)
     print(f"\nuniverse={len(cols)}  raw Pine BUYs(all history)={raw_buy_count}  "
           f"qualified entries(>= {START_DATE}, liq, mcap>=${MCAP_FLOOR/1e9:g}B)={n_ent}", flush=True)
