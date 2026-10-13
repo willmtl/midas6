@@ -7,9 +7,14 @@ import json, sys, os
 import numpy as np, pandas as pd
 
 N = sys.argv[1] if len(sys.argv) > 1 else "3"
+TAG = f"lcf{N}" if N.isdigit() else N           # e.g. 3 -> lcf3 ; rosteradd -> rosteradd
 D = "/app/.data/studies"
 base = json.load(open(f"{D}/flagship_history.json"))
-alt = json.load(open(f"{D}/flagship_history_lcf{N}.json"))
+alt = json.load(open(f"{D}/flagship_history_{TAG}.json"))
+try:
+    ADDED = set(json.load(open(os.environ.get("ROSTER_ADD", "/app/.data/roster_add_commodity.json"))))
+except Exception:
+    ADDED = set()
 
 
 def series(h):
@@ -41,7 +46,7 @@ windows = {
     "last 24m": (idx[-24], idx[-1]),
 }
 out = {"n": N, "base_computed": base["computed_at"], "alt_computed": alt["computed_at"], "windows": {}}
-print(f"A/B deployed vs LC_FILL_BELOW={N}  (NET monthly, same snapshot)  base@{base['computed_at'][:16]} alt@{alt['computed_at'][:16]}")
+print(f"A/B deployed vs {TAG}  (NET monthly, same snapshot)  base@{base['computed_at'][:16]} alt@{alt['computed_at'][:16]}")
 print(f"{'window':16}{'base total':>13}{'alt total':>13}{'base CAGR':>11}{'alt CAGR':>10}{'base Sh':>9}{'alt Sh':>8}{'base DD':>9}{'alt DD':>8}")
 for k, (lo, hi) in windows.items():
     m = (idx > lo) & (idx <= hi) if k != "FULL" and k != "H1" else (idx >= lo) & (idx <= hi)
@@ -54,9 +59,11 @@ for k, (lo, hi) in windows.items():
 bm = {m["date"]: m for m in base["months"]}
 bit = []
 for m in alt["months"]:
-    if any("(lc-fill)" in str(p.get("sector")) for p in m.get("picks", [])):
+    _new = [p["ticker"] for p in m.get("picks", []) if "(lc-fill)" in str(p.get("sector"))
+            or (TAG == "rosteradd" and p.get("ticker") in ADDED)]
+    if _new:
         d = m["date"]
-        fills = [p["ticker"] for p in m["picks"] if "(lc-fill)" in str(p.get("sector"))]
+        fills = _new
         rb = b.get(pd.Timestamp(d))
         ra = a.get(pd.Timestamp(d))
         bit.append({"date": d, "fills": fills,
@@ -66,7 +73,7 @@ for m in alt["months"]:
 out["fill_months"] = bit
 wins = sum(1 for x in bit if x["alt_ret"] is not None and x["base_ret"] is not None and x["alt_ret"] > x["base_ret"])
 done = sum(1 for x in bit if x["alt_ret"] is not None and x["base_ret"] is not None)
-print(f"\nfill bit in {len(bit)} months; lc-fill beat base in {wins}/{done} of those (hold months completed)")
+print(f"\nnew-name months: {len(bit)}; variant beat base in {wins}/{done} of those")
 for x in bit[-12:]:
     print(f"  {x['date']}  base={x['base_picks']} {x['base_ret']}%  +fill={x['fills']} -> {x['alt_ret']}%")
 
@@ -75,6 +82,6 @@ import django
 django.setup()
 from core.models import BacktestResult
 from django.utils import timezone
-BacktestResult.objects.update_or_create(kind=f"flagship_lcfill_ab_{N}",
+BacktestResult.objects.update_or_create(kind=f"flagship_ab_{TAG}",
                                         defaults=dict(payload=json.loads(json.dumps(out, default=str)), computed_at=timezone.now()))
-print(f"saved BacktestResult[flagship_lcfill_ab_{N}]")
+print(f"saved BacktestResult[flagship_ab_{TAG}]")

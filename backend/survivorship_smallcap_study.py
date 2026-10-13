@@ -384,6 +384,22 @@ def build():
             if e in etf_name and t not in surv_sector:
                 surv_sector[t] = e; all_holds.add(t); _added += 1
         print(f"ADD_ADRS: merged {_added} foreign ADRs into sector pools", flush=True)
+    # ── ROSTER GAP A/B (opt-in, ROSTER_ADD=<json {ticker: etf}>): merge extra US/CA names into existing sleeve
+    # pools (e.g. junior miners -> GLD, small E&Ps -> USO) whose ETF rosters hold only large-caps, so the <$2B
+    # gate starves them when they lead. Same mechanics as ADD_ADRS; unset reproduces the flagship exactly. ──
+    # ⛔ REFUTED 2026-10-13 (131 Finviz gold/PGM/E&P/energy names, survivor-biased in its FAVOR): FULL 54,226%→31,036%,
+    # H1/H2/thin(219%→119%)/last-24m all LOSE — commodity small-caps are weak picks that crowd out the real winners.
+    # Large-cap-only commodity rosters are a FEATURE. BacktestResult[flagship_ab_rosteradd]. Keep OFF.
+    if os.environ.get("ROSTER_ADD"):
+        try:
+            _ra = json.load(open(os.environ["ROSTER_ADD"]))
+        except Exception:
+            _ra = {}
+        _added = 0
+        for t, e in _ra.items():
+            if e in etf_name and t not in surv_sector and t not in CRYPTO:
+                surv_sector[t] = e; all_holds.add(t); _added += 1
+        print(f"ROSTER_ADD: merged {_added} names into sleeve pools", flush=True)
 
     # delisted GICS map
     try:
@@ -4922,6 +4938,8 @@ def build():
             suffix += f"_{_vk}"                      # keep the deployed flagship_history.json untouched
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
+        if os.environ.get("ROSTER_ADD"):
+            suffix += "_rosteradd"                   # roster-gap A/B -> own file (deployed history untouched)
         fp = Path(f"/app/.data/studies/flagship_history{suffix}.json")
         fp.parent.mkdir(parents=True, exist_ok=True)
         fp.write_text(json.dumps(out, indent=2, default=str))
