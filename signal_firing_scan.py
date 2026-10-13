@@ -24,7 +24,14 @@ def run(jobs, recent=RECENT, save_db=True):
     from live_firing_scan import _worker
     import sector_holdings
     signal_keys = [k for k in SIGNALS if k not in SKIP]
-    tickers = sorted(set(Candle.objects.values_list("ticker", flat=True).distinct()))
+    # Curated universe = stocks with fundamentals (build_universe) + the sector/ETF sleeves.
+    # NOT every Candle ticker: the Finviz backfill grew core_candle to ~13k tickers, making this
+    # scan ~11x slower than when built (13 min -> >2h) so the nightly timed out.
+    from core.models import Sector
+    from seq_fundamental_study import build_universe
+    have = set(Candle.objects.values_list("ticker", flat=True).distinct())
+    etfs = (set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}) & have
+    tickers = sorted(set(build_universe()) | etfs)
     print(f"{len(signal_keys)} signals x {len(tickers)} names, recent {recent} bars, jobs {jobs}",
           flush=True)
 
