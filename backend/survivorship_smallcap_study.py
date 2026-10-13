@@ -2091,7 +2091,9 @@ def build():
                                         "conviction": bool(accumulating(p, date))})
             # CONDITIONAL LARGE-CAP FILL (user test 2026-09-30): if the small-cap book is too THIN this month
             # (< lc_fill_below names), allow the cheapest-value LARGE-CAP from the highest-accel skipped sectors to
-            # fill up to lc_fill_below. Off by default (deployed unchanged); only bites in commodity-led months
+            # fill up to lc_fill_below. Off by default (deployed unchanged); only bites in commodity-led months.
+            # ⛔ REFUTED 2026-10-13 (lcf3, same snapshot): FULL 54,226%→34,592%, both halves + thin period LOSE, DD worse —
+            # large-cap fills dilute the small-cap tail (BacktestResult[flagship_lcfill_ab_3], _lcfill_compare.py). Keep OFF.
             # where the small-cap pool collapses to 0-1 names (avoids single-name concentration like the MUX month).
             if lc_fill_below is not None and len(held) < lc_fill_below and _lc_deferred:
                 for _etf, _g0 in _lc_deferred:
