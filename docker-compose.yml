@@ -172,7 +172,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
-    command: celery -A rotation worker -l info --concurrency=4
+    command: celery -A rotation worker -l info --concurrency=2
     volumes: *backend-volumes
     depends_on:
       db:
@@ -198,7 +198,10 @@ services:
     environment:
       <<: *backend-env
 
+  # Full studies sweep (one process per core). Not needed by the live books -> on-demand only:
+  #   docker compose run --rm studies-worker
   studies-worker:
+    profiles: ["tools"]
     build:
       context: .
       dockerfile: Dockerfile.backend

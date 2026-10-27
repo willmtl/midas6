@@ -1,6 +1,7 @@
 import os
 from celery import Celery
 from celery.schedules import crontab
+from celery.signals import beat_init
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 
@@ -374,3 +375,41 @@ app.conf.beat_schedule = {
         "schedule": crontab(hour=22, minute=55),
     },
 }
+
+# Lean mode: only the jobs behind the three live books (Sortino double-DD watchlist, Flagship, Rotation Call)
+# plus the data they read. Every other entry above stays defined but is NOT scheduled; add its name here to
+# turn it back on. BEAT_ALL=1 restores the full schedule.
+ACTIVE_JOBS = {
+    # data the books read
+    "update-candles-hourly",            # Candle (all three)
+    "financial-history-daily",          # FinancialReport (flagship)
+    "insider-daily",                    # InsiderBuy (flagship panel, loaded unconditionally)
+    "eodhd-earnings-daily",             # EarningsEvent (flagship enrich)
+    "fred-macro-daily",                 # MacroSeries (flagship regime panel)
+    "eodhd-delisted-weekly",            # DelistedCompany (flagship survivorship + enrich)
+    "refresh-analyst-ratings-nightly",  # .data/analyst_ratings.jsonl (flagship upside/upgrades)
+    "refresh-short-interest-nightly",   # .data/short_interest.jsonl (flagship SI)
+    "expanded-universe-weekly",         # .data/expanded_holdings.json (rotation call EXPANDED_UNIVERSE)
+    "ensure-universe-data-weekly",      # candles + financials for new ETF constituents
+    "finviz-universe-weekly",           # .data/finviz_universe.json (flagship universe)
+    "finviz-fundamentals-weekly",       # financials for new Finviz names
+    "finviz-candles-weekly",            # candles for new Finviz names
+    # the books
+    "sortino-watchlist-nightly",        # Sortino double-DD 4-bar scan -> site + TradingView watchlist
+    "rotation-call-nightly",            # flagship Rotation Call
+    "finviz-rotation-nightly",          # flagship BacktestResult[finviz_rotation]
+    "flagship-doc-nightly",             # flagship trace -> enrich -> tearsheet HTML
+}
+if not os.environ.get("BEAT_ALL"):
+    app.conf.beat_schedule = {k: v for k, v in app.conf.beat_schedule.items() if k in ACTIVE_JOBS}
+
+
+@beat_init.connect
+def _disable_unscheduled_jobs(sender=None, **kwargs):
+    """The DatabaseScheduler copies beat_schedule into django_celery_beat's PeriodicTask table but never
+    disables rows whose entry was dropped, so they would keep firing (and catch up on start). Disable them."""
+    from django_celery_beat.models import PeriodicTask, PeriodicTasks
+    keep = set(app.conf.beat_schedule) | {"celery.backend_cleanup"}
+    n = PeriodicTask.objects.filter(enabled=True).exclude(name__in=keep).update(enabled=False)
+    if n:
+        PeriodicTasks.update_changed()
