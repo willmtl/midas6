@@ -1,0 +1,70 @@
+//@version=6
+// Decouple & Rebound: flags stocks that STOP DROPPING while SPY is still dropping (own DD score > 0
+// while SPY's DD score < 0) AND historically RISE FASTER than SPY on up days (upside capture).
+// GO = SPY's DD crosses back above 0 after a selloff, and the stock qualified. Backtest 2018-2026, 21
+// SPY selloffs >= 7%: GO names beat the universe by +4.2% over the next 60 bars in 76% of episodes,
+// recovery beta 1.37 (backend/decouple_rebound_study.py). Fails in bear-market rallies (2022).
+indicator("Decouple & Rebound vs SPY", shorttitle="DecRebound", overlay=false)
+
+bench      = input.symbol("SPY", "Benchmark")
+selloffPct = input.float(0.07, "Selloff: SPY drop from high", minval=0.01, step=0.01, group="Signal")
+decWin     = input.int(10, "Decoupled memory (bars)", minval=1, group="Signal")
+capLen     = input.int(250, "Capture-ratio window (bars)", minval=20, group="Signal")
+upMin      = input.float(1.2, "Min upside capture", step=0.1, group="Signal")
+ddRet      = input.int(14, "Return EMA Length", minval=2, group="DD Score")
+ddDown     = input.int(14, "Downside Risk Length", minval=2, group="DD Score")
+ddLook     = input.int(60, "Drawdown Lookback", minval=2, group="DD Score")
+ddW        = input.float(0.10, "Drawdown Penalty Weight", minval=0.0, step=0.01, group="DD Score")
+
+// same formula as pine.txt calcDDScore (no smoothing)
+calcDD(src) =>
+    ret = src / src[1] - 1.0
+    meanRet = ta.ema(ret, ddRet)
+    downDev = math.sqrt(ta.ema(math.pow(math.min(ret, 0.0), 2), ddDown))
+    hi = ta.highest(src, ddLook)
+    risk = downDev + (hi > 0 ? math.max(1.0 - src / hi, 0.0) : 0.0) * ddW
+    risk > 0 ? meanRet / risk : 0.0
+
+[spyClose, spyDD] = request.security(bench, timeframe.period, [close, calcDD(close)])
+dd = calcDD(close)
+
+// capture ratios: stock's summed return on SPY up (down) bars / SPY's summed return on those bars
+r = close / close[1] - 1.0
+m = spyClose / spyClose[1] - 1.0
+upCap = math.sum(m > 0 ? r : 0.0, capLen) / math.sum(math.max(m, 0.0), capLen)
+dnCap = math.sum(m < 0 ? r : 0.0, capLen) / math.sum(math.min(m, 0.0), capLen)
+
+decNow    = dd > 0 and spyDD < 0
+decoupled = math.sum(decNow ? 1 : 0, decWin) > 0
+hiUp      = upCap >= upMin
+
+// selloff state: SPY falls selloffPct from its high; ends when SPY's DD crosses back above 0
+var float spyHi = na
+var bool inSelloff = false
+if not inSelloff
+    spyHi := na(spyHi) ? spyClose : math.max(spyHi, spyClose)
+    if spyClose / spyHi - 1.0 <= -selloffPct
+        inSelloff := true
+recovery = inSelloff and spyDD > 0 and spyDD[1] <= 0
+if recovery
+    inSelloff := false
+    spyHi := spyClose
+
+go      = recovery and decoupled and hiUp
+holding = inSelloff and decNow and hiUp
+
+bgcolor(inSelloff ? color.new(color.red, 88) : na, title="SPY selloff")
+hline(0, "Zero", color.gray, hline.style_dotted)
+plot(spyDD, "SPY DD", color.new(color.gray, 30), 1)
+plot(dd, "Stock DD", decNow ? color.lime : color.aqua, 2)
+plotshape(holding, "Holding while SPY drops", shape.triangleup, location.bottom, color.new(color.lime, 40), size=size.tiny)
+plotshape(go, "GO: recovery leader", shape.labelup, location.bottom, color.green, text="GO", textcolor=color.white, size=size.small)
+alertcondition(go, "GO", "{{ticker}}: held up in SPY selloff + high upside capture, SPY recovering")
+alertcondition(holding, "Holding", "{{ticker}}: DD > 0 while SPY drops, high upside capture")
+
+var table tb = table.new(position.top_right, 2, 2, bgcolor=color.new(color.black, 70))
+if barstate.islast
+    table.cell(tb, 0, 0, "Up capture", text_color=color.white)
+    table.cell(tb, 1, 0, str.tostring(upCap, "#.##"), text_color=hiUp ? color.lime : color.white)
+    table.cell(tb, 0, 1, "Down capture", text_color=color.white)
+    table.cell(tb, 1, 1, str.tostring(dnCap, "#.##"), text_color=dnCap < 1 ? color.lime : color.white)
