@@ -77,6 +77,10 @@ def build():
         signals[f"accel_{w}mo(={2*w}mo)"] = etf_m.pct_change(w) - etf_m.pct_change(w).shift(w)
     for w in (1, 2, 3):
         signals[f"velocity_{w}mo"] = etf_m.pct_change(w)
+    # robustness: average cross-sectional rank over neighbouring windows — if 3mo is a lucky peak, the blend fades
+    _rk = lambda w: signals[f"accel_{w}mo(={2*w}mo)"].rank(axis=1, pct=True)
+    signals["accel_blend_2_3_4"] = (_rk(2) + _rk(3) + _rk(4)) / 3
+    signals["accel_blend_1_4"] = (_rk(1) + _rk(2) + _rk(3) + _rk(4)) / 4
 
     def qual(h, date):
         return (h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0
