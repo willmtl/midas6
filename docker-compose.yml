@@ -120,8 +120,6 @@ services:
       POSTGRES_DB: rotation
       POSTGRES_USER: rotation
       POSTGRES_PASSWORD: rotation
-    ports:
-      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
