@@ -4,8 +4,8 @@
  - event: when SPY DD crosses back above 0 after a >=5% selloff, switch to the top 3 names that were decoupled (DD > 0 while
    SPY DD < 0, last 40 bars) for 60 bars; back to base early if SPY closes below the selloff low.
  - regime: base-leg days go to cash when SPY closed below its 100-bar SMA the day before (event leg unaffected).
-2016-2026, 0.2%/side: 71.3% CAGR, Sharpe 1.33, maxDD -57% (SPY 14.9%/0.88/-33.7%); ex-2020 41.3%. 10/5 names: 48.4%/1.21/-46%.
-Walk-forward 2018-2026 (regime, k in grid): picks SMA100 regime 8/9 years, 5/3 names 7/9; OOS 55.0% CAGR, maxDD -57%. Run decouple_rebound_cache.py first."""
+2016-2026, 0.2%/side: 43.3% CAGR, Sharpe 1.05, maxDD -47% (SPY 14.9%/0.88/-33.7%); ex-2020 27.8%. 10/5 names: 37.4%/1.08/-37%.
+(Before the cache fix that excluded unknown-mcap names, e.g. penny stock VNUED, this read 71.3%; earlier walk-forwards used that data.) Run decouple_rebound_cache.py first."""
 import itertools, os, sys
 import numpy as np, pandas as pd
 Z = pd.read_pickle(os.environ.get("DRS_CACHE", "drs_cache.pkl")); C, D, EL, sc, sdd = Z["C"], Z["D"], Z["EL"], Z["sc"], Z["sdd"]
