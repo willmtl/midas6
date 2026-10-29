@@ -120,8 +120,6 @@ services:
       POSTGRES_DB: rotation
       POSTGRES_USER: rotation
       POSTGRES_PASSWORD: rotation
-    ports:
-      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -156,8 +154,6 @@ services:
       sh -c "python manage.py migrate --noinput &&
              python manage.py runserver 0.0.0.0:8000"
     volumes: *backend-volumes
-    ports:
-      - "8001:8000"
     depends_on:
       db:
         condition: service_healthy

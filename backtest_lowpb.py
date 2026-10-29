@@ -72,10 +72,12 @@ def _stats(rets, spy_rets):
     eq = np.cumprod(1 + r)
     dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
+    te = _tstat_from_returns(list(r - np.asarray(spy_rets, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "vs_spy": round(total - spy_total, 1), "annual_return": round(ann, 1),
             "sharpe": round(sharpe, 2), "max_drawdown": round(dd, 1),
-            "t_stat": round(t, 2) if t is not None else None, "periods": n}
+            "t_stat": round(t, 2) if t is not None else None,
+            "t_excess": round(te, 2) if te is not None else None, "periods": n}
 
 
 def _curve(rets, spy_rets, index):

@@ -53,6 +53,9 @@ def build():
         caps.setdefault(r["ticker"], r["market_cap"])
 
     fwd = {ev: {h: [] for h in HORIZONS} for ev, _ in THRESHOLDS}
+    spy = load_candles(["SPY"])["SPY"]["Close"]
+    spy_f = {h: spy.shift(-h) / spy - 1 for h in HORIZONS}
+    fxs = {ev: {h: [] for h in HORIZONS} for ev, _ in THRESHOLDS}   # (date-indexed) excess vs SPY
     depth = {b: {5: [], 10: []} for b in DEPTH_BUCKETS}
     firing = []
     n = 0
@@ -71,6 +74,7 @@ def build():
             m = ((rsi > thr) & (rsi.shift(1) <= thr)).fillna(False)
             for h in HORIZONS:
                 fwd[ev][h] += list(fret[h][m].dropna().values)
+                fxs[ev][h].append((fret[h] - spy_f[h].reindex(c.index))[m].dropna())
         # depth buckets on the x30 cross
         m30 = ((rsi > 30) & (rsi.shift(1) <= 30)).fillna(False)
         prior_min = rsi.rolling(5).min()
@@ -107,7 +111,10 @@ def build():
         "params": {"universe_n": n, "horizons_days": HORIZONS, "rsi_window": 10,
                    "firing_lookback_bars": FIRING_LOOKBACK,
                    "rule": "RSI(10) crosses UP out of oversold on absolute price; deeper = bigger bounce"},
-        "by_threshold": [{"event": ev, "fwd": {f"{h}d": _stats(fwd[ev][h]) for h in HORIZONS}}
+        # vs SPY: per-date mean excess, so t counts independent dates, not correlated same-day events
+        "by_threshold": [{"event": ev, "fwd": {f"{h}d": _stats(fwd[ev][h]) for h in HORIZONS},
+                          "fwd_vs_spy": {f"{h}d": _stats(pd.concat(fxs[ev][h]).groupby(level=0).mean()
+                                                         if fxs[ev][h] else []) for h in HORIZONS}}
                          for ev, _ in THRESHOLDS],
         "by_depth": [{"bucket": f"{lo}-{hi}", "fwd5": _stats(depth[(lo, hi)][5]),
                       "fwd10": _stats(depth[(lo, hi)][10])} for lo, hi in DEPTH_BUCKETS],
@@ -141,6 +148,8 @@ def main():
     for row in payload["by_threshold"]:
         cells = [f"{row['fwd'][f'{h}d']['mean_pct']:>+5}/{row['fwd'][f'{h}d']['pos_pct']}%/t{row['fwd'][f'{h}d']['t']}" for h in HORIZONS]
         print(f"{row['event']:16} | " + "  ".join(cells), flush=True)
+        xs = [f"{row['fwd_vs_spy'][f'{h}d']['mean_pct']}/t{row['fwd_vs_spy'][f'{h}d']['t']}" for h in HORIZONS]
+        print(f"{'  vs SPY':16} | " + "  ".join(xs), flush=True)
     print("\nTHE TAIL (x30 by prior-min RSI):", flush=True)
     for row in payload["by_depth"]:
         print(f"  {row['bucket']:8} +5d {row['fwd5']['mean_pct']:>+5}% (t{row['fwd5']['t']}, n{row['fwd5']['n']})  "
