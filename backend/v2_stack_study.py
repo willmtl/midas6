@@ -21,6 +21,7 @@ import price_basis
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
+from studies import _tstat_from_returns
 
 W_DISTRESS = 0.15
 
@@ -33,7 +34,8 @@ def _stats(r, spy):
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
-                win=round((r > 0).mean() * 100, 1))
+                win=round((r > 0).mean() * 100, 1),
+                t_excess=_tstat_from_returns(list(r - np.asarray(spy, float)[:n])))  # t of monthly excess vs SPY
 
 
 def _tot(r):
