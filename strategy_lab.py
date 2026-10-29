@@ -45,8 +45,10 @@ def _stats(r, spy):
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
+    te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
-            "max_drawdown": round(dd, 1), "t_stat": round(t, 2) if t is not None else None, "periods": n}
+            "max_drawdown": round(dd, 1), "t_stat": round(t, 2) if t is not None else None,
+            "t_excess": round(te, 2) if te is not None else None, "periods": n}
 
 
 def build():

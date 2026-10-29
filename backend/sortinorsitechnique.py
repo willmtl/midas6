@@ -71,7 +71,7 @@ def adridem_rsi_sma(close_df):
     Works on any timeframe's close panel."""
     ret = close_df.pct_change()
     m = ret.rolling(WIN).mean(); dsd = ret.clip(upper=0.0).rolling(WIN).std(ddof=0)
-    adj = (1.0 + RF) ** (1.0 / 525600.0) - 1.0
+    adj = (1.0 + RF) ** (1.0 / 365.0) - 1.0
     srt = (m - adj) / dsd.replace(0.0, np.nan)
     srt_s = srt.rolling(SMOOTH, min_periods=SMOOTH).mean()
     r14 = wilder_rsi(srt_s.ffill().fillna(0.0), RSI14)

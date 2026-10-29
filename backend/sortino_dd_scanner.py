@@ -16,7 +16,7 @@ Follows pine.txt EXACTLY (own-return Sortino, NO SPY ref; DD+Ulcer entry gates; 
 
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/sortino_dd_scanner.py
 Env: SORT_WIN(14) SORT_SMOOTH(14) SORT_RSI(14) SORT_EMA(14) RF(0.02) CONFIRM_WIN(10)
-     OHLC_RSI(14) OHLC_EMA(14) DD_RET(14) DD_DOWN(14) DD_DD(60) DD_W(0.10) DD_SMOOTH(3) DD_HARD(3.0)
+     OHLC_RSI(14) OHLC_EMA(14) DD_RET(14) DD_DOWN(14) DD_DD(60) DD_W(0.10) DD_SMOOTH(0) DD_BUY_MIN(0.01) DD_HARD(3.0)
      ULCER_LEN(14) ULCER_PEAK(14) ULCER_MIN(10.0) MINVOL(5e6) START_DATE(2016-01-01)
      TOP_MCAP(0=all) SECTOR_FILTER("") HORIZONS(5,10,21,42,63)
 """
@@ -40,7 +40,8 @@ DD_RET      = int(os.environ.get("DD_RET", 14))         # DD score: return EMA l
 DD_DOWN     = int(os.environ.get("DD_DOWN", 14))        # DD score: downside risk EMA length
 DD_DD       = int(os.environ.get("DD_DD", 60))          # DD score: drawdown lookback
 DD_W        = float(os.environ.get("DD_W", 0.10))       # DD score: drawdown penalty weight
-DD_SMOOTH   = int(os.environ.get("DD_SMOOTH", 3))       # DD score: final EMA smoothing
+DD_SMOOTH   = int(os.environ.get("DD_SMOOTH", 0))       # DD score: final EMA smoothing (0 = none, raw score)
+DD_BUY_MIN  = float(os.environ.get("DD_BUY_MIN", 0.01)) # DD score: minimum for BUY
 DD_HARD     = float(os.environ.get("DD_HARD", 3.0))     # hard-sell DD score
 ULCER_LEN   = int(os.environ.get("ULCER_LEN", 14))      # ulcer averaging length
 ULCER_PEAK  = int(os.environ.get("ULCER_PEAK", 14))     # ulcer peak lookback
@@ -123,7 +124,7 @@ def compute_indicators(close, ohlc4):
     # --- Rolling Sortino (own return, population downside stdev), smoothed, RSI, EMA cross line ---
     mean_r = ret.rolling(SORT_WIN).mean()
     dsd = ret.clip(upper=0.0).rolling(SORT_WIN).std(ddof=0)
-    adj_rf = (1.0 + RF) ** (1.0 / 525600.0) - 1.0                  # daily chart: timeframe.multiplier=1 -> ~0
+    adj_rf = (1.0 + RF) ** (1.0 / 365.0) - 1.0                     # daily bar = 86400s -> 365 bars/yr
     sortino = (mean_r - adj_rf) / dsd.replace(0.0, np.nan)
     sortino_s = sortino.rolling(SORT_SMOOTH, min_periods=SORT_SMOOTH).mean()
     srsi = wilder_rsi(sortino_s.ffill().fillna(0.0), SORT_RSI)     # match TradingView na-handling (validated on BTC)
@@ -142,7 +143,7 @@ def compute_indicators(close, ohlc4):
     absdd = (-ddraw).clip(lower=0.0)
     totrisk = ddev + absdd * DD_W
     raw = (mret / totrisk.replace(0.0, np.nan)).where(totrisk > 0, 0.0)
-    dd_score = ema(raw, DD_SMOOTH)
+    dd_score = ema(raw, DD_SMOOTH) if DD_SMOOTH else raw
     # --- Ulcer Index ---
     upeak = close.rolling(ULCER_PEAK).max()
     udd = (100.0 * (close / upeak - 1.0)).where(upeak > 0, 0.0)
@@ -169,7 +170,7 @@ def run_state_machine(col_idx, close_np, srsi, srsi_ema, nrsi, nrsi_ema, dd, ulc
     sortino_bull = s > se
     nrsi_above = nr > ne
     nrsi_below = nr < ne
-    dd_pos = dd > 0.0
+    dd_pos = dd >= DD_BUY_MIN
     dd_neg = dd < 0.0
     ulcer_hi = ulcer > ULCER_MIN
 

@@ -1375,7 +1375,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1780,7 +1780,16 @@ def build():
             _mom_book = (book == "momentum")   # MOMENTUM SLEEVE: relax the VALUE gates (positive P/B, value-trap,
             #   P/B-ceiling) so RKLB-style loss-making / richly-valued high-momentum names qualify. Keep the risk
             #   gates (price, $-liquidity, country, micro-pharma) — those aren't value opinions.
-            for etf in top:
+            # THIN-BOOK FILL A/B (user 2026-10-29), opt-in: "next" walks past the top-N so each large-cap-only skip
+            # hands its slot to the next-ranked sleeve; "etf" buys the skipped sleeve's own ETF (below). None = deployed.
+            # ⛔ REFUTED 2026-10-29 (same snapshot, base 73,024%): etf 24,581%, next 38,278% — lose FULL, both halves,
+            # thin period and last 24m (BacktestResult[flagship_ab_tfetf|tfnext]). Keep OFF.
+            _slots = 0
+            for etf in (a.dropna().sort_values(ascending=False).index if thin_fill == "next" else top):
+                if thin_fill == "next":
+                    if _slots >= _tn:
+                        break
+                    _slots += 1
                 pharma = etf in PHARMA_ETFS
                 cands = [h for h in sector_cands(etf, include_delisted) if h not in held
                          and (not ban_first_loss or h not in banned)
@@ -1808,8 +1817,10 @@ def build():
                 if largecap_mode and _lc_only and not _lc_exempt:
                     # LARGE-CAP FALLBACK FIX (loser analysis: 58% of big losses were cheap-large-cap fallbacks).
                     if largecap_mode == "skip":
-                        if lc_fill_below is not None:   # save the cheap large-caps for a conditional thin-month fill
+                        if lc_fill_below is not None or thin_fill == "etf":   # save for a conditional thin-month fill
                             _lc_deferred.append((etf, list(g0)))
+                        if thin_fill == "next":
+                            _slots -= 1                # slot goes to the next-ranked sleeve
                         sm = []; g0 = []               # skip large-cap-only sectors (concentrate elsewhere)
                     elif largecap_mode == "quality":   # require ROE>0 among the large-caps (drop value traps)
                         _q = [x for x in g0 if pd.notna(roe.loc[date, x]) and roe.loc[date, x] > 0]
@@ -2143,6 +2154,21 @@ def build():
                                             "delisted": p in delisted_sector,
                                             "mae": (_pick_mae(p, date, ndate) if ndate is not None else None),
                                             "conviction": bool(_cv)})
+            if thin_fill == "etf":                  # buy each skipped large-cap-only sleeve's ETF (weight 1)
+                for _etf, _ in _lc_deferred:
+                    if _etf not in etf_m.columns:
+                        continue
+                    _er = 0.0 if ndate is None else _f(etf_m[_etf].iloc[i + _step] / etf_m[_etf].iloc[i] - 1)
+                    if _er is None:
+                        continue
+                    if ndate is not None:
+                        wsum += 1.0; rr += _er
+                    if tr is not None:
+                        tr["picks"].append({"sector": etf_name.get(_etf, _etf) + " (etf-fill)", "etf": _etf, "ticker": _etf,
+                                            "company": "sleeve ETF", "pb": None, "pe": None, "roe": None,
+                                            "de": None, "gpa": None, "rev_g": None, "ni": None, "revenue": None,
+                                            "mktcap_usd": None, "weight": 1.0, "ret": (_er if ndate is not None else None),
+                                            "delisted": False, "mae": None, "conviction": False})
             if wsum <= 0 and no_cash:
                 # NEVER sit in full cash (user): when the whole month would be cash (every top sector skipped =
                 # deep risk-off), park in the top-accelerating BOND ETF. GAUNTLET 2026-09-14: BONDS-ONLY beats the
@@ -4925,6 +4951,9 @@ def build():
         _lcf = os.environ.get("LC_FILL_BELOW")
         if _lcf:
             _kw = dict(_kw, lc_fill_below=int(_lcf))    # conditional large-cap thin-month fill A/B
+        _tf = os.environ.get("THIN_FILL")
+        if _tf:
+            _kw = dict(_kw, thin_fill=_tf)              # thin-book fill A/B: "etf" | "next"
         perf = run(True, True, country_ok=_is_usca, trace=tr, entry="tl_support", **_kw)  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
         out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
@@ -4940,6 +4969,8 @@ def build():
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
         if os.environ.get("ROSTER_ADD"):
             suffix += "_rosteradd"                   # roster-gap A/B -> own file (deployed history untouched)
+        if _tf:
+            suffix += f"_tf{_tf}"                    # thin-book fill A/B -> own file
         fp = Path(f"/app/.data/studies/flagship_history{suffix}.json")
         fp.parent.mkdir(parents=True, exist_ok=True)
         fp.write_text(json.dumps(out, indent=2, default=str))

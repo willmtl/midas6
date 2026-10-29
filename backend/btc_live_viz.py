@@ -69,7 +69,7 @@ print(f"{TK}: {px.index[0].date()} -> {px.index[-1].date()}  last close {px.iloc
 ret = px.pct_change()                                     # ta.change(close)/close[1]
 mean_ret = ret.rolling(WIN).mean()                        # ta.sma(dailyReturn, length)
 downside = ret.clip(upper=0.0).rolling(WIN).std(ddof=0)   # ta.stdev(math.min(dailyReturn,0), length)  (population)
-adj_rf = (1.0 + RF) ** (1.0 / 525600.0) - 1.0            # daily: minutes_per_year/multiplier -> ~0
+adj_rf = (1.0 + RF) ** (1.0 / 365.0) - 1.0               # daily bar = 86400s -> 365 bars/yr
 sortino = (mean_ret - adj_rf) / downside.replace(0.0, np.nan)
 sortino_s = sortino.rolling(SMOOTH, min_periods=SMOOTH).mean()   # ta.sma(sortinoRatio, smoothing_length)
 rsi14 = wr(sortino_s.ffill().fillna(0.0), RSI14)         # RSI(14) of the SMOOTHED Sortino (matches TV)
