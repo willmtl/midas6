@@ -241,3 +241,6 @@ services:
 
 volumes:
   pgdata:
+    # pin the original volume: Omnideck's stack uses another compose project name, which made a new empty pgdata
+    external: true
+    name: rotation_pgdata
