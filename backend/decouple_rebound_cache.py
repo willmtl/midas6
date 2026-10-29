@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build the price/DD/eligibility cache for decouple_rebound_strategy.py. Env: PANELS, DRS_CACHE."""
+"""Build the price/volume/DD/eligibility cache for decouple_rebound_strategy.py. Env: PANELS, DRS_CACHE."""
 import os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
@@ -23,4 +23,4 @@ for tk in uni:
     C[tk] = c.reindex(idx); D[tk] = dd(d).reindex(idx); EL[tk] = el.reindex(idx).fillna(False)
 C = pd.DataFrame(C); D = pd.DataFrame(D); EL = pd.DataFrame(EL).astype(bool)
 R = C.pct_change(fill_method=None); sr = sc.pct_change()
-pd.to_pickle(dict(C=C, D=D, EL=EL, sc=sc, sdd=sdd, H=pd.DataFrame({k: prep(cd[k]).High.reindex(idx) for k in C.columns}), L=pd.DataFrame({k: prep(cd[k]).Low.reindex(idx) for k in C.columns}), mc=pd.DataFrame({k: mc_m[k].reindex(idx, method="ffill") for k in C.columns if k in mc_m})), os.environ.get("DRS_CACHE", "drs_cache.pkl"))
+pd.to_pickle(dict(C=C, D=D, EL=EL, sc=sc, sdd=sdd, H=pd.DataFrame({k: prep(cd[k]).High.reindex(idx) for k in C.columns}), L=pd.DataFrame({k: prep(cd[k]).Low.reindex(idx) for k in C.columns}), V=pd.DataFrame({k: prep(cd[k]).Volume.reindex(idx) for k in C.columns}), mc=pd.DataFrame({k: mc_m[k].reindex(idx, method="ffill") for k in C.columns if k in mc_m})), os.environ.get("DRS_CACHE", "drs_cache.pkl"))

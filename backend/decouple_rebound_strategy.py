@@ -1,9 +1,11 @@
 #!/usr/bin/env python
 """Decouple & Rebound strategy (see decouple_rebound.pine). Two legs, signal at close t, earn from t+1:
- - base: every 40 bars hold the top 10 $1B+ names by capture ratio (250-bar upside / downside capture vs SPY, upside >= 1.2)
- - event: when SPY DD crosses back above 0 after a >=5% selloff, switch to the top 5 names that were decoupled (DD > 0 while
+ - base: every 40 bars hold the top 5 $1B+ names by capture ratio (250-bar upside / downside capture vs SPY, upside >= 1.2)
+ - event: when SPY DD crosses back above 0 after a >=5% selloff, switch to the top 3 names that were decoupled (DD > 0 while
    SPY DD < 0, last 40 bars) for 60 bars; back to base early if SPY closes below the selloff low.
-2016-2026, 0.2%/side: 44.9% CAGR, Sharpe 1.09, maxDD -47% (SPY 14.9%/0.88/-33.7%); ex-2020 29.5%. Run decouple_rebound_cache.py first."""
+ - regime: base-leg days go to cash when SPY closed below its 100-bar SMA the day before (event leg unaffected).
+2016-2026, 0.2%/side: 71.3% CAGR, Sharpe 1.33, maxDD -57% (SPY 14.9%/0.88/-33.7%); ex-2020 41.3%. 10/5 names: 48.4%/1.21/-46%.
+Walk-forward 2018-2026 (regime, k in grid): picks SMA100 regime 8/9 years, 5/3 names 7/9; OOS 55.0% CAGR, maxDD -57%. Run decouple_rebound_cache.py first."""
 import itertools, os, sys
 import numpy as np, pandas as pd
 Z = pd.read_pickle(os.environ.get("DRS_CACHE", "drs_cache.pkl")); C, D, EL, sc, sdd = Z["C"], Z["D"], Z["EL"], Z["sc"], Z["sdd"]
@@ -34,7 +36,9 @@ EVS = {th: episodes(th) for th in (0.03, 0.04, 0.05, 0.07, 0.10)}
 DECW = {w: DECN.rolling(w, min_periods=1).max().astype(bool) for w in (10, 20, 40)}
 M60 = C / C.shift(60) - 1
 PICKS = []
-def run(cost=0.0, th=0.07, w=10, upmin=1.2, rank="upc", k=10, hold=60, base="spy", bear=False, stop=None):
+_P = pickle.load(open(os.environ.get("PANELS", "/app/.data/panels.pkl"), "rb")); SECT = {**_P["delisted_sector"], **_P["surv_sector"]}
+EVM = pd.Series(False, idx)   # days held by the event leg (last run with th != "cont")
+def run(cost=0.0, th=0.07, w=10, upmin=1.2, rank="upc", k=10, hold=60, base="spy", bear=False, stop=None, nstop=None, scap=None, req=None):
     dec = DECW[w]; ret = (sr if isinstance(base, str) and base == "spy" else base if isinstance(base, pd.Series) else pd.Series(0.04 / 252, idx)).copy(); ntr = 0
     if th == "cont": EVS["cont"] = [(t, t) for t in range(260, len(idx), hold)]
     evs = [e for e in EVS[th] if idx[e[0]] >= pd.Timestamp("2016-01-01")]
@@ -43,15 +47,27 @@ def run(cost=0.0, th=0.07, w=10, upmin=1.2, rank="upc", k=10, hold=60, base="spy
             if bear == "cash": ret.iloc[t + 1:min(t + hold, len(idx) - 1) + 1] = 0.04 / 252
             continue
         ok = EL.iloc[t] & (dec.iloc[t] | (th == "cont")) & (UPC.iloc[t] >= upmin) & C.iloc[t].notna()
+        if req == "dd": ok &= D.iloc[t] > 0                          # name's own DD score positive at selection
+        if req == "m60": ok &= M60.iloc[t] > 0                       # name up over the last 60 bars
+        if req == "sma": ok &= C.iloc[t] > C.iloc[max(t - 199, 0):t + 1].mean()   # name above its 200-bar SMA
         tk = ok[ok].index
         if len(tk) == 0: continue
         sc_ = {"upc": UPC.iloc[t], "cr": UPC.iloc[t] / DNC.iloc[t].clip(lower=0.1), "dd": D.iloc[t], "m60": M60.iloc[t], "lowdn": -DNC.iloc[t]}[rank][tk]
-        pick = sc_.sort_values(ascending=False).index[:k]
+        order = sc_.sort_values(ascending=False).index
+        if scap:   # max scap names per sector
+            n_, keep = {}, []
+            for x in order:
+                if n_.get(SECT.get(x), 0) < scap: keep.append(x); n_[SECT.get(x)] = n_.get(SECT.get(x), 0) + 1
+            order = keep
+        pick = pd.Index(order[:k])
         end = min(t + hold, len(idx) - 1, evs[j + 1][0] if j + 1 < len(evs) else 10**9)
         seg = R.iloc[t + 1:end + 1][pick].fillna(0)
         if stop == "spylow" and th != "cont":   # failed recovery: SPY closes below the selloff low -> back to base
             br = np.where(sc.iloc[t + 1:end + 1].values < sc.iloc[lo])[0]
             if len(br): seg = seg.iloc[:br[0] + 1]
+        if nstop is not None:   # name's DD closes below nstop -> that name sits in cash from the next bar
+            seg = seg.where(~(D.iloc[t + 1:end + 1][pick] < nstop).shift(1, fill_value=False).cummax(), 0.0)
+        if th != "cont": EVM.loc[seg.index] = True
         # buy-and-hold basket (weights drift)
         PICKS.append((idx[t], th, list(pick)))
         eq = (1 + seg).cumprod().mean(axis=1) * (1 - 2 * cost); r = eq.pct_change(); r.iloc[0] = eq.iloc[0] - 1
@@ -62,7 +78,11 @@ def run(cost=0.0, th=0.07, w=10, upmin=1.2, rank="upc", k=10, hold=60, base="spy
 spy = sr[sr.index >= "2016-01-01"]; e = (1 + spy).cumprod()
 print(f"SPY  cagr {e.iloc[-1]**(252/len(spy))-1:.1%}  sh {spy.mean()/spy.std()*252**.5:.2f}  mdd {(e/e.cummax()-1).min():.1%}")
 if __name__ == "__main__":
-    c = run(cost=0.002, th="cont", w=40, rank="cr", k=10, hold=40)
-    o = run(cost=0.002, th=0.05, w=40, rank="cr", k=5, hold=60, stop="spylow", base=c["ret"])
+    c = run(cost=0.002, th="cont", w=40, rank="cr", k=5, hold=40)
+    o = run(cost=0.002, th=0.05, w=40, rank="cr", k=3, hold=60, stop="spylow", base=c["ret"])
+    off = (sc < sc.rolling(100).mean()).shift(1, fill_value=False) & ~EVM   # regime: base leg to cash below SPY SMA100
+    r = o["ret"].where(~off, 0.04 / 252); r = r[r.index >= "2016-01-01"]; e = (1 + r).cumprod()
+    o.update(cagr=e.iloc[-1] ** (252 / len(r)) - 1, sh=r.mean() / r.std() * 252 ** .5, mdd=(e / e.cummax() - 1).min(),
+             yr=r.groupby(r.index.year).apply(lambda x: (1 + x).prod() - 1))
     print(f"strategy cagr {o['cagr']:.1%} sh {o['sh']:.2f} mdd {o['mdd']:.1%}\n", (o["yr"] * 100).round(1).to_string())
     print("latest picks:", PICKS[-1])
