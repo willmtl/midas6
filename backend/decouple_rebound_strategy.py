@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """Decouple & Rebound strategy (see decouple_rebound.pine). Two legs, signal at close t, earn from t+1:
- - base: every 40 bars hold the top 10 $1B+ names by capture ratio (250-bar upside / downside capture vs SPY, upside >= 1.2)
- - event: when SPY DD crosses back above 0 after a >=5% selloff, switch to the top 5 names that were decoupled (DD > 0 while
+ - base: every 40 bars hold the top 5 $1B+ names by capture ratio (250-bar upside / downside capture vs SPY, upside >= 1.2)
+ - event: when SPY DD crosses back above 0 after a >=5% selloff, switch to the top 3 names that were decoupled (DD > 0 while
    SPY DD < 0, last 40 bars) for 60 bars; back to base early if SPY closes below the selloff low.
  - regime: base-leg days go to cash when SPY closed below its 100-bar SMA the day before (event leg unaffected).
-2016-2026, 0.2%/side: 48.4% CAGR, Sharpe 1.21, maxDD -46%, worst year -4% (SPY 14.9%/0.88/-33.7%); ex-2020 30.7%.
-Walk-forward 2018-2026 (decouple_rebound_walkforward.py style, regime in grid): picks SMA100 regime 8/9 years. Run decouple_rebound_cache.py first."""
+2016-2026, 0.2%/side: 71.3% CAGR, Sharpe 1.33, maxDD -57% (SPY 14.9%/0.88/-33.7%); ex-2020 41.3%. 10/5 names: 48.4%/1.21/-46%.
+Walk-forward 2018-2026 (regime, k in grid): picks SMA100 regime 8/9 years, 5/3 names 7/9; OOS 55.0% CAGR, maxDD -57%. Run decouple_rebound_cache.py first."""
 import itertools, os, sys
 import numpy as np, pandas as pd
 Z = pd.read_pickle(os.environ.get("DRS_CACHE", "drs_cache.pkl")); C, D, EL, sc, sdd = Z["C"], Z["D"], Z["EL"], Z["sc"], Z["sdd"]
@@ -78,8 +78,8 @@ def run(cost=0.0, th=0.07, w=10, upmin=1.2, rank="upc", k=10, hold=60, base="spy
 spy = sr[sr.index >= "2016-01-01"]; e = (1 + spy).cumprod()
 print(f"SPY  cagr {e.iloc[-1]**(252/len(spy))-1:.1%}  sh {spy.mean()/spy.std()*252**.5:.2f}  mdd {(e/e.cummax()-1).min():.1%}")
 if __name__ == "__main__":
-    c = run(cost=0.002, th="cont", w=40, rank="cr", k=10, hold=40)
-    o = run(cost=0.002, th=0.05, w=40, rank="cr", k=5, hold=60, stop="spylow", base=c["ret"])
+    c = run(cost=0.002, th="cont", w=40, rank="cr", k=5, hold=40)
+    o = run(cost=0.002, th=0.05, w=40, rank="cr", k=3, hold=60, stop="spylow", base=c["ret"])
     off = (sc < sc.rolling(100).mean()).shift(1, fill_value=False) & ~EVM   # regime: base leg to cash below SPY SMA100
     r = o["ret"].where(~off, 0.04 / 252); r = r[r.index >= "2016-01-01"]; e = (1 + r).cumprod()
     o.update(cagr=e.iloc[-1] ** (252 / len(r)) - 1, sh=r.mean() / r.std() * 252 ** .5, mdd=(e / e.cummax() - 1).min(),
