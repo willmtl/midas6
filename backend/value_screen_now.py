@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""TODAY'S S&P 500 VALUE SCREEN (user: "60% of the S&P is in a bear market, there must be good buys on PE and book
+value alone"). SPY's current holdings -> latest close, drawdown from 52w high, TTM P/E, P/B, FCF yield, debt/equity.
+Uses only reports already available (avail_date <= today). Prints the cheap-AND-beaten-down names.
+Run: deck-stack exec backend -- python -u value_screen_now.py
+"""
+import os, datetime as dt
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+import django; django.setup()
+import pandas as pd
+from core.models import Candle, FinancialReport
+from sync_etf_rosters import etf_holdings, mapt
+
+today = dt.date.today()
+tickers = sorted({t for t in map(mapt, etf_holdings("SPY")) if t})
+rows = []
+for t in tickers:
+    c = pd.DataFrame(Candle.objects.filter(ticker=t, date__gte=today - dt.timedelta(days=380))
+                     .order_by("date").values("date", "close"))
+    q = pd.DataFrame(FinancialReport.objects.filter(ticker=t, avail_date__lte=today)
+                     .order_by("-period_end").values()[:4])
+    if c.empty or len(q) < 4:
+        continue
+    px, hi, last = c.close.iloc[-1], c.close.max(), q.iloc[0]
+    if not last.shares_outstanding:
+        continue
+    mcap = px * last.shares_outstanding
+    ni, fcf, eq = q.net_income.sum(), q.free_cash_flow.sum(), last.total_equity
+    rows.append(dict(ticker=t, px=px, dd=100 * (px / hi - 1), last_bar=c.date.iloc[-1],
+                     pe=mcap / ni if ni and ni > 0 else None,
+                     pb=mcap / eq if eq and eq > 0 else None,
+                     fcf_y=100 * fcf / mcap if pd.notna(fcf) else None,
+                     de=(last.total_debt or 0) / eq if eq and eq > 0 else None,
+                     mcap_b=mcap / 1e9))
+
+df = pd.DataFrame(rows)
+print(f"universe {len(tickers)}  with data {len(df)}  newest bar {df.last_bar.max()}")
+print(f"down >=20% from 52w high: {(df.dd <= -20).mean():.0%}")
+med = df[["pe", "pb", "fcf_y"]].median()
+print(f"median P/E {med.pe:.1f}  P/B {med.pb:.2f}  FCF yield {med.fcf_y:.1f}%")
+pd.set_option("display.width", 200)
+fmt = dict(px="{:.2f}".format, dd="{:.0f}".format, pe="{:.1f}".format, pb="{:.2f}".format,
+           fcf_y="{:.1f}".format, de="{:.2f}".format, mcap_b="{:.0f}".format)
+cols = ["ticker", "px", "dd", "pe", "pb", "fcf_y", "de", "mcap_b"]
+# Graham-style: P/E<15, P/B<1.5 (or P/E*P/B<22.5), plus down >=20%; FCF positive to dodge value traps
+g = df[(df.dd <= -20) & (df.pe < 15) & (df.pe * df.pb < 22.5) & (df.fcf_y > 0)].sort_values("pe")
+print(f"\n== beaten down >=20% AND Graham cheap (P/E<15, P/E*P/B<22.5, FCF>0): {len(g)}")
+print(g[cols].to_string(index=False, formatters=fmt))
+print("\n== beaten down >=20%, top 25 by FCF yield (repo's best-ranked value metric)")
+print(df[(df.dd <= -20) & (df.fcf_y > 0)].nlargest(25, "fcf_y")[cols].to_string(index=False, formatters=fmt))
