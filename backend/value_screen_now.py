@@ -21,12 +21,13 @@ for t in tickers:
                      .order_by("-period_end").values()[:4])
     if c.empty or len(q) < 4:
         continue
-    px, hi, last = c.close.iloc[-1], c.close.max(), q.iloc[0]
+    sm = c.close.rolling(20).mean()  # 20-day SMA: dd = smoothed price vs smoothed 52w high, ignores 1-day spikes
+    px, hi, last = c.close.iloc[-1], sm.max(), q.iloc[0]
     if not last.shares_outstanding:
         continue
     mcap = px * last.shares_outstanding
     ni, fcf, eq = q.net_income.sum(), q.free_cash_flow.sum(), last.total_equity
-    rows.append(dict(ticker=t, px=px, dd=100 * (px / hi - 1), last_bar=c.date.iloc[-1],
+    rows.append(dict(ticker=t, px=px, dd=100 * (sm.iloc[-1] / hi - 1), last_bar=c.date.iloc[-1],
                      pe=mcap / ni if ni and ni > 0 else None,
                      pb=mcap / eq if eq and eq > 0 else None,
                      fcf_y=100 * fcf / mcap if pd.notna(fcf) else None,
