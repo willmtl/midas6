@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """TODAY'S S&P 500 VALUE SCREEN (user: "60% of the S&P is in a bear market, there must be good buys on PE and book
-value alone"). SPY's current holdings -> latest close, drawdown from 52w high, TTM P/E, P/B, FCF yield, debt/equity.
+value alone"). Top 500 by market cap (S&P 500 proxy) -> latest close, drawdown from 52w high, TTM P/E, P/B, FCF yield, debt/equity.
 Uses only reports already available (avail_date <= today). Prints the cheap-AND-beaten-down names.
 Run: deck-stack exec backend -- python -u value_screen_now.py
 """
@@ -8,11 +8,13 @@ import os, datetime as dt
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import pandas as pd
-from core.models import Candle, FinancialReport
-from sync_etf_rosters import etf_holdings, mapt
+from core.models import Candle, FinancialReport, Fundamental
 
 today = dt.date.today()
-tickers = sorted({t for t in map(mapt, etf_holdings("SPY")) if t})
+# EODHD now returns only SPY's top 10 holdings: proxy the S&P 500 with the top 500 by market cap (filtered below)
+tickers = sorted({t for t in FinancialReport.objects.values_list("ticker", flat=True) if "." not in t})  # US only: foreign mcaps are in local currency
+# latest P/B per ticker (EODHD, currency-consistent): flags ADRs whose reports are in local currency
+fpb = dict(Fundamental.objects.filter(pb_ratio__gt=0).order_by("ticker", "date").values_list("ticker", "pb_ratio"))
 rows = []
 for t in tickers:
     c = pd.DataFrame(Candle.objects.filter(ticker=t, date__gte=today - dt.timedelta(days=380))
@@ -27,6 +29,8 @@ for t in tickers:
         continue
     mcap = px * last.shares_outstanding
     ni, fcf, eq = q.net_income.sum(), q.free_cash_flow.sum(), last.total_equity
+    if eq and eq > 0 and t in fpb and not 1 / 3 < mcap / eq / fpb[t] < 3:  # currency mismatch: ratios meaningless
+        continue
     rows.append(dict(ticker=t, px=px, dd=100 * (sm.iloc[-1] / hi - 1), last_bar=c.date.iloc[-1],
                      pe=mcap / ni if ni and ni > 0 else None,
                      pb=mcap / eq if eq and eq > 0 else None,
@@ -35,6 +39,7 @@ for t in tickers:
                      mcap_b=mcap / 1e9))
 
 df = pd.DataFrame(rows)
+df = df[df.last_bar >= df.last_bar.max() - dt.timedelta(days=7)].nlargest(500, "mcap_b")
 print(f"universe {len(tickers)}  with data {len(df)}  newest bar {df.last_bar.max()}")
 print(f"down >=20% from 52w high: {(df.dd <= -20).mean():.0%}")
 med = df[["pe", "pb", "fcf_y"]].median()
