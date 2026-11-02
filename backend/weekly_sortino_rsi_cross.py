@@ -2,7 +2,8 @@
 Weekly Sortino-RSI cross: on weekly (Friday) bars, RSI(14) of the rolling Sortino(14); buy when the RSI crosses
 above its EMA(14), sell when it crosses back below. Long only, one position per ticker, trades at the weekly close.
 
-Variants: "smoothed" = Sortino smoothed SMA(14) before the RSI (as in the TV indicator), "raw" = no smoothing.
+Variants: "smoothed" = Sortino smoothed SMA(14) before the RSI (as in the TV indicator); "os<20 armed" also needs the
+RSI to have dipped under 20 since the last exit, "os<20 at cross" needs it under 20 on the cross bar.
 Per-ticker strategy CAGR (in market only while held, flat = 0%) vs buy-and-hold of that ticker, from START.
 
 Run:  deck-stack exec backend -- python -u weekly_sortino_rsi_cross.py
@@ -20,7 +21,9 @@ MIN_PRICE, MIN_DVOL = 3.0, 5e6
 WIN = RSI_N = MA_N = 14
 WARM = 60                       # weeks
 HZ = [4, 13]                    # weeks
-VARIANTS = {"smoothed": 14, "raw": 0}
+OS = 20.0                       # oversold level on the Sortino RSI
+# (smoothing, oversold rule): None = any up-cross, "armed" = RSI dipped < OS since the last exit, "at" = up-cross while RSI < OS
+VARIANTS = {"smoothed": (14, None), "smoothed os<20 armed": (14, "armed"), "smoothed os<20 at cross": (14, "at")}
 
 
 def weekly(df):
@@ -34,10 +37,12 @@ def sortino_w(c):
     return (r.rolling(WIN).mean() - ((1.0 + RF) ** (1.0 / 52.0) - 1.0)) / dsd.replace(0.0, np.nan)
 
 
-def trades(up, dn, n):
-    out, entry = [], None
+def trades(up, dn, n, rv, os):
+    out, entry, armed = [], None, False
     for i in range(WARM, n):
-        if entry is None and up[i]:
+        armed = armed or (entry is None and rv[i] < OS)
+        if entry is None and up[i] and (os is None or (os == "armed" and armed) or (os == "at" and rv[i] < OS)):
+            armed = False
             entry = i
         elif entry is not None and dn[i]:
             out.append((entry, i)); entry = None
@@ -66,12 +71,12 @@ def main():
         s = sortino_w(c).ffill().fillna(0.0)
         r = c.pct_change().fillna(0.0)
         live = idx >= START
-        for name, sm in VARIANTS.items():
+        for name, (sm, os_rule) in VARIANTS.items():
             rsi = wilder_rsi(s.rolling(sm).mean() if sm else s, RSI_N)
             ma = ema(rsi, MA_N)
             rv, mv = rsi.to_numpy(float), ma.to_numpy(float)
             held = np.zeros(n, bool)
-            for ei, xi in trades(cross(rv, mv), cross(mv, rv), n):
+            for ei, xi in trades(cross(rv, mv), cross(mv, rv), n, rv, os_rule):
                 end = xi if xi >= 0 else n - 1
                 held[ei + 1:end + 1] = True
                 if idx[ei] < START or cl[ei] < MIN_PRICE or not dvol[ei] >= MIN_DVOL or end == ei:
