@@ -2,8 +2,9 @@
 Weekly Sortino-RSI cross: on weekly (Friday) bars, RSI(14) of the rolling Sortino(14); buy when the RSI crosses
 above its EMA(14), sell when it crosses back below. Long only, one position per ticker, trades at the weekly close.
 
-Variants: "smoothed" = Sortino smoothed SMA(14) before the RSI (as in the TV indicator); "os<20 armed" also needs the
-RSI to have dipped under 20 since the last exit, "os<20 at cross" needs it under 20 on the cross bar.
+Sortino smoothed SMA(14) before the RSI (as in the TV indicator). Mean-reversion reading (buy only after RSI < 20)
+lost to buy-and-hold (commit 16a24ff); variants here read the RSI as a trend/momentum signal instead, some gated
+by price above its 40-week SMA. "px>40w only" is the plain price-trend reference.
 Per-ticker strategy CAGR (in market only while held, flat = 0%) vs buy-and-hold of that ticker, from START.
 
 Run:  deck-stack exec backend -- python -u weekly_sortino_rsi_cross.py
@@ -21,9 +22,17 @@ MIN_PRICE, MIN_DVOL = 3.0, 5e6
 WIN = RSI_N = MA_N = 14
 WARM = 60                       # weeks
 HZ = [4, 13]                    # weeks
-OS = 20.0                       # oversold level on the Sortino RSI
-# (smoothing, oversold rule): None = any up-cross, "armed" = RSI dipped < OS since the last exit, "at" = up-cross while RSI < OS
-VARIANTS = {"smoothed": (14, None), "smoothed os<20 armed": (14, "armed"), "smoothed os<20 at cross": (14, "at")}
+SMOOTH, TREND_W = 14, 40          # Sortino smoothing (as in the TV indicator); price trend SMA in weeks
+# name -> (buy, sell) bool arrays from x: rv/mv = RSI and its EMA, up/dn = their crosses, c = close, sma = 40w SMA
+VARIANTS = {
+    "cross (base)": lambda x: (x["up"], x["dn"]),
+    "cross while RSI>50": lambda x: (x["up"] & (x["rv"] > 50), x["dn"]),
+    "RSI x 50": lambda x: (cross(x["rv"], x["l50"]), cross(x["l50"], x["rv"])),
+    "RSI x 70, out < EMA": lambda x: (cross(x["rv"], x["l70"]), x["dn"]),
+    "cross + px>40w": lambda x: (x["up"] & (x["c"] > x["sma"]), x["dn"] | (x["c"] < x["sma"])),
+    "RSI>50 & px>40w": lambda x: (((x["rv"] > 50) & (x["c"] > x["sma"])), ~((x["rv"] > 50) & (x["c"] > x["sma"]))),
+    "px>40w only": lambda x: (x["c"] > x["sma"], x["c"] < x["sma"]),
+}
 
 
 def weekly(df):
@@ -37,18 +46,20 @@ def sortino_w(c):
     return (r.rolling(WIN).mean() - ((1.0 + RF) ** (1.0 / 52.0) - 1.0)) / dsd.replace(0.0, np.nan)
 
 
-def trades(up, dn, n, rv, os):
-    out, entry, armed = [], None, False
+def trades(up, dn, n):
+    out, entry = [], None
     for i in range(WARM, n):
-        armed = armed or (entry is None and rv[i] < OS)
-        if entry is None and up[i] and (os is None or (os == "armed" and armed) or (os == "at" and rv[i] < OS)):
-            armed = False
+        if entry is None and up[i]:
             entry = i
         elif entry is not None and dn[i]:
             out.append((entry, i)); entry = None
     if entry is not None:
         out.append((entry, -1))
     return out
+
+
+def mdd(eq):
+    return (eq / np.maximum.accumulate(eq) - 1).min() * 100
 
 
 def cagr(eq, yrs):
@@ -71,12 +82,13 @@ def main():
         s = sortino_w(c).ffill().fillna(0.0)
         r = c.pct_change().fillna(0.0)
         live = idx >= START
-        for name, (sm, os_rule) in VARIANTS.items():
-            rsi = wilder_rsi(s.rolling(sm).mean() if sm else s, RSI_N)
-            ma = ema(rsi, MA_N)
-            rv, mv = rsi.to_numpy(float), ma.to_numpy(float)
+        rsi = wilder_rsi(s.rolling(SMOOTH).mean(), RSI_N)
+        rv, mv = rsi.to_numpy(float), ema(rsi, MA_N).to_numpy(float)
+        x = dict(rv=rv, mv=mv, up=cross(rv, mv), dn=cross(mv, rv), c=cl, sma=c.rolling(TREND_W).mean().to_numpy(float),
+                 l50=np.full(n, 50.0), l70=np.full(n, 70.0))
+        for name, rule in VARIANTS.items():
             held = np.zeros(n, bool)
-            for ei, xi in trades(cross(rv, mv), cross(mv, rv), n, rv, os_rule):
+            for ei, xi in trades(*rule(x), n):
                 end = xi if xi >= 0 else n - 1
                 held[ei + 1:end + 1] = True
                 if idx[ei] < START or cl[ei] < MIN_PRICE or not dvol[ei] >= MIN_DVOL or end == ei:
@@ -87,13 +99,14 @@ def main():
                                     for h in HZ}))
             if live.sum() >= 104 and cl[live][0] >= MIN_PRICE:    # 2y+ in window
                 yrs = live.sum() / 52.0
-                per.append(dict(v=name, tk=tk, strat=cagr((1 + r[live].where(held[live], 0.0)).prod(), yrs),
-                                bh=cagr(cl[-1] / cl[live][0], yrs), tim=held[live].mean() * 100))
+                seq = (1 + r[live].where(held[live], 0.0)).cumprod()
+                per.append(dict(v=name, tk=tk, strat=cagr(seq.iloc[-1], yrs), bh=cagr(cl[-1] / cl[live][0], yrs),
+                                tim=held[live].mean() * 100, sdd=mdd(seq.to_numpy()), bdd=mdd(cl[live])))
 
     t, p = pd.DataFrame(rows), pd.DataFrame(per)
     yrs = (t.date.max() - START).days / 365.25
     sl = spy[spy.index >= START]
-    print(f"\n{START.date()}..{t.date.max().date()}  weekly bars  Sortino({WIN}) -> RSI({RSI_N}) x EMA({MA_N})"
+    print(f"\n{START.date()}..{t.date.max().date()}  weekly bars  Sortino({WIN}) SMA({SMOOTH}) -> RSI({RSI_N}) x EMA({MA_N})"
           f"  SPY CAGR {cagr(sl.iloc[-1] / sl.iloc[0], len(sl) / 52.0):+.1f}%")
     for name in VARIANTS:
         g, q = t[t.v == name], p[p.v == name]
@@ -106,6 +119,8 @@ def main():
             for h in HZ))
         print(f"  per ticker ({len(q)}): strategy CAGR med {q.strat.median():+.1f}%  buy&hold med {q.bh.median():+.1f}%"
               f"  strategy beats B&H {(q.strat > q.bh).mean() * 100:.0f}%  time in market med {q.tim.median():.0f}%")
+        print(f"    max drawdown med: strategy {q.sdd.median():.0f}%  buy&hold {q.bdd.median():.0f}%"
+              f"   CAGR/|maxDD| med: strategy {(q.strat / -q.sdd).median():.2f}  buy&hold {(q.bh / -q.bdd).median():.2f}")
 
 
 if __name__ == "__main__":
