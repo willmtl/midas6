@@ -241,6 +241,6 @@ services:
 
 volumes:
   pgdata:
-    # pin the original volume: Omnideck's stack uses another compose project name, which made a new empty pgdata
-    external: true
+    # pin the original volume: Omnideck's stack uses another compose project name, which made a new empty pgdata.
+    # Not external: compose creates it when missing (was lost on 2026-11-22), reuses it when present.
     name: rotation_pgdata
