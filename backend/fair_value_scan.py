@@ -3,9 +3,11 @@
 Per name, per method: baseline = the company's OWN trailing median multiple (past 60 months, split-adjusted price, PIT by
 avail_date), fair price = baseline x current TTM fundamental per share. Methods: P/S, P/E, P/FCF, P/B (a method is
 skipped when its fundamental is <= 0). fair = median of the methods; upside = fair/price - 1; z = mean over methods of
-the current log-multiple's z-score vs its own history. Universe: top 500 US by market cap (as value_screen_now.py).
+the current log-multiple's z-score vs its own history.
+Growth-adjusted (cs_fair): past multiples priced past growth expectations, so also fit TODAY's market price of growth
+across the universe, log P/S ~ TTM revenue growth + FCF margin + sector; cs_fair = fitted P/S x revenue/share. Universe: top 500 US by market cap (as value_screen_now.py).
 Run: deck-stack exec backend -- python -u fair_value_scan.py"""
-import os, datetime as dt
+import os, json, datetime as dt
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
@@ -85,18 +87,40 @@ for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     r.update(fair=float(np.median(fairs)), n=len(fairs), z=np.mean(zs) if zs else np.nan,
              rev_g=100 * (rev.iloc[-4:].sum() / rev.iloc[:4].sum() - 1) if len(rev) == 8 and rev.iloc[:4].sum() > 0 else np.nan)
     r["upside"] = 100 * (r["fair"] / px - 1)
+    r.update(rps=ps_m.ps.iloc[-1], fcf_m=100 * ps_m.pfcf.iloc[-1] / ps_m.ps.iloc[-1])
     rows.append(r)
 
 df = pd.DataFrame(rows)
 print(f"priced {len(df)}  skipped share-count jump {jumps}  median upside {df.upside.median():+.1f}%  median z {df.z.median():+.2f}")
+# sector from the yfinance snapshot (missing -> "other")
+snap = json.load(open("/app/.data/fundamentals/all_fundamentals.json"))["tickers"]
+df["sector"] = df.ticker.map(lambda t: (snap.get(t) or {}).get("sector") or "other")
+# clipped: a few hyper-growth / deep-loss names would swamp the OLS
+X = pd.DataFrame(dict(g=df.rev_g.clip(-50, 100), m=df.fcf_m.clip(-50, 60)))
+fit = (df.rps > 0) & X.notna().all(axis=1)
+A = np.column_stack([np.ones(len(df)), X.fillna(0), pd.get_dummies(df.sector, drop_first=True, dtype=float)])
+y = np.log(df.px / df.rps.where(df.rps > 0))
+for _ in range(2):
+    beta = np.linalg.lstsq(A[fit], y[fit], rcond=None)[0]
+    # P/S >7x off the fit = data, not price: ADRs reporting in local currency (CNY, INR, TWD...) or broken revenue
+    bad = fit & ((y - A @ beta).abs() > 2)
+    fit &= ~bad
+r2 = 1 - ((y[fit] - A[fit] @ beta) ** 2).sum() / ((y[fit] - y[fit].mean()) ** 2).sum()
+df.loc[fit, "cs_fair"] = np.exp(A[fit] @ beta) * df.rps[fit]
+df["cs_up"] = 100 * (df.cs_fair / df.px - 1)
+df["both"] = df[["upside", "cs_up"]].min(axis=1, skipna=False)
+print(f"sector known {(df.sector != 'other').sum()}  P/S >7x off fit (no cs_fair): {' '.join(df.ticker[(df.rps > 0) & X.notna().all(axis=1) & ~fit])}")
+print(f"market price of growth: log P/S = {beta[0]:.2f} + {beta[1]:.4f} x rev_g% + {beta[2]:.4f} x fcf_margin% + sector  R2 {r2:.2f}  n {fit.sum()}")
 pd.set_option("display.width", 220)
-cols = ["ticker", "px", "fair", "upside", "z", "n", "ps_fair", "pe_fair", "pfcf_fair", "pb_fair", "rev_g", "mcap_b"]
+cols = ["ticker", "px", "fair", "upside", "z", "n", "ps_fair", "pe_fair", "pfcf_fair", "pb_fair", "cs_fair", "cs_up", "rev_g", "fcf_m", "mcap_b"]
 fmt = {c: "{:.2f}".format for c in cols[1:]} | dict(upside="{:+.0f}%".format, z="{:+.2f}".format, n="{:.0f}".format,
-                                                    rev_g="{:+.0f}%".format, mcap_b="{:.0f}".format)
+                                                    cs_up="{:+.0f}%".format, rev_g="{:+.0f}%".format, fcf_m="{:.0f}%".format, mcap_b="{:.0f}".format)
 # >=3 methods agree and TTM revenue still growing: cheap vs own history without a shrinking business (value trap)
 cheap = df[(df.n >= 3) & (df.rev_g > 0)].nlargest(30, "upside")
 print(f"\n== cheapest vs own history (>=3 methods, TTM revenue growing): top 30")
 print(cheap[cols].to_string(index=False, formatters=fmt, na_rep="-"))
+print(f"\n== cheap on BOTH own history and today's price of growth (>=3 methods, revenue growing): ranked by the smaller upside")
+print(df[(df.n >= 3) & (df.rev_g > 0) & (df.both > 0)].nlargest(25, "both")[cols].to_string(index=False, formatters=fmt, na_rep="-"))
 print(f"\n== richest vs own history (>=3 methods): top 15")
 print(df[df.n >= 3].nsmallest(15, "upside")[cols].to_string(index=False, formatters=fmt, na_rep="-"))
 out = "/app/.data/fair_value_scan.csv"
