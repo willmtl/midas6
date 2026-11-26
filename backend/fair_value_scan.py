@@ -70,7 +70,8 @@ for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
         fund = ps_m[k].where(ps_m[k] > 0)
         mult = (px_hist / fund).iloc[:-1].dropna()  # history only: the current month is what we judge
         cur = ps_m[k].iloc[-1]
-        if len(mult) < MIN_BASE_M or not cur > 0:
+        # >=80% of the window with a positive fundamental: a loss-making / negative-equity past gives no baseline (ALNY)
+        if len(mult) < MIN_BASE_M or not cur > 0 or (ps_m[k].iloc[-BASE_M - 1:-1] > 0).mean() < 0.8:
             continue
         lm = np.log(mult.iloc[-BASE_M:])
         fair = float(np.exp(lm.median()) * cur)
