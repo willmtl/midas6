@@ -3,27 +3,32 @@
 Per sector, per month-end, cap-weighted aggregate multiples of its constituents (PIT by avail_date, as fair_value_scan.py):
   P/E = sum mcap / sum TTM net income; P/B = sum mcap / sum equity;
   fwd P/E (implied, no estimates feed) = P/E / (1 + g), g = same-name YoY growth of TTM net income, clipped to [-50%, +100%].
-Each log multiple gets an expanding z-score vs the sector's OWN past (>= MIN_HIST months, no lookahead); comp_z = mean of 3.
+Each log multiple gets an expanding z-score vs the sector's OWN past (>= MIN_HIST months, no lookahead); comp_z = mean of those available (n_z).
 cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling).
 Backtest: sector ETF forward 3/6/12m return minus the equal-weight average of all sector ETFs, by comp_z bucket and signal.
-Sector = today's yfinance snapshot sector (survivorship: today's top names only, past members that fell out are missing).
+Sectors = every config.SECTOR_ETFS sleeve (GICS + themes: cannabis, solar, gambling, nanotech, cybersecurity...), members =
+sector_holdings.get_holdings (US listings only; a name can sit in several). A sector-month needs >= MIN_N priced members.
+Survivorship: today's rosters (union-only overlay keeps past adds), names that fell out earlier are missing.
 Run: deck-stack exec backend -- python -u sector_pe_bottom_scan.py"""
 import os, json, datetime as dt
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
 from core.models import Candle, FinancialReport
+import config, sector_holdings
 
-ETF = {"Technology": "XLK", "Healthcare": "XLV", "Industrials": "XLI", "Financial Services": "XLF", "Consumer Cyclical": "XLY",
-       "Communication Services": "XLC", "Utilities": "XLU", "Real Estate": "XLRE", "Basic Materials": "XLB", "Energy": "XLE",
-       "Consumer Defensive": "XLP"}
-MIN_HIST, TURN, START = 36, 0.25, pd.Timestamp("2005-01-01")
+# scan-only themes missing from config (adding there changes the live rotation universe); BJK has no candles yet -> no backtest
+EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT", "EVRI", "GDEN"])}
+ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
+MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
 today = dt.date.today()
 DATA = os.environ.get("DATA_DIR", "/app/.data")  # worktree runs: its .data mount can be root-owned/empty
 
-snap = json.load(open(f"{DATA}/fundamentals/all_fundamentals.json"))["tickers"]
-sector = {t: v["sector"] for t, v in snap.items() if (v or {}).get("sector") in ETF and "." not in t}
-tickers = list(sector)
+members = {sec: [t for t in (EXTRA[sec][1] if sec in EXTRA else sector_holdings.get_holdings(sec))
+                 if t not in ETF.values() and "." not in t] for sec in ETF}
+tickers = sorted({t for v in members.values() for t in v})
+snap_path = f"{DATA}/fundamentals/all_fundamentals.json"
+snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
 fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_date__lte=today, shares_outstanding__gt=0).values(
     "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income")))
@@ -57,24 +62,32 @@ for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     mcap[tk], earn[tk], book[tk] = m.where(ok), f.e.where(ok), f.b.where(ok)
 mcap, earn, book = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book)
 # drop names whose mcap or P/E on the snapshot month is >2x off yfinance: foreign-currency reports, unadjusted shares
-sm = pd.Timestamp(next(iter(snap.values()))["date"]) + pd.offsets.MonthEnd(0)
-ref = pd.DataFrame({t: dict(mc=snap[t].get("market_cap"), pe=snap[t].get("pe_ratio")) for t in mcap.columns}).T.astype(float)
-r_mc, r_pe = mcap.loc[sm] / ref.mc, (mcap.loc[sm] / earn.loc[sm]).where(earn.loc[sm] > 0) / ref.pe
-bad = r_mc.index[~r_mc.between(0.5, 2) & mcap.loc[sm].notna() | (r_pe.notna() & ~r_pe.between(0.5, 2))]
+# shortcut: only the ~565 snapshot names are checked; small caps outside it pass unchecked
+bad = []
+if snap:
+    sm = pd.Timestamp(next(iter(snap.values()))["date"]) + pd.offsets.MonthEnd(0)
+    ref = pd.DataFrame({t: dict(mc=(snap.get(t) or {}).get("market_cap"), pe=(snap.get(t) or {}).get("pe_ratio"))
+                        for t in mcap.columns}).T.astype(float)
+    r_mc, r_pe = mcap.loc[sm] / ref.mc, (mcap.loc[sm] / earn.loc[sm]).where(earn.loc[sm] > 0) / ref.pe
+    bad = list(r_mc.index[(r_mc.notna() & ~r_mc.between(0.5, 2)) | (r_pe.notna() & ~r_pe.between(0.5, 2))])
+# P/B < 0.15 on the latest month = book in local currency (CNY, BRL, MXN... ADRs), mcap in USD
+pb_last = (mcap.ffill().iloc[-1] / book.ffill().iloc[-1]).where(book.ffill().iloc[-1] > 0)
+bad = sorted(set(bad) | set(pb_last.index[pb_last < 0.15]))
 mcap, earn, book = mcap.drop(columns=bad), earn.drop(columns=bad), book.drop(columns=bad)
 print(f"names {mcap.shape[1]} of {len(tickers)}  dropped vs yfinance {len(bad)}: {' '.join(bad)}  months {len(midx)}  newest {midx[-1].date()}", flush=True)
 
 rows = []
 for sec in ETF:
-    cols = [t for t in mcap.columns if sector[t] == sec]
+    cols = [t for t in members[sec] if t in mcap.columns]
     M, E, B = mcap[cols].sum(axis=1, min_count=1), earn[cols].sum(axis=1, min_count=1), book[cols].sum(axis=1, min_count=1)
     e_lag = earn[cols].shift(12)
     both = earn[cols].notna() & e_lag.notna()
     g = (earn[cols].where(both).sum(axis=1) / e_lag.where(both).sum(axis=1)) - 1
     g = g.where(e_lag.where(both).sum(axis=1) > 0).clip(-0.5, 1.0)
-    pe = (M / E).where(E > 0)
-    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=mcap[cols].notna().sum(axis=1), pe=pe, fpe=pe / (1 + g),
-                                  pb=(M / B).where(B > 0), eps_g=100 * g)))
+    n = mcap[cols].notna().sum(axis=1)
+    pe = (M / E).where((E > 0) & (n >= MIN_N))
+    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g),
+                                  pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g), index=midx))
 df = pd.concat(rows).rename_axis("month").reset_index()
 
 def ez(s):  # expanding z of the log multiple vs the sector's own past only
@@ -84,7 +97,9 @@ def ez(s):  # expanding z of the log multiple vs the sector's own past only
 
 for k in ("pe", "fpe", "pb"):
     df[f"z_{k}"] = df.groupby("sector")[k].transform(ez)
-df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1, skipna=False)
+# loss-making themes (cannabis, biotech, solar...) have no P/E: average whichever multiples exist, n_z says how many
+df["n_z"] = df[["z_pe", "z_fpe", "z_pb"]].notna().sum(axis=1)
+df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1)
 df["cheap"] = df.comp_z <= -1
 df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(6, min_periods=1).min()) >= TURN)
 
@@ -111,7 +126,7 @@ print(first[["month", "sector", "comp_z", "pe", "fpe", "pb", "rel6", "rel12"]].r
 
 now = df[df.month == midx[-1]].sort_values("comp_z")
 print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
-print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "comp_z", "cheap", "bottom"]].round(2).to_string(index=False))
+print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
 out = f"{DATA}/sector_pe_bottom_scan.csv"
 df.to_csv(out, index=False)
 print(f"\nall sector-months -> {out}")
