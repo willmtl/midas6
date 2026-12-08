@@ -26,18 +26,22 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
                                "EMR", "RR"]),
          # narrow sub-themes, hand-picked from names with candles + reports ("-" = no ETF -> no backtest)
          "AI Chips": ("-", ["NVDA", "AMD", "AVGO", "MRVL", "ARM", "QCOM", "INTC", "MU", "ALAB"]),
-         "AI Infrastructure": ("-", ["SMCI", "VRT", "ANET", "DELL", "HPE", "CRWV", "NBIS", "COHR", "CIEN"]),
-         "AI Software": ("-", ["PLTR", "PATH", "SNOW", "NOW", "CRM", "ADBE", "DDOG", "MDB", "TEM", "UPST"]),
+         "AI Infrastructure": ("-", ["SMCI", "VRT", "ANET", "DELL", "HPE", "CRWV", "NBIS", "COHR", "CIEN", "CLS"]),
+         "AI Software": ("-", ["PLTR", "PATH", "SNOW", "NOW", "CRM", "ADBE", "DDOG", "MDB", "TEM", "UPST", "AI", "SOUN", "BBAI"]),
          "Surgical Robotics": ("-", ["ISRG", "PRCT", "SYK", "MDT", "GMED", "ZBH"]),
-         "Industrial Automation": ("-", ["ROK", "TER", "ZBRA", "CGNX", "EMR", "NOVT", "BRKS", "FTV", "HON"]),
-         "Drones & Defense Robotics": ("-", ["AVAV", "KTOS", "RCAT", "UMAC"]),
-         "Gene Editing": ("-", ["CRSP", "NTLA", "BEAM", "PRME"]),
+         "Industrial Automation": ("-", ["ROK", "TER", "ZBRA", "CGNX", "EMR", "NOVT", "BRKS", "FTV", "HON", "SYM"]),
+         # DRNZ / JEDI: US-listed holdings only (Shield AI private, Tel Aviv / ASX / Tokyo names skipped); ETFs launched 2025-09/10
+         "Drones": ("DRNZ", ["AVAV", "ONDS", "AVEX", "UMAC", "RCAT", "KTOS", "EH", "SWMR", "DPRO", "AIRO"]),
+         "Drones & Modern Warfare": ("JEDI", ["ONDS", "RDW", "LUNR", "RKLB", "UMAC", "BKSY", "FEIM", "ASTS", "PL", "JOBY", "ACHR",
+                                             "AVAV", "AI", "IRDM", "RCAT", "SPIR", "PDYN", "MRCY", "PSN", "KTOS", "TLS", "PLTR",
+                                             "SAIC", "CACI", "LDOS", "LHX", "AIRO", "GD", "ESLT", "RTX", "SWMR"]),
+         "Gene Editing": ("-", ["CRSP", "NTLA", "BEAM", "PRME", "EDIT", "CRBU", "VERV"]),
          "Sequencing & Genomic Tools": ("-", ["ILMN", "PACB", "TWST", "TXG", "NTRA", "GH", "EXAS", "QGEN", "BRKR"]),
-         "Cell & Gene Therapy": ("-", ["KRYS", "FATE", "BLUE"]),
+         "Cell & Gene Therapy": ("-", ["KRYS", "FATE", "BLUE", "SRPT", "RGNX", "RCKT", "ALLO", "SANA"]),
          "Big Pharma": ("-", ["LLY", "JNJ", "MRK", "PFE", "ABBV", "BMY", "AMGN", "GILD"]),
-         "Managed Care": ("-", ["UNH", "ELV", "CI", "HUM", "CNC", "CVS"]),
-         "Life-Science Tools & Diagnostics": ("-", ["TMO", "DHR", "A", "IQV", "MTD", "WAT", "RVTY", "TECH", "WST"]),
-         "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN"])}
+         "Managed Care": ("-", ["UNH", "ELV", "CI", "HUM", "CNC", "CVS", "MOH"]),
+         "Life-Science Tools & Diagnostics": ("-", ["TMO", "DHR", "A", "IQV", "MTD", "WAT", "RVTY", "TECH", "WST", "BIO"]),
+         "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN", "ALT", "GPCR", "MTSR"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
 MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
 today = dt.date.today()
@@ -65,6 +69,8 @@ def monthly_close(tks):
     return pd.DataFrame(out)
 
 close_m = monthly_close(tickers)
+# a just-backfilled name can be a month ahead of the rest: drop trailing months most names have not reached yet
+close_m = close_m[close_m.notna().sum(axis=1) >= 0.5 * close_m.notna().sum(axis=1).max()]
 midx = close_m.index
 mcap, earn, book = {}, {}, {}
 for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
@@ -154,19 +160,22 @@ print(f"\nall sector-months -> {out}")
 now = now.assign(used=[" ".join(t for t in members[s] if t in mcap.columns) for s in now.sector],
                  excluded=[" ".join(t for t in members[s] if t not in mcap.columns) for s in now.sector])
 cols = ["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom", "used", "excluded"]
-table = now[cols].round(2).to_html(index=False, na_rep="-", table_id="t", escape=True)
+# commodity / bond / currency sleeves hold no stocks, so no P/E or P/B: listed below the table instead of as rows
+thin = now[now.n < MIN_N]
+skipped = ", ".join(f"{r.sector} ({r.etf}{': ' + r.used if r.used else ''})" for r in thin.itertuples())
+table = now[now.n >= MIN_N][cols].round(2).to_html(index=False, na_rep="-", table_id="t", escape=True)
 html = f"""<!doctype html><meta charset="utf-8"><title>Sector P/E bottom scan {midx[-1].date()}</title>
 <style>body{{font:13px system-ui;margin:16px}}table{{border-collapse:collapse}}th{{position:sticky;top:0;background:#eee;cursor:pointer}}
 td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(15),td:nth-child(16){{font:11px monospace;min-width:300px;max-width:420px}}
 td:nth-child(16){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
 <h2>Sector P/E, implied forward P/E, P/B vs own history ({midx[-1].date()})</h2>
 <p>z = log multiple vs the sector's own past (≥{MIN_HIST} months). comp_z = mean of available z's (n_z). cheap: comp_z ≤ -1 (green);
-bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green). Grey rows: fewer than {MIN_N} priced names (not scored).
-Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
+bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green). Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
 <input id="q" placeholder="filter sector / ticker" oninput="for(r of document.querySelectorAll('#t tbody tr'))r.hidden=!r.innerText.toLowerCase().includes(this.value.toLowerCase())">
 {table}
+<p><b>Not scored ({len(thin)}): fewer than {MIN_N} priced stocks</b>, mostly commodity, bond and currency ETFs that hold futures or bonds, no stocks: {skipped}</p>
 <script>
-for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(+c[2].innerText<{MIN_N})r.className='thin';else if(c[13].innerText=='True')r.className='bottom';else if(c[12].innerText=='True')r.className='cheap'}}
+for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(c[13].innerText=='True')r.className='bottom';else if(c[12].innerText=='True')r.className='cheap'}}
 document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=document.querySelector('#t tbody'),d=h.dataset.d=h.dataset.d=='1'?'-1':'1',
 v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 [...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
