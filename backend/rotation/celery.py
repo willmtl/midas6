@@ -400,8 +400,11 @@ ACTIVE_JOBS = {
     "finviz-rotation-nightly",          # flagship BacktestResult[finviz_rotation]
     "flagship-doc-nightly",             # flagship trace -> enrich -> tearsheet HTML
 }
+# All auto updates are OFF: beat schedules nothing (2026-12-08). Run tasks by hand; BEAT_ACTIVE=1 restores
+# ACTIVE_JOBS, BEAT_ALL=1 the full schedule.
 if not os.environ.get("BEAT_ALL"):
-    app.conf.beat_schedule = {k: v for k, v in app.conf.beat_schedule.items() if k in ACTIVE_JOBS}
+    app.conf.beat_schedule = {k: v for k, v in app.conf.beat_schedule.items()
+                              if os.environ.get("BEAT_ACTIVE") and k in ACTIVE_JOBS}
 
 
 @beat_init.connect
