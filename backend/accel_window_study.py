@@ -2,7 +2,8 @@
 """ACCELERATION WINDOW SWEEP — is the 6-month lookback (two stacked 3mo blocks) too slow? Sweep the block
 window w in accel = pct_change(w) - pct_change(w).shift(w) for w in {1,2,3,4} (total lookback 2w = 2..8 mo),
 and ALSO test raw VELOCITY (simple momentum pct_change(w), no 2nd derivative) at fast windows w in {1,2,3} as
-a reference — maybe fast velocity beats slow acceleration outright. Everything else held fixed to the validated
+a reference — maybe fast velocity beats slow acceleration outright. Also other acceleration techniques (quadratic
+curvature, vs-SPY, vol-adjusted, MACD histogram, 13612W, 12-1 momentum slope); ovl% = mean top-10 overlap with accel_3mo. Everything else held fixed to the validated
 engine: top-10 sectors -> cheapest positive-P/B, profit-guard + low-debt + $5M dvol floor, equal-weight,
 monthly rebalance. Report return/vsSPY/Sharpe/DD/win AND TURNOVER (faster = more churn = more cost), plus a
 net-of-30bps column so the speed/cost tradeoff is explicit.
@@ -81,14 +82,30 @@ def build():
     _rk = lambda w: signals[f"accel_{w}mo(={2*w}mo)"].rank(axis=1, pct=True)
     signals["accel_blend_2_3_4"] = (_rk(2) + _rk(3) + _rk(4)) / 3
     signals["accel_blend_1_4"] = (_rk(1) + _rk(2) + _rk(3) + _rk(4)) / 4
+    # other acceleration techniques: do they rank sectors differently from accel_3mo?
+    etf_d = pd.DataFrame({t: etf_daily[t]["Close"] for t in etf_m.columns}).sort_index()
+    x = np.arange(7) - 3.0; qx = x ** 2 - (x ** 2).mean()   # centred t^2, orthogonal to 1 and t -> OLS quadratic coef
+    signals["curvature_6mo"] = np.log(etf_m).rolling(7).apply(lambda y: (qx * y).sum() / (qx ** 2).sum(), raw=True)
+    rel = etf_m.div(spy_m, axis=0)
+    signals["accel_3mo_vs_SPY"] = rel.pct_change(3) - rel.pct_change(3).shift(3)
+    r3 = etf_m.pct_change(3) / (etf_d.pct_change().rolling(63).std().resample("ME").last().reindex(midx) * np.sqrt(63))
+    signals["accel_3mo_risk_adj"] = r3 - r3.shift(3)
+    ppo = etf_d.ewm(span=63).mean() / etf_d.ewm(span=126).mean() - 1
+    signals["macd_hist_63_126_42"] = (ppo - ppo.ewm(span=42).mean()).resample("ME").last().reindex(midx)
+    # these need 12-15mo of history: compare against accel_3mo over the same later window
+    signals["13612W"] = (12 * etf_m.pct_change(1) + 4 * etf_m.pct_change(3) + 2 * etf_m.pct_change(6)
+                         + etf_m.pct_change(12))
+    signals["mom12-1_slope_3mo"] = etf_m.pct_change(11).shift(1).diff(3)
+    late = {"13612W", "mom12-1_slope_3mo", "accel_3mo@m15"}
+    signals["accel_3mo@m15"] = signals["accel_3mo(=6mo)"]
 
     def qual(h, date):
         return (h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0
                 and not bool(trap.loc[date, h]) and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6)
 
-    def run(sig):
+    def run(sig, start=9):
         rets, turns, spies, prev = [], [], [], set()
-        for i in range(9, len(midx) - 1):
+        for i in range(start, len(midx) - 1):
             date, ndate = midx[i], midx[i + 1]
             sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
             if not np.isfinite(sp):
@@ -118,16 +135,20 @@ def build():
         return rets, turns, spies
 
     print(f"\n=== ACCELERATION WINDOW SWEEP (faster vs slower sector signal) ===", flush=True)
-    print(f"  {'signal':22} {'total':>8} {'vsSPY':>8} {'Sh':>5} {'DD':>8} {'win':>6} {'turn/mo':>8} {'net-cost':>9}", flush=True)
+    print(f"  {'signal':22} {'total':>8} {'vsSPY':>8} {'Sh':>5} {'DD':>8} {'win':>6} {'turn/mo':>8} {'net-cost':>9} {'ovl%':>5}", flush=True)
+    base_sig = signals["accel_3mo(=6mo)"]
+    top = lambda sg, d: set(sg.loc[d].dropna().nlargest(TOP_N).index)
+    overlap = lambda sg: round(100 * float(np.mean([len(top(sg, d) & top(base_sig, d)) / TOP_N
+                                                     for d in midx[9:-1] if sg.loc[d].notna().any()])))
     res = {}
     ref_spies = None
     for name, sig in signals.items():
-        rets, turns, spies = run(sig)
+        rets, turns, spies = run(sig, 15 if name in late else 9)
         if ref_spies is None:
             ref_spies = spies
-        s = _stats(rets, spies, turns); res[name] = s
+        s = _stats(rets, spies, turns); s["overlap"] = overlap(sig); res[name] = s
         print(f"  {name:22} {s['total']:>7}% {s['vs_spy']:>8} {s['sharpe']:>5} {s['dd']:>7}% {s['win']:>5}% "
-              f"{s['turn']:>7}% {s['net']:>8}%", flush=True)
+              f"{s['turn']:>7}% {s['net']:>8}% {s['overlap']:>5}", flush=True)
 
     base = res.get("accel_3mo(=6mo)", {})
     faster = {k: v for k, v in res.items() if k in ("accel_1mo(=2mo)", "accel_2mo(=4mo)", "velocity_1mo", "velocity_2mo", "velocity_3mo")}
