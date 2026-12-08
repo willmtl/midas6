@@ -390,9 +390,13 @@ def build():
     # ⛔ REFUTED 2026-10-13 (131 Finviz gold/PGM/E&P/energy names, survivor-biased in its FAVOR): FULL 54,226%→31,036%,
     # H1/H2/thin(219%→119%)/last-24m all LOSE — commodity small-caps are weak picks that crowd out the real winners.
     # Large-cap-only commodity rosters are a FEATURE. BacktestResult[flagship_ab_rosteradd]. Keep OFF.
-    if os.environ.get("ROSTER_ADD"):
+    # ✅ ENERGY-ONLY re-test 2026-12-08 (184 Finviz US/CA Energy names -> XLE, 159 merged; DEPLOYED as the default file,
+    # ROSTER_ADD=0 disables): FULL 10,467%→11,816%, Sharpe 1.31→1.38, DD −40.1→−39.4; H1 2016–21.6 1,435%→1,353%
+    # (Sh 1.69→1.67), H2 588%→720%, last 24m 470%→601%. Survivor-biased in its favor (today's Finviz names).
+    _ra_path = os.environ.get("ROSTER_ADD", "/app/.data/roster_add_energy.json")
+    if _ra_path != "0":
         try:
-            _ra = json.load(open(os.environ["ROSTER_ADD"]))
+            _ra = json.load(open(_ra_path))
         except Exception:
             _ra = {}
         _added = 0
