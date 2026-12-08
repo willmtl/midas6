@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""SECTOR VALUATION BOTTOM SCAN (user: sector rotation on P/E, forward P/E and P/B "to detect bottom of sectors").
+Per sector, per month-end, cap-weighted aggregate multiples of its constituents (PIT by avail_date, as fair_value_scan.py):
+  P/E = sum mcap / sum TTM net income; P/B = sum mcap / sum equity;
+  fwd P/E (implied, no estimates feed) = P/E / (1 + g), g = same-name YoY growth of TTM net income, clipped to [-50%, +100%].
+Each log multiple gets an expanding z-score vs the sector's OWN past (>= MIN_HIST months, no lookahead); comp_z = mean of 3.
+cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling).
+Backtest: sector ETF forward 3/6/12m return minus the equal-weight average of all sector ETFs, by comp_z bucket and signal.
+Sector = today's yfinance snapshot sector (survivorship: today's top names only, past members that fell out are missing).
+Run: deck-stack exec backend -- python -u sector_pe_bottom_scan.py"""
+import os, json, datetime as dt
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+import django; django.setup()
+import numpy as np, pandas as pd
+from core.models import Candle, FinancialReport
+
+ETF = {"Technology": "XLK", "Healthcare": "XLV", "Industrials": "XLI", "Financial Services": "XLF", "Consumer Cyclical": "XLY",
+       "Communication Services": "XLC", "Utilities": "XLU", "Real Estate": "XLRE", "Basic Materials": "XLB", "Energy": "XLE",
+       "Consumer Defensive": "XLP"}
+MIN_HIST, TURN, START = 36, 0.25, pd.Timestamp("2005-01-01")
+today = dt.date.today()
+DATA = os.environ.get("DATA_DIR", "/app/.data")  # worktree runs: its .data mount can be root-owned/empty
+
+snap = json.load(open(f"{DATA}/fundamentals/all_fundamentals.json"))["tickers"]
+sector = {t: v["sector"] for t, v in snap.items() if (v or {}).get("sector") in ETF and "." not in t}
+tickers = list(sector)
+
+fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_date__lte=today, shares_outstanding__gt=0).values(
+    "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income")))
+fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
+fr = fr[fr.period_end >= START - pd.DateOffset(years=2)].sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
+
+def monthly_close(tks):
+    out = {}
+    for i in range(0, len(tks), 200):
+        df = pd.DataFrame(list(Candle.objects.filter(ticker__in=tks[i:i + 200], interval="1d", date__gte=START)
+                               .values_list("ticker", "date", "close")), columns=["ticker", "date", "close"])
+        df["date"], df["close"] = pd.to_datetime(df.date), df.close.astype(float)
+        for tk, g in df.groupby("ticker", sort=False):
+            out[tk] = g.set_index("date")["close"].sort_index().resample("ME").last()
+    return pd.DataFrame(out)
+
+close_m = monthly_close(tickers)
+midx = close_m.index
+mcap, earn, book = {}, {}, {}
+for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
+    q = q.set_index("period_end")
+    # shares are split-adjusted like the candles; an M&A share jump is real for summed mcap and earnings, so no jump filter
+    sh = q.shares_outstanding.astype(float)
+    ttm = q.net_income.astype(float).rolling(4).sum()
+    # 4 rows must span ~one year, else a missing quarter makes a fake TTM
+    ttm = ttm.where((q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300)
+    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float))).set_index(q.avail_date + pd.offsets.MonthEnd(0))
+    f = f.groupby(level=0).last().reindex(midx, method="ffill")
+    m = close_m[tk] * f.sh
+    ok = m.notna() & f.e.notna() & f.b.notna()  # a name enters every aggregate together or not at all
+    mcap[tk], earn[tk], book[tk] = m.where(ok), f.e.where(ok), f.b.where(ok)
+mcap, earn, book = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book)
+# drop names whose mcap or P/E on the snapshot month is >2x off yfinance: foreign-currency reports, unadjusted shares
+sm = pd.Timestamp(next(iter(snap.values()))["date"]) + pd.offsets.MonthEnd(0)
+ref = pd.DataFrame({t: dict(mc=snap[t].get("market_cap"), pe=snap[t].get("pe_ratio")) for t in mcap.columns}).T.astype(float)
+r_mc, r_pe = mcap.loc[sm] / ref.mc, (mcap.loc[sm] / earn.loc[sm]).where(earn.loc[sm] > 0) / ref.pe
+bad = r_mc.index[~r_mc.between(0.5, 2) & mcap.loc[sm].notna() | (r_pe.notna() & ~r_pe.between(0.5, 2))]
+mcap, earn, book = mcap.drop(columns=bad), earn.drop(columns=bad), book.drop(columns=bad)
+print(f"names {mcap.shape[1]} of {len(tickers)}  dropped vs yfinance {len(bad)}: {' '.join(bad)}  months {len(midx)}  newest {midx[-1].date()}", flush=True)
+
+rows = []
+for sec in ETF:
+    cols = [t for t in mcap.columns if sector[t] == sec]
+    M, E, B = mcap[cols].sum(axis=1, min_count=1), earn[cols].sum(axis=1, min_count=1), book[cols].sum(axis=1, min_count=1)
+    e_lag = earn[cols].shift(12)
+    both = earn[cols].notna() & e_lag.notna()
+    g = (earn[cols].where(both).sum(axis=1) / e_lag.where(both).sum(axis=1)) - 1
+    g = g.where(e_lag.where(both).sum(axis=1) > 0).clip(-0.5, 1.0)
+    pe = (M / E).where(E > 0)
+    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=mcap[cols].notna().sum(axis=1), pe=pe, fpe=pe / (1 + g),
+                                  pb=(M / B).where(B > 0), eps_g=100 * g)))
+df = pd.concat(rows).rename_axis("month").reset_index()
+
+def ez(s):  # expanding z of the log multiple vs the sector's own past only
+    ls = np.log(s)
+    mu, sd = ls.shift().expanding(MIN_HIST).mean(), ls.shift().expanding(MIN_HIST).std()
+    return (ls - mu) / sd
+
+for k in ("pe", "fpe", "pb"):
+    df[f"z_{k}"] = df.groupby("sector")[k].transform(ez)
+df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1, skipna=False)
+df["cheap"] = df.comp_z <= -1
+df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(6, min_periods=1).min()) >= TURN)
+
+# forward relative return of the sector ETF vs the equal-weight sector basket
+etf_m = monthly_close(list(ETF.values()))
+ret = {h: etf_m.shift(-h) / etf_m - 1 for h in (3, 6, 12)}
+for h, r in ret.items():
+    rel = r.sub(r.mean(axis=1), axis=0)
+    df[f"rel{h}"] = 100 * pd.Series(rel.stack(), dtype=float).reindex(pd.MultiIndex.from_arrays([df.month, df.etf])).values
+
+pd.set_option("display.width", 220)
+bt = df.dropna(subset=["comp_z", "rel3"])
+print(f"\n== backtest {bt.month.min().date()}..{bt.month.max().date()}  sector-months {len(bt)}: forward ETF return minus equal-weight sectors, %")
+bt = bt.assign(bucket=pd.cut(bt.comp_z, [-np.inf, -1.5, -1, -0.5, 0.5, 1, 1.5, np.inf]))
+agg = dict(n=("rel3", "size"), rel3=("rel3", "mean"), rel6=("rel6", "mean"), rel12=("rel12", "mean"),
+           hit6=("rel6", lambda x: 100 * (x.dropna() > 0).mean()))
+print(bt.groupby("bucket", observed=True).agg(**agg).round(1).to_string())
+print("\nby signal (bottom = cheap and turning up):")
+sig = pd.concat({"all": bt, "cheap": bt[bt.cheap], "bottom": bt[bt.bottom]}, names=["signal"]).reset_index(level=0)
+print(sig.groupby("signal", sort=False).agg(**agg).round(1).to_string())
+print("\nbottom signals fired (first month of each run):")
+first = bt[bt.bottom & ~bt.groupby("sector").bottom.shift(fill_value=False)]
+print(first[["month", "sector", "comp_z", "pe", "fpe", "pb", "rel6", "rel12"]].round(2).to_string(index=False))
+
+now = df[df.month == midx[-1]].sort_values("comp_z")
+print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
+print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "comp_z", "cheap", "bottom"]].round(2).to_string(index=False))
+out = f"{DATA}/sector_pe_bottom_scan.csv"
+df.to_csv(out, index=False)
+print(f"\nall sector-months -> {out}")
