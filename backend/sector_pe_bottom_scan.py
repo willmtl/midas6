@@ -35,7 +35,11 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "Drones & Modern Warfare": ("JEDI", ["ONDS", "RDW", "LUNR", "RKLB", "UMAC", "BKSY", "FEIM", "ASTS", "PL", "JOBY", "ACHR",
                                              "AVAV", "AI", "IRDM", "RCAT", "SPIR", "PDYN", "MRCY", "PSN", "KTOS", "TLS", "PLTR",
                                              "SAIC", "CACI", "LDOS", "LHX", "AIRO", "GD", "ESLT", "RTX", "SWMR"]),
-         "Gene Editing": ("-", ["CRSP", "NTLA", "BEAM", "PRME", "EDIT", "CRBU", "VERV"]),
+         # pure-play subscription software incl. mid/small caps (IGV / SKYY are mega-cap-weighted)
+         "SaaS": ("WCLD", ["CRM", "NOW", "WDAY", "TEAM", "HUBS", "DDOG", "SNOW", "MDB", "ZS", "OKTA", "TWLO", "DOCU", "ZM",
+                           "BOX", "DBX", "ASAN", "MNDY", "FRSH", "BILL", "PCTY", "PAYC", "VEEV", "TOST", "SHOP", "CWAN",
+                           "GTLB", "S", "BL", "APPF", "BRZE", "ESTC", "FIVN", "NCNO", "SPT", "PD", "QLYS", "WK", "RNG"]),
+         "Gene Editing": ("-",["CRSP", "NTLA", "BEAM", "PRME", "EDIT", "CRBU", "VERV"]),
          "Sequencing & Genomic Tools": ("-", ["ILMN", "PACB", "TWST", "TXG", "NTRA", "GH", "EXAS", "QGEN", "BRKR"]),
          "Cell & Gene Therapy": ("-", ["KRYS", "FATE", "BLUE", "SRPT", "RGNX", "RCKT", "ALLO", "SANA"]),
          "Big Pharma": ("-", ["LLY", "JNJ", "MRK", "PFE", "ABBV", "BMY", "AMGN", "GILD"]),
