@@ -23,7 +23,21 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "AI": ("AIQ", ["NVDA", "AMD", "AVGO", "MRVL", "ARM", "SMCI", "PLTR", "PATH", "UPST", "SNOW", "NOW", "MSFT", "GOOGL",
                         "META", "ORCL", "TEM"]),
          "Robotics": ("ROBO", ["ISRG", "ROK", "TER", "ZBRA", "CGNX", "IRBT", "PRCT", "NNDM", "BRKS", "OUST", "SERV", "NOVT",
-                               "EMR", "RR"])}
+                               "EMR", "RR"]),
+         # narrow sub-themes, hand-picked from names with candles + reports ("-" = no ETF -> no backtest)
+         "AI Chips": ("-", ["NVDA", "AMD", "AVGO", "MRVL", "ARM", "QCOM", "INTC", "MU", "ALAB"]),
+         "AI Infrastructure": ("-", ["SMCI", "VRT", "ANET", "DELL", "HPE", "CRWV", "NBIS", "COHR", "CIEN"]),
+         "AI Software": ("-", ["PLTR", "PATH", "SNOW", "NOW", "CRM", "ADBE", "DDOG", "MDB", "TEM", "UPST"]),
+         "Surgical Robotics": ("-", ["ISRG", "PRCT", "SYK", "MDT", "GMED", "ZBH"]),
+         "Industrial Automation": ("-", ["ROK", "TER", "ZBRA", "CGNX", "EMR", "NOVT", "BRKS", "FTV", "HON"]),
+         "Drones & Defense Robotics": ("-", ["AVAV", "KTOS", "RCAT", "UMAC"]),
+         "Gene Editing": ("-", ["CRSP", "NTLA", "BEAM", "PRME"]),
+         "Sequencing & Genomic Tools": ("-", ["ILMN", "PACB", "TWST", "TXG", "NTRA", "GH", "EXAS", "QGEN", "BRKR"]),
+         "Cell & Gene Therapy": ("-", ["KRYS", "FATE", "BLUE"]),
+         "Big Pharma": ("-", ["LLY", "JNJ", "MRK", "PFE", "ABBV", "BMY", "AMGN", "GILD"]),
+         "Managed Care": ("-", ["UNH", "ELV", "CI", "HUM", "CNC", "CVS"]),
+         "Life-Science Tools & Diagnostics": ("-", ["TMO", "DHR", "A", "IQV", "MTD", "WAT", "RVTY", "TECH", "WST"]),
+         "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
 MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
 today = dt.date.today()
