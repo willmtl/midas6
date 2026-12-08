@@ -5,7 +5,7 @@ Per sector, per month-end, cap-weighted aggregate multiples of its constituents 
   fwd P/E (implied, no estimates feed) = P/E / (1 + g), g = same-name YoY growth of TTM net income, clipped to [-50%, +100%].
 Each log multiple gets an expanding z-score vs the sector's OWN past (>= MIN_HIST months, no lookahead); comp_z = mean of those available (n_z).
 cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling)
-px12 / px_sh (info only): 12m same-name mcap change and the share of the 12m P/E fall that came from price, not earnings.
+AND not a selloff: px_sh = share of the 12m P/E fall from price (vs earnings) must be < 0.5 or blank (P/E rose / P/B only).
 Backtest: sector ETF forward 3/6/12m return minus the equal-weight average of all sector ETFs, by comp_z bucket and signal.
 Sectors = every config.SECTOR_ETFS sleeve (GICS + themes: cannabis, solar, gambling, nanotech, cybersecurity...), members =
 sector_holdings.get_holdings (US listings only; a name can sit in several). A sector-month needs >= MIN_N priced members.
@@ -140,8 +140,11 @@ df["n_z"] = df[["z_pe", "z_fpe", "z_pb"]].notna().sum(axis=1)
 df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1)
 df["cheap"] = df.comp_z <= -1
 df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(6, min_periods=1).min()) >= TURN)
-# ❌ REFUTED 2026-12-08: also requiring px_sh >= 0.5 (P/E fall mostly from price) cut bottoms 265->178 and rel6 1.2->0.7%,
-# hit6 53->49%; the 87 earnings-driven bottoms it removed were the BEST (rel6 +2.3%, hit6 61%). px_sh stays info-only.
+# ❌ REFUTED 2026-12-08: requiring px_sh >= 0.5 (P/E fall mostly from price): rel6 1.2->0.7%, the 87 earnings-driven bottoms it
+# removed were the best (rel6 +2.3%, hit6 61%); keeping ONLY those flips to -1.5% in 2023-26.
+# ✅ 2026-12-08: drop price-driven bottoms (px_sh >= 0.5, a selloff = falling knife, rel6 -3.5%): 265->227, rel6 1.2->2.0%,
+# hit6 53->55%; better in both halves (2019-22 0.0->0.7, 2023-26 2.4->3.0) and at 0.3 / 0.7 cut-offs. NaN (P/B only) passes.
+df["bottom"] &= ~(df.px_sh >= 0.5)
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
 etf_m = monthly_close(list(ETF.values()))
@@ -169,6 +172,8 @@ print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first
 print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
 out = f"{DATA}/sector_pe_bottom_scan.csv"
 df.to_csv(out, index=False)
+rec = df[df.bottom & (df.month > midx[-4])]
+print("\nbottoms, last 3 months:\n" + rec[["month", "sector", "etf", "n", "pe", "pb", "eps_g", "px12", "px_sh", "comp_z"]].round(2).to_string(index=False))
 print(f"\nall sector-months -> {out}")
 
 # full sector list with tickers as a sortable page: used = priced and in the aggregate, excluded = no data or dropped
@@ -185,7 +190,7 @@ td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(17),td:nth-child(18){
 td:nth-child(18){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
 <h2>Sector P/E, implied forward P/E, P/B vs own history ({midx[-1].date()})</h2>
 <p>z = log multiple vs the sector's own past (≥{MIN_HIST} months). comp_z = mean of available z's (n_z). cheap: comp_z ≤ -1 (green);
-bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green).
+bottom: cheap, comp_z ≥ 6-month min + {TURN}, and not a selloff (px_sh &lt; 0.5 or blank) (dark green).
 px12 = 12-month same-name mcap change %; px_sh = share of the 12-month P/E fall from price (1 = selloff, 0 = earnings grew into it). Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
 <input id="q" placeholder="filter sector / ticker" oninput="for(r of document.querySelectorAll('#t tbody tr'))r.hidden=!r.innerText.toLowerCase().includes(this.value.toLowerCase())">
 {table}
