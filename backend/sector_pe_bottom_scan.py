@@ -149,3 +149,27 @@ print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z
 out = f"{DATA}/sector_pe_bottom_scan.csv"
 df.to_csv(out, index=False)
 print(f"\nall sector-months -> {out}")
+
+# full sector list with tickers as a sortable page: used = priced and in the aggregate, excluded = no data or dropped
+now = now.assign(used=[" ".join(t for t in members[s] if t in mcap.columns) for s in now.sector],
+                 excluded=[" ".join(t for t in members[s] if t not in mcap.columns) for s in now.sector])
+cols = ["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom", "used", "excluded"]
+table = now[cols].round(2).to_html(index=False, na_rep="-", table_id="t", escape=True)
+html = f"""<!doctype html><meta charset="utf-8"><title>Sector P/E bottom scan {midx[-1].date()}</title>
+<style>body{{font:13px system-ui;margin:16px}}table{{border-collapse:collapse}}th{{position:sticky;top:0;background:#eee;cursor:pointer}}
+td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(15),td:nth-child(16){{font:11px monospace;min-width:300px;max-width:420px}}
+td:nth-child(16){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
+<h2>Sector P/E, implied forward P/E, P/B vs own history ({midx[-1].date()})</h2>
+<p>z = log multiple vs the sector's own past (≥{MIN_HIST} months). comp_z = mean of available z's (n_z). cheap: comp_z ≤ -1 (green);
+bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green). Grey rows: fewer than {MIN_N} priced names (not scored).
+Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
+<input id="q" placeholder="filter sector / ticker" oninput="for(r of document.querySelectorAll('#t tbody tr'))r.hidden=!r.innerText.toLowerCase().includes(this.value.toLowerCase())">
+{table}
+<script>
+for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(+c[2].innerText<{MIN_N})r.className='thin';else if(c[13].innerText=='True')r.className='bottom';else if(c[12].innerText=='True')r.className='cheap'}}
+document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=document.querySelector('#t tbody'),d=h.dataset.d=h.dataset.d=='1'?'-1':'1',
+v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
+[...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
+</script>"""
+open(f"{DATA}/sector_pe_bottom_scan.html", "w").write(html)
+print(f"page -> {DATA}/sector_pe_bottom_scan.html")
