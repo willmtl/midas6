@@ -4,7 +4,8 @@ Per sector, per month-end, cap-weighted aggregate multiples of its constituents 
   P/E = sum mcap / sum TTM net income; P/B = sum mcap / sum equity;
   fwd P/E (implied, no estimates feed) = P/E / (1 + g), g = same-name YoY growth of TTM net income, clipped to [-50%, +100%].
 Each log multiple gets an expanding z-score vs the sector's OWN past (>= MIN_HIST months, no lookahead); comp_z = mean of those available (n_z).
-cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling).
+cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling)
+px12 / px_sh (info only): 12m same-name mcap change and the share of the 12m P/E fall that came from price, not earnings.
 Backtest: sector ETF forward 3/6/12m return minus the equal-weight average of all sector ETFs, by comp_z bucket and signal.
 Sectors = every config.SECTOR_ETFS sleeve (GICS + themes: cannabis, solar, gambling, nanotech, cybersecurity...), members =
 sector_holdings.get_holdings (US listings only; a name can sit in several). A sector-month needs >= MIN_N priced members.
@@ -111,12 +112,20 @@ for sec in ETF:
     M, E, B = mcap[cols].sum(axis=1, min_count=1), earn[cols].sum(axis=1, min_count=1), book[cols].sum(axis=1, min_count=1)
     e_lag = earn[cols].shift(12)
     both = earn[cols].notna() & e_lag.notna()
-    g = (earn[cols].where(both).sum(axis=1) / e_lag.where(both).sum(axis=1)) - 1
-    g = g.where(e_lag.where(both).sum(axis=1) > 0).clip(-0.5, 1.0)
+    e_now, e_was = earn[cols].where(both).sum(axis=1), e_lag.where(both).sum(axis=1)
+    g = (e_now / e_was - 1).where(e_was > 0)
+    # what moved P/E over 12m, same names: log P/E change = log mcap change - log earnings change
+    m_lag = mcap[cols].shift(12).where(both)
+    lpx = np.log(mcap[cols].where(both).sum(axis=1) / m_lag.sum(axis=1))
+    dlpe = lpx - np.log(e_now / e_was).where((e_was > 0) & (e_now > 0))
+    # px_sh = share of a P/E fall that came from price (1 = selloff, 0 = earnings arrived); loss-to-profit = all earnings
+    px_sh = (lpx / dlpe).where(dlpe < 0).clip(0, 1).mask((e_was <= 0) & (e_now > 0), 0.0)
+    g = g.clip(-0.5, 1.0)
     n = mcap[cols].notna().sum(axis=1)
     pe = (M / E).where((E > 0) & (n >= MIN_N))
     rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g),
-                                  pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g), index=midx))
+                                  pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g,
+                                  px12=100 * np.expm1(lpx), px_sh=px_sh), index=midx))
 df = pd.concat(rows).rename_axis("month").reset_index()
 
 def ez(s):  # expanding z of the log multiple vs the sector's own past only
@@ -131,6 +140,8 @@ df["n_z"] = df[["z_pe", "z_fpe", "z_pb"]].notna().sum(axis=1)
 df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1)
 df["cheap"] = df.comp_z <= -1
 df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(6, min_periods=1).min()) >= TURN)
+# ❌ REFUTED 2026-12-08: also requiring px_sh >= 0.5 (P/E fall mostly from price) cut bottoms 265->178 and rel6 1.2->0.7%,
+# hit6 53->49%; the 87 earnings-driven bottoms it removed were the BEST (rel6 +2.3%, hit6 61%). px_sh stays info-only.
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
 etf_m = monthly_close(list(ETF.values()))
@@ -155,7 +166,7 @@ print(first[["month", "sector", "comp_z", "pe", "fpe", "pb", "rel6", "rel12"]].r
 
 now = df[df.month == midx[-1]].sort_values("comp_z")
 print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
-print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
+print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
 out = f"{DATA}/sector_pe_bottom_scan.csv"
 df.to_csv(out, index=False)
 print(f"\nall sector-months -> {out}")
@@ -163,23 +174,24 @@ print(f"\nall sector-months -> {out}")
 # full sector list with tickers as a sortable page: used = priced and in the aggregate, excluded = no data or dropped
 now = now.assign(used=[" ".join(t for t in members[s] if t in mcap.columns) for s in now.sector],
                  excluded=[" ".join(t for t in members[s] if t not in mcap.columns) for s in now.sector])
-cols = ["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom", "used", "excluded"]
+cols = ["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom", "used", "excluded"]
 # commodity / bond / currency sleeves hold no stocks, so no P/E or P/B: listed below the table instead of as rows
 thin = now[now.n < MIN_N]
 skipped = ", ".join(f"{r.sector} ({r.etf}{': ' + r.used if r.used else ''})" for r in thin.itertuples())
 table = now[now.n >= MIN_N][cols].round(2).to_html(index=False, na_rep="-", table_id="t", escape=True)
 html = f"""<!doctype html><meta charset="utf-8"><title>Sector P/E bottom scan {midx[-1].date()}</title>
 <style>body{{font:13px system-ui;margin:16px}}table{{border-collapse:collapse}}th{{position:sticky;top:0;background:#eee;cursor:pointer}}
-td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(15),td:nth-child(16){{font:11px monospace;min-width:300px;max-width:420px}}
-td:nth-child(16){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
+td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(17),td:nth-child(18){{font:11px monospace;min-width:300px;max-width:420px}}
+td:nth-child(18){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
 <h2>Sector P/E, implied forward P/E, P/B vs own history ({midx[-1].date()})</h2>
 <p>z = log multiple vs the sector's own past (≥{MIN_HIST} months). comp_z = mean of available z's (n_z). cheap: comp_z ≤ -1 (green);
-bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green). Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
+bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green).
+px12 = 12-month same-name mcap change %; px_sh = share of the 12-month P/E fall from price (1 = selloff, 0 = earnings grew into it). Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
 <input id="q" placeholder="filter sector / ticker" oninput="for(r of document.querySelectorAll('#t tbody tr'))r.hidden=!r.innerText.toLowerCase().includes(this.value.toLowerCase())">
 {table}
 <p><b>Not scored ({len(thin)}): fewer than {MIN_N} priced stocks</b>, mostly commodity, bond and currency ETFs that hold futures or bonds, no stocks: {skipped}</p>
 <script>
-for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(c[13].innerText=='True')r.className='bottom';else if(c[12].innerText=='True')r.className='cheap'}}
+for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(c[15].innerText=='True')r.className='bottom';else if(c[14].innerText=='True')r.className='cheap'}}
 document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=document.querySelector('#t tbody'),d=h.dataset.d=h.dataset.d=='1'?'-1':'1',
 v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 [...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
