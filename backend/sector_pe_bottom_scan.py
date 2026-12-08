@@ -18,7 +18,12 @@ from core.models import Candle, FinancialReport
 import config, sector_holdings
 
 # scan-only themes missing from config (adding there changes the live rotation universe); BJK has no candles yet -> no backtest
-EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT", "EVRI", "GDEN"])}
+EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT", "EVRI", "GDEN"]),
+         # BOTZ mixes both and is ~NVDA cap-weighted, so split (AIQ / ROBO have no candles yet -> no backtest)
+         "AI": ("AIQ", ["NVDA", "AMD", "AVGO", "MRVL", "ARM", "SMCI", "PLTR", "PATH", "UPST", "SNOW", "NOW", "MSFT", "GOOGL",
+                        "META", "ORCL", "TEM"]),
+         "Robotics": ("ROBO", ["ISRG", "ROK", "TER", "ZBRA", "CGNX", "IRBT", "PRCT", "NNDM", "BRKS", "OUST", "SERV", "NOVT",
+                               "EMR", "RR"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
 MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
 today = dt.date.today()
