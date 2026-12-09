@@ -141,8 +141,8 @@ def part_d(px):
             S0, ST = c[i], c[x]
             T = (pd.Timestamp(r["expiry"]) - pd.Timestamp(r["entry_date"])).days / 365
             quotes = {}
-            for b in r["band"]:                      # entry close within 3 days of the anchor
-                q = [p for d, p in b["series"] if d <= str((dates[i] + pd.Timedelta(days=3)).date())]
+            for b in r["band"]:                      # same-day option close only: no post-entry info
+                q = [p for d, p in b["series"] if d == str(dates[i].date())]
                 if q:
                     quotes[b["strike"]] = q[0]
             if not quotes:
