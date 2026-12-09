@@ -12,7 +12,7 @@ Run:  deck-stack exec celery-worker -- python -u /app/cc_select_study.py
 import os, sys, json
 sys.path.insert(0, "/app")
 import numpy as np, pandas as pd
-from cc_top20_study import bs_call, implied_vol, rv, gate_open, FRIC, OPRA_DIR
+from cc_top20_study import bs_call, implied_vol, rv, gate_open, raw_close, option_spots, FRIC, OPRA_DIR
 from core.models import Candle, FinancialReport
 
 BUFS = (0.05, 0.10)
@@ -32,6 +32,7 @@ def cycles(tk, close, bps):
     fp = os.path.join(OPRA_DIR, f"{tk}.jsonl")
     c, dates = close.to_numpy(float), close.index
     v21, v63, v252 = rv(c, 21), rv(c, 63), rv(c, 252)
+    raw = raw_close(tk).reindex(dates).to_numpy(float)
     out = []
     for l in open(fp):
         try:
@@ -44,7 +45,10 @@ def cycles(tk, close, bps):
         x = int(dates.searchsorted(pd.Timestamp(r["expiry"]), side="right")) - 1
         if i < 252 or x <= i or x >= len(c) or not c[i] > 0:
             continue
-        S0, ST = c[i], c[x]
+        sp = option_spots(c, i, x, raw)
+        if not sp:
+            continue
+        S0, ST = sp
         T = (pd.Timestamp(r["expiry"]) - pd.Timestamp(r["entry_date"])).days / 365
         lim = str(dates[i].date())                    # same-day option close only: no post-entry info
         quotes = {}
@@ -71,9 +75,8 @@ def cycles(tk, close, bps):
             prem = quotes[K]
             if abs(K / S0 - 1 - B) > 0.025 or prem > bs_call(S0, K, T, 3 * v63[i]):
                 continue
-            rc = (ST + prem * (1 - FRIC) - max(ST - K, 0)) / S0
-            out.append(dict(tk=tk, month=r["entry_date"][:7], B=B, excess=rc - ST / S0,
-                            hold=ST / S0 - 1, **f))
+            out.append(dict(tk=tk, month=r["entry_date"][:7], B=B, excess=(prem * (1 - FRIC) - max(ST - K, 0)) / S0,
+                            S0=S0, K=K, prem=prem, ST=ST, iv=iv, hold=c[x] / c[i] - 1, **f))
     return out
 
 
@@ -118,6 +121,15 @@ def main():
             print("   calm/mid & IV>1.5x norm: %.2f t=%.1f n=%d" % tstat(combo))
             for h, dh in combo.groupby(combo.month < "2024-05"):
                 print("     %s half: %.2f t=%.1f n=%d" % (("2nd", "1st")[h], *tstat(dh)))
+    d = df[(df.B == 0.05) & (df.calm_t <= 1) & (df.spike > 1.5)].assign(yr=lambda x: x.month.str[:4])
+    print("\n===== calm & IV>1.5x norm, +5% calls, by year: cycles, mean excess / hold / covered (%), %called =====")
+    for yr, g in d.groupby("yr"):
+        print(f"{yr}  n={len(g):4d}  excess {100*g.excess.mean():5.2f}  hold {100*g.hold.mean():6.2f}  "
+              f"covered {100*(g.hold + g.excess).mean():5.2f}  called {100*(g.ST > g.K).mean():3.0f}%  win {100*(g.excess > 0).mean():3.0f}%")
+    pd.set_option("display.width", 200)
+    cols = ["month", "tk", "S0", "K", "prem", "ST", "iv", "calm", "spike", "hold", "excess"]
+    ex = d.groupby("yr", group_keys=False).apply(lambda g: pd.concat([g.nlargest(2, "spike"), g.nsmallest(1, "excess"), g.nlargest(1, "excess")]))
+    print(ex[cols].assign(hold=100 * ex.hold, excess=100 * ex.excess, iv=100 * ex.iv, calm=100 * ex.calm).round(2).to_string(index=False))
 
 
 if __name__ == "__main__":

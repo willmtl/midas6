@@ -14,13 +14,14 @@ import os, sys, json
 sys.path.insert(0, "/app")
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
-import numpy as np, pandas as pd
+import numpy as np, pandas as pd, requests
 from math import log, sqrt, exp, erf
 from core.models import Candle
 
 TOP20 = ["AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "AVGO", "TSLA", "BRK-B", "JPM",
          "LLY", "V", "WMT", "XOM", "UNH", "MA", "ORCL", "COST", "NFLX", "HD"]
 OPRA_DIR = os.environ.get("OPRA_DIR", "/app/.data/studies/wheel_opra")
+RAW_DIR = os.environ.get("RAW_DIR", "/app/.data/studies/raw_close")
 FRIC = 0.05                     # haircut on every premium sold (bid/ask)
 BUFS = (0.05, 0.10, 0.15, 0.20)
 GATES = ("always", "rally15", "rally30", "recovered")
@@ -63,6 +64,27 @@ def gate_open(c, i, gate):
 def rv(c, n):
     lr = np.diff(np.log(c), prepend=np.nan)
     return pd.Series(lr).rolling(n).std().to_numpy() * sqrt(252)
+
+
+def raw_close(tk):
+    """Unadjusted Polygon daily closes 2022-09..2026-01 (cached): Candle closes are dividend-adjusted, option strikes are not."""
+    fp = os.path.join(RAW_DIR, f"{tk}.json")
+    if not os.path.exists(fp):
+        r = requests.get(f"https://api.polygon.io/v2/aggs/ticker/{tk.replace('-', '.')}/range/1/day/2022-09-01/2026-01-31",
+                         params=dict(adjusted="false", limit=50000, apiKey=os.environ["POLYGON_API_KEY"]), timeout=60).json()
+        os.makedirs(RAW_DIR, exist_ok=True)
+        json.dump({str(pd.Timestamp(b["t"], unit="ms", tz="UTC").tz_convert("America/New_York").date()): b["c"]
+                   for b in r.get("results", [])}, open(fp, "w"))
+    d = json.load(open(fp))
+    return pd.Series(d.values(), index=pd.to_datetime(list(d.keys())), dtype=float)
+
+
+def option_spots(c, i, x, raw):
+    """Raw (S0, ST) for option math, or None when missing or a split lands inside the cycle."""
+    S0, ST = raw[i], raw[x]
+    if not (S0 > 0 and ST > 0) or abs((ST / S0) / (c[x] / c[i]) - 1) > 0.2:
+        return None
+    return S0, ST
 
 
 def part_ab(px):
@@ -130,6 +152,7 @@ def part_d(px):
             continue
         dates = px.dates[tk]
         v21, v63 = rv(c, 21), rv(c, 63)
+        raw = raw_close(tk).reindex(dates).to_numpy(float)
         recs = [json.loads(l) for l in open(fp) if l.strip()]
         for r in recs:
             if r["right"] != "call" or not r["band"]:
@@ -138,7 +161,10 @@ def part_d(px):
             x = int(dates.searchsorted(pd.Timestamp(r["expiry"]), side="right")) - 1
             if i < 252 or x <= i or x >= len(c):
                 continue
-            S0, ST = c[i], c[x]
+            sp = option_spots(c, i, x, raw)
+            if not sp:
+                continue
+            S0, ST = sp
             T = (pd.Timestamp(r["expiry"]) - pd.Timestamp(r["entry_date"])).days / 365
             quotes = {}
             for b in r["band"]:                      # same-day option close only: no post-entry info
@@ -156,8 +182,8 @@ def part_d(px):
                 prem = quotes[K]
                 if prem > bs_call(S0, K, T, 3 * v63[i]):   # split-unadjusted strikes / stale prints
                     continue
-                rh = ST / S0 - 1
-                rc = (ST + prem * (1 - FRIC) - max(ST - K, 0)) / S0 - 1
+                rh = c[x] / c[i] - 1                     # total return (adjusted closes); option legs on raw prices
+                rc = rh + (prem * (1 - FRIC) - max(ST - K, 0)) / S0
                 bs = bs_call(S0, K, T, v63[i])
                 gates = [g for g in GATES if gate_open(c, i, g)]
                 if iv and iv > v21[i]:
