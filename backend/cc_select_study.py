@@ -4,6 +4,7 @@ monthly anchors) for every cached name: buy the stock + sell a 30d +B% call vs h
 per-cycle excess by point-in-time features known at the anchor:
   ivrv  ATM implied vol / rv21 (option richness)     mom12  12m return (trend)
   er    126d efficiency ratio (low = choppy/range)   bp     book/price from core_financialreport
+  calm  rv252 (low = usually quiet)                  spike  ATM implied vol / rv252 (IV jump vs its norm)
 Terciles are ranked cross-sectionally per anchor month; t-stats are on the monthly means (n months).
 Gates: always | recovered (a >=10% dip in the last 6m is back at its pre-dip high).
 Run:  deck-stack exec celery-worker -- python -u /app/cc_select_study.py
@@ -15,7 +16,7 @@ from cc_top20_study import bs_call, implied_vol, rv, gate_open, FRIC, OPRA_DIR
 from core.models import Candle, FinancialReport
 
 BUFS = (0.05, 0.10)
-FEATS = ("ivrv", "mom12", "er", "bp")
+FEATS = ("ivrv", "mom12", "er", "bp", "calm", "spike")
 
 
 def book_per_share():
@@ -30,7 +31,7 @@ def book_per_share():
 def cycles(tk, close, bps):
     fp = os.path.join(OPRA_DIR, f"{tk}.jsonl")
     c, dates = close.to_numpy(float), close.index
-    v21, v63 = rv(c, 21), rv(c, 63)
+    v21, v63, v252 = rv(c, 21), rv(c, 63), rv(c, 252)
     out = []
     for l in open(fp):
         try:
@@ -62,6 +63,8 @@ def cycles(tk, close, bps):
                  mom12=c[i] / c[i - 252] - 1,
                  er=abs(w[-1] - w[0]) / np.abs(np.diff(w)).sum(),
                  bp=b.iloc[-1] / S0 if b is not None and len(b) and (dates[i] - b.index[-1]).days < 200 else np.nan,
+                 calm=v252[i],
+                 spike=iv / v252[i] if iv and v252[i] > 0 else np.nan,
                  recovered=gate_open(c, i, "recovered"))
         for B in BUFS:
             K = min(quotes, key=lambda k: abs(k - S0 * (1 + B)))
@@ -109,6 +112,12 @@ def main():
             print("   combo rich-IV & low-mom: %.2f t=%.1f n=%d" % tstat(combo))
             combo = dg[(dg.bp_t == 2) & (dg.er_t == 0)]
             print("   combo value & choppy:   %.2f t=%.1f n=%d" % tstat(combo))
+            combo = dg[(dg.calm_t == 0) & (dg.spike_t == 2)]
+            print("   combo calm & IV spike:  %.2f t=%.1f n=%d" % tstat(combo))
+            combo = dg[(dg.calm_t <= 1) & (dg.spike > 1.5)]
+            print("   calm/mid & IV>1.5x norm: %.2f t=%.1f n=%d" % tstat(combo))
+            for h, dh in combo.groupby(combo.month < "2024-05"):
+                print("     %s half: %.2f t=%.1f n=%d" % (("2nd", "1st")[h], *tstat(dh)))
 
 
 if __name__ == "__main__":
