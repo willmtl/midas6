@@ -22,6 +22,7 @@ x-backend-env: &backend-env
 
 x-backend-volumes: &backend-volumes
   - ./backend:/app
+  - ./engine:/app/engine
   - ./config.py:/app/config.py
   - ./indicators.py:/app/indicators.py
   - ./sector_holdings.py:/app/sector_holdings.py

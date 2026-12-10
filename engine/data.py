@@ -1,0 +1,185 @@
+"""Market data service: every fetch is cached as parquet under $ENGINE_DATA (default engine/.cache, gitignored).
+Sources (see README "Data providers"):
+- ThetaData VALUE  : option EOD chains with closing bid/ask (2020-01+), option NBBO quotes at 1m/5m (2020+).
+                     No vendor IV/greeks on this tier -> engine.vol computes them from quote midpoints.
+- Polygon          : stock daily bars (raw + split-adjusted), 5m stock bars, splits, dividends.
+- EODHD            : earnings report dates with before/after-market flag.
+- FRED (no key)    : 3M T-bill (DTB3) for cash interest / BS rate, USD/CAD (DEXCAUS).
+Run inside the backend image:  deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01"""
+import os, io, json, time, argparse, datetime as dt, urllib.request, urllib.parse
+from pathlib import Path
+import pandas as pd
+
+from engine.config import UNIVERSE
+
+ROOT = Path(os.environ.get("ENGINE_DATA", Path(__file__).parent / ".cache"))
+UA = {"User-Agent": "rotation-engine/1.0"}
+
+
+def _get(url, timeout=60, tries=4):
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                return r.read()
+        except Exception:
+            if k == tries - 1:
+                raise
+            time.sleep(2 ** k)
+
+
+def _cached(name, build):
+    fp = ROOT / f"{name}.parquet"
+    if fp.exists():
+        return pd.read_parquet(fp)
+    df = build()
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(fp)
+    return df
+
+
+def _polygon(path, **params):
+    params["apiKey"] = os.environ["POLYGON_API_KEY"]
+    out, url = [], "https://api.polygon.io" + path + "?" + urllib.parse.urlencode(params)
+    while url:
+        j = json.loads(_get(url))
+        out += j.get("results") or []
+        url = j.get("next_url") and j["next_url"] + "&apiKey=" + params["apiKey"]
+    return out
+
+
+# ---- stocks ----
+
+def bars(tk, start="2019-01-01", end=None):
+    """Daily bars: open/high/low/close raw (option strikes are raw) + adj_close (split-adjusted, NOT
+    dividend-adjusted; indicators use it). Index = session date. Bars keyed by UTC date (recent Polygon
+    daily bars are stamped 02:00 UTC; NY conversion would shift them a day)."""
+    end = end or str(dt.date.today())
+
+    def build():
+        frames = []
+        for adj in ("false", "true"):
+            rows = _polygon(f"/v2/aggs/ticker/{tk}/range/1/day/{start}/{end}", adjusted=adj, limit=50000)
+            frames.append(pd.DataFrame(rows).assign(date=lambda d: pd.to_datetime(d["t"], unit="ms").dt.normalize())
+                          .set_index("date"))
+        raw, adj = frames
+        return pd.DataFrame({"open": raw["o"], "high": raw["h"], "low": raw["l"], "close": raw["c"],
+                             "volume": raw["v"], "adj_close": adj["c"], "adj_open": adj["o"],
+                             "adj_high": adj["h"], "adj_low": adj["l"]}).dropna(subset=["close"])
+    return _cached(f"bars/{tk}_{start}_{end}", build)
+
+
+def bars_5m(tk, day):
+    """Regular-session 5-minute bars (raw prices), index = bar START time in America/New_York."""
+    def build():
+        rows = _polygon(f"/v2/aggs/ticker/{tk}/range/5/minute/{day}/{day}", adjusted="false", limit=50000)
+        if not rows:
+            return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
+        df = pd.DataFrame(rows)
+        df.index = pd.to_datetime(df["t"], unit="ms", utc=True).dt.tz_convert("America/New_York")
+        df = df.rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
+        return df.between_time("09:30", "15:55")[["open", "high", "low", "close", "volume"]]
+    return _cached(f"bars5m/{tk}/{day}", build)
+
+
+def splits(tk):
+    return _cached(f"splits/{tk}", lambda: pd.DataFrame(
+        _polygon("/v3/reference/splits", ticker=tk, limit=1000), columns=["execution_date", "split_from", "split_to"]))
+
+
+def dividends(tk):
+    return _cached(f"dividends/{tk}", lambda: pd.DataFrame(
+        _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"]))
+
+
+def earnings(tk):
+    """[(report_date, 'BeforeMarket'|'AfterMarket'|None)] from EODHD Earnings::History."""
+    def build():
+        sym = tk.replace(".", "-") + ".US"
+        q = urllib.parse.urlencode({"api_token": os.environ["EODHD_API_KEY"], "fmt": "json", "filter": "Earnings::History"})
+        hist = json.loads(_get(f"https://eodhd.com/api/fundamentals/{sym}?{q}")) or {}
+        rows = [(e.get("reportDate"), e.get("beforeAfterMarket")) for e in hist.values() if e.get("reportDate")]
+        return pd.DataFrame(rows, columns=["report_date", "when"])
+    return _cached(f"earnings/{tk}", build)
+
+
+def fred(series):
+    """Daily FRED series (DTB3 in %, DEXCAUS in CAD per USD), forward-filled over holidays."""
+    def build():
+        df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
+        df.columns = ["date", "value"]
+        return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
+    return _cached(f"fred/{series}_{dt.date.today():%Y%m}", build).set_index("date")["value"].ffill()
+
+
+# ---- options (ThetaData) ----
+
+def _theta():
+    from thetadata import ThetaClient
+    return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
+
+
+def _chain_frame(pl_df):
+    df = pl_df.to_pandas()
+    df["right"] = df["right"].str[0].str.upper()
+    df["expiration"] = pd.to_datetime(df["expiration"])
+    return df
+
+
+def chain_eod(tk, year, max_dte=60):
+    """Every listed contract with DTE <= max_dte, one row per (session, contract): closing bid/ask,
+    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks)."""
+    def build():
+        c, out = _theta(), []
+        for m in range(1, 13):
+            s = dt.date(year, m, 1)
+            e = min((s + pd.offsets.MonthEnd(1)).date(), dt.date.today() - dt.timedelta(days=1))
+            if s > e:
+                break
+            try:
+                df = _chain_frame(c.option_history_eod(symbol=tk, expiration="*", max_dte=max_dte, start_date=s, end_date=e))
+            except Exception as x:                  # no data / before entitlement: leave the month empty
+                print(f"  chain_eod {tk} {s:%Y-%m}: {str(x)[:80]}")
+                continue
+            df["date"] = pd.to_datetime(df["created"]).dt.tz_localize(None).dt.normalize()
+            out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
+        return pd.concat(out, ignore_index=True) if out else pd.DataFrame(
+            columns=["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
+    return _cached(f"chain_eod/{tk}/{year}", build)
+
+
+def chain_5m(tk, day, expiration):
+    """Whole-chain NBBO at 5-minute marks for one expiration on one session (ThetaData bulk quote)."""
+    def build():
+        try:
+            df = _chain_frame(_theta().option_history_quote(
+                symbol=tk, expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
+                date=pd.Timestamp(day).date(), interval="5m"))
+        except Exception as x:
+            print(f"  chain_5m {tk} {day} {expiration}: {str(x)[:80]}")
+            return pd.DataFrame(columns=["timestamp", "expiration", "strike", "right", "bid", "ask"])
+        df["timestamp"] = pd.to_datetime(df["timestamp"])
+        return df[["timestamp", "expiration", "strike", "right", "bid", "ask", "bid_size", "ask_size"]]
+    return _cached(f"chain5m/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["fetch"])
+    ap.add_argument("--start", default="2020-01-01")
+    ap.add_argument("--tickers", default=",".join(UNIVERSE))
+    a = ap.parse_args()
+    fred("DTB3"); fred("DEXCAUS")
+    y0 = int(a.start[:4])
+    for tk in a.tickers.split(","):
+        b = bars(tk, start="2019-01-01")
+        splits(tk); dividends(tk)
+        if tk not in ("SPY", "QQQ"):
+            earnings(tk)
+        for y in range(y0, dt.date.today().year + 1):
+            n = len(chain_eod(tk, y))
+            print(f"{tk} {y}: {n} chain rows", flush=True)
+        print(f"{tk}: {len(b)} bars {b.index.min():%Y-%m-%d}..{b.index.max():%Y-%m-%d}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

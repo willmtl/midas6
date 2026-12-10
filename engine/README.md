@@ -1,0 +1,70 @@
+# Adaptive equity + options engine (research stage)
+
+Research-first implementation of the spec (§25 first deliverables). No live trading, IBKR execution,
+dashboard or tax export yet: those come after the research questions have answers.
+
+## Architecture
+
+```
+data.py        market-data service, every fetch cached as parquet under engine/.cache (gitignored)
+vol.py         Black-Scholes price/delta, implied vol (vectorized bisection), expected move, RV/EWMA/HAR-RV,
+               matched-bucket IV z-score (right x delta bucket x DTE bucket x 5-min slot, past sessions only)
+indicators.py  EMA/RSI/MACD/VWAP, lagged rolling beta, residual ("independent") Sortino, weighted Heikin Ashi,
+               SPY market regime (strong_bull..strong_bear, bearish precedence)
+events.py      earnings event-risk engine: phase per session, overrides every normal signal
+portfolio.py   ledger: cash, shares, short options, put collateral, assignment/expiry, dividends, splits,
+               interest, fees. Enforces: no naked calls, puts fully cash-secured, no leverage
+backtest.py    daily event loop on real closing bid/ask chains; variants A-J are flag sets on one Policy
+metrics.py     CAGR, max DD, Sharpe, Sortino, Calmar, beta/alpha, capture ratios, P&L attribution
+run.py         runs variants, writes reports/<tag>/REPORT.md + equity/ledger CSVs
+experiments/   strike_selection.py (Q6), iv_timing.py (Q3, intraday 5-min chains)
+tests/         payoffs, assignment, collateral, accounting, signals, earnings phases, contract selection
+```
+
+Timing contract (no look-ahead): signals use data up to session t's close; orders fill at session t+1's
+closing quote (options: bid to sell, ask to buy; stock: raw close). Expiries settle at the raw close.
+
+## Data providers
+
+| Need | Provider (key) | What we get | Limits found |
+|---|---|---|---|
+| Option chains, EOD | ThetaData VALUE (`THETADATA_API_KEY`) | every contract <= 60 DTE, closing bid/ask, volume | 2020-01 onward only; no vendor IV/greeks (Standard tier) |
+| Option quotes, intraday | ThetaData VALUE | whole-chain NBBO at 1m/5m per expiration (bulk `strike="*"`) | 2020+; one request per (ticker, day, expiry) |
+| Stock bars | Polygon (`POLYGON_API_KEY`) | daily raw + split-adjusted, 5-minute | `adjusted=true` is split-only (not dividends); OPRA option aggs only 2022-10+ |
+| Splits, dividends | Polygon reference | execution dates, ratios, ex-dates, amounts | |
+| Earnings dates | EODHD (`EODHD_API_KEY`) | report date + before/after market | timing missing for some reports (treated as after close) |
+| Rates, FX | FRED (no key) | DTB3 (cash interest, BS rate), DEXCAUS (CAD reporting) | |
+
+IV and delta are computed in-house from quote midpoints (European Black-Scholes on American options;
+see RESEARCH_LOG). Upgrading ThetaData to Standard would add pre-2020 history and vendor greeks.
+
+## Data schema (parquet cache)
+
+| File | Columns |
+|---|---|
+| `bars/<TK>_<start>_<end>` | index date; open, high, low, close, volume (raw); adj_open/high/low/close (split-adjusted) |
+| `bars5m/<TK>/<day>` | index bar start (NY tz); open, high, low, close, volume |
+| `chain_eod/<TK>/<year>` | date, expiration, strike, right (C/P), bid, ask, close, volume |
+| `chain5m/<TK>/<day>_<exp>` | timestamp (NY tz), expiration, strike, right, bid, ask, bid_size, ask_size |
+| `splits/<TK>`, `dividends/<TK>` | execution_date, split_from, split_to / ex_dividend_date, pay_date, cash_amount |
+| `earnings/<TK>` | report_date, when |
+| `fred/<SERIES>_<yyyymm>` | date, value |
+
+Ledger rows (portfolio.py): day, kind (buy/sell/fee/sell_P/sell_C/buyback_*/expire_*/assign_*/dividend/
+interest/split), tk, amount (cash delta), cash (balance after), plus qty, px, strike, exp, realized,
+stock_realized where relevant. Rolls are a buyback row + a sell row, never netted.
+
+## Running (inside the backend image)
+
+```
+deck-stack exec backend -- python -m unittest discover -s engine/tests -t .
+deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01          # hours: ~1.2M chain rows per ticker-year
+deck-stack exec backend -- python -m engine.run                                      # variants A-J -> engine/reports/main/
+deck-stack exec backend -- python -m engine.experiments.strike_selection
+deck-stack exec backend -- python -m engine.experiments.iv_timing --tickers SPY,AAPL,NVDA,MSFT
+```
+
+Variants: A buy-hold SPY, B buy-hold universe, C reversal + 30-day hold, D reversal + dynamic exit,
+E traditional wheel, F + market regime, G + stock momentum + earnings engine, H + daily IV z-score gate,
+I + regime-dynamic strikes, J full adaptive (stock entries, calls only when momentum fades, profit-taking,
+drawdown overlay). Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).

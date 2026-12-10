@@ -1,0 +1,46 @@
+"""Performance metrics and P&L attribution from an equity curve + ledger (spec §20)."""
+import numpy as np
+import pandas as pd
+
+ANN = 252
+
+
+def stats(equity, bench=None, rf=None):
+    """equity/bench: daily value series; rf: annual rate series (decimal) aligned to equity."""
+    r = equity.pct_change().dropna()
+    rf_d = (rf.reindex(r.index).fillna(0) / ANN) if rf is not None else 0.0
+    ex = r - rf_d
+    yrs = (equity.index[-1] - equity.index[0]).days / 365.25
+    cagr = (equity.iloc[-1] / equity.iloc[0]) ** (1 / yrs) - 1 if yrs > 0 else np.nan
+    dd = (equity / equity.cummax() - 1).min()
+    down = ex[ex < 0]
+    out = dict(cagr=cagr, total=equity.iloc[-1] / equity.iloc[0] - 1, vol=r.std() * np.sqrt(ANN), max_dd=dd,
+               sharpe=ex.mean() / ex.std() * np.sqrt(ANN) if ex.std() else np.nan,
+               sortino=ex.mean() / np.sqrt((down ** 2).sum() / len(ex)) * np.sqrt(ANN) if len(down) else np.nan,
+               calmar=cagr / -dd if dd < 0 else np.nan)
+    if bench is not None:
+        rb = bench.pct_change().reindex(r.index).dropna()
+        rr = r.reindex(rb.index)
+        beta = np.cov(rr, rb)[0, 1] / rb.var()
+        out.update(beta=beta, alpha=(rr.mean() - beta * rb.mean()) * ANN,
+                   up_capture=rr[rb > 0].mean() / rb[rb > 0].mean(),
+                   down_capture=rr[rb < 0].mean() / rb[rb < 0].mean())
+    return out
+
+
+def attribution(ledger, equity):
+    """Realized P&L by source, plus open (unrealized) remainder so the parts sum to total P&L."""
+    if ledger.empty:
+        return {}
+    L = ledger.reindex(columns=ledger.columns.union(["realized", "stock_realized"])).fillna(
+        {"realized": 0.0, "stock_realized": 0.0})
+    k = L["kind"]
+    opt = k.str.match(r"(buyback|expire|assign)_")
+    a = dict(stock=L.loc[k.isin(["sell", "liquidate"]), "realized"].sum() + L["stock_realized"].sum(),
+             puts=L.loc[opt & k.str.endswith("P"), "realized"].sum(),
+             calls=L.loc[opt & k.str.endswith("C"), "realized"].sum(),
+             dividends=L.loc[k == "dividend", "amount"].sum(),
+             interest=L.loc[k == "interest", "amount"].sum(),
+             costs=L.loc[k == "fee", "amount"].sum())
+    a["unrealized"] = (equity.iloc[-1] - equity.iloc[0]) - sum(a.values())
+    return a

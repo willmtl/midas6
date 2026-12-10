@@ -1,0 +1,399 @@
+"""Event-driven daily backtester on real ThetaData closing bid/ask chains.
+
+Timing (no look-ahead): every decision uses data up to session i's close; orders execute at session
+i+1's closing quote (stock at the raw close, options at the bid when selling / ask when buying).
+Expiries settle at the expiration session's raw close. Interest accrues on all cash at the 3-month
+T-bill rate; dividends are paid on ex-date to shares held at the prior close; ITM short calls are
+assigned early the session before an ex-date when their extrinsic value is below the dividend; open
+options are bought back the session before a split (rare: AAPL/NVDA/GOOGL/AMZN 2020-24)."""
+import bisect
+import dataclasses
+import math
+import numpy as np
+import pandas as pd
+from engine import data, indicators as ind, vol
+from engine.config import Config, TECH
+from engine.events import EventRisk, report_sessions
+from engine.portfolio import Portfolio, MULT
+
+
+# ---------------------------------------------------------------- market data per ticker
+
+class Ticker:
+    def __init__(self, tk, spy_adj, cfg, years):
+        self.tk = tk
+        b = data.bars(tk)
+        self.bars = b
+        self.close = b["close"]
+        a = b["adj_close"]
+        self.ind = ind.independent(a, spy_adj, cfg.stock).assign(
+            rsi=ind.rsi(a, cfg.stock.rsi_len), ema50=ind.ema(a, 50), ema200=ind.ema(a, 200), adj=a,
+            wha=ind.weighted_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_len))
+        dv = data.dividends(tk)
+        self.divs = {pd.Timestamp(d): float(x) for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"])}
+        sp = data.splits(tk)
+        self.splits = {pd.Timestamp(d): f_to / f_from for d, f_from, f_to in
+                       zip(sp["execution_date"], sp["split_from"], sp["split_to"])}
+        sessions = list(b.index)
+        self.events = None
+        if tk not in ("SPY", "QQQ"):
+            e = data.earnings(tk)
+            self.events = EventRisk(sessions, report_sessions(zip(e["report_date"], e["when"]),
+                                                              [s.date() for s in sessions]), cfg.earnings)
+        self.sidx = {d: i for i, d in enumerate(sessions)}
+        ch = pd.concat([data.chain_eod(tk, y) for y in years], ignore_index=True)
+        ch = ch[(ch.bid >= 0) & (ch.ask > 0) & (ch.ask >= ch.bid)]
+        self.chain = {d: g.reset_index(drop=True) for d, g in ch.groupby("date")}
+        self.iv_z = None
+        self._surf = {}
+
+    def quote(self, day, right, strike, exp):
+        g = self.chain.get(day)
+        if g is None:
+            return None
+        m = g[(g.right == right) & (g.strike == strike) & (g.expiration == exp)]
+        return None if m.empty else (float(m.bid.iloc[0]), float(m.ask.iloc[0]))
+
+    def surface(self, day, right, rate):
+        """Day's chain for one right with mid IV, delta, DTE (calendar) added (memoized: variants share it)."""
+        k = (day, right)
+        if k not in self._surf:
+            self._surf[k] = self._surface(day, right, rate)
+        return self._surf[k]
+
+    def _surface(self, day, right, rate):
+        g = self.chain.get(day)
+        S = self.close.get(day)
+        if g is None or S is None:
+            return None
+        g = g[g.right == right].copy()
+        if g.empty:
+            return None
+        T = ((g.expiration + pd.Timedelta(hours=16)) - (day + pd.Timedelta(hours=16))).dt.total_seconds() / vol.YEAR_SECONDS
+        g["T"], g["dte"] = T.to_numpy(), (g.expiration - day).dt.days
+        g = g[(g["T"] > 0) & (g.bid > 0)]
+        mid = (g.bid + g.ask) / 2
+        g["iv"] = vol.implied_vol(mid, S, g.strike, g["T"], right, rate)
+        g["delta"] = vol.bs_delta(S, g.strike, g["T"], g["iv"].fillna(0.3), right, rate)
+        g["spot"] = S
+        return g.dropna(subset=["iv"])
+
+
+def pick(surf, target_delta, dte, delta_range, costs, mode="delta", pct=None):
+    """Contract nearest the target delta (or strike nearest spot*(1 -/+ pct) in 'pct' mode, pct expected
+    moves in 'em' mode) in the
+    expiration closest to `dte` calendar days. Liquidity: spread <= max(abs, pct of mid)."""
+    if surf is None or surf.empty:
+        return None
+    exps = surf.dte.unique()
+    best = exps[np.argmin(np.abs(exps - dte))]
+    if abs(best - dte) > max(3, 0.5 * dte):
+        return None
+    g = surf[surf.dte == best]
+    mid = (g.bid + g.ask) / 2
+    g = g[(g.ask - g.bid) <= costs.max_spread_pct * mid + 0.05]           # same rule as Backtest._execute
+    if g.empty:
+        return None
+    if mode in ("pct", "em"):                     # em: pct = expected-move SDs, from the ATM IV (spec §13)
+        S, sign = g.spot.iloc[0], (-1 if g.right.iloc[0] == "P" else 1)
+        if mode == "em":
+            atm = g.iloc[(g.strike - S).abs().argmin()]
+            pct = pct * vol.expected_move(atm.iv, atm["T"])
+        row = g.iloc[(g.strike - S * (1 + sign * pct)).abs().argmin()]
+    else:
+        ad = g.delta.abs()
+        g = g[(ad >= delta_range[0]) & (ad <= delta_range[1])]
+        if g.empty:
+            return None
+        row = g.iloc[(g.delta.abs() - target_delta).abs().argmin()]
+    return row
+
+
+# ---------------------------------------------------------------- policy (variants A..J are flag sets)
+
+@dataclasses.dataclass(frozen=True)
+class Policy:
+    name: str
+    hold: str = None              # 'spy' | 'universe': buy-and-hold benchmarks
+    stock_entry: bool = False     # buy shares on bullish reversals
+    stock_exit: str = "fixed"     # 'fixed' (cfg.hold_days) | 'dynamic' | None (hold, wheel-managed)
+    puts: bool = False
+    calls: str = None             # 'always' | 'weak' (only when momentum weakens)
+    regime_gate: bool = False
+    momentum_gate: bool = False
+    iv_gate: float = None         # daily IV z-score threshold for selling
+    strike_mode: str = "delta"    # 'delta' | 'pct' | 'em' | 'dynamic'
+    pct_otm: float = 0.05         # 'pct': fraction OTM; 'em': expected-move SDs OTM
+    earnings: bool = False
+    profit_take: float = None
+    dd_overlay: bool = False
+    dte: int = 30
+    put_delta: float = 0.25
+    call_delta: float = 0.20
+    caps: bool = True             # spec §17 name/tech caps
+
+
+VARIANTS = {
+    "A": Policy("A buy-hold SPY", hold="spy", caps=False),
+    "B": Policy("B buy-hold universe", hold="universe", caps=False),
+    "C": Policy("C reversal, hold 30d", stock_entry=True, regime_gate=True),
+    "D": Policy("D reversal, dynamic exit", stock_entry=True, stock_exit="dynamic", regime_gate=True),
+    "E": Policy("E wheel", puts=True, calls="always", stock_exit=None),
+    "F": Policy("F wheel+regime", puts=True, calls="always", stock_exit=None, regime_gate=True),
+    "G": Policy("G wheel+regime+momentum", puts=True, calls="always", stock_exit=None, regime_gate=True,
+                momentum_gate=True, earnings=True),
+    "H": Policy("H G+daily IV z", puts=True, calls="always", stock_exit=None, regime_gate=True,
+                momentum_gate=True, earnings=True, iv_gate=1.5),
+    "I": Policy("I H+dynamic strike", puts=True, calls="always", stock_exit=None, regime_gate=True,
+                momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic"),
+    "J": Policy("J full adaptive", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True),
+}
+
+# spec §12/§13: delta and share coverage by regime for the 'dynamic' strike mode
+DYN_PUT = {"strong_bull": 0.30, "bull": 0.25, "sideways": 0.15}
+DYN_CALL = {"strong_bull": (0.15, 0.5), "bull": (0.20, 0.75), "sideways": (0.30, 1.0), "bear": (0.45, 1.0),
+            "strong_bear": (0.45, 1.0)}
+
+
+# ---------------------------------------------------------------- engine
+
+class Backtest:
+    def __init__(self, cfg=Config(), start="2020-01-02", end=None, universe=None):
+        self.cfg = cfg
+        self.universe = universe or cfg.universe
+        spy = data.bars("SPY")
+        self.sessions = [d for d in spy.index if d >= pd.Timestamp(start) and (end is None or d <= pd.Timestamp(end))]
+        years = range(self.sessions[0].year, self.sessions[-1].year + 1)
+        self.regime = ind.market_regime(spy["adj_close"])
+        self.spy_close = spy["adj_close"]
+        self.t = {tk: Ticker(tk, spy["adj_close"], cfg, years) for tk in self.universe}
+        rates = data.fred("DTB3") / 100
+        self.rate = rates.reindex(spy.index, method="ffill").fillna(0.0)
+        self.fx = data.fred("DEXCAUS").reindex(spy.index, method="ffill")
+        for t in self.t.values():
+            t.iv_z = self._daily_iv_z(t)
+
+    def _daily_iv_z(self, t):
+        """EOD IV of the ~25-delta put in the ~30-DTE expiry; z vs the previous 20 sessions."""
+        out = {}
+        for d in self.sessions:
+            row = pick(t.surface(d, "P", self.rate[d]), 0.25, 30, (0.15, 0.35), self.cfg.costs)
+            if row is not None:
+                out[d] = row.iv
+        s = pd.Series(out, dtype=float)
+        lb = self.cfg.iv.lookback_sessions
+        z = (s - s.shift(1).rolling(lb, self.cfg.iv.min_samples).mean()) / s.shift(1).rolling(lb, self.cfg.iv.min_samples).std()
+        return ind.ema(z, self.cfg.iv.smooth) if self.cfg.iv.smooth > 1 else z
+
+    # ---- helpers
+    def _spot(self, d):
+        return {tk: t.close.get(d, np.nan) for tk, t in self.t.items()}
+
+    def _ask(self, d):
+        def f(s):
+            q = self.t[s.tk].quote(d, s.right, s.strike, s.expiration)
+            return q[1] if q else None
+        return f
+
+    def run(self, pol):
+        cfg = self.cfg
+        P = Portfolio(cfg.capital, cfg.costs)
+        eq, gross, pending, held_since = {}, {}, [], {}
+        hwm, cool = cfg.capital, 0
+        prev = None
+        for i, d in enumerate(self.sessions):
+            spot = self._spot(d)
+            if prev is not None:
+                P.interest(d, self.rate[prev], (d - prev).days)
+            prev = d
+            for tk, t in self.t.items():                               # corporate actions at the open
+                if d in t.splits:
+                    P.split(d, tk, t.splits[d])
+                if d in t.divs:
+                    P.dividend(d, tk, t.divs[d])
+            for o in pending:                                          # yesterday's orders at today's close
+                self._execute(P, d, o, spot, held_since)
+            pending = []
+            P.expire(d, spot)
+            nxt = self.sessions[i + 1] if i + 1 < len(self.sessions) else None
+            for s in list(P.shorts):                                   # split / early assignment, decided at close
+                t = self.t[s.tk]
+                if nxt is not None and nxt in t.splits:
+                    q = t.quote(d, s.right, s.strike, s.expiration)
+                    P.buy_back(d, s, q[1] if q else max(0.0, (s.strike - spot[s.tk]) * (1 if s.right == "P" else -1)))
+                elif s.right == "C" and nxt in t.divs and spot[s.tk] > s.strike:
+                    q = t.quote(d, "C", s.strike, s.expiration)
+                    if q is None or q[1] - (spot[s.tk] - s.strike) < t.divs[nxt]:
+                        P.assign(d, s, spot[s.tk])
+            v = P.value(spot, self._ask(d))
+            eq[d] = v
+            gross[d] = sum(P.exposure(tk, spot[tk]) for tk in P.shares.keys() | {s.tk for s in P.shorts}) / v
+            hwm = max(hwm, v)
+            dd = v / hwm - 1
+            if pol.dd_overlay:
+                if cool > 0:
+                    cool -= 1
+                    if cool == 0:
+                        hwm = v                                        # resume from a fresh high-water mark
+                elif dd <= -cfg.risk.dd_suspend:
+                    pending = [("liquidate",)]
+                    cool = 21
+                    continue
+            if nxt is None:
+                break
+            pending = self._decide(pol, P, i, d, spot, v, dd if pol.dd_overlay else 0.0, cool, held_since)
+        led = pd.DataFrame(P.ledger)
+        e = pd.Series(eq)
+        return dict(policy=pol, equity=e, equity_cad=e * self.fx.reindex(e.index), gross=pd.Series(gross),
+                    ledger=led, portfolio=P)
+
+    # ---- order execution at d's close
+    def _execute(self, P, d, o, spot, held_since):
+        kind = o[0]
+        try:
+            if kind == "buy":
+                _, tk, n = o
+                if n > 0 and not math.isnan(spot[tk]):
+                    n = min(n, int((P.free_cash() - 10) / spot[tk]))
+                    if n > 0:
+                        P.buy(d, tk, n, spot[tk]); held_since.setdefault(tk, d)
+            elif kind == "sell":
+                _, tk, n = o
+                n = min(n, P.shares.get(tk, 0) - P.covered_shares(tk))
+                if n > 0:
+                    P.sell(d, tk, n, spot[tk])
+                if P.shares.get(tk, 0) == 0:
+                    held_since.pop(tk, None)
+            elif kind == "sell_opt":
+                _, tk, right, strike, exp, qty = o
+                q = self.t[tk].quote(d, right, strike, exp)
+                if q and q[0] > 0 and (q[1] - q[0]) <= self.cfg.costs.max_spread_pct * (q[0] + q[1]) / 2 + 0.05:
+                    if right == "P":
+                        qty = min(qty, int(P.free_cash() // (strike * MULT)))
+                    else:
+                        qty = min(qty, (P.shares.get(tk, 0) - P.covered_shares(tk)) // MULT)
+                    if qty > 0:
+                        P.sell_option(d, tk, right, strike, exp, qty, q[0])
+            elif kind == "buyback":
+                s = o[1]
+                if s in P.shorts:
+                    q = self.t[s.tk].quote(d, s.right, s.strike, s.expiration)
+                    if q:
+                        P.buy_back(d, s, q[1])
+            elif kind == "liquidate":
+                for s in list(P.shorts):
+                    q = self.t[s.tk].quote(d, s.right, s.strike, s.expiration)
+                    intrinsic = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
+                    P.buy_back(d, s, q[1] if q else intrinsic)
+                for tk, n in list(P.shares.items()):
+                    if n:
+                        P.sell(d, tk, n, spot[tk])
+                held_since.clear()
+        except ValueError:
+            pass                                                     # rule violation = order rejected, never forced
+
+    # ---- signals at d's close -> orders for the next session
+    def _decide(self, pol, P, i, d, spot, equity, dd, cool, held_since):
+        cfg, orders = self.cfg, []
+        reg = self.regime.get(d)
+        if pol.hold:
+            if i == 0:
+                names = ["SPY"] if pol.hold == "spy" else [tk for tk in self.t if not math.isnan(spot[tk])]
+                for tk in names:
+                    orders.append(("buy", tk, int(equity / len(names) * 0.995 / spot[tk])))
+            return orders
+        cap = cfg.regime.exposure.get(reg, 0.0) if pol.regime_gate else 1.0
+        no_new = cool > 0 or dd <= -cfg.risk.dd_pause
+        expo = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
+        tech = sum(P.exposure(tk, spot[tk]) for tk in self.t if tk in TECH and not math.isnan(spot[tk]))
+        reduce_half = dd <= -cfg.risk.dd_reduce
+        for tk, t in self.t.items():
+            S = spot[tk]
+            if math.isnan(S) or d not in t.ind.index:
+                continue
+            x, xp = t.ind.loc[d], t.ind.iloc[t.sidx[d] - 1]
+            si = t.sidx[d]
+            ev = t.events if (pol.earnings and t.events) else None
+            shares, free_sh = P.shares.get(tk, 0), P.shares.get(tk, 0) - P.covered_shares(tk)
+            my_shorts = [s for s in P.shorts if s.tk == tk]
+            ivz = t.iv_z.get(d, np.nan) if t.iv_z is not None else np.nan
+            mom_ok = x.isortino_sig >= xp.isortino_sig and x.rs_slope >= 0           # stable / improving
+            weak = x.isortino < x.isortino_sig or x.rsi < xp.rsi                     # momentum fading
+            bear_stock = x.isortino < 0 and x.adj < x.ema50
+            reversal = (xp.rsi <= 50 < x.rsi and x.isortino > 0 and x.isortino > xp.isortino
+                        and x.bmom > 0 and x.wha > 0)
+            target = equity * (cfg.risk.max_name if pol.caps else 1.0 / len(self.t))
+            room = min(target - P.exposure(tk, S), cap * equity - expo,
+                       (cfg.risk.max_tech * equity - tech) if (pol.caps and tk in TECH) else 1e18)
+
+            # profit taking on shorts (decided on today's ask)
+            if pol.profit_take:
+                for s in my_shorts:
+                    q = t.quote(d, s.right, s.strike, s.expiration)
+                    if q and (s.premium - q[1]) / s.premium >= pol.profit_take:
+                        orders.append(("buyback", s))
+
+            # stock exits
+            if shares:
+                exit_ = False
+                if pol.stock_exit == "fixed" and tk in held_since and (d - held_since[tk]).days >= cfg.hold_days:
+                    exit_ = True
+                elif pol.stock_exit == "dynamic" and (bear_stock or reg == "strong_bear"
+                                                      or (x.isortino < x.isortino_sig and x.rsi < 50)):
+                    exit_ = True
+                elif pol.momentum_gate and pol.stock_exit is None and bear_stock and reg in ("bear", "strong_bear"):
+                    exit_ = True                                                     # §16: both bearish -> reduce
+                if exit_ or reduce_half:
+                    for s in my_shorts:
+                        if s.right == "C":
+                            orders.append(("buyback", s))
+                    orders.append(("sell", tk, shares if exit_ else shares // 2))
+                    continue
+            if no_new:
+                continue
+
+            # direct stock purchase
+            if pol.stock_entry and not shares and not my_shorts and reversal and reg not in ("bear", "strong_bear") \
+                    and (ev is None or ev.allows(si, "buy_stock")) and room > S:
+                orders.append(("buy", tk, int(room / S)))
+                expo += room
+                continue
+
+            # sell puts
+            if pol.puts and not shares and not my_shorts and room > 0:
+                ok = True
+                if pol.regime_gate and reg in ("bear", "strong_bear", None):
+                    ok = False
+                if pol.momentum_gate and not mom_ok:
+                    ok = False
+                if pol.iv_gate is not None and not (ivz > pol.iv_gate):
+                    ok = False
+                if ok:
+                    delta = DYN_PUT.get(reg, 0.15) if pol.strike_mode == "dynamic" else pol.put_delta
+                    row = pick(t.surface(d, "P", self.rate[d]), delta, pol.dte, (delta - 0.07, delta + 0.07), cfg.costs,
+                               pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
+                    if row is not None and (ev is None or ev.allows(si, "sell_put", t.sidx.get(row.expiration, 10 ** 9))):
+                        qty = int(room // (row.strike * MULT))
+                        if qty > 0:
+                            orders.append(("sell_opt", tk, "P", row.strike, row.expiration, qty))
+                            expo += qty * row.strike * MULT
+
+            # covered calls
+            if pol.calls and free_sh >= MULT:
+                ok = pol.calls == "always" or (weak and not reversal)
+                if pol.iv_gate is not None and pol.calls == "weak" and not (ivz > pol.iv_gate):
+                    ok = False
+                if ok:
+                    delta, cover = DYN_CALL.get(reg, (0.20, 1.0)) if pol.strike_mode == "dynamic" else (pol.call_delta, 1.0)
+                    if pol.calls == "always":
+                        cover = 1.0
+                    n_contracts = int(shares * cover) // MULT - P.covered_shares(tk) // MULT
+                    rng = (delta - 0.07, delta + 0.07)
+                    row = pick(t.surface(d, "C", self.rate[d]), delta, pol.dte, rng, cfg.costs,
+                               pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
+                    if n_contracts > 0 and row is not None and \
+                            (ev is None or ev.allows(si, "sell_call", t.sidx.get(row.expiration, 10 ** 9))):
+                        orders.append(("sell_opt", tk, "C", row.strike, row.expiration, n_contracts))
+        return orders

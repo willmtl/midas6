@@ -25,3 +25,4 @@ frontend/build/
 
 # Frontend is a self-managed git repo (own .git) — versioned separately
 /frontend/
+engine/.cache/
