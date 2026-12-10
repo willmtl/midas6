@@ -137,7 +137,7 @@ def _theta():
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 
-NO_DATA = ("NOT_FOUND", "INVALID_ARGUMENT", "PERMISSION_DENIED")   # definitive: cache the gap
+NO_DATA = ("NOT_FOUND", "No data found", "INVALID_ARGUMENT", "PERMISSION_DENIED")   # definitive: cache the gap
 
 
 def _theta_call(fn, label):
