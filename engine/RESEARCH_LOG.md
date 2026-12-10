@@ -48,3 +48,11 @@ Every result here comes from a run of the code in this folder on real cached dat
 ## Entries
 
 (appended below by date as runs complete)
+
+### 2026-12-10: full 34-name run, A / J / K (`reports/rank/`)
+
+2020-03-02..2026-12-09, 1M USD. A buy-hold SPY: CAGR 14.7%, max DD -27.4%, Sharpe 0.67. J full adaptive: CAGR 6.4%,
+max DD -6.6%, Sharpe 0.66, beta 0.12, average gross exposure 25%, 29% of days all cash; 238k of J's 520k total P&L
+is T-bill interest on idle cash (stock 209k, puts 67k, calls -26k). K (J + separate per-strategy top-10 rankings):
+CAGR 5.3%, Sharpe 0.49; rankings cut stock P&L to 107k and barely changed puts (71k). Rankings as built do not help.
+ThetaData greeks/IV endpoints need a STANDARD subscription (PERMISSION_DENIED on VALUE); IV stays our Black-Scholes.
