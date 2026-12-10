@@ -28,6 +28,11 @@ Every result here comes from a run of the code in this folder on real cached dat
   The intraday matched-bucket z-score is used in the Q3 experiment, which samples sessions, so its
   "previous 20" are the previous 20 sampled sessions.
 
+- Ticker renames: both vendors key history by the symbol of the day. `data.RENAMES` maps META to FB before
+  2022-06-09; ticker `META` before that date is an unrelated Roundhill ETF (strikes near 15).
+- Transient ThetaData errors (UNAUTHENTICATED when a second client logs in with the same key) are retried
+  with a fresh login and never cached as empty months.
+
 ## Entries
 
 (appended below by date as runs complete)

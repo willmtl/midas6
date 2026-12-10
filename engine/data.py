@@ -14,6 +14,20 @@ from engine.config import UNIVERSE
 
 ROOT = Path(os.environ.get("ENGINE_DATA", Path(__file__).parent / ".cache"))
 UA = {"User-Agent": "rotation-engine/1.0"}
+# Ticker changes: before the date the company traded under the old symbol, and both vendors key history by
+# the symbol of the day ("META" before 2022-06-09 is an unrelated ETF with strikes near 15).
+RENAMES = {"META": ("FB", "2022-06-09")}
+
+
+def _segments(tk, start, end):
+    """[(symbol, start, end)] covering start..end (ISO dates) with the symbol in use on each day."""
+    old = RENAMES.get(tk)
+    if not old or str(end) < old[1]:
+        return [(old[0] if old else tk, str(start), str(end))]
+    if str(start) >= old[1]:
+        return [(tk, str(start), str(end))]
+    cut = pd.Timestamp(old[1])
+    return [(old[0], str(start), str((cut - pd.Timedelta(days=1)).date())), (tk, old[1], str(end))]
 
 
 def _get(url, timeout=60, tries=4):
@@ -58,7 +72,8 @@ def bars(tk, start="2019-01-01", end=None):
     def build():
         frames = []
         for adj in ("false", "true"):
-            rows = _polygon(f"/v2/aggs/ticker/{tk}/range/1/day/{start}/{end}", adjusted=adj, limit=50000)
+            rows = [r for sym, a, b in _segments(tk, start, end)
+                    for r in _polygon(f"/v2/aggs/ticker/{sym}/range/1/day/{a}/{b}", adjusted=adj, limit=50000)]
             frames.append(pd.DataFrame(rows).assign(date=lambda d: pd.to_datetime(d["t"], unit="ms").dt.normalize())
                           .set_index("date"))
         raw, adj = frames
@@ -71,7 +86,8 @@ def bars(tk, start="2019-01-01", end=None):
 def bars_5m(tk, day):
     """Regular-session 5-minute bars (raw prices), index = bar START time in America/New_York."""
     def build():
-        rows = _polygon(f"/v2/aggs/ticker/{tk}/range/5/minute/{day}/{day}", adjusted="false", limit=50000)
+        sym = _segments(tk, day, day)[0][0]
+        rows = _polygon(f"/v2/aggs/ticker/{sym}/range/5/minute/{day}/{day}", adjusted="false", limit=50000)
         if not rows:
             return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
         df = pd.DataFrame(rows)
@@ -135,16 +151,30 @@ def chain_eod(tk, year, max_dte=60):
             e = min((s + pd.offsets.MonthEnd(1)).date(), dt.date.today() - dt.timedelta(days=1))
             if s > e:
                 break
-            try:
-                df = _chain_frame(c.option_history_eod(symbol=tk, expiration="*", max_dte=max_dte, start_date=s, end_date=e))
-            except Exception as x:                  # no data / before entitlement: leave the month empty
-                print(f"  chain_eod {tk} {s:%Y-%m}: {str(x)[:80]}")
-                continue
-            df["date"] = pd.to_datetime(df["created"]).dt.tz_localize(None).dt.normalize()
-            out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
+            for sym, a, b in _segments(tk, s, e):
+                for attempt in range(6):
+                    try:
+                        df = _chain_frame(c.option_history_eod(symbol=sym, expiration="*", max_dte=max_dte,
+                                                               start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b)))
+                        break
+                    except Exception as x:
+                        if "UNAUTHENTICATED" not in str(x) and "UNAVAILABLE" not in str(x):
+                            df = None               # no data / before entitlement: leave the month empty
+                            print(f"  chain_eod {sym} {a}: {str(x)[:80]}")
+                            break
+                        if attempt == 5:            # transient (concurrent session on the key): never cache a gap
+                            raise
+                        time.sleep(10 * (attempt + 1))
+                        c = _theta()                # new login takes the session back
+                if df is None:
+                    continue
+                df["date"] = pd.to_datetime(df["created"]).dt.tz_localize(None).dt.normalize()
+                out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
         return pd.concat(out, ignore_index=True) if out else pd.DataFrame(
             columns=["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    return _cached(f"chain_eod/{tk}/{year}", build)
+    df = _cached(f"chain_eod/{tk}/{year}", build)
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
+                      "bid": float, "ask": float})              # empty years are stored with object columns
 
 
 def chain_5m(tk, day, expiration):
@@ -152,7 +182,7 @@ def chain_5m(tk, day, expiration):
     def build():
         try:
             df = _chain_frame(_theta().option_history_quote(
-                symbol=tk, expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
+                symbol=_segments(tk, pd.Timestamp(day).date(), pd.Timestamp(day).date())[0][0], expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
                 date=pd.Timestamp(day).date(), interval="5m"))
         except Exception as x:
             print(f"  chain_5m {tk} {day} {expiration}: {str(x)[:80]}")

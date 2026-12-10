@@ -26,5 +26,17 @@ class PickTest(unittest.TestCase):
         self.assertEqual(pick(surf().assign(T=28 / 365), 0, 30, (0, 1), Costs(), "em", 1.0).strike, 90.0)
 
 
+
+
+class TestRenames(unittest.TestCase):
+    def test_meta_before_rename_is_fb(self):
+        from engine.data import _segments
+        self.assertEqual(_segments("META", "2021-01-01", "2021-12-31"), [("FB", "2021-01-01", "2021-12-31")])
+        self.assertEqual(_segments("META", "2022-06-01", "2022-06-30"),
+                         [("FB", "2022-06-01", "2022-06-08"), ("META", "2022-06-09", "2022-06-30")])
+        self.assertEqual(_segments("META", "2023-01-01", "2023-01-31"), [("META", "2023-01-01", "2023-01-31")])
+        self.assertEqual(_segments("SPY", "2021-01-01", "2021-01-31"), [("SPY", "2021-01-01", "2021-01-31")])
+
+
 if __name__ == "__main__":
     unittest.main()

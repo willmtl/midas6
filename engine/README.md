@@ -32,6 +32,7 @@ closing quote (options: bid to sell, ask to buy; stock: raw close). Expiries set
 | Option quotes, intraday | ThetaData VALUE | whole-chain NBBO at 1m/5m per expiration (bulk `strike="*"`) | 2020+; one request per (ticker, day, expiry) |
 | Stock bars | Polygon (`POLYGON_API_KEY`) | daily raw + split-adjusted, 5-minute | `adjusted=true` is split-only (not dividends); OPRA option aggs only 2022-10+ |
 | Splits, dividends | Polygon reference | execution dates, ratios, ex-dates, amounts | |
+| Renamed tickers | `data.RENAMES` | META before 2022-06-09 fetched as FB from both vendors | add any new rename here |
 | Earnings dates | EODHD (`EODHD_API_KEY`) | report date + before/after market | timing missing for some reports (treated as after close) |
 | Rates, FX | FRED (no key) | DTB3 (cash interest, BS rate), DEXCAUS (CAD reporting) | |
 
@@ -58,7 +59,7 @@ stock_realized where relevant. Rolls are a buyback row + a sell row, never nette
 
 ```
 deck-stack exec backend -- python -m unittest discover -s engine/tests -t .
-deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01          # hours: ~1.2M chain rows per ticker-year
+deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01          # hours: ~1.2M chain rows per ticker-year; one process at a time (one ThetaData session per key)
 deck-stack exec backend -- python -m engine.run                                      # variants A-J -> engine/reports/main/
 deck-stack exec backend -- python -m engine.experiments.strike_selection
 deck-stack exec backend -- python -m engine.experiments.iv_timing --tickers SPY,AAPL,NVDA,MSFT
