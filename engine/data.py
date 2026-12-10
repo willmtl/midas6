@@ -114,6 +114,7 @@ def earnings(tk):
         sym = tk.replace(".", "-") + ".US"
         q = urllib.parse.urlencode({"api_token": os.environ["EODHD_API_KEY"], "fmt": "json", "filter": "Earnings::History"})
         hist = json.loads(_get(f"https://eodhd.com/api/fundamentals/{sym}?{q}")) or {}
+        hist = hist if isinstance(hist, dict) else {}                  # ETFs: EODHD answers with a string
         rows = [(e.get("reportDate"), e.get("beforeAfterMarket"), e.get("epsActual"), e.get("epsEstimate"),
                  e.get("surprisePercent")) for e in hist.values() if e.get("reportDate")]
         return pd.DataFrame(rows, columns=["report_date", "when", "eps_actual", "eps_estimate", "surprise_pct"])

@@ -43,6 +43,15 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class SafePickTest(unittest.TestCase):
+    def test_distance_and_support(self):
+        s = surf()                                          # strikes 90..105, spot 100
+        row = pick(s, 0.25, 30, (0.0, 1.0), Costs(), "safe", 0.03)
+        self.assertLessEqual(row.strike, 97.0)
+        row = pick(s, 0.25, 30, (0.0, 1.0), Costs(), "safe", 0.03, support=92.0)
+        self.assertEqual(row.strike, 90.0)                  # below support when such a strike exists
+
+
 class RankTest(unittest.TestCase):
     def test_separate_rankings(self):
         d0, d1 = pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")

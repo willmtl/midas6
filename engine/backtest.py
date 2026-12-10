@@ -79,9 +79,9 @@ class Ticker:
         return g.dropna(subset=["iv"])
 
 
-def pick(surf, target_delta, dte, delta_range, costs, mode="delta", pct=None):
+def pick(surf, target_delta, dte, delta_range, costs, mode="delta", pct=None, support=None):
     """Contract nearest the target delta (or strike nearest spot*(1 -/+ pct) in 'pct' mode, pct expected
-    moves in 'em' mode) in the
+    moves in 'em' mode; 'safe' = delta with the strike >= pct below spot and below `support` when possible) in the
     expiration closest to `dte` calendar days. Liquidity: spread <= max(abs, pct of mid)."""
     if surf is None or surf.empty:
         return None
@@ -103,6 +103,10 @@ def pick(surf, target_delta, dte, delta_range, costs, mode="delta", pct=None):
     else:
         ad = g.delta.abs()
         g = g[(ad >= delta_range[0]) & (ad <= delta_range[1])]
+        if mode == "safe":
+            g = g[g.strike <= g.spot * (1 - pct)]
+            if support is not None and (g.strike <= support).any():
+                g = g[g.strike <= support]
         if g.empty:
             return None
         row = g.iloc[(g.delta.abs() - target_delta).abs().argmin()]
@@ -132,6 +136,7 @@ class Policy:
     put_delta: float = 0.25
     call_delta: float = 0.20
     caps: bool = True             # spec §17 name/sector caps
+    regime_table: bool = False    # REGIME_TABLE: per-regime put delta/distance/support, DTE, take-profit, exposure
     rank_n: int = None            # new entries only in each strategy's own top-n of the day (see _rank)
 
 
@@ -154,6 +159,9 @@ VARIANTS = {
     "K": Policy("K J+strategy rankings", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True, rank_n=10),
+    "L": Policy("L K+regime table", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True),
 }
 
 # Module 27 earnings handling (experiments run on top of a base policy):
@@ -172,6 +180,11 @@ def stress(P, tk, S, shock):
 
 # spec §12/§13: delta and share coverage by regime for the 'dynamic' strike mode
 DYN_PUT = {"strong_bull": 0.30, "bull": 0.25, "sideways": 0.15}
+# Proposed starting parameters per regime, not optimized: put |delta|, min distance below spot, DTE (puts and
+# calls), take-profit share of premium, max exposure (cash = the rest). Bear puts allowed but far OTM.
+REGIME_TABLE = {"strong_bull": (0.30, 0.03, 30, 0.60, 0.85), "bull": (0.25, 0.04, 30, 0.60, 0.80),
+                "sideways": (0.20, 0.05, 21, 0.50, 0.60), "bear": (0.12, 0.08, 14, 0.50, 0.30),
+                "strong_bear": (0.12, 0.10, 14, 0.50, 0.20)}
 DYN_CALL = {"strong_bull": (0.15, 0.5), "bull": (0.20, 0.75), "sideways": (0.30, 1.0), "bear": (0.45, 1.0),
             "strong_bear": (0.45, 1.0)}
 
@@ -367,6 +380,10 @@ class Backtest:
                     orders.append(("buy", tk, int(equity / len(names) * 0.995 / spot[tk])))
             return orders
         cap = cfg.regime.exposure.get(reg, 0.0) if pol.regime_gate else 1.0
+        rt = REGIME_TABLE.get(reg) if pol.regime_table else None
+        if rt:
+            cap = rt[4]
+        dte, take = (rt[2], rt[3]) if rt else (pol.dte, pol.profit_take)
         no_new = cool > 0 or dd <= -cfg.risk.dd_pause
         expo = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
         sector, event_used = {}, 0.0                                      # event_used: today's budget-mode put sales
@@ -404,10 +421,10 @@ class Backtest:
                        (cfg.risk.max_sector * equity - sector.get(SECTOR[tk], 0.0)) if pol.caps else 1e18)
 
             # profit taking on shorts (decided on today's ask)
-            if pol.profit_take:
+            if take:
                 for s in my_shorts:
                     q = t.quote(d, s.right, s.strike, s.expiration)
-                    if q and (s.premium - q[1]) / s.premium >= pol.profit_take:
+                    if q and (s.premium - q[1]) / s.premium >= take:
                         orders.append(("buyback", s))
 
             # Module 27: act at the close two sessions before the report so orders fill on the last pre-news close
@@ -448,7 +465,8 @@ class Backtest:
                 continue
 
             # direct stock purchase
-            if pol.stock_entry and not shares and not my_shorts and reversal and reg not in ("bear", "strong_bear") \
+            if pol.stock_entry and not shares and not my_shorts and reversal \
+                    and (reg not in ("bear", "strong_bear") or (rt and reg == "bear" and x.adj > x.ema50 and x.rs_slope > 0)) \
                     and ev_ok("buy_stock") and room > S and (top is None or tk in top["stock"]):
                 orders.append(("buy", tk, int(room / S)))
                 expo += room
@@ -458,7 +476,7 @@ class Backtest:
             # sell puts
             if pol.puts and not shares and not my_shorts and room > 0:
                 ok = top is None or tk in top["put"]
-                if pol.regime_gate and reg in ("bear", "strong_bear", None):
+                if pol.regime_gate and (reg is None or (reg in ("bear", "strong_bear") and not rt)):
                     ok = False
                 if pol.momentum_gate and not mom_ok:
                     ok = False
@@ -466,8 +484,12 @@ class Backtest:
                     ok = False
                 if ok:
                     delta = DYN_PUT.get(reg, 0.15) if pol.strike_mode == "dynamic" else pol.put_delta
-                    row = pick(t.surface(d, "P", self.rate[d]), delta, pol.dte, (delta - 0.07, delta + 0.07), cfg.costs,
-                               pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
+                    if rt:                     # shortcut: support = 20-session low of raw closes; a split inside skews it
+                        row = pick(t.surface(d, "P", self.rate[d]), rt[0], dte, (rt[0] - 0.07, rt[0] + 0.07), cfg.costs,
+                                   "safe", rt[1], t.close.iloc[max(0, si - 20):si + 1].min())
+                    else:
+                        row = pick(t.surface(d, "P", self.rate[d]), delta, dte, (delta - 0.07, delta + 0.07), cfg.costs,
+                                   pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
                     exp_s = t.sidx.get(row.expiration, 10 ** 9) if row is not None else None
                     if row is not None and ev_ok("sell_put", exp_s):
                         qty = int(room // (row.strike * MULT))
@@ -496,7 +518,7 @@ class Backtest:
                         cover = 1.0
                     n_contracts = int(shares * cover) // MULT - P.covered_shares(tk) // MULT
                     rng = (delta - 0.07, delta + 0.07)
-                    row = pick(t.surface(d, "C", self.rate[d]), delta, pol.dte, rng, cfg.costs,
+                    row = pick(t.surface(d, "C", self.rate[d]), delta, dte, rng, cfg.costs,
                                pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
                     if n_contracts > 0 and row is not None and \
                             ev_ok("sell_call", t.sidx.get(row.expiration, 10 ** 9)):
