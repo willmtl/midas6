@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from engine import vol, indicators as ind
 from engine.config import Earnings, Stock
-from engine.events import EventRisk, report_sessions, OBSERVE, NO_NEW, REVERSAL_ONLY, EXPIRE_BEFORE, NORMAL
+from engine.events import EventRisk, report_sessions, implied_event_move, OBSERVE, NO_NEW, REVERSAL_ONLY, EXPIRE_BEFORE, NORMAL
 
 
 class VolTest(unittest.TestCase):
@@ -96,6 +96,47 @@ class ReviewFixTest(unittest.TestCase):
         stale = (df.dbucket == 2) & (df.session == 190)
         self.assertTrue(z[stale].isna().all())                  # its last 20 sessions hold no observations
         self.assertTrue(z[(df.dbucket == 1) & (df.session == 190)].notna().all())
+
+
+
+class Module27Test(unittest.TestCase):
+    def test_moves_stats_and_shock_use_only_known_reports(self):
+        sessions = list(pd.bdate_range("2024-01-01", periods=60).date)
+        close = np.full(60, 100.0)
+        for i, m in zip((10, 20, 30, 40, 50), (0.05, -0.20, 0.10, -0.04, 0.30)):
+            close[i:] *= 1 + m
+        er = EventRisk(sessions, [10, 20, 30, 40, 50], Earnings(), close)
+        self.assertAlmostEqual(er.moves[20], -0.20)
+        self.assertTrue(math.isnan(er.move_stats(35)[0]))         # 3 reports known < min 4
+        med, p90, dn = er.move_stats(45)
+        self.assertAlmostEqual(med, 0.075)
+        self.assertLess(dn, -0.15)
+        self.assertAlmostEqual(er.shock(45), -dn)                # p95 downside beyond the 10% floor
+        self.assertAlmostEqual(er.shock(5), 0.10)                # no history: floor
+        self.assertTrue(er.spans(18, 20) and not er.spans(18, 19) and not er.spans(20, 25))
+
+    def test_implied_event_move(self):
+        day, rep = pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")
+        S, r = 100.0, 0.0
+        rows = []
+        for exp, iv in ((pd.Timestamp("2024-01-05"), 0.80), (pd.Timestamp("2024-01-12"), 0.45)):
+            T = (exp - day).days * 86400 / vol.YEAR_SECONDS
+            for right in "CP":
+                px = float(vol.bs_price(S, 100.0, T, iv, right, r))
+                rows.append(dict(expiration=exp, strike=100.0, right=right, bid=px, ask=px))
+        straddle, ev = implied_event_move(pd.DataFrame(rows), S, day, rep, r)
+        t1, t2 = 3 * 86400 / vol.YEAR_SECONDS, 10 * 86400 / vol.YEAR_SECONDS
+        self.assertAlmostEqual(ev, math.sqrt((0.8 ** 2 - 0.45 ** 2) * t1 * t2 / (t2 - t1)), places=3)
+        self.assertGreater(straddle, 0.05)
+
+    def test_stress_counts_shares_and_put_assignment(self):
+        from engine.backtest import stress
+        from engine.portfolio import Portfolio
+        from engine.config import Costs
+        P = Portfolio(1e6, Costs())
+        P.buy(pd.Timestamp("2024-01-02"), "X", 100, 50.0)
+        P.sell_option(pd.Timestamp("2024-01-02"), "X", "P", 48.0, pd.Timestamp("2024-02-02"), 2, 1.0)
+        self.assertAlmostEqual(stress(P, "X", 50.0, 0.2), 100 * 50 * 0.2 + 2 * 100 * (48 - 40))
 
 
 if __name__ == "__main__":

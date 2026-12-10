@@ -72,6 +72,9 @@ class Earnings:
     no_new_from: int = -4                   # -4..0: no new positions exposed to earnings
     observe_until: int = 0                  # report session (0) and first session after: no trades
     reversal_until: int = 3                 # 1..3: only confirmed directional reversals (stock buys)
+    event_budget: float = 0.0075            # Module 27: stressed loss per event, fraction of equity
+    combined_budget: float = 0.02           # all reports within the next 30 sessions
+    min_shock: float = 0.10                 # stress move floor (else the name's p95 historical downside)
     # >= reversal_until: normal strategy
 
 

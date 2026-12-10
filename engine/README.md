@@ -11,13 +11,15 @@ vol.py         Black-Scholes price/delta, implied vol (vectorized bisection), ex
                matched-bucket IV z-score (right x delta bucket x DTE bucket x 5-min slot, past sessions only)
 indicators.py  EMA/RSI/MACD/VWAP, lagged rolling beta, residual ("independent") Sortino, weighted Heikin Ashi,
                SPY market regime (strong_bull..strong_bear, bearish precedence)
-events.py      earnings event-risk engine: phase per session, overrides every normal signal
+events.py      earnings event-risk engine: phase per session, overrides every normal signal; historical report
+               moves (median/p90/p95 downside, point in time), stress shock, straddle and two-expiry event move
 portfolio.py   ledger: cash, shares, short options, put collateral, assignment/expiry, dividends, splits,
                interest, fees. Enforces: no naked calls, puts fully cash-secured, no leverage
 backtest.py    daily event loop on real closing bid/ask chains; variants A-J are flag sets on one Policy
 metrics.py     CAGR, max DD, Sharpe, Sortino, Calmar, beta/alpha, capture ratios, P&L attribution
 run.py         runs variants, writes reports/<tag>/REPORT.md + equity/ledger CSVs
-experiments/   strike_selection.py (Q6), iv_timing.py (Q3, intraday 5-min chains)
+experiments/   strike_selection.py (Q6), iv_timing.py (Q3, intraday 5-min chains), earnings.py (Module 27
+               A-H earnings handling), post_earnings.py (Module 27 event study: stock vs CSP vs covered call)
 tests/         payoffs, assignment, collateral, accounting, signals, earnings phases, contract selection
 ```
 
@@ -48,7 +50,7 @@ see RESEARCH_LOG). Upgrading ThetaData to Standard would add pre-2020 history an
 | `chain_eod/<TK>/<year>` | date, expiration, strike, right (C/P), bid, ask, close, volume |
 | `chain5m/<TK>/<day>_<exp>` | timestamp (NY tz), expiration, strike, right, bid, ask, bid_size, ask_size |
 | `splits/<TK>`, `dividends/<TK>` | execution_date, split_from, split_to / ex_dividend_date, pay_date, cash_amount |
-| `earnings/<TK>` | report_date, when |
+| `earnings/<TK>_eps_<yyyymm>` | report_date, when, eps_actual, eps_estimate, surprise_pct |
 | `fred/<SERIES>_<yyyymm>` | date, value |
 
 Ledger rows (portfolio.py): day, kind (buy/sell/fee/sell_P/sell_C/buyback_*/expire_*/assign_*/dividend/
@@ -63,6 +65,8 @@ deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01       
 deck-stack exec backend -- python -m engine.run                                      # variants A-J -> engine/reports/main/
 deck-stack exec backend -- python -m engine.experiments.strike_selection
 deck-stack exec backend -- python -m engine.experiments.iv_timing --tickers SPY,AAPL,NVDA,MSFT
+deck-stack exec backend -- python -m engine.experiments.earnings
+deck-stack exec backend -- python -m engine.experiments.post_earnings
 ```
 
 Variants: A buy-hold SPY, B buy-hold universe, C reversal + 30-day hold, D reversal + dynamic exit,

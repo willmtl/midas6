@@ -3,7 +3,7 @@ Sources (see README "Data providers"):
 - ThetaData VALUE  : option EOD chains with closing bid/ask (2020-01+), option NBBO quotes at 1m/5m (2020+).
                      No vendor IV/greeks on this tier -> engine.vol computes them from quote midpoints.
 - Polygon          : stock daily bars (raw + split-adjusted), 5m stock bars, splits, dividends.
-- EODHD            : earnings report dates with before/after-market flag.
+- EODHD            : earnings report dates with before/after-market flag, EPS actual/estimate.
 - FRED (no key)    : 3M T-bill (DTB3) for cash interest / BS rate, USD/CAD (DEXCAUS).
 Run inside the backend image:  deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01"""
 import os, io, json, time, argparse, datetime as dt, urllib.request, urllib.parse
@@ -108,14 +108,16 @@ def dividends(tk):
 
 
 def earnings(tk):
-    """[(report_date, 'BeforeMarket'|'AfterMarket'|None)] from EODHD Earnings::History."""
+    """report_date, when ('BeforeMarket'|'AfterMarket'|None), eps_actual, eps_estimate, surprise_pct from EODHD
+    Earnings::History (the estimate is as EODHD stores it today; not verified point-in-time)."""
     def build():
         sym = tk.replace(".", "-") + ".US"
         q = urllib.parse.urlencode({"api_token": os.environ["EODHD_API_KEY"], "fmt": "json", "filter": "Earnings::History"})
         hist = json.loads(_get(f"https://eodhd.com/api/fundamentals/{sym}?{q}")) or {}
-        rows = [(e.get("reportDate"), e.get("beforeAfterMarket")) for e in hist.values() if e.get("reportDate")]
-        return pd.DataFrame(rows, columns=["report_date", "when"])
-    return _cached(f"earnings/{tk}_{dt.date.today():%Y%m}", build)
+        rows = [(e.get("reportDate"), e.get("beforeAfterMarket"), e.get("epsActual"), e.get("epsEstimate"),
+                 e.get("surprisePercent")) for e in hist.values() if e.get("reportDate")]
+        return pd.DataFrame(rows, columns=["report_date", "when", "eps_actual", "eps_estimate", "surprise_pct"])
+    return _cached(f"earnings/{tk}_eps_{dt.date.today():%Y%m}", build)
 
 
 def fred(series):

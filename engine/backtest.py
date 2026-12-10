@@ -39,7 +39,7 @@ class Ticker:
         if tk not in ("SPY", "QQQ"):
             e = data.earnings(tk)
             self.events = EventRisk(sessions, report_sessions(zip(e["report_date"], e["when"]),
-                                                              [s.date() for s in sessions]), cfg.earnings)
+                                                              [s.date() for s in sessions]), cfg.earnings, a)
         self.sidx = {d: i for i, d in enumerate(sessions)}
         ch = pd.concat([data.chain_eod(tk, y) for y in years], ignore_index=True)
         ch = ch[(ch.bid >= 0) & (ch.ask > 0) & (ch.ask >= ch.bid)]
@@ -124,7 +124,8 @@ class Policy:
     iv_gate: float = None         # daily IV z-score threshold for selling
     strike_mode: str = "delta"    # 'delta' | 'pct' | 'em' | 'dynamic'
     pct_otm: float = 0.05         # 'pct': fraction OTM; 'em': expected-move SDs OTM
-    earnings: bool = False
+    earnings: bool = False        # addendum phases
+    earn_mode: str = None         # Module 27: 'block' | 'exit' | 'half' | 'budget' | 'after' (see EARN_MODES)
     profit_take: float = None
     dd_overlay: bool = False
     dte: int = 30
@@ -150,6 +151,20 @@ VARIANTS = {
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True),
 }
+
+# Module 27 earnings handling (experiments run on top of a base policy):
+#   block  = no option open across a report;  exit = also sell stock and buy back options the session before;
+#   half   = block + sell 50% of the stock before;  budget = options may span, size so the stressed loss is
+#   <= event_budget per report and combined_budget overall (stock trimmed before);  after = block + new
+#   positions only 1-3 sessions after a report.
+EARN_MODES = ("block", "exit", "half", "budget", "after")
+
+
+def stress(P, tk, S, shock):
+    """Loss if tk drops by `shock`: shares plus short puts at assignment (short calls ignored)."""
+    return P.shares.get(tk, 0) * S * shock + sum(s.qty * MULT * max(0.0, s.strike - S * (1 - shock))
+                                                 for s in P.shorts if s.tk == tk and s.right == "P")
+
 
 # spec §12/§13: delta and share coverage by regime for the 'dynamic' strike mode
 DYN_PUT = {"strong_bull": 0.30, "bull": 0.25, "sideways": 0.15}
@@ -177,14 +192,16 @@ class Backtest:
 
     def _daily_iv_z(self, t):
         """EOD IV of the ~25-delta put in the ~30-DTE expiry; z vs the previous 20 sessions."""
-        out = {}
+        out, base = {}, {}
         for d in self.sessions:
             row = pick(t.surface(d, "P", self.rate[d]), 0.25, 30, (0.15, 0.35), self.cfg.costs)
             if row is not None:
                 out[d] = row.iv
-        s = pd.Series(out, dtype=float)
-        lb = self.cfg.iv.lookback_sessions
-        z = (s - s.shift(1).rolling(lb, self.cfg.iv.min_samples).mean()) / s.shift(1).rolling(lb, self.cfg.iv.min_samples).std()
+                span = t.events is not None and t.events.spans(t.sidx[d], t.sidx.get(row.expiration, 10 ** 9))
+                base[d] = np.nan if span else row.iv               # rule 9: baseline excludes event IV
+        s, b = pd.Series(out, dtype=float), pd.Series(base, dtype=float)
+        lb, ms = self.cfg.iv.lookback_sessions, self.cfg.iv.min_samples
+        z = (s - b.shift(1).rolling(lb, ms).mean()) / b.shift(1).rolling(lb, ms).std()
         return ind.ema(z, self.cfg.iv.smooth) if self.cfg.iv.smooth > 1 else z
 
     # ---- helpers
@@ -200,7 +217,7 @@ class Backtest:
     def run(self, pol):
         cfg = self.cfg
         P = Portfolio(cfg.capital, cfg.costs)
-        eq, gross, pending, held_since = {}, {}, [], {}
+        eq, gross, pending, held_since, marks, stress_d = {}, {}, [], {}, {}, {}
         hwm, cool, halved = cfg.capital, 0, False
         prev = None
         for i, d in enumerate(self.sessions):
@@ -230,6 +247,14 @@ class Backtest:
                         P.assign(d, s, spot[s.tk])
             v = P.value(spot, self._ask(d))
             eq[d] = v
+            ask = self._ask(d)
+            marks[d] = {tk: (P.shares.get(tk, 0) * spot[tk],
+                             -sum((ask(s) or 0.0) * s.qty * MULT for s in P.shorts if s.tk == tk))
+                        for tk in {k for k, n in P.shares.items() if n} | {s.tk for s in P.shorts}}
+            near = [(tk, t) for tk, t in self.t.items() if tk in marks[d] and t.events and d in t.sidx
+                    and (t.events.to_next(t.sidx[d]) or 99) <= 5]           # report within 5 sessions
+            stress_d[d] = {k: sum(stress(P, tk, spot[tk], sh if sh else t.events.shock(t.sidx[d])) for tk, t in near) / v
+                           for k, sh in (("s10", 0.1), ("s20", 0.2), ("s30", 0.3), ("p95", None))}
             gross[d] = sum(P.exposure(tk, spot[tk]) for tk in P.shares.keys() | {s.tk for s in P.shorts}) / v
             hwm = max(hwm, v)
             dd = v / hwm - 1
@@ -250,7 +275,7 @@ class Backtest:
         led = pd.DataFrame(P.ledger)
         e = pd.Series(eq)
         return dict(policy=pol, equity=e, equity_cad=e * self.fx.reindex(e.index), gross=pd.Series(gross),
-                    ledger=led, portfolio=P)
+                    ledger=led, portfolio=P, marks=marks, event_stress=pd.DataFrame(stress_d).T)
 
     # ---- order execution at d's close
     def _execute(self, P, d, o, spot, held_since):
@@ -310,7 +335,7 @@ class Backtest:
         cap = cfg.regime.exposure.get(reg, 0.0) if pol.regime_gate else 1.0
         no_new = cool > 0 or dd <= -cfg.risk.dd_pause
         expo = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
-        sector = {}
+        sector, event_used = {}, 0.0                                      # event_used: today's budget-mode put sales
         for tk in self.t:
             if not math.isnan(spot[tk]):
                 sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + P.exposure(tk, spot[tk])
@@ -320,7 +345,17 @@ class Backtest:
                 continue
             x, xp = t.ind.loc[d], t.ind.iloc[t.sidx[d] - 1]
             si = t.sidx[d]
-            ev = t.events if (pol.earnings and t.events) else None
+            ev = t.events if ((pol.earnings or pol.earn_mode) and t.events) else None
+            mode = pol.earn_mode if ev else None
+
+            def ev_ok(action, exp_s=None):
+                if ev is None:
+                    return True
+                if pol.earnings and not ev.allows(si, action, exp_s, allow_span=mode == "budget"):
+                    return False
+                if mode == "after" and not 1 <= (ev.since(si) or 99) <= 3:
+                    return False
+                return mode == "budget" or action == "buy_stock" or not ev.spans(si, exp_s)
             shares, free_sh = P.shares.get(tk, 0), P.shares.get(tk, 0) - P.covered_shares(tk)
             my_shorts = [s for s in P.shorts if s.tk == tk]
             ivz = t.iv_z.get(d, np.nan) if t.iv_z is not None else np.nan
@@ -339,6 +374,24 @@ class Backtest:
                     q = t.quote(d, s.right, s.strike, s.expiration)
                     if q and (s.premium - q[1]) / s.premium >= pol.profit_take:
                         orders.append(("buyback", s))
+
+            # Module 27: act at the close two sessions before the report so orders fill on the last pre-news close
+            if mode in ("exit", "half", "budget") and ev.to_next(si) == 2 and (shares or my_shorts):
+                sh = ev.shock(si)
+                keep = shares
+                if mode == "exit":
+                    keep = 0
+                elif mode == "half":
+                    keep = shares - shares // 2
+                elif stress(P, tk, S, sh) > cfg.earnings.event_budget * equity:
+                    put_loss = stress(P, tk, S, sh) - shares * S * sh
+                    keep = max(0, min(shares, int((cfg.earnings.event_budget * equity - put_loss) / (S * sh))))
+                for s in my_shorts:
+                    if mode == "exit" or (s.right == "C" and keep < shares):
+                        orders.append(("buyback", s))
+                if keep < shares:
+                    orders.append(("sell", tk, shares - keep))
+                continue
 
             # stock exits
             if shares:
@@ -361,7 +414,7 @@ class Backtest:
 
             # direct stock purchase
             if pol.stock_entry and not shares and not my_shorts and reversal and reg not in ("bear", "strong_bear") \
-                    and (ev is None or ev.allows(si, "buy_stock")) and room > S:
+                    and ev_ok("buy_stock") and room > S:
                 orders.append(("buy", tk, int(room / S)))
                 expo += room
                 sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + room
@@ -380,8 +433,18 @@ class Backtest:
                     delta = DYN_PUT.get(reg, 0.15) if pol.strike_mode == "dynamic" else pol.put_delta
                     row = pick(t.surface(d, "P", self.rate[d]), delta, pol.dte, (delta - 0.07, delta + 0.07), cfg.costs,
                                pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
-                    if row is not None and (ev is None or ev.allows(si, "sell_put", t.sidx.get(row.expiration, 10 ** 9))):
+                    exp_s = t.sidx.get(row.expiration, 10 ** 9) if row is not None else None
+                    if row is not None and ev_ok("sell_put", exp_s):
                         qty = int(room // (row.strike * MULT))
+                        if mode == "budget" and ev.spans(si, exp_s):
+                            sh = ev.shock(si)
+                            used = sum(stress(P, k, spot[k], u.events.shock(u.sidx[d])) for k, u in self.t.items()
+                                       if u.events and d in u.sidx and (u.events.to_next(u.sidx[d]) or 99) <= 30)
+                            left = min(cfg.earnings.event_budget * equity,
+                                       cfg.earnings.combined_budget * equity - used - event_used)
+                            per = MULT * max(1e-9, row.strike - S * (1 - sh))
+                            qty = max(0, min(qty, int(left // per)))
+                            event_used += qty * per
                         if qty > 0:
                             orders.append(("sell_opt", tk, "P", row.strike, row.expiration, qty))
                             expo += qty * row.strike * MULT
@@ -401,6 +464,6 @@ class Backtest:
                     row = pick(t.surface(d, "C", self.rate[d]), delta, pol.dte, rng, cfg.costs,
                                pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
                     if n_contracts > 0 and row is not None and \
-                            (ev is None or ev.allows(si, "sell_call", t.sidx.get(row.expiration, 10 ** 9))):
+                            ev_ok("sell_call", t.sidx.get(row.expiration, 10 ** 9)):
                         orders.append(("sell_opt", tk, "C", row.strike, row.expiration, n_contracts))
         return orders

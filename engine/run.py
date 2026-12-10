@@ -23,9 +23,9 @@ def report(bt, policies, tag, title="Comparative report", note=""):
     spy = bt.spy_close.reindex(bt.sessions)
     out = OUT / tag
     out.mkdir(parents=True, exist_ok=True)
-    rows, attr = [], []
+    rows, attr, runs = [], [], {}
     for k, pol in policies.items():
-        res = bt.run(pol)
+        res = runs[k] = bt.run(pol)
         e = res["equity"]
         s = metrics.stats(e, spy, bt.rate)
         s.update(cad_total=res["equity_cad"].iloc[-1] / res["equity_cad"].iloc[0] - 1,
@@ -44,7 +44,7 @@ def report(bt, policies, tag, title="Comparative report", note=""):
           md_table(at, ",.0f"), ""]
     (out / "REPORT.md").write_text("\n".join(md))
     print(out / "REPORT.md")
-    return t, at
+    return t, at, runs
 
 
 def main():

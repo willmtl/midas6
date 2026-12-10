@@ -34,6 +34,12 @@ Every result here comes from a run of the code in this folder on real cached dat
   "previous 20" are the previous 20 sampled sessions; a bucket unseen in that window has no z.
   Q3 drops samples with a split during the hold.
 
+- Module 27 (earnings): report timing only as EODHD's date + before/after market (no timestamps, no
+  confirmed-vs-estimated flag, no revenue/guidance, no macro calendar). EPS estimates are as EODHD stores
+  them today; point in time is not verifiable from one source (post_earnings reports beat rate and exact
+  matches as a check). Stress for event sizing = max(10%, the name's p95 historical report-day drop, known
+  at the time); a first-ever large drop (FB 2022-02-03, -26%) exceeds it. Daily IV z (H-J) baseline excludes
+  sessions whose ~30-DTE put spans a report (rule 9); the current value is still compared.
 - Ticker renames: both vendors key history by the symbol of the day. `data.RENAMES` maps META to FB before
   2022-06-09; ticker `META` before that date is an unrelated Roundhill ETF (strikes near 15).
 - Transient ThetaData errors (UNAUTHENTICATED when a second client logs in with the same key) are retried
