@@ -84,3 +84,13 @@ Sharpe 0.98 / 1.16: holds in both halves. R (no calls) 16.7% / 16.3%: loses to N
 is path luck, not a call drag. T 14.2% / 18.6% with max DD -13.0% / -10.1%: lowest drawdown in both.
 Gates (`gates/`): V (puts only when SPY RV >= 15%) 22.3%, Sharpe 1.12 vs N 1.08: put P&L 93k to 68k, freed cash
 earned in stock instead; within noise. W (calls only on DD score > 0) 22.1%: no change.
+Overnight vs session (Polygon adjusted bars 2020-03..2026-12): close-to-open beats open-to-close on most names
+(NVDA +1,304% vs +37%, AVGO +1,174% vs -13%, IWM +198% vs -39%; AAPL and GOOGL the exceptions). By SPY regime, mean
+log return per session: bull night +19 bp / day +15; bear night -29 / day +11. Variant Y (stock sells at the next open)
+tests keeping the night and skipping the day.
+Week of month (`month_weeks/`, TradingView daily 2015-01..2026-11, 142 full months): SPY wk1 (sessions 1-5) +0.42%,
+up 63% of months, t 2.1, positive in 9 of 12 years; wk2 +0.28%; wk3 -0.12% (holds the monthly expiry); sessions 16
+to the last 6 0.00%; last5 +0.34%, positive in 10 of 12 years. Pooled over 37 names: wk1 +0.55% (t 2.6), last5
++0.37%. The first week is not a down week; the flat stretch is mid-month.
+Universe: the names in the S&P 500 top 10 by market cap at any January/July 2020-2026 (Polygon) are all in it after
+adding BRK.B, V and JNJ (ThetaData lists BRK.B options as BRKB).

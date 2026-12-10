@@ -63,11 +63,21 @@ def independent(close, spy_close, cfg):
     return pd.DataFrame({
         "beta": beta, "resid": resid,
         "dd_stock": dd_score(r, close / close.rolling(cfg.dd_lookback).max() - 1, cfg),
+        "sortino": dd_score(r, r * 0, cfg),                              # plain rolling Sortino (no drawdown penalty)
         "isortino": srt, "isortino_sig": ema(srt, cfg.signal_ema),
         "isortino_rsi": srt_rsi, "isortino_rsi_sig": ema(srt_rsi, cfg.rsi_signal_ema),
         "rs": rs, "rs_slope": slope(rs, 10),
         "bmom": resid.rolling(20).sum(),                                 # beta-adjusted 20-bar momentum
     })
+
+
+def weekly(close, spy_close, cfg):
+    """independent() plus RSI(close) and its signal on weekly (Friday) bars, suffixed _w, as of each day's last
+    completed week (lengths count weeks; same holiday shortcut as weekly_ha)."""
+    w, spy_w = (s.resample("W-FRI").last().dropna() for s in (close, spy_close))
+    r = rsi(w, cfg.rsi_len)
+    x = independent(w, spy_w, cfg).assign(rsi=r, rsi_sig=ema(r, cfg.rsi_signal_ema))
+    return x.add_suffix("_w").reindex(close.index, method="ffill")
 
 
 def weighted_ha(o, h, l, c, n=10):

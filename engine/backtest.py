@@ -30,7 +30,8 @@ class Ticker:
         self.ind = ind.independent(a, spy_adj, cfg.stock).assign(
             rsi=r, rsi_sig=ind.ema(r, cfg.stock.rsi_signal_ema), ema50=ind.ema(a, 50), ema200=ind.ema(a, 200), adj=a,
             wha=ind.weighted_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_len),
-            wha_w=ind.weekly_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_weekly_len))
+            wha_w=ind.weekly_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_weekly_len)
+        ).join(ind.weekly(a, spy_adj, cfg.stock))
         dv = data.dividends(tk)
         self.divs = {pd.Timestamp(d): float(x) for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"])}
         sp = data.splits(tk)
@@ -148,6 +149,7 @@ class Policy:
     put_rv: float = None          # sell puts only when SPY 20-session realized vol (annualized) is at least this
     call_dd: bool = False         # sell calls only while the name's DD Independent score is positive
     ha_weekly: bool = False       # reversals and puts need a rising weekly Heikin Ashi; a falling one allows calls
+    sell_open: bool = False       # stock sells fill at the next session's open (keep the overnight drift, skip the day)
 
 
 VARIANTS = {
@@ -205,6 +207,13 @@ VARIANTS = {
     "W": Policy("W N+calls only on DD score > 0", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", call_dd=True),
+    "X": Policy("X T+puts only when SPY RV >= 15%", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True,
+                put_rv=0.15),
+    "Y": Policy("Y N+stock sells at the next open", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sell_open=True),
 }
 SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 
@@ -305,7 +314,7 @@ class Backtest:
                 if n > 0:
                     P.sell(d, SLEEVE, n, spot[SLEEVE])
             for o in pending:                                          # yesterday's orders at today's close
-                self._execute(P, d, o, spot, held_since)
+                self._execute(P, d, o, spot, held_since, pol)
             pending = []
             P.expire(d, spot)
             if pol.sleeve:
@@ -373,7 +382,7 @@ class Backtest:
         return 0.0
 
     # ---- order execution at d's close
-    def _execute(self, P, d, o, spot, held_since):
+    def _execute(self, P, d, o, spot, held_since, pol):
         kind = o[0]
         try:
             if kind == "buy":
@@ -386,7 +395,7 @@ class Backtest:
                 _, tk, n = o
                 n = min(n, P.shares.get(tk, 0) - P.covered_shares(tk))
                 if n > 0:
-                    P.sell(d, tk, n, spot[tk])
+                    P.sell(d, tk, n, self.t[tk].bars["open"].get(d, spot[tk]) if pol.sell_open else spot[tk])
                 if P.shares.get(tk, 0) == 0:
                     held_since.pop(tk, None)
             elif kind == "sell_opt":

@@ -1,8 +1,9 @@
 """Path-free event study: on every name-day sampled, what each leg would have earned held to a ~30-DTE expiry,
-sliced by scenario (regime, trend, DD Independent sign, SPY realized vol, IV z, reversal) and calendar (month,
-day of month, week of month, option-expiry week) and the stock's move into the entry (1 and 5 sessions: selling
+sliced by scenario (regime, trend, DD Independent sign daily and weekly, rolling Sortino sign, RSI of the DD score
+against its signal, RSI(14) of price, each daily and weekly; SPY realized vol, IV z, reversal) and calendar (month,
+day of month, week of month, option-expiry week) and the stock's move into the entry (1 and 5 sessions, the last night's gap and the entry session's open-to-close: selling
 after a drop vs after a rally, alone and inside the EMA50 trend), stock volume (5- over 50-session average; the
-day's over its 20-session average), option put/call volume and open interest (put/call OI ratio; total OI over its 20-session mean) and skew
+day's over its 20-session average), option put/call volume (per name, and SPY's as the market-wide ratio) and open interest (put/call OI ratio; total OI over its 20-session mean) and skew
 (~25-delta put IV minus ~25-delta call IV, ~30 DTE). Put/call volume, put/call OI and skew are bucketed in terciles of each
 name's own history (descriptive, uses the whole sample). Legs on real closing quotes at the signal day (an upper bound
 on fills: the backtest fills a session later):
@@ -20,7 +21,7 @@ from engine.backtest import Backtest, pick
 from engine.config import Config
 from engine.run import OUT, md_table
 
-DIMS = ("regime", "trend", "dd", "spy_rv", "ivz", "reversal", "move1", "move5", "trend_move5", "spy_move5", "vol_trend", "vol_day", "pc_volume", "pc_oi", "oi_trend", "skew", "month", "dom", "wom", "opex_week")
+DIMS = ("regime", "trend", "dd", "dd_w", "sortino", "sortino_w", "srsi", "srsi_w", "rsi", "rsi_w", "spy_rv", "ivz", "reversal", "move1", "gap", "day_move", "move5", "trend_move5", "spy_move5", "vol_trend", "vol_day", "pc_volume", "spy_pc", "pc_oi", "oi_trend", "skew", "month", "dom", "wom", "opex_week")
 
 
 def third_friday(d):
@@ -37,6 +38,7 @@ def samples(bt, every):
                & (x.isortino > x.isortino.shift()) & (x.bmom > 0) & (x.wha > 0))
         sess = t.close.index
         r1, r5 = x.adj.pct_change(), x.adj.pct_change(5)
+        gap, dmv = t.bars.adj_open / x.adj.shift() - 1, x.adj / t.bars.adj_open - 1   # overnight vs session move
         v = t.bars["volume"]
         vtr, vday = v.rolling(5).mean() / v.rolling(50).mean(), v / v.rolling(20).mean()
         oi = pd.concat(data.open_interest(tk, y) for y in range(bt.sessions[0].year, bt.sessions[-1].year + 1))
@@ -69,9 +71,13 @@ def samples(bt, every):
             pv, cv = (surf[k].volume.sum() if surf.get(k) is not None else np.nan for k in "PC")
             rows.append(dict(tk=tk, day=d, put_bp=legs.get("P"), call_bp=legs.get("C"), stock_pct=legs.get("stock"),
                              regime=bt.regime.get(d), trend="above50" if x.adj[d] > x.ema50[d] else "below50",
-                             dd="dd+" if x.isortino[d] > 0 else "dd-", rv=bt.spy_rv.get(d),
+                             dd="dd+" if x.isortino[d] > 0 else "dd-", dd_w="dd+" if x.isortino_w[d] > 0 else "dd-",
+                             sortino="srt+" if x.sortino[d] > 0 else "srt-", sortino_w="srt+" if x.sortino_w[d] > 0 else "srt-",
+                             srsi="above sig" if x.isortino_rsi[d] > x.isortino_rsi_sig[d] else "below sig",
+                             srsi_w="above sig" if x.isortino_rsi_w[d] > x.isortino_rsi_sig_w[d] else "below sig",
+                             rsi_v=x.rsi[d], rsi_w_v=x.rsi_w[d], rv=bt.spy_rv.get(d),
                              ivz_v=t.iv_z.get(d, np.nan) if t.iv_z is not None else np.nan,
-                             reversal=bool(rev.get(d, False)), r1=r1.get(d), r5=r5.get(d), spy5=spy5.get(d), vtr=vtr.get(d), vday=vday.get(d),
+                             reversal=bool(rev.get(d, False)), r1=r1.get(d), gap_v=gap.get(d), dmv_v=dmv.get(d), r5=r5.get(d), spy5=spy5.get(d), vtr=vtr.get(d), vday=vday.get(d),
                              skew_v=legs.get("put_iv", np.nan) - (c25.iv if c25 is not None else np.nan),
                              pc_v=pv / cv if cv else np.nan, pc_oi_v=pc_oi.get(d, np.nan), oi_tr=oi_tr.get(d, np.nan), month=d.month, dom=(d.day - 1) // 7 + 1,
                              opex_week=tf - pd.Timedelta(days=4) <= d <= tf))
@@ -79,12 +85,18 @@ def samples(bt, every):
     df["wom"] = df.dom.clip(upper=4).map({1: "1st", 2: "2nd", 3: "3rd", 4: "4th+"})
     df["dom"] = pd.cut(df.day.dt.day, [0, 5, 10, 15, 20, 25, 31], labels=["1-5", "6-10", "11-15", "16-20", "21-25", "26-31"])
     df["move1"] = pd.cut(df.r1, [-9, -0.01, 0.01, 9], labels=["down>1%", "flat", "up>1%"])
+    for c in ("rsi", "rsi_w"):
+        df[c] = pd.cut(df[c + "_v"], [0, 30, 50, 70, 100], labels=["<30", "30-50", "50-70", ">70"])
+    df["gap"] = pd.cut(df.gap_v, [-9, -0.005, 0.005, 9], labels=["gap down>0.5%", "flat", "gap up>0.5%"])
+    df["day_move"] = pd.cut(df.dmv_v, [-9, -0.005, 0.005, 9], labels=["down>0.5%", "flat", "up>0.5%"])
     df["move5"] = pd.cut(df.r5, [-9, -0.03, 0.03, 9], labels=["down>3%", "flat", "up>3%"])
     df["vol_trend"] = pd.cut(df.vtr, [0, 0.8, 1.2, 99], labels=["falling<0.8", "steady", "rising>1.2"])
     df["vol_day"] = pd.cut(df.vday, [0, 0.7, 1.5, 99], labels=["light<0.7", "normal", "heavy>1.5"])
     terc = lambda c: df.groupby("tk")[c].transform(lambda s: pd.qcut(s.rank(method="first"), 3, labels=False))
     df["skew"] = terc("skew_v").map({0: "flat", 1: "mid", 2: "steep"})
     df["pc_volume"] = terc("pc_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
+    spy_pc = df[df.tk == "SPY"].set_index("day").pc_v              # market-wide sentiment: SPY's own put/call volume
+    df["spy_pc"] = df.day.map(pd.qcut(spy_pc, 3, labels=["call-heavy", "mid", "put-heavy"]))
     df["pc_oi"] = terc("pc_oi_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
     df["oi_trend"] = pd.cut(df.oi_tr, [0, 0.9, 1.1, 99], labels=["falling<0.9", "steady", "rising>1.1"])
     df["spy_move5"] = pd.cut(df.spy5, [-9, -0.02, 0.02, 9], labels=["down>2%", "flat", "up>2%"])

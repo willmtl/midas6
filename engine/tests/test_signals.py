@@ -56,6 +56,16 @@ class IndicatorTest(unittest.TestCase):
         long_bear = pd.concat([crash, pd.Series(np.linspace(120, 80, 200))], ignore_index=True)
         self.assertEqual(ind.market_regime(long_bear).iloc[-1], "strong_bear")
 
+    def test_weekly_indicators_see_only_completed_weeks(self):
+        days = pd.bdate_range("2023-01-02", periods=298)                 # ends mid-week
+        c = pd.Series(100 * np.exp(np.cumsum(np.random.default_rng(1).normal(0, 0.01, 298))), index=days)
+        spy = c.rolling(3, min_periods=1).mean()
+        w = ind.weekly(c, spy, Stock())
+        c2 = c.copy()
+        c2.iloc[-3:] *= 0.5                                               # crash in the last (incomplete) week
+        pd.testing.assert_frame_equal(w, ind.weekly(c2, spy, Stock()))
+        self.assertIn("isortino_rsi_w", w)
+
     def test_weekly_ha_sees_only_completed_weeks(self):
         days = pd.bdate_range("2024-01-01", periods=58)
         c = pd.Series(np.linspace(100, 160, 58), index=days)

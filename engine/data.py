@@ -163,7 +163,7 @@ def _chain_frame(pl_df):
 
 
 def _monthly(tk, year, fetch, label, cols):
-    """Concatenate fetch(sym, start, end) over the year's months and ticker-symbol segments."""
+    """Concatenate fetch(sym, start, end) (sym as an OCC root: BRK.B -> BRKB) over the year's months and ticker-symbol segments."""
     out = []
     for m in range(1, 13):
         s = dt.date(year, m, 1)
@@ -171,7 +171,7 @@ def _monthly(tk, year, fetch, label, cols):
         if s > e:
             break
         for sym, a, b in _segments(tk, s, e):
-            df = _theta_call(lambda c: _chain_frame(fetch(c, sym, dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+            df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
                              f"{label} {sym} {a}")
             if df is None:
                 continue
@@ -211,7 +211,7 @@ def chain_5m(tk, day, expiration):
     def build():
         d = pd.Timestamp(day).date()
         df = _theta_call(lambda c: _chain_frame(c.option_history_quote(
-            symbol=_segments(tk, d, d)[0][0], expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
+            symbol=_segments(tk, d, d)[0][0].replace(".", ""), expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
             date=d, interval="5m")), f"chain_5m {tk} {day} {expiration}")
         if df is None:
             return pd.DataFrame(columns=["timestamp", "expiration", "strike", "right", "bid", "ask"])

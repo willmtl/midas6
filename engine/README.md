@@ -90,3 +90,8 @@ Experiments (`engine/experiments/`): `lag_check` (indicators one session staler)
 by entry regime/trend/DD sign/SPY RV), `event_study` (path-free: real ~25-delta put, ~20-delta call and stock held to a
 ~30-DTE expiry on every sampled name-day, sliced by scenario, move into entry, volume, put/call volume and open interest,
 skew and calendar). Open interest: `python -m engine.data fetch --oi` (ThetaData, cached per ticker-year).
+TradingView: `engine/tv.py` reads bars the Node `tv` service fetches (`tv/tv_fetch.js`, paid session from the root
+`.env`) into `engine/.cache/tv`: `deck-stack exec tv -- /repo/tv/tv_fetch.js SPY D 3000`, then `tv.bars("SPY", "D")`.
+Used for history before Polygon's (2015+): `experiments/month_weeks` (week-of-month returns).
+Indicators also come on weekly bars (`indicators.weekly`, suffix `_w`: DD Independent score, rolling Sortino, RSI of
+the score and its signal, RSI(14) of price), as of the last completed week.
