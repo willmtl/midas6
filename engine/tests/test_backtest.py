@@ -1,6 +1,7 @@
 import unittest
 import pandas as pd
-from engine.backtest import pick
+from types import SimpleNamespace
+from engine.backtest import Backtest, pick
 from engine.config import Costs
 
 
@@ -40,3 +41,20 @@ class TestRenames(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RankTest(unittest.TestCase):
+    def test_separate_rankings(self):
+        d0, d1 = pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")
+
+        def tk(srt, ivz, beta):
+            ind = pd.DataFrame(dict(isortino=[0.0, srt], bmom=[0.0, srt], isortino_sig=[0.0, 0.0],
+                                    rs_slope=[0.0, 0.0], beta=[beta, beta]), index=[d0, d1])
+            return SimpleNamespace(ind=ind, sidx={d0: 0, d1: 1}, iv_z={d1: ivz})
+        bt = object.__new__(Backtest)
+        bt.t = {"MOM": tk(2.0, -1.0, 2.0), "IV": tk(-1.0, 3.0, 0.5), "FLAT": tk(0.0, float("nan"), 1.0)}
+        P = SimpleNamespace(shares={}, covered_shares=lambda tk: 0)
+        top, order = bt._rank(P, d1, 1)
+        self.assertEqual(top["stock"], {"MOM"})              # best Sortino / momentum
+        self.assertEqual(top["put"], {"IV"})                 # high IV z, low beta, missing IV ranks last
+        self.assertEqual(set(order), set(bt.t))

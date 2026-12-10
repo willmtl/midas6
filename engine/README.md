@@ -15,7 +15,7 @@ events.py      earnings event-risk engine: phase per session, overrides every no
                moves (median/p90/p95 downside, point in time), stress shock, straddle and two-expiry event move
 portfolio.py   ledger: cash, shares, short options, put collateral, assignment/expiry, dividends, splits,
                interest, fees. Enforces: no naked calls, puts fully cash-secured, no leverage
-backtest.py    daily event loop on real closing bid/ask chains; variants A-J are flag sets on one Policy
+backtest.py    daily event loop on real closing bid/ask chains; variants A-K are flag sets on one Policy
 metrics.py     CAGR, max DD, Sharpe, Sortino, Calmar, beta/alpha, capture ratios, P&L attribution
 run.py         runs variants, writes reports/<tag>/REPORT.md + equity/ledger CSVs
 experiments/   strike_selection.py (Q6), iv_timing.py (Q3, intraday 5-min chains), earnings.py (Module 27
@@ -62,7 +62,7 @@ stock_realized where relevant. Rolls are a buyback row + a sell row, never nette
 ```
 deck-stack exec backend -- python -m unittest discover -s engine/tests -t .
 deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01          # hours: ~1.2M chain rows per ticker-year; one process at a time (one ThetaData session per key)
-deck-stack exec backend -- python -m engine.run                                      # variants A-J -> engine/reports/main/
+deck-stack exec backend -- python -m engine.run                                      # variants A-K -> engine/reports/main/
 deck-stack exec backend -- python -m engine.experiments.strike_selection
 deck-stack exec backend -- python -m engine.experiments.iv_timing --tickers SPY,AAPL,NVDA,MSFT
 deck-stack exec backend -- python -m engine.experiments.earnings
@@ -72,4 +72,5 @@ deck-stack exec backend -- python -m engine.experiments.post_earnings
 Variants: A buy-hold SPY, B buy-hold universe, C reversal + 30-day hold, D reversal + dynamic exit,
 E traditional wheel, F + market regime, G + stock momentum + earnings engine, H + daily IV z-score gate,
 I + regime-dynamic strikes, J full adaptive (stock entries, calls only when momentum fades, profit-taking,
-drawdown overlay). Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).
+drawdown overlay), K = J with separate daily rankings per strategy (new stock buys, puts and calls
+only in that strategy's top 10; `Backtest._rank`). Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).

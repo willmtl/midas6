@@ -132,6 +132,7 @@ class Policy:
     put_delta: float = 0.25
     call_delta: float = 0.20
     caps: bool = True             # spec §17 name/sector caps
+    rank_n: int = None            # new entries only in each strategy's own top-n of the day (see _rank)
 
 
 VARIANTS = {
@@ -150,6 +151,9 @@ VARIANTS = {
     "J": Policy("J full adaptive", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True),
+    "K": Policy("K J+strategy rankings", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10),
 }
 
 # Module 27 earnings handling (experiments run on top of a base policy):
@@ -323,6 +327,36 @@ class Backtest:
             pass                                                     # rule violation = order rejected, never forced
 
     # ---- signals at d's close -> orders for the next session
+    def _rank(self, P, d, n):
+        """Separate daily rankings per strategy (mean of cross-sectional percentile ranks; missing = last):
+        stock = independent Sortino, beta-adjusted momentum, reversal strength (Sortino change);
+        put = IV z, improving momentum (Sortino signal change, RS slope), low beta as the downside proxy;
+        call = IV z, weakening momentum (signal minus Sortino), 20-delta call bid / spot (names with free shares).
+        Returns ({strategy: top-n names}, names ordered by their best score) so top names get capital first."""
+        rows = {}
+        for tk, t in self.t.items():
+            if d not in t.ind.index or t.sidx[d] == 0:
+                continue
+            x, xp = t.ind.loc[d], t.ind.iloc[t.sidx[d] - 1]
+            prem = np.nan
+            if P.shares.get(tk, 0) - P.covered_shares(tk) >= MULT:
+                row = pick(t.surface(d, "C", self.rate[d]), 0.20, 30, (0.13, 0.27), self.cfg.costs)
+                prem = row.bid / t.close[d] if row is not None else np.nan
+            rows[tk] = dict(srt=x.isortino, mom=x.bmom, rev=x.isortino - xp.isortino,
+                            ivz=t.iv_z.get(d, np.nan) if t.iv_z is not None else np.nan,
+                            sig_up=x.isortino_sig - xp.isortino_sig, rs_up=x.rs_slope, low_beta=-x.beta,
+                            weak=x.isortino_sig - x.isortino, prem=prem)
+        if not rows:
+            return {"stock": set(), "put": set(), "call": set()}, list(self.t)
+        f = pd.DataFrame(rows).T.astype(float).rank(pct=True).fillna(0)
+        f["improve"] = f[["sig_up", "rs_up"]].mean(axis=1)
+        score = pd.DataFrame({"stock": f[["srt", "mom", "rev"]].mean(axis=1),
+                              "put": f[["ivz", "improve", "low_beta"]].mean(axis=1),
+                              "call": f[["ivz", "weak", "prem"]].mean(axis=1)})
+        top = {k: set(score[k].nlargest(n).index) for k in score}
+        order = list(score.max(axis=1).sort_values(ascending=False).index)
+        return top, order + [tk for tk in self.t if tk not in order]
+
     def _decide(self, pol, P, i, d, spot, equity, dd, cool, held_since, reduce_half=False):
         cfg, orders = self.cfg, []
         reg = self.regime.get(d)
@@ -339,8 +373,9 @@ class Backtest:
         for tk in self.t:
             if not math.isnan(spot[tk]):
                 sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + P.exposure(tk, spot[tk])
-        for tk, t in self.t.items():
-            S = spot[tk]
+        top, order = self._rank(P, d, pol.rank_n) if pol.rank_n else (None, list(self.t))
+        for tk in order:
+            t, S = self.t[tk], spot[tk]
             if math.isnan(S) or d not in t.ind.index or t.sidx[d] == 0:     # need a previous bar
                 continue
             x, xp = t.ind.loc[d], t.ind.iloc[t.sidx[d] - 1]
@@ -414,7 +449,7 @@ class Backtest:
 
             # direct stock purchase
             if pol.stock_entry and not shares and not my_shorts and reversal and reg not in ("bear", "strong_bear") \
-                    and ev_ok("buy_stock") and room > S:
+                    and ev_ok("buy_stock") and room > S and (top is None or tk in top["stock"]):
                 orders.append(("buy", tk, int(room / S)))
                 expo += room
                 sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + room
@@ -422,7 +457,7 @@ class Backtest:
 
             # sell puts
             if pol.puts and not shares and not my_shorts and room > 0:
-                ok = True
+                ok = top is None or tk in top["put"]
                 if pol.regime_gate and reg in ("bear", "strong_bear", None):
                     ok = False
                 if pol.momentum_gate and not mom_ok:
@@ -452,7 +487,7 @@ class Backtest:
 
             # covered calls
             if pol.calls and free_sh >= MULT:
-                ok = pol.calls == "always" or (weak and not reversal)
+                ok = (pol.calls == "always" or (weak and not reversal)) and (top is None or tk in top["call"])
                 if pol.iv_gate is not None and pol.calls == "weak" and not (ivz > pol.iv_gate):
                     ok = False
                 if ok:
