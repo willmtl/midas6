@@ -105,21 +105,17 @@ def iv_zscore(df, lookback_sessions=20, min_samples=10, robust=False, smooth=3):
     sessions only (never the current session). Returns a Series aligned with df (EMA-smoothed per
     key within each session)."""
     key = ["right", "dbucket", "tbucket", "slot"]
-    g = df.groupby(key + ["session"], sort=True)["iv"].mean().rename("iv").reset_index()
-    g = g.sort_values(key + ["session"])
-    roll = g.groupby(key)["iv"]
+    w = df.groupby(["session"] + key)["iv"].mean().unstack(key).sort_index()   # sessions a key missed stay NaN
+    past = w.shift(1).rolling(lookback_sessions, min_samples)                  # window counts sessions, not rows
     if robust:
-        med = roll.transform(lambda s: s.shift(1).rolling(lookback_sessions, min_samples).median())
-        mad = roll.transform(lambda s: s.shift(1).rolling(lookback_sessions, min_samples).apply(
-            lambda w: np.median(np.abs(w - np.median(w))), raw=True) * 1.4826)
-        g["mu"], g["sd"] = med, mad
+        mu = past.median()
+        sd = past.apply(lambda x: np.nanmedian(np.abs(x - np.nanmedian(x))), raw=True) * 1.4826
     else:
-        g["mu"] = roll.transform(lambda s: s.shift(1).rolling(lookback_sessions, min_samples).mean())
-        g["sd"] = roll.transform(lambda s: s.shift(1).rolling(lookback_sessions, min_samples).std())
-    g = g.drop(columns="iv")
+        mu, sd = past.mean(), past.std()
+    g = pd.concat({"mu": mu.stack(key), "sd": sd.stack(key)}, axis=1).reset_index()
     out = df.merge(g, on=key + ["session"], how="left")
     z = (out["iv"] - out["mu"]) / out["sd"].where(out["sd"] > 1e-4)      # near-zero sd -> NaN
     if smooth and smooth > 1:
         z = z.groupby([out[k] for k in ["right", "dbucket", "tbucket", "session"]]).transform(
-            lambda s: s.ewm(span=smooth, adjust=False).mean())
+            lambda s: s.ewm(span=smooth, adjust=False).mean()).where(z.notna())   # no carry into NaN rows
     return pd.Series(z.to_numpy(), index=df.index)

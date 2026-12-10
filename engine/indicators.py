@@ -12,7 +12,8 @@ def rsi(close, n=14):
     d = close.diff()
     up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
     dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
-    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+    r = 100 - 100 / (1 + up / dn.replace(0, np.nan))
+    return r.mask(dn == 0, np.where(up == 0, 50.0, 100.0))         # no losses in the window: 100 (flat: 50)
 
 
 def macd_hist(close, fast=12, slow=26, signal=9):

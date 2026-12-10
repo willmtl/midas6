@@ -21,8 +21,9 @@ def stats(equity, bench=None, rf=None):
     if bench is not None:
         rb = bench.pct_change().reindex(r.index).dropna()
         rr = r.reindex(rb.index)
-        beta = np.cov(rr, rb)[0, 1] / rb.var()
-        out.update(beta=beta, alpha=(rr.mean() - beta * rb.mean()) * ANN,
+        xs, xb = ex.reindex(rb.index), rb - (rf_d.reindex(rb.index) if rf is not None else 0.0)  # CAPM on excess
+        beta = np.cov(xs, xb)[0, 1] / xb.var()
+        out.update(beta=beta, alpha=(xs.mean() - beta * xb.mean()) * ANN,
                    up_capture=rr[rb > 0].mean() / rb[rb > 0].mean(),
                    down_capture=rr[rb < 0].mean() / rb[rb < 0].mean())
     return out

@@ -67,7 +67,7 @@ def bars(tk, start="2019-01-01", end=None):
     """Daily bars: open/high/low/close raw (option strikes are raw) + adj_close (split-adjusted, NOT
     dividend-adjusted; indicators use it). Index = session date. Bars keyed by UTC date (recent Polygon
     daily bars are stamped 02:00 UTC; NY conversion would shift them a day)."""
-    end = end or str(dt.date.today())
+    end = end or str(dt.date.today() - dt.timedelta(days=1))         # settled sessions only, no partial bar
 
     def build():
         frames = []
@@ -98,12 +98,12 @@ def bars_5m(tk, day):
 
 
 def splits(tk):
-    return _cached(f"splits/{tk}", lambda: pd.DataFrame(
+    return _cached(f"splits/{tk}_{dt.date.today():%Y%m}", lambda: pd.DataFrame(
         _polygon("/v3/reference/splits", ticker=tk, limit=1000), columns=["execution_date", "split_from", "split_to"]))
 
 
 def dividends(tk):
-    return _cached(f"dividends/{tk}", lambda: pd.DataFrame(
+    return _cached(f"dividends/{tk}_{dt.date.today():%Y%m}", lambda: pd.DataFrame(
         _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"]))
 
 
@@ -115,7 +115,7 @@ def earnings(tk):
         hist = json.loads(_get(f"https://eodhd.com/api/fundamentals/{sym}?{q}")) or {}
         rows = [(e.get("reportDate"), e.get("beforeAfterMarket")) for e in hist.values() if e.get("reportDate")]
         return pd.DataFrame(rows, columns=["report_date", "when"])
-    return _cached(f"earnings/{tk}", build)
+    return _cached(f"earnings/{tk}_{dt.date.today():%Y%m}", build)
 
 
 def fred(series):
@@ -134,6 +134,24 @@ def _theta():
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 
+NO_DATA = ("NOT_FOUND", "INVALID_ARGUMENT", "PERMISSION_DENIED")   # definitive: cache the gap
+
+
+def _theta_call(fn, label):
+    """fn(client) with retries and a fresh login (a second client on the key invalidates the session).
+    None on a definitive no-data / entitlement answer; any other error raises so no gap gets cached."""
+    for attempt in range(6):
+        try:
+            return fn(_theta())
+        except Exception as x:
+            if any(k in str(x) for k in NO_DATA):
+                print(f"  {label}: {str(x)[:80]}")
+                return None
+            if attempt == 5:
+                raise
+            time.sleep(10 * (attempt + 1))
+
+
 def _chain_frame(pl_df):
     df = pl_df.to_pandas()
     df["right"] = df["right"].str[0].str.upper()
@@ -145,34 +163,26 @@ def chain_eod(tk, year, max_dte=60):
     """Every listed contract with DTE <= max_dte, one row per (session, contract): closing bid/ask,
     volume, OHLC. One parquet per ticker-year (fetched in monthly chunks)."""
     def build():
-        c, out = _theta(), []
+        out = []
         for m in range(1, 13):
             s = dt.date(year, m, 1)
             e = min((s + pd.offsets.MonthEnd(1)).date(), dt.date.today() - dt.timedelta(days=1))
             if s > e:
                 break
             for sym, a, b in _segments(tk, s, e):
-                for attempt in range(6):
-                    try:
-                        df = _chain_frame(c.option_history_eod(symbol=sym, expiration="*", max_dte=max_dte,
-                                                               start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b)))
-                        break
-                    except Exception as x:
-                        if "UNAUTHENTICATED" not in str(x) and "UNAVAILABLE" not in str(x):
-                            df = None               # no data / before entitlement: leave the month empty
-                            print(f"  chain_eod {sym} {a}: {str(x)[:80]}")
-                            break
-                        if attempt == 5:            # transient (concurrent session on the key): never cache a gap
-                            raise
-                        time.sleep(10 * (attempt + 1))
-                        c = _theta()                # new login takes the session back
+                df = _theta_call(lambda c: _chain_frame(c.option_history_eod(
+                    symbol=sym, expiration="*", max_dte=max_dte,
+                    start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b))), f"chain_eod {sym} {a}")
                 if df is None:
                     continue
                 df["date"] = pd.to_datetime(df["created"]).dt.tz_localize(None).dt.normalize()
                 out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
         return pd.concat(out, ignore_index=True) if out else pd.DataFrame(
             columns=["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    df = _cached(f"chain_eod/{tk}/{year}", build)
+    # the running year is re-fetched monthly (shortcut: up to a month stale; key per day if that matters)
+    key = f"chain_eod/{tk}/{year}" + (f"_{dt.date.today():%Y%m}" if year >= dt.date.today().year else "") \
+        + (f"_dte{max_dte}" if max_dte != 60 else "")
+    df = _cached(key, build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                       "bid": float, "ask": float})              # empty years are stored with object columns
 
@@ -180,12 +190,11 @@ def chain_eod(tk, year, max_dte=60):
 def chain_5m(tk, day, expiration):
     """Whole-chain NBBO at 5-minute marks for one expiration on one session (ThetaData bulk quote)."""
     def build():
-        try:
-            df = _chain_frame(_theta().option_history_quote(
-                symbol=_segments(tk, pd.Timestamp(day).date(), pd.Timestamp(day).date())[0][0], expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
-                date=pd.Timestamp(day).date(), interval="5m"))
-        except Exception as x:
-            print(f"  chain_5m {tk} {day} {expiration}: {str(x)[:80]}")
+        d = pd.Timestamp(day).date()
+        df = _theta_call(lambda c: _chain_frame(c.option_history_quote(
+            symbol=_segments(tk, d, d)[0][0], expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
+            date=d, interval="5m")), f"chain_5m {tk} {day} {expiration}")
+        if df is None:
             return pd.DataFrame(columns=["timestamp", "expiration", "strike", "right", "bid", "ask"])
         df["timestamp"] = pd.to_datetime(df["timestamp"])
         return df[["timestamp", "expiration", "strike", "right", "bid", "ask", "bid_size", "ask_size"]]

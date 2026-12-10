@@ -77,5 +77,26 @@ class EarningsTest(unittest.TestCase):
         self.assertTrue(er.allows(32, "buy_stock") and not er.allows(32, "sell_put", 40))
 
 
+class ReviewFixTest(unittest.TestCase):
+    def test_rsi_without_losses_is_100(self):
+        self.assertEqual(ind.rsi(pd.Series(np.arange(1.0, 60.0))).iloc[-1], 100.0)
+
+    def test_missing_or_unknown_timing_counts_as_after_close(self):
+        s = [dt.date(2024, 1, d) for d in (2, 3, 4, 5)]
+        for when in (np.nan, None, "amc"):
+            self.assertEqual(report_sessions([("2024-01-03", when)], s), [2])
+        self.assertEqual(report_sessions([("2024-01-03", "BeforeMarket")], s), [1])
+
+    def test_zscore_window_counts_sessions_not_rows(self):
+        rng = np.random.default_rng(0)
+        rows = [dict(session=i, slot="10:00", right="P", dbucket=k, tbucket=1, iv=0.2 + 0.01 * rng.standard_normal())
+                for i in range(200) for k in (1, 2) if k == 1 or i < 20 or i == 190]
+        df = pd.DataFrame(rows)
+        z = vol.iv_zscore(df, 20, 10, smooth=0)
+        stale = (df.dbucket == 2) & (df.session == 190)
+        self.assertTrue(z[stale].isna().all())                  # its last 20 sessions hold no observations
+        self.assertTrue(z[(df.dbucket == 1) & (df.session == 190)].notna().all())
+
+
 if __name__ == "__main__":
     unittest.main()

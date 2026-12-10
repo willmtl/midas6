@@ -15,7 +15,7 @@ def report_sessions(reports, sessions):
     for d, when in reports:
         d = pd.Timestamp(d).date()
         i = bisect.bisect_left(sessions, d)
-        if i < len(sessions) and (sessions[i] > d or (when or "").lower().startswith("after") or not when):
+        if i < len(sessions) and (sessions[i] > d or not (isinstance(when, str) and when.lower().startswith(("before", "bmo", "pre")))):
             i += 1 if sessions[i] == d else 0
         if i < len(sessions):
             out.append(i)

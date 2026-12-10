@@ -96,6 +96,8 @@ def run_ticker(tk, start, end, every, cfg, rates):
     samples = []
     for d in sessions[::every]:
         i = idx[d]
+        if i == 0:                                                  # no prior close to choose from
+            continue
         p = b.index[i - 1]
         exps = exps_by_day.get(p)
         if exps is None:
@@ -104,9 +106,13 @@ def run_ticker(tk, start, end, every, cfg, rates):
         exp = exps[np.argmin(np.abs((exps - d).days - 30))]
         if exp not in idx:                                          # expiry not yet settled in the data
             continue
+        if not np.isclose(b.adj_close[exp] / b.close[exp], b.adj_close[d] / b.close[d], rtol=1e-3):
+            continue                                                # split during the hold: strike units change
         s = slot_series(tk, d.date(), exp.date(), float(rates.get(p, 0.0)), cfg.costs)
         if s is not None:
             samples.append((d, p, exp, s))
+    if not samples:
+        return pd.DataFrame(columns=["tk", "day", "rule", "traded"])
     # matched-bucket z (one delta bucket by construction, DTE bucket varies a little)
     long = pd.concat([s.assign(session=d, slot=s.index, right="P", dbucket=2,
                                tbucket=vol.bucket(s["T"].to_numpy() * 365, cfg.iv.dte_buckets))
@@ -144,7 +150,8 @@ def summarize(tr):
                           win=(t.pnl_bp > 0).mean(), assigned=t.assigned.mean(), mae_bp=t.mae_bp.mean(),
                           mfe_bp=t.mfe_bp.mean(), d_prem_vs_1000=paired.mean(),
                           t_prem=paired.mean() / paired.std() * np.sqrt(len(paired)) if len(paired) > 2 and paired.std() else np.nan,
-                          d_pnl_vs_1000=pp.mean())
+                          d_pnl_vs_1000=pp.mean(),
+                          t_pnl=pp.mean() / pp.std() * np.sqrt(len(pp)) if len(pp) > 2 and pp.std() else np.nan)
     return pd.DataFrame(rows).T.rename_axis("rule")
 
 

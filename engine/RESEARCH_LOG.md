@@ -5,8 +5,9 @@ Every result here comes from a run of the code in this folder on real cached dat
 
 ## Assumptions and known biases
 
-- Universe is fixed (SPY, QQQ, GOOGL, MSFT, NVDA, AMZN, META, AAPL, SNDK), picked today: survivorship and
-  hindsight bias toward winners. SNDK trades only from its 2025 relisting; it is absent before.
+- Universe is fixed (`config.SECTOR`: the spec's 9 names plus 25 sector candidates), picked today:
+  survivorship and hindsight bias toward winners. SNDK trades only from its 2025 relisting; GE only from
+  2024-04-02 (spin-offs before that are not modelled).
 - History starts 2020-01 (ThetaData VALUE). Backtests start 2020-03-02 so EMA/beta windows warm up on 2019
   bars. One bull-heavy regime cycle (2020 crash, 2022 bear, 2023-25 rally) is a small sample.
 - Fills: next session's closing quote, bid when selling and ask when buying, contracts with spread
@@ -19,14 +20,19 @@ Every result here comes from a run of the code in this folder on real cached dat
 - Cash (including put collateral) earns the 3-month T-bill rate daily; no margin, no leverage.
 - Costs: 0.005 USD/share (min 1), 0.65 USD/contract; FX 2 bp noted in config but reporting in CAD is a
   translation of the USD curve by DEXCAUS, not a converted account.
-- Spec §17 caps (10% per name, 30% for the tech bucket) apply to every active variant: with this universe
-  the active book cannot exceed ~40% of equity (SPY 10% + tech 30%). That alone puts the active variants far
-  below buy-and-hold in a bull market; it is a risk choice, not a model result.
+- Spec §17 caps apply to every active variant: 10% per name, 30% per sector bucket (the spec's tech cap,
+  extended to every sector in `config.SECTOR`). With the 9-name universe the active book could not exceed
+  ~40% of equity; results from before the sector expansion are not comparable.
 - Earnings phases are the conservative initial rules from the spec addendum, not optimized. Report timing
   missing = treated as after the close (later session, more conservative).
+- RSI with no down days in the window = 100. Missing or unknown earnings timing = after the close.
+- Alpha and beta are computed on returns in excess of DTB3; capture ratios on raw returns.
+- The running year's option chains and the reference data (splits, dividends, earnings) are cached per
+  month, so a run can be up to a month behind.
 - Daily IV z-score (variants H-J) = z of the ~25-delta ~30-DTE put's closing IV vs the previous 20 sessions.
   The intraday matched-bucket z-score is used in the Q3 experiment, which samples sessions, so its
-  "previous 20" are the previous 20 sampled sessions.
+  "previous 20" are the previous 20 sampled sessions; a bucket unseen in that window has no z.
+  Q3 drops samples with a split during the hold.
 
 - Ticker renames: both vendors key history by the symbol of the day. `data.RENAMES` maps META to FB before
   2022-06-09; ticker `META` before that date is an unrelated Roundhill ETF (strikes near 15).

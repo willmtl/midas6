@@ -2,8 +2,22 @@
 dataclasses.replace(). Defaults = the spec's initial values."""
 from dataclasses import dataclass, field
 
-UNIVERSE = ("SPY", "QQQ", "GOOGL", "MSFT", "NVDA", "AMZN", "META", "AAPL", "SNDK")
-TECH = ("QQQ", "GOOGL", "MSFT", "NVDA", "AMZN", "META", "AAPL", "SNDK")   # correlated-tech bucket
+# Sector bucket per name; each bucket is capped at Risk.max_sector (spec §17 tech cap, extended to every sector).
+# AMZN stays in tech as in the spec's correlated-tech bucket; sector ETFs share their sector's cap.
+SECTOR = {
+    "SPY": "broad", "IWM": "small_cap", "GLD": "gold",
+    **dict.fromkeys(("QQQ", "GOOGL", "MSFT", "NVDA", "AMZN", "META", "AAPL", "SNDK", "AMD", "AVGO", "MU"), "tech"),
+    **dict.fromkeys(("JPM", "GS", "BAC", "XLF"), "financials"),
+    **dict.fromkeys(("XOM", "CVX", "XLE"), "energy"),
+    **dict.fromkeys(("UNH", "LLY", "ABBV", "XLV"), "healthcare"),
+    **dict.fromkeys(("WMT", "COST", "KO", "XLP"), "staples"),
+    **dict.fromkeys(("CAT", "GE", "XLI"), "industrials"),
+    **dict.fromkeys(("TSLA", "HD"), "discretionary"),
+}
+UNIVERSE = tuple(SECTOR)
+# First tradable session when earlier history is unusable: GE spun off GE HealthCare (2023-01) and GE Vernova
+# (2024-04); bars are split-adjusted only, so each spin-off would look like a one-day crash.
+FIRST = {"GE": "2024-04-02"}
 
 
 @dataclass(frozen=True)
@@ -64,7 +78,7 @@ class Earnings:
 @dataclass(frozen=True)
 class Risk:
     max_name: float = 0.10
-    max_tech: float = 0.30
+    max_sector: float = 0.30
     dd_pause: float = 0.03
     dd_reduce: float = 0.05
     dd_suspend: float = 0.10

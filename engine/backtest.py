@@ -12,7 +12,7 @@ import math
 import numpy as np
 import pandas as pd
 from engine import data, indicators as ind, vol
-from engine.config import Config, TECH
+from engine.config import Config, SECTOR, FIRST
 from engine.events import EventRisk, report_sessions
 from engine.portfolio import Portfolio, MULT
 
@@ -22,7 +22,7 @@ from engine.portfolio import Portfolio, MULT
 class Ticker:
     def __init__(self, tk, spy_adj, cfg, years):
         self.tk = tk
-        b = data.bars(tk)
+        b = data.bars(tk)[FIRST.get(tk):]
         self.bars = b
         self.close = b["close"]
         a = b["adj_close"]
@@ -130,7 +130,7 @@ class Policy:
     dte: int = 30
     put_delta: float = 0.25
     call_delta: float = 0.20
-    caps: bool = True             # spec §17 name/tech caps
+    caps: bool = True             # spec §17 name/sector caps
 
 
 VARIANTS = {
@@ -201,7 +201,7 @@ class Backtest:
         cfg = self.cfg
         P = Portfolio(cfg.capital, cfg.costs)
         eq, gross, pending, held_since = {}, {}, [], {}
-        hwm, cool = cfg.capital, 0
+        hwm, cool, halved = cfg.capital, 0, False
         prev = None
         for i, d in enumerate(self.sessions):
             spot = self._spot(d)
@@ -210,7 +210,8 @@ class Backtest:
             prev = d
             for tk, t in self.t.items():                               # corporate actions at the open
                 if d in t.splits:
-                    P.split(d, tk, t.splits[d])
+                    P.split(d, tk, t.splits[d])                        # orders sized pre-split: re-decide
+                    pending = [o for o in pending if len(o) < 2 or getattr(o[1], "tk", o[1]) != tk]
                 if d in t.divs:
                     P.dividend(d, tk, t.divs[d])
             for o in pending:                                          # yesterday's orders at today's close
@@ -225,7 +226,7 @@ class Backtest:
                     P.buy_back(d, s, q[1] if q else max(0.0, (s.strike - spot[s.tk]) * (1 if s.right == "P" else -1)))
                 elif s.right == "C" and nxt in t.divs and spot[s.tk] > s.strike:
                     q = t.quote(d, "C", s.strike, s.expiration)
-                    if q is None or q[1] - (spot[s.tk] - s.strike) < t.divs[nxt]:
+                    if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid
                         P.assign(d, s, spot[s.tk])
             v = P.value(spot, self._ask(d))
             eq[d] = v
@@ -236,14 +237,16 @@ class Backtest:
                 if cool > 0:
                     cool -= 1
                     if cool == 0:
-                        hwm = v                                        # resume from a fresh high-water mark
+                        hwm, dd = v, 0.0                               # resume from a fresh high-water mark
                 elif dd <= -cfg.risk.dd_suspend:
                     pending = [("liquidate",)]
                     cool = 21
                     continue
             if nxt is None:
                 break
-            pending = self._decide(pol, P, i, d, spot, v, dd if pol.dd_overlay else 0.0, cool, held_since)
+            halve = pol.dd_overlay and dd <= -cfg.risk.dd_reduce and not halved   # once per drawdown episode
+            halved = pol.dd_overlay and dd <= -cfg.risk.dd_reduce
+            pending = self._decide(pol, P, i, d, spot, v, dd if pol.dd_overlay else 0.0, cool, held_since, halve)
         led = pd.DataFrame(P.ledger)
         e = pd.Series(eq)
         return dict(policy=pol, equity=e, equity_cad=e * self.fx.reindex(e.index), gross=pd.Series(gross),
@@ -295,7 +298,7 @@ class Backtest:
             pass                                                     # rule violation = order rejected, never forced
 
     # ---- signals at d's close -> orders for the next session
-    def _decide(self, pol, P, i, d, spot, equity, dd, cool, held_since):
+    def _decide(self, pol, P, i, d, spot, equity, dd, cool, held_since, reduce_half=False):
         cfg, orders = self.cfg, []
         reg = self.regime.get(d)
         if pol.hold:
@@ -307,11 +310,13 @@ class Backtest:
         cap = cfg.regime.exposure.get(reg, 0.0) if pol.regime_gate else 1.0
         no_new = cool > 0 or dd <= -cfg.risk.dd_pause
         expo = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
-        tech = sum(P.exposure(tk, spot[tk]) for tk in self.t if tk in TECH and not math.isnan(spot[tk]))
-        reduce_half = dd <= -cfg.risk.dd_reduce
+        sector = {}
+        for tk in self.t:
+            if not math.isnan(spot[tk]):
+                sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + P.exposure(tk, spot[tk])
         for tk, t in self.t.items():
             S = spot[tk]
-            if math.isnan(S) or d not in t.ind.index:
+            if math.isnan(S) or d not in t.ind.index or t.sidx[d] == 0:     # need a previous bar
                 continue
             x, xp = t.ind.loc[d], t.ind.iloc[t.sidx[d] - 1]
             si = t.sidx[d]
@@ -326,7 +331,7 @@ class Backtest:
                         and x.bmom > 0 and x.wha > 0)
             target = equity * (cfg.risk.max_name if pol.caps else 1.0 / len(self.t))
             room = min(target - P.exposure(tk, S), cap * equity - expo,
-                       (cfg.risk.max_tech * equity - tech) if (pol.caps and tk in TECH) else 1e18)
+                       (cfg.risk.max_sector * equity - sector.get(SECTOR[tk], 0.0)) if pol.caps else 1e18)
 
             # profit taking on shorts (decided on today's ask)
             if pol.profit_take:
@@ -359,6 +364,7 @@ class Backtest:
                     and (ev is None or ev.allows(si, "buy_stock")) and room > S:
                 orders.append(("buy", tk, int(room / S)))
                 expo += room
+                sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + room
                 continue
 
             # sell puts
@@ -379,6 +385,7 @@ class Backtest:
                         if qty > 0:
                             orders.append(("sell_opt", tk, "P", row.strike, row.expiration, qty))
                             expo += qty * row.strike * MULT
+                            sector[SECTOR[tk]] = sector.get(SECTOR[tk], 0.0) + qty * row.strike * MULT
 
             # covered calls
             if pol.calls and free_sh >= MULT:
