@@ -7,9 +7,9 @@ from dataclasses import dataclass, field
 SECTOR = {
     "SPY": "broad", "IWM": "small_cap", "GLD": "gold",
     **dict.fromkeys(("QQQ", "GOOGL", "MSFT", "NVDA", "AMZN", "META", "AAPL", "SNDK", "AMD", "AVGO", "MU"), "tech"),
-    **dict.fromkeys(("JPM", "GS", "BAC", "XLF"), "financials"),
+    **dict.fromkeys(("JPM", "GS", "BAC", "BRK.B", "V", "XLF"), "financials"),
     **dict.fromkeys(("XOM", "CVX", "XLE"), "energy"),
-    **dict.fromkeys(("UNH", "LLY", "ABBV", "XLV"), "healthcare"),
+    **dict.fromkeys(("UNH", "LLY", "ABBV", "JNJ", "XLV"), "healthcare"),
     **dict.fromkeys(("WMT", "COST", "KO", "XLP"), "staples"),
     **dict.fromkeys(("CAT", "GE", "XLI"), "industrials"),
     **dict.fromkeys(("TSLA", "HD"), "discretionary"),

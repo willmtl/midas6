@@ -99,3 +99,8 @@ T 16.7% / 1.06, behind T in both halves; rejected. Y (stock sells fill at the ne
 max DD -26.2% vs N 22.1% / 1.08 / -18.3%; 2020-03..2022 15.4% vs N 19.2% (DD -26% vs -18%), 2023+ 27.8% / 1.43 vs N
 23.5% / 1.16. Z (Y but close fills while SPY is in bear, where nights average -29 bp) is Y within 0.1%: the 2022
 drawdown does not come from bear-regime sells. Selling at the open swings with the period, not the regime; N stays.
+37-name universe (adds BRK.B, V, JNJ: every S&P top-10 name since 2020). Full: N 19.9% / Sharpe 0.98 / max DD -25.2%
+(was 22.1% / 1.08 / -18.3% on 34), T 17.1% / 1.09 / -14.7%, SPY 14.7% / 0.67 / -27.4%. 2020-03..2022: N 15.9% / 0.83,
+T 13.1% / 0.97 / -13.7%, SPY 10.4%. 2023+: N 17.0% / 0.83, behind SPY's 18.7%; T 21.8% / 1.26 / -9.6%. N's lead on 34
+names leaned on how the universe was picked; T (exposure capped by regime, T-bills beyond) beats SPY in both halves
+with half its drawdown and is the variant to build on.

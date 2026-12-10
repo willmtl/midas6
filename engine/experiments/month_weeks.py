@@ -10,9 +10,6 @@ from engine import tv
 from engine.config import UNIVERSE
 from engine.run import OUT, md_table
 
-EXTRA = ("BRK.B", "V", "JNJ")
-
-
 def buckets(close, start="2015-01-01"):
     c = close[close.index.normalize() < pd.Timestamp.today().normalize()]       # drop today's partial bar
     r = np.log(c).diff()[start:].dropna()
@@ -34,7 +31,7 @@ def stats(df):
 
 
 if __name__ == "__main__":
-    per = {tk: buckets(tv.bars(tk, "D").close) for tk in UNIVERSE + EXTRA}
+    per = {tk: buckets(tv.bars(tk, "D").close) for tk in UNIVERSE}
     pooled = pd.concat(per).groupby(level=1).mean()
     md = ["# Week-of-month returns (TradingView daily, 2015+)", "", __doc__, "",
           "## SPY", "", md_table(stats(per["SPY"]), ".2f"), "",
