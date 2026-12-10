@@ -56,3 +56,7 @@ max DD -6.6%, Sharpe 0.66, beta 0.12, average gross exposure 25%, 29% of days al
 is T-bill interest on idle cash (stock 209k, puts 67k, calls -26k). K (J + separate per-strategy top-10 rankings):
 CAGR 5.3%, Sharpe 0.49; rankings cut stock P&L to 107k and barely changed puts (71k). Rankings as built do not help.
 ThetaData greeks/IV endpoints need a STANDARD subscription (PERMISSION_DENIED on VALUE); IV stays our Black-Scholes.
+L (K + REGIME_TABLE, `reports/regime/`): CAGR 6.6%, max DD -5.5%, Sharpe 0.74, Sortino 1.08, beta 0.12, average
+gross 23%. Puts P&L 136k (K 71k), stock 177k, calls -26k, interest 237k. Best risk-adjusted of J/K/L, but still
+under half of SPY's return; the regime table's far-OTM bear puts and per-regime DTE/take-profit roughly doubled put
+P&L. Covered calls lose money in every adaptive variant.
