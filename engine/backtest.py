@@ -149,7 +149,7 @@ class Policy:
     put_rv: float = None          # sell puts only when SPY 20-session realized vol (annualized) is at least this
     call_dd: bool = False         # sell calls only while the name's DD Independent score is positive
     ha_weekly: bool = False       # reversals and puts need a rising weekly Heikin Ashi; a falling one allows calls
-    sell_open: bool = False       # stock sells fill at the next session's open (keep the overnight drift, skip the day)
+    sell_open: tuple = ()         # SPY regimes (at the signal close) whose stock sells fill at the next open, not close
 
 
 VARIANTS = {
@@ -213,7 +213,11 @@ VARIANTS = {
                 put_rv=0.15),
     "Y": Policy("Y N+stock sells at the next open", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
-                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sell_open=True),
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sell_open=ind.REGIMES),
+    "Z": Policy("Z N+stock sells at the next open except in bear", stock_entry=True, stock_exit="dynamic", puts=True,
+                calls="weak", regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY",
+                sell_open=("strong_bull", "bull", "sideways", "strong_bear")),     # bear nights: -29 bp/session
 }
 SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 
@@ -395,7 +399,8 @@ class Backtest:
                 _, tk, n = o
                 n = min(n, P.shares.get(tk, 0) - P.covered_shares(tk))
                 if n > 0:
-                    P.sell(d, tk, n, self.t[tk].bars["open"].get(d, spot[tk]) if pol.sell_open else spot[tk])
+                    at_open = self.regime.asof(d - pd.Timedelta(days=1)) in pol.sell_open
+                    P.sell(d, tk, n, self.t[tk].bars["open"].get(d, spot[tk]) if at_open else spot[tk])
                 if P.shares.get(tk, 0) == 0:
                     held_since.pop(tk, None)
             elif kind == "sell_opt":

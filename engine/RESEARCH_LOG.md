@@ -94,3 +94,8 @@ to the last 6 0.00%; last5 +0.34%, positive in 10 of 12 years. Pooled over 37 na
 +0.37%. The first week is not a down week; the flat stretch is mid-month.
 Universe: the names in the S&P 500 top 10 by market cap at any January/July 2020-2026 (Polygon) are all in it after
 adding BRK.B, V and JNJ (ThetaData lists BRK.B options as BRKB).
+Variants X, Y, Z (split at 2023, capital reset). X (T + puts only when SPY RV >= 15%): CAGR 15.4% / Sharpe 0.97 vs
+T 16.7% / 1.06, behind T in both halves; rejected. Y (stock sells fill at the next open): full 22.0% / Sharpe 1.10 /
+max DD -26.2% vs N 22.1% / 1.08 / -18.3%; 2020-03..2022 15.4% vs N 19.2% (DD -26% vs -18%), 2023+ 27.8% / 1.43 vs N
+23.5% / 1.16. Z (Y but close fills while SPY is in bear, where nights average -29 bp) is Y within 0.1%: the 2022
+drawdown does not come from bear-regime sells. Selling at the open swings with the period, not the regime; N stays.
