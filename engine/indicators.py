@@ -43,25 +43,26 @@ def rolling_beta(r, rm, n=60):
     return (cov / rm.rolling(n).var()).shift(1)
 
 
-def sortino(r, n=14, mar=0.0):
-    """Rolling Sortino of per-bar returns (not annualized). Downside deviation floored to avoid blowups
-    when a window has (almost) no losing bars."""
-    ex = r - mar
-    dd = np.sqrt((ex.clip(upper=0) ** 2).rolling(n).mean())
-    floor = ex.abs().rolling(n).mean() * 0.1 + 1e-6
-    return ex.rolling(n).mean() / np.maximum(dd, floor)
+def dd_score(r, dd, cfg):
+    """Pine "DD Downside" score: EMA(return) / (sqrt(EMA(downside^2)) + drawdown penalty), EMA-smoothed."""
+    risk = np.sqrt(ema(r.clip(upper=0) ** 2, cfg.sortino_lookback)) + (-dd).clip(lower=0) * cfg.dd_weight
+    raw = (ema(r, cfg.sortino_lookback) / risk).where(risk > 1e-8, 0.0).where(risk.notna())
+    return ema(raw, cfg.sortino_smooth)
 
 
 def independent(close, spy_close, cfg):
-    """Spec §7: residual (beta-adjusted) returns and the indicators built on them. cfg = config.Stock."""
-    r, rm = close.pct_change(), spy_close.reindex(close.index).pct_change()
-    beta = rolling_beta(r, rm, cfg.beta_lookback).clip(-1, 4)          # unstable estimates clamped
+    """Spec §7 / Pine "DD Independent": residual (beta-adjusted) returns and the indicators built on them.
+    isortino = DD score of the residual returns, with the drawdown of their synthetic equity. cfg = config.Stock."""
+    r, rm = close.pct_change(), spy_close.pct_change().reindex(close.index)   # market return on its own bars
+    beta = rolling_beta(r, rm, cfg.beta_lookback)                      # previous-bar beta, as usePreviousBeta
     resid = r - beta * rm
-    srt = ema(sortino(resid, cfg.sortino_lookback, cfg.mar), cfg.sortino_smooth)
+    eq = np.log((1 + resid).clip(lower=1e-6)).fillna(0.0).cumsum()      # synthetic independent log equity
+    srt = dd_score(resid, np.exp(eq - eq.rolling(cfg.dd_lookback).max()) - 1, cfg)
     rs = close / spy_close.reindex(close.index)
     srt_rsi = rsi(srt, cfg.rsi_len)
     return pd.DataFrame({
         "beta": beta, "resid": resid,
+        "dd_stock": dd_score(r, close / close.rolling(cfg.dd_lookback).max() - 1, cfg),
         "isortino": srt, "isortino_sig": ema(srt, cfg.signal_ema),
         "isortino_rsi": srt_rsi, "isortino_rsi_sig": ema(srt_rsi, cfg.rsi_signal_ema),
         "rs": rs, "rs_slope": slope(rs, 10),
@@ -86,6 +87,14 @@ def weighted_ha(o, h, l, c, n=10):
     return body.rolling(n).apply(lambda x: (x * w).sum() / w.sum(), raw=True)
 
 
+def weekly_ha(o, h, l, c, n=4):
+    """weighted_ha on weekly (Friday) bars, known from the week's last session's close: a day sees only completed
+    weeks (shortcut: a holiday-shortened week counts from its Friday label, one session late)."""
+    w = pd.DataFrame({"o": o, "h": h, "l": l, "c": c}).resample("W-FRI").agg(
+        {"o": "first", "h": "max", "l": "min", "c": "last"}).dropna()
+    return weighted_ha(w.o, w.h, w.l, w.c, n).reindex(c.index, method="ffill")
+
+
 REGIMES = ("strong_bear", "bear", "sideways", "bull", "strong_bull")
 
 
@@ -100,3 +109,14 @@ def market_regime(close):
     reg[((close < e200) & (e50 < e200)).to_numpy()] = "strong_bear"
     reg[e200.isna().to_numpy()] = None
     return pd.Series(reg, index=close.index)
+
+
+def inflation_overlay(reg, cpi, level=0.03, lag_days=45):
+    """Lower the trend regime one step while CPI YoY is above `level` and rising, as known at the time: a month's
+    CPI counts from lag_days after the month starts (shortcut: fixed lag; BLS publishes ~10-15th of the next month)."""
+    yoy = cpi.pct_change(12)
+    hot = (yoy > level) & (yoy > yoy.shift(1))
+    hot.index = hot.index + pd.Timedelta(days=lag_days)
+    hot = hot.reindex(reg.index, method="ffill").fillna(False).astype(bool)
+    down = reg.map(lambda r: REGIMES[max(0, REGIMES.index(r) - 1)] if r in REGIMES else r)
+    return reg.where(~hot, down)

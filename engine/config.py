@@ -45,8 +45,10 @@ class Stock:
     signal_ema: int = 7
     rsi_len: int = 14
     rsi_signal_ema: int = 14
-    mar: float = 0.0                        # minimum acceptable return per bar
+    dd_lookback: int = 60                   # DD score: drawdown lookback
+    dd_weight: float = 0.10                 # DD score: drawdown penalty weight
     ha_len: int = 10                        # weighted Heikin Ashi window
+    ha_weekly_len: int = 4                  # weighted Heikin Ashi window on weekly bars
 
 
 @dataclass(frozen=True)

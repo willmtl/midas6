@@ -56,6 +56,24 @@ class IndicatorTest(unittest.TestCase):
         long_bear = pd.concat([crash, pd.Series(np.linspace(120, 80, 200))], ignore_index=True)
         self.assertEqual(ind.market_regime(long_bear).iloc[-1], "strong_bear")
 
+    def test_weekly_ha_sees_only_completed_weeks(self):
+        days = pd.bdate_range("2024-01-01", periods=58)
+        c = pd.Series(np.linspace(100, 160, 58), index=days)
+        w = ind.weekly_ha(c, c + 1, c - 1, c, 4)
+        c2 = c.copy()
+        c2.iloc[-3:] = 50.0                                               # crash in the last (incomplete) week
+        w2 = ind.weekly_ha(c2, c2 + 1, c2 - 1, c2, 4)
+        self.assertEqual(w.iloc[-1], 1.0)
+        self.assertEqual(w2.iloc[-1], w.iloc[-1])                         # Wed 2024-03-20: week not complete yet
+
+    def test_inflation_overlay_lowers_one_step_after_release(self):
+        cpi = pd.Series([100 * 1.01 ** k for k in range(12)] + [114.0, 116.0, 116.5],
+                        index=pd.date_range("2021-01-01", periods=15, freq="MS"))   # YoY up, up, then falling
+        days = pd.to_datetime(["2022-03-10", "2022-03-20", "2022-04-10", "2022-04-20"])
+        reg = pd.Series(["strong_bull", "strong_bull", "bear", "bear"], index=days)
+        out = ind.inflation_overlay(reg, cpi).tolist()
+        self.assertEqual(out, ["strong_bull", "bull", "strong_bear", "bear"])     # Feb CPI (hot) counts Mar 18..Apr 14
+
 
 class EarningsTest(unittest.TestCase):
     def setUp(self):

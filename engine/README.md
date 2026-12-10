@@ -9,8 +9,9 @@ dashboard or tax export yet: those come after the research questions have answer
 data.py        market-data service, every fetch cached as parquet under engine/.cache (gitignored)
 vol.py         Black-Scholes price/delta, implied vol (vectorized bisection), expected move, RV/EWMA/HAR-RV,
                matched-bucket IV z-score (right x delta bucket x DTE bucket x 5-min slot, past sessions only)
-indicators.py  EMA/RSI/MACD/VWAP, lagged rolling beta, residual ("independent") Sortino, weighted Heikin Ashi,
-               SPY market regime (strong_bull..strong_bear, bearish precedence)
+indicators.py  EMA/RSI/MACD/VWAP, lagged rolling beta, Pine "DD Independent" score (EMA return over
+               downside deviation + drawdown penalty, on beta-adjusted residual returns), weighted Heikin Ashi,
+               SPY market regime (strong_bull..strong_bear, bearish precedence), CPI inflation overlay
 events.py      earnings event-risk engine: phase per session, overrides every normal signal; historical report
                moves (median/p90/p95 downside, point in time), stress shock, straddle and two-expiry event move
 portfolio.py   ledger: cash, shares, short options, put collateral, assignment/expiry, dividends, splits,
@@ -74,4 +75,12 @@ E traditional wheel, F + market regime, G + stock momentum + earnings engine, H 
 I + regime-dynamic strikes, J full adaptive (stock entries, calls only when momentum fades, profit-taking,
 drawdown overlay), K = J with separate daily rankings per strategy (new stock buys, puts and calls
 only in that strategy's top 10; `Backtest._rank`), L = K with `REGIME_TABLE` (per-regime put delta, distance
-below spot and 20-session support, DTE, take-profit, exposure; far-OTM puts allowed in bear regimes). Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).
+below spot and 20-session support, DTE, take-profit, exposure; far-OTM puts allowed in bear regimes), M = L with position management (buy back a call when the stock reverses up
+through 98% of its strike, buy back an in-the-money put when the stock breaks down instead of taking the shares,
+re-sell a call right after a profit-take buyback, calls only at or above the shares' cost basis), N = L with free
+cash beyond put collateral and a 1% buffer parked in SPY instead of T-bills, O = M with the same sleeve,
+P = L with the inflation overlay (trend regime one step lower while CPI YoY > 3% and rising, 45-day release lag),
+Q = N with the inflation overlay; ablations of N: R without calls, S without rankings, T with sleeve + active
+exposure held within the regime's max exposure (T-bills beyond), U with a weekly weighted Heikin Ashi gate (reversals
+and puts need it rising, a falling one allows calls; completed weeks only). Reversal (C onward) = RSI(14) crossing up its EMA(14), with the DD Independent
+score positive and rising, positive 20-bar residual momentum and a rising weighted Heikin Ashi. Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).

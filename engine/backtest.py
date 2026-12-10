@@ -26,9 +26,11 @@ class Ticker:
         self.bars = b
         self.close = b["close"]
         a = b["adj_close"]
+        r = ind.rsi(a, cfg.stock.rsi_len)
         self.ind = ind.independent(a, spy_adj, cfg.stock).assign(
-            rsi=ind.rsi(a, cfg.stock.rsi_len), ema50=ind.ema(a, 50), ema200=ind.ema(a, 200), adj=a,
-            wha=ind.weighted_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_len))
+            rsi=r, rsi_sig=ind.ema(r, cfg.stock.rsi_signal_ema), ema50=ind.ema(a, 50), ema200=ind.ema(a, 200), adj=a,
+            wha=ind.weighted_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_len),
+            wha_w=ind.weekly_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_weekly_len))
         dv = data.dividends(tk)
         self.divs = {pd.Timestamp(d): float(x) for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"])}
         sp = data.splits(tk)
@@ -138,6 +140,12 @@ class Policy:
     caps: bool = True             # spec §17 name/sector caps
     regime_table: bool = False    # REGIME_TABLE: per-regime put delta/distance/support, DTE, take-profit, exposure
     rank_n: int = None            # new entries only in each strategy's own top-n of the day (see _rank)
+    manage: bool = False          # open-position management: protect calls in reversals, dodge breaking-down
+                                  # assignments, re-sell a call right after its profit-take, calls above cost basis
+    inflation: bool = False       # trend regime lowered one step while CPI YoY > 3% and rising (inflation_overlay)
+    sleeve: str = None            # park free cash (beyond put collateral and a buffer) in this ETF instead of T-bills
+    sleeve_cap: bool = False      # sleeve + active exposure held within the regime's max exposure (T-bills beyond)
+    ha_weekly: bool = False       # reversals and puts need a rising weekly Heikin Ashi; a falling one allows calls
 
 
 VARIANTS = {
@@ -162,7 +170,35 @@ VARIANTS = {
     "L": Policy("L K+regime table", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True),
+    "M": Policy("M L+position management", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, manage=True),
+    "N": Policy("N L+SPY cash sleeve", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY"),
+    "P": Policy("P L+inflation overlay", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, inflation=True),
+    "Q": Policy("Q N+inflation overlay", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", inflation=True),
+    "O": Policy("O M+SPY cash sleeve", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, manage=True, sleeve="SPY"),
+    "R": Policy("R N without calls", stock_entry=True, stock_exit="dynamic", puts=True,
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY"),
+    "S": Policy("S N without rankings", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, regime_table=True, sleeve="SPY"),
+    "T": Policy("T N+regime-capped sleeve", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True),
+    "U": Policy("U N+weekly Heikin Ashi", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", ha_weekly=True),
 }
+SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 
 # Module 27 earnings handling (experiments run on top of a base policy):
 #   block  = no option open across a report;  exit = also sell stock and buy back options the session before;
@@ -199,6 +235,7 @@ class Backtest:
         self.sessions = [d for d in spy.index if d >= pd.Timestamp(start) and (end is None or d <= pd.Timestamp(end))]
         years = range(self.sessions[0].year, self.sessions[-1].year + 1)
         self.regime = ind.market_regime(spy["adj_close"])
+        self.regime_cpi = ind.inflation_overlay(self.regime, data.fred("CPIAUCSL"))
         self.spy_close = spy["adj_close"]
         self.t = {tk: Ticker(tk, spy["adj_close"], cfg, years) for tk in self.universe}
         rates = data.fred("DTB3") / 100
@@ -239,6 +276,8 @@ class Backtest:
         prev = None
         for i, d in enumerate(self.sessions):
             spot = self._spot(d)
+            if pol.sleeve:
+                spot[SLEEVE] = spot[pol.sleeve]
             if prev is not None:
                 P.interest(d, self.rate[prev], (d - prev).days)
             prev = d
@@ -248,10 +287,29 @@ class Backtest:
                     pending = [o for o in pending if len(o) < 2 or getattr(o[1], "tk", o[1]) != tk]
                 if d in t.divs:
                     P.dividend(d, tk, t.divs[d])
+                    if tk == pol.sleeve:
+                        P.dividend(d, SLEEVE, t.divs[d])
+            buf = 0.01 * cfg.capital
+            if pol.sleeve:                                             # sell just enough sleeve to fund the orders
+                need = sum(self._cash_need(d, o, spot) for o in pending) + buf - P.free_cash()
+                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 else 0
+                if n > 0:
+                    P.sell(d, SLEEVE, n, spot[SLEEVE])
             for o in pending:                                          # yesterday's orders at today's close
                 self._execute(P, d, o, spot, held_since)
             pending = []
             P.expire(d, spot)
+            if pol.sleeve:
+                px, held = spot[SLEEVE], P.shares.get(SLEEVE, 0)
+                tgt = held + int((P.free_cash() - buf) / px) if cool == 0 else held   # not while the overlay sits in cash
+                if pol.sleeve_cap and i > 0:                           # regime known at yesterday's close
+                    rt = REGIME_TABLE.get(self.regime.get(self.sessions[i - 1]))
+                    active = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
+                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(spot, self._ask(d)) - active) / px)))
+                if tgt < held:
+                    P.sell(d, SLEEVE, held - tgt, px)
+                elif tgt > held and P.free_cash() > 2 * buf:
+                    P.buy(d, SLEEVE, tgt - held, px)
             nxt = self.sessions[i + 1] if i + 1 < len(self.sessions) else None
             for s in list(P.shorts):                                   # split / early assignment, decided at close
                 t = self.t[s.tk]
@@ -293,6 +351,17 @@ class Backtest:
         e = pd.Series(eq)
         return dict(policy=pol, equity=e, equity_cad=e * self.fx.reindex(e.index), gross=pd.Series(gross),
                     ledger=led, portfolio=P, marks=marks, event_stress=pd.DataFrame(stress_d).T)
+
+    def _cash_need(self, d, o, spot):
+        """Cash an order will take at d's close (buys, put collateral, call buybacks at today's ask)."""
+        if o[0] == "buy":
+            return 0.0 if math.isnan(spot[o[1]]) else o[2] * spot[o[1]]
+        if o[0] == "sell_opt" and o[2] == "P":
+            return o[3] * o[5] * MULT
+        if o[0] == "buyback" and o[1].right == "C":
+            q = self.t[o[1].tk].quote(d, "C", o[1].strike, o[1].expiration)
+            return (q[1] if q else spot[o[1].tk]) * o[1].qty * MULT
+        return 0.0
 
     # ---- order execution at d's close
     def _execute(self, P, d, o, spot, held_since):
@@ -372,7 +441,7 @@ class Backtest:
 
     def _decide(self, pol, P, i, d, spot, equity, dd, cool, held_since, reduce_half=False):
         cfg, orders = self.cfg, []
-        reg = self.regime.get(d)
+        reg = (self.regime_cpi if pol.inflation else self.regime).get(d)
         if pol.hold:
             if i == 0:
                 names = ["SPY"] if pol.hold == "spy" else [tk for tk in self.t if not math.isnan(spot[tk])]
@@ -414,18 +483,30 @@ class Backtest:
             mom_ok = x.isortino_sig >= xp.isortino_sig and x.rs_slope >= 0           # stable / improving
             weak = x.isortino < x.isortino_sig or x.rsi < xp.rsi                     # momentum fading
             bear_stock = x.isortino < 0 and x.adj < x.ema50
-            reversal = (xp.rsi <= 50 < x.rsi and x.isortino > 0 and x.isortino > xp.isortino
-                        and x.bmom > 0 and x.wha > 0)
+            reversal = (xp.rsi <= xp.rsi_sig and x.rsi > x.rsi_sig                    # RSI crosses up its EMA
+                        and x.isortino > 0 and x.isortino > xp.isortino and x.bmom > 0 and x.wha > 0)
+            if pol.ha_weekly:
+                reversal, mom_ok, weak = reversal and x.wha_w > 0, mom_ok and x.wha_w > 0, weak or x.wha_w < 0
             target = equity * (cfg.risk.max_name if pol.caps else 1.0 / len(self.t))
             room = min(target - P.exposure(tk, S), cap * equity - expo,
                        (cfg.risk.max_sector * equity - sector.get(SECTOR[tk], 0.0)) if pol.caps else 1e18)
 
             # profit taking on shorts (decided on today's ask)
+            closing = []
             if take:
                 for s in my_shorts:
                     q = t.quote(d, s.right, s.strike, s.expiration)
                     if q and (s.premium - q[1]) / s.premium >= take:
-                        orders.append(("buyback", s))
+                        closing.append(s)
+            if pol.manage:
+                for s in my_shorts:
+                    if s not in closing and ((s.right == "C" and reversal and S > 0.98 * s.strike)   # keep the upside
+                                             or (s.right == "P" and S < s.strike and bear_stock)):   # don't catch it
+                        closing.append(s)
+            orders += [("buyback", s) for s in closing]
+            rolled = pol.manage and any(s.right == "C" for s in closing)
+            if pol.manage:
+                free_sh = shares - sum(s.qty * MULT for s in my_shorts if s.right == "C" and s not in closing)
 
             # Module 27: act at the close two sessions before the report so orders fill on the last pre-news close
             if mode in ("exit", "half", "budget") and ev.to_next(si) == 2 and (shares or my_shorts):
@@ -512,13 +593,18 @@ class Backtest:
                 ok = (pol.calls == "always" or (weak and not reversal)) and (top is None or tk in top["call"])
                 if pol.iv_gate is not None and pol.calls == "weak" and not (ivz > pol.iv_gate):
                     ok = False
+                if rolled and not reversal:                                    # re-sell right after a profit-take
+                    ok = True
                 if ok:
                     delta, cover = DYN_CALL.get(reg, (0.20, 1.0)) if pol.strike_mode == "dynamic" else (pol.call_delta, 1.0)
                     if pol.calls == "always":
                         cover = 1.0
-                    n_contracts = int(shares * cover) // MULT - P.covered_shares(tk) // MULT
+                    n_contracts = int(shares * cover) // MULT - (shares - free_sh) // MULT
                     rng = (delta - 0.07, delta + 0.07)
-                    row = pick(t.surface(d, "C", self.rate[d]), delta, dte, rng, cfg.costs,
+                    surf = t.surface(d, "C", self.rate[d])
+                    if pol.manage and surf is not None:                        # never lock in a loss on the shares
+                        surf = surf[surf.strike >= P.basis.get(tk, 0.0) / shares]
+                    row = pick(surf, delta, dte, rng, cfg.costs,
                                pol.strike_mode if pol.strike_mode in ("pct", "em") else "delta", pol.pct_otm)
                     if n_contracts > 0 and row is not None and \
                             ev_ok("sell_call", t.sidx.get(row.expiration, 10 ** 9)):

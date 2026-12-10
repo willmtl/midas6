@@ -67,3 +67,14 @@ class RankTest(unittest.TestCase):
         self.assertEqual(top["stock"], {"MOM"})              # best Sortino / momentum
         self.assertEqual(top["put"], {"IV"})                 # high IV z, low beta, missing IV ranks last
         self.assertEqual(set(order), set(bt.t))
+
+
+class CashNeedTest(unittest.TestCase):
+    def test_buys_put_collateral_and_call_buybacks(self):
+        bt = Backtest.__new__(Backtest)
+        bt.t = {"X": SimpleNamespace(quote=lambda d, r, k, e: (1.0, 1.5))}
+        call, put = SimpleNamespace(tk="X", right="C", strike=110.0, expiration=None, qty=2), SimpleNamespace(right="P")
+        spot = {"X": 100.0, "Y": float("nan")}
+        need = [bt._cash_need(None, o, spot) for o in (("buy", "X", 10), ("buy", "Y", 5), ("sell_opt", "X", "P", 90.0, None, 3),
+                                                     ("buyback", call), ("buyback", put), ("sell", "X", 10))]
+        self.assertEqual(need, [1000.0, 0.0, 27000.0, 300.0, 0.0, 0.0])
