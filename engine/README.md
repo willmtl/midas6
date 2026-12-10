@@ -82,5 +82,11 @@ cash beyond put collateral and a 1% buffer parked in SPY instead of T-bills, O =
 P = L with the inflation overlay (trend regime one step lower while CPI YoY > 3% and rising, 45-day release lag),
 Q = N with the inflation overlay; ablations of N: R without calls, S without rankings, T with sleeve + active
 exposure held within the regime's max exposure (T-bills beyond), U with a weekly weighted Heikin Ashi gate (reversals
-and puts need it rising, a falling one allows calls; completed weeks only). Reversal (C onward) = RSI(14) crossing up its EMA(14), with the DD Independent
+and puts need it rising, a falling one allows calls; completed weeks only); gates on N: V sells puts only when SPY 20-day
+realized vol >= 15%, W sells calls only on names with DD Independent score > 0. Reversal (C onward) = RSI(14) crossing up its EMA(14), with the DD Independent
 score positive and rising, positive 20-bar residual momentum and a rising weighted Heikin Ashi. Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).
+
+Experiments (`engine/experiments/`): `lag_check` (indicators one session staler), `scenarios` (option P&L of a ledger
+by entry regime/trend/DD sign/SPY RV), `event_study` (path-free: real ~25-delta put, ~20-delta call and stock held to a
+~30-DTE expiry on every sampled name-day, sliced by scenario, move into entry, volume, put/call volume and open interest,
+skew and calendar). Open interest: `python -m engine.data fetch --oi` (ThetaData, cached per ticker-year).

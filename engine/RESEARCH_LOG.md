@@ -79,3 +79,8 @@ MU 125k): the hindsight-picked universe matters. Puts 93k: sold with SPY 20-day 
 trades (92% win), bottom tercile -0.9k over 37. Calls 8k: +12.5k on names with DD score > 0, -4k below 0.
 Calendar: SPY 2017-2026, the previous month's return does not change the next month's odds of falling (pooled over the
 34 names 2019+: 40-45% down in every bucket of the previous month); 10 Decembers cannot show a December effect.
+Split (`split_a` 2020-03..2022-12, `split_b` 2023-01..2026-12, capital reset): N 19.2% / 23.5% vs SPY 10.4% / 18.7%,
+Sharpe 0.98 / 1.16: holds in both halves. R (no calls) 16.7% / 16.3%: loses to N in both halves, so its full-period win
+is path luck, not a call drag. T 14.2% / 18.6% with max DD -13.0% / -10.1%: lowest drawdown in both.
+Gates (`gates/`): V (puts only when SPY RV >= 15%) 22.3%, Sharpe 1.12 vs N 1.08: put P&L 93k to 68k, freed cash
+earned in stock instead; within noise. W (calls only on DD score > 0) 22.1%: no change.

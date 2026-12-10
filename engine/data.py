@@ -162,32 +162,48 @@ def _chain_frame(pl_df):
     return df
 
 
+def _monthly(tk, year, fetch, label, cols):
+    """Concatenate fetch(sym, start, end) over the year's months and ticker-symbol segments."""
+    out = []
+    for m in range(1, 13):
+        s = dt.date(year, m, 1)
+        e = min((s + pd.offsets.MonthEnd(1)).date(), dt.date.today() - dt.timedelta(days=1))
+        if s > e:
+            break
+        for sym, a, b in _segments(tk, s, e):
+            df = _theta_call(lambda c: _chain_frame(fetch(c, sym, dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+                             f"{label} {sym} {a}")
+            if df is None:
+                continue
+            df["date"] = pd.to_datetime(df["created" if "created" in df else "timestamp"]).dt.tz_localize(None).dt.normalize()
+            out.append(df[cols])
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+
+
+def _year_key(kind, tk, year):
+    # the running year is re-fetched monthly (shortcut: up to a month stale; key per day if that matters)
+    return f"{kind}/{tk}/{year}" + (f"_{dt.date.today():%Y%m}" if year >= dt.date.today().year else "")
+
+
 def chain_eod(tk, year, max_dte=60):
     """Every listed contract with DTE <= max_dte, one row per (session, contract): closing bid/ask,
     volume, OHLC. One parquet per ticker-year (fetched in monthly chunks)."""
-    def build():
-        out = []
-        for m in range(1, 13):
-            s = dt.date(year, m, 1)
-            e = min((s + pd.offsets.MonthEnd(1)).date(), dt.date.today() - dt.timedelta(days=1))
-            if s > e:
-                break
-            for sym, a, b in _segments(tk, s, e):
-                df = _theta_call(lambda c: _chain_frame(c.option_history_eod(
-                    symbol=sym, expiration="*", max_dte=max_dte,
-                    start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b))), f"chain_eod {sym} {a}")
-                if df is None:
-                    continue
-                df["date"] = pd.to_datetime(df["created"]).dt.tz_localize(None).dt.normalize()
-                out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
-        return pd.concat(out, ignore_index=True) if out else pd.DataFrame(
-            columns=["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    # the running year is re-fetched monthly (shortcut: up to a month stale; key per day if that matters)
-    key = f"chain_eod/{tk}/{year}" + (f"_{dt.date.today():%Y%m}" if year >= dt.date.today().year else "") \
-        + (f"_dte{max_dte}" if max_dte != 60 else "")
-    df = _cached(key, build)
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
+        symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
+        ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
+    df = _cached(_year_key("chain_eod", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                       "bid": float, "ask": float})              # empty years are stored with object columns
+
+
+def open_interest(tk, year, max_dte=60):
+    """Open interest per (session, contract) with DTE <= max_dte, as reported at that session's open (OCC's
+    count from the prior night). One parquet per ticker-year."""
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+        symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "open_interest",
+        ["date", "expiration", "strike", "right", "open_interest"])
+    df = _cached(_year_key("open_interest", tk, year), build)
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "open_interest": float})
 
 
 def chain_5m(tk, day, expiration):
@@ -209,6 +225,7 @@ def main():
     ap.add_argument("cmd", choices=["fetch"])
     ap.add_argument("--start", default="2020-01-01")
     ap.add_argument("--tickers", default=",".join(UNIVERSE))
+    ap.add_argument("--oi", action="store_true", help="fetch open interest instead of EOD chains")
     a = ap.parse_args()
     fred("DTB3"); fred("DEXCAUS")
     y0 = int(a.start[:4])
@@ -218,8 +235,8 @@ def main():
         if tk not in ("SPY", "QQQ"):
             earnings(tk)
         for y in range(y0, dt.date.today().year + 1):
-            n = len(chain_eod(tk, y))
-            print(f"{tk} {y}: {n} chain rows", flush=True)
+            n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
+            print(f"{tk} {y}: {n} {'OI' if a.oi else 'chain'} rows", flush=True)
         print(f"{tk}: {len(b)} bars {b.index.min():%Y-%m-%d}..{b.index.max():%Y-%m-%d}", flush=True)
 
 
