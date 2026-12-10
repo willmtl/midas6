@@ -60,3 +60,22 @@ L (K + REGIME_TABLE, `reports/regime/`): CAGR 6.6%, max DD -5.5%, Sharpe 0.74, S
 gross 23%. Puts P&L 136k (K 71k), stock 177k, calls -26k, interest 237k. Best risk-adjusted of J/K/L, but still
 under half of SPY's return; the regime table's far-OTM bear puts and per-regime DTE/take-profit roughly doubled put
 P&L. Covered calls lose money in every adaptive variant.
+
+### 2026-12-10: position management, cash sleeve, inflation overlay, DD Independent score (`reports/manage/`, `ddscore/`, `ablate/`, `lag1/`)
+
+Old isortino and reversal (`manage/`): M (L + position management) CAGR 5.8%, Sharpe 0.61: buying back threatened puts cut put
+P&L from 136k to 51k; rejected. N (L + free cash in SPY instead of T-bills) CAGR 14.9%, max DD -27.7%, Sharpe 0.80.
+
+Reversal redefined as RSI(14) crossing up its EMA(14), isortino replaced by the Pine "DD Independent" score (`ddscore/`):
+L CAGR 10.3%, max DD -8.5%, Sharpe 0.94; N CAGR 22.1%, max DD -18.3%, Sharpe 1.08, Sortino 1.54 (SPY 14.7%, -27.4%, 0.67).
+Inflation overlay (CPI YoY > 3% and rising lowers the regime one step) hurts both: P 8.0% (vs L), Q 16.3% (vs N).
+Look-ahead check (`lag1/`, every indicator one more session stale): N 18.3%, Sharpe 0.91; L 8.1%. Degrades, does not
+collapse: no leak, but the signals lose value fast.
+Ablations of N (`ablate/`): R without calls 24.1%, Sharpe 1.20, max DD -25.2%; S without rankings 21.1%, -25.2%;
+T sleeve capped at the regime's max exposure 16.7%, max DD -14.0% (same Calmar as N); U weekly Heikin Ashi gate 18.8%,
+Sharpe 0.92 (hurts).
+Where N's money comes from: SPY sleeve 1.16M realized, then a few large winners (SNDK 453k, NVDA 197k, TSLA 190k,
+MU 125k): the hindsight-picked universe matters. Puts 93k: sold with SPY 20-day RV in the top tercile +65k over 48
+trades (92% win), bottom tercile -0.9k over 37. Calls 8k: +12.5k on names with DD score > 0, -4k below 0.
+Calendar: SPY 2017-2026, the previous month's return does not change the next month's odds of falling (pooled over the
+34 names 2019+: 40-45% down in every bucket of the previous month); 10 Decembers cannot show a December effect.

@@ -145,6 +145,8 @@ class Policy:
     inflation: bool = False       # trend regime lowered one step while CPI YoY > 3% and rising (inflation_overlay)
     sleeve: str = None            # park free cash (beyond put collateral and a buffer) in this ETF instead of T-bills
     sleeve_cap: bool = False      # sleeve + active exposure held within the regime's max exposure (T-bills beyond)
+    put_rv: float = None          # sell puts only when SPY 20-session realized vol (annualized) is at least this
+    call_dd: bool = False         # sell calls only while the name's DD Independent score is positive
     ha_weekly: bool = False       # reversals and puts need a rising weekly Heikin Ashi; a falling one allows calls
 
 
@@ -197,6 +199,12 @@ VARIANTS = {
     "U": Policy("U N+weekly Heikin Ashi", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", ha_weekly=True),
+    "V": Policy("V N+puts only when SPY RV >= 15%", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", put_rv=0.15),
+    "W": Policy("W N+calls only on DD score > 0", stock_entry=True, stock_exit="dynamic", puts=True, calls="weak",
+                regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", call_dd=True),
 }
 SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 
@@ -237,6 +245,7 @@ class Backtest:
         self.regime = ind.market_regime(spy["adj_close"])
         self.regime_cpi = ind.inflation_overlay(self.regime, data.fred("CPIAUCSL"))
         self.spy_close = spy["adj_close"]
+        self.spy_rv = spy["adj_close"].pct_change().rolling(20).std() * np.sqrt(252)
         self.t = {tk: Ticker(tk, spy["adj_close"], cfg, years) for tk in self.universe}
         rates = data.fred("DTB3") / 100
         self.rate = rates.reindex(spy.index, method="ffill").fillna(0.0)
@@ -563,6 +572,8 @@ class Backtest:
                     ok = False
                 if pol.iv_gate is not None and not (ivz > pol.iv_gate):
                     ok = False
+                if pol.put_rv is not None and not self.spy_rv.get(d, 0.0) >= pol.put_rv:
+                    ok = False
                 if ok:
                     delta = DYN_PUT.get(reg, 0.15) if pol.strike_mode == "dynamic" else pol.put_delta
                     if rt:                     # shortcut: support = 20-session low of raw closes; a split inside skews it
@@ -591,6 +602,8 @@ class Backtest:
             # covered calls
             if pol.calls and free_sh >= MULT:
                 ok = (pol.calls == "always" or (weak and not reversal)) and (top is None or tk in top["call"])
+                if pol.call_dd and not x.isortino > 0:
+                    ok = False
                 if pol.iv_gate is not None and pol.calls == "weak" and not (ivz > pol.iv_gate):
                     ok = False
                 if rolled and not reversal:                                    # re-sell right after a profit-take
