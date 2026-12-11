@@ -129,3 +129,11 @@ and RSI(14) over its signal) 10.3% / 0.84; RSI(5) crossing under 30 7.4% with it
 every time in cash 13.1% / 0.74 / -31%. QQQ buy-hold 17.8% / 0.78 / -36%. Never in cash (no signal: hold QQQ):
 13.3-15.1% / 0.65-0.73 / -35%, nearly no puts get sold since cash goes straight back into shares; the calls only
 give away upside. No version beats holding QQQ on return; RSI(10) + let it run beats it on Sharpe and drawdown.
+
+QQQ wheel, never in cash, let assignment happen (user: "you let it assign"). Always a short put when flat; shares
+kept after assignment. Calls sold only in a downtrend (adj close below EMA50 and DD score < 0), so called away in
+selloffs and back in via puts: 0.25-delta puts 22.6% / Sharpe 1.06 / max DD -23% (2020-22 18.2%, 2023+ 26.1%) vs
+QQQ buy-hold 17.8% / 0.78 / -36% (7.6%, 26.0%). Same with 0.50d puts 18.6%, 0.70d 16.8% (ITM puts pay less time
+value, assign at worse prices). Never sell calls: 19.3% / 0.85 / -35% (one assignment, then buy-hold). Calls in
+every non-momentum state: 11-13%. RSI(10)-adaptive put delta: no gain. Caveats: 7 assignments on one path; shorts
+marked at intrinsic (understates intra-trade drawdown); no dividends on held shares (understates holding, ~0.6%/yr).

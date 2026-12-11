@@ -20,6 +20,7 @@ dn5, up5 = (r5 < 30) & (r5.shift() >= 30), (r5 > 30) & (r5.shift() <= 30)
 
 def wheel(trigger, run=False, buy=False, pd_=0.25, cd=0.20):
     cash, sh, short, eq, log, inv = 1e6, 0, None, {}, [], 0
+    hold = mom if run is True else run                              # run: True = momentum, or a Series of no-call days
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
         if short and d >= short["exp_s"]:                          # expiry: settle on this close
@@ -33,11 +34,11 @@ def wheel(trigger, run=False, buy=False, pd_=0.25, cd=0.20):
             f = sess[i + 1]; n = int(cash // (S[f] * 100)) * 100
             cash -= n * S[f]; sh += n
         if short is None and i + 1 < len(sess):
-            right = ("C" if not (run and mom.get(d, False)) else None) if sh else ("P" if trigger(sess[i]) else None)
+            right = ("C" if not (run is not False and hold.get(d, False)) else None) if sh else ("P" if trigger(sess[i]) else None)
             if right:
                 f = sess[i + 1]                                     # fill next session
-                row = pick(t.surface(f, right, bt.rate[f]), pd_ if right == "P" else cd, 30,
-                           (pd_ - 0.1, pd_ + 0.1) if right == "P" else (cd - 0.1, cd + 0.1), bt.cfg.costs)
+                dl = (pd_(d) if callable(pd_) else pd_) if right == "P" else cd
+                row = pick(t.surface(f, right, bt.rate[f]), dl, 30, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
                     if n:
@@ -66,6 +67,21 @@ for name, trig in {"RSI10<30 wheel": lambda d: r10.get(d, 50) < 30, "RSI5 crosse
     name_ = name + (" +let run" if run else "") + (" +shares when no signal" if buy else "")
     e, log, inv = wheel(trig, run, buy)
     res[name_] = stats(e) | dict(assigned=sum(1 for x in log if x[1] == "assigned"), invested=inv)
+    for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
+        res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
+for lo, hi in ((0.15, 0.40), (0.25, 0.40), (0.50, 0.50), (0.60, 0.60), (0.70, 0.70), (0.50, 0.70)):  # always a short put; delta follows RSI(10); >=0.5 = let it assign
+    for run in (False, True):
+        name_ = f"put {hi:.2f}d if RSI10<30 else {lo:.2f}d" + (" +let run" if run else "")
+        e, log, inv = wheel(lambda d: True, run, pd_=lambda d, lo=lo, hi=hi: hi if r10.get(d, 50) < 30 else lo)
+        res[name_] = stats(e) | dict(assigned=sum(1 for x in log if x[1] == "assigned"), invested=inv)
+        for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
+            res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
+down = (x.adj < x.ema50) & (x.isortino < 0)                       # calls only in a downtrend
+never = pd.Series(True, x.index)
+for dl, hold, lbl in [(dl, h, l) for dl in (0.25, 0.50, 0.70) for h, l in ((~down, "calls only below EMA50 & DD<0"), (never, "never calls"))]:
+    e, log, inv = wheel(lambda d: True, hold, pd_=dl)
+    name_ = f"put {dl:.2f}d, {lbl}"
+    res[name_] = stats(e) | dict(assigned=sum(1 for x_ in log if x_[1] == "assigned"), invested=inv)
     for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
         res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
 bh = t.ind.adj.reindex(sess)
