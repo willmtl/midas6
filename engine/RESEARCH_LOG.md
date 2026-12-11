@@ -121,3 +121,11 @@ rejected. Put edge per contract does not survive as a portfolio edge when it dis
 AC (AA, puts without the momentum gate): full 16.7% / Sharpe 1.08 / max DD -15.9% vs AA 17.7% / 1.11 / -14.1%;
 2020-03..2022 12.5% vs 13.8%, 2023+ 17.6% vs 21.8%. Same pattern as AB: puts double (149k vs 73k), stock drops
 (1.48M vs 1.71M). More puts lose to holding the stock; AA stays.
+QQQ wheel (`experiments/qqq_wheel`, 2020-03..2026-12, next-session bid fills, short legs marked at intrinsic so
+drawdowns are understated). Single puts: ~25-delta put on RSI(10) < 30 days +126 bp of strike, 92% win (63 days)
+vs +61 bp on all days. As a wheel (put on signal, calls after assignment until called away, T-bills between):
+RSI(10) < 30 9.1% / Sharpe 0.77 / max DD -13%, invested 35% of days; adding "let it run" (no call while DD score > 0
+and RSI(14) over its signal) 10.3% / 0.84; RSI(5) crossing under 30 7.4% with it, crossing back over 30 9.9%; put
+every time in cash 13.1% / 0.74 / -31%. QQQ buy-hold 17.8% / 0.78 / -36%. Never in cash (no signal: hold QQQ):
+13.3-15.1% / 0.65-0.73 / -35%, nearly no puts get sold since cash goes straight back into shares; the calls only
+give away upside. No version beats holding QQQ on return; RSI(10) + let it run beats it on Sharpe and drawdown.
