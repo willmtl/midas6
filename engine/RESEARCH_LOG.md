@@ -118,3 +118,6 @@ AA (T without calls) and AB (AA, puts at IV z > 0 instead of > 1.5), 37 names. F
 2023+: T and AA 21.8% (Sharpe 1.26 / 1.23), AB 17.6%. AA is T or better in both halves with one leg fewer: calls
 come out. AB nearly doubles put P&L (131k vs 73k) but the cash the puts secure crowds out stock (1.30M vs 1.71M);
 rejected. Put edge per contract does not survive as a portfolio edge when it displaces equity.
+AC (AA, puts without the momentum gate): full 16.7% / Sharpe 1.08 / max DD -15.9% vs AA 17.7% / 1.11 / -14.1%;
+2020-03..2022 12.5% vs 13.8%, 2023+ 17.6% vs 21.8%. Same pattern as AB: puts double (149k vs 73k), stock drops
+(1.48M vs 1.71M). More puts lose to holding the stock; AA stays.

@@ -225,6 +225,9 @@ VARIANTS = {
     "AB": Policy("AB AA+puts at IV z > 0", stock_entry=True, stock_exit="dynamic", puts=True, put_iv=0.0,
                  regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                  profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True),
+    "AC": Policy("AC AA+puts without the momentum gate", stock_entry=True, stock_exit="dynamic", puts=True,
+                 regime_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True),
 }
 SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 

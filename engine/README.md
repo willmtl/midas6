@@ -84,7 +84,7 @@ Q = N with the inflation overlay; ablations of N: R without calls, S without ran
 exposure held within the regime's max exposure (T-bills beyond), U with a weekly weighted Heikin Ashi gate (reversals
 and puts need it rising, a falling one allows calls; completed weeks only); gates on N: V sells puts only when SPY 20-day
 realized vol >= 15%, W sells calls only on names with DD Independent score > 0; X is T with V's put gate; Y fills stock sells at the next open
-(keeps the overnight move), Z does so except while SPY is in bear; AA is T without calls, AB is AA selling puts at IV z > 0 (`put_iv`). Reversal (C onward) = RSI(14) crossing up its EMA(14), with the DD Independent
+(keeps the overnight move), Z does so except while SPY is in bear; AA is T without calls, AB is AA selling puts at IV z > 0 (`put_iv`), AC is AA selling puts without the momentum gate. Reversal (C onward) = RSI(14) crossing up its EMA(14), with the DD Independent
 score positive and rising, positive 20-bar residual momentum and a rising weighted Heikin Ashi. Parameters live in config.py (frozen dataclasses; override with `dataclasses.replace`).
 
 Experiments (`engine/experiments/`): `lag_check` (indicators one session staler), `scenarios` (option P&L of a ledger
