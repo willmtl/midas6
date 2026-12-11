@@ -284,3 +284,28 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+Mag 7 rotation: regime / intraday inputs and an out-of-sample basket (OTHERS = 19 non-Mag 7 stocks: AMD AVGO MU JPM GS
+BAC V XOM CVX UNH LLY ABBV JNJ WMT COST KO CAT GE HD; same rules, picked on Mag 7). All cells: call at RSI>=70, resell.
+"bear" = 0.15-delta puts while SPY is bear/strong_bear; "intra" = the signal session closed below its open.
+CAGR / Sharpe / max DD / 2020-22 / 2023+:
+                         Mag 7                       others
+  0.25d 7DTE             37 / 1.04 / -45 / 12 / 58   46 / 1.15 / -34 / 26 / 62
+    + intra              35 / 1.03 / -45             45 / 1.17 / -34
+    + bear               33 / 1.00 / -45 /  4 / 59   42 / 1.09 / -30
+  0.25d volDTE           22 / 0.85 / -32             35 / 1.08 / -34
+  0.40d volDTE           31 / 1.12 / -40 /  6 / 52   42 / 1.20 / -38 / 23 / 57
+    + intra              24 / 0.90                   38 / 1.15
+    + bear               27 / 1.10 / -34 / -1 / 51   40 / 1.17 / -37 / 36 / 44
+  0.40d 7DTE             16 / 0.58 / -73             18 / 0.69 / -36
+  0.40d 30DTE no resell  21 / 0.79 / -39             14 / 0.56 / -58
+  equal weight (daily)   32 / 1.03 / -49 / 16 / 45   25 / 1.22 / -28 / 19 / 30
+Out-of-sample holds: both Mag 7 winners (0.25d 7DTE, 0.40d volDTE, with resell) beat the OTHERS basket's equal weight on
+CAGR by 17-21 pts at a similar Sharpe, profitable in both halves. Regime and intraday filters do not help: fewer signals,
+lower CAGR, at most a few points less drawdown. Current best rule: put 0.25d 7DTE (or 0.40d, 7DTE only in high vol),
+call at RSI>=70, resell on a repeat signal in profit.
+
+Timing (user idea): puts only filled on one weekday or part of the month; a signal stays armed 5 sessions until then.
+Every filter loses to "any day" on Mag 7 (CAGR 6-30 vs 37 / 31); on OTHERS only Thu fills (0.25d 7DTE: 38 / 1.36 /
+-26) and Fri fills (0.40d volDTE: 38 / 1.30 / -30) improve Sharpe, and the best weekday differs per basket and per
+rule: noise. Skipping signals costs more than the timing gains. Time of day untestable (EOD option quotes only).

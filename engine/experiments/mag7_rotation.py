@@ -6,6 +6,9 @@ session's bid; expiry settles on the close. Cash earns T-bills; no dividends; sh
 Put DTE: 30, 7 (weekly), or "vol" = 7 while the name's 20-day realized vol is above its 1-year median, else 30.
 Resell: holding shares (an open call too, if it is in profit), the entry signal fires again on the name and the close is above the assigned
 strike minus the put premium -> sell the shares at the next session's close (buy the call back at its ask), go flat and sell a fresh put.
+Bear: puts drop to 0.15 delta while SPY's regime is bear/strong_bear. Intra: the signal session must close below its open.
+when: a test on the put's fill day (weekday, day of month); a signal then stays armed for 5 sessions until an allowed day.
+names: the rotation basket (OTHERS = the non-Mag 7 stocks, an out-of-sample check of rules picked on Mag 7).
 Call: "rsi" = sell once RSI(14) >= 70; "dd" = sell while the DD Independent score < 0 (hold while >= 0).
   deck-stack exec backend -- python -m engine.experiments.mag7_rotation"""
 import dataclasses
@@ -17,15 +20,20 @@ from engine.experiments.wheel import quote, stats
 from engine.run import OUT
 
 MAG7 = ("AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA")
+OTHERS = ("AMD", "AVGO", "MU", "JPM", "GS", "BAC", "V", "XOM", "CVX", "UNH", "LLY", "ABBV", "JNJ", "WMT", "COST", "KO", "CAT", "GE", "HD")
 
 
-def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False):
-    sig, hv = {}, {}
-    for k in MAG7:
+def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names=MAG7, bear=False, intra=False, when=None):
+    sig, hv, armed = {}, {}, {}
+    weak = bt.regime.isin(("bear", "strong_bear"))
+    for k in names:
         x = bt.t[k].ind
         rv = x.adj.pct_change().rolling(20).std()
         hv[k] = rv > rv.rolling(252).median()
         sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50)
+        if intra:
+            sig[k] &= x.adj < bt.t[k].bars.adj_open
+        armed[k] = sig[k].astype(int).rolling(5, min_periods=1).max().astype(bool) if when else sig[k]
     sess, cash, tk, sh, short, last, eq, log, inv, basis = bt.sessions, 1e6, None, 0, None, None, {}, [], 0, 0
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
@@ -56,11 +64,11 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False):
             if sh:
                 right = "C" if (t.ind.rsi.get(d, 0) >= ob if call == "rsi" else t.ind.isortino.get(d, 0) < 0) else None
             else:
-                c = [k for k in MAG7 if k != last and sig[k].get(d, False) and f in bt.t[k].close.index]
+                c = [k for k in names if k != last and armed[k].get(d, False) and (when is None or when(f)) and f in bt.t[k].close.index]
                 tk = max(c, key=lambda k: bt.t[k].ind.isortino.get(d, -9)) if c else None
                 t, right = (bt.t[tk], "P") if tk else (None, None)
             if right and f not in t.splits:                         # no fills on a split day
-                dl = pdl if right == "P" else cd
+                dl = (0.15 if bear and weak.get(d, False) else pdl) if right == "P" else cd
                 days = 30 if right == "C" else (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte
                 row = pick(t.surface(f, right, bt.rate[f]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 n = 0 if row is None else sh // 100 if right == "C" else int(cash // (row.strike * 100))
@@ -81,15 +89,19 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False):
 
 
 if __name__ == "__main__":
-    bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ") + MAG7), "2020-03-02")
+    bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ") + MAG7 + OTHERS), "2020-03-02")
     res, logs = {}, {}
-    for pdl, dte, call, rs in [(p, t_, c, r) for p in (0.25, 0.40) for t_ in (30, 7, "vol") for c in ("rsi", "dd") for r in (False, True)]:
-        e, log, inv = rotate(bt, pdl, dte=dte, call=call, resell=rs)
-        name = f"put {pdl:.2f}d {dte}DTE; call {'RSI>=70' if call == 'rsi' else 'DD<0'}" + ("; resell" if rs else "")
+    WHEN = {"any day": None, **{f"fill {n}": (lambda f, w=w: f.weekday() == w) for w, n in enumerate(("Mon", "Tue", "Wed", "Thu", "Fri"))},
+            "fill days 1-7": lambda f: f.day <= 7, "fill days 8-21": lambda f: 8 <= f.day <= 21, "fill days 22+": lambda f: f.day >= 22}
+    grid = [(u, p, t_, w) for u in ("Mag 7", "others") for p, t_ in ((0.25, 7), (0.40, "vol")) for w in WHEN]
+    for u, pdl, dte, w in grid:
+        e, log, inv = rotate(bt, pdl, dte=dte, resell=True, names=MAG7 if u == "Mag 7" else OTHERS, when=WHEN[w])
+        name = f"{u}: put {pdl:.2f}d {dte}DTE; call RSI>=70; resell; {w}"
         res[name] = stats(e) | {k: sum(1 for l in log if l[2] == k) for k in ("assigned", "called away", "sold")} | dict(invested=inv)
         logs[name] = log
-    adj = pd.DataFrame({k: bt.t[k].ind.adj for k in MAG7}).reindex(bt.sessions)
-    res["Mag 7 equal weight (daily)"] = stats((1 + adj.pct_change().mean(axis=1).fillna(0)).cumprod())
+    for u, nm in (("Mag 7", MAG7), ("others", OTHERS)):
+        adj = pd.DataFrame({k: bt.t[k].ind.adj for k in nm}).reindex(bt.sessions)
+        res[f"{u} equal weight (daily)"] = stats((1 + adj.pct_change().mean(axis=1).fillna(0)).cumprod())
     res["QQQ buy-hold"] = stats(bt.t["QQQ"].ind.adj.reindex(bt.sessions).dropna())
     df = pd.DataFrame(res).T
     out = OUT / "mag7_rotation"; out.mkdir(parents=True, exist_ok=True)
