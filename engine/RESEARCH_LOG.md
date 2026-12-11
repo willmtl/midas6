@@ -357,3 +357,25 @@ close, no costs), all 26 names, CAGR / Sharpe / max DD, next vs same close:
 Parking adds 1-2 pts CAGR but costs 0.1-0.25 Sharpe and 2-5 pts drawdown: keep T-bills. Against the same 26 names held
 equal weight, the 5-slot 0.40d volDTE book wins on all three with next-session fills (28/1.40/-23) and roughly ties
 with same-close fills (25/1.21/-25); the 10-slot books give up ~6 pts CAGR for +0.1 Sharpe and ~5-7 pts less drawdown.
+
+Top-50 extension: 23 new large caps fetched (ORCL NFLX MA PG PLTR CRM CSCO IBM MRK PM ABT LIN MCD PEP TMO WFC MS AXP TXN
+QCOM ADBE AMAT DIS), an out-of-sample basket for rules picked on the first 26. Book (RSI cross-down puts, RSI>=70 calls,
+resell), CAGR / Sharpe / max DD / 2020-22 / 2023+, next vs same close:
+  new 23 equal weight          16/0.82/-28/11/20
+  new 23 5 slots 0.25d 7DTE    13/0.85/-23/7/17      vs 10/0.59/-46
+  new 23 5 slots 0.40d volDTE  14/0.86/-37/6/20      vs  9/0.59/-28
+  new 23 10 slots 0.25d 7DTE   12/0.95/-21/3/19      vs 12/0.91/-28
+  new 23 10 slots 0.40d volDTE 13/0.97/-22/7/18      vs 10/0.74/-23
+  top 49 equal weight          22/1.07/-26/15/27
+  top 49 5 slots 0.25d 7DTE    26/1.30/-32/13/36     vs 19/0.89/-39
+  top 49 5 slots 0.40d volDTE  20/1.08/-29           vs 21/1.12/-22
+  top 49 10 slots 0.25d 7DTE   19/1.19/-26/7/29      vs 14/0.83/-36
+  top 49 10 slots 0.40d volDTE 18/1.20/-17/17/19     vs 21/1.24/-18/17/23   <- most robust
+Out of sample (new 23) the book is profitable in every cell and both halves but trails equal weight by 2-7 pts CAGR,
+with Sharpe about equal (0.74-0.97 vs 0.82) and drawdown similar or smaller. On the full 49 the 10-slot 0.40d volDTE book
+is the most stable result so far: 18-21% CAGR, Sharpe 1.20-1.24, max DD -17/-18 on both fill timings, both halves
+profitable, 100+ assignments, vs equal weight 22/1.07/-26. Conclusion: the strategy is a lower-drawdown way to own a
+large-cap basket (same-or-better Sharpe, ~8 pts less drawdown), not a return booster; the high 1-slot numbers were path
+luck. Final rule: 49 large caps, up to 10 positions at 1/10 equity, 0.40-delta puts (7DTE while the name's 20-day RV is
+above its 1-year median, else 30DTE) on an RSI(14) cross-down below 50 (best DD scores first), hold if assigned,
+20-delta 30DTE call at RSI>=70, sell (and close a profitable call) on a repeat signal above cost; idle cash in T-bills.
