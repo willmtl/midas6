@@ -211,3 +211,11 @@ assigned -> hold, ~20-delta call once RSI(14) >= 70; called away -> flat, the ne
 0.40d beats QQQ by ~12 pts/yr and matches equal-weight Mag 7 on Sharpe with a smaller drawdown, but trails it on
 CAGR. Only 8 cycles: AAPL 2020, MSFT held 2020-10..2023-06 (through 2022), AAPL 2023-24, AMZN 2024, MSFT 2025,
 GOOGL, META, NVDA 2026: result rides a handful of picks. Trades in reports/mag7_rotation/trades.csv.
+
+RSI / DD-RSI variants of adaptive on 11 names (CAGR / Sharpe):
+                  QQQ        SPY        META       MSFT       GOOGL      AMZN       AAPL       NVDA       AMD        AVGO       TSLA
+  adaptive        19.7/0.94  14.8/0.82  22.1/0.73  14.3/0.64  20.5/0.86  13.2/0.58  19.1/0.79  36.8/0.93  35.8/0.87  32.1/0.94  28.3/0.73
+  adaptive+rsi    25.8/1.14  14.8/0.82  19.8/0.68  14.1/0.62  18.5/0.75  11.6/0.53  23.5/0.93  38.7/0.96  37.1/0.88  25.6/0.82  31.7/0.78
+  adaptive+srsi   18.9/0.91  14.8/0.82  22.2/0.73  14.5/0.64  19.1/0.81   8.7/0.44  20.2/0.84  31.5/0.88  35.7/0.87  37.7/1.03  35.6/0.83
++rsi (0.50 put also at RSI(10) < 30; calls need RSI(14) under its signal) is better on 5 (QQQ 25.8/1.14 is the best QQQ
+Sharpe so far), worse on 5; +srsi better on 4, worse on 5. Neither beats adaptive across names: noise, keep adaptive.
