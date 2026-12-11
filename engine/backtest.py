@@ -132,7 +132,8 @@ class Policy:
     strike_mode: str = "delta"    # 'delta' | 'pct' | 'em' | 'dynamic'
     pct_otm: float = 0.05         # 'pct': fraction OTM; 'em': expected-move SDs OTM
     earnings: bool = False        # addendum phases
-    earn_mode: str = None         # Module 27: 'block' | 'exit' | 'half' | 'budget' | 'after' (see EARN_MODES)
+    earn_mode: str = None         # Module 27: 'block' | 'exit' | 'half' | 'budget' | 'after' | 'puts' | 'span'
+                                  # (see EARN_MODES)
     profit_take: float = None
     dd_overlay: bool = False
     dte: int = 30
@@ -228,6 +229,14 @@ VARIANTS = {
     "AC": Policy("AC AA+puts without the momentum gate", stock_entry=True, stock_exit="dynamic", puts=True,
                  regime_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                  profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True),
+    "AD": Policy("AD AA+puts across reports, event budget", stock_entry=True, stock_exit="dynamic", puts=True,
+                 regime_gate=True, momentum_gate=True, earnings=True, earn_mode="puts", iv_gate=1.5,
+                 strike_mode="dynamic", profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY",
+                 sleeve_cap=True),
+    "AE": Policy("AE AA+puts across reports, normal size", stock_entry=True, stock_exit="dynamic", puts=True,
+                 regime_gate=True, momentum_gate=True, earnings=True, earn_mode="span", iv_gate=1.5,
+                 strike_mode="dynamic", profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY",
+                 sleeve_cap=True),
 }
 SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 
@@ -235,8 +244,9 @@ SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kep
 #   block  = no option open across a report;  exit = also sell stock and buy back options the session before;
 #   half   = block + sell 50% of the stock before;  budget = options may span, size so the stressed loss is
 #   <= event_budget per report and combined_budget overall (stock trimmed before);  after = block + new
-#   positions only 1-3 sessions after a report.
-EARN_MODES = ("block", "exit", "half", "budget", "after")
+#   positions only 1-3 sessions after a report;  puts = only puts may span, sized to the budget like `budget`,
+#   stock untouched;  span = puts may span at normal size (the phases still apply when `earnings` is set).
+EARN_MODES = ("block", "exit", "half", "budget", "after", "puts", "span")
 
 
 def stress(P, tk, S, shock):
@@ -505,11 +515,12 @@ class Backtest:
             def ev_ok(action, exp_s=None):
                 if ev is None:
                     return True
-                if pol.earnings and not ev.allows(si, action, exp_s, allow_span=mode == "budget"):
+                span_ok = mode == "budget" or (mode in ("puts", "span") and action == "sell_put")
+                if pol.earnings and not ev.allows(si, action, exp_s, allow_span=span_ok):
                     return False
                 if mode == "after" and not 1 <= (ev.since(si) or 99) <= 3:
                     return False
-                return mode == "budget" or action == "buy_stock" or not ev.spans(si, exp_s)
+                return span_ok or action == "buy_stock" or not ev.spans(si, exp_s)
             shares, free_sh = P.shares.get(tk, 0), P.shares.get(tk, 0) - P.covered_shares(tk)
             my_shorts = [s for s in P.shorts if s.tk == tk]
             ivz = t.iv_z.get(d, np.nan) if t.iv_z is not None else np.nan
@@ -610,7 +621,7 @@ class Backtest:
                     exp_s = t.sidx.get(row.expiration, 10 ** 9) if row is not None else None
                     if row is not None and ev_ok("sell_put", exp_s):
                         qty = int(room // (row.strike * MULT))
-                        if mode == "budget" and ev.spans(si, exp_s):
+                        if mode in ("budget", "puts") and ev.spans(si, exp_s):
                             sh = ev.shock(si)
                             used = sum(stress(P, k, spot[k], u.events.shock(u.sidx[d])) for k, u in self.t.items()
                                        if u.events and d in u.sidx and (u.events.to_next(u.sidx[d]) or 99) <= 30)

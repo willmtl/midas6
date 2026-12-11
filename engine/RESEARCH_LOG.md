@@ -242,3 +242,23 @@ only in high vol with 0.25d puts and RSI>=70 calls is the best cross-down cell (
 equal-weight Mag 7 on CAGR but with a far smaller drawdown. DD-alone calls cut drawdown sometimes but churn (13 cycles at
 0.40d) and lose CAGR in 5 of 6 cells; the 7DTE DD<0 0.25d cell (25.8) is the exception and has a flat 2020-22 half.
 4-13 cycles per variant: no cell is statistically distinct from the others.
+
+Puts across earnings reports (branch engine/earnings-puts). Prompt: an outside study (Chronos-3 forecasts vs real
+EOD chains, ~25-delta ~30-DTE puts sampled every 5 sessions, held to expiry at the bid) found puts whose window spans a
+report earned +89 bp of collateral per trade vs +21 to +38 bp without, at the same win rate (~87%) and 5th percentile
+(~-5%). Two new Module 27 modes keep the addendum phases (no new positions -4..0) and only let puts span a report:
+`puts` sizes them to event_budget/combined_budget like `budget` but leaves stock alone (`budget` also trims stock
+before every report, which a 10% name cap with a 10% shock always triggers); `span` uses normal size.
+On AA, 37 names (CAGR / Sharpe / max DD): full AA 17.7% / 1.11 / -14.1%, AD (`puts`) 18.0% / 1.13 / -14.7%, AE (`span`)
+15.4% / 1.02 / -14.6%. AD doubles put P&L (153k vs 73k) at nearly the same stock P&L; AE's full-size collateral crowds
+out stock (1.29M vs 1.71M), the AB/AC pattern again. Split (capital reset): 2020-03..2022 AA 13.8% / 1.01, AD 13.5% /
+0.99; 2023+ AA 21.8% / 1.23, AD 21.0% / 1.19 (puts 53k vs 16k, stock 941k vs 1.03M). AD loses in both halves: the
+full-period gain is path, not edge. Rejected; AA stays.
+Vol forecasts for sizing (stock-lab sizing_test, 37 names, weekly 5-session realised vol, 2020-03..2026-12): EWMA has
+the best QLIKE (0.47 / 0.55 in Feb 2025+) and risk fit (std of return / forecast vol 1.05 / 1.07); Chronos-3 has the
+lowest MAE but runs 2-3 points low (QLIKE 0.50 / 0.62, risk fit 1.19 / 1.23). Inverse-vol portfolios: EWMA, RV20 and
+Chronos within 0.03 Sharpe of each other. Chronos-3 adds nothing for sizing; EWMA is the input to use.
+Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i.e. 0.02% annual vol (NVDA 2023-05-25,
+LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
+anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
+log RV) when the fitted value is not positive.
