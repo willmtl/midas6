@@ -327,3 +327,22 @@ Fill timing: same close (signal read ~15:45, traded before the bell; slightly op
   others 0.25d 7DTE 7/0.36/-59 vs 46/1.15/-34; 0.40d volDTE 24/0.90/-31 vs 42/1.20/-38
 A one-day shift halves the result: the one-position rotation rides 11-19 path-dependent assignments, so the 37 / 46
 headline numbers are luck of the path, not a robust edge. Next: several positions at once (book(), 1/N of equity each).
+
+Multi-position book (book(): up to N names at once, each new put sized at 1/N of equity and secured by the cash not
+backing other puts; best DD scores first; same RSI cross-down puts, RSI>=70 calls, resell). CAGR / Sharpe / max DD /
+2020-22 / 2023+ / % invested, next-session vs same-close fills:
+  others 3 slots 0.25d 7DTE    41/1.67/-25/32/47/88   vs 30/1.27/-22
+  others 5 slots 0.25d 7DTE    25/1.40/-21            vs 27/1.48/-17
+  others 5 slots 0.40d volDTE  31/1.55/-21/24/35/85   vs 21/1.24/-19
+  others 10 slots 0.25d 7DTE   18/1.39/-18            vs 18/1.52/-16
+  all 26 3 slots 0.40d volDTE  38/1.42/-32/33/42/91   vs 30/1.21/-25
+  all 26 5 slots 0.25d 7DTE    30/1.43/-24/18/40/86   vs 17/0.88/-36
+  all 26 5 slots 0.40d volDTE  28/1.40/-23/28/29/87   vs 25/1.21/-25
+  all 26 10 slots 0.25d 7DTE   21/1.38/-20/13/27/73   vs 20/1.37/-22
+  all 26 10 slots 0.40d volDTE 22/1.35/-22/14/29/77   vs 20/1.34/-25
+  Mag 7 3-5 slots: 9-17% (only 7 names, 39-62% invested): too few names for a book.
+  (1 slot: others 46/1.15/-34 vs 7/0.36/-59; equal weight others 25/1.22/-28, Mag 7 32/1.03/-49, QQQ 18/0.78/-36)
+More slots trade CAGR for robustness: at 10 slots on 26 names the fill-day shift moves CAGR by 1-2 pts (vs 30-40 at 1
+slot), Sharpe 1.35-1.38 on both timings, drawdown -20 to -25, both halves profitable, 100+ assignments. That is the
+first version that is not path luck. Best robust pick: all 26 names, 5-10 slots, 0.40d volDTE puts (Sharpe 1.21-1.40,
+DD -22 to -25 on both timings). Next: top-50 basket (fetch running), and lifting the 73-77% invested level.
