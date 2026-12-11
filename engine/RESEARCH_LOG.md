@@ -198,3 +198,16 @@ AMZN 16.4 / 0.71 / -33 (BH 15.4 / 0.58 / -56), CVX 21.8 / 0.98 (BH 12.4 / 0.52),
 22.3 / 1.05 / -21. It hurts high-beta trenders (AMD 21 vs 39, AVGO 23 vs 43, CAT 13.5 vs 25): bear-regime calls
 sell them at dips. Practical pick: adaptive2 on index, energy, financial and defensive names; adaptive on the
 high-beta trenders (the per-name choice is in-sample, unvalidated).
+
+Mag 7 RSI rotation (user idea; engine/experiments/mag7_rotation.py): one name at a time, all capital. Flat -> sell a
+~30 DTE put on the Mag 7 name whose RSI(14) crossed over its EMA signal while below 50 (ties: highest DD score);
+assigned -> hold, ~20-delta call once RSI(14) >= 70; called away -> flat, the next put must be another name.
+  variant                 CAGR / Sharpe / maxDD / 2020-22 / 2023+   assigned  called  invested
+  put 0.25d               18.9% / 0.79 / -40% / 14.7% / 21.0%       5         4       69%
+  BEST put 0.40d          29.5% / 1.02 / -39% / 17.0% / 39.4%       8         7       85%
+  put 0.50d               27.6% / 0.96 / -40% / 14.7% / 37.9%       8         7       85%
+  Mag 7 equal weight      31.7% / 1.03 / -50% / 16.2% / 44.7%   (daily rebalanced, dividends in)
+  QQQ buy-hold            17.8% / 0.78 / -36% /  7.6% / 26.0%
+0.40d beats QQQ by ~12 pts/yr and matches equal-weight Mag 7 on Sharpe with a smaller drawdown, but trails it on
+CAGR. Only 8 cycles: AAPL 2020, MSFT held 2020-10..2023-06 (through 2022), AAPL 2023-24, AMZN 2024, MSFT 2025,
+GOOGL, META, NVDA 2026: result rides a handful of picks. Trades in reports/mag7_rotation/trades.csv.
