@@ -379,3 +379,24 @@ large-cap basket (same-or-better Sharpe, ~8 pts less drawdown), not a return boo
 luck. Final rule: 49 large caps, up to 10 positions at 1/10 equity, 0.40-delta puts (7DTE while the name's 20-day RV is
 above its 1-year median, else 30DTE) on an RSI(14) cross-down below 50 (best DD scores first), hold if assigned,
 20-delta 30DTE call at RSI>=70, sell (and close a profitable call) on a repeat signal above cost; idle cash in T-bills.
+
+## Time of day (5-minute option quotes), 2026-12-11
+
+Test: for every put the final-rule book sold (top 49, 10 slots, 0.40 delta, vol expiry), the same contract's bid at
+5-minute marks of the fill session vs the EOD bid the backtest uses (ThetaData `chain_5m`, 99% quoted). Same strike and
+expiry, so the payoff is identical: the bid gap is the whole timing effect. bp/yr = summed gap / equity / 6.8 years.
+
+| Mark | Next session: median / mean gap, win, bp/yr | Signal day (same close): median / mean gap, win, bp/yr |
+|---|---|---|
+| 09:45 | +3.0% / +8.6%, 55%, +51 | -17% / -18%, 19%, -143 |
+| 10:30 | +2.9% / +6.9%, 56%, +48 | -10% / -11%, 32%, -91 |
+| 11:00 | +2.9% / +8.0%, 57%, +50 | -6% / -8%, 35%, -68 |
+| 12:00 | +3.1% / +4.9%, 56%, +36 | -5% / -6%, 36%, -50 |
+| 14:00 | +1.2% / +2.7%, 52%, +21 | -2% / -2%, 39%, -12 |
+| 15:45 | +0.6% / +0.9%, 51%, +7 | 0% / 0%, 47%, +1 |
+| 15:55 | 0% / -0.7%, 42%, -8 | 0% / -1%, 37%, -10 |
+
+- Next session: selling 09:45-11:00 beats the close by ~3% of premium (median), +0.3-0.5 pts CAGR. Small but consistent.
+- Signal day: puts get richer into the close (the dip that makes the signal), so an early same-day sale loses ~10-18%.
+  15:45 ≈ the close, so the same-close backtest is reachable at 15:45 (signal still provisional then).
+- Rule update: fill the put the morning after the signal, 09:45-11:00. Script: engine/reports/tod.py (scratch).

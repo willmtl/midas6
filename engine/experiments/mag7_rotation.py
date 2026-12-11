@@ -154,7 +154,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
                     pos[tk] = dict(sh=0, basis=0, short=dict(right="P", strike=row.strike, n=n, bid=row.bid, expiration=row.expiration,
                                                              exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)]))
-                    cash += row.bid * 100 * n; free -= row.strike * 100 * n
+                    cash += row.bid * 100 * n; free -= row.strike * 100 * n; log.append((g, tk, "put", row.strike, row.expiration, row.bid, n))
         free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
         e0 = cash
         for tk, p in pos.items():                                   # mark shorts at intrinsic
