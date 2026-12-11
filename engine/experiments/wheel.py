@@ -10,6 +10,9 @@ Shorts marked at intrinsic. Calls when:
   down+intra  down and the signal session closed below its open (intraday selling)
   +roll       stock below its level at the put's sale but the put still worth less than its premium: buy it back
               and sell a fresh ~25-delta put (avoid assignment on the way down)
+  adaptive    calls on down100 and high vol; put delta 0.50 in an uptrend (above EMA50, DD score > 0: get assigned,
+              ride it), 0.25 otherwise
+  adaptive+wom  same, no calls opened in the month's first 7 days (calls worst in week 1, event study)
   deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
 import argparse
 import dataclasses
@@ -56,7 +59,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
             right = ("C" if calls.get(d, False) else None) if sh else "P"
             if right:
                 f = sess[i + 1]                                     # fill next session
-                dl = pd_ if right == "P" else cd
+                dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else cd
                 row = pick(t.surface(f, right, bt.rate[f]), dl, 30, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
@@ -84,23 +87,29 @@ def rules(bt, tk):
     x, b = bt.t[tk].ind, bt.t[tk].bars
     down = lambda n: (x.adj < ind.ema(x.adj, n)) & (x.isortino < 0)
     rv = x.adj.pct_change().rolling(20).std()
-    d50 = down(50)
+    d50, hv = down(50), rv > rv.rolling(252).median()
+    up = pd.Series(np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25), x.index)
     return {"never": pd.Series(False, x.index), "down": d50, "down20": down(20), "down100": down(100),
-            "down+vol": d50 & (rv > rv.rolling(252).median()), "down+intra": d50 & (x.adj < b.adj_open)}
+            "down+vol": d50 & hv, "down+intra": d50 & (x.adj < b.adj_open),
+            "adaptive": (down(100) & hv, up), "adaptive+wom": (down(100) & hv & (x.index.day > 7), up)}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", nargs="+", default=list(UNIVERSE))
+    ap.add_argument("--rules", nargs="+")
     a = ap.parse_args()
     out = OUT / "wheel"; out.mkdir(parents=True, exist_ok=True)
     for tk in a.tickers:
         bt = Backtest(dataclasses.replace(Config(), universe=tuple(dict.fromkeys(("SPY", tk)))), "2020-03-02")
         res = {"buy-hold": stats(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())}
         for name, calls in rules(bt, tk).items():
-            for roll in (False, True):
-                e, log = wheel(bt, tk, calls, roll)
+            calls, pd_ = calls if isinstance(calls, tuple) else (calls, 0.25)
+            for roll in (False, True) if not a.rules or name in a.rules else ():
+                e, log = wheel(bt, tk, calls, roll, pd_)
                 res[name + (" +roll" if roll else "")] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "rolled")}
         df = pd.DataFrame(res).T
-        df.to_csv(out / f"{tk}.csv")
+        f = out / f"{tk}.csv"                                   # merge into earlier rows
+        df = df.combine_first(pd.read_csv(f, index_col=0)) if f.exists() else df
+        df.to_csv(f)
         print(tk, "\n", df.round(3).to_string(), flush=True)

@@ -163,3 +163,20 @@ QQQ's best (down+intra +roll) does not carry to single stocks. Most robust on Sh
 Sharpe on 7/11: QQQ SPY META MSFT AMD AVGO TSLA; META 28.8% vs 19.4%). Best on QQQ: down+vol 25.9% / 1.19.
 Single-stock wheels lose CAGR vs buy-hold on the big trenders (NVDA, AVGO, GOOGL, AMZN): 25-delta puts stay OTM in
 rallies (never assigned, upside missed) and calls get the shares called away before rebounds. Full rows: reports/wheel/*.csv.
+
+Adaptive wheel (wheel.py "adaptive"): never idle; put delta 0.50 in an uptrend (above EMA50 and DD score > 0, so
+it gets assigned and rides the trend), 0.25 otherwise; calls only below EMA100 with DD score < 0 and 20-day realized
+vol above its 1-year median. "+wom": no calls opened in days 1-7. CAGR / Sharpe:
+                      QQQ        SPY        META       MSFT       GOOGL      AMZN       AAPL       NVDA       AMD        AVGO       TSLA
+  buy-hold            17.8/0.78  13.4/0.73  19.4/0.62  15.5/0.63  23.1/0.80  15.4/0.58  25.8/0.90  54.9/1.08  38.9/0.85  42.8/1.02  33.5/0.77
+  adaptive            19.7/0.94  14.8/0.82  22.1/0.73  14.3/0.64  20.5/0.86  13.2/0.58  19.1/0.79  36.8/0.93  35.8/0.87  32.1/0.94  28.3/0.73
+  adaptive +roll      20.9/1.00  14.8/0.82  19.5/0.70  12.2/0.60  23.4/0.95  14.3/0.62  16.0/0.70  20.1/0.67  32.4/0.83  42.0/1.13  25.1/0.69
+  adaptive+wom        18.5/0.89  14.8/0.82  22.1/0.73  15.3/0.67  20.4/0.85  13.1/0.57  20.4/0.84  47.5/1.08  36.7/0.87  28.6/0.89  29.6/0.75
+Max DD adaptive vs buy-hold: QQQ -21/-36, SPY -25/-29, META -67/-77, MSFT -34/-38, GOOGL -34/-44, AMZN -47/-56,
+AAPL -31/-33, NVDA -50/-66, AMD -58/-65, AVGO -38/-41, TSLA -66/-74 (smaller on all 11).
+BEST GENERAL RULE so far: adaptive (or adaptive+wom). Profitable on all 11 names over the period; smaller drawdown than
+buy-hold on all 11; Sharpe at or above buy-hold on 7 (QQQ SPY META MSFT GOOGL AMZN AMD); both halves positive on 9
+(META and AMZN lost in 2020-22: -8 and -10 vs buy-hold -16 and -5). It still trails buy-hold CAGR on the strongest
+trenders (NVDA, AVGO, AAPL, TSLA): calls in high-vol dips hand the shares away before the rebound. The 0.50-delta
+uptrend put lifted the trenders the most (GOOGL 8.3 -> 20.5%, NVDA 25 -> 37%, AMZN 8 -> 13%). The wom gate helped
+NVDA (47.5%) and AAPL, otherwise mixed: noise. The roll helps QQQ, GOOGL and AVGO and hurts the rest.
