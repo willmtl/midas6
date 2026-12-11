@@ -219,3 +219,26 @@ RSI / DD-RSI variants of adaptive on 11 names (CAGR / Sharpe):
   adaptive+srsi   18.9/0.91  14.8/0.82  22.2/0.73  14.5/0.64  19.1/0.81   8.7/0.44  20.2/0.84  31.5/0.88  35.7/0.87  37.7/1.03  35.6/0.83
 +rsi (0.50 put also at RSI(10) < 30; calls need RSI(14) under its signal) is better on 5 (QQQ 25.8/1.14 is the best QQQ
 Sharpe so far), worse on 5; +srsi better on 4, worse on 5. Neither beats adaptive across names: noise, keep adaptive.
+
+Mag 7 rotation, corrected signal (user: RSI(14) must cross DOWN through its EMA signal while below 50) plus a grid on
+put expiry (30 DTE, 7 DTE weekly, "vol" = 7 DTE while the name's 20-day realized vol is above its 1-year median, else
+30) and the hold/call switch ("RSI>=70" vs "DD<0" = call while the DD Independent score < 0, hold while >= 0, no RSI).
+2020-03..2026, CAGR / Sharpe / max DD / CAGR 2020-22 / 2023+ / assignments:
+  put 0.25d 30DTE  RSI>=70  22.6 / 0.84 / -42 /   2.4 / 38.9 /  5
+  put 0.25d 30DTE  DD<0     15.5 / 0.65 / -36 /  -1.0 / 33.2 /  7
+  put 0.25d 7DTE   RSI>=70  11.7 / 0.50 / -51 /  -7.6 / 27.6 /  4
+  put 0.25d 7DTE   DD<0     25.8 / 0.89 / -42 /  -0.4 / 47.6 / 10
+  put 0.25d volDTE RSI>=70  25.6 / 0.94 / -32 /  10   / 38   /  5   <- best Sharpe and drawdown of the grid
+  put 0.25d volDTE DD<0     16   / 0.65 / -35 /  -3   / 37   /  8
+  put 0.40d 30DTE  RSI>=70  20.9 / 0.79 / -39 /  14.2 / 25.7 /  4
+  put 0.40d 30DTE  DD<0     18   / 0.66 / -45 /   5   / 32   / 13
+  put 0.40d 7DTE   RSI>=70  11   / 0.48 / -52 /  -9   / 28   /  4
+  put 0.40d 7DTE   DD<0      8   / 0.41 / -55 / -13   / 26   / 13
+  put 0.40d volDTE RSI>=70  15   / 0.63 / -49 /  -5   / 31   /  4
+  put 0.40d volDTE DD<0     14   / 0.56 / -58 /  -5   / 29   / 10
+  (old cross-UP signal, 0.40d 30DTE RSI>=70: 29.5 / 1.02 / -39; equal-weight Mag 7 31.7 / 1.03 / -50; QQQ 17.8 / 0.78 / -36)
+Cross-down is worse than cross-up at 0.40d (20.9 vs 29.5). Weekly puts alone hurt (more assignments into falls); weekly
+only in high vol with 0.25d puts and RSI>=70 calls is the best cross-down cell (25.6 / 0.94 / -32), still under
+equal-weight Mag 7 on CAGR but with a far smaller drawdown. DD-alone calls cut drawdown sometimes but churn (13 cycles at
+0.40d) and lose CAGR in 5 of 6 cells; the 7DTE DD<0 0.25d cell (25.8) is the exception and has a flat 2020-22 half.
+4-13 cycles per variant: no cell is statistically distinct from the others.
