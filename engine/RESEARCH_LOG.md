@@ -137,3 +137,14 @@ QQQ buy-hold 17.8% / 0.78 / -36% (7.6%, 26.0%). Same with 0.50d puts 18.6%, 0.70
 value, assign at worse prices). Never sell calls: 19.3% / 0.85 / -35% (one assignment, then buy-hold). Calls in
 every non-momentum state: 11-13%. RSI(10)-adaptive put delta: no gain. Caveats: 7 assignments on one path; shorts
 marked at intrinsic (understates intra-trade drawdown); no dividends on held shares (understates holding, ~0.6%/yr).
+
+engine/experiments/wheel.py: the never-idle wheel on any name (splits handled; buy-hold on the dividend-adjusted
+close, so it is favoured). Adds call rules using volatility and the intraday move, plus a put roll (user idea): stock
+below its level at the sale while the put still trades under its premium -> buy back at the ask, sell a fresh
+25-delta put. QQQ (CAGR / Sharpe / max DD / 2020-22 / 2023+):
+  buy-hold               17.8% / 0.78 / -36% /  7.6% / 26.0%
+  never calls            19.3% / 0.85 / -35% / 11.5% / 25.6%
+  down (EMA50, DD<0)     22.6% / 1.06 / -23% / 18.2% / 26.0%
+  down+intra             24.6% / 1.10 / -24% / 17.7% / 30.0%   calls only if the signal session closed below its open
+  BEST down+intra +roll  25.7% / 1.17 / -19% / 23.3% / 27.6%   4 assignments, 24 rolls
+The roll alone on "down" cut CAGR to 18.9% (more rolls, more spread). Other rows in reports/wheel/QQQ.csv.

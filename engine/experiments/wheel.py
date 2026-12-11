@@ -1,0 +1,106 @@
+"""Wheel per name, never idle: flat -> sell a ~25-delta ~30 DTE put (cash-secured); assigned -> keep the shares and
+sell a ~20-delta ~30 DTE call only on days the rule says (else let it run). Signal at d's close, fill at the next
+session's bid (buy-backs at the ask); expiry settles on the close; splits rescale shares and strikes. Cash earns
+T-bills. No dividends (buy-hold uses the dividend-adjusted close, so it is favoured), no fees beyond the spread.
+Shorts marked at intrinsic. Calls when:
+  never       keep the assigned shares for good
+  down        adj close below EMA50 and DD Independent score < 0
+  down20/100  same with EMA20 / EMA100
+  down+vol    down and the name's 20-day realized vol above its 1-year median (calls richer)
+  down+intra  down and the signal session closed below its open (intraday selling)
+  +roll       stock below its level at the put's sale but the put still worth less than its premium: buy it back
+              and sell a fresh ~25-delta put (avoid assignment on the way down)
+  deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
+import argparse
+import dataclasses
+import numpy as np
+import pandas as pd
+from engine import indicators as ind
+from engine.backtest import Backtest, pick
+from engine.config import Config, UNIVERSE
+from engine.run import OUT, md_table
+
+HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}
+
+
+def quote(t, bt, d, sh):
+    s = t.surface(d, "P", bt.rate[d])
+    m = s[(s.strike == sh["strike"]) & (s.expiration == sh["expiration"])] if s is not None else []
+    return m.iloc[0] if len(m) else None
+
+
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
+    t = bt.t[tk]
+    S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
+    cash, sh, short, eq, log = 1e6, 0, None, {}, []
+    for i, d in enumerate(sess):
+        cash *= 1 + bt.rate.get(d, 0) / 252
+        if d in t.splits:
+            r = t.splits[d]; sh = round(sh * r)
+            if short:
+                short["strike"] /= r; short["n"] *= r
+        if short and d >= short["exp_s"]:                          # expiry: settle on this close
+            k, n = short["strike"], short["n"]
+            if short["right"] == "P" and S[d] < k:
+                cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned"))
+            elif short["right"] == "C" and S[d] > k:
+                cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away"))
+            short = None
+        if roll and short and short["right"] == "P" and i + 1 < len(sess) and S[d] < short["spot"] and short["n"] == int(short["n"]):
+            q = quote(t, bt, d, short)
+            if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
+                qf = quote(t, bt, sess[i + 1], short)
+                if qf is not None:
+                    cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+        if short is None and i + 1 < len(sess):
+            right = ("C" if calls.get(d, False) else None) if sh else "P"
+            if right:
+                f = sess[i + 1]                                     # fill next session
+                dl = pd_ if right == "P" else cd
+                row = pick(t.surface(f, right, bt.rate[f]), dl, 30, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                if row is not None:
+                    n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
+                    if n:
+                        k = np.searchsorted(sess, row.expiration, side="right") - 1
+                        short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
+                                     exp_s=sess[max(k, i + 2)], bid=row.bid, spot=S[f])
+                        cash += row.bid * 100 * n
+        opt = 0.0
+        if short:                                                   # mark short at intrinsic (lower bound on liability)
+            opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
+            opt *= 100 * short["n"]
+        eq[d] = cash + sh * S[d] - opt
+    return pd.Series(eq), log
+
+
+def stats(e):
+    r = e.pct_change().dropna(); yrs = len(r) / 252
+    out = dict(cagr=(e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1, sharpe=r.mean() / r.std() * 252 ** .5,
+               max_dd=(e / e.cummax() - 1).min())
+    return out | {f"cagr {h}": (e[b].iloc[-1] / e[a].iloc[0]) ** (252 / len(e[a:b])) - 1 for h, (a, b) in HALVES.items()}
+
+
+def rules(bt, tk):
+    x, b = bt.t[tk].ind, bt.t[tk].bars
+    down = lambda n: (x.adj < ind.ema(x.adj, n)) & (x.isortino < 0)
+    rv = x.adj.pct_change().rolling(20).std()
+    d50 = down(50)
+    return {"never": pd.Series(False, x.index), "down": d50, "down20": down(20), "down100": down(100),
+            "down+vol": d50 & (rv > rv.rolling(252).median()), "down+intra": d50 & (x.adj < b.adj_open)}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tickers", nargs="+", default=list(UNIVERSE))
+    a = ap.parse_args()
+    out = OUT / "wheel"; out.mkdir(parents=True, exist_ok=True)
+    for tk in a.tickers:
+        bt = Backtest(dataclasses.replace(Config(), universe=tuple(dict.fromkeys(("SPY", tk)))), "2020-03-02")
+        res = {"buy-hold": stats(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())}
+        for name, calls in rules(bt, tk).items():
+            for roll in (False, True):
+                e, log = wheel(bt, tk, calls, roll)
+                res[name + (" +roll" if roll else "")] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "rolled")}
+        df = pd.DataFrame(res).T
+        df.to_csv(out / f"{tk}.csv")
+        print(tk, "\n", df.round(3).to_string(), flush=True)
