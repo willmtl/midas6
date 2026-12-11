@@ -1,7 +1,7 @@
 """QQQ wheel: in cash, sell a ~25-delta ~30 DTE put (all cash, secured) when `trigger`; assigned -> sell ~20-delta
 ~30 DTE calls until called away. Signal at d's close, fill at the next session's bid. Cash earns T-bills. No
-dividends on the shares (QQQ ~0.6%/yr), no fees beyond the spread."""
-  deck-stack exec backend -- python -m engine.experiments.qqq_wheel
+dividends on the shares (QQQ ~0.6%/yr), no fees beyond the spread.
+  deck-stack exec backend -- python -m engine.experiments.qqq_wheel"""
 import dataclasses
 import numpy as np
 import pandas as pd
