@@ -4,6 +4,8 @@ score); assigned -> hold, sell a ~20-delta ~30 DTE call once RSI(14) >= 70; call
 on another name. A put that expires worthless -> flat, wait for the next signal. Signal at d's close, fill at the next
 session's bid; expiry settles on the close. Cash earns T-bills; no dividends; shorts marked at intrinsic.
 Put DTE: 30, 7 (weekly), or "vol" = 7 while the name's 20-day realized vol is above its 1-year median, else 30.
+Resell: holding shares (an open call too, if it is in profit), the entry signal fires again on the name and the close is above the assigned
+strike minus the put premium -> sell the shares at the next session's close (buy the call back at its ask), go flat and sell a fresh put.
 Call: "rsi" = sell once RSI(14) >= 70; "dd" = sell while the DD Independent score < 0 (hold while >= 0).
   deck-stack exec backend -- python -m engine.experiments.mag7_rotation"""
 import dataclasses
@@ -11,20 +13,20 @@ import numpy as np
 import pandas as pd
 from engine.backtest import Backtest, pick
 from engine.config import Config
-from engine.experiments.wheel import stats
+from engine.experiments.wheel import quote, stats
 from engine.run import OUT
 
 MAG7 = ("AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA")
 
 
-def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi"):
+def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False):
     sig, hv = {}, {}
     for k in MAG7:
         x = bt.t[k].ind
         rv = x.adj.pct_change().rolling(20).std()
         hv[k] = rv > rv.rolling(252).median()
         sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50)
-    sess, cash, tk, sh, short, last, eq, log, inv = bt.sessions, 1e6, None, 0, None, None, {}, [], 0
+    sess, cash, tk, sh, short, last, eq, log, inv, basis = bt.sessions, 1e6, None, 0, None, None, {}, [], 0, 0
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
         t = bt.t[tk] if tk else None
@@ -32,16 +34,23 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi"):
             r = t.splits[d]; sh = round(sh * r)
             if short:
                 short["strike"] /= r; short["n"] *= r
+            basis /= r
         S = t.close.get(d) if t else None
         if short and d >= short["exp_s"]:                          # expiry: settle on this close
             k, n = short["strike"], short["n"]
             if short["right"] == "P" and S < k:
-                cash -= k * 100 * n; sh += 100 * n; log.append((d, tk, "assigned"))
+                cash -= k * 100 * n; sh += 100 * n; log.append((d, tk, "assigned")); basis = k - short["bid"]
             elif short["right"] == "C" and S > k:
                 cash += k * 100 * n; sh -= 100 * n; log.append((d, tk, "called away")); last = tk
             short = None
             if not sh:
                 tk = t = None
+        if resell and sh and i + 1 < len(sess) and sess[i + 1] not in t.splits and sig[tk].get(d, False) and S > basis:
+            q = quote(t, bt, d, short) if short else None
+            qf = quote(t, bt, sess[i + 1], short) if q is not None and q.ask < short["bid"] else None   # call in profit
+            if short is None or qf is not None:
+                cash += sh * t.close[sess[i + 1]] - (qf.ask * 100 * short["n"] if short else 0)
+                sh, short = 0, None; log.append((d, tk, "sold")); tk = t = None
         if short is None and i + 1 < len(sess):
             f = sess[i + 1]                                         # fill next session
             if sh:
@@ -57,7 +66,7 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi"):
                 n = 0 if row is None else sh // 100 if right == "C" else int(cash // (row.strike * 100))
                 if n:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
-                    short = dict(right=right, strike=row.strike, n=n, exp_s=sess[min(max(k, i + 2), len(sess) - 1)])
+                    short = dict(right=right, strike=row.strike, n=n, bid=row.bid, expiration=row.expiration, exp_s=sess[min(max(k, i + 2), len(sess) - 1)])
                     cash += row.bid * 100 * n
             if not sh and short is None:
                 tk = t = None
@@ -74,10 +83,10 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi"):
 if __name__ == "__main__":
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ") + MAG7), "2020-03-02")
     res, logs = {}, {}
-    for pdl, dte, call in [(p, t_, c) for p in (0.25, 0.40) for t_ in (30, 7, "vol") for c in ("rsi", "dd")]:
-        e, log, inv = rotate(bt, pdl, dte=dte, call=call)
-        name = f"put {pdl:.2f}d {dte}DTE, call {'RSI>=70' if call == 'rsi' else 'DD<0'}"
-        res[name] = stats(e) | {k: sum(1 for l in log if l[2] == k) for k in ("assigned", "called away")} | dict(invested=inv)
+    for pdl, dte, call, rs in [(p, t_, c, r) for p in (0.25, 0.40) for t_ in (30, 7, "vol") for c in ("rsi", "dd") for r in (False, True)]:
+        e, log, inv = rotate(bt, pdl, dte=dte, call=call, resell=rs)
+        name = f"put {pdl:.2f}d {dte}DTE; call {'RSI>=70' if call == 'rsi' else 'DD<0'}" + ("; resell" if rs else "")
+        res[name] = stats(e) | {k: sum(1 for l in log if l[2] == k) for k in ("assigned", "called away", "sold")} | dict(invested=inv)
         logs[name] = log
     adj = pd.DataFrame({k: bt.t[k].ind.adj for k in MAG7}).reindex(bt.sessions)
     res["Mag 7 equal weight (daily)"] = stats((1 + adj.pct_change().mean(axis=1).fillna(0)).cumprod())

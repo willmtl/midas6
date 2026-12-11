@@ -17,6 +17,9 @@ Shorts marked at intrinsic. Calls when:
               calls also go out below EMA50 on a session that closed below its open
   adaptive+rsi   adaptive; put 0.50 also when RSI(10) < 30; calls also need RSI(14) below its signal
   adaptive+srsi  adaptive; calls also need the DD score's RSI below its signal, the 0.50 put needs it above
+  adaptive3   one rule for all names: adaptive2, but the bear-regime parts (0.15 put, intraday-down calls) only while
+              the name's rolling 1-year beta to SPY <= 1.2 (high-beta names rebound too hard to sell at dips)
+  --quotes    mark open shorts at the quoted ask (intrinsic when no quote) instead of intrinsic
   deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
 import argparse
 import dataclasses
@@ -31,12 +34,12 @@ HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}
 
 
 def quote(t, bt, d, sh):
-    s = t.surface(d, "P", bt.rate[d])
+    s = t.surface(d, sh["right"], bt.rate[d])
     m = s[(s.strike == sh["strike"]) & (s.expiration == sh["expiration"])] if s is not None else []
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False):
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log = 1e6, 0, None, {}, []
@@ -75,7 +78,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)
             opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
-            opt *= 100 * short["n"]
+            q = quote(t, bt, d, short) if marks and d not in t.splits else None
+            opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
         eq[d] = cash + sh * S[d] - opt
     return pd.Series(eq), log
 
@@ -95,6 +99,9 @@ def rules(bt, tk):
     d50, hv = down(50), rv > rv.rolling(252).median()
     bear = bt.regime.reindex(x.index).isin(("bear", "strong_bear"))
     pd2 = pd.Series(np.where(bear, 0.15, np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25)), x.index)
+    beta = ind.rolling_beta(x.adj.pct_change(), bt.spy_close.pct_change().reindex(x.index), 252)
+    lowb = bear & ~(beta > 1.2)
+    pd3 = pd.Series(np.where(lowb, 0.15, np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25)), x.index)
     up = pd.Series(np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25), x.index)
     r10, srsi = ind.rsi(x.adj, 10), x.isortino_rsi > x.isortino_rsi_sig
     uptr = (x.adj > x.ema50) & (x.isortino > 0)
@@ -104,13 +111,15 @@ def rules(bt, tk):
     return rules_rsi | {"never": pd.Series(False, x.index), "down": d50, "down20": down(20), "down100": down(100),
             "down+vol": d50 & hv, "down+intra": d50 & (x.adj < b.adj_open),
             "adaptive": (down(100) & hv, up), "adaptive+wom": (down(100) & hv & (x.index.day > 7), up),
-            "adaptive2": ((down(100) & hv) | (bear & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd2)}
+            "adaptive2": ((down(100) & hv) | (bear & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd2),
+            "adaptive3": ((down(100) & hv) | (lowb & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd3)}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", nargs="+", default=list(UNIVERSE))
     ap.add_argument("--rules", nargs="+")
+    ap.add_argument("--quotes", action="store_true")
     a = ap.parse_args()
     out = OUT / "wheel"; out.mkdir(parents=True, exist_ok=True)
     for tk in a.tickers:
@@ -119,8 +128,8 @@ if __name__ == "__main__":
         for name, calls in rules(bt, tk).items():
             calls, pd_ = calls if isinstance(calls, tuple) else (calls, 0.25)
             for roll in (False, True) if not a.rules or name in a.rules else ():
-                e, log = wheel(bt, tk, calls, roll, pd_)
-                res[name + (" +roll" if roll else "")] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "rolled")}
+                e, log = wheel(bt, tk, calls, roll, pd_, marks=a.quotes)
+                res[name + (" +roll" if roll else "") + (" q" if a.quotes else "")] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "rolled")}
         df = pd.DataFrame(res).T
         f = out / f"{tk}.csv"                                   # merge into earlier rows
         df = df.combine_first(pd.read_csv(f, index_col=0)) if f.exists() else df

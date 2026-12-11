@@ -242,3 +242,25 @@ only in high vol with 0.25d puts and RSI>=70 calls is the best cross-down cell (
 equal-weight Mag 7 on CAGR but with a far smaller drawdown. DD-alone calls cut drawdown sometimes but churn (13 cycles at
 0.40d) and lose CAGR in 5 of 6 cells; the 7DTE DD<0 0.25d cell (25.8) is the exception and has a flat 2020-22 half.
 4-13 cycles per variant: no cell is statistically distinct from the others.
+
+Mag 7 rotation + resell (user idea): holding assigned shares, the entry signal fires again on the name (RSI(14) crosses
+down through its EMA while below 50) and the close is above the assigned strike minus the put premium -> sell the
+shares at the next close (an open call too if it is in profit: buy it back at the ask), go flat, sell a fresh put.
+CAGR / Sharpe / max DD / 2020-22 / 2023+ / assigned / called away / resold, vs the same cell without resell:
+  put 0.25d 7DTE   RSI>=70 resell  37 / 1.04 / -45 /  12 / 58 / 11 / 5 /  5   (without: 12 / 0.50 / -51)  <- best CAGR
+  put 0.40d volDTE RSI>=70 resell  31 / 1.12 / -40 /   6 / 52 / 14 / 6 /  8   (without: 15 / 0.63 / -49)  <- best Sharpe
+  put 0.25d 7DTE   DD<0    resell  31 / 1.06 / -37 /   5 / 53 / 13 / 7 /  6   (without: 26 / 0.89 / -42)
+  put 0.40d volDTE DD<0    resell  20 / 0.75 / -48 /  -6 / 47
+  put 0.25d 30DTE  RSI>=70 resell  23 / 0.88 / -42 (unchanged, 1 resale); 0.25d volDTE RSI>=70 resell 22 / 0.85 / -32 (was 26 / 0.94)
+  put 0.40d 30DTE  RSI>=70 resell  19 / 0.70 / -39 (was 21 / 0.79); 0.40d 7DTE RSI>=70 resell 16 / 0.58 / -73 (was 11 / 0.48)
+  Equal-weight Mag 7 32 / 1.03 / -49; QQQ 18 / 0.78 / -36.
+Resell helps most with short-DTE puts (more signals, faster re-entry): the two best cells beat equal-weight Mag 7 on
+Sharpe with a smaller drawdown, and 0.25d 7DTE beats it on CAGR. It hurts the 30DTE cells slightly. Still 11-14 cycles,
+in-sample grid of 24 cells: the winners are the max of many tries, not validated.
+
+adaptive3 (adaptive2 with the bear-regime parts only while the name's 1-year beta to SPY <= 1.2) on 36 names (excl.
+SNDK): all profitable, both halves + 33, Sharpe >= BH 22, smaller DD 36, CAGR >= BH 14, mean CAGR 18.2 vs BH 20.1
+(adaptive 18.6, adaptive2 17.9). Fixes the high-beta damage (AVGO 32.1 = adaptive, was 23.2 on adaptive2; META 22.9,
+MSFT 16.1 best of the three) but not CAT (13.5, beta <= 1.2) and loses adaptive2's QQQ edge (18.9 vs 22.3). UNH 2023+
+still -10. Marking open shorts at the quoted ask instead of intrinsic ("q" rows, 10 names) moves CAGR by < 0.6 pt and
+Sharpe by 0.01-0.07 (QQQ 19.2/0.97, MSFT 16.6/0.74): the intrinsic marks do not flatter the results.
