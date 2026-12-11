@@ -346,3 +346,14 @@ More slots trade CAGR for robustness: at 10 slots on 26 names the fill-day shift
 slot), Sharpe 1.35-1.38 on both timings, drawdown -20 to -25, both halves profitable, 100+ assignments. That is the
 first version that is not path luck. Best robust pick: all 26 names, 5-10 slots, 0.40d volDTE puts (Sharpe 1.21-1.40,
 DD -22 to -25 on both timings). Next: top-50 basket (fetch running), and lifting the 73-77% invested level.
+
+Book with idle cash parked in SPY (park=True: cash not securing a put earns SPY's daily return, rebalanced at the
+close, no costs), all 26 names, CAGR / Sharpe / max DD, next vs same close:
+  5 slots 0.25d 7DTE    31/1.32/-26 vs 18/0.83/-38   (no park 30/1.43/-24 vs 17/0.88/-36)
+  5 slots 0.40d volDTE  30/1.31/-24 vs 26/1.10/-27   (no park 28/1.40/-23 vs 25/1.21/-25)
+  10 slots 0.25d 7DTE   22/1.13/-25 vs 20/1.04/-27   (no park 21/1.38/-20 vs 20/1.37/-22)
+  10 slots 0.40d volDTE 24/1.15/-26 vs 20/1.05/-27   (no park 22/1.35/-22 vs 20/1.34/-25)
+  all 26 equal weight 27.6/1.25/-27; SPY 13.4/0.73/-29
+Parking adds 1-2 pts CAGR but costs 0.1-0.25 Sharpe and 2-5 pts drawdown: keep T-bills. Against the same 26 names held
+equal weight, the 5-slot 0.40d volDTE book wins on all three with next-session fills (28/1.40/-23) and roughly ties
+with same-close fills (25/1.21/-25); the 10-slot books give up ~6 pts CAGR for +0.1 Sharpe and ~5-7 pts less drawdown.

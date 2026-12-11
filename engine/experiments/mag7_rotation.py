@@ -96,7 +96,9 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
 
 
 
-def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False):
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False):
+    """park: cash not securing a put earns SPY's return instead of T-bills (rebalanced daily at the close, no costs)."""
+    spy, free = bt.spy_close.pct_change().fillna(0), 0
     """rotate's rules (call at RSI>=70, resell) on up to `slots` names at once, each put sized to ~1/slots of equity
     and secured by the cash not already backing open puts."""
     sig, hv = {}, {}
@@ -108,6 +110,8 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False):
     sess, cash, pos, last, eq, log, inv, e0 = bt.sessions, 1e6, {}, None, {}, [], 0, 1e6
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
+        if park:
+            cash += max(free, 0) * (spy.get(d, 0) - bt.rate.get(d, 0) / 252)
         g = sess[min(i + (not same), len(sess) - 1)]                # fill session
         for tk, p in list(pos.items()):
             t = bt.t[tk]
@@ -151,6 +155,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False):
                     pos[tk] = dict(sh=0, basis=0, short=dict(right="P", strike=row.strike, n=n, bid=row.bid, expiration=row.expiration,
                                                              exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)]))
                     cash += row.bid * 100 * n; free -= row.strike * 100 * n
+        free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
         e0 = cash
         for tk, p in pos.items():                                   # mark shorts at intrinsic
             S, short = bt.t[tk].close.get(d), p["short"]
