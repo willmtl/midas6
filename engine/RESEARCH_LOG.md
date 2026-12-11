@@ -180,3 +180,21 @@ buy-hold on all 11; Sharpe at or above buy-hold on 7 (QQQ SPY META MSFT GOOGL AM
 trenders (NVDA, AVGO, AAPL, TSLA): calls in high-vol dips hand the shares away before the rebound. The 0.50-delta
 uptrend put lifted the trenders the most (GOOGL 8.3 -> 20.5%, NVDA 25 -> 37%, AMZN 8 -> 13%). The wom gate helped
 NVDA (47.5%) and AAPL, otherwise mixed: noise. The roll helps QQQ, GOOGL and AVGO and hurts the rest.
+
+adaptive vs adaptive2 on all 37 names (wheel.py; adaptive2 = adaptive + SPY regime + intraday move: in a bear or
+strong_bear regime puts drop to 0.15 delta and calls also go out below EMA50 on a session that closed below its open).
+Fixed: half-period stats on short histories (SNDK, GE). Counts vs buy-hold, 36 names excluding SNDK (listed 2025):
+  rule             profitable  both halves +  Sharpe>=BH  smaller maxDD  CAGR>=BH  mean CAGR (BH 20.1%)
+  adaptive         36          33             24          35             15        18.6%
+  adaptive +roll   36          33             20          36             12        16.5%
+  adaptive2        36          34             23          36             15        17.9%
+  adaptive2 +roll  36          32             20          36             10        15.0%
+25 holdout names (never used to design rules): adaptive profitable on 25, both halves positive on 24, Sharpe >= BH on 18,
+smaller DD on 24; adaptive2 25 / 24 / 15 / 25. So the edge is risk reduction, not extra return: same CAGR as holding
+minus ~1.5-2 pts/yr, smaller drawdowns almost everywhere.
+Losing halves: buy-hold AMZN, META, MU (2020-22), UNH (2023+); adaptive AMZN -10, META -8, UNH -7; adaptive2 only
+META -6 (vs -16 holding) and UNH -10 (vs -9 holding). adaptive2 standouts: TSLA 42.6% / 0.94 / -45% (BH 33.5 / 0.77 / -74),
+AMZN 16.4 / 0.71 / -33 (BH 15.4 / 0.58 / -56), CVX 21.8 / 0.98 (BH 12.4 / 0.52), XOM 22.7 / 1.00 (BH 17.8 / 0.67), QQQ
+22.3 / 1.05 / -21. It hurts high-beta trenders (AMD 21 vs 39, AVGO 23 vs 43, CAT 13.5 vs 25): bear-regime calls
+sell them at dips. Practical pick: adaptive2 on index, energy, financial and defensive names; adaptive on the
+high-beta trenders (the per-name choice is in-sample, unvalidated).

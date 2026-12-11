@@ -13,6 +13,10 @@ Shorts marked at intrinsic. Calls when:
   adaptive    calls on down100 and high vol; put delta 0.50 in an uptrend (above EMA50, DD score > 0: get assigned,
               ride it), 0.25 otherwise
   adaptive+wom  same, no calls opened in the month's first 7 days (calls worst in week 1, event study)
+  adaptive2   adaptive plus SPY regime and the intraday move: in a bear/strong_bear regime puts drop to 0.15 delta and
+              calls also go out below EMA50 on a session that closed below its open
+  adaptive+rsi   adaptive; put 0.50 also when RSI(10) < 30; calls also need RSI(14) below its signal
+  adaptive+srsi  adaptive; calls also need the DD score's RSI below its signal, the 0.50 put needs it above
   deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
 import argparse
 import dataclasses
@@ -80,7 +84,8 @@ def stats(e):
     r = e.pct_change().dropna(); yrs = len(r) / 252
     out = dict(cagr=(e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1, sharpe=r.mean() / r.std() * 252 ** .5,
                max_dd=(e / e.cummax() - 1).min())
-    return out | {f"cagr {h}": (e[b].iloc[-1] / e[a].iloc[0]) ** (252 / len(e[a:b])) - 1 for h, (a, b) in HALVES.items()}
+    return out | {f"cagr {h}": (e[a:b].iloc[-1] / e[a:b].iloc[0]) ** (252 / len(e[a:b])) - 1 if len(e[a:b]) > 1 else np.nan
+                 for h, (a, b) in HALVES.items()}
 
 
 def rules(bt, tk):
@@ -88,10 +93,18 @@ def rules(bt, tk):
     down = lambda n: (x.adj < ind.ema(x.adj, n)) & (x.isortino < 0)
     rv = x.adj.pct_change().rolling(20).std()
     d50, hv = down(50), rv > rv.rolling(252).median()
+    bear = bt.regime.reindex(x.index).isin(("bear", "strong_bear"))
+    pd2 = pd.Series(np.where(bear, 0.15, np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25)), x.index)
     up = pd.Series(np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25), x.index)
-    return {"never": pd.Series(False, x.index), "down": d50, "down20": down(20), "down100": down(100),
+    r10, srsi = ind.rsi(x.adj, 10), x.isortino_rsi > x.isortino_rsi_sig
+    uptr = (x.adj > x.ema50) & (x.isortino > 0)
+    calls_a = down(100) & hv
+    rules_rsi = {"adaptive+rsi": (calls_a & (x.rsi < x.rsi_sig), pd.Series(np.where(uptr | (r10 < 30), 0.50, 0.25), x.index)),
+                 "adaptive+srsi": (calls_a & ~srsi, pd.Series(np.where(uptr & srsi, 0.50, 0.25), x.index))}
+    return rules_rsi | {"never": pd.Series(False, x.index), "down": d50, "down20": down(20), "down100": down(100),
             "down+vol": d50 & hv, "down+intra": d50 & (x.adj < b.adj_open),
-            "adaptive": (down(100) & hv, up), "adaptive+wom": (down(100) & hv & (x.index.day > 7), up)}
+            "adaptive": (down(100) & hv, up), "adaptive+wom": (down(100) & hv & (x.index.day > 7), up),
+            "adaptive2": ((down(100) & hv) | (bear & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd2)}
 
 
 if __name__ == "__main__":
