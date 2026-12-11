@@ -104,3 +104,17 @@ drawdown does not come from bear-regime sells. Selling at the open swings with t
 T 13.1% / 0.97 / -13.7%, SPY 10.4%. 2023+: N 17.0% / 0.83, behind SPY's 18.7%; T 21.8% / 1.26 / -9.6%. N's lead on 34
 names leaned on how the universe was picked; T (exposure capped by regime, T-bills beyond) beats SPY in both halves
 with half its drawdown and is the variant to build on.
+Event study, 37 names with open interest (13,760 name-days, every 3 sessions, 2020-03..2026-12). Mean per sample:
+the ~25-delta put earns in every bucket except February (-40 bp; 2020 crash, 2025 tariffs), 75-85% win. It pays more
+after weakness: IV z > 1.5 81 bp vs < 0 30 bp; SPY RV > 20% 74 vs < 12% 48; 5-session drop > 3% 83 vs flat 44;
+weekly Sortino negative 71 vs positive 49; weekly Sortino-RSI below its signal 65 vs above 40; SPY put/call volume
+put-heavy 67 vs call-heavy 36; the name's put/call OI call-heavy 65 vs put-heavy 44; gap up > 0.5% 78 vs flat 46.
+The ~20-delta call overlay loses in every bucket except February (least bad: flat skew -37 bp, SPY put/call
+call-heavy -36, flat 5-session move -38, August -8); after a > 3% 5-session rally -106. Week of month: puts 45 bp
+in week 1 vs 66 in week 2; calls worst in week 1 (-75) and least bad in week 3 (-41). The entry day's gap and
+open-to-close split puts and calls the same way as the 1-session move (bigger moves, bigger premium, bigger loss).
+AA (T without calls) and AB (AA, puts at IV z > 0 instead of > 1.5), 37 names. Full: T 17.1% / Sharpe 1.09 / max DD
+-14.7%, AA 17.7% / 1.11 / -14.1%, AB 15.4% / 1.00 / -16.3%. 2020-03..2022: T 13.1% / 0.97, AA 13.8% / 1.01, AB 13.1%.
+2023+: T and AA 21.8% (Sharpe 1.26 / 1.23), AB 17.6%. AA is T or better in both halves with one leg fewer: calls
+come out. AB nearly doubles put P&L (131k vs 73k) but the cash the puts secure crowds out stock (1.30M vs 1.71M);
+rejected. Put edge per contract does not survive as a portfolio edge when it displaces equity.

@@ -92,7 +92,7 @@ def samples(bt, every):
     df["move5"] = pd.cut(df.r5, [-9, -0.03, 0.03, 9], labels=["down>3%", "flat", "up>3%"])
     df["vol_trend"] = pd.cut(df.vtr, [0, 0.8, 1.2, 99], labels=["falling<0.8", "steady", "rising>1.2"])
     df["vol_day"] = pd.cut(df.vday, [0, 0.7, 1.5, 99], labels=["light<0.7", "normal", "heavy>1.5"])
-    terc = lambda c: df.groupby("tk")[c].transform(lambda s: pd.qcut(s.rank(method="first"), 3, labels=False))
+    terc = lambda c: df.groupby("tk")[c].transform(lambda s: np.ceil(s.rank(pct=True) * 3) - 1)   # terciles; all-NaN names stay NaN
     df["skew"] = terc("skew_v").map({0: "flat", 1: "mid", 2: "steep"})
     df["pc_volume"] = terc("pc_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
     spy_pc = df[df.tk == "SPY"].set_index("day").pc_v              # market-wide sentiment: SPY's own put/call volume

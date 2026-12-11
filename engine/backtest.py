@@ -146,6 +146,7 @@ class Policy:
     inflation: bool = False       # trend regime lowered one step while CPI YoY > 3% and rising (inflation_overlay)
     sleeve: str = None            # park free cash (beyond put collateral and a buffer) in this ETF instead of T-bills
     sleeve_cap: bool = False      # sleeve + active exposure held within the regime's max exposure (T-bills beyond)
+    put_iv: float = None          # puts' own IV z threshold (iv_gate otherwise)
     put_rv: float = None          # sell puts only when SPY 20-session realized vol (annualized) is at least this
     call_dd: bool = False         # sell calls only while the name's DD Independent score is positive
     ha_weekly: bool = False       # reversals and puts need a rising weekly Heikin Ashi; a falling one allows calls
@@ -218,6 +219,12 @@ VARIANTS = {
                 calls="weak", regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY",
                 sell_open=("strong_bull", "bull", "sideways", "strong_bear")),     # bear nights: -29 bp/session
+    "AA": Policy("AA T without calls", stock_entry=True, stock_exit="dynamic", puts=True,
+                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True),
+    "AB": Policy("AB AA+puts at IV z > 0", stock_entry=True, stock_exit="dynamic", puts=True, put_iv=0.0,
+                 regime_gate=True, momentum_gate=True, earnings=True, iv_gate=1.5, strike_mode="dynamic",
+                 profit_take=0.75, dd_overlay=True, rank_n=10, regime_table=True, sleeve="SPY", sleeve_cap=True),
 }
 SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kept apart from a traded SPY position)
 
@@ -584,7 +591,8 @@ class Backtest:
                     ok = False
                 if pol.momentum_gate and not mom_ok:
                     ok = False
-                if pol.iv_gate is not None and not (ivz > pol.iv_gate):
+                gate = pol.iv_gate if pol.put_iv is None else pol.put_iv
+                if gate is not None and not (ivz > gate):
                     ok = False
                 if pol.put_rv is not None and not self.spy_rv.get(d, 0.0) >= pol.put_rv:
                     ok = False
