@@ -96,8 +96,9 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
 
 
 
-def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False):
-    """park: cash not securing a put earns SPY's return instead of T-bills (rebalanced daily at the close, no costs)."""
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None):
+    """adapt(tk, d) -> (put delta or None = no put, put days, call RSI threshold) overrides pdl/dte/ob per name-day.
+    park: cash not securing a put earns SPY's return instead of T-bills (rebalanced daily at the close, no costs)."""
     spy, free = bt.spy_close.pct_change().fillna(0), 0
     """rotate's rules (call at RSI>=70, resell) on up to `slots` names at once, each put sized to ~1/slots of equity
     and secured by the cash not already backing open puts."""
@@ -133,7 +134,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 if short is None or qf is not None:
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                     p["sh"], p["short"] = 0, None; log.append((d, tk, "sold"))
-            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and t.ind.rsi.get(d, 0) >= ob:
+            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob):
                 row = pick(t.surface(g, "C", bt.rate[g]), cd, 30, (cd - 0.1, cd + 0.1), bt.cfg.costs)
                 if row is not None and p["sh"] >= 100:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
@@ -147,8 +148,8 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
             for tk in sorted((k for k in names if k not in pos and k != last and sig[k].get(d, False) and g in bt.t[k].close.index
                               and g not in bt.t[k].splits), key=lambda k: -bt.t[k].ind.isortino.get(d, -9))[:slots - len(pos)]:
                 t = bt.t[tk]
-                row = pick(t.surface(g, "P", bt.rate[g]), pdl, (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte,
-                           (pdl - 0.1, pdl + 0.1), bt.cfg.costs)
+                dl, days, _ = adapt(tk, d) if adapt else (pdl, (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte, ob)
+                row = pick(t.surface(g, "P", bt.rate[g]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs) if dl else None
                 n = 0 if row is None else int(min(free, e0 / slots) // (row.strike * 100))
                 if n:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1

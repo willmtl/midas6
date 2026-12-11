@@ -400,3 +400,38 @@ expiry, so the payoff is identical: the bid gap is the whole timing effect. bp/y
 - Signal day: puts get richer into the close (the dip that makes the signal), so an early same-day sale loses ~10-18%.
   15:45 ≈ the close, so the same-close backtest is reachable at 15:45 (signal still provisional then).
 - Rule update: fill the put the morning after the signal, 09:45-11:00. Script: engine/reports/tod.py (scratch).
+
+## Regime and intraday volatility as inputs on the book, 2026-12-11
+
+Earlier regime/intraday tests ran on the single-position rotation (path luck); retested on the 10-slot book via
+`book(..., adapt=)`, adapt(tk, d) -> (put delta or None, put days, call RSI threshold). Regime = SPY `bt.regime`
+bear/strong_bear. Intraday vol = 20-day Parkinson (high/low) vol above its 1-year median; "whipsaw" = Parkinson/close-to-close
+vol ratio above its median. CAGR / Sharpe / max DD, next session | same close.
+
+Top 49 (scripts engine/reports/book_adapt.py):
+| Variant | Next | Same |
+|---|---|---|
+| base: 0.40d, 7 DTE if RV high else 30, call RSI>=70 | 18.0 / 1.20 / -17 | 20.8 / 1.24 / -18 |
+| ivol picks expiry instead of RV | 19.3 / 1.23 / -16 | 19.4 / 1.21 / -17 |
+| **regime defensive: bear -> 0.25d 30 DTE puts, calls at RSI>=60** | **18.9 / 1.36 / -14** | **19.2 / 1.34 / -15** |
+| bear -> 0.50d puts (buy the dip) | 19.0 / 1.23 / -17 | 20.0 / 1.34 / -16 |
+| bear -> no puts | 13.2 / 1.08 / -16 | 17.6 / 1.27 / -17 |
+| bear -> no calls | 18.5 / 1.26 / -15 | 17.7 / 1.13 / -18 |
+| ivol high -> 0.25d 7 DTE, else 0.40d 30 | 18.0 / 1.24 / -16 | 19.0 / 1.21 / -22 |
+| whipsaw -> 0.50d | 17.1 / 1.13 / -19 | 18.1 / 1.15 / -18 |
+| whipsaw -> no calls | 19.1 / 1.20 / -22 | 16.4 / 1.03 / -23 |
+| ivol high -> calls RSI>=60 | 17.1 / 1.19 / -17 | 19.0 / 1.17 / -16 |
+
+Split check (book_adapt_oos.py): regime defensive vs base
+| Universe | Base next | Regime next | Base same | Regime same | Equal weight |
+|---|---|---|---|---|---|
+| old 26 | 22.3 / 1.35 / -22 | 22.0 / 1.68 / -16 | 20.1 / 1.34 / -25 | 18.7 / 1.40 / -20 | 27.6 / 1.25 / -27 |
+| new 23 | 13.2 / 0.97 / -22 | 10.8 / 0.94 / -18 | 9.6 / 0.74 / -23 | 12.8 / 1.00 / -21 | 16.2 / 0.82 / -28 |
+
+- Regime defensive lowers max DD in all 4 split cells (2-6 pts) and raises Sharpe in 3 of 4; CAGR mixed (-2.4 to +3.2).
+  Adopted as the regime layer: it trades return for drawdown, consistent with what the strategy is.
+- Intraday vol (Parkinson level or whipsaw ratio) as expiry/delta/call switch: no variant better on both timings. Dropped;
+  intraday enters only through the time-of-day fill (09:45-11:00 next morning).
+
+Current rule: base rule (top-50 entry) + in SPY bear/strong_bear regime sell 0.25d 30 DTE puts and calls at RSI>=60;
+put fills 09:45-11:00 the morning after the signal.
