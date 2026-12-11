@@ -46,13 +46,13 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
             elif short["right"] == "C" and S[d] > k:
                 cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away"))
             short = None
-        if roll and short and short["right"] == "P" and i + 1 < len(sess) and S[d] < short["spot"] and short["n"] == int(short["n"]):
+        if roll and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] and short["n"] == int(short["n"]):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
                 qf = quote(t, bt, sess[i + 1], short)
                 if qf is not None:
                     cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
-        if short is None and i + 1 < len(sess):
+        if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
             right = ("C" if calls.get(d, False) else None) if sh else "P"
             if right:
                 f = sess[i + 1]                                     # fill next session
@@ -63,7 +63,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
-                                     exp_s=sess[max(k, i + 2)], bid=row.bid, spot=S[f])
+                                     exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f])
                         cash += row.bid * 100 * n
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)

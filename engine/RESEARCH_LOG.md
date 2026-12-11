@@ -148,3 +148,18 @@ below its level at the sale while the put still trades under its premium -> buy 
   down+intra             24.6% / 1.10 / -24% / 17.7% / 30.0%   calls only if the signal session closed below its open
   BEST down+intra +roll  25.7% / 1.17 / -19% / 23.3% / 27.6%   4 assignments, 24 rolls
 The roll alone on "down" cut CAGR to 18.9% (more rolls, more spread). Other rows in reports/wheel/QQQ.csv.
+
+wheel.py on 11 names (fixed: no fills on a split day, the surface is already post-split; end-of-data index).
+CAGR / Sharpe:
+                    QQQ        SPY        META       MSFT       GOOGL      AMZN       AAPL       NVDA       AMD        AVGO       TSLA
+  buy-hold          17.8/0.78  13.4/0.73  19.4/0.62  15.5/0.63  23.1/0.80  15.4/0.58  25.8/0.90  54.9/1.08  38.9/0.85  42.8/1.02  33.5/0.77
+  never calls       19.3/0.85  14.8/0.82  20.6/0.65  12.6/0.59  13.8/0.63   8.6/0.44  27.3/0.96  45.2/1.00  34.0/0.82  32.5/0.92  34.7/0.79
+  down (EMA50)      22.6/1.06  14.8/0.82  18.6/0.68  11.4/0.65   8.3/0.49   8.0/0.45  13.9/0.69  25.1/0.82  35.1/0.89  13.2/0.59  32.6/0.81
+  down100           16.7/0.90  14.8/0.82  28.8/0.87  13.6/0.73  17.0/0.79   7.6/0.44  15.9/0.71  26.4/0.81  39.1/0.94  32.3/1.04  34.7/0.83
+  down+vol          25.9/1.19  14.8/0.82  22.7/0.77  15.9/0.83  15.9/0.76  12.8/0.58  14.8/0.69  26.0/0.82  38.1/0.93  12.8/0.57  33.4/0.80
+  down+intra +roll  25.7/1.17  14.8/0.82  13.6/0.56   7.7/0.51   6.6/0.41  11.2/0.63  17.2/0.86  11.8/0.53  14.4/0.55  19.6/0.77  41.0/0.96
+SPY never sells calls (its DD Independent score vs itself is not < 0), so every SPY row is the put-then-hold path.
+QQQ's best (down+intra +roll) does not carry to single stocks. Most robust on Sharpe: down100 (beats buy-hold
+Sharpe on 7/11: QQQ SPY META MSFT AMD AVGO TSLA; META 28.8% vs 19.4%). Best on QQQ: down+vol 25.9% / 1.19.
+Single-stock wheels lose CAGR vs buy-hold on the big trenders (NVDA, AVGO, GOOGL, AMZN): 25-delta puts stay OTM in
+rallies (never assigned, upside missed) and calls get the shares called away before rebounds. Full rows: reports/wheel/*.csv.
