@@ -8,6 +8,10 @@ Resell: holding shares (an open call too, if it is in profit), the entry signal 
 strike minus the put premium -> sell the shares at the next session's close (buy the call back at its ask), go flat and sell a fresh put.
 Bear: puts drop to 0.15 delta while SPY's regime is bear/strong_bear. Intra: the signal session must close below its open.
 when: a test on the put's fill day (weekday, day of month); a signal then stays armed for 5 sessions until an allowed day.
+ath: distance below the all-time high (adj close since 2019): "near" = puts only within 10% of it, "far" = only 20%+
+below, "rank" = pick the candidate closest to it (instead of the best DD score), "delta" = 0.40-delta put when 20%+ below.
+same: fill on the signal session's close (as if the signal were read at ~15:45 and traded before the bell; slightly
+optimistic: assumes the 15:45 reading matches the close) instead of the next session.
 names: the rotation basket (OTHERS = the non-Mag 7 stocks, an out-of-sample check of rules picked on Mag 7).
 Call: "rsi" = sell once RSI(14) >= 70; "dd" = sell while the DD Independent score < 0 (hold while >= 0).
   deck-stack exec backend -- python -m engine.experiments.mag7_rotation"""
@@ -23,8 +27,8 @@ MAG7 = ("AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA")
 OTHERS = ("AMD", "AVGO", "MU", "JPM", "GS", "BAC", "V", "XOM", "CVX", "UNH", "LLY", "ABBV", "JNJ", "WMT", "COST", "KO", "CAT", "GE", "HD")
 
 
-def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names=MAG7, bear=False, intra=False, when=None):
-    sig, hv, armed = {}, {}, {}
+def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names=MAG7, bear=False, intra=False, when=None, ath=None, same=False):
+    sig, hv, armed, off = {}, {}, {}, {}
     weak = bt.regime.isin(("bear", "strong_bear"))
     for k in names:
         x = bt.t[k].ind
@@ -33,6 +37,8 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
         sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50)
         if intra:
             sig[k] &= x.adj < bt.t[k].bars.adj_open
+        off[k] = 1 - x.adj / x.adj.cummax()
+        sig[k] &= {"near": off[k] <= 0.10, "far": off[k] >= 0.20}.get(ath, True)
         armed[k] = sig[k].astype(int).rolling(5, min_periods=1).max().astype(bool) if when else sig[k]
     sess, cash, tk, sh, short, last, eq, log, inv, basis = bt.sessions, 1e6, None, 0, None, None, {}, [], 0, 0
     for i, d in enumerate(sess):
@@ -53,28 +59,29 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
             short = None
             if not sh:
                 tk = t = None
-        if resell and sh and i + 1 < len(sess) and sess[i + 1] not in t.splits and sig[tk].get(d, False) and S > basis:
+        g = sess[min(i + (not same), len(sess) - 1)]                # fill session
+        if resell and sh and i + 1 < len(sess) and g not in t.splits and sig[tk].get(d, False) and S > basis:
             q = quote(t, bt, d, short) if short else None
-            qf = quote(t, bt, sess[i + 1], short) if q is not None and q.ask < short["bid"] else None   # call in profit
+            qf = quote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
             if short is None or qf is not None:
-                cash += sh * t.close[sess[i + 1]] - (qf.ask * 100 * short["n"] if short else 0)
+                cash += sh * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                 sh, short = 0, None; log.append((d, tk, "sold")); tk = t = None
         if short is None and i + 1 < len(sess):
-            f = sess[i + 1]                                         # fill next session
+            f = g
             if sh:
                 right = "C" if (t.ind.rsi.get(d, 0) >= ob if call == "rsi" else t.ind.isortino.get(d, 0) < 0) else None
             else:
-                c = [k for k in names if k != last and armed[k].get(d, False) and (when is None or when(f)) and f in bt.t[k].close.index]
-                tk = max(c, key=lambda k: bt.t[k].ind.isortino.get(d, -9)) if c else None
+                c = [k for k in names if (k != last or len(names) == 1) and armed[k].get(d, False) and (when is None or when(f)) and f in bt.t[k].close.index]
+                tk = max(c, key=lambda k: -off[k].get(d, 1) if ath == "rank" else bt.t[k].ind.isortino.get(d, -9)) if c else None
                 t, right = (bt.t[tk], "P") if tk else (None, None)
             if right and f not in t.splits:                         # no fills on a split day
-                dl = (0.15 if bear and weak.get(d, False) else pdl) if right == "P" else cd
+                dl = (0.15 if bear and weak.get(d, False) else 0.40 if ath == "delta" and off[tk].get(d, 0) >= 0.20 else pdl) if right == "P" else cd
                 days = 30 if right == "C" else (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte
                 row = pick(t.surface(f, right, bt.rate[f]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 n = 0 if row is None else sh // 100 if right == "C" else int(cash // (row.strike * 100))
                 if n:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
-                    short = dict(right=right, strike=row.strike, n=n, bid=row.bid, expiration=row.expiration, exp_s=sess[min(max(k, i + 2), len(sess) - 1)])
+                    short = dict(right=right, strike=row.strike, n=n, bid=row.bid, expiration=row.expiration, exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)])
                     cash += row.bid * 100 * n
             if not sh and short is None:
                 tk = t = None
@@ -88,15 +95,80 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
     return pd.Series(eq), log, inv / len(sess)
 
 
+
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False):
+    """rotate's rules (call at RSI>=70, resell) on up to `slots` names at once, each put sized to ~1/slots of equity
+    and secured by the cash not already backing open puts."""
+    sig, hv = {}, {}
+    for k in names:
+        x = bt.t[k].ind
+        rv = x.adj.pct_change().rolling(20).std()
+        hv[k] = rv > rv.rolling(252).median()
+        sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50)
+    sess, cash, pos, last, eq, log, inv, e0 = bt.sessions, 1e6, {}, None, {}, [], 0, 1e6
+    for i, d in enumerate(sess):
+        cash *= 1 + bt.rate.get(d, 0) / 252
+        g = sess[min(i + (not same), len(sess) - 1)]                # fill session
+        for tk, p in list(pos.items()):
+            t = bt.t[tk]
+            if d in t.splits:
+                r = t.splits[d]; p["sh"] = round(p["sh"] * r); p["basis"] /= r
+                if p["short"]:
+                    p["short"]["strike"] /= r; p["short"]["n"] *= r
+            S, short = t.close.get(d), p["short"]
+            if short and d >= short["exp_s"]:                      # expiry: settle on this close
+                k, n = short["strike"], short["n"]
+                if short["right"] == "P" and S < k:
+                    cash -= k * 100 * n; p["sh"] += 100 * n; log.append((d, tk, "assigned")); p["basis"] = k - short["bid"]
+                elif short["right"] == "C" and S > k:
+                    cash += k * 100 * n; p["sh"] -= 100 * n; log.append((d, tk, "called away")); last = tk
+                p["short"] = short = None
+            if p["sh"] and i + 1 < len(sess) and g not in t.splits and sig[tk].get(d, False) and S > p["basis"]:
+                q = quote(t, bt, d, short) if short else None
+                qf = quote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
+                if short is None or qf is not None:
+                    cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
+                    p["sh"], p["short"] = 0, None; log.append((d, tk, "sold"))
+            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and t.ind.rsi.get(d, 0) >= ob:
+                row = pick(t.surface(g, "C", bt.rate[g]), cd, 30, (cd - 0.1, cd + 0.1), bt.cfg.costs)
+                if row is not None and p["sh"] >= 100:
+                    k = np.searchsorted(sess, row.expiration, side="right") - 1
+                    p["short"] = dict(right="C", strike=row.strike, n=p["sh"] // 100, bid=row.bid, expiration=row.expiration,
+                                      exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)])
+                    cash += row.bid * 100 * p["short"]["n"]
+            if not p["sh"] and p["short"] is None:
+                del pos[tk]
+        if i + 1 < len(sess):                                       # new puts on the best-scored signals
+            free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
+            for tk in sorted((k for k in names if k not in pos and k != last and sig[k].get(d, False) and g in bt.t[k].close.index
+                              and g not in bt.t[k].splits), key=lambda k: -bt.t[k].ind.isortino.get(d, -9))[:slots - len(pos)]:
+                t = bt.t[tk]
+                row = pick(t.surface(g, "P", bt.rate[g]), pdl, (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte,
+                           (pdl - 0.1, pdl + 0.1), bt.cfg.costs)
+                n = 0 if row is None else int(min(free, e0 / slots) // (row.strike * 100))
+                if n:
+                    k = np.searchsorted(sess, row.expiration, side="right") - 1
+                    pos[tk] = dict(sh=0, basis=0, short=dict(right="P", strike=row.strike, n=n, bid=row.bid, expiration=row.expiration,
+                                                             exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)]))
+                    cash += row.bid * 100 * n; free -= row.strike * 100 * n
+        e0 = cash
+        for tk, p in pos.items():                                   # mark shorts at intrinsic
+            S, short = bt.t[tk].close.get(d), p["short"]
+            e0 += p["sh"] * S
+            if short:
+                e0 -= 100 * short["n"] * (max(short["strike"] - S, 0) if short["right"] == "P" else max(S - short["strike"], 0))
+        eq[d] = e0
+        inv += sum(p["sh"] * bt.t[tk].close.get(d) + (p["short"]["strike"] * 100 * p["short"]["n"] if p["short"] and p["short"]["right"] == "P" else 0)
+                   for tk, p in pos.items()) / e0
+    return pd.Series(eq), log, inv / len(sess)
+
 if __name__ == "__main__":
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ") + MAG7 + OTHERS), "2020-03-02")
     res, logs = {}, {}
-    WHEN = {"any day": None, **{f"fill {n}": (lambda f, w=w: f.weekday() == w) for w, n in enumerate(("Mon", "Tue", "Wed", "Thu", "Fri"))},
-            "fill days 1-7": lambda f: f.day <= 7, "fill days 8-21": lambda f: 8 <= f.day <= 21, "fill days 22+": lambda f: f.day >= 22}
-    grid = [(u, p, t_, w) for u in ("Mag 7", "others") for p, t_ in ((0.25, 7), (0.40, "vol")) for w in WHEN]
-    for u, pdl, dte, w in grid:
-        e, log, inv = rotate(bt, pdl, dte=dte, resell=True, names=MAG7 if u == "Mag 7" else OTHERS, when=WHEN[w])
-        name = f"{u}: put {pdl:.2f}d {dte}DTE; call RSI>=70; resell; {w}"
+    grid = [(u, p, t_, a) for u in ("Mag 7", "others") for p, t_ in ((0.25, 7), (0.40, "vol")) for a in (None, "near", "far", "rank", "delta")]
+    for u, pdl, dte, a in grid:
+        e, log, inv = rotate(bt, pdl, dte=dte, resell=True, names=MAG7 if u == "Mag 7" else OTHERS, ath=a)
+        name = f"{u}: put {pdl:.2f}d {dte}DTE; call RSI>=70; resell; ATH {a or '-'}"
         res[name] = stats(e) | {k: sum(1 for l in log if l[2] == k) for k in ("assigned", "called away", "sold")} | dict(invested=inv)
         logs[name] = log
     for u, nm in (("Mag 7", MAG7), ("others", OTHERS)):

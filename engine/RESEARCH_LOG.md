@@ -309,3 +309,21 @@ Timing (user idea): puts only filled on one weekday or part of the month; a sign
 Every filter loses to "any day" on Mag 7 (CAGR 6-30 vs 37 / 31); on OTHERS only Thu fills (0.25d 7DTE: 38 / 1.36 /
 -26) and Fri fills (0.40d volDTE: 38 / 1.30 / -30) improve Sharpe, and the best weekday differs per basket and per
 rule: noise. Skipping signals costs more than the timing gains. Time of day untestable (EOD option quotes only).
+
+Rotation rule run on each name alone (36 names, put 0.25d 7DTE or 0.40d volDTE, RSI>=70 calls, resell): all
+profitable, smaller DD on all 36, but mean CAGR 10.9 / 11.0 vs buy-hold 20.1, CAGR >= BH on only 6 / 5 names. The
+signal is rare on one name and the cash idles: the rotation's edge needs a basket.
+
+Distance below the all-time high (since 2019), 0.25d 7DTE / 0.40d volDTE, resell; CAGR / Sharpe / max DD:
+  Mag 7: none 37/1.04/-45, 31/1.12/-40; near (<=10% off) 2/0.21, 9/0.46; far (>=20% off) 25/0.78/-59, 20/0.68/-59;
+         rank (closest to the high first) 35/1.02, 31/1.09; delta (0.40 put when >=20% off) 29/0.91, 31/1.12
+  others: none 46/1.15/-34, 42/1.20/-38; near 15/0.91/-27, 30/1.37/-18; far -, 24/0.79/-53; rank -, 13/0.58;
+          delta 35/0.98/-54, 42/1.20/-38
+No ATH rule beats "none" on both baskets; "near" on OTHERS 0.40d is the only Sharpe gain (1.37, -18 DD) and fails on
+Mag 7 (9%). Not used.
+
+Fill timing: same close (signal read ~15:45, traded before the bell; slightly optimistic) vs next session:
+  Mag 7 0.25d 7DTE 19/0.66/-60 vs 37/1.04/-45; 0.40d volDTE 29/0.89/-59 vs 31/1.12/-40
+  others 0.25d 7DTE 7/0.36/-59 vs 46/1.15/-34; 0.40d volDTE 24/0.90/-31 vs 42/1.20/-38
+A one-day shift halves the result: the one-position rotation rides 11-19 path-dependent assignments, so the 37 / 46
+headline numbers are luck of the path, not a robust edge. Next: several positions at once (book(), 1/N of equity each).
