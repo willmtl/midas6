@@ -898,3 +898,26 @@ Premium rises with vol (1.5% QQQ to 4.1% RKLB per week) but the payout rises wit
 | % off 1-year high | -0.18 | -0.17 | -0.00 | +0.16 |
 
 Refuted: no feature sorts the mean edge; tercile spreads (≤ 0.6 pt) are within noise for 126 calls each. Premium's +0.32 rank correlation is more small wins offset by bigger losses, mean flat. Implied vol is an ATM approximation from the bid.
+
+## 2026-12-12: implied expected move vs actual move (`engine/reports/vrp.py`)
+
+Every session 2021-09 on, ~7-day ATM straddle per name (13 066 straddles). Expected move = ATM IV x sqrt(T) x spot; a normal distribution gives mean |move| = 0.80 x expected move and 32% beyond it. Edge = straddle premium - |close at expiry - strike|, % spot, per week:
+
+| name | mean |move| / expected | % beyond expected | edge at bid | edge at mid |
+|---|---|---|---|---|---|
+| QQQ | 0.82 | 33 | -0.04 | -0.01 |
+| AAPL | 0.83 | 34 | -0.18 | -0.10 |
+| MSFT | 0.81 | 32 | -0.16 | -0.05 |
+| AMZN | 0.78 | 31 | -0.09 | +0.01 |
+| GOOGL | 0.85 | 34 | -0.33 | -0.21 |
+| META | 0.84 | 34 | -0.42 | -0.33 |
+| NVDA | 0.85 | 33 | -0.32 | -0.23 |
+| TSLA | 0.84 | 32 | -0.46 | -0.38 |
+| TQQQ | 0.85 | 36 | -0.60 | -0.36 |
+| RKLB | 0.81 | 30 | -1.07 | -0.15 |
+| QLD (307) | 0.97 | 41 | -1.42 | -0.73 |
+| all | 0.83 | 33 | -0.37 | -0.20 |
+
+By IV / 20d realised vol tercile (low / mid / high): edge at mid -0.30 / -0.22 / -0.08. By DD score tercile: -0.32 / -0.21 / -0.08.
+
+Refuted: no volatility risk premium in 7-day ATM options on these names since 2021-09; actual moves match or slightly exceed the implied move, and selling straddles loses after the spread. Highest IV vs realised and highest DD score lose least but stay negative. Consistent with call edge ~0 (call_edge.py): the wheel's return comes from timing the stock, not from overpriced options.
