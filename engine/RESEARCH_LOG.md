@@ -262,3 +262,18 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+### 2026-12-12 Trend-following claims check (`experiments/trend_claims.py`)
+Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, no costs) and TSMOM 12m sign
+(vol-scaled, monthly) on 24 ETFs 2007-2026 and 23 Yahoo continuous futures 2000-2026 (roll gaps not adjusted).
+- Win rate: Turtle 28.5% ETF / 26.4% futures (below the "35-45%" claim). TSMOM asset-months 48-49%.
+- Asymmetry: avg win +4.3R vs avg loss -1.3R (payoff 3.3 ETF, 3.0 futures). Top 10% of trades +2443R, other 90%
+  -1696R (ETF); futures +2944R vs -2657R. Without its best trade, 8/15 positive futures years flip (ETF only 1/12).
+- 2008/2022: Turtle ETF +106%/+21%, futures +77%/+18%; TSMOM +7%/+21% ETF, +13%/+18% futures. Confirmed.
+- 2011-19: TSMOM futures +0.3%/yr, Turtle futures -2.2%/yr (flat, confirmed); ETF versions better (+7%, +15%).
+- Named trades all caught: USO short 2014 +28R, cocoa long 2024 +47R, USO 2008 +15R, TLT short 2022 +11R,
+  USD/JPY short 1985-86 +21R. Turtle risk is extreme: max DD -78% (ETF) / -106% (futures) of capital at 0.5%/trade.
+- CAGR TSMOM 5.0-5.5%, Sharpe 0.41: real but modest edge, matching the SG Trend's ~+1.8%/yr 2010-19 (AQR).
+- Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
+  (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
+  Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
