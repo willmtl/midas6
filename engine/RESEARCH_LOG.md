@@ -512,3 +512,22 @@ Equal weight: old 26 27.2/1.23/-27, new 23 15.7/0.80/-28.
 - Cross-down above 50 is worse than below 50 in all 4 cells (Sharpe -0.02..-0.42, DD up to -8 pts): more assignments at
   higher prices. "Any level" adds CAGR (more trades, more invested) but costs 5-9 pts of max DD.
 - Lower RSI at the cross = safer (fewer trades, smaller DD), higher = riskier. <50 is the best trade-off. Kept.
+
+## Exit on RSI cross-down above 50 (user idea), 2026-12-12
+
+Close the name when RSI(14) crosses DOWN its signal while RSI >= 50 (or 60): buy back the short (or keep puts), sell the
+shares at the fill session, free the slot. Current rule otherwise (engine/reports/book_exit.py, `book(exit=, exit_puts=)`).
+CAGR / Sharpe / max DD:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| **current rule (no exit)** | **21.2/1.77/-11** | **18.6/1.42/-14** | **11.8/1.04/-16** | **12.4/1.03/-19** |
+| exit all >=50 | 16.2/1.35/-14 | 15.7/1.32/-12 | 10.1/0.93/-20 | 10.7/0.96/-22 |
+| exit shares+calls >=50 | 16.7/1.38/-15 | 16.7/1.37/-13 | 11.1/1.03/-19 | 10.7/0.96/-22 |
+| exit all >=60 | 13.3/1.01/-18 | 17.3/1.29/-15 | 11.0/0.99/-17 | 9.5/0.79/-22 |
+| exit shares+calls >=60 | 13.4/1.01/-18 | 17.0/1.27/-15 | 11.0/0.99/-17 | 8.6/0.71/-26 |
+| exit all >=50, no calls | 16.9/1.41/-13 | 15.5/1.32/-11 | 10.2/0.92/-20 | 11.0/0.99/-22 |
+| exit shares+calls >=50, no calls | 17.3/1.42/-15 | 16.6/1.37/-13 | 11.0/0.99/-19 | 10.1/0.90/-22 |
+- Every exit variant loses 1-5 pts CAGR vs the current rule; Sharpe lower in 27 of 28 cells; max DD mostly worse.
+- Why: 95-206 exits sell shares that are often still below cost after assignment (the exit locks the loss the call/resell
+  rule would recover) and cut invested time from ~77% to ~63%; assignments rise (54% more puts re-sold on new names).
+  Not adopted.
