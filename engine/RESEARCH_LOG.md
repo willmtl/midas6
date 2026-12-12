@@ -985,3 +985,25 @@ Refuted: rolling out (later expiry) or up (higher strike, 0.30 / 0.20 delta) nev
 QQQ wheel: down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delta calls, next-session fills, resale at the expiry close.
 `wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5)`: 29.1% CAGR / Sharpe 1.53 / max dd -13.8% (2020-03 to 2026-12; QQQ buy-hold 17.4 / 0.76 / -35.6).
 Refuted around it: other put / call deltas (plateau 0.17-0.23 / 0.40-0.60), drawdown-size or price z-score third leg, QQQ-ref single names, basket, QLD / TQQQ (incl. switching), take profit 25-99%, call rolls (close, out, up), high-vol names (calls lose on idiosyncratic vol), vol risk premium (none in weekly ATM). Margin (lev 1.25-2x) raises CAGR at a lower Sharpe; optional, not part of the base.
+
+## 2026-12-12: DD-score blind spot: market-wide legs and DD-score z-score (`engine/reports/market_leg.py`)
+
+QQQ best wheel (put 0.20, call 0.50, 7 days, 2020-03 on); call signal = EMA50 + red + third leg. cagr / sharpe / max dd, year 2022 / 2026 %:
+
+| third leg | cagr | sharpe | max dd | 2022 | 2026 |
+|---|---|---|---|---|---|
+| **DD < 0 (best)** | **29.1** | **1.53** | **-13.8** | 7.6 | 31.2 |
+| none | 13.8 | 1.10 | -12.3 | 4.1 | 13.7 |
+| DD<0 or QQQ absolute Sortino < 0 / alone | 13.5 / 12.1 | 1.08 / 0.98 | -12.3 / -12.4 | 2.5 / -4.8 | 13.8 / 13.9 |
+| DD<0 or SPY absolute Sortino < 0 / alone | 13.7 / 11.7 | 1.09 / 0.95 | -12.2 / -15.9 | 3.3 / -7.0 | 13.9 / 13.7 |
+| DD<0 or SPY < EMA50 / alone | 13.8 / 11.8 | 1.10 / 0.96 | -12.3 / -16.2 | 4.1 / -3.0 | 13.7 / 13.7 |
+| DD<0 or QQQ > 10% off 1y high / alone | 13.0 / 8.9 | 1.02 / 0.68 | -10.3 / -17.6 | 4.1 / -2.5 | 13.8 / -3.0 |
+| DD<0 or DD z50 < -1 / alone | 24.5 / 19.2 | 1.41 / 0.94 | -13.9 / -27.4 | 7.5 / -25.4 | 31.4 / 18.6 |
+| DD<0 or DD z50 < 0 / alone | 18.5 / 18.1 | 1.22 / 1.20 | -14.6 / -14.7 | 1.0 / -1.5 | 13.9 / 12.6 |
+| DD<0 or DD z100 < -1 / alone | 29.1 / 23.7 | 1.53 / 1.09 | -13.8 / -27.8 | 7.6 / -23.7 | 31.2 / 15.5 |
+| DD<0 or DD z252 < -1 / alone | 29.1 / 23.5 | 1.53 / 1.06 | -13.8 / -28.3 | 7.6 / -24.3 | 31.2 / 16.7 |
+| DD<0 or DD z252 < 0 | 24.7 | 1.43 | -11.8 | 2.5 | 13.9 |
+| QQQ buy-hold | 17.4 | 0.76 | -35.6 | -33.7 | 4.5 |
+
+Refuted: every market-wide leg (absolute Sortino, SPY < EMA50, off-high) adds calls in broad selloffs, which then rebound: CAGR roughly halves. Z-scoring the DD score drops its sign (z < -1 fires when the score is still positive, misses 2022: -24%); OR-ed with DD < 0 it adds nothing or costs. The DD score's sign (relative weakness vs SPY) stays the leg; the blind spot has no fix found: in broad falls, holding without calls has paid more than selling calls.
+State 2026-12-11: QQQ 640.57, EMA50 677.04, DD score +0.445, no call signal. 0.20-delta put 2026-12-18 617 bid 3.40 (IV 34%).
