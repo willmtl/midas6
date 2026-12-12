@@ -710,3 +710,10 @@ rank = 20d realized vol percentile in the name's past 252 sessions (hi > 0.7, lo
 Average of QQQ AAPL MSFT NVDA AMZN GOOGL META TSLA, CAGR / Sharpe / max DD:
 base 25.4/0.84/-47; calls only rank>0.5 25.0/0.81/-49; calls only rank<=0.5 20.3/0.71/-49; put .35 hi 24.7/0.81; put .35 hi/.15 lo 22.6/0.77; put .15 hi/.35 lo 21.7/0.78; puts skip lo vol 21.4/0.74; puts only rank>0.5 20.7/0.74.
 No vol-rank trigger beats base on average. Calls-in-high-vol helps AAPL (21.0) and META (23.5) but hurts QQQ, MSFT, AMZN. Skipping puts in calm markets loses most: calm = uptrend, being in cash misses it.
+
+## Fixes for the 2026 drawdown (exit, call delta, rolls), 8 names (2026-12-12)
+Base = QQQ best config (down+intra calls 0.20, sells below cost, dte 7, exp_same, +roll). weak = adj < EMA50, bear = SPY regime. Script engine/reports/exit_wheel.py (untracked).
+QQQ, CAGR/Sharpe/maxDD, 2020-22 | 2023+, from the 2026 peak: base 27.9/1.30/-21, 29.9 | 26.5, -11.2;
+**calls 0.50: 27.9/1.46/-16.7, 26.0 | 29.2, -3.0**; calls 0.35: 29.1/1.41/-20.8, 29.9 | 28.7?, -3.4; exit weak+bear 12.3/0.88/-16; no roll when weak 24.0/1.11/-20; put .15 when weak 19.7.
+Average of 8: base 22.6/0.80/-46; calls .50 17.5/0.79/-37; calls .35 16.1/0.71/-42; exit weak+bear 14.7/0.73/-31; exit+dd<0+bear 17.9/0.78/-35; no roll when weak 23.5/0.81/-45; put .15 weak 21.0/0.80/-45; combo 12.2/0.66/-32; combo+no puts 8.6.
+Calls closer to the money help QQQ (same CAGR, Sharpe 1.46, DD -17, 2026 loss -3% vs -11%) but cut CAGR on single names (TSLA 33->8, NVDA 48->34): fine for an index, not stocks. Outright exits halve drawdowns on single names but cost ~8 CAGR points; on QQQ they cost 15.
