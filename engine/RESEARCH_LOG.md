@@ -667,3 +667,18 @@ Per sale, % of strike (book_new / current): puts 2.2 / 2.1 premium (median 1.9, 
 - The options are mostly a way to buy pullbacks: ~3/4 of put premium goes back on assignments; the return is holding assigned shares. Calls on these names cost more upside than they earn. Next: no calls, or calls only at higher RSI.
 
 Speed: `Backtest.__init__` spent ~97% of a book run in `_daily_iv_z` (a surface per name per day). Now lazy (`Ticker.iv_z` property): book run 29 s, same results.
+
+## 2026-12-12 QQQ: weekly put on daily RSI cross-down, exit shares on weekly RSI (user rule)
+
+`reports/qqq_rsi.py`, wheel hooks `puts` / `roll_sig` / `exit`. Flat: sell a weekly (7d) put only when daily RSI(14) crosses down its EMA14. Next cross with the put in profit (ask < premium) and a later weekly available: close it, sell the new one. Assigned: hold, no calls; sell the shares at the next close once weekly RSI(14) has been over 70 and crosses down its EMA14 ("weekly call": sell a 0.20-delta weekly call instead). Next fills, 2020-03 to now.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | puts | rolled | assigned |
+|---|---|---|---|---|---|---|---|---|
+| QQQ buy-hold | 17.4 | 0.76 | -36 | 7.6 | 25.3 | | | |
+| 0.25 delta, sell shares | 16.3 | 0.87 | -35 | 1.0 | 28.9 | 40 | 5 | 11 |
+| 0.25 delta, sell shares, no roll | 16.2 | 0.86 | -35 | 0.3 | 29.6 | 37 | 0 | 11 |
+| 0.25 delta, weekly call | 15.0 | 0.76 | -35 | 2.6 | 25.1 | 9 | 2 | 1 |
+| 0.40 delta, sell shares | 15.7 | 0.81 | -35 | 1.2 | 27.6 | 34 | 4 | 11 |
+| 0.40 delta, weekly call | 15.5 | 0.78 | -35 | 3.8 | 25.0 | 9 | 2 | 1 |
+
+- Worse than the current best QQQ wheel (weekly, expiry resale: 27.9/1.30/-21) and about buy-hold. Only ~40 puts in 6.8 years (cross-downs are sparse); assigned shares ride the whole 2022 bear (no exit until weekly RSI > 70), so the drawdown equals buy-hold. The in-profit roll adds little (5 rolls).

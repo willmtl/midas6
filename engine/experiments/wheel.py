@@ -39,8 +39,11 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False):
-    """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium)."""
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, puts=None, roll_sig=None, exit=None):
+    """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium).
+    puts: bool Series, sell a put when flat only on these days (default: always).
+    roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
+    exit: bool Series, sell the shares (no open call) at the next close on these days."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
@@ -65,8 +68,16 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 qf = quote(t, bt, sess[i + (not same)], short)
                 if qf is not None:
                     cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+        if roll_sig is not None and short and short["right"] == "P" and roll_sig.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+            q, f = quote(t, bt, d, short), sess[i + 1]
+            row = pick(t.surface(f, "P", bt.rate[f]), pd_, dte, (pd_ - 0.1, pd_ + 0.1), bt.cfg.costs)
+            qf = quote(t, bt, f, short) if q is not None and q.ask < short["bid"] and row is not None and row.expiration > short["expiration"] else None
+            if qf is not None:
+                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+        if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+            cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
-            right = ("C" if calls.get(d, False) and not (hold_under and S[d] < basis) else None) if sh else "P"
+            right = ("C" if calls.get(d, False) and not (hold_under and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
                 dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else cd
