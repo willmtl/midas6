@@ -717,3 +717,28 @@ QQQ, CAGR/Sharpe/maxDD, 2020-22 | 2023+, from the 2026 peak: base 27.9/1.30/-21,
 **calls 0.50: 27.9/1.46/-16.7, 26.0 | 29.2, -3.0**; calls 0.35: 29.1/1.41/-20.8, 29.9 | 28.7?, -3.4; exit weak+bear 12.3/0.88/-16; no roll when weak 24.0/1.11/-20; put .15 when weak 19.7.
 Average of 8: base 22.6/0.80/-46; calls .50 17.5/0.79/-37; calls .35 16.1/0.71/-42; exit weak+bear 14.7/0.73/-31; exit+dd<0+bear 17.9/0.78/-35; no roll when weak 23.5/0.81/-45; put .15 weak 21.0/0.80/-45; combo 12.2/0.66/-32; combo+no puts 8.6.
 Calls closer to the money help QQQ (same CAGR, Sharpe 1.46, DD -17, 2026 loss -3% vs -11%) but cut CAGR on single names (TSLA 33->8, NVDA 48->34): fine for an index, not stocks. Outright exits halve drawdowns on single names but cost ~8 CAGR points; on QQQ they cost 15.
+
+## 2026-12-12: call-signal third leg, weak definitions, call delta while weak, distance from high x vol
+
+QQQ best wheel (down+intra +roll, 7-day, resale at expiry close) and the same on 7 single names (AAPL MSFT NVDA AMZN GOOGL META TSLA). Averages over the 8 names; QQQ as cagr/sharpe/maxdd.
+
+**Third leg of the call signal** (EMA50 and red day kept; `engine/reports/dd_leg.py`):
+
+| third leg | avg cagr | sharpe | max dd | 2026 off peak | QQQ |
+|---|---|---|---|---|---|
+| DD score < 0 (base) | 22.6 | 0.80 | -45.6 | -16.4 | 27.9/1.30/-21.4 |
+| none | 16.6 | 0.69 | -42.4 | -16.0 | 18.5/1.03/-20.2 |
+| >5% off high | 16.8 | 0.70 | -42.5 | -16.0 | 20.7/1.11/-20.8 |
+| >10% off high | 16.7 | 0.68 | -45.4 | -17.5 | 19.3/1.00/-27.1 |
+| >15% / >20% off high | 15.2 / 18.8 | 0.63 / 0.69 | -46.5 / -46.8 | -20 | 19.5 / 17.3 |
+| DD<0 or >10% off | 16.4 | 0.68 | -42.6 | -17.1 | 19.0/1.04/-20.7 |
+
+Refuted: drawdown size is no substitute for the DD score. The relative-weakness leg (QQQ vs SPY) is worth ~6 CAGR points; calls in plain drawdowns cap the rebound.
+
+**Weak definitions** (exit shares / no put roll / both while weak; `weak_defs.py`): only "rates rising" (3m T-bill +0.25 pt over 63 sessions) with exit beats base on average: 23.6/0.91/-32.8 vs 22.6/0.80/-45.6 (TSLA dd -70 -> -46), but the gain is all 2020-22 (one rate cycle), 2023+ flat to worse, QQQ 25.4/1.32/-19.9 (costs 2.5 pts). EMA20/50/falling and >10%-off exits cost 10+ CAGR points. Not adopted; watch list.
+
+**Call delta** (`calls_weak.py`): 0.50 always: avg 17.5/0.79/-37.1 (QQQ 27.9/1.46/-16.7, best QQQ risk-adjusted); 0.50 only when rates rising: avg 22.4/0.85/-39.2, QQQ 29.7/1.41/-20.0 (best all-name compromise); 0.50 if below EMA200: avg 20.6/0.82, QQQ 30.2/1.44/-19.7. QQQ: 0.50 calls; single names: 0.20 (or 0.50 only while rates rise).
+
+**Forward returns by distance from high x 20d-vol rank** (9 names pooled, `fwd.py`): >15% off high with low vol: +5.4% next 20d (73% up), +15.7% next 60d (81% up) vs unconditional +2.7% / +7.7%. Best hold zone confirmed; not yet a wheel rule.
+
+Page: `engine/reports/qqq_wheel_calls50_chart.html` (untracked), wheel 27.9/1.46/-16.7 vs buy-hold 17.4/0.76/-35.6.
