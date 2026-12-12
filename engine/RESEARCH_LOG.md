@@ -435,3 +435,20 @@ Split check (book_adapt_oos.py): regime defensive vs base
 
 Current rule: base rule (top-50 entry) + in SPY bear/strong_bear regime sell 0.25d 30 DTE puts and calls at RSI>=60;
 put fills 09:45-11:00 the morning after the signal.
+
+## 3- and 5-slot books out of sample, 2026-12-12
+
+The 3-slot books that beat equal weight on the first 26 (others 41/1.67/-25, all 26 38/1.42/-32) on the new 23 and top 49
+(engine/reports/book50_3slot.py). CAGR / Sharpe / max DD, next session | same close:
+| Universe, slots, put | Next | Same | Equal weight |
+|---|---|---|---|
+| new 23, 3, 0.25d 7DTE | 11.6 / 0.65 / -30 | 7.2 / 0.43 / -40 | 15.7 / 0.80 / -28 |
+| new 23, 3, 0.40d vol | 12.6 / 0.63 / -55 | 14.0 / 0.71 / -40 | |
+| new 23, 5, 0.25d 7DTE | 12.4 / 0.84 / -23 | 10.1 / 0.58 / -46 | |
+| new 23, 5, 0.40d vol | 13.8 / 0.85 / -37 | 9.0 / 0.58 / -28 | |
+| top 49, 3, 0.25d 7DTE | 21.6 / 1.01 / -25 | 16.7 / 0.76 / -47 | 21.7 / 1.05 / -26 |
+| top 49, 3, 0.40d vol | 14.3 / 0.75 / -28 | 17.2 / 0.80 / -31 | |
+| top 49, 5, 0.25d 7DTE | 25.3 / 1.28 / -32 | 18.5 / 0.88 / -39 | |
+| top 49, 5, 0.40d vol | 19.1 / 1.05 / -29 | 21.3 / 1.13 / -22 | |
+3 slots does not carry out of sample: below equal weight on every new-23 cell, drawdowns up to -55. The 41/38% results
+were concentration luck on the tuning names. Fewer slots = more path dependence; 10 slots stays the robust choice.
