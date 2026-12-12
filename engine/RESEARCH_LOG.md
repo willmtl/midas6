@@ -843,3 +843,23 @@ EMA50 and red-day legs kept; third leg DD score < 0 vs z-score of the price or o
 | price/SPY z50 < -1 / < 0 | 14.9 / 0.63 · 15.8 / 0.65 | 24.8 / 1.40 · 21.1 / 1.35 | 46.3 · 15.9 |
 
 Refuted: no z-score leg beats the DD score on QQQ (best 24.8 / 1.40) or on the 7-name average. Relative z (vs SPY) beats plain price z on QQQ: relative weakness is the part that matters, and the DD score measures it best. On RKLB the z legs that rarely fire (z < -2, rel z50 < -1) score 43-46%, i.e. close to never selling calls (41.8%).
+
+## 2026-12-12: is beta why calls fail on RKLB? (`engine/reports/beta_calls.py`)
+
+2021-09 on, put 0.20, call 0.50 on the down+intra signal (DD ref SPY) vs never-call. beta / vol / idiosyncratic vol (residual vs SPY, annualised %) and CAGR gain from calls:
+
+| name | beta | vol | idio | calls cagr / dd | never cagr / dd | gain |
+|---|---|---|---|---|---|---|
+| MSFT | 1.11 | 28 | 21 | 11.1 / -17 | 5.7 / -37 | +5.3 |
+| AAPL | 1.12 | 28 | 20 | 12.0 / -26 | 16.9 / -33 | -4.9 |
+| GOOGL | 1.24 | 33 | 24 | 10.9 / -23 | 12.1 / -37 | -1.2 |
+| QQQ | 1.28 | 23 | 7 | 24.6 / -14 | 11.4 / -35 | +13.3 |
+| AMZN | 1.46 | 36 | 26 | 3.6 / -42 | 6.3 / -37 | -2.7 |
+| META | 1.56 | 45 | 36 | 10.2 / -45 | 12.8 / -73 | -2.7 |
+| TSLA | 2.02 | 59 | 48 | -5.4 / -61 | 0.8 / -67 | -6.2 |
+| RKLB | 2.15 | 82 | 73 | -9.7 / -71 | 41.8 / -70 | -51.6 |
+| NVDA | 2.19 | 54 | 38 | 10.5 / -40 | 40.5 / -66 | -30.1 |
+| QLD | 2.55 | 47 | 15 | 0.4 / -51 | 11.1 / -58 | -10.7 |
+| TQQQ | 3.80 | 70 | 22 | 30.3 / -53 | 6.4 / -81 | +24.0 |
+
+Correlation of gain with beta 0.05, with vol -0.49, with idiosyncratic vol -0.78. Not beta: TQQQ (beta 3.8) gains the most from calls. What kills calls is stock-specific volatility (RKLB, NVDA, TSLA): own-news rebounds blow through the strike. Calls on the signal pay on index-like names (low idio vol); calls cut drawdowns almost everywhere (MSFT, META, TQQQ).
