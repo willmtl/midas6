@@ -704,3 +704,9 @@ Best = `wheel(bt,"QQQ",rules["down+intra"],True,dte=7,exp_same=True)`: 27.9% CAG
 - hold_under only outside a SPY bear (calls below cost allowed while SPY regime is bear/strong_bear, 21% of days), CAGR/Sharpe/maxDD, vs sell-below-cost | hold_under always:
   QQQ 27.0/1.22/-27 (27.9 | 20.6), AAPL 17.4/0.79/-31 (20.5 | 17.4), MSFT 14.5/0.63/-35 (11.5 | 17.3), NVDA 56.2/1.17/-56 (47.9 | 55.1), AMZN 9.8/0.47/-50 (4.6 | 10.0), GOOGL 23.5/0.91/-41 (18.6 | 23.1), META 17.1/0.62/-67 (16.2 | 18.7), TSLA 38.0/0.87/-71 (33.2 | 32.3), SPY equal.
   Mean of 8 (no SPY): CAGR 25.4 vs 22.6 | 24.3, Sharpe 0.84 vs 0.80 | 0.79, max DD -47 vs -46 | -50. Best average of the three, one rule for all; wins on no single name by much. Single bear (2022), small edge.
+
+## Vol-rank triggers on the weekly wheel, 8 names (2026-12-12)
+rank = 20d realized vol percentile in the name's past 252 sessions (hi > 0.7, lo < 0.3). Base = down+intra calls, put 0.25, hold under cost unless SPY bear, dte 7, exp_same, +roll. Script engine/reports/vol_wheel.py (untracked).
+Average of QQQ AAPL MSFT NVDA AMZN GOOGL META TSLA, CAGR / Sharpe / max DD:
+base 25.4/0.84/-47; calls only rank>0.5 25.0/0.81/-49; calls only rank<=0.5 20.3/0.71/-49; put .35 hi 24.7/0.81; put .35 hi/.15 lo 22.6/0.77; put .15 hi/.35 lo 21.7/0.78; puts skip lo vol 21.4/0.74; puts only rank>0.5 20.7/0.74.
+No vol-rank trigger beats base on average. Calls-in-high-vol helps AAPL (21.0) and META (23.5) but hurts QQQ, MSFT, AMZN. Skipping puts in calm markets loses most: calm = uptrend, being in cash misses it.
