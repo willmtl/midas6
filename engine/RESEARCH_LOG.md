@@ -947,3 +947,18 @@ Near-full profit (same test, ask <= 1 / 5 / 10% of the premium):
 | 90% profit puts | 26.4 | 1.47 | -13.8 | 33.2 | 20.1 | 52 | 244 |
 
 99% never triggers (the ask on a weekly option rarely drops to 1% of the premium before expiry: minimum tick). 95-90% lose 0.7-3.8 pt. Holding weeklies to expiry stays best.
+
+## 2026-12-12: rolling the calls on the QQQ best wheel (`engine/reports/call_roll.py`, wheel `croll`)
+
+Put 0.20, call 0.50, 7 days, 2020-03 on. Buy the call back at the next session's ask on the trigger; a new call follows only on the call signal:
+
+| call buy-back trigger | cagr | sharpe | max dd | half 1 | half 2 | bought back | called away | calls sold |
+|---|---|---|---|---|---|---|---|---|
+| **none, hold to expiry (best)** | **29.1** | **1.53** | **-13.8** | 33.7 | 24.8 | 0 | 19 | 30 |
+| in the money (close > strike) | 17.4 | 0.84 | -38.6 | 21.0 | 14.0 | 62 | 2 | 81 |
+| close > sale spot, call in profit (put-roll mirror) | 28.5 | 1.46 | -14.6 | 33.3 | 24.0 | 8 | 17 | 34 |
+| call signal off | 19.7 | 0.95 | -33.2 | 23.2 | 16.3 | 84 | 2 | 87 |
+| DD score > 0 | 27.7 | 1.42 | -17.3 | 33.1 | 22.7 | 9 | 16 | 33 |
+| close > EMA50 | 29.4 | 1.48 | -16.7 | 36.1 | 23.1 | 8 | 16 | 33 |
+
+Refuted: no call roll beats holding to expiry. Rolling to avoid assignment (in the money, signal off) is the worst: the shares are almost never called away (2 vs 19), so the wheel rides the falls (-33 to -39% dd). Confirms the call's job is the exit, not the premium. Close > EMA50 ties on CAGR with a deeper drawdown.
