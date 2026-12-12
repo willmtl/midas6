@@ -452,3 +452,25 @@ The 3-slot books that beat equal weight on the first 26 (others 41/1.67/-25, all
 | top 49, 5, 0.40d vol | 19.1 / 1.05 / -29 | 21.3 / 1.13 / -22 | |
 3 slots does not carry out of sample: below equal weight on every new-23 cell, drawdowns up to -55. The 41/38% results
 were concentration luck on the tuning names. Fewer slots = more path dependence; 10 slots stays the robust choice.
+
+## ADX / +DI / -DI (daily, Wilder 14; `indicators.dmi`) on the book, 2026-12-12
+
+10-slot book, base = current rule (regime defensive). Variants override puts/calls by the name's own DMI
+(engine/reports/book_dmi.py). CAGR / Sharpe / max DD, next | same:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| base | 21.7/1.66/-16 | 18.5/1.38/-20 | 10.6/0.92/-18 | 12.6/0.99/-21 |
+| **strong down (ADX>25, -DI>+DI): 0.25d 30DTE put** | **21.2/1.77/-11** | **18.6/1.42/-14** | **11.8/1.04/-16** | **12.4/1.03/-19** |
+| strong down: no put | 19.5/1.52/-16 | 19.4/1.41/-22 | 11.1/1.02/-14 | 12.6/1.07/-16 |
+| strong up (ADX>25, +DI>-DI): 0.50d put | 22.1/1.67/-15 | 19.1/1.40/-20 | 10.4/0.90/-18 | 12.4/0.99/-21 |
+| strong up: no calls | 20.6/1.61/-13 | 18.1/1.35/-21 | 11.6/0.93/-20 | 13.5/0.99/-25 |
+| -DI>+DI: calls at RSI>=60 | 21.7/1.66/-16 | 18.4/1.37/-20 | 10.1/0.87/-18 | 12.0/0.95/-21 |
+| ADX<20: 0.40d 7DTE put | 20.4/1.55/-15 | 20.0/1.32/-21 | 9.2/0.75/-22 | 10.7/0.80/-24 |
+| combo (up 0.50d no calls, strong down no put) | 19.2/1.46/-16 | 20.5/1.43/-23 | 12.6/1.09/-15 | 12.5/0.94/-20 |
+Equal weight: old 26 27.2/1.23/-27, new 23 15.7/0.80/-28.
+- Strong downtrend -> 0.25d 30DTE put raises Sharpe and cuts max DD in all 4 cells (DD -2 to -6 pts), CAGR -0.5..+1.2.
+  Adopted. It extends the regime layer from SPY to the name's own trend.
+- Everything else mixed or worse. ADX<20 weekly puts are worst out of sample (range weeklies get run over).
+
+Current rule: puts 0.25d 30DTE when SPY is in a bear regime OR the name is in a strong downtrend (ADX>25, -DI>+DI);
+else 0.40d, 7DTE if 20-day RV > 1y median else 30DTE. Calls 0.20d 30DTE at RSI>=70 (60 in a bear regime). Rest unchanged.

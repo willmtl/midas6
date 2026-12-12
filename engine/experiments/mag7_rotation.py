@@ -96,8 +96,9 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
 
 
 
-def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None):
-    """adapt(tk, d) -> (put delta or None = no put, put days, call RSI threshold) overrides pdl/dte/ob per name-day.
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None):
+    """entry / calls: {tk: bool Series} replace the put signal (also used to resell) / the RSI>=ob call trigger.
+    adapt(tk, d) -> (put delta or None = no put, put days, call RSI threshold) overrides pdl/dte/ob per name-day.
     park: cash not securing a put earns SPY's return instead of T-bills (rebalanced daily at the close, no costs)."""
     spy, free = bt.spy_close.pct_change().fillna(0), 0
     """rotate's rules (call at RSI>=70, resell) on up to `slots` names at once, each put sized to ~1/slots of equity
@@ -107,7 +108,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
         x = bt.t[k].ind
         rv = x.adj.pct_change().rolling(20).std()
         hv[k] = rv > rv.rolling(252).median()
-        sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50)
+        sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50) if entry is None else entry[k]
     sess, cash, pos, last, eq, log, inv, e0 = bt.sessions, 1e6, {}, None, {}, [], 0, 1e6
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
@@ -134,7 +135,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 if short is None or qf is not None:
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                     p["sh"], p["short"] = 0, None; log.append((d, tk, "sold"))
-            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob):
+            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and (calls[tk].get(d, False) if calls else t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob)):
                 row = pick(t.surface(g, "C", bt.rate[g]), cd, 30, (cd - 0.1, cd + 0.1), bt.cfg.costs)
                 if row is not None and p["sh"] >= 100:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
