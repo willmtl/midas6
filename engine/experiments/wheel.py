@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -51,13 +51,14 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk.
     take: buy back a short of a right in take_rights at the next session once its close ask <= take x the premium (take profit).
     croll: buy back the call at the next session: "itm" close above the strike, "up" close above the sale spot and ask < premium,
-        or a bool Series; a new call follows on the call signal as usual."""
+        or a bool Series; a new call follows on the call signal as usual.
+    croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
     att = dict(interest=0.0, shares=0.0, days_in_shares=0)        # P&L split; options = the rest
     for i, d in enumerate(sess):
-        xp = False
+        xp = rt = False
         rr = bt.rate.get(d, 0) + (borrow if cash < 0 else 0)
         att["interest"] += cash * rr / 252; cash *= 1 + rr / 252
         if i and sh:
@@ -96,17 +97,17 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 S[d] > short["spot"] and getattr(quote(t, bt, d, short), "ask", np.inf) < short["bid"] if isinstance(croll, str) else croll.get(d, False)):
             qf = quote(t, bt, sess[i + 1], short)
             if qf is not None:
-                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled C"))
+                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled C")); rt = croll_to is not None
         if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if switch is not None and not sh and short is None:
             t = bt.t[switch[0] if switch[1].get(d, False) else tk]; S = t.close
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
-            right = ("C" if calls.get(d, False) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
+            right = ("C" if (rt or calls.get(d, False)) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
-                dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
-                row = pick(t.surface(f, right, bt.rate[f]), dl, dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
+                row = pick(t.surface(f, right, bt.rate[f]), dl, croll_to[1] if rt else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
                     if n:

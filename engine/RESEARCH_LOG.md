@@ -962,3 +962,20 @@ Put 0.20, call 0.50, 7 days, 2020-03 on. Buy the call back at the next session's
 | close > EMA50 | 29.4 | 1.48 | -16.7 | 36.1 | 23.1 | 8 | 16 | 33 |
 
 Refuted: no call roll beats holding to expiry. Rolling to avoid assignment (in the money, signal off) is the worst: the shares are almost never called away (2 vs 19), so the wheel rides the falls (-33 to -39% dd). Confirms the call's job is the exit, not the premium. Close > EMA50 ties on CAGR with a deeper drawdown.
+
+Roll out / up (wheel `croll_to=(delta, dte)`: after the buy-back, sell that call at once whatever the signal):
+
+| trigger -> new call | cagr | sharpe | max dd | rolled | called away |
+|---|---|---|---|---|---|
+| **hold to expiry (best)** | **29.1** | **1.53** | **-13.8** | 0 | 19 |
+| itm -> 0.50 14d / 30d | 23.9 / 20.8 | 1.09 / 0.98 | -23.8 / -25.7 | 129 / 104 | 4 / 1 |
+| itm -> 0.30 7d / 14d / 30d | 20.0 / 19.2 / 20.0 | 0.95 / 0.90 / 0.91 | -26.8 / -34.7 / -36.2 | 55 / 53 / 42 | 3 / 2 / 1 |
+| itm -> 0.20 30d | 19.8 | 0.89 | -34.4 | 36 | 0 |
+| up -> 0.50 14d / 30d | 30.3 / 28.8 | 1.50 / 1.44 | -15.1 / -15.4 | 11 / 19 | 17 / 15 |
+| up -> 0.30 7d / 14d / 30d | 27.0 / 28.9 / 28.3 | 1.37 / 1.42 / 1.39 | -18.4 / -16.5 / -18.7 | 8 / 14 / 20 | 16 / 15 / 15 |
+| up -> 0.20 30d | 28.1 | 1.37 | -21.3 | 24 | 15 |
+| close > EMA50 -> 0.50 14d / 30d | 24.8 / 19.8 | 1.25 / 1.00 | -16.7 / -22.1 | 298 / 370 | 9 / 7 |
+| close > EMA50 -> 0.30 7d / 14d / 30d | 23.8 / 25.5 / 20.2 | 1.19 / 1.22 / 0.98 | -17.7 / -17.5 / -22.8 | 154 / 307 / 384 | 14 / 10 / 7 |
+| close > EMA50 -> 0.20 30d | 20.1 | 0.98 | -22.9 | 371 | 7 |
+
+Refuted: rolling out (later expiry) or up (higher strike, 0.30 / 0.20 delta) never beats holding to expiry. Rolling the in-the-money call to dodge assignment costs 5-10 pt CAGR and doubles the drawdown. Best roll, up -> 0.50 14d, +1.2 pt CAGR with lower Sharpe and deeper drawdown on 11 rolls: noise. The EMA50 trigger re-fires every day above EMA50, so it churns (300+ rolls).
