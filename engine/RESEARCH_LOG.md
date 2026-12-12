@@ -777,3 +777,18 @@ The edge scales almost linearly; Sharpe slips ~0.03 per 0.25x (borrow cost). 0.5
 **Leveraged ETFs with QQQ's call signal:** QLD 0.20 calls 10.0 / 0.44 / -60.3, 0.50 calls 6.8 / 0.36 / -50.2 (buy-hold 24.7 / 0.69 / -63.8): the wheel loses to buy-hold, thin chains (~50k option rows a year vs TQQQ ~250k) and decay. TQQQ 0.50 calls 40.4 / 0.87 / -57.0 (buy-hold 23.6 / 0.66 / -81.8). Both refuted vs QQQ on margin.
 
 Best: QQQ, 0.50 calls; 1.25-1.5x margin if leverage is wanted (2x: margin-call risk in a 2022-type fall not modelled).
+
+## 2026-12-12: TQQQ only in some periods, QQQ otherwise (`engine/reports/tqqq_switch.py`, `wheel(switch=)`)
+
+QQQ wheel (0.50 calls, QQQ's call signal); when flat, the next put goes on TQQQ if the condition holds, and the wheel stays in that name until called away. cagr / sharpe / max dd (2020-22, 2023+, % days condition on, 2026 off peak):
+
+| TQQQ when | cagr | sharpe | max dd | 20-22 | 23+ | on | 2026 |
+|---|---|---|---|---|---|---|---|
+| never (QQQ only) | 27.9 | **1.46** | **-16.7** | 26.0 | 29.2 | 0% | -4.1 |
+| always | 40.4 | 0.87 | -57.0 | 17.9 | 59.3 | 100% | -31.8 |
+| rates not rising | **44.9** | 0.99 | -53.7 | 44.9 | 44.8 | 79% | -17.1 |
+| > EMA200 and low vol | 40.0 | 1.02 | -45.8 | 20.8 | 55.8 | 39% | -29.6 |
+| >15% off high and low vol | 29.1 | 1.03 | -45.9 | 4.2 | 49.8 | 7% | -4.0 |
+| QQQ > EMA200 / EMA50 > EMA200 / SPY strong_bull / low vol | 34.6-37.2 | 0.87-0.92 | -49 to -54 | | | 42-73% | -29 |
+
+Refuted: every switch rule takes a -46% to -57% drawdown (once assigned TQQQ, a fall within the cycle is 3x, and the trend filters are too late). QQQ at 2x margin, 51.5 / 1.36 / -32.9, beats them all on return and drawdown.

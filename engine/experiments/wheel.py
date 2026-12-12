@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -47,7 +47,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
     exit: bool Series, sell the shares (no open call) at the next close on these days.
-    lev: puts sized on lev x cash (float or Series per day) (margin); negative cash pays the T-bill rate + borrow."""
+    lev: puts sized on lev x cash (float or Series per day) (margin); negative cash pays the T-bill rate + borrow.
+    switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
@@ -84,6 +85,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
         if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
+        if switch is not None and not sh and short is None:
+            t = bt.t[switch[0] if switch[1].get(d, False) else tk]; S = t.close
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
             right = ("C" if calls.get(d, False) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
             if right:
