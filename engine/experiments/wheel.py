@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC"):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -48,7 +48,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
     exit: bool Series, sell the shares (no open call) at the next close on these days.
     lev: puts sized on lev x cash (float or Series per day) (margin); negative cash pays the T-bill rate + borrow.
-    switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk."""
+    switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk.
+    take: buy back a short of a right in take_rights at the next session once its close ask <= take x the premium (take profit)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
@@ -83,6 +84,11 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             qf = quote(t, bt, f, short) if q is not None and q.ask < short["bid"] and row is not None and row.expiration > short["expiration"] else None
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+        if take and short and short["right"] in take_rights and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+            q = quote(t, bt, d, short)
+            qf = quote(t, bt, sess[i + 1], short) if q is not None and q.ask <= take * short["bid"] else None
+            if qf is not None:
+                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "took"))
         if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if switch is not None and not sh and short is None:

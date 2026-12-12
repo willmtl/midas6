@@ -921,3 +921,18 @@ Every session 2021-09 on, ~7-day ATM straddle per name (13 066 straddles). Expec
 By IV / 20d realised vol tercile (low / mid / high): edge at mid -0.30 / -0.22 / -0.08. By DD score tercile: -0.32 / -0.21 / -0.08.
 
 Refuted: no volatility risk premium in 7-day ATM options on these names since 2021-09; actual moves match or slightly exceed the implied move, and selling straddles loses after the spread. Highest IV vs realised and highest DD score lose least but stay negative. Consistent with call edge ~0 (call_edge.py): the wheel's return comes from timing the stock, not from overpriced options.
+
+## 2026-12-12: take profit on the QQQ best wheel (`engine/reports/take_profit.py`, wheel `take`)
+
+Put 0.20, call 0.50, 7 days, 2020-03 on. Buy back at the next session's ask once the close ask <= x of the premium, then sell the next option as usual:
+
+| variant | cagr | sharpe | max dd | half 1 | half 2 | taken | sold |
+|---|---|---|---|---|---|---|---|
+| **no take (best)** | **29.1** | **1.53** | **-13.8** | 33.7 | 24.8 | 0 | 210 |
+| take 50% puts+calls | 23.8 | 1.23 | -20.8 | 27.1 | 20.7 | 128 | 265 |
+| take 50% puts | 23.3 | 1.22 | -18.8 | 27.1 | 19.9 | 122 | 284 |
+| take 50% calls | 29.5 | 1.54 | -16.3 | 33.2 | 25.9 | 18 | 193 |
+| take 25% puts+calls | 23.9 | 1.35 | -18.5 | 29.2 | 19.0 | 96 | 266 |
+| take 75% puts+calls | 20.2 | 1.09 | -20.1 | 24.1 | 16.5 | 199 | 324 |
+
+Refuted: take profit on puts costs 5-9 pt of CAGR and 5-7 pt of drawdown, in both halves. With 7-day options the remaining premium is small, the buy-back pays the ask, and the new put is sold nearer a market that has just risen (more assignments at higher prices). On calls (18 hits) it ties the best on CAGR with a deeper drawdown: no gain.
