@@ -54,11 +54,37 @@ PER, PY = {"ME": "M"}.get(FREQ, FREQ), (12 if FREQ == "ME" else 52)
 P = lambda months: round(months * PY / 12)
 today = dt.date.today()
 DATA = os.environ.get("DATA_DIR", "/app/.data")  # worktree runs: its .data mount can be root-owned/empty
+DATA_IN = os.environ.get("DATA_IN", "/app/.data")  # inputs (delisted_gic.json); exec runs: the project .data is not mounted
 
 members = {sec: [t for t in (EXTRA[sec][1] if sec in EXTRA else sector_holdings.get_holdings(sec))
                  if t not in ETF.values() and "." not in t] for sec in ETF}
+# survivorship: no historical ETF rosters exist, so delisted names (major exchange, not SPACs, same gates as
+# survivorship_smallcap_study) join their GICS sector; they drop out of the aggregates when their candles stop.
+# shortcut: GICS sectors only (themes have no delisted map); DELISTED=0 = today's rosters only
+# 2026-12-12 (+1,420 delisted): all-sector backtest barely moves (+8.7%/yr t 2.22 -> +8.6% t 2.28), but on the 11 GICS
+# sectors alone the signal is ~0 either way (+4.8% t 0.26 -> +0.7% t 0.09): the edge comes from THEMES, which stay survivor-only.
+if os.environ.get("DELISTED", "1") != "0":
+    from core.models import DelistedCompany
+    # copied from survivorship_smallcap_study (importing it writes to .data and runs its setup)
+    GIC_TO_ETF = {"Technology": "XLK", "Information Technology": "XLK", "Financials": "XLF", "Financial Services": "XLF",
+                  "Health Care": "XLV", "Healthcare": "XLV", "Energy": "XLE", "Consumer Cyclical": "XLY",
+                  "Consumer Discretionary": "XLY", "Consumer Defensive": "XLP", "Consumer Staples": "XLP",
+                  "Industrials": "XLI", "Basic Materials": "XLB", "Materials": "XLB", "Real Estate": "XLRE",
+                  "Communication Services": "XLC", "Utilities": "XLU"}
+    MAJOR_EXCH = {"NASDAQ", "NYSE", "NYSE MKT", "NYSE ARCA", "AMEX", "BATS"}
+    gic = json.load(open(f"{DATA_IN}/delisted_gic.json"))
+    sec_of = {e: s for s, e in config.SECTOR_ETFS.items()}
+    dlc = {d.ticker: d for d in DelistedCompany.objects.filter(ticker__in=list(gic))}
+    n_dl = 0
+    for tk, g in gic.items():
+        d, sec = dlc.get(tk), sec_of.get(GIC_TO_ETF.get((g or "").strip()))
+        nm = (d.name or "").lower() if d else ""
+        if sec and d and (d.exchange or "").strip() in MAJOR_EXCH and not any(w in nm for w in ("acquisition", "blank check", " spac")) \
+                and tk not in members[sec]:
+            members[sec].append(tk); n_dl += 1
+    print(f"delisted names added to GICS sectors: {n_dl}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
-snap_path = f"{DATA}/fundamentals/all_fundamentals.json"
+snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
 fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_date__lte=today, shares_outstanding__gt=0).values(
