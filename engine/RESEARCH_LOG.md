@@ -883,3 +883,18 @@ Calls sold on the signal (0.50 delta, 7 days, put 0.20, 2021-09 on): premium vs 
 | QLD | 5 | 4.68 | 5.41 | -0.73 | 40 | -12.1 |
 
 Premium rises with vol (1.5% QQQ to 4.1% RKLB per week) but the payout rises with it: edge per call ~0 on every name, no vol premium to harvest at 0.50 delta after a down day. The call's value is not its premium but the exit: called away near the strike, back to cash, re-enter lower through puts. That pays when dips continue (QQQ, TQQQ: index moves trend), costs when they snap back (RKLB, NVDA: missed rebound, the forgone upside is not in "paid out" above since puts re-enter lower and later).
+
+## 2026-12-12: can the call edge be predicted at sale? (`engine/reports/call_predict.py`)
+
+377 signal calls pooled over 11 names (0.50 delta, 7 days, 2021-09 on). Edge = premium - intrinsic at expiry, % spot; mean 0.00. Features at the sale close, rank correlation with edge and mean edge by tercile (low / mid / high):
+
+| feature | rank corr | low | mid | high |
+|---|---|---|---|---|
+| implied / 20d realised vol | +0.02 | -0.17 | +0.43 | -0.27 |
+| premium % spot | +0.32 | +0.04 | -0.13 | +0.08 |
+| DD score | +0.03 | +0.03 | -0.28 | +0.24 |
+| % vs EMA50 | -0.18 | -0.00 | +0.00 | -0.01 |
+| 5-day return | -0.13 | +0.27 | +0.02 | -0.30 |
+| % off 1-year high | -0.18 | -0.17 | -0.00 | +0.16 |
+
+Refuted: no feature sorts the mean edge; tercile spreads (≤ 0.6 pt) are within noise for 126 calls each. Premium's +0.32 rank correlation is more small wins offset by bigger losses, mean flat. Implied vol is an ATM approximation from the bid.
