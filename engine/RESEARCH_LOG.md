@@ -265,7 +265,7 @@ log RV) when the fitted value is not positive.
 
 ### 2026-12-12 Trend-following claims check (`experiments/trend_claims.py`)
 Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, no costs) and TSMOM 12m sign
-(vol-scaled, monthly) on 24 ETFs 2007-2026 and 23 Yahoo continuous futures 2000-2026 (roll gaps not adjusted).
+(vol-scaled, monthly) on 23 ETFs 2007-2026 and 22 Yahoo continuous futures 2000-2026 (roll gaps not adjusted).
 - Win rate: Turtle 28.5% ETF / 26.4% futures (below the "35-45%" claim). TSMOM asset-months 48-49%.
 - Asymmetry: avg win +4.3R vs avg loss -1.3R (payoff 3.3 ETF, 3.0 futures). Top 10% of trades +2443R, other 90%
   -1696R (ETF); futures +2944R vs -2657R. Without its best trade, 8/15 positive futures years flip (ETF only 1/12).
