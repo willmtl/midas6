@@ -1019,3 +1019,16 @@ VIX legs (Cboe VIX_History.csv; FRED timed out). Same test, cagr / sharpe / max 
 | VIX < 20 | 28.5 / 1.54 / -14.7, 7.6 / 31.5 | 23.7 / 1.08 / -30.6, -28.7 / 23.8 |
 
 Refuted: calls on high VIX (fear) cut CAGR to 10-17%: high-VIX selloffs rebound, the calls lose the shares at the bottom. Only "DD<0 or VIX < 20" ties the best (28.5 / 1.54), no gain. VIX 2026-12-11: 23.25.
+
+VIX now from TradingView (`deck-stack exec tv -- tv/tv_fetch.js CBOE:VIX D 2000` -> engine/.cache/tv/CBOE_VIX_D.json): same results as Cboe.
+
+SPY % below its all-time high (adj closes since 2019), same test, cagr / sharpe / max dd, 2022 %:
+
+| third leg | cagr | sharpe | max dd | 2022 |
+|---|---|---|---|---|
+| **DD < 0 (best)** | **29.1** | **1.53** | **-13.8** | 7.6 |
+| DD<0 or SPY > 5 / 10 / 15 / 20% off ATH | 13.7 / 15.0 / 16.1 / 21.8 | 1.08 / 1.14 / 1.21 / 1.35 | -10.4 / -13.1 / -11.7 / -13.7 | 4.1 / 4.1 / 2.5 / 1.6 |
+| SPY > 5 / 10 / 15 / 20% off ATH alone | 10.1 / 11.5 / 10.6 / 13.2 | 0.78 / 0.70 / 0.63 / 0.70 | -15.8 / -27.0 / -28.2 / -36.8 | -2.7 / -15.2 / -19.7 / -31.9 |
+| DD<0 and SPY < 5 / 10 / 15 / 20% off ATH | 23.7 / 25.1 / 27.1 / 29.2 | 1.11 / 1.24 / 1.34 / 1.50 | -29.8 / -24.8 / -21.8 / -13.8 | -24.7 / -19.6 / -11.5 / 5.0 |
+
+Refuted both ways: calls when SPY is far off its high sell into falls that rebound (CAGR 10-22%); blocking calls when SPY is far off its high drops the 2022 calls (dd -22 to -30%). The DD score alone stays best. State 2026-12-11: SPY 9.5% off its high, VIX 23.25.
