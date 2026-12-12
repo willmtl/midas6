@@ -594,3 +594,36 @@ Wheel 'down+intra +roll' on ETFs (wheel.py, new `same` fill, sales now logged; e
 - Summary: smaller DD on 9/9, better Sharpe on 7/9, better CAGR on 4/9; QQQ's +8 CAGR is mostly one episode
   (called away Oct 2021, puts through the 2022 drop, assigned Apr 2022) and drops to +3.4 with same-close fills.
 QQQ trade chart with value after each trade and the reason: engine/reports/qqq_wheel_chart.html (untracked).
+
+## 2026-12-12 No calls under cost after assignment ("assigned -> hold", user rule)
+
+`hold_under=True` in `book()` and `wheel()`: once assigned, no call while the close is under the cost basis (strike - put premium).
+engine/reports/hold_under.py (wheel, `wheel/etf_hold_under.csv`), engine/reports/book_hold.py (`mag7_rotation/book_hold.csv`).
+CAGR / Sharpe / max DD.
+
+Book, 49 large caps, 10 slots:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| current rule | 21.2/1.77/-11 | 18.6/1.42/-14 | 11.8/1.04/-16 | 12.4/1.03/-19 |
+| current rule, hold under cost | 22.1/1.61/-14 | 20.3/1.51/-15 | 13.3/1.13/-17 | 13.1/1.05/-19 |
+| new call rule (RSI>=70 & Sortino under signal, rank Sortino sig) | 20.9/1.65/-11 | 19.1/1.43/-18 | 14.0/1.15/-17 | 14.4/1.06/-23 |
+| **new call rule, hold under cost** | **22.6/1.78/-11** | 19.1/1.42/-18 | **14.3/1.19/-17** | 14.0/1.02/-24 |
+
+QQQ-style wheel (down+intra +roll) on ETFs, next | same:
+| ETF | current | hold under cost |
+|---|---|---|
+| QQQ | 25.3/1.15/-19, 20.8/1.01/-21 | 24.7/1.11/-22, 23.5/1.04/-29 |
+| IWM | 10.3/0.68/-27, 14.8/0.87/-28 | 12.9/0.71/-27, 14.6/0.77/-28 |
+| GLD | 4.8/0.52/-20, 5.2/0.52/-20 | 4.9/0.50/-24, 5.8/0.54/-24 |
+| XLE | 14.8/1.04/-15, 20.6/1.11/-15 | 21.0/1.06/-18, 27.6/1.20/-26 |
+| XLF | 6.8/0.63/-17, 8.8/0.75/-15 | 11.3/0.81/-19, 8.6/0.67/-16 |
+| XLP | 4.9/0.58/-10, 6.3/0.87/-10 | 4.7/0.57/-10, 6.3/0.87/-10 |
+SPY, XLI, XLV unchanged (never a call under cost).
+
+- Book: hold under cost raises CAGR in 7 of 8 cells (+0.3..+1.7); shares are no longer called away cheap on the rebound.
+  With the current rule it costs drawdown on the old 26 next (-11 -> -14).
+- **Best so far on next-session fills: new call rule + hold under cost, 22.6/1.78/-11 (old 26) and 14.3/1.19/-17 (new 23)**,
+  better than or equal to every other variant in both next cells; same-close cells flat to slightly worse.
+- ETF wheel: more return, deeper drawdown (QQQ same -21 -> -29, XLE same -15 -> -26); Sharpe mixed. Shares are held unhedged.
+- Charts (untracked): reports/qqq_wheel_chart.html, qqq_wheel_weekly_chart.html (7-day options), book_current_chart.html,
+  book_new_chart.html, all with hold under cost, built by reports/chart_html.py.

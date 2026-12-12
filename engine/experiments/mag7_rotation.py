@@ -96,10 +96,11 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
 
 
 
-def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True, exit_profit=False, exit_armed=None, rank=None):
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True, exit_profit=False, exit_armed=None, rank=None, hold_under=False):
     """exit_armed: exit only after RSI reached this level while the name was held.
     exit_profit: exit only if shares + open short together are in profit at d (else log "exit loss").
     exit: {tk: bool Series} -> buy back the open short (puts only if exit_puts) and sell the shares at the fill session.
+    hold_under: no calls while the close is under the assigned cost basis (strike - put premium).
     rank: {tk: Series} ranks the put candidates instead of isortino (highest first).
     entry / calls: {tk: bool Series} replace the put signal (also used to resell) / the RSI>=ob call trigger.
     adapt(tk, d) -> (put delta or None = no put, put days, call RSI threshold) overrides pdl/dte/ob per name-day.
@@ -150,13 +151,13 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 elif (p["sh"] or short) and (short is None or qf is not None) and not (exit_profit and short and q is None):
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                     p["sh"], p["short"] = 0, None; log.append((d, tk, "exit"))
-            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and (calls[tk].get(d, False) if calls else t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob)):
+            if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and not (hold_under and S < p["basis"]) and (calls[tk].get(d, False) if calls else t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob)):
                 row = pick(t.surface(g, "C", bt.rate[g]), cd, 30, (cd - 0.1, cd + 0.1), bt.cfg.costs)
                 if row is not None and p["sh"] >= 100:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
                     p["short"] = dict(right="C", strike=row.strike, n=p["sh"] // 100, bid=row.bid, expiration=row.expiration,
                                       exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)])
-                    cash += row.bid * 100 * p["short"]["n"]
+                    cash += row.bid * 100 * p["short"]["n"]; log.append((g, tk, "call", row.strike, row.expiration, row.bid, p["short"]["n"]))
             if not p["sh"] and p["short"] is None:
                 del pos[tk]
         if i + 1 < len(sess):                                       # new puts on the best-scored signals

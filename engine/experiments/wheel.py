@@ -39,20 +39,21 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30):
+    """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
-    cash, sh, short, eq, log = 1e6, 0, None, {}, []
+    cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
         if d in t.splits:
-            r = t.splits[d]; sh = round(sh * r)
+            r = t.splits[d]; sh = round(sh * r); basis /= r
             if short:
                 short["strike"] /= r; short["n"] *= r
         if short and d >= short["exp_s"]:                          # expiry: settle on this close
             k, n = short["strike"], short["n"]
             if short["right"] == "P" and S[d] < k:
-                cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned"))
+                cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned")); basis = k - short["bid"]
             elif short["right"] == "C" and S[d] > k:
                 cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away"))
             short = None
@@ -63,11 +64,11 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False)
                 if qf is not None:
                     cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
-            right = ("C" if calls.get(d, False) else None) if sh else "P"
+            right = ("C" if calls.get(d, False) and not (hold_under and S[d] < basis) else None) if sh else "P"
             if right:
                 f = sess[i + (not same)]                             # fill next session (same: this close)
                 dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else cd
-                row = pick(t.surface(f, right, bt.rate[f]), dl, 30, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                row = pick(t.surface(f, right, bt.rate[f]), dl, dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
                     if n:
