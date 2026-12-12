@@ -653,3 +653,17 @@ Wheel `exp_same=True`: when the short option expires worthless (no assignment, n
 - Hold-under-cost hurts QQQ weekly (20.6 vs 27.9).
 
 Page stats (hold-under, next fills, 2020-03 to now): QQQ 30d 24.7/1.11/-22; QQQ weekly 17.3/0.84/-34 (36 P, 24 C, 5 assigned); book_current 49 names 17.0/1.38/-13; book_new 21.7/1.43/-15; equal weight 49 21.7/1.05/-26.
+
+## 2026-12-12 Where the book's profit comes from (P&L split, per-sale averages)
+
+`book()` now splits P&L (`eq.attrs`): T-bill interest, share moves while held (split-adjusted), options = the rest (premiums minus intrinsic paid at assignment/buyback). 49 names, 10 slots, hold-under, next fills, % of the $1M start:
+
+| | interest | shares | options (net) | gross premium |
+|---|---|---|---|---|
+| book_new | +22% | **+239%** | +17% | +114% (puts 102, calls 12) |
+| book_current | +20% | +151% | +18% | +100% |
+
+Per sale, % of strike (book_new / current): puts 2.2 / 2.1 premium (median 1.9, 39% annualized), assigned 34 / 30%, net after assignment loss **+0.45 / +0.65**; 7d puts 1.34 prem, 0.36 net; 30d 2.73 prem, 0.51 net. Calls 0.9 / 0.8 premium, called away 26 / 19%, net after the capped upside **-1.8 / -0.3**.
+- The options are mostly a way to buy pullbacks: ~3/4 of put premium goes back on assignments; the return is holding assigned shares. Calls on these names cost more upside than they earn. Next: no calls, or calls only at higher RSI.
+
+Speed: `Backtest.__init__` spent ~97% of a book run in `_daily_iv_z` (a surface per name per day). Now lazy (`Ticker.iv_z` property): book run 29 s, same results.

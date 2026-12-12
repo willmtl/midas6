@@ -109,6 +109,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
     """rotate's rules (call at RSI>=70, resell) on up to `slots` names at once, each put sized to ~1/slots of equity
     and secured by the cash not already backing open puts."""
     sig, hv = {}, {}
+    att, held = dict(interest=0.0, shares=0.0), {}                  # P&L split: T-bill interest, share moves; options = the rest
     for k in names:
         x = bt.t[k].ind
         rv = x.adj.pct_change().rolling(20).std()
@@ -116,6 +117,8 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
         sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50) if entry is None else entry[k]
     sess, cash, pos, last, eq, log, inv, e0 = bt.sessions, 1e6, {}, None, {}, [], 0, 1e6
     for i, d in enumerate(sess):
+        att["interest"] += cash * bt.rate.get(d, 0) / 252
+        att["shares"] += sum(n * (bt.t[tk].splits.get(d, 1) * bt.t[tk].close.get(d, S0) - S0) for tk, (n, S0) in held.items())
         cash *= 1 + bt.rate.get(d, 0) / 252
         if park:
             cash += max(free, 0) * (spy.get(d, 0) - bt.rate.get(d, 0) / 252)
@@ -181,9 +184,11 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
             if short:
                 e0 -= 100 * short["n"] * (max(short["strike"] - S, 0) if short["right"] == "P" else max(S - short["strike"], 0))
         eq[d] = e0
+        held = {tk: (p["sh"], bt.t[tk].close.get(d)) for tk, p in pos.items() if p["sh"]}
         inv += sum(p["sh"] * bt.t[tk].close.get(d) + (p["short"]["strike"] * 100 * p["short"]["n"] if p["short"] and p["short"]["right"] == "P" else 0)
                    for tk, p in pos.items()) / e0
-    return pd.Series(eq), log, inv / len(sess)
+    eq = pd.Series(eq); eq.attrs = att
+    return eq, log, inv / len(sess)
 
 if __name__ == "__main__":
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ") + MAG7 + OTHERS), "2020-03-02")
