@@ -755,3 +755,25 @@ Call signal = below EMA50 and red day and DD score < 0, with the score's referen
 | either < 0 | 22.8 | 0.76 | -48.6 | 11.8 | 32.7 |
 
 QQQ reference better on 6 of 7 names, both halves (MSFT 11.5 -> 14.1, NVDA 47.9 -> 55.3 but dd -55 -> -62, AMZN 4.6 -> 6.7, GOOGL 18.7 -> 19.9, AAPL 20.5 -> 21.7, TSLA 33.4 -> 35.0); META a tie (16.2 vs 16.0). Weakness vs the stock's own peer group (tech) is a sharper call filter than weakness vs the market. Adopt QQQ as the reference for single tech names; drawdowns unchanged.
+
+## 2026-12-12: beating the QQQ wheel with more risk: margin, single-name basket, QLD/TQQQ (`engine/reports/lev_tests.py`)
+
+QQQ best config (down+intra +roll, 7-day, resale at expiry close). cagr / sharpe / max dd / 2026 off peak.
+
+**Margin (puts sized on lev x cash, borrow at T-bill + 1%, no margin calls modelled):**
+
+| | 0.20 calls | 0.50 calls |
+|---|---|---|
+| 1x | 27.9 / 1.30 / -21.4 / -11.9 | 27.9 / 1.46 / -16.7 / -4.1 |
+| 1.25x | 33.4 / 1.26 / -26.7 / -15.0 | **33.9 / 1.42 / -20.9 / -5.3** |
+| 1.5x | 38.4 / 1.23 / -31.6 / -18.1 | 39.8 / 1.40 / -24.9 / -6.5 |
+| 2x | 48.0 / 1.17 / -41.2 / -23.9 | 51.5 / 1.36 / -32.9 / -8.5 |
+| 1.25x only above EMA200 | 30.4 / 1.25 / -25.1 | 30.2 / 1.41 / -21.5 |
+
+The edge scales almost linearly; Sharpe slips ~0.03 per 0.25x (borrow cost). 0.50 calls at 1.25x has the base 0.20 drawdown with +6 CAGR. EMA200 gating gives up half the gain for no drawdown benefit.
+
+**Basket** (equal weight, no rebalancing; single names with QQQ as DD reference, 0.20 calls): 7 names 29.9 / 1.02 / -51.1; 7 names + QQQ 29.7 / 1.06 / -46.3; NVDA+TSLA 47.0 / 1.10 / -62.8. Diversification does not fix single-name drawdowns (they crash together).
+
+**Leveraged ETFs with QQQ's call signal:** QLD 0.20 calls 10.0 / 0.44 / -60.3, 0.50 calls 6.8 / 0.36 / -50.2 (buy-hold 24.7 / 0.69 / -63.8): the wheel loses to buy-hold, thin chains (~50k option rows a year vs TQQQ ~250k) and decay. TQQQ 0.50 calls 40.4 / 0.87 / -57.0 (buy-hold 23.6 / 0.66 / -81.8). Both refuted vs QQQ on margin.
+
+Best: QQQ, 0.50 calls; 1.25-1.5x margin if leverage is wanted (2x: margin-call risk in a 2022-type fall not modelled).

@@ -39,21 +39,23 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
     roll_same: an early close and its new put both fill at this close (last minute of the session).
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
-    exit: bool Series, sell the shares (no open call) at the next close on these days."""
+    exit: bool Series, sell the shares (no open call) at the next close on these days.
+    lev: puts sized on lev x cash (float or Series per day) (margin); negative cash pays the T-bill rate + borrow."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
     att = dict(interest=0.0, shares=0.0, days_in_shares=0)        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = False
-        att["interest"] += cash * bt.rate.get(d, 0) / 252; cash *= 1 + bt.rate.get(d, 0) / 252
+        rr = bt.rate.get(d, 0) + (borrow if cash < 0 else 0)
+        att["interest"] += cash * rr / 252; cash *= 1 + rr / 252
         if i and sh:
             att["shares"] += sh * (t.splits.get(d, 1) * S[d] - S[sess[i - 1]]); att["days_in_shares"] += 1
         if d in t.splits:
@@ -89,7 +91,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
                 row = pick(t.surface(f, right, bt.rate[f]), dl, dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
-                    n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
+                    n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
