@@ -812,3 +812,18 @@ QQQ best wheel (down+intra +roll, 7-day, resale at expiry close), 0.50 calls. ca
 Plateau check: puts 0.17-0.23 with 0.50 calls give 26.0-29.1 cagr, sharpe 1.46-1.55, max dd -13.3 to -14.2; with a 0.20 put, calls 0.40-0.60 give 29.1-30.3 / 1.53-1.59 / -13.9 to -14.2. Not a spike. **New best: put 0.20, call 0.50: 29.1 / 1.53 / -13.8, halves 29.1 / 29.1.** Adaptive put rules all lose to a constant.
 
 Omega over T-bills (daily): QQQ buy-hold 1.12, wheel 0.20 calls 1.26, 0.50 calls 1.34 (unchanged 1x-2x leverage), TQQQ wheel 1.19. Same ranking as Sharpe; the wheel's skew is positive (+0.47), so Sharpe does not flatter it. Omega and Sharpe are leverage-invariant: size leverage on drawdown / worst-5% day instead.
+
+## 2026-12-12: best QQQ wheel rules on RKLB (`engine/reports/rklb.py`, 2021-09 to 2026-12)
+
+RKLB years: 2022 -69%, 2023 +43%, 2024 +380%, 2025 +179%, 2026 -27% (max dd -83%). cagr / sharpe / max dd / money multiple:
+
+| | cagr | sharpe | max dd | x |
+|---|---|---|---|---|
+| ref SPY, put 0.20, call 0.50 | -9.7 | 0.02 | -70.9 | 0.58 |
+| ref SPY, put 0.20, call 0.20 | 5.1 | 0.38 | -64.0 | 1.30 |
+| ref QQQ, put 0.20, call 0.50 / 0.20 | -11.0 / 0.3 | -0.01 / 0.31 | -70.9 / -64.0 | 0.54 / 1.02 |
+| never call (put until assigned, then hold) | 41.8 | 0.83 | -69.7 | 6.28 |
+| RKLB buy-hold | 38.3 | 0.79 | -83.0 | 5.51 |
+| QQQ best wheel, same period | 24.6 | 1.39 | -13.7 | 3.19 |
+
+Refuted on RKLB: the call signal sells the shares in dips that the stock then multiplies past (2023-25); 0.50 calls are the worst. The QQQ rules do not transfer to small, very high-vol names. Only "sell a put to enter, then hold" beats buy-hold (better entry), still -70% dd.
