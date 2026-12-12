@@ -682,3 +682,14 @@ Speed: `Backtest.__init__` spent ~97% of a book run in `_daily_iv_z` (a surface 
 | 0.40 delta, weekly call | 15.5 | 0.78 | -35 | 3.8 | 25.0 | 9 | 2 | 1 |
 
 - Worse than the current best QQQ wheel (weekly, expiry resale: 27.9/1.30/-21) and about buy-hold. Only ~40 puts in 6.8 years (cross-downs are sparse); assigned shares ride the whole 2022 bear (no exit until weekly RSI > 70), so the drawdown equals buy-hold. The in-profit roll adds little (5 rolls).
+
+## 2026-12-12 Early put close at the same close (user rule "roll_same")
+
+QQQ wheel down+intra +roll, expiry resale (`exp_same`), no hold-under. `roll_same=True`: the early buyback (QQQ under its level at the sale, put ask < premium) and the new put both fill at the signal day's close instead of the next session.
+
+| dte | roll next session | roll same close |
+|---|---|---|
+| 7 | **27.9/1.30/-21** (48 rolls, 13 assigned) | 20.6/0.95/-28 (50 rolls, 13 assigned) |
+| 30 | 25.3/1.15/-19 | **26.9/1.20/-18** (2023+ 29.8) |
+
+- Weekly: worse by 7 points of CAGR with almost the same trades: the weekly 27.9 depends on the exact fill path (fragile, treat as an upper bound). 30-day: same-close roll helps a little.

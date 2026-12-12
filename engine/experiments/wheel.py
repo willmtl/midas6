@@ -39,8 +39,9 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, puts=None, roll_sig=None, exit=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium).
+    roll_same: an early close and its new put both fill at this close (last minute of the session).
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
     exit: bool Series, sell the shares (no open call) at the next close on these days."""
@@ -65,9 +66,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
         if roll and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] and short["n"] == int(short["n"]):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
-                qf = quote(t, bt, sess[i + (not same)], short)
+                qf = q if roll_same else quote(t, bt, sess[i + (not same)], short)
                 if qf is not None:
-                    cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+                    cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled")); xp = xp or roll_same
         if roll_sig is not None and short and short["right"] == "P" and roll_sig.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q, f = quote(t, bt, d, short), sess[i + 1]
             row = pick(t.surface(f, "P", bt.rate[f]), pd_, dte, (pd_ - 0.1, pd_ + 0.1), bt.cfg.costs)
