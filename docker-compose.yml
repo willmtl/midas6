@@ -22,6 +22,7 @@ x-backend-env: &backend-env
 
 x-backend-volumes: &backend-volumes
   - ./backend:/app
+  - ./engine:/app/engine
   - ./config.py:/app/config.py
   - ./indicators.py:/app/indicators.py
   - ./sector_holdings.py:/app/sector_holdings.py
@@ -222,8 +223,7 @@ services:
       - backend
 
   # Dockerized TradingView data/indicator fetcher (@mathieuc/tradingview). Runs ONLY in Docker — the JS lib
-  # is installed inside the image, never on the host. On-demand tool (profiles: tools => not started by
-  # `docker compose up`). Shares the repo ./.data so the Python engine can read fetched series.
+  # is installed inside the image, never on the host. On-demand tool (its default command exits at once). Shares the repo ./.data so the Python engine can read fetched series.
   # Build:  docker compose build tv
   # Run:    docker compose run --rm tv tv_fetch.js NASDAQ:AAPL D 300
   tv:
@@ -233,10 +233,13 @@ services:
     working_dir: /app
     volumes:
       - ./.data:/data
+      - .:/repo             # lets `deck-stack exec tv` run it against a worktree; /app keeps the image's node_modules
     environment:
       TV_SESSION: ${TV_SESSION:-}
       TV_SIGNATURE: ${TV_SIGNATURE:-}
-    profiles: ["tools"]
+      NODE_PATH: /app/node_modules   # scripts run from /repo/tv still find the image's modules
+      TV_OUT: /repo/engine/.cache/tv # tv_fetch.js output, read by engine/tv.py (the exec user cannot write ./.data)
+    command: ["-e", "0"]    # no profile (deck-stack exec only sees unprofiled services): a plain `up` exits at once
     restart: "no"
 
 volumes:
