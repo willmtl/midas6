@@ -1057,3 +1057,19 @@ Combined with the best QQQ wheel (fixed weights, daily rebalance; at $300k the c
 | wheel 70% + Mag 7 30% off 30% | 27.9 | 1.58 | -12.2 |
 
 Plausible: Mag 7 bought 30% off their highs adds ~4 pt CAGR to the idle cash at the same Sharpe. QQQ dip-buying alone is worse than holding QQQ (too few dips, sells at the high). Caveat: the Mag 7 were picked knowing they won (survivorship); 'all-time high' only since 2019.
+
+## 2026-12-12: put/call ratio, open interest and VIX/MOVE at peaks (`engine/reports/pcr.py`, `engine/reports/mkt_pcr.py`)
+
+Peak = close is the max of +-20 sessions and a >= 10% fall follows within 60 sessions. z = 5-day mean vs the previous 60 sessions.
+
+Per name (ThetaData chains, DTE <= 60; QQQ, SPY, Mag 7; 2020 on; 179 peaks):
+- At peaks: volume PCR z -0.40 (call-heavy), OI PCR z +0.25, OI +13.4% over 20 sessions (all days +8.1%). 32% of peaks have volume PCR z < -1 vs 21% of all days.
+- Forward 20d by volume PCR z quintile (low = most calls): QQQ +0.53 +1.98 +1.26 +1.72 +2.43, SPY +0.73 +1.36 +1.42 +1.25 +1.62; pooled flat. OI PCR z: QQQ +1.92 +2.41 +2.13 +1.04 +0.43 (opposite sign), SPY flat. OI change: flat.
+
+Market-wide (TradingView USI:PCC total, USI:PCCE equity, TVC:MOVE, CBOE:VIX):
+- At QQQ peaks PCC z -0.72, PCCE z -0.77, VIX/MOVE z -0.75 (SPY peaks -0.77 / -0.73 / -1.27): complacency before the top, in hindsight.
+- Forward 20d QQQ by PCC z quintile: +2.03 +1.27 +1.13 +1.11 +1.93 (U-shape: low PCR is not followed by weak returns). VIX/MOVE level: +1.92 +0.46 +0.39 +1.20 +3.78, worst 60d -4.4 -7.4 -7.9 -7.1 -3.6 (equity fear above bond fear = best forward returns, contrarian).
+- As the call leg of the final QQQ wheel (29.09 / 1.53 / -13.77): DD<0 or PCC z<-1 28.23 / 1.51; DD<0 or VIX/MOVE z>1 18.52 / 1.25; DD<0 and not VIX/MOVE z>1 27.39 / 1.31 / -19.06; DD<0 and not PCC z>1 24.66 / 1.25 / -21.41; others tie or lose.
+
+Verdict: refuted as a trading leg. Low put/call ratios do show up at peaks, but they are just as common before rallies, so they don't predict a top. Final strategy unchanged.
+Now (2026-12-11): PCC 0.93 (z +0.44), PCCE 0.77 (z -0.25), MOVE 87.6, VIX/MOVE 26.5 (z +1.36): no complacency signal.
