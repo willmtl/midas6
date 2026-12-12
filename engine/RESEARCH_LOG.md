@@ -863,3 +863,23 @@ Refuted: no z-score leg beats the DD score on QQQ (best 24.8 / 1.40) or on the 7
 | TQQQ | 3.80 | 70 | 22 | 30.3 / -53 | 6.4 / -81 | +24.0 |
 
 Correlation of gain with beta 0.05, with vol -0.49, with idiosyncratic vol -0.78. Not beta: TQQQ (beta 3.8) gains the most from calls. What kills calls is stock-specific volatility (RKLB, NVDA, TSLA): own-news rebounds blow through the strike. Calls on the signal pay on index-like names (low idio vol); calls cut drawdowns almost everywhere (MSFT, META, TQQQ).
+
+## 2026-12-12: do higher-vol names pay more per call? (`engine/reports/call_edge.py`)
+
+Calls sold on the signal (0.50 delta, 7 days, put 0.20, 2021-09 on): premium vs intrinsic paid at expiry, % of spot, mean per call:
+
+| name | calls | premium | paid out | edge | ITM % | worst |
+|---|---|---|---|---|---|---|
+| QQQ | 26 | 1.53 | 1.91 | -0.38 | 65 | -6.2 |
+| MSFT | 40 | 1.72 | 1.80 | -0.09 | 50 | -15.8 |
+| AAPL | 37 | 1.80 | 2.24 | -0.44 | 49 | -11.6 |
+| GOOGL | 46 | 1.83 | 1.40 | +0.42 | 41 | -6.9 |
+| AMZN | 35 | 2.19 | 2.24 | -0.05 | 51 | -7.6 |
+| META | 42 | 2.36 | 1.83 | +0.53 | 48 | -14.8 |
+| NVDA | 38 | 2.97 | 2.49 | +0.48 | 39 | -12.9 |
+| TSLA | 44 | 3.11 | 3.73 | -0.62 | 50 | -19.3 |
+| RKLB | 26 | 4.06 | 4.10 | -0.04 | 42 | -21.9 |
+| TQQQ | 38 | 4.12 | 4.05 | +0.07 | 47 | -14.0 |
+| QLD | 5 | 4.68 | 5.41 | -0.73 | 40 | -12.1 |
+
+Premium rises with vol (1.5% QQQ to 4.1% RKLB per week) but the payout rises with it: edge per call ~0 on every name, no vol premium to harvest at 0.50 delta after a down day. The call's value is not its premium but the exit: called away near the strike, back to cash, re-enter lower through puts. That pays when dips continue (QQQ, TQQQ: index moves trend), costs when they snap back (RKLB, NVDA: missed rebound, the forgone upside is not in "paid out" above since puts re-enter lower and later).
