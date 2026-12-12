@@ -48,9 +48,12 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
+    att = dict(interest=0.0, shares=0.0, days_in_shares=0)        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = False
-        cash *= 1 + bt.rate.get(d, 0) / 252
+        att["interest"] += cash * bt.rate.get(d, 0) / 252; cash *= 1 + bt.rate.get(d, 0) / 252
+        if i and sh:
+            att["shares"] += sh * (t.splits.get(d, 1) * S[d] - S[sess[i - 1]]); att["days_in_shares"] += 1
         if d in t.splits:
             r = t.splits[d]; sh = round(sh * r); basis /= r
             if short:
@@ -96,7 +99,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             q = quote(t, bt, d, short) if marks and d not in t.splits else None
             opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
         eq[d] = cash + sh * S[d] - opt
-    return pd.Series(eq), log
+    eq = pd.Series(eq); eq.attrs = att
+    return eq, log
 
 
 def stats(e):

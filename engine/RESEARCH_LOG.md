@@ -693,3 +693,11 @@ QQQ wheel down+intra +roll, expiry resale (`exp_same`), no hold-under. `roll_sam
 | 30 | 25.3/1.15/-19 | **26.9/1.20/-18** (2023+ 29.8) |
 
 - Weekly: worse by 7 points of CAGR with almost the same trades: the weekly 27.9 depends on the exact fill path (fragile, treat as an upper bound). 30-day: same-close roll helps a little.
+
+## QQQ best wheel: why it beats buy-hold, and is selling below cost robust (2026-12-12)
+Best = `wheel(bt,"QQQ",rules["down+intra"],True,dte=7,exp_same=True)`: 27.9% CAGR / 1.30 / -21.4% vs buy-hold 17.4 / 0.76 / -35.6.
+- P&L split on $1M: total +437% = interest +23%, shares +432%, options -18% net (premiums minus assigned-put and capped-call losses). In shares 72% of days. 116 puts, 48 early closes, 40 calls, 13 assigned, 12 called away.
+- By year, wheel vs QQQ: 2020 +71/+45 (assigned at 180 near the low), 2021 +28/+29, 2022 -4/-34, 2023 +41/+55, 2024 +22/+27, 2025 +22/+20, 2026 +21/+4. The edge is timing: out of shares in downtrends, back in lower via puts. Not premium.
+- Roll days: next session QQQ mean -0.46% (56% down) vs +0.08% (44%) all days: why next-session rolls beat same-close on weeklies (March 2020: 182.5 vs 200 strike).
+- 3 of 12 share cycles lost (all 2022: -4.4%, -2.5%, -4.9%), calls sold below cost; QQQ then fell 9-15% in 3 months, so it helped there.
+- Selling below cost vs hold_under, same weekly setup: QQQ 27.9 vs 20.6, AAPL 20.5 vs 17.4, TSLA 33.2 vs 32.3, SPY equal, MSFT 11.5 vs 17.3, NVDA 47.9 vs 55.1, AMZN 4.6 vs 10.0, GOOGL 18.6 vs 23.1, META 16.2 vs 18.7. Lower max DD on 6/9, but lower CAGR on 5/9: the QQQ gain is mostly the one 2022 bear; expect less forward.
