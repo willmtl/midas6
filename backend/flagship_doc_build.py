@@ -18,6 +18,8 @@ S, P = D["summary"], D["perf"]
 # filename each config's doc links to (for the subtabs) — adaptive is the main flagship_history.html
 _CFG_FILE = {"adaptive": "flagship_history.html", "core": "flagship_history_core.html",
              "middle": "flagship_history_middle.html", "aggressive": "flagship_history_aggressive.html"}
+# current tab gets no href: a self-link reloads the 7MB page (and goes blank in viewers without a file base)
+_cfg_href = lambda k: " aria-selected=true" if k == _CK else f' href="{_CFG_FILE.get(k, "#")}"'
 
 # the regime-bet configs (core / middle / adaptive / aggressive) for the "choose your config" section + tabs
 try:
@@ -981,7 +983,7 @@ tbody tr.clk:hover td{{background:color-mix(in srgb,var(--accent) 10%,transparen
 
   <div class="mpane" id="mpane-etf">
   <div class="cfgtabs" id="cfgtabs" role="tablist" aria-label="Configuration — full trades per setup">
-    {"".join(f'<a class="cfgtab" href="{_CFG_FILE.get(c["key"],"#")}"{" aria-selected=true" if c["key"]==_CK else ""}>{esc(c["name"].split(" — ")[0].split(" (")[0])}<span class="cfgtab-r">+{c["total"]:,.0f}% · DD {c["dd"]:.0f}%</span></a>' for c in sorted(CONFIGS, key=lambda x: {"core":0,"middle":1,"adaptive":2,"aggressive":3}.get(x["key"],9)))}
+    {"".join(f'<a class="cfgtab"{_cfg_href(c["key"])}>{esc(c["name"].split(" — ")[0].split(" (")[0])}<span class="cfgtab-r">+{c["total"]:,.0f}% · DD {c["dd"]:.0f}%</span></a>' for c in sorted(CONFIGS, key=lambda x: {"core":0,"middle":1,"adaptive":2,"aggressive":3}.get(x["key"],9)))}
   </div>
   <p class="lede2" style="margin-top:6px">Each tab opens that setup's <b>full document</b> — every number and every trade recomputed for that config. Currently viewing: <b>{esc(_CK)}</b>.</p>
   <header class="mast">
