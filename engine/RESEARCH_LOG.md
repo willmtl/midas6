@@ -474,3 +474,22 @@ Equal weight: old 26 27.2/1.23/-27, new 23 15.7/0.80/-28.
 
 Current rule: puts 0.25d 30DTE when SPY is in a bear regime OR the name is in a strong downtrend (ADX>25, -DI>+DI);
 else 0.40d, 7DTE if 20-day RV > 1y median else 30DTE. Calls 0.20d 30DTE at RSI>=70 (60 in a bear regime). Rest unchanged.
+
+## Sideways range rule (user idea), 2026-12-12
+
+Put on RSI(14) crossing DOWN its signal while sideways (ADX < 20 or 25) with RSI in a band around 50; holding shares ->
+call on RSI crossing UP its signal under the same conditions (optionally also RSI>=70). 10-slot book, regime-defensive put
+sizing (engine/reports/book_range.py, `book(entry=, calls=)`). CAGR / Sharpe / max DD, next | same:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| current rule (cross-down <50, RSI>=70 calls) | 21.7/1.66/-16 | 18.5/1.38/-20 | 10.6/0.92/-18 | 12.6/0.99/-21 |
+| ADX<20, RSI 45-55, cross-up calls | 20.4/1.50/-20 | 19.3/1.39/-20 | 11.3/0.99/-15 | 11.1/0.91/-15 |
+| ADX<20, RSI 45-55, cross-up or RSI>=70 | 20.2/1.59/-20 | 16.3/1.21/-22 | 9.8/0.89/-13 | 11.8/1.06/-14 |
+| ADX<20, RSI 40-60, cross-up calls | 15.3/1.12/-26 | 15.9/1.12/-24 | 8.1/0.68/-17 | 9.6/0.79/-20 |
+| ADX<25, RSI 45-55, cross-up calls | 19.3/1.41/-22 | 17.3/1.19/-23 | 10.4/0.87/-17 | 11.7/0.98/-16 |
+| ADX<25, RSI 40-60, cross-up or RSI>=70 | 16.6/1.26/-21 | 15.4/1.04/-27 | 11.4/0.94/-17 | 12.5/1.06/-16 |
+| no ADX, RSI 40-60, cross-up or RSI>=70 | 14.4/1.11/-23 | 14.5/1.05/-24 | 10.6/0.85/-19 | 7.9/0.69/-21 |
+- Tight band (45-55) beats the wide one (40-60) everywhere; ADX<20 beats ADX<25 on the tuning names; the ADX filter beats none.
+- Best range version (ADX<20, 45-55) cuts max DD on the new 23 (-13..-15 vs -18..-21) but loses 3-5 pts DD and up to
+  0.16 Sharpe on the old 26 and ~1 pt CAGR. Not adopted: no cell-by-cell improvement over the current rule.
+- Cross-up calls get called away more (fewer upside rebounds kept); the RSI<50 cross-down entry is what does the work.
