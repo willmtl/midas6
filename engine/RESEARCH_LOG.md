@@ -1007,3 +1007,15 @@ QQQ best wheel (put 0.20, call 0.50, 7 days, 2020-03 on); call signal = EMA50 + 
 
 Refuted: every market-wide leg (absolute Sortino, SPY < EMA50, off-high) adds calls in broad selloffs, which then rebound: CAGR roughly halves. Z-scoring the DD score drops its sign (z < -1 fires when the score is still positive, misses 2022: -24%); OR-ed with DD < 0 it adds nothing or costs. The DD score's sign (relative weakness vs SPY) stays the leg; the blind spot has no fix found: in broad falls, holding without calls has paid more than selling calls.
 State 2026-12-11: QQQ 640.57, EMA50 677.04, DD score +0.445, no call signal. 0.20-delta put 2026-12-18 617 bid 3.40 (IV 34%).
+
+VIX legs (Cboe VIX_History.csv; FRED timed out). Same test, cagr / sharpe / max dd, 2022 / 2026 %:
+
+| third leg | DD<0 or leg | leg alone |
+|---|---|---|
+| VIX > 20 | 13.2 / 1.04 / -10.4, 4.1 / 13.9 | 11.6 / 0.90 / -16.7, 0.3 / 10.4 |
+| VIX > 25 | 16.8 / 1.20 / -10.8, 4.1 / 13.9 | 14.7 / 0.96 / -21.5, -2.8 / 2.6 |
+| VIX > 30 | 16.9 / 1.24 / -11.1, 9.3 / 13.9 | 10.0 / 0.66 / -27.1, -19.3 / -6.6 |
+| VIX > its 50d mean | 13.5 / 1.08 / -12.3, 2.5 / 13.8 | 14.2 / 1.04 / -12.3, -2.3 / 13.9 |
+| VIX < 20 | 28.5 / 1.54 / -14.7, 7.6 / 31.5 | 23.7 / 1.08 / -30.6, -28.7 / 23.8 |
+
+Refuted: calls on high VIX (fear) cut CAGR to 10-17%: high-VIX selloffs rebound, the calls lose the shares at the bottom. Only "DD<0 or VIX < 20" ties the best (28.5 / 1.54), no gain. VIX 2026-12-11: 23.25.
