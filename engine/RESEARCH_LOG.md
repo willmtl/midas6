@@ -557,3 +557,40 @@ Current rule: 21.2/1.77/-11, 18.6/1.42/-14, 11.8/1.04/-16, 12.4/1.03/-19.
   - calls when Sortino < 0, puts gated on Sortino > 0, lowest-first ranks: clearly worse.
 - Next: size up the half-invested filters (weekly over, Sortino rising) to use the idle cash; RSI>=70 and Sortino-under calls.
 Scripts and CSVs: engine/reports/book_{exit_profit,armed,weekly,weekly_under,sortino}.py, mag7_rotation/*.csv (untracked).
+
+## 2026-12-12 Book combinations, walk-forward, wheel on 9 ETFs
+Book cells as before (old 26 next / same, new 23 next / same; CAGR % / Sharpe / max DD %).
+Current rule: 21.2/1.77/-11, 18.6/1.42/-14, 11.8/1.04/-16, 12.4/1.03/-19.
+Combinations (engine/reports/book_combo.py):
+- weekly RSI over its EMA gate, 5 slots: 23.9/1.68/-13, 22.0/1.56/-17, 7.0/0.53/-23, 11.9/0.78/-22.
+  Gains on the tuning set; fails out of sample.
+- Sortino rising gate, 5 slots: 19.4/1.40/-20, 20.9/1.18/-22, 14.5/1.04/-18, 10.5/0.79/-20.
+- weekly under / Sortino falling as a 0.25d 30d put switch: worse in all cells.
+- calls RSI>=70 (>=60 bear) and Sortino under its signal:
+  - rank by Sortino signal: 20.9/1.65/-11, 19.1/1.43/-18, 14.0/1.15/-17, 14.4/1.06/-23.
+  - rank by Sortino RSI: 20.3/1.61/-11, 18.9/1.35/-20, 12.5/1.07/-17, 17.0/1.22/-24.
+  - Best candidate: +2 to +4.6 CAGR on the out-of-sample 23, Sharpe up there, but drawdowns 4-5 points deeper.
+- weekly over OR Sortino rising gate: 20.5/1.93/-7, 19.2/1.62/-12, 9.2/0.84/-16, 9.7/0.86/-16.
+  Best Sharpe and DD on the tuning set; weaker out of sample.
+- weekly over AND Sortino rising: 11% invested, 4-8% CAGR.
+- weekly over 5 slots + new call rule: 25.7/1.52/-21, 18.8/1.36/-16, 10.9/0.73/-27, 15.7/0.90/-23.
+Walk-forward (each year from 2022 take the variant with the best compounded return in the prior years):
+- old 26: 121% vs current 135% (next); 112% vs 112% (same).
+- new 23: 68% vs 66% (next); 57% vs 50% (same).
+- Years beating the current rule (of 7): new call rule 4-5 in every cell; weekly-over 5 slots 5/5/3/3.
+- Current rule yearly: worst year 2022 (old 26 +1.4 / -8.1, new 23 -4.1 / -10.6).
+Verdict: no variant robustly beats the current rule. The RSI>=70 & Sortino-under call rule is the one to watch
+(wins most years out of sample) at the cost of a deeper drawdown. Pre-2020 not tested: chains are cached from 2020 only.
+Wheel 'down+intra +roll' on ETFs (wheel.py, new `same` fill, sales now logged; engine/reports/wheel_etf.py), next / same:
+- QQQ: 25.3/1.14/-19 and 20.8/1.01/-21 vs buy-hold 17.4/0.76/-36.
+- SPY: 14.3/0.80/-25 and 13.8/0.77/-25 vs 13.0/0.70/-29.
+- IWM: 10.3/0.67/-27 and 14.8/0.86/-28 vs 8.6/0.44/-34.
+- XLE: 14.8/1.04/-15 and 20.6/1.10/-15 vs 14.5/0.57/-50.
+- XLV: 8.0/0.83/-14 vs 9.5/0.59/-25.
+- XLP: 4.9/0.58/-10 vs 5.8/0.42/-23.
+- XLF: 6.8/0.62/-17 vs 10.3/0.52/-37.
+- GLD: 4.8/0.51/-20 vs 13.0/0.73/-35.
+- XLI: 3.3/0.45/-16 vs 12.1/0.62/-37.
+- Summary: smaller DD on 9/9, better Sharpe on 7/9, better CAGR on 4/9; QQQ's +8 CAGR is mostly one episode
+  (called away Oct 2021, puts through the 2022 drop, assigned Apr 2022) and drops to +3.4 with same-close fills.
+QQQ trade chart with value after each trade and the reason: engine/reports/qqq_wheel_chart.html (untracked).

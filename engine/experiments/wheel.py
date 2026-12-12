@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False):
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log = 1e6, 0, None, {}, []
@@ -59,13 +59,13 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False):
         if roll and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] and short["n"] == int(short["n"]):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
-                qf = quote(t, bt, sess[i + 1], short)
+                qf = quote(t, bt, sess[i + (not same)], short)
                 if qf is not None:
                     cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
             right = ("C" if calls.get(d, False) else None) if sh else "P"
             if right:
-                f = sess[i + 1]                                     # fill next session
+                f = sess[i + (not same)]                             # fill next session (same: this close)
                 dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else cd
                 row = pick(t.surface(f, right, bt.rate[f]), dl, 30, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
@@ -74,7 +74,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False):
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
                                      exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f])
-                        cash += row.bid * 100 * n
+                        cash += row.bid * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration))
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)
             opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
