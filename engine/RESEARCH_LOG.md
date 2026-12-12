@@ -742,3 +742,16 @@ Refuted: drawdown size is no substitute for the DD score. The relative-weakness 
 **Forward returns by distance from high x 20d-vol rank** (9 names pooled, `fwd.py`): >15% off high with low vol: +5.4% next 20d (73% up), +15.7% next 60d (81% up) vs unconditional +2.7% / +7.7%. Best hold zone confirmed; not yet a wheel rule.
 
 Page: `engine/reports/qqq_wheel_calls50_chart.html` (untracked), wheel 27.9/1.46/-16.7 vs buy-hold 17.4/0.76/-35.6.
+
+## 2026-12-12: DD-score reference QQQ instead of SPY for single names (`engine/reports/dd_ref.py`)
+
+Call signal = below EMA50 and red day and DD score < 0, with the score's reference SPY (base) or QQQ. QQQ best wheel config, 0.20 calls, 7 names (AAPL MSFT NVDA AMZN GOOGL META TSLA).
+
+| reference | avg cagr | sharpe | max dd | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| SPY (base) | 21.8 | 0.73 | -49.0 | 10.7 | 31.8 |
+| **QQQ** | **24.1** | **0.77** | -49.3 | 13.1 | 34.0 |
+| both < 0 | 23.1 | 0.74 | -49.7 | 12.0 | 33.0 |
+| either < 0 | 22.8 | 0.76 | -48.6 | 11.8 | 32.7 |
+
+QQQ reference better on 6 of 7 names, both halves (MSFT 11.5 -> 14.1, NVDA 47.9 -> 55.3 but dd -55 -> -62, AMZN 4.6 -> 6.7, GOOGL 18.7 -> 19.9, AAPL 20.5 -> 21.7, TSLA 33.4 -> 35.0); META a tie (16.2 vs 16.0). Weakness vs the stock's own peer group (tech) is a sharper call filter than weakness vs the market. Adopt QQQ as the reference for single tech names; drawdowns unchanged.
