@@ -792,3 +792,23 @@ QQQ wheel (0.50 calls, QQQ's call signal); when flat, the next put goes on TQQQ 
 | QQQ > EMA200 / EMA50 > EMA200 / SPY strong_bull / low vol | 34.6-37.2 | 0.87-0.92 | -49 to -54 | | | 42-73% | -29 |
 
 Refuted: every switch rule takes a -46% to -57% drawdown (once assigned TQQQ, a fall within the cycle is 3x, and the trend filters are too late). QQQ at 2x margin, 51.5 / 1.36 / -32.9, beats them all on return and drawdown.
+
+## 2026-12-12: put delta with 0.50 calls (`engine/reports/put_delta.py`) and Omega
+
+QQQ best wheel (down+intra +roll, 7-day, resale at expiry close), 0.50 calls. cagr / sharpe / max dd (2020-22, 2023+), assignments, 2026 off peak, % days in shares:
+
+| put | cagr | sharpe | max dd | 20-22 | 23+ | assigned | 2026 | shares |
+|---|---|---|---|---|---|---|---|---|
+| 0.10 | 18.3 | 1.57 | -12.3 | 16.2 | 20.1 | 14 | 0.0 | 26% |
+| 0.15 | 20.8 | 1.44 | -12.8 | 19.1 | 22.0 | 14 | -7.4 | 46% |
+| **0.20** | **29.1** | **1.53** | **-13.8** | 29.1 | 29.1 | 19 | -4.8 | 56% |
+| 0.25 (old) | 27.9 | 1.46 | -16.7 | 26.0 | 29.2 | 19 | -4.1 | 56% |
+| 0.30 | 27.9 | 1.36 | -17.9 | 26.4 | 28.7 | 21 | -8.8 | 66% |
+| 0.35 / 0.40 / 0.50 | 26.1 / 24.0 / 21.8 | 1.23 / 1.10 / 1.00 | -19.5 / -20.2 / -23.6 | | | | | 78-82% |
+| 0.50 uptrend else 0.25 | 26.9 | 1.32 | -18.2 | 25.5 | 27.9 | 22 | -6.5 | 70% |
+| 0.15 bear / high vol else 0.25 | 21.7 / 22.2 | 1.35 / 1.40 | -17.2 / -14.1 | | | | | |
+| 0.35 bear else 0.25 | 27.4 | 1.36 | -16.6 | 22.0 | 31.4 | 20 | -3.0 | 58% |
+
+Plateau check: puts 0.17-0.23 with 0.50 calls give 26.0-29.1 cagr, sharpe 1.46-1.55, max dd -13.3 to -14.2; with a 0.20 put, calls 0.40-0.60 give 29.1-30.3 / 1.53-1.59 / -13.9 to -14.2. Not a spike. **New best: put 0.20, call 0.50: 29.1 / 1.53 / -13.8, halves 29.1 / 29.1.** Adaptive put rules all lose to a constant.
+
+Omega over T-bills (daily): QQQ buy-hold 1.12, wheel 0.20 calls 1.26, 0.50 calls 1.34 (unchanged 1x-2x leverage), TQQQ wheel 1.19. Same ranking as Sharpe; the wheel's skew is positive (+0.47), so Sharpe does not flatter it. Omega and Sharpe are leverage-invariant: size leverage on drawdown / worst-5% day instead.
