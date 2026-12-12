@@ -10,7 +10,7 @@ Backtest: sector ETF forward 3/6/12m return minus the equal-weight average of al
 Sectors = every config.SECTOR_ETFS sleeve (GICS + themes: cannabis, solar, gambling, nanotech, cybersecurity...), members =
 sector_holdings.get_holdings (US listings only; a name can sit in several). A sector-month needs >= MIN_N priced members.
 Survivorship: today's rosters (union-only overlay keeps past adds), names that fell out earlier are missing.
-Run: deck-stack exec backend -- python -u sector_pe_bottom_scan.py"""
+Run: deck-stack exec backend -- python -u sector_pe_bottom_scan.py   (FREQ=W-FRI: weekly rows, *_weekly.csv/html)"""
 import os, json, datetime as dt
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
@@ -49,6 +49,9 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN", "ALT", "GPCR", "MTSR"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
 MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
+FREQ = os.environ.get("FREQ", "ME")  # "W-FRI" = weekly; windows stay in months, P() converts them to periods
+PER, PY = {"ME": "M"}.get(FREQ, FREQ), (12 if FREQ == "ME" else 52)
+P = lambda months: round(months * PY / 12)
 today = dt.date.today()
 DATA = os.environ.get("DATA_DIR", "/app/.data")  # worktree runs: its .data mount can be root-owned/empty
 
@@ -70,7 +73,7 @@ def monthly_close(tks):
                                .values_list("ticker", "date", "close")), columns=["ticker", "date", "close"])
         df["date"], df["close"] = pd.to_datetime(df.date), df.close.astype(float)
         for tk, g in df.groupby("ticker", sort=False):
-            out[tk] = g.set_index("date")["close"].sort_index().resample("ME").last()
+            out[tk] = g.set_index("date")["close"].sort_index().resample(FREQ).last()
     return pd.DataFrame(out)
 
 close_m = monthly_close(tickers)
@@ -85,7 +88,7 @@ for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     ttm = q.net_income.astype(float).rolling(4).sum()
     # 4 rows must span ~one year, else a missing quarter makes a fake TTM
     ttm = ttm.where((q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300)
-    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float))).set_index(q.avail_date + pd.offsets.MonthEnd(0))
+    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float))).set_index(q.avail_date.dt.to_period(PER).dt.end_time.dt.normalize())
     f = f.groupby(level=0).last().reindex(midx, method="ffill")
     m = close_m[tk] * f.sh
     ok = m.notna() & f.e.notna() & f.b.notna()  # a name enters every aggregate together or not at all
@@ -95,7 +98,7 @@ mcap, earn, book = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book)
 # shortcut: only the ~565 snapshot names are checked; small caps outside it pass unchecked
 bad = []
 if snap:
-    sm = pd.Timestamp(next(iter(snap.values()))["date"]) + pd.offsets.MonthEnd(0)
+    sm = pd.Timestamp(next(iter(snap.values()))["date"]).to_period(PER).end_time.normalize()
     ref = pd.DataFrame({t: dict(mc=(snap.get(t) or {}).get("market_cap"), pe=(snap.get(t) or {}).get("pe_ratio"))
                         for t in mcap.columns}).T.astype(float)
     r_mc, r_pe = mcap.loc[sm] / ref.mc, (mcap.loc[sm] / earn.loc[sm]).where(earn.loc[sm] > 0) / ref.pe
@@ -110,12 +113,12 @@ rows = []
 for sec in ETF:
     cols = [t for t in members[sec] if t in mcap.columns]
     M, E, B = mcap[cols].sum(axis=1, min_count=1), earn[cols].sum(axis=1, min_count=1), book[cols].sum(axis=1, min_count=1)
-    e_lag = earn[cols].shift(12)
+    e_lag = earn[cols].shift(P(12))
     both = earn[cols].notna() & e_lag.notna()
     e_now, e_was = earn[cols].where(both).sum(axis=1), e_lag.where(both).sum(axis=1)
     g = (e_now / e_was - 1).where(e_was > 0)
     # what moved P/E over 12m, same names: log P/E change = log mcap change - log earnings change
-    m_lag = mcap[cols].shift(12).where(both)
+    m_lag = mcap[cols].shift(P(12)).where(both)
     lpx = np.log(mcap[cols].where(both).sum(axis=1) / m_lag.sum(axis=1))
     dlpe = lpx - np.log(e_now / e_was).where((e_was > 0) & (e_now > 0))
     # px_sh = share of a P/E fall that came from price (1 = selloff, 0 = earnings arrived); loss-to-profit = all earnings
@@ -130,7 +133,7 @@ df = pd.concat(rows).rename_axis("month").reset_index()
 
 def ez(s):  # expanding z of the log multiple vs the sector's own past only
     ls = np.log(s)
-    mu, sd = ls.shift().expanding(MIN_HIST).mean(), ls.shift().expanding(MIN_HIST).std()
+    mu, sd = ls.shift().expanding(P(MIN_HIST)).mean(), ls.shift().expanding(P(MIN_HIST)).std()
     return (ls - mu) / sd
 
 for k in ("pe", "fpe", "pb"):
@@ -139,7 +142,7 @@ for k in ("pe", "fpe", "pb"):
 df["n_z"] = df[["z_pe", "z_fpe", "z_pb"]].notna().sum(axis=1)
 df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1)
 df["cheap"] = df.comp_z <= -1
-df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(6, min_periods=1).min()) >= TURN)
+df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(P(6), min_periods=1).min()) >= TURN)
 # ❌ REFUTED 2026-12-08: requiring px_sh >= 0.5 (P/E fall mostly from price): rel6 1.2->0.7%, the 87 earnings-driven bottoms it
 # removed were the best (rel6 +2.3%, hit6 61%); keeping ONLY those flips to -1.5% in 2023-26.
 # ✅ 2026-12-08: drop price-driven bottoms (px_sh >= 0.5, a selloff = falling knife, rel6 -3.5%): 265->227, rel6 1.2->2.0%,
@@ -148,7 +151,7 @@ df["bottom"] &= ~(df.px_sh >= 0.5)
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
 etf_m = monthly_close(list(ETF.values()))
-ret = {h: etf_m.shift(-h) / etf_m - 1 for h in (3, 6, 12)}
+ret = {h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
 for h, r in ret.items():
     rel = r.sub(r.mean(axis=1), axis=0)
     df[f"rel{h}"] = 100 * pd.Series(rel.stack(), dtype=float).reindex(pd.MultiIndex.from_arrays([df.month, df.etf])).values
@@ -170,7 +173,7 @@ print(first[["month", "sector", "comp_z", "pe", "fpe", "pb", "rel6", "rel12"]].r
 now = df[df.month == midx[-1]].sort_values("comp_z")
 print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
 print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
-out = f"{DATA}/sector_pe_bottom_scan.csv"
+out = f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.csv"
 df.to_csv(out, index=False)
 rec = df[df.bottom & (df.month > midx[-4])]
 print("\nbottoms, last 3 months:\n" + rec[["month", "sector", "etf", "n", "pe", "pb", "eps_g", "px12", "px_sh", "comp_z"]].round(2).to_string(index=False))
@@ -201,5 +204,5 @@ document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=docume
 v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 [...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
 </script>"""
-open(f"{DATA}/sector_pe_bottom_scan.html", "w").write(html)
-print(f"page -> {DATA}/sector_pe_bottom_scan.html")
+open(f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html", "w").write(html)
+print(f"page -> {DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html")
