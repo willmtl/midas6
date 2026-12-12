@@ -2299,6 +2299,26 @@ def build():
             print(f"  {vname:24} | " + "  ||  ".join(cells), flush=True)
         sys.exit(0)
 
+    if os.environ.get("VERIFY_SMALL"):
+        # ── VERIFY with_delisted_small (no save): does it survive 50bps costs, a robust (non-3mo) accel window and
+        # out-of-sample 2021+? SPY Sharpe/DD over the SAME months as the reference. ──
+        def _spy(m):
+            d = [pd.Timestamp(x) for x, _ in m]
+            return _perf([spy_m.shift(-1)[x] / spy_m[x] - 1 for x in d], [0.0] * len(d))
+        _acc = lambda w: etf_m.pct_change(w) - etf_m.pct_change(w).shift(w)
+        variants = {"accel_3mo (live)": accel, "accel_2mo": _acc(2), "accel_4mo": _acc(4),
+                    "blend 2/3/4 (rank)": sum(_acc(w).rank(axis=1, pct=True) for w in (2, 3, 4)) / 3}
+        print("\n=== VERIFY_SMALL: with_delisted_small x cost x accel window x period ===", flush=True)
+        for vname, acc in variants.items():
+            accel = acc                          # reassign enclosing var -> run()'s closure uses this ranking
+            for plab, kw in [("full", {}), ("2021+", {"start_date": "2021-01-01"})]:
+                for c in (0, 50):
+                    r = run(True, True, cost_bps=c, **kw); s = _spy(r["monthly"])
+                    print(f"  {vname:20} {plab:6} {c:>3}bps  {r['total']:>9.1f}%  ann {r['annual']:>5.1f}%  "
+                          f"Sh {r['sharpe']:.2f}  DD {r['dd']:.0f}%  | SPY {s['total']:.0f}% Sh {s['sharpe']:.2f} "
+                          f"DD {s['dd']:.0f}%  n{r['months']}", flush=True)
+        raise SystemExit(0)   # not sys.exit: a later local `import sys` in build() shadows it
+
     if os.environ.get("OPTION_TEST"):
         # ── OPTION-DERIVED signals as pick criteria on the blend (data 2022-09+): ATM IV, IV skew, put/call OI &
         # volume, dealer GEX. Each tested HIGH (top-half) and LOW (bottom-half). Split the covered window. ──
