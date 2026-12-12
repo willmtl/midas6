@@ -627,3 +627,29 @@ SPY, XLI, XLV unchanged (never a call under cost).
 - ETF wheel: more return, deeper drawdown (QQQ same -21 -> -29, XLE same -15 -> -26); Sharpe mixed. Shares are held unhedged.
 - Charts (untracked): reports/qqq_wheel_chart.html, qqq_wheel_weekly_chart.html (7-day options), book_current_chart.html,
   book_new_chart.html, all with hold under cost, built by reports/chart_html.py.
+
+## 2026-12-12 Resell at the expiry close when an option expires in profit ("exp_same", user rule)
+
+Wheel `exp_same=True`: when the short option expires worthless (no assignment, no call-away), the next sale fills at that expiry-day close instead of the next session; other fills stay next session. ETF wheel, 2020-03 to now, CAGR % / Sharpe / max DD %.
+
+| ETF dte | current next | current same | expiry resale | hold-under next | hold-under same | expiry resale + hold-under |
+|---|---|---|---|---|---|---|
+| QQQ 30 | 25.3/1.15/-19 | 20.8/1.01/-21 | 25.3/1.15/-19 | 24.7/1.11/-22 | 23.5/1.04/-29 | 24.6/1.11/-21 |
+| **QQQ 7** | 19.7/0.99/-31 | 19.3/0.92/-25 | **27.9/1.30/-21** | 17.3/0.84/-34 | 18.4/0.83/-33 | 20.6/0.93/-34 |
+| SPY 30 | 14.3/0.80/-25 | 13.8/0.77/-25 | 14.3/0.80/-25 | 14.3/0.80/-25 | 13.8/0.77/-25 | 14.3/0.80/-25 |
+| SPY 7 | 15.2/0.86/-25 | 13.4/0.75/-25 | 15.2/0.86/-25 | 15.2/0.86/-25 | 13.4/0.75/-25 | 15.2/0.86/-25 |
+| IWM 30 | 10.3/0.68/-27 | 14.8/0.87/-28 | 6.6/0.42/-27 | 12.9/0.71/-27 | 14.6/0.77/-28 | 9.5/0.52/-27 |
+| IWM 7 | 9.0/0.51/-29 | 9.9/0.56/-28 | 9.7/0.52/-31 | 9.7/0.50/-33 | 7.8/0.43/-31 | 10.4/0.52/-33 |
+| GLD 30 | 4.8/0.52/-20 | 5.2/0.52/-20 | 5.1/0.51/-19 | 4.9/0.50/-24 | 5.8/0.54/-24 | 7.7/0.62/-24 |
+| GLD 7 | 6.7/0.48/-36 | 6.2/0.47/-30 | 7.7/0.56/-31 | 10.0/0.63/-30 | 8.9/0.57/-30 | 7.1/0.48/-34 |
+| XLE 30 | 14.8/1.04/-15 | 20.6/1.11/-15 | 13.6/0.99/-19 | 21.0/1.06/-18 | 27.6/1.20/-26 | 20.4/1.11/-20 |
+| XLE 7 | 14.2/0.68/-34 | 18.2/0.80/-30 | 15.8/0.75/-30 | 19.9/0.82/-38 | 19.1/0.78/-35 | 19.4/0.81/-35 |
+| XLF 30 | 6.8/0.63/-17 | 8.8/0.75/-15 | 9.1/0.68/-23 | 11.3/0.81/-19 | 8.6/0.67/-16 | 9.6/0.67/-24 |
+| XLF 7 | 9.7/0.62/-19 | 12.9/0.79/-25 | 11.5/0.73/-20 | 10.7/0.65/-26 | 15.1/0.86/-22 | 11.7/0.71/-26 |
+| XLI/XLP/XLV | ~unchanged | | | | | |
+
+- Best: QQQ weekly with expiry resale, 27.9/1.30/-21 vs 19.7/0.99/-31: beats the QQQ 30d wheel and buy-hold (17.4/0.76/-36). Weekly cadence gains most from not losing a day per cycle.
+- 30 DTE: little or no effect (few expiries). Mixed on IWM (worse) and GLD/XLF (better): the single path matters, treat non-QQQ differences as noise.
+- Hold-under-cost hurts QQQ weekly (20.6 vs 27.9).
+
+Page stats (hold-under, next fills, 2020-03 to now): QQQ 30d 24.7/1.11/-22; QQQ weekly 17.3/0.84/-34 (36 P, 24 C, 5 assigned); book_current 49 names 17.0/1.38/-13; book_new 21.7/1.43/-15; equal weight 49 21.7/1.05/-26.
