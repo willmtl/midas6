@@ -262,3 +262,28 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+### 2026-12-12: sector acceleration techniques and the small-cap flagship stress test (`backend/accel_window_study.py`, `VERIFY_SMALL=1 backend/survivorship_smallcap_study.py`)
+
+Acceleration techniques (accel_window_study, top-10 sectors, cheapest P/B, today's rosters, 134 months; Sharpe / net of 30bps / top-10 overlap with accel_3mo):
+accel_3mo 1.09 / 2130% / 100; accel_3mo vs SPY 1.06 / 2011% / 97; MACD histogram 63/126/42d 0.94 / 1227% / 55;
+blend 2/3/4mo 0.95 / 1091% / 57; 6mo quadratic curvature 0.85 / 844% / 75; risk-adjusted accel 0.91 / 690% / 61;
+13612W 0.80 / 525% / 37 and 12-1 momentum slope 0.77 / 461% / 23 (both from month 15, where accel_3mo = 1.06).
+Nothing beats accel_3mo, but accel_2mo / accel_4mo give 393% / 1149%: the 3mo result is window-sensitive.
+
+Flagship with_delisted_small (accel top-10 sectors, cheapest drift-adjusted P/B under $2B, $5M dvol floor, value-trap
+filter, A/D-divergence names weighted 4x, monthly; delisted names included while alive):
+
+| sector signal | period | cost | total | CAGR | Sharpe | DD | SPY Sharpe |
+|---|---|---|---|---|---|---|---|
+| accel_3mo | full (122m) | 0 | 3360% | 41.7% | 1.15 | -32% | 0.97 |
+| accel_3mo | full | 50bps | 1205% | 28.7% | 0.88 | -41% | 0.97 |
+| accel_3mo | 2021+ | 50bps | 266% | 25.3% | 0.83 | -41% | 0.95 |
+| accel_2mo | 2021+ | 50bps | -40% | -8.5% | -0.09 | -64% | 0.94 |
+| accel_4mo | full | 50bps | 220% | 11.9% | 0.45 | -57% | 0.95 |
+| blend 2/3/4 | full | 50bps | 1434% | 30.5% | 0.93 | -38% | 1.00 |
+| blend 2/3/4 | 2021+ | 50bps | 218% | 22.0% | 0.76 | -38% | 1.01 |
+
+At 50bps the flagship beats SPY on total return only with more risk; risk-adjusted it is below SPY (0.88 vs 0.97).
+Survivorship bias is small (October run: -5% total). The 2021+ split is not out-of-sample (parameters were tuned on it).
+Turnover was not measured, so 50bps is an assumption; 25bps not run.
