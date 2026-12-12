@@ -531,3 +531,29 @@ CAGR / Sharpe / max DD:
 - Why: 95-206 exits sell shares that are often still below cost after assignment (the exit locks the loss the call/resell
   rule would recover) and cut invested time from ~77% to ~63%; assignments rise (54% more puts re-sold on new names).
   Not adopted.
+
+## 2026-12-12 Book: profit-only / touched-70 exits, weekly RSI, rolling Sortino (49 large caps, 10 slots, current rule)
+Cells: old 26 next / old 26 same / new 23 next / new 23 same, CAGR % / Sharpe / max DD %.
+Current rule: 21.2/1.77/-11, 18.6/1.42/-14, 11.8/1.04/-16, 12.4/1.03/-19.
+- Exit all on RSI cross-down >=50, only in profit (`exit_profit`): 16.8/1.33/-16, 15.2/1.18/-20, 9.2/0.77/-23, 9.9/0.83/-26.
+  The cross found the name below cost about half the time (old 26: 140 of 305, new 23: 194 of 328), mostly fresh short puts
+  marked at the ask. >=60 and shares+calls-only: also worse. Not adopted.
+- Exit after RSI touched 70 while held (`exit_armed=70`), then cross-down >=50: 13.0/1.00/-18, 15.8/1.19/-20, 9.9/0.88/-16, 8.7/0.74/-22.
+  With profit check or without calls: also worse in all cells. About 90 exits, invested time 77% -> 69%. Not adopted:
+  holding through the cross until called away or resold beats every exit tried.
+- Weekly RSI(14) vs EMA(14) (Friday close, used the next week):
+  - puts only when weekly over: 17.5/1.97/-8, 15.6/1.74/-9, 8.8/0.93/-15, 9.8/0.92/-15.
+    Best old-26 Sharpe and DD so far, but puts and invested time halve (~50%) and the new 23 is worse.
+  - puts only when weekly under: 21.3/1.73/-15, 17.5/1.37/-18, 9.3/0.81/-23, ... Worse.
+  - weekly under: defensive 0.25d 30d put and calls at RSI>=60: 19.2/1.65/-14, 15.8/1.28/-21, 9.4/0.83/-19, 12.1/1.13/-17. Mixed.
+- Rolling Sortino (isortino, its EMA(7) signal, its RSI) as put gate, call trigger, ranking (`rank` hook), 15 variants.
+  None beats the current rule in all four cells.
+  - calls at RSI>=70 and Sortino under its signal: 20.4/1.59/-14, 19.2/1.49/-15, 12.9/1.06/-17, 15.1/1.08/-25.
+    3 of 4 cells better on CAGR and Sharpe, incl. both out of sample; DD deeper.
+  - rank by Sortino signal: 23.2/1.82/-11, 19.4/1.48/-15, 10.0/0.90/-17, 12.5/1.04/-19.
+  - rank by Sortino RSI: 20.9/1.77/-10, 19.7/1.50/-15, 10.9/0.96/-18, 13.1/1.07/-19.
+  - puts only when Sortino rising: 14.3/1.76/-7, 12.9/1.34/-13, 9.1/0.99/-14, 8.6/1.03/-10.
+    Lowest DD everywhere, invested ~40%.
+  - calls when Sortino < 0, puts gated on Sortino > 0, lowest-first ranks: clearly worse.
+- Next: size up the half-invested filters (weekly over, Sortino rising) to use the idle cash; RSI>=70 and Sortino-under calls.
+Scripts and CSVs: engine/reports/book_{exit_profit,armed,weekly,weekly_under,sortino}.py, mag7_rotation/*.csv (untracked).

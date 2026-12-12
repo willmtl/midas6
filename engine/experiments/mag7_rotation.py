@@ -96,8 +96,11 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
 
 
 
-def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True):
-    """exit: {tk: bool Series} -> buy back the open short (puts only if exit_puts) and sell the shares at the fill session.
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True, exit_profit=False, exit_armed=None, rank=None):
+    """exit_armed: exit only after RSI reached this level while the name was held.
+    exit_profit: exit only if shares + open short together are in profit at d (else log "exit loss").
+    exit: {tk: bool Series} -> buy back the open short (puts only if exit_puts) and sell the shares at the fill session.
+    rank: {tk: Series} ranks the put candidates instead of isortino (highest first).
     entry / calls: {tk: bool Series} replace the put signal (also used to resell) / the RSI>=ob call trigger.
     adapt(tk, d) -> (put delta or None = no put, put days, call RSI threshold) overrides pdl/dte/ob per name-day.
     park: cash not securing a put earns SPY's return instead of T-bills (rebalanced daily at the close, no costs)."""
@@ -136,10 +139,15 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 if short is None or qf is not None:
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                     p["sh"], p["short"] = 0, None; log.append((d, tk, "sold"))
-            if exit and (p["sh"] or exit_puts) and i + 1 < len(sess) and g not in t.splits and exit[tk].get(d, False):
+            p["armed"] = p.get("armed", False) or (exit_armed is not None and t.ind.rsi.get(d, 0) >= exit_armed)
+            if exit and (exit_armed is None or p["armed"]) and (p["sh"] or exit_puts) and i + 1 < len(sess) and g not in t.splits and exit[tk].get(d, False):
                 short = p["short"]                                  # may have been cleared by the resell above
                 qf = quote(t, bt, g, short) if short else None
-                if (p["sh"] or short) and (short is None or qf is not None):
+                q = quote(t, bt, d, short) if short and exit_profit else None
+                pnl = p["sh"] * (S - p["basis"]) + ((short["bid"] - q.ask) * 100 * short["n"] if q is not None else 0)
+                if exit_profit and (p["sh"] or short) and pnl <= 0:
+                    log.append((d, tk, "exit loss"))
+                elif (p["sh"] or short) and (short is None or qf is not None) and not (exit_profit and short and q is None):
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                     p["sh"], p["short"] = 0, None; log.append((d, tk, "exit"))
             if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and (calls[tk].get(d, False) if calls else t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob)):
@@ -154,7 +162,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
         if i + 1 < len(sess):                                       # new puts on the best-scored signals
             free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
             for tk in sorted((k for k in names if k not in pos and k != last and sig[k].get(d, False) and g in bt.t[k].close.index
-                              and g not in bt.t[k].splits), key=lambda k: -bt.t[k].ind.isortino.get(d, -9))[:slots - len(pos)]:
+                              and g not in bt.t[k].splits), key=lambda k: -(rank[k] if rank else bt.t[k].ind.isortino).get(d, -9))[:slots - len(pos)]:
                 t = bt.t[tk]
                 dl, days, _ = adapt(tk, d) if adapt else (pdl, (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte, ob)
                 row = pick(t.surface(g, "P", bt.rate[g]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs) if dl else None
