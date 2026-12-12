@@ -23,7 +23,7 @@ import json
 import time
 import os
 
-OUT = "/app/.data/finviz_universe.json"
+OUT = os.environ.get("FINVIZ_UNIVERSE_OUT", "/app/.data/finviz_universe.json")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
@@ -43,7 +43,7 @@ SECTORS = [
 
 PAGE = 20            # Finviz screener rows per page
 MAX_PAGES = 400      # hard backstop (400*20 = 8000 names/sector; no sector is near that)
-SLEEP = 0.35         # polite delay between requests
+SLEEP = 2.0          # polite delay between requests (0.35 and 1.0 hit 403 rate limits, 2026-12)
 
 
 def fetch(url, tries=4):
@@ -54,13 +54,20 @@ def fetch(url, tries=4):
             return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
         except Exception as e:  # transient network / rate-limit -> backoff
             last = e
-            time.sleep(1.5 * (i + 1))
+            time.sleep(20 * (i + 1))
     raise last
+
+
+# 2026-12: Finviz renders the screener client-side; rows ship as embedded JSON instead of data-boxover attributes
+_JSON_ROW = re.compile(r'"ticker":"([^"]+)","company":"((?:[^"\\]|\\.)*)","sector":"[^"]*",'
+                       r'"industry":"((?:[^"\\]|\\.)*)","securityType":"[^"]*","country":"((?:[^"\\]|\\.)*)"')
 
 
 def parse_rows(html):
     """Yield (ticker, company, industry, country) for every screener row on the page (deduped upstream)."""
-    out = []
+    out = [tuple(json.loads(f'"{v}"') for v in m) for m in _JSON_ROW.findall(html)]
+    if out:
+        return out
     for m in re.finditer(r'data-boxover-ticker="([^"]+)"([^>]*)>', html):
         t = m.group(1).strip()
         rest = m.group(2)
@@ -114,10 +121,19 @@ def main():
     t0 = time.time()
     sectors_out = {}
     by_ticker = {}
-    print(f"=== Finviz universe scrape :: {len(SECTORS)} sectors ===", flush=True)
+    # finished sectors are checkpointed so a 403 mid-run resumes instead of restarting
+    ckpt = OUT + ".partial"
+    done = json.load(open(ckpt)) if os.path.exists(ckpt) else {}
+    print(f"=== Finviz universe scrape :: {len(SECTORS)} sectors ({len(done)} from checkpoint) ===", flush=True)
     for slug, name in SECTORS:
-        print(f"[{name}] starting...", flush=True)
-        names, total = scrape_sector(slug, name)
+        if name in done:
+            names, total = done[name]
+        else:
+            print(f"[{name}] starting...", flush=True)
+            names, total = scrape_sector(slug, name)
+            done[name] = [names, total]
+            with open(ckpt, "w") as f:
+                json.dump(done, f)
         # group into industries
         inds = {}
         for t, d in names.items():
@@ -146,9 +162,13 @@ def main():
         "sectors": sectors_out,
         "by_ticker": by_ticker,
     }
+    # a broken parse (site redesign, block page) must not wipe the last good universe the engines read
+    if totals["stocks"] < 5000:
+        raise SystemExit(f"only {totals['stocks']} stocks scraped (expected ~11,500): NOT overwriting {OUT}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)
+    os.remove(ckpt)
     print("=== SUMMARY ===", flush=True)
     for s, n in totals["by_sector"].items():
         print(f"  {s:<24} {n:>5} stocks  {len(sectors_out[s]):>3} industries", flush=True)

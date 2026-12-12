@@ -1,0 +1,264 @@
+# Research log
+
+Every result here comes from a run of the code in this folder on real cached data; reports live under
+`engine/reports/`. Nothing is estimated by hand.
+
+## Assumptions and known biases
+
+- Universe is fixed (`config.SECTOR`: the spec's 9 names plus 25 sector candidates), picked today:
+  survivorship and hindsight bias toward winners. SNDK trades only from its 2025 relisting; GE only from
+  2024-04-02 (spin-offs before that are not modelled).
+- History starts 2020-01 (ThetaData VALUE). Backtests start 2020-03-02 so EMA/beta windows warm up on 2019
+  bars. One bull-heavy regime cycle (2020 crash, 2022 bear, 2023-25 rally) is a small sample.
+- Fills: next session's closing quote, bid when selling and ask when buying, contracts with spread
+  > 10% of mid + $0.05 rejected. No size limits or market impact at the bid (1M USD account).
+- IV/delta: European Black-Scholes on American options, rate = DTB3, no dividend yield. Deep ITM puts and
+  calls before ex-dates are slightly mispriced; affects strike choice only, never P&L (P&L uses quotes).
+- Early assignment modelled only for ITM short calls the session before an ex-dividend date when the
+  ask's extrinsic value is below the dividend. Other early exercise is ignored.
+- Open options are bought back the session before a split; stock is split by the ledger.
+- Cash (including put collateral) earns the 3-month T-bill rate daily; no margin, no leverage.
+- Costs: 0.005 USD/share (min 1), 0.65 USD/contract; FX 2 bp noted in config but reporting in CAD is a
+  translation of the USD curve by DEXCAUS, not a converted account.
+- Spec §17 caps apply to every active variant: 10% per name, 30% per sector bucket (the spec's tech cap,
+  extended to every sector in `config.SECTOR`). With the 9-name universe the active book could not exceed
+  ~40% of equity; results from before the sector expansion are not comparable.
+- Earnings phases are the conservative initial rules from the spec addendum, not optimized. Report timing
+  missing = treated as after the close (later session, more conservative).
+- RSI with no down days in the window = 100. Missing or unknown earnings timing = after the close.
+- Alpha and beta are computed on returns in excess of DTB3; capture ratios on raw returns.
+- The running year's option chains and the reference data (splits, dividends, earnings) are cached per
+  month, so a run can be up to a month behind.
+- Daily IV z-score (variants H-J) = z of the ~25-delta ~30-DTE put's closing IV vs the previous 20 sessions.
+  The intraday matched-bucket z-score is used in the Q3 experiment, which samples sessions, so its
+  "previous 20" are the previous 20 sampled sessions; a bucket unseen in that window has no z.
+  Q3 drops samples with a split during the hold.
+
+- Module 27 (earnings): report timing only as EODHD's date + before/after market (no timestamps, no
+  confirmed-vs-estimated flag, no revenue/guidance, no macro calendar). EPS estimates are as EODHD stores
+  them today; point in time is not verifiable from one source (post_earnings reports beat rate and exact
+  matches as a check). Stress for event sizing = max(10%, the name's p95 historical report-day drop, known
+  at the time); a first-ever large drop (FB 2022-02-03, -26%) exceeds it. Daily IV z (H-J) baseline excludes
+  sessions whose ~30-DTE put spans a report (rule 9); the current value is still compared.
+- Ticker renames: both vendors key history by the symbol of the day. `data.RENAMES` maps META to FB before
+  2022-06-09; ticker `META` before that date is an unrelated Roundhill ETF (strikes near 15).
+- Transient ThetaData errors (UNAUTHENTICATED when a second client logs in with the same key) are retried
+  with a fresh login and never cached as empty months.
+
+## Entries
+
+(appended below by date as runs complete)
+
+### 2026-12-10: full 34-name run, A / J / K (`reports/rank/`)
+
+2020-03-02..2026-12-09, 1M USD. A buy-hold SPY: CAGR 14.7%, max DD -27.4%, Sharpe 0.67. J full adaptive: CAGR 6.4%,
+max DD -6.6%, Sharpe 0.66, beta 0.12, average gross exposure 25%, 29% of days all cash; 238k of J's 520k total P&L
+is T-bill interest on idle cash (stock 209k, puts 67k, calls -26k). K (J + separate per-strategy top-10 rankings):
+CAGR 5.3%, Sharpe 0.49; rankings cut stock P&L to 107k and barely changed puts (71k). Rankings as built do not help.
+ThetaData greeks/IV endpoints need a STANDARD subscription (PERMISSION_DENIED on VALUE); IV stays our Black-Scholes.
+L (K + REGIME_TABLE, `reports/regime/`): CAGR 6.6%, max DD -5.5%, Sharpe 0.74, Sortino 1.08, beta 0.12, average
+gross 23%. Puts P&L 136k (K 71k), stock 177k, calls -26k, interest 237k. Best risk-adjusted of J/K/L, but still
+under half of SPY's return; the regime table's far-OTM bear puts and per-regime DTE/take-profit roughly doubled put
+P&L. Covered calls lose money in every adaptive variant.
+
+### 2026-12-10: position management, cash sleeve, inflation overlay, DD Independent score (`reports/manage/`, `ddscore/`, `ablate/`, `lag1/`)
+
+Old isortino and reversal (`manage/`): M (L + position management) CAGR 5.8%, Sharpe 0.61: buying back threatened puts cut put
+P&L from 136k to 51k; rejected. N (L + free cash in SPY instead of T-bills) CAGR 14.9%, max DD -27.7%, Sharpe 0.80.
+
+Reversal redefined as RSI(14) crossing up its EMA(14), isortino replaced by the Pine "DD Independent" score (`ddscore/`):
+L CAGR 10.3%, max DD -8.5%, Sharpe 0.94; N CAGR 22.1%, max DD -18.3%, Sharpe 1.08, Sortino 1.54 (SPY 14.7%, -27.4%, 0.67).
+Inflation overlay (CPI YoY > 3% and rising lowers the regime one step) hurts both: P 8.0% (vs L), Q 16.3% (vs N).
+Look-ahead check (`lag1/`, every indicator one more session stale): N 18.3%, Sharpe 0.91; L 8.1%. Degrades, does not
+collapse: no leak, but the signals lose value fast.
+Ablations of N (`ablate/`): R without calls 24.1%, Sharpe 1.20, max DD -25.2%; S without rankings 21.1%, -25.2%;
+T sleeve capped at the regime's max exposure 16.7%, max DD -14.0% (same Calmar as N); U weekly Heikin Ashi gate 18.8%,
+Sharpe 0.92 (hurts).
+Where N's money comes from: SPY sleeve 1.16M realized, then a few large winners (SNDK 453k, NVDA 197k, TSLA 190k,
+MU 125k): the hindsight-picked universe matters. Puts 93k: sold with SPY 20-day RV in the top tercile +65k over 48
+trades (92% win), bottom tercile -0.9k over 37. Calls 8k: +12.5k on names with DD score > 0, -4k below 0.
+Calendar: SPY 2017-2026, the previous month's return does not change the next month's odds of falling (pooled over the
+34 names 2019+: 40-45% down in every bucket of the previous month); 10 Decembers cannot show a December effect.
+Split (`split_a` 2020-03..2022-12, `split_b` 2023-01..2026-12, capital reset): N 19.2% / 23.5% vs SPY 10.4% / 18.7%,
+Sharpe 0.98 / 1.16: holds in both halves. R (no calls) 16.7% / 16.3%: loses to N in both halves, so its full-period win
+is path luck, not a call drag. T 14.2% / 18.6% with max DD -13.0% / -10.1%: lowest drawdown in both.
+Gates (`gates/`): V (puts only when SPY RV >= 15%) 22.3%, Sharpe 1.12 vs N 1.08: put P&L 93k to 68k, freed cash
+earned in stock instead; within noise. W (calls only on DD score > 0) 22.1%: no change.
+Overnight vs session (Polygon adjusted bars 2020-03..2026-12): close-to-open beats open-to-close on most names
+(NVDA +1,304% vs +37%, AVGO +1,174% vs -13%, IWM +198% vs -39%; AAPL and GOOGL the exceptions). By SPY regime, mean
+log return per session: bull night +19 bp / day +15; bear night -29 / day +11. Variant Y (stock sells at the next open)
+tests keeping the night and skipping the day.
+Week of month (`month_weeks/`, TradingView daily 2015-01..2026-11, 142 full months): SPY wk1 (sessions 1-5) +0.42%,
+up 63% of months, t 2.1, positive in 9 of 12 years; wk2 +0.28%; wk3 -0.12% (holds the monthly expiry); sessions 16
+to the last 6 0.00%; last5 +0.34%, positive in 10 of 12 years. Pooled over 37 names: wk1 +0.55% (t 2.6), last5
++0.37%. The first week is not a down week; the flat stretch is mid-month.
+Universe: the names in the S&P 500 top 10 by market cap at any January/July 2020-2026 (Polygon) are all in it after
+adding BRK.B, V and JNJ (ThetaData lists BRK.B options as BRKB).
+Variants X, Y, Z (split at 2023, capital reset). X (T + puts only when SPY RV >= 15%): CAGR 15.4% / Sharpe 0.97 vs
+T 16.7% / 1.06, behind T in both halves; rejected. Y (stock sells fill at the next open): full 22.0% / Sharpe 1.10 /
+max DD -26.2% vs N 22.1% / 1.08 / -18.3%; 2020-03..2022 15.4% vs N 19.2% (DD -26% vs -18%), 2023+ 27.8% / 1.43 vs N
+23.5% / 1.16. Z (Y but close fills while SPY is in bear, where nights average -29 bp) is Y within 0.1%: the 2022
+drawdown does not come from bear-regime sells. Selling at the open swings with the period, not the regime; N stays.
+37-name universe (adds BRK.B, V, JNJ: every S&P top-10 name since 2020). Full: N 19.9% / Sharpe 0.98 / max DD -25.2%
+(was 22.1% / 1.08 / -18.3% on 34), T 17.1% / 1.09 / -14.7%, SPY 14.7% / 0.67 / -27.4%. 2020-03..2022: N 15.9% / 0.83,
+T 13.1% / 0.97 / -13.7%, SPY 10.4%. 2023+: N 17.0% / 0.83, behind SPY's 18.7%; T 21.8% / 1.26 / -9.6%. N's lead on 34
+names leaned on how the universe was picked; T (exposure capped by regime, T-bills beyond) beats SPY in both halves
+with half its drawdown and is the variant to build on.
+Event study, 37 names with open interest (13,760 name-days, every 3 sessions, 2020-03..2026-12). Mean per sample:
+the ~25-delta put earns in every bucket except February (-40 bp; 2020 crash, 2025 tariffs), 75-85% win. It pays more
+after weakness: IV z > 1.5 81 bp vs < 0 30 bp; SPY RV > 20% 74 vs < 12% 48; 5-session drop > 3% 83 vs flat 44;
+weekly Sortino negative 71 vs positive 49; weekly Sortino-RSI below its signal 65 vs above 40; SPY put/call volume
+put-heavy 67 vs call-heavy 36; the name's put/call OI call-heavy 65 vs put-heavy 44; gap up > 0.5% 78 vs flat 46.
+The ~20-delta call overlay loses in every bucket except February (least bad: flat skew -37 bp, SPY put/call
+call-heavy -36, flat 5-session move -38, August -8); after a > 3% 5-session rally -106. Week of month: puts 45 bp
+in week 1 vs 66 in week 2; calls worst in week 1 (-75) and least bad in week 3 (-41). The entry day's gap and
+open-to-close split puts and calls the same way as the 1-session move (bigger moves, bigger premium, bigger loss).
+AA (T without calls) and AB (AA, puts at IV z > 0 instead of > 1.5), 37 names. Full: T 17.1% / Sharpe 1.09 / max DD
+-14.7%, AA 17.7% / 1.11 / -14.1%, AB 15.4% / 1.00 / -16.3%. 2020-03..2022: T 13.1% / 0.97, AA 13.8% / 1.01, AB 13.1%.
+2023+: T and AA 21.8% (Sharpe 1.26 / 1.23), AB 17.6%. AA is T or better in both halves with one leg fewer: calls
+come out. AB nearly doubles put P&L (131k vs 73k) but the cash the puts secure crowds out stock (1.30M vs 1.71M);
+rejected. Put edge per contract does not survive as a portfolio edge when it displaces equity.
+AC (AA, puts without the momentum gate): full 16.7% / Sharpe 1.08 / max DD -15.9% vs AA 17.7% / 1.11 / -14.1%;
+2020-03..2022 12.5% vs 13.8%, 2023+ 17.6% vs 21.8%. Same pattern as AB: puts double (149k vs 73k), stock drops
+(1.48M vs 1.71M). More puts lose to holding the stock; AA stays.
+QQQ wheel (`experiments/qqq_wheel`, 2020-03..2026-12, next-session bid fills, short legs marked at intrinsic so
+drawdowns are understated). Single puts: ~25-delta put on RSI(10) < 30 days +126 bp of strike, 92% win (63 days)
+vs +61 bp on all days. As a wheel (put on signal, calls after assignment until called away, T-bills between):
+RSI(10) < 30 9.1% / Sharpe 0.77 / max DD -13%, invested 35% of days; adding "let it run" (no call while DD score > 0
+and RSI(14) over its signal) 10.3% / 0.84; RSI(5) crossing under 30 7.4% with it, crossing back over 30 9.9%; put
+every time in cash 13.1% / 0.74 / -31%. QQQ buy-hold 17.8% / 0.78 / -36%. Never in cash (no signal: hold QQQ):
+13.3-15.1% / 0.65-0.73 / -35%, nearly no puts get sold since cash goes straight back into shares; the calls only
+give away upside. No version beats holding QQQ on return; RSI(10) + let it run beats it on Sharpe and drawdown.
+
+QQQ wheel, never in cash, let assignment happen (user: "you let it assign"). Always a short put when flat; shares
+kept after assignment. Calls sold only in a downtrend (adj close below EMA50 and DD score < 0), so called away in
+selloffs and back in via puts: 0.25-delta puts 22.6% / Sharpe 1.06 / max DD -23% (2020-22 18.2%, 2023+ 26.1%) vs
+QQQ buy-hold 17.8% / 0.78 / -36% (7.6%, 26.0%). Same with 0.50d puts 18.6%, 0.70d 16.8% (ITM puts pay less time
+value, assign at worse prices). Never sell calls: 19.3% / 0.85 / -35% (one assignment, then buy-hold). Calls in
+every non-momentum state: 11-13%. RSI(10)-adaptive put delta: no gain. Caveats: 7 assignments on one path; shorts
+marked at intrinsic (understates intra-trade drawdown); no dividends on held shares (understates holding, ~0.6%/yr).
+
+engine/experiments/wheel.py: the never-idle wheel on any name (splits handled; buy-hold on the dividend-adjusted
+close, so it is favoured). Adds call rules using volatility and the intraday move, plus a put roll (user idea): stock
+below its level at the sale while the put still trades under its premium -> buy back at the ask, sell a fresh
+25-delta put. QQQ (CAGR / Sharpe / max DD / 2020-22 / 2023+):
+  buy-hold               17.8% / 0.78 / -36% /  7.6% / 26.0%
+  never calls            19.3% / 0.85 / -35% / 11.5% / 25.6%
+  down (EMA50, DD<0)     22.6% / 1.06 / -23% / 18.2% / 26.0%
+  down+intra             24.6% / 1.10 / -24% / 17.7% / 30.0%   calls only if the signal session closed below its open
+  BEST down+intra +roll  25.7% / 1.17 / -19% / 23.3% / 27.6%   4 assignments, 24 rolls
+The roll alone on "down" cut CAGR to 18.9% (more rolls, more spread). Other rows in reports/wheel/QQQ.csv.
+
+wheel.py on 11 names (fixed: no fills on a split day, the surface is already post-split; end-of-data index).
+CAGR / Sharpe:
+                    QQQ        SPY        META       MSFT       GOOGL      AMZN       AAPL       NVDA       AMD        AVGO       TSLA
+  buy-hold          17.8/0.78  13.4/0.73  19.4/0.62  15.5/0.63  23.1/0.80  15.4/0.58  25.8/0.90  54.9/1.08  38.9/0.85  42.8/1.02  33.5/0.77
+  never calls       19.3/0.85  14.8/0.82  20.6/0.65  12.6/0.59  13.8/0.63   8.6/0.44  27.3/0.96  45.2/1.00  34.0/0.82  32.5/0.92  34.7/0.79
+  down (EMA50)      22.6/1.06  14.8/0.82  18.6/0.68  11.4/0.65   8.3/0.49   8.0/0.45  13.9/0.69  25.1/0.82  35.1/0.89  13.2/0.59  32.6/0.81
+  down100           16.7/0.90  14.8/0.82  28.8/0.87  13.6/0.73  17.0/0.79   7.6/0.44  15.9/0.71  26.4/0.81  39.1/0.94  32.3/1.04  34.7/0.83
+  down+vol          25.9/1.19  14.8/0.82  22.7/0.77  15.9/0.83  15.9/0.76  12.8/0.58  14.8/0.69  26.0/0.82  38.1/0.93  12.8/0.57  33.4/0.80
+  down+intra +roll  25.7/1.17  14.8/0.82  13.6/0.56   7.7/0.51   6.6/0.41  11.2/0.63  17.2/0.86  11.8/0.53  14.4/0.55  19.6/0.77  41.0/0.96
+SPY never sells calls (its DD Independent score vs itself is not < 0), so every SPY row is the put-then-hold path.
+QQQ's best (down+intra +roll) does not carry to single stocks. Most robust on Sharpe: down100 (beats buy-hold
+Sharpe on 7/11: QQQ SPY META MSFT AMD AVGO TSLA; META 28.8% vs 19.4%). Best on QQQ: down+vol 25.9% / 1.19.
+Single-stock wheels lose CAGR vs buy-hold on the big trenders (NVDA, AVGO, GOOGL, AMZN): 25-delta puts stay OTM in
+rallies (never assigned, upside missed) and calls get the shares called away before rebounds. Full rows: reports/wheel/*.csv.
+
+Adaptive wheel (wheel.py "adaptive"): never idle; put delta 0.50 in an uptrend (above EMA50 and DD score > 0, so
+it gets assigned and rides the trend), 0.25 otherwise; calls only below EMA100 with DD score < 0 and 20-day realized
+vol above its 1-year median. "+wom": no calls opened in days 1-7. CAGR / Sharpe:
+                      QQQ        SPY        META       MSFT       GOOGL      AMZN       AAPL       NVDA       AMD        AVGO       TSLA
+  buy-hold            17.8/0.78  13.4/0.73  19.4/0.62  15.5/0.63  23.1/0.80  15.4/0.58  25.8/0.90  54.9/1.08  38.9/0.85  42.8/1.02  33.5/0.77
+  adaptive            19.7/0.94  14.8/0.82  22.1/0.73  14.3/0.64  20.5/0.86  13.2/0.58  19.1/0.79  36.8/0.93  35.8/0.87  32.1/0.94  28.3/0.73
+  adaptive +roll      20.9/1.00  14.8/0.82  19.5/0.70  12.2/0.60  23.4/0.95  14.3/0.62  16.0/0.70  20.1/0.67  32.4/0.83  42.0/1.13  25.1/0.69
+  adaptive+wom        18.5/0.89  14.8/0.82  22.1/0.73  15.3/0.67  20.4/0.85  13.1/0.57  20.4/0.84  47.5/1.08  36.7/0.87  28.6/0.89  29.6/0.75
+Max DD adaptive vs buy-hold: QQQ -21/-36, SPY -25/-29, META -67/-77, MSFT -34/-38, GOOGL -34/-44, AMZN -47/-56,
+AAPL -31/-33, NVDA -50/-66, AMD -58/-65, AVGO -38/-41, TSLA -66/-74 (smaller on all 11).
+BEST GENERAL RULE so far: adaptive (or adaptive+wom). Profitable on all 11 names over the period; smaller drawdown than
+buy-hold on all 11; Sharpe at or above buy-hold on 7 (QQQ SPY META MSFT GOOGL AMZN AMD); both halves positive on 9
+(META and AMZN lost in 2020-22: -8 and -10 vs buy-hold -16 and -5). It still trails buy-hold CAGR on the strongest
+trenders (NVDA, AVGO, AAPL, TSLA): calls in high-vol dips hand the shares away before the rebound. The 0.50-delta
+uptrend put lifted the trenders the most (GOOGL 8.3 -> 20.5%, NVDA 25 -> 37%, AMZN 8 -> 13%). The wom gate helped
+NVDA (47.5%) and AAPL, otherwise mixed: noise. The roll helps QQQ, GOOGL and AVGO and hurts the rest.
+
+adaptive vs adaptive2 on all 37 names (wheel.py; adaptive2 = adaptive + SPY regime + intraday move: in a bear or
+strong_bear regime puts drop to 0.15 delta and calls also go out below EMA50 on a session that closed below its open).
+Fixed: half-period stats on short histories (SNDK, GE). Counts vs buy-hold, 36 names excluding SNDK (listed 2025):
+  rule             profitable  both halves +  Sharpe>=BH  smaller maxDD  CAGR>=BH  mean CAGR (BH 20.1%)
+  adaptive         36          33             24          35             15        18.6%
+  adaptive +roll   36          33             20          36             12        16.5%
+  adaptive2        36          34             23          36             15        17.9%
+  adaptive2 +roll  36          32             20          36             10        15.0%
+25 holdout names (never used to design rules): adaptive profitable on 25, both halves positive on 24, Sharpe >= BH on 18,
+smaller DD on 24; adaptive2 25 / 24 / 15 / 25. So the edge is risk reduction, not extra return: same CAGR as holding
+minus ~1.5-2 pts/yr, smaller drawdowns almost everywhere.
+Losing halves: buy-hold AMZN, META, MU (2020-22), UNH (2023+); adaptive AMZN -10, META -8, UNH -7; adaptive2 only
+META -6 (vs -16 holding) and UNH -10 (vs -9 holding). adaptive2 standouts: TSLA 42.6% / 0.94 / -45% (BH 33.5 / 0.77 / -74),
+AMZN 16.4 / 0.71 / -33 (BH 15.4 / 0.58 / -56), CVX 21.8 / 0.98 (BH 12.4 / 0.52), XOM 22.7 / 1.00 (BH 17.8 / 0.67), QQQ
+22.3 / 1.05 / -21. It hurts high-beta trenders (AMD 21 vs 39, AVGO 23 vs 43, CAT 13.5 vs 25): bear-regime calls
+sell them at dips. Practical pick: adaptive2 on index, energy, financial and defensive names; adaptive on the
+high-beta trenders (the per-name choice is in-sample, unvalidated).
+
+Mag 7 RSI rotation (user idea; engine/experiments/mag7_rotation.py): one name at a time, all capital. Flat -> sell a
+~30 DTE put on the Mag 7 name whose RSI(14) crossed over its EMA signal while below 50 (ties: highest DD score);
+assigned -> hold, ~20-delta call once RSI(14) >= 70; called away -> flat, the next put must be another name.
+  variant                 CAGR / Sharpe / maxDD / 2020-22 / 2023+   assigned  called  invested
+  put 0.25d               18.9% / 0.79 / -40% / 14.7% / 21.0%       5         4       69%
+  BEST put 0.40d          29.5% / 1.02 / -39% / 17.0% / 39.4%       8         7       85%
+  put 0.50d               27.6% / 0.96 / -40% / 14.7% / 37.9%       8         7       85%
+  Mag 7 equal weight      31.7% / 1.03 / -50% / 16.2% / 44.7%   (daily rebalanced, dividends in)
+  QQQ buy-hold            17.8% / 0.78 / -36% /  7.6% / 26.0%
+0.40d beats QQQ by ~12 pts/yr and matches equal-weight Mag 7 on Sharpe with a smaller drawdown, but trails it on
+CAGR. Only 8 cycles: AAPL 2020, MSFT held 2020-10..2023-06 (through 2022), AAPL 2023-24, AMZN 2024, MSFT 2025,
+GOOGL, META, NVDA 2026: result rides a handful of picks. Trades in reports/mag7_rotation/trades.csv.
+
+RSI / DD-RSI variants of adaptive on 11 names (CAGR / Sharpe):
+                  QQQ        SPY        META       MSFT       GOOGL      AMZN       AAPL       NVDA       AMD        AVGO       TSLA
+  adaptive        19.7/0.94  14.8/0.82  22.1/0.73  14.3/0.64  20.5/0.86  13.2/0.58  19.1/0.79  36.8/0.93  35.8/0.87  32.1/0.94  28.3/0.73
+  adaptive+rsi    25.8/1.14  14.8/0.82  19.8/0.68  14.1/0.62  18.5/0.75  11.6/0.53  23.5/0.93  38.7/0.96  37.1/0.88  25.6/0.82  31.7/0.78
+  adaptive+srsi   18.9/0.91  14.8/0.82  22.2/0.73  14.5/0.64  19.1/0.81   8.7/0.44  20.2/0.84  31.5/0.88  35.7/0.87  37.7/1.03  35.6/0.83
++rsi (0.50 put also at RSI(10) < 30; calls need RSI(14) under its signal) is better on 5 (QQQ 25.8/1.14 is the best QQQ
+Sharpe so far), worse on 5; +srsi better on 4, worse on 5. Neither beats adaptive across names: noise, keep adaptive.
+
+Mag 7 rotation, corrected signal (user: RSI(14) must cross DOWN through its EMA signal while below 50) plus a grid on
+put expiry (30 DTE, 7 DTE weekly, "vol" = 7 DTE while the name's 20-day realized vol is above its 1-year median, else
+30) and the hold/call switch ("RSI>=70" vs "DD<0" = call while the DD Independent score < 0, hold while >= 0, no RSI).
+2020-03..2026, CAGR / Sharpe / max DD / CAGR 2020-22 / 2023+ / assignments:
+  put 0.25d 30DTE  RSI>=70  22.6 / 0.84 / -42 /   2.4 / 38.9 /  5
+  put 0.25d 30DTE  DD<0     15.5 / 0.65 / -36 /  -1.0 / 33.2 /  7
+  put 0.25d 7DTE   RSI>=70  11.7 / 0.50 / -51 /  -7.6 / 27.6 /  4
+  put 0.25d 7DTE   DD<0     25.8 / 0.89 / -42 /  -0.4 / 47.6 / 10
+  put 0.25d volDTE RSI>=70  25.6 / 0.94 / -32 /  10   / 38   /  5   <- best Sharpe and drawdown of the grid
+  put 0.25d volDTE DD<0     16   / 0.65 / -35 /  -3   / 37   /  8
+  put 0.40d 30DTE  RSI>=70  20.9 / 0.79 / -39 /  14.2 / 25.7 /  4
+  put 0.40d 30DTE  DD<0     18   / 0.66 / -45 /   5   / 32   / 13
+  put 0.40d 7DTE   RSI>=70  11   / 0.48 / -52 /  -9   / 28   /  4
+  put 0.40d 7DTE   DD<0      8   / 0.41 / -55 / -13   / 26   / 13
+  put 0.40d volDTE RSI>=70  15   / 0.63 / -49 /  -5   / 31   /  4
+  put 0.40d volDTE DD<0     14   / 0.56 / -58 /  -5   / 29   / 10
+  (old cross-UP signal, 0.40d 30DTE RSI>=70: 29.5 / 1.02 / -39; equal-weight Mag 7 31.7 / 1.03 / -50; QQQ 17.8 / 0.78 / -36)
+Cross-down is worse than cross-up at 0.40d (20.9 vs 29.5). Weekly puts alone hurt (more assignments into falls); weekly
+only in high vol with 0.25d puts and RSI>=70 calls is the best cross-down cell (25.6 / 0.94 / -32), still under
+equal-weight Mag 7 on CAGR but with a far smaller drawdown. DD-alone calls cut drawdown sometimes but churn (13 cycles at
+0.40d) and lose CAGR in 5 of 6 cells; the 7DTE DD<0 0.25d cell (25.8) is the exception and has a flat 2020-22 half.
+4-13 cycles per variant: no cell is statistically distinct from the others.
+
+Puts across earnings reports (branch engine/earnings-puts). Prompt: an outside study (Chronos-3 forecasts vs real
+EOD chains, ~25-delta ~30-DTE puts sampled every 5 sessions, held to expiry at the bid) found puts whose window spans a
+report earned +89 bp of collateral per trade vs +21 to +38 bp without, at the same win rate (~87%) and 5th percentile
+(~-5%). Two new Module 27 modes keep the addendum phases (no new positions -4..0) and only let puts span a report:
+`puts` sizes them to event_budget/combined_budget like `budget` but leaves stock alone (`budget` also trims stock
+before every report, which a 10% name cap with a 10% shock always triggers); `span` uses normal size.
+On AA, 37 names (CAGR / Sharpe / max DD): full AA 17.7% / 1.11 / -14.1%, AD (`puts`) 18.0% / 1.13 / -14.7%, AE (`span`)
+15.4% / 1.02 / -14.6%. AD doubles put P&L (153k vs 73k) at nearly the same stock P&L; AE's full-size collateral crowds
+out stock (1.29M vs 1.71M), the AB/AC pattern again. Split (capital reset): 2020-03..2022 AA 13.8% / 1.01, AD 13.5% /
+0.99; 2023+ AA 21.8% / 1.23, AD 21.0% / 1.19 (puts 53k vs 16k, stock 941k vs 1.03M). AD loses in both halves: the
+full-period gain is path, not edge. Rejected; AA stays.
+Vol forecasts for sizing (stock-lab sizing_test, 37 names, weekly 5-session realised vol, 2020-03..2026-12): EWMA has
+the best QLIKE (0.47 / 0.55 in Feb 2025+) and risk fit (std of return / forecast vol 1.05 / 1.07); Chronos-3 has the
+lowest MAE but runs 2-3 points low (QLIKE 0.50 / 0.62, risk fit 1.19 / 1.23). Inverse-vol portfolios: EWMA, RV20 and
+Chronos within 0.03 Sharpe of each other. Chronos-3 adds nothing for sizing; EWMA is the input to use.
+Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i.e. 0.02% annual vol (NVDA 2023-05-25,
+LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
+anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
+log RV) when the fitted value is not positive.

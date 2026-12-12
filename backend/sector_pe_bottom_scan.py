@@ -4,12 +4,13 @@ Per sector, per month-end, cap-weighted aggregate multiples of its constituents 
   P/E = sum mcap / sum TTM net income; P/B = sum mcap / sum equity;
   fwd P/E (implied, no estimates feed) = P/E / (1 + g), g = same-name YoY growth of TTM net income, clipped to [-50%, +100%].
 Each log multiple gets an expanding z-score vs the sector's OWN past (>= MIN_HIST months, no lookahead); comp_z = mean of those available (n_z).
-cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling).
+cheap = comp_z <= -1; bottom = cheap AND comp_z up >= TURN off its 6-month low (re-rating has started, not still falling)
+AND not a selloff: px_sh = share of the 12m P/E fall from price (vs earnings) must be < 0.5 or blank (P/E rose / P/B only).
 Backtest: sector ETF forward 3/6/12m return minus the equal-weight average of all sector ETFs, by comp_z bucket and signal.
 Sectors = every config.SECTOR_ETFS sleeve (GICS + themes: cannabis, solar, gambling, nanotech, cybersecurity...), members =
 sector_holdings.get_holdings (US listings only; a name can sit in several). A sector-month needs >= MIN_N priced members.
 Survivorship: today's rosters (union-only overlay keeps past adds), names that fell out earlier are missing.
-Run: deck-stack exec backend -- python -u sector_pe_bottom_scan.py"""
+Run: deck-stack exec backend -- python -u sector_pe_bottom_scan.py   (FREQ=W-FRI: weekly rows, *_weekly.csv/html)"""
 import os, json, datetime as dt
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
@@ -35,7 +36,11 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "Drones & Modern Warfare": ("JEDI", ["ONDS", "RDW", "LUNR", "RKLB", "UMAC", "BKSY", "FEIM", "ASTS", "PL", "JOBY", "ACHR",
                                              "AVAV", "AI", "IRDM", "RCAT", "SPIR", "PDYN", "MRCY", "PSN", "KTOS", "TLS", "PLTR",
                                              "SAIC", "CACI", "LDOS", "LHX", "AIRO", "GD", "ESLT", "RTX", "SWMR"]),
-         "Gene Editing": ("-", ["CRSP", "NTLA", "BEAM", "PRME", "EDIT", "CRBU", "VERV"]),
+         # pure-play subscription software incl. mid/small caps (IGV / SKYY are mega-cap-weighted)
+         "SaaS": ("WCLD", ["CRM", "NOW", "WDAY", "TEAM", "HUBS", "DDOG", "SNOW", "MDB", "ZS", "OKTA", "TWLO", "DOCU", "ZM",
+                           "BOX", "DBX", "ASAN", "MNDY", "FRSH", "BILL", "PCTY", "PAYC", "VEEV", "TOST", "SHOP", "CWAN",
+                           "GTLB", "S", "BL", "APPF", "BRZE", "ESTC", "FIVN", "NCNO", "SPT", "PD", "QLYS", "WK", "RNG"]),
+         "Gene Editing": ("-",["CRSP", "NTLA", "BEAM", "PRME", "EDIT", "CRBU", "VERV"]),
          "Sequencing & Genomic Tools": ("-", ["ILMN", "PACB", "TWST", "TXG", "NTRA", "GH", "EXAS", "QGEN", "BRKR"]),
          "Cell & Gene Therapy": ("-", ["KRYS", "FATE", "BLUE", "SRPT", "RGNX", "RCKT", "ALLO", "SANA"]),
          "Big Pharma": ("-", ["LLY", "JNJ", "MRK", "PFE", "ABBV", "BMY", "AMGN", "GILD"]),
@@ -44,13 +49,42 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN", "ALT", "GPCR", "MTSR"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
 MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
+FREQ = os.environ.get("FREQ", "ME")  # "W-FRI" = weekly; windows stay in months, P() converts them to periods
+PER, PY = {"ME": "M"}.get(FREQ, FREQ), (12 if FREQ == "ME" else 52)
+P = lambda months: round(months * PY / 12)
 today = dt.date.today()
 DATA = os.environ.get("DATA_DIR", "/app/.data")  # worktree runs: its .data mount can be root-owned/empty
+DATA_IN = os.environ.get("DATA_IN", "/app/.data")  # inputs (delisted_gic.json); exec runs: the project .data is not mounted
 
 members = {sec: [t for t in (EXTRA[sec][1] if sec in EXTRA else sector_holdings.get_holdings(sec))
                  if t not in ETF.values() and "." not in t] for sec in ETF}
+# survivorship: no historical ETF rosters exist, so delisted names (major exchange, not SPACs, same gates as
+# survivorship_smallcap_study) join their GICS sector; they drop out of the aggregates when their candles stop.
+# shortcut: GICS sectors only (themes have no delisted map); DELISTED=0 = today's rosters only
+# 2026-12-12 (+1,420 delisted): all-sector backtest barely moves (+8.7%/yr t 2.22 -> +8.6% t 2.28), but on the 11 GICS
+# sectors alone the signal is ~0 either way (+4.8% t 0.26 -> +0.7% t 0.09): the edge comes from THEMES, which stay survivor-only.
+if os.environ.get("DELISTED", "1") != "0":
+    from core.models import DelistedCompany
+    # copied from survivorship_smallcap_study (importing it writes to .data and runs its setup)
+    GIC_TO_ETF = {"Technology": "XLK", "Information Technology": "XLK", "Financials": "XLF", "Financial Services": "XLF",
+                  "Health Care": "XLV", "Healthcare": "XLV", "Energy": "XLE", "Consumer Cyclical": "XLY",
+                  "Consumer Discretionary": "XLY", "Consumer Defensive": "XLP", "Consumer Staples": "XLP",
+                  "Industrials": "XLI", "Basic Materials": "XLB", "Materials": "XLB", "Real Estate": "XLRE",
+                  "Communication Services": "XLC", "Utilities": "XLU"}
+    MAJOR_EXCH = {"NASDAQ", "NYSE", "NYSE MKT", "NYSE ARCA", "AMEX", "BATS"}
+    gic = json.load(open(f"{DATA_IN}/delisted_gic.json"))
+    sec_of = {e: s for s, e in config.SECTOR_ETFS.items()}
+    dlc = {d.ticker: d for d in DelistedCompany.objects.filter(ticker__in=list(gic))}
+    n_dl = 0
+    for tk, g in gic.items():
+        d, sec = dlc.get(tk), sec_of.get(GIC_TO_ETF.get((g or "").strip()))
+        nm = (d.name or "").lower() if d else ""
+        if sec and d and (d.exchange or "").strip() in MAJOR_EXCH and not any(w in nm for w in ("acquisition", "blank check", " spac")) \
+                and tk not in members[sec]:
+            members[sec].append(tk); n_dl += 1
+    print(f"delisted names added to GICS sectors: {n_dl}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
-snap_path = f"{DATA}/fundamentals/all_fundamentals.json"
+snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
 fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_date__lte=today, shares_outstanding__gt=0).values(
@@ -65,7 +99,7 @@ def monthly_close(tks):
                                .values_list("ticker", "date", "close")), columns=["ticker", "date", "close"])
         df["date"], df["close"] = pd.to_datetime(df.date), df.close.astype(float)
         for tk, g in df.groupby("ticker", sort=False):
-            out[tk] = g.set_index("date")["close"].sort_index().resample("ME").last()
+            out[tk] = g.set_index("date")["close"].sort_index().resample(FREQ).last()
     return pd.DataFrame(out)
 
 close_m = monthly_close(tickers)
@@ -80,7 +114,7 @@ for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     ttm = q.net_income.astype(float).rolling(4).sum()
     # 4 rows must span ~one year, else a missing quarter makes a fake TTM
     ttm = ttm.where((q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300)
-    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float))).set_index(q.avail_date + pd.offsets.MonthEnd(0))
+    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float))).set_index(q.avail_date.dt.to_period(PER).dt.end_time.dt.normalize())
     f = f.groupby(level=0).last().reindex(midx, method="ffill")
     m = close_m[tk] * f.sh
     ok = m.notna() & f.e.notna() & f.b.notna()  # a name enters every aggregate together or not at all
@@ -90,7 +124,7 @@ mcap, earn, book = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book)
 # shortcut: only the ~565 snapshot names are checked; small caps outside it pass unchecked
 bad = []
 if snap:
-    sm = pd.Timestamp(next(iter(snap.values()))["date"]) + pd.offsets.MonthEnd(0)
+    sm = pd.Timestamp(next(iter(snap.values()))["date"]).to_period(PER).end_time.normalize()
     ref = pd.DataFrame({t: dict(mc=(snap.get(t) or {}).get("market_cap"), pe=(snap.get(t) or {}).get("pe_ratio"))
                         for t in mcap.columns}).T.astype(float)
     r_mc, r_pe = mcap.loc[sm] / ref.mc, (mcap.loc[sm] / earn.loc[sm]).where(earn.loc[sm] > 0) / ref.pe
@@ -105,19 +139,27 @@ rows = []
 for sec in ETF:
     cols = [t for t in members[sec] if t in mcap.columns]
     M, E, B = mcap[cols].sum(axis=1, min_count=1), earn[cols].sum(axis=1, min_count=1), book[cols].sum(axis=1, min_count=1)
-    e_lag = earn[cols].shift(12)
+    e_lag = earn[cols].shift(P(12))
     both = earn[cols].notna() & e_lag.notna()
-    g = (earn[cols].where(both).sum(axis=1) / e_lag.where(both).sum(axis=1)) - 1
-    g = g.where(e_lag.where(both).sum(axis=1) > 0).clip(-0.5, 1.0)
+    e_now, e_was = earn[cols].where(both).sum(axis=1), e_lag.where(both).sum(axis=1)
+    g = (e_now / e_was - 1).where(e_was > 0)
+    # what moved P/E over 12m, same names: log P/E change = log mcap change - log earnings change
+    m_lag = mcap[cols].shift(P(12)).where(both)
+    lpx = np.log(mcap[cols].where(both).sum(axis=1) / m_lag.sum(axis=1))
+    dlpe = lpx - np.log(e_now / e_was).where((e_was > 0) & (e_now > 0))
+    # px_sh = share of a P/E fall that came from price (1 = selloff, 0 = earnings arrived); loss-to-profit = all earnings
+    px_sh = (lpx / dlpe).where(dlpe < 0).clip(0, 1).mask((e_was <= 0) & (e_now > 0), 0.0)
+    g = g.clip(-0.5, 1.0)
     n = mcap[cols].notna().sum(axis=1)
     pe = (M / E).where((E > 0) & (n >= MIN_N))
     rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g),
-                                  pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g), index=midx))
+                                  pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g,
+                                  px12=100 * np.expm1(lpx), px_sh=px_sh), index=midx))
 df = pd.concat(rows).rename_axis("month").reset_index()
 
 def ez(s):  # expanding z of the log multiple vs the sector's own past only
     ls = np.log(s)
-    mu, sd = ls.shift().expanding(MIN_HIST).mean(), ls.shift().expanding(MIN_HIST).std()
+    mu, sd = ls.shift().expanding(P(MIN_HIST)).mean(), ls.shift().expanding(P(MIN_HIST)).std()
     return (ls - mu) / sd
 
 for k in ("pe", "fpe", "pb"):
@@ -126,11 +168,16 @@ for k in ("pe", "fpe", "pb"):
 df["n_z"] = df[["z_pe", "z_fpe", "z_pb"]].notna().sum(axis=1)
 df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1)
 df["cheap"] = df.comp_z <= -1
-df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(6, min_periods=1).min()) >= TURN)
+df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(P(6), min_periods=1).min()) >= TURN)
+# ❌ REFUTED 2026-12-08: requiring px_sh >= 0.5 (P/E fall mostly from price): rel6 1.2->0.7%, the 87 earnings-driven bottoms it
+# removed were the best (rel6 +2.3%, hit6 61%); keeping ONLY those flips to -1.5% in 2023-26.
+# ✅ 2026-12-08: drop price-driven bottoms (px_sh >= 0.5, a selloff = falling knife, rel6 -3.5%): 265->227, rel6 1.2->2.0%,
+# hit6 53->55%; better in both halves (2019-22 0.0->0.7, 2023-26 2.4->3.0) and at 0.3 / 0.7 cut-offs. NaN (P/B only) passes.
+df["bottom"] &= ~(df.px_sh >= 0.5)
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
 etf_m = monthly_close(list(ETF.values()))
-ret = {h: etf_m.shift(-h) / etf_m - 1 for h in (3, 6, 12)}
+ret = {h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
 for h, r in ret.items():
     rel = r.sub(r.mean(axis=1), axis=0)
     df[f"rel{h}"] = 100 * pd.Series(rel.stack(), dtype=float).reindex(pd.MultiIndex.from_arrays([df.month, df.etf])).values
@@ -151,34 +198,37 @@ print(first[["month", "sector", "comp_z", "pe", "fpe", "pb", "rel6", "rel12"]].r
 
 now = df[df.month == midx[-1]].sort_values("comp_z")
 print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
-print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
-out = f"{DATA}/sector_pe_bottom_scan.csv"
+print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
+out = f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.csv"
 df.to_csv(out, index=False)
+rec = df[df.bottom & (df.month > midx[-4])]
+print("\nbottoms, last 3 months:\n" + rec[["month", "sector", "etf", "n", "pe", "pb", "eps_g", "px12", "px_sh", "comp_z"]].round(2).to_string(index=False))
 print(f"\nall sector-months -> {out}")
 
 # full sector list with tickers as a sortable page: used = priced and in the aggregate, excluded = no data or dropped
 now = now.assign(used=[" ".join(t for t in members[s] if t in mcap.columns) for s in now.sector],
                  excluded=[" ".join(t for t in members[s] if t not in mcap.columns) for s in now.sector])
-cols = ["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom", "used", "excluded"]
+cols = ["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom", "used", "excluded"]
 # commodity / bond / currency sleeves hold no stocks, so no P/E or P/B: listed below the table instead of as rows
 thin = now[now.n < MIN_N]
 skipped = ", ".join(f"{r.sector} ({r.etf}{': ' + r.used if r.used else ''})" for r in thin.itertuples())
 table = now[now.n >= MIN_N][cols].round(2).to_html(index=False, na_rep="-", table_id="t", escape=True)
 html = f"""<!doctype html><meta charset="utf-8"><title>Sector P/E bottom scan {midx[-1].date()}</title>
 <style>body{{font:13px system-ui;margin:16px}}table{{border-collapse:collapse}}th{{position:sticky;top:0;background:#eee;cursor:pointer}}
-td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(15),td:nth-child(16){{font:11px monospace;min-width:300px;max-width:420px}}
-td:nth-child(16){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
+td,th{{border:1px solid #ccc;padding:3px 6px}}td:nth-child(17),td:nth-child(18){{font:11px monospace;min-width:300px;max-width:420px}}
+td:nth-child(18){{color:#999}}tr.cheap{{background:#e6f4e6}}tr.bottom{{background:#b9e4b9}}tr.thin{{color:#aaa}}</style>
 <h2>Sector P/E, implied forward P/E, P/B vs own history ({midx[-1].date()})</h2>
 <p>z = log multiple vs the sector's own past (≥{MIN_HIST} months). comp_z = mean of available z's (n_z). cheap: comp_z ≤ -1 (green);
-bottom: cheap and comp_z ≥ 6-month min + {TURN} (dark green). Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
+bottom: cheap, comp_z ≥ 6-month min + {TURN}, and not a selloff (px_sh &lt; 0.5 or blank) (dark green).
+px12 = 12-month same-name mcap change %; px_sh = share of the 12-month P/E fall from price (1 = selloff, 0 = earnings grew into it). Cap-weighted. etf "-" = hand-picked list, no backtest. Click a header to sort.</p>
 <input id="q" placeholder="filter sector / ticker" oninput="for(r of document.querySelectorAll('#t tbody tr'))r.hidden=!r.innerText.toLowerCase().includes(this.value.toLowerCase())">
 {table}
 <p><b>Not scored ({len(thin)}): fewer than {MIN_N} priced stocks</b>, mostly commodity, bond and currency ETFs that hold futures or bonds, no stocks: {skipped}</p>
 <script>
-for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(c[13].innerText=='True')r.className='bottom';else if(c[12].innerText=='True')r.className='cheap'}}
+for(const r of document.querySelectorAll('#t tbody tr')){{const c=r.cells;if(c[15].innerText=='True')r.className='bottom';else if(c[14].innerText=='True')r.className='cheap'}}
 document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=document.querySelector('#t tbody'),d=h.dataset.d=h.dataset.d=='1'?'-1':'1',
 v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 [...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
 </script>"""
-open(f"{DATA}/sector_pe_bottom_scan.html", "w").write(html)
-print(f"page -> {DATA}/sector_pe_bottom_scan.html")
+open(f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html", "w").write(html)
+print(f"page -> {DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html")

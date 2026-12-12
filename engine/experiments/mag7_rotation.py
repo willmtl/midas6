@@ -1,0 +1,89 @@
+"""Mag 7 RSI rotation, one position at a time with all the capital: flat -> on a Mag 7 name whose RSI(14) crossed
+down through its EMA signal while below 50, sell a ~30 DTE put (cash-secured; several signals: the highest DD Independent
+score); assigned -> hold, sell a ~20-delta ~30 DTE call once RSI(14) >= 70; called away -> flat, the next put must be
+on another name. A put that expires worthless -> flat, wait for the next signal. Signal at d's close, fill at the next
+session's bid; expiry settles on the close. Cash earns T-bills; no dividends; shorts marked at intrinsic.
+Put DTE: 30, 7 (weekly), or "vol" = 7 while the name's 20-day realized vol is above its 1-year median, else 30.
+Call: "rsi" = sell once RSI(14) >= 70; "dd" = sell while the DD Independent score < 0 (hold while >= 0).
+  deck-stack exec backend -- python -m engine.experiments.mag7_rotation"""
+import dataclasses
+import numpy as np
+import pandas as pd
+from engine.backtest import Backtest, pick
+from engine.config import Config
+from engine.experiments.wheel import stats
+from engine.run import OUT
+
+MAG7 = ("AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA")
+
+
+def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi"):
+    sig, hv = {}, {}
+    for k in MAG7:
+        x = bt.t[k].ind
+        rv = x.adj.pct_change().rolling(20).std()
+        hv[k] = rv > rv.rolling(252).median()
+        sig[k] = (x.rsi < x.rsi_sig) & (x.rsi.shift() >= x.rsi_sig.shift()) & (x.rsi < 50)
+    sess, cash, tk, sh, short, last, eq, log, inv = bt.sessions, 1e6, None, 0, None, None, {}, [], 0
+    for i, d in enumerate(sess):
+        cash *= 1 + bt.rate.get(d, 0) / 252
+        t = bt.t[tk] if tk else None
+        if t and d in t.splits:
+            r = t.splits[d]; sh = round(sh * r)
+            if short:
+                short["strike"] /= r; short["n"] *= r
+        S = t.close.get(d) if t else None
+        if short and d >= short["exp_s"]:                          # expiry: settle on this close
+            k, n = short["strike"], short["n"]
+            if short["right"] == "P" and S < k:
+                cash -= k * 100 * n; sh += 100 * n; log.append((d, tk, "assigned"))
+            elif short["right"] == "C" and S > k:
+                cash += k * 100 * n; sh -= 100 * n; log.append((d, tk, "called away")); last = tk
+            short = None
+            if not sh:
+                tk = t = None
+        if short is None and i + 1 < len(sess):
+            f = sess[i + 1]                                         # fill next session
+            if sh:
+                right = "C" if (t.ind.rsi.get(d, 0) >= ob if call == "rsi" else t.ind.isortino.get(d, 0) < 0) else None
+            else:
+                c = [k for k in MAG7 if k != last and sig[k].get(d, False) and f in bt.t[k].close.index]
+                tk = max(c, key=lambda k: bt.t[k].ind.isortino.get(d, -9)) if c else None
+                t, right = (bt.t[tk], "P") if tk else (None, None)
+            if right and f not in t.splits:                         # no fills on a split day
+                dl = pdl if right == "P" else cd
+                days = 30 if right == "C" else (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte
+                row = pick(t.surface(f, right, bt.rate[f]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                n = 0 if row is None else sh // 100 if right == "C" else int(cash // (row.strike * 100))
+                if n:
+                    k = np.searchsorted(sess, row.expiration, side="right") - 1
+                    short = dict(right=right, strike=row.strike, n=n, exp_s=sess[min(max(k, i + 2), len(sess) - 1)])
+                    cash += row.bid * 100 * n
+            if not sh and short is None:
+                tk = t = None
+        S = t.close.get(d) if t else None
+        opt = 0.0
+        if short:                                                   # mark short at intrinsic (lower bound on liability)
+            opt = max(short["strike"] - S, 0) if short["right"] == "P" else max(S - short["strike"], 0)
+            opt *= 100 * short["n"]
+        eq[d] = cash + (sh * S if sh else 0) - opt
+        inv += bool(sh or short)
+    return pd.Series(eq), log, inv / len(sess)
+
+
+if __name__ == "__main__":
+    bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ") + MAG7), "2020-03-02")
+    res, logs = {}, {}
+    for pdl, dte, call in [(p, t_, c) for p in (0.25, 0.40) for t_ in (30, 7, "vol") for c in ("rsi", "dd")]:
+        e, log, inv = rotate(bt, pdl, dte=dte, call=call)
+        name = f"put {pdl:.2f}d {dte}DTE, call {'RSI>=70' if call == 'rsi' else 'DD<0'}"
+        res[name] = stats(e) | {k: sum(1 for l in log if l[2] == k) for k in ("assigned", "called away")} | dict(invested=inv)
+        logs[name] = log
+    adj = pd.DataFrame({k: bt.t[k].ind.adj for k in MAG7}).reindex(bt.sessions)
+    res["Mag 7 equal weight (daily)"] = stats((1 + adj.pct_change().mean(axis=1).fillna(0)).cumprod())
+    res["QQQ buy-hold"] = stats(bt.t["QQQ"].ind.adj.reindex(bt.sessions).dropna())
+    df = pd.DataFrame(res).T
+    out = OUT / "mag7_rotation"; out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / "results.csv")
+    pd.DataFrame([(n,) + l for n, lg in logs.items() for l in lg], columns=["variant", "day", "tk", "event"]).to_csv(out / "trades.csv", index=False)
+    print(df.round(3).to_string())

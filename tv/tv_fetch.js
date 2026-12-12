@@ -23,7 +23,7 @@ const [, , symbol = 'NASDAQ:AAPL', timeframe = 'D', nbars = '300', indicatorId =
 const token = process.env.TV_SESSION || undefined;
 const signature = process.env.TV_SIGNATURE || undefined;
 
-const client = new TradingView.Client(token ? { token, signature } : {});
+const client = new TradingView.Client(token ? { token, signature, server: 'prodata' } : {}); // a paid session must use the pro cluster
 const chart = new client.Session.Chart();
 chart.setMarket(symbol, { timeframe, range: Number(nbars) });
 
@@ -63,7 +63,7 @@ chart.onUpdate(() => {
       close: p.close,
       volume: p.volume,
     }));
-  const outDir = '/data/tradingview';
+  const outDir = process.env.TV_OUT || '/data/tradingview';
   fs.mkdirSync(outDir, { recursive: true });
   const safe = symbol.replace(/[^A-Za-z0-9]/g, '_');
   const outPath = path.join(outDir, `${safe}_${timeframe}.json`);
@@ -88,7 +88,7 @@ if (indicatorId) {
       study.onUpdate(() => {
         if (studyDone || !study.periods.length) return;
         studyDone = true;
-        const outDir = '/data/tradingview';
+        const outDir = process.env.TV_OUT || '/data/tradingview';
         fs.mkdirSync(outDir, { recursive: true });
         const safe = symbol.replace(/[^A-Za-z0-9]/g, '_');
         const idSafe = indicatorId.replace(/[^A-Za-z0-9]/g, '_');
