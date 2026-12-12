@@ -979,3 +979,9 @@ Roll out / up (wheel `croll_to=(delta, dte)`: after the buy-back, sell that call
 | close > EMA50 -> 0.20 30d | 20.1 | 0.98 | -22.9 | 371 | 7 |
 
 Refuted: rolling out (later expiry) or up (higher strike, 0.30 / 0.20 delta) never beats holding to expiry. Rolling the in-the-money call to dodge assignment costs 5-10 pt CAGR and doubles the drawdown. Best roll, up -> 0.50 14d, +1.2 pt CAGR with lower Sharpe and deeper drawdown on 11 rolls: noise. The EMA50 trigger re-fires every day above EMA50, so it churns (300+ rolls).
+
+## 2026-12-12: FINAL strategy (user decision)
+
+QQQ wheel: down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delta calls, next-session fills, resale at the expiry close.
+`wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5)`: 29.1% CAGR / Sharpe 1.53 / max dd -13.8% (2020-03 to 2026-12; QQQ buy-hold 17.4 / 0.76 / -35.6).
+Refuted around it: other put / call deltas (plateau 0.17-0.23 / 0.40-0.60), drawdown-size or price z-score third leg, QQQ-ref single names, basket, QLD / TQQQ (incl. switching), take profit 25-99%, call rolls (close, out, up), high-vol names (calls lose on idiosyncratic vol), vol risk premium (none in weekly ATM). Margin (lev 1.25-2x) raises CAGR at a lower Sharpe; optional, not part of the base.
