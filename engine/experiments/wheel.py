@@ -40,7 +40,8 @@ def quote(t, bt, d, sh):
 
 
 def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None):
-    """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium).
+    """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
+    Series applies it only on its True days.
     roll_same: an early close and its new put both fill at this close (last minute of the session).
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
@@ -81,7 +82,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
         if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
-            right = ("C" if calls.get(d, False) and not (hold_under and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
+            right = ("C" if calls.get(d, False) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
                 dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else cd

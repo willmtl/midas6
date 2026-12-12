@@ -701,3 +701,6 @@ Best = `wheel(bt,"QQQ",rules["down+intra"],True,dte=7,exp_same=True)`: 27.9% CAG
 - Roll days: next session QQQ mean -0.46% (56% down) vs +0.08% (44%) all days: why next-session rolls beat same-close on weeklies (March 2020: 182.5 vs 200 strike).
 - 3 of 12 share cycles lost (all 2022: -4.4%, -2.5%, -4.9%), calls sold below cost; QQQ then fell 9-15% in 3 months, so it helped there.
 - Selling below cost vs hold_under, same weekly setup: QQQ 27.9 vs 20.6, AAPL 20.5 vs 17.4, TSLA 33.2 vs 32.3, SPY equal, MSFT 11.5 vs 17.3, NVDA 47.9 vs 55.1, AMZN 4.6 vs 10.0, GOOGL 18.6 vs 23.1, META 16.2 vs 18.7. Lower max DD on 6/9, but lower CAGR on 5/9: the QQQ gain is mostly the one 2022 bear; expect less forward.
+- hold_under only outside a SPY bear (calls below cost allowed while SPY regime is bear/strong_bear, 21% of days), CAGR/Sharpe/maxDD, vs sell-below-cost | hold_under always:
+  QQQ 27.0/1.22/-27 (27.9 | 20.6), AAPL 17.4/0.79/-31 (20.5 | 17.4), MSFT 14.5/0.63/-35 (11.5 | 17.3), NVDA 56.2/1.17/-56 (47.9 | 55.1), AMZN 9.8/0.47/-50 (4.6 | 10.0), GOOGL 23.5/0.91/-41 (18.6 | 23.1), META 17.1/0.62/-67 (16.2 | 18.7), TSLA 38.0/0.87/-71 (33.2 | 32.3), SPY equal.
+  Mean of 8 (no SPY): CAGR 25.4 vs 22.6 | 24.3, Sharpe 0.84 vs 0.80 | 0.79, max DD -47 vs -46 | -50. Best average of the three, one rule for all; wins on no single name by much. Single bear (2022), small edge.
