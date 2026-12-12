@@ -493,3 +493,22 @@ sizing (engine/reports/book_range.py, `book(entry=, calls=)`). CAGR / Sharpe / m
 - Best range version (ADX<20, 45-55) cuts max DD on the new 23 (-13..-15 vs -18..-21) but loses 3-5 pts DD and up to
   0.16 Sharpe on the old 26 and ~1 pt CAGR. Not adopted: no cell-by-cell improvement over the current rule.
 - Cross-up calls get called away more (fewer upside rebounds kept); the RSI<50 cross-down entry is what does the work.
+
+## Put entry by RSI level at the cross-down, 2026-12-12
+
+Put on RSI(14) crossing DOWN its signal, by RSI level at the cross; current rule otherwise (regime/ADX-defensive puts)
+(engine/reports/book_level.py). CAGR / Sharpe / max DD:
+| RSI at cross | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| **<50 (current)** | **21.2/1.77/-11** | **18.6/1.42/-14** | **11.8/1.04/-16** | **12.4/1.03/-19** |
+| >=50 | 17.3/1.35/-19 | 18.0/1.22/-22 | 10.9/0.89/-20 | 12.2/1.01/-19 |
+| any level | 21.7/1.65/-19 | 18.7/1.23/-22 | 14.2/1.06/-24 | 12.8/0.98/-25 |
+| <40 | 14.5/1.79/-7 | 14.5/1.52/-10 | 7.6/0.78/-11 | 6.9/0.75/-11 |
+| 40-50 | 22.4/1.84/-14 | 18.0/1.40/-20 | 9.6/0.84/-20 | 10.3/0.89/-18 |
+| 50-60 | 16.8/1.29/-22 | 13.0/0.91/-29 | 13.3/1.11/-15 | 9.3/0.80/-18 |
+| 60-70 | 15.5/1.31/-16 | 16.1/1.37/-17 | 8.1/0.75/-17 | 8.7/0.87/-16 |
+| >=70 | 11.7/1.77/-7 | 10.4/1.37/-15 | 5.2/0.63/-16 | 5.4/0.70/-16 |
+Equal weight: old 26 27.2/1.23/-27, new 23 15.7/0.80/-28.
+- Cross-down above 50 is worse than below 50 in all 4 cells (Sharpe -0.02..-0.42, DD up to -8 pts): more assignments at
+  higher prices. "Any level" adds CAGR (more trades, more invested) but costs 5-9 pts of max DD.
+- Lower RSI at the cross = safer (fewer trades, smaller DD), higher = riskier. <50 is the best trade-off. Kept.
