@@ -1032,3 +1032,28 @@ SPY % below its all-time high (adj closes since 2019), same test, cagr / sharpe 
 | DD<0 and SPY < 5 / 10 / 15 / 20% off ATH | 23.7 / 25.1 / 27.1 / 29.2 | 1.11 / 1.24 / 1.34 / 1.50 | -29.8 / -24.8 / -21.8 / -13.8 | -24.7 / -19.6 / -11.5 / 5.0 |
 
 Refuted both ways: calls when SPY is far off its high sell into falls that rebound (CAGR 10-22%); blocking calls when SPY is far off its high drops the 2022 calls (dd -22 to -30%). The DD score alone stays best. State 2026-12-11: SPY 9.5% off its high, VIX 23.25.
+
+## 2026-12-12: dip-buy sleeve for the idle cash (`engine/reports/dip_sleeve.py`)
+
+Buy QQQ (or each Mag 7 name, 1/7 slot each) the session after it closes x% below its all-time high (adj closes since 2019), sell when back within 1% of the high; T-bills otherwise. 2020-03 on:
+
+| sleeve alone | cagr | sharpe | max dd | time in |
+|---|---|---|---|---|
+| T-bills | 3.0 | - | 0 | 0 |
+| QQQ buy-hold | 17.4 | 0.76 | -35.6 | 100 |
+| Mag 7 equal-weight buy-hold | 31 | 1.02 | -49 | 100 |
+| QQQ 10 / 15 / 20 / 25 / 30% off ATH | 14.7 / 10.0 / 13.9 / 11.3 / 7.9 | 0.75 / 0.60 / 0.84 / 0.78 / 0.75 | -29.9 / -29.9 / -29.9 / -21.9 / -21.9 | 48 / 35 / 32 / 27 / 22 |
+| Mag 7 10 / 15 / 20 / 25 / 30% off ATH | 20.8 / 22.9 / 22.1 / 22.2 / 24.1 | 0.81 / 0.90 / 0.95 / 1.02 / 1.25 | -47.1 / -45.3 / -40.8 / -38.8 / -33.6 | 71 / 61 / 47 / 42 / 35 |
+
+Combined with the best QQQ wheel (fixed weights, daily rebalance; at $300k the cash left under 4 put contracts is ~18%):
+
+| portfolio | cagr | sharpe | max dd |
+|---|---|---|---|
+| wheel 82% + T-bills 18% | 24.2 | 1.57 | -11.3 |
+| wheel 82% + QQQ 20% off 18% | 26.4 | 1.49 | -12.0 |
+| wheel 82% + Mag 7 20% off 18% | 28.1 | 1.49 | -14.5 |
+| **wheel 82% + Mag 7 30% off 18%** | **28.4** | **1.58** | **-12.4** |
+| wheel 70% + T-bills 30% | 21.0 | 1.60 | -9.6 |
+| wheel 70% + Mag 7 30% off 30% | 27.9 | 1.58 | -12.2 |
+
+Plausible: Mag 7 bought 30% off their highs adds ~4 pt CAGR to the idle cash at the same Sharpe. QQQ dip-buying alone is worse than holding QQQ (too few dips, sells at the high). Caveat: the Mag 7 were picked knowing they won (survivorship); 'all-time high' only since 2019.
