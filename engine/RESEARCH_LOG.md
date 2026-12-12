@@ -936,3 +936,14 @@ Put 0.20, call 0.50, 7 days, 2020-03 on. Buy back at the next session's ask once
 | take 75% puts+calls | 20.2 | 1.09 | -20.1 | 24.1 | 16.5 | 199 | 324 |
 
 Refuted: take profit on puts costs 5-9 pt of CAGR and 5-7 pt of drawdown, in both halves. With 7-day options the remaining premium is small, the buy-back pays the ask, and the new put is sold nearer a market that has just risen (more assignments at higher prices). On calls (18 hits) it ties the best on CAGR with a deeper drawdown: no gain.
+
+Near-full profit (same test, ask <= 1 / 5 / 10% of the premium):
+
+| variant | cagr | sharpe | max dd | half 1 | half 2 | taken | sold |
+|---|---|---|---|---|---|---|---|
+| 99% profit | 29.1 | 1.53 | -13.8 | 33.7 | 24.8 | 0 | 210 |
+| 95% profit | 28.4 | 1.49 | -13.8 | 33.0 | 24.2 | 15 | 209 |
+| 90% profit | 25.3 | 1.43 | -14.1 | 30.7 | 20.1 | 55 | 247 |
+| 90% profit puts | 26.4 | 1.47 | -13.8 | 33.2 | 20.1 | 52 | 244 |
+
+99% never triggers (the ask on a weekly option rarely drops to 1% of the premium before expiry: minimum tick). 95-90% lose 0.7-3.8 pt. Holding weeklies to expiry stays best.
