@@ -827,3 +827,19 @@ RKLB years: 2022 -69%, 2023 +43%, 2024 +380%, 2025 +179%, 2026 -27% (max dd -83%
 | QQQ best wheel, same period | 24.6 | 1.39 | -13.7 | 3.19 |
 
 Refuted on RKLB: the call signal sells the shares in dips that the stock then multiplies past (2023-25); 0.50 calls are the worst. The QQQ rules do not transfer to small, very high-vol names. Only "sell a put to enter, then hold" beats buy-hold (better entry), still -70% dd.
+
+## 2026-12-12: z-score of the price as the call-signal third leg (`engine/reports/zscore.py`)
+
+EMA50 and red-day legs kept; third leg DD score < 0 vs z-score of the price or of price / SPY over 20 / 50 sessions. QQQ put 0.20 call 0.50; 7 names (AAPL MSFT NVDA AMZN GOOGL META TSLA) and RKLB put 0.20 call 0.20. cagr / sharpe / max dd:
+
+| third leg | avg 7 names | QQQ | RKLB |
+|---|---|---|---|
+| **DD score < 0** | **20.7 / 0.71 / -47.6** | **29.1 / 1.53 / -13.8** | 5.0 / 0.38 / -64.0 |
+| none | 14.6 / 0.62 / -44.6 | 13.8 / 1.10 / -12.3 | 4.0 / 0.36 / -63.0 |
+| z20 < -1 / < -2 | 16.6 / 0.64 · 20.6 / 0.71 | 12.9 / 1.03 · 20.6 / 1.11 / -32.7 | 11.5 · 43.9 / 0.85 |
+| z50 < -1 / < -2 | 19.6 / 0.72 · 19.7 / 0.67 | 11.0 / 0.83 · 15.0 / 0.86 | 44.0 · 43.2 |
+| z20 / z50 > -1 | 16.7 / 0.62 · 14.5 / 0.56 | 16.2 / 0.88 · 16.3 / 0.96 | 27.6 · 10.1 |
+| price/SPY z20 < -1 / < 0 | 17.6 / 0.67 · 16.3 / 0.65 | 23.7 / 1.40 · 21.6 / 1.35 | -0.9 · 3.3 |
+| price/SPY z50 < -1 / < 0 | 14.9 / 0.63 · 15.8 / 0.65 | 24.8 / 1.40 · 21.1 / 1.35 | 46.3 · 15.9 |
+
+Refuted: no z-score leg beats the DD score on QQQ (best 24.8 / 1.40) or on the 7-name average. Relative z (vs SPY) beats plain price z on QQQ: relative weakness is the part that matters, and the DD score measures it best. On RKLB the z legs that rarely fire (z < -2, rel z50 < -1) score 43-46%, i.e. close to never selling calls (41.8%).
