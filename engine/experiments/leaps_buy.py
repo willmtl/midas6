@@ -58,20 +58,21 @@ def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False):
     return out
 
 
-def portfolio_long(tr, slots, sess, lev, frac=None):
-    """Equity curve from per-name calls taken in date order when a slot is free; `frac`: premium = frac x equity."""
+def portfolio_long(tr, slots, sess, lev, frac=None, park=None):
+    """Equity curve from per-name calls taken in date order when a slot is free; `frac`: premium = frac x equity;
+    `park`: daily returns the idle cash earns instead of T-bills (QQQ: always invested, calls funded from it)."""
     by_entry = {}
     for t in tr:
         by_entry.setdefault(t["entry"], []).append(t)
     cash, open_, eq = 1e6, [], {}
     for d in sess:
-        cash *= 1 + leaps_dip.rate.asof(d) / 252
+        cash *= 1 + (park.get(d, 0) if park is not None else leaps_dip.rate.asof(d) / 252)
         open_ = [t for t in open_ if t["exit"] >= d]
         equity = eq[max(eq)] if eq else cash                            # before today's buys
         for t in by_entry.get(d, []):
             if sum(o.get("w", 1) for o in open_) + t.get("w", 1) <= slots:   # w: a half tranche takes half a slot
                 slot = equity * (frac or 1 / slots) * t.get("w", 1)
-                t["n"] = min(lev * slot / t["spot"], slot / t["cost"]) / 100  # shortcut: fractional contracts
+                t["n"] = min(lev * slot / t["spot"], slot / t["cost"] if t["cost"] > 0 else np.inf) / 100  # fractional; credit: exposure cap only
                 cash -= t["n"] * 100 * t["cost"]
                 open_.append(t)
         for t in [t for t in open_ if t["exit"] == d]:                # sell on exit day
@@ -82,6 +83,7 @@ def portfolio_long(tr, slots, sess, lev, frac=None):
 
 if __name__ == "__main__":
     qqq = data.bars("QQQ").adj_close
+    qret = qqq.pct_change()
     sess = list(qqq.index[qqq.index >= START])
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     dte = int(sys.argv[3]) if len(sys.argv) > 3 else 365
@@ -95,9 +97,10 @@ if __name__ == "__main__":
             delta = (f"d{sk[1]}" if sk[0] == "delta" else f"k{1 + sk[1]:.1f}") + {False: "", True: " lowvol", "60d": " lowvol60"}[lv]
             for exit_dte, tp in ((60, 0.0), (60, 0.5)):          # tp +100% hurt CAGR on top-10; d0.7/0.8 ~ k0.9/0.8
                 tr = [t | dict(w=1 / len(parts)) for x in parts for tk in names for t in trades(tk, x, sk, exit_dte, tp, dte, lv)]
-                for slots, lev, frac in ((5, 1, None), (10, 1, None), (10, 2, None), (3, np.inf, 0.3)):   # 30% of equity in premium, max 3
-                    e = portfolio_long([dict(t) for t in tr], slots, sess, lev, frac)
-                    res[f"dd{dd} {delta} tp{tp} slots{slots} " + (f"prem{frac:.0%}" if frac else f"lev{lev}")] = stats(e) | dict(
+                for slots, lev, frac, park in ((5, 1, None, None), (10, 1, None, None), (10, 2, None, None), (3, np.inf, 0.3, None),
+                                               (10, 2, None, qret), (10, np.inf, 0.05, qret), (10, np.inf, 0.1, qret)):   # 30% of equity in premium, max 3
+                    e = portfolio_long([dict(t) for t in tr], slots, sess, lev, frac, park)
+                    res[f"dd{dd} {delta} tp{tp} slots{slots} " + (f"prem{frac:.0%}" if frac else f"lev{lev}") + (" +QQQ" if park is not None else "")] = stats(e) | dict(
                         trades=len(tr), win=np.mean([t["val"].iloc[-1] > t["cost"] for t in tr]),
                         avg_ret=np.mean([t["val"].iloc[-1] / t["cost"] - 1 for t in tr]),
                         cost_pct=np.mean([t["cost"] / t["spot"] for t in tr]), miss=np.mean([t["miss"] for t in tr]))

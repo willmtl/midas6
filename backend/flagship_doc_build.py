@@ -29,8 +29,8 @@ try:
 except Exception:
     CONFIGS, SPY_CURVE = [], []
 if CONFIGS and not any(c["key"] == "flagship" for c in CONFIGS):   # snapshot predates it; numbers come from its trace below
-    CONFIGS.append({"key": "flagship", "name": "Flagship — core minus serial issuers",
-                    "desc": "Core, but skip any candidate whose share count grew more than 30% over the last 12 months."})
+    CONFIGS.append({"key": "flagship", "name": "Flagship — core minus serial issuers and overbought picks",
+                    "desc": "Core, but skip any candidate whose share count grew more than 30% over the last 12 months, or whose RSI(14) is above 70 at formation."})
 # configs_compare.json is a one-off snapshot: take each config's numbers + curve from its own (fresher) trace
 for _c in CONFIGS:
     try:
