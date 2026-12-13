@@ -131,6 +131,11 @@ def main():
     for name, e in (("backtest fill=0.5 (data-order ties)", base), ("backtest fill=0.5, tighter-spread ties", want), ("live replay", got)):
         s = stats(e)
         print(name, " ".join(f"{k} {v * (1 if k == 'sharpe' else 100):.2f}" for k, v in s.items()))
+    r = pd.DataFrame({"bt": want.pct_change(), "live": got.pct_change()}).dropna(); diff = (r.live - r.bt).abs()
+    sh = lambda x: x.mean() / x.std() * 252 ** .5
+    print("daily return std: backtest", f"{r.bt.std():.5f}", "live", f"{r.live.std():.5f}", "| mean", f"{r.bt.mean():.6f}", f"{r.live.mean():.6f}")
+    print("Sharpe without the 10 largest return gaps:", {k: round(sh(r.drop(diff.nlargest(10).index)[k]), 3) for k in r})
+    print("largest gaps:\n", r.assign(diff=diff).nlargest(6, "diff").round(4).to_string())
     print("max equity gap %", f"{(got / want.reindex(got.index) - 1).abs().max() * 100:.2f}")
     pathlib.Path("engine/live/state").mkdir(exist_ok=True)
     pathlib.Path("engine/live/state/replay.txt").write_text(out.getvalue() + "\n".join(map(str, wlog)))
