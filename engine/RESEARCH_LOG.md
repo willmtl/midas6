@@ -1203,3 +1203,23 @@ The whole account sits in the deepest top-10 dip that is at least X% off its ATH
 - Yearly returns (30% with green DD): 2020 +35.6, 2021 +61.2, 2022 -33.4, 2023 +237.1, 2024 +197.4, 2025 +71.9, 2026 +12.3.
 - 7 trades, all winners so far. JPM +, TSLA +45.9, NVDA +77.5 (bought 2022-01; the -60.8% drawdown is NVDA in 2022), AMZN +54.2, TSLA +143.4, TSLA +70.0, AVGO open +8.9.
 - Verdict: the return is huge, but it comes from a handful of picks, with a -61% drawdown and a sharpe below the wheel's. The 20-25% thresholds fall to a -72% drawdown. Too fragile to be the main strategy; at most a small sleeve.
+
+### Point-in-time top 10 (replaces the lists typed from memory): dip strategies redone
+- Membership is recomputed every session by `engine/reports/top10_pit.py`, written to `engine/.cache/top10_pit.json`. Market cap = DB close x shares outstanding from the latest FinancialReport with avail_date <= that day.
+- Candidates are the 40 largest at each quarter start. Filters: report <= 400 days old, 20-day median $ volume >= $500M, one share class per company (GOOGL, BRK-B, META incl. FB_old). TNT is excluded for broken candles (~$8,600 a share in 2021). ADRs (BABA, TSM) and new listings (SPCX, ANT, SKHY) are included.
+- Bars: tickers with '-' are mapped to '.'. When a ticker was reused (SPCX), only bars after the last >20-day gap are kept.
+
+| standalone one name, 300k CAD | cagr | sharpe | max dd |
+|---|---|---|---|
+| deepest dip >= 30% with green DD (was 63.8 on the memory lists) | -8.37 | 0.04 | -72.48 |
+| deepest dip >= 20% / 25% with green DD | -9.66 / -7.01 | | -76.7 / -74.1 |
+| deepest dip >= 35% / 40% with green DD | 40.59 / 32.11 | 0.98 / 0.89 | -60.8 / -62.0 |
+| deepest dip >= 30%, no DD filter | 53.92 | 1.10 | -60.82 |
+| green DD + RSI crosses up through 50 -> DD < 0 / under EMA50 / RSI < 50 | 4.05 / 11.70 / 14.74 | 0.29 / 0.52 / 0.57 | -60.6 / -57.6 / -55.5 |
+| green DD + price crosses up through EMA50 -> DD < 0 / under EMA50 / RSI < 50 | -5.26 / 0.86 / -9.37 | | -56.7 / -49.5 / -68.0 |
+| green DD + either cross -> DD < 0 / under EMA50 / RSI < 50 | -7.93 / 7.31 / 4.06 | | -72.3 / -56.8 / -61.0 |
+| QQQ buy-hold | 17.40 | 0.76 | -35.62 |
+
+- The 30% rule: V 2020-03 -> 2020-08 +39.2%, then BABA bought 2021-06 at 30.8% off and never got back to its high. It has been held since, -60.3%. The memory lists had left out ADRs, which hid this.
+- Wheel + equal-weight sleeve, 30% off -> within 1% of ATH, on point-in-time lists: 29.35 / 1.48 / -15.09 (was 32.24 on the memory lists). Wheel + T-bills: 28.46 / 1.54 / -13.59.
+- Verdict: the one-name dip result was an artifact of the hand-picked lists. Green DD + RSI / EMA50 crossovers lose to QQQ buy-hold. None of these beat the wheel on Sharpe.
