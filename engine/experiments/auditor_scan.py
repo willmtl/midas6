@@ -119,6 +119,31 @@ def cik_meta(cik):
     return json.loads(fp.read_text())
 
 
+def polygon_tickers(cik):
+    """[(ticker, delisted date or None)] for the company's common stock, active and delisted (Polygon), cached."""
+    fp = data.ROOT / "edgar" / "ptk" / f"{cik}.json"
+    if not fp.exists():
+        rows = [(r["ticker"], (r.get("delisted_utc") or "")[:10] or None)
+                for active in ("true", "false") for r in data._polygon("/v3/reference/tickers", cik=cik, active=active, limit=100)
+                if r.get("type") in ("CS", "ADRC", "OS")]
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(json.dumps(rows))
+    return json.loads(fp.read_text())
+
+
+def ticker_on(rows, filed):
+    """The symbol trading after `filed`: the first one delisted after it, else the active one (EDGAR's list is today's
+    symbol, often missing or stale for delisted names and de-SPACs)."""
+    later = sorted((d, t) for t, d in rows if d and d > filed)
+    active = [t for t, d in rows if not d]
+    return later[0][1] if later else active[0] if active else None
+
+
+def resolve(ev):
+    """ev with ticker = the Polygon symbol on the filing date where Polygon knows the CIK, else EDGAR's."""
+    return ev.assign(ticker=[ticker_on(polygon_tickers(c), f) or t for c, f, t in zip(ev.cik, ev.filed, ev.ticker)])
+
+
 def deal_flag(meta, filed, days=365):
     f = pd.Timestamp(filed)
     return meta["sic"] == "6770" or any(abs((pd.Timestamp(c) - f).days) <= days for c in meta["changes"])
@@ -160,7 +185,8 @@ def changes(start, end, fetch=auditor_changes, name="auditor"):
 
 def study(start):
     ev = changes(f"{start}-01-01", dt.date.today())
-    ev = ev[ev.resignation & ev.ticker.notna()].drop_duplicates(["cik", "filed"])
+    ev = resolve(ev[ev.resignation].drop_duplicates(["cik", "filed"]))
+    ev = ev[ev.ticker.notna()]
     spy, rows = data.bars("SPY", f"{start}-01-01"), []
     for e in ev.itertuples():
         try:
@@ -201,7 +227,8 @@ def run_book(clean, start, label):
 
 def shells(start):
     ev = changes(f"{start}-01-01", dt.date.today(), shell_exits, "shell")
-    ev = ev[ev.ticker.notna()].sort_values("filed").drop_duplicates("cik")
+    ev = resolve(ev.sort_values("filed").drop_duplicates("cik"))
+    ev = ev[ev.ticker.notna()]
     spy, rows = data.bars("SPY", f"{start}-01-01"), []
     for e in ev.itertuples():
         try:
@@ -224,6 +251,81 @@ def shells(start):
     return df
 
 
+def put_quotes(tk, filed):
+    """ThetaData EOD puts (DTE <= 200) for the 30 days after `filed`, one call per event, cached."""
+    a = pd.Timestamp(filed) + pd.Timedelta(days=1)
+    cols = ["date", "expiration", "strike", "bid", "ask"]
+
+    def build():
+        df = data._theta_call(lambda c: data._chain_frame(c.option_history_eod(
+            symbol=tk.replace(".", ""), expiration="*", max_dte=200, start_date=a.date(),
+            end_date=(a + pd.Timedelta(days=30)).date())), f"puts {tk}")
+        if df is None:
+            return pd.DataFrame(columns=cols)
+        df["date"] = pd.to_datetime(df["created" if "created" in df else "timestamp"]).dt.tz_localize(None).dt.normalize()
+        return df[df.right == "P"][cols]
+    return data._cached(f"shell_puts/{tk}_{filed}", build).astype(
+        {"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})
+
+
+def put_trade(q, bars, target=180, min_dte=60):
+    """Buy the near-ATM put closest to `target` days out (>= min_dte) at the ask on the first quoted session; hold
+    to expiration, worth intrinsic on the last close at or before it. Short leg over the same window, for comparison.
+    shortcut: a delisting before expiration is marked at the last close; a split in the window drops the trade."""
+    q = q[(q.ask > 0) & ((q.expiration - q.date).dt.days >= min_dte)]
+    if q.empty or bars.empty:
+        return {}
+    d0 = q.date.min()
+    q = q[q.date == d0]
+    px = bars.loc[bars.index >= d0]
+    if px.empty or (px.index[0] - d0).days > 3:
+        return {}
+    spot = px.close.iloc[0]
+    exp = q.expiration.iloc[((q.expiration - d0).dt.days - target).abs().argmin()]
+    q = q[q.expiration == exp]
+    o = q.iloc[(q.strike - spot).abs().argmin()]
+    if exp > bars.index[-1] and bars.index[-1] >= pd.Timestamp.today() - pd.Timedelta(days=7):
+        return {}  # still open
+    end = px.loc[:exp]
+    if abs(end.close.iloc[-1] / end.adj_close.iloc[-1] - spot / px.adj_close.iloc[0]) > 0.01 * spot / px.adj_close.iloc[0]:
+        return {}  # split or adjustment inside the window: intrinsic on raw closes is wrong
+    payoff = max(o.strike - end.close.iloc[-1], 0.0)
+    return {"put_date": d0, "dte": (exp - d0).days, "spot": spot, "strike": o.strike, "ask": o.ask,
+            "spread": (o.ask - o.bid) / o.ask, "put_ret": payoff / o.ask - 1,
+            "short_ret": 1 - end.adj_close.iloc[-1] / px.adj_open.iloc[0]}
+
+
+def puts(start=2020):
+    """Puts instead of shorts on $5+ shell exits (ThetaData history starts 2016-2020 depending on the plan)."""
+    sh = pd.read_csv(OUT / "auditor" / "shell_shorts.csv", dtype={"cik": str})
+    sh = sh[(sh.entry_px >= 5) & (sh.filed >= f"{start}-01-01")]
+    rows = []
+    for e in sh.itertuples():
+        try:
+            rows.append({"filed": e.filed, "ticker": e.ticker, "spac": e.spac,
+                         **put_trade(put_quotes(e.ticker, e.filed), prices(e.ticker, start))})
+        except Exception as ex:
+            print(e.ticker, "skipped:", type(ex).__name__, ex)
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "auditor" / "shell_puts.csv", index=False)
+    t = df[df.put_ret.notna()] if "put_ret" in df else df.iloc[:0]
+    print(f"{len(sh)} $5+ shell exits since {start}, {len(t)} with a put bought and expired")
+    if t.empty:
+        return df
+    for label, sub in (("all", t), ("de-SPAC", t[t.spac]), ("reverse merger", t[~t.spac])):
+        r = sub.put_ret
+        print(f"{label:15} n={len(sub):4}  put mean {r.mean():+.0%}  median {r.median():+.0%}  win {(r > 0).mean():.0%}"
+              f"  t {r.mean() / r.std() * len(r) ** .5:+.1f}  | short same window mean {sub.short_ret.mean():+.0%}"
+              f"  median {sub.short_ret.median():+.0%}")
+    print(f"median DTE {t.dte.median():.0f}, median ask {t.ask.median():.2f} on spot {t.spot.median():.2f}, "
+          f"median spread {t.spread.median():.0%} of ask")
+    x = t.assign(y=t.filed.str[:4]).groupby("y").put_ret.agg(["count", "mean", "median"])
+    print("\nby year\n" + x.round(2).to_string())
+    print("\nworst/best\n" + t.sort_values("put_ret").iloc[[0, 1, 2, -3, -2, -1]][
+        ["filed", "ticker", "dte", "spot", "strike", "ask", "put_ret", "short_ret"]].round(2).to_string(index=False))
+    return df
+
+
 def ibkr_borrow():
     """IBKR short-stock file: ticker -> fee (annual %), available shares ('>10000000' -> 1e7)."""
     with urllib.request.urlopen("ftp://shortstock:@ftp2.interactivebrokers.com/usa.txt", timeout=120) as r:
@@ -236,7 +338,8 @@ def ibkr_borrow():
 
 def borrow(days):
     ev = changes(dt.date.today() - dt.timedelta(days=days), dt.date.today(), shell_exits, "shells")
-    ev = ev[ev.ticker.notna()].sort_values("filed").drop_duplicates("cik")
+    ev = resolve(ev.sort_values("filed").drop_duplicates("cik"))
+    ev = ev[ev.ticker.notna()]
     df = ev.merge(ibkr_borrow(), on="ticker", how="left")
     df["age_days"] = (pd.Timestamp.today() - pd.to_datetime(df.filed)).dt.days
     df["age"] = pd.cut(df.age_days, [-1, 30, 91, 182, 366], labels=["<1m", "1-3m", "3-6m", "6-12m"])
@@ -248,9 +351,73 @@ def borrow(days):
     return df
 
 
+PAPER = data.ROOT / "paper" / "shell_shorts.jsonl"
+
+
+def paper_net(px, spy, fee, hold=126):
+    """(net, sessions) of a SPY-hedged short entered at px's first open, held up to `hold` sessions, fee in %/yr."""
+    h = min(hold, len(px) - 1)
+    d0, d1 = px.index[0], px.index[h]
+    hedge = spy.adj_close.asof(d1) / spy.adj_open.loc[d0] - 1
+    return hedge - (px.adj_close.iloc[h] / px.adj_open.iloc[0] - 1) - fee / 100 * (d1 - d0).days / 365, h
+
+
+def paper_score(rows):
+    """Status and net return of every ledger entry; fee = mean of its daily marks."""
+    marks = pd.DataFrame([r for r in rows if r.get("fee") is not None], columns=["ticker", "fee"])
+    fee = marks.groupby("ticker").fee.mean()
+    spy, out = data.bars("SPY", "2026-01-01"), []
+    for r in (r for r in rows if r["kind"] == "entry"):
+        s = {k: r[k] for k in ("date", "filed", "ticker", "fee", "available")}
+        try:
+            px = prices(r["ticker"], r["date"][:4])
+            px = px.loc[px.index > pd.Timestamp(r["date"])]
+            if not r["available"]:
+                s["status"] = "no shares"
+            elif px.empty:
+                s["status"] = "pending"
+            elif px.close.iloc[0] < 5:
+                s.update(status="under $5", entry_px=px.close.iloc[0])
+            else:
+                net, h = paper_net(px, spy, fee.get(r["ticker"], r["fee"]))
+                s.update(status="closed" if h == 126 else "open", entry_px=px.close.iloc[0], sessions=h, net=net)
+        except Exception as ex:
+            s["status"] = f"error {type(ex).__name__}"
+        out.append(s)
+    return pd.DataFrame(out, columns=["date", "filed", "ticker", "fee", "available", "status", "entry_px", "sessions", "net"])
+
+
+def paper(days=10):
+    """Forward test, daily (Celery shell-paper-daily): append each new Item 5.06 closing of the last --days with today's
+    IBKR fee and shares available (kind=entry), and today's fee for each pending/open paper short (kind=fee), to an
+    append-only ledger, then score it. A paper short opens at the first open after it was recorded, only with IBKR
+    shares and a $5+ price; 126 sessions against long SPY at the mean of its daily fee marks."""
+    rows = [json.loads(l) for l in PAPER.read_text().splitlines()] if PAPER.exists() else []
+    today, num = dt.date.today(), lambda x: None if pd.isna(x) else float(x)
+    ev = changes(today - dt.timedelta(days=days), today, shell_exits, "shell")
+    ev = resolve(ev.sort_values("filed").drop_duplicates("cik"))
+    ev = ev[ev.ticker.notna() & ~ev.cik.isin({r["cik"] for r in rows if r["kind"] == "entry"})]
+    ibkr = ibkr_borrow().set_index("ticker")
+    new = [dict(kind="entry", date=str(today), cik=e.cik, ticker=e.ticker, name=e.name, filed=e.filed,
+                fee=num(ibkr.fee.get(e.ticker)), available=num(ibkr.available.get(e.ticker))) for e in ev.itertuples()]
+    sc = paper_score(rows + new)
+    marks = [dict(kind="fee", date=str(today), ticker=t, fee=num(ibkr.fee.get(t)), available=num(ibkr.available.get(t)))
+             for t in sc[sc.status.isin(["pending", "open"])].ticker if t not in {n["ticker"] for n in new}]
+    PAPER.parent.mkdir(parents=True, exist_ok=True)
+    with PAPER.open("a") as f:
+        f.writelines(json.dumps(r) + "\n" for r in new + marks)
+    (OUT / "auditor").mkdir(parents=True, exist_ok=True)
+    sc.to_csv(OUT / "auditor" / "shell_paper.csv", index=False)
+    print(f"{len(new)} new closings recorded, {len(marks)} fee marks\n" + sc.to_string(index=False))
+    traded = sc[sc.net.notna()]
+    if len(traded):
+        print(f"\npaper shorts {len(traded)}: net mean {traded.net.mean():+.1%}, closed {(traded.status == 'closed').sum()}")
+    return sc
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("recent", "study", "shells", "borrow"))
+    ap.add_argument("mode", choices=("recent", "study", "shells", "borrow", "puts", "paper"))
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--start", type=int, default=2015)
     a = ap.parse_args()
@@ -260,6 +427,10 @@ if __name__ == "__main__":
         shells(a.start)
     elif a.mode == "borrow":
         borrow(a.days)
+    elif a.mode == "puts":
+        puts(max(a.start, 2016))
+    elif a.mode == "paper":
+        paper(a.days)
     else:
         print(changes(dt.date.today() - dt.timedelta(days=a.days), dt.date.today())
               .sort_values("filed", ascending=False).to_string(index=False))
