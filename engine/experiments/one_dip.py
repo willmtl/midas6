@@ -197,3 +197,10 @@ print('daily return corr wheel vs 3-day top 3', round(rw.corr(rx), 2))
 for w in (0.3, 0.5, 0.7):
     m = CAP * (1 + (1 - w) * rw + w * rx).cumprod(); s_ = stats(m)
     print(f'mix {w:.0%} 3-day top 3 (10 bps) / {1 - w:.0%} wheel', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}", 'oos', {k_: round(v_, 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, yr(m).round(1).to_dict())
+# same mixes with real capital: two separate accounts, never rebalanced (the wheel sim takes no cash in or out); wheel trades whole contracts on its own share
+for w in (0.3, 0.5):
+    ew, _ = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=(1 - w) * CAP)
+    m = ew.reindex(sess).ffill() + w * EV['3-day window -> parked exit, top 3 names @ 10 bps a side']; s_ = stats(m); sw = stats(ew)
+    print(f'real-capital mix {w:.0%} / {1 - w:.0%}, no rebalance', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}",
+          'oos', {k_: round(float(v_), 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, f"wheel alone on ${(1 - w) * CAP:,.0f}: cagr {sw['cagr'] * 100:.2f} sharpe {sw['sharpe']:.2f}",
+          f'end weight in the strategy {w * EV["3-day window -> parked exit, top 3 names @ 10 bps a side"].iloc[-1] / m.iloc[-1]:.0%}', yr(m).round(1).to_dict())

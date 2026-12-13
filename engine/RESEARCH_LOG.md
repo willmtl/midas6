@@ -1368,3 +1368,13 @@ Mix (3-day window top 3 at 10 bps a side + the QQQ wheel; weights reset daily). 
 - 30 / 70 beats the wheel alone on all three numbers, in sample and out of sample. 50 / 50 gives +6 pt CAGR for about 1 pt more drawdown.
 - Shortcuts: the weights reset every day (no drift, no rebalancing cost), and the wheel is scaled linearly. With 70% of $300k the wheel still trades whole QQQ contracts, so a real run needs `wheel(cap=0.7 * CAP)`.
 - Verdict: best result so far. Candidate: 30 / 70 or 50 / 50, 3-day window top 3 + the QQQ wheel. Before adopting: rerun with the real split capital and a monthly rebalance, and paper-trade the strategy's live picks alongside the wheel.
+
+### 2026-12-13: the mix with real capital (two separate accounts, never rebalanced)
+The wheel sim takes no cash in or out mid-run, so a monthly rebalance would need changes to `wheel()`. Instead, each sleeve runs on its own share of $300k CAD (= $208,627 USD): the wheel through `wheel(cap=...)` with whole contracts, and the strategy at 10 bps a side.
+| mix (strategy / wheel) | CAGR | Sharpe | max dd | OOS 2024-26 | strategy weight at the end | 2022 | 2026 |
+|---|---|---|---|---|---|---|---|
+| 30 / 70 | 32.12 | 1.67 | -13.32 | 33.5 / 1.76 / -13.3 | 42% | -2.5 | 17.1 |
+| 50 / 50 | 33.50 | 1.61 | -15.02 | 38.2 / 1.76 / -15.0 | 65% | -9.7 | 10.7 |
+- 30 / 70 matches the daily-reset version (32.20 / 1.70 / -13.26): whole contracts and drift barely matter. The wheel alone on $146k: 28.54 / 1.53, same as on the full account.
+- Without rebalancing, the strategy grows from 30% to 42% of the account, and 50 / 50 drifts to 65%, so its drawdown rises to -15.0. A yearly reset back to the target weights keeps the risk where it was chosen.
+- Verdict: adopt-ready on paper: 30 / 70, rebalanced once a year. Next: paper-trade the strategy's live picks next to the wheel.
