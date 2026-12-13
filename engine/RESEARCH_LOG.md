@@ -1568,3 +1568,24 @@ The +roll normally closes the put only while its ask is below the premium collec
 | any price | 9.98 | 1.26 | -10.42 | 5.01 | 13.71 | 222 | 3 |
 
 Verdict: refuted. Rolling at a loss avoids assignments (16 down to 3), but every roll locks in the loss plus the spread, and rolls more than triple. The 2x cap trims max DD by 0.75 points for 5.4 points of CAGR, which is not worth it. In 2020-22, rolling at a loss chases a falling market: CAGR drops to 5 at caps of 3x and above. Assignment followed by calls recovers better than repeated loss-taking.
+
+## Idle cash in QQQ, ITM call rolls, stop-loss (2026-12-13, `experiments/wheel_ideas5.py`, `wheel(stop=)`)
+
+Final wheel, $208,623, 2020-03 to 2026-12. Mean idle cash (not securing a put) is 17.6% of equity. The idle-cash fill is an overlay: the idle fraction is held in QQQ instead of T-bills, re-set daily at the close, with no trading cost and no dividends.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| idle cash in QQQ | 24.33 | 1.26 | -23.25 | 28.21 | 21.57 |
+| idle cash in QQQ, at most 15% of equity | 31.34 | 1.73 | -11.64 | 35.11 | 28.65 |
+| ITM call bought back, new call on signal | 16.76 | 0.85 | -36.76 | 12.49 | 20.12 |
+| ITM call rolled to 0.30 delta 7 days | 21.16 | 1.01 | -23.03 | 20.58 | 21.77 |
+| ITM call rolled to 0.50 delta 14 days | 27.46 | 1.30 | -21.07 | 24.89 | 29.53 |
+| stop 5% below cost, new put at once | 25.95 | 1.70 | -10.87 | 29.49 | 23.41 |
+| stop 5% below cost, wait 10 sessions | 25.30 | 1.67 | -11.32 | 28.67 | 22.89 |
+| stop 10% or 15% below cost (wait 0 or 10) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+
+Verdict: all three refuted.
+- Idle cash in QQQ: the idle cash is mostly the earnings-skip windows and the days after a call-away. Putting it in QQQ re-adds exactly the risk the skip removes, so max DD goes from -9.6 to -23. A 15% cap gains nothing (+0.03 CAGR) for 2 points more drawdown.
+- ITM call rolls lose again on the final wheel, as on the older baseline (call_roll.py): getting called away is what protects the wheel.
+- Stop-loss: assigned shares never closed 10% below the cost basis in this period, so 10% and 15% stops never fire. A 5% stop sells at the low and loses 5.4 points of CAGR.
