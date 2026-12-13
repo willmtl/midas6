@@ -1948,3 +1948,9 @@ sleeves (theme ETFs like cannabis and solar may drag), and the pick without the 
   missing (survivorship favors the rebound). COMMODITY ETFs (20): 664 signal months, 12m -1.9% mean, -6.4% median, 36% up,
   -16.6% vs SPY; book -8.2%/yr. Roll decay (contango) makes UNG, WEAT, CORN, CANE, URA, PPLT keep making new lows.
   VERDICT: near-ATL is no buy signal. Sectors: weak bounce only after crashes, not significant. Commodity ETFs: avoid.
+- Near-low + our timing (2026-12-13, backend/near_atl_timing.py, daily EODHD 2002-2026, fill next close, 63-session re-entry
+  gap). 12m return minus SPY (t over distinct signal months) / exit on red DD + RSI x down its SMA14 (per trade vs SPY):
+  SECTORS (115 ETFs): near low any day +2.6% t 0.5 / +0.6%; + green DD +5.7% t 0.9 / -0.4%; + RSI x up SMA14 +3.1% t 0.6 /
+  -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
+  WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
+  VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
