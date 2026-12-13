@@ -25,3 +25,6 @@ frontend/build/
 
 # Frontend is a self-managed git repo (own .git) — versioned separately
 /frontend/
+
+# large DB dumps (never commit)
+*.sql

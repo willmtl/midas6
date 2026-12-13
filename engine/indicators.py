@@ -16,6 +16,19 @@ def rsi(close, n=14):
     return r.mask(dn == 0, np.where(up == 0, 50.0, 100.0))         # no losses in the window: 100 (flat: 50)
 
 
+def dmi(high, low, close, n=14):
+    """Wilder's +DI, -DI and ADX."""
+    up, dn = high.diff(), -low.diff()
+    pdm = up.where((up > dn) & (up > 0), 0.0)
+    mdm = dn.where((dn > up) & (dn > 0), 0.0)
+    tr = pd.concat([high - low, (high - close.shift()).abs(), (low - close.shift()).abs()], axis=1).max(axis=1)
+    w = lambda s: s.ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    atr = w(tr)
+    pdi, mdi = 100 * w(pdm) / atr, 100 * w(mdm) / atr
+    adx = w(100 * (pdi - mdi).abs() / (pdi + mdi).replace(0, np.nan))
+    return pd.DataFrame(dict(pdi=pdi, mdi=mdi, adx=adx))
+
+
 def macd_hist(close, fast=12, slow=26, signal=9):
     m = ema(close, fast) - ema(close, slow)
     return m - ema(m, signal)
