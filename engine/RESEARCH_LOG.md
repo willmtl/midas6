@@ -2247,3 +2247,27 @@ The replay books cash on the day it is received, so its numbers are the honest o
 7. Alerts: scheduled with cron and MAILTO, every run's output, including a failed Gateway login, is mailed.
 
 The replay now runs the `--live` path (fake fills at the limit): 179 of 180 sells identical, 67 rolls in both, same equity as before. Not yet run against IBKR: the next step is a paper-account run (port 4002) with `--dry`, then `--live` on paper.
+
+## Pre-market gap roll: buy the short put back at the open after a gap down (2026-12-13), rejected
+
+Question: with Cboe's 7:30-9:25 ET session for QQQ options, should the live wheel buy its short put back before the
+open when QQQ gaps down, then sell the next put on that close? Script `engine/live/gapdown.py` re-runs the final wheel
+(tighter-spread ties) with that branch added. There are no intraday option quotes, so the open price is Black-Scholes at
+the open spot with the higher of the contract's IV at the prior close and at that close, plus twice the prior close's
+spread (fill 0.5 = mid, 0 = ask).
+
+| gap trigger (open vs prior close) | gap buybacks | CAGR | Sharpe | max DD | 2023+ CAGR |
+|---|---|---|---|---|---|
+| none (final wheel) | 0 | 32.66 | 1.84 | -10.78 | 29.51 |
+| -0.5% | 189 | 8.22 | 1.00 | -14.65 | 12.43 |
+| -0.5% and below the sale spot | 133 | 8.93 | 1.31 | -7.35 | 12.38 |
+| -1% | 73 | 12.72 | 1.13 | -17.33 | 18.89 |
+| -1.5% | 43 | 17.54 | 1.49 | -16.91 | 21.63 |
+| -2% | 19 | 17.56 | 1.46 | -17.55 | 22.22 |
+| -3% | 10 | 17.67 | 1.45 | -17.88 | 20.96 |
+
+(fill at the ask instead of mid changes CAGR by under 0.5 points.) Every trigger loses badly, even ten buybacks in six
+years. Why: gaps down mean-revert. The buyback locks in the loss at the low (2022-02-24 opened -3.2% and closed +3.4%),
+and the wheel, now flat or on a fresh put, misses the rebound that the held put or assigned shares would have caught.
+The worst relative day is 2025-04-09 (+12% tariff-pause rally): the base was assigned the day before and held the
+shares; the gap variant was not. Keep trading only at the close (15:30-16:00 window); no pre-market action.
