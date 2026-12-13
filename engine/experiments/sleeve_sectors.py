@@ -42,6 +42,14 @@ nq = tuple(k for k in SEC if k not in ('XLK', 'XLC', 'XLY'))
 S = {'DD/RSI entry, top 3, parked exit': slots(N3, X0, D), 'DD/RSI entry, top 3, parked exit, no XLK/XLC/XLY': slots(N3, X0, D, names=nq),
      'top 3 green DD, weekly': slots(G, None, D, every=5), 'top 3 green DD, weekly, no XLK/XLC/XLY': slots(G, None, D, every=5, names=nq),
      'top 1 green DD, weekly': slots(G, None, D, n=1, every=5), 'equal-weight 11 sectors (control)': (R.mean(axis=1), None)}
+# most oversold that just went green: DD crossed up through 0 in the last 5 sessions, ranked by depth below the 52-week high or lowest 20-day RSI
+NG = up(D, 0 * D).astype(int).rolling(5).max().astype(bool) & G
+DEEP = (1 - A / A.rolling(252).max()).reindex(sess).ffill()
+LOW = -RSI.rolling(20).min()
+for n in (1, 3):
+    for pn, p in (('deepest below 52w high', DEEP), ('lowest 20d RSI', LOW)):
+        for xn, x in (('parked exit', X0), ('exit on red DD', ~G)):
+            S[f'just green, {pn}, top {n}, {xn}'] = slots(NG, x, p, n=n)
 
 eq = lambda r: CAP * (1 + r).cumprod()
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))

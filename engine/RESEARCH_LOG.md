@@ -1981,3 +1981,7 @@ engine/experiments/sleeve_sectors.py. 11 SPDR sectors, 10 bps a side, mix with t
 | equal-weight 11 sectors (control) | 10.93 / 0.65 / -32.04 | 0.59 | 27.21 / 1.68 / -11.47 | 25.16 / 1.58 / -14.25 |
 - DD picks no better sectors than holding all 11 (best 11.2% vs 10.9%); dropping the tech-like sectors makes it worse. Sectors still correlate 0.4-0.6 with the wheel (more than gold/bonds) and earn ~10%, so every mix lowers CAGR and Sharpe.
 - DD works on top-10 megacaps (big dispersion) but not on sectors (diversified baskets, little dispersion). Stay 100% wheel.
+- Most oversold sector that just went green (DD crossed up through 0 in the last 5 sessions; rank by depth below the 52w high or lowest 20d RSI; parked exit or exit on red DD; top 1 / top 3). 8 variants, sleeve_sectors.py:
+  - best sleeves: deepest, top 1, exit on red DD 18.67 / 0.79 / -37.22 (2022 -36.4); lowest 20d RSI, top 1, parked exit 16.54 / 0.79 / -26.23; lowest 20d RSI, top 3, parked exit 15.16 / 0.85 / -25.67 (the steadiest, beats equal weight 10.93 / 0.65).
+  - best mixes: 20% deepest top 1 red-DD exit 29.16 / 1.68 / -11.72; 20% lowest-RSI top 3 parked 28.19 / 1.75 / -10.98. All below the wheel alone (31.31 / 1.83 / -9.56). Deepest top 1 parked exit was the worst (-0.88 / 0.08 / -52.08).
+  - Oversold + just green adds ~4-5 pts over equal-weight sectors, but sectors still earn half the wheel and correlate ~0.5 with it. Refuted as a sleeve.
