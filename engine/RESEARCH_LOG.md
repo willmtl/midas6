@@ -1921,3 +1921,24 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
 - Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
+
+### 2026-12-13: does implied-volatility skew predict the market? (`experiments/iv_skew`)
+
+Two skew measures vs forward index log returns at 5/21/63 sessions; signal = level and its 252-session percentile
+(past only). Spearman IC, OLS t-stat with Newey-West (lag = horizon), quintile means, P(21d drop > 5%).
+1. CBOE SKEW index vs SPX price (CBOE CSVs, 1990-2026, n=9289). No directional edge: return IC -0.07..+0.04, best
+   |NW t| 1.86 (pct1y, 21d). Top-quintile pct1y 21d fwd +0.17% vs bottom +1.19%, but only in the 2010+ half
+   (1990-2009 flat). Crash odds do not rise with SKEW (2010+: top quintile 5.7% vs bottom 9.6%). Consistent in
+   both halves: high SKEW precedes LOWER realized vol (IC -0.13..-0.24): tail hedges are bid in calm markets.
+   Timing SPX (cash when pct1y > 0.8): CAGR 7.2% / Sharpe 0.51 vs buy-hold 8.5% / 0.54.
+2. Chain skew, ThetaData EOD 2020-03..2026-12 (SPY n=1698, QQQ n=1681): IV(25d put) - IV(25d call) at ~30 DTE,
+   median 6.0 vol pts for both; also normalized by the 50d put IV.
+   - Raw skew: high level -> higher fwd return (SPY 21d IC +0.13 t 2.07, 63d IC +0.21 t 2.18; QQQ 21d t 1.45),
+     but it rides the vol level (fwd vol IC +0.40): it is buy-after-a-selloff (2020, 2022), not skew.
+   - Normalized skew pct1y, 63d: SPY IC +0.17 t 1.77, QQQ IC +0.21 t 2.17; top quintile +5.4% / +7.1% vs bottom
+     +2.4% / +1.8%; again lower fwd vol (IC -0.24..-0.28). Contrarian sign (steep skew -> better returns), ~27
+     independent 63d windows, ~48 tests: not significant after multiple testing.
+   - Timing (cash when normalized pct1y > 0.8) disagrees across ETFs: QQQ Sharpe 0.79 vs 0.67 buy-hold, SPY 0.64 vs
+     0.74. It also contradicts the IC sign above, so it is noise.
+Verdict: skew does not predict market direction. It is a volatility signal: raw skew moves with the vol
+level, while relative skew (CBOE SKEW, normalized) is high before calm periods. Not added to the wheel or flagship.
