@@ -1502,3 +1502,16 @@ Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawd
 - 30 / 70 still adds +2.4 to +3.7 pt CAGR and +0.05 to +0.13 Sharpe over the final wheel. The drawdown is 1-2 pt deeper than the wheel's -9.6 (vs its own restart control, about the same).
 - 2022 is positive in the mix (+7.5 to +9.4) even though the sleeve lost 24.1% that year. The 2023-25 objection in the earlier decision ("gain only from the mega-cap run") still holds for the sleeve on its own.
 - Live picks for the sleeve (signals on the 2026-12-11 close): AAPL, AMZN, LLY, 1/3 each. AMZN replaced MSFT on 2026-12-09. Each holding is sold when its DD is red and its RSI crosses down its MA.
+
+## 2026-12-13: crash switch: 100% in the top-3 sleeve while SPY is down X% (else 30 / 70 with the final wheel)
+Back to 30 / 70 when SPY is within X/2 of its high. Daily-reset weights, 10 bps a side on the sleeve. SPY's max drawdown in the backtest: -34.1% (2020-03-23); 2022 max -25.4%.
+| switch at SPY | CAGR | Sharpe | max dd | 2020 | 2022 | 2023 |
+|---|---|---|---|---|---|---|
+| never (30 / 70) | 34.30 | 1.94 | -10.21 | 62.9 | 9.0 | 42.1 |
+| -10% | 31.89 | 1.58 | -26.02 | 48.1 | -18.7 | 94.5 |
+| -15% | 31.18 | 1.62 | -26.02 | 41.8 | -16.7 | 83.4 |
+| -20% | 31.64 | 1.64 | -26.02 | | | |
+| -25% | 33.17 | 1.77 | -14.55 | 45.8 | -5.9 | 73.7 |
+| -30% | 31.16 | 1.85 | -10.21 | 38.8 | 9.0 | 42.1 |
+- Refuted at every threshold. The sleeve is a momentum entry (RSI turning up in mega caps), so it keeps buying bounces during a falling market and gets stopped out. In 2022 it lost 24% while the wheel made money: a crash is exactly when the wheel should carry the account, not the sleeve.
+- -30% fired once (27 sessions in March-April 2020) and cost 24 pt that year: the sleeve was buying into the crash's last leg.

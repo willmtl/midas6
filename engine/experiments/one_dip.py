@@ -227,3 +227,13 @@ s_ = stats(pd.concat(parts)); print('wheel alone, restarted yearly', f"cagr {s_[
 P3 = runs['3-day window -> parked exit, top 3 names'][1]; d = sess[-1]   # live picks for the 30% sleeve: names to hold after the last close, 1/3 of the sleeve each
 print('top-3 sleeve on', d.date(), {k: dict(close=round(C.at[d, k], 2), dd=round(D.at[d, k], 2), rsi=round(RSI.at[d, k], 1), rsi_ma=round(RM.at[d, k], 1)) for k in sorted(P3.iloc[-1])}, 'empty slots:', 3 - len(P3.iloc[-1]))
 print('changes in the last 10 sessions:', [(x.date(), sorted(P3[x] - P3.shift(1)[x]), sorted(P3.shift(1)[x] - P3[x])) for x in sess[-10:] if isinstance(P3.shift(1)[x], frozenset) and P3[x] != P3.shift(1)[x]])
+# crash switch: 100% in the top-3 sleeve while SPY is >= X% below its high, back to 30 / 70 when SPY is back within X/2 of it.
+# shortcut: daily-reset weights (the wheel sim can't be resized mid-run); fine to compare against the 30 / 70 daily-reset row
+sdd = (1 - spy / spy.cummax()).reindex(sess).ffill() * 100
+print('SPY max drawdown in the backtest', round(sdd.max(), 1), 'on', sdd.idxmax().date(), '| 2022 max', round(sdd['2022'].max(), 1))
+for x in (10, 15, 20, 25, 30):
+    on, st = [], False
+    for v in sdd: st = v >= x if not st else v > x / 2; on.append(st)
+    wt = pd.Series(on, sess).shift(2, fill_value=False).map({True: 1.0, False: 0.3})   # signal on the close, fill at the next close
+    m = CAP * (1 + (1 - wt) * rw + wt * rx).cumprod(); s_ = stats(m)
+    print(f'crash switch at SPY -{x}%', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}", f'days 100% stock {int((wt == 1).sum())}', yr(m).round(1).to_dict())
