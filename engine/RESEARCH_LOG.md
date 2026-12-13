@@ -1985,3 +1985,17 @@ engine/experiments/sleeve_sectors.py. 11 SPDR sectors, 10 bps a side, mix with t
   - best sleeves: deepest, top 1, exit on red DD 18.67 / 0.79 / -37.22 (2022 -36.4); lowest 20d RSI, top 1, parked exit 16.54 / 0.79 / -26.23; lowest 20d RSI, top 3, parked exit 15.16 / 0.85 / -25.67 (the steadiest, beats equal weight 10.93 / 0.65).
   - best mixes: 20% deepest top 1 red-DD exit 29.16 / 1.68 / -11.72; 20% lowest-RSI top 3 parked 28.19 / 1.75 / -10.98. All below the wheel alone (31.31 / 1.83 / -9.56). Deepest top 1 parked exit was the worst (-0.88 / 0.08 / -52.08).
   - Oversold + just green adds ~4-5 pts over equal-weight sectors, but sectors still earn half the wheel and correlate ~0.5 with it. Refuted as a sleeve.
+
+### Sector signal -> cheapest P/B stock inside the ETF (2026-12-13): best sector sleeve yet, still only ties the wheel
+engine/experiments/sleeve_sector_value.py (needs engine/.cache/nport_rosters.json = .data/nport_rosters.json copied in). When a sector slot opens, buy the lowest P/B stock(s) in that ETF's latest N-PORT roster (quarter end + 60 days), P/B = Candle close x shares / total_equity as of avail_date, equity > 0. Held until the sector exit. 634 roster tickers, 553 with P/B. Candle closes = no dividends (understates value names). 10 bps, 20% mix reset daily.
+| sector rule -> what the slot buys | sleeve alone | corr | 20% mix (all / IS / OOS Sharpe) | 2022 sleeve |
+|---|---|---|---|---|
+| wheel alone | | | 31.31 / 1.83 / -9.56 (1.91 / 1.76) | |
+| lowest 20d RSI, top 3, parked -> ETF | 15.16 / 0.85 / -25.67 | 0.54 | 28.19 / 1.75 / -10.98 | -9.1 |
+| lowest 20d RSI, top 3, parked -> cheapest P/B stock | **26.61 / 1.01 / -28.83** | 0.34 | **31.08 / 1.86 / -10.56 (1.79 / 2.00)** | -4.0 |
+| lowest 20d RSI, top 3, parked -> 3 cheapest P/B | 23.92 / 1.02 / -25.94 | 0.38 | 30.35 / 1.85 / -10.07 (1.86 / 1.88) | +4.9 |
+| DD/RSI entry, top 3 -> 3 cheapest P/B | 18.34 / 0.80 / -40.21 | 0.35 | 29.22 / 1.79 / -12.02 | -7.8 |
+| deepest, top 1, red-DD exit -> 3 cheapest P/B | 26.85 / 0.85 / -63.77 | 0.37 | 31.53 / 1.75 / -13.73 | -22.6 |
+| deepest, top 1, red-DD exit -> cheapest P/B | 10.09 / 0.44 / -81.97 | 0.34 | 28.60 / 1.51 / -23.10 | -17.9 |
+- Cheap stocks inside the oversold sector beat the ETF by ~9-11 pts and cut correlation to the wheel (0.54 -> 0.34). Single-stock top-1 versions blow up (-64..-82% dd; SKYD in the XLC roster looks like a bad ISIN map).
+- Best mix 31.08 / 1.86 / -10.56 = same CAGR as the wheel, Sharpe +0.03 (OOS +0.24). Below the top-3 megacap sleeve mix (34.30 / 1.94 / -10.21). Picked after seeing 6 variants: selection bias. Not adopted; candidate if revisited (paper trade first).
