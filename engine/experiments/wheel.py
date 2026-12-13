@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -55,8 +55,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
-    cash, sh, short, eq, log, basis = 1e6, 0, None, {}, [], 0
-    att = dict(interest=0.0, shares=0.0, days_in_shares=0)        # P&L split; options = the rest
+    cash, sh, short, eq, log, basis = cap, 0, None, {}, [], 0
+    att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = rt = False
         rr = bt.rate.get(d, 0) + (borrow if cash < 0 else 0)
@@ -121,6 +121,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             q = quote(t, bt, d, short) if marks and d not in t.splits else None
             opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
         eq[d] = cash + sh * S[d] - opt
+        att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
     eq = pd.Series(eq); eq.attrs = att
     return eq, log
 

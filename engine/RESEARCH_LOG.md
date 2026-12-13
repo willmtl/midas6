@@ -1105,3 +1105,24 @@ As a buy filter on the 30%-off Mag 7 dip sleeve (sector: XLK for AAPL/MSFT/NVDA,
 - Stock A/D up: 23.0 / 1.33 / -31.6; combo 28.2 / 1.59 / -11.9. Sector accel and A/D: 13.2 / 1.01; combo 26.4 / 1.60.
 
 Verdict: refuted. Momentum filters make a dip buyer wait for the turn and miss the rebound, and they make a call seller sell into strength that keeps running. Both rules are unchanged.
+
+## 2026-12-13: top-10 market-cap dip sleeve on the wheel's leftover cash (`engine/reports/top10_dip.py` -> `top10_dip.html`)
+
+Setup:
+- QQQ final wheel at $300k. `wheel(..., cap=)` is new; `e.attrs['idle']` = cash not securing a put.
+- The leftover cash (whole contracts leave ~$20-60k), plus the sleeve's own gains, is split equally over the names in a dip.
+- A name enters the session after it closes >= X% below its ATH (since 2016-12), only while it is in that year's top 10 by market cap. It exits after a close within 1% of its ATH. With no name in a dip, the cash earns T-bills.
+- Fills at the next session's close.
+
+| $300k, 2020-03 to 2026-12 | cagr | sharpe | max dd | end $ |
+|---|---|---|---|---|
+| wheel + T-bills (final) | 28.7 | 1.53 | -13.3 | 1,669,430 |
+| + top-10 dips 20% | 29.1 | 1.49 | -14.9 | 1,711,534 |
+| + top-10 dips 25% | 30.2 | 1.51 | -17.3 | 1,811,938 |
+| + top-10 dips 30% | 31.4 | 1.55 | -17.0 | 1,920,264 |
+| QQQ buy-hold | 17.4 | 0.76 | -35.6 | 887,954 |
+
+- The sleeve at 30% was invested 87% of sessions. +2.7 pt CAGR, with a deeper drawdown: the sleeve's gains compound in stocks, not in more puts.
+- Held on 2026-12-11: META, TSLA, AVGO, GOOGL, NVDA. $52,800 leftover is $10,560 per name.
+- Caveats: the yearly top-10 lists are typed from memory (approximate). Equal weight is rebalanced daily. Dividends are ignored.
+- Verdict: plausible. Adopted for the leftover cash at 30%.
