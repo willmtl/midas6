@@ -1390,7 +1390,7 @@ The wheel sim takes no cash in or out mid-run, so a monthly rebalance would need
 - The reset keeps 50 / 50 from drifting to 65% strategy: Sharpe 1.69 vs 1.61 without it.
 - A real yearly reset only moves cash between the two accounts, so the wheel doesn't need to restart flat. The true result should land between this and the no-rebalance run (32.1 / 1.67 / -13.3).
 - Verdict: confirmed. 30 / 70 reset once a year beats the wheel alone on CAGR and Sharpe, with about the same drawdown. Next: paper-trade.
-=======
+
 ## 2026-12-13: four ideas on the best wheel, QQQ and SPY (`engine/experiments/wheel_ideas.py`)
 Setup: best wheel ('down+intra +roll', 7-day options, 0.20-delta puts, 0.50-delta calls, resale at the expiry close), $208,623 start, 2020-03 to 2026-12. Event dates: CPI and Fed rate decisions from the EODHD economic calendar (127 events); earnings report dates of AAPL, MSFT, NVDA, AMZN, META, GOOGL from EODHD (report day and the day after). "Inside its life" = an event within 10 calendar days after the signal day.
 
@@ -1488,3 +1488,17 @@ Re-tune: the current settings stay best. The result is sharply peaked, though: 0
 Put spread (new `wheel(wing=(frac, Series))`): it is worse than skipping at every width. The short leg still gets assigned in the window, and the wing only pays below its strike, so the skip's protection is mostly lost.
 
 Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawdown, with the Sharpe flat. It is the same strategy at a bigger size, and lev 1.2 fills the 4th contract at $208k. Not modelled: IBKR margin hikes and forced selling in a crash. It needs a margin account. Not adopted unless the user chooses it.
+
+## 2026-12-13: the 30 / 70 mix redone against the final wheel (earnings skip), $208,627 start
+`one_dip.py` now runs every wheel with `puts=~earnings_block(...)`. Strategy sleeve: cross in the last 3 days, top 3 names, 10 bps a side. Daily return correlation with the wheel: 0.43 (0.50 before the skip).
+| setup | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 |
+|---|---|---|---|---|---|
+| final wheel alone | 31.31 | 1.83 | -9.56 | | |
+| final wheel, restarted yearly (control) | 30.97 | 1.83 | -12.92 | | |
+| 30 / 70, daily reset | 34.30 | 1.94 | -10.21 | 35.8 / 2.00 / -10.2 | 9.0 |
+| 30 / 70, never rebalanced (real capital) | 33.69 | 1.88 | -11.47 | 35.5 / 1.93 / -11.5 | 9.4 |
+| 30 / 70, reset yearly (chained yearly wheels) | 34.69 | 1.96 | -12.85 | 36.5 / 2.08 / -11.2 | 7.5 |
+| 50 / 50, reset yearly | 36.02 | 1.85 | -16.33 | 40.9 / 2.05 / -13.8 | -3.1 |
+- 30 / 70 still adds +2.4 to +3.7 pt CAGR and +0.05 to +0.13 Sharpe over the final wheel. The drawdown is 1-2 pt deeper than the wheel's -9.6 (vs its own restart control, about the same).
+- 2022 is positive in the mix (+7.5 to +9.4) even though the sleeve lost 24.1% that year. The 2023-25 objection in the earlier decision ("gain only from the mega-cap run") still holds for the sleeve on its own.
+- Live picks for the sleeve (signals on the 2026-12-11 close): AAPL, AMZN, LLY, 1/3 each. AMZN replaced MSFT on 2026-12-09. Each holding is sold when its DD is red and its RSI crosses down its MA.

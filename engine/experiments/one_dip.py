@@ -6,7 +6,7 @@ import dataclasses, html, json, sys, pandas as pd
 from engine import data, indicators as ind
 from engine.backtest import Backtest
 from engine.config import Config
-from engine.experiments.wheel import wheel, rules, stats
+from engine.experiments.wheel import wheel, rules, stats, earnings_block
 # top 10 US-listed stocks by market cap each session, point in time (close x latest reported shares): engine/reports/top10_pit.py
 TOP = {pd.Timestamp(d): [k.replace('-', '.') for k in v] for d, v in json.load(open('engine/.cache/top10_pit.json')).items()}
 import os
@@ -16,7 +16,7 @@ CAD = float(sys.argv[1]) if len(sys.argv) > 1 else 300_000   # account in CAD, c
 CAP, XS, X = CAD / FX.iloc[-1], (20, 25, 30), 30
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions); tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in sess})
-e, log = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP)
+e, log = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))   # final wheel: earnings skip
 fresh = lambda b: b[(g := b.index.to_series().diff().dt.days > 20).cumsum() == g.sum()]   # ticker reused (SPCX): bars after the last gap
 B = {k: fresh(data.bars(k, start='2016-12-01')) for k in sorted({k for v in TOP.values() for k in v})}
 spy = data.bars('SPY', start='2016-12-01').adj_close
@@ -61,7 +61,7 @@ def runn(N, X, P, n, cost=0.0, stop=None):   # same rule over n equal slots: eac
     hs = [x if isinstance(x, frozenset) else frozenset() for x in h]
     r = pd.Series([(sum(R.at[d, k] for k in x) + (n - len(x)) * tb[d]) / n for d, x in zip(sess, hs)], sess)
     r -= cost / n * pd.Series([len(x ^ y) for x, y in zip(hs, [frozenset()] + hs[:-1])], sess)   # sides traded that day
-    return CAP * (1 + r).cumprod(), None, pd.DataFrame()
+    return CAP * (1 + r).cumprod(), pd.Series(pos, sess), pd.DataFrame()   # second: names held after each close's signals
 
 A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
 RSI, EM = A.apply(ind.rsi), A.apply(lambda a: ind.ema(a.dropna(), 50))
@@ -200,7 +200,7 @@ for w in (0.3, 0.5, 0.7):
     print(f'mix {w:.0%} 3-day top 3 (10 bps) / {1 - w:.0%} wheel', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}", 'oos', {k_: round(v_, 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, yr(m).round(1).to_dict())
 # same mixes with real capital: two separate accounts, never rebalanced (the wheel sim takes no cash in or out); wheel trades whole contracts on its own share
 for w in (0.3, 0.5):
-    ew, _ = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=(1 - w) * CAP)
+    ew, _ = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=(1 - w) * CAP, puts=~earnings_block(bt.sessions))
     m = ew.reindex(sess).ffill() + w * EV['3-day window -> parked exit, top 3 names @ 10 bps a side']; s_ = stats(m); sw = stats(ew)
     print(f'real-capital mix {w:.0%} / {1 - w:.0%}, no rebalance', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}",
           'oos', {k_: round(float(v_), 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, f"wheel alone on ${(1 - w) * CAP:,.0f}: cagr {sw['cagr'] * 100:.2f} sharpe {sw['sharpe']:.2f}",
@@ -213,7 +213,7 @@ for w in (0.3, 0.5):
     for y in sorted(set(sess.year)):
         ys = sess[sess.year == y]
         by = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), str(ys[0].date()), str(ys[-1].date()))
-        ew, _ = wheel(by, 'QQQ', rules(by, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=(1 - w) * tot)
+        ew, _ = wheel(by, 'QQQ', rules(by, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=(1 - w) * tot, puts=~earnings_block(by.sessions))
         sx = w * tot * (1 + rx[ys].where(ys != ys[0], 0)).cumprod()   # strategy sleeve from the same start value
         parts.append(ew.reindex(ys).ffill() + sx); tot = parts[-1].iloc[-1]
     m = pd.concat(parts); s_ = stats(m)
@@ -222,5 +222,8 @@ for w in (0.3, 0.5):
 tot, parts = CAP, []   # control: the wheel alone, also restarted every year, to separate the restart effect from the mix
 for y in sorted(set(sess.year)):
     ys = sess[sess.year == y]; by = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), str(ys[0].date()), str(ys[-1].date()))
-    ew, _ = wheel(by, 'QQQ', rules(by, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=tot); parts.append(ew.reindex(ys).ffill()); tot = parts[-1].iloc[-1]
+    ew, _ = wheel(by, 'QQQ', rules(by, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=tot, puts=~earnings_block(by.sessions)); parts.append(ew.reindex(ys).ffill()); tot = parts[-1].iloc[-1]
 s_ = stats(pd.concat(parts)); print('wheel alone, restarted yearly', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}")
+P3 = runs['3-day window -> parked exit, top 3 names'][1]; d = sess[-1]   # live picks for the 30% sleeve: names to hold after the last close, 1/3 of the sleeve each
+print('top-3 sleeve on', d.date(), {k: dict(close=round(C.at[d, k], 2), dd=round(D.at[d, k], 2), rsi=round(RSI.at[d, k], 1), rsi_ma=round(RM.at[d, k], 1)) for k in sorted(P3.iloc[-1])}, 'empty slots:', 3 - len(P3.iloc[-1]))
+print('changes in the last 10 sessions:', [(x.date(), sorted(P3[x] - P3.shift(1)[x]), sorted(P3.shift(1)[x] - P3[x])) for x in sess[-10:] if isinstance(P3.shift(1)[x], frozenset) and P3[x] != P3.shift(1)[x]])
