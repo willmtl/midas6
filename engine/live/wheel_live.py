@@ -10,9 +10,9 @@ Orders are limit at mid, sent with deactivate=True: parked at IBKR, nothing exec
 Client Portal (transmit=False orders would be lost on Gateway, which has no window). --dry places nothing.
 
   python wheel_live.py [--port 4002 (paper) | 4001 (live)] [--host 127.0.0.1] [--dry]
-  in Docker: docker build -t wheel-live engine/live
-             docker run --rm -v "$PWD:/data" -e EODHD_API_KEY wheel-live --host host.docker.internal --port 4002
-Gateway: Configure > Settings > API: socket clients on, Read-Only API off, the Docker host IP among trusted IPs.
+  with Gateway + IBC in Docker (engine/live/docker-compose.yml; .env holds IB_USER, IB_PASSWORD, TRADING_MODE,
+  EODHD_API_KEY):  docker compose up -d gateway   once (approve the IBKR Mobile push), then daily
+                   docker compose run --rm wheel [--dry]
 Needs EODHD_API_KEY (earnings calendar). wheel_state.json in the working folder keeps each put's spot at sale (+roll).
 """
 import argparse
