@@ -91,7 +91,7 @@ def _entry_panels(daily, midx):
     """Return {entry_name: month-end boolean DataFrame (tickers x midx)} on ABSOLUTE price."""
     per = {name: {} for name in (
         "above_200ma", "above_50ma", "rsi10_lt_35", "rsi10_lt_45", "rsi10_cross_up",
-        "macd_hist_up", "below_20ma", "near_20d_low")}
+        "macd_hist_up", "below_20ma", "near_20d_low", "sortino_cross")}
     for tk, df in daily.items():
         if len(df) < 210:
             continue
@@ -105,6 +105,14 @@ def _entry_panels(daily, midx):
         cross = (above & (~above.shift(1).fillna(False)) & (rsi < 50)).rolling(5).max().fillna(0).astype(bool)
         macd_h = ta.trend.macd_diff(c)
         low20 = c.rolling(20).min()
+        # Sortino-RSI cross (the TradingView/scanner signal): RSI(14) of the smoothed rolling
+        # Sortino crossing up its EMA(14) in the last 5d — merges the Sortino scanner into the entry A/B.
+        r = c.pct_change()
+        sortino = ((r.rolling(14).mean()) / r.clip(upper=0.0).rolling(14).std(ddof=0).replace(0.0, np.nan)).rolling(14).mean()
+        srsi = ta.momentum.rsi(sortino.ffill().fillna(0.0), window=14)
+        srsi_ema = srsi.ewm(span=14, adjust=False).mean()
+        s_above = srsi > srsi_ema
+        s_cross = (s_above & (~s_above.shift(1).fillna(False))).rolling(5).max().fillna(0).astype(bool)
 
         def _me(s):  # month-end value of a boolean/price series on the ETF calendar
             return s.reindex(midx, method="ffill")
@@ -117,6 +125,7 @@ def _entry_panels(daily, midx):
         per["macd_hist_up"][tk] = _me((macd_h > 0) & (macd_h > macd_h.shift(1)))
         per["below_20ma"][tk] = _me(c < sma20)
         per["near_20d_low"][tk] = _me(c <= 1.03 * low20)
+        per["sortino_cross"][tk] = _me(s_cross)
 
     panels = {name: pd.DataFrame(d).reindex(index=midx).fillna(False).astype(bool)
               for name, d in per.items()}
@@ -124,6 +133,7 @@ def _entry_panels(daily, midx):
     panels["trend_dip"] = (panels["above_200ma"] & panels["rsi10_lt_45"])
     panels["trend_turn"] = (panels["above_200ma"] & panels["rsi10_cross_up"])
     panels["trend_pullbk"] = (panels["above_200ma"] & panels["below_20ma"])
+    panels["trend_sortino"] = (panels["above_200ma"] & panels["sortino_cross"])   # Sortino turn in an uptrend
     panels["unconditional"] = pd.DataFrame(True, index=midx,
                                            columns=panels["above_200ma"].columns)
     return panels
@@ -131,7 +141,7 @@ def _entry_panels(daily, midx):
 
 ENTRY_ORDER = ["unconditional", "above_200ma", "above_50ma", "rsi10_lt_35", "rsi10_lt_45",
                "rsi10_cross_up", "macd_hist_up", "below_20ma", "near_20d_low",
-               "trend_dip", "trend_turn", "trend_pullbk"]
+               "trend_dip", "trend_turn", "trend_pullbk", "sortino_cross", "trend_sortino"]
 
 
 def build():

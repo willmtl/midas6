@@ -47,8 +47,14 @@ class Ticker:
         ch = pd.concat([data.chain_eod(tk, y) for y in years], ignore_index=True)
         ch = ch[(ch.bid >= 0) & (ch.ask > 0) & (ch.ask >= ch.bid)]
         self.chain = {d: g.reset_index(drop=True) for d, g in ch.groupby("date")}
-        self.iv_z = None
+        self.bt = None
         self._surf = {}
+
+    @property
+    def iv_z(self):                      # lazy: built on first use, it was ~97% of a Backtest's start-up (book/wheel never read it)
+        if "_iv_z" not in self.__dict__:
+            self._iv_z = self.bt._daily_iv_z(self) if self.bt else None
+        return self._iv_z
 
     def quote(self, day, right, strike, exp):
         g = self.chain.get(day)
@@ -284,7 +290,7 @@ class Backtest:
         self.rate = rates.reindex(spy.index, method="ffill").fillna(0.0)
         self.fx = data.fred("DEXCAUS").reindex(spy.index, method="ffill")
         for t in self.t.values():
-            t.iv_z = self._daily_iv_z(t)
+            t.bt = self
 
     def _daily_iv_z(self, t):
         """EOD IV of the ~25-delta put in the ~30-DTE expiry; z vs the previous 20 sessions."""
