@@ -1422,3 +1422,26 @@ These are the same trade-by-trade conditions as `strangle_window.py`: QQQ, 7-day
 | bear call spread | yes | 85 | 0.168 | -0.047 | -7.1 | 76.5 |
 
 All are refuted. The wings cost more than the edge of the short legs: the four bid-ask spreads plus the long legs eat the +0.12% a week the naked strangle made in the window. Only the iron butterfly is slightly positive, and in the window it earns 0.6% of its risk per trade, which is zero within the noise. No structure beats the window's T-bill yield, so the earnings skip stays.
+
+## 2026-12-13: directional structures in the earnings window (`spreads_window.py bull "bear put" risk collar`)
+
+These are the same conditions as the table above. Credit is negative for a debit, and for the collar it includes the shares. A synthetic put (long call + short shares) was skipped: by put-call parity it equals the long put, and buying puts already lost in `strangle_window.py`.
+
+| structure | window | trades | credit | P&L | P&L % risk | win % |
+|---|---|---|---|---|---|---|
+| bear put spread 0.50 / 0.20 (debit) | no | 206 | -0.873 | -0.100 | -5.9 | 34.0 |
+| bear put spread 0.50 / 0.20 | yes | 82 | -0.877 | 0.068 | 8.8 | 41.5 |
+| bear put spread 0.30 / 0.10 | no | 205 | -0.468 | -0.069 | -10.2 | 21.0 |
+| bear put spread 0.30 / 0.10 | yes | 84 | -0.473 | 0.003 | 3.0 | 25.0 |
+| bull call spread 0.50 / 0.20 (debit) | no | 202 | -0.905 | 0.029 | 3.6 | 44.6 |
+| bull call spread 0.50 / 0.20 | yes | 86 | -0.923 | -0.045 | -10.4 | 39.5 |
+| risk reversal (short 0.20 P, long 0.20 C) | no | 203 | 0.085 | 0.159 | 0.3 | 85.2 |
+| risk reversal | yes | 82 | 0.072 | 0.138 | 0.3 | 81.7 |
+| collar (shares, long 0.20 P, short 0.20 C) | no | 203 | -100.110 | 0.227 | 8.4 | 61.1 |
+| collar | yes | 82 | -100.096 | 0.120 | 3.9 | 56.1 |
+
+The window flips the sign of the directional trades. Bear put spreads lose in normal weeks and win in the window, while the bull call spread does the opposite. This is the same drop risk the earnings skip avoids. The 0.50 / 0.20 bear put spread makes +8.8% of its risk per trade in the window. That comes from 82 trades and a 41.5% win rate, so it is not yet shown to be more than noise.
+
+The risk reversal and collar are long QQQ in disguise. They earn less in the window than outside, and the risk reversal's percent-of-risk figure is meaningless (its max loss is set by the 50% price grid).
+
+Open lead: a small bear put spread as a hedge during the window. This needs a significance test (t-stat, by year) and a run inside the wheel before it counts.
