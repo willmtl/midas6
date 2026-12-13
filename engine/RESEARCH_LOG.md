@@ -1126,3 +1126,26 @@ Setup:
 - Held on 2026-12-11: META, TSLA, AVGO, GOOGL, NVDA. $52,800 leftover is $10,560 per name.
 - Caveats: the yearly top-10 lists are typed from memory (approximate). Equal weight is rebalanced daily. Dividends are ignored.
 - Verdict: plausible. Adopted for the leftover cash at 30%.
+
+## 2026-12-13: top-10 dip sleeve at 300k CAD, entry/exit grid with the DD score (`engine/reports/top10_dip.py 300000`)
+
+The account is 300,000 CAD, which is $208,623 USD at USD/CAD 1.4380 (TradingView FX_IDC:USDCAD, 2026-12-10). That buys 3 QQQ puts near 618 ($185,400); $23,227 is left for the sleeve.
+
+DD = the DD score vs SPY (`ind.independent(...).isortino`, the same settings as QQQ), per top-10 name.
+
+| + sleeve rule (entry -> exit) | cagr | sharpe | max dd |
+|---|---|---|---|
+| wheel + T-bills (final) | 28.46 | 1.54 | -13.59 |
+| 30% off -> within 1% of ATH | 32.24 | 1.55 | -17.95 |
+| 20% off -> within 1% of ATH | 29.27 | 1.49 | -14.97 |
+| 30% off -> 10% off ATH | 30.85 | 1.52 | -16.84 |
+| 30% off -> DD < 0 after > 0 | 29.95 | 1.49 | -16.83 |
+| 20% off -> DD < 0 after > 0 | 29.47 | 1.48 | -17.03 |
+| 30% off and DD > 0 -> DD < 0 | 28.96 | 1.50 | -15.10 |
+| 20% off and DD > 0 -> DD < 0 | 29.98 | 1.52 | -15.03 |
+| 10% off and DD > 0 -> DD < 0 | 28.41 | 1.46 | -15.84 |
+| 30% off -> DD < 0 after > 0, or ATH | 29.87 | 1.49 | -16.35 |
+| no dip, DD > 0 -> DD < 0 (top-10 momentum) | 28.34 | 1.47 | -14.80 |
+
+- In CAD: wheel + T-bills 29.8 / -15.4; + 30%-to-ATH sleeve 33.7 / -18.8.
+- Verdict: the DD-score entries and exits are refuted. Selling a mega-cap dip on a DD wobble cuts the rebound short, and a higher exit or no exit wins. The rule stays 30% off -> within 1% of ATH.
