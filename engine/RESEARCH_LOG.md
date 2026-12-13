@@ -262,10 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-LEAPS calls, US-only universe without NVDA (`top_pit.py` now drops BABA, TSM, ASML, SKHY as non-US, NVDA by choice as
-the outlier, HEXO bad share count; next US name fills the slot). 10 slots, 2x share exposure, hold to 60 DTE.
-Top-10 dd30%: 1y ATM 18.1% / Sharpe 1.03 / DD -27% (27 trades, 82% win), 0.50d 14.5% / 0.99 / -24%; 2y ATM 23.0% /
-1.00 / -30%, 1.2x 20.4% / 0.90 / -26%. Top-20 dd40% 1y ATM 16.3% / 1.12 / -12% (16 trades), dd50% 12.4% / 1.14 / -12%
-(8), dd60-70% 2 trades each. QQQ 17.0% / 0.75 / -36%. Verdict: without NVDA and the ADRs, 1y CAGR drops ~4-5pt;
-2y ATM on top-10 dd30% holds up (23.0%) and is the best setup; Sharpe ~1.0 vs QQQ 0.75 at lower DD.
