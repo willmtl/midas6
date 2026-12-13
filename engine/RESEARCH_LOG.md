@@ -1912,3 +1912,16 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
 - Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
+
+## Poor man's covered call, v2: trend filter, 2-year LEAPS, bigger sleeve (2026-12-13)
+Same PMCC sleeve as above (engine/experiments/pmcc.py v2). Trend = hold the LEAPS only while QQQ closes above its 200d SMA (sell at the bid and buy back the short call when it drops below). 2y = 0.90-delta LEAPS nearest 730 DTE, rolled at 180 days left. CAGR / Sharpe / max DD (2020-22, 2023+), sleeve alone then wheel + 10.7% sleeve; final wheel 31.31 / 1.83 / -9.56:
+- trend, 0.80 LEAPS / 0.30 weekly: sleeve 19.82 / 0.61 / -50.23; wheel + sleeve 30.79 / 1.65 / -13.95
+- 2y 0.90 roll at 180 / 0.30 weekly: sleeve 29.70 / 0.78 / -62.17; wheel + sleeve 31.54 / 1.69 / -14.91 (34.02, 29.79)
+- trend + 2y / 0.30 weekly: sleeve 6.04 / 0.36 / -33.78; wheel + sleeve 30.15 / 1.78 / -9.81
+- trend + 2y, no short calls: sleeve 15.14 / 0.59 / -37.69; wheel + sleeve 30.56 / 1.78 / -10.63
+- 10.7% QQQ shares: wheel + sleeve 30.60 / 1.74 / -10.65
+29% sleeve (enough for ~1x delta), wheel + sleeve:
+- PMCC 0.80 / 0.30 weekly: 31.82 / 0.96 / -39.47 (sleeve 33.21 / 0.74 / -73.62)
+- trend + 2y: 26.64 / 1.57 / -15.32 (sleeve 5.62 / 0.33 / -51.37)
+- QQQ shares: 28.09 / 1.57 / -13.94
+Refuted: the best gain is +0.23 pt CAGR (2y LEAPS) for 5 pt more drawdown; the trend filter cuts drawdown but loses more return than it saves (whipsaws sell LEAPS at the bid). The leftover cash stays in cash; final wheel unchanged.
