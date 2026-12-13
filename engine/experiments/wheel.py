@@ -17,12 +17,15 @@ Shorts marked at intrinsic. Calls when:
               calls also go out below EMA50 on a session that closed below its open
   adaptive+rsi   adaptive; put 0.50 also when RSI(10) < 30; calls also need RSI(14) below its signal
   adaptive+srsi  adaptive; calls also need the DD score's RSI below its signal, the 0.50 put needs it above
+  adaptive3   one rule for all names: adaptive2, but the bear-regime parts (0.15 put, intraday-down calls) only while
+              the name's rolling 1-year beta to SPY <= 1.2 (high-beta names rebound too hard to sell at dips)
+  --quotes    mark open shorts at the quoted ask (intrinsic when no quote) instead of intrinsic
   deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
 import argparse
 import dataclasses
 import numpy as np
 import pandas as pd
-from engine import indicators as ind
+from engine import data, indicators as ind
 from engine.backtest import Backtest, pick
 from engine.config import Config, UNIVERSE
 from engine.run import OUT, md_table
@@ -31,53 +34,106 @@ HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}
 
 
 def quote(t, bt, d, sh):
-    s = t.surface(d, "P", bt.rate[d])
+    s = t.surface(d, sh["right"], bt.rate[d])
     m = s[(s.strike == sh["strike"]) & (s.expiration == sh["expiration"])] if s is not None else []
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
+    """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
+    Series applies it only on its True days.
+    roll, cd: bool / delta, or a Series per day.
+    roll_same: an early close and its new put both fill at this close (last minute of the session).
+    puts: bool Series, sell a put when flat only on these days (default: always).
+    roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
+    exit: bool Series, sell the shares (no open call) at the next close on these days.
+    lev: puts sized on lev x cash (float or Series per day) (margin); negative cash pays the T-bill rate + borrow.
+    switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk.
+    take: buy back a short of a right in take_rights at the next session once its close ask <= take x the premium (take profit).
+    croll: buy back the call at the next session: "itm" close above the strike, "up" close above the sale spot and ask < premium,
+        or a bool Series; a new call follows on the call signal as usual.
+    croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up).
+    wing: (frac, bool Series): a put sold on its True days also buys the same-expiry put nearest (1 - frac) x strike, held
+        to expiry and paid out at intrinsic there (a put spread; the short leg still gets assigned as usual)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
-    cash, sh, short, eq, log = 1e6, 0, None, {}, []
+    cash, sh, short, eq, log, basis, long = cap, 0, None, {}, [], 0, None
+    att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
-        cash *= 1 + bt.rate.get(d, 0) / 252
+        xp = rt = False
+        rr = bt.rate.get(d, 0) + (borrow if cash < 0 else 0)
+        att["interest"] += cash * rr / 252; cash *= 1 + rr / 252
+        if i and sh:
+            att["shares"] += sh * (t.splits.get(d, 1) * S[d] - S[sess[i - 1]]); att["days_in_shares"] += 1
         if d in t.splits:
-            r = t.splits[d]; sh = round(sh * r)
-            if short:
-                short["strike"] /= r; short["n"] *= r
+            r = t.splits[d]; sh = round(sh * r); basis /= r
+            for o in (short, long):
+                if o:
+                    o["strike"] /= r; o["n"] *= r
+        if long and d >= long["exp_s"]:
+            cash += max(long["strike"] - S[d], 0) * 100 * long["n"]; long = None
         if short and d >= short["exp_s"]:                          # expiry: settle on this close
             k, n = short["strike"], short["n"]
+            xp = exp_same                                           # expired in profit: the next one fills at this close
             if short["right"] == "P" and S[d] < k:
-                cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned"))
+                cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned")); basis = k - short["bid"]; xp = False
             elif short["right"] == "C" and S[d] > k:
-                cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away"))
+                cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away")); xp = False
             short = None
-        if roll and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] and short["n"] == int(short["n"]):
+        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] and short["n"] == int(short["n"]):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
-                qf = quote(t, bt, sess[i + 1], short)
+                qf = q if roll_same else quote(t, bt, sess[i + (not same)], short)
                 if qf is not None:
-                    cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+                    cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled")); xp = xp or roll_same
+        if roll_sig is not None and short and short["right"] == "P" and roll_sig.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+            q, f = quote(t, bt, d, short), sess[i + 1]
+            row = pick(t.surface(f, "P", bt.rate[f]), pd_, dte, (pd_ - 0.1, pd_ + 0.1), bt.cfg.costs)
+            qf = quote(t, bt, f, short) if q is not None and q.ask < short["bid"] and row is not None and row.expiration > short["expiration"] else None
+            if qf is not None:
+                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled"))
+        if take and short and short["right"] in take_rights and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+            q = quote(t, bt, d, short)
+            qf = quote(t, bt, sess[i + 1], short) if q is not None and q.ask <= take * short["bid"] else None
+            if qf is not None:
+                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "took"))
+        if croll is not None and short and short["right"] == "C" and i + 1 < len(sess) and sess[i + 1] not in t.splits and (
+                S[d] > short["strike"] if isinstance(croll, str) and croll == "itm" else
+                S[d] > short["spot"] and getattr(quote(t, bt, d, short), "ask", np.inf) < short["bid"] if isinstance(croll, str) else croll.get(d, False)):
+            qf = quote(t, bt, sess[i + 1], short)
+            if qf is not None:
+                cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled C")); rt = croll_to is not None
+        if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+            cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
+        if switch is not None and not sh and short is None:
+            t = bt.t[switch[0] if switch[1].get(d, False) else tk]; S = t.close
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
-            right = ("C" if calls.get(d, False) else None) if sh else "P"
+            right = ("C" if (rt or calls.get(d, False)) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
             if right:
-                f = sess[i + 1]                                     # fill next session
-                dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else cd
-                row = pick(t.surface(f, right, bt.rate[f]), dl, 30, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
+                dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
+                row = pick(t.surface(f, right, bt.rate[f]), dl, croll_to[1] if rt else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
-                    n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
+                    n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
                                      exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f])
-                        cash += row.bid * 100 * n
+                        cash += row.bid * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration))
+                        w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
+                        w = w[w.expiration == row.expiration] if w is not None else []
+                        if len(w):
+                            w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)
             opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
-            opt *= 100 * short["n"]
-        eq[d] = cash + sh * S[d] - opt
-    return pd.Series(eq), log
+            q = quote(t, bt, d, short) if marks and d not in t.splits else None
+            opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
+        eq[d] = cash + sh * S[d] - opt + (max(long["strike"] - S[d], 0) * 100 * long["n"] if long else 0)
+        att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
+    eq = pd.Series(eq); eq.attrs = att
+    return eq, log
 
 
 def stats(e):
@@ -88,6 +144,15 @@ def stats(e):
                  for h, (a, b) in HALVES.items()}
 
 
+def earnings_block(sessions, days=10, names=("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")):
+    """True on sessions where one of the mega caps reports within the next `days` calendar days (report day or the day
+    after, for after-close reports): no new put then (puts=~earnings_block(...)), RESEARCH_LOG 2026-12-13."""
+    ev = pd.to_datetime(pd.concat([data.earnings(k).report_date for k in names]))
+    ev = np.sort(pd.concat([ev, ev + pd.Timedelta(days=1)]).values)
+    s = pd.DatetimeIndex(sessions)
+    return pd.Series(np.searchsorted(ev, (s + pd.Timedelta(days=days)).values, "right") > np.searchsorted(ev, s.values, "right"), s)
+
+
 def rules(bt, tk):
     x, b = bt.t[tk].ind, bt.t[tk].bars
     down = lambda n: (x.adj < ind.ema(x.adj, n)) & (x.isortino < 0)
@@ -95,6 +160,9 @@ def rules(bt, tk):
     d50, hv = down(50), rv > rv.rolling(252).median()
     bear = bt.regime.reindex(x.index).isin(("bear", "strong_bear"))
     pd2 = pd.Series(np.where(bear, 0.15, np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25)), x.index)
+    beta = ind.rolling_beta(x.adj.pct_change(), bt.spy_close.pct_change().reindex(x.index), 252)
+    lowb = bear & ~(beta > 1.2)
+    pd3 = pd.Series(np.where(lowb, 0.15, np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25)), x.index)
     up = pd.Series(np.where((x.adj > x.ema50) & (x.isortino > 0), 0.50, 0.25), x.index)
     r10, srsi = ind.rsi(x.adj, 10), x.isortino_rsi > x.isortino_rsi_sig
     uptr = (x.adj > x.ema50) & (x.isortino > 0)
@@ -104,13 +172,15 @@ def rules(bt, tk):
     return rules_rsi | {"never": pd.Series(False, x.index), "down": d50, "down20": down(20), "down100": down(100),
             "down+vol": d50 & hv, "down+intra": d50 & (x.adj < b.adj_open),
             "adaptive": (down(100) & hv, up), "adaptive+wom": (down(100) & hv & (x.index.day > 7), up),
-            "adaptive2": ((down(100) & hv) | (bear & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd2)}
+            "adaptive2": ((down(100) & hv) | (bear & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd2),
+            "adaptive3": ((down(100) & hv) | (lowb & (x.adj < x.ema50) & (x.adj < b.adj_open)), pd3)}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", nargs="+", default=list(UNIVERSE))
     ap.add_argument("--rules", nargs="+")
+    ap.add_argument("--quotes", action="store_true")
     a = ap.parse_args()
     out = OUT / "wheel"; out.mkdir(parents=True, exist_ok=True)
     for tk in a.tickers:
@@ -119,8 +189,8 @@ if __name__ == "__main__":
         for name, calls in rules(bt, tk).items():
             calls, pd_ = calls if isinstance(calls, tuple) else (calls, 0.25)
             for roll in (False, True) if not a.rules or name in a.rules else ():
-                e, log = wheel(bt, tk, calls, roll, pd_)
-                res[name + (" +roll" if roll else "")] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "rolled")}
+                e, log = wheel(bt, tk, calls, roll, pd_, marks=a.quotes)
+                res[name + (" +roll" if roll else "") + (" q" if a.quotes else "")] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "rolled")}
         df = pd.DataFrame(res).T
         f = out / f"{tk}.csv"                                   # merge into earlier rows
         df = df.combine_first(pd.read_csv(f, index_col=0)) if f.exists() else df

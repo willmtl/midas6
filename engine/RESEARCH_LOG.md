@@ -243,6 +243,28 @@ equal-weight Mag 7 on CAGR but with a far smaller drawdown. DD-alone calls cut d
 0.40d) and lose CAGR in 5 of 6 cells; the 7DTE DD<0 0.25d cell (25.8) is the exception and has a flat 2020-22 half.
 4-13 cycles per variant: no cell is statistically distinct from the others.
 
+Mag 7 rotation + resell (user idea): holding assigned shares, the entry signal fires again on the name (RSI(14) crosses
+down through its EMA while below 50) and the close is above the assigned strike minus the put premium -> sell the
+shares at the next close (an open call too if it is in profit: buy it back at the ask), go flat, sell a fresh put.
+CAGR / Sharpe / max DD / 2020-22 / 2023+ / assigned / called away / resold, vs the same cell without resell:
+  put 0.25d 7DTE   RSI>=70 resell  37 / 1.04 / -45 /  12 / 58 / 11 / 5 /  5   (without: 12 / 0.50 / -51)  <- best CAGR
+  put 0.40d volDTE RSI>=70 resell  31 / 1.12 / -40 /   6 / 52 / 14 / 6 /  8   (without: 15 / 0.63 / -49)  <- best Sharpe
+  put 0.25d 7DTE   DD<0    resell  31 / 1.06 / -37 /   5 / 53 / 13 / 7 /  6   (without: 26 / 0.89 / -42)
+  put 0.40d volDTE DD<0    resell  20 / 0.75 / -48 /  -6 / 47
+  put 0.25d 30DTE  RSI>=70 resell  23 / 0.88 / -42 (unchanged, 1 resale); 0.25d volDTE RSI>=70 resell 22 / 0.85 / -32 (was 26 / 0.94)
+  put 0.40d 30DTE  RSI>=70 resell  19 / 0.70 / -39 (was 21 / 0.79); 0.40d 7DTE RSI>=70 resell 16 / 0.58 / -73 (was 11 / 0.48)
+  Equal-weight Mag 7 32 / 1.03 / -49; QQQ 18 / 0.78 / -36.
+Resell helps most with short-DTE puts (more signals, faster re-entry): the two best cells beat equal-weight Mag 7 on
+Sharpe with a smaller drawdown, and 0.25d 7DTE beats it on CAGR. It hurts the 30DTE cells slightly. Still 11-14 cycles,
+in-sample grid of 24 cells: the winners are the max of many tries, not validated.
+
+adaptive3 (adaptive2 with the bear-regime parts only while the name's 1-year beta to SPY <= 1.2) on 36 names (excl.
+SNDK): all profitable, both halves + 33, Sharpe >= BH 22, smaller DD 36, CAGR >= BH 14, mean CAGR 18.2 vs BH 20.1
+(adaptive 18.6, adaptive2 17.9). Fixes the high-beta damage (AVGO 32.1 = adaptive, was 23.2 on adaptive2; META 22.9,
+MSFT 16.1 best of the three) but not CAT (13.5, beta <= 1.2) and loses adaptive2's QQQ edge (18.9 vs 22.3). UNH 2023+
+still -10. Marking open shorts at the quoted ask instead of intrinsic ("q" rows, 10 names) moves CAGR by < 0.6 pt and
+Sharpe by 0.01-0.07 (QQQ 19.2/0.97, MSFT 16.6/0.74): the intrinsic marks do not flatter the results.
+
 Puts across earnings reports (branch engine/earnings-puts). Prompt: an outside study (Chronos-3 forecasts vs real
 EOD chains, ~25-delta ~30-DTE puts sampled every 5 sessions, held to expiry at the bid) found puts whose window spans a
 report earned +89 bp of collateral per trade vs +21 to +38 bp without, at the same win rate (~87%) and 5th percentile
@@ -416,3 +438,1239 @@ filter, A/D-divergence names weighted 4x, monthly; delisted names included while
 At 50bps the flagship beats SPY on total return only with more risk; risk-adjusted it is below SPY (0.88 vs 0.97).
 Survivorship bias is small (October run: -5% total). The 2021+ split is not out-of-sample (parameters were tuned on it).
 Turnover was not measured, so 50bps is an assumption; 25bps not run.
+Mag 7 rotation: regime / intraday inputs and an out-of-sample basket (OTHERS = 19 non-Mag 7 stocks: AMD AVGO MU JPM GS
+BAC V XOM CVX UNH LLY ABBV JNJ WMT COST KO CAT GE HD; same rules, picked on Mag 7). All cells: call at RSI>=70, resell.
+"bear" = 0.15-delta puts while SPY is bear/strong_bear; "intra" = the signal session closed below its open.
+CAGR / Sharpe / max DD / 2020-22 / 2023+:
+                         Mag 7                       others
+  0.25d 7DTE             37 / 1.04 / -45 / 12 / 58   46 / 1.15 / -34 / 26 / 62
+    + intra              35 / 1.03 / -45             45 / 1.17 / -34
+    + bear               33 / 1.00 / -45 /  4 / 59   42 / 1.09 / -30
+  0.25d volDTE           22 / 0.85 / -32             35 / 1.08 / -34
+  0.40d volDTE           31 / 1.12 / -40 /  6 / 52   42 / 1.20 / -38 / 23 / 57
+    + intra              24 / 0.90                   38 / 1.15
+    + bear               27 / 1.10 / -34 / -1 / 51   40 / 1.17 / -37 / 36 / 44
+  0.40d 7DTE             16 / 0.58 / -73             18 / 0.69 / -36
+  0.40d 30DTE no resell  21 / 0.79 / -39             14 / 0.56 / -58
+  equal weight (daily)   32 / 1.03 / -49 / 16 / 45   25 / 1.22 / -28 / 19 / 30
+Out-of-sample holds: both Mag 7 winners (0.25d 7DTE, 0.40d volDTE, with resell) beat the OTHERS basket's equal weight on
+CAGR by 17-21 pts at a similar Sharpe, profitable in both halves. Regime and intraday filters do not help: fewer signals,
+lower CAGR, at most a few points less drawdown. Current best rule: put 0.25d 7DTE (or 0.40d, 7DTE only in high vol),
+call at RSI>=70, resell on a repeat signal in profit.
+
+Timing (user idea): puts only filled on one weekday or part of the month; a signal stays armed 5 sessions until then.
+Every filter loses to "any day" on Mag 7 (CAGR 6-30 vs 37 / 31); on OTHERS only Thu fills (0.25d 7DTE: 38 / 1.36 /
+-26) and Fri fills (0.40d volDTE: 38 / 1.30 / -30) improve Sharpe, and the best weekday differs per basket and per
+rule: noise. Skipping signals costs more than the timing gains. Time of day untestable (EOD option quotes only).
+
+Rotation rule run on each name alone (36 names, put 0.25d 7DTE or 0.40d volDTE, RSI>=70 calls, resell): all
+profitable, smaller DD on all 36, but mean CAGR 10.9 / 11.0 vs buy-hold 20.1, CAGR >= BH on only 6 / 5 names. The
+signal is rare on one name and the cash idles: the rotation's edge needs a basket.
+
+Distance below the all-time high (since 2019), 0.25d 7DTE / 0.40d volDTE, resell; CAGR / Sharpe / max DD:
+  Mag 7: none 37/1.04/-45, 31/1.12/-40; near (<=10% off) 2/0.21, 9/0.46; far (>=20% off) 25/0.78/-59, 20/0.68/-59;
+         rank (closest to the high first) 35/1.02, 31/1.09; delta (0.40 put when >=20% off) 29/0.91, 31/1.12
+  others: none 46/1.15/-34, 42/1.20/-38; near 15/0.91/-27, 30/1.37/-18; far -, 24/0.79/-53; rank -, 13/0.58;
+          delta 35/0.98/-54, 42/1.20/-38
+No ATH rule beats "none" on both baskets; "near" on OTHERS 0.40d is the only Sharpe gain (1.37, -18 DD) and fails on
+Mag 7 (9%). Not used.
+
+Fill timing: same close (signal read ~15:45, traded before the bell; slightly optimistic) vs next session:
+  Mag 7 0.25d 7DTE 19/0.66/-60 vs 37/1.04/-45; 0.40d volDTE 29/0.89/-59 vs 31/1.12/-40
+  others 0.25d 7DTE 7/0.36/-59 vs 46/1.15/-34; 0.40d volDTE 24/0.90/-31 vs 42/1.20/-38
+A one-day shift halves the result: the one-position rotation rides 11-19 path-dependent assignments, so the 37 / 46
+headline numbers are luck of the path, not a robust edge. Next: several positions at once (book(), 1/N of equity each).
+
+Multi-position book (book(): up to N names at once, each new put sized at 1/N of equity and secured by the cash not
+backing other puts; best DD scores first; same RSI cross-down puts, RSI>=70 calls, resell). CAGR / Sharpe / max DD /
+2020-22 / 2023+ / % invested, next-session vs same-close fills:
+  others 3 slots 0.25d 7DTE    41/1.67/-25/32/47/88   vs 30/1.27/-22
+  others 5 slots 0.25d 7DTE    25/1.40/-21            vs 27/1.48/-17
+  others 5 slots 0.40d volDTE  31/1.55/-21/24/35/85   vs 21/1.24/-19
+  others 10 slots 0.25d 7DTE   18/1.39/-18            vs 18/1.52/-16
+  all 26 3 slots 0.40d volDTE  38/1.42/-32/33/42/91   vs 30/1.21/-25
+  all 26 5 slots 0.25d 7DTE    30/1.43/-24/18/40/86   vs 17/0.88/-36
+  all 26 5 slots 0.40d volDTE  28/1.40/-23/28/29/87   vs 25/1.21/-25
+  all 26 10 slots 0.25d 7DTE   21/1.38/-20/13/27/73   vs 20/1.37/-22
+  all 26 10 slots 0.40d volDTE 22/1.35/-22/14/29/77   vs 20/1.34/-25
+  Mag 7 3-5 slots: 9-17% (only 7 names, 39-62% invested): too few names for a book.
+  (1 slot: others 46/1.15/-34 vs 7/0.36/-59; equal weight others 25/1.22/-28, Mag 7 32/1.03/-49, QQQ 18/0.78/-36)
+More slots trade CAGR for robustness: at 10 slots on 26 names the fill-day shift moves CAGR by 1-2 pts (vs 30-40 at 1
+slot), Sharpe 1.35-1.38 on both timings, drawdown -20 to -25, both halves profitable, 100+ assignments. That is the
+first version that is not path luck. Best robust pick: all 26 names, 5-10 slots, 0.40d volDTE puts (Sharpe 1.21-1.40,
+DD -22 to -25 on both timings). Next: top-50 basket (fetch running), and lifting the 73-77% invested level.
+
+Book with idle cash parked in SPY (park=True: cash not securing a put earns SPY's daily return, rebalanced at the
+close, no costs), all 26 names, CAGR / Sharpe / max DD, next vs same close:
+  5 slots 0.25d 7DTE    31/1.32/-26 vs 18/0.83/-38   (no park 30/1.43/-24 vs 17/0.88/-36)
+  5 slots 0.40d volDTE  30/1.31/-24 vs 26/1.10/-27   (no park 28/1.40/-23 vs 25/1.21/-25)
+  10 slots 0.25d 7DTE   22/1.13/-25 vs 20/1.04/-27   (no park 21/1.38/-20 vs 20/1.37/-22)
+  10 slots 0.40d volDTE 24/1.15/-26 vs 20/1.05/-27   (no park 22/1.35/-22 vs 20/1.34/-25)
+  all 26 equal weight 27.6/1.25/-27; SPY 13.4/0.73/-29
+Parking adds 1-2 pts CAGR but costs 0.1-0.25 Sharpe and 2-5 pts drawdown: keep T-bills. Against the same 26 names held
+equal weight, the 5-slot 0.40d volDTE book wins on all three with next-session fills (28/1.40/-23) and roughly ties
+with same-close fills (25/1.21/-25); the 10-slot books give up ~6 pts CAGR for +0.1 Sharpe and ~5-7 pts less drawdown.
+
+Top-50 extension: 23 new large caps fetched (ORCL NFLX MA PG PLTR CRM CSCO IBM MRK PM ABT LIN MCD PEP TMO WFC MS AXP TXN
+QCOM ADBE AMAT DIS), an out-of-sample basket for rules picked on the first 26. Book (RSI cross-down puts, RSI>=70 calls,
+resell), CAGR / Sharpe / max DD / 2020-22 / 2023+, next vs same close:
+  new 23 equal weight          16/0.82/-28/11/20
+  new 23 5 slots 0.25d 7DTE    13/0.85/-23/7/17      vs 10/0.59/-46
+  new 23 5 slots 0.40d volDTE  14/0.86/-37/6/20      vs  9/0.59/-28
+  new 23 10 slots 0.25d 7DTE   12/0.95/-21/3/19      vs 12/0.91/-28
+  new 23 10 slots 0.40d volDTE 13/0.97/-22/7/18      vs 10/0.74/-23
+  top 49 equal weight          22/1.07/-26/15/27
+  top 49 5 slots 0.25d 7DTE    26/1.30/-32/13/36     vs 19/0.89/-39
+  top 49 5 slots 0.40d volDTE  20/1.08/-29           vs 21/1.12/-22
+  top 49 10 slots 0.25d 7DTE   19/1.19/-26/7/29      vs 14/0.83/-36
+  top 49 10 slots 0.40d volDTE 18/1.20/-17/17/19     vs 21/1.24/-18/17/23   <- most robust
+Out of sample (new 23) the book is profitable in every cell and both halves but trails equal weight by 2-7 pts CAGR,
+with Sharpe about equal (0.74-0.97 vs 0.82) and drawdown similar or smaller. On the full 49 the 10-slot 0.40d volDTE book
+is the most stable result so far: 18-21% CAGR, Sharpe 1.20-1.24, max DD -17/-18 on both fill timings, both halves
+profitable, 100+ assignments, vs equal weight 22/1.07/-26. Conclusion: the strategy is a lower-drawdown way to own a
+large-cap basket (same-or-better Sharpe, ~8 pts less drawdown), not a return booster; the high 1-slot numbers were path
+luck. Final rule: 49 large caps, up to 10 positions at 1/10 equity, 0.40-delta puts (7DTE while the name's 20-day RV is
+above its 1-year median, else 30DTE) on an RSI(14) cross-down below 50 (best DD scores first), hold if assigned,
+20-delta 30DTE call at RSI>=70, sell (and close a profitable call) on a repeat signal above cost; idle cash in T-bills.
+
+## Time of day (5-minute option quotes), 2026-12-11
+
+Test: for every put the final-rule book sold (top 49, 10 slots, 0.40 delta, vol expiry), the same contract's bid at
+5-minute marks of the fill session vs the EOD bid the backtest uses (ThetaData `chain_5m`, 99% quoted). Same strike and
+expiry, so the payoff is identical: the bid gap is the whole timing effect. bp/yr = summed gap / equity / 6.8 years.
+
+| Mark | Next session: median / mean gap, win, bp/yr | Signal day (same close): median / mean gap, win, bp/yr |
+|---|---|---|
+| 09:45 | +3.0% / +8.6%, 55%, +51 | -17% / -18%, 19%, -143 |
+| 10:30 | +2.9% / +6.9%, 56%, +48 | -10% / -11%, 32%, -91 |
+| 11:00 | +2.9% / +8.0%, 57%, +50 | -6% / -8%, 35%, -68 |
+| 12:00 | +3.1% / +4.9%, 56%, +36 | -5% / -6%, 36%, -50 |
+| 14:00 | +1.2% / +2.7%, 52%, +21 | -2% / -2%, 39%, -12 |
+| 15:45 | +0.6% / +0.9%, 51%, +7 | 0% / 0%, 47%, +1 |
+| 15:55 | 0% / -0.7%, 42%, -8 | 0% / -1%, 37%, -10 |
+
+- Next session: selling 09:45-11:00 beats the close by ~3% of premium (median), +0.3-0.5 pts CAGR. Small but consistent.
+- Signal day: puts get richer into the close (the dip that makes the signal), so an early same-day sale loses ~10-18%.
+  15:45 ≈ the close, so the same-close backtest is reachable at 15:45 (signal still provisional then).
+- Rule update: fill the put the morning after the signal, 09:45-11:00. Script: engine/reports/tod.py (scratch).
+
+## Regime and intraday volatility as inputs on the book, 2026-12-11
+
+Earlier regime/intraday tests ran on the single-position rotation (path luck); retested on the 10-slot book via
+`book(..., adapt=)`, adapt(tk, d) -> (put delta or None, put days, call RSI threshold). Regime = SPY `bt.regime`
+bear/strong_bear. Intraday vol = 20-day Parkinson (high/low) vol above its 1-year median; "whipsaw" = Parkinson/close-to-close
+vol ratio above its median. CAGR / Sharpe / max DD, next session | same close.
+
+Top 49 (scripts engine/reports/book_adapt.py):
+| Variant | Next | Same |
+|---|---|---|
+| base: 0.40d, 7 DTE if RV high else 30, call RSI>=70 | 18.0 / 1.20 / -17 | 20.8 / 1.24 / -18 |
+| ivol picks expiry instead of RV | 19.3 / 1.23 / -16 | 19.4 / 1.21 / -17 |
+| **regime defensive: bear -> 0.25d 30 DTE puts, calls at RSI>=60** | **18.9 / 1.36 / -14** | **19.2 / 1.34 / -15** |
+| bear -> 0.50d puts (buy the dip) | 19.0 / 1.23 / -17 | 20.0 / 1.34 / -16 |
+| bear -> no puts | 13.2 / 1.08 / -16 | 17.6 / 1.27 / -17 |
+| bear -> no calls | 18.5 / 1.26 / -15 | 17.7 / 1.13 / -18 |
+| ivol high -> 0.25d 7 DTE, else 0.40d 30 | 18.0 / 1.24 / -16 | 19.0 / 1.21 / -22 |
+| whipsaw -> 0.50d | 17.1 / 1.13 / -19 | 18.1 / 1.15 / -18 |
+| whipsaw -> no calls | 19.1 / 1.20 / -22 | 16.4 / 1.03 / -23 |
+| ivol high -> calls RSI>=60 | 17.1 / 1.19 / -17 | 19.0 / 1.17 / -16 |
+
+Split check (book_adapt_oos.py): regime defensive vs base
+| Universe | Base next | Regime next | Base same | Regime same | Equal weight |
+|---|---|---|---|---|---|
+| old 26 | 22.3 / 1.35 / -22 | 22.0 / 1.68 / -16 | 20.1 / 1.34 / -25 | 18.7 / 1.40 / -20 | 27.6 / 1.25 / -27 |
+| new 23 | 13.2 / 0.97 / -22 | 10.8 / 0.94 / -18 | 9.6 / 0.74 / -23 | 12.8 / 1.00 / -21 | 16.2 / 0.82 / -28 |
+
+- Regime defensive lowers max DD in all 4 split cells (2-6 pts) and raises Sharpe in 3 of 4; CAGR mixed (-2.4 to +3.2).
+  Adopted as the regime layer: it trades return for drawdown, consistent with what the strategy is.
+- Intraday vol (Parkinson level or whipsaw ratio) as expiry/delta/call switch: no variant better on both timings. Dropped;
+  intraday enters only through the time-of-day fill (09:45-11:00 next morning).
+
+Current rule: base rule (top-50 entry) + in SPY bear/strong_bear regime sell 0.25d 30 DTE puts and calls at RSI>=60;
+put fills 09:45-11:00 the morning after the signal.
+
+## 3- and 5-slot books out of sample, 2026-12-12
+
+The 3-slot books that beat equal weight on the first 26 (others 41/1.67/-25, all 26 38/1.42/-32) on the new 23 and top 49
+(engine/reports/book50_3slot.py). CAGR / Sharpe / max DD, next session | same close:
+| Universe, slots, put | Next | Same | Equal weight |
+|---|---|---|---|
+| new 23, 3, 0.25d 7DTE | 11.6 / 0.65 / -30 | 7.2 / 0.43 / -40 | 15.7 / 0.80 / -28 |
+| new 23, 3, 0.40d vol | 12.6 / 0.63 / -55 | 14.0 / 0.71 / -40 | |
+| new 23, 5, 0.25d 7DTE | 12.4 / 0.84 / -23 | 10.1 / 0.58 / -46 | |
+| new 23, 5, 0.40d vol | 13.8 / 0.85 / -37 | 9.0 / 0.58 / -28 | |
+| top 49, 3, 0.25d 7DTE | 21.6 / 1.01 / -25 | 16.7 / 0.76 / -47 | 21.7 / 1.05 / -26 |
+| top 49, 3, 0.40d vol | 14.3 / 0.75 / -28 | 17.2 / 0.80 / -31 | |
+| top 49, 5, 0.25d 7DTE | 25.3 / 1.28 / -32 | 18.5 / 0.88 / -39 | |
+| top 49, 5, 0.40d vol | 19.1 / 1.05 / -29 | 21.3 / 1.13 / -22 | |
+3 slots does not carry out of sample: below equal weight on every new-23 cell, drawdowns up to -55. The 41/38% results
+were concentration luck on the tuning names. Fewer slots = more path dependence; 10 slots stays the robust choice.
+
+## ADX / +DI / -DI (daily, Wilder 14; `indicators.dmi`) on the book, 2026-12-12
+
+10-slot book, base = current rule (regime defensive). Variants override puts/calls by the name's own DMI
+(engine/reports/book_dmi.py). CAGR / Sharpe / max DD, next | same:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| base | 21.7/1.66/-16 | 18.5/1.38/-20 | 10.6/0.92/-18 | 12.6/0.99/-21 |
+| **strong down (ADX>25, -DI>+DI): 0.25d 30DTE put** | **21.2/1.77/-11** | **18.6/1.42/-14** | **11.8/1.04/-16** | **12.4/1.03/-19** |
+| strong down: no put | 19.5/1.52/-16 | 19.4/1.41/-22 | 11.1/1.02/-14 | 12.6/1.07/-16 |
+| strong up (ADX>25, +DI>-DI): 0.50d put | 22.1/1.67/-15 | 19.1/1.40/-20 | 10.4/0.90/-18 | 12.4/0.99/-21 |
+| strong up: no calls | 20.6/1.61/-13 | 18.1/1.35/-21 | 11.6/0.93/-20 | 13.5/0.99/-25 |
+| -DI>+DI: calls at RSI>=60 | 21.7/1.66/-16 | 18.4/1.37/-20 | 10.1/0.87/-18 | 12.0/0.95/-21 |
+| ADX<20: 0.40d 7DTE put | 20.4/1.55/-15 | 20.0/1.32/-21 | 9.2/0.75/-22 | 10.7/0.80/-24 |
+| combo (up 0.50d no calls, strong down no put) | 19.2/1.46/-16 | 20.5/1.43/-23 | 12.6/1.09/-15 | 12.5/0.94/-20 |
+Equal weight: old 26 27.2/1.23/-27, new 23 15.7/0.80/-28.
+- Strong downtrend -> 0.25d 30DTE put raises Sharpe and cuts max DD in all 4 cells (DD -2 to -6 pts), CAGR -0.5..+1.2.
+  Adopted. It extends the regime layer from SPY to the name's own trend.
+- Everything else mixed or worse. ADX<20 weekly puts are worst out of sample (range weeklies get run over).
+
+Current rule: puts 0.25d 30DTE when SPY is in a bear regime OR the name is in a strong downtrend (ADX>25, -DI>+DI);
+else 0.40d, 7DTE if 20-day RV > 1y median else 30DTE. Calls 0.20d 30DTE at RSI>=70 (60 in a bear regime). Rest unchanged.
+
+## Sideways range rule (user idea), 2026-12-12
+
+Put on RSI(14) crossing DOWN its signal while sideways (ADX < 20 or 25) with RSI in a band around 50; holding shares ->
+call on RSI crossing UP its signal under the same conditions (optionally also RSI>=70). 10-slot book, regime-defensive put
+sizing (engine/reports/book_range.py, `book(entry=, calls=)`). CAGR / Sharpe / max DD, next | same:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| current rule (cross-down <50, RSI>=70 calls) | 21.7/1.66/-16 | 18.5/1.38/-20 | 10.6/0.92/-18 | 12.6/0.99/-21 |
+| ADX<20, RSI 45-55, cross-up calls | 20.4/1.50/-20 | 19.3/1.39/-20 | 11.3/0.99/-15 | 11.1/0.91/-15 |
+| ADX<20, RSI 45-55, cross-up or RSI>=70 | 20.2/1.59/-20 | 16.3/1.21/-22 | 9.8/0.89/-13 | 11.8/1.06/-14 |
+| ADX<20, RSI 40-60, cross-up calls | 15.3/1.12/-26 | 15.9/1.12/-24 | 8.1/0.68/-17 | 9.6/0.79/-20 |
+| ADX<25, RSI 45-55, cross-up calls | 19.3/1.41/-22 | 17.3/1.19/-23 | 10.4/0.87/-17 | 11.7/0.98/-16 |
+| ADX<25, RSI 40-60, cross-up or RSI>=70 | 16.6/1.26/-21 | 15.4/1.04/-27 | 11.4/0.94/-17 | 12.5/1.06/-16 |
+| no ADX, RSI 40-60, cross-up or RSI>=70 | 14.4/1.11/-23 | 14.5/1.05/-24 | 10.6/0.85/-19 | 7.9/0.69/-21 |
+- Tight band (45-55) beats the wide one (40-60) everywhere; ADX<20 beats ADX<25 on the tuning names; the ADX filter beats none.
+- Best range version (ADX<20, 45-55) cuts max DD on the new 23 (-13..-15 vs -18..-21) but loses 3-5 pts DD and up to
+  0.16 Sharpe on the old 26 and ~1 pt CAGR. Not adopted: no cell-by-cell improvement over the current rule.
+- Cross-up calls get called away more (fewer upside rebounds kept); the RSI<50 cross-down entry is what does the work.
+
+## Put entry by RSI level at the cross-down, 2026-12-12
+
+Put on RSI(14) crossing DOWN its signal, by RSI level at the cross; current rule otherwise (regime/ADX-defensive puts)
+(engine/reports/book_level.py). CAGR / Sharpe / max DD:
+| RSI at cross | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| **<50 (current)** | **21.2/1.77/-11** | **18.6/1.42/-14** | **11.8/1.04/-16** | **12.4/1.03/-19** |
+| >=50 | 17.3/1.35/-19 | 18.0/1.22/-22 | 10.9/0.89/-20 | 12.2/1.01/-19 |
+| any level | 21.7/1.65/-19 | 18.7/1.23/-22 | 14.2/1.06/-24 | 12.8/0.98/-25 |
+| <40 | 14.5/1.79/-7 | 14.5/1.52/-10 | 7.6/0.78/-11 | 6.9/0.75/-11 |
+| 40-50 | 22.4/1.84/-14 | 18.0/1.40/-20 | 9.6/0.84/-20 | 10.3/0.89/-18 |
+| 50-60 | 16.8/1.29/-22 | 13.0/0.91/-29 | 13.3/1.11/-15 | 9.3/0.80/-18 |
+| 60-70 | 15.5/1.31/-16 | 16.1/1.37/-17 | 8.1/0.75/-17 | 8.7/0.87/-16 |
+| >=70 | 11.7/1.77/-7 | 10.4/1.37/-15 | 5.2/0.63/-16 | 5.4/0.70/-16 |
+Equal weight: old 26 27.2/1.23/-27, new 23 15.7/0.80/-28.
+- Cross-down above 50 is worse than below 50 in all 4 cells (Sharpe -0.02..-0.42, DD up to -8 pts): more assignments at
+  higher prices. "Any level" adds CAGR (more trades, more invested) but costs 5-9 pts of max DD.
+- Lower RSI at the cross = safer (fewer trades, smaller DD), higher = riskier. <50 is the best trade-off. Kept.
+
+## Exit on RSI cross-down above 50 (user idea), 2026-12-12
+
+Close the name when RSI(14) crosses DOWN its signal while RSI >= 50 (or 60): buy back the short (or keep puts), sell the
+shares at the fill session, free the slot. Current rule otherwise (engine/reports/book_exit.py, `book(exit=, exit_puts=)`).
+CAGR / Sharpe / max DD:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| **current rule (no exit)** | **21.2/1.77/-11** | **18.6/1.42/-14** | **11.8/1.04/-16** | **12.4/1.03/-19** |
+| exit all >=50 | 16.2/1.35/-14 | 15.7/1.32/-12 | 10.1/0.93/-20 | 10.7/0.96/-22 |
+| exit shares+calls >=50 | 16.7/1.38/-15 | 16.7/1.37/-13 | 11.1/1.03/-19 | 10.7/0.96/-22 |
+| exit all >=60 | 13.3/1.01/-18 | 17.3/1.29/-15 | 11.0/0.99/-17 | 9.5/0.79/-22 |
+| exit shares+calls >=60 | 13.4/1.01/-18 | 17.0/1.27/-15 | 11.0/0.99/-17 | 8.6/0.71/-26 |
+| exit all >=50, no calls | 16.9/1.41/-13 | 15.5/1.32/-11 | 10.2/0.92/-20 | 11.0/0.99/-22 |
+| exit shares+calls >=50, no calls | 17.3/1.42/-15 | 16.6/1.37/-13 | 11.0/0.99/-19 | 10.1/0.90/-22 |
+- Every exit variant loses 1-5 pts CAGR vs the current rule; Sharpe lower in 27 of 28 cells; max DD mostly worse.
+- Why: 95-206 exits sell shares that are often still below cost after assignment (the exit locks the loss the call/resell
+  rule would recover) and cut invested time from ~77% to ~63%; assignments rise (54% more puts re-sold on new names).
+  Not adopted.
+
+## 2026-12-12 Book: profit-only / touched-70 exits, weekly RSI, rolling Sortino (49 large caps, 10 slots, current rule)
+Cells: old 26 next / old 26 same / new 23 next / new 23 same, CAGR % / Sharpe / max DD %.
+Current rule: 21.2/1.77/-11, 18.6/1.42/-14, 11.8/1.04/-16, 12.4/1.03/-19.
+- Exit all on RSI cross-down >=50, only in profit (`exit_profit`): 16.8/1.33/-16, 15.2/1.18/-20, 9.2/0.77/-23, 9.9/0.83/-26.
+  The cross found the name below cost about half the time (old 26: 140 of 305, new 23: 194 of 328), mostly fresh short puts
+  marked at the ask. >=60 and shares+calls-only: also worse. Not adopted.
+- Exit after RSI touched 70 while held (`exit_armed=70`), then cross-down >=50: 13.0/1.00/-18, 15.8/1.19/-20, 9.9/0.88/-16, 8.7/0.74/-22.
+  With profit check or without calls: also worse in all cells. About 90 exits, invested time 77% -> 69%. Not adopted:
+  holding through the cross until called away or resold beats every exit tried.
+- Weekly RSI(14) vs EMA(14) (Friday close, used the next week):
+  - puts only when weekly over: 17.5/1.97/-8, 15.6/1.74/-9, 8.8/0.93/-15, 9.8/0.92/-15.
+    Best old-26 Sharpe and DD so far, but puts and invested time halve (~50%) and the new 23 is worse.
+  - puts only when weekly under: 21.3/1.73/-15, 17.5/1.37/-18, 9.3/0.81/-23, ... Worse.
+  - weekly under: defensive 0.25d 30d put and calls at RSI>=60: 19.2/1.65/-14, 15.8/1.28/-21, 9.4/0.83/-19, 12.1/1.13/-17. Mixed.
+- Rolling Sortino (isortino, its EMA(7) signal, its RSI) as put gate, call trigger, ranking (`rank` hook), 15 variants.
+  None beats the current rule in all four cells.
+  - calls at RSI>=70 and Sortino under its signal: 20.4/1.59/-14, 19.2/1.49/-15, 12.9/1.06/-17, 15.1/1.08/-25.
+    3 of 4 cells better on CAGR and Sharpe, incl. both out of sample; DD deeper.
+  - rank by Sortino signal: 23.2/1.82/-11, 19.4/1.48/-15, 10.0/0.90/-17, 12.5/1.04/-19.
+  - rank by Sortino RSI: 20.9/1.77/-10, 19.7/1.50/-15, 10.9/0.96/-18, 13.1/1.07/-19.
+  - puts only when Sortino rising: 14.3/1.76/-7, 12.9/1.34/-13, 9.1/0.99/-14, 8.6/1.03/-10.
+    Lowest DD everywhere, invested ~40%.
+  - calls when Sortino < 0, puts gated on Sortino > 0, lowest-first ranks: clearly worse.
+- Next: size up the half-invested filters (weekly over, Sortino rising) to use the idle cash; RSI>=70 and Sortino-under calls.
+Scripts and CSVs: engine/reports/book_{exit_profit,armed,weekly,weekly_under,sortino}.py, mag7_rotation/*.csv (untracked).
+
+## 2026-12-12 Book combinations, walk-forward, wheel on 9 ETFs
+Book cells as before (old 26 next / same, new 23 next / same; CAGR % / Sharpe / max DD %).
+Current rule: 21.2/1.77/-11, 18.6/1.42/-14, 11.8/1.04/-16, 12.4/1.03/-19.
+Combinations (engine/reports/book_combo.py):
+- weekly RSI over its EMA gate, 5 slots: 23.9/1.68/-13, 22.0/1.56/-17, 7.0/0.53/-23, 11.9/0.78/-22.
+  Gains on the tuning set; fails out of sample.
+- Sortino rising gate, 5 slots: 19.4/1.40/-20, 20.9/1.18/-22, 14.5/1.04/-18, 10.5/0.79/-20.
+- weekly under / Sortino falling as a 0.25d 30d put switch: worse in all cells.
+- calls RSI>=70 (>=60 bear) and Sortino under its signal:
+  - rank by Sortino signal: 20.9/1.65/-11, 19.1/1.43/-18, 14.0/1.15/-17, 14.4/1.06/-23.
+  - rank by Sortino RSI: 20.3/1.61/-11, 18.9/1.35/-20, 12.5/1.07/-17, 17.0/1.22/-24.
+  - Best candidate: +2 to +4.6 CAGR on the out-of-sample 23, Sharpe up there, but drawdowns 4-5 points deeper.
+- weekly over OR Sortino rising gate: 20.5/1.93/-7, 19.2/1.62/-12, 9.2/0.84/-16, 9.7/0.86/-16.
+  Best Sharpe and DD on the tuning set; weaker out of sample.
+- weekly over AND Sortino rising: 11% invested, 4-8% CAGR.
+- weekly over 5 slots + new call rule: 25.7/1.52/-21, 18.8/1.36/-16, 10.9/0.73/-27, 15.7/0.90/-23.
+Walk-forward (each year from 2022 take the variant with the best compounded return in the prior years):
+- old 26: 121% vs current 135% (next); 112% vs 112% (same).
+- new 23: 68% vs 66% (next); 57% vs 50% (same).
+- Years beating the current rule (of 7): new call rule 4-5 in every cell; weekly-over 5 slots 5/5/3/3.
+- Current rule yearly: worst year 2022 (old 26 +1.4 / -8.1, new 23 -4.1 / -10.6).
+Verdict: no variant robustly beats the current rule. The RSI>=70 & Sortino-under call rule is the one to watch
+(wins most years out of sample) at the cost of a deeper drawdown. Pre-2020 not tested: chains are cached from 2020 only.
+Wheel 'down+intra +roll' on ETFs (wheel.py, new `same` fill, sales now logged; engine/reports/wheel_etf.py), next / same:
+- QQQ: 25.3/1.14/-19 and 20.8/1.01/-21 vs buy-hold 17.4/0.76/-36.
+- SPY: 14.3/0.80/-25 and 13.8/0.77/-25 vs 13.0/0.70/-29.
+- IWM: 10.3/0.67/-27 and 14.8/0.86/-28 vs 8.6/0.44/-34.
+- XLE: 14.8/1.04/-15 and 20.6/1.10/-15 vs 14.5/0.57/-50.
+- XLV: 8.0/0.83/-14 vs 9.5/0.59/-25.
+- XLP: 4.9/0.58/-10 vs 5.8/0.42/-23.
+- XLF: 6.8/0.62/-17 vs 10.3/0.52/-37.
+- GLD: 4.8/0.51/-20 vs 13.0/0.73/-35.
+- XLI: 3.3/0.45/-16 vs 12.1/0.62/-37.
+- Summary: smaller DD on 9/9, better Sharpe on 7/9, better CAGR on 4/9; QQQ's +8 CAGR is mostly one episode
+  (called away Oct 2021, puts through the 2022 drop, assigned Apr 2022) and drops to +3.4 with same-close fills.
+QQQ trade chart with value after each trade and the reason: engine/reports/qqq_wheel_chart.html (untracked).
+
+## 2026-12-12 No calls under cost after assignment ("assigned -> hold", user rule)
+
+`hold_under=True` in `book()` and `wheel()`: once assigned, no call while the close is under the cost basis (strike - put premium).
+engine/reports/hold_under.py (wheel, `wheel/etf_hold_under.csv`), engine/reports/book_hold.py (`mag7_rotation/book_hold.csv`).
+CAGR / Sharpe / max DD.
+
+Book, 49 large caps, 10 slots:
+| Variant | old 26 next | old 26 same | new 23 next | new 23 same |
+|---|---|---|---|---|
+| current rule | 21.2/1.77/-11 | 18.6/1.42/-14 | 11.8/1.04/-16 | 12.4/1.03/-19 |
+| current rule, hold under cost | 22.1/1.61/-14 | 20.3/1.51/-15 | 13.3/1.13/-17 | 13.1/1.05/-19 |
+| new call rule (RSI>=70 & Sortino under signal, rank Sortino sig) | 20.9/1.65/-11 | 19.1/1.43/-18 | 14.0/1.15/-17 | 14.4/1.06/-23 |
+| **new call rule, hold under cost** | **22.6/1.78/-11** | 19.1/1.42/-18 | **14.3/1.19/-17** | 14.0/1.02/-24 |
+
+QQQ-style wheel (down+intra +roll) on ETFs, next | same:
+| ETF | current | hold under cost |
+|---|---|---|
+| QQQ | 25.3/1.15/-19, 20.8/1.01/-21 | 24.7/1.11/-22, 23.5/1.04/-29 |
+| IWM | 10.3/0.68/-27, 14.8/0.87/-28 | 12.9/0.71/-27, 14.6/0.77/-28 |
+| GLD | 4.8/0.52/-20, 5.2/0.52/-20 | 4.9/0.50/-24, 5.8/0.54/-24 |
+| XLE | 14.8/1.04/-15, 20.6/1.11/-15 | 21.0/1.06/-18, 27.6/1.20/-26 |
+| XLF | 6.8/0.63/-17, 8.8/0.75/-15 | 11.3/0.81/-19, 8.6/0.67/-16 |
+| XLP | 4.9/0.58/-10, 6.3/0.87/-10 | 4.7/0.57/-10, 6.3/0.87/-10 |
+SPY, XLI, XLV unchanged (never a call under cost).
+
+- Book: hold under cost raises CAGR in 7 of 8 cells (+0.3..+1.7); shares are no longer called away cheap on the rebound.
+  With the current rule it costs drawdown on the old 26 next (-11 -> -14).
+- **Best so far on next-session fills: new call rule + hold under cost, 22.6/1.78/-11 (old 26) and 14.3/1.19/-17 (new 23)**,
+  better than or equal to every other variant in both next cells; same-close cells flat to slightly worse.
+- ETF wheel: more return, deeper drawdown (QQQ same -21 -> -29, XLE same -15 -> -26); Sharpe mixed. Shares are held unhedged.
+- Charts (untracked): reports/qqq_wheel_chart.html, qqq_wheel_weekly_chart.html (7-day options), book_current_chart.html,
+  book_new_chart.html, all with hold under cost, built by reports/chart_html.py.
+
+## 2026-12-12 Resell at the expiry close when an option expires in profit ("exp_same", user rule)
+
+Wheel `exp_same=True`: when the short option expires worthless (no assignment, no call-away), the next sale fills at that expiry-day close instead of the next session; other fills stay next session. ETF wheel, 2020-03 to now, CAGR % / Sharpe / max DD %.
+
+| ETF dte | current next | current same | expiry resale | hold-under next | hold-under same | expiry resale + hold-under |
+|---|---|---|---|---|---|---|
+| QQQ 30 | 25.3/1.15/-19 | 20.8/1.01/-21 | 25.3/1.15/-19 | 24.7/1.11/-22 | 23.5/1.04/-29 | 24.6/1.11/-21 |
+| **QQQ 7** | 19.7/0.99/-31 | 19.3/0.92/-25 | **27.9/1.30/-21** | 17.3/0.84/-34 | 18.4/0.83/-33 | 20.6/0.93/-34 |
+| SPY 30 | 14.3/0.80/-25 | 13.8/0.77/-25 | 14.3/0.80/-25 | 14.3/0.80/-25 | 13.8/0.77/-25 | 14.3/0.80/-25 |
+| SPY 7 | 15.2/0.86/-25 | 13.4/0.75/-25 | 15.2/0.86/-25 | 15.2/0.86/-25 | 13.4/0.75/-25 | 15.2/0.86/-25 |
+| IWM 30 | 10.3/0.68/-27 | 14.8/0.87/-28 | 6.6/0.42/-27 | 12.9/0.71/-27 | 14.6/0.77/-28 | 9.5/0.52/-27 |
+| IWM 7 | 9.0/0.51/-29 | 9.9/0.56/-28 | 9.7/0.52/-31 | 9.7/0.50/-33 | 7.8/0.43/-31 | 10.4/0.52/-33 |
+| GLD 30 | 4.8/0.52/-20 | 5.2/0.52/-20 | 5.1/0.51/-19 | 4.9/0.50/-24 | 5.8/0.54/-24 | 7.7/0.62/-24 |
+| GLD 7 | 6.7/0.48/-36 | 6.2/0.47/-30 | 7.7/0.56/-31 | 10.0/0.63/-30 | 8.9/0.57/-30 | 7.1/0.48/-34 |
+| XLE 30 | 14.8/1.04/-15 | 20.6/1.11/-15 | 13.6/0.99/-19 | 21.0/1.06/-18 | 27.6/1.20/-26 | 20.4/1.11/-20 |
+| XLE 7 | 14.2/0.68/-34 | 18.2/0.80/-30 | 15.8/0.75/-30 | 19.9/0.82/-38 | 19.1/0.78/-35 | 19.4/0.81/-35 |
+| XLF 30 | 6.8/0.63/-17 | 8.8/0.75/-15 | 9.1/0.68/-23 | 11.3/0.81/-19 | 8.6/0.67/-16 | 9.6/0.67/-24 |
+| XLF 7 | 9.7/0.62/-19 | 12.9/0.79/-25 | 11.5/0.73/-20 | 10.7/0.65/-26 | 15.1/0.86/-22 | 11.7/0.71/-26 |
+| XLI/XLP/XLV | ~unchanged | | | | | |
+
+- Best: QQQ weekly with expiry resale, 27.9/1.30/-21 vs 19.7/0.99/-31: beats the QQQ 30d wheel and buy-hold (17.4/0.76/-36). Weekly cadence gains most from not losing a day per cycle.
+- 30 DTE: little or no effect (few expiries). Mixed on IWM (worse) and GLD/XLF (better): the single path matters, treat non-QQQ differences as noise.
+- Hold-under-cost hurts QQQ weekly (20.6 vs 27.9).
+
+Page stats (hold-under, next fills, 2020-03 to now): QQQ 30d 24.7/1.11/-22; QQQ weekly 17.3/0.84/-34 (36 P, 24 C, 5 assigned); book_current 49 names 17.0/1.38/-13; book_new 21.7/1.43/-15; equal weight 49 21.7/1.05/-26.
+
+## 2026-12-12 Where the book's profit comes from (P&L split, per-sale averages)
+
+`book()` now splits P&L (`eq.attrs`): T-bill interest, share moves while held (split-adjusted), options = the rest (premiums minus intrinsic paid at assignment/buyback). 49 names, 10 slots, hold-under, next fills, % of the $1M start:
+
+| | interest | shares | options (net) | gross premium |
+|---|---|---|---|---|
+| book_new | +22% | **+239%** | +17% | +114% (puts 102, calls 12) |
+| book_current | +20% | +151% | +18% | +100% |
+
+Per sale, % of strike (book_new / current): puts 2.2 / 2.1 premium (median 1.9, 39% annualized), assigned 34 / 30%, net after assignment loss **+0.45 / +0.65**; 7d puts 1.34 prem, 0.36 net; 30d 2.73 prem, 0.51 net. Calls 0.9 / 0.8 premium, called away 26 / 19%, net after the capped upside **-1.8 / -0.3**.
+- The options are mostly a way to buy pullbacks: ~3/4 of put premium goes back on assignments; the return is holding assigned shares. Calls on these names cost more upside than they earn. Next: no calls, or calls only at higher RSI.
+
+Speed: `Backtest.__init__` spent ~97% of a book run in `_daily_iv_z` (a surface per name per day). Now lazy (`Ticker.iv_z` property): book run 29 s, same results.
+
+## 2026-12-12 QQQ: weekly put on daily RSI cross-down, exit shares on weekly RSI (user rule)
+
+`reports/qqq_rsi.py`, wheel hooks `puts` / `roll_sig` / `exit`. Flat: sell a weekly (7d) put only when daily RSI(14) crosses down its EMA14. Next cross with the put in profit (ask < premium) and a later weekly available: close it, sell the new one. Assigned: hold, no calls; sell the shares at the next close once weekly RSI(14) has been over 70 and crosses down its EMA14 ("weekly call": sell a 0.20-delta weekly call instead). Next fills, 2020-03 to now.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | puts | rolled | assigned |
+|---|---|---|---|---|---|---|---|---|
+| QQQ buy-hold | 17.4 | 0.76 | -36 | 7.6 | 25.3 | | | |
+| 0.25 delta, sell shares | 16.3 | 0.87 | -35 | 1.0 | 28.9 | 40 | 5 | 11 |
+| 0.25 delta, sell shares, no roll | 16.2 | 0.86 | -35 | 0.3 | 29.6 | 37 | 0 | 11 |
+| 0.25 delta, weekly call | 15.0 | 0.76 | -35 | 2.6 | 25.1 | 9 | 2 | 1 |
+| 0.40 delta, sell shares | 15.7 | 0.81 | -35 | 1.2 | 27.6 | 34 | 4 | 11 |
+| 0.40 delta, weekly call | 15.5 | 0.78 | -35 | 3.8 | 25.0 | 9 | 2 | 1 |
+
+- Worse than the current best QQQ wheel (weekly, expiry resale: 27.9/1.30/-21) and about buy-hold. Only ~40 puts in 6.8 years (cross-downs are sparse); assigned shares ride the whole 2022 bear (no exit until weekly RSI > 70), so the drawdown equals buy-hold. The in-profit roll adds little (5 rolls).
+
+## 2026-12-12 Early put close at the same close (user rule "roll_same")
+
+QQQ wheel down+intra +roll, expiry resale (`exp_same`), no hold-under. `roll_same=True`: the early buyback (QQQ under its level at the sale, put ask < premium) and the new put both fill at the signal day's close instead of the next session.
+
+| dte | roll next session | roll same close |
+|---|---|---|
+| 7 | **27.9/1.30/-21** (48 rolls, 13 assigned) | 20.6/0.95/-28 (50 rolls, 13 assigned) |
+| 30 | 25.3/1.15/-19 | **26.9/1.20/-18** (2023+ 29.8) |
+
+- Weekly: worse by 7 points of CAGR with almost the same trades: the weekly 27.9 depends on the exact fill path (fragile, treat as an upper bound). 30-day: same-close roll helps a little.
+
+## QQQ best wheel: why it beats buy-hold, and is selling below cost robust (2026-12-12)
+Best = `wheel(bt,"QQQ",rules["down+intra"],True,dte=7,exp_same=True)`: 27.9% CAGR / 1.30 / -21.4% vs buy-hold 17.4 / 0.76 / -35.6.
+- P&L split on $1M: total +437% = interest +23%, shares +432%, options -18% net (premiums minus assigned-put and capped-call losses). In shares 72% of days. 116 puts, 48 early closes, 40 calls, 13 assigned, 12 called away.
+- By year, wheel vs QQQ: 2020 +71/+45 (assigned at 180 near the low), 2021 +28/+29, 2022 -4/-34, 2023 +41/+55, 2024 +22/+27, 2025 +22/+20, 2026 +21/+4. The edge is timing: out of shares in downtrends, back in lower via puts. Not premium.
+- Roll days: next session QQQ mean -0.46% (56% down) vs +0.08% (44%) all days: why next-session rolls beat same-close on weeklies (March 2020: 182.5 vs 200 strike).
+- 3 of 12 share cycles lost (all 2022: -4.4%, -2.5%, -4.9%), calls sold below cost; QQQ then fell 9-15% in 3 months, so it helped there.
+- Selling below cost vs hold_under, same weekly setup: QQQ 27.9 vs 20.6, AAPL 20.5 vs 17.4, TSLA 33.2 vs 32.3, SPY equal, MSFT 11.5 vs 17.3, NVDA 47.9 vs 55.1, AMZN 4.6 vs 10.0, GOOGL 18.6 vs 23.1, META 16.2 vs 18.7. Lower max DD on 6/9, but lower CAGR on 5/9: the QQQ gain is mostly the one 2022 bear; expect less forward.
+- hold_under only outside a SPY bear (calls below cost allowed while SPY regime is bear/strong_bear, 21% of days), CAGR/Sharpe/maxDD, vs sell-below-cost | hold_under always:
+  QQQ 27.0/1.22/-27 (27.9 | 20.6), AAPL 17.4/0.79/-31 (20.5 | 17.4), MSFT 14.5/0.63/-35 (11.5 | 17.3), NVDA 56.2/1.17/-56 (47.9 | 55.1), AMZN 9.8/0.47/-50 (4.6 | 10.0), GOOGL 23.5/0.91/-41 (18.6 | 23.1), META 17.1/0.62/-67 (16.2 | 18.7), TSLA 38.0/0.87/-71 (33.2 | 32.3), SPY equal.
+  Mean of 8 (no SPY): CAGR 25.4 vs 22.6 | 24.3, Sharpe 0.84 vs 0.80 | 0.79, max DD -47 vs -46 | -50. Best average of the three, one rule for all; wins on no single name by much. Single bear (2022), small edge.
+
+## Vol-rank triggers on the weekly wheel, 8 names (2026-12-12)
+rank = 20d realized vol percentile in the name's past 252 sessions (hi > 0.7, lo < 0.3). Base = down+intra calls, put 0.25, hold under cost unless SPY bear, dte 7, exp_same, +roll. Script engine/reports/vol_wheel.py (untracked).
+Average of QQQ AAPL MSFT NVDA AMZN GOOGL META TSLA, CAGR / Sharpe / max DD:
+base 25.4/0.84/-47; calls only rank>0.5 25.0/0.81/-49; calls only rank<=0.5 20.3/0.71/-49; put .35 hi 24.7/0.81; put .35 hi/.15 lo 22.6/0.77; put .15 hi/.35 lo 21.7/0.78; puts skip lo vol 21.4/0.74; puts only rank>0.5 20.7/0.74.
+No vol-rank trigger beats base on average. Calls-in-high-vol helps AAPL (21.0) and META (23.5) but hurts QQQ, MSFT, AMZN. Skipping puts in calm markets loses most: calm = uptrend, being in cash misses it.
+
+## Fixes for the 2026 drawdown (exit, call delta, rolls), 8 names (2026-12-12)
+Base = QQQ best config (down+intra calls 0.20, sells below cost, dte 7, exp_same, +roll). weak = adj < EMA50, bear = SPY regime. Script engine/reports/exit_wheel.py (untracked).
+QQQ, CAGR/Sharpe/maxDD, 2020-22 | 2023+, from the 2026 peak: base 27.9/1.30/-21, 29.9 | 26.5, -11.2;
+**calls 0.50: 27.9/1.46/-16.7, 26.0 | 29.2, -3.0**; calls 0.35: 29.1/1.41/-20.8, 29.9 | 28.7?, -3.4; exit weak+bear 12.3/0.88/-16; no roll when weak 24.0/1.11/-20; put .15 when weak 19.7.
+Average of 8: base 22.6/0.80/-46; calls .50 17.5/0.79/-37; calls .35 16.1/0.71/-42; exit weak+bear 14.7/0.73/-31; exit+dd<0+bear 17.9/0.78/-35; no roll when weak 23.5/0.81/-45; put .15 weak 21.0/0.80/-45; combo 12.2/0.66/-32; combo+no puts 8.6.
+Calls closer to the money help QQQ (same CAGR, Sharpe 1.46, DD -17, 2026 loss -3% vs -11%) but cut CAGR on single names (TSLA 33->8, NVDA 48->34): fine for an index, not stocks. Outright exits halve drawdowns on single names but cost ~8 CAGR points; on QQQ they cost 15.
+
+## 2026-12-12: call-signal third leg, weak definitions, call delta while weak, distance from high x vol
+
+QQQ best wheel (down+intra +roll, 7-day, resale at expiry close) and the same on 7 single names (AAPL MSFT NVDA AMZN GOOGL META TSLA). Averages over the 8 names; QQQ as cagr/sharpe/maxdd.
+
+**Third leg of the call signal** (EMA50 and red day kept; `engine/reports/dd_leg.py`):
+
+| third leg | avg cagr | sharpe | max dd | 2026 off peak | QQQ |
+|---|---|---|---|---|---|
+| DD score < 0 (base) | 22.6 | 0.80 | -45.6 | -16.4 | 27.9/1.30/-21.4 |
+| none | 16.6 | 0.69 | -42.4 | -16.0 | 18.5/1.03/-20.2 |
+| >5% off high | 16.8 | 0.70 | -42.5 | -16.0 | 20.7/1.11/-20.8 |
+| >10% off high | 16.7 | 0.68 | -45.4 | -17.5 | 19.3/1.00/-27.1 |
+| >15% / >20% off high | 15.2 / 18.8 | 0.63 / 0.69 | -46.5 / -46.8 | -20 | 19.5 / 17.3 |
+| DD<0 or >10% off | 16.4 | 0.68 | -42.6 | -17.1 | 19.0/1.04/-20.7 |
+
+Refuted: drawdown size is no substitute for the DD score. The relative-weakness leg (QQQ vs SPY) is worth ~6 CAGR points; calls in plain drawdowns cap the rebound.
+
+**Weak definitions** (exit shares / no put roll / both while weak; `weak_defs.py`): only "rates rising" (3m T-bill +0.25 pt over 63 sessions) with exit beats base on average: 23.6/0.91/-32.8 vs 22.6/0.80/-45.6 (TSLA dd -70 -> -46), but the gain is all 2020-22 (one rate cycle), 2023+ flat to worse, QQQ 25.4/1.32/-19.9 (costs 2.5 pts). EMA20/50/falling and >10%-off exits cost 10+ CAGR points. Not adopted; watch list.
+
+**Call delta** (`calls_weak.py`): 0.50 always: avg 17.5/0.79/-37.1 (QQQ 27.9/1.46/-16.7, best QQQ risk-adjusted); 0.50 only when rates rising: avg 22.4/0.85/-39.2, QQQ 29.7/1.41/-20.0 (best all-name compromise); 0.50 if below EMA200: avg 20.6/0.82, QQQ 30.2/1.44/-19.7. QQQ: 0.50 calls; single names: 0.20 (or 0.50 only while rates rise).
+
+**Forward returns by distance from high x 20d-vol rank** (9 names pooled, `fwd.py`): >15% off high with low vol: +5.4% next 20d (73% up), +15.7% next 60d (81% up) vs unconditional +2.7% / +7.7%. Best hold zone confirmed; not yet a wheel rule.
+
+Page: `engine/reports/qqq_wheel_calls50_chart.html` (untracked), wheel 27.9/1.46/-16.7 vs buy-hold 17.4/0.76/-35.6.
+
+## 2026-12-12: DD-score reference QQQ instead of SPY for single names (`engine/reports/dd_ref.py`)
+
+Call signal = below EMA50 and red day and DD score < 0, with the score's reference SPY (base) or QQQ. QQQ best wheel config, 0.20 calls, 7 names (AAPL MSFT NVDA AMZN GOOGL META TSLA).
+
+| reference | avg cagr | sharpe | max dd | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| SPY (base) | 21.8 | 0.73 | -49.0 | 10.7 | 31.8 |
+| **QQQ** | **24.1** | **0.77** | -49.3 | 13.1 | 34.0 |
+| both < 0 | 23.1 | 0.74 | -49.7 | 12.0 | 33.0 |
+| either < 0 | 22.8 | 0.76 | -48.6 | 11.8 | 32.7 |
+
+QQQ reference better on 6 of 7 names, both halves (MSFT 11.5 -> 14.1, NVDA 47.9 -> 55.3 but dd -55 -> -62, AMZN 4.6 -> 6.7, GOOGL 18.7 -> 19.9, AAPL 20.5 -> 21.7, TSLA 33.4 -> 35.0); META a tie (16.2 vs 16.0). Weakness vs the stock's own peer group (tech) is a sharper call filter than weakness vs the market. Adopt QQQ as the reference for single tech names; drawdowns unchanged.
+
+## 2026-12-12: beating the QQQ wheel with more risk: margin, single-name basket, QLD/TQQQ (`engine/reports/lev_tests.py`)
+
+QQQ best config (down+intra +roll, 7-day, resale at expiry close). cagr / sharpe / max dd / 2026 off peak.
+
+**Margin (puts sized on lev x cash, borrow at T-bill + 1%, no margin calls modelled):**
+
+| | 0.20 calls | 0.50 calls |
+|---|---|---|
+| 1x | 27.9 / 1.30 / -21.4 / -11.9 | 27.9 / 1.46 / -16.7 / -4.1 |
+| 1.25x | 33.4 / 1.26 / -26.7 / -15.0 | **33.9 / 1.42 / -20.9 / -5.3** |
+| 1.5x | 38.4 / 1.23 / -31.6 / -18.1 | 39.8 / 1.40 / -24.9 / -6.5 |
+| 2x | 48.0 / 1.17 / -41.2 / -23.9 | 51.5 / 1.36 / -32.9 / -8.5 |
+| 1.25x only above EMA200 | 30.4 / 1.25 / -25.1 | 30.2 / 1.41 / -21.5 |
+
+The edge scales almost linearly; Sharpe slips ~0.03 per 0.25x (borrow cost). 0.50 calls at 1.25x has the base 0.20 drawdown with +6 CAGR. EMA200 gating gives up half the gain for no drawdown benefit.
+
+**Basket** (equal weight, no rebalancing; single names with QQQ as DD reference, 0.20 calls): 7 names 29.9 / 1.02 / -51.1; 7 names + QQQ 29.7 / 1.06 / -46.3; NVDA+TSLA 47.0 / 1.10 / -62.8. Diversification does not fix single-name drawdowns (they crash together).
+
+**Leveraged ETFs with QQQ's call signal:** QLD 0.20 calls 10.0 / 0.44 / -60.3, 0.50 calls 6.8 / 0.36 / -50.2 (buy-hold 24.7 / 0.69 / -63.8): the wheel loses to buy-hold, thin chains (~50k option rows a year vs TQQQ ~250k) and decay. TQQQ 0.50 calls 40.4 / 0.87 / -57.0 (buy-hold 23.6 / 0.66 / -81.8). Both refuted vs QQQ on margin.
+
+Best: QQQ, 0.50 calls; 1.25-1.5x margin if leverage is wanted (2x: margin-call risk in a 2022-type fall not modelled).
+
+## 2026-12-12: TQQQ only in some periods, QQQ otherwise (`engine/reports/tqqq_switch.py`, `wheel(switch=)`)
+
+QQQ wheel (0.50 calls, QQQ's call signal); when flat, the next put goes on TQQQ if the condition holds, and the wheel stays in that name until called away. cagr / sharpe / max dd (2020-22, 2023+, % days condition on, 2026 off peak):
+
+| TQQQ when | cagr | sharpe | max dd | 20-22 | 23+ | on | 2026 |
+|---|---|---|---|---|---|---|---|
+| never (QQQ only) | 27.9 | **1.46** | **-16.7** | 26.0 | 29.2 | 0% | -4.1 |
+| always | 40.4 | 0.87 | -57.0 | 17.9 | 59.3 | 100% | -31.8 |
+| rates not rising | **44.9** | 0.99 | -53.7 | 44.9 | 44.8 | 79% | -17.1 |
+| > EMA200 and low vol | 40.0 | 1.02 | -45.8 | 20.8 | 55.8 | 39% | -29.6 |
+| >15% off high and low vol | 29.1 | 1.03 | -45.9 | 4.2 | 49.8 | 7% | -4.0 |
+| QQQ > EMA200 / EMA50 > EMA200 / SPY strong_bull / low vol | 34.6-37.2 | 0.87-0.92 | -49 to -54 | | | 42-73% | -29 |
+
+Refuted: every switch rule takes a -46% to -57% drawdown (once assigned TQQQ, a fall within the cycle is 3x, and the trend filters are too late). QQQ at 2x margin, 51.5 / 1.36 / -32.9, beats them all on return and drawdown.
+
+## 2026-12-12: put delta with 0.50 calls (`engine/reports/put_delta.py`) and Omega
+
+QQQ best wheel (down+intra +roll, 7-day, resale at expiry close), 0.50 calls. cagr / sharpe / max dd (2020-22, 2023+), assignments, 2026 off peak, % days in shares:
+
+| put | cagr | sharpe | max dd | 20-22 | 23+ | assigned | 2026 | shares |
+|---|---|---|---|---|---|---|---|---|
+| 0.10 | 18.3 | 1.57 | -12.3 | 16.2 | 20.1 | 14 | 0.0 | 26% |
+| 0.15 | 20.8 | 1.44 | -12.8 | 19.1 | 22.0 | 14 | -7.4 | 46% |
+| **0.20** | **29.1** | **1.53** | **-13.8** | 29.1 | 29.1 | 19 | -4.8 | 56% |
+| 0.25 (old) | 27.9 | 1.46 | -16.7 | 26.0 | 29.2 | 19 | -4.1 | 56% |
+| 0.30 | 27.9 | 1.36 | -17.9 | 26.4 | 28.7 | 21 | -8.8 | 66% |
+| 0.35 / 0.40 / 0.50 | 26.1 / 24.0 / 21.8 | 1.23 / 1.10 / 1.00 | -19.5 / -20.2 / -23.6 | | | | | 78-82% |
+| 0.50 uptrend else 0.25 | 26.9 | 1.32 | -18.2 | 25.5 | 27.9 | 22 | -6.5 | 70% |
+| 0.15 bear / high vol else 0.25 | 21.7 / 22.2 | 1.35 / 1.40 | -17.2 / -14.1 | | | | | |
+| 0.35 bear else 0.25 | 27.4 | 1.36 | -16.6 | 22.0 | 31.4 | 20 | -3.0 | 58% |
+
+Plateau check: puts 0.17-0.23 with 0.50 calls give 26.0-29.1 cagr, sharpe 1.46-1.55, max dd -13.3 to -14.2; with a 0.20 put, calls 0.40-0.60 give 29.1-30.3 / 1.53-1.59 / -13.9 to -14.2. Not a spike. **New best: put 0.20, call 0.50: 29.1 / 1.53 / -13.8, halves 29.1 / 29.1.** Adaptive put rules all lose to a constant.
+
+Omega over T-bills (daily): QQQ buy-hold 1.12, wheel 0.20 calls 1.26, 0.50 calls 1.34 (unchanged 1x-2x leverage), TQQQ wheel 1.19. Same ranking as Sharpe; the wheel's skew is positive (+0.47), so Sharpe does not flatter it. Omega and Sharpe are leverage-invariant: size leverage on drawdown / worst-5% day instead.
+
+## 2026-12-12: best QQQ wheel rules on RKLB (`engine/reports/rklb.py`, 2021-09 to 2026-12)
+
+RKLB years: 2022 -69%, 2023 +43%, 2024 +380%, 2025 +179%, 2026 -27% (max dd -83%). cagr / sharpe / max dd / money multiple:
+
+| | cagr | sharpe | max dd | x |
+|---|---|---|---|---|
+| ref SPY, put 0.20, call 0.50 | -9.7 | 0.02 | -70.9 | 0.58 |
+| ref SPY, put 0.20, call 0.20 | 5.1 | 0.38 | -64.0 | 1.30 |
+| ref QQQ, put 0.20, call 0.50 / 0.20 | -11.0 / 0.3 | -0.01 / 0.31 | -70.9 / -64.0 | 0.54 / 1.02 |
+| never call (put until assigned, then hold) | 41.8 | 0.83 | -69.7 | 6.28 |
+| RKLB buy-hold | 38.3 | 0.79 | -83.0 | 5.51 |
+| QQQ best wheel, same period | 24.6 | 1.39 | -13.7 | 3.19 |
+
+Refuted on RKLB: the call signal sells the shares in dips that the stock then multiplies past (2023-25); 0.50 calls are the worst. The QQQ rules do not transfer to small, very high-vol names. Only "sell a put to enter, then hold" beats buy-hold (better entry), still -70% dd.
+
+## 2026-12-12: z-score of the price as the call-signal third leg (`engine/reports/zscore.py`)
+
+EMA50 and red-day legs kept; third leg DD score < 0 vs z-score of the price or of price / SPY over 20 / 50 sessions. QQQ put 0.20 call 0.50; 7 names (AAPL MSFT NVDA AMZN GOOGL META TSLA) and RKLB put 0.20 call 0.20. cagr / sharpe / max dd:
+
+| third leg | avg 7 names | QQQ | RKLB |
+|---|---|---|---|
+| **DD score < 0** | **20.7 / 0.71 / -47.6** | **29.1 / 1.53 / -13.8** | 5.0 / 0.38 / -64.0 |
+| none | 14.6 / 0.62 / -44.6 | 13.8 / 1.10 / -12.3 | 4.0 / 0.36 / -63.0 |
+| z20 < -1 / < -2 | 16.6 / 0.64 · 20.6 / 0.71 | 12.9 / 1.03 · 20.6 / 1.11 / -32.7 | 11.5 · 43.9 / 0.85 |
+| z50 < -1 / < -2 | 19.6 / 0.72 · 19.7 / 0.67 | 11.0 / 0.83 · 15.0 / 0.86 | 44.0 · 43.2 |
+| z20 / z50 > -1 | 16.7 / 0.62 · 14.5 / 0.56 | 16.2 / 0.88 · 16.3 / 0.96 | 27.6 · 10.1 |
+| price/SPY z20 < -1 / < 0 | 17.6 / 0.67 · 16.3 / 0.65 | 23.7 / 1.40 · 21.6 / 1.35 | -0.9 · 3.3 |
+| price/SPY z50 < -1 / < 0 | 14.9 / 0.63 · 15.8 / 0.65 | 24.8 / 1.40 · 21.1 / 1.35 | 46.3 · 15.9 |
+
+Refuted: no z-score leg beats the DD score on QQQ (best 24.8 / 1.40) or on the 7-name average. Relative z (vs SPY) beats plain price z on QQQ: relative weakness is the part that matters, and the DD score measures it best. On RKLB the z legs that rarely fire (z < -2, rel z50 < -1) score 43-46%, i.e. close to never selling calls (41.8%).
+
+## 2026-12-12: is beta why calls fail on RKLB? (`engine/reports/beta_calls.py`)
+
+2021-09 on, put 0.20, call 0.50 on the down+intra signal (DD ref SPY) vs never-call. beta / vol / idiosyncratic vol (residual vs SPY, annualised %) and CAGR gain from calls:
+
+| name | beta | vol | idio | calls cagr / dd | never cagr / dd | gain |
+|---|---|---|---|---|---|---|
+| MSFT | 1.11 | 28 | 21 | 11.1 / -17 | 5.7 / -37 | +5.3 |
+| AAPL | 1.12 | 28 | 20 | 12.0 / -26 | 16.9 / -33 | -4.9 |
+| GOOGL | 1.24 | 33 | 24 | 10.9 / -23 | 12.1 / -37 | -1.2 |
+| QQQ | 1.28 | 23 | 7 | 24.6 / -14 | 11.4 / -35 | +13.3 |
+| AMZN | 1.46 | 36 | 26 | 3.6 / -42 | 6.3 / -37 | -2.7 |
+| META | 1.56 | 45 | 36 | 10.2 / -45 | 12.8 / -73 | -2.7 |
+| TSLA | 2.02 | 59 | 48 | -5.4 / -61 | 0.8 / -67 | -6.2 |
+| RKLB | 2.15 | 82 | 73 | -9.7 / -71 | 41.8 / -70 | -51.6 |
+| NVDA | 2.19 | 54 | 38 | 10.5 / -40 | 40.5 / -66 | -30.1 |
+| QLD | 2.55 | 47 | 15 | 0.4 / -51 | 11.1 / -58 | -10.7 |
+| TQQQ | 3.80 | 70 | 22 | 30.3 / -53 | 6.4 / -81 | +24.0 |
+
+Correlation of gain with beta 0.05, with vol -0.49, with idiosyncratic vol -0.78. Not beta: TQQQ (beta 3.8) gains the most from calls. What kills calls is stock-specific volatility (RKLB, NVDA, TSLA): own-news rebounds blow through the strike. Calls on the signal pay on index-like names (low idio vol); calls cut drawdowns almost everywhere (MSFT, META, TQQQ).
+
+## 2026-12-12: do higher-vol names pay more per call? (`engine/reports/call_edge.py`)
+
+Calls sold on the signal (0.50 delta, 7 days, put 0.20, 2021-09 on): premium vs intrinsic paid at expiry, % of spot, mean per call:
+
+| name | calls | premium | paid out | edge | ITM % | worst |
+|---|---|---|---|---|---|---|
+| QQQ | 26 | 1.53 | 1.91 | -0.38 | 65 | -6.2 |
+| MSFT | 40 | 1.72 | 1.80 | -0.09 | 50 | -15.8 |
+| AAPL | 37 | 1.80 | 2.24 | -0.44 | 49 | -11.6 |
+| GOOGL | 46 | 1.83 | 1.40 | +0.42 | 41 | -6.9 |
+| AMZN | 35 | 2.19 | 2.24 | -0.05 | 51 | -7.6 |
+| META | 42 | 2.36 | 1.83 | +0.53 | 48 | -14.8 |
+| NVDA | 38 | 2.97 | 2.49 | +0.48 | 39 | -12.9 |
+| TSLA | 44 | 3.11 | 3.73 | -0.62 | 50 | -19.3 |
+| RKLB | 26 | 4.06 | 4.10 | -0.04 | 42 | -21.9 |
+| TQQQ | 38 | 4.12 | 4.05 | +0.07 | 47 | -14.0 |
+| QLD | 5 | 4.68 | 5.41 | -0.73 | 40 | -12.1 |
+
+Premium rises with vol (1.5% QQQ to 4.1% RKLB per week) but the payout rises with it: edge per call ~0 on every name, no vol premium to harvest at 0.50 delta after a down day. The call's value is not its premium but the exit: called away near the strike, back to cash, re-enter lower through puts. That pays when dips continue (QQQ, TQQQ: index moves trend), costs when they snap back (RKLB, NVDA: missed rebound, the forgone upside is not in "paid out" above since puts re-enter lower and later).
+
+## 2026-12-12: can the call edge be predicted at sale? (`engine/reports/call_predict.py`)
+
+377 signal calls pooled over 11 names (0.50 delta, 7 days, 2021-09 on). Edge = premium - intrinsic at expiry, % spot; mean 0.00. Features at the sale close, rank correlation with edge and mean edge by tercile (low / mid / high):
+
+| feature | rank corr | low | mid | high |
+|---|---|---|---|---|
+| implied / 20d realised vol | +0.02 | -0.17 | +0.43 | -0.27 |
+| premium % spot | +0.32 | +0.04 | -0.13 | +0.08 |
+| DD score | +0.03 | +0.03 | -0.28 | +0.24 |
+| % vs EMA50 | -0.18 | -0.00 | +0.00 | -0.01 |
+| 5-day return | -0.13 | +0.27 | +0.02 | -0.30 |
+| % off 1-year high | -0.18 | -0.17 | -0.00 | +0.16 |
+
+Refuted: no feature sorts the mean edge; tercile spreads (≤ 0.6 pt) are within noise for 126 calls each. Premium's +0.32 rank correlation is more small wins offset by bigger losses, mean flat. Implied vol is an ATM approximation from the bid.
+
+## 2026-12-12: implied expected move vs actual move (`engine/reports/vrp.py`)
+
+Every session 2021-09 on, ~7-day ATM straddle per name (13 066 straddles). Expected move = ATM IV x sqrt(T) x spot; a normal distribution gives mean |move| = 0.80 x expected move and 32% beyond it. Edge = straddle premium - |close at expiry - strike|, % spot, per week:
+
+| name | mean |move| / expected | % beyond expected | edge at bid | edge at mid |
+|---|---|---|---|---|---|
+| QQQ | 0.82 | 33 | -0.04 | -0.01 |
+| AAPL | 0.83 | 34 | -0.18 | -0.10 |
+| MSFT | 0.81 | 32 | -0.16 | -0.05 |
+| AMZN | 0.78 | 31 | -0.09 | +0.01 |
+| GOOGL | 0.85 | 34 | -0.33 | -0.21 |
+| META | 0.84 | 34 | -0.42 | -0.33 |
+| NVDA | 0.85 | 33 | -0.32 | -0.23 |
+| TSLA | 0.84 | 32 | -0.46 | -0.38 |
+| TQQQ | 0.85 | 36 | -0.60 | -0.36 |
+| RKLB | 0.81 | 30 | -1.07 | -0.15 |
+| QLD (307) | 0.97 | 41 | -1.42 | -0.73 |
+| all | 0.83 | 33 | -0.37 | -0.20 |
+
+By IV / 20d realised vol tercile (low / mid / high): edge at mid -0.30 / -0.22 / -0.08. By DD score tercile: -0.32 / -0.21 / -0.08.
+
+Refuted: no volatility risk premium in 7-day ATM options on these names since 2021-09; actual moves match or slightly exceed the implied move, and selling straddles loses after the spread. Highest IV vs realised and highest DD score lose least but stay negative. Consistent with call edge ~0 (call_edge.py): the wheel's return comes from timing the stock, not from overpriced options.
+
+## 2026-12-12: take profit on the QQQ best wheel (`engine/reports/take_profit.py`, wheel `take`)
+
+Put 0.20, call 0.50, 7 days, 2020-03 on. Buy back at the next session's ask once the close ask <= x of the premium, then sell the next option as usual:
+
+| variant | cagr | sharpe | max dd | half 1 | half 2 | taken | sold |
+|---|---|---|---|---|---|---|---|
+| **no take (best)** | **29.1** | **1.53** | **-13.8** | 33.7 | 24.8 | 0 | 210 |
+| take 50% puts+calls | 23.8 | 1.23 | -20.8 | 27.1 | 20.7 | 128 | 265 |
+| take 50% puts | 23.3 | 1.22 | -18.8 | 27.1 | 19.9 | 122 | 284 |
+| take 50% calls | 29.5 | 1.54 | -16.3 | 33.2 | 25.9 | 18 | 193 |
+| take 25% puts+calls | 23.9 | 1.35 | -18.5 | 29.2 | 19.0 | 96 | 266 |
+| take 75% puts+calls | 20.2 | 1.09 | -20.1 | 24.1 | 16.5 | 199 | 324 |
+
+Refuted: take profit on puts costs 5-9 pt of CAGR and 5-7 pt of drawdown, in both halves. With 7-day options the remaining premium is small, the buy-back pays the ask, and the new put is sold nearer a market that has just risen (more assignments at higher prices). On calls (18 hits) it ties the best on CAGR with a deeper drawdown: no gain.
+
+Near-full profit (same test, ask <= 1 / 5 / 10% of the premium):
+
+| variant | cagr | sharpe | max dd | half 1 | half 2 | taken | sold |
+|---|---|---|---|---|---|---|---|
+| 99% profit | 29.1 | 1.53 | -13.8 | 33.7 | 24.8 | 0 | 210 |
+| 95% profit | 28.4 | 1.49 | -13.8 | 33.0 | 24.2 | 15 | 209 |
+| 90% profit | 25.3 | 1.43 | -14.1 | 30.7 | 20.1 | 55 | 247 |
+| 90% profit puts | 26.4 | 1.47 | -13.8 | 33.2 | 20.1 | 52 | 244 |
+
+99% never triggers (the ask on a weekly option rarely drops to 1% of the premium before expiry: minimum tick). 95-90% lose 0.7-3.8 pt. Holding weeklies to expiry stays best.
+
+## 2026-12-12: rolling the calls on the QQQ best wheel (`engine/reports/call_roll.py`, wheel `croll`)
+
+Put 0.20, call 0.50, 7 days, 2020-03 on. Buy the call back at the next session's ask on the trigger; a new call follows only on the call signal:
+
+| call buy-back trigger | cagr | sharpe | max dd | half 1 | half 2 | bought back | called away | calls sold |
+|---|---|---|---|---|---|---|---|---|
+| **none, hold to expiry (best)** | **29.1** | **1.53** | **-13.8** | 33.7 | 24.8 | 0 | 19 | 30 |
+| in the money (close > strike) | 17.4 | 0.84 | -38.6 | 21.0 | 14.0 | 62 | 2 | 81 |
+| close > sale spot, call in profit (put-roll mirror) | 28.5 | 1.46 | -14.6 | 33.3 | 24.0 | 8 | 17 | 34 |
+| call signal off | 19.7 | 0.95 | -33.2 | 23.2 | 16.3 | 84 | 2 | 87 |
+| DD score > 0 | 27.7 | 1.42 | -17.3 | 33.1 | 22.7 | 9 | 16 | 33 |
+| close > EMA50 | 29.4 | 1.48 | -16.7 | 36.1 | 23.1 | 8 | 16 | 33 |
+
+Refuted: no call roll beats holding to expiry. Rolling to avoid assignment (in the money, signal off) is the worst: the shares are almost never called away (2 vs 19), so the wheel rides the falls (-33 to -39% dd). Confirms the call's job is the exit, not the premium. Close > EMA50 ties on CAGR with a deeper drawdown.
+
+Roll out / up (wheel `croll_to=(delta, dte)`: after the buy-back, sell that call at once whatever the signal):
+
+| trigger -> new call | cagr | sharpe | max dd | rolled | called away |
+|---|---|---|---|---|---|
+| **hold to expiry (best)** | **29.1** | **1.53** | **-13.8** | 0 | 19 |
+| itm -> 0.50 14d / 30d | 23.9 / 20.8 | 1.09 / 0.98 | -23.8 / -25.7 | 129 / 104 | 4 / 1 |
+| itm -> 0.30 7d / 14d / 30d | 20.0 / 19.2 / 20.0 | 0.95 / 0.90 / 0.91 | -26.8 / -34.7 / -36.2 | 55 / 53 / 42 | 3 / 2 / 1 |
+| itm -> 0.20 30d | 19.8 | 0.89 | -34.4 | 36 | 0 |
+| up -> 0.50 14d / 30d | 30.3 / 28.8 | 1.50 / 1.44 | -15.1 / -15.4 | 11 / 19 | 17 / 15 |
+| up -> 0.30 7d / 14d / 30d | 27.0 / 28.9 / 28.3 | 1.37 / 1.42 / 1.39 | -18.4 / -16.5 / -18.7 | 8 / 14 / 20 | 16 / 15 / 15 |
+| up -> 0.20 30d | 28.1 | 1.37 | -21.3 | 24 | 15 |
+| close > EMA50 -> 0.50 14d / 30d | 24.8 / 19.8 | 1.25 / 1.00 | -16.7 / -22.1 | 298 / 370 | 9 / 7 |
+| close > EMA50 -> 0.30 7d / 14d / 30d | 23.8 / 25.5 / 20.2 | 1.19 / 1.22 / 0.98 | -17.7 / -17.5 / -22.8 | 154 / 307 / 384 | 14 / 10 / 7 |
+| close > EMA50 -> 0.20 30d | 20.1 | 0.98 | -22.9 | 371 | 7 |
+
+Refuted: rolling out (later expiry) or up (higher strike, 0.30 / 0.20 delta) never beats holding to expiry. Rolling the in-the-money call to dodge assignment costs 5-10 pt CAGR and doubles the drawdown. Best roll, up -> 0.50 14d, +1.2 pt CAGR with lower Sharpe and deeper drawdown on 11 rolls: noise. The EMA50 trigger re-fires every day above EMA50, so it churns (300+ rolls).
+
+## 2026-12-12: FINAL strategy (user decision)
+
+QQQ wheel: down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delta calls, next-session fills, resale at the expiry close.
+`wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5)`: 29.1% CAGR / Sharpe 1.53 / max dd -13.8% (2020-03 to 2026-12; QQQ buy-hold 17.4 / 0.76 / -35.6).
+Refuted around it: other put / call deltas (plateau 0.17-0.23 / 0.40-0.60), drawdown-size or price z-score third leg, QQQ-ref single names, basket, QLD / TQQQ (incl. switching), take profit 25-99%, call rolls (close, out, up), high-vol names (calls lose on idiosyncratic vol), vol risk premium (none in weekly ATM). Margin (lev 1.25-2x) raises CAGR at a lower Sharpe; optional, not part of the base.
+
+## 2026-12-12: DD-score blind spot: market-wide legs and DD-score z-score (`engine/reports/market_leg.py`)
+
+QQQ best wheel (put 0.20, call 0.50, 7 days, 2020-03 on); call signal = EMA50 + red + third leg. cagr / sharpe / max dd, year 2022 / 2026 %:
+
+| third leg | cagr | sharpe | max dd | 2022 | 2026 |
+|---|---|---|---|---|---|
+| **DD < 0 (best)** | **29.1** | **1.53** | **-13.8** | 7.6 | 31.2 |
+| none | 13.8 | 1.10 | -12.3 | 4.1 | 13.7 |
+| DD<0 or QQQ absolute Sortino < 0 / alone | 13.5 / 12.1 | 1.08 / 0.98 | -12.3 / -12.4 | 2.5 / -4.8 | 13.8 / 13.9 |
+| DD<0 or SPY absolute Sortino < 0 / alone | 13.7 / 11.7 | 1.09 / 0.95 | -12.2 / -15.9 | 3.3 / -7.0 | 13.9 / 13.7 |
+| DD<0 or SPY < EMA50 / alone | 13.8 / 11.8 | 1.10 / 0.96 | -12.3 / -16.2 | 4.1 / -3.0 | 13.7 / 13.7 |
+| DD<0 or QQQ > 10% off 1y high / alone | 13.0 / 8.9 | 1.02 / 0.68 | -10.3 / -17.6 | 4.1 / -2.5 | 13.8 / -3.0 |
+| DD<0 or DD z50 < -1 / alone | 24.5 / 19.2 | 1.41 / 0.94 | -13.9 / -27.4 | 7.5 / -25.4 | 31.4 / 18.6 |
+| DD<0 or DD z50 < 0 / alone | 18.5 / 18.1 | 1.22 / 1.20 | -14.6 / -14.7 | 1.0 / -1.5 | 13.9 / 12.6 |
+| DD<0 or DD z100 < -1 / alone | 29.1 / 23.7 | 1.53 / 1.09 | -13.8 / -27.8 | 7.6 / -23.7 | 31.2 / 15.5 |
+| DD<0 or DD z252 < -1 / alone | 29.1 / 23.5 | 1.53 / 1.06 | -13.8 / -28.3 | 7.6 / -24.3 | 31.2 / 16.7 |
+| DD<0 or DD z252 < 0 | 24.7 | 1.43 | -11.8 | 2.5 | 13.9 |
+| QQQ buy-hold | 17.4 | 0.76 | -35.6 | -33.7 | 4.5 |
+
+Refuted: every market-wide leg (absolute Sortino, SPY < EMA50, off-high) adds calls in broad selloffs, which then rebound: CAGR roughly halves. Z-scoring the DD score drops its sign (z < -1 fires when the score is still positive, misses 2022: -24%); OR-ed with DD < 0 it adds nothing or costs. The DD score's sign (relative weakness vs SPY) stays the leg; the blind spot has no fix found: in broad falls, holding without calls has paid more than selling calls.
+State 2026-12-11: QQQ 640.57, EMA50 677.04, DD score +0.445, no call signal. 0.20-delta put 2026-12-18 617 bid 3.40 (IV 34%).
+
+VIX legs (Cboe VIX_History.csv; FRED timed out). Same test, cagr / sharpe / max dd, 2022 / 2026 %:
+
+| third leg | DD<0 or leg | leg alone |
+|---|---|---|
+| VIX > 20 | 13.2 / 1.04 / -10.4, 4.1 / 13.9 | 11.6 / 0.90 / -16.7, 0.3 / 10.4 |
+| VIX > 25 | 16.8 / 1.20 / -10.8, 4.1 / 13.9 | 14.7 / 0.96 / -21.5, -2.8 / 2.6 |
+| VIX > 30 | 16.9 / 1.24 / -11.1, 9.3 / 13.9 | 10.0 / 0.66 / -27.1, -19.3 / -6.6 |
+| VIX > its 50d mean | 13.5 / 1.08 / -12.3, 2.5 / 13.8 | 14.2 / 1.04 / -12.3, -2.3 / 13.9 |
+| VIX < 20 | 28.5 / 1.54 / -14.7, 7.6 / 31.5 | 23.7 / 1.08 / -30.6, -28.7 / 23.8 |
+
+Refuted: calls on high VIX (fear) cut CAGR to 10-17%: high-VIX selloffs rebound, the calls lose the shares at the bottom. Only "DD<0 or VIX < 20" ties the best (28.5 / 1.54), no gain. VIX 2026-12-11: 23.25.
+
+VIX now from TradingView (`deck-stack exec tv -- tv/tv_fetch.js CBOE:VIX D 2000` -> engine/.cache/tv/CBOE_VIX_D.json): same results as Cboe.
+
+SPY % below its all-time high (adj closes since 2019), same test, cagr / sharpe / max dd, 2022 %:
+
+| third leg | cagr | sharpe | max dd | 2022 |
+|---|---|---|---|---|
+| **DD < 0 (best)** | **29.1** | **1.53** | **-13.8** | 7.6 |
+| DD<0 or SPY > 5 / 10 / 15 / 20% off ATH | 13.7 / 15.0 / 16.1 / 21.8 | 1.08 / 1.14 / 1.21 / 1.35 | -10.4 / -13.1 / -11.7 / -13.7 | 4.1 / 4.1 / 2.5 / 1.6 |
+| SPY > 5 / 10 / 15 / 20% off ATH alone | 10.1 / 11.5 / 10.6 / 13.2 | 0.78 / 0.70 / 0.63 / 0.70 | -15.8 / -27.0 / -28.2 / -36.8 | -2.7 / -15.2 / -19.7 / -31.9 |
+| DD<0 and SPY < 5 / 10 / 15 / 20% off ATH | 23.7 / 25.1 / 27.1 / 29.2 | 1.11 / 1.24 / 1.34 / 1.50 | -29.8 / -24.8 / -21.8 / -13.8 | -24.7 / -19.6 / -11.5 / 5.0 |
+
+Refuted both ways: calls when SPY is far off its high sell into falls that rebound (CAGR 10-22%); blocking calls when SPY is far off its high drops the 2022 calls (dd -22 to -30%). The DD score alone stays best. State 2026-12-11: SPY 9.5% off its high, VIX 23.25.
+
+## 2026-12-12: dip-buy sleeve for the idle cash (`engine/reports/dip_sleeve.py`)
+
+Buy QQQ (or each Mag 7 name, 1/7 slot each) the session after it closes x% below its all-time high (adj closes since 2019), sell when back within 1% of the high; T-bills otherwise. 2020-03 on:
+
+| sleeve alone | cagr | sharpe | max dd | time in |
+|---|---|---|---|---|
+| T-bills | 3.0 | - | 0 | 0 |
+| QQQ buy-hold | 17.4 | 0.76 | -35.6 | 100 |
+| Mag 7 equal-weight buy-hold | 31 | 1.02 | -49 | 100 |
+| QQQ 10 / 15 / 20 / 25 / 30% off ATH | 14.7 / 10.0 / 13.9 / 11.3 / 7.9 | 0.75 / 0.60 / 0.84 / 0.78 / 0.75 | -29.9 / -29.9 / -29.9 / -21.9 / -21.9 | 48 / 35 / 32 / 27 / 22 |
+| Mag 7 10 / 15 / 20 / 25 / 30% off ATH | 20.8 / 22.9 / 22.1 / 22.2 / 24.1 | 0.81 / 0.90 / 0.95 / 1.02 / 1.25 | -47.1 / -45.3 / -40.8 / -38.8 / -33.6 | 71 / 61 / 47 / 42 / 35 |
+
+Combined with the best QQQ wheel (fixed weights, daily rebalance; at $300k the cash left under 4 put contracts is ~18%):
+
+| portfolio | cagr | sharpe | max dd |
+|---|---|---|---|
+| wheel 82% + T-bills 18% | 24.2 | 1.57 | -11.3 |
+| wheel 82% + QQQ 20% off 18% | 26.4 | 1.49 | -12.0 |
+| wheel 82% + Mag 7 20% off 18% | 28.1 | 1.49 | -14.5 |
+| **wheel 82% + Mag 7 30% off 18%** | **28.4** | **1.58** | **-12.4** |
+| wheel 70% + T-bills 30% | 21.0 | 1.60 | -9.6 |
+| wheel 70% + Mag 7 30% off 30% | 27.9 | 1.58 | -12.2 |
+
+Plausible: Mag 7 bought 30% off their highs adds ~4 pt CAGR to the idle cash at the same Sharpe. QQQ dip-buying alone is worse than holding QQQ (too few dips, sells at the high). Caveat: the Mag 7 were picked knowing they won (survivorship); 'all-time high' only since 2019.
+
+## 2026-12-12: put/call ratio, open interest and VIX/MOVE at peaks (`engine/reports/pcr.py`, `engine/reports/mkt_pcr.py`)
+
+Peak = close is the max of +-20 sessions and a >= 10% fall follows within 60 sessions. z = 5-day mean vs the previous 60 sessions.
+
+Per name (ThetaData chains, DTE <= 60; QQQ, SPY, Mag 7; 2020 on; 179 peaks):
+- At peaks: volume PCR z -0.40 (call-heavy), OI PCR z +0.25, OI +13.4% over 20 sessions (all days +8.1%). 32% of peaks have volume PCR z < -1 vs 21% of all days.
+- Forward 20d by volume PCR z quintile (low = most calls): QQQ +0.53 +1.98 +1.26 +1.72 +2.43, SPY +0.73 +1.36 +1.42 +1.25 +1.62; pooled flat. OI PCR z: QQQ +1.92 +2.41 +2.13 +1.04 +0.43 (opposite sign), SPY flat. OI change: flat.
+
+Market-wide (TradingView USI:PCC total, USI:PCCE equity, TVC:MOVE, CBOE:VIX):
+- At QQQ peaks PCC z -0.72, PCCE z -0.77, VIX/MOVE z -0.75 (SPY peaks -0.77 / -0.73 / -1.27): complacency before the top, in hindsight.
+- Forward 20d QQQ by PCC z quintile: +2.03 +1.27 +1.13 +1.11 +1.93 (U-shape: low PCR is not followed by weak returns). VIX/MOVE level: +1.92 +0.46 +0.39 +1.20 +3.78, worst 60d -4.4 -7.4 -7.9 -7.1 -3.6 (equity fear above bond fear = best forward returns, contrarian).
+- As the call leg of the final QQQ wheel (29.09 / 1.53 / -13.77): DD<0 or PCC z<-1 28.23 / 1.51; DD<0 or VIX/MOVE z>1 18.52 / 1.25; DD<0 and not VIX/MOVE z>1 27.39 / 1.31 / -19.06; DD<0 and not PCC z>1 24.66 / 1.25 / -21.41; others tie or lose.
+
+Verdict: refuted as a trading leg. Low put/call ratios do show up at peaks, but they are just as common before rallies, so they don't predict a top. Final strategy unchanged.
+Now (2026-12-11): PCC 0.93 (z +0.44), PCCE 0.77 (z -0.25), MOVE 87.6, VIX/MOVE 26.5 (z +1.36): no complacency signal.
+
+## 2026-12-13: VIX/MOVE as a wheel rule refuted; dip sleeve live signal; flagship A/D divergence on dips (`engine/reports/vixmove_rule.py`, `sleeve_signal.py`, `dip_ad.py`)
+
+VIX/MOVE "high fear" = above its trailing 252-session 70/80/90th percentile (no look-ahead). On the final QQQ wheel (29.09 / 1.53 / -13.77):
+- No calls on high fear: 26.8 / 1.27 / -22.7 (p70), the same pattern at p80 / p90. Blocking calls removes the exits that keep drawdowns small.
+- 0.35 / 0.50-delta puts on high fear (own the rally): 28.6 / 1.41 / -18.1 at best. Both: worse.
+- Verdict: refuted. The forward-return edge after stock fear runs above bond fear is already captured by holding the shares between call signals.
+
+Dip sleeve, live: `python engine/reports/sleeve_signal.py <capital> <put strike>`. Idle cash = capital - QQQ put collateral, split 1/7 per Mag 7 name; the state is replayed from 2019 so a name already held stays held. 2026-12-11, $300k with 4 puts at 617: idle 53,200, 7,600 per name. GOOGL (33.2% off ATH), NVDA (46.7%) and TSLA (28.7%: bought earlier, not yet back at its high) are held; the others are flat.
+
+Flagship piece on the dips: buy only when A/D diverges (A/D line up over 63 sessions while the price fell). Sleeve alone / wheel 82% + sleeve 18%:
+- 20% off: 22.1 / 0.95 / -40.8 -> with A/D 24.3 / 1.14 / -36.1; combo 28.1 / 1.49 -> 28.5 / 1.55.
+- 25% off: 22.2 / 1.02 -> 25.0 / 1.24; combo 28.1 / 1.52 -> 28.6 / 1.57.
+- 30% off: 24.1 / 1.25 / -33.6 -> 23.4 / 1.38 / -31.6; combo 28.4 / 1.58 / -12.4 -> 28.3 / 1.61 / -11.9.
+- Verdict: A/D helps shallower dips, but it adds nothing at 30% (7 names, few trades). The live rule stays at 30% off ATH, no filter. Sector acceleration and P/B don't apply to 7 mega caps.
+
+## 2026-12-13: flagship acceleration and A/D on the final strategy refuted (`engine/reports/accel_ad.py`)
+
+Acceleration = 63-session return minus the 63 before (the flagship's accel_3mo, daily). A/D = the 63-session change of the accumulation/distribution line.
+
+As the QQQ wheel call leg (best 29.09 / 1.53 / -13.77):
+- DD<0 or QQQ accel<0: 16.9 / 1.27 / -10.4. DD<0 and QQQ accel<0: 24.9 / 1.27 / -24.1.
+- DD<0 or QQQ A/D down: 24.7 / 1.43 / -12.4. DD<0 and QQQ A/D down: 25.8 / 1.19 / -22.6.
+- DD<0 or QQQ distribution (A/D down, price up): 28.0 / 1.50 / -13.8. The "and" version: 18.5 / 0.85 / -35.1.
+- DD<0 or XLK accel<0: 15.4 / 1.16. The "and" version: 24.5 / 1.26 / -22.5.
+
+As a buy filter on the 30%-off Mag 7 dip sleeve (sector: XLK for AAPL/MSFT/NVDA, XLC for GOOGL/META, XLY for AMZN/TSLA). Sleeve alone / wheel 82% + sleeve 18%:
+- No filter: 24.1 / 1.25 / -33.6; combo 28.4 / 1.58 / -12.4.
+- Sector accel>0: 15.3 / 1.06; combo 26.8 / 1.60 / -11.3. Stock accel>0: 16.2 / 1.11; combo 27.0 / 1.60.
+- Stock A/D up: 23.0 / 1.33 / -31.6; combo 28.2 / 1.59 / -11.9. Sector accel and A/D: 13.2 / 1.01; combo 26.4 / 1.60.
+
+Verdict: refuted. Momentum filters make a dip buyer wait for the turn and miss the rebound, and they make a call seller sell into strength that keeps running. Both rules are unchanged.
+
+## 2026-12-13: top-10 market-cap dip sleeve on the wheel's leftover cash (`engine/reports/top10_dip.py` -> `top10_dip.html`)
+
+Setup:
+- QQQ final wheel at $300k. `wheel(..., cap=)` is new; `e.attrs['idle']` = cash not securing a put.
+- The leftover cash (whole contracts leave ~$20-60k), plus the sleeve's own gains, is split equally over the names in a dip.
+- A name enters the session after it closes >= X% below its ATH (since 2016-12), only while it is in that year's top 10 by market cap. It exits after a close within 1% of its ATH. With no name in a dip, the cash earns T-bills.
+- Fills at the next session's close.
+
+| $300k, 2020-03 to 2026-12 | cagr | sharpe | max dd | end $ |
+|---|---|---|---|---|
+| wheel + T-bills (final) | 28.7 | 1.53 | -13.3 | 1,669,430 |
+| + top-10 dips 20% | 29.1 | 1.49 | -14.9 | 1,711,534 |
+| + top-10 dips 25% | 30.2 | 1.51 | -17.3 | 1,811,938 |
+| + top-10 dips 30% | 31.4 | 1.55 | -17.0 | 1,920,264 |
+| QQQ buy-hold | 17.4 | 0.76 | -35.6 | 887,954 |
+
+- The sleeve at 30% was invested 87% of sessions. +2.7 pt CAGR, with a deeper drawdown: the sleeve's gains compound in stocks, not in more puts.
+- Held on 2026-12-11: META, TSLA, AVGO, GOOGL, NVDA. $52,800 leftover is $10,560 per name.
+- Caveats: the yearly top-10 lists are typed from memory (approximate). Equal weight is rebalanced daily. Dividends are ignored.
+- Verdict: plausible. Adopted for the leftover cash at 30%.
+
+## 2026-12-13: top-10 dip sleeve at 300k CAD, entry/exit grid with the DD score (`engine/reports/top10_dip.py 300000`)
+
+The account is 300,000 CAD, which is $208,623 USD at USD/CAD 1.4380 (TradingView FX_IDC:USDCAD, 2026-12-10). That buys 3 QQQ puts near 618 ($185,400); $23,227 is left for the sleeve.
+
+DD = the DD score vs SPY (`ind.independent(...).isortino`, the same settings as QQQ), per top-10 name.
+
+| + sleeve rule (entry -> exit) | cagr | sharpe | max dd |
+|---|---|---|---|
+| wheel + T-bills (final) | 28.46 | 1.54 | -13.59 |
+| 30% off -> within 1% of ATH | 32.24 | 1.55 | -17.95 |
+| 20% off -> within 1% of ATH | 29.27 | 1.49 | -14.97 |
+| 30% off -> 10% off ATH | 30.85 | 1.52 | -16.84 |
+| 30% off -> DD < 0 after > 0 | 29.95 | 1.49 | -16.83 |
+| 20% off -> DD < 0 after > 0 | 29.47 | 1.48 | -17.03 |
+| 30% off and DD > 0 -> DD < 0 | 28.96 | 1.50 | -15.10 |
+| 20% off and DD > 0 -> DD < 0 | 29.98 | 1.52 | -15.03 |
+| 10% off and DD > 0 -> DD < 0 | 28.41 | 1.46 | -15.84 |
+| 30% off -> DD < 0 after > 0, or ATH | 29.87 | 1.49 | -16.35 |
+| no dip, DD > 0 -> DD < 0 (top-10 momentum) | 28.34 | 1.47 | -14.80 |
+
+- In CAD: wheel + T-bills 29.8 / -15.4; + 30%-to-ATH sleeve 33.7 / -18.8.
+- Verdict: the DD-score entries and exits are refuted. Selling a mega-cap dip on a DD wobble cuts the rebound short, and a higher exit or no exit wins. The rule stays 30% off -> within 1% of ATH.
+
+### Top-10 dip sleeve: exits above the pre-dip high (300k CAD = $208,623 USD)
+Entry at 30% off the all-time high. The high is fixed at entry (h0). g = % over h0, measured from the buy onward.
+
+| exit | cagr | sharpe | max dd |
+|---|---|---|---|
+| within 1% of the ATH (baseline) | 32.24 | 1.55 | -17.95 |
+| 5% over the pre-dip high | 31.13 | 1.51 | -18.04 |
+| 10% over | 30.79 | 1.51 | -17.96 |
+| 20% over | 29.42 | 1.48 | -18.76 |
+| 30% over | 29.58 | 1.50 | -16.59 |
+| back at the high, then a 5% drop from the peak since the buy | 30.64 | 1.50 | -17.59 |
+| back at the high, then a 10% drop from the peak | 30.07 | 1.50 | -16.90 |
+| back at the high, then a 15% drop from the peak | 29.60 | 1.50 | -14.78 |
+
+- Verdict: refuted. Holding past the old high only lowers CAGR and Sharpe. The recovery to the high is where the dip edge lives. The cash freed at that point is better used on the next dip, or held in T-bills under the puts. The rule stays 30% off -> within 1% of ATH.
+
+### Top-10 sleeve: whole sleeve in one name (300k CAD = $208,623 USD)
+Each variant puts all of the leftover cash into a single top-10 name. A new name is picked only after the current one is sold. Fills at the next close.
+
+| rule | cagr | sharpe | max dd |
+|---|---|---|---|
+| equal weight, 30% off -> within 1% of ATH (previous best) | 32.24 | 1.55 | -17.95 |
+| highest DD score (DD > 0) -> DD < 0 | 28.37 | 1.47 | -13.53 |
+| biggest dip >= 10% with DD > 0 -> within 1% of ATH | 29.89 | 1.46 | -16.86 |
+| biggest dip >= 10% with DD > 0 -> DD < 0 | 29.87 | 1.49 | -16.80 |
+| biggest dip >= 20% with DD > 0 -> within 1% of ATH | 29.86 | 1.49 | -16.32 |
+| biggest dip >= 20% with DD > 0 -> DD < 0 | 30.05 | 1.52 | -15.73 |
+| **biggest dip >= 30% with DD > 0 -> within 1% of ATH** | **35.77** | **1.62** | -16.52 |
+| biggest dip >= 30% with DD > 0 -> DD < 0 | 28.69 | 1.49 | -15.40 |
+| biggest dip >= 30% (no DD filter) -> within 1% of ATH | 36.02 | 1.60 | -20.45 |
+
+- Trades of the best rule: JPM 2020-03 -> 2021-01; TSLA 2021-06 -> 2021-10; NVDA 2022-01 -> 2023-05; AMZN 2023-05 -> 2024-04; TSLA 2024-04 -> 2024-12; TSLA 2025-03 -> 2025-12; AVGO bought 2026-10-30, still held (27% off, DD +0.64).
+- Only 6 round trips. The jump from about 30 at the 20% threshold to 35.8 at 30% suggests the result is fragile and depends on a few trades.
+- The DD > 0 filter keeps the CAGR and cuts the max drawdown from -20.5 to -16.5.
+- Monday: the whole sleeve goes into AVGO (~66 shares at 350.80).
+
+### Standalone one-name dip strategy, no options (300k CAD = $208,623 USD, 2020-03 to 2026-12-11)
+The whole account sits in the deepest top-10 dip that is at least X% off its ATH with DD > 0. It is sold within 1% of the ATH. When nothing qualifies, the account is in T-bills. Script: `engine/reports/one_dip.py`, output `one_dip.html`.
+
+| rule | cagr | sharpe | max dd |
+|---|---|---|---|
+| >= 20% with green DD | 27.88 | 0.73 | -71.69 |
+| >= 25% with green DD | 41.20 | 0.95 | -71.69 |
+| **>= 30% with green DD** | **63.78** | **1.29** | -60.82 |
+| >= 35% with green DD | 54.49 | 1.19 | -60.82 |
+| >= 40% with green DD | 42.18 | 1.03 | -61.99 |
+| >= 30%, no DD filter | 67.40 | 1.25 | -60.82 |
+| QQQ wheel + T-bills | 28.46 | 1.54 | -13.59 |
+| QQQ buy-hold | 17.40 | 0.76 | -35.62 |
+
+- Yearly returns (30% with green DD): 2020 +35.6, 2021 +61.2, 2022 -33.4, 2023 +237.1, 2024 +197.4, 2025 +71.9, 2026 +12.3.
+- 7 trades, all winners so far. JPM +, TSLA +45.9, NVDA +77.5 (bought 2022-01; the -60.8% drawdown is NVDA in 2022), AMZN +54.2, TSLA +143.4, TSLA +70.0, AVGO open +8.9.
+- Verdict: the return is huge, but it comes from a handful of picks, with a -61% drawdown and a sharpe below the wheel's. The 20-25% thresholds fall to a -72% drawdown. Too fragile to be the main strategy; at most a small sleeve.
+
+### Point-in-time top 10 (replaces the lists typed from memory): dip strategies redone
+- Membership is recomputed every session by `engine/reports/top10_pit.py`, written to `engine/.cache/top10_pit.json`. Market cap = DB close x shares outstanding from the latest FinancialReport with avail_date <= that day.
+- Candidates are the 40 largest at each quarter start. Filters: report <= 400 days old, 20-day median $ volume >= $500M, one share class per company (GOOGL, BRK-B, META incl. FB_old). TNT is excluded for broken candles (~$8,600 a share in 2021). ADRs (BABA, TSM) and new listings (SPCX, ANT, SKHY) are included.
+- Bars: tickers with '-' are mapped to '.'. When a ticker was reused (SPCX), only bars after the last >20-day gap are kept.
+
+| standalone one name, 300k CAD | cagr | sharpe | max dd |
+|---|---|---|---|
+| deepest dip >= 30% with green DD (was 63.8 on the memory lists) | -8.37 | 0.04 | -72.48 |
+| deepest dip >= 20% / 25% with green DD | -9.66 / -7.01 | 0.02 / 0.09 | -76.7 / -74.1 |
+| deepest dip >= 35% / 40% with green DD | 40.59 / 32.11 | 0.98 / 0.89 | -60.8 / -62.0 |
+| deepest dip >= 30%, no DD filter | 53.92 | 1.10 | -60.82 |
+| green DD + RSI crosses up through 50 -> DD < 0 / under EMA50 / RSI < 50 | 4.05 / 11.70 / 14.74 | 0.29 / 0.52 / 0.57 | -60.6 / -57.6 / -55.5 |
+| green DD + price crosses up through EMA50 -> DD < 0 / under EMA50 / RSI < 50 | -5.26 / 0.86 / -9.37 | -0.07 / 0.17 / -0.25 | -56.7 / -49.5 / -68.0 |
+| green DD + either cross -> DD < 0 / under EMA50 / RSI < 50 | -7.93 / 7.31 / 4.06 | -0.06 / 0.38 / 0.29 | -72.3 / -56.8 / -61.0 |
+| QQQ buy-hold | 17.40 | 0.76 | -35.62 |
+
+- The 30% rule: V 2020-03 -> 2020-08 +39.2%, then BABA bought 2021-06 at 30.8% off and never got back to its high. It has been held since, -60.3%. The memory lists had left out ADRs, which hid this.
+- Wheel + equal-weight sleeve, 30% off -> within 1% of ATH, on point-in-time lists: 29.35 / 1.48 / -15.09 (was 32.24 on the memory lists). Wheel + T-bills: 28.46 / 1.54 / -13.59.
+- Verdict: the one-name dip result was an artifact of the hand-picked lists. Green DD + RSI / EMA50 crossovers lose to QQQ buy-hold. None of these beat the wheel on Sharpe.
+
+### Green DD + crossover entries, exit on red DD + cross down (point-in-time top 10, standalone one name, 300k CAD)
+Entry: DD > 0 on the day of a cross up; the highest DD is picked when several names fire. Exit "cross down": DD < 0 on the day of the matching cross down. Exit "below": DD < 0 while the stock is already under the line.
+
+| entry | exit | cagr | sharpe | max dd |
+|---|---|---|---|---|
+| RSI crosses up through 50 | red DD + RSI crosses down through 50 | **28.10** | **0.87** | -40.19 |
+| RSI crosses up through 50 | red DD + RSI under 50 | 16.35 | 0.59 | -55.19 |
+| price crosses up through EMA50 | red DD + cross down | -5.93 | 0.00 | -59.12 |
+| price crosses up through EMA50 | red DD + below | -3.18 | 0.03 | -55.04 |
+| either cross | red DD + either cross down | 6.07 | 0.35 | -72.57 |
+| either cross | red DD + below | -1.77 | 0.12 | -71.27 |
+
+- Best rule: 46 trades, 21 winners, x5.13 in total. NVDA alone is x3.72: 2022-12 -> 2023-04 +75.7%, 2024-01 -> 04 +68.4%, 2025-02 -> 09 +28.6%. All other names are about x1.38 together, roughly 5% a year.
+- Verdict: the CAGR is near the wheel's, but the Sharpe is 0.87 vs 1.54 and the drawdown is -40 vs -14. The edge is NVDA's 2023-25 run. Refuted as a standalone strategy.
+
+### Same entry (green DD + RSI crosses up through 50), exit on RSI vs its moving average (SMA 14 of RSI)
+| exit | cagr | sharpe | max dd |
+|---|---|---|---|
+| red DD + RSI crosses down through 50 (best so far) | 28.10 | 0.87 | -40.19 |
+| RSI crosses down its MA | 1.40 | 0.20 | -52.09 |
+| red DD + RSI crosses down its MA | 19.68 | 0.66 | -43.33 |
+| RSI under its MA | 2.10 | 0.21 | -49.30 |
+
+- RSI crosses down its MA: 114 trades, 53 winners, x1.01 in total, 12 days on average. It exits too early: RSI dips under its MA on every pullback, so the big runs get cut.
+- Verdict: refuted. The best exit is still red DD + RSI crosses down through 50.
+
+### Entry: green DD + RSI crosses up its moving average (SMA 14 of RSI), one name, point-in-time top 10
+| entry | exit | cagr | sharpe | max dd |
+|---|---|---|---|---|
+| green DD + RSI crosses up its MA | red DD + RSI crosses down its MA | 28.79 | 0.90 | -35.65 |
+| green DD + RSI crosses up its MA | red DD + RSI crosses down through 50 | 6.25 | 0.35 | -66.80 |
+| green DD + RSI crosses up its MA, RSI under 50 | red DD + RSI crosses down its MA | 4.78 | 0.31 | -39.95 |
+| green DD + RSI crosses up its MA, RSI under 50 | red DD + RSI crosses down through 50 | 5.05 | 0.31 | -65.05 |
+| (previous best) green DD + RSI crosses up through 50 | red DD + RSI crosses down through 50 | 28.10 | 0.87 | -40.19 |
+
+- The best (MA cross both ways): 28 trades, 13 winners, x5.48 in total, 82 days on average. Spread across names: AVGO x1.73, META x1.58, TSLA x1.49; no single name carries it. Holds AVGO since 2026-12-11.
+- Requiring RSI under 50 at the cross kills it.
+- The signal must fire on the same day DD is green. META on 2026-08-25 had DD -0.04, so it was skipped; GOOGL was taken that day.
+- Verdict: about equal to the previous best on CAGR, with a smaller drawdown. Still far below the QQQ wheel's Sharpe (1.54). Tuned on the same 2020-2026 data.
+
+### Same MA-cross entry, exit on RSI crossing down its MA alone (no red DD needed)
+| entry | exit | cagr | sharpe | max dd |
+|---|---|---|---|---|
+| green DD + RSI crosses up its MA | RSI crosses down its MA | -4.16 | 0.01 | -68.55 |
+| green DD + RSI crosses up its MA, RSI under 50 | RSI crosses down its MA | -0.11 | 0.08 | -34.03 |
+| green DD + RSI crosses up its MA (best) | red DD + RSI crosses down its MA | 28.79 | 0.90 | -35.65 |
+
+- With the plain exit: 236 trades, 96 winners, x0.70 in total, 7 days on average. It whipsaws in and out on every RSI wiggle, and with fills at the next close it loses on most round trips.
+- Verdict: refuted. The red-DD condition on the exit is what makes the rule work.
+
+### Sideways-market filters on the MA-cross entry (green DD + RSI crosses up its SMA 14)
+| filter at entry | exit red DD + RSI down its MA (cagr / sharpe / max dd) | exit RSI down its MA (cagr / sharpe / max dd, trades) |
+|---|---|---|
+| none | 28.79 / 0.90 / -35.65 | -4.16 / 0.01 / -68.55, 236 |
+| ADX 14 > 20 | 28.03 / 0.96 / -33.73 | 3.42 / 0.26 / -56.37, 211 |
+| ADX 14 > 25 | 10.63 / 0.47 / -44.82 | -0.41 / 0.10 / -50.28, 173 |
+| efficiency ratio 20d > 0.3 | 10.25 / 0.45 / -53.92 | -6.17 / -0.20 / -49.77, 166 |
+| above a rising EMA50 | 10.15 / 0.44 / -50.14 | -4.21 / -0.04 / -70.52, 220 |
+
+- Filtering entries doesn't fix the plain exit. The churn happens after the entry, while the position is held, so the exit needs the filter. Red DD on the exit already plays that role.
+- ADX > 20 is about neutral (slightly better Sharpe and drawdown, slightly lower CAGR). Stricter filters skip the good entries.
+- Verdict: no new rule adopted. The way to sit out sideways markets is the red-DD condition on the exit.
+
+## PARKED: green DD + RSI crosses its MA (one name from the point-in-time top 10)
+Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stays the strategy. Come back to this later.
+- Rule: each day, among the top 10 US stocks by market cap on that day, buy the one with the highest DD score whose DD is green (> 0) and whose RSI 14 crosses up its SMA 14 that day. Put the whole account in it. Sell when DD turns red and RSI crosses down its SMA 14 on the same day. Signals on the close, fills at the next close, T-bills when flat.
+- Result (2020-03 to 2026-12): 28.79 CAGR, 0.90 Sharpe, -35.65 max dd, 28 trades, x5.48. ADX > 20 at entry: 28.03 / 0.96 / -33.73.
+- Refuted variants: exit without the red-DD condition (whipsaws in sideways markets), RSI under 50 at entry, crosses through 50, ER / rising-EMA50 / ADX > 25 entry filters.
+- To rerun: `python engine/experiments/top10_pit.py` (writes engine/.cache/top10_pit.json from the DB), then `python engine/experiments/one_dip.py 300000 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA'` (inside the backend container, PYTHONPATH=/app).
+- Next ideas: as the wheel's idle-cash sleeve instead of T-bills; allow green DD a few days before or after the cross; ADX filter on the exit side; trading costs.
+
+### 2026-12-13: the four next ideas (`engine/experiments/one_dip.py`, CAGR / Sharpe / max dd, 2020-03 to 2026-12)
+| variant | CAGR | Sharpe | max dd |
+|---|---|---|---|
+| parked rule | 28.79 | 0.90 | -35.65 |
+| green DD in the 3 / 5 / 10 days before the cross | 31.09 / 26.83 / 21.36 | 0.95 / 0.85 / 0.72 | -35.65 / -41.49 / -41.49 |
+| cross in the last 3 / 5 / 10 days, RSI still above its MA, DD green today | 40.57 / 31.42 / 21.11 | 1.10 / 0.92 / 0.72 | -48.71 / -48.71 / -50.78 |
+| exit also on a plain RSI cross down when ADX < 20 / ADX < 25 / ADX falling | 18.01 / 10.12 / 22.74 | 0.64 / 0.45 / 0.79 | -38.82 / -53.75 / -41.69 |
+| parked exit only when ADX < 20 / ADX < 25 / ADX falling | 16.41 / 18.81 / 13.78 | 0.65 / 0.69 / 0.54 | -43.68 / -49.93 / -54.39 |
+| costs 5 / 10 / 25 bps a side | 28.28 / 27.77 / 26.24 | 0.89 / 0.88 / 0.84 | -35.78 / -35.91 / -36.29 |
+| QQQ wheel, idle cash in the parked rule (0 / 10 bps) | 28.17 / 28.15 | 1.51 / 1.51 | -13.82 / -13.85 |
+| QQQ wheel + T-bills | 28.46 | 1.54 | -13.59 |
+
+- Timing window: no robust gain. The 3-day windows look better (40.6 after, 31.1 before), but 5 and 10 days fall below the parked rule, and the 3-day-after version has a deeper drawdown (-48.7). A gain only at one window size looks like noise.
+- ADX on the exit: refuted in every form. It cuts winners short and makes the drawdown deeper.
+- Costs: about -0.5 pt CAGR per 5 bps a side with 28 trades. Not a deal breaker.
+- Wheel idle-cash sleeve: -0.3 pt CAGR and a slightly lower Sharpe than T-bills. The cash not securing a put is small, and the sleeve sits in it when the wheel is already exposed. Shortcut: sleeve P&L is added on top of the wheel and not fed back into its cash.
+- Verdict: still parked. The QQQ wheel + T-bills stays the strategy.
+- Setup in a fresh worktree: FRED can time out from the backend container (seed engine/.cache/fred from CSVs). The script uses FRED DEXCAUS when the tv USDCAD cache is missing. The wheel needs the ThetaData chain cache (engine/.cache/chain_eod), because the API allows only one session at a time.
+
+### 2026-12-13: cutting the drawdown of the cross-in-the-last-k-days entry (CAGR / Sharpe / max dd)
+- Where the 3-day window's -48.7% comes from: 2026-05-14 to 2026-07-29, fully invested the whole time (MU 26 sessions, WMT 23, AVGO 3). It is a single-name loss inside a bull market, not a market crash.
+| variant | 3-day window | 5-day window |
+|---|---|---|
+| no cut | 40.57 / 1.10 / -48.71 | 31.42 / 0.92 / -48.71 |
+| SPY above EMA200 at entry | 23.95 / 0.80 / -48.71 | 12.01 / 0.51 / -41.90 |
+| same, plus exit when SPY falls below EMA200 | 11.26 / 0.49 / -54.09 | 12.56 / 0.53 / -39.10 |
+| exit on red DD alone | 19.67 / 0.68 / -45.64 | 19.04 / 0.66 / -50.96 |
+| 10% trailing stop (name barred 10 sessions) | 12.23 / 0.55 / -61.97 | 28.01 / 0.95 / -41.34 |
+| 15% trailing stop | 40.08 / 1.23 / -46.31 | 45.23 / 1.37 / -35.83 |
+| 20% trailing stop | 43.74 / 1.20 / -43.07 | 41.82 / 1.20 / -43.07 |
+- SPY trend gate: refuted. The loss happened with SPY above its EMA200, so the gate only removes good trades.
+- Trailing stop: 15-20% raises CAGR and Sharpe, but the drawdown stays at -36 to -46%, and 10% is much worse than 15%. Results jump around between nearby settings, so this is likely fitted to the few trades.
+- Conclusion: with the whole account in one stock, the drawdown is a single-stock drawdown, and exit rules don't fix that. Next lever: split across the top 2-3 qualifying names.
+
+### 2026-12-13: split across the top n qualifying names (`runn` in one_dip.py, equal slots rebalanced daily, empty slots in T-bills; CAGR / Sharpe / max dd)
+| entry -> exit | 1 name | top 2 | top 3 | top 2, 15% stop | top 3, 15% stop | top 2 / top 3 @ 10 bps a side |
+|---|---|---|---|---|---|---|
+| parked rule (cross today) | 28.79 / 0.90 / -35.65 | **38.45 / 1.30 / -25.93** | 27.35 / 1.10 / -24.70 | | | |
+| cross in the last 3 days | 40.57 / 1.10 / -48.71 | 38.67 / 1.30 / -33.14 | **40.16 / 1.44 / -29.63** | 34.80 / 1.25 / -25.08 | 34.83 / 1.37 / -27.50 | 37.20 / 1.27 / -33.34; 38.85 / 1.41 / -30.52 |
+| cross in the last 5 days | 31.42 / 0.92 / -48.71 | 29.98 / 1.03 / -42.10 | 32.19 / 1.17 / -32.53 | 30.85 / 1.14 / -25.63 | 28.15 / 1.17 / -30.73 | 28.57 / 0.99 / -42.91; 30.78 / 1.13 / -33.34 |
+| QQQ wheel + T-bills | 28.46 / 1.54 / -13.59 | | | | | |
+
+Year by year (%):
+| | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|
+| parked, top 2 | 45.6 | 33.7 | -11.2 | 49.2 | 117.0 | 48.7 | 8.6 |
+| parked, top 3 | 41.4 | 25.8 | -14.9 | 39.2 | 76.8 | 51.2 | -9.0 |
+| 3-day window, top 2 | 43.2 | 21.8 | -13.8 | 130.4 | 90.7 | 50.6 | -8.0 |
+| 3-day window, top 3 | 71.4 | 27.2 | -24.1 | 82.2 | 92.1 | 63.9 | 3.3 |
+| QQQ wheel + T-bills | 58.2 | 18.0 | 8.5 | 39.1 | 12.7 | 30.9 | 31.0 |
+
+- Splitting is the lever that works. Every entry gets a better Sharpe and a shallower drawdown with 2-3 names than with 1. The 3-day window with the top 3 names is the best balance: 40.2 / 1.44 / -29.6, and 38.9 / 1.41 / -30.5 after 10 bps a side.
+- Still behind the wheel on risk. The drawdown is about 2x the wheel's -13.6. The split beats the wheel on CAGR in 2023-2025 (the 2023-24 mega-cap AI run), but loses in 2022 (-11 to -24 vs +8.5) and in 2026.
+- Fragile: parked top 2 vs top 3 differs by 11 pt CAGR, with about 30 entries in all. Not tested on a separate period.
+- Verdict: still parked, but now a real candidate. The 3-day window with the top 3 names is the version to keep. Next: walk-forward (fit on 2020-2023, test on 2024-2026); a 50/50 mix of it and the wheel (low correlation in 2022 and 2026).
+
+### 2026-12-13: walk-forward and mix with the QQQ wheel (end of one_dip.py)
+Walk-forward: all 70 variants in the script ranked by Sharpe on 2020-03 to 2023-12, then checked on 2024-01 to 2026-12. This is optimistic, because the variants were designed looking at the full period.
+- Rank correlation of Sharpe in vs out of sample: 0.66. The ordering mostly holds.
+- Top in-sample picks, out of sample (CAGR / Sharpe / max dd, OOS rank of 70): 3-day window 1 name 20% stop 34 / 0.93 / -43 (24); 3-day top 2 15% stop 28 / 1.03 / -25 (18); 3-day top 3 15% stop 33 / 1.31 / -27 (8); 3-day top 2 40 / 1.28 / -33 (11). Single-name variants fade out of sample; the split versions hold.
+- 3-day window top 3: in sample 33.4 / 1.23 / -29.6, out of sample 50.1 / 1.74 / -19.7. QQQ wheel: in 31.1 / 1.61 / -11.1, out 25.9 / 1.47 / -13.6.
+
+Mix (3-day window top 3 at 10 bps a side + the QQQ wheel; weights reset daily). Daily return correlation with the wheel: 0.50.
+| mix (strategy / wheel) | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 | 2026 |
+|---|---|---|---|---|---|---|
+| 0 / 100 (wheel) | 28.46 | 1.54 | -13.59 | 25.9 / 1.47 / -13.6 | 8.5 | 31.0 |
+| **30 / 70** | **32.20** | **1.70** | **-13.26** | 33.0 / 1.79 / -13.3 | -2.2 | 22.3 |
+| 50 / 50 | 34.41 | 1.67 | -14.47 | 37.6 / 1.84 / -13.1 | -9.1 | 16.6 |
+| 70 / 30 | 36.37 | 1.58 | -20.16 | 42.1 / 1.81 / -15.6 | -15.6 | 11.0 |
+
+- 30 / 70 beats the wheel alone on all three numbers, in sample and out of sample. 50 / 50 gives +6 pt CAGR for about 1 pt more drawdown.
+- Shortcuts: the weights reset every day (no drift, no rebalancing cost), and the wheel is scaled linearly. With 70% of $300k the wheel still trades whole QQQ contracts, so a real run needs `wheel(cap=0.7 * CAP)`.
+- Verdict: best result so far. Candidate: 30 / 70 or 50 / 50, 3-day window top 3 + the QQQ wheel. Before adopting: rerun with the real split capital and a monthly rebalance, and paper-trade the strategy's live picks alongside the wheel.
+
+### 2026-12-13: the mix with real capital (two separate accounts, never rebalanced)
+The wheel sim takes no cash in or out mid-run, so a monthly rebalance would need changes to `wheel()`. Instead, each sleeve runs on its own share of $300k CAD (= $208,627 USD): the wheel through `wheel(cap=...)` with whole contracts, and the strategy at 10 bps a side.
+| mix (strategy / wheel) | CAGR | Sharpe | max dd | OOS 2024-26 | strategy weight at the end | 2022 | 2026 |
+|---|---|---|---|---|---|---|---|
+| 30 / 70 | 32.12 | 1.67 | -13.32 | 33.5 / 1.76 / -13.3 | 42% | -2.5 | 17.1 |
+| 50 / 50 | 33.50 | 1.61 | -15.02 | 38.2 / 1.76 / -15.0 | 65% | -9.7 | 10.7 |
+- 30 / 70 matches the daily-reset version (32.20 / 1.70 / -13.26): whole contracts and drift barely matter. The wheel alone on $146k: 28.54 / 1.53, same as on the full account.
+- Without rebalancing, the strategy grows from 30% to 42% of the account, and 50 / 50 drifts to 65%, so its drawdown rises to -15.0. A yearly reset back to the target weights keeps the risk where it was chosen.
+- Verdict: adopt-ready on paper: 30 / 70, rebalanced once a year. Next: paper-trade the strategy's live picks next to the wheel.
+
+### 2026-12-13: yearly reset tested (one wheel run per calendar year on its target share of the account at the year's first session)
+| setup | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 | 2026 |
+|---|---|---|---|---|---|---|
+| wheel alone, continuous | 28.46 | 1.54 | -13.59 | 25.9 / 1.47 / -13.6 | 8.5 | 31.0 |
+| wheel alone, restarted yearly (control) | 27.73 | 1.55 | -15.43 | | | |
+| 30 / 70, reset yearly | 32.12 | 1.73 | -14.81 | 32.6 / 1.88 / -14.8 | -3.6 | 22.3 |
+| 50 / 50, reset yearly | 34.13 | 1.69 | -15.81 | 38.5 / 1.91 / -14.2 | -11.2 | 17.2 |
+- The restart itself costs the wheel 0.7 pt CAGR and 1.8 pt of drawdown (a flat restart sells shares mid-recovery and opens new puts). Against that like-for-like control, 30 / 70 adds +4.4 pt CAGR and +0.18 Sharpe with a smaller drawdown (-14.8 vs -15.4).
+- The reset keeps 50 / 50 from drifting to 65% strategy: Sharpe 1.69 vs 1.61 without it.
+- A real yearly reset only moves cash between the two accounts, so the wheel doesn't need to restart flat. The true result should land between this and the no-rebalance run (32.1 / 1.67 / -13.3).
+- Verdict: confirmed. 30 / 70 reset once a year beats the wheel alone on CAGR and Sharpe, with about the same drawdown. Next: paper-trade.
+
+## 2026-12-13: four ideas on the best wheel, QQQ and SPY (`engine/experiments/wheel_ideas.py`)
+Setup: best wheel ('down+intra +roll', 7-day options, 0.20-delta puts, 0.50-delta calls, resale at the expiry close), $208,623 start, 2020-03 to 2026-12. Event dates: CPI and Fed rate decisions from the EODHD economic calendar (127 events); earnings report dates of AAPL, MSFT, NVDA, AMZN, META, GOOGL from EODHD (report day and the day after). "Inside its life" = an event within 10 calendar days after the signal day.
+
+QQQ (cagr / sharpe / max dd / cagr 2020-22 / cagr 2023+):
+| idea | result |
+|---|---|
+| baseline | 28.46 / 1.54 / -13.59 / 28.22 / 28.60 |
+| (1) put 0.30 delta in uptrend (above EMA50, DD > 0), 0.20 otherwise | 26.99 / 1.46 / -14.85 |
+| (1) put 0.40 / 0.20 | 25.88 / 1.34 / -16.17 |
+| (1) put 0.30 / 0.15 | 21.11 / 1.35 / -16.03 |
+| (2) ladder, 3 tranches started 0/2/4 sessions apart | 25.76 / 1.52 / -12.85 |
+| (3) no new put when FOMC + CPI inside its life | 17.78 / 1.04 / -17.43 |
+| (3) 0.10-delta put when FOMC + CPI inside its life | 18.84 / 1.39 / -14.06 |
+| **(3) no new put when mega-cap earnings inside its life** | **31.31 / 1.83 / -9.56 / 35.20 / 28.53** |
+| (3) 0.10-delta put when mega-cap earnings inside its life | 29.75 / 1.66 / -14.56 |
+| (3) no new put, FOMC + CPI + earnings | 16.94 / 1.08 / -17.43 |
+| (4) 20% / 30% / 50% in the parked one-name rule (daily rebalanced) | 29.64 / 1.57 / -17.08; 30.02 / 1.51 / -18.83; 30.37 / 1.31 / -22.96 |
+
+Earnings skip robustness (QQQ, share of days blocked):
+| variant | blocked | result |
+|---|---|---|
+| window 5 days | 19% | 27.27 / 1.52 / -14.74 (too short: does not cover a 7-day put) |
+| window 7 days | 26% | 32.44 / 1.84 / -9.41 / 39.82 / 27.30 |
+| window 10 days | 31% | 31.31 / 1.83 / -9.56 |
+| window 14 days | 41% | 30.68 / 1.80 / -10.42 |
+| drop AAPL / MSFT / GOOGL | ~30% | about unchanged |
+| drop AMZN / META | 30% | 29.94 / 1.77; 30.23 / 1.76 |
+| drop NVDA | 18% | 32.90 / 1.74 / -15.07 (NVDA earnings carry the drawdown cut) |
+| NVDA only | 12% | 27.87 / 1.60 / -10.30 |
+- Years with the 10-day window: 2021 17.5, 2022 26.6, 2023 27.2, 2024 11.5, 2025 36.0, 2026 38.9.
+
+SPY: its DD score vs SPY is always 0, so the call signal never fires and the wheel just holds shares (15.82, same as buy-hold). With SPY's own absolute DD score (`dd_stock`) instead: baseline 8.37 / 0.95 / -11.18; best 0.40 / 0.20 put delta 13.16 / 1.09; 20% one-name 13.24 / 1.21; earnings skip 6.61; FOMC + CPI skip 2.20. SPY premiums are too thin: QQQ stays the underlying.
+
+Verdict:
+- Candidate: skip new QQQ puts when AAPL / MSFT / NVDA / AMZN / META / GOOGL report within the next 7-10 days. +2.9 to +4.0 CAGR, Sharpe 1.54 to 1.83, max dd -13.6 to -9.5, and it holds across windows of 7-14 days and with any single name dropped. Caveat: the rule was found on the same data it was scored on, and EODHD report dates are actual dates (normally announced 2-4 weeks ahead, so usable live).
+- Refuted: regime put delta on QQQ, ladder (contract rounding at $69k a tranche costs return), FOMC/CPI skip, the SPY wheel. Sleeve: +1 to +2 CAGR for a worse drawdown.
+
+## 2026-12-13: FINAL strategy updated: earnings skip added (user decision)
+QQQ wheel as before (down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delta calls, next-session fills, resale at the expiry close), plus: no new put while AAPL, MSFT, NVDA, AMZN, META or GOOGL reports within the next 10 calendar days (report day or the day after). The cash waits in T-bills; shares already held and their calls are unaffected.
+`wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, puts=~earnings_block(bt.sessions))`
+- $1M start (chart): 32.18% CAGR / Sharpe 1.82 / max dd -10.0% (2020-22 36.3, 2023+ 29.2), vs 29.1 / 1.53 / -13.8 without the skip. $208,623 start: 31.31 / 1.83 / -9.56.
+- Chart: `python engine/reports/qqq_chart.py earn`, then `chart_html.py engine/reports/qqq_wheel_earn_chart.json engine/reports/qqq_wheel_earn_chart.html`.
+- Next blocked window: 2027-01-18 to 2027-01-28 (MSFT / META 01-27, AAPL 01-28). NVDA, AMZN and GOOGL's next dates were not in EODHD yet: check them before each put from February on.
+
+## 2026-12-13: four more ideas on the final wheel (QQQ wheel + earnings skip), $208,623 start, 2020-03 to 2026-12
+
+Script: `engine/experiments/wheel_ideas2.py`. The baseline is the final wheel: 7-day options, 0.20-delta puts, 0.50-delta calls and the down+intra rule, with no new put while a mega cap reports within 10 days. Columns are CAGR %, Sharpe, max drawdown %, CAGR 2020-22 and CAGR 2023+.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel (earnings skip) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| (1) SPY put during the earnings window | 26.89 | 1.55 | -13.37 | 30.16 | 24.54 |
+| (1) IWM put during the earnings window | 20.96 | 1.18 | -17.47 | 25.39 | 17.83 |
+| (1) XLV put during the earnings window | 20.57 | 1.28 | -17.77 | 35.20 | 10.95 |
+| (1) GLD put during the earnings window | 19.97 | 1.16 | -21.16 | 17.33 | 21.89 |
+| (2) also no new call in the window | 23.71 | 1.31 | -21.09 | 23.22 | 24.05 |
+| (3) also no new put in the monthly opex week | 25.24 | 1.56 | -15.69 | 36.07 | 17.80 |
+| (3) also no new put in the last 3 sessions of the month | 18.23 | 1.16 | -16.15 | 15.98 | 19.87 |
+| (3) also no new put in the December opex week | 31.39 | 1.84 | -9.55 | 35.28 | 28.47 |
+| (4) 30% top-3 rule / 70% final wheel (two accounts, never rebalanced) | 33.69 | 1.88 | -11.47 | 30.67 | 35.97 |
+| (4) 50% top-3 rule / 50% final wheel | 34.92 | 1.75 | -14.59 | 26.35 | 41.62 |
+
+Ideas 1 to 3 are refuted. Putting the idle cash to work on another ETF during the earnings window hurts. The switched shares then also carry the QQQ call rule, and those names get assigned without the QQQ rebound. Holding calls back makes things worse as well, because the calls are what free the shares. Opex and month-end skips cost premium for no risk gain. The December skip touches only 2% of days and changes nothing.
+
+Idea 4 holds up. Thirty percent in the top-3 one-name rule and 70% in the final wheel gives 33.69 / 1.88 / -11.47: more CAGR and Sharpe than the wheel alone, for 1.9 points more drawdown. All of that gain comes from 2023 onward, while 2020-22 is lower (30.7 vs 35.2). The top-3 rule has no fees beyond its 10 bps a side and is not paper-traded yet.
+
+Caveat: the top-3 curve is the other session's one_dip.py output (engine/.cache/top3_eq.parquet). It was not regenerated here.
+
+Decision (2026-12-13): the user keeps 100% in the final wheel (QQQ wheel + earnings skip). The 30/70 top-3 mix is not adopted for now: its gain comes only from the 2023-25 mega-cap momentum run, the top-3 rule lost 28.9% in 2022, and the mix trails the wheel in 2020-22.
+
+## 2026-12-13: re-tune, put spread in the earnings window, margin, on the final wheel ($208,623, `engine/experiments/wheel_ideas3.py`)
+
+The baseline is the final wheel: QQQ, 0.20-delta 7-day puts, 0.50-delta calls, the down+intra rule and the earnings skip. It makes 31.31 / 1.83 / -9.56, with CAGR 35.20 in 2020-22 and 28.53 in 2023+. Each row below changes one thing.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| put delta 0.15 | 16.46 | 1.36 | -11.58 | 16.65 | 16.31 |
+| put delta 0.25 | 29.86 | 1.70 | -12.20 | 32.88 | 27.68 |
+| put delta 0.30 | 26.77 | 1.42 | -17.12 | 29.95 | 24.29 |
+| 5-day options | 19.21 | 1.14 | -14.40 | 15.85 | 21.57 |
+| 10-day options | 13.71 | 1.08 | -14.72 | 4.77 | 20.62 |
+| 14-day options | 20.34 | 1.24 | -16.27 | 23.30 | 18.22 |
+| call delta 0.3 | 28.82 | 1.59 | -13.70 | 34.19 | 25.07 |
+| call delta 0.4 | 27.63 | 1.64 | -11.03 | 32.74 | 24.03 |
+| call delta 0.6 | 28.73 | 1.76 | -11.01 | 30.21 | 27.63 |
+| put spread 3% wide in the window | 27.52 | 1.51 | -13.73 | 27.70 | 27.36 |
+| put spread 5% wide in the window | 27.92 | 1.51 | -13.96 | 27.48 | 28.20 |
+| put spread 10% wide in the window | 28.33 | 1.53 | -13.65 | 27.93 | 28.58 |
+| lev 1.1 (margin) | 34.60 | 1.81 | -11.00 | 39.04 | 31.43 |
+| lev 1.2 | 37.27 | 1.80 | -12.28 | 42.18 | 33.78 |
+| lev 1.3 | 40.37 | 1.79 | -13.71 | 45.79 | 36.53 |
+
+Re-tune: the current settings stay best. The result is sharply peaked, though: 0.15 delta halves the CAGR and 10-day options give 13.7. That is a warning sign of fitting to this sample, so the 31% should be treated as optimistic.
+
+Put spread (new `wheel(wing=(frac, Series))`): it is worse than skipping at every width. The short leg still gets assigned in the window, and the wing only pays below its strike, so the skip's protection is mostly lost.
+
+Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawdown, with the Sharpe flat. It is the same strategy at a bigger size, and lev 1.2 fills the 4th contract at $208k. Not modelled: IBKR margin hikes and forced selling in a crash. It needs a margin account. Not adopted unless the user chooses it.
+
+## 2026-12-13: the 30 / 70 mix redone against the final wheel (earnings skip), $208,627 start
+`one_dip.py` now runs every wheel with `puts=~earnings_block(...)`. Strategy sleeve: cross in the last 3 days, top 3 names, 10 bps a side. Daily return correlation with the wheel: 0.43 (0.50 before the skip).
+| setup | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 |
+|---|---|---|---|---|---|
+| final wheel alone | 31.31 | 1.83 | -9.56 | | |
+| final wheel, restarted yearly (control) | 30.97 | 1.83 | -12.92 | | |
+| 30 / 70, daily reset | 34.30 | 1.94 | -10.21 | 35.8 / 2.00 / -10.2 | 9.0 |
+| 30 / 70, never rebalanced (real capital) | 33.69 | 1.88 | -11.47 | 35.5 / 1.93 / -11.5 | 9.4 |
+| 30 / 70, reset yearly (chained yearly wheels) | 34.69 | 1.96 | -12.85 | 36.5 / 2.08 / -11.2 | 7.5 |
+| 50 / 50, reset yearly | 36.02 | 1.85 | -16.33 | 40.9 / 2.05 / -13.8 | -3.1 |
+- 30 / 70 still adds +2.4 to +3.7 pt CAGR and +0.05 to +0.13 Sharpe over the final wheel. The drawdown is 1-2 pt deeper than the wheel's -9.6 (vs its own restart control, about the same).
+- 2022 is positive in the mix (+7.5 to +9.4) even though the sleeve lost 24.1% that year. The 2023-25 objection in the earlier decision ("gain only from the mega-cap run") still holds for the sleeve on its own.
+- Live picks for the sleeve (signals on the 2026-12-11 close): AAPL, AMZN, LLY, 1/3 each. AMZN replaced MSFT on 2026-12-09. Each holding is sold when its DD is red and its RSI crosses down its MA.
+
+## 2026-12-13: crash switch: 100% in the top-3 sleeve while SPY is down X% (else 30 / 70 with the final wheel)
+Back to 30 / 70 when SPY is within X/2 of its high. Daily-reset weights, 10 bps a side on the sleeve. SPY's max drawdown in the backtest: -34.1% (2020-03-23); 2022 max -25.4%.
+| switch at SPY | CAGR | Sharpe | max dd | 2020 | 2022 | 2023 |
+|---|---|---|---|---|---|---|
+| never (30 / 70) | 34.30 | 1.94 | -10.21 | 62.9 | 9.0 | 42.1 |
+| -10% | 31.89 | 1.58 | -26.02 | 48.1 | -18.7 | 94.5 |
+| -15% | 31.18 | 1.62 | -26.02 | 41.8 | -16.7 | 83.4 |
+| -20% | 31.64 | 1.64 | -26.02 | | | |
+| -25% | 33.17 | 1.77 | -14.55 | 45.8 | -5.9 | 73.7 |
+| -30% | 31.16 | 1.85 | -10.21 | 38.8 | 9.0 | 42.1 |
+- Refuted at every threshold. The sleeve is a momentum entry (RSI turning up in mega caps), so it keeps buying bounces during a falling market and gets stopped out. In 2022 it lost 24% while the wheel made money: a crash is exactly when the wheel should carry the account, not the sleeve.
+- -30% fired once (27 sessions in March-April 2020) and cost 24 pt that year: the sleeve was buying into the crash's last leg.
+
+### Top-3 sleeve made practical: engine/experiments/top3_sleeve.py (2026-12-13)
+Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let it drift (no daily rebalance), whole shares, 10 bps a side, fill at the next close. Prints holdings (entry date/price, P&L, weak flag) and the next close's orders.
+- Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
+- Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
+- DECISION 2026-12-13: not adopted, parked again. 30/70 reset yearly (34.7 / 1.96 / -12.9) doesn't beat the final wheel (31.3 / 1.83 / -9.6) by enough for the extra work and single-name risk. Stay 100% QQQ wheel.

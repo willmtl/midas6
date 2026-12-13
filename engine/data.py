@@ -181,8 +181,14 @@ def _monthly(tk, year, fetch, label, cols):
 
 
 def _year_key(kind, tk, year):
-    # the running year is re-fetched monthly (shortcut: up to a month stale; key per day if that matters)
-    return f"{kind}/{tk}/{year}" + (f"_{dt.date.today():%Y%m}" if year >= dt.date.today().year else "")
+    # the running year is re-fetched daily (whole year, ~12 calls per ticker); older copies are dropped
+    if year < dt.date.today().year:
+        return f"{kind}/{tk}/{year}"
+    day = f"{year}_{dt.date.today():%Y%m%d}"
+    for old in (ROOT / kind / tk).glob(f"{year}_*.parquet"):
+        if not old.stem.startswith(day):
+            old.unlink()
+    return f"{kind}/{tk}/{day}"
 
 
 def chain_eod(tk, year, max_dte=60):
