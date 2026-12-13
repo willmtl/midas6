@@ -262,3 +262,23 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+2026-12-13, auditor_scan.py, ticker resolver + puts + paper ledger. EDGAR's ticker list is current-only, so many de-SPACs
+(old SPAC symbol) and delisted names got the wrong ticker or none. Each event now takes the Polygon ticker the CIK
+traded under after the filing (active or delisted, common stock only). Shells study rerun:
+- $5+ shell exits with prices: 254 -> 335. 126 sessions: excess vs SPY mean +40.5%, median +47.5%, win 84%, t 17.3.
+  de-SPAC n 132 +41.3%, reverse merger n 203 +40.0%. The recovered names are the delisted ones that went to zero.
+- Book (345 trades, 2% each, SPY hedge): fee 0% CAGR +45.1% Sharpe 1.79 max DD -33.0%; 5% +43.6% / 1.74;
+  20% +39.1% / 1.58 / -33.5%; 2023+ at 20% +47.9% / 2.98. Gross short mean 25%, max 166%.
+- Borrow (IBKR, today): 35 of 39 recent closings listed (was 19 of 36 with the stale tickers); median fee 15%,
+  9 over 50%; median 200k shares available, 5 names <= 10k.
+Puts instead of the short (puts mode, ThetaData EOD): buy the ATM put closest to 180 DTE (>= 60) at the ask on the first
+session with quotes within 30 days of the closing, hold to expiry at intrinsic. 160 of 346 $5+ events had a put that
+expired (options list late or never). Put mean +11%, median +10%, win 56%, t 1.6, while the short over the same windows
+earned +33% / median +42%. Median ask 3.80 on a 10.62 spot (36% of spot for ~156 days) and a 21% spread: the market
+already prices the decline into the puts. By year: 2020 -38%, 2021 +21%, 2022 +4%, few since. Puts are not a better
+route; they only cap the squeeze risk.
+Forward test: `paper` mode + Celery shell-paper-daily (weekdays 22:50 UTC) appends new Item 5.06 closings with that
+day's IBKR fee and shares available, plus daily fee marks for open names, to engine/.cache/paper/shell_shorts.jsonl;
+a paper short opens at the next open only with IBKR shares and a $5+ price, held 126 sessions against SPY at the mean
+of its fee marks.
