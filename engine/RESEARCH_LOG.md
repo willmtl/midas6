@@ -1553,3 +1553,18 @@ The +roll normally fires on any close below QQQ's level at the put's sale, provi
 | 5% below | 26.23 | 1.41 | -17.10 | 28.52 | 24.37 | 0 | 20 |
 
 Verdict: refuted. Most rolls fire on small dips; even a 0.5% threshold cuts them from 63 to 28. A put bought back early on a small dip is still cheap. Once QQQ is 1% or more below the sale level, the put's ask has usually risen above the premium, so the profit condition blocks the roll and the put runs to assignment. With 5% (no rolls at all) the wheel makes 26.23 / 1.41 / -17.10, so the any-drop roll is worth about 5 points of CAGR and 7.5 points of drawdown. The 0.5% row is worse than having no roll, which looks like path noise (12 more lost rolls, same assignments); I did not dig into it. Taken with the same-expiry, further-out and delta tests, every part of the roll is already at its best.
+
+## +roll at a loss (2026-12-13, `experiments/wheel_roll.py cap`, `wheel(roll_cap=)`)
+
+The +roll normally closes the put only while its ask is below the premium collected (still in profit). Here it closes it while the ask is below `roll_cap` times the premium, so it rolls at a loss. Final wheel, $208,623, 2020-03 to 2026-12.
+
+| roll while put ask < | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| 1x premium (final wheel) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| 1.5x | 27.68 | 1.68 | -10.73 | 28.40 | 27.13 | 109 | 12 |
+| 2x | 25.94 | 1.64 | -8.81 | 25.93 | 25.90 | 139 | 9 |
+| 3x | 14.66 | 1.42 | -8.31 | 5.10 | 22.09 | 196 | 6 |
+| 5x | 10.16 | 1.21 | -10.54 | 4.85 | 14.14 | 218 | 5 |
+| any price | 9.98 | 1.26 | -10.42 | 5.01 | 13.71 | 222 | 3 |
+
+Verdict: refuted. Rolling at a loss avoids assignments (16 down to 3), but every roll locks in the loss plus the spread, and rolls more than triple. The 2x cap trims max DD by 0.75 points for 5.4 points of CAGR, which is not worth it. In 2020-22, rolling at a loss chases a falling market: CAGR drops to 5 at caps of 3x and above. Assignment followed by calls recovers better than repeated loss-taking.
