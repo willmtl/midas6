@@ -1362,3 +1362,5 @@ Ideas 1 to 3 are refuted. Putting the idle cash to work on another ETF during th
 Idea 4 holds up. Thirty percent in the top-3 one-name rule and 70% in the final wheel gives 33.69 / 1.88 / -11.47: more CAGR and Sharpe than the wheel alone, for 1.9 points more drawdown. All of that gain comes from 2023 onward, while 2020-22 is lower (30.7 vs 35.2). The top-3 rule has no fees beyond its 10 bps a side and is not paper-traded yet.
 
 Caveat: the top-3 curve is the other session's one_dip.py output (engine/.cache/top3_eq.parquet). It was not regenerated here.
+
+Decision (2026-12-13): the user keeps 100% in the final wheel (QQQ wheel + earnings skip). The 30/70 top-3 mix is not adopted for now: its gain comes only from the 2023-25 mega-cap momentum run, the top-3 rule lost 28.9% in 2022, and the mix trails the wheel in 2020-22.
