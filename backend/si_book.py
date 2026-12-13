@@ -21,7 +21,7 @@ from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
 
-SI_FILE = Path("/app/.data/short_interest.jsonl")
+SI_FILE = Path("/app/.data/short_interest_polygon.jsonl")
 DVOL_FLOOR = 5e6
 PUB_LAG = 10
 FEE = 10 / 1e4          # round-trip on turnover
