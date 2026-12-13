@@ -1407,3 +1407,18 @@ This was the user's idea for the window the earnings skip leaves idle. It is tes
 Buying is refuted. It loses money in and out of the window, and loses more in it, so the window's options are not underpriced for volatility. The window's danger for the wheel is directional (puts assigned on drops), not a bigger move both ways.
 
 Selling earns a little more in the window: +0.12% a week for the 0.20 strangle, which is about +1.8% a year on the account at full size over 31% of days. It needs a naked call (margin, unlimited loss) with the put still assigned on drops. Not adopted; the skip stays.
+
+## 2026-12-13: defined-risk multi-leg trades in the earnings window (`engine/experiments/spreads_window.py`)
+
+These are the same trade-by-trade conditions as `strangle_window.py`: QQQ, 7-day options, ask to buy, bid to sell, settled at intrinsic. Credit and P&L are per trade in % of spot; "% risk" is the P&L as a share of the structure's maximum loss.
+
+| structure | window | trades | credit | P&L | P&L % risk | win % |
+|---|---|---|---|---|---|---|
+| iron condor (short 0.20 P/C, long 0.10 P/C) | no | 203 | 0.371 | -0.052 | -4.8 | 67.5 |
+| iron condor | yes | 82 | 0.370 | -0.051 | -4.1 | 65.9 |
+| iron butterfly (short 0.50 P/C, long 0.20 P/C) | no | 202 | 1.706 | 0.047 | 4.4 | 46.5 |
+| iron butterfly | yes | 83 | 1.711 | 0.044 | 0.6 | 47.0 |
+| bear call spread (short 0.20 C, long 0.10 C) | no | 203 | 0.164 | -0.061 | -7.2 | 76.8 |
+| bear call spread | yes | 85 | 0.168 | -0.047 | -7.1 | 76.5 |
+
+All are refuted. The wings cost more than the edge of the short legs: the four bid-ask spreads plus the long legs eat the +0.12% a week the naked strangle made in the window. Only the iron butterfly is slightly positive, and in the window it earns 0.6% of its risk per trade, which is zero within the noise. No structure beats the window's T-bill yield, so the earnings skip stays.
