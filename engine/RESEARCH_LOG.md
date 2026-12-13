@@ -2276,7 +2276,7 @@ shares; the gap variant was not. Keep trading only at the close (15:30-16:00 win
 
 Script `engine/live/morning.py`, same setup as the gap roll above (final wheel, tighter-spread ties; open prices are
 Black-Scholes at the open spot with the contract's IV at that close, plus twice that close's spread; fill 0.5 = mid,
-0 = ask, which moves CAGR by under 0.1 point).
+0 = ask, which moves CAGR by under 0.3 point).
 Morning sale: a put due at the next close is sold at that session's open instead when the open is at least g below the
 signal close; the strike is re-picked at the open (same expiration, delta at the open spot nearest 0.20).
 Hedge: on an open gapping at least g below the prior close while a put is short, buy the same-expiration put about
@@ -2293,7 +2293,7 @@ off x open spot below the short strike (a put spread to expiry) instead of buyin
 | hedge, gap >= 2%, 2% below | 9 | 31.83 | 1.85 | -12.22 | 30.34 |
 | hedge, gap >= 3%, 2% below | 7 | 32.18 | 1.86 | -12.24 | 30.19 |
 
-Selling at the open is worse than at the close (open-to-close drift is positive, so the close sells a lower strike
+Selling at the open is worse than at the close (likely, not measured: QQQ drifts up from open to close, so the close sells a lower strike
 risk for less premium given up; on down opens the rebound helps the close sale too). Gap-only morning sales are too rare
 to matter. Hedges cost about 1-2 CAGR points; the 1% / 2% version trims max DD by one point, the rare-trigger ones gain
 0.01-0.02 Sharpe on 7-9 events with a deeper DD: noise. Nothing beats close-only trading; no pre-market actions.
