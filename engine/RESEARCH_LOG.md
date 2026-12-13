@@ -2225,3 +2225,16 @@ Caveats: only 2020-26 chain data exists, so the rule's edge is measured on the s
 The two equity curves are equal to the dollar except on single days, e.g. 2020-09-08: backtest $1,536,819, live replay $1,499,886. The $36.9k gap is the premium of the 55 calls sold the next day (55 x $6.71 x 100). In `wheel()` (engine/experiments/wheel.py:138) the signal is read at day d's close and the option is sold at the next session f with f's quote, but the cash is added inside day d's loop, so d's equity already contains a premium that is only received at f, and the new short is marked against d's close. The +roll buyback (wheel.py:97) is booked the same way, a day early. Trades, sizing and final returns are unaffected (CAGR 32.66 vs 32.87); only the daily equity path is. Because the premium tends to land on the day the stock falls (calls are sold on down days), booking it a day early smooths the curve: daily return std 1.015% backtest against 1.068% replay; without the 10 largest return gaps the Sharpes are 1.81 and 1.75.
 
 The replay books cash on the day it is received, so its numbers are the honest ones for the final wheel: CAGR 32.87, Sharpe 1.76, max DD -10.78 (fill 0.5, tighter-spread tie-break). Every other wheel() result carries the same early booking, so Sharpe comparisons between variants are fair, but absolute Sharpes are slightly flattering. Fix (not applied: the project folder has uncommitted edits to wheel.py): add the premium and the buyback cost to cash at f, not at d.
+
+## 2026-12-13: live runner can transmit (`--live --max USD`), with guards
+
+`engine/live/wheel_live.py` still drafts by default (parked orders, you transmit). `--live --max <USD>` transmits, with these guards against the risks of trading unattended:
+1. +roll in two steps: the new put is sold only after the buyback has filled completely; otherwise the run stops and says so (no double short).
+2. Timing: `--live` refuses to run outside 15:30-16:00 New York on weekdays (the backtest fills at the close).
+3. Size: puts are capped at --max USD of strike notional on top of the USD cash balance + SGOV; CAD is ignored by design (USD only).
+4. Bad data: nothing trades if the spot is more than 10% from the last completed close (no QQQ day in 2020-26 tripped it in the replay).
+5. Fills: every order is a limit, starting at mid and stepping to the far side of the spread (bid for a sale, ask for a buyback) over 90 seconds; the rest is cancelled and the filled count is printed. Worst case is the market-order price, never worse. Backtest cost of filling at the bid instead of mid: CAGR 32.18 vs 32.70.
+6. A file named STOP in the working folder stops every run (kill switch).
+7. Alerts: scheduled with cron and MAILTO, every run's output, including a failed Gateway login, is mailed.
+
+The replay now runs the `--live` path (fake fills at the limit): 179 of 180 sells identical, 67 rolls in both, same equity as before. Not yet run against IBKR: the next step is a paper-account run (port 4002) with `--dry`, then `--live` on paper.

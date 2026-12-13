@@ -77,8 +77,9 @@ class FakeIB:
     def accountValues(self):
         return [NS(tag="CashBalance", currency="USD", value=str(self.cash))]
 
-    def placeOrder(self, c, o):
+    def placeOrder(self, c, o):                                       # --live path: fills at once at its limit
         self.orders.append((c, o))
+        return NS(orderStatus=NS(status="Filled", filled=o.totalQuantity, avgFillPrice=o.lmtPrice))
 
     reqAllOpenOrders = portfolio = lambda self: []
     sleep = cancelMktData = reqMarketDataType = lambda self, *a: None
@@ -117,7 +118,7 @@ def main():
         ib.d = d
         if i:                                                         # day 0 has no completed bar before it
             with contextlib.redirect_stdout(out):
-                W.run(ib, NS(dry=False), d.date())
+                W.run(ib, NS(dry=False, live=True, max=0), d.date())
         log += [(d, o.action, c.right, c.strike, c.lastTradeDateOrContractMonth) for c, o in ib.orders]
         eq[d] = ib.close(d)
     got = pd.Series(eq)

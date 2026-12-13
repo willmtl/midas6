@@ -8,6 +8,13 @@ today is replaced now (exp_same). Signals use the last completed daily bar (the 
 
 Orders are limit at mid, sent with deactivate=True: parked at IBKR, nothing executes until you transmit them in TWS or
 Client Portal (transmit=False orders would be lost on Gateway, which has no window). --dry places nothing.
+--live --max USD transmits instead: only 15:30-16:00 New York on weekdays; each order starts at mid, steps to the far
+side of the spread over 90 s and the rest is cancelled; a +roll sells the new put only once the buyback has filled;
+puts are capped at --max USD of strike notional; nothing trades if the spot is >10% from the last close or a file
+named STOP is in the working folder. Cash is USD only (USD cash balance + SGOV); CAD is ignored.
+Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
+  MAILTO=you@example.com
+  45 15 * * 1-5  cd engine/live && docker compose run --rm wheel --live --max 210000   (TZ=America/New_York)
 
   python wheel_live.py [--port 4002 (paper) | 4001 (live)] [--host 127.0.0.1] [--dry]
   with Gateway + IBC in Docker (engine/live/docker-compose.yml; .env holds IB_USER, IB_PASSWORD, TRADING_MODE,
@@ -88,23 +95,49 @@ def pick(ib, stk, right, delta, spot, today):
 
 
 def draft(ib, args, action, n, t, why):
+    """Draft at mid; with --live, transmit and work it: mid, then 3 steps to the far side, 30 s each, cancel the rest.
+    Returns (contracts filled, average price)."""
     px = round((t.bid + t.ask) / 2, 2)
     c = t.contract
-    print(f"DRAFT {action} {n} {TK} {c.lastTradeDateOrContractMonth} {c.strike} {c.right} @ {px} (bid {t.bid} ask {t.ask}"
-          f"{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks else ''}): {why}")
-    if not args.dry:
-        ib.placeOrder(c, LimitOrder(action, n, px, tif="DAY", deactivate=True, orderRef="wheel"))
-    return px
+    print(f"{'ORDER' if args.live else 'DRAFT'} {action} {n} {TK} {c.lastTradeDateOrContractMonth} {c.strike} {c.right} @ {px} "
+          f"(bid {t.bid} ask {t.ask}{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks else ''}): {why}")
+    if args.dry:
+        return n, px
+    o = LimitOrder(action, n, px, tif="DAY", deactivate=not args.live, orderRef="wheel")
+    tr = ib.placeOrder(c, o)
+    if not args.live:
+        return n, px
+    far = t.bid if action == "SELL" else t.ask
+    for step in (1, 2, 3, 4):
+        ib.sleep(30)
+        if tr.orderStatus.status == "Filled" or step == 4:
+            break
+        o.lmtPrice = round(px + (far - px) * step / 3, 2)
+        ib.placeOrder(c, o)                                          # same orderId: modifies the order
+    if tr.orderStatus.status != "Filled":
+        ib.cancelOrder(o); ib.sleep(2)
+    f, avg = int(tr.orderStatus.filled), tr.orderStatus.avgFillPrice
+    print(f"{'FILLED' if f == n else 'PARTIAL' if f else 'UNFILLED'} {f}/{n} @ {avg}")
+    return f, avg
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=4002)
     ap.add_argument("--client", type=int, default=17); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--live", action="store_true", help="transmit orders instead of drafting them")
+    ap.add_argument("--max", type=float, default=0, help="cap on put strike notional, USD (required with --live)")
     args = ap.parse_args()
+    now = dt.datetime.now(ZoneInfo("America/New_York"))
+    if pathlib.Path("STOP").exists():
+        raise SystemExit("STOP file present: nothing done.")
+    if args.live and not args.max:
+        ap.error("--live needs --max")
+    if args.live and not (now.weekday() < 5 and dt.time(15, 30) <= now.time() < dt.time(16)):
+        raise SystemExit(f"--live runs only 15:30-16:00 New York on weekdays (now {now:%a %H:%M}).")
     ib = IB(); ib.connect(args.host, args.port, clientId=args.client)
     ib.reqMarketDataType(1)
-    run(ib, args, dt.datetime.now(ZoneInfo("America/New_York")).date())
+    run(ib, args, now.date())
     ib.sleep(2); ib.disconnect()
 
 
@@ -124,6 +157,9 @@ def run(ib, args, today):
     d = done[-1]
     st = ib.reqMktData(stk); ib.sleep(2)
     spot = st.marketPrice() if not math.isnan(st.marketPrice()) else q.close.iloc[-1]
+
+    if abs(spot / q.close[d] - 1) > 0.10:
+        print(f"Spot {spot:.2f} is >10% from the last close {q.close[d]:.2f}: bad quote? Nothing done."); return
 
     pos = ib.positions()
     sh = sum(p.position for p in pos if p.contract.symbol == TK and p.contract.secType == "STK")
@@ -147,7 +183,10 @@ def run(ib, args, today):
         elif state.get("roll") == str(c.conId):                       # flagged on the last run's close: buy back now
             t = ib.reqMktData(c); ib.sleep(3)
             if t.bid > 0 and t.ask > 0:
-                cash -= draft(ib, args, "BUY", n, t, "+roll flagged on the last close") * 100 * n
+                f, px = draft(ib, args, "BUY", n, t, "+roll flagged on the last close")
+                cash -= px * 100 * f
+                if f < n:
+                    print(f"Buyback {f}/{n} filled: no new put until it is closed (rerun, or finish it by hand)."); return
                 short = None
             else:
                 print(f"No quote for {c.localSymbol}: +roll not drafted, holding.")
@@ -182,6 +221,8 @@ def run(ib, args, today):
         if t is None:
             print("No liquid 0.20-delta put near 7 DTE."); return
         n = int(cash // (t.contract.strike * 100))
+        if args.max:
+            n = min(n, int(args.max // (t.contract.strike * 100)))
         if not n:
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
         draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}")
