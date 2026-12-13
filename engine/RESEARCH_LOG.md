@@ -383,3 +383,11 @@ Flagship (core + max_dil 0.30) has 37% loss-making picks; they earned MORE per p
 Winner profile (643 picks, in-sample): deepest TTM losses / lowest ROE best (+8.1%/mo bottom quintile vs +0.3% top; IC -0.14), smaller and less liquid better,
 conviction picks +5.0% vs +3.5%; P/E, D/E, GP/A, revenue growth no signal. The edge is distressed rebounds, so quality filters remove it.
 SPY regime: beta 1.12, corr 0.48; SPY-down months flagship -0.58% vs SPY -3.81% (beats SPY 63%); books formed in a >10% SPY drawdown +4.84%/mo.
+
+## 2026-12-13 — Per-pick stops, loss-maker conviction, SPY dependence — flagship unchanged
+**Per-pick stop-loss** (`backend/pick_stop_score.py`, daily closes, exit at the close, cash until rebalance): all worse. No stop +12,917% Sh 1.54 DD -32.2%;
+fixed -10% +4,599% Sh 1.24; -15% +7,013% Sh 1.34; -20% +11,305% Sh 1.49 DD -30.3% (best); -25% +10,517% Sh 1.46; -30% +9,953% Sh 1.43; trailing -20% +9,272% Sh 1.42; trailing -25% +10,354% Sh 1.45.
+**Conviction on loss-makers** (`CONV_SIG`/`CONV_W` env): loss 2x +8,525% Sh 1.30 DD -40.4% (H2 Sh 1.09); loss 4x +9,932% Sh 1.23 DD -47.3%;
+A/D or loss 2x +10,232% Sh 1.35 DD -37.0% — vs flagship +13,320% Sh 1.55 DD -25.6%. Overweighting loss-makers adds drawdown, not return; the per-pick in-sample edge does not survive as a weight.
+**SPY dependence**: beta 1.12, R^2 0.23, alpha +3.22%/mo; SPY-hedged +2,993% Sh 1.25 (halves +603% / +340%). Alpha similar in SPY rally / flat / bear regimes (+3.1 / +4.5 / +3.1%/mo).
+Concentration: 2020 (+339%) and 2025 (+255%) give ~15x of the 134x; without them ~+760% over 10 years. Weak years 2018 -15%, 2021 +16%, 2023 +4%.
