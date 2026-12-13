@@ -1245,6 +1245,7 @@ def build():
         return 100 - 100 / (1 + up / dn.replace(0, np.nan))
 
     rsi_m = pd.DataFrame(np.nan, index=midx, columns=common)
+    rsi14_m = pd.DataFrame(np.nan, index=midx, columns=common)   # RSI(14) for the RSI_SKIP band filter
     rsi_bull_m = pd.DataFrame(False, index=midx, columns=common)
     freshcross_m = pd.DataFrame(False, index=midx, columns=common)
     for t in common:
@@ -1255,6 +1256,7 @@ def build():
         bull = r > s
         cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
         rsi_m[t] = r.pipe(_me).reindex(midx)
+        rsi14_m[t] = _rsi(d["Close"], 14).pipe(_me).reindex(midx)
         rsi_bull_m[t] = bull.pipe(_me).reindex(midx).fillna(False).astype(bool)
         freshcross_m[t] = (cross.rolling(15).max() > 0).pipe(_me).reindex(midx).fillna(False).astype(bool)
     print("two-stage secondary-signal panels built", flush=True)
@@ -1398,7 +1400,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False, rsi_band=None):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1862,6 +1864,9 @@ def build():
                     elif profitable == "runway":
                         _ok = _ok | (ttm_cash.loc[date] >= -ttm_fcf.loc[date])
                     g = [x for x in g if _ok.get(x, True) or pd.isna(_ni.get(x))]
+                if rsi_band and g:              # skip RSI(14) extremes at formation (no data = keep): oversold falls further, overbought fades
+                    _r = rsi14_m.loc[date]
+                    g = [x for x in g if not (_r.get(x, np.nan) < rsi_band[0] or _r.get(x, np.nan) > rsi_band[1])]
                 _ag = quality_gate
                 if bear_gate is not None:
                     _ag = bear_gate if not bool(bull_200.get(date, True)) else None
@@ -5033,6 +5038,8 @@ def build():
             _kw = dict(_kw, conv_signal=os.environ["CONV_SIG"])      # conviction-signal A/B: ad | rsi | both | loss | ad_or_loss
         if os.environ.get("CONV_W"):
             _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
+        if os.environ.get("RSI_SKIP"):
+            _kw = dict(_kw, rsi_band=tuple(float(v) for v in os.environ["RSI_SKIP"].split(",")))   # RSI(14) skip band A/B: "lo,hi"
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
@@ -5056,6 +5063,8 @@ def build():
             suffix += f"_conv{os.environ['CONV_SIG']}"
         if os.environ.get("CONV_W"):
             suffix += f"_w{os.environ['CONV_W']}"
+        if os.environ.get("RSI_SKIP"):
+            suffix += "_rsi" + os.environ["RSI_SKIP"].replace(",", "-")
         if os.environ.get("PROFIT"):
             suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:
