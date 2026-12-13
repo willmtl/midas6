@@ -39,10 +39,11 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, roll_exp=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
+    roll_exp: (lo, hi): a +roll whose closed put had lo..hi calendar days left resells in that same expiration.
     roll_same: an early close and its new put both fill at this close (last minute of the session).
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
@@ -60,7 +61,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     cash, sh, short, eq, log, basis, long = cap, 0, None, {}, [], 0, None
     att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
-        xp = rt = False
+        xp = rt = False; rx = None
         rr = bt.rate.get(d, 0) + (borrow if cash < 0 else 0)
         att["interest"] += cash * rr / 252; cash *= 1 + rr / 252
         if i and sh:
@@ -85,7 +86,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
                 qf = q if roll_same else quote(t, bt, sess[i + (not same)], short)
                 if qf is not None:
-                    cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled")); xp = xp or roll_same
+                    cash -= qf.ask * 100 * short["n"]; rx = short["expiration"]; short = None; log.append((d, "rolled")); xp = xp or roll_same
         if roll_sig is not None and short and short["right"] == "P" and roll_sig.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q, f = quote(t, bt, d, short), sess[i + 1]
             row = pick(t.surface(f, "P", bt.rate[f]), pd_, dte, (pd_ - 0.1, pd_ + 0.1), bt.cfg.costs)
@@ -112,7 +113,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
                 dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
-                row = pick(t.surface(f, right, bt.rate[f]), dl, croll_to[1] if rt else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                rd = (pd.Timestamp(rx) - f).days if rx is not None else None   # +roll: calendar days left on the closed put
+                same_x = roll_exp is not None and rd is not None and roll_exp[0] <= rd <= roll_exp[1]
+                row = pick(t.surface(f, right, bt.rate[f]), dl, rd if same_x else croll_to[1] if rt else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
                     if n:

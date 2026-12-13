@@ -1503,3 +1503,18 @@ Verdict: the edge does not carry over into the wheel.
 - Letting the oversold signal override the earnings skip adds 1.6 points of CAGR. Sharpe stays flat and max DD gets worse by 1.4 points. The gain comes entirely from 2020-22, so it is not adopted.
 
 The final wheel stays unchanged.
+
+## +roll into the same expiration (2026-12-13, `experiments/wheel_roll.py`, `wheel(roll_exp=(lo, hi))`)
+
+The final wheel's +roll buys the put back when QQQ is below its level at the sale but the put still costs less than its premium, then sells a fresh 0.20-delta put about 7 days out (a roll down and out). This test resells in the closed put's own expiration (roll down only) when that put had lo..hi calendar days left, otherwise the usual 7-day put. $208,623, 2020-03 to 2026-12.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| final wheel (roll out to ~7 days) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| same expiry always | 22.27 | 1.32 | -21.34 | 24.23 | 20.66 | 53 | 20 |
+| same expiry if >= 3 days left | 24.40 | 1.47 | -18.06 | 30.23 | 20.12 | 58 | 17 |
+| same expiry if >= 5 days left | 25.59 | 1.51 | -16.02 | 33.20 | 20.32 | 58 | 17 |
+| same expiry if <= 2 days left | 26.61 | 1.50 | -15.15 | 28.09 | 25.50 | 48 | 19 |
+| same expiry if <= 4 days left | 24.95 | 1.40 | -21.34 | 24.23 | 25.24 | 49 | 19 |
+
+Verdict: refuted. Every same-expiry variant loses 5 to 9 points of CAGR and roughly doubles the drawdown. The value of the roll is the extra week it buys: QQQ gets time to recover, and the later expiry collects more premium. A roll down within the same week collects little premium and still ends in more assignments (17 to 20 against 16). The final wheel keeps rolling out to about 7 days.
