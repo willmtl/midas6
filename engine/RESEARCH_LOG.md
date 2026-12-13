@@ -1238,3 +1238,14 @@ Entry: DD > 0 on the day of a cross up; the highest DD is picked when several na
 
 - Best rule: 46 trades, 21 winners, x5.13 in total. NVDA alone is x3.72: 2022-12 -> 2023-04 +75.7%, 2024-01 -> 04 +68.4%, 2025-02 -> 09 +28.6%. All other names are about x1.38 together, roughly 5% a year.
 - Verdict: the CAGR is near the wheel's, but the Sharpe is 0.87 vs 1.54 and the drawdown is -40 vs -14. The edge is NVDA's 2023-25 run. Refuted as a standalone strategy.
+
+### Same entry (green DD + RSI crosses up through 50), exit on RSI vs its moving average (SMA 14 of RSI)
+| exit | cagr | sharpe | max dd |
+|---|---|---|---|
+| red DD + RSI crosses down through 50 (best so far) | 28.10 | 0.87 | -40.19 |
+| RSI crosses down its MA | 1.40 | 0.20 | -52.09 |
+| red DD + RSI crosses down its MA | 19.68 | 0.66 | -43.33 |
+| RSI under its MA | 2.10 | 0.21 | -49.30 |
+
+- RSI crosses down its MA: 114 trades, 53 winners, x1.01 in total, 12 days on average. It exits too early: RSI dips under its MA on every pullback, so the big runs get cut.
+- Verdict: refuted. The best exit is still red DD + RSI crosses down through 50.
