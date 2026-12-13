@@ -440,3 +440,36 @@ Months below are labelled by formation date: "2020-03" was held through April 20
   - expanding-tercile tilts: credit_1m best at Sharpe 1.61–1.62, IWM-SPLV 1.59–1.60, rest 1.35–1.53
   - Margin cost and drawdown are not modelled.
 - **Verdict:** the rebound regime is real and stable, but it predicts bigger and riskier months, not better risk-adjusted ones. Nothing deployed; the flagship stays 1×.
+
+## 2026-12-13 — Our DD score + RSI(14)/SMA14 on the flagship (`engine/experiments/dd_rsi_flagship.py`)
+DD = `indicators.independent().isortino` vs SPY; green means > 0.
+- **Market timing (signal on IWM/SPY/QQQ at formation):**
+  - Only IWM RSI > SMA14 holds in both halves: next month +6.2% vs +3.0% (59 months on); halves on minus off +4.2% / +2.5%.
+  - IWM green DD + RSI > SMA14: +6.6% vs +3.7%.
+  - SPY and QQQ DD/RSI flip sign between halves.
+- **Exposure tilts don't raise Sharpe:** IWM RSI 1.5× when on: Sh 1.50, DD -35%; 0.5× when off: Sh 1.45.
+- **Cash outside the special months (user idea) is much worse.** The skipped months still average +3–4%.
+
+  | Rule | Months on | Total | Sharpe |
+  |---|---|---|---|
+  | rebound 10% | 14 | +231% | 0.75 |
+  | rebound 5% | 28 | +434% | 0.89 |
+  | IWM RSI > SMA14 | 59 | +2,332% | 1.18 |
+  | IWM green DD + RSI | 36 | +706% | 0.93 |
+  | IWM RSI or rebound | 62 | +2,750% | 1.22 |
+
+- **Per pick (642 picks):**
+  - Own DD / RSI ICs are about 0.
+  - Green DD has a higher mean (+4.2% vs +2.8%, both halves) but the same median.
+  - RSI < 30 at formation: n 20, -7.2% vs +3.9%, both halves.
+  - RSI > 70: n 39, -1.1% vs +3.9%, both halves.
+- **Pick-filter what-if from the trace** (gross; dropped weight goes to the rest of the book; no replacement pick):
+
+  | Filter | Total | Sharpe | Halves | DD |
+  |---|---|---|---|---|
+  | all picks | +13,454% | 1.56 | | |
+  | skip RSI > 70 | +18,522% | 1.65 | +1,598% / +997% | -25% |
+  | skip RSI < 30 or > 70 | +21,232% | 1.67 | +1,720% / +1,072% | -29% |
+  | skip red DD + RSI < SMA14 | +9,767% | 1.35 | | |
+
+  Candidate: an RSI-extremes skip, still to be checked in an engine rerun with replacement picks (n is small: 59 picks).
