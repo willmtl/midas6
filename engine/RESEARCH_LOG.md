@@ -1515,3 +1515,8 @@ Back to 30 / 70 when SPY is within X/2 of its high. Daily-reset weights, 10 bps 
 | -30% | 31.16 | 1.85 | -10.21 | 38.8 | 9.0 | 42.1 |
 - Refuted at every threshold. The sleeve is a momentum entry (RSI turning up in mega caps), so it keeps buying bounces during a falling market and gets stopped out. In 2022 it lost 24% while the wheel made money: a crash is exactly when the wheel should carry the account, not the sleeve.
 - -30% fired once (27 sessions in March-April 2020) and cost 24 pt that year: the sleeve was buying into the crash's last leg.
+
+### Top-3 sleeve made practical: engine/experiments/top3_sleeve.py (2026-12-13)
+Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let it drift (no daily rebalance), whole shares, 10 bps a side, fill at the next close. Prints holdings (entry date/price, P&L, weak flag) and the next close's orders.
+- Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
+- Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
