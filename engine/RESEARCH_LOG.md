@@ -1968,3 +1968,16 @@ accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, t
 Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
 from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
 sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
+
+### DD score on sector ETFs as a sleeve (2026-12-13): refuted, no better than equal weight
+engine/experiments/sleeve_sectors.py. 11 SPDR sectors, 10 bps a side, mix with the final wheel reset daily. Wheel alone 31.31 / 1.83 / -9.56.
+| sector sleeve | alone | corr to wheel | 20% mix | 30% mix |
+|---|---|---|---|---|
+| DD/RSI entry, top 3, parked exit | 11.24 / 0.68 / -24.09 | 0.54 | 27.30 / 1.72 / -11.15 | 25.28 / 1.63 / -12.11 |
+| same, no XLK/XLC/XLY | 6.35 / 0.45 / -21.74 | 0.40 | 26.20 / 1.72 / -9.62 | 23.67 / 1.62 / -10.67 |
+| top 3 green DD, weekly | 9.82 / 0.58 / -25.19 | 0.59 | 26.97 / 1.66 / -11.00 | 24.81 / 1.54 / -11.89 |
+| top 3 green DD, weekly, no XLK/XLC/XLY | 1.72 / 0.19 / -28.40 | 0.43 | 25.08 / 1.64 / -10.61 | 22.02 / 1.51 / -11.45 |
+| top 1 green DD, weekly | 5.99 / 0.36 / -30.51 | 0.52 | 26.24 / 1.58 / -12.95 | 23.70 / 1.42 / -14.63 |
+| equal-weight 11 sectors (control) | 10.93 / 0.65 / -32.04 | 0.59 | 27.21 / 1.68 / -11.47 | 25.16 / 1.58 / -14.25 |
+- DD picks no better sectors than holding all 11 (best 11.2% vs 10.9%); dropping the tech-like sectors makes it worse. Sectors still correlate 0.4-0.6 with the wheel (more than gold/bonds) and earn ~10%, so every mix lowers CAGR and Sharpe.
+- DD works on top-10 megacaps (big dispersion) but not on sectors (diversified baskets, little dispersion). Stay 100% wheel.
