@@ -262,3 +262,19 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+De-SPAC / reverse-merger shorts (auditor_scan.py shells, 2026-12-13). Events: first 8-K Item 5.06 (change in shell
+company status) per company from EDGAR full-text search, 2015..2026-12; 616 with a ticker, 354 with clean prices (262
+have no bars at the filing: ticker changed or reused later). Bad-data guard changed for both studies: a >100% day now
+drops a name only within 3 days of a split (adj_close missed it); real squeezes stay (the old rule dropped them and
+flattered the short). 126-session short vs SPY, entry >= $5 (n 254): mean +37.4%, median +45.6%, win 82%, t 12.7;
+63 sessions +19.0% / +21.7%; 5 and 21 sessions ~0 to +3% mean (the drift starts after the first month).
+De-SPAC (n 90) +40.4% mean / 83% win; reverse merger (n 164) +35.7% / 82%. Under $5: median +68.7% but mean +5.3%.
+Positive mean every year from 2017 (2020 +24%, 2021 +36%, 2022 +47%, 2023 +60%, 2024 +29%, 2025 +63%, n 5-100).
+Book (257 trades, 2% each at entry, SPY hedge, 126 sessions, gross short mean 21%, max 129%): fee 0% CAGR +29.5%,
+vol 21%, Sharpe 1.33, max DD -38.1% (2015-22 +19.9% / 0.85 / -38.1%; 2023+ +45.6% / 3.00 / -11.9%); fee 20%/yr
++25.1% / 1.16; 50%/yr +18.4% / 0.89; 100%/yr +7.4% / 0.43. 63-session hold: +13.2% / 0.76 (126 is better).
+Worst: QTTB (Q32 Bio) -179%, LPRO -100%, AHCO -94%. Auditor study rerun with the new guard: $5+ no deal 126d mean
++6.6% / median +9.5% (n 247); book +11.8% / Sharpe 1.42 at 0% fee, +7.3% / 0.86 at 20%.
+Caveats: borrow on fresh de-SPACs is often 30-100%+/yr and hard to locate in the first weeks (low float after
+redemptions); no recalls or squeezes beyond what closes show; 262 events without bars are unknown.

@@ -6,6 +6,9 @@ Tickers come from EDGAR's current name list: delisted companies often have none 
 zero most of all, so the short returns are a lower bound. No borrow fee (small caps can cost 20-100%/yr) and no recall.
   deck-stack exec backend -- python -m engine.experiments.auditor_scan recent [--days 30]
   deck-stack exec backend -- python -m engine.experiments.auditor_scan study [--start 2015]
+  deck-stack exec backend -- python -m engine.experiments.auditor_scan shells [--start 2015]
+`shells` runs the same short study on 8-K Item 5.06 (change in shell company status: a de-SPAC or reverse merger closing),
+first filing per company; spac = blank check SIC or a former name with "Acquisition".
 `deal` flags a blank check (SIC 6770) or a company name change within a year of the filing (EDGAR submissions): SPACs and
 reverse mergers, where the auditor swap is routine. The book: every $5+ resignation shorted for 126 sessions at 2% of
 equity each, against a long SPY leg of the same notional, with a flat borrow fee; no interest on cash or short proceeds."""
@@ -45,27 +48,49 @@ def parse_hit(h):
                 name=name.split("  (")[0], ticker=tk and tk.group(1))
 
 
+def item_hits(q, item, start, end):
+    return [h for h in _search(q, start, end) if item in h["_source"].get("items", [])]
+
+
+def shell_exits(start, end):
+    """One row per Item 5.06 8-K filed start..end."""
+    hits = item_hits('"Change in Shell Company Status"', "5.06", start, end)
+    df = pd.DataFrame([parse_hit(h) for h in hits], columns=["accession", "filed", "cik", "name", "ticker"])
+    return df.drop_duplicates("accession")
+
+
 def auditor_changes(start, end):
     """One row per Item 4.01 8-K filed start..end, resignation True/False."""
-    hits = [h for h in _search('"certifying accountant"', start, end) if "4.01" in h["_source"].get("items", [])]
+    hits = item_hits('"certifying accountant"', "4.01", start, end)
     resigned = {h["_id"].split(":")[0] for t in RESIGN_TERMS for h in _search(f'"certifying accountant" {t}', start, end)}
     df = pd.DataFrame([parse_hit(h) for h in hits], columns=["accession", "filed", "cik", "name", "ticker"])
     return df.drop_duplicates("accession").assign(resignation=lambda d: d.accession.isin(resigned))
 
 
-def quarter_changes(q):
-    """auditor_changes for one past quarter (pd.Period), cached; the current quarter is fetched fresh."""
+def quarter_changes(q, fetch=auditor_changes, name="auditor"):
+    """fetch for one past quarter (pd.Period), cached; the current quarter is fetched fresh."""
     a, b = str(q.start_time.date()), str(q.end_time.date())
     if q.end_time.date() >= dt.date.today():
-        return auditor_changes(a, b)
-    return data._cached(f"edgar/auditor_{q}", lambda: auditor_changes(a, b))
+        return fetch(a, b)
+    return data._cached(f"edgar/{name}_{q}", lambda: fetch(a, b))
+
+
+def split_error(bars, split_dates):
+    """A >100% day within 3 days of a split: adj_close missed the split. Other >100% days are real squeezes and stay."""
+    jumps = bars.index[bars.adj_close.pct_change().abs() > 1]
+    return any(abs((d - pd.Timestamp(x)).days) <= 3 for d in jumps for x in split_dates)
+
+
+def prices(tk, start):
+    b = data.bars(tk, f"{start}-01-01")
+    return b.iloc[:0] if split_error(b, data.splits(tk).execution_date) else b
 
 
 def short_returns(bars, spy, filed):
     """{f"short_{h}", f"excess_{h}"} for a short entered at the open of the first session after `filed`."""
     px = bars.loc[bars.index > pd.Timestamp(filed)]
-    if px.empty or (px.index[0] - pd.Timestamp(filed)).days > 7 or (bars.adj_close.pct_change().abs() > 1).any():
-        return {}  # no bars at the filing (ticker reused later), unadjusted reverse split or reused ticker
+    if px.empty or (px.index[0] - pd.Timestamp(filed)).days > 7:
+        return {}  # no bars at the filing: ticker reused later, or a split error (prices() empties those)
     out, entry, d0 = {"entry_px": px.close.iloc[0]}, px.adj_open.iloc[0], px.index[0]
     for h in HORIZONS:
         if len(px) <= h:
@@ -86,7 +111,8 @@ def cik_meta(cik):
             j = json.load(r)
         time.sleep(0.15)
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(json.dumps(dict(sic=j.get("sic") or "", changes=[f["to"][:10] for f in j.get("formerNames", [])])))
+        fp.write_text(json.dumps(dict(sic=j.get("sic") or "", changes=[f["to"][:10] for f in j.get("formerNames", [])],
+                                      names=[f["name"] for f in j.get("formerNames", [])])))
     return json.loads(fp.read_text())
 
 
@@ -123,9 +149,9 @@ def book(df, start, cap=0.02, fee=0.0, hold=126):
     return pd.Series(curve, V.index), pd.Series(gross, V.index)
 
 
-def changes(start, end):
+def changes(start, end, fetch=auditor_changes, name="auditor"):
     qs = pd.period_range(pd.Timestamp(start), pd.Timestamp(end), freq="Q")
-    df = pd.concat([quarter_changes(q) for q in qs], ignore_index=True)
+    df = pd.concat([quarter_changes(q, fetch, name) for q in qs], ignore_index=True)
     return df[(df.filed >= str(start)) & (df.filed <= str(end))]
 
 
@@ -135,7 +161,7 @@ def study(start):
     spy, rows = data.bars("SPY", f"{start}-01-01"), []
     for e in ev.itertuples():
         try:
-            rows.append({**e._asdict(), "deal": deal_flag(cik_meta(e.cik), e.filed), **short_returns(data.bars(e.ticker, f"{start}-01-01"), spy, e.filed)})
+            rows.append({**e._asdict(), "deal": deal_flag(cik_meta(e.cik), e.filed), **short_returns(prices(e.ticker, start), spy, e.filed)})
         except Exception as ex:
             print(e.ticker, "skipped:", type(ex).__name__, ex)
     df = pd.DataFrame(rows).drop(columns="Index")
@@ -145,14 +171,22 @@ def study(start):
     five = df[df.entry_px >= 5]
     for label, sub in (("all", df), ("entry >= $5", five), ("entry < $5", df[df.entry_px < 5]),
                        ("entry >= $5, no deal", five[~five.deal]), ("entry >= $5, deal", five[five.deal])):
-        print(f"\n{label}")
-        for h in HORIZONS:
-            x = sub[f"excess_{h}"].dropna()
-            if len(x):
-                print(f"  {h:>3}d  n={len(x):4}  short {sub[f'short_{h}'].mean():+.1%}  excess mean {x.mean():+.1%}"
-                      f"  median {x.median():+.1%}  win {(x > 0).mean():.0%}  t {x.mean() / x.std() * len(x) ** .5:+.1f}")
-    clean = five[~five.deal & five.short_5.notna()]
-    print(f"\nbook: {len(clean)} trades, $5+, no deal, 2% each, hedged with SPY")
+        horizons(label, sub)
+    run_book(five[~five.deal & five.short_5.notna()], start, "$5+, no deal")
+    return df
+
+
+def horizons(label, sub):
+    print(f"\n{label}")
+    for h in HORIZONS:
+        x = sub[f"excess_{h}"].dropna()
+        if len(x):
+            print(f"  {h:>3}d  n={len(x):4}  short {sub[f'short_{h}'].mean():+.1%}  excess mean {x.mean():+.1%}"
+                  f"  median {x.median():+.1%}  win {(x > 0).mean():.0%}  t {x.mean() / x.std() * len(x) ** .5:+.1f}")
+
+
+def run_book(clean, start, label):
+    print(f"\nbook: {len(clean)} trades, {label}, 2% each, hedged with SPY")
     for fee in (0, 0.05, 0.20):
         eq, gross = book(clean, start, fee=fee)
         for label, e in (("all", eq), ("to 2022", eq[:"2022"]), ("2023+", eq["2023":])):
@@ -160,17 +194,43 @@ def study(start):
             print(f"  fee {fee:4.0%} {label:8} CAGR {st['cagr']:+.1%}  vol {st['vol']:.1%}  Sharpe {st['sharpe']:+.2f}"
                   f"  max DD {st['max_dd']:.1%}")
     print(f"  gross short (last run): mean {gross.mean():.0%}, max {gross.max():.0%}")
+
+
+def shells(start):
+    ev = changes(f"{start}-01-01", dt.date.today(), shell_exits, "shell")
+    ev = ev[ev.ticker.notna()].sort_values("filed").drop_duplicates("cik")
+    spy, rows = data.bars("SPY", f"{start}-01-01"), []
+    for e in ev.itertuples():
+        try:
+            m = cik_meta(e.cik)
+            spac = m["sic"] == "6770" or any("acquisition" in n.lower() for n in m.get("names", []))
+            rows.append({**e._asdict(), "spac": spac, **short_returns(prices(e.ticker, start), spy, e.filed)})
+        except Exception as ex:
+            print(e.ticker, "skipped:", type(ex).__name__, ex)
+    df = pd.DataFrame(rows).drop(columns="Index")
+    (OUT / "auditor").mkdir(parents=True, exist_ok=True)
+    df.to_csv(OUT / "auditor" / "shell_shorts.csv", index=False)
+    print(f"{len(ev)} shell exits with a ticker, {df.short_5.notna().sum()} with prices")
+    five = df[df.entry_px >= 5]
+    for label, sub in (("all", df), ("entry >= $5", five), ("entry < $5", df[df.entry_px < 5]),
+                       ("entry >= $5, de-SPAC", five[five.spac]), ("entry >= $5, reverse merger", five[~five.spac])):
+        horizons(label, sub)
+    x = five.assign(y=five.filed.str[:4]).groupby("y").excess_126.agg(["count", "mean", "median"])
+    print("\n$5+ by year, 126d excess\n" + x.round(3).to_string())
+    run_book(five[five.short_5.notna()], start, "$5+ shell exits")
     return df
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("recent", "study"))
+    ap.add_argument("mode", choices=("recent", "study", "shells"))
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--start", type=int, default=2015)
     a = ap.parse_args()
     if a.mode == "study":
         study(a.start)
+    elif a.mode == "shells":
+        shells(a.start)
     else:
         print(changes(dt.date.today() - dt.timedelta(days=a.days), dt.date.today())
               .sort_values("filed", ascending=False).to_string(index=False))
