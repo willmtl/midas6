@@ -1212,12 +1212,12 @@ The whole account sits in the deepest top-10 dip that is at least X% off its ATH
 | standalone one name, 300k CAD | cagr | sharpe | max dd |
 |---|---|---|---|
 | deepest dip >= 30% with green DD (was 63.8 on the memory lists) | -8.37 | 0.04 | -72.48 |
-| deepest dip >= 20% / 25% with green DD | -9.66 / -7.01 | | -76.7 / -74.1 |
+| deepest dip >= 20% / 25% with green DD | -9.66 / -7.01 | 0.02 / 0.09 | -76.7 / -74.1 |
 | deepest dip >= 35% / 40% with green DD | 40.59 / 32.11 | 0.98 / 0.89 | -60.8 / -62.0 |
 | deepest dip >= 30%, no DD filter | 53.92 | 1.10 | -60.82 |
 | green DD + RSI crosses up through 50 -> DD < 0 / under EMA50 / RSI < 50 | 4.05 / 11.70 / 14.74 | 0.29 / 0.52 / 0.57 | -60.6 / -57.6 / -55.5 |
-| green DD + price crosses up through EMA50 -> DD < 0 / under EMA50 / RSI < 50 | -5.26 / 0.86 / -9.37 | | -56.7 / -49.5 / -68.0 |
-| green DD + either cross -> DD < 0 / under EMA50 / RSI < 50 | -7.93 / 7.31 / 4.06 | | -72.3 / -56.8 / -61.0 |
+| green DD + price crosses up through EMA50 -> DD < 0 / under EMA50 / RSI < 50 | -5.26 / 0.86 / -9.37 | -0.07 / 0.17 / -0.25 | -56.7 / -49.5 / -68.0 |
+| green DD + either cross -> DD < 0 / under EMA50 / RSI < 50 | -7.93 / 7.31 / 4.06 | -0.06 / 0.38 / 0.29 | -72.3 / -56.8 / -61.0 |
 | QQQ buy-hold | 17.40 | 0.76 | -35.62 |
 
 - The 30% rule: V 2020-03 -> 2020-08 +39.2%, then BABA bought 2021-06 at 30.8% off and never got back to its high. It has been held since, -60.3%. The memory lists had left out ADRs, which hid this.
