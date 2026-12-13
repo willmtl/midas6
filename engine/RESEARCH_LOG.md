@@ -2199,3 +2199,23 @@ The tie-break itself is a material sensitivity of the backtest (fill 0.5 / fill 
 - later expiry on ties (what the live script does): CAGR 31.62, Sharpe 1.72, max DD -17.45 (trough 2022-05) / CAGR 31.13, Sharpe 1.70, max DD -17.70
 - earlier expiry on ties: CAGR 29.50, Sharpe 1.68, max DD -9.96 (fill 0.5)
 The 2023+ CAGR is 29.2-29.5 in every variant; the difference is the 2020-22 path. Expect roughly 30% CAGR and Sharpe about 1.7 live, with a drawdown of 10-18%, rather than the 1.83 / -9.6 headline.
+
+## 2026-12-13: expiry tie-break for the final wheel: tighter spread (`engine/live/tiebreak.py`)
+
+The replay above showed that the backtest's choice between two expiries equally far from 7 DTE (6 and 8 days; 166 call days and more put days in 2020-26) comes from the row order of the ThetaData chain files, which is shuffled and cannot be reproduced live. To measure what that luck is worth, the final wheel (fill 0.5) was rerun 20 times with each tie broken by a coin flip, and with two rules a trader could pick for market reasons before seeing any result.
+
+| tie rule | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| data order (old adopted numbers, not tradable) | 32.70 | 1.83 | -9.98 |
+| tighter spread / mid at the picked delta | 32.66 | 1.84 | -10.78 |
+| more premium per day (bid / DTE) | 29.49 | 1.68 | -9.96 |
+| earlier expiry | 29.50 | 1.68 | -9.96 |
+| later expiry | 31.62 | 1.72 | -17.45 |
+| coin flip, median of 20 | 29.93 | 1.65 | -17.45 |
+| coin flip, 10th-90th percentile | 28.10-31.38 | 1.57-1.75 | -21.66 to -10.78 |
+
+The tighter-spread rule beats all 20 coin-flip runs on CAGR and Sharpe and 16 of 20 on drawdown; more premium per day is no better than chance. Every variant earns 29.3-29.5% a year from 2023; the whole difference is the 2020-22 path. The rule is adopted for the live runner: on a tie `pick()` quotes both expiries one after the other (to stay under IBKR's ~100 market-data lines) and sells the one whose pick has the smaller (ask - bid) / mid. The backtest engine's own `pick()` is unchanged (still data order).
+
+Replay of the live runner with this rule against the backtest with the same rule: 179 of 180 sells identical (the one difference is the last week of data), 67 rolls in both, largest equity gap 2.4%. Live replay CAGR 32.87, Sharpe 1.76, max DD -10.78.
+
+Caveats: only 2020-26 chain data exists, so the rule's edge is measured on the same period it was chosen on (two rules tried, chosen for liquidity reasons before the run); its edge is entirely in 2020-22.

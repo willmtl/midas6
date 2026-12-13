@@ -23,6 +23,7 @@ from engine.config import Config
 from engine.experiments import wheel as WH
 from engine.experiments.wheel import earnings_block, rules, stats, wheel
 from engine.live import wheel_live as W
+from engine.live.tiebreak import spread, tied
 
 CAP = 1e6
 
@@ -104,8 +105,7 @@ def main():
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
     blk = earnings_block(pd.DatetimeIndex(bt.sessions))
     base = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk, fill=0.5)[0]
-    pk = WH.pick                                                      # same tie rule as live: equidistant expiries -> later
-    WH.pick = lambda surf, *a, **k: pk(None if surf is None else surf.sort_values("dte", ascending=False, kind="stable"), *a, **k)
+    WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)   # the live tie rule: tighter spread / mid
     want, wlog = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk, fill=0.5)
 
     W.STATE = pathlib.Path("/tmp/wheel_state.json"); W.STATE.unlink(missing_ok=True)
@@ -128,7 +128,7 @@ def main():
     print("backtest only", sorted(a - b)[:8]); print("live only", sorted(b - a)[:8])
     rolls = lambda L: sorted(pd.Timestamp(x[0]) for x in L if x[1] == "rolled")
     print(f"rolls: backtest {len(rolls(wlog))}, live {sum(act == 'BUY' for _, act, *_ in log)}")
-    for name, e in (("backtest fill=0.5 (data-order ties)", base), ("backtest fill=0.5, later-expiry ties", want), ("live replay", got)):
+    for name, e in (("backtest fill=0.5 (data-order ties)", base), ("backtest fill=0.5, tighter-spread ties", want), ("live replay", got)):
         s = stats(e)
         print(name, " ".join(f"{k} {v * (1 if k == 'sharpe' else 100):.2f}" for k, v in s.items()))
     print("max equity gap %", f"{(got / want.reindex(got.index) - 1).abs().max() * 100:.2f}")

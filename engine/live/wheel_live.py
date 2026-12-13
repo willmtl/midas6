@@ -64,22 +64,27 @@ def bars(ib, c, what="ADJUSTED_LAST", span="3 Y"):
 
 
 def pick(ib, stk, right, delta, spot, today):
-    """Contract nearest the delta in the expiry closest to DTE days, spread <= 10% of mid + 0.05 (backtest pick())."""
+    """Contract nearest the delta in the expiry closest to DTE days, spread <= 10% of mid + 0.05 (backtest pick());
+    two expiries equally close (6 and 8 days): the one whose pick has the tighter spread / mid (engine/live/tiebreak.py)."""
     ch = next(c for c in ib.reqSecDefOptParams(TK, "", "STK", stk.conId) if c.exchange == "SMART" and c.tradingClass == TK)
     days = lambda e: (dt.datetime.strptime(e, "%Y%m%d").date() - today).days
-    exp = min(ch.expirations, key=lambda e: (abs(days(e) - DTE), -days(e)))  # tie: later expiry (backtest's in 124/166)
-    if abs(days(exp) - DTE) > 3.5:
+    best = min(abs(days(e) - DTE) for e in ch.expirations)
+    if best > 3.5:
         return None
     lo, hi = (0.88, 1.0) if right == "P" else (0.97, 1.05)
-    cs = ib.qualifyContracts(*[Option(TK, exp, k, right, "SMART", tradingClass=TK) for k in ch.strikes if lo * spot <= k <= hi * spot])
-    ts = [ib.reqMktData(c) for c in cs if c]
-    ib.sleep(5)
-    for c in cs:
-        if c:
-            ib.cancelMktData(c)                                     # IBKR allows ~100 market data lines
-    ok = [t for t in ts if t.modelGreeks and t.bid > 0 and t.ask > 0 and t.ask - t.bid <= 0.10 * (t.bid + t.ask) / 2 + 0.05
-          and abs(abs(t.modelGreeks.delta) - delta) <= 0.1]
-    return min(ok, key=lambda t: abs(abs(t.modelGreeks.delta) - delta)) if ok else None
+    ok = []
+    for exp in [e for e in ch.expirations if abs(days(e) - DTE) == best]:   # one expiry at a time: ~100 market data lines
+        cs = ib.qualifyContracts(*[Option(TK, exp, k, right, "SMART", tradingClass=TK) for k in ch.strikes if lo * spot <= k <= hi * spot])
+        ts = [ib.reqMktData(c) for c in cs if c]
+        ib.sleep(5)
+        for c in cs:
+            if c:
+                ib.cancelMktData(c)
+        g = [t for t in ts if t.modelGreeks and t.bid > 0 and t.ask > 0 and t.ask - t.bid <= 0.10 * (t.bid + t.ask) / 2 + 0.05
+             and abs(abs(t.modelGreeks.delta) - delta) <= 0.1]
+        if g:
+            ok.append(min(g, key=lambda t: abs(abs(t.modelGreeks.delta) - delta)))
+    return min(ok, key=lambda t: (t.ask - t.bid) / (t.ask + t.bid)) if ok else None
 
 
 def draft(ib, args, action, n, t, why):
