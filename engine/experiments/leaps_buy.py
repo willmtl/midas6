@@ -49,8 +49,8 @@ def trades(tk, dd, delta, exit_dte, tp):
     return out
 
 
-def portfolio_long(tr, slots, sess, lev):
-    """Equity curve from per-name calls taken in date order when a slot is free."""
+def portfolio_long(tr, slots, sess, lev, frac=None):
+    """Equity curve from per-name calls taken in date order when a slot is free; `frac`: premium = frac x equity."""
     by_entry = {}
     for t in tr:
         by_entry.setdefault(t["entry"], []).append(t)
@@ -60,7 +60,7 @@ def portfolio_long(tr, slots, sess, lev):
         open_ = [t for t in open_ if t["exit"] >= d]
         for t in by_entry.get(d, []):
             if len(open_) < slots:
-                slot = (eq[max(eq)] if eq else cash) / slots
+                slot = (eq[max(eq)] if eq else cash) * (frac or 1 / slots)
                 t["n"] = min(lev * slot / t["spot"], slot / t["cost"]) / 100  # shortcut: fractional contracts
                 cash -= t["n"] * 100 * t["cost"]
                 open_.append(t)
@@ -80,9 +80,9 @@ if __name__ == "__main__":
         for delta in (0.50, 0.70, 0.80):
             for exit_dte, tp in ((60, 0.0),):                    # tp +100% hurt CAGR on top-10
                 tr = [t for tk in names for t in trades(tk, dd, delta, exit_dte, tp)]
-                for slots, lev in ((5, 1), (10, 1), (10, 2)):
-                    e = portfolio_long([dict(t) for t in tr], slots, sess, lev)
-                    res[f"dd{dd:.0%} d{delta} tp{tp} slots{slots} lev{lev}"] = stats(e) | dict(
+                for slots, lev, frac in ((5, 1, None), (10, 1, None), (10, 2, None), (3, np.inf, 0.3)):   # 30% of equity in premium, max 3
+                    e = portfolio_long([dict(t) for t in tr], slots, sess, lev, frac)
+                    res[f"dd{dd:.0%} d{delta} tp{tp} slots{slots} " + (f"prem{frac:.0%}" if frac else f"lev{lev}")] = stats(e) | dict(
                         trades=len(tr), win=np.mean([t["val"].iloc[-1] > t["cost"] for t in tr]),
                         avg_ret=np.mean([t["val"].iloc[-1] / t["cost"] - 1 for t in tr]),
                         cost_pct=np.mean([t["cost"] / t["spot"] for t in tr]), miss=np.mean([t["miss"] for t in tr]))

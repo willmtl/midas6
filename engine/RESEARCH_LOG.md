@@ -262,3 +262,9 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+LEAPS calls sized by premium: 30% of equity per call, one per stock, max 3 open (`leaps_buy`, `prem30%` rows; same
+trades as above). 0.50 delta: top-10 dd30% 80.6% CAGR / Sharpe 1.09 / DD -93%; top-20 dd40% 55.3% / 0.92 / -86%,
+dd50% 34.0% / 0.76 / -84%, dd60% 37.0% / 0.97 / -52% (3 trades), dd70% 31.0% / 1.11 / -23% (2 trades); top-10 dd10%
+13.8% / -99%, dd20% DD ~-90%. Verdict: returns scale with premium but the 2022 calls going to ~0 cost 85-93% of
+equity; not investable at 30%. CAGR is path luck from a few 2023 rebounds.
