@@ -4966,7 +4966,8 @@ def build():
         # conv6x DROPPED (tail-leverage, user 2026-09-14) -> default conv4x. See [[additive-lever-sprint]].
         # FLAGSHIP since 2026-12-13 = core minus serial issuers (max_dil=0.30): +13,320%, Sharpe 1.55, DD -25.6% vs
         # adaptive +8,860% / 1.26 once its si_days gate saw real short interest. Keep in sync with _cfgkw["flagship"].
-        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30)
+        # + skip RSI(14) > 70 at formation (2026-12-13, user): +20,507%, Sharpe 1.68, both halves better; fragile below 70.
+        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70))
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
@@ -5008,7 +5009,8 @@ def build():
         # CONFIG-parameterized trace so each setup gets its own full doc (subtabs -> per-config trades).
         # FLAGSHIP default = ADAPTIVE: raw-value core + 12-month regime switch. Best risk-adjusted (28447%).
         _cfgkw = {
-            "flagship": dict(max_dil=0.30),        # core minus serial issuers (share count +30%/12m): the deployed flagship
+            "flagship": dict(max_dil=0.30, rsi_band=(0, 70)),   # core minus serial issuers, skip RSI(14) > 70: the deployed flagship
+            "flagship_nrsi": dict(max_dil=0.30),   # flagship before the RSI skip (2026-12-13)
             "adaptive": dict(regime_switch="either", regime_signal="multi",
                              quality_gate="si_days", small_min=1e8, no_cash=True),   # gauntlet-validated stack
             "core": dict(),
