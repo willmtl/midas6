@@ -345,3 +345,19 @@ chosen after seeing the serial-diluter screen; not yet split-half tested.
 Plateau from 0.20 to 0.50: every cap beats core in both halves on return and Sharpe. 0.15 is too tight (cuts growth
 issuers too). Kept 0.30, the middle of the plateau, rather than the best cell. Adaptive does not benefit: max_dil 0.30
 gives +8,721% / 1.23 / -45.1% (vs +8,860% / 1.26 without), 0.15 gives +9,958% / 1.30; noise around a weaker base.
+
+## 2026-12-13 — Flagship rebalance timing: entry delay and semi-monthly (`backend/rebal_timing_score.py`)
+Daily-close rescoring of the flagship (core + max_dil 0.30) books, 2016-09 to 2026-12. Day +0 reproduces the engine (+12,770% vs +13,320%).
+
+| arm | total | Sharpe | DD | net 25 bps/side |
+|---|---|---|---|---|
+| monthly, trade day +0 | +12,770% | 1.55 | -32.2% | +7,699%, Sh 1.41 |
+| monthly, +1 | +13,362% | 1.53 | -36.1% | +8,058%, Sh 1.39 |
+| monthly, +2 | +9,034% | 1.45 | -41.1% | +5,435%, Sh 1.31 |
+| monthly, +3 | +6,869% | 1.36 | -40.9% | +4,123%, Sh 1.22 |
+| monthly, +5 | +7,494% | 1.37 | -39.7% | +4,502%, Sh 1.24 |
+| semi-monthly (month-end + 15th books), +0 | +3,689% | 1.18 | -42.8% | +1,550%, Sh 0.95 |
+
+- Trade the new book on the 1st trading day (2nd at latest); day +2 on gives up a third or more, mostly in H2 (+726% at +0 vs +266% at +5).
+- Semi-monthly is rejected: books formed on the 15th alone (MID_MONTH=1 trace) make only +933%; the signal is a month-end one.
+- Caveat: raw closes, daily moves < -65% / > +200% zeroed as splits.
