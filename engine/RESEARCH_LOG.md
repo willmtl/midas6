@@ -1350,3 +1350,21 @@ Year by year (%):
 - Still behind the wheel on risk. The drawdown is about 2x the wheel's -13.6. The split beats the wheel on CAGR in 2023-2025 (the 2023-24 mega-cap AI run), but loses in 2022 (-11 to -24 vs +8.5) and in 2026.
 - Fragile: parked top 2 vs top 3 differs by 11 pt CAGR, with about 30 entries in all. Not tested on a separate period.
 - Verdict: still parked, but now a real candidate. The 3-day window with the top 3 names is the version to keep. Next: walk-forward (fit on 2020-2023, test on 2024-2026); a 50/50 mix of it and the wheel (low correlation in 2022 and 2026).
+
+### 2026-12-13: walk-forward and mix with the QQQ wheel (end of one_dip.py)
+Walk-forward: all 70 variants in the script ranked by Sharpe on 2020-03 to 2023-12, then checked on 2024-01 to 2026-12. This is optimistic, because the variants were designed looking at the full period.
+- Rank correlation of Sharpe in vs out of sample: 0.66. The ordering mostly holds.
+- Top in-sample picks, out of sample (CAGR / Sharpe / max dd, OOS rank of 70): 3-day window 1 name 20% stop 34 / 0.93 / -43 (24); 3-day top 2 15% stop 28 / 1.03 / -25 (18); 3-day top 3 15% stop 33 / 1.31 / -27 (8); 3-day top 2 40 / 1.28 / -33 (11). Single-name variants fade out of sample; the split versions hold.
+- 3-day window top 3: in sample 33.4 / 1.23 / -29.6, out of sample 50.1 / 1.74 / -19.7. QQQ wheel: in 31.1 / 1.61 / -11.1, out 25.9 / 1.47 / -13.6.
+
+Mix (3-day window top 3 at 10 bps a side + the QQQ wheel; weights reset daily). Daily return correlation with the wheel: 0.50.
+| mix (strategy / wheel) | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 | 2026 |
+|---|---|---|---|---|---|---|
+| 0 / 100 (wheel) | 28.46 | 1.54 | -13.59 | 25.9 / 1.47 / -13.6 | 8.5 | 31.0 |
+| **30 / 70** | **32.20** | **1.70** | **-13.26** | 33.0 / 1.79 / -13.3 | -2.2 | 22.3 |
+| 50 / 50 | 34.41 | 1.67 | -14.47 | 37.6 / 1.84 / -13.1 | -9.1 | 16.6 |
+| 70 / 30 | 36.37 | 1.58 | -20.16 | 42.1 / 1.81 / -15.6 | -15.6 | 11.0 |
+
+- 30 / 70 beats the wheel alone on all three numbers, in sample and out of sample. 50 / 50 gives +6 pt CAGR for about 1 pt more drawdown.
+- Shortcuts: the weights reset every day (no drift, no rebalancing cost), and the wheel is scaled linearly. With 70% of $300k the wheel still trades whole QQQ contracts, so a real run needs `wheel(cap=0.7 * CAP)`.
+- Verdict: best result so far. Candidate: 30 / 70 or 50 / 50, 3-day window top 3 + the QQQ wheel. Before adopting: rerun with the real split capital and a monthly rebalance, and paper-trade the strategy's live picks alongside the wheel.

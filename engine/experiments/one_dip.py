@@ -182,3 +182,18 @@ open('engine/reports/one_dip.html', 'w').write(page)
 print('wrote engine/reports/one_dip.html; hold', hold)
 for k in (PK + ', top 2 names', PK + ', top 3 names', '3-day window -> parked exit, top 2 names', '3-day window -> parked exit, top 3 names', 'QQQ wheel + T-bills (options strategy)'):   # year by year: is the split's gain spread out or one year?
     print(k[:60], yr(EV[k]).round(1).to_dict())
+# walk-forward: pick on 2020-03..2023 by Sharpe among every variant above, then see 2024..now (the variants were designed on the full period, so this is optimistic)
+IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+WF = pd.DataFrame({k: {**{f'is {m}': stats(v[IS])[m] for m in ('cagr', 'sharpe', 'max_dd')}, **{f'oos {m}': stats(v[OOS])[m] for m in ('cagr', 'sharpe', 'max_dd')}}
+                   for k, v in EV.items() if not k.startswith('QQQ')}).T.sort_values('is sharpe', ascending=False)
+WF['oos rank'] = WF['oos sharpe'].rank(ascending=False).astype(int)
+print('walk-forward, top 8 by in-sample Sharpe of', len(WF)); print(WF.head(8).round(2).to_string())
+print('rank corr in vs out of sample', round(WF['is sharpe'].rank().corr(WF['oos sharpe'].rank()), 2))
+for k in ('QQQ wheel + T-bills (options strategy)', '3-day window -> parked exit, top 3 names'):
+    print(k[:45], 'is', {m: round(stats(EV[k][IS])[m], 3) for m in ('cagr', 'sharpe', 'max_dd')}, 'oos', {m: round(stats(EV[k][OOS])[m], 3) for m in ('cagr', 'sharpe', 'max_dd')})
+# mix with the wheel. shortcut: weights reset daily (no drift, no rebalance cost)
+rw, rx = e.pct_change().fillna(0), EV['3-day window -> parked exit, top 3 names @ 10 bps a side'].pct_change().fillna(0)
+print('daily return corr wheel vs 3-day top 3', round(rw.corr(rx), 2))
+for w in (0.3, 0.5, 0.7):
+    m = CAP * (1 + (1 - w) * rw + w * rx).cumprod(); s_ = stats(m)
+    print(f'mix {w:.0%} 3-day top 3 (10 bps) / {1 - w:.0%} wheel', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}", 'oos', {k_: round(v_, 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, yr(m).round(1).to_dict())
