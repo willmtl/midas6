@@ -2195,3 +2195,17 @@ engine/experiments/wheel_rsi.py. RSI(14) on QQQ adj close: < 30 on 1.3% of days,
 - Unchanged (identical to the wheel): put delta 0.30 / 1.5x cash at RSI < 30 (too rare when a put is due), call delta 0.30 at RSI > 60 or > 70 (shares rarely held when overbought).
 - Overbought -> smaller put: +0.8..1.1 pt CAGR, nearly all in-sample; OOS +0.07..+0.49. Oversold -> bigger put hurts (buys falling knives). 1.5x size when RSI < 40 = more size, lower Sharpe (same as the margin result).
 - Most robust: put delta 0.10 when RSI > 60 (better in both halves, dd -9.35). Small; candidate only, not adopted.
+
+### Final wheel settings on TQQQ vs QQQ on margin (2026-12-13): TQQQ refuted again
+engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the final wheel: down+intra calls, 0.20d 7DTE puts, 0.50 calls, earnings skip). Columns all | IS <=2023 | OOS 2024+.
+| | all | IS | OOS | 2022 |
+|---|---|---|---|---|
+| QQQ final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 | +26.6 |
+| TQQQ | 27.88 / 0.75 / -52.29 | 3.54 / 0.33 / -52.29 | 68.97 / 1.33 / -43.97 | -32.0 |
+| TQQQ, put delta 0.10 | 30.82 / 0.85 / -45.40 | 22.48 / 0.70 / -45.40 | 42.60 / 1.03 / -30.68 | +45.9 |
+| QQQ on 1.5x margin | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 | +41.7 |
+| QQQ on 2x margin | 62.44 / 1.75 / -21.81 | 68.09 / 1.86 / -17.85 | 57.10 / 1.64 / -21.81 | +58.0 |
+| QQQ buy-hold | 17.40 / 0.76 / -35.62 | | | -33.1 |
+| TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
+- TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2023-26 bull only.
+- If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
