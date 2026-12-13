@@ -1,204 +1,112 @@
+#!/usr/bin/env python3
+"""PRE-EARNINGS DRIFT, full universe (user: "do all 3" after cc_earnings_study found +1.23pp vs SPY on the top 20).
+Every US report in EODHD's earnings calendar 2010+ (delisted names included: the calendar is as-of, prices are every
+Candle ticker): buy at close t-21, sell at close t-1 (t = first session on/after the report date), minus SPY.
+Control = the 20 sessions before that (t-41 -> t-21), same names: drift must beat the name's own normal excess.
+Combo: the name sits in a sector the P/E bottom scan flagged (bottom at the last month-end before entry, or in the
+6 months before) -- rosters from sector_pe_bottom_scan (its members json + csv).
+Filters: close >= $5 and 20d median dollar volume >= $1M at entry; returns capped to [-90%, +200%] (bad prints).
+t-stats on monthly means (events cluster in earnings season).
+Run:  deck-stack exec celery-worker -- env DATA_DIR=/app/.scan python -u /app/earnings_drift_study.py
 """
-Earnings PEAD under-/over-reaction (drift) study.
-
-For each earnings event we measure:
-  - reaction R  : the actual oriented return over the announcement window
-                  (close before -> close after), oriented by the sign of the EPS surprise
-                  (a beat "should" push price up, a miss down).
-  - expected E  : the TYPICAL oriented reaction for a peer event -- same
-                  (surprise-magnitude bucket x mcap bucket x beta bucket) -- built
-                  POINT-IN-TIME from PRIOR events only (expanding baseline, no lookahead).
-                  mcap & beta are measured as of the event date.
-  - residual    : R - E.
-                    residual < 0  -> UNDER-reaction (moved less than peers) -> hypothesis: more drift to come.
-                    residual > 0  -> OVER-reaction  (moved more)            -> hypothesis: fade / reversion.
-  - forward drift: oriented return from the post-announcement close over the next
-                   +21 / +42 / +63 trading days -- where any under-reaction plays out.
-
-We then check whether the UNDER-reaction cohort earns higher forward drift than the
-OVER-reaction cohort (win rate + disaster rate = fraction of drifts < -20%).
-
-Run:  docker compose exec -T backend python -u earnings_drift_study.py
-"""
-import django, os, datetime as dt
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings"); django.setup()
+import os, sys, json, time
+sys.path.insert(0, "/app")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+import django; django.setup()
 import numpy as np, pandas as pd
-from collections import defaultdict
-from seq_fundamental_study import build_universe, load_candles, load_financial_reports
-from core.models import EarningsEvent
+from api.tasks import _eodhd_get
+from core.models import Candle
 
-DRIFTS = [21, 42, 63]
-BETA_WIN = 60
-MIN_PRIOR = 20          # min prior peer events required to trust a baseline bucket
-MIN_PRICE = 3.0
-MIN_ABS_SURPRISE = 0.5  # ignore ~zero surprises (no directional information), in %
+DATA = os.environ.get("DATA_DIR", "/app/.data")
+LEAD = 20
 
-def mcap_bucket(m):
-    if m is None or not np.isfinite(m): return "unk"
-    if m < 500e6:  return "micro"
-    if m < 2e9:    return "small"
-    if m < 10e9:   return "mid"
-    return "large"
 
-def beta_bucket(b):
-    if b is None or not np.isfinite(b): return "unk"
-    if b < 0.8:  return "lobeta"
-    if b <= 1.2: return "midbeta"
-    return "hibeta"
+def calendar():
+    """{month: [(tk, report)]} cached per month; a failed month (429) is retried, never cached empty."""
+    fp = f"{DATA}/earnings_calendar.json"
+    cal = json.load(open(fp)) if os.path.exists(fp) else {}
+    for m in pd.date_range("2010-01-01", "2026-11-30", freq="MS"):
+        k = str(m.date())[:7]
+        for i in range(6):
+            if k in cal:
+                break
+            d = _eodhd_get("calendar/earnings", **{"from": str(m.date()), "to": str((m + pd.offsets.MonthEnd()).date())})
+            if d is None:                                # _eodhd_get swallows 429 into None: back off
+                time.sleep(10 * (i + 1))
+                continue
+            cal[k] = sorted({(e["code"][:-3], e["report_date"]) for e in d.get("earnings", [])
+                             if e["code"].endswith(".US") and e.get("actual") is not None})
+            json.dump(cal, open(fp, "w"))
+            print(k, len(cal[k]), flush=True)
+        if k not in cal:
+            sys.exit(f"calendar {k} still failing")
+    return pd.DataFrame([e for v in cal.values() for e in v], columns=["tk", "report"])
 
-def surp_bucket(s):          # s = signed surprise %, bucket on magnitude
-    a = abs(s)
-    if a < 5:   return "s0"
-    if a < 15:  return "s1"
-    if a < 50:  return "s2"
-    return "s3"
+
+def tstat(s, months):
+    m = s.groupby(months).mean()
+    return f"{100*s.mean():+6.2f}%  med {100*s.median():+5.2f}  win {100*(s>0).mean():3.0f}%  t={m.mean()/(m.std()/np.sqrt(len(m))):5.1f}  n={len(s)}"
+
 
 def main():
-    tks = build_universe()
-    print("loading candles + SPY ...", flush=True)
-    cds = load_candles(tks + ["SPY"])
-    spy = cds.get("SPY")
-    if spy is None or not len(spy):
-        print("no SPY candles"); return
-    spy_ret = spy["Close"].pct_change()
-    print("loading financial reports (PIT shares) ...", flush=True)
-    reports = load_financial_reports(tks)
+    ev = calendar()
+    spy = pd.Series(dict(Candle.objects.filter(ticker="SPY", interval="1d", date__gte="2009-06-01").values_list("date", "close"))).sort_index()
+    sess = pd.to_datetime(spy.index)
+    have = set(Candle.objects.filter(interval="1d").values_list("ticker", flat=True).distinct())
+    ev = ev[ev.tk.isin(have) & (ev.report >= "2010-03-01")]
+    ev["t"] = sess.searchsorted(pd.to_datetime(ev.report))
+    ev = ev[(ev.t - 1 - 2 * LEAD >= 0) & (ev.t < len(sess))]
+    print(f"events {len(ev)}  names {ev.tk.nunique()}  (candle tickers {len(have)})", flush=True)
+    s = spy.to_numpy(float)
+    rows, tks = [], sorted(ev.tk.unique())
+    for n in range(0, len(tks), 300):
+        batch = tks[n:n + 300]
+        px = pd.DataFrame.from_records(list(Candle.objects.filter(ticker__in=batch, interval="1d", date__gte="2009-06-01")
+                                            .values_list("ticker", "date", "close", "volume")), columns=["tk", "date", "c", "v"])
+        px["date"] = pd.to_datetime(px.date)
+        for tk, g in px.groupby("tk"):
+            g = g.drop_duplicates("date").set_index("date").reindex(sess)
+            c, dv = g.c.to_numpy(float), (g.c * g.v).rolling(20, min_periods=15).median().to_numpy(float)
+            for t in ev.t[ev.tk == tk].to_numpy():
+                e, t1, b = t - 1 - LEAD, t - 1, t - 1 - 2 * LEAD
+                if not (c[e] >= 5 and dv[e] >= 1e6 and c[t1] > 0 and c[b] > 0):
+                    continue
+                rows.append((tk, sess[e], min(max(c[t1] / c[e] - 1, -0.9), 2) - (s[t1] / s[e] - 1),
+                             min(max(c[e] / c[b] - 1, -0.9), 2) - (s[e] / s[b] - 1), dv[e]))
+        print(n, len(rows), flush=True)
+    df = pd.DataFrame(rows, columns=["tk", "entry", "drift", "ctrl", "dv"])
+    df["month"], df["yr"] = df.entry.dt.to_period("M"), df.entry.dt.year
 
-    # pull earnings events once, grouped by ticker
-    ev_by_tk = defaultdict(list)
-    for e in EarningsEvent.objects.filter(eps_surprise_pct__isnull=False).values(
-            "ticker", "report_date", "eps_surprise_pct", "before_after"):
-        ev_by_tk[e["ticker"]].append(e)
+    members = json.load(open(f"{DATA}/sector_pe_bottom_members.json"))
+    sec_of = {}
+    for sec, tks_ in members.items():
+        for tk in tks_:
+            sec_of.setdefault(tk, []).append(sec)
+    bt = pd.read_csv(f"{DATA}/sector_pe_bottom_scan.csv", usecols=["month", "sector", "bottom"], parse_dates=["month"])
+    bot = bt.pivot_table(index="month", columns="sector", values="bottom", aggfunc="max").fillna(False).astype(bool).sort_index()
+    bot6 = bot.rolling(6, min_periods=1).max().astype(bool)
+    me = bot.index.searchsorted(df.entry) - 1                     # last month-end strictly before entry
+    def flag(tab):
+        return [i >= 0 and any(tab.iat[i, tab.columns.get_loc(sc)] for sc in sec_of.get(tk, []) if sc in tab.columns)
+                for tk, i in zip(df.tk, me)]
+    df["roster"] = [tk in sec_of for tk in df.tk]
+    df["bot"], df["bot6"] = flag(bot), flag(bot6)
 
-    events = []   # dict per usable event, collected across all tickers, then sorted by react date
-    for tk, df in cds.items():
-        if tk == "SPY" or df is None or len(df) < BETA_WIN + max(DRIFTS) + 5:
-            continue
-        evs = ev_by_tk.get(tk)
-        if not evs:
-            continue
-        idx = df.index
-        close = df["Close"].values
-        n = len(close)
-        # market close aligned to this ticker's trading days (for abnormal/market-adjusted returns)
-        mkt = spy["Close"].reindex(idx).ffill().values
-        # rolling beta vs SPY (aligned daily returns)
-        r = df["Close"].pct_change()
-        both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
-        cov = both["s"].rolling(BETA_WIN).cov(both["m"])
-        var = both["m"].rolling(BETA_WIN).var()
-        beta = (cov / var).values
-        # PIT shares
-        rep = reports.get(tk)
-        if rep is not None and len(rep):
-            r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
-            pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()) if len(r2) else None
-            sh = r2["shares_outstanding"].to_numpy(float) if len(r2) else None
-        else:
-            pdd, sh = None, None
+    print("\n== pre-earnings drift t-21 -> t-1 minus SPY (control = t-41 -> t-21, same names) ==")
+    print(f"all          drift {tstat(df.drift, df.month)}")
+    print(f"             ctrl  {tstat(df.ctrl, df.month)}")
+    print(f"             diff  {tstat(df.drift - df.ctrl, df.month)}")
+    df["size"] = df.groupby("yr").dv.transform(lambda x: pd.qcut(x.rank(method="first"), 3, labels=["small", "mid", "large"]))
+    for sz, g in df.groupby("size", observed=True):
+        print(f"{sz:12s} drift {tstat(g.drift, g.month)}   ctrl {100*g.ctrl.mean():+5.2f}")
+    print("\nby year: drift / ctrl (mean %), n")
+    print(df.groupby("yr").agg(drift=("drift", lambda x: round(100 * x.mean(), 2)), ctrl=("ctrl", lambda x: round(100 * x.mean(), 2)),
+                               n=("drift", "size")).T.to_string())
+    print("\n== combo: name in a P/E-bottom sector ==")
+    for name, g in (("in a scan roster", df[df.roster]), ("roster, no bottom", df[df.roster & ~df.bot6]),
+                    ("bottom now", df[df.bot]), ("bottom within 6m", df[df.bot6])):
+        print(f"{name:18s} drift {tstat(g.drift, g.month)}   ctrl {100*g.ctrl.mean():+5.2f}")
 
-        for e in evs:
-            s = e["eps_surprise_pct"]
-            if s is None or abs(s) < MIN_ABS_SURPRISE:
-                continue
-            rd = pd.Timestamp(e["report_date"])
-            pos = int(idx.searchsorted(rd))          # first trading idx >= report_date
-            # Only an explicit "Before" (BMO) report reprices on the report day itself. "After" AND
-            # unknown/empty before_after (~19% of rows) map to the NEXT session — defaulting unknown
-            # to BMO measured close[pos-1]->close[pos], a window that ENDS before an after-close
-            # report existed (a lookahead that inflated apparent PEAD drift).
-            after = "Before" not in (e["before_after"] or "")
-            if after:
-                rfrom, rto = pos, pos + 1             # after close / unknown -> next day reprices
-            else:
-                rfrom, rto = pos - 1, pos             # before open (BMO) -> report day reprices
-            if rfrom < BETA_WIN or rto >= n or rto + max(DRIFTS) >= n:
-                continue
-            if close[rto] < MIN_PRICE or close[rfrom] <= 0 or mkt[rfrom] <= 0 or mkt[rto] <= 0:
-                continue
-            d = np.sign(s)                            # beat=+1 miss=-1
-            b = beta[rfrom]
-            bc = b if np.isfinite(b) else 1.0
-            bc = min(max(bc, 0.0), 3.0)               # clip beta to a sane range
-            # oriented ABNORMAL reaction = dir * (stock return - beta * market return)
-            react_mkt = mkt[rto] / mkt[rfrom] - 1.0
-            R = ((close[rto] / close[rfrom] - 1.0) - bc * react_mkt) * d
-            if not np.isfinite(R):
-                continue
-            m = (sh[max(0, int(pdd.searchsorted(rd, "right")) - 1)] * close[rto]
-                 if (pdd is not None and len(pdd)) else None)
-            drift = {}
-            ok = True
-            for k in DRIFTS:
-                dm = mkt[rto + k] / mkt[rto] - 1.0
-                fd = ((close[rto + k] / close[rto] - 1.0) - bc * dm) * d   # oriented abnormal drift
-                if not np.isfinite(fd):
-                    ok = False; break
-                drift[k] = fd * 100
-            if not ok:
-                continue
-            events.append(dict(
-                tk=tk, react=idx[rto], R=R,
-                sb=surp_bucket(s), mb=mcap_bucket(m), bb=beta_bucket(b),
-                dir=int(d), drift=drift))
-
-    print("usable events:", len(events), flush=True)
-    if len(events) < 200:
-        print("too few events"); return
-
-    # POINT-IN-TIME expanding peer baseline of oriented reaction R
-    events.sort(key=lambda x: x["react"])
-    running = defaultdict(list)   # bucket-key -> list of prior oriented R
-    def baseline(ev):
-        # finest bucket with enough prior history, falling back to coarser
-        for key in ((ev["sb"], ev["mb"], ev["bb"]), (ev["sb"], ev["mb"]), (ev["sb"],), ("ALL",)):
-            hist = running[key]
-            if len(hist) >= MIN_PRIOR:
-                return float(np.median(hist)), key
-        return None, None
-    for ev in events:
-        E, key = baseline(ev)
-        ev["E"] = E
-        ev["resid"] = (ev["R"] - E) if E is not None else None
-        # update running buckets AFTER computing (so baseline uses only prior events)
-        for k in ((ev["sb"], ev["mb"], ev["bb"]), (ev["sb"], ev["mb"]), (ev["sb"],), ("ALL",)):
-            running[k].append(ev["R"])
-
-    scored = [e for e in events if e["resid"] is not None]
-    print("events with a PIT baseline:", len(scored), flush=True)
-
-    def report(sub, label):
-        if len(sub) < 60:
-            print("  %-26s n=%d (too few)" % (label, len(sub))); return
-        resids = np.array([e["resid"] for e in sub])
-        lo, hi = np.quantile(resids, [1/3, 2/3])
-        cohorts = [
-            ("UNDER (resid<=%.3f)" % lo, [e for e in sub if e["resid"] <= lo]),
-            ("MID",                       [e for e in sub if lo < e["resid"] < hi]),
-            ("OVER  (resid>=%.3f)" % hi,  [e for e in sub if e["resid"] >= hi]),
-        ]
-        print("  %s (n=%d)" % (label, len(sub)))
-        for nm, g in cohorts:
-            if len(g) < 20:
-                print("      %-22s n=%d (thin)" % (nm, len(g))); continue
-            cells = []
-            for k in DRIFTS:
-                a = np.array([e["drift"][k] for e in g])
-                cells.append("+%dd med=%+5.1f%% win=%2d%% dis=%2d%%" % (
-                    k, np.median(a), round((a > 0).mean()*100), round((a < -20).mean()*100)))
-            print("      %-22s n=%-5d %s" % (nm, len(g), " | ".join(cells)))
-
-    print("\n=== ALL events by reaction residual (UNDER = under-reacted = hypothesis: more drift) ===")
-    report(scored, "ALL")
-    print("\n=== BEATS only (surprise > 0) ===")
-    report([e for e in scored if e["dir"] > 0], "beats")
-    print("\n=== MISSES only (surprise < 0) ===")
-    report([e for e in scored if e["dir"] < 0], "misses")
-    for mb in ("micro", "small", "mid", "large"):
-        sub = [e for e in scored if e["mb"] == mb]
-        if len(sub) >= 120:
-            print("\n=== mcap=%s ===" % mb)
-            report(sub, "mcap=%s" % mb)
 
 if __name__ == "__main__":
     main()
