@@ -2297,3 +2297,22 @@ Selling at the open is worse than at the close (likely, not measured: QQQ drifts
 risk for less premium given up; on down opens the rebound helps the close sale too). Gap-only morning sales are too rare
 to matter. Hedges cost about 1-2 CAGR points; the 1% / 2% version trims max DD by one point, the rare-trigger ones gain
 0.01-0.02 Sharpe on 7-9 events with a deeper DD: noise. Nothing beats close-only trading; no pre-market actions.
+
+## Pre-market actions: sensitivity to the IV at the open (2026-12-13)
+
+The morning prices above are Black-Scholes with the contract's IV at that day's close; the IV at the open is the one
+unknown input. `engine/live/morning.py` now re-runs with that IV x 0.8 and x 1.2 (fill mid):
+
+| variant | IV x 0.8 | IV x 1.0 | IV x 1.2 |
+|---|---|---|---|
+| none (final wheel) | | 32.66 / 1.84 / -10.78 | |
+| morning sale, every day | 25.95 / 1.49 / -16.51 | 29.85 / 1.68 / -13.75 | **34.59 / 1.89 / -12.98** |
+| morning sale, gap >= 1% | 31.84 / 1.80 / -10.80 | 32.52 / 1.83 / -10.77 | 33.09 / 1.86 / -10.80 |
+| hedge, gap >= 1%, 2% below | 32.24 / **1.88 / -8.98** | 30.96 / 1.80 / -9.75 | 29.36 / 1.71 / -11.54 |
+| hedge, gap >= 3%, 2% below | 32.68 / 1.90 / -11.75 | 32.18 / 1.86 / -12.24 | 31.72 / 1.82 / -12.72 |
+| gap buyback, gap >= 2% | 18.99 / 1.57 / -17.37 | 17.56 / 1.46 / -17.55 | 15.96 / 1.32 / -18.32 |
+
+(CAGR % / Sharpe / max DD %.) The gap buyback loses under every IV: rejected for good. The morning sale and the hedge
+flip with the IV assumption: selling every morning wins if the open's IV is about 20% above the close's (morning IV is
+often higher than the close's, before the intraday decay, but not measured here), the 1% hedge wins if it is 20% below.
+Undecided without real intraday option quotes; the close stays the rule until they are checked.

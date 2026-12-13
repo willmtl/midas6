@@ -21,7 +21,7 @@ HEDGE_CODE = '''
             w = w[(w.expiration == short["expiration"]) & (w.strike < short["strike"])] if w is not None else []
             if len(w):
                 w = w.iloc[(w.strike - (short["strike"] - HEDGE[1] * O[d])).abs().argmin()]
-                cash -= (vol.bs_price(O[d], w.strike, w["T"] + T_OPEN, w.iv, "P", bt.rate[d]) + (1 - 2 * HEDGE[2]) * (w.ask - w.bid)) * 100 * short["n"]
+                cash -= (vol.bs_price(O[d], w.strike, w["T"] + T_OPEN, w.iv * IVM, "P", bt.rate[d]) + (1 - 2 * HEDGE[2]) * (w.ask - w.bid)) * 100 * short["n"]
                 long = dict(strike=w.strike, n=short["n"], exp_s=short["exp_s"]); log.append((d, "hedge"))
 '''
 SELL_AT = '                if row is not None:\n'
@@ -30,7 +30,7 @@ MORN_CODE = '''                mpx = None
                     row, mpx = morning(t, bt, f, row, dl)
 '''
 CREDIT = "cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n"
-src = G.src.replace(G.ANCHOR, HEDGE_CODE.strip("\n") + "\n" + G.ANCHOR).replace(SELL_AT, MORN_CODE + SELL_AT) \
+src = G.src.replace(G.ANCHOR, G.GAP_CODE.strip("\n") + "\n" + HEDGE_CODE.strip("\n") + "\n" + G.ANCHOR).replace(SELL_AT, MORN_CODE + SELL_AT) \
     .replace(CREDIT, "cash += (mpx if mpx is not None else row.bid + fill * (row.ask - row.bid)) * 100 * n")
 assert src.count("HEDGE[0]") == 1 and src.count("morning(") == 1 and src.count("mpx if") == 1
 exec(src, WH.__dict__)
@@ -41,7 +41,7 @@ def morning(t, bt, f, row, dl):
     s = t.surface(f, "P", bt.rate[f]); s = s[s.expiration == row.expiration]
     dt = abs(vol.bs_delta(WH.O[f], s.strike, s["T"] + T_OPEN, s.iv, "P", bt.rate[f]))
     r = s.iloc[abs(dt - dl).argmin()]
-    return r, vol.bs_price(WH.O[f], r.strike, r["T"] + T_OPEN, r.iv, "P", bt.rate[f]) - (1 - 2 * WH.MORN[1]) * (r.ask - r.bid)
+    return r, vol.bs_price(WH.O[f], r.strike, r["T"] + T_OPEN, r.iv * WH.IVM, "P", bt.rate[f]) - (1 - 2 * WH.MORN[1]) * (r.ask - r.bid)
 
 
 def main():
@@ -50,12 +50,12 @@ def main():
     WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     blk = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
     call = WH.rules(bt, "QQQ")["down+intra"]
-    runs = [(None, None)] + [((g, f), None) for g in (-1, 0.0, 0.005, 0.01, 0.02) for f in (0.5, 0.0)] + \
-           [(None, (g, off, 0.5)) for g in (0.01, 0.02, 0.03) for off in (0.02, 0.05)]
-    for WH.MORN, WH.HEDGE in runs:
+    runs = [(None, None, None, 1.0)] + [(m, h, g, ivm) for ivm in (0.8, 1.0, 1.2) for m, h, g in
+            (((-1, 0.5), None, None), ((0.01, 0.5), None, None), (None, (0.01, 0.02, 0.5), None), (None, (0.03, 0.02, 0.5), None), (None, None, (0.02, False, 0.5)))]
+    for WH.MORN, WH.HEDGE, WH.GAP, WH.IVM in runs:
         e, log = WH.wheel(bt, "QQQ", call, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=1e6, puts=~blk, fill=0.5)
         s = WH.stats(e)
-        print("morning", WH.MORN, "hedge", WH.HEDGE, f"hedges {sum(x[1] == 'hedge' for x in log)}",
+        print("iv x", WH.IVM, "morning", WH.MORN, "hedge", WH.HEDGE, "gap", WH.GAP, f"hedges {sum(x[1] == 'hedge' for x in log)}",
               " ".join(f"{k} {v * (1 if k == 'sharpe' else 100):.2f}" for k, v in s.items()), flush=True)
 
 

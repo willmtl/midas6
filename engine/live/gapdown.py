@@ -21,18 +21,19 @@ GAP_CODE = '''
         if GAP and short and short["right"] == "P" and i and d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - GAP[0]) and (not GAP[1] or O[d] < short["spot"]):
             q0, q1 = quote(t, bt, sess[i - 1], short), quote(t, bt, d, short)
             if q0 is not None and q1 is not None:
-                mid = vol.bs_price(O[d], short["strike"], q1["T"] + 6.5 / 24 / 365.25, max(q0.iv, q1.iv), "P", bt.rate[d])
+                mid = vol.bs_price(O[d], short["strike"], q1["T"] + 6.5 / 24 / 365.25, max(q0.iv, q1.iv) * IVM, "P", bt.rate[d])
                 cash -= (mid + (1 - 2 * GAP[2]) * (q0.ask - q0.bid)) * 100 * short["n"]; short = None; xp = True; log.append((d, "gap"))
 '''
 ANCHOR = '        if long and d >= long["exp_s"]:'
 src = inspect.getsource(WH.wheel)
 assert src.count(ANCHOR) == 1
+IVM = 1.0  # IV multiplier at the open (sensitivity)
 exec(src.replace(ANCHOR, GAP_CODE.strip("\n") + "\n" + ANCHOR), WH.__dict__)   # wheel() with the gap branch, file untouched
 
 
 def main():
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
-    WH.vol, WH.O = vol, bt.t["QQQ"].bars["open"]
+    WH.IVM, WH.vol, WH.O = 1.0, vol, bt.t["QQQ"].bars["open"]
     WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     blk = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
     call = WH.rules(bt, "QQQ")["down+intra"]
