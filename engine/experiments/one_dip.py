@@ -26,14 +26,18 @@ O = pd.DataFrame({k: (1 - b.adj_close / b.adj_close.cummax()) * 100 for k, b in 
 D, C = pd.DataFrame(DD).reindex(sess).ffill(), pd.DataFrame({k: b.close for k, b in B.items()}).reindex(sess).ffill()
 R = pd.DataFrame({k: b.adj_close.pct_change() for k, b in B.items()}).reindex(sess).fillna(0)
 
-def run(N, X, P, cost=0.0):   # whole account in one top-10 name: enter on N, the highest P among them, exit on X (bool / score frames); cost per side as a fraction
-    cur, pos, trades = None, [], []
+def run(N, X, P, cost=0.0, stop=None):   # whole account in one top-10 name: enter on N, the highest P among them, exit on X (bool / score frames); cost per side as a fraction; stop: trailing stop off the close high since entry
+    cur, pos, trades, pk, out = None, [], [], 0, {}
     for i, d in enumerate(sess):
         was = cur
         if cur and X.at[d, cur]: cur = None
+        if cur and stop:
+            pk = max(pk, A.at[d, cur])
+            if A.at[d, cur] < pk * (1 - stop): out[cur], cur = i + 10, None   # stopped name barred for 10 sessions, else the entry window buys it straight back
         if not cur:
-            c = {k: P.at[d, k] for k in TOP.get(d, ()) if k in O and N.at[d, k]}
+            c = {k: P.at[d, k] for k in TOP.get(d, ()) if k in O and N.at[d, k] and out.get(k, 0) <= i}
             cur = max(c, key=c.get) if c else None
+            pk = A.at[d, cur] if cur else 0
         if cur != was:   # signal on the close, fill at the next session's close
             f = sess[min(i + 1, len(sess) - 1)]
             trades += [dict(tk=k, side=sd, date=f, px=C.at[f, k], off=O.at[d, k], dd=D.at[d, k]) for k, sd in ((was, 'sell'), (cur, 'buy')) if k]
@@ -75,7 +79,19 @@ for k in (3, 5, 10):   # green DD within k sessions of the cross: before (DD gre
 for f, m in (('ADX < 20', ADX < 20), ('ADX < 25', ADX < 25), ('ADX falling', ADX < ADX.shift(5))):   # ADX on the exit: also exit on a plain RSI cross down when the trend is weak
     V[f'parked entry -> red DD + RSI crosses down its MA, or RSI crosses down its MA + {f}'] = (G & up(RSI, RM), X0 | (dn(RSI, RM) & m), D)
     V[f'parked entry -> red DD + RSI crosses down its MA + {f}'] = (G & up(RSI, RM), X0 & m, D)
+W3 = 'RSI crossed up its MA in the last 3 days, still above, green DD -> parked exit'
+spy_up = pd.DataFrame({k: bt.regime.reindex(sess).isin(['bull', 'strong_bull', 'sideways']) for k in A})   # SPY above its EMA200
+for k in (3, 5):   # drawdown cuts on the k-day window entry
+    N_ = up(RSI, RM).astype(int).rolling(k).max().astype(bool) & (RSI > RM) & G
+    V[f'{k}-day window + SPY above EMA200 at entry -> parked exit'] = (N_ & spy_up, X0, D)
+    V[f'{k}-day window + SPY above EMA200 at entry -> parked exit, or SPY below EMA200'] = (N_ & spy_up, X0 | ~spy_up, D)
+    V[f'{k}-day window -> red DD alone'] = (N_, ~G, D)
 runs = {k: run(*v) for k, v in V.items()}
+for k in (3, 5):
+    for st in (0.10, 0.15, 0.20):
+        runs[f'{k}-day window -> parked exit, {st:.0%} trailing stop'] = run(*V[W3.replace('3 days', f'{k} days')], stop=st)
+E3, H3, _ = runs[W3]; dd3 = E3 / E3.cummax() - 1; lo = dd3.idxmin(); hi = E3[:lo].idxmax()   # where the -48.7% comes from
+print('3-day window max dd', f'{dd3.min():.1%}', hi.date(), '->', lo.date(), 'held:', H3[hi:lo].dropna().value_counts().to_dict(), 'T-bill days:', H3[hi:lo].isna().sum())
 for bps in (5, 10, 25):   # trading costs per side (commission + spread + slippage)
     runs[f'{PK} @ {bps} bps a side'] = run(*V[PK], bps / 1e4)
 # parked rule on the wheel's idle cash (not securing a put) instead of T-bills. shortcut: sleeve P&L is added, not fed back into the wheel's cash

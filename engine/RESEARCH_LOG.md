@@ -1313,3 +1313,18 @@ Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stay
 - Wheel idle-cash sleeve: -0.3 pt CAGR and a slightly lower Sharpe than T-bills. The cash not securing a put is small, and the sleeve sits in it when the wheel is already exposed. Shortcut: sleeve P&L is added on top of the wheel and not fed back into its cash.
 - Verdict: still parked. The QQQ wheel + T-bills stays the strategy.
 - Setup in a fresh worktree: FRED can time out from the backend container (seed engine/.cache/fred from CSVs). The script uses FRED DEXCAUS when the tv USDCAD cache is missing. The wheel needs the ThetaData chain cache (engine/.cache/chain_eod), because the API allows only one session at a time.
+
+### 2026-12-13: cutting the drawdown of the cross-in-the-last-k-days entry (CAGR / Sharpe / max dd)
+- Where the 3-day window's -48.7% comes from: 2026-05-14 to 2026-07-29, fully invested the whole time (MU 26 sessions, WMT 23, AVGO 3). It is a single-name loss inside a bull market, not a market crash.
+| variant | 3-day window | 5-day window |
+|---|---|---|
+| no cut | 40.57 / 1.10 / -48.71 | 31.42 / 0.92 / -48.71 |
+| SPY above EMA200 at entry | 23.95 / 0.80 / -48.71 | 12.01 / 0.51 / -41.90 |
+| same, plus exit when SPY falls below EMA200 | 11.26 / 0.49 / -54.09 | 12.56 / 0.53 / -39.10 |
+| exit on red DD alone | 19.67 / 0.68 / -45.64 | 19.04 / 0.66 / -50.96 |
+| 10% trailing stop (name barred 10 sessions) | 12.23 / 0.55 / -61.97 | 28.01 / 0.95 / -41.34 |
+| 15% trailing stop | 40.08 / 1.23 / -46.31 | 45.23 / 1.37 / -35.83 |
+| 20% trailing stop | 43.74 / 1.20 / -43.07 | 41.82 / 1.20 / -43.07 |
+- SPY trend gate: refuted. The loss happened with SPY above its EMA200, so the gate only removes good trades.
+- Trailing stop: 15-20% raises CAGR and Sharpe, but the drawdown stays at -36 to -46%, and 10% is much worse than 15%. Results jump around between nearby settings, so this is likely fitted to the few trades.
+- Conclusion: with the whole account in one stock, the drawdown is a single-stock drawdown, and exit rules don't fix that. Next lever: split across the top 2-3 qualifying names.
