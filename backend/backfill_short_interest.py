@@ -3,7 +3,7 @@
 Unlike Fundamental.short_pct_float (current snapshot only), this is DATED history -> point-in-time testable
 at each purchase. Per settlement date: short_interest (shares), avg_daily_volume, days_to_cover.
 
-One-time archive dump -> .data/short_interest.jsonl (one JSON line per (ticker, settlement_date)). Idempotent
+One-time archive dump -> .data/short_interest_polygon.jsonl (one JSON line per (ticker, settlement_date)). Idempotent
 per ticker (a ticker already present is skipped; --refresh re-pulls all).
 Run detached in the celery worker (Polygon egress):
   MSYS_NO_PATHCONV=1 docker exec rotation-celery-worker-1 sh -c \
@@ -17,7 +17,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from api.tasks import _polygon_paginate
 
-OUT = Path("/app/.data/short_interest.jsonl")
+OUT = Path("/app/.data/short_interest_polygon.jsonl")
 KEEP = ("settlement_date", "short_interest", "avg_daily_volume", "days_to_cover")
 
 
