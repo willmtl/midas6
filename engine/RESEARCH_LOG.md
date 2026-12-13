@@ -505,3 +505,10 @@ Downtrend known at formation, flagship next month (on vs off): SPY<SMA200 (19) +
 SPY<SMA50 (32) +5.8% vs +4.6%; SPY 1m<0 (38) +4.9% vs +4.9%; SPY >=10% off high (14) +7.0% vs +4.7%. Downtrends = rebound months (best ones).
 Cash when on: all worse (SMA200 Sharpe 1.31, 3m<0 1.38). Half when on: SMA50 Sharpe 1.75 DD -18% total +9,939%; 1m<0 1.74; vs base 1.68 / -25% / +20,507%.
 Only de-risking (cuts vol in months that earn as much), not an edge. No change.
+
+## 2026-12-13 — Exposure overlays on the flagship (monthly net, margin 6%/yr above 1x)
+Base +20,507% / Sharpe 1.68 / DD -25%. Half when SPY<SMA50: 1.75 / -18% / +9,939%. Half <SMA50 else 1.25x: 1.71 / -23% / +20,607%.
+Flagship vol targeting (6m/12m) and own-DD brake/add: none beat base Sharpe (own-DD add 1.65, DD -29%).
+Best: **half only when SPY < SMA50 but >= SMA200** (pullback in an uptrend; below SMA200 = rebound months, keep full): Sharpe 1.76, DD -18%, +18,890%, 16 months half.
+Grid fast 20–100 × slow 150/200/250: Sharpe 1.60–1.77; slow 200 best, 150/250 ≈ base (1.65–1.70). Half months earn +2.0% vs +5.4% (H1 +5.0%, H2 -0.7%).
+Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-SMA sensitive. Not adopted; offered to user.
