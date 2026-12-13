@@ -262,13 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-Borrow fees for de-SPAC / reverse-merger shorts (auditor_scan.py borrow, IBKR public short-stock file, snapshot
-2026-12-12; no fee history, so names at different ages since closing stand in for the hold). 36 shell exits in the last
-365 days: only 19 are in IBKR's file at all (the rest: not shortable there, or the EDGAR ticker is not the trading
-symbol). Of the 19: fee <= 5%/yr 4, 5-20% 7, 20-50% 5, > 50% 3 (CYAB 463%, XLAB 168%, AGXI 655%). Median fee by age:
-< 1 month 13.7%, 1-3 months 22.4%, 3-6 months 13.6%, 6-12 months 15.2% (no decay visible, n 3-9 per bucket). Mean fee
-skipping > 50% names: 16.2%. Book at 20%/yr fee: CAGR +25.1%, Sharpe 1.16 (previous entry), so fees alone do not kill
-it if > 50% names are skipped; availability does: about half the names cannot be shorted at IBKR, and some list only
-1,000-10,000 shares. Next: check the backtest on only names that are shortable (needs fee history: Ortex / S3 / IBKR
-daily snapshots collected from now on).
