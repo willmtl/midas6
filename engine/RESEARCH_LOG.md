@@ -269,3 +269,12 @@ YieldMax (TSLY NVDY CONY MSTY AMDY GOOY FBY PLTY...): up capture 68-89%, down ca
 of every fall; NVDY 33 vs 52%, PLTY 59 vs 97%, TSLY 6 vs 17%. Roundhill W (AAPW AMDW NVDW TSLW GOOW PLTW...): ~1.2x
 leveraged, up capture 105-157%, down capture 114-128%; beat the stock in most up months but trail overall except
 AMDW, NVDW. YieldBoost (AMYY HOYY TSYY SMYY): up capture -19 to 57%, worst of all (AMYY 18 vs 117%).
+
+Options on option-income ETFs (engine/experiments/income_etf_options.py, 2026-12-13): ThetaData chains 2023+, monthly
+~30 DTE ATM, hold to expiry, real bid/ask. 15 funds, 125 trades (chains thin: many months have no two-sided quote).
+Mean P&L per trade, % of fund price: long put -6.5% (16% wins), short put +1.2% (74%), short call -6.0%, synthetic
+short (short call at bid + long put at ask) -12.5%, at mid -8.1%. Synthetic short at mid = fund move + carry: carry
+-4.3%/month on average, -5 to -8% on YieldMax/Roundhill W, -0.2 to -0.5% on JEPI/JEPQ/QQQI/SPYI: the put-call
+parity prices the distributions in, so the decay is not free to short. Median call spread 70% of mid (JEPQ 26%,
+TSLW 185%). Short puts' +1.2% is bull-market beta on a 2023-26 sample with tiny n. No edge; sell options on the
+underlying stock instead (tight spreads, no fund fee).
