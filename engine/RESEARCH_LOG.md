@@ -262,3 +262,110 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+### 2026-12-13: backend flagship configs re-run on survivorship-corrected data (`.data/studies/flagship_history*.json`)
+
+US/CA small-cap sector-accel flagship (`backend/survivorship_smallcap_study.py` FLAGSHIP_TRACE, delisted names
+included), 2016..2026-11, ~122 months. Pre/post = compounded net return before / from 2020. SPY over the window ~+280%.
+
+| config | total | CAGR | Sharpe | max DD | t | pre-2020 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| adaptive (deployed: regime switch + SI gate + tl_support + 4x conviction) | +11,816% | 58.8% | 1.38 | -39.4% | 4.44 | +131% | +5,061% |
+| core (tl_support + 4x conviction only) | +9,706% | 57.0% | **1.44** | **-30.8%** | **4.59** | +150% | +3,822% |
+| middle (core + skip large-cap sleeves, keep commodities) | +4,051% | 45.6% | 1.10 | -60.7% | 3.47 | +166% | +1,463% |
+| aggressive (core + skip all large-cap sleeves) | +6,720% | 53.1% | 1.13 | -55.8% | 3.55 | +151% | +2,619% |
+| plain (no entry filter, equal weight: bare idea) | +2,294% | 36.7% | 1.03 | -39.7% | 3.27 | +143% | +886% |
+| adaptive, 50 bps cost | +3,718% | 42.3% | 1.09 | -50.3% | 3.52 | +63% | +2,245% |
+| plain, 50 bps cost | +797% | 24.1% | 0.76 | -47.7% | 2.43 | +74% | +416% |
+
+Read: the regime/SI layers of adaptive add return but not risk-adjusted return: core has the better Sharpe, DD and t.
+The bare idea (plain) still beats SPY after 50 bps, so the edge is not only the layers, but tl_support + conviction
+roughly triple the bare total, and all of that extra is post-2020 (pre-2020 every config is +130..166%). Costs are
+the biggest haircut: 50 bps takes adaptive from 58.8% to 42.3% CAGR and DD to -50%. Forward test started: LIVE_PICK
+now freezes each formed month into `forward_ledger.jsonl`, scored by `backend/forward_score.py`.
+
+### 2026-12-13: quality gates on the flagship (keep the better half of a sector's cheap small-caps, then cheapest P/B)
+
+| config | total | CAGR | Sharpe | max DD | t | pre-2020 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| core | +9,706% | 57.0% | 1.44 | -30.8% | 4.59 | +150% | +3,822% |
+| core + revenue growth | +6,261% | 50.5% | 1.30 | -38.6% | 4.16 | +96% | +3,151% |
+| core + net margin | +7,503% | 53.1% | 1.40 | -35.8% | 4.47 | +184% | +2,581% |
+| plain | +2,294% | 36.7% | 1.03 | -39.7% | 3.27 | +143% | +886% |
+| plain + revenue growth | +2,248% | 36.4% | 1.01 | -33.7% | 3.21 | +151% | +834% |
+| plain + net margin | +3,318% | 41.5% | 1.15 | -44.6% | 3.67 | +186% | +1,096% |
+
+Revenue growth does not help (hurts core, neutral on plain). Net margin improves the bare idea in both halves, but not
+core. Dilution check on core's 672 picks (1-month return by trailing-year share growth): <=2% +2.3% mean / 53% hit,
+>25% +3.9% / 51% hit, so heavy diluters (FCEL +188%, RDW +72%) were not worse over a one-month hold.
+
+## 2026-12-13 — adaptive's si_days gate was a no-op; with real short interest it hurts
+.data/short_interest.jsonl had been 0 bytes since 2026-12-08 (si_fetch opened it for writing before fetching; a failed run
+truncated it), so adaptive's quality_gate="si_days" kept every candidate. Fixed: si_fetch writes to a temp file and swaps
+it in only if rows came back; all readers now use .data/short_interest_polygon.jsonl (old file is root-owned). Refetched
+from Polygon: 612,569 rows, 5,457 tickers, 2017-12-29 to 2026-11-30, no duplicates. Panel covers 1,852 names, 51% of cells.
+
+| adaptive (survivorship-corrected, 0 bps) | total | CAGR | Sharpe | DD |
+|---|---|---|---|---|
+| gate off (empty file, prior result) | +11,816% | 58.8% | 1.38 | -39.4% |
+| gate on (real SI) | +8,860% | 54.5% | 1.26 | -43.6% |
+| core (no gate, for reference) | +9,706% | 57.0% | 1.44 | -30.8% |
+
+Gate on is worse on every measure. Earlier adaptive results that beat core came from the empty file. Best risk-adjusted
+config is core. flagship_history.json/html now hold the gate-on adaptive run. Next: drop si_days from adaptive or test
+the rest of adaptive (regime switch, small_min, no_cash) without it.
+
+## 2026-12-13 — NEW FLAGSHIP: core minus serial issuers (max_dil=0.30)
+Filter: before picking the cheapest P/B in a sleeve, drop candidates whose split-consistent share count (sh_adj, PIT)
+grew more than X over the last 12 months; no share data = keep. Survivorship-corrected, 0 bps.
+
+| config | total | CAGR | Sharpe | DD |
+|---|---|---|---|---|
+| core | +9,706% | 57.0% | 1.44 | -30.8% |
+| **core, max_dil 0.30 (flagship)** | **+13,320%** | **61.9%** | **1.55** | **-25.6%** |
+| adaptive (real SI) | +8,860% | 54.5% | 1.26 | -43.6% |
+| adaptive, max_dil 0.15 | +9,958% | 56.2% | 1.30 | -38.9% |
+
+Both configs improve on every measure. Adopted as flagship by user: CONFIG default and LIVE_PICK now "flagship";
+adaptive moved to flagship_history_adaptive.*. December book (2026-11-30): SPIR, DQ, SEDG, ATO, AMZN, MNST; FCEL and
+RDW are filtered out (Hydrogen sleeve skips). Pending robustness: core 0.15, adaptive 0.30. Caveat: thresholds 0.15/0.30
+chosen after seeing the serial-diluter screen; not yet split-half tested.
+
+### max_dil sweep (core) and split halves (H1 to 2021-09, H2 after)
+| max_dil | total | CAGR | Sharpe | DD | H1 | H2 |
+|---|---|---|---|---|---|---|
+| none | +9,706% | 57.0% | 1.44 | -30.8% | +1,313% / 1.59 | +594% / 1.27 |
+| 0.15 | +7,825% | 53.7% | 1.47 | -25.0% | +1,187% / 1.60 | +516% / 1.32 |
+| 0.20 | +13,284% | 61.9% | 1.56 | -29.6% | +1,396% / 1.66 | +795% / 1.44 |
+| 0.25 | +14,043% | 62.8% | 1.57 | -25.6% | +1,662% / 1.72 | +703% / 1.41 |
+| **0.30** | **+13,320%** | **61.9%** | **1.55** | **-25.6%** | **+1,506% / 1.66** | **+736% / 1.44** |
+| 0.40 | +12,060% | 60.4% | 1.55 | -25.6% | +1,522% / 1.64 | +650% / 1.46 |
+| 0.50 | +14,491% | 63.3% | 1.58 | -25.6% | +1,566% / 1.68 | +776% / 1.47 |
+
+Plateau from 0.20 to 0.50: every cap beats core in both halves on return and Sharpe. 0.15 is too tight (cuts growth
+issuers too). Kept 0.30, the middle of the plateau, rather than the best cell. Adaptive does not benefit: max_dil 0.30
+gives +8,721% / 1.23 / -45.1% (vs +8,860% / 1.26 without), 0.15 gives +9,958% / 1.30; noise around a weaker base.
+
+## 2026-12-13 — Flagship rebalance timing: entry delay and semi-monthly (`backend/rebal_timing_score.py`)
+Daily-close rescoring of the flagship (core + max_dil 0.30) books, 2016-09 to 2026-12. Day +0 reproduces the engine (+12,770% vs +13,320%).
+
+| arm | total | Sharpe | DD | net 25 bps/side |
+|---|---|---|---|---|
+| monthly, trade day +0 | +12,770% | 1.55 | -32.2% | +7,699%, Sh 1.41 |
+| monthly, +1 | +13,362% | 1.53 | -36.1% | +8,058%, Sh 1.39 |
+| monthly, +2 | +9,034% | 1.45 | -41.1% | +5,435%, Sh 1.31 |
+| monthly, +3 | +6,869% | 1.36 | -40.9% | +4,123%, Sh 1.22 |
+| monthly, +5 | +7,494% | 1.37 | -39.7% | +4,502%, Sh 1.24 |
+| semi-monthly (month-end + 15th books), +0 | +3,689% | 1.18 | -42.8% | +1,550%, Sh 0.95 |
+
+- Trade the new book on the 1st trading day (2nd at latest); day +2 on gives up a third or more, mostly in H2 (+726% at +0 vs +266% at +5).
+- Semi-monthly is rejected: books formed on the 15th alone (MID_MONTH=1 trace) make only +933%; the signal is a month-end one.
+- Caveat: raw closes, daily moves < -65% / > +200% zeroed as splits.
+
+## 2026-12-13 — Flagship criteria on large caps (`engine/experiments/largecap_criteria.py`)
+Universe: PIT top 100 by market cap (`top_pit.py 100`), monthly 2019-06 to 2026-12, 9,100 stock-months. Monthly rank IC vs next-month return:
+sector accel -0.014 (t -0.7), cheap P/B -0.011 (t -0.5), low share growth +0.010 (t 0.7), A/D divergence -0.008 (t -0.5). **None predicts on large caps.**
+Flagship-like book (top-10 sector, cheaper-half P/B, share growth <= 30%; ~3 names, empty in 35 of 90 months -> hold the top 100): +245%, Sharpe 0.82, DD -28%
+vs equal-weight top 100 +155%, Sharpe 0.86, DD -25%. Higher return comes from concentration, not better risk-adjusted; with ICs ~0 it is luck.
+A/D divergence on QQQ (17 of 134 months) and the Mag 7 pooled (135 signals: +8.5% 3m vs +8.4% otherwise) also has no edge.
+Conclusion: the flagship's edge is a small-cap phenomenon; don't use its criteria to pick mega caps. Not tested: tl_support entry.
