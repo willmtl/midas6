@@ -262,3 +262,16 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+Auditor resignations as shorts (experiments/auditor_scan.py, 2026-12-13). Every 8-K tagged Item 4.01 from EDGAR
+full-text search, 2015-01..2026-12; a resignation = text also matches resign/resigned/resignation/"declined to stand".
+1,969 resignations with a ticker, 829 with Polygon bars. Short at the next session's open, excess = vs SPY.
+All names: means are garbage (TSPH 0.20 -> 80, KRRO reverse merger, sub-$1 shells: 36 of 768 lose >100% at 126d);
+medians +1.3% / +2.2% / +6.2% / +14.1% at 5 / 21 / 63 / 126 sessions, win 58-66%.
+Entry >= $5 (n 426 at 126d): excess mean +1.8% / +1.5% / +4.5% / +11.6%, median +1.1% / +2.2% / +6.1% / +12.6%,
+win 60-68%, t +5.7 at 126d. Without 2021-22 (de-SPAC crash) and $9.5-10.6 entries (SPAC trust price, routine auditor
+change at de-SPAC): n 319, mean +8.1%, median +10.2%, win 66%, t 3.6. By year the $5+ median is positive in 11 of 12
+years, but 2023-25 means are -0.3% / +8.3% / +0.3%. t treats overlapping, clustered shorts as independent.
+Lower bound on the edge (delisted names with no current ticker drop out) but no borrow fee, no recall, and the
+resignation flag is a text match (SPAC / reverse-merger auditor swaps are the main false positives).
+Next if pursued: price >= $5, exclude SPAC/de-SPAC, check borrow cost; 126-session hold, many small positions.
