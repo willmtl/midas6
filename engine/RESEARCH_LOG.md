@@ -1286,3 +1286,11 @@ Entry: DD > 0 on the day of a cross up; the highest DD is picked when several na
 - Filtering entries doesn't fix the plain exit. The churn happens after the entry, while the position is held, so the exit needs the filter. Red DD on the exit already plays that role.
 - ADX > 20 is about neutral (slightly better Sharpe and drawdown, slightly lower CAGR). Stricter filters skip the good entries.
 - Verdict: no new rule adopted. The way to sit out sideways markets is the red-DD condition on the exit.
+
+## PARKED: green DD + RSI crosses its MA (one name from the point-in-time top 10)
+Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stays the strategy. Come back to this later.
+- Rule: each day, among the top 10 US stocks by market cap on that day, buy the one with the highest DD score whose DD is green (> 0) and whose RSI 14 crosses up its SMA 14 that day. Put the whole account in it. Sell when DD turns red and RSI crosses down its SMA 14 on the same day. Signals on the close, fills at the next close, T-bills when flat.
+- Result (2020-03 to 2026-12): 28.79 CAGR, 0.90 Sharpe, -35.65 max dd, 28 trades, x5.48. ADX > 20 at entry: 28.03 / 0.96 / -33.73.
+- Refuted variants: exit without the red-DD condition (whipsaws in sideways markets), RSI under 50 at entry, crosses through 50, ER / rising-EMA50 / ADX > 25 entry filters.
+- To rerun: `python engine/experiments/top10_pit.py` (writes engine/.cache/top10_pit.json from the DB), then `python engine/experiments/one_dip.py 300000 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA'` (inside the backend container, PYTHONPATH=/app).
+- Next ideas: as the wheel's idle-cash sleeve instead of T-bills; allow green DD a few days before or after the cross; ADX filter on the exit side; trading costs.

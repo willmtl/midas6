@@ -1,0 +1,127 @@
+# parked idea, see RESEARCH_LOG "PARKED: green DD + RSI crosses its MA". Needs top10_pit.py run first.
+"""Standalone one-name dip strategy (no options): the whole account sits in the single top-10 US stock by market cap that is
+>= X% below its all-time high with a green DD score (> 0), picking the deepest dip; sold the session after it closes within
+1% of its high, then the next pick; T-bills when nothing qualifies -> engine/reports/one_dip.html"""
+import dataclasses, html, json, sys, pandas as pd
+from engine import data, indicators as ind
+from engine.backtest import Backtest
+from engine.config import Config
+from engine.experiments.wheel import wheel, rules, stats
+# top 10 US-listed stocks by market cap each session, point in time (close x latest reported shares): engine/reports/top10_pit.py
+TOP = {pd.Timestamp(d): [k.replace('-', '.') for k in v] for d, v in json.load(open('engine/.cache/top10_pit.json')).items()}
+FX = pd.DataFrame(json.load(open('engine/.cache/tv/FX_IDC_USDCAD_D.json'))['bars']).set_index('date').close.rename(index=pd.Timestamp)   # CAD per USD (tv FX_IDC:USDCAD)
+CAD = float(sys.argv[1]) if len(sys.argv) > 1 else 300_000   # account in CAD, converted to USD at the last rate
+CAP, XS, X = CAD / FX.iloc[-1], (20, 25, 30), 30
+bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+sess = pd.DatetimeIndex(bt.sessions); tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in sess})
+e, log = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP)
+fresh = lambda b: b[(g := b.index.to_series().diff().dt.days > 20).cumsum() == g.sum()]   # ticker reused (SPCX): bars after the last gap
+B = {k: fresh(data.bars(k, start='2016-12-01')) for k in sorted({k for v in TOP.values() for k in v})}
+spy = data.bars('SPY', start='2016-12-01').adj_close
+DD = {k: ind.independent(b.adj_close, spy, Config().stock).isortino for k, b in B.items()}   # DD score vs SPY, as on QQQ
+bh = bt.t['QQQ'].ind.adj.reindex(sess); bh = bh / bh.iloc[0] * CAP
+O = pd.DataFrame({k: (1 - b.adj_close / b.adj_close.cummax()) * 100 for k, b in B.items()}).reindex(sess).ffill()
+D, C = pd.DataFrame(DD).reindex(sess).ffill(), pd.DataFrame({k: b.close for k, b in B.items()}).reindex(sess).ffill()
+R = pd.DataFrame({k: b.adj_close.pct_change() for k, b in B.items()}).reindex(sess).fillna(0)
+
+def run(N, X, P):   # whole account in one top-10 name: enter on N, the highest P among them, exit on X (bool / score frames)
+    cur, pos, trades = None, [], []
+    for i, d in enumerate(sess):
+        was = cur
+        if cur and X.at[d, cur]: cur = None
+        if not cur:
+            c = {k: P.at[d, k] for k in TOP.get(d, ()) if k in O and N.at[d, k]}
+            cur = max(c, key=c.get) if c else None
+        if cur != was:   # signal on the close, fill at the next session's close
+            f = sess[min(i + 1, len(sess) - 1)]
+            trades += [dict(tk=k, side=sd, date=f, px=C.at[f, k], off=O.at[d, k], dd=D.at[d, k]) for k, sd in ((was, 'sell'), (cur, 'buy')) if k]
+        pos.append(cur)
+    h = pd.Series(pos, sess).shift(2)
+    r = pd.Series([R.at[d, k] if isinstance(k, str) else tb[d] for d, k in h.items()], sess)
+    return CAP * (1 + r).cumprod(), h, pd.DataFrame(trades)
+
+A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
+RSI, EM = A.apply(ind.rsi), A.apply(lambda a: ind.ema(a.dropna(), 50))
+up = lambda a, b: (a > b) & (a.shift(1) <= getattr(b, 'shift', lambda n: b)(1))   # crosses up
+G, ATH = D > 0, O <= 1
+V = {f'deepest dip >= {x}% with green DD': ((O >= x) & G, ATH, O) for x in (20, 25, 30, 35, 40)}
+V['deepest dip >= 30%, no DD filter'] = (O >= 30, ATH, O)
+dn = lambda a, b: up(-a, -b)   # crosses down
+for en, m, x, st in (('RSI crosses up through 50', up(RSI, 50), dn(RSI, 50), RSI < 50), ('price crosses up through EMA50', up(A, EM), dn(A, EM), A < EM),
+                     ('either cross', up(RSI, 50) | up(A, EM), dn(RSI, 50) | dn(A, EM), (RSI < 50) | (A < EM))):
+    V[f'green DD + {en} -> red DD + cross down'] = (G & m, ~G & x, D)
+    V[f'green DD + {en} -> red DD + below'] = (G & m, ~G & st, D)
+RM = RSI.rolling(14).mean()   # RSI's moving average (TradingView default: SMA 14)
+V['green DD + RSI crosses up through 50 -> RSI crosses down its MA'] = (G & up(RSI, 50), dn(RSI, RM), D)
+V['green DD + RSI crosses up through 50 -> red DD + RSI crosses down its MA'] = (G & up(RSI, 50), ~G & dn(RSI, RM), D)
+V['green DD + RSI crosses up through 50 -> RSI under its MA'] = (G & up(RSI, 50), RSI < RM, D)
+for en, m in (('RSI crosses up its MA', up(RSI, RM)), ('RSI crosses up its MA under 50', up(RSI, RM) & (RSI < 50))):
+    V[f'green DD + {en} -> red DD + RSI crosses down its MA'] = (G & m, ~G & dn(RSI, RM), D)
+    V[f'green DD + {en} -> RSI crosses down its MA'] = (G & m, dn(RSI, RM), D)
+    V[f'green DD + {en} -> red DD + RSI crosses down through 50'] = (G & m, ~G & dn(RSI, 50), D)
+ADX = pd.DataFrame({k: ind.dmi(b.adj_high, b.adj_low, b.adj_close).adx for k, b in B.items()}).reindex(sess).ffill()
+ER = (A - A.shift(20)).abs() / A.diff().abs().rolling(20).sum()   # Kaufman efficiency ratio: 1 = straight line, 0 = chop
+SIDE = {'ADX > 20': ADX > 20, 'ADX > 25': ADX > 25, 'efficiency ratio 20d > 0.3': ER > 0.3, 'above a rising EMA50': (A > EM) & (EM > EM.shift(10))}
+for f, m in SIDE.items():   # sideways filters on the MA-cross entry
+    V[f'green DD + RSI crosses up its MA + {f} -> red DD + RSI crosses down its MA'] = (G & up(RSI, RM) & m, ~G & dn(RSI, RM), D)
+    V[f'green DD + RSI crosses up its MA + {f} -> RSI crosses down its MA'] = (G & up(RSI, RM) & m, dn(RSI, RM), D)
+runs = {k: run(*v) for k, v in V.items()}
+BEST = sys.argv[2] if len(sys.argv) > 2 else 'deepest dip >= 30% with green DD'; E, Hd, T = runs[BEST]
+EV = {**{k: r[0] for k, r in runs.items()}, 'QQQ wheel + T-bills (options strategy)': e, 'QQQ buy-hold': bh}
+S = {k: stats(v) for k, v in EV.items()}
+for k, s in S.items(): print(f"{k:58} cagr {s['cagr'] * 100:6.2f} sharpe {s['sharpe']:.2f} max dd {s['max_dd'] * 100:6.2f}")
+fx = FX.reindex(sess).ffill().bfill(); SC = {k: stats(EV[k] * fx) for k in (BEST, 'QQQ wheel + T-bills (options strategy)', 'QQQ buy-hold')}
+cadline = '; '.join(f"{k} CAGR {s['cagr'] * 100:.1f}%, max drawdown {s['max_dd'] * 100:.1f}%" for k, s in SC.items())
+yr = lambda v: v.groupby(v.index.year).last() / v.groupby(v.index.year).last().shift(1, fill_value=v.iloc[0]) * 100 - 100
+Y_ = pd.DataFrame({'one-name dip': yr(E), 'QQQ wheel': yr(e), 'QQQ buy-hold': yr(bh)})
+rt, op = [], None
+for t in T.itertuples():
+    if t.side == 'buy': op = t
+    else: rt.append([t.tk, op.date.date(), f'{op.px:.2f}', f'{op.off:.1f}%', f'{op.dd:+.2f}', t.date.date(), f'{t.px:.2f}',
+                     f"{(B[t.tk].adj_close[t.date] / B[t.tk].adj_close[op.date] - 1) * 100:+.1f}%", (t.date - op.date).days]); op = None
+d = sess[-1]
+if op is not None:
+    rt.append([op.tk, op.date.date(), f'{op.px:.2f}', f'{op.off:.1f}%', f'{op.dd:+.2f}', 'open', f'{C.at[d, op.tk]:.2f}',
+               f"{(B[op.tk].adj_close[d] / B[op.tk].adj_close[op.date] - 1) * 100:+.1f}%", (d - op.date).days])
+hold = op.tk if op is not None else None
+now = [[k, f'{C.at[d, k]:.2f}', f'{O.at[d, k]:.1f}%', f'{D.at[d, k]:+.2f}', 'HOLD' if k == hold else 'candidate' if O.at[d, k] >= 30 and D.at[d, k] > 0 else '-']
+       for k in sorted(TOP[max(TOP)], key=lambda k: -O.at[d, k])]
+
+import math
+def svg(series, w=1000, h=360, pad=50):
+    lo = math.log(min(s.min() for s in series.values())); hi = math.log(max(s.max() for s in series.values()))
+    X_ = lambda i: pad + i / (len(sess) - 1) * (w - 2 * pad); Y = lambda v: h - pad - (math.log(v) - lo) / (hi - lo) * (h - 2 * pad)
+    col = ['#888', '#2a7', '#e60', '#c22', '#36c']; out = []
+    for j, (name, s) in enumerate(series.items()):
+        out.append(f'<polyline fill="none" stroke="{col[j]}" stroke-width="1.6" points="' + ' '.join(f'{X_(i):.1f},{Y(v):.1f}' for i, v in enumerate(s.values)) + '"/>')
+        out.append(f'<text x="{pad + 10}" y="{20 + 16 * j}" fill="{col[j]}" font-size="13">{html.escape(name)}: ${s.iloc[-1]:,.0f}</text>')
+    for v in (3e5, 5e5, 1e6, 2e6):
+        if lo <= math.log(v) <= hi: out.append(f'<line x1="{pad}" x2="{w - pad}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#ddd"/><text x="4" y="{Y(v) + 4:.1f}" font-size="11" fill="#666">${v / 1e3:,.0f}k</text>')
+    for y in range(2020, 2027):
+        i = sess.searchsorted(pd.Timestamp(f'{y}-01-01'))
+        if 0 < i < len(sess): out.append(f'<line x1="{X_(i):.1f}" x2="{X_(i):.1f}" y1="{pad}" y2="{h - pad}" stroke="#eee"/><text x="{X_(i) - 14:.1f}" y="{h - pad + 16}" font-size="11" fill="#666">{y}</text>')
+    return f'<svg viewBox="0 0 {w} {h}" width="100%">{"".join(out)}</svg>'
+tbl = lambda head, rows: '<table><tr>' + ''.join(f'<th>{c}</th>' for c in head) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{html.escape(str(c))}</td>' for c in r) + '</tr>' for r in rows) + '</table>'
+inv = Hd.notna().mean() * 100
+page = f"""<!doctype html><meta charset="utf-8"><title>One-name dip strategy</title>
+<style>body{{font:14px system-ui,sans-serif;max-width:1050px;margin:20px auto;color:#222}}table{{border-collapse:collapse;margin:8px 0 18px}}td,th{{border:1px solid #ddd;padding:3px 8px;text-align:right}}th{{background:#f4f4f4}}td:first-child{{text-align:left}}.n{{color:#666;font-size:12px}}</style>
+<h2>One-name dip strategy: deepest top-10 dip with a green DD score (${CAD:,.0f} CAD = ${CAP:,.0f} USD, 2020-03 to {d.date()})</h2>
+<p><b>Rule.</b> Every close, look at the top 10 US-listed stocks by market cap that day (point in time: close x shares from the latest quarterly report available, ADRs and new listings included, names with under $200M median daily volume left out). If nothing is held, buy the one furthest below its
+all-time high among those at least 30% below it <i>and</i> with a DD score above 0 (the same DD score vs SPY used on QQQ: rolling
+Sortino of the stock's beta-adjusted returns net of SPY, with a drawdown penalty). The whole account goes into it. Sell when it closes
+within 1% of its all-time high, then pick again. Nothing qualifies: T-bills. No options. Signals on the close, fills at the next close.</p>
+{svg({BEST: E, 'QQQ wheel + T-bills (options strategy)': e, 'QQQ buy-hold': bh})}
+{tbl(['strategy', 'CAGR %', 'Sharpe', 'max drawdown %', 'end value $'], [[k, f"{s['cagr'] * 100:.1f}", f"{s['sharpe']:.2f}", f"{s['max_dd'] * 100:.1f}", f"{EV[k].iloc[-1]:,.0f}"] for k, s in S.items()])}
+<p>In CAD: {cadline}. Invested in a stock {inv:.0f}% of sessions, otherwise T-bills.</p>
+<h3>Year by year (%)</h3>
+{tbl(['year', *Y_.columns], [[y, *(f'{v:+.1f}' for v in r)] for y, r in Y_.iterrows()])}
+<h3>Monday (signals on the {d.date()} close)</h3>
+<p>{f"Hold <b>{hold}</b>: the whole ${CAP:,.0f} = {int(CAP // C.at[d, hold])} shares at {C.at[d, hold]:.2f}, until it closes within 1% of its high." if hold else "Nothing held: T-bills."}</p>
+{tbl(['name (top 10 now)', 'close', 'off ATH', 'DD score', 'status'], now)}
+<h3>Trades ({len(rt)})</h3>
+{tbl(['name', 'bought', 'price', 'off ATH at signal', 'DD at signal', 'sold', 'price', 'return', 'days'], rt)}
+<p class="n">Caveats: only {len(rt)} trades, so one bad pick changes the result; see the 20-40% thresholds in the table for how sensitive it is.
+Top-10 membership is recomputed every session from reported shares (no hindsight). All-time highs since 2016-12.
+Prices split-adjusted, dividends included via adjusted closes. One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
+open('engine/reports/one_dip.html', 'w').write(page)
+print('wrote engine/reports/one_dip.html; hold', hold)
