@@ -369,3 +369,26 @@ Flagship-like book (top-10 sector, cheaper-half P/B, share growth <= 30%; ~3 nam
 vs equal-weight top 100 +155%, Sharpe 0.86, DD -25%. Higher return comes from concentration, not better risk-adjusted; with ICs ~0 it is luck.
 A/D divergence on QQQ (17 of 134 months) and the Mag 7 pooled (135 signals: +8.5% 3m vs +8.4% otherwise) also has no edge.
 Conclusion: the flagship's edge is a small-cap phenomenon; don't use its criteria to pick mega caps. Not tested: tl_support entry.
+Sector P/E bottom signal (backend/sector_pe_bottom_scan.py + sector_bottom_backtest.py, 2026-12-08..13). Per sector or
+theme ETF: comp_z = mean expanding z of log P/E, implied forward P/E, P/B vs its own history; bottom = comp_z <= -1 and
+up >= 0.25 off its 6-month low, minus selloff bottoms (px_sh >= 0.5: P/E fall mostly from price, rel6 -3.5%). Portfolio:
+equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-weight all sector ETFs.
+- Today's rosters, survivor-only: +9.6%/yr t 2.38, 92 months, hold 3m +17%/yr t 2.92 (month-end offset luck: 6m fair ~+7%).
+- Weekly refuted: +2.2%/yr t 0.56 (z noise fires the turn).
+- + 1,420 delisted names in their GICS sector: +8.6% t 2.28; GICS sectors alone ~0 (+0.7% t 0.09).
+- + 781 delisted names in themes by EODHD industry (PIT=0): +6.7% t 1.82, themes +6.9% t 1.78.
+- BEST-EFFORT TRUTH, point-in-time rosters from SEC N-PORT (quarterly from 2019-Q3, 70 ETFs, fetch_nport_rosters.py):
+  +3.5%/yr t 0.71, hit 48%, excess DD -30%; themes +4.5% t 0.91; GICS 0.0; hold 3m +6.9% t 0.89; 0 of 54 grid combos
+  t>2 (was 15%). Most of the edge was survivorship. Kept as an info-only scan; paper trade logs each completed month to
+  backend/sector_bottom_paper.csv (first: 2026-11 XRT, WOOD, MSOS) to test it forward.
+- Chain-linked sector multiples (CHAIN=1, default: each month's change over names held at both ends, so quarterly
+  roster changes stop making the aggregate jump), PIT rosters: all ETFs +6.3%/yr t 1.12, excess DD -23% (unchained
+  same day +4.3% t 0.81, -31%); themes +7.1% t 1.30, both halves positive (2019-22 +9.7%, 2023-26 +4.5%); hold 3m
+  +2.6%; 0 of 54 grid combos t>2. Better method, still not significant: info only, wait for the paper log.
+- P/S z added to comp_z (PS=1): refuted, all +6.3% t 1.12 -> +0.6% t 0.09, themes +7.1% -> +1.1%. Default stays off.
+- Validation of the deployed rule (sector_bottom_backtest.py VALIDATE=1, PIT + CHAIN scan, +6.3%/yr): placebo (each
+  sector's signal shifted by a random lag, 1,000 runs) mean -1.7%/yr, 95th pct +4.9%, p 0.023: the TIMING beats random
+  timing in the same sectors. Leave one sector out +4.0..+10.7% (no single carrier; Rare Earth, Oil, Psychedelics,
+  LatAm matter most). Factor alpha +7.0% t 1.25 (small-cap loading +0.34 t 2.3, value/momentum/EM/materials ~0).
+  Costs 25bp one way: +5.5% t 0.98 (27%/mo turnover). Block bootstrap 95% -1.6..+16.9%, P(<=0) 0.05.
+  Read: probably a real timing effect, size uncertain (could be ~0 to large); vs the plain benchmark still not t>2.
