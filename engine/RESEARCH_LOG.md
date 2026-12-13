@@ -1338,3 +1338,27 @@ QQQ wheel as before (down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delt
 - $1M start (chart): 32.18% CAGR / Sharpe 1.82 / max dd -10.0% (2020-22 36.3, 2023+ 29.2), vs 29.1 / 1.53 / -13.8 without the skip. $208,623 start: 31.31 / 1.83 / -9.56.
 - Chart: `python engine/reports/qqq_chart.py earn`, then `chart_html.py engine/reports/qqq_wheel_earn_chart.json engine/reports/qqq_wheel_earn_chart.html`.
 - Next blocked window: 2027-01-18 to 2027-01-28 (MSFT / META 01-27, AAPL 01-28). NVDA, AMZN and GOOGL's next dates were not in EODHD yet: check them before each put from February on.
+
+## 2026-12-13: four more ideas on the final wheel (QQQ wheel + earnings skip), $208,623 start, 2020-03 to 2026-12
+
+Script: `engine/experiments/wheel_ideas2.py`. The baseline is the final wheel: 7-day options, 0.20-delta puts, 0.50-delta calls and the down+intra rule, with no new put while a mega cap reports within 10 days. Columns are CAGR %, Sharpe, max drawdown %, CAGR 2020-22 and CAGR 2023+.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel (earnings skip) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| (1) SPY put during the earnings window | 26.89 | 1.55 | -13.37 | 30.16 | 24.54 |
+| (1) IWM put during the earnings window | 20.96 | 1.18 | -17.47 | 25.39 | 17.83 |
+| (1) XLV put during the earnings window | 20.57 | 1.28 | -17.77 | 35.20 | 10.95 |
+| (1) GLD put during the earnings window | 19.97 | 1.16 | -21.16 | 17.33 | 21.89 |
+| (2) also no new call in the window | 23.71 | 1.31 | -21.09 | 23.22 | 24.05 |
+| (3) also no new put in the monthly opex week | 25.24 | 1.56 | -15.69 | 36.07 | 17.80 |
+| (3) also no new put in the last 3 sessions of the month | 18.23 | 1.16 | -16.15 | 15.98 | 19.87 |
+| (3) also no new put in the December opex week | 31.39 | 1.84 | -9.55 | 35.28 | 28.47 |
+| (4) 30% top-3 rule / 70% final wheel (two accounts, never rebalanced) | 33.69 | 1.88 | -11.47 | 30.67 | 35.97 |
+| (4) 50% top-3 rule / 50% final wheel | 34.92 | 1.75 | -14.59 | 26.35 | 41.62 |
+
+Ideas 1 to 3 are refuted. Putting the idle cash to work on another ETF during the earnings window hurts. The switched shares then also carry the QQQ call rule, and those names get assigned without the QQQ rebound. Holding calls back makes things worse as well, because the calls are what free the shares. Opex and month-end skips cost premium for no risk gain. The December skip touches only 2% of days and changes nothing.
+
+Idea 4 holds up. Thirty percent in the top-3 one-name rule and 70% in the final wheel gives 33.69 / 1.88 / -11.47: more CAGR and Sharpe than the wheel alone, for 1.9 points more drawdown. All of that gain comes from 2023 onward, while 2020-22 is lower (30.7 vs 35.2). The top-3 rule has no fees beyond its 10 bps a side and is not paper-traded yet.
+
+Caveat: the top-3 curve is the other session's one_dip.py output (engine/.cache/top3_eq.parquet). It was not regenerated here.
