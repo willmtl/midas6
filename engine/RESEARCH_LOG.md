@@ -287,3 +287,13 @@ filter, A/D-divergence names weighted 4x, monthly; delisted names included while
 At 50bps the flagship beats SPY on total return only with more risk; risk-adjusted it is below SPY (0.88 vs 0.97).
 Survivorship bias is small (October run: -5% total). The 2021+ split is not out-of-sample (parameters were tuned on it).
 Turnover was not measured, so 50bps is an assumption; 25bps not run.
+
+### 2026-12-13: hold the sector ETFs instead of the small-cap pick (`ETF_ONLY=1 backend/accel_window_study.py`)
+
+Same 142 sleeves, top-10 by each signal, equal-weight ETFs, monthly, 125 months (SPY 282%, Sharpe 0.94, DD -24%).
+Total / Sharpe / DD / turnover per month: accel_3mo 78% / 0.42 / -25% / 63%; blend 2/3/4 147% / 0.62 / -25%;
+MACD histogram 153% / 0.58 / -32%; curvature 113% / 0.56 / -22%; risk-adjusted accel 111% / 0.61 / -20%;
+accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, the best and still below SPY.
+Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
+from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
+sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
