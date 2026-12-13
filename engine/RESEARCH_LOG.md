@@ -1925,3 +1925,17 @@ Same PMCC sleeve as above (engine/experiments/pmcc.py v2). Trend = hold the LEAP
 - trend + 2y: 26.64 / 1.57 / -15.32 (sleeve 5.62 / 0.33 / -51.37)
 - QQQ shares: 28.09 / 1.57 / -13.94
 Refuted: the best gain is +0.23 pt CAGR (2y LEAPS) for 5 pt more drawdown; the trend filter cuts drawdown but loses more return than it saves (whipsaws sell LEAPS at the bid). The leftover cash stays in cash; final wheel unchanged.
+
+## Leftover cash: IWM wheel, QQQ/SPY put credit spreads, cash yield (2026-12-13)
+Final wheel on $208,623 minus a 10.7% sleeve, plus the sleeve (engine/experiments/leftover.py). Spreads: weekly 7-day 0.20-delta put sold, the same-expiry put ~w below bought, contracts = sleeve cash // (width x 100), on the wheel's put days, marked and settled at intrinsic. SPY stands in for XSP (no XSP chains cached). CAGR / Sharpe / max DD (2020-22, 2023+):
+- final wheel, cash at T-bills: 31.31 / 1.83 / -9.56 (35.20, 28.53)
+- IWM wheel: sleeve 9.21 / 0.86 / -16.99; wheel + sleeve 30.21 / 1.82 / -9.89
+- QQQ spread 3%: sleeve -37.94 / 0.49 / -99.42; wheel + 29.36 / 1.36 / -27.10
+- QQQ spread 5%: sleeve -37.05 / 0.32 / -99.00; wheel + 29.38 / 1.45 / -23.18
+- QQQ spread 10%: sleeve 34.52 / 0.64 / -76.36 (-5.26, 73.28); wheel + 32.08 / 1.63 / -16.34
+- SPY spread 3%: sleeve -47.39 / 0.40 / -98.93; wheel + 29.35 / 1.55 / -13.59
+- SPY spread 5%: sleeve 7.34 / 0.70 / -96.53; wheel + 29.99 / 1.51 / -21.88
+- SPY spread 10%: sleeve 35.92 / 0.86 / -59.33 (14.22, 54.09); wheel + 32.26 / 1.74 / -15.63
+- cash at IBKR (T-bills - 0.5%, new wheel arg cash_spread): 31.11 / 1.81 / -9.95
+- cash in SGOV (T-bills - 0.09%): 31.28 / 1.82 / -9.63
+Refuted: spreads sized to their max loss are ~10-40x levered and blow up the sleeve in 2020-22 (narrow ones lose ~99%); the 10%-wide ones add ~1 pt CAGR for 6-7 pt more drawdown. The IWM wheel earns 9% and drags the total by 1.1 pt. Cash yield: the backtest's full T-bill rate overstates IBKR by ~0.2 pt CAGR; holding the cash in SGOV (T-bills count as put collateral in a margin account) recovers ~0.17 pt of it. Action: keep the leftover as cash, or park all idle cash in SGOV/T-bills; final wheel unchanged.

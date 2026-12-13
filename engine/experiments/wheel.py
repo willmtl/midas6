@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -54,6 +54,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
         back first); no new put for wait sessions after.
     exit: bool Series, sell the shares (no open call) at the next close on these days.
     lev: puts sized on lev x cash (float or Series per day) (margin); negative cash pays the T-bill rate + borrow.
+    cash_spread: added to the T-bill rate on positive cash (IBKR pays the benchmark - 0.5% on USD; SGOV ~ -0.0009).
     switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk.
     take: buy back a short of a right in take_rights at the next session once its close ask <= take x the premium (take profit).
     croll: buy back the call at the next session: "itm" close above the strike, "up" close above the sale spot and ask < premium,
@@ -67,7 +68,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = rt = False; rx = None
-        rr = bt.rate.get(d, 0) + (borrow if cash < 0 else 0)
+        rr = bt.rate.get(d, 0) + (borrow if cash < 0 else cash_spread)
         att["interest"] += cash * rr / 252; cash *= 1 + rr / 252
         if i and sh:
             att["shares"] += sh * (t.splits.get(d, 1) * S[d] - S[sess[i - 1]]); att["days_in_shares"] += 1
