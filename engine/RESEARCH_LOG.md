@@ -262,23 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-Selling LEAPS puts on top-10 dips (`experiments/leaps_dip`, 2020-01..2026-12, ThetaData EOD put chains up to 800 DTE
-fetched per entry day + the chosen contract's daily history; splits mapped to the OCC-adjusted contract). Names in the
-point-in-time top 10 by market cap (top10_pit.json) whose adj close is >= dd below its 252-session high: sell the put
-nearest 365 DTE at the next session's bid, strike by delta; hold to expiry (intrinsic on the raw close) or buy back at
-the ask at 50% of credit (tp0.5). One put per name; N equal cash-secured slots; marked daily at the ask; T-bills on cash.
-| variant (slots 10)        | CAGR | vol  | Sharpe | max DD | trades | win |
-| dd20% 0.50d hold          | 8.6% | 8.2% | 1.04   | -11.9% | 47     | 77% |
-| dd30% 0.50d hold          | 6.5% | 6.1% | 1.06   | -12.3% | 31     | 77% |
-| dd20% 0.30d hold          | 5.9% | 6.8% | 0.88   | -11.8% | 46     | 85% |
-| dd10% 0.50d hold          | 8.5% | 11.2%| 0.79   | -14.7% | 67     | 75% |
-| dd20% shares, 1y hold     | ~16-18% | 30% | 0.70 | -50%   | 64     |     |
-| QQQ buy-hold              | 17.0%| 25.2%| 0.75   | -35.6% |        |     |
-With 5 slots CAGR rises to 8-10% but max DD to -24..-29% (slots full most days: ~6 names open on average, 3% of days
-none). Credit ~19% of strike at 0.50d, ~11% at 0.30d; mean P&L ~8% of strike per year at 0.50d. Losers are the 2022
-second legs down: META 2022-01 (-41% of strike), BABA 2021-01 (-38%), TSLA 2021-12 (-33%), AMZN 2022-01. The 50%
-take-profit adds trades but no edge (lower or equal Sharpe in 5 of 6 cells). Verdict: a low-vol income sleeve (Sharpe
-~1, DD ~-12%) that gives up half of QQQ's and the dip-buy's CAGR; it does not beat the QQQ wheel (9.1% / 0.77 / -13%)
-on CAGR. Caveats: one path, 31-67 trades; cash-secured only (no margin); next-day bid/ask fills, no commissions; trade
-list in engine/.cache/leaps_dip_trades.csv.
