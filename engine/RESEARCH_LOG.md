@@ -1185,3 +1185,21 @@ Each variant puts all of the leftover cash into a single top-10 name. A new name
 - Only 6 round trips. The jump from about 30 at the 20% threshold to 35.8 at 30% suggests the result is fragile and depends on a few trades.
 - The DD > 0 filter keeps the CAGR and cuts the max drawdown from -20.5 to -16.5.
 - Monday: the whole sleeve goes into AVGO (~66 shares at 350.80).
+
+### Standalone one-name dip strategy, no options (300k CAD = $208,623 USD, 2020-03 to 2026-12-11)
+The whole account sits in the deepest top-10 dip that is at least X% off its ATH with DD > 0. It is sold within 1% of the ATH. When nothing qualifies, the account is in T-bills. Script: `engine/reports/one_dip.py`, output `one_dip.html`.
+
+| rule | cagr | sharpe | max dd |
+|---|---|---|---|
+| >= 20% with green DD | 27.88 | 0.73 | -71.69 |
+| >= 25% with green DD | 41.20 | 0.95 | -71.69 |
+| **>= 30% with green DD** | **63.78** | **1.29** | -60.82 |
+| >= 35% with green DD | 54.49 | 1.19 | -60.82 |
+| >= 40% with green DD | 42.18 | 1.03 | -61.99 |
+| >= 30%, no DD filter | 67.40 | 1.25 | -60.82 |
+| QQQ wheel + T-bills | 28.46 | 1.54 | -13.59 |
+| QQQ buy-hold | 17.40 | 0.76 | -35.62 |
+
+- Yearly returns (30% with green DD): 2020 +35.6, 2021 +61.2, 2022 -33.4, 2023 +237.1, 2024 +197.4, 2025 +71.9, 2026 +12.3.
+- 7 trades, all winners so far. JPM +, TSLA +45.9, NVDA +77.5 (bought 2022-01; the -60.8% drawdown is NVDA in 2022), AMZN +54.2, TSLA +143.4, TSLA +70.0, AVGO open +8.9.
+- Verdict: the return is huge, but it comes from a handful of picks, with a -61% drawdown and a sharpe below the wheel's. The 20-25% thresholds fall to a -72% drawdown. Too fragile to be the main strategy; at most a small sleeve.
