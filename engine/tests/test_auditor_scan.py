@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from engine.experiments.auditor_scan import deal_flag, parse_hit, short_returns, split_error
+from engine.experiments.auditor_scan import deal_flag, paper_net, parse_hit, ticker_on, short_returns, split_error
 
 
 class AuditorScanTest(unittest.TestCase):
@@ -31,6 +31,22 @@ class AuditorScanTest(unittest.TestCase):
         b = pd.DataFrame({"adj_close": [1.0, 1, 10, 10, 10]}, idx)               # 10x on 2026-01-05
         self.assertTrue(split_error(b, ["2026-01-06"]))
         self.assertFalse(split_error(b, []))                                     # a real squeeze stays
+
+    def test_ticker_on(self):
+        rows = [("CCXI", "2026-11-05"), ("AGLT", None), ("OLD", "2020-01-01")]
+        self.assertEqual(ticker_on(rows, "2026-11-06"), "AGLT")                 # SPAC symbol gone, new one active
+        self.assertEqual(ticker_on(rows, "2026-10-01"), "CCXI")
+        self.assertEqual(ticker_on(rows, "2019-06-01"), "OLD")                  # delisted name still found
+        self.assertIsNone(ticker_on([], "2026-01-01"))
+
+
+    def test_paper_net(self):
+        idx = pd.date_range("2026-01-02", periods=3)
+        px = pd.DataFrame({"adj_open": [10.0, 9, 8], "adj_close": [9.0, 8, 5]}, idx)
+        spy = pd.DataFrame({"adj_open": [100.0, 100, 100], "adj_close": [100.0, 101, 110]}, idx)
+        net, h = paper_net(px, spy, fee=36.5, hold=1)       # stock -20%, SPY +1%, 1 day of fee
+        self.assertEqual(h, 1)
+        self.assertAlmostEqual(net, 0.01 + 0.2 - 0.001)
 
 
 if __name__ == "__main__":

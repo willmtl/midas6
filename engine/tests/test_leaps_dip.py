@@ -15,3 +15,14 @@ class PortfolioTest(unittest.TestCase):
         e = L.portfolio([t], 1, d)
         self.assertEqual(t["n"], 100)                                 # 1e6 / (100 * 100) contracts, cash-secured
         self.assertEqual(list(e), [1e6, 1.06e6, 1.1e6, 1.1e6])
+
+
+class LongPortfolioTest(unittest.TestCase):
+    def test_call_sized_to_share_exposure(self):
+        from engine.experiments import leaps_buy as B
+        L.rate = pd.Series([0.0], index=[pd.Timestamp("2000-01-01")])
+        d = list(pd.bdate_range("2024-01-01", periods=3))
+        t = dict(entry=d[0], exit=d[1], spot=100.0, cost=20.0, val=pd.Series([19.0, 30], index=d[:2]))
+        e = B.portfolio_long([t], 1, d, 1)
+        self.assertEqual(t["n"], 100)                                 # 1e6 of share exposure at spot 100
+        self.assertEqual(list(e), [1e6 - 1e4, 1.1e6, 1.1e6])          # bought at the ask, marked/sold at the bid

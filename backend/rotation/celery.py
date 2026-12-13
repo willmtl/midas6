@@ -94,6 +94,11 @@ app.conf.beat_schedule = {
     # },
     # Sortino-RSI cross scan (4-bar window) + TradingView-importable watchlist. Single-process,
     # light. 22:05 UTC, after the data refresh. Produces sortino_watchlist.txt (import into TV).
+    # De-SPAC / reverse-merger paper shorts: new Item 5.06 closings + IBKR fee marks. 22:50 UTC, weekdays.
+    "shell-paper-daily": {
+        "task": "api.celery_tasks.shell_paper_daily",
+        "schedule": crontab(hour=22, minute=50, day_of_week="1-5"),
+    },
     "sortino-watchlist-nightly": {
         "task": "api.celery_tasks.run_sortino_watchlist",
         "schedule": crontab(hour=22, minute=5),
