@@ -26,6 +26,22 @@ from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, 
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 from api.tasks import _eodhd_get
 
+MID_MONTH = bool(os.environ.get("MID_MONTH"))   # semi-monthly test: months labelled on the 15th (bucket = 16th..15th)
+
+
+def _me(x):
+    """Last value per month bucket: calendar month-end, or with MID_MONTH the 15th (index shifted 15 days each way)."""
+    if not MID_MONTH:
+        return x.resample("ME").last()
+    y = x.copy(); y.index = y.index - pd.Timedelta(days=15)
+    r = y.resample("ME").last(); r.index = r.index + pd.Timedelta(days=15)
+    return r
+
+
+if MID_MONTH:
+    def _monthly_close(daily, min_len=60):
+        return pd.DataFrame({t: _me(df["Close"]) for t, df in daily.items() if len(df) > min_len}).sort_index()
+
 
 def _pit_ttm_panel(reports_map, field, midx):
     """Point-in-time trailing-12-month panel for a FLOW field: rolling sum of the last 4 QUARTERLY values
@@ -73,7 +89,7 @@ def _option_panels(midx, cols):
     df["date"] = pd.to_datetime(df["date"])
     for m in metrics:
         piv = df.pivot_table(index="date", columns="ticker", values=m, aggfunc="last")
-        mm = piv.resample("ME").last()
+        mm = piv.pipe(_me)
         mm = mm.reindex(mm.index.union(midx)).sort_index().ffill(limit=2).reindex(midx)
         out[m] = mm.reindex(columns=cols)
     return out
@@ -237,7 +253,7 @@ def _fx_monthly(cur, midx, frm):
             s = s[s > 0].sort_index()
             if inv:
                 s = 1.0 / s
-            return s.resample("ME").last().reindex(midx).ffill()   # ffill-only (audit 2026-08-19): bfill leaked a future rate backward into pre-history selection inputs
+            return s.pipe(_me).reindex(midx).ffill()   # ffill-only (audit 2026-08-19): bfill leaked a future rate backward into pre-history selection inputs
     v = FX_FALLBACK.get(cur)
     return pd.Series(v, index=midx) if v else pd.Series(np.nan, index=midx)
 
@@ -444,13 +460,13 @@ def build():
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     mom6 = etf_m.pct_change(6)          # 6-month momentum LEVEL (trend), for sector-state scenarios
     mom3 = etf_m.pct_change(3)          # 3-month momentum LEVEL
-    spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    spy_m = etf_daily[BENCH]["Close"].pipe(_me).reindex(midx)
     # PIT market-stress regime: SPY drawdown from its trailing-12-month high (past-only). Deep drawdown = stressed
     # -> deep-value/junk names rip on the recovery (raw P/B best, H1/2020); near highs = calm -> quality screen wins.
     spy_dd = (spy_m / spy_m.rolling(12, min_periods=3).max() - 1)
     # SPY 200-DAY MA regime (PIT): bull if month-end SPY >= its trailing 200-trading-day mean, else bear/risk-off.
     _spy_d = etf_daily[BENCH]["Close"]
-    _spy200 = _spy_d.rolling(200).mean().resample("ME").last().reindex(midx)
+    _spy200 = _spy_d.rolling(200).mean().pipe(_me).reindex(midx)
     bull_200 = (spy_m >= _spy200)          # True = above 200d MA (bull); the classic trend filter
     # SPY RSI(14) at month-end (PIT, Wilder EMA on daily closes) — gates the tl_support entry tilt: the dip-in-
     # rising-trend pick only pays in HEALTHY/uptrend markets (SPY RSI high), so apply it only when RSI>=45, else
@@ -459,10 +475,10 @@ def build():
         dl = s.diff(); up = dl.clip(lower=0); dn = -dl.clip(upper=0)
         ru = up.ewm(alpha=1.0 / n, adjust=False).mean(); rd = dn.ewm(alpha=1.0 / n, adjust=False).mean()
         return 100 - 100 / (1 + ru / rd.replace(0, np.nan))
-    spy_rsi_m = _spy_rsi_series(_spy_d).resample("ME").last().reindex(midx)
+    spy_rsi_m = _spy_rsi_series(_spy_d).pipe(_me).reindex(midx)
     TL_RSI_GATE = 45.0                      # SPY RSI floor for firing tl_support (user-chosen; robust across 45-55)
     _qqq_d = load_candles(["QQQ"]).get("QQQ")   # for the risk-off QQQ hedge (short growth when value holds up)
-    qqq_close_m = (_qqq_d["Close"].resample("ME").last().reindex(midx) if _qqq_d is not None else spy_m)
+    qqq_close_m = (_qqq_d["Close"].pipe(_me).reindex(midx) if _qqq_d is not None else spy_m)
 
     # ── REGIME DETECTOR from the rotation system's OWN signal (user: "detect it with the same sector rotation
     # system"): is VALUE / SMALL-CAP leading (favorable — our regime) or is MEGA-CAP GROWTH leading (hostile,
@@ -514,7 +530,7 @@ def build():
         if not rows:
             return pd.Series(np.nan, index=midx)
         s = pd.Series({pd.Timestamp(d): float(v) for d, v in rows}).sort_index()
-        return s.resample("ME").last().ffill().reindex(midx).shift(1)   # month-end, ffill gaps, 1-month PIT lag
+        return s.pipe(_me).ffill().reindex(midx).shift(1)   # month-end, ffill gaps, 1-month PIT lag
     _netliq = (_macro("WALCL") - _macro("RRPONTSYD") - _macro("WTREGEN"))   # Fed net liquidity ($bn)
     _m2 = _macro("M2SL")                                                    # M2 money supply
     _curve = _macro("T10Y2Y")                                              # 10y-2y slope (%)
@@ -587,7 +603,7 @@ def build():
             _up = _d.clip(lower=0.0).ewm(alpha=1 / 10.0, adjust=False).mean()
             _dn = (-_d).clip(lower=0.0).ewm(alpha=1 / 10.0, adjust=False).mean()
             _rsi = 100.0 - 100.0 / (1.0 + _up / _dn.replace(0.0, np.nan))
-            out[_tk] = _rsi.resample("ME").last()
+            out[_tk] = _rsi.pipe(_me)
         return pd.DataFrame(out).reindex(index=midx)
     rsi10_m = _rsi10_monthly().reindex(columns=stock_m.columns)
     # 52-week-LOW proximity (Finviz "New Low" edge; memory: new_52low→6m = +20.4% robust stock alpha): fraction the
@@ -789,7 +805,7 @@ def build():
             po, pc = o.shift(), c.shift()
             beng = (pc < po) & (c > o) & (c >= po) & (o <= pc)   # bullish engulfing
             bull = (hammer | beng).astype(float)
-            out[_tk] = bull.rolling(5, min_periods=1).sum().resample("ME").last()
+            out[_tk] = bull.rolling(5, min_periods=1).sum().pipe(_me)
         return pd.DataFrame(out).reindex(index=midx, columns=stock_m.columns)
     _EMPTY_C = pd.DataFrame(index=midx, columns=stock_m.columns)
     candle_bull_m = _candle_panel() if os.environ.get("CANDLE_LAB") else _EMPTY_C
@@ -1121,7 +1137,7 @@ def build():
     for tk in common:
         dd = stock_daily.get(tk)
         if dd is not None and len(dd) > 60:
-            _svol[tk] = dd["Close"].pct_change().rolling(126).std().resample("ME").last().reindex(midx)
+            _svol[tk] = dd["Close"].pct_change().rolling(126).std().pipe(_me).reindex(midx)
     stock_vol = pd.DataFrame(_svol).reindex(index=midx, columns=common)
     si_days = _short_interest_panel(midx, common)                      # PIT short interest (days-to-cover)
     si_pct_m = _si_pct_panel(midx, common, sh)                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
@@ -1238,9 +1254,9 @@ def build():
         r = _rsi(d["Close"], 10); s = r.rolling(10).mean()
         bull = r > s
         cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
-        rsi_m[t] = r.resample("ME").last().reindex(midx)
-        rsi_bull_m[t] = bull.resample("ME").last().reindex(midx).fillna(False).astype(bool)
-        freshcross_m[t] = (cross.rolling(15).max() > 0).resample("ME").last().reindex(midx).fillna(False).astype(bool)
+        rsi_m[t] = r.pipe(_me).reindex(midx)
+        rsi_bull_m[t] = bull.pipe(_me).reindex(midx).fillna(False).astype(bool)
+        freshcross_m[t] = (cross.rolling(15).max() > 0).pipe(_me).reindex(midx).fillna(False).astype(bool)
     print("two-stage secondary-signal panels built", flush=True)
     # ── SORTINO-RSI entry panel (user's standalone 'sortinorsitechnique' ported as a flagship ENTRY tilt, 2026-09-23).
     # ADRIDEM Sortino = SMA(own_ret,WIN) / pop-stdev(min(own_ret,0),WIN), SMA-smoothed; Wilder RSI14 of the smoothed
@@ -1271,8 +1287,8 @@ def build():
         armed = (lc > ld) & (lc >= 0)
         sig = (armed & (_rsi(c, _SCLEN) > _SGRN)).fillna(False)
         depth = r14.where(up).ffill()                                         # RSI14 at the most-recent arming cross
-        sort_sig_m[t] = sig.resample("ME").last().reindex(midx).fillna(False).astype(bool)
-        sort_depth_m[t] = depth.resample("ME").last().reindex(midx)
+        sort_sig_m[t] = sig.pipe(_me).reindex(midx).fillna(False).astype(bool)
+        sort_depth_m[t] = depth.pipe(_me).reindex(midx)
     print(f"sortino-RSI entry panel: {int(sort_sig_m.any().sum())} names ever armed+green, "
           f"{100*float(sort_sig_m.to_numpy().mean()):.1f}% cell-firing", flush=True)
     # WEEKLY RS-30-cross recency (user 2026-09-21): weekly bars since the stock/sector-ETF RS RSI(14) last crossed UP
@@ -1302,12 +1318,12 @@ def build():
             continue
         v = d["Volume"]
         _ddv = d["Close"] * v
-        dvol[t] = _ddv.rolling(20).mean().resample("ME").last().reindex(midx)
-        dvol100[t] = _ddv.rolling(100).mean().resample("ME").last().reindex(midx)   # longer baseline for vol-trend
+        dvol[t] = _ddv.rolling(20).mean().pipe(_me).reindex(midx)
+        dvol100[t] = _ddv.rolling(100).mean().pipe(_me).reindex(midx)   # longer baseline for vol-trend
         if {"High", "Low", "Close"}.issubset(d.columns):
             rng = (d["High"] - d["Low"]).replace(0, np.nan)
             mfm = ((d["Close"] - d["Low"]) - (d["High"] - d["Close"])) / rng
-            adl_m[t] = (mfm.fillna(0) * v).cumsum().resample("ME").last().reindex(midx)
+            adl_m[t] = (mfm.fillna(0) * v).cumsum().pipe(_me).reindex(midx)
     dvol = pd.DataFrame(dvol).reindex(index=midx, columns=common)
     dvol_usd = dvol * ret_factor                   # $5M liquidity floor must be in USD (KRW 5M is ~$3.6k, not $5M)
     # VOLUME-TREND panel (PIT): 20d dollar-vol / 100d dollar-vol. >1 = volume BUILDING (accumulation/interest),
@@ -3515,7 +3531,7 @@ def build():
             dl = s.diff(); up = dl.clip(lower=0); dn = -dl.clip(upper=0)
             ru = up.ewm(alpha=1.0 / n, adjust=False).mean(); rd = dn.ewm(alpha=1.0 / n, adjust=False).mean()
             return 100 - 100 / (1 + ru / rd.replace(0, np.nan))
-        spy_rsi = _rsi(_spy_d).resample("ME").last().reindex(midx)
+        spy_rsi = _rsi(_spy_d).pipe(_me).reindex(midx)
         b = run(True, True, **base); s = run(True, True, **base, entry="tl_support")
         bm = dict(b["monthly"]); sm = dict(s["monthly"])
         dates = [d for d, _ in b["monthly"]]
@@ -5020,6 +5036,8 @@ def build():
             suffix += f"_qg{os.environ['QG']}"
         if os.environ.get("MAX_DIL"):
             suffix += f"_dil{os.environ['MAX_DIL']}"
+        if MID_MONTH:
+            suffix += "_mid"
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
         if os.environ.get("ROSTER_ADD"):
