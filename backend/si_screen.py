@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCREEN: short-interest as forward-return signal (.data/short_interest.jsonl, bi-monthly 2017-12+, multi-regime).
+"""SCREEN: short-interest as forward-return signal (.data/short_interest_polygon.jsonl, bi-monthly 2017-12+, multi-regime).
 Classic anomaly: HIGH short interest -> LOW forward returns (informed shorts). Long-only usable end = long LOW-SI
 or EXCLUDE high-SI. Signals: days_to_cover (given, = SI/ADV crowding) and si_pct_float (SI/shares_out, PIT).
 
@@ -18,7 +18,7 @@ from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
 
-SI_FILE = Path("/app/.data/short_interest.jsonl")
+SI_FILE = Path("/app/.data/short_interest_polygon.jsonl")
 DVOL_FLOOR = 5e6
 PUB_LAG = 10            # trading days: settlement -> public dissemination (conservative)
 HORIZONS = [21, 42, 63]

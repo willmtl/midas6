@@ -94,6 +94,11 @@ app.conf.beat_schedule = {
     # },
     # Sortino-RSI cross scan (4-bar window) + TradingView-importable watchlist. Single-process,
     # light. 22:05 UTC, after the data refresh. Produces sortino_watchlist.txt (import into TV).
+    # De-SPAC / reverse-merger paper shorts: new Item 5.06 closings + IBKR fee marks. 22:50 UTC, weekdays.
+    "shell-paper-daily": {
+        "task": "api.celery_tasks.shell_paper_daily",
+        "schedule": crontab(hour=22, minute=50, day_of_week="1-5"),
+    },
     "sortino-watchlist-nightly": {
         "task": "api.celery_tasks.run_sortino_watchlist",
         "schedule": crontab(hour=22, minute=5),
@@ -374,6 +379,10 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.rebuild_flagship_doc",
         "schedule": crontab(hour=22, minute=55),
     },
+    "forward-ledger-monthly": {         # freeze last month's book before its returns exist; day 2 retries a miss
+        "task": "api.celery_tasks.forward_ledger_freeze",
+        "schedule": crontab(hour=23, minute=30, day_of_month="1,2"),
+    },
 }
 
 # Lean mode: only the jobs behind the three live books (Sortino double-DD watchlist, Flagship, Rotation Call)
@@ -388,7 +397,7 @@ ACTIVE_JOBS = {
     "fred-macro-daily",                 # MacroSeries (flagship regime panel)
     "eodhd-delisted-weekly",            # DelistedCompany (flagship survivorship + enrich)
     "refresh-analyst-ratings-nightly",  # .data/analyst_ratings.jsonl (flagship upside/upgrades)
-    "refresh-short-interest-nightly",   # .data/short_interest.jsonl (flagship SI)
+    "refresh-short-interest-nightly",   # .data/short_interest_polygon.jsonl (flagship SI)
     "expanded-universe-weekly",         # .data/expanded_holdings.json (rotation call EXPANDED_UNIVERSE)
     "ensure-universe-data-weekly",      # candles + financials for new ETF constituents
     "finviz-universe-weekly",           # .data/finviz_universe.json (flagship universe)

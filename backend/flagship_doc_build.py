@@ -9,15 +9,17 @@ import json, html
 from pathlib import Path
 
 import os as _os
-_CK = _os.environ.get("CONFIG", "adaptive")
-_SUF = "" if _CK == "adaptive" else f"_{_CK}"
+_CK = _os.environ.get("CONFIG", "flagship")
+_SUF = "" if _CK == "flagship" else f"_{_CK}"
 IN = Path(f"/app/.data/studies/flagship_history{_SUF}_enriched.json")
-OUT = Path(f"/app/.data/studies/flagship_history{_SUF}.html" if _CK != "adaptive" else "/app/.data/studies/flagship_history.html")
+OUT = Path(f"/app/.data/studies/flagship_history{_SUF}.html")
 D = json.load(open(IN))
 S, P = D["summary"], D["perf"]
-# filename each config's doc links to (for the subtabs) — adaptive is the main flagship_history.html
-_CFG_FILE = {"adaptive": "flagship_history.html", "core": "flagship_history_core.html",
+# filename each config's doc links to (for the subtabs) — flagship is the main flagship_history.html
+_CFG_FILE = {"flagship": "flagship_history.html", "adaptive": "flagship_history_adaptive.html", "core": "flagship_history_core.html",
              "middle": "flagship_history_middle.html", "aggressive": "flagship_history_aggressive.html"}
+# current tab gets no href: a self-link reloads the 7MB page (and goes blank in viewers without a file base)
+_cfg_href = lambda k: " aria-selected=true" if k == _CK else f' href="{_CFG_FILE.get(k, "#")}"'
 
 # the regime-bet configs (core / middle / adaptive / aggressive) for the "choose your config" section + tabs
 try:
@@ -26,6 +28,28 @@ try:
     SPY_CURVE = _cc.get("spy_curve", []) if isinstance(_cc, dict) else []
 except Exception:
     CONFIGS, SPY_CURVE = [], []
+if CONFIGS and not any(c["key"] == "flagship" for c in CONFIGS):   # snapshot predates it; numbers come from its trace below
+    CONFIGS.append({"key": "flagship", "name": "Flagship — core minus serial issuers",
+                    "desc": "Core, but skip any candidate whose share count grew more than 30% over the last 12 months."})
+# configs_compare.json is a one-off snapshot: take each config's numbers + curve from its own (fresher) trace
+for _c in CONFIGS:
+    try:
+        _t = json.load(open("/app/.data/studies/" + _CFG_FILE[_c["key"]].replace(".html", ".json")))
+    except Exception:
+        continue
+    _f, _s, _pre, _post, _c["curve"] = 100000.0, 100000.0, 1.0, 1.0, []
+    for _m in _t["months"]:
+        if _m.get("basket_ret") is None:
+            continue
+        _f *= 1 + _m["basket_ret"]; _s *= 1 + (_m.get("spy_ret") or 0)
+        _c["curve"].append({"d": _m["date"], "f": round(_f), "s": round(_s)})
+    for _d, _r in _t["monthly_net"]:
+        if _d < "2020": _pre *= 1 + _r
+        else: _post *= 1 + _r
+    _p = _t["perf"]
+    _c.update(total=_p["total"], sharpe=_p["sharpe"], dd=_p["dd"], cagr=_p["annual"], t_stat=_p.get("t_stat"),
+              months=_p["months"], final_100k=_c["curve"][-1]["f"] if _c["curve"] else None,
+              pre2020=round(100 * (_pre - 1), 1), post2020=round(100 * (_post - 1), 1), asof=_t["computed_at"][:10])
 
 # ── METHOD-TABS data: pull the Finviz engine result + ETF arms so the doc can show a tab per method.
 # Optional/defensive — if the DB isn't reachable the Finviz tab just shows a "pending" note.
@@ -701,9 +725,9 @@ def _configs_section():
     honest 2016-2026 numbers + the regime framing. Return ladder that makes the return-vs-robustness dial visible."""
     if not CONFIGS:
         return ""
-    order = {"core": 0, "middle": 1, "adaptive": 2, "aggressive": 3}
+    order = {"flagship": -1, "core": 0, "middle": 1, "adaptive": 2, "aggressive": 3}
     cs = sorted(CONFIGS, key=lambda c: order.get(c["key"], 9))
-    accent = {"core": "var(--accent)", "middle": "var(--gold)", "adaptive": "var(--accent)", "aggressive": "var(--neg)"}
+    accent = {"flagship": "var(--pos)", "core": "var(--accent)", "middle": "var(--gold)", "adaptive": "var(--accent)", "aggressive": "var(--neg)"}
     cards = ""
     for c in cs:
         col = accent.get(c["key"], "var(--ink2)")
@@ -981,7 +1005,7 @@ tbody tr.clk:hover td{{background:color-mix(in srgb,var(--accent) 10%,transparen
 
   <div class="mpane" id="mpane-etf">
   <div class="cfgtabs" id="cfgtabs" role="tablist" aria-label="Configuration — full trades per setup">
-    {"".join(f'<a class="cfgtab" href="{_CFG_FILE.get(c["key"],"#")}"{" aria-selected=true" if c["key"]==_CK else ""}>{esc(c["name"].split(" — ")[0].split(" (")[0])}<span class="cfgtab-r">+{c["total"]:,.0f}% · DD {c["dd"]:.0f}%</span></a>' for c in sorted(CONFIGS, key=lambda x: {"core":0,"middle":1,"adaptive":2,"aggressive":3}.get(x["key"],9)))}
+    {"".join(f'<a class="cfgtab"{_cfg_href(c["key"])}>{esc(c["name"].split(" — ")[0].split(" (")[0])}<span class="cfgtab-r">+{c["total"]:,.0f}% · DD {c["dd"]:.0f}%{" · " + c["asof"] if c.get("asof") else ""}</span></a>' for c in sorted(CONFIGS, key=lambda x: {"flagship":-1,"core":0,"middle":1,"adaptive":2,"aggressive":3}.get(x["key"],9)))}
   </div>
   <p class="lede2" style="margin-top:6px">Each tab opens that setup's <b>full document</b> — every number and every trade recomputed for that config. Currently viewing: <b>{esc(_CK)}</b>.</p>
   <header class="mast">
@@ -1127,6 +1151,13 @@ tbody tr.clk:hover td{{background:color-mix(in srgb,var(--accent) 10%,transparen
 </div>
 <button class="tog" id="tog" type="button" aria-label="Toggle light or dark theme">◐ theme</button>
 <script>
+// in-page anchors lose their href and scroll by hand: viewers that inject the page under another URL navigate to a blank page
+document.querySelectorAll("a[href^=\"#\"]").forEach(function(a){{
+  var t = document.getElementById(a.getAttribute("href").slice(1)); if (!t) return;
+  a.removeAttribute("href"); a.tabIndex = 0; a.setAttribute("role", "link"); a.style.cursor = "pointer";
+  a.addEventListener("click", function(){{ t.scrollIntoView(); }});
+  a.addEventListener("keydown", function(e){{ if (e.key === "Enter") t.scrollIntoView(); }});
+}});
 (function(){{
   var data = {curve_js};
   // config tabs: swap the whole equity curve + headline between core/middle/adaptive/aggressive setups
@@ -1136,7 +1167,7 @@ tbody tr.clk:hover td{{background:color-mix(in srgb,var(--accent) 10%,transparen
   function pickCfg(key){{
     var c = CFGS.find(function(x){{return x.key===key;}}); if(!c || !c.curve) return;
     // rebuild `data` from this config's curve (align SPY by index)
-    data = c.curve.map(function(pt,i){{ return {{d: pt.d, f: pt.f, s: (SPYC[i]||SPYC[SPYC.length-1]||100000), r: 0}}; }});
+    data = c.curve.map(function(pt,i){{ return {{d: pt.d, f: pt.f, s: (pt.s||SPYC[i]||SPYC[SPYC.length-1]||100000), r: 0}}; }});
     LEV = 1.0;
     var lb=document.getElementById('levBtn'); if(lb){{lb.setAttribute('aria-pressed','false'); lb.textContent='1.3× leverage: OFF';}}
     var bt=document.getElementById('hlTotal'), bd=document.getElementById('hlDollar');

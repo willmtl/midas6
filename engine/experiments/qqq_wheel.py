@@ -60,30 +60,31 @@ def stats(e):
                 sharpe=r.mean() / r.std() * 252 ** .5, max_dd=(e / e.cummax() - 1).min())
 
 
-res = {}
-for name, trig in {"RSI10<30 wheel": lambda d: r10.get(d, 50) < 30, "RSI5 crosses under 30": lambda d: bool(dn5.get(d, False)),
-                  "RSI5 crosses back over 30": lambda d: bool(up5.get(d, False)), "always wheel": lambda d: True}.items():
-  for run, buy in ((False, False), (True, False), (True, True)):
-    name_ = name + (" +let run" if run else "") + (" +shares when no signal" if buy else "")
-    e, log, inv = wheel(trig, run, buy)
-    res[name_] = stats(e) | dict(assigned=sum(1 for x in log if x[1] == "assigned"), invested=inv)
-    for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
-        res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
-for lo, hi in ((0.15, 0.40), (0.25, 0.40), (0.50, 0.50), (0.60, 0.60), (0.70, 0.70), (0.50, 0.70)):  # always a short put; delta follows RSI(10); >=0.5 = let it assign
-    for run in (False, True):
-        name_ = f"put {hi:.2f}d if RSI10<30 else {lo:.2f}d" + (" +let run" if run else "")
-        e, log, inv = wheel(lambda d: True, run, pd_=lambda d, lo=lo, hi=hi: hi if r10.get(d, 50) < 30 else lo)
-        res[name_] = stats(e) | dict(assigned=sum(1 for x in log if x[1] == "assigned"), invested=inv)
-        for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
-            res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
-down = (x.adj < x.ema50) & (x.isortino < 0)                       # calls only in a downtrend
-never = pd.Series(True, x.index)
-for dl, hold, lbl in [(dl, h, l) for dl in (0.25, 0.50, 0.70) for h, l in ((~down, "calls only below EMA50 & DD<0"), (never, "never calls"))]:
-    e, log, inv = wheel(lambda d: True, hold, pd_=dl)
-    name_ = f"put {dl:.2f}d, {lbl}"
-    res[name_] = stats(e) | dict(assigned=sum(1 for x_ in log if x_[1] == "assigned"), invested=inv)
-    for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
-        res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
-bh = t.ind.adj.reindex(sess)
-res["QQQ buy-hold"] = stats(bh) | {f"cagr {h}": stats(bh[a:b])["cagr"] for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items()}
-print(pd.DataFrame(res).T.round(3).to_string())
+if __name__ == "__main__":
+  res = {}
+  for name, trig in {"RSI10<30 wheel": lambda d: r10.get(d, 50) < 30, "RSI5 crosses under 30": lambda d: bool(dn5.get(d, False)),
+                    "RSI5 crosses back over 30": lambda d: bool(up5.get(d, False)), "always wheel": lambda d: True}.items():
+    for run, buy in ((False, False), (True, False), (True, True)):
+      name_ = name + (" +let run" if run else "") + (" +shares when no signal" if buy else "")
+      e, log, inv = wheel(trig, run, buy)
+      res[name_] = stats(e) | dict(assigned=sum(1 for x in log if x[1] == "assigned"), invested=inv)
+      for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
+          res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
+  for lo, hi in ((0.15, 0.40), (0.25, 0.40), (0.50, 0.50), (0.60, 0.60), (0.70, 0.70), (0.50, 0.70)):  # always a short put; delta follows RSI(10); >=0.5 = let it assign
+      for run in (False, True):
+          name_ = f"put {hi:.2f}d if RSI10<30 else {lo:.2f}d" + (" +let run" if run else "")
+          e, log, inv = wheel(lambda d: True, run, pd_=lambda d, lo=lo, hi=hi: hi if r10.get(d, 50) < 30 else lo)
+          res[name_] = stats(e) | dict(assigned=sum(1 for x in log if x[1] == "assigned"), invested=inv)
+          for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
+              res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
+  down = (x.adj < x.ema50) & (x.isortino < 0)                       # calls only in a downtrend
+  never = pd.Series(True, x.index)
+  for dl, hold, lbl in [(dl, h, l) for dl in (0.25, 0.50, 0.70) for h, l in ((~down, "calls only below EMA50 & DD<0"), (never, "never calls"))]:
+      e, log, inv = wheel(lambda d: True, hold, pd_=dl)
+      name_ = f"put {dl:.2f}d, {lbl}"
+      res[name_] = stats(e) | dict(assigned=sum(1 for x_ in log if x_[1] == "assigned"), invested=inv)
+      for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
+          res[name_][f"cagr {h}"] = stats(e[a:b])["cagr"]
+  bh = t.ind.adj.reindex(sess)
+  res["QQQ buy-hold"] = stats(bh) | {f"cagr {h}": stats(bh[a:b])["cagr"] for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items()}
+  print(pd.DataFrame(res).T.round(3).to_string())

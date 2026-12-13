@@ -26,6 +26,22 @@ from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, 
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 from api.tasks import _eodhd_get
 
+MID_MONTH = bool(os.environ.get("MID_MONTH"))   # semi-monthly test: months labelled on the 15th (bucket = 16th..15th)
+
+
+def _me(x):
+    """Last value per month bucket: calendar month-end, or with MID_MONTH the 15th (index shifted 15 days each way)."""
+    if not MID_MONTH:
+        return x.resample("ME").last()
+    y = x.copy(); y.index = y.index - pd.Timedelta(days=15)
+    r = y.resample("ME").last(); r.index = r.index + pd.Timedelta(days=15)
+    return r
+
+
+if MID_MONTH:
+    def _monthly_close(daily, min_len=60):
+        return pd.DataFrame({t: _me(df["Close"]) for t, df in daily.items() if len(df) > min_len}).sort_index()
+
 
 def _pit_ttm_panel(reports_map, field, midx):
     """Point-in-time trailing-12-month panel for a FLOW field: rolling sum of the last 4 QUARTERLY values
@@ -73,21 +89,21 @@ def _option_panels(midx, cols):
     df["date"] = pd.to_datetime(df["date"])
     for m in metrics:
         piv = df.pivot_table(index="date", columns="ticker", values=m, aggfunc="last")
-        mm = piv.resample("ME").last()
+        mm = piv.pipe(_me)
         mm = mm.reindex(mm.index.union(midx)).sort_index().ffill(limit=2).reindex(midx)
         out[m] = mm.reindex(columns=cols)
     return out
 
 
 def _short_interest_panel(midx, cols, stale_days=45, pub_lag_bd=10):
-    """PIT monthly short-interest (days-to-cover) panel from .data/short_interest.jsonl (Polygon/FINRA bi-monthly,
+    """PIT monthly short-interest (days-to-cover) panel from .data/short_interest_polygon.jsonl (Polygon/FINRA bi-monthly,
     dated by settlement_date). Value = latest days_to_cover as of each month-end, if within `stale_days`.
     LOOK-AHEAD FIX (2026-09-20): FINRA disseminates SI ~10 business days AFTER settlement_date, so a reading is only
     AVAILABLE at settlement_date + pub_lag_bd bdays (was keyed on settlement_date directly = ~2wk look-ahead; matches
     the sibling _si_pct_panel convention)."""
     import json
     from collections import defaultdict
-    p = Path("/app/.data/short_interest.jsonl")
+    p = Path("/app/.data/short_interest_polygon.jsonl")
     if not p.exists():
         return pd.DataFrame(index=midx, columns=cols)
     byt = defaultdict(list)
@@ -115,13 +131,13 @@ def _short_interest_panel(midx, cols, stale_days=45, pub_lag_bd=10):
 
 
 def _si_pct_panel(midx, cols, shares_out, stale_days=75, pub_lag_bd=10):
-    """PIT short-interest as a FRACTION of shares outstanding, from .data/short_interest.jsonl (Polygon/FINRA
+    """PIT short-interest as a FRACTION of shares outstanding, from .data/short_interest_polygon.jsonl (Polygon/FINRA
     bi-monthly). short_interest (shares) is dated by settlement_date but only DISSEMINATED ~10 business days later,
     so a reading is made available at settlement_date + `pub_lag_bd` bdays (no look-ahead), ffill'd to each
     month-end (drop if older than `stale_days`), then / shares_out (=mktcap/price, so quote-currency cancels)."""
     import json
     from collections import defaultdict
-    p = Path("/app/.data/short_interest.jsonl")
+    p = Path("/app/.data/short_interest_polygon.jsonl")
     if not p.exists():
         return pd.DataFrame(index=midx, columns=cols)
     colset = set(cols)
@@ -237,7 +253,7 @@ def _fx_monthly(cur, midx, frm):
             s = s[s > 0].sort_index()
             if inv:
                 s = 1.0 / s
-            return s.resample("ME").last().reindex(midx).ffill()   # ffill-only (audit 2026-08-19): bfill leaked a future rate backward into pre-history selection inputs
+            return s.pipe(_me).reindex(midx).ffill()   # ffill-only (audit 2026-08-19): bfill leaked a future rate backward into pre-history selection inputs
     v = FX_FALLBACK.get(cur)
     return pd.Series(v, index=midx) if v else pd.Series(np.nan, index=midx)
 
@@ -444,13 +460,13 @@ def build():
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     mom6 = etf_m.pct_change(6)          # 6-month momentum LEVEL (trend), for sector-state scenarios
     mom3 = etf_m.pct_change(3)          # 3-month momentum LEVEL
-    spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    spy_m = etf_daily[BENCH]["Close"].pipe(_me).reindex(midx)
     # PIT market-stress regime: SPY drawdown from its trailing-12-month high (past-only). Deep drawdown = stressed
     # -> deep-value/junk names rip on the recovery (raw P/B best, H1/2020); near highs = calm -> quality screen wins.
     spy_dd = (spy_m / spy_m.rolling(12, min_periods=3).max() - 1)
     # SPY 200-DAY MA regime (PIT): bull if month-end SPY >= its trailing 200-trading-day mean, else bear/risk-off.
     _spy_d = etf_daily[BENCH]["Close"]
-    _spy200 = _spy_d.rolling(200).mean().resample("ME").last().reindex(midx)
+    _spy200 = _spy_d.rolling(200).mean().pipe(_me).reindex(midx)
     bull_200 = (spy_m >= _spy200)          # True = above 200d MA (bull); the classic trend filter
     # SPY RSI(14) at month-end (PIT, Wilder EMA on daily closes) — gates the tl_support entry tilt: the dip-in-
     # rising-trend pick only pays in HEALTHY/uptrend markets (SPY RSI high), so apply it only when RSI>=45, else
@@ -459,10 +475,10 @@ def build():
         dl = s.diff(); up = dl.clip(lower=0); dn = -dl.clip(upper=0)
         ru = up.ewm(alpha=1.0 / n, adjust=False).mean(); rd = dn.ewm(alpha=1.0 / n, adjust=False).mean()
         return 100 - 100 / (1 + ru / rd.replace(0, np.nan))
-    spy_rsi_m = _spy_rsi_series(_spy_d).resample("ME").last().reindex(midx)
+    spy_rsi_m = _spy_rsi_series(_spy_d).pipe(_me).reindex(midx)
     TL_RSI_GATE = 45.0                      # SPY RSI floor for firing tl_support (user-chosen; robust across 45-55)
     _qqq_d = load_candles(["QQQ"]).get("QQQ")   # for the risk-off QQQ hedge (short growth when value holds up)
-    qqq_close_m = (_qqq_d["Close"].resample("ME").last().reindex(midx) if _qqq_d is not None else spy_m)
+    qqq_close_m = (_qqq_d["Close"].pipe(_me).reindex(midx) if _qqq_d is not None else spy_m)
 
     # ── REGIME DETECTOR from the rotation system's OWN signal (user: "detect it with the same sector rotation
     # system"): is VALUE / SMALL-CAP leading (favorable — our regime) or is MEGA-CAP GROWTH leading (hostile,
@@ -514,7 +530,7 @@ def build():
         if not rows:
             return pd.Series(np.nan, index=midx)
         s = pd.Series({pd.Timestamp(d): float(v) for d, v in rows}).sort_index()
-        return s.resample("ME").last().ffill().reindex(midx).shift(1)   # month-end, ffill gaps, 1-month PIT lag
+        return s.pipe(_me).ffill().reindex(midx).shift(1)   # month-end, ffill gaps, 1-month PIT lag
     _netliq = (_macro("WALCL") - _macro("RRPONTSYD") - _macro("WTREGEN"))   # Fed net liquidity ($bn)
     _m2 = _macro("M2SL")                                                    # M2 money supply
     _curve = _macro("T10Y2Y")                                              # 10y-2y slope (%)
@@ -587,7 +603,7 @@ def build():
             _up = _d.clip(lower=0.0).ewm(alpha=1 / 10.0, adjust=False).mean()
             _dn = (-_d).clip(lower=0.0).ewm(alpha=1 / 10.0, adjust=False).mean()
             _rsi = 100.0 - 100.0 / (1.0 + _up / _dn.replace(0.0, np.nan))
-            out[_tk] = _rsi.resample("ME").last()
+            out[_tk] = _rsi.pipe(_me)
         return pd.DataFrame(out).reindex(index=midx)
     rsi10_m = _rsi10_monthly().reindex(columns=stock_m.columns)
     # 52-week-LOW proximity (Finviz "New Low" edge; memory: new_52low→6m = +20.4% robust stock alpha): fraction the
@@ -789,7 +805,7 @@ def build():
             po, pc = o.shift(), c.shift()
             beng = (pc < po) & (c > o) & (c >= po) & (o <= pc)   # bullish engulfing
             bull = (hammer | beng).astype(float)
-            out[_tk] = bull.rolling(5, min_periods=1).sum().resample("ME").last()
+            out[_tk] = bull.rolling(5, min_periods=1).sum().pipe(_me)
         return pd.DataFrame(out).reindex(index=midx, columns=stock_m.columns)
     _EMPTY_C = pd.DataFrame(index=midx, columns=stock_m.columns)
     candle_bull_m = _candle_panel() if os.environ.get("CANDLE_LAB") else _EMPTY_C
@@ -1121,7 +1137,7 @@ def build():
     for tk in common:
         dd = stock_daily.get(tk)
         if dd is not None and len(dd) > 60:
-            _svol[tk] = dd["Close"].pct_change().rolling(126).std().resample("ME").last().reindex(midx)
+            _svol[tk] = dd["Close"].pct_change().rolling(126).std().pipe(_me).reindex(midx)
     stock_vol = pd.DataFrame(_svol).reindex(index=midx, columns=common)
     si_days = _short_interest_panel(midx, common)                      # PIT short interest (days-to-cover)
     si_pct_m = _si_pct_panel(midx, common, sh)                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
@@ -1171,6 +1187,9 @@ def build():
     gpa = gpp / tap.where(tap != 0)
     rev_g = revp / revp.shift(12) - 1
     ttm_rev_g = ttm_rev / ttm_rev.shift(12) - 1          # YoY TTM revenue growth (hypergrowth LEVEL, RKLB thesis)
+    QFACTORS["rev_g"] = ttm_rev_g                         # quality_gate="rev_g": keep the faster-growing half
+    QFACTORS["ni_margin"] = ttm_ni / ttm_rev.where(ttm_rev != 0)
+    QFACTORS["sh_g12"] = sh_adj / sh_adj.shift(12) - 1   # 12m share-count growth (split-consistent): max_dil filter
     rev_accel = ttm_rev_g - ttm_rev_g.shift(3)           # revenue-growth RE-ACCELERATION (the RKLB tell)
     _REVSEL = {"rev_g": ttm_rev_g, "rev_accel": rev_accel}
     # (A) justified P/B with CAPM cost of equity: r = rf(4%) + beta*ERP(5%), beta = rolling-12mo vs SPY (PIT).
@@ -1235,9 +1254,9 @@ def build():
         r = _rsi(d["Close"], 10); s = r.rolling(10).mean()
         bull = r > s
         cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
-        rsi_m[t] = r.resample("ME").last().reindex(midx)
-        rsi_bull_m[t] = bull.resample("ME").last().reindex(midx).fillna(False).astype(bool)
-        freshcross_m[t] = (cross.rolling(15).max() > 0).resample("ME").last().reindex(midx).fillna(False).astype(bool)
+        rsi_m[t] = r.pipe(_me).reindex(midx)
+        rsi_bull_m[t] = bull.pipe(_me).reindex(midx).fillna(False).astype(bool)
+        freshcross_m[t] = (cross.rolling(15).max() > 0).pipe(_me).reindex(midx).fillna(False).astype(bool)
     print("two-stage secondary-signal panels built", flush=True)
     # ── SORTINO-RSI entry panel (user's standalone 'sortinorsitechnique' ported as a flagship ENTRY tilt, 2026-09-23).
     # ADRIDEM Sortino = SMA(own_ret,WIN) / pop-stdev(min(own_ret,0),WIN), SMA-smoothed; Wilder RSI14 of the smoothed
@@ -1268,8 +1287,8 @@ def build():
         armed = (lc > ld) & (lc >= 0)
         sig = (armed & (_rsi(c, _SCLEN) > _SGRN)).fillna(False)
         depth = r14.where(up).ffill()                                         # RSI14 at the most-recent arming cross
-        sort_sig_m[t] = sig.resample("ME").last().reindex(midx).fillna(False).astype(bool)
-        sort_depth_m[t] = depth.resample("ME").last().reindex(midx)
+        sort_sig_m[t] = sig.pipe(_me).reindex(midx).fillna(False).astype(bool)
+        sort_depth_m[t] = depth.pipe(_me).reindex(midx)
     print(f"sortino-RSI entry panel: {int(sort_sig_m.any().sum())} names ever armed+green, "
           f"{100*float(sort_sig_m.to_numpy().mean()):.1f}% cell-firing", flush=True)
     # WEEKLY RS-30-cross recency (user 2026-09-21): weekly bars since the stock/sector-ETF RS RSI(14) last crossed UP
@@ -1299,12 +1318,12 @@ def build():
             continue
         v = d["Volume"]
         _ddv = d["Close"] * v
-        dvol[t] = _ddv.rolling(20).mean().resample("ME").last().reindex(midx)
-        dvol100[t] = _ddv.rolling(100).mean().resample("ME").last().reindex(midx)   # longer baseline for vol-trend
+        dvol[t] = _ddv.rolling(20).mean().pipe(_me).reindex(midx)
+        dvol100[t] = _ddv.rolling(100).mean().pipe(_me).reindex(midx)   # longer baseline for vol-trend
         if {"High", "Low", "Close"}.issubset(d.columns):
             rng = (d["High"] - d["Low"]).replace(0, np.nan)
             mfm = ((d["Close"] - d["Low"]) - (d["High"] - d["Close"])) / rng
-            adl_m[t] = (mfm.fillna(0) * v).cumsum().resample("ME").last().reindex(midx)
+            adl_m[t] = (mfm.fillna(0) * v).cumsum().pipe(_me).reindex(midx)
     dvol = pd.DataFrame(dvol).reindex(index=midx, columns=common)
     dvol_usd = dvol * ret_factor                   # $5M liquidity floor must be in USD (KRW 5M is ~$3.6k, not $5M)
     # VOLUME-TREND panel (PIT): 20d dollar-vol / 100d dollar-vol. >1 = volume BUILDING (accumulation/interest),
@@ -1379,7 +1398,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1833,6 +1852,16 @@ def build():
                         _lc_mom = True
                 g = (sm or g0) if (small_only or capaware is not None) else g0
                 # active quality gate: bear_gate ONLY when SPY<200d MA (switch selection factor in risk-off); else quality_gate
+                if max_dil is not None and g:   # drop serial issuers: share count up > max_dil over 12m (no data = keep)
+                    g = [x for x in g if not QFACTORS["sh_g12"].loc[date, x] > max_dil]
+                if profitable and g:            # loss-maker filter (no data = keep): True = profitable only; "improving" = or
+                    _ni = ttm_ni.loc[date]      # TTM loss shrinking YoY; "runway" = or cash >= 1y of TTM FCF burn
+                    _ok = _ni > 0
+                    if profitable == "improving":
+                        _ok = _ok | (_ni > ttm_ni.shift(12).loc[date])
+                    elif profitable == "runway":
+                        _ok = _ok | (ttm_cash.loc[date] >= -ttm_fcf.loc[date])
+                    g = [x for x in g if _ok.get(x, True) or pd.isna(_ni.get(x))]
                 _ag = quality_gate
                 if bear_gate is not None:
                     _ag = bear_gate if not bool(bull_200.get(date, True)) else None
@@ -2081,6 +2110,8 @@ def build():
                     _rs = rsi_slope3.loc[date].get(p); _pr = px_ret3.loc[date].get(p)
                     _rsi_cv = pd.notna(_rs) and pd.notna(_pr) and _rs > 0 and _pr < 0
                     _cv = _rsi_cv if conv_signal == "rsi" else (accumulating(p, date) and _rsi_cv)
+                elif conv_signal in ("loss", "ad_or_loss"):      # winner profile A/B: loss-making (TTM NI < 0), alone or OR A/D
+                    _cv = bool(ttm_ni.loc[date].get(p, np.nan) < 0) or (conv_signal == "ad_or_loss" and accumulating(p, date))
                 else:
                     _cv = accumulating(p, date)                      # default: A/D-divergence (the wired signal)
                 w = _conv if _cv else 1.0
@@ -3510,7 +3541,7 @@ def build():
             dl = s.diff(); up = dl.clip(lower=0); dn = -dl.clip(upper=0)
             ru = up.ewm(alpha=1.0 / n, adjust=False).mean(); rd = dn.ewm(alpha=1.0 / n, adjust=False).mean()
             return 100 - 100 / (1 + ru / rd.replace(0, np.nan))
-        spy_rsi = _rsi(_spy_d).resample("ME").last().reindex(midx)
+        spy_rsi = _rsi(_spy_d).pipe(_me).reindex(midx)
         b = run(True, True, **base); s = run(True, True, **base, entry="tl_support")
         bm = dict(b["monthly"]); sm = dict(s["monthly"])
         dates = [d for d, _ in b["monthly"]]
@@ -4928,8 +4959,9 @@ def build():
         # (ungated; 2026-09-14 REGAUNTLET reversed the earlier "failed H2" call — +27% net-of-cost, equal Sharpe,
         # ties/wins 4/5 sub-periods; the SPY-RSI gate needlessly blocked the best entries in weak markets).
         # conv6x DROPPED (tail-leverage, user 2026-09-14) -> default conv4x. See [[additive-lever-sprint]].
-        _base = dict(country_ok=_is_usca, regime_switch="either", regime_signal="multi", entry="tl_support",
-                     quality_gate="si_days", small_min=1e8, no_cash=True)
+        # FLAGSHIP since 2026-12-13 = core minus serial issuers (max_dil=0.30): +13,320%, Sharpe 1.55, DD -25.6% vs
+        # adaptive +8,860% / 1.26 once its si_days gate saw real short interest. Keep in sync with _cfgkw["flagship"].
+        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30)
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
@@ -4950,6 +4982,17 @@ def build():
         Path("/app/.data/studies/live_flagship_picks.json").write_text(
             json.dumps(_out, indent=2, default=str))
         print("wrote /app/.data/studies/live_flagship_picks.json", flush=True)
+        # forward test: freeze each month's book once its formation date has passed (append-only, first write wins),
+        # so picks are on record before their returns exist; forward_score.py scores them from raw closes
+        _led = Path("/app/.data/studies/forward_ledger.jsonl")
+        _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
+        if str(live_month["date"])[:10] <= pd.Timestamp.today().strftime("%Y-%m-%d") and str(live_month["date"])[:10] not in _done:
+            with _led.open("a") as fh:
+                fh.write(json.dumps({"date": str(live_month["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
+                                     "reconciled": _ok, "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                                     "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
+                                               for p in live_month["picks"] if p.get("ticker")]}, default=str) + "\n")
+            print(f"forward ledger: froze {str(live_month['date'])[:10]}", flush=True)
         sys.exit(0)
 
     if os.environ.get("FLAGSHIP_TRACE"):
@@ -4960,15 +5003,17 @@ def build():
         # CONFIG-parameterized trace so each setup gets its own full doc (subtabs -> per-config trades).
         # FLAGSHIP default = ADAPTIVE: raw-value core + 12-month regime switch. Best risk-adjusted (28447%).
         _cfgkw = {
+            "flagship": dict(max_dil=0.30),        # core minus serial issuers (share count +30%/12m): the deployed flagship
             "adaptive": dict(regime_switch="either", regime_signal="multi",
                              quality_gate="si_days", small_min=1e8, no_cash=True),   # gauntlet-validated stack
             "core": dict(),
             "middle": dict(largecap_mode="skip", largecap_keep={"GLD", "SLV", "PPLT", "USO", "UNG", "URA", "LIT",
                                                                  "COPX", "SLX", "REMX", "XLE", "XLB"}),
             "aggressive": dict(largecap_mode="skip"),
+            "plain": dict(entry=None, conv=1.0),     # no entry filter, equal weight: the bare sector-accel + cheapest-P/B idea
         }
-        _ck = os.environ.get("CONFIG", "adaptive")
-        _kw = _cfgkw.get(_ck, _cfgkw["adaptive"])
+        _ck = os.environ.get("CONFIG", "flagship")
+        _kw = _cfgkw.get(_ck, _cfgkw["flagship"])
         _vk = os.environ.get("VALUE_KEY")
         if _vk:
             _kw = dict(_kw, value_key=_vk)          # override the within-sector selector (e.g. rswk30) for a trace dump
@@ -4978,7 +5023,19 @@ def build():
         _tf = os.environ.get("THIN_FILL")
         if _tf:
             _kw = dict(_kw, thin_fill=_tf)              # thin-book fill A/B: "etf" | "next"
-        perf = run(True, True, country_ok=_is_usca, trace=tr, entry="tl_support", **_kw)  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
+        if os.environ.get("COST_BPS"):
+            _kw = dict(_kw, cost_bps=float(os.environ["COST_BPS"]))   # round-trip cost A/B
+        if os.environ.get("QG"):
+            _kw = dict(_kw, quality_gate=os.environ["QG"])            # quality-gate A/B (e.g. rev_g, ni_margin)
+        if os.environ.get("MAX_DIL"):
+            _kw = dict(_kw, max_dil=float(os.environ["MAX_DIL"]))     # serial-issuer exclusion A/B
+        if os.environ.get("CONV_SIG"):
+            _kw = dict(_kw, conv_signal=os.environ["CONV_SIG"])      # conviction-signal A/B: ad | rsi | both | loss | ad_or_loss
+        if os.environ.get("CONV_W"):
+            _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
+        if os.environ.get("PROFIT"):
+            _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
+        perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
         out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
                                                  "delisted_picks")},
@@ -4986,9 +5043,23 @@ def build():
                           "config": _ck, "selector": "cheapest-P/B value in accelerating sectors; " + _ck + " overlay"},
                "monthly_net": perf.get("monthly"),   # (date, NET monthly return) — deployed series for blend studies
                "months": tr}
-        suffix = "" if _ck == "adaptive" else f"_{_ck}"
+        suffix = "" if _ck == "flagship" else f"_{_ck}"
         if _vk:
             suffix += f"_{_vk}"                      # keep the deployed flagship_history.json untouched
+        if os.environ.get("COST_BPS"):
+            suffix += f"_cost{os.environ['COST_BPS']}"   # cost A/B -> own file
+        if os.environ.get("QG"):
+            suffix += f"_qg{os.environ['QG']}"
+        if os.environ.get("MAX_DIL"):
+            suffix += f"_dil{os.environ['MAX_DIL']}"
+        if os.environ.get("CONV_SIG"):
+            suffix += f"_conv{os.environ['CONV_SIG']}"
+        if os.environ.get("CONV_W"):
+            suffix += f"_w{os.environ['CONV_W']}"
+        if os.environ.get("PROFIT"):
+            suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
+        if MID_MONTH:
+            suffix += "_mid"
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
         if os.environ.get("ROSTER_ADD"):

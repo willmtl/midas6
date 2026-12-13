@@ -4,7 +4,7 @@ fit since the SI long-leg lags but high-SI = crowded value-trap risk). Replicate
 flagship (volatility_regime_study.flagship_monthly) as a baseline SELF-CHECK, then drops candidates
 whose PIT short-interest %-of-shares exceeds a threshold and remeasures RETURN.
 
-SI data: /app/.data/short_interest.jsonl (Polygon, bi-monthly ~2017-12+; short_interest shares,
+SI data: /app/.data/short_interest_polygon.jsonl (Polygon, bi-monthly ~2017-12+; short_interest shares,
 days_to_cover). PIT publication lag: FINRA disseminates ~8-10 business days after settlement_date, so
 a reading is only usable at avail = settlement_date + 10 business days. SI% = short_interest / PIT
 shares_outstanding. Exclude names with SI% > threshold at the rebalance date.
@@ -26,7 +26,7 @@ from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, 
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 
 TOP_N = 10; CONV = 2.0; MIN_DVOL = 5e6
-SI_PATH = Path("/app/.data/short_interest.jsonl")
+SI_PATH = Path("/app/.data/short_interest_polygon.jsonl")
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "flagship_si_exclusion.json"
 
 
@@ -44,7 +44,7 @@ def _perf(r, spy):
 def load_si_pct(midx, common, sh_panel):
     """Monthly PIT SI%-of-shares panel aligned to midx x common (NaN where unknown)."""
     if not SI_PATH.exists():
-        print("  WARN: no short_interest.jsonl", flush=True)
+        print("  WARN: no short_interest_polygon.jsonl", flush=True)
         return None, None
     rows = {}
     dtc = {}
