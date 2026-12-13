@@ -1974,3 +1974,10 @@ accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, t
 Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
 from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
 sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
+
+## Limit-order fills and the CAD view (2026-12-13)
+engine/experiments/wheel_fill.py; new wheel arg `fill` = share of the bid-ask spread won when selling and on roll buy-backs (the roll trigger still compares against the real bid). CAGR / Sharpe / max DD (2020-22, 2023+):
+- fill 0% (backtest: sell at bid, buy at ask): 31.31 / 1.83 / -9.56 (35.20, 28.53)
+- fill 10%: 31.34 / 1.83 / -9.49; 25%: 31.37 / 1.83 / -9.43; 50% (mid): 31.47 / 1.84 / -9.18
+- fill 0% in CAD (x DEXCAUS): 32.53 / 1.83 / -10.93 (35.90, 29.79); QQQ buy-hold USD 17.40 / 0.76 / -35.62
+QQQ weekly spreads are a few cents wide, so mid fills are worth only +0.16 pt CAGR: the wheel's edge does not hinge on fills. The CAD-funded account gained ~1.2 pt CAGR from USD strength over 2020-26 at ~1.4 pt more drawdown; FX is an unhedged bet either way. Final wheel unchanged; use limit orders at mid then step toward the bid.
