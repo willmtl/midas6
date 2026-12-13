@@ -2111,3 +2111,12 @@ Verdict: the 2y synthetic long is the strongest unlevered-by-QQQ line (30.6 / 1.
 margin; the short call caps the rebound and costs the most; the collar is useless on a dip signal. Best with long calls
 only: QQQ base + 5-10% premium per call (30-40 CAGR, -50..-64 DD); best risk-adjusted: 1y calls + covered calls from
 within 10% of the high (18.5 / 1.15 / -24).
+
+### 2026-12-13: LEAPS structures without the 2020 crash, and short-put margin (`experiments/leaps_combo`)
+Same setups started 2021-01 (no March-2020 buys). QQQ 2021+: 13.1 / 0.65 / -36. 2y, CAGR / maxDD from 2021, then peak
+Reg-T naked-put margin (20% of spot - OTM + put, min 10% of strike) / equity over the full run: call lev2 13.0 / -22;
+call lev2 +QQQ 19.0 / -47; synthetic lev2 17.7 / -35, margin 0.81; synthetic lev2 +QQQ 24.5 / -62, margin 1.04 (margin
+call); risk reversal lev2 15.3 / -30, margin 0.64; collar 4.1 / -2. QQQ base + premium per call, 2021+: 1y 5% 22.4 /
+0.76 / -51, 10% 29.3 / 0.78 / -64; 2y 5% 19.6 / 0.72 / -46, 10% 25.4 / 0.75 / -57. Verdict: without 2020 every CAGR
+drops 5-15pt; the edge over QQQ shrinks to Sharpe ~0.75 vs 0.65 for the QQQ-base rows. Synthetic lev2 on T-bills
+(17.7 / -35, margin peak 81% of equity) is the cleanest outperformer; +QQQ with short puts breaches margin.
