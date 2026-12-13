@@ -1921,3 +1921,13 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
 - Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
+
+### 2026-12-13: hold the sector ETFs instead of the small-cap pick (`ETF_ONLY=1 backend/accel_window_study.py`)
+
+Same 142 sleeves, top-10 by each signal, equal-weight ETFs, monthly, 125 months (SPY 282%, Sharpe 0.94, DD -24%).
+Total / Sharpe / DD / turnover per month: accel_3mo 78% / 0.42 / -25% / 63%; blend 2/3/4 147% / 0.62 / -25%;
+MACD histogram 153% / 0.58 / -32%; curvature 113% / 0.56 / -22%; risk-adjusted accel 111% / 0.61 / -20%;
+accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, the best and still below SPY.
+Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
+from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
+sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
