@@ -83,6 +83,42 @@ if os.environ.get("DELISTED", "1") != "0":
                 and tk not in members[sec]:
             members[sec].append(tk); n_dl += 1
     print(f"delisted names added to GICS sectors: {n_dl}", flush=True)
+    # themes too: EODHD industry of each dead name (fetch_delisted_industry.py) -> theme by keyword
+    IND_THEME = {"Biotech": ("biotechnology",), "Regional Banks": ("banks - regional",), "Software": ("software",),
+                 "SaaS": ("software - application",), "Semiconductors": ("semiconductor",), "Medtech": ("medical device",
+                 "health care equipment", "healthcare equipment"), "Insurance": ("insurance",), "Airlines": ("airlines",),
+                 "Aerospace & Defense": ("aerospace",), "Homebuilders": ("residential construction", "household durables"),
+                 "Retail": ("specialty retail", "apparel retail", "department stores"), "Solar": ("solar",),
+                 "Mortgage REITs": ("reit - mortgage", "mortgage real estate"), "MLPs & Pipelines": ("midstream",),
+                 "Internet": ("internet content", "internet & direct marketing"), "Gambling": ("gambling", "casinos"),
+                 "Leisure & Entertainment": ("entertainment", "restaurants", "leisure"), "Cybersecurity": ("security & protection software",),
+                 "Uranium": ("uranium",), "Steel": ("steel",), "Copper Miners": ("copper",), "Transports": ("trucking", "railroads",
+                 "freight"), "Food & Bev": ("packaged foods", "beverages", "food products"), "Agriculture": ("farm products", "agricultural")}
+    ind_p = f"{DATA_IN}/delisted_industry.json"
+    ind = json.load(open(ind_p)) if os.path.exists(ind_p) else {}
+    n_th = 0
+    for tk, v in ind.items():
+        d, txt = dlc.get(tk), " ".join(filter(None, v.values())).lower()
+        nm = (d.name or "").lower() if d else ""
+        if not (d and (d.exchange or "").strip() in MAJOR_EXCH) or any(w in nm for w in ("acquisition", "blank check", " spac")):
+            continue
+        for sec, kws in IND_THEME.items():
+            if sec in members and any(k in txt for k in kws) and tk not in members[sec]:
+                members[sec].append(tk); n_th += 1
+    print(f"delisted names added to themes by industry: {n_th}", flush=True)
+
+# point-in-time rosters: quarterly SEC N-PORT holdings (fetch_nport_rosters.py) from 2019-Q3; before an ETF's first
+# filing the members above stand in. A name counts in a month only if it sat in the latest roster on or before it.
+# ❌ 2026-12-13 the edge mostly survivorship: deployed rule, hold 6m, 2019-26, all 70 ETFs: today's rosters + delisted (GICS
+# and themes by industry, PIT=0) +6.7%/yr t 1.82 -> PIT rosters +3.5%/yr t 0.71, ex-DD -10 -> -30%, grid 15% -> 0% of combos t>2;
+# themes +6.9% t 1.78 -> +4.5% t 0.91; GICS ~0 either way. Hold 3m +8.3% t 1.65 -> +6.9% t 0.89. Not significant: info only.
+np_p = f"{DATA_IN}/nport_rosters.json"
+pit = {} if os.environ.get("PIT", "1") == "0" or not os.path.exists(np_p) else json.load(open(np_p))
+fallback = {sec: set(v) for sec, v in members.items()}  # pre-N-PORT members (roster names added next are not in it)
+for sec in members:
+    for tks in pit.get(ETF[sec], {}).values():
+        members[sec] += [t for t in tks if t not in members[sec] and t not in ETF.values() and "." not in t]
+print(f"ETFs with N-PORT rosters: {sum(ETF[s] in pit for s in members)}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
 snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
@@ -138,19 +174,23 @@ print(f"names {mcap.shape[1]} of {len(tickers)}  dropped vs yfinance {len(bad)}:
 rows = []
 for sec in ETF:
     cols = [t for t in members[sec] if t in mcap.columns]
-    M, E, B = mcap[cols].sum(axis=1, min_count=1), earn[cols].sum(axis=1, min_count=1), book[cols].sum(axis=1, min_count=1)
-    e_lag = earn[cols].shift(P(12))
-    both = earn[cols].notna() & e_lag.notna()
-    e_now, e_was = earn[cols].where(both).sum(axis=1), e_lag.where(both).sum(axis=1)
+    ros = {pd.Timestamp(d): set(v) for d, v in pit.get(ETF[sec], {}).items()}
+    cur = {m: next((ros[d] for d in sorted(ros, reverse=True) if d <= m), fallback[sec]) for m in midx}
+    on = pd.DataFrame({m: [t in cur[m] for t in cols] for m in midx}, index=cols).T
+    mc, ea, bo = mcap[cols].where(on), earn[cols].where(on), book[cols].where(on)
+    M, E, B = mc.sum(axis=1, min_count=1), ea.sum(axis=1, min_count=1), bo.sum(axis=1, min_count=1)
+    e_lag = ea.shift(P(12))
+    both = ea.notna() & e_lag.notna()
+    e_now, e_was = ea.where(both).sum(axis=1), e_lag.where(both).sum(axis=1)
     g = (e_now / e_was - 1).where(e_was > 0)
     # what moved P/E over 12m, same names: log P/E change = log mcap change - log earnings change
-    m_lag = mcap[cols].shift(P(12)).where(both)
-    lpx = np.log(mcap[cols].where(both).sum(axis=1) / m_lag.sum(axis=1))
+    m_lag = mc.shift(P(12)).where(both)
+    lpx = np.log(mc.where(both).sum(axis=1) / m_lag.sum(axis=1))
     dlpe = lpx - np.log(e_now / e_was).where((e_was > 0) & (e_now > 0))
     # px_sh = share of a P/E fall that came from price (1 = selloff, 0 = earnings arrived); loss-to-profit = all earnings
     px_sh = (lpx / dlpe).where(dlpe < 0).clip(0, 1).mask((e_was <= 0) & (e_now > 0), 0.0)
     g = g.clip(-0.5, 1.0)
-    n = mcap[cols].notna().sum(axis=1)
+    n = mc.notna().sum(axis=1)
     pe = (M / E).where((E > 0) & (n >= MIN_N))
     rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g),
                                   pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g,
@@ -232,3 +272,16 @@ v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 </script>"""
 open(f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html", "w").write(html)
 print(f"page -> {DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html")
+
+# paper trade (forward test): each run appends the bottoms of the latest COMPLETED month if not yet logged; history stays untouched,
+# so only months logged at the time count as out-of-sample.
+# shortcut: only the latest completed month is logged (celery beat is off), so run the scan at least monthly. Evaluate later: ETF return after logged month vs sector basket.
+PAPER = os.environ.get("PAPER_LOG", "/app/sector_bottom_paper.csv")
+if FREQ == "ME":
+    done = midx[midx <= pd.Timestamp(today)]
+    log = pd.read_csv(PAPER, parse_dates=["month"]) if os.path.exists(PAPER) else None
+    new = df[df.bottom & (df.month == done[-1])] if len(done) and (log is None or done[-1] > log.month.max()) else df[:0]
+    if len(new):
+        new = new.assign(logged_at=today.isoformat())[["month", "sector", "etf", "comp_z", "px_sh", "pe", "pb", "logged_at"]]
+        new.to_csv(PAPER, mode="a", header=log is None, index=False, float_format="%.3f")
+    print(f"paper log {PAPER}: +{len(new)} ({done[-1].date() if len(done) else '-'})", flush=True)

@@ -262,3 +262,16 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+Sector P/E bottom signal (backend/sector_pe_bottom_scan.py + sector_bottom_backtest.py, 2026-12-08..13). Per sector or
+theme ETF: comp_z = mean expanding z of log P/E, implied forward P/E, P/B vs its own history; bottom = comp_z <= -1 and
+up >= 0.25 off its 6-month low, minus selloff bottoms (px_sh >= 0.5: P/E fall mostly from price, rel6 -3.5%). Portfolio:
+equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-weight all sector ETFs.
+- Today's rosters, survivor-only: +9.6%/yr t 2.38, 92 months, hold 3m +17%/yr t 2.92 (month-end offset luck: 6m fair ~+7%).
+- Weekly refuted: +2.2%/yr t 0.56 (z noise fires the turn).
+- + 1,420 delisted names in their GICS sector: +8.6% t 2.28; GICS sectors alone ~0 (+0.7% t 0.09).
+- + 781 delisted names in themes by EODHD industry (PIT=0): +6.7% t 1.82, themes +6.9% t 1.78.
+- BEST-EFFORT TRUTH, point-in-time rosters from SEC N-PORT (quarterly from 2019-Q3, 70 ETFs, fetch_nport_rosters.py):
+  +3.5%/yr t 0.71, hit 48%, excess DD -30%; themes +4.5% t 0.91; GICS 0.0; hold 3m +6.9% t 0.89; 0 of 54 grid combos
+  t>2 (was 15%). Most of the edge was survivorship. Kept as an info-only scan; paper trade logs each completed month to
+  backend/sector_bottom_paper.csv (first: 2026-11 XRT, WOOD, MSOS) to test it forward.
