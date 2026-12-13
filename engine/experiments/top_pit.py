@@ -13,7 +13,7 @@ qd = [d for i, d in enumerate(qd) if i == len(qd) - 1 or qd[i - 1].month != d.mo
 snap = pd.DataFrame.from_records(Candle.objects.filter(interval='1d', date__in=qd).values('ticker', 'date', 'close'))
 rep = rep.dropna().assign(avail_date=lambda r: pd.to_datetime(r.avail_date)).sort_values('avail_date')
 snap = pd.merge_asof(snap.assign(date=pd.to_datetime(snap.date)).sort_values('date'), rep, left_on='date', right_on='avail_date', by='ticker').dropna()
-cand = sorted({t for _, g in snap.assign(cap=snap.close * snap.shares_outstanding).groupby('date') for t in g.nlargest(40, 'cap').ticker})
+cand = sorted({t for _, g in snap.assign(cap=snap.close * snap.shares_outstanding).groupby('date') for t in g.nlargest(max(40, N * 3 // 2), 'cap').ticker})
 rep = rep[rep.ticker.isin(cand)]
 px = pd.DataFrame.from_records(Candle.objects.filter(ticker__in=cand, interval='1d', date__gte='2019-06-01').values('ticker', 'date', 'close', 'volume'))
 px['dv'] = px.close * px.volume
@@ -24,7 +24,7 @@ for tk, g in rep.groupby('ticker'):
     s = pd.Series(g.shares_outstanding.to_numpy(float), g.avail_date.to_numpy())
     s = s[~s.index.duplicated(keep='last')]; ix = px.index.union(s.index)
     sh[tk] = s.reindex(ix).ffill(limit_area=None).where(pd.Series(s.index, s.index).reindex(ix).ffill().rsub(ix).dt.days.le(400)).reindex(px.index)   # report older than 400 days: no cap
-cap = (px.reindex(columns=list(sh)) * pd.DataFrame(sh)).where(dv.reindex(columns=list(sh)).rolling(20, min_periods=10).median() >= 5e8)   # junk filter (bad candles, SPAC units): median $ volume >= $500M, every real top-10 name trades more
+cap = (px.reindex(columns=list(sh)) * pd.DataFrame(sh)).where(dv.reindex(columns=list(sh)).rolling(20, min_periods=10).median() >= (5e8 if N <= 20 else 1e8))   # junk filter (bad candles, SPAC units): median $ volume >= $500M, every real top-10 name trades more; $100M for top 100
 co = {'GOOG': 'GOOGL', 'BRK-A': 'BRK-B', 'FB_old': 'META'}   # one line per company: keep a single share class
 cap = cap.drop(columns=[c for c in co if c in cap and co[c] in cap] + ['TNT'])   # TNT: broken DB candles (~$8,600 a share in 2021)
 top = {str(d.date()): r.dropna().nlargest(N).index.tolist() for d, r in cap.iterrows()}
