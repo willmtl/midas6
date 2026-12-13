@@ -473,3 +473,21 @@ DD = `indicators.independent().isortino` vs SPY; green means > 0.
   | skip red DD + RSI < SMA14 | +9,767% | 1.35 | | |
 
   Candidate: an RSI-extremes skip, still to be checked in an engine rerun with replacement picks (n is small: 59 picks).
+
+## 2026-12-13 — RSI(14) skip band in the flagship engine (`RSI_SKIP=lo,hi`, off by default)
+- **Rule:** at formation, a candidate with RSI(14) on daily closes below lo or above hi is skipped, and the next-cheapest name in the sector takes its place. Full engine reruns, net of costs.
+- **Results:**
+
+  | Arm | Total | Sharpe | DD | H1 (Sh) | H2 (Sh) |
+  |---|---|---|---|---|---|
+  | base | +13,320% | 1.55 | -25.6% | +1,506% (1.66) | +736% (1.44) |
+  | 30–70 | +21,136% | 1.67 | -26.4% | +1,696% (1.69) | +1,082% (1.63) |
+  | 0–70 | +20,507% | 1.68 | -25.4% | +1,639% (1.71) | +1,085% (1.65) |
+  | 30–100 | +13,794% | 1.54 | | | |
+  | 25–75 | +13,480% | 1.55 | | | |
+  | 35–65 | +9,462% | 1.47 | | | |
+
+- **Upper-threshold plateau (lo = 0):** 65: +10,527% / 1.50 · 68: +10,903% / 1.53 · 70: +20,507% / 1.68 · 72: +18,112% / 1.66 · 75: +13,551% / 1.56 · 80: +14,232% / 1.57.
+- **Why 68 falls off a cliff:** it also skips two lottery winners with RSI 68–70, MVST (2024-12 base +17.8% → arm -13.1%) and BBBY (2020-07 +33.8% → +13.9%).
+- **The 70 gain is broad:** 37 months differ, 25 of them better, 1.54× base. Without its 3 best swap months it is still 1.32×.
+- **Verdict:** the effect is all on the overbought side; skipping oversold names adds nothing. It peaks at 70–72 and is fragile below 70, because a tighter band starts cutting the right-tail winners the strategy lives on. Candidate: RSI_SKIP=0,70 (or 0,72). Not deployed; the flagship switch is the user's decision.
