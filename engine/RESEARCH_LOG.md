@@ -314,3 +314,19 @@ from Polygon: 612,569 rows, 5,457 tickers, 2017-12-29 to 2026-11-30, no duplicat
 Gate on is worse on every measure. Earlier adaptive results that beat core came from the empty file. Best risk-adjusted
 config is core. flagship_history.json/html now hold the gate-on adaptive run. Next: drop si_days from adaptive or test
 the rest of adaptive (regime switch, small_min, no_cash) without it.
+
+## 2026-12-13 — NEW FLAGSHIP: core minus serial issuers (max_dil=0.30)
+Filter: before picking the cheapest P/B in a sleeve, drop candidates whose split-consistent share count (sh_adj, PIT)
+grew more than X over the last 12 months; no share data = keep. Survivorship-corrected, 0 bps.
+
+| config | total | CAGR | Sharpe | DD |
+|---|---|---|---|---|
+| core | +9,706% | 57.0% | 1.44 | -30.8% |
+| **core, max_dil 0.30 (flagship)** | **+13,320%** | **61.9%** | **1.55** | **-25.6%** |
+| adaptive (real SI) | +8,860% | 54.5% | 1.26 | -43.6% |
+| adaptive, max_dil 0.15 | +9,958% | 56.2% | 1.30 | -38.9% |
+
+Both configs improve on every measure. Adopted as flagship by user: CONFIG default and LIVE_PICK now "flagship";
+adaptive moved to flagship_history_adaptive.*. December book (2026-11-30): SPIR, DQ, SEDG, ATO, AMZN, MNST; FCEL and
+RDW are filtered out (Hydrogen sleeve skips). Pending robustness: core 0.15, adaptive 0.30. Caveat: thresholds 0.15/0.30
+chosen after seeing the serial-diluter screen; not yet split-half tested.
