@@ -397,7 +397,7 @@ ACTIVE_JOBS = {
     "fred-macro-daily",                 # MacroSeries (flagship regime panel)
     "eodhd-delisted-weekly",            # DelistedCompany (flagship survivorship + enrich)
     "refresh-analyst-ratings-nightly",  # .data/analyst_ratings.jsonl (flagship upside/upgrades)
-    "refresh-short-interest-nightly",   # .data/short_interest.jsonl (flagship SI)
+    "refresh-short-interest-nightly",   # .data/short_interest_polygon.jsonl (flagship SI)
     "expanded-universe-weekly",         # .data/expanded_holdings.json (rotation call EXPANDED_UNIVERSE)
     "ensure-universe-data-weekly",      # candles + financials for new ETF constituents
     "finviz-universe-weekly",           # .data/finviz_universe.json (flagship universe)
