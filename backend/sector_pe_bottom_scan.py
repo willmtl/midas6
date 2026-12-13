@@ -49,6 +49,7 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN", "ALT", "GPCR", "MTSR"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
 MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
+CHAIN = os.environ.get("CHAIN", "1") != "0"  # chain-linked sector multiples (see the aggregate loop)
 FREQ = os.environ.get("FREQ", "ME")  # "W-FRI" = weekly; windows stay in months, P() converts them to periods
 PER, PY = {"ME": "M"}.get(FREQ, FREQ), (12 if FREQ == "ME" else 52)
 P = lambda months: round(months * PY / 12)
@@ -112,6 +113,8 @@ if os.environ.get("DELISTED", "1") != "0":
 # ❌ 2026-12-13 the edge mostly survivorship: deployed rule, hold 6m, 2019-26, all 70 ETFs: today's rosters + delisted (GICS
 # and themes by industry, PIT=0) +6.7%/yr t 1.82 -> PIT rosters +3.5%/yr t 0.71, ex-DD -10 -> -30%, grid 15% -> 0% of combos t>2;
 # themes +6.9% t 1.78 -> +4.5% t 0.91; GICS ~0 either way. Hold 3m +8.3% t 1.65 -> +6.9% t 0.89. Not significant: info only.
+# ✅ 2026-12-13 CHAIN=1 (chain-linked multiples, no roster-change jumps): all +4.3% t 0.81 -> +6.3% t 1.12, excess DD -31 -> -23%;
+# themes +5.4% t 1.01 -> +7.1% t 1.30 (2019-22 +9.7%, 2023-26 +4.5%); hold 3m worse (+2.6%); grid still 0 of 54 t>2. Still info only.
 np_p = f"{DATA_IN}/nport_rosters.json"
 pit = {} if os.environ.get("PIT", "1") == "0" or not os.path.exists(np_p) else json.load(open(np_p))
 fallback = {sec: set(v) for sec, v in members.items()}  # pre-N-PORT members (roster names added next are not in it)
@@ -193,8 +196,16 @@ for sec in ETF:
     g = g.clip(-0.5, 1.0)
     n = mc.notna().sum(axis=1)
     pe = (M / E).where((E > 0) & (n >= MIN_N))
-    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g),
-                                  pb=(M / B).where((B > 0) & (n >= MIN_N)), eps_g=100 * g,
+    pb = (M / B).where((B > 0) & (n >= MIN_N))
+    if CHAIN:  # roster changes make the aggregate jump: chain each month's change over names held at both ends
+        same = on & mcap[cols].notna() & mcap[cols].shift(1).notna()
+        def chain(num, den, raw):
+            ratio = lambda k: num.shift(k).where(same).sum(axis=1) / den.shift(k).where(same).sum(axis=1)
+            r = np.log(ratio(0) / ratio(1)).where((ratio(0) > 0) & (ratio(1) > 0) & raw.notna() & raw.shift(1).notna())
+            c = np.exp(r.fillna(0).cumsum()).where(raw.notna())
+            return c * (raw / c).dropna().iloc[-1] if raw.notna().any() else raw  # level = today's real multiple
+        pe, pb = chain(mcap[cols], earn[cols], pe), chain(mcap[cols], book[cols], pb)
+    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g), pb=pb, eps_g=100 * g,
                                   px12=100 * np.expm1(lpx), px_sh=px_sh), index=midx))
 df = pd.concat(rows).rename_axis("month").reset_index()
 

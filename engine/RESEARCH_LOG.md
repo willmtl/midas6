@@ -275,3 +275,7 @@ equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-we
   +3.5%/yr t 0.71, hit 48%, excess DD -30%; themes +4.5% t 0.91; GICS 0.0; hold 3m +6.9% t 0.89; 0 of 54 grid combos
   t>2 (was 15%). Most of the edge was survivorship. Kept as an info-only scan; paper trade logs each completed month to
   backend/sector_bottom_paper.csv (first: 2026-11 XRT, WOOD, MSOS) to test it forward.
+- Chain-linked sector multiples (CHAIN=1, default: each month's change over names held at both ends, so quarterly
+  roster changes stop making the aggregate jump), PIT rosters: all ETFs +6.3%/yr t 1.12, excess DD -23% (unchained
+  same day +4.3% t 0.81, -31%); themes +7.1% t 1.30, both halves positive (2019-22 +9.7%, 2023-26 +4.5%); hold 3m
+  +2.6%; 0 of 54 grid combos t>2. Better method, still not significant: info only, wait for the paper log.
