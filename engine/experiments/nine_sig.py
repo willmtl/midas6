@@ -14,7 +14,7 @@ def nine_sig(stock, bond, growth=1.09, stick=True, cap=0.6):
     s_val, b_val = 0.6, 0.4
     hi2 = stock.rolling(504, min_periods=1).max()
     q_ends = set(stock.groupby(stock.index.to_period("Q")).tail(1).index[:-1])
-    skip, eq, trades = 0, [], []
+    skip, was_down, eq, trades = 0, False, [], []
     for i, d in enumerate(stock.index):
         if i:
             s_val *= stock.iloc[i] / stock.iloc[i - 1]
@@ -26,8 +26,10 @@ def nine_sig(stock, bond, growth=1.09, stick=True, cap=0.6):
                 diff = 0
             diff = max(diff, -b_val)  # buy only what the bond sleeve can pay
             s_val, b_val = s_val - diff, b_val + diff
-            if stick and stock.iloc[i] < 0.7 * hi2.iloc[i]:
+            down = stock.iloc[i] < 0.7 * hi2.iloc[i]
+            if stick and down and not was_down:  # once per drawdown, so later profits still refill bonds
                 skip = 2
+            was_down = down
             if cap and b_val > cap * (s_val + b_val):
                 s_val, b_val = 0.6 * (s_val + b_val), 0.4 * (s_val + b_val)
             trades.append(dict(date=d, trade=-diff, tqqq=s_val, agg=b_val))
