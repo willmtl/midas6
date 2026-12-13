@@ -262,25 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-Buying LEAPS calls on top-10 dips (`experiments/leaps_buy`, 2020-01..2026-12; same signal, universe and data path as
-leaps_dip, calls instead). Buy the call nearest 365 DTE at the next session's ask, strike by delta; sell at the bid at
-60 DTE (or at +100%, tp1.0); a name still in its drawdown re-buys the next session (a roll). Sized to lev x the slot in
-share exposure (premium capped at the slot), rest in T-bills; marked at the bid. Shares = same entry/exit days.
-| variant                         | CAGR  | vol   | Sharpe | max DD | trades | win |
-| dd30% 0.50d slots10 lev1        | 11.7% | 9.5%  | 1.21   | -12.2% | 33     |     |
-| dd30% 0.50d slots5 lev1         | 17.5% | 15.8% | 1.10   | -21.7% |        |     |
-| dd30% 0.50d slots10 lev2        | 19.5% | 17.3% | 1.11   | -24.8% |        |     |
-| dd30% 0.80d slots10 lev2        | 23.7% | 23.4% | 1.02   | -44.2% | 33     | 73% |
-| dd30% shares slots5 / slots10   | 22.1% / 15.6% | 26.1% / 15.0% | 0.90 / 1.04 | -51% / -29% | | |
-| dd20% 0.50d slots5 lev1         | 14.7% | 16.4% | 0.92   | -20.2% | 52     | 58% |
-| dd20% shares slots5 / slots10   | 16.0% / 14.3% | 28.7% / 20.9% | 0.66 / 0.75 | -52% / -33% | | |
-| dd10% 0.80d slots5 lev1         | 15.6% | 24.8% | 0.71   | -40.4% | 85     | 58% |
-| QQQ buy-hold                    | 17.0% | 25.2% | 0.75   | -35.6% |        |     |
-Calls at 1x share exposure keep most of the dip-buy's return with about half its drawdown (the premium is the most a
-trade can lose); at 0.50d they beat shares on Sharpe in every dd cell. 2x exposure at 0.50d with dd30% beat QQQ on CAGR
-(19.5%) and Sharpe (1.11 vs 0.75) with a -25% max DD. Deeper ITM (0.8d) behaves like shares: more CAGR, more DD.
-Take-profit at +100% cuts CAGR in most cells (winners are the 2020 and 2023-25 rebounds, +3x to +6x). Losers are the
-2022 second legs (META, TSLA, NVDA, BABA, AMZN, TSM calls bought early 2022 all went to ~0). Caveats: dd30% has 33
-trades, 2020 Covid and 2023 rebounds carry the mean; fractional contracts; no commissions; one path.
-Trades: engine/.cache/leaps_buy_trades.csv.
