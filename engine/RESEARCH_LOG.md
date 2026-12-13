@@ -2161,6 +2161,15 @@ margin; the short call caps the rebound and costs the most; the collar is useles
 only: QQQ base + 5-10% premium per call (30-40 CAGR, -50..-64 DD); best risk-adjusted: 1y calls + covered calls from
 within 10% of the high (18.5 / 1.15 / -24).
 
+### 2026-12-13: LEAPS structures without the 2020 crash, and short-put margin (`experiments/leaps_combo`)
+Same setups started 2021-01 (no March-2020 buys). QQQ 2021+: 13.1 / 0.65 / -36. 2y, CAGR / maxDD from 2021, then peak
+Reg-T naked-put margin (20% of spot - OTM + put, min 10% of strike) / equity over the full run: call lev2 13.0 / -22;
+call lev2 +QQQ 19.0 / -47; synthetic lev2 17.7 / -35, margin 0.81; synthetic lev2 +QQQ 24.5 / -62, margin 1.04 (margin
+call); risk reversal lev2 15.3 / -30, margin 0.64; collar 4.1 / -2. QQQ base + premium per call, 2021+: 1y 5% 22.4 /
+0.76 / -51, 10% 29.3 / 0.78 / -64; 2y 5% 19.6 / 0.72 / -46, 10% 25.4 / 0.75 / -57. Verdict: without 2020 every CAGR
+drops 5-15pt; the edge over QQQ shrinks to Sharpe ~0.75 vs 0.65 for the QQQ-base rows. Synthetic lev2 on T-bills
+(17.7 / -35, margin peak 81% of equity) is the cleanest outperformer; +QQQ with short puts breaches margin.
+
 ## Live runner for the final wheel: engine/live/wheel_live.py (2026-12-13)
 
 A standalone script (no engine imports) runs the final QQQ wheel against IB Gateway once a day near the close and drafts the day's orders. It reads the account (USD cash plus SGOV, QQQ shares, short QQQ options), takes three years of adjusted daily bars for QQQ and SPY from IBKR, and recomputes down+intra (adjusted close under EMA50, residual DD score vs SPY below zero, close under open) on the last completed bar, as the backtest signals at the close and fills at the next one. The earnings block comes from the EODHD earnings calendar (AAPL/MSFT/NVDA/AMZN/META/GOOGL reporting within 10 days). Contracts are picked as the backtest's pick(): the expiry closest to 7 days (within 3.5), IBKR model delta nearest 0.20 (put) or 0.50 (call), spread at most 10% of mid + 0.05. Puts are sized on cash // (strike x 100), calls on all shares. +roll buys back a put whose stock closed below its level at the sale while the put's ask is under the premium (avgCost), then sells a new put; a short expiring out of the money today is replaced at once (exp_same). The spot at each put's sale is kept in wheel_state.json in the working folder.
