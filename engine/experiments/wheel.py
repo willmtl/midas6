@@ -25,7 +25,7 @@ import argparse
 import dataclasses
 import numpy as np
 import pandas as pd
-from engine import indicators as ind
+from engine import data, indicators as ind
 from engine.backtest import Backtest, pick
 from engine.config import Config, UNIVERSE
 from engine.run import OUT, md_table
@@ -132,6 +132,15 @@ def stats(e):
                max_dd=(e / e.cummax() - 1).min())
     return out | {f"cagr {h}": (e[a:b].iloc[-1] / e[a:b].iloc[0]) ** (252 / len(e[a:b])) - 1 if len(e[a:b]) > 1 else np.nan
                  for h, (a, b) in HALVES.items()}
+
+
+def earnings_block(sessions, days=10, names=("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")):
+    """True on sessions where one of the mega caps reports within the next `days` calendar days (report day or the day
+    after, for after-close reports): no new put then (puts=~earnings_block(...)), RESEARCH_LOG 2026-12-13."""
+    ev = pd.to_datetime(pd.concat([data.earnings(k).report_date for k in names]))
+    ev = np.sort(pd.concat([ev, ev + pd.Timedelta(days=1)]).values)
+    s = pd.DatetimeIndex(sessions)
+    return pd.Series(np.searchsorted(ev, (s + pd.Timedelta(days=days)).values, "right") > np.searchsorted(ev, s.values, "right"), s)
 
 
 def rules(bt, tk):

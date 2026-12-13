@@ -1331,3 +1331,10 @@ SPY: its DD score vs SPY is always 0, so the call signal never fires and the whe
 Verdict:
 - Candidate: skip new QQQ puts when AAPL / MSFT / NVDA / AMZN / META / GOOGL report within the next 7-10 days. +2.9 to +4.0 CAGR, Sharpe 1.54 to 1.83, max dd -13.6 to -9.5, and it holds across windows of 7-14 days and with any single name dropped. Caveat: the rule was found on the same data it was scored on, and EODHD report dates are actual dates (normally announced 2-4 weeks ahead, so usable live).
 - Refuted: regime put delta on QQQ, ladder (contract rounding at $69k a tranche costs return), FOMC/CPI skip, the SPY wheel. Sleeve: +1 to +2 CAGR for a worse drawdown.
+
+## 2026-12-13: FINAL strategy updated: earnings skip added (user decision)
+QQQ wheel as before (down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delta calls, next-session fills, resale at the expiry close), plus: no new put while AAPL, MSFT, NVDA, AMZN, META or GOOGL reports within the next 10 calendar days (report day or the day after). The cash waits in T-bills; shares already held and their calls are unaffected.
+`wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, puts=~earnings_block(bt.sessions))`
+- $1M start (chart): 32.18% CAGR / Sharpe 1.82 / max dd -10.0% (2020-22 36.3, 2023+ 29.2), vs 29.1 / 1.53 / -13.8 without the skip. $208,623 start: 31.31 / 1.83 / -9.56.
+- Chart: `python engine/reports/qqq_chart.py earn`, then `chart_html.py engine/reports/qqq_wheel_earn_chart.json engine/reports/qqq_wheel_earn_chart.html`.
+- Next blocked window: 2027-01-18 to 2027-01-28 (MSFT / META 01-27, AAPL 01-28). NVDA, AMZN and GOOGL's next dates were not in EODHD yet: check them before each put from February on.
