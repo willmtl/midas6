@@ -2110,6 +2110,8 @@ def build():
                     _rs = rsi_slope3.loc[date].get(p); _pr = px_ret3.loc[date].get(p)
                     _rsi_cv = pd.notna(_rs) and pd.notna(_pr) and _rs > 0 and _pr < 0
                     _cv = _rsi_cv if conv_signal == "rsi" else (accumulating(p, date) and _rsi_cv)
+                elif conv_signal in ("loss", "ad_or_loss"):      # winner profile A/B: loss-making (TTM NI < 0), alone or OR A/D
+                    _cv = bool(ttm_ni.loc[date].get(p, np.nan) < 0) or (conv_signal == "ad_or_loss" and accumulating(p, date))
                 else:
                     _cv = accumulating(p, date)                      # default: A/D-divergence (the wired signal)
                 w = _conv if _cv else 1.0
@@ -5027,6 +5029,10 @@ def build():
             _kw = dict(_kw, quality_gate=os.environ["QG"])            # quality-gate A/B (e.g. rev_g, ni_margin)
         if os.environ.get("MAX_DIL"):
             _kw = dict(_kw, max_dil=float(os.environ["MAX_DIL"]))     # serial-issuer exclusion A/B
+        if os.environ.get("CONV_SIG"):
+            _kw = dict(_kw, conv_signal=os.environ["CONV_SIG"])      # conviction-signal A/B: ad | rsi | both | loss | ad_or_loss
+        if os.environ.get("CONV_W"):
+            _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
@@ -5046,6 +5052,10 @@ def build():
             suffix += f"_qg{os.environ['QG']}"
         if os.environ.get("MAX_DIL"):
             suffix += f"_dil{os.environ['MAX_DIL']}"
+        if os.environ.get("CONV_SIG"):
+            suffix += f"_conv{os.environ['CONV_SIG']}"
+        if os.environ.get("CONV_W"):
+            suffix += f"_w{os.environ['CONV_W']}"
         if os.environ.get("PROFIT"):
             suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:
