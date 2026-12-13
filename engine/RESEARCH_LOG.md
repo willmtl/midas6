@@ -330,3 +330,18 @@ Both configs improve on every measure. Adopted as flagship by user: CONFIG defau
 adaptive moved to flagship_history_adaptive.*. December book (2026-11-30): SPIR, DQ, SEDG, ATO, AMZN, MNST; FCEL and
 RDW are filtered out (Hydrogen sleeve skips). Pending robustness: core 0.15, adaptive 0.30. Caveat: thresholds 0.15/0.30
 chosen after seeing the serial-diluter screen; not yet split-half tested.
+
+### max_dil sweep (core) and split halves (H1 to 2021-09, H2 after)
+| max_dil | total | CAGR | Sharpe | DD | H1 | H2 |
+|---|---|---|---|---|---|---|
+| none | +9,706% | 57.0% | 1.44 | -30.8% | +1,313% / 1.59 | +594% / 1.27 |
+| 0.15 | +7,825% | 53.7% | 1.47 | -25.0% | +1,187% / 1.60 | +516% / 1.32 |
+| 0.20 | +13,284% | 61.9% | 1.56 | -29.6% | +1,396% / 1.66 | +795% / 1.44 |
+| 0.25 | +14,043% | 62.8% | 1.57 | -25.6% | +1,662% / 1.72 | +703% / 1.41 |
+| **0.30** | **+13,320%** | **61.9%** | **1.55** | **-25.6%** | **+1,506% / 1.66** | **+736% / 1.44** |
+| 0.40 | +12,060% | 60.4% | 1.55 | -25.6% | +1,522% / 1.64 | +650% / 1.46 |
+| 0.50 | +14,491% | 63.3% | 1.58 | -25.6% | +1,566% / 1.68 | +776% / 1.47 |
+
+Plateau from 0.20 to 0.50: every cap beats core in both halves on return and Sharpe. 0.15 is too tight (cuts growth
+issuers too). Kept 0.30, the middle of the plateau, rather than the best cell. Adaptive does not benefit: max_dil 0.30
+gives +8,721% / 1.23 / -45.1% (vs +8,860% / 1.26 without), 0.15 gives +9,958% / 1.30; noise around a weaker base.
