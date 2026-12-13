@@ -1445,3 +1445,39 @@ The window flips the sign of the directional trades. Bear put spreads lose in no
 The risk reversal and collar are long QQQ in disguise. They earn less in the window than outside, and the risk reversal's percent-of-risk figure is meaningless (its max loss is set by the 50% price grid).
 
 Open lead: a small bear put spread as a hedge during the window. This needs a significance test (t-stat, by year) and a run inside the wheel before it counts.
+
+## 2026-12-13: every option strategy on the CBOE list, by market condition (`engine/experiments/option_zoo.py`)
+
+There are 41 unique payoffs (parity duplicates folded in: covered call ~ short put, synthetic stock ~ stock, synthetic put ~ long put). Each is tested on QQQ with 7-day legs, plus 30-day back legs for the calendars, one trade per weekly cycle: 288 cycles from 2020-03 to 2026-12. Results are split by 12 conditions on the signal day:
+- all;
+- in or outside the earnings window;
+- above or below EMA50;
+- DD score above or below 0;
+- 20-day vol above or below its 1-year median;
+- RSI14 under 40 or over 60;
+- down+intra call days.
+
+That makes 492 tests. A result counts only with |t| >= 3.4 (Bonferroni 5%) and the same sign in 2020-23 and 2024-26. The full table is in engine/reports/option_zoo.csv (untracked).
+
+12 tests pass. All of them say one of two things.
+
+| condition | structure | trades | P&L % spot / week | t | win % | years + |
+|---|---|---|---|---|---|---|
+| all | short put 0.20 | 279 | +0.163 | 3.90 | 86.4 | 7/7 |
+| DD score > 0 | short put 0.20 | 156 | +0.200 | 3.87 | 87.2 | 7/7 |
+| high vol | short put 0.20 | 142 | +0.228 | 3.67 | 88.0 | 7/7 |
+| RSI14 < 40 | short put 0.20 | 29 | +0.502 | 5.38 | 96.6 | 6/7 |
+| all | long put 0.20 | 279 | -0.175 | -4.19 | 13.6 | 0/7 |
+| all | short put calendar | 278 | -0.148 | -4.38 | 37.8 | 0/7 |
+| all | short call calendar | 288 | -0.119 | -3.63 | 40.3 | 0/7 |
+
+The remaining passes are the long put 0.20 losing (RSI14 < 40, DD > 0, high vol) and the short put calendar losing (outside the earnings window, DD > 0), the mirrors of the above.
+
+1. Selling the 0.20 put has a real edge, which is the wheel's own leg. It is stronger on oversold days (RSI14 < 40: +0.50% a week, 29 trades), in high vol, and with DD > 0. Buying that put is its mirror and loses.
+2. The short calendars lose, but the long calendars are about zero (call -0.014, put +0.004). That loss is the bid-ask cost, not an edge.
+
+No spread, butterfly, condor, ratio, straddle or strangle passes under any condition. The window's bear put spread (+0.068, t below the bar) does not pass either, so it is noise.
+
+Note: standalone, the short 0.20 put earns about the same in the earnings window as outside it (+0.177 vs +0.157). The skip helps the wheel because assignment there leaves it holding falling shares, which a cash-settled trade does not count.
+
+Lead: sell a bigger put (more contracts on margin, or a higher delta) on RSI14 < 40 days. Test it inside the wheel.
