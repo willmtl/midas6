@@ -1392,3 +1392,18 @@ Re-tune: the current settings stay best. The result is sharply peaked, though: 0
 Put spread (new `wheel(wing=(frac, Series))`): it is worse than skipping at every width. The short leg still gets assigned in the window, and the wing only pays below its strike, so the skip's protection is mostly lost.
 
 Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawdown, with the Sharpe flat. It is the same strategy at a bigger size, and lev 1.2 fills the 4th contract at $208k. Not modelled: IBKR margin hikes and forced selling in a crash. It needs a margin account. Not adopted unless the user chooses it.
+
+## 2026-12-13: buy or sell a 7-day put + call on QQQ in the earnings window (`engine/experiments/strangle_window.py`)
+
+This was the user's idea for the window the earnings skip leaves idle. It is tested trade by trade, with no overlap, from 2020-03 to 2026-12. Fills are at the next session's quotes (ask to buy, bid to sell) and positions are settled at intrinsic on the expiry close. Cost and P&L are per trade, in % of spot.
+
+| structure | window | trades | cost | long P&L | short P&L | long win % |
+|---|---|---|---|---|---|---|
+| straddle 0.50 delta | no | 202 | 2.468 | -0.231 | 0.177 | 37.6 |
+| straddle 0.50 delta | yes | 83 | 2.459 | -0.266 | 0.216 | 37.3 |
+| strangle 0.20 delta | no | 203 | 0.709 | -0.066 | 0.042 | 31.5 |
+| strangle 0.20 delta | yes | 83 | 0.712 | -0.140 | 0.116 | 30.1 |
+
+Buying is refuted. It loses money in and out of the window, and loses more in it, so the window's options are not underpriced for volatility. The window's danger for the wheel is directional (puts assigned on drops), not a bigger move both ways.
+
+Selling earns a little more in the window: +0.12% a week for the 0.20 strangle, which is about +1.8% a year on the account at full size over 31% of days. It needs a naked call (margin, unlimited loss) with the put still assigned on drops. Not adopted; the skip stays.
