@@ -15,8 +15,8 @@ from pathlib import Path
 from collections import defaultdict
 from core.models import DelistedCompany, EarningsEvent
 
-_CK = os.environ.get("CONFIG", "adaptive")
-_SUF = "" if _CK == "adaptive" else f"_{_CK}"
+_CK = os.environ.get("CONFIG", "flagship")
+_SUF = "" if _CK == "flagship" else f"_{_CK}"
 IN = Path(f"/app/.data/studies/flagship_history{_SUF}.json")
 OUT = Path(f"/app/.data/studies/flagship_history{_SUF}_enriched.json")
 

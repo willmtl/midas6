@@ -1173,6 +1173,7 @@ def build():
     ttm_rev_g = ttm_rev / ttm_rev.shift(12) - 1          # YoY TTM revenue growth (hypergrowth LEVEL, RKLB thesis)
     QFACTORS["rev_g"] = ttm_rev_g                         # quality_gate="rev_g": keep the faster-growing half
     QFACTORS["ni_margin"] = ttm_ni / ttm_rev.where(ttm_rev != 0)
+    QFACTORS["sh_g12"] = sh_adj / sh_adj.shift(12) - 1   # 12m share-count growth (split-consistent): max_dil filter
     rev_accel = ttm_rev_g - ttm_rev_g.shift(3)           # revenue-growth RE-ACCELERATION (the RKLB tell)
     _REVSEL = {"rev_g": ttm_rev_g, "rev_accel": rev_accel}
     # (A) justified P/B with CAPM cost of equity: r = rf(4%) + beta*ERP(5%), beta = rolling-12mo vs SPY (PIT).
@@ -1381,7 +1382,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1835,6 +1836,8 @@ def build():
                         _lc_mom = True
                 g = (sm or g0) if (small_only or capaware is not None) else g0
                 # active quality gate: bear_gate ONLY when SPY<200d MA (switch selection factor in risk-off); else quality_gate
+                if max_dil is not None and g:   # drop serial issuers: share count up > max_dil over 12m (no data = keep)
+                    g = [x for x in g if not QFACTORS["sh_g12"].loc[date, x] > max_dil]
                 _ag = quality_gate
                 if bear_gate is not None:
                     _ag = bear_gate if not bool(bull_200.get(date, True)) else None
@@ -4930,8 +4933,9 @@ def build():
         # (ungated; 2026-09-14 REGAUNTLET reversed the earlier "failed H2" call — +27% net-of-cost, equal Sharpe,
         # ties/wins 4/5 sub-periods; the SPY-RSI gate needlessly blocked the best entries in weak markets).
         # conv6x DROPPED (tail-leverage, user 2026-09-14) -> default conv4x. See [[additive-lever-sprint]].
-        _base = dict(country_ok=_is_usca, regime_switch="either", regime_signal="multi", entry="tl_support",
-                     quality_gate="si_days", small_min=1e8, no_cash=True)
+        # FLAGSHIP since 2026-12-13 = core minus serial issuers (max_dil=0.30): +13,320%, Sharpe 1.55, DD -25.6% vs
+        # adaptive +8,860% / 1.26 once its si_days gate saw real short interest. Keep in sync with _cfgkw["flagship"].
+        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30)
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
@@ -4973,6 +4977,7 @@ def build():
         # CONFIG-parameterized trace so each setup gets its own full doc (subtabs -> per-config trades).
         # FLAGSHIP default = ADAPTIVE: raw-value core + 12-month regime switch. Best risk-adjusted (28447%).
         _cfgkw = {
+            "flagship": dict(max_dil=0.30),        # core minus serial issuers (share count +30%/12m): the deployed flagship
             "adaptive": dict(regime_switch="either", regime_signal="multi",
                              quality_gate="si_days", small_min=1e8, no_cash=True),   # gauntlet-validated stack
             "core": dict(),
@@ -4981,8 +4986,8 @@ def build():
             "aggressive": dict(largecap_mode="skip"),
             "plain": dict(entry=None, conv=1.0),     # no entry filter, equal weight: the bare sector-accel + cheapest-P/B idea
         }
-        _ck = os.environ.get("CONFIG", "adaptive")
-        _kw = _cfgkw.get(_ck, _cfgkw["adaptive"])
+        _ck = os.environ.get("CONFIG", "flagship")
+        _kw = _cfgkw.get(_ck, _cfgkw["flagship"])
         _vk = os.environ.get("VALUE_KEY")
         if _vk:
             _kw = dict(_kw, value_key=_vk)          # override the within-sector selector (e.g. rswk30) for a trace dump
@@ -4996,6 +5001,8 @@ def build():
             _kw = dict(_kw, cost_bps=float(os.environ["COST_BPS"]))   # round-trip cost A/B
         if os.environ.get("QG"):
             _kw = dict(_kw, quality_gate=os.environ["QG"])            # quality-gate A/B (e.g. rev_g, ni_margin)
+        if os.environ.get("MAX_DIL"):
+            _kw = dict(_kw, max_dil=float(os.environ["MAX_DIL"]))     # serial-issuer exclusion A/B
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
         out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
@@ -5004,13 +5011,15 @@ def build():
                           "config": _ck, "selector": "cheapest-P/B value in accelerating sectors; " + _ck + " overlay"},
                "monthly_net": perf.get("monthly"),   # (date, NET monthly return) — deployed series for blend studies
                "months": tr}
-        suffix = "" if _ck == "adaptive" else f"_{_ck}"
+        suffix = "" if _ck == "flagship" else f"_{_ck}"
         if _vk:
             suffix += f"_{_vk}"                      # keep the deployed flagship_history.json untouched
         if os.environ.get("COST_BPS"):
             suffix += f"_cost{os.environ['COST_BPS']}"   # cost A/B -> own file
         if os.environ.get("QG"):
             suffix += f"_qg{os.environ['QG']}"
+        if os.environ.get("MAX_DIL"):
+            suffix += f"_dil{os.environ['MAX_DIL']}"
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
         if os.environ.get("ROSTER_ADD"):
