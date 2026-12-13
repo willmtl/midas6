@@ -21,7 +21,8 @@ def main():
     print(f"fetching short interest for {len(names)} names...", flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     n_rows = 0; n_have = 0
-    with OUT.open("w") as f:
+    tmp = OUT.with_suffix(".tmp")       # write aside: a failed/empty fetch must not wipe the existing file
+    with tmp.open("w") as f:
         for i, tk in enumerate(names):
             rows = _polygon_paginate("/stocks/v1/short-interest", cap=2000, ticker=tk,
                                      limit=1000, order="asc", sort="settlement_date")
@@ -36,6 +37,9 @@ def main():
             if (i + 1) % 100 == 0:
                 print(f"  {i+1}/{len(names)}  names_with_data={n_have}  rows={n_rows}", flush=True)
             time.sleep(0.03)
+    if n_rows == 0:
+        sys.exit(f"no short-interest rows fetched; kept {OUT}")
+    tmp.replace(OUT)
     print(f"\nDONE: {n_rows} rows over {n_have} names -> {OUT}", flush=True)
 
 
