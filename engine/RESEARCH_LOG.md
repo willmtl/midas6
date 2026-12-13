@@ -1994,8 +1994,9 @@ engine/experiments/sleeve_sector_value.py (needs engine/.cache/nport_rosters.jso
 | lowest 20d RSI, top 3, parked -> ETF | 15.16 / 0.85 / -25.67 | 0.54 | 28.19 / 1.75 / -10.98 | -9.1 |
 | lowest 20d RSI, top 3, parked -> cheapest P/B stock | **26.61 / 1.01 / -28.83** | 0.34 | **31.08 / 1.86 / -10.56 (1.79 / 2.00)** | -4.0 |
 | lowest 20d RSI, top 3, parked -> 3 cheapest P/B | 23.92 / 1.02 / -25.94 | 0.38 | 30.35 / 1.85 / -10.07 (1.86 / 1.88) | +4.9 |
+| DD/RSI entry, top 3 -> cheapest P/B stock | 9.90 / 0.46 / -59.23 | 0.31 | 27.57 / 1.66 / -12.81 | -21.9 |
 | DD/RSI entry, top 3 -> 3 cheapest P/B | 18.34 / 0.80 / -40.21 | 0.35 | 29.22 / 1.79 / -12.02 | -7.8 |
 | deepest, top 1, red-DD exit -> 3 cheapest P/B | 26.85 / 0.85 / -63.77 | 0.37 | 31.53 / 1.75 / -13.73 | -22.6 |
 | deepest, top 1, red-DD exit -> cheapest P/B | 10.09 / 0.44 / -81.97 | 0.34 | 28.60 / 1.51 / -23.10 | -17.9 |
-- Cheap stocks inside the oversold sector beat the ETF by ~9-11 pts and cut correlation to the wheel (0.54 -> 0.34). Single-stock top-1 versions blow up (-64..-82% dd; SKYD in the XLC roster looks like a bad ISIN map).
-- Best mix 31.08 / 1.86 / -10.56 = same CAGR as the wheel, Sharpe +0.03 (OOS +0.24). Below the top-3 megacap sleeve mix (34.30 / 1.94 / -10.21). Picked after seeing 6 variants: selection bias. Not adopted; candidate if revisited (paper trade first).
+- With the lowest-RSI sector rule, cheap stocks beat the ETF by 9-11 pts and cut correlation to the wheel (0.54 -> 0.34). With the other sector rules it is mixed: one cheapest stock per slot loses to the ETF (9.90 vs 11.24, 10.09 vs 18.67) with -59..-82% dd; the deepest top-1 rule hits -64..-82% (SKYD in the XLC roster looks like a bad ISIN map).
+- Best mix 31.08 / 1.86 / -10.56 = same CAGR as the wheel, Sharpe +0.03 (OOS +0.24). Below the top-3 megacap sleeve mix (34.30 / 1.94 / -10.21). Picked after seeing 6 stock variants: selection bias. Not adopted; candidate if revisited (paper trade first).
