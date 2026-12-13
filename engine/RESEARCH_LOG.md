@@ -262,3 +262,24 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+### 2026-12-13: backend flagship configs re-run on survivorship-corrected data (`.data/studies/flagship_history*.json`)
+
+US/CA small-cap sector-accel flagship (`backend/survivorship_smallcap_study.py` FLAGSHIP_TRACE, delisted names
+included), 2016..2026-11, ~122 months. Pre/post = compounded net return before / from 2020. SPY over the window ~+280%.
+
+| config | total | CAGR | Sharpe | max DD | t | pre-2020 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| adaptive (deployed: regime switch + SI gate + tl_support + 4x conviction) | +11,816% | 58.8% | 1.38 | -39.4% | 4.44 | +131% | +5,061% |
+| core (tl_support + 4x conviction only) | +9,706% | 57.0% | **1.44** | **-30.8%** | **4.59** | +150% | +3,822% |
+| middle (core + skip large-cap sleeves, keep commodities) | +4,051% | 45.6% | 1.10 | -60.7% | 3.47 | +166% | +1,463% |
+| aggressive (core + skip all large-cap sleeves) | +6,720% | 53.1% | 1.13 | -55.8% | 3.55 | +151% | +2,619% |
+| plain (no entry filter, equal weight: bare idea) | +2,294% | 36.7% | 1.03 | -39.7% | 3.27 | +143% | +886% |
+| adaptive, 50 bps cost | +3,718% | 42.3% | 1.09 | -50.3% | 3.52 | +63% | +2,245% |
+| plain, 50 bps cost | +797% | 24.1% | 0.76 | -47.7% | 2.43 | +74% | +416% |
+
+Read: the regime/SI layers of adaptive add return but not risk-adjusted return: core has the better Sharpe, DD and t.
+The bare idea (plain) still beats SPY after 50 bps, so the edge is not only the layers, but tl_support + conviction
+roughly triple the bare total, and all of that extra is post-2020 (pre-2020 every config is +130..166%). Costs are
+the biggest haircut: 50 bps takes adaptive from 58.8% to 42.3% CAGR and DD to -50%. Forward test started: LIVE_PICK
+now freezes each formed month into `forward_ledger.jsonl`, scored by `backend/forward_score.py`.
