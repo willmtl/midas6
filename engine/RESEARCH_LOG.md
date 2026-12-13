@@ -1263,3 +1263,13 @@ Entry: DD > 0 on the day of a cross up; the highest DD is picked when several na
 - Requiring RSI under 50 at the cross kills it.
 - The signal must fire on the same day DD is green. META on 2026-08-25 had DD -0.04, so it was skipped; GOOGL was taken that day.
 - Verdict: about equal to the previous best on CAGR, with a smaller drawdown. Still far below the QQQ wheel's Sharpe (1.54). Tuned on the same 2020-2026 data.
+
+### Same MA-cross entry, exit on RSI crossing down its MA alone (no red DD needed)
+| entry | exit | cagr | sharpe | max dd |
+|---|---|---|---|---|
+| green DD + RSI crosses up its MA | RSI crosses down its MA | -4.16 | 0.01 | -68.55 |
+| green DD + RSI crosses up its MA, RSI under 50 | RSI crosses down its MA | -0.11 | 0.08 | -34.03 |
+| green DD + RSI crosses up its MA (best) | red DD + RSI crosses down its MA | 28.79 | 0.90 | -35.65 |
+
+- With the plain exit: 236 trades, 96 winners, x0.70 in total, 7 days on average. It whipsaws in and out on every RSI wiggle, and with fills at the next close it loses on most round trips.
+- Verdict: refuted. The red-DD condition on the exit is what makes the rule work.
