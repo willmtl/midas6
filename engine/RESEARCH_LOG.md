@@ -286,3 +286,12 @@ equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-we
   LatAm matter most). Factor alpha +7.0% t 1.25 (small-cap loading +0.34 t 2.3, value/momentum/EM/materials ~0).
   Costs 25bp one way: +5.5% t 0.98 (27%/mo turnover). Block bootstrap 95% -1.6..+16.9%, P(<=0) 0.05.
   Read: probably a real timing effect, size uncertain (could be ~0 to large); vs the plain benchmark still not t>2.
+- Longer history (2026-12-13, backend/fetch_monthly_history.py -> .data/monthly_px.json): EODHD monthly bars from 2003 for
+  6,937 scan names (incl. delisted) + ETFs, ~14k API calls. Market cap now uses split-only close (raw close / later splits),
+  not the dividend-adjusted Candle close that pushed old P/E down. ETF returns use total-return adjusted_close.
+  Backtest now covers 2010-04..2026-12 (192 months, was 95). Deployed rule, 6m hold: -0.9%/yr t -0.21 (was +6.3% t 1.12).
+  VALIDATE: placebo p 0.29 (was 0.023), leave-one-out -2.8..+1.9%, factor alpha +4.5% t 1.01 (small +0.25, materials +0.26),
+  25bp costs -1.8%, block bootstrap -8.3..+7.5%, P(<=0) 0.51. 2019-26 alone on the new data +3.7% t 0.60. Grid: 0/54 t>2.
+  New current bottom: REM only (was XRT, WOOD, MSOS).
+  VERDICT: refuted. The 2019-26 result was sample luck plus the price-adjustment bias; it did not show up in 2010-18.
+  Don't trade the sector cheap+bottom rule; keep the scan as a watch list only.
