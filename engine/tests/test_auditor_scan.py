@@ -1,6 +1,6 @@
 import unittest
 import pandas as pd
-from engine.experiments.auditor_scan import parse_hit, short_returns
+from engine.experiments.auditor_scan import deal_flag, parse_hit, short_returns
 
 
 class AuditorScanTest(unittest.TestCase):
@@ -19,6 +19,12 @@ class AuditorScanTest(unittest.TestCase):
         r = short_returns(stock, spy, "2026-01-01")
         self.assertAlmostEqual(r["short_5"], 0.2)
         self.assertAlmostEqual(r["excess_126"], 0.2)
+        self.assertEqual(short_returns(stock, spy, "2025-06-01"), {})   # no bars near the filing
+
+    def test_deal_flag(self):
+        self.assertTrue(deal_flag({"sic": "6770", "changes": []}, "2024-01-01"))
+        self.assertTrue(deal_flag({"sic": "2834", "changes": ["2024-06-01"]}, "2024-01-01"))
+        self.assertFalse(deal_flag({"sic": "2834", "changes": ["2020-06-01"]}, "2024-01-01"))
 
 
 if __name__ == "__main__":
