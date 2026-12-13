@@ -737,6 +737,21 @@ def recompute_survivorship_flagship():
 
 
 @shared_task
+def forward_ledger_freeze():
+    """Monthly: LIVE_PICK freezes the just-formed flagship book into forward_ledger.jsonl (first write wins),
+    then forward_score.py scores every frozen month from raw closes -> forward_score.json."""
+    import subprocess, os
+    if not os.path.exists("/app/survivorship_smallcap_study.py"):
+        return {"error": "not mounted"}
+    for cmd, env in ((["python", "-u", "survivorship_smallcap_study.py"], {**os.environ, "LIVE_PICK": "1"}),
+                     (["python", "-u", "forward_score.py"], os.environ)):
+        proc = subprocess.run(cmd, cwd="/app", env=env, capture_output=True, text=True, timeout=5400)
+        if proc.returncode != 0:
+            return {"error": f"{cmd[-1]} exited {proc.returncode}", "tail": proc.stderr[-1500:]}
+    return {"ok": True, "tail": proc.stdout[-800:]}
+
+
+@shared_task
 def rebuild_flagship_doc():
     """Nightly: regenerate the flagship tearsheet HTML (both method tabs). 3-step chain —
     FLAGSHIP_TRACE run → enrich → doc build. Reads BacktestResult[finviz_rotation] + [survivorship_smallcap]
