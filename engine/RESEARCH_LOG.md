@@ -1223,3 +1223,18 @@ The whole account sits in the deepest top-10 dip that is at least X% off its ATH
 - The 30% rule: V 2020-03 -> 2020-08 +39.2%, then BABA bought 2021-06 at 30.8% off and never got back to its high. It has been held since, -60.3%. The memory lists had left out ADRs, which hid this.
 - Wheel + equal-weight sleeve, 30% off -> within 1% of ATH, on point-in-time lists: 29.35 / 1.48 / -15.09 (was 32.24 on the memory lists). Wheel + T-bills: 28.46 / 1.54 / -13.59.
 - Verdict: the one-name dip result was an artifact of the hand-picked lists. Green DD + RSI / EMA50 crossovers lose to QQQ buy-hold. None of these beat the wheel on Sharpe.
+
+### Green DD + crossover entries, exit on red DD + cross down (point-in-time top 10, standalone one name, 300k CAD)
+Entry: DD > 0 on the day of a cross up; the highest DD is picked when several names fire. Exit "cross down": DD < 0 on the day of the matching cross down. Exit "below": DD < 0 while the stock is already under the line.
+
+| entry | exit | cagr | sharpe | max dd |
+|---|---|---|---|---|
+| RSI crosses up through 50 | red DD + RSI crosses down through 50 | **28.10** | **0.87** | -40.19 |
+| RSI crosses up through 50 | red DD + RSI under 50 | 16.35 | 0.59 | -55.19 |
+| price crosses up through EMA50 | red DD + cross down | -5.93 | 0.00 | -59.12 |
+| price crosses up through EMA50 | red DD + below | -3.18 | 0.03 | -55.04 |
+| either cross | red DD + either cross down | 6.07 | 0.35 | -72.57 |
+| either cross | red DD + below | -1.77 | 0.12 | -71.27 |
+
+- Best rule: 46 trades, 21 winners, x5.13 in total. NVDA alone is x3.72: 2022-12 -> 2023-04 +75.7%, 2024-01 -> 04 +68.4%, 2025-02 -> 09 +28.6%. All other names are about x1.38 together, roughly 5% a year.
+- Verdict: the CAGR is near the wheel's, but the Sharpe is 0.87 vs 1.54 and the drawdown is -40 vs -14. The edge is NVDA's 2023-25 run. Refuted as a standalone strategy.
