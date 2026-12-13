@@ -283,3 +283,18 @@ The bare idea (plain) still beats SPY after 50 bps, so the edge is not only the 
 roughly triple the bare total, and all of that extra is post-2020 (pre-2020 every config is +130..166%). Costs are
 the biggest haircut: 50 bps takes adaptive from 58.8% to 42.3% CAGR and DD to -50%. Forward test started: LIVE_PICK
 now freezes each formed month into `forward_ledger.jsonl`, scored by `backend/forward_score.py`.
+
+### 2026-12-13: quality gates on the flagship (keep the better half of a sector's cheap small-caps, then cheapest P/B)
+
+| config | total | CAGR | Sharpe | max DD | t | pre-2020 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| core | +9,706% | 57.0% | 1.44 | -30.8% | 4.59 | +150% | +3,822% |
+| core + revenue growth | +6,261% | 50.5% | 1.30 | -38.6% | 4.16 | +96% | +3,151% |
+| core + net margin | +7,503% | 53.1% | 1.40 | -35.8% | 4.47 | +184% | +2,581% |
+| plain | +2,294% | 36.7% | 1.03 | -39.7% | 3.27 | +143% | +886% |
+| plain + revenue growth | +2,248% | 36.4% | 1.01 | -33.7% | 3.21 | +151% | +834% |
+| plain + net margin | +3,318% | 41.5% | 1.15 | -44.6% | 3.67 | +186% | +1,096% |
+
+Revenue growth does not help (hurts core, neutral on plain). Net margin improves the bare idea in both halves, but not
+core. Dilution check on core's 672 picks (1-month return by trailing-year share growth): <=2% +2.3% mean / 53% hit,
+>25% +3.9% / 51% hit, so heavy diluters (FCEL +188%, RDW +72%) were not worse over a one-month hold.
