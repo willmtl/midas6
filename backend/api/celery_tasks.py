@@ -737,6 +737,18 @@ def recompute_survivorship_flagship():
 
 
 @shared_task
+def shell_paper_daily():
+    """Weekdays: paper-short forward test of de-SPAC / reverse-merger closings (8-K Item 5.06) -> append-only
+    engine/.cache/paper/shell_shorts.jsonl with that day's IBKR borrow fee and shares available, then scored."""
+    import subprocess
+    proc = subprocess.run(["python", "-u", "-m", "engine.experiments.auditor_scan", "paper", "--days", "10"],
+                          cwd="/app", capture_output=True, text=True, timeout=1800)
+    if proc.returncode != 0:
+        return {"error": f"exited {proc.returncode}", "tail": proc.stderr[-1500:]}
+    return {"ok": True, "tail": proc.stdout[-800:]}
+
+
+@shared_task
 def forward_ledger_freeze():
     """Monthly: LIVE_PICK freezes the just-formed flagship book into forward_ledger.jsonl (first write wins),
     then forward_score.py scores every frozen month from raw closes -> forward_score.json."""
