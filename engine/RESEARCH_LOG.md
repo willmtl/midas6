@@ -1942,3 +1942,20 @@ one_dip.py tail. Top 3, 10 bps, mix reset daily. Columns: mix all | IS <=2023 | 
 | exit on red DD or RSI < MA | -7.35 / -0.28 / -58.88 | 18.80 / 1.28 / -18.34 | 21.32 / 1.45 / -12.61 | 16.21 / 1.11 / -18.34 | 5.5 |
 - Lowest-corr wins IS (2.02) but loses OOS (1.82): not robust. QQQ gate fixes 2022 (+16.2 vs +9.0) but costs 4-5 pts CAGR. Faster exits kill the momentum.
 - Conclusion: the base rule is already the best sleeve; the mix's ceiling is ~+3 pts CAGR over the wheel. Criteria aren't the lever. Stay 100% wheel.
+
+### Non-QQQ sleeve next to the final wheel (2026-12-13): lower drawdown, but costs 4-13 pts CAGR
+engine/experiments/sleeve_nonqqq.py. Mix reset daily (shortcut). Columns: mix all | IS <=2023 | OOS 2024+ (CAGR / Sharpe / max dd), mix 2022. Wheel alone 31.31 / 1.83 / -9.56, 2022 +26.6.
+| sleeve (corr to wheel) | 20% mix | 30% mix |
+|---|---|---|
+| GLD (0.14) | 27.95 / 1.89 / -8.54 | 26.21 / 1.86 / -8.68 |
+| GLD > SMA200 else T-bills (0.11) | 27.50 / 1.91 / -8.51 (OOS 2.05) | 25.56 / 1.90 / -8.33 (IS 1.73, OOS 2.14) |
+| DBC > SMA200 else T-bills | 26.87 / 1.91 / -9.62 | 24.62 / 1.91 / -9.67 |
+| trend basket GLD/TLT/DBC/UUP/SPY > SMA200 (0.14; alone 6.14 / 1.04 / -6.39) | 26.09 / 1.89 / -7.66 | 23.51 / 1.93 / -7.18 |
+| DBMF (0.10) | 25.51 / 1.82 / -11.56 | 22.63 / 1.77 / -12.55 |
+| GLD/TLT 50/50 | 25.27 / 1.81 / -8.94 | 22.28 / 1.75 / -9.29 |
+| IEF | 23.76 / 1.77 / -9.45 | 20.09 / 1.71 / -10.00 |
+| TLT > SMA200 else T-bills (-0.20) | 23.87 / 1.82 / -8.18 | 20.24 / 1.78 / -7.68 |
+| TLT | 22.57 / 1.67 / -11.54 | 18.33 / 1.50 / -13.26 |
+- Correlation is low as hoped (-0.20..0.14), but the wheel's daily returns already behave well (2022 +26.6), so diversifying barely helps: Sharpe goes from 1.83 to 1.93 at best, drawdown from -9.6 to -7.2 at best, and every sleeve earns far less than the wheel's 31%, so CAGR falls 3-13 pts.
+- The top-3 stock sleeve (34.30 / 1.94 / -10.21) has the same Sharpe as the best non-QQQ mix but adds CAGR instead of cutting it.
+- Conclusion: no sleeve is worth it. Stay 100% QQQ wheel; the only use is GLD trend 20% if lower drawdown matters more than ~4 pts CAGR.
