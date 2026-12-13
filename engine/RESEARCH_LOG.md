@@ -262,16 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-LEAPS calls grid (`leaps_buy`, args: top_n, dd list incl. "0.3+0.45" split buy, target DTE). 10 slots, 2x share
-exposure, 2020-01..2026-12. Top-10 dd30%, 1y: strike 1.2x spot 20.2% / Sharpe 1.14 / DD -23%, 1.1x 21.6% / 1.15 /
--26%, ATM 22.7% / 1.13 / -31%, 0.9x 23.3% / 1.09 / -36%, 0.8x 23.8% / 1.05 / -42%, 0.50 delta 19.5% / 1.11 / -25%.
-2y calls: +2-3pt CAGR, Sharpe ~1.0, DD similar (ATM 25.0% / 1.00 / -35%); the early-2022 buys that went to ~-99% on 1y
-survived on 2y (META +74%, NVDA +416%, AMZN +61%; TSM -74%), per-trade avg +215% vs +163%. Close at +50%: CAGR
-roughly halves everywhere (dd30% ATM 10.6%), win ~80% but avg trade +30%; does not save the 2022 losers. Split buy
-(half at dd30%, half at dd45%): worse (ATM 13.1% / 1.01 / -23%); dd45% alone 7 trades, 29% win (those names kept
-falling). Low vol (20d realized vol <= 1y median): same day as the dip halves trades and cuts CAGR to 8-10%;
-dip in the last 60 sessions + low vol now: slightly worse on 1y (ATM 17.4%), top-20 dd40% 2y ATM 26.2% / 1.06 / -32%
-on 14 trades (vs 17.7% without; small n). Also fixed: same-day entries were sized off cash already spent that day.
-Verdict: 1y or 2y ~ATM-to-1.2x calls on top-10 dd30% stay best (~20-25% CAGR, Sharpe ~1.0-1.15, DD -23 to -35%);
-take-profit and scale-in hurt. Trades: engine/.cache/leaps_buy_trades_top{10,20}[_730d].csv.
