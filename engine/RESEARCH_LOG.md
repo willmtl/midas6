@@ -1518,3 +1518,23 @@ The final wheel's +roll buys the put back when QQQ is below its level at the sal
 | same expiry if <= 4 days left | 24.95 | 1.40 | -21.34 | 24.23 | 25.24 | 49 | 19 |
 
 Verdict: refuted. Every same-expiry variant loses 5 to 9 points of CAGR and roughly doubles the drawdown. The value of the roll is the extra week it buys: QQQ gets time to recover, and the later expiry collects more premium. A roll down within the same week collects little premium and still ends in more assignments (17 to 20 against 16). The final wheel keeps rolling out to about 7 days.
+
+## +roll further out or to another delta (2026-12-13, `experiments/wheel_roll.py out`, `wheel(roll_dte=, roll_pd=)`)
+
+Only the put sold right after a +roll buy-back changes; the next put is the usual 0.20-delta 7-day one. Final wheel, $208,623, 2020-03 to 2026-12.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| final wheel (roll to ~7 days, 0.20 delta) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| roll out to 10 days | 22.46 | 1.65 | -12.64 | 15.01 | 28.11 | 73 | 14 |
+| roll out to 14 days | 15.20 | 1.30 | -12.57 | 11.71 | 17.77 | 84 | 13 |
+| roll out to 21 days | 13.41 | 1.12 | -18.53 | 10.17 | 15.80 | 74 | 15 |
+| roll out to 30 days | 11.19 | 1.14 | -13.78 | 11.99 | 10.59 | 89 | 9 |
+| roll to delta 0.10 | 29.66 | 1.73 | -12.43 | 35.71 | 25.62 | 62 | 18 |
+| roll to delta 0.15 | 29.71 | 1.73 | -12.13 | 35.62 | 25.78 | 61 | 18 |
+| roll to delta 0.25 | 28.94 | 1.69 | -11.40 | 30.38 | 27.88 | 56 | 16 |
+| roll to delta 0.30 | 29.09 | 1.63 | -11.78 | 32.42 | 26.70 | 50 | 17 |
+| roll to 14 days, delta 0.15 | 16.47 | 1.43 | -12.10 | 13.96 | 18.29 | 88 | 13 |
+| roll to 14 days, delta 0.25 | 14.51 | 1.18 | -12.88 | 9.37 | 18.36 | 79 | 14 |
+
+Verdict: refuted. Rolling further out cuts CAGR sharply, from 31 to between 11 and 22. A longer put drifts further below the falling spot, so it gets rolled again and again (73 to 89 rolls), and each buy-back pays the spread for little premium. Fewer assignments do not make up for that. Changing the roll's delta costs 1.6 to 2.4 points of CAGR and about 2 to 3 points of drawdown in either direction. Combined with the same-expiry test, the roll is already at its best: 7 days and 0.20 delta.

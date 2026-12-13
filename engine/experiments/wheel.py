@@ -39,11 +39,12 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, roll_exp=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
     roll_exp: (lo, hi): a +roll whose closed put had lo..hi calendar days left resells in that same expiration.
+    roll_dte: the put sold right after a +roll buy-back gets this DTE instead of `dte` (roll further out); roll_pd: that put gets this delta instead of `pd_`.
     roll_same: an early close and its new put both fill at this close (last minute of the session).
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
@@ -112,10 +113,10 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             right = ("C" if (rt or calls.get(d, False)) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if puts is None or puts.get(d, False) else None)
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
-                dl = (pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
+                dl = (roll_pd if roll_pd and rx is not None else pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
                 rd = (pd.Timestamp(rx) - f).days if rx is not None else None   # +roll: calendar days left on the closed put
                 same_x = roll_exp is not None and rd is not None and roll_exp[0] <= rd <= roll_exp[1]
-                row = pick(t.surface(f, right, bt.rate[f]), dl, rd if same_x else croll_to[1] if rt else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                row = pick(t.surface(f, right, bt.rate[f]), dl, rd if same_x else roll_dte if roll_dte and rx is not None else croll_to[1] if rt else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
                     if n:
