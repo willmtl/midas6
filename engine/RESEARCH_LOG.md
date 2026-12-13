@@ -285,6 +285,15 @@ LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000.
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
 
+RSI(14) divergence on QQQ (`experiments/rsi_divergence`, 2020-03..2026-12). Pivot = adj close is the min (max) of the
+2k+1 sessions around it, signal k sessions later; bullish = lower price low with higher RSI low within 60 sessions,
+bearish = mirror. 21-session forward return: all days +1.7% (win 66%); bull k3 +1.4% (n 8), k5 +3.0% (n 7); bear k3
++1.6% (n 26, win 73%), k5 +2.0% (n 23): bearish divergence is not followed by weakness, bullish adds nothing; n too
+small anyway. Cash wheel, put on bull div (last 5 sessions): k3 4.6% / Sharpe 0.73 / DD -10%, k5 5.0% / 1.05 / -8%,
+invested 7-9% of days (1-2 assignments) vs RSI(10) < 30 8.8% / 0.74. Flagship (0.25d puts, calls only below EMA50 &
+DD<0) 22.2% / 1.05 / -23%; calls on bear div instead 18.1-18.2% / 0.87-0.89 / -35%; calls on downtrend or bear div
+18.2-18.9% / 0.96 / -22% (2020-22 drops from 18.2% to ~10%). Divergence does not help the wheel; keep the flagship.
+
 ### 2026-12-13: backend flagship configs re-run on survivorship-corrected data (`.data/studies/flagship_history*.json`)
 
 US/CA small-cap sector-accel flagship (`backend/survivorship_smallcap_study.py` FLAGSHIP_TRACE, delisted names
