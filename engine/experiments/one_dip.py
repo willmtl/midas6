@@ -67,6 +67,7 @@ for f, m in SIDE.items():   # sideways filters on the MA-cross entry
     V[f'green DD + RSI crosses up its MA + {f} -> RSI crosses down its MA'] = (G & up(RSI, RM) & m, dn(RSI, RM), D)
 runs = {k: run(*v) for k, v in V.items()}
 BEST = sys.argv[2] if len(sys.argv) > 2 else 'deepest dip >= 30% with green DD'; E, Hd, T = runs[BEST]
+E.to_frame('eq').to_parquet('engine/.cache/one_name_eq.parquet')   # for the wheel sleeve test (wheel_ideas.py)
 EV = {**{k: r[0] for k, r in runs.items()}, 'QQQ wheel + T-bills (options strategy)': e, 'QQQ buy-hold': bh}
 S = {k: stats(v) for k, v in EV.items()}
 for k, s in S.items(): print(f"{k:58} cagr {s['cagr'] * 100:6.2f} sharpe {s['sharpe']:.2f} max dd {s['max_dd'] * 100:6.2f}")

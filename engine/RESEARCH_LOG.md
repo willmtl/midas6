@@ -1294,3 +1294,40 @@ Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stay
 - Refuted variants: exit without the red-DD condition (whipsaws in sideways markets), RSI under 50 at entry, crosses through 50, ER / rising-EMA50 / ADX > 25 entry filters.
 - To rerun: `python engine/experiments/top10_pit.py` (writes engine/.cache/top10_pit.json from the DB), then `python engine/experiments/one_dip.py 300000 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA'` (inside the backend container, PYTHONPATH=/app).
 - Next ideas: as the wheel's idle-cash sleeve instead of T-bills; allow green DD a few days before or after the cross; ADX filter on the exit side; trading costs.
+
+## 2026-12-13: four ideas on the best wheel, QQQ and SPY (`engine/experiments/wheel_ideas.py`)
+Setup: best wheel ('down+intra +roll', 7-day options, 0.20-delta puts, 0.50-delta calls, resale at the expiry close), $208,623 start, 2020-03 to 2026-12. Event dates: CPI and Fed rate decisions from the EODHD economic calendar (127 events); earnings report dates of AAPL, MSFT, NVDA, AMZN, META, GOOGL from EODHD (report day and the day after). "Inside its life" = an event within 10 calendar days after the signal day.
+
+QQQ (cagr / sharpe / max dd / cagr 2020-22 / cagr 2023+):
+| idea | result |
+|---|---|
+| baseline | 28.46 / 1.54 / -13.59 / 28.22 / 28.60 |
+| (1) put 0.30 delta in uptrend (above EMA50, DD > 0), 0.20 otherwise | 26.99 / 1.46 / -14.85 |
+| (1) put 0.40 / 0.20 | 25.88 / 1.34 / -16.17 |
+| (1) put 0.30 / 0.15 | 21.11 / 1.35 / -16.03 |
+| (2) ladder, 3 tranches started 0/2/4 sessions apart | 25.76 / 1.52 / -12.85 |
+| (3) no new put when FOMC + CPI inside its life | 17.78 / 1.04 / -17.43 |
+| (3) 0.10-delta put when FOMC + CPI inside its life | 18.84 / 1.39 / -14.06 |
+| **(3) no new put when mega-cap earnings inside its life** | **31.31 / 1.83 / -9.56 / 35.20 / 28.53** |
+| (3) 0.10-delta put when mega-cap earnings inside its life | 29.75 / 1.66 / -14.56 |
+| (3) no new put, FOMC + CPI + earnings | 16.94 / 1.08 / -17.43 |
+| (4) 20% / 30% / 50% in the parked one-name rule (daily rebalanced) | 29.64 / 1.57 / -17.08; 30.02 / 1.51 / -18.83; 30.37 / 1.31 / -22.96 |
+
+Earnings skip robustness (QQQ, share of days blocked):
+| variant | blocked | result |
+|---|---|---|
+| window 5 days | 19% | 27.27 / 1.52 / -14.74 (too short: does not cover a 7-day put) |
+| window 7 days | 26% | 32.44 / 1.84 / -9.41 / 39.82 / 27.30 |
+| window 10 days | 31% | 31.31 / 1.83 / -9.56 |
+| window 14 days | 41% | 30.68 / 1.80 / -10.42 |
+| drop AAPL / MSFT / GOOGL | ~30% | about unchanged |
+| drop AMZN / META | 30% | 29.94 / 1.77; 30.23 / 1.76 |
+| drop NVDA | 18% | 32.90 / 1.74 / -15.07 (NVDA earnings carry the drawdown cut) |
+| NVDA only | 12% | 27.87 / 1.60 / -10.30 |
+- Years with the 10-day window: 2021 17.5, 2022 26.6, 2023 27.2, 2024 11.5, 2025 36.0, 2026 38.9.
+
+SPY: its DD score vs SPY is always 0, so the call signal never fires and the wheel just holds shares (15.82, same as buy-hold). With SPY's own absolute DD score (`dd_stock`) instead: baseline 8.37 / 0.95 / -11.18; best 0.40 / 0.20 put delta 13.16 / 1.09; 20% one-name 13.24 / 1.21; earnings skip 6.61; FOMC + CPI skip 2.20. SPY premiums are too thin: QQQ stays the underlying.
+
+Verdict:
+- Candidate: skip new QQQ puts when AAPL / MSFT / NVDA / AMZN / META / GOOGL report within the next 7-10 days. +2.9 to +4.0 CAGR, Sharpe 1.54 to 1.83, max dd -13.6 to -9.5, and it holds across windows of 7-14 days and with any single name dropped. Caveat: the rule was found on the same data it was scored on, and EODHD report dates are actual dates (normally announced 2-4 weeks ahead, so usable live).
+- Refuted: regime put delta on QQQ, ladder (contract rounding at $69k a tranche costs return), FOMC/CPI skip, the SPY wheel. Sleeve: +1 to +2 CAGR for a worse drawdown.
