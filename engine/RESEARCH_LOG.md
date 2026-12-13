@@ -391,3 +391,17 @@ fixed -10% +4,599% Sh 1.24; -15% +7,013% Sh 1.34; -20% +11,305% Sh 1.49 DD -30.3
 A/D or loss 2x +10,232% Sh 1.35 DD -37.0% — vs flagship +13,320% Sh 1.55 DD -25.6%. Overweighting loss-makers adds drawdown, not return; the per-pick in-sample edge does not survive as a weight.
 **SPY dependence**: beta 1.12, R^2 0.23, alpha +3.22%/mo; SPY-hedged +2,993% Sh 1.25 (halves +603% / +340%). Alpha similar in SPY rally / flat / bear regimes (+3.1 / +4.5 / +3.1%/mo).
 Concentration: 2020 (+339%) and 2025 (+255%) give ~15x of the 134x; without them ~+760% over 10 years. Weak years 2018 -15%, 2021 +16%, 2023 +4%.
+
+## 2026-12-13 — Flagship robustness: IWM alpha, weak-year regime, best-month dependence (`backend/flagship_regime_check.py`)
+122 months, 2016-08 to 2026-11, flagship trace (core + max_dil 0.30).
+- **vs IWM:** beta 0.81, R² 0.22, alpha +3.85%/mo. IWM-hedged +6,346%, Sharpe 1.48, halves +862% / +570%. vs SPY: hedged +2,993%, Sh 1.25. vs SPY+IWM: betas 0.68/0.38, alpha +3.41%/mo, hedged +3,807%, Sh 1.34. Small-cap beta does not explain the edge.
+- **Weak years (2018 -15%, 2021 +16%, 2023 +4%):** no shared regime trait. Rank IC of formation features with next month: sector turnover +0.01, top accel -0.09, picks -0.05, GLD 3m +0.14 (best), HYG-IEF -0.06, TLT 3m +0.04, IWM 3m +0.05, IWM-SPY 3m +0.11. Even the worst tercile of every feature earns ≥ +1.5%/mo (GLD low tercile +2.7%/mo), so a cash switch only gives up return. No regime switch built. UUP is not in candles, so GLD stands in for the dollar.
+- **Best-month dependence:** total / CAGR / Sharpe
+  - all months: +13,320% / 61.9% / 1.55
+  - minus top 1: +9,187% / 56.7% / 1.54
+  - minus top 3: +5,084% / 48.9% / 1.47
+  - minus top 5: +3,051% / 42.5% / 1.39
+  - minus top 10: +1,123% / 30.8% / 1.17
+  - Same cut on the indexes: SPY minus top 5 +131%, minus top 10 +62%; IWM minus top 5 +26%, minus top 10 -25%.
+  - Top months: 2020-03 +45%, 2025-04 +34%, 2020-06 +34%, 2021-01 +30%, 2025-08 +27%.
+- **Verdict:** the edge is broad, not a 2020/2025 artifact. The flagship stays unchanged.
