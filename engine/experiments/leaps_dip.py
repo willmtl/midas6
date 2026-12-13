@@ -12,8 +12,13 @@ from engine import data
 from engine.backtest import Ticker, pick
 from engine.config import Config
 
-TOP = {pd.Timestamp(k): [t.replace("-", ".") for t in v] for k, v in json.load(open(data.ROOT / "top10_pit.json")).items()}
-NAMES = sorted({t for v in TOP.values() for t in v} - {"ANT", "SPCX", "SKHY"})   # no listed options in the data
+def load_top(n):
+    """Point-in-time top-n by market cap ({session: [tickers]}, from top_pit.py) and every name in it with listed options."""
+    top = {pd.Timestamp(k): [t.replace("-", ".") for t in v] for k, v in json.load(open(data.ROOT / f"top{n}_pit.json")).items()}
+    return top, sorted({t for v in top.values() for t in v} - {"ANT", "SPCX", "SKHY"})   # no listed options in the data
+
+
+TOP, NAMES = load_top(10)
 COSTS = Config().costs
 rate = (data.fred("DTB3") / 100)
 START = pd.Timestamp("2020-01-02")
@@ -31,31 +36,31 @@ def _puts(tk, a, b, **kw):
         for x in pd.date_range(x0, y0, freq="300D"):                    # the API takes at most 365 days per call
             y = min(x + pd.Timedelta(days=299), pd.Timestamp(y0))
             df = data._theta_call(lambda c: data._chain_frame(c.option_history_eod(
-                symbol=sym.replace(".", ""), start_date=x.date(), end_date=y.date(), right="put", **kw)), f"{tk} {x.date()}")
+                symbol=sym.replace(".", ""), start_date=x.date(), end_date=y.date(), **({"right": "put"} | kw))), f"{tk} {x.date()}")
             if df is not None:
                 df["date"] = pd.to_datetime(df["created"]).dt.tz_localize(None).dt.normalize()
                 out.append(df[["date", "expiration", "strike", "right", "bid", "ask"]])
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
 
 
-def chain_day(tk, d):
-    """One session's puts up to 800 DTE, 60 strikes around spot (cached)."""
-    return data._cached(f"leaps/{tk}/{d:%Y%m%d}", lambda: _puts(tk, d, d, expiration="*", max_dte=800, strike_range=60))
+def chain_day(tk, d, right="put"):
+    """One session's puts (or calls) up to 800 DTE, 60 strikes around spot (cached)."""
+    return data._cached(f"leaps/{tk}/{d:%Y%m%d}" + ("" if right == "put" else "_call"), lambda: _puts(tk, d, d, expiration="*", max_dte=800, strike_range=60, right=right))
 
 
-def marks(tk, exp, k, a, b, split):
+def marks(tk, exp, k, a, b, split, right="put", col="ask"):
     """Daily ask per pre-split share of the put (exp, k) a..b; after a split the OCC-adjusted contract is strike/r with
     r times the contracts, so its ask is scaled by r. shortcut: adjusted strikes are rounded to cents."""
     def build():
         out, m, x = [], 1.0, a
         for s in sorted(d for d in split if a < d <= b) + [b + pd.Timedelta(days=1)]:
-            q = _puts(tk, x, min(s - pd.Timedelta(days=1), b), expiration=exp.date(), strike=f"{round(k / m, 2):g}")
+            q = _puts(tk, x, min(s - pd.Timedelta(days=1), b), expiration=exp.date(), strike=f"{round(k / m, 2):g}", right=right)
             out.append(q.assign(ask=q.ask * m, bid=q.bid * m))
             m, x = m * split.get(s, 1), s
         return pd.concat(out, ignore_index=True)
-    q = data._cached(f"leaps/{tk}/c_{exp:%Y%m%d}_{k:g}_{a:%Y%m%d}", build)
+    q = data._cached(f"leaps/{tk}/c_{exp:%Y%m%d}_{k:g}_{a:%Y%m%d}" + ("" if right == "put" else "_call"), build)
     q = q[(q.ask > 0) & (q.ask >= q.bid)]
-    return q.set_index("date").ask.astype(float)
+    return q.set_index("date")[col].astype(float)
 
 
 def trades(tk, dd, delta, tp):
