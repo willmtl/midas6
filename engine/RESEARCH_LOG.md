@@ -405,3 +405,22 @@ Concentration: 2020 (+339%) and 2025 (+255%) give ~15x of the 134x; without them
   - Same cut on the indexes: SPY minus top 5 +131%, minus top 10 +62%; IWM minus top 5 +26%, minus top 10 -25%.
   - Top months: 2020-03 +45%, 2025-04 +34%, 2020-06 +34%, 2021-01 +30%, 2025-08 +27%.
 - **Verdict:** the edge is broad, not a 2020/2025 artifact. The flagship stays unchanged.
+
+## 2026-12-13 — What the 10 best flagship months share
+Months below are labelled by formation date: "2020-03" was held through April 2020.
+- **One stock carries most months:**
+  - HL +45%, the only pick in 2020-04
+  - NXT +40% (2025-05)
+  - BBBY +166% (2020-07)
+  - INSM +151% (2017-09)
+  - PNFP +25% (2016-11)
+  - MVST +172% (2024-12, the only winner of 6 picks)
+- **Few names:** 4 of the 10 months held 1–3 picks.
+- **Risk-on rebounds:** SPY was up in 9 of 10. Six of them came right after a crash or a shock: Apr–Jul 2020, May 2025 after the tariff selloff, Nov 2016 after the election, plus the Feb 2021 and Sep 2025 speculative rallies.
+- **Pick profile, top-10 months vs all months:**
+  - loss-makers 55% vs 37%
+  - median cap $1.2B vs $1.9B
+  - median dollar volume $21M vs $29M
+  - A/D conviction 4% vs 7%
+  - Sectors: gold, rare earth, biotech, meme e-commerce, lithium/hydrogen.
+- **Read:** the flagship is a convex bet on speculative small caps that pays out in rebounds. That fits the earlier finding that loss-makers drive returns, and it explains why the profitability filters hurt.
