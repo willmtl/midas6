@@ -1926,3 +1926,19 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
 - Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
+
+### Better sleeve criteria, judged by the 30/70 mix with the final wheel (2026-12-13): none beats the base
+one_dip.py tail. Top 3, 10 bps, mix reset daily. Columns: mix all | IS <=2023 | OOS 2024+ (CAGR / Sharpe / max dd). Wheel alone 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56.
+| sleeve variant | sleeve alone | mix all | mix IS | mix OOS | mix 2022 |
+|---|---|---|---|---|---|
+| base: rank DD | 38.85 / 1.41 / -30.52 | **34.30 / 1.94 / -10.21** | 33.74 / 1.92 / -10.19 | 35.77 / 2.00 / -10.21 | 9.0 |
+| rank 12-1 momentum | 32.61 / 1.21 / -32.12 | 32.47 / 1.84 / -11.20 | 31.25 / 1.80 / -10.52 | 34.80 / 1.92 / -11.20 | 9.8 |
+| rank lowest corr to QQQ | 35.59 / 1.34 / -25.44 | 33.33 / 1.92 / -11.62 | 35.40 / 2.02 / -10.19 | 31.38 / 1.82 / -11.62 | 11.6 |
+| rank lowest 20d vol | 28.40 / 1.16 / -29.54 | 31.13 / 1.84 / -11.62 | 31.40 / 1.84 / -10.19 | 31.48 / 1.89 / -11.62 | 11.0 |
+| corr to QQQ < 0.6 | 7.53 / 0.48 / -35.20 | 24.22 / 1.66 / -10.17 | 22.55 / 1.58 / -9.16 | 26.99 / 1.79 / -10.17 | 14.3 |
+| QQQ > SMA200 gate | 24.38 / 1.12 / -25.85 | 29.86 / 1.89 / -10.23 | 27.88 / 1.92 / -10.23 | 33.20 / 1.91 / -10.21 | 12.3 |
+| gate + exit when QQQ < SMA200 | 22.51 / 1.08 / -25.26 | 29.27 / 1.91 / -10.21 | 28.42 / 1.97 / -8.64 | 31.08 / 1.89 / -10.21 | 16.2 |
+| exit on red DD alone | 18.26 / 0.80 / -35.84 | 27.93 / 1.65 / -11.72 | 28.11 / 1.72 / -11.72 | 28.38 / 1.61 / -11.33 | 7.5 |
+| exit on red DD or RSI < MA | -7.35 / -0.28 / -58.88 | 18.80 / 1.28 / -18.34 | 21.32 / 1.45 / -12.61 | 16.21 / 1.11 / -18.34 | 5.5 |
+- Lowest-corr wins IS (2.02) but loses OOS (1.82): not robust. QQQ gate fixes 2022 (+16.2 vs +9.0) but costs 4-5 pts CAGR. Faster exits kill the momentum.
+- Conclusion: the base rule is already the best sleeve; the mix's ceiling is ~+3 pts CAGR over the wheel. Criteria aren't the lever. Stay 100% wheel.

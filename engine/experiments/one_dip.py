@@ -244,3 +244,20 @@ rs = EV['3-day window -> parked exit, top 3 names @ 10 bps a side'].pct_change()
 m = e.reindex(sess) + (idle.shift(1).fillna(0) * (rs - tb)).cumsum()
 print('wheel + top-3 on idle cash:', {k: round(v * 100, 2) for k, v in stats(m).items()}, yr(m).round(1).to_dict())
 print('wheel alone:              ', {k: round(v * 100, 2) for k, v in stats(e.reindex(sess)).items()}, yr(e.reindex(sess)).round(1).to_dict())
+# better sleeve criteria, judged by the 30/70 mix with the wheel (daily reset), not the sleeve alone; pick on IS, check OOS
+N3 = up(RSI, RM).astype(int).rolling(3).max().astype(bool) & (RSI > RM) & G
+rq = bh.pct_change().fillna(0)
+MOM = A.shift(21) / A.shift(252) - 1   # 12-1 month momentum
+CQ = R.apply(lambda c: c.rolling(60).corr(rq))   # 60-day corr to QQQ
+VOL = R.rolling(20).std()
+qup = pd.DataFrame({k: bh > bh.rolling(200).mean() for k in A})   # QQQ above its SMA200
+SV = {'base: rank DD': (N3, X0, D), 'rank 12-1 momentum': (N3, X0, MOM), 'rank lowest corr to QQQ': (N3, X0, -CQ),
+      'rank lowest 20d vol': (N3, X0, -VOL), 'corr to QQQ < 0.6, rank DD': (N3 & (CQ < 0.6), X0, D),
+      'QQQ > SMA200 gate': (N3 & qup, X0, D), 'QQQ > SMA200 gate, exit when QQQ < SMA200': (N3 & qup, X0 | ~qup, D),
+      'exit on red DD alone': (N3, ~G, D), 'rank DD, exit on red DD or RSI < MA': (N3, ~G | (RSI < RM), D)}
+ms = lambda r_: CAP * (1 + 0.7 * rw.reindex(sess).fillna(0) + 0.3 * r_).cumprod()
+f_ = lambda s_: f"{s_['cagr'] * 100:6.2f} / {s_['sharpe']:.2f} / {s_['max_dd'] * 100:6.2f}"
+print('30/70 mix vs wheel  [all | IS <=2023 | OOS 2024+]  wheel alone:', f_(stats(e.reindex(sess))), '|', f_(stats(e.reindex(sess)[IS])), '|', f_(stats(e.reindex(sess)[OOS])))
+for k, (n_, x_, p_) in SV.items():
+    eq = runn(n_, x_, p_, 3, cost=0.001)[0]; m = ms(eq.pct_change().fillna(0))
+    print(f'{k:45s} sleeve {f_(stats(eq))}  mix {f_(stats(m))} | {f_(stats(m[IS]))} | {f_(stats(m[OOS]))}  mix 2022 {yr(m).get(2022, 0):5.1f}  corr {eq.pct_change().corr(rw.reindex(sess)):.2f}')
