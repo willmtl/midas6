@@ -1088,3 +1088,20 @@ Flagship piece on the dips: buy only when A/D diverges (A/D line up over 63 sess
 - 25% off: 22.2 / 1.02 -> 25.0 / 1.24; combo 28.1 / 1.52 -> 28.6 / 1.57.
 - 30% off: 24.1 / 1.25 / -33.6 -> 23.4 / 1.38 / -31.6; combo 28.4 / 1.58 / -12.4 -> 28.3 / 1.61 / -11.9.
 - Verdict: A/D helps shallower dips, but it adds nothing at 30% (7 names, few trades). The live rule stays at 30% off ATH, no filter. Sector acceleration and P/B don't apply to 7 mega caps.
+
+## 2026-12-13: flagship acceleration and A/D on the final strategy refuted (`engine/reports/accel_ad.py`)
+
+Acceleration = 63-session return minus the 63 before (the flagship's accel_3mo, daily). A/D = the 63-session change of the accumulation/distribution line.
+
+As the QQQ wheel call leg (best 29.09 / 1.53 / -13.77):
+- DD<0 or QQQ accel<0: 16.9 / 1.27 / -10.4. DD<0 and QQQ accel<0: 24.9 / 1.27 / -24.1.
+- DD<0 or QQQ A/D down: 24.7 / 1.43 / -12.4. DD<0 and QQQ A/D down: 25.8 / 1.19 / -22.6.
+- DD<0 or QQQ distribution (A/D down, price up): 28.0 / 1.50 / -13.8. The "and" version: 18.5 / 0.85 / -35.1.
+- DD<0 or XLK accel<0: 15.4 / 1.16. The "and" version: 24.5 / 1.26 / -22.5.
+
+As a buy filter on the 30%-off Mag 7 dip sleeve (sector: XLK for AAPL/MSFT/NVDA, XLC for GOOGL/META, XLY for AMZN/TSLA). Sleeve alone / wheel 82% + sleeve 18%:
+- No filter: 24.1 / 1.25 / -33.6; combo 28.4 / 1.58 / -12.4.
+- Sector accel>0: 15.3 / 1.06; combo 26.8 / 1.60 / -11.3. Stock accel>0: 16.2 / 1.11; combo 27.0 / 1.60.
+- Stock A/D up: 23.0 / 1.33 / -31.6; combo 28.2 / 1.59 / -11.9. Sector accel and A/D: 13.2 / 1.01; combo 26.4 / 1.60.
+
+Verdict: refuted. Momentum filters make a dip buyer wait for the turn and miss the rebound, and they make a call seller sell into strength that keeps running. Both rules are unchanged.
