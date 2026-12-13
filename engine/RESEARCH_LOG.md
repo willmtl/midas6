@@ -1165,3 +1165,23 @@ Entry at 30% off the all-time high. The high is fixed at entry (h0). g = % over 
 | back at the high, then a 15% drop from the peak | 29.60 | 1.50 | -14.78 |
 
 - Verdict: refuted. Holding past the old high only lowers CAGR and Sharpe. The recovery to the high is where the dip edge lives. The cash freed at that point is better used on the next dip, or held in T-bills under the puts. The rule stays 30% off -> within 1% of ATH.
+
+### Top-10 sleeve: whole sleeve in one name (300k CAD = $208,623 USD)
+Each variant puts all of the leftover cash into a single top-10 name. A new name is picked only after the current one is sold. Fills at the next close.
+
+| rule | cagr | sharpe | max dd |
+|---|---|---|---|
+| equal weight, 30% off -> within 1% of ATH (previous best) | 32.24 | 1.55 | -17.95 |
+| highest DD score (DD > 0) -> DD < 0 | 28.37 | 1.47 | -13.53 |
+| biggest dip >= 10% with DD > 0 -> within 1% of ATH | 29.89 | 1.46 | -16.86 |
+| biggest dip >= 10% with DD > 0 -> DD < 0 | 29.87 | 1.49 | -16.80 |
+| biggest dip >= 20% with DD > 0 -> within 1% of ATH | 29.86 | 1.49 | -16.32 |
+| biggest dip >= 20% with DD > 0 -> DD < 0 | 30.05 | 1.52 | -15.73 |
+| **biggest dip >= 30% with DD > 0 -> within 1% of ATH** | **35.77** | **1.62** | -16.52 |
+| biggest dip >= 30% with DD > 0 -> DD < 0 | 28.69 | 1.49 | -15.40 |
+| biggest dip >= 30% (no DD filter) -> within 1% of ATH | 36.02 | 1.60 | -20.45 |
+
+- Trades of the best rule: JPM 2020-03 -> 2021-01; TSLA 2021-06 -> 2021-10; NVDA 2022-01 -> 2023-05; AMZN 2023-05 -> 2024-04; TSLA 2024-04 -> 2024-12; TSLA 2025-03 -> 2025-12; AVGO bought 2026-10-30, still held (27% off, DD +0.64).
+- Only 6 round trips. The jump from about 30 at the 20% threshold to 35.8 at 30% suggests the result is fragile and depends on a few trades.
+- The DD > 0 filter keeps the CAGR and cuts the max drawdown from -20.5 to -16.5.
+- Monday: the whole sleeve goes into AVGO (~66 shares at 350.80).
