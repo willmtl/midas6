@@ -1149,3 +1149,19 @@ DD = the DD score vs SPY (`ind.independent(...).isortino`, the same settings as 
 
 - In CAD: wheel + T-bills 29.8 / -15.4; + 30%-to-ATH sleeve 33.7 / -18.8.
 - Verdict: the DD-score entries and exits are refuted. Selling a mega-cap dip on a DD wobble cuts the rebound short, and a higher exit or no exit wins. The rule stays 30% off -> within 1% of ATH.
+
+### Top-10 dip sleeve: exits above the pre-dip high (300k CAD = $208,623 USD)
+Entry at 30% off the all-time high. The high is fixed at entry (h0). g = % over h0, measured from the buy onward.
+
+| exit | cagr | sharpe | max dd |
+|---|---|---|---|
+| within 1% of the ATH (baseline) | 32.24 | 1.55 | -17.95 |
+| 5% over the pre-dip high | 31.13 | 1.51 | -18.04 |
+| 10% over | 30.79 | 1.51 | -17.96 |
+| 20% over | 29.42 | 1.48 | -18.76 |
+| 30% over | 29.58 | 1.50 | -16.59 |
+| back at the high, then a 5% drop from the peak since the buy | 30.64 | 1.50 | -17.59 |
+| back at the high, then a 10% drop from the peak | 30.07 | 1.50 | -16.90 |
+| back at the high, then a 15% drop from the peak | 29.60 | 1.50 | -14.78 |
+
+- Verdict: refuted. Holding past the old high only lowers CAGR and Sharpe. The recovery to the high is where the dip edge lives. The cash freed at that point is better used on the next dip, or held in T-bills under the puts. The rule stays 30% off -> within 1% of ATH.
