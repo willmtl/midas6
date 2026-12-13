@@ -41,3 +41,15 @@ for rn, (n_, x_, p_, n) in RULES.items():
         print(f"{rn + ' -> ' + bn:66s} sleeve {f(eq(r))}  corr {r.corr(rw):4.2f}  2022 {yr(eq(r)).get(2022):5.1f}  now {last}")
         m = eq(0.8 * rw + 0.2 * r)
         print(f"{'':4s}20% mix{'':57s} {f(m)} | {f(m[IS])} | {f(m[OOS])}  2022 {yr(m).get(2022):5.1f}")
+# trade list of the best variant: lowest 20d RSI sector, top 3, parked exit -> cheapest P/B stock (fills at the next close, returns incl. no dividends)
+r, _ = slots(NG, X0, LOW, n=3, pick=cheap(1), RA=RA)
+pos, rows, open_ = r.attrs['pos'], [], {}
+for i, x in enumerate(pos[:-1]):
+    d1 = sess[min(i + 1, len(sess) - 1)]
+    for k, ts in x - (pos[i - 1] if i else frozenset()): open_[(k, ts)] = d1
+    for k, ts in pos[i - 1] - x if i else (): rows.append((k, ts, open_.pop((k, ts)), d1))
+rows += [(k, ts, d0, None) for (k, ts), d0 in open_.items()]
+PX = (1 + RA).cumprod()
+for k, ts, d0, d1 in sorted(rows, key=lambda t: t[2]):
+    ret = PX.loc[d1 or sess[-1], list(ts)].mean() / PX.loc[d0, list(ts)].mean() - 1
+    print(f"{k:5s} {','.join(ts):6s} {d0.date()} -> {d1.date() if d1 else 'open      '}  {ret * 100:+7.1f}%")

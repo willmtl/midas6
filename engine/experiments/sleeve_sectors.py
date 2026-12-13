@@ -38,7 +38,8 @@ def slots(N, X, P, n=3, cost=0.001, every=None, names=SEC, pick=lambda d, k: (k,
         pos.append(frozenset(held.items()))
     hs = [frozenset()] * 2 + pos[:-2]   # signal on the close, fill at the next close
     r = pd.Series([(sum(RA.loc[d, list(ts)].mean() for _, ts in x) + (n - len(x)) * tb[d]) / n for d, x in zip(sess, hs)], sess)
-    return r - cost / n * pd.Series([len(x ^ y) for x, y in zip(hs, [frozenset()] + hs[:-1])], sess), dict(pos[-1])
+    r = r - cost / n * pd.Series([len(x ^ y) for x, y in zip(hs, [frozenset()] + hs[:-1])], sess); r.attrs['pos'] = pos   # holdings after each close
+    return r, dict(pos[-1])
 
 nq = tuple(k for k in SEC if k not in ('XLK', 'XLC', 'XLY'))
 S = {'DD/RSI entry, top 3, parked exit': slots(N3, X0, D), 'DD/RSI entry, top 3, parked exit, no XLK/XLC/XLY': slots(N3, X0, D, names=nq),
