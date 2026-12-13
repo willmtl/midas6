@@ -7,6 +7,9 @@ zero most of all, so the short returns are a lower bound. No borrow fee (small c
   deck-stack exec backend -- python -m engine.experiments.auditor_scan recent [--days 30]
   deck-stack exec backend -- python -m engine.experiments.auditor_scan study [--start 2015]
   deck-stack exec backend -- python -m engine.experiments.auditor_scan shells [--start 2015]
+  deck-stack exec backend -- python -m engine.experiments.auditor_scan borrow [--days 365]
+`borrow`: today's IBKR fee and shares available (public short-stock file) for shell exits of the last --days, by age
+since the closing; no fee history, so the age buckets stand in for what a short would pay over its hold.
 `shells` runs the same short study on 8-K Item 5.06 (change in shell company status: a de-SPAC or reverse merger closing),
 first filing per company; spac = blank check SIC or a former name with "Acquisition".
 `deal` flags a blank check (SIC 6770) or a company name change within a year of the filing (EDGAR submissions): SPACs and
@@ -221,9 +224,33 @@ def shells(start):
     return df
 
 
+def ibkr_borrow():
+    """IBKR short-stock file: ticker -> fee (annual %), available shares ('>10000000' -> 1e7)."""
+    with urllib.request.urlopen("ftp://shortstock:@ftp2.interactivebrokers.com/usa.txt", timeout=120) as r:
+        lines = r.read().decode("latin-1").splitlines()
+    rows = [l.split("|") for l in lines if not l.startswith("#")]
+    df = pd.DataFrame([(r[0], r[6], r[7]) for r in rows if len(r) > 7], columns=["ticker", "fee", "available"])
+    return df.assign(fee=pd.to_numeric(df.fee, errors="coerce"),
+                     available=pd.to_numeric(df.available.str.lstrip(">"), errors="coerce")).drop_duplicates("ticker")
+
+
+def borrow(days):
+    ev = changes(dt.date.today() - dt.timedelta(days=days), dt.date.today(), shell_exits, "shells")
+    ev = ev[ev.ticker.notna()].sort_values("filed").drop_duplicates("cik")
+    df = ev.merge(ibkr_borrow(), on="ticker", how="left")
+    df["age_days"] = (pd.Timestamp.today() - pd.to_datetime(df.filed)).dt.days
+    df["age"] = pd.cut(df.age_days, [-1, 30, 91, 182, 366], labels=["<1m", "1-3m", "3-6m", "6-12m"])
+    print(df.groupby("age", observed=True).agg(n=("ticker", "size"), listed=("fee", "count"),
+                                               fee_median=("fee", "median"), fee_mean=("fee", "mean"),
+                                               over_20pct=("fee", lambda f: (f > 20).sum()),
+                                               no_shares=("available", lambda a: (a == 0).sum())).to_string())
+    print(df.sort_values("filed", ascending=False)[["filed", "ticker", "name", "fee", "available"]].to_string(index=False))
+    return df
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("recent", "study", "shells"))
+    ap.add_argument("mode", choices=("recent", "study", "shells", "borrow"))
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--start", type=int, default=2015)
     a = ap.parse_args()
@@ -231,6 +258,8 @@ if __name__ == "__main__":
         study(a.start)
     elif a.mode == "shells":
         shells(a.start)
+    elif a.mode == "borrow":
+        borrow(a.days)
     else:
         print(changes(dt.date.today() - dt.timedelta(days=a.days), dt.date.today())
               .sort_values("filed", ascending=False).to_string(index=False))
