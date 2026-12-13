@@ -18,6 +18,17 @@ def books_of(path):
     return out
 
 
+def load_px(books, start):
+    """Daily split-cleaned price index (dates x tickers) for every ticker in books, from `start`. Needs django set up."""
+    from compute_news_effect import load_candles
+    tk = sorted({t for _, w in books for t in w})
+    close = pd.DataFrame({t: d["Close"] for t, d in load_candles(tk).items()}).sort_index()
+    close = close[close.index >= start - pd.Timedelta(days=5)]
+    r = close.pct_change(fill_method=None)
+    r = r.mask((r < -0.65) | (r > 2.0), 0.0)        # shortcut: split-like daily jumps zeroed (raw closes); a real -65% day is lost too
+    return (1 + r.fillna(0)).cumprod().where(close.ffill().notna())
+
+
 def simulate(books, px, delay=0, cost=0.0):
     """books [(formation date, {ticker: weight})]; px: daily split-cleaned price index (dates x tickers).
     Buy-and-hold between switches; cost per side x turnover at each switch. Returns daily equity."""
@@ -51,17 +62,11 @@ if __name__ == "__main__":
     import os
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
     import django; django.setup()
-    from compute_news_effect import load_candles
     end_b = books_of("flagship_history.json")
     mid_b = books_of("flagship_history_mid.json") if os.path.exists(STUDIES + "flagship_history_mid.json") else end_b[:1]   # no mid trace yet: delay arms only
     start = max(end_b[0][0], mid_b[0][0])
     end_b = [b for b in end_b if b[0] >= start]; mid_b = [b for b in mid_b if b[0] >= start]
-    tk = sorted({t for _, w in end_b + mid_b for t in w})
-    close = pd.DataFrame({t: d["Close"] for t, d in load_candles(tk).items()}).sort_index()
-    close = close[close.index >= start - pd.Timedelta(days=5)]
-    r = close.pct_change(fill_method=None)
-    r = r.mask((r < -0.65) | (r > 2.0), 0.0)        # shortcut: split-like daily jumps zeroed (raw closes); a real -65% day is lost too
-    px = (1 + r.fillna(0)).cumprod().where(close.ffill().notna())
+    px = load_px(end_b + mid_b, start)
     today = px.index[-1]
     semi = sorted(end_b + [b for b in mid_b if b[0] <= today], key=lambda b: b[0])
     arms = [(f"monthly, trade day +{n}", end_b, n) for n in (0, 1, 2, 3, 5)] + \

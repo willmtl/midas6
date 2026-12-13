@@ -1965,3 +1965,12 @@ Cash yield on the final wheel (IBKR Pro: benchmark - 0.5%, nothing on the first 
 - cash in SGOV: 31.28 / 1.82 / -9.63
 - cash in boxes at the median mid: 31.47 / 1.84 / -9.17 (only if box orders fill near mid)
 Action: hold the idle cash in SGOV/T-bills (+0.21 pt CAGR vs IBKR's rate); boxes add another ~0.2 pt only with mid fills on liquid SPX boxes.
+### 2026-12-13: hold the sector ETFs instead of the small-cap pick (`ETF_ONLY=1 backend/accel_window_study.py`)
+
+Same 142 sleeves, top-10 by each signal, equal-weight ETFs, monthly, 125 months (SPY 282%, Sharpe 0.94, DD -24%).
+Total / Sharpe / DD / turnover per month: accel_3mo 78% / 0.42 / -25% / 63%; blend 2/3/4 147% / 0.62 / -25%;
+MACD histogram 153% / 0.58 / -32%; curvature 113% / 0.56 / -22%; risk-adjusted accel 111% / 0.61 / -20%;
+accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, the best and still below SPY.
+Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
+from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
+sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
