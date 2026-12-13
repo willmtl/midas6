@@ -43,3 +43,9 @@ class LongPortfolioTest(unittest.TestCase):
         tr = [dict(entry=d[0], exit=d[1], spot=100.0, cost=20.0, w=0.5, val=pd.Series([20.0, 20], index=d)) for _ in range(3)]
         B.portfolio_long(tr, 1, d, 1)
         self.assertEqual([t.get("n") for t in tr], [50, 50, None])   # two halves fill the one slot, the third is skipped
+
+    def test_idle_cash_parked(self):
+        from engine.experiments import leaps_buy as B
+        d = list(pd.bdate_range("2024-01-01", periods=2))
+        e = B.portfolio_long([], 1, d, 1, park=pd.Series([0.0, 0.1], index=d))
+        self.assertAlmostEqual(e.iloc[-1], 1.1e6)                     # idle cash earns the parked asset's return

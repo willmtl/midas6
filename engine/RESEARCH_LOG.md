@@ -1922,6 +1922,27 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
 
+### 2026-12-13: does implied-volatility skew predict the market? (`experiments/iv_skew`)
+
+Two skew measures vs forward index log returns at 5/21/63 sessions; signal = level and its 252-session percentile
+(past only). Spearman IC, OLS t-stat with Newey-West (lag = horizon), quintile means, P(21d drop > 5%).
+1. CBOE SKEW index vs SPX price (CBOE CSVs, 1990-2026, n=9289). No directional edge: return IC -0.07..+0.04, best
+   |NW t| 1.86 (pct1y, 21d). Top-quintile pct1y 21d fwd +0.17% vs bottom +1.19%, but only in the 2010+ half
+   (1990-2009 flat). Crash odds do not rise with SKEW (2010+: top quintile 5.7% vs bottom 9.6%). Consistent in
+   both halves: high SKEW precedes LOWER realized vol (IC -0.13..-0.24): tail hedges are bid in calm markets.
+   Timing SPX (cash when pct1y > 0.8): CAGR 7.2% / Sharpe 0.51 vs buy-hold 8.5% / 0.54.
+2. Chain skew, ThetaData EOD 2020-03..2026-12 (SPY n=1698, QQQ n=1681): IV(25d put) - IV(25d call) at ~30 DTE,
+   median 6.0 vol pts for both; also normalized by the 50d put IV.
+   - Raw skew: high level -> higher fwd return (SPY 21d IC +0.13 t 2.07, 63d IC +0.21 t 2.18; QQQ 21d t 1.45),
+     but it rides the vol level (fwd vol IC +0.40): it is buy-after-a-selloff (2020, 2022), not skew.
+   - Normalized skew pct1y, 63d: SPY IC +0.17 t 1.77, QQQ IC +0.21 t 2.17; top quintile +5.4% / +7.1% vs bottom
+     +2.4% / +1.8%; again lower fwd vol (IC -0.24..-0.29). Contrarian sign (steep skew -> better returns), ~27
+     independent 63d windows, ~48 tests: not significant after multiple testing.
+   - Timing (cash when normalized pct1y > 0.8) disagrees across ETFs: QQQ Sharpe 0.79 vs 0.67 buy-hold, SPY 0.64 vs
+     0.74. It also contradicts the IC sign above, so it is noise.
+Verdict: skew does not predict market direction. It is a volatility signal: raw skew moves with the vol
+level, while relative skew (CBOE SKEW, normalized) is high before calm periods. Not added to the wheel or flagship.
+
 ### 2026-12-13: hold the sector ETFs instead of the small-cap pick (`ETF_ONLY=1 backend/accel_window_study.py`)
 
 Same 142 sleeves, top-10 by each signal, equal-weight ETFs, monthly, 125 months (SPY 282%, Sharpe 0.94, DD -24%).
@@ -1931,3 +1952,162 @@ accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, t
 Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
 from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
 sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
+
+Auditor resignations as shorts, round 2 (2026-12-13). Bug fixed: tickers EDGAR now lists but with no bars near the
+filing (symbol reused years later, e.g. NUTX filed 2018 traded 2022) opened trades years late; now dropped (first bar
+must be within 7 days). 612 resignations with clean prices (was 829); the earlier round's numbers are void.
+126-session short vs SPY: entry >= $5 mean +10.0%, median +12.2%, win 69%, t 4.4 (n 341); under $5 median +21.2% but
+mean -1.2%. SPAC/reverse-merger flag (EDGAR SIC 6770 or a company name change within a year of the filing): $5+ no-deal
+mean +6.2%, median +8.8%, win 66%, t 2.4 (n 221); $5+ deal mean +16.9%, median +16.7%, win 75%, t 3.9 (n 120). The
+edge is mostly in the deals (de-SPACs and reverse mergers sinking after the merger), not in the auditor warning.
+Book (228 trades, $5+ no deal, 2% of equity each at entry, long SPY same notional, 126 sessions, gross short mean 22%):
+fee 0%: CAGR +5.7%, vol 6.1%, Sharpe 0.95, max DD -26.4% (2015-22 +3.4% / Sharpe 1.01 / DD -5.3%; 2023+ +9.4% / 1.07 /
+-26.4%). Fee 5%/yr: +4.6% / 0.77 / -30.1%. Fee 20%/yr: +1.3% / 0.23 / -40.8%. No interest on cash, no recalls.
+Verdict: small, real-looking edge that borrow cost eats; only worth it at general-collateral borrow (< ~5%).
+
+De-SPAC / reverse-merger shorts (auditor_scan.py shells, 2026-12-13). Events: first 8-K Item 5.06 (change in shell
+company status) per company from EDGAR full-text search, 2015..2026-12; 616 with a ticker, 354 with clean prices (262
+have no bars at the filing: ticker changed or reused later). Bad-data guard changed for both studies: a >100% day now
+drops a name only within 3 days of a split (adj_close missed it); real squeezes stay (the old rule dropped them and
+flattered the short). 126-session short vs SPY, entry >= $5 (n 254): mean +37.4%, median +45.6%, win 82%, t 12.7;
+63 sessions +19.0% / +21.7%; 5 and 21 sessions ~0 to +3% mean (the drift starts after the first month).
+De-SPAC (n 90) +40.4% mean / 83% win; reverse merger (n 164) +35.7% / 82%. Under $5: median +68.7% but mean +5.3%.
+Positive mean every year from 2017 (2020 +24%, 2021 +36%, 2022 +47%, 2023 +60%, 2024 +29%, 2025 +63%, n 5-100).
+Book (257 trades, 2% each at entry, SPY hedge, 126 sessions, gross short mean 21%, max 129%): fee 0% CAGR +29.5%,
+vol 21%, Sharpe 1.33, max DD -38.1% (2015-22 +19.9% / 0.85 / -38.1%; 2023+ +45.6% / 3.00 / -11.9%); fee 20%/yr
++25.1% / 1.16; 50%/yr +18.4% / 0.89; 100%/yr +7.4% / 0.43. 63-session hold: +13.2% / 0.76 (126 is better).
+Worst: QTTB (Q32 Bio) -179%, LPRO -100%, AHCO -94%. Auditor study rerun with the new guard: $5+ no deal 126d mean
++6.6% / median +9.5% (n 247); book +11.8% / Sharpe 1.42 at 0% fee, +7.3% / 0.86 at 20%.
+Caveats: borrow on fresh de-SPACs is often 30-100%+/yr and hard to locate in the first weeks (low float after
+redemptions); no recalls or squeezes beyond what closes show; 262 events without bars are unknown.
+
+Borrow fees for de-SPAC / reverse-merger shorts (auditor_scan.py borrow, IBKR public short-stock file, snapshot
+2026-12-12; no fee history, so names at different ages since closing stand in for the hold). 36 shell exits in the last
+365 days: only 19 are in IBKR's file at all (the rest: not shortable there, or the EDGAR ticker is not the trading
+symbol). Of the 19: fee <= 5%/yr 4, 5-20% 7, 20-50% 5, > 50% 3 (CYAB 463%, XLAB 168%, AGXI 655%). Median fee by age:
+< 1 month 13.7%, 1-3 months 22.4%, 3-6 months 13.6%, 6-12 months 15.2% (no decay visible, n 3-9 per bucket). Mean fee
+skipping > 50% names: 16.2%. Book at 20%/yr fee: CAGR +25.1%, Sharpe 1.16 (previous entry), so fees alone do not kill
+it if > 50% names are skipped; availability does: about half the names cannot be shorted at IBKR, and some list only
+1,000-10,000 shares. Next: check the backtest on only names that are shortable (needs fee history: Ortex / S3 / IBKR
+daily snapshots collected from now on).
+
+Selling LEAPS puts on top-10 dips (`experiments/leaps_dip`, 2020-01..2026-12, ThetaData EOD put chains up to 800 DTE
+fetched per entry day + the chosen contract's daily history; splits mapped to the OCC-adjusted contract). Names in the
+point-in-time top 10 by market cap (top10_pit.json) whose adj close is >= dd below its 252-session high: sell the put
+nearest 365 DTE at the next session's bid, strike by delta; hold to expiry (intrinsic on the raw close) or buy back at
+the ask at 50% of credit (tp0.5). One put per name; N equal cash-secured slots; marked daily at the ask; T-bills on cash.
+| variant (slots 10)        | CAGR | vol  | Sharpe | max DD | trades | win |
+| dd20% 0.50d hold          | 8.6% | 8.2% | 1.04   | -11.9% | 47     | 77% |
+| dd30% 0.50d hold          | 6.5% | 6.1% | 1.06   | -12.3% | 31     | 77% |
+| dd20% 0.30d hold          | 5.9% | 6.8% | 0.88   | -11.8% | 46     | 85% |
+| dd10% 0.50d hold          | 8.5% | 11.2%| 0.79   | -14.7% | 67     | 75% |
+| dd20% shares, 1y hold     | ~16-18% | 30% | 0.70 | -50%   | 64     |     |
+| QQQ buy-hold              | 17.0%| 25.2%| 0.75   | -35.6% |        |     |
+With 5 slots CAGR rises to 8-10% but max DD to -24..-29% (slots full most days: ~6 names open on average, 3% of days
+none). Credit ~19% of strike at 0.50d, ~11% at 0.30d; mean P&L ~8% of strike per year at 0.50d. Losers are the 2022
+second legs down: META 2022-01 (-41% of strike), BABA 2021-01 (-38%), TSLA 2021-12 (-33%), AMZN 2022-01. The 50%
+take-profit adds trades but no edge (lower or equal Sharpe in 5 of 6 cells). Verdict: a low-vol income sleeve (Sharpe
+~1, DD ~-12%) that gives up half of QQQ's and the dip-buy's CAGR; it does not beat the QQQ wheel (9.1% / 0.77 / -13%)
+on CAGR. Caveats: one path, 31-67 trades; cash-secured only (no margin); next-day bid/ask fills, no commissions; trade
+list in engine/.cache/leaps_dip_trades.csv.
+
+2026-12-13, auditor_scan.py, ticker resolver + puts + paper ledger. EDGAR's ticker list is current-only, so many de-SPACs
+(old SPAC symbol) and delisted names got the wrong ticker or none. Each event now takes the Polygon ticker the CIK
+traded under after the filing (active or delisted, common stock only). Shells study rerun:
+- $5+ shell exits with prices: 254 -> 335. 126 sessions: excess vs SPY mean +40.5%, median +47.5%, win 84%, t 17.3.
+  de-SPAC n 132 +41.3%, reverse merger n 203 +40.0%. The recovered names are the delisted ones that went to zero.
+- Book (345 trades, 2% each, SPY hedge): fee 0% CAGR +45.1% Sharpe 1.79 max DD -33.0%; 5% +43.6% / 1.74;
+  20% +39.1% / 1.58 / -33.5%; 2023+ at 20% +47.9% / 2.98. Gross short mean 25%, max 166%.
+- Borrow (IBKR, today): 35 of 39 recent closings listed (was 19 of 36 with the stale tickers); median fee 15%,
+  9 over 50%; median 200k shares available, 5 names <= 10k.
+Puts instead of the short (puts mode, ThetaData EOD): buy the ATM put closest to 180 DTE (>= 60) at the ask on the first
+session with quotes within 30 days of the closing, hold to expiry at intrinsic. 160 of 346 $5+ events had a put that
+expired (options list late or never). Put mean +11%, median +10%, win 56%, t 1.6, while the short over the same windows
+earned +33% / median +42%. Median ask 3.80 on a 10.62 spot (36% of spot for ~156 days) and a 21% spread: the market
+already prices the decline into the puts. By year: 2020 -38%, 2021 +21%, 2022 +4%, few since. Puts are not a better
+route; they only cap the squeeze risk.
+Forward test: `paper` mode + Celery shell-paper-daily (weekdays 22:50 UTC) appends new Item 5.06 closings with that
+day's IBKR fee and shares available, plus daily fee marks for open names, to engine/.cache/paper/shell_shorts.jsonl;
+a paper short opens at the next open only with IBKR shares and a $5+ price, held 126 sessions against SPY at the mean
+of its fee marks.
+
+Buying LEAPS calls on top-10 dips (`experiments/leaps_buy`, 2020-01..2026-12; same signal, universe and data path as
+leaps_dip, calls instead). Buy the call nearest 365 DTE at the next session's ask, strike by delta; sell at the bid at
+60 DTE (or at +100%, tp1.0); a name still in its drawdown re-buys the next session (a roll). Sized to lev x the slot in
+share exposure (premium capped at the slot), rest in T-bills; marked at the bid. Shares = same entry/exit days.
+| variant                         | CAGR  | vol   | Sharpe | max DD | trades | win |
+| dd30% 0.50d slots10 lev1        | 11.7% | 9.5%  | 1.21   | -12.2% | 33     |     |
+| dd30% 0.50d slots5 lev1         | 17.5% | 15.8% | 1.10   | -21.7% |        |     |
+| dd30% 0.50d slots10 lev2        | 19.5% | 17.3% | 1.11   | -24.8% |        |     |
+| dd30% 0.80d slots10 lev2        | 23.7% | 23.4% | 1.02   | -44.2% | 33     | 73% |
+| dd30% shares slots5 / slots10   | 22.1% / 15.6% | 26.1% / 15.0% | 0.90 / 1.04 | -51% / -29% | | |
+| dd20% 0.50d slots5 lev1         | 14.7% | 16.4% | 0.92   | -20.2% | 52     | 58% |
+| dd20% shares slots5 / slots10   | 16.0% / 14.3% | 28.7% / 20.9% | 0.66 / 0.75 | -52% / -33% | | |
+| dd10% 0.80d slots5 lev1         | 15.6% | 24.8% | 0.71   | -40.4% | 85     | 58% |
+| QQQ buy-hold                    | 17.0% | 25.2% | 0.75   | -35.6% |        |     |
+Calls at 1x share exposure keep most of the dip-buy's return with about half its drawdown (the premium is the most a
+trade can lose); at 0.50d they beat shares on Sharpe in every dd cell. 2x exposure at 0.50d with dd30% beat QQQ on CAGR
+(19.5%) and Sharpe (1.11 vs 0.75) with a -25% max DD. Deeper ITM (0.8d) behaves like shares: more CAGR, more DD.
+Take-profit at +100% cuts CAGR in most cells (winners are the 2020 and 2023-25 rebounds, +3x to +6x). Losers are the
+2022 second legs (META, TSLA, NVDA, BABA, AMZN, TSM calls bought early 2022 all went to ~0). Caveats: dd30% has 33
+trades, 2020 Covid and 2023 rebounds carry the mean; fractional contracts; no commissions; one path.
+Trades: engine/.cache/leaps_buy_trades.csv.
+
+Buying LEAPS calls on deep dips, point-in-time top-20 market cap (`experiments/leaps_buy 20 0.4,0.5,0.6,0.7`,
+2020-01..2026-12; universe from `experiments/top_pit.py 20`, same rules as the top-10 run, tp dropped). 0.50 delta:
+dd40% 21 trades: slots5 14.7% / Sharpe 1.03 / DD -17%, slots10 lev2 15.9% / 1.04 / -16% (shares same days slots5
+16.6% / 0.80 / -40%). dd50% 12 trades: slots5 10.9% / 1.03 / -12% (shares 13.5% / 0.87 / -31%). dd60% 3 trades
+(META, NVDA, TSLA Sep-Dec 2022, all ~7-8x): 10.3% / 1.31 / -6%. dd70% 2 trades (META, TSLA 2022): 8.5% / 1.31 / -8%.
+Higher delta (0.7/0.8) adds ~1pt CAGR at more DD. QQQ 17.0% / 0.75 / -36%. Verdict: deeper dips raise win rate but
+trades get too rare to deploy capital (60-70% = the 2022 bottom only, n=2-3, not a strategy); dd30% top-10 (19.5% /
+1.11 at lev2) stays best. Trades: engine/.cache/leaps_buy_trades_top20.csv.
+
+LEAPS calls sized by premium: 30% of equity per call, one per stock, max 3 open (`leaps_buy`, `prem30%` rows; same
+trades as above). 0.50 delta: top-10 dd30% 80.6% CAGR / Sharpe 1.09 / DD -93%; top-20 dd40% 55.3% / 0.92 / -86%,
+dd50% 34.0% / 0.76 / -84%, dd60% 37.0% / 0.97 / -52% (3 trades), dd70% 31.0% / 1.11 / -23% (2 trades); top-10 dd10%
+13.8% / -99%, dd20% DD ~-90%. Verdict: returns scale with premium but the 2022 calls going to ~0 cost 85-93% of
+equity; not investable at 30%. CAGR is path luck from a few 2023 rebounds.
+
+LEAPS calls grid (`leaps_buy`, args: top_n, dd list incl. "0.3+0.45" split buy, target DTE). 10 slots, 2x share
+exposure, 2020-01..2026-12. Top-10 dd30%, 1y: strike 1.2x spot 20.2% / Sharpe 1.14 / DD -23%, 1.1x 21.6% / 1.15 /
+-26%, ATM 22.7% / 1.13 / -31%, 0.9x 23.3% / 1.09 / -36%, 0.8x 23.8% / 1.05 / -42%, 0.50 delta 19.5% / 1.11 / -25%.
+2y calls: +2-3pt CAGR, Sharpe ~1.0, DD similar (ATM 25.0% / 1.00 / -35%); the early-2022 buys that went to ~-99% on 1y
+survived on 2y (META +74%, NVDA +416%, AMZN +61%; TSM -74%), per-trade avg +215% vs +163%. Close at +50%: CAGR
+roughly halves everywhere (dd30% ATM 10.6%), win ~80% but avg trade +30%; does not save the 2022 losers. Split buy
+(half at dd30%, half at dd45%): worse (ATM 13.1% / 1.01 / -23%); dd45% alone 7 trades, 29% win (those names kept
+falling). Low vol (20d realized vol <= 1y median): same day as the dip halves trades and cuts CAGR to 8-10%;
+dip in the last 60 sessions + low vol now: slightly worse on 1y (ATM 17.4%), top-20 dd40% 2y ATM 26.2% / 1.06 / -32%
+on 14 trades (vs 17.7% without; small n). Also fixed: same-day entries were sized off cash already spent that day.
+Verdict: 1y or 2y ~ATM-to-1.2x calls on top-10 dd30% stay best (~20-25% CAGR, Sharpe ~1.0-1.15, DD -23 to -35%);
+take-profit and scale-in hurt. Trades: engine/.cache/leaps_buy_trades_top{10,20}[_730d].csv.
+
+LEAPS calls, US-only universe without NVDA (`top_pit.py` now drops BABA, TSM, ASML, SKHY as non-US, NVDA by choice as
+the outlier, HEXO bad share count; next US name fills the slot). 10 slots, 2x share exposure, hold to 60 DTE.
+Top-10 dd30%: 1y ATM 18.1% / Sharpe 1.03 / DD -27% (27 trades, 82% win), 0.50d 14.5% / 0.99 / -24%; 2y ATM 23.0% /
+1.00 / -30%, 1.2x 20.4% / 0.90 / -26%. Top-20 dd40% 1y ATM 16.3% / 1.12 / -12% (16 trades), dd50% 12.4% / 1.14 / -12%
+(8), dd60-70% 2 trades each. QQQ 17.0% / 0.75 / -36%. Verdict: without NVDA and the ADRs, 1y CAGR drops ~4-5pt;
+2y ATM on top-10 dd30% holds up (23.0%) and is the best setup; Sharpe ~1.0 vs QQQ 0.75 at lower DD.
+
+### 2026-12-13: dip LEAPS on a QQQ base, covered calls on top, multi-leg structures (`experiments/leaps_buy`, `leaps_pmcc`, `leaps_combo`)
+US-only top-10 (no NVDA), signal 30% below the 252-day high, ATM calls, 10 slots, 2020-01..2026-12. CAGR / Sharpe / maxDD.
+QQQ 17.0 / 0.75 / -36.
+**QQQ base** (idle cash in QQQ instead of T-bills, calls paid from it; `park` in portfolio_long): 1y calls, 2x share
+exposure 24.7 / 0.84 / -45; 5% of equity premium per call 30.0 / 0.90 / -51; 10% 40.4 / 0.93 / -64. 2y calls: 27.7 /
+0.84 / -52; 5% 29.3 / 0.89 / -49; 10% 39.8 / 0.95 / -61 (tp50: ~33 / 0.95 / -54). 2y 10% by year: 2020 +134, 2021 +57,
+2022 -56, 2023 +154, 2024 +70, 2025 +51, 2026 -2 (QQQ +45/+27/-33/+54/+25/+20/+4); peak 2022-01 to trough 2023-01,
+back 2023-11. Starts at the 2020 crash (META +331% first trade), so the CAGR flatters; ~22 trades in two crashes.
+**Covered calls on the LEAPS** (0.25-delta ~35 DTE, sold from the first session within `rec` of the 252-day high, held
+to expiry or bought back at the LEAPS exit), T-bills, 2x: 1y none 18.1 / 1.03 / -27; rec0 17.9 / 1.06 / -25; rec5%
+18.4 / 1.11 / -25; rec10% 18.5 / 1.15 / -24; from day 1 (plain PMCC) 16.4 / 1.17 / -18. 2y none 23.0 / 0.99 / -30, rec0
+23.5 / 1.06 / -30, day 1 20.1 / 1.05 / -26. On the QQQ base every variant 25-28 CAGR, -44..-53 DD. Calls smooth, don't add.
+**Multi-leg** (one expiry, out at 60 DTE, no margin model), lev1 / lev2 / lev2+QQQ:
+1y call 11.0/1.14/-14, 18.1/1.03/-27, 26.3/0.85/-47; synthetic (+C ATM -P ATM) 14.5/1.08/-23, 24.1/0.97/-44,
+32.2/0.83/-65; synthetic -C1.2 7.9/1.12/-14, 12.2/0.89/-28, 24.9/0.77/-58; risk reversal (+C1.1 -P0.9) 13.0/1.06/-20,
+21.4/0.95/-37, 30.3/0.83/-59; collar (shares +P0.9 -C1.1) 2.9/1.06/-9, 3.0, 10.2/0.59/-32.
+2y call 13.9/1.05/-17, 23.0/0.99/-30, 27.7/0.84/-52; synthetic 18.3/1.12/-24, 30.6/1.06/-43, 37.5/0.90/-65; synthetic
+-C1.2 8.6/0.73/-17, 13.8/0.63/-32, 28.3/0.81/-54; risk reversal 16.9/1.07/-21, 28.0/1.01/-39, 35.1/0.88/-62; collar
+2.2/0.67/-10, 7.6/0.49/-29.
+Verdict: the 2y synthetic long is the strongest unlevered-by-QQQ line (30.6 / 1.06 / -43 at 2x) but needs short-put
+margin; the short call caps the rebound and costs the most; the collar is useless on a dip signal. Best with long calls
+only: QQQ base + 5-10% premium per call (30-40 CAGR, -50..-64 DD); best risk-adjusted: 1y calls + covered calls from
+within 10% of the high (18.5 / 1.15 / -24).
