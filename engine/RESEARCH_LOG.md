@@ -1921,3 +1921,13 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
 - Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
+
+RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
+close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
+universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
+name with candles. Returns demeaned against a daily-rebalanced EW index that runs hot, so an every-10th-day control
+on the same filters is the baseline: control RSI14 bull 1w -0.21 / 1mo -0.91 / 6mo -6.26%, bear -0.16 / -1.40 / -9.70%.
+Minus control (pp): bullish div RSI14 bull -0.11 / -0.07 / -1.05, bear +0.08 / +0.82 / -0.08; bearish div RSI14 bull
++0.08 / +0.04 / +0.88 (stocks do better after it), bear -0.36 / -0.20 / +0.05; RSI10 same picture. Old proxy bulldiv
+(20d low, RSI above 10 days ago) bear 1w +0.66 pp, 1mo +1.04 pp, 6mo -0.31: the only bounce, small and short. RSI
+divergence has no edge as a long, short, or avoid signal in either regime.
