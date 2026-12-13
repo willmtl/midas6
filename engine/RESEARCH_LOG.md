@@ -298,3 +298,19 @@ now freezes each formed month into `forward_ledger.jsonl`, scored by `backend/fo
 Revenue growth does not help (hurts core, neutral on plain). Net margin improves the bare idea in both halves, but not
 core. Dilution check on core's 672 picks (1-month return by trailing-year share growth): <=2% +2.3% mean / 53% hit,
 >25% +3.9% / 51% hit, so heavy diluters (FCEL +188%, RDW +72%) were not worse over a one-month hold.
+
+## 2026-12-13 — adaptive's si_days gate was a no-op; with real short interest it hurts
+.data/short_interest.jsonl had been 0 bytes since 2026-12-08 (si_fetch opened it for writing before fetching; a failed run
+truncated it), so adaptive's quality_gate="si_days" kept every candidate. Fixed: si_fetch writes to a temp file and swaps
+it in only if rows came back; all readers now use .data/short_interest_polygon.jsonl (old file is root-owned). Refetched
+from Polygon: 612,569 rows, 5,457 tickers, 2017-12-29 to 2026-11-30, no duplicates. Panel covers 1,852 names, 51% of cells.
+
+| adaptive (survivorship-corrected, 0 bps) | total | CAGR | Sharpe | DD |
+|---|---|---|---|---|
+| gate off (empty file, prior result) | +11,816% | 58.8% | 1.38 | -39.4% |
+| gate on (real SI) | +8,860% | 54.5% | 1.26 | -43.6% |
+| core (no gate, for reference) | +9,706% | 57.0% | 1.44 | -30.8% |
+
+Gate on is worse on every measure. Earlier adaptive results that beat core came from the empty file. Best risk-adjusted
+config is core. flagship_history.json/html now hold the gate-on adaptive run. Next: drop si_days from adaptive or test
+the rest of adaptive (regime switch, small_min, no_cash) without it.
