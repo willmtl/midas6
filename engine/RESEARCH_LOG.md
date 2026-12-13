@@ -1521,3 +1521,8 @@ Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let i
 - Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
 - Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
 - DECISION 2026-12-13: not adopted, parked again. 30/70 reset yearly (34.7 / 1.96 / -12.9) doesn't beat the final wheel (31.3 / 1.83 / -9.6) by enough for the extra work and single-name risk. Stay 100% QQQ wheel.
+
+### Top-3 sleeve on the final wheel's idle cash only (2026-12-13): refuted
+Cash not securing a put (wheel attrs['idle']) goes into the top-3 sleeve (10 bps), T-bills otherwise; one_dip.py tail. Idle cash = mean 18% / median 5% of equity.
+- Wheel + sleeve on idle cash: 31.61 / 1.57 / -17.89 (2022 +12.8, 2023 +51.3) vs wheel alone 31.31 / 1.83 / -9.56 (2022 +26.6).
+- +0.3 pt CAGR for double the drawdown. The idle cash is biggest exactly when the wheel waits out a drop (down+intra, earnings skip), so the stocks get the most money in selloffs. Keep idle cash in T-bills.

@@ -237,3 +237,10 @@ for x in (10, 15, 20, 25, 30):
     wt = pd.Series(on, sess).shift(2, fill_value=False).map({True: 1.0, False: 0.3})   # signal on the close, fill at the next close
     m = CAP * (1 + (1 - wt) * rw + wt * rx).cumprod(); s_ = stats(m)
     print(f'crash switch at SPY -{x}%', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}", f'days 100% stock {int((wt == 1).sum())}', yr(m).round(1).to_dict())
+# top-3 sleeve on the final wheel's idle cash only (cash not securing a put), T-bills otherwise. shortcut: sleeve P&L added, not fed back into the wheel's cash
+idle = pd.Series(e.attrs['idle']).reindex(sess).ffill().fillna(0).clip(lower=0)
+print('wheel idle cash share of equity: mean', f'{(idle / e.reindex(sess)).mean():.0%}', 'median', f'{(idle / e.reindex(sess)).median():.0%}')
+rs = EV['3-day window -> parked exit, top 3 names @ 10 bps a side'].pct_change().fillna(0)
+m = e.reindex(sess) + (idle.shift(1).fillna(0) * (rs - tb)).cumsum()
+print('wheel + top-3 on idle cash:', {k: round(v * 100, 2) for k, v in stats(m).items()}, yr(m).round(1).to_dict())
+print('wheel alone:              ', {k: round(v * 100, 2) for k, v in stats(e.reindex(sess)).items()}, yr(e.reindex(sess)).round(1).to_dict())
