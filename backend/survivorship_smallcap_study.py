@@ -1171,6 +1171,8 @@ def build():
     gpa = gpp / tap.where(tap != 0)
     rev_g = revp / revp.shift(12) - 1
     ttm_rev_g = ttm_rev / ttm_rev.shift(12) - 1          # YoY TTM revenue growth (hypergrowth LEVEL, RKLB thesis)
+    QFACTORS["rev_g"] = ttm_rev_g                         # quality_gate="rev_g": keep the faster-growing half
+    QFACTORS["ni_margin"] = ttm_ni / ttm_rev.where(ttm_rev != 0)
     rev_accel = ttm_rev_g - ttm_rev_g.shift(3)           # revenue-growth RE-ACCELERATION (the RKLB tell)
     _REVSEL = {"rev_g": ttm_rev_g, "rev_accel": rev_accel}
     # (A) justified P/B with CAPM cost of equity: r = rf(4%) + beta*ERP(5%), beta = rolling-12mo vs SPY (PIT).
@@ -4992,6 +4994,8 @@ def build():
             _kw = dict(_kw, thin_fill=_tf)              # thin-book fill A/B: "etf" | "next"
         if os.environ.get("COST_BPS"):
             _kw = dict(_kw, cost_bps=float(os.environ["COST_BPS"]))   # round-trip cost A/B
+        if os.environ.get("QG"):
+            _kw = dict(_kw, quality_gate=os.environ["QG"])            # quality-gate A/B (e.g. rev_g, ni_margin)
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
         out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
@@ -5005,6 +5009,8 @@ def build():
             suffix += f"_{_vk}"                      # keep the deployed flagship_history.json untouched
         if os.environ.get("COST_BPS"):
             suffix += f"_cost{os.environ['COST_BPS']}"   # cost A/B -> own file
+        if os.environ.get("QG"):
+            suffix += f"_qg{os.environ['QG']}"
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
         if os.environ.get("ROSTER_ADD"):
