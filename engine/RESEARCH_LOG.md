@@ -2207,5 +2207,5 @@ engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the fin
 | QQQ on 2x margin | 62.44 / 1.75 / -21.81 | 68.09 / 1.86 / -17.85 | 57.10 / 1.64 / -21.81 | +58.0 |
 | QQQ buy-hold | 17.40 / 0.76 / -35.62 | | | -33.1 |
 | TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
-- TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2023-26 bull only.
+- TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2024-26 bull only (2025 +85%, 2026 +99%).
 - If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
