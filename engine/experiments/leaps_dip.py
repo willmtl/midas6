@@ -12,8 +12,13 @@ from engine import data
 from engine.backtest import Ticker, pick
 from engine.config import Config
 
-TOP = {pd.Timestamp(k): [t.replace("-", ".") for t in v] for k, v in json.load(open(data.ROOT / "top10_pit.json")).items()}
-NAMES = sorted({t for v in TOP.values() for t in v} - {"ANT", "SPCX", "SKHY"})   # no listed options in the data
+def load_top(n):
+    """Point-in-time top-n by market cap ({session: [tickers]}, from top_pit.py) and every name in it with listed options."""
+    top = {pd.Timestamp(k): [t.replace("-", ".") for t in v] for k, v in json.load(open(data.ROOT / f"top{n}_pit.json")).items()}
+    return top, sorted({t for v in top.values() for t in v} - {"ANT", "SPCX", "SKHY"})   # no listed options in the data
+
+
+TOP, NAMES = load_top(10)
 COSTS = Config().costs
 rate = (data.fred("DTB3") / 100)
 START = pd.Timestamp("2020-01-02")

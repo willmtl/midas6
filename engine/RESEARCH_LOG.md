@@ -262,3 +262,12 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+Buying LEAPS calls on deep dips, point-in-time top-20 market cap (`experiments/leaps_buy 20 0.4,0.5,0.6,0.7`,
+2020-01..2026-12; universe from `experiments/top_pit.py 20`, same rules as the top-10 run, tp dropped). 0.50 delta:
+dd40% 21 trades: slots5 14.7% / Sharpe 1.03 / DD -17%, slots10 lev2 15.9% / 1.04 / -16% (shares same days slots5
+16.6% / 0.80 / -40%). dd50% 12 trades: slots5 10.9% / 1.03 / -12% (shares 13.5% / 0.87 / -31%). dd60% 3 trades
+(META, NVDA, TSLA Sep-Dec 2022, all ~7-8x): 10.3% / 1.31 / -6%. dd70% 2 trades (META, TSLA 2022): 8.5% / 1.31 / -8%.
+Higher delta (0.7/0.8) adds ~1pt CAGR at more DD. QQQ 17.0% / 0.75 / -36%. Verdict: deeper dips raise win rate but
+trades get too rare to deploy capital (60-70% = the 2022 bottom only, n=2-3, not a strategy); dd30% top-10 (19.5% /
+1.11 at lev2) stays best. Trades: engine/.cache/leaps_buy_trades_top20.csv.
