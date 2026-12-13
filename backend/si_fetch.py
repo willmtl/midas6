@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Backfill FULL-history SHORT INTEREST (Polygon /stocks/v1/short-interest, bi-monthly, ~2017-12+) for the
-universe -> .data/short_interest.jsonl. Fields per row: ticker, settlement_date, short_interest (shares),
+universe -> .data/short_interest_polygon.jsonl. Fields per row: ticker, settlement_date, short_interest (shares),
 avg_daily_volume, days_to_cover. Idempotent overwrite. Genuinely-new dataset (multi-regime, unlike the
 2022+ options data). PIT publication lag is applied at SCREEN time (FINRA disseminates ~8-10 bd after
 settlement), NOT here. Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/si_fetch.py"""
@@ -12,7 +12,7 @@ from pathlib import Path
 from api.tasks import _polygon_paginate
 from signal_discovery import _universe
 
-OUT = Path("/app/.data/short_interest.jsonl")
+OUT = Path("/app/.data/short_interest_polygon.jsonl")
 
 
 def main():

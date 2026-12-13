@@ -25,7 +25,7 @@ import argparse
 import dataclasses
 import numpy as np
 import pandas as pd
-from engine import indicators as ind
+from engine import data, indicators as ind
 from engine.backtest import Backtest, pick
 from engine.config import Config, UNIVERSE
 from engine.run import OUT, md_table
@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -52,10 +52,12 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     take: buy back a short of a right in take_rights at the next session once its close ask <= take x the premium (take profit).
     croll: buy back the call at the next session: "itm" close above the strike, "up" close above the sale spot and ask < premium,
         or a bool Series; a new call follows on the call signal as usual.
-    croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up)."""
+    croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up).
+    wing: (frac, bool Series): a put sold on its True days also buys the same-expiry put nearest (1 - frac) x strike, held
+        to expiry and paid out at intrinsic there (a put spread; the short leg still gets assigned as usual)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
-    cash, sh, short, eq, log, basis = cap, 0, None, {}, [], 0
+    cash, sh, short, eq, log, basis, long = cap, 0, None, {}, [], 0, None
     att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = rt = False
@@ -65,8 +67,11 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             att["shares"] += sh * (t.splits.get(d, 1) * S[d] - S[sess[i - 1]]); att["days_in_shares"] += 1
         if d in t.splits:
             r = t.splits[d]; sh = round(sh * r); basis /= r
-            if short:
-                short["strike"] /= r; short["n"] *= r
+            for o in (short, long):
+                if o:
+                    o["strike"] /= r; o["n"] *= r
+        if long and d >= long["exp_s"]:
+            cash += max(long["strike"] - S[d], 0) * 100 * long["n"]; long = None
         if short and d >= short["exp_s"]:                          # expiry: settle on this close
             k, n = short["strike"], short["n"]
             xp = exp_same                                           # expired in profit: the next one fills at this close
@@ -115,12 +120,17 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
                                      exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f])
                         cash += row.bid * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration))
+                        w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
+                        w = w[w.expiration == row.expiration] if w is not None else []
+                        if len(w):
+                            w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)
             opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
             q = quote(t, bt, d, short) if marks and d not in t.splits else None
             opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
-        eq[d] = cash + sh * S[d] - opt
+        eq[d] = cash + sh * S[d] - opt + (max(long["strike"] - S[d], 0) * 100 * long["n"] if long else 0)
         att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
     eq = pd.Series(eq); eq.attrs = att
     return eq, log
@@ -132,6 +142,15 @@ def stats(e):
                max_dd=(e / e.cummax() - 1).min())
     return out | {f"cagr {h}": (e[a:b].iloc[-1] / e[a:b].iloc[0]) ** (252 / len(e[a:b])) - 1 if len(e[a:b]) > 1 else np.nan
                  for h, (a, b) in HALVES.items()}
+
+
+def earnings_block(sessions, days=10, names=("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")):
+    """True on sessions where one of the mega caps reports within the next `days` calendar days (report day or the day
+    after, for after-close reports): no new put then (puts=~earnings_block(...)), RESEARCH_LOG 2026-12-13."""
+    ev = pd.to_datetime(pd.concat([data.earnings(k).report_date for k in names]))
+    ev = np.sort(pd.concat([ev, ev + pd.Timedelta(days=1)]).values)
+    s = pd.DatetimeIndex(sessions)
+    return pd.Series(np.searchsorted(ev, (s + pd.Timedelta(days=days)).values, "right") > np.searchsorted(ev, s.values, "right"), s)
 
 
 def rules(bt, tk):

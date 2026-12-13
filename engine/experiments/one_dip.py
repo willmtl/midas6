@@ -122,6 +122,7 @@ for k in (PK, f'{PK} @ 10 bps a side'):
     rs = runs[k][0].pct_change().fillna(0)
     runs[f'QQQ wheel, idle cash in: {k}'] = (e + (idle.shift(1).fillna(0) * (rs - tb)).cumsum(), None, pd.DataFrame())
 BEST = sys.argv[2] if len(sys.argv) > 2 else 'deepest dip >= 30% with green DD'; E, Hd, T = runs[BEST]
+E.to_frame('eq').to_parquet('engine/.cache/one_name_eq.parquet')   # for the wheel sleeve test (wheel_ideas.py)
 EV = {**{k: r[0] for k, r in runs.items()}, 'QQQ wheel + T-bills (options strategy)': e, 'QQQ buy-hold': bh}
 S = {k: stats(v) for k, v in EV.items()}
 for k, s in S.items(): print(f"{k:58} cagr {s['cagr'] * 100:6.2f} sharpe {s['sharpe']:.2f} max dd {s['max_dd'] * 100:6.2f}")

@@ -75,12 +75,12 @@ def main():
     import datetime as _dt
     allowedC, _ = candidate_windows("C")
     names = sorted(allowedC)
-    # DATED short interest from the Polygon backfill archive (.data/short_interest.jsonl); ~8-business-day
+    # DATED short interest from the Polygon backfill archive (.data/short_interest_polygon.jsonl); ~8-business-day
     # publication lag baked into the as-of so it's point-in-time (short interest is public ~8d after settlement).
     LAG = _dt.timedelta(days=11)
     si = {}
     try:
-        with open("/app/.data/short_interest.jsonl") as fh:
+        with open("/app/.data/short_interest_polygon.jsonl") as fh:
             for line in fh:
                 r = json.loads(line)
                 d = r.get("date")
@@ -91,7 +91,7 @@ def main():
                 rec[1]["days_to_cover"].append(r["days_to_cover"])
                 rec[1]["short_interest"].append(r["short_interest"])
     except FileNotFoundError:
-        print("WARN: short_interest.jsonl not found — run fetch_short_interest.py first", flush=True)
+        print("WARN: short_interest_polygon.jsonl not found — run fetch_short_interest.py first", flush=True)
 
     def si_asof(tk, d):
         rec = si.get(tk)

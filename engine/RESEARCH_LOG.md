@@ -1390,3 +1390,101 @@ The wheel sim takes no cash in or out mid-run, so a monthly rebalance would need
 - The reset keeps 50 / 50 from drifting to 65% strategy: Sharpe 1.69 vs 1.61 without it.
 - A real yearly reset only moves cash between the two accounts, so the wheel doesn't need to restart flat. The true result should land between this and the no-rebalance run (32.1 / 1.67 / -13.3).
 - Verdict: confirmed. 30 / 70 reset once a year beats the wheel alone on CAGR and Sharpe, with about the same drawdown. Next: paper-trade.
+=======
+## 2026-12-13: four ideas on the best wheel, QQQ and SPY (`engine/experiments/wheel_ideas.py`)
+Setup: best wheel ('down+intra +roll', 7-day options, 0.20-delta puts, 0.50-delta calls, resale at the expiry close), $208,623 start, 2020-03 to 2026-12. Event dates: CPI and Fed rate decisions from the EODHD economic calendar (127 events); earnings report dates of AAPL, MSFT, NVDA, AMZN, META, GOOGL from EODHD (report day and the day after). "Inside its life" = an event within 10 calendar days after the signal day.
+
+QQQ (cagr / sharpe / max dd / cagr 2020-22 / cagr 2023+):
+| idea | result |
+|---|---|
+| baseline | 28.46 / 1.54 / -13.59 / 28.22 / 28.60 |
+| (1) put 0.30 delta in uptrend (above EMA50, DD > 0), 0.20 otherwise | 26.99 / 1.46 / -14.85 |
+| (1) put 0.40 / 0.20 | 25.88 / 1.34 / -16.17 |
+| (1) put 0.30 / 0.15 | 21.11 / 1.35 / -16.03 |
+| (2) ladder, 3 tranches started 0/2/4 sessions apart | 25.76 / 1.52 / -12.85 |
+| (3) no new put when FOMC + CPI inside its life | 17.78 / 1.04 / -17.43 |
+| (3) 0.10-delta put when FOMC + CPI inside its life | 18.84 / 1.39 / -14.06 |
+| **(3) no new put when mega-cap earnings inside its life** | **31.31 / 1.83 / -9.56 / 35.20 / 28.53** |
+| (3) 0.10-delta put when mega-cap earnings inside its life | 29.75 / 1.66 / -14.56 |
+| (3) no new put, FOMC + CPI + earnings | 16.94 / 1.08 / -17.43 |
+| (4) 20% / 30% / 50% in the parked one-name rule (daily rebalanced) | 29.64 / 1.57 / -17.08; 30.02 / 1.51 / -18.83; 30.37 / 1.31 / -22.96 |
+
+Earnings skip robustness (QQQ, share of days blocked):
+| variant | blocked | result |
+|---|---|---|
+| window 5 days | 19% | 27.27 / 1.52 / -14.74 (too short: does not cover a 7-day put) |
+| window 7 days | 26% | 32.44 / 1.84 / -9.41 / 39.82 / 27.30 |
+| window 10 days | 31% | 31.31 / 1.83 / -9.56 |
+| window 14 days | 41% | 30.68 / 1.80 / -10.42 |
+| drop AAPL / MSFT / GOOGL | ~30% | about unchanged |
+| drop AMZN / META | 30% | 29.94 / 1.77; 30.23 / 1.76 |
+| drop NVDA | 18% | 32.90 / 1.74 / -15.07 (NVDA earnings carry the drawdown cut) |
+| NVDA only | 12% | 27.87 / 1.60 / -10.30 |
+- Years with the 10-day window: 2021 17.5, 2022 26.6, 2023 27.2, 2024 11.5, 2025 36.0, 2026 38.9.
+
+SPY: its DD score vs SPY is always 0, so the call signal never fires and the wheel just holds shares (15.82, same as buy-hold). With SPY's own absolute DD score (`dd_stock`) instead: baseline 8.37 / 0.95 / -11.18; best 0.40 / 0.20 put delta 13.16 / 1.09; 20% one-name 13.24 / 1.21; earnings skip 6.61; FOMC + CPI skip 2.20. SPY premiums are too thin: QQQ stays the underlying.
+
+Verdict:
+- Candidate: skip new QQQ puts when AAPL / MSFT / NVDA / AMZN / META / GOOGL report within the next 7-10 days. +2.9 to +4.0 CAGR, Sharpe 1.54 to 1.83, max dd -13.6 to -9.5, and it holds across windows of 7-14 days and with any single name dropped. Caveat: the rule was found on the same data it was scored on, and EODHD report dates are actual dates (normally announced 2-4 weeks ahead, so usable live).
+- Refuted: regime put delta on QQQ, ladder (contract rounding at $69k a tranche costs return), FOMC/CPI skip, the SPY wheel. Sleeve: +1 to +2 CAGR for a worse drawdown.
+
+## 2026-12-13: FINAL strategy updated: earnings skip added (user decision)
+QQQ wheel as before (down+intra +roll, 7-day options, 0.20-delta puts, 0.50-delta calls, next-session fills, resale at the expiry close), plus: no new put while AAPL, MSFT, NVDA, AMZN, META or GOOGL reports within the next 10 calendar days (report day or the day after). The cash waits in T-bills; shares already held and their calls are unaffected.
+`wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, puts=~earnings_block(bt.sessions))`
+- $1M start (chart): 32.18% CAGR / Sharpe 1.82 / max dd -10.0% (2020-22 36.3, 2023+ 29.2), vs 29.1 / 1.53 / -13.8 without the skip. $208,623 start: 31.31 / 1.83 / -9.56.
+- Chart: `python engine/reports/qqq_chart.py earn`, then `chart_html.py engine/reports/qqq_wheel_earn_chart.json engine/reports/qqq_wheel_earn_chart.html`.
+- Next blocked window: 2027-01-18 to 2027-01-28 (MSFT / META 01-27, AAPL 01-28). NVDA, AMZN and GOOGL's next dates were not in EODHD yet: check them before each put from February on.
+
+## 2026-12-13: four more ideas on the final wheel (QQQ wheel + earnings skip), $208,623 start, 2020-03 to 2026-12
+
+Script: `engine/experiments/wheel_ideas2.py`. The baseline is the final wheel: 7-day options, 0.20-delta puts, 0.50-delta calls and the down+intra rule, with no new put while a mega cap reports within 10 days. Columns are CAGR %, Sharpe, max drawdown %, CAGR 2020-22 and CAGR 2023+.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel (earnings skip) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| (1) SPY put during the earnings window | 26.89 | 1.55 | -13.37 | 30.16 | 24.54 |
+| (1) IWM put during the earnings window | 20.96 | 1.18 | -17.47 | 25.39 | 17.83 |
+| (1) XLV put during the earnings window | 20.57 | 1.28 | -17.77 | 35.20 | 10.95 |
+| (1) GLD put during the earnings window | 19.97 | 1.16 | -21.16 | 17.33 | 21.89 |
+| (2) also no new call in the window | 23.71 | 1.31 | -21.09 | 23.22 | 24.05 |
+| (3) also no new put in the monthly opex week | 25.24 | 1.56 | -15.69 | 36.07 | 17.80 |
+| (3) also no new put in the last 3 sessions of the month | 18.23 | 1.16 | -16.15 | 15.98 | 19.87 |
+| (3) also no new put in the December opex week | 31.39 | 1.84 | -9.55 | 35.28 | 28.47 |
+| (4) 30% top-3 rule / 70% final wheel (two accounts, never rebalanced) | 33.69 | 1.88 | -11.47 | 30.67 | 35.97 |
+| (4) 50% top-3 rule / 50% final wheel | 34.92 | 1.75 | -14.59 | 26.35 | 41.62 |
+
+Ideas 1 to 3 are refuted. Putting the idle cash to work on another ETF during the earnings window hurts. The switched shares then also carry the QQQ call rule, and those names get assigned without the QQQ rebound. Holding calls back makes things worse as well, because the calls are what free the shares. Opex and month-end skips cost premium for no risk gain. The December skip touches only 2% of days and changes nothing.
+
+Idea 4 holds up. Thirty percent in the top-3 one-name rule and 70% in the final wheel gives 33.69 / 1.88 / -11.47: more CAGR and Sharpe than the wheel alone, for 1.9 points more drawdown. All of that gain comes from 2023 onward, while 2020-22 is lower (30.7 vs 35.2). The top-3 rule has no fees beyond its 10 bps a side and is not paper-traded yet.
+
+Caveat: the top-3 curve is the other session's one_dip.py output (engine/.cache/top3_eq.parquet). It was not regenerated here.
+
+Decision (2026-12-13): the user keeps 100% in the final wheel (QQQ wheel + earnings skip). The 30/70 top-3 mix is not adopted for now: its gain comes only from the 2023-25 mega-cap momentum run, the top-3 rule lost 28.9% in 2022, and the mix trails the wheel in 2020-22.
+
+## 2026-12-13: re-tune, put spread in the earnings window, margin, on the final wheel ($208,623, `engine/experiments/wheel_ideas3.py`)
+
+The baseline is the final wheel: QQQ, 0.20-delta 7-day puts, 0.50-delta calls, the down+intra rule and the earnings skip. It makes 31.31 / 1.83 / -9.56, with CAGR 35.20 in 2020-22 and 28.53 in 2023+. Each row below changes one thing.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| put delta 0.15 | 16.46 | 1.36 | -11.58 | 16.65 | 16.31 |
+| put delta 0.25 | 29.86 | 1.70 | -12.20 | 32.88 | 27.68 |
+| put delta 0.30 | 26.77 | 1.42 | -17.12 | 29.95 | 24.29 |
+| 5-day options | 19.21 | 1.14 | -14.40 | 15.85 | 21.57 |
+| 10-day options | 13.71 | 1.08 | -14.72 | 4.77 | 20.62 |
+| 14-day options | 20.34 | 1.24 | -16.27 | 23.30 | 18.22 |
+| call delta 0.3 | 28.82 | 1.59 | -13.70 | 34.19 | 25.07 |
+| call delta 0.4 | 27.63 | 1.64 | -11.03 | 32.74 | 24.03 |
+| call delta 0.6 | 28.73 | 1.76 | -11.01 | 30.21 | 27.63 |
+| put spread 3% wide in the window | 27.52 | 1.51 | -13.73 | 27.70 | 27.36 |
+| put spread 5% wide in the window | 27.92 | 1.51 | -13.96 | 27.48 | 28.20 |
+| put spread 10% wide in the window | 28.33 | 1.53 | -13.65 | 27.93 | 28.58 |
+| lev 1.1 (margin) | 34.60 | 1.81 | -11.00 | 39.04 | 31.43 |
+| lev 1.2 | 37.27 | 1.80 | -12.28 | 42.18 | 33.78 |
+| lev 1.3 | 40.37 | 1.79 | -13.71 | 45.79 | 36.53 |
+
+Re-tune: the current settings stay best. The result is sharply peaked, though: 0.15 delta halves the CAGR and 10-day options give 13.7. That is a warning sign of fitting to this sample, so the 31% should be treated as optimistic.
+
+Put spread (new `wheel(wing=(frac, Series))`): it is worse than skipping at every width. The short leg still gets assigned in the window, and the wing only pays below its strike, so the skip's protection is mostly lost.
+
+Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawdown, with the Sharpe flat. It is the same strategy at a bigger size, and lev 1.2 fills the 4th contract at $208k. Not modelled: IBKR margin hikes and forced selling in a crash. It needs a margin account. Not adopted unless the user chooses it.
