@@ -369,3 +369,17 @@ Flagship-like book (top-10 sector, cheaper-half P/B, share growth <= 30%; ~3 nam
 vs equal-weight top 100 +155%, Sharpe 0.86, DD -25%. Higher return comes from concentration, not better risk-adjusted; with ICs ~0 it is luck.
 A/D divergence on QQQ (17 of 134 months) and the Mag 7 pooled (135 signals: +8.5% 3m vs +8.4% otherwise) also has no edge.
 Conclusion: the flagship's edge is a small-cap phenomenon; don't use its criteria to pick mega caps. Not tested: tl_support entry.
+
+## 2026-12-13 — Loss-maker filters on the flagship (`PROFIT` env: 1 | improving | runway) — all rejected
+Flagship (core + max_dil 0.30) has 37% loss-making picks; they earned MORE per pick (+6.14%/mo, n=237) than profitable ones (+2.09%, n=406).
+
+| arm | total | Sharpe | DD | H1 | H2 |
+|---|---|---|---|---|---|
+| flagship | +13,320% | 1.55 | -25.6% | +1,506% (1.66) | +736% (1.44) |
+| profitable only (TTM NI > 0) | +3,598% | 1.25 | -34.5% | +625% (1.26) | +410% (1.24) |
+| or loss shrinking YoY (improving) | +4,503% | 1.26 | -37.8% | +814% (1.32) | +403% (1.21) |
+| or cash >= 1y FCF burn (runway) | +6,685% | 1.43 | -25.0% | +884% (1.46) | +589% (1.40) |
+
+Winner profile (643 picks, in-sample): deepest TTM losses / lowest ROE best (+8.1%/mo bottom quintile vs +0.3% top; IC -0.14), smaller and less liquid better,
+conviction picks +5.0% vs +3.5%; P/E, D/E, GP/A, revenue growth no signal. The edge is distressed rebounds, so quality filters remove it.
+SPY regime: beta 1.12, corr 0.48; SPY-down months flagship -0.58% vs SPY -3.81% (beats SPY 63%); books formed in a >10% SPY drawdown +4.84%/mo.
