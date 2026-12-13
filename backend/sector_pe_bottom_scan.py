@@ -120,6 +120,7 @@ for sec in members:
         members[sec] += [t for t in tks if t not in members[sec] and t not in ETF.values() and "." not in t]
 print(f"ETFs with N-PORT rosters: {sum(ETF[s] in pit for s in members)}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
+json.dump(members, open(f"{DATA}/sector_pe_bottom_members.json", "w"))  # sector rosters (incl. delisted) for earnings_drift_study
 snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
