@@ -361,3 +361,11 @@ Daily-close rescoring of the flagship (core + max_dil 0.30) books, 2016-09 to 20
 - Trade the new book on the 1st trading day (2nd at latest); day +2 on gives up a third or more, mostly in H2 (+726% at +0 vs +266% at +5).
 - Semi-monthly is rejected: books formed on the 15th alone (MID_MONTH=1 trace) make only +933%; the signal is a month-end one.
 - Caveat: raw closes, daily moves < -65% / > +200% zeroed as splits.
+
+## 2026-12-13 — Flagship criteria on large caps (`engine/experiments/largecap_criteria.py`)
+Universe: PIT top 100 by market cap (`top_pit.py 100`), monthly 2019-06 to 2026-12, 9,100 stock-months. Monthly rank IC vs next-month return:
+sector accel -0.014 (t -0.7), cheap P/B -0.011 (t -0.5), low share growth +0.010 (t 0.7), A/D divergence -0.008 (t -0.5). **None predicts on large caps.**
+Flagship-like book (top-10 sector, cheaper-half P/B, share growth <= 30%; ~3 names, empty in 35 of 90 months -> hold the top 100): +245%, Sharpe 0.82, DD -28%
+vs equal-weight top 100 +155%, Sharpe 0.86, DD -25%. Higher return comes from concentration, not better risk-adjusted; with ICs ~0 it is luck.
+A/D divergence on QQQ (17 of 134 months) and the Mag 7 pooled (135 signals: +8.5% 3m vs +8.4% otherwise) also has no edge.
+Conclusion: the flagship's edge is a small-cap phenomenon; don't use its criteria to pick mega caps. Not tested: tl_support entry.
