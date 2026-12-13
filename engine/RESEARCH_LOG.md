@@ -262,3 +262,10 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+Single-stock income ETFs vs their stock (32 funds, total return over each fund's life, monthly capture), 2026-12-13:
+6/32 beat the stock: AMDW 105 vs 99%, NVDW 30 vs 9%, NVYY 3 vs -1%, PYPY tie, COYY/SMYY lose less than a falling stock.
+YieldMax (TSLY NVDY CONY MSTY AMDY GOOY FBY PLTY...): up capture 68-89%, down capture 75-90%: less of every rally, most
+of every fall; NVDY 33 vs 52%, PLTY 59 vs 97%, TSLY 6 vs 17%. Roundhill W (AAPW AMDW NVDW TSLW GOOW PLTW...): ~1.2x
+leveraged, up capture 105-157%, down capture 114-128%; beat the stock in most up months but trail overall except
+AMDW, NVDW. YieldBoost (AMYY HOYY TSYY SMYY): up capture -19 to 57%, worst of all (AMYY 18 vs 117%).
