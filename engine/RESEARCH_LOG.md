@@ -1481,3 +1481,25 @@ No spread, butterfly, condor, ratio, straddle or strangle passes under any condi
 Note: standalone, the short 0.20 put earns about the same in the earnings window as outside it (+0.177 vs +0.157). The skip helps the wheel because assignment there leaves it holding falling shares, which a cash-settled trade does not count.
 
 Lead: sell a bigger put (more contracts on margin, or a higher delta) on RSI14 < 40 days. Test it inside the wheel.
+
+## Oversold put inside the wheel (2026-12-13, `experiments/wheel_ideas4.py`)
+
+The option zoo found that the sold put earns about three times its usual weekly P&L when QQQ's RSI14 is below 40. This test applies that signal to the final wheel ($208,623, 2020-03 to 2026-12). RSI14 < 40 occurs on 11.6% of sessions.
+
+| variant on RSI14 < 40 days | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel (no change) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| put delta 0.30 | 29.93 | 1.66 | -12.39 | 32.70 | 27.92 |
+| put delta 0.40 | 29.38 | 1.58 | -13.46 | 34.37 | 25.85 |
+| put delta 0.50 | 27.32 | 1.42 | -15.23 | 32.98 | 23.34 |
+| lev 1.2 | 34.77 | 1.79 | -11.36 | 39.03 | 31.73 |
+| lev 1.5 | 40.02 | 1.72 | -14.22 | 45.53 | 36.12 |
+| put even in the earnings window | 32.94 | 1.82 | -10.92 | 39.33 | 28.45 |
+| put delta 0.50 + lev 1.2 | 29.00 | 1.36 | -15.89 | 36.32 | 23.91 |
+
+Verdict: the edge does not carry over into the wheel.
+- A higher delta hurts every metric. The standalone edge measured the put alone. Inside the wheel, a deeper strike brings more assignments, and those assignments land in falling markets.
+- Margin only on oversold days (lev 1.2: 34.77 / 1.79 / -11.36) is no better than flat margin of 1.1 on every day (34.60 / 1.81 / -11.00, from wheel_ideas3). Timing the margin adds nothing.
+- Letting the oversold signal override the earnings skip adds 1.6 points of CAGR. Sharpe stays flat and max DD gets worse by 1.4 points. The gain comes entirely from 2020-22, so it is not adopted.
+
+The final wheel stays unchanged.
