@@ -424,3 +424,19 @@ Months below are labelled by formation date: "2020-03" was held through April 20
   - A/D conviction 4% vs 7%
   - Sectors: gold, rare earth, biotech, meme e-commerce, lithium/hydrogen.
 - **Read:** the flagship is a convex bet on speculative small caps that pays out in rebounds. That fits the earlier finding that loss-makers drive returns, and it explains why the profitability filters hurt.
+
+## 2026-12-13 — Can risk appetite predict the flagship's next month? (`backend/risk_appetite_check.py`)
+122 months. IC = rank correlation of a signal at formation with the flagship's next month. No VIX candles, so SPY 21-day realised vol stands in.
+- **Single signals are weak (|IC| ≤ 0.12) and most flip sign between halves:** SPY/IWM drawdown, vol, credit, breadth, BTC.
+- **Consistent in both halves, but small:**
+  - XBI vs SPY 3m: +0.11 (H1 +0.11, H2 +0.10)
+  - IWM vs SPLV 3m: +0.10
+  - RSP vs SPY 3m: +0.05
+- **Best: the "rebound" flag** (IWM ≥10% below its 12m high and up last month). IC +0.16 (H1 +0.17, H2 +0.19). Next month +9.5% when on (14 months) vs +3.9% otherwise.
+  - On-months: 2018-11 -11%, 2019-01, 2020-04 through 2020-07, six months of 2022, 2025-05/06.
+- **Exposure tilts don't raise Sharpe; the extra total comes from leverage:**
+  - rebound 10% ×1.5: +22,253%, Sharpe 1.55, the same as 1×
+  - drawdown threshold plateau 5/10/15/20%: Sharpe 1.53 / 1.55 / 1.57 / 1.56
+  - expanding-tercile tilts: credit_1m best at Sharpe 1.61–1.62, IWM-SPLV 1.59–1.60, rest 1.35–1.53
+  - Margin cost and drawdown are not modelled.
+- **Verdict:** the rebound regime is real and stable, but it predicts bigger and riskier months, not better risk-adjusted ones. Nothing deployed; the flagship stays 1×.
