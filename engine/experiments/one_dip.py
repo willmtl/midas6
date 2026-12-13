@@ -204,3 +204,22 @@ for w in (0.3, 0.5):
     print(f'real-capital mix {w:.0%} / {1 - w:.0%}, no rebalance', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}",
           'oos', {k_: round(float(v_), 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, f"wheel alone on ${(1 - w) * CAP:,.0f}: cagr {sw['cagr'] * 100:.2f} sharpe {sw['sharpe']:.2f}",
           f'end weight in the strategy {w * EV["3-day window -> parked exit, top 3 names @ 10 bps a side"].iloc[-1] / m.iloc[-1]:.0%}', yr(m).round(1).to_dict())
+# yearly reset to the target weights: one wheel run per calendar year on its share of the account at the year's first session.
+# shortcut: each yearly wheel starts flat, so shares/shorts held over New Year are closed at the last close and reopened (no extra spread or tax counted)
+rx = EV['3-day window -> parked exit, top 3 names @ 10 bps a side'].pct_change().fillna(0)
+for w in (0.3, 0.5):
+    tot, parts = CAP, []
+    for y in sorted(set(sess.year)):
+        ys = sess[sess.year == y]
+        by = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), str(ys[0].date()), str(ys[-1].date()))
+        ew, _ = wheel(by, 'QQQ', rules(by, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=(1 - w) * tot)
+        sx = w * tot * (1 + rx[ys].where(ys != ys[0], 0)).cumprod()   # strategy sleeve from the same start value
+        parts.append(ew.reindex(ys).ffill() + sx); tot = parts[-1].iloc[-1]
+    m = pd.concat(parts); s_ = stats(m)
+    print(f'yearly-reset mix {w:.0%} / {1 - w:.0%}', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}",
+          'oos', {k_: round(float(v_), 3) for k_, v_ in stats(m[OOS]).items() if k_ in ('cagr', 'sharpe', 'max_dd')}, yr(m).round(1).to_dict())
+tot, parts = CAP, []   # control: the wheel alone, also restarted every year, to separate the restart effect from the mix
+for y in sorted(set(sess.year)):
+    ys = sess[sess.year == y]; by = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), str(ys[0].date()), str(ys[-1].date()))
+    ew, _ = wheel(by, 'QQQ', rules(by, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=tot); parts.append(ew.reindex(ys).ffill()); tot = parts[-1].iloc[-1]
+s_ = stats(pd.concat(parts)); print('wheel alone, restarted yearly', f"cagr {s_['cagr'] * 100:6.2f} sharpe {s_['sharpe']:.2f} max dd {s_['max_dd'] * 100:6.2f}")

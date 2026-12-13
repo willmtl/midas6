@@ -1378,3 +1378,15 @@ The wheel sim takes no cash in or out mid-run, so a monthly rebalance would need
 - 30 / 70 matches the daily-reset version (32.20 / 1.70 / -13.26): whole contracts and drift barely matter. The wheel alone on $146k: 28.54 / 1.53, same as on the full account.
 - Without rebalancing, the strategy grows from 30% to 42% of the account, and 50 / 50 drifts to 65%, so its drawdown rises to -15.0. A yearly reset back to the target weights keeps the risk where it was chosen.
 - Verdict: adopt-ready on paper: 30 / 70, rebalanced once a year. Next: paper-trade the strategy's live picks next to the wheel.
+
+### 2026-12-13: yearly reset tested (one wheel run per calendar year on its target share of the account at the year's first session)
+| setup | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 | 2026 |
+|---|---|---|---|---|---|---|
+| wheel alone, continuous | 28.46 | 1.54 | -13.59 | 25.9 / 1.47 / -13.6 | 8.5 | 31.0 |
+| wheel alone, restarted yearly (control) | 27.73 | 1.55 | -15.43 | | | |
+| 30 / 70, reset yearly | 32.12 | 1.73 | -14.81 | 32.6 / 1.88 / -14.8 | -3.6 | 22.3 |
+| 50 / 50, reset yearly | 34.13 | 1.69 | -15.81 | 38.5 / 1.91 / -14.2 | -11.2 | 17.2 |
+- The restart itself costs the wheel 0.7 pt CAGR and 1.8 pt of drawdown (a flat restart sells shares mid-recovery and opens new puts). Against that like-for-like control, 30 / 70 adds +4.4 pt CAGR and +0.18 Sharpe with a smaller drawdown (-14.8 vs -15.4).
+- The reset keeps 50 / 50 from drifting to 65% strategy: Sharpe 1.69 vs 1.61 without it.
+- A real yearly reset only moves cash between the two accounts, so the wheel doesn't need to restart flat. The true result should land between this and the no-rebalance run (32.1 / 1.67 / -13.3).
+- Verdict: confirmed. 30 / 70 reset once a year beats the wheel alone on CAGR and Sharpe, with about the same drawdown. Next: paper-trade.
