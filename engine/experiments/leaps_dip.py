@@ -108,11 +108,11 @@ def portfolio(tr, slots, sess, shares=False):
         cash *= 1 + rate.asof(d) / 252
         for t in [t for t in open_ if t["exit"] < d]:
             open_.remove(t)
+        equity = eq[max(eq)] if eq else cash                            # before today's entries
         for t in by_entry.get(d, []):
-            if len(open_) < slots:
-                equity = eq[max(eq)] if eq else cash
+            if sum(o.get("w", 1) for o in open_) + t.get("w", 1) <= slots:   # w: a half tranche takes half a slot
                 if shares:
-                    t["n"] = equity / slots / t["px"][d]; cash -= t["n"] * t["px"][d]
+                    t["n"] = equity / slots * t.get("w", 1) / t["px"][d]; cash -= t["n"] * t["px"][d]
                 else:
                     t["n"] = int(equity / slots // (t["strike"] * 100))
                     cash += t["n"] * 100 * t["credit"]
