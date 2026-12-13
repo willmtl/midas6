@@ -1273,3 +1273,16 @@ Entry: DD > 0 on the day of a cross up; the highest DD is picked when several na
 
 - With the plain exit: 236 trades, 96 winners, x0.70 in total, 7 days on average. It whipsaws in and out on every RSI wiggle, and with fills at the next close it loses on most round trips.
 - Verdict: refuted. The red-DD condition on the exit is what makes the rule work.
+
+### Sideways-market filters on the MA-cross entry (green DD + RSI crosses up its SMA 14)
+| filter at entry | exit red DD + RSI down its MA (cagr / sharpe / max dd) | exit RSI down its MA (cagr / sharpe / max dd, trades) |
+|---|---|---|
+| none | 28.79 / 0.90 / -35.65 | -4.16 / 0.01 / -68.55, 236 |
+| ADX 14 > 20 | 28.03 / 0.96 / -33.73 | 3.42 / 0.26 / -56.37, 211 |
+| ADX 14 > 25 | 10.63 / 0.47 / -44.82 | -0.41 / 0.10 / -50.28, 173 |
+| efficiency ratio 20d > 0.3 | 10.25 / 0.45 / -53.92 | -6.17 / -0.20 / -49.77, 166 |
+| above a rising EMA50 | 10.15 / 0.44 / -50.14 | -4.21 / -0.04 / -70.52, 220 |
+
+- Filtering entries doesn't fix the plain exit. The churn happens after the entry, while the position is held, so the exit needs the filter. Red DD on the exit already plays that role.
+- ADX > 20 is about neutral (slightly better Sharpe and drawdown, slightly lower CAGR). Stricter filters skip the good entries.
+- Verdict: no new rule adopted. The way to sit out sideways markets is the red-DD condition on the exit.
