@@ -1605,3 +1605,15 @@ The final wheel runs on $208,623 minus a 10.7% sleeve ($22,323, the cash 3 contr
 | QQQ shares | 17.40 / 0.76 / -35.62 | 7.57 / 25.25 | 30.60 / 1.74 / -10.65 | 33.23 / 28.70 |
 
 Verdict: refuted. The best sleeve (PMCC 0.80 long / 0.30 weekly short) adds 1.15 points of CAGR but more than doubles the combined max DD (-9.6 to -21.9), and Sharpe falls from 1.83 to 1.42. The LEAPS is about 3-4x leveraged on QQQ: it lost 72-95% in 2022, and the 90-day roll sold it near the low. The weekly short calls help (0.30 beats no short calls), but they cannot offset the leverage. A first run showed a fake -99% one-day drop: a LEAPS bought for the next session left cash a day before it was marked. That was fixed before these numbers. The sleeve drawdowns rest on ffilled LEAPS bid marks and were not checked contract by contract.
+
+## Implied volatility inside the final wheel (2026-12-13)
+IV = the EOD implied vol of the ~0.50-delta 7-DTE QQQ put; rank = its percentile over the past 252 sessions (no look-ahead; > 0.7 on 24.2% of sessions, < 0.3 on 33.2%). IV/RV = IV over 20d realized vol, "rich" when above its 1y median (41.8% of sessions). Script engine/experiments/wheel_iv.py. CAGR / Sharpe / max DD (2020-22, 2023+):
+- final wheel 31.31 / 1.83 / -9.56 (35.20, 28.53)
+- put delta 0.25 when IV rank > 0.7: 30.54 / 1.75 / -11.39; 0.30: 28.30 / 1.55 / -15.19
+- put delta 0.10 when IV rank < 0.3: 29.20 / 1.76 / -9.73; 0.15: 29.94 / 1.78 / -9.74
+- put delta 0.30 high / 0.15 low: 26.47 / 1.49 / -16.61
+- lev 1.2 when IV rank > 0.7: 33.69 / 1.79 / -11.37 (36.61, 31.57); lev 1.5: 37.43 / 1.74 / -13.91
+- lev 0.5 when IV rank < 0.3: 27.37 / 1.75 / -9.21; no put when IV rank < 0.3: 26.26 / 1.62 / -11.07
+- put delta 0.30 when IV/RV rich: 29.09 / 1.66 / -11.78; put delta 0.15 when IV/RV cheap: 21.65 / 1.67 / -9.48
+- lev 1.2 when IV/RV rich: 34.10 / 1.82 / -11.17 (36.93, 32.04)
+Refuted: no IV rule beats the final wheel's Sharpe. The lev-when-rich/high rules only add leverage (average ~1.05-1.08x) and land on the flat lev 1.1 line (34.60 / 1.81 / -11.00), so IV adds no timing. Changing the put delta by IV loses everywhere; skipping or shrinking puts in low IV loses 4-5 pt CAGR. Final wheel unchanged.
