@@ -498,3 +498,10 @@ Rebuilt trace: **+20,507%, Sharpe 1.68, DD -25.4%, 122 months** (was +13,320% / 
 Fragile below 70 (65: 1.50, 68: 1.53, drops BBBY 2020-07 and MVST 2024-12); 72–80 all ≥ base.
 December book (formed 2026-11-30) unchanged: SPIR, DQ, SEDG, ATO, AMZN, MNST. Reconcile live == backtest ✓.
 Preliminary 2026-12-31 book (mid-month data, will change): MHK, AVAV, VSNT, CPA, ATO, MSEX.
+
+## 2026-12-13 — Does the flagship (RSI>70 skip) underperform in SPY downtrends? No.
+122 months. Same month (beta, not tradable): SPY down months (38) flagship +0.1% vs SPY -3.8%, beats SPY 24/38; SPY down >3% (19) -2.8% vs -6.1%.
+Downtrend known at formation, flagship next month (on vs off): SPY<SMA200 (19) +10.7% vs +3.9%; SPY 3m<0 (30) +7.2% vs +4.2%;
+SPY<SMA50 (32) +5.8% vs +4.6%; SPY 1m<0 (38) +4.9% vs +4.9%; SPY >=10% off high (14) +7.0% vs +4.7%. Downtrends = rebound months (best ones).
+Cash when on: all worse (SMA200 Sharpe 1.31, 3m<0 1.38). Half when on: SMA50 Sharpe 1.75 DD -18% total +9,939%; 1m<0 1.74; vs base 1.68 / -25% / +20,507%.
+Only de-risking (cuts vol in months that earn as much), not an edge. No change.
