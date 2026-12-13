@@ -1948,3 +1948,20 @@ Final wheel on $208,623 minus a 10.7% sleeve, plus the sleeve (engine/experiment
 - cash at IBKR (T-bills - 0.5%, new wheel arg cash_spread): 31.11 / 1.81 / -9.95
 - cash in SGOV (T-bills - 0.09%): 31.28 / 1.82 / -9.63
 Refuted: spreads sized to their max loss are ~10-40x levered and blow up the sleeve in 2020-22 (narrow ones lose ~99%); the 10%-wide ones add ~1 pt CAGR for 6-7 pt more drawdown. The IWM wheel earns 9% and drags the total by 1.1 pt. Cash yield: the backtest's full T-bill rate overstates IBKR by ~0.2 pt CAGR; holding the cash in SGOV (T-bills count as put collateral in a margin account) recovers ~0.17 pt of it. Action: keep the leftover as cash, or park all idle cash in SGOV/T-bills; final wheel unchanged.
+
+## Leftover checks: spreads at quote marks, real XSP, box rate, IBKR cash rate (2026-12-13)
+engine/experiments/leftover_check.py (FRED SP500 and DFF read from curl'd CSVs in engine/reports: FRED times out from the stack). XSP chains fetched from ThetaData 2020-2026, spot = SP500 / 10. CAGR / Sharpe / max DD (2020-22, 2023+), wheel + 10.7% sleeve; final wheel 31.31 / 1.83 / -9.56:
+- QQQ spread 5%: intrinsic 29.38 / 1.45 / -23.18; quote marks 29.55 / 1.30 / -23.39 (sleeve max DD -188.65: worth less than zero at the ask)
+- QQQ spread 10%: intrinsic 32.08 / 1.63 / -16.34; quote marks 32.20 / 1.44 / -24.09 (sleeve -196.66)
+- SPY spread 5%: intrinsic 29.99 / 1.51 / -21.88; quote 30.13 / 1.47 / -21.48
+- SPY spread 10%: intrinsic 32.26 / 1.74 / -15.63; quote 32.35 / 1.63 / -15.76
+- XSP spread 5%: intrinsic 29.61 / 1.67 / -15.44 (sleeve -32.35% CAGR); quote 29.61 / 1.65 / -15.44 (sleeve -105.14)
+- XSP spread 10%: intrinsic 29.64 / 1.68 / -13.20 (sleeve -22.64% CAGR); quote 29.64 / 1.67 / -12.71
+Quote marks show the intrinsic marks hid most of the spreads' intra-week risk (sleeve drawdowns past -100%); real XSP loses money in both widths (wider quotes than SPY). Spreads stay refuted.
+Box rate from XSP quotes (K ~ 0.9/1.1 spot, 30-60 DTE, every 5th session, 292 samples): mid mean 5.82% (outliers), median mid - DTB3 +0.40%; at the quoted ask -83% (far-strike XSP quotes are too wide to trade at the touch). DTB3 2.97%, DFF 2.95% on those days; DFF - DTB3 since 2020-03 -0.01%.
+Cash yield on the final wheel (IBKR Pro: benchmark - 0.5%, nothing on the first $10,000; new wheel arg cash_free):
+- cash at T-bills (backtest): 31.31 / 1.83 / -9.56
+- cash at IBKR Pro: 31.07 / 1.81 / -10.03 (the realistic baseline if cash sits idle)
+- cash in SGOV: 31.28 / 1.82 / -9.63
+- cash in boxes at the median mid: 31.47 / 1.84 / -9.17 (only if box orders fill near mid)
+Action: hold the idle cash in SGOV/T-bills (+0.21 pt CAGR vs IBKR's rate); boxes add another ~0.2 pt only with mid fills on liquid SPX boxes.
