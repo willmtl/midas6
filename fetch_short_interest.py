@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backfill dated SHORT-INTEREST history from Polygon -> .data/short_interest.jsonl (as-of archive).
+"""Backfill dated SHORT-INTEREST history from Polygon -> .data/short_interest_polygon.jsonl (as-of archive).
 
 Fundamental.short_pct_float is a current snapshot (no history), so short interest was un-backtestable.
 Polygon /stocks/v1/short-interest returns bi-monthly settlement history back to ~2017 (short_interest shares,
@@ -10,7 +10,7 @@ Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/fetch_shor
 import os, json, time, urllib.request, urllib.error, warnings
 warnings.filterwarnings("ignore")
 
-OUT = "/app/.data/short_interest.jsonl"
+OUT = "/app/.data/short_interest_polygon.jsonl"
 KEY = os.environ.get("POLYGON_API_KEY")
 
 
