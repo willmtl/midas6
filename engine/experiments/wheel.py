@@ -39,12 +39,13 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, exit=None, lev=1.0, borrow=0.01, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
     roll_exp: (lo, hi): a +roll whose closed put had lo..hi calendar days left resells in that same expiration.
     roll_dte: the put sold right after a +roll buy-back gets this DTE instead of `dte` (roll further out); roll_pd: that put gets this delta instead of `pd_`.
+    roll_th: +roll only once the stock is this fraction below its level at the put's sale (0 = any drop).
     roll_same: an early close and its new put both fill at this close (last minute of the session).
     puts: bool Series, sell a put when flat only on these days (default: always).
     roll_sig: bool Series, on these days close an open put in profit if the new put's expiry is later, and sell the new one.
@@ -82,7 +83,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             elif short["right"] == "C" and S[d] > k:
                 cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away")); xp = False
             short = None
-        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] and short["n"] == int(short["n"]):
+        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < short["bid"]:                 # still in profit while the stock falls: close it
                 qf = q if roll_same else quote(t, bt, sess[i + (not same)], short)

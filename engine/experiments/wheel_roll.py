@@ -12,7 +12,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 blk = earnings_block(pd.DatetimeIndex(bt.sessions))
 W = lambda **k: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, **{'pd_': 0.20, 'dte': 7, 'exp_same': True, 'cd': 0.5, 'cap': CAP, 'puts': ~blk, **k})
 import sys
-V = {'final wheel (roll out to 7 days)': {}} | (({f'roll out to {n} days': dict(roll_dte=n) for n in (10, 14, 21, 30)} | {f'roll to delta {p}': dict(roll_pd=p) for p in (0.10, 0.15, 0.25, 0.30)}
+V = {'final wheel (roll out to 7 days)': {}} | ({f'roll once {x:.1%} below the sale level': dict(roll_th=x) for x in (0.005, 0.01, 0.02, 0.03, 0.05)} if 'th' in sys.argv else ({f'roll out to {n} days': dict(roll_dte=n) for n in (10, 14, 21, 30)} | {f'roll to delta {p}': dict(roll_pd=p) for p in (0.10, 0.15, 0.25, 0.30)}
                                                   | {'roll to 14 days, delta 0.15': dict(roll_dte=14, roll_pd=0.15), 'roll to 14 days, delta 0.25': dict(roll_dte=14, roll_pd=0.25)}) if 'out' in sys.argv else
      {k: dict(roll_exp=r) for k, r in {'same expiry always': (0, 99), 'same expiry if >= 3 days left': (3, 99), 'same expiry if >= 5 days left': (5, 99),
                                         'same expiry if <= 2 days left': (0, 2), 'same expiry if <= 4 days left': (0, 4)}.items()})

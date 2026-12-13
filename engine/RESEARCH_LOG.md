@@ -1538,3 +1538,18 @@ Only the put sold right after a +roll buy-back changes; the next put is the usua
 | roll to 14 days, delta 0.25 | 14.51 | 1.18 | -12.88 | 9.37 | 18.36 | 79 | 14 |
 
 Verdict: refuted. Rolling further out cuts CAGR sharply, from 31 to between 11 and 22. A longer put drifts further below the falling spot, so it gets rolled again and again (73 to 89 rolls), and each buy-back pays the spread for little premium. Fewer assignments do not make up for that. Changing the roll's delta costs 1.6 to 2.4 points of CAGR and about 2 to 3 points of drawdown in either direction. Combined with the same-expiry test, the roll is already at its best: 7 days and 0.20 delta.
+
+## +roll trigger threshold (2026-12-13, `experiments/wheel_roll.py th`, `wheel(roll_th=)`)
+
+The +roll normally fires on any close below QQQ's level at the put's sale, provided the put still costs less than its premium. Here it fires only once QQQ is x below that level. Final wheel, $208,623, 2020-03 to 2026-12.
+
+| roll trigger | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| any drop (final wheel) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| 0.5% below | 23.64 | 1.43 | -18.69 | 25.84 | 22.04 | 28 | 16 |
+| 1% below | 26.74 | 1.52 | -17.10 | 29.91 | 24.46 | 12 | 19 |
+| 2% below | 27.56 | 1.56 | -17.45 | 32.08 | 24.34 | 3 | 19 |
+| 3% below | 26.42 | 1.43 | -17.10 | 29.41 | 24.27 | 1 | 19 |
+| 5% below | 26.23 | 1.41 | -17.10 | 28.52 | 24.37 | 0 | 20 |
+
+Verdict: refuted. Most rolls fire on small dips; even a 0.5% threshold cuts them from 63 to 28. A put bought back early on a small dip is still cheap. Once QQQ is 1% or more below the sale level, the put's ask has usually risen above the premium, so the profit condition blocks the roll and the put runs to assignment. With 5% (no rolls at all) the wheel makes 26.23 / 1.41 / -17.10, so the any-drop roll is worth about 5 points of CAGR and 7.5 points of drawdown. The 0.5% row is worse than having no roll, which looks like path noise (12 more lost rolls, same assignments); I did not dig into it. Taken with the same-expiry, further-out and delta tests, every part of the roll is already at its best.
