@@ -374,6 +374,10 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.rebuild_flagship_doc",
         "schedule": crontab(hour=22, minute=55),
     },
+    "forward-ledger-monthly": {         # freeze last month's book before its returns exist; day 2 retries a miss
+        "task": "api.celery_tasks.forward_ledger_freeze",
+        "schedule": crontab(hour=23, minute=30, day_of_month="1,2"),
+    },
 }
 
 # Lean mode: only the jobs behind the three live books (Sortino double-DD watchlist, Flagship, Rotation Call)

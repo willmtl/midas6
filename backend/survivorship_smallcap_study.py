@@ -1171,6 +1171,8 @@ def build():
     gpa = gpp / tap.where(tap != 0)
     rev_g = revp / revp.shift(12) - 1
     ttm_rev_g = ttm_rev / ttm_rev.shift(12) - 1          # YoY TTM revenue growth (hypergrowth LEVEL, RKLB thesis)
+    QFACTORS["rev_g"] = ttm_rev_g                         # quality_gate="rev_g": keep the faster-growing half
+    QFACTORS["ni_margin"] = ttm_ni / ttm_rev.where(ttm_rev != 0)
     rev_accel = ttm_rev_g - ttm_rev_g.shift(3)           # revenue-growth RE-ACCELERATION (the RKLB tell)
     _REVSEL = {"rev_g": ttm_rev_g, "rev_accel": rev_accel}
     # (A) justified P/B with CAPM cost of equity: r = rf(4%) + beta*ERP(5%), beta = rolling-12mo vs SPY (PIT).
@@ -4950,6 +4952,17 @@ def build():
         Path("/app/.data/studies/live_flagship_picks.json").write_text(
             json.dumps(_out, indent=2, default=str))
         print("wrote /app/.data/studies/live_flagship_picks.json", flush=True)
+        # forward test: freeze each month's book once its formation date has passed (append-only, first write wins),
+        # so picks are on record before their returns exist; forward_score.py scores them from raw closes
+        _led = Path("/app/.data/studies/forward_ledger.jsonl")
+        _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
+        if str(live_month["date"])[:10] <= pd.Timestamp.today().strftime("%Y-%m-%d") and str(live_month["date"])[:10] not in _done:
+            with _led.open("a") as fh:
+                fh.write(json.dumps({"date": str(live_month["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
+                                     "reconciled": _ok, "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                                     "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
+                                               for p in live_month["picks"] if p.get("ticker")]}, default=str) + "\n")
+            print(f"forward ledger: froze {str(live_month['date'])[:10]}", flush=True)
         sys.exit(0)
 
     if os.environ.get("FLAGSHIP_TRACE"):
@@ -4966,6 +4979,7 @@ def build():
             "middle": dict(largecap_mode="skip", largecap_keep={"GLD", "SLV", "PPLT", "USO", "UNG", "URA", "LIT",
                                                                  "COPX", "SLX", "REMX", "XLE", "XLB"}),
             "aggressive": dict(largecap_mode="skip"),
+            "plain": dict(entry=None, conv=1.0),     # no entry filter, equal weight: the bare sector-accel + cheapest-P/B idea
         }
         _ck = os.environ.get("CONFIG", "adaptive")
         _kw = _cfgkw.get(_ck, _cfgkw["adaptive"])
@@ -4978,7 +4992,11 @@ def build():
         _tf = os.environ.get("THIN_FILL")
         if _tf:
             _kw = dict(_kw, thin_fill=_tf)              # thin-book fill A/B: "etf" | "next"
-        perf = run(True, True, country_ok=_is_usca, trace=tr, entry="tl_support", **_kw)  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
+        if os.environ.get("COST_BPS"):
+            _kw = dict(_kw, cost_bps=float(os.environ["COST_BPS"]))   # round-trip cost A/B
+        if os.environ.get("QG"):
+            _kw = dict(_kw, quality_gate=os.environ["QG"])            # quality-gate A/B (e.g. rev_g, ni_margin)
+        perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
         out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
                                                  "delisted_picks")},
@@ -4989,6 +5007,10 @@ def build():
         suffix = "" if _ck == "adaptive" else f"_{_ck}"
         if _vk:
             suffix += f"_{_vk}"                      # keep the deployed flagship_history.json untouched
+        if os.environ.get("COST_BPS"):
+            suffix += f"_cost{os.environ['COST_BPS']}"   # cost A/B -> own file
+        if os.environ.get("QG"):
+            suffix += f"_qg{os.environ['QG']}"
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
         if os.environ.get("ROSTER_ADD"):
