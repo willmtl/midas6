@@ -1328,3 +1328,25 @@ Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stay
 - SPY trend gate: refuted. The loss happened with SPY above its EMA200, so the gate only removes good trades.
 - Trailing stop: 15-20% raises CAGR and Sharpe, but the drawdown stays at -36 to -46%, and 10% is much worse than 15%. Results jump around between nearby settings, so this is likely fitted to the few trades.
 - Conclusion: with the whole account in one stock, the drawdown is a single-stock drawdown, and exit rules don't fix that. Next lever: split across the top 2-3 qualifying names.
+
+### 2026-12-13: split across the top n qualifying names (`runn` in one_dip.py, equal slots rebalanced daily, empty slots in T-bills; CAGR / Sharpe / max dd)
+| entry -> exit | 1 name | top 2 | top 3 | top 2, 15% stop | top 3, 15% stop | top 2 / top 3 @ 10 bps a side |
+|---|---|---|---|---|---|---|
+| parked rule (cross today) | 28.79 / 0.90 / -35.65 | **38.45 / 1.30 / -25.93** | 27.35 / 1.10 / -24.70 | | | |
+| cross in the last 3 days | 40.57 / 1.10 / -48.71 | 38.67 / 1.30 / -33.14 | **40.16 / 1.44 / -29.63** | 34.80 / 1.25 / -25.08 | 34.83 / 1.37 / -27.50 | 37.20 / 1.27 / -33.34; 38.85 / 1.41 / -30.52 |
+| cross in the last 5 days | 31.42 / 0.92 / -48.71 | 29.98 / 1.03 / -42.10 | 32.19 / 1.17 / -32.53 | 30.85 / 1.14 / -25.63 | 28.15 / 1.17 / -30.73 | 28.57 / 0.99 / -42.91; 30.78 / 1.13 / -33.34 |
+| QQQ wheel + T-bills | 28.46 / 1.54 / -13.59 | | | | | |
+
+Year by year (%):
+| | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|
+| parked, top 2 | 45.6 | 33.7 | -11.2 | 49.2 | 117.0 | 48.7 | 8.6 |
+| parked, top 3 | 41.4 | 25.8 | -14.9 | 39.2 | 76.8 | 51.2 | -9.0 |
+| 3-day window, top 2 | 43.2 | 21.8 | -13.8 | 130.4 | 90.7 | 50.6 | -8.0 |
+| 3-day window, top 3 | 71.4 | 27.2 | -24.1 | 82.2 | 92.1 | 63.9 | 3.3 |
+| QQQ wheel + T-bills | 58.2 | 18.0 | 8.5 | 39.1 | 12.7 | 30.9 | 31.0 |
+
+- Splitting is the lever that works. Every entry gets a better Sharpe and a shallower drawdown with 2-3 names than with 1. The 3-day window with the top 3 names is the best balance: 40.2 / 1.44 / -29.6, and 38.9 / 1.41 / -30.5 after 10 bps a side.
+- Still behind the wheel on risk. The drawdown is about 2x the wheel's -13.6. The split beats the wheel on CAGR in 2023-2025 (the 2023-24 mega-cap AI run), but loses in 2022 (-11 to -24 vs +8.5) and in 2026.
+- Fragile: parked top 2 vs top 3 differs by 11 pt CAGR, with about 30 entries in all. Not tested on a separate period.
+- Verdict: still parked, but now a real candidate. The 3-day window with the top 3 names is the version to keep. Next: walk-forward (fit on 2020-2023, test on 2024-2026); a 50/50 mix of it and the wheel (low correlation in 2022 and 2026).

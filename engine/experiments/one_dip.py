@@ -47,6 +47,22 @@ def run(N, X, P, cost=0.0, stop=None):   # whole account in one top-10 name: ent
     q = h.fillna(''); r -= cost * (q != q.shift().fillna('')) * ((q != '').astype(int) + (q.shift().fillna('') != '').astype(int))   # sides traded that day
     return CAP * (1 + r).cumprod(), h, pd.DataFrame(trades)
 
+def runn(N, X, P, n, cost=0.0, stop=None):   # same rule over n equal slots: each free slot takes the best qualifying name not held, empty slots in T-bills
+    # shortcut: slots rebalanced to 1/n daily, so a winner doesn't grow its weight; fine for comparing drawdowns
+    held, pos, pk, out = {}, [], {}, {}
+    for i, d in enumerate(sess):
+        for k in [k for k in held if X.at[d, k] or stop and A.at[d, k] < (pk.__setitem__(k, max(pk[k], A.at[d, k])) or pk[k]) * (1 - stop)]:
+            if not X.at[d, k]: out[k] = i + 10   # stopped name barred for 10 sessions
+            del held[k]
+        c = sorted((k for k in TOP.get(d, ()) if k in O and k not in held and N.at[d, k] and out.get(k, 0) <= i), key=lambda k: -P.at[d, k])
+        for k in c[:n - len(held)]: held[k] = 1; pk[k] = A.at[d, k]
+        pos.append(frozenset(held))
+    h = pd.Series(pos, sess).shift(2)
+    hs = [x if isinstance(x, frozenset) else frozenset() for x in h]
+    r = pd.Series([(sum(R.at[d, k] for k in x) + (n - len(x)) * tb[d]) / n for d, x in zip(sess, hs)], sess)
+    r -= cost / n * pd.Series([len(x ^ y) for x, y in zip(hs, [frozenset()] + hs[:-1])], sess)   # sides traded that day
+    return CAP * (1 + r).cumprod(), None, pd.DataFrame()
+
 A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
 RSI, EM = A.apply(ind.rsi), A.apply(lambda a: ind.ema(a.dropna(), 50))
 up = lambda a, b: (a > b) & (a.shift(1) <= getattr(b, 'shift', lambda n: b)(1))   # crosses up
@@ -90,6 +106,12 @@ runs = {k: run(*v) for k, v in V.items()}
 for k in (3, 5):
     for st in (0.10, 0.15, 0.20):
         runs[f'{k}-day window -> parked exit, {st:.0%} trailing stop'] = run(*V[W3.replace('3 days', f'{k} days')], stop=st)
+for k in (3, 5):   # split across the top n qualifying names instead of one
+    for n in (2, 3):
+        for st in (None, 0.15):
+            runs[f'{k}-day window -> parked exit, top {n} names' + (f', {st:.0%} trailing stop' if st else '')] = runn(*V[W3.replace('3 days', f'{k} days')], n, stop=st)
+        runs[f'{k}-day window -> parked exit, top {n} names @ 10 bps a side'] = runn(*V[W3.replace('3 days', f'{k} days')], n, 10 / 1e4)
+for n in (2, 3): runs[f'{PK}, top {n} names'] = runn(*V[PK], n)
 E3, H3, _ = runs[W3]; dd3 = E3 / E3.cummax() - 1; lo = dd3.idxmin(); hi = E3[:lo].idxmax()   # where the -48.7% comes from
 print('3-day window max dd', f'{dd3.min():.1%}', hi.date(), '->', lo.date(), 'held:', H3[hi:lo].dropna().value_counts().to_dict(), 'T-bill days:', H3[hi:lo].isna().sum())
 for bps in (5, 10, 25):   # trading costs per side (commission + spread + slippage)
@@ -158,3 +180,5 @@ Top-10 membership is recomputed every session from reported shares (no hindsight
 Prices split-adjusted, dividends included via adjusted closes. One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
 open('engine/reports/one_dip.html', 'w').write(page)
 print('wrote engine/reports/one_dip.html; hold', hold)
+for k in (PK + ', top 2 names', PK + ', top 3 names', '3-day window -> parked exit, top 2 names', '3-day window -> parked exit, top 3 names', 'QQQ wheel + T-bills (options strategy)'):   # year by year: is the split's gain spread out or one year?
+    print(k[:60], yr(EV[k]).round(1).to_dict())
