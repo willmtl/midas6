@@ -262,15 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-Auditor resignations as shorts, round 2 (2026-12-13). Bug fixed: tickers EDGAR now lists but with no bars near the
-filing (symbol reused years later, e.g. NUTX filed 2018 traded 2022) opened trades years late; now dropped (first bar
-must be within 7 days). 612 resignations with clean prices (was 829); the earlier round's numbers are void.
-126-session short vs SPY: entry >= $5 mean +10.0%, median +12.2%, win 69%, t 4.4 (n 341); under $5 median +21.2% but
-mean -1.2%. SPAC/reverse-merger flag (EDGAR SIC 6770 or a company name change within a year of the filing): $5+ no-deal
-mean +6.2%, median +8.8%, win 66%, t 2.4 (n 221); $5+ deal mean +16.9%, median +16.7%, win 75%, t 3.9 (n 120). The
-edge is mostly in the deals (de-SPACs and reverse mergers sinking after the merger), not in the auditor warning.
-Book (228 trades, $5+ no deal, 2% of equity each at entry, long SPY same notional, 126 sessions, gross short mean 22%):
-fee 0%: CAGR +5.7%, vol 6.1%, Sharpe 0.95, max DD -26.4% (2015-22 +3.4% / Sharpe 1.01 / DD -5.3%; 2023+ +9.4% / 1.07 /
--26.4%). Fee 5%/yr: +4.6% / 0.77 / -30.1%. Fee 20%/yr: +1.3% / 0.23 / -40.8%. No interest on cash, no recalls.
-Verdict: small, real-looking edge that borrow cost eats; only worth it at general-collateral borrow (< ~5%).
