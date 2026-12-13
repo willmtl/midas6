@@ -2179,3 +2179,19 @@ Verdict: the 2y synthetic long is the strongest unlevered-by-QQQ line (30.6 / 1.
 margin; the short call caps the rebound and costs the most; the collar is useless on a dip signal. Best with long calls
 only: QQQ base + 5-10% premium per call (30-40 CAGR, -50..-64 DD); best risk-adjusted: 1y calls + covered calls from
 within 10% of the high (18.5 / 1.15 / -24).
+
+### Final wheel changed by QQQ RSI(14) overbought / oversold (2026-12-13): at most +1 pt, mostly in-sample
+engine/experiments/wheel_rsi.py. RSI(14) on QQQ adj close: < 30 on 1.3% of days, < 40 12.0%, > 60 36.6%, > 70 9.2%. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| put delta 0.10 when RSI > 70 | 32.44 / 1.89 / -9.70 | 35.18 / 2.01 / -8.64 | 29.73 / 1.76 / -9.70 |
+| no new put when RSI > 70 | 32.41 / 1.88 / -9.73 | 35.08 / 2.01 / -8.64 | 29.79 / 1.76 / -9.73 |
+| put delta 0.10 when RSI > 60 | 32.12 / 1.89 / -9.35 | 34.26 / 1.97 / -8.64 | 30.15 / 1.81 / -9.35 |
+| no new put when RSI > 60 | 29.34 / 1.71 / -11.19 | 32.34 / 1.87 / -8.64 | 26.30 / 1.55 / -11.19 |
+| put delta 0.30 when RSI < 40 | 29.93 / 1.66 / -12.39 | 31.31 / 1.69 / -9.14 | 28.91 / 1.65 / -12.39 |
+| put delta 0.30 < 40, 0.10 > 60 | 30.39 / 1.71 / -12.09 | 32.59 / 1.75 / -8.71 | 28.35 / 1.71 / -12.09 |
+| puts on 1.5x cash when RSI < 40 | 40.02 / 1.72 / -14.22 | 40.81 / 1.80 / -10.95 | 39.87 / 1.65 / -14.22 |
+- Unchanged (identical to the wheel): put delta 0.30 / 1.5x cash at RSI < 30 (too rare when a put is due), call delta 0.30 at RSI > 60 or > 70 (shares rarely held when overbought).
+- Overbought -> smaller put: +0.8..1.1 pt CAGR, nearly all in-sample; OOS +0.07..+0.49. Oversold -> bigger put hurts (buys falling knives). 1.5x size when RSI < 40 = more size, lower Sharpe (same as the margin result).
+- Most robust: put delta 0.10 when RSI > 60 (better in both halves, dd -9.35). Small; candidate only, not adopted.
