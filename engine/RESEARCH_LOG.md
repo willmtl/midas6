@@ -1930,3 +1930,11 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
   New current bottom: REM only (was XRT, WOOD, MSOS).
   VERDICT: refuted. The 2019-26 result was sample luck plus the price-adjustment bias; it did not show up in 2010-18.
   Don't trade the sector cheap+bottom rule; keep the scan as a watch list only.
+- Near all-time low (2026-12-13, backend/near_atl_study.py): month-end total-return close within 10% of its running all-time
+  low (no lookahead, >= 36 months history), 2003-2026. SECTOR/theme ETFs (131, cash/bond funds dropped): 339 signal months,
+  108 episodes; next 12m +28.8% mean, +26.2% median, 76% up, +5.3% vs SPY (3m +1.0, 6m +1.1). Mostly 2009/2020 crash rebounds;
+  outside SPY bear markets +25.1%, +5.8% vs SPY. But a monthly book holding near-low ETFs the next month: -8.0%/yr vs the
+  equal-weight group, t -1.09: they keep falling first. Winners EPOL, VNM, JETS, EIDO; losers COPX, AMLP. Closed ETFs are
+  missing (survivorship favors the rebound). COMMODITY ETFs (20): 664 signal months, 12m -1.9% mean, -6.4% median, 36% up,
+  -16.6% vs SPY; book -8.2%/yr. Roll decay (contango) makes UNG, WEAT, CORN, CANE, URA, PPLT keep making new lows.
+  VERDICT: near-ATL is no buy signal. Sectors: weak bounce only after crashes, not significant. Commodity ETFs: avoid.
