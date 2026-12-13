@@ -1589,3 +1589,19 @@ Verdict: all three refuted.
 - Idle cash in QQQ: the idle cash is mostly the earnings-skip windows and the days after a call-away. Putting it in QQQ re-adds exactly the risk the skip removes, so max DD goes from -9.6 to -23. A 15% cap gains nothing (+0.03 CAGR) for 2 points more drawdown.
 - ITM call rolls lose again on the final wheel, as on the older baseline (call_roll.py): getting called away is what protects the wheel.
 - Stop-loss: assigned shares never closed 10% below the cost basis in this period, so 10% and 15% stops never fire. A 5% stop sells at the low and loses 5.4 points of CAGR.
+
+## Poor man's covered call with the leftover cash (2026-12-13, `experiments/pmcc.py`)
+
+The final wheel runs on $208,623 minus a 10.7% sleeve ($22,323, the cash 3 contracts leave idle today). The sleeve buys a ~1-year QQQ call (LEAPS) at the ask and sells it at the bid with 90 days left, buying a new one the same session. Against it, it sells 7-day calls settled at intrinsic. Sleeve cash earns T-bills. The split is fixed at the start and never rebalanced. LEAPS quotes come from ThetaData (`leaps_dip.chain_day` / `marks`, bid marks with gaps carried forward). 2020-03 to 2026-12.
+
+| variant | sleeve CAGR / Sharpe / max DD | sleeve 2020-22 / 2023+ | wheel + sleeve CAGR / Sharpe / max DD | wheel + sleeve 2020-22 / 2023+ |
+|---|---|---|---|---|
+| final wheel alone | | | 31.31 / 1.83 / -9.56 | 35.20 / 28.53 |
+| LEAPS 0.80 only | 27.59 / 0.71 / -90.71 | -17.04 / 76.08 | 31.37 / 1.42 / -25.88 | 32.13 / 30.82 |
+| PMCC 0.80 / 0.30 weekly | 37.98 / 0.79 / -72.11 | 21.31 / 52.47 | 32.46 / 1.42 / -21.92 | 34.39 / 31.11 |
+| PMCC 0.80 / 0.20 weekly | 28.41 / 0.71 / -82.28 | 3.11 / 51.76 | 31.44 / 1.40 / -22.82 | 33.10 / 30.26 |
+| PMCC 0.80 / 0.50 on down+intra | 14.08 / 0.61 / -95.48 | -31.71 / 65.78 | 30.53 / 1.46 / -30.41 | 31.62 / 29.72 |
+| PMCC 0.70 / 0.30 weekly | 29.59 / 0.72 / -83.66 | 8.46 / 48.54 | 31.53 / 1.34 / -24.84 | 33.30 / 30.28 |
+| QQQ shares | 17.40 / 0.76 / -35.62 | 7.57 / 25.25 | 30.60 / 1.74 / -10.65 | 33.23 / 28.70 |
+
+Verdict: refuted. The best sleeve (PMCC 0.80 long / 0.30 weekly short) adds 1.15 points of CAGR but more than doubles the combined max DD (-9.6 to -21.9), and Sharpe falls from 1.83 to 1.42. The LEAPS is about 3-4x leveraged on QQQ: it lost 72-95% in 2022, and the 90-day roll sold it near the low. The weekly short calls help (0.30 beats no short calls), but they cannot offset the leverage. A first run showed a fake -99% one-day drop: a LEAPS bought for the next session left cash a day before it was marked. That was fixed before these numbers. The sleeve drawdowns rest on ffilled LEAPS bid marks and were not checked contract by contract.
