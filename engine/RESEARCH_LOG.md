@@ -285,6 +285,159 @@ LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000.
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
 
+### 2026-12-13: backend flagship configs re-run on survivorship-corrected data (`.data/studies/flagship_history*.json`)
+
+US/CA small-cap sector-accel flagship (`backend/survivorship_smallcap_study.py` FLAGSHIP_TRACE, delisted names
+included), 2016..2026-11, ~122 months. Pre/post = compounded net return before / from 2020. SPY over the window ~+280%.
+
+| config | total | CAGR | Sharpe | max DD | t | pre-2020 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| adaptive (deployed: regime switch + SI gate + tl_support + 4x conviction) | +11,816% | 58.8% | 1.38 | -39.4% | 4.44 | +131% | +5,061% |
+| core (tl_support + 4x conviction only) | +9,706% | 57.0% | **1.44** | **-30.8%** | **4.59** | +150% | +3,822% |
+| middle (core + skip large-cap sleeves, keep commodities) | +4,051% | 45.6% | 1.10 | -60.7% | 3.47 | +166% | +1,463% |
+| aggressive (core + skip all large-cap sleeves) | +6,720% | 53.1% | 1.13 | -55.8% | 3.55 | +151% | +2,619% |
+| plain (no entry filter, equal weight: bare idea) | +2,294% | 36.7% | 1.03 | -39.7% | 3.27 | +143% | +886% |
+| adaptive, 50 bps cost | +3,718% | 42.3% | 1.09 | -50.3% | 3.52 | +63% | +2,245% |
+| plain, 50 bps cost | +797% | 24.1% | 0.76 | -47.7% | 2.43 | +74% | +416% |
+
+Read: the regime/SI layers of adaptive add return but not risk-adjusted return: core has the better Sharpe, DD and t.
+The bare idea (plain) still beats SPY after 50 bps, so the edge is not only the layers, but tl_support + conviction
+roughly triple the bare total, and all of that extra is post-2020 (pre-2020 every config is +130..166%). Costs are
+the biggest haircut: 50 bps takes adaptive from 58.8% to 42.3% CAGR and DD to -50%. Forward test started: LIVE_PICK
+now freezes each formed month into `forward_ledger.jsonl`, scored by `backend/forward_score.py`.
+
+### 2026-12-13: quality gates on the flagship (keep the better half of a sector's cheap small-caps, then cheapest P/B)
+
+| config | total | CAGR | Sharpe | max DD | t | pre-2020 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| core | +9,706% | 57.0% | 1.44 | -30.8% | 4.59 | +150% | +3,822% |
+| core + revenue growth | +6,261% | 50.5% | 1.30 | -38.6% | 4.16 | +96% | +3,151% |
+| core + net margin | +7,503% | 53.1% | 1.40 | -35.8% | 4.47 | +184% | +2,581% |
+| plain | +2,294% | 36.7% | 1.03 | -39.7% | 3.27 | +143% | +886% |
+| plain + revenue growth | +2,248% | 36.4% | 1.01 | -33.7% | 3.21 | +151% | +834% |
+| plain + net margin | +3,318% | 41.5% | 1.15 | -44.6% | 3.67 | +186% | +1,096% |
+
+Revenue growth does not help (hurts core, neutral on plain). Net margin improves the bare idea in both halves, but not
+core. Dilution check on core's 672 picks (1-month return by trailing-year share growth): <=2% +2.3% mean / 53% hit,
+>25% +3.9% / 51% hit, so heavy diluters (FCEL +188%, RDW +72%) were not worse over a one-month hold.
+
+## 2026-12-13 — adaptive's si_days gate was a no-op; with real short interest it hurts
+.data/short_interest.jsonl had been 0 bytes since 2026-12-08 (si_fetch opened it for writing before fetching; a failed run
+truncated it), so adaptive's quality_gate="si_days" kept every candidate. Fixed: si_fetch writes to a temp file and swaps
+it in only if rows came back; all readers now use .data/short_interest_polygon.jsonl (old file is root-owned). Refetched
+from Polygon: 612,569 rows, 5,457 tickers, 2017-12-29 to 2026-11-30, no duplicates. Panel covers 1,852 names, 51% of cells.
+
+| adaptive (survivorship-corrected, 0 bps) | total | CAGR | Sharpe | DD |
+|---|---|---|---|---|
+| gate off (empty file, prior result) | +11,816% | 58.8% | 1.38 | -39.4% |
+| gate on (real SI) | +8,860% | 54.5% | 1.26 | -43.6% |
+| core (no gate, for reference) | +9,706% | 57.0% | 1.44 | -30.8% |
+
+Gate on is worse on every measure. Earlier adaptive results that beat core came from the empty file. Best risk-adjusted
+config is core. flagship_history.json/html now hold the gate-on adaptive run. Next: drop si_days from adaptive or test
+the rest of adaptive (regime switch, small_min, no_cash) without it.
+
+## 2026-12-13 — NEW FLAGSHIP: core minus serial issuers (max_dil=0.30)
+Filter: before picking the cheapest P/B in a sleeve, drop candidates whose split-consistent share count (sh_adj, PIT)
+grew more than X over the last 12 months; no share data = keep. Survivorship-corrected, 0 bps.
+
+| config | total | CAGR | Sharpe | DD |
+|---|---|---|---|---|
+| core | +9,706% | 57.0% | 1.44 | -30.8% |
+| **core, max_dil 0.30 (flagship)** | **+13,320%** | **61.9%** | **1.55** | **-25.6%** |
+| adaptive (real SI) | +8,860% | 54.5% | 1.26 | -43.6% |
+| adaptive, max_dil 0.15 | +9,958% | 56.2% | 1.30 | -38.9% |
+
+Both configs improve on every measure. Adopted as flagship by user: CONFIG default and LIVE_PICK now "flagship";
+adaptive moved to flagship_history_adaptive.*. December book (2026-11-30): SPIR, DQ, SEDG, ATO, AMZN, MNST; FCEL and
+RDW are filtered out (Hydrogen sleeve skips). Pending robustness: core 0.15, adaptive 0.30. Caveat: thresholds 0.15/0.30
+chosen after seeing the serial-diluter screen; not yet split-half tested.
+
+### max_dil sweep (core) and split halves (H1 to 2021-09, H2 after)
+| max_dil | total | CAGR | Sharpe | DD | H1 | H2 |
+|---|---|---|---|---|---|---|
+| none | +9,706% | 57.0% | 1.44 | -30.8% | +1,313% / 1.59 | +594% / 1.27 |
+| 0.15 | +7,825% | 53.7% | 1.47 | -25.0% | +1,187% / 1.60 | +516% / 1.32 |
+| 0.20 | +13,284% | 61.9% | 1.56 | -29.6% | +1,396% / 1.66 | +795% / 1.44 |
+| 0.25 | +14,043% | 62.8% | 1.57 | -25.6% | +1,662% / 1.72 | +703% / 1.41 |
+| **0.30** | **+13,320%** | **61.9%** | **1.55** | **-25.6%** | **+1,506% / 1.66** | **+736% / 1.44** |
+| 0.40 | +12,060% | 60.4% | 1.55 | -25.6% | +1,522% / 1.64 | +650% / 1.46 |
+| 0.50 | +14,491% | 63.3% | 1.58 | -25.6% | +1,566% / 1.68 | +776% / 1.47 |
+
+Plateau from 0.20 to 0.50: every cap beats core in both halves on return and Sharpe. 0.15 is too tight (cuts growth
+issuers too). Kept 0.30, the middle of the plateau, rather than the best cell. Adaptive does not benefit: max_dil 0.30
+gives +8,721% / 1.23 / -45.1% (vs +8,860% / 1.26 without), 0.15 gives +9,958% / 1.30; noise around a weaker base.
+
+## 2026-12-13 — Flagship rebalance timing: entry delay and semi-monthly (`backend/rebal_timing_score.py`)
+Daily-close rescoring of the flagship (core + max_dil 0.30) books, 2016-09 to 2026-12. Day +0 reproduces the engine (+12,770% vs +13,320%).
+
+| arm | total | Sharpe | DD | net 25 bps/side |
+|---|---|---|---|---|
+| monthly, trade day +0 | +12,770% | 1.55 | -32.2% | +7,699%, Sh 1.41 |
+| monthly, +1 | +13,362% | 1.53 | -36.1% | +8,058%, Sh 1.39 |
+| monthly, +2 | +9,034% | 1.45 | -41.1% | +5,435%, Sh 1.31 |
+| monthly, +3 | +6,869% | 1.36 | -40.9% | +4,123%, Sh 1.22 |
+| monthly, +5 | +7,494% | 1.37 | -39.7% | +4,502%, Sh 1.24 |
+| semi-monthly (month-end + 15th books), +0 | +3,689% | 1.18 | -42.8% | +1,550%, Sh 0.95 |
+
+- Trade the new book on the 1st trading day (2nd at latest); day +2 on gives up a third or more, mostly in H2 (+726% at +0 vs +266% at +5).
+- Semi-monthly is rejected: books formed on the 15th alone (MID_MONTH=1 trace) make only +933%; the signal is a month-end one.
+- Caveat: raw closes, daily moves < -65% / > +200% zeroed as splits.
+
+## 2026-12-13 — Flagship criteria on large caps (`engine/experiments/largecap_criteria.py`)
+Universe: PIT top 100 by market cap (`top_pit.py 100`), monthly 2019-06 to 2026-12, 9,100 stock-months. Monthly rank IC vs next-month return:
+sector accel -0.014 (t -0.7), cheap P/B -0.011 (t -0.5), low share growth +0.010 (t 0.7), A/D divergence -0.008 (t -0.5). **None predicts on large caps.**
+Flagship-like book (top-10 sector, cheaper-half P/B, share growth <= 30%; ~3 names, empty in 35 of 90 months -> hold the top 100): +245%, Sharpe 0.82, DD -28%
+vs equal-weight top 100 +155%, Sharpe 0.86, DD -25%. Higher return comes from concentration, not better risk-adjusted; with ICs ~0 it is luck.
+A/D divergence on QQQ (17 of 134 months) and the Mag 7 pooled (135 signals: +8.5% 3m vs +8.4% otherwise) also has no edge.
+Conclusion: the flagship's edge is a small-cap phenomenon; don't use its criteria to pick mega caps. Not tested: tl_support entry.
+Sector P/E bottom signal (backend/sector_pe_bottom_scan.py + sector_bottom_backtest.py, 2026-12-08..13). Per sector or
+theme ETF: comp_z = mean expanding z of log P/E, implied forward P/E, P/B vs its own history; bottom = comp_z <= -1 and
+up >= 0.25 off its 6-month low, minus selloff bottoms (px_sh >= 0.5: P/E fall mostly from price, rel6 -3.5%). Portfolio:
+equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-weight all sector ETFs.
+- Today's rosters, survivor-only: +9.6%/yr t 2.38, 92 months, hold 3m +17%/yr t 2.92 (month-end offset luck: 6m fair ~+7%).
+- Weekly refuted: +2.2%/yr t 0.56 (z noise fires the turn).
+- + 1,420 delisted names in their GICS sector: +8.6% t 2.28; GICS sectors alone ~0 (+0.7% t 0.09).
+- + 781 delisted names in themes by EODHD industry (PIT=0): +6.7% t 1.82, themes +6.9% t 1.78.
+- BEST-EFFORT TRUTH, point-in-time rosters from SEC N-PORT (quarterly from 2019-Q3, 70 ETFs, fetch_nport_rosters.py):
+  +3.5%/yr t 0.71, hit 48%, excess DD -30%; themes +4.5% t 0.91; GICS 0.0; hold 3m +6.9% t 0.89; 0 of 54 grid combos
+  t>2 (was 15%). Most of the edge was survivorship. Kept as an info-only scan; paper trade logs each completed month to
+  backend/sector_bottom_paper.csv (first: 2026-11 XRT, WOOD, MSOS) to test it forward.
+- Chain-linked sector multiples (CHAIN=1, default: each month's change over names held at both ends, so quarterly
+  roster changes stop making the aggregate jump), PIT rosters: all ETFs +6.3%/yr t 1.12, excess DD -23% (unchained
+  same day +4.3% t 0.81, -31%); themes +7.1% t 1.30, both halves positive (2019-22 +9.7%, 2023-26 +4.5%); hold 3m
+  +2.6%; 0 of 54 grid combos t>2. Better method, still not significant: info only, wait for the paper log.
+- P/S z added to comp_z (PS=1): refuted, all +6.3% t 1.12 -> +0.6% t 0.09, themes +7.1% -> +1.1%. Default stays off.
+- Validation of the deployed rule (sector_bottom_backtest.py VALIDATE=1, PIT + CHAIN scan, +6.3%/yr): placebo (each
+  sector's signal shifted by a random lag, 1,000 runs) mean -1.7%/yr, 95th pct +4.9%, p 0.023: the TIMING beats random
+  timing in the same sectors. Leave one sector out +4.0..+10.7% (no single carrier; Rare Earth, Oil, Psychedelics,
+  LatAm matter most). Factor alpha +7.0% t 1.25 (small-cap loading +0.34 t 2.3, value/momentum/EM/materials ~0).
+  Costs 25bp one way: +5.5% t 0.98 (27%/mo turnover). Block bootstrap 95% -1.6..+16.9%, P(<=0) 0.05.
+  Read: probably a real timing effect, size uncertain (could be ~0 to large); vs the plain benchmark still not t>2.
+### 2026-12-12: sector acceleration techniques and the small-cap flagship stress test (`backend/accel_window_study.py`, `VERIFY_SMALL=1 backend/survivorship_smallcap_study.py`)
+
+Acceleration techniques (accel_window_study, top-10 sectors, cheapest P/B, today's rosters, 134 months; Sharpe / net of 30bps / top-10 overlap with accel_3mo):
+accel_3mo 1.09 / 2130% / 100; accel_3mo vs SPY 1.06 / 2011% / 97; MACD histogram 63/126/42d 0.94 / 1227% / 55;
+blend 2/3/4mo 0.95 / 1091% / 57; 6mo quadratic curvature 0.85 / 844% / 75; risk-adjusted accel 0.91 / 690% / 61;
+13612W 0.80 / 525% / 37 and 12-1 momentum slope 0.77 / 461% / 23 (both from month 15, where accel_3mo = 1.06).
+Nothing beats accel_3mo, but accel_2mo / accel_4mo give 393% / 1149%: the 3mo result is window-sensitive.
+
+Flagship with_delisted_small (accel top-10 sectors, cheapest drift-adjusted P/B under $2B, $5M dvol floor, value-trap
+filter, A/D-divergence names weighted 4x, monthly; delisted names included while alive):
+
+| sector signal | period | cost | total | CAGR | Sharpe | DD | SPY Sharpe |
+|---|---|---|---|---|---|---|---|
+| accel_3mo | full (122m) | 0 | 3360% | 41.7% | 1.15 | -32% | 0.97 |
+| accel_3mo | full | 50bps | 1205% | 28.7% | 0.88 | -41% | 0.97 |
+| accel_3mo | 2021+ | 50bps | 266% | 25.3% | 0.83 | -41% | 0.95 |
+| accel_2mo | 2021+ | 50bps | -40% | -8.5% | -0.09 | -64% | 0.94 |
+| accel_4mo | full | 50bps | 220% | 11.9% | 0.45 | -57% | 0.95 |
+| blend 2/3/4 | full | 50bps | 1434% | 30.5% | 0.93 | -38% | 1.00 |
+| blend 2/3/4 | 2021+ | 50bps | 218% | 22.0% | 0.76 | -38% | 1.01 |
+
+At 50bps the flagship beats SPY on total return only with more risk; risk-adjusted it is below SPY (0.88 vs 0.97).
+Survivorship bias is small (October run: -5% total). The 2021+ split is not out-of-sample (parameters were tuned on it).
+Turnover was not measured, so 50bps is an assumption; 25bps not run.
 Mag 7 rotation: regime / intraday inputs and an out-of-sample basket (OTHERS = 19 non-Mag 7 stocks: AMD AVGO MU JPM GS
 BAC V XOM CVX UNH LLY ABBV JNJ WMT COST KO CAT GE HD; same rules, picked on Mag 7). All cells: call at RSI>=70, resell.
 "bear" = 0.15-delta puts while SPY is bear/strong_bear; "intra" = the signal session closed below its open.
@@ -1295,6 +1448,102 @@ Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stay
 - To rerun: `python engine/experiments/top10_pit.py` (writes engine/.cache/top10_pit.json from the DB), then `python engine/experiments/one_dip.py 300000 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA'` (inside the backend container, PYTHONPATH=/app).
 - Next ideas: as the wheel's idle-cash sleeve instead of T-bills; allow green DD a few days before or after the cross; ADX filter on the exit side; trading costs.
 
+### 2026-12-13: the four next ideas (`engine/experiments/one_dip.py`, CAGR / Sharpe / max dd, 2020-03 to 2026-12)
+| variant | CAGR | Sharpe | max dd |
+|---|---|---|---|
+| parked rule | 28.79 | 0.90 | -35.65 |
+| green DD in the 3 / 5 / 10 days before the cross | 31.09 / 26.83 / 21.36 | 0.95 / 0.85 / 0.72 | -35.65 / -41.49 / -41.49 |
+| cross in the last 3 / 5 / 10 days, RSI still above its MA, DD green today | 40.57 / 31.42 / 21.11 | 1.10 / 0.92 / 0.72 | -48.71 / -48.71 / -50.78 |
+| exit also on a plain RSI cross down when ADX < 20 / ADX < 25 / ADX falling | 18.01 / 10.12 / 22.74 | 0.64 / 0.45 / 0.79 | -38.82 / -53.75 / -41.69 |
+| parked exit only when ADX < 20 / ADX < 25 / ADX falling | 16.41 / 18.81 / 13.78 | 0.65 / 0.69 / 0.54 | -43.68 / -49.93 / -54.39 |
+| costs 5 / 10 / 25 bps a side | 28.28 / 27.77 / 26.24 | 0.89 / 0.88 / 0.84 | -35.78 / -35.91 / -36.29 |
+| QQQ wheel, idle cash in the parked rule (0 / 10 bps) | 28.17 / 28.15 | 1.51 / 1.51 | -13.82 / -13.85 |
+| QQQ wheel + T-bills | 28.46 | 1.54 | -13.59 |
+
+- Timing window: no robust gain. The 3-day windows look better (40.6 after, 31.1 before), but 5 and 10 days fall below the parked rule, and the 3-day-after version has a deeper drawdown (-48.7). A gain only at one window size looks like noise.
+- ADX on the exit: refuted in every form. It cuts winners short and makes the drawdown deeper.
+- Costs: about -0.5 pt CAGR per 5 bps a side with 28 trades. Not a deal breaker.
+- Wheel idle-cash sleeve: -0.3 pt CAGR and a slightly lower Sharpe than T-bills. The cash not securing a put is small, and the sleeve sits in it when the wheel is already exposed. Shortcut: sleeve P&L is added on top of the wheel and not fed back into its cash.
+- Verdict: still parked. The QQQ wheel + T-bills stays the strategy.
+- Setup in a fresh worktree: FRED can time out from the backend container (seed engine/.cache/fred from CSVs). The script uses FRED DEXCAUS when the tv USDCAD cache is missing. The wheel needs the ThetaData chain cache (engine/.cache/chain_eod), because the API allows only one session at a time.
+
+### 2026-12-13: cutting the drawdown of the cross-in-the-last-k-days entry (CAGR / Sharpe / max dd)
+- Where the 3-day window's -48.7% comes from: 2026-05-14 to 2026-07-29, fully invested the whole time (MU 26 sessions, WMT 23, AVGO 3). It is a single-name loss inside a bull market, not a market crash.
+| variant | 3-day window | 5-day window |
+|---|---|---|
+| no cut | 40.57 / 1.10 / -48.71 | 31.42 / 0.92 / -48.71 |
+| SPY above EMA200 at entry | 23.95 / 0.80 / -48.71 | 12.01 / 0.51 / -41.90 |
+| same, plus exit when SPY falls below EMA200 | 11.26 / 0.49 / -54.09 | 12.56 / 0.53 / -39.10 |
+| exit on red DD alone | 19.67 / 0.68 / -45.64 | 19.04 / 0.66 / -50.96 |
+| 10% trailing stop (name barred 10 sessions) | 12.23 / 0.55 / -61.97 | 28.01 / 0.95 / -41.34 |
+| 15% trailing stop | 40.08 / 1.23 / -46.31 | 45.23 / 1.37 / -35.83 |
+| 20% trailing stop | 43.74 / 1.20 / -43.07 | 41.82 / 1.20 / -43.07 |
+- SPY trend gate: refuted. The loss happened with SPY above its EMA200, so the gate only removes good trades.
+- Trailing stop: 15-20% raises CAGR and Sharpe, but the drawdown stays at -36 to -46%, and 10% is much worse than 15%. Results jump around between nearby settings, so this is likely fitted to the few trades.
+- Conclusion: with the whole account in one stock, the drawdown is a single-stock drawdown, and exit rules don't fix that. Next lever: split across the top 2-3 qualifying names.
+
+### 2026-12-13: split across the top n qualifying names (`runn` in one_dip.py, equal slots rebalanced daily, empty slots in T-bills; CAGR / Sharpe / max dd)
+| entry -> exit | 1 name | top 2 | top 3 | top 2, 15% stop | top 3, 15% stop | top 2 / top 3 @ 10 bps a side |
+|---|---|---|---|---|---|---|
+| parked rule (cross today) | 28.79 / 0.90 / -35.65 | **38.45 / 1.30 / -25.93** | 27.35 / 1.10 / -24.70 | | | |
+| cross in the last 3 days | 40.57 / 1.10 / -48.71 | 38.67 / 1.30 / -33.14 | **40.16 / 1.44 / -29.63** | 34.80 / 1.25 / -25.08 | 34.83 / 1.37 / -27.50 | 37.20 / 1.27 / -33.34; 38.85 / 1.41 / -30.52 |
+| cross in the last 5 days | 31.42 / 0.92 / -48.71 | 29.98 / 1.03 / -42.10 | 32.19 / 1.17 / -32.53 | 30.85 / 1.14 / -25.63 | 28.15 / 1.17 / -30.73 | 28.57 / 0.99 / -42.91; 30.78 / 1.13 / -33.34 |
+| QQQ wheel + T-bills | 28.46 / 1.54 / -13.59 | | | | | |
+
+Year by year (%):
+| | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|
+| parked, top 2 | 45.6 | 33.7 | -11.2 | 49.2 | 117.0 | 48.7 | 8.6 |
+| parked, top 3 | 41.4 | 25.8 | -14.9 | 39.2 | 76.8 | 51.2 | -9.0 |
+| 3-day window, top 2 | 43.2 | 21.8 | -13.8 | 130.4 | 90.7 | 50.6 | -8.0 |
+| 3-day window, top 3 | 71.4 | 27.2 | -24.1 | 82.2 | 92.1 | 63.9 | 3.3 |
+| QQQ wheel + T-bills | 58.2 | 18.0 | 8.5 | 39.1 | 12.7 | 30.9 | 31.0 |
+
+- Splitting is the lever that works. Every entry gets a better Sharpe and a shallower drawdown with 2-3 names than with 1. The 3-day window with the top 3 names is the best balance: 40.2 / 1.44 / -29.6, and 38.9 / 1.41 / -30.5 after 10 bps a side.
+- Still behind the wheel on risk. The drawdown is about 2x the wheel's -13.6. The split beats the wheel on CAGR in 2023-2025 (the 2023-24 mega-cap AI run), but loses in 2022 (-11 to -24 vs +8.5) and in 2026.
+- Fragile: parked top 2 vs top 3 differs by 11 pt CAGR, with about 30 entries in all. Not tested on a separate period.
+- Verdict: still parked, but now a real candidate. The 3-day window with the top 3 names is the version to keep. Next: walk-forward (fit on 2020-2023, test on 2024-2026); a 50/50 mix of it and the wheel (low correlation in 2022 and 2026).
+
+### 2026-12-13: walk-forward and mix with the QQQ wheel (end of one_dip.py)
+Walk-forward: all 70 variants in the script ranked by Sharpe on 2020-03 to 2023-12, then checked on 2024-01 to 2026-12. This is optimistic, because the variants were designed looking at the full period.
+- Rank correlation of Sharpe in vs out of sample: 0.66. The ordering mostly holds.
+- Top in-sample picks, out of sample (CAGR / Sharpe / max dd, OOS rank of 70): 3-day window 1 name 20% stop 34 / 0.93 / -43 (24); 3-day top 2 15% stop 28 / 1.03 / -25 (18); 3-day top 3 15% stop 33 / 1.31 / -27 (8); 3-day top 2 40 / 1.28 / -33 (11). Single-name variants fade out of sample; the split versions hold.
+- 3-day window top 3: in sample 33.4 / 1.23 / -29.6, out of sample 50.1 / 1.74 / -19.7. QQQ wheel: in 31.1 / 1.61 / -11.1, out 25.9 / 1.47 / -13.6.
+
+Mix (3-day window top 3 at 10 bps a side + the QQQ wheel; weights reset daily). Daily return correlation with the wheel: 0.50.
+| mix (strategy / wheel) | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 | 2026 |
+|---|---|---|---|---|---|---|
+| 0 / 100 (wheel) | 28.46 | 1.54 | -13.59 | 25.9 / 1.47 / -13.6 | 8.5 | 31.0 |
+| **30 / 70** | **32.20** | **1.70** | **-13.26** | 33.0 / 1.79 / -13.3 | -2.2 | 22.3 |
+| 50 / 50 | 34.41 | 1.67 | -14.47 | 37.6 / 1.84 / -13.1 | -9.1 | 16.6 |
+| 70 / 30 | 36.37 | 1.58 | -20.16 | 42.1 / 1.81 / -15.6 | -15.6 | 11.0 |
+
+- 30 / 70 beats the wheel alone on all three numbers, in sample and out of sample. 50 / 50 gives +6 pt CAGR for about 1 pt more drawdown.
+- Shortcuts: the weights reset every day (no drift, no rebalancing cost), and the wheel is scaled linearly. With 70% of $300k the wheel still trades whole QQQ contracts, so a real run needs `wheel(cap=0.7 * CAP)`.
+- Verdict: best result so far. Candidate: 30 / 70 or 50 / 50, 3-day window top 3 + the QQQ wheel. Before adopting: rerun with the real split capital and a monthly rebalance, and paper-trade the strategy's live picks alongside the wheel.
+
+### 2026-12-13: the mix with real capital (two separate accounts, never rebalanced)
+The wheel sim takes no cash in or out mid-run, so a monthly rebalance would need changes to `wheel()`. Instead, each sleeve runs on its own share of $300k CAD (= $208,627 USD): the wheel through `wheel(cap=...)` with whole contracts, and the strategy at 10 bps a side.
+| mix (strategy / wheel) | CAGR | Sharpe | max dd | OOS 2024-26 | strategy weight at the end | 2022 | 2026 |
+|---|---|---|---|---|---|---|---|
+| 30 / 70 | 32.12 | 1.67 | -13.32 | 33.5 / 1.76 / -13.3 | 42% | -2.5 | 17.1 |
+| 50 / 50 | 33.50 | 1.61 | -15.02 | 38.2 / 1.76 / -15.0 | 65% | -9.7 | 10.7 |
+- 30 / 70 matches the daily-reset version (32.20 / 1.70 / -13.26): whole contracts and drift barely matter. The wheel alone on $146k: 28.54 / 1.53, same as on the full account.
+- Without rebalancing, the strategy grows from 30% to 42% of the account, and 50 / 50 drifts to 65%, so its drawdown rises to -15.0. A yearly reset back to the target weights keeps the risk where it was chosen.
+- Verdict: adopt-ready on paper: 30 / 70, rebalanced once a year. Next: paper-trade the strategy's live picks next to the wheel.
+
+### 2026-12-13: yearly reset tested (one wheel run per calendar year on its target share of the account at the year's first session)
+| setup | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 | 2026 |
+|---|---|---|---|---|---|---|
+| wheel alone, continuous | 28.46 | 1.54 | -13.59 | 25.9 / 1.47 / -13.6 | 8.5 | 31.0 |
+| wheel alone, restarted yearly (control) | 27.73 | 1.55 | -15.43 | | | |
+| 30 / 70, reset yearly | 32.12 | 1.73 | -14.81 | 32.6 / 1.88 / -14.8 | -3.6 | 22.3 |
+| 50 / 50, reset yearly | 34.13 | 1.69 | -15.81 | 38.5 / 1.91 / -14.2 | -11.2 | 17.2 |
+- The restart itself costs the wheel 0.7 pt CAGR and 1.8 pt of drawdown (a flat restart sells shares mid-recovery and opens new puts). Against that like-for-like control, 30 / 70 adds +4.4 pt CAGR and +0.18 Sharpe with a smaller drawdown (-14.8 vs -15.4).
+- The reset keeps 50 / 50 from drifting to 65% strategy: Sharpe 1.69 vs 1.61 without it.
+- A real yearly reset only moves cash between the two accounts, so the wheel doesn't need to restart flat. The true result should land between this and the no-rebalance run (32.1 / 1.67 / -13.3).
+- Verdict: confirmed. 30 / 70 reset once a year beats the wheel alone on CAGR and Sharpe, with about the same drawdown. Next: paper-trade.
+
 ## 2026-12-13: four ideas on the best wheel, QQQ and SPY (`engine/experiments/wheel_ideas.py`)
 Setup: best wheel ('down+intra +roll', 7-day options, 0.20-delta puts, 0.50-delta calls, resale at the expiry close), $208,623 start, 2020-03 to 2026-12. Event dates: CPI and Fed rate decisions from the EODHD economic calendar (127 events); earnings report dates of AAPL, MSFT, NVDA, AMZN, META, GOOGL from EODHD (report day and the day after). "Inside its life" = an event within 10 calendar days after the signal day.
 
@@ -1393,6 +1642,38 @@ Put spread (new `wheel(wing=(frac, Series))`): it is worse than skipping at ever
 
 Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawdown, with the Sharpe flat. It is the same strategy at a bigger size, and lev 1.2 fills the 4th contract at $208k. Not modelled: IBKR margin hikes and forced selling in a crash. It needs a margin account. Not adopted unless the user chooses it.
 
+## 2026-12-13: the 30 / 70 mix redone against the final wheel (earnings skip), $208,627 start
+`one_dip.py` now runs every wheel with `puts=~earnings_block(...)`. Strategy sleeve: cross in the last 3 days, top 3 names, 10 bps a side. Daily return correlation with the wheel: 0.43 (0.50 before the skip).
+| setup | CAGR | Sharpe | max dd | OOS 2024-26 | 2022 |
+|---|---|---|---|---|---|
+| final wheel alone | 31.31 | 1.83 | -9.56 | | |
+| final wheel, restarted yearly (control) | 30.97 | 1.83 | -12.92 | | |
+| 30 / 70, daily reset | 34.30 | 1.94 | -10.21 | 35.8 / 2.00 / -10.2 | 9.0 |
+| 30 / 70, never rebalanced (real capital) | 33.69 | 1.88 | -11.47 | 35.5 / 1.93 / -11.5 | 9.4 |
+| 30 / 70, reset yearly (chained yearly wheels) | 34.69 | 1.96 | -12.85 | 36.5 / 2.08 / -11.2 | 7.5 |
+| 50 / 50, reset yearly | 36.02 | 1.85 | -16.33 | 40.9 / 2.05 / -13.8 | -3.1 |
+- 30 / 70 still adds +2.4 to +3.7 pt CAGR and +0.05 to +0.13 Sharpe over the final wheel. The drawdown is 1-2 pt deeper than the wheel's -9.6 (vs its own restart control, about the same).
+- 2022 is positive in the mix (+7.5 to +9.4) even though the sleeve lost 24.1% that year. The 2023-25 objection in the earlier decision ("gain only from the mega-cap run") still holds for the sleeve on its own.
+- Live picks for the sleeve (signals on the 2026-12-11 close): AAPL, AMZN, LLY, 1/3 each. AMZN replaced MSFT on 2026-12-09. Each holding is sold when its DD is red and its RSI crosses down its MA.
+
+## 2026-12-13: crash switch: 100% in the top-3 sleeve while SPY is down X% (else 30 / 70 with the final wheel)
+Back to 30 / 70 when SPY is within X/2 of its high. Daily-reset weights, 10 bps a side on the sleeve. SPY's max drawdown in the backtest: -34.1% (2020-03-23); 2022 max -25.4%.
+| switch at SPY | CAGR | Sharpe | max dd | 2020 | 2022 | 2023 |
+|---|---|---|---|---|---|---|
+| never (30 / 70) | 34.30 | 1.94 | -10.21 | 62.9 | 9.0 | 42.1 |
+| -10% | 31.89 | 1.58 | -26.02 | 48.1 | -18.7 | 94.5 |
+| -15% | 31.18 | 1.62 | -26.02 | 41.8 | -16.7 | 83.4 |
+| -20% | 31.64 | 1.64 | -26.02 | | | |
+| -25% | 33.17 | 1.77 | -14.55 | 45.8 | -5.9 | 73.7 |
+| -30% | 31.16 | 1.85 | -10.21 | 38.8 | 9.0 | 42.1 |
+- Refuted at every threshold. The sleeve is a momentum entry (RSI turning up in mega caps), so it keeps buying bounces during a falling market and gets stopped out. In 2022 it lost 24% while the wheel made money: a crash is exactly when the wheel should carry the account, not the sleeve.
+- -30% fired once (27 sessions in March-April 2020) and cost 24 pt that year: the sleeve was buying into the crash's last leg.
+
+### Top-3 sleeve made practical: engine/experiments/top3_sleeve.py (2026-12-13)
+Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let it drift (no daily rebalance), whole shares, 10 bps a side, fill at the next close. Prints holdings (entry date/price, P&L, weak flag) and the next close's orders.
+- Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
+- Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
+- DECISION 2026-12-13: not adopted, parked again. 30/70 reset yearly (34.7 / 1.96 / -12.9) doesn't beat the final wheel (31.3 / 1.83 / -9.6) by enough for the extra work and single-name risk. Stay 100% QQQ wheel.
 ## 2026-12-13: buy or sell a 7-day put + call on QQQ in the earnings window (`engine/experiments/strangle_window.py`)
 
 This was the user's idea for the window the earnings skip leaves idle. It is tested trade by trade, with no overlap, from 2020-03 to 2026-12. Fills are at the next session's quotes (ask to buy, bid to sell) and positions are settled at intrinsic on the expiry close. Cost and P&L are per trade, in % of spot.
@@ -1617,3 +1898,17 @@ IV = the EOD implied vol of the ~0.50-delta 7-DTE QQQ put; rank = its percentile
 - put delta 0.30 when IV/RV rich: 29.09 / 1.66 / -11.78; put delta 0.15 when IV/RV cheap: 21.65 / 1.67 / -9.48
 - lev 1.2 when IV/RV rich: 34.10 / 1.82 / -11.17 (36.93, 32.04)
 Refuted: no IV rule beats the final wheel's Sharpe. The lev-when-rich/high rules only add leverage (average ~1.05-1.08x) and land on the flat lev 1.1 line (34.60 / 1.81 / -11.00), so IV adds no timing. Changing the put delta by IV loses everywhere; skipping or shrinking puts in low IV loses 4-5 pt CAGR. Final wheel unchanged.
+### 2026-12-12 Trend-following claims check (`experiments/trend_claims.py`)
+Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, no costs) and TSMOM 12m sign
+(vol-scaled, monthly) on 23 ETFs 2007-2026 and 22 Yahoo continuous futures 2000-2026 (roll gaps not adjusted).
+- Win rate: Turtle 28.5% ETF / 26.4% futures (below the "35-45%" claim). TSMOM asset-months 48-49%.
+- Asymmetry: avg win +4.3R vs avg loss -1.3R (payoff 3.3 ETF, 3.0 futures). Top 10% of trades +2443R, other 90%
+  -1696R (ETF); futures +2944R vs -2657R. Without its best trade, 8/15 positive futures years flip (ETF only 1/12).
+- 2008/2022: Turtle ETF +106%/+21%, futures +77%/+18%; TSMOM +7%/+21% ETF, +13%/+18% futures. Confirmed.
+- 2011-19: TSMOM futures +0.3%/yr, Turtle futures -2.2%/yr (flat, confirmed); ETF versions better (+7%, +15%).
+- Named trades all caught: USO short 2014 +28R, cocoa long 2024 +47R, USO 2008 +15R, TLT short 2022 +11R,
+  USD/JPY short 1985-86 +21R. Turtle risk is extreme: max DD -78% (ETF) / -106% (futures) of capital at 0.5%/trade.
+- CAGR TSMOM 5.0-5.5%, Sharpe 0.41: real but modest edge, matching the SG Trend's ~+1.8%/yr 2010-19 (AQR).
+- Fund figures (web check): Man AHL 2008 +33.2%, Winton +21.0% (AUM peak $28.5B, not $30B), Mulvaney +108.9%
+  (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
+  Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
