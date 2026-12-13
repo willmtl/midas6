@@ -84,6 +84,7 @@ if os.environ.get("DELISTED", "1") != "0":
             members[sec].append(tk); n_dl += 1
     print(f"delisted names added to GICS sectors: {n_dl}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
+json.dump(members, open(f"{DATA}/sector_pe_bottom_members.json", "w"))  # sector rosters (incl. delisted) for earnings_drift_study
 snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
