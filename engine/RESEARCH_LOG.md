@@ -2271,3 +2271,29 @@ years. Why: gaps down mean-revert. The buyback locks in the loss at the low (202
 and the wheel, now flat or on a fresh put, misses the rebound that the held put or assigned shares would have caught.
 The worst relative day is 2025-04-09 (+12% tariff-pause rally): the base was assigned the day before and held the
 shares; the gap variant was not. Keep trading only at the close (15:30-16:00 window); no pre-market action.
+
+## Other pre-market actions: morning put sale, gap-down hedge (2026-12-13), rejected
+
+Script `engine/live/morning.py`, same setup as the gap roll above (final wheel, tighter-spread ties; open prices are
+Black-Scholes at the open spot with the contract's IV at that close, plus twice that close's spread; fill 0.5 = mid,
+0 = ask, which moves CAGR by under 0.1 point).
+Morning sale: a put due at the next close is sold at that session's open instead when the open is at least g below the
+signal close; the strike is re-picked at the open (same expiration, delta at the open spot nearest 0.20).
+Hedge: on an open gapping at least g below the prior close while a put is short, buy the same-expiration put about
+off x open spot below the short strike (a put spread to expiry) instead of buying the short back.
+
+| variant (fill mid) | events | CAGR | Sharpe | max DD | 2023+ CAGR |
+|---|---|---|---|---|---|
+| none (final wheel) | - | 32.66 | 1.84 | -10.78 | 29.51 |
+| morning sale, every day | all | 29.85 | 1.68 | -13.75 | 28.98 |
+| morning sale, open below signal close | | 30.64 | 1.73 | -13.35 | 29.15 |
+| morning sale, gap >= 0.5% / 1% / 2% | | 32.49 / 32.52 / 32.70 | 1.82 / 1.83 / 1.84 | -10.77 | 29.30 / 29.30 / 29.56 |
+| hedge, gap >= 1%, 2% below | 45 | 30.96 | 1.80 | -9.75 | 28.66 |
+| hedge, gap >= 1%, 5% below | 45 | 31.04 | 1.76 | -11.64 | 28.85 |
+| hedge, gap >= 2%, 2% below | 9 | 31.83 | 1.85 | -12.22 | 30.34 |
+| hedge, gap >= 3%, 2% below | 7 | 32.18 | 1.86 | -12.24 | 30.19 |
+
+Selling at the open is worse than at the close (open-to-close drift is positive, so the close sells a lower strike
+risk for less premium given up; on down opens the rebound helps the close sale too). Gap-only morning sales are too rare
+to matter. Hedges cost about 1-2 CAGR points; the 1% / 2% version trims max DD by one point, the rare-trigger ones gain
+0.01-0.02 Sharpe on 7-9 events with a deeper DD: noise. Nothing beats close-only trading; no pre-market actions.
