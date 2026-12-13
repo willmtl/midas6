@@ -1398,7 +1398,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1854,6 +1854,14 @@ def build():
                 # active quality gate: bear_gate ONLY when SPY<200d MA (switch selection factor in risk-off); else quality_gate
                 if max_dil is not None and g:   # drop serial issuers: share count up > max_dil over 12m (no data = keep)
                     g = [x for x in g if not QFACTORS["sh_g12"].loc[date, x] > max_dil]
+                if profitable and g:            # loss-maker filter (no data = keep): True = profitable only; "improving" = or
+                    _ni = ttm_ni.loc[date]      # TTM loss shrinking YoY; "runway" = or cash >= 1y of TTM FCF burn
+                    _ok = _ni > 0
+                    if profitable == "improving":
+                        _ok = _ok | (_ni > ttm_ni.shift(12).loc[date])
+                    elif profitable == "runway":
+                        _ok = _ok | (ttm_cash.loc[date] >= -ttm_fcf.loc[date])
+                    g = [x for x in g if _ok.get(x, True) or pd.isna(_ni.get(x))]
                 _ag = quality_gate
                 if bear_gate is not None:
                     _ag = bear_gate if not bool(bull_200.get(date, True)) else None
@@ -5019,6 +5027,8 @@ def build():
             _kw = dict(_kw, quality_gate=os.environ["QG"])            # quality-gate A/B (e.g. rev_g, ni_margin)
         if os.environ.get("MAX_DIL"):
             _kw = dict(_kw, max_dil=float(os.environ["MAX_DIL"]))     # serial-issuer exclusion A/B
+        if os.environ.get("PROFIT"):
+            _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
         out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
@@ -5036,6 +5046,8 @@ def build():
             suffix += f"_qg{os.environ['QG']}"
         if os.environ.get("MAX_DIL"):
             suffix += f"_dil{os.environ['MAX_DIL']}"
+        if os.environ.get("PROFIT"):
+            suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:
             suffix += "_mid"
         if _lcf:
