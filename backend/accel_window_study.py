@@ -23,6 +23,8 @@ from backtest_lowpb import _monthly_close, BENCH
 
 TOP_N = 10
 COST = 0.003          # 30bps round-trip on the liquid flagship names
+ETF_ONLY = bool(os.environ.get("ETF_ONLY"))   # hold the top-10 sector ETFs themselves instead of their cheapest stock
+KIND = "accel_window_etf" if ETF_ONLY else "accel_window"
 
 
 def _stats(r, spy, turn=None):
@@ -116,6 +118,11 @@ def build():
             top = row.sort_values(ascending=False).head(TOP_N).index
             picks, cur = [], set()
             for etf in top:
+                if ETF_ONLY:
+                    r = etf_m.at[ndate, etf] / etf_m.at[date, etf] - 1
+                    if np.isfinite(r):
+                        picks.append(float(r)); cur.add(etf)
+                    continue
                 _, holds = sector_map.get(etf, (etf, []))
                 c = [h for h in holds if qual(h, date)]
                 g = [x for x in c if bool(low.loc[date, x])] or c
@@ -150,6 +157,8 @@ def build():
         print(f"  {name:22} {s['total']:>7}% {s['vs_spy']:>8} {s['sharpe']:>5} {s['dd']:>7}% {s['win']:>5}% "
               f"{s['turn']:>7}% {s['net']:>8}% {s['overlap']:>5}", flush=True)
 
+    s = _stats(ref_spies, ref_spies); res["SPY"] = s
+    print(f"  {'SPY':22} {s['total']:>7}% {'':>8} {s['sharpe']:>5} {s['dd']:>7}%", flush=True)
     base = res.get("accel_3mo(=6mo)", {})
     faster = {k: v for k, v in res.items() if k in ("accel_1mo(=2mo)", "accel_2mo(=4mo)", "velocity_1mo", "velocity_2mo", "velocity_3mo")}
     best_fast = max(faster, key=lambda k: faster[k]["sharpe"]) if faster else None
@@ -176,13 +185,13 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/accel_window.json").write_text(json.dumps(p, indent=2, default=str))
+    Path(f"/app/.data/studies/{KIND}.json").write_text(json.dumps(p, indent=2, default=str))
     try:
         from core.models import BacktestResult
         from django.utils import timezone
         BacktestResult.objects.update_or_create(
-            kind="accel_window", defaults={"payload": json.loads(json.dumps(p, default=str)), "computed_at": timezone.now()})
-        print("Saved BacktestResult[accel_window]", flush=True)
+            kind=KIND, defaults={"payload": json.loads(json.dumps(p, default=str)), "computed_at": timezone.now()})
+        print(f"Saved BacktestResult[{KIND}]", flush=True)
     except Exception as e:
         print("DB save failed:", e, flush=True)
     print("\n" + p["verdict"], flush=True)

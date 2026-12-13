@@ -1936,9 +1936,19 @@ Two skew measures vs forward index log returns at 5/21/63 sessions; signal = lev
    - Raw skew: high level -> higher fwd return (SPY 21d IC +0.13 t 2.07, 63d IC +0.21 t 2.18; QQQ 21d t 1.45),
      but it rides the vol level (fwd vol IC +0.40): it is buy-after-a-selloff (2020, 2022), not skew.
    - Normalized skew pct1y, 63d: SPY IC +0.17 t 1.77, QQQ IC +0.21 t 2.17; top quintile +5.4% / +7.1% vs bottom
-     +2.4% / +1.8%; again lower fwd vol (IC -0.24..-0.28). Contrarian sign (steep skew -> better returns), ~27
+     +2.4% / +1.8%; again lower fwd vol (IC -0.24..-0.29). Contrarian sign (steep skew -> better returns), ~27
      independent 63d windows, ~48 tests: not significant after multiple testing.
    - Timing (cash when normalized pct1y > 0.8) disagrees across ETFs: QQQ Sharpe 0.79 vs 0.67 buy-hold, SPY 0.64 vs
      0.74. It also contradicts the IC sign above, so it is noise.
 Verdict: skew does not predict market direction. It is a volatility signal: raw skew moves with the vol
 level, while relative skew (CBOE SKEW, normalized) is high before calm periods. Not added to the wheel or flagship.
+
+### 2026-12-13: hold the sector ETFs instead of the small-cap pick (`ETF_ONLY=1 backend/accel_window_study.py`)
+
+Same 142 sleeves, top-10 by each signal, equal-weight ETFs, monthly, 125 months (SPY 282%, Sharpe 0.94, DD -24%).
+Total / Sharpe / DD / turnover per month: accel_3mo 78% / 0.42 / -25% / 63%; blend 2/3/4 147% / 0.62 / -25%;
+MACD histogram 153% / 0.58 / -32%; curvature 113% / 0.56 / -22%; risk-adjusted accel 111% / 0.61 / -20%;
+accel_1mo 164% / 0.63; 12-1 momentum slope (from month 15) 239% / 0.74 / -24%, the best and still below SPY.
+Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge on its own; the flagship's edge comes
+from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
+sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
