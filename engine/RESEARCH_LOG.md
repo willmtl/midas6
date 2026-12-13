@@ -2180,3 +2180,22 @@ engine/live/docker-compose.yml runs IB Gateway under IBC 3.24.2 with Xvfb (gatew
 IBC was retired and its repository archived on 2026-09-01; 3.24.2 (August 2026) is the final release. It works with Gateway 10.53 today, but nobody will fix it if IBKR changes the login window. Security scan: cloned with --no-checkout and hooks off. The release zip's IBC.jar and every script are identical to the repository's. The jar holds 83 classes for 83 source files. The only network code is IBC's optional local command server (CommandServerPort=0, off). There are no downloads, base64 or exec beyond halting the JVM, and the scripts make no network calls. The Dockerfile pins the zip by SHA-256.
 
 Gateway comes from IBKR's "latest" channel (10.53.1e) because the "stable" one (10.50.1k) is older than the 10.51 minimum that ib_async 3.1.0 requires. A test install showed the layout IBC expects (ibgateway/1053/jars). The installer's inst_jre.cfg points at a temporary directory it deletes, so IBC is given --java-path to the bundled Zulu 25 JRE. Without a display, IBC found the jars and the JRE and launched Gateway; the GUI libraries the JRE links (GTK 3, Xtst, Xi, Xrender, ALSA) are installed in the image. Not tested: building the image and a real login, because this environment has no Docker CLI and no IBKR credentials.
+
+## 2026-12-13: historical replay of the live runner (`engine/live/replay.py`)
+
+The live script `engine/live/wheel_live.py` was replayed day by day over the backtest's history (2020-03 to 2026-12, cap $1M) with a fake IB connection: QQQ/SPY daily bars and the ThetaData end-of-day chains stand in for IBKR, the script runs at each close, its drafts fill at their limit (mid) on that close, expiries settle on the close, and cash earns the T-bill rate. Earnings blocks come from the same `earnings_block` the backtest uses. The result is compared with `wheel(... fill=0.5)` of the final wheel.
+
+The replay found three bugs in the live runner, now fixed:
+1. +roll timing. The backtest decides the roll on day d's close (stock below its level at the sale and the put's ask at d < its bid at sale) and buys back at d+1. The live script checked one day late, with a decayed ask, so it rolled 101 times against the backtest's 63. Now each run checks the roll on its own close, saves a flag in wheel_state.json, and the next run drafts the buyback and the new put.
+2. A roll flagged for an expiry day drafted a buyback with no quote (bid/ask -1). The backtest has no quote then and lets the put settle; the live script now handles expiry first and only drafts a buyback with a real bid and ask.
+3. Expiry tie-break. When two expiries are equally far from 7 days (6 and 8), the backtest's `pick()` takes whichever comes first in the chain data; the live script took the earlier one. Live data has no such order, so the live script now takes the later expiry (what the data order gave in 124 of 166 ties).
+
+Earlier parity fixes in the same pass: the roll compares raw prices with the spot at sale and the bid at sale (not avgCost), and earnings are checked on the signal day. The call signal (down+intra) from the live code equals the engine's on all 1,998 days, including on the 3-year window the live script loads.
+
+Final replay, against the backtest with the same later-expiry tie rule: 175 of 176 sells identical, 60 rolls in both, largest equity gap 2.4%. The live runner implements the backtested rule.
+
+The tie-break itself is a material sensitivity of the backtest (fill 0.5 / fill 0):
+- data order (the adopted numbers): CAGR 32.70 / 32.18, Sharpe 1.83 / 1.82, max DD -9.98 / -10.00
+- later expiry on ties (what the live script does): CAGR 31.62, Sharpe 1.72, max DD -17.45 (trough 2022-05) / CAGR 31.13, Sharpe 1.70, max DD -17.70
+- earlier expiry on ties: CAGR 29.50, Sharpe 1.68, max DD -9.96 (fill 0.5)
+The 2023+ CAGR is 29.2-29.5 in every variant; the difference is the 2020-22 path. Expect roughly 30% CAGR and Sharpe about 1.7 live, with a drawdown of 10-18%, rather than the 1.83 / -9.6 headline.

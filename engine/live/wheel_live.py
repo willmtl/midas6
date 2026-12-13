@@ -2,8 +2,8 @@
 
 Rule (RESEARCH_LOG 2026-12-13, engine/experiments/wheel.py): flat -> sell a 0.20-delta ~7-DTE put sized on cash, none
 while AAPL/MSFT/NVDA/AMZN/META/GOOGL report within 10 days; assigned -> sell a 0.50-delta ~7-DTE call on all shares on
-down+intra days (adjusted close < EMA50, residual DD score vs SPY < 0, close < open); a put whose stock is below its
-level at the sale while the put's ask < its premium is bought back and a new put sold (+roll); a short expiring OTM
+down+intra days (adjusted close < EMA50, residual DD score vs SPY < 0, close < open); a put whose stock closes below its
+level at the sale while the put's ask < its premium is bought back on the next run and a new put sold (+roll); a short expiring OTM
 today is replaced now (exp_same). Signals use the last completed daily bar (the backtest fills at the next close).
 
 Orders are limit at mid, sent with deactivate=True: parked at IBKR, nothing executes until you transmit them in TWS or
@@ -58,16 +58,17 @@ def earnings_soon(d, days=10):
     return sorted({(e["code"], e["report_date"]) for e in ev})
 
 
-def bars(ib, c):
-    df = util.df(ib.reqHistoricalData(c, "", "3 Y", "1 day", "ADJUSTED_LAST", True))
+def bars(ib, c, what="ADJUSTED_LAST", span="3 Y"):
+    df = util.df(ib.reqHistoricalData(c, "", span, "1 day", what, True))
     return df.set_index(pd.to_datetime(df.date))[["open", "close"]]
 
 
 def pick(ib, stk, right, delta, spot, today):
     """Contract nearest the delta in the expiry closest to DTE days, spread <= 10% of mid + 0.05 (backtest pick())."""
     ch = next(c for c in ib.reqSecDefOptParams(TK, "", "STK", stk.conId) if c.exchange == "SMART" and c.tradingClass == TK)
-    exp = min(ch.expirations, key=lambda e: abs((dt.datetime.strptime(e, "%Y%m%d").date() - today).days - DTE))
-    if abs((dt.datetime.strptime(exp, "%Y%m%d").date() - today).days - DTE) > 3.5:
+    days = lambda e: (dt.datetime.strptime(e, "%Y%m%d").date() - today).days
+    exp = min(ch.expirations, key=lambda e: (abs(days(e) - DTE), -days(e)))  # tie: later expiry (backtest's in 124/166)
+    if abs(days(exp) - DTE) > 3.5:
         return None
     lo, hi = (0.88, 1.0) if right == "P" else (0.97, 1.05)
     cs = ib.qualifyContracts(*[Option(TK, exp, k, right, "SMART", tradingClass=TK) for k in ch.strikes if lo * spot <= k <= hi * spot])
@@ -98,7 +99,11 @@ def main():
     args = ap.parse_args()
     ib = IB(); ib.connect(args.host, args.port, clientId=args.client)
     ib.reqMarketDataType(1)
-    today = dt.datetime.now(ZoneInfo("America/New_York")).date()
+    run(ib, args, dt.datetime.now(ZoneInfo("America/New_York")).date())
+    ib.sleep(2); ib.disconnect()
+
+
+def run(ib, args, today):
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
 
     open_ = [o for o in ib.reqAllOpenOrders() if o.contract.symbol == TK]
@@ -129,21 +134,29 @@ def main():
     if short:
         c = ib.qualifyContracts(short.contract)[0]
         exp, k, n = dt.datetime.strptime(c.lastTradeDateOrContractMonth, "%Y%m%d").date(), c.strike, -int(short.position)
-        if exp <= today:                                             # expires today: OTM -> replace it now (exp_same)
+        if exp <= today:                                           # expires today: OTM -> replace it now (exp_same)
             if (c.right == "P" and spot < k) or (c.right == "C" and spot > k):
                 print(f"{c.localSymbol} expires in the money today: assignment, nothing to draft."); return
             short, sig_day = None, q.index[-1]                       # signal on today's forming bar, as the backtest's close
-        elif c.right == "P":                                         # +roll check on the last close
+        # the backtest has no quote on expiry day, so a roll flagged for it lets the put settle instead
+        elif state.get("roll") == str(c.conId):                       # flagged on the last run's close: buy back now
             t = ib.reqMktData(c); ib.sleep(3)
-            sold = state.get(str(c.conId))
-            prem = short.avgCost / 100
-            if sold is None:
-                print(f"No spot at sale for {c.localSymbol} in {STATE}: +roll not checked.")
-            elif q.close[d] < sold and 0 < t.ask < prem:
-                cash -= draft(ib, args, "BUY", n, t, f"+roll: close {q.close[d]:.2f} < {sold:.2f} at sale, ask < premium {prem:.2f}") * 100 * n
+            if t.bid > 0 and t.ask > 0:
+                cash -= draft(ib, args, "BUY", n, t, "+roll flagged on the last close") * 100 * n
                 short = None
             else:
-                print(f"Holding {c.localSymbol}: premium {prem:.2f}, ask {t.ask}, close {q.close[d]:.2f} vs {sold} at sale.")
+                print(f"No quote for {c.localSymbol}: +roll not drafted, holding.")
+        elif c.right == "P":                                         # +roll check on this close, bought back next run
+            t = ib.reqMktData(c); ib.sleep(3)
+            sold, prem = state.get(str(c.conId), (None, None))       # spot and bid at the sale (the backtest's premium)
+            if sold is None:
+                print(f"No spot at sale for {c.localSymbol} in {STATE}: +roll not checked.")
+            elif spot < sold and 0 < t.ask < prem:
+                print(f"+roll flagged: {spot:.2f} < {sold:.2f} at sale, ask {t.ask} < bid at sale {prem}; next run buys it back.")
+                if not args.dry:
+                    STATE.write_text(json.dumps(state | {"roll": str(c.conId)}))
+            else:
+                print(f"Holding {c.localSymbol}: bid at sale {prem}, ask {t.ask}, spot {spot:.2f} vs {sold} at sale.")
         else:
             print(f"Holding {c.localSymbol}.")
     if short:
@@ -157,7 +170,7 @@ def main():
             print("No liquid 0.50-delta call near 7 DTE."); return
         draft(ib, args, "SELL", int(sh // 100), t, f"down+intra on {sig_day.date()}")
     else:
-        ev = earnings_soon(today)
+        ev = earnings_soon(sig_day.date())
         if ev:
             print(f"No put: mega-cap earnings within 10 days {ev}."); return
         t = pick(ib, stk, "P", PUT_D, spot, today)
@@ -168,8 +181,7 @@ def main():
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
         draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}")
         if not args.dry:
-            STATE.write_text(json.dumps(state | {str(t.contract.conId): spot}))
-    ib.sleep(2); ib.disconnect()
+            STATE.write_text(json.dumps({k: v for k, v in state.items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid)}))
 
 
 if __name__ == "__main__":
