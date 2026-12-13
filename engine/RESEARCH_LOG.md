@@ -262,24 +262,3 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
-
-Option-income ETFs (engine/experiments/income_etfs.py, 2026-12-13): held with distributions reinvested on the ex-date,
-vs the underlying over the ETF's own life (Polygon history starts 2016-12 for QYLD). TR CAGR / price-only CAGR /
-Sharpe / max DD / TTM yield; underlying TR CAGR / Sharpe / max DD in brackets:
-  QYLD 2016-12   6.7% /  -3.0% / 0.49 / -25% / 13%   [QQQ 19.1% / 0.87 / -35%]
-  JEPQ 2022-05  12.7% /   0.7% / 0.77 / -20% / 13%   [QQQ 16.3% / 0.77 / -23%]
-  QQQI 2024-01  13.8% /  -1.2% / 0.78 / -20% / 16%   [QQQ 16.0% / 0.78 / -23%]
-  XYLD 2020-08   9.1% /  -2.2% / 0.83 / -19% / 11%   [SPY 13.9% / 0.85 / -25%]
-  JEPI 2020-05  10.6% /   1.6% / 0.98 / -14% /  8%   [SPY 15.8% / 0.95 / -25%]
-  SPYI 2022-08  12.8% /   0.0% / 0.98 / -17% / 13%   [SPY 15.9% / 0.98 / -19%]
-  RYLD 2019-04   5.1% /  -6.5% / 0.38 / -42% / 13%   [IWM  8.5% / 0.45 / -41%]
-  TSLY 2022-11   6.2% / -45.1% / 0.36 / -49% / 83%   [TSLA 17.4% / 0.56 / -54%]
-  NVDY 2023-05  33.5% / -25.5% / 0.90 / -45% / 80%   [NVDA 52.2% / 1.07 / -48%]
-  CONY 2023-08  -5.4% / -59.3% / 0.21 / -74% / 167%  [COIN  6.5% / 0.46 / -78%]
-  MSTY 2024-02  -9.1% / -64.3% / 0.23 / -83% / 262%  [MSTR -5.9% / 0.39 / -87%]
-Every one trails its underlying on total return; none beats it on Sharpe by more than 0.03 (JEPI); they only cut
-drawdown (index ones by ~5-10 points; single-stock ones barely). Price-only CAGR is ~0 to -6%/yr for index ones and
--25 to -64%/yr for YieldMax: the yield is mostly your own capital back. Wheel window 2020-03-02+: QYLD 8.0% / 0.54 /
--25% vs QQQ 18.1% / 0.79 / -35% and the adaptive QQQ wheel 19.7% / 0.94 / -21%. The wheel beats every income ETF on
-return, Sharpe and drawdown; nothing here to add. Caveats: no taxes (distributions taxed yearly, mostly ordinary
-income, which widens the gap); reinvest on ex-date at the close.
