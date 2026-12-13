@@ -1249,3 +1249,17 @@ Entry: DD > 0 on the day of a cross up; the highest DD is picked when several na
 
 - RSI crosses down its MA: 114 trades, 53 winners, x1.01 in total, 12 days on average. It exits too early: RSI dips under its MA on every pullback, so the big runs get cut.
 - Verdict: refuted. The best exit is still red DD + RSI crosses down through 50.
+
+### Entry: green DD + RSI crosses up its moving average (SMA 14 of RSI), one name, point-in-time top 10
+| entry | exit | cagr | sharpe | max dd |
+|---|---|---|---|---|
+| green DD + RSI crosses up its MA | red DD + RSI crosses down its MA | 28.79 | 0.90 | -35.65 |
+| green DD + RSI crosses up its MA | red DD + RSI crosses down through 50 | 6.25 | 0.35 | -66.80 |
+| green DD + RSI crosses up its MA, RSI under 50 | red DD + RSI crosses down its MA | 4.78 | 0.31 | -39.95 |
+| green DD + RSI crosses up its MA, RSI under 50 | red DD + RSI crosses down through 50 | 5.05 | 0.31 | -65.05 |
+| (previous best) green DD + RSI crosses up through 50 | red DD + RSI crosses down through 50 | 28.10 | 0.87 | -40.19 |
+
+- The best (MA cross both ways): 28 trades, 13 winners, x5.48 in total, 82 days on average. Spread across names: AVGO x1.73, META x1.58, TSLA x1.49; no single name carries it. Holds AVGO since 2026-12-11.
+- Requiring RSI under 50 at the cross kills it.
+- The signal must fire on the same day DD is green. META on 2026-08-25 had DD -0.04, so it was skipped; GOOGL was taken that day.
+- Verdict: about equal to the previous best on CAGR, with a smaller drawdown. Still far below the QQQ wheel's Sharpe (1.54). Tuned on the same 2020-2026 data.
