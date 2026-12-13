@@ -1294,3 +1294,22 @@ Promising, but not adopted: the QQQ wheel + T-bills (28.46 / 1.54 / -13.59) stay
 - Refuted variants: exit without the red-DD condition (whipsaws in sideways markets), RSI under 50 at entry, crosses through 50, ER / rising-EMA50 / ADX > 25 entry filters.
 - To rerun: `python engine/experiments/top10_pit.py` (writes engine/.cache/top10_pit.json from the DB), then `python engine/experiments/one_dip.py 300000 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA'` (inside the backend container, PYTHONPATH=/app).
 - Next ideas: as the wheel's idle-cash sleeve instead of T-bills; allow green DD a few days before or after the cross; ADX filter on the exit side; trading costs.
+
+### 2026-12-13: the four next ideas (`engine/experiments/one_dip.py`, CAGR / Sharpe / max dd, 2020-03 to 2026-12)
+| variant | CAGR | Sharpe | max dd |
+|---|---|---|---|
+| parked rule | 28.79 | 0.90 | -35.65 |
+| green DD in the 3 / 5 / 10 days before the cross | 31.09 / 26.83 / 21.36 | 0.95 / 0.85 / 0.72 | -35.65 / -41.49 / -41.49 |
+| cross in the last 3 / 5 / 10 days, RSI still above its MA, DD green today | 40.57 / 31.42 / 21.11 | 1.10 / 0.92 / 0.72 | -48.71 / -48.71 / -50.78 |
+| exit also on a plain RSI cross down when ADX < 20 / ADX < 25 / ADX falling | 18.01 / 10.12 / 22.74 | 0.64 / 0.45 / 0.79 | -38.82 / -53.75 / -41.69 |
+| parked exit only when ADX < 20 / ADX < 25 / ADX falling | 16.41 / 18.81 / 13.78 | 0.65 / 0.69 / 0.54 | -43.68 / -49.93 / -54.39 |
+| costs 5 / 10 / 25 bps a side | 28.28 / 27.77 / 26.24 | 0.89 / 0.88 / 0.84 | -35.78 / -35.91 / -36.29 |
+| QQQ wheel, idle cash in the parked rule (0 / 10 bps) | 28.17 / 28.15 | 1.51 / 1.51 | -13.82 / -13.85 |
+| QQQ wheel + T-bills | 28.46 | 1.54 | -13.59 |
+
+- Timing window: no robust gain. The 3-day windows look better (40.6 after, 31.1 before), but 5 and 10 days fall below the parked rule, and the 3-day-after version has a deeper drawdown (-48.7). A gain only at one window size looks like noise.
+- ADX on the exit: refuted in every form. It cuts winners short and makes the drawdown deeper.
+- Costs: about -0.5 pt CAGR per 5 bps a side with 28 trades. Not a deal breaker.
+- Wheel idle-cash sleeve: -0.3 pt CAGR and a slightly lower Sharpe than T-bills. The cash not securing a put is small, and the sleeve sits in it when the wheel is already exposed. Shortcut: sleeve P&L is added on top of the wheel and not fed back into its cash.
+- Verdict: still parked. The QQQ wheel + T-bills stays the strategy.
+- Setup in a fresh worktree: FRED can time out from the backend container (seed engine/.cache/fred from CSVs). The script uses FRED DEXCAUS when the tv USDCAD cache is missing. The wheel needs the ThetaData chain cache (engine/.cache/chain_eod), because the API allows only one session at a time.

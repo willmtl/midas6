@@ -9,7 +9,9 @@ from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats
 # top 10 US-listed stocks by market cap each session, point in time (close x latest reported shares): engine/reports/top10_pit.py
 TOP = {pd.Timestamp(d): [k.replace('-', '.') for k in v] for d, v in json.load(open('engine/.cache/top10_pit.json')).items()}
-FX = pd.DataFrame(json.load(open('engine/.cache/tv/FX_IDC_USDCAD_D.json'))['bars']).set_index('date').close.rename(index=pd.Timestamp)   # CAD per USD (tv FX_IDC:USDCAD)
+import os
+FXF = 'engine/.cache/tv/FX_IDC_USDCAD_D.json'   # CAD per USD (tv FX_IDC:USDCAD)
+FX = pd.DataFrame(json.load(open(FXF))['bars']).set_index('date').close.rename(index=pd.Timestamp) if os.path.exists(FXF) else data.fred('DEXCAUS').dropna()   # no tv cache: FRED noon rate
 CAD = float(sys.argv[1]) if len(sys.argv) > 1 else 300_000   # account in CAD, converted to USD at the last rate
 CAP, XS, X = CAD / FX.iloc[-1], (20, 25, 30), 30
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
@@ -24,7 +26,7 @@ O = pd.DataFrame({k: (1 - b.adj_close / b.adj_close.cummax()) * 100 for k, b in 
 D, C = pd.DataFrame(DD).reindex(sess).ffill(), pd.DataFrame({k: b.close for k, b in B.items()}).reindex(sess).ffill()
 R = pd.DataFrame({k: b.adj_close.pct_change() for k, b in B.items()}).reindex(sess).fillna(0)
 
-def run(N, X, P):   # whole account in one top-10 name: enter on N, the highest P among them, exit on X (bool / score frames)
+def run(N, X, P, cost=0.0):   # whole account in one top-10 name: enter on N, the highest P among them, exit on X (bool / score frames); cost per side as a fraction
     cur, pos, trades = None, [], []
     for i, d in enumerate(sess):
         was = cur
@@ -38,6 +40,7 @@ def run(N, X, P):   # whole account in one top-10 name: enter on N, the highest 
         pos.append(cur)
     h = pd.Series(pos, sess).shift(2)
     r = pd.Series([R.at[d, k] if isinstance(k, str) else tb[d] for d, k in h.items()], sess)
+    q = h.fillna(''); r -= cost * (q != q.shift().fillna('')) * ((q != '').astype(int) + (q.shift().fillna('') != '').astype(int))   # sides traded that day
     return CAP * (1 + r).cumprod(), h, pd.DataFrame(trades)
 
 A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
@@ -65,7 +68,21 @@ SIDE = {'ADX > 20': ADX > 20, 'ADX > 25': ADX > 25, 'efficiency ratio 20d > 0.3'
 for f, m in SIDE.items():   # sideways filters on the MA-cross entry
     V[f'green DD + RSI crosses up its MA + {f} -> red DD + RSI crosses down its MA'] = (G & up(RSI, RM) & m, ~G & dn(RSI, RM), D)
     V[f'green DD + RSI crosses up its MA + {f} -> RSI crosses down its MA'] = (G & up(RSI, RM) & m, dn(RSI, RM), D)
+PK, X0 = 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA', ~G & dn(RSI, RM)   # the parked rule
+for k in (3, 5, 10):   # green DD within k sessions of the cross: before (DD green at some point in the last k days, green or not today) / after (cross in the last k days, RSI still above its MA, DD green today)
+    V[f'green DD in the {k} days before + RSI crosses up its MA -> parked exit'] = (G.astype(int).rolling(k).max().astype(bool) & up(RSI, RM), X0, D)
+    V[f'RSI crossed up its MA in the last {k} days, still above, green DD -> parked exit'] = (up(RSI, RM).astype(int).rolling(k).max().astype(bool) & (RSI > RM) & G, X0, D)
+for f, m in (('ADX < 20', ADX < 20), ('ADX < 25', ADX < 25), ('ADX falling', ADX < ADX.shift(5))):   # ADX on the exit: also exit on a plain RSI cross down when the trend is weak
+    V[f'parked entry -> red DD + RSI crosses down its MA, or RSI crosses down its MA + {f}'] = (G & up(RSI, RM), X0 | (dn(RSI, RM) & m), D)
+    V[f'parked entry -> red DD + RSI crosses down its MA + {f}'] = (G & up(RSI, RM), X0 & m, D)
 runs = {k: run(*v) for k, v in V.items()}
+for bps in (5, 10, 25):   # trading costs per side (commission + spread + slippage)
+    runs[f'{PK} @ {bps} bps a side'] = run(*V[PK], bps / 1e4)
+# parked rule on the wheel's idle cash (not securing a put) instead of T-bills. shortcut: sleeve P&L is added, not fed back into the wheel's cash
+idle = pd.Series(e.attrs['idle']).reindex(sess).ffill().fillna(0)
+for k in (PK, f'{PK} @ 10 bps a side'):
+    rs = runs[k][0].pct_change().fillna(0)
+    runs[f'QQQ wheel, idle cash in: {k}'] = (e + (idle.shift(1).fillna(0) * (rs - tb)).cumsum(), None, pd.DataFrame())
 BEST = sys.argv[2] if len(sys.argv) > 2 else 'deepest dip >= 30% with green DD'; E, Hd, T = runs[BEST]
 EV = {**{k: r[0] for k, r in runs.items()}, 'QQQ wheel + T-bills (options strategy)': e, 'QQQ buy-hold': bh}
 S = {k: stats(v) for k, v in EV.items()}
