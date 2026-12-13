@@ -1674,3 +1674,215 @@ Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let i
 - Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
 - Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
 - DECISION 2026-12-13: not adopted, parked again. 30/70 reset yearly (34.7 / 1.96 / -12.9) doesn't beat the final wheel (31.3 / 1.83 / -9.6) by enough for the extra work and single-name risk. Stay 100% QQQ wheel.
+## 2026-12-13: buy or sell a 7-day put + call on QQQ in the earnings window (`engine/experiments/strangle_window.py`)
+
+This was the user's idea for the window the earnings skip leaves idle. It is tested trade by trade, with no overlap, from 2020-03 to 2026-12. Fills are at the next session's quotes (ask to buy, bid to sell) and positions are settled at intrinsic on the expiry close. Cost and P&L are per trade, in % of spot.
+
+| structure | window | trades | cost | long P&L | short P&L | long win % |
+|---|---|---|---|---|---|---|
+| straddle 0.50 delta | no | 202 | 2.468 | -0.231 | 0.177 | 37.6 |
+| straddle 0.50 delta | yes | 83 | 2.459 | -0.266 | 0.216 | 37.3 |
+| strangle 0.20 delta | no | 203 | 0.709 | -0.066 | 0.042 | 31.5 |
+| strangle 0.20 delta | yes | 83 | 0.712 | -0.140 | 0.116 | 30.1 |
+
+Buying is refuted. It loses money in and out of the window, and loses more in it, so the window's options are not underpriced for volatility. The window's danger for the wheel is directional (puts assigned on drops), not a bigger move both ways.
+
+Selling earns a little more in the window: +0.12% a week for the 0.20 strangle, which is about +1.8% a year on the account at full size over 31% of days. It needs a naked call (margin, unlimited loss) with the put still assigned on drops. Not adopted; the skip stays.
+
+## 2026-12-13: defined-risk multi-leg trades in the earnings window (`engine/experiments/spreads_window.py`)
+
+These are the same trade-by-trade conditions as `strangle_window.py`: QQQ, 7-day options, ask to buy, bid to sell, settled at intrinsic. Credit and P&L are per trade in % of spot; "% risk" is the P&L as a share of the structure's maximum loss.
+
+| structure | window | trades | credit | P&L | P&L % risk | win % |
+|---|---|---|---|---|---|---|
+| iron condor (short 0.20 P/C, long 0.10 P/C) | no | 203 | 0.371 | -0.052 | -4.8 | 67.5 |
+| iron condor | yes | 82 | 0.370 | -0.051 | -4.1 | 65.9 |
+| iron butterfly (short 0.50 P/C, long 0.20 P/C) | no | 202 | 1.706 | 0.047 | 4.4 | 46.5 |
+| iron butterfly | yes | 83 | 1.711 | 0.044 | 0.6 | 47.0 |
+| bear call spread (short 0.20 C, long 0.10 C) | no | 203 | 0.164 | -0.061 | -7.2 | 76.8 |
+| bear call spread | yes | 85 | 0.168 | -0.047 | -7.1 | 76.5 |
+
+All are refuted. The wings cost more than the edge of the short legs: the four bid-ask spreads plus the long legs eat the +0.12% a week the naked strangle made in the window. Only the iron butterfly is slightly positive, and in the window it earns 0.6% of its risk per trade, which is zero within the noise. No structure beats the window's T-bill yield, so the earnings skip stays.
+
+## 2026-12-13: directional structures in the earnings window (`spreads_window.py bull "bear put" risk collar`)
+
+These are the same conditions as the table above. Credit is negative for a debit, and for the collar it includes the shares. A synthetic put (long call + short shares) was skipped: by put-call parity it equals the long put, and buying puts already lost in `strangle_window.py`.
+
+| structure | window | trades | credit | P&L | P&L % risk | win % |
+|---|---|---|---|---|---|---|
+| bear put spread 0.50 / 0.20 (debit) | no | 206 | -0.873 | -0.100 | -5.9 | 34.0 |
+| bear put spread 0.50 / 0.20 | yes | 82 | -0.877 | 0.068 | 8.8 | 41.5 |
+| bear put spread 0.30 / 0.10 | no | 205 | -0.468 | -0.069 | -10.2 | 21.0 |
+| bear put spread 0.30 / 0.10 | yes | 84 | -0.473 | 0.003 | 3.0 | 25.0 |
+| bull call spread 0.50 / 0.20 (debit) | no | 202 | -0.905 | 0.029 | 3.6 | 44.6 |
+| bull call spread 0.50 / 0.20 | yes | 86 | -0.923 | -0.045 | -10.4 | 39.5 |
+| risk reversal (short 0.20 P, long 0.20 C) | no | 203 | 0.085 | 0.159 | 0.3 | 85.2 |
+| risk reversal | yes | 82 | 0.072 | 0.138 | 0.3 | 81.7 |
+| collar (shares, long 0.20 P, short 0.20 C) | no | 203 | -100.110 | 0.227 | 8.4 | 61.1 |
+| collar | yes | 82 | -100.096 | 0.120 | 3.9 | 56.1 |
+
+The window flips the sign of the directional trades. Bear put spreads lose in normal weeks and win in the window, while the bull call spread does the opposite. This is the same drop risk the earnings skip avoids. The 0.50 / 0.20 bear put spread makes +8.8% of its risk per trade in the window. That comes from 82 trades and a 41.5% win rate, so it is not yet shown to be more than noise.
+
+The risk reversal and collar are long QQQ in disguise. They earn less in the window than outside, and the risk reversal's percent-of-risk figure is meaningless (its max loss is set by the 50% price grid).
+
+Open lead: a small bear put spread as a hedge during the window. This needs a significance test (t-stat, by year) and a run inside the wheel before it counts.
+
+## 2026-12-13: every option strategy on the CBOE list, by market condition (`engine/experiments/option_zoo.py`)
+
+There are 41 unique payoffs (parity duplicates folded in: covered call ~ short put, synthetic stock ~ stock, synthetic put ~ long put). Each is tested on QQQ with 7-day legs, plus 30-day back legs for the calendars, one trade per weekly cycle: 288 cycles from 2020-03 to 2026-12. Results are split by 12 conditions on the signal day:
+- all;
+- in or outside the earnings window;
+- above or below EMA50;
+- DD score above or below 0;
+- 20-day vol above or below its 1-year median;
+- RSI14 under 40 or over 60;
+- down+intra call days.
+
+That makes 492 tests. A result counts only with |t| >= 3.4 (Bonferroni 5%) and the same sign in 2020-23 and 2024-26. The full table is in engine/reports/option_zoo.csv (untracked).
+
+12 tests pass. All of them say one of two things.
+
+| condition | structure | trades | P&L % spot / week | t | win % | years + |
+|---|---|---|---|---|---|---|
+| all | short put 0.20 | 279 | +0.163 | 3.90 | 86.4 | 7/7 |
+| DD score > 0 | short put 0.20 | 156 | +0.200 | 3.87 | 87.2 | 7/7 |
+| high vol | short put 0.20 | 142 | +0.228 | 3.67 | 88.0 | 7/7 |
+| RSI14 < 40 | short put 0.20 | 29 | +0.502 | 5.38 | 96.6 | 6/7 |
+| all | long put 0.20 | 279 | -0.175 | -4.19 | 13.6 | 0/7 |
+| all | short put calendar | 278 | -0.148 | -4.38 | 37.8 | 0/7 |
+| all | short call calendar | 288 | -0.119 | -3.63 | 40.3 | 0/7 |
+
+The remaining passes are the long put 0.20 losing (RSI14 < 40, DD > 0, high vol) and the short put calendar losing (outside the earnings window, DD > 0), the mirrors of the above.
+
+1. Selling the 0.20 put has a real edge, which is the wheel's own leg. It is stronger on oversold days (RSI14 < 40: +0.50% a week, 29 trades), in high vol, and with DD > 0. Buying that put is its mirror and loses.
+2. The short calendars lose, but the long calendars are about zero (call -0.014, put +0.004). That loss is the bid-ask cost, not an edge.
+
+No spread, butterfly, condor, ratio, straddle or strangle passes under any condition. The window's bear put spread (+0.068, t below the bar) does not pass either, so it is noise.
+
+Note: standalone, the short 0.20 put earns about the same in the earnings window as outside it (+0.177 vs +0.157). The skip helps the wheel because assignment there leaves it holding falling shares, which a cash-settled trade does not count.
+
+Lead: sell a bigger put (more contracts on margin, or a higher delta) on RSI14 < 40 days. Test it inside the wheel.
+
+## Oversold put inside the wheel (2026-12-13, `experiments/wheel_ideas4.py`)
+
+The option zoo found that the sold put earns about three times its usual weekly P&L when QQQ's RSI14 is below 40. This test applies that signal to the final wheel ($208,623, 2020-03 to 2026-12). RSI14 < 40 occurs on 11.6% of sessions.
+
+| variant on RSI14 < 40 days | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel (no change) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| put delta 0.30 | 29.93 | 1.66 | -12.39 | 32.70 | 27.92 |
+| put delta 0.40 | 29.38 | 1.58 | -13.46 | 34.37 | 25.85 |
+| put delta 0.50 | 27.32 | 1.42 | -15.23 | 32.98 | 23.34 |
+| lev 1.2 | 34.77 | 1.79 | -11.36 | 39.03 | 31.73 |
+| lev 1.5 | 40.02 | 1.72 | -14.22 | 45.53 | 36.12 |
+| put even in the earnings window | 32.94 | 1.82 | -10.92 | 39.33 | 28.45 |
+| put delta 0.50 + lev 1.2 | 29.00 | 1.36 | -15.89 | 36.32 | 23.91 |
+
+Verdict: the edge does not carry over into the wheel.
+- A higher delta hurts every metric. The standalone edge measured the put alone. Inside the wheel, a deeper strike brings more assignments, and those assignments land in falling markets.
+- Margin only on oversold days (lev 1.2: 34.77 / 1.79 / -11.36) is no better than flat margin of 1.1 on every day (34.60 / 1.81 / -11.00, from wheel_ideas3). Timing the margin adds nothing.
+- Letting the oversold signal override the earnings skip adds 1.6 points of CAGR. Sharpe stays flat and max DD gets worse by 1.4 points. The gain comes entirely from 2020-22, so it is not adopted.
+
+The final wheel stays unchanged.
+
+## +roll into the same expiration (2026-12-13, `experiments/wheel_roll.py`, `wheel(roll_exp=(lo, hi))`)
+
+The final wheel's +roll buys the put back when QQQ is below its level at the sale but the put still costs less than its premium, then sells a fresh 0.20-delta put about 7 days out (a roll down and out). This test resells in the closed put's own expiration (roll down only) when that put had lo..hi calendar days left, otherwise the usual 7-day put. $208,623, 2020-03 to 2026-12.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| final wheel (roll out to ~7 days) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| same expiry always | 22.27 | 1.32 | -21.34 | 24.23 | 20.66 | 53 | 20 |
+| same expiry if >= 3 days left | 24.40 | 1.47 | -18.06 | 30.23 | 20.12 | 58 | 17 |
+| same expiry if >= 5 days left | 25.59 | 1.51 | -16.02 | 33.20 | 20.32 | 58 | 17 |
+| same expiry if <= 2 days left | 26.61 | 1.50 | -15.15 | 28.09 | 25.50 | 48 | 19 |
+| same expiry if <= 4 days left | 24.95 | 1.40 | -21.34 | 24.23 | 25.24 | 49 | 19 |
+
+Verdict: refuted. Every same-expiry variant loses 5 to 9 points of CAGR and roughly doubles the drawdown. The value of the roll is the extra week it buys: QQQ gets time to recover, and the later expiry collects more premium. A roll down within the same week collects little premium and still ends in more assignments (17 to 20 against 16). The final wheel keeps rolling out to about 7 days.
+
+## +roll further out or to another delta (2026-12-13, `experiments/wheel_roll.py out`, `wheel(roll_dte=, roll_pd=)`)
+
+Only the put sold right after a +roll buy-back changes; the next put is the usual 0.20-delta 7-day one. Final wheel, $208,623, 2020-03 to 2026-12.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| final wheel (roll to ~7 days, 0.20 delta) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| roll out to 10 days | 22.46 | 1.65 | -12.64 | 15.01 | 28.11 | 73 | 14 |
+| roll out to 14 days | 15.20 | 1.30 | -12.57 | 11.71 | 17.77 | 84 | 13 |
+| roll out to 21 days | 13.41 | 1.12 | -18.53 | 10.17 | 15.80 | 74 | 15 |
+| roll out to 30 days | 11.19 | 1.14 | -13.78 | 11.99 | 10.59 | 89 | 9 |
+| roll to delta 0.10 | 29.66 | 1.73 | -12.43 | 35.71 | 25.62 | 62 | 18 |
+| roll to delta 0.15 | 29.71 | 1.73 | -12.13 | 35.62 | 25.78 | 61 | 18 |
+| roll to delta 0.25 | 28.94 | 1.69 | -11.40 | 30.38 | 27.88 | 56 | 16 |
+| roll to delta 0.30 | 29.09 | 1.63 | -11.78 | 32.42 | 26.70 | 50 | 17 |
+| roll to 14 days, delta 0.15 | 16.47 | 1.43 | -12.10 | 13.96 | 18.29 | 88 | 13 |
+| roll to 14 days, delta 0.25 | 14.51 | 1.18 | -12.88 | 9.37 | 18.36 | 79 | 14 |
+
+Verdict: refuted. Rolling further out cuts CAGR sharply, from 31 to between 11 and 22. A longer put drifts further below the falling spot, so it gets rolled again and again (73 to 89 rolls), and each buy-back pays the spread for little premium. Fewer assignments do not make up for that. Changing the roll's delta costs 1.6 to 2.4 points of CAGR and about 2 to 3 points of drawdown in either direction. Combined with the same-expiry test, the roll is already at its best: 7 days and 0.20 delta.
+
+## +roll trigger threshold (2026-12-13, `experiments/wheel_roll.py th`, `wheel(roll_th=)`)
+
+The +roll normally fires on any close below QQQ's level at the put's sale, provided the put still costs less than its premium. Here it fires only once QQQ is x below that level. Final wheel, $208,623, 2020-03 to 2026-12.
+
+| roll trigger | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| any drop (final wheel) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| 0.5% below | 23.64 | 1.43 | -18.69 | 25.84 | 22.04 | 28 | 16 |
+| 1% below | 26.74 | 1.52 | -17.10 | 29.91 | 24.46 | 12 | 19 |
+| 2% below | 27.56 | 1.56 | -17.45 | 32.08 | 24.34 | 3 | 19 |
+| 3% below | 26.42 | 1.43 | -17.10 | 29.41 | 24.27 | 1 | 19 |
+| 5% below | 26.23 | 1.41 | -17.10 | 28.52 | 24.37 | 0 | 20 |
+
+Verdict: refuted. Most rolls fire on small dips; even a 0.5% threshold cuts them from 63 to 28. A put bought back early on a small dip is still cheap. Once QQQ is 1% or more below the sale level, the put's ask has usually risen above the premium, so the profit condition blocks the roll and the put runs to assignment. With 5% (no rolls at all) the wheel makes 26.23 / 1.41 / -17.10, so the any-drop roll is worth about 5 points of CAGR and 7.5 points of drawdown. The 0.5% row is worse than having no roll, which looks like path noise (12 more lost rolls, same assignments); I did not dig into it. Taken with the same-expiry, further-out and delta tests, every part of the roll is already at its best.
+
+## +roll at a loss (2026-12-13, `experiments/wheel_roll.py cap`, `wheel(roll_cap=)`)
+
+The +roll normally closes the put only while its ask is below the premium collected (still in profit). Here it closes it while the ask is below `roll_cap` times the premium, so it rolls at a loss. Final wheel, $208,623, 2020-03 to 2026-12.
+
+| roll while put ask < | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| 1x premium (final wheel) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 | 63 | 16 |
+| 1.5x | 27.68 | 1.68 | -10.73 | 28.40 | 27.13 | 109 | 12 |
+| 2x | 25.94 | 1.64 | -8.81 | 25.93 | 25.90 | 139 | 9 |
+| 3x | 14.66 | 1.42 | -8.31 | 5.10 | 22.09 | 196 | 6 |
+| 5x | 10.16 | 1.21 | -10.54 | 4.85 | 14.14 | 218 | 5 |
+| any price | 9.98 | 1.26 | -10.42 | 5.01 | 13.71 | 222 | 3 |
+
+Verdict: refuted. Rolling at a loss avoids assignments (16 down to 3), but every roll locks in the loss plus the spread, and rolls more than triple. The 2x cap trims max DD by 0.75 points for 5.4 points of CAGR, which is not worth it. In 2020-22, rolling at a loss chases a falling market: CAGR drops to 5 at caps of 3x and above. Assignment followed by calls recovers better than repeated loss-taking.
+
+## Idle cash in QQQ, ITM call rolls, stop-loss (2026-12-13, `experiments/wheel_ideas5.py`, `wheel(stop=)`)
+
+Final wheel, $208,623, 2020-03 to 2026-12. Mean idle cash (not securing a put) is 17.6% of equity. The idle-cash fill is an overlay: the idle fraction is held in QQQ instead of T-bills, re-set daily at the close, with no trading cost and no dividends.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| final wheel | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+| idle cash in QQQ | 24.33 | 1.26 | -23.25 | 28.21 | 21.57 |
+| idle cash in QQQ, at most 15% of equity | 31.34 | 1.73 | -11.64 | 35.11 | 28.65 |
+| ITM call bought back, new call on signal | 16.76 | 0.85 | -36.76 | 12.49 | 20.12 |
+| ITM call rolled to 0.30 delta 7 days | 21.16 | 1.01 | -23.03 | 20.58 | 21.77 |
+| ITM call rolled to 0.50 delta 14 days | 27.46 | 1.30 | -21.07 | 24.89 | 29.53 |
+| stop 5% below cost, new put at once | 25.95 | 1.70 | -10.87 | 29.49 | 23.41 |
+| stop 5% below cost, wait 10 sessions | 25.30 | 1.67 | -11.32 | 28.67 | 22.89 |
+| stop 10% or 15% below cost (wait 0 or 10) | 31.31 | 1.83 | -9.56 | 35.20 | 28.53 |
+
+Verdict: all three refuted.
+- Idle cash in QQQ: the idle cash is mostly the earnings-skip windows and the days after a call-away. Putting it in QQQ re-adds exactly the risk the skip removes, so max DD goes from -9.6 to -23. A 15% cap gains nothing (+0.03 CAGR) for 2 points more drawdown.
+- ITM call rolls lose again on the final wheel, as on the older baseline (call_roll.py): getting called away is what protects the wheel.
+- Stop-loss: assigned shares never closed 10% below the cost basis in this period, so 10% and 15% stops never fire. A 5% stop sells at the low and loses 5.4 points of CAGR.
+
+## Poor man's covered call with the leftover cash (2026-12-13, `experiments/pmcc.py`)
+
+The final wheel runs on $208,623 minus a 10.7% sleeve ($22,323, the cash 3 contracts leave idle today). The sleeve buys a ~1-year QQQ call (LEAPS) at the ask and sells it at the bid with 90 days left, buying a new one the same session. Against it, it sells 7-day calls settled at intrinsic. Sleeve cash earns T-bills. The split is fixed at the start and never rebalanced. LEAPS quotes come from ThetaData (`leaps_dip.chain_day` / `marks`, bid marks with gaps carried forward). 2020-03 to 2026-12.
+
+| variant | sleeve CAGR / Sharpe / max DD | sleeve 2020-22 / 2023+ | wheel + sleeve CAGR / Sharpe / max DD | wheel + sleeve 2020-22 / 2023+ |
+|---|---|---|---|---|
+| final wheel alone | | | 31.31 / 1.83 / -9.56 | 35.20 / 28.53 |
+| LEAPS 0.80 only | 27.59 / 0.71 / -90.71 | -17.04 / 76.08 | 31.37 / 1.42 / -25.88 | 32.13 / 30.82 |
+| PMCC 0.80 / 0.30 weekly | 37.98 / 0.79 / -72.11 | 21.31 / 52.47 | 32.46 / 1.42 / -21.92 | 34.39 / 31.11 |
+| PMCC 0.80 / 0.20 weekly | 28.41 / 0.71 / -82.28 | 3.11 / 51.76 | 31.44 / 1.40 / -22.82 | 33.10 / 30.26 |
+| PMCC 0.80 / 0.50 on down+intra | 14.08 / 0.61 / -95.48 | -31.71 / 65.78 | 30.53 / 1.46 / -30.41 | 31.62 / 29.72 |
+| PMCC 0.70 / 0.30 weekly | 29.59 / 0.72 / -83.66 | 8.46 / 48.54 | 31.53 / 1.34 / -24.84 | 33.30 / 30.28 |
+| QQQ shares | 17.40 / 0.76 / -35.62 | 7.57 / 25.25 | 30.60 / 1.74 / -10.65 | 33.23 / 28.70 |
+
+Verdict: refuted. The best sleeve (PMCC 0.80 long / 0.30 weekly short) adds 1.15 points of CAGR but more than doubles the combined max DD (-9.6 to -21.9), and Sharpe falls from 1.83 to 1.42. The LEAPS is about 3-4x leveraged on QQQ: it lost 72-95% in 2022, and the 90-day roll sold it near the low. The weekly short calls help (0.30 beats no short calls), but they cannot offset the leverage. A first run showed a fake -99% one-day drop: a LEAPS bought for the next session left cash a day before it was marked. That was fixed before these numbers. The sleeve drawdowns rest on ffilled LEAPS bid marks and were not checked contract by contract.
