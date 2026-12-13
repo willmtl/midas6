@@ -1364,3 +1364,31 @@ Idea 4 holds up. Thirty percent in the top-3 one-name rule and 70% in the final 
 Caveat: the top-3 curve is the other session's one_dip.py output (engine/.cache/top3_eq.parquet). It was not regenerated here.
 
 Decision (2026-12-13): the user keeps 100% in the final wheel (QQQ wheel + earnings skip). The 30/70 top-3 mix is not adopted for now: its gain comes only from the 2023-25 mega-cap momentum run, the top-3 rule lost 28.9% in 2022, and the mix trails the wheel in 2020-22.
+
+## 2026-12-13: re-tune, put spread in the earnings window, margin, on the final wheel ($208,623, `engine/experiments/wheel_ideas3.py`)
+
+The baseline is the final wheel: QQQ, 0.20-delta 7-day puts, 0.50-delta calls, the down+intra rule and the earnings skip. It makes 31.31 / 1.83 / -9.56, with CAGR 35.20 in 2020-22 and 28.53 in 2023+. Each row below changes one thing.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ |
+|---|---|---|---|---|---|
+| put delta 0.15 | 16.46 | 1.36 | -11.58 | 16.65 | 16.31 |
+| put delta 0.25 | 29.86 | 1.70 | -12.20 | 32.88 | 27.68 |
+| put delta 0.30 | 26.77 | 1.42 | -17.12 | 29.95 | 24.29 |
+| 5-day options | 19.21 | 1.14 | -14.40 | 15.85 | 21.57 |
+| 10-day options | 13.71 | 1.08 | -14.72 | 4.77 | 20.62 |
+| 14-day options | 20.34 | 1.24 | -16.27 | 23.30 | 18.22 |
+| call delta 0.3 | 28.82 | 1.59 | -13.70 | 34.19 | 25.07 |
+| call delta 0.4 | 27.63 | 1.64 | -11.03 | 32.74 | 24.03 |
+| call delta 0.6 | 28.73 | 1.76 | -11.01 | 30.21 | 27.63 |
+| put spread 3% wide in the window | 27.52 | 1.51 | -13.73 | 27.70 | 27.36 |
+| put spread 5% wide in the window | 27.92 | 1.51 | -13.96 | 27.48 | 28.20 |
+| put spread 10% wide in the window | 28.33 | 1.53 | -13.65 | 27.93 | 28.58 |
+| lev 1.1 (margin) | 34.60 | 1.81 | -11.00 | 39.04 | 31.43 |
+| lev 1.2 | 37.27 | 1.80 | -12.28 | 42.18 | 33.78 |
+| lev 1.3 | 40.37 | 1.79 | -13.71 | 45.79 | 36.53 |
+
+Re-tune: the current settings stay best. The result is sharply peaked, though: 0.15 delta halves the CAGR and 10-day options give 13.7. That is a warning sign of fitting to this sample, so the 31% should be treated as optimistic.
+
+Put spread (new `wheel(wing=(frac, Series))`): it is worse than skipping at every width. The short leg still gets assigned in the window, and the wing only pays below its strike, so the skip's protection is mostly lost.
+
+Margin: each 0.1 of leverage adds about 3 points of CAGR and 1.4 points of drawdown, with the Sharpe flat. It is the same strategy at a bigger size, and lev 1.2 fills the 4th contract at $208k. Not modelled: IBKR margin hikes and forced selling in a crash. It needs a margin account. Not adopted unless the user chooses it.
