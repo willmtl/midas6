@@ -297,3 +297,12 @@ QQQ / max DD vs QQQ / yield / payout funded by NAV loss:
   TQQY 2025-02  -4.9 / 13.5 / -38.9 / -0.12 vs 0.64 / -25 vs -20 / 52 / 115  XQQI 2026-02 -3.4 / 5.0 / -22.3 / 0.07 vs 0.32 / -27 vs -20 / 23 / 105
 Only QDTE and TDAQ matched QQQ's total return (on short windows); none beats it meaningfully. Best hold-the-NAV income:
 GPIQ, QDVO (Sharpe above QQQ, less drawdown, price rising). Short histories (1-3 yr, all in a QQQ bull market).
+
+Payout scanner (engine/experiments/payout_scan.py, 2026-12-13), 176 tickers from topdividendetfs.com. Paid from capital
+= price drop / distributions, since launch and last 252 sessions; verdict on the worse of the two: gains (0%), partly
+(<50%), capital (>=50%). The last year was flat (QQQ +2%, SPY +3%), so the 12-month figure is fair now.
+  gains 30: the plain dividend funds (SCHD VYM VIG DGRO NOBL HDV SPYD SPHD DVY...) and a few income ones (BUYW KNG
+  PAPI HCOW SOXY AMDW XLEI). partly 21: JEPI 47%, QYLD 42%, XYLD 40%, DIVO 38%, GPIX 38%. capital 123: every
+  YieldMax/Roundhill/0DTE fund, plus JEPQ 88%, QDVO 89%, QQQI 92%, GPIQ 62%, SPYI 61%, KQQQ 121%, IQQQ 122%
+  (12-month figures; all 0% since launch except QQQI 8%, KQQQ 15%: their gains came in 2023-25 and the last flat
+  year paid out of NAV). bad data 2: MLPI (ticker reused, +342% day), TOPW (unadjusted reverse split, +233% day).
