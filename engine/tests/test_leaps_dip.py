@@ -35,3 +35,11 @@ class LongPortfolioTest(unittest.TestCase):
         e = B.portfolio_long([t], 3, d, float("inf"), 0.3)
         self.assertEqual(t["n"], 150)                                 # 3e5 of premium / 20 / 100
         self.assertEqual(list(e), [1e6, 1.3e6])
+
+    def test_half_tranche_takes_half_a_slot(self):
+        from engine.experiments import leaps_buy as B
+        L.rate = pd.Series([0.0], index=[pd.Timestamp("2000-01-01")])
+        d = list(pd.bdate_range("2024-01-01", periods=2))
+        tr = [dict(entry=d[0], exit=d[1], spot=100.0, cost=20.0, w=0.5, val=pd.Series([20.0, 20], index=d)) for _ in range(3)]
+        B.portfolio_long(tr, 1, d, 1)
+        self.assertEqual([t.get("n") for t in tr], [50, 50, None])   # two halves fill the one slot, the third is skipped

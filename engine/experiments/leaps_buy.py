@@ -4,7 +4,7 @@ Signal at d's close; buy the call nearest 365 DTE at the next session's ask, str
 the next session (a roll). Sizing: `lev` x the slot's equity in share exposure (contracts = lev * slot / spot / 100,
 premium capped at the slot), the rest in T-bills; `slots` equal slots, marked at the bid.
 Benchmarks: shares on the same entry/exit days, QQQ buy-hold.
-  deck-stack exec backend -- python -m engine.experiments.leaps_buy [top_n=10] [dd list=0.1,0.2,0.3]"""
+  deck-stack exec backend -- python -m engine.experiments.leaps_buy [top_n=10] [dd list=0.1,0.2,0.3] [target DTE=365]"""
 import sys, types
 import numpy as np
 import pandas as pd
@@ -14,11 +14,17 @@ from engine.experiments.leaps_dip import COSTS, START, chain_day, in_top, load_t
 from engine.experiments import leaps_dip
 
 
-def trades(tk, dd, delta, exit_dte, tp):
-    """Per-name sequential calls: [dict(entry, exit, cost, spot, val: Series of the bid per pre-split share)]."""
+def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False):
+    """Per-name sequential calls: [dict(entry, exit, cost, spot, val: Series of the bid per pre-split share)].
+    strike: ("delta", 0.5) or ("pct", -0.1) = strike nearest spot x 0.9; lowvol: also need 20d realized vol <= its 1y median;
+    lowvol="60d": the drawdown on any of the last 60 sessions, then low vol (buys after a partial recovery)."""
     b = data.bars(tk)
     a, S = b.adj_close, b.close
     sig = (a / a.rolling(252, min_periods=120).max() - 1 <= -dd)
+    if lowvol:
+        rv = np.log(a).diff().rolling(20).std()
+        calm = rv <= rv.rolling(252, min_periods=120).median()
+        sig = (sig.astype(float).rolling(60, min_periods=1).max() > 0 if lowvol == "60d" else sig) & calm
     sess = list(b.index[b.index >= START])
     top = in_top(tk)
     split = {pd.Timestamp(d): t / f for d, f, t in zip(*data.splits(tk)[["execution_date", "split_from", "split_to"]].T.values)}
@@ -28,7 +34,10 @@ def trades(tk, dd, delta, exit_dte, tp):
         if not (sig.get(d, False) and top(d)):
             i += 1; continue
         ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call")}, close=S)
-        row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), delta, 365, (delta - 0.15, delta + 0.15), COSTS)
+        mode, x = strike
+        delta = x if mode == "delta" else 0.5
+        row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), delta, dte, (delta - 0.15, delta + 0.15), COSTS,
+                   mode, None if mode == "delta" else x)
         if row is None:
             i += 1; continue
         k, exp, cost = row.strike, row.expiration, row.ask
@@ -58,9 +67,10 @@ def portfolio_long(tr, slots, sess, lev, frac=None):
     for d in sess:
         cash *= 1 + leaps_dip.rate.asof(d) / 252
         open_ = [t for t in open_ if t["exit"] >= d]
+        equity = eq[max(eq)] if eq else cash                            # before today's buys
         for t in by_entry.get(d, []):
-            if len(open_) < slots:
-                slot = (eq[max(eq)] if eq else cash) * (frac or 1 / slots)
+            if sum(o.get("w", 1) for o in open_) + t.get("w", 1) <= slots:   # w: a half tranche takes half a slot
+                slot = equity * (frac or 1 / slots) * t.get("w", 1)
                 t["n"] = min(lev * slot / t["spot"], slot / t["cost"]) / 100  # shortcut: fractional contracts
                 cash -= t["n"] * 100 * t["cost"]
                 open_.append(t)
@@ -74,25 +84,30 @@ if __name__ == "__main__":
     qqq = data.bars("QQQ").adj_close
     sess = list(qqq.index[qqq.index >= START])
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+    dte = int(sys.argv[3]) if len(sys.argv) > 3 else 365
     leaps_dip.TOP, names = load_top(n)                                # in_top reads leaps_dip.TOP
     res, log = {}, []
-    for dd in map(float, (sys.argv[2] if len(sys.argv) > 2 else "0.1,0.2,0.3").split(",")):
-        for delta in (0.50, 0.70, 0.80):
-            for exit_dte, tp in ((60, 0.0),):                    # tp +100% hurt CAGR on top-10
-                tr = [t for tk in names for t in trades(tk, dd, delta, exit_dte, tp)]
+    for spec in (sys.argv[2] if len(sys.argv) > 2 else "0.1,0.2,0.3").split(","):   # "0.3+0.45": half at 30%, half at 45%
+        parts = [float(x) for x in spec.split("+")]
+        dd = "+".join(f"{x:.0%}" for x in parts)
+        for sk, lv in [(sk, lv) for sk in (("delta", 0.5), ("pct", 0.2), ("pct", 0.1), ("pct", 0.0), ("pct", -0.1), ("pct", -0.2))
+                   for lv in (False, "60d")]:                           # same-day lowvol (True) lost everywhere
+            delta = (f"d{sk[1]}" if sk[0] == "delta" else f"k{1 + sk[1]:.1f}") + {False: "", True: " lowvol", "60d": " lowvol60"}[lv]
+            for exit_dte, tp in ((60, 0.0), (60, 0.5)):          # tp +100% hurt CAGR on top-10; d0.7/0.8 ~ k0.9/0.8
+                tr = [t | dict(w=1 / len(parts)) for x in parts for tk in names for t in trades(tk, x, sk, exit_dte, tp, dte, lv)]
                 for slots, lev, frac in ((5, 1, None), (10, 1, None), (10, 2, None), (3, np.inf, 0.3)):   # 30% of equity in premium, max 3
                     e = portfolio_long([dict(t) for t in tr], slots, sess, lev, frac)
-                    res[f"dd{dd:.0%} d{delta} tp{tp} slots{slots} " + (f"prem{frac:.0%}" if frac else f"lev{lev}")] = stats(e) | dict(
+                    res[f"dd{dd} {delta} tp{tp} slots{slots} " + (f"prem{frac:.0%}" if frac else f"lev{lev}")] = stats(e) | dict(
                         trades=len(tr), win=np.mean([t["val"].iloc[-1] > t["cost"] for t in tr]),
                         avg_ret=np.mean([t["val"].iloc[-1] / t["cost"] - 1 for t in tr]),
                         cost_pct=np.mean([t["cost"] / t["spot"] for t in tr]), miss=np.mean([t["miss"] for t in tr]))
                 log += [(dd, delta, tp, t["tk"], t["entry"].date(), t["exit"].date(), t["strike"], round(t["spot"], 2),
                          t["cost"], round(t["val"].iloc[-1], 2)) for t in tr]
-                if delta == 0.50 and tp == 0.0:                        # shares held over the same entry/exit days
-                    sh = [dict(entry=t["entry"], exit=t["exit"], px=data.bars(t["tk"]).adj_close) for t in tr]
+                if delta.startswith("d0.5") and tp == 0.0:                        # shares held over the same entry/exit days
+                    sh = [dict(entry=t["entry"], exit=t["exit"], w=t["w"], px=data.bars(t["tk"]).adj_close) for t in tr]
                     for slots in (5, 10):
-                        res[f"dd{dd:.0%} SHARES same days slots{slots}"] = stats(portfolio(sh, slots, sess, shares=True))
+                        res[f"dd{dd} SHARES same days {delta[5:]} slots{slots}"] = stats(portfolio(sh, slots, sess, shares=True))
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))
     pd.set_option("display.width", 200)
     print(pd.DataFrame(res).T.round(3).to_string())
-    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot cost last".split()).to_csv(data.ROOT / f"leaps_buy_trades_top{n}.csv", index=False)
+    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot cost last".split()).to_csv(data.ROOT / (f"leaps_buy_trades_top{n}" + ("" if dte == 365 else f"_{dte}d") + ".csv"), index=False)
