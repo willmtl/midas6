@@ -1073,3 +1073,18 @@ Market-wide (TradingView USI:PCC total, USI:PCCE equity, TVC:MOVE, CBOE:VIX):
 
 Verdict: refuted as a trading leg. Low put/call ratios do show up at peaks, but they are just as common before rallies, so they don't predict a top. Final strategy unchanged.
 Now (2026-12-11): PCC 0.93 (z +0.44), PCCE 0.77 (z -0.25), MOVE 87.6, VIX/MOVE 26.5 (z +1.36): no complacency signal.
+
+## 2026-12-13: VIX/MOVE as a wheel rule refuted; dip sleeve live signal; flagship A/D divergence on dips (`engine/reports/vixmove_rule.py`, `sleeve_signal.py`, `dip_ad.py`)
+
+VIX/MOVE "high fear" = above its trailing 252-session 70/80/90th percentile (no look-ahead). On the final QQQ wheel (29.09 / 1.53 / -13.77):
+- No calls on high fear: 26.8 / 1.27 / -22.7 (p70), the same pattern at p80 / p90. Blocking calls removes the exits that keep drawdowns small.
+- 0.35 / 0.50-delta puts on high fear (own the rally): 28.6 / 1.41 / -18.1 at best. Both: worse.
+- Verdict: refuted. The forward-return edge after stock fear runs above bond fear is already captured by holding the shares between call signals.
+
+Dip sleeve, live: `python engine/reports/sleeve_signal.py <capital> <put strike>`. Idle cash = capital - QQQ put collateral, split 1/7 per Mag 7 name; the state is replayed from 2019 so a name already held stays held. 2026-12-11, $300k with 4 puts at 617: idle 53,200, 7,600 per name. GOOGL (33.2% off ATH), NVDA (46.7%) and TSLA (28.7%: bought earlier, not yet back at its high) are held; the others are flat.
+
+Flagship piece on the dips: buy only when A/D diverges (A/D line up over 63 sessions while the price fell). Sleeve alone / wheel 82% + sleeve 18%:
+- 20% off: 22.1 / 0.95 / -40.8 -> with A/D 24.3 / 1.14 / -36.1; combo 28.1 / 1.49 -> 28.5 / 1.55.
+- 25% off: 22.2 / 1.02 -> 25.0 / 1.24; combo 28.1 / 1.52 -> 28.6 / 1.57.
+- 30% off: 24.1 / 1.25 / -33.6 -> 23.4 / 1.38 / -31.6; combo 28.4 / 1.58 / -12.4 -> 28.3 / 1.61 / -11.9.
+- Verdict: A/D helps shallower dips, but it adds nothing at 30% (7 names, few trades). The live rule stays at 30% off ATH, no filter. Sector acceleration and P/B don't apply to 7 mega caps.
