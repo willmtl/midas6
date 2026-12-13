@@ -279,3 +279,4 @@ equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-we
   roster changes stop making the aggregate jump), PIT rosters: all ETFs +6.3%/yr t 1.12, excess DD -23% (unchained
   same day +4.3% t 0.81, -31%); themes +7.1% t 1.30, both halves positive (2019-22 +9.7%, 2023-26 +4.5%); hold 3m
   +2.6%; 0 of 54 grid combos t>2. Better method, still not significant: info only, wait for the paper log.
+- P/S z added to comp_z (PS=1): refuted, all +6.3% t 1.12 -> +0.6% t 0.09, themes +7.1% -> +1.1%. Default stays off.

@@ -128,7 +128,7 @@ snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
 fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_date__lte=today, shares_outstanding__gt=0).values(
-    "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income")))
+    "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income", "revenue")))
 fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
 fr = fr[fr.period_end >= START - pd.DateOffset(years=2)].sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
 
@@ -146,20 +146,22 @@ close_m = monthly_close(tickers)
 # a just-backfilled name can be a month ahead of the rest: drop trailing months most names have not reached yet
 close_m = close_m[close_m.notna().sum(axis=1) >= 0.5 * close_m.notna().sum(axis=1).max()]
 midx = close_m.index
-mcap, earn, book = {}, {}, {}
+mcap, earn, book, sales = {}, {}, {}, {}
 for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     q = q.set_index("period_end")
     # shares are split-adjusted like the candles; an M&A share jump is real for summed mcap and earnings, so no jump filter
     sh = q.shares_outstanding.astype(float)
     ttm = q.net_income.astype(float).rolling(4).sum()
     # 4 rows must span ~one year, else a missing quarter makes a fake TTM
-    ttm = ttm.where((q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300)
-    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float))).set_index(q.avail_date.dt.to_period(PER).dt.end_time.dt.normalize())
+    span = (q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300
+    ttm = ttm.where(span)
+    s_ttm = q.revenue.astype(float).rolling(4).sum().where(span)
+    f = pd.DataFrame(dict(sh=sh, e=ttm, b=q.total_equity.astype(float), s=s_ttm)).set_index(q.avail_date.dt.to_period(PER).dt.end_time.dt.normalize())
     f = f.groupby(level=0).last().reindex(midx, method="ffill")
     m = close_m[tk] * f.sh
     ok = m.notna() & f.e.notna() & f.b.notna()  # a name enters every aggregate together or not at all
-    mcap[tk], earn[tk], book[tk] = m.where(ok), f.e.where(ok), f.b.where(ok)
-mcap, earn, book = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book)
+    mcap[tk], earn[tk], book[tk], sales[tk] = m.where(ok), f.e.where(ok), f.b.where(ok), f.s.where(ok & (f.s > 0))
+mcap, earn, book, sales = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book), pd.DataFrame(sales)
 # drop names whose mcap or P/E on the snapshot month is >2x off yfinance: foreign-currency reports, unadjusted shares
 # shortcut: only the ~565 snapshot names are checked; small caps outside it pass unchecked
 bad = []
@@ -172,7 +174,7 @@ if snap:
 # P/B < 0.15 on the latest month = book in local currency (CNY, BRL, MXN... ADRs), mcap in USD
 pb_last = (mcap.ffill().iloc[-1] / book.ffill().iloc[-1]).where(book.ffill().iloc[-1] > 0)
 bad = sorted(set(bad) | set(pb_last.index[pb_last < 0.15]))
-mcap, earn, book = mcap.drop(columns=bad), earn.drop(columns=bad), book.drop(columns=bad)
+mcap, earn, book, sales = mcap.drop(columns=bad), earn.drop(columns=bad), book.drop(columns=bad), sales.drop(columns=bad)
 print(f"names {mcap.shape[1]} of {len(tickers)}  dropped vs yfinance {len(bad)}: {' '.join(bad)}  months {len(midx)}  newest {midx[-1].date()}", flush=True)
 
 rows = []
@@ -197,6 +199,9 @@ for sec in ETF:
     n = mc.notna().sum(axis=1)
     pe = (M / E).where((E > 0) & (n >= MIN_N))
     pb = (M / B).where((B > 0) & (n >= MIN_N))
+    ms, sa = mcap[cols].where(sales[cols].notna()), sales[cols]  # P/S over names reporting revenue (banks often don't)
+    S = sa.where(on).sum(axis=1, min_count=1)
+    ps = (ms.where(on).sum(axis=1) / S).where((S > 0) & (sa.where(on).notna().sum(axis=1) >= MIN_N))
     if CHAIN:  # roster changes make the aggregate jump: chain each month's change over names held at both ends
         same = on & mcap[cols].notna() & mcap[cols].shift(1).notna()
         def chain(num, den, raw):
@@ -204,8 +209,8 @@ for sec in ETF:
             r = np.log(ratio(0) / ratio(1)).where((ratio(0) > 0) & (ratio(1) > 0) & raw.notna() & raw.shift(1).notna())
             c = np.exp(r.fillna(0).cumsum()).where(raw.notna())
             return c * (raw / c).dropna().iloc[-1] if raw.notna().any() else raw  # level = today's real multiple
-        pe, pb = chain(mcap[cols], earn[cols], pe), chain(mcap[cols], book[cols], pb)
-    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g), pb=pb, eps_g=100 * g,
+        pe, pb, ps = chain(mcap[cols], earn[cols], pe), chain(mcap[cols], book[cols], pb), chain(ms, sa, ps)
+    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g), pb=pb, ps=ps, eps_g=100 * g,
                                   px12=100 * np.expm1(lpx), px_sh=px_sh), index=midx))
 df = pd.concat(rows).rename_axis("month").reset_index()
 
@@ -214,11 +219,14 @@ def ez(s):  # expanding z of the log multiple vs the sector's own past only
     mu, sd = ls.shift().expanding(P(MIN_HIST)).mean(), ls.shift().expanding(P(MIN_HIST)).std()
     return (ls - mu) / sd
 
-for k in ("pe", "fpe", "pb"):
+for k in ("pe", "fpe", "pb", "ps"):
     df[f"z_{k}"] = df.groupby("sector")[k].transform(ez)
 # loss-making themes (cannabis, biotech, solar...) have no P/E: average whichever multiples exist, n_z says how many
-df["n_z"] = df[["z_pe", "z_fpe", "z_pb"]].notna().sum(axis=1)
-df["comp_z"] = df[["z_pe", "z_fpe", "z_pb"]].mean(axis=1)
+# ❌ REFUTED 2026-12-13 P/S z in comp_z (PS=1; z_ps still in the csv): all +6.3%/yr t 1.12 -> +0.6% t 0.09, themes +7.1% t 1.30
+# -> +1.1% t 0.17, hold 3m negative. Untested guess: P/S drifts with margins, so a low P/S z is not "cheap".
+ZS = ["z_pe", "z_fpe", "z_pb"] + (["z_ps"] if os.environ.get("PS", "0") == "1" else [])  # PS=1: P/S joins comp_z
+df["n_z"] = df[ZS].notna().sum(axis=1)
+df["comp_z"] = df[ZS].mean(axis=1)
 df["cheap"] = df.comp_z <= -1
 df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lambda s: s.rolling(P(6), min_periods=1).min()) >= TURN)
 # ❌ REFUTED 2026-12-08: requiring px_sh >= 0.5 (P/E fall mostly from price): rel6 1.2->0.7%, the 87 earnings-driven bottoms it
