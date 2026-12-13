@@ -8,6 +8,8 @@ FREQ=W-FRI with SCAN_CSV = the weekly scan: weekly rebalance, same month-based w
 weekly z wiggles fire the 0.25 turn on noise (avg 8 ETFs held vs 5.6). Same rule checked every 4th week at the 4 offsets:
 hold 6m +4.9..+9.6%/yr (month-end is the best offset -> part of the monthly number is timing luck), hold 3m +8.9..+11.7% (steadier).
 Run: deck-stack exec backend -- sh -c 'SCAN_CSV=/app/_s.csv python -u sector_bottom_backtest.py'"""
+# VALIDATE=1 2026-12-13 (PIT + CHAIN scan, +6.3%/yr): placebo p 0.023 (random timing in the same sectors -1.7%/yr), leave-one-out
+# +4.0..+10.7%, factor alpha +7.0% t 1.25 (small caps +0.34 t 2.3), 25bp costs +5.5% t 0.98, block bootstrap -1.6..+16.9%.
 import os, itertools
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()

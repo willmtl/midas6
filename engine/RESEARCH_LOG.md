@@ -280,3 +280,9 @@ equal-weight ETFs that fired in the last 6 months, next-month excess vs equal-we
   same day +4.3% t 0.81, -31%); themes +7.1% t 1.30, both halves positive (2019-22 +9.7%, 2023-26 +4.5%); hold 3m
   +2.6%; 0 of 54 grid combos t>2. Better method, still not significant: info only, wait for the paper log.
 - P/S z added to comp_z (PS=1): refuted, all +6.3% t 1.12 -> +0.6% t 0.09, themes +7.1% -> +1.1%. Default stays off.
+- Validation of the deployed rule (sector_bottom_backtest.py VALIDATE=1, PIT + CHAIN scan, +6.3%/yr): placebo (each
+  sector's signal shifted by a random lag, 1,000 runs) mean -1.7%/yr, 95th pct +4.9%, p 0.023: the TIMING beats random
+  timing in the same sectors. Leave one sector out +4.0..+10.7% (no single carrier; Rare Earth, Oil, Psychedelics,
+  LatAm matter most). Factor alpha +7.0% t 1.25 (small-cap loading +0.34 t 2.3, value/momentum/EM/materials ~0).
+  Costs 25bp one way: +5.5% t 0.98 (27%/mo turnover). Block bootstrap 95% -1.6..+16.9%, P(<=0) 0.05.
+  Read: probably a real timing effect, size uncertain (could be ~0 to large); vs the plain benchmark still not t>2.
