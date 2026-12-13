@@ -262,3 +262,16 @@ Bug, not fixed: vol.har_rv_forecast clips a negative fitted variance to 1e-10, i
 LLY 2023-08-08, GS/ABBV 2024-11-13: realised 14-62%); about 1 forecast in 1,000. Only experiments/iv_timing uses it;
 anything that sizes with it would put almost all weight on that name. Fix before use: fall back to RV_m (or fit on
 log RV) when the fitted value is not positive.
+
+9Sig (Jason Kelly; `experiments/nine_sig`): TQQQ/AGG start 60/40, quarterly TQQQ target = last quarter x 1.09,
+shortfall bought with AGG, excess sold into AGG; "30 down, stick around" (quarter close under 70% of TQQQ's 2-year
+high -> skip next 2 sells, re-armed every quarter still under); bond cap 60% (never triggered). Total return, no
+costs/tax. Polygon TQQQ history starts 2016-12. CAGR / Sharpe / max DD:
+  2016-12+: 9Sig 35.1% / 0.80 / -78%; no stick-around 32.6% / 0.87 / -65%; 60/40 daily 26.6% / 0.78 / -62%;
+            TQQQ 33.4% / 0.77 / -82%; QQQ 19.1% / 0.87 / -35%.
+  2020-03+: 9Sig 30.3% / 0.73 / -77%; no stick 27.8% / 0.75 / -66%; TQQQ 24.6% / 0.67 / -82%; QQQ 18.1% / 0.79 / -35%
+            (QQQ wheel never-in-cash: 22.6% / 1.06 / -23%).
+  2021-12+ (start at the top): 9Sig 10.5% / 0.48 / -73%; TQQQ 3.1%; QQQ 10.8% / 0.55 / -35%.
+The bond sleeve ran dry in 2020-03 and 2022-06; after 2022 it held 100% TQQQ (stick-around kept skipping sells
+while TQQQ sat under 70% of its 2-year high), so 2023+ is plain TQQQ (55.7% vs 55.6%). Beats TQQQ buy-hold on return
+and drawdown only slightly; all edge is leverage in a Nasdaq bull. Not better risk-adjusted than QQQ or the wheel.
