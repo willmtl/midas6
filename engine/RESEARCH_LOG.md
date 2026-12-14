@@ -2900,3 +2900,18 @@ gross, out-of-sample 2021+ Sharpe 1.57, net 53-60% at $0.1-1M per the COST_LAB t
 saved in .data/studies, so it was not mixed here. The flagship_history_core.json file dates from before the
 survivorship fix (2026-09) and is not used. Risk: the flagship is concentrated in about 10 small caps. Its drawdown
 (-48% here, -26 to -34% for the deployed config) is what replaces leverage, and capacity is about $1M.
+
+### 2026-12-14: pre-market actions at 07:30 ET (`live/morning_pm.py`, HOURS=7.5)
+Same Black-Scholes model as the 8h/9h runs: QQQ's real pre-market price at 07:30 (Polygon; 1,619 of 1,706 days had a
+trade by then, the others use the prior close, not the open, to avoid look-ahead) and each contract's 09:35 IV.
+Base (all at the close) 32.66 / 1.84 / -10.78.
+| 07:30 action | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| sell the put pre-market every day | 29.8-30.0 | 1.51 | -16.4 to -16.6 |
+| sell pre-market only when below the prior close | 32.8-33.1 | 1.83-1.85 | -10.8 |
+| sell pre-market only on a gap of 1% or more | 32.6-33.0 | 1.83-1.85 | -10.8 |
+| hedge on a 1% gap (put 2% below) | 30.3-30.7 | 1.72-1.75 | -12.1 to -12.2 |
+| hedge on a 3% gap | 32.3-32.4 | 1.81-1.83 | -11.0 to -11.1 |
+| buy the put back on a 1-3% gap | 14.1-19.8 | 1.18-1.52 | -17.1 to -17.9 |
+Ranges cover mid and far-side fills, and 1x and 2x the 09:35 spread. 07:30 is no better than 8h or 9h. The best
+variant gains at most +0.5 CAGR with the same Sharpe, which is within noise. Keep everything at the close.
