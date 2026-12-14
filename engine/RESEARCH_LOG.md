@@ -2848,3 +2848,23 @@ skip, 7-day, +roll, exp_same) on TQQQ. $208,623 start, mid fills, 2020-03 to 202
 - The TQQQ sleeve's settings were picked in sample (best Sharpe), and neighbouring deltas swing from 32% to 56% CAGR
   with -45% to -65% drawdowns. The sleeve's result is fragile; treat the mixes as an upper estimate.
 - From 2021 no mix here reaches 40% (best 37.10 at 50 / 50).
+
+## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
+TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
+flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`
+(survivorship-corrected, 2026-12-13), minus 0.6%/month for trading costs (the COST_LAB model gives about 6-7 CAGR points
+at $0.1-1M). The wheel is the final QQQ wheel from $208,623 with mid fills. Common window: 2020-04 to 2026-11, 80 months.
+| flagship share | CAGR | Sharpe | max DD (monthly) | 2021+ CAGR |
+|---|---|---|---|---|
+| 0% (wheel only) | 30.8% | 2.09 | -6.8% | 26.2% |
+| 30%, rebalanced monthly | 41.1% | 2.05 | -11.1% | 33.0% |
+| 50%, rebalanced monthly | 47.1% | 1.73 | -21.3% | 36.7% |
+| 50%, never rebalanced | 48.2% | 1.47 | -31.5% | 37.3% |
+| 70%, rebalanced monthly | 52.4% | 1.50 | -33.0% | 39.5% |
+| 100% flagship | 58.5% | 1.29 | -48.0% | 42.0% |
+At 30-50% flagship, the mix clears 40% over the full window with no leverage. Measured 2021+ only, it reaches about 40%
+only at 70%+ flagship. The adaptive config understates the deployed flagship (core + max_dil 0.30 + RSI>70 skip: 61.9%
+gross, out-of-sample 2021+ Sharpe 1.57, net 53-60% at $0.1-1M per the COST_LAB table), but its monthly series is not
+saved in .data/studies, so it was not mixed here. The flagship_history_core.json file dates from before the
+survivorship fix (2026-09) and is not used. Risk: the flagship is concentrated in about 10 small caps. Its drawdown
+(-48% here, -26 to -34% for the deployed config) is what replaces leverage, and capacity is about $1M.
