@@ -2,7 +2,7 @@
 synthetic long (+C ATM -P ATM), synthetic + short call (-C 20% OTM), risk reversal (+C 10% OTM -P 10% OTM), zero-cost
 collar (shares +P 10% OTM -C 10% OTM) and the plain ATM call. Long legs bought at the ask / marked at the bid, short
 legs the reverse; out at <= 60 DTE, re-entry while the dip lasts. Sized by share exposure (lev x slot / spot).
-shortcut: no margin model, short puts only need equity >= 0; collar shares use adj close (dividends included).
+shortcut: margin is reported (peak Reg-T short-put requirement / equity), not enforced; collar shares use adj close (dividends included).
   deck-stack exec backend -- python -m engine.experiments.leaps_combo [target DTE=365]"""
 import sys, types
 import numpy as np
@@ -44,6 +44,7 @@ def combo(tk, dd, legs, dte=365, exit_dte=60):
         life = life[:life.index(stop[0]) + 1] if stop else life
         m = np.prod([s for x, s in split.items() if f < x <= exp])
         val, cost, it = pd.Series(0.0, life), 0.0, iter(rows)
+        und, margin = spot * a.reindex(life) / a[f], pd.Series(0.0, life)
         for r, sgn, x in legs:
             if r == "S":
                 val += spot * a.reindex(life) / a[f]; cost += spot; continue
@@ -54,7 +55,9 @@ def combo(tk, dd, legs, dte=365, exit_dte=60):
                 S = b.close.asof(exp) * m
                 v.iloc[-1] = max(S - row.strike, 0) if r == "C" else max(row.strike - S, 0)
             val += sgn * v; cost += sgn * (row.ask if sgn > 0 else row.bid)
-        out.append(dict(tk=tk, entry=f, exit=life[-1], cost=cost, spot=spot, val=val))
+            if r == "P" and sgn < 0:                                  # Reg-T naked put: 20% of spot - OTM + put, min 10% of strike
+                margin += np.maximum(0.2 * und - np.maximum(und - row.strike, 0) + v, 0.1 * row.strike + v)
+        out.append(dict(tk=tk, entry=f, exit=life[-1], cost=cost, spot=spot, val=val, margin=margin))
         i = sess.index(life[-1]) + 1
     return out
 
@@ -69,8 +72,11 @@ if __name__ == "__main__":
     for name, legs in LEGS.items():
         tr = [t for tk in names for t in combo(tk, 0.3, legs, dte)]
         for lev, park in ((1, None), (2, None), (2, qret)):
-            e = portfolio_long([dict(t) for t in tr], 10, sess, lev, None, park)
+            e = portfolio_long(trs := [dict(t) for t in tr], 10, sess, lev, None, park)
+            need = sum((t["n"] * 100 * t["margin"]).reindex(e.index, fill_value=0) for t in trs if "n" in t)
+            e21 = portfolio_long([dict(t) for t in tr], 10, [d for d in sess if d.year >= 2021], lev, None, park)
             res[f"{name} lev{lev}" + (" +QQQ" if park is not None else "")] = stats(e) | dict(
+                margin_max=round((need / e).max(), 2), cagr21=stats(e21)["cagr"], dd21=stats(e21)["max_dd"],
                 trades=len(tr), net_debit_pct=round(np.mean([t["cost"] / t["spot"] for t in tr]), 3),
                 pnl_pct_spot=round(np.mean([(t["val"].iloc[-1] - t["cost"]) / t["spot"] for t in tr]), 3))
     res["QQQ"] = stats(qqq[qqq.index >= START] / qqq[qqq.index >= START].iloc[0] * 1e6)

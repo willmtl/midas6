@@ -468,6 +468,7 @@ def build():
     _spy_d = etf_daily[BENCH]["Close"]
     _spy200 = _spy_d.rolling(200).mean().pipe(_me).reindex(midx)
     bull_200 = (spy_m >= _spy200)          # True = above 200d MA (bull); the classic trend filter
+    bull_50 = (spy_m >= _spy_d.rolling(50).mean().pipe(_me).reindex(midx))   # spy200="pullback": below 50d but above 200d
     # SPY RSI(14) at month-end (PIT, Wilder EMA on daily closes) — gates the tl_support entry tilt: the dip-in-
     # rising-trend pick only pays in HEALTHY/uptrend markets (SPY RSI high), so apply it only when RSI>=45, else
     # take the plain cheapest. Best risk-adjusted + threshold-robust variant (SPY_RSI_LAB: Sh 1.95 vs 1.91).
@@ -2254,11 +2255,16 @@ def build():
                                                     "delisted": False, "mae": None, "conviction": False})
             if wsum <= 0:
                 continue
+            _pull = spy200 == "pullback" and bool(bull_200.get(date, True)) and not bool(bull_50.get(date, True))
+            if tr is not None and spy200 == "pullback":
+                tr["exposure"] = 0.5 if _pull else 1.0
             if ndate is None:              # LIVE pick month: picks recorded in tr, no forward return -> emit & stop
                 if tr is not None:
                     trace.append(tr)
                 continue
             _mret = rr / wsum
+            if _pull:                      # pullback in an uptrend -> half (below 200d = rebound months, stay full)
+                _mret *= 0.5
             if not bool(bull_200.get(date, True)):       # SPY below 200d MA -> risk-off overlays
                 if spy200 == "cash":
                     _mret = 0.0                          # sit in cash this month
@@ -2358,6 +2364,38 @@ def build():
                           f"Sh {r['sharpe']:.2f}  DD {r['dd']:.0f}%  | SPY {s['total']:.0f}% Sh {s['sharpe']:.2f} "
                           f"DD {s['dd']:.0f}%  n{r['months']}", flush=True)
         raise SystemExit(0)   # not sys.exit: a later local `import sys` in build() shadows it
+
+    if os.environ.get("VERIFY_FLAGSHIP"):
+        # ── VERIFY the deployed flagship (no save): (a) does the sector step add anything vs all sectors / random
+        # sectors, (b) walk-forward: pick the tunables on <=2020 only, then score that pick on 2021+. ──
+        fk = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70))
+        _ln = lambda lab, r: print(f"  {lab:34} {r['total']:>10.1f}%  ann {r['annual']:>5.1f}%  Sh {r['sharpe']:.2f}  "
+                                   f"DD {r['dd']:.0f}%  n{r['months']}", flush=True)
+        print("\n=== VERIFY_FLAGSHIP (a): sector step ===", flush=True)
+        f = run(True, True, **fk); _ln("flagship (top-10 accel sectors)", f)
+        _ln("all sectors (one pick each)", run(True, True, top_n=999, **fk))
+        _ln("bottom-10 accel sectors", run(True, True, sector_rule="weak", **fk))
+        live = accel; rng = np.random.default_rng(0); rs = []
+        for k in range(int(os.environ.get("N_RAND", 30))):
+            accel = pd.DataFrame(rng.random(live.shape), index=live.index, columns=live.columns).where(live.notna())
+            rs.append(run(True, True, **fk))
+        accel = live
+        sh = np.array([r["sharpe"] for r in rs]); tot = np.array([r["total"] for r in rs])
+        print(f"  random 10 sectors x{len(rs)}: Sharpe median {np.median(sh):.2f} (p10 {np.percentile(sh, 10):.2f}, "
+              f"p90 {np.percentile(sh, 90):.2f}), total median {np.median(tot):.0f}%; flagship beats "
+              f"{(sh < f['sharpe']).mean() * 100:.0f}% of draws", flush=True)
+        print("\n=== VERIFY_FLAGSHIP (b): walk-forward, tunables chosen on <=2020 ===", flush=True)
+        grid = [dict(rsi_band=rb, max_dil=md, conv=cv) for rb in (None, (0, 65), (0, 70), (0, 75))
+                for md in (None, 0.2, 0.3) for cv in (1.0, 2.0, 4.0)]
+        ins = []
+        for g in grid:
+            r = run(True, True, **{**fk, **g}, end_date="2020-12-31"); ins.append((r["sharpe"], g))
+            print(f"  IS<=2020 {str(g):60} Sh {r['sharpe']:.2f} total {r['total']:.0f}%", flush=True)
+        best = max(ins, key=lambda x: x[0])[1]
+        _ln(f"OOS 2021+ IS-best {best}", run(True, True, **{**fk, **best}, start_date="2021-01-01"))
+        _ln("OOS 2021+ deployed flagship", run(True, True, **fk, start_date="2021-01-01"))
+        _ln("OOS 2021+ plain (no filters, conv 1)", run(True, True, country_ok=_is_usca, start_date="2021-01-01"))
+        raise SystemExit(0)
 
     if os.environ.get("OPTION_TEST"):
         # ── OPTION-DERIVED signals as pick criteria on the blend (data 2022-09+): ATM IV, IV skew, put/call OI &
@@ -3406,6 +3444,8 @@ def build():
         # month weight deltas, so a full round-trip is only charged when a name actually enters and later exits.
         import sys
         base = dict(country_ok=_is_usca, regime_switch="either", regime_signal="multi", entry="tl_rsi")
+        if os.environ["COST_LAB"] == "flagship":   # the deployed flagship (CONFIG=flagship) instead of the old tl_rsi book
+            base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70))
         tr = []
         f = run(True, True, trace=tr, **base)
         dates = [d for d, _ in f["monthly"]]; gm = dict(f["monthly"])
@@ -5042,6 +5082,12 @@ def build():
             _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
         if os.environ.get("RSI_SKIP"):
             _kw = dict(_kw, rsi_band=tuple(float(v) for v in os.environ["RSI_SKIP"].split(",")))   # RSI(14) skip band A/B: "lo,hi"
+        if os.environ.get("SPY200"):
+            _kw = dict(_kw, spy200=os.environ["SPY200"])             # SPY regime exposure A/B: half | cash | pullback
+        if os.environ.get("LEV"):
+            _kw = dict(_kw, lev=float(os.environ["LEV"]))            # whole-book leverage A/B (no margin cost in-engine)
+        if os.environ.get("TOP5"):
+            _kw = dict(_kw, top5=os.environ["TOP5"])                 # two-stage pick A/B: 5 cheapest P/B, then pick5 method (e.g. mom6_hi)
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
@@ -5067,6 +5113,12 @@ def build():
             suffix += f"_w{os.environ['CONV_W']}"
         if os.environ.get("RSI_SKIP"):
             suffix += "_rsi" + os.environ["RSI_SKIP"].replace(",", "-")
+        if os.environ.get("SPY200"):
+            suffix += "_spy" + os.environ["SPY200"]
+        if os.environ.get("LEV"):
+            suffix += "_lev" + os.environ["LEV"]
+        if os.environ.get("TOP5"):
+            suffix += "_top5" + os.environ["TOP5"]
         if os.environ.get("PROFIT"):
             suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:

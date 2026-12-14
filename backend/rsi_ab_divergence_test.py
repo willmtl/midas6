@@ -1,32 +1,23 @@
 #!/usr/bin/env python3
 """RSI(10) vs RSI(14) for Strategy-A dip / Strategy-B capitulation entries, PLUS an RSI bullish-DIVERGENCE signal
-(price makes a lower low while RSI makes a higher low). Standalone, survivorship-aware (covered ∪ delisted, through
+(price makes a lower low while RSI makes a higher low). Standalone, survivorship-aware (every name with candles incl. delisted, through
 delisting), split-adjusted, cross-sectionally demeaned vs EW-universe, winsorized, honest monthly-panel t, bull/bear,
 LONG. Answers: does RSI(14) help A/B, and does bullish divergence have any standalone long edge (at 10 or 14)?
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/rsi_ab_divergence_test.py"""
-import os, json, math
+import os, math
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
-from pathlib import Path
 from collections import defaultdict
 from core.models import Candle, Sector, DelistedCompany
+from engine.indicators import divergence
 
 DVOL_FLOOR = 5e6; PRICE_FLOOR = 5.0; WINS = (-100.0, 150.0)
 HZ = {"1w": 5, "2w": 10, "1mo": 21, "3mo": 63, "6mo": 126}
 
 etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
-covered = set()
-for line in Path("/app/.data/analyst_ratings.jsonl").read_text(encoding="utf-8").splitlines():
-    if line.strip():
-        try:
-            tk = json.loads(line).get("ticker")
-            if tk and "." not in tk and tk not in etfs:
-                covered.add(tk)
-        except Exception:
-            pass
 delisted = set(DelistedCompany.objects.exclude(delisted_date=None).values_list("ticker", flat=True))
-universe = sorted((covered | delisted) - etfs)
+universe = sorted(t for t in set(Candle.objects.values_list("ticker", flat=True).distinct()) - etfs if "." not in t)  # every name with candles, live or delisted
 print(f"universe {len(universe)} ({len(delisted)} delisted)", flush=True)
 
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
@@ -75,6 +66,9 @@ for tk, s in cache.items():
             f"B_cap20_rsi{p}": (r < 20) & (r.shift(1) >= 20),                 # capitulation entry
             f"B_cap20turn_rsi{p}": (r >= 20) & (r.shift(1) < 20),             # turn up out of <20 (B turn)
             f"bulldiv_rsi{p}": (c <= c.rolling(20, min_periods=15).min()) & (r > r.shift(10)),  # lower low, RSI higher low
+            f"pivbull_rsi{p}": divergence(c, r, 5),                          # pivot divergence (engine/indicators)
+            f"pivbear_rsi{p}": divergence(-c, -r, 5),                        # higher high, RSI lower high
+            f"control_rsi{p}": pd.Series(np.arange(len(c)) % 10 == 0, c.index),  # every 10th day: baseline for the same filters
         }
         for sk, mask in events.items():
             for k in np.where(mask.fillna(False).values)[0]:
@@ -94,7 +88,7 @@ grp = defaultdict(dict)
 for (sk, hl, reg, ym), v in acc.items():
     grp[(sk, hl, reg)][ym] = v
 print(f"\n{'signal':22}{'reg':5}{'hz':>5}{'n':>8}{'dem%':>8}{'abs%':>8}{'win%':>7}{'t':>7}", flush=True)
-order = [f"{b}_rsi{p}" for b in ("A_dip45", "B_cap20", "B_cap20turn", "bulldiv") for p in (10, 14)]
+order = [f"{b}_rsi{p}" for b in ("A_dip45", "B_cap20", "B_cap20turn", "bulldiv", "pivbull", "pivbear", "control") for p in (10, 14)]
 for sk in order:
     for reg in ("bear", "bull"):
         for hl in HZ:
