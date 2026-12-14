@@ -12,7 +12,7 @@ The gap between survivors_only_small and with_delisted_small = the survivorship 
 -> BacktestResult[survivorship_smallcap] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/survivorship_smallcap_study.py
 """
-import os, json, warnings
+import os, re, json, warnings
 warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
@@ -5037,7 +5037,10 @@ def build():
         # adaptive +8,860% / 1.26 once its si_days gate saw real short interest. Keep in sync with _cfgkw["flagship"].
         # + skip RSI(14) > 70 at formation (2026-12-13, user): +20,507%, Sharpe 1.68, both halves better; fragile below 70.
         # + half size when SPY < 50d but >= 200d at formation (2026-12-14, user): +18,890%, Sharpe 1.76, DD -18% vs -25%.
-        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70), spy200="pullback")
+        # + skip short interest > 20% of shares and mktcap < $100M (2026-12-14): +26,994%, Sharpe 1.92, halves 1.96 / 1.86;
+        #   SI 15-25% and floor $50-150M all beat the base. Pre-rule book = CONFIG=flagship_nosi.
+        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70), spy200="pullback",
+                     exclude_si_pct=0.2, small_min=1e8)
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
@@ -5079,7 +5082,8 @@ def build():
         # CONFIG-parameterized trace so each setup gets its own full doc (subtabs -> per-config trades).
         # FLAGSHIP default = ADAPTIVE: raw-value core + 12-month regime switch. Best risk-adjusted (28447%).
         _cfgkw = {
-            "flagship": dict(max_dil=0.30, rsi_band=(0, 70), spy200="pullback"),   # core minus serial issuers, skip RSI(14) > 70, half in SPY pullbacks: the deployed flagship
+            "flagship": dict(max_dil=0.30, rsi_band=(0, 70), spy200="pullback", exclude_si_pct=0.2, small_min=1e8),   # core minus serial issuers, skip RSI(14) > 70, SI > 20%, mktcap < $100M; half in SPY pullbacks: the deployed flagship
+            "flagship_nosi": dict(max_dil=0.30, rsi_band=(0, 70), spy200="pullback"),   # flagship before the SI / $100M floor (2026-12-14)
             "flagship_nopull": dict(max_dil=0.30, rsi_band=(0, 70)),   # flagship before the pullback half-size rule (2026-12-14)
             "flagship_nrsi": dict(max_dil=0.30),   # flagship before the RSI skip (2026-12-13)
             "adaptive": dict(regime_switch="either", regime_signal="multi",
@@ -5117,6 +5121,8 @@ def build():
             _kw = dict(_kw, spy200=os.environ["SPY200"])             # SPY regime exposure A/B: half | cash | pullback
         if os.environ.get("LEV"):
             _kw = dict(_kw, lev=float(os.environ["LEV"]))            # whole-book leverage A/B (no margin cost in-engine)
+        if os.environ.get("KW"):
+            _kw = dict(_kw, **json.loads(os.environ["KW"]))           # any run() kwarg A/B, e.g. KW='{"rebal": 2}'
         if os.environ.get("TOP5"):
             _kw = dict(_kw, top5=os.environ["TOP5"])                 # two-stage pick A/B: 5 cheapest P/B, then pick5 method (e.g. mom6_hi)
         if os.environ.get("PROFIT"):
@@ -5148,6 +5154,8 @@ def build():
             suffix += "_spy" + os.environ["SPY200"]
         if os.environ.get("LEV"):
             suffix += "_lev" + os.environ["LEV"]
+        if os.environ.get("KW"):
+            suffix += "_kw" + re.sub(r"[^A-Za-z0-9.]+", "", os.environ["KW"])
         if os.environ.get("TOP5"):
             suffix += "_top5" + os.environ["TOP5"]
         if os.environ.get("PROFIT"):
