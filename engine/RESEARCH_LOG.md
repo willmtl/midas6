@@ -2146,3 +2146,26 @@ t = mean/std x sqrt(n / overlap). Delta hedges use BS delta at entry IV, daily, 
    straddle, same as other days; sell at bid -0.07..+0.08 (all |t| < 0.7). Event days are priced like other days.
 Verdict: no new mispricing survives the spread. The only premium left is the short-put/beta one, which the wheel
 already collects. Leads worth more data, none tradable yet: index skew at the top tercile, IWM hedged VRP.
+
+### 2026-12-14: intraday option mispricing on 5-minute quotes (`experiments/intraday`)
+
+The six tests above used closing prices only. This one uses ThetaData 5-minute NBBO (`chain_5m`, 09:35-15:55) for
+SPY, QQQ, XSP, AAPL and NVDA. Expiry nearest 30 DTE (picked at the prior close), every 15th session from 2021
+(~100 sessions per ticker, 2 failed fetches). Underlying = parity forward. Buy at ask, sell at bid. t clustered by session.
+
+1. **Box arbitrage, at every mark** (+-5% strikes; long box for American names, both sides for XSP): 24M boxes, **0 arbs**
+   after the spread. The intraday picture matches the close.
+2. **Smile outliers** (an OTM option whose ask IV is under, or bid IV over, the line through its neighbours' mid IVs;
+   delta-hedged; exit at the opposite side after 5 min, 30 min or at 15:55). Signals fire often (SPY ~280/session),
+   but the edge at entry is always smaller than the spread: SPY buy edge $0.60 vs spread $1.46, XSP $4.5 vs $9.0.
+   Every row loses: SPY buy -$1.1 (+5m) to -$2.2 (close) per contract, sell -$0.8; QQQ -$0.7 to -$4.3;
+   XSP -$2.5 to -$14; AAPL -$1.9 to -$3.1; NVDA -$4 to -$26. t from -1.3 to -13. The "outlier" is the quote
+   sitting on the far side of a wide spread, and it doesn't mean-revert fast enough to pay for crossing it.
+3. **IV spike fade** (ATM straddle after the 30-min ATM IV change reaches its pooled top/bottom decile, first trigger
+   10:05-15:00, delta-hedged, out at 15:55; deciles in-sample, which flatters it). IV does revert a little after
+   spikes (SPY +0.15 IV pts, XSP +0.41), but P&L at mid is ~0 (SPY +0.004% of spot) and negative at bid/ask:
+   SPY -0.034% (t -1.6), QQQ -0.042%, XSP -0.11%, AAPL -0.18%, NVDA -0.24%. Selling at 10:05 every day does no
+   better (SPY -0.037%). Buying after IV drops: also negative.
+
+Verdict: no intraday mispricing survives the bid/ask either. Mid-price edges exist but are smaller than the spread
+at every horizon tested. Same conclusion as with closing prices: don't build an option-mispricing strategy.
