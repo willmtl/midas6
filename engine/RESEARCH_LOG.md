@@ -2973,6 +2973,14 @@ Base 31.31 / 1.83 / -9.56 (IS 33.20 / 1.91 / -9.11, OOS 29.66 / 1.76 / -9.56). C
 | skew bottom tercile: no put | 23.26 / 1.44 / -17.02 | 20.66 / 1.30 / -17.02 | 27.48 / 1.66 / -11.95 | -4.3 |
 | OPEX 0.10d + skew lev (picked after seeing rows) | 24.21 / 1.78 / -9.80 | 19.57 / 1.91 / -7.26 | 31.33 / 1.82 / -9.80 | +21.3 |
 - The per-trade OPEX-week result does not carry to the wheel: a skipped put is idle cash and delays the cycle. Cutting puts when skew is cheap (45% of days) hurts. None better in both halves; the wheel stays as is.
+
+## 2026-12-14: each ETF timed alone by its DD score vs SPY (`engine/experiments/swing_etf_dd.py`)
+Hold the ETF while its DD score (isortino vs SPY) is green, else T-bills. Signal at d's close, traded at d+1's close, 5 bp per side, 2020-03 to 2026-12. Green-timed vs buy-hold, CAGR / Sharpe / max DD:
+- Helps: QQQ 19.1/1.00/-22 vs 17.4/0.76/-36; XLK 20.2/0.95/-25 vs 19.5/0.77/-34; XLF 14.6/1.00/-20 vs 10.3/0.53/-37; IWM 9.7/0.64/-32 vs 8.6/0.45/-34; XLY, XLRE about even on CAGR with smaller DD.
+- Hurts: XLV -7.5 CAGR, XLP -8.0, XLU -6.7, XLB -9.7, XLI -6.7, XLE -6.3, DIA -7.4, SMH -2.6 (28.5 vs 31.1). Defensives and cyclicals lose 6-10 pts a year.
+- Equal-weight basket of the 15: 9.3/0.92/-11.8 vs 12.8/0.71/-31.0 (Sharpe up, CAGR -3.5).
+- Invested ~47-62% of the time. CAGR better on 6 of 15, Sharpe better on 9 of 15.
+- Verdict: a drawdown cut on growth/tech ETFs, not an edge; for others it removes return. No use next to the QQQ wheel (28.5/1.54/-14).
 ## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
 TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
 flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`
