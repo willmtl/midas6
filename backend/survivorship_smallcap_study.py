@@ -3440,15 +3440,34 @@ def build():
         base = dict(country_ok=_is_usca, regime_switch="either", regime_signal="multi", entry="tl_rsi")
         if os.environ["COST_LAB"] == "flagship":   # the deployed flagship (CONFIG=flagship) instead of the old tl_rsi book
             base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70))
+        if os.environ.get("COST_MINDVOL"):                    # stricter liquidity floor ($/day)
+            base["min_dvol"] = float(os.environ["COST_MINDVOL"])
+        NB = int(os.environ.get("COST_BREADTH", "1"))         # 2/3: blend in the 2nd/3rd-cheapest picks (BREADTH_LAB proxy)
+        CAP = float(os.environ.get("COST_CAP", "0"))          # position <= CAP x day's $vol; excess parked in the sector ETF
         tr = []
         f = run(True, True, trace=tr, **base)
-        dates = [d for d, _ in f["monthly"]]; gm = dict(f["monthly"])
-        # per-month held book: ticker -> (weight_fraction, dvol_usd)
+        dates = [d for d, _ in f["monthly"]]; gm = dict(f["monthly"]); trs = [tr]
+        for e in ("second", "third")[:NB - 1]:
+            trs.append([]); m2 = dict(run(True, True, trace=trs[-1], **{**base, "entry": e})["monthly"])
+            gm = {d: gm[d] + m2[d] for d in dates}
+        gm = {d: v / NB for d, v in gm.items()}
+
+        def _etf_r(m, etf):
+            try:
+                return float(etf_m.at[pd.Timestamp(m["ndate"]), etf] / etf_m.at[pd.Timestamp(m["date"]), etf] - 1)
+            except (KeyError, TypeError):
+                return float("nan")
+        # per-month held book: ticker -> (weight_fraction, dvol_usd, stock ret, sector-ETF ret)
         books = []
-        for m in tr:
-            ps = [p for p in m.get("picks", []) if p.get("weight") and p.get("ret") is not None and p.get("dvol_usd")]
-            W = sum(p["weight"] for p in ps) or 1.0
-            books.append({p["ticker"]: (p["weight"] / W, float(p["dvol_usd"])) for p in ps})
+        for ms in zip(*trs):
+            bk = {}
+            for m in ms:
+                ps = [p for p in m.get("picks", []) if p.get("weight") and p.get("ret") is not None and p.get("dvol_usd")]
+                W = sum(p["weight"] for p in ps) or 1.0
+                for p in ps:
+                    bk[p["ticker"]] = (bk.get(p["ticker"], (0.0,))[0] + p["weight"] / W / NB, float(p["dvol_usd"]),
+                                       float(p["ret"]), _etf_r(m, p.get("etf")))
+            books.append(bk)
 
         SIG_D = float(os.environ.get("COST_SIG", "0.03"))     # small-cap daily vol assumption (impact scale)
         EXEC_D = float(os.environ.get("COST_EXEC", "1.0"))    # trading days to work each order (1 = aggressive)
@@ -3462,6 +3481,12 @@ def build():
             rets = []; turns = []; parts = []; worst_p = 0.0; prev = {}
             for k, d in enumerate(dates):
                 cur = books[k] if k < len(books) else {}
+                adj = 0.0
+                if CAP:   # overflow into the sector ETF: swaps stock ret for ETF ret; ETF trading cost ignored (~1bp)
+                    for t, (w, dv, r, er) in list(cur.items()):
+                        wc = min(w, CAP * dv / aum)
+                        if wc < w and np.isfinite(er):
+                            adj += (w - wc) * (er - r); cur = {**cur, t: (wc, dv, r, er)}
                 cost_usd = 0.0; traded_usd = 0.0
                 for t in set(cur) | set(prev):
                     fw_c = cur.get(t, (0.0, 0.0))[0]; fw_p = prev.get(t, (0.0, 0.0))[0]
@@ -3477,7 +3502,7 @@ def build():
                     cost_bps = hspread_bps(dv) + SIG_D * 1e4 * (part ** 0.5)   # spread + sqrt-impact
                     cost_usd += order * cost_bps / 1e4
                 drag = cost_usd / aum
-                rets.append(gm[d] - drag)
+                rets.append(gm[d] + adj - drag)
                 turns.append(traded_usd / (2.0 * aum))        # one-way turnover fraction
                 prev = cur
             return np.asarray(rets, float), float(np.mean(turns)), (float(np.median(parts)) if parts else 0.0), worst_p
@@ -3491,8 +3516,12 @@ def build():
 
         gr = np.asarray([gm[d] for d in dates], float)
         gt, gc, gs, gd = _stats(gr)
-        print(f"\n=== COST_LAB (tl_rsi flagship): transaction-cost + capacity  [sigma_d={SIG_D:.0%}, exec={EXEC_D:g}d] ===", flush=True)
-        print(f"  months={len(dates)}  median pick $vol=${np.median([dv for bk in books for _, dv in bk.values()])/1e6:.0f}M", flush=True)
+        _sw = lambda i: np.asarray([sum(v[0] * v[i] for v in bk.values()) for bk in books[:len(dates)]], float)
+        _er = np.nan_to_num(_sw(3))
+        print(f"  book check: engine total {gt:.0f}% | trace sum(w*ret) {_stats(_sw(2))[0]:.0f}% | "
+              f"same weights in sector ETFs {_stats(_er)[0]:.0f}% (ETF nan months {np.isnan(_sw(3)).sum()})", flush=True)
+        print(f"\n=== COST_LAB ({os.environ["COST_LAB"]}): transaction-cost + capacity  [sigma_d={SIG_D:.0%}, exec={EXEC_D:g}d, cap={CAP:g}xADV, picks/sector={NB}, min_dvol={base.get('min_dvol', MIN_DVOL):.0e}] ===", flush=True)
+        print(f"  months={len(dates)}  median pick $vol=${np.median([v[1] for bk in books for v in bk.values()])/1e6:.0f}M", flush=True)
         print(f"  {'AUM':>8}{'net total%':>14}{'net CAGR%':>11}{'Sharpe':>8}{'DD%':>8}{'turn/mo':>9}{'med part':>10}{'worst part':>12}", flush=True)
         print(f"  {'GROSS':>8}{gt:>14.0f}{gc:>11.1f}{gs:>8.2f}{gd:>8.1f}{'—':>9}{'—':>10}{'—':>12}", flush=True)
         for aum in (1e5, 1e6, 5e6, 1e7, 5e7, 1e8, 2.5e8, 5e8):

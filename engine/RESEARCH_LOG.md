@@ -2175,3 +2175,21 @@ The flagship beats 100% of the random draws. The stock pick alone, without accel
 | $50M | 4.2% | 0.28 | -72% | 23.5% | 490% |
 | $100M | -14.0% | -0.25 | -90% | 47% | 981% |
 Capacity: fine up to about $1M. The edge erodes from $5–10M and is gone by $50M. Costs cost about 6 CAGR points even at $0.1M.
+
+## 2026-12-14 — Flagship capacity fixes (COST_LAB=flagship + COST_EXEC / COST_CAP / COST_MINDVOL / COST_BREADTH)
+
+Same cost model as the entry above: half-spread + square-root impact, σd 3%. Net CAGR / Sharpe by AUM:
+| Variant | $1M | $5M | $10M | $50M | $100M | $500M |
+|---|---|---|---|---|---|---|
+| baseline (1-day fill) | 53.4% / 1.40 | 42.0 / 1.17 | 33.9 / 1.00 | 4.2 / 0.28 | -14.0 / -0.25 | -63.5 / -2.27 |
+| work orders over 3 days | 57.5 / 1.47 | 50.7 / 1.34 | 45.7 / 1.25 | 26.3 / 0.83 | 13.4 / 0.52 | -29.2 / -0.76 |
+| work orders over 5 days | 58.8 / 1.50 | 53.4 / 1.40 | 49.5 / 1.32 | 33.9 / 1.00 | 23.2 / 0.76 | -14.0 / -0.25 |
+| cap position at 5% of ADV, excess in the sector ETF | 54.3 / 1.42 | 35.7 / 1.15 | 28.3 / 1.04 | 20.6 / 0.93 | 19.2 / 0.91 | 18.8 / 0.90 |
+| min $vol $20M (gross 43.0% / 1.17) | 34.7 / 1.00 | 27.6 / 0.85 | 22.5 / 0.74 | 3.0 / 0.25 | -9.7 / -0.11 | -49.4 / -1.62 |
+| 3 picks/sector (gross 50.3% / 1.31) | 40.4 / 1.12 | 31.8 / 0.94 | 25.8 / 0.81 | 2.8 / 0.24 | -11.9 / -0.18 | -55.3 / -1.88 |
+| all four combined (gross 36.2% / 1.04) | 31.5 / 0.94 | 26.3 / 0.88 | 20.6 / 0.78 | 17.3 / 0.77 | 17.8 / 0.82 | 19.2 / 0.90 |
+
+- Multi-day execution is the biggest lever: with 5 days, $10M keeps a 1.32 Sharpe and $50M ≈ SPY+. Caveat: the model doesn't charge for the price drifting while an order is worked, so these rows are optimistic.
+- The ADV cap keeps a Sharpe of about 0.9 at any size, because large books become a sector-ETF book. Book check: the trace reproduces the engine total exactly (17,538%). The same weights held in the sector ETFs give 433% (no ETF-nan months). That is far above the equal-weight ETF-only result (78%), so the conviction weighting and the stock filters also pick better ETFs. ETF trading cost is ignored.
+- Raising min $vol to $20M and holding 3 picks/sector both cut the gross edge more than they save in costs. Rejected.
+- Practical plan: about $1–5M runs the flagship as-is with orders worked over 3–5 days. Beyond that, add the 5% ADV cap with ETF overflow.
