@@ -2848,3 +2848,15 @@ skip, 7-day, +roll, exp_same) on TQQQ. $208,623 start, mid fills, 2020-03 to 202
 - The TQQQ sleeve's settings were picked in sample (best Sharpe), and neighbouring deltas swing from 32% to 56% CAGR
   with -45% to -65% drawdowns. The sleeve's result is fragile; treat the mixes as an upper estimate.
 - From 2021 no mix here reaches 40% (best 37.10 at 50 / 50).
+
+### 2026-12-14: seasonality, SPY/QQQ calendar effects and sector month-of-year rotation (`experiments/seasonality.py`)
+
+yfinance total-return closes, SPY 1993+, QQQ 1999+, 9 SPDR sectors 1999+. SPY by calendar month: Nov +2.29% (t 3.1),
+Apr +2.00% (t 2.5), Jul +1.42% (t 2.2), Sep -0.47% (t -0.6, only negative month); month-mean correlation 1993-2009 vs
+2010+ 0.35, so only Nov/Apr strong and Sep weak are stable. Halloween (Nov-Apr vs May-Oct): SPY 14.7% vs 8.9%/yr, diff
+t 0.9; QQQ 13.6% vs 13.2%, none; 2010+ May-Oct still 12% (SPY) / 19% (QQQ), so selling in May costs return.
+Turn of month (last + first 3 days): SPY 8.1 vs 3.8 bps/day, QQQ 10.9 vs 4.0 (19% of days carry 33-39% of return),
+weaker 2010+ (7.7 vs 5.1, 10.8 vs 6.6); the one effect that persists, but every day is still positive, so no exit rule.
+Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlation 1999-2012 vs 2013+ -0.14.
+Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
+-4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
