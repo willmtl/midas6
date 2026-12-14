@@ -3336,3 +3336,19 @@ Everything else loses: 5-/10-day drops and off-ATH > 5-10% cost 2-14 CAGR at 0.1
 The richer down-day premium (put_after_down.py) does not survive in the wheel (likely cause, not measured: a 0.30 put sold
 after a drop gets assigned more in the follow-through). Refuted: no state-based put delta beats the fixed 0.20 on Sharpe; together
 with the RSI, IV rank, IV/RV and regime tests, the put delta stays fixed.
+
+### 2026-12-14: put expiry grid, 3 DTE included (`engine/experiments/wheel_dte.py`, `wheel_dte_put.py`, `wheel_dte_starts.py`)
+Final wheel with other expiries (all | IS <= 2023 | OOS 2024+, CAGR / Sharpe / max DD):
+- puts and calls both moved: 2 DTE 21.80 / 1.14 / -21.94; 3 DTE 19.36 / 1.04 / -17.42; 4 DTE 25.40 / 1.31 / -15.22;
+  5 DTE 16.87 / 1.00; 7 DTE (final) 31.27 / 1.83 / -10.57; 10 DTE 14.32 / 1.09; 14 DTE 20.39 / 1.24.
+  3 DTE with 0.15 / 0.25 delta, 3 DTE only after a -1% day / near the high / > 10% off the high, and shorter skip
+  windows (3 DTE with 5 days, 5 DTE with 7 days): all 16-28 CAGR with Sharpe 0.9-1.6. Refuted.
+- puts moved, calls kept at 7: 3d 21.52, 5d 17.84, 6d 21.41, 7d 31.27, 8d 13.32, 9d 10.77, 10d 15.61, 14d 15.89 (OOS
+  2024+: 20.5 / 23.0 / 18.8 / 29.6 / 17.5 / 12.6 / 21.7 / 12.4).
+- restarted from 10 start dates 2020-03..2024-09: 7 DTE beats 5/6/8/9 DTE by about 7-15 CAGR from every start.
+Warning, not a result: 7 DTE is a sharp, isolated peak. Neighbouring expiries trade puts with nearly the same premium
+(0.39% / 0.43% / 0.46% of strike for 6 / 7 / 8 DTE, 70-80% of sales at the target DTE) yet earn 10-18 points less.
+No bug found in pick/expiry handling. With only about 15 assignments in 6.8 years, which rallies are held in shares
+decides the result, and paths from different start dates converge after the first assignment, so the start-date
+test is not independent. Treat 31% as the lucky end: the neighbours (13-25%, median about 17%) are a more honest
+expectation for the wheel; it still beats QQQ on drawdown in most rows.
