@@ -3437,3 +3437,15 @@ sum -25.05 $/sh vs +576.57 $/sh of gains; mean cycle +10.11%. Biggest cycles +56
 0.66-18.24 $/sh, 147.46 $/sh in total. Refusing calls below basis (hold_under) is far worse: 22.97 / 1.15 / -33.71 vs
 31.31 / 1.83 / -9.56 (OOS 2024+ 29.76 / 1.60 / -16.78 vs 29.66 / 1.76 / -9.56). Fill quality barely matters at QQQ's
 spread: mid 31.47 / 1.84, 25% toward ask 31.37, 10% / 25% below bid 31.28 / 31.24.
+
+### 2026-12-14: put delta by volatility state, call delta by drops (`engine/experiments/wheel_vol_delta.py`)
+Top / bottom 20% by expanding past quantiles; all years cagr / sharpe / max dd, OOS 2024+ in brackets; final 31.31 /
+1.83 / -9.56 (29.66 / 1.76).
+- QQQ 20d realized vol: top 20% -> 0.15 23.04 / 1.70 (29.57); -> 0.25 30.27 / 1.73 / -11.65; bottom 20% -> 0.15 31.26 /
+  1.83; -> 0.25 31.35 / 1.83 / -9.49 (29.78).
+- VIX / realized vol (variance premium): top 20% -> 0.15 27.19 / 1.65 (20.48); -> 0.25 31.35 / 1.83 / -9.42 (29.72);
+  bottom 20% -> 0.15 29.08; -> 0.25 30.25 / 1.74 / -12.06.
+- VVIX: top 20% -> 0.15 20.85 / 1.57 (21.22); -> 0.25 31.19 / 1.78 / -11.31 (30.19).
+- Call delta (default 0.50): after day < -1% -> 0.30 27.73 / 1.53 / -14.48, -> 0.70 28.34 / 1.74; 5d < -3% -> 0.70 28.51
+  / 1.74; after up days nothing changes (calls are only sold on down+intra days).
+Best rows gain 0.04-0.5 CAGR, noise; lower delta in high vol always costs a lot. Keep fixed 0.20 / 0.50.
