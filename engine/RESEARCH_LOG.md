@@ -2130,3 +2130,102 @@ QQQ always 28.46 / 1.54 / -13.59; SPY always 8.37 / 0.95 / -11.18; 63d QQQ-vs-SP
 Verdict: refuted. Every switch rule loses CAGR; the trend/drawdown rules lose ~10-12pt because the QQQ wheel earns most
 when QQQ is weak (assigned near lows, rides the rebound), exactly when they move to SPY. The vol rule's Sharpe 1.63 comes
 with -1.6 CAGR, a deeper DD and 113 switches that would cost more than the gain. Stay 100% QQQ.
+
+### 2026-12-13: six ways to find mispriced options (`experiments/mispricing`)
+ThetaData EOD closing bid/ask 2020-01 to 2026-12; sell at bid, buy at ask (mid shown too); % of spot per trade;
+t = mean/std x sqrt(n / overlap). Delta hedges use BS delta at entry IV, daily, no stock costs.
+1. **Volatility risk premium** (SPY/QQQ/IWM, ~30 DTE, one trade at a time to expiry, n 86-88): short ATM straddle
+   +0.19 / +0.60 / +0.25 (t 0.6-1.6); daily delta-hedged +0.05 / -0.02 / +0.30 (IWM t 2.0); short 25d put +0.41 /
+   +0.57 / +0.30 (t 2.1 / 3.0 / 1.2, win 82-89%, worst -9..-12). Once delta-hedged, SPY/QQQ carry no premium: what the
+   short put earns is market beta, which the QQQ wheel already takes.
+2. **Earnings straddle** (52 names, close before the report to the close of the report session, n 1365): move =
+   0.82x straddle; sell +0.32 at mid but the 0.52 round-trip spread makes it -0.14 (t -1.5); buy -0.79. Positive at the
+   bid only in 2020 (+0.14) and 2025 (+0.22). Per name in-sample best sells MU/AMAT/NVDA/AAPL/DIS +0.8..+1.0 and worst
+   META -1.8 / LLY / UNH / PLTR / ORCL, but none of it persists: trailing 4-8-report mean vs next rank IC -0.02; past
+   top quartile +0.03 at the bid (t 0.1). No trade.
+3. **Term structure** (short ~30d / long ~58d ATM calendar, daily, 10 sessions, SPY/QQQ/IWM/GLD, n 5137): +0.04 at mid,
+   -0.21 after spreads (t -9); inverted (front/back IV > 1) no better (-0.24, > 1.1 -0.27 n 53). Sector SPDRs dropped:
+   back-month closing quotes unusable (0% wins). No edge.
+4. **Skew** (delta-hedged short 25d put + long 25d call, ~30 DTE to expiry, skew = (put25 IV - call25 IV) / ATM IV,
+   percentile vs own past 252 sessions): index ETFs all -0.06 (t -1.2); by tercile -0.18 / -0.08 / +0.09 (t 0.8),
+   pct > 0.9 +0.13 (t 0.5, n 487). Monotonic but not significant. Mega 7 negative in every bucket (-0.31 all, t -4.6).
+5. **Box spreads / put-call parity** (every box within +-5% of the forward, 20-60 DTE, every 5th session): XSP
+   (European) 3.2M boxes, 0 arbitrage after the closing spread; mid box rate = T-bill + 30 bp (cost of borrowing via a
+   short box). SPY "arbitrage" in 7.6% of boxes is American early-exercise/dividend value, not free money.
+6. **Macro events** (straddle across CPI / Fed decision, SPY/QQQ/IWM, nearest expiry <= 10 DTE): move = 0.79-0.97x
+   straddle, same as other days; sell at bid -0.07..+0.08 (all |t| < 0.7). Event days are priced like other days.
+Verdict: no new mispricing survives the spread. The only premium left is the short-put/beta one, which the wheel
+already collects. Leads worth more data, none tradable yet: index skew at the top tercile, IWM hedged VRP.
+
+### 2026-12-14: intraday option mispricing on 5-minute quotes (`experiments/intraday`)
+
+The six tests above used closing prices only. This one uses ThetaData 5-minute NBBO (`chain_5m`, 09:35-15:55) for
+SPY, QQQ, XSP, AAPL and NVDA. Expiry nearest 30 DTE (picked at the prior close), every 15th session from 2021
+(~100 sessions per ticker, 2 failed fetches). Underlying = parity forward. Buy at ask, sell at bid. t clustered by session.
+
+1. **Box arbitrage, at every mark** (+-5% strikes; long box for American names, both sides for XSP): 24M boxes, **0 arbs**
+   after the spread. The intraday picture matches the close.
+2. **Smile outliers** (an OTM option whose ask IV is under, or bid IV over, the line through its neighbours' mid IVs;
+   delta-hedged; exit at the opposite side after 5 min, 30 min or at 15:55). Signals fire often (SPY ~280/session),
+   but the edge at entry is always smaller than the spread: SPY buy edge $0.60 vs spread $1.46, XSP $4.5 vs $9.0.
+   Every row loses: SPY buy -$1.1 (+5m) to -$2.2 (close) per contract, sell -$0.8; QQQ -$0.7 to -$4.3;
+   XSP -$2.5 to -$14; AAPL -$1.9 to -$3.1; NVDA -$4 to -$26. t from -1.3 to -13. The "outlier" is the quote
+   sitting on the far side of a wide spread, and it doesn't mean-revert fast enough to pay for crossing it.
+3. **IV spike fade** (ATM straddle after the 30-min ATM IV change reaches its pooled top/bottom decile, first trigger
+   10:05-15:00, delta-hedged, out at 15:55; deciles in-sample, which flatters it). IV does revert a little after
+   spikes (SPY +0.15 IV pts, XSP +0.41), but P&L at mid is ~0 (SPY +0.004% of spot) and negative at bid/ask:
+   SPY -0.034% (t -1.6), QQQ -0.042%, XSP -0.11%, AAPL -0.18%, NVDA -0.24%. Selling at 10:05 every day does no
+   better (SPY -0.037%). Buying after IV drops: also negative.
+
+Verdict: no intraday mispricing survives the bid/ask either. Mid-price edges exist but are smaller than the spread
+at every horizon tested. Same conclusion as with closing prices: don't build an option-mispricing strategy.
+
+## 2026-12-14 — Verify deployed flagship (tl_support, max_dil 0.30, RSI>70 skip): sector step, walk-forward, cost/capacity
+
+`VERIFY_FLAGSHIP=1` and `COST_LAB=flagship` in backend/survivorship_smallcap_study.py. 122 months; flagship gross +17,538%, Sharpe 1.63, DD -26%.
+
+**Sector step (the accel ranking is where the edge comes from):**
+| Sectors | Total | Sharpe | DD |
+|---|---|---|---|
+| top-10 by accel (flagship) | 17,538% | 1.63 | -26% |
+| all sectors, one pick each | 465% | 0.85 | -30% |
+| bottom-10 by accel | 192% | 0.46 | -54% |
+| random 10 sectors, 30 draws | median 218% | median 0.46 (p10 0.23, p90 0.83) | — |
+The flagship beats 100% of the random draws. The stock pick alone, without accel, is roughly SPY-like. Together with the 2026-12-13 ETF-only result, the edge is the stock pick *inside* the accelerating sectors.
+
+**Walk-forward (36-point grid: rsi_band × max_dil × conv, tuned on data ≤2020):**
+- In-sample best: rsi (0,70), max_dil None, conv 4 (Sh 1.73). Top in-sample configs all use conv 4 and RSI skip 70.
+- Out-of-sample 2021+ (69 months): IS-best 1,089%, Sh 1.40, DD -22%. Deployed flagship 1,416%, Sh 1.57. Plain (no filters, conv 1) 485%, Sh 1.06.
+- The out-of-sample result holds up: the pre-2021 choice nearly matches the deployed one, which lowers the risk that the deployed config was over-fit to the full period.
+
+**Cost + capacity (COST_LAB model: half-spread by $vol + square-root impact, σd 3%, 1-day execution):** turnover 85%/mo, median pick $vol $31M.
+| AUM | Net CAGR | Sharpe | DD | Median participation | Worst participation |
+|---|---|---|---|---|---|
+| $0.1M | 60.1% | 1.52 | -30% | 0.0% | 1% |
+| $1M | 53.4% | 1.40 | -34% | 0.5% | 10% |
+| $5M | 42.0% | 1.17 | -42% | 2.4% | 49% |
+| $10M | 33.9% | 1.00 | -47% | 4.7% | 98% |
+| $50M | 4.2% | 0.28 | -72% | 23.5% | 490% |
+| $100M | -14.0% | -0.25 | -90% | 47% | 981% |
+Capacity: fine up to about $1M. The edge erodes from $5–10M and is gone by $50M. Costs cost about 6 CAGR points even at $0.1M.
+
+### 2026-12-14: best trend indicator? TSMOM vs SMA vs Donchian vs MACD (`experiments/trend_4way.py`)
+Long/cash switch on 8 ETFs (SPY QQQ IWM EFA EEM TLT GLD DBC, Yahoo total return, inception-2026), signal on the
+close, trade next close, 5 bps/switch, cash at ^IRX. Small grid per indicator; parameter picked on pre-2021 Sharpe,
+scored 2021+ (walk-forward). Mean of 8 tickers, 2021+:
+  indicator  pre Sharpe  CAGR  Sharpe  maxDD  grid-median Sharpe  switches/yr
+  buy&hold      0.41     8%    0.47    -33%        0.47              0
+  TSMOM         0.55     7%    0.49    -23%        0.44              9.2
+  SMA           0.52     6%    0.44    -25%        0.47              9.4
+  Donchian      0.52     5%    0.38    -20%        0.47              3.5
+  MACD          0.51     5%    0.43    -24%        0.41              8.5
+- SPY 2021+: B&H 13% / 0.80 / -24%; TSMOM 189d 12% / 0.94 / -16%; 50/200 cross 11% / 0.85 / -19%;
+  Donchian 252/126 10% / 0.86 / -12%; MACD>0 10% / 0.96 / -13% (but 7 switches/yr).
+- QQQ 2021+: B&H 13% / 0.66 / -35%; TSMOM 126d 13% / 0.83 / -24%; 50/200 cross 15% / 0.82 / -23%;
+  Donchian 200/100 9% / 0.63 / -15%; MACD>0 11% / 0.80 / -20%.
+- Full history QQQ (1999+, incl. dot-com): B&H 7% / 0.41 / -83%; 50/200 cross 11% / 0.64 / -36%; TSMOM 126d 9% /
+  0.58 / -43%. MACD signal-line cross (1x/2x/4x) is the worst everywhere (QQQ Sharpe 0.21-0.33).
+- IWM, EEM, TLT: every indicator fails or hurts out of sample (choppy, mean-reverting 2021+).
+Conclusion: no clear winner; TSMOM (6-12m) and the 50/200 cross are the most robust on indices (same return as
+holding, drawdown cut by ~1/3, Sharpe +0.1-0.2), Donchian cuts drawdown most but gives up return, MACD signal-line
+cross is noise (only MACD > 0, a slow momentum proxy, works). The edge is drawdown control, not return.
