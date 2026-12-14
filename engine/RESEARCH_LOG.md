@@ -2175,3 +2175,24 @@ The flagship beats 100% of the random draws. The stock pick alone, without accel
 | $50M | 4.2% | 0.28 | -72% | 23.5% | 490% |
 | $100M | -14.0% | -0.25 | -90% | 47% | 981% |
 Capacity: fine up to about $1M. The edge erodes from $5–10M and is gone by $50M. Costs cost about 6 CAGR points even at $0.1M.
+
+### 2026-12-14: best trend indicator? TSMOM vs SMA vs Donchian vs MACD (`experiments/trend_4way.py`)
+Long/cash switch on 8 ETFs (SPY QQQ IWM EFA EEM TLT GLD DBC, Yahoo total return, inception-2026), signal on the
+close, trade next close, 5 bps/switch, cash at ^IRX. Small grid per indicator; parameter picked on pre-2021 Sharpe,
+scored 2021+ (walk-forward). Mean of 8 tickers, 2021+:
+  indicator  pre Sharpe  CAGR  Sharpe  maxDD  grid-median Sharpe  switches/yr
+  buy&hold      0.41     8%    0.47    -33%        0.47              0
+  TSMOM         0.55     7%    0.49    -23%        0.44              9.2
+  SMA           0.52     6%    0.44    -25%        0.47              9.4
+  Donchian      0.52     5%    0.38    -20%        0.47              3.5
+  MACD          0.51     5%    0.43    -24%        0.41              8.5
+- SPY 2021+: B&H 13% / 0.80 / -24%; TSMOM 189d 12% / 0.94 / -16%; 50/200 cross 11% / 0.85 / -19%;
+  Donchian 252/126 10% / 0.86 / -12%; MACD>0 10% / 0.96 / -13% (but 7 switches/yr).
+- QQQ 2021+: B&H 13% / 0.66 / -35%; TSMOM 126d 13% / 0.83 / -24%; 50/200 cross 15% / 0.82 / -23%;
+  Donchian 200/100 9% / 0.63 / -15%; MACD>0 11% / 0.80 / -20%.
+- Full history QQQ (1999+, incl. dot-com): B&H 7% / 0.41 / -83%; 50/200 cross 11% / 0.64 / -36%; TSMOM 126d 9% /
+  0.58 / -43%. MACD signal-line cross (1x/2x/4x) is the worst everywhere (QQQ Sharpe 0.21-0.33).
+- IWM, EEM, TLT: every indicator fails or hurts out of sample (choppy, mean-reverting 2021+).
+Conclusion: no clear winner; TSMOM (6-12m) and the 50/200 cross are the most robust on indices (same return as
+holding, drawdown cut by ~1/3, Sharpe +0.1-0.2), Donchian cuts drawdown most but gives up return, MACD signal-line
+cross is noise (only MACD > 0, a slow momentum proxy, works). The edge is drawdown control, not return.
