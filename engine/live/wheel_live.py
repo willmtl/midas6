@@ -11,7 +11,8 @@ Client Portal (transmit=False orders would be lost on Gateway, which has no wind
 --live --max USD transmits instead: only 15:30-16:00 New York on weekdays; each order sits at mid for 120 s (--reach x: steps
 x of the way to the far side over 90 s; 1 = the far side) and the rest is cancelled; a +roll sells the new put only once the buyback has filled;
 puts are capped at --max USD of strike notional; nothing trades if the spot is >10% from the last close or a file
-named STOP is in the working folder. Cash is USD only (USD cash balance + SGOV); CAD is ignored.
+named STOP is in the working folder. --lev x sizes puts on x times the cash (margin account; refused when IBKR's
+excess liquidity is under 20% of net liquidation). Cash is USD only (USD cash balance + SGOV); CAD is ignored.
 Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
   MAILTO=you@example.com
   45 15 * * 1-5  cd engine/live && docker compose run --rm wheel --live --max 210000   (TZ=America/New_York)
@@ -127,6 +128,7 @@ def main():
     ap.add_argument("--client", type=int, default=17); ap.add_argument("--dry", action="store_true")
     ap.add_argument("--live", action="store_true", help="transmit orders instead of drafting them")
     ap.add_argument("--reach", type=float, default=0, help="share of the half-spread an order may give up (0 = mid only, as backtested)")
+    ap.add_argument("--lev", type=float, default=1.0, help="puts sized on lev x USD cash (1 = cash-secured; >1 needs a margin account)")
     ap.add_argument("--max", type=float, default=0, help="cap on put strike notional, USD (required with --live)")
     args = ap.parse_args()
     now = dt.datetime.now(ZoneInfo("America/New_York"))
@@ -221,12 +223,16 @@ def run(ib, args, today):
         t = pick(ib, stk, "P", PUT_D, spot, today)
         if t is None:
             print("No liquid 0.20-delta put near 7 DTE."); return
-        n = int(cash // (t.contract.strike * 100))
+        n = int(cash * args.lev // (t.contract.strike * 100))
+        if args.lev > 1:                                              # margin: refuse when IBKR's cushion is already thin
+            av = {v.tag: float(v.value) for v in ib.accountValues() if v.tag in ("ExcessLiquidity", "NetLiquidation") and v.currency == "BASE"}
+            if av.get("ExcessLiquidity", 0) < 0.20 * av.get("NetLiquidation", 1e18):
+                print(f"Excess liquidity {av} under 20% of net liquidation: no put on margin."); return
         if args.max:
             n = min(n, int(args.max // (t.contract.strike * 100)))
         if not n:
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
-        draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}")
+        draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}")
         if not args.dry:
             STATE.write_text(json.dumps({k: v for k, v in state.items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid)}))
 

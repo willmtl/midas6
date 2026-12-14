@@ -118,7 +118,7 @@ def main():
         ib.d = d
         if i:                                                         # day 0 has no completed bar before it
             with contextlib.redirect_stdout(out):
-                W.run(ib, NS(dry=False, live=True, max=0, reach=0), d.date())
+                W.run(ib, NS(dry=False, live=True, max=0, reach=0, lev=1.0), d.date())
         log += [(d, o.action, c.right, c.strike, c.lastTradeDateOrContractMonth) for c, o in ib.orders]
         eq[d] = ib.close(d)
     got = pd.Series(eq)
