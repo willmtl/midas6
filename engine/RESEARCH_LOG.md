@@ -2449,3 +2449,28 @@ Waiting breaks the resale at the expiry close (105-145 puts instead of 160) and 
 **Far calls on assigned shares between call signals** (`engine/experiments/wheel_ideas5.py`): call delta 0.05 off
 signal: 21.63 / 1.30 / -17.85; 0.10: 17.09 / 1.21; 0.15: 18.11 / 1.35. The shares get called away in rebounds, which
 is where the held shares earn.
+
+## 2026-12-14: margin on the final wheel reaches 40% CAGR (`engine/experiments/wheel_lev.py`)
+
+The final wheel (QQQ, 7-day, 0.20-delta puts, 0.50-delta calls on down+intra, +roll, exp_same, mega-cap earnings skip,
+tighter-spread ties), mid fills, $208,623 start, 2020-03 to 2026-12. Puts sized on lev x cash; negative cash pays the
+T-bill rate + borrow. No margin calls modelled. Yearly returns are 2020 (from March), 2021, ..., 2026.
+
+| lev | borrow | CAGR | Sharpe | max DD | 2020-22 | 2023+ | yearly % |
+|---|---|---|---|---|---|---|---|
+| 1.00 | +1% | 31.42 | 1.84 | -10.45 | 35.46 | 28.53 | 59 18 27 27 12 36 39 |
+| 1.10 | +1% | 34.75 | 1.84 | -11.52 | 39.51 | 31.36 | 64 20 30 30 12 40 43 |
+| 1.20 | +1% | 37.71 | 1.82 | -12.19 | 42.82 | 34.07 | 70 21 33 33 13 44 47 |
+| 1.25 | +1% | 39.43 | 1.81 | -12.95 | 45.15 | 35.38 | 75 22 35 34 13 45 50 |
+| **1.30** | **+1%** | **40.51** | **1.81** | **-13.37** | **46.30** | **36.42** | 76 24 36 35 13 47 51 |
+| 1.30 | +1.5% | 40.48 | 1.81 | -13.42 | 46.26 | 36.39 | |
+| 1.40 | +1% | 44.39 | 1.79 | -14.68 | 51.39 | 39.47 | 86 25 39 38 14 51 55 |
+| 1.50 | +1% | 47.16 | 1.79 | -15.66 | 55.02 | 41.66 | 92 27 42 40 15 54 59 |
+| 1.50 | +1.5% | 47.09 | 1.78 | -15.76 | 54.95 | 41.59 | |
+
+- Leverage costs almost no Sharpe (1.84 to 1.81 at 1.30x). The borrow rate barely matters, because the account
+  borrows only while assigned shares are held, and that happens about 15 times in 7 years.
+- The 2020 start (March bottom) flatters. From 2021, compounding the yearly returns gives about 34% at 1.30x and
+  about 39% at 1.50x. 40% from 2021 on needs about 1.5x.
+- Needs a margin account: a registered (TFSA / RRSP) account cannot do it. At 1.30x an assignment leaves 1.3x equity
+  in QQQ and -0.3x cash, well inside Reg-T. A gap through the strikes in that state loses 1.3x the move.
