@@ -3055,3 +3055,6 @@ trades, 522 in the window). Long straddle in the window: -0.07 at ask, -0.04 at 
 +0.28 outside, so the put side is underpriced in the window, but the call side is overpriced by about as much and the
 straddle nets zero. A long put alone would only break even after the spread. Refuted: the window is worth skipping,
 not worth buying. Monthly wheel losses for reference: 14 of 81 months (17%), mean losing month -2.5%, worst -5.0%.
+Short straddle at bid (same trades): window +0.01% per trade (t 0.14), 2023+ -0.04% (t -0.47); other weeks +0.09%
+(t 1.7), 2023+ -0.02%. Worst single week -7.3% of spot in the window, 5th percentile -3.2%. Selling both sides in the
+window has no edge either and adds gap risk on both sides. Refuted.
