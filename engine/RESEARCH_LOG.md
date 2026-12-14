@@ -3512,3 +3512,26 @@ cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76 OOS.
   -13.79, IS 36.22 but OOS 27.12 / 1.59; 3+ in a row 25.36 / 1.39; HA red alone 14.20 / 1.44.
 - Puts: skip on HA red 12.18 / 1.14; skip on HA green 21.63 / 1.26; skip on 3+ red in a row 17.42 / 1.34.
 No HA variant beats the plain close < open leg out of sample; as a put filter it only removes sale days. No change.
+
+## Weekly Heikin-Ashi in the final wheel (2026-12-14)
+
+`engine/experiments/wheel_heikin_weekly.py`. Heikin-Ashi candles built from weekly adjusted QQQ OHLC (each week ends on
+its last session). A week's colour is known at its last close and applies until the next week closes, so there is no
+look-ahead. The weekly candle is red on 34% of days. Columns are all / IS <= 2023 / OOS 2024+, as CAGR / Sharpe / max DD.
+
+| variant | all | IS | OOS |
+|---|---|---|---|
+| final (down+intra) | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| calls: trend & weekly HA red | 22.70 / 1.40 / -12.20 | 25.38 / 1.52 / -11.69 | 20.00 / 1.27 / -12.20 |
+| calls: down+intra & weekly HA red | 26.72 / 1.57 / -13.43 | 28.86 / 1.67 / -13.43 | 24.72 / 1.48 / -9.83 |
+| calls: down+intra & weekly HA green | 27.51 / 1.25 / -24.65 | 34.13 / 1.42 / -24.65 | 20.06 / 1.03 / -20.52 |
+| calls: down+intra or (trend & weekly HA red) | 25.43 / 1.57 / -12.97 | 29.65 / 1.78 / -8.64 | 20.82 / 1.33 / -12.97 |
+| calls: trend & 2+ red weekly HA in a row | 21.89 / 1.28 / -13.95 | 22.43 / 1.31 / -12.03 | 21.92 / 1.27 / -13.95 |
+| calls: weekly HA red only | 11.60 / 1.03 / -16.15 | 10.22 / 1.11 / -9.70 | 13.66 / 1.02 / -16.15 |
+| puts: skip on weekly HA red | 12.55 / 1.26 / -15.34 | 15.29 / 1.46 / -15.34 | 9.67 / 1.04 / -8.53 |
+| puts: skip on weekly HA green | 19.60 / 1.39 / -10.02 | 16.15 / 1.18 / -9.61 | 24.28 / 1.67 / -10.02 |
+| puts: skip on 2+ red weekly HA in a row | 12.52 / 1.25 / -15.41 | 15.12 / 1.42 / -15.41 | 9.79 / 1.06 / -8.49 |
+
+Conclusion: the weekly candle is worse than the daily one. Every variant loses to the final wheel in all three periods.
+Filtering the call signal by the weekly colour either way costs 4-5 CAGR, because the weekly colour lags the daily
+down+intra signal. As a put filter it only removes premium weeks. No change to the strategy.
