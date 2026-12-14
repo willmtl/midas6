@@ -2903,3 +2903,29 @@ All at bid/ask (sell at bid, buy at ask), settled at intrinsic unless stated, SP
 4. Short VIX ETP, filter VIX < 50d avg and VIX < VIX3M (on 59% of days), 2019-06+. CAGR/Sharpe/DD: short VXX always 4.2/0.45/-88; filtered 18.0/0.63/-56 (IS 34.5/0.94/-45, OOS -3.7/0.06/-56); SVXY filtered 10.6/0.60/-32 (OOS 1.1). VXX bear call 0.30/0.10 30DTE: filtered +1.6% of risk (t 1.6; IS +4.0, OOS -2.7), always -1.8. No edge, OOS negative (Aug 2024, Apr 2025).
 5. FOMC/CPI one-night ATM straddle (close before -> event close), % of premium: QQQ FOMC mid +2.9 (t 0.6), long -1.1, short -7.2; CPI mid +0.1; SPY similar; control nights mid ~0. Events fairly priced; IS/OOS signs flip. No edge. Dates hardcoded (FRED/BLS unreachable), no 2026 CPI.
 6. Panic put-write, 30DTE cash-secured, T-bills when idle. CAGR/Sharpe/DD all: SPY buy-hold 14.6/0.76/-29; SPY 0.20d always 8.2/0.84/-17; 0.30d VIX>30 6.1/0.70/-20 (invested 23% of days, mostly T-bill yield); SPY -10% trigger 2.8/0.33/-21 (sells into falls). QQQ the same picture. No edge beyond the always-on put-write = beta.
+
+- Buy-back rule after a crash (2026-12-14, backend/buyback_rule_study.py, on UUUU's "when can I buy back in"): setup close
+  >= 50% below its 252-session high; 12 uranium/rare-earth names + ETFs, EODHD daily 2007-2026, one trade per 63 sessions.
+  12m mean / median / share up, all names: any setup day +31% / -1% / 44% (n 216); early (green DD + RSI x up SMA14, 3d)
+  +31% / -2% / 44% (n 101); safe50 (+ close > SMA50) +7% / -14% / 40%; safeW (+ weekly DD green) +10% / -10% / 44%.
+  Avg deepest drop in the 6 months after entry -28..-34% for every rule. Parked exit (red DD + RSI x down) wins 29-32%.
+  UUUU alone (since 2007): early n 22, 12m median -21%, 9/21 up, parked exit -1% avg, 3/22 wins; any day 12m median -20%.
+  Means are carried by a few rebounds (2010, 2020). VERDICT: DD/RSI timing adds nothing after a crash; confirmation entries
+  are worse. Don't use it to time buy-backs in uranium/rare-earth names.
+## 2026-12-14 — Flagship capacity fixes (COST_LAB=flagship + COST_EXEC / COST_CAP / COST_MINDVOL / COST_BREADTH)
+
+Same cost model as the entry above: half-spread + square-root impact, σd 3%. Net CAGR / Sharpe by AUM:
+| Variant | $1M | $5M | $10M | $50M | $100M | $500M |
+|---|---|---|---|---|---|---|
+| baseline (1-day fill) | 53.4% / 1.40 | 42.0 / 1.17 | 33.9 / 1.00 | 4.2 / 0.28 | -14.0 / -0.25 | -63.5 / -2.27 |
+| work orders over 3 days | 57.5 / 1.47 | 50.7 / 1.34 | 45.7 / 1.25 | 26.3 / 0.83 | 13.4 / 0.52 | -29.2 / -0.76 |
+| work orders over 5 days | 58.8 / 1.50 | 53.4 / 1.40 | 49.5 / 1.32 | 33.9 / 1.00 | 23.2 / 0.76 | -14.0 / -0.25 |
+| cap position at 5% of ADV, excess in the sector ETF | 54.3 / 1.42 | 35.7 / 1.15 | 28.3 / 1.04 | 20.6 / 0.93 | 19.2 / 0.91 | 18.8 / 0.90 |
+| min $vol $20M (gross 43.0% / 1.17) | 34.7 / 1.00 | 27.6 / 0.85 | 22.5 / 0.74 | 3.0 / 0.25 | -9.7 / -0.11 | -49.4 / -1.62 |
+| 3 picks/sector (gross 50.3% / 1.31) | 40.4 / 1.12 | 31.8 / 0.94 | 25.8 / 0.81 | 2.8 / 0.24 | -11.9 / -0.18 | -55.3 / -1.88 |
+| all four combined (gross 36.2% / 1.04) | 31.5 / 0.94 | 26.3 / 0.88 | 20.6 / 0.78 | 17.3 / 0.77 | 17.8 / 0.82 | 19.2 / 0.90 |
+
+- Multi-day execution is the biggest lever: with 5 days, $10M keeps a 1.32 Sharpe and $50M ≈ SPY+. Caveat: the model doesn't charge for the price drifting while an order is worked, so these rows are optimistic.
+- The ADV cap keeps a Sharpe of about 0.9 at any size, because large books become a sector-ETF book. Book check: the trace reproduces the engine total exactly (17,538%). The same weights held in the sector ETFs give 433% (no ETF-nan months). That is far above the equal-weight ETF-only result (78%), so the conviction weighting and the stock filters also pick better ETFs. ETF trading cost is ignored.
+- Raising min $vol to $20M and holding 3 picks/sector both cut the gross edge more than they save in costs. Rejected.
+- Practical plan: about $1–5M runs the flagship as-is with orders worked over 3–5 days. Beyond that, add the 5% ADV cap with ETF overflow.
