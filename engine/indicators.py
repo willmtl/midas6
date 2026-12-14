@@ -143,3 +143,15 @@ def inflation_overlay(reg, cpi, level=0.03, lag_days=45):
     hot = hot.reindex(reg.index, method="ffill").fillna(False).astype(bool)
     down = reg.map(lambda r: REGIMES[max(0, REGIMES.index(r) - 1)] if r in REGIMES else r)
     return reg.where(~hot, down)
+
+
+def divergence(p, r, k, look=60):
+    """True k sessions after a pivot low (min of the 2k+1 around it) under the previous pivot (<= look back) with r
+    higher: bullish divergence, known on that day. Pass -p, -r for bearish (highs)."""
+    piv = np.flatnonzero((p == p.rolling(2 * k + 1, center=True).min()).values)
+    out, last = pd.Series(False, p.index), None
+    for j in piv:
+        if last is not None and j - last <= look and p.iloc[j] < p.iloc[last] and r.iloc[j] > r.iloc[last] and j + k < len(p):
+            out.iloc[j + k] = True
+        last = j
+    return out

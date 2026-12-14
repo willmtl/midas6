@@ -4,7 +4,6 @@ bearish: mirror on highs. Tests: QQQ 21-session forward return after signals; bu
 sessions) as the put trigger of the cash wheel (vs RSI(10) < 30); bearish as the call trigger of the flagship wheel
 (0.25d puts, calls only below EMA50 & DD<0).
   deck-stack exec backend -- python -m engine.experiments.rsi_divergence"""
-import numpy as np
 import pandas as pd
 from engine import indicators as ind
 from engine.experiments.qqq_wheel import wheel, stats, r10, x
@@ -12,21 +11,11 @@ from engine.experiments.qqq_wheel import wheel, stats, r10, x
 p, r = x.adj, ind.rsi(x.adj, 14)
 
 
-def divergence(p, r, k, look=60):                                 # lows; pass -p, -r for highs
-    piv = np.flatnonzero((p == p.rolling(2 * k + 1, center=True).min()).values)
-    out, last = pd.Series(False, p.index), None
-    for j in piv:
-        if last is not None and j - last <= look and p.iloc[j] < p.iloc[last] and r.iloc[j] > r.iloc[last] and j + k < len(p):
-            out.iloc[j + k] = True
-        last = j
-    return out
-
-
 fwd = p.shift(-21) / p - 1
 ev, res = {"all days": fwd.dropna()}, {}
 down = (x.adj < x.ema50) & (x.isortino < 0)
 for k in (3, 5):
-    bull, bear = divergence(p, r, k), divergence(-p, -r, k)
+    bull, bear = ind.divergence(p, r, k), ind.divergence(-p, -r, k)
     ev[f"bull k{k}"], ev[f"bear k{k}"] = fwd[bull].dropna(), fwd[bear].dropna()
     bull5, bear5 = bull.rolling(5).max().astype(bool), bear.rolling(5).max().astype(bool)
     runs = {f"cash wheel, put on bull div k{k}": (lambda d, b=bull5: bool(b.get(d, False)), False),
