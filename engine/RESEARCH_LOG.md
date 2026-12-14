@@ -2938,3 +2938,28 @@ weaker 2010+ (7.7 vs 5.1, 10.8 vs 6.6); the one effect that persists, but every 
 Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlation 1999-2012 vs 2013+ -0.14.
 Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
 -4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
+
+### Single-stock techniques: puts only / IV-RV filter / put spread (2026-12-14): none beats the QQQ wheel
+engine/experiments/wheel_stocks.py, 10 names, final wheel vs (1) puts only, hold shares or sell on down50, (2) sell only when 30d IV / 20d RV > 1.0 or 1.2 and skip own earnings, (3) 10% put spread, 1+2+3. All 2020-03..2026-12 (cagr / sharpe / max dd).
+| name | final wheel | best other | buy-hold |
+|---|---|---|---|
+| QQQ | 31.31 / 1.83 / -9.56 | put spread 30.76 / 1.78 / -10.64 | 17.40 / 0.76 / -35.62 |
+| AAPL | 5.26 / 0.43 / -25.87 | puts only hold 17.07 / 0.72 / -33.21 | 25.03 / 0.88 / -33.43 |
+| MSFT | 12.72 / 0.71 / -17.45 | puts only hold 16.17 / 0.65 / -37.32 | 14.81 / 0.61 / -37.56 |
+| NVDA | 17.85 / 0.69 / -34.07 | puts only hold 55.28 / 1.10 / -65.52 | 53.86 / 1.07 / -66.36 |
+| AMZN | 7.31 / 0.55 / -17.25 | IV/RV > 1.2 7.64 / 0.94 / -13.06 | 15.06 / 0.57 / -56.15 |
+| META | 2.34 / 0.22 / -34.59 | puts only hold 16.10 / 0.58 / -72.20 | 20.34 / 0.64 / -76.74 |
+| GOOGL | 18.38 / 1.04 / -25.66 | IV/RV > 1.0 21.12 / 1.30 / -13.73 | 22.18 / 0.77 / -44.32 |
+| AVGO | 33.39 / 1.11 / -29.13 | 1+2+3 6.09 / 1.41 / -5.17 | 44.92 / 1.05 / -41.48 |
+| AMD | 11.86 / 0.53 / -51.39 | puts only hold 41.14 / 0.89 / -64.75 | 38.04 / 0.84 / -65.45 |
+| TSLA | -2.08 / 0.07 / -58.24 | puts only hold 34.87 / 0.80 / -72.67 | 33.44 / 0.77 / -73.63 |
+- IV/RV medians 1.02-1.14 (QQQ 1.16): single-stock options carry less premium than QQQ's, and the wheel caps the trend that makes these names worth owning.
+- "Puts only, hold shares" = buy-hold with a small put premium on top: same return, same drawdown. Down50 exit cuts dd but kills return. IV/RV filter helps GOOGL / AMZN Sharpe only; inconsistent across names. Put spread never helps.
+- No single-stock technique is consistent; stay with the QQQ wheel.
+
+### Long straddles around earnings (2026-12-14): refuted, earnings vol is overpriced
+engine/experiments/straddle.py, ATM straddle at the ask, out at the bid, 9 names + QQQ control. Return on premium n / mean / median / win.
+- Run-up (buy 5 sessions before, sell day before report): 252 / -3.3% / -6.6% / 33%.
+- Through the report: 252 / -7.7% / -25.4% / 37%. Both: -4.1% / -20.4%.
+- Always-on monthly control: 825 / +2.3% / -14.5% / 39%, book swings +92% to -83% by year (lottery, no edge).
+- Consistent with the wheel: selling premium is the edge, buying it loses.
