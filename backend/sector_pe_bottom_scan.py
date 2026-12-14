@@ -48,7 +48,7 @@ EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT"
          "Life-Science Tools & Diagnostics": ("-", ["TMO", "DHR", "A", "IQV", "MTD", "WAT", "RVTY", "TECH", "WST", "BIO"]),
          "Obesity / GLP-1": ("-", ["LLY", "VKTX", "TERN", "AMGN", "ALT", "GPCR", "MTSR"])}
 ETF = config.SECTOR_ETFS | {k: e for k, (e, _) in EXTRA.items()}
-MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2005-01-01")
+MIN_HIST, TURN, MIN_N, START = 36, 0.25, 3, pd.Timestamp("2003-01-01")
 CHAIN = os.environ.get("CHAIN", "1") != "0"  # chain-linked sector multiples (see the aggregate loop)
 FREQ = os.environ.get("FREQ", "ME")  # "W-FRI" = weekly; windows stay in months, P() converts them to periods
 PER, PY = {"ME": "M"}.get(FREQ, FREQ), (12 if FREQ == "ME" else 52)
@@ -113,6 +113,8 @@ if os.environ.get("DELISTED", "1") != "0":
 # ❌ 2026-12-13 the edge mostly survivorship: deployed rule, hold 6m, 2019-26, all 70 ETFs: today's rosters + delisted (GICS
 # and themes by industry, PIT=0) +6.7%/yr t 1.82 -> PIT rosters +3.5%/yr t 0.71, ex-DD -10 -> -30%, grid 15% -> 0% of combos t>2;
 # themes +6.9% t 1.78 -> +4.5% t 0.91; GICS ~0 either way. Hold 3m +8.3% t 1.65 -> +6.9% t 0.89. Not significant: info only.
+# ❌ 2026-12-13 HIST (monthly_px.json, 2003.., split-only mcap): backtest 2010-26 deployed -0.9%/yr t -0.21, placebo p 0.29;
+#    2019-26 +3.7% t 0.60. Not a tradeable edge. Kept on: longer, less biased history is the better measurement.
 # ✅ 2026-12-13 CHAIN=1 (chain-linked multiples, no roster-change jumps): all +4.3% t 0.81 -> +6.3% t 1.12, excess DD -31 -> -23%;
 # themes +5.4% t 1.01 -> +7.1% t 1.30 (2019-22 +9.7%, 2023-26 +4.5%); hold 3m worse (+2.6%); grid still 0 of 54 t>2. Still info only.
 np_p = f"{DATA_IN}/nport_rosters.json"
@@ -132,8 +134,12 @@ fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_
 fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
 fr = fr[fr.period_end >= START - pd.DateOffset(years=2)].sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
 
-def monthly_close(tks):
-    out = {}
+px_p = f"{DATA_IN}/monthly_px.json"  # fetch_monthly_history.py: EODHD monthly from 2003; Candle only starts 2015-11
+hist = json.load(open(px_p)) if os.path.exists(px_p) and FREQ == "ME" and os.environ.get("HIST", "1") != "0" else {}
+
+def monthly_close(tks, col=0):  # col 0 = split-only close (market cap), 1 = total return (ETF returns)
+    out = {t: pd.Series({pd.Timestamp(d): v[col] for d, v in hist[t].items()}).sort_index() for t in tks if hist.get(t)}
+    tks = [t for t in tks if t not in out]
     for i in range(0, len(tks), 200):
         df = pd.DataFrame(list(Candle.objects.filter(ticker__in=tks[i:i + 200], interval="1d", date__gte=START)
                                .values_list("ticker", "date", "close")), columns=["ticker", "date", "close"])
@@ -236,7 +242,7 @@ df["bottom"] = df.cheap & (df.comp_z - df.groupby("sector").comp_z.transform(lam
 df["bottom"] &= ~(df.px_sh >= 0.5)
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
-etf_m = monthly_close(list(ETF.values()))
+etf_m = monthly_close(list(ETF.values()), col=1)
 ret = {h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
 for h, r in ret.items():
     rel = r.sub(r.mean(axis=1), axis=0)

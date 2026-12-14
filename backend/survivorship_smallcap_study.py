@@ -468,6 +468,7 @@ def build():
     _spy_d = etf_daily[BENCH]["Close"]
     _spy200 = _spy_d.rolling(200).mean().pipe(_me).reindex(midx)
     bull_200 = (spy_m >= _spy200)          # True = above 200d MA (bull); the classic trend filter
+    bull_50 = (spy_m >= _spy_d.rolling(50).mean().pipe(_me).reindex(midx))   # spy200="pullback": below 50d but above 200d
     # SPY RSI(14) at month-end (PIT, Wilder EMA on daily closes) — gates the tl_support entry tilt: the dip-in-
     # rising-trend pick only pays in HEALTHY/uptrend markets (SPY RSI high), so apply it only when RSI>=45, else
     # take the plain cheapest. Best risk-adjusted + threshold-robust variant (SPY_RSI_LAB: Sh 1.95 vs 1.91).
@@ -2254,11 +2255,16 @@ def build():
                                                     "delisted": False, "mae": None, "conviction": False})
             if wsum <= 0:
                 continue
+            _pull = spy200 == "pullback" and bool(bull_200.get(date, True)) and not bool(bull_50.get(date, True))
+            if tr is not None and spy200 == "pullback":
+                tr["exposure"] = 0.5 if _pull else 1.0
             if ndate is None:              # LIVE pick month: picks recorded in tr, no forward return -> emit & stop
                 if tr is not None:
                     trace.append(tr)
                 continue
             _mret = rr / wsum
+            if _pull:                      # pullback in an uptrend -> half (below 200d = rebound months, stay full)
+                _mret *= 0.5
             if not bool(bull_200.get(date, True)):       # SPY below 200d MA -> risk-off overlays
                 if spy200 == "cash":
                     _mret = 0.0                          # sit in cash this month
@@ -5105,6 +5111,12 @@ def build():
             _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
         if os.environ.get("RSI_SKIP"):
             _kw = dict(_kw, rsi_band=tuple(float(v) for v in os.environ["RSI_SKIP"].split(",")))   # RSI(14) skip band A/B: "lo,hi"
+        if os.environ.get("SPY200"):
+            _kw = dict(_kw, spy200=os.environ["SPY200"])             # SPY regime exposure A/B: half | cash | pullback
+        if os.environ.get("LEV"):
+            _kw = dict(_kw, lev=float(os.environ["LEV"]))            # whole-book leverage A/B (no margin cost in-engine)
+        if os.environ.get("TOP5"):
+            _kw = dict(_kw, top5=os.environ["TOP5"])                 # two-stage pick A/B: 5 cheapest P/B, then pick5 method (e.g. mom6_hi)
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
@@ -5130,6 +5142,12 @@ def build():
             suffix += f"_w{os.environ['CONV_W']}"
         if os.environ.get("RSI_SKIP"):
             suffix += "_rsi" + os.environ["RSI_SKIP"].replace(",", "-")
+        if os.environ.get("SPY200"):
+            suffix += "_spy" + os.environ["SPY200"]
+        if os.environ.get("LEV"):
+            suffix += "_lev" + os.environ["LEV"]
+        if os.environ.get("TOP5"):
+            suffix += "_top5" + os.environ["TOP5"]
         if os.environ.get("PROFIT"):
             suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:
