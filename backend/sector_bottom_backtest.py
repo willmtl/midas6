@@ -10,7 +10,10 @@ hold 6m +4.9..+9.6%/yr (month-end is the best offset -> part of the monthly numb
 Run: deck-stack exec backend -- sh -c 'SCAN_CSV=/app/_s.csv python -u sector_bottom_backtest.py'"""
 # VALIDATE=1 2026-12-13 (PIT + CHAIN scan, +6.3%/yr): placebo p 0.023 (random timing in the same sectors -1.7%/yr), leave-one-out
 # +4.0..+10.7%, factor alpha +7.0% t 1.25 (small caps +0.34 t 2.3), 25bp costs +5.5% t 0.98, block bootstrap -1.6..+16.9%.
-import os, itertools
+# ❌ 2026-12-13 LONGER HISTORY (monthly_px.json from 2003, split-only mcap): 2010-04..2026-12, 192 months: deployed -0.9%/yr
+# t -0.21, placebo p 0.29, factor alpha +4.5% t 1.01, 25bp costs -1.8%, bootstrap -8.3..+7.5%, P(<=0) 0.51; 2019-26 alone +3.7% t 0.60.
+# The 2019-26 edge did not hold in 2010-18: refuted.
+import os, json, itertools
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
@@ -28,6 +31,10 @@ c = pd.DataFrame(list(Candle.objects.filter(ticker__in=etfs, interval="1d").valu
                  columns=["t", "d", "c"])
 c["d"], c["c"] = pd.to_datetime(c.d), c.c.astype(float)
 px = c.pivot_table(index="d", columns="t", values="c").resample(FREQ).last()
+hp = os.environ.get("PX_JSON", "/app/.data/monthly_px.json")  # fetch_monthly_history.py: total-return monthly from 2003
+if os.path.exists(hp) and FREQ == "ME":
+    h = json.load(open(hp))
+    px = pd.DataFrame({t: pd.Series({pd.Timestamp(d): v[1] for d, v in h[t].items()}) for t in etfs if h.get(t)}).combine_first(px)
 nxt = px.shift(-1) / px - 1                       # return earned in the month after the signal month
 bench = nxt[sorted(set(df.etf))].mean(axis=1)      # equal-weight all sector ETFs, same as the scan's rel columns
 cz = df.pivot_table(index="month", columns="sector", values="comp_z")

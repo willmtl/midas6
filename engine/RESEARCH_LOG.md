@@ -1683,6 +1683,11 @@ Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let i
 - Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
 - Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
 - DECISION 2026-12-13: not adopted, parked again. 30/70 reset yearly (34.7 / 1.96 / -12.9) doesn't beat the final wheel (31.3 / 1.83 / -9.6) by enough for the extra work and single-name risk. Stay 100% QQQ wheel.
+
+### Top-3 sleeve on the final wheel's idle cash only (2026-12-13): refuted
+Cash not securing a put (wheel attrs['idle']) goes into the top-3 sleeve (10 bps), T-bills otherwise; one_dip.py tail. Idle cash = mean 18% / median 5% of equity.
+- Wheel + sleeve on idle cash: 31.61 / 1.57 / -17.89 (2022 +12.8, 2023 +51.3) vs wheel alone 31.31 / 1.83 / -9.56 (2022 +26.6).
+- +0.3 pt CAGR for double the drawdown. The idle cash is biggest exactly when the wheel waits out a drop (down+intra, earnings skip), so the stocks get the most money in selloffs. Keep idle cash in T-bills.
 ## 2026-12-13: buy or sell a 7-day put + call on QQQ in the earnings window (`engine/experiments/strangle_window.py`)
 
 This was the user's idea for the window the earnings skip leaves idle. It is tested trade by trade, with no overlap, from 2020-03 to 2026-12. Fills are at the next session's quotes (ask to buy, bid to sell) and positions are settled at intrinsic on the expiry close. Cost and P&L are per trade, in % of spot.
@@ -1922,6 +1927,38 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
 
+### Better sleeve criteria, judged by the 30/70 mix with the final wheel (2026-12-13): none beats the base
+one_dip.py tail. Top 3, 10 bps, mix reset daily. Columns: mix all | IS <=2023 | OOS 2024+ (CAGR / Sharpe / max dd). Wheel alone 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56.
+| sleeve variant | sleeve alone | mix all | mix IS | mix OOS | mix 2022 |
+|---|---|---|---|---|---|
+| base: rank DD | 38.85 / 1.41 / -30.52 | **34.30 / 1.94 / -10.21** | 33.74 / 1.92 / -10.19 | 35.77 / 2.00 / -10.21 | 9.0 |
+| rank 12-1 momentum | 32.61 / 1.21 / -32.12 | 32.47 / 1.84 / -11.20 | 31.25 / 1.80 / -10.52 | 34.80 / 1.92 / -11.20 | 9.8 |
+| rank lowest corr to QQQ | 35.59 / 1.34 / -25.44 | 33.33 / 1.92 / -11.62 | 35.40 / 2.02 / -10.19 | 31.38 / 1.82 / -11.62 | 11.6 |
+| rank lowest 20d vol | 28.40 / 1.16 / -29.54 | 31.13 / 1.84 / -11.62 | 31.40 / 1.84 / -10.19 | 31.48 / 1.89 / -11.62 | 11.0 |
+| corr to QQQ < 0.6 | 7.53 / 0.48 / -35.20 | 24.22 / 1.66 / -10.17 | 22.55 / 1.58 / -9.16 | 26.99 / 1.79 / -10.17 | 14.3 |
+| QQQ > SMA200 gate | 24.38 / 1.12 / -25.85 | 29.86 / 1.89 / -10.23 | 27.88 / 1.92 / -10.23 | 33.20 / 1.91 / -10.21 | 12.3 |
+| gate + exit when QQQ < SMA200 | 22.51 / 1.08 / -25.26 | 29.27 / 1.91 / -10.21 | 28.42 / 1.97 / -8.64 | 31.08 / 1.89 / -10.21 | 16.2 |
+| exit on red DD alone | 18.26 / 0.80 / -35.84 | 27.93 / 1.65 / -11.72 | 28.11 / 1.72 / -11.72 | 28.38 / 1.61 / -11.33 | 7.5 |
+| exit on red DD or RSI < MA | -7.35 / -0.28 / -58.88 | 18.80 / 1.28 / -18.34 | 21.32 / 1.45 / -12.61 | 16.21 / 1.11 / -18.34 | 5.5 |
+- Lowest-corr wins IS (2.02) but loses OOS (1.82): not robust. QQQ gate fixes 2022 (+16.2 vs +9.0) but costs 4-5 pts CAGR. Faster exits kill the momentum.
+- Conclusion: the base rule is already the best sleeve; the mix's ceiling is ~+3 pts CAGR over the wheel. Criteria aren't the lever. Stay 100% wheel.
+
+### Non-QQQ sleeve next to the final wheel (2026-12-13): lower drawdown, but costs 4-13 pts CAGR
+engine/experiments/sleeve_nonqqq.py. Mix reset daily (shortcut). Columns: mix all | IS <=2023 | OOS 2024+ (CAGR / Sharpe / max dd), mix 2022. Wheel alone 31.31 / 1.83 / -9.56, 2022 +26.6.
+| sleeve (corr to wheel) | 20% mix | 30% mix |
+|---|---|---|
+| GLD (0.14) | 27.95 / 1.89 / -8.54 | 26.21 / 1.86 / -8.68 |
+| GLD > SMA200 else T-bills (0.11) | 27.50 / 1.91 / -8.51 (OOS 2.05) | 25.56 / 1.90 / -8.33 (IS 1.73, OOS 2.14) |
+| DBC > SMA200 else T-bills | 26.87 / 1.91 / -9.62 | 24.62 / 1.91 / -9.67 |
+| trend basket GLD/TLT/DBC/UUP/SPY > SMA200 (0.14; alone 6.14 / 1.04 / -6.39) | 26.09 / 1.89 / -7.66 | 23.51 / 1.93 / -7.18 |
+| DBMF (0.10) | 25.51 / 1.82 / -11.56 | 22.63 / 1.77 / -12.55 |
+| GLD/TLT 50/50 | 25.27 / 1.81 / -8.94 | 22.28 / 1.75 / -9.29 |
+| IEF | 23.76 / 1.77 / -9.45 | 20.09 / 1.71 / -10.00 |
+| TLT > SMA200 else T-bills (-0.20) | 23.87 / 1.82 / -8.18 | 20.24 / 1.78 / -7.68 |
+| TLT | 22.57 / 1.67 / -11.54 | 18.33 / 1.50 / -13.26 |
+- Correlation is low as hoped (-0.20..0.14), but the wheel's daily returns already behave well (2022 +26.6), so diversifying barely helps: Sharpe goes from 1.83 to 1.93 at best, drawdown from -9.6 to -7.2 at best, and every sleeve earns far less than the wheel's 31%, so CAGR falls 3-13 pts.
+- The top-3 stock sleeve (34.30 / 1.94 / -10.21) has the same Sharpe as the best non-QQQ mix but adds CAGR instead of cutting it.
+- Conclusion: no sleeve is worth it. Stay 100% QQQ wheel; the only use is GLD trend 20% if lower drawdown matters more than ~4 pts CAGR.
 ## Poor man's covered call, v2: trend filter, 2-year LEAPS, bigger sleeve (2026-12-13)
 Same PMCC sleeve as above (engine/experiments/pmcc.py v2). Trend = hold the LEAPS only while QQQ closes above its 200d SMA (sell at the bid and buy back the short call when it drops below). 2y = 0.90-delta LEAPS nearest 730 DTE, rolled at 180 days left. CAGR / Sharpe / max DD (2020-22, 2023+), sleeve alone then wheel + 10.7% sleeve; final wheel 31.31 / 1.83 / -9.56:
 - trend, 0.80 LEAPS / 0.30 weekly: sleeve 19.82 / 0.61 / -50.23; wheel + sleeve 30.79 / 1.65 / -13.95
@@ -1996,6 +2033,37 @@ Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge 
 from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
 sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
 
+### DD score on sector ETFs as a sleeve (2026-12-13): refuted, no better than equal weight
+engine/experiments/sleeve_sectors.py. 11 SPDR sectors, 10 bps a side, mix with the final wheel reset daily. Wheel alone 31.31 / 1.83 / -9.56.
+| sector sleeve | alone | corr to wheel | 20% mix | 30% mix |
+|---|---|---|---|---|
+| DD/RSI entry, top 3, parked exit | 11.24 / 0.68 / -24.09 | 0.54 | 27.30 / 1.72 / -11.15 | 25.28 / 1.63 / -12.11 |
+| same, no XLK/XLC/XLY | 6.35 / 0.45 / -21.74 | 0.40 | 26.20 / 1.72 / -9.62 | 23.67 / 1.62 / -10.67 |
+| top 3 green DD, weekly | 9.82 / 0.58 / -25.19 | 0.59 | 26.97 / 1.66 / -11.00 | 24.81 / 1.54 / -11.89 |
+| top 3 green DD, weekly, no XLK/XLC/XLY | 1.72 / 0.19 / -28.40 | 0.43 | 25.08 / 1.64 / -10.61 | 22.02 / 1.51 / -11.45 |
+| top 1 green DD, weekly | 5.99 / 0.36 / -30.51 | 0.52 | 26.24 / 1.58 / -12.95 | 23.70 / 1.42 / -14.63 |
+| equal-weight 11 sectors (control) | 10.93 / 0.65 / -32.04 | 0.59 | 27.21 / 1.68 / -11.47 | 25.16 / 1.58 / -14.25 |
+- DD picks no better sectors than holding all 11 (best 11.2% vs 10.9%); dropping the tech-like sectors makes it worse. Sectors still correlate 0.4-0.6 with the wheel (more than gold/bonds) and earn ~10%, so every mix lowers CAGR and Sharpe.
+- DD works on top-10 megacaps (big dispersion) but not on sectors (diversified baskets, little dispersion). Stay 100% wheel.
+- Most oversold sector that just went green (DD crossed up through 0 in the last 5 sessions; rank by depth below the 52w high or lowest 20d RSI; parked exit or exit on red DD; top 1 / top 3). 8 variants, sleeve_sectors.py:
+  - best sleeves: deepest, top 1, exit on red DD 18.67 / 0.79 / -37.22 (2022 -36.4); lowest 20d RSI, top 1, parked exit 16.54 / 0.79 / -26.23; lowest 20d RSI, top 3, parked exit 15.16 / 0.85 / -25.67 (the steadiest, beats equal weight 10.93 / 0.65).
+  - best mixes: 20% deepest top 1 red-DD exit 29.16 / 1.68 / -11.72; 20% lowest-RSI top 3 parked 28.19 / 1.75 / -10.98. All below the wheel alone (31.31 / 1.83 / -9.56). Deepest top 1 parked exit was the worst (-0.88 / 0.08 / -52.08).
+  - Oversold + just green adds ~4-5 pts over equal-weight sectors, but sectors still earn half the wheel and correlate ~0.5 with it. Refuted as a sleeve.
+
+### Sector signal -> cheapest P/B stock inside the ETF (2026-12-13): best sector sleeve yet, still only ties the wheel
+engine/experiments/sleeve_sector_value.py (needs engine/.cache/nport_rosters.json = .data/nport_rosters.json copied in). When a sector slot opens, buy the lowest P/B stock(s) in that ETF's latest N-PORT roster (quarter end + 60 days), P/B = Candle close x shares / total_equity as of avail_date, equity > 0. Held until the sector exit. 634 roster tickers, 553 with P/B. Candle closes = no dividends (understates value names). 10 bps, 20% mix reset daily.
+| sector rule -> what the slot buys | sleeve alone | corr | 20% mix (all / IS / OOS Sharpe) | 2022 sleeve |
+|---|---|---|---|---|
+| wheel alone | | | 31.31 / 1.83 / -9.56 (1.91 / 1.76) | |
+| lowest 20d RSI, top 3, parked -> ETF | 15.16 / 0.85 / -25.67 | 0.54 | 28.19 / 1.75 / -10.98 | -9.1 |
+| lowest 20d RSI, top 3, parked -> cheapest P/B stock | **26.61 / 1.01 / -28.83** | 0.34 | **31.08 / 1.86 / -10.56 (1.79 / 2.00)** | -4.0 |
+| lowest 20d RSI, top 3, parked -> 3 cheapest P/B | 23.92 / 1.02 / -25.94 | 0.38 | 30.35 / 1.85 / -10.07 (1.86 / 1.88) | +4.9 |
+| DD/RSI entry, top 3 -> cheapest P/B stock | 9.90 / 0.46 / -59.23 | 0.31 | 27.57 / 1.66 / -12.81 | -21.9 |
+| DD/RSI entry, top 3 -> 3 cheapest P/B | 18.34 / 0.80 / -40.21 | 0.35 | 29.22 / 1.79 / -12.02 | -7.8 |
+| deepest, top 1, red-DD exit -> 3 cheapest P/B | 26.85 / 0.85 / -63.77 | 0.37 | 31.53 / 1.75 / -13.73 | -22.6 |
+| deepest, top 1, red-DD exit -> cheapest P/B | 10.09 / 0.44 / -81.97 | 0.34 | 28.60 / 1.51 / -23.10 | -17.9 |
+- With the lowest-RSI sector rule, cheap stocks beat the ETF by 9-11 pts and cut correlation to the wheel (0.54 -> 0.34). With the other sector rules it is mixed: one cheapest stock per slot loses to the ETF (9.90 vs 11.24, 10.09 vs 18.67) with -59..-82% dd; the deepest top-1 rule hits -64..-82% (SKYD in the XLC roster looks like a bad ISIN map).
+- Best mix 31.08 / 1.86 / -10.56 = same CAGR as the wheel, Sharpe +0.03 (OOS +0.24). Below the top-3 megacap sleeve mix (34.30 / 1.94 / -10.21). Picked after seeing 6 stock variants: selection bias. Not adopted; candidate if revisited (paper trade first).
 ## Limit-order fills and the CAD view (2026-12-13)
 engine/experiments/wheel_fill.py; new wheel arg `fill` = share of the bid-ask spread won when selling and on roll buy-backs (the roll trigger still compares against the real bid). CAGR / Sharpe / max DD (2020-22, 2023+):
 - fill 0% (backtest: sell at bid, buy at ask): 31.31 / 1.83 / -9.56 (35.20, 28.53)
@@ -2170,6 +2238,16 @@ call); risk reversal lev2 15.3 / -30, margin 0.64; collar 4.1 / -2. QQQ base + p
 drops 5-15pt; the edge over QQQ shrinks to Sharpe ~0.75 vs 0.65 for the QQQ-base rows. Synthetic lev2 on T-bills
 (17.7 / -35, margin peak 81% of equity) is the cleanest outperformer; +QQQ with short puts breaches margin.
 
+### 2026-12-14: switch the best wheel between QQQ and SPY by regime (`experiments/wheel_switch.py`)
+Both wheels (wheel_ideas baseline) run in full; each day takes one curve's return by yesterday's signal, no switching
+cost (upper bound). CAGR / Sharpe / maxDD / % days in QQQ / switches, 2020-03..2026-12:
+QQQ always 28.46 / 1.54 / -13.59; SPY always 8.37 / 0.95 / -11.18; 63d QQQ-vs-SPY momentum 15.93 / 1.17 / -16.17 (57%,
+105); 126d momentum 16.39 / 1.21 / -12.82 (57%, 67); QQQ above EMA200 16.69 / 1.21 / -12.14 (69%, 43); QQQ drawdown
+< 10% 18.11 / 1.26 / -13.84 (72%, 59); QQQ 20d vol <= 1.4x SPY's 26.90 / 1.63 / -16.25 (57%, 113).
+Verdict: refuted. Every switch rule loses CAGR; the trend/drawdown rules lose ~10-12pt because the QQQ wheel earns most
+when QQQ is weak (assigned near lows, rides the rebound), exactly when they move to SPY. The vol rule's Sharpe 1.63 comes
+with -1.6 CAGR, a deeper DD and 113 switches that would cost more than the gain. Stay 100% QQQ.
+
 ### 2026-12-13: six ways to find mispriced options (`experiments/mispricing`)
 ThetaData EOD closing bid/ask 2020-01 to 2026-12; sell at bid, buy at ask (mid shown too); % of spot per trade;
 t = mean/std x sqrt(n / overlap). Delta hedges use BS delta at entry IV, daily, no stock costs.
@@ -2248,6 +2326,248 @@ The flagship beats 100% of the random draws. The stock pick alone, without accel
 | $100M | -14.0% | -0.25 | -90% | 47% | 981% |
 Capacity: fine up to about $1M. The edge erodes from $5–10M and is gone by $50M. Costs cost about 6 CAGR points even at $0.1M.
 
+### 2026-12-14: best trend indicator? TSMOM vs SMA vs Donchian vs MACD (`experiments/trend_4way.py`)
+Long/cash switch on 8 ETFs (SPY QQQ IWM EFA EEM TLT GLD DBC, Yahoo total return, inception-2026), signal on the
+close, trade next close, 5 bps/switch, cash at ^IRX. Small grid per indicator; parameter picked on pre-2021 Sharpe,
+scored 2021+ (walk-forward). Mean of 8 tickers, 2021+:
+  indicator  pre Sharpe  CAGR  Sharpe  maxDD  grid-median Sharpe  switches/yr
+  buy&hold      0.41     8%    0.47    -33%        0.47              0
+  TSMOM         0.55     7%    0.49    -23%        0.44              9.2
+  SMA           0.52     6%    0.44    -25%        0.47              9.4
+  Donchian      0.52     5%    0.38    -20%        0.47              3.5
+  MACD          0.51     5%    0.43    -24%        0.41              8.5
+- SPY 2021+: B&H 13% / 0.80 / -24%; TSMOM 189d 12% / 0.94 / -16%; 50/200 cross 11% / 0.85 / -19%;
+  Donchian 252/126 10% / 0.86 / -12%; MACD>0 10% / 0.96 / -13% (but 7 switches/yr).
+- QQQ 2021+: B&H 13% / 0.66 / -35%; TSMOM 126d 13% / 0.83 / -24%; 50/200 cross 15% / 0.82 / -23%;
+  Donchian 200/100 9% / 0.63 / -15%; MACD>0 11% / 0.80 / -20%.
+- Full history QQQ (1999+, incl. dot-com): B&H 7% / 0.41 / -83%; 50/200 cross 11% / 0.64 / -36%; TSMOM 126d 9% /
+  0.58 / -43%. MACD signal-line cross (1x/2x/4x) is the worst everywhere (QQQ Sharpe 0.21-0.33).
+- IWM, EEM, TLT: every indicator fails or hurts out of sample (choppy, mean-reverting 2021+).
+Conclusion: no clear winner; TSMOM (6-12m) and the 50/200 cross are the most robust on indices (same return as
+holding, drawdown cut by ~1/3, Sharpe +0.1-0.2), Donchian cuts drawdown most but gives up return, MACD signal-line
+cross is noise (only MACD > 0, a slow momentum proxy, works). The edge is drawdown control, not return.
+
+### 2026-12-14: rotate into sectors/commodities when their ratio to SPY trends (`experiments/trend_ratio.py`)
+Synthetic ratio = ETF / SPY (total return) for XLB XLE XLF XLI XLK XLP XLU XLV XLY QQQ IWM EFA EEM TLT USO GLD SLV
+DBC. The four indicators from `trend_4way.py` run on the ratio. (1) Switch: hold the ETF while its ratio trend is
+up, else SPY, 5 bps per leg; parameter picked on pre-2021 information ratio, scored 2021+. (2) Rotation books 2007+:
+equal-weight every ETF whose ratio trend is up (SPY when none), plus relative-strength top-N (126d ratio return,
+monthly).
+- Switch, mean of 18 ETFs, 2021+ IR vs SPY: just holding the ETF -0.11; TSMOM -0.31, SMA -0.22, Donchian -0.16,
+  MACD -0.09. The rule beats holding the ETF on only 28-44% of ETFs. Pre-2021 in-sample IR was only 0.03-0.11.
+  Only XLE and USO have positive 2021+ IR (+0.3/+0.5), and holding them outright did as well (2022 oil spike).
+- Books vs SPY (2007+ CAGR / Sharpe / maxDD; SPY 10% / 0.60 / -55%): best SMA 50/200x 11% / 0.70 / -40%, TSMOM
+  252d 10% / 0.66 / -46%, Donchian 252/126 10% / 0.65 / -39%; active return -0% to -5%/yr, IR -0.03 to -0.47 for
+  every book. 2021+: none beats SPY on CAGR except MACD 2x (14% / 1.02, IR +0.07, a one-cell fluke between 1x -0.37
+  and 4x -0.24) and TSMOM 252d (+1%/yr, IR +0.04). Fast params (63d, SMA 50, MACD 1x) lose 4-9%/yr.
+- Relative-strength top-1/3/5: 2007+ IR -0.04 to -0.12; top-1 2021+ +6%/yr but maxDD -48% (one-name bets).
+Conclusion: no edge. Sector/commodity ratios to SPY don't trend persistently enough to pay for switching; the
+only thing the books add is a slightly smaller drawdown (from holding bonds/gold/staples at times), not return.
+Slow rules (6-12m) just approach SPY; fast rules lose. Stay in SPY/QQQ for beta.
+
+## 2026-12-13 — Loss-maker filters on the flagship (`PROFIT` env: 1 | improving | runway) — all rejected
+Flagship (core + max_dil 0.30) has 37% loss-making picks; they earned MORE per pick (+6.14%/mo, n=237) than profitable ones (+2.09%, n=406).
+
+| arm | total | Sharpe | DD | H1 | H2 |
+|---|---|---|---|---|---|
+| flagship | +13,320% | 1.55 | -25.6% | +1,506% (1.66) | +736% (1.44) |
+| profitable only (TTM NI > 0) | +3,598% | 1.25 | -34.5% | +625% (1.26) | +410% (1.24) |
+| or loss shrinking YoY (improving) | +4,503% | 1.26 | -37.8% | +814% (1.32) | +403% (1.21) |
+| or cash >= 1y FCF burn (runway) | +6,685% | 1.43 | -25.0% | +884% (1.46) | +589% (1.40) |
+
+Winner profile (643 picks, in-sample): deepest TTM losses / lowest ROE best (+8.1%/mo bottom quintile vs +0.3% top; IC -0.14), smaller and less liquid better,
+conviction picks +5.0% vs +3.5%; P/E, D/E, GP/A, revenue growth no signal. The edge is distressed rebounds, so quality filters remove it.
+SPY regime: beta 1.12, corr 0.48; SPY-down months flagship -0.58% vs SPY -3.81% (beats SPY 63%); books formed in a >10% SPY drawdown +4.84%/mo.
+
+## 2026-12-13 — Per-pick stops, loss-maker conviction, SPY dependence — flagship unchanged
+**Per-pick stop-loss** (`backend/pick_stop_score.py`, daily closes, exit at the close, cash until rebalance): all worse. No stop +12,917% Sh 1.54 DD -32.2%;
+fixed -10% +4,599% Sh 1.24; -15% +7,013% Sh 1.34; -20% +11,305% Sh 1.49 DD -30.3% (best); -25% +10,517% Sh 1.46; -30% +9,953% Sh 1.43; trailing -20% +9,272% Sh 1.42; trailing -25% +10,354% Sh 1.45.
+**Conviction on loss-makers** (`CONV_SIG`/`CONV_W` env): loss 2x +8,525% Sh 1.30 DD -40.4% (H2 Sh 1.09); loss 4x +9,932% Sh 1.23 DD -47.3%;
+A/D or loss 2x +10,232% Sh 1.35 DD -37.0% — vs flagship +13,320% Sh 1.55 DD -25.6%. Overweighting loss-makers adds drawdown, not return; the per-pick in-sample edge does not survive as a weight.
+**SPY dependence**: beta 1.12, R^2 0.23, alpha +3.22%/mo; SPY-hedged +2,993% Sh 1.25 (halves +603% / +340%). Alpha similar in SPY rally / flat / bear regimes (+3.1 / +4.5 / +3.1%/mo).
+Concentration: 2020 (+339%) and 2025 (+255%) give ~15x of the 134x; without them ~+760% over 10 years. Weak years 2018 -15%, 2021 +16%, 2023 +4%.
+
+## 2026-12-13 — Flagship robustness: IWM alpha, weak-year regime, best-month dependence (`backend/flagship_regime_check.py`)
+122 months, 2016-08 to 2026-11, flagship trace (core + max_dil 0.30).
+- **vs IWM:** beta 0.81, R² 0.22, alpha +3.85%/mo. IWM-hedged +6,346%, Sharpe 1.48, halves +862% / +570%. vs SPY: hedged +2,993%, Sh 1.25. vs SPY+IWM: betas 0.68/0.38, alpha +3.41%/mo, hedged +3,807%, Sh 1.34. Small-cap beta does not explain the edge.
+- **Weak years (2018 -15%, 2021 +16%, 2023 +4%):** no shared regime trait. Rank IC of formation features with next month: sector turnover +0.01, top accel -0.09, picks -0.05, GLD 3m +0.14 (best), HYG-IEF -0.06, TLT 3m +0.04, IWM 3m +0.05, IWM-SPY 3m +0.11. Even the worst tercile of every feature earns ≥ +1.5%/mo (GLD low tercile +2.7%/mo), so a cash switch only gives up return. No regime switch built. UUP is not in candles, so GLD stands in for the dollar.
+- **Best-month dependence:** total / CAGR / Sharpe
+  - all months: +13,320% / 61.9% / 1.55
+  - minus top 1: +9,187% / 56.7% / 1.54
+  - minus top 3: +5,084% / 48.9% / 1.47
+  - minus top 5: +3,051% / 42.5% / 1.39
+  - minus top 10: +1,123% / 30.8% / 1.17
+  - Same cut on the indexes: SPY minus top 5 +131%, minus top 10 +62%; IWM minus top 5 +26%, minus top 10 -25%.
+  - Top months: 2020-03 +45%, 2025-04 +34%, 2020-06 +34%, 2021-01 +30%, 2025-08 +27%.
+- **Verdict:** the edge is broad, not a 2020/2025 artifact. The flagship stays unchanged.
+
+## 2026-12-13 — What the 10 best flagship months share
+Months below are labelled by formation date: "2020-03" was held through April 2020.
+- **One stock carries most months:**
+  - HL +45%, the only pick in 2020-04
+  - NXT +40% (2025-05)
+  - BBBY +166% (2020-07)
+  - INSM +151% (2017-09)
+  - PNFP +25% (2016-11)
+  - MVST +172% (2024-12, the only winner of 6 picks)
+- **Few names:** 4 of the 10 months held 1–3 picks.
+- **Risk-on rebounds:** SPY was up in 9 of 10. Six of them came right after a crash or a shock: Apr–Jul 2020, May 2025 after the tariff selloff, Nov 2016 after the election, plus the Feb 2021 and Sep 2025 speculative rallies.
+- **Pick profile, top-10 months vs all months:**
+  - loss-makers 55% vs 37%
+  - median cap $1.2B vs $1.9B
+  - median dollar volume $21M vs $29M
+  - A/D conviction 4% vs 7%
+  - Sectors: gold, rare earth, biotech, meme e-commerce, lithium/hydrogen.
+- **Read:** the flagship is a convex bet on speculative small caps that pays out in rebounds. That fits the earlier finding that loss-makers drive returns, and it explains why the profitability filters hurt.
+
+## 2026-12-13 — Can risk appetite predict the flagship's next month? (`backend/risk_appetite_check.py`)
+122 months. IC = rank correlation of a signal at formation with the flagship's next month. No VIX candles, so SPY 21-day realised vol stands in.
+- **Single signals are weak (|IC| ≤ 0.12) and most flip sign between halves:** SPY/IWM drawdown, vol, credit, breadth, BTC.
+- **Consistent in both halves, but small:**
+  - XBI vs SPY 3m: +0.11 (H1 +0.11, H2 +0.10)
+  - IWM vs SPLV 3m: +0.10
+  - RSP vs SPY 3m: +0.05
+- **Best: the "rebound" flag** (IWM ≥10% below its 12m high and up last month). IC +0.16 (H1 +0.17, H2 +0.19). Next month +9.5% when on (14 months) vs +3.9% otherwise.
+  - On-months: 2018-11 -11%, 2019-01, 2020-04 through 2020-07, six months of 2022, 2025-05/06.
+- **Exposure tilts don't raise Sharpe; the extra total comes from leverage:**
+  - rebound 10% ×1.5: +22,253%, Sharpe 1.55, the same as 1×
+  - drawdown threshold plateau 5/10/15/20%: Sharpe 1.53 / 1.55 / 1.57 / 1.56
+  - expanding-tercile tilts: credit_1m best at Sharpe 1.61–1.62, IWM-SPLV 1.59–1.60, rest 1.35–1.53
+  - Margin cost and drawdown are not modelled.
+- **Verdict:** the rebound regime is real and stable, but it predicts bigger and riskier months, not better risk-adjusted ones. Nothing deployed; the flagship stays 1×.
+
+## 2026-12-13 — Our DD score + RSI(14)/SMA14 on the flagship (`engine/experiments/dd_rsi_flagship.py`)
+DD = `indicators.independent().isortino` vs SPY; green means > 0.
+- **Market timing (signal on IWM/SPY/QQQ at formation):**
+  - Only IWM RSI > SMA14 holds in both halves: next month +6.2% vs +3.0% (59 months on); halves on minus off +4.2% / +2.5%.
+  - IWM green DD + RSI > SMA14: +6.6% vs +3.7%.
+  - SPY and QQQ DD/RSI flip sign between halves.
+- **Exposure tilts don't raise Sharpe:** IWM RSI 1.5× when on: Sh 1.50, DD -35%; 0.5× when off: Sh 1.45.
+- **Cash outside the special months (user idea) is much worse.** The skipped months still average +3–4%.
+
+  | Rule | Months on | Total | Sharpe |
+  |---|---|---|---|
+  | rebound 10% | 14 | +231% | 0.75 |
+  | rebound 5% | 28 | +434% | 0.89 |
+  | IWM RSI > SMA14 | 59 | +2,332% | 1.18 |
+  | IWM green DD + RSI | 36 | +706% | 0.93 |
+  | IWM RSI or rebound | 62 | +2,750% | 1.22 |
+
+- **Per pick (642 picks):**
+  - Own DD / RSI ICs are about 0.
+  - Green DD has a higher mean (+4.2% vs +2.8%, both halves) but the same median.
+  - RSI < 30 at formation: n 20, -7.2% vs +3.9%, both halves.
+  - RSI > 70: n 39, -1.1% vs +3.9%, both halves.
+- **Pick-filter what-if from the trace** (gross; dropped weight goes to the rest of the book; no replacement pick):
+
+  | Filter | Total | Sharpe | Halves | DD |
+  |---|---|---|---|---|
+  | all picks | +13,454% | 1.56 | | |
+  | skip RSI > 70 | +18,522% | 1.65 | +1,598% / +997% | -25% |
+  | skip RSI < 30 or > 70 | +21,232% | 1.67 | +1,720% / +1,072% | -29% |
+  | skip red DD + RSI < SMA14 | +9,767% | 1.35 | | |
+
+  Candidate: an RSI-extremes skip, still to be checked in an engine rerun with replacement picks (n is small: 59 picks).
+
+## 2026-12-13 — RSI(14) skip band in the flagship engine (`RSI_SKIP=lo,hi`, off by default)
+- **Rule:** at formation, a candidate with RSI(14) on daily closes below lo or above hi is skipped, and the next-cheapest name in the sector takes its place. Full engine reruns, net of costs.
+- **Results:**
+
+  | Arm | Total | Sharpe | DD | H1 (Sh) | H2 (Sh) |
+  |---|---|---|---|---|---|
+  | base | +13,320% | 1.55 | -25.6% | +1,506% (1.66) | +736% (1.44) |
+  | 30–70 | +21,136% | 1.67 | -26.4% | +1,696% (1.69) | +1,082% (1.63) |
+  | 0–70 | +20,507% | 1.68 | -25.4% | +1,639% (1.71) | +1,085% (1.65) |
+  | 30–100 | +13,794% | 1.54 | | | |
+  | 25–75 | +13,480% | 1.55 | | | |
+  | 35–65 | +9,462% | 1.47 | | | |
+
+- **Upper-threshold plateau (lo = 0):** 65: +10,527% / 1.50 · 68: +10,903% / 1.53 · 70: +20,507% / 1.68 · 72: +18,112% / 1.66 · 75: +13,551% / 1.56 · 80: +14,232% / 1.57.
+- **Why 68 falls off a cliff:** it also skips two lottery winners with RSI 68–70, MVST (2024-12 base +17.8% → arm -13.1%) and BBBY (2020-07 +33.8% → +13.9%).
+- **The 70 gain is broad:** 37 months differ, 25 of them better, 1.54× base. Without its 3 best swap months it is still 1.32×.
+- **Verdict:** the effect is all on the overbought side; skipping oversold names adds nothing. It peaks at 70–72 and is fragile below 70, because a tighter band starts cutting the right-tail winners the strategy lives on. Candidate: RSI_SKIP=0,70 (or 0,72). Not deployed; the flagship switch is the user's decision.
+
+## 2026-12-13 — ADOPTED: flagship skips RSI(14) > 70 at formation
+Flagship (`CONFIG=flagship`, LIVE_PICK) = core + max_dil 0.30 + rsi_band (0, 70). Pre-RSI book kept as `CONFIG=flagship_nrsi`.
+Rebuilt trace: **+20,507%, Sharpe 1.68, DD -25.4%, 122 months** (was +13,320% / 1.55). Halves Sharpe 1.71 / 1.65.
+Fragile below 70 (65: 1.50, 68: 1.53, drops BBBY 2020-07 and MVST 2024-12); 72–80 all ≥ base.
+December book (formed 2026-11-30) unchanged: SPIR, DQ, SEDG, ATO, AMZN, MNST. Reconcile live == backtest ✓.
+Preliminary 2026-12-31 book (mid-month data, will change): MHK, AVAV, VSNT, CPA, ATO, MSEX.
+
+## 2026-12-13 — Does the flagship (RSI>70 skip) underperform in SPY downtrends? No.
+122 months. Same month (beta, not tradable): SPY down months (38) flagship +0.1% vs SPY -3.8%, beats SPY 24/38; SPY down >3% (19) -2.8% vs -6.1%.
+Downtrend known at formation, flagship next month (on vs off): SPY<SMA200 (19) +10.7% vs +3.9%; SPY 3m<0 (30) +7.2% vs +4.2%;
+SPY<SMA50 (32) +5.8% vs +4.6%; SPY 1m<0 (38) +4.9% vs +4.9%; SPY >=10% off high (14) +7.0% vs +4.7%. Downtrends = rebound months (best ones).
+Cash when on: all worse (SMA200 Sharpe 1.31, 3m<0 1.38). Half when on: SMA50 Sharpe 1.75 DD -18% total +9,939%; 1m<0 1.74; vs base 1.68 / -25% / +20,507%.
+Only de-risking (cuts vol in months that earn as much), not an edge. No change.
+
+## 2026-12-13 — Exposure overlays on the flagship (monthly net, margin 6%/yr above 1x)
+Base +20,507% / Sharpe 1.68 / DD -25%. Half when SPY<SMA50: 1.75 / -18% / +9,939%. Half <SMA50 else 1.25x: 1.71 / -23% / +20,607%.
+Flagship vol targeting (6m/12m) and own-DD brake/add: none beat base Sharpe (own-DD add 1.65, DD -29%).
+Best: **half only when SPY < SMA50 but >= SMA200** (pullback in an uptrend; below SMA200 = rebound months, keep full): Sharpe 1.76, DD -18%, +18,890%, 16 months half.
+Grid fast 20–100 × slow 150/200/250: Sharpe 1.60–1.77; slow 200 best, 150/250 ≈ base (1.65–1.70). Half months earn +2.0% vs +5.4% (H1 +5.0%, H2 -0.7%).
+Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-SMA sensitive. Not adopted; offered to user.
+- Longer history (2026-12-13, backend/fetch_monthly_history.py -> .data/monthly_px.json): EODHD monthly bars from 2003 for
+  6,937 scan names (incl. delisted) + ETFs, ~14k API calls. Market cap now uses split-only close (raw close / later splits),
+  not the dividend-adjusted Candle close that pushed old P/E down. ETF returns use total-return adjusted_close.
+  Backtest now covers 2010-04..2026-12 (192 months, was 95). Deployed rule, 6m hold: -0.9%/yr t -0.21 (was +6.3% t 1.12).
+  VALIDATE: placebo p 0.29 (was 0.023), leave-one-out -2.8..+1.9%, factor alpha +4.5% t 1.01 (small +0.25, materials +0.26),
+  25bp costs -1.8%, block bootstrap -8.3..+7.5%, P(<=0) 0.51. 2019-26 alone on the new data +3.7% t 0.60. Grid: 0/54 t>2.
+  New current bottom: REM only (was XRT, WOOD, MSOS).
+  VERDICT: refuted. The 2019-26 result was sample luck plus the price-adjustment bias; it did not show up in 2010-18.
+  Don't trade the sector cheap+bottom rule; keep the scan as a watch list only.
+- Near all-time low (2026-12-13, backend/near_atl_study.py): month-end total-return close within 10% of its running all-time
+  low (no lookahead, >= 36 months history), 2003-2026. SECTOR/theme ETFs (131, cash/bond funds dropped): 339 signal months,
+  108 episodes; next 12m +28.8% mean, +26.2% median, 76% up, +5.3% vs SPY (3m +1.0, 6m +1.1). Mostly 2009/2020 crash rebounds;
+  outside SPY bear markets +25.1%, +5.8% vs SPY. But a monthly book holding near-low ETFs the next month: -8.0%/yr vs the
+  equal-weight group, t -1.09: they keep falling first. Winners EPOL, VNM, JETS, EIDO; losers COPX, AMLP. Closed ETFs are
+  missing (survivorship favors the rebound). COMMODITY ETFs (20): 664 signal months, 12m -1.9% mean, -6.4% median, 36% up,
+  -16.6% vs SPY; book -8.2%/yr. Roll decay (contango) makes UNG, WEAT, CORN, CANE, URA, PPLT keep making new lows.
+  VERDICT: near-ATL is no buy signal. Sectors: weak bounce only after crashes, not significant. Commodity ETFs: avoid.
+- Near-low + our timing (2026-12-13, backend/near_atl_timing.py, daily EODHD 2002-2026, fill next close, 63-session re-entry
+  gap). 12m return minus SPY (t over distinct signal months) / exit on red DD + RSI x down its SMA14 (per trade vs SPY):
+  SECTORS (115 ETFs): near low any day +2.6% t 0.5 / +0.6%; + green DD +5.7% t 0.9 / -0.4%; + RSI x up SMA14 +3.1% t 0.6 /
+  -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
+  WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
+  VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
+RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
+close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
+universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
+name with candles. Returns demeaned against a daily-rebalanced EW index that runs hot, so an every-10th-day control
+on the same filters is the baseline: control RSI14 bull 1w -0.21 / 1mo -0.91 / 6mo -6.26%, bear -0.16 / -1.40 / -9.70%.
+Minus control (pp): bullish div RSI14 bull -0.11 / -0.07 / -1.05, bear +0.08 / +0.82 / -0.08; bearish div RSI14 bull
++0.08 / +0.04 / +0.88 (stocks do better after it), bear -0.36 / -0.20 / +0.05; RSI10 same picture. Old proxy bulldiv
+(20d low, RSI above 10 days ago) bear 1w +0.66 pp, 1mo +1.04 pp, 6mo -0.31: the only bounce, small and short. RSI
+divergence has no edge as a long, short, or avoid signal in either regime.
+### Final wheel changed by QQQ RSI(14) overbought / oversold (2026-12-13): at most +1 pt, mostly in-sample
+engine/experiments/wheel_rsi.py. RSI(14) on QQQ adj close: < 30 on 1.3% of days, < 40 12.0%, > 60 36.6%, > 70 9.2%. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| put delta 0.10 when RSI > 70 | 32.44 / 1.89 / -9.70 | 35.18 / 2.01 / -8.64 | 29.73 / 1.76 / -9.70 |
+| no new put when RSI > 70 | 32.41 / 1.88 / -9.73 | 35.08 / 2.01 / -8.64 | 29.79 / 1.76 / -9.73 |
+| put delta 0.10 when RSI > 60 | 32.12 / 1.89 / -9.35 | 34.26 / 1.97 / -8.64 | 30.15 / 1.81 / -9.35 |
+| no new put when RSI > 60 | 29.34 / 1.71 / -11.19 | 32.34 / 1.87 / -8.64 | 26.30 / 1.55 / -11.19 |
+| put delta 0.30 when RSI < 40 | 29.93 / 1.66 / -12.39 | 31.31 / 1.69 / -9.14 | 28.91 / 1.65 / -12.39 |
+| put delta 0.30 < 40, 0.10 > 60 | 30.39 / 1.71 / -12.09 | 32.59 / 1.75 / -8.71 | 28.35 / 1.71 / -12.09 |
+| puts on 1.5x cash when RSI < 40 | 40.02 / 1.72 / -14.22 | 40.81 / 1.80 / -10.95 | 39.87 / 1.65 / -14.22 |
+- Unchanged (identical to the wheel): put delta 0.30 / 1.5x cash at RSI < 30 (too rare when a put is due), call delta 0.30 at RSI > 60 or > 70 (shares rarely held when overbought).
+- Overbought -> smaller put: +0.8..1.1 pt CAGR, nearly all in-sample; OOS +0.07..+0.49. Oversold -> bigger put hurts (buys falling knives). 1.5x size when RSI < 40 = more size, lower Sharpe (same as the margin result).
+- Most robust: put delta 0.10 when RSI > 60 (better in both halves, dd -9.35). Small; candidate only, not adopted.
+
+### Final wheel settings on TQQQ vs QQQ on margin (2026-12-13): TQQQ refuted again
+engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the final wheel: down+intra calls, 0.20d 7DTE puts, 0.50 calls, earnings skip). Columns all | IS <=2023 | OOS 2024+.
+| | all | IS | OOS | 2022 |
+|---|---|---|---|---|
+| QQQ final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 | +26.6 |
+| TQQQ | 27.88 / 0.75 / -52.29 | 3.54 / 0.33 / -52.29 | 68.97 / 1.33 / -43.97 | -32.0 |
+| TQQQ, put delta 0.10 | 30.82 / 0.85 / -45.40 | 22.48 / 0.70 / -45.40 | 42.60 / 1.03 / -30.68 | +45.9 |
+| QQQ on 1.5x margin | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 | +41.7 |
+| QQQ on 2x margin | 62.44 / 1.75 / -21.81 | 68.09 / 1.86 / -17.85 | 57.10 / 1.64 / -21.81 | +58.0 |
+| QQQ buy-hold | 17.40 / 0.76 / -35.62 | | | -33.1 |
+| TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
+- TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2024-26 bull only (2025 +85%, 2026 +99%).
+- If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
 ## Live runner for the final wheel: engine/live/wheel_live.py (2026-12-13)
 
 A standalone script (no engine imports) runs the final QQQ wheel against IB Gateway once a day near the close and drafts the day's orders. It reads the account (USD cash plus SGOV, QQQ shares, short QQQ options), takes three years of adjusted daily bars for QQQ and SPY from IBKR, and recomputes down+intra (adjusted close under EMA50, residual DD score vs SPY below zero, close under open) on the last completed bar, as the backtest signals at the close and fills at the next one. The earnings block comes from the EODHD earnings calendar (AAPL/MSFT/NVDA/AMZN/META/GOOGL reporting within 10 days). Contracts are picked as the backtest's pick(): the expiry closest to 7 days (within 3.5), IBKR model delta nearest 0.20 (put) or 0.50 (call), spread at most 10% of mid + 0.05. Puts are sized on cash // (strike x 100), calls on all shares. +roll buys back a put whose stock closed below its level at the sale while the put's ask is under the premium (avgCost), then sells a new put; a short expiring out of the money today is replaced at once (exp_same). The spot at each put's sale is kept in wheel_state.json in the working folder.
