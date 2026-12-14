@@ -2120,3 +2120,13 @@ call); risk reversal lev2 15.3 / -30, margin 0.64; collar 4.1 / -2. QQQ base + p
 0.76 / -51, 10% 29.3 / 0.78 / -64; 2y 5% 19.6 / 0.72 / -46, 10% 25.4 / 0.75 / -57. Verdict: without 2020 every CAGR
 drops 5-15pt; the edge over QQQ shrinks to Sharpe ~0.75 vs 0.65 for the QQQ-base rows. Synthetic lev2 on T-bills
 (17.7 / -35, margin peak 81% of equity) is the cleanest outperformer; +QQQ with short puts breaches margin.
+
+### 2026-12-14: switch the best wheel between QQQ and SPY by regime (`experiments/wheel_switch.py`)
+Both wheels (wheel_ideas baseline) run in full; each day takes one curve's return by yesterday's signal, no switching
+cost (upper bound). CAGR / Sharpe / maxDD / % days in QQQ / switches, 2020-03..2026-12:
+QQQ always 28.46 / 1.54 / -13.59; SPY always 8.37 / 0.95 / -11.18; 63d QQQ-vs-SPY momentum 15.93 / 1.17 / -16.17 (57%,
+105); 126d momentum 16.39 / 1.21 / -12.82 (57%, 67); QQQ above EMA200 16.69 / 1.21 / -12.14 (69%, 43); QQQ drawdown
+< 10% 18.11 / 1.26 / -13.84 (72%, 59); QQQ 20d vol <= 1.4x SPY's 26.90 / 1.63 / -16.25 (57%, 113).
+Verdict: refuted. Every switch rule loses CAGR; the trend/drawdown rules lose ~10-12pt because the QQQ wheel earns most
+when QQQ is weak (assigned near lows, rides the rebound), exactly when they move to SPY. The vol rule's Sharpe 1.63 comes
+with -1.6 CAGR, a deeper DD and 113 switches that would cost more than the gain. Stay 100% QQQ.
