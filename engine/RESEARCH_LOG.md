@@ -2993,3 +2993,16 @@ engine/experiments/div_runup.py. 36 payers held close E-11 -> close before ex, e
 | equal weight same 36 (control) | 16.71 / 0.91 / -27.69 | 16.59 / 0.80 / -27.69 | 16.83 / 1.22 / -16.30 |
 | 20% run-up + 80% wheel | 29.51 / 1.77 / -10.39 | 31.71 / 1.80 / -9.57 | 27.28 / 1.77 / -10.39 |
 - Excess over the control ~+4 pt/yr, IR 0.64 all, 0.89 IS, 0.38 OOS (fading). Corr 0.53 to the wheel: lowers CAGR and Sharpe in the mix. Not adopted.
+
+### Laddered wheel / start-date sensitivity (2026-12-14): no ladder benefit; Sharpe 1.83 is near the lucky end
+engine/experiments/wheel_ladder.py, $10M (rounding-free), 5 tranches whose first put waits 0..4 sessions.
+| tranche / ladder | all | IS | OOS |
+|---|---|---|---|
+| start +0 | 32.37 / 1.82 / -10.09 | 34.36 / 1.89 / -9.68 | 30.63 / 1.75 / -10.09 |
+| start +1 | 30.18 / 1.58 / -17.63 | 30.47 / 1.50 / -17.63 | 30.61 / 1.75 / -10.09 |
+| start +2 | 31.03 / 1.64 / -13.84 | 31.99 / 1.60 / -13.84 | 30.59 / 1.75 / -10.08 |
+| start +3 | 30.81 / 1.63 / -15.12 | 31.62 / 1.58 / -15.12 | 30.56 / 1.75 / -10.07 |
+| start +4 | 33.05 / 1.85 / -10.10 | 35.57 / 1.95 / -9.70 | 30.64 / 1.75 / -10.10 |
+| ladder of 5 | 31.52 / 1.72 / -11.40 | 32.84 / 1.72 / -11.40 | 30.61 / 1.75 / -10.09 |
+- Tranches lock onto the same expiry cycle (identical OOS): a ladder does not diversify; laddering would need different expiry weekdays forced.
+- Robustness warning: 2020-23 path depends on the start day. Median tranche 31.0 / 1.64 / -15.1; quote ~31 / 1.65-1.75 / -11..-17 as the honest range, not 1.83 / -9.6.
