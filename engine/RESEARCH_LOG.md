@@ -2818,6 +2818,17 @@ T-bill rate + borrow. No margin calls modelled. Yearly returns are 2020 (from Ma
 - Needs a margin account: a registered (TFSA / RRSP) account cannot do it. At 1.30x an assignment leaves 1.3x equity
   in QQQ and -0.3x cash, well inside Reg-T. A gap through the strikes in that state loses 1.3x the move.
 
+### 2026-12-14: same ratio study, signals on the raw price ratio (`RAW=1 experiments/trend_ratio.py`)
+Signals from split-adjusted closes without dividends (the XLE/SPY line a chart shows); P&L still total return.
+Default (dividend-adjusted ratio) numbers above reproduce unchanged.
+- Switch, mean 2021+ IR vs SPY: hold -0.11; TSMOM -0.27 (was -0.31), SMA -0.22, Donchian -0.16, MACD -0.16 (was
+  -0.09). Rule beats holding the ETF on 39/28/56/33% of ETFs (TSMOM/SMA/Donchian/MACD).
+- Books 2007+ (SPY 10% / 0.60 / -55%): SMA 50/200x 11% / 0.71 / -40% IR -0.02, SMA 250 11% / 0.73 / -39%,
+  TSMOM 189-252d 10% / 0.70 / -43%; 2021+ best SMA 50/200x 13% / 0.86 IR +0.05, TSMOM 252d IR +0.01, Donchian
+  20/10 IR +0.03, RS top-1 15% / 0.56 / -48% IR +0.21. Every 2007+ IR still <= 0.
+Conclusion: raw vs adjusted ratio changes IRs by a few hundredths; conclusion unchanged, no edge. Slow books keep
+SPY's return with a ~15-point smaller drawdown.
+
 ## UUUU vs uranium pairs trade (2026-12-14): no edge
 
 `engine/experiments/uuuu_uranium_pair.py`. Is UUUU (Energy Fuels) arbitrageable against uranium? There is no hard
@@ -2881,6 +2892,14 @@ weaker 2010+ (7.7 vs 5.1, 10.8 vs 6.6); the one effect that persists, but every 
 Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlation 1999-2012 vs 2013+ -0.14.
 Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
 -4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
+- Buy-back rule after a crash (2026-12-14, backend/buyback_rule_study.py, on UUUU's "when can I buy back in"): setup close
+  >= 50% below its 252-session high; 12 uranium/rare-earth names + ETFs, EODHD daily 2007-2026, one trade per 63 sessions.
+  12m mean / median / share up, all names: any setup day +31% / -1% / 44% (n 216); early (green DD + RSI x up SMA14, 3d)
+  +31% / -2% / 44% (n 101); safe50 (+ close > SMA50) +7% / -14% / 40%; safeW (+ weekly DD green) +10% / -10% / 44%.
+  Avg deepest drop in the 6 months after entry -28..-34% for every rule. Parked exit (red DD + RSI x down) wins 29-32%.
+  UUUU alone (since 2007): early n 22, 12m median -21%, 9/21 up, parked exit -1% avg, 3/22 wins; any day 12m median -20%.
+  Means are carried by a few rebounds (2010, 2020). VERDICT: DD/RSI timing adds nothing after a crash; confirmation entries
+  are worse. Don't use it to time buy-backs in uranium/rare-earth names.
 ## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
 TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
 flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`

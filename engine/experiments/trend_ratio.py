@@ -11,6 +11,7 @@ run on the ratio; signal on the close, trade next close.
 Run in the backend container:
   deck-stack exec backend -- python -u engine/experiments/trend_ratio.py
 """
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -35,7 +36,11 @@ def ir(a):
 
 
 if __name__ == "__main__":
-    px = yf.download(["SPY"] + ETFS, start="1993-01-01", progress=False, auto_adjust=True)["Close"].ffill(limit=5)
+    raw = yf.download(["SPY"] + ETFS, start="1993-01-01", progress=False, auto_adjust=False)
+    px = raw["Adj Close"].ffill(limit=5)
+    # RAW=1: signals on the split-adjusted price ratio without dividends (what a TradingView XLE/SPY chart shows);
+    # P&L always uses total return
+    spx = raw["Close"].ffill(limit=5) if os.environ.get("RAW") == "1" else px
     r = px.pct_change()
     rs = r["SPY"]
 
@@ -44,7 +49,7 @@ if __name__ == "__main__":
     sigs = {}
     for tk in ETFS:
         c = px[tk].dropna()
-        ratio = c / px["SPY"].reindex(c.index)
+        ratio = spx[tk].reindex(c.index) / spx["SPY"].reindex(c.index)
         warm = ratio.index[260]
         re, rsp = r[tk].reindex(c.index), rs.reindex(c.index)
         for per, sl in (("pre", slice(warm, "2020-12-31")), ("post", slice(SPLIT, None))):
@@ -99,7 +104,7 @@ if __name__ == "__main__":
         for p in grid:
             on = pd.DataFrame({tk: sigs[(tk, ind, p)] for tk in ETFS}).reindex(re_all.index).fillna(0)
             book(on.div(on.sum(axis=1).replace(0, np.nan), axis=0), ind, p)
-    ratio_mom = (px[ETFS].div(px["SPY"], axis=0)).pct_change(126)
+    ratio_mom = (spx[ETFS].div(spx["SPY"], axis=0)).pct_change(126)
     month_end = ratio_mom.groupby(ratio_mom.index.to_period("M")).tail(1).index
     for k in (1, 3, 5):
         rank = ratio_mom.loc[month_end].rank(axis=1, ascending=False)
