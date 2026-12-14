@@ -3449,3 +3449,10 @@ Top / bottom 20% by expanding past quantiles; all years cagr / sharpe / max dd, 
 - Call delta (default 0.50): after day < -1% -> 0.30 27.73 / 1.53 / -14.48, -> 0.70 28.34 / 1.74; 5d < -3% -> 0.70 28.51
   / 1.74; after up days nothing changes (calls are only sold on down+intra days).
 Best rows gain 0.04-0.5 CAGR, noise; lower delta in high vol always costs a lot. Keep fixed 0.20 / 0.50.
+
+### 2026-12-14: the final wheel on TLT (`engine/experiments/wheel_tlt.py`)
+Same rules on TLT (no earnings skip), 2020-03..2026-12, all | OOS 2024+, cagr / sharpe / max dd: TLT wheel put 0.20 1.46
+/ 0.22 / -15.26 | 2.43 / 0.40; put 0.30 -2.62 / -0.24 / -31.78; TLT buy and hold -8.93 / -0.49 / -55.06; QQQ final
+31.31 / 1.83 / -9.56. Daily-return correlation with the QQQ wheel 0.05. Mixes: 50/50 15.85 / 1.69 / -5.97, 80/20 25.00
+/ 1.83 / -7.96: same Sharpe as QQQ alone, so the TLT sleeve only acts like holding less QQQ wheel (cash would do the
+same). TLT's 2020-23 bond crash makes the sample hostile, but the premium is too thin anyway. No TLT wheel.
