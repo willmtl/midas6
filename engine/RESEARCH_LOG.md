@@ -3393,3 +3393,13 @@ OOS 2024+: any expiry (final) 31.27 / 1.83 | 28.55 / 1.87 | 29.64 / 1.76; Mon 15
 | 18.58. (Tue/Thu had no expiries before late 2022; read 2023+.) Every fixed expiry weekday loses 7-16 CAGR in 2023+,
 the Friday weekly included despite its tighter spread. Same pattern as the DTE grid: the exact 7-day cycle wins and
 small changes to it cost a lot, so part of it is path luck. Keep "the expiry nearest 7 days, tighter spread on ties".
+
+### 2026-12-14: put delta or margin only after a down day/week (`engine/experiments/wheel_drop_lev.py`)
+All years cagr / sharpe / max dd. Base 31.31 / 1.83 / -9.56; constant lev 1.25 39.09 / 1.79 / -12.95, lev 1.5 46.99 /
+1.77 / -16.05. Delta after a down day: best day < -1% -> 0.25 32.01 / 1.83 / -9.90 (OOS 2024+ 30.38 vs 29.66), 0.30
+32.28 / 1.81 / -10.11; 0.35 always hurts (DD -15%); 5-day-drop triggers lose (5d < -3% -> 0.25: 28.93 / 1.69). Margin only
+after a down day: day < -1% lev 1.5 34.23 / 1.85 / -11.38, lev 2.0 37.15 / 1.88 / -14.16 (OOS 39.65 / 1.80 vs constant
+1.25 36.64 / 1.71); day < -0.5% lev 2.0 43.59 / 1.58 / -19.16; 5d < -3% lev 1.5 38.13 / 1.69 / -14.66; day < -2% does
+nothing. At matched drawdown constant leverage earns as much or more (interpolating base/1.25: DD -11.4 ~ 35.5%, DD -14.2
+~ 42%, vs 34.2 / 37.2 conditional). Sharpe gains are 0.02-0.05, noise. Conclusion: neither drop-conditioned delta nor
+drop-conditioned margin beats fixed 0.20 / fixed sizing; leverage is a risk dial, not timed (same as margin-timing study).
