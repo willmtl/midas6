@@ -1959,6 +1959,49 @@ engine/experiments/sleeve_nonqqq.py. Mix reset daily (shortcut). Columns: mix al
 - Correlation is low as hoped (-0.20..0.14), but the wheel's daily returns already behave well (2022 +26.6), so diversifying barely helps: Sharpe goes from 1.83 to 1.93 at best, drawdown from -9.6 to -7.2 at best, and every sleeve earns far less than the wheel's 31%, so CAGR falls 3-13 pts.
 - The top-3 stock sleeve (34.30 / 1.94 / -10.21) has the same Sharpe as the best non-QQQ mix but adds CAGR instead of cutting it.
 - Conclusion: no sleeve is worth it. Stay 100% QQQ wheel; the only use is GLD trend 20% if lower drawdown matters more than ~4 pts CAGR.
+## Poor man's covered call, v2: trend filter, 2-year LEAPS, bigger sleeve (2026-12-13)
+Same PMCC sleeve as above (engine/experiments/pmcc.py v2). Trend = hold the LEAPS only while QQQ closes above its 200d SMA (sell at the bid and buy back the short call when it drops below). 2y = 0.90-delta LEAPS nearest 730 DTE, rolled at 180 days left. CAGR / Sharpe / max DD (2020-22, 2023+), sleeve alone then wheel + 10.7% sleeve; final wheel 31.31 / 1.83 / -9.56:
+- trend, 0.80 LEAPS / 0.30 weekly: sleeve 19.82 / 0.61 / -50.23; wheel + sleeve 30.79 / 1.65 / -13.95
+- 2y 0.90 roll at 180 / 0.30 weekly: sleeve 29.70 / 0.78 / -62.17; wheel + sleeve 31.54 / 1.69 / -14.91 (34.02, 29.79)
+- trend + 2y / 0.30 weekly: sleeve 6.04 / 0.36 / -33.78; wheel + sleeve 30.15 / 1.78 / -9.81
+- trend + 2y, no short calls: sleeve 15.14 / 0.59 / -37.69; wheel + sleeve 30.56 / 1.78 / -10.63
+- 10.7% QQQ shares: wheel + sleeve 30.60 / 1.74 / -10.65
+29% sleeve (enough for ~1x delta), wheel + sleeve:
+- PMCC 0.80 / 0.30 weekly: 31.82 / 0.96 / -39.47 (sleeve 33.21 / 0.74 / -73.62)
+- trend + 2y: 26.64 / 1.57 / -15.32 (sleeve 5.62 / 0.33 / -51.37)
+- QQQ shares: 28.09 / 1.57 / -13.94
+Refuted: the best gain is +0.23 pt CAGR (2y LEAPS) for 5 pt more drawdown; the trend filter cuts drawdown but loses more return than it saves (whipsaws sell LEAPS at the bid). The leftover cash stays in cash; final wheel unchanged.
+
+## Leftover cash: IWM wheel, QQQ/SPY put credit spreads, cash yield (2026-12-13)
+Final wheel on $208,623 minus a 10.7% sleeve, plus the sleeve (engine/experiments/leftover.py). Spreads: weekly 7-day 0.20-delta put sold, the same-expiry put ~w below bought, contracts = sleeve cash // (width x 100), on the wheel's put days, marked and settled at intrinsic. SPY stands in for XSP (no XSP chains cached). CAGR / Sharpe / max DD (2020-22, 2023+):
+- final wheel, cash at T-bills: 31.31 / 1.83 / -9.56 (35.20, 28.53)
+- IWM wheel: sleeve 9.21 / 0.86 / -16.99; wheel + sleeve 30.21 / 1.82 / -9.89
+- QQQ spread 3%: sleeve -37.94 / 0.49 / -99.42; wheel + 29.36 / 1.36 / -27.10
+- QQQ spread 5%: sleeve -37.05 / 0.32 / -99.00; wheel + 29.38 / 1.45 / -23.18
+- QQQ spread 10%: sleeve 34.52 / 0.64 / -76.36 (-5.26, 73.28); wheel + 32.08 / 1.63 / -16.34
+- SPY spread 3%: sleeve -47.39 / 0.40 / -98.93; wheel + 29.35 / 1.55 / -13.59
+- SPY spread 5%: sleeve 7.34 / 0.70 / -96.53; wheel + 29.99 / 1.51 / -21.88
+- SPY spread 10%: sleeve 35.92 / 0.86 / -59.33 (14.22, 54.09); wheel + 32.26 / 1.74 / -15.63
+- cash at IBKR (T-bills - 0.5%, new wheel arg cash_spread): 31.11 / 1.81 / -9.95
+- cash in SGOV (T-bills - 0.09%): 31.28 / 1.82 / -9.63
+Refuted: spreads sized to their max loss are ~10-40x levered and blow up the sleeve in 2020-22 (narrow ones lose ~99%); the 10%-wide ones add ~1 pt CAGR for 6-7 pt more drawdown. The IWM wheel earns 9% and drags the total by 1.1 pt. Cash yield: the backtest's full T-bill rate overstates IBKR by ~0.2 pt CAGR; holding the cash in SGOV (T-bills count as put collateral in a margin account) recovers ~0.17 pt of it. Action: keep the leftover as cash, or park all idle cash in SGOV/T-bills; final wheel unchanged.
+
+## Leftover checks: spreads at quote marks, real XSP, box rate, IBKR cash rate (2026-12-13)
+engine/experiments/leftover_check.py (FRED SP500 and DFF read from curl'd CSVs in engine/reports: FRED times out from the stack). XSP chains fetched from ThetaData 2020-2026, spot = SP500 / 10. CAGR / Sharpe / max DD (2020-22, 2023+), wheel + 10.7% sleeve; final wheel 31.31 / 1.83 / -9.56:
+- QQQ spread 5%: intrinsic 29.38 / 1.45 / -23.18; quote marks 29.55 / 1.30 / -23.39 (sleeve max DD -188.65: worth less than zero at the ask)
+- QQQ spread 10%: intrinsic 32.08 / 1.63 / -16.34; quote marks 32.20 / 1.44 / -24.09 (sleeve -196.66)
+- SPY spread 5%: intrinsic 29.99 / 1.51 / -21.88; quote 30.13 / 1.47 / -21.48
+- SPY spread 10%: intrinsic 32.26 / 1.74 / -15.63; quote 32.35 / 1.63 / -15.76
+- XSP spread 5%: intrinsic 29.61 / 1.67 / -15.44 (sleeve -32.35% CAGR); quote 29.61 / 1.65 / -15.44 (sleeve -105.14)
+- XSP spread 10%: intrinsic 29.64 / 1.68 / -13.20 (sleeve -22.64% CAGR); quote 29.64 / 1.67 / -12.71
+Quote marks show the intrinsic marks hid most of the spreads' intra-week risk (sleeve drawdowns past -100%); real XSP loses money in both widths (wider quotes than SPY). Spreads stay refuted.
+Box rate from XSP quotes (K ~ 0.9/1.1 spot, 30-60 DTE, every 5th session, 292 samples): mid mean 5.82% (outliers), median mid - DTB3 +0.40%; at the quoted ask -83% (far-strike XSP quotes are too wide to trade at the touch). DTB3 2.97%, DFF 2.95% on those days; DFF - DTB3 since 2020-03 -0.01%.
+Cash yield on the final wheel (IBKR Pro: benchmark - 0.5%, nothing on the first $10,000; new wheel arg cash_free):
+- cash at T-bills (backtest): 31.31 / 1.83 / -9.56
+- cash at IBKR Pro: 31.07 / 1.81 / -10.03 (the realistic baseline if cash sits idle)
+- cash in SGOV: 31.28 / 1.82 / -9.63
+- cash in boxes at the median mid: 31.47 / 1.84 / -9.17 (only if box orders fill near mid)
+Action: hold the idle cash in SGOV/T-bills (+0.21 pt CAGR vs IBKR's rate); boxes add another ~0.2 pt only with mid fills on liquid SPX boxes.
 ### 2026-12-13: does implied-volatility skew predict the market? (`experiments/iv_skew`)
 
 Two skew measures vs forward index log returns at 5/21/63 sessions; signal = level and its 252-session percentile
@@ -2021,6 +2064,12 @@ engine/experiments/sleeve_sector_value.py (needs engine/.cache/nport_rosters.jso
 | deepest, top 1, red-DD exit -> cheapest P/B | 10.09 / 0.44 / -81.97 | 0.34 | 28.60 / 1.51 / -23.10 | -17.9 |
 - With the lowest-RSI sector rule, cheap stocks beat the ETF by 9-11 pts and cut correlation to the wheel (0.54 -> 0.34). With the other sector rules it is mixed: one cheapest stock per slot loses to the ETF (9.90 vs 11.24, 10.09 vs 18.67) with -59..-82% dd; the deepest top-1 rule hits -64..-82% (SKYD in the XLC roster looks like a bad ISIN map).
 - Best mix 31.08 / 1.86 / -10.56 = same CAGR as the wheel, Sharpe +0.03 (OOS +0.24). Below the top-3 megacap sleeve mix (34.30 / 1.94 / -10.21). Picked after seeing 6 stock variants: selection bias. Not adopted; candidate if revisited (paper trade first).
+## Limit-order fills and the CAD view (2026-12-13)
+engine/experiments/wheel_fill.py; new wheel arg `fill` = share of the bid-ask spread won when selling and on roll buy-backs (the roll trigger still compares against the real bid). CAGR / Sharpe / max DD (2020-22, 2023+):
+- fill 0% (backtest: sell at bid, buy at ask): 31.31 / 1.83 / -9.56 (35.20, 28.53)
+- fill 10%: 31.34 / 1.83 / -9.49; 25%: 31.37 / 1.83 / -9.43; 50% (mid): 31.47 / 1.84 / -9.18
+- fill 0% in CAD (x DEXCAUS): 32.53 / 1.83 / -10.93 (35.90, 29.79); QQQ buy-hold USD 17.40 / 0.76 / -35.62
+QQQ weekly spreads are a few cents wide, so mid fills are worth only +0.16 pt CAGR: the wheel's edge does not hinge on fills. The CAD-funded account gained ~1.2 pt CAGR from USD strength over 2020-26 at ~1.4 pt more drawdown; FX is an unhedged bet either way. Final wheel unchanged; use limit orders at mid then step toward the bid.
 Auditor resignations as shorts, round 2 (2026-12-13). Bug fixed: tickers EDGAR now lists but with no bars near the
 filing (symbol reused years later, e.g. NUTX filed 2018 traded 2022) opened trades years late; now dropped (first bar
 must be within 7 days). 612 resignations with clean prices (was 829); the earlier round's numbers are void.
@@ -2501,3 +2550,252 @@ engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the fin
 | TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
 - TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2024-26 bull only (2025 +85%, 2026 +99%).
 - If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
+## Live runner for the final wheel: engine/live/wheel_live.py (2026-12-13)
+
+A standalone script (no engine imports) runs the final QQQ wheel against IB Gateway once a day near the close and drafts the day's orders. It reads the account (USD cash plus SGOV, QQQ shares, short QQQ options), takes three years of adjusted daily bars for QQQ and SPY from IBKR, and recomputes down+intra (adjusted close under EMA50, residual DD score vs SPY below zero, close under open) on the last completed bar, as the backtest signals at the close and fills at the next one. The earnings block comes from the EODHD earnings calendar (AAPL/MSFT/NVDA/AMZN/META/GOOGL reporting within 10 days). Contracts are picked as the backtest's pick(): the expiry closest to 7 days (within 3.5), IBKR model delta nearest 0.20 (put) or 0.50 (call), spread at most 10% of mid + 0.05. Puts are sized on cash // (strike x 100), calls on all shares. +roll buys back a put whose stock closed below its level at the sale while the put's ask is under the premium (avgCost), then sells a new put; a short expiring out of the money today is replaced at once (exp_same). The spot at each put's sale is kept in wheel_state.json in the working folder.
+
+Orders are limit orders at mid (the fill study found mid fills worth +0.16 pt CAGR) placed with deactivate=True: IBKR stores them without working them until the user transmits them from TWS or Client Portal. transmit=False was the first idea, but those orders live only in the TWS session and are lost on Gateway, which has no window. ib_async 3.1.0 always places orders over protobuf on the Gateway versions it accepts (server 226+), so the deactivate flag always reaches IBKR. If QQQ orders are already open, the script lists them and drafts nothing, so a second run does not duplicate drafts. --dry prints the plan without placing anything.
+
+Security scan of ib_async before use: the repo (github.com/ib-api-reloaded/ib_async, tag v3.1.0) was cloned with --no-checkout and hooks off. The package code only spawns a subprocess in ibcontroller (launching IBC, not used here) and fetches URLs only in flexreport (IBKR Flex). The PyPI wheel matches the tag apart from the generated protobuf modules. osv.dev lists no advisory for ib-async 3.1.0, aeventkit 3.0.1, anest-asyncio 2.0.0 (the maintained nest_asyncio fork from the same org), protobuf 7.37.0, typing-extensions 4.16.0 or tzdata 2026.6. guarddog reports 0 risks on all six wheels. The versions are pinned in engine/live/requirements.txt, and engine/live/Dockerfile runs the script in a container.
+
+Checks: engine/tests/test_wheel_live.py confirms the standalone signal equals the engine's indicators on synthetic data. ib_async order and contract objects build as expected, and the EODHD calendar answered (nothing blocks 2026-12-14; MSFT/META 2027-01-27 and AAPL 2027-01-28 block from mid-January). Not tested against a live Gateway yet: this container cannot reach the host's port 4002.
+
+Live differences from the backtest: the earnings block is checked on the run day, not the signal day (one day earlier); the +roll compares the current ask, not the prior close's ask, with the premium; and a replacement short sold on expiry day overlaps the expiring one for the last minutes, which needs margin.
+
+### IB Gateway kept logged in with IBC, in Docker (2026-12-13)
+
+engine/live/docker-compose.yml runs IB Gateway under IBC 3.24.2 with Xvfb (gateway service, always on) and the wheel runner in Gateway's network namespace (wheel service, `docker compose run --rm wheel`). The runner reaches the API on 127.0.0.1:4002 in both paper and live mode, and IBC rejects other incoming connections. Credentials come from engine/live/.env (gitignored) and are written to a mode-600 config.ini at start. IBC restarts Gateway daily at 11:45 PM without a new login. IBKR still forces a full login with 2FA about once a week, so the IBKR Mobile push must be approved then. IBC retries the login if the 2FA prompt times out.
+
+IBC was retired and its repository archived on 2026-09-01; 3.24.2 (August 2026) is the final release. It works with Gateway 10.53 today, but nobody will fix it if IBKR changes the login window. Security scan: cloned with --no-checkout and hooks off. The release zip's IBC.jar and every script are identical to the repository's. The jar holds 83 classes for 83 source files. The only network code is IBC's optional local command server (CommandServerPort=0, off). There are no downloads, base64 or exec beyond halting the JVM, and the scripts make no network calls. The Dockerfile pins the zip by SHA-256.
+
+Gateway comes from IBKR's "latest" channel (10.53.1e) because the "stable" one (10.50.1k) is older than the 10.51 minimum that ib_async 3.1.0 requires. A test install showed the layout IBC expects (ibgateway/1053/jars). The installer's inst_jre.cfg points at a temporary directory it deletes, so IBC is given --java-path to the bundled Zulu 25 JRE. Without a display, IBC found the jars and the JRE and launched Gateway; the GUI libraries the JRE links (GTK 3, Xtst, Xi, Xrender, ALSA) are installed in the image. Not tested: building the image and a real login, because this environment has no Docker CLI and no IBKR credentials.
+
+## 2026-12-13: historical replay of the live runner (`engine/live/replay.py`)
+
+The live script `engine/live/wheel_live.py` was replayed day by day over the backtest's history (2020-03 to 2026-12, cap $1M) with a fake IB connection: QQQ/SPY daily bars and the ThetaData end-of-day chains stand in for IBKR, the script runs at each close, its drafts fill at their limit (mid) on that close, expiries settle on the close, and cash earns the T-bill rate. Earnings blocks come from the same `earnings_block` the backtest uses. The result is compared with `wheel(... fill=0.5)` of the final wheel.
+
+The replay found three bugs in the live runner, now fixed:
+1. +roll timing. The backtest decides the roll on day d's close (stock below its level at the sale and the put's ask at d < its bid at sale) and buys back at d+1. The live script checked one day late, with a decayed ask, so it rolled 101 times against the backtest's 63. Now each run checks the roll on its own close, saves a flag in wheel_state.json, and the next run drafts the buyback and the new put.
+2. A roll flagged for an expiry day drafted a buyback with no quote (bid/ask -1). The backtest has no quote then and lets the put settle; the live script now handles expiry first and only drafts a buyback with a real bid and ask.
+3. Expiry tie-break. When two expiries are equally far from 7 days (6 and 8), the backtest's `pick()` takes whichever comes first in the chain data; the live script took the earlier one. Live data has no such order, so the live script now takes the later expiry (what the data order gave in 124 of 166 ties).
+
+Earlier parity fixes in the same pass: the roll compares raw prices with the spot at sale and the bid at sale (not avgCost), and earnings are checked on the signal day. The call signal (down+intra) from the live code equals the engine's on all 1,998 days, including on the 3-year window the live script loads.
+
+Final replay, against the backtest with the same later-expiry tie rule: 175 of 176 sells identical, 60 rolls in both, largest equity gap 2.4%. The live runner implements the backtested rule.
+
+The tie-break itself is a material sensitivity of the backtest (fill 0.5 / fill 0):
+- data order (the adopted numbers): CAGR 32.70 / 32.18, Sharpe 1.83 / 1.82, max DD -9.98 / -10.00
+- later expiry on ties (what the live script does): CAGR 31.62, Sharpe 1.72, max DD -17.45 (trough 2022-05) / CAGR 31.13, Sharpe 1.70, max DD -17.70
+- earlier expiry on ties: CAGR 29.50, Sharpe 1.68, max DD -9.96 (fill 0.5)
+The 2023+ CAGR is 29.2-29.5 in every variant; the difference is the 2020-22 path. Expect roughly 30% CAGR and Sharpe about 1.7 live, with a drawdown of 10-18%, rather than the 1.83 / -9.6 headline.
+
+## 2026-12-13: expiry tie-break for the final wheel: tighter spread (`engine/live/tiebreak.py`)
+
+The replay above showed that the backtest's choice between two expiries equally far from 7 DTE (6 and 8 days; 166 call days and more put days in 2020-26) comes from the row order of the ThetaData chain files, which is shuffled and cannot be reproduced live. To measure what that luck is worth, the final wheel (fill 0.5) was rerun 20 times with each tie broken by a coin flip, and with two rules a trader could pick for market reasons before seeing any result.
+
+| tie rule | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| data order (old adopted numbers, not tradable) | 32.70 | 1.83 | -9.98 |
+| tighter spread / mid at the picked delta | 32.66 | 1.84 | -10.78 |
+| more premium per day (bid / DTE) | 29.49 | 1.68 | -9.96 |
+| earlier expiry | 29.50 | 1.68 | -9.96 |
+| later expiry | 31.62 | 1.72 | -17.45 |
+| coin flip, median of 20 | 29.93 | 1.65 | -17.45 |
+| coin flip, 10th-90th percentile | 28.10-31.38 | 1.57-1.75 | -21.66 to -10.78 |
+
+The tighter-spread rule beats all 20 coin-flip runs on CAGR and Sharpe and 16 of 20 on drawdown; more premium per day is no better than chance. Every variant earns 29.3-29.5% a year from 2023; the whole difference is the 2020-22 path. The rule is adopted for the live runner: on a tie `pick()` quotes both expiries one after the other (to stay under IBKR's ~100 market-data lines) and sells the one whose pick has the smaller (ask - bid) / mid. The backtest engine's own `pick()` is unchanged (still data order).
+
+Replay of the live runner with this rule against the backtest with the same rule: 179 of 180 sells identical (the one difference is the last week of data), 67 rolls in both, largest equity gap 2.4%. Live replay CAGR 32.87, Sharpe 1.76, max DD -10.78.
+
+Caveats: only 2020-26 chain data exists, so the rule's edge is measured on the same period it was chosen on (two rules tried, chosen for liquidity reasons before the run); its edge is entirely in 2020-22.
+
+## 2026-12-13: why the live replay's Sharpe (1.76) is below the backtest's (1.84) with the same trades
+
+The two equity curves are equal to the dollar except on single days, e.g. 2020-09-08: backtest $1,536,819, live replay $1,499,886. The $36.9k gap is the premium of the 55 calls sold the next day (55 x $6.71 x 100). In `wheel()` (engine/experiments/wheel.py:138) the signal is read at day d's close and the option is sold at the next session f with f's quote, but the cash is added inside day d's loop, so d's equity already contains a premium that is only received at f, and the new short is marked against d's close. The +roll buyback (wheel.py:97) is booked the same way, a day early. Trades, sizing and final returns are unaffected (CAGR 32.66 vs 32.87); only the daily equity path is. Because the premium tends to land on the day the stock falls (calls are sold on down days), booking it a day early smooths the curve: daily return std 1.015% backtest against 1.068% replay; without the 10 largest return gaps the Sharpes are 1.81 and 1.75.
+
+The replay books cash on the day it is received, so its numbers are the honest ones for the final wheel: CAGR 32.87, Sharpe 1.76, max DD -10.78 (fill 0.5, tighter-spread tie-break). Every other wheel() result carries the same early booking, so Sharpe comparisons between variants are fair, but absolute Sharpes are slightly flattering. Fix (not applied: the project folder has uncommitted edits to wheel.py): add the premium and the buyback cost to cash at f, not at d.
+
+## 2026-12-13: live runner can transmit (`--live --max USD`), with guards
+
+`engine/live/wheel_live.py` still drafts by default (parked orders, you transmit). `--live --max <USD>` transmits, with these guards against the risks of trading unattended:
+1. +roll in two steps: the new put is sold only after the buyback has filled completely; otherwise the run stops and says so (no double short).
+2. Timing: `--live` refuses to run outside 15:30-16:00 New York on weekdays (the backtest fills at the close).
+3. Size: puts are capped at --max USD of strike notional on top of the USD cash balance + SGOV; CAD is ignored by design (USD only).
+4. Bad data: nothing trades if the spot is more than 10% from the last completed close (no QQQ day in 2020-26 tripped it in the replay).
+5. Fills: every order is a limit, starting at mid and stepping to the far side of the spread (bid for a sale, ask for a buyback) over 90 seconds; the rest is cancelled and the filled count is printed. Worst case is the market-order price, never worse. Backtest cost of filling at the bid instead of mid: CAGR 32.18 vs 32.70.
+6. A file named STOP in the working folder stops every run (kill switch).
+7. Alerts: scheduled with cron and MAILTO, every run's output, including a failed Gateway login, is mailed.
+
+The replay now runs the `--live` path (fake fills at the limit): 179 of 180 sells identical, 67 rolls in both, same equity as before. Not yet run against IBKR: the next step is a paper-account run (port 4002) with `--dry`, then `--live` on paper.
+
+## Pre-market gap roll: buy the short put back at the open after a gap down (2026-12-13), rejected
+
+Question: with Cboe's 7:30-9:25 ET session for QQQ options, should the live wheel buy its short put back before the
+open when QQQ gaps down, then sell the next put on that close? Script `engine/live/gapdown.py` re-runs the final wheel
+(tighter-spread ties) with that branch added. There are no intraday option quotes, so the open price is Black-Scholes at
+the open spot with the higher of the contract's IV at the prior close and at that close, plus twice the prior close's
+spread (fill 0.5 = mid, 0 = ask).
+
+| gap trigger (open vs prior close) | gap buybacks | CAGR | Sharpe | max DD | 2023+ CAGR |
+|---|---|---|---|---|---|
+| none (final wheel) | 0 | 32.66 | 1.84 | -10.78 | 29.51 |
+| -0.5% | 189 | 8.22 | 1.00 | -14.65 | 12.43 |
+| -0.5% and below the sale spot | 133 | 8.93 | 1.31 | -7.35 | 12.38 |
+| -1% | 73 | 12.72 | 1.13 | -17.33 | 18.89 |
+| -1.5% | 43 | 17.54 | 1.49 | -16.91 | 21.63 |
+| -2% | 19 | 17.56 | 1.46 | -17.55 | 22.22 |
+| -3% | 10 | 17.67 | 1.45 | -17.88 | 20.96 |
+
+(fill at the ask instead of mid changes CAGR by under 0.5 points.) Every trigger loses badly, even ten buybacks in six
+years. Why: gaps down mean-revert. The buyback locks in the loss at the low (2022-02-24 opened -3.2% and closed +3.4%),
+and the wheel, now flat or on a fresh put, misses the rebound that the held put or assigned shares would have caught.
+The worst relative day is 2025-04-09 (+12% tariff-pause rally): the base was assigned the day before and held the
+shares; the gap variant was not. Keep trading only at the close (15:30-16:00 window); no pre-market action.
+
+## Other pre-market actions: morning put sale, gap-down hedge (2026-12-13), rejected
+
+Script `engine/live/morning.py`, same setup as the gap roll above (final wheel, tighter-spread ties; open prices are
+Black-Scholes at the open spot with the contract's IV at that close, plus twice that close's spread; fill 0.5 = mid,
+0 = ask, which moves CAGR by under 0.3 point).
+Morning sale: a put due at the next close is sold at that session's open instead when the open is at least g below the
+signal close; the strike is re-picked at the open (same expiration, delta at the open spot nearest 0.20).
+Hedge: on an open gapping at least g below the prior close while a put is short, buy the same-expiration put about
+off x open spot below the short strike (a put spread to expiry) instead of buying the short back.
+
+| variant (fill mid) | events | CAGR | Sharpe | max DD | 2023+ CAGR |
+|---|---|---|---|---|---|
+| none (final wheel) | - | 32.66 | 1.84 | -10.78 | 29.51 |
+| morning sale, every day | all | 29.85 | 1.68 | -13.75 | 28.98 |
+| morning sale, open below signal close | | 30.64 | 1.73 | -13.35 | 29.15 |
+| morning sale, gap >= 0.5% / 1% / 2% | | 32.49 / 32.52 / 32.70 | 1.82 / 1.83 / 1.84 | -10.77 | 29.30 / 29.30 / 29.56 |
+| hedge, gap >= 1%, 2% below | 45 | 30.96 | 1.80 | -9.75 | 28.66 |
+| hedge, gap >= 1%, 5% below | 45 | 31.04 | 1.76 | -11.64 | 28.85 |
+| hedge, gap >= 2%, 2% below | 9 | 31.83 | 1.85 | -12.22 | 30.34 |
+| hedge, gap >= 3%, 2% below | 7 | 32.18 | 1.86 | -12.24 | 30.19 |
+
+Selling at the open is worse than at the close (likely, not measured: QQQ drifts up from open to close, so the close sells a lower strike
+risk for less premium given up; on down opens the rebound helps the close sale too). Gap-only morning sales are too rare
+to matter. Hedges cost about 1-2 CAGR points; the 1% / 2% version trims max DD by one point, the rare-trigger ones gain
+0.01-0.02 Sharpe on 7-9 events with a deeper DD: noise. Nothing beats close-only trading; no pre-market actions.
+
+## Pre-market actions: sensitivity to the IV at the open (2026-12-13)
+
+The morning prices above are Black-Scholes with the contract's IV at that day's close; the IV at the open is the one
+unknown input. `engine/live/morning.py` now re-runs with that IV x 0.8 and x 1.2 (fill mid):
+
+| variant | IV x 0.8 | IV x 1.0 | IV x 1.2 |
+|---|---|---|---|
+| none (final wheel) | | 32.66 / 1.84 / -10.78 | |
+| morning sale, every day | 25.95 / 1.49 / -16.51 | 29.85 / 1.68 / -13.75 | **34.59 / 1.89 / -12.98** |
+| morning sale, gap >= 1% | 31.84 / 1.80 / -10.80 | 32.52 / 1.83 / -10.77 | 33.09 / 1.86 / -10.80 |
+| hedge, gap >= 1%, 2% below | 32.24 / **1.88 / -8.98** | 30.96 / 1.80 / -9.75 | 29.36 / 1.71 / -11.54 |
+| hedge, gap >= 3%, 2% below | 32.68 / 1.90 / -11.75 | 32.18 / 1.86 / -12.24 | 31.72 / 1.82 / -12.72 |
+| gap buyback, gap >= 2% | 18.99 / 1.57 / -17.37 | 17.56 / 1.46 / -17.55 | 15.96 / 1.32 / -18.32 |
+
+(CAGR % / Sharpe / max DD %.) The gap buyback loses under every IV: rejected for good. The morning sale and the hedge
+flip with the IV assumption: selling every morning wins if the open's IV is about 20% above the close's (morning IV is
+often higher than the close's, before the intraday decay, but not measured here), the 1% hedge wins if it is 20% below.
+Undecided without real intraday option quotes; the close stays the rule until they are checked.
+
+## Pre-market actions on real 09:35 option quotes (2026-12-14), all rejected
+
+The IV sensitivity above left the morning sale and the hedge undecided, so `engine/live/morning_real.py` re-runs them
+on real ThetaData QQQ option quotes at 09:35 ET (1-minute quote history; 09:35 skips the opening rotation, and no
+pre-market option quotes exist before Cboe's Oct 2026 session). 09:35 spot = put-call parity; the morning put is the
+same expiration's put whose delta at that spot (IV from its 09:35 mid) is nearest 0.20. 201 chains, cached in
+engine/live/state/q935/. The ThetaData session is single-login: another login of the same account invalidates it
+("Invalid session ID"), so the script logs in again and retries.
+
+| variant | events | CAGR mid | Sharpe mid | max DD mid | CAGR at far side | 2023+ CAGR mid |
+|---|---|---|---|---|---|---|
+| none (final wheel) | - | 32.66 | 1.84 | -10.78 | - | 29.51 |
+| morning sale, every day | | 26.61 | 1.41 | -15.85 | 26.46 | 27.21 |
+| morning sale, open below signal close | | 25.90 | 1.55 | -13.37 | 25.65 | 23.54 |
+| morning sale, gap >= 1% | | 32.79 | 1.85 | -10.78 | 32.53 | 29.36 |
+| hedge, gap >= 1%, 2% below | 46 | 30.53 | 1.76 | -10.62 | 30.45 | 28.21 |
+| hedge, gap >= 1%, 5% below | 46 | 31.09 | 1.78 | -12.04 | 31.01 | 28.46 |
+| hedge, gap >= 3%, 2% below | 7 | 32.27 | 1.84 | -11.90 | 32.15 | 30.05 |
+| gap buyback, gap >= 1% | 74 | 12.55 | 1.12 | -17.51 | 12.02 | 18.35 |
+| gap buyback, gap >= 2% | 19 | 17.93 | 1.49 | -17.62 | 17.33 | 21.97 |
+| gap buyback, gap >= 3% | 10 | 17.99 | 1.47 | -17.57 | 17.58 | 20.59 |
+
+Real quotes settle it: the morning IV is not rich enough. Selling every morning loses 6 CAGR points and 0.43 Sharpe
+(worse than the Black-Scholes x1.0 estimate); the gap >= 1% morning sale is +0.13 CAGR / +0.01 Sharpe at mid and
+-0.13 at the far side: noise. Hedges cost 0.4-2 CAGR points; the best trims max DD by 0.16 point. The gap buyback loses as
+before. Trade only at the close (15:30-16:00); no pre-market or opening actions in the live script.
+
+## Pre-market actions priced at the real pre-market QQQ price (2026-12-14, rejected)
+
+`engine/live/morning_pm.py`, log `engine/live/state/morning_pm.log`. Same variants as the 09:35 study, but done at 08:00
+or 09:00 ET inside Cboe's 7:30-9:25 options session. History has no pre-market option quotes, so each option is
+Black-Scholes at QQQ's real pre-market last trade (Polygon 1-minute bars, unadjusted; 201,545 bars over 1,706 days;
+the open where none traded) with that contract's IV at 09:35 (ThetaData) and its 09:35 spread x1 or x2. The gap trigger
+compares the pre-market price with the prior close. ThetaData's stock bars are refused on the FREE stock tier, hence Polygon.
+Base (close only): CAGR 32.66, Sharpe 1.84, max DD -10.78.
+
+- Morning sale every day: 29.14 / 1.48 / -16.53 at 08:00, 27.86 / 1.46 / -15.85 at 09:00 (mid). Worse.
+- Morning sale when pre-market is at or below the signal close: 30.74 / 1.62 (08:00), 27.18 / 1.48 (09:00). Worse.
+- Morning sale only when pre-market is 1% or more below the signal close: 32.75 / 1.84 / -10.75 (08:00) and
+  33.00 / 1.85 / -10.75 (09:00) at mid; at the far side of a 2x spread 32.39 / 1.82 and 32.68 / 1.83. Equal to the
+  base within noise; not worth the extra step.
+- Hedge (buy the put 2% of spot below the short strike) on a 1% pre-market gap: 30.49 / 1.74 / -11.92 at 08:00,
+  30.49 / 1.75 / -9.76 at 09:00. The 09:00 version trims max DD by about 1 point but costs about 2.2 points of CAGR.
+  3% trigger: 32.12-32.36, Sharpe 1.82-1.83. No gain.
+- Gap buyback: 1% 9.65 (08:00) / 12.59 (09:00), 2% 18.48 / 16.09, 3% 18.53 / 21.19. Loses at every trigger and hour.
+
+Conclusion unchanged: trade only at the close. IV at 09:35 stands in for the pre-market IV, which is usually higher
+after a gap down; that would favour the morning sale a little and hurt the buyback and hedge more.
+
+## 2026-12-14: new ideas on the final wheel, all rejected
+
+Final wheel as live (QQQ, 7-day options, 0.20-delta puts, 0.50-delta calls on down+intra, +roll, exp_same, mega-cap
+earnings skip, tighter-spread ties), mid fills, $1M start, 2020-03 to 2026-12. Base: CAGR 32.66, Sharpe 1.84,
+max DD -10.78 (2020-22 37.09, 2023+ 29.51), 15 assignments, 160 puts.
+
+**Rescue roll** (`engine/experiments/wheel_ideas3.py`): a put in the money at its expiry close is bought back at
+intrinsic + 0.02 and next week's put at the same strike is sold on that close, instead of taking assignment, while the
+close is within x of the strike. x 2%: 25.72 / 1.59 / -11.08; 5%: 24.50 / 1.64 / -14.45; 10%: 18.25 / 1.49; always:
+14.68 / 1.33 / -14.13. Assignment is the wheel's edge: the shares plus the call rule catch the rebound, while a put
+rolled at the same strike only collects time value.
+
+**Put delta by realized-vol rank** (same script; 20-day vol above its 1-year median = high): high 0.25 / low 0.15:
+28.72 / 1.62; 0.30 / 0.20: 27.75 / 1.45 / -21.55; 0.15 / 0.25: 21.83 / 1.48; 0.20 / 0.15: 30.32 / 1.72 / -11.97;
+0.25 / 0.20: 27.88 / 1.57. A flat 0.20 is best.
+
+**Higher put delta in deep dips** (same script; QQQ x below its 252-day high): 10% / 0.30: 29.28 / 1.53; 10% / 0.40:
+31.58 / 1.46; 15% / 0.40: 30.97 / 1.54; 20% / 0.30: 30.93 / 1.72; 20% / 0.40: 33.18 / 1.70 / -10.79 (2020-22 30.73,
+2023+ 34.94); 20% / 0.50: 32.51 / 1.66. The best gains 0.5 point of CAGR for a lower Sharpe and a worse first half.
+
+**Put entry by the signal day's shape** (`engine/experiments/wheel_ideas4.py`; new put only on days passing the filter):
+red day 20.41 / 1.19; down close 24.58 / 1.36; not after a +1% day 27.20 / 1.50; not after +1.5% 27.35 / 1.49;
+RSI(2) < 50 24.51 / 1.37; RSI(2) < 70 28.26 / 1.52; close below 5-day mean 24.61 / 1.37; all with max DD -17.45.
+Waiting breaks the resale at the expiry close (105-145 puts instead of 160) and misses the rallies' premium.
+
+**Far calls on assigned shares between call signals** (`engine/experiments/wheel_ideas5.py`): call delta 0.05 off
+signal: 21.63 / 1.30 / -17.85; 0.10: 17.09 / 1.21; 0.15: 18.11 / 1.35. The shares get called away in rebounds, which
+is where the held shares earn.
+
+## 2026-12-14: margin on the final wheel reaches 40% CAGR (`engine/experiments/wheel_lev.py`)
+
+The final wheel (QQQ, 7-day, 0.20-delta puts, 0.50-delta calls on down+intra, +roll, exp_same, mega-cap earnings skip,
+tighter-spread ties), mid fills, $208,623 start, 2020-03 to 2026-12. Puts sized on lev x cash; negative cash pays the
+T-bill rate + borrow. No margin calls modelled. Yearly returns are 2020 (from March), 2021, ..., 2026.
+
+| lev | borrow | CAGR | Sharpe | max DD | 2020-22 | 2023+ | yearly % |
+|---|---|---|---|---|---|---|---|
+| 1.00 | +1% | 31.42 | 1.84 | -10.45 | 35.46 | 28.53 | 59 18 27 27 12 36 39 |
+| 1.10 | +1% | 34.75 | 1.84 | -11.52 | 39.51 | 31.36 | 64 20 30 30 12 40 43 |
+| 1.20 | +1% | 37.71 | 1.82 | -12.19 | 42.82 | 34.07 | 70 21 33 33 13 44 47 |
+| 1.25 | +1% | 39.43 | 1.81 | -12.95 | 45.15 | 35.38 | 75 22 35 34 13 45 50 |
+| **1.30** | **+1%** | **40.51** | **1.81** | **-13.37** | **46.30** | **36.42** | 76 24 36 35 13 47 51 |
+| 1.30 | +1.5% | 40.48 | 1.81 | -13.42 | 46.26 | 36.39 | |
+| 1.40 | +1% | 44.39 | 1.79 | -14.68 | 51.39 | 39.47 | 86 25 39 38 14 51 55 |
+| 1.50 | +1% | 47.16 | 1.79 | -15.66 | 55.02 | 41.66 | 92 27 42 40 15 54 59 |
+| 1.50 | +1.5% | 47.09 | 1.78 | -15.76 | 54.95 | 41.59 | |
+
+- Leverage costs almost no Sharpe (1.84 to 1.81 at 1.30x). The borrow rate barely matters, because the account
+  borrows only while assigned shares are held, and that happens about 15 times in 7 years.
+- The 2020 start (March bottom) flatters. From 2021, compounding the yearly returns gives about 34% at 1.30x and
+  about 39% at 1.50x. 40% from 2021 on needs about 1.5x.
+- Needs a margin account: a registered (TFSA / RRSP) account cannot do it. At 1.30x an assignment leaves 1.3x equity
+  in QQQ and -0.3x cash, well inside Reg-T. A gap through the strikes in that state loses 1.3x the move.
