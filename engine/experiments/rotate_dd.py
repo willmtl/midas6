@@ -15,8 +15,14 @@ dd = pd.DataFrame({k: ind.independent(px[k].dropna(), px.SPY, cfg).isortino for 
 X = {k: ind.independent(px[k].dropna(), px.SPY, cfg) for k in ETFS}
 rsi = pd.DataFrame({k: ind.rsi(px[k].dropna(), 14) for k in ETFS}).reindex(px.index)
 up = pd.DataFrame({k: X[k].isortino_rsi > X[k].isortino_rsi_sig for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
+B = {k: data.bars(k, start='2016-12-01') for k in ETFS}
+adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split/dividend-adjusted OHLC
+hw = pd.DataFrame({k: ind.weekly_ha(*adj(B[k])) > 0 for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
+hd = pd.DataFrame({k: ind.weighted_ha(*adj(B[k])) > 0 for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
 RULES = {'DD': (dd, dd > 0), 'DD, skip RSI>70': (dd, (dd > 0) & (rsi <= 70)),   # (score: higher is better, eligible)
-         'green DD, lowest RSI': (-rsi, dd > 0), 'DD + DD-RSI above signal': (dd, (dd > 0) & up)}
+         'green DD, lowest RSI': (-rsi, dd > 0), 'DD + DD-RSI above signal': (dd, (dd > 0) & up),
+         'DD + weekly HA up': (dd, (dd > 0) & hw), 'DD + daily HA up': (dd, (dd > 0) & hd),
+         'DD, skip RSI>70, weekly HA up': (dd, (dd > 0) & (rsi <= 70) & hw), 'DD, skip RSI>70, daily HA up': (dd, (dd > 0) & (rsi <= 70) & hd)}
 fri = pd.Series(px.index.dayofweek == 4, px.index)
 row = lambda e: (lambda s: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100,
                                 c20_22=s['cagr 2020-22'] * 100, c23=s['cagr 2023+'] * 100))(stats(e))
