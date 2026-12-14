@@ -128,3 +128,35 @@ for lab_r, rule, shuf in (("near low + green DD", near & green, green), ("near l
     null = np.array(null)
     print(f"placebo (200 random shifts): mean x12 {null.mean() * 100:+.1f}, 95th pct {np.percentile(null, 95) * 100:+.1f}; "
           f"real {s.x252.mean() * 100:+.1f} -> p {(null >= s.x252.mean()).mean():.2f}")
+
+# TAKE PROFIT (user: "is it because we dont take profit"): exit at the first close >= entry x (1 + TP), else after 252
+# sessions; optional stop at entry x (1 - SL). ret/yr = sum of trade returns / sum of days held x 252 (cash freed early is
+# reusable), x = trade minus SPY over the same days. Baseline "any day" = same exits on every day of every sector ETF.
+def tp_trades(sig, names, tp, sl=None):
+    out = []
+    for t in names:
+        s, c, sp = sig[t].fillna(False).values, P[t].values, spy.values
+        i, n = 0, len(s)
+        while i < n - 253:
+            if s[i] and not np.isnan(c[i + 1]):
+                e = i + 1
+                k = next((k for k in range(e + 1, e + 253) if c[k] >= c[e] * (1 + tp) or (sl and c[k] <= c[e] * (1 - sl))), e + 252)
+                if not np.isnan(c[k]):
+                    out.append(dict(etf=t, r=c[k] / c[e] - 1, x=c[k] / c[e] - sp[k] / sp[e], days=k - e, date=P.index[i]))
+                i += COOL
+            else:
+                i += 1
+    return pd.DataFrame(out)
+
+
+print("\n== TAKE PROFIT, sectors (max hold 252 sessions)")
+rows = []
+for lab, rule in (("near low", near), ("near low + green DD", near & green), ("any day (baseline)", P.notna())):
+    for tp, sl in ((9, None), (0.1, None), (0.2, None), (0.3, None), (0.5, None), (0.2, 0.2), (0.3, 0.15)):
+        d = tp_trades(rule, sec, tp, sl)
+        m = d.date.dt.to_period("M").nunique()
+        rows.append(dict(rule=lab, exit="hold 252" if tp == 9 else f"TP {tp:.0%}" + (f" SL {sl:.0%}" if sl else ""), n=len(d),
+                         hit_tp=(d.days < 252).mean() * 100, days=d.days.median(), r=d.r.mean() * 100, x=d.x.mean() * 100,
+                         t=d.x.mean() / d.x.std() * np.sqrt(m), r_yr=d.r.sum() / d.days.sum() * 25200,
+                         x_yr=d.x.sum() / d.days.sum() * 25200, worst=d.r.min() * 100))
+print(pd.DataFrame(rows).set_index(["rule", "exit"]).round(1).to_string())

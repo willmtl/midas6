@@ -2539,6 +2539,11 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   SPY: near low + HA up +4.0% t 0.6 (n 71); + weekly HA up -2.6% t -0.5 (placebo p high, 2002-14 -8.8%); + green DD + HA
   up +4.0% t 0.6; + green DD + weekly HA up +0.3% t 0.0 (placebo p 0.73). Commodities + HA up -19.6%. ❌ HA adds nothing
   over the plain near-low entry (+2.8%) and weekly HA hurts.
+  + TAKE PROFIT (2026-12-14, first close >= entry x (1+TP) else 252 sessions, optional stop; x/yr = sum of trade excess /
+  days held, so freed cash counts as reusable), sectors, near low + green DD: hold 252 +6.0%/yr vs SPY; TP 10% -5.7; TP 20%
+  -3.1; TP 30% -2.2; TP 50% +2.8; TP 20% SL 20% -12.0; TP 30% SL 15% -8.8. Plain near low same pattern (hold +2.8, TP 10%
+  -1.9, TP20/SL20 -14.4). ❌ Take profit cuts the few big winners that make the mean; stops sell the dip before the
+  rebound (95% of trades exit early, worst trade -28% instead of -49%). Holding is the best exit tested.
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
