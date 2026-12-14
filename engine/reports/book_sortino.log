@@ -1,0 +1,66 @@
+old 26: current rule; next
+old 26: current rule; same
+old 26: puts gate: sortino > 0; next
+old 26: puts gate: sortino > 0; same
+old 26: puts gate: sortino < 0; next
+old 26: puts gate: sortino < 0; same
+old 26: puts gate: sortino over its signal; next
+old 26: puts gate: sortino over its signal; same
+old 26: puts gate: sortino under its signal; next
+old 26: puts gate: sortino under its signal; same
+old 26: puts gate: sortino rising (day over day); next
+old 26: puts gate: sortino rising (day over day); same
+old 26: puts gate: sortino RSI over its signal; next
+old 26: puts gate: sortino RSI over its signal; same
+old 26: puts gate: sortino RSI under its signal; next
+old 26: puts gate: sortino RSI under its signal; same
+old 26: calls: RSI>=70 or sortino crosses under its signal; next
+old 26: calls: RSI>=70 or sortino crosses under its signal; same
+old 26: calls: RSI>=70 and sortino under its signal; next
+old 26: calls: RSI>=70 and sortino under its signal; same
+old 26: calls: RSI>=70 or sortino < 0; next
+old 26: calls: RSI>=70 or sortino < 0; same
+old 26: rank: lowest sortino first; next
+old 26: rank: lowest sortino first; same
+old 26: rank: sortino signal; next
+old 26: rank: sortino signal; same
+old 26: rank: sortino minus signal; next
+old 26: rank: sortino minus signal; same
+old 26: rank: sortino RSI; next
+old 26: rank: sortino RSI; same
+old 26: rank: lowest sortino RSI first; next
+old 26: rank: lowest sortino RSI first; same
+new 23: current rule; next
+new 23: current rule; same
+new 23: puts gate: sortino > 0; next
+new 23: puts gate: sortino > 0; same
+new 23: puts gate: sortino < 0; next
+new 23: puts gate: sortino < 0; same
+new 23: puts gate: sortino over its signal; next
+new 23: puts gate: sortino over its signal; same
+new 23: puts gate: sortino under its signal; next
+new 23: puts gate: sortino under its signal; same
+new 23: puts gate: sortino rising (day over day); next
+new 23: puts gate: sortino rising (day over day); same
+new 23: puts gate: sortino RSI over its signal; next
+new 23: puts gate: sortino RSI over its signal; same
+new 23: puts gate: sortino RSI under its signal; next
+new 23: puts gate: sortino RSI under its signal; same
+new 23: calls: RSI>=70 or sortino crosses under its signal; next
+new 23: calls: RSI>=70 or sortino crosses under its signal; same
+new 23: calls: RSI>=70 and sortino under its signal; next
+new 23: calls: RSI>=70 and sortino under its signal; same
+new 23: calls: RSI>=70 or sortino < 0; next
+new 23: calls: RSI>=70 or sortino < 0; same
+new 23: rank: lowest sortino first; next
+new 23: rank: lowest sortino first; same
+new 23: rank: sortino signal; next
+new 23: rank: sortino signal; same
+new 23: rank: sortino minus signal; next
+new 23: rank: sortino minus signal; same
+new 23: rank: sortino RSI; next
+new 23: rank: sortino RSI; same
+new 23: rank: lowest sortino RSI first; next
+new 23: rank: lowest sortino RSI first; same
+ Container deck-rotation-5df245-backend-run-aa5677a68631 Creating 
+ Container deck-rotation-5df245-backend-run-aa5677a68631 Created

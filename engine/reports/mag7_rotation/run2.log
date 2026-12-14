@@ -1,0 +1,40 @@
+                                                              cagr  sharpe  max_dd  cagr 2020-22  cagr 2023+  assigned  called away  sold  invested
+Mag 7: put 0.25d 7DTE; call RSI>=70; resell                  0.368   1.045  -0.450         0.122       0.579      11.0          5.0   5.0     0.787
+Mag 7: put 0.25d 7DTE; call RSI>=70; resell; intra           0.352   1.030  -0.450         0.120       0.549       9.0          5.0   4.0     0.763
+Mag 7: put 0.25d 7DTE; call RSI>=70; resell; bear            0.333   1.004  -0.447         0.044       0.590      10.0          4.0   5.0     0.744
+Mag 7: put 0.25d 7DTE; call RSI>=70; resell; bear; intra     0.314   0.979  -0.450         0.042       0.555       8.0          4.0   4.0     0.720
+Mag 7: put 0.25d volDTE; call RSI>=70; resell                0.221   0.846  -0.319         0.098       0.318       6.0          4.0   1.0     0.783
+Mag 7: put 0.25d volDTE; call RSI>=70; resell; intra         0.219   0.839  -0.320         0.098       0.314       6.0          4.0   1.0     0.771
+Mag 7: put 0.25d volDTE; call RSI>=70; resell; bear          0.185   0.771  -0.320         0.021       0.320       5.0          3.0   1.0     0.741
+Mag 7: put 0.25d volDTE; call RSI>=70; resell; bear; intra   0.183   0.767  -0.319         0.023       0.315       5.0          3.0   1.0     0.728
+Mag 7: put 0.40d 7DTE; call RSI>=70; resell                  0.157   0.584  -0.726        -0.164       0.451      17.0          4.0  12.0     0.793
+Mag 7: put 0.40d 7DTE; call RSI>=70; resell; intra           0.102   0.451  -0.719        -0.162       0.331      14.0          4.0   9.0     0.794
+Mag 7: put 0.40d 7DTE; call RSI>=70; resell; bear            0.124   0.511  -0.728        -0.217       0.448      16.0          3.0  12.0     0.749
+Mag 7: put 0.40d 7DTE; call RSI>=70; resell; bear; intra     0.071   0.375  -0.725        -0.215       0.330      13.0          3.0   9.0     0.751
+Mag 7: put 0.40d volDTE; call RSI>=70; resell                0.310   1.124  -0.404         0.060       0.519      14.0          6.0   8.0     0.821
+Mag 7: put 0.40d volDTE; call RSI>=70; resell; intra         0.240   0.904  -0.407         0.056       0.388      12.0          5.0   7.0     0.815
+Mag 7: put 0.40d volDTE; call RSI>=70; resell; bear          0.269   1.096  -0.341        -0.005       0.508      12.0          5.0   7.0     0.762
+Mag 7: put 0.40d volDTE; call RSI>=70; resell; bear; intra   0.203   0.802  -0.419        -0.038       0.407      10.0          4.0   6.0     0.758
+others: put 0.25d 7DTE; call RSI>=70; resell                 0.462   1.145  -0.341         0.264       0.622      19.0          4.0  14.0     0.960
+others: put 0.25d 7DTE; call RSI>=70; resell; intra          0.449   1.174  -0.341         0.264       0.596      16.0          4.0  11.0     0.948
+others: put 0.25d 7DTE; call RSI>=70; resell; bear           0.423   1.091  -0.301         0.175       0.631      20.0          3.0  16.0     0.943
+others: put 0.25d 7DTE; call RSI>=70; resell; bear; intra    0.409   1.117  -0.301         0.175       0.604      17.0          3.0  13.0     0.932
+others: put 0.25d volDTE; call RSI>=70; resell               0.351   1.083  -0.341         0.235       0.442      10.0          5.0   4.0     0.940
+others: put 0.25d volDTE; call RSI>=70; resell; intra        0.350   1.080  -0.341         0.235       0.439      10.0          5.0   4.0     0.926
+others: put 0.25d volDTE; call RSI>=70; resell; bear         0.253   0.884  -0.301         0.240       0.262      10.0          2.0   7.0     0.924
+others: put 0.25d volDTE; call RSI>=70; resell; bear; intra  0.251   0.874  -0.301         0.240       0.258      11.0          2.0   8.0     0.911
+others: put 0.40d 7DTE; call RSI>=70; resell                 0.179   0.694  -0.356         0.155       0.197      12.0          3.0   8.0     0.977
+others: put 0.40d 7DTE; call RSI>=70; resell; intra          0.317   0.980  -0.390         0.155       0.448      14.0          4.0   9.0     0.944
+others: put 0.40d 7DTE; call RSI>=70; resell; bear           0.198   0.750  -0.301         0.201       0.197      13.0          3.0   9.0     0.977
+others: put 0.40d 7DTE; call RSI>=70; resell; bear; intra    0.297   0.918  -0.390         0.201       0.372      14.0          4.0   9.0     0.947
+others: put 0.40d volDTE; call RSI>=70; resell               0.420   1.200  -0.384         0.229       0.573      15.0          5.0   9.0     0.935
+others: put 0.40d volDTE; call RSI>=70; resell; intra        0.380   1.155  -0.384         0.229       0.498      15.0          5.0   9.0     0.923
+others: put 0.40d volDTE; call RSI>=70; resell; bear         0.402   1.173  -0.367         0.358       0.436      17.0          4.0  12.0     0.931
+others: put 0.40d volDTE; call RSI>=70; resell; bear; intra  0.363   1.127  -0.367         0.358       0.368      17.0          4.0  12.0     0.918
+Mag 7: put 0.40d 30DTE; call RSI>=70                         0.209   0.786  -0.393         0.142       0.257       4.0          3.0   0.0     0.929
+others: put 0.40d 30DTE; call RSI>=70                        0.140   0.565  -0.584         0.250       0.069       5.0          4.0   0.0     0.965
+Mag 7 equal weight (daily)                                   0.317   1.026  -0.495         0.162       0.447       NaN          NaN   NaN       NaN
+others equal weight (daily)                                  0.251   1.223  -0.284         0.192       0.297       NaN          NaN   NaN       NaN
+QQQ buy-hold                                                 0.178   0.777  -0.356         0.076       0.260       NaN          NaN   NaN       NaN
+ Container deck-rotation-5df245-backend-run-6b5293de8e06 Creating 
+ Container deck-rotation-5df245-backend-run-6b5293de8e06 Created

@@ -1,0 +1,42 @@
+old 26: current rule; next
+old 26: current rule; same
+old 26: weekly over gate, 5 slots; next
+old 26: weekly over gate, 5 slots; same
+old 26: Sortino rising gate, 5 slots; next
+old 26: Sortino rising gate, 5 slots; same
+old 26: weekly under: 0.25d 30d put (switch); next
+old 26: weekly under: 0.25d 30d put (switch); same
+old 26: Sortino falling: 0.25d 30d put (switch); next
+old 26: Sortino falling: 0.25d 30d put (switch); same
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino RSI; next
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino RSI; same
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino signal; next
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino signal; same
+old 26: weekly over AND Sortino rising gate, 5 slots; next
+old 26: weekly over AND Sortino rising gate, 5 slots; same
+old 26: weekly over OR Sortino rising gate; next
+old 26: weekly over OR Sortino rising gate; same
+old 26: weekly over gate, 5 slots, calls RSI>=70 & Sortino under; next
+old 26: weekly over gate, 5 slots, calls RSI>=70 & Sortino under; same
+new 23: current rule; next
+new 23: current rule; same
+new 23: weekly over gate, 5 slots; next
+new 23: weekly over gate, 5 slots; same
+new 23: Sortino rising gate, 5 slots; next
+new 23: Sortino rising gate, 5 slots; same
+new 23: weekly under: 0.25d 30d put (switch); next
+new 23: weekly under: 0.25d 30d put (switch); same
+new 23: Sortino falling: 0.25d 30d put (switch); next
+new 23: Sortino falling: 0.25d 30d put (switch); same
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino RSI; next
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino RSI; same
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino signal; next
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino signal; same
+new 23: weekly over AND Sortino rising gate, 5 slots; next
+new 23: weekly over AND Sortino rising gate, 5 slots; same
+new 23: weekly over OR Sortino rising gate; next
+new 23: weekly over OR Sortino rising gate; same
+new 23: weekly over gate, 5 slots, calls RSI>=70 & Sortino under; next
+new 23: weekly over gate, 5 slots, calls RSI>=70 & Sortino under; same
+ Container deck-rotation-5df245-backend-run-2da05856df28 Creating 
+ Container deck-rotation-5df245-backend-run-2da05856df28 Created

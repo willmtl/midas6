@@ -1,0 +1,34 @@
+old 26: RSI <50 (current); next
+old 26: RSI <50 (current); same
+old 26: RSI >=50; next
+old 26: RSI >=50; same
+old 26: RSI any level; next
+old 26: RSI any level; same
+old 26: RSI <40; next
+old 26: RSI <40; same
+old 26: RSI 40-50; next
+old 26: RSI 40-50; same
+old 26: RSI 50-60; next
+old 26: RSI 50-60; same
+old 26: RSI 60-70; next
+old 26: RSI 60-70; same
+old 26: RSI >=70; next
+old 26: RSI >=70; same
+new 23: RSI <50 (current); next
+new 23: RSI <50 (current); same
+new 23: RSI >=50; next
+new 23: RSI >=50; same
+new 23: RSI any level; next
+new 23: RSI any level; same
+new 23: RSI <40; next
+new 23: RSI <40; same
+new 23: RSI 40-50; next
+new 23: RSI 40-50; same
+new 23: RSI 50-60; next
+new 23: RSI 50-60; same
+new 23: RSI 60-70; next
+new 23: RSI 60-70; same
+new 23: RSI >=70; next
+new 23: RSI >=70; same
+ Container deck-rotation-5df245-backend-run-e64180527bfe Creating 
+ Container deck-rotation-5df245-backend-run-e64180527bfe Created

@@ -1,0 +1,67 @@
+Sat Dec 12 18:32:35 2026    /app/engine/reports/prof.out
+         1325679920 function calls (1292712442 primitive calls) in 1117.395 seconds
+   Ordered by: cumulative time
+   List reduced from 4094 to 35 due to restriction <35>
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    558/1    0.009    0.000 1117.530 1117.530 {built-in method builtins.exec}
+        1    0.258    0.258 1117.530 1117.530 engine/reports/book_chart.py:1(<module>)
+        1    0.010    0.010 1109.364 1109.364 /app/engine/backtest.py:272(__init__)
+       51    2.240    0.044 1085.217   21.279 /app/engine/backtest.py:289(_daily_iv_z)
+    87558    1.645    0.000  850.532    0.010 /app/engine/backtest.py:60(surface)
+    87103   11.048    0.000  848.886    0.010 /app/engine/backtest.py:67(_surface)
+    85836   30.763    0.000  317.808    0.004 /app/engine/vol.py:39(implied_vol)
+  5321832  114.783    0.000  281.058    0.000 /app/engine/vol.py:20(bs_price)
+  2126637    6.633    0.000  233.528    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4283(__getitem__)
+    87555    5.946    0.000  228.531    0.003 /app/engine/backtest.py:85(pick)
+   568439    4.829    0.000  171.722    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/generic.py:4048(take)
+2127935/1784236    2.654    0.000  165.118    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/ops/common.py:122(new_method)
+   568388    1.756    0.000  160.721    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py:1069(take)
+   428536    1.708    0.000  157.778    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4358(_getitem_bool_array)
+ 10729500  144.954    0.000  147.725    0.000 /app/engine/vol.py:11(_ncdf)
+   568961   10.783    0.000  133.917    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py:817(reindex_indexer)
+    85887    2.127    0.000  116.662    0.001 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:8583(dropna)
+  4000739    5.804    0.000  104.303    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/internals/blocks.py:1054(take_nd)
+   429688    2.895    0.000   97.544    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4540(__setitem__)
+  5573731    8.273    0.000   95.452    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/generic.py:6419(__getattr__)
+4740952/4172513    7.460    0.000   94.350    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/array_algos/take.py:60(take_nd)
+  1010703    0.947    0.000   90.013    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/series.py:7386(_arith_method)
+  1011010    6.312    0.000   88.213    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/base.py:1701(_arith_method)
+  1783882    5.254    0.000   87.485    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/series.py:7466(_construct_result)
+   429688    1.210    0.000   82.824    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4871(_set_item)
+2048199/2047739   11.633    0.000   80.252    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/series.py:360(__init__)
+   429688    2.450    0.000   62.960    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4855(_set_item_mgr)
+285273083/280680970   41.382    0.000   60.255    0.000 {built-in method builtins.isinstance}
+  1759824    3.561    0.000   58.201    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4239(_ixs)
+   601364    2.085    0.000   57.021    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/series.py:7358(_cmp_method)
+   429688    2.908    0.000   55.203    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py:1571(insert)
+  1697948    1.210    0.000   52.017    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4978(_get_item)
+  3689961   15.709    0.000   40.855    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/array_algos/take.py:130(_take_nd_ndarray)
+   429688    1.759    0.000   39.208    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:7497(insert)
+   853422    4.704    0.000   38.587    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py:410(apply)
+Sat Dec 12 18:32:35 2026    /app/engine/reports/prof.out
+         1325679920 function calls (1292712442 primitive calls) in 1117.395 seconds
+   Ordered by: internal time
+   List reduced from 4094 to 20 due to restriction <20>
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+ 10729500  144.954    0.000  147.725    0.000 /app/engine/vol.py:11(_ncdf)
+  5321832  114.783    0.000  281.058    0.000 /app/engine/vol.py:20(bs_price)
+285273083/280680970   41.382    0.000   60.255    0.000 {built-in method builtins.isinstance}
+    85836   30.763    0.000  317.808    0.004 /app/engine/vol.py:39(implied_vol)
+   568439   26.190    0.000   26.504    0.000 /usr/local/lib/python3.12/site-packages/pyarrow/compute.py:468(take)
+  3689961   15.709    0.000   40.855    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/array_algos/take.py:130(_take_nd_ndarray)
+  2708075   15.441    0.000   21.334    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/arrays/arrow/array.py:1046(__getitem__)
+   517156   15.354    0.000   22.129    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/arrays/string_arrow.py:233(_from_sequence)
+  4826833   12.044    0.000   13.645    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/dtypes/cast.py:465(maybe_promote)
+2048199/2047739   11.633    0.000   80.252    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/series.py:360(__init__)
+56084584/35151945   11.447    0.000   15.558    0.000 {built-in method builtins.len}
+  2651671   11.316    0.000   34.497    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/construction.py:580(sanitize_array)
+  7018236   11.186    0.000   13.659    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/generic.py:6359(__finalize__)
+    87103   11.048    0.000  848.886    0.010 /app/engine/backtest.py:67(_surface)
+   568961   10.783    0.000  133.917    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py:817(reindex_indexer)
+52141757/51048461   10.729    0.000   27.735    0.000 {built-in method numpy.asarray}
+  5674597    9.645    0.000   13.146    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:657(_simple_new)
+64029267/63170803    9.205    0.000   15.315    0.000 {built-in method builtins.getattr}
+  6398408    8.542    0.000    8.542    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+  5573731    8.273    0.000   95.452    0.000 /usr/local/lib/python3.12/site-packages/pandas/core/generic.py:6419(__getattr__)
+ Container deck-rotation-5df245-backend-run-4c99c7aefab9 Creating 
+ Container deck-rotation-5df245-backend-run-4c99c7aefab9 Created

@@ -1,0 +1,18 @@
+old 26: current rule (no exit); next
+old 26: current rule (no exit); same
+old 26: exit all >=50 only in profit; next
+old 26: exit all >=50 only in profit; same
+old 26: exit shares+calls >=50 only in profit; next
+old 26: exit shares+calls >=50 only in profit; same
+old 26: exit all >=60 only in profit; next
+old 26: exit all >=60 only in profit; same
+new 23: current rule (no exit); next
+new 23: current rule (no exit); same
+new 23: exit all >=50 only in profit; next
+new 23: exit all >=50 only in profit; same
+new 23: exit shares+calls >=50 only in profit; next
+new 23: exit shares+calls >=50 only in profit; same
+new 23: exit all >=60 only in profit; next
+new 23: exit all >=60 only in profit; same
+ Container deck-rotation-5df245-backend-run-beeacf27452a Creating 
+ Container deck-rotation-5df245-backend-run-beeacf27452a Created

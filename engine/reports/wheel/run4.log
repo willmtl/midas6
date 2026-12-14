@@ -1,0 +1,73 @@
+== SPY
+== IWM
+== GLD
+== QQQ
+== GOOGL
+== MSFT
+== NVDA
+== AMZN
+== META
+== AAPL
+== SNDK
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/indexes/datetimes.py", line 2220, in get_loc
+    return self._partial_date_slice(reso, parsed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/indexes/datetimelike.py", line 569, in _partial_date_slice
+    raise KeyError
+KeyError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/experiments/wheel.py", line 110, in <module>
+    res = {"buy-hold": stats(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())}
+--
+    raise KeyError(key) from err
+KeyError: '2022'
+== AMD
+== AVGO
+== MU
+== JPM
+== GS
+== BAC
+== BRK.B
+== V
+== XLF
+== XOM
+== CVX
+== XLE
+== UNH
+== LLY
+== ABBV
+== JNJ
+== XLV
+== WMT
+== COST
+== KO
+== XLP
+== CAT
+== GE
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/indexes/datetimes.py", line 2220, in get_loc
+    return self._partial_date_slice(reso, parsed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/indexes/datetimelike.py", line 569, in _partial_date_slice
+    raise KeyError
+KeyError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/experiments/wheel.py", line 110, in <module>
+    res = {"buy-hold": stats(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())}
+--
+    raise KeyError(key) from err
+KeyError: '2022'
+== XLI
+== TSLA
+== HD

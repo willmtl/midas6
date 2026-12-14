@@ -1,0 +1,20 @@
+year 2021 RKLB +21% dd -45%
+year 2022 RKLB -69% dd -71%
+year 2023 RKLB +43% dd -48%
+year 2024 RKLB +380% dd -36%
+year 2025 RKLB +179% dd -48%
+year 2026 RKLB -27% dd -70%
+                               cagr  sharpe  max_dd  x money  assigned
+ref SPY put 0.2 call 0.5      -9.73    0.02  -70.87     0.58      11.0
+ref SPY put 0.2 call 0.2       5.05    0.38  -63.98     1.30       9.0
+ref SPY put 0.25 call 0.2      0.12    0.32  -64.00     1.01       9.0
+ref QQQ put 0.2 call 0.5     -10.99   -0.01  -70.87     0.54      11.0
+ref QQQ put 0.2 call 0.2       0.33    0.31  -63.98     1.02       6.0
+ref QQQ put 0.25 call 0.2     -1.46    0.30  -64.00     0.93       6.0
+never call put 0.2 call 0.5   41.83    0.83  -69.71     6.28       1.0
+never call put 0.2 call 0.2   41.83    0.83  -69.71     6.28       1.0
+never call put 0.25 call 0.2  42.40    0.84  -69.71     6.41       1.0
+RKLB buy-hold                 38.33    0.79  -82.96     5.51       0.0
+QQQ wheel same period         24.62    1.39  -13.67     3.19       0.0
+ Container deck-rotation-5df245-backend-run-5dae375bcc93 Creating 
+ Container deck-rotation-5df245-backend-run-5dae375bcc93 Created

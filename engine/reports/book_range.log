@@ -1,0 +1,42 @@
+old 26: current rule (cross-down <50, RSI>=70 calls); next
+old 26: current rule (cross-down <50, RSI>=70 calls); same
+old 26: ADX<20, RSI 40-60, calls on cross-up; next
+old 26: ADX<20, RSI 40-60, calls on cross-up; same
+old 26: ADX<20, RSI 40-60, calls on cross-up or RSI>=70; next
+old 26: ADX<20, RSI 40-60, calls on cross-up or RSI>=70; same
+old 26: ADX<20, RSI 45-55, calls on cross-up; next
+old 26: ADX<20, RSI 45-55, calls on cross-up; same
+old 26: ADX<20, RSI 45-55, calls on cross-up or RSI>=70; next
+old 26: ADX<20, RSI 45-55, calls on cross-up or RSI>=70; same
+old 26: ADX<25, RSI 40-60, calls on cross-up; next
+old 26: ADX<25, RSI 40-60, calls on cross-up; same
+old 26: ADX<25, RSI 40-60, calls on cross-up or RSI>=70; next
+old 26: ADX<25, RSI 40-60, calls on cross-up or RSI>=70; same
+old 26: ADX<25, RSI 45-55, calls on cross-up; next
+old 26: ADX<25, RSI 45-55, calls on cross-up; same
+old 26: ADX<25, RSI 45-55, calls on cross-up or RSI>=70; next
+old 26: ADX<25, RSI 45-55, calls on cross-up or RSI>=70; same
+old 26: no ADX, RSI 40-60, calls on cross-up or RSI>=70; next
+old 26: no ADX, RSI 40-60, calls on cross-up or RSI>=70; same
+new 23: current rule (cross-down <50, RSI>=70 calls); next
+new 23: current rule (cross-down <50, RSI>=70 calls); same
+new 23: ADX<20, RSI 40-60, calls on cross-up; next
+new 23: ADX<20, RSI 40-60, calls on cross-up; same
+new 23: ADX<20, RSI 40-60, calls on cross-up or RSI>=70; next
+new 23: ADX<20, RSI 40-60, calls on cross-up or RSI>=70; same
+new 23: ADX<20, RSI 45-55, calls on cross-up; next
+new 23: ADX<20, RSI 45-55, calls on cross-up; same
+new 23: ADX<20, RSI 45-55, calls on cross-up or RSI>=70; next
+new 23: ADX<20, RSI 45-55, calls on cross-up or RSI>=70; same
+new 23: ADX<25, RSI 40-60, calls on cross-up; next
+new 23: ADX<25, RSI 40-60, calls on cross-up; same
+new 23: ADX<25, RSI 40-60, calls on cross-up or RSI>=70; next
+new 23: ADX<25, RSI 40-60, calls on cross-up or RSI>=70; same
+new 23: ADX<25, RSI 45-55, calls on cross-up; next
+new 23: ADX<25, RSI 45-55, calls on cross-up; same
+new 23: ADX<25, RSI 45-55, calls on cross-up or RSI>=70; next
+new 23: ADX<25, RSI 45-55, calls on cross-up or RSI>=70; same
+new 23: no ADX, RSI 40-60, calls on cross-up or RSI>=70; next
+new 23: no ADX, RSI 40-60, calls on cross-up or RSI>=70; same
+ Container deck-rotation-5df245-backend-run-154aeda75bfb Creating 
+ Container deck-rotation-5df245-backend-run-154aeda75bfb Created
