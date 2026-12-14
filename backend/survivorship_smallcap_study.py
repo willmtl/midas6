@@ -5042,6 +5042,8 @@ def build():
             _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
         if os.environ.get("RSI_SKIP"):
             _kw = dict(_kw, rsi_band=tuple(float(v) for v in os.environ["RSI_SKIP"].split(",")))   # RSI(14) skip band A/B: "lo,hi"
+        if os.environ.get("TOP5"):
+            _kw = dict(_kw, top5=os.environ["TOP5"])                 # two-stage pick A/B: 5 cheapest P/B, then pick5 method (e.g. mom6_hi)
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
@@ -5067,6 +5069,8 @@ def build():
             suffix += f"_w{os.environ['CONV_W']}"
         if os.environ.get("RSI_SKIP"):
             suffix += "_rsi" + os.environ["RSI_SKIP"].replace(",", "-")
+        if os.environ.get("TOP5"):
+            suffix += "_top5" + os.environ["TOP5"]
         if os.environ.get("PROFIT"):
             suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:
