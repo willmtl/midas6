@@ -2347,6 +2347,24 @@ Conclusion: no clear winner; TSMOM (6-12m) and the 50/200 cross are the most rob
 holding, drawdown cut by ~1/3, Sharpe +0.1-0.2), Donchian cuts drawdown most but gives up return, MACD signal-line
 cross is noise (only MACD > 0, a slow momentum proxy, works). The edge is drawdown control, not return.
 
+### 2026-12-14: rotate into sectors/commodities when their ratio to SPY trends (`experiments/trend_ratio.py`)
+Synthetic ratio = ETF / SPY (total return) for XLB XLE XLF XLI XLK XLP XLU XLV XLY QQQ IWM EFA EEM TLT USO GLD SLV
+DBC. The four indicators from `trend_4way.py` run on the ratio. (1) Switch: hold the ETF while its ratio trend is
+up, else SPY, 5 bps per leg; parameter picked on pre-2021 information ratio, scored 2021+. (2) Rotation books 2007+:
+equal-weight every ETF whose ratio trend is up (SPY when none), plus relative-strength top-N (126d ratio return,
+monthly).
+- Switch, mean of 18 ETFs, 2021+ IR vs SPY: just holding the ETF -0.11; TSMOM -0.31, SMA -0.22, Donchian -0.16,
+  MACD -0.09. The rule beats holding the ETF on only 28-44% of ETFs. Pre-2021 in-sample IR was only 0.03-0.11.
+  Only XLE and USO have positive 2021+ IR (+0.3/+0.5), and holding them outright did as well (2022 oil spike).
+- Books vs SPY (2007+ CAGR / Sharpe / maxDD; SPY 10% / 0.60 / -55%): best SMA 50/200x 11% / 0.70 / -40%, TSMOM
+  252d 10% / 0.66 / -46%, Donchian 252/126 10% / 0.65 / -39%; active return -0% to -5%/yr, IR -0.03 to -0.47 for
+  every book. 2021+: none beats SPY on CAGR except MACD 2x (14% / 1.02, IR +0.07, a one-cell fluke between 1x -0.37
+  and 4x -0.24) and TSMOM 252d (+1%/yr, IR +0.04). Fast params (63d, SMA 50, MACD 1x) lose 4-9%/yr.
+- Relative-strength top-1/3/5: 2007+ IR -0.04 to -0.12; top-1 2021+ +6%/yr but maxDD -48% (one-name bets).
+Conclusion: no edge. Sector/commodity ratios to SPY don't trend persistently enough to pay for switching; the
+only thing the books add is a slightly smaller drawdown (from holding bonds/gold/staples at times), not return.
+Slow rules (6-12m) just approach SPY; fast rules lose. Stay in SPY/QQQ for beta.
+
 ## 2026-12-13 — Loss-maker filters on the flagship (`PROFIT` env: 1 | improving | runway) — all rejected
 Flagship (core + max_dil 0.30) has 37% loss-making picks; they earned MORE per pick (+6.14%/mo, n=237) than profitable ones (+2.09%, n=406).
 
@@ -2809,3 +2827,114 @@ Best wheel (down+intra +roll, 7-day, 0.20 puts, 0.50 calls), $208,623, 2020-03 t
 - Triple DD on Mag 7 (calls when stock vs QQQ red, AND/OR QQQ vs SPY red), avg over 7 names: stock vs QQQ only 13.4/0.67/-37; either red 13.8/0.72/-33; both red 18.6/0.75/-41 (TSLA 22.9, its 2020-22 alone 39.8). Best single-name variant is "both red", far below the QQQ wheel.
 - QQQ/SPY switching (`wheel_switch.py`): every rule loses CAGR vs QQQ always (vol-ratio switch 26.9/1.63/-16, 113 switches).
 - Verdict: stay on the QQQ wheel. Use RSP as the DD reference if SPY is ever wheeled.
+### 2026-12-14: same ratio study, signals on the raw price ratio (`RAW=1 experiments/trend_ratio.py`)
+Signals from split-adjusted closes without dividends (the XLE/SPY line a chart shows); P&L still total return.
+Default (dividend-adjusted ratio) numbers above reproduce unchanged.
+- Switch, mean 2021+ IR vs SPY: hold -0.11; TSMOM -0.27 (was -0.31), SMA -0.22, Donchian -0.16, MACD -0.16 (was
+  -0.09). Rule beats holding the ETF on 39/28/56/33% of ETFs (TSMOM/SMA/Donchian/MACD).
+- Books 2007+ (SPY 10% / 0.60 / -55%): SMA 50/200x 11% / 0.71 / -40% IR -0.02, SMA 250 11% / 0.73 / -39%,
+  TSMOM 189-252d 10% / 0.70 / -43%; 2021+ best SMA 50/200x 13% / 0.86 IR +0.05, TSMOM 252d IR +0.01, Donchian
+  20/10 IR +0.03, RS top-1 15% / 0.56 / -48% IR +0.21. Every 2007+ IR still <= 0.
+Conclusion: raw vs adjusted ratio changes IRs by a few hundredths; conclusion unchanged, no edge. Slow books keep
+SPY's return with a ~15-point smaller drawdown.
+
+## UUUU vs uranium pairs trade (2026-12-14): no edge
+
+`engine/experiments/uuuu_uranium_pair.py`. Is UUUU (Energy Fuels) arbitrageable against uranium? There is no hard
+arbitrage (UUUU is a miner + rare-earth processor, not a claim on U3O8), so this tests the statistical version.
+Rolling 252d OLS of UUUU daily returns on two hedges, residual from trailing betas (no lookahead). Signal: z of the
+last L residual days; trade sign x the z when |z| > k, next close. Costs: 10 bps per UUUU change + 3%/yr borrow
+when short UUUU. Grid sign {reversion, momentum} x L x k, pick in-sample (pre-2023), score 2023+.
+
+Daily return correlation with UUUU, 2023-2026: U.UN (physical uranium, USD) 0.47-0.56, URNM 0.79-0.88,
+REMX 0.30-0.72, MP 0.32-0.78. In 2026 rare earths (MP 0.78) are as tied to it as physical uranium is, or more.
+
+| hedge | R2 | residual vol | picked (IS IR) | OOS IR | grid OOS IR median | grid share > 0 |
+|---|---|---|---|---|---|---|
+| U.UN + REMX (2011+) | 0.05 | 69%/yr | momentum L3 k1.5 (0.89) | -0.19 | -0.12 | 44% |
+| URNM + REMX (2020+) | 0.69 | 42%/yr | momentum L20 k1.0 (0.84) | -0.10 | -0.18 | 25% |
+
+- Physical uranium barely hedges UUUU (R2 0.05): the stock is not "uranium plus noise".
+- Against URNM the hedge works (R2 0.69), but the residual has no usable reversion or momentum (lag-1 autocorr -0.08
+  only, gone after costs). In-sample winners flip negative out of sample.
+- SPUT discount-to-NAV not tested: Sprott publishes only the current NAV, no free daily history.
+
+## 2026-12-14: 40% CAGR without margin: QQQ final wheel + a TQQQ wheel sleeve (`engine/experiments/wheel_mix.py`)
+
+Cash-secured only, no borrowing. TQQQ wheel = the final wheel's rules (QQQ's down+intra call signal, mega-cap earnings
+skip, 7-day, +roll, exp_same) on TQQQ. $208,623 start, mid fills, 2020-03 to 2026-12. "2021+" = CAGR from 2021-01.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | 2021+ |
+|---|---|---|---|---|---|---|
+| QQQ final wheel | 31.42 | 1.84 | -10.45 | 35.46 | 28.53 | 26.36 |
+| TQQQ put 0.10 / call 0.50 | 43.05 | 1.00 | -45.40 | 58.33 | 32.88 | 32.20 |
+| TQQQ put 0.10 / call 0.30 | 52.17 | 1.05 | -45.40 | 75.78 | 37.03 | 35.51 |
+| TQQQ put 0.15 / call 0.50 | 38.59 | 0.92 | -49.26 | 46.65 | 33.00 | 28.86 |
+| TQQQ put 0.15 / call 0.30 | 56.43 | 1.09 | -49.26 | 71.12 | 47.34 | 42.10 |
+| TQQQ put 0.20 / call 0.50 | 43.08 | 0.93 | -52.21 | 22.15 | 60.37 | 33.03 |
+| TQQQ put 0.20 / call 0.30 | 36.46 | 0.82 | -55.32 | 17.82 | 52.55 | |
+| TQQQ put 0.25 / call 0.50 | 42.56 | 0.93 | -53.53 | 17.35 | 64.04 | 31.91 |
+| TQQQ put 0.25 / call 0.30 | 32.20 | 0.77 | -65.00 | 7.13 | 54.72 | 18.73 |
+| 80% QQQ / 20% TQQQ (0.15 / 0.30), never rebalanced | 38.84 | 1.40 | -20.29 | 43.95 | 35.44 | 31.91 |
+| same, rebalanced each January | 36.88 | 1.54 | -14.54 | 43.03 | 32.69 | 29.78 |
+| **70% / 30%, never rebalanced** | **41.83** | **1.30** | **-24.20** | 47.87 | 37.91 | 33.94 |
+| 70% / 30%, rebalanced each January | 39.50 | 1.43 | -18.79 | 46.72 | 34.68 | 31.43 |
+| 60% / 40%, never rebalanced | 44.49 | 1.24 | -27.00 | 51.60 | 39.94 | 35.64 |
+| **60% / 40%, rebalanced each January** | **42.07** | **1.34** | **-23.18** | 50.34 | 36.62 | 33.05 |
+| 50% / 50%, never rebalanced | 46.91 | 1.20 | -29.11 | 55.18 | 41.65 | 37.10 |
+| 50% / 50%, rebalanced each January | 44.58 | 1.27 | -27.56 | 53.92 | 38.51 | 34.63 |
+
+- 40% without margin is reachable with a 30-40% TQQQ sleeve, at about twice the drawdown (-19 to -24) and a Sharpe of
+  1.30-1.43, against 1.30x margin on QQQ alone: 40.51 / 1.81 / -13.37. Margin is the better way to 40%.
+- The TQQQ sleeve's settings were picked in sample (best Sharpe), and neighbouring deltas swing from 32% to 56% CAGR
+  with -45% to -65% drawdowns. The sleeve's result is fragile; treat the mixes as an upper estimate.
+- From 2021 no mix here reaches 40% (best 37.10 at 50 / 50).
+
+### 2026-12-14: seasonality, SPY/QQQ calendar effects and sector month-of-year rotation (`experiments/seasonality.py`)
+
+yfinance total-return closes, SPY 1993+, QQQ 1999+, 9 SPDR sectors 1999+. SPY by calendar month: Nov +2.29% (t 3.1),
+Apr +2.00% (t 2.5), Jul +1.42% (t 2.2), Sep -0.47% (t -0.6, only negative month); month-mean correlation 1993-2009 vs
+2010+ 0.35, so only Nov/Apr strong and Sep weak are stable. Halloween (Nov-Apr vs May-Oct): SPY 14.7% vs 8.9%/yr, diff
+t 0.9; QQQ 13.6% vs 13.2%, none; 2010+ May-Oct still 12% (SPY) / 19% (QQQ), so selling in May costs return.
+Turn of month (last + first 3 days): SPY 8.1 vs 3.8 bps/day, QQQ 10.9 vs 4.0 (19% of days carry 33-39% of return),
+weaker 2010+ (7.7 vs 5.1, 10.8 vs 6.6); the one effect that persists, but every day is still positive, so no exit rule.
+Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlation 1999-2012 vs 2013+ -0.14.
+Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
+-4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
+
+### 2026-12-14: six new option ideas (`gex_regime.py`, `weekend_theta.py`, `dispersion.py`, `panic_putwrite.py`, `vix_etp.py`, `event_straddles.py`)
+
+All at bid/ask (sell at bid, buy at ask), settled at intrinsic unless stated, SPY/QQQ ThetaData EOD chains 2020-03..2026-12. IS <=2023, OOS 2024+. None beats QQQ buy-hold or the wheel.
+
+1. Dealer GEX (OI x BS gamma x 100 x S^2 x 1%, calls +, puts -, <= 60 DTE, / 20d $vol). A real vol signal: next-day |ret| SPY 1.02% when GEX<0 vs 0.56% when GEX>0, QQQ 1.37 vs 0.79; Q1 -> Q5 monotonic. Trading it (1-3DTE, else 7DTE, non-overlapping, % of spot per trade): sell QQQ straddle every day -0.011 (t -0.3); only GEX>0 +0.071 (t 2.2; IS +0.127, OOS +0.030 t 0.8); QQQ 0.20 strangle GEX>0 +0.039 (OOS +0.003); SPY straddle GEX>0 +0.047 (OOS +0.052 t 1.8). Buying vol when GEX<0: t < 1.3, the higher vol is priced. Edge small, QQQ gone OOS. Candidate only as a short-put entry filter on the wheel (untested).
+2. Weekend theta (sell at one close, buy back next close, delta-hedged at entry). At mid real: gap>1d +0.03..+0.055% of spot, t 2-4; 1-day gaps ~0. At quotes +0.02% (t <= 1.6), at most +1.4%/yr at 1x notional, below T-bills, naked tail risk. No edge.
+3. Dispersion, monthly ~30 DTE short QQQ ATM straddle vs long ATM straddles on top-10 names, equal vega, 61 trades: mid +0.26% of QQQ spot (t 0.9), at quotes -0.04 (11 spreads cost 0.6%); reverse -0.56; top-tercile implied corr (n 5) -0.78. No edge.
+4. Short VIX ETP, filter VIX < 50d avg and VIX < VIX3M (on 59% of days), 2019-06+. CAGR/Sharpe/DD: short VXX always 4.2/0.45/-88; filtered 18.0/0.63/-56 (IS 34.5/0.94/-45, OOS -3.7/0.06/-56); SVXY filtered 10.6/0.60/-32 (OOS 1.1). VXX bear call 0.30/0.10 30DTE: filtered +1.6% of risk (t 1.6; IS +4.0, OOS -2.7), always -1.8. No edge, OOS negative (Aug 2024, Apr 2025).
+5. FOMC/CPI one-night ATM straddle (close before -> event close), % of premium: QQQ FOMC mid +2.9 (t 0.6), long -1.1, short -7.2; CPI mid +0.1; SPY similar; control nights mid ~0. Events fairly priced; IS/OOS signs flip. No edge. Dates hardcoded (FRED/BLS unreachable), no 2026 CPI.
+6. Panic put-write, 30DTE cash-secured, T-bills when idle. CAGR/Sharpe/DD all: SPY buy-hold 14.6/0.76/-29; SPY 0.20d always 8.2/0.84/-17; 0.30d VIX>30 6.1/0.70/-20 (invested 23% of days, mostly T-bill yield); SPY -10% trigger 2.8/0.33/-21 (sells into falls). QQQ the same picture. No edge beyond the always-on put-write = beta.
+
+- Buy-back rule after a crash (2026-12-14, backend/buyback_rule_study.py, on UUUU's "when can I buy back in"): setup close
+  >= 50% below its 252-session high; 12 uranium/rare-earth names + ETFs, EODHD daily 2007-2026, one trade per 63 sessions.
+  12m mean / median / share up, all names: any setup day +31% / -1% / 44% (n 216); early (green DD + RSI x up SMA14, 3d)
+  +31% / -2% / 44% (n 101); safe50 (+ close > SMA50) +7% / -14% / 40%; safeW (+ weekly DD green) +10% / -10% / 44%.
+  Avg deepest drop in the 6 months after entry -28..-34% for every rule. Parked exit (red DD + RSI x down) wins 29-32%.
+  UUUU alone (since 2007): early n 22, 12m median -21%, 9/21 up, parked exit -1% avg, 3/22 wins; any day 12m median -20%.
+  Means are carried by a few rebounds (2010, 2020). VERDICT: DD/RSI timing adds nothing after a crash; confirmation entries
+  are worse. Don't use it to time buy-backs in uranium/rare-earth names.
+## 2026-12-14 — Flagship capacity fixes (COST_LAB=flagship + COST_EXEC / COST_CAP / COST_MINDVOL / COST_BREADTH)
+
+Same cost model as the entry above: half-spread + square-root impact, σd 3%. Net CAGR / Sharpe by AUM:
+| Variant | $1M | $5M | $10M | $50M | $100M | $500M |
+|---|---|---|---|---|---|---|
+| baseline (1-day fill) | 53.4% / 1.40 | 42.0 / 1.17 | 33.9 / 1.00 | 4.2 / 0.28 | -14.0 / -0.25 | -63.5 / -2.27 |
+| work orders over 3 days | 57.5 / 1.47 | 50.7 / 1.34 | 45.7 / 1.25 | 26.3 / 0.83 | 13.4 / 0.52 | -29.2 / -0.76 |
+| work orders over 5 days | 58.8 / 1.50 | 53.4 / 1.40 | 49.5 / 1.32 | 33.9 / 1.00 | 23.2 / 0.76 | -14.0 / -0.25 |
+| cap position at 5% of ADV, excess in the sector ETF | 54.3 / 1.42 | 35.7 / 1.15 | 28.3 / 1.04 | 20.6 / 0.93 | 19.2 / 0.91 | 18.8 / 0.90 |
+| min $vol $20M (gross 43.0% / 1.17) | 34.7 / 1.00 | 27.6 / 0.85 | 22.5 / 0.74 | 3.0 / 0.25 | -9.7 / -0.11 | -49.4 / -1.62 |
+| 3 picks/sector (gross 50.3% / 1.31) | 40.4 / 1.12 | 31.8 / 0.94 | 25.8 / 0.81 | 2.8 / 0.24 | -11.9 / -0.18 | -55.3 / -1.88 |
+| all four combined (gross 36.2% / 1.04) | 31.5 / 0.94 | 26.3 / 0.88 | 20.6 / 0.78 | 17.3 / 0.77 | 17.8 / 0.82 | 19.2 / 0.90 |
+
+- Multi-day execution is the biggest lever: with 5 days, $10M keeps a 1.32 Sharpe and $50M ≈ SPY+. Caveat: the model doesn't charge for the price drifting while an order is worked, so these rows are optimistic.
+- The ADV cap keeps a Sharpe of about 0.9 at any size, because large books become a sector-ETF book. Book check: the trace reproduces the engine total exactly (17,538%). The same weights held in the sector ETFs give 433% (no ETF-nan months). That is far above the equal-weight ETF-only result (78%), so the conviction weighting and the stock filters also pick better ETFs. ETF trading cost is ignored.
+- Raising min $vol to $20M and holding 3 picks/sector both cut the gross edge more than they save in costs. Rejected.
+- Practical plan: about $1–5M runs the flagship as-is with orders worked over 3–5 days. Beyond that, add the 5% ADV cap with ETF overflow.

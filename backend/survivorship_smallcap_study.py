@@ -468,6 +468,7 @@ def build():
     _spy_d = etf_daily[BENCH]["Close"]
     _spy200 = _spy_d.rolling(200).mean().pipe(_me).reindex(midx)
     bull_200 = (spy_m >= _spy200)          # True = above 200d MA (bull); the classic trend filter
+    bull_50 = (spy_m >= _spy_d.rolling(50).mean().pipe(_me).reindex(midx))   # spy200="pullback": below 50d but above 200d
     # SPY RSI(14) at month-end (PIT, Wilder EMA on daily closes) — gates the tl_support entry tilt: the dip-in-
     # rising-trend pick only pays in HEALTHY/uptrend markets (SPY RSI high), so apply it only when RSI>=45, else
     # take the plain cheapest. Best risk-adjusted + threshold-robust variant (SPY_RSI_LAB: Sh 1.95 vs 1.91).
@@ -2254,11 +2255,16 @@ def build():
                                                     "delisted": False, "mae": None, "conviction": False})
             if wsum <= 0:
                 continue
+            _pull = spy200 == "pullback" and bool(bull_200.get(date, True)) and not bool(bull_50.get(date, True))
+            if tr is not None and spy200 == "pullback":
+                tr["exposure"] = 0.5 if _pull else 1.0
             if ndate is None:              # LIVE pick month: picks recorded in tr, no forward return -> emit & stop
                 if tr is not None:
                     trace.append(tr)
                 continue
             _mret = rr / wsum
+            if _pull:                      # pullback in an uptrend -> half (below 200d = rebound months, stay full)
+                _mret *= 0.5
             if not bool(bull_200.get(date, True)):       # SPY below 200d MA -> risk-off overlays
                 if spy200 == "cash":
                     _mret = 0.0                          # sit in cash this month
@@ -3440,15 +3446,34 @@ def build():
         base = dict(country_ok=_is_usca, regime_switch="either", regime_signal="multi", entry="tl_rsi")
         if os.environ["COST_LAB"] == "flagship":   # the deployed flagship (CONFIG=flagship) instead of the old tl_rsi book
             base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70))
+        if os.environ.get("COST_MINDVOL"):                    # stricter liquidity floor ($/day)
+            base["min_dvol"] = float(os.environ["COST_MINDVOL"])
+        NB = int(os.environ.get("COST_BREADTH", "1"))         # 2/3: blend in the 2nd/3rd-cheapest picks (BREADTH_LAB proxy)
+        CAP = float(os.environ.get("COST_CAP", "0"))          # position <= CAP x day's $vol; excess parked in the sector ETF
         tr = []
         f = run(True, True, trace=tr, **base)
-        dates = [d for d, _ in f["monthly"]]; gm = dict(f["monthly"])
-        # per-month held book: ticker -> (weight_fraction, dvol_usd)
+        dates = [d for d, _ in f["monthly"]]; gm = dict(f["monthly"]); trs = [tr]
+        for e in ("second", "third")[:NB - 1]:
+            trs.append([]); m2 = dict(run(True, True, trace=trs[-1], **{**base, "entry": e})["monthly"])
+            gm = {d: gm[d] + m2[d] for d in dates}
+        gm = {d: v / NB for d, v in gm.items()}
+
+        def _etf_r(m, etf):
+            try:
+                return float(etf_m.at[pd.Timestamp(m["ndate"]), etf] / etf_m.at[pd.Timestamp(m["date"]), etf] - 1)
+            except (KeyError, TypeError):
+                return float("nan")
+        # per-month held book: ticker -> (weight_fraction, dvol_usd, stock ret, sector-ETF ret)
         books = []
-        for m in tr:
-            ps = [p for p in m.get("picks", []) if p.get("weight") and p.get("ret") is not None and p.get("dvol_usd")]
-            W = sum(p["weight"] for p in ps) or 1.0
-            books.append({p["ticker"]: (p["weight"] / W, float(p["dvol_usd"])) for p in ps})
+        for ms in zip(*trs):
+            bk = {}
+            for m in ms:
+                ps = [p for p in m.get("picks", []) if p.get("weight") and p.get("ret") is not None and p.get("dvol_usd")]
+                W = sum(p["weight"] for p in ps) or 1.0
+                for p in ps:
+                    bk[p["ticker"]] = (bk.get(p["ticker"], (0.0,))[0] + p["weight"] / W / NB, float(p["dvol_usd"]),
+                                       float(p["ret"]), _etf_r(m, p.get("etf")))
+            books.append(bk)
 
         SIG_D = float(os.environ.get("COST_SIG", "0.03"))     # small-cap daily vol assumption (impact scale)
         EXEC_D = float(os.environ.get("COST_EXEC", "1.0"))    # trading days to work each order (1 = aggressive)
@@ -3462,6 +3487,12 @@ def build():
             rets = []; turns = []; parts = []; worst_p = 0.0; prev = {}
             for k, d in enumerate(dates):
                 cur = books[k] if k < len(books) else {}
+                adj = 0.0
+                if CAP:   # overflow into the sector ETF: swaps stock ret for ETF ret; ETF trading cost ignored (~1bp)
+                    for t, (w, dv, r, er) in list(cur.items()):
+                        wc = min(w, CAP * dv / aum)
+                        if wc < w and np.isfinite(er):
+                            adj += (w - wc) * (er - r); cur = {**cur, t: (wc, dv, r, er)}
                 cost_usd = 0.0; traded_usd = 0.0
                 for t in set(cur) | set(prev):
                     fw_c = cur.get(t, (0.0, 0.0))[0]; fw_p = prev.get(t, (0.0, 0.0))[0]
@@ -3477,7 +3508,7 @@ def build():
                     cost_bps = hspread_bps(dv) + SIG_D * 1e4 * (part ** 0.5)   # spread + sqrt-impact
                     cost_usd += order * cost_bps / 1e4
                 drag = cost_usd / aum
-                rets.append(gm[d] - drag)
+                rets.append(gm[d] + adj - drag)
                 turns.append(traded_usd / (2.0 * aum))        # one-way turnover fraction
                 prev = cur
             return np.asarray(rets, float), float(np.mean(turns)), (float(np.median(parts)) if parts else 0.0), worst_p
@@ -3491,8 +3522,12 @@ def build():
 
         gr = np.asarray([gm[d] for d in dates], float)
         gt, gc, gs, gd = _stats(gr)
-        print(f"\n=== COST_LAB (tl_rsi flagship): transaction-cost + capacity  [sigma_d={SIG_D:.0%}, exec={EXEC_D:g}d] ===", flush=True)
-        print(f"  months={len(dates)}  median pick $vol=${np.median([dv for bk in books for _, dv in bk.values()])/1e6:.0f}M", flush=True)
+        _sw = lambda i: np.asarray([sum(v[0] * v[i] for v in bk.values()) for bk in books[:len(dates)]], float)
+        _er = np.nan_to_num(_sw(3))
+        print(f"  book check: engine total {gt:.0f}% | trace sum(w*ret) {_stats(_sw(2))[0]:.0f}% | "
+              f"same weights in sector ETFs {_stats(_er)[0]:.0f}% (ETF nan months {np.isnan(_sw(3)).sum()})", flush=True)
+        print(f"\n=== COST_LAB ({os.environ["COST_LAB"]}): transaction-cost + capacity  [sigma_d={SIG_D:.0%}, exec={EXEC_D:g}d, cap={CAP:g}xADV, picks/sector={NB}, min_dvol={base.get('min_dvol', MIN_DVOL):.0e}] ===", flush=True)
+        print(f"  months={len(dates)}  median pick $vol=${np.median([v[1] for bk in books for v in bk.values()])/1e6:.0f}M", flush=True)
         print(f"  {'AUM':>8}{'net total%':>14}{'net CAGR%':>11}{'Sharpe':>8}{'DD%':>8}{'turn/mo':>9}{'med part':>10}{'worst part':>12}", flush=True)
         print(f"  {'GROSS':>8}{gt:>14.0f}{gc:>11.1f}{gs:>8.2f}{gd:>8.1f}{'—':>9}{'—':>10}{'—':>12}", flush=True)
         for aum in (1e5, 1e6, 5e6, 1e7, 5e7, 1e8, 2.5e8, 5e8):
@@ -5001,7 +5036,8 @@ def build():
         # FLAGSHIP since 2026-12-13 = core minus serial issuers (max_dil=0.30): +13,320%, Sharpe 1.55, DD -25.6% vs
         # adaptive +8,860% / 1.26 once its si_days gate saw real short interest. Keep in sync with _cfgkw["flagship"].
         # + skip RSI(14) > 70 at formation (2026-12-13, user): +20,507%, Sharpe 1.68, both halves better; fragile below 70.
-        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70))
+        # + half size when SPY < 50d but >= 200d at formation (2026-12-14, user): +18,890%, Sharpe 1.76, DD -18% vs -25%.
+        _base = dict(country_ok=_is_usca, entry="tl_support", max_dil=0.30, rsi_band=(0, 70), spy200="pullback")
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
@@ -5009,7 +5045,7 @@ def build():
         _bt = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr2}
         _common = sorted(set(_lv) & set(_bt))[-1]
         _ok = _lv[_common] == _bt[_common]
-        print(f"\n=== LIVE FLAGSHIP PICKS for {live_month['date']} (div4x + drift + tl_support; SAME engine as backtest) ===", flush=True)
+        print(f"\n=== LIVE FLAGSHIP PICKS for {live_month['date']} (div4x + drift + tl_support; SAME engine as backtest) ===  exposure {live_month.get('exposure', 1.0)}", flush=True)
         for p in live_month["picks"]:
             if not p.get("ticker"):
                 continue
@@ -5029,7 +5065,7 @@ def build():
         if str(live_month["date"])[:10] <= pd.Timestamp.today().strftime("%Y-%m-%d") and str(live_month["date"])[:10] not in _done:
             with _led.open("a") as fh:
                 fh.write(json.dumps({"date": str(live_month["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
-                                     "reconciled": _ok, "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                                     "reconciled": _ok, "exposure": live_month.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
                                      "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
                                                for p in live_month["picks"] if p.get("ticker")]}, default=str) + "\n")
             print(f"forward ledger: froze {str(live_month['date'])[:10]}", flush=True)
@@ -5043,7 +5079,8 @@ def build():
         # CONFIG-parameterized trace so each setup gets its own full doc (subtabs -> per-config trades).
         # FLAGSHIP default = ADAPTIVE: raw-value core + 12-month regime switch. Best risk-adjusted (28447%).
         _cfgkw = {
-            "flagship": dict(max_dil=0.30, rsi_band=(0, 70)),   # core minus serial issuers, skip RSI(14) > 70: the deployed flagship
+            "flagship": dict(max_dil=0.30, rsi_band=(0, 70), spy200="pullback"),   # core minus serial issuers, skip RSI(14) > 70, half in SPY pullbacks: the deployed flagship
+            "flagship_nopull": dict(max_dil=0.30, rsi_band=(0, 70)),   # flagship before the pullback half-size rule (2026-12-14)
             "flagship_nrsi": dict(max_dil=0.30),   # flagship before the RSI skip (2026-12-13)
             "adaptive": dict(regime_switch="either", regime_signal="multi",
                              quality_gate="si_days", small_min=1e8, no_cash=True),   # gauntlet-validated stack
@@ -5076,6 +5113,12 @@ def build():
             _kw = dict(_kw, conv=float(os.environ["CONV_W"]))        # conviction weight A/B
         if os.environ.get("RSI_SKIP"):
             _kw = dict(_kw, rsi_band=tuple(float(v) for v in os.environ["RSI_SKIP"].split(",")))   # RSI(14) skip band A/B: "lo,hi"
+        if os.environ.get("SPY200"):
+            _kw = dict(_kw, spy200=os.environ["SPY200"])             # SPY regime exposure A/B: half | cash | pullback
+        if os.environ.get("LEV"):
+            _kw = dict(_kw, lev=float(os.environ["LEV"]))            # whole-book leverage A/B (no margin cost in-engine)
+        if os.environ.get("TOP5"):
+            _kw = dict(_kw, top5=os.environ["TOP5"])                 # two-stage pick A/B: 5 cheapest P/B, then pick5 method (e.g. mom6_hi)
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
@@ -5101,6 +5144,12 @@ def build():
             suffix += f"_w{os.environ['CONV_W']}"
         if os.environ.get("RSI_SKIP"):
             suffix += "_rsi" + os.environ["RSI_SKIP"].replace(",", "-")
+        if os.environ.get("SPY200"):
+            suffix += "_spy" + os.environ["SPY200"]
+        if os.environ.get("LEV"):
+            suffix += "_lev" + os.environ["LEV"]
+        if os.environ.get("TOP5"):
+            suffix += "_top5" + os.environ["TOP5"]
         if os.environ.get("PROFIT"):
             suffix += "_prof" + ("" if os.environ["PROFIT"] == "1" else os.environ["PROFIT"])
         if MID_MONTH:
