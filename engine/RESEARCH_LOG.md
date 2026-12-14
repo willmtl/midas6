@@ -3323,3 +3323,16 @@ day < -1%: premium 0.54, edge +0.29 (n 331; 2023+ +0.21, n 162); -1..0%: +0.11; 
 (IV jumps on down days), not fewer losses. Trades overlap (daily sales, 7-day hold), so the printed t values (2.7-5.8)
 overstate significance by about 2x. Not tested: whether waiting for a down day to open a new put beats selling every
 time the wheel is flat (cash days cost the premium).
+
+### 2026-12-14: put delta moved by market state (`engine/experiments/wheel_delta_cond.py`)
+Final wheel (rerun today: 31.31 / 1.83 / -9.56; IS <= 2023 33.20 / 1.91; OOS 2024+ 29.66 / 1.76), put delta 0.20 except
+when a condition holds at the close, then 0.10, 0.30 or 0.40. Conditions: day < -1% / -2%, 5-day < -3% / -5%, 10-day < -5%,
+off the all-time high > 5% / 10% / 20%, within 2% of the high. Best rows (all | OOS):
+- day < -1% -> 0.30: 32.28 / 1.81 / -10.11 | 30.12 / 1.74 (+1 CAGR, lower Sharpe, deeper DD)
+- off ATH > 20% -> 0.40: 32.38 / 1.71 / -10.72 | 29.85 / 1.76
+- within 2% of the high -> 0.10: 30.15 / 1.84 / -8.79 | 29.06 / 1.82 (DD -0.8 for -1.2 CAGR)
+- day < -2% -> 0.10 or 0.30: within 0.2 of the final wheel
+Everything else loses: 5-/10-day drops and off-ATH > 5-10% cost 2-14 CAGR at 0.10 or 3-7 DD points at 0.30-0.40.
+The richer down-day premium (put_after_down.py) does not survive in the wheel: a 0.30 put sold after a drop also gets
+assigned more often in the follow-through. Refuted: no state-based put delta beats the fixed 0.20 on Sharpe; together
+with the RSI, IV rank, IV/RV and regime tests, the put delta stays fixed.
