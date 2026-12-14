@@ -3519,6 +3519,34 @@ vs 28.6). CANDIDATE, not adopted: one 2020-26 sample (no options before 2020, no
 margin needed, and 2023+ unlevered is 6 points under base (the gain comes from leverage on fewer, better-timed puts).
 Shares and the call side: refuted.
 
+### 2026-12-14: checks on the weekly HA put gate (`engine/experiments/wheel_ha_check.py`, `wheel_synth_crash.py` tail)
+Fair leverage, QQQ wheel 2020-03 on (CAGR / Sharpe / DD / 2020-22 / 2023+):
+| puts filter | lev 1.0 | lev 1.5 |
+|---|---|---|
+| none (base) | 28.5 / 1.54 / -13.6 / 28.2 / 28.6 | 41.7 / 1.48 / -21.3 / 42.9 / 40.8 |
+| weekly HA w4 red | 25.1 / 1.65 / -8.5 / 29.7 / 21.7 | 36.6 / 1.59 / -12.9 / 44.9 / 30.6 |
+| weekly HA w6 red | 25.4 / 1.65 / -8.8 / 29.7 / 22.3 | 36.9 / 1.60 / -12.9 / 44.9 / 31.2 |
+| last weekly candle red | 25.8 / 1.54 / -10.2 / 26.3 / 25.2 | 37.5 / 1.48 / -15.4 / 39.5 / 35.7 |
+| RSI14 < 50 | 22.5 / 1.37 / -12.4 | 32.6 / 1.31 / -19.5 |
+| below EMA50 | 22.3 / 1.33 / -12.0 | 31.6 / 1.26 / -19.3 |
+| daily HA d3 red | 23.5 / 1.39 / -19.4 | 33.3 / 1.32 / -29.0 |
+| isortino < 0 | 12.4 / 0.99 / -11.6 | 16.7 / 0.89 / -18.8 |
+Placebo, random whole weeks with the same 34% red share, lev 1.5, 10 seeds: Sharpe median 1.13, max 1.28, CAGR 13-25.
+So the HA gate is not just "fewer puts + leverage": it beats the base at equal leverage on Sharpe and DD (-12.9 vs -21.3
+at 1.5x) and every random gate. Plain last-week-red keeps the CAGR but not the DD cut.
+Year by year % (base 1x, base 1.5x, w4 1x, w4 1.5x, w6 1.5x): 2020 59.9 / 94.1 / 55.5 / 85.8 / 85.8; 2021 18.0 / 29.3 /
+8.9 / 14.3 / 14.3; 2022 8.5 / 11.6 / 23.6 / 35.1 / 35.1; 2023 39.1 / 57.8 / 10.4 / 13.3 / 13.3; 2024 12.7 / 16.5 / 8.7 /
+10.8 / 14.5; 2025 30.9 / 44.3 / 36.5 / 55.3 / 55.3; 2026 31.0 / 44.6 / 32.6 / 47.2 / 45.2. Gate wins 2022/2025/2026,
+loses big in steady bulls (2021, 2023: 13 vs 58 levered). Lumpy: a few years carry it.
+Other wheels (2020-03 on): SPY none 15.8 / 0.89 / -25.1, gate w4 or w6 16.2 / 0.92 / -24.8 (lev 1.5: 18.8 / 0.87 vs
+20.3 / 0.90): tiny plus. IWM none 11.1 / 0.74 / -25.4, gate 2.4 / 0.27 / -25.4: kills it. Not a general rule.
+Synthetic BS wheel 1999+ (calls on down days, m 1.422, gate from Yahoo weekly HA): no gate 30.6 / 2.21 / -35.6, w4 red
+14.2 / 1.42 / -27.4, w6 13.4 / 1.35; at 1.5x 47.3 / 2.12 / -50.8 vs w4 20.6 / 1.34 / -39.4. Worse in every era (dot-com
+44.2 vs 37.7, GFC 29.9 vs 17.2, 2003-19 27.8 vs 10.6). But the synth also says 2020-26 gate 14.2 vs real 25.1, so the
+simplified sim (no rolls, fixed 5-session puts, no intraday leg) does not reproduce the gate; weak evidence, not a refute.
+Verdict: stays CANDIDATE, not adopted. Real-chain evidence (placebo, equal leverage) favours it; IWM, the long synthetic
+and the 2021/2023 years argue against. Needs margin. TLT wheel already done (1.5% CAGR, no).
+
 ### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
 Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
 - New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
