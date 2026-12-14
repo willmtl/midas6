@@ -2530,6 +2530,11 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
   WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
   VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
+  CHECKS on near low + green DD, sectors (2026-12-14 rerun, now 127 ETFs: x12 +6.0% t 1.0, n 71): era 2002-14 -1.4%
+  (median -1.0, hit 49%, n 39) vs 2015-26 +15.4% (median +16.9, n 32); drop the best trade (TAN 2012 +171%) +3.6%, drop
+  best 5 -1.2%, median all +2.4%; placebo (green DD series of each ETF shifted at random, 200x) mean +2.7%, 95th pct
+  +8.5% -> p 0.15. ❌ Not an edge: half of the history is negative, five trades carry the mean, the placebo is not beaten.
+  2015-26 alone is strong but n 32 is too few to trade; park it, recheck with more episodes.
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
