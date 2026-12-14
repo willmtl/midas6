@@ -8,8 +8,8 @@ today is replaced now (exp_same). Signals use the last completed daily bar (the 
 
 Orders are limit at mid, sent with deactivate=True: parked at IBKR, nothing executes until you transmit them in TWS or
 Client Portal (transmit=False orders would be lost on Gateway, which has no window). --dry places nothing.
---live --max USD transmits instead: only 15:30-16:00 New York on weekdays; each order starts at mid, steps to the far
-side of the spread over 90 s and the rest is cancelled; a +roll sells the new put only once the buyback has filled;
+--live --max USD transmits instead: only 15:30-16:00 New York on weekdays; each order sits at mid for 120 s (--reach x: steps
+x of the way to the far side over 90 s; 1 = the far side) and the rest is cancelled; a +roll sells the new put only once the buyback has filled;
 puts are capped at --max USD of strike notional; nothing trades if the spot is >10% from the last close or a file
 named STOP is in the working folder. Cash is USD only (USD cash balance + SGOV); CAD is ignored.
 Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
@@ -95,7 +95,7 @@ def pick(ib, stk, right, delta, spot, today):
 
 
 def draft(ib, args, action, n, t, why):
-    """Draft at mid; with --live, transmit and work it: mid, then 3 steps to the far side, 30 s each, cancel the rest.
+    """Draft at mid; with --live, transmit and work it: mid, then 3 steps --reach of the way to the far side, 30 s each, cancel the rest.
     Returns (contracts filled, average price)."""
     px = round((t.bid + t.ask) / 2, 2)
     c = t.contract
@@ -112,7 +112,7 @@ def draft(ib, args, action, n, t, why):
         ib.sleep(30)
         if tr.orderStatus.status == "Filled" or step == 4:
             break
-        o.lmtPrice = round(px + (far - px) * step / 3, 2)
+        o.lmtPrice = round(px + (far - px) * args.reach * step / 3, 2)
         ib.placeOrder(c, o)                                          # same orderId: modifies the order
     if tr.orderStatus.status != "Filled":
         ib.cancelOrder(o); ib.sleep(2)
@@ -126,6 +126,7 @@ def main():
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=4002)
     ap.add_argument("--client", type=int, default=17); ap.add_argument("--dry", action="store_true")
     ap.add_argument("--live", action="store_true", help="transmit orders instead of drafting them")
+    ap.add_argument("--reach", type=float, default=0, help="share of the half-spread an order may give up (0 = mid only, as backtested)")
     ap.add_argument("--max", type=float, default=0, help="cap on put strike notional, USD (required with --live)")
     args = ap.parse_args()
     now = dt.datetime.now(ZoneInfo("America/New_York"))
