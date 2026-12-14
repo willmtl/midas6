@@ -45,7 +45,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-0
 x, b = bt.t["QQQ"].ind, bt.t["QQQ"].bars
 base = rules(bt, "QQQ")["down+intra"]
 green = {f"d{n}": ind.weighted_ha(b.adj_open, b.adj_high, b.adj_low, x.adj, n) > 0 for n in (3, 10)}
-green |= {f"w{n}": ind.weekly_ha(b.adj_open, b.adj_high, b.adj_low, x.adj, n) > 0 for n in (1, 4)}
+green |= {f"w{n}": ind.weekly_ha(b.adj_open, b.adj_high, b.adj_low, x.adj, n) > 0 for n in (1, 2, 3, 4, 6, 8)}
 runs = {"base (down+intra)": dict(calls=base)}
 for k, g in green.items():
     runs |= {f"calls HA {k} red": dict(calls=~g), f"calls down+intra & HA {k} red": dict(calls=base & ~g),
@@ -62,4 +62,15 @@ s = stats(a / a.iloc[0] * CAP)
 res["QQQ buy-hold"] = dict(cagr=s["cagr"] * 100, sharpe=s["sharpe"], max_dd=s["max_dd"] * 100,
                            c2020_22=s["cagr 2020-22"] * 100, c2023=s["cagr 2023+"] * 100)
 print("\n== 2  QQQ wheel with Heikin Ashi gates, 2020-03 on ==")
+print(pd.DataFrame(res).T.round(2).to_string())
+
+# ---- 3: weekly-red put gate levered up to the base's drawdown (margin at T-bill + 1%) ----
+print("\n== 3  puts on weekly HA red, levered (lev x cash on puts) ==")
+res = {}
+for n in (4, 6):
+    for lev in (1.25, 1.5):
+        e = wheel(bt, "QQQ", base, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~green[f"w{n}"], lev=lev)[0]
+        s = stats(e)
+        res[f"puts HA w{n} red, lev {lev}"] = dict(cagr=s["cagr"] * 100, sharpe=s["sharpe"], max_dd=s["max_dd"] * 100,
+                                                  c2020_22=s["cagr 2020-22"] * 100, c2023=s["cagr 2023+"] * 100)
 print(pd.DataFrame(res).T.round(2).to_string())

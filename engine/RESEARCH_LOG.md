@@ -3505,7 +3505,19 @@ HA = `indicators.weighted_ha` > 0 (daily n 1/3/5/10/20) or `weekly_ha` (n 1/2/4/
   - Puts only on HA red: d3 23.5 / 1.39, d10 20.4 / 1.31, w1 18.9 / 1.28, w4 25.1 / 1.65 / -8.5 (2020-22 29.7, 2023+
     21.7). w4 is the lone cell above base on Sharpe and DD, with lower CAGR, worse 2023+, and its neighbours all below
     base: noise, not adopted.
-Refuted: Heikin Ashi adds nothing to QQQ shares or the QQQ wheel.
+Weekly grid on the wheel (puts only on weekly HA red, `weekly_ha` n): w1 18.9 / 1.28 / -9.9, w2 identical, w3 21.1 /
+1.34 / -10.1, w4 25.1 / 1.65 / -8.5, w6 25.4 / 1.65 / -8.8, w8 20.7 / 1.36 / -10.5. Calls gated on weekly red, or puts
+on weekly green: all below base for every n. So w4-w6 is a 2-cell plateau, not a lone cell.
+Levered to the base's drawdown (puts on lev x cash, margin at T-bill + 1%):
+| puts on weekly HA red | CAGR / Sharpe / DD / 2020-22 / 2023+ |
+|---|---|
+| w4, lev 1.25 / 1.5 | 30.8 / 1.61 / -10.5 / 37.1 / 26.2; 36.6 / 1.59 / -12.9 / 44.9 / 30.6 |
+| w6, lev 1.25 / 1.5 | 31.1 / 1.62 / -10.8 / 37.1 / 26.7; 36.9 / 1.60 / -12.9 / 44.9 / 31.2 |
+| base, lev 1 | 28.5 / 1.54 / -13.6 / 28.2 / 28.6 |
+At matched DD (-12.9 vs -13.6) the weekly-red put gate x1.5 beats the base by +8 CAGR, and in both halves (2023+ 30.6-31.2
+vs 28.6). CANDIDATE, not adopted: one 2020-26 sample (no options before 2020, no walk-forward), w1-w3 and w8 below base,
+margin needed, and 2023+ unlevered is 6 points under base (the gain comes from leverage on fewer, better-timed puts).
+Shares and the call side: refuted.
 
 ### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
 Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
