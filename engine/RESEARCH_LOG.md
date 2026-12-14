@@ -3403,3 +3403,11 @@ after a down day: day < -1% lev 1.5 34.23 / 1.85 / -11.38, lev 2.0 37.15 / 1.88 
 nothing. At matched drawdown constant leverage earns as much or more (interpolating base/1.25: DD -11.4 ~ 35.5%, DD -14.2
 ~ 42%, vs 34.2 / 37.2 conditional). Sharpe gains are 0.02-0.05, noise. Conclusion: neither drop-conditioned delta nor
 drop-conditioned margin beats fixed 0.20 / fixed sizing; leverage is a risk dial, not timed (same as margin-timing study).
+
+### 2026-12-14: put on SPY instead of QQQ in some conditions (`engine/experiments/wheel_spy_cond.py`)
+Final QQQ wheel; when flat, the next put goes on SPY on the condition's days (wheel `switch=`). All | IS <=2023 | OOS
+2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 33.20 / 1.91 | 29.66 / 1.76; SPY during the Mag-7 earnings
+skip (instead of cash) 26.89 / 1.55 / -13.37 | OOS 25.58 / 1.53; SPY after a QQQ day < -1% 25.05 / 1.58 / -13.17 | OOS
+25.36; after 5d < -3% 26.52 / 1.67 / -10.60 | OOS 25.55; QQQ > 10% off its high 23.59 / 1.54 / -13.17 | OOS 25.12. Every
+SPY condition loses 4-8 CAGR and Sharpe, in and out of sample; the earnings-skip cash is worth more than SPY premium.
+Consistent with the QQQ-only finding. Stay QQQ only.
