@@ -2229,3 +2229,146 @@ scored 2021+ (walk-forward). Mean of 8 tickers, 2021+:
 Conclusion: no clear winner; TSMOM (6-12m) and the 50/200 cross are the most robust on indices (same return as
 holding, drawdown cut by ~1/3, Sharpe +0.1-0.2), Donchian cuts drawdown most but gives up return, MACD signal-line
 cross is noise (only MACD > 0, a slow momentum proxy, works). The edge is drawdown control, not return.
+
+## 2026-12-13 — Loss-maker filters on the flagship (`PROFIT` env: 1 | improving | runway) — all rejected
+Flagship (core + max_dil 0.30) has 37% loss-making picks; they earned MORE per pick (+6.14%/mo, n=237) than profitable ones (+2.09%, n=406).
+
+| arm | total | Sharpe | DD | H1 | H2 |
+|---|---|---|---|---|---|
+| flagship | +13,320% | 1.55 | -25.6% | +1,506% (1.66) | +736% (1.44) |
+| profitable only (TTM NI > 0) | +3,598% | 1.25 | -34.5% | +625% (1.26) | +410% (1.24) |
+| or loss shrinking YoY (improving) | +4,503% | 1.26 | -37.8% | +814% (1.32) | +403% (1.21) |
+| or cash >= 1y FCF burn (runway) | +6,685% | 1.43 | -25.0% | +884% (1.46) | +589% (1.40) |
+
+Winner profile (643 picks, in-sample): deepest TTM losses / lowest ROE best (+8.1%/mo bottom quintile vs +0.3% top; IC -0.14), smaller and less liquid better,
+conviction picks +5.0% vs +3.5%; P/E, D/E, GP/A, revenue growth no signal. The edge is distressed rebounds, so quality filters remove it.
+SPY regime: beta 1.12, corr 0.48; SPY-down months flagship -0.58% vs SPY -3.81% (beats SPY 63%); books formed in a >10% SPY drawdown +4.84%/mo.
+
+## 2026-12-13 — Per-pick stops, loss-maker conviction, SPY dependence — flagship unchanged
+**Per-pick stop-loss** (`backend/pick_stop_score.py`, daily closes, exit at the close, cash until rebalance): all worse. No stop +12,917% Sh 1.54 DD -32.2%;
+fixed -10% +4,599% Sh 1.24; -15% +7,013% Sh 1.34; -20% +11,305% Sh 1.49 DD -30.3% (best); -25% +10,517% Sh 1.46; -30% +9,953% Sh 1.43; trailing -20% +9,272% Sh 1.42; trailing -25% +10,354% Sh 1.45.
+**Conviction on loss-makers** (`CONV_SIG`/`CONV_W` env): loss 2x +8,525% Sh 1.30 DD -40.4% (H2 Sh 1.09); loss 4x +9,932% Sh 1.23 DD -47.3%;
+A/D or loss 2x +10,232% Sh 1.35 DD -37.0% — vs flagship +13,320% Sh 1.55 DD -25.6%. Overweighting loss-makers adds drawdown, not return; the per-pick in-sample edge does not survive as a weight.
+**SPY dependence**: beta 1.12, R^2 0.23, alpha +3.22%/mo; SPY-hedged +2,993% Sh 1.25 (halves +603% / +340%). Alpha similar in SPY rally / flat / bear regimes (+3.1 / +4.5 / +3.1%/mo).
+Concentration: 2020 (+339%) and 2025 (+255%) give ~15x of the 134x; without them ~+760% over 10 years. Weak years 2018 -15%, 2021 +16%, 2023 +4%.
+
+## 2026-12-13 — Flagship robustness: IWM alpha, weak-year regime, best-month dependence (`backend/flagship_regime_check.py`)
+122 months, 2016-08 to 2026-11, flagship trace (core + max_dil 0.30).
+- **vs IWM:** beta 0.81, R² 0.22, alpha +3.85%/mo. IWM-hedged +6,346%, Sharpe 1.48, halves +862% / +570%. vs SPY: hedged +2,993%, Sh 1.25. vs SPY+IWM: betas 0.68/0.38, alpha +3.41%/mo, hedged +3,807%, Sh 1.34. Small-cap beta does not explain the edge.
+- **Weak years (2018 -15%, 2021 +16%, 2023 +4%):** no shared regime trait. Rank IC of formation features with next month: sector turnover +0.01, top accel -0.09, picks -0.05, GLD 3m +0.14 (best), HYG-IEF -0.06, TLT 3m +0.04, IWM 3m +0.05, IWM-SPY 3m +0.11. Even the worst tercile of every feature earns ≥ +1.5%/mo (GLD low tercile +2.7%/mo), so a cash switch only gives up return. No regime switch built. UUP is not in candles, so GLD stands in for the dollar.
+- **Best-month dependence:** total / CAGR / Sharpe
+  - all months: +13,320% / 61.9% / 1.55
+  - minus top 1: +9,187% / 56.7% / 1.54
+  - minus top 3: +5,084% / 48.9% / 1.47
+  - minus top 5: +3,051% / 42.5% / 1.39
+  - minus top 10: +1,123% / 30.8% / 1.17
+  - Same cut on the indexes: SPY minus top 5 +131%, minus top 10 +62%; IWM minus top 5 +26%, minus top 10 -25%.
+  - Top months: 2020-03 +45%, 2025-04 +34%, 2020-06 +34%, 2021-01 +30%, 2025-08 +27%.
+- **Verdict:** the edge is broad, not a 2020/2025 artifact. The flagship stays unchanged.
+
+## 2026-12-13 — What the 10 best flagship months share
+Months below are labelled by formation date: "2020-03" was held through April 2020.
+- **One stock carries most months:**
+  - HL +45%, the only pick in 2020-04
+  - NXT +40% (2025-05)
+  - BBBY +166% (2020-07)
+  - INSM +151% (2017-09)
+  - PNFP +25% (2016-11)
+  - MVST +172% (2024-12, the only winner of 6 picks)
+- **Few names:** 4 of the 10 months held 1–3 picks.
+- **Risk-on rebounds:** SPY was up in 9 of 10. Six of them came right after a crash or a shock: Apr–Jul 2020, May 2025 after the tariff selloff, Nov 2016 after the election, plus the Feb 2021 and Sep 2025 speculative rallies.
+- **Pick profile, top-10 months vs all months:**
+  - loss-makers 55% vs 37%
+  - median cap $1.2B vs $1.9B
+  - median dollar volume $21M vs $29M
+  - A/D conviction 4% vs 7%
+  - Sectors: gold, rare earth, biotech, meme e-commerce, lithium/hydrogen.
+- **Read:** the flagship is a convex bet on speculative small caps that pays out in rebounds. That fits the earlier finding that loss-makers drive returns, and it explains why the profitability filters hurt.
+
+## 2026-12-13 — Can risk appetite predict the flagship's next month? (`backend/risk_appetite_check.py`)
+122 months. IC = rank correlation of a signal at formation with the flagship's next month. No VIX candles, so SPY 21-day realised vol stands in.
+- **Single signals are weak (|IC| ≤ 0.12) and most flip sign between halves:** SPY/IWM drawdown, vol, credit, breadth, BTC.
+- **Consistent in both halves, but small:**
+  - XBI vs SPY 3m: +0.11 (H1 +0.11, H2 +0.10)
+  - IWM vs SPLV 3m: +0.10
+  - RSP vs SPY 3m: +0.05
+- **Best: the "rebound" flag** (IWM ≥10% below its 12m high and up last month). IC +0.16 (H1 +0.17, H2 +0.19). Next month +9.5% when on (14 months) vs +3.9% otherwise.
+  - On-months: 2018-11 -11%, 2019-01, 2020-04 through 2020-07, six months of 2022, 2025-05/06.
+- **Exposure tilts don't raise Sharpe; the extra total comes from leverage:**
+  - rebound 10% ×1.5: +22,253%, Sharpe 1.55, the same as 1×
+  - drawdown threshold plateau 5/10/15/20%: Sharpe 1.53 / 1.55 / 1.57 / 1.56
+  - expanding-tercile tilts: credit_1m best at Sharpe 1.61–1.62, IWM-SPLV 1.59–1.60, rest 1.35–1.53
+  - Margin cost and drawdown are not modelled.
+- **Verdict:** the rebound regime is real and stable, but it predicts bigger and riskier months, not better risk-adjusted ones. Nothing deployed; the flagship stays 1×.
+
+## 2026-12-13 — Our DD score + RSI(14)/SMA14 on the flagship (`engine/experiments/dd_rsi_flagship.py`)
+DD = `indicators.independent().isortino` vs SPY; green means > 0.
+- **Market timing (signal on IWM/SPY/QQQ at formation):**
+  - Only IWM RSI > SMA14 holds in both halves: next month +6.2% vs +3.0% (59 months on); halves on minus off +4.2% / +2.5%.
+  - IWM green DD + RSI > SMA14: +6.6% vs +3.7%.
+  - SPY and QQQ DD/RSI flip sign between halves.
+- **Exposure tilts don't raise Sharpe:** IWM RSI 1.5× when on: Sh 1.50, DD -35%; 0.5× when off: Sh 1.45.
+- **Cash outside the special months (user idea) is much worse.** The skipped months still average +3–4%.
+
+  | Rule | Months on | Total | Sharpe |
+  |---|---|---|---|
+  | rebound 10% | 14 | +231% | 0.75 |
+  | rebound 5% | 28 | +434% | 0.89 |
+  | IWM RSI > SMA14 | 59 | +2,332% | 1.18 |
+  | IWM green DD + RSI | 36 | +706% | 0.93 |
+  | IWM RSI or rebound | 62 | +2,750% | 1.22 |
+
+- **Per pick (642 picks):**
+  - Own DD / RSI ICs are about 0.
+  - Green DD has a higher mean (+4.2% vs +2.8%, both halves) but the same median.
+  - RSI < 30 at formation: n 20, -7.2% vs +3.9%, both halves.
+  - RSI > 70: n 39, -1.1% vs +3.9%, both halves.
+- **Pick-filter what-if from the trace** (gross; dropped weight goes to the rest of the book; no replacement pick):
+
+  | Filter | Total | Sharpe | Halves | DD |
+  |---|---|---|---|---|
+  | all picks | +13,454% | 1.56 | | |
+  | skip RSI > 70 | +18,522% | 1.65 | +1,598% / +997% | -25% |
+  | skip RSI < 30 or > 70 | +21,232% | 1.67 | +1,720% / +1,072% | -29% |
+  | skip red DD + RSI < SMA14 | +9,767% | 1.35 | | |
+
+  Candidate: an RSI-extremes skip, still to be checked in an engine rerun with replacement picks (n is small: 59 picks).
+
+## 2026-12-13 — RSI(14) skip band in the flagship engine (`RSI_SKIP=lo,hi`, off by default)
+- **Rule:** at formation, a candidate with RSI(14) on daily closes below lo or above hi is skipped, and the next-cheapest name in the sector takes its place. Full engine reruns, net of costs.
+- **Results:**
+
+  | Arm | Total | Sharpe | DD | H1 (Sh) | H2 (Sh) |
+  |---|---|---|---|---|---|
+  | base | +13,320% | 1.55 | -25.6% | +1,506% (1.66) | +736% (1.44) |
+  | 30–70 | +21,136% | 1.67 | -26.4% | +1,696% (1.69) | +1,082% (1.63) |
+  | 0–70 | +20,507% | 1.68 | -25.4% | +1,639% (1.71) | +1,085% (1.65) |
+  | 30–100 | +13,794% | 1.54 | | | |
+  | 25–75 | +13,480% | 1.55 | | | |
+  | 35–65 | +9,462% | 1.47 | | | |
+
+- **Upper-threshold plateau (lo = 0):** 65: +10,527% / 1.50 · 68: +10,903% / 1.53 · 70: +20,507% / 1.68 · 72: +18,112% / 1.66 · 75: +13,551% / 1.56 · 80: +14,232% / 1.57.
+- **Why 68 falls off a cliff:** it also skips two lottery winners with RSI 68–70, MVST (2024-12 base +17.8% → arm -13.1%) and BBBY (2020-07 +33.8% → +13.9%).
+- **The 70 gain is broad:** 37 months differ, 25 of them better, 1.54× base. Without its 3 best swap months it is still 1.32×.
+- **Verdict:** the effect is all on the overbought side; skipping oversold names adds nothing. It peaks at 70–72 and is fragile below 70, because a tighter band starts cutting the right-tail winners the strategy lives on. Candidate: RSI_SKIP=0,70 (or 0,72). Not deployed; the flagship switch is the user's decision.
+
+## 2026-12-13 — ADOPTED: flagship skips RSI(14) > 70 at formation
+Flagship (`CONFIG=flagship`, LIVE_PICK) = core + max_dil 0.30 + rsi_band (0, 70). Pre-RSI book kept as `CONFIG=flagship_nrsi`.
+Rebuilt trace: **+20,507%, Sharpe 1.68, DD -25.4%, 122 months** (was +13,320% / 1.55). Halves Sharpe 1.71 / 1.65.
+Fragile below 70 (65: 1.50, 68: 1.53, drops BBBY 2020-07 and MVST 2024-12); 72–80 all ≥ base.
+December book (formed 2026-11-30) unchanged: SPIR, DQ, SEDG, ATO, AMZN, MNST. Reconcile live == backtest ✓.
+Preliminary 2026-12-31 book (mid-month data, will change): MHK, AVAV, VSNT, CPA, ATO, MSEX.
+
+## 2026-12-13 — Does the flagship (RSI>70 skip) underperform in SPY downtrends? No.
+122 months. Same month (beta, not tradable): SPY down months (38) flagship +0.1% vs SPY -3.8%, beats SPY 24/38; SPY down >3% (19) -2.8% vs -6.1%.
+Downtrend known at formation, flagship next month (on vs off): SPY<SMA200 (19) +10.7% vs +3.9%; SPY 3m<0 (30) +7.2% vs +4.2%;
+SPY<SMA50 (32) +5.8% vs +4.6%; SPY 1m<0 (38) +4.9% vs +4.9%; SPY >=10% off high (14) +7.0% vs +4.7%. Downtrends = rebound months (best ones).
+Cash when on: all worse (SMA200 Sharpe 1.31, 3m<0 1.38). Half when on: SMA50 Sharpe 1.75 DD -18% total +9,939%; 1m<0 1.74; vs base 1.68 / -25% / +20,507%.
+Only de-risking (cuts vol in months that earn as much), not an edge. No change.
+
+## 2026-12-13 — Exposure overlays on the flagship (monthly net, margin 6%/yr above 1x)
+Base +20,507% / Sharpe 1.68 / DD -25%. Half when SPY<SMA50: 1.75 / -18% / +9,939%. Half <SMA50 else 1.25x: 1.71 / -23% / +20,607%.
+Flagship vol targeting (6m/12m) and own-DD brake/add: none beat base Sharpe (own-DD add 1.65, DD -29%).
+Best: **half only when SPY < SMA50 but >= SMA200** (pullback in an uptrend; below SMA200 = rebound months, keep full): Sharpe 1.76, DD -18%, +18,890%, 16 months half.
+Grid fast 20–100 × slow 150/200/250: Sharpe 1.60–1.77; slow 200 best, 150/250 ≈ base (1.65–1.70). Half months earn +2.0% vs +5.4% (H1 +5.0%, H2 -0.7%).
+Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-SMA sensitive. Not adopted; offered to user.
