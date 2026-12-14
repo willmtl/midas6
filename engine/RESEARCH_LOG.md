@@ -3352,3 +3352,14 @@ No bug found in pick/expiry handling. With only about 15 assignments in 6.8 year
 decides the result, and paths from different start dates converge after the first assignment, so the start-date
 test is not independent. Treat 31% as the lucky end: the neighbours (13-25%, median about 17%) are a more honest
 expectation for the wheel; it still beats QQQ on drawdown in most rows.
+
+### 2026-12-14: tranches with mixed put expiries or deltas (`engine/experiments/wheel_mix.py`)
+3 equal tranches, calls 7 DTE, summed. $10M (rounding-free) | $208,623 (1 contract per ~$69.5k tranche), all years:
+- single 7 DTE 0.20: 32.39 / 1.82 / -11.07 | 31.27 / 1.83 / -10.57
+- DTE 6/7/8: 24.25 / 1.61 / -12.56 | 21.30 / 1.66 / -10.94; 5/7/9: 22.48 / 1.52 | 19.55 / 1.57; 4/7/10: 24.69 / 1.60 | 21.63 / 1.64
+- DTE 7/14/21: 23.46 / 1.66 / -9.66 | 20.29 / 1.72 / -7.97 (OOS 2024+ Sharpe 1.86 | 1.99, lowest DD)
+- delta 0.15/0.20/0.25: 26.77 / 1.72 / -13.87 | 22.98 / 1.75 / -12.45; 0.10/0.20/0.30: 25.62 / 1.67 | 21.96 / 1.69
+- DTE 6/7/8 x delta 0.25/0.20/0.15: 23.72 / 1.63 | 20.80 / 1.71 / -10.23
+A mix is the average of its tranches: no diversification gain on CAGR or Sharpe, only less reliance on the single
+7-DTE path, at the cost of 8-11 CAGR if that path is real. At $208,623 contract rounding (1 contract of ~$61k per
+$69.5k tranche) costs another 1-4 points. Refuted as an improvement; kept as the honest range (about 20-27%).
