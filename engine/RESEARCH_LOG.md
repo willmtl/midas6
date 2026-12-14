@@ -569,3 +569,20 @@ Base flagship +26,994% / Sharpe 1.92 / DD -18.6%. Empty slots (QAT, INDA, TLT, U
 - SLEEVE_ADD (new hook, stock candidates for UNG/INDA): gas producers (EQT AR RRC CTRA CNX EXE CRK GPOR SD SWN CHK) +18,900% / 1.81 / DD -16.2%,
   40 added picks avg -0.7%/mo; India ADRs (IBN HDB INFY WIT RDY MMYT SIFY AZRE WNS TTM VEDL) +25,100% / 1.91 / DD -17.7%, 12 picks avg +3.1%;
   both +17,825% / 1.81. Survivor-biased lists and still no gain. Not adopted; cash in empty slots stays.
+
+## 2026-12-14 — Fundamentals quality_gate on flagship ("test it all"): all refuted
+Each arm keeps the better half of candidates on one factor (`KW='{"quality_gate":...}'`). Base flagship +26,994%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+| Gate | Total | Sharpe | Halves | DD |
+|---|---|---|---|---|
+| -sh_g12 (buyback yield) | +20,426% | 1.81 | 1.97 / 1.63 | -23.2% |
+| fcf_margin | +18,421% | 1.80 | 1.99 / 1.60 | -20.2% |
+| fscore (Piotroski 0-9) | +15,924% | 1.77 | 1.97 / 1.56 | -23.5% |
+| net_cash | +16,673% | 1.71 | 1.86 / 1.54 | -26.5% |
+| -asset_g | +14,537% | 1.69 | 1.93 / 1.44 | -20.7% |
+| -accruals | +13,367% | 1.65 | 1.88 / 1.40 | -30.8% |
+| current_ratio | +13,258% | 1.64 | 1.85 / 1.43 | -23.9% |
+| accruals | +12,157% | 1.61 | 1.83 / 1.38 | -20.7% |
+| altman (no RE term) | +10,409% | 1.60 | 1.77 / 1.41 | -32.0% |
+
+Every gate loses in the second half (1.38-1.63 vs 1.86); first-half bumps (fcf 1.99, fscore/buyback 1.97) are noise. Halving the pool hurts more than any quality tilt helps. Untestable: dividend yield, full Altman Z (no retained earnings/dividends), EV/EBITDA (no D&A). Note: KW suffix strips "-", so `x` and `-x` share a trace file.
