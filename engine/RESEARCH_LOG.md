@@ -2829,6 +2829,27 @@ Default (dividend-adjusted ratio) numbers above reproduce unchanged.
 Conclusion: raw vs adjusted ratio changes IRs by a few hundredths; conclusion unchanged, no edge. Slow books keep
 SPY's return with a ~15-point smaller drawdown.
 
+## UUUU vs uranium pairs trade (2026-12-14): no edge
+
+`engine/experiments/uuuu_uranium_pair.py`. Is UUUU (Energy Fuels) arbitrageable against uranium? There is no hard
+arbitrage (UUUU is a miner + rare-earth processor, not a claim on U3O8), so this tests the statistical version.
+Rolling 252d OLS of UUUU daily returns on two hedges, residual from trailing betas (no lookahead). Signal: z of the
+last L residual days; trade sign x the z when |z| > k, next close. Costs: 10 bps per UUUU change + 3%/yr borrow
+when short UUUU. Grid sign {reversion, momentum} x L x k, pick in-sample (pre-2023), score 2023+.
+
+Daily return correlation with UUUU, 2023-2026: U.UN (physical uranium, USD) 0.47-0.56, URNM 0.79-0.88,
+REMX 0.30-0.72, MP 0.32-0.78. In 2026 rare earths (MP 0.78) are as tied to it as physical uranium is, or more.
+
+| hedge | R2 | residual vol | picked (IS IR) | OOS IR | grid OOS IR median | grid share > 0 |
+|---|---|---|---|---|---|---|
+| U.UN + REMX (2011+) | 0.05 | 69%/yr | momentum L3 k1.5 (0.89) | -0.19 | -0.12 | 44% |
+| URNM + REMX (2020+) | 0.69 | 42%/yr | momentum L20 k1.0 (0.84) | -0.10 | -0.18 | 25% |
+
+- Physical uranium barely hedges UUUU (R2 0.05): the stock is not "uranium plus noise".
+- Against URNM the hedge works (R2 0.69), but the residual has no usable reversion or momentum (lag-1 autocorr -0.08
+  only, gone after costs). In-sample winners flip negative out of sample.
+- SPUT discount-to-NAV not tested: Sprott publishes only the current NAV, no free daily history.
+
 ## 2026-12-14: 40% CAGR without margin: QQQ final wheel + a TQQQ wheel sleeve (`engine/experiments/wheel_mix.py`)
 
 Cash-secured only, no borrowing. TQQQ wheel = the final wheel's rules (QQQ's down+intra call signal, mega-cap earnings
