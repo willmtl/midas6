@@ -2799,3 +2799,13 @@ T-bill rate + borrow. No margin calls modelled. Yearly returns are 2020 (from Ma
   about 39% at 1.50x. 40% from 2021 on needs about 1.5x.
 - Needs a margin account: a registered (TFSA / RRSP) account cannot do it. At 1.30x an assignment leaves 1.3x equity
   in QQQ and -0.3x cash, well inside Reg-T. A gap through the strikes in that state loses 1.3x the move.
+
+## 2026-12-14: wheel on other underlyings, SPY DD benchmark, triple DD on single names (`wheel_etfs.py`, `wheel_spy_dd.py`, `wheel_triple_dd.py`)
+Best wheel (down+intra +roll, 7-day, 0.20 puts, 0.50 calls), $208,623, 2020-03 to 2026-12. CAGR / Sharpe / max DD.
+
+- ETFs: QQQ 28.5/1.54/-14 (buy-hold 17.4); XLK 8.7/0.53/-33 (bh 19.5); SMH 12.1/0.55/-38 (bh 31.1); IWM 11.1/0.74/-25. XLG, OEF: no option chains in ThetaData (T-bills only). MAGS (2023-11+): 8.4/1.12/-12 vs bh 25.9 (QQQ same span 23.5/1.51).
+- Realized vol 2020-03+: QQQ 25.2, IWM 25.9, XLK 28.5, SPY 20.1, XLG 21.3, AAPL 30.8, MSFT 30.3, NVDA 53.5, TSLA 63.2. IWM has QQQ's vol but a third of its wheel result: vol is not why QQQ works.
+- SPY DD score benchmark (vs itself it is 0): own 8.4/0.95/-11; **RSP 14.3/1.15/-14**; TLT 10.0/1.01; IWM 8.8/0.78; ACWI 8.4/0.81; QQQ 5.0/0.51. RSP is the right reference for SPY; still below SPY hold (~15.8) and the QQQ wheel.
+- Triple DD on Mag 7 (calls when stock vs QQQ red, AND/OR QQQ vs SPY red), avg over 7 names: stock vs QQQ only 13.4/0.67/-37; either red 13.8/0.72/-33; both red 18.6/0.75/-41 (TSLA 22.9, its 2020-22 alone 39.8). Best single-name variant is "both red", far below the QQQ wheel.
+- QQQ/SPY switching (`wheel_switch.py`): every rule loses CAGR vs QQQ always (vol-ratio switch 26.9/1.63/-16, 113 switches).
+- Verdict: stay on the QQQ wheel. Use RSP as the DD reference if SPY is ever wheeled.
