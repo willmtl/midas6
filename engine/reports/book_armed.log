@@ -1,0 +1,22 @@
+old 26: current rule (no exit); next
+old 26: current rule (no exit); same
+old 26: touched 70, then exit all on cross-down >=50; next
+old 26: touched 70, then exit all on cross-down >=50; same
+old 26: touched 70, then exit all on cross-down >=50, in profit; next
+old 26: touched 70, then exit all on cross-down >=50, in profit; same
+old 26: touched 70, then exit shares+calls on cross-down >=50, in profit; next
+old 26: touched 70, then exit shares+calls on cross-down >=50, in profit; same
+old 26: touched 70, then exit all on cross-down >=50, in profit, no calls; next
+old 26: touched 70, then exit all on cross-down >=50, in profit, no calls; same
+new 23: current rule (no exit); next
+new 23: current rule (no exit); same
+new 23: touched 70, then exit all on cross-down >=50; next
+new 23: touched 70, then exit all on cross-down >=50; same
+new 23: touched 70, then exit all on cross-down >=50, in profit; next
+new 23: touched 70, then exit all on cross-down >=50, in profit; same
+new 23: touched 70, then exit shares+calls on cross-down >=50, in profit; next
+new 23: touched 70, then exit shares+calls on cross-down >=50, in profit; same
+new 23: touched 70, then exit all on cross-down >=50, in profit, no calls; next
+new 23: touched 70, then exit all on cross-down >=50, in profit, no calls; same
+ Container deck-rotation-5df245-backend-run-4e9651700870 Creating 
+ Container deck-rotation-5df245-backend-run-4e9651700870 Created

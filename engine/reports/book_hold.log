@@ -1,0 +1,18 @@
+old 26: current rule; next
+old 26: current rule; same
+old 26: current rule, hold under cost; next
+old 26: current rule, hold under cost; same
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino sig; next
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino sig; same
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino sig, hold under cost; next
+old 26: calls RSI>=70 & Sortino under signal, rank Sortino sig, hold under cost; same
+new 23: current rule; next
+new 23: current rule; same
+new 23: current rule, hold under cost; next
+new 23: current rule, hold under cost; same
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino sig; next
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino sig; same
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino sig, hold under cost; next
+new 23: calls RSI>=70 & Sortino under signal, rank Sortino sig, hold under cost; same
+ Container deck-rotation-5df245-backend-run-401078cbe252 Creating 
+ Container deck-rotation-5df245-backend-run-401078cbe252 Created

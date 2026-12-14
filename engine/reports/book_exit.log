@@ -1,0 +1,30 @@
+old 26: current rule (no exit); next
+old 26: current rule (no exit); same
+old 26: exit all (shares, calls, puts) on cross-down >=50; next
+old 26: exit all (shares, calls, puts) on cross-down >=50; same
+old 26: exit shares+calls only on cross-down >=50; next
+old 26: exit shares+calls only on cross-down >=50; same
+old 26: exit all on cross-down >=60; next
+old 26: exit all on cross-down >=60; same
+old 26: exit shares+calls only on cross-down >=60; next
+old 26: exit shares+calls only on cross-down >=60; same
+old 26: exit all on cross-down >=50, no calls; next
+old 26: exit all on cross-down >=50, no calls; same
+old 26: exit shares+calls on cross-down >=50, no calls; next
+old 26: exit shares+calls on cross-down >=50, no calls; same
+new 23: current rule (no exit); next
+new 23: current rule (no exit); same
+new 23: exit all (shares, calls, puts) on cross-down >=50; next
+new 23: exit all (shares, calls, puts) on cross-down >=50; same
+new 23: exit shares+calls only on cross-down >=50; next
+new 23: exit shares+calls only on cross-down >=50; same
+new 23: exit all on cross-down >=60; next
+new 23: exit all on cross-down >=60; same
+new 23: exit shares+calls only on cross-down >=60; next
+new 23: exit shares+calls only on cross-down >=60; same
+new 23: exit all on cross-down >=50, no calls; next
+new 23: exit all on cross-down >=50, no calls; same
+new 23: exit shares+calls on cross-down >=50, no calls; next
+new 23: exit shares+calls on cross-down >=50, no calls; same
+ Container deck-rotation-5df245-backend-run-777dec9b3dbb Creating 
+ Container deck-rotation-5df245-backend-run-777dec9b3dbb Created

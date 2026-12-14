@@ -1,0 +1,14 @@
+                       cagr  sharpe  max_dd  cagr 2020-22  cagr 2023+  2026 off peak
+QQQ                   27.93    1.30  -21.42         29.89       26.50          -11.9
+AAPL                  21.69    0.96  -27.87          9.06       32.94           -5.1
+MSFT                  14.14    0.65  -28.91         13.70       14.47          -19.6
+NVDA                  55.33    1.15  -62.22         36.50       71.32          -35.6
+AMZN                   6.73    0.38  -52.31        -13.64       23.74          -10.4
+GOOGL                 19.89    0.83  -37.08          8.96       28.13          -22.9
+META                  16.00    0.61  -66.29         -7.40       35.36          -13.5
+TSLA                  34.99    0.85  -70.50         44.51       31.72          -17.0
+basket 7 names        29.94    1.02  -51.05         16.34       41.80          -24.0
+basket 7 names + QQQ  29.70    1.06  -46.26         18.20       39.55          -22.6
+basket NVDA TSLA      46.97    1.10  -62.81         40.68       54.05          -30.3
+ Container deck-rotation-5df245-backend-run-6ff67f10e5ce Creating 
+ Container deck-rotation-5df245-backend-run-6ff67f10e5ce Created
