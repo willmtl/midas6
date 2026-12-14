@@ -2972,3 +2972,21 @@ Base (all at the close) 32.66 / 1.84 / -10.78.
 | buy the put back on a 1-3% gap | 14.1-19.8 | 1.18-1.52 | -17.1 to -17.9 |
 Ranges cover mid and far-side fills, and 1x and 2x the 09:35 spread. 07:30 is no better than 8h or 9h. The best
 variant gains at most +0.5 CAGR with the same Sharpe, which is within noise. Keep everything at the close.
+
+### 2026-12-14: sell the put at the earnings IV peak instead of skipping the window (`experiments/wheel_earn_iv.py`)
+Idea: keep the mega-cap earnings skip, but allow the put on the session k before a report (k = 0 = the report day's
+close; most mega caps report after the close), when IV should be highest. QQQ's 7-day ATM put IV barely rises: median
+0.219 on report days, 0.215 at 1-2 sessions before, against 0.204 on other days (about +1 vol point). One mega-cap report
+moves QQQ's IV very little. Final wheel from $208,623, mid fills (CAGR / Sharpe / max DD / 2020-22 / 2023+):
+| variant | result |
+|---|---|
+| earnings skip (final) | 31.42 / 1.84 / -10.45 / 35.46 / 28.53 |
+| no skip | 29.06 / 1.57 / -13.17 / 29.61 / 28.63 |
+| skip, but sell on the report day | 30.44 / 1.81 / -8.59 / 32.71 / 28.58 |
+| skip, but sell 1 session before | 29.11 / 1.69 / -11.02 / 31.26 / 27.54 |
+| skip, but sell 2 sessions before | 33.72 / 1.88 / -10.67 / 41.31 / 28.44 |
+| skip, but sell the report day at 0.10 delta | 30.42 / 1.76 / -13.85 / 31.49 / 29.42 |
+| skip, but sell on NVDA's report day only | 31.33 / 1.83 / -8.80 / 35.06 / 28.66 |
+Rejected. The results don't follow a pattern: k = 0 and 1 lose, k = 2 wins, and all of k = 2's gain comes from
+2020-22 (2023+ is unchanged at 28.4), which looks like noise. The extra premium is about 1 vol point, too small to pay for
+the gap risk. Keep the full 10-day skip.
