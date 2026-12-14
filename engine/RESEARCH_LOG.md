@@ -3517,3 +3517,14 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### 2026-12-14: mega-cap earnings with strong revenue growth (ORCL-style "revenue +30%"), +30% within 60 sessions? (`engine/experiments/mega_news.py`, rewritten; the 8-K jump version is in git history)
+$50B+ universe as above, 2017-2026, 5125 releases. Revenue = EODHD quarterly totalRevenue of the quarter reported,
+YoY growth and acceleration; reaction = reaction-day return minus SPY; entry = reaction-day close; vs own = minus the
+same stock's any-day average. Baseline any day: touch30 8.4%, ret_60 +2.9%. Growth >= 30% (n 664): touch30 15.1%
+raw but -3.5 pp vs own, stop20 +2.5 pp, ret_60 -1.6 pp. Growth 20-30% (512): -0.1 / -0.6 pp. Growth >= 20% with
+reaction >= +5% (264): touch30 15.5% raw, -5.2 pp vs own, ret_60 -2.8 pp; + accelerating 5pp+ (99): -6.1 / -1.5 pp.
+High growth only marks volatile names; the news is priced on the day. Contrarian lead instead: down >= 20% from the
+52w high with revenue falling (n 312): touch30 22.1% (+13 pp vs own), ret_60 +7.6% (+6.0 pp); ex-2020 n 227, touch30
+16%, ret_60 +5.8% (2022 +3%, 2023 +3%, 2024 +5%, 2025 +11%). Not in the data: guidance, segment growth (cloud),
+RPO/backlog, revenue vs estimate (the surprise, which is what the ORCL-type jump reacts to).
