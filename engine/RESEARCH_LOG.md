@@ -3202,3 +3202,85 @@ Base flagship +26,994% / Sharpe 1.92 / DD -18.6%. Empty slots (QAT, INDA, TLT, U
 - SLEEVE_ADD (new hook, stock candidates for UNG/INDA): gas producers (EQT AR RRC CTRA CNX EXE CRK GPOR SD SWN CHK) +18,900% / 1.81 / DD -16.2%,
   40 added picks avg -0.7%/mo; India ADRs (IBN HDB INFY WIT RDY MMYT SIFY AZRE WNS TTM VEDL) +25,100% / 1.91 / DD -17.7%, 12 picks avg +3.1%;
   both +17,825% / 1.81. Survivor-biased lists and still no gain. Not adopted; cash in empty slots stays.
+## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
+TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
+flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`
+(survivorship-corrected, 2026-12-13), minus 0.6%/month for trading costs (the COST_LAB model gives about 6-7 CAGR points
+at $0.1-1M). The wheel is the final QQQ wheel from $208,623 with mid fills. Common window: 2020-04 to 2026-11, 80 months.
+| flagship share | CAGR | Sharpe | max DD (monthly) | 2021+ CAGR |
+|---|---|---|---|---|
+| 0% (wheel only) | 30.8% | 2.09 | -6.8% | 26.2% |
+| 30%, rebalanced monthly | 41.1% | 2.05 | -11.1% | 33.0% |
+| 50%, rebalanced monthly | 47.1% | 1.73 | -21.3% | 36.7% |
+| 50%, never rebalanced | 48.2% | 1.47 | -31.5% | 37.3% |
+| 70%, rebalanced monthly | 52.4% | 1.50 | -33.0% | 39.5% |
+| 100% flagship | 58.5% | 1.29 | -48.0% | 42.0% |
+At 30-50% flagship, the mix clears 40% over the full window with no leverage. Measured 2021+ only, it reaches about 40%
+only at 70%+ flagship. The adaptive config understates the deployed flagship (core + max_dil 0.30 + RSI>70 skip: 61.9%
+gross, out-of-sample 2021+ Sharpe 1.57, net 53-60% at $0.1-1M per the COST_LAB table), but its monthly series is not
+saved in .data/studies, so it was not mixed here. The flagship_history_core.json file dates from before the
+survivorship fix (2026-09) and is not used. Risk: the flagship is concentrated in about 10 small caps. Its drawdown
+(-48% here, -26 to -34% for the deployed config) is what replaces leverage, and capacity is about $1M.
+
+### 2026-12-14: pre-market actions at 07:30 ET (`live/morning_pm.py`, HOURS=7.5)
+Same Black-Scholes model as the 8h/9h runs: QQQ's real pre-market price at 07:30 (Polygon; 1,619 of 1,706 days had a
+trade by then, the others use the prior close, not the open, to avoid look-ahead) and each contract's 09:35 IV.
+Base (all at the close) 32.66 / 1.84 / -10.78.
+| 07:30 action | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| sell the put pre-market every day | 29.8-30.0 | 1.51 | -16.4 to -16.6 |
+| sell pre-market only when below the prior close | 32.8-33.1 | 1.83-1.85 | -10.8 |
+| sell pre-market only on a gap of 1% or more | 32.6-33.0 | 1.83-1.85 | -10.8 |
+| hedge on a 1% gap (put 2% below) | 30.3-30.7 | 1.72-1.75 | -12.1 to -12.2 |
+| hedge on a 3% gap | 32.3-32.4 | 1.81-1.83 | -11.0 to -11.1 |
+| buy the put back on a 1-3% gap | 14.1-19.8 | 1.18-1.52 | -17.1 to -17.9 |
+Ranges cover mid and far-side fills, and 1x and 2x the 09:35 spread. 07:30 is no better than 8h or 9h. The best
+variant gains at most +0.5 CAGR with the same Sharpe, which is within noise. Keep everything at the close.
+
+### 2026-12-14: sell the put at the earnings IV peak instead of skipping the window (`experiments/wheel_earn_iv.py`)
+Idea: keep the mega-cap earnings skip, but allow the put on the session k before a report (k = 0 = the report day's
+close; most mega caps report after the close), when IV should be highest. QQQ's 7-day ATM put IV barely rises: median
+0.219 on report days, 0.215 at 1-2 sessions before, against 0.204 on other days (about +1 vol point). One mega-cap report
+moves QQQ's IV very little. Final wheel from $208,623, mid fills (CAGR / Sharpe / max DD / 2020-22 / 2023+):
+| variant | result |
+|---|---|
+| earnings skip (final) | 31.42 / 1.84 / -10.45 / 35.46 / 28.53 |
+| no skip | 29.06 / 1.57 / -13.17 / 29.61 / 28.63 |
+| skip, but sell on the report day | 30.44 / 1.81 / -8.59 / 32.71 / 28.58 |
+| skip, but sell 1 session before | 29.11 / 1.69 / -11.02 / 31.26 / 27.54 |
+| skip, but sell 2 sessions before | 33.72 / 1.88 / -10.67 / 41.31 / 28.44 |
+| skip, but sell the report day at 0.10 delta | 30.42 / 1.76 / -13.85 / 31.49 / 29.42 |
+| skip, but sell on NVDA's report day only | 31.33 / 1.83 / -8.80 / 35.06 / 28.66 |
+Rejected. The results don't follow a pattern: k = 0 and 1 lose, k = 2 wins, and all of k = 2's gain comes from
+2020-22 (2023+ is unchanged at 28.4), which looks like noise. The extra premium is about 1 vol point, too small to pay for
+the gap risk. Keep the full 10-day skip.
+
+### 2026-12-14: something better than cash in the earnings skip window (`experiments/wheel_skip_fill.py`)
+Final wheel from $208,623, mid fills (CAGR / Sharpe / max DD / 2020-22 / 2023+, assignments):
+| in the window | result | assigned |
+|---|---|---|
+| cash (final skip) | 31.42 / 1.84 / -10.45 / 35.46 / 28.53 | 15 |
+| put expiring on the next report day (before the after-close report), 0.20 / 0.15 / 0.10 delta | 30.40 / 1.55 / -16.57; 29.38 / 1.58 / -16.80; 30.00 / 1.64 / -13.73 | 25 / 21 / 19 |
+| 0.20 put + long put 3% / 5% / 8% lower (spread over the report) | 28.06 / 1.53; 28.48 / 1.54; 28.64 / 1.55 / -13.38 | 19 |
+| pre-report put, cash-settled at expiry (as XND), 0.20 / 0.10 delta | 28.06 / 1.66 / -11.55; 29.31 / 1.75 / -10.67 | 15 (+16 / +5 settled) |
+| no skip, cash-settled in the window | 28.47 / 1.61 / -13.59 / 26.08 / 29.97 | 17 (+6) |
+All rejected. Even puts that expire before the report, and puts that settle in cash with no share assignment, lose. The
+weeks before mega-cap reports are simply bad for short QQQ puts: the losses come in the run-up, not only from the gap on
+the report. With the earlier SPY/IWM/XLV/GLD puts (2026-12-13), every short-put use of the window has now failed.
+Cash stays.
+
+### 2026-12-14: long QQQ straddle in the mega-cap earnings window (`engine/reports/qqq_earn_straddle.py`)
+Every session 2020-03 on, ~7-day ATM QQQ straddle, edge = |close at expiry - strike| - premium, % spot per trade (1701
+trades, 522 in the window). Long straddle in the window: -0.07 at ask, -0.04 at mid (t -0.5); 2023+: -0.01 at ask,
++0.015 at mid (t 0.17), win rate 39%. Other weeks: -0.17 at ask. Short ATM put at bid, 2023+: -0.05 in the window vs
++0.28 outside, so the put side is underpriced in the window, but the call side is overpriced by about as much and the
+straddle nets zero. A long put alone would only break even after the spread. Refuted: the window is worth skipping,
+not worth buying. Monthly wheel losses for reference: 14 of 81 months (17%), mean losing month -2.5%, worst -5.0%.
+Short straddle at bid (same trades): window +0.01% per trade (t 0.14), 2023+ -0.04% (t -0.47); other weeks +0.09%
+(t 1.7), 2023+ -0.02%. Worst single week -7.3% of spot in the window, 5th percentile -3.2%. Selling both sides in the
+window has no edge either and adds gap risk on both sides. Refuted.
+Sell the call at bid + buy the put at ask (risk reversal, a synthetic short QQQ) to exploit the "cheap put / rich call":
+window -0.22% per trade (t -1.6), 2023+ +0.02% (t 0.13); other weeks -0.42% (t -4.6). The put-vs-call gap is not a
+mispricing (put-call parity holds); it is only QQQ's drift: mean 7-day return in the window +0.24% (2023+ +0.05%) vs
++0.43% (2023+ +0.67%) in other weeks. A weaker drift in report weeks is a short-put reason to skip, not a short trade.
+Refuted.
