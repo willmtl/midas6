@@ -2988,3 +2988,4 @@ Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green b
 - top 3: daily 12.4/0.67/-24 (105/yr); weekly 17.2/0.86/-25 (QQQ fallback), 17.5/0.87/-25 (SPY fallback), 42/yr.
 - QQQ buy-hold 17.4/0.76/-36; SPY 13.0/0.71/-29.
 - Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
+- RSI added to the rotation (weekly; top 1 / top 3, QQQ fallback): skip RSI(14)>70: 13.1/0.63/-30 / 16.4/0.84/-25; green DD, lowest RSI(14): 4.1/0.29/-51 / 7.2/0.43/-29; DD + DD-RSI above its signal: 6.4/0.38/-33 / 13.5/0.71/-25. Plain DD 9.1 / 17.2. Daily is worse in every case. Only the RSI>70 skip helps top 1 (9.1 -> 13.1), still below SPY hold; nothing beats QQQ buy-hold (17.4). Refuted.
