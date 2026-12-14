@@ -3506,3 +3506,15 @@ HA = `indicators.weighted_ha` > 0 (daily n 1/3/5/10/20) or `weekly_ha` (n 1/2/4/
     21.7). w4 is the lone cell above base on Sharpe and DD, with lower CAGR, worse 2023+, and its neighbours all below
     base: noise, not adopted.
 Refuted: Heikin Ashi adds nothing to QQQ shares or the QQQ wheel.
+
+### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
+Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
+- New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
+  0.96 / -13.95; up 0.25-1% 8.40 / 0.81; up > 1% 15.90 / 1.25; any up day 18.31 / 1.20; any down day 24.46 / 1.34.
+- New puts on every day except: flat 28.69 / 1.69 / -15.10 | 26.05 / 1.56; down > 1% 28.72 / 1.60; up > 1% 27.59 / 1.49 |
+  29.51 / 1.78.
+Every restriction loses: a skipped day is a week of no premium, and no bucket is better enough to pay for that. Flat days
+are not worse than others (excluding them costs 2.6 CAGR).
+- Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
+  / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
+  hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
