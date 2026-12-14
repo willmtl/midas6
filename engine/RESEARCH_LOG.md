@@ -2535,6 +2535,10 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   best 5 -1.2%, median all +2.4%; placebo (green DD series of each ETF shifted at random, 200x) mean +2.7%, 95th pct
   +8.5% -> p 0.15. ❌ Not an edge: half of the history is negative, five trades carry the mean, the placebo is not beaten.
   2015-26 alone is strong but n 32 is too few to trade; park it, recheck with more episodes.
+  + HEIKIN ASHI (2026-12-14, engine weighted_ha len 10 > 0 / weekly_ha len 4 > 0, dividend-adjusted OHLC), sectors x12 vs
+  SPY: near low + HA up +4.0% t 0.6 (n 71); + weekly HA up -2.6% t -0.5 (placebo p high, 2002-14 -8.8%); + green DD + HA
+  up +4.0% t 0.6; + green DD + weekly HA up +0.3% t 0.0 (placebo p 0.73). Commodities + HA up -19.6%. ❌ HA adds nothing
+  over the plain near-low entry (+2.8%) and weekly HA hurts.
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every

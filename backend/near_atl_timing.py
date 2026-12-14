@@ -25,20 +25,30 @@ sectors = [t for t in sectors if pd.Series([v[1] for _, v in sorted(h[t].items()
 
 def daily(t):
     bars = _eodhd_get(f"eod/{t}.US", **{"from": "2002-01-01"}) or []
-    return t, pd.Series({pd.Timestamp(b["date"]): b["adjusted_close"] for b in bars if b.get("adjusted_close")})
+    d = pd.DataFrame([b for b in bars if b.get("adjusted_close") and b.get("close")])
+    if d.empty:
+        return t, None
+    d = d.set_index(pd.to_datetime(d.date))
+    f = d.adjusted_close / d.close                            # dividend/split adjust the OHLC for Heikin Ashi
+    return t, pd.DataFrame({"o": d.open * f, "h": d.high * f, "l": d.low * f, "c": d.adjusted_close})
 
 
 with ThreadPoolExecutor(3) as ex:                          # 8 threads hit EODHD 429s
-    px = pd.DataFrame(dict(ex.map(daily, sectors + COMMOD + ["SPY"]))).sort_index()
+    ohlc = {t: d for t, d in ex.map(daily, sectors + COMMOD + ["SPY"]) if d is not None}
+px = pd.DataFrame({t: d.c for t, d in ohlc.items()}).sort_index()
 px = px.where(px > 0)
 spy, cfg = px["SPY"], Config().stock
-G, RSI = {}, {}
+G, RSI, HA, HAW = {}, {}, {}, {}
 for t in px.columns.drop("SPY"):
     c = px[t].dropna()
     if len(c) > MIN_HIST:
         G[t] = ind.independent(c, spy.reindex(c.index).ffill(), cfg).isortino > 0
         RSI[t] = ind.rsi(c, cfg.rsi_len)
+        o = ohlc[t].loc[c.index]
+        HA[t] = ind.weighted_ha(o.o, o.h, o.l, o.c, cfg.ha_len) > 0          # engine Heikin Ashi trend rising
+        HAW[t] = ind.weekly_ha(o.o, o.h, o.l, o.c, cfg.ha_weekly_len) > 0
 G, RSI = pd.DataFrame(G).reindex(px.index), pd.DataFrame(RSI).reindex(px.index)
+ha, haw = (pd.DataFrame(x).reindex(px.index).fillna(False).astype(bool) for x in (HA, HAW))
 RM = RSI.rolling(14).mean()                                # TradingView default: SMA 14 (as one_dip)
 up = lambda a, b: (a > b) & (a.shift(1) <= b.shift(1))
 cols = list(G.columns)
@@ -77,7 +87,9 @@ def trades(sig, names):
 
 RULES = {"near low (any day)": near, "near low + green DD": near & green, "near low + RSI x up SMA14": near & rx,
          "near low + green DD + RSI x up (3d)": near & green & rx3,
-         "NO low filter: green DD + RSI x up (3d)": green & rx3}
+         "NO low filter: green DD + RSI x up (3d)": green & rx3,
+         "near low + HA up": near & ha, "near low + weekly HA up": near & haw, "near low + green DD + HA up": near & green & ha,
+         "near low + green DD + weekly HA up": near & green & haw}
 for name, g in (("SECTORS", [t for t in cols if t in sectors]), ("COMMODITIES", [t for t in cols if t in COMMOD])):
     rows = []
     for lab, sig in RULES.items():
@@ -93,23 +105,26 @@ for name, g in (("SECTORS", [t for t in cols if t in sectors]), ("COMMODITIES", 
     print(f"== {name} (returns %, x = minus SPY; t12 uses distinct signal months as n; exB = exit on red DD + RSI x down)")
     print(pd.DataFrame(rows).set_index("rule").round(1).to_string() + "\n")
 
-# ROBUSTNESS of "near low + green DD" on sectors (user: "+5.7% vs SPY t 0.9 is not bad"): placebo = each ETF's green-DD
+# ROBUSTNESS of the near-low filters on sectors (user: "+5.7% vs SPY t 0.9 is not bad"): placebo = each ETF's green-DD
 # series circularly shifted by a random offset (keeps its on/off block lengths, breaks the timing), era split, drop the top.
 sec = [t for t in cols if t in sectors]
-real = trades(near & green, sec)
-print("== CHECKS: near low + green DD, sectors (x12 = 12m minus SPY, %)")
-for lab, m in (("2002-2014", real.date < "2015"), ("2015-2026", real.date >= "2015")):
-    s = real[m]
-    print(f"{lab}: n {len(s)}  x12 {s.x252.mean() * 100:+.1f}  median {s.x252.median() * 100:+.1f}  hit {(s.x252 > 0).mean() * 100:.0f}%")
-s = real.dropna(subset=["x252"]).sort_values("x252")
-print(f"drop the best trade ({s.etf.iloc[-1]} {s.date.iloc[-1].date()} {s.x252.iloc[-1] * 100:+.0f}): x12 {s.x252.iloc[:-1].mean() * 100:+.1f}; "
-      f"drop best 5: {s.x252.iloc[:-5].mean() * 100:+.1f}; median all {s.x252.median() * 100:+.1f}")
-top = s.groupby("etf").x252.sum().idxmax()
-print(f"drop the top ETF ({top}, {int((s.etf == top).sum())} trades): x12 {s[s.etf != top].x252.mean() * 100:+.1f}")
-rng, null = np.random.default_rng(0), []
-for _ in range(200):
-    gs = pd.DataFrame({t: np.roll(green[t].values, rng.integers(252, len(green) - 252)) for t in sec}, index=green.index)
-    null.append(trades(near[sec] & gs, sec).x252.mean())
-null = np.array(null)
-print(f"placebo (200 random shifts of green DD): mean x12 {null.mean() * 100:+.1f}, 95th pct {np.percentile(null, 95) * 100:+.1f}; "
-      f"real {s.x252.mean() * 100:+.1f} -> p {(null >= s.x252.mean()).mean():.2f}")
+rng = np.random.default_rng(0)
+for lab_r, rule, shuf in (("near low + green DD", near & green, green), ("near low + weekly HA up", near & haw, haw),
+                          ("near low + green DD + weekly HA up", near & green & haw, green & haw)):
+    real = trades(rule, sec)
+    print(f"\n== CHECKS: {lab_r}, sectors (x12 = 12m minus SPY, %); placebo shifts the filter series")
+    for lab, m in (("2002-2014", real.date < "2015"), ("2015-2026", real.date >= "2015")):
+        s = real[m]
+        print(f"{lab}: n {len(s)}  x12 {s.x252.mean() * 100:+.1f}  median {s.x252.median() * 100:+.1f}  hit {(s.x252 > 0).mean() * 100:.0f}%")
+    s = real.dropna(subset=["x252"]).sort_values("x252")
+    print(f"drop the best trade ({s.etf.iloc[-1]} {s.date.iloc[-1].date()} {s.x252.iloc[-1] * 100:+.0f}): x12 {s.x252.iloc[:-1].mean() * 100:+.1f}; "
+          f"drop best 5: {s.x252.iloc[:-5].mean() * 100:+.1f}; median all {s.x252.median() * 100:+.1f}")
+    top = s.groupby("etf").x252.sum().idxmax()
+    print(f"drop the top ETF ({top}, {int((s.etf == top).sum())} trades): x12 {s[s.etf != top].x252.mean() * 100:+.1f}")
+    null = []
+    for _ in range(200):
+        gs = pd.DataFrame({t: np.roll(shuf[t].values, rng.integers(252, len(green) - 252)) for t in sec}, index=green.index)
+        null.append(trades(near[sec] & gs, sec).x252.mean())
+    null = np.array(null)
+    print(f"placebo (200 random shifts): mean x12 {null.mean() * 100:+.1f}, 95th pct {np.percentile(null, 95) * 100:+.1f}; "
+          f"real {s.x252.mean() * 100:+.1f} -> p {(null >= s.x252.mean()).mean():.2f}")
