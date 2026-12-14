@@ -1,0 +1,16 @@
+# Gateway runs all the time (IBC logs in, restarts it daily; approve the IBKR Mobile 2FA push about weekly);
+# the wheel runs once a day near the close:  docker compose run --rm wheel [--dry]
+services:
+  gateway:
+    build: gateway
+    env_file: .env                     # IB_USER, IB_PASSWORD, TRADING_MODE=paper|live, EODHD_API_KEY
+    volumes: [jts-settings:/root/jts-settings]
+    restart: unless-stopped
+  wheel:
+    build: .
+    profiles: [run]
+    network_mode: service:gateway      # Gateway's API on 127.0.0.1:4002, not exposed anywhere else
+    env_file: .env
+    volumes: [./state:/data]           # wheel_state.json
+volumes:
+  jts-settings:
