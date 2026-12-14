@@ -3039,3 +3039,11 @@ All rejected. Even puts that expire before the report, and puts that settle in c
 weeks before mega-cap reports are simply bad for short QQQ puts: the losses come in the run-up, not only from the gap on
 the report. With the earlier SPY/IWM/XLV/GLD puts (2026-12-13), every short-put use of the window has now failed.
 Cash stays.
+
+### 2026-12-14: long QQQ straddle in the mega-cap earnings window (`engine/reports/qqq_earn_straddle.py`)
+Every session 2020-03 on, ~7-day ATM QQQ straddle, edge = |close at expiry - strike| - premium, % spot per trade (1701
+trades, 522 in the window). Long straddle in the window: -0.07 at ask, -0.04 at mid (t -0.5); 2023+: -0.01 at ask,
++0.015 at mid (t 0.17), win rate 39%. Other weeks: -0.17 at ask. Short ATM put at bid, 2023+: -0.05 in the window vs
++0.28 outside, so the put side is underpriced in the window, but the call side is overpriced by about as much and the
+straddle nets zero. A long put alone would only break even after the spread. Refuted: the window is worth skipping,
+not worth buying. Monthly wheel losses for reference: 14 of 81 months (17%), mean losing month -2.5%, worst -5.0%.
