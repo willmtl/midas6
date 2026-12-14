@@ -3006,3 +3006,60 @@ Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green b
 - top 3: daily 12.4/0.67/-24 (105/yr); weekly 17.2/0.86/-25 (QQQ fallback), 17.5/0.87/-25 (SPY fallback), 42/yr.
 - QQQ buy-hold 17.4/0.76/-36; SPY 13.0/0.71/-29.
 - Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
+
+## 2026-12-14 — Flagship per-pick factor scan + momentum pick tests (no change)
+591 of 618 trace picks scored at formation. Rank IC with next-month return (H1 / H2):
+6m momentum +0.16 (stable both halves; quintiles monotonic, r6m > +50% picks avg +12.6% vs ~+2.5%, median +7.5% vs +1.1%, H1 +11.6% / H2 +13.4%);
+vol63 +0.11 and max21 +0.12 (H1 only); beta, size, liquidity, P/B, 52w-high distance weak.
+Trace what-ifs (net of trace cost): skip r6m < -40% ≈ base (1.67); stricter cuts much worse (r6m < 0: Sharpe 1.14). Overweight r6m > 50% x2: +24,892% but Sharpe 1.63, DD -29%; all tilts lower Sharpe (fat-tail winners MVST, BBBY, MU).
+Engine (new TOP5 env): pick 6m-momentum leader among sector's 5 cheapest P/B: +6,470% / 1.31 / DD -28.8%; laggard: +2,541% / 1.04. Cheapest P/B stays.
+Verdict: momentum is real per pick but only usable as leverage on winners, not as a selector or filter.
+
+## 2026-12-14 — Engine: SPY pullback half-size + leverage (margin 6%/yr applied after)
+New `spy200="pullback"`: half exposure when month-end SPY < SMA50 but >= SMA200 (below 200d = rebound months, full). Env SPY200 / LEV.
+| arm | total | CAGR | Sharpe | DD | halves | worst mo |
+| base | +20,507% | 69% | 1.68 | -25% | +1,639% / +1,085% | -13% |
+| pullback | +18,890% | 68% | **1.76** | **-18%** | +1,418% / +1,151% | -9% |
+| 1.25x plain | +55,998% | 86% | 1.65 | -32% | | -17% |
+| pullback + 1.25x | +52,893% | 85% | 1.73 | -23% | +2,491% / +1,945% | -11% |
+| pullback + 1.5x | +140,099% | 104% | 1.71 | -28% | | -14% |
+Pullback + 1.25x: more return than base at lower DD. Live Dec-31 book would be 0.5x (SPY below 50d, above 200d). Awaiting user decision.
+
+## 2026-12-14 — Flagship adopts SPY pullback half-size rule (no leverage)
+User chose "rule only, no leverage". Flagship (`CONFIG=flagship`, LIVE_PICK `_base`) adds `spy200="pullback"`:
+half size when month-end SPY < SMA50 but >= SMA200; full otherwise (below 200d = rebound months, stay full).
+Rebuilt trace: **+18,890%, CAGR 67.5%, Sharpe 1.76, DD -18.4%, t 5.62** (pre-rule +20,507% / 1.68 / -25%).
+Pre-rule book kept as `CONFIG=flagship_nopull`. Live print + forward ledger now record `exposure`.
+Dec-31 live book: exposure 1.0 (SPY 705 on 2026-12-11 is below SMA200 733, so not a pullback; Oct/Nov books were 0.5).
+
+## 2026-12-14 — Knob sweep on flagship; adopt SI <= 20% + mktcap >= $100M; insider no edge
+One-knob A/Bs via new `KW` env hook (base +18,890% / Sharpe 1.76 / DD -18.4%, halves 1.76 / 1.75):
+| arm | total | Sharpe | DD | halves |
+|---|---|---|---|---|
+| exclude_si_pct 0.15 | +20,270% | 1.79 | -20.5% | 1.92 / 1.65 |
+| exclude_si_pct 0.20 | +25,648% | 1.89 | -18.6% | 1.98 / 1.80 |
+| exclude_si_pct 0.25 | +23,924% | 1.86 | -18.6% | 1.90 / 1.80 |
+| small_min 5e7 / 1e8 / 1.5e8 | +19,772 / +22,248 / +21,252% | 1.78 / 1.80 / 1.78 | -18.4% | ~1.78 both |
+| **SI 0.20 + small_min 1e8 (ADOPTED)** | **+26,994%** | **1.92** | -18.6% | 1.96 / 1.86 |
+| min_price 1 | +15,125% | 1.70 | -18.4% | |
+| top_n 13 | +5,809% | 1.64 | -25.3% | |
+| min_dvol 1e7 | +7,289% | 1.51 | -30.3% | |
+| ban_first_loss | +8,085% | 1.40 | -24.1% | |
+| small_max 1e9 | +5,563% | 1.37 | -30.4% | |
+| pb_ceiling 1.0 | +141% | 0.40 | -76.8% | |
+SI rule swaps 38 picks over 2018-2026: dropped avg -0.3%/mo, replacements +2.6% (drops BBBY 2020-06 +166% and still wins).
+Rebuilt flagship: +26,994%, CAGR 73.5%, Sharpe 1.92, t 6.11, reconciled. Pre-rule = `CONFIG=flagship_nosi`.
+Caveat: names with no SI data pass the filter (stale SI = silent no-op live).
+Insider (SEC Form 345, loaded 13,562 rows 2020-2026Q1 for 254 pick tickers): net-buy picks n=17 +7.8%, net-sell n=141 +6.0%,
+no trades n=192 +5.4%, all +5.7%; flips between halves -> no edge.
+Late arms (run on the NEW flagship, base Sharpe 1.92, DD -18.6%): top_n 7 +38,157% but Sharpe 1.79, DD -29.0% (halves 1.80 / 1.77) -> reject;
+rebal 2 +3,305%, Sharpe 1.25, DD -24.0% -> reject. Monthly rebalance, 10 sectors stay.
+SI 0.30 + $100M floor (new-flagship neighbor): +28,868%, Sharpe 1.90, DD -18.6%, halves 1.89 / 1.90 -> plateau confirmed; keep 0.20 (1.92).
+
+## 2026-12-14 — Filling stock-less sleeves (Qatar, India, Bonds, Natural Gas): no gain
+Base flagship +26,994% / Sharpe 1.92 / DD -18.6%. Empty slots (QAT, INDA, TLT, UNG have no mapped stocks) stay cash.
+- proxy_etf (hold the skipped ETF): all +1,523% / 1.42; foreign +4,063% / 1.52; bond +14,370% / 1.90 / DD -17.9%; commodity +8,507% / 1.63.
+- thin_fill next: identical to base (only applies to large-cap-only skips).
+- SLEEVE_ADD (new hook, stock candidates for UNG/INDA): gas producers (EQT AR RRC CTRA CNX EXE CRK GPOR SD SWN CHK) +18,900% / 1.81 / DD -16.2%,
+  40 added picks avg -0.7%/mo; India ADRs (IBN HDB INFY WIT RDY MMYT SIFY AZRE WNS TTM VEDL) +25,100% / 1.91 / DD -17.7%, 12 picks avg +3.1%;
+  both +17,825% / 1.81. Survivor-biased lists and still no gain. Not adopted; cash in empty slots stays.
