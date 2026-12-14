@@ -2134,3 +2134,11 @@ within 10% of the high (18.5 / 1.15 / -24).
   -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
   WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
   VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
+- Buy-back rule after a crash (2026-12-14, backend/buyback_rule_study.py, on UUUU's "when can I buy back in"): setup close
+  >= 50% below its 252-session high; 12 uranium/rare-earth names + ETFs, EODHD daily 2007-2026, one trade per 63 sessions.
+  12m mean / median / share up, all names: any setup day +31% / -1% / 44% (n 216); early (green DD + RSI x up SMA14, 3d)
+  +31% / -2% / 44% (n 101); safe50 (+ close > SMA50) +7% / -14% / 40%; safeW (+ weekly DD green) +10% / -10% / 44%.
+  Avg deepest drop in the 6 months after entry -28..-34% for every rule. Parked exit (red DD + RSI x down) wins 29-32%.
+  UUUU alone (since 2007): early n 22, 12m median -21%, 9/21 up, parked exit -1% avg, 3/22 wins; any day 12m median -20%.
+  Means are carried by a few rebounds (2010, 2020). VERDICT: DD/RSI timing adds nothing after a crash; confirmation entries
+  are worse. Don't use it to time buy-backs in uranium/rare-earth names.
