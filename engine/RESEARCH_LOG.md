@@ -3487,3 +3487,17 @@ OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + 
 15.71 / 1.37, 15.90 / 1.23, 16.45 / 1.20; + up day > 1% at 0.50 / 0.30 / 0.20 16.39 / 1.47 / -9.02 (18.27), 19.75 / 1.53
 (22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
 call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
+
+### 2026-12-14: mega-cap news jumps, do they run to +30-40% in 60 sessions? (`engine/experiments/mega_news.py`)
+Universe: common stocks >= $50B on each year's first session, 2017-2026 (Polygon point in time, 259 names; grouped
+daily is 403 before ~2016-12). Jump = close beats SPY by >= 5%, stock-specific (<= 3 names that day: the 2020 rebound
+out), 1644 jumps. Type from the company's 8-Ks filed that day or the day before: earnings (2.02) 479, deal
+(1.01/2.01/3.02) 18, other 8-K 83, none 1064 (outside news; also foreign filers with no 8-K: PDD, BABA). Entry at the
+jump-day close, 60 sessions. Raw: touch +30% 20% of jumps vs 8.5% any day, but touch -20% 29% vs 15%: jumps come
+from volatile names. Minus the same stock's any-day average (touch30 / touch40 / stop20 / ret_60): earnings -4.0 /
+-2.6 / -1.2 / +0.1 pp; deal +6.6 / +3.1 / +5.9 / +1.6 (n 18); other 8-K +4.0 / +3.2 / -1.7 / +0.8; none +2.6 / +2.9 /
++3.4 / +1.0. Down >= 20% from the 52w high first: earnings ret_60 +3.2 pp (n 148, t ~2), other 8-K +5.9 pp (n 45,
+t ~2), deal -14 pp (n 7), none +0.4 pp. Verdict: no edge. After the news day the odds of +30% are the stock's
+normal odds; the big turnarounds (INTC 2025-08, STX 2026-02, TSLA 2020-06) can't be told apart from the jumps
+that faded. Weak lead only: beaten-down mega cap + earnings jump, ~+3 pp over 60 sessions (multiple tests, t ~2).
+Not done: order-book news inside earnings releases (needs the text), splitting outside news by source.
