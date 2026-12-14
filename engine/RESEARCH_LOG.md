@@ -3306,6 +3306,11 @@ TIP LQD HYG EMB, commodities GLD SLV USO UNG DBA DBB DBC, FX UUP FXE FXY. Walk-f
   (largest LQD < 30 t -1.7). No edge.
 - F DD score long/cash (flagship isortino vs SPY, and own dd_stock): Sharpe post-2016 bonds -0.19 / -0.23 vs -0.02
   buy-hold, commodities 0.17 / 0.17 vs 0.28, FX -0.33 / -0.42 vs -0.23. Lower DD, lower Sharpe. No edge.
+- G flagship-style rotation (top 3 by DD score, green only else T-bills, equal weight, optional RSI(14) > 70 skip),
+  excess Sharpe pre / post-2016: isortino month-end 0.37 / 0.19 (RSI skip 0.51 / 0.19, DD -28..-32%), weekly 0.27 /
+  -0.16 (DD -51%); own dd_stock month-end 0.32 / 0.07, weekly 0.42 / -0.12. Equal-weight inverse-vol 0.21 / 0.17 (DD
+  -16%), XS momentum top 3 0.28 / 0.55. Month-end isortino ties equal weight out of sample with twice the DD; weekly
+  loses. The RSI skip helps before 2016 only. Refuted.
 - Options: GLD wheel already done (below buy-hold, above). TLT/bond ETF chains not fetched (Theta terminal down). Real
   futures options: no data.
 Verdict: no technique beats buy-hold or 60/40 on futures and bonds once Sharpe is measured on excess returns. Trend's

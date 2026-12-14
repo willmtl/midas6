@@ -12,6 +12,7 @@ Sharpe is on excess returns (minus T-bill). Tests (signal at close t, held from 
   C  cross-sectional momentum: monthly, hold the top 3 by 12-1m return (inverse-vol), vs equal-weight all
   D  seasonality: month-of-year t-stats, first/second half correlation of the monthly pattern; turn-of-month
   E  RSI(10) < 30 / > 70: 21-day forward excess return vs all days
+  G  flagship-style rotation: top 3 by DD score (green only, optional RSI(14) > 70 skip), weekly / month-end
   F  DD score (flagship DD vs SPY: indicators.independent isortino > 0, and own dd_stock > 0) long/cash vs buy-hold
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/futures_bonds.py
 """
@@ -109,16 +110,16 @@ print(pd.DataFrame(out).T.to_string(float_format=f2))
 print("\n== C  cross-sectional 12-1m momentum, top 3 monthly, inverse-vol, vs equal-weight inverse-vol ==")
 me = px[TK].resample("ME").last()
 score = me.shift(1) / me.shift(12) - 1
-rows = {}
+XS = {}
 for grp, cols in {"all": TK, **CLASSES}.items():
     if len(cols) < 4:
         continue
     top = score[cols].rank(axis=1, ascending=False) <= 3
     pick = top.reindex(px.index, method="ffill").reindex(columns=TK).fillna(False)
-    rows[f"top3 {grp}"] = book(w_vol[TK].where(pick))
-    rows[f"EW {grp}"] = book(w_vol[TK].where(pd.DataFrame(True, px.index, TK)[cols].reindex(columns=TK).fillna(False)))
+    XS[f"top3 {grp}"] = book(w_vol[TK].where(pick))
+    XS[f"EW {grp}"] = book(w_vol[TK].where(pd.DataFrame(True, px.index, TK)[cols].reindex(columns=TK).fillna(False)))
 print(pd.DataFrame({k: dict(sh_pre=sh(r[:SPLIT]), sh_post=sh(r[SPLIT:]), cagr=stats(r.dropna())["cagr"] * 100,
-                            mdd=stats(r.dropna())["mdd"] * 100) for k, r in rows.items()}).T.to_string(float_format=f2))
+                            mdd=stats(r.dropna())["mdd"] * 100) for k, r in XS.items()}).T.to_string(float_format=f2))
 
 # ---- D: seasonality ----
 print("\n== D  seasonality (monthly excess returns) ==")
@@ -182,3 +183,30 @@ for tk in TK:
 F = pd.DataFrame(rows)
 print(F.to_string(index=False, float_format=f2))
 print(F.groupby("cls")[[c for c in F.columns if c not in ("tk", "cls")]].mean().to_string(float_format=f2))
+
+# ---- G: flagship-style DD rotation ----
+print("\n== G  DD-score rotation: top 3 by score (green only, else T-bills), equal weight, weekly or month-end ==")
+iso = pd.DataFrame({tk: ind.independent(px[tk].dropna(), px.SPY, cfg).isortino for tk in TK}).reindex(px.index)
+own = pd.DataFrame({tk: ind.independent(px[tk].dropna(), px.SPY, cfg).dd_stock for tk in TK}).reindex(px.index)
+hot = pd.DataFrame({tk: ind.rsi(px[tk].dropna(), 14) for tk in TK}).reindex(px.index) > 70
+
+
+def rotate(score, freq, skip=None):
+    s = score.where(score > 0)
+    if skip is not None:
+        s = s.where(~skip)                                      # flagship rule: no pick with RSI(14) > 70 at formation
+    pick = (s.rank(axis=1, ascending=False) <= 3).astype(float)
+    pick = pick.resample(freq).last().reindex(px.index, method="ffill")   # formed at the period's last close
+    w = pick.shift(1) / 3                                       # held from the next session; empty slots in T-bills
+    r = (w * ex[TK]).sum(axis=1) - w.diff().abs().sum(axis=1) * COST + cash
+    return r.loc["2004-01-01":]
+
+
+G = {f"{lab} {f} {'rsi<70' if k else 'all'}": rotate(sc, f, hot if k else None)
+     for lab, sc in (("iso", iso), ("own", own)) for f in ("W-FRI", "ME") for k in (False, True)}
+G["EW all inverse-vol (C)"] = XS["EW all"]
+G["XS mom top3 (C)"] = XS["top3 all"]
+G["60/40 SPY/IEF"] = B["60/40 SPY/IEF"]
+print(pd.DataFrame({k: dict(sh_pre=sh(r[:SPLIT]), sh_post=sh(r[SPLIT:]), sh_x22=sh(r[SPLIT:][r[SPLIT:].index.year != 2022]),
+                            cagr=stats(r.dropna())["cagr"] * 100, mdd=stats(r.dropna())["mdd"] * 100,
+                            corr_spy=r.corr(ret.SPY)) for k, r in G.items()}).T.to_string(float_format=f2))
