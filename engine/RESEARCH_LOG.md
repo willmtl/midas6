@@ -3083,3 +3083,8 @@ not worth buying. Monthly wheel losses for reference: 14 of 81 months (17%), mea
 Short straddle at bid (same trades): window +0.01% per trade (t 0.14), 2023+ -0.04% (t -0.47); other weeks +0.09%
 (t 1.7), 2023+ -0.02%. Worst single week -7.3% of spot in the window, 5th percentile -3.2%. Selling both sides in the
 window has no edge either and adds gap risk on both sides. Refuted.
+Sell the call at bid + buy the put at ask (risk reversal, a synthetic short QQQ) to exploit the "cheap put / rich call":
+window -0.22% per trade (t -1.6), 2023+ +0.02% (t 0.13); other weeks -0.42% (t -4.6). The put-vs-call gap is not a
+mispricing (put-call parity holds); it is only QQQ's drift: mean 7-day return in the window +0.24% (2023+ +0.05%) vs
++0.43% (2023+ +0.67%) in other weeks. A weaker drift in report weeks is a short-put reason to skip, not a short trade.
+Refuted.
