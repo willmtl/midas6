@@ -2953,3 +2953,23 @@ QQQ buy-hold 17.4 / 0.76 / -35.6; QQQ wheel 28.5 / 1.54 / -13.6.
 - The QQQ-vs-SPY leg does the work; the stock-vs-QQQ leg adds nothing alone and halves CAGR when combined, cutting DD to -15.
 - Caveat: the Mag 7 is a hindsight list (their 2020-26 run is known), so buy-hold and every variant are flattered.
 - Verdict: no swing edge over the QQQ wheel (Sharpe 1.17 vs 1.54, CAGR 18 vs 28.5). The "QQQ vs SPY green" filter is a drawdown cut, not alpha.
+### 2026-12-14 (batch 2): GEX on the wheel, pinning, OPEX week, hedged VRP leads (`wheel_gex.py`, `pinning.py`, `opex_week.py`, `hedged_vrp.py`)
+
+1. GEX on the final QQQ wheel (31.31 / 1.83 / -9.56; IS 33.20 / 1.91, OOS 29.66 / 1.76). No put when QQQ GEX < 0: 8.66 / 0.82 / -13.69; SPY GEX: 5.52 / 0.62; put 0.10d when GEX < 0: 16.12 / 1.41 / -9.14; put 0.30d when GEX > 0: 29.46 / 1.69 / -12.61; lev 1.2 when GEX > 0: 32.07 / 1.82 / -10.81 (leverage, not edge); skip bottom quintile: 24.19 / 1.47. GEX < 0 on 57% of sessions and those are the richest puts: the wheel earns its return there. Not adopted. `gex_regime.py` refactored to expose `gex_series(bt, tk)`.
+2. Pinning / max pain, 12 tickers (SPY QQQ IWM + 9 megacaps), weekly expiries 2020-26, entry Mon/Wed of expiry week: expiry close is no nearer the max-pain / max-OI strike than the mirror strike (index -0.10 / -0.16, singles +0.003 / -0.004 % of spot). Call fly at max-OI, 1% wings: mid ~0 = mirror fly; at quotes -0.18..-0.32 (t -24..-40). No edge.
+3. OPEX week, Polygon bars 2017-2026: SPY week returns OPEX week -0.24 (t -1.0), week after +0.42, others +0.38; 2017-19 opposite sign. Short 7DTE 0.20d put (% of spot per trade): SPY always +0.100 (t 2.5), OPEX week -0.031, week after +0.201 (IS +0.182, OOS +0.225); QQQ always +0.160, OPEX week -0.035 (OOS -0.265), week after +0.277. Week-after vs others t ~1.2. Lead: skip OPEX-week puts on the wheel.
+4. Delta-hedged VRP (~30 DTE, daily hedge, 1 bp per hedge, sell at bid), 13 ETFs: IWM straddle monthly net +0.26% of spot (t 1.77; IS t 0.5, OOS t 2.3), first of 13 on t; mean net across ETFs -0.2..-0.75; sector SPDRs deeply negative after spreads. Best of many, not an edge.
+5. Skew top tercile (expanding, 2020-09+): hedged short 25d put SPY +0.26 (t 2.3; IS +0.31 t 3.7, OOS +0.17 t 0.6), QQQ +0.23 (t 1.5; OOS +0.15); all-days ~0; risk reversal fails OOS. Lead: richer put skew = better put sale; test on the wheel.
+
+### 2026-12-14: OPEX-week and skew filters on the final QQQ wheel (`wheel_opex_skew.py`)
+Base 31.31 / 1.83 / -9.56 (IS 33.20 / 1.91 / -9.11, OOS 29.66 / 1.76 / -9.56). Cells all | IS <=2023 | OOS 2024+ | 2022.
+| | all | IS | OOS | 2022 |
+|---|---|---|---|---|
+| no put covering OPEX (28% of sessions) | 17.04 / 1.31 / -14.10 | 17.34 / 1.54 / -8.25 | 17.31 / 1.16 / -14.10 | +17.6 |
+| put 0.10d covering OPEX | 24.46 / 1.77 / -9.71 | 21.18 / 1.91 / -7.60 | 29.62 / 1.76 / -9.71 | +26.0 |
+| put 0.30d week after OPEX | 31.02 / 1.79 / -10.51 | 32.80 / 1.87 / -9.26 | 29.52 / 1.72 / -10.51 | +24.6 |
+| skew top tercile 0.30d, bottom 0.10d | 27.43 / 1.56 / -17.69 | 27.50 / 1.57 / -17.69 | 28.13 / 1.58 / -12.12 | +14.1 |
+| skew top lev 1.2, bottom 0.10d | 29.60 / 1.75 / -10.54 | 28.95 / 1.74 / -10.54 | 31.22 / 1.81 / -9.56 | +19.6 |
+| skew bottom tercile: no put | 23.26 / 1.44 / -17.02 | 20.66 / 1.30 / -17.02 | 27.48 / 1.66 / -11.95 | -4.3 |
+| OPEX 0.10d + skew lev (picked after seeing rows) | 24.21 / 1.78 / -9.80 | 19.57 / 1.91 / -7.26 | 31.33 / 1.82 / -9.80 | +21.3 |
+- The per-trade OPEX-week result does not carry to the wheel: a skipped put is idle cash and delays the cycle. Cutting puts when skew is cheap (45% of days) hurts. None better in both halves; the wheel stays as is.
