@@ -3285,3 +3285,11 @@ window -0.22% per trade (t -1.6), 2023+ +0.02% (t 0.13); other weeks -0.42% (t -
 mispricing (put-call parity holds); it is only QQQ's drift: mean 7-day return in the window +0.24% (2023+ +0.05%) vs
 +0.43% (2023+ +0.67%) in other weeks. A weaker drift in report weeks is a short-put reason to skip, not a short trade.
 Refuted.
+
+### 2026-12-14: QQQ 0.20-delta 7-day put sold after a down day (`engine/reports/put_after_down.py`)
+Every session 2020-03 on, put sold at the close at bid, edge = bid - payoff at expiry, % strike, by that day's QQQ move:
+day < -1%: premium 0.54, edge +0.29 (n 331; 2023+ +0.21, n 162); -1..0%: +0.11; 0..+1%: +0.11; > +1%: +0.14
+(2023+ +0.08 / +0.12 / +0.14). Expiry ITM rate about the same (13-18%) in every bucket: the gain is the richer premium
+(IV jumps on down days), not fewer losses. Trades overlap (daily sales, 7-day hold), so the printed t values (2.7-5.8)
+overstate significance by about 2x. Not tested: whether waiting for a down day to open a new put beats selling every
+time the wheel is flat (cash days cost the premium).
