@@ -2497,3 +2497,34 @@ T-bill rate + borrow. No margin calls modelled. Yearly returns are 2020 (from Ma
   about 39% at 1.50x. 40% from 2021 on needs about 1.5x.
 - Needs a margin account: a registered (TFSA / RRSP) account cannot do it. At 1.30x an assignment leaves 1.3x equity
   in QQQ and -0.3x cash, well inside Reg-T. A gap through the strikes in that state loses 1.3x the move.
+
+## 2026-12-14: 40% CAGR without margin: QQQ final wheel + a TQQQ wheel sleeve (`engine/experiments/wheel_mix.py`)
+
+Cash-secured only, no borrowing. TQQQ wheel = the final wheel's rules (QQQ's down+intra call signal, mega-cap earnings
+skip, 7-day, +roll, exp_same) on TQQQ. $208,623 start, mid fills, 2020-03 to 2026-12. "2021+" = CAGR from 2021-01.
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | 2021+ |
+|---|---|---|---|---|---|---|
+| QQQ final wheel | 31.42 | 1.84 | -10.45 | 35.46 | 28.53 | 26.36 |
+| TQQQ put 0.10 / call 0.50 | 43.05 | 1.00 | -45.40 | 58.33 | 32.88 | 32.20 |
+| TQQQ put 0.10 / call 0.30 | 52.17 | 1.05 | -45.40 | 75.78 | 37.03 | 35.51 |
+| TQQQ put 0.15 / call 0.50 | 38.59 | 0.92 | -49.26 | 46.65 | 33.00 | 28.86 |
+| TQQQ put 0.15 / call 0.30 | 56.43 | 1.09 | -49.26 | 71.12 | 47.34 | 42.10 |
+| TQQQ put 0.20 / call 0.50 | 43.08 | 0.93 | -52.21 | 22.15 | 60.37 | 33.03 |
+| TQQQ put 0.20 / call 0.30 | 36.46 | 0.82 | -55.32 | 17.82 | 52.55 | |
+| TQQQ put 0.25 / call 0.50 | 42.56 | 0.93 | -53.53 | 17.35 | 64.04 | 31.91 |
+| TQQQ put 0.25 / call 0.30 | 32.20 | 0.77 | -65.00 | 7.13 | 54.72 | 18.73 |
+| 80% QQQ / 20% TQQQ (0.15 / 0.30), never rebalanced | 38.84 | 1.40 | -20.29 | 43.95 | 35.44 | 31.91 |
+| same, rebalanced each January | 36.88 | 1.54 | -14.54 | 43.03 | 32.69 | 29.78 |
+| **70% / 30%, never rebalanced** | **41.83** | **1.30** | **-24.20** | 47.87 | 37.91 | 33.94 |
+| 70% / 30%, rebalanced each January | 39.50 | 1.43 | -18.79 | 46.72 | 34.68 | 31.43 |
+| 60% / 40%, never rebalanced | 44.49 | 1.24 | -27.00 | 51.60 | 39.94 | 35.64 |
+| **60% / 40%, rebalanced each January** | **42.07** | **1.34** | **-23.18** | 50.34 | 36.62 | 33.05 |
+| 50% / 50%, never rebalanced | 46.91 | 1.20 | -29.11 | 55.18 | 41.65 | 37.10 |
+| 50% / 50%, rebalanced each January | 44.58 | 1.27 | -27.56 | 53.92 | 38.51 | 34.63 |
+
+- 40% without margin is reachable with a 30-40% TQQQ sleeve, at about twice the drawdown (-19 to -24) and a Sharpe of
+  1.30-1.43, against 1.30x margin on QQQ alone: 40.51 / 1.81 / -13.37. Margin is the better way to 40%.
+- The TQQQ sleeve's settings were picked in sample (best Sharpe), and neighbouring deltas swing from 32% to 56% CAGR
+  with -45% to -65% drawdowns. The sleeve's result is fragile; treat the mixes as an upper estimate.
+- From 2021 no mix here reaches 40% (best 37.10 at 50 / 50).
