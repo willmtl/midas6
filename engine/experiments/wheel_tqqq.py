@@ -19,3 +19,7 @@ V = {'QQQ (final wheel)': run('QQQ'), 'TQQQ': run('TQQQ'), 'TQQQ, put delta 0.10
 for k in ('QQQ', 'TQQQ'): V[f'{k} buy-hold'] = bt.t[k].ind.adj.reindex(sess).ffill() / bt.t[k].ind.adj.reindex(sess).ffill().iloc[0] * CAP
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
 for k, v in V.items(): print(f'{k:24s} {f(v)} | {f(v[IS])} | {f(v[OOS])}  ', yr(v).to_dict())
+# margin financed with SPX box spreads (~T-bills + 0.3%) instead of broker margin (T-bills + 1%); shortcut: flat spread, no box roll cost
+for lv in (1.5, 2.0):
+    v = run('QQQ', lev=lv, borrow=0.003)
+    print(f'QQQ {lv}x, box financing     {f(v)} | {f(v[IS])} | {f(v[OOS])}  ', yr(v).to_dict())
