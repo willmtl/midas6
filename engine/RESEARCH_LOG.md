@@ -3286,6 +3286,36 @@ mispricing (put-call parity holds); it is only QQQ's drift: mean 7-day return in
 +0.43% (2023+ +0.67%) in other weeks. A weaker drift in report weeks is a short-put reason to skip, not a short trade.
 Refuted.
 
+### 2026-12-14: our price-only techniques on futures and bonds (`engine/experiments/futures_bonds.py`)
+Futures proxied by their ETFs (Yahoo `=F` series are unadjusted front months: every roll is a fake return), excess
+return = ETF minus T-bill, Sharpe on excess returns (a long/cash switch parked in T-bills otherwise looks better: the
+first run, on total-return Sharpe, showed a false +0.2..0.3 trend edge on bonds). Universe 2002+: bonds SHY IEI IEF TLT
+TIP LQD HYG EMB, commodities GLD SLV USO UNG DBA DBB DBC, FX UUP FXE FXY. Walk-forward split 2016.
+- A trend 4-way (TSMOM/SMA/Donchian/MACD, best parameter pre-2016, scored 2016+), timed minus buy-hold Sharpe: bonds
+  -0.01..+0.07, and -0.07..-0.25 without 2022 (the whole bond "edge" is the 2022 rate shock); commodities -0.07..-0.11;
+  FX +0.07..+0.18 (+0.01..+0.10 without 2022). Max DD about halved everywhere (bonds -10..-14% vs -23%), as on equities.
+- B multi-asset TSMOM book (sign of 252d return, 10% vol per asset): excess Sharpe 0.24 all (0.34 pre / 0.10 post),
+  long-only 0.29, risk-parity buy-hold 0.19, 60/40 0.61. Corr to SPY -0.15, +4.5% in 2008, +12% in 2022, but 50% SPY +
+  50% TSMOM = Sharpe 0.59, DD -29% vs 60/40 0.61 / -31%. Only the commodity sleeve earned (0.71 pre, 0.18 post).
+- C cross-sectional 12-1m momentum, top 3 monthly, inverse-vol: all 0.28 pre / 0.56 post vs equal-weight 0.21 / 0.17;
+  bonds 0.38 / 0.08 vs 0.53 / -0.01 (worse pre); commodities 0.02 / 0.61 vs -0.01 / 0.53. CAGR 4.8%, DD -25%. Only the
+  mixed universe holds up out of sample and its absolute Sharpe is half the 60/40.
+- D seasonality: 14 of 216 month cells |t| > 2 (chance ~10), first/second half correlation 0.16. Turn-of-month: only
+  EMB t 2.3 (1 of 18). No edge.
+- E RSI(10) < 30 / > 70, 21d forward excess return vs all days, one signal per 21 sessions: no |t| > 2 in 36 cells
+  (largest LQD < 30 t -1.7). No edge.
+- F DD score long/cash (flagship isortino vs SPY, and own dd_stock): Sharpe post-2016 bonds -0.19 / -0.23 vs -0.02
+  buy-hold, commodities 0.17 / 0.17 vs 0.28, FX -0.33 / -0.42 vs -0.23. Lower DD, lower Sharpe. No edge.
+- G flagship-style rotation (top 3 by DD score, green only else T-bills, equal weight, optional RSI(14) > 70 skip),
+  excess Sharpe pre / post-2016: isortino month-end 0.37 / 0.19 (RSI skip 0.51 / 0.19, DD -28..-32%), weekly 0.27 /
+  -0.16 (DD -51%); own dd_stock month-end 0.32 / 0.07, weekly 0.42 / -0.12. Equal-weight inverse-vol 0.21 / 0.17 (DD
+  -16%), XS momentum top 3 0.28 / 0.55. Month-end isortino ties equal weight out of sample with twice the DD; weekly
+  loses. The RSI skip helps before 2016 only. Refuted.
+- Options: GLD wheel already done (below buy-hold, above). TLT/bond ETF chains not fetched (Theta terminal down). Real
+  futures options: no data.
+Verdict: no technique beats buy-hold or 60/40 on futures and bonds once Sharpe is measured on excess returns. Trend's
+only gain is DD control (as on equities); the TSMOM book is a crisis hedge with near-zero Sharpe since 2016. Nothing
+for the flagship.
 ### 2026-12-14: QQQ 0.20-delta 7-day put sold after a down day (`engine/reports/put_after_down.py`)
 Every session 2020-03 on, put sold at the close at bid, edge = bid - payoff at expiry, % strike, by that day's QQQ move:
 day < -1%: premium 0.54, edge +0.29 (n 331; 2023+ +0.21, n 162); -1..0%: +0.11; 0..+1%: +0.11; > +1%: +0.14
