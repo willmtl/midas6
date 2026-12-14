@@ -2892,3 +2892,14 @@ weaker 2010+ (7.7 vs 5.1, 10.8 vs 6.6); the one effect that persists, but every 
 Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlation 1999-2012 vs 2013+ -0.14.
 Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
 -4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
+
+### 2026-12-14: six new option ideas (`gex_regime.py`, `weekend_theta.py`, `dispersion.py`, `panic_putwrite.py`, `vix_etp.py`, `event_straddles.py`)
+
+All at bid/ask (sell at bid, buy at ask), settled at intrinsic unless stated, SPY/QQQ ThetaData EOD chains 2020-03..2026-12. IS <=2023, OOS 2024+. None beats QQQ buy-hold or the wheel.
+
+1. Dealer GEX (OI x BS gamma x 100 x S^2 x 1%, calls +, puts -, <= 60 DTE, / 20d $vol). A real vol signal: next-day |ret| SPY 1.02% when GEX<0 vs 0.56% when GEX>0, QQQ 1.37 vs 0.79; Q1 -> Q5 monotonic. Trading it (1-3DTE, else 7DTE, non-overlapping, % of spot per trade): sell QQQ straddle every day -0.011 (t -0.3); only GEX>0 +0.071 (t 2.2; IS +0.127, OOS +0.030 t 0.8); QQQ 0.20 strangle GEX>0 +0.039 (OOS +0.003); SPY straddle GEX>0 +0.047 (OOS +0.052 t 1.8). Buying vol when GEX<0: t < 1.3, the higher vol is priced. Edge small, QQQ gone OOS. Candidate only as a short-put entry filter on the wheel (untested).
+2. Weekend theta (sell at one close, buy back next close, delta-hedged at entry). At mid real: gap>1d +0.03..+0.055% of spot, t 2-4; 1-day gaps ~0. At quotes +0.02% (t <= 1.6), at most +1.4%/yr at 1x notional, below T-bills, naked tail risk. No edge.
+3. Dispersion, monthly ~30 DTE short QQQ ATM straddle vs long ATM straddles on top-10 names, equal vega, 61 trades: mid +0.26% of QQQ spot (t 0.9), at quotes -0.04 (11 spreads cost 0.6%); reverse -0.56; top-tercile implied corr (n 5) -0.78. No edge.
+4. Short VIX ETP, filter VIX < 50d avg and VIX < VIX3M (on 59% of days), 2019-06+. CAGR/Sharpe/DD: short VXX always 4.2/0.45/-88; filtered 18.0/0.63/-56 (IS 34.5/0.94/-45, OOS -3.7/0.06/-56); SVXY filtered 10.6/0.60/-32 (OOS 1.1). VXX bear call 0.30/0.10 30DTE: filtered +1.6% of risk (t 1.6; IS +4.0, OOS -2.7), always -1.8. No edge, OOS negative (Aug 2024, Apr 2025).
+5. FOMC/CPI one-night ATM straddle (close before -> event close), % of premium: QQQ FOMC mid +2.9 (t 0.6), long -1.1, short -7.2; CPI mid +0.1; SPY similar; control nights mid ~0. Events fairly priced; IS/OOS signs flip. No edge. Dates hardcoded (FRED/BLS unreachable), no 2026 CPI.
+6. Panic put-write, 30DTE cash-secured, T-bills when idle. CAGR/Sharpe/DD all: SPY buy-hold 14.6/0.76/-29; SPY 0.20d always 8.2/0.84/-17; 0.30d VIX>30 6.1/0.70/-20 (invested 23% of days, mostly T-bill yield); SPY -10% trigger 2.8/0.33/-21 (sells into falls). QQQ the same picture. No edge beyond the always-on put-write = beta.
