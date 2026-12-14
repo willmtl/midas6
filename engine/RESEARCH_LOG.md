@@ -1683,6 +1683,11 @@ Daily runner for the 30% sleeve as traded: buy 1/3 of the sleeve at entry, let i
 - Drift version: 38.76% CAGR / Sharpe 1.39 / max dd -33.15%, 94 trades, win rate 54%, avg +3.4%, median 45 days held (daily-rebalance 10 bps: 38.85 / 1.41 / -30.52). Drift costs ~3 pts of drawdown: winners grow (AAPL 44% of the sleeve now).
 - Holdings 2026-12-11: AAPL since 2026-05-06 +17.8%, LLY since 2026-08-20 +10.5% (both red DD, RSI under MA: lagging exit, still in profit), AMZN since 2026-12-10 +1.0%. No orders.
 - DECISION 2026-12-13: not adopted, parked again. 30/70 reset yearly (34.7 / 1.96 / -12.9) doesn't beat the final wheel (31.3 / 1.83 / -9.6) by enough for the extra work and single-name risk. Stay 100% QQQ wheel.
+
+### Top-3 sleeve on the final wheel's idle cash only (2026-12-13): refuted
+Cash not securing a put (wheel attrs['idle']) goes into the top-3 sleeve (10 bps), T-bills otherwise; one_dip.py tail. Idle cash = mean 18% / median 5% of equity.
+- Wheel + sleeve on idle cash: 31.61 / 1.57 / -17.89 (2022 +12.8, 2023 +51.3) vs wheel alone 31.31 / 1.83 / -9.56 (2022 +26.6).
+- +0.3 pt CAGR for double the drawdown. The idle cash is biggest exactly when the wheel waits out a drop (down+intra, earnings skip), so the stocks get the most money in selloffs. Keep idle cash in T-bills.
 ## 2026-12-13: buy or sell a 7-day put + call on QQQ in the earnings window (`engine/experiments/strangle_window.py`)
 
 This was the user's idea for the window the earnings skip leaves idle. It is tested trade by trade, with no overlap, from 2020-03 to 2026-12. Fills are at the next session's quotes (ask to buy, bid to sell) and positions are settled at intrinsic on the expiry close. Cost and P&L are per trade, in % of spot.
@@ -1922,6 +1927,38 @@ Turtle 55/20 close breakout + 2N stop (0.5% capital per trade, non-compounded, n
   (max DD -60.9%), Dunn WMA +51.5%/+60.2% in 2008/2022 (track record from 1984, not 1974), SG Trend +20.9%/+27.4%.
   Turtle 80%/yr was the group average (Faith). No fund is documented making "most of its year" on cocoa.
 
+### Better sleeve criteria, judged by the 30/70 mix with the final wheel (2026-12-13): none beats the base
+one_dip.py tail. Top 3, 10 bps, mix reset daily. Columns: mix all | IS <=2023 | OOS 2024+ (CAGR / Sharpe / max dd). Wheel alone 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56.
+| sleeve variant | sleeve alone | mix all | mix IS | mix OOS | mix 2022 |
+|---|---|---|---|---|---|
+| base: rank DD | 38.85 / 1.41 / -30.52 | **34.30 / 1.94 / -10.21** | 33.74 / 1.92 / -10.19 | 35.77 / 2.00 / -10.21 | 9.0 |
+| rank 12-1 momentum | 32.61 / 1.21 / -32.12 | 32.47 / 1.84 / -11.20 | 31.25 / 1.80 / -10.52 | 34.80 / 1.92 / -11.20 | 9.8 |
+| rank lowest corr to QQQ | 35.59 / 1.34 / -25.44 | 33.33 / 1.92 / -11.62 | 35.40 / 2.02 / -10.19 | 31.38 / 1.82 / -11.62 | 11.6 |
+| rank lowest 20d vol | 28.40 / 1.16 / -29.54 | 31.13 / 1.84 / -11.62 | 31.40 / 1.84 / -10.19 | 31.48 / 1.89 / -11.62 | 11.0 |
+| corr to QQQ < 0.6 | 7.53 / 0.48 / -35.20 | 24.22 / 1.66 / -10.17 | 22.55 / 1.58 / -9.16 | 26.99 / 1.79 / -10.17 | 14.3 |
+| QQQ > SMA200 gate | 24.38 / 1.12 / -25.85 | 29.86 / 1.89 / -10.23 | 27.88 / 1.92 / -10.23 | 33.20 / 1.91 / -10.21 | 12.3 |
+| gate + exit when QQQ < SMA200 | 22.51 / 1.08 / -25.26 | 29.27 / 1.91 / -10.21 | 28.42 / 1.97 / -8.64 | 31.08 / 1.89 / -10.21 | 16.2 |
+| exit on red DD alone | 18.26 / 0.80 / -35.84 | 27.93 / 1.65 / -11.72 | 28.11 / 1.72 / -11.72 | 28.38 / 1.61 / -11.33 | 7.5 |
+| exit on red DD or RSI < MA | -7.35 / -0.28 / -58.88 | 18.80 / 1.28 / -18.34 | 21.32 / 1.45 / -12.61 | 16.21 / 1.11 / -18.34 | 5.5 |
+- Lowest-corr wins IS (2.02) but loses OOS (1.82): not robust. QQQ gate fixes 2022 (+16.2 vs +9.0) but costs 4-5 pts CAGR. Faster exits kill the momentum.
+- Conclusion: the base rule is already the best sleeve; the mix's ceiling is ~+3 pts CAGR over the wheel. Criteria aren't the lever. Stay 100% wheel.
+
+### Non-QQQ sleeve next to the final wheel (2026-12-13): lower drawdown, but costs 4-13 pts CAGR
+engine/experiments/sleeve_nonqqq.py. Mix reset daily (shortcut). Columns: mix all | IS <=2023 | OOS 2024+ (CAGR / Sharpe / max dd), mix 2022. Wheel alone 31.31 / 1.83 / -9.56, 2022 +26.6.
+| sleeve (corr to wheel) | 20% mix | 30% mix |
+|---|---|---|
+| GLD (0.14) | 27.95 / 1.89 / -8.54 | 26.21 / 1.86 / -8.68 |
+| GLD > SMA200 else T-bills (0.11) | 27.50 / 1.91 / -8.51 (OOS 2.05) | 25.56 / 1.90 / -8.33 (IS 1.73, OOS 2.14) |
+| DBC > SMA200 else T-bills | 26.87 / 1.91 / -9.62 | 24.62 / 1.91 / -9.67 |
+| trend basket GLD/TLT/DBC/UUP/SPY > SMA200 (0.14; alone 6.14 / 1.04 / -6.39) | 26.09 / 1.89 / -7.66 | 23.51 / 1.93 / -7.18 |
+| DBMF (0.10) | 25.51 / 1.82 / -11.56 | 22.63 / 1.77 / -12.55 |
+| GLD/TLT 50/50 | 25.27 / 1.81 / -8.94 | 22.28 / 1.75 / -9.29 |
+| IEF | 23.76 / 1.77 / -9.45 | 20.09 / 1.71 / -10.00 |
+| TLT > SMA200 else T-bills (-0.20) | 23.87 / 1.82 / -8.18 | 20.24 / 1.78 / -7.68 |
+| TLT | 22.57 / 1.67 / -11.54 | 18.33 / 1.50 / -13.26 |
+- Correlation is low as hoped (-0.20..0.14), but the wheel's daily returns already behave well (2022 +26.6), so diversifying barely helps: Sharpe goes from 1.83 to 1.93 at best, drawdown from -9.6 to -7.2 at best, and every sleeve earns far less than the wheel's 31%, so CAGR falls 3-13 pts.
+- The top-3 stock sleeve (34.30 / 1.94 / -10.21) has the same Sharpe as the best non-QQQ mix but adds CAGR instead of cutting it.
+- Conclusion: no sleeve is worth it. Stay 100% QQQ wheel; the only use is GLD trend 20% if lower drawdown matters more than ~4 pts CAGR.
 ### 2026-12-13: does implied-volatility skew predict the market? (`experiments/iv_skew`)
 
 Two skew measures vs forward index log returns at 5/21/63 sessions; signal = level and its 252-session percentile
@@ -1953,6 +1990,37 @@ Every ETF-only variant loses to SPY. The sector-acceleration signal has no edge 
 from the stock pick (cheap small-cap P/B + A/D weighting), not from the sector rotation. Not tested: GICS-only
 sleeves (theme ETFs like cannabis and solar may drag), and the pick without the sector filter.
 
+### DD score on sector ETFs as a sleeve (2026-12-13): refuted, no better than equal weight
+engine/experiments/sleeve_sectors.py. 11 SPDR sectors, 10 bps a side, mix with the final wheel reset daily. Wheel alone 31.31 / 1.83 / -9.56.
+| sector sleeve | alone | corr to wheel | 20% mix | 30% mix |
+|---|---|---|---|---|
+| DD/RSI entry, top 3, parked exit | 11.24 / 0.68 / -24.09 | 0.54 | 27.30 / 1.72 / -11.15 | 25.28 / 1.63 / -12.11 |
+| same, no XLK/XLC/XLY | 6.35 / 0.45 / -21.74 | 0.40 | 26.20 / 1.72 / -9.62 | 23.67 / 1.62 / -10.67 |
+| top 3 green DD, weekly | 9.82 / 0.58 / -25.19 | 0.59 | 26.97 / 1.66 / -11.00 | 24.81 / 1.54 / -11.89 |
+| top 3 green DD, weekly, no XLK/XLC/XLY | 1.72 / 0.19 / -28.40 | 0.43 | 25.08 / 1.64 / -10.61 | 22.02 / 1.51 / -11.45 |
+| top 1 green DD, weekly | 5.99 / 0.36 / -30.51 | 0.52 | 26.24 / 1.58 / -12.95 | 23.70 / 1.42 / -14.63 |
+| equal-weight 11 sectors (control) | 10.93 / 0.65 / -32.04 | 0.59 | 27.21 / 1.68 / -11.47 | 25.16 / 1.58 / -14.25 |
+- DD picks no better sectors than holding all 11 (best 11.2% vs 10.9%); dropping the tech-like sectors makes it worse. Sectors still correlate 0.4-0.6 with the wheel (more than gold/bonds) and earn ~10%, so every mix lowers CAGR and Sharpe.
+- DD works on top-10 megacaps (big dispersion) but not on sectors (diversified baskets, little dispersion). Stay 100% wheel.
+- Most oversold sector that just went green (DD crossed up through 0 in the last 5 sessions; rank by depth below the 52w high or lowest 20d RSI; parked exit or exit on red DD; top 1 / top 3). 8 variants, sleeve_sectors.py:
+  - best sleeves: deepest, top 1, exit on red DD 18.67 / 0.79 / -37.22 (2022 -36.4); lowest 20d RSI, top 1, parked exit 16.54 / 0.79 / -26.23; lowest 20d RSI, top 3, parked exit 15.16 / 0.85 / -25.67 (the steadiest, beats equal weight 10.93 / 0.65).
+  - best mixes: 20% deepest top 1 red-DD exit 29.16 / 1.68 / -11.72; 20% lowest-RSI top 3 parked 28.19 / 1.75 / -10.98. All below the wheel alone (31.31 / 1.83 / -9.56). Deepest top 1 parked exit was the worst (-0.88 / 0.08 / -52.08).
+  - Oversold + just green adds ~4-5 pts over equal-weight sectors, but sectors still earn half the wheel and correlate ~0.5 with it. Refuted as a sleeve.
+
+### Sector signal -> cheapest P/B stock inside the ETF (2026-12-13): best sector sleeve yet, still only ties the wheel
+engine/experiments/sleeve_sector_value.py (needs engine/.cache/nport_rosters.json = .data/nport_rosters.json copied in). When a sector slot opens, buy the lowest P/B stock(s) in that ETF's latest N-PORT roster (quarter end + 60 days), P/B = Candle close x shares / total_equity as of avail_date, equity > 0. Held until the sector exit. 634 roster tickers, 553 with P/B. Candle closes = no dividends (understates value names). 10 bps, 20% mix reset daily.
+| sector rule -> what the slot buys | sleeve alone | corr | 20% mix (all / IS / OOS Sharpe) | 2022 sleeve |
+|---|---|---|---|---|
+| wheel alone | | | 31.31 / 1.83 / -9.56 (1.91 / 1.76) | |
+| lowest 20d RSI, top 3, parked -> ETF | 15.16 / 0.85 / -25.67 | 0.54 | 28.19 / 1.75 / -10.98 | -9.1 |
+| lowest 20d RSI, top 3, parked -> cheapest P/B stock | **26.61 / 1.01 / -28.83** | 0.34 | **31.08 / 1.86 / -10.56 (1.79 / 2.00)** | -4.0 |
+| lowest 20d RSI, top 3, parked -> 3 cheapest P/B | 23.92 / 1.02 / -25.94 | 0.38 | 30.35 / 1.85 / -10.07 (1.86 / 1.88) | +4.9 |
+| DD/RSI entry, top 3 -> cheapest P/B stock | 9.90 / 0.46 / -59.23 | 0.31 | 27.57 / 1.66 / -12.81 | -21.9 |
+| DD/RSI entry, top 3 -> 3 cheapest P/B | 18.34 / 0.80 / -40.21 | 0.35 | 29.22 / 1.79 / -12.02 | -7.8 |
+| deepest, top 1, red-DD exit -> 3 cheapest P/B | 26.85 / 0.85 / -63.77 | 0.37 | 31.53 / 1.75 / -13.73 | -22.6 |
+| deepest, top 1, red-DD exit -> cheapest P/B | 10.09 / 0.44 / -81.97 | 0.34 | 28.60 / 1.51 / -23.10 | -17.9 |
+- With the lowest-RSI sector rule, cheap stocks beat the ETF by 9-11 pts and cut correlation to the wheel (0.54 -> 0.34). With the other sector rules it is mixed: one cheapest stock per slot loses to the ETF (9.90 vs 11.24, 10.09 vs 18.67) with -59..-82% dd; the deepest top-1 rule hits -64..-82% (SKYD in the XLC roster looks like a bad ISIN map).
+- Best mix 31.08 / 1.86 / -10.56 = same CAGR as the wheel, Sharpe +0.03 (OOS +0.24). Below the top-3 megacap sleeve mix (34.30 / 1.94 / -10.21). Picked after seeing 6 stock variants: selection bias. Not adopted; candidate if revisited (paper trade first).
 Auditor resignations as shorts, round 2 (2026-12-13). Bug fixed: tickers EDGAR now lists but with no bars near the
 filing (symbol reused years later, e.g. NUTX filed 2018 traded 2022) opened trades years late; now dropped (first bar
 must be within 7 days). 612 resignations with clean prices (was 829); the earlier round's numbers are void.
@@ -2404,3 +2472,32 @@ Minus control (pp): bullish div RSI14 bull -0.11 / -0.07 / -1.05, bear +0.08 / +
 +0.08 / +0.04 / +0.88 (stocks do better after it), bear -0.36 / -0.20 / +0.05; RSI10 same picture. Old proxy bulldiv
 (20d low, RSI above 10 days ago) bear 1w +0.66 pp, 1mo +1.04 pp, 6mo -0.31: the only bounce, small and short. RSI
 divergence has no edge as a long, short, or avoid signal in either regime.
+### Final wheel changed by QQQ RSI(14) overbought / oversold (2026-12-13): at most +1 pt, mostly in-sample
+engine/experiments/wheel_rsi.py. RSI(14) on QQQ adj close: < 30 on 1.3% of days, < 40 12.0%, > 60 36.6%, > 70 9.2%. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| put delta 0.10 when RSI > 70 | 32.44 / 1.89 / -9.70 | 35.18 / 2.01 / -8.64 | 29.73 / 1.76 / -9.70 |
+| no new put when RSI > 70 | 32.41 / 1.88 / -9.73 | 35.08 / 2.01 / -8.64 | 29.79 / 1.76 / -9.73 |
+| put delta 0.10 when RSI > 60 | 32.12 / 1.89 / -9.35 | 34.26 / 1.97 / -8.64 | 30.15 / 1.81 / -9.35 |
+| no new put when RSI > 60 | 29.34 / 1.71 / -11.19 | 32.34 / 1.87 / -8.64 | 26.30 / 1.55 / -11.19 |
+| put delta 0.30 when RSI < 40 | 29.93 / 1.66 / -12.39 | 31.31 / 1.69 / -9.14 | 28.91 / 1.65 / -12.39 |
+| put delta 0.30 < 40, 0.10 > 60 | 30.39 / 1.71 / -12.09 | 32.59 / 1.75 / -8.71 | 28.35 / 1.71 / -12.09 |
+| puts on 1.5x cash when RSI < 40 | 40.02 / 1.72 / -14.22 | 40.81 / 1.80 / -10.95 | 39.87 / 1.65 / -14.22 |
+- Unchanged (identical to the wheel): put delta 0.30 / 1.5x cash at RSI < 30 (too rare when a put is due), call delta 0.30 at RSI > 60 or > 70 (shares rarely held when overbought).
+- Overbought -> smaller put: +0.8..1.1 pt CAGR, nearly all in-sample; OOS +0.07..+0.49. Oversold -> bigger put hurts (buys falling knives). 1.5x size when RSI < 40 = more size, lower Sharpe (same as the margin result).
+- Most robust: put delta 0.10 when RSI > 60 (better in both halves, dd -9.35). Small; candidate only, not adopted.
+
+### Final wheel settings on TQQQ vs QQQ on margin (2026-12-13): TQQQ refuted again
+engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the final wheel: down+intra calls, 0.20d 7DTE puts, 0.50 calls, earnings skip). Columns all | IS <=2023 | OOS 2024+.
+| | all | IS | OOS | 2022 |
+|---|---|---|---|---|
+| QQQ final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 | +26.6 |
+| TQQQ | 27.88 / 0.75 / -52.29 | 3.54 / 0.33 / -52.29 | 68.97 / 1.33 / -43.97 | -32.0 |
+| TQQQ, put delta 0.10 | 30.82 / 0.85 / -45.40 | 22.48 / 0.70 / -45.40 | 42.60 / 1.03 / -30.68 | +45.9 |
+| QQQ on 1.5x margin | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 | +41.7 |
+| QQQ on 2x margin | 62.44 / 1.75 / -21.81 | 68.09 / 1.86 / -17.85 | 57.10 / 1.64 / -21.81 | +58.0 |
+| QQQ buy-hold | 17.40 / 0.76 / -35.62 | | | -33.1 |
+| TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
+- TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2024-26 bull only (2025 +85%, 2026 +99%).
+- If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
