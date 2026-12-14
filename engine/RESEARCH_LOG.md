@@ -3491,3 +3491,18 @@ OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + 
 15.71 / 1.37, 15.90 / 1.23, 16.45 / 1.20; + up day > 1% at 0.50 / 0.30 / 0.20 16.39 / 1.47 / -9.02 (18.27), 19.75 / 1.53
 (22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
 call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
+
+### 2026-12-14: Heikin Ashi on QQQ shares and the QQQ wheel (`engine/experiments/wheel_ha.py`)
+HA = `indicators.weighted_ha` > 0 (daily n 1/3/5/10/20) or `weekly_ha` (n 1/2/4/8); green = > 0, red = < 0.
+- QQQ shares long/cash (Yahoo 1999+, excess Sharpe, best parameter pre-2016 scored 2016+): HA d20 0.76 post vs
+  buy-hold 0.75, DD -30% vs -35%; TSMOM 0.73, 50/200 0.73, MACD>0 0.76 (DD -20%). Grid median 0.62, d1 0.32. Same
+  story as the other trend rules: no return edge, some DD control, MACD/SMA do it better.
+- Best QQQ wheel (`down+intra`, 7 DTE, 0.20-delta puts, 0.50-delta calls, roll), 2020-03 on, CAGR / Sharpe / DD /
+  2020-22 / 2023+: base 28.5 / 1.54 / -13.6 / 28.2 / 28.6.
+  - Calls on HA red instead of down+intra: 10.1-12.1 / 0.80-0.98 (calls too often, shares called away). Calls on
+    down+intra AND HA red: 26.8-27.2 / 1.39-1.47. All worse.
+  - Puts only on HA green: 11.0-18.4 / 1.02-1.35. Worse.
+  - Puts only on HA red: d3 23.5 / 1.39, d10 20.4 / 1.31, w1 18.9 / 1.28, w4 25.1 / 1.65 / -8.5 (2020-22 29.7, 2023+
+    21.7). w4 is the lone cell above base on Sharpe and DD, with lower CAGR, worse 2023+, and its neighbours all below
+    base: noise, not adopted.
+Refuted: Heikin Ashi adds nothing to QQQ shares or the QQQ wheel.
