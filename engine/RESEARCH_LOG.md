@@ -2999,3 +2999,10 @@ ThetaData EOD closing bid/ask, 2020-2026, sell at the bid / buy at the ask, IS <
    > 0.9 23.5 / 0.74 / -49. Gating only removes the always-sell drag; no gain over holding (and far below the QQQ wheel).
    (cycle CAGR per name 2020-09+: NVDA 49, TSLA 27, AAPL/GOOGL 23; Mag 7 is a hindsight list.)
 Verdict: none tradable. Only lead: low put skew picks the next-week winner in-sample, gone in 2024+. Wheel unchanged.
+
+## 2026-12-14: always-invested DD rotation, QQQ / SPY / sectors (`engine/experiments/rotate_dd.py`)
+Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green by score (equal weight); when fewer are green, the rest goes to QQQ or SPY (never T-bills). Daily or weekly (Friday) rebalance, signal at d's close traded at d+1's close, 5 bp per side, 2020-03 to 2026-12. CAGR / Sharpe / max DD / trades per year:
+- top 1: daily 6.4/0.38/-26 (60/yr), weekly 9.1/0.48/-32 (31/yr), same with either fallback.
+- top 3: daily 12.4/0.67/-24 (105/yr); weekly 17.2/0.86/-25 (QQQ fallback), 17.5/0.87/-25 (SPY fallback), 42/yr.
+- QQQ buy-hold 17.4/0.76/-36; SPY 13.0/0.71/-29.
+- Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
