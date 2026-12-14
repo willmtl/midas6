@@ -2938,3 +2938,18 @@ Same cost model as the entry above: half-spread + square-root impact, σd 3%. Ne
 - The ADV cap keeps a Sharpe of about 0.9 at any size, because large books become a sector-ETF book. Book check: the trace reproduces the engine total exactly (17,538%). The same weights held in the sector ETFs give 433% (no ETF-nan months). That is far above the equal-weight ETF-only result (78%), so the conviction weighting and the stock filters also pick better ETFs. ETF trading cost is ignored.
 - Raising min $vol to $20M and holding 3 picks/sector both cut the gross edge more than they save in costs. Rejected.
 - Practical plan: about $1–5M runs the flagship as-is with orders worked over 3–5 days. Beyond that, add the 5% ADV cap with ETF overflow.
+
+## 2026-12-14: triple DD as a swing signal on shares (`engine/experiments/swing_triple_dd.py`)
+Hold a Mag 7 name while its DD score vs QQQ is green AND QQQ's vs SPY is green, else T-bills. Signal at d's close, traded at d+1's close, 5 bp per side, 2020-03 to 2026-12. Equal-weight basket of the 7 (idle slots in T-bills). CAGR / Sharpe / max DD / % time invested.
+
+| signal | basket | avg per name |
+|---|---|---|
+| both green | 18.2 / 1.17 / -15.2 / 31% | 16.6 / 0.69 / -30.5 |
+| stock vs QQQ green | 18.3 / 0.97 / -27.5 / 54% | 15.3 / 0.52 / -44.0 |
+| QQQ vs SPY green | 27.3 / 1.12 / -25.0 / 56% | 24.9 / 0.86 / -35.5 |
+| buy-hold | 31.3 / 1.02 / -49.5 | 26.4 / 0.76 / -55.5 |
+
+QQQ buy-hold 17.4 / 0.76 / -35.6; QQQ wheel 28.5 / 1.54 / -13.6.
+- The QQQ-vs-SPY leg does the work; the stock-vs-QQQ leg adds nothing alone and halves CAGR when combined, cutting DD to -15.
+- Caveat: the Mag 7 is a hindsight list (their 2020-26 run is known), so buy-hold and every variant are flattered.
+- Verdict: no swing edge over the QQQ wheel (Sharpe 1.17 vs 1.54, CAGR 18 vs 28.5). The "QQQ vs SPY green" filter is a drawdown cut, not alpha.
