@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""NEAR ALL-TIME LOW + our timing (user: "have you tried incorporating RSI and our DD"). near_atl_study.py found buying a
+sector ETF near its low = it keeps falling first (monthly book -8%/yr). Here, daily: does waiting for green DD (engine
+indicators.independent().isortino > 0) and/or RSI crossing up its SMA14 (the parked one_dip entry) fix the timing?
+Entry on day t close, filled at t+1 close. Exit A: fixed 63/126/252 sessions. Exit B: red DD + RSI crosses down its SMA14
+(the parked exit). Same ETF re-enters only after COOL sessions. Each rule also runs WITHOUT the near-low filter, to see
+whether the low adds anything. Daily bars from EODHD (Candle starts 2015-11).
+Run: deck-stack exec backend -- sh -c 'DATA_IN=/app/_in python -u near_atl_timing.py'"""
+import os, json, csv
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+import django; django.setup()
+import numpy as np, pandas as pd
+from concurrent.futures import ThreadPoolExecutor
+from api.tasks import _eodhd_get
+from engine import indicators as ind
+from engine.config import Config
+
+DATA_IN, BAND, MIN_HIST, COOL = os.environ.get("DATA_IN", "/app/.data"), 0.10, 756, 63
+COMMOD = ["GLD", "SLV", "PPLT", "PALL", "USO", "BNO", "UNG", "UGA", "DBA", "DBC", "DBB", "DBO", "DBP", "CPER", "CORN",
+          "WEAT", "SOYB", "CANE", "URA", "GSG"]
+h = json.load(open(f"{DATA_IN}/monthly_px.json"))
+sectors = sorted({r["etf"] for r in csv.DictReader(open(f"{DATA_IN}/sector_pe_bottom_scan.csv")) if r["etf"] != "-"} & set(h) - set(COMMOD))
+sectors = [t for t in sectors if pd.Series([v[1] for _, v in sorted(h[t].items())]).pct_change().std() * 12 ** 0.5 >= 0.08]  # no cash/bond
+
+
+def daily(t):
+    bars = _eodhd_get(f"eod/{t}.US", **{"from": "2002-01-01"}) or []
+    return t, pd.Series({pd.Timestamp(b["date"]): b["adjusted_close"] for b in bars if b.get("adjusted_close")})
+
+
+with ThreadPoolExecutor(3) as ex:                          # 8 threads hit EODHD 429s
+    px = pd.DataFrame(dict(ex.map(daily, sectors + COMMOD + ["SPY"]))).sort_index()
+px = px.where(px > 0)
+spy, cfg = px["SPY"], Config().stock
+G, RSI = {}, {}
+for t in px.columns.drop("SPY"):
+    c = px[t].dropna()
+    if len(c) > MIN_HIST:
+        G[t] = ind.independent(c, spy.reindex(c.index).ffill(), cfg).isortino > 0
+        RSI[t] = ind.rsi(c, cfg.rsi_len)
+G, RSI = pd.DataFrame(G).reindex(px.index), pd.DataFrame(RSI).reindex(px.index)
+RM = RSI.rolling(14).mean()                                # TradingView default: SMA 14 (as one_dip)
+up = lambda a, b: (a > b) & (a.shift(1) <= b.shift(1))
+cols = list(G.columns)
+P = px[cols]
+near = (P <= (1 + BAND) * P.cummin()) & (P.notna().cumsum() >= MIN_HIST)
+rx = up(RSI, RM)
+rx3 = rx.rolling(3).max().fillna(0).astype(bool) & (RSI > RM)   # crossed in the last 3 days, still above (parked best)
+green = G.fillna(False).astype(bool)
+exitB = ~green & up(-RSI, -RM)
+print(f"days {px.index[0].date()}..{px.index[-1].date()}  sectors {len([t for t in cols if t in sectors])}  "
+      f"commodities {len([t for t in cols if t in COMMOD])}\n")
+
+
+def trades(sig, names):
+    """entry t -> fill t+1 close; fixed-horizon returns minus SPY and the exit-B trade; COOL-session re-entry gap per ETF"""
+    out = []
+    for t in names:
+        s, c, xb, sp = sig[t].fillna(False).values, P[t].values, exitB[t].values, spy.values
+        i, n = 0, len(s)
+        while i < n - 1:
+            if s[i] and not np.isnan(c[i + 1]):
+                e, r = i + 1, {"etf": t, "date": P.index[i]}
+                for k in (63, 126, 252):
+                    if e + k < n and not np.isnan(c[e + k]):
+                        r[f"r{k}"] = c[e + k] / c[e] - 1
+                        r[f"x{k}"] = r[f"r{k}"] - (sp[e + k] / sp[e] - 1)
+                j = next((j for j in range(e + 1, n) if xb[j]), None)
+                if j is not None and j + 1 < n:
+                    r["rB"], r["dB"] = c[j + 1] / c[e] - 1, j + 1 - e
+                    r["xB"] = r["rB"] - (sp[j + 1] / sp[e] - 1)
+                out.append(r); i += COOL
+            else:
+                i += 1
+    return pd.DataFrame(out)
+
+
+RULES = {"near low (any day)": near, "near low + green DD": near & green, "near low + RSI x up SMA14": near & rx,
+         "near low + green DD + RSI x up (3d)": near & green & rx3,
+         "NO low filter: green DD + RSI x up (3d)": green & rx3}
+for name, g in (("SECTORS", [t for t in cols if t in sectors]), ("COMMODITIES", [t for t in cols if t in COMMOD])):
+    rows = []
+    for lab, sig in RULES.items():
+        d = trades(sig, g)
+        if d.empty:
+            continue
+        m = d.date.dt.to_period("M").nunique()
+        rows.append(dict(rule=lab, n=len(d), months=m, r6m=d.r126.mean() * 100, hit6=(d.r126 > 0).mean() * 100,
+                         x6m=d.x126.mean() * 100, r12m=d.r252.mean() * 100, x12m=d.x252.mean() * 100,
+                         t12=d.x252.mean() / d.x252.std() * np.sqrt(m) if d.x252.std() > 0 else np.nan,
+                         exB=d.rB.mean() * 100, exB_vs_spy=d.xB.mean() * 100, exB_days=d.dB.median(),
+                         exB_hit=(d.rB > 0).mean() * 100))
+    print(f"== {name} (returns %, x = minus SPY; t12 uses distinct signal months as n; exB = exit on red DD + RSI x down)")
+    print(pd.DataFrame(rows).set_index("rule").round(1).to_string() + "\n")
