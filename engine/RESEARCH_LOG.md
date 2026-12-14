@@ -530,3 +530,10 @@ New `spy200="pullback"`: half exposure when month-end SPY < SMA50 but >= SMA200 
 | pullback + 1.25x | +52,893% | 85% | 1.73 | -23% | +2,491% / +1,945% | -11% |
 | pullback + 1.5x | +140,099% | 104% | 1.71 | -28% | | -14% |
 Pullback + 1.25x: more return than base at lower DD. Live Dec-31 book would be 0.5x (SPY below 50d, above 200d). Awaiting user decision.
+
+## 2026-12-14 — Flagship adopts SPY pullback half-size rule (no leverage)
+User chose "rule only, no leverage". Flagship (`CONFIG=flagship`, LIVE_PICK `_base`) adds `spy200="pullback"`:
+half size when month-end SPY < SMA50 but >= SMA200; full otherwise (below 200d = rebound months, stay full).
+Rebuilt trace: **+18,890%, CAGR 67.5%, Sharpe 1.76, DD -18.4%, t 5.62** (pre-rule +20,507% / 1.68 / -25%).
+Pre-rule book kept as `CONFIG=flagship_nopull`. Live print + forward ledger now record `exposure`.
+Dec-31 live book: exposure 1.0 (SPY 705 on 2026-12-11 is below SMA200 733, so not a pullback; Oct/Nov books were 0.5).
