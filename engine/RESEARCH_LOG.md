@@ -2196,6 +2196,35 @@ t = mean/std x sqrt(n / overlap). Delta hedges use BS delta at entry IV, daily, 
 Verdict: no new mispricing survives the spread. The only premium left is the short-put/beta one, which the wheel
 already collects. Leads worth more data, none tradable yet: index skew at the top tercile, IWM hedged VRP.
 
+## 2026-12-14 — Verify deployed flagship (tl_support, max_dil 0.30, RSI>70 skip): sector step, walk-forward, cost/capacity
+
+`VERIFY_FLAGSHIP=1` and `COST_LAB=flagship` in backend/survivorship_smallcap_study.py. 122 months; flagship gross +17,538%, Sharpe 1.63, DD -26%.
+
+**Sector step (the accel ranking is where the edge comes from):**
+| Sectors | Total | Sharpe | DD |
+|---|---|---|---|
+| top-10 by accel (flagship) | 17,538% | 1.63 | -26% |
+| all sectors, one pick each | 465% | 0.85 | -30% |
+| bottom-10 by accel | 192% | 0.46 | -54% |
+| random 10 sectors, 30 draws | median 218% | median 0.46 (p10 0.23, p90 0.83) | — |
+The flagship beats 100% of the random draws. The stock pick alone, without accel, is roughly SPY-like. Together with the 2026-12-13 ETF-only result, the edge is the stock pick *inside* the accelerating sectors.
+
+**Walk-forward (36-point grid: rsi_band × max_dil × conv, tuned on data ≤2020):**
+- In-sample best: rsi (0,70), max_dil None, conv 4 (Sh 1.73). Top in-sample configs all use conv 4 and RSI skip 70.
+- Out-of-sample 2021+ (69 months): IS-best 1,089%, Sh 1.40, DD -22%. Deployed flagship 1,416%, Sh 1.57. Plain (no filters, conv 1) 485%, Sh 1.06.
+- The out-of-sample result holds up: the pre-2021 choice nearly matches the deployed one, which lowers the risk that the deployed config was over-fit to the full period.
+
+**Cost + capacity (COST_LAB model: half-spread by $vol + square-root impact, σd 3%, 1-day execution):** turnover 85%/mo, median pick $vol $31M.
+| AUM | Net CAGR | Sharpe | DD | Median participation | Worst participation |
+|---|---|---|---|---|---|
+| $0.1M | 60.1% | 1.52 | -30% | 0.0% | 1% |
+| $1M | 53.4% | 1.40 | -34% | 0.5% | 10% |
+| $5M | 42.0% | 1.17 | -42% | 2.4% | 49% |
+| $10M | 33.9% | 1.00 | -47% | 4.7% | 98% |
+| $50M | 4.2% | 0.28 | -72% | 23.5% | 490% |
+| $100M | -14.0% | -0.25 | -90% | 47% | 981% |
+Capacity: fine up to about $1M. The edge erodes from $5–10M and is gone by $50M. Costs cost about 6 CAGR points even at $0.1M.
+
 ## Live runner for the final wheel: engine/live/wheel_live.py (2026-12-13)
 
 A standalone script (no engine imports) runs the final QQQ wheel against IB Gateway once a day near the close and drafts the day's orders. It reads the account (USD cash plus SGOV, QQQ shares, short QQQ options), takes three years of adjusted daily bars for QQQ and SPY from IBKR, and recomputes down+intra (adjusted close under EMA50, residual DD score vs SPY below zero, close under open) on the last completed bar, as the backtest signals at the close and fills at the next one. The earnings block comes from the EODHD earnings calendar (AAPL/MSFT/NVDA/AMZN/META/GOOGL reporting within 10 days). Contracts are picked as the backtest's pick(): the expiry closest to 7 days (within 3.5), IBKR model delta nearest 0.20 (put) or 0.50 (call), spread at most 10% of mid + 0.05. Puts are sized on cash // (strike x 100), calls on all shares. +roll buys back a put whose stock closed below its level at the sale while the put's ask is under the premium (avgCost), then sells a new put; a short expiring out of the money today is replaced at once (exp_same). The spot at each put's sale is kept in wheel_state.json in the working folder.
