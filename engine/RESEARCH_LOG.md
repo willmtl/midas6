@@ -2818,6 +2818,27 @@ T-bill rate + borrow. No margin calls modelled. Yearly returns are 2020 (from Ma
 - Needs a margin account: a registered (TFSA / RRSP) account cannot do it. At 1.30x an assignment leaves 1.3x equity
   in QQQ and -0.3x cash, well inside Reg-T. A gap through the strikes in that state loses 1.3x the move.
 
+## UUUU vs uranium pairs trade (2026-12-14): no edge
+
+`engine/experiments/uuuu_uranium_pair.py`. Is UUUU (Energy Fuels) arbitrageable against uranium? There is no hard
+arbitrage (UUUU is a miner + rare-earth processor, not a claim on U3O8), so this tests the statistical version.
+Rolling 252d OLS of UUUU daily returns on two hedges, residual from trailing betas (no lookahead). Signal: z of the
+last L residual days; trade sign x the z when |z| > k, next close. Costs: 10 bps per UUUU change + 3%/yr borrow
+when short UUUU. Grid sign {reversion, momentum} x L x k, pick in-sample (pre-2023), score 2023+.
+
+Daily return correlation with UUUU, 2023-2026: U.UN (physical uranium, USD) 0.47-0.56, URNM 0.79-0.88,
+REMX 0.30-0.72, MP 0.32-0.78. In 2026 rare earths (MP 0.78) are as tied to it as physical uranium is, or more.
+
+| hedge | R2 | residual vol | picked (IS IR) | OOS IR | grid OOS IR median | grid share > 0 |
+|---|---|---|---|---|---|---|
+| U.UN + REMX (2011+) | 0.05 | 69%/yr | momentum L3 k1.5 (0.89) | -0.19 | -0.12 | 44% |
+| URNM + REMX (2020+) | 0.69 | 42%/yr | momentum L20 k1.0 (0.84) | -0.10 | -0.18 | 25% |
+
+- Physical uranium barely hedges UUUU (R2 0.05): the stock is not "uranium plus noise".
+- Against URNM the hedge works (R2 0.69), but the residual has no usable reversion or momentum (lag-1 autocorr -0.08
+  only, gone after costs). In-sample winners flip negative out of sample.
+- SPUT discount-to-NAV not tested: Sprott publishes only the current NAV, no free daily history.
+
 ## 2026-12-14: 40% CAGR without margin: QQQ final wheel + a TQQQ wheel sleeve (`engine/experiments/wheel_mix.py`)
 
 Cash-secured only, no borrowing. TQQQ wheel = the final wheel's rules (QQQ's down+intra call signal, mega-cap earnings
@@ -2849,6 +2870,17 @@ skip, 7-day, +roll, exp_same) on TQQQ. $208,623 start, mid fills, 2020-03 to 202
   with -45% to -65% drawdowns. The sleeve's result is fragile; treat the mixes as an upper estimate.
 - From 2021 no mix here reaches 40% (best 37.10 at 50 / 50).
 
+### 2026-12-14: seasonality, SPY/QQQ calendar effects and sector month-of-year rotation (`experiments/seasonality.py`)
+
+yfinance total-return closes, SPY 1993+, QQQ 1999+, 9 SPDR sectors 1999+. SPY by calendar month: Nov +2.29% (t 3.1),
+Apr +2.00% (t 2.5), Jul +1.42% (t 2.2), Sep -0.47% (t -0.6, only negative month); month-mean correlation 1993-2009 vs
+2010+ 0.35, so only Nov/Apr strong and Sep weak are stable. Halloween (Nov-Apr vs May-Oct): SPY 14.7% vs 8.9%/yr, diff
+t 0.9; QQQ 13.6% vs 13.2%, none; 2010+ May-Oct still 12% (SPY) / 19% (QQQ), so selling in May costs return.
+Turn of month (last + first 3 days): SPY 8.1 vs 3.8 bps/day, QQQ 10.9 vs 4.0 (19% of days carry 33-39% of return),
+weaker 2010+ (7.7 vs 5.1, 10.8 vs 6.6); the one effect that persists, but every day is still positive, so no exit rule.
+Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlation 1999-2012 vs 2013+ -0.14.
+Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
+-4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
 ## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
 TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
 flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`
