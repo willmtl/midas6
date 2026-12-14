@@ -3503,3 +3503,12 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### 2026-12-14: Heikin-Ashi candles in the wheel (`engine/experiments/wheel_heikin.py`)
+HA on adjusted QQQ OHLC (red on 40% of days); trend = close < EMA50 & short-term Sortino < 0. All | IS <=2023 | OOS 2024+,
+cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76 OOS.
+- Calls: trend & HA red (instead of close < open) 29.07 / 1.73 / -12.35 (OOS 27.69); down+intra & HA red 31.28 / 1.81 /
+  -9.60 (29.73); down+intra or (trend & HA red) 29.17 / 1.75 / -12.18 (27.56); trend & 2+ red HA in a row 31.86 / 1.73 /
+  -13.79, IS 36.22 but OOS 27.12 / 1.59; 3+ in a row 25.36 / 1.39; HA red alone 14.20 / 1.44.
+- Puts: skip on HA red 12.18 / 1.14; skip on HA green 21.63 / 1.26; skip on 3+ red in a row 17.42 / 1.34.
+No HA variant beats the plain close < open leg out of sample; as a put filter it only removes sale days. No change.
