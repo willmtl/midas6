@@ -207,9 +207,9 @@ def macro():
 
 # ---------------------------------------------------------------- 3. term structure (calendar)
 
-def term(hold=10):
+def term(hold=10, tks=ETF + ('GLD',)):
     out = []
-    for tk in ETF + ('GLD',):     # sector SPDRs: back-month closing quotes unusable (0% wins, -5..-9% a trade)
+    for tk in tks:     # sector SPDRs: back-month closing quotes unusable (0% wins, -5..-9% a trade)
         w, b = wide(tk)
         w = w[w.dte > 0]
         f = atm(w, pick_exp(w, 30, 20, 40))
@@ -232,7 +232,7 @@ def term(hold=10):
         m0b = (g.Cb_b + g.Ca_b + g.Pb_b + g.Pa_b) / 2
         g['pnl'] = (g.Cb + g.Pb - g.Ca_b - g.Pa_b - (g.fCa + g.fPa - g.bCb - g.bPb)) / g.S * 100
         g['pnl_mid'] = (m0f - m0b - (mid('f') - mid('b'))) / g.S * 100
-        out.append(g.dropna(subset=['ratio']).assign(tk=tk)[['tk', 'date', 'ratio', 'pnl', 'pnl_mid']])
+        out.append(g.dropna(subset=['ratio']).assign(tk=tk)[['tk', 'date', 'd1', 'expiration', 'expiration_b', 'ratio', 'pnl', 'pnl_mid']])
     t = pd.concat(out)
     rows = []
     for lab, m in [('all', t.ratio > 0), ('ratio < 0.90', t.ratio < .9), ('0.90-1.00', t.ratio.between(.9, 1)),
@@ -242,6 +242,7 @@ def term(hold=10):
     for tk, s in t.groupby('tk'):
         rows.append(dict(bucket=tk, pnl_mid=s.pnl_mid.mean(), **stats(s.pnl, overlap=hold)))
     show(f'term: short front ~30d / long back ~58d ATM straddle, entered daily, held {hold} sessions, by front/back IV (% of spot)', rows)
+    return t
 
 
 # ---------------------------------------------------------------- 4. skew (delta-hedged risk reversal)

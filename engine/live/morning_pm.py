@@ -4,7 +4,7 @@ No pre-market option quotes exist in history, so each option is Black-Scholes at
 and its 09:35 spread x SPM (pre-market is thinner). The gap trigger uses the pre-market price against the prior close.
 fill 0.5 = mid, 0 = the far side.
 
-  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/live/morning_pm.py
+  deck-stack exec backend -- env PYTHONPATH=/app HOURS=7.5 python -W ignore engine/live/morning_pm.py
 """
 import datetime as dt
 import json
@@ -100,8 +100,9 @@ def main():
         ((-1, f), None, None), ((0.0, f), None, None), ((0.01, f), None, None),
         (None, (0.01, 0.02, f), None), (None, (0.03, 0.02, f), None),
         (None, None, (0.01, False, f)), (None, None, (0.02, False, f)), (None, None, (0.03, False, f)))]
-    for HOUR in (8.0, 9.0):
-        WH.O = premarket(b, bt.sessions, HOUR, opens)
+    for HOUR in map(float, os.environ.get("HOURS", "8,9").split(",")):
+        WH.O = premarket(b, bt.sessions, HOUR, opens if HOUR >= 8 else bt.t["QQQ"].bars["close"].shift(1))  # before 8: no trade yet = prior close (the open is look-ahead)
+        print(HOUR, "days with a trade by then", b[b.t.dt.hour + b.t.dt.minute / 60 <= HOUR].t.dt.normalize().nunique(), flush=True)
         for SPM in (1.0, 2.0):
             for WH.MORN, WH.HEDGE, WH.GAP in runs[(HOUR, SPM) != (8.0, 1.0):]:
                 e, log = WH.wheel(bt, "QQQ", call, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=1e6, puts=~blk, fill=0.5)
