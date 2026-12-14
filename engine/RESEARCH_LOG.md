@@ -3484,3 +3484,10 @@ writing is income (100% inclusion) but accepts capital treatment (50%) if report
 premium is a capital gain in the year written; an assigned put's premium lowers the shares' ACB (reverses the earlier
 gain). Rough after-tax at a ~53% top Ontario rate, gains taxed yearly: ~23% (capital) or ~15% (income) from 31%.
 Sources: interactivebrokers.ca TFSA page, wealthsimple.com options tax guide, activeacb.ca.
+
+### 2026-12-14: also selling covered calls on up days (`engine/experiments/wheel_call_updays.py`)
+down+intra (close < EMA50, short-term Sortino < 0, close < open) is true on 9% of days. Adding calls on other days, all |
+OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + any up day at 0.50 / 0.30 / 0.20 delta
+15.71 / 1.37, 15.90 / 1.23, 16.45 / 1.20; + up day > 1% at 0.50 / 0.30 / 0.20 16.39 / 1.47 / -9.02 (18.27), 19.75 / 1.53
+(22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
+call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
