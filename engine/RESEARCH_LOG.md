@@ -3535,3 +3535,117 @@ look-ahead. The weekly candle is red on 34% of days. Columns are all / IS <= 202
 Conclusion: the weekly candle is worse than the daily one. Every variant loses to the final wheel in all three periods.
 Filtering the call signal by the weekly colour either way costs 4-5 CAGR, because the weekly colour lags the daily
 down+intra signal. As a put filter it only removes premium weeks. No change to the strategy.
+
+## 2026-12-14: seven more wheel checks (tail hedge, time of day, longer Heikin-Ashi, live parity; 3 already refuted)
+
+Final wheel = QQQ 0.20-delta 7-day puts, 0.50-delta calls on down+intra, +roll, exp_same, mega-cap earnings skip,
+$208,627. Columns: all / IS <= 2023 / OOS 2024+, as CAGR / Sharpe / max DD.
+
+Already in this log, not rerun: take profit (2026-12-12, costs 5-9 CAGR), split tranches by strike or expiry (2026-12-14
+`wheel_mix.py`, costs 8-11 CAGR), 2-5 DTE puts (2026-12-14 `wheel_dte.py`, 16-25 CAGR).
+
+### Tail hedge on real chains (`engine/experiments/wheel_tail_hedge.py`)
+Wing = each put also buys the same-expiry put frac below its strike. Overlay = on each month's first session buy QQQ
+puts otm below spot with about dte days left, hedge ratio x wheel equity of notional, at the ask, marked at the bid,
+sold at the bid a month later; its P&L is added to the wheel's equity. Last two numbers: drawdown in 2020-03..04 and
+in 2022.
+
+| variant | all | IS | OOS | DD 2020-03/04, 2022 |
+|---|---|---|---|---|
+| final, no hedge | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 | -6.33, -9.11 |
+| wing 5% | 29.87 / 1.78 / -10.85 | 30.40 / 1.79 / -10.85 | 29.97 / 1.81 / -8.34 | -6.80, -10.85 |
+| wing 10% | 30.76 / 1.78 / -10.64 | 32.12 / 1.84 / -9.46 | 29.77 / 1.73 / -10.64 | -7.14, -9.46 |
+| wing 15% | 31.04 / 1.80 / -10.24 | 32.76 / 1.87 / -9.25 | 29.62 / 1.74 / -10.24 | -6.97, -9.25 |
+| overlay 5% OTM 30d x0.5 | 29.24 / 1.86 / -9.10 | 30.74 / 1.92 / -7.90 | 28.13 / 1.82 / -9.10 | -6.53, -7.90 |
+| overlay 5% OTM 30d x1.0 | 26.87 / 1.63 / -10.10 | 27.97 / 1.61 / -10.10 | 26.32 / 1.71 / -9.60 | -9.68, -9.77 |
+| overlay 10% OTM 30d x0.5 | 29.90 / 1.81 / -9.12 | 30.65 / 1.86 / -9.11 | 29.76 / 1.80 / -9.12 | -5.70, -9.11 |
+| overlay 10% OTM 30d x1.0 | 28.37 / 1.70 / -10.35 | 27.90 / 1.66 / -10.35 | 29.88 / 1.80 / -9.71 | -8.19, -10.35 |
+| overlay 10% OTM 90d x0.5 | 29.81 / 1.90 / -8.86 | 30.78 / 1.99 / -8.07 | 29.39 / 1.83 / -8.86 | -4.48, -8.07 |
+| overlay 10% OTM 90d x1.0 | 28.17 / 1.83 / -8.83 | 28.18 / 1.87 / -8.83 | 29.05 / 1.83 / -8.57 | -4.36, -8.72 |
+| overlay 20% OTM 90d x0.5 | 30.65 / 1.86 / -9.19 | 32.03 / 1.94 / -9.19 | 29.67 / 1.79 / -9.13 | -4.92, -9.19 |
+| overlay 20% OTM 90d x1.0 | 29.96 / 1.85 / -9.63 | 30.81 / 1.93 / -9.63 | 29.68 / 1.80 / -8.92 | -4.83, -9.63 |
+
+Hedge cost over 2020-2026: 10% OTM 90d x0.5
+-$99,801 in total, +$1,617 in 2020-03..04 and -$545 in 2022; 5% OTM 30d x1.0 -$277,500 in total, +$33,670 in 2022.
+On real data no hedge beats the bare wheel: wings make drawdowns worse (the short put is still assigned), and the
+overlays cost 0.7-4.4 CAGR to shave at most 2 points off a ~10% drawdown. 2020-2026 never had a slow, deep crash.
+
+### Tail hedge on the synthetic 1999+ wheel (`engine/experiments/wheel_synth_hedge.py`)
+Same overlay on the Black-Scholes wheel from `wheel_synth_crash.py` (calls on down days, m 1.422): monthly 90-day
+puts, priced at VXN x h, with h = 1.011 calibrated so 2020-03..2026 costs what the real 10% OTM 90d x0.5 overlay cost
+(-1.5 CAGR). Columns: none / 10% OTM x0.5 / 10% OTM x1.0 / 20% OTM x1.0.
+
+- m 1.422, 1999-03..2026: 30.65 / 2.21 / -35.61; 29.89 / 2.55 / -25.32; 28.77 / 2.36 / -14.90; 31.04 / 2.61 / -27.22
+- m 1.422, dot-com 2000-03..2002-12: 50.64 / 1.63 / -30.92; 60.69 / 2.21 / -21.35; 69.60 / 2.52 / -14.08; 58.13 / 2.13 / -23.86
+- m 1.422, GFC 2007-10..2009-06: 32.24 / 1.79 / -18.35; 34.14 / 2.24 / -9.87; 35.02 / 1.96 / -8.53; 34.65 / 2.23 / -7.41
+- m 1.422, 2020-03..2026: 31.32 / 2.67 / -10.53; 29.82 / 3.06 / -7.15; 28.00 / 2.60 / -4.90; 31.48 / 3.29 / -8.26
+- m 1.0 (fair prices), 1999-03..2026: 9.06 / 0.66 / -60.32; 8.66 / 0.77 / -48.57; 7.93 / 0.80 / -37.52; 9.65 / 0.86 / -47.53
+- m 1.0, dot-com: -11.03 / -0.23 / -58.82; -4.55 / -0.07 / -46.95; 1.32 / 0.17 / -35.70; -5.94 / -0.14 / -46.34
+- m 1.0, GFC: -0.21 / 0.09 / -24.18; 1.80 / 0.19 / -13.86; 3.04 / 0.29 / -9.50; 2.39 / 0.24 / -11.90
+- m 1.0, 2020-03..2026: 11.92 / 0.96 / -15.37; 10.80 / 1.11 / -12.89; 9.40 / 1.02 / -11.49; 12.17 / 1.21 / -13.58
+
+Plausible, the first hedge with a case: in a slow multi-year crash a 10% OTM 90-day put overlay at 1x notional cuts
+the synthetic dot-com drawdown from -31% to -14% (m 1.422) or from -59% to -36% (fair prices), for about 1.5-3.3 CAGR
+in calm years. Caveats: Black-Scholes at one vol (no skew), so the 20% OTM rows are too cheap and not to be trusted;
+one calibration point; the synthetic wheel is simplified (no rolls, no earnings skip). Not adopted: it is insurance,
+not edge. If wanted, 10% OTM 90d x0.5 costs about 1.5 CAGR and cut the synthetic 1999-2026 drawdown from -36% to -25%.
+
+### Time of day for the wheel's puts (`engine/reports/wheel_tod.py`, ThetaData 5-minute quotes)
+For each of the final wheel's 158 puts, the same contract's bid at 5-minute marks of its fill session vs the EOD bid
+the backtest sold at (same strike and expiry, so the gap is the whole timing effect). Median / mean gap, share above
+EOD, mean gap in cents per share.
+
+| mark | next session (94 puts) | expiry day (64 puts) |
+|---|---|---|
+| 09:45 | +28.1% / +33.1%, 71%, 49.9c | +28.2% / +34.2%, 73%, 54.6c |
+| 10:00 | +26.4% / +26.6%, 70%, 37.7c | +19.0% / +24.0%, 66%, 34.6c |
+| 10:30 | +34.9% / +27.4%, 73%, 38.4c | +23.5% / +24.9%, 67%, 41.3c |
+| 11:00 | +20.0% / +22.9%, 72%, 29.1c | +27.2% / +27.6%, 70%, 45.5c |
+| 12:00 | +15.7% / +17.8%, 72%, 22.3c | +17.2% / +21.6%, 70%, 36.8c |
+| 13:00 | +16.5% / +17.4%, 69%, 23.8c | +9.2% / +14.7%, 67%, 24.4c |
+| 14:00 | +9.0% / +11.5%, 68%, 15.5c | +5.1% / +13.0%, 66%, 19.6c |
+| 15:00 | +4.0% / +6.1%, 60%, 9.5c | +6.4% / +10.5%, 64%, 14.3c |
+| 15:30 | +4.2% / +5.8%, 64%, 8.8c | +3.6% / +8.8%, 64%, 13.0c |
+| 15:45 | +4.4% / +5.4%, 62%, 7.5c | +2.2% / +7.1%, 53%, 10.5c |
+| 15:55 | +3.8% / +3.5%, 65%, 4.7c | +1.3% / +2.4%, 56%, 3.1c |
+
+Plausible: a 7-day put loses a large share of its value within one session (theta plus the intraday drift), so the
+same contract sold at 09:45-11:00 brings about 20-28% more premium (median) than at the close. Much larger than the
+stock book's +3% (2026-12-11), because these puts are 7-day. Even 15:55 is +4% over the EOD bid, so the EOD quote is a
+bit low and the backtest is slightly conservative. Caveats: "next session" puts can really be sold in the morning (the
+decision is the previous close); on "expiry day" the old put is still open until the close, so a morning sale means
+buying back the old one first (cheap if far OTM, but it can still finish ITM) or holding two puts for a few hours.
+Selling in the morning also takes a full session more of short-put exposure, so part of the gap is just more premium
+for more risk; a strike picked at the morning spot (0.20 delta then) was not simulated, nor the effect on CAGR.
+Practical rule: fill puts between 09:45 and 11:00 New York time on next-session days instead of 15:30-16:00.
+
+### Longer Heikin-Ashi candles (`engine/experiments/wheel_heikin_long.py`)
+Monthly completed candle (red on 21% of days), week-to-date and month-to-date unfinished candle (red on 34% / 25%).
+
+| variant | all | IS | OOS |
+|---|---|---|---|
+| final | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| calls: down+intra & monthly red | 26.61 / 1.27 / -22.49 | 35.20 / 1.69 / -15.18 | 16.92 / 0.83 / -22.49 |
+| calls: down+intra & monthly green | 31.39 / 1.69 / -10.91 | 33.44 / 1.67 / -10.91 | 29.53 / 1.77 / -9.43 |
+| calls: trend & monthly red | 20.47 / 1.02 / -25.03 | 29.15 / 1.38 / -25.03 | 10.65 / 0.60 / -20.25 |
+| puts: skip on monthly red | 20.59 / 1.37 / -13.67 | 22.12 / 1.47 / -13.67 | 19.33 / 1.29 / -9.78 |
+| puts: skip on monthly green | 10.76 / 1.21 / -8.93 | 9.34 / 1.22 / -7.51 | 12.65 / 1.23 / -8.93 |
+| calls: down+intra & week-to-date red | 30.16 / 1.76 / -9.43 | 31.27 / 1.78 / -9.43 | 29.50 / 1.77 / -9.30 |
+| calls: down+intra & week-to-date green | 24.89 / 1.21 / -21.74 | 31.65 / 1.53 / -15.89 | 17.25 / 0.87 / -21.74 |
+| calls: trend & week-to-date red | 24.23 / 1.49 / -12.58 | 27.61 / 1.65 / -9.40 | 20.68 / 1.32 / -12.58 |
+| puts: skip on week-to-date red | 15.88 / 1.30 / -13.61 | 16.55 / 1.58 / -12.14 | 15.69 / 1.11 / -13.61 |
+| puts: skip on week-to-date green | 23.40 / 1.59 / -8.76 | 22.07 / 1.54 / -8.64 | 25.92 / 1.70 / -8.76 |
+| calls: down+intra & month-to-date red | 26.77 / 1.40 / -19.93 | 32.81 / 1.65 / | 20.03 / 1.11 / -19.93 |
+| calls: down+intra & month-to-date green | 26.52 / 1.30 / -27.25 | 24.46 / 1.13 / -27.25 | 30.00 / 1.63 / -16.71 |
+| calls: trend & month-to-date red | 22.68 / 1.23 / -20.20 | 30.79 / 1.66 / -14.79 | 13.51 / 0.76 / -20.20 |
+| puts: skip on month-to-date red | 14.47 / 1.02 / -18.52 | 18.45 / 1.08 / -18.52 | 10.08 / 1.07 / -8.22 |
+| puts: skip on month-to-date green | 20.60 / 1.38 / -10.49 | 17.27 / 1.16 / -10.49 | 25.11 / 1.67 / -8.71 |
+
+Refuted: nothing beats the final wheel. The closest rows (monthly green, week-to-date red) match it within noise with
+a worse Sharpe or drawdown. Heikin-Ashi at any length (daily, weekly, monthly, unfinished) adds nothing.
+
+### Live script parity (`engine/reports/wheel_live_parity.py`)
+`wheel_live.earnings_soon` (EODHD calendar) vs the backtest's `earnings_block` on the last 260 sessions: 82 skip days
+each, 0 mismatches. 2026-12-15: no mega-cap earnings in the window (put allowed); down+intra was False on 2026-12-11.
+The call signal's parity is already covered by `engine/tests/test_wheel_live.py`. Not covered: the IBKR order path
+(needs a paper Gateway).

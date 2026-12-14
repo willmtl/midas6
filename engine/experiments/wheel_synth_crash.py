@@ -53,16 +53,17 @@ def st(e):
 
 
 cagr = lambda e: (e.iloc[-1] / e.iloc[0]) ** (365.25 / (e.index[-1] - e.index[0]).days) - 1
-for down_only in (False, True):
-    lo, hi = 0.3, 2.0
-    for _ in range(25):                                          # bisect m on 2020-03..2026 to the real 31.31%
-        m = (lo + hi) / 2; lo, hi = (m, hi) if cagr(sim(m, down_only, '2020-03-02')) < .3131 else (lo, m)
-    print(f"calls {'on down days' if down_only else 'every week'}: calibrated m = {m:.3f}  (cagr / sharpe / max dd)")
-    for lab, a, b in (('2020-03..2026 (calibration)', '2020-03-02', None), ('1999-03..2026 all', '1999-03-10', None),
-                      ('dot-com 2000-03..2002-10', '2000-03-10', '2002-10-09'), ('2000-03..2006-12 (crash + recovery)', '2000-03-10', '2006-12-31'),
-                      ('GFC 2007-10..2009-03', '2007-10-31', '2009-03-09'), ('2007-10..2012-12', '2007-10-31', '2012-12-31'),
-                      ('2003..2019', '2003-01-01', '2019-12-31'), ('2022', '2022-01-01', '2022-12-31')):
-        e = sim(m, down_only, a, b); h = S[a:b]
-        print(f"  {lab:36s} wheel {st(e)}  | QQQ {st(h)}")
-    for mm in (0.8, 1.0):
-        print(f"  m = {mm}: 1999-03..2026 wheel {st(sim(mm, down_only, '1999-03-10'))}")
+if __name__ == '__main__':
+    for down_only in (False, True):
+        lo, hi = 0.3, 2.0
+        for _ in range(25):                                          # bisect m on 2020-03..2026 to the real 31.31%
+            m = (lo + hi) / 2; lo, hi = (m, hi) if cagr(sim(m, down_only, '2020-03-02')) < .3131 else (lo, m)
+        print(f"calls {'on down days' if down_only else 'every week'}: calibrated m = {m:.3f}  (cagr / sharpe / max dd)")
+        for lab, a, b in (('2020-03..2026 (calibration)', '2020-03-02', None), ('1999-03..2026 all', '1999-03-10', None),
+                          ('dot-com 2000-03..2002-10', '2000-03-10', '2002-10-09'), ('2000-03..2006-12 (crash + recovery)', '2000-03-10', '2006-12-31'),
+                          ('GFC 2007-10..2009-03', '2007-10-31', '2009-03-09'), ('2007-10..2012-12', '2007-10-31', '2012-12-31'),
+                          ('2003..2019', '2003-01-01', '2019-12-31'), ('2022', '2022-01-01', '2022-12-31')):
+            e = sim(m, down_only, a, b); h = S[a:b]
+            print(f"  {lab:36s} wheel {st(e)}  | QQQ {st(h)}")
+        for mm in (0.8, 1.0):
+            print(f"  m = {mm}: 1999-03..2026 wheel {st(sim(mm, down_only, '1999-03-10'))}")
