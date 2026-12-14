@@ -2219,3 +2219,21 @@ scored 2021+ (walk-forward). Mean of 8 tickers, 2021+:
 Conclusion: no clear winner; TSMOM (6-12m) and the 50/200 cross are the most robust on indices (same return as
 holding, drawdown cut by ~1/3, Sharpe +0.1-0.2), Donchian cuts drawdown most but gives up return, MACD signal-line
 cross is noise (only MACD > 0, a slow momentum proxy, works). The edge is drawdown control, not return.
+
+### 2026-12-14: rotate into sectors/commodities when their ratio to SPY trends (`experiments/trend_ratio.py`)
+Synthetic ratio = ETF / SPY (total return) for XLB XLE XLF XLI XLK XLP XLU XLV XLY QQQ IWM EFA EEM TLT USO GLD SLV
+DBC. The four indicators from `trend_4way.py` run on the ratio. (1) Switch: hold the ETF while its ratio trend is
+up, else SPY, 5 bps per leg; parameter picked on pre-2021 information ratio, scored 2021+. (2) Rotation books 2007+:
+equal-weight every ETF whose ratio trend is up (SPY when none), plus relative-strength top-N (126d ratio return,
+monthly).
+- Switch, mean of 18 ETFs, 2021+ IR vs SPY: just holding the ETF -0.11; TSMOM -0.31, SMA -0.22, Donchian -0.16,
+  MACD -0.09. The rule beats holding the ETF on only 28-44% of ETFs. Pre-2021 in-sample IR was only 0.03-0.11.
+  Only XLE and USO have positive 2021+ IR (+0.3/+0.5), and holding them outright did as well (2022 oil spike).
+- Books vs SPY (2007+ CAGR / Sharpe / maxDD; SPY 10% / 0.60 / -55%): best SMA 50/200x 11% / 0.70 / -40%, TSMOM
+  252d 10% / 0.66 / -46%, Donchian 252/126 10% / 0.65 / -39%; active return -0% to -5%/yr, IR -0.03 to -0.47 for
+  every book. 2021+: none beats SPY on CAGR except MACD 2x (14% / 1.02, IR +0.07, a one-cell fluke between 1x -0.37
+  and 4x -0.24) and TSMOM 252d (+1%/yr, IR +0.04). Fast params (63d, SMA 50, MACD 1x) lose 4-9%/yr.
+- Relative-strength top-1/3/5: 2007+ IR -0.04 to -0.12; top-1 2021+ +6%/yr but maxDD -48% (one-name bets).
+Conclusion: no edge. Sector/commodity ratios to SPY don't trend persistently enough to pay for switching; the
+only thing the books add is a slightly smaller drawdown (from holding bonds/gold/staples at times), not return.
+Slow rules (6-12m) just approach SPY; fast rules lose. Stay in SPY/QQQ for beta.
