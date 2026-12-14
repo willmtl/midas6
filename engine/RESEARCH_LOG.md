@@ -3427,3 +3427,13 @@ Thresholds are expanding quantiles of past n-day QQQ moves (no look-ahead); cont
 Every variant is within noise of fixed 0.20 or worse; no rule wins OOS by more than 0.3 CAGR; the continuous rule always
 loses 3-10 CAGR. The earlier "day < -1% -> 0.30" (32.28) does not survive neighbouring thresholds (< -0.9% top-20%:
 30.19, < -1.7% top-10%: 31.38): an isolated point, not a signal. Keep fixed 0.20.
+
+### 2026-12-14: assignment cycles, calls below cost basis, fill quality (`engine/reports/wheel_assign_cycles.py`)
+Final wheel, 2020-03..2026-12: 16 assignment cycles (put assigned -> shares -> called away), per share P&L = call strike
+- put strike + put premium + call premiums (rolls ignored). 11 win, 5 lose; 6 were called away below the cost basis (one
+still +0.29% thanks to call premium). The losses are small: -1.79% (2025-03), -1.50% (2021-11), -1.06%, -0.93%, -0.45%;
+sum -25.05 $/sh vs +576.57 $/sh of gains; mean cycle +10.11%. Biggest cycles +56% (2020-03), +33% (2025-04), +26%
+(2026-03). The real cost of the covered call is capped upside: at call-away QQQ closed above the strike in every cycle,
+0.66-18.24 $/sh, 147.46 $/sh in total. Refusing calls below basis (hold_under) is far worse: 22.97 / 1.15 / -33.71 vs
+31.31 / 1.83 / -9.56 (OOS 2024+ 29.76 / 1.60 / -16.78 vs 29.66 / 1.76 / -9.56). Fill quality barely matters at QQQ's
+spread: mid 31.47 / 1.84, 25% toward ask 31.37, 10% / 25% below bid 31.28 / 31.24.
