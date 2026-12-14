@@ -1191,6 +1191,17 @@ def build():
     QFACTORS["rev_g"] = ttm_rev_g                         # quality_gate="rev_g": keep the faster-growing half
     QFACTORS["ni_margin"] = ttm_ni / ttm_rev.where(ttm_rev != 0)
     QFACTORS["sh_g12"] = sh_adj / sh_adj.shift(12) - 1   # 12m share-count growth (split-consistent): max_dil filter
+    # 2026-12-14 fundamentals A/B (user "test it all"): asset growth, Piotroski F-score, Altman Z (no retained-earnings term)
+    QFACTORS["asset_g"] = _ta / _ta.shift(12) - 1         # quality_gate="-asset_g": keep the slower-growing half
+    _roa, _lev, _cr = ttm_ni / _ta.where(_ta != 0), dt / _ta.where(_ta != 0), _ca / _cl.where(_cl != 0)
+    _gm, _at = gpp / revp.where(revp != 0), ttm_rev / _ta.where(_ta != 0)
+    _y = lambda x: x.shift(12)
+    QFACTORS["fscore"] = ((_roa > 0).astype(int) + (_ttm_ocf > 0) + (_roa > _y(_roa)) + (_ttm_ocf > ttm_ni)
+                          + (_lev.fillna(0) <= _y(_lev).fillna(0)) + (_cr > _y(_cr)) + (sh_adj <= _y(sh_adj) * 1.001)
+                          + (_gm > _y(_gm)) + (_at > _y(_at))).where(_roa.notna() & _y(_roa).notna())
+    _tl = (_ta - eq).where(lambda d: d > 0)
+    QFACTORS["altman"] = (1.2 * (_ca - _cl) / _ta + 3.3 * ttm_opinc / _ta + 0.6 * mktcap / _tl
+                          + 1.0 * ttm_rev / _ta).where(_ta > 0)
     rev_accel = ttm_rev_g - ttm_rev_g.shift(3)           # revenue-growth RE-ACCELERATION (the RKLB tell)
     _REVSEL = {"rev_g": ttm_rev_g, "rev_accel": rev_accel}
     # (A) justified P/B with CAPM cost of equity: r = rf(4%) + beta*ERP(5%), beta = rolling-12mo vs SPY (PIT).
