@@ -2316,3 +2316,30 @@ unknown input. `engine/live/morning.py` now re-runs with that IV x 0.8 and x 1.2
 flip with the IV assumption: selling every morning wins if the open's IV is about 20% above the close's (morning IV is
 often higher than the close's, before the intraday decay, but not measured here), the 1% hedge wins if it is 20% below.
 Undecided without real intraday option quotes; the close stays the rule until they are checked.
+
+## Pre-market actions on real 09:35 option quotes (2026-12-14), all rejected
+
+The IV sensitivity above left the morning sale and the hedge undecided, so `engine/live/morning_real.py` re-runs them
+on real ThetaData QQQ option quotes at 09:35 ET (1-minute quote history; 09:35 skips the opening rotation, and no
+pre-market option quotes exist before Cboe's Oct 2026 session). 09:35 spot = put-call parity; the morning put is the
+same expiration's put whose delta at that spot (IV from its 09:35 mid) is nearest 0.20. 201 chains, cached in
+engine/live/state/q935/. The ThetaData session is single-login: another login of the same account invalidates it
+("Invalid session ID"), so the script logs in again and retries.
+
+| variant | events | CAGR mid | Sharpe mid | max DD mid | CAGR at far side | 2023+ CAGR mid |
+|---|---|---|---|---|---|---|
+| none (final wheel) | - | 32.66 | 1.84 | -10.78 | - | 29.51 |
+| morning sale, every day | | 26.61 | 1.41 | -15.85 | 26.46 | 27.21 |
+| morning sale, open below signal close | | 25.90 | 1.55 | -13.37 | 25.65 | 23.54 |
+| morning sale, gap >= 1% | | 32.79 | 1.85 | -10.78 | 32.53 | 29.36 |
+| hedge, gap >= 1%, 2% below | 46 | 30.53 | 1.76 | -10.62 | 30.45 | 28.21 |
+| hedge, gap >= 1%, 5% below | 46 | 31.09 | 1.78 | -12.04 | 31.01 | 28.46 |
+| hedge, gap >= 3%, 2% below | 7 | 32.27 | 1.84 | -11.90 | 32.15 | 30.05 |
+| gap buyback, gap >= 1% | 74 | 12.55 | 1.12 | -17.51 | 12.02 | 18.35 |
+| gap buyback, gap >= 2% | 19 | 17.93 | 1.49 | -17.62 | 17.33 | 21.97 |
+| gap buyback, gap >= 3% | 10 | 17.99 | 1.47 | -17.57 | 17.58 | 20.59 |
+
+Real quotes settle it: the morning IV is not rich enough. Selling every morning loses 6 CAGR points and 0.43 Sharpe
+(worse than the Black-Scholes x1.0 estimate); the gap >= 1% morning sale is +0.13 CAGR / +0.01 Sharpe at mid and
+-0.13 at the far side: noise. Hedges cost 0.4-2 CAGR points and do not cut the drawdown. The gap buyback loses as
+before. Trade only at the close (15:30-16:00); no pre-market or opening actions in the live script.
