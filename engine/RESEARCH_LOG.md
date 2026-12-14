@@ -2981,6 +2981,31 @@ Hold the ETF while its DD score (isortino vs SPY) is green, else T-bills. Signal
 - Equal-weight basket of the 15: 9.3/0.92/-11.8 vs 12.8/0.71/-31.0 (Sharpe up, CAGR -3.5).
 - Invested ~47-62% of the time. CAGR better on 6 of 15, Sharpe better on 9 of 15.
 - Verdict: a drawdown cut on growth/tech ETFs, not an edge; for others it removes return. No use next to the QQQ wheel (28.5/1.54/-14).
+
+## 2026-12-14: four more option ideas on the Mag 7 (`engine/experiments/mag7_options.py`), all refuted
+ThetaData EOD closing bid/ask, 2020-2026, sell at the bid / buy at the ask, IS < 2024, OOS 2024+.
+1. **Option signals as a stock picker (xsec)**: weekly, rank the 7 by put skew (25d put IV - ATM IV), ATM call-put IV
+   spread (Cremers-Weinbaum) and IV/RV; next week's return (d+1 to d+6 close, no costs) vs equal weight.
+   Lowest skew: +0.47%/wk vs EW (t 1.8), IS +0.67 (t 2.1) but OOS +0.19 (t 0.4); top-bottom OOS +0.10 (t 0.2).
+   Call-put spread -0.06 (t -0.3); IV/RV +0.01 (t 0.05). The skew effect fades out of sample.
+2. **Cross-sectional VRP (vrp)**: daily-hedged short ATM ~30 DTE straddle, weekly entries, 1 bp hedge cost.
+   All names -0.32% of spot per trade (t -2.5; mid -0.08), every name negative. Highest IV/RV -0.27, lowest -0.27,
+   IV/RV > 1.2 -0.24; no-earnings windows -0.30. Single-name vol is not overpriced, even before the spread.
+3. **Calendars by term structure (cal)**: short ~30d / long ~58d ATM straddle, held 10 sessions, split by next report.
+   Every bucket loses ~1% of spot per trade at bid/ask (t -2 to -16); mid ~0. Inverted with no report:
+   mid +0.09, net -1.06. Back-month single-name spreads eat it.
+4. **Covered calls gated by IV rank (cc)**: shares + 25d ~30 DTE call, cycle returns, mean of 7 names:
+   buy-hold 23.0 / 0.72 / -49; always sell 15.8 / 0.68 / -44; IV rank > 0.5 22.3 / 0.77 / -45; > 0.7 23.3 / 0.77 / -47;
+   > 0.9 23.5 / 0.74 / -49. Gating only removes the always-sell drag; no gain over holding (and far below the QQQ wheel).
+   (cycle CAGR per name 2020-09+: NVDA 49, TSLA 27, AAPL/GOOGL 23; Mag 7 is a hindsight list.)
+Verdict: none tradable. Only lead: low put skew picks the next-week winner in-sample, gone in 2024+. Wheel unchanged.
+
+## 2026-12-14: always-invested DD rotation, QQQ / SPY / sectors (`engine/experiments/rotate_dd.py`)
+Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green by score (equal weight); when fewer are green, the rest goes to QQQ or SPY (never T-bills). Daily or weekly (Friday) rebalance, signal at d's close traded at d+1's close, 5 bp per side, 2020-03 to 2026-12. CAGR / Sharpe / max DD / trades per year:
+- top 1: daily 6.4/0.38/-26 (60/yr), weekly 9.1/0.48/-32 (31/yr), same with either fallback.
+- top 3: daily 12.4/0.67/-24 (105/yr); weekly 17.2/0.86/-25 (QQQ fallback), 17.5/0.87/-25 (SPY fallback), 42/yr.
+- QQQ buy-hold 17.4/0.76/-36; SPY 13.0/0.71/-29.
+- Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
 ## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
 TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
 flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`
