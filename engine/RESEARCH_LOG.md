@@ -3025,3 +3025,17 @@ moves QQQ's IV very little. Final wheel from $208,623, mid fills (CAGR / Sharpe 
 Rejected. The results don't follow a pattern: k = 0 and 1 lose, k = 2 wins, and all of k = 2's gain comes from
 2020-22 (2023+ is unchanged at 28.4), which looks like noise. The extra premium is about 1 vol point, too small to pay for
 the gap risk. Keep the full 10-day skip.
+
+### 2026-12-14: something better than cash in the earnings skip window (`experiments/wheel_skip_fill.py`)
+Final wheel from $208,623, mid fills (CAGR / Sharpe / max DD / 2020-22 / 2023+, assignments):
+| in the window | result | assigned |
+|---|---|---|
+| cash (final skip) | 31.42 / 1.84 / -10.45 / 35.46 / 28.53 | 15 |
+| put expiring on the next report day (before the after-close report), 0.20 / 0.15 / 0.10 delta | 30.40 / 1.55 / -16.57; 29.38 / 1.58 / -16.80; 30.00 / 1.64 / -13.73 | 25 / 21 / 19 |
+| 0.20 put + long put 3% / 5% / 8% lower (spread over the report) | 28.06 / 1.53; 28.48 / 1.54; 28.64 / 1.55 / -13.38 | 19 |
+| pre-report put, cash-settled at expiry (as XND), 0.20 / 0.10 delta | 28.06 / 1.66 / -11.55; 29.31 / 1.75 / -10.67 | 15 (+16 / +5 settled) |
+| no skip, cash-settled in the window | 28.47 / 1.61 / -13.59 / 26.08 / 29.97 | 17 (+6) |
+All rejected. Even puts that expire before the report, and puts that settle in cash with no share assignment, lose. The
+weeks before mega-cap reports are simply bad for short QQQ puts: the losses come in the run-up, not only from the gap on
+the report. With the earlier SPY/IWM/XLV/GLD puts (2026-12-13), every short-put use of the window has now failed.
+Cash stays.
