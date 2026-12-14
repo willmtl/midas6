@@ -2369,3 +2369,25 @@ Real quotes settle it: the morning IV is not rich enough. Selling every morning 
 (worse than the Black-Scholes x1.0 estimate); the gap >= 1% morning sale is +0.13 CAGR / +0.01 Sharpe at mid and
 -0.13 at the far side: noise. Hedges cost 0.4-2 CAGR points; the best trims max DD by 0.16 point. The gap buyback loses as
 before. Trade only at the close (15:30-16:00); no pre-market or opening actions in the live script.
+
+## Pre-market actions priced at the real pre-market QQQ price (2026-12-14, rejected)
+
+`engine/live/morning_pm.py`, log `engine/live/state/morning_pm.log`. Same variants as the 09:35 study, but done at 08:00
+or 09:00 ET inside Cboe's 7:30-9:25 options session. History has no pre-market option quotes, so each option is
+Black-Scholes at QQQ's real pre-market last trade (Polygon 1-minute bars, unadjusted; 201,545 bars over 1,706 days;
+the open where none traded) with that contract's IV at 09:35 (ThetaData) and its 09:35 spread x1 or x2. The gap trigger
+compares the pre-market price with the prior close. ThetaData's stock bars are refused on the FREE stock tier, hence Polygon.
+Base (close only): CAGR 32.66, Sharpe 1.84, max DD -10.78.
+
+- Morning sale every day: 29.14 / 1.48 / -16.53 at 08:00, 27.86 / 1.46 / -15.85 at 09:00 (mid). Worse.
+- Morning sale when pre-market is at or below the signal close: 30.74 / 1.62 (08:00), 27.18 / 1.48 (09:00). Worse.
+- Morning sale only when pre-market is 1% or more below the signal close: 32.75 / 1.84 / -10.75 (08:00) and
+  33.00 / 1.85 / -10.75 (09:00) at mid; at the far side of a 2x spread 32.39 / 1.82 and 32.68 / 1.83. Equal to the
+  base within noise; not worth the extra step.
+- Hedge (buy the put 2% of spot below the short strike) on a 1% pre-market gap: 30.49 / 1.74 / -11.92 at 08:00,
+  30.49 / 1.75 / -9.76 at 09:00. The 09:00 version trims max DD by about 1 point but costs about 2.2 points of CAGR.
+  3% trigger: 32.12-32.36, Sharpe 1.82-1.83. No gain.
+- Gap buyback: 1% 9.65 (08:00) / 12.59 (09:00), 2% 18.48 / 16.09, 3% 18.53 / 21.19. Loses at every trigger and hour.
+
+Conclusion unchanged: trade only at the close. IV at 09:35 stands in for the pre-market IV, which is usually higher
+after a gap down; that would favour the morning sale a little and hurt the buyback and hedge more.
