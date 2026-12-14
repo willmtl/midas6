@@ -2530,6 +2530,11 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
   WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
   VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
+  CHECKS on near low + green DD, sectors (2026-12-14 rerun, now 127 ETFs: x12 +6.0% t 1.0, n 71): era 2002-14 -1.4%
+  (median -1.0, hit 49%, n 39) vs 2015-26 +15.4% (median +16.9, n 32); drop the best trade (TAN 2012 +171%) +3.6%, drop
+  best 5 -1.2%, median all +2.4%; placebo (green DD series of each ETF shifted at random, 200x) mean +2.7%, 95th pct
+  +8.5% -> p 0.15. ❌ Not an edge: half of the history is negative, five trades carry the mean, the placebo is not beaten.
+  2015-26 alone is strong but n 32 is too few to trade; park it, recheck with more episodes.
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
@@ -2568,6 +2573,63 @@ engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the fin
 | TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
 - TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2024-26 bull only (2025 +85%, 2026 +99%).
 - If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
+
+### Final wheel on ETFs similar to QQQ (2026-12-14): nothing beats QQQ
+engine/experiments/wheel_qqq_like.py. Final wheel settings run on each ETF (cagr / sharpe / max dd, 2020-03..2026-12; QQQM from 2021-01). NDX/XND skipped (cash-settled index options).
+- SMH 18.69 / 0.75 / -39.04 (2024+ 26.43); SPY 15.82 / 0.89 / -25.11; SPYG 14.45; VGT 10.90; SCHG 9.44; QQQM 8.24; DIA 8.03; IWF 7.69; IWM 6.96; XLK 3.15 (suspicious, thin chain); IVV / VOO ~3.
+- QQEW, QQQE, MGK, VUG, ONEQ: puts never filled (no usable chain), T-bills only. SOXX failed (ThetaData rate limit).
+- Every 30% ETF / 70% QQQ wheel mix lowers CAGR vs QQQ alone 31.31. QQQ's option liquidity and vol premium are the edge; clones have thin chains.
+
+### Dividend ETFs as a sleeve next to the wheel (2026-12-14): all dilute
+engine/experiments/sleeve_nonqqq.py (SCHD, VYM, DGRO, JEPI added, dividend-adjusted close).
+- SCHD buy-hold 9.92 / 0.60 / -27.96; 20% SCHD + 80% wheel 27.04 / 1.71 vs wheel 31.31 / 1.83. VYM and DGRO similar. JEPI 1.50 Sharpe likely missing distributions.
+
+### Ex-dividend option and stock trades (2026-12-14): small stock run-up, nothing in options
+engine/experiments/dividend_opts.py, 36 payers, 2020-03..2025-12 cached ThetaData chains, control = every 5th session >= 15 sessions from any ex-date, 10 bps a side.
+- Stock run-up (buy E-10, sell day before ex): +0.98% vs control +0.56%, +0.42 pt, t ~2, positive every year. Real but small (~+20 bp per trade after control).
+- Dividend capture (buy before ex, sell on ex + dividend): -0.16% event = -0.16% control. No edge: price drops by the dividend.
+- Calls (30 DTE ATM, ask in / bid out): run-up and ex-day calls are noise; ex-day call mean +2.06%, median -22%, t 0.7.
+
+### Post-earnings drift on 52 cached large caps (2026-12-14): refuted, survivorship
+engine/experiments/pead.py, buy close R+1, excess vs SPY, 10 bps a side. 60d excess: all events +2.04% (t 3.4), gap up > 4% +4.20%, gap down < -4% +3.74%, miss +5.37%.
+- Everything drifts up, including misses and gap downs: today's large-cap list is the survivors, not a drift signal.
+- Gap-up 60d book 38.10 / 1.43 / -30.47 (20% mix 33.03 / 1.86 / -12.74) is that survivorship; 20d books 11.7-20.6 CAGR with -52..-55 dd. Not adopted.
+
+### Final wheel with calendar and RSI(2) rules (2026-12-14): refuted
+engine/experiments/wheel_calendar.py. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| put delta 0.30 in turn of month | 27.90 / 1.58 / -12.53 | 27.81 / 1.56 / -12.53 | 28.80 / 1.65 / -10.93 |
+| put delta 0.10 outside turn of month | 19.58 / 1.57 / -9.13 | 20.56 / 1.91 / -7.00 | 18.99 / 1.33 / -9.13 |
+| puts on 1.5x cash in turn of month | 36.95 / 1.76 / -14.41 | 38.17 / 1.93 / -11.30 | 36.17 / 1.61 / -14.41 |
+| put delta 0.10 May-Oct | 28.62 / 1.74 / -9.33 | 29.69 / 1.78 / -9.33 | 27.96 / 1.73 / -9.11 |
+| put delta 0.30 Nov-Apr | 29.44 / 1.56 / -17.36 | 30.92 / 1.56 / -17.36 | 28.29 / 1.61 / -12.44 |
+| puts on 1.5x cash Nov-Apr | 42.06 / 1.74 / -14.62 | 43.87 / 1.81 / -13.83 | 40.58 / 1.67 / -14.62 |
+| put delta 0.30 when RSI(2) < 10 | 30.26 / 1.77 / -11.13 | 31.95 / 1.82 / -9.14 | 28.83 / 1.73 / -11.13 |
+| put delta 0.10 when RSI(2) > 90 | 32.41 / 1.88 / -9.90 | 34.91 / 2.00 / -8.64 | 30.01 / 1.77 / -9.90 |
+| puts on 1.5x cash when RSI(2) < 10 | 35.48 / 1.75 / -14.40 | 33.67 / 1.93 / -9.11 | 38.69 / 1.65 / -14.40 |
+| calls only when RSI(2) > 50 | 22.31 / 1.16 / -21.03 | 22.81 / 1.15 / -18.84 | 22.39 / 1.21 / -21.03 |
+- RSI(2) > 90 smaller put = same +1 pt in-sample-only pattern as RSI(14) > 70. Seasonal 1.5x (42.06 / 1.74) loses to 1.5x always (46.99 / 1.77).
+
+### Margin financed by SPX box spreads (2026-12-14): negligible
+engine/experiments/wheel_tqqq.py, borrow T-bills + 0.3% instead of + 1%. 1.5x 47.08 / 1.77 / -15.97 (vs 46.99); 2x 62.85 / 1.76 / -21.77 (vs 62.44). The wheel borrows only while assigned.
+
+### Final wheel with VIX / VIX3M term structure (2026-12-14): refuted
+engine/experiments/wheel_vixts.py, FRED VIXCLS / VXVCLS (seeded from engine/.cache/fred_csv; the backend container times out on FRED). Ratio > 1 on 7.2% of days, < 0.85 on 28.1%. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| no new put in backwardation (> 1) | 19.20 / 1.50 / -11.62 | 19.89 / 1.70 / -10.60 | 19.01 / 1.35 / -11.62 |
+| put delta 0.10 in backwardation | 24.60 / 1.75 / -9.28 | 21.12 / 1.86 / -9.07 | 30.04 / 1.76 / -9.28 |
+| put delta 0.30 in backwardation | 31.34 / 1.74 / -10.18 | 32.64 / 1.75 / -9.36 | 30.44 / 1.76 / -10.18 |
+| put delta 0.30 in deep contango (< 0.85) | 30.33 / 1.77 / -11.08 | 31.65 / 1.81 / -11.08 | 29.38 / 1.77 / -9.49 |
+| puts on 1.5x cash in deep contango | 33.09 / 1.81 / -13.69 | 35.66 / 1.88 / -13.69 | 30.59 / 1.76 / -10.11 |
+| puts on 1.5x cash unless backwardation | 40.52 / 1.83 / -13.63 | 44.10 / 1.94 / -13.63 | 37.15 / 1.74 / -12.47 |
+| puts on 1.5x cash always (control) | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 |
+- Puts sold in backwardation (stress) earn the most: skipping them costs 12 pt. Keep selling through fear.
+- 1.5x except in backwardation: Sharpe 1.83 = wheel, dd -13.6: a de-risked leverage option, not an edge.
+
 ## Live runner for the final wheel: engine/live/wheel_live.py (2026-12-13)
 
 A standalone script (no engine imports) runs the final QQQ wheel against IB Gateway once a day near the close and drafts the day's orders. It reads the account (USD cash plus SGOV, QQQ shares, short QQQ options), takes three years of adjusted daily bars for QQQ and SPY from IBKR, and recomputes down+intra (adjusted close under EMA50, residual DD score vs SPY below zero, close under open) on the last completed bar, as the backtest signals at the close and fills at the next one. The earnings block comes from the EODHD earnings calendar (AAPL/MSFT/NVDA/AMZN/META/GOOGL reporting within 10 days). Contracts are picked as the backtest's pick(): the expiry closest to 7 days (within 3.5), IBKR model delta nearest 0.20 (put) or 0.50 (call), spread at most 10% of mid + 0.05. Puts are sized on cash // (strike x 100), calls on all shares. +roll buys back a put whose stock closed below its level at the sale while the put's ask is under the premium (avgCost), then sells a new put; a short expiring out of the money today is replaced at once (exp_same). The spot at each put's sale is kept in wheel_state.json in the working folder.
@@ -2902,6 +2964,63 @@ Sectors, excess vs SPY by month: 3 of 108 cells |t|>2 (chance ~5); cell correlat
 Tradeable test, hold top-k sectors by prior-years same-month excess, scored 2010+: top 1 -5.8%/yr (IR -0.40), top 3
 -4.5%/yr (t -2.3); the bottom picks beat SPY: seasonal sector patterns reverse. No edge; nothing changes the wheel.
 
+### Single-stock techniques: puts only / IV-RV filter / put spread (2026-12-14): none beats the QQQ wheel
+engine/experiments/wheel_stocks.py, 10 names, final wheel vs (1) puts only, hold shares or sell on down50, (2) sell only when 30d IV / 20d RV > 1.0 or 1.2 and skip own earnings, (3) 10% put spread, 1+2+3. All 2020-03..2026-12 (cagr / sharpe / max dd).
+| name | final wheel | best other | buy-hold |
+|---|---|---|---|
+| QQQ | 31.31 / 1.83 / -9.56 | put spread 30.76 / 1.78 / -10.64 | 17.40 / 0.76 / -35.62 |
+| AAPL | 5.26 / 0.43 / -25.87 | puts only hold 17.07 / 0.72 / -33.21 | 25.03 / 0.88 / -33.43 |
+| MSFT | 12.72 / 0.71 / -17.45 | puts only hold 16.17 / 0.65 / -37.32 | 14.81 / 0.61 / -37.56 |
+| NVDA | 17.85 / 0.69 / -34.07 | puts only hold 55.28 / 1.10 / -65.52 | 53.86 / 1.07 / -66.36 |
+| AMZN | 7.31 / 0.55 / -17.25 | IV/RV > 1.2 7.64 / 0.94 / -13.06 | 15.06 / 0.57 / -56.15 |
+| META | 2.34 / 0.22 / -34.59 | puts only hold 16.10 / 0.58 / -72.20 | 20.34 / 0.64 / -76.74 |
+| GOOGL | 18.38 / 1.04 / -25.66 | IV/RV > 1.0 21.12 / 1.30 / -13.73 | 22.18 / 0.77 / -44.32 |
+| AVGO | 33.39 / 1.11 / -29.13 | 1+2+3 6.09 / 1.41 / -5.17 | 44.92 / 1.05 / -41.48 |
+| AMD | 11.86 / 0.53 / -51.39 | puts only hold 41.14 / 0.89 / -64.75 | 38.04 / 0.84 / -65.45 |
+| TSLA | -2.08 / 0.07 / -58.24 | puts only hold 34.87 / 0.80 / -72.67 | 33.44 / 0.77 / -73.63 |
+- IV/RV medians 1.02-1.14 (QQQ 1.16): single-stock options carry less premium than QQQ's, and the wheel caps the trend that makes these names worth owning.
+- "Puts only, hold shares" = buy-hold with a small put premium on top: same return, same drawdown. Down50 exit cuts dd but kills return. IV/RV filter helps GOOGL / AMZN Sharpe only; inconsistent across names. Put spread never helps.
+- No single-stock technique is consistent; stay with the QQQ wheel.
+
+### Long straddles around earnings (2026-12-14): refuted, earnings vol is overpriced
+engine/experiments/straddle.py, ATM straddle at the ask, out at the bid, 9 names + QQQ control. Return on premium n / mean / median / win.
+- Run-up (buy 5 sessions before, sell day before report): 252 / -3.3% / -6.6% / 33%.
+- Through the report: 252 / -7.7% / -25.4% / 37%. Both: -4.1% / -20.4%.
+- Always-on monthly control: 825 / +2.3% / -14.5% / 39%, book swings +92% to -83% by year (lottery, no edge).
+- Consistent with the wheel: selling premium is the edge, buying it loses.
+
+### Wheel idle cash in QQQ overnight (2026-12-14): refuted, idle nights are the bad nights
+engine/experiments/wheel_overnight.py. On days with no assigned shares (53%), add w x QQQ close->open return on top of the wheel (margin account; costs per side).
+| overlay | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| + 0.5x overnight, 1 bp/side | 27.18 / 1.46 / -16.77 | 28.18 / 1.45 / -16.77 | 26.65 / 1.50 / -16.66 |
+| + 1.0x overnight, 1 bp/side | 22.70 / 1.07 / -26.76 | 22.75 / 1.02 / -26.76 | 23.37 / 1.18 / -24.91 |
+| + 0.5x intraday (control), 1 bp/side | 25.71 / 1.36 / -18.67 | 27.70 / 1.41 / -18.67 | 23.90 / 1.33 / -14.31 |
+- QQQ overnight averages +5.0 bp, but -2.3 bp on the wheel's idle nights vs +13.1 bp on nights it holds shares: idle = after the down+intra exit, so the wheel already owns the good overnights.
+
+### Pre-ex-dividend run-up book (2026-12-14): small real excess, dilutes the wheel
+engine/experiments/div_runup.py. 36 payers held close E-11 -> close before ex, equal weight, 10 bps a side, avg 5.7 names.
+| book | all | IS | OOS |
+|---|---|---|---|
+| div run-up book | 20.76 / 0.97 / -24.55 | 23.94 / 0.99 / -24.55 | 16.64 / 0.95 / -18.20 |
+| equal weight same 36 (control) | 16.71 / 0.91 / -27.69 | 16.59 / 0.80 / -27.69 | 16.83 / 1.22 / -16.30 |
+| 20% run-up + 80% wheel | 29.51 / 1.77 / -10.39 | 31.71 / 1.80 / -9.57 | 27.28 / 1.77 / -10.39 |
+- Excess over the control ~+4 pt/yr, IR 0.64 all, 0.89 IS, 0.38 OOS (fading). Corr 0.53 to the wheel: lowers CAGR and Sharpe in the mix. Not adopted.
+
+### Laddered wheel / start-date sensitivity (2026-12-14): no ladder benefit; Sharpe 1.83 is near the lucky end
+engine/experiments/wheel_ladder.py, $10M (rounding-free), 5 tranches whose first put waits 0..4 sessions.
+| tranche / ladder | all | IS | OOS |
+|---|---|---|---|
+| start +0 | 32.37 / 1.82 / -10.09 | 34.36 / 1.89 / -9.68 | 30.63 / 1.75 / -10.09 |
+| start +1 | 30.18 / 1.58 / -17.63 | 30.47 / 1.50 / -17.63 | 30.61 / 1.75 / -10.09 |
+| start +2 | 31.03 / 1.64 / -13.84 | 31.99 / 1.60 / -13.84 | 30.59 / 1.75 / -10.08 |
+| start +3 | 30.81 / 1.63 / -15.12 | 31.62 / 1.58 / -15.12 | 30.56 / 1.75 / -10.07 |
+| start +4 | 33.05 / 1.85 / -10.10 | 35.57 / 1.95 / -9.70 | 30.64 / 1.75 / -10.10 |
+| ladder of 5 | 31.52 / 1.72 / -11.40 | 32.84 / 1.72 / -11.40 | 30.61 / 1.75 / -10.09 |
+- Tranches lock onto the same expiry cycle (identical OOS): a ladder does not diversify; laddering would need different expiry weekdays forced.
+- Robustness warning: 2020-23 path depends on the start day. Median tranche 31.0 / 1.64 / -15.1; quote ~31 / 1.65-1.75 / -11..-17 as the honest range, not 1.83 / -9.6.
+
 ### 2026-12-14: six new option ideas (`gex_regime.py`, `weekend_theta.py`, `dispersion.py`, `panic_putwrite.py`, `vix_etp.py`, `event_straddles.py`)
 
 All at bid/ask (sell at bid, buy at ask), settled at intrinsic unless stated, SPY/QQQ ThetaData EOD chains 2020-03..2026-12. IS <=2023, OOS 2024+. None beats QQQ buy-hold or the wheel.
@@ -2974,6 +3093,26 @@ Base 31.31 / 1.83 / -9.56 (IS 33.20 / 1.91 / -9.11, OOS 29.66 / 1.76 / -9.56). C
 | OPEX 0.10d + skew lev (picked after seeing rows) | 24.21 / 1.78 / -9.80 | 19.57 / 1.91 / -7.26 | 31.33 / 1.82 / -9.80 | +21.3 |
 - The per-trade OPEX-week result does not carry to the wheel: a skipped put is idle cash and delays the cycle. Cutting puts when skew is cheap (45% of days) hurts. None better in both halves; the wheel stays as is.
 
+### When to use margin vs SGOV on the final wheel (2026-12-14): no timing rule beats constant leverage
+engine/experiments/wheel_margin.py. Puts sized on 1.5x cash when a condition holds, 1.0x (rest in T-bills) otherwise, vs constant leverage. all | IS | OOS.
+| rule | all | IS | OOS |
+|---|---|---|---|
+| constant 1.0x | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| constant 1.2x | 37.27 / 1.80 / -12.28 | 39.58 / 1.88 / -11.24 | 35.26 / 1.73 / -12.28 |
+| constant 1.3x | 40.37 / 1.79 / -13.71 | 42.98 / 1.89 / -11.94 | 38.09 / 1.71 / -13.71 |
+| constant 1.4x | 43.32 / 1.78 / -14.83 | 46.29 / 1.88 / -13.05 | 40.67 / 1.69 / -14.83 |
+| constant 1.5x | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 |
+| 1.5x when VIX > 20 | 43.33 / 1.74 / -14.40 | 46.12 / 1.81 / -12.26 | 40.64 / 1.66 / -14.40 |
+| 1.5x when QQQ < 200d SMA | 38.18 / 1.75 / -13.27 | 37.70 / 1.84 / -12.29 | 39.66 / 1.69 / -13.27 |
+| 1.5x after a down week (5d < -2%) | 38.25 / 1.70 / -14.44 | 41.07 / 1.81 / -10.98 | 35.49 / 1.59 / -14.44 |
+| 1.5x when QQQ > 10% off 52w high | 36.99 / 1.75 / -13.26 | 38.42 / 1.87 / -12.26 | 35.94 / 1.64 / -13.26 |
+| 1.5x unless down+intra signal | 45.72 / 1.78 / -15.68 | 48.65 / 1.89 / -11.81 | 43.21 / 1.68 / -15.68 |
+| 1.5x when VIX/VIX3M < 1 | 40.52 / 1.83 / -13.63 | 44.10 / 1.94 / -13.63 | 37.15 / 1.74 / -12.47 |
+| 1.5x when QQQ > 200d SMA | 36.22 / 1.83 / -13.79 | 39.31 / 1.97 / -13.79 | 33.45 / 1.70 / -12.59 |
+| 1.5x when QQQ within 5% of 52w high | 35.31 / 1.82 / -13.86 | 38.27 / 1.92 / -13.86 | 32.69 / 1.73 / -11.79 |
+- Matched on max drawdown, every rule is at or below the constant line: VIX > 20 = constant 1.4x (43.3 / -14.4 vs 43.3 / -14.8); fear-time rules (below 200d, down week, off highs) earn per day of margin but carry the drawdown of a bigger constant lever; calm-time rules (above 200d, near highs, contango) cut return more than drawdown.
+- Answer: no good time. If margin, use a constant level picked by the drawdown accepted (1.2x ~ -12%, 1.5x ~ -16%, before the start-date sensitivity of wheel_ladder.py, which adds several points); otherwise 1.0x with the rest in SGOV.
+
 ## 2026-12-14: each ETF timed alone by its DD score vs SPY (`engine/experiments/swing_etf_dd.py`)
 Hold the ETF while its DD score (isortino vs SPY) is green, else T-bills. Signal at d's close, traded at d+1's close, 5 bp per side, 2020-03 to 2026-12. Green-timed vs buy-hold, CAGR / Sharpe / max DD:
 - Helps: QQQ 19.1/1.00/-22 vs 17.4/0.76/-36; XLK 20.2/0.95/-25 vs 19.5/0.77/-34; XLF 14.6/1.00/-20 vs 10.3/0.53/-37; IWM 9.7/0.64/-32 vs 8.6/0.45/-34; XLY, XLRE about even on CAGR with smaller DD.
@@ -3006,3 +3145,361 @@ Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green b
 - top 3: daily 12.4/0.67/-24 (105/yr); weekly 17.2/0.86/-25 (QQQ fallback), 17.5/0.87/-25 (SPY fallback), 42/yr.
 - QQQ buy-hold 17.4/0.76/-36; SPY 13.0/0.71/-29.
 - Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
+- RSI added to the rotation (weekly; top 1 / top 3, QQQ fallback): skip RSI(14)>70: 13.1/0.63/-30 / 16.4/0.84/-25; green DD, lowest RSI(14): 4.1/0.29/-51 / 7.2/0.43/-29; DD + DD-RSI above its signal: 6.4/0.38/-33 / 13.5/0.71/-25. Plain DD 9.1 / 17.2. Daily is worse in every case. Only the RSI>70 skip helps top 1 (9.1 -> 13.1), still below SPY hold; nothing beats QQQ buy-hold (17.4). Refuted.
+
+## 2026-12-14 — Flagship per-pick factor scan + momentum pick tests (no change)
+591 of 618 trace picks scored at formation. Rank IC with next-month return (H1 / H2):
+6m momentum +0.16 (stable both halves; quintiles monotonic, r6m > +50% picks avg +12.6% vs ~+2.5%, median +7.5% vs +1.1%, H1 +11.6% / H2 +13.4%);
+vol63 +0.11 and max21 +0.12 (H1 only); beta, size, liquidity, P/B, 52w-high distance weak.
+Trace what-ifs (net of trace cost): skip r6m < -40% ≈ base (1.67); stricter cuts much worse (r6m < 0: Sharpe 1.14). Overweight r6m > 50% x2: +24,892% but Sharpe 1.63, DD -29%; all tilts lower Sharpe (fat-tail winners MVST, BBBY, MU).
+Engine (new TOP5 env): pick 6m-momentum leader among sector's 5 cheapest P/B: +6,470% / 1.31 / DD -28.8%; laggard: +2,541% / 1.04. Cheapest P/B stays.
+Verdict: momentum is real per pick but only usable as leverage on winners, not as a selector or filter.
+
+## 2026-12-14 — Engine: SPY pullback half-size + leverage (margin 6%/yr applied after)
+New `spy200="pullback"`: half exposure when month-end SPY < SMA50 but >= SMA200 (below 200d = rebound months, full). Env SPY200 / LEV.
+| arm | total | CAGR | Sharpe | DD | halves | worst mo |
+| base | +20,507% | 69% | 1.68 | -25% | +1,639% / +1,085% | -13% |
+| pullback | +18,890% | 68% | **1.76** | **-18%** | +1,418% / +1,151% | -9% |
+| 1.25x plain | +55,998% | 86% | 1.65 | -32% | | -17% |
+| pullback + 1.25x | +52,893% | 85% | 1.73 | -23% | +2,491% / +1,945% | -11% |
+| pullback + 1.5x | +140,099% | 104% | 1.71 | -28% | | -14% |
+Pullback + 1.25x: more return than base at lower DD. Live Dec-31 book would be 0.5x (SPY below 50d, above 200d). Awaiting user decision.
+
+## 2026-12-14 — Flagship adopts SPY pullback half-size rule (no leverage)
+User chose "rule only, no leverage". Flagship (`CONFIG=flagship`, LIVE_PICK `_base`) adds `spy200="pullback"`:
+half size when month-end SPY < SMA50 but >= SMA200; full otherwise (below 200d = rebound months, stay full).
+Rebuilt trace: **+18,890%, CAGR 67.5%, Sharpe 1.76, DD -18.4%, t 5.62** (pre-rule +20,507% / 1.68 / -25%).
+Pre-rule book kept as `CONFIG=flagship_nopull`. Live print + forward ledger now record `exposure`.
+Dec-31 live book: exposure 1.0 (SPY 705 on 2026-12-11 is below SMA200 733, so not a pullback; Oct/Nov books were 0.5).
+
+## 2026-12-14 — Knob sweep on flagship; adopt SI <= 20% + mktcap >= $100M; insider no edge
+One-knob A/Bs via new `KW` env hook (base +18,890% / Sharpe 1.76 / DD -18.4%, halves 1.76 / 1.75):
+| arm | total | Sharpe | DD | halves |
+|---|---|---|---|---|
+| exclude_si_pct 0.15 | +20,270% | 1.79 | -20.5% | 1.92 / 1.65 |
+| exclude_si_pct 0.20 | +25,648% | 1.89 | -18.6% | 1.98 / 1.80 |
+| exclude_si_pct 0.25 | +23,924% | 1.86 | -18.6% | 1.90 / 1.80 |
+| small_min 5e7 / 1e8 / 1.5e8 | +19,772 / +22,248 / +21,252% | 1.78 / 1.80 / 1.78 | -18.4% | ~1.78 both |
+| **SI 0.20 + small_min 1e8 (ADOPTED)** | **+26,994%** | **1.92** | -18.6% | 1.96 / 1.86 |
+| min_price 1 | +15,125% | 1.70 | -18.4% | |
+| top_n 13 | +5,809% | 1.64 | -25.3% | |
+| min_dvol 1e7 | +7,289% | 1.51 | -30.3% | |
+| ban_first_loss | +8,085% | 1.40 | -24.1% | |
+| small_max 1e9 | +5,563% | 1.37 | -30.4% | |
+| pb_ceiling 1.0 | +141% | 0.40 | -76.8% | |
+SI rule swaps 38 picks over 2018-2026: dropped avg -0.3%/mo, replacements +2.6% (drops BBBY 2020-06 +166% and still wins).
+Rebuilt flagship: +26,994%, CAGR 73.5%, Sharpe 1.92, t 6.11, reconciled. Pre-rule = `CONFIG=flagship_nosi`.
+Caveat: names with no SI data pass the filter (stale SI = silent no-op live).
+Insider (SEC Form 345, loaded 13,562 rows 2020-2026Q1 for 254 pick tickers): net-buy picks n=17 +7.8%, net-sell n=141 +6.0%,
+no trades n=192 +5.4%, all +5.7%; flips between halves -> no edge.
+Late arms (run on the NEW flagship, base Sharpe 1.92, DD -18.6%): top_n 7 +38,157% but Sharpe 1.79, DD -29.0% (halves 1.80 / 1.77) -> reject;
+rebal 2 +3,305%, Sharpe 1.25, DD -24.0% -> reject. Monthly rebalance, 10 sectors stay.
+SI 0.30 + $100M floor (new-flagship neighbor): +28,868%, Sharpe 1.90, DD -18.6%, halves 1.89 / 1.90 -> plateau confirmed; keep 0.20 (1.92).
+
+## 2026-12-14 — Filling stock-less sleeves (Qatar, India, Bonds, Natural Gas): no gain
+Base flagship +26,994% / Sharpe 1.92 / DD -18.6%. Empty slots (QAT, INDA, TLT, UNG have no mapped stocks) stay cash.
+- proxy_etf (hold the skipped ETF): all +1,523% / 1.42; foreign +4,063% / 1.52; bond +14,370% / 1.90 / DD -17.9%; commodity +8,507% / 1.63.
+- thin_fill next: identical to base (only applies to large-cap-only skips).
+- SLEEVE_ADD (new hook, stock candidates for UNG/INDA): gas producers (EQT AR RRC CTRA CNX EXE CRK GPOR SD SWN CHK) +18,900% / 1.81 / DD -16.2%,
+  40 added picks avg -0.7%/mo; India ADRs (IBN HDB INFY WIT RDY MMYT SIFY AZRE WNS TTM VEDL) +25,100% / 1.91 / DD -17.7%, 12 picks avg +3.1%;
+  both +17,825% / 1.81. Survivor-biased lists and still no gain. Not adopted; cash in empty slots stays.
+## 2026-12-14 — 40% CAGR without leverage: QQQ wheel + stock-picking flagship, two accounts (`experiments/wheel_flag_mix.py`)
+TQQQ was rejected as leverage, so the extra return has to come from concentration instead. The source is the small-cap
+flagship (long-only, cash account, no margin). Its monthly_net is taken from `.data/studies/flagship_history_adaptive.json`
+(survivorship-corrected, 2026-12-13), minus 0.6%/month for trading costs (the COST_LAB model gives about 6-7 CAGR points
+at $0.1-1M). The wheel is the final QQQ wheel from $208,623 with mid fills. Common window: 2020-04 to 2026-11, 80 months.
+| flagship share | CAGR | Sharpe | max DD (monthly) | 2021+ CAGR |
+|---|---|---|---|---|
+| 0% (wheel only) | 30.8% | 2.09 | -6.8% | 26.2% |
+| 30%, rebalanced monthly | 41.1% | 2.05 | -11.1% | 33.0% |
+| 50%, rebalanced monthly | 47.1% | 1.73 | -21.3% | 36.7% |
+| 50%, never rebalanced | 48.2% | 1.47 | -31.5% | 37.3% |
+| 70%, rebalanced monthly | 52.4% | 1.50 | -33.0% | 39.5% |
+| 100% flagship | 58.5% | 1.29 | -48.0% | 42.0% |
+At 30-50% flagship, the mix clears 40% over the full window with no leverage. Measured 2021+ only, it reaches about 40%
+only at 70%+ flagship. The adaptive config understates the deployed flagship (core + max_dil 0.30 + RSI>70 skip: 61.9%
+gross, out-of-sample 2021+ Sharpe 1.57, net 53-60% at $0.1-1M per the COST_LAB table), but its monthly series is not
+saved in .data/studies, so it was not mixed here. The flagship_history_core.json file dates from before the
+survivorship fix (2026-09) and is not used. Risk: the flagship is concentrated in about 10 small caps. Its drawdown
+(-48% here, -26 to -34% for the deployed config) is what replaces leverage, and capacity is about $1M.
+
+### 2026-12-14: pre-market actions at 07:30 ET (`live/morning_pm.py`, HOURS=7.5)
+Same Black-Scholes model as the 8h/9h runs: QQQ's real pre-market price at 07:30 (Polygon; 1,619 of 1,706 days had a
+trade by then, the others use the prior close, not the open, to avoid look-ahead) and each contract's 09:35 IV.
+Base (all at the close) 32.66 / 1.84 / -10.78.
+| 07:30 action | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| sell the put pre-market every day | 29.8-30.0 | 1.51 | -16.4 to -16.6 |
+| sell pre-market only when below the prior close | 32.8-33.1 | 1.83-1.85 | -10.8 |
+| sell pre-market only on a gap of 1% or more | 32.6-33.0 | 1.83-1.85 | -10.8 |
+| hedge on a 1% gap (put 2% below) | 30.3-30.7 | 1.72-1.75 | -12.1 to -12.2 |
+| hedge on a 3% gap | 32.3-32.4 | 1.81-1.83 | -11.0 to -11.1 |
+| buy the put back on a 1-3% gap | 14.1-19.8 | 1.18-1.52 | -17.1 to -17.9 |
+Ranges cover mid and far-side fills, and 1x and 2x the 09:35 spread. 07:30 is no better than 8h or 9h. The best
+variant gains at most +0.5 CAGR with the same Sharpe, which is within noise. Keep everything at the close.
+
+### 2026-12-14: sell the put at the earnings IV peak instead of skipping the window (`experiments/wheel_earn_iv.py`)
+Idea: keep the mega-cap earnings skip, but allow the put on the session k before a report (k = 0 = the report day's
+close; most mega caps report after the close), when IV should be highest. QQQ's 7-day ATM put IV barely rises: median
+0.219 on report days, 0.215 at 1-2 sessions before, against 0.204 on other days (about +1 vol point). One mega-cap report
+moves QQQ's IV very little. Final wheel from $208,623, mid fills (CAGR / Sharpe / max DD / 2020-22 / 2023+):
+| variant | result |
+|---|---|
+| earnings skip (final) | 31.42 / 1.84 / -10.45 / 35.46 / 28.53 |
+| no skip | 29.06 / 1.57 / -13.17 / 29.61 / 28.63 |
+| skip, but sell on the report day | 30.44 / 1.81 / -8.59 / 32.71 / 28.58 |
+| skip, but sell 1 session before | 29.11 / 1.69 / -11.02 / 31.26 / 27.54 |
+| skip, but sell 2 sessions before | 33.72 / 1.88 / -10.67 / 41.31 / 28.44 |
+| skip, but sell the report day at 0.10 delta | 30.42 / 1.76 / -13.85 / 31.49 / 29.42 |
+| skip, but sell on NVDA's report day only | 31.33 / 1.83 / -8.80 / 35.06 / 28.66 |
+Rejected. The results don't follow a pattern: k = 0 and 1 lose, k = 2 wins, and all of k = 2's gain comes from
+2020-22 (2023+ is unchanged at 28.4), which looks like noise. The extra premium is about 1 vol point, too small to pay for
+the gap risk. Keep the full 10-day skip.
+
+### 2026-12-14: something better than cash in the earnings skip window (`experiments/wheel_skip_fill.py`)
+Final wheel from $208,623, mid fills (CAGR / Sharpe / max DD / 2020-22 / 2023+, assignments):
+| in the window | result | assigned |
+|---|---|---|
+| cash (final skip) | 31.42 / 1.84 / -10.45 / 35.46 / 28.53 | 15 |
+| put expiring on the next report day (before the after-close report), 0.20 / 0.15 / 0.10 delta | 30.40 / 1.55 / -16.57; 29.38 / 1.58 / -16.80; 30.00 / 1.64 / -13.73 | 25 / 21 / 19 |
+| 0.20 put + long put 3% / 5% / 8% lower (spread over the report) | 28.06 / 1.53; 28.48 / 1.54; 28.64 / 1.55 / -13.38 | 19 |
+| pre-report put, cash-settled at expiry (as XND), 0.20 / 0.10 delta | 28.06 / 1.66 / -11.55; 29.31 / 1.75 / -10.67 | 15 (+16 / +5 settled) |
+| no skip, cash-settled in the window | 28.47 / 1.61 / -13.59 / 26.08 / 29.97 | 17 (+6) |
+All rejected. Even puts that expire before the report, and puts that settle in cash with no share assignment, lose. The
+weeks before mega-cap reports are simply bad for short QQQ puts: the losses come in the run-up, not only from the gap on
+the report. With the earlier SPY/IWM/XLV/GLD puts (2026-12-13), every short-put use of the window has now failed.
+Cash stays.
+
+### 2026-12-14: long QQQ straddle in the mega-cap earnings window (`engine/reports/qqq_earn_straddle.py`)
+Every session 2020-03 on, ~7-day ATM QQQ straddle, edge = |close at expiry - strike| - premium, % spot per trade (1701
+trades, 522 in the window). Long straddle in the window: -0.07 at ask, -0.04 at mid (t -0.5); 2023+: -0.01 at ask,
++0.015 at mid (t 0.17), win rate 39%. Other weeks: -0.17 at ask. Short ATM put at bid, 2023+: -0.05 in the window vs
++0.28 outside, so the put side is underpriced in the window, but the call side is overpriced by about as much and the
+straddle nets zero. A long put alone would only break even after the spread. Refuted: the window is worth skipping,
+not worth buying. Monthly wheel losses for reference: 14 of 81 months (17%), mean losing month -2.5%, worst -5.0%.
+Short straddle at bid (same trades): window +0.01% per trade (t 0.14), 2023+ -0.04% (t -0.47); other weeks +0.09%
+(t 1.7), 2023+ -0.02%. Worst single week -7.3% of spot in the window, 5th percentile -3.2%. Selling both sides in the
+window has no edge either and adds gap risk on both sides. Refuted.
+Sell the call at bid + buy the put at ask (risk reversal, a synthetic short QQQ) to exploit the "cheap put / rich call":
+window -0.22% per trade (t -1.6), 2023+ +0.02% (t 0.13); other weeks -0.42% (t -4.6). The put-vs-call gap is not a
+mispricing (put-call parity holds); it is only QQQ's drift: mean 7-day return in the window +0.24% (2023+ +0.05%) vs
++0.43% (2023+ +0.67%) in other weeks. A weaker drift in report weeks is a short-put reason to skip, not a short trade.
+Refuted.
+
+### 2026-12-14: our price-only techniques on futures and bonds (`engine/experiments/futures_bonds.py`)
+Futures proxied by their ETFs (Yahoo `=F` series are unadjusted front months: every roll is a fake return), excess
+return = ETF minus T-bill, Sharpe on excess returns (a long/cash switch parked in T-bills otherwise looks better: the
+first run, on total-return Sharpe, showed a false +0.2..0.3 trend edge on bonds). Universe 2002+: bonds SHY IEI IEF TLT
+TIP LQD HYG EMB, commodities GLD SLV USO UNG DBA DBB DBC, FX UUP FXE FXY. Walk-forward split 2016.
+- A trend 4-way (TSMOM/SMA/Donchian/MACD, best parameter pre-2016, scored 2016+), timed minus buy-hold Sharpe: bonds
+  -0.01..+0.07, and -0.07..-0.25 without 2022 (the whole bond "edge" is the 2022 rate shock); commodities -0.07..-0.11;
+  FX +0.07..+0.18 (+0.01..+0.10 without 2022). Max DD about halved everywhere (bonds -10..-14% vs -23%), as on equities.
+- A+ Heikin Ashi (`indicators.weighted_ha` > 0, daily n 1/3/5/10/20, weekly `weekly_ha` n 1/2/4/8), same walk-forward:
+  timed minus buy-hold Sharpe 2016+ bonds -0.03 (-0.21 without 2022), commodities -0.11, FX -0.00 (-0.11); grid
+  median -0.19 / -0.06 / -0.21. Chosen parameter unstable (d1..w8 across assets). Worst of the 5 trend rules on bonds
+  and FX. Refuted.
+- B multi-asset TSMOM book (sign of 252d return, 10% vol per asset): excess Sharpe 0.24 all (0.34 pre / 0.10 post),
+  long-only 0.29, risk-parity buy-hold 0.19, 60/40 0.61. Corr to SPY -0.15, +4.5% in 2008, +12% in 2022, but 50% SPY +
+  50% TSMOM = Sharpe 0.59, DD -29% vs 60/40 0.61 / -31%. Only the commodity sleeve earned (0.71 pre, 0.18 post).
+- C cross-sectional 12-1m momentum, top 3 monthly, inverse-vol: all 0.28 pre / 0.56 post vs equal-weight 0.21 / 0.17;
+  bonds 0.38 / 0.08 vs 0.53 / -0.01 (worse pre); commodities 0.02 / 0.61 vs -0.01 / 0.53. CAGR 4.8%, DD -25%. Only the
+  mixed universe holds up out of sample and its absolute Sharpe is half the 60/40.
+- D seasonality: 14 of 216 month cells |t| > 2 (chance ~10), first/second half correlation 0.16. Turn-of-month: only
+  EMB t 2.3 (1 of 18). No edge.
+- E RSI(10) < 30 / > 70, 21d forward excess return vs all days, one signal per 21 sessions: no |t| > 2 in 36 cells
+  (largest LQD < 30 t -1.7). No edge.
+- F DD score long/cash (flagship isortino vs SPY, and own dd_stock): Sharpe post-2016 bonds -0.19 / -0.23 vs -0.02
+  buy-hold, commodities 0.17 / 0.17 vs 0.28, FX -0.33 / -0.42 vs -0.23. Lower DD, lower Sharpe. No edge.
+- G flagship-style rotation (top 3 by DD score, green only else T-bills, equal weight, optional RSI(14) > 70 skip),
+  excess Sharpe pre / post-2016: isortino month-end 0.37 / 0.19 (RSI skip 0.51 / 0.19, DD -28..-32%), weekly 0.27 /
+  -0.16 (DD -51%); own dd_stock month-end 0.32 / 0.07, weekly 0.42 / -0.12. Equal-weight inverse-vol 0.21 / 0.17 (DD
+  -16%), XS momentum top 3 0.28 / 0.55. Month-end isortino ties equal weight out of sample with twice the DD; weekly
+  loses. The RSI skip helps before 2016 only. Refuted.
+- Options: GLD wheel already done (below buy-hold, above). TLT/bond ETF chains not fetched (Theta terminal down). Real
+  futures options: no data.
+Verdict: no technique beats buy-hold or 60/40 on futures and bonds once Sharpe is measured on excess returns. Trend's
+only gain is DD control (as on equities); the TSMOM book is a crisis hedge with near-zero Sharpe since 2016. Nothing
+for the flagship.
+### 2026-12-14: QQQ 0.20-delta 7-day put sold after a down day (`engine/reports/put_after_down.py`)
+Every session 2020-03 on, put sold at the close at bid, edge = bid - payoff at expiry, % strike, by that day's QQQ move:
+day < -1%: premium 0.54, edge +0.29 (n 331; 2023+ +0.21, n 162); -1..0%: +0.11; 0..+1%: +0.11; > +1%: +0.14
+(2023+ +0.08 / +0.12 / +0.14). Expiry ITM rate about the same (13-18%) in every bucket: the gain is the richer premium
+(IV jumps on down days), not fewer losses. Trades overlap (daily sales, 7-day hold), so the printed t values (2.7-5.8)
+overstate significance by about 2x. Not tested: whether waiting for a down day to open a new put beats selling every
+time the wheel is flat (cash days cost the premium).
+
+### 2026-12-14: put delta moved by market state (`engine/experiments/wheel_delta_cond.py`)
+Final wheel (rerun today: 31.31 / 1.83 / -9.56; IS <= 2023 33.20 / 1.91; OOS 2024+ 29.66 / 1.76), put delta 0.20 except
+when a condition holds at the close, then 0.10, 0.30 or 0.40. Conditions: day < -1% / -2%, 5-day < -3% / -5%, 10-day < -5%,
+off the all-time high > 5% / 10% / 20%, within 2% of the high. Best rows (all | OOS):
+- day < -1% -> 0.30: 32.28 / 1.81 / -10.11 | 30.12 / 1.74 (+1 CAGR, lower Sharpe, deeper DD)
+- off ATH > 20% -> 0.40: 32.38 / 1.71 / -10.72 | 29.85 / 1.76
+- within 2% of the high -> 0.10: 30.15 / 1.84 / -8.79 | 29.06 / 1.82 (DD -0.8 for -1.2 CAGR)
+- day < -2% -> 0.10 or 0.30: within 0.2 of the final wheel
+Everything else loses: 5-/10-day drops and off-ATH > 5-10% cost 2-14 CAGR at 0.10 or 3-7 DD points at 0.30-0.40.
+The richer down-day premium (put_after_down.py) does not survive in the wheel (likely cause, not measured: a 0.30 put sold
+after a drop gets assigned more in the follow-through). Refuted: no state-based put delta beats the fixed 0.20 on Sharpe; together
+with the RSI, IV rank, IV/RV and regime tests, the put delta stays fixed.
+
+### 2026-12-14: put expiry grid, 3 DTE included (`engine/experiments/wheel_dte.py`, `wheel_dte_put.py`, `wheel_dte_starts.py`)
+Final wheel with other expiries (all | IS <= 2023 | OOS 2024+, CAGR / Sharpe / max DD):
+- puts and calls both moved: 2 DTE 21.80 / 1.14 / -21.94; 3 DTE 19.36 / 1.04 / -17.42; 4 DTE 25.40 / 1.31 / -15.22;
+  5 DTE 16.87 / 1.00; 7 DTE (final) 31.27 / 1.83 / -10.57; 10 DTE 14.32 / 1.09; 14 DTE 20.39 / 1.24.
+  3 DTE with 0.15 / 0.25 delta, 3 DTE only after a -1% day / near the high / > 10% off the high, and shorter skip
+  windows (3 DTE with 5 days, 5 DTE with 7 days): all 16-28 CAGR with Sharpe 0.9-1.6. Refuted.
+- puts moved, calls kept at 7: 3d 21.52, 5d 17.84, 6d 21.41, 7d 31.27, 8d 13.32, 9d 10.77, 10d 15.61, 14d 15.89 (OOS
+  2024+: 20.5 / 23.0 / 18.8 / 29.6 / 17.5 / 12.6 / 21.7 / 12.4).
+- restarted from 10 start dates 2020-03..2024-09: 7 DTE beats 5/6/8/9 DTE by about 7-15 CAGR from every start.
+Warning, not a result: 7 DTE is a sharp, isolated peak. Neighbouring expiries trade puts with nearly the same premium
+(0.39% / 0.43% / 0.46% of strike for 6 / 7 / 8 DTE, 70-80% of sales at the target DTE) yet earn 10-18 points less.
+No bug found in pick/expiry handling. With only about 15 assignments in 6.8 years, which rallies are held in shares
+decides the result, and paths from different start dates converge after the first assignment, so the start-date
+test is not independent. Treat 31% as the lucky end: the neighbours (13-25%, median about 17%) are a more honest
+expectation for the wheel; it still beats QQQ on drawdown in most rows.
+
+### 2026-12-14: tranches with mixed put expiries or deltas (`engine/experiments/wheel_mix.py`)
+3 equal tranches, calls 7 DTE, summed. $10M (rounding-free) | $208,623 (1 contract per ~$69.5k tranche), all years:
+- single 7 DTE 0.20: 32.39 / 1.82 / -11.07 | 31.27 / 1.83 / -10.57
+- DTE 6/7/8: 24.25 / 1.61 / -12.56 | 21.30 / 1.66 / -10.94; 5/7/9: 22.48 / 1.52 | 19.55 / 1.57; 4/7/10: 24.69 / 1.60 | 21.63 / 1.64
+- DTE 7/14/21: 23.46 / 1.66 / -9.66 | 20.29 / 1.72 / -7.97 (OOS 2024+ Sharpe 1.86 | 1.99, lowest DD)
+- delta 0.15/0.20/0.25: 26.77 / 1.72 / -13.87 | 22.98 / 1.75 / -12.45; 0.10/0.20/0.30: 25.62 / 1.67 | 21.96 / 1.69
+- DTE 6/7/8 x delta 0.25/0.20/0.15: 23.72 / 1.63 | 20.80 / 1.71 / -10.23
+A mix is the average of its tranches: no diversification gain on CAGR or Sharpe, only less reliance on the single
+7-DTE path, at the cost of 8-11 CAGR if that path is real. At $208,623 contract rounding (1 contract of ~$61k per
+$69.5k tranche) costs another 1-4 points. Refuted as an improvement; kept as the honest range (about 20-27%).
+
+### 2026-12-14: put sale weekday and expiry-weekday spreads (`engine/experiments/wheel_weekday.py`)
+New puts only on one weekday (7 DTE, so they expire on that weekday), all | OOS 2024+: any day (final) 31.27 / 1.83 /
+-10.57 | 29.64; Mon 21.49 / 1.37 | 25.20; Tue 11.40 / 0.81 | 9.23; Wed 18.35 / 1.20 | 16.56; Thu 12.62 / 0.95 | 8.65;
+Fri 20.28 / 1.30 / -17.03 | 13.45. Every fixed weekday loses: after an assignment, call-away or roll the money waits in
+cash until that weekday. (Tue/Thu had no expiries before late 2022, so their pre-2023 runs use 6/8-day puts.) The
+final wheel's cycle lands on Friday expiries for about half its puts anyway (76 of 160).
+0.20-delta put 6-8 days out, 2023+, spread by expiry weekday (median % of mid / mean cents / median volume): Fri 2.11 /
+8.3 / 1811; Mon 2.27 / 10.5 / 442; Tue 2.43 / 11.2 / 298; Wed 2.57 / 13.0 / 338; Thu 2.51 / 10.3 / 331. The regular
+Friday weekly is the most liquid (4x the volume, ~0.3-0.5 pt tighter): prefer it when it is within a day of 7 DTE,
+but do not wait days for it. Already close to the live tie rule (tighter spread wins between equally near expiries).
+
+### 2026-12-14: does a QQQ drop predict the next week? (`engine/reports/qqq_after_drop.py`)
+QQQ adjusted closes 2016-12..2026-12 (2504 days), forward 5-session return after a state at the close vs all days
+(+0.38% mean, 11.0% of weeks down > 3%, 17.3% touch -3% at some close):
+- after drops the mean next week is higher, not lower: day < -1% +0.60, day < -2% +0.75, 5d < -5% +1.39, 10d < -10%
+  +3.11, RSI < 30 +3.70 (t +2.7, n 31, never down > 3%). Only RSI < 30 is significant; the rest |t| <= 1.2.
+- what changes is the spread of outcomes: weeks down > 3% rise to 14-17% after a down day, 19% when > 10-20% off the
+  high, 23% below the 200d SMA (stdev 4.4 vs 2.9); near the high / RSI > 70: 6-7%, stdev 2.1.
+So drops predict more volatility, not more decline. The put premium already rises with that volatility (put_after_down.py:
+0.54% vs 0.35-0.45% of strike after a > 1% drop), which is why no drop-based delta or skip rule beat the fixed wheel.
+Short-term continuation (momentum) does not show up at a 1-week horizon on QQQ in this sample.
+
+### 2026-12-14: put expiry weekday (`engine/experiments/wheel_expday.py`)
+Sell whenever the wheel would, but only puts expiring on one weekday, nearest 7 days (calls unchanged). All | 2023+ |
+OOS 2024+: any expiry (final) 31.27 / 1.83 | 28.55 / 1.87 | 29.64 / 1.76; Mon 15.68 | 22.06 / 1.59 | 23.71; Tue 10.23 |
+17.19 / 1.26 | 16.30; Wed 9.68 | 12.22 / 1.10 | 9.30; Thu 12.16 | 21.64 / 1.66 | 20.95; Fri 21.64 / 1.37 | 19.04 / 1.41
+| 18.58. (Tue/Thu had no expiries before late 2022; read 2023+.) Every fixed expiry weekday loses 7-16 CAGR in 2023+,
+the Friday weekly included despite its tighter spread. Same pattern as the DTE grid: the exact 7-day cycle wins and
+small changes to it cost a lot, so part of it is path luck. Keep "the expiry nearest 7 days, tighter spread on ties".
+
+### 2026-12-14: put delta or margin only after a down day/week (`engine/experiments/wheel_drop_lev.py`)
+All years cagr / sharpe / max dd. Base 31.31 / 1.83 / -9.56; constant lev 1.25 39.09 / 1.79 / -12.95, lev 1.5 46.99 /
+1.77 / -16.05. Delta after a down day: best day < -1% -> 0.25 32.01 / 1.83 / -9.90 (OOS 2024+ 30.38 vs 29.66), 0.30
+32.28 / 1.81 / -10.11; 0.35 always hurts (DD -15%); 5-day-drop triggers lose (5d < -3% -> 0.25: 28.93 / 1.69). Margin only
+after a down day: day < -1% lev 1.5 34.23 / 1.85 / -11.38, lev 2.0 37.15 / 1.88 / -14.16 (OOS 39.65 / 1.80 vs constant
+1.25 36.64 / 1.71); day < -0.5% lev 2.0 43.59 / 1.58 / -19.16; 5d < -3% lev 1.5 38.13 / 1.69 / -14.66; day < -2% does
+nothing. At matched drawdown constant leverage earns as much or more (interpolating base/1.25: DD -11.4 ~ 35.5%, DD -14.2
+~ 42%, vs 34.2 / 37.2 conditional). Sharpe gains are 0.02-0.05, noise. Conclusion: neither drop-conditioned delta nor
+drop-conditioned margin beats fixed 0.20 / fixed sizing; leverage is a risk dial, not timed (same as margin-timing study).
+
+### 2026-12-14: put on SPY instead of QQQ in some conditions (`engine/experiments/wheel_spy_cond.py`)
+Final QQQ wheel; when flat, the next put goes on SPY on the condition's days (wheel `switch=`). All | IS <=2023 | OOS
+2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 33.20 / 1.91 | 29.66 / 1.76; SPY during the Mag-7 earnings
+skip (instead of cash) 26.89 / 1.55 / -13.37 | OOS 25.58 / 1.53; SPY after a QQQ day < -1% 25.05 / 1.58 / -13.17 | OOS
+25.36; after 5d < -3% 26.52 / 1.67 / -10.60 | OOS 25.55; QQQ > 10% off its high 23.59 / 1.54 / -13.17 | OOS 25.12. Every
+SPY condition loses 4-8 CAGR and Sharpe, in and out of sample; the earnings-skip cash is worth more than SPY premium.
+Consistent with the QQQ-only finding. Stay QQQ only.
+
+### 2026-12-14: dynamic put delta by the trailing 1/2/3/5/10/21-session move (`engine/experiments/wheel_delta_dyn.py`)
+Thresholds are expanding quantiles of past n-day QQQ moves (no look-ahead); continuous rule delta = clip(0.20 - k*z,
+0.10, 0.30), z = n-day move / trailing 1y std. All years cagr / sharpe / max dd (OOS 2024+ in brackets); fixed 0.20 =
+31.31 / 1.83 / -9.56 (29.66 / 1.76).
+- n=1: worst 10% (today < -1.7%) -> 0.30 31.38 / 1.80 / -9.78 (29.05); worst 20% (< -0.9%) -> 0.25 29.33 / 1.70, -> 0.30
+  30.19 / 1.72 (29.53); best 20% -> 0.15 23.11 / 1.68; continuous k 0.03 / 0.05 23.82 / 21.82.
+- n=2: best 20% -> 0.15 31.45 / 1.85 / -9.47 (29.35), the only row above fixed, by 0.14 CAGR; worst-move raises 28.8-28.9
+  (two with DD -15.7); continuous 28.14 / 26.16.
+- n=5: worst 20% -> 0.25 31.20 / 1.80 (29.79); worst 10% / 20% -> 0.30 28.91 / 29.53 with DD -15.8 / -15.4; best 20% ->
+  0.15 29.30 (26.49); continuous 27.18 / 27.23.
+- n=10: worst 10% -> 0.30 29.78 / 1.64 (29.87); best 20% -> 0.15 28.04; continuous 25.23 / 27.00.
+- n=21: worst moves -> 0.25 / 0.30 28.15 / 28.72 (DD -11.8 / -15.1); best 20% -> 0.15 31.26 / 1.82; continuous 27.46 / 24.79.
+Every variant is within noise of fixed 0.20 or worse; no rule wins OOS by more than 0.3 CAGR; the continuous rule always
+loses 3-10 CAGR. The earlier "day < -1% -> 0.30" (32.28) does not survive neighbouring thresholds (< -0.9% top-20%:
+30.19, < -1.7% top-10%: 31.38): an isolated point, not a signal. Keep fixed 0.20.
+
+### 2026-12-14: assignment cycles, calls below cost basis, fill quality (`engine/reports/wheel_assign_cycles.py`)
+Final wheel, 2020-03..2026-12: 16 assignment cycles (put assigned -> shares -> called away), per share P&L = call strike
+- put strike + put premium + call premiums (rolls ignored). 11 win, 5 lose; 6 were called away below the cost basis (one
+still +0.29% thanks to call premium). The losses are small: -1.79% (2025-03), -1.50% (2021-11), -1.06%, -0.93%, -0.45%;
+sum -25.05 $/sh vs +576.57 $/sh of gains; mean cycle +10.11%. Biggest cycles +56% (2020-03), +33% (2025-04), +26%
+(2026-03). The real cost of the covered call is capped upside: at call-away QQQ closed above the strike in every cycle,
+0.66-18.24 $/sh, 147.46 $/sh in total. Refusing calls below basis (hold_under) is far worse: 22.97 / 1.15 / -33.71 vs
+31.31 / 1.83 / -9.56 (OOS 2024+ 29.76 / 1.60 / -16.78 vs 29.66 / 1.76 / -9.56). Fill quality barely matters at QQQ's
+spread: mid 31.47 / 1.84, 25% toward ask 31.37, 10% / 25% below bid 31.28 / 31.24.
+
+### 2026-12-14: put delta by volatility state, call delta by drops (`engine/experiments/wheel_vol_delta.py`)
+Top / bottom 20% by expanding past quantiles; all years cagr / sharpe / max dd, OOS 2024+ in brackets; final 31.31 /
+1.83 / -9.56 (29.66 / 1.76).
+- QQQ 20d realized vol: top 20% -> 0.15 23.04 / 1.70 (29.57); -> 0.25 30.27 / 1.73 / -11.65; bottom 20% -> 0.15 31.26 /
+  1.83; -> 0.25 31.35 / 1.83 / -9.49 (29.78).
+- VIX / realized vol (variance premium): top 20% -> 0.15 27.19 / 1.65 (20.48); -> 0.25 31.35 / 1.83 / -9.42 (29.72);
+  bottom 20% -> 0.15 29.08; -> 0.25 30.25 / 1.74 / -12.06.
+- VVIX: top 20% -> 0.15 20.85 / 1.57 (21.22); -> 0.25 31.19 / 1.78 / -11.31 (30.19).
+- Call delta (default 0.50): after day < -1% -> 0.30 27.73 / 1.53 / -14.48, -> 0.70 28.34 / 1.74; 5d < -3% -> 0.70 28.51
+  / 1.74; after up days nothing changes (calls are only sold on down+intra days).
+Best rows gain 0.04-0.5 CAGR, noise; lower delta in high vol always costs a lot. Keep fixed 0.20 / 0.50.
+
+### 2026-12-14: the final wheel on TLT (`engine/experiments/wheel_tlt.py`)
+Same rules on TLT (no earnings skip), 2020-03..2026-12, all | OOS 2024+, cagr / sharpe / max dd: TLT wheel put 0.20 1.46
+/ 0.22 / -15.26 | 2.43 / 0.40; put 0.30 -2.62 / -0.24 / -31.78; TLT buy and hold -8.93 / -0.49 / -55.06; QQQ final
+31.31 / 1.83 / -9.56. Daily-return correlation with the QQQ wheel 0.05. Mixes: 50/50 15.85 / 1.69 / -5.97, 80/20 25.00
+/ 1.83 / -7.96: same Sharpe as QQQ alone, so the TLT sleeve only acts like holding less QQQ wheel (cash would do the
+same). TLT's 2020-23 bond crash makes the sample hostile, but the premium is too thin anyway. No TLT wheel.
+
+### 2026-12-14: synthetic wheel back to 1999, dot-com and 2008 (`engine/experiments/wheel_synth_crash.py`)
+Black-Scholes on total-return QQQ, IV = VXN (VIX-scaled before 2001) x m, simplified rules (7-day 0.20 put on all cash,
+0.50 call every week or only on down days, no rolls / earnings skip). To match the real final wheel's 31.31% on
+2020-03..2026, m must be 1.37 (calls weekly) / 1.42 (calls on down days): the simplified sim earns far less than the real
+wheel at fair BS prices, so applying m to the dot-com era (VXN 50-90%) inflates premiums; the CAGRs below are optimistic,
+the drawdowns are the useful part. cagr / sharpe / max dd, wheel | QQQ:
+- calls weekly, m 1.366: 1999-2026 26.44 / 1.78 / -43.81 | 10.16 / 0.49 / -82.96; dot-com 2000-03..2002-10 23.05 / 0.87 /
+  -41.19 | -49.07; 2000-03..2006 29.15 / 1.49 / -41.19; GFC 2007-10..2009-03 16.33 / 0.80 / -17.08 | -42.72; 2003-2019
+  25.34 / 2.41 / -16.76; 2022 29.48 / 1.80 / -5.87 | -33.54.
+- calls on down days, m 1.422: 1999-2026 30.63 / 2.21 / -35.62; dot-com 44.19 / 1.39 / -35.68; 2007-10..2012 37.19 /
+  2.63 / -18.35; 2003-2019 27.79 / 2.90 / -18.35; 2022 24.69 / 1.88 / -7.76.
+- fair prices, calls weekly: m 1.0 1999-2026 7.92 / 0.58 / -59.91; m 0.8 -2.19 / -0.06 / -73.04.
+Read: a dot-com-style multi-year crash takes the cash-secured wheel to roughly -35% to -45% even with rich premium (vs
+-9.6% in 2020-26), and to -60% if premium is only fair; 2008 costs about -17%. The 2020-26 drawdown understates the
+tail. No margin: a deeper drawdown is a loss, not a wipe-out.
+
+### 2026-12-14: Canadian account and tax notes (web research, not tax advice)
+IBKR Canada's TFSA page lists covered calls, long options and protective puts, not short puts; an old IBKR rep forum reply
+said cash-secured puts are fine. Ask IBKR before using a registered account. Taxable account: CRA presumes naked option
+writing is income (100% inclusion) but accepts capital treatment (50%) if reported that way consistently. Expired put
+premium is a capital gain in the year written; an assigned put's premium lowers the shares' ACB (reverses the earlier
+gain). Rough after-tax at a ~53% top Ontario rate, gains taxed yearly: ~23% (capital) or ~15% (income) from 31%.
+Sources: interactivebrokers.ca TFSA page, wealthsimple.com options tax guide, activeacb.ca.
+
+### 2026-12-14: also selling covered calls on up days (`engine/experiments/wheel_call_updays.py`)
+down+intra (close < EMA50, short-term Sortino < 0, close < open) is true on 9% of days. Adding calls on other days, all |
+OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + any up day at 0.50 / 0.30 / 0.20 delta
+15.71 / 1.37, 15.90 / 1.23, 16.45 / 1.20; + up day > 1% at 0.50 / 0.30 / 0.20 16.39 / 1.47 / -9.02 (18.27), 19.75 / 1.53
+(22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
+call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
+
+### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
+Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
+- New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
+  0.96 / -13.95; up 0.25-1% 8.40 / 0.81; up > 1% 15.90 / 1.25; any up day 18.31 / 1.20; any down day 24.46 / 1.34.
+- New puts on every day except: flat 28.69 / 1.69 / -15.10 | 26.05 / 1.56; down > 1% 28.72 / 1.60; up > 1% 27.59 / 1.49 |
+  29.51 / 1.78.
+Every restriction loses: a skipped day is a week of no premium, and no bucket is better enough to pay for that. Flat days
+are not worse than others (excluding them costs 2.6 CAGR).
+- Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
+  / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
+  hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.

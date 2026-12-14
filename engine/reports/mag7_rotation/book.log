@@ -1,0 +1,47 @@
+                                                cagr  sharpe  max_dd  cagr 2020-22  cagr 2023+  assigned  called away  sold  invested
+Mag 7: 1 slots; put 0.25d 7DTE; next           0.368   1.045  -0.450         0.122       0.579      11.0          5.0   5.0     0.770
+Mag 7: 1 slots; put 0.25d 7DTE; same close     0.192   0.657  -0.595        -0.106       0.475      12.0          4.0   7.0     0.722
+Mag 7: 1 slots; put 0.4d volDTE; next          0.310   1.124  -0.404         0.060       0.519      14.0          6.0   8.0     0.754
+Mag 7: 1 slots; put 0.4d volDTE; same close    0.286   0.889  -0.591        -0.025       0.579      12.0          5.0   6.0     0.759
+Mag 7: 3 slots; put 0.25d 7DTE; next           0.155   0.787  -0.444        -0.082       0.362      25.0          7.0  16.0     0.564
+Mag 7: 3 slots; put 0.25d 7DTE; same close     0.090   0.494  -0.498        -0.126       0.276      26.0          9.0  15.0     0.554
+Mag 7: 3 slots; put 0.4d volDTE; next          0.166   0.843  -0.324         0.006       0.299      19.0         10.0   7.0     0.624
+Mag 7: 3 slots; put 0.4d volDTE; same close    0.132   0.655  -0.501        -0.065       0.298      25.0         12.0  10.0     0.620
+Mag 7: 5 slots; put 0.25d 7DTE; next           0.088   0.609  -0.377        -0.095       0.246      32.0          8.0  21.0     0.394
+Mag 7: 5 slots; put 0.25d 7DTE; same close     0.114   0.713  -0.372        -0.105       0.307      35.0         12.0  22.0     0.405
+Mag 7: 5 slots; put 0.4d volDTE; next          0.102   0.627  -0.375        -0.087       0.265      33.0         11.0  19.0     0.491
+Mag 7: 5 slots; put 0.4d volDTE; same close    0.139   0.836  -0.329        -0.034       0.283      34.0         15.0  15.0     0.491
+others: 1 slots; put 0.25d 7DTE; next          0.462   1.145  -0.341         0.264       0.622      19.0          4.0  14.0     0.942
+others: 1 slots; put 0.25d 7DTE; same close    0.066   0.362  -0.595         0.215      -0.033      12.0          3.0   8.0     0.931
+others: 1 slots; put 0.4d volDTE; next         0.420   1.200  -0.384         0.229       0.573      15.0          5.0   9.0     0.908
+others: 1 slots; put 0.4d volDTE; same close   0.235   0.899  -0.307         0.242       0.226      11.0          4.0   6.0     0.932
+others: 3 slots; put 0.25d 7DTE; next          0.405   1.670  -0.250         0.318       0.472      47.0         10.0  34.0     0.876
+others: 3 slots; put 0.25d 7DTE; same close    0.299   1.266  -0.221         0.211       0.367      42.0          7.0  33.0     0.875
+others: 3 slots; put 0.4d volDTE; next         0.315   1.239  -0.281         0.213       0.394      44.0          8.0  33.0     0.865
+others: 3 slots; put 0.4d volDTE; same close   0.282   1.257  -0.237         0.199       0.343      34.0          9.0  22.0     0.901
+others: 5 slots; put 0.25d 7DTE; next          0.249   1.403  -0.206         0.209       0.279      65.0         12.0  48.0     0.822
+others: 5 slots; put 0.25d 7DTE; same close    0.266   1.478  -0.174         0.229       0.292      61.0         10.0  47.0     0.831
+others: 5 slots; put 0.4d volDTE; next         0.306   1.546  -0.213         0.242       0.354      68.0         14.0  49.0     0.850
+others: 5 slots; put 0.4d volDTE; same close   0.211   1.238  -0.190         0.190       0.226      60.0         11.0  44.0     0.850
+others: 10 slots; put 0.25d 7DTE; next         0.183   1.395  -0.181         0.154       0.203      90.0         18.0  66.0     0.669
+others: 10 slots; put 0.25d 7DTE; same close   0.180   1.522  -0.157         0.125       0.222     104.0         18.0  78.0     0.619
+others: 10 slots; put 0.4d volDTE; next        0.182   1.297  -0.192         0.145       0.209     110.0         22.0  78.0     0.719
+others: 10 slots; put 0.4d volDTE; same close  0.200   1.480  -0.203         0.134       0.249     102.0         20.0  72.0     0.737
+all 26: 1 slots; put 0.25d 7DTE; next          0.345   0.950  -0.448         0.053       0.599      19.0          5.0  13.0     0.900
+all 26: 1 slots; put 0.25d 7DTE; same close    0.077   0.395  -0.598         0.259      -0.040      13.0          4.0   8.0     0.944
+all 26: 1 slots; put 0.4d volDTE; next         0.273   0.918  -0.384         0.199       0.341      14.0          5.0   8.0     0.923
+all 26: 1 slots; put 0.4d volDTE; same close   0.443   1.354  -0.348         0.386       0.483      14.0          6.0   7.0     0.937
+all 26: 3 slots; put 0.25d 7DTE; next          0.376   1.361  -0.289         0.234       0.490      46.0         13.0  30.0     0.902
+all 26: 3 slots; put 0.25d 7DTE; same close    0.122   0.644  -0.375         0.087       0.149      37.0          9.0  25.0     0.850
+all 26: 3 slots; put 0.4d volDTE; next         0.380   1.420  -0.317         0.331       0.421      42.0         12.0  27.0     0.911
+all 26: 3 slots; put 0.4d volDTE; same close   0.297   1.215  -0.249         0.292       0.298      39.0         10.0  27.0     0.906
+all 26: 5 slots; put 0.25d 7DTE; next          0.300   1.427  -0.236         0.176       0.401      70.0         16.0  49.0     0.858
+all 26: 5 slots; put 0.25d 7DTE; same close    0.174   0.880  -0.363         0.111       0.224      57.0         15.0  38.0     0.850
+all 26: 5 slots; put 0.4d volDTE; next         0.283   1.403  -0.235         0.276       0.288      66.0         16.0  45.0     0.869
+all 26: 5 slots; put 0.4d volDTE; same close   0.254   1.210  -0.254         0.174       0.312      59.0         15.0  40.0     0.863
+all 26: 10 slots; put 0.25d 7DTE; next         0.207   1.384  -0.199         0.132       0.265     108.0         26.0  73.0     0.731
+all 26: 10 slots; put 0.25d 7DTE; same close   0.197   1.372  -0.223         0.074       0.296     115.0         25.0  82.0     0.706
+all 26: 10 slots; put 0.4d volDTE; next        0.223   1.345  -0.215         0.136       0.291     110.0         29.0  71.0     0.774
+all 26: 10 slots; put 0.4d volDTE; same close  0.201   1.340  -0.245         0.121       0.266     109.0         26.0  73.0     0.801
+ Container deck-rotation-5df245-backend-run-ee3482d62bfd Creating 
+ Container deck-rotation-5df245-backend-run-ee3482d62bfd Created

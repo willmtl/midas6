@@ -1,0 +1,35 @@
+XSP sessions with quotes: 1774 of 1706
+box samples 292: mid 0.0582, at the ask -0.8336, DTB3 0.0297, DFF 0.0295, median box mid - DTB3 0.0040
+mean DFF - DTB3 since 2020-03: -0.0001
+                                                   cagr  sharpe  max_dd  c2020_22  c2023
+final wheel                                       31.31    1.83   -9.56     35.20  28.53
+sleeve: QQQ spread 5% intrinsic marks            -37.05    0.32  -99.00    -68.77   4.57
+wheel + QQQ spread 5% intrinsic marks             29.38    1.45  -23.18     30.05  28.87
+sleeve: QQQ spread 5% quote marks                -36.33    0.18 -188.65    -67.92   4.57
+wheel + QQQ spread 5% quote marks                 29.55    1.30  -23.39     30.44  28.87
+sleeve: QQQ spread 10% intrinsic marks            34.52    0.64  -76.36     -5.26  73.28
+wheel + QQQ spread 10% intrinsic marks            32.08    1.63  -16.34     32.16  31.97
+sleeve: QQQ spread 10% quote marks                35.59   -0.51 -196.66     -4.83  75.33
+wheel + QQQ spread 10% quote marks                32.20    1.44  -24.09     32.36  32.04
+sleeve: SPY spread 5% intrinsic marks              7.34    0.70  -96.53    -45.23  74.58
+wheel + SPY spread 5% intrinsic marks             29.99    1.51  -21.88     30.43  29.64
+sleeve: SPY spread 5% quote marks                  8.39    0.72  -96.61    -44.95  77.32
+wheel + SPY spread 5% quote marks                 30.13    1.47  -21.48     30.75  29.65
+sleeve: SPY spread 10% intrinsic marks            35.92    0.86  -59.33     14.22  54.09
+wheel + SPY spread 10% intrinsic marks            32.26    1.74  -15.63     33.61  31.24
+sleeve: SPY spread 10% quote marks                36.82    0.84  -60.00     14.78  55.47
+wheel + SPY spread 10% quote marks                32.35    1.63  -15.76     33.74  31.33
+sleeve: XSP spread 5% intrinsic marks            -32.35    0.15  -94.26    -61.31   1.37
+wheel + XSP spread 5% intrinsic marks             29.61    1.67  -15.44     30.63  28.84
+sleeve: XSP spread 5% quote marks                -32.35   -0.42 -105.14    -61.31   1.37
+wheel + XSP spread 5% quote marks                 29.61    1.65  -15.44     30.63  28.84
+sleeve: XSP spread 10% intrinsic marks           -22.64    0.03  -86.28    -35.91 -12.17
+wheel + XSP spread 10% intrinsic marks            29.64    1.68  -13.20     31.12  28.53
+sleeve: XSP spread 10% quote marks               -22.64    0.15  -86.45    -35.91 -12.17
+wheel + XSP spread 10% quote marks                29.64    1.67  -12.71     31.12  28.53
+cash at T-bills (backtest)                        31.31    1.83   -9.56     35.20  28.53
+cash at IBKR Pro (DFF - 0.5%, first $10k unpaid)  31.07    1.81  -10.03     34.87  28.35
+cash in SGOV (DTB3 - 0.09%)                       31.28    1.82   -9.63     35.15  28.51
+cash in boxes (DTB3 + median box-mid spread)      31.47    1.84   -9.17     35.41  28.65
+ Container deck-rotation-5df245-backend-run-d237de8a4d19 Creating 
+ Container deck-rotation-5df245-backend-run-d237de8a4d19 Created

@@ -1,0 +1,34 @@
+next 276
+same 555
+next session 276 puts
+ Container deck-rotation-5df245-backend-run-e3a816dd5f5b Creating 
+ Container deck-rotation-5df245-backend-run-e3a816dd5f5b Created 
+Traceback (most recent call last):
+  File "/app/engine/reports/tod.py", line 30, in <module>
+    bp_eq_per_yr=((s[m] - s.eod) * 100 * s.n / s.eq).sum() / 6.8 * 1e4) for m in MARKS}).T.round(3).to_string())
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/ops/common.py", line 140, in new_method
+    return method(self, other)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/arraylike.py", line 235, in __truediv__
+    return self._arith_method(other, operator.truediv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/series.py", line 7388, in _arith_method
+    return base.IndexOpsMixin._arith_method(self, other, op)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/base.py", line 1717, in _arith_method
+    result = ops.arithmetic_op(lvalues, rvalues, op)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/ops/array_ops.py", line 292, in arithmetic_op
+    res_values = _na_arithmetic_op(left, right, op)  # type: ignore[arg-type]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/ops/array_ops.py", line 223, in _na_arithmetic_op
+    result = func(left, right)
+             ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/computation/expressions.py", line 286, in evaluate
+    return _evaluate(op, op_str, left_op, right_op)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/computation/expressions.py", line 85, in _evaluate_standard
+    return op(left_op, right_op)
+           ^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported operand type(s) for /: 'float' and 'method'

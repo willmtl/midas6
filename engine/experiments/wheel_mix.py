@@ -1,53 +1,28 @@
-"""40% CAGR without margin: a cash-secured wheel on TQQQ (QQQ's call signal and earnings skip) at several put deltas,
-and two-account splits QQQ final wheel / TQQQ wheel (never rebalanced, or rebalanced each January). No borrowing: each
-put is secured by its own account's cash. $208,623 start, mid fills, 2020-03 to 2026-12.
-
-  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/wheel_mix.py
-"""
-import dataclasses
-
+"""Split the wheel into 3 equal tranches with different put expiries or deltas (calls 7 DTE), summed. $10M
+(rounding-free) and $208,623 (3 tranches of ~$69.5k: 1 contract each at a ~$610 strike). IS <= 2023, OOS 2024+."""
+import dataclasses, inspect
 import pandas as pd
-
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments import wheel as WH
 from engine.live.tiebreak import spread, tied
 
-CAP = 208623
-
-
-def show(name, e):
-    s = WH.stats(e); y = e.resample("YE").last(); y = y.pct_change().fillna(y.iloc[0] / e.iloc[0] - 1)
-    c21 = (e.iloc[-1] / e[:"2020-12-31"].iloc[-1]) ** (252 / len(e["2021-01-01":])) - 1
-    print(f"{name:34s}", " ".join(f"{k} {v * (1 if k == 'sharpe' else 100):.2f}" for k, v in s.items()),
-          f"cagr 2021+ {c21 * 100:.2f} | years", " ".join(f"{v * 100:.0f}" for v in y), flush=True)
-
-
-def main():
-    bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ", "TQQQ")), "2020-03-02")
-    WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
-    blk = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
-    call = WH.rules(bt, "QQQ")["down+intra"]
-    q = WH.wheel(bt, "QQQ", call, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk, fill=0.5)[0]
-    show("QQQ final", q)
-    best = None
-    for pdl in (0.10, 0.15, 0.20, 0.25):
-        for cd in (0.5, 0.3):
-            e = WH.wheel(bt, "TQQQ", call, True, pd_=pdl, dte=7, exp_same=True, cd=cd, cap=CAP, puts=~blk, fill=0.5)[0]
-            show(f"TQQQ put {pdl} call {cd}", e)
-            if best is None or WH.stats(e)["sharpe"] > WH.stats(best[1])["sharpe"]:
-                best = (f"put {pdl} call {cd}", e)
-    t = best[1].reindex(q.index).ffill()
-    rq, rt = q.pct_change().fillna(0), t.pct_change().fillna(0)
-    for w in (0.2, 0.3, 0.4, 0.5):
-        show(f"{1 - w:.0%} QQQ / {w:.0%} TQQQ {best[0]}", (1 - w) * q / q.iloc[0] * CAP + w * t / t.iloc[0] * CAP)
-        g = []; v = [(1 - w) * CAP, w * CAP]
-        for d in q.index:                                            # rebalance at the first session of each year
-            if g and d.year != prev.year:
-                tot = sum(v); v = [(1 - w) * tot, w * tot]
-            v = [v[0] * (1 + rq[d]), v[1] * (1 + rt[d])]; g.append(sum(v)); prev = d
-        show(f"  rebalanced yearly", pd.Series(g, q.index))
-
-
-if __name__ == "__main__":
-    main()
+A = "croll_to[1] if rt else dte, (dl"
+SRC = inspect.getsource(WH.wheel); assert SRC.count(A) == 1
+exec(SRC.replace(A, "croll_to[1] if rt else (dte if right == 'P' else 7), (dl"), WH.__dict__)   # put DTE only
+bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
+sess = pd.DatetimeIndex(bt.sessions)
+IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+base = dict(calls=WH.rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, puts=~WH.earnings_block(bt.sessions))
+f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(WH.stats(v))
+M = {'single 7 DTE 0.20': [{}],
+     'DTE 6/7/8': [dict(dte=n) for n in (6, 7, 8)], 'DTE 5/7/9': [dict(dte=n) for n in (5, 7, 9)],
+     'DTE 4/7/10': [dict(dte=n) for n in (4, 7, 10)], 'DTE 7/14/21': [dict(dte=n) for n in (7, 14, 21)],
+     'delta 0.15/0.20/0.25': [dict(pd_=x) for x in (.15, .20, .25)], 'delta 0.10/0.20/0.30': [dict(pd_=x) for x in (.10, .20, .30)],
+     'DTE 6/7/8 x delta 0.15/0.20/0.25': [dict(dte=n, pd_=x) for n, x in ((6, .25), (7, .20), (8, .15))]}
+print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd', flush=True)
+for cap in (10_000_000, 208_623):
+    for k, vs in M.items():
+        e = sum(WH.wheel(bt, 'QQQ', **(base | v | dict(cap=cap / len(vs))))[0].reindex(sess).ffill() for v in vs)
+        print(f"${cap:>10,} {k:34s} {f(e)} | {f(e[IS])} | {f(e[OOS])}", flush=True)

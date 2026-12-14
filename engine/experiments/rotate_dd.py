@@ -12,22 +12,28 @@ cfg = Config().stock
 px = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in ETFS + ('SPY',)})
 ret = px.pct_change().fillna(0)
 dd = pd.DataFrame({k: ind.independent(px[k].dropna(), px.SPY, cfg).isortino for k in ETFS}).reindex(px.index)
+X = {k: ind.independent(px[k].dropna(), px.SPY, cfg) for k in ETFS}
+rsi = pd.DataFrame({k: ind.rsi(px[k].dropna(), 14) for k in ETFS}).reindex(px.index)
+up = pd.DataFrame({k: X[k].isortino_rsi > X[k].isortino_rsi_sig for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
+RULES = {'DD': (dd, dd > 0), 'DD, skip RSI>70': (dd, (dd > 0) & (rsi <= 70)),   # (score: higher is better, eligible)
+         'green DD, lowest RSI': (-rsi, dd > 0), 'DD + DD-RSI above signal': (dd, (dd > 0) & up)}
 fri = pd.Series(px.index.dayofweek == 4, px.index)
 row = lambda e: (lambda s: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100,
                                 c20_22=s['cagr 2020-22'] * 100, c23=s['cagr 2023+'] * 100))(stats(e))
 res = {}
-for n in (1, 3):
-    for fb in ('QQQ', 'SPY'):
+for rule, (score, ok) in RULES.items():
+  for n in (1, 3):
+    for fb in ('QQQ',):
         for freq in ('daily', 'weekly'):
-            rank = dd.rank(axis=1, ascending=False)
-            w = ((rank <= n) & (dd > 0)).astype(float) / n                  # green picks, 1/n each
+            rank = score.where(ok).rank(axis=1, ascending=False)
+            w = (rank <= n).astype(float) / n                  # green picks, 1/n each
             w[fb] = w.get(fb, 0) + 1 - w.sum(axis=1)                       # unfilled slots go to the fallback
             if freq == 'weekly':
                 w = w.where(fri).ffill().fillna(0)
             w = w.reindex(columns=px.columns, fill_value=0).shift(2).fillna(0)   # traded at d+1's close
             r = (w * ret).sum(axis=1) - w.diff().abs().sum(axis=1).fillna(0) * 0.0005
             r = r[r.index >= '2020-03-02']
-            res[f'top{n} fallback {fb} {freq}'] = row((1 + r).cumprod()) | dict(
+            res[f'{rule} top{n} {freq}'] = row((1 + r).cumprod()) | dict(
                 trades_yr=w.diff().abs().sum(axis=1)[r.index].gt(0).sum() / len(r) * 252,
                 pct_fallback=(w[fb][r.index] > 0.99).mean() * 100)
 for k in ('QQQ', 'SPY'):

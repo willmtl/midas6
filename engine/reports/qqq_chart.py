@@ -1,0 +1,87 @@
+"""QQQ wheel 'down+intra +roll' (next-session fills): price, every trade with the portfolio value after it and the
+rule that caused it, equity vs buy-hold -> reports/qqq_wheel_chart.json."""
+import dataclasses, json, sys
+BEST = sys.argv[1:] in (["best"], ["calls50"], ["p20"], ["earn"])   # best: weekly, resale at the expiry close, calls allowed under cost
+C50 = sys.argv[1:] in (["calls50"], ["p20"], ["earn"])   # calls50: best with ~50-delta calls
+P20 = sys.argv[1:] in (["p20"], ["earn"])   # p20: calls50 with ~20-delta puts
+EARN = sys.argv[1:] == ["earn"]   # earn: p20, no new put while a mega cap reports within 10 days
+PD = 0.20 if P20 else 0.25
+CD = 0.50 if C50 else 0.20
+DTE = 7 if sys.argv[1:] in (["weekly"], ["best"], ["calls50"], ["p20"], ["earn"]) else 30   # weekly: ~7-day options instead of ~30-day
+from engine import indicators as ind
+from engine.backtest import Backtest
+from engine.config import Config
+from engine.experiments.wheel import wheel, rules, stats, earnings_block
+bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
+t, x, b = bt.t["QQQ"], bt.t["QQQ"].ind, bt.t["QQQ"].bars
+e, log = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, PD, hold_under=not BEST, dte=DTE, exp_same=BEST, cd=CD, puts=~earnings_block(bt.sessions) if EARN else None)
+sess, S, e50 = list(e.index), t.close, ind.ema(x.adj, 50)
+bh = x.adj.reindex(e.index); bh = bh / bh.iloc[0] * e.iloc[0]
+d = lambda v: str(v)[:10]
+rows, short, prev = [], None, None
+for l in log + [(e.index[-1], "end")]:
+    day, kind = l[0], l[1]
+    if short and kind not in ("assigned", "called away", "rolled"):   # nothing happened to it before the next event: it expired
+        ex = max(s for s in sess if s <= short["exp"] and s <= day)
+        rows.append([d(ex), "expired", short["k"], None, None, round(e[ex]),
+                     f"Expiry: QQQ closed {S[ex]:.2f}, {'above' if short['r'] == 'P' else 'below'} the {short['k']:g} strike, so the "
+                     f"{'put' if short['r'] == 'P' else 'call'} expired worthless and the {short['bid']:.2f} premium was kept."])
+        short = None
+    if kind == "end":
+        break
+    if kind.startswith("sold"):
+        r, k, bid, exp = kind[-1], l[2], l[3], l[4]
+        if r == "P":
+            why = ("The put was closed early the session before, so a new one is sold." if prev == "rolled" else
+                   f"No shares and no open option: the rule always sells a ~{PD * 100:.0f}-delta ~{DTE}-day put, all cash as collateral.")
+        else:
+            sd = sess[sess.index(day) - 1]
+            why = (f"Holding shares, call signal on {d(sd)}: QQQ {(x.adj[sd] / e50[sd] - 1) * 100:+.1f}% vs its EMA50 (below), "
+                   f"Sortino {x.isortino[sd]:.2f} (< 0), closed {(x.adj[sd] / b.adj_open[sd] - 1) * 100:+.1f}% vs its open (selling during the day). "
+                   f"Sell a ~{CD * 100:.0f}-delta ~{DTE}-day call on all shares.")
+        rows.append([d(day), kind, k, bid, d(exp), round(e[day]), why + f" Premium {bid:.2f} x 100 per contract."])
+        short = dict(r=r, k=k, bid=bid, exp=exp, spot=S[day])
+    elif kind == "assigned":
+        rows.append([d(day), kind, short["k"], None, None, round(e[day]),
+                     f"Expiry: QQQ closed {S[day]:.2f}, under the {short['k']:g} put strike, so the shares are bought at {short['k']:g} "
+                     f"(net cost {short['k'] - short['bid']:.2f} after the premium). Hold them; calls only on a call signal."]); short = None
+    elif kind == "called away":
+        rows.append([d(day), kind, short["k"], None, None, round(e[day]),
+                     f"Expiry: QQQ closed {S[day]:.2f}, above the {short['k']:g} call strike, so the shares are sold at {short['k']:g}. Back to cash."]); short = None
+    elif kind == "rolled":
+        rows.append([d(day), kind, short["k"], None, None, round(e[day]),
+                     f"QQQ fell to {S[day]:.2f}, under its {short['spot']:.2f} when the put was sold, but the put still costs less than "
+                     f"the {short['bid']:.2f} received: buy it back next session (lock the gain) and sell a new, lower one."]); short = None
+    prev = kind
+r2 = lambda v: None if v != v else round(float(v), 2)
+cv = (S / x.adj).reindex(e.index)   # EMA50 is on adjusted prices: rescale to the raw close plotted
+sig = rules(bt, "QQQ")["down+intra"].reindex(e.index).fillna(False)
+DESC = f"""<p><b>Idea.</b> A wheel on QQQ: sell cash-secured puts until assigned, then hold the shares and sell covered calls only when
+the trend turns down, so the shares keep the upside in rallies and the calls collect premium when QQQ is weak.</p>
+<p><b>When flat (no shares, no option).</b> Sell a ~{PD * 100:.0f}-delta put expiring in ~{DTE} days (the listed expiry closest to {DTE} days,
+delta within {PD - 0.1:.2f}-{PD + 0.1:.2f}), as many contracts as the cash secures. The premium is the bid, after costs.</p>
+{"<p><b>Earnings skip.</b> No new put while AAPL, MSFT, NVDA, AMZN, META or GOOGL reports within the next 10 days (report day or the day after): the cash waits in T-bills, and the next put is sold once the window has passed. Shares already held are not affected.</p>" if EARN else ""}
+<p><b>Early close of a put ("rolled").</b> If QQQ is below its price when the put was sold but the put can be bought back for
+less than the premium received (time decay outran the drop), buy it back at the ask and sell a new put the next session.</p>
+<p><b>Expiry.</b> Settled on the expiry-day close. Put in the money: the shares are bought at the strike (assigned); the cost
+basis is strike minus the premium. Call in the money: the shares are sold at the strike (called away), back to cash.
+Otherwise the option expires worthless and the premium is kept.</p>
+<p><b>While holding shares.</b> Sell a ~{CD * 100:.0f}-delta ~{DTE}-day call on all shares only when all three legs of the call signal hold
+on the previous close (pink shading): QQQ below its 50-day EMA, its rolling Sortino score (our custom indicator: downside-risk
+adjusted return of QQQ net of SPY) under 0, and a red day (close under open).{"" if BEST else """ Never sell a call while the close is under the
+cost basis (\"no calls under cost\"), so an assignment is not locked in at a loss."""} Otherwise just hold the shares (blue band).</p>
+<p><b>Execution.</b> Signals on the close of day D, fills at the close of the next session (D+1) from that day's option quotes{". Exception: when an option expires worthless, the next one is sold at that same expiry-day close (no day lost per cycle)" if BEST else ""}.
+Idle cash earns the T-bill rate. Open options are marked at intrinsic value in the equity curve. Test period 2020-03 to now.</p>
+<p><b>Indicators below the chart.</b> Rolling Sortino with its 0 line, close vs open (%), and the EMA50 overlay on the price.</p>"""
+json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options{", 20-delta puts" if P20 else ""}{", earnings skip" if EARN else ""}{", 50-delta calls" if C50 else ""} (next-session fills{", resale at the expiry close" if BEST else ""}, 2020-03 to now)",
+               note=f"Always a ~{PD * 100:.0f}-delta ~{DTE}-day put when flat{' (none while a mega cap reports within 10 days)' if EARN else ''}. Call (~{CD * 100:.0f} delta, {DTE} days) only when holding shares{"" if BEST else " above their cost"} and the call signal is on: "
+                    "close under EMA50 and Sortino < 0 and close under the open. Shaded in the bottom panels: call signal on.",
+               stats=dict(wheel=stats(e), buyhold=stats(bh)), dates=[d(v) for v in e.index],
+               equity=dict(wheel=[round(float(v)) for v in e], buyhold=[round(float(v)) for v in bh]),
+               names={"QQQ": dict(px=[round(float(S[v]), 2) for v in e.index], trades=rows, shade=[int(v) for v in sig],
+                                  overlay={"EMA50": [r2(v) for v in (e50.reindex(e.index) * cv)]},
+                                  panels=[dict(title="Rolling Sortino (DD score vs SPY): under 0 is one leg of the call signal",
+                                               series={"Sortino": [r2(v) for v in x.isortino.reindex(e.index)]}, lines=[0]),
+                                          dict(title="Close vs open (%): under 0 (red day) is one leg of the call signal",
+                                               series={"close vs open %": [r2(v) for v in ((x.adj / b.adj_open - 1) * 100).reindex(e.index)]}, lines=[0], bars=True)])}),
+          open(f"engine/reports/qqq_wheel{'_earn' if EARN else '_p20' if P20 else '_calls50' if C50 else '_best' if BEST else '_weekly' if DTE == 7 else ''}_chart.json", "w"), default=float)

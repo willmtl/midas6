@@ -1,0 +1,696 @@
+SPY 2020: 1137440 OI rows
+SPY 2021: 1255742 OI rows
+SPY 2022: 1273233 OI rows
+SPY 2023: 1018016 OI rows
+SPY 2024: 1034918 OI rows
+SPY 2025: 1146982 OI rows
+SPY 2026: 1346213 OI rows
+SPY: 1996 bars 2019-01-02..2026-12-09
+IWM 2020: 395658 OI rows
+IWM 2021: 537089 OI rows
+IWM 2022: 708288 OI rows
+IWM 2023: 470300 OI rows
+IWM 2024: 560286 OI rows
+IWM 2025: 628372 OI rows
+IWM 2026: 632327 OI rows
+IWM: 1996 bars 2019-01-02..2026-12-09
+GLD 2020: 346346 OI rows
+GLD 2021: 327550 OI rows
+GLD 2022: 350948 OI rows
+GLD 2023: 355374 OI rows
+GLD 2024: 360584 OI rows
+GLD 2025: 611068 OI rows
+GLD 2026: 866690 OI rows
+GLD: 1996 bars 2019-01-02..2026-12-09
+QQQ 2020: 512787 OI rows
+QQQ 2021: 964122 OI rows
+QQQ 2022: 1052278 OI rows
+QQQ 2023: 891782 OI rows
+QQQ 2024: 977020 OI rows
+QQQ 2025: 995096 OI rows
+QQQ 2026: 1249831 OI rows
+QQQ: 1996 bars 2019-01-02..2026-12-09
+GOOGL 2020: 659648 OI rows
+GOOGL 2021: 756765 OI rows
+GOOGL 2022: 578495 OI rows
+GOOGL 2023: 252984 OI rows
+GOOGL 2024: 196336 OI rows
+GOOGL 2025: 196032 OI rows
+GOOGL 2026: 410984 OI rows
+GOOGL: 1996 bars 2019-01-02..2026-12-09
+MSFT 2020: 151122 OI rows
+MSFT 2021: 202250 OI rows
+MSFT 2022: 215824 OI rows
+MSFT 2023: 241466 OI rows
+MSFT 2024: 275926 OI rows
+MSFT 2025: 300274 OI rows
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/data.py", line 244, in <module>
+    main()
+  File "/app/engine/data.py", line 238, in main
+    n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
+                                                   ^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 205, in open_interest
+    df = _cached(_year_key("open_interest", tk, year), build)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 48, in _cached
+    df = build()
+         ^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in _monthly
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 148, in _theta_call
+    return fn(_theta())
+              ^^^^^^^^
+  File "/app/engine/data.py", line 137, in _theta
+    return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 156, in __init__
+    res = httpx.post(resolved_auth_url, json=auth_request, headers={'TD-TERMINAL-KEY': 'cf58ada4-4175-11f0-860f-1e2e95c79e64'})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_api.py", line 304, in post
+    return request(
+           ^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 111] Connection refused
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/data.py", line 244, in <module>
+    main()
+  File "/app/engine/data.py", line 238, in main
+    n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
+                                                   ^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 205, in open_interest
+    df = _cached(_year_key("open_interest", tk, year), build)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 48, in _cached
+    df = build()
+         ^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in _monthly
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 148, in _theta_call
+    return fn(_theta())
+              ^^^^^^^^
+  File "/app/engine/data.py", line 137, in _theta
+    return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 156, in __init__
+    res = httpx.post(resolved_auth_url, json=auth_request, headers={'TD-TERMINAL-KEY': 'cf58ada4-4175-11f0-860f-1e2e95c79e64'})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_api.py", line 304, in post
+    return request(
+           ^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/usr/local/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 111] Connection refused
+MSFT 2020: 151122 OI rows
+MSFT 2021: 202250 OI rows
+MSFT 2022: 215824 OI rows
+MSFT 2023: 241466 OI rows
+MSFT 2024: 275926 OI rows
+MSFT 2025: 300274 OI rows
+MSFT 2026: 375022 OI rows
+MSFT: 1996 bars 2019-01-02..2026-12-09
+NVDA 2020: 349564 OI rows
+NVDA 2021: 403456 OI rows
+NVDA 2022: 277926 OI rows
+NVDA 2023: 382992 OI rows
+NVDA 2024: 587676 OI rows
+NVDA 2025: 348538 OI rows
+NVDA 2026: 380004 OI rows
+NVDA: 1996 bars 2019-01-02..2026-12-09
+AMZN 2020: 960134 OI rows
+AMZN 2021: 885738 OI rows
+AMZN 2022: 609490 OI rows
+AMZN 2023: 242228 OI rows
+AMZN 2024: 170154 OI rows
+AMZN 2025: 184736 OI rows
+AMZN 2026: 260026 OI rows
+AMZN: 1996 bars 2019-01-02..2026-12-09
+META 2020: 227632 OI rows
+META 2021: 273382 OI rows
+META 2022: 269544 OI rows
+META 2023: 331756 OI rows
+META 2024: 418894 OI rows
+META 2025: 539974 OI rows
+META 2026: 779337 OI rows
+META: 1996 bars 2019-01-02..2026-12-09
+AAPL 2020: 282939 OI rows
+AAPL 2021: 216320 OI rows
+AAPL 2022: 205935 OI rows
+AAPL 2023: 202310 OI rows
+AAPL 2024: 189212 OI rows
+AAPL 2025: 204242 OI rows
+AAPL 2026: 316677 OI rows
+AAPL: 1996 bars 2019-01-02..2026-12-09
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 2263, in option_history_open_interest
+    return self._convert_response_stream(response_stream)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 195, in _convert_response_stream
+    for response in response_stream:
+                    ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/grpc/_channel.py", line 547, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/grpc/_channel.py", line 965, in _next
+    raise self
+grpc._channel._MultiThreadedRendezvous: <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.NOT_FOUND
+	details = "No data found for your request"
+	debug_error_string = "NOT_FOUND:No data found for your request"
+>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/data.py", line 244, in <module>
+    main()
+  File "/app/engine/data.py", line 238, in main
+    n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
+                                                   ^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 205, in open_interest
+    df = _cached(_year_key("open_interest", tk, year), build)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 48, in _cached
+    df = build()
+         ^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in _monthly
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 148, in _theta_call
+    return fn(_theta())
+           ^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in <lambda>
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 2266, in option_history_open_interest
+    raise NoDataFoundError(f"No data found for: option_history_open_interest({ symbol },{ expiration },{ date },{ strike },{ right },{ max_dte },{ strike_range },{ start_date },{ end_date })")
+thetadata.errors.NoDataFoundError: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-01-01,2020-01-31)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 2263, in option_history_open_interest
+    return self._convert_response_stream(response_stream)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 195, in _convert_response_stream
+    for response in response_stream:
+                    ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/grpc/_channel.py", line 547, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/grpc/_channel.py", line 965, in _next
+    raise self
+grpc._channel._MultiThreadedRendezvous: <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.NOT_FOUND
+	details = "No data found for your request"
+	debug_error_string = "NOT_FOUND:No data found for your request"
+>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/data.py", line 244, in <module>
+    main()
+  File "/app/engine/data.py", line 238, in main
+    n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
+                                                   ^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 205, in open_interest
+    df = _cached(_year_key("open_interest", tk, year), build)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 48, in _cached
+    df = build()
+         ^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in _monthly
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 148, in _theta_call
+    return fn(_theta())
+           ^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in <lambda>
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 2266, in option_history_open_interest
+    raise NoDataFoundError(f"No data found for: option_history_open_interest({ symbol },{ expiration },{ date },{ strike },{ right },{ max_dte },{ strike_range },{ start_date },{ end_date })")
+thetadata.errors.NoDataFoundError: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-01-01,2020-01-31)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 2263, in option_history_open_interest
+    return self._convert_response_stream(response_stream)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 195, in _convert_response_stream
+    for response in response_stream:
+                    ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/grpc/_channel.py", line 547, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/grpc/_channel.py", line 965, in _next
+    raise self
+grpc._channel._MultiThreadedRendezvous: <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.NOT_FOUND
+	details = "No data found for your request"
+	debug_error_string = "NOT_FOUND:No data found for your request"
+>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/data.py", line 244, in <module>
+    main()
+  File "/app/engine/data.py", line 238, in main
+    n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
+                                                   ^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 205, in open_interest
+    df = _cached(_year_key("open_interest", tk, year), build)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 48, in _cached
+    df = build()
+         ^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in _monthly
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 148, in _theta_call
+    return fn(_theta())
+           ^^^^^^^^^^^^
+  File "/app/engine/data.py", line 174, in <lambda>
+    df = _theta_call(lambda c: _chain_frame(fetch(c, sym.replace(".", ""), dt.date.fromisoformat(a), dt.date.fromisoformat(b))),
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/data.py", line 202, in <lambda>
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/thetadata/client.py", line 2266, in option_history_open_interest
+    raise NoDataFoundError(f"No data found for: option_history_open_interest({ symbol },{ expiration },{ date },{ strike },{ right },{ max_dte },{ strike_range },{ start_date },{ end_date })")
+thetadata.errors.NoDataFoundError: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-01-01,2020-01-31)
+AMD 2020: 177516 OI rows
+AMD 2021: 221606 OI rows
+AMD 2022: 223536 OI rows
+AMD 2023: 227004 OI rows
+AMD 2024: 215842 OI rows
+AMD 2025: 244262 OI rows
+AMD 2026: 568462 OI rows
+AMD: 1996 bars 2019-01-02..2026-12-09
+AVGO 2020: 238664 OI rows
+AVGO 2021: 277926 OI rows
+AVGO 2022: 283306 OI rows
+AVGO 2023: 345588 OI rows
+AVGO 2024: 412680 OI rows
+AVGO 2025: 259726 OI rows
+AVGO 2026: 395639 OI rows
+AVGO: 1996 bars 2019-01-02..2026-12-09
+MU 2020: 159982 OI rows
+MU 2021: 177786 OI rows
+MU 2022: 160615 OI rows
+MU 2023: 148618 OI rows
+MU 2024: 222294 OI rows
+MU 2025: 233716 OI rows
+MU 2026: 894087 OI rows
+MU: 1996 bars 2019-01-02..2026-12-09
+JPM 2020: 184348 OI rows
+JPM 2021: 149532 OI rows
+JPM 2022: 173070 OI rows
+JPM 2023: 169848 OI rows
+JPM 2024: 159380 OI rows
+JPM 2025: 198930 OI rows
+JPM 2026: 205295 OI rows
+JPM: 1996 bars 2019-01-02..2026-12-09
+GS 2020: 189844 OI rows
+GS 2021: 273976 OI rows
+GS 2022: 232776 OI rows
+GS 2023: 221490 OI rows
+GS 2024: 263854 OI rows
+GS 2025: 395478 OI rows
+GS 2026: 479171 OI rows
+GS: 1996 bars 2019-01-02..2026-12-09
+BAC 2020: 131812 OI rows
+BAC 2021: 123386 OI rows
+BAC 2022: 124060 OI rows
+BAC 2023: 122678 OI rows
+BAC 2024: 118514 OI rows
+BAC 2025: 123108 OI rows
+BAC 2026: 115510 OI rows
+BAC: 1996 bars 2019-01-02..2026-12-09
+BRK.B 2020: 157096 OI rows
+BRK.B 2021: 183338 OI rows
+BRK.B 2022: 200094 OI rows
+BRK.B 2023: 199520 OI rows
+BRK.B 2024: 223574 OI rows
+BRK.B 2025: 260056 OI rows
+BRK.B 2026: 268564 OI rows
+BRK.B: 1996 bars 2019-01-02..2026-12-09
+V 2020: 169037 OI rows
+V 2021: 172928 OI rows
+V 2022: 168724 OI rows
+V 2023: 177782 OI rows
+V 2024: 194176 OI rows
+V 2025: 215158 OI rows
+V 2026: 213783 OI rows
+V: 1996 bars 2019-01-02..2026-12-09
+XLF 2020: 136181 OI rows
+XLF 2021: 134918 OI rows
+XLF 2022: 138216 OI rows
+XLF 2023: 137774 OI rows
+XLF 2024: 142566 OI rows
+XLF 2025: 157008 OI rows
+XLF 2026: 189769 OI rows
+XLF: 1996 bars 2019-01-02..2026-12-09
+XOM 2020: 144362 OI rows
+XOM 2021: 125468 OI rows
+XOM 2022: 166810 OI rows
+XOM 2023: 166510 OI rows
+XOM 2024: 158982 OI rows
+XOM 2025: 155150 OI rows
+XOM 2026: 147516 OI rows
+XOM: 1996 bars 2019-01-02..2026-12-09
+CVX 2020: 176006 OI rows
+CVX 2021: 153040 OI rows
+CVX 2022: 172714 OI rows
+CVX 2023: 146324 OI rows
+CVX 2024: 156050 OI rows
+CVX 2025: 152390 OI rows
+CVX 2026: 137014 OI rows
+CVX: 1996 bars 2019-01-02..2026-12-09
+XLE 2020: 213177 OI rows
+XLE 2021: 172222 OI rows
+XLE 2022: 224954 OI rows
+XLE 2023: 212830 OI rows
+XLE 2024: 197742 OI rows
+XLE 2025: 194948 OI rows
+XLE 2026: 179595 OI rows
+XLE: 1996 bars 2019-01-02..2026-12-09
+UNH 2020: 213258 OI rows
+UNH 2021: 226992 OI rows
+UNH 2022: 218590 OI rows
+UNH 2023: 222162 OI rows
+UNH 2024: 255324 OI rows
+UNH 2025: 283916 OI rows
+UNH 2026: 236658 OI rows
+UNH: 1996 bars 2019-01-02..2026-12-09
+LLY 2020: 162164 OI rows
+LLY 2021: 178280 OI rows
+LLY 2022: 187665 OI rows
+LLY 2023: 251020 OI rows
+LLY 2024: 369436 OI rows
+LLY 2025: 402176 OI rows
+LLY 2026: 430022 OI rows
+LLY: 1996 bars 2019-01-02..2026-12-09
+ABBV 2020: 165876 OI rows
+ABBV 2021: 147230 OI rows
+ABBV 2022: 156518 OI rows
+ABBV 2023: 162926 OI rows
+ABBV 2024: 144728 OI rows
+ABBV 2025: 150292 OI rows
+ABBV 2026: 155796 OI rows
+ABBV: 1996 bars 2019-01-02..2026-12-09
+JNJ 2020: 154406 OI rows
+JNJ 2021: 122298 OI rows
+JNJ 2022: 134358 OI rows
+JNJ 2023: 142818 OI rows
+JNJ 2024: 147350 OI rows
+JNJ 2025: 144598 OI rows
+JNJ 2026: 156783 OI rows
+JNJ: 1996 bars 2019-01-02..2026-12-09
+XLV 2020: 216741 OI rows
+XLV 2021: 190266 OI rows
+XLV 2022: 239758 OI rows
+XLV 2023: 221026 OI rows
+XLV 2024: 224888 OI rows
+XLV 2025: 204978 OI rows
+XLV 2026: 191151 OI rows
+XLV: 1996 bars 2019-01-02..2026-12-09
+WMT 2020: 162076 OI rows
+WMT 2021: 152252 OI rows
+WMT 2022: 170950 OI rows
+WMT 2023: 153546 OI rows
+WMT 2024: 133830 OI rows
+WMT 2025: 149866 OI rows
+WMT 2026: 159581 OI rows
+WMT: 1996 bars 2019-01-02..2026-12-09
+COST 2020: 230664 OI rows
+COST 2021: 254738 OI rows
+COST 2022: 298007 OI rows
+COST 2023: 270340 OI rows
+COST 2024: 391370 OI rows
+COST 2025: 435262 OI rows
+COST 2026: 388927 OI rows
+COST: 1996 bars 2019-01-02..2026-12-09
+KO 2020: 122839 OI rows
+KO 2021: 112044 OI rows
+KO 2022: 112346 OI rows
+KO 2023: 116784 OI rows
+KO 2024: 113994 OI rows
+KO 2025: 116414 OI rows
+KO 2026: 117939 OI rows
+KO: 1997 bars 2019-01-02..2026-12-10
+XLP 2020: 146434 OI rows
+XLP 2021: 142218 OI rows
+XLP 2022: 172398 OI rows
+XLP 2023: 166170 OI rows
+XLP 2024: 158934 OI rows
+XLP 2025: 153702 OI rows
+XLP 2026: 154990 OI rows
+XLP: 1997 bars 2019-01-02..2026-12-10
+CAT 2020: 173300 OI rows
+CAT 2021: 174112 OI rows
+CAT 2022: 165079 OI rows
+CAT 2023: 182248 OI rows
+CAT 2024: 217686 OI rows
+CAT 2025: 256932 OI rows
+CAT 2026: 429574 OI rows
+CAT: 1997 bars 2019-01-02..2026-12-10
+GE 2020: 108652 OI rows
+GE 2021: 126606 OI rows
+GE 2022: 138624 OI rows
+GE 2023: 147854 OI rows
+GE 2024: 149790 OI rows
+GE 2025: 168016 OI rows
+GE 2026: 198648 OI rows
+GE: 1997 bars 2019-01-02..2026-12-10
+XLI 2020: 187854 OI rows
+XLI 2021: 185532 OI rows
+XLI 2022: 212152 OI rows
+XLI 2023: 213036 OI rows
+XLI 2024: 211756 OI rows
+XLI 2025: 216322 OI rows
+XLI 2026: 205862 OI rows
+XLI: 1997 bars 2019-01-02..2026-12-10
+TSLA 2020: 647072 OI rows
+TSLA 2021: 630462 OI rows
+TSLA 2022: 576236 OI rows
+TSLA 2023: 381837 OI rows
+TSLA 2024: 342978 OI rows
+TSLA 2025: 464262 OI rows
+TSLA 2026: 595234 OI rows
+TSLA: 1997 bars 2019-01-02..2026-12-10
+HD 2020: 204056 OI rows
+HD 2021: 224414 OI rows
+HD 2022: 225189 OI rows
+HD 2023: 203470 OI rows
+HD 2024: 228346 OI rows
+HD 2025: 232720 OI rows
+HD 2026: 205808 OI rows
+HD: 1997 bars 2019-01-02..2026-12-10
+  open_interest SNDK 2020-01-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-02-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-03-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-04-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-05-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-06-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-07-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-08-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-09-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-10-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-11-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+  open_interest SNDK 2020-12-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2020-
+SNDK 2020: 0 OI rows
+  open_interest SNDK 2021-01-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-02-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-03-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-04-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-05-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-06-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-07-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-08-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-09-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-10-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-11-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+  open_interest SNDK 2021-12-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2021-
+SNDK 2021: 0 OI rows
+  open_interest SNDK 2022-01-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-02-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-03-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-04-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-05-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-06-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-07-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-08-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-09-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-10-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-11-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+  open_interest SNDK 2022-12-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2022-
+SNDK 2022: 0 OI rows
+  open_interest SNDK 2023-01-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-02-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-03-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-04-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-05-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-06-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-07-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-08-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-09-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-10-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-11-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+  open_interest SNDK 2023-12-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2023-
+SNDK 2023: 0 OI rows
+  open_interest SNDK 2024-01-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-02-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-03-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-04-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-05-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-06-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-07-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-08-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-09-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-10-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-11-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+  open_interest SNDK 2024-12-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2024-
+SNDK 2024: 0 OI rows
+  open_interest SNDK 2025-01-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2025-
+  open_interest SNDK 2025-02-01: No data found for: option_history_open_interest(SNDK,*,None,*,both,60,None,2025-
+SNDK 2025: 78384 OI rows
+SNDK 2026: 816810 OI rows
+SNDK: 452 bars 2025-02-24..2026-12-09

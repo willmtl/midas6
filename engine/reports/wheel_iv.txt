@@ -1,0 +1,17 @@
+IV rank > 0.7 on 24.2%, < 0.3 on 33.2%, IV/RV above its 1y median on 41.8% of sessions
+                                    cagr  sharpe  max_dd  c2020_22  c2023
+final wheel                        31.31    1.83   -9.56     35.20  28.53
+put delta 0.25 when IV rank > 0.7  30.54    1.75  -11.39     34.24  27.88
+put delta 0.3 when IV rank > 0.7   28.30    1.55  -15.19     29.52  27.19
+put delta 0.1 when IV rank < 0.3   29.20    1.76   -9.73     32.98  26.49
+put delta 0.15 when IV rank < 0.3  29.94    1.78   -9.74     34.57  26.66
+put delta 0.30 high / 0.15 low     26.47    1.49  -16.61     28.09  25.08
+lev 1.2 when IV rank > 0.7         33.69    1.79  -11.37     36.61  31.57
+lev 1.5 when IV rank > 0.7         37.43    1.74  -13.91     38.69  36.47
+lev 0.5 when IV rank < 0.3         27.37    1.75   -9.21     31.37  24.52
+no put when IV rank < 0.3          26.26    1.62  -11.07     27.38  25.29
+put delta 0.30 when IV/RV rich     29.09    1.66  -11.78     33.90  25.49
+put delta 0.15 when IV/RV cheap    21.65    1.67   -9.48     15.80  25.85
+lev 1.2 when IV/RV rich            34.10    1.82  -11.17     36.93  32.04
+ Container deck-rotation-5df245-backend-run-4c093d9090d3 Creating 
+ Container deck-rotation-5df245-backend-run-4c093d9090d3 Created

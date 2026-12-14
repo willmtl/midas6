@@ -1,0 +1,34 @@
+old 26: base (current rule); next
+old 26: base (current rule); same
+old 26: strong down (ADX>25, -DI>+DI): no put; next
+old 26: strong down (ADX>25, -DI>+DI): no put; same
+old 26: strong down: 0.25d 30DTE put; next
+old 26: strong down: 0.25d 30DTE put; same
+old 26: strong up (ADX>25, +DI>-DI): 0.50d put; next
+old 26: strong up (ADX>25, +DI>-DI): 0.50d put; same
+old 26: strong up: no calls; next
+old 26: strong up: no calls; same
+old 26: -DI>+DI: calls at RSI>=60; next
+old 26: -DI>+DI: calls at RSI>=60; same
+old 26: ADX<20 (range): 0.40d 7DTE put; next
+old 26: ADX<20 (range): 0.40d 7DTE put; same
+old 26: combo: up 0.50d no calls, strong down no put; next
+old 26: combo: up 0.50d no calls, strong down no put; same
+new 23: base (current rule); next
+new 23: base (current rule); same
+new 23: strong down (ADX>25, -DI>+DI): no put; next
+new 23: strong down (ADX>25, -DI>+DI): no put; same
+new 23: strong down: 0.25d 30DTE put; next
+new 23: strong down: 0.25d 30DTE put; same
+new 23: strong up (ADX>25, +DI>-DI): 0.50d put; next
+new 23: strong up (ADX>25, +DI>-DI): 0.50d put; same
+new 23: strong up: no calls; next
+new 23: strong up: no calls; same
+new 23: -DI>+DI: calls at RSI>=60; next
+new 23: -DI>+DI: calls at RSI>=60; same
+new 23: ADX<20 (range): 0.40d 7DTE put; next
+new 23: ADX<20 (range): 0.40d 7DTE put; same
+new 23: combo: up 0.50d no calls, strong down no put; next
+new 23: combo: up 0.50d no calls, strong down no put; same
+ Container deck-rotation-5df245-backend-run-6c1b0a584fc6 Creating 
+ Container deck-rotation-5df245-backend-run-6c1b0a584fc6 Created
