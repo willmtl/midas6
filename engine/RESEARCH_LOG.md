@@ -2372,3 +2372,26 @@ Flagship vol targeting (6m/12m) and own-DD brake/add: none beat base Sharpe (own
 Best: **half only when SPY < SMA50 but >= SMA200** (pullback in an uptrend; below SMA200 = rebound months, keep full): Sharpe 1.76, DD -18%, +18,890%, 16 months half.
 Grid fast 20–100 × slow 150/200/250: Sharpe 1.60–1.77; slow 200 best, 150/250 ≈ base (1.65–1.70). Half months earn +2.0% vs +5.4% (H1 +5.0%, H2 -0.7%).
 Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-SMA sensitive. Not adopted; offered to user.
+- Longer history (2026-12-13, backend/fetch_monthly_history.py -> .data/monthly_px.json): EODHD monthly bars from 2003 for
+  6,937 scan names (incl. delisted) + ETFs, ~14k API calls. Market cap now uses split-only close (raw close / later splits),
+  not the dividend-adjusted Candle close that pushed old P/E down. ETF returns use total-return adjusted_close.
+  Backtest now covers 2010-04..2026-12 (192 months, was 95). Deployed rule, 6m hold: -0.9%/yr t -0.21 (was +6.3% t 1.12).
+  VALIDATE: placebo p 0.29 (was 0.023), leave-one-out -2.8..+1.9%, factor alpha +4.5% t 1.01 (small +0.25, materials +0.26),
+  25bp costs -1.8%, block bootstrap -8.3..+7.5%, P(<=0) 0.51. 2019-26 alone on the new data +3.7% t 0.60. Grid: 0/54 t>2.
+  New current bottom: REM only (was XRT, WOOD, MSOS).
+  VERDICT: refuted. The 2019-26 result was sample luck plus the price-adjustment bias; it did not show up in 2010-18.
+  Don't trade the sector cheap+bottom rule; keep the scan as a watch list only.
+- Near all-time low (2026-12-13, backend/near_atl_study.py): month-end total-return close within 10% of its running all-time
+  low (no lookahead, >= 36 months history), 2003-2026. SECTOR/theme ETFs (131, cash/bond funds dropped): 339 signal months,
+  108 episodes; next 12m +28.8% mean, +26.2% median, 76% up, +5.3% vs SPY (3m +1.0, 6m +1.1). Mostly 2009/2020 crash rebounds;
+  outside SPY bear markets +25.1%, +5.8% vs SPY. But a monthly book holding near-low ETFs the next month: -8.0%/yr vs the
+  equal-weight group, t -1.09: they keep falling first. Winners EPOL, VNM, JETS, EIDO; losers COPX, AMLP. Closed ETFs are
+  missing (survivorship favors the rebound). COMMODITY ETFs (20): 664 signal months, 12m -1.9% mean, -6.4% median, 36% up,
+  -16.6% vs SPY; book -8.2%/yr. Roll decay (contango) makes UNG, WEAT, CORN, CANE, URA, PPLT keep making new lows.
+  VERDICT: near-ATL is no buy signal. Sectors: weak bounce only after crashes, not significant. Commodity ETFs: avoid.
+- Near-low + our timing (2026-12-13, backend/near_atl_timing.py, daily EODHD 2002-2026, fill next close, 63-session re-entry
+  gap). 12m return minus SPY (t over distinct signal months) / exit on red DD + RSI x down its SMA14 (per trade vs SPY):
+  SECTORS (115 ETFs): near low any day +2.6% t 0.5 / +0.6%; + green DD +5.7% t 0.9 / -0.4%; + RSI x up SMA14 +3.1% t 0.6 /
+  -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
+  WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
+  VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
