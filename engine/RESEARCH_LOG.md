@@ -2170,6 +2170,32 @@ call); risk reversal lev2 15.3 / -30, margin 0.64; collar 4.1 / -2. QQQ base + p
 drops 5-15pt; the edge over QQQ shrinks to Sharpe ~0.75 vs 0.65 for the QQQ-base rows. Synthetic lev2 on T-bills
 (17.7 / -35, margin peak 81% of equity) is the cleanest outperformer; +QQQ with short puts breaches margin.
 
+### 2026-12-13: six ways to find mispriced options (`experiments/mispricing`)
+ThetaData EOD closing bid/ask 2020-01 to 2026-12; sell at bid, buy at ask (mid shown too); % of spot per trade;
+t = mean/std x sqrt(n / overlap). Delta hedges use BS delta at entry IV, daily, no stock costs.
+1. **Volatility risk premium** (SPY/QQQ/IWM, ~30 DTE, one trade at a time to expiry, n 86-88): short ATM straddle
+   +0.19 / +0.60 / +0.25 (t 0.6-1.6); daily delta-hedged +0.05 / -0.02 / +0.30 (IWM t 2.0); short 25d put +0.41 /
+   +0.57 / +0.30 (t 2.1 / 3.0 / 1.2, win 82-89%, worst -9..-12). Once delta-hedged, SPY/QQQ carry no premium: what the
+   short put earns is market beta, which the QQQ wheel already takes.
+2. **Earnings straddle** (52 names, close before the report to the close of the report session, n 1365): move =
+   0.82x straddle; sell +0.32 at mid but the 0.52 round-trip spread makes it -0.14 (t -1.5); buy -0.79. Positive at the
+   bid only in 2020 (+0.14) and 2025 (+0.22). Per name in-sample best sells MU/AMAT/NVDA/AAPL/DIS +0.8..+1.0 and worst
+   META -1.8 / LLY / UNH / PLTR / ORCL, but none of it persists: trailing 4-8-report mean vs next rank IC -0.02; past
+   top quartile +0.03 at the bid (t 0.1). No trade.
+3. **Term structure** (short ~30d / long ~58d ATM calendar, daily, 10 sessions, SPY/QQQ/IWM/GLD, n 5137): +0.04 at mid,
+   -0.21 after spreads (t -9); inverted (front/back IV > 1) no better (-0.24, > 1.1 -0.27 n 53). Sector SPDRs dropped:
+   back-month closing quotes unusable (0% wins). No edge.
+4. **Skew** (delta-hedged short 25d put + long 25d call, ~30 DTE to expiry, skew = (put25 IV - call25 IV) / ATM IV,
+   percentile vs own past 252 sessions): index ETFs all -0.06 (t -1.2); by tercile -0.18 / -0.08 / +0.09 (t 0.8),
+   pct > 0.9 +0.13 (t 0.5, n 487). Monotonic but not significant. Mega 7 negative in every bucket (-0.31 all, t -4.6).
+5. **Box spreads / put-call parity** (every box within +-5% of the forward, 20-60 DTE, every 5th session): XSP
+   (European) 3.2M boxes, 0 arbitrage after the closing spread; mid box rate = T-bill + 30 bp (cost of borrowing via a
+   short box). SPY "arbitrage" in 7.6% of boxes is American early-exercise/dividend value, not free money.
+6. **Macro events** (straddle across CPI / Fed decision, SPY/QQQ/IWM, nearest expiry <= 10 DTE): move = 0.79-0.97x
+   straddle, same as other days; sell at bid -0.07..+0.08 (all |t| < 0.7). Event days are priced like other days.
+Verdict: no new mispricing survives the spread. The only premium left is the short-put/beta one, which the wheel
+already collects. Leads worth more data, none tradable yet: index skew at the top tercile, IWM hedged VRP.
+
 ## Live runner for the final wheel: engine/live/wheel_live.py (2026-12-13)
 
 A standalone script (no engine imports) runs the final QQQ wheel against IB Gateway once a day near the close and drafts the day's orders. It reads the account (USD cash plus SGOV, QQQ shares, short QQQ options), takes three years of adjusted daily bars for QQQ and SPY from IBKR, and recomputes down+intra (adjusted close under EMA50, residual DD score vs SPY below zero, close under open) on the last completed bar, as the backtest signals at the close and fills at the next one. The earnings block comes from the EODHD earnings calendar (AAPL/MSFT/NVDA/AMZN/META/GOOGL reporting within 10 days). Contracts are picked as the backtest's pick(): the expiry closest to 7 days (within 3.5), IBKR model delta nearest 0.20 (put) or 0.50 (call), spread at most 10% of mid + 0.05. Puts are sized on cash // (strike x 100), calls on all shares. +roll buys back a put whose stock closed below its level at the sale while the put's ask is under the premium (avgCost), then sells a new put; a short expiring out of the money today is replaced at once (exp_same). The spot at each put's sale is kept in wheel_state.json in the working folder.
@@ -2341,5 +2367,5 @@ engine/live/state/q935/. The ThetaData session is single-login: another login of
 
 Real quotes settle it: the morning IV is not rich enough. Selling every morning loses 6 CAGR points and 0.43 Sharpe
 (worse than the Black-Scholes x1.0 estimate); the gap >= 1% morning sale is +0.13 CAGR / +0.01 Sharpe at mid and
--0.13 at the far side: noise. Hedges cost 0.4-2 CAGR points and do not cut the drawdown. The gap buyback loses as
+-0.13 at the far side: noise. Hedges cost 0.4-2 CAGR points; the best trims max DD by 0.16 point. The gap buyback loses as
 before. Trade only at the close (15:30-16:00); no pre-market or opening actions in the live script.
