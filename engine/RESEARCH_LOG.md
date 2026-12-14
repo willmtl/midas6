@@ -537,3 +537,24 @@ half size when month-end SPY < SMA50 but >= SMA200; full otherwise (below 200d =
 Rebuilt trace: **+18,890%, CAGR 67.5%, Sharpe 1.76, DD -18.4%, t 5.62** (pre-rule +20,507% / 1.68 / -25%).
 Pre-rule book kept as `CONFIG=flagship_nopull`. Live print + forward ledger now record `exposure`.
 Dec-31 live book: exposure 1.0 (SPY 705 on 2026-12-11 is below SMA200 733, so not a pullback; Oct/Nov books were 0.5).
+
+## 2026-12-14 — Knob sweep on flagship; adopt SI <= 20% + mktcap >= $100M; insider no edge
+One-knob A/Bs via new `KW` env hook (base +18,890% / Sharpe 1.76 / DD -18.4%, halves 1.76 / 1.75):
+| arm | total | Sharpe | DD | halves |
+|---|---|---|---|---|
+| exclude_si_pct 0.15 | +20,270% | 1.79 | -20.5% | 1.92 / 1.65 |
+| exclude_si_pct 0.20 | +25,648% | 1.89 | -18.6% | 1.98 / 1.80 |
+| exclude_si_pct 0.25 | +23,924% | 1.86 | -18.6% | 1.90 / 1.80 |
+| small_min 5e7 / 1e8 / 1.5e8 | +19,772 / +22,248 / +21,252% | 1.78 / 1.80 / 1.78 | -18.4% | ~1.78 both |
+| **SI 0.20 + small_min 1e8 (ADOPTED)** | **+26,994%** | **1.92** | -18.6% | 1.96 / 1.86 |
+| min_price 1 | +15,125% | 1.70 | -18.4% | |
+| top_n 13 | +5,809% | 1.64 | -25.3% | |
+| min_dvol 1e7 | +7,289% | 1.51 | -30.3% | |
+| ban_first_loss | +8,085% | 1.40 | -24.1% | |
+| small_max 1e9 | +5,563% | 1.37 | -30.4% | |
+| pb_ceiling 1.0 | +141% | 0.40 | -76.8% | |
+SI rule swaps 38 picks over 2018-2026: dropped avg -0.3%/mo, replacements +2.6% (drops BBBY 2020-06 +166% and still wins).
+Rebuilt flagship: +26,994%, CAGR 73.5%, Sharpe 1.92, t 6.11, reconciled. Pre-rule = `CONFIG=flagship_nosi`.
+Caveat: names with no SI data pass the filter (stale SI = silent no-op live).
+Insider (SEC Form 345, loaded 13,562 rows 2020-2026Q1 for 254 pick tickers): net-buy picks n=17 +7.8%, net-sell n=141 +6.0%,
+no trades n=192 +5.4%, all +5.7%; flips between halves -> no edge.
