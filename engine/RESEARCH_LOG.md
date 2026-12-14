@@ -2209,3 +2209,59 @@ engine/experiments/wheel_tqqq.py (recheck of the 2026-12-12 TQQQ test on the fin
 | TQQQ buy-hold | 23.62 / 0.66 / -81.75 | | | -79.2 |
 - TQQQ wheel: less return than QQQ, 5x the drawdown (assigned TQQQ falls 3x within a cycle). Its OOS 69% is the 2024-26 bull only (2025 +85%, 2026 +99%).
 - If more return is wanted, leverage the QQQ wheel instead: 1.5x margin = 47.0 / 1.77 / -16.1 beats TQQQ on every column. Margin calls in a fast fall and borrow cost beyond the T-bill rate + 1% not modelled.
+
+### Final wheel on ETFs similar to QQQ (2026-12-14): nothing beats QQQ
+engine/experiments/wheel_etfs.py. Final wheel settings run on each ETF (cagr / sharpe / max dd, 2020-03..2026-12; QQQM from 2021-01). NDX/XND skipped (cash-settled index options).
+- SMH 18.69 / 0.75 / -39.04 (2024+ 26.43); SPY 15.82 / 0.89 / -25.11; SPYG 14.45; VGT 10.90; SCHG 9.44; QQQM 8.24; DIA 8.03; IWF 7.69; IWM 6.96; XLK 3.15 (suspicious, thin chain); IVV / VOO ~3.
+- QQEW, QQQE, MGK, VUG, ONEQ: puts never filled (no usable chain), T-bills only. SOXX failed (ThetaData rate limit).
+- Every 30% ETF / 70% QQQ wheel mix lowers CAGR vs QQQ alone 31.31. QQQ's option liquidity and vol premium are the edge; clones have thin chains.
+
+### Dividend ETFs as a sleeve next to the wheel (2026-12-14): all dilute
+engine/experiments/sleeve_nonqqq.py (SCHD, VYM, DGRO, JEPI added, dividend-adjusted close).
+- SCHD buy-hold 9.92 / 0.60 / -27.96; 20% SCHD + 80% wheel 27.04 / 1.71 vs wheel 31.31 / 1.83. VYM and DGRO similar. JEPI 1.50 Sharpe likely missing distributions.
+
+### Ex-dividend option and stock trades (2026-12-14): small stock run-up, nothing in options
+engine/experiments/dividend_opts.py, 36 payers, 2020-03..2025-12 cached ThetaData chains, control = every 5th session >= 15 sessions from any ex-date, 10 bps a side.
+- Stock run-up (buy E-10, sell day before ex): +0.98% vs control +0.56%, +0.42 pt, t ~2, positive every year. Real but small (~+20 bp per trade after control).
+- Dividend capture (buy before ex, sell on ex + dividend): -0.16% event = -0.16% control. No edge: price drops by the dividend.
+- Calls (30 DTE ATM, ask in / bid out): run-up and ex-day calls are noise; ex-day call mean +2.06%, median -22%, t 0.7.
+
+### Post-earnings drift on 52 cached large caps (2026-12-14): refuted, survivorship
+engine/experiments/pead.py, buy close R+1, excess vs SPY, 10 bps a side. 60d excess: all events +2.04% (t 3.4), gap up > 4% +4.20%, gap down < -4% +3.74%, miss +5.37%.
+- Everything drifts up, including misses and gap downs: today's large-cap list is the survivors, not a drift signal.
+- Gap-up 60d book 38.10 / 1.43 / -30.47 (20% mix 33.03 / 1.86 / -12.74) is that survivorship; 20d books 11.7-20.6 CAGR with -52..-55 dd. Not adopted.
+
+### Final wheel with calendar and RSI(2) rules (2026-12-14): refuted
+engine/experiments/wheel_calendar.py. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| put delta 0.30 in turn of month | 27.90 / 1.58 / -12.53 | 27.81 / 1.56 / -12.53 | 28.80 / 1.65 / -10.93 |
+| put delta 0.10 outside turn of month | 19.58 / 1.57 / -9.13 | 20.56 / 1.91 / -7.00 | 18.99 / 1.33 / -9.13 |
+| puts on 1.5x cash in turn of month | 36.95 / 1.76 / -14.41 | 38.17 / 1.93 / -11.30 | 36.17 / 1.61 / -14.41 |
+| put delta 0.10 May-Oct | 28.62 / 1.74 / -9.33 | 29.69 / 1.78 / -9.33 | 27.96 / 1.73 / -9.11 |
+| put delta 0.30 Nov-Apr | 29.44 / 1.56 / -17.36 | 30.92 / 1.56 / -17.36 | 28.29 / 1.61 / -12.44 |
+| puts on 1.5x cash Nov-Apr | 42.06 / 1.74 / -14.62 | 43.87 / 1.81 / -13.83 | 40.58 / 1.67 / -14.62 |
+| put delta 0.30 when RSI(2) < 10 | 30.26 / 1.77 / -11.13 | 31.95 / 1.82 / -9.14 | 28.83 / 1.73 / -11.13 |
+| put delta 0.10 when RSI(2) > 90 | 32.41 / 1.88 / -9.90 | 34.91 / 2.00 / -8.64 | 30.01 / 1.77 / -9.90 |
+| puts on 1.5x cash when RSI(2) < 10 | 35.48 / 1.75 / -14.40 | 33.67 / 1.93 / -9.11 | 38.69 / 1.65 / -14.40 |
+| calls only when RSI(2) > 50 | 22.31 / 1.16 / -21.03 | 22.81 / 1.15 / -18.84 | 22.39 / 1.21 / -21.03 |
+- RSI(2) > 90 smaller put = same +1 pt in-sample-only pattern as RSI(14) > 70. Seasonal 1.5x (42.06 / 1.74) loses to 1.5x always (46.99 / 1.77).
+
+### Margin financed by SPX box spreads (2026-12-14): negligible
+engine/experiments/wheel_tqqq.py, borrow T-bills + 0.3% instead of + 1%. 1.5x 47.08 / 1.77 / -15.97 (vs 46.99); 2x 62.85 / 1.76 / -21.77 (vs 62.44). The wheel borrows only while assigned.
+
+### Final wheel with VIX / VIX3M term structure (2026-12-14): refuted
+engine/experiments/wheel_vixts.py, FRED VIXCLS / VXVCLS (seeded from engine/.cache/fred_csv; the backend container times out on FRED). Ratio > 1 on 7.2% of days, < 0.85 on 28.1%. Columns all | IS <=2023 | OOS 2024+.
+| change | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| no new put in backwardation (> 1) | 19.20 / 1.50 / -11.62 | 19.89 / 1.70 / -10.60 | 19.01 / 1.35 / -11.62 |
+| put delta 0.10 in backwardation | 24.60 / 1.75 / -9.28 | 21.12 / 1.86 / -9.07 | 30.04 / 1.76 / -9.28 |
+| put delta 0.30 in backwardation | 31.34 / 1.74 / -10.18 | 32.64 / 1.75 / -9.36 | 30.44 / 1.76 / -10.18 |
+| put delta 0.30 in deep contango (< 0.85) | 30.33 / 1.77 / -11.08 | 31.65 / 1.81 / -11.08 | 29.38 / 1.77 / -9.49 |
+| puts on 1.5x cash in deep contango | 33.09 / 1.81 / -13.69 | 35.66 / 1.88 / -13.69 | 30.59 / 1.76 / -10.11 |
+| puts on 1.5x cash unless backwardation | 40.52 / 1.83 / -13.63 | 44.10 / 1.94 / -13.63 | 37.15 / 1.74 / -12.47 |
+| puts on 1.5x cash always (control) | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 |
+- Puts sold in backwardation (stress) earn the most: skipping them costs 12 pt. Keep selling through fear.
+- 1.5x except in backwardation: Sharpe 1.83 = wheel, dd -13.6: a de-risked leverage option, not an edge.
