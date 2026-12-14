@@ -2395,3 +2395,12 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   -0.8%; + green DD + RSI x up (3d, parked one_dip entry) n 40 +4.7% t 0.5 / +1.6% (~20 sessions, 57% hit). Same entry
   WITHOUT the low filter: -1.6% t -1.3. COMMODITIES (20): every variant -17..-21% vs SPY over 12m, t about -8; DD/RSI don't help.
   VERDICT: green DD nudges sector entries up a little, RSI adds nothing, nothing reaches t 1; commodity ETFs near lows stay bad.
+RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
+close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
+universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
+name with candles. Returns demeaned against a daily-rebalanced EW index that runs hot, so an every-10th-day control
+on the same filters is the baseline: control RSI14 bull 1w -0.21 / 1mo -0.91 / 6mo -6.26%, bear -0.16 / -1.40 / -9.70%.
+Minus control (pp): bullish div RSI14 bull -0.11 / -0.07 / -1.05, bear +0.08 / +0.82 / -0.08; bearish div RSI14 bull
++0.08 / +0.04 / +0.88 (stocks do better after it), bear -0.36 / -0.20 / +0.05; RSI10 same picture. Old proxy bulldiv
+(20d low, RSI above 10 days ago) bear 1w +0.66 pp, 1mo +1.04 pp, 6mo -0.31: the only bounce, small and short. RSI
+divergence has no edge as a long, short, or avoid signal in either regime.
