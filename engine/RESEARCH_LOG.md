@@ -3087,3 +3087,23 @@ Base 31.31 / 1.83 / -9.56 (IS 33.20 / 1.91 / -9.11, OOS 29.66 / 1.76 / -9.56). C
 | skew bottom tercile: no put | 23.26 / 1.44 / -17.02 | 20.66 / 1.30 / -17.02 | 27.48 / 1.66 / -11.95 | -4.3 |
 | OPEX 0.10d + skew lev (picked after seeing rows) | 24.21 / 1.78 / -9.80 | 19.57 / 1.91 / -7.26 | 31.33 / 1.82 / -9.80 | +21.3 |
 - The per-trade OPEX-week result does not carry to the wheel: a skipped put is idle cash and delays the cycle. Cutting puts when skew is cheap (45% of days) hurts. None better in both halves; the wheel stays as is.
+
+### When to use margin vs SGOV on the final wheel (2026-12-14): no timing rule beats constant leverage
+engine/experiments/wheel_margin.py. Puts sized on 1.5x cash when a condition holds, 1.0x (rest in T-bills) otherwise, vs constant leverage. all | IS | OOS.
+| rule | all | IS | OOS |
+|---|---|---|---|
+| constant 1.0x | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| constant 1.2x | 37.27 / 1.80 / -12.28 | 39.58 / 1.88 / -11.24 | 35.26 / 1.73 / -12.28 |
+| constant 1.3x | 40.37 / 1.79 / -13.71 | 42.98 / 1.89 / -11.94 | 38.09 / 1.71 / -13.71 |
+| constant 1.4x | 43.32 / 1.78 / -14.83 | 46.29 / 1.88 / -13.05 | 40.67 / 1.69 / -14.83 |
+| constant 1.5x | 46.99 / 1.77 / -16.05 | 50.67 / 1.86 / -13.57 | 43.58 / 1.68 / -16.05 |
+| 1.5x when VIX > 20 | 43.33 / 1.74 / -14.40 | 46.12 / 1.81 / -12.26 | 40.64 / 1.66 / -14.40 |
+| 1.5x when QQQ < 200d SMA | 38.18 / 1.75 / -13.27 | 37.70 / 1.84 / -12.29 | 39.66 / 1.69 / -13.27 |
+| 1.5x after a down week (5d < -2%) | 38.25 / 1.70 / -14.44 | 41.07 / 1.81 / -10.98 | 35.49 / 1.59 / -14.44 |
+| 1.5x when QQQ > 10% off 52w high | 36.99 / 1.75 / -13.26 | 38.42 / 1.87 / -12.26 | 35.94 / 1.64 / -13.26 |
+| 1.5x unless down+intra signal | 45.72 / 1.78 / -15.68 | 48.65 / 1.89 / -11.81 | 43.21 / 1.68 / -15.68 |
+| 1.5x when VIX/VIX3M < 1 | 40.52 / 1.83 / -13.63 | 44.10 / 1.94 / -13.63 | 37.15 / 1.74 / -12.47 |
+| 1.5x when QQQ > 200d SMA | 36.22 / 1.83 / -13.79 | 39.31 / 1.97 / -13.79 | 33.45 / 1.70 / -12.59 |
+| 1.5x when QQQ within 5% of 52w high | 35.31 / 1.82 / -13.86 | 38.27 / 1.92 / -13.86 | 32.69 / 1.73 / -11.79 |
+- Matched on max drawdown, every rule is at or below the constant line: VIX > 20 = constant 1.4x (43.3 / -14.4 vs 43.3 / -14.8); fear-time rules (below 200d, down week, off highs) earn per day of margin but carry the drawdown of a bigger constant lever; calm-time rules (above 200d, near highs, contango) cut return more than drawdown.
+- Answer: no good time. If margin, use a constant level picked by the drawdown accepted (1.2x ~ -12%, 1.5x ~ -16%, before the start-date sensitivity of wheel_ladder.py, which adds several points); otherwise 1.0x with the rest in SGOV.
