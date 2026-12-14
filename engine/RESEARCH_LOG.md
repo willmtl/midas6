@@ -2974,3 +2974,22 @@ engine/experiments/straddle.py, ATM straddle at the ask, out at the bid, 9 names
 - Through the report: 252 / -7.7% / -25.4% / 37%. Both: -4.1% / -20.4%.
 - Always-on monthly control: 825 / +2.3% / -14.5% / 39%, book swings +92% to -83% by year (lottery, no edge).
 - Consistent with the wheel: selling premium is the edge, buying it loses.
+
+### Wheel idle cash in QQQ overnight (2026-12-14): refuted, idle nights are the bad nights
+engine/experiments/wheel_overnight.py. On days with no assigned shares (53%), add w x QQQ close->open return on top of the wheel (margin account; costs per side).
+| overlay | all | IS | OOS |
+|---|---|---|---|
+| final wheel | 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.66 / 1.76 / -9.56 |
+| + 0.5x overnight, 1 bp/side | 27.18 / 1.46 / -16.77 | 28.18 / 1.45 / -16.77 | 26.65 / 1.50 / -16.66 |
+| + 1.0x overnight, 1 bp/side | 22.70 / 1.07 / -26.76 | 22.75 / 1.02 / -26.76 | 23.37 / 1.18 / -24.91 |
+| + 0.5x intraday (control), 1 bp/side | 25.71 / 1.36 / -18.67 | 27.70 / 1.41 / -18.67 | 23.90 / 1.33 / -14.31 |
+- QQQ overnight averages +5.0 bp, but -2.3 bp on the wheel's idle nights vs +13.1 bp on nights it holds shares: idle = after the down+intra exit, so the wheel already owns the good overnights.
+
+### Pre-ex-dividend run-up book (2026-12-14): small real excess, dilutes the wheel
+engine/experiments/div_runup.py. 36 payers held close E-11 -> close before ex, equal weight, 10 bps a side, avg 5.7 names.
+| book | all | IS | OOS |
+|---|---|---|---|
+| div run-up book | 20.76 / 0.97 / -24.55 | 23.94 / 0.99 / -24.55 | 16.64 / 0.95 / -18.20 |
+| equal weight same 36 (control) | 16.71 / 0.91 / -27.69 | 16.59 / 0.80 / -27.69 | 16.83 / 1.22 / -16.30 |
+| 20% run-up + 80% wheel | 29.51 / 1.77 / -10.39 | 31.71 / 1.80 / -9.57 | 27.28 / 1.77 / -10.39 |
+- Excess over the control ~+4 pt/yr, IR 0.64 all, 0.89 IS, 0.38 OOS (fading). Corr 0.53 to the wheel: lowers CAGR and Sharpe in the mix. Not adopted.
