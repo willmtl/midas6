@@ -3333,6 +3333,6 @@ off the all-time high > 5% / 10% / 20%, within 2% of the high. Best rows (all | 
 - within 2% of the high -> 0.10: 30.15 / 1.84 / -8.79 | 29.06 / 1.82 (DD -0.8 for -1.2 CAGR)
 - day < -2% -> 0.10 or 0.30: within 0.2 of the final wheel
 Everything else loses: 5-/10-day drops and off-ATH > 5-10% cost 2-14 CAGR at 0.10 or 3-7 DD points at 0.30-0.40.
-The richer down-day premium (put_after_down.py) does not survive in the wheel: a 0.30 put sold after a drop also gets
-assigned more often in the follow-through. Refuted: no state-based put delta beats the fixed 0.20 on Sharpe; together
+The richer down-day premium (put_after_down.py) does not survive in the wheel (likely cause, not measured: a 0.30 put sold
+after a drop gets assigned more in the follow-through). Refuted: no state-based put delta beats the fixed 0.20 on Sharpe; together
 with the RSI, IV rank, IV/RV and regime tests, the put delta stays fixed.
