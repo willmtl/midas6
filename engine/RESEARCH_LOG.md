@@ -3411,3 +3411,19 @@ skip (instead of cash) 26.89 / 1.55 / -13.37 | OOS 25.58 / 1.53; SPY after a QQQ
 25.36; after 5d < -3% 26.52 / 1.67 / -10.60 | OOS 25.55; QQQ > 10% off its high 23.59 / 1.54 / -13.17 | OOS 25.12. Every
 SPY condition loses 4-8 CAGR and Sharpe, in and out of sample; the earnings-skip cash is worth more than SPY premium.
 Consistent with the QQQ-only finding. Stay QQQ only.
+
+### 2026-12-14: dynamic put delta by the trailing 1/2/3/5/10/21-session move (`engine/experiments/wheel_delta_dyn.py`)
+Thresholds are expanding quantiles of past n-day QQQ moves (no look-ahead); continuous rule delta = clip(0.20 - k*z,
+0.10, 0.30), z = n-day move / trailing 1y std. All years cagr / sharpe / max dd (OOS 2024+ in brackets); fixed 0.20 =
+31.31 / 1.83 / -9.56 (29.66 / 1.76).
+- n=1: worst 10% (today < -1.7%) -> 0.30 31.38 / 1.80 / -9.78 (29.05); worst 20% (< -0.9%) -> 0.25 29.33 / 1.70, -> 0.30
+  30.19 / 1.72 (29.53); best 20% -> 0.15 23.11 / 1.68; continuous k 0.03 / 0.05 23.82 / 21.82.
+- n=2: best 20% -> 0.15 31.45 / 1.85 / -9.47 (29.35), the only row above fixed, by 0.14 CAGR; worst-move raises 28.8-28.9
+  (two with DD -15.7); continuous 28.14 / 26.16.
+- n=5: worst 20% -> 0.25 31.20 / 1.80 (29.79); worst 10% / 20% -> 0.30 28.91 / 29.53 with DD -15.8 / -15.4; best 20% ->
+  0.15 29.30 (26.49); continuous 27.18 / 27.23.
+- n=10: worst 10% -> 0.30 29.78 / 1.64 (29.87); best 20% -> 0.15 28.04; continuous 25.23 / 27.00.
+- n=21: worst moves -> 0.25 / 0.30 28.15 / 28.72 (DD -11.8 / -15.1); best 20% -> 0.15 31.26 / 1.82; continuous 27.46 / 24.79.
+Every variant is within noise of fixed 0.20 or worse; no rule wins OOS by more than 0.3 CAGR; the continuous rule always
+loses 3-10 CAGR. The earlier "day < -1% -> 0.30" (32.28) does not survive neighbouring thresholds (< -0.9% top-20%:
+30.19, < -1.7% top-10%: 31.38): an isolated point, not a signal. Keep fixed 0.20.
