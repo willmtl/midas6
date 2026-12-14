@@ -520,3 +520,13 @@ vol63 +0.11 and max21 +0.12 (H1 only); beta, size, liquidity, P/B, 52w-high dist
 Trace what-ifs (net of trace cost): skip r6m < -40% ≈ base (1.67); stricter cuts much worse (r6m < 0: Sharpe 1.14). Overweight r6m > 50% x2: +24,892% but Sharpe 1.63, DD -29%; all tilts lower Sharpe (fat-tail winners MVST, BBBY, MU).
 Engine (new TOP5 env): pick 6m-momentum leader among sector's 5 cheapest P/B: +6,470% / 1.31 / DD -28.8%; laggard: +2,541% / 1.04. Cheapest P/B stays.
 Verdict: momentum is real per pick but only usable as leverage on winners, not as a selector or filter.
+
+## 2026-12-14 — Engine: SPY pullback half-size + leverage (margin 6%/yr applied after)
+New `spy200="pullback"`: half exposure when month-end SPY < SMA50 but >= SMA200 (below 200d = rebound months, full). Env SPY200 / LEV.
+| arm | total | CAGR | Sharpe | DD | halves | worst mo |
+| base | +20,507% | 69% | 1.68 | -25% | +1,639% / +1,085% | -13% |
+| pullback | +18,890% | 68% | **1.76** | **-18%** | +1,418% / +1,151% | -9% |
+| 1.25x plain | +55,998% | 86% | 1.65 | -32% | | -17% |
+| pullback + 1.25x | +52,893% | 85% | 1.73 | -23% | +2,491% / +1,945% | -11% |
+| pullback + 1.5x | +140,099% | 104% | 1.71 | -28% | | -14% |
+Pullback + 1.25x: more return than base at lower DD. Live Dec-31 book would be 0.5x (SPY below 50d, above 200d). Awaiting user decision.
