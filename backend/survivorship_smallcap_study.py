@@ -1339,8 +1339,12 @@ def build():
     rsi_slope3 = rsi10_m - rsi10_m.shift(3)   # 3mo change in monthly RSI(10) -> RSI divergence (rsi up while price down)
 
     # sector -> candidate tickers (survivors always; delisted optionally)
+    # SLEEVE_ADD=<json {etf: [tickers]}> A/B: extra candidates for stock-less sleeves (UNG, INDA); a name may sit in two sleeves
+    _sleeve_add = json.load(open(os.environ["SLEEVE_ADD"])) if os.environ.get("SLEEVE_ADD") else {}
+
     def sector_cands(etf, include_delisted):
         out = [t for t, e in surv_sector.items() if e == etf and t in common]
+        out += [t for t in _sleeve_add.get(etf, []) if t in common and t not in out]
         if include_delisted:
             out += [t for t, e in delisted_sector.items() if e == etf and t in common]
         return out
@@ -5164,6 +5168,8 @@ def build():
             suffix += "_mid"
         if _lcf:
             suffix += f"_lcf{_lcf}"                  # conditional large-cap-fill A/B -> own file
+        if os.environ.get("SLEEVE_ADD"):
+            suffix += "_sleeveadd" + Path(os.environ["SLEEVE_ADD"]).stem
         if os.environ.get("ROSTER_ADD"):
             suffix += "_rosteradd"                   # roster-gap A/B -> own file (deployed history untouched)
         if _tf:
