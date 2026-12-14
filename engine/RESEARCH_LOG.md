@@ -2420,3 +2420,32 @@ Base (close only): CAGR 32.66, Sharpe 1.84, max DD -10.78.
 
 Conclusion unchanged: trade only at the close. IV at 09:35 stands in for the pre-market IV, which is usually higher
 after a gap down; that would favour the morning sale a little and hurt the buyback and hedge more.
+
+## 2026-12-14: new ideas on the final wheel, all rejected
+
+Final wheel as live (QQQ, 7-day options, 0.20-delta puts, 0.50-delta calls on down+intra, +roll, exp_same, mega-cap
+earnings skip, tighter-spread ties), mid fills, $1M start, 2020-03 to 2026-12. Base: CAGR 32.66, Sharpe 1.84,
+max DD -10.78 (2020-22 37.09, 2023+ 29.51), 15 assignments, 160 puts.
+
+**Rescue roll** (`engine/experiments/wheel_ideas3.py`): a put in the money at its expiry close is bought back at
+intrinsic + 0.02 and next week's put at the same strike is sold on that close, instead of taking assignment, while the
+close is within x of the strike. x 2%: 25.72 / 1.59 / -11.08; 5%: 24.50 / 1.64 / -14.45; 10%: 18.25 / 1.49; always:
+14.68 / 1.33 / -14.13. Assignment is the wheel's edge: the shares plus the call rule catch the rebound, while a put
+rolled at the same strike only collects time value.
+
+**Put delta by realized-vol rank** (same script; 20-day vol above its 1-year median = high): high 0.25 / low 0.15:
+28.72 / 1.62; 0.30 / 0.20: 27.75 / 1.45 / -21.55; 0.15 / 0.25: 21.83 / 1.48; 0.20 / 0.15: 30.32 / 1.72 / -11.97;
+0.25 / 0.20: 27.88 / 1.57. A flat 0.20 is best.
+
+**Higher put delta in deep dips** (same script; QQQ x below its 252-day high): 10% / 0.30: 29.28 / 1.53; 10% / 0.40:
+31.58 / 1.46; 15% / 0.40: 30.97 / 1.54; 20% / 0.30: 30.93 / 1.72; 20% / 0.40: 33.18 / 1.70 / -10.79 (2020-22 30.73,
+2023+ 34.94); 20% / 0.50: 32.51 / 1.66. The best gains 0.5 point of CAGR for a lower Sharpe and a worse first half.
+
+**Put entry by the signal day's shape** (`engine/experiments/wheel_ideas4.py`; new put only on days passing the filter):
+red day 20.41 / 1.19; down close 24.58 / 1.36; not after a +1% day 27.20 / 1.50; not after +1.5% 27.35 / 1.49;
+RSI(2) < 50 24.51 / 1.37; RSI(2) < 70 28.26 / 1.52; close below 5-day mean 24.61 / 1.37; all with max DD -17.45.
+Waiting breaks the resale at the expiry close (105-145 puts instead of 160) and misses the rallies' premium.
+
+**Far calls on assigned shares between call signals** (`engine/experiments/wheel_ideas5.py`): call delta 0.05 off
+signal: 21.63 / 1.30 / -17.85; 0.10: 17.09 / 1.21; 0.15: 18.11 / 1.35. The shares get called away in rebounds, which
+is where the held shares earn.
