@@ -6,7 +6,7 @@ front months, so every roll shows up as a fake return (contango NG/CL, the basis
 T-bill is the excess return of the futures it holds, roll cost included. Universe:
   bonds  SHY IEI IEF TLT TIP LQD HYG EMB          commodities  GLD SLV USO UNG DBA DBB DBC          FX  UUP FXE FXY
 Sharpe is on excess returns (minus T-bill). Tests (signal at close t, held from t+1, 5 bps per switch, cash = 13-week T-bill ^IRX):
-  A  trend 4-way per asset (trend_4way rules), walk-forward: best parameter by Sharpe before SPLIT, scored after
+  A  trend 4-way per asset (trend_4way rules) + Heikin Ashi (weighted_ha > 0, daily n 1-20 / weekly n 1-8), walk-forward: best parameter by Sharpe before SPLIT, scored after
   B  multi-asset TSMOM book (the classic managed-futures trade): sign of 252d return, each asset scaled to 10% vol
      (60d EWM), long/short and long-only, vs risk-parity buy-hold (inverse-vol long) and 60/40 SPY/IEF
   C  cross-sectional momentum: monthly, hold the top 3 by 12-1m return (inverse-vol), vs equal-weight all
@@ -35,7 +35,8 @@ SPLIT = "2016-01-01"
 COST = 0.0005
 f2 = lambda x: f"{x:.2f}"
 
-px = yf.download(TK + ["SPY"], start="2002-01-01", progress=False, auto_adjust=True)["Close"]
+raw = yf.download(TK + ["SPY"], start="2002-01-01", progress=False, auto_adjust=True)
+px = raw["Close"]
 irx = yf.download("^IRX", start="2002-01-01", progress=False)["Close"].squeeze()
 cash = (irx.reindex(px.index).ffill() / 100 / 252).fillna(0)
 ret = px.pct_change()
@@ -62,7 +63,10 @@ for tk in TK:
     pre, post = slice(warm, pd.Timestamp(SPLIT) - pd.Timedelta(days=1)), slice(SPLIT, None)
     bh = c.pct_change().fillna(0)
     bpost = stats(bh[post])
-    for name, grid in RULES.items():
+    o, h, l = (raw[k][tk].reindex(c.index) for k in ("Open", "High", "Low"))
+    ha = {**{f"d{n}": (lambda c, n=n: ind.weighted_ha(o, h, l, c, n) > 0) for n in (1, 3, 5, 10, 20)},
+          **{f"w{n}": (lambda c, n=n: ind.weekly_ha(o, h, l, c, n) > 0) for n in (1, 2, 4, 8)}}
+    for name, grid in {**RULES, "HEIKIN_ASHI": ha}.items():
         res = {p: run(c, cs, f(c))[0] for p, f in grid.items()}
         best = max(res, key=lambda p: sh(res[p][pre]))
         s = stats(res[best][post])

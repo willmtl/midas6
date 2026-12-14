@@ -3294,6 +3294,10 @@ TIP LQD HYG EMB, commodities GLD SLV USO UNG DBA DBB DBC, FX UUP FXE FXY. Walk-f
 - A trend 4-way (TSMOM/SMA/Donchian/MACD, best parameter pre-2016, scored 2016+), timed minus buy-hold Sharpe: bonds
   -0.01..+0.07, and -0.07..-0.25 without 2022 (the whole bond "edge" is the 2022 rate shock); commodities -0.07..-0.11;
   FX +0.07..+0.18 (+0.01..+0.10 without 2022). Max DD about halved everywhere (bonds -10..-14% vs -23%), as on equities.
+- A+ Heikin Ashi (`indicators.weighted_ha` > 0, daily n 1/3/5/10/20, weekly `weekly_ha` n 1/2/4/8), same walk-forward:
+  timed minus buy-hold Sharpe 2016+ bonds -0.03 (-0.21 without 2022), commodities -0.11, FX -0.00 (-0.11); grid
+  median -0.19 / -0.06 / -0.21. Chosen parameter unstable (d1..w8 across assets). Worst of the 5 trend rules on bonds
+  and FX. Refuted.
 - B multi-asset TSMOM book (sign of 252d return, 10% vol per asset): excess Sharpe 0.24 all (0.34 pre / 0.10 post),
   long-only 0.29, risk-parity buy-hold 0.19, 60/40 0.61. Corr to SPY -0.15, +4.5% in 2008, +12% in 2022, but 50% SPY +
   50% TSMOM = Sharpe 0.59, DD -29% vs 60/40 0.61 / -31%. Only the commodity sleeve earned (0.71 pre, 0.18 post).
@@ -3501,3 +3505,15 @@ t ~2), deal -14 pp (n 7), none +0.4 pp. Verdict: no edge. After the news day the
 normal odds; the big turnarounds (INTC 2025-08, STX 2026-02, TSLA 2020-06) can't be told apart from the jumps
 that faded. Weak lead only: beaten-down mega cap + earnings jump, ~+3 pp over 60 sessions (multiple tests, t ~2).
 Not done: order-book news inside earnings releases (needs the text), splitting outside news by source.
+
+### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
+Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
+- New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
+  0.96 / -13.95; up 0.25-1% 8.40 / 0.81; up > 1% 15.90 / 1.25; any up day 18.31 / 1.20; any down day 24.46 / 1.34.
+- New puts on every day except: flat 28.69 / 1.69 / -15.10 | 26.05 / 1.56; down > 1% 28.72 / 1.60; up > 1% 27.59 / 1.49 |
+  29.51 / 1.78.
+Every restriction loses: a skipped day is a week of no premium, and no bucket is better enough to pay for that. Flat days
+are not worse than others (excluding them costs 2.6 CAGR).
+- Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
+  / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
+  hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
