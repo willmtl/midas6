@@ -3385,3 +3385,11 @@ QQQ adjusted closes 2016-12..2026-12 (2504 days), forward 5-session return after
 So drops predict more volatility, not more decline. The put premium already rises with that volatility (put_after_down.py:
 0.54% vs 0.35-0.45% of strike after a > 1% drop), which is why no drop-based delta or skip rule beat the fixed wheel.
 Short-term continuation (momentum) does not show up at a 1-week horizon on QQQ in this sample.
+
+### 2026-12-14: put expiry weekday (`engine/experiments/wheel_expday.py`)
+Sell whenever the wheel would, but only puts expiring on one weekday, nearest 7 days (calls unchanged). All | 2023+ |
+OOS 2024+: any expiry (final) 31.27 / 1.83 | 28.55 / 1.87 | 29.64 / 1.76; Mon 15.68 | 22.06 / 1.59 | 23.71; Tue 10.23 |
+17.19 / 1.26 | 16.30; Wed 9.68 | 12.22 / 1.10 | 9.30; Thu 12.16 | 21.64 / 1.66 | 20.95; Fri 21.64 / 1.37 | 19.04 / 1.41
+| 18.58. (Tue/Thu had no expiries before late 2022; read 2023+.) Every fixed expiry weekday loses 7-16 CAGR in 2023+,
+the Friday weekly included despite its tighter spread. Same pattern as the DTE grid: the exact 7-day cycle wins and
+small changes to it cost a lot, so part of it is path luck. Keep "the expiry nearest 7 days, tighter spread on ties".
