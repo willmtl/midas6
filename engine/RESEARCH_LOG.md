@@ -561,3 +561,11 @@ no trades n=192 +5.4%, all +5.7%; flips between halves -> no edge.
 Late arms (run on the NEW flagship, base Sharpe 1.92, DD -18.6%): top_n 7 +38,157% but Sharpe 1.79, DD -29.0% (halves 1.80 / 1.77) -> reject;
 rebal 2 +3,305%, Sharpe 1.25, DD -24.0% -> reject. Monthly rebalance, 10 sectors stay.
 SI 0.30 + $100M floor (new-flagship neighbor): +28,868%, Sharpe 1.90, DD -18.6%, halves 1.89 / 1.90 -> plateau confirmed; keep 0.20 (1.92).
+
+## 2026-12-14 — Filling stock-less sleeves (Qatar, India, Bonds, Natural Gas): no gain
+Base flagship +26,994% / Sharpe 1.92 / DD -18.6%. Empty slots (QAT, INDA, TLT, UNG have no mapped stocks) stay cash.
+- proxy_etf (hold the skipped ETF): all +1,523% / 1.42; foreign +4,063% / 1.52; bond +14,370% / 1.90 / DD -17.9%; commodity +8,507% / 1.63.
+- thin_fill next: identical to base (only applies to large-cap-only skips).
+- SLEEVE_ADD (new hook, stock candidates for UNG/INDA): gas producers (EQT AR RRC CTRA CNX EXE CRK GPOR SD SWN CHK) +18,900% / 1.81 / DD -16.2%,
+  40 added picks avg -0.7%/mo; India ADRs (IBN HDB INFY WIT RDY MMYT SIFY AZRE WNS TTM VEDL) +25,100% / 1.91 / DD -17.7%, 12 picks avg +3.1%;
+  both +17,825% / 1.81. Survivor-biased lists and still no gain. Not adopted; cash in empty slots stays.
