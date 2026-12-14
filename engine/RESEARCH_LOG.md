@@ -3503,3 +3503,24 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### 2026-12-14: RSI(14) cross down through 70, by count in the last ~90 days (`backend/rsi70_cross_count.py`)
+
+Event = RSI(14) closes below 70 after a close >= 70; bucket = how many such crosses the name had in the trailing 63
+sessions, this one included. 6,437 stocks incl. delisted, 2014-06..now, $5 / $5M floors; dem = minus EW universe;
+control = every 10th day (its dem is negative too, so compare to control, not 0). t = monthly panel on dem.
+
+| stocks, 3mo | n | raw% | P(up) | dem% | P(beat EW) |
+|---|---|---|---|---|---|
+| 1st | 24,322 | 1.56 | 53.9 | -3.98 | 39.6 |
+| 2nd | 22,050 | 2.18 | 54.7 | -3.20 | 40.7 |
+| 3rd | 16,835 | 2.52 | 54.8 | -2.70 | 41.0 |
+| 4th | 11,001 | 2.72 | 55.3 | -2.12 | 42.5 |
+| 5th+ | 12,430 | 2.41 | 54.9 | -1.84 | 43.3 |
+| control | 452,120 | 2.66 | 55.3 | -3.30 | 40.6 |
+
+1mo same order (dem 1st -1.63, 2nd -1.21, 3rd -1.05, 4th -0.77, 5th+ -0.91, control -1.01); 1w flat. Odds do rise
+with the count, but only from below average back to average: the 1st cross is the weak one (-0.7pp/3mo vs control),
+2nd/3rd = control, 4th/5th+ +1.2-1.5pp dem/3mo and +2-3pp P(beat) over a random day, raw P(up) no better than
+control. SPY/QQQ: 25-38 events per bucket, noise (2nd cross 1mo P(up) 86% on n 29; 5th+ worst). No tradable edge;
+at most "don't buy the first fade from overbought".
