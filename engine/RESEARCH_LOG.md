@@ -3456,3 +3456,27 @@ Same rules on TLT (no earnings skip), 2020-03..2026-12, all | OOS 2024+, cagr / 
 31.31 / 1.83 / -9.56. Daily-return correlation with the QQQ wheel 0.05. Mixes: 50/50 15.85 / 1.69 / -5.97, 80/20 25.00
 / 1.83 / -7.96: same Sharpe as QQQ alone, so the TLT sleeve only acts like holding less QQQ wheel (cash would do the
 same). TLT's 2020-23 bond crash makes the sample hostile, but the premium is too thin anyway. No TLT wheel.
+
+### 2026-12-14: synthetic wheel back to 1999, dot-com and 2008 (`engine/experiments/wheel_synth_crash.py`)
+Black-Scholes on total-return QQQ, IV = VXN (VIX-scaled before 2001) x m, simplified rules (7-day 0.20 put on all cash,
+0.50 call every week or only on down days, no rolls / earnings skip). To match the real final wheel's 31.31% on
+2020-03..2026, m must be 1.37 (calls weekly) / 1.42 (calls on down days): the simplified sim earns far less than the real
+wheel at fair BS prices, so applying m to the dot-com era (VXN 50-90%) inflates premiums; the CAGRs below are optimistic,
+the drawdowns are the useful part. cagr / sharpe / max dd, wheel | QQQ:
+- calls weekly, m 1.366: 1999-2026 26.44 / 1.78 / -43.81 | 10.16 / 0.49 / -82.96; dot-com 2000-03..2002-10 23.05 / 0.87 /
+  -41.19 | -49.07; 2000-03..2006 29.15 / 1.49 / -41.19; GFC 2007-10..2009-03 16.33 / 0.80 / -17.08 | -42.72; 2003-2019
+  25.34 / 2.41 / -16.76; 2022 29.48 / 1.80 / -5.87 | -33.54.
+- calls on down days, m 1.422: 1999-2026 30.63 / 2.21 / -35.62; dot-com 44.19 / 1.39 / -35.68; 2007-10..2012 37.19 /
+  2.63 / -18.35; 2003-2019 27.79 / 2.90 / -18.35; 2022 24.69 / 1.88 / -7.76.
+- fair prices, calls weekly: m 1.0 1999-2026 7.92 / 0.58 / -59.91; m 0.8 -2.19 / -0.06 / -73.04.
+Read: a dot-com-style multi-year crash takes the cash-secured wheel to roughly -35% to -45% even with rich premium (vs
+-9.6% in 2020-26), and to -60% if premium is only fair; 2008 costs about -17%. The 2020-26 drawdown understates the
+tail. No margin: a deeper drawdown is a loss, not a wipe-out.
+
+### 2026-12-14: Canadian account and tax notes (web research, not tax advice)
+IBKR Canada's TFSA page lists covered calls, long options and protective puts, not short puts; an old IBKR rep forum reply
+said cash-secured puts are fine. Ask IBKR before using a registered account. Taxable account: CRA presumes naked option
+writing is income (100% inclusion) but accepts capital treatment (50%) if reported that way consistently. Expired put
+premium is a capital gain in the year written; an assigned put's premium lowers the shares' ACB (reverses the earlier
+gain). Rough after-tax at a ~53% top Ontario rate, gains taxed yearly: ~23% (capital) or ~15% (income) from 31%.
+Sources: interactivebrokers.ca TFSA page, wealthsimple.com options tax guide, activeacb.ca.
