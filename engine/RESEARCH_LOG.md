@@ -3363,3 +3363,25 @@ expectation for the wheel; it still beats QQQ on drawdown in most rows.
 A mix is the average of its tranches: no diversification gain on CAGR or Sharpe, only less reliance on the single
 7-DTE path, at the cost of 8-11 CAGR if that path is real. At $208,623 contract rounding (1 contract of ~$61k per
 $69.5k tranche) costs another 1-4 points. Refuted as an improvement; kept as the honest range (about 20-27%).
+
+### 2026-12-14: put sale weekday and expiry-weekday spreads (`engine/experiments/wheel_weekday.py`)
+New puts only on one weekday (7 DTE, so they expire on that weekday), all | OOS 2024+: any day (final) 31.27 / 1.83 /
+-10.57 | 29.64; Mon 21.49 / 1.37 | 25.20; Tue 11.40 / 0.81 | 9.23; Wed 18.35 / 1.20 | 16.56; Thu 12.62 / 0.95 | 8.65;
+Fri 20.28 / 1.30 / -17.03 | 13.45. Every fixed weekday loses: after an assignment, call-away or roll the money waits in
+cash until that weekday. (Tue/Thu had no expiries before late 2022, so their pre-2023 runs use 6/8-day puts.) The
+final wheel's cycle lands on Friday expiries for about half its puts anyway (76 of 160).
+0.20-delta put 6-8 days out, 2023+, spread by expiry weekday (median % of mid / mean cents / median volume): Fri 2.11 /
+8.3 / 1811; Mon 2.27 / 10.5 / 442; Tue 2.43 / 11.2 / 298; Wed 2.57 / 13.0 / 338; Thu 2.51 / 10.3 / 331. The regular
+Friday weekly is the most liquid (4x the volume, ~0.3-0.5 pt tighter): prefer it when it is within a day of 7 DTE,
+but do not wait days for it. Already close to the live tie rule (tighter spread wins between equally near expiries).
+
+### 2026-12-14: does a QQQ drop predict the next week? (`engine/reports/qqq_after_drop.py`)
+QQQ adjusted closes 2016-12..2026-12 (2504 days), forward 5-session return after a state at the close vs all days
+(+0.38% mean, 11.0% of weeks down > 3%, 17.3% touch -3% at some close):
+- after drops the mean next week is higher, not lower: day < -1% +0.60, day < -2% +0.75, 5d < -5% +1.39, 10d < -10%
+  +3.11, RSI < 30 +3.70 (t +2.7, n 31, never down > 3%). Only RSI < 30 is significant; the rest |t| <= 1.2.
+- what changes is the spread of outcomes: weeks down > 3% rise to 14-17% after a down day, 19% when > 10-20% off the
+  high, 23% below the 200d SMA (stdev 4.4 vs 2.9); near the high / RSI > 70: 6-7%, stdev 2.1.
+So drops predict more volatility, not more decline. The put premium already rises with that volatility (put_after_down.py:
+0.54% vs 0.35-0.45% of strike after a > 1% drop), which is why no drop-based delta or skip rule beat the fixed wheel.
+Short-term continuation (momentum) does not show up at a 1-week horizon on QQQ in this sample.
