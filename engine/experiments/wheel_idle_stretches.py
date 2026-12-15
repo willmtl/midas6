@@ -1,5 +1,5 @@
 """Idle stretches of the final wheel: holding shares with no call open (call signal off) and flat cash with no put open
-(earnings skip). For each stretch: what weekly covered calls (0.10/0.20/0.30 delta) or 0.20-delta puts, sold at the close
+(earnings skip). For each stretch: what weekly covered calls (0.10/0.20/0.30 delta 7-day; 0.10/0.20 delta 30/60/90-day, held to expiry even past the stretch; 0.10 delta 180/365-day; PS = bull put spread, short 0.20 put, long 0.10 put, same expiry) or 0.20-delta puts, sold at the close
 and held to expiry back to back, would have added, per share as % of QQQ at the stretch start. The path after a call-away
 or assignment that these options would have caused is not simulated (the shares or cash are assumed kept)."""
 import dataclasses
@@ -26,19 +26,22 @@ idle_h, idle_c = held & ~opt, ~held & ~opt
 idle_c[list(rolled & set(sess))] = False
 
 
-def run(mask, right, delta):
+def run(mask, right, delta, dte=7):
     """Back-to-back hypothetical options on the idle days: P&L per share, by stretch."""
     out, busy = [], None
     for d in sess[mask.values]:
         if busy is not None and d <= busy:
             continue
-        o = pick(t.surface(d, right, bt.rate.get(d, 0)), delta, 7, (delta - 0.07, delta + 0.07), bt.cfg.costs)
-        if o is None or pd.Timestamp(o.expiration) > sess[-1]:
+        surf = t.surface(d, right[0], bt.rate.get(d, 0))
+        o = pick(surf, delta, dte, (delta - 0.07, delta + 0.07), bt.cfg.costs)
+        w = pick(surf, 0.10, dte, (0.05, 0.14), bt.cfg.costs) if right == 'PS' else None   # bull put spread: long 0.10 put
+        if o is None or pd.Timestamp(o.expiration) > sess[-1] or (right == 'PS' and (w is None or w.strike >= o.strike)):
             continue
         x = pd.Timestamp(o.expiration); busy = x
         sx = S.asof(x)
-        out.append((d, o.bid - (max(sx - o.strike, 0) if right == 'C' else max(o.strike - sx, 0))))
-    return pd.Series(dict(out), dtype=float)
+        p = o.bid - (max(sx - o.strike, 0) if right == 'C' else max(o.strike - sx, 0))
+        out.append((d, p - w.ask + max(w.strike - sx, 0) if w is not None else p))
+    return pd.Series([v for _, v in out], pd.DatetimeIndex([d for d, _ in out]), dtype=float)
 
 
 def stretches(mask):
@@ -46,9 +49,9 @@ def stretches(mask):
     return [(v.index[0], v.index[-1]) for _, v in g.groupby(g)]
 
 
-for name, mask, legs in (('held shares, no call', idle_h, [('C', 0.10), ('C', 0.20), ('C', 0.30)]),
-                         ('flat cash, no put', idle_c, [('P', 0.20)])):
-    pl = {f"{r}{dl:.2f}": run(mask, r, dl) for r, dl in legs}
+for name, mask, legs in (('held shares, no call', idle_h, [('C', 0.10, 7), ('C', 0.20, 7), ('C', 0.30, 7)] + [('C', dl, n) for n in (30, 60, 90) for dl in (0.10, 0.20)] + [('C', 0.10, 180), ('C', 0.10, 365), ('PS', 0.20, 7)]),
+                         ('flat cash, no put', idle_c, [('P', 0.20, 7), ('PS', 0.20, 7), ('PS', 0.20, 30)])):
+    pl = {f"{r}{dl:.2f}/{n}d": run(mask, r, dl, n) for r, dl, n in legs}
     print(f"\n{name}: {mask.sum()} sessions; per stretch: QQQ move %, then P&L per share as % of QQQ at the start")
     tot = {k: 0.0 for k in pl}
     for a, b in stretches(mask):

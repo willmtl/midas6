@@ -3802,3 +3802,12 @@ of QQQ at the stretch start, held to expiry (the call-away or assignment path th
 - Flat cash during the earnings skip (215 sessions, 23 stretches): 0.20 puts total -8.55, worst 2025-02-20..27 -4.50
   and 2022-08-18..25 -3.10. The skip is confirmed.
 Verdict: no idle stretch is worth filling as a rule; the only gains are small and not predictable from inside the stretch.
+Follow-up, same script, longer calls and bull put spreads (totals, same units):
+- Held shares, calls 30/60/90-day: C0.10 -23.53 / -36.12 / -34.51, C0.20 -38.93 / -54.70 / -52.81, all worse than 7-day.
+  The cached EOD chains stop at 60 DTE (data.chain_eod max_dte=60), so "90-day" is really the longest listed <= 60 days and
+  180/365-day calls found no quotes (untested; needs a longer chain download).
+- Held shares, bull put spread (short 0.20 put, long 0.10 put, 7-day): +12.08 over 10 stretches, gains track QQQ's move
+  (+3.24 in 2020-03..09, +3.43 in 2025-04..11, +3.65 in 2026-03..07, -0.84 in 2026-01). The stretch moves add to +141.6%,
+  so 0.1x extra shares would make about +14: the spread is about 0.1 extra beta, not an edge; constant leverage on the
+  whole wheel is the cleaner way to take it.
+- Flat cash in the earnings skip: bull put spread 7-day -8.05, 30-day -6.82, vs naked 0.20 put -8.55. Skip confirmed.
