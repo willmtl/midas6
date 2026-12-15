@@ -4,7 +4,10 @@ strike nearest |delta| 0.10 (or 0.05 / 0.20), long the strike $1 further out (~ 
 call credit spread, iron condor. Management: hold to the close (settled at intrinsic on the daily close), take profit at
 25% / 50% of credit, stop at debit = 2x credit, both. Sell at bid / buy at ask; 'mid' = hold at mid as the cost-free
 reference. Return = P&L / (width - credit) per trade, the risk capital. Columns all | IS <= 2023 | OOS 2024+.
-  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/zerodte.py [--every 1]"""
+--tk SPXW / XSP: cash-settled index 0DTE, settled at SPX = 15:55 parity spot x SPY close / SPY 15:55 (Polygon has no
+index bars). --w = spread width in points, --fee = $ per contract per leg (IBKR all-in), charged at entry and on early
+exits; index legs held to the close settle in cash with no exit fee.
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/zerodte.py [--every 1] [--tk SPXW --w 10 --fee 1.25]"""
 import argparse
 import numpy as np
 import pandas as pd
@@ -12,9 +15,15 @@ from engine import data, vol
 from engine.experiments.intraday import frame
 
 ap = argparse.ArgumentParser(); ap.add_argument('--every', type=int, default=1); ap.add_argument('--tk', default='SPY')
+ap.add_argument('--w', type=float, default=1.0); ap.add_argument('--fee', type=float, default=0.0)
 args = ap.parse_args()
-TK, W = args.tk, 1.0
-close = data.bars(TK)['close']
+TK, W, FEE = args.tk, args.w, args.fee / 100
+close = data.bars('SPY' if TK in ('SPXW', 'XSP') else TK)['close']
+if TK in ('SPXW', 'XSP'):
+    from engine.experiments.orb import bars5
+    spy = bars5('SPY')
+    spy1555 = spy.open[spy.index.strftime('%H:%M') == '15:55']
+    spy1555.index = pd.DatetimeIndex(spy1555.index.date)
 days = [d for d in close.index[close.index >= '2021-01-01'] if d >= pd.Timestamp('2022-11-14') or d.weekday() in (0, 2, 4)]
 
 
@@ -41,7 +50,7 @@ def trade(g, C, te, sides, target):
     if not x.size or any(l is None for _, l in legs):
         return {}
     col = {'P': ('Pb', 'Pa'), 'C': ('Cb', 'Ca')}
-    credit = sum(s[col[r][0]] - l[col[r][1]] for r, (s, l) in legs)
+    credit = sum(s[col[r][0]] - l[col[r][1]] for r, (s, l) in legs) - 2 * len(legs) * FEE
     mid = sum((s[col[r][0]] + s[col[r][1]] - l[col[r][0]] - l[col[r][1]]) / 2 for r, (s, l) in legs)
     pay = sum(max((s.strike - C) if r == 'P' else (C - s.strike), 0) - max((l.strike - C) if r == 'P' else (C - l.strike), 0)
               for r, (s, l) in legs)
@@ -60,13 +69,13 @@ def trade(g, C, te, sides, target):
         pnl = credit - pay
         for debit in map(sum, path):
             if (tp and debit <= (1 - tp) * credit) or (sl and debit >= sl * credit):
-                pnl = credit - debit; break
+                pnl = credit - debit - 2 * len(legs) * FEE; break
         out[name] = pnl / risk
     if len(legs) == 2:   # r/options "breakeven IC": each side stopped alone once its debit reaches the whole IC credit
         pnl = credit
         for i, (r, (s, l)) in enumerate(legs):
             hit = next((p[i] for p in path if p[i] >= credit), None)
-            pnl -= hit if hit is not None else \
+            pnl -= hit + 2 * FEE if hit is not None else \
                 max((s.strike - C) if r == 'P' else (C - s.strike), 0) - max((l.strike - C) if r == 'P' else (C - l.strike), 0)
         out['beIC'] = pnl / risk
     return out
@@ -97,17 +106,23 @@ for d in days[::args.every]:
         print(d.date(), 'skip', e); continue
     if g is None or d not in close.index:
         continue
+    C = close[d]
+    if TK in ('SPXW', 'XSP'):
+        s55 = g[g.t == '15:55'].S
+        if s55.empty or d not in spy1555.index:
+            continue
+        C = s55.iloc[0] * close[d] / spy1555[d]
     for te in ('10:00', '12:00', '15:00'):
         for struct, sides in (('put', 'P'), ('call', 'C'), ('condor', 'PC')):
             for target in (.05, .10, .20):
-                for k, v in trade(g, close[d], te, sides, target).items():
+                for k, v in trade(g, C, te, sides, target).items():
                     rows.append(dict(d=d, te=te, struct=struct, delta=target, mgmt=k, r=v))
     for right in 'PC':
         v = scalp(g, right)
         if v is not None:
             rows.append(dict(d=d, te='10:00', struct=f'long{right}', delta=.5, mgmt='scalp', r=v))
 df = pd.DataFrame(rows)
-df.to_parquet(f'/app/engine/.cache/zerodte_{TK}.parquet')
+df.to_parquet(f'/app/engine/.cache/zerodte_{TK}_w{W:g}_f{args.fee:g}.parquet')
 
 
 def stats(x):
