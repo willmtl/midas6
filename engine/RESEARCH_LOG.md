@@ -6140,3 +6140,17 @@ each signal circularly shifted by 6 random offsets (same on-share and clustering
 - at least 2 of 3: real +6.94 vs -0.16 (sd 2.39), 0/6.
 Verdict: the net-liquidity and stress CAGR edges are timing, not exposure. Still Sharpe below the frontier (1.70-1.78 vs
 ~1.81), so CAGR-only; not adopted (Sharpe first). PCR lever refuted.
+
+## 2026-12-15 Applying the timing levers to the wheel, Sharpe first (wheel_lever_apply.py)
+
+Signals: net liquidity, stress reversal, at least 2 of 3 (put/call dropped after the placebo), plus a September put cut
+(september_effect.py: September is the worst S&P month in every period since 1927, mean -0.80% vs +1.12%, t -3.2, but
+down in only 52% of years; since 2010 t -1.6; Q4 after a down September no worse since 1990). Put sizing hi when on, lo
+when off; frontier = constant leverage at the same average (0.5x 15.92/2.00/-5.00 ... 1.0x 31.29/1.83/-9.56 ... 1.5x
+46.96/1.77/-16.05).
+- liq or stress, on 1.0x / off 0.7x: 30.00 / 1.84 / -8.65 (IS 1.94, OOS 1.76), Sharpe vs frontier +0.00, CAGR +2.43.
+  Best of all variants: vs the live wheel -1.3 CAGR for +0.01 Sharpe and DD -8.65 vs -9.56. A tie.
+- liq or stress, on 1.5x / off 1.0x: 44.59 / 1.78 / -14.01, Sharpe -0.01, CAGR +4.40.
+- liq and stress, at least 2 of 3, stress only: Sharpe -0.04 to -0.17 vs frontier in every variant.
+- Not September (cut puts in September): CAGR edge -0.5..+0.1, Sharpe -0.02..-0.04. September effect does not help the wheel.
+Verdict: the levers give CAGR at a fixed average leverage but never Sharpe. No Sharpe-first application exists; not adopted.
