@@ -5255,3 +5255,17 @@ for comparison. Columns are [all | <=2022 | 2023+].
 - Call share of volume, long when it falls: QQQ 0.66, SPY 0.61. That is contrarian, and both are below buy-and-hold.
 - The sign is inconsistent across ETFs and periods, and no book beats buy-and-hold.
 Verdict: refuted.
+
+### 2026-12-15: days to cover in the cross-section (`engine/experiments/dtc_cross.py`)
+Source: [Hong, Li, Ni, Scheinkman & Yan 2016, "Days to cover and stock returns" (NBER w21166)](https://www.nber.org/papers/w21166).
+Top 500 by dollar volume. FINRA short interest is reported twice a month (cached Polygon dump), and each settlement
+is used 8 trading days later. Stocks are sorted into days-to-cover (DTC) quintiles, with equal-weight returns held to
+the next signal date: 214 periods from 2018-01 to 2026-11, median 390 names. Results are per half-month,
+[all | <=2021 | 2022+].
+- Quintile means from low to high DTC: +0.40, +0.43, +0.49, +0.42, +0.24%. The equal-weight universe returns +0.40%.
+- Low minus high DTC: +0.16% (t 1.1) | -0.10% (t -0.6) | +0.37% (t 1.7, Sharpe 0.75). The high-DTC quintile
+  returns 0.00% in 2022+ against the universe's 0.29%.
+- The low-DTC long leg over the universe: +0.00% | -0.09% | +0.08%. It adds nothing.
+- Any effect sits only in the short leg and only since 2022. The sign is reversed before that, and borrow on
+  high-DTC names eats it; the auditor-shorts study showed the same. The flagship already skips SI > 20%.
+Verdict: refuted as a long signal. The high-DTC short leg in 2022+ is a weak lead only.
