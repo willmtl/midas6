@@ -6062,3 +6062,11 @@ wheel_vixexp.py: VIX expiry = Wednesday 30 days before next month's third Friday
 per day, the claim holds weakly); expiry day t -1.1 | -1.4; 5 sessions after -5.7 vs +12.4 t -2.3 | +15.1 vs +4.2 t +0.9 (flips).
 Wheel puts 1.5x the 5 sessions before expiry: 37.68/1.71/-11.94 avg 1.12x edge +2.61 but Sharpe below the frontier 1.81 and
 the gain is in-sample (IS 43.33, OOS 31.80); 5 sessions after (control) edge -1.11. Refuted.
+
+## Correlated stress reversal (Quantpedia 2025), 2026-12-15
+wheel_stress_rev.py: stress day = QQQ 3-day < -3% with HYG 3-day < -1% or VIX 3-day > +25%; control = equity-only pullback.
+QQQ next 5d after stress +0.25% vs +0.39% (t -0.3) <=2023, +1.59% vs +0.32% (t +1.3) 2024+; the equity-only pullback is the
+stronger bounce IS (+2.44%, t +3.6) and fades 2024+ (t +0.4): the confirmation claim does not hold. Wheel puts 1.5x the 5
+sessions after stress: 39.58/1.70/-13.27 avg 1.09x (IS 40.04/1.75, OOS 39.82/1.67) vs frontier 34.30/1.81/-10.88, CAGR edge
++5.29 in both halves but Sharpe 1.70 below the frontier and DD worse; control edge +0.02. Sharpe-first: refuted; CAGR-only
+note next to the net-liquidity lever.
