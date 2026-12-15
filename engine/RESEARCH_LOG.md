@@ -5560,3 +5560,18 @@ No live change without the user's confirmation.
 Monthly, quarterly and yearly rebalancing all land within 0.05 Sharpe of daily. Yearly is the best and also the cheapest: letting the flagship run during the year adds 1.3-1.6 points of CAGR. Never rebalancing lets the flagship grow to dominate the account, so Sharpe falls to 1.87-1.93 and DD to -17..-20%.
 
 Live: rebalance the two accounts once a year (or when the flagship drifts far from target).
+
+## Wheel + flagship mix, band rebalance (2026-12-15) — tie with yearly
+
+`wheel_flag_band.py` resets both sleeves to target at the close where the flagship weight leaves target ± b, and compares that with yearly rebalancing. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 yearly: 43.2 / 2.13 / -12.8
+- 80/20 ±5% (10 rebalances): 42.2 / 2.13 / -12.4
+- 80/20 ±10% (4): 42.6 / 2.12 / -13.3
+- 80/20 ±15% (3): 43.8 / 2.14 / -12.7 | 48.9 / 2.09 / -12.7 | 40.4 / 2.22 / -11.3
+- 70/30 yearly: 48.7 / 2.09 / -14.6
+- 70/30 ±5% (12): 46.9 / 2.11 / -13.6
+- 70/30 ±10% (5): 47.5 / 2.09 / -14.0
+- 70/30 ±15% (3): 48.5 / 2.06 / -14.2
+
+All are within ±0.02 Sharpe of yearly, which is noise. Yearly rebalancing stays, as the simplest option.
