@@ -5990,3 +5990,17 @@ Timing books (Campbell-Thompson weight, γ = 3, clipped 0-1.5) by excess Sharpe:
 - Buy-and-hold: 0.45.
 
 The in/out version is always in, because the combination forecast never goes below zero. Refuted.
+
+## Capital gains overhang, top 500 (2026-12-15, xs_cgo.py)
+
+Source: [Grinblatt & Han 2005](https://doi.org/10.1016/j.jfineco.2004.10.006), JFE. Under the disposition effect, stocks with large unrealized gains (price above a turnover-weighted reference price) keep rising, and the paper finds this subsumes momentum.
+
+Shortcut: there are no share counts here, so daily turnover is taken as 0.4% × volume / its 1-year mean, which assumes 100% annual turnover for every stock. The test is a monthly quintile sort, running 2017-2026 over 110 months.
+
+| signal | quintiles Q1..Q5 % / month | Q5-EW [all / ≤2021 / 2022+] |
+|---|---|---|
+| overhang | +0.32 +0.81 +0.58 +0.62 +1.12 | +0.43% t 1.3 / +0.41% t 1.1 / +0.45% t 0.8 |
+| 12-2 momentum (control) | +0.18 +0.73 +0.61 +0.66 +1.09 | about the same |
+| 52-week-high ratio (control) | +0.05 +0.85 +0.88 +0.84 +0.68 | +0.03% t 0.1 |
+
+The overhang sort is the same as plain momentum, with t < 2, so it adds nothing over the momentum the flagship already uses. Refuted (flagship veto untestable here).
