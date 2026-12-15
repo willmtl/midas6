@@ -5830,3 +5830,33 @@ Books, Sharpe [same periods], against buy-and-hold at 0.52, 0.58, 0.85, 0.60:
 - Long only when sentiment fell over 3 months: 0.72, 0.43, 0.62, 0.62.
 
 The sentiment signs flip between periods. The claims result exists only in 2017+, where the 2020 claims spike was followed by the rally. It is negative before 2017. Refuted.
+
+## Calendar batch 2: payday, presidential cycle, January barometer (2026-12-15)
+
+Scripts: engine/experiments/calendar_batch2.py (Nasdaq Composite from 1971) and engine/experiments/presidential_wheel.py.
+
+- **Payday anomaly** (Ma & Pratt 2018). The days around the 15th are not different from other days: the monthly difference is +0.4 bp (t 0.1). Refuted.
+- **January barometer** (Cooper, McConnell & Ovtchinnikov 2006). February to December returns +13.8% after an up January (n 37) against +2.7% after a down January (n 18). The difference is t 1.6 and appears in both halves. Weak.
+- **Presidential cycle** (Stovall; Hensel & Ziemba). Mean Nasdaq return by year of the US presidential term: year 1 +13.8%, year 2 -0.5%, year 3 +30.5%, year 4 +10.3%. Year 3 beats the other years by +22.7% (t 3.2, n 13), and the pattern holds both before and after 2000.
+
+Daily Nasdaq books, with cash at 0, Sharpe [1971-99 | 2000-16 | 2017+ | all]:
+
+| book | 1971-99 | 2000-16 | 2017+ | all |
+|---|---|---|---|---|
+| buy-and-hold | 0.95 | 0.19 | 0.77 | 0.58 |
+| cash in term year 2 | 1.10 | 0.19 | 1.17 | 0.69 |
+| 1.5x in year 3, 0.5x in year 2 | 1.08 | 0.24 | 1.08 | 0.72 |
+
+The 2017+ gain comes from 2018 and 2022 alone.
+
+On the final wheel (2020-2026), puts at 1.5x in the chosen years, against constant leverage at the same average:
+
+| rule | result | edge |
+|---|---|---|
+| year 3 | 33.40 / 1.84 / -11.02 | -0.30 pt |
+| not year 2 | 41.76 / 1.73 / -16.06 | -0.25 pt |
+| year 2 (control) | 36.37 / 1.81 / -12.32 | +0.63 pt |
+
+The wheel does well in down years, so the cycle adds nothing to it, though the test has only 1-2 years per bucket. The cycle is real on the index but has a small n, and it is not adoptable on the wheel. Note that 2027 is a year 3.
+
+Separate note: the flagship min_price A/B (5 and 10) could not run in this worktree. Under `deck-stack exec backend`, /app/.data is the worktree's empty, root-owned folder: the cached candles and reports are missing and studies.py cannot mkdir. This test is parked until it can run where the flagship data lives.
