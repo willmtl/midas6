@@ -5707,3 +5707,27 @@ Script: engine/experiments/cross_asset_tsmom.py. All results are given as all | 
 - The slope is negative: t -5.7 | -6.3 | -1.4. The relationship is index-level daily reversal, mostly from 2020, not a lead from large caps to small caps.
 - Following yesterday's SPY sign on IWM from open to close returns -16% a year net.
 - The reversal itself was already covered by the CGW and volume reversal studies, where it lost as a gate on the wheel. Refuted.
+
+## Intermarket timing: Dow theory, dollar trend, copper/gold (2026-12-15)
+
+Scripts: engine/experiments/intermarket.py and engine/experiments/dollar_regime.py.
+
+**Signals tested on QQQ, 2017+** (signal at the close, 2 bp per switch; results are all | <=2021 | 2022+). Buy-and-hold has Sharpe 0.85 | 1.21 | 0.51.
+- **Dow theory with DIA and IYT both above SMA200** (Brown, Goetzmann & Kumar 1998): 0.53. The 52-week-high confirmation version: 0.15. Refuted.
+- **Copper/gold ratio above SMA200** (Gundlach): 0.48, and 0.04 in 2022+. Refuted.
+- **Dollar (UUP) below SMA200** (Murphy, "Intermarket analysis"): 1.13 | 0.96 | 1.33, DD -19%, invested 46% of the time.
+  - On SPY: 0.89 against 0.72.
+  - It looked strong, so it was checked over a long history in dollar_regime.py.
+
+**Long-history check of the dollar rule.** Nasdaq Composite price index from 1974, dollar from FRED DTWEXM spliced into DTWEXBGS. All values are Sharpe.
+
+| rule | 1974-89 | 1990s | 2000s | 2010-16 | 2017-21 | 2022+ | all |
+|---|---|---|---|---|---|---|---|
+| buy-and-hold | 0.84 | 1.33 | -0.04 | 0.80 | 1.11 | 0.47 | 0.61 |
+| USD < SMA200 | 0.91 | 1.31 | 0.31 | 0.17 | 1.05 | 1.25 | 0.74 |
+| Nasdaq > SMA200 (control) | 1.32 | 1.37 | 0.10 | 0.51 | 1.13 | 0.71 | 0.84 |
+
+- Other SMA lengths (50-300) and 3/6/12-month dollar momentum are all at or below the Nasdaq's own trend rule over 1974+.
+- 2010-2016 fails for every variant.
+- The 2022+ strength comes from a single episode, the 2022 dollar rally.
+- Refuted: the dollar trend is a weaker cousin of plain trend following, which is itself only drawdown control (see the trend-indicator study).
