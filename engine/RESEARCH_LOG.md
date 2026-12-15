@@ -5663,3 +5663,17 @@ as placebos. Positions are weekly, Friday close to Friday close, on SPY and QQQ 
 - The "real" pages do no better than the placebo pages.
 
 Refuted. This matches the published failures to replicate after 2013.
+
+## Treasury auction cycle (2026-12-15)
+
+Source: Lou, Yan & Zhang 2013, RFS, "Anticipated and repeated shocks in liquid markets". Dealers absorb new supply, so Treasuries fall before an auction and recover after it. The script is engine/experiments/treasury_auction.py.
+- Auction dates come from the fiscaldata auctions_query API (Notes and Bonds, 2016-06 to 2026-12).
+- 10-year auctions map to IEF, 30-year auctions to TLT, and 2/3/5/7-year notes to IEI.
+
+Results, given as all | <=2021 | 2022+:
+- **IEF, 178 auctions.** From d-5 to d-1 it returns -0.137% (t -2.6) | -0.081% (t -1.2) | -0.196% (t -2.4). The baseline for any 5-day window is -0.022%.
+- **IEF post minus pre:** +0.18% (t 2.0). A book that is short before the auction and long after it has Sharpe 0.46 | 0.68 | 0.31 and earns +2.5% a year. Holding IEF has Sharpe -0.16.
+- **TLT:** pre-auction -0.29% (t -2.2), but the book is 0.17 | 0.44 | -0.10.
+- **IEI:** nothing (book -0.21).
+
+The pre-auction dip in the 10-year replicates in both halves, but it is small: about 2.5% a year on a bond ETF and well below the wheel. It does not help the equity goal. TLT fades in 2022+. Not adopted.
