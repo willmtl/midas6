@@ -5230,3 +5230,15 @@ against r_last at the close and exits at the next open, 1 bp round trip. [all | 
   +9.3 bp (t 1.2, 2022+ +3.5 bp). QQQ all days +2.4 bp (0.45), high volume +0.3 bp, low volume +3.6 bp (0.73).
   The slope comes from a few big days (2020). The sign trade earns nothing, and volume adds nothing.
 Verdict: refuted.
+
+### 2026-12-15: volume lead-lag, high-volume stocks lead low-volume stocks (`engine/experiments/volume_leadlag.py`)
+Source: [Chordia & Swaminathan 2000, JF "Trading volume and cross-autocorrelations in stock returns"](https://doi.org/10.1111/0022-1082.00221).
+Top 500 by dollar volume, 2017-2026. Stocks are split into terciles by trailing 63-day dollar volume, and the
+equal-weight portfolios are compounded over 5-day weeks (489 weeks).
+- Slope t of next week's low-volume return on this week's high-volume return, controlling for the low-volume
+  portfolio's own lag: -1.0 overall (<=2021 -1.1, 2022+ -0.1). The sign is the opposite of the paper's, and the
+  correlation is -0.13.
+- Book: holding the low-volume portfolio only after a high-volume up week gives CAGR 0.3%, Sharpe 0.09. Always
+  holding it gives 7.3% / 0.45, and always holding the high-volume portfolio gives 9.6% / 0.57.
+- Among large caps the lead-lag is gone. The paper used weekly CRSP data from 1963 to 1996, including small caps.
+Verdict: refuted.
