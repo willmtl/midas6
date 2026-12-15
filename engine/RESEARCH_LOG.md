@@ -5149,3 +5149,17 @@ Results, CAGR / Sharpe / max DD (wheel alone 31.29 / 1.83 / -9.56):
 | 1.2 + 0.4 | 41.56 / 1.75 / -14.20 | +0.27 |
 
 The best Sharpe gain is +0.06, from the 80/20 mix. The +2 edges at 10% gold rest on shaving one drawdown episode by about a point. The 2020-2026 sample also includes gold's large 2024-2025 rally, which flatters any gold holding. The gain is too small and too sample-dependent to adopt; the held-day bull put remains the stronger add-on (Sharpe 1.93, edge +7.55).
+
+## 2026-12-15: IPO lockup expiry short, refuted
+
+`engine/experiments/ipo_lockup.py` uses Polygon's IPO calendar: 1,087 US common-stock IPOs on NASDAQ/NYSE, 2019-06 to 2026-05, offer price at least $4 and not $10 (SPACs excluded). The event is the first session on or after listing + 180 days, the usual lockup length. It measures abnormal return vs IWM, with listing + 150 and + 210 days as placebos and a price of at least $3. No borrow cost is charged.
+
+Mean abnormal returns (a short earns the negative of these):
+
+| Event | [-5,+5] | [0,+5] | [0,+20] |
+|---|---|---|---|
+| Day 180 | +0.84% (t +0.9) | +0.98% (t +1.3) | -0.77% (t -0.9) |
+| Day 150 placebo | -2.31% (t -2.9) | -1.62% (t -2.7) | -3.95% (t -4.5) |
+| Day 210 placebo | -1.29% (t -2.8) | -0.30% (t -0.9) | -1.74% (t -2.1) |
+
+There is no lockup effect; if anything, day 180 is better than the days around it. What shows up instead is the known general underperformance of young IPOs against small caps. On days 150 to 170 it averages -3.95% in IS (t -4.8), but only -2.94% (t -1.4) in OOS 2024+. Recent IPOs are often hard to borrow, with fees of 10-50%+ a year, which would eat a 20-day -3% drift. The lockup short is refuted; generic IPO-drift shorting was not pursued because of the borrow cost and the weak OOS result (the same failure mode as the auditor-resignation shorts).
