@@ -3518,3 +3518,7 @@ Fed's rate hike" commentary). Event day = first close after publication.
   mislabels ("no rush to cut" = dove bucket), so not a signal.
 Fed speakers' headlines carry no tradable QQQ effect; the market reacts to CPI/FOMC/data, speakers mostly repeat the
 dots. No wheel change.
+- 30/60/90 days (21/42/63 sessions), excess over all-days mean (base +1.1 / +2.3 / +3.6%): hawk all -0.15 / -1.15 / -1.21pp
+  (n 148, t -0.3 / -1.4 / -1.2); hawk named +1.0 / +1.1 / +2.6pp (n 30, t < 1.4). Dove all +1.3 / +1.3 / +2.4pp (t 2.6 /
+  2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
+  dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.

@@ -84,6 +84,24 @@ def main():
         if col in base:
             out.append({"win": col, **row("all days", base[col])})
     print("\n" + pd.DataFrame(out).to_string(index=False, float_format=lambda x: f"{x:+.4f}"))
+    # 30/60/90 calendar days ~ 21/42/63 sessions; windows overlap, so also keep only events >= window apart
+    long = []
+    for n in (21, 42, 63):
+        fwd = px.shift(-n) / px - 1
+        b = fwd.loc[ev.day.min():].dropna()
+        for side in ["hawk", "dove"]:
+            for sub, m in (("all", ev.side == side), ("named", (ev.side == side) & named)):
+                d = ev[m].drop_duplicates("day")
+                sel, last = [], None
+                for i, day in zip(d.index, d.day):
+                    if last is None or days.get_loc(day) - days.get_loc(last) >= n:
+                        sel.append(i); last = day
+                for name, idx in ((sub, d.index), (sub + " non-overlap", sel)):
+                    x = fwd.reindex(ev.loc[idx, "day"]).dropna()
+                    long.append({"days": n, "group": f"{side} {name}", "n": len(x), "mean": x.mean(), "base": b.mean(),
+                                 "excess": x.mean() - b.mean(), "hit>base": (x > b.mean()).mean(),
+                                 "t": (x.mean() - b.mean()) / x.std() * np.sqrt(len(x)) if len(x) > 1 else np.nan})
+    print("\n" + pd.DataFrame(long).to_string(index=False, float_format=lambda x: f"{x:+.4f}"))
     # hawk minus all-days mean, Welch t
     for col in ["r1", "r5"]:
         h, b = ev.loc[ev.side == "hawk", col].dropna(), base[col].dropna()
