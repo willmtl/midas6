@@ -5071,3 +5071,43 @@ Results, CAGR / Sharpe / max DD over all years (final wheel 31.29 / 1.83 / -9.56
 | VVIX up over 5 days | 22.32 / 1.50 | 13.70 / 1.38 |
 
 No gate comes near the ungated wheel on CAGR or Sharpe. The only shallower drawdown, -8.64% for VVIX above its median, costs 9 CAGR points, far more than lower leverage would cost for the same drawdown. Refuted.
+## 2026-12-15 Insider conviction buys (Form 4, purchase vs holdings), refuted
+`engine/experiments/insider_conviction.py`. One insider's open-market buy ($100k+) that is >= R of their holdings after
+the trade; one event per ticker per 90 days; K=10 book, 0.25% per side. 12 cells (R 0.2/0.5/0.8 x all/small x hold
+21/63) ranked on 2017-2020 Sharpe. IS-best (R 0.2, all, 63d): 18% CAGR Sharpe 0.74 in sample, 2021+ 2% CAGR Sharpe
+0.22 DD -66%. No cell beats SPY 2021+ (11.3%, 0.72); best OOS Sharpe 0.33. Refuted.
+
+## 2026-12-15 Insider selling veto on the flagship, refuted
+`engine/experiments/insider_sell_veto.py`. Rule fixed before looking: a pick with 2+ distinct insiders selling (Form 4
+code S) $1M+ in the 90 days to formation is swapped for SPY that month. Sold picks: 2016-2020 excess +0.50% (t 0.27,
+55 picks), 2021+ -1.58% (t -1.24, 87 picks); sign flips. Veto CAGR 67.3% vs 75.7% baseline (82.4 vs 98.3 in
+2016-2020, 52.1 vs 55.7 in 2021+), Sharpe 1.74 vs 1.87. Refuted. 10b5-1 flag only exists 2023+, not tested.
+
+## 2026-12-15 Reference: flagship at constant leverage (no news signal)
+Monthly basket x L, borrow 6%/yr on L-1. L 1.35: all 104.4% CAGR Sharpe 1.83 DD -28.6% (2016-2020 139.4%, 2021+
+74.5%). L 1.5: all 117.4%, Sharpe 1.81, DD -31.7% (2021+ 82.8%). 100% CAGR over the full history needs only ~1.3x
+leverage; no news signal tested so far beats constant leverage out of sample, so 100% is a leverage choice, not news.
+
+## 2026-12-15 Discretionary (non-10b5-1) insider sales veto on the flagship, refuted
+`insider_sell_veto.py`, second part. Form 4 10b5-1 box exists from 2023-04 (about half of sales flagged). Same rule
+(2+ sellers, $1M+, 90 days) counting only sales without a plan. 2023-04..2024 (in sample): 10 flagged picks, excess
+-0.27% (t -0.06); veto 68.8% vs 70.4% CAGR. 2025+: 12 picks, -4.72% (t -1.08); veto 100.5% vs 105.8% baseline.
+All-sales veto 2025+: flagged excess -6.91% (t -2.23) but sign was + in 2023-24 (+1.34%), and the veto still lowers
+CAGR. Refuted: too few picks, sign unstable.
+
+## 2026-12-15 Aggregate insider sentiment timing the flagship's leverage, refuted
+`engine/experiments/insider_agg_lev.py`. Ratio = Form 4 buy filings / (buy + sell) in the prior 90 days; 1.5x when
+above its expanding median, else 1x; vs constant leverage at the same mean. 2017-2020: basket +9.87%/month when on vs
++3.00% off (t 2.21), timed 141.8% vs const 1.24x 123.7% (Sharpe 1.90 vs 1.96). 2021+: +4.33% vs +4.62% (t -0.13),
+timed 64.2% vs const 1.15x 63.8%. In-sample edge gone out of sample. Refuted.
+Grid (`insider_agg_lev grid`, 16 cells: lookback 30/60/90/180 x median expanding/24m x 1.5/2.0x, ranked on 2017-2020
+CAGR gain over constant leverage at the same mean): IS-best (90d, expanding, 2x) 191.5% in sample (+38.8 pts over
+constant), 2021+ 72.3% CAGR, +0.2 pts over constant, Sharpe 1.66 (1x flagship 1.74). No cell reaches 100% 2021+
+(best after the fact 94.9%, 60d/24m/2x, +18.9 over constant). Refuted.
+
+## 2026-12-15 Activist stakes (initial SC 13D), refuted
+`engine/experiments/activist_13d.py`. EDGAR full-index form.idx, initial SC 13D only, subject CIK -> ticker via Form 345
+issuer records (nearest within 365 days); 6,658 events with a ticker. Buy next open, K=10 book, 0.25%/side. 6 cells
+ranked on 2017-2020 Sharpe: IS-best (small, 63d) 22% CAGR Sharpe 0.82 in sample, 2021+ -9% CAGR Sharpe -0.25 DD -56%.
+Best 2021+ cell (all, 63d) 12% / 0.52, below SPY (11.3% / 0.72 Sharpe). Refuted. Caveat: a filer that is itself a
+Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
