@@ -1,0 +1,76 @@
+"""Cross-sectional return dispersion (Maio 2016, J. Empirical Finance "Cross-sectional return dispersion and the equity
+premium": high dispersion of stock returns predicts a lower market premium; Stivers & Sun 2010 link it to the business
+cycle). Top 500 by dollar volume (xs_cgo.py loader), 2017+: disp = cross-sectional std of 21-session stock returns,
+previous close. Month-end correlation with next-month QQQ return, then as a put-leverage switch on the final QQQ wheel
+(1.5x when dispersion is below its median, the paper's good state) vs constant leverage at the same average (frontier).
+  deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/wheel_dispersion.py"""
+import dataclasses
+import numpy as np
+import pandas as pd
+from engine.backtest import Backtest
+from engine.config import Config
+from engine.experiments.wheel import wheel, rules, stats, earnings_block
+
+CAP = 208_627
+bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+sess = pd.DatetimeIndex(bt.sessions)
+IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))
+from engine import data
+from engine.experiments.auditor_scan import prices
+TOP, D = 500, 0.7
+
+
+def members(year):   # same as volume_batch.py
+    for day in range(2, 12):
+        g = data._polygon(f"/v2/aggs/grouped/locale/us/market/stocks/{year}-01-{day:02d}", adjusted="false")
+        if g:
+            break
+    g = [r for r in g if r['T'].isalpha() and r['c'] >= 5]
+    return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:TOP]]
+
+
+cols = {}
+for y in range(2017, 2027):
+    for tk in members(y):
+        try:
+            b = prices(tk, y - 1)
+        except Exception:
+            continue
+        b = b[b.index < f'{y + 1}-01-01']
+        if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
+            continue
+        for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):
+            cols.setdefault(k, {}).setdefault(tk, []).append(s)
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
+c = P['c']['2016':]
+live = P['live'].reindex(c.index).fillna(False).astype(bool)
+r = c.pct_change(fill_method=None)
+spy = data.bars('SPY', '2016-01-01').adj_close.pct_change().reindex(c.index)
+rm = r.where(live).mean(1)
+rw = r.where(live)
+rho = (c / c.shift(21) - 1).where(live).std(1).shift()['2017':]   # dispersion, previous close (name kept from wheel_avgcorr.py)
+q = data.bars('QQQ', '2016-01-01').adj_close
+me = rho.groupby(rho.index.to_period('M')).tail(1)
+y = (q.shift(-21) / q - 1).reindex(me.index)
+for a, b in (('2017', '2030'), ('2017', '2021'), ('2022', '2030')):
+    x, z = me[a:b], y[a:b].fillna(0)
+    print(f"dispersion -> next-month QQQ {a}-{b}: n {len(x)} corr {np.corrcoef(x, z)[0, 1]:+.2f} t {np.corrcoef(x, z)[0, 1] * (len(x) - 2) ** .5:+.1f}")
+C = {'dispersion < expanding median': rho < rho.expanding(250).median(), 'dispersion < 1y median': rho < rho.rolling(250).median(),
+     'dispersion > expanding median (control)': rho > rho.expanding(250).median()}
+f = lambda x: f"{x['cagr'] * 100:6.2f} / {x['sharpe']:.2f} / {x['max_dd'] * 100:6.2f}"
+run = lambda **v: wheel(bt, 'QQQ', **(base | v))[0].reindex(sess)
+print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd;  frontier = constant lev at the same average')
+K = {}
+for L in (1.0, 1.1, 1.2, 1.3, 1.4, 1.5):
+    e = run(lev=L); K[L] = stats(e)
+    print(f"{f'constant {L:.1f}x':38s} avg {L:.2f}x {f(stats(e))} | {f(stats(e[IS]))} | {f(stats(e[OOS]))}")
+Ls = sorted(K)
+fr = lambda a, k: np.interp(a, Ls, [K[x][k] for x in Ls])
+for n, c in C.items():
+    c = c.reindex(sess, method='ffill').fillna(False).astype(bool)
+    a = 1 + 0.5 * c.mean()
+    e = run(lev=pd.Series(1.0, sess).where(~c, 1.5)); s = stats(e)
+    print(f"{f'1.5x when {n}':38s} avg {a:.2f}x (IS {c[IS].mean():.0%} OOS {c[OOS].mean():.0%} on) {f(s)} | {f(stats(e[IS]))} | {f(stats(e[OOS]))}"
+          f"  | frontier {fr(a, 'cagr') * 100:6.2f} / {fr(a, 'sharpe'):.2f} / {fr(a, 'max_dd') * 100:6.2f}  edge {(s['cagr'] - fr(a, 'cagr')) * 100:+.2f} pt")

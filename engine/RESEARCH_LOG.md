@@ -6050,3 +6050,8 @@ blackout) 40.33/1.81/-13.12 edge +1.70 vs frontier 1.79, consistent with a t < 1
 wheel_nfp.py: BLS rule dates (third Friday after the week of the 12th), bars from 2016-12. Release-day minus other-day
 mean return t: QQQ -0.4 (<=2023 -0.1, 2024+ -0.5), SPY +0.2 (+0.9 / small). Wheel puts 1.5x the session before: edge -0.66
 (Sharpe 1.83 at avg 1.02x); NFP week 34.97/1.73/-13.70 edge +0.01; control (other weeks) +0.35. No premium. Refuted.
+
+## Cross-sectional return dispersion (Maio 2016, Stivers-Sun 2010), 2026-12-15
+wheel_dispersion.py: std across the top 500 of 21-session returns, previous close. Next-month QQQ corr +0.04 t +0.4
+(2017-21 +0.6, 2022+ -0.2). Wheel puts 1.5x when dispersion is low (the paper's good state): expanding median edge -1.20,
+1y median edge -1.54 (Sharpe 1.73-1.75); the reverse control +1.65 at Sharpe 1.76 < frontier ~1.80. Refuted.
