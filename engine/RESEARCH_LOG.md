@@ -4751,3 +4751,18 @@ equal-weight universe [IS 2017-2021 | OOS 2022+].
 - Intraday 21d reversal: wrong sign, spread -0.31 | -0.65 (intraday returns continue in large caps here).
 - Overnight minus intraday: spread +0.16 | -0.27.
 Verdict: no long-only edge; the one paper-consistent result (overnight momentum) needs the short leg.
+
+### 2026-12-15: cross-asset lead-lag into SPY / QQQ (`engine/experiments/lead_lag.py`, `tlt_lead.py`)
+
+Quantpedia "oil predicts equity returns" (Driesprong, Jacobsen & Maat 2008), Hong, Torous & Valkanov 2007 (industries
+lead the market: retail, metals, petroleum, real estate) and the copper / gold ratio. ETF proxies 2017-2026: USO, XLE,
+XME, XRT, IYR, CPER / GLD, TLT. Next-month and next-week SPY / QQQ return regressed on this period's predictor return,
+slope t [all | <=2021 | 2022+], plus a timing book signed from the <=2021 fit.
+- Monthly: no predictor has the same significant sign in both halves. Oil (USO) t -0.4 | -0.9 | +0.5 for SPY: the
+  Driesprong effect is absent. XLE -3.1 only in 2022+; IYR -1.1 | -2.1; copper / gold -0.4 | -1.1.
+- Weekly (Friday weeks): TLT +2.5 | +1.8 for SPY, +1.9 | +1.9 for QQQ, the one consistent-looking result.
+  `tlt_lead.py` checks it with total returns (dividends added) across week anchors and 1/2/4-week lookbacks: <= 2021
+  it is about zero for Monday-Thursday anchors (t -0.9..+0.9, one -3.3) and only the Friday anchor is positive; 2022+ it
+  is positive for every anchor (t +1..+2.7). Daily lag 1: +5.9 <= 2021 (2020), -1.3 / -0.9 in 2022+.
+Verdict: no edge. The TLT lead is the 2022+ positive stock-bond correlation regime, not a stable lead; anchor-dependent
+in the first half, so no wheel overlay was run.
