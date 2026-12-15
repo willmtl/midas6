@@ -5051,3 +5051,10 @@ Four more pre-set themes, same protocol (2021-07..2023 picks, 2024+ checks): sho
 takeover target, big-tech AI deal. Few events (5-193). IS-best per theme -> 2024+: CEO exit short 21d +7% / 0.89 ->
 -2%; short-seller long small 5d +3% -> 0%, short all 63d +19% / 0.65 -> +1%; takeover long small 63d +3% -> +1%; AI deal
 long small 5d +1% -> -2%. vs SPY 2024+ 14.1%. Refuted.
+
+## Flagship leverage by market-wide news volume (2026-12-15, `flagship_newsvol`)
+Polygon distinct-article count in the formation month vs its trailing 6-month median; calm (below) or busy months get
+H = 1.5/2x, else 1x, borrow 6%/yr; vs constant leverage at the same mean (calm share 39%, busy 52%). IS 2021-07..2023
+pick: busy 2x Sharpe 0.98 vs const 1.52 0.79 -> 2024+ 138% / 2.01 DD -39% vs const 1.52 161% / 2.24 DD -31%: fails.
+Hindsight: calm 2x 2024+ 175% / 2.17 DD -22% vs const 1.39 145% / 2.25 DD -28%, but it lost in sample (0.75 vs 0.80);
+not adopted. Any leverage >= 1.2x clears 100% CAGR in 2024+ only because the flagship made 98% there, not from news.
