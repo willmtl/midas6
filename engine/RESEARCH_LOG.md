@@ -3844,3 +3844,24 @@ leverage at the same max DD, frontier 0.5..1.5: 0.5 15.92/-5.00, 0.8 25.34/-7.61
 Verdict: bullish structures (bull put spread +2.66 x2, bull call +1.60) are the only ones that beat leverage, i.e. extra
 long exposure during held stretches sold as short premium; hedges and call sales lose. Bull put 7d 0.20/0.05 x2 stays the
 candidate.
+
+## 2026-12-15 Overlay grid: every structure x situation x gate on the final wheel, then daily mark-to-market
+Scripts: `engine/experiments/wheel_overlay_grid.py`, `wheel_overlay_mtm.py`, `wheel_overlay_mtm_check.py`.
+Grid: 19 structures (short/long puts and calls, the four verticals, collar, risk reversal, strangle, straddle, iron condor,
+call fly, call/put ratios) x 7/30 DTE x size 1/2 x 6 situations from the final wheel's log (held no call, put open, call
+open, cash no option, earnings skip, every day) x 34 gates (EMA50, isortino, down+intra, up/down day, RSI 30/70, RV,
+put-call wing skew, ATM put vs call IV, MACD, Bollinger, VXN level, VIX term structure, IV rank, weekly Heikin-Ashi,
+daily pivot, Chaikin A/D accumulation, 60d beta, asymmetric up/down beta). 12,812 variants, P&L compounded into the final
+wheel's equity; edge = CAGR points vs the final wheel at the constant leverage (0.5..2.5) with the same max DD.
+Skew facts: 0.20 put IV - 0.20 call IV averages 5.66 vol points; ATM put - call IV averages 0.26, put above on 53% of days.
+- Expiry-booked: 2,530 variants with edge > 0, 2,207 also positive 2024+; top was risk reversal 30d every day beta low x2 +24.12.
+- Daily mark-to-market (each leg at mid every session) of the top 15: every 30-day winner dies (risk reversal beta low
+  -27.98, short put 0.20 30d beta low -37.08, strangle VIX backwardation -37.25); expiry booking hid in-trade losses from DD.
+- Survivors, all 7-day x2 while holding shares with no call open (marked: CAGR/Sharpe/DD, edge, IS <=2023, OOS 2024+):
+  - short put 0.20, ATM put IV > call IV: 45.44/2.21/-8.97, +16.12, IS +17.44, OOS +16.26 (n 102). Same on all held days
+    42.97/1.98/-11.30 +7.76; 30 random-day placebos at the gate's rate mean -5.94, 95th +6.95, p 0.00.
+  - bull put 0.20/0.05, same gate: 41.37/2.08/-9.01, +11.91, IS +13.54, OOS +11.59. All days +2.48; placebo mean -7.81, 95th +3.83, p 0.00.
+  - risk reversal 0.20/0.20, EMA50 down: +10.03; all days +10.29, so the gate adds nothing, it is extra beta.
+Caveats: the gate was picked out of 12,812 on the full period, so the 2024+ split is not a true holdout; 30 placebos only
+bound p at about 0.03; 2 naked puts on top of held shares is about 3x QQQ for a week and the sample has no 2000/2008 crash;
+margin not checked. Verdict: candidate (short put or bull put x2, held no call, ATM put IV > call IV), not adopted.
