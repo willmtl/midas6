@@ -3574,6 +3574,64 @@ Base flagship (pullback half only): +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.
 
 Cash below 200d even deepens DD (-24.8%): worst months come in uptrends, and the rebound months are skipped.
 Regime splits of the base trace (month-end SPY state at formation): below ~200/300/400/500d avg months average +8.1/+7.0/+7.3/+6.9% vs +5.1-5.5% above. Monthly floor pivots: below S2 +7.6% (n=7), above R1 +3.6% (n=48); quarterly: below S2 +29.4% (n=2), S2-S1 +9.2% (n=10), above R1 +3.7% (n=77). Value picks rebound out of selloffs; stay invested.
+### 2026-12-14: Heikin Ashi on QQQ shares and the QQQ wheel (`engine/experiments/wheel_ha.py`)
+HA = `indicators.weighted_ha` > 0 (daily n 1/3/5/10/20) or `weekly_ha` (n 1/2/4/8); green = > 0, red = < 0.
+- QQQ shares long/cash (Yahoo 1999+, excess Sharpe, best parameter pre-2016 scored 2016+): HA d20 0.76 post vs
+  buy-hold 0.75, DD -30% vs -35%; TSMOM 0.73, 50/200 0.73, MACD>0 0.76 (DD -20%). Grid median 0.62, d1 0.32. Same
+  story as the other trend rules: no return edge, some DD control, MACD/SMA do it better.
+- Best QQQ wheel (`down+intra`, 7 DTE, 0.20-delta puts, 0.50-delta calls, roll), 2020-03 on, CAGR / Sharpe / DD /
+  2020-22 / 2023+: base 28.5 / 1.54 / -13.6 / 28.2 / 28.6.
+  - Calls on HA red instead of down+intra: 10.1-12.1 / 0.80-0.98 (calls too often, shares called away). Calls on
+    down+intra AND HA red: 26.8-27.2 / 1.39-1.47. All worse.
+  - Puts only on HA green: 11.0-18.4 / 1.02-1.35. Worse.
+  - Puts only on HA red: d3 23.5 / 1.39, d10 20.4 / 1.31, w1 18.9 / 1.28, w4 25.1 / 1.65 / -8.5 (2020-22 29.7, 2023+
+    21.7). w4 is the lone cell above base on Sharpe and DD, with lower CAGR, worse 2023+, and its neighbours all below
+    base: noise, not adopted.
+Weekly grid on the wheel (puts only on weekly HA red, `weekly_ha` n): w1 18.9 / 1.28 / -9.9, w2 identical, w3 21.1 /
+1.34 / -10.1, w4 25.1 / 1.65 / -8.5, w6 25.4 / 1.65 / -8.8, w8 20.7 / 1.36 / -10.5. Calls gated on weekly red, or puts
+on weekly green: all below base for every n. So w4-w6 is a 2-cell plateau, not a lone cell.
+Levered to the base's drawdown (puts on lev x cash, margin at T-bill + 1%):
+| puts on weekly HA red | CAGR / Sharpe / DD / 2020-22 / 2023+ |
+|---|---|
+| w4, lev 1.25 / 1.5 | 30.8 / 1.61 / -10.5 / 37.1 / 26.2; 36.6 / 1.59 / -12.9 / 44.9 / 30.6 |
+| w6, lev 1.25 / 1.5 | 31.1 / 1.62 / -10.8 / 37.1 / 26.7; 36.9 / 1.60 / -12.9 / 44.9 / 31.2 |
+| base, lev 1 | 28.5 / 1.54 / -13.6 / 28.2 / 28.6 |
+At matched DD (-12.9 vs -13.6) the weekly-red put gate x1.5 beats the base by +8 CAGR, and in both halves (2023+ 30.6-31.2
+vs 28.6). CANDIDATE, not adopted: one 2020-26 sample (no options before 2020, no walk-forward), w1-w3 and w8 below base,
+margin needed, and 2023+ unlevered is 6 points under base (the gain comes from leverage on fewer, better-timed puts).
+Shares and the call side: refuted.
+
+### 2026-12-14: checks on the weekly HA put gate (`engine/experiments/wheel_ha_check.py`, `wheel_synth_crash.py` tail)
+Fair leverage, QQQ wheel 2020-03 on (CAGR / Sharpe / DD / 2020-22 / 2023+):
+| puts filter | lev 1.0 | lev 1.5 |
+|---|---|---|
+| none (base) | 28.5 / 1.54 / -13.6 / 28.2 / 28.6 | 41.7 / 1.48 / -21.3 / 42.9 / 40.8 |
+| weekly HA w4 red | 25.1 / 1.65 / -8.5 / 29.7 / 21.7 | 36.6 / 1.59 / -12.9 / 44.9 / 30.6 |
+| weekly HA w6 red | 25.4 / 1.65 / -8.8 / 29.7 / 22.3 | 36.9 / 1.60 / -12.9 / 44.9 / 31.2 |
+| last weekly candle red | 25.8 / 1.54 / -10.2 / 26.3 / 25.2 | 37.5 / 1.48 / -15.4 / 39.5 / 35.7 |
+| RSI14 < 50 | 22.5 / 1.37 / -12.4 | 32.6 / 1.31 / -19.5 |
+| below EMA50 | 22.3 / 1.33 / -12.0 | 31.6 / 1.26 / -19.3 |
+| daily HA d3 red | 23.5 / 1.39 / -19.4 | 33.3 / 1.32 / -29.0 |
+| isortino < 0 | 12.4 / 0.99 / -11.6 | 16.7 / 0.89 / -18.8 |
+Placebo, random whole weeks with the same 34% red share, lev 1.5, 10 seeds: Sharpe median 1.13, max 1.28, CAGR 13-25.
+So the HA gate is not just "fewer puts + leverage": it beats the base at equal leverage on Sharpe and DD (-12.9 vs -21.3
+at 1.5x) and every random gate. Plain last-week-red keeps the CAGR but not the DD cut.
+Year by year % (base 1x, base 1.5x, w4 1x, w4 1.5x, w6 1.5x): 2020 59.9 / 94.1 / 55.5 / 85.8 / 85.8; 2021 18.0 / 29.3 /
+8.9 / 14.3 / 14.3; 2022 8.5 / 11.6 / 23.6 / 35.1 / 35.1; 2023 39.1 / 57.8 / 10.4 / 13.3 / 13.3; 2024 12.7 / 16.5 / 8.7 /
+10.8 / 14.5; 2025 30.9 / 44.3 / 36.5 / 55.3 / 55.3; 2026 31.0 / 44.6 / 32.6 / 47.2 / 45.2. Gate wins 2022/2025/2026,
+loses big in steady bulls (2021, 2023: 13 vs 58 levered). Lumpy: a few years carry it.
+Other wheels (2020-03 on): SPY none 15.8 / 0.89 / -25.1, gate w4 or w6 16.2 / 0.92 / -24.8 (lev 1.5: 18.8 / 0.87 vs
+20.3 / 0.90): tiny plus. IWM none 11.1 / 0.74 / -25.4, gate 2.4 / 0.27 / -25.4: kills it. Not a general rule.
+Synthetic BS wheel 1999+ (calls on down days, m 1.422, gate from Yahoo weekly HA): no gate 30.6 / 2.21 / -35.6, w4 red
+14.2 / 1.42 / -27.4, w6 13.4 / 1.35; at 1.5x 47.3 / 2.12 / -50.8 vs w4 20.6 / 1.34 / -39.4. Worse in every era (dot-com
+44.2 vs 37.7, GFC 29.9 vs 17.2, 2003-19 27.8 vs 10.6). But the synth also says 2020-26 gate 14.2 vs real 25.1, so the
+simplified sim (no rolls, fixed 5-session puts, no intraday leg) does not reproduce the gate; weak evidence, not a refute.
+Verdict: stays CANDIDATE, not adopted. Real-chain evidence (placebo, equal leverage) favours it; IWM, the long synthetic
+and the 2021/2023 years argue against. Needs margin. TLT wheel already done (1.5% CAGR, no).
+Flagship pick filter `wha_skip` (skip picks whose weekly HA n4 is red at formation, `KW='{"wha_skip": true}'`):
++3,474%, 43.9%/yr, Sharpe 1.27 (halves 1.42 / 1.15), DD -22.7%, 118 months vs flagship +26,994%, 73.5%, 1.92 (1.98 / 1.88),
+-18.6%. Refuted: the cheap value picks are often in red weekly trends and those are the winners.
+
 ### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
 Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
 - New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
@@ -3596,3 +3654,15 @@ for unadjusted reverse splits (a day > +400%). Entry t+1, 12m hold, dead name ex
 - Point in time (name in XBI's roster at entry, 2019-09+): baseline +0.9; near low +15.2 t 0.9 (drop best 5: 0.0);
   + green DD +7.5 t 0.5 (placebo p 0.84); + vol >= 70% + green DD -8.2.
 - Verdict: no edge. The full-sample near-low "edge" is survivorship plus a few lottery winners; DD timing adds nothing on biotech.
+## 2026-12-15: morning call sale (09:35) on the final QQQ wheel
+
+`CALLS=1 python engine/live/morning_real.py`: sell the 0.50-delta call (or put, or both) at the real 09:35 quote the morning after the signal day, instead of at the close. Every day, fill 0.5 / 0.0.
+
+| open at | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| close (final wheel) | 32.65 | 1.84 | -10.78 |
+| 09:35 put | 26.60 | 1.41 | -15.85 |
+| 09:35 call | 29.06 | 1.71 | -10.95 |
+| 09:35 put + call | 23.99 | 1.31 | -15.85 |
+
+Fill 0.0 is the same within 0.1. Refuted: a morning call costs 3.6 CAGR (2020-22: 28.7 vs 37.1). The down-day close is the better moment for both legs.
