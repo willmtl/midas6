@@ -5690,3 +5690,20 @@ Script: engine/experiments/gold_platinum_lunar.py. All results are given as all 
 **Lunar cycle** (Yuan, Zheng & Zhu 2006). This compares the 15 days around the full moon with the 15 days around the new moon.
 - The difference has t +0.2 for SPY and +0.1 for QQQ, with the wrong sign for the theory.
 - Being long only in the new-moon half gives Sharpe 0.50 for SPY and 0.63 for QQQ, below holding (0.71 and 0.84). Refuted.
+
+## Cross-asset time-series momentum and large-to-small lead-lag (2026-12-15)
+
+Script: engine/experiments/cross_asset_tsmom.py. All results are given as all | <=2021 | 2022+.
+
+**Cross-asset TSMOM** (Pitkäjärvi, Suominen & Vaittinen 2020, JFE). Past bond returns are supposed to predict stocks positively.
+- The IEF 12-month return predicts QQQ's next 3 months with slope t +2.8 | +3.2 | +0.9. These are overlapping 3-month windows, so the t-stats are inflated, and the effect weakens in 2022+.
+- For the next month, t is +1.5 | +1.5 | +0.4.
+- Being long QQQ when the IEF 12-month return is above 0 gives Sharpe 0.90 | 1.20 | 0.58, against buy-and-hold at 0.87 | 1.17 | 0.64.
+- The paper's combination (own sign plus bond sign) gives 0.88 and adds nothing.
+- On SPY, every rule is below buy-and-hold.
+- Refuted: the right direction, but no timing value after 2021.
+
+**Lo & MacKinlay large-to-small lead-lag.** This regresses IWM's next-day return on today's SPY or QQQ return.
+- The slope is negative: t -5.7 | -6.3 | -1.4. The relationship is index-level daily reversal, mostly from 2020, not a lead from large caps to small caps.
+- Following yesterday's SPY sign on IWM from open to close returns -16% a year net.
+- The reversal itself was already covered by the CGW and volume reversal studies, where it lost as a gate on the wheel. Refuted.
