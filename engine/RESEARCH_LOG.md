@@ -5731,3 +5731,19 @@ Scripts: engine/experiments/intermarket.py and engine/experiments/dollar_regime.
 - 2010-2016 fails for every variant.
 - The 2022+ strength comes from a single episode, the 2022 dollar rally.
 - Refuted: the dollar trend is a weaker cousin of plain trend following, which is itself only drawdown control (see the trend-indicator study).
+
+## Senator stock trades (2026-12-15)
+
+Sources: Ziobrowski et al. 2004 (senators beat the market) and Eggers & Hainmueller 2013 (no edge). Script: engine/experiments/congress_trades.py.
+
+Data: the senate-stock-watcher aggregate JSON (a raw GitHub data file). It has 3,995 stock trades from 2017-01 to 2020-11 by 35 senators, so there is no 2022+ period. The house data bucket is closed.
+- The file has no filing date. The tradable entry is therefore set conservatively at the transaction date + 45 days (the STOCK Act limit).
+- Returns are in excess of SPY, with t-stats clustered by month.
+
+Results:
+- All buys: from the +45-day entry, +0.1% over 20 days to +0.3% over 120 days, all |t| < 0.3. From the trade day, -0.3% to -1.0%.
+- Buys of $50k or more (n 204): -1.3% over 60 days and -1.7% over 120 days from the +45-day entry.
+- Sales of $50k or more (n 289), from the +45-day entry: -3.6% over 60 days (t -1.7) and -5.3% over 120 days (t -2.1). From the trade day itself they show +6.2% over 20 days, which is inconsistent.
+- No out-of-sample period, and the only near-significant result is a single cell on the sales side.
+
+Refuted: senators' buys carry no information, which matches Eggers & Hainmueller.
