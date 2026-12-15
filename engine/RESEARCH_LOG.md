@@ -4856,3 +4856,9 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
   - Best in-sample cell (cluster 2, officer, small, 63 days): 24% CAGR, Sharpe 0.82 in sample. From 2021: **2.1% CAGR, Sharpe 0.22, DD -62%**.
   - Best 2021+ cell of all 36, picked after the fact (cluster 2, small, 21 days): 17% CAGR, Sharpe 0.76. That is about SPY (11.3%, Sharpe 0.72), and the same cell lost 1% a year in sample.
   - Insider role and small caps add nothing. Refuted.
+
+## 2026-12-15 Insider conviction buys (Form 4, purchase vs holdings), refuted
+`engine/experiments/insider_conviction.py`. One insider's open-market buy ($100k+) that is >= R of their holdings after
+the trade; one event per ticker per 90 days; K=10 book, 0.25% per side. 12 cells (R 0.2/0.5/0.8 x all/small x hold
+21/63) ranked on 2017-2020 Sharpe. IS-best (R 0.2, all, 63d): 18% CAGR Sharpe 0.74 in sample, 2021+ 2% CAGR Sharpe
+0.22 DD -66%. No cell beats SPY 2021+ (11.3%, 0.72); best OOS Sharpe 0.33. Refuted.

@@ -23,20 +23,21 @@ def quarter(q):
         try:
             z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(f"{BASE}/{q}_form345.zip", headers=UA), timeout=120).read()))
         except Exception:
-            return pd.DataFrame(columns=["acc", "filed", "ticker", "owner", "value", "officer"])
+            return pd.DataFrame(columns=["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"])
         rd = lambda n, c: pd.read_csv(z.open(n), sep="\t", usecols=c, dtype=str)
         s = rd("SUBMISSION.tsv", ["ACCESSION_NUMBER", "FILING_DATE", "ISSUERTRADINGSYMBOL", "DOCUMENT_TYPE"])
-        t = rd("NONDERIV_TRANS.tsv", ["ACCESSION_NUMBER", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE"])
+        t = rd("NONDERIV_TRANS.tsv", ["ACCESSION_NUMBER", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE", "SHRS_OWND_FOLWNG_TRANS"])
         o = rd("REPORTINGOWNER.tsv", ["ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNER_RELATIONSHIP"]).drop_duplicates("ACCESSION_NUMBER")
         o["officer"] = o.RPTOWNER_RELATIONSHIP.fillna("").str.contains("Officer")
         t = t[t.TRANS_CODE == "P"].assign(value=lambda x: pd.to_numeric(x.TRANS_SHARES, errors="coerce") * pd.to_numeric(x.TRANS_PRICEPERSHARE, errors="coerce"))
-        t = t.groupby("ACCESSION_NUMBER").value.sum().reset_index()
+        t["shares"], t["owned"] = (pd.to_numeric(t[c], errors="coerce") for c in ("TRANS_SHARES", "SHRS_OWND_FOLWNG_TRANS"))
+        t = t.groupby("ACCESSION_NUMBER").agg(value=("value", "sum"), shares=("shares", "sum"), owned=("owned", "max")).reset_index()
         d = t.merge(s[s.DOCUMENT_TYPE.isin(["4", "4/A"])], on="ACCESSION_NUMBER").merge(o, on="ACCESSION_NUMBER")
         d = d.rename(columns={"ACCESSION_NUMBER": "acc", "FILING_DATE": "filed", "ISSUERTRADINGSYMBOL": "ticker", "RPTOWNERCIK": "owner"})
         d["filed"] = pd.to_datetime(d.filed, format="%d-%b-%Y", errors="coerce")
         d["ticker"] = d.ticker.str.upper().str.strip()
-        return d[["acc", "filed", "ticker", "owner", "value", "officer"]]
-    return data._cached(f"edgar/f345r/{q}", build)
+        return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"]]
+    return data._cached(f"edgar/f345s/{q}", build)
 
 
 def events(b, c=CLUSTER):
