@@ -6454,3 +6454,13 @@ Script: `engine/experiments/wheel_held_spread_dte.py`. The bull put 0.10/0.02 x2
 | 14 | 35.35 / 1.84 / -12.51 | -2.41 | -8.50 | +7.32 | 80 |
 
 Verdict: CAGR is flat at 35-37.5 across DTEs. The edge swings with which single loss lands in the drawdown, so it is noise. DTE 10 is an island: 9 and 11 are far worse. Keep 7 DTE, matching the wheel's puts.
+
+## 2026-12-15: held-shares bull put and the earnings block
+
+Script: `engine/experiments/wheel_held_spread_earn.py`. The wheel sells no new put inside its mega-cap earnings block. This test applies the same block to the bull put 0.10/0.02 x2 on held days (fee 0.65, slip 0.25). 255 of the 807 held days fall in the block. Plain wheel: 31.29 / 1.83 / -9.56.
+
+- All held days: 36.61 / 1.93 / -8.89, edge +7.55 (IS +10.33, OOS +5.93), 142 spreads.
+- Skip the earnings block: 34.76 / 1.88 / -8.86, edge +5.79 (IS +8.71, OOS +3.85), 106 spreads.
+- Earnings block only: 31.84 / 1.77 / -17.69, edge -19.21 (IS +3.27, OOS -19.11), 60 spreads.
+
+Verdict: skipping the block gives up 1.85 CAGR with the same drawdown, so the spread keeps selling through earnings. Its premium there is still positive on net. The earnings-only run alone has a -17.69 drawdown because it shifts which days enter: one bad entry lands in a different week than in the all-days path. That single-entry sensitivity also explains the jumpy DTE table.
