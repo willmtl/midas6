@@ -3530,3 +3530,19 @@ names) 18.6 / 0.95 / -29.4 / 118 / 102, 3m vs EW +1.52 (t 2.2 on 40 non-overlapp
 looking at 8; halves: 2016..2021-06 28.1 / 1.39 vs SPY 18.1 / 1.17, 2021-07..2026 10.9 / 0.60 vs SPY 10.6 / 0.73;
 69% of names replaced monthly, before costs. Verdict: accumulation is real but it is the A/D volume signal, not the
 beta asymmetry; the combo only ties SPY in the recent half and is far below the flagship (Sharpe 1.92). No trade.
+
+### 2026-12-15: QQQ A/D (and OBV) on the final wheel (`engine/experiments/wheel_ad_gate.py`)
+
+Final wheel (earnings skip, exp_same, lev 1, 2020-03..2026) 31.29 / 1.83 / -9.56 (cagr / sharpe / max dd). Flow = line
+change over n sessions / (avg volume x n), prior session. IS <= 2023 / OOS 2024+.
+- Put gate (no new put while distributing), 8 variants (A/D, OBV x 21/63 sessions x "< 0" / own-1y pct < 20%):
+  7.45-21.16 CAGR, none better on DD than the final. ad63 < 0 21.16 / 1.42 / -10.43; obv63 1y pct 18.17 / 1.47 / -8.64.
+- Rule switches (user: "use it to switch call, put rules"), dist = flow < 0:
+  calls also when dist: ad21 12.90, ad63 20.72; calls only when dist (sig & dist): ad21 26.44 / -17.40, ad63 20.58 / -27.53;
+  put delta .10 dist / .20: ad21 21.63, ad63 25.36; put delta .20 dist / .30: ad21 29.56 / -14.02, ad63 29.30 / -17.89;
+  call delta .50 dist / .30 (otherwise): ad21 **32.60 / 1.74 / -14.58** (IS 34.12, OOS 31.41 vs 29.62), ad63 28.63 / 1.59.
+- Controls for ad21 call .50/.30: call .30 always 28.80 / 1.59 / -13.70; reversed (.30 dist / .50) 27.83 / 1.68;
+  random 21-session blocks with the same .50 share, 5 seeds, 26.43-28.59. So the A/D timing beats its placebo by ~4 CAGR,
+  but vs the final it is +1.3 CAGR for -5 pts DD and -0.09 Sharpe, best of 10 switches, and +13 of it is 2020 alone
+  (71.6 vs 58.3; 2022 19.5 vs 26.6). At matched DD the final with leverage (lev 1.23: 38.61 / -12.48) is far ahead.
+Verdict: no change to the live wheel. Weak lead only: "call delta .30 unless QQQ ad21 < 0" if re-tested out of sample.
