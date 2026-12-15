@@ -4952,3 +4952,9 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 the first session after prospectus + 173 days (about a week before the usual 180-day lockup end), known in advance.
 Short: every cell loses in 2017-2020 and 2021+ (IS-best all/21d: -3% then -28% CAGR, DD -88%), before any borrow fee.
 Long: IS-best all/63d +26% CAGR Sharpe 0.97 in 2017-2020 (the 2020 IPO boom), 2021+ -1% CAGR Sharpe 0.15 DD -59%. Refuted.
+
+## 2026-12-15 Form 144 (proposed insider sale) books, refuted
+`activist_13d 144 0 -1 2024-12-31` (short) and `... 1` (long). Electronic Form 144 starts 2023-04, so settings are picked
+on 2023-04..2024 and 2025+ is the check (short). 266,466 index rows, 22,763 events (one per ticker per 90 days), 19,459
+pass filters. Short IS-best (small, 5d) +1% CAGR Sharpe 0.16, 2025+ +5% Sharpe 0.33 DD -39%. Long IS-best (all, 63d)
++10% / 0.55, 2025+ +14% / 0.65 DD -31%: a 10-slot long book of liquid stocks, market beta, SPY 2025+ 9.5% / 0.60. Refuted.

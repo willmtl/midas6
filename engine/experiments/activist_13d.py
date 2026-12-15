@@ -3,7 +3,8 @@ of the first session after an initial SC 13D filing date (amendments skipped), o
 from EDGAR full-index form.idx (each filing listed under filer and subject); CIK -> ticker as of the filing from the
 Form 345 issuer records (delisted names included). Same price/volume filters, K-slot book and costs as insider_cluster.
 Any other form type: `activist_13d "SC TO-I"` (issuer tender offers); `activist_13d 424B4 173 -1` = IPO lockup
-expiry short (final prospectus + 173 days, about a week before the usual 180-day lockup ends; side -1 = short, costs still paid, no borrow fee). 6 cells (all vs small $1-10M dollar volume x hold 5/21/63) ranked on 2017-2020 Sharpe; 2021+ is the check.
+expiry short (final prospectus + 173 days, about a week before the usual 180-day lockup ends; side -1 = short, costs still paid, no borrow fee).
+`activist_13d 144 0 -1 2024-12-31`: Form 144 (proposed insider sale, electronic from 2023-04) short, 2025+ as the check. 6 cells (all vs small $1-10M dollar volume x hold 5/21/63) ranked on 2017-2020 Sharpe; 2021+ is the check.
   deck-stack exec backend -- python -m engine.experiments.activist_13d"""
 import io, re, urllib.request, zipfile
 import numpy as np
@@ -44,7 +45,7 @@ def issuers(q):
     return data._cached(f"edgar/f345iss/{q}", build)
 
 
-def main(form="SC 13D", shift=0, side=1):
+def main(form="SC 13D", shift=0, side=1, cut="2020-12-31"):
     side = int(side)
     ic.COST = abs(ic.COST) * side                           # book() subtracts COST; negated below for shorts
     f = pd.concat([filings13d(q, form) for q in QS]).drop_duplicates()
@@ -84,13 +85,13 @@ def main(form="SC 13D", shift=0, side=1):
         y = e[e.dvol <= hi]
         for hold in (5, 21, 63):
             r = side * book(y, hold, sess, cl, op)
-            a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+            a_, b_ = stats((1 + r[:cut].loc[r[:cut].ne(0).idxmax():]).cumprod()), stats((1 + r[pd.Timestamp(cut) + pd.Timedelta(days=1):]).cumprod())
             rows.append(dict(size=size, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                              oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
-    print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
+    m = stats((1 + spy[pd.Timestamp(cut) + pd.Timedelta(days=1):]).cumprod())
+    print(f"SPY after {cut}: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
 
 
 if __name__ == "__main__":
