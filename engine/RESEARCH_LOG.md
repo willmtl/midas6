@@ -5450,3 +5450,21 @@ Refuted. Among large caps the "small" firms are big too, so there is no slow dif
 Also checked: fundamental anomalies (gross profitability, quality) cannot be tested. Polygon's
 `/vX/reference/financials` returns 404 and `/stocks/financials/v1/*` returns 403 on this plan, and
 all_fundamentals.json is a single 2026-07 snapshot.
+
+## 2026-12-15 Keller VAA/DAA and Faber GTAA (engine/experiments/keller_taa.py)
+Sources: [Faber 2007](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461),
+[Keller & Keuning 2017, VAA](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624) and
+[Keller & Keuning 2018, DAA](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3212862).
+All rules rebalance monthly on ETFs, with a cost of 5 bp per side. Columns are [all 2017-2026 | <=2021 | 2022+].
+
+| Rule | CAGR | Sharpe (all, <=2021, 2022+) | Max DD |
+|---|---|---|---|
+| Faber GTAA5 | 2.8% | 0.47 / 0.81 / 0.11 | -8.4% |
+| VAA-G4 | 2.7% | 0.36 / 0.98 / -0.21 | -19.3% |
+| VAA-G4, QQQ offensive | 7.8% | 0.75 / 0.96 / 0.54 | -18.8% |
+| DAA-G12 | 3.8% | 0.59 / 0.90 / 0.30 | -16.5% |
+| QQQ buy-and-hold | 18.2% | 0.96 / 1.50 / 0.54 | -33.1% |
+| 60/40 SPY/IEF | 6.8% | 0.70 / 1.20 / 0.33 | -21.4% |
+
+The published rules worked until 2021 and broke down in 2022+, when stocks and bonds fell together. None beats
+QQQ's Sharpe, and all are far below the wheel's 1.83. Refuted.
