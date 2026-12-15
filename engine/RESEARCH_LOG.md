@@ -5987,3 +5987,14 @@ Verdict: no edge. At equal CAGR (about 52) the whole-book lever has higher Sharp
 - Flagship x2.0: 60.2 / 2.13 / -14.0 (2023+ 1.87); x2.5: 71.7 / 1.97 / -17.6 (2023+ 1.69); x3.0: 83.4 / 1.83 / -22.7 (2023+ 1.53).
 
 Verdict: no edge. Flagship x1.5 sits on the same full-period Sharpe as whole-book x1.3 (2.29) with 2.6 less CAGR and a 1.1-point smaller drawdown, but it is weaker since 2023 (2.08 vs 2.14); higher flagship leverage drops Sharpe fast. Whole-book leverage stays.
+
+## Bootstrap of the hedged 80/20 Sharpe gain (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_boot.py`. Daily returns 2020-03+ of the wheel, the unhedged 80/20, the hedged 80/20 (short IWM h 1.0) and the hedged x1.3, resampled together in paired 21-session blocks 2000 times. Full-sample daily Sharpe: unhedged 2.13, hedged 2.37, hedged x1.3 2.29, wheel 1.84.
+
+- Hedged minus unhedged: mean +0.19, 5-95% [+0.02, +0.37], below zero in 2.6% of resamples.
+- Hedged x1.3 minus unhedged: mean +0.11, 5-95% [-0.06, +0.29], below zero in 14.3%.
+- Unhedged 80/20 minus wheel: mean +0.32, 5-95% [+0.05, +0.60], below zero in 2.3%.
+- Hedged 80/20 minus wheel: below zero in 0.2%.
+
+Verdict: the mix over the wheel alone and the IWM hedge over the unhedged mix are both reasonably firm on this sample (about 97-98% of resamples). The levered x1.3 version's Sharpe gain over the unhedged mix is not (86%); its case rests on CAGR at a similar drawdown. Caveat: the bootstrap only resamples the 2020-03+ history, so it does not cover regime change (the hedge gain is larger in 2020-22) or the choices made while picking these variants.

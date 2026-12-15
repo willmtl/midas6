@@ -1,6 +1,6 @@
-"""Moving-block bootstrap (20-session blocks, 2000 draws, seed 0) of the daily Sharpe gain of the wheel + flagship mix with
-the flagship sleeve hedged short IWM (h x month exposure, 0.5%/yr short cost, as wheel_flag_hedge) over the unhedged
-80/20, daily rebalance; frames as wheel_flag_rebal, 2020-03+."""
+"""Block bootstrap of the hedged 80/20 Sharpe gain: daily returns of unhedged 80/20, hedged 80/20 (short IWM h 1.0) and hedged
+x1.3, resampled in paired 21-session blocks 2000 times; share of resamples where the hedged Sharpe is below the unhedged.
+Frame as wheel_flag_hedge_lev."""
 import json
 import pandas as pd
 from engine import data
@@ -75,18 +75,34 @@ for name, d, a in (("no add", 0, 0),):
     we.index = pd.DatetimeIndex(we.index).tz_localize(None).normalize()
     rw = we.pct_change().dropna()
     rf = r0.reindex(rw.index).fillna(0)
+    print(f"daily corr wheel/flagship {rw.corr(rf):.2f}, monthly {(1 + rw).resample('ME').prod().corr((1 + rf).resample('ME').prod()):.2f}", flush=True)
+    def mix(k, g):
+        a, b = (1 + rw).groupby(g).cumprod(), (1 + rf).groupby(g).cumprod()
+        v = k * a + (1 - k) * b
+        prev = v.groupby(g).shift(1).fillna(1)
+        return v / prev - 1
+    books = {"wheel only": rw, "80/20 unhedged": mix(0.8, rw.index.to_period("Y-DEC")), "wheel x1.2": 1.2 * rw - 0.2 * 0.05 / 252}
+    rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    ir = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
-    sh = lambda x: x.mean(axis=-1) / x.std(axis=-1) * np.sqrt(252)
-    R = np.vstack([rw.values, rf.values, (ex * (ir + 0.005 / 252)).values])
-    n, L = R.shape[1], 20
+    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    un = books["80/20 unhedged"]
+    rf = rf0 - ex * (ir0 + 0.005 / 252)
+    hb = mix(0.8, rw.index.to_period("Y-DEC"))
+    X = pd.concat([un, hb, 1.3 * hb - 0.3 * 0.05 / 252, rw], axis=1).dropna().values
     rng = np.random.default_rng(0)
-    starts = rng.integers(0, n - L, (2000, n // L))
-    ix = (starts[:, :, None] + np.arange(L)).reshape(2000, -1)
-    half = np.arange(n) >= np.searchsorted(rw.index, pd.Timestamp("2023-01-01"))
-    book = lambda X, k, h: k * X[0] + (1 - k) * (X[1] - h * X[2])
-    for k, h in ((0.8, 0.5), (0.8, 1.0), (0.7, 0.5), (0.7, 1.0)):
-        d = sh(book(R[:, ix], k, h)) - sh(book(R[:, ix], 0.8, 0))
-        g23 = sh(book(R[:, half], k, h)) - sh(book(R[:, half], 0.8, 0))
-        print(f"  {int(k * 100)}/{100 - int(k * 100)} h {h} - 80/20 unhedged: Sharpe gain {sh(book(R, k, h)) - sh(book(R, 0.8, 0)):.2f} (2023+ {g23:.2f}), boot median {np.median(d):.2f}, 5th pct {np.percentile(d, 5):.2f}, P(gain > 0) {(d > 0).mean():.3f}", flush=True)
+    n, B = len(X), 21
+    sh = lambda a: a.mean(0) / a.std(0) * np.sqrt(252)
+    print("full sample sharpe unhedged / hedged / hedged x1.3 / wheel:", np.round(sh(X), 2), flush=True)
+    res = []
+    for _ in range(2000):
+        st = rng.integers(0, n - B, n // B + 1)
+        res.append(sh(np.concatenate([X[s:s + B] for s in st])[:n]))
+    res = np.array(res)
+    for j, nm in ((1, "hedged"), (2, "hedged x1.3"), (0, "unhedged")):
+        d = res[:, j] - res[:, 0] if j else res[:, 0] - res[:, 3]
+        lab = f"{nm} - unhedged" if j else "unhedged 80/20 - wheel"
+        print(f"  {lab}: mean {d.mean():+.2f}, 5-95% [{np.percentile(d, 5):+.2f}, {np.percentile(d, 95):+.2f}], share < 0 {(d < 0).mean():.3f}", flush=True)
+    for j, nm in ((1, "hedged"), (0, "unhedged")):
+        d = res[:, j] - res[:, 3]
+        print(f"  {nm} 80/20 - wheel: share < 0 {(d < 0).mean():.3f}", flush=True)
