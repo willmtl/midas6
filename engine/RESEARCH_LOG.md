@@ -5599,3 +5599,14 @@ Gold leaves Sharpe flat (+0.01 at most) and costs 1.7-3.5 points of CAGR for abo
 - Flagship alone: 82.6 / 1.69 / -28.3 vs 84.5 / 1.71 / -28.3
 
 The gain is +0.4-0.6 CAGR with Sharpe flat. It is not worth moving money between two accounts; parking the idle flagship cash in SGOV is enough.
+
+## Wheel + flagship mix, block bootstrap of the Sharpe gain (2026-12-15) — 80/20 robust
+
+`wheel_flag_boot.py` runs a moving-block bootstrap (20-session blocks, 2000 draws, seed 0) on the paired daily returns of the wheel and the flagship (2020-03+). Both books are resampled on the same days, which keeps their correlation. It compares the daily Sharpe of the daily-rebalanced mix with the wheel alone.
+
+- 80/20: actual gain +0.28, bootstrap median +0.31, 5th percentile +0.08, P(gain > 0) 0.986
+- 70/30: actual gain +0.27, median +0.31, 5th percentile -0.01, P 0.947
+- 50/50: actual gain +0.15, median +0.19, 5th percentile -0.25, P 0.750
+- Flagship alone vs wheel: median -0.13, P(> 0) 0.361
+
+The 80/20 diversification gain is robust to resampling the path. 70/30 is borderline at 5%, and heavier flagship weights are not reliable. This supports 80/20 as the Sharpe-first split. It only covers 2020-03+, one regime with no deep bear in the flagship's history beyond 2022.
