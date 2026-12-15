@@ -4298,3 +4298,45 @@ Final: 31.29 / 1.83 / -9.56.
 - Hammer / shooting star / marubozu move nothing (8-40 weeks).
 
 Keep a fixed 0.20.
+### 2026-12-15: upside vs downside beta (`backend/updown_beta_study.py`)
+
+Question: are there stocks that rise with SPY but don't fall with it (high b_up, low b_dn), and can we hold them?
+Daily candle universe (2,826 names, price >= $5, 63d median $vol >= $5M, ~1,530/month), month-end sorts on trailing 252d
+b_up (SPY up days), b_dn (SPY down days), asym = b_up - b_dn; equal-weight quintiles held 1 month, 2016-11..2026-11.
+Names with a daily move > 50% in the window dropped (unadjusted splits gave b_up ~300); forward month clipped 1/99 pct.
+- Persistence, Spearman trailing vs next 252d: beta +0.67, b_up +0.44, b_dn +0.49, asym +0.03 (57% of months > 0).
+  The asymmetry is noise: beta persists, the up/down gap does not.
+- cagr / sharpe / maxdd / up-capture / down-capture (SPY 14.0 / 0.93 / -23.9 / 100 / 100; EW all 9.9 / 0.59 / -30.9):
+  asym Q1 (lowest) 11.6 / 0.59 / -37.5 / 112 / 128; Q2 12.3 / 0.72; Q3 10.6 / 0.68; Q4 8.9 / 0.57;
+  Q5 (highest) 5.4 / 0.36 / -35.9 / 93 / 133. Top-asym names fall MORE than SPY next month (down-capture 133) and
+  earn least: the gap mean-reverts. Top-third b_up + bottom-third b_dn (85 names/mo) 8.1 / 0.49 / -32.2 / 90 / 110.
+- Low b_dn alone (Q1) 7.5 / 0.60 / -21.9, down-capture 66 but up-capture 61: it is just low beta.
+Verdict: no edge. A stock-level "up with SPY, not down" profile can't be picked from history; it only exists bought
+as convexity (calls, put-protected stock), at a price. Not tested: options version (already covered by tail-hedge work).
+Follow-up, "it could be accumulation" (same script, section 3): if a high up/down gap is buying support it should pay
+over 3-12 months and line up with volume. A/D = 63-session change of the accumulation/distribution line / 63d avg volume.
+Forward excess vs the equal-weight universe, % (t over dates, overlapping): asym Q5 x3 -0.69 (t -2.9), x12 -0.87;
+asym63 (63d window) Q5 x3 -0.22, x12 +0.12: the gap alone stays useless at any horizon. A/D alone carries it:
+ad Q5 x3 +0.74 (t 3.2), x12 +1.41; ad Q1 x3 -1.34 (t -5.6), x12 -3.30 (distribution is the stronger side).
+asym Q5 & ad Q1 x12 -5.03 (t -5.5): a stock holding up while volume distributes is the worst cell.
+Monthly-held EW (cagr / sharpe / maxdd / upcap / dncap): ad Q5 13.1 / 0.81 / -24.7 / 96 / 96; asym63 Q5 & ad Q5 (~54
+names) 18.6 / 0.95 / -29.4 / 118 / 102, 3m vs EW +1.52 (t 2.2 on 40 non-overlapping quarters). That cell was picked after
+looking at 8; halves: 2016..2021-06 28.1 / 1.39 vs SPY 18.1 / 1.17, 2021-07..2026 10.9 / 0.60 vs SPY 10.6 / 0.73;
+69% of names replaced monthly, before costs. Verdict: accumulation is real but it is the A/D volume signal, not the
+beta asymmetry; the combo only ties SPY in the recent half and is far below the flagship (Sharpe 1.92). No trade.
+
+### 2026-12-15: QQQ A/D (and OBV) on the final wheel (`engine/experiments/wheel_ad_gate.py`)
+
+Final wheel (earnings skip, exp_same, lev 1, 2020-03..2026) 31.29 / 1.83 / -9.56 (cagr / sharpe / max dd). Flow = line
+change over n sessions / (avg volume x n), prior session. IS <= 2023 / OOS 2024+.
+- Put gate (no new put while distributing), 8 variants (A/D, OBV x 21/63 sessions x "< 0" / own-1y pct < 20%):
+  7.45-21.16 CAGR, none better on DD than the final. ad63 < 0 21.16 / 1.42 / -10.43; obv63 1y pct 18.17 / 1.47 / -8.64.
+- Rule switches (user: "use it to switch call, put rules"), dist = flow < 0:
+  calls also when dist: ad21 12.90, ad63 20.72; calls only when dist (sig & dist): ad21 26.44 / -17.40, ad63 20.58 / -27.53;
+  put delta .10 dist / .20: ad21 21.63, ad63 25.36; put delta .20 dist / .30: ad21 29.56 / -14.02, ad63 29.30 / -17.89;
+  call delta .50 dist / .30 (otherwise): ad21 **32.60 / 1.74 / -14.58** (IS 34.12, OOS 31.41 vs 29.62), ad63 28.63 / 1.59.
+- Controls for ad21 call .50/.30: call .30 always 28.80 / 1.59 / -13.70; reversed (.30 dist / .50) 27.83 / 1.68;
+  random 21-session blocks with the same .50 share, 5 seeds, 26.43-28.59. So the A/D timing beats its placebo by ~4 CAGR,
+  but vs the final it is +1.3 CAGR for -5 pts DD and -0.09 Sharpe, best of 10 switches, and +13 of it is 2020 alone
+  (71.6 vs 58.3; 2022 19.5 vs 26.6). At matched DD the final with leverage (lev 1.23: 38.61 / -12.48) is far ahead.
+Verdict: no change to the live wheel. Weak lead only: "call delta .30 unless QQQ ad21 < 0" if re-tested out of sample.

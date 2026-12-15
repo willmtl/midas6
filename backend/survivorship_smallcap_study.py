@@ -1329,7 +1329,7 @@ def build():
         rswk30_m[t] = _since.reindex(midx, method="ffill")
     rswk30_m = pd.DataFrame(rswk30_m).reindex(index=midx, columns=common)
     print(f"weekly RS-30-cross recency panel: {int(rswk30_m.notna().any().sum())} names", flush=True)
-    dvol, adl_m, dvol100 = {}, {}, {}
+    dvol, adl_m, dvol100, vol63_m, obv_m = {}, {}, {}, {}, {}
     for t in common:
         d = stock_daily.get(t)
         if d is None or "Volume" not in d or len(d) < 60:
@@ -1342,6 +1342,8 @@ def build():
             rng = (d["High"] - d["Low"]).replace(0, np.nan)
             mfm = ((d["Close"] - d["Low"]) - (d["High"] - d["Close"])) / rng
             adl_m[t] = (mfm.fillna(0) * v).cumsum().pipe(_me).reindex(midx)
+        vol63_m[t] = v.rolling(63, min_periods=40).mean().pipe(_me).reindex(midx)
+        obv_m[t] = (np.sign(d["Close"].diff()).fillna(0) * v).cumsum().pipe(_me).reindex(midx)
     dvol = pd.DataFrame(dvol).reindex(index=midx, columns=common)
     dvol_usd = dvol * ret_factor                   # $5M liquidity floor must be in USD (KRW 5M is ~$3.6k, not $5M)
     # VOLUME-TREND panel (PIT): 20d dollar-vol / 100d dollar-vol. >1 = volume BUILDING (accumulation/interest),
@@ -1351,6 +1353,11 @@ def build():
     vol_trend_m = (dvol / dvol100_df).replace([np.inf, -np.inf], np.nan)
     adl = pd.DataFrame(adl_m).reindex(index=midx, columns=common)
     ad_slope3 = adl - adl.shift(3); px_ret3 = px.pct_change(3)
+    # ad_skip panels: line change scaled by 63d avg share volume x sessions (-1..1), PIT at month-end
+    _v63 = pd.DataFrame(vol63_m).reindex(index=midx, columns=common)
+    _obv = pd.DataFrame(obv_m).reindex(index=midx, columns=common)
+    AD_SKIP = {"ad3": ad_slope3 / (_v63 * 63), "ad1": (adl - adl.shift(1)) / (_v63 * 21),
+               "obv3": (_obv - _obv.shift(3)) / (_v63 * 63)}
     rsi_slope3 = rsi10_m - rsi10_m.shift(3)   # 3mo change in monthly RSI(10) -> RSI divergence (rsi up while price down)
 
     # sector -> candidate tickers (survivors always; delisted optionally)
@@ -1420,7 +1427,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False, rsi_band=None, wha_skip=False):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False, rsi_band=None, wha_skip=False, ad_skip=None):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1891,6 +1898,9 @@ def build():
                 if wha_skip and g:              # skip picks whose weekly Heikin Ashi is red at formation (no data = keep)
                     _w = wha_m.loc[date]
                     g = [x for x in g if not _w.get(x, np.nan) < 0]
+                if ad_skip and g:               # ("ad3"|"ad1"|"obv3", q): skip names in the universe's bottom q on volume flow (no data = keep)
+                    _ap = AD_SKIP[ad_skip[0]].loc[date].rank(pct=True)
+                    g = [x for x in g if not _ap.get(x, np.nan) < ad_skip[1]]
                 _ag = quality_gate
                 if bear_gate is not None:
                     _ag = bear_gate if not bool(bull_200.get(date, True)) else None
