@@ -6122,3 +6122,21 @@ box_index.py: FRED IPN32221S (paperboard containers, NSA) and IPG3222S (converte
 late, Nasdaq Composite 1972+. Next-month slope t -1.7 / +0.2 / +0.7 [1972-94 | 1995-2009 | 2010+]; 12-month slope negative
 (t -3.3 all, contrarian, a business-cycle valuation effect, not a lead). Long-when-growing books at or below buy-and-hold
 in every period (2010+ Sharpe 0.84 vs 0.98). Refuted.
+
+## 2026-12-15 Combined CAGR-only put levers + placebo check (wheel_combo_lev.py, wheel_lev_placebo.py)
+
+Votes of the three CAGR-only levers (net liquidity 4w change > expanding median, 5 sessions after a QQQ/HYG/VIX stress day,
+Cboe put/call 5d z > 1), puts 1.5x when on, vs constant leverage at the same signal-day average (frontier):
+- any of 3: avg 1.32x, 44.97 / 1.78 / -15.06, frontier 41.06 / 1.79, edge +3.91.
+- at least 2 of 3: avg 1.10x, 41.39 / 1.73 / -13.75 (IS 42.58/1.82, OOS 41.07/1.66), frontier 34.45 / 1.81, edge +6.94.
+- all 3 (2-3% of days): 35.32 / 1.75 / -13.76, edge +3.67.
+- stress or pcr: avg 1.16x, 41.45 / 1.71 / -14.54, edge +5.33.
+
+Worry: lev only sizes puts at sale, assigned 1.5x lots persist, so the edge could be extra exposure, not timing. Placebo:
+each signal circularly shifted by 6 random offsets (same on-share and clustering).
+- net liquidity: real +6.07 vs placebo mean -1.56 (sd 1.86), 0/6 placebos >= real.
+- stress reversal: real +5.29 vs -0.01 (sd 1.53), 0/6.
+- put/call z > 1: real +3.07 vs +1.45 (sd 2.37), 2/6: noise, drop it.
+- at least 2 of 3: real +6.94 vs -0.16 (sd 2.39), 0/6.
+Verdict: the net-liquidity and stress CAGR edges are timing, not exposure. Still Sharpe below the frontier (1.70-1.78 vs
+~1.81), so CAGR-only; not adopted (Sharpe first). PCR lever refuted.
