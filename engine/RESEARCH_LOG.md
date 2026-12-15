@@ -6475,3 +6475,16 @@ Script: `engine/experiments/wheel_held_spread_subsample.py`. Same bull put 0.10/
 - Edge is therefore positive in 9 of 12 draws (+1.44 to +9.51) and negative in 3.
 
 Verdict: the +3 to +6 CAGR from the spread is robust. The -8.89 drawdown of the headline run is partly luck in entry timing: about one path in four has a -15% to -16% drawdown, worse than the plain wheel's -9.56. This supports the earlier guess about the earnings-only and DTE tables, where single entries swung the drawdown. Live expectations for the candidate: drawdown about -9 to -16, not -8.9.
+
+## 2026-12-15: held-shares bull put, size vs the bad-draw drawdown
+
+Script: `engine/experiments/wheel_held_spread_size.py`. The bull put 0.10/0.02 (fee 0.65, slip 0.25) at size k = 1 / 1.5 / 2 per 100 shares of equity. It runs on all held days and on the three 10%-dropped masks that hit -15% drawdowns (seeds 5, 6, 8). Plain wheel: 31.29 / 1.83 / -9.56.
+
+| mask | k 1 | k 1.5 | k 2 |
+|---|---|---|---|
+| all held | 33.94 / 1.89 / -8.78, edge +5.26 | 35.27 / 1.91 / -8.49, edge +7.45 | 36.61 / 1.93 / -8.89, edge +7.55 |
+| seed 5 | 32.94 / 1.84 / -13.00, edge -5.88 | 33.76 / 1.83 / -14.70, edge -9.19 | 34.58 / 1.83 / -16.38, edge -13.23 |
+| seed 6 | 33.83 / 1.86 / -11.71, edge -2.23 | 35.11 / 1.87 / -13.25, edge -4.25 | 36.38 / 1.88 / -14.79, edge -6.80 |
+| seed 8 | 33.37 / 1.83 / -11.65, edge -2.56 | 34.39 / 1.82 / -13.15, edge -4.75 | 35.41 / 1.81 / -14.76, edge -7.70 |
+
+Verdict: smaller size does not remove the tail. Even at k 1 the bad draws reach -11.7 to -13.0, worse than the plain wheel's -9.56; each step of 0.5 in k adds about 1.5 points of drawdown. On the bad draws, Sharpe is no better than the plain wheel at any size, and the edge is negative. The spread adds CAGR (+1.6 to +5.3) at every size, but it is a CAGR-for-tail trade, not a Sharpe gain. Under the Sharpe-first preference it stays a candidate only.
