@@ -4945,3 +4945,16 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+### 2026-12-15: market intraday momentum with a volume split (`engine/experiments/intraday_momentum.py`)
+
+Gao, Han, Li & Zhou 2018 (JFE, "Market intraday momentum"): the first half-hour return (previous close to 10:00) and
+the 15:00-15:30 return predict the last half-hour (15:30-16:00), more so on high-volume and high-volatility days.
+SPY / QQQ 5-minute bars 2017-02..2026-12, about 2,455 full sessions; volume twist = first 30-minute volume over its
+20-day average, in terciles. Book: position at 15:30 in the sign of r1, exit at the close, 1 bp round trip.
+- The momentum sign is reversed here: slope of r13 on r1 t -7.2 (SPY), -4.2 (QQQ); r12 on r13 +3.7 / +4.4. The sign
+  book loses: SPY -2.0 bp per day (t -3.2), worst on high first-30-minute volume (-4.3 bp) and |r1| > 0.5%.
+- The slope is driven by a few large days (2020). The contrarian book is about zero on all days (SPY -0.0 bp, QQQ
+  similar); filtered to |r1| > 0.5% it is +2.4 bp (t 1.8, +3.8 | +1.4 by half), about +2% a year at 1x notional;
+  high first-30-minute volume +2.0% a year, 2022+ about zero.
+Verdict: no edge. The paper's momentum does not hold on 2017-2026 ETF data; the reversal is too small and t < 2.
