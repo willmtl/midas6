@@ -5137,3 +5137,12 @@ Script: engine/experiments/akbas_calm.py. Top 500 universe and earnings dates as
 - 20-day drift after (R to R+20): calm Q1 -73 bp (t -2.6) and -123 bp (t -3.2), the worst quintile in both halves. Loud Q5: -65 bp up to 2021, +43 bp from 2022.
 - Controls: loud pre-volume comes with a falling price before the event (Q5 pre-return -103 / -77 bp), calm does not. Within pre-return terciles, the calm-minus-loud event gap is not stable: the sign changes by tercile and by half. That is the paper's direction, but it isn't clean.
 - Use: the only long-only use is skipping calm names around earnings, worth about 50 bp per affected position vs the average. The wheel holds QQQ, not single names. The flagship is a small-cap monthly picker without this earnings-date coverage, so this is a lead for a flagship veto, untested there. As a short (calm names, R-2 to R+20): about -100 bp gross before 20 bp round trip plus borrow, on a negative baseline. No edge vs the wheel.
+
+## 2026-12-15: intraday return periodicity (Heston, Korajczyk & Sadka 2010), refuted on SPY/QQQ
+
+Script: engine/experiments/intraday_periodicity.py. 5-minute bars 2017-2026, 13 half-hour slots, full sessions only (about 2,476 days).
+- Same slot on later days. SPY at lag 1 day: t +2.0, with +0.8 from 2022. QQQ at lag 1: t +0.1. At lag 10 the SPY slope is negative (t -2.8). The pattern is noise, not the paper's persistent positive autocorrelation at daily lags, which the paper found in single stocks.
+- Mean of the same slot over the last 20 or 60 days: t -1.7 to -3.2. On the index the slot drift reverses rather than repeats.
+- Volume twist (only when the lagged slot traded above its 20-day slot-volume mean): no difference.
+- Book (each slot long/short by the sign of its 60-day mean): gross -2.4 bp/day on SPY and -3.7 bp/day on QQQ, before 12.7 bp/day of costs. Sharpe about -2.5 to -3.0.
+- Verdict: no edge on the index. The cross-sectional version needs single-stock intraday bars, which aren't cached.
