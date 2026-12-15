@@ -5316,3 +5316,11 @@ flagship_history (sum w x ret) tracks basket_ret at corr 0.976 and reproduces Sh
   original weight 64.9% / 1.88 / -13.2% (1.97, 1.82).
 Verdict: refuted on Sharpe, no variant beats the baseline in either half; the high-vol picks carry the return. Only
 upside is a lower max DD (-13% vs -18.6%), a single-event statistic, not enough to trade the Sharpe for.
+
+## 2026-12-15: Flagship picks reporting earnings in the holding month (engine/experiments/flagship_earnings.py)
+
+EODHD report dates for 590 of 625 picks; 197 report inside the month. Mean month return: reporters 5.07%, non-reporters
+4.00%, unknown 4.94% (2016-2020: 4.91 vs 5.24; 2021+: 5.16 vs 3.15), so the sign flips between halves. Vetoes into SPY
+against the monthly baseline Sharpe 1.87 (2016-2020 2.03, 2021+ 1.74): reporters 1.65 (1.87, 1.47); reporters with a
+negative last surprise (64 picks) 1.79 (2.08, 1.56); non-reporters 1.34 (1.37, 1.31). Refuted: holding through
+earnings neither helps nor hurts reliably, and every veto loses Sharpe overall.
