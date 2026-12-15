@@ -5924,3 +5924,14 @@ Verdict: leverage beats a bigger flagship share. 50/50 gets the same CAGR as the
 - Never x1.0: 45.1 / 2.13 / -13.9 (2023+ 1.87); x1.3: 58.8 / 2.07 / -17.9.
 
 Verdict: yearly stays. More frequent rebalancing costs about 1 point of CAGR and a little Sharpe (it trims the faster-growing flagship sleeve), and never rebalancing lets the flagship drift to a much larger share, which lowers Sharpe and deepens the drawdown. Same conclusion as the earlier unhedged band test.
+
+## Hedged 80/20 yearly rebalance month (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_rebalmo.py`. Robustness check of the December yearly rebalance: the hedged 80/20 (flagship short IWM h 1.0) rebalanced yearly at the end of March, June, September or December, x1.0 and x1.3 at 5%/yr. Results are CAGR / daily Sharpe / daily max DD, 2020-03+.
+
+- March x1.0: 40.1 / 2.33 / -9.8; x1.3: 52.1 / 2.26 / -12.6.
+- June x1.0: 39.7 / 2.33 / -9.7; x1.3: 51.5 / 2.26 / -12.6.
+- September x1.0: 40.1 / 2.36 / -9.4; x1.3: 52.1 / 2.28 / -12.1.
+- December x1.0: 40.1 / 2.36 / -9.6; x1.3: 52.0 / 2.29 / -12.4.
+
+Verdict: robust. Every anniversary month lands within 0.03 Sharpe and 0.6 points of CAGR, so the December choice is not a fitted artefact. December stays (simplest operationally, year-end).
