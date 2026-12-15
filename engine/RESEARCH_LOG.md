@@ -6082,3 +6082,12 @@ dte 7 31.3 / 1.84 / -10.5 vs 40.1 / 2.36 / -9.6; dte 8 14.8 / 1.20 / -10.8 vs 27
 Sharpe gain from the mix: +0.69 / +0.66 / +0.52 / +0.74 / +0.88, and +11 to +14 CAGR everywhere. 2023+ mix Sharpe 1.74-2.23.
 The flagship sleeve helps more when the wheel is off its lucky path, so the 80/20 case does not depend on the DTE 7 / delta 0.20 luck.
 Verdict: hedged 80/20 is robust across wheel paths; unlucky-path expectation for it is about 28-30% CAGR / Sharpe 1.7-1.9 (vs 40.1 / 2.36 on the live path). Strengthens it as the candidate for the user.
+
+## 2026-12-15: unhedged vs hedged 80/20 at put DTE 5-9 (wheel_flag_dte_unh.py)
+
+2020-03+ CAGR / Sharpe / DD, unhedged vs hedged (IWM h 1.0), yearly rebalance:
+dte 5 31.6 / 1.54 / -18.1 vs 28.9 / 1.71 / -13.1; dte 6 33.1 / 1.60 / -18.1 vs 30.3 / 1.76 / -11.8; dte 7 43.2 / 2.13 / -12.8 vs 40.1 / 2.36 / -9.6;
+dte 8 31.0 / 1.86 / -12.9 vs 27.7 / 1.94 / -10.9; dte 9 26.9 / 1.67 / -14.4 vs 23.8 / 1.75 / -10.5.
+Hedge Sharpe gain +0.17 / +0.16 / +0.23 / +0.08 / +0.08, CAGR cost about 3 points, DD 2-6 points better on every path.
+2023+ only: Sharpe gain +0.04 / 0.00 / +0.08 / -0.01 / -0.04 (unhedged 1.90 / 1.84 / 2.15 / 1.91 / 1.78). The hedge pays in 2020-2022 (small-cap drawdown) and is about neutral since.
+Verdict: the IWM hedge is path-robust as DD control (never worse DD, Sharpe never lower over the full period), but its Sharpe gain is a 2020-2022 effect; DTE 7 is its best case. Unhedged 80/20 off-path: about 27-33% CAGR / Sharpe 1.5-1.9.
