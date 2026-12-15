@@ -30,3 +30,9 @@ for lab, m in (('up day, high volume', (r > 0) & hi), ('down day, high volume', 
                ('up day, low volume', (r > 0) & ~hi), ('down day, low volume', (r < 0) & ~hi)):
     m = m.reindex(sess).fillna(False).astype(bool)
     print(f"  {'no new puts after ' + lab:40s} {run(puts=~skip & ~m)}   ({m.mean() * 100:.0f}% of days)")
+# call side: the day after a high-volume down day bounces (+31 bp on QQQ), so calls sold that day may be the worst ones
+cl = base['calls'].reindex(sess).fillna(False).astype(bool)
+for lab, m in (('down day, high volume', (r < 0) & hi), ('high volume', hi)):
+    m = m.reindex(sess).fillna(False).astype(bool)
+    print(f"  {'no new calls after ' + lab:40s} {run(calls=cl & ~m)}   ({(cl & m).mean() * 100:.0f}% of days lose calls)")
+    print(f"  {'new calls only after ' + lab:40s} {run(calls=cl & m)}")
