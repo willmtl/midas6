@@ -3528,3 +3528,14 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### Near-low + vol + green DD on BIOTECH single stocks (2026-12-15), `backend/biotech_near_low.py`
+Universe: XBI N-PORT rosters 2019-26 (328) + delisted biotech (165); 355 with >= 3y daily history (107 delisted); 51 dropped
+for unadjusted reverse splits (a day > +400%). Entry t+1, 12m hold, dead name exits at last close, cooldown 63d.
+- Full sample (survivor-biased: roster names back-tested to 2003): baseline vs SPY +8.7 (median 12m -3.9%).
+  Near low +31.4 t 2.1, median -13.8%, 29% of trades -50% or worse: lottery, a few huge winners.
+- Green DD adds nothing: near low + green DD +28.1 (less than near low alone); placebo p 0.92 (vol >= 35%), 0.92 (50%),
+  0.80 (70%), 0.54 (100%). Vol cut raises the mean but also the median loss and the death rate (vol >= 100%: died 24%, median -22%).
+- Point in time (name in XBI's roster at entry, 2019-09+): baseline +0.9; near low +15.2 t 0.9 (drop best 5: 0.0);
+  + green DD +7.5 t 0.5 (placebo p 0.84); + vol >= 70% + green DD -8.2.
+- Verdict: no edge. The full-sample near-low "edge" is survivorship plus a few lottery winners; DD timing adds nothing on biotech.
