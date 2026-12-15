@@ -4886,3 +4886,7 @@ CAGR. Refuted: too few picks, sign unstable.
 above its expanding median, else 1x; vs constant leverage at the same mean. 2017-2020: basket +9.87%/month when on vs
 +3.00% off (t 2.21), timed 141.8% vs const 1.24x 123.7% (Sharpe 1.90 vs 1.96). 2021+: +4.33% vs +4.62% (t -0.13),
 timed 64.2% vs const 1.15x 63.8%. In-sample edge gone out of sample. Refuted.
+Grid (`insider_agg_lev grid`, 16 cells: lookback 30/60/90/180 x median expanding/24m x 1.5/2.0x, ranked on 2017-2020
+CAGR gain over constant leverage at the same mean): IS-best (90d, expanding, 2x) 191.5% in sample (+38.8 pts over
+constant), 2021+ 72.3% CAGR, +0.2 pts over constant, Sharpe 1.66 (1x flagship 1.74). No cell reaches 100% 2021+
+(best after the fact 94.9%, 60d/24m/2x, +18.9 over constant). Refuted.
