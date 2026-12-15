@@ -5803,3 +5803,7 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 Flagship freed half in weak months: SPY vs T-bill, a wash
 
 `engine/experiments/flagship_exposure_spy.py`. In the 17 half-exposure months SPY averaged +0.72% (up 59% of months). Putting the freed half in SPY: 74.2 / 1.91 / -15.7 vs cash 73.5 / 1.92 / -18.6 (DD shallower by luck of timing, Sharpe -0.01); in a 4% T-bill 74.0 / 1.93 / -18.5. Differences are within noise; in live the idle half simply sits in the account's cash/SGOV. Nothing to change.
+
+## 2026-12-15 Flagship sector attribution: no stable bad sector
+
+`engine/experiments/flagship_sector_attr.py` averages each pick's excess over SPY by its sector ETF in the first half (to 2021-06) and second half. Sector means correlate only +0.26 across halves, and many second-half sectors (HYDR, PSIL, MSOS, TINY, UFO ...) never appeared in the first half. Dropping the first half's worst sectors (with at least 5 picks) in the second half: all sectors 60.5 / 1.76 / -17.9; drop XLU 55.7 / 1.66 / -17.9; drop XLU, SLX, LIT 53.0 / 1.55 / -15.8. Sector exclusions lose out of sample; the engine's sector rotation should stay unconstrained.
