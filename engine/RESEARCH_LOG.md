@@ -4981,3 +4981,8 @@ tercile: IS 16.8% vs 24.1% baseline, 2024+ 44.5% vs 98.1%. Refuted.
 `activist_13d "SC 13G"`: 111,249 index rows, 28,656 events, 16,467 pass. IS-best (small, 63d) 2017-2020 +5% CAGR Sharpe
 0.30, 2021+ -3% / 0.01 DD -62%. `activist_13d S-3 0 -1`: 10,379 rows, 7,146 events, 2,481 pass. IS-best (all, 5d)
 -1% / 0.04, 2021+ -9% / -0.22 DD -57%, before borrow. Refuted.
+
+## 2026-12-15 Merger proxies (DEFM14A) and going-private (SC 13E3) longs, refuted
+`activist_13d DEFM14A`: 2,451 rows, 1,342 pass. IS-best (all, 21d) 2017-2020 +2% CAGR Sharpe 0.21, 2021+ -3% / -0.15.
+`activist_13d "SC 13E3"`: 127 pass; every cell loses in 2017-2020 and 2021+ (|CAGR| <= 1%). The deal spread is
+already priced by the proxy date. Refuted.
