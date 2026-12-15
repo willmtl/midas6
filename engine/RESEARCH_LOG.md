@@ -6271,3 +6271,15 @@ Same as the cap test, but the excess above the cap goes pro rata to the uncapped
 - No cap (reference): flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
 
 Redistribution is no better than cash, and slightly worse from 2023 on (flagship 39.6-39.7 vs 41.2-42.1 with excess to cash). The flagship's own weights carry information: the high-weight picks earn more. Keep uncapped target weights. Weight caps are closed.
+
+## 2026-12-15 Do higher-weighted flagship picks earn more? (flagship_weight_buckets.py)
+
+625 picks (622 in months with 2+ picks). Relative weight = weight x picks in month; quantiles 10/50/90% = 0.62 / 1.00 / 1.00, so most months are equal weight and only some picks are underweighted. Excess return over SPY per pick-month by relative-weight tercile (ties split by order, so mid and high are both mostly weight 1.0):
+
+- low: n 208, mean 0.6%, median -0.4%, t 0.58
+- mid: n 207, mean 5.2%, median 1.1%, t 3.62
+- high: n 207, mean 4.1%, median 1.6%, t 2.98
+
+By half (mean excess low / mid / high): 2016-20 -0.8% / 7.2% / 4.6%; 2021+ 2.0% / 1.8% / 4.0%. Within-month rank correlation of weight and excess return: mean 0.183, t 2.21, over 42 months where weights vary. Books: target-weight mean month 5.29% (76.7%/yr compounded), equal-weight 4.90% (68.9%/yr).
+
+The underweighted picks are the weak ones (about zero excess return), and the weighting adds about 8 points a year over equal weight. That is why caps and redistribution hurt. The weights carry information, though t is only about 2 on 42 months. Keep the flagship's target weights.
