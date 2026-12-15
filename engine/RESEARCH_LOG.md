@@ -5899,3 +5899,17 @@ Verdict: no edge in the daily mix. The call hedge's monthly Sharpe gain does not
 - Beta 120d x1.0: 40.5 / 2.33 / -10.9 (2023+ 2.17); x1.3: 52.6 / 2.26 / -14.4.
 
 Verdict: no edge. The beta-sized hedge is just a smaller hedge on average; Sharpe ties or trails the fixed h 1.0 and the drawdown is 1.3-2.2 points deeper. Fixed h 1.0 stays.
+
+## Hedged mix: flagship share vs leverage (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_share.py`. With the flagship sleeve hedged by short IWM h 1.0, sweep the flagship share from 10% to 50% unlevered (yearly December rebalance) and compare with the hedged 80/20 levered x1.3 at 5%/yr. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 | 38.6 / 2.15.
+- Hedged 90/10: 35.8 / 2.19 / -9.5 (2023+ 2.15).
+- Hedged 80/20: 40.1 / 2.36 / -9.6 (2023+ 2.23).
+- Hedged 70/30: 44.2 / 2.36 / -10.7 | 55.7 / 2.62 | 36.6 / 2.15.
+- Hedged 60/40: 48.1 / 2.26 / -11.9 (2023+ 2.01).
+- Hedged 50/50: 52.0 / 2.14 / -13.1 | 67.9 / 2.49 | 41.7 / 1.87.
+- Hedged 80/20 x1.3: 52.0 / 2.29 / -12.4 | 64.9 / 2.47 | 43.6 / 2.14.
+
+Verdict: leverage beats a bigger flagship share. 50/50 gets the same CAGR as the hedged 80/20 x1.3 (52.0) with lower Sharpe (2.14 vs 2.29), a deeper drawdown and a much weaker 2023+ (1.87 vs 2.14). 70/30 ties 80/20 on full-period Sharpe only through 2020-22 and is worse since 2023. Hedged 80/20 (x1.0 or x1.3) stays the candidate.
