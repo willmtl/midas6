@@ -5677,3 +5677,9 @@ Neither direction beats the official book on Sharpe. Stress months carry higher 
 - January (+3.09%) and December (+4.42%) are ordinary: there is no small-cap January effect or tax-loss rebound beyond the average.
 
 No month is weak enough to skip or strong enough to overweight, so the flagship runs all year.
+
+## 2026-12-15 Flagship picks as calls instead of shares (modelled), refuted
+
+Idea: buy 1-month ATM calls on the flagship picks for convexity on the runners. The cached option chains cover only 65 large caps, so the small-cap picks have no real quotes; this is a modelled upper bound. Premium is Black-Scholes ATM with IV = m x the pick's realised 60-session vol at formation, T = holding days / 252, r = 0; payoff max(month return, 0). A budget b of each pick's weight buys calls, the rest stays in cash (`engine/experiments/flagship_calls_model.py`). 531 of 625 picks have the vol; median realised vol 46%, median premium 5.3% of spot at IV = RV.
+
+Official shares 72.6 / 1.92 / -18.6 (CAGR / monthly Sharpe / max DD). At IV = RV (no vol premium, no spread, an optimistic case) mean call return is +32% but the book is 48.9 / 1.29 / -33.6 at b 0.1, 91.4 / 1.24 / -56.5 at b 0.2, 128.4 / 1.22 / -72.8 at b 0.3; the 2021+ half has Sharpe 1.00-1.01 for every budget. At IV = 1.2 x RV Sharpe falls to 0.69-0.79 and DD to -44..-90; at 1.5 x RV the CAGR goes negative. Small-cap implied vol is normally above realised, so the real case is closer to the 1.2-1.5 rows. The flagship's edge is a mean drift with 56% hit rate, not a fat right tail, so calls only lever up the volatility. Refuted; shares stay.
