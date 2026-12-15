@@ -3616,3 +3616,29 @@ Both worse on every line, DD included: the flagship's picks that just faded from
 | asym beta 120d > 1y median (48%) | 19.67 / 1.40 / -10.66 | 17.99 / 1.21 / -13.14 |
 
 No gate beats selling puts every day: fewer puts lose more premium than the gate saves. The only tie is skipping the 5% of days above the upper band (Sharpe 1.84 vs 1.83, IS slightly worse): noise. VXN / IV rank high side wins OOS but loses IS. Weekly HA red was already tested with 1.5x leverage (memory: wheel weekly HA put gate). Do not re-propose these gates.
+
+## 2026-12-15: when to buy back the short put; event IV spike then crush roll
+`engine/experiments/wheel_buyback_tod.py`: the 57 final-wheel rolls that have 5-minute quotes (of 63). The closed put's ask at each mark vs 15:55: median +56% at 09:45, +27% at 12:00, +2% at 15:30. Its mid IV is 7% above the 15:55 value at the open and falls all day. Buying back alone is cheapest at the close.
+
+Rolling both legs at a mark vs 15:55, net credit in $/share:
+- Same two contracts: +0.17 to +0.21 from 09:35 to 11:00 (t up to 3.6, about +35-50 bp/yr). The new strike was picked at the close, so this uses close information.
+- New put re-picked at 0.20 delta at the mark and held to expiry: mean +0.08 to +0.24, but median below 0 and only 30-39% better before 15:00. t is at most 1.6. No edge, same as the morning put-sale illusion.
+- IV-dip rule (roll at the first mark where IV is k% under its 09:45 value): +0.12 at k 5%, +0.02 at 10%, 0 at 15-20%.
+
+`engine/experiments/wheel_ivcrush_roll.py`, with a new `wheel(sig_same=)` knob: roll_sig closes and re-sells at the same close. IV is the ATM 7-DTE put IV. Spike = yesterday's IV >= s x its prior 20d median; crush = today's IV <= (1-k) x yesterday's. On crush days, buy back the put if it is in profit and roll. [all | IS | OOS] CAGR / Sharpe / DD:
+
+| rule | result |
+|---|---|
+| final | 31.29 / 1.83 / -9.56 \| 33.20 / 1.91 / -9.11 \| 29.62 / 1.76 / -9.56 |
+| spike 1.15x, crush 10%, same close | 31.93 / 1.83 / -9.51 \| 33.67 / 1.91 / -8.64 \| 30.45 / 1.76 / -9.51 |
+| spike 1.15x, crush 15%, same close | 31.95 / 1.83 / -9.66 \| 34.16 / 1.93 / -8.64 \| 29.88 / 1.74 / -9.66 |
+| spike 1.0x (any day), crush 10-15%, same close | 29.25-31.02, Sharpe 1.66-1.73, DD -13 to -14 |
+| spike 1.3x, crush 10-15%, same close | 31.14-31.22 / 1.80-1.81 |
+| any rule at the next close | 29.2-31.0, DD up to -16.4 |
+| crush 25% | 31.34 / 1.82 (32-48 days, ~= final) |
+
+The day after a spike close, with a put held (113 sessions, 26 ending in a 15%+ crush), the held put's IV vs the prior close at 09:45 / 12:00 / 15:55 is:
+- all sessions: 1.06 / 1.03 / 1.01
+- crush days: 1.01 / 0.96 / 0.95
+
+The crush builds through the day; it does not land at the open. The ask on crush days is 1.86x the 15:55 ask at 09:45 and 1.23x at 12:00, so the close is still the cheapest buyback. Verdict: +0.6 CAGR at spike 1.15x only. The neighbours (1.0x, 1.3x, the next close) are flat or worse, so this is a fragile grid point, not adopted. Watch only.
