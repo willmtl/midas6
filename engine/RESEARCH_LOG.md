@@ -5010,3 +5010,7 @@ Tilt variant: items with IS t > +1.5 (5.02 officer change, 9.01 exhibits) get 2x
 `news_spike`: ticker-day with >= 5 articles and >= 3x / 10x its trailing 60-day daily average, one per ticker per 30
 days, next-open entry, K-slot book, long and short, 24 cells chosen on 2021-07..2023, 2024+ check. IS-best (3x, small,
 long, 63d) +20% CAGR Sharpe 0.74, 2024+ -4% / -0.05 DD -35%. Best 2024+ cells are near SPY (14.1% / 0.90). Refuted.
+Headline keyword variant (`news_spike kw`): articles naming <= 2 tickers with a title matching one of 9 pre-set themes
+(guidance up/cut, buyback, FDA approval, upgrade, downgrade, contract win, offering, probe/lawsuit). IS-best per theme,
+2021-07..2023 -> 2024+: probe short small 63d +19% / 0.68 -> -26% / -0.91 DD -66%; upgrade long small 21d +11% -> -1%;
+buyback long small 63d +8% -> +4%; offering short +5% -> -7%; all others <= +1% in 2024+. Refuted.

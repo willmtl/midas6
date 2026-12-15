@@ -2,6 +2,7 @@
 trailing 60-day daily average (zeros counted). Entry at the open of the first session after the day, insider_cluster
 K-slot book and costs, long and short, all vs small ($1-10M dollar volume) x hold 5/21/63 x MULT 3/10; chosen on
 2021-07..2023, 2024+ is the check (no borrow fee).
+`news_spike kw`: instead of spikes, an article naming <= 2 tickers whose title matches a pre-set keyword theme (KW).
   deck-stack exec backend -- python -m engine.experiments.news_spike"""
 import concurrent.futures as cf
 import numpy as np
@@ -12,7 +13,13 @@ from engine.experiments.gap_news import panel
 from engine.experiments.news_sent import month
 
 
-def main():
+KW = {"guidance up": r"rais\w* (?:\w+ )?(?:guidance|outlook|forecast)", "buyback": r"buyback|repurchase", "fda": r"FDA approv",
+      "upgrade": r"upgrade", "downgrade": r"downgrade", "contract": r"(?:wins|awarded|secures) .*contract",
+      "offering": r"public offering|priced .*offering", "probe": r"investigation|lawsuit|probe|subpoena",
+      "guidance cut": r"(?:cuts|lowers|slashes) (?:\w+ )?(?:guidance|outlook|forecast)"}
+
+
+def main(kw=False):
     with cf.ThreadPoolExecutor(4) as ex:
         n = pd.concat(ex.map(month, [str(q) for q in pd.period_range("2021-06", pd.Timestamp.today().to_period("M") - 1, freq="M")]))
     n = n[n.ticker.str.fullmatch(r"[A-Z]{1,5}", na=False)]
@@ -28,10 +35,16 @@ def main():
     cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
     op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
     rows = []
-    for mult in (3, 10):
-        e = ((c >= 5) & (c >= mult * avg.clip(lower=1e-9))).stack()
-        e = e[e].reset_index()
-        e.columns = ["filed", "ticker", "_"]
+    if kw:
+        few = n.groupby(["t", "title"]).ticker.transform("size") <= 2
+    for mult in (KW if kw else (3, 10)):
+        if kw:
+            e = n[few & n.title.str.contains(KW[mult], case=False, regex=True, na=False)][["d", "ticker"]].drop_duplicates()
+            e.columns = ["filed", "ticker"]
+        else:
+            e = ((c >= 5) & (c >= mult * avg.clip(lower=1e-9))).stack()
+            e = e[e].reset_index()
+            e.columns = ["filed", "ticker", "_"]
         e = e.sort_values("filed")
         e = e[e.groupby("ticker").filed.diff().dt.days.fillna(999) > 30]      # one per ticker per month
         e["i"] = sess.searchsorted(e.filed, side="right")
@@ -49,10 +62,14 @@ def main():
                     a_, b_ = stats((1 + r["2021-07-01":"2023-12-31"]).cumprod()), stats((1 + r["2024-01-01":]).cumprod())
                     rows.append(dict(mult=mult, size=size, side=side, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                                      oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
-    print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).head(8).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
+    t = pd.DataFrame(rows)
+    if kw:
+        print(t.sort_values("is_sh", ascending=False).groupby("mult").head(1).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
+    print(t.sort_values("is_sh", ascending=False).head(8).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
     m = stats((1 + cl["SPY"].pct_change().fillna(0)["2024-01-01":]).cumprod())
     print(f"SPY 2024+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[-1] == "kw")
