@@ -4939,3 +4939,9 @@ CAGR Sharpe 0.45, below SPY. The short works only after 2021, so it can't be pic
 `activist_13d "SC TO-I"`. 4,958 index rows, 1,137 events with a ticker, 337 pass filters. All 6 cells lose in
 2017-2020 (-3..-5% CAGR, Sharpe -0.09..-1.30); IS-best (all, 63d) 2021+ -2% CAGR Sharpe 0.00. Refuted. Unchecked guess:
 many TO-I filers are closed-end funds or odd-lot offers rather than operating-company buybacks.
+
+## 2026-12-15 Takeover targets (SC 14D9) and proxy fights (PREC14A), refuted
+`activist_13d "SC 14D9"`: 629 index rows, 409 events with a ticker, 235 pass filters. All 6 cells lose in 2017-2020
+(Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
+`activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
+2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
