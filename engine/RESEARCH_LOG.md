@@ -6063,3 +6063,13 @@ Put DTE: 5 17.1 / 1.02 / -19.5, 6 19.1 / 1.10 / -19.7, 8 14.8 / 1.20 / -10.8, 9 
 DTE is a far sharper edge than put delta: one day either side costs 12-16 CAGR, and in 2023+ (daily QQQ expiries) still 7-9 points.
 pick() takes the expiry nearest the target DTE, so dte 7 sells the same weekday one week out and every roll stays on that weekly cycle; other DTEs shift the expiry weekday and the roll/assignment calendar.
 Verdict: call delta and fill are robust. DTE 7 is either a real weekly-cycle effect or another path artefact like the 0.20 put delta; this test cannot tell which. Next: check whether the DTE gap is the expiry weekday (Friday vs other days) or roll timing.
+
+## 2026-12-15: what put DTE 6 / 7 / 8 actually sell (wheel_dte_expiry.py)
+
+Logged put sales, 2020-03..2022 | 2023+ (puts sold, rolled, assigned, called away; expiry weekday mix):
+- dte 6: 80 / 27 / 11 / 10, expiry Fri 31 Wed 24 Mon 17 | 92 / 23 / 8 / 8, expiry Mon 41 Tue 18 Fri 4.
+- dte 7 (live): 76 / 37 / 7 / 7, expiry Fri 43 Mon 14 Wed 13 | 84 / 30 / 8 / 8, expiry Fri 33, the rest spread evenly.
+- dte 8: 100 / 47 / 7 / 7, expiry Fri 68 Wed 18 | 93 / 32 / 9 / 8, expiry Fri 54.
+Real days out match the target (median 6 / 7 / 8). Assignment counts are nearly the same (7-11 per period), and DTE 8 sells more Friday expiries than DTE 7 yet earns 14.8 vs 31.3 CAGR, so it is not a Friday-expiry effect.
+The whole wheel result rests on about 15 assignments over 6.8 years; which ~15 days you happen to be assigned on decides the CAGR. DTE, like put delta 0.20, mainly reshuffles those days.
+Verdict: the DTE 7 peak is the same path luck as the 0.20 put delta, not a weekly-cycle edge. Keep the live setting (no better neighbour) and keep the conservative live expectation (about 20-25% CAGR alone).
