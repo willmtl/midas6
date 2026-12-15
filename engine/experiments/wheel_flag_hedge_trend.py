@@ -1,5 +1,5 @@
-"""Wheel + flagship 80/20 (yearly December rebalance), flagship sleeve hedged short IWM always vs only while IWM closed
-below its 200/100-session SMA the day before (as wheel_flag_hedge otherwise)."""
+"""Trend-gated IWM hedge on the flagship sleeve of the 80/20: hedge only when IWM is below its N-day SMA (or 63d return < 0), signal at prior close.
+Frame as wheel_flag_delta."""
 import json
 import pandas as pd
 from engine import data
@@ -80,21 +80,27 @@ for name, d, a in (("no add", 0, 0),):
         v = k * a + (1 - k) * b
         prev = v.groupby(g).shift(1).fillna(1)
         return v / prev - 1
-    books = {"wheel only": rw, "80/20 unhedged": mix(0.8, rw.index.to_period("Y-DEC"))}
+    books = {"wheel only": rw, "80/20 unhedged": mix(0.8, rw.index.to_period("Y-DEC")), "wheel x1.2": 1.2 * rw - 0.2 * 0.05 / 252}
     rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    for ix in ("IWM",):
-     cc = prices(ix, 2014).adj_close
-     ir0 = cc.pct_change().reindex(rw.index).fillna(0)
-     for gate in ("always", 200, 100):
-      on = pd.Series(1.0, rw.index) if gate == "always" else (cc < cc.rolling(gate).mean()).shift(1).reindex(rw.index).fillna(False).astype(float)
-      ir = ir0 * on
-      print(f"  gate {gate}: on {on.mean():.2f}", flush=True)
-      for d in (0.5, 1.0):
-        rf = rf0 - d * ex * on * (ir0 + 0.005 / 252)
-        pass
-        books[f"80/20 {gate} h {d}"] = mix(0.8, rw.index.to_period("Y-DEC"))
+    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    rf00 = rf0 - ex * (ir0 + 0.005 / 252)
+    books = {}
+    rw = rw.reindex(ir0.index).fillna(0)
+    rf0 = rf0.reindex(ir0.index).fillna(0)
+    ex = ex.reindex(ir0.index).fillna(0)
+    px = prices("IWM", 2014).adj_close
+    sigs = {f"IWM < SMA{n}": px < px.rolling(n).mean() for n in (50, 100, 200)}
+    sigs["IWM 63d ret < 0"] = px.pct_change(63) < 0
+    rf = rf0
+    books["80/20 unhedged"] = mix(0.8, rw.index.to_period("Y-DEC"))
+    rf = rf00
+    books["80/20 always hedged"] = mix(0.8, rw.index.to_period("Y-DEC"))
+    for nm, s in sigs.items():
+        on = s.shift(1).reindex(rw.index).ffill().fillna(False).astype(float)
+        rf = rf0 - on * ex * (ir0 + 0.005 / 252)
+        books[f"80/20 hedged when {nm} ({on.mean() * 100:.0f}% on)"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
         e = (1 + r).cumprod()
         out = []
@@ -102,5 +108,5 @@ for name, d, a in (("no add", 0, 0),):
             x = e[sl]
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
-        print(f"  {nm:24s} {' | '.join(out)}", flush=True)
+        print(f"  {nm:44s} {' | '.join(out)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd")

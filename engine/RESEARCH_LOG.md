@@ -6091,3 +6091,12 @@ dte 8 31.0 / 1.86 / -12.9 vs 27.7 / 1.94 / -10.9; dte 9 26.9 / 1.67 / -14.4 vs 2
 Hedge Sharpe gain +0.17 / +0.16 / +0.23 / +0.08 / +0.08, CAGR cost about 3 points, DD 2-6 points better on every path.
 2023+ only: Sharpe gain +0.04 / 0.00 / +0.08 / -0.01 / -0.04 (unhedged 1.90 / 1.84 / 2.15 / 1.91 / 1.78). The hedge pays in 2020-2022 (small-cap drawdown) and is about neutral since.
 Verdict: the IWM hedge is path-robust as DD control (never worse DD, Sharpe never lower over the full period), but its Sharpe gain is a 2020-2022 effect; DTE 7 is its best case. Unhedged 80/20 off-path: about 27-33% CAGR / Sharpe 1.5-1.9.
+
+## 2026-12-15: trend-gated IWM hedge on the 80/20 (wheel_flag_hedge_trend.py)
+
+Hedge the flagship sleeve (h 1.0) only when IWM is in a downtrend (signal at prior close). 2020-03+ CAGR / Sharpe / DD | 2023+:
+unhedged 43.2 / 2.13 / -12.8 | 38.6 / 2.15; always hedged 40.1 / 2.36 / -9.6 | 34.0 / 2.23;
+IWM < SMA50 (41% on) 41.8 / 2.27 / -10.3 | 36.2 / 2.18; < SMA100 (40%) 41.6 / 2.28 / -11.1 | 36.5 / 2.19;
+< SMA200 (36%) 42.0 / 2.31 / -11.5 | 36.8 / 2.18; 63d return < 0 (41%) 41.7 / 2.28 / -10.2 | 36.6 / 2.18.
+A static half hedge (IWM h 0.5, earlier run) gave 41.9 / 2.26 / -11.0 | 36.4 / 2.21: the trend gates land on the same line, about half the cost for about half the benefit.
+Verdict: no timing edge; trend-gated hedge = static half hedge. Pick the hedge ratio, not a signal (matches the trend-indicator memory).
