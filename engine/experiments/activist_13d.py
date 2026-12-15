@@ -45,10 +45,10 @@ def issuers(q):
     return data._cached(f"edgar/f345iss/{q}", build)
 
 
-def main(form="SC 13D", shift=0, side=1, cut="2020-12-31"):
+def main(form="SC 13D", shift=0, side=1, cut="2020-12-31", f=None):
     side = int(side)
     ic.COST = abs(ic.COST) * side                           # book() subtracts COST; negated below for shorts
-    f = pd.concat([filings13d(q, form) for q in QS]).drop_duplicates()
+    f = pd.concat([filings13d(q, form) for q in QS]).drop_duplicates() if f is None else f
     f["cik"] = f.cik.astype(int).astype(str)
     f["filed"] = pd.to_datetime(f.filed)
     iss = pd.concat([issuers(q) for q in QS])

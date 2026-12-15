@@ -4990,3 +4990,10 @@ already priced by the proxy date. Refuted.
 ## 2026-12-15 Third-party tender targets (SC TO-T) and change of control (SC 14F1), refuted
 `activist_13d "SC TO-T"`: 1,117 rows, 381 pass. IS-best (small, 21d) 2017-2020 -0% CAGR Sharpe -0.03, 2021+ +0% / 0.12.
 `activist_13d "SC 14F1"`: shell companies; 1 event passes the price/volume filters. Refuted / untradable.
+
+## 2026-12-15 Standalone 8-K item books (all items, long and short), refuted
+`eightk_items`: EDGAR submissions for 11,240 issuer CIKs (Form 345 records), every 8-K item with 300+ filings except
+2.02/9.01, through `activist_13d.main` (6 cells per item and side, 2017-2020 choice, 2021+ check). Item with the
+highest IS Sharpe (n >= 100): 5.01 change in control, short small 5d, IS +6% CAGR Sharpe 1.26 (103 events), 2021+ +2%
+/ 0.51. Others: 1.02 long IS 0.82 -> 2021+ -3%; 5.03 long 0.82 -> +3%; 5.07 long 0.43 -> +9% (market beta). Best 2021+
+of any item's IS-best cell (hindsight pick): 3.03 short small 63d +17% CAGR Sharpe 0.68, IS Sharpe 0.28. Refuted.
