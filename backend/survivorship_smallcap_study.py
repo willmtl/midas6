@@ -1413,7 +1413,7 @@ def build():
 
     def run(include_delisted, small_only, min_price=MIN_PRICE, country_ok=None, proxy_etf=False, value_key="pb",
             top5=None, capaware=None, trace=None, ban_first_loss=False, pb_ceiling=None, drop_sectors=None,
-            exclude_tickers=None, start_date=None, end_date=None, warmup=9, sector_rule=None, quality_gate=None, qg_cut=None, qsize=None,
+            exclude_tickers=None, start_date=None, end_date=None, warmup=9, sector_rule=None, quality_gate=None, qg_cut=None, qsize=None, placebo_seed=None,
             include_months=None, spy200=None, bear_gate=None, hedge=None, growth_etfs=None, adaptive_growth=False,
             growth_fallback=False, top_n=None, size_mode="conv", cost_bps=0.0, lev=1.0, largecap_mode=None,
             defensive_riskoff=None, largecap_keep=None, sector_playbook=False, regime_switch=None,
@@ -1424,6 +1424,7 @@ def build():
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
+        _rng = np.random.default_rng(placebo_seed)
         _conv = float(conv) if conv is not None else CONV   # A/D-divergence conviction weight (default div_2x)
         _small_max = float(small_max) if small_max is not None else SMALL   # small-cap size ceiling
         _small_min = float(small_min)                                       # size FLOOR (drop the tiniest names)
@@ -2103,6 +2104,8 @@ def build():
                     p = max(g, key=lambda h: pb.loc[date, h])
                 else:
                     p = _entry_pick(g)          # FLAGSHIP DEFAULT: cheapest (drift-)P/B, optional entry-timing overlay
+                if placebo_seed is not None and g:   # placebo: random eligible name instead of the ranker's pick
+                    p = str(_rng.choice(sorted(set(g) - held) or sorted(g)))
                 held.add(p)
                 if pd.notna(mktcap_usd.loc[date, p]) and mktcap_usd.loc[date, p] > 5e10:
                     mega_picks += 1
