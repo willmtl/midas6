@@ -6229,3 +6229,12 @@ The entries/exits-only test above ignored the return effect. Here retained picks
 - Placebo (same code, retained picks get their target weight): flagship 58.8 / 1.39 / -24.4; 80/20 yearly 37.3 / 2.19 / -9.5 | 32.0 / 2.13. This reproduces the earlier entries/exits row, so the code is sound.
 
 Letting retained picks drift costs the flagship about 11 CAGR and the mix 2 CAGR and 0.08 Sharpe, far more than the 0.2 CAGR of cost it saves. Resetting every pick to its target weight each month is worth it: always rebalance the flagship fully to target.
+
+## 2026-12-15 Drifted flagship weights only when exposure is unchanged (wheel_flag_drift_sameexpo.py)
+
+Follow-up on why drift costs so much: retained picks drift only in months where exposure stays the same (0.5 or 1.0); when exposure changes they reset to target. Same costs as above. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Flagship hedged: 52.1 / 1.28 / -26.2 | 65.1 / 1.35 | 43.5 / 1.22 / -24.4 (full drift 47.8 / 1.19, target placebo 58.8 / 1.39 | 83.7 / 1.62 | 43.3 / 1.22).
+- 80/20 yearly: 36.1 / 2.14 / -9.5 | 42.3 / 2.19 | 31.9 / 2.12 (placebo 37.3 / 2.19 | 45.3 / 2.28 | 32.0 / 2.13).
+
+Exposure-change months explain about 4 of the 11 CAGR lost by full drift. From 2023 on, drift in same-exposure months equals the target-weight book (43.5 vs 43.3), so the rest of the gap sits entirely in 2020-2022, where a few retained picks carried the result. The drift penalty is a path effect of a few names, not a structural property of target weights. Rebalancing to target stays the rule because it costs only 0.2 CAGR, not because target weighting has a proven edge.
