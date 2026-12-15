@@ -5964,3 +5964,15 @@ Verdict: no edge. The sector hedge takes out part of the flagship's own theme pr
 ## Audit: raw pick weights in older flagship scripts (2026-12-15)
 
 After the sector-hedge run showed that pick weights in flagship_history.json are raw units (summing to 1-15 a month), every flagship_*.py and wheel_flag_*.py that reads "weight" was checked for normalisation. All of them divide by the month's sum: the daily-path scripts via `q.w / q.groupby("date").w.transform("sum")`, flagship_concentration via `w / w.sum()`. The only script without it, flagship_news_tilt.py, stores the weight but never uses it (its tests use the equal-weight basket). No earlier result is affected.
+
+The same check on fip_veto.py, late_filing.py, reverse_split_veto.py and insider_sell_veto.py (other readers of flagship_history.json): all normalise by the month's weight sum. Audit clean.
+
+## Hedged 80/20: lever the wheel only vs the whole book (2026-12-15)
+
+`engine/experiments/wheel_flag_wheellev.py`. Hedged 80/20 (flagship short IWM h 1.0, yearly December rebalance) with leverage applied only to the wheel sleeve (wheel x L, 5%/yr on the borrowed part, flagship unlevered) vs levering the whole book x1.3. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- Hedged 80/20 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23).
+- Whole book x1.3: 52.0 / 2.29 / -12.4 (2023+ 2.14).
+- Wheel x1.3: 46.7 / 2.24 / -11.5; x1.4: 49.0 / 2.21 / -12.3; x1.5: 51.3 / 2.17 / -13.2 (2023+ 2.09); x1.6: 53.6 / 2.14 / -14.2.
+
+Verdict: no edge. At equal CAGR (about 52) the whole-book lever has higher Sharpe (2.29 vs about 2.16) and a smaller drawdown (-12.4 vs about -13.5), because the hedged flagship sleeve has the better risk-adjusted return and deserves its share of the leverage. Whole-book leverage stays.
