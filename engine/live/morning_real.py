@@ -33,8 +33,8 @@ GAP_CODE = '''
                 long = dict(strike=q.strike, n=short["n"], exp_s=short["exp_s"]); log.append((d, "hedge"))
 '''
 MORN_CODE = '''                mpx = None
-                if row is not None and MORN and right == "P" and f != d and O[f] < S[d] * (1 - MORN[0]):
-                    m = morning(bt, f, row, dl)
+                if row is not None and MORN and right in (MORN[2] if len(MORN) > 2 else "P") and f != d and O[f] < S[d] * (1 - MORN[0]):
+                    m = morning(bt, f, row, dl, right)
                     if m is not None:
                         row, mpx = m
 '''
@@ -96,16 +96,16 @@ def real(day, exp, strike, below=None):
     return q.iloc[np.abs(q.strike - strike).argmin()] if len(q) else None
 
 
-def morning(bt, f, row, dl):
-    """The put sold at 09:35 instead of the close: same expiration, delta at the 09:35 spot (IV from its mid) nearest dl."""
+def morning(bt, f, row, dl, right="P"):
+    """The put (or call) sold at 09:35 instead of the close: same expiration, delta at the 09:35 spot (IV from its mid) nearest dl."""
     q = chain(f, row.expiration)
     S0 = spot(q, f, row.expiration, WH.O[f]) if q is not None else None
     if S0 is None:
         return None
-    p = q[q.right == "P"]
+    p = q[q.right == right]
     T = row["T"] + T_OPEN
-    iv = vol.implied_vol((p.bid + p.ask) / 2, S0, p.strike, T, "P", bt.rate[f])
-    dlt = np.abs(vol.bs_delta(S0, p.strike, T, np.nan_to_num(np.asarray(iv, float), nan=0.3), "P", bt.rate[f]))
+    iv = vol.implied_vol((p.bid + p.ask) / 2, S0, p.strike, T, right, bt.rate[f])
+    dlt = np.abs(vol.bs_delta(S0, p.strike, T, np.nan_to_num(np.asarray(iv, float), nan=0.3), right, bt.rate[f]))
     r = p.iloc[np.abs(dlt - dl).argmin()]
     return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
 
@@ -117,10 +117,13 @@ def main():
     WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     blk = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
     call = WH.rules(bt, "QQQ")["down+intra"]
-    runs = [(None, None, None)] + [(m, h, g) for f in (0.5, 0.0) for m, h, g in (
-        ((-1, f), None, None), ((0.0, f), None, None), ((0.01, f), None, None),
-        (None, (0.01, 0.02, f), None), (None, (0.01, 0.05, f), None), (None, (0.03, 0.02, f), None),
-        (None, None, (0.01, False, f)), (None, None, (0.02, False, f)), (None, None, (0.03, False, f)))]
+    if os.environ.get("CALLS"):   # morning sale of the call (C) or of both (PC), every day
+        runs = [(None, None, None)] + [((-1, f, r), None, None) for f in (0.5, 0.0) for r in ("P", "C", "PC")]
+    else:
+        runs = [(None, None, None)] + [(m, h, g) for f in (0.5, 0.0) for m, h, g in (
+            ((-1, f), None, None), ((0.0, f), None, None), ((0.01, f), None, None),
+            (None, (0.01, 0.02, f), None), (None, (0.01, 0.05, f), None), (None, (0.03, 0.02, f), None),
+            (None, None, (0.01, False, f)), (None, None, (0.02, False, f)), (None, None, (0.03, False, f)))]
     for WH.MORN, WH.HEDGE, WH.GAP in runs:
         e, log = WH.wheel(bt, "QQQ", call, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=1e6, puts=~blk, fill=0.5)
         s = WH.stats(e)
