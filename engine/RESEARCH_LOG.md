@@ -5058,3 +5058,9 @@ H = 1.5/2x, else 1x, borrow 6%/yr; vs constant leverage at the same mean (calm s
 pick: busy 2x Sharpe 0.98 vs const 1.52 0.79 -> 2024+ 138% / 2.01 DD -39% vs const 1.52 161% / 2.24 DD -31%: fails.
 Hindsight: calm 2x 2024+ 175% / 2.17 DD -22% vs const 1.39 145% / 2.25 DD -28%, but it lost in sample (0.75 vs 0.80);
 not adopted. Any leverage >= 1.2x clears 100% CAGR in 2024+ only because the flagship made 98% there, not from news.
+
+## Late-filing notices and SEC comment letters, short (2026-12-15, `activist_13d "NT 10-K" 0 -1` etc.)
+EDGAR form.idx, same pipeline (next open, K=10, 0.25% per side, no borrow fee), 2017-2020 picks, 2021+ checks.
+NT 10-K (591 tradable): IS-best all 21d +12% / 0.66 -> +4% / 0.32. NT 10-Q (622): IS-best small 63d +4% / 0.27 ->
++14% / 0.59 (in-sample weak, 2021+ only matches SPY 11.3% / 0.72). UPLOAD comment letters (8,950): IS-best small 21d
++1% / 0.19 -> -5%. Refuted.
