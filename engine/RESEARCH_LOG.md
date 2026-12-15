@@ -4902,3 +4902,10 @@ Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
 `insider_agg_lev combo`. 2x only when both fixed rules are on, else 1x. 2017-2020: on 17% of months, basket +6.70% vs
 +6.21% off; 118.4% vs const 1.17x 115.3%. 2021+: on 19%, basket +1.92% vs +5.13% off (wrong way); 57.6% vs const
 1.19x 65.7%, Sharpe 1.55 vs 1.71. Refuted.
+
+## 2026-12-15 Spin-offs (Form 10-12B), refuted
+`engine/experiments/spinoff.py`. 196 initial 10-12B filings, 104 matched to a new listing (Form 345 issuer CIK ->
+ticker, first trading session after the filing), 81 pass the filters. Delay 2 cells empty (20-session dollar-volume
+filter needs 10 sessions of history; a pre-registration bug, left as is). Delay 21: 2017-2020 all three holds ~0% CAGR
+(Sharpe -0.04..0.09); IS-best (63d) 2021+ 2% CAGR Sharpe 0.27. 252d hold 2021+ 23% CAGR Sharpe 1.09 DD -32%, but it
+made -1% in sample, so it is not a pick. Small sample. Refuted.
