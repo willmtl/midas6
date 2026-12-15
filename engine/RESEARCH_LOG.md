@@ -4731,3 +4731,15 @@ DD, IS <= 2023 / OOS 2024+). State shares of sessions: held no call 40%, wheel p
   gap -10% costs 30.0% and a margin call (maintenance 1.15); **bull put 0.10/0.02 x2 36.61 / 1.93 / -8.89, edge +7.55
   (IS +10.33, OOS +5.93), gap -10% costs 24.7% (maintenance 0.55), gap -20% costs 41.5% (maintenance 0.71), no margin call.**
 Best candidate now: bull put 0.10/0.02 x2 on every day the wheel holds shares. Not adopted; needs the user's confirmation.
+
+## 2026-12-15: days to expiry of the held-day extra put
+
+Script: `engine/experiments/wheel_extra_put_dte.py` (all held days, fee 0.65, slip 0.25; before late 2022 the shortest
+QQQ expiries are weekly, so pick() takes the nearest listed one). cagr / sharpe / dd, edge (IS / OOS):
+- 2d: put 0.10 x2 37.91 / 2.01 / -14.11, edge -3.49 (+11.81 / -4.09); bull put 0.10/0.02 x2 35.48 / 1.92 / -12.84, -2.98.
+- 4d: put 0.10 x2 37.75 / 1.94 / -13.66, edge -2.50; bull put 35.33 / 1.86 / -13.69, -4.98.
+- 7d: put 0.10 x2 39.39 / 2.03 / -8.83, edge +10.53; bull put 36.61 / 1.93 / -8.89, +7.55.
+- 14d: put 0.10 x2 37.49 / 1.89 / -12.81, edge -0.91 (IS -7.20, OOS +8.90); bull put 35.35 / 1.84 / -12.51, -2.41.
+Only 7 days beats the frontier at equal drawdown; every other expiry has a max DD of -12.5 to -14%, so the +7.55 edge
+rests on one drawdown episode and is fragile. Sharpe stays above the wheel's 1.83 at every expiry (1.84-2.03), which is
+the more robust part of the result. Keep 7 days; treat the candidate's edge as smaller than measured.
