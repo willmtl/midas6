@@ -5325,3 +5325,14 @@ Verdict: refuted for the wheel. The SPY-only contrarian read (UPRO/SPXU) is a we
   - Every variant loses in both IS and OOS. Gating about half the put days throws away more premium than the
     timing saves.
 Verdict on the gate: refuted. The UVXY fear read is a modest share-timing tilt on QQQ only.
+
+### 2026-12-15: Smart Money Index (`engine/experiments/smart_money_index.py`)
+Source: the Lynn Elgert / Don Hays Smart Money Index ([Quantpedia](https://quantpedia.com/)). The index is the
+cumulative sum of the last-hour return (15:00 to 15:55) minus the first-30-minute return (open to 10:00). Data are
+SPY / QQQ 5-minute bars 2017-2026, about 2,476 full days. Signal = 20-day change of the SMI. Columns are
+[all | <=2021 | 2022+].
+- SPY: slope t of the next 21-day return is +9.4 | +11.2 | -0.5. The windows overlap and the slope comes from 2020,
+  and it is gone after 2021; the 5-day slope t is +1.7.
+- Books from the close: long when the 20-day SMI change > 0 gives Sharpe 0.18 on SPY and 0.25 on QQQ. Long except
+  during bearish divergence (price up, SMI down) gives 0.36 and 0.42. Buy-and-hold gives 0.71 and 0.83.
+Verdict: refuted.
