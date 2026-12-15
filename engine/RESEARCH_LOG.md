@@ -6100,3 +6100,13 @@ IWM < SMA50 (41% on) 41.8 / 2.27 / -10.3 | 36.2 / 2.18; < SMA100 (40%) 41.6 / 2.
 < SMA200 (36%) 42.0 / 2.31 / -11.5 | 36.8 / 2.18; 63d return < 0 (41%) 41.7 / 2.28 / -10.2 | 36.6 / 2.18.
 A static half hedge (IWM h 0.5, earlier run) gave 41.9 / 2.26 / -11.0 | 36.4 / 2.21: the trend gates land on the same line, about half the cost for about half the benefit.
 Verdict: no timing edge; trend-gated hedge = static half hedge. Pick the hedge ratio, not a signal (matches the trend-indicator memory).
+
+## 2026-12-15: IWM hedge ratio grid and VIX-gated hedge on the 80/20 (wheel_flag_hedge_vix.py)
+
+2020-03+ CAGR / Sharpe / DD | 2023+:
+unhedged 43.2 / 2.13 / -12.8 | 38.6 / 2.15; h 0.5 41.9 / 2.26 / -11.0; h 0.6 41.5 / 2.28 / -10.7; h 0.7 41.2 / 2.30 / -10.3;
+h 0.8 40.8 / 2.33 / -9.9; h 0.9 40.5 / 2.35 / -9.5; h 1.0 40.1 / 2.36 / -9.6 | 34.0 / 2.23. 2023+ Sharpe 2.21-2.23 for every h.
+A smooth line: each 0.1 of hedge costs about 0.3-0.4 CAGR and buys about 0.02-0.03 Sharpe and 0.3-0.4 DD. No interior optimum; h 0.9-1.0 is the Sharpe top.
+VIX-gated h 1.0 (VIX at prior close): > 20 (42% on) 38.6 / 2.20 / -11.7; > 25 (20% on) 41.5 / 2.27 / -11.9; > 30 (9% on) 42.6 / 2.24 / -12.6.
+All below the static line at the same CAGR (VIX > 20 is worse than h 1.0 on every number): the hedge arrives after the small-cap drop and stays on into the rebound.
+Verdict: no gate beats a static ratio. Hedge ratio is a pure risk dial; h 1.0 stays the Sharpe-first choice.
