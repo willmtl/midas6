@@ -4780,3 +4780,20 @@ QQQ and USDCAD -0.100, so the US dollar barely cushions QQQ selloffs for a CAD h
 Unhedged adds FX noise (DD 1.7-1.8 points deeper) but, once a realistic hedge carry is charged, keeps a slightly higher
 Sharpe and the USD's 7% rise over the window. No case for an FX hedge; judge the wheel in USD and accept USDCAD swings.
 Shortcut: the hedge carry is a flat -1%/yr, not the daily CA-US rate gap.
+
+## 2026-12-15: Reddit lead (15:00 0DTE SPY condor) as a sleeve next to the wheel
+
+Script: `engine/experiments/wheel_condor_sleeve.py` (rows from zerodte.py's every-day run: 1,258 condors 2021-01-04 to
+2026-12-14, +5.06% per trade on risk before commission, corr with the wheel's day return +0.034). Equity return = wheel
++ f x condor return; commission = 4 legs x fee over ~$83 risk per $1-wide condor (shortcut: fixed risk). fee 0.065
+stands in for SPX 10-wide spreads (about 10x less commission per $ of risk; no SPX data tested). cagr / sharpe / dd,
+edge vs the wheel frontier (IS <= 2023 / OOS 2024+):
+- fee 0: f 0.5% 37.55 / 2.09 / -10.47 edge +4.19 (IS -0.39, OOS +11.46); f 1% 44.01 / 2.29 / -11.83 +7.70 (-2.22 /
+  +21.23); f 2% 57.53 / 2.51 / -14.57 +14.93 (-6.41 / +36.79).
+- fee 0.065 (SPX-like): f 0.5% 37.15 / 2.08 / -10.54 +3.63 (-0.91 / +10.82); f 1% 43.17 / 2.26 / -11.97 +6.58
+  (-3.43 / +19.89); f 2% 55.71 / 2.45 / -14.83 +12.42 (-8.87 / +33.24).
+- fee 0.25: f 0.5% +2.06, f 1% +3.42, f 2% +5.12 (IS -2.37 / -6.28 / -15.97).
+- fee 0.65 (IBKR on SPY): f 0.5% 33.61 / 1.91 / -11.16 edge -1.29; f 1% -3.32; f 2% 40.24 / 1.89 / -17.47, -10.28.
+Sharpe rises a lot (uncorrelated sleeve), but the IS edge is negative in every row: 2021-2023 condor losses deepen the
+drawdown, and the whole gain is 2024+. On SPY at real IBKR commission it loses. Still a LEAD only for SPX/XSP with real
+quotes and fees; not adopted. Next would be pulling SPX 0DTE chains (Polygon I:SPX options), if the data plan covers them.
