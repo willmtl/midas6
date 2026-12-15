@@ -4805,3 +4805,11 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
   - net insight sentiment: +0.3%, -0.6%, +0.2%. Flat.
   - negative-article count: +1.5%, -1.4%, -0.4%. Non-monotone.
   - None is significant over 63 months. No tilt was adopted, and 100% CAGR is not reached through news on the picks.
+- Name-matched headlines: a pick's news is kept only when the headline names the company (first significant word of `company`), which cut 156k headlines to 35k. Only 2 real vetoes remain (ABSI offering, PAA notes), and both beat SPY. The veto now gives CAGR 76.5% against 76.7%. The earlier +1.1 came from wrong-name matches. Dead.
+- `engine/experiments/flagship_8k.py` checks 8-K items in the 30 days before formation, from EDGAR submissions:
+  - Coverage: 500 of the 625 picks have a current CIK; 46% of those filed an 8-K in the window.
+  - No item separates picks. Excess over the month basket ranges from -3.7% (2.03, n 16, t -1.2) to +1.6% (9.01, n 202, t 1.1).
+  - Preset distress veto (1.03 / 2.06 / 3.01 / 3.02 / 4.01 / 4.02, 9 picks): CAGR 75.5% against 75.7%, Sharpe 1.88 against 1.87.
+  - Delisted picks have no CIK and drop out, so distress filings are undercounted.
+  - Refuted.
+- Trace note: pick `weight` is relative (e.g. 1,1,1,1,4). The month share is weight / sum × exposure.
