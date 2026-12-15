@@ -6021,3 +6021,9 @@ Long-when-above-expanding-median books (CAGR / excess Sharpe / DD), B&H +9.9% 0.
 all +10.3% 0.44 -85: ECY 0.60 | 0.21 | -0.05 | 0.81 | 0.43 (DD -36), 1/CAPE out of the market all of 2010+, Fed model 0.45 all.
 Valuation predicts long-horizon returns but a switch built on it loses to B&H in every period after 1964. Refuted, no
 wheel lever test (signal below median almost all of 2010+, data end 2024).
+
+## Relative T-bill rate / bill change / term spread timing (Campbell 1987, Ang-Bekaert 2007), 2026-12-15
+rel_bill.py, Goyal-Welch monthly to 2024-12. Next-12m excess slope t [1927-64 | 1965-94 | 1995-2009 | 2010+ | all]: relative
+bill (tbl - 12m mean) -1.3/-6.8/+4.7/-2.6/-3.0, bill 12m change -0.2/-6.9/+3.9/-1.9/-2.4. Long-when-below-median books, excess
+Sharpe: relative bill 0.12/0.51/0.13/0.89/0.29, bill change 0.18/0.68/0.07/0.70/0.34, inverted term spread 0.22/0.53/0.20/0.62/0.31
+vs B&H 0.46/0.28/0.34/0.92/0.44. Works only in the 1965-94 rate era (the papers' sample), sign flips 1995-2009. Refuted.
