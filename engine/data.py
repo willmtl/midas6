@@ -83,18 +83,18 @@ def bars(tk, start="2019-01-01", end=None):
     return _cached(f"bars/{tk}_{start}_{end}", build)
 
 
-def bars_5m(tk, day, mins=5):
-    """Regular-session `mins`-minute bars (raw prices), index = bar START time in America/New_York."""
+def bars_5m(tk, day):
+    """Regular-session 5-minute bars (raw prices), index = bar START time in America/New_York."""
     def build():
         sym = _segments(tk, day, day)[0][0]
-        rows = _polygon(f"/v2/aggs/ticker/{sym}/range/{mins}/minute/{day}/{day}", adjusted="false", limit=50000)
+        rows = _polygon(f"/v2/aggs/ticker/{sym}/range/5/minute/{day}/{day}", adjusted="false", limit=50000)
         if not rows:
             return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
         df = pd.DataFrame(rows)
         df.index = pd.to_datetime(df["t"], unit="ms", utc=True).dt.tz_convert("America/New_York")
         df = df.rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
-        return df.between_time("09:30", f"15:{60 - mins}")[["open", "high", "low", "close", "volume"]]
-    return _cached(f"bars{mins}m/{tk}/{day}", build)
+        return df.between_time("09:30", "15:55")[["open", "high", "low", "close", "volume"]]
+    return _cached(f"bars5m/{tk}/{day}", build)
 
 
 def splits(tk):

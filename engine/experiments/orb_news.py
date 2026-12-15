@@ -17,6 +17,18 @@ from engine.experiments.gap_news import panel
 TOP, LEV, COST, CPS = 10, 4.0, 0.0005, 0.005
 
 
+def bars_1m(tk, day):
+    """Regular-session 1-minute bars, cached; same as data.bars_5m at 1-minute resolution."""
+    def build():
+        rows = data._polygon(f"/v2/aggs/ticker/{data._segments(tk, day, day)[0][0]}/range/1/minute/{day}/{day}", adjusted="false", limit=50000)
+        if not rows:
+            return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
+        df = pd.DataFrame(rows).rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
+        df.index = pd.to_datetime(df["t"], unit="ms", utc=True).dt.tz_convert("America/New_York")
+        return df.between_time("09:30", "15:59")[["open", "high", "low", "close", "volume"]]
+    return data._cached(f"bars1m/{tk}/{day}", build)
+
+
 def candidates(start="2018-01-01"):
     def build():
         p = panel(start)
@@ -37,7 +49,7 @@ def trade(row):
     """(weight-free) return of the ORB trade and the share price, or None if no trigger."""
     try:
         d = row.date.strftime("%Y-%m-%d")
-        b, m = data.bars_5m(row.ticker, d), data.bars_5m(row.ticker, d, 1)
+        b, m = data.bars_5m(row.ticker, d), bars_1m(row.ticker, d)
     except Exception:
         return None
     if len(b) < 10 or len(m) < 30 or abs(b.open.iloc[0] / row.open - 1) > .02:      # missing bars or a bad first print
