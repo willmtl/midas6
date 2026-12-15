@@ -5064,3 +5064,9 @@ EDGAR form.idx, same pipeline (next open, K=10, 0.25% per side, no borrow fee), 
 NT 10-K (591 tradable): IS-best all 21d +12% / 0.66 -> +4% / 0.32. NT 10-Q (622): IS-best small 63d +4% / 0.27 ->
 +14% / 0.59 (in-sample weak, 2021+ only matches SPY 11.3% / 0.72). UPLOAD comment letters (8,950): IS-best small 21d
 +1% / 0.19 -> -5%. Refuted.
+
+### Flagship headline-theme veto/tilt (2026-12-15) — refuted (no-op)
+`flagship_kw`: Polygon titles naming a pick in the 30 days to formation, 13 pre-set themes (news_spike KW + KW2).
+Rule fixed before looking: theme with 5+ in-sample hits (2021-07..2023) and excess t < -1.5 vetoes to SPY, t > 1.5 tilts 2x.
+Hits too sparse: most themes 0-2 hits; upgrade 25 (t +0.6), downgrade 21 (t +0.5), buyback 5 (t -0.8). No theme qualified,
+so veto = tilt = baseline (2024+ 98.1%, Sharpe 2.30). Headline themes carry no flagship filter.
