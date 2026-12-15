@@ -5415,3 +5415,21 @@ stocks sit in decile 6.6 on average (4.5 is the mean), so they have run up. Colu
 - 63 days: -1.06% / -0.80%. At 126 and 252 days, t is between -0.4 and +0.3.
 - Calendar-time 126-day book minus the matched decile: +0.10% per month (t 0.2), Sharpe 0.07 | 0.21 | -0.06.
 Refuted. There is no drift after the ex-date among large caps.
+
+## 2026-12-15 Momentum crashes: Daniel-Moskowitz and Barroso-Santa-Clara (engine/experiments/mom_crash.py)
+Sources: [Daniel & Moskowitz 2016, JFE "Momentum crashes"](https://doi.org/10.1016/j.jfineco.2015.12.002) and
+[Barroso & Santa-Clara 2015, JFE "Momentum has its moments"](https://doi.org/10.1016/j.jfineco.2014.11.010).
+The base is 12-1 momentum on the top 500 stocks: long the top decile and short the bottom decile, monthly. Cost is
+10 bp per side. SPY's 24-month return was negative in only 7% of the months. Columns are [all | <=2021 | 2022+].
+
+| Book | CAGR | Sharpe (all, <=2021, 2022+) | Worst month |
+|---|---|---|---|
+| WML, plain | 4.5% | 0.31 / 0.18 / 0.40 | -23.6% |
+| WML, vol-scaled to 12% (Barroso-Santa-Clara) | 4.5% | 0.40 | -7.6% |
+| WML, off in bear states (Daniel-Moskowitz) | 4.4% | 0.30 | -23.6% |
+| WML, dynamic mean/variance weight (Daniel-Moskowitz) | -4.4% | 0.12 | -34.0% |
+| Winners, long-only | 10.1% | 0.45 | -25.0% |
+| SPY | 12.1% | 0.71 | -20.4% |
+
+Vol scaling does what the paper says: the worst month shrinks from -23.6% to -7.6%. But no momentum book comes near
+SPY's Sharpe, let alone the wheel's. Refuted.
