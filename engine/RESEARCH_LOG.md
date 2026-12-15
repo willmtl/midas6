@@ -5113,3 +5113,10 @@ Scripts: engine/experiments/cgw_volume_reversal.py (SPY/QQQ daily, 2017-2026) an
 - As a wheel put gate (no new puts after an up day on high volume): 30.16% / 1.75 / -16.37 vs final 31.29 / 1.83 / -9.56. IS (<=2023) is 1.71 vs 1.91 with DD -16.4 vs -9.1. OOS (2024+) is 1.85 vs 1.76. The in-sample loss rules it out; the OOS gain is too small to trust. The other three day types all lose, the worst being no puts after a down day on high volume (Sharpe 1.44).
 - Verdict: the strongest timing effect found in a while, and a share-holding QQQ book would use it (Sharpe +0.3 over buy-and-hold). The wheel already earns this reversal: it sells puts into the high-volume down days that bounce, and the gate just costs premium. Not adopted.
 - Call side (same script): the wheel's call days are almost all high-volume days, so "no calls after a high-volume down day" removes most calls. It gives 29.49 / 1.50 / -20.86 and loses OOS (1.29). Calls only on those days give 1.38. Not selling the call when shares are held costs far more than the bounce it avoids. Refuted.
+
+## 2026-12-15: market turnover as a sentiment indicator (Baker & Stein 2004), refuted (sign reversed)
+
+Script: engine/experiments/market_turnover.py. Turnover proxy = log(21-day mean volume / prior 252-day mean volume). Two versions: the top-500 cross-section median, and SPY's own volume; the two correlate +0.86. Sampled at month ends 2018-2026 (108 months).
+- The paper predicts high turnover, then low returns. Here the slope is positive. QQQ next 3 months t +3.0 on SPY volume. The cross-section median t is +1.5..+2.2 up to 2021 and about 0 from 2022. High-volume months are selloffs, and the market recovered from them (2018 Q4, 2020, 2022 lows). Volume measured against its own history is a fear gauge, not the sentiment measure Baker & Stein had in mind.
+- The paper's book (QQQ in cash the month after turnover above its trailing 80th percentile, 21% of months): CAGR 14.0% / Sharpe 0.88 vs buy-and-hold 18.2% / 0.93. From 2022: 0.53 vs 0.64.
+- The reverse use (more QQQ after high volume) is the same bounce the wheel already earns by selling puts into selloffs; see the CGW entry. No edge.
