@@ -6081,3 +6081,8 @@ xs_daytime_reversal.py: monthly frequency of positive-overnight-then-negative-da
 volume, quintiles of next-month return 2017+. NR - PR: +0.58 +0.64 +0.66 +0.80 +0.60, Q5-Q1 +0.02% t +0.1 (<=2021 +0.39% t +1.1,
 2022+ -0.35% t -0.7); NR alone and the 12-month average of NR - PR also |t| <= 1.5 with signs flipping between halves. The
 paper's 1993-2017 effect is not there in large caps 2017+. Refuted.
+
+## Price delay (Hou-Moskowitz 2005 RFS), 2026-12-15
+xs_price_delay.py: D1 = 1 - R2(same-week market) / R2(+4 lagged weeks), 52 weekly returns, equal-weight top-500 market, quintile
+sort of next-month returns 2017+: +0.68 +0.71 +0.72 +0.68 +0.58, Q5-Q1 -0.10% t -0.3 (both halves |t| <= 0.3). The delay premium
+is a small-cap friction effect; absent in the top 500. Refuted.
