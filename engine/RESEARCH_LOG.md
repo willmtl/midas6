@@ -5695,3 +5695,9 @@ Fixed 20% monthly: 41.3 / 2.08 / -12.6 (CAGR / daily Sharpe / daily max DD; halv
 Idea: Lehmann (1990) weekly reversal. Each Friday close buy the n worst prior-week returns among the 57 single stocks with cached option chains (survivor-biased list of today's large caps, ETFs dropped), equal weight, hold one week, 10 bp per side on turnover; winners as the mirror (`engine/experiments/weekly_reversal_large.py`, 2015+, 522 weeks).
 
 Equal weight of all 57: 21.6 / 1.11 / -32.0 (CAGR / weekly Sharpe / weekly max DD). Losers 3/5/10: 21.1 / 0.70 / -52.0, 17.3 / 0.65 / -44.3, 15.3 / 0.64 / -39.5; excess vs equal weight +4.9, +0.2, -3.1 %/yr with |t| <= 0.7, and the 2021+ half is worse (Sharpe 0.50-0.52). Winners 3/5/10 have Sharpe 0.89-1.00 with excess t up to +1.7 (winners 3, driven by 2021+), still below equal weight on Sharpe. No reversal in large caps after costs, nothing near the wheel's 1.83. Refuted.
+
+## 2026-12-15 Wheel + flagship 80/20 yearly rebalance: anchor month sensitivity, robust
+
+Question: does the yearly-rebalanced 80/20 mix depend on which month the rebalance falls in (rebalance timing luck)? `engine/experiments/wheel_flag_anchor.py` rebalances at the end of each of the 12 months in turn; same daily frames as wheel_flag_rebal, 2020-03+.
+
+Daily rebalance 41.9 / 2.12 / -12.3 (CAGR / daily Sharpe / daily max DD); wheel only 31.3 / 1.84 / -10.5. Yearly anchors from January to December: CAGR 42.6-44.9, Sharpe 2.10-2.14, DD -12.8..-13.6; every anchor has Sharpe >= 2.07 in both halves (to 2022, 2023+). The spread across anchors (0.04 Sharpe, 2.3 CAGR) is small next to the +0.27 Sharpe gain over the wheel alone, so the recommendation does not hinge on the rebalance month; any fixed month works (December fits a tax-year review).
