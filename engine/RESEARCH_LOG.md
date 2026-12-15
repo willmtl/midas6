@@ -6331,3 +6331,18 @@ The conviction flag (backend/flagship_doc_build.py:1072) marks "names accumulati
 Does the score predict pick excess return over SPY? Within-month rank correlation (months with 3+ picks): 2016-19 -0.105 (t -0.88, 19 months), 2020-22 -0.067 (t -0.59, 26), 2023+ -0.014 (t -0.18, 35), all -0.053 (t -0.93, 80). Excess by within-month score tercile, low / mid / high: mean 3.9% / 4.2% / 1.9%, median 1.3% / 0.5% / 0.1%. Raw divergence (A/D > 0, price < 0): n 47, mean 3.4%, median 1.1%, vs the rest n 487, mean 3.5%, median 0.8%.
 
 The A/D divergence has no predictive power on the picks; if anything the sign is slightly negative. This agrees with the earlier A/D/OBV skip tests (refuted) and the conviction-flag history (t 0.55). The 4x conviction weight is a coin flip that has paid off since 2023. Candidate simplification for the user: equal weights (1x) gave flagship 55.9 / 1.36 vs 58.8 / 1.39 at 4x, mix 36.8 / 2.17 vs 37.3 / 2.19, so dropping it costs little and removes a rule without evidence. Not changed: the flagship is official and the 4x has not hurt.
+
+## 2026-12-15: A/D divergence score, window sweep (flagship_ad_window.py)
+
+The 63-session A/D divergence proxy had no predictive power on flagship picks. This test checks whether a different window does: 21, 42, 126 and 252 sessions, with the same score (within-month A/D rank minus price-change rank) and the same within-month rank correlation with excess return over SPY.
+
+| window | picks | conv score vs normal | raw div share conv / normal | all: rank corr, t, months | 2023+: rank corr, t, months |
+|---|---|---|---|---|---|
+| 21 | 543 | 0.14 vs -0.01 | 0.32 / 0.11 | -0.081, t -1.53, 79 | -0.097, t -1.29, 37 |
+| 42 | 538 | 0.21 vs -0.02 | 0.43 / 0.08 | -0.056, t -1.07, 82 | 0.003, t 0.05, 38 |
+| 126 | 528 | 0.22 vs -0.02 | 0.42 / 0.06 | 0.037, t 0.73, 81 | 0.085, t 1.36, 35 |
+| 252 | 486 | 0.14 vs -0.01 | 0.33 / 0.07 | -0.015, t -0.29, 74 | -0.003, t -0.04, 37 |
+
+Raw divergence (A/D > 0, price < 0) mean excess vs the rest: 21d 1.0% vs 3.8%, 42d 0.5% vs 3.9%, 126d 1.1% vs 3.8%, 252d 8.8% (median -0.5%, outlier driven) vs 2.8%.
+
+Conclusion: no window gives the A/D divergence score predictive power (best is 126 sessions, t 0.73; no |t| reaches 2). Every window separates conviction picks from normal ones, so the flag tracks some A/D divergence, but the divergence itself does not predict excess return. The finding from the 63-session test stands: the 4x conviction weight is not backed by the A/D signal. Nothing changed.
