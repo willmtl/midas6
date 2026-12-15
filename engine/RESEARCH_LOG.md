@@ -5457,3 +5457,9 @@ picks. Consistent with the stop result: picks mean-revert inside the month. Cave
 (mostly delisted) and keep their history return with no add, so adds into names that went to zero are missing; DD is
 month-end only; adds raise gross exposure (about +0.15 on average). Not adopted; next check the add's effect on the
 delisted picks and intra-month DD.
+
+Delisted / no-bar check: 57 of 625 picks are delisted, mean month return +5.1%, worst -24.8% (acquisitions, not
+blow-ups). The 87 no-bar picks now get the add when the history mae (worst in-month drop) reaches -d, filled at -d:
+close 10% +0.5 78.8 / 1.96 / -17.4 (2.10 | 1.84); limit 10% +0.5 81.5 / 1.96 / -19.6 (2.07 | 1.86); limit 12% +0.5
+82.6 / 1.99 / -17.7 (2.10 | 1.89); limit 12% +1 94.3 / 2.01 / -23.3 (2.17 | 1.88); limit 15% +0.5 78.7 / 1.96 / -18.2.
+Still about +0.1 Sharpe in both halves. Next: daily intra-month DD.

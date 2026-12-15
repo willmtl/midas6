@@ -1,7 +1,7 @@
 """Flagship buy-the-dip add-on, realism check of flagship_dip_add: add a x the original weight when the pick falls -d
 from its entry close, (1) at the first close at or below -d, or (2) by a resting limit buy at -d from the next session
 (fill at the open if it gaps below, else at the limit when the low reaches it); held to the next formation, borrow 5%/yr
-on the added weight for the sessions held. Adjusted OHLC."""
+on the added weight for the sessions held. Adjusted OHLC. Picks without bars (mostly delisted): the add fills at -d when the history mae (worst in-month drop) reaches -d."""
 import json
 import pandas as pd
 from engine import data
@@ -10,7 +10,7 @@ from engine.metrics import stats
 import numpy as np
 from engine.experiments.auditor_scan import prices
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
-q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
+q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
 spyr = {m["date"]: m["spy_ret"] for m in M}
 base = pd.Series({m["date"]: m["basket_ret"] for m in M})
@@ -55,9 +55,10 @@ V = {"no add": q.r0}
 for d in (0.08, 0.10, 0.12, 0.15):
     for add in (0.5, 1):
         for lim in (0, 1):
-            V[f"{'lim' if lim else 'cls'} {d:.0%} +{add}"] = pd.Series([stopped(p, d, add, lim) for p in q.p], q.index)
+            alt = q.ret + np.where(q.mae <= -d, add * ((1 + q.ret) / (1 - d) - 1 - 0.05 / 24), 0)   # no-bar picks: mae says if the limit filled
+            V[f"{'lim' if lim else 'cls'} {d:.0%} +{add}"] = pd.Series([stopped(p, d, add, lim) for p in q.p], q.index).where(ok, alt)
 for name, r in V.items():
-    rr = r.where(ok, q.ret)
+    rr = r.where(r.notna(), q.ret)
     hit = (rr != q.r0.where(ok, q.ret)).mean() * 100
     z = (q.w * rr).groupby(q.date).sum()
     if LEV != 1:   # levered, borrow at 5%/yr on the part over 1
