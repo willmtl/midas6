@@ -5056,3 +5056,18 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
   - Best in-sample cell (cluster 2, officer, small, 63 days): 24% CAGR, Sharpe 0.82 in sample. From 2021: **2.1% CAGR, Sharpe 0.22, DD -62%**.
   - Best 2021+ cell of all 36, picked after the fact (cluster 2, small, 21 days): 17% CAGR, Sharpe 0.76. That is about SPY (11.3%, Sharpe 0.72), and the same cell lost 1% a year in sample.
   - Insider role and small caps add nothing. Refuted.
+
+## 2026-12-15: VVIX gates on the wheel's puts, refuted
+
+`engine/experiments/wheel_vvix_gate.py` reuses the frame of `wheel_gates10.py`. The final QQQ wheel opens new puts only when a VVIX condition holds, or only when it does not, read at the close. VVIX is CBOE's volatility of VIX, taken from TradingView (`CBOE:VVIX`) because CBOE's own CSV timed out. Its timestamps had to be normalised to the date, or no day would have matched.
+
+Results, CAGR / Sharpe / max DD over all years (final wheel 31.29 / 1.83 / -9.56):
+
+| Gate | When it holds | When it does not |
+|---|---|---|
+| VVIX above its 1y median (42% of days) | 22.13 / 1.57 / -8.64 | 22.75 / 1.40 / -15.43 |
+| VVIX/VIX above its 1y median | 14.97 / 1.22 | 22.93 / 1.52 |
+| VVIX above 110 | 15.43 / 1.36 | 17.86 / 1.35 |
+| VVIX up over 5 days | 22.32 / 1.50 | 13.70 / 1.38 |
+
+No gate comes near the ungated wheel on CAGR or Sharpe. The only shallower drawdown, -8.64% for VVIX above its median, costs 9 CAGR points, far more than lower leverage would cost for the same drawdown. Refuted.
