@@ -4827,3 +4827,8 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
     - Sharpe is below the unlevered flagship. Most of the CAGR comes from leverage; timing adds about +14 CAGR over constant leverage.
     - Possible confound: low news count = smaller or less-covered picks.
   - Verdict: in-sample hit of 100% CAGR, not significant, not adopted. Paper-track it forward from 2026-12.
+- Out-of-sample check of news-timed leverage, with the picks' 8-K count (30 days before formation, EDGAR) as the news-flow measure, because there is no news data before 2021 (`flagship_8k.py`):
+  - **2016-08..2021-06:** low-news months earn +6.0%, other months +6.5% (t -0.20, placebo p 0.57).
+  - **2021-07+, same measure:** +3.4% against +5.3% (t -0.85), the opposite sign. Timed 2x gives 72.8% CAGR against 86.2% for constant leverage.
+  - So the Polygon low-attention result does not replicate on a second news-flow measure in either period.
+  - Verdict: the 100.5% in-sample hit is noise or specific to that one measure. Refuted, and no paper tracking is needed.
