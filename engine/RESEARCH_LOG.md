@@ -6378,3 +6378,16 @@ The earlier "about 90 picks missing" was wrong. Only 39 of the 625 picks (6.2%) 
 The empty `backend/seq_fundamental_study.py` has been empty since the baseline commit (2026-08-10); 90 backend `.py` files are empty. It was not wiped by recent work.
 
 Conclusion: dropping these picks does not bias the A/D tests (same returns). The one exposure is cost: the 0.38% half-spread estimate excluded them, and they are a third as liquid and mostly TSX names. At a 6% weight share, even a doubled spread on them adds about 0.02% per trade to the book average, which is negligible.
+
+## 2026-12-15: Spreads on the TSX flagship picks (flagship_spread_tsx.py)
+
+The 12 TSX picks have no Polygon bars, so the 0.38% half-spread estimate left them out. I reran the same Abdi-Ranaldo estimator (21 sessions before each trade, weighted by turnover) on EODHD daily bars for those names. Prices and dollar volume are in CAD.
+
+- 57 pick trades, 12 tickers, 46 months.
+- Full spread: median 0.41%, mean 0.67%, turnover-weighted mean 0.60%.
+- Half spread (cost per traded dollar), turnover-weighted: 0.30%, below the 0.38% for the US picks.
+- Daily dollar volume: median CAD 13.2M, 10th percentile CAD 6.88M.
+- Trade size as a share of day volume: median 0.057% for a $60k sleeve, 0.188% for $200k (90th percentile 0.413%).
+- By year the half spread ranges from 0.00% (2016, n 2) to 0.58% (2019, n 2). It never exceeds 0.6%.
+
+Conclusion: the TSX names are no more expensive to trade than the US picks, so the all-in 0.38% cost assumption stands and the 80/20 mix estimate (37.1 / 2.17 / -9.5) is unchanged.
