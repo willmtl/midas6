@@ -4813,3 +4813,17 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
   - Delisted picks have no CIK and drop out, so distress filings are undercounted.
   - Refuted.
 - Trace note: pick `weight` is relative (e.g. 1,1,1,1,4). The month share is weight / sum × exposure.
+- News-timed leverage (`flagship_news_tilt.py`, 2021-07..2026-10, 63 months, borrow 6%/yr):
+  - Rule: lever the flagship in months when its picks' mean Polygon article count (30 days before formation) is below the trailing 12-month median. 32 of 63 months qualify.
+  - Results:
+    - 2x in those months (mean leverage 1.51): **CAGR 100.5%**, Sharpe 1.62, DD -30.7%.
+    - Constant 1.51x: 86.2%, Sharpe 1.61, DD -30.4%.
+    - 1.5x timed: 78.8% against 71.8% constant.
+    - Unlevered baseline over this window: 57.6%, Sharpe 1.68, DD -20.2%.
+  - Basket mean in low-news months is +5.9% against +2.7% in the rest (t 1.46). Placebo of random month sets: p 0.077. The sign holds at 6 / 12 / 24-month lookbacks.
+  - Caveats:
+    - The rule was chosen after seeing the tercile result (low-attention picks better).
+    - There is no out-of-sample period: Polygon news effectively starts 2021-06, and EODHD news before 2021 is too sparse (AMD: 5 articles in Jan 2017 against 331 in Jan 2022).
+    - Sharpe is below the unlevered flagship. Most of the CAGR comes from leverage; timing adds about +14 CAGR over constant leverage.
+    - Possible confound: low news count = smaller or less-covered picks.
+  - Verdict: in-sample hit of 100% CAGR, not significant, not adopted. Paper-track it forward from 2026-12.
