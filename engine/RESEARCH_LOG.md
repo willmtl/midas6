@@ -6352,3 +6352,16 @@ Conclusion: no window gives the A/D divergence score predictive power (best is 1
 The conviction rule appears in `backend/speculative_sector_study.py:84-99` and, identically, in `backend/arima_study.py:127`. It builds a daily A/D line (close location value times volume, cumulative), samples it at month-ends, and flags a name as accumulating when the 3-month A/D change is above zero and the 3-month price return is below zero. That is a binary flag on a window of about 63 sessions, the same window and the same raw "A/D > 0 and price < 0" condition as the 63-session proxy in `flagship_ad_score.py`. That explains why the proxy matched 86% of the conviction picks.
 
 No new run is needed. The exact rule has already been tested in two ways: conviction picks against normal picks from 2016 on (+0.9%/month, t 0.55), and the conviction multiplier sweep (Sharpe flat from 3x). The window sweep shows that no other window does better. Conclusion: the 4x conviction weight has no statistical backing; keep it, since removing it changes the mix only from 37.3 to 36.8 CAGR, with Sharpe unchanged.
+
+## 2026-12-15: Exact conviction rule rebuilt, raw vs split-adjusted closes (flagship_ad_exact.py)
+
+The backend's candle loader (`seq_fundamental_study.load_candles`) cannot be read: the file is 0 bytes in the repo. So the price basis was tested from the data. I rebuilt the exact rule (month-end A/D line from close location value times volume; 3-month A/D change > 0 and 3-month price return < 0) twice, once with raw closes and once with split-adjusted closes.
+
+- 534 picks with bars, 43 of them conviction picks. The raw and adjusted flags differ on only 2 picks.
+- Raw close: flags 100% of conviction picks and 1% of normal ones, agreement 99.1%.
+- Adjusted close: flags 100% of conviction picks and 1% of normal ones, agreement 99.4%. This is slightly the better match, so the backend most likely uses adjusted closes; the choice barely matters.
+- Predictive power of the exact flag (flagged vs rest, excess return over SPY per month):
+  - Raw, all: 3.1% (n 48) vs 3.6% (n 486), t -0.28. Raw, 2023+: 4.0% vs 2.7%, t 0.42.
+  - Adjusted, all: 3.4% (n 46) vs 3.5% (n 488), t -0.11. Adjusted, 2023+: 4.2% vs 2.7%, t 0.45.
+
+Conclusion: the rebuild reproduces the conviction flag almost exactly, and the flag does not predict excess return in any period (|t| < 0.5). This closes the A/D conviction thread. The 4x weight stays only because removing it barely changes the mix (37.3 to 36.8 CAGR, Sharpe unchanged).
