@@ -3528,3 +3528,8 @@ High growth only marks volatile names; the news is priced on the day. Contrarian
 52w high with revenue falling (n 312): touch30 22.1% (+13 pp vs own), ret_60 +7.6% (+6.0 pp); ex-2020 n 227, touch30
 16%, ret_60 +5.8% (2022 +3%, 2023 +3%, 2024 +5%, 2025 +11%). Not in the data: guidance, segment growth (cloud),
 RPO/backlog, revenue vs estimate (the surprise, which is what the ORCL-type jump reacts to).
+Rerun with 2020 left out of events and baseline (user: ignore the rebound), 4590 releases, baseline touch30 7.3%:
+growth >= 30% (594) -3.2 pp touch30 / -1.6 pp ret_60 vs own; growth >= 20% + reaction >= +5% (242) -5.0 / -2.6 pp.
+Down >= 20% first: growth >= 30% (198) -1.7 / -1.8 pp with stop20 +9.8 pp; growth 20-30% (121) +8.1 / +3.6 pp;
+revenue falling (227) touch30 16.3% (+7.9 pp vs own), stop20 -4.9 pp, ret_60 +5.8% (+5.2 pp). Verdict unchanged:
+strong growth at the report is no buy signal; beaten-down + falling revenue stays the only lead (many cuts tested).

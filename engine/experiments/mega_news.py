@@ -6,7 +6,7 @@ after-market reports react the next session). Revenue = EODHD quarterly totalRev
 last period ending before the release); growth = vs the same quarter a year earlier; accel = growth minus the previous
 quarter's growth. reaction = the reaction-day return minus SPY's. Entry = close of the reaction day (the news is known);
 touch = adj high within 60 sessions >= entry * (1 + x). Control = the same stock's any-day average over its universe
-years (strips out that volatile names hit +30% more often anyway). Not in the data: guidance, segment growth (cloud),
+years (strips out that volatile names hit +30% more often anyway). 2020 (crash rebound) is left out of everything. Not in the data: guidance, segment growth (cloud),
 order book (RPO), revenue vs estimates.
   deck-stack exec backend -- python -m engine.experiments.mega_news [--start 2017]"""
 import argparse, json, datetime as dt, os, urllib.parse
@@ -91,7 +91,7 @@ def main(start):
         if len(b) < 300 or rev.empty:
             continue
         o = outcomes(b)
-        o = o[o.index.year.isin(g.year)].assign(ticker=tk)
+        o = o[o.index.year.isin(g.year) & (o.index.year != 2020)].assign(ticker=tk)   # 2020 crash rebound out
         base.append(o)
         for e in er.dropna(subset=["report_date"]).itertuples():
             rd = pd.Timestamp(e.report_date)
