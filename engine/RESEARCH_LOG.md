@@ -4789,3 +4789,11 @@ slope t [all | <=2021 | 2022+], plus a timing book signed from the <=2021 fit.
   is positive for every anchor (t +1..+2.7). Daily lag 1: +5.9 <= 2021 (2020), -1.3 / -0.9 in 2022+.
 Verdict: no edge. The TLT lead is the 2022+ positive stock-bond correlation regime, not a stable lead; anchor-dependent
 in the first half, so no wheel overlay was run.
+
+## 2026-12-15: overnight news sentiment per stock (Polygon news insights), refuted
+`engine/experiments/news_sent.py`. Every Polygon news article 2021-06..2026-11 with its tickers (2.0M article-tickers);
+Polygon's per-ticker `insights` sentiment exists only from late 2024 (0% in 2021-2023, 20% in 2024, 100% 2025+). Per
+ticker and session: articles from the prior 16:00 to 09:25 ET, net = #positive - #negative; $5+, $10M+ median dollar
+volume. Trade the open in the direction of net, exit at the close or the next close, 10 bps per side. 78,020 signals
+(2024-2026): net per trade -0.15% to -0.33% by year and side (gross about 0 either way); top-10-a-day book CAGR -28%
+(day 0) / -27% (day 1). Fading the sentiment is no better (the gross is about zero). No edge.
