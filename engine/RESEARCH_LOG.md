@@ -3811,3 +3811,18 @@ Follow-up, same script, longer calls and bull put spreads (totals, same units):
   so 0.1x extra shares would make about +14: the spread is about 0.1 extra beta, not an edge; constant leverage on the
   whole wheel is the cleaner way to take it.
 - Flat cash in the earnings skip: bull put spread 7-day -8.05, 30-day -6.82, vs naked 0.20 put -8.55. Skip confirmed.
+
+## 2026-12-15: bull put spreads while holding shares with no call (engine/experiments/wheel_held_spread.py)
+Spreads sold back to back only while the final wheel holds shares and the call signal is off, P&L compounded into the
+final wheel's equity at expiry, against the final wheel's constant-leverage frontier at the same max DD (1.0 31.29/-9.56,
+1.1 34.58/-11.00, 1.2 37.25/-12.28, 1.3 40.35/-13.71, 1.5 46.96/-16.05, 2.0 62.40/-21.81). 84 variants (gate held or
+held + QQQ above EMA50; 7/14/30 days; short/long delta 0.20/0.10, 0.30/0.10, 0.30/0.15, 0.40/0.20, 0.50/0.30, 0.20/0.05,
+naked 0.30; 1 or 2 per 100 shares). Only 9 of 84 beat leverage at the same DD. Best (all | IS | OOS, CAGR/Sharpe/DD, edge):
+- 7d 0.20/0.05 x2: 38.85/2.09/-11.77 | 41.20/2.20/-11.77 | 36.66/1.98/-10.69, +2.66 CAGR pts vs leverage.
+- 7d 0.20/0.05 x1: 35.05/1.98/-10.43 | 37.17/2.07/-10.43 | 33.14/1.90/-9.04, +1.77.
+- 7d naked 0.30 put x2: 44.89/2.17/-14.61 | 49.21/2.37/-14.61 | 40.31/1.95/-12.67, +2.17; x1 38.03/2.06/-11.86, +1.66.
+- 30d 0.40/0.20 x2 +2.23 and 30d 0.50/0.30 x1 +2.00, but weak OOS (33.81 and 29.97).
+For reference, the final wheel at lev 1.08 (same DD as the first spread test) is OOS 32.13/1.74/-10.60.
+The 7-day short-put variants hold up IS and OOS; the EMA50 gate hurts; 0.20/0.10 x1 is -0.40 (long leg too expensive).
+Candidate, not adopted: 9 of 84 is close to what selection alone gives, the spread's own assignment is treated as
+cash-settled at intrinsic, and the naked put needs margin on top of fully invested shares.
