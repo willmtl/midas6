@@ -3560,3 +3560,23 @@ Plain dips, all vols: 21.7 / 25.5 / 29.0. 3mo +40% lift for 4th/5th+ at DD 10%: 
 per 4th/5th+ cell. The raw 35-43% odds come from the names being high-vol (a same-vol plain dip does as well); adding
 the dip does not raise the cross-count lift (1.1-1.25x, same as without it) and at DD 20% it is gone. No edge over a
 vol-matched dip buy.
+
+### 2026-12-15: RSI 70 cross count as a real trade: TP +30% / stop -20% / 126-session exit (`backend/rsi70_cross_trade.py`)
+
+Buy the cross-day close; sell the first close >= +30% or <= -20%, else after 126 sessions; no costs. exp = random days
+(every 10th) of the same 63d-vol bin in the same split. Mean trade return % (actual / exp / diff):
+
+| split | 1st | 2nd | 3rd | 4th | 5th+ |
+|---|---|---|---|---|---|
+| all | 3.15 / 3.73 / -0.57 | 3.40 / 3.69 / -0.30 | 3.56 / 3.67 / -0.12 | 4.90 / 3.66 / +1.25 | 4.51 / 3.63 / +0.88 |
+| SPY > SMA200 | 3.29 / 3.46 / -0.17 | 3.47 / 3.47 / 0.00 | 3.68 / 3.48 / +0.20 | 5.02 / 3.47 / +1.54 | 4.60 / 3.46 / +1.14 |
+| SPY < SMA200 | 2.13 / 4.83 / -2.71 | 2.62 / 4.60 / -1.98 | 1.85 / 4.49 / -2.64 | 2.75 / 4.21 / -1.47 | 2.50 / 4.26 / -1.76 |
+| stock < SMA200 | 0.31 / 3.23 / -2.92 | 0.31 / 3.23 / -2.92 | -0.70 / 3.17 / -3.88 | 0.88 (n 112) | 7.84 (n 32) |
+| before 2020 | 1.44 / 2.23 / -0.79 | 1.66 / 2.32 / -0.66 | 2.10 / 2.42 / -0.32 | 4.76 / 2.45 / +2.31 | 3.84 / 2.46 / +1.39 |
+| 2020+ | 3.94 / 4.41 / -0.47 | 4.24 / 4.37 / -0.13 | 4.30 / 4.34 / -0.04 | 4.98 / 4.32 / +0.66 | 4.86 / 4.27 / +0.59 |
+
+n: 4th/5th+ 9,859 / 11,242 all, 9,369 / 10,759 with SPY > SMA200. Stock > SMA200 split: 4th +0.76, 5th+ +0.37.
+P(TP +30%) 4th/5th+ 24.6 / 25.1 vs exp 22.5 / 21.6; win% 56.6 / 56.8 vs 55.1 / 55.5. Holds in both eras but halves
+after 2020 (+2.3 to +0.7pp). Best cell: 4th cross, SPY > SMA200: +1.5pp per 6-month trade over a vol-matched random
+buy, ~+3pp/yr before costs; no stand-alone strategy. Clear avoid: the 1st-3rd cross when SPY or the stock is under its
+SMA200 (-2 to -4pp per trade).
