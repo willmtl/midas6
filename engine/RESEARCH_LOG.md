@@ -5225,3 +5225,13 @@ gross number cannot be captured at this account size with any confidence. `rever
 it is a no-op; 37 of 625 picks ever had a reverse split, none in the 90/180/365 days before formation (the flagship's
 price and size filters already exclude them). Baseline unchanged (2016-2020 98.3% Sharpe 2.03, 2021+ 55.7% Sharpe
 1.74). Kept as a fact (never hold a stock long after a reverse split), not a strategy.
+
+## 2026-12-15 Reverse-split drift via puts or borrow, refuted
+`reverse_split_puts.py`. Of 2,369 reverse splits 2020+, 336 had ThetaData put quotes. auditor_scan.put_trade buys the
+~180 DTE (min 60) put nearest the money at the ask on the first quote after the split and holds it to expiry: mean
+-36%, median -70%, win 25% (t -6.9); IS <=2021 n 57 -39%, OOS 2022+ n 279 -35%. Median ask is 37.9% of spot at 156 DTE:
+the market prices the drift into the puts. The optionable subset also drifts far less (raw short over the same window
++5% mean vs the -31% abnormal of the whole set): the drift lives in names with no options. Borrow today (IBKR file, 378
+names that split in the last 180 days): 87% listed, fee median 73.1% a year, p75 205.2%, 49% of listed above 50%. At a
+73% fee a 120-day short pays about 24% in borrow against a 31% mean abnormal drop with fat right tails, before
+locate failures and recalls. Not worth running. Closed.
