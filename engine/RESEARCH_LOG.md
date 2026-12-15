@@ -5747,3 +5747,13 @@ Results:
 - No out-of-sample period, and the only near-significant result is a single cell on the sales side.
 
 Refuted: senators' buys carry no information, which matches Eggers & Hainmueller.
+
+## Daylight-saving weekend effect (2026-12-15)
+
+Source: Kamstra, Kramer & Levi 2000, AER. Script: engine/experiments/dst_effect.py. Data: Nasdaq Composite from FRED, 1971 onward.
+
+Results for the first session after a DST change, compared with other Mondays:
+- Over all years the session averages -35 bp (t -1.8, n 112), against -4.9 bp for other Mondays. The hit rate is 53%, so a few large days drive the mean.
+- By period, spring and fall combined: 1971-99 -39 bp, 2000-16 -29 bp, 2017+ -35 bp. The individual period t-stats are -0.7 to -1.2.
+
+The sign is consistent but the effect is not significant. It occurs only twice a year, so the most it could be worth is about 0.7% a year, as skipping a put sale or hedging on those two days. Not adopted.
