@@ -5866,3 +5866,14 @@ Verdict: a modest lead on this monthly frame. The ATM call hedge beats the short
 - Collar 0.95 h 1.0: 72.4 / 2.01 / -15.0 (2023+ 1.77); collar 0.90 h 1.0: 75.7 / 2.04 / -14.4 (2023+ 1.89).
 
 Verdict: no edge. The bought put costs 0.4-0.6% a month and does not lower the drawdown beyond what the short call alone already does, so every collar is below the short call on CAGR, Sharpe and DD. Closed.
+
+## Flagship hedged with short QQQ calls (2026-12-15)
+
+`engine/experiments/flagship_qqq_calls.py`, the short-call hedge with QQQ in place of IWM (same monthly 2020+ frame, sell at the bid, close at intrinsic or the ask). Mean short-call P&L per month of notional: ATM -0.58%, 5% OTM -0.31% (short QQQ -1.47%), so QQQ calls cost far more than IWM calls (-0.09%).
+
+- No hedge: 83.5 / 1.98 / -18.6 (2023+ Sharpe 2.08).
+- Short QQQ h 0.5: 70.6 / 1.98 / -21.7; h 1.0: 57.2 / 1.78 / -27.1.
+- Short ATM QQQ call h 0.5: 78.9 / 2.04 / -20.6 (2023+ 2.04); h 1.0: 73.7 / 2.03 / -23.3 (2023+ 1.92).
+- Short 5% OTM QQQ call h 0.5: 81.3 / 2.01 / -18.7; h 1.0: 78.9 / 2.01 / -18.8.
+
+Verdict: no edge. QQQ is a worse hedge than IWM for the flagship (the drawdown gets deeper, not shallower), and every QQQ call variant is below the IWM ATM call hedge (2.14 / -14.1). Closed.
