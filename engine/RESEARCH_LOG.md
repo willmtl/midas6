@@ -6463,4 +6463,15 @@ Script: `engine/experiments/wheel_held_spread_earn.py`. The wheel sells no new p
 - Skip the earnings block: 34.76 / 1.88 / -8.86, edge +5.79 (IS +8.71, OOS +3.85), 106 spreads.
 - Earnings block only: 31.84 / 1.77 / -17.69, edge -19.21 (IS +3.27, OOS -19.11), 60 spreads.
 
-Verdict: skipping the block gives up 1.85 CAGR with the same drawdown, so the spread keeps selling through earnings. Its premium there is still positive on net. The earnings-only run alone has a -17.69 drawdown because it shifts which days enter: one bad entry lands in a different week than in the all-days path. That single-entry sensitivity also explains the jumpy DTE table.
+Verdict: skipping the block gives up 1.85 CAGR with the same drawdown, so the spread keeps selling through earnings. Its premium there is still positive on net. The earnings-only run alone has a -17.69 drawdown, worse than all held days together. A possible cause, not verified: dropping days changes which days a new spread starts on, so one bad trade can land in a different week. If so, that sensitivity would also explain the jumpy DTE table.
+
+## 2026-12-15: held-shares bull put, fragility to which days start a spread
+
+Script: `engine/experiments/wheel_held_spread_subsample.py`. Same bull put 0.10/0.02 x2 (fee 0.65, slip 0.25), but each of 12 seeded draws drops a random 10% of held days. That changes which days start a spread (135-140 spreads vs 142). Plain wheel: 31.29 / 1.83 / -9.56; full candidate: 36.61 / 1.93 / -8.89, edge +7.55.
+
+- CAGR is stable: 34.58 to 37.20 in every draw, always above the plain wheel.
+- Sharpe ranges from 1.81 to 1.97; median about 1.94.
+- Drawdown is not stable. Nine draws stay between -8.43 and -10.72. Three reach -14.76 to -16.38 (seeds 5, 6, 8), with edge -13.23, -6.80 and -7.70.
+- Edge is therefore positive in 9 of 12 draws (+1.44 to +9.51) and negative in 3.
+
+Verdict: the +3 to +6 CAGR from the spread is robust. The -8.89 drawdown of the headline run is partly luck in entry timing: about one path in four has a -15% to -16% drawdown, worse than the plain wheel's -9.56. This supports the earlier guess about the earnings-only and DTE tables, where single entries swung the drawdown. Live expectations for the candidate: drawdown about -9 to -16, not -8.9.
