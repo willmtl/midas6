@@ -4990,6 +4990,20 @@ slope t [all | <=2021 | 2022+], plus a timing book signed from the <=2021 fit.
 Verdict: no edge. The TLT lead is the 2022+ positive stock-bond correlation regime, not a stable lead; anchor-dependent
 in the first half, so no wheel overlay was run.
 
+### 2026-12-15: 0DTE 15:00 condor on SPXW and XSP at IBKR commissions (`engine/experiments/zerodte.py`)
+
+Retest of the Reddit lead (SPY 15:00 0.20-delta 0DTE iron condor, +5.1% per trade, t 4.8 before fees) on cash-settled
+index options at Interactive Brokers rates (SPX about $1.25 per contract with exchange fees, XSP about $0.60), bid/ask
+fills, 5-minute chains. SPXW 10-wide 2017-2026 (n 1282), XSP 1-wide 2023-04..2026 (n 959).
+- SPXW 15:00 condor 0.20 hold: -1.65% per trade, t -1.4; tp50 -2.78%; tp50+sl2x -3.61%. Only a mid fill is positive
+  (+0.99%, t +0.8). No SPXW configuration (any entry time, delta, exit, calls, puts or condors) has a positive mean at
+  bid/ask.
+- XSP 15:00 condor 0.20 hold: -6.99% per trade, t -5.5; the 1-wide spread and the wide XSP bid/ask eat the credit.
+- Fee sensitivity not run: cutting SPX fees from $1.25 to $0.70 adds about 0.6% per trade on a 10-wide condor, still
+  negative.
+Verdict: refuted. The SPY result came from SPY's tighter quotes and penny strikes and does not carry over to the index
+products. The wheel-sleeve test was skipped.
+
 ## 2026-12-15: overnight news sentiment per stock (Polygon news insights), refuted
 `engine/experiments/news_sent.py`. Every Polygon news article 2021-06..2026-11 with its tickers (2.0M article-tickers);
 Polygon's per-ticker `insights` sentiment exists only from late 2024 (0% in 2021-2023, 20% in 2024, 100% 2025+). Per
@@ -5188,3 +5202,13 @@ SPY from the ex-date close. Cuts (n 90) drift down but weakly: +60 -1.99% (t -1.
 +120 against OOS -6.12% (t -1.7). Raises (n 286): +20 IS +1.22% (t 2.4) flips to OOS -1.61% (t -1.4); nothing at
 +60/+120. Initiations (n 29): IS +1% (n 11), OOS -9.9% at +60 and -13.5% at +120 (t -4.0, n 16), the opposite sign of
 the literature and too few names to trade. No stable drift in any bucket. Refuted.
+## 2026-12-15 Issuer tender offers (SC TO-I), refuted
+`activist_13d "SC TO-I"`. 4,958 index rows, 1,137 events with a ticker, 337 pass filters. All 6 cells lose in
+2017-2020 (-3..-5% CAGR, Sharpe -0.09..-1.30); IS-best (all, 63d) 2021+ -2% CAGR Sharpe 0.00. Refuted. Unchecked guess:
+many TO-I filers are closed-end funds or odd-lot offers rather than operating-company buybacks.
+
+## 2026-12-15 Takeover targets (SC 14D9) and proxy fights (PREC14A), refuted
+`activist_13d "SC 14D9"`: 629 index rows, 409 events with a ticker, 235 pass filters. All 6 cells lose in 2017-2020
+(Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
+`activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
+2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
