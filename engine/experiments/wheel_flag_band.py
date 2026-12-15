@@ -1,8 +1,5 @@
-"""Wheel + flagship mix, band rebalance: reset to target when the flagship weight leaves target +- b (at that close);
-vs yearly;
-otherwise as wheel_flag_mix_daily: final QQQ wheel daily equity (wheel_flag_mix settings) and the daily
-flagship book (flagship_dip_daily frame), daily-rebalanced weights, 2020-03+ overlap. The monthly mix hid the
-flagship's intra-month drawdowns."""
+"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
+the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
 import json
 import pandas as pd
 from engine import data
@@ -78,32 +75,29 @@ for name, d, a in (("no add", 0, 0),):
     rw = we.pct_change().dropna()
     rf = r0.reindex(rw.index).fillna(0)
     print(f"daily corr wheel/flagship {rw.corr(rf):.2f}, monthly {(1 + rw).resample('ME').prod().corr((1 + rf).resample('ME').prod()):.2f}", flush=True)
-    def mix(k, f):
-        """Each period starts at weights k / 1-k; sleeves compound separately inside it."""
-        g = rw.index.to_period(f) if f else np.zeros(len(rw))
+    def mix(k, g):
         a, b = (1 + rw).groupby(g).cumprod(), (1 + rf).groupby(g).cumprod()
         v = k * a + (1 - k) * b
         prev = v.groupby(g).shift(1).fillna(1)
         return v / prev - 1
     def band(k, b):
-        x, y, out, n = k, 1 - k, [], 0
-        for p, q_ in zip(rw.values, rf.values):
-            v0 = x + y
-            x, y = x * (1 + p), y * (1 + q_)
-            out.append((x + y) / v0 - 1)
-            if abs(y / (x + y) - (1 - k)) > b:
-                x, y, n = k * (x + y), (1 - k) * (x + y), n + 1
-        print(f"  band {k} {b}: {n} rebalances", flush=True)
-        return pd.Series(out, rw.index)
-    books = {f"{int(k * 100)}/{100 - int(k * 100)} {nm}": (mix(k, "Y") if nm == "Y" else band(k, nm))
-             for k in (0.8, 0.7) for nm in ("Y", 0.05, 0.10, 0.15)}
-    
-    for nm, r in books.items():
+        a, f, out, n = k, 1 - k, [], 0
+        for x, y in zip(rw.values, rf.values):
+            v0 = a + f
+            a, f = a * (1 + x), f * (1 + y)
+            out.append((a + f) / v0 - 1)
+            if abs(f / (a + f) - (1 - k)) > b:
+                a, f, n = k * (a + f), (1 - k) * (a + f), n + 1
+        return pd.Series(out, rw.index), n
+    books = {"wheel only": (rw, 0), "80/20 yearly": (mix(0.8, rw.index.to_period("Y-DEC")), 6),
+             "80/20 monthly": (mix(0.8, rw.index.to_period("M")), 81), "80/20 never": (mix(0.8, pd.Series(0, rw.index)), 0)}
+    for b in (0.03, 0.05, 0.10, 0.15):
+        books[f"80/20 band {int(b * 100)}pt"] = band(0.8, b)
+    for nm, (r, n) in books.items():
         e = (1 + r).cumprod()
-        out = []
+        o = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
-            st = stats(x)
-            out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
-        print(f"  {nm:24s} {' | '.join(out)}", flush=True)
-print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd")
+            st = stats(e[sl])
+            o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
+        print(f"  {nm:20s} {' | '.join(o)}  rebal {n}", flush=True)
+print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; yearly/monthly rebal counts approximate")
