@@ -6391,3 +6391,15 @@ The 12 TSX picks have no Polygon bars, so the 0.38% half-spread estimate left th
 - By year the half spread ranges from 0.00% (2016, n 2) to 0.58% (2019, n 2). It never exceeds 0.6%.
 
 Conclusion: the TSX names are no more expensive to trade than the US picks, so the all-in 0.38% cost assumption stands and the 80/20 mix estimate (37.1 / 2.17 / -9.5) is unchanged.
+
+## 2026-12-15: Held-shares bull put on 15:30-15:55 quotes (wheel_held_spread_1545.py)
+
+The current best wheel candidate is the bull put 0.10/0.02 x2 on every day the wheel holds shares. Its backtest already uses real ThetaData closing bid/ask quotes, not modelled prices. This test reprices the same 142 spreads (same strikes and expiry) at the 5-minute NBBO at 15:30, 15:45 and 15:55 ET, which is when we would actually sell. The short leg fills at the bid and the long leg at the ask, each worse by 0.25 of its spread.
+
+- Backtest on closing quotes: 36.61% CAGR / Sharpe 1.93 / DD -8.89, 142 spreads. The closing credit averages $0.525/share (median $0.469), worth 5.25% of equity per year.
+- 15:30: credit $0.575, +$0.050 vs close (median +$0.033); equity effect +0.51%/yr.
+- 15:45: credit $0.563, +$0.038 (median +$0.024); +0.37%/yr.
+- 15:55: credit $0.540, +$0.015 (median +$0.010); +0.17%/yr.
+- The credit is zero or negative on only 1% of spreads at each time.
+
+Conclusion: real intraday quotes give slightly more credit than the closing quote, so the backtest is, if anything, conservative by about 0.4 CAGR at 15:45. The candidate survives the real-quote check. Caveat: the strikes were picked by delta at the close; at 15:45 the same delta can land on a neighbouring strike. Still not adopted; it needs the user's confirmation.
