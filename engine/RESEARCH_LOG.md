@@ -6346,3 +6346,9 @@ The 63-session A/D divergence proxy had no predictive power on flagship picks. T
 Raw divergence (A/D > 0, price < 0) mean excess vs the rest: 21d 1.0% vs 3.8%, 42d 0.5% vs 3.9%, 126d 1.1% vs 3.8%, 252d 8.8% (median -0.5%, outlier driven) vs 2.8%.
 
 Conclusion: no window gives the A/D divergence score predictive power (best is 126 sessions, t 0.73; no |t| reaches 2). Every window separates conviction picks from normal ones, so the flag tracks some A/D divergence, but the divergence itself does not predict excess return. The finding from the 63-session test stands: the 4x conviction weight is not backed by the A/D signal. Nothing changed.
+
+## 2026-12-15: The flagship's exact A/D conviction rule
+
+The conviction rule appears in `backend/speculative_sector_study.py:84-99` and, identically, in `backend/arima_study.py:127`. It builds a daily A/D line (close location value times volume, cumulative), samples it at month-ends, and flags a name as accumulating when the 3-month A/D change is above zero and the 3-month price return is below zero. That is a binary flag on a window of about 63 sessions, the same window and the same raw "A/D > 0 and price < 0" condition as the 63-session proxy in `flagship_ad_score.py`. That explains why the proxy matched 86% of the conviction picks.
+
+No new run is needed. The exact rule has already been tested in two ways: conviction picks against normal picks from 2016 on (+0.9%/month, t 0.55), and the conviction multiplier sweep (Sharpe flat from 3x). The window sweep shows that no other window does better. Conclusion: the 4x conviction weight has no statistical backing; keep it, since removing it changes the mix only from 37.3 to 36.8 CAGR, with Sharpe unchanged.
