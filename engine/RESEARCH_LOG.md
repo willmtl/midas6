@@ -5424,3 +5424,12 @@ monthly Sharpe / max DD: top 1 -13.6 / -0.17 / -89.3; top 3 -5.3 / -0.13 / -58.6
 4.5 / 0.35 / -27.5; SPY 13.9 / 0.95. As a 20% sleeve next to the official book (72.6 / 1.92 / -18.6): top 10 57.1 /
 1.83 / -15.9, top 5 1.82, top 3 1.79, top 1 1.76; 30% sleeves worse. The acceleration ranking has no value at the ETF
 level (top-1 ETF loses money); the edge is entirely in the stock selection inside the sectors. Refuted.
+
+## 2026-12-15: Flagship exposure by the month's pick count (engine/experiments/flagship_pick_count.py)
+
+Official book by pick count: 1-3 picks 37 months mean +8.04% std 11.01% Sharpe 2.53 (halves +7.69 / +8.46); 4-5 picks
+32 months +2.92% / 6.06% / 1.67; 6-7 picks 33 months +3.24% / 8.56% / 1.31; 8+ picks 20 months +6.04% / 9.50% / 2.20.
+U-shape, but scaling exposure on it lowers Sharpe (official 72.6 / 1.92 / -18.6): x0.5 when <= 3 picks 52.4 / 1.83;
+x1.5 when >= 6 86.0 / 1.82 / -24.1; inverse x0.5 when >= 6 57.0 / 1.84 / -13.6; x1.5 when <= 3 92.0 / 1.83 / -20.0;
+x2 when <= 3 111.7 / 1.73 / -21.3; x1.5 when <= 3 and x0.75 at 4-7 84.3 / 1.77 / -16.2. The few-pick months earn more
+but are more volatile, so equal exposure is already near the best mix. Refuted.
