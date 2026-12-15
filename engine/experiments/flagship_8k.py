@@ -82,6 +82,7 @@ def main():
     # out-of-sample check of flagship_news_tilt's news-timed leverage, 8-K count as the news-flow measure:
     # 2x when the picks' mean 8-K count is below its trailing 12-month median; borrow 6%/yr; 2016-08..2021-06 is new data
     a = p.dropna(subset=["n8k"]).groupby("date").n8k.mean().reindex(base.index)
+    a.rename("n8k").to_csv(data.ROOT / "studies/flagship_8k_count.csv")      # for insider_agg_lev combo()
     low = (a < a.rolling(12, min_periods=6).median().shift()).astype(float)
     rng = np.random.default_rng(0)
     for name, sl in (("2016-08..2021-06 (OOS)", slice(None, "2021-06-30")), ("2021-07+", slice("2021-07-01", None))):

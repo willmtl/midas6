@@ -4,6 +4,8 @@ Leverage HI when the ratio is above its expanding median (12+ months of history)
 Benchmark: constant leverage with the same mean. Rule fixed before looking; 2017-2020 in sample, 2021+ the check.
 `grid()`: lookback 30/60/90/180 days x HI 1.5/2.0 x median window expanding/24 months, ranked on the 2017-2020 CAGR gain
 over constant leverage at the same mean; 2021+ the check.
+`combo()`: 2x only when both fixed rules are on (picks' 8-K count below its 12-month median, as in flagship_8k, and
+the 90-day insider ratio above its expanding median), else 1x; needs flagship_8k run first.
   deck-stack exec backend -- python -m engine.experiments.insider_agg_lev"""
 import json
 import pandas as pd
@@ -64,6 +66,27 @@ def grid():
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.3f}"))
 
 
+def combo():
+    M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
+    base = pd.Series({pd.Timestamp(m["date"]): m["basket_ret"] for m in M})
+    qs = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
+    f = pd.concat([pd.concat([quarter(q, c) for q in qs]).assign(buy=c == "P") for c in ("P", "S")])
+    f["filed"] = pd.to_datetime(f.filed)
+    f = f[(f.value > 0) & f.filed.notna()]
+    ratio = pd.Series({d: f[(f.filed < d) & (f.filed >= d - pd.Timedelta(days=90))].buy.mean() for d in base.index})
+    med = ratio.expanding(12).median().shift()
+    a = pd.read_csv(data.ROOT / "studies/flagship_8k_count.csv", index_col=0, parse_dates=True).n8k.reindex(base.index)
+    on = (ratio > med) & med.notna() & (a < a.rolling(12, min_periods=6).median().shift())
+    lev = 1 + on.astype(float)
+    for per, sl in (("2017-2020", slice("2017-01-01", "2020-12-31")), ("2021+", slice("2021-01-01", None))):
+        b, L, o = base[sl], lev[sl], on[sl]
+        print(f"{per}: on {o.mean():.0%} of months, basket on {b[o].mean():+.2%} vs off {b[~o].mean():+.2%}")
+        for name, lv in (("combo 2x", L), (f"const {L.mean():.2f}x", L.mean()), ("1x", 1.0)):
+            y = lv * b - (lv - 1) * FIN / 12
+            s = stats((1 + y).cumprod())
+            print(f"   {name:11} CAGR {s['cagr']:+.1%} Sharpe {y.mean() / y.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
+
+
 if __name__ == "__main__":
     import sys
-    grid() if "grid" in sys.argv else main()
+    {"grid": grid, "combo": combo}.get(sys.argv[-1], main)()
