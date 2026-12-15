@@ -5192,3 +5192,14 @@ liquid (bottom) 10% / 20%, rebalanced every 5 or 21 days:
 - No leg beats the universe in both periods. Within the top 500 the spread is mostly a volatility proxy, and the high-vol
   side loses, as with the other illiquidity factors (amihud, ps_gamma_illiq).
 Verdict: refuted.
+
+## 2026-12-15: market illiquidity timing, Amihud 2002 time series (market_illiq.py)
+
+[Amihud 2002](https://doi.org/10.1016/S1386-4181(01)00024-6): an aggregate illiquidity shock lowers the same-month
+return and raises the expected one. Market ILLIQ = monthly cross-section of |r| / deflated dollar volume, top 500
+(2017-2026), and SPY's own Amihud. Shock = log ILLIQ minus its trailing 12-month mean. [all | <=2021 | 2022+]:
+- Contemporaneous: corr with same-month SPY -0.33 (market), -0.22 (SPY). Matches the paper.
+- Next-3-month slope t, market ILLIQ: SPY +1.8 | +2.7 | -1.3, QQQ +2.1 | +3.8 | -1.7. SPY Amihud: QQQ -0.2 | +3.6 | -2.4.
+  The predictive sign holds to 2021 and flips from 2022.
+- Book "long next month after shock > 0": QQQ Sharpe 0.58 vs buy-and-hold 0.83 (market ILLIQ); 0.63 vs 0.97 (SPY).
+Verdict: refuted. The forecast is a 2020 V-shape artefact that reverses in 2022+.
