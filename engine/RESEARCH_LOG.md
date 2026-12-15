@@ -5033,3 +5033,10 @@ Ticker -> English article via Wikidata P249 (delisted included), views 30d befor
 picks covered. Month-relative terciles of excess: 2016-2020 low -1.7% / mid -4.8% / high +2.0%; 2021+ -0.8% / -1.1% /
 -3.6% (high attention flips to worst). IS-chosen high-tercile 2x tilt 2021+ 46.8% Sharpe 1.58 vs baseline 55.7% / 1.74;
 mid-tercile veto 55.0% / 1.81 DD -21.6 (non-monotonic tercile, noise). Refuted.
+
+## Analyst rating news (2026-12-15, `analyst_ratings`)
+Benzinga ratings via Polygon (/benzinga/v1/ratings works on our plan; earnings/guidance/news 403), 499,578 ratings
+2015-10+. Pre-09:30 ET ratings trade that open, else next open. Types: upgrade, initiation at buy, price target +20%
+(long), downgrade, target -20% (short); one per ticker per 30 days, K=10 book, 0.25% per side; 30 cells ranked on
+2016-2020 Sharpe. IS-best initiation-at-buy small 21d +34% Sharpe 1.08 -> 2021+ -8% / -0.05 DD -64%; next pt_up20
+small 5d +16% -> -8%. Best 2021+ cells (+13..+17%, Sharpe 0.65) only match SPY. Womack drift gone. Refuted.
