@@ -4511,6 +4511,24 @@ down, same gates. Every gate loses: best session VWAP puts 5d after up-cross 28.
 -17.21; weekly anchored calls on down-cross 19.79 / 1.77 / -7.64 (Sharpe below the wheel, so worse than de-levering). QQQ
 switch: all below buy-hold (best monthly anchored 12.18 / -26.01). Note: daily bars start 2019-01, the "from 2000" timing
 rows cover 2019 on. No wheel change from either.
+## 2026-12-15: news-day gaps across all US stocks (fade, follow, bounce), refuted
+Goal: a news-driven stock trade with 100% CAGR. Data: Polygon grouped daily 2017+ (every ticker that traded, delisted
+included, unadjusted; ticker-days within 10 days of a split dropped), letters-only tickers.
+- `gap_news`: 8,799 gap >= 20% days on >= 3x volume. Gap up: open->close -0.85% (median -1.32%), 5-day -0.97%. Gap down
+  open->close -2.3%, but the volume filter uses the full day's volume (not known at the open): look-ahead, the
+  continuation is an illusion (see gap_short). $20+ stocks closing in the bottom 20% of the range: next day +1.2-1.6%.
+- `gap_bounce` (buy a big down day on heavy volume closing at its low at the close, sell next close, 10 bps/side;
+  324-cell grid, pick on 2017-2021): IS-best Sharpe 0.47, OOS CAGR -43%; median cell IS Sharpe -0.19, OOS -0.86.
+- `gap_short` (short gap-downs open->close, no look-ahead, 20 bps/side; 192 cells): median cell -0.3%/trade, IS Sharpe
+  0.38, OOS -0.53. IS-best cell ($5+, $1M+, gap 20%, top 3) IS CAGR 108% / Sharpe 1.37, OOS 3.5% with DD -97%; years
+  swing -85% to +701%. The short's worst intraday point: median +8% above the open, 90th pct +27%: unholdable.
+- `orb_news` (opening-range breakout on the 10 biggest liquid gappers a day, Zarattini-Aziz "stocks in play" style:
+  09:30 5-min bar direction, stop entry at its high/low, stop 0.1 ATR(14), exit at the close, 1% risk, 5 bps/side +
+  $0.005/share; executed on 1-minute bars, 2018+): 18,555 trades, gross -0.13%/trade, net -0.28%, 10% win, 89%
+  stopped; CAGR -90% IS and -94% OOS. On 5-minute execution it looked even worse (-99.9%), half of it a fill bug (stop
+  on the entry bar filled at that bar's open) and half the 5-min bar not resolving entry vs stop. By opening-bar volume
+  share (the paper's selector, proxied by first-bar dollar volume / median daily dollar volume): the top quintile is
+  the worst (gross -0.27% IS / -0.32% OOS); no quintile is positive after costs. Refuted.
 
 ## 2026-12-15 - Flagship: skip names with weak volume flow (A/D, OBV), refuted
 
@@ -4644,3 +4662,58 @@ Daily synthetic bars do not model overnight gaps, so the gap-shock test above st
 raw Sortino 7/21/42/63 vs 0, as put gates or extra call triggers: all lose at equal drawdown. Best rows: 35/65 puts only
 outside the band 28.79 / 1.76 / -11.69; Sortino21 calls also on a down-cross of 0 31.54 / 1.92 / -11.46, below the
 1.1x frontier point 34.58 / -11.00. Refuted, and it is the tail of a long gate search, so multiple testing applies.
+- EDGAR 8-K/13D news events (`engine/reports/news_turnaround/events.csv`, 13,957 events 2025-01..2026-09: activist
+  13D, buyback, FDA approval, primary endpoint, new CEO, strategic alternatives): 60-day mean return -3.8% to +3.4%
+  per type (medians around 0, win 38-53%), split by whether the stock was down before. No event type is a trade, and
+  less than two years of data means no in/out-of-sample split.
+Verdict for the "news stock trade at 100% CAGR" goal: nothing tested gets there out of sample; the only 100%+ number
+(gap_short IS 108%) collapsed to 3.5% CAGR with a -97% drawdown on 2022+.
+
+
+### 2026-12-15: academic calendar effects (`engine/experiments/calendar_academic.py`)
+
+Sources: Quantpedia (pre-holiday #0083, FOMC meeting effect, "FOMC drift occurs in periods of high uncertainty",
+overnight anomaly), Lucca & Moench pre-FOMC drift, NBER w24748. SPY / QQQ daily 2017-2026, 1 bp a side.
+- Overnight drift (close to next open, every night): QQQ 7.0% CAGR / Sharpe 0.54 / DD -31.4% (<=2021 11.5%,
+  2022+ 2.5%); SPY 3.8% (7.4% then 0.2%). Intraday (open to close) about 0. The drift is fading.
+- FOMC day (close t-1 to close t, 55 scheduled meetings 2020+): QQQ +0.35% vs +0.07% other days (t 1.2). When the
+  20-day realised vol is above its 1-year median (VIX stand-in): +0.69% (t 1.6, n 29, positive 2020-2025, 2026 -0.46%);
+  low vol about 0. SPY the same shape, weaker (t 1.0). Matches Martello & Ribeiro but too few events.
+- Pre-holiday (last session before a weekday holiday, n 94): QQQ +0.14% vs +0.08% (t 0.6), SPY t 1.1.
+Verdict: no edge worth a trade. FOMC-day-in-high-vol is a watch item only.
+
+### 2026-12-15: volume batch (`engine/experiments/volume_batch.py`)
+
+User: "we don't experiment enough with volume". Before this: A/D and OBV wheel gates, cross-sectional A/D, 5d/60d
+volume surge, capitulation volume, put/call volume.
+**A. Market volume breadth** from Polygon grouped daily (all common stocks, close >= $5), 2017-2026, 2,509 days:
+- Lowry 90% down day (up volume <= 10%, n 60) and 90% up day (n 35): SPY/QQQ forward 5/20/60d no different from all
+  days (|t| < 1). Second 90% up day within 3 months of a 90% down day: the same.
+- Zweig breadth thrust (10-day EMA of advancers share from < 0.40 to > 0.615 within 10 days): only 5 signals,
+  QQQ +1.96% 5d / +11.3% 60d. Too few to use.
+- 10-day up-volume ratio quintiles: flat across quintiles.
+**B. Cross-sectional** (top 500 by dollar volume each January, delisted included, 10 bp a side, excess Sharpe vs EW;
+IS 2017-2021 | OOS 2022+; IS-vs-OOS rank corr +0.64):
+- High-volume return premium (Gervais, Kaniel & Mingelgrin; 5d vs 50d volume), and the "quiet" version (small 5d
+  price change): long legs lose to EW; the decile spread (hvp_quiet 21d) +0.55 / +0.66 excess Sharpe, 7-9% CAGR long/short.
+- Price-volume correlation (-corr 10d, Kakushadze alpha style): IS spread 1.20, OOS 0.29. Fades.
+- OBV 63d trend: top decile loses to EW in both halves. Amihud illiquidity: bottom (most liquid) slightly positive OOS.
+- Lee & Swaminathan low-turnover momentum: OOS top +0.69 excess vs plain 12-1 momentum +0.62; IS -0.11 vs -0.08.
+  It is momentum, volume adds nothing.
+- Volume dry-up leaders (above SMA50 > SMA200, within 10% of 52w high, 10d/50d volume < 0.6), 20-day hold: -0.28 /
+  -0.02 excess. Breakouts to a 52-week high on 2x volume, 20-day hold: -0.38 / -0.44.
+Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
+
+### 2026-12-15: intraday VWAP and relative volume, QQQ / SPY (`engine/experiments/vwap_batch.py`)
+
+5-minute bars with volume 2017-2026 (2,481 days), 1 bp a side; IS <= 2021 | OOS 2022+.
+- Trend side of VWAP at 10:30 / 12:00 / 15:00, held to the close: about 0 (-1.5 to +0.5 bp). Refuted.
+- Fade a VWAP stretch (|z| > 1.5 / 2 at 12:00 / 14:00): -3 to -6 bp (t -2.4): stretches continue a little. Refuted.
+- ORB-30 with relative volume > 1.5 / 2 (Zarattini & Aziz "stocks in play" filter on an index): noise, n small.
+- **Lead: close below the session VWAP, then overnight.** QQQ +10.5 bp (t 3.6, n 1,041; 10.7 / 10.4 in the two halves)
+  vs +1.2 above VWAP; SPY +8.8 (t 3.8) vs -0.1. Controls: it is not just a down day or low IBS. Down day alone +5.5,
+  IBS < 0.5 alone +8.4; below VWAP with IBS >= 0.5 still +10.5 (QQQ) / +15.8 (SPY); low IBS above VWAP -17.7 / +5.8.
+  QQQ by close/VWAP quintile, furthest below first: +15.5 / +6.4 / +2.2 / +2.6 / -1.1 bp.
+  Books net of 2 bp a round trip: QQQ overnight only below VWAP 8.9% CAGR / Sharpe 0.92 / DD -15.6% in 42% of nights,
+  vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
+  Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
