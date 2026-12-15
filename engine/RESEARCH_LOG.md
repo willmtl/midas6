@@ -4690,3 +4690,31 @@ close and ranked against its own past 252 sessions.
 - Final wheel, new puts only when VPIN rank < 0.8: 27.29 / 1.48 / -15.72 vs final 31.29 / 1.83 / -9.56; < 0.5:
   18.22 / 1.10; the opposite sides are worse too. Skipping puts on high-VPIN days throws away the richest premium.
 Verdict: no edge. VPIN is a weaker volatility forecaster than plain realized volatility; as a put gate it hurts.
+
+### 2026-12-15: market-wide Amihud illiquidity and dollar volume as SPY / QQQ timing (`engine/experiments/amihud_market.py`)
+
+Amihud 2002 time-series design. Polygon grouped daily 2016-06..2026, each day the 500 names with the largest prior-day
+dollar volume: ILLIQ = median |return| / dollar volume, DV = their total dollar volume; monthly log mean, level and
+innovation (minus the prior-12-month mean). 108-119 months; terciles cut on <= 2021.
+- Same month (Amihud's "illiquidity shock lowers prices"): confirmed. ILLIQ innovation high tercile SPY -0.17% vs
+  +2.51% low (slope t -3.1), QQQ -0.08% vs +3.31% (t -2.6). Not tradable: it is contemporaneous.
+- Next month (expected illiquidity premium): ILLIQ level slope t +2.4 (SPY) / +2.7 (QQQ) <= 2021, but -0.3 / -0.2 in
+  2022+; high tercile +1.74% / +2.35% vs ~+0.9% / +1.4% is mostly the 2020 rebound. ILLIQ innovation, DV level, DV
+  innovation: |t| <= 1.7 in either half, signs flip.
+Verdict: no edge. The predictive half of Amihud's result does not survive out of sample.
+
+### 2026-12-15: overnight after a close below VWAP, made tradable next to the wheel (`engine/experiments/vwap_overnight_wheel.py`)
+
+The vwap_batch.py overnight lead (long QQQ close to open after a close below session VWAP) with the signal read before
+the closing-auction cutoff: 15:50 (NYSE MOC cutoff, last price of the 15:45 bar) and 15:55 (Nasdaq MOC cutoff, last
+price of the 15:50 bar; QQQ lists on Nasdaq), official close as the look-ahead reference. 2 bp a round trip plus one
+night of margin. Overlay = k x QQQ notional per $1 of wheel equity on signal nights. [all 2020-03+ | IS | OOS 2024+].
+- Alone, QQQ 2020-03+: close signal 11.45% / Shp 1.05, 15:55 10.35% / 0.96, 15:50 6.44% / 0.61. The edge decays fast
+  in the last 10 minutes; SPY the same (9.95 / 4.27 at the close / 15:50).
+- Plain wheel leverage (the bar): x1.15 35.78 / 1.80 / -11.49; x1.25 38.82 / 1.78 / -12.76; x1.4 43.44 / 1.76 / -14.66.
+- Wheel + 0.5 x QQQ (15:50): 34.19 / 1.69 / -14.46, loses to x1.15 on every metric.
+- Wheel + 0.5 x QQQ (15:55): 36.68 / 1.82 / -14.14 (OOS 35.54 / 1.81). Slightly better CAGR and Sharpe than x1.15
+  but DD -14.1 vs -11.5; at matched DD x1.4 gives 43.44 / 1.76. 1.0x: 41.87 / 1.72 / -20.13. SPY overlays are worse.
+Verdict: not adopted. It ties plain leverage on CAGR-per-Sharpe and only at a deeper drawdown, and the 15:55 version
+needs the order in within seconds of the 15:50 bar closing (the Nasdaq MOC cutoff is 15:55:00), so the backtest is an
+upper bound.
