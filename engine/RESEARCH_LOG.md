@@ -4397,3 +4397,50 @@ dots. No wheel change.
   (n 148, t -0.3 / -1.4 / -1.2); hawk named +1.0 / +1.1 / +2.6pp (n 30, t < 1.4). Dove all +1.3 / +1.3 / +2.4pp (t 2.6 /
   2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
   dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
+
+## 2026-12-15: held-no-call extra put, bug-fixed rerun, walk-forward, costs, gap shock, bootstrap; Sortino and VWAP gates
+
+Candidate from the overlay grid: while the final wheel holds QQQ shares with no call open, sell extra 7-day puts, k per
+100 shares of equity, marked daily at mid, ITM legs bought back at the ask, losses financed at T-bill + 1.5%, Reg T margin.
+Edge = CAGR points over the constant-leverage frontier (0.5-2.5x final wheel) at the same max drawdown.
+Scripts: wheel_gated_put_check.py, wheel_exdiv_check.py, wheel_spread_rr_check.py, wheel_skew_delta.py, smile_ratios.py,
+wheel_synth_crash_gated.py, wheel_overlay_walkforward.py, wheel_extra_put_real.py, wheel_sortino14.py, wheel_vwap.py.
+
+Bugs fixed before the rerun (all results below are on fixed code): ex-dates read from Polygon's dividend list (adj_close is
+split-only), stop exits no longer re-enter the same day, forced re-entry requires held-no-call, entry-day margin counted,
+skew terciles use expanding quantiles (no look-ahead), stale marks floored at intrinsic, crash sim marks time value.
+
+- The ATM put IV > call IV gate is mostly a dividend artefact: it fires 82% of the time when an ex-date falls within 9 days
+  vs 50% otherwise (gap +2.21 vs +0.08 vol points), but per-trade profit is not from those weeks (+0.318% n 11 vs +0.353%
+  n 91; ex-date weeks are 13% of gate days). Thresholds are unstable (> +0.25 pts x2 +5.79, > +0.5 +10.51, > +1 -7.97).
+- Gated put 0.20 x2: 45.42 / 2.21 / -8.97, edge +16.11 (IS +17.43, OOS +16.23); x3 52.95 / 2.34 / -9.36, +22.32;
+  > +0.5 pts at x3 49.95 / -11.52, +14.29. Bull put 0.20/0.05 x2 +11.89. 3-30 day expiries all negative IS or overall;
+  rolls: out +12.06, wheel +0.36, take-50% -12.51; stop 3% +10.03. Margin max 0.45-0.92, never a call in sample.
+- Skew/delta: fixed 0.20 best; every-day puts earn most in the lowest gap quintile, calls lose in every quintile.
+- Synthetic 1999-2026 (VXN x calibrated m 1.422 x 2020+ smile ratios): wheel 30.64 / -35.61, put 0.20 x2 every day
+  34.44 / -36.29, put 0.10 x2 32.72 / -32.16; 14-30 day versions blow up (dot-com 14d DD -70%).
+- Walk-forward (96 variants, pick best edge to year N-1, trade year N, 2021+ stitched): 37.25 / 2.02 / -12.02, edge +6.34
+  vs plain wheel 26.31 / -9.56 over the same years. Picks: 0.30 put in 2021 and 2023 (both lost, -3.98 / -5.07), 0.20 put
+  7d no roll 2022, 2024-26 (+6.89 / +6.92 / +20.79 / +28.19). IS (<=2023) pick = 0.20 put 7d, OOS edge +16.23, rank 5 of 97.
+- Every held-no-call day (no gate), real chains: put 0.10 x2 38.02 / 1.99 / -8.82 edge +9.19 (IS +11.83, OOS +7.60);
+  0.15 x2 +6.31; 0.20 x2 42.94 / -11.31 +7.74; x3 versions +5.05 to +8.42.
+- Costs ($0.65 per contract per leg, fills 25/50% of the spread past bid/ask): -0.1 to -0.6 edge. Not a problem.
+- Overnight gap shock with the extra puts open (shares + puts at intrinsic): -10% gap loses 30% of equity at x2 (40% at
+  x3) and puts maintenance at 1.15-1.19x equity (1.90 at x3) = margin call; -20% gap loses 60% (x2). Plain 1.0x loses 10%.
+- 21-day block bootstrap, 2,000 paths, CAGR p5/p50/p95 | P(DD < -20%): plain 1.0x 22.2/31.7/42.9 | 0%; 1.3x 28.0/40.9/56.3
+  | 6%; 1.5x 32.4/47.7/66.4 | 17%; put 0.10 x2 27.2/38.6/51.8 | 1%; put 0.20 x2 29.8/43.4/59.4 | 4%; put 0.20 x3
+  33.6/49.5/68.4 | 13%.
+Verdict: the extra put beats plain leverage by a few CAGR points honestly picked (+6 walk-forward, +2 to +4 synthetic), the
+IV gate is not trustworthy, and the gap risk is a margin call on a -10% night. Candidate for paper trading only, not live.
+
+Sortino / RSI of Sortino (user idea): rolling 14-day Sortino of QQQ, crossings of 0 and its 14-day mean, RSI(14) of the
+Sortino (crossings of 50, 30 up, 70 down, its own 14-day mean), as put gates / extra call triggers on the final wheel and as
+a QQQ in/out switch. Final wheel 31.29 / 1.83 / -9.56. Every gate loses 9-28 CAGR: best puts only RSI(Sortino) < 50 21.48 /
+-15.31, Sortino < 0 21.06 / -9.14, calls also on Sortino down-cross of 0 22.70 / -10.46. RSI(Sortino) never fell below 32.7
+since 2019, so the 30 up-cross never fires. QQQ switch: all below buy-hold 17.15% (best Sortino > 0, 11.26 / -28.81).
+
+VWAP (user idea): close vs session VWAP (5-min bars), rolling 14-day VWAP, weekly and monthly anchored VWAP, crossings up and
+down, same gates. Every gate loses: best session VWAP puts 5d after up-cross 28.25 / -17.35, weekly anchored same 28.37 /
+-17.21; weekly anchored calls on down-cross 19.79 / 1.77 / -7.64 (Sharpe below the wheel, so worse than de-levering). QQQ
+switch: all below buy-hold (best monthly anchored 12.18 / -26.01). Note: daily bars start 2019-01, the "from 2000" timing
+rows cover 2019 on. No wheel change from either.
