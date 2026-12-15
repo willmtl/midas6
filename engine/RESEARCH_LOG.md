@@ -4520,3 +4520,51 @@ cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS
 - Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
 **LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
 Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).
+
+### 2026-12-15: academic calendar effects (`engine/experiments/calendar_academic.py`)
+
+Sources: Quantpedia (pre-holiday #0083, FOMC meeting effect, "FOMC drift occurs in periods of high uncertainty",
+overnight anomaly), Lucca & Moench pre-FOMC drift, NBER w24748. SPY / QQQ daily 2017-2026, 1 bp a side.
+- Overnight drift (close to next open, every night): QQQ 7.0% CAGR / Sharpe 0.54 / DD -31.4% (<=2021 11.5%,
+  2022+ 2.5%); SPY 3.8% (7.4% then 0.2%). Intraday (open to close) about 0. The drift is fading.
+- FOMC day (close t-1 to close t, 55 scheduled meetings 2020+): QQQ +0.35% vs +0.07% other days (t 1.2). When the
+  20-day realised vol is above its 1-year median (VIX stand-in): +0.69% (t 1.6, n 29, positive 2020-2025, 2026 -0.46%);
+  low vol about 0. SPY the same shape, weaker (t 1.0). Matches Martello & Ribeiro but too few events.
+- Pre-holiday (last session before a weekday holiday, n 94): QQQ +0.14% vs +0.08% (t 0.6), SPY t 1.1.
+Verdict: no edge worth a trade. FOMC-day-in-high-vol is a watch item only.
+
+### 2026-12-15: volume batch (`engine/experiments/volume_batch.py`)
+
+User: "we don't experiment enough with volume". Before this: A/D and OBV wheel gates, cross-sectional A/D, 5d/60d
+volume surge, capitulation volume, put/call volume.
+**A. Market volume breadth** from Polygon grouped daily (all common stocks, close >= $5), 2017-2026, 2,509 days:
+- Lowry 90% down day (up volume <= 10%, n 60) and 90% up day (n 35): SPY/QQQ forward 5/20/60d no different from all
+  days (|t| < 1). Second 90% up day within 3 months of a 90% down day: the same.
+- Zweig breadth thrust (10-day EMA of advancers share from < 0.40 to > 0.615 within 10 days): only 5 signals,
+  QQQ +1.96% 5d / +11.3% 60d. Too few to use.
+- 10-day up-volume ratio quintiles: flat across quintiles.
+**B. Cross-sectional** (top 500 by dollar volume each January, delisted included, 10 bp a side, excess Sharpe vs EW;
+IS 2017-2021 | OOS 2022+; IS-vs-OOS rank corr +0.64):
+- High-volume return premium (Gervais, Kaniel & Mingelgrin; 5d vs 50d volume), and the "quiet" version (small 5d
+  price change): long legs lose to EW; the decile spread (hvp_quiet 21d) +0.55 / +0.66 excess Sharpe, 7-9% CAGR long/short.
+- Price-volume correlation (-corr 10d, Kakushadze alpha style): IS spread 1.20, OOS 0.29. Fades.
+- OBV 63d trend: top decile loses to EW in both halves. Amihud illiquidity: bottom (most liquid) slightly positive OOS.
+- Lee & Swaminathan low-turnover momentum: OOS top +0.69 excess vs plain 12-1 momentum +0.62; IS -0.11 vs -0.08.
+  It is momentum, volume adds nothing.
+- Volume dry-up leaders (above SMA50 > SMA200, within 10% of 52w high, 10d/50d volume < 0.6), 20-day hold: -0.28 /
+  -0.02 excess. Breakouts to a 52-week high on 2x volume, 20-day hold: -0.38 / -0.44.
+Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
+
+### 2026-12-15: intraday VWAP and relative volume, QQQ / SPY (`engine/experiments/vwap_batch.py`)
+
+5-minute bars with volume 2017-2026 (2,481 days), 1 bp a side; IS <= 2021 | OOS 2022+.
+- Trend side of VWAP at 10:30 / 12:00 / 15:00, held to the close: about 0 (-1.5 to +0.5 bp). Refuted.
+- Fade a VWAP stretch (|z| > 1.5 / 2 at 12:00 / 14:00): -3 to -6 bp (t -2.4): stretches continue a little. Refuted.
+- ORB-30 with relative volume > 1.5 / 2 (Zarattini & Aziz "stocks in play" filter on an index): noise, n small.
+- **Lead: close below the session VWAP, then overnight.** QQQ +10.5 bp (t 3.6, n 1,041; 10.7 / 10.4 in the two halves)
+  vs +1.2 above VWAP; SPY +8.8 (t 3.8) vs -0.1. Controls: it is not just a down day or low IBS. Down day alone +5.5,
+  IBS < 0.5 alone +8.4; below VWAP with IBS >= 0.5 still +10.5 (QQQ) / +15.8 (SPY); low IBS above VWAP -17.7 / +5.8.
+  QQQ by close/VWAP quintile, furthest below first: +15.5 / +6.4 / +2.2 / +2.6 / -1.1 bp.
+  Books net of 2 bp a round trip: QQQ overnight only below VWAP 8.9% CAGR / Sharpe 0.92 / DD -15.6% in 42% of nights,
+  vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
+  Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
