@@ -17,6 +17,7 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - rev5 split by 5d volume growth vs the cross-sectional median (Cooper 1999; Conrad, Hameed & Niden 1994);
      VB_ONLY=rev5 runs only those factors.
    - FINRA daily short volume ratio (svr5, svr5_abn) and a DIX proxy for SPY/QQQ timing; VB_ONLY=svr VB_IS_START=2018-09.
+   - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
 import os
@@ -112,7 +113,7 @@ for y in range(2017, 2027):
         b = b[b.index < f'{y + 1}-01-01']
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
-        for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
+        for k, s in (('c', b.adj_close), ('o', b.adj_open), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
         cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
@@ -139,6 +140,11 @@ ret5 = c / c.shift(5) - 1
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
+# Lou, Polk & Skouras 2019 "A tug of war": overnight returns persist (overnight momentum), intraday returns reverse
+o = P['o'].reindex(c.index)
+ovn, intra = np.log(o / c.shift()), np.log(c / o)
+F |= {'tow_ovn21': ovn.rolling(21).sum(), 'tow_ovn252': ovn.rolling(252).sum(), 'tow_intra21_rev': -intra.rolling(21).sum(),
+      'tow_ovn_minus_intra21': ovn.rolling(21).sum() - intra.rolling(21).sum()}
 # FINRA Reg SHO daily short volume (off-exchange TRF prints, 2018-08+, files in engine/.cache/finra): Boehmer, Jones &
 # Zhang / Wang, Yan & Zheng 2020 (high short share -> lower returns) vs SqueezeMetrics DIX (high short share = MM selling
 # into buyers -> bullish). Ratio = short / total off-exchange volume, 5d sums; abnormal = minus its 60d mean.

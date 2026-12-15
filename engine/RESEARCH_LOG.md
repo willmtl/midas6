@@ -4739,3 +4739,15 @@ Daily bars 2017-2026, forward 5 / 20 sessions after the close, non-overlapping, 
 - Distribution cluster (>= 5 IBD distribution days in 25): 20d +1.38% / +2.26%, i.e. slightly bullish, not bearish.
 - Follow-through day: 20d +2.28% / +2.36% vs baseline, t +1.3 / +0.8.
 Verdict: no edge; the book volume rules either do nothing or point the wrong way in 2017-2026.
+
+### 2026-12-15: "tug of war" overnight vs intraday momentum, top 500 (`volume_batch.py`, `VB_ONLY=tow`)
+
+Lou, Polk & Skouras 2019 (JFE): a stock's past overnight returns persist, its intraday returns reverse. Factors from
+adjusted open / close: past 21d and 252d summed overnight log returns, minus the past 21d intraday return (reversal),
+and overnight minus intraday 21d. Decile / quintile, weekly / monthly rebalance, 10 bp, excess Sharpe vs the
+equal-weight universe [IS 2017-2021 | OOS 2022+].
+- Overnight 21d, monthly decile: long-short spread +0.37 | +0.22, the paper's direction in both halves. But the long
+  leg alone is +0.07 | -0.08 vs the universe; the spread comes from the short side. 252d: spread +0.32 | -0.08.
+- Intraday 21d reversal: wrong sign, spread -0.31 | -0.65 (intraday returns continue in large caps here).
+- Overnight minus intraday: spread +0.16 | -0.27.
+Verdict: no long-only edge; the one paper-consistent result (overnight momentum) needs the short leg.
