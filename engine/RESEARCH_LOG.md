@@ -5366,3 +5366,15 @@ Columns are [all | <=2021 | 2022+].
   (31% / 1.83) it would dilute CAGR. Earlier sleeve tests, such as the 0DTE condor, did not beat plain wheel
   leverage.
 Verdict: real but too small; not adopted. Lead only: a single published ETF pair (Chan's EWA/EWC) is still mean-reverting.
+
+## 2026-12-15 Chan buy-on-gap (engine/experiments/buy_on_gap.py)
+Source: [Chan 2013, "Algorithmic Trading", ch. 4](https://www.wiley.com/en-us/Algorithmic+Trading%3A+Winning+Strategies+and+Their+Rationale-p-9781118460146).
+At the open, buy the stocks whose open is below the previous day's low by more than 1 sd of their 90-day
+close-to-close returns, provided the open is still above the 20-day moving average of closes. Take the 10 biggest
+gaps, equal weight, and exit at that day's close. The universe is the top 500 by dollar volume, standing in for the
+S&P 500. Cost is 5 bp per side. Columns are [all | <=2021 | 2022+].
+- Chan's rule: 872 trading days, 2.3 names per day. Per trading day -8.1 bp (t -0.9) | -26.4 bp (t -2.7) |
+  +8.7 bp (t +0.6). As a daily book: -9.7% CAGR, Sharpe -0.28.
+- Without the MA filter: -20.5 bp (t -3.0) per trading day.
+- The equal-weight universe from open to close earns about 0, so the book's loss is the gap itself continuing down.
+Refuted. The book's 2007-era edge is gone, which matches the earlier news-gap fade results.
