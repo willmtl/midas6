@@ -4727,3 +4727,15 @@ equal-weight universe, 20 bp, terciles cut on <= 2021 events. Every cell is nega
 universe by about 1-2% a quarter) and there is no volume ordering: up reaction low / mid / high volume
 -135 / -44 / -165 bp IS, -229 / -131 / -197 OOS; down reaction -190 / -120 / -138 IS, -117 / -142 / -101 OOS.
 Verdict: no edge; high announcement volume does not mark a drift.
+
+### 2026-12-15: Wyckoff / O'Neil volume events on SPY and QQQ (`engine/experiments/volume_events.py`)
+
+Daily bars 2017-2026, forward 5 / 20 sessions after the close, non-overlapping, vs an every-h-th-day baseline.
+- Capitulation (down > 2% on volume > 2x the 50-day average): QQQ 5d +1.75% vs +0.37% (t +2.0, n 30, both halves
+  positive), but 20d +1.00% vs +1.48% and SPY 5d -0.00% (n 18). A short bounce after a big down day, the same
+  reversal the wheel already sells puts into; no extra volume information.
+- Low-volume pullback in an uptrend ("healthy pullback"): 20d -0.36% SPY / -1.48% QQQ vs +1.00% / +1.48%, t -1.4 / -1.8.
+  The opposite of the book claim.
+- Distribution cluster (>= 5 IBD distribution days in 25): 20d +1.38% / +2.26%, i.e. slightly bullish, not bearish.
+- Follow-through day: 20d +2.28% / +2.36% vs baseline, t +1.3 / +0.8.
+Verdict: no edge; the book volume rules either do nothing or point the wrong way in 2017-2026.
