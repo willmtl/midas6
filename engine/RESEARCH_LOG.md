@@ -5284,3 +5284,13 @@ Wikipedia dropped its "Selected changes" table, so only additions are testable, 
 return vs SPY around the effective date: -5..0 -0.98% (t -0.6), +20 -0.82% (t -1.0), +60 +1.87% (t +0.8), +120
 +3.75% (t +0.8). IS <= 2021: -2.81 / -0.51 / +0.38 / +0.38; OOS 2022+: +0.72 / -1.11 / +3.41 / +7.34, none with |t| > 1.5.
 Verdict: no inclusion effect left, neither the run-up nor the post-inclusion reversal. Deletions untested (no data).
+
+## 2026-12-15: Frog-in-the-pan as a flagship veto (engine/experiments/fip_veto.py)
+
+Information discreteness ID = sign(12-1 return) x (% down days - % up days) per flagship pick at formation (517 of
+625 picks have 150+ sessions). Mean pick month return by ID tercile: continuous 4.38%, mid 4.29%, discrete 5.25%
+(2016-2020: 4.66 / 5.68 / 8.19; 2021+: 4.24 / 3.41 / 3.99). The flagship's jumpy picks are its best, the opposite of
+the frog-in-the-pan premise. Vetoing them into SPY: top ID tercile (169 vetoed) Sharpe 1.87 to 1.71 (2016-2020 2.03 to
+1.87, 2021+ 1.74 to 1.59), CAGR 75.7% to 57.2%, DD -21.0% to -16.0%; ID > 0 (123 vetoed) Sharpe 1.77, both halves
+lower. Refuted; FIP stays a standalone-book result only. (Baseline here is the monthly basket from flagship_history,
+Sharpe 1.87, not the 1.92 daily figure.)
