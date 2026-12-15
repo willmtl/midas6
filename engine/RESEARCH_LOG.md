@@ -6154,3 +6154,16 @@ when off; frontier = constant leverage at the same average (0.5x 15.92/2.00/-5.0
 - liq and stress, at least 2 of 3, stress only: Sharpe -0.04 to -0.17 vs frontier in every variant.
 - Not September (cut puts in September): CAGR edge -0.5..+0.1, Sharpe -0.02..-0.04. September effect does not help the wheel.
 Verdict: the levers give CAGR at a fixed average leverage but never Sharpe. No Sharpe-first application exists; not adopted.
+
+## 2026-12-15 Options-flow post: breadth washout and bear-put patterns (breadth_washout.py)
+
+Reddit r/options "I ran millions of backtests ... options flow" (2026): 8 patterns picked from ~700 million tried, claimed
++14.6%/signal, Sharpe 3.18 on OPRA quotes 2022-2026. Six patterns need proprietary flow / dark pool data (untestable here).
+The two on public data, with the top 500 by dollar volume for breadth (share above the 50-day SMA, median 59%, < 28% on
+11.6% of days since 2017) and first day of each episode only:
+- Breadth washout (< 28%, long): next 5d QQQ +1.49% vs +0.38% all days, t +1.6, n 31. Only 2017-2021 (t +2.8, n 14,
+  mostly 2018/2020 crashes); 2022+ +0.27 vs +0.25, t 0.0 (n 17), and 2022+ is the post's own sample. Next 10d t +0.8.
+  Leaders (top-50 dollar volume) the same. Deeper washout (< 20%) weaker.
+- Bear puts (QQQ < 50d, VIX > 20, breadth >= 28%): next 10d QQQ -0.39% vs +0.76%, t -1.1; 2022+ t -0.6. Right sign, not significant.
+Verdict: refuted on the underlying; with ~700M patterns searched, the claimed stats are a multiple-testing artefact until
+shown otherwise. Options would only lever the same direction.
