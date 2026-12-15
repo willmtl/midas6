@@ -4141,3 +4141,160 @@ leverage at the same max DD, frontier 0.5..1.5: 0.5 15.92/-5.00, 0.8 25.34/-7.61
 Verdict: bullish structures (bull put spread +2.66 x2, bull call +1.60) are the only ones that beat leverage, i.e. extra
 long exposure during held stretches sold as short premium; hedges and call sales lose. Bull put 7d 0.20/0.05 x2 stays the
 candidate.
+### 2026-12-14: RSI(14) cross down through 70, by count in the last ~90 days (`backend/rsi70_cross_count.py`)
+
+Event = RSI(14) closes below 70 after a close >= 70; bucket = how many such crosses the name had in the trailing 63
+sessions, this one included. 6,437 stocks incl. delisted, 2014-06..now, $5 / $5M floors; dem = minus EW universe;
+control = every 10th day (its dem is negative too, so compare to control, not 0). t = monthly panel on dem.
+
+| stocks, 3mo | n | raw% | P(up) | dem% | P(beat EW) |
+|---|---|---|---|---|---|
+| 1st | 24,322 | 1.56 | 53.9 | -3.98 | 39.6 |
+| 2nd | 22,050 | 2.18 | 54.7 | -3.20 | 40.7 |
+| 3rd | 16,835 | 2.52 | 54.8 | -2.70 | 41.0 |
+| 4th | 11,001 | 2.72 | 55.3 | -2.12 | 42.5 |
+| 5th+ | 12,430 | 2.41 | 54.9 | -1.84 | 43.3 |
+| control | 452,120 | 2.66 | 55.3 | -3.30 | 40.6 |
+
+1mo same order (dem 1st -1.63, 2nd -1.21, 3rd -1.05, 4th -0.77, 5th+ -0.91, control -1.01); 1w flat. Odds do rise
+with the count, but only from below average back to average: the 1st cross is the weak one (-0.7pp/3mo vs control),
+2nd/3rd = control, 4th/5th+ +1.2-1.5pp dem/3mo and +2-3pp P(beat) over a random day, raw P(up) no better than
+control. SPY/QQQ: 25-38 events per bucket, noise (2nd cross 1mo P(up) 86% on n 29; 5th+ worst). No tradable edge;
+at most "don't buy the first fade from overbought".
+
+### 2026-12-14: same RSI 70 cross count, big runs: P(best close within 3mo/6mo >= +30% / +40%) (`backend/rsi70_cross_big.py`)
+
+Same events and universe. exp = rate of random days (every 10th) of names in the same 63d realized-vol bin, weighted to
+the events' vol mix (high-vol names run +30% far more often, so raw rates mislead); lift = P / exp.
+
+| cross | 6mo P(+30%) | exp | lift | 6mo P(+40%) | exp | lift |
+|---|---|---|---|---|---|---|
+| 1st | 25.1 | 27.6 | 0.91 | 16.8 | 18.4 | 0.91 |
+| 2nd | 25.4 | 26.4 | 0.96 | 17.2 | 17.3 | 1.00 |
+| 3rd | 25.4 | 25.4 | 1.00 | 17.3 | 16.5 | 1.05 |
+| 4th | 26.7 | 24.7 | 1.08 | 18.7 | 15.9 | 1.17 |
+| 5th+ | 27.2 | 23.7 | 1.15 | 19.2 | 15.2 | 1.26 |
+
+All random days: 27.1 / 17.9. 3mo same shape (+40%: 1st 0.87, 5th+ 1.25 lift, 8.9% vs exp 7.1%). Repeated fades from
+overbought (4th/5th+) give ~1.2x the vol-matched odds of a +40% run; 1st cross 0.9x. Still only 1 in 5 hits +40% in
+6mo, and mean 3mo return vs market was only +1.2-1.5pp over random days, so no stand-alone trade; maybe a tilt.
+
+### 2026-12-14: RSI 70 cross count + a dip within a week (`backend/rsi70_cross_dd.py`)
+
+After the Nth RSI(14) cross below 70, buy the first close within 5 sessions that is >= 10/15/20% under the 63d high.
+exp = first-time dips of the same depth on any day (no RSI rule), same 63d-vol bin, weighted to the events' vol mix.
+P(best close within 6mo >= +40%), actual / exp / lift:
+
+| cross | DD 10% | DD 15% | DD 20% |
+|---|---|---|---|
+| 1st | 32.9 / 34.7 / 0.95 | 37.6 / 39.3 / 0.96 | 40.6 / 40.9 / 0.99 |
+| 2nd | 34.9 / 34.1 / 1.02 | 37.3 / 39.3 / 0.95 | 39.1 / 41.0 / 0.96 |
+| 3rd | 35.1 / 33.6 / 1.04 | 37.2 / 38.5 / 0.97 | 40.1 / 41.0 / 0.98 |
+| 4th | 37.3 / 33.3 / 1.12 | 43.4 / 38.7 / 1.12 | 40.5 / 40.8 / 0.99 |
+| 5th+ | 36.6 / 32.7 / 1.12 | 41.1 / 37.6 / 1.09 | 41.0 / 40.3 / 1.02 |
+
+Plain dips, all vols: 21.7 / 25.5 / 29.0. 3mo +40% lift for 4th/5th+ at DD 10%: 1.26 / 1.24 (25% vs 20%); n 350-1,800
+per 4th/5th+ cell. The raw 35-43% odds come from the names being high-vol (a same-vol plain dip does as well); adding
+the dip does not raise the cross-count lift (1.1-1.25x, same as without it) and at DD 20% it is gone. No edge over a
+vol-matched dip buy.
+
+### 2026-12-15: RSI 70 cross count as a real trade: TP +30% / stop -20% / 126-session exit (`backend/rsi70_cross_trade.py`)
+
+Buy the cross-day close; sell the first close >= +30% or <= -20%, else after 126 sessions; no costs. exp = random days
+(every 10th) of the same 63d-vol bin in the same split. Mean trade return % (actual / exp / diff):
+
+| split | 1st | 2nd | 3rd | 4th | 5th+ |
+|---|---|---|---|---|---|
+| all | 3.15 / 3.73 / -0.57 | 3.40 / 3.69 / -0.30 | 3.56 / 3.67 / -0.12 | 4.90 / 3.66 / +1.25 | 4.51 / 3.63 / +0.88 |
+| SPY > SMA200 | 3.29 / 3.46 / -0.17 | 3.47 / 3.47 / 0.00 | 3.68 / 3.48 / +0.20 | 5.02 / 3.47 / +1.54 | 4.60 / 3.46 / +1.14 |
+| SPY < SMA200 | 2.13 / 4.83 / -2.71 | 2.62 / 4.60 / -1.98 | 1.85 / 4.49 / -2.64 | 2.75 / 4.21 / -1.47 | 2.50 / 4.26 / -1.76 |
+| stock < SMA200 | 0.31 / 3.23 / -2.92 | 0.31 / 3.23 / -2.92 | -0.70 / 3.17 / -3.88 | 0.88 (n 112) | 7.84 (n 32) |
+| before 2020 | 1.44 / 2.23 / -0.79 | 1.66 / 2.32 / -0.66 | 2.10 / 2.42 / -0.32 | 4.76 / 2.45 / +2.31 | 3.84 / 2.46 / +1.39 |
+| 2020+ | 3.94 / 4.41 / -0.47 | 4.24 / 4.37 / -0.13 | 4.30 / 4.34 / -0.04 | 4.98 / 4.32 / +0.66 | 4.86 / 4.27 / +0.59 |
+
+n: 4th/5th+ 9,859 / 11,242 all, 9,369 / 10,759 with SPY > SMA200. Stock > SMA200 split: 4th +0.76, 5th+ +0.37.
+P(TP +30%) 4th/5th+ 24.6 / 25.1 vs exp 22.5 / 21.6; win% 56.6 / 56.8 vs 55.1 / 55.5. Holds in both eras but halves
+after 2020 (+2.3 to +0.7pp). Best cell: 4th cross, SPY > SMA200: +1.5pp per 6-month trade over a vol-matched random
+buy, ~+3pp/yr before costs; no stand-alone strategy. Clear avoid: the 1st-3rd cross when SPY or the stock is under its
+SMA200 (-2 to -4pp per trade).
+
+### 2026-12-15: RSI 70 fade veto in the flagship: refuted
+
+Knob `rsi70_veto` (formation month-end): skip a pick whose highest RSI(14) cross below 70 in the last 21 sessions was
+the 1st-3rd in 63 sessions; "trend" = only if the stock < SMA200 or SPY < SMA200, "any" = always. Flagship
+(`FLAGSHIP_TRACE=1 CONFIG=flagship KW='{"rsi70_veto": ...}'`), 122 months:
+
+| book | total | CAGR | Sharpe | DD | t |
+|---|---|---|---|---|---|
+| flagship (base, reproduced) | 26,994% | 73.5 | 1.92 | -18.6 | 6.11 |
+| veto "trend" | 19,407% | 68.0 | 1.72 | -26.0 | 5.50 |
+| veto "any" | 9,910% | 57.3 | 1.52 | -22.7 | 4.85 |
+
+Both worse on every line, DD included: the flagship's picks that just faded from overbought are its winners
+(momentum + cheap P/B), not the stock-wide average. Knob reverted, not kept. The RSI 70 cross-count study ends here:
+4th/5th+ tilt +0.6-0.7pp/trade since 2020, no stand-alone trade, no flagship veto.
+
+## 2026-12-15: 10 put-gate conditions on the final QQQ wheel, refuted
+`engine/experiments/wheel_gates10.py`. New puts only when the condition holds vs only when it does not; read at the close, warm-up days keep puts. [all | IS <=2023 | OOS 2024+] CAGR / Sharpe / max DD.
+
+| gate | yes side | NOT side |
+|---|---|---|
+| final (no gate) | 31.29 / 1.83 / -9.56 \| 33.20 / 1.91 / -9.11 \| 29.62 / 1.76 / -9.56 | |
+| MACD hist > 0 (50% of days) | 13.41 / 1.22 / -12.84 | 21.56 / 1.66 / -9.41 |
+| close > upper BB(20,2) (5%) | 3.53 / 2.11 / -3.72 | 31.37 / 1.84 / -9.13 (IS 33.06 / 1.90, OOS 29.99 / 1.81) |
+| close < lower BB (5%) | 10.98 / 1.05 / -9.73 | 30.26 / 1.75 / -10.58 |
+| VXN > 1y median (42%) | 21.43 / 1.44 / -9.91 | 18.39 / 1.54 / -8.64 |
+| VIX > VIX3M (7%) | 15.09 / 1.29 / -8.64 | 19.19 / 1.50 / -11.62 |
+| put IV rank > 0.5 (43%) | 23.45 / 1.50 / -10.38 | 18.16 / 1.45 / -9.27 |
+| weekly HA green (64%) | 9.16 / 0.91 / -16.50 | 23.39 / 1.60 / -8.54 |
+| close > floor pivot (56%) | 20.11 / 1.30 / -14.98 | 24.61 / 1.37 / -17.43 |
+| Chaikin A/D > EMA20 (70%) | 15.44 / 1.21 / -13.30 | 18.28 / 1.25 / -17.43 |
+| QQQ 60d beta to SPY > 1y median (57%) | 15.99 / 1.56 / -9.64 | 18.01 / 1.34 / -10.86 |
+| asym beta 120d > 1y median (48%) | 19.67 / 1.40 / -10.66 | 17.99 / 1.21 / -13.14 |
+
+No gate beats selling puts every day: fewer puts lose more premium than the gate saves. The only tie is skipping the 5% of days above the upper band (Sharpe 1.84 vs 1.83, IS slightly worse): noise. VXN / IV rank high side wins OOS but loses IS. Weekly HA red was already tested with 1.5x leverage (memory: wheel weekly HA put gate). Do not re-propose these gates.
+
+## 2026-12-15: when to buy back the short put; event IV spike then crush roll
+`engine/experiments/wheel_buyback_tod.py`: the 57 final-wheel rolls that have 5-minute quotes (of 63). The closed put's ask at each mark vs 15:55: median +56% at 09:45, +27% at 12:00, +2% at 15:30. Its mid IV is 7% above the 15:55 value at the open and falls all day. Buying back alone is cheapest at the close.
+
+Rolling both legs at a mark vs 15:55, net credit in $/share:
+- Same two contracts: +0.17 to +0.21 from 09:35 to 11:00 (t up to 3.6, about +35-50 bp/yr). The new strike was picked at the close, so this uses close information.
+- New put re-picked at 0.20 delta at the mark and held to expiry: mean +0.08 to +0.24, but median below 0 and only 30-39% better before 15:00. t is at most 1.6. No edge, same as the morning put-sale illusion.
+- IV-dip rule (roll at the first mark where IV is k% under its 09:45 value): +0.12 at k 5%, +0.02 at 10%, 0 at 15-20%.
+
+`engine/experiments/wheel_ivcrush_roll.py`, with a new `wheel(sig_same=)` knob: roll_sig closes and re-sells at the same close. IV is the ATM 7-DTE put IV. Spike = yesterday's IV >= s x its prior 20d median; crush = today's IV <= (1-k) x yesterday's. On crush days, buy back the put if it is in profit and roll. [all | IS | OOS] CAGR / Sharpe / DD:
+
+| rule | result |
+|---|---|
+| final | 31.29 / 1.83 / -9.56 \| 33.20 / 1.91 / -9.11 \| 29.62 / 1.76 / -9.56 |
+| spike 1.15x, crush 10%, same close | 31.93 / 1.83 / -9.51 \| 33.67 / 1.91 / -8.64 \| 30.45 / 1.76 / -9.51 |
+| spike 1.15x, crush 15%, same close | 31.95 / 1.83 / -9.66 \| 34.16 / 1.93 / -8.64 \| 29.88 / 1.74 / -9.66 |
+| spike 1.0x (any day), crush 10-15%, same close | 29.25-31.02, Sharpe 1.66-1.73, DD -13 to -14 |
+| spike 1.3x, crush 10-15%, same close | 31.14-31.22 / 1.80-1.81 |
+| any rule at the next close | 29.2-31.0, DD up to -16.4 |
+| crush 25% | 31.34 / 1.82 (32-48 days, ~= final) |
+
+The day after a spike close, with a put held (113 sessions, 26 ending in a 15%+ crush), the held put's IV vs the prior close at 09:45 / 12:00 / 15:55 is:
+- all sessions: 1.06 / 1.03 / 1.01
+- crush days: 1.01 / 0.96 / 0.95
+
+The crush builds through the day; it does not land at the open. The ask on crush days is 1.86x the 15:55 ask at 09:45 and 1.23x at 12:00, so the close is still the cheapest buyback. Verdict: +0.6 CAGR at spike 1.15x only. The neighbours (1.0x, 1.3x, the next close) are flat or worse, so this is a fragile grid point, not adopted. Watch only.
+
+### Re-picked roll timing at other expiries (2026-12-15)
+`wheel_buyback_tod.py`: the new put is re-picked at 0.20 delta at each mark in the expiry nearest 7 / 14 / 21 / 30 DTE and held to expiry, vs the same at 15:55.
+- At every DTE, the median is below 0 before 15:00, and the roll beats 15:55 only 29-50% of the time.
+- 30 DTE has the best mean (+0.30 to +0.40 $/sh at 10:30-12:00, t 1.6-1.9) but a negative median, so a few big days carry it.
+- 15:30-15:45 is about equal to 15:55. No expiry makes rolling earlier in the day pay.
+
+## 2026-12-15: Friday put delta by the week's move or weekly candle, refuted
+`engine/experiments/wheel_friday_delta.py`. Only at the week's last close, the delta is 0.10 / 0.15 / 0.25 / 0.30 for one bucket; every other day stays at 0.20. Buckets:
+- week's % move: < -3, -3..-1, -1..+1, +1..+3, > +3
+- weekly candle at 16:00: green, red, doji, hammer, shooting star, green or red marubozu
+
+Final: 31.29 / 1.83 / -9.56.
+- Best cells: doji at 0.30 (31.41 / 1.77) and red week at 0.25 (31.38 / 1.83 / -9.23). Both are +0.1 CAGR: noise.
+- Lower delta after down weeks hurts badly: red at 0.10 gives 18.16, < -3% at 0.10 gives 24.26. The premium after a down week is the wheel's income.
+- 0.30 after green / up weeks lifts DD to -16.
+- Hammer / shooting star / marubozu move nothing (8-40 weeks).
+
+Keep a fixed 0.20.
