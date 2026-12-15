@@ -5001,3 +5001,13 @@ trailing mean. Next half-month / month / 3-month SPY and QQQ return; slope t [al
 - Timing book (long when the index is below its trailing mean, else cash): QQQ CAGR 11.1% Sharpe 0.84 vs
   buy-and-hold 19.5% / 0.98; 2022+ Sharpe 0.19 vs 0.59. Days to cover is worse (QQQ 6.9% / 0.53).
 - Verdict: refuted. It does not survive out of sample and is far below the wheel.
+
+## 2026-12-15 Hurst exponent regime switch (Peters 1994, Mandelbrot; Quantpedia "Hurst exponent" trend/reversion filter)
+Script: engine/experiments/hurst_regime.py, SPY / QQQ daily 2017-2026, rolling Hurst (aggregated-variance slope) over
+60 / 120 / 250 days, terciles from the trailing distribution. Books: 20-day momentum long/cash, the same only in each H
+tercile, and a switch (momentum when H is high, 5-day reversal when H is low).
+- Daily H averages 0.40-0.45 (mild mean reversion) with a small spread; it barely moves at W 250.
+- Splitting momentum by H tercile gives no consistent gain. SPY W 250 high-H Sharpe 0.91 vs plain momentum 0.81, but
+  QQQ W 250 high-H 0.84 vs 1.06, and W 60 / 120 have no monotone ordering.
+- Switch book: QQQ Sharpe 0.65-0.76 vs momentum 1.06 and buy-and-hold 0.84; SPY 0.39-0.52 vs 0.81.
+- Verdict: refuted. Hurst adds noise to a plain trend rule.
