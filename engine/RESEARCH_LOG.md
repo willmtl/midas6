@@ -5502,3 +5502,22 @@ The best variant gains only +0.02 Sharpe for 8-14 points of CAGR, which is no be
 - QQQ 15%: 64.9 / 1.65 / -26.5 | 87.0 / 2.09 / -22.0 | 50.6 / 1.36 / -26.5
 
 Every breaker cuts the March 2020 drawdown, so 2016-2020 Sharpe rises to about 2.0. In 2021+, however, every variant is equal or worse (Sharpe 1.06-1.41 vs 1.41), and overall Sharpe never beats 1.65 vs 1.63. The flagship recovers fast after index sell-offs, so being out costs more than the drawdowns it avoids. This is the same verdict as the monthly equity-curve gate.
+
+## Flagship take-profit at daily resolution (2026-12-15) — REFUTED (fragile)
+
+`flagship_tp_daily.py` takes the daily flagship book and sells each pick at the close of the first session that closes at or above +s since formation (0.1% cost). The proceeds sit in cash to month end. Format: CAGR / daily Sharpe / daily max DD, for all | 2016-2020 | 2021+.
+
+- No take-profit: 70.1 / 1.63 / -30.6 | 90.3 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- 12%: 54.8 / 1.66 / -28.3; 15%: 56.7 / 1.64 / -28.3; 20%: 60.2 / 1.65 / -29.1; 25%: 62.2 / 1.67 / -28.5
+- 30%: 65.8 / 1.69 / -28.5 | 81.9 / 1.91 / -28.5 | 55.1 / 1.52 / -25.1
+- 40%: 75.1 / 1.79 / -28.4 | 91.0 / 1.97 / -28.4 | 64.5 / 1.66 / -25.2
+- 50%: 73.9 / 1.76 / -28.4 | 89.8 / 1.94 / -28.4 | 63.4 / 1.62 / -25.2
+
+TP 40% looked like a win on all three measures, so `flagship_tp_hits.py` lists every trigger. There are 35 hits, 21 of which gained. The summed weight × (sell − end) is +0.384, split +0.012 in 2016-2020 and +0.371 in 2021+.
+
+Three high-weight picks explain more than all of it:
+- 2025-12 PLG (w 0.5): +0.169
+- 2025-12 SVM (w 0.5): +0.129
+- 2025-04 NXT (w 0.8): +0.095
+
+Without them the sum is negative. Selling winners early also cost MVST 2024-11 (-0.145) and OSTK 2020-06 (-0.133). The edge rests on two months, so it is not adopted. This matches the earlier monthly take-profit verdict (weak, 2021+ only).
