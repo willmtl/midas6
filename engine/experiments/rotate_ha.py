@@ -67,5 +67,7 @@ for n in (5, 10):
 for n in (5, 10):
     res[f'HA{n} Fri, at open'] = run(target(HA[n], dow(4)), True)
     res[f'HA{n} buffer top5, at open'] = run(buffered(HA[n], 5), True)
+for n in (5, 10):   # 5 sleeves, one per weekday: removes the rebalance-day luck
+    res[f'HA{n} staggered Mon-Fri'] = run(sum(target(HA[n], dow(d)) for d in range(5)) / 5)
 res['QQQ buy-hold'] = row((1 + ret.QQQ[ret.index >= '2020-03-02']).cumprod())
 print(pd.DataFrame(res).T.round(2).to_string())
