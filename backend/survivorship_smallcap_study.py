@@ -25,6 +25,7 @@ from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 from api.tasks import _eodhd_get
+from engine import indicators as _eind
 
 MID_MONTH = bool(os.environ.get("MID_MONTH"))   # semi-monthly test: months labelled on the 15th (bucket = 16th..15th)
 
@@ -1258,6 +1259,7 @@ def build():
 
     rsi_m = pd.DataFrame(np.nan, index=midx, columns=common)
     rsi14_m = pd.DataFrame(np.nan, index=midx, columns=common)   # RSI(14) for the RSI_SKIP band filter
+    wha_m = pd.DataFrame(np.nan, index=midx, columns=common)     # weekly Heikin Ashi trend for the wha_skip filter
     rsi_bull_m = pd.DataFrame(False, index=midx, columns=common)
     freshcross_m = pd.DataFrame(False, index=midx, columns=common)
     for t in common:
@@ -1269,6 +1271,8 @@ def build():
         cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
         rsi_m[t] = r.pipe(_me).reindex(midx)
         rsi14_m[t] = _rsi(d["Close"], 14).pipe(_me).reindex(midx)
+        if {"Open", "High", "Low"} <= set(d.columns):
+            wha_m[t] = _eind.weekly_ha(d["Open"], d["High"], d["Low"], d["Close"], 4).pipe(_me).reindex(midx)
         rsi_bull_m[t] = bull.pipe(_me).reindex(midx).fillna(False).astype(bool)
         freshcross_m[t] = (cross.rolling(15).max() > 0).pipe(_me).reindex(midx).fillna(False).astype(bool)
     print("two-stage secondary-signal panels built", flush=True)
@@ -1416,7 +1420,7 @@ def build():
             regime_lookback=6, regime_signal="vs", regime_hyst=0, no_cash=False, book="value",
             conv=None, conc_regime=None, entry=None, entry_k=5, flow_gate=False, live=False, conv_signal="ad",
             wait_entry=None, small_max=None, lev_regime=None, small_min=0.0, min_dvol=None, rebal=1,
-            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False, rsi_band=None):
+            exclude_si_pct=None, sel_regime=None, rank_panel=None, lc_fill_below=None, thin_fill=None, max_dil=None, profitable=False, rsi_band=None, wha_skip=False):
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
@@ -1883,6 +1887,9 @@ def build():
                 if rsi_band and g:              # skip RSI(14) extremes at formation (no data = keep): oversold falls further, overbought fades
                     _r = rsi14_m.loc[date]
                     g = [x for x in g if not (_r.get(x, np.nan) < rsi_band[0] or _r.get(x, np.nan) > rsi_band[1])]
+                if wha_skip and g:              # skip picks whose weekly Heikin Ashi is red at formation (no data = keep)
+                    _w = wha_m.loc[date]
+                    g = [x for x in g if not _w.get(x, np.nan) < 0]
                 _ag = quality_gate
                 if bear_gate is not None:
                     _ag = bear_gate if not bool(bull_200.get(date, True)) else None

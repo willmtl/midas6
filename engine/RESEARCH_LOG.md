@@ -3546,6 +3546,9 @@ Synthetic BS wheel 1999+ (calls on down days, m 1.422, gate from Yahoo weekly HA
 simplified sim (no rolls, fixed 5-session puts, no intraday leg) does not reproduce the gate; weak evidence, not a refute.
 Verdict: stays CANDIDATE, not adopted. Real-chain evidence (placebo, equal leverage) favours it; IWM, the long synthetic
 and the 2021/2023 years argue against. Needs margin. TLT wheel already done (1.5% CAGR, no).
+Flagship pick filter `wha_skip` (skip picks whose weekly HA n4 is red at formation, `KW='{"wha_skip": true}'`):
++3,474%, 43.9%/yr, Sharpe 1.27 (halves 1.42 / 1.15), DD -22.7%, 118 months vs flagship +26,994%, 73.5%, 1.92 (1.98 / 1.88),
+-18.6%. Refuted: the cheap value picks are often in red weekly trends and those are the winners.
 
 ### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
 Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
