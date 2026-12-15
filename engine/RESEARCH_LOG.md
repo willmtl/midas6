@@ -5047,3 +5047,14 @@ side, IS 2017-2021 | OOS 2022+. Equal-weight universe: IS Sharpe 0.73, OOS 0.26 
 - llorente_pred (slope x this week's return x volume surprise): weekly OOS spread -0.49..-0.63; monthly OOS +0.43..+0.49
   with IS +0.37..+0.42, but the top leg's excess is -0.07..-0.22.
 - Verdict: no long-only edge. The only consistent spreads need shorting the bottom leg, and they are far below the wheel.
+
+## 2026-12-15 Pastor & Stambaugh 2003 liquidity: per-stock order-flow gamma and liquidity beta
+Factors in engine/experiments/volume_batch.py (VB_ONLY=ps_), top 500, 10 bp a side, IS 2017-2021 | OOS 2022+. Log:
+engine/.cache/vb_ps.log. Gamma per stock-month from re(t+1) = a + b r(t) + g sign(re(t)) dollar volume(t), with returns
+in excess of the equal-weight universe. Market liquidity = cross-section median gamma; the shock = its monthly change.
+Liquidity beta = 24-month slope on the shock. Shortcuts: median not cap-weighted, raw change not the AR(2) residual.
+- ps_gamma_illiq (most negative gamma, "illiquid", long): the spread has the wrong sign everywhere (IS -0.84..+0.06,
+  OOS -0.37..-1.08 excess Sharpe). Illiquid-by-gamma large caps underperform.
+- ps_liq_beta (high liquidity beta, long): IS spread -0.21..-0.29 (wrong sign), OOS +0.07..+0.20. The sign flips
+  between halves.
+- Verdict: refuted in the top-500 universe. The liquidity premium in PS is a small-cap / pre-2000 effect.

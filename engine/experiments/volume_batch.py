@@ -20,6 +20,7 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
    - CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002),
      VB_ONLY=cvvol,llorente.
+   - Pastor & Stambaugh 2003 per-stock gamma and liquidity beta, VB_ONLY=ps_.
    - frog in the pan (Da, Gurun & Warachka 2014): 12-1 momentum split by information discreteness, VB_ONLY=fip,mom.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
@@ -153,6 +154,34 @@ vcv = (v.rolling(252).std() / v.rolling(252).mean()).shift(21)
 lx = ret1 * np.log(v / v50.shift())
 lb = (ret1 * lx.shift()).rolling(252).mean() / (lx.shift() ** 2).rolling(252).mean()
 F |= {'cvvol_neg': -vcv, 'llorente_pred': lb * ret5 * np.log(v.rolling(5).mean() / v50.shift(5)), 'llorente_b': lb}
+# Pastor & Stambaugh 2003: per stock-month gamma in re(t+1) = a + b r(t) + g sign(re(t)) dollar volume(t) (order-flow
+# reversal, more negative = less liquid); market liquidity L = cross-section median gamma, its monthly change the shock,
+# and each stock's 24-month beta to it (high liquidity beta earns more). Excess returns over the equal-weight universe.
+# shortcut: median not cap-weighted gamma, and the shock is the raw change, not the paper's AR(2) residual.
+re_ = ret1.sub(ret1.where(live).mean(axis=1), axis=0)
+sdv = (np.sign(re_) * dv / 1e8).values
+mon = c.index.to_period('M')
+G = {}
+for m in mon.unique():
+    ix = np.where(mon == m)[0]
+    if len(ix) < 15:
+        continue
+    y, x1, x2 = re_.values[ix[1:]], ret1.values[ix[:-1]], sdv[ix[:-1]]
+    ok = ~(np.isnan(y) | np.isnan(x1) | np.isnan(x2))
+    X = np.stack([np.ones_like(y), x1, x2], -1) * ok[..., None]
+    y = np.where(ok, y, 0)
+    A, b = np.einsum('tni,tnj->nij', X, X), np.einsum('tni,tn->ni', X, y)
+    g = np.full(y.shape[1], np.nan)
+    good = (ok.sum(0) >= 12) & (np.abs(np.linalg.det(A)) > 1e-12)
+    g[good] = np.linalg.solve(A[good], b[good][..., None])[:, 2, 0]
+    G[c.index[ix[-1]]] = g
+G = pd.DataFrame(G, index=c.columns).T
+Lm = G.where(live.reindex(G.index)).median(axis=1)
+shock = Lm.diff()
+Rm = (1 + re_).groupby(mon).prod().set_axis(c.index.to_series().groupby(mon).last().values) - 1
+Rm = Rm.reindex(G.index)
+bL = Rm.mul(shock, axis=0).rolling(24, min_periods=18).mean() / (shock ** 2).rolling(24, min_periods=18).mean().values[:, None]
+F |= {'ps_gamma_illiq': (-G).reindex(c.index).ffill(limit=25), 'ps_liq_beta': bL.reindex(c.index).ffill(limit=25)}
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
