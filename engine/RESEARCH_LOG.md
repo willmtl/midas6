@@ -3533,3 +3533,22 @@ growth >= 30% (594) -3.2 pp touch30 / -1.6 pp ret_60 vs own; growth >= 20% + rea
 Down >= 20% first: growth >= 30% (198) -1.7 / -1.8 pp with stop20 +9.8 pp; growth 20-30% (121) +8.1 / +3.6 pp;
 revenue falling (227) touch30 16.3% (+7.9 pp vs own), stop20 -4.9 pp, ret_60 +5.8% (+5.2 pp). Verdict unchanged:
 strong growth at the report is no buy signal; beaten-down + falling revenue stays the only lead (many cuts tested).
+
+## 2026-12-15 What drives a mega-cap +30% in 60 sessions: market, sector or the stock itself? (`experiments/mega_30_drivers.py`)
+Episodes: 567 cases where a $50B+ stock gained 30% or more close-to-close within 60 sessions, across 173 tickers. Overlapping windows count once; 2020 is out. The data effectively starts in 2019 because XLC only exists from 2018-06 and each beta needs the 252 sessions before the episode. The log return is split into three parts:
+- market: beta × SPY;
+- sector: beta × the SPY-residual return of the best-correlated sector ETF (SPDR or SMH);
+- own: the rest.
+
+| part | episodes mean | median share of the gain | any 60-session window |
+|---|---|---|---|
+| total | +30.1% | 100% | +0.9% |
+| market | +9.5% | 28% | +2.5% |
+| sector | +4.6% | 11% | -0.1% |
+| own | +16.0% | 56% | -1.5% |
+
+- SPY over an episode: median +7.2%. SPY ≥ +10% in only 27% of episodes. The market part is at least half the gain in 23% of episodes; the stock's own part is at least half in 56%.
+- 93% of windows contain an earnings day, but earnings days carry only about 12% of the gain. The 3 best days carry a median 66%, so the moves are jumpy, mostly on news other than earnings.
+- Sector: SMH (semis) has 135 of the 567 episodes, with a large sector part (+8.6%). For XLE, the sector part dominates (oil). Elsewhere the stock's own part leads.
+- Most episodes: NVDA 13, TSLA 11, AMD 10, LRCX 10, AMAT/ASML/AVGO/MU/NFLX 9. These are high-beta names, so beta × SPY turns a +7% market into about +10-12%.
+- Verdict: not just SPY. A +30% in a mega cap is roughly 1/3 market (high beta in an up market), 1/6 sector (mostly semis), and 1/2 stock-specific jumps concentrated in a few days, which earnings explain only partly. Hypothesis for later: those jump days are the news days (analyst calls, AI deals, index adds); not tested here because news text is needed.
