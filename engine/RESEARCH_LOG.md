@@ -4977,3 +4977,15 @@ EW universe Sharpe 0.73 / 13.0% | 0.26 / 3.3%.
 Verdict: the effect replicates and improves momentum, mostly in the first half; but the long-only book is Sharpe
 0.6-0.7 at 17-18% CAGR, far below the QQQ wheel (31% / 1.83), so not adopted. A possible flagship momentum filter;
 not tested.
+
+## 2026-12-15 FOMC cycle (Cieslak, Morse & Vissing-Jorgensen 2019) and volatility / volume-managed exposure (Moreira & Muir 2017)
+Script: engine/experiments/fomc_volmanaged.py, SPY / QQQ daily 2017-2026, 1 bp per unit traded, [all | <=2021 | 2022+].
+- FOMC even weeks (trading days -1..3, 9..13, 19..23, 29..33 around scheduled meetings, 52% of days in): reversed here.
+  QQQ even weeks CAGR 5.8% Sharpe 0.42 vs odd weeks 11.3% / 0.76 (buy-and-hold 18.4% / 0.85); SPY 2.4% / 0.24 vs
+  9.0% / 0.75. Same sign in both halves. The paper's 1994-2016 pattern does not hold after 2017. Refuted.
+- Vol-managed (weight = c / last month's realised variance, expanding mean 1, cap 2) replicates on QQQ: Sharpe 0.99
+  vs 0.85, DD -21.6% vs -35.6% at the same 18.4% CAGR; 2022+ 0.78 vs 0.51. SPY: Sharpe 0.63 vs 0.72, worse.
+- Volume twist (1 / last month's volume relative to its 1-year mean): no gain (QQQ 0.91, SPY 0.73, 2022+ below
+  buy-and-hold); vol x volume 0.96 / 0.55, below vol alone. Volume adds nothing to the variance signal.
+- Verdict: vol-managed QQQ Sharpe ~1.0 is far below the final wheel (1.83); leverage timing on the wheel was already
+  refuted (margin timing entry). No edge for us.
