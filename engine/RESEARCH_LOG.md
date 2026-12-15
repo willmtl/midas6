@@ -5518,3 +5518,21 @@ plain wheel. The sample from 2020-03 has no such gap.
 
 Verdict: a lead of the same kind as the held-shares bull put spread. Its edge (+3 to +4) is smaller than the bull
 put spread's (+7.55), and its OOS Sharpe is no better at k 1. Not adopted, and no live change.
+
+## 2026-12-15 NR7 breakout and turnaround Tuesday (engine/experiments/nr7_tuesday.py)
+Sources: Crabel 1990, "Day Trading with Short Term Price Patterns and Opening Range Breakout"; Connors & Alvarez,
+"Short Term Trading Strategies That Work". Data is SPY and QQQ, 2017-2026. Columns are [all | <=2021 | 2022+].
+
+**NR7.** NR7 days are about 16% of days. The day after an NR7 has a *smaller* open-to-close move (SPY 0.54% vs
+0.59%, QQQ 0.73% vs 0.81%), the opposite of the claim. A 30-minute opening range breakout after NR7 days loses: SPY
+-0.6 bp (t -0.2), QQQ -1.7 bp (t -0.3). On all days the ORB is SPY +1.3 bp (t 0.8) and QQQ +3.8 bp (t 1.9), but
+2022+ is t ~0 for SPY and t 0.9 for QQQ. Refuted.
+
+**Turnaround Tuesday** (buy Monday's close after a down Monday, sell Tuesday's close):
+- SPY: +25.5 bp per trade, t 2.6, n 188. That splits into +39.7 bp up to 2021 and +10.0 bp in 2022+ (t 0.9).
+- QQQ: +28.0 bp, t 2.3. That splits into +44.2 bp up to 2021 and +11.1 bp in 2022+.
+- The Tuesday after an up Monday earns about 0. The day after any down day gives QQQ +15 bp (t 3.1) and SPY +7.9 bp
+  (t 2.0).
+This is the well-known daily index reversal. It is decaying (2022+ t ~1). It is the same signal as the drop-based
+wheel delta and margin timing tests, which were already refuted as wheel add-ons. As a stand-alone trade it is in
+the market about 8% of days. Not adopted.
