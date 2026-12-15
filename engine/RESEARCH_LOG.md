@@ -3769,3 +3769,19 @@ Verdict: the "no call" days are the wheel's edge, not a gap. Any call on those d
 the shares get called away in rallies and an open weekly call blocks the 0.50 call when the signal comes. Every leg variant
 loses or ties; EMA30 is ahead only OOS (+1.4) and behind IS (-3.6). Down day instead of red day gives the same result.
 Final call rule unchanged.
+
+## 2026-12-15: faster re-entry after a call-away (engine/experiments/wheel_reentry.py)
+The final wheel lagged QQQ in 2024 (+11.5% vs +24.8%) and in Aug-Sep 2026 because it sat in cash selling 0.20-delta puts
+after a call-away while QQQ rallied (2024: May +0.8 vs +6.2 after the 04-29 call-away, Sep +0.1 vs +2.5 and Nov +1.3 vs
++5.4 after the 09-16 call-away). June 2026 was not a miss (-0.2 vs -0.3). Tested a higher put delta when flat
+(all / IS <=2023 / OOS 2024+, CAGR / Sharpe / max DD):
+- final 0.20: 31.29 / 1.83 / -9.56; 2024 +11.5, 2026 +38.9.
+- Higher delta while QQQ is above its EMA50 with residual DD score > 0 (43% of sessions): 0.30 31.23 / 1.78 / -9.73;
+  0.40 29.21 / 1.52 / -16.67; 0.50 31.95 / 1.61 / -16.82; 0.65 29.18 / 1.46 / -17.94; 0.80 27.45 / 1.39 / -17.68.
+- Higher delta for N sessions after a call-away: 0.40 x5 32.69 / 1.78 / -13.19 (OOS 29.48 / 1.73 / -12.14);
+  0.40 x10 32.35 / 1.75 / -13.92; 0.40 x21 29.12 / 1.59 / -13.92; 0.65 x5 30.13 / 1.55 / -21.68; 0.65 x10 26.70 / 1.37 /
+  -21.01 (2024 +22.2); 0.65 x21 24.24 / 1.28 / -18.76.
+Verdict: refuted. The best (0.40 for 5 sessions) adds 1.4 CAGR points for 3.6 more points of drawdown; constant 1.3x
+leverage on the final wheel gives 40.35 / 1.79 / -13.71. Catching 2024's rally costs more in the years it reverses.
+The July 2024 peak give-back (assigned 452 on 05-31, held with no call through the rally, 459 call sold 07-25 after the
+drop, called away 08-01) is the same trade-off: calls in uptrends (call tiers, EMA20/30) all lost.
