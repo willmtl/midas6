@@ -1413,7 +1413,7 @@ def build():
 
     def run(include_delisted, small_only, min_price=MIN_PRICE, country_ok=None, proxy_etf=False, value_key="pb",
             top5=None, capaware=None, trace=None, ban_first_loss=False, pb_ceiling=None, drop_sectors=None,
-            exclude_tickers=None, start_date=None, end_date=None, warmup=9, sector_rule=None, quality_gate=None,
+            exclude_tickers=None, start_date=None, end_date=None, warmup=9, sector_rule=None, quality_gate=None, qg_cut=None, qsize=None,
             include_months=None, spy200=None, bear_gate=None, hedge=None, growth_etfs=None, adaptive_growth=False,
             growth_fallback=False, top_n=None, size_mode="conv", cost_bps=0.0, lev=1.0, largecap_mode=None,
             defensive_riskoff=None, largecap_keep=None, sector_playbook=False, regime_switch=None,
@@ -1898,7 +1898,11 @@ def build():
                     _qf = QFACTORS.get(_ag.lstrip("-"))
                     if _qf is not None:
                         vals = [(x, _qf.loc[date, x]) for x in g if pd.notna(_qf.loc[date, x])]
-                        if len(vals) >= 4:
+                        if len(vals) >= 4 and qg_cut:   # soft cut: drop only the worst qg_cut share, keep no-data names
+                            _bad = float(np.quantile([v for _, v in vals], 1 - qg_cut if _neg else qg_cut))
+                            _drop = {x for x, v in vals if (v > _bad if _neg else v < _bad)}
+                            g = [x for x in g if x not in _drop] or g
+                        elif len(vals) >= 4:
                             med = float(np.median([v for _, v in vals]))
                             keep = [x for x, v in vals if (v <= med if _neg else v >= med)]
                             if keep:
@@ -2143,6 +2147,11 @@ def build():
                 else:
                     _cv = accumulating(p, date)                      # default: A/D-divergence (the wired signal)
                 w = _conv if _cv else 1.0
+                if qsize:                           # half size when the pick is below the universe median on a factor ("-x" = lower is better)
+                    _qv = QFACTORS[qsize.lstrip("-")].loc[date]
+                    _pv = _qv.get(p, np.nan)
+                    if pd.notna(_pv) and ((_pv > _qv.median()) if qsize.startswith("-") else (_pv < _qv.median())):
+                        w *= 0.5
                 if size_mode == "accel":            # bigger bet on the hotter sector (weight ∝ 1+accel)
                     _ac = accel.loc[date, etf] if etf in accel.columns else np.nan
                     if pd.notna(_ac):
