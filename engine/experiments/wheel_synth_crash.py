@@ -25,22 +25,22 @@ def bs(s, k, v, rr, right):
     return k * np.exp(-rr * T) * norm.cdf(-d2) - s * norm.cdf(-d1) if right == 'P' else s * norm.cdf(d1) - k * np.exp(-rr * T) * norm.cdf(d2)
 
 
-def sim(m, down_only, start, end=None):
+def sim(m, down_only, start, end=None, puts=None, lev=1.0):
     s, v, rr = S[start:end], iv[start:end] * m, r[start:end]
     cash, sh, opt, eq = 1.0, 0.0, None, []
     for i, d in enumerate(s.index):
         p = s.iloc[i]
-        cash *= 1 + rr.iloc[i] / 252
+        cash *= 1 + (rr.iloc[i] + (0.01 if cash < 0 else 0)) / 252     # margin at T-bill + 1%
         if opt and i >= opt[2]:                                  # expiry
             k, right, _, n = opt
             if right == 'P' and p < k: cash -= k * n; sh = n
             if right == 'C' and p > k: cash += k * sh; sh = 0
             opt = None
-        if opt is None and i + 5 < len(s):
+        if opt is None and i + 5 < len(s) and (sh > 0 or puts is None or puts.get(d, False)):
             sv, ri = v.iloc[i], rr.iloc[i]
             if sh == 0:
                 k = p * np.exp(-norm.inv_cdf(0.80) * sv * np.sqrt(T) + (ri + sv * sv / 2) * T)
-                n = cash / k; cash += bs(p, k, sv, ri, 'P') * n; opt = (k, 'P', i + 5, n)
+                n = lev * cash / k; cash += bs(p, k, sv, ri, 'P') * n; opt = (k, 'P', i + 5, n)
             elif not down_only or p < s.iloc[i - 1]:
                 k = p * np.exp((ri + sv * sv / 2) * T); cash += bs(p, k, sv, ri, 'C') * sh; opt = (k, 'C', i + 5, sh)
         eq.append(cash + sh * p - (max(opt[0] - p, 0) * opt[3] if opt and opt[1] == 'P' else max(p - opt[0], 0) * sh if opt else 0))
@@ -53,16 +53,31 @@ def st(e):
 
 
 cagr = lambda e: (e.iloc[-1] / e.iloc[0]) ** (365.25 / (e.index[-1] - e.index[0]).days) - 1
-for down_only in (False, True):
-    lo, hi = 0.3, 2.0
-    for _ in range(25):                                          # bisect m on 2020-03..2026 to the real 31.31%
-        m = (lo + hi) / 2; lo, hi = (m, hi) if cagr(sim(m, down_only, '2020-03-02')) < .3131 else (lo, m)
-    print(f"calls {'on down days' if down_only else 'every week'}: calibrated m = {m:.3f}  (cagr / sharpe / max dd)")
-    for lab, a, b in (('2020-03..2026 (calibration)', '2020-03-02', None), ('1999-03..2026 all', '1999-03-10', None),
-                      ('dot-com 2000-03..2002-10', '2000-03-10', '2002-10-09'), ('2000-03..2006-12 (crash + recovery)', '2000-03-10', '2006-12-31'),
-                      ('GFC 2007-10..2009-03', '2007-10-31', '2009-03-09'), ('2007-10..2012-12', '2007-10-31', '2012-12-31'),
-                      ('2003..2019', '2003-01-01', '2019-12-31'), ('2022', '2022-01-01', '2022-12-31')):
-        e = sim(m, down_only, a, b); h = S[a:b]
-        print(f"  {lab:36s} wheel {st(e)}  | QQQ {st(h)}")
-    for mm in (0.8, 1.0):
-        print(f"  m = {mm}: 1999-03..2026 wheel {st(sim(mm, down_only, '1999-03-10'))}")
+if __name__ == '__main__':
+    for down_only in (False, True):
+        lo, hi = 0.3, 2.0
+        for _ in range(25):                                          # bisect m on 2020-03..2026 to the real 31.31%
+            m = (lo + hi) / 2; lo, hi = (m, hi) if cagr(sim(m, down_only, '2020-03-02')) < .3131 else (lo, m)
+        print(f"calls {'on down days' if down_only else 'every week'}: calibrated m = {m:.3f}  (cagr / sharpe / max dd)")
+        for lab, a, b in (('2020-03..2026 (calibration)', '2020-03-02', None), ('1999-03..2026 all', '1999-03-10', None),
+                          ('dot-com 2000-03..2002-10', '2000-03-10', '2002-10-09'), ('2000-03..2006-12 (crash + recovery)', '2000-03-10', '2006-12-31'),
+                          ('GFC 2007-10..2009-03', '2007-10-31', '2009-03-09'), ('2007-10..2012-12', '2007-10-31', '2012-12-31'),
+                          ('2003..2019', '2003-01-01', '2019-12-31'), ('2022', '2022-01-01', '2022-12-31')):
+            e = sim(m, down_only, a, b); h = S[a:b]
+            print(f"  {lab:36s} wheel {st(e)}  | QQQ {st(h)}")
+        for mm in (0.8, 1.0):
+            print(f"  m = {mm}: 1999-03..2026 wheel {st(sim(mm, down_only, '1999-03-10'))}")
+
+    # weekly Heikin Ashi put gate (wheel_ha.py part 3): puts only when the weekly HA is red, levered lev x cash, calibrated m
+    from engine import indicators as ind
+    q = yf.download('QQQ', start='1999-03-10', auto_adjust=True, progress=False).droplevel(1, axis=1)
+    q.index = q.index.tz_localize(None)
+    print(f"\nweekly HA put gate, calls on down days, m = {m:.3f}  (cagr / sharpe / max dd)")
+    for n in (None, 4, 6):
+        g = None if n is None else (ind.weekly_ha(q.Open, q.High, q.Low, q.Close, n) <= 0).reindex(S.index, fill_value=False)
+        for lev in (1.0, 1.5):
+            print(f"  {'no gate' if n is None else f'HA w{n} red'}, lev {lev}:")
+            for lab, a, b in (('1999-03..2026', '1999-03-10', None), ('dot-com 2000-03..2002-10', '2000-03-10', '2002-10-09'),
+                              ('GFC 2007-10..2009-03', '2007-10-31', '2009-03-09'), ('2003..2019', '2003-01-01', '2019-12-31'),
+                              ('2020-03..2026', '2020-03-02', None)):
+                print(f"    {lab:28s} {st(sim(m, True, a, b, g, lev))}")
