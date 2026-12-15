@@ -5242,3 +5242,16 @@ equal-weight portfolios are compounded over 5-day weeks (489 weeks).
   holding it gives 7.3% / 0.45, and always holding the high-volume portfolio gives 9.6% / 0.57.
 - Among large caps the lead-lag is gone. The paper used weekly CRSP data from 1963 to 1996, including small caps.
 Verdict: refuted.
+
+### 2026-12-15: option open-interest changes, index level (`engine/experiments/oi_change.py`)
+Source: [Fodor, Krieger & Doran 2011, JBF "Do option open-interest changes foreshadow future equity returns?"](https://doi.org/10.1016/j.jbankfin.2010.10.008).
+QQQ / SPY options with DTE <= 60, 2020-2026. Expiries make open-interest levels jump, so the signal is the call
+share of open interest, C / (C + P), and its 5-day change. A version using the call share of option volume is run
+for comparison. Columns are [all | <=2022 | 2023+].
+- QQQ open interest: slope t of the next 5-day return on the change is -0.1 | +1.1 | -1.3. Long when the call share
+  rises: Sharpe 0.70 | 0.60 | 0.82, vs buy-and-hold 0.74 | 0.38 | 1.15.
+- SPY open interest: slope t -2.6 | -1.7 | -1.9, the opposite of the paper's sign; the t is inflated by overlapping
+  windows. Long when the share rises: 0.47; long when it falls: 0.34. Buy-and-hold: 0.65.
+- Call share of volume, long when it falls: QQQ 0.66, SPY 0.61. That is contrarian, and both are below buy-and-hold.
+- The sign is inconsistent across ETFs and periods, and no book beats buy-and-hold.
+Verdict: refuted.
