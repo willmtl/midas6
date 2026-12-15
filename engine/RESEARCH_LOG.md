@@ -5589,3 +5589,13 @@ All are within ±0.02 Sharpe of yearly, which is noise. Yearly rebalancing stays
 - 55/30/15: 46.0 / 2.08 / -13.5
 
 Gold leaves Sharpe flat (+0.01 at most) and costs 1.7-3.5 points of CAGR for about 1-1.4 points less DD, even though the 2023+ gold boom flatters it. With the flagship already in the mix, gold adds nothing. Not adopted.
+
+## Wheel + flagship mix, flagship idle cash into the wheel (2026-12-15) — too small
+
+`wheel_flag_cash.py` lets the flagship sleeve's idle cash (1 − exposure, as a share of the sleeve at the previous close) earn the wheel's daily return instead of 0, with yearly rebalancing. The average idle share is 0.06, and it exceeds 0.3 on 12% of days. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20: 43.2 / 2.13 / -12.8 vs with cash in the wheel 43.6 / 2.13 / -12.7
+- 70/30: 48.7 / 2.09 / -14.6 vs 49.3 / 2.10 / -14.3
+- Flagship alone: 82.6 / 1.69 / -28.3 vs 84.5 / 1.71 / -28.3
+
+The gain is +0.4-0.6 CAGR with Sharpe flat. It is not worth moving money between two accounts; parking the idle flagship cash in SGOV is enough.
