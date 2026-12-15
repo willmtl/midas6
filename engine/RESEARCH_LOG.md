@@ -4873,3 +4873,10 @@ code S) $1M+ in the 90 days to formation is swapped for SPY that month. Sold pic
 Monthly basket x L, borrow 6%/yr on L-1. L 1.35: all 104.4% CAGR Sharpe 1.83 DD -28.6% (2016-2020 139.4%, 2021+
 74.5%). L 1.5: all 117.4%, Sharpe 1.81, DD -31.7% (2021+ 82.8%). 100% CAGR over the full history needs only ~1.3x
 leverage; no news signal tested so far beats constant leverage out of sample, so 100% is a leverage choice, not news.
+
+## 2026-12-15 Discretionary (non-10b5-1) insider sales veto on the flagship, refuted
+`insider_sell_veto.py`, second part. Form 4 10b5-1 box exists from 2023-04 (about half of sales flagged). Same rule
+(2+ sellers, $1M+, 90 days) counting only sales without a plan. 2023-04..2024 (in sample): 10 flagged picks, excess
+-0.27% (t -0.06); veto 68.8% vs 70.4% CAGR. 2025+: 12 picks, -4.72% (t -1.08); veto 100.5% vs 105.8% baseline.
+All-sales veto 2025+: flagged excess -6.91% (t -2.23) but sign was + in 2023-24 (+1.34%), and the veto still lowers
+CAGR. Refuted: too few picks, sign unstable.

@@ -1,7 +1,8 @@
 """Insider selling as a flagship veto: a pick where SELLERS+ distinct insiders sold on the open market (Form 4 code S)
 for MINSOLD+ in total in the 90 days up to its formation date (filing date <= formation date) is swapped for SPY for
 that month, as in flagship_8k. Rule fixed before looking; per-pick excess over the month basket by sold / not sold,
-2016-2020 vs 2021+.
+2016-2020 vs 2021+. Then, from 2023-04 (Form 4 10b5-1 box), the same rule counting only discretionary sales (no
+10b5-1 plan): 2023-04..2024 in sample, 2025+ the check.
   deck-stack exec backend -- python -m engine.experiments.insider_sell_veto"""
 import json
 import pandas as pd
@@ -18,12 +19,15 @@ def main():
     p["w"] = p.w / p.groupby("date").w.transform("sum") * p.expo       # weights are relative
     qs = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
     s = pd.concat([quarter(q, "S") for q in qs])
+    s["filed"] = pd.to_datetime(s.filed)                  # empty (future) quarters leave it object
     s = s[(s.value > 0) & s.filed.notna() & s.ticker.isin(set(p.ticker))]
-    def sold(r):
+    print("10b5-1 flag by year:", s.groupby([s.filed.dt.year, s.plan.astype(str)]).size().unstack().to_dict("index"))
+    def sold(r, s=s):
         d = pd.Timestamp(r.date)
         x = s[(s.ticker == r.ticker) & (s.filed <= d) & (s.filed > d - pd.Timedelta(days=90))]
         return x.owner.nunique() >= SELLERS and x.value.sum() >= MINSOLD
     p["bad"] = [sold(r) for r in p.itertuples()]
+    p["disc"] = [sold(r, s[s.plan == False]) for r in p.itertuples()]
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
     for name, x in (("2016-2020", p[p.date < "2021"]), ("2021+", p[p.date >= "2021"])):
         h = x.ex[x.bad]
@@ -36,6 +40,24 @@ def main():
             x = r.set_axis(pd.to_datetime(r.index))[sl]
             st = stats((1 + x).cumprod())
             print(f"{name:8} {per:9} CAGR {st['cagr']:+.1%} Sharpe {x.mean() / x.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")
+
+    per = (("2023-04..2024", slice("2023-04-01", "2024-12-31")), ("2025+", slice("2025-01-01", None)))
+    for col in ("bad", "disc"):
+        report(p, base, spy, col, per)
+
+
+
+def report(p, base, spy, col, periods):
+    x = p[p.date >= periods[0][1].start]
+    for per, sl in periods:
+        y = x[(x.date >= sl.start) & (x.date <= (sl.stop or "9999"))]
+        h = y.ex[y[col]]
+        print(f"{col} {per}: picks {len(y)}, flagged {len(h)}, excess {h.mean():+.2%} (t {h.mean() / (h.std() / max(len(h), 1) ** .5):.2f}) vs rest {y.ex[~y[col]].mean():+.2%}")
+        veto = base + p[p[col]].assign(d=lambda z: z.w * (z.date.map(spy) - z.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
+        for name, r in (("baseline", base), ("veto", veto)):
+            z = r.set_axis(pd.to_datetime(r.index))[sl]
+            st = stats((1 + z).cumprod())
+            print(f"   {name:8} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")
 
 
 if __name__ == "__main__":

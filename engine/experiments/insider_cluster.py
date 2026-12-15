@@ -25,7 +25,7 @@ def quarter(q, code="P"):
         except Exception:
             return pd.DataFrame(columns=["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"])
         rd = lambda n, c: pd.read_csv(z.open(n), sep="\t", usecols=c, dtype=str)
-        s = rd("SUBMISSION.tsv", ["ACCESSION_NUMBER", "FILING_DATE", "ISSUERTRADINGSYMBOL", "DOCUMENT_TYPE"])
+        s = rd("SUBMISSION.tsv", ["ACCESSION_NUMBER", "FILING_DATE", "ISSUERTRADINGSYMBOL", "DOCUMENT_TYPE", "AFF10B5ONE"].__contains__)
         t = rd("NONDERIV_TRANS.tsv", ["ACCESSION_NUMBER", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE", "SHRS_OWND_FOLWNG_TRANS"])
         o = rd("REPORTINGOWNER.tsv", ["ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNER_RELATIONSHIP"]).drop_duplicates("ACCESSION_NUMBER")
         o["officer"] = o.RPTOWNER_RELATIONSHIP.fillna("").str.contains("Officer")
@@ -36,8 +36,9 @@ def quarter(q, code="P"):
         d = d.rename(columns={"ACCESSION_NUMBER": "acc", "FILING_DATE": "filed", "ISSUERTRADINGSYMBOL": "ticker", "RPTOWNERCIK": "owner"})
         d["filed"] = pd.to_datetime(d.filed, format="%d-%b-%Y", errors="coerce")
         d["ticker"] = d.ticker.str.upper().str.strip()
-        return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"]]
-    return data._cached(f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}/{q}", build)
+        d["plan"] = d.get("AFF10B5ONE", pd.Series(index=d.index, dtype=str)).map({"1": True, "true": True, "0": False, "false": False})
+        return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"] + (["plan"] if code == "S" else [])]
+    return data._cached(f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}", build)
 
 
 def events(b, c=CLUSTER):
