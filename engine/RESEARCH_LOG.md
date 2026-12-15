@@ -5490,3 +5490,15 @@ Side finding that matters for going live: the official flagship's real intra-mon
 - Target 0.45, cap 1.5: 77.3 / 1.57 / -35.7
 
 The best variant gains only +0.02 Sharpe for 8-14 points of CAGR, which is no better than simply holding less. Levering up in calm periods (cap 1.5) hurts. The flagship's vol is not predictive enough to time, the same verdict as the vol-managed QQQ test.
+
+## Flagship daily SPY/QQQ crash breaker (2026-12-15) — REFUTED
+
+`flagship_crash_breaker.py` takes the daily flagship book and moves it to cash for the rest of the calendar month once SPY's (or QQQ's) close is X% below its 20-session high. The decision is made at that close and applied from the next session, with a 0.1% cost per exit. Format: CAGR / daily Sharpe / daily max DD, for all | 2016-2020 | 2021+.
+
+- Base: 70.1 / 1.63 / -30.6 | 90.4 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- SPY 5%: 44.3 / 1.44 / -22.8; SPY 8%: 50.2 / 1.48 / -28.6; SPY 10%: 56.2 / 1.58 / -24.0
+- SPY 15%: 62.9 / 1.62 / -26.5 | 71.7 / 2.01 / -19.3 | 56.9 / 1.41 / -26.5
+- QQQ 5%: 39.8 / 1.42 / -26.8; QQQ 8%: 48.9 / 1.54 / -22.8; QQQ 10%: 48.5 / 1.48 / -27.5
+- QQQ 15%: 64.9 / 1.65 / -26.5 | 87.0 / 2.09 / -22.0 | 50.6 / 1.36 / -26.5
+
+Every breaker cuts the March 2020 drawdown, so 2016-2020 Sharpe rises to about 2.0. In 2021+, however, every variant is equal or worse (Sharpe 1.06-1.41 vs 1.41), and overall Sharpe never beats 1.65 vs 1.63. The flagship recovers fast after index sell-offs, so being out costs more than the drawdowns it avoids. This is the same verdict as the monthly equity-curve gate.
