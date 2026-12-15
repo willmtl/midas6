@@ -5645,3 +5645,25 @@ Every variant is below the official 1.92. The 52-week-high effect does not work 
 ## Flagship sector cap (2026-12-15) — no-op
 
 `flagship_sector_cap.py` was meant to cap picks per sector ETF. However, the flagship already holds at most one pick per sector ETF in all 122 months, and every pick in a month has the same weight. So capping at 1-3 per sector returns the official book unchanged (72.6 / 1.92 / -18.6). The "top-sector share" split is just 1 / pick count, which repeats flagship_pick_count: months with 1-2 picks have the highest mean. Nothing to adopt.
+
+## Flagship credit-spread gate (2026-12-15) — REFUTED both ways
+
+`flagship_credit_gate.py` halves flagship exposure at formation according to credit stress. The signals are known at the formation close:
+- Moody's BAA-10y spread (FRED BAA10Y, curl'd because FRED times out from the container; the ICE HY OAS on FRED now has only about 3 years) above its 63-session mean, up over 3 months, or up more than 0.25 over 3 months
+- HYG/IEF price ratio below its 63- or 126-session mean
+
+Monthly frame, official book (exposure × basket_ret). Format: CAGR / monthly Sharpe / max DD.
+
+The flagship does better in stress months, not worse. Mean monthly return when the signal is on vs off:
+
+| Signal | On | Off |
+|---|---|---|
+| BAA up 3m | +8.30% | +3.32% |
+| BAA up > 0.25 | +14.45% | +3.95% |
+| HYG/IEF < 126d mean | +8.08% | +3.18% |
+
+- Official: 72.6 / 1.92 / -18.6
+- Half exposure when stressed: Sharpe 1.79-1.92. The best is "BAA up > 0.25" at 59.8 / 1.92 / -18.6, which only gives up CAGR.
+- Half exposure unless stressed (the mirror): 43.8-56.1 CAGR, Sharpe 1.66-1.80, DD -9.6..-14.3
+
+Neither direction beats the official book on Sharpe. Stress months carry higher returns but also higher volatility, so the flagship is fine left alone through credit cycles. This adds to the list of refuted macro gates on the flagship (equity curve, crash breaker, vol target).
