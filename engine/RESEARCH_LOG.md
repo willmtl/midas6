@@ -5058,3 +5058,12 @@ Liquidity beta = 24-month slope on the shock. Shortcuts: median not cap-weighted
 - ps_liq_beta (high liquidity beta, long): IS spread -0.21..-0.29 (wrong sign), OOS +0.07..+0.20. The sign flips
   between halves.
 - Verdict: refuted in the top-500 universe. The liquidity premium in PS is a small-cap / pre-2000 effect.
+
+## 2026-12-15 O/S ratio, option volume over stock volume (Johnson & So 2012), index-level timing
+Script: engine/experiments/os_ratio.py. QQQ / SPY option volume (DTE <= 60, cached chain_eod 2020-2026) x 100 over
+share volume, as a ratio to its trailing 60-day mean. The cross-section version needs single-stock chains, which are not
+cached (only SPY / QQQ).
+- Slope of the next 5 / 20-day return on O/S, overlap-adjusted t: QQQ -0.2 / -0.2 (halves -0.4..+0.3); SPY -0.8 at 20d.
+  Quintiles are not monotone: QQQ 20d +2.22 +1.83 +1.73 +0.33 +1.77%, so the top quintile is not the worst.
+- Cash in the top O/S quintile: QQQ Sharpe 0.43 vs 0.74 buy-and-hold; SPY 0.64 vs 0.65.
+- Verdict: refuted at the index level.
