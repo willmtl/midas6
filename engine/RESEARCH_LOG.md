@@ -3791,3 +3791,14 @@ Early close of a put (QQQ under its sale price, put cheaper than the premium rec
 vs holding every put to expiry (all / OOS 2024+, CAGR / Sharpe / max DD): roll 31.29 / 1.83 / -9.56 | 29.62 / 1.76 /
 -9.56 (63 rolls, 16 assignments); no roll 26.21 / 1.41 / -17.10 | 19.06 / 1.26 / -11.89 (20 assignments). Keep the roll.
 The earnings-skip chart (qqq_chart.py earn) now draws the running peak and the lowest close since it.
+
+## 2026-12-15: idle stretches of the final wheel (engine/experiments/wheel_idle_stretches.py)
+What weekly options sold back to back in the stretches where the final wheel sells nothing would have added, per share as %
+of QQQ at the stretch start, held to expiry (the call-away or assignment path they would cause is not simulated).
+- Holding shares with no call (681 sessions, 10 stretches of 5+ days): total C0.10 -5.38, C0.20 -25.99, C0.30 -40.99.
+  Calls only paid in the short flat/down stretches (2021-11, 2024-12, 2026-01: +0.2 to +1.3 each) and in two rallies at
+  0.10 delta (2020-03..09 +1.33 while QQQ +58.4; 2025-04..11 +1.72 while QQQ +29.5); they lost in 2023-09..2024-04
+  (QQQ +16.8: C0.10 -2.67) and 2026-03..07 (QQQ +26.4: C0.10 -5.72, C0.20 -5.80).
+- Flat cash during the earnings skip (215 sessions, 23 stretches): 0.20 puts total -8.55, worst 2025-02-20..27 -4.50
+  and 2022-08-18..25 -3.10. The skip is confirmed.
+Verdict: no idle stretch is worth filling as a rule; the only gains are small and not predictable from inside the stretch.
