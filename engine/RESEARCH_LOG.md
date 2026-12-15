@@ -3492,3 +3492,60 @@ OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + 
 15.71 / 1.37, 15.90 / 1.23, 16.45 / 1.20; + up day > 1% at 0.50 / 0.30 / 0.20 16.39 / 1.47 / -9.02 (18.27), 19.75 / 1.53
 (22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
 call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
+
+## 2026-12-14 — Fundamentals quality_gate on flagship ("test it all"): all refuted
+Each arm keeps the better half of candidates on one factor (`KW='{"quality_gate":...}'`). Base flagship +26,994%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+| Gate | Total | Sharpe | Halves | DD |
+|---|---|---|---|---|
+| -sh_g12 (buyback yield) | +20,426% | 1.81 | 1.97 / 1.63 | -23.2% |
+| fcf_margin | +18,421% | 1.80 | 1.99 / 1.60 | -20.2% |
+| fscore (Piotroski 0-9) | +15,924% | 1.77 | 1.97 / 1.56 | -23.5% |
+| net_cash | +16,673% | 1.71 | 1.86 / 1.54 | -26.5% |
+| -asset_g | +14,537% | 1.69 | 1.93 / 1.44 | -20.7% |
+| -accruals | +13,367% | 1.65 | 1.88 / 1.40 | -30.8% |
+| current_ratio | +13,258% | 1.64 | 1.85 / 1.43 | -23.9% |
+| accruals | +12,157% | 1.61 | 1.83 / 1.38 | -20.7% |
+| altman (no RE term) | +10,409% | 1.60 | 1.77 / 1.41 | -32.0% |
+
+Every gate loses in the second half (1.38-1.63 vs 1.86); first-half bumps (fcf 1.99, fscore/buyback 1.97) are noise. Halving the pool hurts more than any quality tilt helps. Untestable: dividend yield, full Altman Z (no retained earnings/dividends), EV/EBITDA (no D&A). Note: KW suffix strips "-", so `x` and `-x` share a trace file.
+
+## 2026-12-14 — Soft fundamentals on flagship: refuted
+Follow-up to the 50% quality_gate test. Base +26,994%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+`qg_cut=0.2` = drop only the worst 20% of sleeve candidates on the factor (no-data names kept); `qsize=x` = half weight when the pick is below the universe median.
+
+| Arm | Total | Sharpe | Halves | DD |
+|---|---|---|---|---|
+| cut 20% F-score | +21,163% | 1.86 | 2.12 / 1.59 | -24.4% |
+| cut 20% buyback (-sh_g12) | +20,697% | 1.82 | 1.98 / 1.65 | -19.9% |
+| cut 20% FCF margin | +17,117% | 1.80 | 2.03 / 1.54 | -22.7% |
+| half-size low FCF margin | +20,463% | 1.87 | 1.95 / 1.78 | -21.4% |
+| half-size low F-score | +17,185% | 1.87 | 1.93 / 1.80 | -14.2% |
+| half-size high share growth | +15,852% | 1.79 | 1.81 / 1.78 | -18.3% |
+
+Cuts still fail the second half (1.54-1.65). Half-sizing is closer but below base in both halves; F-score sizing lowers DD to -14.2% at a large return cost (de-risking, not edge). Tie-break not tested: picks come from ~10 sector rankers with no common score. Fundamentals closed for the flagship.
+
+## 2026-12-15 — Is the flagship curve-fit? Five checks
+Base: +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+1. **Walk-forward over the 90 saved variant traces** (choose on 2016-2020 Sharpe, score 2021-2026): best in-sample variant (rebal 2, IS 2.48) gets OOS 1.34; top-5 by IS get OOS 1.34-1.76. Flagship IS 2.04 (rank 9/90), OOS 1.82 (rank 10). corr(IS, OOS) across variants 0.56; median OOS 1.51. An honest in-sample choice would have landed ~1.3-1.7, not 1.82.
+2. **Deflated Sharpe** (Bailey/López de Prado, monthly, skew 1.28 kurt 5.7): hurdle 0.77 ann at N=90 trials, 0.89 at N=300; DSR prob 1.00. Passes, but only counts trials inside this family.
+3. **Random-pick placebo** (`placebo_seed`: same sleeves, filters, timing, sizing; random eligible name; 56% of picks still coincide, small pools): 5 seeds Sharpe 1.24/1.26/1.39/1.42/1.55 (mean 1.37), CAGR 43-58%, DD -25% to -40%. The ranker adds ~+0.5 Sharpe over random; all 5 seeds below base. Most return comes from sector rotation + filters, which were themselves tuned on this data.
+4. **Costs** (`cost_bps` on turnover): 50 bps Sharpe 1.59, CAGR 56.8%, halves 1.66/1.51, DD -24%; 100 bps Sharpe 1.26, CAGR 41.6%, DD -29.6%.
+5. **Forward ledger**: empty; first book (2026-12-31) freezes after its formation date. No live evidence yet.
+
+Read: real edge likely, headline inflated. Realistic expectation ~Sharpe 1.2-1.5 after costs and selection bias, not 1.92.
+
+## 2026-12-15 — Sit out downturns? Refuted (user: "market is in a downturn, better not to buy")
+Base flagship (pullback half only): +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+| spy200 mode | Total | CAGR | Sharpe | Halves | DD |
+|---|---|---|---|---|---|
+| pullback_half (pullback half + below 200d half) | +10,888% | 58.8% | 1.87 | 1.98 / 1.75 | -18.6% |
+| half (below 200d half) | +13,127% | 61.7% | 1.80 | 1.95 / 1.64 | -21.0% |
+| sma50_cash (SPY < 50d cash) | +5,066% | 47.4% | 1.63 | 1.69 / 1.56 | -16.3% |
+| pullback_cash (pullback half + below 200d cash) | +3,936% | 43.9% | 1.54 | 1.70 / 1.36 | -24.1% |
+| cash (below 200d cash) | +4,759% | 46.5% | 1.48 | 1.68 / 1.26 | -24.8% |
+
+Cash below 200d even deepens DD (-24.8%): worst months come in uptrends, and the rebound months are skipped.
+Regime splits of the base trace (month-end SPY state at formation): below ~200/300/400/500d avg months average +8.1/+7.0/+7.3/+6.9% vs +5.1-5.5% above. Monthly floor pivots: below S2 +7.6% (n=7), above R1 +3.6% (n=48); quarterly: below S2 +29.4% (n=2), S2-S1 +9.2% (n=10), above R1 +3.7% (n=77). Value picks rebound out of selloffs; stay invested.
