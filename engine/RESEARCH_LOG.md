@@ -5544,3 +5544,19 @@ Caveats:
 - The flagship's 2020-03+ window starts right at the March 2020 low, so its standalone DD here (-28.3%) is close to the full-history -30.6%.
 
 No live change without the user's confirmation.
+
+## Wheel + flagship mix, rebalance frequency (2026-12-15)
+
+`wheel_flag_rebal.py` uses the same daily books as wheel_flag_mix_daily. Each sleeve compounds on its own inside a period and is reset to the target weights at period start; no trading cost is charged. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 daily: 41.9 / 2.12 / -12.3 | 47.6 / 2.07 / -12.3 | 38.0 / 2.20 / -12.1
+- 80/20 monthly: 41.3 / 2.08 / -12.6; quarterly: 41.7 / 2.10 / -12.7
+- 80/20 yearly: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 / -12.5 | 38.6 / 2.15 / -12.8
+- 80/20 never: 52.2 / 1.93 / -17.2
+- 70/30 daily: 47.1 / 2.11 / -13.6; monthly: 46.3 / 2.07 / -14.2; quarterly: 46.9 / 2.07 / -14.4
+- 70/30 yearly: 48.7 / 2.09 / -14.6
+- 70/30 never: 58.5 / 1.87 / -19.6
+
+Monthly, quarterly and yearly rebalancing all land within 0.05 Sharpe of daily. Yearly is the best and also the cheapest: letting the flagship run during the year adds 1.3-1.6 points of CAGR. Never rebalancing lets the flagship grow to dominate the account, so Sharpe falls to 1.87-1.93 and DD to -17..-20%.
+
+Live: rebalance the two accounts once a year (or when the flagship drifts far from target).
