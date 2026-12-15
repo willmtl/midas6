@@ -6424,3 +6424,16 @@ Script: `engine/experiments/wheel_held_spread_1545_mtm.py`. The bull put 0.10/0.
 - Plain wheel on the same frame: 31.29 / 1.83 / -9.56.
 
 Verdict: selling at 15:45 adds about +0.3 CAGR and +0.01 Sharpe with the same drawdown. The OOS half gains, the IS half loses a little. The candidate holds with daily marks; it is still not adopted and needs the user's confirmation.
+
+## 2026-12-15: held-shares bull put, early exits
+
+Script: `engine/experiments/wheel_held_spread_exits.py`. The bull put 0.10/0.02 x2 on all held days (fee 0.65, slip 0.25) is tested with path()'s early exits. take50 closes once the short put's mid is half its entry bid, and a new spread can then be sold. stopN closes both legs once QQQ closes N% under the entry close, then sits out until the old expiry.
+
+- Plain wheel: 31.29 / 1.83 / -9.56.
+- Hold to expiry: 36.61 / 1.93 / -8.89, edge +7.55 (IS +10.33, OOS +5.93), 142 spreads.
+- take50: 35.87 / 1.75 / -15.11, edge -8.26 (IS -14.15, OOS -9.89), 362 spreads. Re-selling after the profit take adds risk and almost doubles the drawdown.
+- stop2: 32.62 / 1.80 / -12.39, edge -4.86 (IS -10.70, OOS +3.69).
+- stop3: 34.11 / 1.85 / -11.23, edge -0.94 (IS -4.50, OOS +4.61).
+- stop5: identical to holding to expiry; it never triggered.
+
+Verdict: no early exit helps. Stops sell after the drop and miss the bounce; take50 trades more and raises the drawdown. Hold to expiry stays.
