@@ -6403,3 +6403,14 @@ The current best wheel candidate is the bull put 0.10/0.02 x2 on every day the w
 - The credit is zero or negative on only 1% of spreads at each time.
 
 Conclusion: real intraday quotes give slightly more credit than the closing quote, so the backtest is, if anything, conservative by about 0.4 CAGR at 15:45. The candidate survives the real-quote check. Caveat: the strikes were picked by delta at the close; at 15:45 the same delta can land on a neighbouring strike. Still not adopted; it needs the user's confirmation.
+
+## 2026-12-15: Held-shares bull put, strikes re-picked by delta at 15:30-15:55 (wheel_held_spread_repick.py)
+
+This follows up the fill-time check. There, the close-picked strikes were kept; here, both strikes are picked again by delta on the 5-minute NBBO (0.10 short, 0.02 long, Black-Scholes delta from the mid implied volatility at the 5-minute QQQ spot). The expiry is the same, the spread is held to expiry and settled at intrinsic, with slip 0.25 of each leg's spread. Per-spread P&L is compared with the close-picked spread over the same 142 trades.
+
+- Backtest on closing quotes: 36.61 / 1.93 / -8.89. The close pick makes +$0.423/share per spread on average, worth +4.25% of equity per year.
+- 15:30: n 141, same strikes as the close pick on 21%; P&L +$0.456 vs +$0.424 (diff +$0.032, median +$0.020); equity +4.48%/yr vs +4.22%/yr.
+- 15:45: n 141, same strikes 18%; P&L +$0.452 vs +$0.424 (diff +$0.028, median +$0.023); +4.44%/yr vs +4.22%/yr.
+- 15:55: n 140, same strikes 31%; P&L +$0.431 vs +$0.427 (diff +$0.004); +4.24%/yr vs +4.23%/yr.
+
+Conclusion: re-picking by delta at 15:45 changes the strikes on most days but not the result. The spread earns about 0.2 percentage points a year more than the close-quote backtest. The candidate (bull put 0.10/0.02 x2 on held days) holds up on executable intraday quotes. It is not adopted and needs the user's confirmation.
