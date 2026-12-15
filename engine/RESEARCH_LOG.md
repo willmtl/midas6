@@ -3572,3 +3572,24 @@ Each month-end, $50B+ stocks are ranked by 12-1 momentum (the 252 sessions befor
 - Raw momentum works, but it is a high-beta bet (beta 1.36-1.44) that rides the market and sector parts. Top 5 at 32% CAGR is near the QQQ wheel (31.31%) but with a -55% drawdown against the wheel's roughly -14%. It was +148% (top 10) and +181% (top 5) in 2020.
 - Caveats: survivorship (mega caps that later vanished have no bars and count 0% for the rest of that month); top-N choice is a multiple-testing risk; there are no taxes.
 - Verdict: no new trade. Raw mega-cap momentum is QQQ with more beta and a worse drawdown.
+
+## 2026-12-15 Contrarian lead check: mega caps down 20%+ that report falling revenue (`experiments/mega_contrarian.py`)
+Question: is the earlier lead (16% reach +30% in 60 sessions, against about 7% on any day) only "beaten-down stocks are volatile"? Data: $50B+ stocks, ex-2020.
+
+| group | n | touch30 | stop20 | ret_60 |
+|---|---|---|---|---|
+| any day | 289k | 7.4% | 13.9% | +2.2% |
+| any day down ≥20%, vol matched | 54k | 11.7% | 21.5% | +2.4% |
+| earnings down ≥20%, revenue growing | 896 | 13.7% | 26.0% | +2.1% |
+| **earnings down ≥20%, revenue falling** | 227 (89 tickers) | 16.3% | **13.2%** | +5.8% |
+| earnings down ≥30%, revenue falling | 119 | 23.5% | 16.8% | +7.0% |
+| earnings not down, revenue falling | 583 | 2.7% | 6.3% | +1.8% |
+
+- It is not only volatility. The upside rises with the depth of the drawdown (12.8 → 16.3 → 20.2 → 23.5% for down 15/20/25/30%). The -20% odds fall back to the any-day level (13%), while beaten-down stocks with growing revenue keep high downside (26%). Stop20 against the vol-matched placebo: 13.2% vs 21.5%, about 3.7 standard errors before clustering. Touch30: 16.3% vs 11.7%, only about 1.9 standard errors.
+- Weak spots:
+  - Years are uneven: 2018 0%, 2023 8%, 2024 5% touch30. The signal is mostly 2022 (n 62) and 2025.
+  - The +30% hits are concentrated: 37 hits from 24 tickers (COIN 4, TSLA 4, NVDA 3).
+  - The lead was found among about 20 cuts, so this is partly the same sample that found it.
+- Subsets: the 10 biggest by cap had 8 events (5 hits); the 10 most volatile from the prior year had 27 events, 48% touch30 and +14% ret_60. Both are too small to trust.
+- Book: buy at the reaction-day close, hold 60 sessions, 5 slots × 20%, about 60% invested on average. 2017-11 to 2026-12: CAGR 16%, vol 18%, max DD -19%, Sharpe 0.91, beta 0.50, alpha +10%/yr against SPY (12%, -34%) and QQQ (17%, -36%).
+- Verdict: the first lead to survive a placebo, mainly as lower downside, not a bigger upside. As a standalone book it is below the wheel (31.31%). Untested: whether it adds to the wheel as a sleeve (correlation with the wheel, leverage to fill idle cash), and a true out-of-sample period.
