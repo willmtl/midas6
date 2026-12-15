@@ -6156,3 +6156,7 @@ yearly 40.1 / 2.36 / -9.6 | 34.0 / 2.23; never 45.1 / 2.13 / -13.9 | 40.4 / 1.87
 band 0.03 (15 rebalances) 39.3 / 2.36 / -9.7 | 34.1 / 2.28; 0.05 (6) 39.2 / 2.34 / -9.7; 0.10 (3) 39.9 / 2.36 / -9.4; 0.15 (2) 40.6 / 2.36 / -10.0 | 34.8 / 2.22.
 Every band lands within 0.02 Sharpe and 1 CAGR of yearly; the only difference is that "never" lets the flagship grow and loses Sharpe.
 Verdict: no gain; keep the yearly rebalance (simplest, same result). A 0.10-0.15 band is an equal alternative if a calendar date is inconvenient.
+
+## 2026-12-15 Rebalance trading cost on hedged 80/20 (wheel_flag_band_cost.py)
+
+The hedged 80/20 mix (wheel + IWM h 1.0 hedged flagship) charged c times the traded notional on each rebalance (traded = 2 x |wheel value - 80% of book|), for yearly rebalancing and drift bands 0.03 / 0.10, c = 0 / 0.1% / 0.5% / 1%. Over 2020-03+, yearly (6 rebalances) goes from 40.1 / 2.36 / -9.6 at zero cost to 39.9 / 2.36 / -9.6 at 1%; band 0.03 (15 rebalances) goes from 39.3 / 2.36 to 39.1 / 2.35; band 0.10 (3 rebalances) goes from 39.9 / 2.36 to 39.8 / 2.35. Even a 1% cost takes at most 0.2 CAGR. Rebalance costs are negligible; yearly stays the choice. Flagship internal turnover is not part of this test.
