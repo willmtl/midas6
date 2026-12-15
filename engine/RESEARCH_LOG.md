@@ -5855,3 +5855,14 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 - Mean P&L of the short call is -0.09%/month of notional (ATM) vs -0.79% for the short IWM, so the call keeps CAGR at the unhedged level while cutting the monthly DD from -18.6% to about -14%.
 
 Verdict: a modest lead on this monthly frame. The ATM call hedge beats the short IWM on full-period Sharpe and CAGR, but since 2023 the h 1.0 version is below no hedge (2.00 vs 2.08) and h 0.5 only ties it, so the gain again comes from 2020-22. The call only offsets the premium in a crash, so it is closer to a cheap partial hedge than a real one. Not tested in the daily 80/20 mix (it would need daily option marks), not adopted.
+
+## Flagship hedged with an IWM collar (2026-12-15)
+
+`engine/experiments/flagship_iwm_collar.py`. Same monthly 2020+ frame as the short-call hedge, but the short ATM IWM call (at the bid) is paired with a long IWM put at 0.95 or 0.90 x spot (at the ask), same expiration rule, closed at month end at intrinsic or the far side of the quote. Mean leg P&L per month of notional: short ATM call -0.09%, put 0.95 -0.59%, put 0.90 -0.43%.
+
+- No hedge: 83.5 / 1.98 / -18.6; since 2023 Sharpe 2.08.
+- Short ATM call h 0.5: 83.6 / 2.09 / -14.4 (2023+ 2.08); h 1.0: 83.2 / 2.14 / -14.1 (2023+ 2.00).
+- Collar 0.95 h 0.5: 78.4 / 2.06 / -15.4 (2023+ 1.98); collar 0.90 h 0.5: 79.9 / 2.06 / -15.5 (2023+ 2.03).
+- Collar 0.95 h 1.0: 72.4 / 2.01 / -15.0 (2023+ 1.77); collar 0.90 h 1.0: 75.7 / 2.04 / -14.4 (2023+ 1.89).
+
+Verdict: no edge. The bought put costs 0.4-0.6% a month and does not lower the drawdown beyond what the short call alone already does, so every collar is below the short call on CAGR, Sharpe and DD. Closed.
