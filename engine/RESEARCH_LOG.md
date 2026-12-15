@@ -5298,3 +5298,18 @@ week, [all | <=2021 | 2022+].
 - Before costs, illiquidity does not strengthen the reversal in this large-cap universe, and after 2021 weekly
   reversal is gone.
 Verdict: refuted.
+
+### 2026-12-15: leveraged-ETF volume as sentiment (`engine/experiments/levetf_sentiment.py`)
+Sources: [Cheng & Madhavan 2009, "The dynamics of leveraged and inverse exchange-traded funds"](https://doi.org/10.3905/JOIM.2009.7.4.043),
+plus the trader-lore "SQQQ/TQQQ volume ratio". Bear share = inverse 3x dollar volume / (bull + inverse), using
+SQQQ/TQQQ for QQQ and SPXU/UPRO for SPY. The signal z is its z-score against the trailing 60 days. Data runs
+2017-2026, columns [all | <=2021 | 2022+].
+- QQQ: slope t of the next 5-day return on z is +0.7 | +1.2 | +0.2 (21-day: +0.7). Long 5 days after fear (z > 1):
+  Sharpe 0.44. Long except after greed (z < -1): 0.53. Buy-and-hold: 0.84. Nothing for QQQ.
+- SPY: slope t +4.3 | +3.3 | +2.9 for 5 days and +4.8 for 21 days. These windows overlap, so the true t is roughly
+  half. Long after fear: 9.1% CAGR at Sharpe 0.67, in the market 44% of the time. Long after greed: 0.4% CAGR at
+  0.09. Long except after greed: 11.2% CAGR, Sharpe 0.77 | 0.82 | 0.72, in 56%, vs buy-and-hold 12.1% at 0.71 |
+  0.89 | 0.52.
+- The SPY contrarian effect holds in both halves, but it does not exist on QQQ, which is what the wheel trades.
+  SPY-based gates on the QQQ wheel have failed before.
+Verdict: refuted for the wheel. The SPY-only contrarian read (UPRO/SPXU) is a weak lead and is not tradable here.
