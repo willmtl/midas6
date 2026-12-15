@@ -4862,3 +4862,9 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
 the trade; one event per ticker per 90 days; K=10 book, 0.25% per side. 12 cells (R 0.2/0.5/0.8 x all/small x hold
 21/63) ranked on 2017-2020 Sharpe. IS-best (R 0.2, all, 63d): 18% CAGR Sharpe 0.74 in sample, 2021+ 2% CAGR Sharpe
 0.22 DD -66%. No cell beats SPY 2021+ (11.3%, 0.72); best OOS Sharpe 0.33. Refuted.
+
+## 2026-12-15 Insider selling veto on the flagship, refuted
+`engine/experiments/insider_sell_veto.py`. Rule fixed before looking: a pick with 2+ distinct insiders selling (Form 4
+code S) $1M+ in the 90 days to formation is swapped for SPY that month. Sold picks: 2016-2020 excess +0.50% (t 0.27,
+55 picks), 2021+ -1.58% (t -1.24, 87 picks); sign flips. Veto CAGR 67.3% vs 75.7% baseline (82.4 vs 98.3 in
+2016-2020, 52.1 vs 55.7 in 2021+), Sharpe 1.74 vs 1.87. Refuted. 10b5-1 flag only exists 2023+, not tested.
