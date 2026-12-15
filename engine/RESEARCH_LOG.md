@@ -3541,3 +3541,22 @@ the events' vol mix (high-vol names run +30% far more often, so raw rates mislea
 All random days: 27.1 / 17.9. 3mo same shape (+40%: 1st 0.87, 5th+ 1.25 lift, 8.9% vs exp 7.1%). Repeated fades from
 overbought (4th/5th+) give ~1.2x the vol-matched odds of a +40% run; 1st cross 0.9x. Still only 1 in 5 hits +40% in
 6mo, and mean 3mo return vs market was only +1.2-1.5pp over random days, so no stand-alone trade; maybe a tilt.
+
+### 2026-12-14: RSI 70 cross count + a dip within a week (`backend/rsi70_cross_dd.py`)
+
+After the Nth RSI(14) cross below 70, buy the first close within 5 sessions that is >= 10/15/20% under the 63d high.
+exp = first-time dips of the same depth on any day (no RSI rule), same 63d-vol bin, weighted to the events' vol mix.
+P(best close within 6mo >= +40%), actual / exp / lift:
+
+| cross | DD 10% | DD 15% | DD 20% |
+|---|---|---|---|
+| 1st | 32.9 / 34.7 / 0.95 | 37.6 / 39.3 / 0.96 | 40.6 / 40.9 / 0.99 |
+| 2nd | 34.9 / 34.1 / 1.02 | 37.3 / 39.3 / 0.95 | 39.1 / 41.0 / 0.96 |
+| 3rd | 35.1 / 33.6 / 1.04 | 37.2 / 38.5 / 0.97 | 40.1 / 41.0 / 0.98 |
+| 4th | 37.3 / 33.3 / 1.12 | 43.4 / 38.7 / 1.12 | 40.5 / 40.8 / 0.99 |
+| 5th+ | 36.6 / 32.7 / 1.12 | 41.1 / 37.6 / 1.09 | 41.0 / 40.3 / 1.02 |
+
+Plain dips, all vols: 21.7 / 25.5 / 29.0. 3mo +40% lift for 4th/5th+ at DD 10%: 1.26 / 1.24 (25% vs 20%); n 350-1,800
+per 4th/5th+ cell. The raw 35-43% odds come from the names being high-vol (a same-vol plain dip does as well); adding
+the dip does not raise the cross-count lift (1.1-1.25x, same as without it) and at DD 20% it is gone. No edge over a
+vol-matched dip buy.
