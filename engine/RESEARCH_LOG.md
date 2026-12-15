@@ -6121,3 +6121,13 @@ h 1.0: short 68.5 / 1.96 / -16.7; put 1.00 71.5 / 1.99 / -19.2; 0.95 73.2 / 1.91
 h 1.5: short 59.1 / 1.65 / -20.9; put 1.00 65.0 / 1.87 / -22.7; 0.95 67.9 / 1.84 / -23.0; 0.90 72.6 / 1.86 / -23.4.
 Puts do not lower the flagship drawdown at all (OTM puts make it deeper): its bad months are stock-specific or slow, not IWM crashes, so the puts just bleed premium. The short-IWM hedge is the only one that cuts DD.
 Verdict: refuted; keep the short IWM hedge.
+
+## 2026-12-15: flagship hedged with IWM put spreads (flagship_iwm_putspread.py)
+
+Monthly frame 2020+, flagship alone, buy put m1 at ask / sell put m2 at bid, nearest expiry on or after month end. Spread P&L per month: 1.00/0.90 -0.25%, 0.95/0.85 -0.40%, 1.00/0.80 -0.52% of notional.
+CAGR / monthly Sharpe / monthly DD | 2023+: no hedge 83.5 / 1.98 / -18.6 | 81.4 / 2.08.
+h 0.5: short IWM 76.7 / 2.08 / -14.0 | 69.8 / 1.97; spread 1.00/0.90 81.1 / 2.05 / -16.5 | 78.4 / 2.09; 0.95/0.85 79.9 / 1.97 / -19.1; 1.00/0.80 78.8 / 2.03 / -17.7.
+h 1.0: short 68.5 / 1.96 / -16.7 | 57.8 / 1.68; spread 1.00/0.90 78.3 / 2.08 / -16.4 | 75.2 / 2.06; 0.95/0.85 76.2 / 1.95 / -19.6; 1.00/0.80 73.6 / 2.01 / -18.4.
+h 1.5: short 59.1 / 1.65 / -20.9; spread 1.00/0.90 75.2 / 2.06 / -17.9 | 71.9 / 2.00.
+The ATM/0.90 spread is the cheapest put structure and the only one near short IWM: at h 1.0 it matches short h 0.5 on Sharpe (2.08) with +1.6 CAGR but a deeper DD (-16.4 vs -14.0); 2023+ it keeps the unhedged Sharpe (2.06 vs 2.08) where short IWM drops to 1.68-1.97.
+Gain over no hedge is small (+0.10 Sharpe, DD -18.6 to -16.4). Lead only: needs the daily 80/20 mix test against the IWM h 1.0 short (2.36) before it means anything.
