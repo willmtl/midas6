@@ -5120,3 +5120,11 @@ Script: engine/experiments/market_turnover.py. Turnover proxy = log(21-day mean 
 - The paper predicts high turnover, then low returns. Here the slope is positive. QQQ next 3 months t +3.0 on SPY volume. The cross-section median t is +1.5..+2.2 up to 2021 and about 0 from 2022. High-volume months are selloffs, and the market recovered from them (2018 Q4, 2020, 2022 lows). Volume measured against its own history is a fear gauge, not the sentiment measure Baker & Stein had in mind.
 - The paper's book (QQQ in cash the month after turnover above its trailing 80th percentile, 21% of months): CAGR 14.0% / Sharpe 0.88 vs buy-and-hold 18.2% / 0.93. From 2022: 0.53 vs 0.64.
 - The reverse use (more QQQ after high volume) is the same bounce the wheel already earns by selling puts into selloffs; see the CGW entry. No edge.
+
+## 2026-12-15: Dormeier VPCI and VWMA crossovers ("Investing with Volume Analysis", 2011), refuted
+
+Script: engine/experiments/vpci.py, SPY/QQQ daily 2017-2026, long or cash, 1 bp per unit traded.
+- The VPCI filter (volume confirms the trend) on SMA crossovers hurts everywhere. QQQ SMA 5/20: Sharpe 0.88 alone vs 0.35 with VPCI > 0. SMA 10/50: 0.70 vs 0.32. SMA 50/200: 0.79 vs 0.23. SPY is the same. Dormeier claims the opposite.
+- VWMA > SMA alone (volume-weighted price above plain price): Sharpe 0.36-0.41, negative up to 2021, about +1.0 from 2022 (QQQ). The sign flips between halves, and it is long only about a third of the time.
+- "SMA 50/200 or VPCI > 0" on QQQ: Sharpe 0.85 vs 0.79 for SMA 50/200, and 0.85 vs 0.84 for buy-and-hold, with DD -28.6 vs -35.6. That is the same DD-only control the trend rules already gave; see the trend-indicator entries.
+- Why: on the index, VWMA above SMA means the high-volume days were up days, and CGW 1993 (entry above) says those reverse. Volume-confirmed trend is the wrong sign at daily horizons. No edge.
