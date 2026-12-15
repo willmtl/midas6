@@ -5002,3 +5002,6 @@ of any item's IS-best cell (hindsight pick): 3.03 short small 63d +17% CAGR Shar
 `flagship_8k` (new block): veto items = 8-K items in the picks' prior 30 days with 10+ hits and pick excess t < -1.5
 on 2016-2020. IS t-stats: 1.01 -0.73, 2.02 +1.29, 5.02 +1.55, 5.07 -0.57, 7.01 +0.37, 8.01 +0.96, 9.01 +1.82. No item
 qualifies, so no veto to check. Refuted (no in-sample signal).
+Tilt variant: items with IS t > +1.5 (5.02 officer change, 9.01 exhibits) get 2x weight, month exposure unchanged.
+2016-2020 113.6% vs 98.3% (Sharpe 2.07 vs 2.03); 2021+ 56.8% vs 55.7%, Sharpe 1.74 both, DD -22.8% vs -21.0%;
+1.5x 2021+ 84.6% vs 82.8%. 152/373 picks tilted. Same Sharpe, deeper DD: concentration, not news. Refuted.
