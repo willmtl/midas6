@@ -5476,3 +5476,17 @@ Still about +0.1 Sharpe in both halves. Next: daily intra-month DD.
 At daily resolution the add-on's Sharpe gain disappears: 1.62 vs 1.63 overall, worse in 2016-2020 and only +0.06 in 2021+. The daily max DD gets deeper (-37.3% vs -30.6%). The +0.12 monthly Sharpe came from month-end sampling hiding the intra-month dip that the add-on doubles into. This is effectively leverage bought at the worst moment, so it is not adopted.
 
 Side finding that matters for going live: the official flagship's real intra-month max DD is about -30.6% (2016-2020), not the -18.6% month-end figure, and its daily Sharpe is about 1.63, not 1.92. Monthly numbers understate the flagship's path risk.
+
+## Flagship daily vol target (2026-12-15) — REFUTED
+
+`flagship_voltarget_daily.py` takes the daily flagship book (flagship_dip_daily frame, no add), whose realised vol is 0.37. It scales exposure each day by target / trailing 20-session realised vol, using the value known at yesterday's close. Costs: 5%/yr borrow above 1x and 0.1% per unit of exposure change. Format: CAGR / daily Sharpe / daily max DD, for all | 2016-2020 | 2021+.
+
+- Base: 70.1 / 1.63 / -30.6 | 90.4 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- Target 0.25, cap 1.0: 45.1 / 1.58 / -23.7
+- Target 0.25, cap 1.5: 47.8 / 1.48 / -27.5
+- Target 0.35, cap 1.0: 56.0 / 1.64 / -24.2 | 67.0 / 1.93 / -24.2 | 48.5 / 1.45 / -24.0
+- Target 0.35, cap 1.5: 64.5 / 1.53 / -33.9
+- Target 0.45, cap 1.0: 61.7 / 1.65 / -27.2 | 75.6 / 1.98 / -27.2 | 52.4 / 1.44 / -24.1
+- Target 0.45, cap 1.5: 77.3 / 1.57 / -35.7
+
+The best variant gains only +0.02 Sharpe for 8-14 points of CAGR, which is no better than simply holding less. Levering up in calm periods (cap 1.5) hurts. The flagship's vol is not predictive enough to time, the same verdict as the vol-managed QQQ test.
