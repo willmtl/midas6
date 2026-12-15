@@ -6365,3 +6365,16 @@ The backend's candle loader (`seq_fundamental_study.load_candles`) cannot be rea
   - Adjusted, all: 3.4% (n 46) vs 3.5% (n 488), t -0.11. Adjusted, 2023+: 4.2% vs 2.7%, t 0.45.
 
 Conclusion: the rebuild reproduces the conviction flag almost exactly, and the flag does not predict excess return in any period (|t| < 0.5). This closes the A/D conviction thread. The 4x weight stays only because removing it barely changes the mix (37.3 to 36.8 CAGR, Sharpe unchanged).
+
+## 2026-12-15: Flagship picks without price bars (flagship_nobars.py)
+
+The earlier "about 90 picks missing" was wrong. Only 39 of the 625 picks (6.2%) have no bars in the engine cache: 16 of 270 tickers. They are 12 TSX names (CCO, CS, EFR, ERO, FM, HBM, IVN, LSPD, LUN, MDA, NXE, WFG) and 4 renamed or delisted `_old` tickers (AD, ETH, LMNX, XONE). The rest of the gap in the A/D tests (534 to 543 picks used) came from the history-length requirement, not from missing bars.
+
+- Missing share by year ranges from 3% to 13%, with no trend.
+- Picks with bars: n 586, conviction share 0.08, mean excess 3.4%/month, median 0.8%, median daily volume $32.3M, median cap $2.03B, weight share 0.94.
+- Picks without bars: n 39, conviction share 0.05, mean excess 2.6%/month, median 0.9%, median daily volume $10.8M, median cap $1.90B, weight share 0.06.
+- Difference in mean excess: t -0.28.
+
+The empty `backend/seq_fundamental_study.py` has been empty since the baseline commit (2026-08-10); 90 backend `.py` files are empty. It was not wiped by recent work.
+
+Conclusion: dropping these picks does not bias the A/D tests (same returns). The one exposure is cost: the 0.38% half-spread estimate excluded them, and they are a third as liquid and mostly TSX names. At a 6% weight share, even a doubled spread on them adds about 0.02% per trade to the book average, which is negligible.
