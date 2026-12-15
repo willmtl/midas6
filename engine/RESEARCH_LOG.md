@@ -3503,3 +3503,18 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### 2026-12-15: Fed-official hawkish / dovish headlines and QQQ (`engine/experiments/fed_speak.py`)
+Trigger: Musalem 2026-12-14 05:35 ET "a few more rate increases" (CNBC). That headline is not in the Polygon feed; QQQ
+that day -1.37% close-to-close (open 641.58, close 631.80), after -3.23% / +1.26% on 12-10 / 12-11, so the move sits
+in an AI-capex + hike-fear week, not on one speech. Data: every Polygon news headline 2021-06..2026-12 (~6k/week),
+kept when it names a Fed official + "Fed"/FOMC + a hawk word (hike, tighten, higher for longer, more work...) or dove
+word (cut, pause, patient...), one event per official/day; 269 events, 61 with a named official (rest are generic "the
+Fed's rate hike" commentary). Event day = first close after publication.
+- Event day QQQ return, hawk minus all days: -0.01pp (t -0.06). Named hawk and dove groups: no sign difference.
+- Intraday, publication to +60 min / to close (in-session only): hawk +0.17% to close (n 72, t 1.6), named hawk +0.22%
+  (n 13); dove +0.15%. No sell-off after hawkish headlines.
+- +5d after hawk: +0.62pp over base (t 2.2), but overlapping windows, 2022-23 bear-rally clustering, and headline regex
+  mislabels ("no rush to cut" = dove bucket), so not a signal.
+Fed speakers' headlines carry no tradable QQQ effect; the market reacts to CPI/FOMC/data, speakers mostly repeat the
+dots. No wheel change.
