@@ -1,5 +1,5 @@
-"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+"""Hedged 80/20 (IWM h 1.0) rebalanced when the wheel weight drifts more than a band from 0.80 (checked at each close) vs yearly / never.
+Frame as wheel_flag_delta."""
 import json
 import pandas as pd
 from engine import data
@@ -80,24 +80,32 @@ for name, d, a in (("no add", 0, 0),):
         v = k * a + (1 - k) * b
         prev = v.groupby(g).shift(1).fillna(1)
         return v / prev - 1
-    def band(k, b):
-        a, f, out, n = k, 1 - k, [], 0
+    books = {"wheel only": rw, "80/20 unhedged": mix(0.8, rw.index.to_period("Y-DEC")), "wheel x1.2": 1.2 * rw - 0.2 * 0.05 / 252}
+    rf0 = rf.copy()
+    ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
+    ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
+    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    rf00 = rf0 - ex * (ir0 + 0.005 / 252)
+    books = {}
+    rw = rw.reindex(ir0.index).fillna(0)
+    rf = rf00.reindex(ir0.index).fillna(0)
+    books["hedged 80/20 yearly"] = mix(0.8, rw.index.to_period("Y-DEC"))
+    books["hedged 80/20 never"] = mix(0.8, pd.Series(0, rw.index))
+    for band in (0.03, 0.05, 0.10, 0.15):
+        a, b, out, n = 0.8, 0.2, [], 0
         for x, y in zip(rw.values, rf.values):
-            v0 = a + f
-            a, f = a * (1 + x), f * (1 + y)
-            out.append((a + f) / v0 - 1)
-            if abs(f / (a + f) - (1 - k)) > b:
-                a, f, n = k * (a + f), (1 - k) * (a + f), n + 1
-        return pd.Series(out, rw.index), n
-    books = {"wheel only": (rw, 0), "80/20 yearly": (mix(0.8, rw.index.to_period("Y-DEC")), 6),
-             "80/20 monthly": (mix(0.8, rw.index.to_period("M")), 81), "80/20 never": (mix(0.8, pd.Series(0, rw.index)), 0)}
-    for b in (0.03, 0.05, 0.10, 0.15):
-        books[f"80/20 band {int(b * 100)}pt"] = band(0.8, b)
-    for nm, (r, n) in books.items():
+            v0 = a + b
+            a, b = a * (1 + x), b * (1 + y)
+            out.append((a + b) / v0 - 1)
+            if abs(a / (a + b) - 0.8) > band:
+                a, b, n = 0.8 * (a + b), 0.2 * (a + b), n + 1
+        books[f"hedged 80/20 band {band} ({n} rebal)"] = pd.Series(out, rw.index)
+    for nm, r in books.items():
         e = (1 + r).cumprod()
-        o = []
+        out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
-            o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
-        print(f"  {nm:20s} {' | '.join(o)}  rebal {n}", flush=True)
-print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; yearly/monthly rebal counts approximate")
+            x = e[sl]
+            st = stats(x)
+            out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
+        print(f"  {nm:40s} {' | '.join(out)}", flush=True)
+print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd")

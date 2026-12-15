@@ -6148,3 +6148,11 @@ Relative bid/ask spread of the ATM put: median 0.34 of mid, p75 0.95 (VFF 2.00, 
 Ask price median 10.3% of spot for about one month (GHRS 34%, BLDP 25%).
 Buying 10% of spot per month in puts, a third of it lost to the spread, eats most of the flagship monthly edge before any payoff.
 Verdict: infeasible, not backtested further. Flagship hedging stays the short IWM h 1.0.
+
+## 2026-12-15: drift-band rebalancing of the hedged 80/20 (wheel_flag_band.py)
+
+Rebalance to 80/20 only when the wheel weight drifts more than a band from 0.80 (checked at each close). 2020-03+ CAGR / Sharpe / DD | 2023+:
+yearly 40.1 / 2.36 / -9.6 | 34.0 / 2.23; never 45.1 / 2.13 / -13.9 | 40.4 / 1.87 (flagship drifts to a large weight);
+band 0.03 (15 rebalances) 39.3 / 2.36 / -9.7 | 34.1 / 2.28; 0.05 (6) 39.2 / 2.34 / -9.7; 0.10 (3) 39.9 / 2.36 / -9.4; 0.15 (2) 40.6 / 2.36 / -10.0 | 34.8 / 2.22.
+Every band lands within 0.02 Sharpe and 1 CAGR of yearly; the only difference is that "never" lets the flagship grow and loses Sharpe.
+Verdict: no gain; keep the yearly rebalance (simplest, same result). A 0.10-0.15 band is an equal alternative if a calendar date is inconvenient.
