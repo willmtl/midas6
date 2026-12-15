@@ -6437,3 +6437,20 @@ Script: `engine/experiments/wheel_held_spread_exits.py`. The bull put 0.10/0.02 
 - stop5: identical to holding to expiry; it never triggered.
 
 Verdict: no early exit helps. Stops sell after the drop and miss the bounce; take50 trades more and raises the drawdown. Hold to expiry stays.
+
+## 2026-12-15: held-shares bull put, target DTE
+
+Script: `engine/experiments/wheel_held_spread_dte.py`. The bull put 0.10/0.02 x2 on all held days (fee 0.65, slip 0.25) is run with the target DTE varied from 3 to 14. Plain wheel: 31.29 / 1.83 / -9.56.
+
+| DTE | CAGR / Sharpe / DD | edge | IS | OOS | spreads |
+|---|---|---|---|---|---|
+| 3 | 36.00 / 1.91 / -13.75 | -4.45 | +7.36 | -5.16 | 227 |
+| 7 | 36.61 / 1.93 / -8.89 | +7.55 | +10.33 | +5.93 | 142 |
+| 8 | 37.14 / 1.99 / -10.94 | +2.70 | +10.38 | +2.30 | 119 |
+| 9 | 36.53 / 1.93 / -11.23 | +1.49 | +10.32 | +0.43 | 110 |
+| 10 | 37.51 / 1.98 / -8.49 | +9.70 | +10.20 | +8.81 | 102 |
+| 11 | 34.84 / 1.79 / -13.97 | -6.19 | -7.03 | -6.60 | 89 |
+| 12 | 36.03 / 1.88 / -13.97 | -4.99 | +10.32 | -6.10 | 89 |
+| 14 | 35.35 / 1.84 / -12.51 | -2.41 | -8.50 | +7.32 | 80 |
+
+Verdict: CAGR is flat at 35-37.5 across DTEs. The edge swings with which single loss lands in the drawdown, so it is noise. DTE 10 is an island: 9 and 11 are far worse. Keep 7 DTE, matching the wheel's puts.
