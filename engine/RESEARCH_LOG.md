@@ -3503,3 +3503,70 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+## 2026-12-15 — Reddit strategies round 1 (daily bars, intraday ORB, top market cap, r/LETFs)
+
+Reddit itself is blocked here; posts were pulled through pullpush.io / arctic-shift. Judged against the live final wheel
+31.31% CAGR / Sharpe 1.83 / DD -9.56%.
+
+**IBS mean reversion** (`experiments/reddit_daily.py`, r/Daytrading 1rktyiu "70% win rate": close below the 10-day high
+minus 2.5 x average range and IBS < 0.3, exit above yesterday's high; plus plain IBS < 0.2 for one day), SPY QQQ IWM DIA
+from 2010. Sharpe at or below buy-hold at the same exposure in most halves and not stable: QQQ IBS<0.2 1.20 vs 1.14
+before 2021 but 0.61 vs 0.64 after; SPY Reddit rule 0.18 before 2021, 0.86 after; IWM -5.9% CAGR before 2021. Refuted.
+
+**EMA200 break swing** (same file, 1l7m5x2), 60 large caps: forward excess -0.36% at 10 days (t -1.8), -0.30% at 20 days.
+Refuted.
+
+**5-minute opening-range breakout** (`experiments/orb.py`, 1o2o1f4 / Zarattini-Aziz): QQQ at 1 bp a side -2.7% CAGR
+(Sharpe 0.05); SPY negative. Cost-free QQQ Sharpe 0.63, correlation 0 with QQQ; at 0.25 bp 10.7% CAGR, Sharpe 0.48,
+DD -42% (0.60 before 2021, 0.40 after). A real gross edge on QQQ that costs eat; below buy-hold net. Lead only.
+
+**Hold the #1 market-cap stock** (`experiments/top_mcap.py`, r/wallstreetbets 1f5l4c6), 8 mega caps, Polygon shares
+(constant before ~2022, so 2021+ only is trusted): confirm 1 day 2.7% CAGR / Sharpe 0.24, confirm 5 days 5.4% / 0.33,
+vs QQQ 12.8% / 0.64 and equal-weight mega caps 25.7% / 0.92 (2021+). Refuted.
+
+**r/LETFs favourites** (`experiments/letf_reddit.py`, from 2017-10, no dividends):
+
+| strategy | all CAGR / Sharpe / DD | <2021 | 2021+ |
+|---|---|---|---|
+| QQQ > SMA200 -> TQQQ else BIL | 31.5 / 0.79 / -54.9 | 46.4 / 0.96 | 25.1 / 0.71 / -54.2 |
+| QQQ > SMA200 -> QLD else BIL | 24.7 / 0.81 / -40.3 | 33.8 / 0.96 | 20.6 / 0.74 |
+| Vote-K=2 QLD/ZROZ (1t7q8or) | 20.7 / 0.66 / -58.5 | 32.0 / 0.83 | 15.5 / 0.56 |
+| HFEA 55/45 UPRO/TMF | 7.8 / 0.39 / -71.4 | 35.8 / 1.12 | -4.5 / 0.04 |
+| 9Sig (simplified) | 28.3 / 0.77 / -66.1 | 54.5 / 1.19 | 16.5 / 0.56 |
+| QQQ buy-hold | 17.2 / 0.79 / -35.6 | 26.3 / 1.05 | 12.8 / 0.64 |
+
+The SMA200 rule keeps TQQQ's CAGR with a smaller drawdown than holding it, but at Sharpe 0.8 and DD -55% it is far
+behind the wheel (1.83 / -9.6%). The 426-config "Vote-K=2" winner is below plain SMA200 QLD: data-mined. HFEA broke in
+2022. Refuted as replacements.
+
+## 2026-12-15 — Reddit mass test: 90 rule configs x 99 tickers = 12,375 strategies (`experiments/reddit_mass.py`)
+
+The rules Reddit's stock and futures traders post most: close > SMA, SMA / EMA / MACD crosses, Donchian, Supertrend,
+ADX+DI, Keltner and Bollinger breakouts, TSMOM, near 52-week high, RSI / Connors RSI2 / stochastic / Williams %R / CCI
+dips, IBS, down streaks, n-day lows, SMA dips, big down / up days, capitulation volume, inside-day and prior-high
+breaks, each with a parameter grid. Trend rules also long/short. 40 ETFs (indices, sectors, countries, and the
+futures proxies GLD SLV USO UNG DBA DBC CPER TLT IEF SHY UUP FXE FXY) and 60 large caps. Polygon has no futures and
+daily bars start 2016-12, so in-sample = 2017-2021, out-of-sample = 2022+. Signal at the close, next close-to-close,
+1 bp per unit traded, cash earns 0. Score = Sharpe minus the same ticker's buy-hold Sharpe.
+
+- Share beating buy-hold Sharpe: 18% in-sample, 36% out-of-sample. Rank correlation IS vs OOS excess +0.19.
+- Top 20 / 100 / 500 by in-sample excess: OOS excess -0.20 / -0.18 / -0.22, OOS CAGR -7.6% / -1.7% / -0.5%.
+  100 random picks: -0.18 (95% band -0.28..-0.09). **Picking on the past is no better than picking at random.**
+  The in-sample top is mostly COIN (listed 2021, a few months of in-sample) and EWZ: noise.
+- No family is positive in both halves on its median. Long/short trend versions are the worst everywhere
+  (median OOS excess -0.3 to -0.7).
+- Equal-weight books of one rule over a whole group (125 configs per group): the only books that hold up OOS are the
+  short-term dip buys. ETF group buy-hold OOS Sharpe 0.49 / 4.9% CAGR / DD -16%: IBS < 0.1 0.76, IBS < 0.2 0.77,
+  Williams %R(2) 0.90, but only 2-5% CAGR (in the market 10-30% of days). Stock group buy-hold OOS 0.74 / 14.2% /
+  DD -32%: IBS < 0.2 0.91 / 8% / DD -9%. Better Sharpe, much lower CAGR; at 2x it is ~16% CAGR at DD ~-18%, still
+  far below the wheel (31.3% / -9.6%). Lead only: short-term reversal on a basket, not on a single name.
+
+## 2026-12-15 — Reddit "copy the crowd" ETFs, total return (`experiments/reddit_etfs.py`)
+
+CAGR / Sharpe / DD over each ETF's life (2017+), dividends reinvested, vs SPY / QQQ on the same window:
+NANC (Democrat congress trades) 16.7 / 0.98 / -21 vs SPY 15.8 / 1.04, QQQ 21.0 / 1.02; KRUZ (Republican) 10.9 / 0.85;
+BUZZ (social-media sentiment) 3.0 / 0.26 / -57 vs QQQ 14.1 / 0.69; GURU (hedge fund 13F) 10.9 / 0.61; FFTY (IBD 50 /
+CANSLIM) 2.4 / 0.23 / -59; SPMO 17.6 / 0.88 and MTUM 14.1 / 0.70 vs QQQ 19.0 / 0.87; AVUV 13.3 / 0.59 / -49 (from 2019-09, QQQ 18.9 / 0.82); SCHD 12.5 / 0.78;
+ARKK 13.9 / 0.52 / -81; SMH 29.0 / 0.91 / -45 (a sector bet picked with hindsight). None beats QQQ: SPMO ties on Sharpe (0.88 vs 0.87) with lower CAGR;
+the crowd-following ones (BUZZ, FFTY) are the worst. Refuted.
