@@ -3785,3 +3785,9 @@ Verdict: refuted. The best (0.40 for 5 sessions) adds 1.4 CAGR points for 3.6 mo
 leverage on the final wheel gives 40.35 / 1.79 / -13.71. Catching 2024's rally costs more in the years it reverses.
 The July 2024 peak give-back (assigned 452 on 05-31, held with no call through the rally, 459 call sold 07-25 after the
 drop, called away 08-01) is the same trade-off: calls in uptrends (call tiers, EMA20/30) all lost.
+
+## 2026-12-15: roll check on the final wheel
+Early close of a put (QQQ under its sale price, put cheaper than the premium received: buy back, sell a new lower put)
+vs holding every put to expiry (all / OOS 2024+, CAGR / Sharpe / max DD): roll 31.29 / 1.83 / -9.56 | 29.62 / 1.76 /
+-9.56 (63 rolls, 16 assignments); no roll 26.21 / 1.41 / -17.10 | 19.06 / 1.26 / -11.89 (20 assignments). Keep the roll.
+The earnings-skip chart (qqq_chart.py earn) now draws the running peak and the lowest close since it.
