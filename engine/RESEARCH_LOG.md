@@ -5375,3 +5375,17 @@ CAGR / monthly Sharpe / max DD: no stop 70.7 / 1.87 / -19.9 | 1.97 | 1.78. Fixed
 1.67; fixed 25% 67.7 / 1.77 / -19.9; trail 25% 65.9 / 1.72. Every stop lowers Sharpe in both halves and none lowers
 max DD: stopped picks rebound within the month. Refuted; hold to the next formation. Close-only fills (gaps through the
 stop would be worse).
+
+## 2026-12-15: Flagship intra-month take-profit per pick (engine/experiments/flagship_takeprofit.py) - CANDIDATE
+
+Exit a pick at the first close at or above +s from the entry close, cash until the next formation, proceeds not
+reinvested; TP_LEV levers the take-profit books with 5%/yr borrow. [all | 2016-2020 | 2021+] CAGR / monthly Sharpe /
+max DD (monthly). Base 70.7 / 1.87 / -19.9 | 89.2 / 1.97 / -9.2 | 56.1 / 1.78 / -19.9.
+Unlevered: tp 8% 42.8 / 1.95 / -14.5; tp 10% 50.6 / 2.11 / -12.5 (2.46 | 1.83); tp 12% 56.1 / 2.11 / -12.0 (2.43 |
+1.85); tp 15% 57.8 / 2.08 / -12.3 (2.42 | 1.82); tp 20% 61.2 / 2.01 / -12.6 (2.25 | 1.82); tp 25% 63.2 / 1.89 / -18.6;
+tp 40% 76.0 / 1.83; tp 60% 70.1 / 1.89. At 1.5x: tp 10% 77.0 / 2.03 / -18.9; tp 12% 86.2 / 2.03 / -18.2 (2021+ 67.8 /
+1.78 / -18.2); tp 15% 89.1 / 2.01 / -19.6; tp 20% 94.5 / 1.95 / -20.0. At 1.3x: tp 12% 73.8 / 2.06 / -15.7.
+A plateau from 10% to 20%: capping in-month spikes cuts DD from -19.9 to about -12 and lifts Sharpe 1.87 to 2.0-2.1,
+so 1.5x leverage gives about +15 CAGR at equal DD. But the gain is mostly 2016-2020; 2021+ Sharpe is only level
+(1.82-1.85 vs 1.78) while 2021+ DD falls -19.9 to -12. Close-to-close trigger and fill; monthly DD only; leverage on
+small caps may be limited. Not adopted; next check fills with an intraday limit order at +s.
