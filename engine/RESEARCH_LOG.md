@@ -5860,3 +5860,14 @@ On the final wheel (2020-2026), puts at 1.5x in the chosen years, against consta
 The wheel does well in down years, so the cycle adds nothing to it, though the test has only 1-2 years per bucket. The cycle is real on the index but has a small n, and it is not adoptable on the wheel. Note that 2027 is a year 3.
 
 Separate note: the flagship min_price A/B (5 and 10) could not run in this worktree. Under `deck-stack exec backend`, /app/.data is the worktree's empty, root-owned folder: the cached candles and reports are missing and studies.py cannot mkdir. This test is parked until it can run where the flagship data lives.
+
+## NYC weather and Nasdaq returns (2026-12-15)
+
+Sources: Saunders 1993 (AER); Hirshleifer & Shumway 2003 (JF), "Good day sunshine". Script: engine/experiments/nyc_weather.py. Data: NOAA GHCN-daily, Central Park raw CSV, deseasonalised. The return is the same-day Nasdaq return, so this is an upper bound on any tradable version.
+
+| signal | 1971-99 | 2000-16 | 2017+ |
+|---|---|---|---|
+| dry day vs wet day | +11.7 bp (t 4.8) | +0.5 bp (t 0.1) | +0.8 bp (t 0.1) |
+| sunshine % (data only to about 1977) | +10.2 bp (t 2.3) | n/a | n/a |
+
+The effect is strong before publication and is gone since 2000. Refuted.
