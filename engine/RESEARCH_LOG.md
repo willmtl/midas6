@@ -6055,3 +6055,10 @@ mean return t: QQQ -0.4 (<=2023 -0.1, 2024+ -0.5), SPY +0.2 (+0.9 / small). Whee
 wheel_dispersion.py: std across the top 500 of 21-session returns, previous close. Next-month QQQ corr +0.04 t +0.4
 (2017-21 +0.6, 2022+ -0.2). Wheel puts 1.5x when dispersion is low (the paper's good state): expanding median edge -1.20,
 1y median edge -1.54 (Sharpe 1.73-1.75); the reverse control +1.65 at Sharpe 1.76 < frontier ~1.80. Refuted.
+
+## VIX expiration cycle, 2026-12-15
+wheel_vixexp.py: VIX expiry = Wednesday 30 days before next month's third Friday. QQQ mean daily return vs other days
+[<=2023 (bars from 2016-12) | 2024+]: 5 sessions before +13.2 vs +6.4 bp t +0.8 | +10.7 vs +5.6 t +0.4 (VIX drifts -0.06/-0.09
+per day, the claim holds weakly); expiry day t -1.1 | -1.4; 5 sessions after -5.7 vs +12.4 t -2.3 | +15.1 vs +4.2 t +0.9 (flips).
+Wheel puts 1.5x the 5 sessions before expiry: 37.68/1.71/-11.94 avg 1.12x edge +2.61 but Sharpe below the frontier 1.81 and
+the gain is in-sample (IS 43.33, OOS 31.80); 5 sessions after (control) edge -1.11. Refuted.
