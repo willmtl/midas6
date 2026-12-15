@@ -6205,3 +6205,18 @@ Wheel alone: 31.3 / 1.84 | 28.4 / 1.88. Even at a 5% borrow fee (IWM is normally
 ## 2026-12-15 Flagship: trade only entries/exits (wheel_flag_keepw.py)
 
 Idea: cut flagship turnover by leaving retained picks at their drifted weight and only trading new picks and exits. Only 1.12 picks per month carry over (mean weight change 0.096 each), so turnover drops just from 1.56 to 1.45 of the book per month. With pick cost 0.38%, IWM delta re-hedge 0.05% and borrow 0.5%, the hedged 80/20 yearly mix goes from 37.1 / 2.17 / -9.5 (full rebalance) to 37.3 / 2.19 / -9.5 (2023+ 32.0 / 2.13), before the return effect of the drifted weights, which was ignored. A gain of 0.2 CAGR is noise; the flagship's turnover is almost all real pick changes, so there is little to cut. Not adopted.
+
+## 2026-12-15 Wheel weight sweep after all-in costs (wheel_flag_wsweep_cost.py)
+
+With pick cost 0.38%, IWM delta re-hedge 0.05% and borrow 0.5%, hedged mix yearly rebalanced, wheel weight swept (2020-03+ | 2023+, CAGR / daily Sharpe / daily max DD):
+
+- 0.60: 42.6 / 2.00 / -11.8 | 35.0 / 1.86
+- 0.70: 39.9 / 2.12 / -10.6 | 33.5 / 2.02
+- 0.75: 38.5 / 2.16 / -10.1 | 32.7 / 2.08
+- 0.80: 37.1 / 2.17 / -9.5 | 31.9 / 2.12
+- 0.85: 35.7 / 2.15 / -9.3 | 31.0 / 2.12
+- 0.90: 34.3 / 2.08 / -9.6 | 30.2 / 2.09
+- 0.95: 32.8 / 1.98 / -10.0 | 29.3 / 2.00
+- wheel alone: 31.3 / 1.84 / -10.5 | 28.4 / 1.88
+
+Costs do not move the optimum: Sharpe peaks at 0.80 (2.17) with a flat top from 0.75 to 0.85; 2023+ peaks at 0.80-0.85. 80/20 stays the choice; 75/25 trades 0.01 Sharpe for +1.4 CAGR.
