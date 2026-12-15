@@ -5404,3 +5404,14 @@ There are 119 months. Q1 is the low-signal quintile. Columns are [all | <=2021 |
 - Salience ST (d = 0.7): quintiles return +0.59, +0.69, +0.51, +0.87 and +0.74% per month. Q1-Q5 is -0.15%
   (t -0.4), with the sign the paper predicts reversed.
 Both refuted among large caps. The papers' effects come from small and illiquid stocks.
+
+## 2026-12-15 Post-split drift (engine/experiments/split_drift.py)
+Sources: [Ikenberry, Rankine & Stice 1996, JFQA](https://doi.org/10.2307/2331397) and Desai & Jain 1997, JB.
+The study uses Polygon's market-wide forward splits (ratio >= 1.5) of top-500 members from 2017 to 2026, which gives
+91 events. The data has execution dates only, not announcement dates, so entry is at the close of the first
+split-adjusted day. Abnormal return is measured against SPY and against the same prior-252-day-return decile. Split
+stocks sit in decile 6.6 on average (4.5 is the mean), so they have run up. Columns are [all | <=2021 | 2022+].
+- 21 days: -1.20% vs SPY (t -1.4), -0.74% vs the momentum decile (t -0.8).
+- 63 days: -1.06% / -0.80%. At 126 and 252 days, t is between -0.4 and +0.3.
+- Calendar-time 126-day book minus the matched decile: +0.10% per month (t 0.2), Sharpe 0.07 | 0.21 | -0.06.
+Refuted. There is no drift after the ex-date among large caps.
