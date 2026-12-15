@@ -5799,3 +5799,7 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 Flagship exposure scaling: current 0.5/1.0 is the best of the simple forms
 
 `engine/experiments/flagship_exposure_check.py`. The flagship's exposure is 0.5 in 17 of 122 months and 1.0 otherwise; the basket averages +3.08%/month in half-exposure months vs +5.64% in full ones, so the switch does pick weaker months (but they are still positive). CAGR / monthly Sharpe / max DD, all | to 2020 | 2021+, cash at 0%. Given exposure 73.5 / 1.92 / -18.6 (2021+ 61.0 / 1.82). Always 1.0: 76.7 / 1.87 / -21.0 (2021+ 63.0 / 1.74). Exposure squared (0.25 in weak months): 71.6 / 1.90 / -17.5. Binary, cash in weak months: 69.5 / 1.86 / -16.3. Removing the switch gives +3.2 CAGR for -0.05 Sharpe and 2.4 points deeper DD; going further to cash costs both. The existing half-exposure rule is the Sharpe optimum among these; keep it.
+
+## 2026-12-15 Flagship freed half in weak months: SPY vs T-bill, a wash
+
+`engine/experiments/flagship_exposure_spy.py`. In the 17 half-exposure months SPY averaged +0.72% (up 59% of months). Putting the freed half in SPY: 74.2 / 1.91 / -15.7 vs cash 73.5 / 1.92 / -18.6 (DD shallower by luck of timing, Sharpe -0.01); in a 4% T-bill 74.0 / 1.93 / -18.5. Differences are within noise; in live the idle half simply sits in the account's cash/SGOV. Nothing to change.
