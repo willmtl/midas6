@@ -4603,3 +4603,52 @@ Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
   Books net of 2 bp a round trip: QQQ overnight only below VWAP 8.9% CAGR / Sharpe 0.92 / DD -15.6% in 42% of nights,
   vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
   Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
+
+### 2026-12-15: weekly reversal conditioned on volume growth (`volume_batch.py`, `VB_ONLY=rev5`)
+
+Cooper (1999) and Conrad, Hameed & Niden (1994): short-term reversal is stronger when volume did not grow. Top 500
+universe, 5-day return reversal, split by 5-day / prior 5-day volume against the cross-sectional median, weekly
+decile books, 10 bp a side, excess Sharpe vs the equal-weight universe [IS 2017-2021 | OOS 2022+]:
+- plain rev5 long losers: -0.29 | +0.18 (spread +0.37 | +0.55, driven by the short leg of past winners).
+- losers on LOW volume growth (the paper's case): -0.99 | +0.18; spread -0.29 | +0.45.
+- losers on HIGH volume growth: +0.18 | -0.02; spread +0.71 | +0.51.
+The paper's sign does not hold in large caps 2017-2026, and no long leg beats the universe in both halves.
+Verdict: no edge.
+
+### 2026-12-15: earnings announcement premium by past announcement volume (`engine/experiments/ann_premium_volume.py`)
+
+Frazzini & Lamont (2007), Barber et al. (2013): stocks earn a premium around scheduled earnings, mostly in names whose
+past announcements drew high abnormal volume. Top 500 universe, EODHD report dates, 12,483 events with 4 prior
+announcements. Return minus the equal-weight universe, 20 bp a round trip [IS 2017-2021 | OOS 2022+]:
+- pre window (close R-6 to R-1): all -34 bp (t -4.9) | -3 bp; high past-volume tercile -35 | -12; low -48 | -5.
+- full window (to the reaction close): all -59 | -35; high -80 | -66.
+- daily book of open pre windows: IS 3.4% CAGR vs universe 13.3% (excess Sharpe -0.30), OOS 3.4% vs 3.7% (+0.21).
+Even gross of the 20 bp cost the premium is about zero or negative in large caps 2017-2026; the volume split does
+not rescue it. Verdict: no edge.
+
+### 2026-12-15: FINRA daily short volume (`volume_batch.py`, `VB_ONLY=svr VB_IS_START=2018-09`)
+
+New volume source: FINRA Reg SHO consolidated daily short-sale volume files (cdn.finra.org, CNMSshvol, available from
+2018-08; off-exchange TRF prints only), 2,104 days downloaded to engine/.cache/finra. Ratio = short / total, 5-day sums.
+- Cross-section, top 500 (Boehmer, Jones & Zhang; Wang, Yan & Zheng 2020): high short ratio does predict lower returns,
+  weekly decile spread (high minus low) excess Sharpe -1.25 IS 2018-09..2021 | -0.51 OOS 2022+. But it is all in the
+  short leg: the low-ratio long decile is -0.32 | -0.04 vs the equal-weight universe. Abnormal ratio (minus 60d mean):
+  spreads about 0.
+- Market timing, SqueezeMetrics DIX idea (high short share = market makers selling into buyers = bullish): DIX proxy
+  over the top 500 (1d and 5d mean) and the QQQ / SPY own ratios, SPY/QQQ forward 5/20/60d by quintile: not monotonic,
+  no reliable side. QQQ own ratio lowest quintile +4.7% at 20d vs ~+1% others, overlapping windows, one regime.
+Verdict: no long-only edge; the short-leg signal does not help a long-only wheel book.
+
+### 2026-12-15: Market Profile / volume profile rules (`engine/experiments/volume_profile.py`)
+
+Dalton "Mind Over Markets" / Steidlmayer. Prior-session volume profile from 5-min bars (typical price, 0.05% bins),
+POC and 70% value area. QQQ / SPY 2017-2026, net 2 bp, mean per trade [all | <=2021 | 2022+]:
+- 80% rule (open outside the value area, two 30-min closes back inside, trade to the far edge): QQQ -2.0 bp (t -1.1,
+  n 574), SPY +0.5. No edge on either side.
+- Initiative (open outside, no re-entry by 10:30, follow to the close): QQQ -2.3 bp, SPY -4.2 (OOS -6 to -8). A first
+  version showed +12 bp t 3.9: it skipped days that re-entered later in the session (look-ahead). Gap-not-filled-by-10:30
+  control: QQQ +2.1 (t 0.9), SPY -1.6.
+- POC magnet from 10:00: -1.3 / -1.5 bp.
+- Overnight after a close below the day's own POC: QQQ +7.3 bp (t 2.8) but +13.2 then +1.7 (2022+); SPY +4.2 / +1.5.
+  Weaker and less stable than the close-below-VWAP version.
+Verdict: no edge.
