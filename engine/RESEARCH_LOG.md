@@ -5389,3 +5389,12 @@ A plateau from 10% to 20%: capping in-month spikes cuts DD from -19.9 to about -
 so 1.5x leverage gives about +15 CAGR at equal DD. But the gain is mostly 2016-2020; 2021+ Sharpe is only level
 (1.82-1.85 vs 1.78) while 2021+ DD falls -19.9 to -12. Close-to-close trigger and fill; monthly DD only; leverage on
 small caps may be limited. Not adopted; next check fills with an intraday limit order at +s.
+
+### Limit-fill check (engine/experiments/flagship_tp_limit.py)
+
+A resting limit sell at +s (fill at the open if it gaps over, else at the limit on the session high) triggers more
+often (tp 12% on 33.3% of picks vs 27.5%) and sells intraday spikes that close higher. Unlevered [all | 2016-2020 |
+2021+]: tp 10% 41.8 / 1.96 / -13.9 (2.28 | 1.70); tp 12% 47.4 / 2.01 / -13.0 (2.39 | 1.71); tp 15% 52.0 / 2.02 /
+-13.8 (2.46 | 1.68); base 1.87 (1.97 | 1.78). At 1.5x tp 20% 90.9 / 1.98 / -22.1. The 2021+ Sharpe now falls below
+the base: the whole gain is 2016-2020. Verdict: weak. Only the close-triggered version (decided near the close) holds
+2021+ Sharpe level, with lower DD; not adopted. A DD reducer at best, not a Sharpe edge in recent years.
