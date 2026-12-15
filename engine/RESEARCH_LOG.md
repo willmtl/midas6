@@ -5575,3 +5575,17 @@ Live: rebalance the two accounts once a year (or when the flagship drifts far fr
 - 70/30 ±15% (3): 48.5 / 2.06 / -14.2
 
 All are within ±0.02 Sharpe of yearly, which is noise. Yearly rebalancing stays, as the simplest option.
+
+## Wheel + flagship + GLD three-way mix (2026-12-15) — REFUTED
+
+`wheel_flag_gold.py` uses the daily books from wheel_flag_rebal plus GLD adjusted close, with yearly rebalancing. Daily correlation of GLD is 0.13 with the wheel and 0.29 with the flagship. Weights are wheel / flagship / GLD. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20/0: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 / -12.5 | 38.6 / 2.15 / -12.8
+- 70/20/10: 41.5 / 2.14 / -11.8 | 46.7 / 2.11 / -11.8 | 37.9 / 2.19 / -10.7
+- 65/20/15: 40.6 / 2.14 / -11.4
+- 60/20/20: 39.7 / 2.12 / -11.4
+- 70/30/0: 48.7 / 2.09 / -14.6
+- 60/30/10: 46.9 / 2.09 / -13.3
+- 55/30/15: 46.0 / 2.08 / -13.5
+
+Gold leaves Sharpe flat (+0.01 at most) and costs 1.7-3.5 points of CAGR for about 1-1.4 points less DD, even though the 2023+ gold boom flatters it. With the flagship already in the mix, gold adds nothing. Not adopted.
