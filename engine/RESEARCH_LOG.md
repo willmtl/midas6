@@ -5235,3 +5235,12 @@ the market prices the drift into the puts. The optionable subset also drifts far
 names that split in the last 180 days): 87% listed, fee median 73.1% a year, p75 205.2%, 49% of listed above 50%. At a
 73% fee a 120-day short pays about 24% in borrow against a 31% mean abnormal drop with fat right tails, before
 locate failures and recalls. Not worth running. Closed.
+
+## 2026-12-15 Month-end pension rebalancing flow, refuted
+`rebalance_flow.py`. Signal at the close 5 sessions before each month's last session: SPY minus AGG return month to date
+(when stocks beat bonds, balanced funds should sell stocks into the month end, most at quarter ends). 119 month ends
+2017-01..2026-11 (Polygon bars start 2017). Into the month end (T-5 to T), top minus bottom tercile: IS <=2021 SPY
+-1.73% (t -1.9, corr -0.36), QQQ -1.67% (t -1.6); OOS 2022+ SPY -0.61% (t -0.9), QQQ -0.88% (t -1.0). Quarter ends,
+where the flow is largest, flip: IS corr -0.72 but OOS +0.15 / +0.22 (hi-lo +0.33% / +0.52%). The first 3 sessions of
+the next month show no reversal (|t| <= 0.8). Right sign on plain month ends but never t 2, and the wrong sign where the
+theory is strongest: this is generic short-term reversal, already tested. Refuted.
