@@ -6042,3 +6042,13 @@ Idea: split the 208,623 wheel capital into tranches at neighbouring put deltas (
 0.18/0.19/0.21/0.22 without 0.20 21.1 / 1.60 / -14.4, mix 32.0 / 2.21.
 Splitting at the same delta already costs 2.6 CAGR (a ~70k tranche holds only about one QQQ contract, so idle cash). Mixing deltas lands near the neighbour average, as expected.
 Verdict: no gain. The ensemble just shows the unlucky-path wheel is about 21-25% CAGR / Sharpe 1.6-1.7 alone, 32-35% / 2.2-2.3 in the hedged mix. Keep the single 0.20 wheel; use those figures as the conservative live expectation.
+
+## 2026-12-15: trade logs behind the put delta 0.20 peak (wheel_delta_trades.py)
+
+Trade logs of the 0.19 / 0.20 / 0.21 wheels in the months that decide their gap:
+- 2026-03/04 (0.20 +14.9 / +10.1 vs 0.19 +1.2 / +1.2): on 2026-03-20 0.19 sold the 562 put, 0.20 and 0.21 the 563. 0.20/0.21 were assigned 2026-03-27 and held shares through the April-May rally. 0.19 rolled on 2026-03-30 and kept rolling puts (545, 559, 566, 618) in cash until 2026-06-05.
+- 2022-11 (0.20 +8.1 vs 0.19 +1.4): 0.20 and 0.21 assigned 2022-11-07, called away 2022-11-18 after the CPI rally; 0.19 only rolled.
+- 2022-04 (0.20 +0.3 vs 0.21 -8.9): 0.21 was assigned 2022-04-06 and held into the drop; 0.19 and 0.20 rolled every time.
+- 2022-01: 0.19 assigned 2022-01-05 and 0.21 2022-01-07 near the top; 0.20 rolled until 2022-01-21, assigned lower.
+Same day, same VIX, strikes $1 apart (562 vs 563), no round-number pattern. The swing is whether the expiring put is rolled or assigned right before a turn, and it cuts both ways (helped 0.20 in 2026-03 and 2022-11, would have hurt in 2022-04).
+Verdict: no shared cause to exploit. The 0.20 peak is roll-vs-assignment luck; conservative expectation from wheel_delta_tranche stands.
