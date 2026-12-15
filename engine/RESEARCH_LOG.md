@@ -6009,3 +6009,16 @@ Verdict: the mix over the wheel alone and the IWM hedge over the unhedged mix ar
 - 0.30: alone 24.9 / 1.33 / -21.4; hedged 80/20 35.0 / 1.93 / -15.1.
 
 Verdict: 0.20 stays, inside the mix too; the flagship's diversification does not make a more aggressive wheel pay. Note the sharp peak at 0.20 (0.15 alone earns only 16.2%): the wheel's result is sensitive to this one parameter, a fragility to keep in mind, though it matches the earlier finding that fixed 0.20 beats every dynamic-delta rule.
+
+## 2026-12-15: wheel put delta fine grid and capital sweep (wheel_flag_delta_fine.py, wheel_flag_cap.py)
+
+Fine grid of the live wheel put delta, 2020-03+ daily, alone (CAGR / Sharpe / DD) and in the hedged 80/20 (IWM h 1.0, yearly):
+0.17 23.1 / 1.44 / -13.4, mix 33.4 / 2.04; 0.18 22.9 / 1.42 / -13.6, mix 33.3 / 2.02; 0.19 22.2 / 1.39 / -13.7, mix 32.7 / 2.00;
+0.20 31.3 / 1.84 / -10.5, mix 40.1 / 2.36; 0.21 29.7 / 1.64 / -20.6, mix 38.8 / 2.20; 0.22 28.9 / 1.62 / -20.7, mix 38.3 / 2.19;
+0.23 29.8 / 1.71 / -17.0, mix 39.0 / 2.26. 2023+ CAGR alone: 17.9 / 19.7 / 18.4 / 28.4 / 28.7 / 28.1 / 28.6.
+0.20 is a knife-edge peak on the full period: neighbours average about 26 CAGR / Sharpe 1.6, and DD jumps to -17..-21 above 0.20.
+The 2023+ half is flat from 0.20 to 0.23, the gap comes from 2020-2022 (and below 0.20 from both halves).
+
+Capital sweep at 0.20 (150k / 190k / 208,623 / 230k / 300k / 500k / 1M): alone 31.3-32.6 CAGR, Sharpe 1.84 everywhere, DD -10.2..-10.8; hedged mix 40.1-41.1 / 2.35-2.36.
+So the spike is not integer-contract path dependence. wheel.py has no hardcoded 0.20 for puts (pick band pd_ +-0.1), so the cause is the delta itself picking strikes that happened to dodge 2020-2022 assignments.
+Verdict: keep 0.20 (nothing better nearby), but plan live expectations on the neighbour average, about 26-28% CAGR / Sharpe 1.6-1.7 / DD up to -20%, not 31.3 / 1.84 / -10.5.
