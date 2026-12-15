@@ -1,5 +1,5 @@
 """Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
 import json
 import pandas as pd
 from engine import data
@@ -96,7 +96,8 @@ for name, d, a in (("no add", 0, 0),):
         pass
         hb = mix(0.8, rw.index.to_period("Y-DEC"))
         for L in (1.0, 1.1, 1.2, 1.3, 1.4):
-            books[f"80/20 h {d} x{L}"] = L * hb - (L - 1) * 0.05 / 252
+            for mr in ((0.05, 0.07, 0.09) if (d, L) == (1.0, 1.3) else (0.05,)):
+                books[f"80/20 h {d} x{L}" + (f" margin {int(mr * 100)}%" if mr != 0.05 else "")] = L * hb - (L - 1) * mr / 252
     for nm, r in books.items():
         e = (1 + r).cumprod()
         out = []
