@@ -5077,3 +5077,14 @@ realized skewness. The volume split is MAX in months whose volume is above or be
 - The volume split does not rescue it (high-volume MAX spread IS -0.29..+0.12, OOS -0.07..-0.17).
 - rskew_neg: also reversed (IS -0.14..-0.31, OOS -0.35..-0.46).
 - Verdict: refuted. Both anomalies run the other way in this universe and period.
+
+## 2026-12-15 Industry momentum (Moskowitz & Grinblatt 1999) on stocks
+Factors in engine/experiments/volume_batch.py (VB_ONLY=indmom). Log: engine/.cache/vb_indmom.log. Each stock scores its
+industry's mean past return (6 months, or 12-1). Industry labels come from the 2026-07 fundamentals snapshot (565
+tickers; .data/fundamentals/all_fundamentals.json copied to engine/.cache), so only stocks that survived to 2026 have
+a label. That is survivorship bias, so a control runs plain stock 12-1 momentum on the same labelled stocks.
+- indmom_12_1 top decile, weekly: IS CAGR 16.7% Sharpe 0.70 | OOS 23.8% / 0.81 (excess 0.93).
+- Control (stock 12-1 momentum, labelled stocks only): IS 21.4% / 0.80 | OOS 21.2% / 0.70.
+- indmom_6m is weaker (OOS top 0.38-0.50, IS spread -0.16..+0.34).
+- Verdict: the high numbers are mostly the survivor universe. Industry over stock momentum: -0.10 Sharpe IS, +0.11
+  OOS. No edge, and Sharpe < 1 is far below the wheel. A point-in-time industry map would be needed to say more.

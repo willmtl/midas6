@@ -22,6 +22,7 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
      VB_ONLY=cvvol,llorente.
    - Pastor & Stambaugh 2003 per-stock gamma and liquidity beta, VB_ONLY=ps_.
    - MAX (Bali et al. 2011) split by volume, realized skewness (Amaya et al. 2015), VB_ONLY=max,rskew.
+   - industry momentum (Moskowitz & Grinblatt 1999), VB_ONLY=indmom.
    - frog in the pan (Da, Gurun & Warachka 2014): 12-1 momentum split by information discreteness, VB_ONLY=fip,mom.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
@@ -190,6 +191,16 @@ mx = ret1.rolling(21).max()
 rsk = ret1.rolling(21).skew()
 vhi = v.rolling(21).mean() > v.rolling(252).mean()
 F |= {'max_neg': -mx, 'max_neg_high_vol': -mx.where(vhi), 'max_neg_low_vol': -mx.where(~vhi & mx.notna()), 'rskew_neg': -rsk}
+# Moskowitz & Grinblatt 1999 industry momentum: each stock gets its industry's mean past return (6 months, and 12-1).
+# shortcut: industry labels from the 2026-07 fundamentals snapshot (565 tickers, copied to engine/.cache), not point-in-time.
+import json
+ind = pd.Series({k: t.get('industry') for k, t in json.loads((Path(__file__).parents[1] / '.cache/all_fundamentals.json').read_text())['tickers'].items()})
+ind = ind.reindex(c.columns)
+for lab, past in (('6m', lr - lr.shift(126)), ('12_1', mom)):
+    im = past.where(live).T.groupby(ind).transform('mean').T.where(ind.notna().values[None, :] & live)
+    F[f'indmom_{lab}'] = im
+labd = live & ind.notna().values[None, :]
+F['indmom_ctrl_stock_mom'] = mom.where(labd)   # survivorship control: same labelled stocks
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
