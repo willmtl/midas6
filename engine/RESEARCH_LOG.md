@@ -6052,3 +6052,14 @@ Trade logs of the 0.19 / 0.20 / 0.21 wheels in the months that decide their gap:
 - 2022-01: 0.19 assigned 2022-01-05 and 0.21 2022-01-07 near the top; 0.20 rolled until 2022-01-21, assigned lower.
 Same day, same VIX, strikes $1 apart (562 vs 563), no round-number pattern. The swing is whether the expiring put is rolled or assigned right before a turn, and it cuts both ways (helped 0.20 in 2026-03 and 2022-11, would have hurt in 2022-04).
 Verdict: no shared cause to exploit. The 0.20 peak is roll-vs-assignment luck; conservative expectation from wheel_delta_tranche stands.
+
+## 2026-12-15: knife-edge check of the other live wheel knobs (wheel_knob_edges.py)
+
+One knob at a time around the live wheel (put delta 0.20, dte 7, call delta 0.50, fill 0.5), 2020-03+ CAGR / Sharpe / DD | 2023+:
+live 31.3 / 1.84 / -10.5 | 28.4 / 1.88.
+Call delta: 0.40 26.3 / 1.61, 0.45 27.6 / 1.66, 0.55 29.7 / 1.78, 0.60 29.2 / 1.77 (2023+ 23.9 / 23.9 / 28.5 / 28.0). Smooth, 0.50-0.60 a plateau.
+Fill: 0.3 / 0.4 / 0.6 all 31.3-31.4 / 1.83-1.85. Insensitive.
+Put DTE: 5 17.1 / 1.02 / -19.5, 6 19.1 / 1.10 / -19.7, 8 14.8 / 1.20 / -10.8, 9 9.9 / 0.87 / -15.4 (2023+ 21.5 / 19.7 / 19.1 / 13.0 vs 28.4).
+DTE is a far sharper edge than put delta: one day either side costs 12-16 CAGR, and in 2023+ (daily QQQ expiries) still 7-9 points.
+pick() takes the expiry nearest the target DTE, so dte 7 sells the same weekday one week out and every roll stays on that weekly cycle; other DTEs shift the expiry weekday and the roll/assignment calendar.
+Verdict: call delta and fill are robust. DTE 7 is either a real weekly-cycle effect or another path artefact like the 0.20 put delta; this test cannot tell which. Next: check whether the DTE gap is the expiry weekday (Friday vs other days) or roll timing.
