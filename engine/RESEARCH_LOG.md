@@ -3552,3 +3552,23 @@ Episodes: 567 cases where a $50B+ stock gained 30% or more close-to-close within
 - Sector: SMH (semis) has 135 of the 567 episodes, with a large sector part (+8.6%). For XLE, the sector part dominates (oil). Elsewhere the stock's own part leads.
 - Most episodes: NVDA 13, TSLA 11, AMD 10, LRCX 10, AMAT/ASML/AVGO/MU/NFLX 9. These are high-beta names, so beta × SPY turns a +7% market into about +10-12%.
 - Verdict: not just SPY. A +30% in a mega cap is roughly 1/3 market (high beta in an up market), 1/6 sector (mostly semis), and 1/2 stock-specific jumps concentrated in a few days, which earnings explain only partly. Hypothesis for later: those jump days are the news days (analyst calls, AI deals, index adds); not tested here because news text is needed.
+
+## 2026-12-15 Residual momentum on $50B+ stocks (`experiments/mega_resid_mom.py`): refuted; raw momentum is the by-product
+Each month-end, $50B+ stocks are ranked by 12-1 momentum (the 252 sessions before the month-end minus the last 21). The residual score strips out the market (SPY) and the sector (the best-correlated SPDR or SMH, net of SPY) and divides the summed residuals by their std (Blitz). Hold the top N equal weight for the month, with 10 bps per side on turnover. Period 2018-01 to 2026-12.
+
+| book | CAGR | ex-2020 CAGR | vol | max DD | Sharpe |
+|---|---|---|---|---|---|
+| residual top 5 | 12% | 14.0% | 25% | -34% | 0.59 |
+| residual top 10 | 6% | 6.6% | 23% | -34% | 0.36 |
+| residual top 20 | 6% | 7.3% | 22% | -33% | 0.40 |
+| raw momentum top 5 | 32% | 37.2% | 42% | -55% | 0.88 |
+| raw momentum top 10 | 20% | 22.6% | 36% | -51% | 0.68 |
+| raw momentum top 20 | 15% | 17.0% | 30% | -41% | 0.62 |
+| equal-weight universe | 10% | 10.8% | 20% | -34% | 0.56 |
+| SPY | 11% | 12.8% | 19% | -34% | 0.65 |
+| QQQ | 17% | 19.1% | 24% | -36% | 0.76 |
+
+- Residual momentum is below SPY at every N, so the stock-specific part of past winners doesn't persist.
+- Raw momentum works, but it is a high-beta bet (beta 1.36-1.44) that rides the market and sector parts. Top 5 at 32% CAGR is near the QQQ wheel (31.31%) but with a -55% drawdown against the wheel's roughly -14%. It was +148% (top 10) and +181% (top 5) in 2020.
+- Caveats: survivorship (mega caps that later vanished have no bars and count 0% for the rest of that month); top-N choice is a multiple-testing risk; there are no taxes.
+- Verdict: no new trade. Raw mega-cap momentum is QQQ with more beta and a worse drawdown.
