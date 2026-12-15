@@ -4768,3 +4768,15 @@ weekends only (2024-12-23 on); split in halves instead of IS/OOS. Weekend BTC sd
   quintile means +0.37% (q1) vs +0.19% (q5), a spread too small to trade after costs.
 - Monday close to Friday close: corr -0.027, t -0.27; halves flip sign (-0.169 / +0.151).
 No tradable edge, and the wheel sells at the close anyway. Refuted; sample too short to revisit until more crypto history.
+
+## 2026-12-15: the wheel seen from a CAD account, USD hedged or not
+
+Script: `engine/experiments/wheel_cad.py` (USDCAD daily from the tv cache, 2020-03 on: 1.3384 to 1.4380). Daily corr of
+QQQ and USDCAD -0.100, so the US dollar barely cushions QQQ selloffs for a CAD holder. cagr / sharpe / max dd:
+- Final wheel: USD (hedged, no carry) 31.29 / 1.83 / -9.56; hedged with a flat -1%/yr carry 29.98 / 1.76 / -10.24;
+  CAD unhedged 32.69 / 1.79 / -11.30.
+- Held-day bull put 0.10/0.02 x2: USD 36.61 / 1.93 / -8.89; hedged -1%/yr 35.24 / 1.87 / -8.91; CAD unhedged
+  38.07 / 1.91 / -10.69.
+Unhedged adds FX noise (DD 1.7-1.8 points deeper) but, once a realistic hedge carry is charged, keeps a slightly higher
+Sharpe and the USD's 7% rise over the window. No case for an FX hedge; judge the wheel in USD and accept USDCAD swings.
+Shortcut: the hedge carry is a flat -1%/yr, not the daily CA-US rate gap.
