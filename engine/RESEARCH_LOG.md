@@ -6293,3 +6293,7 @@ Follow-up to the weight buckets: drop the picks with relative weight < 1 (178 of
 - Drop, redistributed: flagship 62.5 / 1.33 / -26.3 | 78.6 / 1.42 | 52.1 / 1.27; 80/20 38.0 / 2.16 / -9.5 | 44.6 / 2.18 | 33.6 / 2.15.
 
 Dropping the weak picks adds about 1 CAGR to the mix and 5 to the flagship, but Sharpe is flat (2.18 vs 2.19) and the 2020-2022 Sharpe falls; the gain is all 2023+ (+1.4 CAGR, +0.02 Sharpe). Under Sharpe-first it is not worth changing the flagship's rules. Small lead only: revisit if 2027 again shows underweighted picks near zero.
+
+## 2026-12-15 Drop underweighted picks, IWM hedge sized to invested weight (wheel_flag_droplow_hedge.py)
+
+Same as the drop-to-cash variant, but the IWM short is sized to the weight actually invested, not to the month's exposure. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD): flagship 64.2 / 1.38 / -24.4 | 83.7 / 1.51 | 51.7 / 1.28; 80/20 yearly 38.3 / 2.18 / -9.5 | 45.3 / 2.22 | 33.5 / 2.16. Against the over-hedged version (mix 38.2 / 2.18 / -9.7) and keep-all (37.3 / 2.19 / -9.5) nothing changes: the over-hedge was not hiding anything. Dropping underweighted picks stays a small CAGR-only lead with flat Sharpe; not adopted.
