@@ -5348,3 +5348,21 @@ over 22 sessions. Monthly, non-overlapping, 2017-01 to 2026-12. Columns are [all
 - Books, long next month when VRP is above its trailing 24-month median: SPY Sharpe 0.44, below: 0.55, vs
   buy-and-hold 0.70. QQQ: 0.59 and 0.58 vs 0.83.
 Verdict: refuted.
+
+### 2026-12-15: Kalman-filter pairs (`engine/experiments/kalman_pairs.py`)
+Source: [Chan 2013, "Algorithmic Trading: Winning Strategies and Their Rationale", ch. 3](https://www.wiley.com/en-us/Algorithmic+Trading%3A+Winning+Strategies+and+Their+Rationale-p-9781118460146).
+The hedge ratio and intercept are a random walk updated by a Kalman filter, using the book's defaults: delta 1e-4,
+Ve 1e-3. Enter at |z| > 1 on the forecast error and exit when it crosses 0. Daily data 2017-2026, which is all after
+the book, so out of sample for its pairs. Costs are 2 bp per leg, and returns are measured on gross exposure.
+Columns are [all | <=2021 | 2022+].
+- EWA/EWC, the book's example: 2.6% CAGR, Sharpe 1.00 | 1.27 | 0.62, in a position only 5% of the time. With EWC
+  as y: 4.3%, 1.16 | 1.47 | 0.79, in 29%.
+- Sensitivity on EWA/EWC: delta 1e-5 to 1e-3, entry 0.5 to 2, Ve 1e-4 to 1e-2 all give Sharpe 0.44-1.17, mostly
+  0.75-1.15. 2022+ is weaker at 0.33-0.90. The best CAGR is 4.5%.
+- Other pairs fail. GDX/GLD 0.04 (2022+ -1.01), XLE/USO 0.14, QQQ/SPY -0.12, IWM/SPY -0.40, XLK/SMH 0.09,
+  EWZ/EWW -0.18.
+- This is the first published pair to hold up out of sample here, and it is robust to the parameters. But it is a
+  single pair earning 3-4% a year on gross exposure, and decaying since 2022. As a sleeve next to the wheel
+  (31% / 1.83) it would dilute CAGR. Earlier sleeve tests, such as the 0DTE condor, did not beat plain wheel
+  leverage.
+Verdict: real but too small; not adopted. Lead only: a single published ETF pair (Chan's EWA/EWC) is still mean-reverting.
