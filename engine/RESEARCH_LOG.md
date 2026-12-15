@@ -5324,3 +5324,10 @@ EODHD report dates for 590 of 625 picks; 197 report inside the month. Mean month
 against the monthly baseline Sharpe 1.87 (2016-2020 2.03, 2021+ 1.74): reporters 1.65 (1.87, 1.47); reporters with a
 negative last surprise (64 picks) 1.79 (2.08, 1.56); non-reporters 1.34 (1.37, 1.31). Refuted: holding through
 earnings neither helps nor hurts reliably, and every veto loses Sharpe overall.
+
+## 2026-12-15: Flagship picks in their second month (engine/experiments/flagship_hold2.py)
+
+Month-2 return (next formation to the one after, adj_close) for 535 of 625 picks: month 1 4.86%, month 2 1.89%, excess
+vs SPY +0.82% (t +1.1); 2016-2020 +0.69% (t +0.6), 2021+ +0.90% (t +1.0). A 2-month overlapping book (half this month's
+basket, half last month's picks) drops Sharpe 1.87 to 1.63 (2016-2020 2.03 to 1.82, 2021+ 1.74 to 1.46), CAGR 75.7% to
+48.0%. Refuted: the flagship's edge is a one-month effect; keep the monthly rebalance.
