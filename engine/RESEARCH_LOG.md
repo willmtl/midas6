@@ -5976,3 +5976,14 @@ The same check on fip_veto.py, late_filing.py, reverse_split_veto.py and insider
 - Wheel x1.3: 46.7 / 2.24 / -11.5; x1.4: 49.0 / 2.21 / -12.3; x1.5: 51.3 / 2.17 / -13.2 (2023+ 2.09); x1.6: 53.6 / 2.14 / -14.2.
 
 Verdict: no edge. At equal CAGR (about 52) the whole-book lever has higher Sharpe (2.29 vs about 2.16) and a smaller drawdown (-12.4 vs about -13.5), because the hedged flagship sleeve has the better risk-adjusted return and deserves its share of the leverage. Whole-book leverage stays.
+
+## Hedged 80/20: lever the flagship sleeve only (2026-12-15)
+
+`engine/experiments/wheel_flag_flaglev.py`. The reverse of the wheel-only test: leverage only the hedged flagship sleeve (x L, 5%/yr on the borrowed part), wheel unlevered, 80/20 yearly December rebalance. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- Hedged 80/20 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23).
+- Whole book x1.3: 52.0 / 2.29 / -12.4 | 64.9 / 2.47 | 43.6 / 2.14.
+- Flagship x1.5: 49.4 / 2.29 / -11.3 | 64.4 / 2.56 | 39.7 / 2.08.
+- Flagship x2.0: 60.2 / 2.13 / -14.0 (2023+ 1.87); x2.5: 71.7 / 1.97 / -17.6 (2023+ 1.69); x3.0: 83.4 / 1.83 / -22.7 (2023+ 1.53).
+
+Verdict: no edge. Flagship x1.5 sits on the same full-period Sharpe as whole-book x1.3 (2.29) with 2.6 less CAGR and a 1.1-point smaller drawdown, but it is weaker since 2023 (2.08 vs 2.14); higher flagship leverage drops Sharpe fast. Whole-book leverage stays.
