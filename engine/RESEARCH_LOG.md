@@ -6073,3 +6073,12 @@ Logged put sales, 2020-03..2022 | 2023+ (puts sold, rolled, assigned, called awa
 Real days out match the target (median 6 / 7 / 8). Assignment counts are nearly the same (7-11 per period), and DTE 8 sells more Friday expiries than DTE 7 yet earns 14.8 vs 31.3 CAGR, so it is not a Friday-expiry effect.
 The whole wheel result rests on about 15 assignments over 6.8 years; which ~15 days you happen to be assigned on decides the CAGR. DTE, like put delta 0.20, mainly reshuffles those days.
 Verdict: the DTE 7 peak is the same path luck as the 0.20 put delta, not a weekly-cycle edge. Keep the live setting (no better neighbour) and keep the conservative live expectation (about 20-25% CAGR alone).
+
+## 2026-12-15: hedged 80/20 at put DTE 5-9 (wheel_flag_dte.py)
+
+Wheel alone vs hedged 80/20 (IWM h 1.0, yearly), 2020-03+ CAGR / Sharpe / DD:
+dte 5 17.1 / 1.02 / -19.5 vs 28.9 / 1.71 / -13.1; dte 6 19.1 / 1.10 / -19.7 vs 30.3 / 1.76 / -11.8;
+dte 7 31.3 / 1.84 / -10.5 vs 40.1 / 2.36 / -9.6; dte 8 14.8 / 1.20 / -10.8 vs 27.7 / 1.94 / -10.9; dte 9 9.9 / 0.87 / -15.4 vs 23.8 / 1.75 / -10.5.
+Sharpe gain from the mix: +0.69 / +0.66 / +0.52 / +0.74 / +0.88, and +11 to +14 CAGR everywhere. 2023+ mix Sharpe 1.74-2.23.
+The flagship sleeve helps more when the wheel is off its lucky path, so the 80/20 case does not depend on the DTE 7 / delta 0.20 luck.
+Verdict: hedged 80/20 is robust across wheel paths; unlucky-path expectation for it is about 28-30% CAGR / Sharpe 1.7-1.9 (vs 40.1 / 2.36 on the live path). Strengthens it as the candidate for the user.
