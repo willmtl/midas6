@@ -4743,3 +4743,17 @@ QQQ expiries are weekly, so pick() takes the nearest listed one). cagr / sharpe 
 Only 7 days beats the frontier at equal drawdown; every other expiry has a max DD of -12.5 to -14%, so the +7.55 edge
 rests on one drawdown episode and is fragile. Sharpe stays above the wheel's 1.83 at every expiry (1.84-2.03), which is
 the more robust part of the result. Keep 7 days; treat the candidate's edge as smaller than measured.
+
+## 2026-12-15: paired bootstrap of the held-day extra put
+
+Script: `engine/experiments/wheel_extra_put_boot.py`. 21-day blocks, 2,000 paths, the same blocks for every series
+(all held days, 7d, fee 0.65, slip 0.25). Sharpe p5 / p50 / p95 | CAGR p50 | max DD p50 / p5:
+- wheel 1.0x 1.39 / 1.88 / 2.42 | 31.7 | -11.1 / -15.9
+- wheel 1.2x 1.37 / 1.85 / 2.39 | 37.8 | -13.2 / -19.0
+- put 0.10 x2 1.59 / 2.07 / 2.60 | 39.9 | -11.1 / -15.9
+- bull put 0.10/0.02 x2 1.50 / 1.98 / 2.52 | 37.1 | -11.4 / -16.3
+P(Sharpe above the wheel's): put 0.10 x2 100%, bull put 96%. Against wheel 1.2x: put 0.10 x2 higher CAGR in 92% of paths and
+shallower max DD in 89%; bull put higher CAGR in 31%, shallower DD in 87%.
+The Sharpe gain does not hinge on the single realised drawdown. Limits: only 2020+ history is resampled, and resampled daily
+returns ignore overnight gaps, which is where the naked put fails (margin call at -10%). Sharpe-first, the bull put
+0.10/0.02 x2 on all held days remains the candidate: about +0.10 Sharpe in the median path, same DD as the wheel.
