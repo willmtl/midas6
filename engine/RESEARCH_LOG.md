@@ -2544,6 +2544,15 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   -3.1; TP 30% -2.2; TP 50% +2.8; TP 20% SL 20% -12.0; TP 30% SL 15% -8.8. Plain near low same pattern (hold +2.8, TP 10%
   -1.9, TP20/SL20 -14.4). ❌ Take profit cuts the few big winners that make the mean; stops sell the dip before the
   rebound (95% of trades exit early, worst trade -28% instead of -49%). Holding is the best exit tested.
+  WINNER TRAITS (2026-12-15, top 20% of 123 near-low sector trades vs the rest; 10 entry-day features, gap = 12m excess
+  above minus below the feature median, per era 2002-14 / 2015-26): only 1y vol is large and same-sign in both (+21.8 /
+  +26.2); also same sign but smaller: RSI higher (+9 / +10), DD score higher (+7 / +7), ETF age (+25 / +9), SPY under its
+  200d (-15 / -9), falling last month (-12 / -13). Depth, months since peak, 6m momentum flip sign between eras. Winners
+  are spread over 18 ETFs and 10 years (EPOL 4, HYDR 3): no theme. FOLLOW-UP with a fixed vol cut of 35%/yr (chosen
+  after seeing the data): near low + vol >= 35% +13.1% t 1.7 (2002-14 +3.7, 2015-26 +27.6, drop best 5 +4.2, worst -88%);
+  near low + vol < 35% -1.9%; any day + vol >= 35% +3.1% (so it is not just volatile ETFs beating SPY); near low + vol >=
+  35% + green DD +17.0% t 1.7, n 34 (2002-14 +14.1 n 23, 2015-26 +23.0 n 11, drop best 5 +4.1, worst -44%). ⚠️ Lead,
+  not proven: t < 2, cut picked in-sample, ~1.4 trades/yr. Needs a placebo and a vol-cut sweep before any use.
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every

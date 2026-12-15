@@ -160,3 +160,50 @@ for lab, rule in (("near low", near), ("near low + green DD", near & green), ("a
                          t=d.x.mean() / d.x.std() * np.sqrt(m), r_yr=d.r.sum() / d.days.sum() * 25200,
                          x_yr=d.x.sum() / d.days.sum() * 25200, worst=d.r.min() * 100))
 print(pd.DataFrame(rows).set_index(["rule", "exit"]).round(1).to_string())
+
+# WHAT THE WINNERS SHARE (user: "so those winners have nothing else in common"): features at the entry day for every
+# near-low trade (sectors), top 20% by 12m excess vs the rest. Features: depth below the prior peak, months since the peak,
+# 1m/6m momentum, 1y vol, RSI, DD score, SPY's own state (drawdown, above its 200d), ETF age. Each feature: winners'
+# median vs the rest, and the 12m excess of the trades above vs below the feature's median, split by era (a real trait
+# should hold in both halves).
+nt = trades(near, sec).dropna(subset=["x252"])
+spy_dd, spy_200 = spy / spy.cummax() - 1, spy > spy.rolling(200).mean()
+F = []
+for _, r in nt.iterrows():
+    c, i = P[r.etf].dropna(), r.date
+    k = c.index.get_loc(i)
+    F.append(dict(depth=c.iloc[k] / c.iloc[:k + 1].max() - 1, months_since_peak=(k - c.iloc[:k + 1].values.argmax()) / 21,
+                  mom1=c.iloc[k] / c.iloc[max(k - 21, 0)] - 1, mom6=c.iloc[k] / c.iloc[max(k - 126, 0)] - 1,
+                  vol=c.pct_change().iloc[max(k - 252, 1):k + 1].std() * 252 ** 0.5, rsi=RSI.at[i, r.etf],
+                  dd_score=ind.independent(c.iloc[:k + 1], spy.reindex(c.index[:k + 1]).ffill(), cfg).isortino.iloc[-1],
+                  spy_dd=spy_dd.at[i], spy_above_200=float(spy_200.at[i]), age_years=k / 252))
+nt = pd.concat([nt.reset_index(drop=True), pd.DataFrame(F)], axis=1)
+win = nt.x252 >= nt.x252.quantile(0.8)
+print(f"\n== WINNERS (top 20% by 12m vs SPY, n {win.sum()}) vs the rest (n {(~win).sum()}), near-low sector trades")
+print(nt[win].sort_values("x252", ascending=False)[["etf", "date", "x252", "depth", "months_since_peak", "mom6", "vol", "spy_dd"]]
+      .assign(date=lambda d: d.date.dt.date).round(2).to_string(index=False))
+old = nt.date < "2015"
+rows = []
+for f in ["depth", "months_since_peak", "mom1", "mom6", "vol", "rsi", "dd_score", "spy_dd", "spy_above_200", "age_years"]:
+    hi = nt[f] > nt[f].median()
+    rows.append(dict(feature=f, win_median=nt.loc[win, f].median(), rest_median=nt.loc[~win, f].median(),
+                     x12_above=nt.loc[hi, "x252"].mean() * 100, x12_below=nt.loc[~hi, "x252"].mean() * 100,
+                     gap_0214=(nt.loc[hi & old, "x252"].mean() - nt.loc[~hi & old, "x252"].mean()) * 100,
+                     gap_1526=(nt.loc[hi & ~old, "x252"].mean() - nt.loc[~hi & ~old, "x252"].mean()) * 100))
+print("\nper feature: medians, 12m excess above vs below the feature median, and that gap per era (same sign = consistent)")
+print(pd.DataFrame(rows).set_index("feature").round(2).to_string())
+print("\nwinners by ETF:", nt[win].etf.value_counts().to_dict())
+print("winners by year:", nt[win].date.dt.year.value_counts().sort_index().to_dict())
+print("all trades by year:", nt.date.dt.year.value_counts().sort_index().to_dict())
+
+# FOLLOW-UP: high 1y vol (>= 35%/yr, fixed cut) was the only winner trait with a large same-sign gap in both eras. Is it
+# real for near-low entries, or do volatile ETFs just beat SPY on any day (beta in a rising market)?
+vol1y = P.pct_change().rolling(252).std() * 252 ** 0.5
+for lab, rule in (("near low + vol >= 35%", near & (vol1y >= 0.35)), ("near low + vol < 35%", near & (vol1y < 0.35)),
+                  ("any day + vol >= 35%", P.notna() & (vol1y >= 0.35)), ("near low + vol >= 35% + green DD", near & green & (vol1y >= 0.35))):
+    d = trades(rule, sec).dropna(subset=["x252"]).sort_values("x252")
+    m = d.date.dt.to_period("M").nunique()
+    o = d.date < "2015"
+    print(f"{lab}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(m):.1f} median "
+          f"{d.x252.median() * 100:+.1f} | 2002-14 {d[o].x252.mean() * 100:+.1f} (n {o.sum()}) 2015-26 {d[~o].x252.mean() * 100:+.1f} "
+          f"(n {(~o).sum()}) | drop best 5 {d.x252.iloc[:-5].mean() * 100:+.1f} | worst {d.x252.min() * 100:+.0f}")
