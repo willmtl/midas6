@@ -5998,3 +5998,14 @@ Verdict: no edge. Flagship x1.5 sits on the same full-period Sharpe as whole-boo
 - Hedged 80/20 minus wheel: below zero in 0.2%.
 
 Verdict: the mix over the wheel alone and the IWM hedge over the unhedged mix are both reasonably firm on this sample (about 97-98% of resamples). The levered x1.3 version's Sharpe gain over the unhedged mix is not (86%); its case rests on CAGR at a similar drawdown. Caveat: the bootstrap only resamples the 2020-03+ history, so it does not cover regime change (the hedge gain is larger in 2020-22) or the choices made while picking these variants.
+
+## Wheel put delta inside the hedged 80/20 (2026-12-15)
+
+`engine/experiments/wheel_flag_delta.py`. The wheel sleeve run at put delta 0.15 / 0.20 / 0.25 / 0.30 (all other live rules unchanged), alone and inside the hedged 80/20 (flagship short IWM h 1.0, yearly December rebalance). Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 0.15: alone 16.2 / 1.25 / -14.5; hedged 80/20 28.5 / 1.97 / -10.8.
+- 0.20: alone 31.3 / 1.84 / -10.5; hedged 80/20 40.1 / 2.36 / -9.6.
+- 0.25: alone 27.6 / 1.60 / -16.8; hedged 80/20 37.2 / 2.17 / -11.5.
+- 0.30: alone 24.9 / 1.33 / -21.4; hedged 80/20 35.0 / 1.93 / -15.1.
+
+Verdict: 0.20 stays, inside the mix too; the flagship's diversification does not make a more aggressive wheel pay. Note the sharp peak at 0.20 (0.15 alone earns only 16.2%): the wheel's result is sensitive to this one parameter, a fragility to keep in mind, though it matches the earlier finding that fixed 0.20 beats every dynamic-delta rule.
