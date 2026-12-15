@@ -6312,3 +6312,14 @@ How the flagship underweights: picks flagged `conviction` (A/D divergence) get w
 | 8.0 | 60.4 / 1.39 / 81.7 / 46.8 | 37.6 / 2.19 / 45.0 / 32.7 |
 
 (flagship columns after the first row: CAGR / Sharpe / to-2022 CAGR / 2023+ CAGR; 4.0 reproduces the placebo.) A stronger conviction weight raises CAGR smoothly but Sharpe is flat at 1.39 / 2.19 from 3x up: the conviction picks help in 2023+ and hurt in 2020-2022 (to-2022 CAGR falls from 88.9 at 1x to 81.7 at 8x). The signal only works from 2023 on, so it is a sign-flipping tilt, not a robust edge. Keep the official 4x; do not raise it. Dropping non-conviction picks (previous test) is the same tilt taken to the limit.
+
+## 2026-12-15 Conviction flag over the full history (flagship_conviction_years.py)
+
+Excess return over SPY per pick-month, conviction (A/D divergence, 4x weight) vs normal picks, 2016+:
+
+- 2016-19: conviction n 17, mean 3.8%, median 7.0% | normal n 171, mean 0.9%, median -0.7% | diff +2.9%, t 1.16
+- 2020-22: conviction n 16, mean 3.1%, median 1.5% | normal n 169, mean 6.4%, median 2.3% | diff -3.3%, t -1.19
+- 2023+: conviction n 15, mean 5.7%, median 0.9% | normal n 237, mean 2.8%, median 0.1% | diff +3.0%, t 0.91
+- all: conviction n 48, mean 4.2%, median 3.2% | normal n 577, mean 3.3%, median 0.5% | diff +0.9%, t 0.55
+
+Conviction picks beat normal picks in 2 of 3 periods (2016-19 and 2023+), lost in 2020-22, and the full-history difference is +0.9%/month with t 0.55 on only 48 picks. 2025 has a single conviction pick at +33.3%. Medians are better for conviction picks (3.2% vs 0.5%), but the evidence is weak. The 4x weight is neither proven nor refuted; keep it as is (it is the official rule) and do not raise it. The weight-bucket finding (underweighted picks near zero) is mostly the normal picks in conviction months, not proof that conviction is skill.
