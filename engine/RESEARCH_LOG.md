@@ -6201,3 +6201,7 @@ With pick cost 0.38% and IWM delta re-hedge 0.05%, the IWM borrow fee was swept 
 - 5%: 35.9 / 2.11 / -9.5 | 30.7 / 2.06
 
 Wheel alone: 31.3 / 1.84 | 28.4 / 1.88. Even at a 5% borrow fee (IWM is normally general collateral, well under 1%) the mix stays clearly ahead on Sharpe. Borrow cost is not a risk to the plan. The wheel's option fill sensitivity was checked earlier (knob edges: fill insensitive), so the cost picture is complete.
+
+## 2026-12-15 Flagship: trade only entries/exits (wheel_flag_keepw.py)
+
+Idea: cut flagship turnover by leaving retained picks at their drifted weight and only trading new picks and exits. Only 1.12 picks per month carry over (mean weight change 0.096 each), so turnover drops just from 1.56 to 1.45 of the book per month. With pick cost 0.38%, IWM delta re-hedge 0.05% and borrow 0.5%, the hedged 80/20 yearly mix goes from 37.1 / 2.17 / -9.5 (full rebalance) to 37.3 / 2.19 / -9.5 (2023+ 32.0 / 2.13), before the return effect of the drifted weights, which was ignored. A gain of 0.2 CAGR is noise; the flagship's turnover is almost all real pick changes, so there is little to cut. Not adopted.
