@@ -5111,3 +5111,8 @@ issuer records (nearest within 365 days); 6,658 events with a ticker. Buy next o
 ranked on 2017-2020 Sharpe: IS-best (small, 63d) 22% CAGR Sharpe 0.82 in sample, 2021+ -9% CAGR Sharpe -0.25 DD -56%.
 Best 2021+ cell (all, 63d) 12% / 0.52, below SPY (11.3% / 0.72 Sharpe). Refuted. Caveat: a filer that is itself a
 Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
+
+## 2026-12-15 Combo leverage (low 8-K count AND high insider buy ratio), refuted
+`insider_agg_lev combo`. 2x only when both fixed rules are on, else 1x. 2017-2020: on 17% of months, basket +6.70% vs
++6.21% off; 118.4% vs const 1.17x 115.3%. 2021+: on 19%, basket +1.92% vs +5.13% off (wrong way); 57.6% vs const
+1.19x 65.7%, Sharpe 1.55 vs 1.71. Refuted.
