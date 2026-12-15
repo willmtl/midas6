@@ -5888,3 +5888,14 @@ Verdict: no edge. QQQ is a worse hedge than IWM for the flagship (the drawdown g
 - ATM call h 0.5 x1.0: 42.7 / 2.10 / -12.3; x1.3: 55.5 / 2.04 / -16.1. Short IWM h 0.5 x1.0: 41.9 / 2.26 / -11.0.
 
 Verdict: no edge in the daily mix. The call hedge's monthly Sharpe gain does not carry over: on daily returns it is below even the unhedged 80/20 (2.06-2.10 vs 2.13), while the short IWM h 1.0 stays best (2.36). The month-end booking adds lumpiness that may cost some of the daily Sharpe, but the drawdown is also deeper than the short IWM at every leverage. Short IWM h 1.0 stays the hedge candidate; call hedge closed.
+
+## Beta-sized IWM hedge in the daily 80/20 mix (2026-12-15)
+
+`engine/experiments/wheel_flag_betahedge.py`. Instead of a fixed short IWM h 1.0 on the flagship sleeve, size the short by the sleeve's rolling beta to IWM (60 or 120 sessions, known at the prior close, clipped 0..2). The beta averages 0.78 (60d) and 0.80 (120d), lower since 2023 (0.73-0.74) than in 2020-22 (0.86-0.88). Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8.
+- Fixed h 1.0 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23); x1.3: 52.0 / 2.29 / -12.4.
+- Beta 60d x1.0: 40.9 / 2.35 / -11.1 (2023+ 2.21); x1.3: 53.2 / 2.27 / -14.6.
+- Beta 120d x1.0: 40.5 / 2.33 / -10.9 (2023+ 2.17); x1.3: 52.6 / 2.26 / -14.4.
+
+Verdict: no edge. The beta-sized hedge is just a smaller hedge on average; Sharpe ties or trails the fixed h 1.0 and the drawdown is 1.3-2.2 points deeper. Fixed h 1.0 stays.
