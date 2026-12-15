@@ -5088,3 +5088,12 @@ a label. That is survivorship bias, so a control runs plain stock 12-1 momentum 
 - indmom_6m is weaker (OOS top 0.38-0.50, IS spread -0.16..+0.34).
 - Verdict: the high numbers are mostly the survivor universe. Industry over stock momentum: -0.10 Sharpe IS, +0.11
   OOS. No edge, and Sharpe < 1 is far below the wheel. A point-in-time industry map would be needed to say more.
+
+## 2026-12-15: night and day beta (Hendershott, Livdan & Rosch 2020, JFE), refuted as a trade
+
+Script: engine/experiments/night_day_beta.py. Top 500 universe as in volume_batch.py, 252-day beta on the equal-weight universe known at the prior close, 2018-2026.
+- Overnight (close to open): the beta premium shows up. Fama-MacBeth slope +2.8 bp/day per unit beta, t 1.6 (<=2021 +4.6 bp t 1.7, 2022+ +1.3 bp t 0.6). The deciles rise from +0.0 to +7.7 bp/night, low to high beta.
+- Intraday (open to close): slope -0.1 bp, t 0.0. No reversal in either half. Only the top decile is negative (-2.0 bp).
+- Volume twist: split by SPY volume vs its 20-day mean. Overnight, using the prior day's volume, there is no difference (+2.2 vs +3.2 bp, both t < 2). Intraday, high-volume days give -15.6 bp t -4.1 and low-volume days +10.8 bp t +5.2. That split uses same-day volume, so it only says high-volume days are down days (beta times the market move). It is look-ahead and cannot be traded.
+- Book, high-minus-low beta overnight: +7.7 bp/night gross, t 1.5, about 19%/yr gross, Sharpe gross under 1. It turns over 4 sides a day, so it breaks even at 1.9 bp per side, before short borrow. Realistic open/close auction costs plus borrow eat it. The 2022+ half is t 0.6.
+- Verdict: the overnight beta pattern replicates in direction but weakly, the intraday reversal does not, and nothing survives costs. The long leg is just market overnight drift levered by beta, which the wheel already holds. No edge vs the final wheel.
