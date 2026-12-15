@@ -5313,3 +5313,15 @@ SQQQ/TQQQ for QQQ and SPXU/UPRO for SPY. The signal z is its z-score against the
 - The SPY contrarian effect holds in both halves, but it does not exist on QQQ, which is what the wheel trades.
   SPY-based gates on the QQQ wheel have failed before.
 Verdict: refuted for the wheel. The SPY-only contrarian read (UPRO/SPXU) is a weak lead and is not tradable here.
+- VIX ETP version, UVXY / (SVXY + UVXY) for QQQ: slope t +3.5 | +2.6 | +2.4 (5-day, overlapping). Long 5 days after
+  fear: 14.6% CAGR at Sharpe 0.89 | 0.79 | 1.01, in the market 40% of the time, vs buy-and-hold 0.84 | 1.20 | 0.51.
+  Long after greed: 0.30. On SPY: fear 0.72 vs buy-and-hold 0.71.
+- As a wheel put gate (`engine/experiments/wheel_levetf_gate.py`), [all | IS <=2023 | OOS 2024+] CAGR / Sharpe / DD,
+  against the final wheel at 31.29 / 1.83 / -9.56:
+  - UVXY no puts for 5 days after greed: 18.48 / 1.25 / -17.04.
+  - UVXY puts only after fear: 21.34 / 1.49 / -10.21.
+  - SQQQ no puts after greed: 25.14 / 1.58 / -9.91.
+  - SQQQ puts only after fear: 23.26 / 1.61 / -9.27.
+  - Every variant loses in both IS and OOS. Gating about half the put days throws away more premium than the
+    timing saves.
+Verdict on the gate: refuted. The UVXY fear read is a modest share-timing tilt on QQQ only.

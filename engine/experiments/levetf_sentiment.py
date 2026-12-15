@@ -1,7 +1,7 @@
 """Leveraged ETF trading as retail sentiment (Cheng & Madhavan 2009 on leveraged ETF dynamics; bull/bear leveraged ETF
 volume as a crowd-positioning gauge, e.g. the "SQQQ/TQQQ volume ratio" in trader lore): heavy trading in the 3x
 inverse fund relative to the 3x long fund marks fear, which a contrarian buys. Bear share = SQQQ dollar volume /
-(TQQQ + SQQQ dollar volume), and SPXU / (UPRO + SPXU) for SPY; z-score against its trailing 60-day mean / sd. Slope t
+(TQQQ + SQQQ dollar volume), SPXU / (UPRO + SPXU) for SPY, and long-VIX UVXY / (SVXY + UVXY) against both; z-score against its trailing 60-day mean / sd. Slope t
 of the next 5- and 21-day QQQ / SPY return on z [all | <=2021 | 2022+] (overlapping, read with care), and a book:
 long the index from the close when z > 1 (fear) for 5 days, else cash, and the reverse; 1 bp per switch, vs
 buy-and-hold; and long except in the 5 days after z < -1 (greed).
@@ -25,13 +25,13 @@ def show(x):
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 
-for ix, bull, bear in (('QQQ', 'TQQQ', 'SQQQ'), ('SPY', 'UPRO', 'SPXU')):
+for ix, bull, bear in (('QQQ', 'TQQQ', 'SQQQ'), ('SPY', 'UPRO', 'SPXU'), ('QQQ', 'SVXY', 'UVXY'), ('SPY', 'SVXY', 'UVXY')):
     dv = {tk: (lambda b: b.close * b.volume)(data.bars(tk, '2016-01-01')) for tk in (bull, bear)}
     sh = (dv[bear] / (dv[bull] + dv[bear])).dropna()
     z = (sh - sh.rolling(60).mean().shift()) / sh.rolling(60).std().shift()
     c = data.bars(ix, '2016-01-01').adj_close.reindex(z.index)
     nxt = c.pct_change().shift(-1)
-    print(f"\n{ix} ({bear} share mean {sh.mean():.2f})  [all | <=2021 | 2022+]")
+    print(f"\n{ix} {bear}/{bull} ({bear} share mean {sh.mean():.2f})  [all | <=2021 | 2022+]")
     for h in (5, 21):
         d = pd.DataFrame({'x': z, 'y': c.shift(-h) / c - 1}).dropna()['2017':]
         print(f"  slope t next {h:2d}d on z: " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':])))
