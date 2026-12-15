@@ -20,6 +20,7 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
    - CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002),
      VB_ONLY=cvvol,llorente.
+   - liquidity shock (Bali, Peng, Shen & Tang 2014), VB_ONLY=liqu.
    - Pastor & Stambaugh 2003 per-stock gamma and liquidity beta, VB_ONLY=ps_.
    - MAX (Bali et al. 2011) split by volume, realized skewness (Amaya et al. 2015), VB_ONLY=max,rskew.
    - industry momentum (Moskowitz & Grinblatt 1999), VB_ONLY=indmom.
@@ -156,6 +157,10 @@ vcv = (v.rolling(252).std() / v.rolling(252).mean()).shift(21)
 lx = ret1 * np.log(v / v50.shift())
 lb = (ret1 * lx.shift()).rolling(252).mean() / (lx.shift() ** 2).rolling(252).mean()
 F |= {'cvvol_neg': -vcv, 'llorente_pred': lb * ret5 * np.log(v.rolling(5).mean() / v50.shift(5)), 'llorente_b': lb}
+# Bali, Peng, Shen & Tang 2014 (RFS): liquidity shock LIQU = -(this month's Amihud ILLIQ - its past-12-month mean) / sd;
+# investors underreact, so stocks whose liquidity just improved keep rising next month.
+am = (ret1.abs() / dv).rolling(21).mean()
+F |= {'liqu_shock': -(am - am.shift(21).rolling(231).mean()) / am.shift(21).rolling(231).std()}
 # Pastor & Stambaugh 2003: per stock-month gamma in re(t+1) = a + b r(t) + g sign(re(t)) dollar volume(t) (order-flow
 # reversal, more negative = less liquid); market liquidity L = cross-section median gamma, its monthly change the shock,
 # and each stock's 24-month beta to it (high liquidity beta earns more). Excess returns over the equal-weight universe.

@@ -5097,3 +5097,10 @@ Script: engine/experiments/night_day_beta.py. Top 500 universe as in volume_batc
 - Volume twist: split by SPY volume vs its 20-day mean. Overnight, using the prior day's volume, there is no difference (+2.2 vs +3.2 bp, both t < 2). Intraday, high-volume days give -15.6 bp t -4.1 and low-volume days +10.8 bp t +5.2. That split uses same-day volume, so it only says high-volume days are down days (beta times the market move). It is look-ahead and cannot be traded.
 - Book, high-minus-low beta overnight: +7.7 bp/night gross, t 1.5, about 19%/yr gross, Sharpe gross 0.51. It turns over 4 sides a day, so it breaks even at 1.9 bp per side, before short borrow. Realistic open/close auction costs plus borrow eat it. The 2022+ half is t 0.6.
 - Verdict: the overnight beta pattern replicates in direction but weakly, the intraday reversal does not, and nothing survives costs. The long leg is just market overnight drift levered by beta, which the wheel already holds. No edge vs the final wheel.
+
+## 2026-12-15: liquidity shock (Bali, Peng, Shen & Tang 2014, RFS) in the top-500 cross-section, refuted
+
+Factor liqu_shock in volume_batch.py (VB_ONLY=liqu). LIQU = -(the 21-day Amihud ILLIQ minus its mean over the prior 11 months) / its sd. The paper says a liquidity improvement predicts higher returns next month because investors underreact.
+- Top decile or quintile (liquidity just improved), rebalanced every 5 or 21 days: IS Sharpe 0.48-0.58 vs the EW universe's 0.73. OOS 0.02-0.19 vs 0.26. Below the universe in both halves.
+- Top-minus-bottom spread: IS Sharpe 0.00-0.17, OOS -0.16 to +0.20, and the sign flips with settings.
+- Verdict: no edge. In large caps a falling Amihud measure mostly means the stock already went up on high volume, and nothing is left to underreact to.
