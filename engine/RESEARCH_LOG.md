@@ -4973,3 +4973,6 @@ picks 2021-2023; 16/72, 28/55, 37/68 in 2024/25/26), so nothing was chosen in sa
 excess -11.4% t -1.85, CAGR 100.3% vs baseline 98.1% (Sharpe 2.34 vs 2.30, DD -17.9% vs -20.1%). The ~100% is the
 flagship's own 2024+ return, not the veto (+2 points from 7 picks). Not a validated result; watch list only, needs
 picks after 2026-12 as the real check.
+Article-count variant (all Polygon articles, covered from 2021): month-relative tercile of the picks' 30-day article
+count. IS excess by tercile (fewest..most) +0.9% / -0.6% / -0.1% per month, no pattern; veto the IS-worst (middle)
+tercile: IS 16.8% vs 24.1% baseline, 2024+ 44.5% vs 98.1%. Refuted.

@@ -19,8 +19,8 @@ def main():
     def agg(r):
         d = pd.Timestamp(r.date)
         x = n[(n.ticker == r.ticker) & (n.t > d - pd.Timedelta(days=30)) & (n.t <= d)]
-        return pd.Series(dict(pos=(x.sent == "positive").sum(), neg=(x.sent == "negative").sum()))
-    p[["pos", "neg"]] = p.apply(agg, axis=1)
+        return pd.Series(dict(pos=(x.sent == "positive").sum(), neg=(x.sent == "negative").sum(), arts=len(x)))
+    p[["pos", "neg", "arts"]] = p.apply(agg, axis=1)
     p["net"] = p.pos - p.neg
     print("picks with any rated article, by year:", p.assign(y=p.date.str[:4], a=p.pos + p.neg > 0).groupby("y").a.agg(["sum", "size"]).to_dict("index"))
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
@@ -35,6 +35,15 @@ def main():
         v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
         print(f"{name:9} vetoed {int(bad.sum())} picks, excess {p.ex[bad].mean():+.2%} t {p.ex[bad].mean() / p.ex[bad].std() * bad.sum() ** .5:+.2f} | dates {sorted(p.date[bad].unique())} | IS {run(v[:'2023-12'])} | OOS {run(v['2024-01':])}")
     print(f"baseline  IS {run(base[:'2023-12'])} | OOS {run(base['2024-01':])}")
+    # news volume (article count, all years): month-relative tercile; the veto side (most- or least-covered third)
+    # and leverage are picked on 2021-07..2023, 2024+ is the check
+    p["q"] = (p.groupby("date").arts.rank(pct=True) * 3 - 1e-9).astype(int).clip(0, 2)   # single-pick months land in 2
+    print("excess by article-count tercile (0 = fewest), IS / OOS:")
+    print(p.groupby([p.date >= "2024", "q"]).ex.agg(["mean", "size"]).unstack(0).to_string(float_format=lambda v: f"{v:+.3f}"))
+    isx = p[p.date < "2024"].groupby("q").ex.mean()
+    bad = p.q == isx.idxmin()
+    v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
+    print(f"veto tercile {isx.idxmin()} (IS-worst) | IS {run(v[:'2023-12'])} | OOS {run(v['2024-01':])}")
     for lv in (1.5, 2.0):
         print(f"baseline {lv}x OOS {run(base['2024-01':], lv)}")
 
