@@ -4958,3 +4958,10 @@ Long: IS-best all/63d +26% CAGR Sharpe 0.97 in 2017-2020 (the 2020 IPO boom), 20
 on 2023-04..2024 and 2025+ is the check (short). 266,466 index rows, 22,763 events (one per ticker per 90 days), 19,459
 pass filters. Short IS-best (small, 5d) +1% CAGR Sharpe 0.16, 2025+ +5% Sharpe 0.33 DD -39%. Long IS-best (all, 63d)
 +10% / 0.55, 2025+ +14% / 0.65 DD -31%: a 10-slot long book of liquid stocks, market beta, SPY 2025+ 9.5% / 0.60. Refuted.
+
+## 2026-12-15 S&P 500 adds and drops on the join date, refuted
+`index_add`: Wikipedia "Selected changes" table (revision 1355685534), effective dates only (no announcement dates).
+~190 adds and ~190 drops 2016-06+ with a price. 32 cells (added/removed x long/short x entry 2 sessions before / 1
+after the effective date x hold 2/5/21/63). IS-best: short drops 2 sessions before, hold 5: 2017-2020 +4% CAGR Sharpe
+0.68, 2021+ +2% / 0.60. Long adds after joining, 63d: +7% / 0.54 both periods (market beta, SPY 2021+ 11.3%).
+Index effect gone, as Bennett-Stulz-Wang 2020 report. Refuted.
