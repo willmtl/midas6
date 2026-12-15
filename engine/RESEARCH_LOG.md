@@ -5871,3 +5871,15 @@ Sources: Saunders 1993 (AER); Hirshleifer & Shumway 2003 (JF), "Good day sunshin
 | sunshine % (data only to about 1977) | +10.2 bp (t 2.3) | n/a | n/a |
 
 The effect is strong before publication and is gone since 2000. Refuted.
+
+## Tax-loss selling and the turn of the year, top 500 (2026-12-15)
+
+Sources: Reinganum 1983 (JFE); Grinblatt & Moskowitz 2004 (JFE). Script: engine/experiments/tax_loss_toy.py. Stocks are sorted into quintiles by YTD return at Dec 15. Each window compares the loser quintile with the winner quintile and with the equal-weight universe, from 2017 to 2025, with t taken over the 9 years:
+
+| window | loser minus winner | loser minus EW |
+|---|---|---|
+| Dec 15 to year end | -0.53% (t -0.5) | -0.30% (t -0.4) |
+| year end to Jan 15 | +0.84% (t 0.5) | +1.02% (t 1.0) |
+| year end to Jan 31 | +0.48% (t 0.1) | +0.69% (t 0.3) |
+
+The signs point the way the theory says, but individual years swing by ±5%. In large caps there is no tradable rebound. Refuted.
