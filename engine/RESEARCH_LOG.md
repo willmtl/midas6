@@ -6045,3 +6045,8 @@ mean daily return, t: QQQ +0.4 (to 2019) / -0.2 (2020+), SPY +0.4 / -0.7; open-o
 case (QQQ 2020+ 0.45 vs 0.75). Wheel puts 1.5x in the open window: 37.54/1.70/-12.90 edge -1.43; the reverse (1.5x in the
 blackout) 40.33/1.81/-13.12 edge +1.70 vs frontier 1.79, consistent with a t < 1 return gap. No effect. Refuted.
 (data.bars history for QQQ/SPY starts later than 2000 in this cache, so "2000-2019" is the cached part only.)
+
+## Jobs report (NFP) announcement premium (Savor & Wilson 2013), 2026-12-15
+wheel_nfp.py: BLS rule dates (third Friday after the week of the 12th), bars from 2016-12. Release-day minus other-day
+mean return t: QQQ -0.4 (<=2023 -0.1, 2024+ -0.5), SPY +0.2 (+0.9 / small). Wheel puts 1.5x the session before: edge -0.66
+(Sharpe 1.83 at avg 1.02x); NFP week 34.97/1.73/-13.70 edge +0.01; control (other weeks) +0.35. No premium. Refuted.
