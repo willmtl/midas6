@@ -3172,6 +3172,11 @@ Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green b
 - Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
 - RSI added to the rotation (weekly; top 1 / top 3, QQQ fallback): skip RSI(14)>70: 13.1/0.63/-30 / 16.4/0.84/-25; green DD, lowest RSI(14): 4.1/0.29/-51 / 7.2/0.43/-29; DD + DD-RSI above its signal: 6.4/0.38/-33 / 13.5/0.71/-25. Plain DD 9.1 / 17.2. Daily is worse in every case. Only the RSI>70 skip helps top 1 (9.1 -> 13.1), still below SPY hold; nothing beats QQQ buy-hold (17.4). Refuted.
 - Heikin Ashi added (eligible only if HA trend up: `weekly_ha` n=4 or `weighted_ha` n=10 > 0 on adjusted OHLC; weekly rebalance, top 1 / top 3): weekly HA 16.2/0.73/-33 / 16.2/0.82/-25; daily HA 15.1/0.71/-22 / 17.0/0.87/-22; + skip RSI>70 with weekly HA 16.1/0.74/-27 / 14.2/0.74/-26; with daily HA top 3 16.2/0.84/-23. HA fixes top 1 whipsaw (9.1 to 15-16) and trims DD ~3 pts on top 3, but no CAGR gain: best (DD + daily HA top 3 weekly 17.0/0.87/-22) still ties QQQ buy-hold (17.4/0.76/-36), ~11 pts below the QQQ wheel. Daily rebalance worse in every case. No edge.
+- HA as the ranking (pick highest HA trend; weekly rebalance, top 1 / top 3): green DD ranked by weekly HA 13.2/0.65/-29 / 14.1/0.76/-25; by daily HA 14.7/0.72/-28 / 12.3/0.68/-29. HA alone, no DD: weekly HA 11.6/0.57/-31 / 14.9/0.74/-29 (weekly HA has few distinct values, ties send 34-78% to the QQQ fallback); daily HA 16.6/0.77/-30 / **18.6/0.94/-21** (2020-22 14.6, 2023+ 21.8 vs QQQ 7.6 / 25.3). Best rotation so far: daily HA top 3 weekly beats QQQ buy-hold by 1.2 CAGR with 14 pts less DD, all from 2020-22; lags QQQ since 2023; still ~10 pts below the QQQ wheel. Daily rebalance of daily HA collapses (5-8 CAGR): whipsaw. Not an edge over the wheel.
+- Earlier entry for daily-HA top 3 (rotate_ha.py; CAGR/Sharpe/DD): lookback n=3/5/7/10/15 on Fridays 16.1/14.1/16.8/18.6/15.6; same n=10 rebalanced on Mon/Tue/Wed/Thu instead of Fri 12.3/6.8/5.8/11.8 (mean of 5 weekdays ~11); every 1/2/3 days 7.9/11.0/12.5; daily with a hold-until-out-of-top-K buffer (K=4/5/6) 8.1/10.9/12.2; executing at the next open instead of next close 15.1 (Fri). Every earlier entry is worse, and the 18.6 depends on the Friday rebalance day: weekday luck, not an edge. Retract the 'best rotation' note: daily HA top 3 is ~11 CAGR on a typical rebalance day, below QQQ buy-hold.
+- Staggered (5 sleeves, one rebalancing per weekday) daily-HA top 3: n=5 9.4/0.55/-27, n=10 11.0/0.63/-26 vs QQQ buy-hold 17.2/0.76/-36. Confirms the Friday 18.5 was rebalance-day luck. HA sector rotation closed.
+- Rotation as a crash brake for the QQQ wheel (wheel_rot_brake.py; new puts only while the gate is on; CAGR/Sharpe/DD/2022 DD/% days puts on): base 28.5/1.54/-13.6/-10.8/100; QQQ daily HA > 0 17.7/1.35/-13.0/-8.2/64; QQQ in HA top 3 of 12 14.9/1.41/-10.2/-5.6/26; top 6 26.5/1.54/-14.2/-12.0/52; **QQQ DD vs SPY green 27.3/1.63/-14.7/-5.1/56**; DD vs RSP green 22.2/1.42/-14.6/-10.0/60; HA > 0 or DD vs SPY green 27.1/1.58/-13.4/-8.9/79. Only DD-vs-SPY lifts Sharpe (1.63) and halves the 2022 DD, at -1.2 CAGR and no better max DD (2020 crash is not caught). Candidate for a leverage-matched test against the weekly HA put gate.
+- Refuted on the final wheel (wheel_dd_gate_final.py; earnings skip, exp_same): DD-vs-SPY put gate lev 1.0/1.25/1.5 = 24.6/1.57/-13.8, 30.3/1.53/-18.2, 35.8/1.50/-22.3 vs final wheel at the same max DD (lev 1.33/1.67/2.02) 41.7/1.78/-13.7, 52.4/1.76/-18.0, 63.0/1.75/-22.1. Final unlevered 31.3/1.83/-9.6: the gate even raises max DD (-13.8) and 2021 drops to 3.1% (final 1.0x 2021 ~20%). Earlier Sharpe gain was only vs the old base without the earnings skip. Do not propose it again; final wheel ungated stays.
 
 ## 2026-12-14 — Flagship per-pick factor scan + momentum pick tests (no change)
 591 of 618 trace picks scored at formation. Rank IC with next-month return (H1 / H2):
@@ -3518,6 +3523,133 @@ OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + 
 (22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
 call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
 
+## 2026-12-14 — Fundamentals quality_gate on flagship ("test it all"): all refuted
+Each arm keeps the better half of candidates on one factor (`KW='{"quality_gate":...}'`). Base flagship +26,994%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+| Gate | Total | Sharpe | Halves | DD |
+|---|---|---|---|---|
+| -sh_g12 (buyback yield) | +20,426% | 1.81 | 1.97 / 1.63 | -23.2% |
+| fcf_margin | +18,421% | 1.80 | 1.99 / 1.60 | -20.2% |
+| fscore (Piotroski 0-9) | +15,924% | 1.77 | 1.97 / 1.56 | -23.5% |
+| net_cash | +16,673% | 1.71 | 1.86 / 1.54 | -26.5% |
+| -asset_g | +14,537% | 1.69 | 1.93 / 1.44 | -20.7% |
+| -accruals | +13,367% | 1.65 | 1.88 / 1.40 | -30.8% |
+| current_ratio | +13,258% | 1.64 | 1.85 / 1.43 | -23.9% |
+| accruals | +12,157% | 1.61 | 1.83 / 1.38 | -20.7% |
+| altman (no RE term) | +10,409% | 1.60 | 1.77 / 1.41 | -32.0% |
+
+Every gate loses in the second half (1.38-1.63 vs 1.86); first-half bumps (fcf 1.99, fscore/buyback 1.97) are noise. Halving the pool hurts more than any quality tilt helps. Untestable: dividend yield, full Altman Z (no retained earnings/dividends), EV/EBITDA (no D&A). Note: KW suffix strips "-", so `x` and `-x` share a trace file.
+
+## 2026-12-14 — Soft fundamentals on flagship: refuted
+Follow-up to the 50% quality_gate test. Base +26,994%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+`qg_cut=0.2` = drop only the worst 20% of sleeve candidates on the factor (no-data names kept); `qsize=x` = half weight when the pick is below the universe median.
+
+| Arm | Total | Sharpe | Halves | DD |
+|---|---|---|---|---|
+| cut 20% F-score | +21,163% | 1.86 | 2.12 / 1.59 | -24.4% |
+| cut 20% buyback (-sh_g12) | +20,697% | 1.82 | 1.98 / 1.65 | -19.9% |
+| cut 20% FCF margin | +17,117% | 1.80 | 2.03 / 1.54 | -22.7% |
+| half-size low FCF margin | +20,463% | 1.87 | 1.95 / 1.78 | -21.4% |
+| half-size low F-score | +17,185% | 1.87 | 1.93 / 1.80 | -14.2% |
+| half-size high share growth | +15,852% | 1.79 | 1.81 / 1.78 | -18.3% |
+
+Cuts still fail the second half (1.54-1.65). Half-sizing is closer but below base in both halves; F-score sizing lowers DD to -14.2% at a large return cost (de-risking, not edge). Tie-break not tested: picks come from ~10 sector rankers with no common score. Fundamentals closed for the flagship.
+
+## 2026-12-15 — Is the flagship curve-fit? Five checks
+Base: +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+1. **Walk-forward over the 90 saved variant traces** (choose on 2016-2020 Sharpe, score 2021-2026): best in-sample variant (rebal 2, IS 2.48) gets OOS 1.34; top-5 by IS get OOS 1.34-1.76. Flagship IS 2.04 (rank 9/90), OOS 1.82 (rank 10). corr(IS, OOS) across variants 0.56; median OOS 1.51. An honest in-sample choice would have landed ~1.3-1.7, not 1.82.
+2. **Deflated Sharpe** (Bailey/López de Prado, monthly, skew 1.28 kurt 5.7): hurdle 0.77 ann at N=90 trials, 0.89 at N=300; DSR prob 1.00. Passes, but only counts trials inside this family.
+3. **Random-pick placebo** (`placebo_seed`: same sleeves, filters, timing, sizing; random eligible name; 56% of picks still coincide, small pools): 5 seeds Sharpe 1.24/1.26/1.39/1.42/1.55 (mean 1.37), CAGR 43-58%, DD -25% to -40%. The ranker adds ~+0.5 Sharpe over random; all 5 seeds below base. Most return comes from sector rotation + filters, which were themselves tuned on this data.
+4. **Costs** (`cost_bps` on turnover): 50 bps Sharpe 1.59, CAGR 56.8%, halves 1.66/1.51, DD -24%; 100 bps Sharpe 1.26, CAGR 41.6%, DD -29.6%.
+5. **Forward ledger**: empty; first book (2026-12-31) freezes after its formation date. No live evidence yet.
+
+Read: real edge likely, headline inflated. Realistic expectation ~Sharpe 1.2-1.5 after costs and selection bias, not 1.92.
+
+## 2026-12-15 — Sit out downturns? Refuted (user: "market is in a downturn, better not to buy")
+Base flagship (pullback half only): +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+| spy200 mode | Total | CAGR | Sharpe | Halves | DD |
+|---|---|---|---|---|---|
+| pullback_half (pullback half + below 200d half) | +10,888% | 58.8% | 1.87 | 1.98 / 1.75 | -18.6% |
+| half (below 200d half) | +13,127% | 61.7% | 1.80 | 1.95 / 1.64 | -21.0% |
+| sma50_cash (SPY < 50d cash) | +5,066% | 47.4% | 1.63 | 1.69 / 1.56 | -16.3% |
+| pullback_cash (pullback half + below 200d cash) | +3,936% | 43.9% | 1.54 | 1.70 / 1.36 | -24.1% |
+| cash (below 200d cash) | +4,759% | 46.5% | 1.48 | 1.68 / 1.26 | -24.8% |
+
+Cash below 200d even deepens DD (-24.8%): worst months come in uptrends, and the rebound months are skipped.
+Regime splits of the base trace (month-end SPY state at formation): below ~200/300/400/500d avg months average +8.1/+7.0/+7.3/+6.9% vs +5.1-5.5% above. Monthly floor pivots: below S2 +7.6% (n=7), above R1 +3.6% (n=48); quarterly: below S2 +29.4% (n=2), S2-S1 +9.2% (n=10), above R1 +3.7% (n=77). Value picks rebound out of selloffs; stay invested.
+### 2026-12-14: Heikin Ashi on QQQ shares and the QQQ wheel (`engine/experiments/wheel_ha.py`)
+HA = `indicators.weighted_ha` > 0 (daily n 1/3/5/10/20) or `weekly_ha` (n 1/2/4/8); green = > 0, red = < 0.
+- QQQ shares long/cash (Yahoo 1999+, excess Sharpe, best parameter pre-2016 scored 2016+): HA d20 0.76 post vs
+  buy-hold 0.75, DD -30% vs -35%; TSMOM 0.73, 50/200 0.73, MACD>0 0.76 (DD -20%). Grid median 0.62, d1 0.32. Same
+  story as the other trend rules: no return edge, some DD control, MACD/SMA do it better.
+- Best QQQ wheel (`down+intra`, 7 DTE, 0.20-delta puts, 0.50-delta calls, roll), 2020-03 on, CAGR / Sharpe / DD /
+  2020-22 / 2023+: base 28.5 / 1.54 / -13.6 / 28.2 / 28.6.
+  - Calls on HA red instead of down+intra: 10.1-12.1 / 0.80-0.98 (calls too often, shares called away). Calls on
+    down+intra AND HA red: 26.8-27.2 / 1.39-1.47. All worse.
+  - Puts only on HA green: 11.0-18.4 / 1.02-1.35. Worse.
+  - Puts only on HA red: d3 23.5 / 1.39, d10 20.4 / 1.31, w1 18.9 / 1.28, w4 25.1 / 1.65 / -8.5 (2020-22 29.7, 2023+
+    21.7). w4 is the lone cell above base on Sharpe and DD, with lower CAGR, worse 2023+, and its neighbours all below
+    base: noise, not adopted.
+Weekly grid on the wheel (puts only on weekly HA red, `weekly_ha` n): w1 18.9 / 1.28 / -9.9, w2 identical, w3 21.1 /
+1.34 / -10.1, w4 25.1 / 1.65 / -8.5, w6 25.4 / 1.65 / -8.8, w8 20.7 / 1.36 / -10.5. Calls gated on weekly red, or puts
+on weekly green: all below base for every n. So w4-w6 is a 2-cell plateau, not a lone cell.
+Levered to the base's drawdown (puts on lev x cash, margin at T-bill + 1%):
+| puts on weekly HA red | CAGR / Sharpe / DD / 2020-22 / 2023+ |
+|---|---|
+| w4, lev 1.25 / 1.5 | 30.8 / 1.61 / -10.5 / 37.1 / 26.2; 36.6 / 1.59 / -12.9 / 44.9 / 30.6 |
+| w6, lev 1.25 / 1.5 | 31.1 / 1.62 / -10.8 / 37.1 / 26.7; 36.9 / 1.60 / -12.9 / 44.9 / 31.2 |
+| base, lev 1 | 28.5 / 1.54 / -13.6 / 28.2 / 28.6 |
+At matched DD (-12.9 vs -13.6) the weekly-red put gate x1.5 beats the base by +8 CAGR, and in both halves (2023+ 30.6-31.2
+vs 28.6). CANDIDATE, not adopted: one 2020-26 sample (no options before 2020, no walk-forward), w1-w3 and w8 below base,
+margin needed, and 2023+ unlevered is 6 points under base (the gain comes from leverage on fewer, better-timed puts).
+Shares and the call side: refuted.
+
+### 2026-12-14: checks on the weekly HA put gate (`engine/experiments/wheel_ha_check.py`, `wheel_synth_crash.py` tail)
+Fair leverage, QQQ wheel 2020-03 on (CAGR / Sharpe / DD / 2020-22 / 2023+):
+| puts filter | lev 1.0 | lev 1.5 |
+|---|---|---|
+| none (base) | 28.5 / 1.54 / -13.6 / 28.2 / 28.6 | 41.7 / 1.48 / -21.3 / 42.9 / 40.8 |
+| weekly HA w4 red | 25.1 / 1.65 / -8.5 / 29.7 / 21.7 | 36.6 / 1.59 / -12.9 / 44.9 / 30.6 |
+| weekly HA w6 red | 25.4 / 1.65 / -8.8 / 29.7 / 22.3 | 36.9 / 1.60 / -12.9 / 44.9 / 31.2 |
+| last weekly candle red | 25.8 / 1.54 / -10.2 / 26.3 / 25.2 | 37.5 / 1.48 / -15.4 / 39.5 / 35.7 |
+| RSI14 < 50 | 22.5 / 1.37 / -12.4 | 32.6 / 1.31 / -19.5 |
+| below EMA50 | 22.3 / 1.33 / -12.0 | 31.6 / 1.26 / -19.3 |
+| daily HA d3 red | 23.5 / 1.39 / -19.4 | 33.3 / 1.32 / -29.0 |
+| isortino < 0 | 12.4 / 0.99 / -11.6 | 16.7 / 0.89 / -18.8 |
+Placebo, random whole weeks with the same 34% red share, lev 1.5, 10 seeds: Sharpe median 1.13, max 1.28, CAGR 13-25.
+So the HA gate is not just "fewer puts + leverage": it beats the base at equal leverage on Sharpe and DD (-12.9 vs -21.3
+at 1.5x) and every random gate. Plain last-week-red keeps the CAGR but not the DD cut.
+Year by year % (base 1x, base 1.5x, w4 1x, w4 1.5x, w6 1.5x): 2020 59.9 / 94.1 / 55.5 / 85.8 / 85.8; 2021 18.0 / 29.3 /
+8.9 / 14.3 / 14.3; 2022 8.5 / 11.6 / 23.6 / 35.1 / 35.1; 2023 39.1 / 57.8 / 10.4 / 13.3 / 13.3; 2024 12.7 / 16.5 / 8.7 /
+10.8 / 14.5; 2025 30.9 / 44.3 / 36.5 / 55.3 / 55.3; 2026 31.0 / 44.6 / 32.6 / 47.2 / 45.2. Gate wins 2022/2025/2026,
+loses big in steady bulls (2021, 2023: 13 vs 58 levered). Lumpy: a few years carry it.
+Other wheels (2020-03 on): SPY none 15.8 / 0.89 / -25.1, gate w4 or w6 16.2 / 0.92 / -24.8 (lev 1.5: 18.8 / 0.87 vs
+20.3 / 0.90): tiny plus. IWM none 11.1 / 0.74 / -25.4, gate 2.4 / 0.27 / -25.4: kills it. Not a general rule.
+Synthetic BS wheel 1999+ (calls on down days, m 1.422, gate from Yahoo weekly HA): no gate 30.6 / 2.21 / -35.6, w4 red
+14.2 / 1.42 / -27.4, w6 13.4 / 1.35; at 1.5x 47.3 / 2.12 / -50.8 vs w4 20.6 / 1.34 / -39.4. Worse in every era (dot-com
+44.2 vs 37.7, GFC 29.9 vs 17.2, 2003-19 27.8 vs 10.6). But the synth also says 2020-26 gate 14.2 vs real 25.1, so the
+simplified sim (no rolls, fixed 5-session puts, no intraday leg) does not reproduce the gate; weak evidence, not a refute.
+Verdict: stays CANDIDATE, not adopted. Real-chain evidence (placebo, equal leverage) favours it; IWM, the long synthetic
+and the 2021/2023 years argue against. Needs margin. TLT wheel already done (1.5% CAGR, no).
+Flagship pick filter `wha_skip` (skip picks whose weekly HA n4 is red at formation, `KW='{"wha_skip": true}'`):
++3,474%, 43.9%/yr, Sharpe 1.27 (halves 1.42 / 1.15), DD -22.7%, 118 months vs flagship +26,994%, 73.5%, 1.92 (1.98 / 1.88),
+-18.6%. Refuted: the cheap value picks are often in red weekly trends and those are the winners.
+### 2026-12-14: mega-cap news jumps, do they run to +30-40% in 60 sessions? (`engine/experiments/mega_news.py`)
+Universe: common stocks >= $50B on each year's first session, 2017-2026 (Polygon point in time, 259 names; grouped
+daily is 403 before ~2016-12). Jump = close beats SPY by >= 5%, stock-specific (<= 3 names that day: the 2020 rebound
+out), 1644 jumps. Type from the company's 8-Ks filed that day or the day before: earnings (2.02) 479, deal
+(1.01/2.01/3.02) 18, other 8-K 83, none 1064 (outside news; also foreign filers with no 8-K: PDD, BABA). Entry at the
+jump-day close, 60 sessions. Raw: touch +30% 20% of jumps vs 8.5% any day, but touch -20% 29% vs 15%: jumps come
+from volatile names. Minus the same stock's any-day average (touch30 / touch40 / stop20 / ret_60): earnings -4.0 /
+-2.6 / -1.2 / +0.1 pp; deal +6.6 / +3.1 / +5.9 / +1.6 (n 18); other 8-K +4.0 / +3.2 / -1.7 / +0.8; none +2.6 / +2.9 /
++3.4 / +1.0. Down >= 20% from the 52w high first: earnings ret_60 +3.2 pp (n 148, t ~2), other 8-K +5.9 pp (n 45,
+t ~2), deal -14 pp (n 7), none +0.4 pp. Verdict: no edge. After the news day the odds of +30% are the stock's
+normal odds; the big turnarounds (INTC 2025-08, STX 2026-02, TSLA 2020-06) can't be told apart from the jumps
+that faded. Weak lead only: beaten-down mega cap + earnings jump, ~+3 pp over 60 sessions (multiple tests, t ~2).
+Not done: order-book news inside earnings releases (needs the text), splitting outside news by source.
+
 ### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
 Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
 - New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
@@ -3540,3 +3672,132 @@ for unadjusted reverse splits (a day > +400%). Entry t+1, 12m hold, dead name ex
 - Point in time (name in XBI's roster at entry, 2019-09+): baseline +0.9; near low +15.2 t 0.9 (drop best 5: 0.0);
   + green DD +7.5 t 0.5 (placebo p 0.84); + vol >= 70% + green DD -8.2.
 - Verdict: no edge. The full-sample near-low "edge" is survivorship plus a few lottery winners; DD timing adds nothing on biotech.
+## 2026-12-15: morning call sale (09:35) on the final QQQ wheel
+
+`CALLS=1 python engine/live/morning_real.py`: sell the 0.50-delta call (or put, or both) at the real 09:35 quote the morning after the signal day, instead of at the close. Every day, fill 0.5 / 0.0.
+
+| open at | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| close (final wheel) | 32.65 | 1.84 | -10.78 |
+| 09:35 put | 26.60 | 1.41 | -15.85 |
+| 09:35 call | 29.06 | 1.71 | -10.95 |
+| 09:35 put + call | 23.99 | 1.31 | -15.85 |
+
+Fill 0.0 is the same within 0.1. Refuted: a morning call costs 3.6 CAGR (2020-22: 28.7 vs 37.1). The down-day close is the better moment for both legs.
+### 2026-12-14: mega-cap earnings with strong revenue growth (ORCL-style "revenue +30%"), +30% within 60 sessions? (`engine/experiments/mega_news.py`, rewritten; the 8-K jump version is in git history)
+$50B+ universe as above, 2017-2026, 5125 releases. Revenue = EODHD quarterly totalRevenue of the quarter reported,
+YoY growth and acceleration; reaction = reaction-day return minus SPY; entry = reaction-day close; vs own = minus the
+same stock's any-day average. Baseline any day: touch30 8.4%, ret_60 +2.9%. Growth >= 30% (n 664): touch30 15.1%
+raw but -3.5 pp vs own, stop20 +2.5 pp, ret_60 -1.6 pp. Growth 20-30% (512): -0.1 / -0.6 pp. Growth >= 20% with
+reaction >= +5% (264): touch30 15.5% raw, -5.2 pp vs own, ret_60 -2.8 pp; + accelerating 5pp+ (99): -6.1 / -1.5 pp.
+High growth only marks volatile names; the news is priced on the day. Contrarian lead instead: down >= 20% from the
+52w high with revenue falling (n 312): touch30 22.1% (+13 pp vs own), ret_60 +7.6% (+6.0 pp); ex-2020 n 227, touch30
+16%, ret_60 +5.8% (2022 +3%, 2023 +3%, 2024 +5%, 2025 +11%). Not in the data: guidance, segment growth (cloud),
+RPO/backlog, revenue vs estimate (the surprise, which is what the ORCL-type jump reacts to).
+Rerun with 2020 left out of events and baseline (user: ignore the rebound), 4590 releases, baseline touch30 7.3%:
+growth >= 30% (594) -3.2 pp touch30 / -1.6 pp ret_60 vs own; growth >= 20% + reaction >= +5% (242) -5.0 / -2.6 pp.
+Down >= 20% first: growth >= 30% (198) -1.7 / -1.8 pp with stop20 +9.8 pp; growth 20-30% (121) +8.1 / +3.6 pp;
+revenue falling (227) touch30 16.3% (+7.9 pp vs own), stop20 -4.9 pp, ret_60 +5.8% (+5.2 pp). Verdict unchanged:
+strong growth at the report is no buy signal; beaten-down + falling revenue stays the only lead (many cuts tested).
+
+## 2026-12-15 What drives a mega-cap +30% in 60 sessions: market, sector or the stock itself? (`experiments/mega_30_drivers.py`)
+Episodes: 567 cases where a $50B+ stock gained 30% or more close-to-close within 60 sessions, across 173 tickers. Overlapping windows count once; 2020 is out. The data effectively starts in 2019 because XLC only exists from 2018-06 and each beta needs the 252 sessions before the episode. The log return is split into three parts:
+- market: beta × SPY;
+- sector: beta × the SPY-residual return of the best-correlated sector ETF (SPDR or SMH);
+- own: the rest.
+
+| part | episodes mean | median share of the gain | any 60-session window |
+|---|---|---|---|
+| total | +30.1% | 100% | +0.9% |
+| market | +9.5% | 28% | +2.5% |
+| sector | +4.6% | 11% | -0.1% |
+| own | +16.0% | 56% | -1.5% |
+
+- SPY over an episode: median +7.2%. SPY ≥ +10% in only 27% of episodes. The market part is at least half the gain in 23% of episodes; the stock's own part is at least half in 56%.
+- 93% of windows contain an earnings day, but earnings days carry only about 12% of the gain. The 3 best days carry a median 66%, so the moves are jumpy, mostly on news other than earnings.
+- Sector: SMH (semis) has 135 of the 567 episodes, with a large sector part (+8.6%). For XLE, the sector part dominates (oil). Elsewhere the stock's own part leads.
+- Most episodes: NVDA 13, TSLA 11, AMD 10, LRCX 10, AMAT/ASML/AVGO/MU/NFLX 9. These are high-beta names, so beta × SPY turns a +7% market into about +10-12%.
+- Verdict: not just SPY. A +30% in a mega cap is roughly 1/3 market (high beta in an up market), 1/6 sector (mostly semis), and 1/2 stock-specific jumps concentrated in a few days, which earnings explain only partly. Hypothesis for later: those jump days are the news days (analyst calls, AI deals, index adds); not tested here because news text is needed.
+
+## 2026-12-15 Residual momentum on $50B+ stocks (`experiments/mega_resid_mom.py`): refuted; raw momentum is the by-product
+Each month-end, $50B+ stocks are ranked by 12-1 momentum (the 252 sessions before the month-end minus the last 21). The residual score strips out the market (SPY) and the sector (the best-correlated SPDR or SMH, net of SPY) and divides the summed residuals by their std (Blitz). Hold the top N equal weight for the month, with 10 bps per side on turnover. Period 2018-01 to 2026-12.
+
+| book | CAGR | ex-2020 CAGR | vol | max DD | Sharpe |
+|---|---|---|---|---|---|
+| residual top 5 | 12% | 14.0% | 25% | -34% | 0.59 |
+| residual top 10 | 6% | 6.6% | 23% | -34% | 0.36 |
+| residual top 20 | 6% | 7.3% | 22% | -33% | 0.40 |
+| raw momentum top 5 | 32% | 37.2% | 42% | -55% | 0.88 |
+| raw momentum top 10 | 20% | 22.6% | 36% | -51% | 0.68 |
+| raw momentum top 20 | 15% | 17.0% | 30% | -41% | 0.62 |
+| equal-weight universe | 10% | 10.8% | 20% | -34% | 0.56 |
+| SPY | 11% | 12.8% | 19% | -34% | 0.65 |
+| QQQ | 17% | 19.1% | 24% | -36% | 0.76 |
+
+- Residual momentum is below SPY at every N, so the stock-specific part of past winners doesn't persist.
+- Raw momentum works, but it is a high-beta bet (beta 1.36-1.44) that rides the market and sector parts. Top 5 at 32% CAGR is near the QQQ wheel (31.31%) but with a -55% drawdown against the wheel's roughly -14%. It was +148% (top 10) and +181% (top 5) in 2020.
+- Caveats: survivorship (mega caps that later vanished have no bars and count 0% for the rest of that month); top-N choice is a multiple-testing risk; there are no taxes.
+- Verdict: no new trade. Raw mega-cap momentum is QQQ with more beta and a worse drawdown.
+
+## 2026-12-15 Contrarian lead check: mega caps down 20%+ that report falling revenue (`experiments/mega_contrarian.py`)
+Question: is the earlier lead (16% reach +30% in 60 sessions, against about 7% on any day) only "beaten-down stocks are volatile"? Data: $50B+ stocks, ex-2020.
+
+| group | n | touch30 | stop20 | ret_60 |
+|---|---|---|---|---|
+| any day | 289k | 7.4% | 13.9% | +2.2% |
+| any day down ≥20%, vol matched | 54k | 11.7% | 21.5% | +2.4% |
+| earnings down ≥20%, revenue growing | 896 | 13.7% | 26.0% | +2.1% |
+| **earnings down ≥20%, revenue falling** | 227 (89 tickers) | 16.3% | **13.2%** | +5.8% |
+| earnings down ≥30%, revenue falling | 119 | 23.5% | 16.8% | +7.0% |
+| earnings not down, revenue falling | 583 | 2.7% | 6.3% | +1.8% |
+
+- It is not only volatility. The upside rises with the depth of the drawdown (12.8 → 16.3 → 20.2 → 23.5% for down 15/20/25/30%). The -20% odds fall back to the any-day level (13%), while beaten-down stocks with growing revenue keep high downside (26%). Stop20 against the vol-matched placebo: 13.2% vs 21.5%, about 3.7 standard errors before clustering. Touch30: 16.3% vs 11.7%, only about 1.9 standard errors.
+- Weak spots:
+  - Years are uneven: 2018 0%, 2023 8%, 2024 5% touch30. The signal is mostly 2022 (n 62) and 2025.
+  - The +30% hits are concentrated: 37 hits from 24 tickers (COIN 4, TSLA 4, NVDA 3).
+  - The lead was found among about 20 cuts, so this is partly the same sample that found it.
+- Subsets: the 10 biggest by cap had 8 events (5 hits); the 10 most volatile from the prior year had 27 events, 48% touch30 and +14% ret_60. Both are too small to trust.
+- Book: buy at the reaction-day close, hold 60 sessions, 5 slots × 20%, about 60% invested on average. 2017-11 to 2026-12: CAGR 16%, vol 18%, max DD -19%, Sharpe 0.91, beta 0.50, alpha +10%/yr against SPY (12%, -34%) and QQQ (17%, -36%).
+- Verdict: the first lead to survive a placebo, mainly as lower downside, not a bigger upside. As a standalone book it is below the wheel (31.31%). Untested: whether it adds to the wheel as a sleeve (correlation with the wheel, leverage to fill idle cash), and a true out-of-sample period.
+
+## 2026-12-15 Contrarian: deeper drawdowns × indicators, and as an add-on to the final wheel (`mega_contrarian.py`, `wheel_contrarian_addon.py`)
+Depth × indicator. Events are mega-cap earnings with revenue falling; touch30 / stop20 within 60 sessions; ex-2020. The placebo is any day at the same depth.
+
+| depth | placebo touch30/stop20 | signal n | touch30/stop20 | best indicator cut |
+|---|---|---|---|---|
+| 30% | 21.3 / 32.0 | 119 | 23.5 / 16.8 | reaction ≤ 0: n 57, 29.8 / 14.0 |
+| 40% | 29.6 / 38.7 | 51 | 39.2 / 21.6 | reaction ≤ 0: n 24, 50.0 / 20.8 |
+| 50% | 36.9 / 45.1 | 19 (9 tickers) | 57.9 / 31.6 | n < 13 |
+| 60% | 43.5 / 53.0 | 5 (2 tickers) | — | — |
+| 70% | 48.6 / 55.6 | 3 (1 ticker) | — | — |
+
+- Deeper drawdowns raise touch30, but the placebo rises with them (it's volatility). The signal's edge stays the same shape as at 20%: the -20% odds stay well below the placebo's.
+- Indicators:
+  - A negative reaction-day return beats a positive one at every depth (contrarian again).
+  - RSI < 30 and "decline slowing" have n ≤ 17.
+  - RSI ≥ 50 and above the 50-day SMA are worse than no filter.
+  - Below 50% depth there are fewer than 20 events from a handful of tickers, so they can't be used.
+- Books (5 slots, 60 sessions, 2017-11+):
+  - d20: 16% CAGR, DD -19%;
+  - d30: 9%, -23%;
+  - d40: 7%, -15%.
+  Deeper means fewer trades and more idle cash (invested 60/43/23%).
+
+Add-on to the final wheel (earnings skip, exp_same, lev 1 = 31.29% CAGR, DD -9.56%, from 2020-03). The book's daily correlation with the wheel is +0.28 to +0.31. Overlay on margin pays the T-bill rate + 1% on the invested share. Compared at about the same max DD, plain wheel leverage wins every time:
+
+| | CAGR | max DD | Sharpe |
+|---|---|---|---|
+| wheel + 0.25 × d20 | 35.60 | -12.87 | 1.81 |
+| wheel lev 1.2 | 37.25 | -12.28 | 1.80 |
+| wheel + 0.5 × d20 | 39.72 | -17.23 | 1.72 |
+| wheel lev 1.4 | 43.29 | -14.83 | 1.78 |
+| wheel + 0.25 × d40 | 33.38 | -10.61 | 1.78 |
+| wheel lev 1.1 | 34.58 | -11.00 | 1.81 |
+
+Mixes without margin (0.8/0.2, 0.6/0.4) lower CAGR to 21-29%. Verdict: refuted as an add-on. It doesn't clear the bar of 2-3 CAGR points without more drawdown, so no paper trade. Caveats: 2020 events are missing from the book (mega_news excludes them), and the overlay ignores the margin limits of a real account.
+## 2026-12-15 — Pivot points on the final wheel and QQQ shares (no edge)
+- wheel_pivots.py: classic floor pivots P=(H+L+C)/3, S1/R1, from the previous day / week / month (adjusted bars). Final wheel 1.0x (earnings skip) 31.3/1.83/-9.6.
+- Put gates (puts only above P / below P / on an S1 bounce): daily 20.1/1.30/-15.0, 24.6/1.37/-17.4, 20.7/1.22/-17.4; weekly 13.9/1.11/-13.9, 28.2/1.77/-9.3, 15.7/1.24/-14.7; monthly 10.9/1.23/-11.7, 26.0/1.50/-17.4, 7.1/1.23/-7.4. All lose CAGR and Sharpe; best (weekly below P) is a weaker copy of always-on.
+- Call gates (calls only below P / also above R1): daily 30.1/1.74/-16.0, 16.4/1.47/-9.2; weekly 31.2/1.82/-9.6 (= base, the call rule already implies it), 19.4/1.54/-9.6; monthly 28.5/1.64/-16.6, 22.7/1.59/-9.4.
+- QQQ shares above P, else T-bills: daily 2.9/0.25/-33, weekly 7.4/0.51/-30, monthly 14.4/0.96/-32 vs buy-hold 17.2/0.76/-36.
+- Verdict: no edge. Pivots add nothing to the final wheel; selling puts at support (S1 bounce) is worse than selling every day.
