@@ -5579,3 +5579,29 @@ SPY is the same story: nothing beats buy-and-hold on Sharpe. This is consistent 
 failure of macro predictors. Refuted, and far below the wheel.
 
 FRED timed out from the backend container again. I built the parquet cache from CSVs fetched with curl here.
+
+## 2026-12-15 CFTC COT positioning in index futures (engine/experiments/cot_positioning.py)
+Sources: [Wang 2003, JFM "Investor sentiment, market timing, and futures returns"](https://doi.org/10.1002/fut.10075)
+and Briese's COT index.
+
+**Data and method.** CFTC Traders in Financial Futures reports, 2010-07 to 2026-12 (856 weeks), curl'd from cftc.gov
+into engine/.cache/cot. E-mini S&P 500 positioning is tested against SPY, and E-mini Nasdaq-100 against QQQ. For each
+trader group, the signal is net long / open interest, taken as a 52-week z-score and as a 3-year percentile (the COT
+index). The signal is used from the Monday close after Friday's release. The slope t-stats below are given for the
+next 1 week and 4 weeks, in the form [all | <=2021 | 2022+].
+
+**Leveraged funds.**
+- SPY: 1-week t +1.3; 4-week t +3.7 | +3.1 | +2.2. The 4-week windows overlap, so the effective t is about half.
+- QQQ: 1-week t +0.1; 4-week t +0.1. It does not carry over.
+
+**Dealers and asset managers.** Both flip sign between the halves:
+- SPY asset managers, 4-week t: -2.9 up to 2021, +1.2 in 2022+.
+- SPY dealers, 4-week t: +2.0 up to 2021, -2.0 in 2022+.
+
+**Non-reportables.** Nothing.
+
+**COT index books** (long when the index is < 20 or > 80, otherwise cash): every one has Sharpe 0.16-0.84, against
+buy-and-hold at SPY 1.08 and QQQ 1.44. Several flip between the halves.
+
+**Verdict.** Refuted. The one SPY leveraged-funds continuation hint does not show up on QQQ, and it could only be a
+put gate, a family that is already exhausted.
