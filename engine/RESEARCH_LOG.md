@@ -4986,3 +4986,7 @@ tercile: IS 16.8% vs 24.1% baseline, 2024+ 44.5% vs 98.1%. Refuted.
 `activist_13d DEFM14A`: 2,451 rows, 1,342 pass. IS-best (all, 21d) 2017-2020 +2% CAGR Sharpe 0.21, 2021+ -3% / -0.15.
 `activist_13d "SC 13E3"`: 127 pass; every cell loses in 2017-2020 and 2021+ (|CAGR| <= 1%). The deal spread is
 already priced by the proxy date. Refuted.
+
+## 2026-12-15 Third-party tender targets (SC TO-T) and change of control (SC 14F1), refuted
+`activist_13d "SC TO-T"`: 1,117 rows, 381 pass. IS-best (small, 21d) 2017-2020 -0% CAGR Sharpe -0.03, 2021+ +0% / 0.12.
+`activist_13d "SC 14F1"`: shell companies; 1 event passes the price/volume filters. Refuted / untradable.
