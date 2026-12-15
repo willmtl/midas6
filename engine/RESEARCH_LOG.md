@@ -5977,3 +5977,16 @@ The negative sign appears only in 1995-2018, which is the dot-com bubble and its
 The book that is long in low-sentiment months loses to buy-and-hold in 1972-94: Sharpe 0.20 against 0.52. Over all years it is 0.50 against 0.53.
 
 The data stops in 2018, so it can't be used live anyway. Refuted.
+
+## Combination forecast of the equity premium (2026-12-15, combo_forecast.py)
+
+Source: [Rapach, Strauss & Zhou 2010](https://doi.org/10.1093/rfs/hhp063), RFS. The method takes the mean of expanding-window single-predictor OLS forecasts, using the Goyal-Welch monthly predictors (dp, dy, ep, de, svar, b/m, ntis, tbl, lty, ltr, tms, dfy, dfr, infl), on the CRSP S&P 500 excess return. Data is Goyal's public file.
+
+Out-of-sample R² against the historical mean [1965-94 | 1995-2009 | 2010+ | all]: +1.54% | -0.47% | -0.40% | +0.55%. The paper's positive R² comes from its own sample. After 1995 the forecast is worse than the plain historical mean.
+
+Timing books (Campbell-Thompson weight, γ = 3, clipped 0-1.5) by excess Sharpe:
+- Combination: 0.42.
+- Historical mean: 0.38.
+- Buy-and-hold: 0.45.
+
+The in/out version is always in, because the combination forecast never goes below zero. Refuted.
