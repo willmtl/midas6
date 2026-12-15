@@ -5021,3 +5021,9 @@ News attention from the Wikimedia pageviews API (daily user views, 2015-07+), 48
 per 30 days, next-open entry, insider_cluster K=10 book, 0.25% per side. 12 cells (mult x side x hold 5/21/63) ranked on
 2017-2020 Sharpe. IS-best 5x long 63d: +13% CAGR Sharpe 0.81 -> 2021+ +12% / 0.66 DD -32%, vs SPY 2021+ 11.3% / 0.72:
 beta on survivors. Shorts lose -13..-20% in both halves. Refuted.
+
+## Senators' stock trades (2026-12-15, `congress`)
+STOCK Act reports from senate-stock-watcher-data (GitHub JSON, trades 2012-06..2020-12; the house file is gone, S3
+copies 403). No disclosure date: known = trade + 45 days. Purchases long / sales short, one per ticker per 30 days,
+K=10 book, 0.25% per side; Polygon prices start 2016, so 2016-2018 picks, 2019-2021Q1 checks. Every cell loses in
+sample (best long 63d -2% / -0.02); longs 2019+ +2..+15% vs SPY +22.8% / 0.96, shorts -22..-34%. Refuted.
