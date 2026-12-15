@@ -5378,3 +5378,18 @@ S&P 500. Cost is 5 bp per side. Columns are [all | <=2021 | 2022+].
 - Without the MA filter: -20.5 bp (t -3.0) per trading day.
 - The equal-weight universe from open to close earns about 0, so the book's loss is the gap itself continuing down.
 Refuted. The book's 2007-era edge is gone, which matches the earlier news-gap fade results.
+
+## 2026-12-15 Khandani-Lo linear cross-sectional reversal (engine/experiments/khandani_lo.py)
+Sources: [Khandani & Lo 2011, "What happened to the quants in August 2007?"](https://doi.org/10.1016/j.finmar.2010.07.005),
+Lehmann 1990, and Chan's open-to-close variant ("Algorithmic Trading", ch. 4).
+Each day the book holds w_i = -(r_i - r_mkt) / sum |r_j - r_mkt|. It is dollar neutral with 1x gross exposure,
+over the top 500 stocks by dollar volume. Cost is 5 bp per side of turnover. Columns are [all | <=2021 | 2022+].
+- Close-to-close: gross 10.3% CAGR, Sharpe 0.63 | 0.70 | 0.58. Net of costs: -8.0% CAGR, Sharpe -0.38. Daily
+  turnover eats the whole edge.
+- Open-to-close (signal = last close to open, hold open to close): gross Sharpe 0.34 | -0.07 | 0.67. Net: -18.9%
+  CAGR.
+- Volume twist, restricting to stocks below or above their 20-day median relative volume: close-to-close low
+  volume gives gross Sharpe 0.44 and high volume 0.66. Both are negative net of costs.
+- Pitfall: a first run used today's full-day volume at the open and showed a gross Sharpe of 5.8. With yesterday's
+  volume it is -0.01. This is the same look-ahead as in the news-gap study.
+Refuted.
