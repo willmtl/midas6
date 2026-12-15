@@ -6297,3 +6297,18 @@ Dropping the weak picks adds about 1 CAGR to the mix and 5 to the flagship, but 
 ## 2026-12-15 Drop underweighted picks, IWM hedge sized to invested weight (wheel_flag_droplow_hedge.py)
 
 Same as the drop-to-cash variant, but the IWM short is sized to the weight actually invested, not to the month's exposure. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD): flagship 64.2 / 1.38 / -24.4 | 83.7 / 1.51 | 51.7 / 1.28; 80/20 yearly 38.3 / 2.18 / -9.5 | 45.3 / 2.22 | 33.5 / 2.16. Against the over-hedged version (mix 38.2 / 2.18 / -9.7) and keep-all (37.3 / 2.19 / -9.5) nothing changes: the over-hedge was not hiding anything. Dropping underweighted picks stays a small CAGR-only lead with flat Sharpe; not adopted.
+
+## 2026-12-15 Flagship conviction weight multiplier (wheel_flag_conv{1,15,3,4,6,8}.py)
+
+How the flagship underweights: picks flagged `conviction` (A/D divergence) get weight 4.0, all others 1.0 (577 normal, 48 conviction picks). So the "underweighted" picks of the weight-bucket test are the non-conviction picks in months that also hold a conviction pick. Multiplier sweep in the target-weight frame with all-in costs (pick 0.38%, IWM delta re-hedge 0.05%, borrow 0.5%). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+| multiplier | flagship hedged | 80/20 yearly |
+|---|---|---|
+| 1.0 (equal) | 55.9 / 1.36 / -24.4 / 88.9 / 36.1 | 36.8 / 2.17 / -9.5 / 46.2 / 30.5 |
+| 1.5 | 56.6 / 1.37 / 87.4 / 37.9 | 36.9 / 2.18 / 45.9 / 30.9 |
+| 3.0 | 58.1 / 1.39 / 84.7 / 41.7 | 37.2 / 2.19 / 45.5 / 31.7 |
+| 4.0 (official) | 58.8 / 1.39 / 83.7 / 43.3 | 37.3 / 2.19 / 45.3 / 32.0 |
+| 6.0 | 59.8 / 1.39 / 82.4 / 45.5 | 37.5 / 2.19 / 45.1 / 32.4 |
+| 8.0 | 60.4 / 1.39 / 81.7 / 46.8 | 37.6 / 2.19 / 45.0 / 32.7 |
+
+(flagship columns after the first row: CAGR / Sharpe / to-2022 CAGR / 2023+ CAGR; 4.0 reproduces the placebo.) A stronger conviction weight raises CAGR smoothly but Sharpe is flat at 1.39 / 2.19 from 3x up: the conviction picks help in 2023+ and hurt in 2020-2022 (to-2022 CAGR falls from 88.9 at 1x to 81.7 at 8x). The signal only works from 2023 on, so it is a sign-flipping tilt, not a robust edge. Keep the official 4x; do not raise it. Dropping non-conviction picks (previous test) is the same tilt taken to the limit.
