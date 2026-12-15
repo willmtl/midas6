@@ -4989,3 +4989,15 @@ Script: engine/experiments/fomc_volmanaged.py, SPY / QQQ daily 2017-2026, 1 bp p
   buy-and-hold); vol x volume 0.96 / 0.55, below vol alone. Volume adds nothing to the variance signal.
 - Verdict: vol-managed QQQ Sharpe ~1.0 is far below the final wheel (1.83); leverage timing on the wheel was already
   refuted (margin timing entry). No edge for us.
+
+## 2026-12-15 Short-interest index (Rapach, Ringgenberg & Zhou 2016)
+Script: engine/experiments/short_interest_index.py. Polygon short interest (copied from .data/short_interest_polygon.jsonl,
+~2,400 stocks, 215 settlements 2018-01..2026-12), signal dated 8 trading days after settlement (FINRA publication lag).
+Index = cross-section median days to cover, or aggregate SI / aggregate ADV (a volume-scaled measure); deviation from its
+trailing mean. Next half-month / month / 3-month SPY and QQQ return; slope t [all | <=2021 | 2022+].
+- Sign as in the paper (high SI, lower returns) only up to 2021: SI/ADV 3-month t -5.1 (SPY), -4.2 (QQQ), but the
+  3-month windows overlap so t is inflated, and 2018-2021 is mostly the 2020 crash. 2022+ the slope is positive
+  (+0.3..+1.4) at every horizon.
+- Timing book (long when the index is below its trailing mean, else cash): QQQ CAGR 11.1% Sharpe 0.84 vs
+  buy-and-hold 19.5% / 0.98; 2022+ Sharpe 0.19 vs 0.59. Days to cover is worse (QQQ 6.9% / 0.53).
+- Verdict: refuted. It does not survive out of sample and is far below the wheel.
