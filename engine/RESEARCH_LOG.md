@@ -5203,3 +5203,15 @@ return and raises the expected one. Market ILLIQ = monthly cross-section of |r| 
   The predictive sign holds to 2021 and flips from 2022.
 - Book "long next month after shock > 0": QQQ Sharpe 0.58 vs buy-and-hold 0.83 (market ILLIQ); 0.63 vs 0.97 (SPY).
 Verdict: refuted. The forecast is a 2020 V-shape artefact that reverses in 2022+.
+
+## 2026-12-15: ETF flow reversal proxy, Brown, Davies & Ringgenberg 2021 (etf_flow_reversal.py)
+
+[Brown, Davies & Ringgenberg 2021](https://doi.org/10.1093/rof/rfaa027): ETF share creation and redemption (non-fundamental
+demand) predicts reversals. No creation data here, so the proxy is abnormal ETF volume signed by the 5-day return in
+excess of SPY. 17 sector ETFs, weekly, long the 3 with the strongest outflow or inflow. [all | <=2021 | 2022+]:
+- EW 17 ETFs: Sharpe 0.70 | 0.80 | 0.58. SPY: 0.71 | 0.89 | 0.52.
+- Signed abnormal volume: outflow 3 0.41 | 0.62 | 0.21, inflow 3 0.50 | 0.42 | 0.59.
+- Abnormal volume x excess return: outflow 0.43, inflow 0.53.
+- Control, 5-day excess return alone: outflow (losers) 0.57, inflow (winners) 0.35. The short-term reversal is there,
+  and adding volume makes it worse.
+Verdict: refuted. Real creation/redemption data might differ (untested).
