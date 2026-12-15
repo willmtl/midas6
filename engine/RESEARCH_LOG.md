@@ -6103,3 +6103,9 @@ xs_52wk_low.py: top 500, 2017+. Price / 52-week low quintiles +0.26 +0.35 +0.78 
 t -1.7, 2022+ -0.63 t -0.6); 52-week range position +0.21 +0.59 +0.70 +0.87 +0.91, Q1-Q5 -0.70% t -1.3, both halves same sign.
 Monotonic and stable but t < 2 and it is the momentum effect seen through the low anchor; the flagship's 52-week-high veto/tilt
 was already refuted and its picks are rarely near lows. Weak, no trade.
+
+## Treasury quarterly refunding announcements (QRA), 2026-12-15
+qra_event.py: refunding Wednesday = Jan/Apr/Jul/Oct 29th through the 4th of the next month, QQQ 2017+. QRA day <=2022 +78.7 bp
+vs +5.3 (t +2.0, n 23, hit 70%), 2023+ -7.9 bp (t -0.5, n 16) once the QRA became a watched event; day before and 3 sessions
+after |t| <= 0.9. Most QRA Wednesdays are FOMC decision days, so the pre-2023 number is the FOMC-day drift (already covered).
+Refuted.
