@@ -4909,3 +4909,8 @@ ticker, first trading session after the filing), 81 pass the filters. Delay 2 ce
 filter needs 10 sessions of history; a pre-registration bug, left as is). Delay 21: 2017-2020 all three holds ~0% CAGR
 (Sharpe -0.04..0.09); IS-best (63d) 2021+ 2% CAGR Sharpe 0.27. 252d hold 2021+ 23% CAGR Sharpe 1.09 DD -32%, but it
 made -1% in sample, so it is not a pick. Small sample. Refuted.
+
+## 2026-12-15 Insider-buy tilt on the flagship's picks, refuted
+`insider_sell_veto tilt`. Picks with any open-market insider buy (Form 4 code P) in the 90 days to formation get double
+weight, exposure unchanged. 2016-2020: 17 picks, excess +9.00% (t 1.10), tilt 103.4% vs 98.3% CAGR (Sharpe 1.96 vs
+2.03). 2021+: 27 picks, -0.54% (t -0.17), tilt 54.4% vs 55.7%. Refuted.

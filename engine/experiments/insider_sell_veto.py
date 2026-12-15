@@ -2,7 +2,8 @@
 for MINSOLD+ in total in the 90 days up to its formation date (filing date <= formation date) is swapped for SPY for
 that month, as in flagship_8k. Rule fixed before looking; per-pick excess over the month basket by sold / not sold,
 2016-2020 vs 2021+. Then, from 2023-04 (Form 4 10b5-1 box), the same rule counting only discretionary sales (no
-10b5-1 plan): 2023-04..2024 in sample, 2025+ the check.
+10b5-1 plan): 2023-04..2024 in sample, 2025+ the check. `tilt`: picks with any open-market insider buy (code P) in the
+90 days to formation get double weight, month exposure unchanged; 2016-2020 vs 2021+.
   deck-stack exec backend -- python -m engine.experiments.insider_sell_veto"""
 import json
 import pandas as pd
@@ -60,5 +61,30 @@ def report(p, base, spy, col, periods):
             print(f"   {name:8} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")
 
 
+def tilt():
+    M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
+    p = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
+    p["w"] = p.w / p.groupby("date").w.transform("sum") * p.expo
+    qs = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
+    b = pd.concat([quarter(q) for q in qs])
+    b["filed"] = pd.to_datetime(b.filed)
+    b = b[(b.value > 0) & b.filed.notna() & b.ticker.isin(set(p.ticker))]
+    p["buy"] = [((b.ticker == r.ticker) & (b.filed <= pd.Timestamp(r.date)) & (b.filed > pd.Timestamp(r.date) - pd.Timedelta(days=90))).any() for r in p.itertuples()]
+    p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
+    w2 = p.w * (1 + p.buy)
+    p["w2"] = w2 / w2.groupby(p.date).transform("sum") * p.expo
+    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    tl = base + ((p.w2 - p.w) * p.ret).groupby(p.date).sum().reindex(base.index).fillna(0)
+    for per, sl in (("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
+        x = p[(p.date >= (sl.start or "")) & (p.date <= (sl.stop or "9999"))]
+        h = x.ex[x.buy]
+        print(f"{per}: picks {len(x)}, insider-bought {len(h)}, excess {h.mean():+.2%} (t {h.mean() / (h.std() / max(len(h), 1) ** .5):.2f})")
+        for name, r in (("baseline", base), ("tilt", tl)):
+            z = r.set_axis(pd.to_datetime(r.index))[sl]
+            st = stats((1 + z).cumprod())
+            print(f"   {name:8} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    tilt() if "tilt" in sys.argv else main()
