@@ -5610,3 +5610,21 @@ The gain is +0.4-0.6 CAGR with Sharpe flat. It is not worth moving money between
 - Flagship alone vs wheel: median -0.13, P(> 0) 0.361
 
 The 80/20 diversification gain is robust to resampling the path. 70/30 is borderline at 5%, and heavier flagship weights are not reliable. This supports 80/20 as the Sharpe-first split. It only covers 2020-03+, one regime with no deep bear in the flagship's history beyond 2022.
+
+## Flagship short-term run-up veto / tilt (2026-12-15) — REFUTED both ways
+
+`flagship_runup_veto.py` computes each pick's return over the 5 and 21 sessions before formation (544 of 625 picks have bars), on top of the official flagship's existing RSI > 70 skip. Excess return is measured vs SPY over the holding month. The veto threshold is the 80th percentile of past picks only.
+
+Quintiles:
+- r5: q1 +4.16% (t 2.8), q2 +3.03%, q3 +3.25%, q4 -0.74%, q5 +7.99% (t 2.8; halves +13.55 / +5.88)
+- r21: q1 +3.73%, q2 +1.98%, q3 +1.39%, q4 +1.54%, q5 +9.08% (t 3.2; halves +12.12 / +7.29)
+
+So short-term reversal does not exist inside the flagship: the runners are its best picks. The books below use the monthly frame, as CAGR / monthly Sharpe / max DD, for all | 2016-2020 | 2021+.
+
+- Official: 72.6 / 1.92 / -18.6 | 93.1 / 2.04 / -8.6 | 56.7 / 1.82 / -18.6
+- Veto top r5 (25% of picks): 72.3 / 1.71 / -19.3
+- Veto top r21 (19%): 56.6 / 1.60 / -18.9
+- Tilt top r5 ×1.5 / ×2 / ×3: Sharpe 1.85 / 1.78 / 1.68
+- Tilt top r21 ×1.5 / ×2 / ×3: 75.2 / 1.88 / -18.6, then 77.1 / 1.83, then 79.8 / 1.73 / -19.8
+
+Vetoing the runners loses their outsized return. Overweighting them adds CAGR, but concentration raises volatility more, so Sharpe falls in both halves. Equal official weights stay.
