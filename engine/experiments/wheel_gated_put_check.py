@@ -29,7 +29,7 @@ def path(mask, k=2, delta=0.20, real=True, legs=(('P', None, -1),), dte=7, roll=
     with the short put still in profit (ask < entry bid) close at ask/bid and sell again that close (the final wheel's
     +roll); 'take50' = close once the short put's mid is half the entry bid; 'stopN' = close all legs
     once QQQ closes N% under the entry close. fee = $ per contract per leg traded (expiring worthless is free); slip =
-    fills that much of the bid/ask spread worse than bid/ask."""
+    fills that much of the bid/ask spread worse than bid/ask. k and delta may be functions of the entry day."""
     ret, req, busy, force = E0.pct_change().fillna(0), pd.Series(0.0, sess), None, set(); LOG.clear()
     ask = lambda q: q.ask + slip * (q.ask - q.bid); bid = lambda q: q.bid - slip * (q.ask - q.bid)
     for d in sess:
@@ -41,7 +41,7 @@ def path(mask, k=2, delta=0.20, real=True, legs=(('P', None, -1),), dte=7, roll=
         if any(x is None for x in o) or len({x.expiration for x in o}) > 1 or pd.Timestamp(o[0].expiration) > sess[-1]:
             continue
         xs = busy = sess[sess.searchsorted(pd.Timestamp(o[0].expiration))]
-        size, prev = k * E0[d] / S[d], d
+        size, prev = (k(d) if callable(k) else k) * E0[d] / S[d], d
         last = [ask(x) if n > 0 else bid(x) for (_, _, n), x in zip(ls, o)]
         ret[d] -= size * len(ls) * fee / 100 / E0[d]
         v0 = pv = sum(n * m for (_, _, n), m in zip(ls, last))

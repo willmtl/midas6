@@ -4605,3 +4605,42 @@ cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS
 - Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
 **LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
 Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).
+
+## 2026-12-15: held-no-call extra put, wing / vol-scaled variants, synthetic crash run; Sortino windows
+
+Scripts: `engine/experiments/wheel_extra_put_wing.py`, `wheel_synth_crash_wing.py`, `wheel_sortino_windows.py`.
+`wheel_gated_put_check.path` now also takes k as a function of the entry day (vol scaling).
+
+**Wings and vol scaling on the no-gate extra put (held shares, no call open), fee $0.65/leg, slip 0.25 of the spread.**
+Edge is CAGR points over the constant-leverage frontier at equal max drawdown; gap shock is a one-night QQQ drop on
+every day an extra put is open, with maintenance / equity after it (above 1.0 = margin call).
+- Naked put 0.10 x2: 37.82 / 1.98 / -8.83, edge +8.96 (IS +11.60, OOS +7.39); gap -10% costs 30.0% of equity,
+  maintenance 1.15 (margin call); gap -20% costs 60.0%, maintenance 2.36.
+- Naked put 0.20 x2: 42.67 / 1.97 / -11.36, edge +7.36; gap -10% maintenance 1.19.
+- Bull put 0.10/0.02 x2: 35.48 / 1.90 / -8.89, edge +6.43 (IS +9.11, OOS +4.91); gap -10% costs 24.7%, maintenance
+  0.55; gap -20% costs 41.5%, maintenance 0.71. The only variant that survives a -20% gap without a margin call.
+- Bull put 0.10/0.02 x3: edge +4.31, gap -20% maintenance 1.09. Bull put 0.20/0.02 x2: edge +4.36 (IS +1.30).
+  Bull put 0.20/0.05 x2: edge +1.78 (IS -2.37). 0.20/0.05 x3: +0.27.
+- Vol-scaled k (base x clip(expanding median 20d RV / 20d RV, 0.5, 1.5)): put 0.10 x2 +4.92, put 0.20 x2 +1.43,
+  bull put 0.20/0.02 x3 -7.84. Scaling up in calm markets makes the gap losses worse (40% at -10%). Refuted.
+
+**Synthetic crash run (QQQ 1999-2026 with modelled option prices, smile from smile.json, calibrated m 1.422).**
+Shortcut: no 0.02-delta smile ratio exists, so P0.02 is extrapolated from P0.05 and P0.10 (ratio 1.449).
+cagr / sharpe / max dd | max maintenance / equity:
+- 1999-2026: wheel only 30.64 / 2.21 / -35.61 | 0.27; put 0.10 x2 32.72 / 2.26 / -32.16 | 0.69; put 0.20 x2
+  34.44 / 2.23 / -36.29 | 0.83; bull put 0.10/0.02 x2 32.34 / 2.25 / -32.79 | 0.53; x3 33.20 / 2.26 / -31.34 | 0.67;
+  bull put 0.20/0.02 x2 34.07 / 2.22 / -36.89 | 0.68.
+- Dot-com 2000-03..2002-10: wheel 44.22 / -35.67; put 0.10 x2 51.84 / -31.68; bull put 0.10/0.02 x2 50.45 / -32.41.
+- 2008 (2007-10..2009-03): wheel 29.91 / -18.35; put 0.10 x2 32.15 / -17.31; put 0.20 x2 26.90 / -18.19;
+  bull put 0.10/0.02 x2 31.75 / -17.49.
+- 2020-03..2026: wheel 31.31 / -10.53; put 0.10 x2 32.85 / -10.16; bull put 0.10/0.02 x2 32.57 / -10.17.
+In the synthetic crashes the 0.10 extra put adds about 2 CAGR points and slightly lowers drawdown; 0.20 loses in 2008.
+Daily synthetic bars do not model overnight gaps, so the gap-shock test above stays the binding risk.
+
+**Result.** Best risk-adjusted candidate: bull put 0.10/0.02 x2 on held-no-call days. Lower edge than the naked put
+(+6.43 vs +8.96) but no margin call even on a -20% gap. Candidate only, not adopted; needs the user's confirmation.
+
+**Sortino windows on the wheel (2020+).** Final wheel 31.29 / 1.83 / -9.56. RSI(Sortino14) bands 40/60 and 35/65 and
+raw Sortino 7/21/42/63 vs 0, as put gates or extra call triggers: all lose at equal drawdown. Best rows: 35/65 puts only
+outside the band 28.79 / 1.76 / -11.69; Sortino21 calls also on a down-cross of 0 31.54 / 1.92 / -11.46, below the
+1.1x frontier point 34.58 / -11.00. Refuted, and it is the tail of a long gate search, so multiple testing applies.
