@@ -5877,3 +5877,14 @@ Verdict: no edge. The bought put costs 0.4-0.6% a month and does not lower the d
 - Short 5% OTM QQQ call h 0.5: 81.3 / 2.01 / -18.7; h 1.0: 78.9 / 2.01 / -18.8.
 
 Verdict: no edge. QQQ is a worse hedge than IWM for the flagship (the drawdown gets deeper, not shallower), and every QQQ call variant is below the IWM ATM call hedge (2.14 / -14.1). Closed.
+
+## Short IWM call hedge in the daily 80/20 mix (2026-12-15)
+
+`engine/experiments/wheel_flag_callhedge.py`. The ATM short IWM call hedge from flagship_iwm_calls (monthly P&L) put into the daily 80/20 wheel/flagship mix, yearly December rebalance, levered x1.0 and x1.3 at 5%/yr. Shortcut: there are no daily option marks, so each month's call P&L is booked on the month's last session; the hedge leg's intra-month moves are not seen. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 | 38.6 / 2.15.
+- Short IWM h 1.0 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23); x1.3: 52.0 / 2.29 / -12.4 (2023+ 2.14).
+- ATM call h 1.0 x1.0: 42.2 / 2.06 / -11.7 (2023+ 2.07); x1.3: 54.7 / 2.00 / -15.4.
+- ATM call h 0.5 x1.0: 42.7 / 2.10 / -12.3; x1.3: 55.5 / 2.04 / -16.1. Short IWM h 0.5 x1.0: 41.9 / 2.26 / -11.0.
+
+Verdict: no edge in the daily mix. The call hedge's monthly Sharpe gain does not carry over: on daily returns it is below even the unhedged 80/20 (2.06-2.10 vs 2.13), while the short IWM h 1.0 stays best (2.36). The month-end booking adds lumpiness that may cost some of the daily Sharpe, but the drawdown is also deeper than the short IWM at every leverage. Short IWM h 1.0 stays the hedge candidate; call hedge closed.
