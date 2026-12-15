@@ -5283,3 +5283,18 @@ non-overlapping 21-day blocks.
 - QQQ 2022+: high dt P(21-day < -5%) 21% vs low dt 14%, on 19 vs 28 blocks. That is noise at this n.
 - The sample is too small and the sign unstable; nothing here could gate the wheel's puts.
 Verdict: refuted.
+
+### 2026-12-15: liquidity and weekly reversal (`engine/experiments/acg_reversal.py`)
+Source: [Avramov, Chordia & Goyal 2006, JF "Liquidity and autocorrelations in individual stock returns"](https://doi.org/10.1111/j.1540-6261.2006.01001.x).
+Top 500, weekly from 2017, 501 weeks. Each week, last week's loser decile is formed within the most illiquid and the
+most liquid Amihud terciles. Costs are 10 bp per side on the weekly turnover, about 0.2%/week. Figures are net, per
+week, [all | <=2021 | 2022+].
+- Equal-weight universe: +0.17% (Sharpe 0.51) | +0.26% | +0.08%.
+- Plain loser decile: +0.09% (0.15) | +0.25% | -0.06%.
+- Losers in the illiquid third: -0.04% (-0.06) | +0.26% | -0.35%. The paper's case is the worst.
+- Losers in the liquid third: +0.14% (0.27) | +0.24% | +0.04%.
+- Winners in the illiquid third: -0.26% (-0.45) | -0.03% | -0.50%. As a short leg this is about -0.2%/week against
+  the universe before costs, but almost all of it comes after 2022, and shorting weekly is expensive.
+- Before costs, illiquidity does not strengthen the reversal in this large-cap universe, and after 2021 weekly
+  reversal is gone.
+Verdict: refuted.
