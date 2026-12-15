@@ -5215,3 +5215,18 @@ excess of SPY. 17 sector ETFs, weekly, long the 3 with the strongest outflow or 
 - Control, 5-day excess return alone: outflow (losers) 0.57, inflow (winners) 0.35. The short-term reversal is there,
   and adding volume makes it worse.
 Verdict: refuted. Real creation/redemption data might differ (untested).
+
+## 2026-12-15: closing price pressure, Bogousslavsky & Muravyev 2023 (close_pressure.py)
+
+[Bogousslavsky & Muravyev 2023](https://doi.org/10.1016/j.jfineco.2023.04.008): heavy closing volume moves the close
+temporarily, and the move reverts overnight. SPY / QQQ 5-minute bars 2017-2026. The signal is r_last = 15:30 -> 15:55
+plus the 15:30-15:55 volume share vs its 20-day mean, so it is known before the market-on-close cutoff. The book goes
+against r_last at the close and exits at the next open, 1 bp round trip. [all | <=2021 | 2022+]:
+- Look-ahead trap: the first version used 15:30 -> 16:00, so the signal contained the entry price. It showed a
+  fake overnight reversal (SPY slope t -8.2, high-volume book Sharpe 1.48).
+- Clean slope t of the next overnight on r_last: SPY -6.4 | -6.7 | -1.5, QQQ -5.5 | -5.5 | -2.3. High closing volume
+  does not strengthen it (SPY -6.2, QQQ -4.7).
+- Book: SPY all days -0.0 bp (Sharpe -0.01), high closing volume +1.9 bp (0.39), high volume and |r_last| > 0.2%
+  +9.3 bp (t 1.2, 2022+ +3.5 bp). QQQ all days +2.4 bp (0.45), high volume +0.3 bp, low volume +3.6 bp (0.73).
+  The slope comes from a few big days (2020). The sign trade earns nothing, and volume adds nothing.
+Verdict: refuted.
