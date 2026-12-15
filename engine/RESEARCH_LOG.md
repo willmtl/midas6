@@ -586,3 +586,18 @@ Each arm keeps the better half of candidates on one factor (`KW='{"quality_gate"
 | altman (no RE term) | +10,409% | 1.60 | 1.77 / 1.41 | -32.0% |
 
 Every gate loses in the second half (1.38-1.63 vs 1.86); first-half bumps (fcf 1.99, fscore/buyback 1.97) are noise. Halving the pool hurts more than any quality tilt helps. Untestable: dividend yield, full Altman Z (no retained earnings/dividends), EV/EBITDA (no D&A). Note: KW suffix strips "-", so `x` and `-x` share a trace file.
+
+## 2026-12-14 — Soft fundamentals on flagship: refuted
+Follow-up to the 50% quality_gate test. Base +26,994%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+`qg_cut=0.2` = drop only the worst 20% of sleeve candidates on the factor (no-data names kept); `qsize=x` = half weight when the pick is below the universe median.
+
+| Arm | Total | Sharpe | Halves | DD |
+|---|---|---|---|---|
+| cut 20% F-score | +21,163% | 1.86 | 2.12 / 1.59 | -24.4% |
+| cut 20% buyback (-sh_g12) | +20,697% | 1.82 | 1.98 / 1.65 | -19.9% |
+| cut 20% FCF margin | +17,117% | 1.80 | 2.03 / 1.54 | -22.7% |
+| half-size low FCF margin | +20,463% | 1.87 | 1.95 / 1.78 | -21.4% |
+| half-size low F-score | +17,185% | 1.87 | 1.93 / 1.80 | -14.2% |
+| half-size high share growth | +15,852% | 1.79 | 1.81 / 1.78 | -18.3% |
+
+Cuts still fail the second half (1.54-1.65). Half-sizing is closer but below base in both halves; F-score sizing lowers DD to -14.2% at a large return cost (de-risking, not edge). Tie-break not tested: picks come from ~10 sector rankers with no common score. Fundamentals closed for the flagship.
