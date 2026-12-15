@@ -5075,3 +5075,8 @@ so veto = tilt = baseline (2024+ 98.1%, Sharpe 2.30). Headline themes carry no f
 `news_first [side]`: ticker named in a Polygon article with none in the prior 90 days (27.9k events 2021-09+), next open,
 activist_13d book/filters (now shared via `activist_13d.run`). Ranked on 2021-09..2023, checked 2024+ (SPY 14.1%, Sharpe 0.90).
 Long: IS-best small 63d +8%/Sharpe 0.41 IS, OOS +18%/Sharpe 0.56, DD -31%; all others lower. Short: every cell loses both halves.
+
+### EDGAR forms round 3: 10-K/A short, SC 13G / SC 14D9 / SC TO-T long (2026-12-15) — refuted
+`activist_13d "<form>" 0 <side>`, ranked on 2017-2020, checked 2021+ (SPY 11.3%, Sharpe 0.72). IS-best cell's OOS:
+10-K/A short small 5d +2%/Sh 0.27; SC 13G (passive 5% stake) small 63d -3%, DD -62%; SC 14D9 (target response to
+tender) all 63d +2%; SC TO-T (third-party tender) small 21d 0%. Fix: filing/issuer dates cast to ns for merge_asof.

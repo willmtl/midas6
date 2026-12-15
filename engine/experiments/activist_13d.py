@@ -52,10 +52,10 @@ def main(form="SC 13D", shift=0, side=1, cut="2020-12-31", f=None):
     if "ticker" in f:                                       # events already keyed by ticker (e.g. news)
         return run(f.assign(filed=pd.to_datetime(f.filed)), form, shift, side, cut)
     f["cik"] = f.cik.astype(int).astype(str)
-    f["filed"] = pd.to_datetime(f.filed)
+    f["filed"] = pd.to_datetime(f.filed).astype("datetime64[ns]")
     iss = pd.concat([issuers(q) for q in QS])
     iss["cik"] = iss.cik.astype(int).astype(str)
-    iss["filed"] = pd.to_datetime(iss.filed)                # empty (future) quarters leave it object
+    iss["filed"] = pd.to_datetime(iss.filed).astype("datetime64[ns]")               # empty (future) quarters leave it object
     iss = iss[iss.ticker.str.fullmatch(r"[A-Z]{1,5}", na=False)].sort_values("filed")
     # ticker as of the filing: latest issuer record on or before it, else the first one after (new issuers)
     e = pd.merge_asof(f.sort_values("filed"), iss.rename(columns={"filed": "seen"}), left_on="filed", right_on="seen", by="cik", direction="nearest", tolerance=pd.Timedelta(days=365))
