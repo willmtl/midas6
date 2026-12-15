@@ -5180,3 +5180,15 @@ two years of volume), log 126-day / prior 378-day mean volume, quintiles over al
 Verdict: CHS refuted. The rising-volume tilt inside the flagship is a weak lead only: it fails the first half, the
 cut comes from the same sample, and the baseline is the history basket, not the live flagship (Sharpe 1.92). Would
 need an out-of-sample cut and the live flagship knob A/B before any use.
+
+## 2026-12-15: bid-ask spread estimators from daily bars (volume_batch.py, VB_ONLY=spread)
+
+Liquidity premium via spread proxies, top 500 by dollar volume, 21-day means, long the most illiquid (top) or the most
+liquid (bottom) 10% / 20%, rebalanced every 5 or 21 days:
+[Corwin & Schultz 2012](https://doi.org/10.1111/j.1540-6261.2012.01729.x) high-low spread,
+[Abdi & Ranaldo 2017](https://doi.org/10.1093/rfs/hhx084) close-high-low spread, Roll 1984 serial covariance.
+- EW universe: IS (2017-2021) Sharpe 0.73, OOS (2022+) 0.26.
+- Illiquid (top) legs: IS Sharpe 0.25-0.58, OOS -0.11..+0.10. Liquid (bottom) legs: IS 0.39-0.69, OOS 0.04-0.34.
+- No leg beats the universe in both periods. Within the top 500 the spread is mostly a volatility proxy, and the high-vol
+  side loses, as with the other illiquidity factors (amihud, ps_gamma_illiq).
+Verdict: refuted.

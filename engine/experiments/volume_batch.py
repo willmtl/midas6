@@ -17,7 +17,8 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - rev5 split by 5d volume growth vs the cross-sectional median (Cooper 1999; Conrad, Hameed & Niden 1994);
      VB_ONLY=rev5 runs only those factors.
    - FINRA daily short volume ratio (svr5, svr5_abn) and a DIX proxy for SPY/QQQ timing; VB_ONLY=svr VB_IS_START=2018-09.
-   - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
+   - spread estimators (Corwin & Schultz 2012, Abdi & Ranaldo 2017, Roll 1984), VB_ONLY=spread.
+  - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
    - CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002),
      VB_ONLY=cvvol,llorente.
    - liquidity shock (Bali, Peng, Shen & Tang 2014), VB_ONLY=liqu.
@@ -120,7 +121,7 @@ for y in range(2017, 2027):
         b = b[b.index < f'{y + 1}-01-01']
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
-        for k, s in (('c', b.adj_close), ('o', b.adj_open), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
+        for k, s in (('c', b.adj_close), ('o', b.adj_open), ('h', b.adj_high), ('l', b.adj_low), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
         cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
@@ -242,6 +243,17 @@ for name, sig in (('DIX proxy (top 500, 1d)', dix), ('DIX proxy 5d mean', dix.ro
             f = (px.shift(-h) / px - 1).reindex(sig.index)
             out.append(f"{h}d " + ' '.join(f"Q{q + 1} {f[qs == q][::h].mean() * 100:+.2f}" for q in range(5)))
         print(f"{name:26s} -> {tk}: " + ' | '.join(out))
+# spread estimators from daily bars, 21-day means, high = illiquid (liquidity premium = long the top):
+# Corwin & Schultz 2012 high-low, Abdi & Ranaldo 2017 close-high-low, Roll 1984 serial covariance
+h, l = np.log(P['h'].reindex(c.index)), np.log(P['l'].reindex(c.index))
+bcs = (h - l) ** 2 + (h - l).shift() ** 2
+gcs = (np.maximum(h, h.shift()) - np.minimum(l, l.shift())) ** 2
+acs = (np.sqrt(2 * bcs) - np.sqrt(bcs)) / (3 - 2 * 2 ** .5) - np.sqrt(gcs / (3 - 2 * 2 ** .5))
+eta, cl = (h + l) / 2, np.log(P['c'].reindex(c.index))
+dcl = cl.diff()
+F |= {'spread_cs': (2 * (np.exp(acs) - 1) / (1 + np.exp(acs))).clip(lower=0).rolling(21).mean(),
+      'spread_ar': np.sqrt((4 * (cl.shift() - eta.shift()) * (cl.shift() - eta)).rolling(21).mean().clip(lower=0)),
+      'spread_roll': 2 * np.sqrt((-(dcl * dcl.shift()).rolling(21).mean() + dcl.rolling(21).mean() ** 2).clip(lower=0))}
 if os.environ.get('VB_ONLY'):
     F = {k: f for k, f in F.items() if k.startswith(tuple(os.environ['VB_ONLY'].split(',')))}
 hi52 = c.rolling(252).max()
