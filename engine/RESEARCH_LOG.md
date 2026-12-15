@@ -3146,6 +3146,7 @@ Universe QQQ + 11 SPDR sectors, DD score vs SPY. Hold the top 1 or top 3 green b
 - QQQ buy-hold 17.4/0.76/-36; SPY 13.0/0.71/-29.
 - Verdict: best (top 3 weekly) ties QQQ buy-hold on CAGR with a smaller DD, ~10 pts below the QQQ wheel (28.5/1.54/-14). Top 1 loses badly: too much whipsaw. No edge.
 - RSI added to the rotation (weekly; top 1 / top 3, QQQ fallback): skip RSI(14)>70: 13.1/0.63/-30 / 16.4/0.84/-25; green DD, lowest RSI(14): 4.1/0.29/-51 / 7.2/0.43/-29; DD + DD-RSI above its signal: 6.4/0.38/-33 / 13.5/0.71/-25. Plain DD 9.1 / 17.2. Daily is worse in every case. Only the RSI>70 skip helps top 1 (9.1 -> 13.1), still below SPY hold; nothing beats QQQ buy-hold (17.4). Refuted.
+- Heikin Ashi added (eligible only if HA trend up: `weekly_ha` n=4 or `weighted_ha` n=10 > 0 on adjusted OHLC; weekly rebalance, top 1 / top 3): weekly HA 16.2/0.73/-33 / 16.2/0.82/-25; daily HA 15.1/0.71/-22 / 17.0/0.87/-22; + skip RSI>70 with weekly HA 16.1/0.74/-27 / 14.2/0.74/-26; with daily HA top 3 16.2/0.84/-23. HA fixes top 1 whipsaw (9.1 to 15-16) and trims DD ~3 pts on top 3, but no CAGR gain: best (DD + daily HA top 3 weekly 17.0/0.87/-22) still ties QQQ buy-hold (17.4/0.76/-36), ~11 pts below the QQQ wheel. Daily rebalance worse in every case. No edge.
 
 ## 2026-12-14 — Flagship per-pick factor scan + momentum pick tests (no change)
 591 of 618 trace picks scored at formation. Rank IC with next-month return (H1 / H2):
@@ -3491,15 +3492,3 @@ OOS 2024+, cagr / sharpe / max dd: final 31.31 / 1.83 / -9.56 | 29.66 / 1.76; + 
 15.71 / 1.37, 15.90 / 1.23, 16.45 / 1.20; + up day > 1% at 0.50 / 0.30 / 0.20 16.39 / 1.47 / -9.02 (18.27), 19.75 / 1.53
 (22.00), 20.28 / 1.52 (20.33); + every day at 0.50 / 0.30 / 0.20 13.71 / 1.41, 15.90 / 1.40, 16.12 / 1.29. Every extra
 call day costs 11-17 CAGR: calls sold in uptrends get the shares called away before the rebound. Keep down+intra only.
-
-### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
-Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
-- New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
-  0.96 / -13.95; up 0.25-1% 8.40 / 0.81; up > 1% 15.90 / 1.25; any up day 18.31 / 1.20; any down day 24.46 / 1.34.
-- New puts on every day except: flat 28.69 / 1.69 / -15.10 | 26.05 / 1.56; down > 1% 28.72 / 1.60; up > 1% 27.59 / 1.49 |
-  29.51 / 1.78.
-Every restriction loses: a skipped day is a week of no premium, and no bucket is better enough to pay for that. Flat days
-are not worse than others (excluding them costs 2.6 CAGR).
-- Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
-  / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
-  hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
