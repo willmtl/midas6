@@ -56,6 +56,7 @@ for l in log + [(e.index[-1], "end")]:
 r2 = lambda v: None if v != v else round(float(v), 2)
 cv = (S / x.adj).reindex(e.index)   # EMA50 is on adjusted prices: rescale to the raw close plotted
 sig = rules(bt, "QQQ")["down+intra"].reindex(e.index).fillna(False)
+pk = S.reindex(e.index).cummax(); pk_low = S.reindex(e.index).groupby(pk).cummin()   # running high and lowest close since it
 DESC = f"""<p><b>Idea.</b> A wheel on QQQ: sell cash-secured puts until assigned, then hold the shares and sell covered calls only when
 the trend turns down, so the shares keep the upside in rallies and the calls collect premium when QQQ is weak.</p>
 <p><b>When flat (no shares, no option).</b> Sell a ~{PD * 100:.0f}-delta put expiring in ~{DTE} days (the listed expiry closest to {DTE} days,
@@ -79,7 +80,7 @@ json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options
                stats=dict(wheel=stats(e), buyhold=stats(bh)), dates=[d(v) for v in e.index],
                equity=dict(wheel=[round(float(v)) for v in e], buyhold=[round(float(v)) for v in bh]),
                names={"QQQ": dict(px=[round(float(S[v]), 2) for v in e.index], trades=rows, shade=[int(v) for v in sig],
-                                  overlay={"EMA50": [r2(v) for v in (e50.reindex(e.index) * cv)]},
+                                  overlay={"EMA50": [r2(v) for v in (e50.reindex(e.index) * cv)], "peak": [r2(v) for v in pk], "bottom since peak": [r2(v) for v in pk_low]},
                                   panels=[dict(title="Rolling Sortino (DD score vs SPY): under 0 is one leg of the call signal",
                                                series={"Sortino": [r2(v) for v in x.isortino.reindex(e.index)]}, lines=[0]),
                                           dict(title="Close vs open (%): under 0 (red day) is one leg of the call signal",
