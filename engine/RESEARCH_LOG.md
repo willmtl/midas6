@@ -6070,3 +6070,8 @@ stronger bounce IS (+2.44%, t +3.6) and fades 2024+ (t +0.4): the confirmation c
 sessions after stress: 39.58/1.70/-13.27 avg 1.09x (IS 40.04/1.75, OOS 39.82/1.67) vs frontier 34.30/1.81/-10.88, CAGR edge
 +5.29 in both halves but Sharpe 1.70 below the frontier and DD worse; control edge +0.02. Sharpe-first: refuted; CAGR-only
 note next to the net-liquidity lever.
+
+## Factor ETF momentum rotation (Quantpedia #1266), 2026-12-15
+factor_etf_rotation.py: MTUM/VLUE/QUAL/USMV/SIZE/IWM/SPY, month-end top-1/top-2 by 3/6/12-month return, 2016+. Best top 1 by
+12m 12.7% / 0.70 / -34.1 (<=2021 11.3 / 0.61, 2022+ 14.2 / 0.80) vs SPY 12.0 / 0.71, QQQ 18.2 / 0.84, equal weight 10.2 / 0.63;
+other lookbacks at or below SPY. No edge over SPY and far below the wheel (Sharpe 1.83). Refuted.
