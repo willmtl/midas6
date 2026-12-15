@@ -5823,3 +5823,7 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 IWM hedge only in the flagship's weak (half-exposure) months: no
 
 `engine/experiments/flagship_hedge_regime.py`, monthly 2016-12+ (118 months, 16 at half exposure; IWM averaged +0.68%/month in those vs +0.73% otherwise, so the exposure switch does not flag weak small-cap months). No hedge 72.5 / 1.92 / -18.6. h 0.5: always 67.1 / 2.00 / -14.0; only half-exposure months 72.1 / 1.92 / -19.5; only full-exposure months 67.4 / 1.99 / -13.0. h 1.0: always 60.5 / 1.87 / -16.7; only half-exposure 71.7 / 1.92 / -20.4; only full-exposure 61.2 / 1.87 / -16.7. Hedging only in weak months does nothing (and deepens DD); the hedge's benefit comes from the full-exposure months, so a regime-conditional hedge adds nothing over always-on.
+
+## 2026-12-15 Gold as a third sleeve next to wheel + flagship: tie
+
+`engine/experiments/wheel_flag_gold.py`, daily 2020-03+, yearly rebalance (CAGR / daily Sharpe / daily max DD). 80/20 wheel/flagship 43.2 / 2.13 / -12.8 (2023+ 38.6 / 2.15). 70/20/10 with GLD 41.5 / 2.14 / -11.8 (2023+ 37.9 / 2.19); 65/20/15 40.6 / 2.14 / -11.4; 75/15/10 38.6 / 2.14 / -11.2; 90/0/10 29.7 / 1.89 / -9.6. Once the flagship is in the mix, gold adds +0.01 Sharpe for -1.7 CAGR; the 2023+ gain (+0.04) coincides with the gold boom that already flattered the wheel+GLD test. Diversification from gold is largely redundant with the flagship's. Not adopted.

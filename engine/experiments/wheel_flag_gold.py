@@ -1,7 +1,5 @@
-"""Wheel + flagship + GLD three-way mix, yearly rebalance, sleeves drift in between;
-otherwise as wheel_flag_mix_daily: final QQQ wheel daily equity (wheel_flag_mix settings) and the daily
-flagship book (flagship_dip_daily frame), daily-rebalanced weights, 2020-03+ overlap. The monthly mix hid the
-flagship's intra-month drawdowns."""
+"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
+the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
 import json
 import pandas as pd
 from engine import data
@@ -78,20 +76,17 @@ for name, d, a in (("no add", 0, 0),):
     rf = r0.reindex(rw.index).fillna(0)
     print(f"daily corr wheel/flagship {rw.corr(rf):.2f}, monthly {(1 + rw).resample('ME').prod().corr((1 + rf).resample('ME').prod()):.2f}", flush=True)
     rg = prices("GLD", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
-    print(f"daily corr GLD/wheel {rg.corr(rw):.2f}, GLD/flagship {rg.corr(rf):.2f}", flush=True)
-    g = rw.index.to_period("Y")
-    def mix(*w):
-        v = sum(x * (1 + r).groupby(g).cumprod() for x, r in zip(w, (rw, rf, rg)))
+    g = rw.index.to_period("Y-DEC")
+    def mix3(w):
+        v = sum(k * (1 + s).groupby(g).cumprod() for k, s in zip(w, (rw, rf, rg)))
         return v / v.groupby(g).shift(1).fillna(1) - 1
-    books = {f"{a}/{b}/{c}": mix(a / 100, b / 100, c / 100) for a, b, c in
-             ((80, 20, 0), (70, 20, 10), (65, 20, 15), (60, 20, 20), (70, 30, 0), (60, 30, 10), (55, 30, 15))}
-    
+    books = {f"{int(a*100)}/{int(b*100)}/{int(c*100)} wheel/flag/GLD": mix3((a, b, c)) for a, b, c in
+             ((1, 0, 0), (0.8, 0.2, 0), (0.7, 0.2, 0.1), (0.65, 0.2, 0.15), (0.75, 0.15, 0.1), (0.9, 0, 0.1))}
     for nm, r in books.items():
         e = (1 + r).cumprod()
-        out = []
+        o = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
-            st = stats(x)
-            out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
-        print(f"  {nm:12s} {' | '.join(out)}", flush=True)
-print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd")
+            st = stats(e[sl])
+            o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
+        print(f"  {nm:28s} {' | '.join(o)}", flush=True)
+print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; yearly rebalance")
