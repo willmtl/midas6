@@ -5624,3 +5624,25 @@ for the release delay. Returns run only from 2017, where the bars start. Columns
 Refuted.
 
 The FRED-based macro timing above also only covers 2017+ for the same reason (Polygon daily bars start 2016-12).
+
+## 2026-12-15 Echo momentum, betting against correlation, long-term reversal (engine/experiments/xs_batch3.py)
+All three are tested on the top 500 stocks by dollar volume with monthly quintile sorts. Figures are the mean
+next-month return; columns are [all | <=2021 | 2022+].
+
+**Echo momentum** ([Novy-Marx 2012, JFE "Is momentum really momentum?"](https://doi.org/10.1016/j.jfineco.2011.05.003)).
+The paper says the 12-7 month return predicts better than recent momentum.
+- 12-7 return: Q5-Q1 +0.80% (t 1.3).
+- Standard 12-2: +0.91% (t 1.4).
+- Recent 6-2: +0.46% (t 0.9).
+- All of it is 2022+; it is zero up to 2021.
+12-7 is no better than 12-2, so the echo is not there. The momentum leg is the one already known (see mom_crash.py,
+Sharpe 0.31).
+
+**Betting against correlation** ([Asness, Frazzini, Gormsen & Pedersen 2020, JFE](https://doi.org/10.1016/j.jfineco.2019.07.009)).
+Signal is the 1-year correlation with SPY. Low correlation does *worse*: Q1-Q5 -0.63% (t -1.2), with the same sign
+in both halves.
+
+**Long-term reversal** ([De Bondt & Thaler 1985, JF](https://doi.org/10.1111/j.1540-6261.1985.tb05004.x)).
+Signal is the 36-13 month return, starting in 2019. Losers minus winners: +0.45% (t 0.8). Long-only Q1-EW: +0.35% (t 1.2).
+
+Refuted. None of these is significant, and none reaches the wheel's level.
