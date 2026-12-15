@@ -1,0 +1,32 @@
+"""Final QQQ wheel with a Campbell, Grossman & Wang 1993 put gate (cgw_volume_reversal.py: QQQ's next day reverses
+after high-volume days, r x V slope t -8). No new puts after an up day on high volume (V = log volume minus its trailing
+250-day mean, high = above its trailing 252-day median), and the other three day types for comparison. Read at the close.
+IS <= 2023, OOS 2024+.
+  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/wheel_cgw_gate.py"""
+import dataclasses
+import numpy as np
+import pandas as pd
+from engine.backtest import Backtest
+from engine.config import Config
+from engine.experiments.wheel import wheel, rules, stats, earnings_block
+
+CAP = 208_627
+bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+sess = pd.DatetimeIndex(bt.sessions)
+IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+t = bt.t['QQQ']
+c, v = t.ind.adj, t.bars['volume']
+skip = pd.Series(earnings_block(bt.sessions), sess)
+base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~skip)
+f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
+run = lambda **k: (lambda e: f"{f(e)} | {f(e[IS])} | {f(e[OOS])}")(wheel(bt, 'QQQ', **(base | k))[0].reindex(sess))
+lv = np.log(v)
+V = lv - lv.rolling(250).mean().shift()
+hi = V > V.rolling(252, min_periods=126).median()
+r = c.pct_change()
+print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
+print(f"  {'final':40s} {run()}")
+for lab, m in (('up day, high volume', (r > 0) & hi), ('down day, high volume', (r < 0) & hi),
+               ('up day, low volume', (r > 0) & ~hi), ('down day, low volume', (r < 0) & ~hi)):
+    m = m.reindex(sess).fillna(False).astype(bool)
+    print(f"  {'no new puts after ' + lab:40s} {run(puts=~skip & ~m)}   ({m.mean() * 100:.0f}% of days)")

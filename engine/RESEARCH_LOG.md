@@ -5104,3 +5104,11 @@ Factor liqu_shock in volume_batch.py (VB_ONLY=liqu). LIQU = -(the 21-day Amihud 
 - Top decile or quintile (liquidity just improved), rebalanced every 5 or 21 days: IS Sharpe 0.48-0.58 vs the EW universe's 0.73. OOS 0.02-0.19 vs 0.26. Below the universe in both halves.
 - Top-minus-bottom spread: IS Sharpe 0.00-0.17, OOS -0.16 to +0.20, and the sign flips with settings.
 - Verdict: no edge. In large caps a falling Amihud measure mostly means the stock already went up on high volume, and nothing is left to underreact to.
+
+## 2026-12-15: volume and serial correlation (Campbell, Grossman & Wang 1993, QJE), real on the index, no wheel gate
+
+Scripts: engine/experiments/cgw_volume_reversal.py (SPY/QQQ daily, 2017-2026) and engine/experiments/wheel_cgw_gate.py (the final wheel). Model: r(t+1) = a + (b + c V(t)) r(t), with V = log volume minus its trailing 250-day mean.
+- The effect replicates strongly. Next-day c t is -8.6 on SPY and -8.2 on QQQ, and it holds in both halves (QQQ <=2021 -6.6, 2022+ -3.4). High-volume days reverse the next day; low-volume days don't. At 5 days the effect is gone (t -1.2 to -1.4).
+- QQQ timing, skipping only the day after an up day on high volume (21% of days): CAGR 22.7% / Sharpe 1.14 / DD -23.5%, vs buy-and-hold 18.3% / 0.84 / -35.6%. It beats buy-and-hold in both halves: 1.63 vs 1.20 up to 2021, 0.68 vs 0.51 from 2022. The skipped days average -7.6 bp. The day after a down day on high volume averages +30.9 bp; skipping those days is the worst book (Sharpe 0.22).
+- As a wheel put gate (no new puts after an up day on high volume): 30.16% / 1.75 / -16.37 vs final 31.29 / 1.83 / -9.56. IS (<=2023) is 1.71 vs 1.91 with DD -16.4 vs -9.1. OOS (2024+) is 1.85 vs 1.76. The in-sample loss rules it out; the OOS gain is too small to trust. The other three day types all lose, the worst being no puts after a down day on high volume (Sharpe 1.44).
+- Verdict: the strongest timing effect found in a while, and a share-holding QQQ book would use it (Sharpe +0.3 over buy-and-hold). The wheel already earns this reversal: it sells puts into the high-volume down days that bounce, and the gate just costs premium. Not adopted.
