@@ -5337,3 +5337,14 @@ SPY / QQQ 5-minute bars 2017-2026, about 2,476 full days. Signal = 20-day change
 - Books from the close: long when the 20-day SMI change > 0 gives Sharpe 0.18 on SPY and 0.25 on QQQ. Long except
   during bearish divergence (price up, SMI down) gives 0.36 and 0.42. Buy-and-hold gives 0.71 and 0.83.
 Verdict: refuted.
+
+### 2026-12-15: variance risk premium as a market predictor (`engine/experiments/btz_vrp.py`)
+Source: [Bollerslev, Tauchen & Zhou 2009, RFS "Expected stock returns and variance risk premia"](https://doi.org/10.1093/rfs/hhp008).
+VRP = VIX²/12 (VXN for QQQ) minus realized variance, measured as the sum of squared 5-minute and overnight log returns
+over 22 sessions. Monthly, non-overlapping, 2017-01 to 2026-12. Columns are [all | <=2021 | 2022+].
+- SPY: slope t of the next 1-month return is -2.5 | -2.6 | -0.1, and of the 3-month return -2.3 | -2.1 | -1.0.
+  The paper has a positive sign. Here the 2020 realized-variance spike makes VRP very negative just before the
+  rebound.
+- Books, long next month when VRP is above its trailing 24-month median: SPY Sharpe 0.44, below: 0.55, vs
+  buy-and-hold 0.70. QQQ: 0.59 and 0.58 vs 0.83.
+Verdict: refuted.
