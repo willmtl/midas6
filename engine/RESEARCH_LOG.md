@@ -5815,3 +5815,7 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 Flagship after SPY down months: sign flips, no edge
 
 `engine/experiments/flagship_prior_spy.py` splits flagship months by the prior month's SPY return tercile. First half (to 2021-06): after the weakest SPY months the flagship averaged 8.56% (n 15) vs 4.7-5.4% otherwise; second half: 3.55% (n 26) vs 4.7-5.3%, i.e. reversed. Correlation of prior SPY with flagship return -0.15 then +0.20. Prior-month flagship autocorrelation +0.19 / +0.13 (already tested as self-momentum, no usable edge). Out of sample 2021-07+ with first-half terciles: 1.3x after a weak SPY month 66.2 / 1.66 / -18.2, 0.7x 53.5 / 1.81 / -17.8, vs as is 60.5 / 1.76 / -17.9. The de-risking variant's +0.05 Sharpe is the reversed relation, not a stable rule. Refuted.
+
+## 2026-12-15 Pick-count leverage in the daily 80/20 mix: just leverage
+
+`engine/experiments/wheel_flag_pickcount.py` applies the pick-count lead on the daily frame (2020-03+; 26% of days are in months with 3 or fewer picks). Flagship alone: as is 82.6 / 1.69 / -28.3; 1.3x when 3 or fewer picks 95.1 / 1.69 / -30.7 (2023+ 87.0 / 1.65 vs 75.3 / 1.68). 80/20 yearly mix: as is 43.2 / 2.13 / -12.8; flagship 1.3x when 3 or fewer picks 46.3 / 2.13 / -13.8 (2023+ Sharpe 2.12 vs 2.15); uniform 1.1x flagship 45.4 / 2.12 / -13.5. On daily data the conditional rule is indistinguishable from plain leverage: Sharpe unchanged, small CAGR gain bought with DD. The monthly lead does not survive; closed.
