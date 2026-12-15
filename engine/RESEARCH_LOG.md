@@ -3631,6 +3631,19 @@ and the 2021/2023 years argue against. Needs margin. TLT wheel already done (1.5
 Flagship pick filter `wha_skip` (skip picks whose weekly HA n4 is red at formation, `KW='{"wha_skip": true}'`):
 +3,474%, 43.9%/yr, Sharpe 1.27 (halves 1.42 / 1.15), DD -22.7%, 118 months vs flagship +26,994%, 73.5%, 1.92 (1.98 / 1.88),
 -18.6%. Refuted: the cheap value picks are often in red weekly trends and those are the winners.
+### 2026-12-14: mega-cap news jumps, do they run to +30-40% in 60 sessions? (`engine/experiments/mega_news.py`)
+Universe: common stocks >= $50B on each year's first session, 2017-2026 (Polygon point in time, 259 names; grouped
+daily is 403 before ~2016-12). Jump = close beats SPY by >= 5%, stock-specific (<= 3 names that day: the 2020 rebound
+out), 1644 jumps. Type from the company's 8-Ks filed that day or the day before: earnings (2.02) 479, deal
+(1.01/2.01/3.02) 18, other 8-K 83, none 1064 (outside news; also foreign filers with no 8-K: PDD, BABA). Entry at the
+jump-day close, 60 sessions. Raw: touch +30% 20% of jumps vs 8.5% any day, but touch -20% 29% vs 15%: jumps come
+from volatile names. Minus the same stock's any-day average (touch30 / touch40 / stop20 / ret_60): earnings -4.0 /
+-2.6 / -1.2 / +0.1 pp; deal +6.6 / +3.1 / +5.9 / +1.6 (n 18); other 8-K +4.0 / +3.2 / -1.7 / +0.8; none +2.6 / +2.9 /
++3.4 / +1.0. Down >= 20% from the 52w high first: earnings ret_60 +3.2 pp (n 148, t ~2), other 8-K +5.9 pp (n 45,
+t ~2), deal -14 pp (n 7), none +0.4 pp. Verdict: no edge. After the news day the odds of +30% are the stock's
+normal odds; the big turnarounds (INTC 2025-08, STX 2026-02, TSLA 2020-06) can't be told apart from the jumps
+that faded. Weak lead only: beaten-down mega cap + earnings jump, ~+3 pp over 60 sessions (multiple tests, t ~2).
+Not done: order-book news inside earnings releases (needs the text), splitting outside news by source.
 
 ### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
 Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
@@ -3666,3 +3679,114 @@ for unadjusted reverse splits (a day > +400%). Entry t+1, 12m hold, dead name ex
 | 09:35 put + call | 23.99 | 1.31 | -15.85 |
 
 Fill 0.0 is the same within 0.1. Refuted: a morning call costs 3.6 CAGR (2020-22: 28.7 vs 37.1). The down-day close is the better moment for both legs.
+### 2026-12-14: mega-cap earnings with strong revenue growth (ORCL-style "revenue +30%"), +30% within 60 sessions? (`engine/experiments/mega_news.py`, rewritten; the 8-K jump version is in git history)
+$50B+ universe as above, 2017-2026, 5125 releases. Revenue = EODHD quarterly totalRevenue of the quarter reported,
+YoY growth and acceleration; reaction = reaction-day return minus SPY; entry = reaction-day close; vs own = minus the
+same stock's any-day average. Baseline any day: touch30 8.4%, ret_60 +2.9%. Growth >= 30% (n 664): touch30 15.1%
+raw but -3.5 pp vs own, stop20 +2.5 pp, ret_60 -1.6 pp. Growth 20-30% (512): -0.1 / -0.6 pp. Growth >= 20% with
+reaction >= +5% (264): touch30 15.5% raw, -5.2 pp vs own, ret_60 -2.8 pp; + accelerating 5pp+ (99): -6.1 / -1.5 pp.
+High growth only marks volatile names; the news is priced on the day. Contrarian lead instead: down >= 20% from the
+52w high with revenue falling (n 312): touch30 22.1% (+13 pp vs own), ret_60 +7.6% (+6.0 pp); ex-2020 n 227, touch30
+16%, ret_60 +5.8% (2022 +3%, 2023 +3%, 2024 +5%, 2025 +11%). Not in the data: guidance, segment growth (cloud),
+RPO/backlog, revenue vs estimate (the surprise, which is what the ORCL-type jump reacts to).
+Rerun with 2020 left out of events and baseline (user: ignore the rebound), 4590 releases, baseline touch30 7.3%:
+growth >= 30% (594) -3.2 pp touch30 / -1.6 pp ret_60 vs own; growth >= 20% + reaction >= +5% (242) -5.0 / -2.6 pp.
+Down >= 20% first: growth >= 30% (198) -1.7 / -1.8 pp with stop20 +9.8 pp; growth 20-30% (121) +8.1 / +3.6 pp;
+revenue falling (227) touch30 16.3% (+7.9 pp vs own), stop20 -4.9 pp, ret_60 +5.8% (+5.2 pp). Verdict unchanged:
+strong growth at the report is no buy signal; beaten-down + falling revenue stays the only lead (many cuts tested).
+
+## 2026-12-15 What drives a mega-cap +30% in 60 sessions: market, sector or the stock itself? (`experiments/mega_30_drivers.py`)
+Episodes: 567 cases where a $50B+ stock gained 30% or more close-to-close within 60 sessions, across 173 tickers. Overlapping windows count once; 2020 is out. The data effectively starts in 2019 because XLC only exists from 2018-06 and each beta needs the 252 sessions before the episode. The log return is split into three parts:
+- market: beta × SPY;
+- sector: beta × the SPY-residual return of the best-correlated sector ETF (SPDR or SMH);
+- own: the rest.
+
+| part | episodes mean | median share of the gain | any 60-session window |
+|---|---|---|---|
+| total | +30.1% | 100% | +0.9% |
+| market | +9.5% | 28% | +2.5% |
+| sector | +4.6% | 11% | -0.1% |
+| own | +16.0% | 56% | -1.5% |
+
+- SPY over an episode: median +7.2%. SPY ≥ +10% in only 27% of episodes. The market part is at least half the gain in 23% of episodes; the stock's own part is at least half in 56%.
+- 93% of windows contain an earnings day, but earnings days carry only about 12% of the gain. The 3 best days carry a median 66%, so the moves are jumpy, mostly on news other than earnings.
+- Sector: SMH (semis) has 135 of the 567 episodes, with a large sector part (+8.6%). For XLE, the sector part dominates (oil). Elsewhere the stock's own part leads.
+- Most episodes: NVDA 13, TSLA 11, AMD 10, LRCX 10, AMAT/ASML/AVGO/MU/NFLX 9. These are high-beta names, so beta × SPY turns a +7% market into about +10-12%.
+- Verdict: not just SPY. A +30% in a mega cap is roughly 1/3 market (high beta in an up market), 1/6 sector (mostly semis), and 1/2 stock-specific jumps concentrated in a few days, which earnings explain only partly. Hypothesis for later: those jump days are the news days (analyst calls, AI deals, index adds); not tested here because news text is needed.
+
+## 2026-12-15 Residual momentum on $50B+ stocks (`experiments/mega_resid_mom.py`): refuted; raw momentum is the by-product
+Each month-end, $50B+ stocks are ranked by 12-1 momentum (the 252 sessions before the month-end minus the last 21). The residual score strips out the market (SPY) and the sector (the best-correlated SPDR or SMH, net of SPY) and divides the summed residuals by their std (Blitz). Hold the top N equal weight for the month, with 10 bps per side on turnover. Period 2018-01 to 2026-12.
+
+| book | CAGR | ex-2020 CAGR | vol | max DD | Sharpe |
+|---|---|---|---|---|---|
+| residual top 5 | 12% | 14.0% | 25% | -34% | 0.59 |
+| residual top 10 | 6% | 6.6% | 23% | -34% | 0.36 |
+| residual top 20 | 6% | 7.3% | 22% | -33% | 0.40 |
+| raw momentum top 5 | 32% | 37.2% | 42% | -55% | 0.88 |
+| raw momentum top 10 | 20% | 22.6% | 36% | -51% | 0.68 |
+| raw momentum top 20 | 15% | 17.0% | 30% | -41% | 0.62 |
+| equal-weight universe | 10% | 10.8% | 20% | -34% | 0.56 |
+| SPY | 11% | 12.8% | 19% | -34% | 0.65 |
+| QQQ | 17% | 19.1% | 24% | -36% | 0.76 |
+
+- Residual momentum is below SPY at every N, so the stock-specific part of past winners doesn't persist.
+- Raw momentum works, but it is a high-beta bet (beta 1.36-1.44) that rides the market and sector parts. Top 5 at 32% CAGR is near the QQQ wheel (31.31%) but with a -55% drawdown against the wheel's roughly -14%. It was +148% (top 10) and +181% (top 5) in 2020.
+- Caveats: survivorship (mega caps that later vanished have no bars and count 0% for the rest of that month); top-N choice is a multiple-testing risk; there are no taxes.
+- Verdict: no new trade. Raw mega-cap momentum is QQQ with more beta and a worse drawdown.
+
+## 2026-12-15 Contrarian lead check: mega caps down 20%+ that report falling revenue (`experiments/mega_contrarian.py`)
+Question: is the earlier lead (16% reach +30% in 60 sessions, against about 7% on any day) only "beaten-down stocks are volatile"? Data: $50B+ stocks, ex-2020.
+
+| group | n | touch30 | stop20 | ret_60 |
+|---|---|---|---|---|
+| any day | 289k | 7.4% | 13.9% | +2.2% |
+| any day down ≥20%, vol matched | 54k | 11.7% | 21.5% | +2.4% |
+| earnings down ≥20%, revenue growing | 896 | 13.7% | 26.0% | +2.1% |
+| **earnings down ≥20%, revenue falling** | 227 (89 tickers) | 16.3% | **13.2%** | +5.8% |
+| earnings down ≥30%, revenue falling | 119 | 23.5% | 16.8% | +7.0% |
+| earnings not down, revenue falling | 583 | 2.7% | 6.3% | +1.8% |
+
+- It is not only volatility. The upside rises with the depth of the drawdown (12.8 → 16.3 → 20.2 → 23.5% for down 15/20/25/30%). The -20% odds fall back to the any-day level (13%), while beaten-down stocks with growing revenue keep high downside (26%). Stop20 against the vol-matched placebo: 13.2% vs 21.5%, about 3.7 standard errors before clustering. Touch30: 16.3% vs 11.7%, only about 1.9 standard errors.
+- Weak spots:
+  - Years are uneven: 2018 0%, 2023 8%, 2024 5% touch30. The signal is mostly 2022 (n 62) and 2025.
+  - The +30% hits are concentrated: 37 hits from 24 tickers (COIN 4, TSLA 4, NVDA 3).
+  - The lead was found among about 20 cuts, so this is partly the same sample that found it.
+- Subsets: the 10 biggest by cap had 8 events (5 hits); the 10 most volatile from the prior year had 27 events, 48% touch30 and +14% ret_60. Both are too small to trust.
+- Book: buy at the reaction-day close, hold 60 sessions, 5 slots × 20%, about 60% invested on average. 2017-11 to 2026-12: CAGR 16%, vol 18%, max DD -19%, Sharpe 0.91, beta 0.50, alpha +10%/yr against SPY (12%, -34%) and QQQ (17%, -36%).
+- Verdict: the first lead to survive a placebo, mainly as lower downside, not a bigger upside. As a standalone book it is below the wheel (31.31%). Untested: whether it adds to the wheel as a sleeve (correlation with the wheel, leverage to fill idle cash), and a true out-of-sample period.
+
+## 2026-12-15 Contrarian: deeper drawdowns × indicators, and as an add-on to the final wheel (`mega_contrarian.py`, `wheel_contrarian_addon.py`)
+Depth × indicator. Events are mega-cap earnings with revenue falling; touch30 / stop20 within 60 sessions; ex-2020. The placebo is any day at the same depth.
+
+| depth | placebo touch30/stop20 | signal n | touch30/stop20 | best indicator cut |
+|---|---|---|---|---|
+| 30% | 21.3 / 32.0 | 119 | 23.5 / 16.8 | reaction ≤ 0: n 57, 29.8 / 14.0 |
+| 40% | 29.6 / 38.7 | 51 | 39.2 / 21.6 | reaction ≤ 0: n 24, 50.0 / 20.8 |
+| 50% | 36.9 / 45.1 | 19 (9 tickers) | 57.9 / 31.6 | n < 13 |
+| 60% | 43.5 / 53.0 | 5 (2 tickers) | — | — |
+| 70% | 48.6 / 55.6 | 3 (1 ticker) | — | — |
+
+- Deeper drawdowns raise touch30, but the placebo rises with them (it's volatility). The signal's edge stays the same shape as at 20%: the -20% odds stay well below the placebo's.
+- Indicators:
+  - A negative reaction-day return beats a positive one at every depth (contrarian again).
+  - RSI < 30 and "decline slowing" have n ≤ 17.
+  - RSI ≥ 50 and above the 50-day SMA are worse than no filter.
+  - Below 50% depth there are fewer than 20 events from a handful of tickers, so they can't be used.
+- Books (5 slots, 60 sessions, 2017-11+):
+  - d20: 16% CAGR, DD -19%;
+  - d30: 9%, -23%;
+  - d40: 7%, -15%.
+  Deeper means fewer trades and more idle cash (invested 60/43/23%).
+
+Add-on to the final wheel (earnings skip, exp_same, lev 1 = 31.29% CAGR, DD -9.56%, from 2020-03). The book's daily correlation with the wheel is +0.28 to +0.31. Overlay on margin pays the T-bill rate + 1% on the invested share. Compared at about the same max DD, plain wheel leverage wins every time:
+
+| | CAGR | max DD | Sharpe |
+|---|---|---|---|
+| wheel + 0.25 × d20 | 35.60 | -12.87 | 1.81 |
+| wheel lev 1.2 | 37.25 | -12.28 | 1.80 |
+| wheel + 0.5 × d20 | 39.72 | -17.23 | 1.72 |
+| wheel lev 1.4 | 43.29 | -14.83 | 1.78 |
+| wheel + 0.25 × d40 | 33.38 | -10.61 | 1.78 |
+| wheel lev 1.1 | 34.58 | -11.00 | 1.81 |
+
+Mixes without margin (0.8/0.2, 0.6/0.4) lower CAGR to 21-29%. Verdict: refuted as an add-on. It doesn't clear the bar of 2-3 CAGR points without more drawdown, so no paper trade. Caveats: 2020 events are missing from the book (mega_news excludes them), and the overlay ignores the margin limits of a real account.
