@@ -4880,3 +4880,9 @@ leverage; no news signal tested so far beats constant leverage out of sample, so
 -0.27% (t -0.06); veto 68.8% vs 70.4% CAGR. 2025+: 12 picks, -4.72% (t -1.08); veto 100.5% vs 105.8% baseline.
 All-sales veto 2025+: flagged excess -6.91% (t -2.23) but sign was + in 2023-24 (+1.34%), and the veto still lowers
 CAGR. Refuted: too few picks, sign unstable.
+
+## 2026-12-15 Aggregate insider sentiment timing the flagship's leverage, refuted
+`engine/experiments/insider_agg_lev.py`. Ratio = Form 4 buy filings / (buy + sell) in the prior 90 days; 1.5x when
+above its expanding median, else 1x; vs constant leverage at the same mean. 2017-2020: basket +9.87%/month when on vs
++3.00% off (t 2.21), timed 141.8% vs const 1.24x 123.7% (Sharpe 1.90 vs 1.96). 2021+: +4.33% vs +4.62% (t -0.13),
+timed 64.2% vs const 1.15x 63.8%. In-sample edge gone out of sample. Refuted.
