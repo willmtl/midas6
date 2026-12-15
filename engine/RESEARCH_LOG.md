@@ -5775,3 +5775,43 @@ The universe is 28 country ETFs, rebalanced monthly from 2017 with costs of 5 bp
 | TSMOM | 0.06 | | |
 
 Every book is far below SPY, because US exceptionalism dominates the period. The momentum spread is small: top 5 at 0.35 against bottom 5 at 0.15. Refuted.
+
+## Betting against beta and nominal price, top 500 stocks (2026-12-15)
+
+Sources: Frazzini & Pedersen 2014 (JFE), "Betting against beta"; Birru & Wang 2016 (JFE), "Nominal price illusion". Script: engine/experiments/xs_batch4.py. Universe: top 500 by dollar volume, point in time, monthly quintiles, 2017 onward. Mean next-month return in % [all | <=2021 | 2022+].
+
+- Beta is reversed. Quintiles from low to high beta: +0.16, +0.67, +0.64, +0.78, +1.21. Low minus high is -1.04% (t -1.0), so betting against beta loses in this sample.
+- Nominal price: quintiles from low to high price: +0.30, +0.60, +0.68, +0.84, +0.99. Low minus high is -0.70% (t -1.9 | -1.6 | -1.1). The high-price quintile beats equal weight by +0.31% (t 2.0), but only t 0.7 in 2022+.
+
+Low-priced stocks lag, so the next step was an A/B of a minimum price on the flagship (min_price 5 and 10). Neither factor is a standalone trade.
+
+## Economic policy uncertainty and Nasdaq timing (2026-12-15)
+
+Sources: Baker, Bloom & Davis 2016 (QJE), "Measuring economic policy uncertainty"; Pastor & Veronesi 2013, who argue that policy uncertainty carries a risk premium. Script: engine/experiments/epu_timing.py. Data: FRED USEPUINDXD (daily EPU) and EMVOVERALLEMV (equity market volatility tracker), with NASDAQCOM from 1986. Signals are lagged one month.
+
+Slope t of the Nasdaq return on the signal [1986-2004 | 2005-16 | 2017+ | all], overlapping for 3m and 12m:
+
+| signal | next 1m | next 3m | next 12m |
+|---|---|---|---|
+| EPU level (log) | +2.1, +0.7, +1.7, +2.5 | +3.1, +1.9, +2.8, +4.2 | +2.5, +4.1, +3.2, +5.5 |
+| EPU shock | +1.6, -0.7, +2.2, +2.0 | +2.6, -0.2, +3.6, +3.5 | +1.4, -1.1, +6.5, +3.6 |
+| EMV level | +1.8, +0.5, +2.4, +2.8 | +2.8, -0.3, +3.6, +3.7 | +2.2, +0.4, +2.9, +3.4 |
+
+As a book, long Nasdaq next month when the log EPU level is above its expanding median, cash otherwise:
+- All years: 9.1% CAGR at Sharpe 0.65, against buy-and-hold at 10.9% and 0.60.
+- 2017+: 16.7% at 0.95, against 15.4% at 0.85. The bottom half earns -1.0% in that period.
+
+High policy uncertainty predicts higher returns, as the risk-premium story says, and the EPU level is the steadiest of the three signals. As a timing book it only ties buy-and-hold on Sharpe and gives up CAGR. Next test: use it as a leverage modulator on the wheel (engine/experiments/epu_wheel_lev.py).
+
+## EPU as a put-leverage switch on the final wheel (2026-12-15)
+
+Script: engine/experiments/epu_wheel_lev.py. The final QQQ wheel sells puts at 1.5x when the lagged 30-day mean of daily EPU is high, and at 1.0x otherwise. Each rule is compared with constant leverage at the same average, following wheel_margin.py. Columns are CAGR / Sharpe / max DD.
+
+| rule | avg lev | all | frontier at same avg | edge |
+|---|---|---|---|---|
+| above expanding median | 1.49x (on 96-99%) | 45.69 / 1.76 / -16.38 | 46.47 / 1.77 / -15.89 | -0.78 pt |
+| above expanding 2/3 quantile | 1.42x | 44.73 / 1.75 / -14.83 | 44.03 / 1.78 / -15.07 | +0.70 pt |
+| above rolling 3y median | 1.27x | 41.91 / 1.76 / -14.64 | 39.50 / 1.79 / -13.32 | +2.41 pt |
+| below rolling 3y median (control) | 1.23x | 35.93 / 1.77 / -13.42 | 38.09 / 1.80 / -12.67 | -2.16 pt |
+
+Because the EPU level trends upward, an expanding cut leaves the rule on almost all the time. The rolling 3-year median rule gains 2.4 points of CAGR over the frontier, and the opposite rule loses 2.2, so the sign agrees with the timing study. Even so, it has a lower Sharpe (1.76 against 1.79) and a deeper drawdown (-14.6 against -13.3) than constant leverage. Sharpe comes first, so this is refuted, and plain constant leverage stays the better way to add risk.
