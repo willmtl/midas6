@@ -5331,3 +5331,24 @@ Month-2 return (next formation to the one after, adj_close) for 535 of 625 picks
 vs SPY +0.82% (t +1.1); 2016-2020 +0.69% (t +0.6), 2021+ +0.90% (t +1.0). A 2-month overlapping book (half this month's
 basket, half last month's picks) drops Sharpe 1.87 to 1.63 (2016-2020 2.03 to 1.82, 2021+ 1.74 to 1.46), CAGR 75.7% to
 48.0%. Refuted: the flagship's edge is a one-month effect; keep the monthly rebalance.
+
+## 2026-12-15: Flagship entry delay on the current book (engine/experiments/flagship_entry_delay.py)
+
+Each pick of the current flagship history (core + max_dil + RSI/SI/small skips + SPY pullback half) bought k sessions
+after the formation close and held to the next formation (adj_close, 538 of 625 picks with bars; the rest keep the
+history ret at every k, which flatters the delayed arms). k = 0 rebuilt from bars matches the history (corr 0.998,
+mean 4.58% vs 4.66%).
+
+| entry | pick mean / month | excess vs SPY | all CAGR / Sharpe / DD | 2016-2020 Sharpe | 2021+ Sharpe |
+|---|---|---|---|---|---|
+| k = 0 (formation close) | 4.58% | 3.61% | 70.7% / 1.87 / -19.9% | 1.97 | 1.78 |
+| k = 1 | 3.92% | 3.15% | 61.0% / 1.64 / -23.3% | 1.73 | 1.57 |
+| k = 2 | 3.12% | 2.48% | 48.9% / 1.46 / -27.2% | 1.58 | 1.35 |
+| k = 3 | 2.91% | 2.41% | 46.3% / 1.38 / -28.4% | 1.54 | 1.23 |
+| k = 5 | 2.61% | 2.30% | 42.3% / 1.34 / -27.1% | 1.50 | 1.20 |
+
+The 2026-12-13 test on the older book (rebal_timing_score) lost little at +1 (Sharpe 1.55 vs 1.53); the current book
+loses 0.23 Sharpe per day of delay at first, both halves, so the newer skips pick names that run in the first
+sessions. Live implication: the published Sharpe assumes buying at the month-end close the signal is computed on.
+Next-day fills should expect about 1.64 before costs; to keep the backtest, form the book from near-close prices and
+send market-on-close orders on the last session of the month. Not changed live.
