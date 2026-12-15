@@ -6038,3 +6038,10 @@ constant-leverage frontier (~1.80). Refuted.
 wheel_tailrisk.py: monthly Hill estimator on all top-500 daily returns below the pooled 5th percentile (2017+). Next-month
 QQQ: corr -0.14 t -1.5 (2017-21 t -1.4, 2022+ t -0.6), the wrong sign. Wheel puts 1.5x the month after high tail risk: edge
 -0.22 (Sharpe 1.75); the low-tail control +0.62 (1.76). Frontier Sharpe ~1.80. Refuted.
+
+## Buyback blackout windows, 2026-12-15
+wheel_blackout.py: calendar blackout = 14 days before a quarter end through 30 days after (51% open days). Open minus blackout
+mean daily return, t: QQQ +0.4 (to 2019) / -0.2 (2020+), SPY +0.4 / -0.7; open-only books lose to B&H on Sharpe in every
+case (QQQ 2020+ 0.45 vs 0.75). Wheel puts 1.5x in the open window: 37.54/1.70/-12.90 edge -1.43; the reverse (1.5x in the
+blackout) 40.33/1.81/-13.12 edge +1.70 vs frontier 1.79, consistent with a t < 1 return gap. No effect. Refuted.
+(data.bars history for QQQ/SPY starts later than 2000 in this cache, so "2000-2019" is the cached part only.)
