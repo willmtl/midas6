@@ -4340,3 +4340,21 @@ change over n sessions / (avg volume x n), prior session. IS <= 2023 / OOS 2024+
   but vs the final it is +1.3 CAGR for -5 pts DD and -0.09 Sharpe, best of 10 switches, and +13 of it is 2020 alone
   (71.6 vs 58.3; 2022 19.5 vs 26.6). At matched DD the final with leverage (lev 1.23: 38.61 / -12.48) is far ahead.
 Verdict: no change to the live wheel. Weak lead only: "call delta .30 unless QQQ ad21 < 0" if re-tested out of sample.
+### 2026-12-15: Fed-official hawkish / dovish headlines and QQQ (`engine/experiments/fed_speak.py`)
+Trigger: Musalem 2026-12-14 05:35 ET "a few more rate increases" (CNBC). That headline is not in the Polygon feed; QQQ
+that day -1.37% close-to-close (open 641.58, close 631.80), after -3.23% / +1.26% on 12-10 / 12-11, so the move sits
+in an AI-capex + hike-fear week, not on one speech. Data: every Polygon news headline 2021-06..2026-12 (~6k/week),
+kept when it names a Fed official + "Fed"/FOMC + a hawk word (hike, tighten, higher for longer, more work...) or dove
+word (cut, pause, patient...), one event per official/day; 269 events, 61 with a named official (rest are generic "the
+Fed's rate hike" commentary). Event day = first close after publication.
+- Event day QQQ return, hawk minus all days: -0.01pp (t -0.06). Named hawk and dove groups: no sign difference.
+- Intraday, publication to +60 min / to close (in-session only): hawk +0.17% to close (n 72, t 1.6), named hawk +0.22%
+  (n 13); dove +0.15%. No sell-off after hawkish headlines.
+- +5d after hawk: +0.62pp over base (t 2.2), but overlapping windows, 2022-23 bear-rally clustering, and headline regex
+  mislabels ("no rush to cut" = dove bucket), so not a signal.
+Fed speakers' headlines carry no tradable QQQ effect; the market reacts to CPI/FOMC/data, speakers mostly repeat the
+dots. No wheel change.
+- 30/60/90 days (21/42/63 sessions), excess over all-days mean (base +1.1 / +2.3 / +3.6%): hawk all -0.15 / -1.15 / -1.21pp
+  (n 148, t -0.3 / -1.4 / -1.2); hawk named +1.0 / +1.1 / +2.6pp (n 30, t < 1.4). Dove all +1.3 / +1.3 / +2.4pp (t 2.6 /
+  2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
+  dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
