@@ -612,3 +612,17 @@ Base: +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
 5. **Forward ledger**: empty; first book (2026-12-31) freezes after its formation date. No live evidence yet.
 
 Read: real edge likely, headline inflated. Realistic expectation ~Sharpe 1.2-1.5 after costs and selection bias, not 1.92.
+
+## 2026-12-15 — Sit out downturns? Refuted (user: "market is in a downturn, better not to buy")
+Base flagship (pullback half only): +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.96/1.86, DD -18.6%.
+
+| spy200 mode | Total | CAGR | Sharpe | Halves | DD |
+|---|---|---|---|---|---|
+| pullback_half (pullback half + below 200d half) | +10,888% | 58.8% | 1.87 | 1.98 / 1.75 | -18.6% |
+| half (below 200d half) | +13,127% | 61.7% | 1.80 | 1.95 / 1.64 | -21.0% |
+| sma50_cash (SPY < 50d cash) | +5,066% | 47.4% | 1.63 | 1.69 / 1.56 | -16.3% |
+| pullback_cash (pullback half + below 200d cash) | +3,936% | 43.9% | 1.54 | 1.70 / 1.36 | -24.1% |
+| cash (below 200d cash) | +4,759% | 46.5% | 1.48 | 1.68 / 1.26 | -24.8% |
+
+Cash below 200d even deepens DD (-24.8%): worst months come in uptrends, and the rebound months are skipped.
+Regime splits of the base trace (month-end SPY state at formation): below ~200/300/400/500d avg months average +8.1/+7.0/+7.3/+6.9% vs +5.1-5.5% above. Monthly floor pivots: below S2 +7.6% (n=7), above R1 +3.6% (n=48); quarterly: below S2 +29.4% (n=2), S2-S1 +9.2% (n=10), above R1 +3.7% (n=77). Value picks rebound out of selloffs; stay invested.
