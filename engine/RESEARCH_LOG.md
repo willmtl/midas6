@@ -3503,3 +3503,21 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### 2026-12-15: "underdog on top" / "super star fall" earnings options, refuted (`experiments/underdog_superstar.py`)
+User idea: buy a call on a liquid, less-known small/mid cap whose last earnings reaction was very bad; buy a put on a
+famous mega cap whose last reaction was strongly positive. Reaction = close before the report to close of the report
+session. 40 retail small/mid caps (SNAP ETSY RDDT PINS ROKU HOOD SOFI UPST AFRM CVNA ...) and 18 mega caps (Mag 7 + AMD
+NFLX AVGO ORCL PLTR CRM ADBE MU COST LLY UNH); today's names, so survivorship + hindsight flatter it. Options: ThetaData
+EOD, nearest expiry >= reaction day (<= 30 DTE), buy at closing ask before the report, sell at closing bid of the
+reaction day; % of premium per trade.
+- Stock only: last reaction does not predict the next. Underdogs after <= -10%: next +0.62% mean, 50.4% up, +10% 26.4%
+  vs -10% 25.6% (all underdogs 23.0 / 23.5). Stars after >= +5%: next -0.13%, 43.9% up (all stars 47.3%). After >= +10%:
+  38.1% up but n 63, mean +0.18%.
+- Calls on underdogs after <= -10% (n 236): ATM -10.9% per trade (median -64%, win 30.5%, 2x 15%, 5x 2.1%), 5% OTM
+  -14.1% (5x 3.0%). Positive only in 2020 (+74 / +98); 2021-26 every year negative. All underdog calls: -8.8%.
+- Puts on stars after >= +5% (n 118): ATM -8.8% (win 39.8%, 5x 0%), 5% OTM -20.4%. Positive only 2025 (+11 / +15).
+- Opposite sides on the same signals are also negative (underdog puts -21.8%, star calls -12.2%): the options price the
+  move; neither the size nor the prior reaction finds the direction. A 50% book of 1x-10x winners would need 5x hits
+  ~10% of the time; actual 2-3% (calls), 0-2% (puts).
+No trade. Consistent with the earnings straddle result (buy -0.79% of spot per report).
