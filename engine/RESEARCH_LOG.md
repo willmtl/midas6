@@ -6027,3 +6027,9 @@ rel_bill.py, Goyal-Welch monthly to 2024-12. Next-12m excess slope t [1927-64 | 
 bill (tbl - 12m mean) -1.3/-6.8/+4.7/-2.6/-3.0, bill 12m change -0.2/-6.9/+3.9/-1.9/-2.4. Long-when-below-median books, excess
 Sharpe: relative bill 0.12/0.51/0.13/0.89/0.29, bill change 0.18/0.68/0.07/0.70/0.34, inverted term spread 0.22/0.53/0.20/0.62/0.31
 vs B&H 0.46/0.28/0.34/0.92/0.44. Works only in the 1965-94 rate era (the papers' sample), sign flips 1995-2009. Refuted.
+
+## Average stock correlation (Pollet & Wilson 2010), 2026-12-15
+wheel_avgcorr.py: rho = var(EW return) / mean(stock vol)^2 over 63 sessions on the top 500 (2017+), previous close.
+Next-month QQQ correlation 2022+: -0.00 (t 0.0). Wheel puts 1.5x when rho high: > expanding median 39.48/1.76/-13.16 avg
+1.20x edge +2.23; > 1y median 41.00/1.69/-14.11 avg 1.23x edge +2.82; control (rho low) edge -1.86. Sharpe below the
+constant-leverage frontier (~1.80). Refuted.
