@@ -6004,3 +6004,12 @@ Shortcut: there are no share counts here, so daily turnover is taken as 0.4% × 
 | 52-week-high ratio (control) | +0.05 +0.85 +0.88 +0.84 +0.68 | +0.03% t 0.1 |
 
 The overhang sort is the same as plain momentum, with t < 2, so it adds nothing over the momentum the flagship already uses. Refuted (flagship veto untestable here).
+
+## Output gap / price-to-GDP timing (Cooper & Priestley 2009, Rangvid 2006), 2026-12-15
+output_gap.py: real-time quadratic-trend gap of log INDPRO (lagged 1 month) predicts Nasdaq next-12m returns negatively
+(slope t -4.0 1972-94 | -2.0 1995-2009 | -2.8 2010+ | -4.0 all), but the low-gap long book loses to buy-and-hold in 2 of 3
+periods on Sharpe (0.64/0.25/0.79 vs 0.52/0.40/0.90; all 0.61 vs 0.57). Price/GDP: t -7.2/-6.2/-1.1, never below its
+expanding median after 1995, so useless as a switch.
+wheel_gap_lev.py (puts at 1.5x when gap low, else 1.0x): gap < 0 is on every day since 2020 (= constant 1.5x, edge 0);
+gap < expanding median 46.36/1.76/-16.05 avg 1.45x edge +1.31; gap < 10y median 41.34/1.76/-13.57 avg 1.32x edge +0.45
+(on 98% IS, 19% OOS). Sharpe at or below the frontier (1.77-1.79). Refuted.
