@@ -6091,3 +6091,9 @@ is a small-cap friction effect; absent in the top 500. Refuted.
 xs_volofvol.py: std/mean of 12 monthly realized vols (price-based; the paper uses option IV), top 500, 2017+: quintiles +0.72
 +0.67 +0.80 +0.60 +0.56, Q1-Q5 +0.17% t +0.6 (<=2021 +0.41% t +0.8, 2022+ -0.05% t -0.1). Realized vol control: hump-shaped,
 Q1-Q5 0.00%. Refuted.
+
+## Overnight price jumps (Bahcivan-Dam-Gonenc 2025, SSRN 5648748), 2026-12-15
+xs_overnight_jumps.py: jump = overnight return beyond 3 sd of the trailing 60-day overnight returns; month's jump sum, sorted
+among stocks with a jump (zeros tie and empty the middle quintiles), top 500, 2017+: quintiles +0.75 +0.50 +0.42 +0.92 +0.73,
+Q1-Q5 +0.01% t 0.0 (halves +0.31 t +0.4 / -0.29 t -0.3). Month's total overnight return as control also |t| <= 0.2. The
+paper's contrarian effect is a broad-universe (9,283 stocks) result, absent in the top 500. Refuted.
