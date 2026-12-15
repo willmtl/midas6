@@ -6139,3 +6139,12 @@ unhedged 80/20 43.2 / 2.13 / -12.8 (earlier runs); short IWM h 0.5 41.9 / 2.26 /
 put spread h 0.5 42.3 / 2.09 / -12.4 | 37.8 / 2.12; h 1.0 41.3 / 2.05 / -12.4 | 36.9 / 2.09; h 1.5 40.4 / 2.00 / -12.5; h 2.0 39.5 / 1.95 / -12.6.
 In the daily mix the spread lowers Sharpe below the unhedged 80/20 (2.05-2.09 vs 2.13) and barely moves DD, even with month-end booking flattering it. The monthly-frame lead was the monthly Sharpe of the flagship alone, gone once the wheel is next to it.
 Verdict: refuted; short IWM h 1.0 stays the hedge. Option-based flagship hedges (calls, collars, puts, put spreads) all closed.
+
+## 2026-12-15: feasibility of hedging flagship picks with their own puts (flagship_pick_options.py)
+
+Random 15 of the 2023+ flagship picks (a 40 sample timed out on chain fetches), ~ATM put on the entry date, nearest expiry after the month end:
+11 had quotes, 1 no chain (DRUG), 3 no puts that day (LAC, FHN, IPI; their entry date fell on a weekend, so partly a lookup artefact).
+Relative bid/ask spread of the ATM put: median 0.34 of mid, p75 0.95 (VFF 2.00, MSEX 1.92, GHRS 1.47); only RIO 0.07 and NXT 0.09 are tight.
+Ask price median 10.3% of spot for about one month (GHRS 34%, BLDP 25%).
+Buying 10% of spot per month in puts, a third of it lost to the spread, eats most of the flagship monthly edge before any payoff.
+Verdict: infeasible, not backtested further. Flagship hedging stays the short IWM h 1.0.
