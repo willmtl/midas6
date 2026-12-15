@@ -5011,3 +5011,16 @@ tercile, and a switch (momentum when H is high, 5-day reversal when H is low).
   QQQ W 250 high-H 0.84 vs 1.06, and W 60 / 120 have no monotone ordering.
 - Switch book: QQQ Sharpe 0.65-0.76 vs momentum 1.06 and buy-and-hold 0.84; SPY 0.39-0.52 vs 0.81.
 - Verdict: refuted. Hurst adds noise to a plain trend rule.
+
+## 2026-12-15 Distance-method pairs trading (Gatev, Goetzmann & Rouwenhorst 2006) with a volume split
+Script: engine/experiments/pairs_ggr.py. Universe: top 500 by dollar volume each January. 12-month formation, 20 pairs
+with the smallest sum of squared normalized-price distances, 6-month trading. Open at a 2-sigma divergence, close when
+the spread crosses zero, 10 bp a side per leg, committed capital. Legs need a daily volatility of at least 1% (this drops
+the cash / bond ETFs that otherwise take every slot) and a formation return correlation below 0.95 (share-class twins).
+The volume twist, from Engelberg, Gao & Jagannathan 2009 (news-driven divergences do not converge): the two legs'
+relative volume over the 5 days before opening, split into terciles.
+- Book 2018-12..2026-12: CAGR 0.8%, Sharpe 0.38. Up to 2021: 1.7% / 0.62. 2022+: 0.3% / 0.16. The same decay as Do & Faff 2010.
+- Trades: 362, mean +0.36% net, hit 61% (gross +0.66%, 66%). Up to 2021 +0.72%, 2022+ +0.12%.
+- Volume: the high-volume divergence tercile is the best (+0.66%, t 2.1), the low tercile +0.41%, the middle -0.01%.
+  It is not monotone and has the opposite sign to the news hypothesis, so it is noise.
+- Verdict: the anomaly replicates weakly and is nearly gone after 2022. Refuted for us.
