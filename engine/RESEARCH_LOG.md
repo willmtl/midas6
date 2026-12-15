@@ -5146,3 +5146,10 @@ Script: engine/experiments/intraday_periodicity.py. 5-minute bars 2017-2026, 13 
 - Volume twist (only when the lagged slot traded above its 20-day slot-volume mean): no difference.
 - Book (each slot long/short by the sign of its 60-day mean): gross -2.4 bp/day on SPY and -3.7 bp/day on QQQ, before 12.7 bp/day of costs. Sharpe about -2.5 to -3.0.
 - Verdict: no edge on the index. The cross-sectional version needs single-stock intraday bars, which aren't cached.
+
+## 2026-12-15: order imbalance (Chordia, Roll & Subrahmanyam 2002) on SPY/QQQ, refuted
+
+Script: engine/experiments/order_imbalance.py. Tick-rule OIB from 5-minute bars = sum of sign(close - open) x volume / total volume, for the whole day and the last hour. It correlates +0.48 to +0.53 with the day's return.
+- Next overnight, next day and next intraday on OIB, alone or controlling for the day's return: every |t| < 2 on both SPY and QQQ, with signs that change between halves.
+- Overnight holding only when OIB is in its trailing top half: better up to 2021 (SPY Sharpe 1.07 vs 0.38 for the bottom half), worse from 2022 (0.23 vs 0.42). QQQ is the same pattern. The sign flips between halves.
+- Verdict: no edge. A bar tick rule is a crude proxy for the paper's trade-signed imbalance, but the result agrees with the earlier VWAP and FINRA short-volume tests: index-level daily flow measures carry no next-day signal here.
