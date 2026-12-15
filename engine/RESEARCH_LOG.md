@@ -6323,3 +6323,11 @@ Excess return over SPY per pick-month, conviction (A/D divergence, 4x weight) vs
 - all: conviction n 48, mean 4.2%, median 3.2% | normal n 577, mean 3.3%, median 0.5% | diff +0.9%, t 0.55
 
 Conviction picks beat normal picks in 2 of 3 periods (2016-19 and 2023+), lost in 2020-22, and the full-history difference is +0.9%/month with t 0.55 on only 48 picks. 2025 has a single conviction pick at +33.3%. Medians are better for conviction picks (3.2% vs 0.5%), but the evidence is weak. The 4x weight is neither proven nor refuted; keep it as is (it is the official rule) and do not raise it. The weight-bucket finding (underweighted picks near zero) is mostly the normal picks in conviction months, not proof that conviction is skill.
+
+## 2026-12-15 Continuous A/D-into-weakness score on flagship picks (flagship_ad_score.py)
+
+The conviction flag (backend/flagship_doc_build.py:1072) marks "names accumulating into weakness (A/D divergence)": price down while the accumulation/distribution line rises. A proxy over the 63 sessions before each rebalance (A/D flow = CLV x volume, divided by mean volume; price change from adjusted closes) reproduces the flag closely: 86% of conviction picks have A/D > 0 with price < 0, against 2% of normal picks (534 picks with bars). Mean within-month score (A/D rank minus price rank) is 0.28 for conviction and -0.02 for normal picks.
+
+Does the score predict pick excess return over SPY? Within-month rank correlation (months with 3+ picks): 2016-19 -0.105 (t -0.88, 19 months), 2020-22 -0.067 (t -0.59, 26), 2023+ -0.014 (t -0.18, 35), all -0.053 (t -0.93, 80). Excess by within-month score tercile, low / mid / high: mean 3.9% / 4.2% / 1.9%, median 1.3% / 0.5% / 0.1%. Raw divergence (A/D > 0, price < 0): n 47, mean 3.4%, median 1.1%, vs the rest n 487, mean 3.5%, median 0.8%.
+
+The A/D divergence has no predictive power on the picks; if anything the sign is slightly negative. This agrees with the earlier A/D/OBV skip tests (refuted) and the conviction-flag history (t 0.55). The 4x conviction weight is a coin flip that has paid off since 2023. Candidate simplification for the user: equal weights (1x) gave flagship 55.9 / 1.36 vs 58.8 / 1.39 at 4x, mix 36.8 / 2.17 vs 37.3 / 2.19, so dropping it costs little and removes a rule without evidence. Not changed: the flagship is official and the 4x has not hurt.
