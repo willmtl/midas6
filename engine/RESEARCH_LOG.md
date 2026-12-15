@@ -5433,3 +5433,20 @@ The base is 12-1 momentum on the top 500 stocks: long the top decile and short t
 
 Vol scaling does what the paper says: the worst month shrinks from -23.6% to -7.6%. But no momentum book comes near
 SPY's Sharpe, let alone the wheel's. Refuted.
+
+## 2026-12-15 Intra-industry lead-lag (engine/experiments/industry_leadlag.py)
+Source: [Hou 2007, RFS "Industry information diffusion and the lead-lag effect in stock returns"](https://doi.org/10.1093/rfs/hhl046).
+The theory is that big firms' weekly returns lead the small firms in the same industry. The test uses the top 500
+stocks with industry labels from the all_fundamentals.json snapshot. Only 357 tickers are labelled, all current
+names, which is a survivorship caveat. That leaves about 22 industries per week with at least 4 live stocks. Within
+each industry, "big" is the top half by 60-day dollar volume. Each week the book goes long the small firms of the
+top-quintile industries (ranked by the big firms' 5-day return) and short those of the bottom quintile. Cost is
+5 bp per side. Columns are [all | <=2021 | 2022+].
+- Big-firm lead: Fama-MacBeth slope t -1.2 | -0.2 | -1.4, the wrong sign. Book -22.4% CAGR, Sharpe -0.81.
+- Control, the small firms' own industry return: slope t +0.3. Book Sharpe -0.67.
+- Big minus small: slope t -0.7.
+Refuted. Among large caps the "small" firms are big too, so there is no slow diffusion left to trade.
+
+Also checked: fundamental anomalies (gross profitability, quality) cannot be tested. Polygon's
+`/vX/reference/financials` returns 404 and `/stocks/financials/v1/*` returns 403 on this plan, and
+all_fundamentals.json is a single 2026-07 snapshot.
