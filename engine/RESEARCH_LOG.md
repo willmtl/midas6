@@ -3662,6 +3662,73 @@ are not worse than others (excluding them costs 2.6 CAGR).
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
 
+## 2026-12-15 — Reddit strategies round 1 (daily bars, intraday ORB, top market cap, r/LETFs)
+
+Reddit itself is blocked here; posts were pulled through pullpush.io / arctic-shift. Judged against the live final wheel
+31.31% CAGR / Sharpe 1.83 / DD -9.56%.
+
+**IBS mean reversion** (`experiments/reddit_daily.py`, r/Daytrading 1rktyiu "70% win rate": close below the 10-day high
+minus 2.5 x average range and IBS < 0.3, exit above yesterday's high; plus plain IBS < 0.2 for one day), SPY QQQ IWM DIA
+from 2010. Sharpe at or below buy-hold at the same exposure in most halves and not stable: QQQ IBS<0.2 1.20 vs 1.14
+before 2021 but 0.61 vs 0.64 after; SPY Reddit rule 0.18 before 2021, 0.86 after; IWM -5.9% CAGR before 2021. Refuted.
+
+**EMA200 break swing** (same file, 1l7m5x2), 60 large caps: forward excess -0.36% at 10 days (t -1.8), -0.30% at 20 days.
+Refuted.
+
+**5-minute opening-range breakout** (`experiments/orb.py`, 1o2o1f4 / Zarattini-Aziz): QQQ at 1 bp a side -2.7% CAGR
+(Sharpe 0.05); SPY negative. Cost-free QQQ Sharpe 0.63, correlation 0 with QQQ; at 0.25 bp 10.7% CAGR, Sharpe 0.48,
+DD -42% (0.60 before 2021, 0.40 after). A real gross edge on QQQ that costs eat; below buy-hold net. Lead only.
+
+**Hold the #1 market-cap stock** (`experiments/top_mcap.py`, r/wallstreetbets 1f5l4c6), 8 mega caps, Polygon shares
+(constant before ~2022, so 2021+ only is trusted): confirm 1 day 2.7% CAGR / Sharpe 0.24, confirm 5 days 5.4% / 0.33,
+vs QQQ 12.8% / 0.64 and equal-weight mega caps 25.7% / 0.92 (2021+). Refuted.
+
+**r/LETFs favourites** (`experiments/letf_reddit.py`, from 2017-10, no dividends):
+
+| strategy | all CAGR / Sharpe / DD | <2021 | 2021+ |
+|---|---|---|---|
+| QQQ > SMA200 -> TQQQ else BIL | 31.5 / 0.79 / -54.9 | 46.4 / 0.96 | 25.1 / 0.71 / -54.2 |
+| QQQ > SMA200 -> QLD else BIL | 24.7 / 0.81 / -40.3 | 33.8 / 0.96 | 20.6 / 0.74 |
+| Vote-K=2 QLD/ZROZ (1t7q8or) | 20.7 / 0.66 / -58.5 | 32.0 / 0.83 | 15.5 / 0.56 |
+| HFEA 55/45 UPRO/TMF | 7.8 / 0.39 / -71.4 | 35.8 / 1.12 | -4.5 / 0.04 |
+| 9Sig (simplified) | 28.3 / 0.77 / -66.1 | 54.5 / 1.19 | 16.5 / 0.56 |
+| QQQ buy-hold | 17.2 / 0.79 / -35.6 | 26.3 / 1.05 | 12.8 / 0.64 |
+
+The SMA200 rule keeps TQQQ's CAGR with a smaller drawdown than holding it, but at Sharpe 0.8 and DD -55% it is far
+behind the wheel (1.83 / -9.6%). The 426-config "Vote-K=2" winner is below plain SMA200 QLD: data-mined. HFEA broke in
+2022. Refuted as replacements.
+
+## 2026-12-15 — Reddit mass test: 90 rule configs x 99 tickers = 12,375 strategies (`experiments/reddit_mass.py`)
+
+The rules Reddit's stock and futures traders post most: close > SMA, SMA / EMA / MACD crosses, Donchian, Supertrend,
+ADX+DI, Keltner and Bollinger breakouts, TSMOM, near 52-week high, RSI / Connors RSI2 / stochastic / Williams %R / CCI
+dips, IBS, down streaks, n-day lows, SMA dips, big down / up days, capitulation volume, inside-day and prior-high
+breaks, each with a parameter grid. Trend rules also long/short. 40 ETFs (indices, sectors, countries, and the
+futures proxies GLD SLV USO UNG DBA DBC CPER TLT IEF SHY UUP FXE FXY) and 60 large caps. Polygon has no futures and
+daily bars start 2016-12, so in-sample = 2017-2021, out-of-sample = 2022+. Signal at the close, next close-to-close,
+1 bp per unit traded, cash earns 0. Score = Sharpe minus the same ticker's buy-hold Sharpe.
+
+- Share beating buy-hold Sharpe: 18% in-sample, 36% out-of-sample. Rank correlation IS vs OOS excess +0.19.
+- Top 20 / 100 / 500 by in-sample excess: OOS excess -0.20 / -0.18 / -0.22, OOS CAGR -7.6% / -1.7% / -0.5%.
+  100 random picks: -0.18 (95% band -0.28..-0.09). **Picking on the past is no better than picking at random.**
+  The in-sample top is mostly COIN (listed 2021, a few months of in-sample) and EWZ: noise.
+- No family is positive in both halves on its median. Long/short trend versions are the worst everywhere
+  (median OOS excess -0.3 to -0.7).
+- Equal-weight books of one rule over a whole group (125 configs per group): the only books that hold up OOS are the
+  short-term dip buys. ETF group buy-hold OOS Sharpe 0.49 / 4.9% CAGR / DD -16%: IBS < 0.1 0.76, IBS < 0.2 0.77,
+  Williams %R(2) 0.90, but only 2-5% CAGR (in the market 10-30% of days). Stock group buy-hold OOS 0.74 / 14.2% /
+  DD -32%: IBS < 0.2 0.91 / 8% / DD -9%. Better Sharpe, much lower CAGR; at 2x it is ~16% CAGR at DD ~-18%, still
+  far below the wheel (31.3% / -9.6%). Lead only: short-term reversal on a basket, not on a single name.
+
+## 2026-12-15 — Reddit "copy the crowd" ETFs, total return (`experiments/reddit_etfs.py`)
+
+CAGR / Sharpe / DD over each ETF's life (2017+), dividends reinvested, vs SPY / QQQ on the same window:
+NANC (Democrat congress trades) 16.7 / 0.98 / -21 vs SPY 15.8 / 1.04, QQQ 21.0 / 1.02; KRUZ (Republican) 10.9 / 0.85;
+BUZZ (social-media sentiment) 3.0 / 0.26 / -57 vs QQQ 14.1 / 0.69; GURU (hedge fund 13F) 10.9 / 0.61; FFTY (IBD 50 /
+CANSLIM) 2.4 / 0.23 / -59; SPMO 17.6 / 0.88 and MTUM 14.1 / 0.70 vs QQQ 19.0 / 0.87; AVUV 13.3 / 0.59 / -49 (from 2019-09, QQQ 18.9 / 0.82); SCHD 12.5 / 0.78;
+ARKK 13.9 / 0.52 / -81; SMH 29.0 / 0.91 / -45 (a sector bet picked with hindsight). None beats QQQ: SPMO ties on Sharpe (0.88 vs 0.87) with lower CAGR;
+the crowd-following ones (BUZZ, FFTY) are the worst. Refuted.
+
 ### 2026-12-15: "underdog on top" / "super star fall" earnings options, refuted (`experiments/underdog_superstar.py`)
 User idea: buy a call on a liquid, less-known small/mid cap whose last earnings reaction was very bad; buy a put on a
 famous mega cap whose last reaction was strongly positive. Reaction = close before the report to close of the report
@@ -4444,3 +4511,97 @@ down, same gates. Every gate loses: best session VWAP puts 5d after up-cross 28.
 -17.21; weekly anchored calls on down-cross 19.79 / 1.77 / -7.64 (Sharpe below the wheel, so worse than de-levering). QQQ
 switch: all below buy-hold (best monthly anchored 12.18 / -26.01). Note: daily bars start 2019-01, the "from 2000" timing
 rows cover 2019 on. No wheel change from either.
+
+## 2026-12-15 - Flagship: skip names with weak volume flow (A/D, OBV), refuted
+
+`backend/survivorship_smallcap_study.py` kwarg `ad_skip=(measure, q)`: each month skip picks in the universe's bottom q
+on volume flow (ad3 = A/D line 3-month change / (63d avg volume x 63); ad1 = 1-month A/D; obv3 = 3-month OBV, same
+scale; no data = keep). `FLAGSHIP_TRACE=1 KW='{"ad_skip": ["obv3", 0.2]}'`.
+
+| run | total | annual | Sharpe | max DD | t |
+|---|---|---|---|---|---|
+| flagship (no skip) | +26,994% | 73.5% | **1.92** | -18.6% | 6.11 |
+| ad3 bottom 10% | +19,636% | 68.2% | 1.80 | -18.6% | 5.73 |
+| ad3 bottom 20% | +12,160% | 60.5% | 1.60 | -27.7% | 5.09 |
+| ad1 bottom 20% | +12,380% | 60.8% | 1.64 | -23.6% | 5.21 |
+| obv3 bottom 20% | +31,402% | 76.1% | 1.90 | -25.6% | 6.07 |
+
+None beats the flagship on Sharpe (user prefers Sharpe). obv3 adds +2.6 annual at -7pp DD, best of 4, likely luck. No change.
+
+## 2026-12-15 — Reddit intraday setups on QQQ / SPY 5-minute bars (`experiments/intraday_reddit.py`)
+
+2017-2026, 1x, 1 bp a side, per-trade mean / t, columns <2021 | 2021+. Gap fade (fade a >0.25 / 0.5 / 1% gap at the
+open, out at the prior close or the close), gap and go, first-30-minute continuation, last-30-minute momentum
+(Gao et al.: prior close -> 10:00 sign, traded 15:30-15:55), lunch fade, power hour (always / only on up days),
+prior-day high / low break. Nothing has |t| > 1.5 with a positive mean in both halves: gap fade QQQ 0.25% -5.4bp /
+-2.1bp, 0.5% -8.8 / -0.9; gap and go -3 to +15bp, t < 1.3 and changing sign; PDH break QQQ +2.3 / +5.6bp (t 0.5 / 1.2),
+SPY -5.4 / +0.7. Last-30-minute momentum is significantly negative from 2021 (QQQ -3.4bp t -4.4, SPY -2.8 t -4.3) but
+that is mostly the 2 bp cost: the reversed trade nets ~-0.6bp. Power hour always -2.3 to -2.9bp. Refuted.
+(A first run showed gap fade at 100% wins: the gap-fill target test had the sides swapped; fixed.)
+
+## 2026-12-15 — Reddit pairs trading (r/algotrading), 18 classic pairs (`experiments/pairs_reddit.py`)
+z-score of log(A/B) over 60 days. Short the spread at z > 2 and long at z < -2, out at |z| < 0.5; also 1.5/0 and 2.5/0.5.
+Dollar-neutral, half the book per leg, 1 bp a side. IS 2017-2021 | OOS 2022+. Pairs: KO/PEP, XOM/CVX, V/MA, HD/LOW,
+GLD/GDX, GLD/SLV, JPM/BAC, MSFT/AAPL, GOOGL/META, UNH/CVS, WMT/COST, MCD/YUM, SPY/QQQ, XLE/USO, EWA/EWC, T/VZ, UPS/FDX,
+MS/GS. Equal-weight books: 2/0.5 IS Sharpe 0.47 / 0.9% CAGR, OOS 0.25 / 0.5%; 1.5/0 IS 0.86 / 2.1%, OOS -0.19 / -0.5%;
+2.5/0.5 OOS 0.39 / 0.6%. Correlation to SPY 0.1-0.15. KO/PEP, the textbook pair, has an OOS Sharpe of -0.6 to -1.0.
+Only MS/GS and MCD/YUM are positive in both periods across all three settings, at 2-5% CAGR. Returns are around 1% a
+year on gross 1x, so even at 5x leverage this is nowhere near the wheel. Refuted.
+
+## 2026-12-15 — Reddit call / put walls (r/Daytrading 1domoxh, user link) on SPY / QQQ / IWM (`experiments/walls.py`)
+Call wall = the strike with the most call OI, put wall = the strike with the most put OI. Expiries up to 30 DTE, strikes
+within 10% of the prior close, OI known at the open (ThetaData). 2020-2026, 1747 days; IS <= 2023 | OOS 2024+.
+(a) "Walls hold a majority of the time": once price trades through a wall, the close stays back behind it 41-58% of the
+time vs 45-55% at a placebo level the same distance away (call walls SPY 45% vs 47%, QQQ 43% vs 45%, IWM 51% vs 48%;
+put walls SPY 56% vs 50% on only 68 days, QQQ 49% vs 50%, IWM 58% vs 55%).
+(b) "Walls bound the range": the close lands inside [put wall, call wall] SPY 82% vs placebo 80%, QQQ 67% vs 66%.
+The walls sit about +1.5% and -4.5% from the open, so the range is wide by construction.
+(c) "Walls shifting up is bullish": the sign is backwards. Open-to-close return for s > 0 minus s < 0 is SPY -0.06%,
+QQQ -0.19%, IWM -0.10%; over 5 days -0.19 / -0.36 / -0.14%. Going flat when the walls shift down: SPY 9.8% CAGR / Sharpe
+0.65 vs buy-hold 12.0% / 0.69; QQQ 5.7% / 0.37 vs 17.1% / 0.77. Only IWM is higher (8.6% vs 6.9%), and only in IS
+(OOS 2.6% vs 10.2%). Long only when the walls shift up loses money everywhere. Refuted: walls carry no information beyond
+distance.
+
+## 2026-12-15 — Reddit stock-picking factors, cross-sectional and point-in-time (`experiments/stock_factors.py`)
+Each January, the top 500 US stocks by dollar volume on the year's first session, delisted names included (4957
+ticker-years), held that year only. Factors: momentum 12-1 / 6-1 / 3-1, 1-week and 1-month reversal, 52-week-high
+proximity, SMA200 distance, 60-day volatility (low and high), max daily return, RSI(14), IBS, 20-day volume surge.
+Long the top or bottom decile or quintile, or the decile spread. Rebalanced weekly or monthly, 10 bp a side: 156 books.
+Score = Sharpe of the excess over the equal-weight universe (IS 2017-2021 Sharpe 0.73 / 13.0% CAGR; OOS 2022+ 0.26 / 3.3%).
+IS-vs-OOS rank correlation +0.65, so factor ranks persist better than the timing rules in the mass test. Only 35% of
+books have a positive OOS excess. The best IS books do not carry over: vol-surge spread 0.58 -> 0.40, IBS-low spread
+0.58 -> 0.27, 1-week reversal bottom decile IS 22.6% CAGR -> OOS 5.5%. The best OOS long-only book is the 12-1 momentum
+top decile, weekly, at 15.6% CAGR / Sharpe 0.57, and it lagged the universe IS. The best OOS book overall is the
+12-1 momentum decile spread, weekly: 22.8% / Sharpe 0.69, but only -1.7% / 0.11 IS, so you could not have picked it. Sharpe
+stays under 0.7 everywhere.
+Behind QQQ, and far behind the wheel (31% / 1.83). Refuted as a strategy. Momentum and reversal exist, but they are small.
+
+## 2026-12-15 — Reddit 0DTE SPY credit spreads, iron condors and the long-option scalp (`experiments/zerodte.py --every 5`)
+SPY same-day expiries from 2021 (Mon/Wed/Fri before 2022-11-14), every 5th session, 5-minute NBBO. Short strike at
+|delta| 0.05 / 0.10 / 0.20, $1 wide, entered 10:00 / 12:00 / 15:00. Exits: hold to the close, take profit at 25% / 50%,
+stop at 2x credit, both, and the r/options "breakeven IC". Sold at the bid and bought at the ask, with 'mid' as the
+cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS 2024+.
+- 10:00 entries lose: condor hold -1.8 / -3.0 / -5.6% per trade, puts -2.0 / -2.9% at 0.10 / 0.20. At mid they are
+  about flat, so the bid/ask spread is the whole loss.
+- Take-profit makes things worse (r/thetagang's "take 50%": 10:00 condor 0.10 -4.5%). Stop at 2x and the breakeven IC
+  lose heavily (-2 to -4% per trade, t down to -22): stops sell the noise.
+- Long ATM 0DTE scalp at 10:00 (+20% / -50% / 30 min, r/options 1n8dxub): calls -8.0% per trade (t -3.7), puts -0.2%.
+  Refuted.
+- 15:00 entries are the only positive group. Put 0.05: +1.21% per trade, t 9.7, 99% win, worst -9%, but only 93 trades,
+  because many days had no fillable strike. IS +1.33% / OOS +1.12%. Put 0.20: +2.23% (t 1.4) hold, +2.01% (t 2.4) with
+  a 2x stop. Condor 0.20: +3.7% (t 1.4). These are last-hour short-gamma trades, and a fat-tail loss may simply not
+  have shown up in 93-253 samples. This is the same short-put premium the wheel already earns. LEAD only; rerun on
+  every day before any use.
+**Every-day rerun (`--every 1`, 1,250-1,300 trades per variant, rows in engine/.cache/zerodte_SPY.parquet):**
+- 10:00 still loses (condor 0.10 -0.9% per trade). The long ATM scalp: calls -3.2% (t -3.2), puts -2.4%. Refuted.
+- 15:00 0.05-delta put: +0.4%, no longer special; the every-5th-day sample was luck.
+- **15:00 entry, 0.20-delta, held to the close.** Call spread +2.86% per trade (t 4.1), put spread +2.2% (t 2.6). Iron
+  condor +5.06% (t 4.8), with a positive mean every year 2021-2026 (1.1 / 4.5 / 4.8 / 4.7 / 4.8 / 8.5%). These use
+  bid/ask fills. 6.8% of trades are full losses, so the tail is sampled, 2022 included. Correlation to QQQ +0.05.
+- Sized as a book risking f of equity a day, before commission: f 2% 23.2% CAGR / DD -13.4%; f 5% 64% / -31%.
+- The catch is commission. On $1-wide SPY spreads with a ~$0.17 credit, 4 legs at $0.25 a leg cut the trade to +3.9%
+  (f 2%: 17.0% CAGR), and at $0.65 a leg to +1.9% (t 1.8, 7.9% CAGR). On SPX 10-wide spreads, commission per dollar
+  of risk is about 10x smaller, but SPX data is not tested here.
+- Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
+**LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
+Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).
