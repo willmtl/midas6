@@ -6414,3 +6414,13 @@ This follows up the fill-time check. There, the close-picked strikes were kept; 
 - 15:55: n 140, same strikes 31%; P&L +$0.431 vs +$0.427 (diff +$0.004); +4.24%/yr vs +4.23%/yr.
 
 Conclusion: re-picking by delta at 15:45 changes the strikes on most days but not the result. The spread earns about 0.2 percentage points a year more than the close-quote backtest. The candidate (bull put 0.10/0.02 x2 on held days) holds up on executable intraday quotes. It is not adopted and needs the user's confirmation.
+
+## 2026-12-15: held-shares bull put re-picked at 15:45, marked to market daily
+
+Script: `engine/experiments/wheel_held_spread_1545_mtm.py`. The bull put 0.10/0.02 x2 on held days, with strikes re-picked by delta on the 15:45 NBBO, is now marked at the closing mid every day through expiry, not only priced at entry and expiry. The same loop is rebuilt with the close-picked strikes as the reference. Expiry settles at intrinsic. Fees are 0.65 per contract per leg at entry and per ITM leg at expiry; slip 0.25. No loan interest on losses, in either version.
+
+- The rebuild reproduces path(): close version 36.63 / 1.94 / -8.90 (path() 36.61 / 1.93 / -8.89). Edge +7.54, IS +10.13, OOS +5.94.
+- 15:45 re-pick: 36.91 / 1.95 / -8.85. Edge +7.99, IS +9.14, OOS +6.51. Only 1 of 142 entries lacked a 15:45 quote and used the close trade.
+- Plain wheel on the same frame: 31.29 / 1.83 / -9.56.
+
+Verdict: selling at 15:45 adds about +0.3 CAGR and +0.01 Sharpe with the same drawdown. The OOS half gains, the IS half loses a little. The candidate holds with daily marks; it is still not adopted and needs the user's confirmation.
