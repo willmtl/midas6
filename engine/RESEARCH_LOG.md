@@ -6033,3 +6033,8 @@ wheel_avgcorr.py: rho = var(EW return) / mean(stock vol)^2 over 63 sessions on t
 Next-month QQQ correlation 2022+: -0.00 (t 0.0). Wheel puts 1.5x when rho high: > expanding median 39.48/1.76/-13.16 avg
 1.20x edge +2.23; > 1y median 41.00/1.69/-14.11 avg 1.23x edge +2.82; control (rho low) edge -1.86. Sharpe below the
 constant-leverage frontier (~1.80). Refuted.
+
+## Aggregate tail risk (Kelly & Jiang 2014), 2026-12-15
+wheel_tailrisk.py: monthly Hill estimator on all top-500 daily returns below the pooled 5th percentile (2017+). Next-month
+QQQ: corr -0.14 t -1.5 (2017-21 t -1.4, 2022+ t -0.6), the wrong sign. Wheel puts 1.5x the month after high tail risk: edge
+-0.22 (Sharpe 1.75); the low-tail control +0.62 (1.76). Frontier Sharpe ~1.80. Refuted.
