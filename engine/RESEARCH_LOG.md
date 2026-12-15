@@ -5677,3 +5677,16 @@ Results, given as all | <=2021 | 2022+:
 - **IEI:** nothing (book -0.21).
 
 The pre-auction dip in the 10-year replicates in both halves, but it is small: about 2.5% a year on a bond ETF and well below the wheel. It does not help the equity goal. TLT fades in 2022+. Not adopted.
+
+## Gold/platinum ratio and lunar cycle (2026-12-15)
+
+Script: engine/experiments/gold_platinum_lunar.py. All results are given as all | <=2021 | 2022+.
+
+**Gold/platinum ratio** (Huang & Kilic 2019, JFE). The signal is log GLD/PPLT minus its trailing 12-month mean.
+- Slope t for next-month SPY: +0.2 | +0.6 | -0.4. For QQQ: +0.4 | +1.2 | -0.6. The sign flips in 2022+.
+- Holding QQQ only when the ratio is high has Sharpe 0.61, against 0.87 for buy-and-hold; in 2022+ it is 0.24.
+- Refuted. Caveat: the ETF sample covers 2017+ only, while the paper uses the level of the ratio over a long history.
+
+**Lunar cycle** (Yuan, Zheng & Zhu 2006). This compares the 15 days around the full moon with the 15 days around the new moon.
+- The difference has t +0.2 for SPY and +0.1 for QQQ, with the wrong sign for the theory.
+- Being long only in the new-moon half gives Sharpe 0.50 for SPY and 0.63 for QQQ, below holding (0.71 and 0.84). Refuted.
