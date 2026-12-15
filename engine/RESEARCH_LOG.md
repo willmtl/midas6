@@ -5005,3 +5005,8 @@ qualifies, so no veto to check. Refuted (no in-sample signal).
 Tilt variant: items with IS t > +1.5 (5.02 officer change, 9.01 exhibits) get 2x weight, month exposure unchanged.
 2016-2020 113.6% vs 98.3% (Sharpe 2.07 vs 2.03); 2021+ 56.8% vs 55.7%, Sharpe 1.74 both, DD -22.8% vs -21.0%;
 1.5x 2021+ 84.6% vs 82.8%. 152/373 picks tilted. Same Sharpe, deeper DD: concentration, not news. Refuted.
+
+## 2026-12-15 News-attention spikes (Polygon article count), refuted
+`news_spike`: ticker-day with >= 5 articles and >= 3x / 10x its trailing 60-day daily average, one per ticker per 30
+days, next-open entry, K-slot book, long and short, 24 cells chosen on 2021-07..2023, 2024+ check. IS-best (3x, small,
+long, 63d) +20% CAGR Sharpe 0.74, 2024+ -4% / -0.05 DD -35%. Best 2024+ cells are near SPY (14.1% / 0.90). Refuted.

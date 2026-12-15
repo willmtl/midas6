@@ -1,0 +1,58 @@
+"""News-attention spikes: a ticker-day whose Polygon article count (news_sent.month, 2021-06+) is >= 5 and >= MULT x its
+trailing 60-day daily average (zeros counted). Entry at the open of the first session after the day, insider_cluster
+K-slot book and costs, long and short, all vs small ($1-10M dollar volume) x hold 5/21/63 x MULT 3/10; chosen on
+2021-07..2023, 2024+ is the check (no borrow fee).
+  deck-stack exec backend -- python -m engine.experiments.news_spike"""
+import concurrent.futures as cf
+import numpy as np
+import pandas as pd
+from engine.metrics import stats
+from engine.experiments import insider_cluster as ic
+from engine.experiments.gap_news import panel
+from engine.experiments.news_sent import month
+
+
+def main():
+    with cf.ThreadPoolExecutor(4) as ex:
+        n = pd.concat(ex.map(month, [str(q) for q in pd.period_range("2021-06", pd.Timestamp.today().to_period("M") - 1, freq="M")]))
+    n = n[n.ticker.str.fullmatch(r"[A-Z]{1,5}", na=False)]
+    n["d"] = pd.to_datetime(n.t, utc=True).dt.tz_convert("America/New_York").dt.normalize().dt.tz_localize(None)
+    c = n.groupby(["ticker", "d"]).size().unstack(0).fillna(0)
+    c = c.reindex(pd.date_range(c.index.min(), c.index.max())).fillna(0)
+    avg = c.shift().rolling(60, min_periods=60).mean()
+    p = panel("2021-05-01")
+    p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
+    p["prev"] = p.groupby("ticker").close.shift()
+    sess = pd.DatetimeIndex(sorted(p.date.unique()))
+    px = p.set_index(["ticker", "date"])
+    cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
+    op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
+    rows = []
+    for mult in (3, 10):
+        e = ((c >= 5) & (c >= mult * avg.clip(lower=1e-9))).stack()
+        e = e[e].reset_index()
+        e.columns = ["filed", "ticker", "_"]
+        e = e.sort_values("filed")
+        e = e[e.groupby("ticker").filed.diff().dt.days.fillna(999) > 30]      # one per ticker per month
+        e["i"] = sess.searchsorted(e.filed, side="right")
+        e = e[e.i < len(sess)]
+        e["d_in"] = sess[e.i]
+        k = pd.MultiIndex.from_arrays([e.ticker, e.d_in])
+        e["open"], e["prev"], e["dvol"] = (px[col].reindex(k).values for col in ("open", "prev", "dvol"))
+        e = e[(e.prev >= 3) & (e.dvol >= 1e6)].dropna(subset=["open"])
+        for size, hi in (("all", np.inf), ("small", 1e7)):
+            y = e[e.dvol <= hi]
+            for side in (1, -1):
+                ic.COST = abs(ic.COST) * side
+                for hold in (5, 21, 63):
+                    r = side * ic.book(y, hold, sess, cl, op)
+                    a_, b_ = stats((1 + r["2021-07-01":"2023-12-31"]).cumprod()), stats((1 + r["2024-01-01":]).cumprod())
+                    rows.append(dict(mult=mult, size=size, side=side, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
+                                     oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
+    print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).head(8).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
+    m = stats((1 + cl["SPY"].pct_change().fillna(0)["2024-01-01":]).cumprod())
+    print(f"SPY 2024+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
+
+
+if __name__ == "__main__":
+    main()
