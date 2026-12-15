@@ -5212,3 +5212,16 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-15 Reverse-split drift: strong, but not tradable here
+`reverse_split.py`. All US reverse splits since 2017 from Polygon's market-wide splits feed, ETFs dropped (7,708
+splits; 2,655 with clean bars, mostly delisted names). Abnormal return vs IWM on adj_close from the execution close:
++20 -11.80% (t -13.4), +60 -21.42%, +120 -31.13% (t -20.5), +250 -40.29% (median -66%). It holds in both halves
+(IS <=2021 +20 -8.56% t -4.6, +120 -14.29%; OOS 2022+ +20 -12.53%, +120 -35.60% t -21.2) and in every bucket: ratio
+>= 1:10 is worst (+120 -34.78%), pre-split price >= $1 still drifts (+120 -16.55%, t -5.0). Names that delist inside
+the horizon drop out, so the true drift is if anything larger. A short book is the obvious trade, but these are
+penny / compliance names: hard to borrow (often 50-300% a year, frequently no locate) and rarely optionable, so the
+gross number cannot be captured at this account size with any confidence. `reverse_split_veto.py`: as a flagship veto
+it is a no-op; 37 of 625 picks ever had a reverse split, none in the 90/180/365 days before formation (the flagship's
+price and size filters already exclude them). Baseline unchanged (2016-2020 98.3% Sharpe 2.03, 2021+ 55.7% Sharpe
+1.74). Kept as a fact (never hold a stock long after a reverse split), not a strategy.
