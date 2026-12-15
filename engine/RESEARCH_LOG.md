@@ -5468,3 +5468,15 @@ All rules rebalance monthly on ETFs, with a cost of 5 bp per side. Columns are [
 
 The published rules worked until 2021 and broke down in 2022+, when stocks and bonds fell together. None beats
 QQQ's Sharpe, and all are far below the wheel's 1.83. Refuted.
+
+## 2026-12-15 Paired switching and the lunar cycle (engine/experiments/paired_lunar.py)
+Sources: [Maewal & Bock 2011, "Paired-switching for tactical portfolio allocation"](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1917044) and
+[Yuan, Zheng & Zhu 2006, JEF "Are investors moonstruck?"](https://doi.org/10.1016/j.jempfin.2005.06.001).
+Columns are [all 2017-2026 | <=2021 | 2022+].
+- Paired switching: each quarter, hold whichever of the pair won last quarter. SPY/TLT gives -0.5% CAGR, Sharpe
+  0.06; QQQ/TLT gives 3.2% CAGR, Sharpe 0.25; QQQ/IEF gives 4.7% CAGR, Sharpe 0.33. Holding QQQ alone gives 18.3%
+  CAGR, Sharpe 0.84.
+- Lunar cycle: the paper predicts higher returns in the ±7.4 days around the new moon. The data shows the opposite.
+  SPY on new-moon days earns 3.9% CAGR (Sharpe 0.38) vs 7.9% (0.62) on full-moon days. QQQ earns 6.0% (0.46) vs
+  11.5% (0.72).
+Both refuted.
