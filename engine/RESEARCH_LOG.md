@@ -4797,3 +4797,11 @@ ticker and session: articles from the prior 16:00 to 09:25 ET, net = #positive -
 volume. Trade the open in the direction of net, exit at the close or the next close, 10 bps per side. 78,020 signals
 (2024-2026): net per trade -0.15% to -0.33% by year and side (gross about 0 either way); top-10-a-day book CAGR -28%
 (day 0) / -27% (day 1). Fading the sentiment is no better (the gross is about zero). No edge.
+
+## 2026-12-15 — news on the flagship's picks (Polygon ticker news, 2021-07+), refuted
+- `backend/flagship_theme_event.py` event_veto rerun with dense Polygon headlines (`news_tk_*`, 18 MB, every pick ticker) instead of sparse core_newsitem: CAGR 76.7% → 77.8%, Sharpe 1.88 → 1.90, DD -21.0% → -20.1% over the full trace. Only ~10 vetoes, about half of them wrong-name matches (Rio2 / SAGA tagged RIO, ABNB "credit card fraud" tips). This is noise, not an edge. Not adopted.
+- `engine/experiments/flagship_news_tilt.py`: 337 picks in 63 months, 71% with news in the 30 days before formation. Excess over the month basket by tercile:
+  - article count: +1.6% (t 0.9), -0.1%, -1.7% (t -1.1). Low attention is slightly better, but the spread has t about 1.4.
+  - net insight sentiment: +0.3%, -0.6%, +0.2%. Flat.
+  - negative-article count: +1.5%, -1.4%, -0.4%. Non-monotone.
+  - None is significant over 63 months. No tilt was adopted, and 100% CAGR is not reached through news on the picks.
