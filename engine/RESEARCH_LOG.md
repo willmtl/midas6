@@ -5269,3 +5269,17 @@ the next signal date: 214 periods from 2018-01 to 2026-11, median 390 names. Res
 - Any effect sits only in the short leg and only since 2022. The sign is reversed before that, and borrow on
   high-DTC names eats it; the auditor-shorts study showed the same. The flagship already skips SI > 20%.
 Verdict: refuted as a long signal. The high-DTC short leg in 2022+ is a weak lead only.
+
+### 2026-12-15: Chen-Hong-Stein crash forecasting at the index level (`engine/experiments/chs_index.py`)
+Source: [Chen, Hong & Stein 2001, JFE "Forecasting crashes"](https://www.sciencedirect.com/science/article/pii/S0304405X01000666), market-level section.
+SPY / QQQ daily bars. Detrended volume dt = log(126-day mean / prior 252-day mean). Over the next 21 sessions the
+test measures NCSKEW (positive means left-skewed, crash-prone), the worst drawdown, and P(return < -5%). Groups are
+trailing dt terciles. Because the daily history starts in 2016-12, the blocks run 2019-06 to 2026-10: 89
+non-overlapping 21-day blocks.
+- Correlation of dt with next NCSKEW: SPY +0.03 (<=2021 +0.25, 2022+ -0.10), QQQ +0.05 (+0.21, -0.03). The
+  paper's sign holds only before 2022, on about 30 blocks.
+- Using the paper's condition, high dt after a 126-day return > 10%: NCSKEW +0.5 to +0.6 on 6-10 blocks, but the
+  worst drawdown is only -2% and P(21-day < -5%) is 0%. The skew there comes from small moves, not crashes.
+- QQQ 2022+: high dt P(21-day < -5%) 21% vs low dt 14%, on 19 vs 28 blocks. That is noise at this n.
+- The sample is too small and the sign unstable; nothing here could gate the wheel's puts.
+Verdict: refuted.
