@@ -5960,3 +5960,7 @@ Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+:
 - 50/50 IWM+sector x1.0: 38.5 / 2.32 / -9.6 (2023+ 2.26); x1.3: 49.9 / 2.24 / -12.8.
 
 Verdict: no edge. The sector hedge takes out part of the flagship's own theme premium (the picks are chosen for their sector strength), so it costs 3.3 points of CAGR for less Sharpe than IWM. The blend only ties IWM since 2023 (2.26 vs 2.23) and loses on the full period. IWM h 1.0 stays.
+
+## Audit: raw pick weights in older flagship scripts (2026-12-15)
+
+After the sector-hedge run showed that pick weights in flagship_history.json are raw units (summing to 1-15 a month), every flagship_*.py and wheel_flag_*.py that reads "weight" was checked for normalisation. All of them divide by the month's sum: the daily-path scripts via `q.w / q.groupby("date").w.transform("sum")`, flagship_concentration via `w / w.sum()`. The only script without it, flagship_news_tilt.py, stores the weight but never uses it (its tests use the equal-weight basket). No earlier result is affected.
