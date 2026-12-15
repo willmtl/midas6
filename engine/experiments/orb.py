@@ -56,19 +56,20 @@ def report(name, r):
     return f"{name:10s} CAGR {(eq.iloc[-1] ** (1 / yrs) - 1) * 100:6.1f}% Shp {r.mean() / r.std() * np.sqrt(252):5.2f} DD {dd * 100:6.1f}%"
 
 
-for tk in ('QQQ', 'SPY'):
-    b = bars5(tk)
-    daily = data.bars(tk, start='2016-12-01')['adj_close'].pct_change().dropna()
-    for target in (None, 10):
-        rows = {}
-        for d, g in b.groupby(b.index.date):
-            t = day_trade(g, target)
-            if t is None:
-                continue
-            side, e, x, rng = t
-            lev = min(RISK * e / rng, LEV)
-            rows[pd.Timestamp(d)] = lev * (side * (x / e - 1) - 2 * COST)
-        r = pd.Series(rows).reindex(daily.index, fill_value=0.0)
-        print(f"{tk} ORB {'R10' if target else 'EOD'}  trades {int((r != 0).sum())} win {(r[r != 0] > 0).mean() * 100:.0f}%")
-        for part, m in (('all', slice(None)), ('<2021', slice(None, '2020-12-31')), ('2021+', slice('2021-01-01', None))):
-            print('  ', report(part, r[m]), '|', report('B&H', daily[m]), '| corr', f"{r[m].corr(daily[m]):+.2f}")
+if __name__ == '__main__':
+    for tk in ('QQQ', 'SPY'):
+        b = bars5(tk)
+        daily = data.bars(tk, start='2016-12-01')['adj_close'].pct_change().dropna()
+        for target in (None, 10):
+            rows = {}
+            for d, g in b.groupby(b.index.date):
+                t = day_trade(g, target)
+                if t is None:
+                    continue
+                side, e, x, rng = t
+                lev = min(RISK * e / rng, LEV)
+                rows[pd.Timestamp(d)] = lev * (side * (x / e - 1) - 2 * COST)
+            r = pd.Series(rows).reindex(daily.index, fill_value=0.0)
+            print(f"{tk} ORB {'R10' if target else 'EOD'}  trades {int((r != 0).sum())} win {(r[r != 0] > 0).mean() * 100:.0f}%")
+            for part, m in (('all', slice(None)), ('<2021', slice(None, '2020-12-31')), ('2021+', slice('2021-01-01', None))):
+                print('  ', report(part, r[m]), '|', report('B&H', daily[m]), '| corr', f"{r[m].corr(daily[m]):+.2f}")

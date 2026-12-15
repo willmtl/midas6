@@ -4442,3 +4442,23 @@ dots. No wheel change.
   (n 148, t -0.3 / -1.4 / -1.2); hawk named +1.0 / +1.1 / +2.6pp (n 30, t < 1.4). Dove all +1.3 / +1.3 / +2.4pp (t 2.6 /
   2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
   dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
+
+## 2026-12-15 — Reddit intraday setups on QQQ / SPY 5-minute bars (`experiments/intraday_reddit.py`)
+
+2017-2026, 1x, 1 bp a side, per-trade mean / t, columns <2021 | 2021+. Gap fade (fade a >0.25 / 0.5 / 1% gap at the
+open, out at the prior close or the close), gap and go, first-30-minute continuation, last-30-minute momentum
+(Gao et al.: prior close -> 10:00 sign, traded 15:30-15:55), lunch fade, power hour (always / only on up days),
+prior-day high / low break. Nothing has |t| > 1.5 with a positive mean in both halves: gap fade QQQ 0.25% -5.4bp /
+-2.1bp, 0.5% -8.8 / -0.9; gap and go -3 to +15bp, t < 1.3 and changing sign; PDH break QQQ +2.3 / +5.6bp (t 0.5 / 1.2),
+SPY -5.4 / +0.7. Last-30-minute momentum is significantly negative from 2021 (QQQ -3.4bp t -4.4, SPY -2.8 t -4.3) but
+that is mostly the 2 bp cost: the reversed trade nets ~-0.6bp. Power hour always -2.3 to -2.9bp. Refuted.
+(A first run showed gap fade at 100% wins: the gap-fill target test had the sides swapped; fixed.)
+
+### 2026-12-15 Reddit: pairs trading (r/algotrading), 18 classic pairs (experiments/pairs_reddit.py)
+z-score of log(A/B) over 60 days. Short the spread at z > 2 and long at z < -2, out at |z| < 0.5; also 1.5/0 and 2.5/0.5.
+Dollar-neutral, half the book per leg, 1 bp a side. IS 2017-2021 | OOS 2022+. Pairs: KO/PEP, XOM/CVX, V/MA, HD/LOW,
+GLD/GDX, GLD/SLV, JPM/BAC, MSFT/AAPL, GOOGL/META, UNH/CVS, WMT/COST, MCD/YUM, SPY/QQQ, XLE/USO, EWA/EWC, T/VZ, UPS/FDX,
+MS/GS. Equal-weight books: 2/0.5 IS Sharpe 0.47 / 0.9% CAGR, OOS 0.25 / 0.5%; 1.5/0 IS 0.86 / 2.1%, OOS -0.19 / -0.5%;
+2.5/0.5 OOS 0.39 / 0.6%. Correlation to SPY 0.1-0.15. KO/PEP, the textbook pair, has an OOS Sharpe of -0.6 to -1.0.
+Only MS/GS and MCD/YUM are positive in both periods across all three settings, at 2-5% CAGR. Returns are around 1% a
+year on gross 1x, so even at 5x leverage this is nowhere near the wheel. Refuted.
