@@ -3826,3 +3826,21 @@ For reference, the final wheel at lev 1.08 (same DD as the first spread test) is
 The 7-day short-put variants hold up IS and OOS; the EMA50 gate hurts; 0.20/0.10 x1 is -0.40 (long leg too expensive).
 Candidate, not adopted: 9 of 84 is close to what selection alone gives, the spread's own assignment is treated as
 cash-settled at intrinsic, and the naked put needs margin on top of fully invested shares.
+
+## 2026-12-15: other option structures while holding shares with no call (engine/experiments/wheel_held_collar.py)
+Same setup as wheel_held_spread.py (overlay on held-without-call stretches, edge = CAGR pts vs the final wheel's constant
+leverage at the same max DD, frontier 0.5..1.5: 0.5 15.92/-5.00, 0.8 25.34/-7.61, 1.0 31.29/-9.56, 1.3 40.35/-13.71).
+- Collar (buy put, sell call, same expiry), 7d and 30d, put/call deltas 0.10/0.10, 0.20/0.10, 0.20/0.20, 0.30/0.20 and
+  put only 0.10/0.20: all lose, -3.96 (30d put 0.10 only) to -22.56 (30d 0.30/0.20); 7d 0.10/0.10 26.37/1.58/-9.68, -5.19.
+  Collars do not even lower max DD (the wheel's worst DD is not in these stretches).
+- Bull call (debit, buy/sell delta): 7d 0.50/0.25 +1.60 (36.20/1.97/-11.02, OOS 33.82/1.86/-10.53); 30d 0.30/0.10 +0.94;
+  7d 0.30/0.10 -0.45; 30d 0.50/0.25 -1.28.
+- Bear call (credit, buy/sell): 7d 0.05/0.20 -1.33, 30d -3.49; 7d 0.10/0.30 -1.82, 30d -2.49.
+- Bear put (debit, buy/sell): 7d 0.40/0.15 -7.83, 30d -10.82; 0.20/0.05 7d -6.13, 30d -5.85.
+- Calendars (sell 7d, buy ~30d same strike, far leg sold at the near expiry): put 0.20 -1.53, put 0.50 -5.09, call 0.50
+  -4.31, call 0.20 -1.95.
+- Call ratio (buy 1, sell 2): 7d 0.50/0.25 -1.67, 30d -6.83; 7d 0.30/0.10 +0.33.
+- Diagonal / poor man's covered call needs long-dated calls; the cached chains stop at 60 DTE, untested.
+Verdict: bullish structures (bull put spread +2.66 x2, bull call +1.60) are the only ones that beat leverage, i.e. extra
+long exposure during held stretches sold as short premium; hedges and call sales lose. Bull put 7d 0.20/0.05 x2 stays the
+candidate.

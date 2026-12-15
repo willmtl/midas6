@@ -58,18 +58,19 @@ def overlay(sp, k):
     return e * f
 
 
-fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
-grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
-dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
-print("leverage frontier: " + "  ".join(f"{L} {grid[L]['cagr'] * 100:.2f}/{grid[L]['max_dd'] * 100:.2f}" for L in grid))
-print("[all | IS | OOS] cagr / sharpe / max dd | n spreads | lev at same DD: cagr | edge cagr pts")
-for gate in ('held', 'held+EMA50 up'):
-    m = idle & up if gate != 'held' else idle
-    for dte in (7, 14, 30):
-        for sd, ld in ((0.20, 0.10), (0.30, 0.10), (0.30, 0.15), (0.40, 0.20), (0.50, 0.30), (0.20, 0.05), (0.30, None)):
-            sp = spreads(m, sd, ld, dte)
-            for k in (1, 2):
-                g = overlay(sp, k); s = stats(g)
-                L = np.interp(-s['max_dd'], dds, cg)
-                print(f"  {gate:14s} {dte:2d}d {sd:.2f}/{ld or 0:.2f} x{k} {fs(g)} | {fs(g[IS])} | {fs(g[OOS])} | {len(sp):3d} | "
-                      f"{L * 100:6.2f} | {(s['cagr'] - L) * 100:+.2f}", flush=True)
+if __name__ == "__main__":
+    fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
+    grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
+    dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+    print("leverage frontier: " + "  ".join(f"{L} {grid[L]['cagr'] * 100:.2f}/{grid[L]['max_dd'] * 100:.2f}" for L in grid))
+    print("[all | IS | OOS] cagr / sharpe / max dd | n spreads | lev at same DD: cagr | edge cagr pts")
+    for gate in ('held', 'held+EMA50 up'):
+        m = idle & up if gate != 'held' else idle
+        for dte in (7, 14, 30):
+            for sd, ld in ((0.20, 0.10), (0.30, 0.10), (0.30, 0.15), (0.40, 0.20), (0.50, 0.30), (0.20, 0.05), (0.30, None)):
+                sp = spreads(m, sd, ld, dte)
+                for k in (1, 2):
+                    g = overlay(sp, k); s = stats(g)
+                    L = np.interp(-s['max_dd'], dds, cg)
+                    print(f"  {gate:14s} {dte:2d}d {sd:.2f}/{ld or 0:.2f} x{k} {fs(g)} | {fs(g[IS])} | {fs(g[OOS])} | {len(sp):3d} | "
+                          f"{L * 100:6.2f} | {(s['cagr'] - L) * 100:+.2f}", flush=True)
