@@ -5332,7 +5332,8 @@ cumulative sum of the last-hour return (15:00 to 15:55) minus the first-30-minut
 SPY / QQQ 5-minute bars 2017-2026, about 2,476 full days. Signal = 20-day change of the SMI. Columns are
 [all | <=2021 | 2022+].
 - SPY: slope t of the next 21-day return is +9.4 | +11.2 | -0.5. The windows overlap and the slope comes from 2020,
-  and it is gone after 2021; the 5-day slope t is +1.7.
+  and it is gone after 2021; the 5-day slope t is +1.7. QQQ: 5-day +2.9 | +0.9 | +3.4 and 21-day +6.6 | +10.3 |
+  -0.6. The slopes come from a few large days, because the sign books below fail.
 - Books from the close: long when the 20-day SMI change > 0 gives Sharpe 0.18 on SPY and 0.25 on QQQ. Long except
   during bearish divergence (price up, SMI down) gives 0.36 and 0.42. Buy-and-hold gives 0.71 and 0.83.
 Verdict: refuted.
