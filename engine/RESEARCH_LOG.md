@@ -6097,3 +6097,9 @@ xs_overnight_jumps.py: jump = overnight return beyond 3 sd of the trailing 60-da
 among stocks with a jump (zeros tie and empty the middle quintiles), top 500, 2017+: quintiles +0.75 +0.50 +0.42 +0.92 +0.73,
 Q1-Q5 +0.01% t 0.0 (halves +0.31 t +0.4 / -0.29 t -0.3). Month's total overnight return as control also |t| <= 0.2. The
 paper's contrarian effect is a broad-universe (9,283 stocks) result, absent in the top 500. Refuted.
+
+## 52-week low proximity, 2026-12-15
+xs_52wk_low.py: top 500, 2017+. Price / 52-week low quintiles +0.26 +0.35 +0.78 +0.75 +1.10, Q1-Q5 -0.84% t -1.3 (<=2021 -1.09
+t -1.7, 2022+ -0.63 t -0.6); 52-week range position +0.21 +0.59 +0.70 +0.87 +0.91, Q1-Q5 -0.70% t -1.3, both halves same sign.
+Monotonic and stable but t < 2 and it is the momentum effect seen through the low anchor; the flagship's 52-week-high veto/tilt
+was already refuted and its picks are rarely near lows. Weak, no trade.
