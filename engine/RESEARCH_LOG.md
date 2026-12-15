@@ -4965,3 +4965,11 @@ pass filters. Short IS-best (small, 5d) +1% CAGR Sharpe 0.16, 2025+ +5% Sharpe 0
 after the effective date x hold 2/5/21/63). IS-best: short drops 2 sessions before, hold 5: 2017-2020 +4% CAGR Sharpe
 0.68, 2021+ +2% / 0.60. Long adds after joining, 63d: +7% / 0.54 both periods (market beta, SPY 2021+ 11.3%).
 Index effect gone, as Bennett-Stulz-Wang 2020 report. Refuted.
+
+## 2026-12-15 Flagship pick veto on Polygon news sentiment, untestable (no in-sample data)
+`flagship_sent_veto`: pick holds SPY when its Polygon `insights` net sentiment over the 30 days to formation is <= -N.
+Planned split 2021-07..2023 in sample, 2024+ check, but flagship picks have no rated article before 2024 (0 of 142
+picks 2021-2023; 16/72, 28/55, 37/68 in 2024/25/26), so nothing was chosen in sample. 2024+: net<=-1 vetoes 7 picks,
+excess -11.4% t -1.85, CAGR 100.3% vs baseline 98.1% (Sharpe 2.34 vs 2.30, DD -17.9% vs -20.1%). The ~100% is the
+flagship's own 2024+ return, not the veto (+2 points from 7 picks). Not a validated result; watch list only, needs
+picks after 2026-12 as the real check.
