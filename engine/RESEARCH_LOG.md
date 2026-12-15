@@ -5067,3 +5067,13 @@ cached (only SPY / QQQ).
   Quintiles are not monotone: QQQ 20d +2.22 +1.83 +1.73 +0.33 +1.77%, so the top quintile is not the worst.
 - Cash in the top O/S quintile: QQQ Sharpe 0.43 vs 0.74 buy-and-hold; SPY 0.64 vs 0.65.
 - Verdict: refuted at the index level.
+
+## 2026-12-15 MAX effect (Bali, Cakici & Whitelaw 2011) with a volume split, and realized skewness (Amaya et al. 2015)
+Factors in engine/experiments/volume_batch.py (VB_ONLY=max,rskew), top 500, 10 bp a side, IS 2017-2021 | OOS 2022+. Log:
+engine/.cache/vb_max.log. max_neg = minus the largest daily return of the last 21 days; rskew_neg = minus 21-day
+realized skewness. The volume split is MAX in months whose volume is above or below its 1-year mean.
+- max_neg: the spread has the wrong sign in both halves (IS excess Sharpe -0.27..-0.34, OOS -0.10..-0.24). Low-MAX
+  stocks lag (OOS top-leg excess -0.52..-0.55). Lottery-like large caps did better in 2017-2026.
+- The volume split does not rescue it (high-volume MAX spread IS -0.29..+0.12, OOS -0.07..-0.17).
+- rskew_neg: also reversed (IS -0.14..-0.31, OOS -0.35..-0.46).
+- Verdict: refuted. Both anomalies run the other way in this universe and period.

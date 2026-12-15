@@ -21,6 +21,7 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002),
      VB_ONLY=cvvol,llorente.
    - Pastor & Stambaugh 2003 per-stock gamma and liquidity beta, VB_ONLY=ps_.
+   - MAX (Bali et al. 2011) split by volume, realized skewness (Amaya et al. 2015), VB_ONLY=max,rskew.
    - frog in the pan (Da, Gurun & Warachka 2014): 12-1 momentum split by information discreteness, VB_ONLY=fip,mom.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
@@ -182,6 +183,13 @@ Rm = (1 + re_).groupby(mon).prod().set_axis(c.index.to_series().groupby(mon).las
 Rm = Rm.reindex(G.index)
 bL = Rm.mul(shock, axis=0).rolling(24, min_periods=18).mean() / (shock ** 2).rolling(24, min_periods=18).mean().values[:, None]
 F |= {'ps_gamma_illiq': (-G).reindex(c.index).ffill(limit=25), 'ps_liq_beta': bL.reindex(c.index).ffill(limit=25)}
+# Bali, Cakici & Whitelaw 2011 MAX (lottery stocks with a big max daily return last month underperform) and Amaya,
+# Christoffersen, Jacobs & Vasquez 2015 realized skewness (high skew underperforms). Volume twist: MAX split by
+# whether the month's volume was above its 1-year level (attention-driven lottery buying).
+mx = ret1.rolling(21).max()
+rsk = ret1.rolling(21).skew()
+vhi = v.rolling(21).mean() > v.rolling(252).mean()
+F |= {'max_neg': -mx, 'max_neg_high_vol': -mx.where(vhi), 'max_neg_low_vol': -mx.where(~vhi & mx.notna()), 'rskew_neg': -rsk}
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
