@@ -4717,3 +4717,17 @@ Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
   Books net of 2 bp a round trip: QQQ overnight only below VWAP 8.9% CAGR / Sharpe 0.92 / DD -15.6% in 42% of nights,
   vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
   Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
+
+## 2026-12-15: extra put / bull put by wheel state
+
+Script: `engine/experiments/wheel_extra_put_states.py` (fee $0.65/leg, slip 0.25, edge vs the leverage frontier at equal
+DD, IS <= 2023 / OOS 2024+). State shares of sessions: held no call 40%, wheel put open 40%, call open 7%.
+- Wheel put open (cash): put 0.10 x2 35.27 / 1.71 / -14.89, edge -8.20; bull put 0.10/0.02 x2 32.12 / 1.61 / -16.56,
+  edge -16.12. Stacking a second put on the wheel's own put just doubles the same bet. Refuted.
+- Call open on held shares: put 0.10 x2 33.14 / 1.90 / -8.52, edge +5.23 (IS +6.23, OOS +3.63); bull put 0.10/0.02 x2
+  32.65 / 1.87 / -8.79, edge +3.93 (IS +5.68, OOS +2.66).
+- Every day: put 0.10 x2 43.71 / 1.84 / -15.80, edge -2.50; bull put 0.10/0.02 x2 37.97 / 1.71 / -16.48, edge -10.08.
+- All held days (with or without a call open): put 0.10 x2 39.39 / 2.03 / -8.83, edge +10.53 (IS +13.24, OOS +8.89),
+  gap -10% costs 30.0% and a margin call (maintenance 1.15); **bull put 0.10/0.02 x2 36.61 / 1.93 / -8.89, edge +7.55
+  (IS +10.33, OOS +5.93), gap -10% costs 24.7% (maintenance 0.55), gap -20% costs 41.5% (maintenance 0.71), no margin call.**
+Best candidate now: bull put 0.10/0.02 x2 on every day the wheel holds shares. Not adopted; needs the user's confirmation.
