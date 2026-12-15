@@ -4718,3 +4718,12 @@ night of margin. Overlay = k x QQQ notional per $1 of wheel equity on signal nig
 Verdict: not adopted. It ties plain leverage on CAGR-per-Sharpe and only at a deeper drawdown, and the 15:55 version
 needs the order in within seconds of the 15:50 bar closing (the Nasdaq MOC cutoff is 15:55:00), so the backtest is an
 upper bound.
+
+### 2026-12-15: volume-based post-earnings drift (`engine/experiments/ann_premium_volume.py`, last table)
+
+Garfinkel & Sokobin 2006 / Gervais et al.: high abnormal volume at the announcement (R-1..R+1 vs R-60..R-11) should
+lead to positive drift, more so after a positive reaction. Same top-500 events, drift close R+1 to R+61 minus the
+equal-weight universe, 20 bp, terciles cut on <= 2021 events. Every cell is negative (the event sample lags the
+universe by about 1-2% a quarter) and there is no volume ordering: up reaction low / mid / high volume
+-135 / -44 / -165 bp IS, -229 / -131 / -197 OOS; down reaction -190 / -120 / -138 IS, -117 / -142 / -101 OOS.
+Verdict: no edge; high announcement volume does not mark a drift.
