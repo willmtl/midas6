@@ -5244,3 +5244,10 @@ locate failures and recalls. Not worth running. Closed.
 where the flow is largest, flip: IS corr -0.72 but OOS +0.15 / +0.22 (hi-lo +0.33% / +0.52%). The first 3 sessions of
 the next month show no reversal (|t| <= 0.8). Right sign on plain month ends but never t 2, and the wrong sign where the
 theory is strongest: this is generic short-term reversal, already tested. Refuted.
+
+## 2026-12-15 Variance-risk-premium put gate on the final wheel, refuted
+`wheel_vrp_gate.py`. VRP = VXN (FRED VXNCLS) minus QQQ 20-day realized vol, read at the close; new puts only when the
+condition holds vs only when it does not. Final 31.29 / 1.83 / -9.56. VRP > 0 (75% of days) 15.59 / 1.57 / -9.86;
+VRP > 1y median 19.70 / 1.57 / -8.64 (NOT 22.72 / 1.45); VXN/RV20 > 1y median 19.71 / 1.56 / -8.64; VRP up over 5d
+15.56 / 1.25 / -14.55. Every gate halves CAGR for at most a 1-point DD gain and lower Sharpe; same as every put gate
+before it. Refuted.
