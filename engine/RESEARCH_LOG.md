@@ -4555,3 +4555,9 @@ cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS
 - Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
 **LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
 Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).
+- EDGAR 8-K/13D news events (`engine/reports/news_turnaround/events.csv`, 13,957 events 2025-01..2026-09: activist
+  13D, buyback, FDA approval, primary endpoint, new CEO, strategic alternatives): 60-day mean return -3.8% to +3.4%
+  per type (medians around 0, win 38-53%), split by whether the stock was down before. No event type is a trade, and
+  less than two years of data means no in/out-of-sample split.
+Verdict for the "news stock trade at 100% CAGR" goal: nothing tested gets there out of sample; the only 100%+ number
+(gap_short IS 108%) collapsed to 3.5% CAGR with a -97% drawdown on 2022+.
