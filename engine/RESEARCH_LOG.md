@@ -4838,3 +4838,17 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
     - 2016-08..2021-06: low-news months +4.9% against +7.3% (t -0.94, placebo p 0.81). Timed 2x 136.3% against constant 148.3%.
     - 2021-07+: +3.0% against +5.9% (t -1.27). Timed 2x 70.9% against constant 88.1%.
   - Wider coverage makes the low-news effect, if anything, reversed. Refuted.
+
+## 2026-12-15 — insider cluster buying, market-wide (SEC Form 345 bulk data), refuted
+- `engine/experiments/insider_cluster.py`. The signal is at least 3 distinct insiders buying on the open market (code P) within 30 days, worth $100k+ in total. Settings were fixed before looking.
+- Trades: buy at the next open after the filing, hold 21 sessions; price >= $3 and dollar volume >= $1M; 0.25% cost per side. The book has 10 slots.
+- Sample: 148k purchase filings give 3,389 tradable events in 1,789 tickers.
+- Returns: +0.97% gross per trade (median +0.89%). Yearly means swing between -2.1% (2022) and +3.5% (2023).
+- Book against SPY:
+
+| Period | Book CAGR | Sharpe | DD | SPY CAGR | SPY Sharpe |
+|---|---|---|---|---|---|
+| 2017-2020 | +10.5% | 0.48 | -46% | +13.5% | 0.73 |
+| 2021+ | -1.6% | 0.08 | -61% | +11.3% | 0.72 |
+
+- The published cluster-buy edge does not survive costs on this universe since 2017. Refuted.
