@@ -4920,3 +4920,8 @@ weight, exposure unchanged. 2016-2020: 17 picks, excess +9.00% (t 1.10), tilt 10
 book (K=10, 0.25%/side, borrow 5%/yr): every cell loses in 2017-2020 (-9..-14% CAGR); IS-best (all, 63d) 2021+ 10%
 CAGR Sharpe 0.45, below SPY. The short works only after 2021, so it can't be picked honestly. Flagship veto: 2 of
 625 picks had a notice, no effect (55.8% vs 55.7% 2021+). Refuted.
+
+## 2026-12-15 Issuer tender offers (SC TO-I), refuted
+`activist_13d "SC TO-I"`. 4,958 index rows, 1,137 events with a ticker, 337 pass filters. All 6 cells lose in
+2017-2020 (-3..-5% CAGR, Sharpe -0.09..-1.30); IS-best (all, 63d) 2021+ -2% CAGR Sharpe 0.00. Refuted (many TO-I
+filings are closed-end funds / odd-lot offers, not buybacks of operating companies).

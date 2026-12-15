@@ -2,7 +2,7 @@
 of the first session after an initial SC 13D filing date (amendments skipped), one event per ticker per 90 days. Filings
 from EDGAR full-index form.idx (each filing listed under filer and subject); CIK -> ticker as of the filing from the
 Form 345 issuer records (delisted names included). Same price/volume filters, K-slot book and costs as insider_cluster.
-6 cells (all vs small $1-10M dollar volume x hold 5/21/63) ranked on 2017-2020 Sharpe; 2021+ is the check.
+Any other form type: `activist_13d "SC TO-I"` (issuer tender offers). 6 cells (all vs small $1-10M dollar volume x hold 5/21/63) ranked on 2017-2020 Sharpe; 2021+ is the check.
   deck-stack exec backend -- python -m engine.experiments.activist_13d"""
 import io, re, urllib.request, zipfile
 import numpy as np
@@ -42,8 +42,8 @@ def issuers(q):
     return data._cached(f"edgar/f345iss/{q}", build)
 
 
-def main():
-    f = pd.concat([filings13d(q) for q in QS]).drop_duplicates()
+def main(form="SC 13D"):
+    f = pd.concat([filings13d(q, form) for q in QS]).drop_duplicates()
     f["cik"] = f.cik.astype(int).astype(str)
     f["filed"] = pd.to_datetime(f.filed)
     iss = pd.concat([issuers(q) for q in QS])
@@ -59,7 +59,7 @@ def main():
         keep.append(ok)
         last[tk] = d if ok else last[tk]
     e = e[keep][["ticker", "filed"]].copy()
-    print(f"{len(f)} 13D index rows, {len(e)} subject events with a ticker")
+    print(f"{len(f)} {form} index rows, {len(e)} subject events with a ticker")
     p = panel()
     p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
     p["prev"] = p.groupby("ticker").close.shift()
@@ -89,4 +89,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(*sys.argv[1:])
