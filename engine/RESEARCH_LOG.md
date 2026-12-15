@@ -5407,3 +5407,12 @@ Sharpe / max DD: official 72.6 / 1.92 / -18.6 | 2.04 | 1.82. Best: past 6m < 0 x
 avg x0.5 70.4 / 1.89 / -15.1; past 3m < 0 x0.5 68.1 / 1.88 / -11.0 (1.78 2021+); past 1m < 0 x0.5 59.9 / 1.84. Every
 x0 version and every reverse version is worse. No gate raises Sharpe in either half; past 3m x0.5 is a DD reducer
 (-18.6 to -11.0) at Sharpe -0.04. Refuted.
+
+## 2026-12-15: Flagship picks hedged with their sector ETF (engine/experiments/flagship_sector_hedge.py)
+
+Each pick paired with a short of its own sector ETF (same-month etf_ret from flagship_history), h = 0.25/0.5/1, and a
+SPY hedge for reference; borrow ignored. Pick corr with own ETF +0.43, with SPY +0.23. [all | 2016-2020 | 2021+] CAGR /
+monthly Sharpe / max DD: official 72.6 / 1.92 / -18.6 | 2.04 | 1.82. ETF h 0.25 66.6 / 1.93 / -17.0 (2.04 | 1.85);
+h 0.5 60.4 / 1.90 / -15.5; h 1 47.9 / 1.67 / -15.2. SPY h 0.25 67.7 / 1.90 / -19.5; h 0.5 1.86; h 1 1.69 / -22.5.
+The sector carries part of the alpha (the picks come from the top-accelerating sectors), so hedging it gives up return
+as fast as risk. Best is a tie (1.93 vs 1.92, before borrow on thin ETFs). Refuted.
