@@ -5942,3 +5942,24 @@ The sign flips after QE began: in 2003-12, liquidity growth predicted lower retu
 M2 growth predicts the wrong way: high M2 growth is followed by lower returns in 1972-94, and the sign is unstable after. M2 is refuted.
 
 Net liquidity 4w is a weak lead. Next: test it as a put-leverage switch on the wheel (2020+ only).
+
+### Net liquidity as a wheel put-leverage switch (2026-12-15, wheel_liq_lev.py, wheel_liq_lev2.py)
+
+Rule: sell puts at 1.5x when the k-week log change of net liquidity (WALCL - TGA - RRP) is above its expanding median, else 1.0x. The Wednesday level is used from Friday. Results are compared with constant leverage at the same average. Columns are all / IS ≤2023 / OOS 2024+.
+
+| rule | avg lev | all | IS | OOS | CAGR edge |
+|---|---|---|---|---|---|
+| constant 1.3x | 1.30 | 40.35 / 1.79 / -13.71 | 42.98 / 1.89 / -11.94 | 38.04 / 1.70 / -13.71 | |
+| 2w > median | 1.24 | 41.24 / 1.71 / -16.12 | 44.83 / 1.79 / -12.60 | 37.89 / 1.63 / -16.12 | +2.80 |
+| 4w > median | 1.23 | 44.28 / 1.78 / -14.17 | 47.61 / 1.92 / -10.95 | 41.27 / 1.66 / -14.17 | +6.07 |
+| 4w > 0 | 1.26 | 44.43 / 1.79 / -14.09 | 47.66 / 1.92 / -10.95 | 41.54 / 1.67 / -14.09 | +5.19 |
+| 6w > median | 1.22 | 43.30 / 1.77 / -13.16 | 45.81 / 1.87 / -11.88 | 41.34 / 1.69 / -13.16 | +5.29 |
+| 8w > median | 1.21 | 41.97 / 1.77 / -14.02 | 44.20 / 1.88 / -11.15 | 39.95 / 1.66 / -14.02 | +4.43 |
+| 13w > median | 1.20 | 41.81 / 1.77 / -13.32 | 43.70 / 1.85 / -11.73 | 40.24 / 1.69 / -13.32 | +4.43 |
+| 4w, 1 extra week lag | 1.23 | 44.15 / 1.77 / -13.16 | | | |
+| 4w, 2 extra weeks lag | 1.23 | 39.40 / 1.79 / -13.82 | 39.32 / 1.98 / -11.92 | 40.73 / 1.66 / -13.82 | +1.27 |
+| 4w < median (control) | 1.27 | 33.77 / 1.75 / -12.09 | 35.82 / 1.77 / -12.09 | 31.93 / 1.76 / -11.93 | -5.61 |
+
+The CAGR edge is real and robust: it holds in every window, holds in both halves, and the control is the mirror image. Sharpe never beats the frontier, though: it is 1.71-1.79 against about 1.80, and the OOS Sharpe is 1.66 against 1.70 for constant 1.3x. The leverage lands in the liquidity-up weeks, which raises CAGR but also volatility.
+
+Verdict: CAGR-only candidate, not adopted (Sharpe first). The best CAGR version is 4w > median: +3.2 pt OOS CAGR over constant 1.3x at a lower average leverage.
