@@ -2535,6 +2535,31 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   best 5 -1.2%, median all +2.4%; placebo (green DD series of each ETF shifted at random, 200x) mean +2.7%, 95th pct
   +8.5% -> p 0.15. ❌ Not an edge: half of the history is negative, five trades carry the mean, the placebo is not beaten.
   2015-26 alone is strong but n 32 is too few to trade; park it, recheck with more episodes.
+  + HEIKIN ASHI (2026-12-14, engine weighted_ha len 10 > 0 / weekly_ha len 4 > 0, dividend-adjusted OHLC), sectors x12 vs
+  SPY: near low + HA up +4.0% t 0.6 (n 71); + weekly HA up -2.6% t -0.5 (placebo p high, 2002-14 -8.8%); + green DD + HA
+  up +4.0% t 0.6; + green DD + weekly HA up +0.3% t 0.0 (placebo p 0.73). Commodities + HA up -19.6%. ❌ HA adds nothing
+  over the plain near-low entry (+2.8%) and weekly HA hurts.
+  + TAKE PROFIT (2026-12-14, first close >= entry x (1+TP) else 252 sessions, optional stop; x/yr = sum of trade excess /
+  days held, so freed cash counts as reusable), sectors, near low + green DD: hold 252 +6.0%/yr vs SPY; TP 10% -5.7; TP 20%
+  -3.1; TP 30% -2.2; TP 50% +2.8; TP 20% SL 20% -12.0; TP 30% SL 15% -8.8. Plain near low same pattern (hold +2.8, TP 10%
+  -1.9, TP20/SL20 -14.4). ❌ Take profit cuts the few big winners that make the mean; stops sell the dip before the
+  rebound (95% of trades exit early, worst trade -28% instead of -49%). Holding is the best exit tested.
+  WINNER TRAITS (2026-12-15, top 20% of 123 near-low sector trades vs the rest; 10 entry-day features, gap = 12m excess
+  above minus below the feature median, per era 2002-14 / 2015-26): only 1y vol is large and same-sign in both (+21.8 /
+  +26.2); also same sign but smaller: RSI higher (+9 / +10), DD score higher (+7 / +7), ETF age (+25 / +9), SPY under its
+  200d (-15 / -9), falling last month (-12 / -13). Depth, months since peak, 6m momentum flip sign between eras. Winners
+  are spread over 18 ETFs and 10 years (EPOL 4, HYDR 3): no theme. FOLLOW-UP with a fixed vol cut of 35%/yr (chosen
+  after seeing the data): near low + vol >= 35% +13.1% t 1.7 (2002-14 +3.7, 2015-26 +27.6, drop best 5 +4.2, worst -88%);
+  near low + vol < 35% -1.9%; any day + vol >= 35% +3.1% (so it is not just volatile ETFs beating SPY); near low + vol >=
+  35% + green DD +17.0% t 1.7, n 34 (2002-14 +14.1 n 23, 2015-26 +23.0 n 11, drop best 5 +4.1, worst -44%). ⚠️ Lead,
+  not proven: t < 2, cut picked in-sample, ~1.4 trades/yr. Needs a placebo and a vol-cut sweep before any use.
+  VOL CUT SWEEP + PLACEBO (2026-12-15, near low + 1y vol >= cut + green DD; placebo = green DD shifted at random, 100x;
+  x12 / t / n / 2002-14 / 2015-26 / no DD filter / placebo p): 25% +10.1 / 1.4 / 54 / +5.6 / +16.6 / +7.1 / 0.06; 30% +17.8
+  / 1.9 / 39 / +14.2 / +23.1 / +9.7 / 0.02; 35% +17.0 / 1.7 / 34 / +14.1 / +23.0 / +13.1 / 0.08; 40% +19.9 / 1.8 / 27 /
+  +17.9 / +25.7 / +15.2 / 0.07; 45% +10.9 / 1.3 / 13 / +16.8 / -8.8 (n 3) / +10.8 / 0.60; 50% +6.8 / 0.7 / 9. ⚠️ Holds
+  across cuts 25-40% and both eras; near low + high vol is positive even without DD (+7 to +15), green DD adds ~+3 to +8
+  with placebo p 0.02-0.08. Still t < 2 everywhere and ~1.5 trades/yr with 12m holds, worst -44%: watch list / paper
+  only, not a sleeve (sleeves have lost to plain wheel leverage before).
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every
@@ -3549,3 +3574,25 @@ Base flagship (pullback half only): +26,994%, CAGR 73.5%, Sharpe 1.92, halves 1.
 
 Cash below 200d even deepens DD (-24.8%): worst months come in uptrends, and the rebound months are skipped.
 Regime splits of the base trace (month-end SPY state at formation): below ~200/300/400/500d avg months average +8.1/+7.0/+7.3/+6.9% vs +5.1-5.5% above. Monthly floor pivots: below S2 +7.6% (n=7), above R1 +3.6% (n=48); quarterly: below S2 +29.4% (n=2), S2-S1 +9.2% (n=10), above R1 +3.7% (n=77). Value picks rebound out of selloffs; stay invested.
+### 2026-12-14: how big a move counts: put days by size, flat days, call signal thresholds (`engine/experiments/wheel_day_size.py`)
+Close-to-close QQQ move buckets; all | OOS 2024+, cagr / sharpe / max dd; final 31.31 / 1.83 / -9.56 | 29.66 / 1.76.
+- New puts only on: down > 1% 16.76 / 1.08 / -17.43; down 0.25-1% 12.53 / 1.40; flat |move| <= 0.25% (18% of days) 10.20 /
+  0.96 / -13.95; up 0.25-1% 8.40 / 0.81; up > 1% 15.90 / 1.25; any up day 18.31 / 1.20; any down day 24.46 / 1.34.
+- New puts on every day except: flat 28.69 / 1.69 / -15.10 | 26.05 / 1.56; down > 1% 28.72 / 1.60; up > 1% 27.59 / 1.49 |
+  29.51 / 1.78.
+Every restriction loses: a skipped day is a week of no premium, and no bucket is better enough to pay for that. Flat days
+are not worse than others (excluding them costs 2.6 CAGR).
+- Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
+  / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
+  hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### Near-low + vol + green DD on BIOTECH single stocks (2026-12-15), `backend/biotech_near_low.py`
+Universe: XBI N-PORT rosters 2019-26 (328) + delisted biotech (165); 355 with >= 3y daily history (107 delisted); 51 dropped
+for unadjusted reverse splits (a day > +400%). Entry t+1, 12m hold, dead name exits at last close, cooldown 63d.
+- Full sample (survivor-biased: roster names back-tested to 2003): baseline vs SPY +8.7 (median 12m -3.9%).
+  Near low +31.4 t 2.1, median -13.8%, 29% of trades -50% or worse: lottery, a few huge winners.
+- Green DD adds nothing: near low + green DD +28.1 (less than near low alone); placebo p 0.92 (vol >= 35%), 0.92 (50%),
+  0.80 (70%), 0.54 (100%). Vol cut raises the mean but also the median loss and the death rate (vol >= 100%: died 24%, median -22%).
+- Point in time (name in XBI's roster at entry, 2019-09+): baseline +0.9; near low +15.2 t 0.9 (drop best 5: 0.0);
+  + green DD +7.5 t 0.5 (placebo p 0.84); + vol >= 70% + green DD -8.2.
+- Verdict: no edge. The full-sample near-low "edge" is survivorship plus a few lottery winners; DD timing adds nothing on biotech.
