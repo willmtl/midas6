@@ -5251,3 +5251,28 @@ condition holds vs only when it does not. Final 31.29 / 1.83 / -9.56. VRP > 0 (7
 VRP > 1y median 19.70 / 1.57 / -8.64 (NOT 22.72 / 1.45); VXN/RV20 > 1y median 19.71 / 1.56 / -8.64; VRP up over 5d
 15.56 / 1.25 / -14.55. Every gate halves CAGR for at most a 1-point DD gain and lower Sharpe; same as every put gate
 before it. Refuted.
+
+## 2026-12-15: Crisis diversifiers next to the final wheel (engine/experiments/wheel_diversifiers.py)
+
+Final QQQ wheel mixed daily with TLT, IEF, DBMF, KMLM, BTAL, TAIL or GLD (total return), weights 0.9/0.1, 0.8/0.2,
+1.0/0.1, 1.0/0.2, 1.0/0.3, borrowing above 1.0 at T-bill + 1.5%. Window 2021+ (KMLM inception), edge = CAGR minus the
+wheel's own leverage frontier on the same window at equal max DD. Wheel alone 2021+: 26.31% / Sharpe 1.78 / -9.56%.
+
+- TLT (corr +0.08, own -7.3%/yr): edges -3.5 to -14.5. IEF: -0.9 to -7.5. Bonds lost in the 2022 rate shock.
+- DBMF (corr +0.09, +9.5%/yr): edges -2.6 to -7.7, Sharpe up to 1.87 but DD worse. KMLM (corr -0.11): edges -1.8 to
+  -5.6, IS Sharpe up to 2.15 but OOS at most 1.78.
+- TAIL (corr -0.50, -8.5%/yr): edges -0.1 to -4.7.
+- GLD: 0.9/0.1 edge +2.04, 1.0/0.1 +1.60, larger weights fade to -0.54; same as the earlier gold test.
+- BTAL (anti-beta, corr -0.48, own -3.5%/yr): the only consistent positive edge. 0.9/0.1 23.41% / 1.89 / -7.61%
+  (edge +2.81; IS 1.98, OOS 1.88); 0.8/0.2 20.48% / 1.97 / -6.51% (edge +3.01; IS 2.02, OOS 1.98); 1.0/0.2 24.90% /
+  1.87 / -8.25% (edge +2.43).
+
+Caveats: short window, 35 combinations tested, BTAL loses money on its own and relies on its negative correlation.
+Follow-up below re-runs BTAL and GLD from 2020-03 with levered mixes. No live change.
+
+Follow-up from 2020-03 (the wheel's full window, DV_START=2020-03-02): BTAL does not hold up. The corr is -0.38 and
+BTAL's own return is -6.1%/yr. 0.9/0.1 keeps edge +2.38 (27.47% / 1.88 / -7.80%), but 0.8/0.2 flips from +3.01 to
+-4.05 and 1.0/0.2 from +2.43 to -2.21. Every levered wheel + BTAL (+ GLD) mix from 1.2x to 1.5x has a negative
+edge, -2.5 to -5.2. GLD repeats: 0.9/0.1 edge +2.42 (29.61% / 1.87 / -8.40%), 1.0/0.1 +2.05, larger weights fade.
+Verdict: BTAL is a 2021+ artefact (it helped in 2022 and hurt in the 2020 rebound). No diversifier beats plain wheel
+leverage except a small GLD sleeve, which is already known and not adopted.
