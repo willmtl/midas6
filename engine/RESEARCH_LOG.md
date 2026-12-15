@@ -3649,3 +3649,32 @@ a worse Sharpe or drawdown. Heikin-Ashi at any length (daily, weekly, monthly, u
 each, 0 mismatches. 2026-12-15: no mega-cap earnings in the window (put allowed); down+intra was False on 2026-12-11.
 The call signal's parity is already covered by `engine/tests/test_wheel_live.py`. Not covered: the IBKR order path
 (needs a paper Gateway).
+
+## 2026-12-15: time of day for the wheel's puts, tested several ways (engine/reports/wheel_tod2.py)
+
+ThetaData 5-minute QQQ chains for every session 2020-03..2026-12 (1,680 sessions). At each mark the 0.20-delta 7-day put is
+re-picked from the same expiry with spot from put-call parity, so a morning sale is compared at equal risk, not on the same strike.
+
+(1) Sell the re-picked put at the mark's bid, hold to expiry, minus the close sale (EOD surface), mean % of strike per trade:
+09:45 +0.0224 (t 1.82), 10:00 +0.0049 (t 0.42), 10:30 +0.0286 (t 2.65), 11:00 +0.0333 (t 3.21), 12:00 +0.0312 (t 3.23),
+14:00 +0.0169 (t 2.29), 15:30 +0.0140 (t 2.55), 15:45 +0.0114 (t 2.32). The close sale itself averages +0.1500% (t 6.80).
+After a down day the 11:00 sale gains +0.0558% (t 3.22, n 750), after an up day +0.0151% (t 1.21, n 930).
+So mid-morning is a little better on average, about 0.03% of strike per week (about $18 per contract at a 610 strike).
+
+(2) The user's idea, sell in the morning and buy back at 15:55: with bid in and ask out it loses at every mark
+(09:45 -0.0058% t -0.80, 10:00 -0.0221% t -3.11, 15:45 -0.0092% t -6.52). Mid-to-mid it would make +0.0122% at 09:45 (t 1.74),
+which the spread eats. By condition (09:45, bid/ask): years 2020-2026 between -0.0255% and +0.0232%; gap down < -0.5% -0.0344%
+(t -1.79); Monday +0.0317% (t 2.28), Thursday -0.0552% (t -2.80); previous day down +0.0117% (t 1.06), mid-to-mid +0.0337% (t 3.1).
+Nothing survives the spread except Monday, which is one of about 20 slices tested, so it is treated as noise. Not adopted.
+
+(3) The final wheel's own 157 puts (99 next-session, 58 expiry-day). Same contract in the morning: +$0.48 per share (09:45,
+next-session), the gap earlier seen in wheel_tod.py. Re-picked at 0.20 delta and held to expiry, the morning sale loses on
+average (09:45 mean -$0.134, median +$0.150, a few big losers), and on expiry days buying the old put back at the morning
+ask costs $0.609 on average at 09:45. Compounded into the wheel (approximate, strike paths after a different fill not simulated):
+close (backtest) 31.29 / 1.83 / -9.56; 09:45 all puts 29.21 / 1.70 / -12.09; 11:00 30.91 / 1.80 / -11.20;
+14:00 32.76 / 1.90 / -10.90; 15:30 32.33 / 1.89 / -9.85; 15:45 32.77 / 1.91 / -9.30.
+
+Verdict: the same-contract morning premium is mostly the put being closer to the money, not free money. Once the 0.20-delta
+strike is re-picked, timing differences are a few hundredths of a percent of strike and the two samples disagree (all sessions
+favour 10:30-12:00, the wheel's own puts favour 14:00-15:45). Rule kept: sell in the last half hour (15:30-15:45), re-picking
+the 0.20-delta strike at that moment; on expiry days let the old put expire first. The intraday round trip is refuted.
