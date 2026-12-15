@@ -5521,3 +5521,26 @@ Three high-weight picks explain more than all of it:
 - 2025-04 NXT (w 0.8): +0.095
 
 Without them the sum is negative. Selling winners early also cost MVST 2024-11 (-0.145) and OSTK 2020-06 (-0.133). The edge rests on two months, so it is not adopted. This matches the earlier monthly take-profit verdict (weak, 2021+ only).
+
+## Wheel + flagship mix at daily resolution (2026-12-15) — CONFIRMED
+
+`wheel_flag_mix_daily.py` combines the final QQQ wheel's daily equity (wheel_flag_mix settings, $208,623, mid fills, from 2020-03-02) with the daily flagship book (flagship_dip_daily frame, no add), using daily-rebalanced weights. This rechecks the 2026-12-14 monthly two-account mix, because monthly marks hid about 10 points of the flagship's drawdown. Daily correlation between the two is 0.39 (monthly 0.50). Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+| Wheel / flagship | All | To 2022 | 2023+ |
+|---|---|---|---|
+| 100 / 0 | 31.3 / 1.84 / -10.5 | 35.7 / 1.82 / -10.5 | 28.4 / 1.88 / -9.3 |
+| 90 / 10 | 36.6 / 2.04 / -11.3 | 41.6 / 2.00 / -11.3 | 33.2 / 2.11 / -10.5 |
+| 80 / 20 | 41.9 / 2.12 / -12.3 | 47.6 / 2.07 / -12.3 | 38.0 / 2.20 / -12.1 |
+| 70 / 30 | 47.1 / 2.11 / -13.6 | 53.5 / 2.07 / -13.4 | 42.9 / 2.18 / -13.6 |
+| 60 / 40 | 52.4 / 2.06 / -15.4 | 59.4 / 2.03 / -15.4 | 47.7 / 2.11 / -15.1 |
+| 50 / 50 | 57.6 / 1.99 / -17.7 | 65.4 / 1.98 / -17.7 | 52.4 / 2.03 / -16.7 |
+| 0 / 100 | 82.6 / 1.69 / -28.3 | 93.8 / 1.72 / -28.3 | 75.3 / 1.68 / -26.5 |
+
+The mix survives daily marking. Sharpe peaks at 80/20 to 70/30 (2.11-2.12 vs 1.84 for the wheel alone), with the same ranking in both halves. 80/20 adds about 10.6 points of CAGR for about 1.8 points of extra daily DD.
+
+Caveats:
+- Daily rebalancing is assumed; two separate accounts would drift between rebalances.
+- The flagship book is the bars-rebuilt frame, with no-bar picks kept flat in the month.
+- The flagship's 2020-03+ window starts right at the March 2020 low, so its standalone DD here (-28.3%) is close to the full-history -30.6%.
+
+No live change without the user's confirmation.
