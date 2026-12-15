@@ -5165,3 +5165,18 @@ calm formation-day volume (log 10-day / prior 50-day mean volume < -0.31, the Q1
 - Calm, any month (117 picks): +3.46% excess (t +1.6); vetoing them costs 2021+ Sharpe 1.25 -> 1.03.
 Verdict: refuted as a flagship veto (baseline here is the history file's basket, not the live flagship Sharpe 1.92;
 the comparison is relative). The Akbas effect does not survive the flagship's own selection.
+
+## 2026-12-15: Chen, Hong & Stein 2001 detrended turnover on flagship picks (chs_flagship.py)
+
+[Chen, Hong & Stein 2001](https://www.sciencedirect.com/science/article/pii/S0304405X01000666): high detrended turnover
+(6-month volume over the prior 18 months) forecasts negative skewness. On the flagship history picks (405 of 577 with
+two years of volume), log 126-day / prior 378-day mean volume, quintiles over all picks (in-sample cuts):
+- Excess vs SPY by quintile, low to high: -0.55%, +1.02%, +1.47%, +5.36% (t 2.8), +8.77% (t 2.2).
+  2016-2020: +1.3 / +3.6 / +5.0 / +1.7 / +13.2%; 2021+: -1.2 / -0.5 / -1.0 / +7.3 / +7.7%.
+- Next-month daily skew rises with turnover (+0.07 to +0.34): the opposite of CHS. Worst pick (-91%) is in Q5.
+- CHS veto (dt > 0.3, 129 picks): 2021+ Sharpe 1.25 -> 0.59. Refuted.
+- Reverse veto (dt < -0.26, 81 picks, swap for SPY): 2016-2020 Sharpe 1.57 -> 1.50, 2021+ 1.25 -> 1.49 (CAGR 48.5% ->
+  56.5%, DD -39.4% -> -28.5%). dt < -0.05: 1.36 / 1.44.
+Verdict: CHS refuted. The rising-volume tilt inside the flagship is a weak lead only: it fails the first half, the
+cut comes from the same sample, and the baseline is the history basket, not the live flagship (Sharpe 1.92). Would
+need an out-of-sample cut and the live flagship knob A/B before any use.
