@@ -5646,3 +5646,20 @@ in both halves.
 Signal is the 36-13 month return, starting in 2019. Losers minus winners: +0.45% (t 0.8). Long-only Q1-EW: +0.35% (t 1.2).
 
 Refuted. None of these is significant, and none reaches the wheel's level.
+
+## 2026-12-15 Wikipedia page views (engine/experiments/wiki_views.py)
+Source: [Moat et al. 2013, Sci. Rep. "Quantifying Wikipedia usage patterns before stock market moves"](https://doi.org/10.1038/srep01801).
+The rule: if a finance page's weekly views rise above their mean over the prior 3 weeks, sell for the next week;
+otherwise buy. Daily English Wikipedia user views come from the Wikimedia REST API. The pages tested were Stock market
+crash, Recession, Dow Jones Industrial Average, Bear market, Stock market, Margin call, plus Inflation and Nasdaq-100
+as placebos. Positions are weekly, Friday close to Friday close, on SPY and QQQ from 2017. Columns are [all | <=2021 |
+2022+].
+
+**Results.**
+- The sign hit rate is 48-55% for every page, the placebos included.
+- Long/short books: at best QQQ "Stock market", 5.4% CAGR, Sharpe 0.36, against buy-and-hold at 17.9% / 0.89.
+- Long-only books: Sharpe 1.2-1.56 up to 2021, which is the 2020 crash dodge. In 2022+ every page falls to -0.31..0.35,
+  against buy-and-hold at 0.57.
+- The "real" pages do no better than the placebo pages.
+
+Refuted. This matches the published failures to replicate after 2013.
