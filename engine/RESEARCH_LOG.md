@@ -4997,3 +4997,8 @@ already priced by the proxy date. Refuted.
 highest IS Sharpe (n >= 100): 5.01 change in control, short small 5d, IS +6% CAGR Sharpe 1.26 (103 events), 2021+ +2%
 / 0.51. Others: 1.02 long IS 0.82 -> 2021+ -3%; 5.03 long 0.82 -> +3%; 5.07 long 0.43 -> +9% (market beta). Best 2021+
 of any item's IS-best cell (hindsight pick): 3.03 short small 63d +17% CAGR Sharpe 0.68, IS Sharpe 0.28. Refuted.
+
+## 2026-12-15 Flagship 8-K item veto learned in sample, empty
+`flagship_8k` (new block): veto items = 8-K items in the picks' prior 30 days with 10+ hits and pick excess t < -1.5
+on 2016-2020. IS t-stats: 1.01 -0.73, 2.02 +1.29, 5.02 +1.55, 5.07 -0.57, 7.01 +0.37, 8.01 +0.96, 9.01 +1.82. No item
+qualifies, so no veto to check. Refuted (no in-sample signal).

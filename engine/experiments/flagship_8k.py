@@ -96,6 +96,26 @@ def main():
             r = lv * b - (lv - 1) * .06 / 12
             s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
             print(f"   {nm:9} lev {lv.mean():.2f} CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
+    # item veto learned on 2016-2020 picks (items with 10+ hits and excess t < -1.5), checked 2021+
+    ci = c[c.date < "2021"]
+    veto = set()
+    for it in {i for s_ in ci["items"] for i in s_}:
+        h = ci["items"].apply(lambda s_: it in s_)
+        if h.sum() >= 10 and ci.ex[h].mean() / (ci.ex[h].std() / h.sum() ** .5) < -1.5:
+            veto.add(it)
+    print("IS item t-stats:", {it: round(ci.ex[h].mean() / (ci.ex[h].std() / h.sum() ** .5), 2) for it in sorted({i for s_ in ci["items"] for i in s_})
+                               for h in [ci["items"].apply(lambda s_: it in s_)] if h.sum() >= 10})
+    bad = p["items"].apply(lambda s_: bool(s_ and s_ & veto))
+    if not bad.any():
+        return
+    v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
+    print(f"IS-learned veto items {sorted(veto)}; vetoed 2021+ picks {int(bad[p.date >= '2021'].sum())}")
+    for name, sl in (("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
+        for nm, r0 in (("baseline", base[sl]), ("veto", v[sl])):
+            for lv in (1, 1.5):
+                r = lv * r0 - (lv - 1) * .06 / 12
+                s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+                print(f"{name} {nm:8} {lv}x CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
 
 
 if __name__ == "__main__":
