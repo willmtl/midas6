@@ -5398,3 +5398,12 @@ often (tp 12% on 33.3% of picks vs 27.5%) and sells intraday spikes that close h
 -13.8 (2.46 | 1.68); tp 20% 59.0 / 2.05 / -14.1 (2.34 | 1.82); base 1.87 (1.97 | 1.78). At 1.5x tp 20% 90.9 / 1.98 /
 -22.1. At 10-15% the 2021+ Sharpe falls below the base; only tp 20% stays level (1.82): the gain is 2016-2020. Verdict: weak. Only the close-triggered version (decided near the close) holds
 2021+ Sharpe level, with lower DD; not adopted. A DD reducer at best, not a Sharpe edge in recent years.
+
+## 2026-12-15: Flagship equity-curve gate (engine/experiments/flagship_equity_curve.py)
+
+Next month's exposure x0.5 or x0 when the official book's own trailing 1/3/6-month return is below 0, or its equity is
+below its 6/10-month average (state known at formation); plus the reverse. [all | 2016-2020 | 2021+] CAGR / monthly
+Sharpe / max DD: official 72.6 / 1.92 / -18.6 | 2.04 | 1.82. Best: past 6m < 0 x0.5 70.6 / 1.90 / -15.1; equity < 10m
+avg x0.5 70.4 / 1.89 / -15.1; past 3m < 0 x0.5 68.1 / 1.88 / -11.0 (1.78 2021+); past 1m < 0 x0.5 59.9 / 1.84. Every
+x0 version and every reverse version is worse. No gate raises Sharpe in either half; past 3m x0.5 is a DD reducer
+(-18.6 to -11.0) at Sharpe -0.04. Refuted.
