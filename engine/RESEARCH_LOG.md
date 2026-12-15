@@ -4945,3 +4945,10 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-15 IPO lockup expiry (424B4 + 173 days), refuted
+`activist_13d 424B4 173 -1` (short, pre-registered per Field-Hanka 2001) and `... 1` (long). 5,780 final prospectuses,
+4,144 issuers with a ticker, 1,418 pass filters (424B4 also covers some follow-ons and SPACs; not separated). Entry at
+the first session after prospectus + 173 days (about a week before the usual 180-day lockup end), known in advance.
+Short: every cell loses in 2017-2020 and 2021+ (IS-best all/21d: -3% then -28% CAGR, DD -88%), before any borrow fee.
+Long: IS-best all/63d +26% CAGR Sharpe 0.97 in 2017-2020 (the 2020 IPO boom), 2021+ -1% CAGR Sharpe 0.15 DD -59%. Refuted.

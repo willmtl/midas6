@@ -2,7 +2,8 @@
 of the first session after an initial SC 13D filing date (amendments skipped), one event per ticker per 90 days. Filings
 from EDGAR full-index form.idx (each filing listed under filer and subject); CIK -> ticker as of the filing from the
 Form 345 issuer records (delisted names included). Same price/volume filters, K-slot book and costs as insider_cluster.
-Any other form type: `activist_13d "SC TO-I"` (issuer tender offers). 6 cells (all vs small $1-10M dollar volume x hold 5/21/63) ranked on 2017-2020 Sharpe; 2021+ is the check.
+Any other form type: `activist_13d "SC TO-I"` (issuer tender offers); `activist_13d 424B4 173 -1` = IPO lockup
+expiry short (final prospectus + 173 days, about a week before the usual 180-day lockup ends; side -1 = short, costs still paid, no borrow fee). 6 cells (all vs small $1-10M dollar volume x hold 5/21/63) ranked on 2017-2020 Sharpe; 2021+ is the check.
   deck-stack exec backend -- python -m engine.experiments.activist_13d"""
 import io, re, urllib.request, zipfile
 import numpy as np
@@ -11,6 +12,7 @@ from engine import data
 from engine.metrics import stats
 from engine.experiments.auditor_scan import UA
 from engine.experiments.gap_news import panel
+from engine.experiments import insider_cluster as ic
 from engine.experiments.insider_cluster import BASE, book
 
 QS = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
@@ -42,7 +44,9 @@ def issuers(q):
     return data._cached(f"edgar/f345iss/{q}", build)
 
 
-def main(form="SC 13D"):
+def main(form="SC 13D", shift=0, side=1):
+    side = int(side)
+    ic.COST = abs(ic.COST) * side                           # book() subtracts COST; negated below for shorts
     f = pd.concat([filings13d(q, form) for q in QS]).drop_duplicates()
     f["cik"] = f.cik.astype(int).astype(str)
     f["filed"] = pd.to_datetime(f.filed)
@@ -59,6 +63,7 @@ def main(form="SC 13D"):
         keep.append(ok)
         last[tk] = d if ok else last[tk]
     e = e[keep][["ticker", "filed"]].copy()
+    e["filed"] += pd.Timedelta(days=int(shift))             # event known in advance (lockup end)
     print(f"{len(f)} {form} index rows, {len(e)} subject events with a ticker")
     p = panel()
     p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
@@ -78,7 +83,7 @@ def main(form="SC 13D"):
     for size, hi in (("all", np.inf), ("small", 1e7)):
         y = e[e.dvol <= hi]
         for hold in (5, 21, 63):
-            r = book(y, hold, sess, cl, op)
+            r = side * book(y, hold, sess, cl, op)
             a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
             rows.append(dict(size=size, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                              oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
