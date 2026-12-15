@@ -5819,3 +5819,7 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 Pick-count leverage in the daily 80/20 mix: just leverage
 
 `engine/experiments/wheel_flag_pickcount.py` applies the pick-count lead on the daily frame (2020-03+; 26% of days are in months with 3 or fewer picks). Flagship alone: as is 82.6 / 1.69 / -28.3; 1.3x when 3 or fewer picks 95.1 / 1.69 / -30.7 (2023+ 87.0 / 1.65 vs 75.3 / 1.68). 80/20 yearly mix: as is 43.2 / 2.13 / -12.8; flagship 1.3x when 3 or fewer picks 46.3 / 2.13 / -13.8 (2023+ Sharpe 2.12 vs 2.15); uniform 1.1x flagship 45.4 / 2.12 / -13.5. On daily data the conditional rule is indistinguishable from plain leverage: Sharpe unchanged, small CAGR gain bought with DD. The monthly lead does not survive; closed.
+
+## 2026-12-15 IWM hedge only in the flagship's weak (half-exposure) months: no
+
+`engine/experiments/flagship_hedge_regime.py`, monthly 2016-12+ (118 months, 16 at half exposure; IWM averaged +0.68%/month in those vs +0.73% otherwise, so the exposure switch does not flag weak small-cap months). No hedge 72.5 / 1.92 / -18.6. h 0.5: always 67.1 / 2.00 / -14.0; only half-exposure months 72.1 / 1.92 / -19.5; only full-exposure months 67.4 / 1.99 / -13.0. h 1.0: always 60.5 / 1.87 / -16.7; only half-exposure 71.7 / 1.92 / -20.4; only full-exposure 61.2 / 1.87 / -16.7. Hedging only in weak months does nothing (and deepens DD); the hedge's benefit comes from the full-exposure months, so a regime-conditional hedge adds nothing over always-on.
