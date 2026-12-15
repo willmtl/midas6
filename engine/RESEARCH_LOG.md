@@ -6109,3 +6109,10 @@ qra_event.py: refunding Wednesday = Jan/Apr/Jul/Oct 29th through the 4th of the 
 vs +5.3 (t +2.0, n 23, hit 70%), 2023+ -7.9 bp (t -0.5, n 16) once the QRA became a watched event; day before and 3 sessions
 after |t| <= 0.9. Most QRA Wednesdays are FOMC decision days, so the pre-2023 number is the FOMC-day drift (already covered).
 Refuted.
+
+## Put/call ratio as put-writing switch (Pacific-Basin FJ 2025, Taiwan), 2026-12-15
+wheel_pcr_lev.py: Cboe USI:PCC / USI:PCCE 5-day mean z vs previous 60 sessions (TradingView fetch, `deck-stack exec tv --
+tv/tv_fetch.js USI:PCC D 2000`; the tv cache is per worktree). Wheel puts 1.5x while z > 1 (fear, 22% of days): 37.88 / 1.77 /
+-14.65 avg 1.11x vs frontier 34.81 / 1.81 / -11.12, edge +3.07 (PCCE +3.18, z > 0.5 +1.98); IS 36.48 / 1.97 is at the IS
+frontier, the gain is all 2024+ (40.96 / 1.66). Complacency control (z < -1) edge -2.39, so the sign is right, but Sharpe is
+below the frontier and the edge is one regime. Sharpe-first: refuted; CAGR-only note next to net liquidity and stress reversal.
