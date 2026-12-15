@@ -5480,3 +5480,41 @@ Columns are [all 2017-2026 | <=2021 | 2022+].
   SPY on new-moon days earns 3.9% CAGR (Sharpe 0.38) vs 7.9% (0.62) on full-moon days. QQQ earns 6.0% (0.46) vs
   11.5% (0.72).
 Both refuted.
+
+## 2026-12-15 Put ratio spread and jade lizard on 7-day QQQ, plus a ratio overlay on the wheel (engine/experiments/ratio_lizard.py, engine/experiments/wheel_ratio_overlay.py)
+Sources: Natenberg, "Option Volatility and Pricing" (ratio spreads); Sinclair, "Positional Option Trading"; and the
+tastytrade jade lizard.
+
+**Stand-alone trades.** The harness is spreads_window.py: real closing bid/ask, non-overlapping 7-day trades, from
+2020-03 on. P&L is in % of spot per trade; Sharpe is annualised at 52 trades a year.
+
+| Structure | Trades | Win rate | Worst trade | Mean / Sharpe (all) | <=2021 | 2022+ |
+|---|---|---|---|---|---|---|
+| Put ratio, 1x0.30 long / 2x0.15 short (small debit) | 289 | 26% | -2.5% | +0.104% / 1.38 | 1.86 | 1.17 |
+| Put ratio, 1x0.40 / 2x0.20 | 288 | 31% | -4.1% | +0.110% / 1.05 | 1.47 | 0.90 |
+| Jade lizard, P0.20 + C0.20/0.10 | 285 | 69% | -8.0% | +0.057% / 0.42 | 1.74 | 0.10 |
+| Short put 0.20 | 288 | 88% | -6.1% | +0.141% / 1.23 | 3.65 | 0.72 |
+| Short strangle 0.20 | 285 | 70% | -7.8% | +0.071% / 0.45 | 1.59 | 0.12 |
+
+The ratio spread pays on 2-6% weekly drops, about +0.9 to +1.3% of spot. The wheel's put loses in exactly those
+weeks. The jade lizard and the strangle are worse than the plain short put, because the short call loses.
+
+**Overlay on the final wheel.** k ratio spreads per 100 shares of wheel notional, back to back, P&L compounded at
+expiry, using the wheel_held_spread.py overlay. "Edge" is the CAGR minus the wheel's CAGR at constant leverage with
+the same max drawdown. The final wheel itself is 31.29 / 1.83 / -9.56; IS 33.20 / 1.91; OOS 29.62 / 1.76.
+Columns are CAGR / Sharpe / max DD [all | IS <= 2023 | OOS 2024+].
+- All days, 1x0.40/2x0.20, k 0.5: 34.23 / 1.95 / -9.37 | 37.55 / 2.10 | 30.82 / 1.78. Edge +2.94.
+- All days, 1x0.40/2x0.20, k 1: 37.17 / 2.02 / -10.47 | 41.97 / 2.25 | 31.95 / 1.76. Edge +3.82.
+- All days, 1x0.30/2x0.15: the best in-sample (k 2: IS Sharpe 2.48) but the worst out of sample (OOS 1.51, edge
+  -17). Selecting on IS would have picked the wrong variant.
+- Only on held-no-call days, 1x0.40/2x0.20, k 2: 34.35 / 1.93 / -9.48 | 36.63 / 2.02 | 32.24 / 1.86. Edge +3.06.
+  This is the best OOS Sharpe.
+- 1x0.25/2x0.10: edge between -2.4 and +2.5, OOS Sharpe 1.48-1.76.
+
+**Caveat: crash tail.** Below the short strike the overlay is net short one extra put, on top of the wheel's own
+short put. These are estimates from typical 7-day strike distances, not a simulation. With k 1, a -10% gap costs
+about 6% of extra equity and a -20% gap about 16%, so a -20% gap would cost about 34% in total vs about 18% for the
+plain wheel. The sample from 2020-03 has no such gap.
+
+Verdict: a lead of the same kind as the held-shares bull put spread. Its edge (+3 to +4) is smaller than the bull
+put spread's (+7.55), and its OOS Sharpe is no better at k 1. Not adopted, and no live change.
