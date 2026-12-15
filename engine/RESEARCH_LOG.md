@@ -5113,6 +5113,7 @@ Scripts: engine/experiments/cgw_volume_reversal.py (SPY/QQQ daily, 2017-2026) an
 - As a wheel put gate (no new puts after an up day on high volume): 30.16% / 1.75 / -16.37 vs final 31.29 / 1.83 / -9.56. IS (<=2023) is 1.71 vs 1.91 with DD -16.4 vs -9.1. OOS (2024+) is 1.85 vs 1.76. The in-sample loss rules it out; the OOS gain is too small to trust. The other three day types all lose, the worst being no puts after a down day on high volume (Sharpe 1.44).
 - Verdict: the strongest timing effect found in a while, and a share-holding QQQ book would use it (Sharpe +0.3 over buy-and-hold). The wheel already earns this reversal: it sells puts into the high-volume down days that bounce, and the gate just costs premium. Not adopted.
 - Call side (same script): the wheel's call days are almost all high-volume days, so "no calls after a high-volume down day" removes most calls. It gives 29.49 / 1.50 / -20.86 and loses OOS (1.29). Calls only on those days give 1.38. Not selling the call when shares are held costs far more than the bounce it avoids. Refuted.
+- Put delta 0.30 / 0.40 / 0.50 after a high-volume down day, 0.20 otherwise (sell a richer put into the expected bounce): 30.49 / 1.75 / -12.10, then 28.37 / 1.56, then lower, vs final 31.29 / 1.83 / -9.56. The bounce is too small (+31 bp) for the extra assignment risk. Refuted.
 
 ## 2026-12-15: market turnover as a sentiment indicator (Baker & Stein 2004), refuted (sign reversed)
 

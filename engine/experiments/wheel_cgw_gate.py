@@ -36,3 +36,7 @@ for lab, m in (('down day, high volume', (r < 0) & hi), ('high volume', hi)):
     m = m.reindex(sess).fillna(False).astype(bool)
     print(f"  {'no new calls after ' + lab:40s} {run(calls=cl & ~m)}   ({(cl & m).mean() * 100:.0f}% of days lose calls)")
     print(f"  {'new calls only after ' + lab:40s} {run(calls=cl & m)}")
+# put delta: sell a richer put into the expected bounce after a high-volume down day, 0.20 otherwise
+dn = ((r < 0) & hi).reindex(sess).fillna(False).astype(bool)
+for dl in (0.30, 0.40, 0.50):
+    print(f"  {f'put delta {dl:.2f} after down day, high volume':40s} {run(pd_=pd.Series(np.where(dn, dl, 0.20), sess))}")
