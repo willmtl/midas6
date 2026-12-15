@@ -3561,3 +3561,16 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+## 2026-12-15: morning call sale (09:35) on the final QQQ wheel
+
+`CALLS=1 python engine/live/morning_real.py`: sell the 0.50-delta call (or put, or both) at the real 09:35 quote the morning after the signal day, instead of at the close. Every day, fill 0.5 / 0.0.
+
+| open at | CAGR | Sharpe | max DD |
+|---|---|---|---|
+| close (final wheel) | 32.65 | 1.84 | -10.78 |
+| 09:35 put | 26.60 | 1.41 | -15.85 |
+| 09:35 call | 29.06 | 1.71 | -10.95 |
+| 09:35 put + call | 23.99 | 1.31 | -15.85 |
+
+Fill 0.0 is the same within 0.1. Refuted: a morning call costs 3.6 CAGR (2020-22: 28.7 vs 37.1). The down-day close is the better moment for both legs.
