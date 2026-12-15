@@ -6013,3 +6013,11 @@ expanding median after 1995, so useless as a switch.
 wheel_gap_lev.py (puts at 1.5x when gap low, else 1.0x): gap < 0 is on every day since 2020 (= constant 1.5x, edge 0);
 gap < expanding median 46.36/1.76/-16.05 avg 1.45x edge +1.31; gap < 10y median 41.34/1.76/-13.57 avg 1.32x edge +0.45
 (on 98% IS, 19% OOS). Sharpe at or below the frontier (1.77-1.79). Refuted.
+
+## Excess CAPE yield / 1/CAPE / Fed model timing (Shiller-Black-Jivraj 2020, Asness 2003), 2026-12-15
+cape_ecy.py, Goyal-Welch monthly data to 2024-12 (CRSP S&P VW). Next-12m excess return slope t [1927-64 | 1965-94 |
+1995-2009 | 2010+ | all]: 1/CAPE +13.9/+5.4/+5.3/+5.0/+10.3, ECY +10.8/+4.2/+3.4/+5.7/+12.9, Fed model +6.5/+0.2/-0.3/+0.9/+8.1.
+Long-when-above-expanding-median books (CAGR / excess Sharpe / DD), B&H +9.9% 0.46 | +9.9% 0.28 | +7.9% 0.34 | +14.3% 0.92 |
+all +10.3% 0.44 -85: ECY 0.60 | 0.21 | -0.05 | 0.81 | 0.43 (DD -36), 1/CAPE out of the market all of 2010+, Fed model 0.45 all.
+Valuation predicts long-horizon returns but a switch built on it loses to B&H in every period after 1964. Refuted, no
+wheel lever test (signal below median almost all of 2010+, data end 2024).
