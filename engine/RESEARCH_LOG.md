@@ -5463,3 +5463,16 @@ blow-ups). The 87 no-bar picks now get the add when the history mae (worst in-mo
 close 10% +0.5 78.8 / 1.96 / -17.4 (2.10 | 1.84); limit 10% +0.5 81.5 / 1.96 / -19.6 (2.07 | 1.86); limit 12% +0.5
 82.6 / 1.99 / -17.7 (2.10 | 1.89); limit 12% +1 94.3 / 2.01 / -23.3 (2.17 | 1.88); limit 15% +0.5 78.7 / 1.96 / -18.2.
 Still about +0.1 Sharpe in both halves. Next: daily intra-month DD.
+
+## Flagship dip add-on, daily intra-month equity (2026-12-15) — REFUTED as an upgrade
+
+`flagship_dip_daily.py` marks each month's book every session: picks follow their adj_close path, cash stays flat, and the add is bought at the limit fill on the first session whose low reaches -d (borrow ignored here). Picks without bars, or with gaps in their bars, stay flat and book their monthly return on the last day. CAGR matches the monthly frame (70.1 vs 70.7), so the chaining is right. Format: CAGR / daily Sharpe (annualised) / daily max DD, for all | 2016-2020 | 2021+.
+
+- No add: 70.1 / 1.63 / -30.6 | 90.3 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- Limit 12% +0.5: 82.8 / 1.62 / -37.3 | 104.2 / 1.80 / -37.3 | 68.8 / 1.47 / -28.8
+- Limit 10% +0.5: 82.3 / 1.60 / -37.3 | 103.1 / 1.78 / -37.3 | 68.6 / 1.45 / -29.6
+- Limit 12% +1: 95.6 / 1.56 / -44.0 | 118.5 / 1.67 / -44.0 | 80.6 / 1.48 / -32.5
+
+At daily resolution the add-on's Sharpe gain disappears: 1.62 vs 1.63 overall, worse in 2016-2020 and only +0.06 in 2021+. The daily max DD gets deeper (-37.3% vs -30.6%). The +0.12 monthly Sharpe came from month-end sampling hiding the intra-month dip that the add-on doubles into. This is effectively leverage bought at the worst moment, so it is not adopted.
+
+Side finding that matters for going live: the official flagship's real intra-month max DD is about -30.6% (2016-2020), not the -18.6% month-end figure, and its daily Sharpe is about 1.63, not 1.92. Monthly numbers understate the flagship's path risk.
