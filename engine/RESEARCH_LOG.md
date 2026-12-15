@@ -6220,3 +6220,12 @@ With pick cost 0.38%, IWM delta re-hedge 0.05% and borrow 0.5%, hedged mix yearl
 - wheel alone: 31.3 / 1.84 / -10.5 | 28.4 / 1.88
 
 Costs do not move the optimum: Sharpe peaks at 0.80 (2.17) with a flat top from 0.75 to 0.85; 2023+ peaks at 0.80-0.85. 80/20 stays the choice; 75/25 trades 0.01 Sharpe for +1.4 CAGR.
+
+## 2026-12-15 Flagship drifted weights, return effect included (wheel_flag_drift.py, placebo wheel_flag_drift_placebo.py)
+
+The entries/exits-only test above ignored the return effect. Here retained picks keep their drifted weight (last weight x (1 + pick return) / (1 + basket return)), and new picks share the remaining exposure in their target proportions. If retained weight exceeds a month's exposure (exposure is 0.5 or 1.0), it is scaled down to fit. The first run had no cap, so new picks got negative weights when exposure fell; that bug was fixed. Costs: pick 0.38% on entries/exits only, IWM delta re-hedge 0.05%, borrow 0.5%. Results 2020-03+ | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Drifted weights: flagship hedged 47.8 / 1.19 / -29.6 | 37.0 / 1.08; 80/20 yearly 35.3 / 2.11 / -9.5 | 30.7 / 2.05.
+- Placebo (same code, retained picks get their target weight): flagship 58.8 / 1.39 / -24.4; 80/20 yearly 37.3 / 2.19 / -9.5 | 32.0 / 2.13. This reproduces the earlier entries/exits row, so the code is sound.
+
+Letting retained picks drift costs the flagship about 11 CAGR and the mix 2 CAGR and 0.08 Sharpe, far more than the 0.2 CAGR of cost it saves. Resetting every pick to its target weight each month is worth it: always rebalance the flagship fully to target.
