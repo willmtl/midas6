@@ -5045,3 +5045,9 @@ small 5d +16% -> -8%. Best 2021+ cells (+13..+17%, Sharpe 0.65) only match SPY. 
 Net rating news per pick in 30d before formation (upgrades + buy initiations + target raises - downgrades - target
 cuts), 43% of picks have any. Tercile excess flat in both halves (|mean| <= 1.1%/month). IS-chosen veto (middle
 tercile, ties at 0) 2021+ 24.9% / 1.23, tilt 52.9% / 1.68 vs baseline 55.7% / 1.74. Refuted.
+
+## Headline keywords round 2 (2026-12-15, `news_spike kw2`)
+Four more pre-set themes, same protocol (2021-07..2023 picks, 2024+ checks): short-seller report (named firms), CEO exit,
+takeover target, big-tech AI deal. Few events (5-193). IS-best per theme -> 2024+: CEO exit short 21d +7% / 0.89 ->
+-2%; short-seller long small 5d +3% -> 0%, short all 63d +19% / 0.65 -> +1%; takeover long small 63d +3% -> +1%; AI deal
+long small 5d +1% -> -2%. vs SPY 2024+ 14.1%. Refuted.

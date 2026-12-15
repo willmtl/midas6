@@ -17,6 +17,9 @@ KW = {"guidance up": r"rais\w* (?:\w+ )?(?:guidance|outlook|forecast)", "buyback
       "upgrade": r"upgrade", "downgrade": r"downgrade", "contract": r"(?:wins|awarded|secures) .*contract",
       "offering": r"public offering|priced .*offering", "probe": r"investigation|lawsuit|probe|subpoena",
       "guidance cut": r"(?:cuts|lowers|slashes) (?:\w+ )?(?:guidance|outlook|forecast)"}
+KW2 = {"short seller": r"short.seller|short report|Hindenburg|Muddy Waters|Citron|Spruce Point|Grizzly Research|Culper|Kerrisdale|Wolfpack|Blue Orca|Fuzzy Panda|Iceberg Research|Viceroy|Gotham City|Scorpion Capital",
+       "ceo exit": r"CEO (?:to )?(?:resign|step|depart|exit)|CEO .*steps down", "takeover": r"to be acquired|agrees to be bought|takeover bid|buyout offer|explor\w* (?:a )?sale",
+       "ai deal": r"partner\w* with (?:Nvidia|OpenAI|Microsoft|Google|Amazon|Meta)|AI (?:partnership|deal|agreement)"}   # round 2: `news_spike kw2`
 
 
 def main(kw=False):
@@ -37,9 +40,9 @@ def main(kw=False):
     rows = []
     if kw:
         few = n.groupby(["t", "title"]).ticker.transform("size") <= 2
-    for mult in (KW if kw else (3, 10)):
+    for mult in ((KW2 if kw == "kw2" else KW) if kw else (3, 10)):
         if kw:
-            e = n[few & n.title.str.contains(KW[mult], case=False, regex=True, na=False)][["d", "ticker"]].drop_duplicates()
+            e = n[few & n.title.str.contains({**KW, **KW2}[mult], case=False, regex=True, na=False)][["d", "ticker"]].drop_duplicates()
             e.columns = ["filed", "ticker"]
         else:
             e = ((c >= 5) & (c >= mult * avg.clip(lower=1e-9))).stack()
@@ -72,4 +75,4 @@ def main(kw=False):
 
 if __name__ == "__main__":
     import sys
-    main(sys.argv[-1] == "kw")
+    main(sys.argv[-1] if sys.argv[-1].startswith("kw") else False)
