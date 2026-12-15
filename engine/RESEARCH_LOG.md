@@ -4375,3 +4375,22 @@ dots. No wheel change.
   (n 148, t -0.3 / -1.4 / -1.2); hawk named +1.0 / +1.1 / +2.6pp (n 30, t < 1.4). Dove all +1.3 / +1.3 / +2.4pp (t 2.6 /
   2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
   dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
+
+## 2026-12-15: news-day gaps across all US stocks (fade, follow, bounce), refuted
+Goal: a news-driven stock trade with 100% CAGR. Data: Polygon grouped daily 2017+ (every ticker that traded, delisted
+included, unadjusted; ticker-days within 10 days of a split dropped), letters-only tickers.
+- `gap_news`: 8,799 gap >= 20% days on >= 3x volume. Gap up: open->close -0.85% (median -1.32%), 5-day -0.97%. Gap down
+  open->close -2.3%, but the volume filter uses the full day's volume (not known at the open): look-ahead, the
+  continuation is an illusion (see gap_short). $20+ stocks closing in the bottom 20% of the range: next day +1.2-1.6%.
+- `gap_bounce` (buy a big down day on heavy volume closing at its low at the close, sell next close, 10 bps/side;
+  324-cell grid, pick on 2017-2021): IS-best Sharpe 0.47, OOS CAGR -43%; median cell IS Sharpe -0.19, OOS -0.86.
+- `gap_short` (short gap-downs open->close, no look-ahead, 20 bps/side; 192 cells): median cell -0.3%/trade, IS Sharpe
+  0.38, OOS -0.53. IS-best cell ($5+, $1M+, gap 20%, top 3) IS CAGR 108% / Sharpe 1.37, OOS 3.5% with DD -97%; years
+  swing -85% to +701%. The short's worst intraday point: median +8% above the open, 90th pct +27%: unholdable.
+- `orb_news` (opening-range breakout on the 10 biggest liquid gappers a day, Zarattini-Aziz "stocks in play" style:
+  09:30 5-min bar direction, stop entry at its high/low, stop 0.1 ATR(14), exit at the close, 1% risk, 5 bps/side +
+  $0.005/share; executed on 1-minute bars, 2018+): 18,555 trades, gross -0.13%/trade, net -0.28%, 10% win, 89%
+  stopped; CAGR -90% IS and -94% OOS. On 5-minute execution it looked even worse (-99.9%), half of it a fill bug (stop
+  on the entry bar filled at that bar's open) and half the 5-min bar not resolving entry vs stop. By opening-bar volume
+  share (the paper's selector, proxied by first-bar dollar volume / median daily dollar volume): the top quintile is
+  the worst (gross -0.27% IS / -0.32% OOS); no quintile is positive after costs. Refuted.
