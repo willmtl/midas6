@@ -4890,3 +4890,10 @@ Grid (`insider_agg_lev grid`, 16 cells: lookback 30/60/90/180 x median expanding
 CAGR gain over constant leverage at the same mean): IS-best (90d, expanding, 2x) 191.5% in sample (+38.8 pts over
 constant), 2021+ 72.3% CAGR, +0.2 pts over constant, Sharpe 1.66 (1x flagship 1.74). No cell reaches 100% 2021+
 (best after the fact 94.9%, 60d/24m/2x, +18.9 over constant). Refuted.
+
+## 2026-12-15 Activist stakes (initial SC 13D), refuted
+`engine/experiments/activist_13d.py`. EDGAR full-index form.idx, initial SC 13D only, subject CIK -> ticker via Form 345
+issuer records (nearest within 365 days); 6,658 events with a ticker. Buy next open, K=10 book, 0.25%/side. 6 cells
+ranked on 2017-2020 Sharpe: IS-best (small, 63d) 22% CAGR Sharpe 0.82 in sample, 2021+ -9% CAGR Sharpe -0.25 DD -56%.
+Best 2021+ cell (all, 63d) 12% / 0.52, below SPY (11.3% / 0.72 Sharpe). Refuted. Caveat: a filer that is itself a
+Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
