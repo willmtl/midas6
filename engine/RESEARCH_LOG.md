@@ -4790,6 +4790,20 @@ slope t [all | <=2021 | 2022+], plus a timing book signed from the <=2021 fit.
 Verdict: no edge. The TLT lead is the 2022+ positive stock-bond correlation regime, not a stable lead; anchor-dependent
 in the first half, so no wheel overlay was run.
 
+### 2026-12-15: 0DTE 15:00 condor on SPXW and XSP at IBKR commissions (`engine/experiments/zerodte.py`)
+
+Retest of the Reddit lead (SPY 15:00 0.20-delta 0DTE iron condor, +5.1% per trade, t 4.8 before fees) on cash-settled
+index options at Interactive Brokers rates (SPX about $1.25 per contract with exchange fees, XSP about $0.60), bid/ask
+fills, 5-minute chains. SPXW 10-wide 2017-2026 (n 1282), XSP 1-wide 2023-04..2026 (n 959).
+- SPXW 15:00 condor 0.20 hold: -1.65% per trade, t -1.4; tp50 -2.78%; tp50+sl2x -3.61%. Only a mid fill is positive
+  (+0.99%, t +0.8). No SPXW configuration (any entry time, delta, exit, calls, puts or condors) has a positive mean at
+  bid/ask.
+- XSP 15:00 condor 0.20 hold: -6.99% per trade, t -5.5; the 1-wide spread and the wide XSP bid/ask eat the credit.
+- Fee sensitivity not run: cutting SPX fees from $1.25 to $0.70 adds about 0.6% per trade on a 10-wide condor, still
+  negative.
+Verdict: refuted. The SPY result came from SPY's tighter quotes and penny strikes and does not carry over to the index
+products. The wheel-sleeve test was skipped.
+
 ## 2026-12-15: overnight news sentiment per stock (Polygon news insights), refuted
 `engine/experiments/news_sent.py`. Every Polygon news article 2021-06..2026-11 with its tickers (2.0M article-tickers);
 Polygon's per-ticker `insights` sentiment exists only from late 2024 (0% in 2021-2023, 20% in 2024, 100% 2025+). Per
