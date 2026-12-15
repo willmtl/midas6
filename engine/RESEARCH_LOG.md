@@ -5276,3 +5276,11 @@ BTAL's own return is -6.1%/yr. 0.9/0.1 keeps edge +2.38 (27.47% / 1.88 / -7.80%)
 edge, -2.5 to -5.2. GLD repeats: 0.9/0.1 edge +2.42 (29.61% / 1.87 / -8.40%), 1.0/0.1 +2.05, larger weights fade.
 Verdict: BTAL is a 2021+ artefact (it helped in 2022 and hurt in the 2020 rebound). No diversifier beats plain wheel
 leverage except a small GLD sleeve, which is already known and not adopted.
+
+## 2026-12-15: S&P 500 additions drift (engine/experiments/index_inclusion.py)
+
+Wikipedia dropped its "Selected changes" table, so only additions are testable, from the constituents table's
+"Date added" column (current members only, survivorship flatters). 155 additions 2017+, 137 with bars. Abnormal
+return vs SPY around the effective date: -5..0 -0.98% (t -0.6), +20 -0.82% (t -1.0), +60 +1.87% (t +0.8), +120
++3.75% (t +0.8). IS <= 2021: -2.81 / -0.51 / +0.38 / +0.38; OOS 2022+: +0.72 / -1.11 / +3.41 / +7.34, none with |t| > 1.5.
+Verdict: no inclusion effect left, neither the run-up nor the post-inclusion reversal. Deletions untested (no data).
