@@ -6261,3 +6261,13 @@ The HL 2020-03 month showed how concentrated the flagship can be. Picks per mont
 - Cap 0.33: flagship 52.7 / 1.32 / -24.4 | 70.5 / 1.47 | 41.2 / 1.20; 80/20 35.9 / 2.17 / -9.5 | 42.5 / 2.23 | 31.5 / 2.12.
 
 Capping concentration lowers CAGR and Sharpe with no drawdown gain (max DD unchanged at -24.4), in both halves. The few-pick months are not where the flagship's risk lives. Keep uncapped weights. Inside the 80/20 mix a 20% sleeve fully in one name is 20% of the book in one stock; a cap is a judgment call on single-name risk, not on backtest numbers.
+
+## 2026-12-15 Per-pick cap with the excess spread to the other picks (wheel_flag_capr50.py, wheel_flag_capr33.py)
+
+Same as the cap test, but the excess above the cap goes pro rata to the uncapped picks (cash only when all picks are at the cap, e.g. one-pick months). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Cap 0.50 redistributed: flagship 52.9 / 1.31 / -24.4 | 73.8 / 1.52 | 39.6 / 1.15; 80/20 yearly 36.0 / 2.16 / -9.5 | 43.2 / 2.25 | 31.1 / 2.10.
+- Cap 0.33 redistributed: flagship 52.4 / 1.31 / -24.4 | 72.4 / 1.49 | 39.7 / 1.17; 80/20 yearly 35.9 / 2.17 / -9.4 | 43.0 / 2.25 | 31.1 / 2.11.
+- No cap (reference): flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
+
+Redistribution is no better than cash, and slightly worse from 2023 on (flagship 39.6-39.7 vs 41.2-42.1 with excess to cash). The flagship's own weights carry information: the high-weight picks earn more. Keep uncapped target weights. Weight caps are closed.
