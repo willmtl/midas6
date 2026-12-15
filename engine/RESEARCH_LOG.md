@@ -5705,3 +5705,9 @@ Daily rebalance 41.9 / 2.12 / -12.3 (CAGR / daily Sharpe / daily max DD); wheel 
 ## 2026-12-15 Wheel + flagship mix: flagship share grid, 20% is the Sharpe peak
 
 `engine/experiments/wheel_flag_grid.py`: flagship share 10-40% in 5-point steps, yearly rebalance at December end, same daily frames as wheel_flag_rebal, 2020-03+. Wheel only 31.3 / 1.84 / -10.5 (CAGR / daily Sharpe / daily max DD). Flagship 10%: 37.4 / 2.07 / -11.4; 15%: 40.3 / 2.11 / -11.9; 20%: 43.2 / 2.13 / -12.8; 25%: 46.0 / 2.12 / -13.7; 30%: 48.7 / 2.09 / -14.6; 35%: 51.4 / 2.06 / -15.4; 40%: 54.0 / 2.03 / -16.2. Sharpe peaks at 20% and is flat from 15% to 25% in both halves; each extra 5 points of flagship adds about 2.7 CAGR and costs about 0.9 DD. With Sharpe first, 80/20 stays the recommendation; 75/25 is the higher-CAGR option at nearly the same Sharpe.
+
+## 2026-12-15 Wheel + flagship 80/20: how much flagship edge decay it survives
+
+`engine/experiments/wheel_flag_haircut.py` takes an annual drag d (d / 252 a session) off the flagship's daily returns and reruns the 80/20 mix (yearly December rebalance, daily frames as wheel_flag_rebal, 2020-03+). Wheel only 31.3 / 1.84 / -10.5 (CAGR / daily Sharpe / daily max DD); flagship alone over this window 82.6 / 1.69 / -28.3.
+
+Drag 10%: flagship 65.3 / 1.45, mix 39.7 / 2.00 / -13.1. Drag 20%: flagship 49.6 / 1.20, mix 36.5 / 1.88 / -13.5. Drag 30%: flagship 35.4 / 0.96, mix 33.6 / 1.77 / -14.3. Drag 40%: flagship 22.6 / 0.71, mix 30.9 / 1.66. Drag 50%: flagship 11.0 / 0.47, mix 28.5 / 1.56. The mix keeps a higher Sharpe than the wheel alone as long as the flagship loses no more than about 20 points of annual return (flagship still near 50% CAGR, Sharpe 1.2), and a higher CAGR up to about 30 points; both halves agree. Live rule of thumb: if the live flagship sleeve runs below roughly 50% CAGR / Sharpe 1.2 over a meaningful sample, the 20% sleeve no longer earns its place on a Sharpe basis.
