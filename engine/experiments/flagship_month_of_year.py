@@ -1,18 +1,21 @@
-"""Flagship by holding month (small-cap January / December tax-loss effects): mean official monthly return per calendar
-month of the holding period, both halves, t-stat; flagged months only if both halves agree. Monthly frame."""
 import json
-
 import numpy as np
 import pandas as pd
-
 from engine import data
 
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
-b = pd.Series([m["exposure"] * m["basket_ret"] - m["spy_ret"] for m in M], pd.to_datetime([m["ndate"] for m in M]))
-raw = pd.Series([m["exposure"] * m["basket_ret"] for m in M], b.index)
-mo = (b.index - pd.Timedelta(days=5)).month   # month mostly held (formation at prior month end)
-h = b.index.year <= 2020
-print(f"all months: mean {raw.mean() * 100:+.2f}%, excess vs SPY {b.mean() * 100:+.2f}%")
-for m in range(1, 13):
-    x, a, c = b[mo == m], b[(mo == m) & h], b[(mo == m) & ~h]
-    print(f"  month {m:2d}: n {len(x):2d}  raw {raw[mo == m].mean() * 100:+6.2f}%  excess {x.mean() * 100:+6.2f}%  t {x.mean() / x.std() * np.sqrt(len(x)):+.1f} | halves {a.mean() * 100:+6.2f} / {c.mean() * 100:+6.2f}")
+r = pd.Series([m["exposure"] * m["basket_ret"] for m in M], [pd.Timestamp(m["ndate"]) for m in M])
+s = pd.Series([m["exposure"] * m["spy_ret"] for m in M], r.index)
+x = r - s
+g = x.groupby(r.index.month)
+print("holding month (ndate month): n / mean flagship / mean excess vs SPY / t excess")
+for k, v in g:
+    print(f"  {k:2d}  {len(v):2d}  {r[r.index.month == k].mean() * 100:+6.1f}%  {v.mean() * 100:+6.1f}%  {v.mean() / v.std() * len(v) ** 0.5:+5.2f}")
+half = r.index < "2021-07-01"
+a, b = x[half].groupby(r.index[half].month).mean(), x[~half].groupby(r.index[~half].month).mean()
+print(f"  corr of month means first vs second half {a.corr(b):+.2f}")
+worst = a.nsmallest(2).index.tolist()
+for nm, sk in (("always", []), (f"skip first-half worst {worst}", worst)):
+    y = r[~half].where(~r.index[~half].month.isin(sk), 0)
+    e = (1 + y).cumprod()
+    print(f"  OOS 2021-07+ {nm:30s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}")
