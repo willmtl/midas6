@@ -4963,3 +4963,17 @@ Verdict: no edge. The paper's momentum does not hold on 2017-2026 ETF data; the 
   not: SPY sign book -1.2 bp per day (t -1.9), |day| > 1% -3.5 bp, > 2% -5.5 bp; QQQ similar. Only the 15:00-15:30
   return with |r12| > 0.3% continues: SPY +6.6 bp (t 1.6, n 256), QQQ +5.2 bp (t 1.6, n 356), positive in both
   halves but about +2% a year at 1x notional before slippage beyond 1 bp. Too small and t < 2; no edge.
+
+### 2026-12-15: frog in the pan, momentum by information discreteness (`volume_batch.py`, `VB_ONLY=fip,mom`)
+
+Da, Gurun & Warachka 2014 (RFS): 12-1 momentum built from many small moves persists, momentum from a few jumps does
+not. ID = sign(12-1 return) x (% negative days - % positive days) over t-252..t-21; continuous = ID below the
+cross-sectional median. Top 500 universe, decile / quintile books, 10 bp a side, IS 2017-2021 | OOS 2022+.
+EW universe Sharpe 0.73 / 13.0% | 0.26 / 3.3%.
+- Top decile weekly: continuous momentum Sharpe 0.68 / 18.1% CAGR | 0.59 / 17.0% (excess Sharpe +0.38 | +0.62);
+  plain 12-1 momentum 0.42 / 8.3% | 0.57 / 15.6%; discrete momentum 0.18 / 1.2% | 0.48 / 11.6%.
+- The continuous-minus-discrete split is positive in both halves for every q / rebalance (top-decile weekly spread
+  long-short excess +0.24 | +0.81). The ID sort alone (fip_neg_id) is negative OOS.
+Verdict: the effect replicates and improves momentum, mostly in the first half; but the long-only book is Sharpe
+0.6-0.7 at 17-18% CAGR, far below the QQQ wheel (31% / 1.83), so not adopted. A possible flagship momentum filter;
+not tested.

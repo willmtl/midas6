@@ -18,6 +18,7 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
      VB_ONLY=rev5 runs only those factors.
    - FINRA daily short volume ratio (svr5, svr5_abn) and a DIX proxy for SPY/QQQ timing; VB_ONLY=svr VB_IS_START=2018-09.
    - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
+   - frog in the pan (Da, Gurun & Warachka 2014): 12-1 momentum split by information discreteness, VB_ONLY=fip,mom.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
 import os
@@ -137,6 +138,12 @@ F = {
 }
 # Cooper (1999), Conrad, Hameed & Niden (1994): weekly reversal is stronger on low volume growth, weak/continuation on high
 ret5 = c / c.shift(5) - 1
+# Da, Gurun & Warachka 2014 "Frog in the pan": momentum built from many small moves (continuous information) persists,
+# momentum from a few jumps reverses. ID = sign(12-1 return) x (% negative days - % positive days), low = continuous.
+up_, dn_ = (ret1 > 0).astype(float).where(c.notna()), (ret1 < 0).astype(float).where(c.notna())
+idisc = np.sign(mom) * (dn_.shift(21).rolling(231).mean() - up_.shift(21).rolling(231).mean())
+icut = idisc.where(live).median(axis=1).values[:, None]
+F |= {'fip_mom_continuous': mom.where(idisc < icut), 'fip_mom_discrete': mom.where(idisc >= icut), 'fip_neg_id': -idisc}
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
