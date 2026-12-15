@@ -5815,3 +5815,18 @@ Script: engine/experiments/epu_wheel_lev.py. The final QQQ wheel sells puts at 1
 | below rolling 3y median (control) | 1.23x | 35.93 / 1.77 / -13.42 | 38.09 / 1.80 / -12.67 | -2.16 pt |
 
 Because the EPU level trends upward, an expanding cut leaves the rule on almost all the time. The rolling 3-year median rule gains 2.4 points of CAGR over the frontier, and the opposite rule loses 2.2, so the sign agrees with the timing study. Even so, it has a lower Sharpe (1.76 against 1.79) and a deeper drawdown (-14.6 against -13.3) than constant leverage. Sharpe comes first, so this is refuted, and plain constant leverage stays the better way to add risk.
+
+## Consumer sentiment and jobless claims as Nasdaq timing (2026-12-15)
+
+Sources: Lemmon & Portniaguina 2006 (RFS), who find that high consumer confidence predicts low returns; Boyd, Hu & Jagannathan 2005 (JF), who find that rising unemployment is good news for stocks in expansions. Script: engine/experiments/sentiment_claims.py. Data: FRED UMCSENT, lagged one month, and ICSA, as a 4-week mean against a year earlier. Nasdaq from 1986. Books use rolling 36-month medians.
+
+Slope t on the next 3 months [1986-2004 | 2005-16 | 2017+ | all]:
+- Sentiment against its 36-month mean: -0.7, +1.9, +1.3, +0.6.
+- Sentiment 3-month change: -2.9, +0.9, -0.1, -1.7.
+- Claims against a year earlier: -1.0, -0.1, +5.3, +3.4.
+
+Books, Sharpe [same periods], against buy-and-hold at 0.52, 0.58, 0.85, 0.60:
+- Long only when claims are rising: 0.24, 0.22, 1.21, 0.43.
+- Long only when sentiment fell over 3 months: 0.72, 0.43, 0.62, 0.62.
+
+The sentiment signs flip between periods. The claims result exists only in 2017+, where the 2020 claims spike was followed by the rally. It is negative before 2017. Refuted.
