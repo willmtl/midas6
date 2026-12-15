@@ -5536,3 +5536,25 @@ Sources: Crabel 1990, "Day Trading with Short Term Price Patterns and Opening Ra
 This is the well-known daily index reversal. It is decaying (2022+ t ~1). It is the same signal as the drop-based
 wheel delta and margin timing tests, which were already refuted as wheel add-ons. As a stand-alone trade it is in
 the market about 8% of days. Not adopted.
+
+## 2026-12-15 Return seasonality (engine/experiments/return_seasonality.py)
+Sources: [Heston & Sadka 2008, JFE "Seasonality in the cross-section of stock returns"](https://doi.org/10.1016/j.jfineco.2007.02.003)
+and [Keloharju, Linnainmaa & Nyberg 2016, JF "Return seasonalities"](https://doi.org/10.1111/jofi.12398).
+The universe is the top 500 stocks by dollar volume. Each signal is sorted into quintiles, and the table gives the
+mean next-month Q5-Q1 return. Columns are [all | <=2021 | 2022+].
+- Same month last year: +0.18% (t 0.3). It is -0.35% up to 2021 and +0.61% in 2022+.
+- Same month, 5-year mean: -0.21% (t -0.3).
+- Other months, 5-year mean: +0.38% (t 0.4), n 60.
+- Same minus other: -0.41% (t -0.6), n 60.
+Even with a 5-year fetch, the price history only reaches back to about 2016. So the 5-year signals start around 2021
+(84 and 60 months), and the <=2021 column is empty for them. No signal anywhere. Refuted.
+
+## 2026-12-15 Coskewness (engine/experiments/coskew.py)
+Source: [Harvey & Siddique 2000, JF "Conditional skewness in asset pricing tests"](https://doi.org/10.1111/0022-1082.00247).
+Standardised coskewness is computed against SPY from 252 daily CAPM residuals at each month end, over the same top-500
+universe, with a quintile sort. Q1 is the most negative coskewness, which the paper says should earn the most.
+- Quintile next-month means: +0.82 / +0.88 / +0.78 / +0.58 / +0.24%.
+- Q1-Q5: +0.57% (t 1.7) overall, -0.03% up to 2021 and +1.08% (t 2.2) in 2022+.
+- Long-only Q1-EW: +0.16% (t 0.8).
+All of the spread comes from Q5 (high-coskew stocks) underperforming in 2022+, and nothing appears before 2022. It is
+a stock long-short, not something the QQQ wheel can use, and the long-only leg earns nothing. Refuted.
