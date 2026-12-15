@@ -3503,3 +3503,19 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+### 2026-12-15: upside vs downside beta (`backend/updown_beta_study.py`)
+
+Question: are there stocks that rise with SPY but don't fall with it (high b_up, low b_dn), and can we hold them?
+Daily candle universe (2,826 names, price >= $5, 63d median $vol >= $5M, ~1,530/month), month-end sorts on trailing 252d
+b_up (SPY up days), b_dn (SPY down days), asym = b_up - b_dn; equal-weight quintiles held 1 month, 2016-11..2026-11.
+Names with a daily move > 50% in the window dropped (unadjusted splits gave b_up ~300); forward month clipped 1/99 pct.
+- Persistence, Spearman trailing vs next 252d: beta +0.67, b_up +0.44, b_dn +0.49, asym +0.03 (57% of months > 0).
+  The asymmetry is noise: beta persists, the up/down gap does not.
+- cagr / sharpe / maxdd / up-capture / down-capture (SPY 14.0 / 0.93 / -23.9 / 100 / 100; EW all 9.9 / 0.59 / -30.9):
+  asym Q1 (lowest) 11.6 / 0.59 / -37.5 / 112 / 128; Q2 12.3 / 0.72; Q3 10.6 / 0.68; Q4 8.9 / 0.57;
+  Q5 (highest) 5.4 / 0.36 / -35.9 / 93 / 133. Top-asym names fall MORE than SPY next month (down-capture 133) and
+  earn least: the gap mean-reverts. Top-third b_up + bottom-third b_dn (85 names/mo) 8.1 / 0.49 / -32.2 / 90 / 110.
+- Low b_dn alone (Q1) 7.5 / 0.60 / -21.9, down-capture 66 but up-capture 61: it is just low beta.
+Verdict: no edge. A stock-level "up with SPY, not down" profile can't be picked from history; it only exists bought
+as convexity (calls, put-protected stock), at a price. Not tested: options version (already covered by tail-hedge work).
