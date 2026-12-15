@@ -3678,3 +3678,29 @@ Verdict: the same-contract morning premium is mostly the put being closer to the
 strike is re-picked, timing differences are a few hundredths of a percent of strike and the two samples disagree (all sessions
 favour 10:30-12:00, the wheel's own puts favour 14:00-15:45). Rule kept: sell in the last half hour (15:30-15:45), re-picking
 the 0.20-delta strike at that moment; on expiry days let the old put expire first. The intraday round trip is refuted.
+
+## 2026-12-15: weekly Heikin-Ashi put gate on the final wheel (engine/experiments/wheel_ha_gate_final.py)
+
+The gate from wheel_ha_check.py (branch deck/rotation-4zb-83c8: puts only while ind.weekly_ha(n) <= 0, 36.6% CAGR at 1.5x
+against a 28.5% base without the earnings skip), re-run on the final wheel (earnings skip, exp_same, 0.20 delta, 7 days,
+down+intra calls). The gate is red on 36% (n4) / 35% (n6) of sessions. The fair comparison is the final wheel levered to the
+same max drawdown (leverage found by bisection). All / IS <= 2023 / OOS 2024+, CAGR / Sharpe / max DD:
+
+| run | all | IS <= 2023 | OOS 2024+ |
+|---|---|---|---|
+| gate n4 lev 1.5 | 34.07 / 1.54 / -12.94 | 31.00 / 1.43 / -11.85 | 38.24 / 1.69 / -12.94 |
+| final at same DD (lev 1.23) | 38.61 / 1.79 / -12.48 | 41.48 / 1.87 / -11.33 | 35.94 / 1.72 / -12.48 |
+| gate n6 lev 1.5 | 34.31 / 1.55 / -13.16 | 31.00 / 1.43 / -11.85 | 38.81 / 1.71 / -13.16 |
+| final at same DD (lev 1.28) | 39.96 / 1.80 / -13.12 | 42.90 / 1.89 / -11.75 | 37.26 / 1.71 / -13.12 |
+| gate n4 lev 1.0 | 23.39 / 1.60 / -8.54 | | 26.22 / 1.78 / -8.43 |
+| final at same DD (lev 0.88) | 27.98 / 1.83 / -8.32 | | 26.75 / 1.78 / -8.32 |
+| final lev 1.0 | 31.29 / 1.83 / -9.56 | | 29.62 / 1.76 / -9.56 |
+| final lev 1.25 | 39.06 / 1.79 / -12.95 | | 36.59 / 1.71 / -12.95 |
+| final lev 1.5 | 46.96 / 1.77 / -16.05 | | 43.52 / 1.68 / -16.05 |
+
+Yearly % 2020..2026, gate n6 lev 1.5: 85.8 13.2 20.0 9.2 9.3 57.0 52.6; final at same DD (lev 1.28): 74.9 23.2 35.4 34.5 15.7 45.9 50.8.
+
+Verdict: refuted. At equal drawdown the gate gives up 4.5-5.6 CAGR points and about 0.25 Sharpe over the whole period. It is
+ahead only in OOS 2024+ (+1.5 to +2.3 points at 1.5x), driven by 2025-2026, while it trails badly in 2021-2024. The earlier
+"candidate" result came from a base without the earnings skip. If more return is wanted, plain leverage on the final wheel
+is the better lever (1.25x: 39.06 / 1.79 / -12.95).
