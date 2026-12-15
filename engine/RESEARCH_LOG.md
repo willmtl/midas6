@@ -5129,3 +5129,11 @@ Script: engine/experiments/vpci.py, SPY/QQQ daily 2017-2026, long or cash, 1 bp 
 - VWMA > SMA alone (volume-weighted price above plain price): Sharpe 0.36-0.41, negative up to 2021, about +1.0 from 2022 (QQQ). The sign flips between halves, and it is long only about a third of the time.
 - "SMA 50/200 or VPCI > 0" on QQQ: Sharpe 0.85 vs 0.79 for SMA 50/200, and 0.85 vs 0.84 for buy-and-hold, with DD -28.6 vs -35.6. That is the same DD-only control the trend rules already gave; see the trend-indicator entries.
 - Why: on the index, VWMA above SMA means the high-volume days were up days, and CGW 1993 (entry above) says those reverse. Volume-confirmed trend is the wrong sign at daily horizons. No edge.
+
+## 2026-12-15: calm before the storm (Akbas 2016, JF), replicates weakly in the top 500, no long-only use
+
+Script: engine/experiments/akbas_calm.py. Top 500 universe and earnings dates as in ann_premium_volume.py; 14,013 events. Pre-volume = log(mean volume R-11..R-2 / mean R-60..R-12), known at the close of R-2. Excess returns vs the EW universe.
+- Event return (R-2 to R), calmest quintile: -35 bp (t -1.8) up to 2021 and -64 bp (t -2.2) from 2022. The other quintiles range from -5 to -36 bp, so all are negative. The same-day Q1-Q5 difference is -67 bp (t -1.2) and -130 bp (t -2.1).
+- 20-day drift after (R to R+20): calm Q1 -73 bp (t -2.6) and -123 bp (t -3.2), the worst quintile in both halves. Loud Q5: -65 bp up to 2021, +43 bp from 2022.
+- Controls: loud pre-volume comes with a falling price before the event (Q5 pre-return -103 / -77 bp), calm does not. Within pre-return terciles, the calm-minus-loud event gap is not stable: the sign changes by tercile and by half. That is the paper's direction, but it isn't clean.
+- Use: the only long-only use is skipping calm names around earnings, worth about 50 bp per affected position vs the average. The wheel holds QQQ, not single names. The flagship is a small-cap monthly picker without this earnings-date coverage, so this is a lead for a flagship veto, untested there. As a short (calm names, R-2 to R+20): about -100 bp gross before 20 bp round trip plus borrow, on a negative baseline. No edge vs the wheel.
