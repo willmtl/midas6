@@ -5027,3 +5027,9 @@ STOCK Act reports from senate-stock-watcher-data (GitHub JSON, trades 2012-06..2
 copies 403). No disclosure date: known = trade + 45 days. Purchases long / sales short, one per ticker per 30 days,
 K=10 book, 0.25% per side; Polygon prices start 2016, so 2016-2018 picks, 2019-2021Q1 checks. Every cell loses in
 sample (best long 63d -2% / -0.02); longs 2019+ +2..+15% vs SPY +22.8% / 0.96, shorts -22..-34%. Refuted.
+
+## Flagship picks vs Wikipedia attention (2026-12-15, `flagship_wiki`)
+Ticker -> English article via Wikidata P249 (delisted included), views 30d before formation / days 31-120. 304 of 625
+picks covered. Month-relative terciles of excess: 2016-2020 low -1.7% / mid -4.8% / high +2.0%; 2021+ -0.8% / -1.1% /
+-3.6% (high attention flips to worst). IS-chosen high-tercile 2x tilt 2021+ 46.8% Sharpe 1.58 vs baseline 55.7% / 1.74;
+mid-tercile veto 55.0% / 1.81 DD -21.6 (non-monotonic tercile, noise). Refuted.
