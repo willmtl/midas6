@@ -4852,3 +4852,7 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
 | 2021+ | -1.6% | 0.08 | -61% | +11.3% | 0.72 |
 
 - The published cluster-buy edge does not survive costs on this universe since 2017. Refuted.
+- Grid of 36 cells: cluster 2/3/4 × an officer among the buyers or not × all stocks or small ones ($1-10M dollar volume) × hold 5/21/63 days. Ranked on 2017-2020 Sharpe only.
+  - Best in-sample cell (cluster 2, officer, small, 63 days): 24% CAGR, Sharpe 0.82 in sample. From 2021: **2.1% CAGR, Sharpe 0.22, DD -62%**.
+  - Best 2021+ cell of all 36, picked after the fact (cluster 2, small, 21 days): 17% CAGR, Sharpe 0.76. That is about SPY (11.3%, Sharpe 0.72), and the same cell lost 1% a year in sample.
+  - Insider role and small caps add nothing. Refuted.
