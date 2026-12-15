@@ -6160,3 +6160,13 @@ Verdict: no gain; keep the yearly rebalance (simplest, same result). A 0.10-0.15
 ## 2026-12-15 Rebalance trading cost on hedged 80/20 (wheel_flag_band_cost.py)
 
 The hedged 80/20 mix (wheel + IWM h 1.0 hedged flagship) charged c times the traded notional on each rebalance (traded = 2 x |wheel value - 80% of book|), for yearly rebalancing and drift bands 0.03 / 0.10, c = 0 / 0.1% / 0.5% / 1%. Over 2020-03+, yearly (6 rebalances) goes from 40.1 / 2.36 / -9.6 at zero cost to 39.9 / 2.36 / -9.6 at 1%; band 0.03 (15 rebalances) goes from 39.3 / 2.36 to 39.1 / 2.35; band 0.10 (3 rebalances) goes from 39.9 / 2.36 to 39.8 / 2.35. Even a 1% cost takes at most 0.2 CAGR. Rebalance costs are negligible; yearly stays the choice. Flagship internal turnover is not part of this test.
+
+## 2026-12-15 Flagship monthly turnover cost (wheel_flag_turnover_cost.py)
+
+The daily flagship path in the mix frame has no trading costs. Turnover from the pick weights (sum of |weight change| across tickers, both sides, including the first month's entry) is 1.56 of the book per month on average (median 1.50), so the flagship trades about 150% of its book each month. A cost c times the turnover was charged on the first session after each month-end rebalance (2020-03+, CAGR / daily Sharpe / daily max DD):
+
+- Hedged flagship alone: 69.3 / 1.71 / -23.0 at zero cost, 66.3 / 1.63 at 0.1%, 61.9 / 1.50 at 0.25%, 54.7 / 1.25 at 0.5%, 41.2 / 0.75 / -26.6 at 1%.
+- Hedged 80/20 yearly: 40.1 / 2.36 / -9.6 at zero cost, 39.3 / 2.32 at 0.1%, 38.1 / 2.24 at 0.25%, 36.3 / 2.11 at 0.5%, 32.8 / 1.79 / -9.8 at 1%.
+- Wheel alone: 31.3 / 1.84 / -10.5.
+
+Each 0.1% of cost per traded dollar costs the flagship about 1.8% per year (1.56 x 12). The mix beats the wheel on Sharpe up to about 0.5% cost per side and loses at 1%. For the flagship's small/mid-cap picks a realistic all-in cost (half spread plus slippage, IBKR fees tiny) is probably 0.1-0.3%, which keeps the mix at about 38-39 / 2.2-2.3. Execution quality of the flagship matters: use limit orders or MOC, never market orders in thin names. The rebalance cost between sleeves (previous test) is negligible by comparison.
