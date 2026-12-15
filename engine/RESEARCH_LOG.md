@@ -5433,3 +5433,10 @@ U-shape, but scaling exposure on it lowers Sharpe (official 72.6 / 1.92 / -18.6)
 x1.5 when >= 6 86.0 / 1.82 / -24.1; inverse x0.5 when >= 6 57.0 / 1.84 / -13.6; x1.5 when <= 3 92.0 / 1.83 / -20.0;
 x2 when <= 3 111.7 / 1.73 / -21.3; x1.5 when <= 3 and x0.75 at 4-7 84.3 / 1.77 / -16.2. The few-pick months earn more
 but are more volatile, so equal exposure is already near the best mix. Refuted.
+
+## 2026-12-15: Flagship holding days (engine/experiments/flagship_hold_days.py)
+
+Each pick sold at the close k sessions after formation, cash until the next formation. [all | 2016-2020 | 2021+] CAGR
+/ monthly Sharpe / max DD: full month 70.7 / 1.87 / -19.9 | 1.97 | 1.78; exit day 3 19.9 / 1.23 / -20.7; day 5 23.6 /
+1.33 / -16.8; day 10 39.5 / 1.54 / -22.1; day 15 58.6 / 1.61 / -20.5 (2021+ 1.38). The return accrues across the
+whole month and the late weeks carry the best risk-adjusted part; early exit loses everywhere. Refuted.
