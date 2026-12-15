@@ -5907,3 +5907,38 @@ Source: Driesprong, Jacobsen & Maat 2008 (JFE), "Striking oil". Script: engine/e
 The slope t of next-month Nasdaq returns on the 1-month oil change is -2.4 in 1971-99, +1.2 in 2000-16 and -0.2 in 2017+. Over all years it is -0.8.
 
 A book that steps out after an above-median oil rise has a Sharpe of 0.37-0.47 over all years, against 0.58 for buy-and-hold. The effect existed before publication and then flipped sign. Refuted.
+
+## Strategy momentum on the wheel's own equity curve (2026-12-15, wheel_equity_mom.py)
+
+Source: [Ehsani & Linnainmaa 2022](https://doi.org/10.1111/jofi.13131), "Factor momentum and the momentum factor": a strategy's own recent return predicts its next return. Rule: sell puts at 1.5x when the final wheel's own trailing k-day return (known the day before) is positive, else 1.0x. Each rule is compared with constant leverage at the same average (the frontier). Columns are all / IS ≤2023 / OOS 2024+.
+
+| rule | avg lev | all | IS | OOS | edge vs frontier |
+|---|---|---|---|---|---|
+| constant 1.3x | 1.30 | 40.35 / 1.79 / -13.71 | 42.98 / 1.89 / -11.94 | 38.04 / 1.70 / -13.71 | |
+| 5d > 0 | 1.39 | 42.99 / 1.80 / -15.83 | 43.94 / 1.95 / -13.56 | 42.99 / 1.68 / -15.83 | -0.03 |
+| 10d > 0 | 1.40 | 41.95 / 1.77 / -17.12 | 42.41 / 1.93 / -12.35 | 42.58 / 1.65 / -17.12 | -1.39 |
+| 15d > 0 | 1.41 | 40.34 / 1.83 / -13.75 | 43.94 / 1.95 / -13.75 | 36.95 / 1.73 / -13.31 | -3.21 |
+| 21d > 0 | 1.41 | 40.32 / 1.84 / -13.39 | 44.24 / 1.97 / -12.60 | 36.52 / 1.72 / -13.39 | |
+| 21d ≤ 0 (control) | 1.08 | 34.23 / 1.73 / -13.24 | 33.12 / 1.87 / -11.48 | 36.51 / 1.65 / -13.24 | +0.26 |
+
+The first run also tested:
+- equity > 50d SMA: edge -0.48.
+- equity > 100d SMA: edge -1.46.
+- 63d return above its median: edge -3.55.
+
+Every CAGR edge is negative. The small Sharpe gain at 15/21 days (+0.05) does not appear at 5/10 days and costs CAGR out of sample. Refuted.
+
+## Fed net liquidity and M2 growth vs the Nasdaq (2026-12-15, fed_liquidity.py)
+
+Sources: the popular claim that net liquidity drives stocks (WALCL - TGA - reverse repo), and the older money-growth literature (Sprinkel 1964; Rozeff 1974 found it already priced). Data are FRED WALCL, WTREGEN, RRPONTSYD and M2SL (M2 lagged 1 extra month for publication). Nasdaq is NASDAQCOM.
+
+Weekly slope t of the next 1/4/13-week Nasdaq return [2003-12 | 2013-19 | 2020+]:
+- Net liquidity 4w change, next 4 weeks: -3.9 | +2.4 | +3.8.
+- Net liquidity 13w change, next 13 weeks: -4.8 | +2.9 | +8.8.
+- WALCL alone has the same sign pattern.
+
+The sign flips after QE began: in 2003-12, liquidity growth predicted lower returns. Even so, a book that is long only when the 4w change is above its expanding median beats buy-and-hold on Sharpe in all three periods: 0.50 / 1.29 / 0.94 against 0.48 / 1.14 / 0.72 (all years 0.78 vs 0.69). The 13w book does not.
+
+M2 growth predicts the wrong way: high M2 growth is followed by lower returns in 1972-94, and the sign is unstable after. M2 is refuted.
+
+Net liquidity 4w is a weak lead. Next: test it as a put-leverage switch on the wheel (2020+ only).
