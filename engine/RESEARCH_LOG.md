@@ -5294,3 +5294,14 @@ the frog-in-the-pan premise. Vetoing them into SPY: top ID tercile (169 vetoed) 
 1.87, 2021+ 1.74 to 1.59), CAGR 75.7% to 57.2%, DD -21.0% to -16.0%; ID > 0 (123 vetoed) Sharpe 1.77, both halves
 lower. Refuted; FIP stays a standalone-book result only. (Baseline here is the monthly basket from flagship_history,
 Sharpe 1.87, not the 1.92 daily figure.)
+
+## 2026-12-15: Jade lizard on the final wheel (engine/experiments/wheel_jade_lizard.py)
+
+A 7d OTM QQQ bear call spread sold back to back next to the wheel's put, on cash days only or every day, short/long
+call deltas 0.10/0.05, 0.15/0.05, 0.20/0.10, 0.30/0.15, 1 or 2 spreads per 100 shares, P&L compounded into the final
+wheel (frame of wheel_held_spread). Final wheel 31.29% / 1.83 / -9.56%.
+- Cash days (156-157 spreads): edges -3.31 to +0.11, best 0.15/0.05 x1 31.40% / 1.82 / -9.39% (+0.11), 0.10/0.05 x1
+  31.33 / 1.83 / -9.21 (+0.04). Sharpe never above 1.83. (Variants with DD below the wheel's are compared with the 1.0x
+  frontier floor, so their small edge is slightly understated, not enough to matter.)
+- Every day (283-286 spreads): edges -1.49 to -17.71; the calls on held days double up the short-call exposure.
+Verdict: refuted. Selling calls against QQQ's drift earns nothing net; the wheel's put already holds the premium.
