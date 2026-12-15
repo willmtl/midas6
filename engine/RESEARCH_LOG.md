@@ -4454,7 +4454,7 @@ SPY -5.4 / +0.7. Last-30-minute momentum is significantly negative from 2021 (QQ
 that is mostly the 2 bp cost: the reversed trade nets ~-0.6bp. Power hour always -2.3 to -2.9bp. Refuted.
 (A first run showed gap fade at 100% wins: the gap-fill target test had the sides swapped; fixed.)
 
-### 2026-12-15 Reddit: pairs trading (r/algotrading), 18 classic pairs (experiments/pairs_reddit.py)
+## 2026-12-15 — Reddit pairs trading (r/algotrading), 18 classic pairs (`experiments/pairs_reddit.py`)
 z-score of log(A/B) over 60 days. Short the spread at z > 2 and long at z < -2, out at |z| < 0.5; also 1.5/0 and 2.5/0.5.
 Dollar-neutral, half the book per leg, 1 bp a side. IS 2017-2021 | OOS 2022+. Pairs: KO/PEP, XOM/CVX, V/MA, HD/LOW,
 GLD/GDX, GLD/SLV, JPM/BAC, MSFT/AAPL, GOOGL/META, UNH/CVS, WMT/COST, MCD/YUM, SPY/QQQ, XLE/USO, EWA/EWC, T/VZ, UPS/FDX,
@@ -4462,3 +4462,31 @@ MS/GS. Equal-weight books: 2/0.5 IS Sharpe 0.47 / 0.9% CAGR, OOS 0.25 / 0.5%; 1.
 2.5/0.5 OOS 0.39 / 0.6%. Correlation to SPY 0.1-0.15. KO/PEP, the textbook pair, has an OOS Sharpe of -0.6 to -1.0.
 Only MS/GS and MCD/YUM are positive in both periods across all three settings, at 2-5% CAGR. Returns are around 1% a
 year on gross 1x, so even at 5x leverage this is nowhere near the wheel. Refuted.
+
+## 2026-12-15 — Reddit call / put walls (r/Daytrading 1domoxh, user link) on SPY / QQQ / IWM (`experiments/walls.py`)
+Call wall = the strike with the most call OI, put wall = the strike with the most put OI. Expiries up to 30 DTE, strikes
+within 10% of the prior close, OI known at the open (ThetaData). 2020-2026, 1747 days; IS <= 2023 | OOS 2024+.
+(a) "Walls hold a majority of the time": once price trades through a wall, the close stays back behind it 41-58% of the
+time vs 45-55% at a placebo level the same distance away (call walls SPY 45% vs 47%, QQQ 43% vs 45%, IWM 51% vs 48%;
+put walls SPY 56% vs 50% on only 68 days, QQQ 49% vs 50%, IWM 58% vs 55%).
+(b) "Walls bound the range": the close lands inside [put wall, call wall] SPY 82% vs placebo 80%, QQQ 67% vs 66%.
+The walls sit about +1.5% and -4.5% from the open, so the range is wide by construction.
+(c) "Walls shifting up is bullish": the sign is backwards. Open-to-close return for s > 0 minus s < 0 is SPY -0.06%,
+QQQ -0.19%, IWM -0.10%; over 5 days -0.19 / -0.36 / -0.14%. Going flat when the walls shift down: SPY 9.8% CAGR / Sharpe
+0.65 vs buy-hold 12.0% / 0.69; QQQ 5.7% / 0.37 vs 17.1% / 0.77. Only IWM is higher (8.6% vs 6.9%), and only in IS
+(OOS 2.6% vs 10.2%). Long only when the walls shift up loses money everywhere. Refuted: walls carry no information beyond
+distance.
+
+## 2026-12-15 — Reddit stock-picking factors, cross-sectional and point-in-time (`experiments/stock_factors.py`)
+Each January, the top 500 US stocks by dollar volume on the year's first session, delisted names included (4957
+ticker-years), held that year only. Factors: momentum 12-1 / 6-1 / 3-1, 1-week and 1-month reversal, 52-week-high
+proximity, SMA200 distance, 60-day volatility (low and high), max daily return, RSI(14), IBS, 20-day volume surge.
+Long the top or bottom decile or quintile, or the decile spread. Rebalanced weekly or monthly, 10 bp a side: 156 books.
+Score = Sharpe of the excess over the equal-weight universe (IS 2017-2021 Sharpe 0.73 / 13.0% CAGR; OOS 2022+ 0.26 / 3.3%).
+IS-vs-OOS rank correlation +0.65, so factor ranks persist better than the timing rules in the mass test. Only 35% of
+books have a positive OOS excess. The best IS books do not carry over: vol-surge spread 0.58 -> 0.40, IBS-low spread
+0.58 -> 0.27, 1-week reversal bottom decile IS 22.6% CAGR -> OOS 5.5%. The best OOS long-only book is the 12-1 momentum
+top decile, weekly, at 15.6% CAGR / Sharpe 0.57, and it lagged the universe IS. The best OOS book overall is the
+12-1 momentum decile spread, weekly: 22.8% / Sharpe 0.69, but only -1.7% / 0.11 IS, so you could not have picked it. Sharpe
+stays under 0.7 everywhere.
+Behind QQQ, and far behind the wheel (31% / 1.83). Refuted as a strategy. Momentum and reversal exist, but they are small.
