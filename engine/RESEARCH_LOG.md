@@ -5305,3 +5305,14 @@ wheel (frame of wheel_held_spread). Final wheel 31.29% / 1.83 / -9.56%.
   frontier floor, so their small edge is slightly understated, not enough to matter.)
 - Every day (283-286 spreads): edges -1.49 to -17.71; the calls on held days double up the short-call exposure.
 Verdict: refuted. Selling calls against QQQ's drift earns nothing net; the wheel's put already holds the premium.
+
+## 2026-12-15: Inverse-volatility sizing inside the flagship basket (engine/experiments/flagship_invvol.py)
+
+Each month's pick weights rescaled by 60-session daily vol before formation (538 of 625 picks with history, the rest
+get the month's median; median vol 2.9%/day), monthly exposure and conviction multiplier kept. Rebuilt baseline from
+flagship_history (sum w x ret) tracks basket_ret at corr 0.976 and reproduces Sharpe 1.92 / DD -18.6%.
+- Baseline 72.6% / Sharpe 1.92 / -18.6% (2016-2020 2.04, 2021+ 1.82).
+- 1/vol 63.2% / 1.84 / -13.0% (1.96, 1.74). 1/sqrt(vol) 67.1% / 1.89 / -15.2% (2.01, 1.79). 1/vol capped at 0.5-2x the
+  original weight 64.9% / 1.88 / -13.2% (1.97, 1.82).
+Verdict: refuted on Sharpe, no variant beats the baseline in either half; the high-vol picks carry the return. Only
+upside is a lower max DD (-13% vs -18.6%), a single-event statistic, not enough to trade the Sharpe for.
