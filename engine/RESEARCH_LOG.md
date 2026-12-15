@@ -5153,3 +5153,15 @@ Script: engine/experiments/order_imbalance.py. Tick-rule OIB from 5-minute bars 
 - Next overnight, next day and next intraday on OIB, alone or controlling for the day's return: every |t| < 2 on both SPY and QQQ, with signs that change between halves.
 - Overnight holding only when OIB is in its trailing top half: better up to 2021 (SPY Sharpe 1.07 vs 0.38 for the bottom half), worse from 2022 (0.23 vs 0.42). QQQ is the same pattern. The sign flips between halves.
 - Verdict: no edge. A bar tick rule is a crude proxy for the paper's trade-signed imbalance, but the result agrees with the earlier VWAP and FINRA short-volume tests: index-level daily flow measures carry no next-day signal here.
+
+## 2026-12-15: Akbas calm-before-the-storm as a flagship veto (akbas_flagship_veto.py)
+
+Lead from akbas_calm.py: in the top-500, stocks whose volume is calm before earnings do worst around and after the
+report. Test on the flagship history (577 picks, 2016-08..2026-11): a pick with earnings inside the holding month and
+calm formation-day volume (log 10-day / prior 50-day mean volume < -0.31, the Q1 cut) is swapped for SPY.
+- 44 such picks, mean excess vs SPY +1.10% (t +0.4) vs +3.11% for the rest: weaker, not negative.
+- Veto: 2016-2020 Sharpe 1.57 -> 1.52, CAGR 69.6% -> 65.4%; 2021+ Sharpe 1.25 -> 1.25, CAGR 48.5% -> 46.9%.
+- Loud side (> +0.12 with earnings): +4.20% excess; vetoing it costs 2021+ Sharpe 1.25 -> 1.03.
+- Calm without earnings: +3.46% excess (t +1.6), no reason to skip.
+Verdict: refuted as a flagship veto (baseline here is the history file's basket, not the live flagship Sharpe 1.92;
+the comparison is relative). The Akbas effect does not survive the flagship's own selection.
