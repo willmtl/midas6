@@ -6170,3 +6170,11 @@ The daily flagship path in the mix frame has no trading costs. Turnover from the
 - Wheel alone: 31.3 / 1.84 / -10.5.
 
 Each 0.1% of cost per traded dollar costs the flagship about 1.8% per year (1.56 x 12). The mix beats the wheel on Sharpe up to about 0.5% cost per side and loses at 1%. For the flagship's small/mid-cap picks a realistic all-in cost (half spread plus slippage, IBKR fees tiny) is probably 0.1-0.3%, which keeps the mix at about 38-39 / 2.2-2.3. Execution quality of the flagship matters: use limit orders or MOC, never market orders in thin names. The rebalance cost between sleeves (previous test) is negligible by comparison.
+
+## 2026-12-15 Flagship pick spreads estimated from daily bars (flagship_spread_est.py)
+
+No quote history for the picks, so the bid/ask spread was estimated with the Abdi-Ranaldo (2017) close-high-low estimator over the 21 sessions before each rebalance, for every pick whose weight changed (948 pick trades, 245 tickers, 117 months). The median estimated spread is 0.27%; the mean is 0.75%, and the turnover-weighted mean is 0.76%. Crossing half the spread then costs about 0.38% per traded dollar on a turnover-weighted basis (about 0.14% for the median pick). By year, the turnover-weighted half spread runs 0.32-0.53% from 2022 to 2026 (0.39% in 2026). The estimator is noisy on single names and can overstate spreads of volatile small caps, so take 0.38% as a cautious upper-side number.
+
+Liquidity is not a problem: the median pick trades $30.3M a day (10th percentile $6.56M); a $60k flagship sleeve (20% of 300k) trades a median 0.025% of a day's volume (90th percentile 0.168%), so market impact is nil.
+
+Plugged into the turnover-cost test (0.25% cost: 38.1 / 2.24; 0.5%: 36.3 / 2.11), a 0.38% cost puts the hedged 80/20 yearly mix at roughly 37 CAGR / 2.17 Sharpe if every trade crosses the spread, still well above the wheel alone (31.3 / 1.84). Limit orders at the mid or MOC orders can cut that further. Realistic expectation for the mix after costs: about 37-39 CAGR, Sharpe 2.2.
