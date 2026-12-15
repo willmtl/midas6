@@ -5365,3 +5365,13 @@ veto tests (fip_veto, flagship_earnings, reverse_split_veto) used the unscaled b
 baseline and scaled the vetoed picks by exposure; this touches only the 17 pullback months, and every veto there lost
 0.08-0.53 Sharpe, so the verdicts stand. flagship_invvol and flagship_entry_delay rebuild sum(w x ret) with exposure
 and are exact.
+
+## 2026-12-15: Flagship intra-month stop-loss per pick (engine/experiments/flagship_stop.py)
+
+Exit a pick at the first close at or below -s from the entry close (fixed) or from its running peak (trailing), cash
+until the next formation. 538 of 625 picks have bars (rebuilt return corr 0.998 with history). [all | 2016-2020 | 2021+]
+CAGR / monthly Sharpe / max DD: no stop 70.7 / 1.87 / -19.9 | 1.97 | 1.78. Fixed 10% 53.9 / 1.48 / -27.6; trail 10%
+44.8 / 1.44 / -20.3; fixed 15% 58.2 / 1.56; trail 15% 52.3 / 1.48; fixed 20% 66.8 / 1.76 / -22.2; trail 20% 63.4 /
+1.67; fixed 25% 67.7 / 1.77 / -19.9; trail 25% 65.9 / 1.72. Every stop lowers Sharpe in both halves and none lowers
+max DD: stopped picks rebound within the month. Refuted; hold to the next formation. Close-only fills (gaps through the
+stop would be worse).
