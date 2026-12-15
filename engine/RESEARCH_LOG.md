@@ -6086,3 +6086,8 @@ paper's 1993-2017 effect is not there in large caps 2017+. Refuted.
 xs_price_delay.py: D1 = 1 - R2(same-week market) / R2(+4 lagged weeks), 52 weekly returns, equal-weight top-500 market, quintile
 sort of next-month returns 2017+: +0.68 +0.71 +0.72 +0.68 +0.58, Q5-Q1 -0.10% t -0.3 (both halves |t| <= 0.3). The delay premium
 is a small-cap friction effect; absent in the top 500. Refuted.
+
+## Vol-of-vol (Baltussen-van Bekkum-van der Grient 2018 JFQA), 2026-12-15
+xs_volofvol.py: std/mean of 12 monthly realized vols (price-based; the paper uses option IV), top 500, 2017+: quintiles +0.72
++0.67 +0.80 +0.60 +0.56, Q1-Q5 +0.17% t +0.6 (<=2021 +0.41% t +0.8, 2022+ -0.05% t -0.1). Realized vol control: hump-shaped,
+Q1-Q5 0.00%. Refuted.
