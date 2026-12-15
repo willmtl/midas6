@@ -6022,3 +6022,13 @@ The 2023+ half is flat from 0.20 to 0.23, the gap comes from 2020-2022 (and belo
 Capital sweep at 0.20 (150k / 190k / 208,623 / 230k / 300k / 500k / 1M): alone 31.3-32.6 CAGR, Sharpe 1.84 everywhere, DD -10.2..-10.8; hedged mix 40.1-41.1 / 2.35-2.36.
 So the spike is not integer-contract path dependence. wheel.py has no hardcoded 0.20 for puts (pick band pd_ +-0.1), so the cause is the delta itself picking strikes that happened to dodge 2020-2022 assignments.
 Verdict: keep 0.20 (nothing better nearby), but plan live expectations on the neighbour average, about 26-28% CAGR / Sharpe 1.6-1.7 / DD up to -20%, not 31.3 / 1.84 / -10.5.
+
+## 2026-12-15: why put delta 0.20 wins (wheel_delta_why.py)
+
+Yearly wheel returns, 2020-03+, delta 0.19 / 0.20 / 0.21:
+2020 +58.4 / +58.8 / +59.1; 2021 +17.8 / +17.6 / +18.0; 2022 +6.3 / +26.8 / +14.8; 2023 +24.2 / +27.4 / +28.1; 2024 +11.4 / +11.6 / +11.7; 2025 +35.8 / +35.9 / +34.3; 2026 +4.4 / +38.7 / +40.8.
+Five years are identical within 1-3 points. The whole gap sits in a few months.
+0.20 vs 0.19: 2026-04 +14.9 vs +1.2, 2026-05 +10.1 vs +1.2, 2022-11 +8.1 vs +1.4, 2026-10 +0.5 vs -4.0, 2022-01 -2.9 vs -6.8. The top 5 months are 74% of the log gap.
+0.20 vs 0.21: 2022-04 +0.3 vs -8.9 and 2022-01 -2.9 vs -7.2. The top 5 months are 197% of the log gap (other months favour 0.21).
+Reading: in those months one delta held assigned shares into a big rally (or sat in cash through a drop) and the neighbour did not. It is state luck (shares vs cash at a turning point), not a better strike.
+Verdict: 0.20 has no structural edge over 0.19-0.21. Keep it (nothing better), but treat the 2022 and 2026 margins as luck. Live expectation stays about 26-28% CAGR.
