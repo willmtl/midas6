@@ -3524,3 +3524,20 @@ with the count, but only from below average back to average: the 1st cross is th
 2nd/3rd = control, 4th/5th+ +1.2-1.5pp dem/3mo and +2-3pp P(beat) over a random day, raw P(up) no better than
 control. SPY/QQQ: 25-38 events per bucket, noise (2nd cross 1mo P(up) 86% on n 29; 5th+ worst). No tradable edge;
 at most "don't buy the first fade from overbought".
+
+### 2026-12-14: same RSI 70 cross count, big runs: P(best close within 3mo/6mo >= +30% / +40%) (`backend/rsi70_cross_big.py`)
+
+Same events and universe. exp = rate of random days (every 10th) of names in the same 63d realized-vol bin, weighted to
+the events' vol mix (high-vol names run +30% far more often, so raw rates mislead); lift = P / exp.
+
+| cross | 6mo P(+30%) | exp | lift | 6mo P(+40%) | exp | lift |
+|---|---|---|---|---|---|---|
+| 1st | 25.1 | 27.6 | 0.91 | 16.8 | 18.4 | 0.91 |
+| 2nd | 25.4 | 26.4 | 0.96 | 17.2 | 17.3 | 1.00 |
+| 3rd | 25.4 | 25.4 | 1.00 | 17.3 | 16.5 | 1.05 |
+| 4th | 26.7 | 24.7 | 1.08 | 18.7 | 15.9 | 1.17 |
+| 5th+ | 27.2 | 23.7 | 1.15 | 19.2 | 15.2 | 1.26 |
+
+All random days: 27.1 / 17.9. 3mo same shape (+40%: 1st 0.87, 5th+ 1.25 lift, 8.9% vs exp 7.1%). Repeated fades from
+overbought (4th/5th+) give ~1.2x the vol-matched odds of a +40% run; 1st cross 0.9x. Still only 1 in 5 hits +40% in
+6mo, and mean 3mo return vs market was only +1.2-1.5pp over random days, so no stand-alone trade; maybe a tilt.
