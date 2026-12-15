@@ -4797,3 +4797,17 @@ edge vs the wheel frontier (IS <= 2023 / OOS 2024+):
 Sharpe rises a lot (uncorrelated sleeve), but the IS edge is negative in every row: 2021-2023 condor losses deepen the
 drawdown, and the whole gain is 2024+. On SPY at real IBKR commission it loses. Still a LEAD only for SPX/XSP with real
 quotes and fees; not adopted. Next would be pulling SPX 0DTE chains (Polygon I:SPX options), if the data plan covers them.
+
+## 2026-12-15: the 0DTE condor lead on real SPXW quotes, refuted
+
+The Reddit 0DTE lead (sell a 0.20-delta condor on SPY at 15:00 and hold it to the close, +5.06% per trade on SPY) failed as a wheel sleeve because SPY commissions ate it. SPX costs far less commission per dollar of risk, so `engine/experiments/zerodte_spx.py` reruns the trade on SPXW with ThetaData 5-minute quotes, selling at the bid and buying at the ask. It covers 1,343 days from 2021: Mon/Wed/Fri until 2022-05, every day after. Spreads are 5 and 10 points wide; puts, calls and condors; deltas 0.10 and 0.20. Settlement uses the SPX parity spot at 15:55 scaled by SPY's close over its 15:55 bar open, because the data plan has no SPX index bars.
+
+Every variant loses, even with zero commission:
+- 5-wide condor 0.20: -2.87% per trade (t -2.0).
+- 10-wide condor 0.20: -0.95% (t -0.8).
+- 10-wide put 0.10: -0.18% (t -0.4).
+- 10-wide call 0.20: -0.41% (t -0.5).
+
+IS and OOS are both negative in every row. Commission of $0.65 to $1.30 a leg makes each row worse by 0.1 to 1.3 points.
+
+The likely reason SPY looked good and SPX does not: SPXW bid/ask spreads are wide relative to the credit of a 5- or 10-point spread at 15:00. SPY's penny spreads cost much less relative to a $1 width. The premium seller's edge does not survive SPX quotes, and SPY's fees kill the SPY version. The 0DTE lead is closed. Rows are cached in `engine/.cache/zerodte_SPXW.parquet`.
