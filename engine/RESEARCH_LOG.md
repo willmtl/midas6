@@ -5132,3 +5132,20 @@ Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
 The complements are worse still: 13.7 to 17.4 CAGR. Refuted.
 
 After VVIX, the ten gates of `wheel_gates10`, Sortino/VWAP, pivots and HA, the pattern is clear: any gate that removes some put sales loses more CAGR than it saves in drawdown, because the put premium is the engine. Further ideas should add to the wheel (sleeves, extra legs) rather than gate it.
+
+## 2026-12-15: wheel plus gold (GLD) mix, marginal, not adopted
+
+`engine/experiments/wheel_gold_mix.py` mixes the final wheel with GLD, rebalanced daily, borrowing anything above 1.0 at T-bill + 1.5%. Edge is CAGR minus the wheel's own leverage frontier at equal max DD. The OOS edge column compares against the full-period frontier, so only the full-period edge is reliable. Daily correlation of the wheel with GLD is +0.139.
+
+Results, CAGR / Sharpe / max DD (wheel alone 31.29 / 1.83 / -9.56):
+
+| Mix | Result | Edge |
+|---|---|---|
+| 0.9 wheel + 0.1 GLD | 29.61 / 1.87 / -8.40 | +2.42 |
+| 0.8 + 0.2 | 27.88 / 1.89 / -8.54 | +0.22 |
+| 1.0 + 0.1 | 32.45 / 1.84 / -9.31 | +2.05 |
+| 1.0 + 0.2 | 33.57 / 1.83 / -10.35 | +0.63 |
+| 1.0 + 0.5 | 36.68 / 1.71 / -13.73 | -3.56 |
+| 1.2 + 0.4 | 41.56 / 1.75 / -14.20 | +0.27 |
+
+The best Sharpe gain is +0.06, from the 80/20 mix. The +2 edges at 10% gold rest on shaving one drawdown episode by about a point. The 2020-2026 sample also includes gold's large 2024-2025 rally, which flatters any gold holding. The gain is too small and too sample-dependent to adopt; the held-day bull put remains the stronger add-on (Sharpe 1.93, edge +7.55).
