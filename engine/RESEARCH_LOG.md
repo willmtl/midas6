@@ -4958,3 +4958,8 @@ SPY / QQQ 5-minute bars 2017-02..2026-12, about 2,455 full sessions; volume twis
   similar); filtered to |r1| > 0.5% it is +2.4 bp (t 1.8, +3.8 | +1.4 by half), about +2% a year at 1x notional;
   high first-30-minute volume +2.0% a year, 2022+ about zero.
 Verdict: no edge. The paper's momentum does not hold on 2017-2026 ETF data; the reversal is too small and t < 2.
+- Follow-up, same script: Baltussen, Da, Lammers & Martens 2021 (dealer gamma hedging) and Cheng & Madhavan 2009
+  (leveraged-ETF rebalancing) predict the last half-hour follows the day so far (previous close to 15:30). It does
+  not: SPY sign book -1.2 bp per day (t -1.9), |day| > 1% -3.5 bp, > 2% -5.5 bp; QQQ similar. Only the 15:00-15:30
+  return with |r12| > 0.3% continues: SPY +6.6 bp (t 1.6, n 256), QQQ +5.2 bp (t 1.6, n 356), positive in both
+  halves but about +2% a year at 1x notional before slippage beyond 1 bp. Too small and t < 2; no edge.

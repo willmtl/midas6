@@ -70,3 +70,13 @@ for tk in ('SPY', 'QQQ'):
     for lab, m in (('all days', df.r1.abs() >= 0), ('|r1| > 0.5%', df.r1.abs() > .005), ('|r1| > 1%', df.r1.abs() > .01),
                    ('first 30m volume high tercile', vq >= 2 / 3), ('high vol + high volume', hv & (vq >= 2 / 3))):
         line(f'rev, {lab} ({rv_[m].sum() / yrs * 100:+.1f}%/yr)', rv_[m])
+    # Baltussen, Da, Lammers & Martens 2021 / Cheng & Madhavan 2009: dealer gamma and leveraged-ETF rebalancing push the
+    # last half-hour in the direction of the day so far (previous close to 15:30), more on big-move days.
+    rd = df.p1530 / df.close.shift() - 1
+    print("  day-so-far books (sign of close-to-15:30 or of r12), 1bp round trip")
+    sd = np.sign(rd) * df.r13 - COST
+    s12 = np.sign(df.r12) * df.r13 - COST
+    for lab, x in (('day all', sd), ('day |rd| > 1%', sd[rd.abs() > .01]), ('day |rd| > 2%', sd[rd.abs() > .02]),
+                   ('r12 all', s12), ('r12 |r12| > 0.3%', s12[df.r12.abs() > .003]),
+                   ('day & r12 agree, |rd| > 1%', sd[(np.sign(rd) == np.sign(df.r12)) & (rd.abs() > .01)])):
+        line(f'{lab} ({x.sum() / yrs * 100:+.1f}%/yr)', x)
