@@ -5757,3 +5757,21 @@ Results for the first session after a DST change, compared with other Mondays:
 - By period, spring and fall combined: 1971-99 -39 bp, 2000-16 -29 bp, 2017+ -35 bp. The individual period t-stats are -0.7 to -1.2.
 
 The sign is consistent but the effect is not significant. It occurs only twice a year, so the most it could be worth is about 0.7% a year, as skipping a put sale or hedging on those two days. Not adopted.
+
+## Country ETF momentum and reversal (2026-12-15)
+
+Sources: Asness, Moskowitz & Pedersen 2013; Richards 1997; Moskowitz, Ooi & Pedersen 2012 (TSMOM). Script: engine/experiments/country_etfs.py.
+
+The universe is 28 country ETFs, rebalanced monthly from 2017 with costs of 5 bp per unit traded. Results are CAGR and Sharpe, given as all | <=2021 | 2022+.
+
+| book | all | <=2021 | 2022+ |
+|---|---|---|---|
+| Equal weight, all countries | 2.0% / 0.20 | -0.02 | 0.42 |
+| SPY | 10.7% / 0.70 | 0.76 | 0.65 |
+| 12-1 momentum top 5 | 4.7% / 0.35 | 0.23 | 0.46 |
+| 6-1 momentum top 5 | 0.20 | | |
+| 1-month losers | 0.28 | | |
+| 36-13 losers | 0.30 | | |
+| TSMOM | 0.06 | | |
+
+Every book is far below SPY, because US exceptionalism dominates the period. The momentum spread is small: top 5 at 0.35 against bottom 5 at 0.15. Refuted.
