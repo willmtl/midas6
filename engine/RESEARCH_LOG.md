@@ -5393,3 +5393,14 @@ over the top 500 stocks by dollar volume. Cost is 5 bp per side of turnover. Col
 - Pitfall: a first run used today's full-day volume at the open and showed a gross Sharpe of 5.8. With yesterday's
   volume it is -0.01. This is the same look-ahead as in the news-gap study.
 Refuted.
+
+## 2026-12-15 Idiosyncratic volatility puzzle and salience theory (engine/experiments/ivol_salience.py)
+Sources: [Ang, Hodrick, Xing & Zhang 2006, JF](https://doi.org/10.1111/j.1540-6261.2006.00836.x) and
+[Cosemans & Frehen 2021, JFE "Salience theory and stock prices"](https://doi.org/10.1016/j.jfineco.2021.04.018).
+Both are month-end quintile sorts on the top 500 stocks by dollar volume, using the equal-weight next-month return.
+There are 119 months. Q1 is the low-signal quintile. Columns are [all | <=2021 | 2022+].
+- IVOL (sd of the daily CAPM residual vs SPY): quintiles return +0.53, +0.73, +0.86, +0.75 and +0.54% per month.
+  Q1-Q5 is 0.00% (t 0.0), and Q1 minus equal weight is -0.15% (t -0.9).
+- Salience ST (d = 0.7): quintiles return +0.59, +0.69, +0.51, +0.87 and +0.74% per month. Q1-Q5 is -0.15%
+  (t -0.4), with the sign the paper predicts reversed.
+Both refuted among large caps. The papers' effects come from small and illiquid stocks.
