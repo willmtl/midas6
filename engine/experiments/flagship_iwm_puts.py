@@ -1,7 +1,6 @@
-"""Flagship sleeve hedged with IWM puts instead of a short: at each formation date buy the put with the nearest expiration
-on or after the month end, strike nearest m x spot (m 1.0 / 0.95), at the ask; at month end take intrinsic if it expires
-that day, else the bid (the cached EOD chain). Notional h x exposure. Vs short IWM (0.5%/yr) on the same months, monthly
-frame 2020+ (cached IWM chains start 2020)."""
+"""Flagship sleeve hedged with long IWM puts only (bought at the ask, strike m x spot 1.00 / 0.95 / 0.90, nearest expiration on or
+after the month end, closed at the bid / intrinsic at month end), notional h x exposure, vs short IWM (0.5%/yr). Monthly frame 2020+,
+leg() as flagship_iwm_collar."""
 import json
 
 import numpy as np
@@ -16,35 +15,37 @@ off = pd.Series({m["date"]: m["exposure"] for m in M})
 px = data.bars("IWM", "2019-06-01").close
 px.index = pd.DatetimeIndex(px.index).tz_localize(None).normalize()
 ch = pd.concat([data.chain_eod("IWM", y) for y in range(2020, 2027)])
-ch = ch[ch.right == "P"]
-G = dict(tuple(ch.groupby("date")))
-sess = pd.DatetimeIndex(sorted(G))
+GC = dict(tuple(ch[ch.right == "C"].groupby("date")))
+GP = dict(tuple(ch[ch.right == "P"].groupby("date")))
+sess = pd.DatetimeIndex(sorted(GC))
 
 
-def put_ret(d, n, m):
-    """Put P&L per $1 of IWM notional over d..n, or nan."""
+def leg(d, n, m, right):
+    """Short call (C) or long put (P) P&L per $1 of IWM notional over d..n, or nan."""
+    G, sg = (GC, 1) if right == "C" else (GP, -1)
+    op, cl = ("bid", "ask") if right == "C" else ("ask", "bid")
     d0 = sess[sess <= pd.Timestamp(d)][-1]
     n0 = sess[sess <= pd.Timestamp(n)][-1]
     s0, s1 = px.asof(d0), px.asof(n0)
     c = G[d0]
-    c = c[(c.expiration >= n0) & (c.ask > 0)]
+    c = c[(c.expiration >= n0) & (c[op] > 0)]
     if c.empty:
         return np.nan
     c = c[c.expiration == c.expiration.min()]
     k = c.iloc[(c.strike - m * s0).abs().argmin()]
     if k.expiration <= n0:
-        v = max(k.strike - s1, 0)
+        v = max(sg * (s1 - k.strike), 0)
     else:
         e = G[n0]
         e = e[(e.expiration == k.expiration) & (e.strike == k.strike)]
-        v = e.bid.iloc[0] if len(e) else max(k.strike - s1, 0)
-    return (v - k.ask) / s0
+        v = e[cl].iloc[0] if len(e) else max(sg * (s1 - k.strike), 0)
+    return (k[op] - v) / s0 if right == "C" else (v - k[op]) / s0
 
 
 iwm = pd.Series({m["date"]: px.asof(pd.Timestamp(m["ndate"])) / px.asof(pd.Timestamp(m["date"])) - 1 for m in M})
-P = {mm: pd.Series({m["date"]: put_ret(m["date"], m["ndate"], mm) for m in M}) for mm in (1.0, 0.95)}
-for mm, p in P.items():
-    print(f"put m {mm}: months {p.notna().sum()}/{len(p)}, mean P&L {p.mean() * 100:+.2f}%/month of notional (short IWM {-iwm.mean() * 100:+.2f}%)", flush=True)
+C = pd.Series({m["date"]: leg(m["date"], m["ndate"], 1.0, "C") for m in M})
+P = {mm: pd.Series({m["date"]: leg(m["date"], m["ndate"], mm, "P") for m in M}) for mm in (1.0, 0.95, 0.90)}
+print(f"short ATM call {C.mean() * 100:+.2f}%/month; " + ", ".join(f"put {mm} {p.mean() * 100:+.2f}%" for mm, p in P.items()), flush=True)
 
 
 def show(nm, r):
@@ -60,7 +61,7 @@ def show(nm, r):
 
 
 show("no hedge", base)
-for h in (0.5, 1.0):
+for h in (0.5, 1.0, 1.5):
     show(f"short h {h}", base - h * off * (iwm + 0.005 / 12))
     for mm, p in P.items():
         show(f"put {mm} h {h}", base + h * off * p.fillna(0))

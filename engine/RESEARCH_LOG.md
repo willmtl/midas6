@@ -6110,3 +6110,14 @@ A smooth line: each 0.1 of hedge costs about 0.3-0.4 CAGR and buys about 0.02-0.
 VIX-gated h 1.0 (VIX at prior close): > 20 (42% on) 38.6 / 2.20 / -11.7; > 25 (20% on) 41.5 / 2.27 / -11.9; > 30 (9% on) 42.6 / 2.24 / -12.6.
 All below the static line at the same CAGR (VIX > 20 is worse than h 1.0 on every number): the hedge arrives after the small-cap drop and stays on into the rebound.
 Verdict: no gate beats a static ratio. Hedge ratio is a pure risk dial; h 1.0 stays the Sharpe-first choice.
+
+## 2026-12-15: flagship hedged with long IWM puts (flagship_iwm_puts.py)
+
+Monthly frame 2020+, flagship sleeve alone, long IWM puts bought at the ask (strike 1.00 / 0.95 / 0.90 x spot, nearest expiry on or after month end), notional h x exposure.
+Average put P&L per month: ATM -0.64%, 0.95 -0.59%, 0.90 -0.43% of notional.
+CAGR / monthly Sharpe / monthly DD | 2023+: no hedge 83.5 / 1.98 / -18.6 | 81.4 / 2.08.
+h 0.5: short IWM 76.7 / 2.08 / -14.0; put 1.00 77.7 / 2.02 / -18.1; 0.95 78.4 / 1.96 / -19.9; 0.90 79.9 / 1.95 / -20.3.
+h 1.0: short 68.5 / 1.96 / -16.7; put 1.00 71.5 / 1.99 / -19.2; 0.95 73.2 / 1.91 / -21.3; 0.90 76.2 / 1.91 / -21.9.
+h 1.5: short 59.1 / 1.65 / -20.9; put 1.00 65.0 / 1.87 / -22.7; 0.95 67.9 / 1.84 / -23.0; 0.90 72.6 / 1.86 / -23.4.
+Puts do not lower the flagship drawdown at all (OTM puts make it deeper): its bad months are stock-specific or slow, not IWM crashes, so the puts just bleed premium. The short-IWM hedge is the only one that cuts DD.
+Verdict: refuted; keep the short IWM hedge.
