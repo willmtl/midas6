@@ -5024,3 +5024,14 @@ relative volume over the 5 days before opening, split into terciles.
 - Volume: the high-volume divergence tercile is the best (+0.66%, t 2.1), the low tercile +0.41%, the middle -0.01%.
   It is not monotone and has the opposite sign to the news hypothesis, so it is noise.
 - Verdict: the anomaly replicates weakly and is nearly gone after 2022. Refuted for us.
+
+## 2026-12-15 Dash for cash (Etula, Rinne, Suominen & Vaittinen 2020)
+Script: engine/experiments/dash_for_cash.py, SPY / QQQ daily 2017-2026. Day 0 is the last trading day of the month.
+Mean bp per day [all | <=2021 | 2022+]:
+- Dash window -7..-4: SPY +0.6 (t 0.1), QQQ +0.0 (t 0.0). This is below the average day (SPY +5.2, QQQ +7.8) but not
+  negative as in the paper, and the halves disagree (QQQ +3.4 / -3.4).
+- Turn -3..+3: SPY +9.0 (t 2.4), QQQ +11.9 (t 2.4). This is the known turn-of-month effect, already tested.
+- Cash on -7..-4: SPY Sharpe 0.76 vs 0.72 (CAGR 11.9 vs 12.1), QQQ 0.92 vs 0.85 (18.6 vs 18.4); 2022+ QQQ 0.63 vs 0.51.
+  A small Sharpe gain from dropping 4 near-zero days out of about 21. The individual days are noise (|t| < 1.3).
+- Verdict: weak at best. Turn-of-month gates on the wheel's puts were already refuted (wheel turn-of-month table), and
+  these 4 days sit inside the 7-day put window. Not adopted.
