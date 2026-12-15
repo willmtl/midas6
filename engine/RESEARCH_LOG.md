@@ -6178,3 +6178,15 @@ No quote history for the picks, so the bid/ask spread was estimated with the Abd
 Liquidity is not a problem: the median pick trades $30.3M a day (10th percentile $6.56M); a $60k flagship sleeve (20% of 300k) trades a median 0.025% of a day's volume (90th percentile 0.168%), so market impact is nil.
 
 Plugged into the turnover-cost test (0.25% cost: 38.1 / 2.24; 0.5%: 36.3 / 2.11), a 0.38% cost puts the hedged 80/20 yearly mix at roughly 37 CAGR / 2.17 Sharpe if every trade crosses the spread, still well above the wheel alone (31.3 / 1.84). Limit orders at the mid or MOC orders can cut that further. Realistic expectation for the mix after costs: about 37-39 CAGR, Sharpe 2.2.
+
+## 2026-12-15 IWM short re-hedge cost on top of pick cost (wheel_flag_iwm_cost.py)
+
+Pick cost fixed at the estimated 0.38% per traded dollar, plus a cost on the IWM short: either only the change in exposure each month ("delta") or a full close and reopen (2 x exposure, "full"), at 0.05% or 0.2% per traded dollar (2020-03+, CAGR / daily Sharpe / daily max DD):
+
+- 80/20 yearly, no costs: 40.1 / 2.36 / -9.6.
+- Pick cost only: 37.1 / 2.17 / -9.5 (flagship alone 58.1 / 1.37 / -24.4).
+- Plus IWM 0.05% on exposure change: 37.1 / 2.17 / -9.5 (unchanged).
+- Plus IWM 0.05% full close/reopen each month: 36.7 / 2.14 / -9.5.
+- Plus IWM 0.2% full close/reopen (very pessimistic): 35.4 / 2.04 / -9.5; 2023+ 30.6 / 2.06 vs wheel alone 28.4 / 1.88.
+
+Adjusting the IWM short only by the exposure change costs nothing measurable; even the worst case keeps the mix above the wheel alone on Sharpe in both halves. Realistic all-in expectation for the hedged 80/20 yearly: about 37 CAGR, Sharpe 2.15-2.2, DD about -9.5. Adjust the hedge by the delta, do not close and reopen it.
