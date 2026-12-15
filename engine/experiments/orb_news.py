@@ -29,6 +29,16 @@ def bars_1m(tk, day):
     return data._cached(f"bars1m/{tk}/{day}", build)
 
 
+def secs(tk, t0):
+    """1-second bars of the minute starting at t0 (tz-aware), cached."""
+    def build():
+        a = int(t0.timestamp() * 1000)
+        rows = data._polygon(f"/v2/aggs/ticker/{tk}/range/1/second/{a}/{a + 59999}", adjusted="false", limit=50000)
+        df = pd.DataFrame(rows, columns=["t", "o", "h", "l", "c"]).rename(columns={"o": "open", "h": "high", "l": "low", "c": "close"})
+        return df.set_index("t")[["open", "high", "low", "close"]]
+    return data._cached(f"secs/{tk}/{t0:%Y%m%d%H%M}", build)
+
+
 def candidates(start="2018-01-01"):
     def build():
         p = panel(start)
@@ -67,6 +77,16 @@ def trade(row):
     stop = entry - side * dist
     after = rest.loc[t0:]
     hs = after[(after.low <= stop) if side == 1 else (after.high >= stop)]
+    if len(hs) and hs.index[0] == t0:             # entry minute touched both: replay it on 1-second bars
+        sec = secs(row.ticker, t0)
+        go = sec[(sec.high >= lvl) if side == 1 else (sec.low <= lvl)]
+        if len(go):
+            s0 = go.index[0]
+            entry = max(lvl, go.open.iloc[0]) if side == 1 else min(lvl, go.open.iloc[0])
+            stop = entry - side * dist
+            later = sec.loc[s0:]                  # the entry second itself still counts as stopped if it touches
+            if not ((later.low <= stop) if side == 1 else (later.high >= stop)).any():
+                hs = after.iloc[1:][(after.low.iloc[1:] <= stop) if side == 1 else (after.high.iloc[1:] >= stop)]
     exit_ = stop if len(hs) else after.close.iloc[-1]
     if len(hs):
         bar = hs.iloc[0]
@@ -76,13 +96,13 @@ def trade(row):
                 stop_pct=dist / entry, stopped=bool(len(hs)), rvol=o.volume * o.close / row.dvol)
 
 
-def main():
-    c = candidates()
+def main(c=None, top=TOP):
+    c = candidates() if c is None else c
     print(f"{len(c)} candidate ticker-days, {c.date.nunique()} sessions")
     with cf.ThreadPoolExecutor(8) as ex:
         t = pd.DataFrame([x for x in ex.map(trade, c.itertuples()) if x])
     t["net"] = t.ret - 2 * COST - 2 * CPS / t.entry
-    t["w"] = np.minimum(0.01 / t.stop_pct, LEV / TOP)
+    t["w"] = np.minimum(0.01 / t.stop_pct, LEV / top)
     t.to_csv(data.ROOT / "orb_trades.csv", index=False)
     sess = pd.DatetimeIndex(sorted(c.date.unique()))
     r = (t.w * t.net).groupby(t.date).sum().reindex(sess).fillna(0)
