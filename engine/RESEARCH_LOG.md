@@ -3704,3 +3704,36 @@ Verdict: refuted. At equal drawdown the gate gives up 4.5-5.6 CAGR points and ab
 ahead only in OOS 2024+ (+1.5 to +2.3 points at 1.5x), driven by 2025-2026, while it trails badly in 2021-2024. The earlier
 "candidate" result came from a base without the earnings skip. If more return is wanted, plain leverage on the final wheel
 is the better lever (1.25x: 39.06 / 1.79 / -12.95).
+
+## 2026-12-15: crash rules by distance from the all-time high (wheel_lev_ath.py, wheel_synth_crash_rules.py)
+
+User questions: lever only when QQQ is about 30% below its all-time high? Stop selling calls (just hold) in a 30-50% crash?
+
+Real chains, final wheel 2020-03..2026, puts on L x cash while QQQ is X below its high (all / IS <= 2023 / OOS 2024+ for the
+constant rows; "frontier" = constant leverage with the same average, interpolated):
+- constant 1.0x 31.29 / 1.83 / -9.56; 1.3x 40.35 / 1.79 / -13.71; 1.5x 46.96 / 1.77 / -16.05; 2.0x 62.40 / 1.75 / -21.81.
+- 1.5x when >= 10% below (29.3% of days, avg 1.15x): 40.81 / 1.72 / -13.31, about the same as constant 1.3x (40.35 / -13.71).
+- 2.0x when >= 10% below: 50.09 / 1.64 / -17.65, below constant leverage interpolated at that drawdown (about 51).
+- 1.5x when >= 30% below (4.3% of days, all in 2022): 32.46 / 1.83 / -9.65 vs 31.29 / -9.56; 2.0x: 33.57 / 1.80 / -9.76.
+  A 1-2 point gain from a single episode (the 2022 low); OOS 2024+ unchanged (29.68 vs 29.62).
+
+Synthetic 1999+ wheel (Black-Scholes at VXN x 1.422, calls on down days, no skew), cagr / sharpe / max dd for
+1999-2026 | dot-com 2000-03..2006 | GFC 2007-10..2012 | 2020-03..2026. QQQ was >= 30% below its 2000 high on 49% of days
+since 2000 (it stayed under it until about 2015), so an all-time-high rule is on for most of 2001-2015.
+- wheel: 30.66 / 2.21 / -35.61 | 39.72 / 1.87 / -35.67 | 37.21 / 2.63 / -18.35 | 31.36 / 2.67 / -10.53
+- no calls when 30% down: 12.55 / 0.73 / -71.96 | -8.87 / -0.18 / -71.99 | 5.76 / 0.35 / -50.85 | 33.24 / 2.44 / -10.53
+- no calls when 40% down: 12.55 / 0.71 / -74.08 | -9.00 / -0.16 / -74.11 | 7.64 / 0.42 / -50.85 | 31.36 / 2.67 / -10.53
+- no calls when 50% down: 14.62 / 0.78 / -69.51 | -5.89 / -0.04 / -69.54 | 13.57 / 0.64 / -50.85 | 31.36 / 2.67 / -10.53
+- no calls + buy shares when flat, 50% down: 15.22 / 0.81 / -69.51 | -5.89 / -0.04 / -69.54 | 14.12 / 0.66 / -53.40 | 31.36 / 2.67 / -10.53
+- buy and hold QQQ: 10.22 / 0.50 / -82.96 | -13.15 / -0.22 / -82.96 | 4.14 / 0.29 / -53.40 | 18.05 / 0.79 / -35.12
+- puts x1.5 when 30% down: 40.67 / 2.15 / -44.22 | 64.47 / 2.06 / -44.27 | 59.61 / 2.57 / -27.18 | 32.08 / 2.70 / -10.53
+- puts x2.0 when 30% down: 51.27 / 2.06 / -52.08 | 93.04 / 2.14 / -52.12 | 85.20 / 2.50 / -35.76 | 32.79 / 2.73 / -10.53
+- puts x1.5 when 10% down: 41.92 / 2.09 / -46.26; x2.0: 53.93 / 1.99 / -55.68
+- puts x1.2 always: 37.11 / 2.17 / -42.04; x1.3: 40.44 / 2.15 / -45.07; x1.5: 47.29 / 2.12 / -50.78
+
+Verdict: stopping calls in a crash is the worst idea tested here. The weekly call premium is what carries the wheel through a
+long bear market; holding the shares without calls turns the dot-com era from +39.7% to -6..-9% a year and doubles the max
+drawdown to about -70%. Levering only after a fall is about the same as constant leverage at the same drawdown
+(1.5x at 30% down 40.67 / -44.22 vs constant 1.3x 40.44 / -45.07; 2.0x at 30% down is about 2.5 points ahead of the
+constant line, a small edge on one synthetic history). On real 2020+ data the 30% rule fired only in 2022. Not adopted;
+the earlier verdict stands: leverage is a constant risk dial, keep selling calls through crashes.
