@@ -2292,7 +2292,8 @@ def build():
                                                     "delisted": False, "mae": None, "conviction": False})
             if wsum <= 0:
                 continue
-            _pull = spy200 == "pullback" and bool(bull_200.get(date, True)) and not bool(bull_50.get(date, True))
+            _pull = (spy200 in ("pullback", "pullback_cash", "pullback_half") and bool(bull_200.get(date, True))
+                     and not bool(bull_50.get(date, True)))
             if tr is not None and spy200 == "pullback":
                 tr["exposure"] = 0.5 if _pull else 1.0
             if ndate is None:              # LIVE pick month: picks recorded in tr, no forward return -> emit & stop
@@ -2302,10 +2303,12 @@ def build():
             _mret = rr / wsum
             if _pull:                      # pullback in an uptrend -> half (below 200d = rebound months, stay full)
                 _mret *= 0.5
+            if spy200 == "sma50_cash" and not bool(bull_50.get(date, True)):   # any SPY < 50d -> cash
+                _mret = 0.0
             if not bool(bull_200.get(date, True)):       # SPY below 200d MA -> risk-off overlays
-                if spy200 == "cash":
+                if spy200 in ("cash", "pullback_cash"):
                     _mret = 0.0                          # sit in cash this month
-                elif spy200 == "half":
+                elif spy200 in ("half", "pullback_half"):
                     _mret *= 0.5                         # de-risk to half exposure
                 if hedge is not None:                    # short `hedge` fraction of QQQ (long value / short growth)
                     _qr = qqq_close_m.iloc[i + _step] / qqq_close_m.iloc[i] - 1
