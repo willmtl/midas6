@@ -4490,3 +4490,33 @@ top decile, weekly, at 15.6% CAGR / Sharpe 0.57, and it lagged the universe IS. 
 12-1 momentum decile spread, weekly: 22.8% / Sharpe 0.69, but only -1.7% / 0.11 IS, so you could not have picked it. Sharpe
 stays under 0.7 everywhere.
 Behind QQQ, and far behind the wheel (31% / 1.83). Refuted as a strategy. Momentum and reversal exist, but they are small.
+
+## 2026-12-15 — Reddit 0DTE SPY credit spreads, iron condors and the long-option scalp (`experiments/zerodte.py --every 5`)
+SPY same-day expiries from 2021 (Mon/Wed/Fri before 2022-11-14), every 5th session, 5-minute NBBO. Short strike at
+|delta| 0.05 / 0.10 / 0.20, $1 wide, entered 10:00 / 12:00 / 15:00. Exits: hold to the close, take profit at 25% / 50%,
+stop at 2x credit, both, and the r/options "breakeven IC". Sold at the bid and bought at the ask, with 'mid' as the
+cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS 2024+.
+- 10:00 entries lose: condor hold -1.8 / -3.0 / -5.6% per trade, puts -2.0 / -2.9% at 0.10 / 0.20. At mid they are
+  about flat, so the bid/ask spread is the whole loss.
+- Take-profit makes things worse (r/thetagang's "take 50%": 10:00 condor 0.10 -4.5%). Stop at 2x and the breakeven IC
+  lose heavily (-2 to -4% per trade, t down to -22): stops sell the noise.
+- Long ATM 0DTE scalp at 10:00 (+20% / -50% / 30 min, r/options 1n8dxub): calls -8.0% per trade (t -3.7), puts -0.2%.
+  Refuted.
+- 15:00 entries are the only positive group. Put 0.05: +1.21% per trade, t 9.7, 99% win, worst -9%, but only 93 trades,
+  because many days had no fillable strike. IS +1.33% / OOS +1.12%. Put 0.20: +2.23% (t 1.4) hold, +2.01% (t 2.4) with
+  a 2x stop. Condor 0.20: +3.7% (t 1.4). These are last-hour short-gamma trades, and a fat-tail loss may simply not
+  have shown up in 93-253 samples. This is the same short-put premium the wheel already earns. LEAD only; rerun on
+  every day before any use.
+**Every-day rerun (`--every 1`, 1,250-1,300 trades per variant, rows in engine/.cache/zerodte_SPY.parquet):**
+- 10:00 still loses (condor 0.10 -0.9% per trade). The long ATM scalp: calls -3.2% (t -3.2), puts -2.4%. Refuted.
+- 15:00 0.05-delta put: +0.4%, no longer special; the every-5th-day sample was luck.
+- **15:00 entry, 0.20-delta, held to the close.** Call spread +2.86% per trade (t 4.1), put spread +2.2% (t 2.6). Iron
+  condor +5.06% (t 4.8), with a positive mean every year 2021-2026 (1.1 / 4.5 / 4.8 / 4.7 / 4.8 / 8.5%). These use
+  bid/ask fills. 6.8% of trades are full losses, so the tail is sampled, 2022 included. Correlation to QQQ +0.05.
+- Sized as a book risking f of equity a day, before commission: f 2% 23.2% CAGR / DD -13.4%; f 5% 64% / -31%.
+- The catch is commission. On $1-wide SPY spreads with a ~$0.17 credit, 4 legs at $0.25 a leg cut the trade to +3.9%
+  (f 2%: 17.0% CAGR), and at $0.65 a leg to +1.9% (t 1.8, 7.9% CAGR). On SPX 10-wide spreads, commission per dollar
+  of risk is about 10x smaller, but SPX data is not tested here.
+- Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
+**LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
+Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).

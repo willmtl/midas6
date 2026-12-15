@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reddit strategies: what failed, what survived</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;color:#1d1d1f;background:#fbfbfd}
+h1{margin-bottom:.2em}h2{margin-top:2em;border-bottom:2px solid #ddd;padding-bottom:.2em}
+table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0f0f5}
+.fail{color:#b00020;font-weight:600}.lead{color:#a86400;font-weight:600}.ok{color:#0a7a2f;font-weight:600}
+.box{background:#fff;border:1px solid #ddd;border-radius:8px;padding:1em 1.2em;margin:1em 0}
+.big{font-size:28px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1em}
+.muted{color:#666;font-size:13px}
+</style></head><body>
+<h1>Reddit strategies: what failed, what survived</h1>
+<p class="muted">2026-12-15. Ideas were collected from r/options, r/thetagang, r/Daytrading, r/algotrading, r/LETFs,
+r/wallstreetbets, r/stocks, r/investing and r/FuturesTrading. Because reddit.com blocks this machine, posts were pulled
+through pullpush.io. Data: Polygon daily bars from 2016-12, Polygon 5-minute bars, and ThetaData option NBBO and open
+interest. Every test includes costs. Each result is judged against the live final QQQ wheel:
+<b>31.31% CAGR, Sharpe 1.83, max drawdown -9.56%</b>. Code is in <code>engine/experiments/</code>; full numbers are in
+<code>engine/RESEARCH_LOG.md</code>.</p>
+
+<div class="grid">
+<div class="box"><div class="big">~12,900</div>strategy variants tested</div>
+<div class="box"><div class="big">0</div>beat the wheel</div>
+<div class="box"><div class="big">4</div>leads (1 strong, none adopted)</div>
+<div class="box"><div class="big">+0.19</div>IS-vs-OOS rank correlation of the 12,375 timing rules</div>
+</div>
+
+<h2>Bottom line</h2>
+<div class="box">
+<p><span class="fail">No Reddit strategy beats the QQQ wheel.</span> None gets close on CAGR at a comparable
+drawdown. Most fail one of three ways:</p>
+<ol>
+<li><b>Costs.</b> Some setups have a real gross edge, such as the QQQ opening-range breakout (cost-free Sharpe 0.63),
+but 1 bp a side wipes it out.</li>
+<li><b>Data mining.</b> Across 12,375 rule × ticker combinations, the top 20, 100 or 500 picked on 2017–2021 do no
+better from 2022 on than random picks (-0.20 vs -0.18 excess Sharpe). The rules people post as winners are the lucky
+tail of a large search.</li>
+<li><b>Beta in disguise.</b> Leveraged ETF rules, crowd-following ETFs and put selling earn what the market or the
+wheel already pays, with bigger drawdowns.</li>
+</ol>
+</div>
+
+<h2>Successes and leads (nothing adopted)</h2>
+<table>
+<tr><th>Idea</th><th>Result</th><th>Why it isn't a trade</th></tr>
+<tr><td class="lead"><b>Last-hour 0DTE SPY iron condor: 0.20 delta, $1 wide, sold at 15:00, held to the close</b></td>
+<td>1,258 trades 2021–2026 at bid/ask: +5.1% per trade on risk (t 4.8), positive every year, correlation to QQQ +0.05.
+Risking 2% of equity a day: 23% CAGR, DD -13% before commission. The call side alone +2.9% (t 4.1), the put side +2.2%.</td>
+<td>Commission on $1-wide SPY spreads: at $0.65 a leg it falls to +1.9% (t 1.8). Needs an SPX/XSP retest with real
+commissions and a sleeve test next to the wheel. The strongest Reddit result so far.</td></tr>
+<tr><td class="lead">Equal-weight dip-buying baskets (IBS &lt; 0.2, Williams %R(2))</td>
+<td>Stock basket, OOS 2022+: Sharpe 0.91, 8% CAGR, DD -9%, vs buy-hold Sharpe 0.74 / 14.2% / -32%. ETF basket:
+Williams %R Sharpe 0.90 vs 0.49.</td>
+<td>Better risk-adjusted, but only 2–8% CAGR, and the wheel already does 31% at -9.6%.</td></tr>
+<tr><td class="lead">QQQ 5-minute opening-range breakout</td>
+<td>Gross Sharpe 0.63 with zero correlation to QQQ. At 0.25 bp a side: 10.7% CAGR, DD -42%.</td>
+<td>At a realistic 1 bp a side: -2.7% CAGR.</td></tr>
+<tr><td class="lead">Stock momentum 12-1 (top decile / decile spread, weekly)</td>
+<td>OOS 15.6% CAGR, Sharpe 0.57 long-only; the spread 22.8% / 0.69.</td>
+<td>Lagged the universe in 2017–2021, so a forward test would not have picked it. Sharpe under 0.7.</td></tr>
+<tr><td class="ok">SMA200 timing on TQQQ / QLD (r/LETFs)</td>
+<td>TQQQ 31.5% CAGR, Sharpe 0.79, DD -54.9%; QLD 24.7% / 0.81 / -40.3%. Both beat holding the LETF on drawdown.</td>
+<td>Matches the wheel's CAGR only with 5.7× its drawdown.</td></tr>
+</table>
+
+<h2>Failures</h2>
+<table>
+<tr><th>Strategy (source)</th><th>Test</th><th>Result</th></tr>
+<tr><td>Call / put walls (r/Daytrading 1domoxh, your link)</td>
+<td>SPY / QQQ / IWM 2020–2026, strike with the most OI ≤ 30 DTE, against a placebo level the same distance away</td>
+<td class="fail">Walls "hold" 41–58% of the time vs a 45–55% placebo. Range containment equals the placebo. A wall
+shift points the wrong way: flat when the walls shift down gives QQQ 5.7% vs 17.1% CAGR.</td></tr>
+<tr><td>Trading inside the spread (r/options 1yl4ywx, your link)</td>
+<td>Needs queue position and fills</td>
+<td class="fail">Untestable with quote-only data. A backtest that assumes mid fills would be fiction.</td></tr>
+<tr><td>0DTE credit spreads / iron condors / ATM scalp (r/thetagang, r/options)</td>
+<td>SPY, entry 10:00 / 12:00 / 15:00, delta 0.05–0.20, hold / TP 25–50% / 2× stop / breakeven IC, bid/ask fills</td>
+<td id="zerodte" class="fail">10:00 entries lose (condor -0.9% per trade). Take-profit and 2× stops destroy the edge. ATM call scalp -3.2% per trade (t -3.2). The one exception is the 15:00 entry: see Successes.</td></tr>
+<tr><td>12,375-rule mass test (RSI, MACD, Bollinger, Supertrend, ADX, Stochastic, Donchian, SMA/EMA crosses, IBS,
+Williams %R…; long and long/short)</td>
+<td>90 configs × 99 tickers (40 ETFs incl. futures proxies: bonds, gold, oil, FX, VIX; 60 stocks); IS 2017–21 / OOS 2022+</td>
+<td class="fail">18% beat buy-hold Sharpe IS, 36% OOS. IS-vs-OOS rank correlation +0.19. Top IS picks do no better
+than random OOS. Long/short trend versions are the worst.</td></tr>
+<tr><td>Futures-style trend (bond / commodity / FX / VIX ETFs)</td><td>Inside the mass test, plus earlier TSMOM / Donchian work</td>
+<td class="fail">Nothing beats buy-hold or 60/40 on excess Sharpe. Polygon has no futures data and only 2 years of
+crypto, so BTC trend is untested.</td></tr>
+<tr><td>Pairs trading (r/algotrading), 18 classic pairs</td><td>60-day z of log ratio, 2/0.5, 1.5/0, 2.5/0.5</td>
+<td class="fail">Book OOS Sharpe -0.19 to 0.39 at about 0.5% CAGR. KO/PEP OOS Sharpe -0.6 to -1.0.</td></tr>
+<tr><td>Stock-picking factors (r/stocks, r/investing), 156 books</td>
+<td>Top 500 by dollar volume each year, delisted included; momentum, reversal, 52w high, low/high vol, lottery,
+RSI, IBS, volume surge</td>
+<td class="fail">Only 35% have a positive OOS excess. The best IS books fade (1-week reversal 22.6% → 5.5% CAGR).</td></tr>
+<tr><td>Intraday setups (r/Daytrading, r/FuturesTrading on NQ/ES via QQQ/SPY)</td>
+<td>Gap fade / gap and go, first-30 continuation, last-30 momentum, lunch fade, power hour, prior-day high/low break</td>
+<td class="fail">Nothing has a positive mean in both halves with |t| &gt; 1.5. Last-30 momentum is significantly
+negative from 2021, and that is mostly the cost.</td></tr>
+<tr><td>IBS mean reversion, the "70% win rate" post (r/Daytrading)</td><td>SPY / QQQ / IWM / DIA from 2010</td>
+<td class="fail">Sharpe at or below buy-hold at the same exposure, and it flips between halves.</td></tr>
+<tr><td>EMA200 break swing</td><td>60 large caps</td><td class="fail">-0.36% excess at 10 days (t -1.8).</td></tr>
+<tr><td>Hold the #1 market cap (r/wallstreetbets)</td><td>8 mega caps, 2021+</td>
+<td class="fail">2.7–5.4% CAGR vs QQQ 12.8%.</td></tr>
+<tr><td>HFEA 55/45 UPRO/TMF, 9Sig, Vote-K=2 (r/LETFs)</td><td>2017–2026</td>
+<td class="fail">HFEA 7.8% CAGR, DD -71%; 9Sig 28.3%, DD -66%; Vote-K=2 20.7%, DD -58.5%.</td></tr>
+<tr><td>Crowd ETFs: NANC / KRUZ (Congress), BUZZ (social), GURU (13F), FFTY (IBD 50), SPMO, MTUM, AVUV, SCHD, ARKK</td>
+<td>Total return over each ETF's life</td>
+<td class="fail">Best is NANC at 16.7% / 0.98. None beats QQQ (19.0% / 0.87). BUZZ 3.0%, FFTY 2.4%.</td></tr>
+<tr><td>Earlier rounds in this project (also Reddit staples)</td>
+<td>Single-stock wheels, earnings straddles, PEAD, GEX, IV skew, RSI divergence, seasonality, sector rotation,
+pivots, Heikin-Ashi, margin timing</td><td class="fail">All refuted. See memory and RESEARCH_LOG.</td></tr>
+</table>
+
+<h2>Reviewed, not coded</h2>
+<ul>
+<li>"NY takes London's high": a statistic, not a trade.</li>
+<li>"VRT levels": too vague to code.</li>
+<li>18M-spread SPY put-spread study: the same premium the wheel already collects.</li>
+<li>1DTE SPX iron condor with a small take-profit: covered by the 0DTE grid.</li>
+</ul>
+
+<h2>What to do</h2>
+<div class="box">Keep the live wheel as it is. Reddit's ideas either are the wheel already (put selling), lose to costs,
+or come from data mining. The one serious lead is the last-hour 0DTE iron condor: next, retest it on SPX/XSP with real commissions, then as a small sleeve next to the wheel. The other open item is the equal-weight dip-buying basket, which could go on a watch list as a
+low-drawdown sleeve for idle cash. Testing it against the wheel's idle cash is a separate project.</div>
+</body></html>
