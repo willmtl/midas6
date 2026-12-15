@@ -4610,3 +4610,26 @@ Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
   Books net of 2 bp a round trip: QQQ overnight only below VWAP 8.9% CAGR / Sharpe 0.92 / DD -15.6% in 42% of nights,
   vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
   Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
+
+## 2026-12-15: earnings-announcement premium on all liquid US stocks, refuted
+`engine/experiments/earn_premium.py`. Frazzini-Lamont: stocks earn more around scheduled earnings. Universe: 5,812
+Polygon grouped tickers whose median dollar volume reached $20M (delisted included), 4,418 with EODHD report dates,
+$5+ and $20M+ at entry. Buy at the close 2 sessions before the reaction day (report day if before the open, else the
+next session), sell at the reaction-day close, 10 bps per side, equal weight. 58,314 trades: gross +0.03% per trade
+(median +0.05%, win 50%), i.e. no premium beyond normal drift; the book is about 49 names always invested with half
+turning over daily, so costs make it CAGR -42% (2017-2021) and -26% (2022+). Refuted.
+
+## 2026-12-15: ORB on "stocks in play" with the paper's own selection (Zarattini, Barbon & Aziz 2024), refuted
+`engine/experiments/orb_rvol.py` (reuses `orb_news.trade`). Each session: prior close > $5, 14-day average volume >= 1M
+shares, ATR(14) > $0.50, opening 5-minute volume >= 100% of its 14-day average (from one Polygon 5-minute call per
+ticker-year, 31,781 ticker-years, delisted included), top 20 by that ratio. 5-min opening range, stop entry, stop 10%
+ATR, exit at the close, 1% risk, at most 4x / 20 per name, 2018+. Execution on 1-minute bars; a minute that touches
+both the entry and the stop is replayed on Polygon 1-second bars (a second touching both still counts as stopped).
+- 36,477 trades: gross +0.067%/trade, win 13%, 86% stopped; net of 5 bps/side + $0.005/share -0.073%: CAGR -50%
+  (2018-2021) and -45% (2022+).
+- Fill resolution matters most: on 1-minute bars with "touching both = stopped" gross is -0.12%; letting the entry
+  minute never stop out gives +0.14% (the optimistic bound); seconds land at +0.067%.
+- Paper-style costs ($0.0035/share commission only, zero slippage on stop orders): +0.039%/trade, CAGR +27% / Sharpe
+  0.95 / DD -49% (2018-2021) and +35% / 1.10 / -39% (2022+). With 1 bp slippage per side: +8% / +15%; with 2 bp: about
+  zero. The paper's Sharpe ~2.8 does not reproduce; nowhere near 100% CAGR, and the edge is smaller than realistic
+  breakout slippage.
