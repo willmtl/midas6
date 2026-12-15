@@ -3596,3 +3596,23 @@ the 1st-3rd in 63 sessions; "trend" = only if the stock < SMA200 or SPY < SMA200
 Both worse on every line, DD included: the flagship's picks that just faded from overbought are its winners
 (momentum + cheap P/B), not the stock-wide average. Knob reverted, not kept. The RSI 70 cross-count study ends here:
 4th/5th+ tilt +0.6-0.7pp/trade since 2020, no stand-alone trade, no flagship veto.
+
+## 2026-12-15: 10 put-gate conditions on the final QQQ wheel, refuted
+`engine/experiments/wheel_gates10.py`. New puts only when the condition holds vs only when it does not; read at the close, warm-up days keep puts. [all | IS <=2023 | OOS 2024+] CAGR / Sharpe / max DD.
+
+| gate | yes side | NOT side |
+|---|---|---|
+| final (no gate) | 31.29 / 1.83 / -9.56 \| 33.20 / 1.91 / -9.11 \| 29.62 / 1.76 / -9.56 | |
+| MACD hist > 0 (50% of days) | 13.41 / 1.22 / -12.84 | 21.56 / 1.66 / -9.41 |
+| close > upper BB(20,2) (5%) | 3.53 / 2.11 / -3.72 | 31.37 / 1.84 / -9.13 (IS 33.06 / 1.90, OOS 29.99 / 1.81) |
+| close < lower BB (5%) | 10.98 / 1.05 / -9.73 | 30.26 / 1.75 / -10.58 |
+| VXN > 1y median (42%) | 21.43 / 1.44 / -9.91 | 18.39 / 1.54 / -8.64 |
+| VIX > VIX3M (7%) | 15.09 / 1.29 / -8.64 | 19.19 / 1.50 / -11.62 |
+| put IV rank > 0.5 (43%) | 23.45 / 1.50 / -10.38 | 18.16 / 1.45 / -9.27 |
+| weekly HA green (64%) | 9.16 / 0.91 / -16.50 | 23.39 / 1.60 / -8.54 |
+| close > floor pivot (56%) | 20.11 / 1.30 / -14.98 | 24.61 / 1.37 / -17.43 |
+| Chaikin A/D > EMA20 (70%) | 15.44 / 1.21 / -13.30 | 18.28 / 1.25 / -17.43 |
+| QQQ 60d beta to SPY > 1y median (57%) | 15.99 / 1.56 / -9.64 | 18.01 / 1.34 / -10.86 |
+| asym beta 120d > 1y median (48%) | 19.67 / 1.40 / -10.66 | 17.99 / 1.21 / -13.14 |
+
+No gate beats selling puts every day: fewer puts lose more premium than the gate saves. The only tie is skipping the 5% of days above the upper band (Sharpe 1.84 vs 1.83, IS slightly worse): noise. VXN / IV rank high side wins OOS but loses IS. Weekly HA red was already tested with 1.5x leverage (memory: wheel weekly HA put gate). Do not re-propose these gates.
