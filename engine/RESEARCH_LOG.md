@@ -6075,3 +6075,9 @@ note next to the net-liquidity lever.
 factor_etf_rotation.py: MTUM/VLUE/QUAL/USMV/SIZE/IWM/SPY, month-end top-1/top-2 by 3/6/12-month return, 2016+. Best top 1 by
 12m 12.7% / 0.70 / -34.1 (<=2021 11.3 / 0.61, 2022+ 14.2 / 0.80) vs SPY 12.0 / 0.71, QQQ 18.2 / 0.84, equal weight 10.2 / 0.63;
 other lookbacks at or below SPY. No edge over SPY and far below the wheel (Sharpe 1.83). Refuted.
+
+## Overnight returns / daytime reversals (Akbas-Boehmer-Jiang-Koch 2022 JFE), 2026-12-15
+xs_daytime_reversal.py: monthly frequency of positive-overnight-then-negative-day (NR) minus the reverse (PR), top 500 by dollar
+volume, quintiles of next-month return 2017+. NR - PR: +0.58 +0.64 +0.66 +0.80 +0.60, Q5-Q1 +0.02% t +0.1 (<=2021 +0.39% t +1.1,
+2022+ -0.35% t -0.7); NR alone and the 12-month average of NR - PR also |t| <= 1.5 with signs flipping between halves. The
+paper's 1993-2017 effect is not there in large caps 2017+. Refuted.
