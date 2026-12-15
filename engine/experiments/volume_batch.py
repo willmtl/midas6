@@ -14,9 +14,15 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - amihud: 21-day mean |return| / dollar volume (illiquidity premium).
    - lowturn_mom: 12-1 momentum among the half with falling volume (21d / 252d), Lee & Swaminathan 2000.
    - dryup: Minervini VCP: close > SMA50 > SMA200, within 10% of the 52w high, 10d volume < 60% of the 50d average.
+   - rev5 split by 5d volume growth vs the cross-sectional median (Cooper 1999; Conrad, Hameed & Niden 1994);
+     VB_ONLY=rev5 runs only those factors.
+   - FINRA daily short volume ratio (svr5, svr5_abn) and a DIX proxy for SPY/QQQ timing; VB_ONLY=svr VB_IS_START=2018-09.
+   - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
+import os
 import warnings
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
@@ -107,7 +113,7 @@ for y in range(2017, 2027):
         b = b[b.index < f'{y + 1}-01-01']
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
-        for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
+        for k, s in (('c', b.adj_close), ('o', b.adj_open), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
         cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
@@ -129,6 +135,46 @@ F = {
     'lowturn_mom': mom.where(v.rolling(21).mean() / v.rolling(252).mean() < (v.rolling(21).mean() / v.rolling(252).mean()).median(axis=1).values[:, None]),
     'mom12-1 (ref)': mom,
 }
+# Cooper (1999), Conrad, Hameed & Niden (1994): weekly reversal is stronger on low volume growth, weak/continuation on high
+ret5 = c / c.shift(5) - 1
+vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
+vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
+F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
+# Lou, Polk & Skouras 2019 "A tug of war": overnight returns persist (overnight momentum), intraday returns reverse
+o = P['o'].reindex(c.index)
+ovn, intra = np.log(o / c.shift()), np.log(c / o)
+F |= {'tow_ovn21': ovn.rolling(21).sum(), 'tow_ovn252': ovn.rolling(252).sum(), 'tow_intra21_rev': -intra.rolling(21).sum(),
+      'tow_ovn_minus_intra21': ovn.rolling(21).sum() - intra.rolling(21).sum()}
+# FINRA Reg SHO daily short volume (off-exchange TRF prints, 2018-08+, files in engine/.cache/finra): Boehmer, Jones &
+# Zhang / Wang, Yan & Zheng 2020 (high short share -> lower returns) vs SqueezeMetrics DIX (high short share = MM selling
+# into buyers -> bullish). Ratio = short / total off-exchange volume, 5d sums; abnormal = minus its 60d mean.
+def finra():
+    fs = sorted(Path('/app/engine/.cache/finra').glob('CNMSshvol*.txt'))
+    with ThreadPoolExecutor(8) as ex:
+        t = pd.concat(ex.map(lambda f: pd.read_csv(f, sep='|', usecols=[0, 1, 2, 4], dtype={'Date': str}).dropna(), fs))
+    t = t[t.Symbol.isin(set(c.columns) | {'SPY', 'QQQ'})]
+    return t.assign(Date=pd.to_datetime(t.Date, format='%Y%m%d'))
+
+
+SV = data._cached('finra_shvol_202612', finra)
+sh = SV.pivot_table('ShortVolume', 'Date', 'Symbol').reindex(c.index)
+tot = SV.pivot_table('TotalVolume', 'Date', 'Symbol').reindex(c.index)
+svr = sh.rolling(5).sum() / tot.rolling(5).sum()
+F |= {'svr5': svr.reindex(columns=c.columns), 'svr5_abn': (svr - svr.rolling(60).mean()).reindex(columns=c.columns)}
+dix = sh.reindex(columns=c.columns).where(live).sum(axis=1) / tot.reindex(columns=c.columns).where(live).sum(axis=1)
+for name, sig in (('DIX proxy (top 500, 1d)', dix), ('DIX proxy 5d mean', dix.rolling(5).mean()),
+                  ('QQQ own ratio 5d', svr['QQQ']), ('SPY own ratio 5d', svr['SPY'])):
+    sig = sig['2018-09':].dropna()
+    qs = pd.qcut(sig, 5, labels=False)
+    for tk in ('SPY', 'QQQ'):
+        px = data.bars(tk, '2018-01-01').adj_close
+        out = []
+        for h in (5, 20, 60):
+            f = (px.shift(-h) / px - 1).reindex(sig.index)
+            out.append(f"{h}d " + ' '.join(f"Q{q + 1} {f[qs == q][::h].mean() * 100:+.2f}" for q in range(5)))
+        print(f"{name:26s} -> {tk}: " + ' | '.join(out))
+if os.environ.get('VB_ONLY'):
+    F = {k: f for k, f in F.items() if k.startswith(tuple(os.environ['VB_ONLY'].split(',')))}
 hi52 = c.rolling(252).max()
 EV = {
     'dryup': (c > c.rolling(50).mean()) & (c.rolling(50).mean() > c.rolling(200).mean()) & (c >= .9 * hi52)
@@ -163,13 +209,13 @@ for name, m in EV.items():
 out = []
 for row in rows:
     x = row.pop('x')
-    for per, sl in (('IS', slice('2017', '2021')), ('OOS', slice('2022', None))):
+    for per, sl in (('IS', slice(os.environ.get('VB_IS_START', '2017'), '2021')), ('OOS', slice('2022', None))):
         xs = x[sl]
         ex = xs if row['leg'] == 'spread' else xs - ew[sl]
         row |= {f'{per}_shp': shp(xs), f'{per}_cagr': cagr(xs), f'{per}_xs': shp(ex)}
     out.append(row)
 df = pd.DataFrame(out)
-e = ew['2017':]
+e = ew[os.environ.get('VB_IS_START', '2017'):]
 print(f"EW universe: IS Shp {shp(e[:'2021']):.2f} CAGR {cagr(e[:'2021']) * 100:.1f}% | OOS Shp {shp(e['2022':]):.2f} CAGR {cagr(e['2022':]) * 100:.1f}%")
 pd.set_option('display.width', 220)
 print(df.round(3).to_string(index=False))
