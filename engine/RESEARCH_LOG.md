@@ -6190,3 +6190,14 @@ Pick cost fixed at the estimated 0.38% per traded dollar, plus a cost on the IWM
 - Plus IWM 0.2% full close/reopen (very pessimistic): 35.4 / 2.04 / -9.5; 2023+ 30.6 / 2.06 vs wheel alone 28.4 / 1.88.
 
 Adjusting the IWM short only by the exposure change costs nothing measurable; even the worst case keeps the mix above the wheel alone on Sharpe in both halves. Realistic all-in expectation for the hedged 80/20 yearly: about 37 CAGR, Sharpe 2.15-2.2, DD about -9.5. Adjust the hedge by the delta, do not close and reopen it.
+
+## 2026-12-15 IWM borrow fee sweep (wheel_flag_borrow.py)
+
+With pick cost 0.38% and IWM delta re-hedge 0.05%, the IWM borrow fee was swept from the assumed 0.5%/yr up to 5%/yr (2020-03+ | 2023+, CAGR / daily Sharpe / daily max DD) for the hedged 80/20 yearly mix:
+
+- 0.5%: 37.1 / 2.17 / -9.5 | 31.9 / 2.12
+- 1%: 37.0 / 2.17 / -9.5 | 31.7 / 2.11
+- 2%: 36.7 / 2.15 / -9.5 | 31.5 / 2.10
+- 5%: 35.9 / 2.11 / -9.5 | 30.7 / 2.06
+
+Wheel alone: 31.3 / 1.84 | 28.4 / 1.88. Even at a 5% borrow fee (IWM is normally general collateral, well under 1%) the mix stays clearly ahead on Sharpe. Borrow cost is not a risk to the plan. The wheel's option fill sensitivity was checked earlier (knob edges: fill insensitive), so the cost picture is complete.
