@@ -5667,3 +5667,13 @@ The flagship does better in stress months, not worse. Mean monthly return when t
 - Half exposure unless stressed (the mirror): 43.8-56.1 CAGR, Sharpe 1.66-1.80, DD -9.6..-14.3
 
 Neither direction beats the official book on Sharpe. Stress months carry higher returns but also higher volatility, so the flagship is fine left alone through credit cycles. This adds to the list of refuted macro gates on the flagship (equity curve, crash breaker, vol target).
+
+## Flagship by calendar month (2026-12-15) — no seasonality
+
+`flagship_month_of_year.py` averages the official monthly return (exposure × basket_ret), and its excess over SPY, by the calendar month held. There are 9-11 months per calendar month; the overall mean is +5.07% raw and +3.88% excess.
+
+- Every calendar month has a positive mean excess, from +1.93% (November) to +5.64% (April), with t between 1.0 and 2.2.
+- Every month is positive in both halves (2016-2020 / 2021+); the lowest half-mean is +0.87% (June 2021+).
+- January (+3.09%) and December (+4.42%) are ordinary: there is no small-cap January effect or tax-loss rebound beyond the average.
+
+No month is weak enough to skip or strong enough to overweight, so the flagship runs all year.
