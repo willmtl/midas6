@@ -5883,3 +5883,19 @@ Sources: Reinganum 1983 (JFE); Grinblatt & Moskowitz 2004 (JFE). Script: engine/
 | year end to Jan 31 | +0.48% (t 0.1) | +0.69% (t 0.3) |
 
 The signs point the way the theory says, but individual years swing by ±5%. In large caps there is no tradable rebound. Refuted.
+
+## Monetary regime, "don't fight the Fed" (2026-12-15)
+
+Source: Jensen, Mercer & Johnson 1996 (JFE). Script: engine/experiments/fed_regime.py. The regime is the 6-month change in FEDFUNDS, with ±0.25 pt marking easing or tightening. Next-month Nasdaq return, mean % [1971-99 | 2000-16 | 2017+ | all]:
+
+| regime | 1971-99 | 2000-16 | 2017+ | all |
+|---|---|---|---|---|
+| easing | +2.10 | -1.76 | +2.28 | +1.29 |
+| tightening | +0.71 | -0.14 | +1.43 | +0.70 |
+
+Book Sharpe for the full sample:
+- Buy-and-hold: 0.58.
+- Out when tightening: 0.56.
+- Only when easing: 0.38.
+
+The Fed cuts during crises (2001, 2008), so easing months lost in 2000-16. Refuted.
