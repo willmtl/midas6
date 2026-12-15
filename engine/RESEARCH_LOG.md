@@ -6251,3 +6251,13 @@ Daily simulation of the same-exposure drift rule, but with the 2020-03-31 month 
 - 80/20 yearly: 39.1 / 2.23 / -9.5 | 49.9 / 2.38 | 31.9 / 2.12 (target 37.3 / 2.19 | 45.3 / 2.28 | 32.0 / 2.13).
 
 The daily simulation confirms the monthly attribution: HL 2020-03 is the whole penalty. Without that month, drift is ahead of target by 7 CAGR on the flagship, all in 2020-2022 (letting winners such as RXRX and ENVX run), and equal from 2023. Removing one month after the fact is selection, so this is not a reason to switch to drift: with HL drift loses 11 CAGR, without it wins 7, and from 2023 the two are equal. Target vs drift is a coin flip driven by a few months; keep target rebalancing (simpler, matches the official flagship).
+
+## 2026-12-15 Per-pick weight cap on the flagship (wheel_flag_cap50.py, wheel_flag_cap33.py)
+
+The HL 2020-03 month showed how concentrated the flagship can be. Picks per month (months: count): 1: 3, 2: 16, 3: 18, 4: 11, 5: 21, 6: 11, 7: 22, 8: 13, 9: 7. Test: cap each pick's weight at 0.50 or 0.33 of the sleeve, excess to cash. Frame = the target-weight placebo (pick cost 0.38% on entries/exits, IWM delta re-hedge 0.05%, borrow 0.5%). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- No cap: flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 yearly 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
+- Cap 0.50: flagship 54.1 / 1.34 / -24.4 | 73.0 / 1.51 | 42.1 / 1.20; 80/20 36.3 / 2.17 / -9.5 | 43.1 / 2.24 | 31.7 / 2.12.
+- Cap 0.33: flagship 52.7 / 1.32 / -24.4 | 70.5 / 1.47 | 41.2 / 1.20; 80/20 35.9 / 2.17 / -9.5 | 42.5 / 2.23 | 31.5 / 2.12.
+
+Capping concentration lowers CAGR and Sharpe with no drawdown gain (max DD unchanged at -24.4), in both halves. The few-pick months are not where the flagship's risk lives. Keep uncapped weights. Inside the 80/20 mix a 20% sleeve fully in one name is 20% of the book in one stock; a cap is a judgment call on single-name risk, not on backtest numbers.
