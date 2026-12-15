@@ -4375,3 +4375,19 @@ dots. No wheel change.
   (n 148, t -0.3 / -1.4 / -1.2); hawk named +1.0 / +1.1 / +2.6pp (n 30, t < 1.4). Dove all +1.3 / +1.3 / +2.4pp (t 2.6 /
   2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
   dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
+
+## 2026-12-15 - Flagship: skip names with weak volume flow (A/D, OBV), refuted
+
+`backend/survivorship_smallcap_study.py` kwarg `ad_skip=(measure, q)`: each month skip picks in the universe's bottom q
+on volume flow (ad3 = A/D line 3-month change / (63d avg volume x 63); ad1 = 1-month A/D; obv3 = 3-month OBV, same
+scale; no data = keep). `FLAGSHIP_TRACE=1 KW='{"ad_skip": ["obv3", 0.2]}'`.
+
+| run | total | annual | Sharpe | max DD | t |
+|---|---|---|---|---|---|
+| flagship (no skip) | +26,994% | 73.5% | **1.92** | -18.6% | 6.11 |
+| ad3 bottom 10% | +19,636% | 68.2% | 1.80 | -18.6% | 5.73 |
+| ad3 bottom 20% | +12,160% | 60.5% | 1.60 | -27.7% | 5.09 |
+| ad1 bottom 20% | +12,380% | 60.8% | 1.64 | -23.6% | 5.21 |
+| obv3 bottom 20% | +31,402% | 76.1% | 1.90 | -25.6% | 6.07 |
+
+None beats the flagship on Sharpe (user prefers Sharpe). obv3 adds +2.6 annual at -7pp DD, best of 4, likely luck. No change.
