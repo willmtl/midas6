@@ -3642,3 +3642,22 @@ The day after a spike close, with a put held (113 sessions, 26 ending in a 15%+ 
 - crush days: 1.01 / 0.96 / 0.95
 
 The crush builds through the day; it does not land at the open. The ask on crush days is 1.86x the 15:55 ask at 09:45 and 1.23x at 12:00, so the close is still the cheapest buyback. Verdict: +0.6 CAGR at spike 1.15x only. The neighbours (1.0x, 1.3x, the next close) are flat or worse, so this is a fragile grid point, not adopted. Watch only.
+
+### Re-picked roll timing at other expiries (2026-12-15)
+`wheel_buyback_tod.py`: the new put is re-picked at 0.20 delta at each mark in the expiry nearest 7 / 14 / 21 / 30 DTE and held to expiry, vs the same at 15:55.
+- At every DTE, the median is below 0 before 15:00, and the roll beats 15:55 only 29-50% of the time.
+- 30 DTE has the best mean (+0.30 to +0.40 $/sh at 10:30-12:00, t 1.6-1.9) but a negative median, so a few big days carry it.
+- 15:30-15:45 is about equal to 15:55. No expiry makes rolling earlier in the day pay.
+
+## 2026-12-15: Friday put delta by the week's move or weekly candle, refuted
+`engine/experiments/wheel_friday_delta.py`. Only at the week's last close, the delta is 0.10 / 0.15 / 0.25 / 0.30 for one bucket; every other day stays at 0.20. Buckets:
+- week's % move: < -3, -3..-1, -1..+1, +1..+3, > +3
+- weekly candle at 16:00: green, red, doji, hammer, shooting star, green or red marubozu
+
+Final: 31.29 / 1.83 / -9.56.
+- Best cells: doji at 0.30 (31.41 / 1.77) and red week at 0.25 (31.38 / 1.83 / -9.23). Both are +0.1 CAGR: noise.
+- Lower delta after down weeks hurts badly: red at 0.10 gives 18.16, < -3% at 0.10 gives 24.26. The premium after a down week is the wheel's income.
+- 0.30 after green / up weeks lifts DD to -16.
+- Hammer / shooting star / marubozu move nothing (8-40 weeks).
+
+Keep a fixed 0.20.

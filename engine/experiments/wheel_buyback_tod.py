@@ -44,6 +44,16 @@ def repick(f, exp, px, old_ask):
     return best.bid - np.maximum(best.strike - sx, 0) - old_ask.reindex(best.index)
 
 
+DTES = (7, 14, 21, 30)
+
+
+def exps(f, e7):
+    """Expiry nearest each DTE on session f (7 = the backtest's own), settled inside the data."""
+    ex = pd.DatetimeIndex(sorted(set(bt.t['QQQ'].surface(f, 'P', bt.rate[f]).expiration)))
+    out = {d_: ex[np.abs((ex - f).days - d_).argmin()] for d_ in DTES[1:]} | {7: pd.Timestamp(e7)}
+    return {d_: x for d_, x in out.items() if x <= C.index[-1]}
+
+
 RP = ['09:45', '10:00', '10:30', '11:00', '12:00', '13:00', '14:00', '15:00', '15:30', '15:45', '15:55']
 rows = []
 for d, what in [e[:2] for e in log]:
@@ -63,7 +73,7 @@ for d, what in [e[:2] for e in log]:
     S = px.reindex(o.index).to_numpy()
     T = (pd.Timestamp(old[4]).tz_localize('America/New_York') + pd.Timedelta(hours=16) - o.timestamp).dt.total_seconds() / vol.YEAR_SECONDS
     iv = pd.Series(vol.implied_vol((o.bid + o.ask) / 2, S, old[2], T.to_numpy(), 'P', bt.rate.get(f, 0)), o.index)
-    rows.append(dict(day=f, ask=o.ask, net=nw - o.ask, iv=iv, prem=old[3], n=eq[f] // (new[2] * 100), rp=repick(f, new[4], px, o.ask)))
+    rows.append(dict(day=f, ask=o.ask, net=nw - o.ask, iv=iv, prem=old[3], n=eq[f] // (new[2] * 100), rp={dt_: repick(f, x, px, o.ask) for dt_, x in exps(f, new[4]).items()}))
 print(f'{len(rows)} rolls with 5-min quotes (of {sum(e[1] == "rolled" for e in log)})')
 
 YRS = (sess[-1] - sess[0]).days / 365.25
@@ -91,8 +101,11 @@ for k in (0.05, 0.10, 0.15, 0.20):
     print(f'  k {k:.0%}: triggered {hit}/{len(rows)}, net credit vs 15:55 mean {g.mean():+.3f} $/sh, '
           f'on triggers {g[g != 0].mean() if (g != 0).any() else 0:+.3f}, better {(g > 0).sum()} worse {(g < 0).sum()}')
 
-print('\nRe-picked new put (nearest 0.20 delta at the mark, held to expiry) minus old ask, vs the same at 15:55, $/sh')
-for m in RP:
-    g = np.array([r['rp'].get(m, np.nan) - r['rp'].get('15:55', np.nan) for r in rows]); g = g[np.isfinite(g)]
-    usd = np.nansum([(r['rp'].get(m, np.nan) - r['rp'].get('15:55', np.nan)) * 100 * r['n'] for r in rows])
-    print(f'  {m}  mean {g.mean():+.3f}  median {np.median(g):+.3f}  better {(g > 0).mean() * 100:3.0f}%  t {g.mean() / g.std(ddof=1) * len(g) ** .5:+.1f}  {usd / YRS / eq.mean() * 1e4:+.0f} bp/yr  (n {len(g)})')
+for dt_ in DTES:
+    print(f'\nRe-picked new put, ~{dt_} DTE (nearest 0.20 delta at the mark, held to expiry) minus old ask, vs the same at 15:55, $/sh')
+    for m in RP:
+        d_ = [r['rp'][dt_].get(m, np.nan) - r['rp'][dt_].get('15:55', np.nan) if dt_ in r['rp'] else np.nan for r in rows]
+        g = np.array(d_); ok = np.isfinite(g)
+        usd = np.nansum(g * 100 * np.array([r['n'] for r in rows]))
+        g = g[ok]
+        print(f'  {m}  mean {g.mean():+.3f}  median {np.median(g):+.3f}  better {(g > 0).mean() * 100:3.0f}%  t {g.mean() / g.std(ddof=1) * len(g) ** .5:+.1f}  {usd / YRS / eq.mean() * 1e4:+.0f} bp/yr  (n {len(g)})')
