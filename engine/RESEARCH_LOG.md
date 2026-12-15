@@ -3737,3 +3737,35 @@ drawdown to about -70%. Levering only after a fall is about the same as constant
 (1.5x at 30% down 40.67 / -44.22 vs constant 1.3x 40.44 / -45.07; 2.0x at 30% down is about 2.5 points ahead of the
 constant line, a small edge on one synthetic history). On real 2020+ data the 30% rule fired only in 2022. Not adopted;
 the earlier verdict stands: leverage is a constant risk dial, keep selling calls through crashes.
+
+## 2026-12-15: what to sell on the days the wheel sells no call (engine/experiments/wheel_call_tiers.py)
+
+Final wheel; only the call rule changes. All / IS <= 2023 / OOS 2024+, CAGR / Sharpe / max DD:
+
+| call rule | all | IS <= 2023 | OOS 2024+ |
+|---|---|---|---|
+| final: 0.50 on down+intra, else none | 31.29 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.62 / 1.76 / -9.56 |
+| else 0.05 delta every day | 20.44 / 1.28 / -18.05 | 23.88 / 1.33 / -18.05 | 16.33 / 1.23 / -17.30 |
+| else 0.10 | 16.22 / 1.20 / -13.84 | 17.60 / 1.25 / -9.40 | 14.65 / 1.15 / -13.84 |
+| else 0.15 | 17.21 / 1.32 / -14.11 | 21.06 / 1.54 / -7.64 | 12.55 / 1.02 / -14.11 |
+| else 0.20 | 16.11 / 1.29 / -14.36 | | |
+| else 0.05 on red days only | 23.85 / 1.45 / -16.42 | | |
+| else 0.10 on red days only | 21.50 / 1.52 / -9.20 | | |
+| 0.50 on 3 legs, 0.30 on 2 legs | 16.19 / 1.36 / -11.34 | 17.57 / 1.42 / -6.77 | 14.51 / 1.29 / -11.34 |
+| 0.50 on 3 legs, 0.40 on 2 legs | 13.45 / 1.23 / -14.15 | 13.69 / 1.45 / -6.33 | 13.33 / 1.05 / -14.15 |
+| EMA20 instead of EMA50 | 28.09 / 1.76 / -9.61 | 27.85 / 1.70 / -8.98 | 29.19 / 1.88 / -9.61 |
+| EMA30 | 29.91 / 1.78 / -10.92 | 29.62 / 1.74 / -9.18 | 31.04 / 1.88 / -10.92 |
+| EMA75 | 24.76 / 1.52 / -9.55 | 22.52 / 1.41 / -8.29 | 28.50 / 1.70 / -9.55 |
+| EMA100 | 21.08 / 1.30 / -18.41 | 20.80 / 1.30 / -11.97 | 22.14 / 1.33 / -18.41 |
+| down day (close < previous) instead of red | 31.29 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.62 / 1.76 / -9.56 |
+| red or down day | 31.29 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.62 / 1.76 / -9.56 |
+| residual DD score < 0.1 | 25.02 / 1.58 / -9.63 | 27.82 / 1.73 / -8.64 | 21.72 / 1.41 / -9.63 |
+| residual DD score < 0.25 | 15.08 / 1.23 / -9.59 | 17.13 / 1.41 / -7.44 | 12.69 / 1.02 / -9.59 |
+| residual DD score < -0.1 | 25.27 / 1.43 / -20.89 | 26.33 / 1.48 / -17.61 | 24.62 / 1.40 / -20.89 |
+| residual DD score < -0.25 | 18.69 / 0.89 / -35.36 | 20.60 / 0.94 / -35.36 | 16.91 / 0.85 / -21.64 |
+| red & EMA50 & (DD score < 0 or below SMA200) | 15.85 / 1.34 / -9.15 | 18.21 / 1.62 / -9.15 | 13.46 / 1.08 / -8.05 |
+
+Verdict: the "no call" days are the wheel's edge, not a gap. Any call on those days (even 0.05 delta) costs 10-15 CAGR points:
+the shares get called away in rallies and an open weekly call blocks the 0.50 call when the signal comes. Every leg variant
+loses or ties; EMA30 is ahead only OOS (+1.4) and behind IS (-3.6). Down day instead of red day gives the same result.
+Final call rule unchanged.
