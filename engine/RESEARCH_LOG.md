@@ -3519,3 +3519,14 @@ Names with a daily move > 50% in the window dropped (unadjusted splits gave b_up
 - Low b_dn alone (Q1) 7.5 / 0.60 / -21.9, down-capture 66 but up-capture 61: it is just low beta.
 Verdict: no edge. A stock-level "up with SPY, not down" profile can't be picked from history; it only exists bought
 as convexity (calls, put-protected stock), at a price. Not tested: options version (already covered by tail-hedge work).
+Follow-up, "it could be accumulation" (same script, section 3): if a high up/down gap is buying support it should pay
+over 3-12 months and line up with volume. A/D = 63-session change of the accumulation/distribution line / 63d avg volume.
+Forward excess vs the equal-weight universe, % (t over dates, overlapping): asym Q5 x3 -0.69 (t -2.9), x12 -0.87;
+asym63 (63d window) Q5 x3 -0.22, x12 +0.12: the gap alone stays useless at any horizon. A/D alone carries it:
+ad Q5 x3 +0.74 (t 3.2), x12 +1.41; ad Q1 x3 -1.34 (t -5.6), x12 -3.30 (distribution is the stronger side).
+asym Q5 & ad Q1 x12 -5.03 (t -5.5): a stock holding up while volume distributes is the worst cell.
+Monthly-held EW (cagr / sharpe / maxdd / upcap / dncap): ad Q5 13.1 / 0.81 / -24.7 / 96 / 96; asym63 Q5 & ad Q5 (~54
+names) 18.6 / 0.95 / -29.4 / 118 / 102, 3m vs EW +1.52 (t 2.2 on 40 non-overlapping quarters). That cell was picked after
+looking at 8; halves: 2016..2021-06 28.1 / 1.39 vs SPY 18.1 / 1.17, 2021-07..2026 10.9 / 0.60 vs SPY 10.6 / 0.73;
+69% of names replaced monthly, before costs. Verdict: accumulation is real but it is the A/D volume signal, not the
+beta asymmetry; the combo only ties SPY in the recent half and is far below the flagship (Sharpe 1.92). No trade.
