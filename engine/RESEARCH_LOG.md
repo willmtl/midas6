@@ -5963,3 +5963,17 @@ Rule: sell puts at 1.5x when the k-week log change of net liquidity (WALCL - TGA
 The CAGR edge is real and robust: it holds in every window, holds in both halves, and the control is the mirror image. Sharpe never beats the frontier, though: it is 1.71-1.79 against about 1.80, and the OOS Sharpe is 1.66 against 1.70 for constant 1.3x. The leverage lands in the liquidity-up weeks, which raises CAGR but also volatility.
 
 Verdict: CAGR-only candidate, not adopted (Sharpe first). The best CAGR version is 4w > median: +3.2 pt OOS CAGR over constant 1.3x at a lower average leverage.
+
+## Baker-Wurgler investor sentiment vs Nasdaq (2026-12-15, bw_sentiment.py)
+
+Source: [Baker & Wurgler 2006](https://doi.org/10.1111/j.1540-6261.2006.00885.x), JF. The claim is that high sentiment is followed by low returns. Data is Wurgler's public file (SENT and orthogonalized SENT^, monthly, ends 2018-12), and the Nasdaq series is NASDAQCOM.
+
+Slope t of the next 12-month return [1972-94 | 1995-2018]:
+- SENT: +1.6 | -7.1.
+- SENT^: +1.8 | -7.7.
+
+The negative sign appears only in 1995-2018, which is the dot-com bubble and its crash. Before that the sign is positive.
+
+The book that is long in low-sentiment months loses to buy-and-hold in 1972-94: Sharpe 0.20 against 0.52. Over all years it is 0.50 against 0.53.
+
+The data stops in 2018, so it can't be used live anyway. Refuted.
