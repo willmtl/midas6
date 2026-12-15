@@ -5946,3 +5946,17 @@ Verdict: robust. Every anniversary month lands within 0.03 Sharpe and 0.6 points
 - h 1.5: cost 0.5% 38.0 / 2.41 / -10.3; 2% 37.3 / 2.38; 5% 36.0 / 2.32 (2023+ 2.21 / 2.18 / 2.12).
 
 Verdict: the hedge survives realistic costs. Even at 5% a year the h 1.0 hedge keeps Sharpe 2.30 vs 2.13 unhedged and 2023+ 2.17 vs 2.15; each 1.5 points of cost takes about 0.3 points of CAGR. Larger hedges add full-period Sharpe only through 2020-22 (h 1.5 to 2022: 2.67) while the drawdown and 2023+ Sharpe get slightly worse, so h 1.0 stays.
+
+## Hedged 80/20 with each pick's sector ETF short (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_sector.py`. Instead of short IWM h 1.0, each flagship pick is hedged by shorting its own sector ETF (the pick's etf field: USO, XBI, SLV, TAN, URA, JETS, COPX, XLE, ...) at its weight x exposure, 0.5%/yr cost; also a 50/50 blend of IWM and sector hedges. Yearly December rebalance, x1.0 / x1.3 at 5%/yr. Every pick had ETF bars. The sector hedge correlates 0.63 with the IWM hedge.
+
+Two bugs fixed before the result: the first run read pick weights as fractions, but in flagship_history.json they are raw units summing to 1-15 per month, which made the hedge 5-15x too large (DD -62%); weights are now divided by the month's sum. ETF daily moves beyond +/-50% are treated as bar errors and set to 0 (TINY +29x on 2021-10-27, PSIL +99%, MSOS +54%).
+
+Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+:
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 | 38.6 / 2.15.
+- IWM h 1.0 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23); x1.3: 52.0 / 2.29 / -12.4.
+- Sector ETF x1.0: 36.8 / 2.20 / -10.1 (2023+ 2.21); x1.3: 47.5 / 2.12 / -13.4.
+- 50/50 IWM+sector x1.0: 38.5 / 2.32 / -9.6 (2023+ 2.26); x1.3: 49.9 / 2.24 / -12.8.
+
+Verdict: no edge. The sector hedge takes out part of the flagship's own theme premium (the picks are chosen for their sector strength), so it costs 3.3 points of CAGR for less Sharpe than IWM. The blend only ties IWM since 2023 (2.26 vs 2.23) and loses on the full period. IWM h 1.0 stays.
