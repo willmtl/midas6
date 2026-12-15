@@ -5899,3 +5899,11 @@ Book Sharpe for the full sample:
 - Only when easing: 0.38.
 
 The Fed cuts during crises (2001, 2008), so easing months lost in 2000-16. Refuted.
+
+## Oil price changes predicting Nasdaq returns (2026-12-15)
+
+Source: Driesprong, Jacobsen & Maat 2008 (JFE), "Striking oil". Script: engine/experiments/oil_predicts.py. Data: FRED WTISPLC, monthly, from 1971.
+
+The slope t of next-month Nasdaq returns on the 1-month oil change is -2.4 in 1971-99, +1.2 in 2000-16 and -0.2 in 2017+. Over all years it is -0.8.
+
+A book that steps out after an above-median oil rise has a Sharpe of 0.37-0.47 over all years, against 0.58 for buy-and-hold. The effect existed before publication and then flipped sign. Refuted.
