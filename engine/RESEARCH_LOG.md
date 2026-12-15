@@ -5843,3 +5843,15 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 Flagship hedge instrument round 3: ARKK and XBI
 
 `engine/experiments/wheel_flag_hedge_ix3.py`, same frame. IWM h 1.0 40.1 / 2.36 / -9.6 (2023+ 34.0 / 2.23). ARKK h 1.0 39.6 / 2.43 / -7.9, but to 2022 55.7 / 2.80 and 2023+ only 29.3 / 2.13 (below unhedged 2.15); h 0.5 41.3 / 2.37 / -10.0, 2023+ 2.21. XBI h 1.0 38.1 / 2.19 / -10.5 (2023+ 1.97); h 0.5 40.8 / 2.20. ARKK's headline lead is the 2021-2022 ARKK collapse (a one-off short windfall); in 2023+ it is worse than IWM and costs 4.7 CAGR. XBI is worse throughout. IWM stays.
+
+## Flagship hedged with short IWM calls (2026-12-15)
+
+`engine/experiments/flagship_iwm_calls.py`. Instead of shorting IWM against the flagship sleeve, sell an IWM call at each formation date (nearest expiration on or after the month end, strike nearest m x spot, filled at the bid), and at month end pay intrinsic if it expires that day, else buy it back at the ask. Notional h x exposure. Monthly frame 2020+ (81 months, cached IWM chains start 2020), results as CAGR / monthly Sharpe / monthly max DD for 2020+ | to 2022 | 2023+.
+
+- No hedge: 83.5 / 1.98 / -18.6 | 97.7 / 1.91 / -18.6 | 81.4 / 2.08 / -12.2.
+- Short IWM h 0.5: 76.7 / 2.08 / -14.0 | 96.6 / 2.21 | 69.8 / 1.97. Short IWM h 1.0: 68.5 / 1.96 / -16.7 | 92.9 / 2.32 | 57.8 / 1.68.
+- Short ATM call h 0.5: 83.6 / 2.09 / -14.4 | 103.1 / 2.12 | 77.4 / 2.08 / -11.2. Short ATM call h 1.0: 83.2 / 2.14 / -14.1 | 108.0 / 2.31 | 72.9 / 2.00 / -14.1.
+- 5% OTM calls are weaker (h 0.5: 2.00; h 1.0: 2.00).
+- Mean P&L of the short call is -0.09%/month of notional (ATM) vs -0.79% for the short IWM, so the call keeps CAGR at the unhedged level while cutting the monthly DD from -18.6% to about -14%.
+
+Verdict: a modest lead on this monthly frame. The ATM call hedge beats the short IWM on full-period Sharpe and CAGR, but since 2023 the h 1.0 version is below no hedge (2.00 vs 2.08) and h 0.5 only ties it, so the gain again comes from 2020-22. The call only offsets the premium in a crash, so it is closer to a cheap partial hedge than a real one. Not tested in the daily 80/20 mix (it would need daily option marks), not adopted.
