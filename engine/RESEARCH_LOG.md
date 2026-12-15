@@ -5416,3 +5416,11 @@ monthly Sharpe / max DD: official 72.6 / 1.92 / -18.6 | 2.04 | 1.82. ETF h 0.25 
 h 0.5 60.4 / 1.90 / -15.5; h 1 47.9 / 1.67 / -15.2. SPY h 0.25 67.7 / 1.90 / -19.5; h 0.5 1.86; h 1 1.69 / -22.5.
 The sector carries part of the alpha (the picks come from the top-accelerating sectors), so hedging it gives up return
 as fast as risk. Best is a tie (1.93 vs 1.92, before borrow on thin ETFs). Refuted.
+
+## 2026-12-15: The flagship's sector ranking traded as ETFs (engine/experiments/flagship_sector_etfs.py)
+
+Equal-weight top-k sector ETFs by the flagship's all_sectors rank, same-month etf_ret. [all | 2016-2020 | 2021+] CAGR /
+monthly Sharpe / max DD: top 1 -13.6 / -0.17 / -89.3; top 3 -5.3 / -0.13 / -58.6; top 5 1.7 / 0.19 / -36.2; top 10
+4.5 / 0.35 / -27.5; SPY 13.9 / 0.95. As a 20% sleeve next to the official book (72.6 / 1.92 / -18.6): top 10 57.1 /
+1.83 / -15.9, top 5 1.82, top 3 1.79, top 1 1.76; 30% sleeves worse. The acceleration ranking has no value at the ETF
+level (top-1 ETF loses money); the edge is entirely in the stock selection inside the sectors. Refuted.
