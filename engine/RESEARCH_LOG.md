@@ -5088,3 +5088,10 @@ A/B QQQ timing (20d tone/volume vs 250d median; 60d z-shock > 2 then 21d long): 
 OOS best 0.74 vs 0.65 with half the return. C flagship 2x by prior-month tone/volume: only US-volume-low ties constant
 leverage IS (Sharpe 1.93 vs 1.92); 2021+ timed 81.6%/1.51/DD -41% vs constant 1.74x 96.1%/1.66/-36%. Other rules
 lose to constant leverage at the same mean. News tone adds nothing over plain leverage.
+
+### GDELT per-company news spikes (2026-12-15) — refuted
+`gdelt_company [all|pos|neg] [side]`: today's S&P 500 names matched to GDELT 1.0 actor names (89 of 498 seen: mostly
+mega caps), spike = articles >= 3x trailing 60d mean and >= 50, tone vs own 60d mean. IS-best cell, 2017-2020 -> 2021+
+(SPY 11.3%, Sharpe 0.72): all long 21d +9%/0.50 -> -1%/0.02; positive-tone long 63d +5% -> +5%/0.38; negative-tone
+short 63d -16% -> -18%; negative-tone long (contrarian) 63d +8%/0.43 -> +14%/0.84, DD -17% (SPY-like beta, survivor-biased
+universe). No cell near 100%.
