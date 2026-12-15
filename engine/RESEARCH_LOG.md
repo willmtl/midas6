@@ -5440,3 +5440,20 @@ Each pick sold at the close k sessions after formation, cash until the next form
 / monthly Sharpe / max DD: full month 70.7 / 1.87 / -19.9 | 1.97 | 1.78; exit day 3 19.9 / 1.23 / -20.7; day 5 23.6 /
 1.33 / -16.8; day 10 39.5 / 1.54 / -22.1; day 15 58.6 / 1.61 / -20.5 (2021+ 1.38). The return accrues across the
 whole month and the late weeks carry the best risk-adjusted part; early exit loses everywhere. Refuted.
+
+## 2026-12-15: Flagship buy-the-dip add-on per pick - CANDIDATE (engine/experiments/flagship_dip_add.py, flagship_dip_limit.py)
+
+When a pick first falls -d from its entry close, add a x its original weight and hold to the next formation (the mirror
+of the refuted stop-loss). [all | 2016-2020 | 2021+] CAGR / monthly Sharpe / max DD (monthly); base 70.7 / 1.87 /
+-19.9 | 1.97 | 1.78.
+- Close trigger, no borrow (flagship_dip_add): d 10% +0.5 80.2 / 1.99 / -17.3 (2.15 | 1.86); 10% +1 89.5 / 2.05 / -20.0
+  (2.28 | 1.86); 15% +0.5 77.7 / 1.95; 20% +0.5 73.1 / 1.91; 30% +1 75.7 / 1.95.
+- With 5%/yr borrow on the added weight, close trigger vs a resting limit buy at -d (fill at the open if it gaps below,
+  else at the limit on the low), flagship_dip_limit: close 10% +0.5 79.7 / 1.98 / -17.4 (2.14 | 1.85); limit 10% +0.5
+  82.4 / 1.99 / -19.6 (2.11 | 1.88); limit 12% +0.5 83.1 / 2.00 / -17.4 (2.13 | 1.89); limit 12% +1 95.4 / 2.04 / -22.7
+  (2.22 | 1.89); limit 15% +0.5 78.9 / 1.97 / -18.2; limit 8% +0.5 1.83 and +1 1.73 (too many fills).
+Sharpe up +0.1 in both halves on a plateau 10-15%, after borrow and with realistic limit fills; adds fire on 23-30% of
+picks. Consistent with the stop result: picks mean-revert inside the month. Caveats: 87 of 625 picks have no bars
+(mostly delisted) and keep their history return with no add, so adds into names that went to zero are missing; DD is
+month-end only; adds raise gross exposure (about +0.15 on average). Not adopted; next check the add's effect on the
+delisted picks and intra-month DD.
