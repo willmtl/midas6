@@ -4868,3 +4868,8 @@ the trade; one event per ticker per 90 days; K=10 book, 0.25% per side. 12 cells
 code S) $1M+ in the 90 days to formation is swapped for SPY that month. Sold picks: 2016-2020 excess +0.50% (t 0.27,
 55 picks), 2021+ -1.58% (t -1.24, 87 picks); sign flips. Veto CAGR 67.3% vs 75.7% baseline (82.4 vs 98.3 in
 2016-2020, 52.1 vs 55.7 in 2021+), Sharpe 1.74 vs 1.87. Refuted. 10b5-1 flag only exists 2023+, not tested.
+
+## 2026-12-15 Reference: flagship at constant leverage (no news signal)
+Monthly basket x L, borrow 6%/yr on L-1. L 1.35: all 104.4% CAGR Sharpe 1.83 DD -28.6% (2016-2020 139.4%, 2021+
+74.5%). L 1.5: all 117.4%, Sharpe 1.81, DD -31.7% (2021+ 82.8%). 100% CAGR over the full history needs only ~1.3x
+leverage; no news signal tested so far beats constant leverage out of sample, so 100% is a leverage choice, not news.
