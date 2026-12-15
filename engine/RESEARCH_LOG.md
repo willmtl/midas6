@@ -5352,3 +5352,16 @@ loses 0.23 Sharpe per day of delay at first, both halves, so the newer skips pic
 sessions. Live implication: the published Sharpe assumes buying at the month-end close the signal is computed on.
 Next-day fills should expect about 1.64 before costs; to keep the backtest, form the book from near-close prices and
 send market-on-close orders on the last session of the month. Not changed live.
+
+## 2026-12-15: Flagship pullback months, idle half in SPY/QQQ (engine/experiments/flagship_idle_half.py)
+
+17 of 122 months run at exposure 0.5. Book = exposure x basket_ret + (1 - exposure) x X. Pullback months average basket
+3.08%, SPY 0.72%, QQQ 0.75%. Idle in cash (official) 72.6% / Sharpe 1.92 / DD -18.6%; SPY 73.3% / 1.91 / -15.7%; QQQ
+73.4% / 1.91 / -15.6%; full basket (no pullback rule) 75.7% / 1.87 / -21.0%. Halves: cash 2.04 / 1.82, SPY 2.03 / 1.80,
+QQQ 2.03 / 1.81. A tie on Sharpe (+0.7-0.8 CAGR, lower DD, Sharpe -0.01); keep cash, which also earns T-bill live.
+
+Frame note: flagship_history's basket_ret is the unscaled basket; the official 1.92 applies exposure. The 2026-12-15
+veto tests (fip_veto, flagship_earnings, reverse_split_veto) used the unscaled basket_ret (Sharpe 1.87) as the
+baseline and scaled the vetoed picks by exposure; this touches only the 17 pullback months, and every veto there lost
+0.08-0.53 Sharpe, so the verdicts stand. flagship_invvol and flagship_entry_delay rebuild sum(w x ret) with exposure
+and are exact.
