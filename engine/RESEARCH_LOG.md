@@ -6242,3 +6242,12 @@ Exposure-change months explain about 4 of the 11 CAGR lost by full drift. From 2
 ## 2026-12-15 Which picks make up the drift gap (flagship_drift_attr.py)
 
 Gap per pick = (target weight - drifted weight) x month return, under the same-exposure drift rule. Summed by year (month return points): 2016 0.068, 2017 0.189, 2018 0.057, 2019 0.006, 2020 0.580, 2021 0.036, 2022 -0.216, 2023 0.017, 2024 0.003, 2025 0.076, 2026 -0.127. The 2020-2022 total is 0.400, and one pick is all of it: HL in 2020-03-31 (the only pick that month, target weight 1.000, drifted weight 0.057 after the crash shrank its prior weight, then +44.5%) gives 0.420. Next largest: RXRX 2022-07 -0.115 and ENVX 2022-06 -0.101 (drift held more of winners). The drift penalty is one month: a single-pick month after the COVID crash. Target vs drift has no systematic sign (2022 and 2026 favour drift). Rebalancing to target remains the rule because it is cheap and simple, not because of an edge.
+
+## 2026-12-15 Daily check of the HL month (wheel_flag_drift_nohl.py)
+
+Daily simulation of the same-exposure drift rule, but with the 2020-03-31 month reset to target weights (HL at 1.0). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Flagship hedged: 66.2 / 1.47 / -24.4 | 104.4 / 1.78 | 43.5 / 1.22 (target placebo 58.8 / 1.39 | 83.7 / 1.62 | 43.3 / 1.22).
+- 80/20 yearly: 39.1 / 2.23 / -9.5 | 49.9 / 2.38 | 31.9 / 2.12 (target 37.3 / 2.19 | 45.3 / 2.28 | 32.0 / 2.13).
+
+The daily simulation confirms the monthly attribution: HL 2020-03 is the whole penalty. Without that month, drift is ahead of target by 7 CAGR on the flagship, all in 2020-2022 (letting winners such as RXRX and ENVX run), and equal from 2023. Removing one month after the fact is selection, so this is not a reason to switch to drift: with HL drift loses 11 CAGR, without it wins 7, and from 2023 the two are equal. Target vs drift is a coin flip driven by a few months; keep target rebalancing (simpler, matches the official flagship).
