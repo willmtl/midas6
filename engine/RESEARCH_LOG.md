@@ -6238,3 +6238,7 @@ Follow-up on why drift costs so much: retained picks drift only in months where 
 - 80/20 yearly: 36.1 / 2.14 / -9.5 | 42.3 / 2.19 | 31.9 / 2.12 (placebo 37.3 / 2.19 | 45.3 / 2.28 | 32.0 / 2.13).
 
 Exposure-change months explain about 4 of the 11 CAGR lost by full drift. From 2023 on, drift in same-exposure months equals the target-weight book (43.5 vs 43.3), so the rest of the gap sits entirely in 2020-2022, where a few retained picks carried the result. The drift penalty is a path effect of a few names, not a structural property of target weights. Rebalancing to target stays the rule because it costs only 0.2 CAGR, not because target weighting has a proven edge.
+
+## 2026-12-15 Which picks make up the drift gap (flagship_drift_attr.py)
+
+Gap per pick = (target weight - drifted weight) x month return, under the same-exposure drift rule. Summed by year (month return points): 2016 0.068, 2017 0.189, 2018 0.057, 2019 0.006, 2020 0.580, 2021 0.036, 2022 -0.216, 2023 0.017, 2024 0.003, 2025 0.076, 2026 -0.127. The 2020-2022 total is 0.400, and one pick is all of it: HL in 2020-03-31 (the only pick that month, target weight 1.000, drifted weight 0.057 after the crash shrank its prior weight, then +44.5%) gives 0.420. Next largest: RXRX 2022-07 -0.115 and ENVX 2022-06 -0.101 (drift held more of winners). The drift penalty is one month: a single-pick month after the COVID crash. Target vs drift has no systematic sign (2022 and 2026 favour drift). Rebalancing to target remains the rule because it is cheap and simple, not because of an edge.
