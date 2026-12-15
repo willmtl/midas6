@@ -6283,3 +6283,13 @@ Redistribution is no better than cash, and slightly worse from 2023 on (flagship
 By half (mean excess low / mid / high): 2016-20 -0.8% / 7.2% / 4.6%; 2021+ 2.0% / 1.8% / 4.0%. Within-month rank correlation of weight and excess return: mean 0.183, t 2.21, over 42 months where weights vary. Books: target-weight mean month 5.29% (76.7%/yr compounded), equal-weight 4.90% (68.9%/yr).
 
 The underweighted picks are the weak ones (about zero excess return), and the weighting adds about 8 points a year over equal weight. That is why caps and redistribution hurt. The weights carry information, though t is only about 2 on 42 months. Keep the flagship's target weights.
+
+## 2026-12-15 Drop the underweighted flagship picks (wheel_flag_droplow_cash.py, wheel_flag_droplow_redis.py)
+
+Follow-up to the weight buckets: drop the picks with relative weight < 1 (178 of 625) and either leave their weight in cash or spread it pro rata to the other picks. Frame = target-weight placebo with all-in costs (pick 0.38%, IWM delta re-hedge 0.05%, borrow 0.5%). The IWM hedge stays sized to the month's exposure, so the cash variant is slightly over-hedged. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Keep all (reference): flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 yearly 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
+- Drop, to cash: flagship 63.9 / 1.37 / -24.4 | 84.5 / 1.52 / -22.1 | 50.7 / 1.27; 80/20 38.2 / 2.18 / -9.7 | 45.4 / 2.23 | 33.4 / 2.15.
+- Drop, redistributed: flagship 62.5 / 1.33 / -26.3 | 78.6 / 1.42 | 52.1 / 1.27; 80/20 38.0 / 2.16 / -9.5 | 44.6 / 2.18 | 33.6 / 2.15.
+
+Dropping the weak picks adds about 1 CAGR to the mix and 5 to the flagship, but Sharpe is flat (2.18 vs 2.19) and the 2020-2022 Sharpe falls; the gain is all 2023+ (+1.4 CAGR, +0.02 Sharpe). Under Sharpe-first it is not worth changing the flagship's rules. Small lead only: revisit if 2027 again shows underweighted picks near zero.
