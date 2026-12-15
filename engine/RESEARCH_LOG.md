@@ -5839,3 +5839,7 @@ Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / 
 ## 2026-12-15 Flagship hedge instrument round 2: IJH, RSP, IWO vs IWM
 
 `engine/experiments/wheel_flag_hedge_ix2.py` (same frame as wheel_flag_hedge_ix, daily 2020-03+, 80/20 yearly, short h x exposure of the index on the flagship sleeve, 0.5%/yr borrow). IWM h 1.0 40.1 / 2.36 / -9.6 (2023+ 34.0 / 2.23). IJH (mid caps) h 1.0 40.1 / 2.34 / -10.0. RSP (equal-weight S&P) h 1.0 40.1 / 2.28 / -11.0. IWO (Russell 2000 growth) h 1.0 40.0 / 2.42 / -9.2 (to 2022 2.62, 2023+ 33.6 / 2.26); h 0.5 41.8 / 2.28 / -10.8. IWO edges IWM by +0.06 Sharpe and 0.4 points of DD at the same CAGR, mostly in 2020-2022 (+0.08), +0.03 in 2023+. The flagship's small-cap growth tilt makes the growth index a slightly closer hedge, but the margin is small and IWM is far more liquid with cheaper, more reliable borrow. IWM stays the reference; IWO is an acceptable alternative if the hedge is ever implemented.
+
+## 2026-12-15 Flagship hedge instrument round 3: ARKK and XBI
+
+`engine/experiments/wheel_flag_hedge_ix3.py`, same frame. IWM h 1.0 40.1 / 2.36 / -9.6 (2023+ 34.0 / 2.23). ARKK h 1.0 39.6 / 2.43 / -7.9, but to 2022 55.7 / 2.80 and 2023+ only 29.3 / 2.13 (below unhedged 2.15); h 0.5 41.3 / 2.37 / -10.0, 2023+ 2.21. XBI h 1.0 38.1 / 2.19 / -10.5 (2023+ 1.97); h 0.5 40.8 / 2.20. ARKK's headline lead is the 2021-2022 ARKK collapse (a one-off short windfall); in 2023+ it is worse than IWM and costs 4.7 CAGR. XBI is worse throughout. IWM stays.
