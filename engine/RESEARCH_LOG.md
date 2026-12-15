@@ -4945,3 +4945,17 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-15 Bollinger lower band + low RSI confluence, refuted
+`engine/experiments/bb_rsi_confluence.py`. Signal: close < BB(20,2) lower band and RSI14 < 30 (also < 35, < 25), read at
+the close; events 10+ sessions apart; excess = forward return minus the unconditional mean; placebo = random days.
+TradingView daily closes (SPX 1947+, NDX 1985+, SPY 1993+, QQQ 1999+, IWM 2000+), halves split at each series' midpoint.
+- Confluence adds nothing over RSI < 30 alone: RSI < 30 almost always sits under the lower band (QQQ 37 of 39 events).
+- SPX 1947+: no bounce (5d +0.15% t 0.63, 20d +0.21% t 0.43). SPY/IWM: signs flip between halves.
+- QQQ/NDX 5d bounce is real: QQQ +2.14% t 3.28 (n 37), NDX +1.38% t 1.98, but the 2nd half carries it (n 19-24,
+  2020/2022 crash clusters); 20d fades.
+- Final QQQ wheel, puts 1.5x for 10 sessions after a QQQ signal: 35.55% / Sharpe 1.74 / DD -11.0 (RSI<30) and 36.14 /
+  1.74 (RSI<35) vs plain 1.15x 36.34 / 1.80 / -11.7 and final 31.29 / 1.83. Loses to plain leverage. OOS 2024+ 30.6 vs
+  29.6 final, tiny.
+- Top-10 US stocks (point in time) 20d minus SPY: confluence +1.38% t 1.39 (n 74) vs every top-10 day +0.66%; BB only
+  +1.25%. Edge over the base < 1%, t < 1. Refuted.
