@@ -5035,3 +5035,15 @@ Mean bp per day [all | <=2021 | 2022+]:
   A small Sharpe gain from dropping 4 near-zero days out of about 21. The individual days are noise (|t| < 1.3).
 - Verdict: weak at best. Turn-of-month gates on the wheel's puts were already refuted (wheel turn-of-month table), and
   these 4 days sit inside the 7-day put window. Not adopted.
+
+## 2026-12-15 CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002)
+Factors added to engine/experiments/volume_batch.py (VB_ONLY=cvvol,llorente). Top 500, decile / quintile books, 10 bp a
+side, IS 2017-2021 | OOS 2022+. Equal-weight universe: IS Sharpe 0.73, OOS 0.26 (3.3% CAGR). Log: engine/.cache/vb_cv_llorente.log.
+- cvvol_neg (low 1-year CV of volume, skip a month): OOS top-decile Sharpe 0.36-0.42, excess Sharpe 0.02-0.18. The
+  spread is about 0 (0.04-0.12 IS). A low-volatility tilt at best.
+- llorente_b (rolling slope of r(t+1) on r(t) x log volume surprise; high = speculative continuation stocks): OOS spread
+  excess Sharpe 0.18-0.61, but it comes from the bottom leg (excess -0.2..-0.84). The top leg has excess Sharpe about 0
+  and CAGR 2.7-6.5%. The IS spread is -0.05..+0.40 and has the wrong sign at q 0.1 / monthly.
+- llorente_pred (slope x this week's return x volume surprise): weekly OOS spread -0.49..-0.63; monthly OOS +0.43..+0.49
+  with IS +0.37..+0.42, but the top leg's excess is -0.07..-0.22.
+- Verdict: no long-only edge. The only consistent spreads need shorting the bottom leg, and they are far below the wheel.

@@ -18,6 +18,8 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
      VB_ONLY=rev5 runs only those factors.
    - FINRA daily short volume ratio (svr5, svr5_abn) and a DIX proxy for SPY/QQQ timing; VB_ONLY=svr VB_IS_START=2018-09.
    - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
+   - CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002),
+     VB_ONLY=cvvol,llorente.
    - frog in the pan (Da, Gurun & Warachka 2014): 12-1 momentum split by information discreteness, VB_ONLY=fip,mom.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
@@ -144,6 +146,13 @@ up_, dn_ = (ret1 > 0).astype(float).where(c.notna()), (ret1 < 0).astype(float).w
 idisc = np.sign(mom) * (dn_.shift(21).rolling(231).mean() - up_.shift(21).rolling(231).mean())
 icut = idisc.where(live).median(axis=1).values[:, None]
 F |= {'fip_mom_continuous': mom.where(idisc < icut), 'fip_mom_discrete': mom.where(idisc >= icut), 'fip_neg_id': -idisc}
+# Chordia, Subrahmanyam & Anshuman 2001: stocks with volatile trading activity (high CV of volume) earn less.
+vcv = (v.rolling(252).std() / v.rolling(252).mean()).shift(21)
+# Llorente, Michaely, Saar & Wang 2002: return x volume predicts next return; the per-stock sign (continuation for
+# speculative / informed trading, reversal for hedging) is the rolling slope of r(t+1) on r(t) x log(v(t) / v50).
+lx = ret1 * np.log(v / v50.shift())
+lb = (ret1 * lx.shift()).rolling(252).mean() / (lx.shift() ** 2).rolling(252).mean()
+F |= {'cvvol_neg': -vcv, 'llorente_pred': lb * ret5 * np.log(v.rolling(5).mean() / v50.shift(5)), 'llorente_b': lb}
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
