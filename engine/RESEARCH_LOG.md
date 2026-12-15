@@ -5080,3 +5080,11 @@ Long: IS-best small 63d +8%/Sharpe 0.41 IS, OOS +18%/Sharpe 0.56, DD -31%; all o
 `activist_13d "<form>" 0 <side>`, ranked on 2017-2020, checked 2021+ (SPY 11.3%, Sharpe 0.72). IS-best cell's OOS:
 10-K/A short small 5d +2%/Sh 0.27; SC 13G (passive 5% stake) small 63d -3%, DD -62%; SC 14D9 (target response to
 tender) all 63d +2%; SC TO-T (third-party tender) small 21d 0%. Fix: filing/issuer dates cast to ns for merge_asof.
+
+### GDELT daily news tone / volume (2026-12-15) — refuted
+`gdelt_tone`: GDELT 1.0 raw daily event files 2016-09+ (3,736 days; the DOC API is rate-limited from here), article-weighted
+AvgTone and article count, all and US-located. Chosen 2017-2020, checked 2021+.
+A/B QQQ timing (20d tone/volume vs 250d median; 60d z-shock > 2 then 21d long): best IS Sharpe 1.07 < QQQ buy-hold 1.21;
+OOS best 0.74 vs 0.65 with half the return. C flagship 2x by prior-month tone/volume: only US-volume-low ties constant
+leverage IS (Sharpe 1.93 vs 1.92); 2021+ timed 81.6%/1.51/DD -41% vs constant 1.74x 96.1%/1.66/-36%. Other rules
+lose to constant leverage at the same mean. News tone adds nothing over plain leverage.
