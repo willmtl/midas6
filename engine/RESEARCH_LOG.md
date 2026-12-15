@@ -3593,3 +3593,39 @@ Question: is the earlier lead (16% reach +30% in 60 sessions, against about 7% o
 - Subsets: the 10 biggest by cap had 8 events (5 hits); the 10 most volatile from the prior year had 27 events, 48% touch30 and +14% ret_60. Both are too small to trust.
 - Book: buy at the reaction-day close, hold 60 sessions, 5 slots × 20%, about 60% invested on average. 2017-11 to 2026-12: CAGR 16%, vol 18%, max DD -19%, Sharpe 0.91, beta 0.50, alpha +10%/yr against SPY (12%, -34%) and QQQ (17%, -36%).
 - Verdict: the first lead to survive a placebo, mainly as lower downside, not a bigger upside. As a standalone book it is below the wheel (31.31%). Untested: whether it adds to the wheel as a sleeve (correlation with the wheel, leverage to fill idle cash), and a true out-of-sample period.
+
+## 2026-12-15 Contrarian: deeper drawdowns × indicators, and as an add-on to the final wheel (`mega_contrarian.py`, `wheel_contrarian_addon.py`)
+Depth × indicator. Events are mega-cap earnings with revenue falling; touch30 / stop20 within 60 sessions; ex-2020. The placebo is any day at the same depth.
+
+| depth | placebo touch30/stop20 | signal n | touch30/stop20 | best indicator cut |
+|---|---|---|---|---|
+| 30% | 21.3 / 32.0 | 119 | 23.5 / 16.8 | reaction ≤ 0: n 57, 29.8 / 14.0 |
+| 40% | 29.6 / 38.7 | 51 | 39.2 / 21.6 | reaction ≤ 0: n 24, 50.0 / 20.8 |
+| 50% | 36.9 / 45.1 | 19 (9 tickers) | 57.9 / 31.6 | n < 13 |
+| 60% | 43.5 / 53.0 | 5 (2 tickers) | — | — |
+| 70% | 48.6 / 55.6 | 3 (1 ticker) | — | — |
+
+- Deeper drawdowns raise touch30, but the placebo rises with them (it's volatility). The signal's edge stays the same shape as at 20%: the -20% odds stay well below the placebo's.
+- Indicators:
+  - A negative reaction-day return beats a positive one at every depth (contrarian again).
+  - RSI < 30 and "decline slowing" have n ≤ 17.
+  - RSI ≥ 50 and above the 50-day SMA are worse than no filter.
+  - Below 50% depth there are fewer than 20 events from a handful of tickers, so they can't be used.
+- Books (5 slots, 60 sessions, 2017-11+):
+  - d20: 16% CAGR, DD -19%;
+  - d30: 9%, -23%;
+  - d40: 7%, -15%.
+  Deeper means fewer trades and more idle cash (invested 60/43/23%).
+
+Add-on to the final wheel (earnings skip, exp_same, lev 1 = 31.29% CAGR, DD -9.56%, from 2020-03). The book's daily correlation with the wheel is +0.28 to +0.31. Overlay on margin pays the T-bill rate + 1% on the invested share. Compared at about the same max DD, plain wheel leverage wins every time:
+
+| | CAGR | max DD | Sharpe |
+|---|---|---|---|
+| wheel + 0.25 × d20 | 35.60 | -12.87 | 1.81 |
+| wheel lev 1.2 | 37.25 | -12.28 | 1.80 |
+| wheel + 0.5 × d20 | 39.72 | -17.23 | 1.72 |
+| wheel lev 1.4 | 43.29 | -14.83 | 1.78 |
+| wheel + 0.25 × d40 | 33.38 | -10.61 | 1.78 |
+| wheel lev 1.1 | 34.58 | -11.00 | 1.81 |
+
+Mixes without margin (0.8/0.2, 0.6/0.4) lower CAGR to 21-29%. Verdict: refuted as an add-on. It doesn't clear the bar of 2-3 CAGR points without more drawdown, so no paper trade. Caveats: 2020 events are missing from the book (mega_news excludes them), and the overlay ignores the margin limits of a real account.
