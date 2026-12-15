@@ -34,6 +34,21 @@ def main():
         get("https://www.sec.gov/files/company_tickers.json").values())).to_dict("records")}
     p = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
     p["w"] = p.w / p.groupby("date").w.transform("sum") * p.expo       # weights are relative
+    last = p.groupby("ticker").date.max()
+    def pcik(tk):                                          # delisted / renamed: Polygon's record live at the pick date
+        try:
+            return _pcik(tk)
+        except Exception:                                  # non-US symbols (e.g. "ABC.TO") are refused
+            return None
+    def _pcik(tk):
+        rows = data._cached(f"edgar/pcik/{tk}", lambda: pd.DataFrame(
+            [(r.get("cik"), (r.get("delisted_utc") or "")[:10]) for a in ("true", "false") for r in data._polygon("/v3/reference/tickers", ticker=tk, active=a, market="stocks")],
+            columns=["cik", "delisted"]))
+        rows = rows[rows.cik.notna() & ((rows.delisted == "") | (rows.delisted >= last[tk]))]
+        return int(rows.cik.iloc[0]) if len(rows) else None
+    miss = sorted(set(p.ticker) - set(cik))
+    with cf.ThreadPoolExecutor(4) as ex:
+        cik |= {t: c for t, c in zip(miss, ex.map(pcik, miss)) if c}
     tks = sorted(set(p.ticker) & set(cik))
     with cf.ThreadPoolExecutor(4) as ex:
         f = dict(zip(tks, ex.map(lambda t: filings(cik[t]), tks)))

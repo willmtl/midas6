@@ -4832,3 +4832,9 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
   - **2021-07+, same measure:** +3.4% against +5.3% (t -0.85), the opposite sign. Timed 2x gives 72.8% CAGR against 86.2% for constant leverage.
   - So the Polygon low-attention result does not replicate on a second news-flow measure in either period.
   - Verdict: the 100.5% in-sample hit is noise or specific to that one measure. Refuted, and no paper tracking is needed.
+- Coverage fix: delisted and renamed picks now get their company ID (CIK) from Polygon's ticker record live at the pick date; non-US symbols still have none. Item counts grow, e.g. 9.01 goes from 202 to 240 filings.
+  - Items: still none significant (largest |t| 1.75, item 1.02, n 5). Distress veto unchanged (9 picks, 75.5% against 75.7%).
+  - News-timed leverage with 8-K counts:
+    - 2016-08..2021-06: low-news months +4.9% against +7.3% (t -0.94, placebo p 0.81). Timed 2x 136.3% against constant 148.3%.
+    - 2021-07+: +3.0% against +5.9% (t -1.27). Timed 2x 70.9% against constant 88.1%.
+  - Wider coverage makes the low-news effect, if anything, reversed. Refuted.
