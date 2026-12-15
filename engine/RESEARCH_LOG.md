@@ -3580,3 +3580,19 @@ P(TP +30%) 4th/5th+ 24.6 / 25.1 vs exp 22.5 / 21.6; win% 56.6 / 56.8 vs 55.1 / 5
 after 2020 (+2.3 to +0.7pp). Best cell: 4th cross, SPY > SMA200: +1.5pp per 6-month trade over a vol-matched random
 buy, ~+3pp/yr before costs; no stand-alone strategy. Clear avoid: the 1st-3rd cross when SPY or the stock is under its
 SMA200 (-2 to -4pp per trade).
+
+### 2026-12-15: RSI 70 fade veto in the flagship: refuted
+
+Knob `rsi70_veto` (formation month-end): skip a pick whose highest RSI(14) cross below 70 in the last 21 sessions was
+the 1st-3rd in 63 sessions; "trend" = only if the stock < SMA200 or SPY < SMA200, "any" = always. Flagship
+(`FLAGSHIP_TRACE=1 CONFIG=flagship KW='{"rsi70_veto": ...}'`), 122 months:
+
+| book | total | CAGR | Sharpe | DD | t |
+|---|---|---|---|---|---|
+| flagship (base, reproduced) | 26,994% | 73.5 | 1.92 | -18.6 | 6.11 |
+| veto "trend" | 19,407% | 68.0 | 1.72 | -26.0 | 5.50 |
+| veto "any" | 9,910% | 57.3 | 1.52 | -22.7 | 4.85 |
+
+Both worse on every line, DD included: the flagship's picks that just faded from overbought are its winners
+(momentum + cheap P/B), not the stock-wide average. Knob reverted, not kept. The RSI 70 cross-count study ends here:
+4th/5th+ tilt +0.6-0.7pp/trade since 2020, no stand-alone trade, no flagship veto.
