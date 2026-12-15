@@ -1191,6 +1191,17 @@ def build():
     QFACTORS["rev_g"] = ttm_rev_g                         # quality_gate="rev_g": keep the faster-growing half
     QFACTORS["ni_margin"] = ttm_ni / ttm_rev.where(ttm_rev != 0)
     QFACTORS["sh_g12"] = sh_adj / sh_adj.shift(12) - 1   # 12m share-count growth (split-consistent): max_dil filter
+    # 2026-12-14 fundamentals A/B (user "test it all"): asset growth, Piotroski F-score, Altman Z (no retained-earnings term)
+    QFACTORS["asset_g"] = _ta / _ta.shift(12) - 1         # quality_gate="-asset_g": keep the slower-growing half
+    _roa, _lev, _cr = ttm_ni / _ta.where(_ta != 0), dt / _ta.where(_ta != 0), _ca / _cl.where(_cl != 0)
+    _gm, _at = gpp / revp.where(revp != 0), ttm_rev / _ta.where(_ta != 0)
+    _y = lambda x: x.shift(12)
+    QFACTORS["fscore"] = ((_roa > 0).astype(int) + (_ttm_ocf > 0) + (_roa > _y(_roa)) + (_ttm_ocf > ttm_ni)
+                          + (_lev.fillna(0) <= _y(_lev).fillna(0)) + (_cr > _y(_cr)) + (sh_adj <= _y(sh_adj) * 1.001)
+                          + (_gm > _y(_gm)) + (_at > _y(_at))).where(_roa.notna() & _y(_roa).notna())
+    _tl = (_ta - eq).where(lambda d: d > 0)
+    QFACTORS["altman"] = (1.2 * (_ca - _cl) / _ta + 3.3 * ttm_opinc / _ta + 0.6 * mktcap / _tl
+                          + 1.0 * ttm_rev / _ta).where(_ta > 0)
     rev_accel = ttm_rev_g - ttm_rev_g.shift(3)           # revenue-growth RE-ACCELERATION (the RKLB tell)
     _REVSEL = {"rev_g": ttm_rev_g, "rev_accel": rev_accel}
     # (A) justified P/B with CAPM cost of equity: r = rf(4%) + beta*ERP(5%), beta = rolling-12mo vs SPY (PIT).
@@ -1398,7 +1409,7 @@ def build():
 
     def run(include_delisted, small_only, min_price=MIN_PRICE, country_ok=None, proxy_etf=False, value_key="pb",
             top5=None, capaware=None, trace=None, ban_first_loss=False, pb_ceiling=None, drop_sectors=None,
-            exclude_tickers=None, start_date=None, end_date=None, warmup=9, sector_rule=None, quality_gate=None,
+            exclude_tickers=None, start_date=None, end_date=None, warmup=9, sector_rule=None, quality_gate=None, qg_cut=None, qsize=None, placebo_seed=None,
             include_months=None, spy200=None, bear_gate=None, hedge=None, growth_etfs=None, adaptive_growth=False,
             growth_fallback=False, top_n=None, size_mode="conv", cost_bps=0.0, lev=1.0, largecap_mode=None,
             defensive_riskoff=None, largecap_keep=None, sector_playbook=False, regime_switch=None,
@@ -1409,6 +1420,7 @@ def build():
         rets, spies, dl_picks, mrets = [], [], 0, []
         _step = int(rebal) if rebal else 1                 # rebalance cadence in months (1=monthly, 3=quarterly)
         _min_dvol = float(min_dvol) if min_dvol is not None else MIN_DVOL   # $/day liquidity floor (executability)
+        _rng = np.random.default_rng(placebo_seed)
         _conv = float(conv) if conv is not None else CONV   # A/D-divergence conviction weight (default div_2x)
         _small_max = float(small_max) if small_max is not None else SMALL   # small-cap size ceiling
         _small_min = float(small_min)                                       # size FLOOR (drop the tiniest names)
@@ -1880,7 +1892,11 @@ def build():
                     _qf = QFACTORS.get(_ag.lstrip("-"))
                     if _qf is not None:
                         vals = [(x, _qf.loc[date, x]) for x in g if pd.notna(_qf.loc[date, x])]
-                        if len(vals) >= 4:
+                        if len(vals) >= 4 and qg_cut:   # soft cut: drop only the worst qg_cut share, keep no-data names
+                            _bad = float(np.quantile([v for _, v in vals], 1 - qg_cut if _neg else qg_cut))
+                            _drop = {x for x, v in vals if (v > _bad if _neg else v < _bad)}
+                            g = [x for x in g if x not in _drop] or g
+                        elif len(vals) >= 4:
                             med = float(np.median([v for _, v in vals]))
                             keep = [x for x, v in vals if (v <= med if _neg else v >= med)]
                             if keep:
@@ -2081,6 +2097,8 @@ def build():
                     p = max(g, key=lambda h: pb.loc[date, h])
                 else:
                     p = _entry_pick(g)          # FLAGSHIP DEFAULT: cheapest (drift-)P/B, optional entry-timing overlay
+                if placebo_seed is not None and g:   # placebo: random eligible name instead of the ranker's pick
+                    p = str(_rng.choice(sorted(set(g) - held) or sorted(g)))
                 held.add(p)
                 if pd.notna(mktcap_usd.loc[date, p]) and mktcap_usd.loc[date, p] > 5e10:
                     mega_picks += 1
@@ -2125,6 +2143,11 @@ def build():
                 else:
                     _cv = accumulating(p, date)                      # default: A/D-divergence (the wired signal)
                 w = _conv if _cv else 1.0
+                if qsize:                           # half size when the pick is below the universe median on a factor ("-x" = lower is better)
+                    _qv = QFACTORS[qsize.lstrip("-")].loc[date]
+                    _pv = _qv.get(p, np.nan)
+                    if pd.notna(_pv) and ((_pv > _qv.median()) if qsize.startswith("-") else (_pv < _qv.median())):
+                        w *= 0.5
                 if size_mode == "accel":            # bigger bet on the hotter sector (weight ∝ 1+accel)
                     _ac = accel.loc[date, etf] if etf in accel.columns else np.nan
                     if pd.notna(_ac):
@@ -2259,7 +2282,8 @@ def build():
                                                     "delisted": False, "mae": None, "conviction": False})
             if wsum <= 0:
                 continue
-            _pull = spy200 == "pullback" and bool(bull_200.get(date, True)) and not bool(bull_50.get(date, True))
+            _pull = (spy200 in ("pullback", "pullback_cash", "pullback_half") and bool(bull_200.get(date, True))
+                     and not bool(bull_50.get(date, True)))
             if tr is not None and spy200 == "pullback":
                 tr["exposure"] = 0.5 if _pull else 1.0
             if ndate is None:              # LIVE pick month: picks recorded in tr, no forward return -> emit & stop
@@ -2269,10 +2293,12 @@ def build():
             _mret = rr / wsum
             if _pull:                      # pullback in an uptrend -> half (below 200d = rebound months, stay full)
                 _mret *= 0.5
+            if spy200 == "sma50_cash" and not bool(bull_50.get(date, True)):   # any SPY < 50d -> cash
+                _mret = 0.0
             if not bool(bull_200.get(date, True)):       # SPY below 200d MA -> risk-off overlays
-                if spy200 == "cash":
+                if spy200 in ("cash", "pullback_cash"):
                     _mret = 0.0                          # sit in cash this month
-                elif spy200 == "half":
+                elif spy200 in ("half", "pullback_half"):
                     _mret *= 0.5                         # de-risk to half exposure
                 if hedge is not None:                    # short `hedge` fraction of QQQ (long value / short growth)
                     _qr = qqq_close_m.iloc[i + _step] / qqq_close_m.iloc[i] - 1
