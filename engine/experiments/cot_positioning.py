@@ -4,7 +4,7 @@ contrarian or continuation signal for the index. Traders in Financial Futures re
 fut_fin_txt_YYYY.zip, curl'd into engine/.cache/cot), E-mini S&P 500 (13874A) -> SPY and E-mini Nasdaq-100 (209742)
 -> QQQ. For each group (dealers, asset managers, leveraged funds, non-reportables): net long / open interest, as a
 z-score against its trailing 52 weeks and as a 3-year percentile (COT index). Positions are as of Tuesday, released
-Friday 15:30; the signal is used from the next Monday close. Slope t of the next 1 / 4-week return on the signal
+Friday 15:30 (signals use positions from 2010; returns only from 2016-12, where the bars start); the signal is used from the next Monday close. Slope t of the next 1 / 4-week return on the signal
 [all | <=2021 | 2022+], and a book long when the COT index is below 20 (contrarian) or above 80, else cash, weekly.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/cot_positioning.py"""
 import glob
@@ -33,8 +33,8 @@ def show(x):
 
 for code, tk in (('13874A', 'SPY'), ('209742', 'QQQ')):
     f = d[d.CFTC_Contract_Market_Code.astype(str).str.strip() == code].drop_duplicates('date').set_index('date').sort_index()
-    px = data.bars(tk, '2010-01-01').adj_close
-    mon = (f.index + pd.Timedelta(days=6)).map(lambda t: px.index[px.index.searchsorted(t)] if t <= px.index[-1] else pd.NaT)
+    px = data.bars(tk, '2010-01-01').adj_close   # Polygon daily bars start 2016-12
+    mon = (f.index + pd.Timedelta(days=6)).map(lambda t: px.index[px.index.searchsorted(t)] if px.index[0] <= t <= px.index[-1] else pd.NaT)
     p0 = px.reindex(mon).values
     fw = {h: pd.Series([px.iloc[min(px.index.get_loc(t) + 5 * h, len(px) - 1)] if pd.notna(t) else np.nan for t in mon],
                        f.index) / p0 - 1 for h in (1, 4)}

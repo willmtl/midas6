@@ -5584,24 +5584,43 @@ FRED timed out from the backend container again. I built the parquet cache from 
 Sources: [Wang 2003, JFM "Investor sentiment, market timing, and futures returns"](https://doi.org/10.1002/fut.10075)
 and Briese's COT index.
 
-**Data and method.** CFTC Traders in Financial Futures reports, 2010-07 to 2026-12 (856 weeks), curl'd from cftc.gov
+**Data and method.** CFTC Traders in Financial Futures reports, 2010-07 to 2026-12 (856 weeks), curl'd from cftc.gov. The signals use positions from 2010, but returns are only measured from 2016-12, where the Polygon daily bars start. (The first run mapped the 2010-2016 weeks onto the first bar; the numbers below are from the corrected rerun.)
 into engine/.cache/cot. E-mini S&P 500 positioning is tested against SPY, and E-mini Nasdaq-100 against QQQ. For each
 trader group, the signal is net long / open interest, taken as a 52-week z-score and as a 3-year percentile (the COT
 index). The signal is used from the Monday close after Friday's release. The slope t-stats below are given for the
 next 1 week and 4 weeks, in the form [all | <=2021 | 2022+].
 
 **Leveraged funds.**
-- SPY: 1-week t +1.3; 4-week t +3.7 | +3.1 | +2.2. The 4-week windows overlap, so the effective t is about half.
-- QQQ: 1-week t +0.1; 4-week t +0.1. It does not carry over.
+- SPY: 1-week t +1.2; 4-week t +3.7 | +2.8 | +2.2. The 4-week windows overlap, so the effective t is about half.
+- QQQ: 1-week t +0.1; 4-week t -0.1. It does not carry over.
 
 **Dealers and asset managers.** Both flip sign between the halves:
-- SPY asset managers, 4-week t: -2.9 up to 2021, +1.2 in 2022+.
-- SPY dealers, 4-week t: +2.0 up to 2021, -2.0 in 2022+.
+- SPY asset managers, 4-week t: -4.1 up to 2021, +1.2 in 2022+.
+- SPY dealers, 4-week t: +3.1 up to 2021, -2.0 in 2022+.
 
 **Non-reportables.** Nothing.
 
-**COT index books** (long when the index is < 20 or > 80, otherwise cash): every one has Sharpe 0.16-0.84, against
-buy-and-hold at SPY 1.08 and QQQ 1.44. Several flip between the halves.
+**COT index books** (long when the index is < 20 or > 80, otherwise cash): every one has Sharpe 0.08-0.62, against
+buy-and-hold at SPY 0.76 and QQQ 0.91. Several flip between the halves.
 
 **Verdict.** Refuted. The one SPY leveraged-funds continuation hint does not show up on QQQ, and it could only be a
 put gate, a family that is already exhausted.
+
+## 2026-12-15 FINRA margin debt timing (engine/experiments/margin_debt.py)
+Source: FINRA margin statistics, monthly 1997-01 to 2026-11, curl'd to engine/.cache/finra and parsed from the sheet
+XML. This follows the "margin debt growth peaks before crashes" folklore and the leverage-sentiment idea of
+[Rapach, Ringgenberg & Zhou 2016](https://doi.org/10.1016/j.jfineco.2016.03.004). Each figure is lagged one month
+for the release delay. Returns run only from 2017, where the bars start. Columns are [all | <=2021 | 2022+].
+
+**Slope t on QQQ:**
+- 12-month growth of debit balances, next 3 months: -1.6 | -1.3 | -1.1. Signs are right, but none is significant.
+- Leverage (debit / free credits), next 3 months: -1.8 | -4.7 | -0.0. All of it comes before 2022.
+- SPY is weaker still.
+
+**Books** (out of the market when 12-month growth > 40%, or when growth is in its trailing top decile):
+- QQQ: Sharpe 0.73 / 0.75, against buy-and-hold at 0.84.
+- SPY: 0.47 / 0.49, against 0.65.
+
+Refuted.
+
+The FRED-based macro timing above also only covers 2017+ for the same reason (Polygon daily bars start 2016-12).
