@@ -4659,3 +4659,34 @@ POC and 70% value area. QQQ / SPY 2017-2026, net 2 bp, mean per trade [all | <=2
 - Overnight after a close below the day's own POC: QQQ +7.3 bp (t 2.8) but +13.2 then +1.7 (2022+); SPY +4.2 / +1.5.
   Weaker and less stable than the close-below-VWAP version.
 Verdict: no edge.
+
+### 2026-12-15: classic volume indicators as SPY / QQQ timing (`engine/experiments/volume_indicators.py`)
+
+Book indicators (Fosback NVI / PVI, Dormeier VPCI, Klinger oscillator, Arms Ease of Movement, Chaikin Money Flow, Quong
+MFI, Elder Force Index) on daily bars 2016-12..2026 (the earliest data.bars history). State signals: long the next
+day when on, cash otherwise. [all | <=2021 | 2022+].
+- Buy-and-hold: SPY 12.0% / Shp 0.71 / DD -34.1%; QQQ 18.1% / 0.84 / -35.6%.
+- NVI > its 255-day EMA: on 99-100% of days, so it is buy-and-hold (QQQ 17.6% / 0.82). Fosback's "bull market" filter
+  never switched off in this sample.
+- PVI > EMA255: on 8-9% of days; QQQ 2.6% CAGR, Shp 0.72. Klinger > signal: SPY 4.3% / 0.41, QQQ 2.3% / 0.23; next-day
+  mean is lower when on. EMV14 > 0: SPY 7.2% / 0.73 (Shp 1.24 <=2021, 0.27 2022+), QQQ 7.8% / 0.61. VPCI > 0 and
+  CMF20 > 0: worse; CMF on days earn 1-3 bp vs 14-19 bp off (t -2.1), i.e. money-flow "accumulation" is followed by
+  weaker days (mean reversion).
+- Events, 5-day forward return vs every-5th-day baseline (SPY +0.26%, QQQ +0.38%): MFI14 < 30 +0.76% / +0.71% (t vs
+  all +1.0 / +0.7, n 58 / 66); MFI14 < 20 n 13-16, t < 1; Elder FI2 < 0 in an uptrend (close > EMA22) +0.26% / +0.39%,
+  same as baseline.
+Verdict: no edge. No state signal beats buy-and-hold on Sharpe in the OOS half; the MFI < 30 dip is the same weak
+oversold tilt already seen with RSI and does not reach t 2.
+
+### 2026-12-15: VPIN flow toxicity on QQQ (`engine/experiments/vpin_wheel.py`)
+
+Easley, López de Prado & O'Hara 2012 ("Flow toxicity and liquidity in a high-frequency world"). QQQ 5-min bars
+2017-2026, bulk volume classification (buy share = Phi(5-min log return / trailing 780-bar std)), volume buckets of
+1/50 of the prior 20-day average daily volume, VPIN = mean |buy - sell| / volume over the last 50 buckets, read at the
+close and ranked against its own past 252 sessions.
+- Next 5 sessions by VPIN rank quintile: mean |daily return| 0.87% (Q1) rising to 1.24% (Q5), so it does forecast
+  volatility, but weaker than today's |return| (corr +0.20 vs +0.42). Next-5d return is highest in Q5 (+0.61%, +0.82%
+  non-overlapping vs +0.09..0.39% elsewhere): toxic days are followed by rebounds, not declines.
+- Final wheel, new puts only when VPIN rank < 0.8: 27.29 / 1.48 / -15.72 vs final 31.29 / 1.83 / -9.56; < 0.5:
+  18.22 / 1.10; the opposite sides are worse too. Skipping puts on high-VPIN days throws away the richest premium.
+Verdict: no edge. VPIN is a weaker volatility forecaster than plain realized volatility; as a put gate it hurts.
