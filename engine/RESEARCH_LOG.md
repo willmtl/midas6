@@ -5161,7 +5161,7 @@ report. Test on the flagship history (577 picks, 2016-08..2026-11): a pick with 
 calm formation-day volume (log 10-day / prior 50-day mean volume < -0.31, the Q1 cut) is swapped for SPY.
 - 44 such picks, mean excess vs SPY +1.10% (t +0.4) vs +3.11% for the rest: weaker, not negative.
 - Veto: 2016-2020 Sharpe 1.57 -> 1.52, CAGR 69.6% -> 65.4%; 2021+ Sharpe 1.25 -> 1.25, CAGR 48.5% -> 46.9%.
-- Loud side (> +0.12 with earnings): +4.20% excess; vetoing it costs 2021+ Sharpe 1.25 -> 1.03.
-- Calm without earnings: +3.46% excess (t +1.6), no reason to skip.
+- Loud side (> +0.12 with earnings, 50 picks): +4.20% excess (t +1.4); vetoing it costs 2021+ Sharpe 1.25 -> 1.14.
+- Calm, any month (117 picks): +3.46% excess (t +1.6); vetoing them costs 2021+ Sharpe 1.25 -> 1.03.
 Verdict: refuted as a flagship veto (baseline here is the history file's basket, not the live flagship Sharpe 1.92;
 the comparison is relative). The Akbas effect does not survive the flagship's own selection.
