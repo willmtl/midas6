@@ -5163,3 +5163,20 @@ Mean abnormal returns (a short earns the negative of these):
 | Day 210 placebo | -1.29% (t -2.8) | -0.30% (t -0.9) | -1.74% (t -2.1) |
 
 There is no lockup effect; if anything, day 180 is better than the days around it. What shows up instead is the known general underperformance of young IPOs against small caps. On days 150 to 170 it averages -3.95% in IS (t -4.8), but only -2.94% (t -1.4) in OOS 2024+. Recent IPOs are often hard to borrow, with fees of 10-50%+ a year, which would eat a 20-day -3% drift. The lockup short is refuted; generic IPO-drift shorting was not pursued because of the borrow cost and the weak OOS result (the same failure mode as the auditor-resignation shorts).
+## 2026-12-15 Spin-offs (Form 10-12B), refuted
+`engine/experiments/spinoff.py`. 196 initial 10-12B filings, 104 matched to a new listing (Form 345 issuer CIK ->
+ticker, first trading session after the filing), 81 pass the filters. Delay 2 cells empty (20-session dollar-volume
+filter needs 10 sessions of history; a pre-registration bug, left as is). Delay 21: 2017-2020 all three holds ~0% CAGR
+(Sharpe -0.04..0.09); IS-best (63d) 2021+ 2% CAGR Sharpe 0.27. 252d hold 2021+ 23% CAGR Sharpe 1.09 DD -32%, but it
+made -1% in sample, so it is not a pick. Small sample. Refuted.
+
+## 2026-12-15 Insider-buy tilt on the flagship's picks, refuted
+`insider_sell_veto tilt`. Picks with any open-market insider buy (Form 4 code P) in the 90 days to formation get double
+weight, exposure unchanged. 2016-2020: 17 picks, excess +9.00% (t 1.10), tilt 103.4% vs 98.3% CAGR (Sharpe 1.96 vs
+2.03). 2021+: 27 picks, -0.54% (t -0.17), tilt 54.4% vs 55.7%. Refuted.
+
+## 2026-12-15 Late-filing notices (NT 10-K / NT 10-Q), refuted
+`engine/experiments/late_filing.py`. 24,705 notices, 11,944 events with a ticker, 1,112 pass $3 / $1M filters. Short
+book (K=10, 0.25%/side, borrow 5%/yr): every cell loses in 2017-2020 (-9..-14% CAGR); IS-best (all, 63d) 2021+ 10%
+CAGR Sharpe 0.45, below SPY. The short works only after 2021, so it can't be picked honestly. Flagship veto: 2 of
+625 picks had a notice, no effect (55.8% vs 55.7% 2021+). Refuted.

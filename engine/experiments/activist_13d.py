@@ -16,16 +16,16 @@ from engine.experiments.insider_cluster import BASE, book
 QS = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
 
 
-def filings13d(q):
+def filings13d(q, form="SC 13D"):
     def build():
         y, n = q.split("q")
         try:
             t = urllib.request.urlopen(urllib.request.Request(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{n}/form.idx", headers=UA), timeout=300).read().decode("latin-1")
         except Exception:
             return pd.DataFrame(columns=["cik", "filed", "file"])
-        rows = [m.groups() for m in re.finditer(r"^SC 13D\s{2,}.+?\s{2,}(\d+)\s+(\d{4}-\d{2}-\d{2})\s+(\S+)", t, re.M)]
+        rows = [m.groups() for m in re.finditer(re.escape(form) + r"\s{2,}.+?\s{2,}(\d+)\s+(\d{4}-\d{2}-\d{2})\s+(\S+)", t, re.M) if m.start() == 0 or t[m.start() - 1] == "\n"]
         return pd.DataFrame(rows, columns=["cik", "filed", "file"])
-    return data._cached(f"edgar/13d/{q}", build)
+    return data._cached(f"edgar/13d/{q}" if form == "SC 13D" else f"edgar/form/{form}/{q}", build)
 
 
 def issuers(q):
