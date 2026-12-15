@@ -49,6 +49,8 @@ def main(form="SC 13D", shift=0, side=1, cut="2020-12-31", f=None):
     side = int(side)
     ic.COST = abs(ic.COST) * side                           # book() subtracts COST; negated below for shorts
     f = pd.concat([filings13d(q, form) for q in QS]).drop_duplicates() if f is None else f
+    if "ticker" in f:                                       # events already keyed by ticker (e.g. news)
+        return run(f.assign(filed=pd.to_datetime(f.filed)), form, shift, side, cut)
     f["cik"] = f.cik.astype(int).astype(str)
     f["filed"] = pd.to_datetime(f.filed)
     iss = pd.concat([issuers(q) for q in QS])
@@ -63,9 +65,12 @@ def main(form="SC 13D", shift=0, side=1, cut="2020-12-31", f=None):
         ok = tk not in last or (d - last[tk]).days > 90
         keep.append(ok)
         last[tk] = d if ok else last[tk]
-    e = e[keep][["ticker", "filed"]].copy()
+    return run(e[keep][["ticker", "filed"]].copy(), form, shift, side, cut, len(f))
+
+
+def run(e, form, shift, side, cut, nf=None):
     e["filed"] += pd.Timedelta(days=int(shift))             # event known in advance (lockup end)
-    print(f"{len(f)} {form} index rows, {len(e)} subject events with a ticker")
+    print(f"{nf} {form} index rows, {len(e)} subject events with a ticker")
     p = panel()
     p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
     p["prev"] = p.groupby("ticker").close.shift()

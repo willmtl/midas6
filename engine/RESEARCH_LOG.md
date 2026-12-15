@@ -5070,3 +5070,8 @@ NT 10-K (591 tradable): IS-best all 21d +12% / 0.66 -> +4% / 0.32. NT 10-Q (622)
 Rule fixed before looking: theme with 5+ in-sample hits (2021-07..2023) and excess t < -1.5 vetoes to SPY, t > 1.5 tilts 2x.
 Hits too sparse: most themes 0-2 hits; upgrade 25 (t +0.6), downgrade 21 (t +0.5), buyback 5 (t -0.8). No theme qualified,
 so veto = tilt = baseline (2024+ 98.1%, Sharpe 2.30). Headline themes carry no flagship filter.
+
+### First news coverage after 90 days of silence (2026-12-15) — refuted
+`news_first [side]`: ticker named in a Polygon article with none in the prior 90 days (27.9k events 2021-09+), next open,
+activist_13d book/filters (now shared via `activist_13d.run`). Ranked on 2021-09..2023, checked 2024+ (SPY 14.1%, Sharpe 0.90).
+Long: IS-best small 63d +8%/Sharpe 0.41 IS, OOS +18%/Sharpe 0.56, DD -31%; all others lower. Short: every cell loses both halves.
