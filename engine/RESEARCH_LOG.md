@@ -6131,3 +6131,11 @@ h 1.0: short 68.5 / 1.96 / -16.7 | 57.8 / 1.68; spread 1.00/0.90 78.3 / 2.08 / -
 h 1.5: short 59.1 / 1.65 / -20.9; spread 1.00/0.90 75.2 / 2.06 / -17.9 | 71.9 / 2.00.
 The ATM/0.90 spread is the cheapest put structure and the only one near short IWM: at h 1.0 it matches short h 0.5 on Sharpe (2.08) with +1.6 CAGR but a deeper DD (-16.4 vs -14.0); 2023+ it keeps the unhedged Sharpe (2.06 vs 2.08) where short IWM drops to 1.68-1.97.
 Gain over no hedge is small (+0.10 Sharpe, DD -18.6 to -16.4). Lead only: needs the daily 80/20 mix test against the IWM h 1.0 short (2.36) before it means anything.
+
+## 2026-12-15: IWM ATM/0.90 put spread hedge in the daily 80/20 (wheel_flag_putspread.py)
+
+Spread P&L from flagship_iwm_putspread booked on each month's last session (shortcut: no daily option marks). 2020-03+ CAGR / daily Sharpe / DD | 2023+:
+unhedged 80/20 43.2 / 2.13 / -12.8 (earlier runs); short IWM h 0.5 41.9 / 2.26 / -11.0 | 36.4 / 2.21; h 1.0 40.1 / 2.36 / -9.6 | 34.0 / 2.23;
+put spread h 0.5 42.3 / 2.09 / -12.4 | 37.8 / 2.12; h 1.0 41.3 / 2.05 / -12.4 | 36.9 / 2.09; h 1.5 40.4 / 2.00 / -12.5; h 2.0 39.5 / 1.95 / -12.6.
+In the daily mix the spread lowers Sharpe below the unhedged 80/20 (2.05-2.09 vs 2.13) and barely moves DD, even with month-end booking flattering it. The monthly-frame lead was the monthly Sharpe of the flagship alone, gone once the wheel is next to it.
+Verdict: refuted; short IWM h 1.0 stays the hedge. Option-based flagship hedges (calls, collars, puts, put spreads) all closed.
