@@ -6116,3 +6116,9 @@ tv/tv_fetch.js USI:PCC D 2000`; the tv cache is per worktree). Wheel puts 1.5x w
 -14.65 avg 1.11x vs frontier 34.81 / 1.81 / -11.12, edge +3.07 (PCCE +3.18, z > 0.5 +1.98); IS 36.48 / 1.97 is at the IS
 frontier, the gain is all 2024+ (40.96 / 1.66). Complacency control (z < -1) edge -2.39, so the sign is right, but Sharpe is
 below the frontier and the edge is one regime. Sharpe-first: refuted; CAGR-only note next to net liquidity and stress reversal.
+
+## Box manufacturing index (Quantpedia 2025, Belobrad), 2026-12-15
+box_index.py: FRED IPN32221S (paperboard containers, NSA) and IPG3222S (converted paper), YoY of the 3-month mean, 1 month
+late, Nasdaq Composite 1972+. Next-month slope t -1.7 / +0.2 / +0.7 [1972-94 | 1995-2009 | 2010+]; 12-month slope negative
+(t -3.3 all, contrarian, a business-cycle valuation effect, not a lead). Long-when-growing books at or below buy-and-hold
+in every period (2010+ Sharpe 0.84 vs 0.98). Refuted.
