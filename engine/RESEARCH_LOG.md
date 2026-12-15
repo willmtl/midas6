@@ -3509,3 +3509,10 @@ are not worse than others (excluding them costs 2.6 CAGR).
 - Call signal leg close < open with a minimum size: > 0.25% identical to the final (31.31), > 0.50% 31.24 / 1.82, > 1% 30.63
   / 1.74 / -15.89 (OOS 24.86). So tiny red days already don't matter (the EMA50 + Sortino trend legs carry it); a 1% bar
   hurts. Dropping a leg: EMA50 + close < open 15.42 / 1.35; Sortino + close < open 23.02 / 1.62; all three legs needed.
+
+## 2026-12-15 — Pivot points on the final wheel and QQQ shares (no edge)
+- wheel_pivots.py: classic floor pivots P=(H+L+C)/3, S1/R1, from the previous day / week / month (adjusted bars). Final wheel 1.0x (earnings skip) 31.3/1.83/-9.6.
+- Put gates (puts only above P / below P / on an S1 bounce): daily 20.1/1.30/-15.0, 24.6/1.37/-17.4, 20.7/1.22/-17.4; weekly 13.9/1.11/-13.9, 28.2/1.77/-9.3, 15.7/1.24/-14.7; monthly 10.9/1.23/-11.7, 26.0/1.50/-17.4, 7.1/1.23/-7.4. All lose CAGR and Sharpe; best (weekly below P) is a weaker copy of always-on.
+- Call gates (calls only below P / also above R1): daily 30.1/1.74/-16.0, 16.4/1.47/-9.2; weekly 31.2/1.82/-9.6 (= base, the call rule already implies it), 19.4/1.54/-9.6; monthly 28.5/1.64/-16.6, 22.7/1.59/-9.4.
+- QQQ shares above P, else T-bills: daily 2.9/0.25/-33, weekly 7.4/0.51/-30, monthly 14.4/0.96/-32 vs buy-hold 17.2/0.76/-36.
+- Verdict: no edge. Pivots add nothing to the final wheel; selling puts at support (S1 bounce) is worse than selling every day.
