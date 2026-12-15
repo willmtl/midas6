@@ -5558,3 +5558,24 @@ universe, with a quintile sort. Q1 is the most negative coskewness, which the pa
 - Long-only Q1-EW: +0.16% (t 0.8).
 All of the spread comes from Q5 (high-coskew stocks) underperforming in 2022+, and nothing appears before 2022. It is
 a stock long-short, not something the QQQ wheel can use, and the long-only leg earns nothing. Refuted.
+
+## 2026-12-15 Macro timing from FRED (engine/experiments/macro_timing.py)
+Each rule is out of the market (earning DTB3) when its macro condition trips, checked monthly. Sources:
+- Growth-trend timing: unemployment above its 12-month mean *and* price below its 10-month SMA
+  ([Philosophical Economics 2016](https://www.philosophicaleconomics.com/2016/01/gtt/)).
+- Term spread: T10Y3M inverted ([Estrella & Mishkin 1998](https://doi.org/10.1162/003465398557320)).
+- Credit spread: BAA10Y above its 12-month mean and rising ([Gilchrist & Zakrajsek 2012](https://doi.org/10.1257/aer.102.4.1692)).
+- Financial conditions: NFCI > 0.
+
+Bars start in 2016-12, so the sample holds one recession (2020). Columns are [all | <=2021 | 2022+]; Sharpe is excess
+over T-bills.
+- QQQ buy-and-hold: 18.2% / 0.84 / DD -33.
+- 10-month SMA (control): 13.8 / 0.79 / -13.
+- Growth-trend: 15.1 / 0.72 / -33. It whipsawed out in the 2020 rebound.
+- Term spread > 0: 11.7 / 0.60. In 2022+ it was -0.7% CAGR, because the curve inverted through the 2023-24 rally.
+- Credit spread: 15.9 / 0.84 / -35.
+- NFCI <= 0: 15.8 / 0.75.
+SPY is the same story: nothing beats buy-and-hold on Sharpe. This is consistent with Goyal & Welch's out-of-sample
+failure of macro predictors. Refuted, and far below the wheel.
+
+FRED timed out from the backend container again. I built the parquet cache from CSVs fetched with curl here.
