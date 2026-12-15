@@ -4757,3 +4757,14 @@ shallower max DD in 89%; bull put higher CAGR in 31%, shallower DD in 87%.
 The Sharpe gain does not hinge on the single realised drawdown. Limits: only 2020+ history is resampled, and resampled daily
 returns ignore overnight gaps, which is where the naked put fails (margin call at -10%). Sharpe-first, the bull put
 0.10/0.02 x2 on all held days remains the candidate: about +0.10 Sharpe in the median path, same DD as the wheel.
+
+## 2026-12-15: Bitcoin weekend move vs Monday QQQ
+
+Script: `engine/experiments/btc_weekend_qqq.py`. Polygon crypto daily bars (X:BTCUSD, UTC days) start 2024-12, so 104
+weekends only (2024-12-23 on); split in halves instead of IS/OOS. Weekend BTC sd 2.54%.
+- Friday close to Monday open (not tradable, QQQ is shut): corr +0.446, t +5.04; bottom quintile -0.68%, top +1.05%.
+  Both halves agree (t +3.81 / +3.32): the weekend news BTC prices is simply priced into QQQ at the open.
+- Monday open to close (tradable): corr -0.217, t -2.24, small reversal; first half t -2.09, second half t -1.01;
+  quintile means +0.37% (q1) vs +0.19% (q5), a spread too small to trade after costs.
+- Monday close to Friday close: corr -0.027, t -0.27; halves flip sign (-0.169 / +0.151).
+No tradable edge, and the wheel sells at the close anyway. Refuted; sample too short to revisit until more crypto history.
