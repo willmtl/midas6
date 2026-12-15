@@ -2553,6 +2553,13 @@ Verdict: drawdown cut (-25% -> -18%) at ~same total, Sharpe gain small and slow-
   near low + vol < 35% -1.9%; any day + vol >= 35% +3.1% (so it is not just volatile ETFs beating SPY); near low + vol >=
   35% + green DD +17.0% t 1.7, n 34 (2002-14 +14.1 n 23, 2015-26 +23.0 n 11, drop best 5 +4.1, worst -44%). ⚠️ Lead,
   not proven: t < 2, cut picked in-sample, ~1.4 trades/yr. Needs a placebo and a vol-cut sweep before any use.
+  VOL CUT SWEEP + PLACEBO (2026-12-15, near low + 1y vol >= cut + green DD; placebo = green DD shifted at random, 100x;
+  x12 / t / n / 2002-14 / 2015-26 / no DD filter / placebo p): 25% +10.1 / 1.4 / 54 / +5.6 / +16.6 / +7.1 / 0.06; 30% +17.8
+  / 1.9 / 39 / +14.2 / +23.1 / +9.7 / 0.02; 35% +17.0 / 1.7 / 34 / +14.1 / +23.0 / +13.1 / 0.08; 40% +19.9 / 1.8 / 27 /
+  +17.9 / +25.7 / +15.2 / 0.07; 45% +10.9 / 1.3 / 13 / +16.8 / -8.8 (n 3) / +10.8 / 0.60; 50% +6.8 / 0.7 / 9. ⚠️ Holds
+  across cuts 25-40% and both eras; near low + high vol is positive even without DD (+7 to +15), green DD adds ~+3 to +8
+  with placebo p 0.02-0.08. Still t < 2 everywhere and ~1.5 trades/yr with 12m holds, worst -44%: watch list / paper
+  only, not a sleeve (sleeves have lost to plain wheel leverage before).
 RSI divergence across stocks (`backend/rsi_ab_divergence_test.py`, 6,437 US names incl. 4,482 delisted, 2014-06..2026,
 close >= $5, 20d $vol >= $5M; pivot divergence from `indicators.divergence`, k 5; bull/bear = SPY vs its 200d). The
 universe used to come from `.data/analyst_ratings.jsonl`, which now holds only delisted names: it now takes every

@@ -207,3 +207,20 @@ for lab, rule in (("near low + vol >= 35%", near & (vol1y >= 0.35)), ("near low 
     print(f"{lab}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(m):.1f} median "
           f"{d.x252.median() * 100:+.1f} | 2002-14 {d[o].x252.mean() * 100:+.1f} (n {o.sum()}) 2015-26 {d[~o].x252.mean() * 100:+.1f} "
           f"(n {(~o).sum()}) | drop best 5 {d.x252.iloc[:-5].mean() * 100:+.1f} | worst {d.x252.min() * 100:+.0f}")
+
+# LEAD CHECK: vol cut sweep 25..50%/yr (a real effect should not live only at 35%), each with a placebo that circularly
+# shifts each ETF's green-DD series (100 draws) -> p = share of draws with x12 >= real.
+print("\n== VOL CUT SWEEP: near low + 1y vol >= cut + green DD, sectors")
+for cut in (0.25, 0.30, 0.35, 0.40, 0.45, 0.50):
+    hv = near[sec] & (vol1y[sec] >= cut)
+    d = trades(hv & green[sec], sec).dropna(subset=["x252"])
+    if len(d) < 5:
+        print(f"cut {cut:.0%}: n {len(d)}"); continue
+    m, o = d.date.dt.to_period("M").nunique(), d.date < "2015"
+    null = [trades(hv & pd.DataFrame({t: np.roll(green[t].values, rng.integers(252, len(green) - 252)) for t in sec},
+                                     index=green.index), sec).x252.mean() for _ in range(100)]
+    no_dd = trades(hv, sec).x252.mean()
+    print(f"cut {cut:.0%}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(m):.1f} "
+          f"median {d.x252.median() * 100:+.1f} | 02-14 {d[o].x252.mean() * 100:+.1f} (n {o.sum()}) 15-26 "
+          f"{d[~o].x252.mean() * 100:+.1f} (n {(~o).sum()}) | no DD filter {no_dd * 100:+.1f} | placebo mean "
+          f"{np.nanmean(null) * 100:+.1f} p {(np.array(null) >= d.x252.mean()).mean():.2f}")
