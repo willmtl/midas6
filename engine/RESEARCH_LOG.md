@@ -5040,3 +5040,8 @@ Benzinga ratings via Polygon (/benzinga/v1/ratings works on our plan; earnings/g
 (long), downgrade, target -20% (short); one per ticker per 30 days, K=10 book, 0.25% per side; 30 cells ranked on
 2016-2020 Sharpe. IS-best initiation-at-buy small 21d +34% Sharpe 1.08 -> 2021+ -8% / -0.05 DD -64%; next pt_up20
 small 5d +16% -> -8%. Best 2021+ cells (+13..+17%, Sharpe 0.65) only match SPY. Womack drift gone. Refuted.
+
+## Flagship picks vs analyst rating news (2026-12-15, `flagship_ratings`)
+Net rating news per pick in 30d before formation (upgrades + buy initiations + target raises - downgrades - target
+cuts), 43% of picks have any. Tercile excess flat in both halves (|mean| <= 1.1%/month). IS-chosen veto (middle
+tercile, ties at 0) 2021+ 24.9% / 1.23, tilt 52.9% / 1.68 vs baseline 55.7% / 1.74. Refuted.

@@ -23,9 +23,7 @@ def articles():
 
 
 def main():
-    M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
-    p = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
-    p["w"] = p.w / p.groupby("date").w.transform("sum") * p.expo
+    p, M = picks()
     a = articles()
     a = a[a.ticker.isin(set(p.ticker))].drop_duplicates("ticker", keep=False)        # ambiguous symbols dropped
     with cf.ThreadPoolExecutor(1) as ex:
@@ -40,6 +38,18 @@ def main():
         return new / old if old > 10 else None
     p["att"] = [att(r) for r in p.itertuples()]
     print(f"{len(p)} picks, {p.att.notna().sum()} with an article and views; by year:", p.assign(y=p.date.str[:4]).groupby("y").att.count().to_dict())
+    judge(p, M)
+
+
+def picks():
+    M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
+    p = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
+    p["w"] = p.w / p.groupby("date").w.transform("sum") * p.expo
+    return p, M
+
+
+def judge(p, M):
+    """terciles of p.att within month; IS (2016-2020) worst tercile vetoed to SPY, best tilted 2x, checked 2021+."""
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
     p["q"] = (p.groupby("date").att.rank(pct=True) * 3 - 1e-9).clip(0, 2.99) // 1
     print(p.groupby([p.date >= "2021", "q"]).ex.agg(["mean", "size"]).unstack(0).to_string(float_format=lambda v: f"{v:+.3f}"))
