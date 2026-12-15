@@ -5628,3 +5628,16 @@ So short-term reversal does not exist inside the flagship: the runners are its b
 - Tilt top r21 ×1.5 / ×2 / ×3: 75.2 / 1.88 / -18.6, then 77.1 / 1.83, then 79.8 / 1.73 / -19.8
 
 Vetoing the runners loses their outsized return. Overweighting them adds CAGR, but concentration raises volatility more, so Sharpe falls in both halves. Equal official weights stay.
+
+## Flagship 52-week-high proximity (2026-12-15) — REFUTED
+
+`flagship_52wk_high.py` measures each pick's close at formation divided by its highest close over the prior 252 sessions (George-Hwang); 483 of 625 picks have a full year of bars. Excess return is measured vs SPY over the holding month. Quintiles, from farthest to nearest the high: +4.34%, +1.43%, +7.04% (t 3.9), +0.93%, +3.05%. There is no order. The books below use the monthly frame, with thresholds from past picks only, as CAGR / monthly Sharpe / max DD, for all | 2016-2020 | 2021+.
+
+- Official: 72.6 / 1.92 / -18.6
+- Veto near high (13% of picks): 71.5 / 1.82 / -32.1
+- Near high ×1.5 / ×2: Sharpe 1.88 / 1.84
+- Veto far from high (20%): 54.5 / 1.52 / -27.0
+- Far from high ×1.5: 74.9 / 1.90 / -18.9
+- Far from high ×2: 76.5 / 1.85 / -19.1
+
+Every variant is below the official 1.92. The 52-week-high effect does not work inside the flagship's picks.
