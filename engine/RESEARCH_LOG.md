@@ -5116,3 +5116,19 @@ Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
 `insider_agg_lev combo`. 2x only when both fixed rules are on, else 1x. 2017-2020: on 17% of months, basket +6.70% vs
 +6.21% off; 118.4% vs const 1.17x 115.3%. 2021+: on 19%, basket +1.92% vs +5.13% off (wrong way); 57.6% vs const
 1.19x 65.7%, Sharpe 1.55 vs 1.71. Refuted.
+
+## 2026-12-15: implied correlation and VIX9D gates on the wheel's puts, refuted
+
+`engine/experiments/wheel_cor_gate.py` uses the same frame as the VVIX test, with TradingView series from 2019. Results, CAGR / Sharpe / max DD over all years (final wheel 31.29 / 1.83 / -9.56):
+
+| Puts only when | Result |
+|---|---|
+| COR1M above its 1y median | 23.27 / 1.56 / -8.91 |
+| COR3M above its 1y median | 24.30 / 1.59 / -8.88 |
+| COR1M up over 5 days | 25.47 / 1.66 / -11.04 |
+| VIX9D above VIX | 22.69 / 1.53 / -12.90 |
+| VIX9D/VIX above its 1y median | 26.11 / 1.63 / -9.06 |
+
+The complements are worse still: 13.7 to 17.4 CAGR. Refuted.
+
+After VVIX, the ten gates of `wheel_gates10`, Sortino/VWAP, pivots and HA, the pattern is clear: any gate that removes some put sales loses more CAGR than it saves in drawdown, because the put premium is the engine. Further ideas should add to the wheel (sleeves, extra legs) rather than gate it.
