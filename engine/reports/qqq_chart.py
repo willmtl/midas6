@@ -74,6 +74,15 @@ cost basis (\"no calls under cost\"), so an assignment is not locked in at a los
 <p><b>Execution.</b> Signals on the close of day D, fills at the close of the next session (D+1) from that day's option quotes{". Exception: when an option expires worthless, the next one is sold at that same expiry-day close (no day lost per cycle)" if BEST else ""}.
 Idle cash earns the T-bill rate. Open options are marked at intrinsic value in the equity curve. Test period 2020-03 to now.</p>
 <p><b>Indicators below the chart.</b> Rolling Sortino with its 0 line, close vs open (%), and the EMA50 overlay on the price.</p>"""
+WHY = {"2020-03": "COVID-19 crash", "2020-09": "tech pullback after the summer 2020 melt-up",
+       "2021-02": "bond yields jump, rotation out of growth stocks", "2021-11": "Fed hikes against 40-year-high inflation",
+       "2024-07": "rotation out of mega-cap tech after soft CPI, then the yen carry-trade unwind and a weak jobs report",
+       "2025-02": "tariff fears, then the April 2 tariffs; bottom the day before the 90-day pause"}   # only causes known for sure
+DD = []
+for p0, g in S.reindex(e.index).groupby(pk):                  # one drawdown per running high: peak to the lowest close before a new high
+    if g.min() / p0 - 1 <= -0.10:
+        DD.append(f"<tr><td>{d(g.index[0])}</td><td>{p0:.2f}</td><td>{d(g.idxmin())}</td><td>{g.min():.2f}</td><td>{(g.min() / p0 - 1) * 100:.1f}%</td><td>{WHY.get(d(g.index[0])[:7], 'not known')}</td></tr>")
+DESC += "<p><b>Drawdowns of 10% or more</b> (blue line: running peak; red line: lowest close since it).</p><table><tr><th>peak</th><th>close</th><th>bottom</th><th>close</th><th>depth</th><th>reason</th></tr>" + "".join(DD) + "</table>"
 json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options{", 20-delta puts" if P20 else ""}{", earnings skip" if EARN else ""}{", 50-delta calls" if C50 else ""} (next-session fills{", resale at the expiry close" if BEST else ""}, 2020-03 to now)",
                note=f"Always a ~{PD * 100:.0f}-delta ~{DTE}-day put when flat{' (none while a mega cap reports within 10 days)' if EARN else ''}. Call (~{CD * 100:.0f} delta, {DTE} days) only when holding shares{"" if BEST else " above their cost"} and the call signal is on: "
                     "close under EMA50 and Sortino < 0 and close under the open. Shaded in the bottom panels: call signal on.",
