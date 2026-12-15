@@ -5014,3 +5014,10 @@ Headline keyword variant (`news_spike kw`): articles naming <= 2 tickers with a 
 (guidance up/cut, buyback, FDA approval, upgrade, downgrade, contract win, offering, probe/lawsuit). IS-best per theme,
 2021-07..2023 -> 2024+: probe short small 63d +19% / 0.68 -> -26% / -0.91 DD -66%; upgrade long small 21d +11% -> -1%;
 buyback long small 63d +8% -> +4%; offering short +5% -> -7%; all others <= +1% in 2024+. Refuted.
+
+## Wikipedia page-view spikes (2026-12-15, `wiki_views`)
+News attention from the Wikimedia pageviews API (daily user views, 2015-07+), 487 of today's S&P 500 members
+(survivorship-biased, flatters longs). Event: views >= 3x / 5x the trailing 60-day mean and >= 1,000, one per ticker
+per 30 days, next-open entry, insider_cluster K=10 book, 0.25% per side. 12 cells (mult x side x hold 5/21/63) ranked on
+2017-2020 Sharpe. IS-best 5x long 63d: +13% CAGR Sharpe 0.81 -> 2021+ +12% / 0.66 DD -32%, vs SPY 2021+ 11.3% / 0.72:
+beta on survivors. Shorts lose -13..-20% in both halves. Refuted.
