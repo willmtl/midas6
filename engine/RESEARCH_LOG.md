@@ -5935,3 +5935,14 @@ Verdict: yearly stays. More frequent rebalancing costs about 1 point of CAGR and
 - December x1.0: 40.1 / 2.36 / -9.6; x1.3: 52.0 / 2.29 / -12.4.
 
 Verdict: robust. Every anniversary month lands within 0.03 Sharpe and 0.6 points of CAGR, so the December choice is not a fitted artefact. December stays (simplest operationally, year-end).
+
+## Hedged 80/20: hedge size and IWM short cost (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_cost.py`. Hedged 80/20 unlevered, yearly December rebalance, short IWM h 1.0 / 1.25 / 1.5 on the flagship sleeve, with the short's borrow plus financing cost at 0.5%, 2% or 5% a year. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 (2023+ 2.15).
+- h 1.0: cost 0.5% 40.1 / 2.36 / -9.6; 2% 39.6 / 2.34; 5% 38.7 / 2.30 (2023+ 2.23 / 2.21 / 2.17).
+- h 1.25: cost 0.5% 39.1 / 2.40 / -9.9; 2% 38.5 / 2.37; 5% 37.4 / 2.32 (2023+ 2.22 / 2.20 / 2.15).
+- h 1.5: cost 0.5% 38.0 / 2.41 / -10.3; 2% 37.3 / 2.38; 5% 36.0 / 2.32 (2023+ 2.21 / 2.18 / 2.12).
+
+Verdict: the hedge survives realistic costs. Even at 5% a year the h 1.0 hedge keeps Sharpe 2.30 vs 2.13 unhedged and 2023+ 2.17 vs 2.15; each 1.5 points of cost takes about 0.3 points of CAGR. Larger hedges add full-period Sharpe only through 2020-22 (h 1.5 to 2022: 2.67) while the drawdown and 2023+ Sharpe get slightly worse, so h 1.0 stays.
