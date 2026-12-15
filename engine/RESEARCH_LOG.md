@@ -6032,3 +6032,13 @@ Five years are identical within 1-3 points. The whole gap sits in a few months.
 0.20 vs 0.21: 2022-04 +0.3 vs -8.9 and 2022-01 -2.9 vs -7.2. The top 5 months are 197% of the log gap (other months favour 0.21).
 Reading: in those months one delta held assigned shares into a big rally (or sat in cash through a drop) and the neighbour did not. It is state luck (shares vs cash at a turning point), not a better strike.
 Verdict: 0.20 has no structural edge over 0.19-0.21. Keep it (nothing better), but treat the 2022 and 2026 margins as luck. Live expectation stays about 26-28% CAGR.
+
+## 2026-12-15: put delta tranche ensemble (wheel_delta_tranche.py)
+
+Idea: split the 208,623 wheel capital into tranches at neighbouring put deltas (each its own contracts, equity summed) to average out the assignment-state luck found in wheel_delta_why.
+2020-03+ CAGR / Sharpe / DD, alone and in the hedged 80/20 (IWM h 1.0, yearly):
+0.20 single 31.3 / 1.84 / -10.5, mix 40.1 / 2.36; 0.20 x3 tranches (same delta, 1/3 capital each) 28.7 / 1.86 / -10.2, mix 38.1 / 2.39;
+0.19/0.20/0.21 tranches 25.2 / 1.70 / -13.5, mix 35.2 / 2.27; 0.18-0.22 x5 tranches 24.1 / 1.70 / -11.2, mix 34.3 / 2.27;
+0.18/0.19/0.21/0.22 without 0.20 21.1 / 1.60 / -14.4, mix 32.0 / 2.21.
+Splitting at the same delta already costs 2.6 CAGR (a ~70k tranche holds only about one QQQ contract, so idle cash). Mixing deltas lands near the neighbour average, as expected.
+Verdict: no gain. The ensemble just shows the unlucky-path wheel is about 21-25% CAGR / Sharpe 1.6-1.7 alone, 32-35% / 2.2-2.3 in the hedged mix. Keep the single 0.20 wheel; use those figures as the conservative live expectation.
