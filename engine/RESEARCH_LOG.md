@@ -6621,3 +6621,33 @@ Script: `engine/experiments/wheel_held_spread_updown.py`. Bull put 0.10/0.02 on 
 | down 1 / up 3 | 36.92 / 1.91 / -10.43 | +3.65 | +10.93 | +2.49 |
 
 Down days are the better day to sell. Up-day-only selling carries a -16.86 drawdown, and its edge turns negative OOS (IS +8.74, OOS -14.15). Selling 3 after down days and 1 after up days beats fixed 2 on edge (+8.64 vs +7.55) and on OOS edge (+7.01 vs +5.93), with Sharpe 1.94 vs 1.93 and DD -8.43 vs -8.89. Its IS edge is lower (9.66 vs 10.33). This is a small gain, chosen after looking at the data. Candidate refinement, same footing as the vol sizing; not adopted.
+
+## 2026-12-16: held-spread day-direction tilt, other splits and subsample check
+
+Script: `engine/experiments/wheel_held_spread_updown2.py`. Same bull put 0.10/0.02 on held days. Plain wheel 31.29 / 1.83 / -9.56; fixed 2 per 100 shares 36.61 / 1.93 / -8.89, edge +7.55 (OOS +5.93); down 3 / up 1 36.27 / 1.94 / -8.43, edge +8.64 (OOS +7.01).
+
+| rule | CAGR / Sharpe / DD | edge | IS | OOS |
+|---|---|---|---|---|
+| down 2.5 / up 1.5 | 36.44 / 1.94 / -8.43 | +8.81 | +9.99 | +6.95 |
+| down 4 / up 0 | 35.91 / 1.94 / -8.70 | +7.47 | +8.96 | +7.11 |
+| down 3 / up 0.5 | 35.51 / 1.93 / -8.43 | +7.88 | +8.69 | +6.46 |
+| down 3 / up 1 x vol ratio | 36.73 / 1.96 / -8.43 | +9.09 | +9.50 | +8.03 |
+
+Twelve subsamples, each dropping a random 10% of held days (seeds 0-11). Edge, fixed 2 vs down 3 / up 1:
+
+| seed | fixed 2 | tilt |
+|---|---|---|
+| 0 | +7.38 (DD -9.12) | +3.11 (DD -10.35) |
+| 1 | +7.66 | +8.88 |
+| 2 | +1.44 | +0.53 |
+| 3 | +6.37 | +2.66 (DD -10.35) |
+| 4 | +6.05 | +7.91 |
+| 5 | -13.23 (DD -16.38) | -8.30 (DD -14.67) |
+| 6 | -6.80 (DD -14.79) | +0.53 (DD -11.71) |
+| 7 | +6.56 | +1.82 (DD -10.78) |
+| 8 | -7.70 (DD -14.76) | -0.76 (DD -11.65) |
+| 9 | +6.83 | +2.33 (DD -10.78) |
+| 10 | +9.51 | +9.33 |
+| 11 | +7.77 | +8.86 |
+
+Verdict: the tilt is not robust. It wins in 6 of 12 subsamples and loses in 6. It softens the three bad draws (5, 6, 8: DD -14.7/-11.7/-11.7 vs -16.4/-14.8/-14.8). But in four ordinary draws (0, 3, 7, 9), it creates a new -10.4 to -10.8 drawdown, and edge falls by 4 to 5 points. On all held days it looks better only because of which days are in the sample. Splits 2.5/1.5 to 4/0 all land at edge +7.5 to +8.8, so no split stands out. Keep fixed 2 per 100 shares as the reference. The day-direction tilt is not a refinement to adopt. Up-day-only selling stays bad (previous entry).
