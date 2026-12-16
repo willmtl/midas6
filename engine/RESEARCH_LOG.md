@@ -4945,3 +4945,22 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 Era decay: do old-data signals still work in the retail era? (`engine/experiments/era_decay.py`)
+User concern: 1990s-2016 backtests test a market with far fewer retail traders (zero commissions 2019-10, the 2020-21
+retail boom, 0DTE 2022+). yfinance SPY 1993+, QQQ 1999+, IWM 2000+; eras A 1993-2008, B 2009-2019, C 2020-2026.
+Signal-day excess next-day return vs the era's mean day, bp (t); C vs A+B Welch t.
+- Short-term reversal (RSI2<10, 3 down days): SPY A +28.8 (t 3.1), B +5.6 (0.6), C +41.6 (2.9); QQQ A +50, B +8, C +35.
+  Not decay, not a retail effect: C is 2020 (SPY RSI2 +149 bp in one year, autocorr -0.32). SPY 2021-26 without 2020:
+  autocorr about -0.05, RSI2 excess +25 bp t 1.7; it tracks volatility (2008, 2020, 2022, 2025 strong; calm years ~0).
+- No C-vs-A+B break reaches |t| 2 on any of 13 rows x 3 ETFs. Closest: Monday QQQ +17.6 bp (t 1.7), IWM +17.0 (1.6).
+- Effects that faded after 2008 (before the retail boom): overnight-minus-intraday SPY +5.8 bp (t 3.0) -> +0.9 / +2.2;
+  QQQ +12.3 (2.7) -> +2.1 / +2.4. IWM overnight still +9.5 (2.4) in C. 12m TSMOM timing beat B&H only in A
+  (dSharpe +0.21..+0.39), negative in B and C. SMA200 mixed (+0.15..+0.19 in C, -0.06..-0.31 in B).
+- Short-vol premium survives but QQQ VXN-RV shrinks: 5.1 -> 4.0 -> 2.7 vol pts (t 2.5, 77% of months > 0); SPY VIX-RV
+  flat 3.0 / 4.4 / 3.5. RVX not on yfinance.
+- Calendar (turn of month, Halloween) no edge in any era.
+Takeaway: the risk is real for effects that died (overnight drift, 12m TSMOM): a 1993+ average flatters them. But no
+signal shows a new retail-era edge hidden by old data; most "edges" in C come from the 2020 crash. Our live/research
+core already avoids old data: QQQ wheel on 2020+ OPRA, flagship 2016-09+, judged 2021+. Their risk is the opposite:
+one short regime, no 2000-02 or 2008 bear in sample (see the synthetic dot-com stress).
