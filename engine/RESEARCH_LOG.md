@@ -4945,3 +4945,10 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 Sector residual reversal / momentum (standalone), refuted
+`sector_residual_reversal.py`: 9 original SPDR sectors, 60d beta vs SPY, L-day residual (L 1/5/20) z-scored by 60d
+residual vol; buy the N most oversold (reversal) or strongest (momentum), long-only or beta-hedged with SPY, 5 bp/side,
+2017-03 to now (Polygon start), IS < 2021-07. Daily (L1) loses everything (Sharpe -0.3..-2.7, costs). Best long-only
+cells Sharpe 0.57 (momentum L5 top1) vs SPY 0.71 / equal-weight sectors 0.64; every hedged cell Sharpe < 0.25,
+most negative. The "unusual relative strength z-score" idea has no edge; long cells are just beta.
