@@ -6224,3 +6224,42 @@ Takeaway: the risk is real for effects that died (overnight drift, 12m TSMOM): a
 signal shows a new retail-era edge hidden by old data; most "edges" in C come from the 2020 crash. Our live/research
 core already avoids old data: QQQ wheel on 2020+ OPRA, flagship 2016-09+, judged 2021+. Their risk is the opposite:
 one short regime, no 2000-02 or 2008 bear in sample (see the synthetic dot-com stress).
+## 2026-12-15 Bollinger lower band + low RSI confluence, refuted
+`engine/experiments/bb_rsi_confluence.py`. Signal: close < BB(20,2) lower band and RSI14 < 30 (also < 35, < 25), read at
+the close; events 10+ sessions apart; excess = forward return minus the unconditional mean; placebo = random days.
+TradingView daily closes (SPX 1947+, NDX 1985+, SPY 1993+, QQQ 1999+, IWM 2000+), halves split at each series' midpoint.
+- Confluence adds nothing over RSI < 30 alone: RSI < 30 almost always sits under the lower band (QQQ 37 of 39 events).
+- SPX 1947+: no bounce (5d +0.15% t 0.63, 20d +0.21% t 0.43). SPY/IWM: signs flip between halves.
+- QQQ/NDX 5d bounce is real: QQQ +2.14% t 3.28 (n 37), NDX +1.38% t 1.98, but the 2nd half carries it (n 19-24,
+  2020/2022 crash clusters); 20d fades.
+- Final QQQ wheel, puts 1.5x for 10 sessions after a QQQ signal: 35.55% / Sharpe 1.74 / DD -11.0 (RSI<30) and 36.14 /
+  1.74 (RSI<35) vs plain 1.15x 36.34 / 1.80 / -11.7 and final 31.29 / 1.83. Loses to plain leverage. OOS 2024+ 30.6 vs
+  29.6 final, tiny.
+- Top-10 US stocks (point in time) 20d minus SPY: confluence +1.38% t 1.39 (n 74) vs every top-10 day +0.66%; BB only
+  +1.25%. Edge over the base < 1%, t < 1. Refuted.
+
+## 2026-12-16 Bollinger lower band + low RSI, standalone dip buy (no options), refuted; breadth version weak
+`engine/experiments/bb_rsi_standalone.py`, 2021+ only (columns all | 2021-2023 | 2024+, CAGR / Sharpe / DD), 10 bp a
+side, idle cash earns 0. Top 500 by dollar volume each January, delisted included (2,987 ticker-years). SPY 10.8% /
+0.69 / -25.4; equal-weight universe 5.5% / 0.38 / -31.6.
+- Per trade it looks great: BB & RSI<30, exit close > SMA20: 4,744 trades +1.96% t 14.5 win 67%, 13 days. The book
+  loses: 10 slots -4.7% / -0.08 / -36.5 (5 slots -4.2%, 20 slots +1.9%). Reason: the mean is carried by mass-signal
+  capitulation days (up to 166 signals at once); slots are already full from the first falling knives of the selloff.
+  Trades the 10-slot book takes average -0.1..+0.7%, whatever the ranking (lowest RSI, highest, random).
+- Every variant below SPY: best stock book BB & RSI<25 exit after 5 days 1/max(10, n) per signal 9.1% / 0.52 / -23.9;
+  RSI<30 and <35 books 1.2% down to -10%. BB only and RSI only both worse than the confluence; next-close entry -5.0%.
+- Single index, all in on a signal: SPY BB & RSI<30 exit mid 4.9% / 0.71 / -6.3 in the market 4% (7 trades); QQQ 5.2%
+  / 0.61; NDX 4.7% / 0.60. Sharpe ties buy and hold at a fraction of its CAGR; 6-9 trades, nothing to lever.
+- Breadth trigger (weak lead): SPY for 10 sessions after >= 10% of the universe prints BB & RSI<30: 6.8% / 0.78 / -7.5,
+  in the market 12% (32 days). 2021-2023 Sharpe 1.00 vs SPY 0.54; 2024+ 0.59 vs 0.86. Halves disagree; no placebo yet.
+
+## 2026-12-16 Bollinger lower band + low RSI dip buy on the Mag 7 only, refuted
+`engine/experiments/bb_rsi_mag7.py`. AAPL MSFT GOOGL AMZN NVDA META TSLA, 2021+, same rules as bb_rsi_standalone.py
+(entry at signal close, 20 sessions max, 10 bp a side, cash earns 0). all | 2021-2023 | 2024+, CAGR / Sharpe / DD.
+- Mag 7 equal weight buy and hold 22.2% / 0.83 / -49.5 (0.72 | 0.96); SPY 10.8% / 0.69 / -25.4.
+- 7-slot book (1/7 each), best: BB & RSI<35 exit mid 7.2% / 0.67 / -11.9, 118 trades +2.45%/trade win 75%, in market 45%;
+  BB & RSI<30 exit mid 5.0% / 0.68 / -7.5 (51 trades +3.84%). RSI<25: 21 trades, 2.8% / 0.64. No rule beats
+  the equal-weight hold on Sharpe in either half except RSI<25 d10 2024+ (1.23 vs 0.96, 21 trades: noise).
+- Per stock, all in on a signal: only 4-22 trades each. Beats its own hold on Sharpe: META RSI<35 (0.78 vs 0.56),
+  AAPL RSI<35 (0.72 vs 0.69), TSLA RSI<30 (0.56 vs 0.42); NVDA loses (-2.5% vs 45.2%). Signs flip between halves.
+- High win rate (70-90%) but too few, too small trades: lower DD only from being out of the market.
