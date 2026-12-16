@@ -4959,3 +4959,18 @@ TradingView daily closes (SPX 1947+, NDX 1985+, SPY 1993+, QQQ 1999+, IWM 2000+)
   29.6 final, tiny.
 - Top-10 US stocks (point in time) 20d minus SPY: confluence +1.38% t 1.39 (n 74) vs every top-10 day +0.66%; BB only
   +1.25%. Edge over the base < 1%, t < 1. Refuted.
+
+## 2026-12-16 Bollinger lower band + low RSI, standalone dip buy (no options), refuted; breadth version weak
+`engine/experiments/bb_rsi_standalone.py`, 2021+ only (columns all | 2021-2023 | 2024+, CAGR / Sharpe / DD), 10 bp a
+side, idle cash earns 0. Top 500 by dollar volume each January, delisted included (2,987 ticker-years). SPY 10.8% /
+0.69 / -25.4; equal-weight universe 5.5% / 0.38 / -31.6.
+- Per trade it looks great: BB & RSI<30, exit close > SMA20: 4,744 trades +1.96% t 14.5 win 67%, 13 days. The book
+  loses: 10 slots -4.7% / -0.08 / -36.5 (5 slots -4.2%, 20 slots +1.9%). Reason: the mean is carried by mass-signal
+  capitulation days (up to 166 signals at once); slots are already full from the first falling knives of the selloff.
+  Trades the 10-slot book takes average -0.1..+0.7%, whatever the ranking (lowest RSI, highest, random).
+- Every variant below SPY: best stock book BB & RSI<25 exit after 5 days 1/max(10, n) per signal 9.1% / 0.52 / -23.9;
+  RSI<30 and <35 books 1.2% down to -10%. BB only and RSI only both worse than the confluence; next-close entry -5.0%.
+- Single index, all in on a signal: SPY BB & RSI<30 exit mid 4.9% / 0.71 / -6.3 in the market 4% (7 trades); QQQ 5.2%
+  / 0.61; NDX 4.7% / 0.60. Sharpe ties buy and hold at a fraction of its CAGR; 6-9 trades, nothing to lever.
+- Breadth trigger (weak lead): SPY for 10 sessions after >= 10% of the universe prints BB & RSI<30: 6.8% / 0.78 / -7.5,
+  in the market 12% (32 days). 2021-2023 Sharpe 1.00 vs SPY 0.54; 2024+ 0.59 vs 0.86. Halves disagree; no placebo yet.
