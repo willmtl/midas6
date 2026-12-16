@@ -4945,3 +4945,15 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16: final QQQ wheel on USO (`experiments/wheel_uso.py`)
+Same rules (down+intra calls, +roll, 0.20 put, 0.50 call), $208,623, 2020-06-01 on (after USO's 1:8 reverse split of
+2020-04-29: from 2020-03 the split leaves an odd lot under 100 shares, the wheel can never sell a call and idles in cash
+to -9.3% CAGR / DD -63.5%; artefact, not a result). CAGR / Sharpe / max DD, then 2021+ CAGR / Sharpe:
+- QQQ 7d skip (live) 24.71 / 1.75 / -9.43, 2021+ 26.19 / 1.78. QQQ buy-hold 16.29 / 0.77 / -35.62.
+- USO 7d skip 12.87 / 0.88 / -27.88; 7d no skip 14.38 / 0.83 / -27.98.
+- USO 30d skip 12.09 / 1.02 / -14.16; 30d no skip 16.06 / 1.45 / -9.40, 2021+ 16.07 / 1.42.
+- USO buy-hold 27.42 / 0.84 / -36.23 (2021-22 oil rally).
+Refuted as a replacement: the 7d wheel on USO keeps half of buy-hold at 3x QQQ-wheel DD, Sharpe 0.88 vs 1.75. Best USO
+cell (30d, no skip, Sharpe 1.45) is the best of four variants on one commodity bull run: weak, below QQQ wheel on every metric.
+Same story as the other single-underlying wheels ([[wheel-qqq-only]]). Data: USO chains fetched from ThetaData 2020-2026.
