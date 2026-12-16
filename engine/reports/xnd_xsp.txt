@@ -1,0 +1,22 @@
+put entries 158; 2026: 22, leftover >= $25k in 15; leftover mean $19,596 (2026 $37,932); finished ITM 27, of them SPX down 27, SPX down >= 2% 19
+
+XND trades 54 (contracts mean 1.3), collateral mean $21,873; P&L over T-bills: total $1,051, mean $19/trade t 0.63; per-trade return on collateral 0.03% (worst -6.1%)
+by year P&L $: {2020: 357.0, 2021: 613.0, 2022: -238.0, 2023: 296.0, 2024: -239.0, 2025: -913.0, 2026: 1176.0}
+2025 real XND quotes: 3 trades, P&L $-1,040 vs QQQ-scaled proxy $-975; median bid/ask spread as % of mid XND 200% vs QQQ 2%
+final wheel: CAGR 31.28 Sharpe 1.83 max DD -9.56 (2020-22 35.20, 2023+ 28.47)
+wheel + XND leftover: CAGR 31.29 Sharpe 1.83 max DD -9.73 (2020-22 35.27, 2023+ 28.45)
+
+Put-spread hedge, long at short-strike moneyness - a, short 5% lower; payoff per $ premium, share of QQQ loss offset
+  a=0.00 QQQ: n 144, premium $97,528 ($677/put), (at mid $93,225), payoff $80,247 -> 0.82 per $; on 25 ITM puts offsets 86% of $93,512 loss = 0.82 loss offset per $ premium; SPX >= 2% down 84%, else 98%
+  a=0.00 XSP: n 144, premium $105,031 ($729/put), (at mid $33,287), payoff $52,192 -> 0.50 per $; on 25 ITM puts offsets 55% of $93,512 loss = 0.49 loss offset per $ premium; SPX >= 2% down 61%, else 3%
+  a=0.02 QQQ: n 143, premium $44,196 ($309/put), (at mid $40,172), payoff $32,957 -> 0.75 per $; on 25 ITM puts offsets 35% of $93,512 loss = 0.75 loss offset per $ premium; SPX >= 2% down 39%, else 4%
+  a=0.02 XSP: n 143, premium $65,066 ($455/put), (at mid $15,014), payoff $27,680 -> 0.43 per $; on 25 ITM puts offsets 30% of $93,512 loss = 0.43 loss offset per $ premium; SPX >= 2% down 33%, else 0%
+
+put sales per non-overlapping 4-week window starting on a sale: 45 windows, >= 2 sales in 41, median 3
+  weekly wing: covers 158 sales; premium $27,102 ($172/sale), recovered $10,438, net cost $16,664 ($105/sale); recovered on assignments $10,438 = 10% of the $104,096 assignment loss
+  35-45d reused: covers 158 sales, bought 45x; premium $96,408 ($610/sale), recovered $112,951, net cost $-16,543 ($-105/sale); recovered on assignments $112,895 = 108% of the $104,096 assignment loss
+  net hedge $ by year (+ = gain): {'long': {2020: 1068.0, 2021: -6283.0, 2022: 19935.0, 2023: -5203.0, 2024: -6056.0, 2025: 20717.0, 2026: -7635.0}, 'wing': {2020: -5937.0, 2021: -3873.0, 2022: -8349.0, 2023: -2609.0, 2024: -1813.0, 2025: 9036.0, 2026: -3119.0}}
+  wheel + long: CAGR 31.51 Sharpe 1.85 max DD -8.39 (2020-22 36.60, 2023+ 27.92)
+  wheel + wing: CAGR 31.03 Sharpe 1.78 max DD -9.99 (2020-22 33.44, 2023+ 29.28)
+
+QQQ vs XND 2025: 8 of 15 sales with an XND quote at the same expiry; credit QQQ $4,306 vs XND $2,583; XND higher on 0, by the switch margin on 0; median spread / ask QQQ 2% XND 42%; P&L to expiry QQQ-only $-635, switch rule $-635
