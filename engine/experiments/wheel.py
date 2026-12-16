@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, part=None, sess_dte=None, cexit=False, boundary=0.0):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -69,6 +69,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up).
     wing: (frac, bool Series): a put sold on its True days also buys the same-expiry put nearest (1 - frac) x strike, held
         to expiry and paid out at intrinsic there (a put spread; the short leg still gets assigned as usual).
+    ncap: cap on a new put's strike notional (live --max): dollars, or "q" = equity at each quarter's first session.
     part: (frac, lag): a put in the money at the close lag sessions before its expiry buys back round(frac x n) contracts
         at that close's ask; the rest settles as usual (partial assignment)."""
     t = bt.t[tk]
@@ -77,6 +78,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={}, n={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = rt = False; rx = None
+        if ncap == "q" and (i == 0 or d.quarter != sess[i - 1].quarter):
+            qcap = eq[sess[i - 1]] if i else cash
         rr = bt.rate.get(d, 0) + (borrow if cash < 0 else cash_spread)
         paid = cash - min(cash, cash_free) if cash > 0 else cash             # IBKR pays nothing on the first cash_free dollars
         att["interest"] += paid * rr / 252; cash += paid * rr / 252
@@ -155,6 +158,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                         s = s[(L * cash // (s.strike * 100)) > n]
                         if len(s):
                             row = s.loc[s.strike.idxmax()]; n = int(L * cash // (row.strike * 100))
+                    if right == "P" and ncap is not None:
+                        n = min(n, int((qcap if ncap == "q" else ncap) // (row.strike * 100)))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
