@@ -4443,6 +4443,25 @@ dots. No wheel change.
   2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
   dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
 
+## 2026-12-15: news-day gaps across all US stocks (fade, follow, bounce), refuted
+Goal: a news-driven stock trade with 100% CAGR. Data: Polygon grouped daily 2017+ (every ticker that traded, delisted
+included, unadjusted; ticker-days within 10 days of a split dropped), letters-only tickers.
+- `gap_news`: 8,799 gap >= 20% days on >= 3x volume. Gap up: open->close -0.85% (median -1.32%), 5-day -0.97%. Gap down
+  open->close -2.3%, but the volume filter uses the full day's volume (not known at the open): look-ahead, the
+  continuation is an illusion (see gap_short). $20+ stocks closing in the bottom 20% of the range: next day +1.2-1.6%.
+- `gap_bounce` (buy a big down day on heavy volume closing at its low at the close, sell next close, 10 bps/side;
+  324-cell grid, pick on 2017-2021): IS-best Sharpe 0.47, OOS CAGR -43%; median cell IS Sharpe -0.19, OOS -0.86.
+- `gap_short` (short gap-downs open->close, no look-ahead, 20 bps/side; 192 cells): median cell -0.3%/trade, IS Sharpe
+  0.38, OOS -0.53. IS-best cell ($5+, $1M+, gap 20%, top 3) IS CAGR 108% / Sharpe 1.37, OOS 3.5% with DD -97%; years
+  swing -85% to +701%. The short's worst intraday point: median +8% above the open, 90th pct +27%: unholdable.
+- `orb_news` (opening-range breakout on the 10 biggest liquid gappers a day, Zarattini-Aziz "stocks in play" style:
+  09:30 5-min bar direction, stop entry at its high/low, stop 0.1 ATR(14), exit at the close, 1% risk, 5 bps/side +
+  $0.005/share; executed on 1-minute bars, 2018+): 18,555 trades, gross -0.13%/trade, net -0.28%, 10% win, 89%
+  stopped; CAGR -90% IS and -94% OOS. On 5-minute execution it looked even worse (-99.9%), half of it a fill bug (stop
+  on the entry bar filled at that bar's open) and half the 5-min bar not resolving entry vs stop. By opening-bar volume
+  share (the paper's selector, proxied by first-bar dollar volume / median daily dollar volume): the top quintile is
+  the worst (gross -0.27% IS / -0.32% OOS); no quintile is positive after costs. Refuted.
+
 ## 2026-12-15 - Flagship: skip names with weak volume flow (A/D, OBV), refuted
 
 `backend/survivorship_smallcap_study.py` kwarg `ad_skip=(measure, q)`: each month skip picks in the universe's bottom q
@@ -4559,3 +4578,394 @@ the rebuild of all picks reproduces the given perf).
 The edge is small-cap stock selection; large caps barely beat SPY. Half the flagship is already large-cap fallback and
 that half lifts Sharpe 1.54 -> 1.92 (diversifier), so keep it. Mid-cap fallback picks are weakest but that is a
 post-hoc slice; no change.
+
+- EDGAR 8-K/13D news events (`engine/reports/news_turnaround/events.csv`, 13,957 events 2025-01..2026-09: activist
+  13D, buyback, FDA approval, primary endpoint, new CEO, strategic alternatives): 60-day mean return -3.8% to +3.4%
+  per type (medians around 0, win 38-53%), split by whether the stock was down before. No event type is a trade, and
+  less than two years of data means no in/out-of-sample split.
+Verdict for the "news stock trade at 100% CAGR" goal: nothing tested gets there out of sample; the only 100%+ number
+(gap_short IS 108%) collapsed to 3.5% CAGR with a -97% drawdown on 2022+.
+
+
+### 2026-12-15: academic calendar effects (`engine/experiments/calendar_academic.py`)
+
+Sources: Quantpedia (pre-holiday #0083, FOMC meeting effect, "FOMC drift occurs in periods of high uncertainty",
+overnight anomaly), Lucca & Moench pre-FOMC drift, NBER w24748. SPY / QQQ daily 2017-2026, 1 bp a side.
+- Overnight drift (close to next open, every night): QQQ 7.0% CAGR / Sharpe 0.54 / DD -31.4% (<=2021 11.5%,
+  2022+ 2.5%); SPY 3.8% (7.4% then 0.2%). Intraday (open to close) about 0. The drift is fading.
+- FOMC day (close t-1 to close t, 55 scheduled meetings 2020+): QQQ +0.35% vs +0.07% other days (t 1.2). When the
+  20-day realised vol is above its 1-year median (VIX stand-in): +0.69% (t 1.6, n 29, positive 2020-2025, 2026 -0.46%);
+  low vol about 0. SPY the same shape, weaker (t 1.0). Matches Martello & Ribeiro but too few events.
+- Pre-holiday (last session before a weekday holiday, n 94): QQQ +0.14% vs +0.08% (t 0.6), SPY t 1.1.
+Verdict: no edge worth a trade. FOMC-day-in-high-vol is a watch item only.
+
+### 2026-12-15: volume batch (`engine/experiments/volume_batch.py`)
+
+User: "we don't experiment enough with volume". Before this: A/D and OBV wheel gates, cross-sectional A/D, 5d/60d
+volume surge, capitulation volume, put/call volume.
+**A. Market volume breadth** from Polygon grouped daily (all common stocks, close >= $5), 2017-2026, 2,509 days:
+- Lowry 90% down day (up volume <= 10%, n 60) and 90% up day (n 35): SPY/QQQ forward 5/20/60d no different from all
+  days (|t| < 1). Second 90% up day within 3 months of a 90% down day: the same.
+- Zweig breadth thrust (10-day EMA of advancers share from < 0.40 to > 0.615 within 10 days): only 5 signals,
+  QQQ +1.96% 5d / +11.3% 60d. Too few to use.
+- 10-day up-volume ratio quintiles: flat across quintiles.
+**B. Cross-sectional** (top 500 by dollar volume each January, delisted included, 10 bp a side, excess Sharpe vs EW;
+IS 2017-2021 | OOS 2022+; IS-vs-OOS rank corr +0.64):
+- High-volume return premium (Gervais, Kaniel & Mingelgrin; 5d vs 50d volume), and the "quiet" version (small 5d
+  price change): long legs lose to EW; the decile spread (hvp_quiet 21d) +0.55 / +0.66 excess Sharpe, 7-9% CAGR long/short.
+- Price-volume correlation (-corr 10d, Kakushadze alpha style): IS spread 1.20, OOS 0.29. Fades.
+- OBV 63d trend: top decile loses to EW in both halves. Amihud illiquidity: bottom (most liquid) slightly positive OOS.
+- Lee & Swaminathan low-turnover momentum: OOS top +0.69 excess vs plain 12-1 momentum +0.62; IS -0.11 vs -0.08.
+  It is momentum, volume adds nothing.
+- Volume dry-up leaders (above SMA50 > SMA200, within 10% of 52w high, 10d/50d volume < 0.6), 20-day hold: -0.28 /
+  -0.02 excess. Breakouts to a 52-week high on 2x volume, 20-day hold: -0.38 / -0.44.
+Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
+
+### 2026-12-15: intraday VWAP and relative volume, QQQ / SPY (`engine/experiments/vwap_batch.py`)
+
+5-minute bars with volume 2017-2026 (2,481 days), 1 bp a side; IS <= 2021 | OOS 2022+.
+- Trend side of VWAP at 10:30 / 12:00 / 15:00, held to the close: about 0 (-1.5 to +0.5 bp). Refuted.
+- Fade a VWAP stretch (|z| > 1.5 / 2 at 12:00 / 14:00): -3 to -6 bp (t -2.4): stretches continue a little. Refuted.
+- ORB-30 with relative volume > 1.5 / 2 (Zarattini & Aziz "stocks in play" filter on an index): noise, n small.
+- **Lead: close below the session VWAP, then overnight.** QQQ +10.5 bp (t 3.6, n 1,041; 10.7 / 10.4 in the two halves)
+  vs +1.2 above VWAP; SPY +8.8 (t 3.8) vs -0.1. Controls: it is not just a down day or low IBS. Down day alone +5.5,
+  IBS < 0.5 alone +8.4; below VWAP with IBS >= 0.5 still +10.5 (QQQ) / +15.8 (SPY); low IBS above VWAP -17.7 / +5.8.
+  QQQ by close/VWAP quintile, furthest below first: +15.5 / +6.4 / +2.2 / +2.6 / -1.1 bp.
+  Books net of 2 bp a round trip: QQQ overnight only below VWAP 8.9% CAGR / Sharpe 0.92 / DD -15.6% in 42% of nights,
+  vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
+  Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
+
+## 2026-12-15: earnings-announcement premium on all liquid US stocks, refuted
+`engine/experiments/earn_premium.py`. Frazzini-Lamont: stocks earn more around scheduled earnings. Universe: 5,812
+Polygon grouped tickers whose median dollar volume reached $20M (delisted included), 4,418 with EODHD report dates,
+$5+ and $20M+ at entry. Buy at the close 2 sessions before the reaction day (report day if before the open, else the
+next session), sell at the reaction-day close, 10 bps per side, equal weight. 58,314 trades: gross +0.03% per trade
+(median +0.05%, win 50%), i.e. no premium beyond normal drift; the book is about 49 names always invested with half
+turning over daily, so costs make it CAGR -42% (2017-2021) and -26% (2022+). Refuted.
+
+## 2026-12-15: ORB on "stocks in play" with the paper's own selection (Zarattini, Barbon & Aziz 2024), refuted
+`engine/experiments/orb_rvol.py` (reuses `orb_news.trade`). Each session: prior close > $5, 14-day average volume >= 1M
+shares, ATR(14) > $0.50, opening 5-minute volume >= 100% of its 14-day average (from one Polygon 5-minute call per
+ticker-year, 31,781 ticker-years, delisted included), top 20 by that ratio. 5-min opening range, stop entry, stop 10%
+ATR, exit at the close, 1% risk, at most 4x / 20 per name, 2018+. Execution on 1-minute bars; a minute that touches
+both the entry and the stop is replayed on Polygon 1-second bars (a second touching both still counts as stopped).
+- 36,477 trades: gross +0.067%/trade, win 13%, 86% stopped; net of 5 bps/side + $0.005/share -0.073%: CAGR -50%
+  (2018-2021) and -45% (2022+).
+- Fill resolution matters most: on 1-minute bars with "touching both = stopped" gross is -0.12%; letting the entry
+  minute never stop out gives +0.14% (the optimistic bound); seconds land at +0.067%.
+- Paper-style costs ($0.0035/share commission only, zero slippage on stop orders): +0.039%/trade, CAGR +27% / Sharpe
+  0.95 / DD -49% (2018-2021) and +35% / 1.10 / -39% (2022+). With 1 bp slippage per side: +8% / +15%; with 2 bp: about
+  zero. The paper's Sharpe ~2.8 does not reproduce; nowhere near 100% CAGR, and the edge is smaller than realistic
+  breakout slippage.
+
+### 2026-12-15: weekly reversal conditioned on volume growth (`volume_batch.py`, `VB_ONLY=rev5`)
+
+Cooper (1999) and Conrad, Hameed & Niden (1994): short-term reversal is stronger when volume did not grow. Top 500
+universe, 5-day return reversal, split by 5-day / prior 5-day volume against the cross-sectional median, weekly
+decile books, 10 bp a side, excess Sharpe vs the equal-weight universe [IS 2017-2021 | OOS 2022+]:
+- plain rev5 long losers: -0.29 | +0.18 (spread +0.37 | +0.55, driven by the short leg of past winners).
+- losers on LOW volume growth (the paper's case): -0.99 | +0.18; spread -0.29 | +0.45.
+- losers on HIGH volume growth: +0.18 | -0.02; spread +0.71 | +0.51.
+The paper's sign does not hold in large caps 2017-2026, and no long leg beats the universe in both halves.
+Verdict: no edge.
+
+### 2026-12-15: earnings announcement premium by past announcement volume (`engine/experiments/ann_premium_volume.py`)
+
+Frazzini & Lamont (2007), Barber et al. (2013): stocks earn a premium around scheduled earnings, mostly in names whose
+past announcements drew high abnormal volume. Top 500 universe, EODHD report dates, 12,483 events with 4 prior
+announcements. Return minus the equal-weight universe, 20 bp a round trip [IS 2017-2021 | OOS 2022+]:
+- pre window (close R-6 to R-1): all -34 bp (t -4.9) | -3 bp; high past-volume tercile -35 | -12; low -48 | -5.
+- full window (to the reaction close): all -59 | -35; high -80 | -66.
+- daily book of open pre windows: IS 3.4% CAGR vs universe 13.3% (excess Sharpe -0.30), OOS 3.4% vs 3.7% (+0.21).
+Even gross of the 20 bp cost the premium is about zero or negative in large caps 2017-2026; the volume split does
+not rescue it. Verdict: no edge.
+
+### 2026-12-15: FINRA daily short volume (`volume_batch.py`, `VB_ONLY=svr VB_IS_START=2018-09`)
+
+New volume source: FINRA Reg SHO consolidated daily short-sale volume files (cdn.finra.org, CNMSshvol, available from
+2018-08; off-exchange TRF prints only), 2,104 days downloaded to engine/.cache/finra. Ratio = short / total, 5-day sums.
+- Cross-section, top 500 (Boehmer, Jones & Zhang; Wang, Yan & Zheng 2020): high short ratio does predict lower returns,
+  weekly decile spread (high minus low) excess Sharpe -1.25 IS 2018-09..2021 | -0.51 OOS 2022+. But it is all in the
+  short leg: the low-ratio long decile is -0.32 | -0.04 vs the equal-weight universe. Abnormal ratio (minus 60d mean):
+  spreads about 0.
+- Market timing, SqueezeMetrics DIX idea (high short share = market makers selling into buyers = bullish): DIX proxy
+  over the top 500 (1d and 5d mean) and the QQQ / SPY own ratios, SPY/QQQ forward 5/20/60d by quintile: not monotonic,
+  no reliable side. QQQ own ratio lowest quintile +4.7% at 20d vs ~+1% others, overlapping windows, one regime.
+Verdict: no long-only edge; the short-leg signal does not help a long-only wheel book.
+
+### 2026-12-15: Market Profile / volume profile rules (`engine/experiments/volume_profile.py`)
+
+Dalton "Mind Over Markets" / Steidlmayer. Prior-session volume profile from 5-min bars (typical price, 0.05% bins),
+POC and 70% value area. QQQ / SPY 2017-2026, net 2 bp, mean per trade [all | <=2021 | 2022+]:
+- 80% rule (open outside the value area, two 30-min closes back inside, trade to the far edge): QQQ -2.0 bp (t -1.1,
+  n 574), SPY +0.5. No edge on either side.
+- Initiative (open outside, no re-entry by 10:30, follow to the close): QQQ -2.3 bp, SPY -4.2 (OOS -6 to -8). A first
+  version showed +12 bp t 3.9: it skipped days that re-entered later in the session (look-ahead). Gap-not-filled-by-10:30
+  control: QQQ +2.1 (t 0.9), SPY -1.6.
+- POC magnet from 10:00: -1.3 / -1.5 bp.
+- Overnight after a close below the day's own POC: QQQ +7.3 bp (t 2.8) but +13.2 then +1.7 (2022+); SPY +4.2 / +1.5.
+  Weaker and less stable than the close-below-VWAP version.
+Verdict: no edge.
+
+### 2026-12-15: classic volume indicators as SPY / QQQ timing (`engine/experiments/volume_indicators.py`)
+
+Book indicators (Fosback NVI / PVI, Dormeier VPCI, Klinger oscillator, Arms Ease of Movement, Chaikin Money Flow, Quong
+MFI, Elder Force Index) on daily bars 2016-12..2026 (the earliest data.bars history). State signals: long the next
+day when on, cash otherwise. [all | <=2021 | 2022+].
+- Buy-and-hold: SPY 12.0% / Shp 0.71 / DD -34.1%; QQQ 18.1% / 0.84 / -35.6%.
+- NVI > its 255-day EMA: on 99-100% of days, so it is buy-and-hold (QQQ 17.6% / 0.82). Fosback's "bull market" filter
+  never switched off in this sample.
+- PVI > EMA255: on 8-9% of days; QQQ 2.6% CAGR, Shp 0.72. Klinger > signal: SPY 4.3% / 0.41, QQQ 2.3% / 0.23; next-day
+  mean is lower when on. EMV14 > 0: SPY 7.2% / 0.73 (Shp 1.24 <=2021, 0.27 2022+), QQQ 7.8% / 0.61. VPCI > 0 and
+  CMF20 > 0: worse; CMF on days earn 1-3 bp vs 14-19 bp off (t -2.1), i.e. money-flow "accumulation" is followed by
+  weaker days (mean reversion).
+- Events, 5-day forward return vs every-5th-day baseline (SPY +0.26%, QQQ +0.38%): MFI14 < 30 +0.76% / +0.71% (t vs
+  all +1.0 / +0.7, n 58 / 66); MFI14 < 20 n 13-16, t < 1; Elder FI2 < 0 in an uptrend (close > EMA22) +0.26% / +0.39%,
+  same as baseline.
+Verdict: no edge. No state signal beats buy-and-hold on Sharpe in the OOS half; the MFI < 30 dip is the same weak
+oversold tilt already seen with RSI and does not reach t 2.
+
+### 2026-12-15: VPIN flow toxicity on QQQ (`engine/experiments/vpin_wheel.py`)
+
+Easley, López de Prado & O'Hara 2012 ("Flow toxicity and liquidity in a high-frequency world"). QQQ 5-min bars
+2017-2026, bulk volume classification (buy share = Phi(5-min log return / trailing 780-bar std)), volume buckets of
+1/50 of the prior 20-day average daily volume, VPIN = mean |buy - sell| / volume over the last 50 buckets, read at the
+close and ranked against its own past 252 sessions.
+- Next 5 sessions by VPIN rank quintile: mean |daily return| 0.87% (Q1) rising to 1.24% (Q5), so it does forecast
+  volatility, but weaker than today's |return| (corr +0.20 vs +0.42). Next-5d return is highest in Q5 (+0.61%, +0.82%
+  non-overlapping vs +0.09..0.39% elsewhere): toxic days are followed by rebounds, not declines.
+- Final wheel, new puts only when VPIN rank < 0.8: 27.29 / 1.48 / -15.72 vs final 31.29 / 1.83 / -9.56; < 0.5:
+  18.22 / 1.10; the opposite sides are worse too. Skipping puts on high-VPIN days throws away the richest premium.
+Verdict: no edge. VPIN is a weaker volatility forecaster than plain realized volatility; as a put gate it hurts.
+
+### 2026-12-15: market-wide Amihud illiquidity and dollar volume as SPY / QQQ timing (`engine/experiments/amihud_market.py`)
+
+Amihud 2002 time-series design. Polygon grouped daily 2016-06..2026, each day the 500 names with the largest prior-day
+dollar volume: ILLIQ = median |return| / dollar volume, DV = their total dollar volume; monthly log mean, level and
+innovation (minus the prior-12-month mean). 108-119 months; terciles cut on <= 2021.
+- Same month (Amihud's "illiquidity shock lowers prices"): confirmed. ILLIQ innovation high tercile SPY -0.17% vs
+  +2.51% low (slope t -3.1), QQQ -0.08% vs +3.31% (t -2.6). Not tradable: it is contemporaneous.
+- Next month (expected illiquidity premium): ILLIQ level slope t +2.4 (SPY) / +2.7 (QQQ) <= 2021, but -0.3 / -0.2 in
+  2022+; high tercile +1.74% / +2.35% vs ~+0.9% / +1.4% is mostly the 2020 rebound. ILLIQ innovation, DV level, DV
+  innovation: |t| <= 1.7 in either half, signs flip.
+Verdict: no edge. The predictive half of Amihud's result does not survive out of sample.
+
+### 2026-12-15: overnight after a close below VWAP, made tradable next to the wheel (`engine/experiments/vwap_overnight_wheel.py`)
+
+The vwap_batch.py overnight lead (long QQQ close to open after a close below session VWAP) with the signal read before
+the closing-auction cutoff: 15:50 (NYSE MOC cutoff, last price of the 15:45 bar) and 15:55 (Nasdaq MOC cutoff, last
+price of the 15:50 bar; QQQ lists on Nasdaq), official close as the look-ahead reference. 2 bp a round trip plus one
+night of margin. Overlay = k x QQQ notional per $1 of wheel equity on signal nights. [all 2020-03+ | IS | OOS 2024+].
+- Alone, QQQ 2020-03+: close signal 11.45% / Shp 1.05, 15:55 10.35% / 0.96, 15:50 6.44% / 0.61. The edge decays fast
+  in the last 10 minutes; SPY the same (9.95 / 4.27 at the close / 15:50).
+- Plain wheel leverage (the bar): x1.15 35.78 / 1.80 / -11.49; x1.25 38.82 / 1.78 / -12.76; x1.4 43.44 / 1.76 / -14.66.
+- Wheel + 0.5 x QQQ (15:50): 34.19 / 1.69 / -14.46, loses to x1.15 on every metric.
+- Wheel + 0.5 x QQQ (15:55): 36.68 / 1.82 / -14.14 (OOS 35.54 / 1.81). Slightly better CAGR and Sharpe than x1.15
+  but DD -14.1 vs -11.5; at matched DD x1.4 gives 43.44 / 1.76. 1.0x: 41.87 / 1.72 / -20.13. SPY overlays are worse.
+Verdict: not adopted. It ties plain leverage on CAGR-per-Sharpe and only at a deeper drawdown, and the 15:55 version
+needs the order in within seconds of the 15:50 bar closing (the Nasdaq MOC cutoff is 15:55:00), so the backtest is an
+upper bound.
+
+### 2026-12-15: volume-based post-earnings drift (`engine/experiments/ann_premium_volume.py`, last table)
+
+Garfinkel & Sokobin 2006 / Gervais et al.: high abnormal volume at the announcement (R-1..R+1 vs R-60..R-11) should
+lead to positive drift, more so after a positive reaction. Same top-500 events, drift close R+1 to R+61 minus the
+equal-weight universe, 20 bp, terciles cut on <= 2021 events. Every cell is negative (the event sample lags the
+universe by about 1-2% a quarter) and there is no volume ordering: up reaction low / mid / high volume
+-135 / -44 / -165 bp IS, -229 / -131 / -197 OOS; down reaction -190 / -120 / -138 IS, -117 / -142 / -101 OOS.
+Verdict: no edge; high announcement volume does not mark a drift.
+
+### 2026-12-15: Wyckoff / O'Neil volume events on SPY and QQQ (`engine/experiments/volume_events.py`)
+
+Daily bars 2017-2026, forward 5 / 20 sessions after the close, non-overlapping, vs an every-h-th-day baseline.
+- Capitulation (down > 2% on volume > 2x the 50-day average): QQQ 5d +1.75% vs +0.37% (t +2.0, n 30, both halves
+  positive), but 20d +1.00% vs +1.48% and SPY 5d -0.00% (n 18). A short bounce after a big down day, the same
+  reversal the wheel already sells puts into; no extra volume information.
+- Low-volume pullback in an uptrend ("healthy pullback"): 20d -0.36% SPY / -1.48% QQQ vs +1.00% / +1.48%, t -1.4 / -1.8.
+  The opposite of the book claim.
+- Distribution cluster (>= 5 IBD distribution days in 25): 20d +1.38% / +2.26%, i.e. slightly bullish, not bearish.
+- Follow-through day: 20d +2.28% / +2.36% vs baseline, t +1.3 / +0.8.
+Verdict: no edge; the book volume rules either do nothing or point the wrong way in 2017-2026.
+
+### 2026-12-15: "tug of war" overnight vs intraday momentum, top 500 (`volume_batch.py`, `VB_ONLY=tow`)
+
+Lou, Polk & Skouras 2019 (JFE): a stock's past overnight returns persist, its intraday returns reverse. Factors from
+adjusted open / close: past 21d and 252d summed overnight log returns, minus the past 21d intraday return (reversal),
+and overnight minus intraday 21d. Decile / quintile, weekly / monthly rebalance, 10 bp, excess Sharpe vs the
+equal-weight universe [IS 2017-2021 | OOS 2022+].
+- Overnight 21d, monthly decile: long-short spread +0.37 | +0.22, the paper's direction in both halves. But the long
+  leg alone is +0.07 | -0.08 vs the universe; the spread comes from the short side. 252d: spread +0.32 | -0.08.
+- Intraday 21d reversal: wrong sign, spread -0.31 | -0.65 (intraday returns continue in large caps here).
+- Overnight minus intraday: spread +0.16 | -0.27.
+Verdict: no long-only edge; the one paper-consistent result (overnight momentum) needs the short leg.
+
+### 2026-12-15: cross-asset lead-lag into SPY / QQQ (`engine/experiments/lead_lag.py`, `tlt_lead.py`)
+
+Quantpedia "oil predicts equity returns" (Driesprong, Jacobsen & Maat 2008), Hong, Torous & Valkanov 2007 (industries
+lead the market: retail, metals, petroleum, real estate) and the copper / gold ratio. ETF proxies 2017-2026: USO, XLE,
+XME, XRT, IYR, CPER / GLD, TLT. Next-month and next-week SPY / QQQ return regressed on this period's predictor return,
+slope t [all | <=2021 | 2022+], plus a timing book signed from the <=2021 fit.
+- Monthly: no predictor has the same significant sign in both halves. Oil (USO) t -0.4 | -0.9 | +0.5 for SPY: the
+  Driesprong effect is absent. XLE -3.1 only in 2022+; IYR -1.1 | -2.1; copper / gold -0.4 | -1.1.
+- Weekly (Friday weeks): TLT +2.5 | +1.8 for SPY, +1.9 | +1.9 for QQQ, the one consistent-looking result.
+  `tlt_lead.py` checks it with total returns (dividends added) across week anchors and 1/2/4-week lookbacks: <= 2021
+  it is about zero for Monday-Thursday anchors (t -0.9..+0.9, one -3.3) and only the Friday anchor is positive; 2022+ it
+  is positive for every anchor (t +1..+2.7). Daily lag 1: +5.9 <= 2021 (2020), -1.3 / -0.9 in 2022+.
+Verdict: no edge. The TLT lead is the 2022+ positive stock-bond correlation regime, not a stable lead; anchor-dependent
+in the first half, so no wheel overlay was run.
+
+### 2026-12-15: 0DTE 15:00 condor on SPXW and XSP at IBKR commissions (`engine/experiments/zerodte.py`)
+
+Retest of the Reddit lead (SPY 15:00 0.20-delta 0DTE iron condor, +5.1% per trade, t 4.8 before fees) on cash-settled
+index options at Interactive Brokers rates (SPX about $1.25 per contract with exchange fees, XSP about $0.60), bid/ask
+fills, 5-minute chains. SPXW 10-wide 2017-2026 (n 1282), XSP 1-wide 2023-04..2026 (n 959).
+- SPXW 15:00 condor 0.20 hold: -1.65% per trade, t -1.4; tp50 -2.78%; tp50+sl2x -3.61%. Only a mid fill is positive
+  (+0.99%, t +0.8). No SPXW configuration (any entry time, delta, exit, calls, puts or condors) has a positive mean at
+  bid/ask.
+- XSP 15:00 condor 0.20 hold: -6.99% per trade, t -5.5; the 1-wide spread and the wide XSP bid/ask eat the credit.
+- Fee sensitivity not run: cutting SPX fees from $1.25 to $0.70 adds about 0.6% per trade on a 10-wide condor, still
+  negative.
+Verdict: refuted. The SPY result came from SPY's tighter quotes and penny strikes and does not carry over to the index
+products. The wheel-sleeve test was skipped.
+
+## 2026-12-15: overnight news sentiment per stock (Polygon news insights), refuted
+`engine/experiments/news_sent.py`. Every Polygon news article 2021-06..2026-11 with its tickers (2.0M article-tickers);
+Polygon's per-ticker `insights` sentiment exists only from late 2024 (0% in 2021-2023, 20% in 2024, 100% 2025+). Per
+ticker and session: articles from the prior 16:00 to 09:25 ET, net = #positive - #negative; $5+, $10M+ median dollar
+volume. Trade the open in the direction of net, exit at the close or the next close, 10 bps per side. 78,020 signals
+(2024-2026): net per trade -0.15% to -0.33% by year and side (gross about 0 either way); top-10-a-day book CAGR -28%
+(day 0) / -27% (day 1). Fading the sentiment is no better (the gross is about zero). No edge.
+
+## 2026-12-15 — news on the flagship's picks (Polygon ticker news, 2021-07+), refuted
+- `backend/flagship_theme_event.py` event_veto rerun with dense Polygon headlines (`news_tk_*`, 18 MB, every pick ticker) instead of sparse core_newsitem: CAGR 76.7% → 77.8%, Sharpe 1.88 → 1.90, DD -21.0% → -20.1% over the full trace. Only ~10 vetoes, about half of them wrong-name matches (Rio2 / SAGA tagged RIO, ABNB "credit card fraud" tips). This is noise, not an edge. Not adopted.
+- `engine/experiments/flagship_news_tilt.py`: 337 picks in 63 months, 71% with news in the 30 days before formation. Excess over the month basket by tercile:
+  - article count: +1.6% (t 0.9), -0.1%, -1.7% (t -1.1). Low attention is slightly better, but the spread has t about 1.4.
+  - net insight sentiment: +0.3%, -0.6%, +0.2%. Flat.
+  - negative-article count: +1.5%, -1.4%, -0.4%. Non-monotone.
+  - None is significant over 63 months. No tilt was adopted, and 100% CAGR is not reached through news on the picks.
+- Name-matched headlines: a pick's news is kept only when the headline names the company (first significant word of `company`), which cut 156k headlines to 35k. Only 2 real vetoes remain (ABSI offering, PAA notes), and both beat SPY. The veto now gives CAGR 76.5% against 76.7%. The earlier +1.1 came from wrong-name matches. Dead.
+- `engine/experiments/flagship_8k.py` checks 8-K items in the 30 days before formation, from EDGAR submissions:
+  - Coverage: 500 of the 625 picks have a current CIK; 46% of those filed an 8-K in the window.
+  - No item separates picks. Excess over the month basket ranges from -3.7% (2.03, n 16, t -1.2) to +1.6% (9.01, n 202, t 1.1).
+  - Preset distress veto (1.03 / 2.06 / 3.01 / 3.02 / 4.01 / 4.02, 9 picks): CAGR 75.5% against 75.7%, Sharpe 1.88 against 1.87.
+  - Delisted picks have no CIK and drop out, so distress filings are undercounted.
+  - Refuted.
+- Trace note: pick `weight` is relative (e.g. 1,1,1,1,4). The month share is weight / sum × exposure.
+- News-timed leverage (`flagship_news_tilt.py`, 2021-07..2026-10, 63 months, borrow 6%/yr):
+  - Rule: lever the flagship in months when its picks' mean Polygon article count (30 days before formation) is below the trailing 12-month median. 32 of 63 months qualify.
+  - Results:
+    - 2x in those months (mean leverage 1.51): **CAGR 100.5%**, Sharpe 1.62, DD -30.7%.
+    - Constant 1.51x: 86.2%, Sharpe 1.61, DD -30.4%.
+    - 1.5x timed: 78.8% against 71.8% constant.
+    - Unlevered baseline over this window: 57.6%, Sharpe 1.68, DD -20.2%.
+  - Basket mean in low-news months is +5.9% against +2.7% in the rest (t 1.46). Placebo of random month sets: p 0.077. The sign holds at 6 / 12 / 24-month lookbacks.
+  - Caveats:
+    - The rule was chosen after seeing the tercile result (low-attention picks better).
+    - There is no out-of-sample period: Polygon news effectively starts 2021-06, and EODHD news before 2021 is too sparse (AMD: 5 articles in Jan 2017 against 331 in Jan 2022).
+    - Sharpe is below the unlevered flagship. Most of the CAGR comes from leverage; timing adds about +14 CAGR over constant leverage.
+    - Possible confound: low news count = smaller or less-covered picks.
+  - Verdict: in-sample hit of 100% CAGR, not significant, not adopted. Paper-track it forward from 2026-12.
+- Out-of-sample check of news-timed leverage, with the picks' 8-K count (30 days before formation, EDGAR) as the news-flow measure, because there is no news data before 2021 (`flagship_8k.py`):
+  - **2016-08..2021-06:** low-news months earn +6.0%, other months +6.5% (t -0.20, placebo p 0.57).
+  - **2021-07+, same measure:** +3.4% against +5.3% (t -0.85), the opposite sign. Timed 2x gives 72.8% CAGR against 86.2% for constant leverage.
+  - So the Polygon low-attention result does not replicate on a second news-flow measure in either period.
+  - Verdict: the 100.5% in-sample hit is noise or specific to that one measure. Refuted, and no paper tracking is needed.
+- Coverage fix: delisted and renamed picks now get their company ID (CIK) from Polygon's ticker record live at the pick date; non-US symbols still have none. Item counts grow, e.g. 9.01 goes from 202 to 240 filings.
+  - Items: still none significant (largest |t| 1.75, item 1.02, n 5). Distress veto unchanged (9 picks, 75.5% against 75.7%).
+  - News-timed leverage with 8-K counts:
+    - 2016-08..2021-06: low-news months +4.9% against +7.3% (t -0.94, placebo p 0.81). Timed 2x 136.3% against constant 148.3%.
+    - 2021-07+: +3.0% against +5.9% (t -1.27). Timed 2x 70.9% against constant 88.1%.
+  - Wider coverage makes the low-news effect, if anything, reversed. Refuted.
+
+## 2026-12-15 — insider cluster buying, market-wide (SEC Form 345 bulk data), refuted
+- `engine/experiments/insider_cluster.py`. The signal is at least 3 distinct insiders buying on the open market (code P) within 30 days, worth $100k+ in total. Settings were fixed before looking.
+- Trades: buy at the next open after the filing, hold 21 sessions; price >= $3 and dollar volume >= $1M; 0.25% cost per side. The book has 10 slots.
+- Sample: 148k purchase filings give 3,389 tradable events in 1,789 tickers.
+- Returns: +0.97% gross per trade (median +0.89%). Yearly means swing between -2.1% (2022) and +3.5% (2023).
+- Book against SPY:
+
+| Period | Book CAGR | Sharpe | DD | SPY CAGR | SPY Sharpe |
+|---|---|---|---|---|---|
+| 2017-2020 | +10.5% | 0.48 | -46% | +13.5% | 0.73 |
+| 2021+ | -1.6% | 0.08 | -61% | +11.3% | 0.72 |
+
+- The published cluster-buy edge does not survive costs on this universe since 2017. Refuted.
+- Grid of 36 cells: cluster 2/3/4 × an officer among the buyers or not × all stocks or small ones ($1-10M dollar volume) × hold 5/21/63 days. Ranked on 2017-2020 Sharpe only.
+  - Best in-sample cell (cluster 2, officer, small, 63 days): 24% CAGR, Sharpe 0.82 in sample. From 2021: **2.1% CAGR, Sharpe 0.22, DD -62%**.
+  - Best 2021+ cell of all 36, picked after the fact (cluster 2, small, 21 days): 17% CAGR, Sharpe 0.76. That is about SPY (11.3%, Sharpe 0.72), and the same cell lost 1% a year in sample.
+  - Insider role and small caps add nothing. Refuted.
+
+## 2026-12-15 Insider conviction buys (Form 4, purchase vs holdings), refuted
+`engine/experiments/insider_conviction.py`. One insider's open-market buy ($100k+) that is >= R of their holdings after
+the trade; one event per ticker per 90 days; K=10 book, 0.25% per side. 12 cells (R 0.2/0.5/0.8 x all/small x hold
+21/63) ranked on 2017-2020 Sharpe. IS-best (R 0.2, all, 63d): 18% CAGR Sharpe 0.74 in sample, 2021+ 2% CAGR Sharpe
+0.22 DD -66%. No cell beats SPY 2021+ (11.3%, 0.72); best OOS Sharpe 0.33. Refuted.
+
+## 2026-12-15 Insider selling veto on the flagship, refuted
+`engine/experiments/insider_sell_veto.py`. Rule fixed before looking: a pick with 2+ distinct insiders selling (Form 4
+code S) $1M+ in the 90 days to formation is swapped for SPY that month. Sold picks: 2016-2020 excess +0.50% (t 0.27,
+55 picks), 2021+ -1.58% (t -1.24, 87 picks); sign flips. Veto CAGR 67.3% vs 75.7% baseline (82.4 vs 98.3 in
+2016-2020, 52.1 vs 55.7 in 2021+), Sharpe 1.74 vs 1.87. Refuted. 10b5-1 flag only exists 2023+, not tested.
+
+## 2026-12-15 Reference: flagship at constant leverage (no news signal)
+Monthly basket x L, borrow 6%/yr on L-1. L 1.35: all 104.4% CAGR Sharpe 1.83 DD -28.6% (2016-2020 139.4%, 2021+
+74.5%). L 1.5: all 117.4%, Sharpe 1.81, DD -31.7% (2021+ 82.8%). 100% CAGR over the full history needs only ~1.3x
+leverage; no news signal tested so far beats constant leverage out of sample, so 100% is a leverage choice, not news.
+
+## 2026-12-15 Discretionary (non-10b5-1) insider sales veto on the flagship, refuted
+`insider_sell_veto.py`, second part. Form 4 10b5-1 box exists from 2023-04 (about half of sales flagged). Same rule
+(2+ sellers, $1M+, 90 days) counting only sales without a plan. 2023-04..2024 (in sample): 10 flagged picks, excess
+-0.27% (t -0.06); veto 68.8% vs 70.4% CAGR. 2025+: 12 picks, -4.72% (t -1.08); veto 100.5% vs 105.8% baseline.
+All-sales veto 2025+: flagged excess -6.91% (t -2.23) but sign was + in 2023-24 (+1.34%), and the veto still lowers
+CAGR. Refuted: too few picks, sign unstable.
+
+## 2026-12-15 Aggregate insider sentiment timing the flagship's leverage, refuted
+`engine/experiments/insider_agg_lev.py`. Ratio = Form 4 buy filings / (buy + sell) in the prior 90 days; 1.5x when
+above its expanding median, else 1x; vs constant leverage at the same mean. 2017-2020: basket +9.87%/month when on vs
++3.00% off (t 2.21), timed 141.8% vs const 1.24x 123.7% (Sharpe 1.90 vs 1.96). 2021+: +4.33% vs +4.62% (t -0.13),
+timed 64.2% vs const 1.15x 63.8%. In-sample edge gone out of sample. Refuted.
+Grid (`insider_agg_lev grid`, 16 cells: lookback 30/60/90/180 x median expanding/24m x 1.5/2.0x, ranked on 2017-2020
+CAGR gain over constant leverage at the same mean): IS-best (90d, expanding, 2x) 191.5% in sample (+38.8 pts over
+constant), 2021+ 72.3% CAGR, +0.2 pts over constant, Sharpe 1.66 (1x flagship 1.74). No cell reaches 100% 2021+
+(best after the fact 94.9%, 60d/24m/2x, +18.9 over constant). Refuted.
+
+## 2026-12-15 Activist stakes (initial SC 13D), refuted
+`engine/experiments/activist_13d.py`. EDGAR full-index form.idx, initial SC 13D only, subject CIK -> ticker via Form 345
+issuer records (nearest within 365 days); 6,658 events with a ticker. Buy next open, K=10 book, 0.25%/side. 6 cells
+ranked on 2017-2020 Sharpe: IS-best (small, 63d) 22% CAGR Sharpe 0.82 in sample, 2021+ -9% CAGR Sharpe -0.25 DD -56%.
+Best 2021+ cell (all, 63d) 12% / 0.52, below SPY (11.3% / 0.72 Sharpe). Refuted. Caveat: a filer that is itself a
+Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
+
+## 2026-12-15 Combo leverage (low 8-K count AND high insider buy ratio), refuted
+`insider_agg_lev combo`. 2x only when both fixed rules are on, else 1x. 2017-2020: on 17% of months, basket +6.70% vs
++6.21% off; 118.4% vs const 1.17x 115.3%. 2021+: on 19%, basket +1.92% vs +5.13% off (wrong way); 57.6% vs const
+1.19x 65.7%, Sharpe 1.55 vs 1.71. Refuted.
+
+## 2026-12-15 Spin-offs (Form 10-12B), refuted
+`engine/experiments/spinoff.py`. 196 initial 10-12B filings, 104 matched to a new listing (Form 345 issuer CIK ->
+ticker, first trading session after the filing), 81 pass the filters. Delay 2 cells empty (20-session dollar-volume
+filter needs 10 sessions of history; a pre-registration bug, left as is). Delay 21: 2017-2020 all three holds ~0% CAGR
+(Sharpe -0.04..0.09); IS-best (63d) 2021+ 2% CAGR Sharpe 0.27. 252d hold 2021+ 23% CAGR Sharpe 1.09 DD -32%, but it
+made -1% in sample, so it is not a pick. Small sample. Refuted.
+
+## 2026-12-15 Insider-buy tilt on the flagship's picks, refuted
+`insider_sell_veto tilt`. Picks with any open-market insider buy (Form 4 code P) in the 90 days to formation get double
+weight, exposure unchanged. 2016-2020: 17 picks, excess +9.00% (t 1.10), tilt 103.4% vs 98.3% CAGR (Sharpe 1.96 vs
+2.03). 2021+: 27 picks, -0.54% (t -0.17), tilt 54.4% vs 55.7%. Refuted.
+
+## 2026-12-15 Late-filing notices (NT 10-K / NT 10-Q), refuted
+`engine/experiments/late_filing.py`. 24,705 notices, 11,944 events with a ticker, 1,112 pass $3 / $1M filters. Short
+book (K=10, 0.25%/side, borrow 5%/yr): every cell loses in 2017-2020 (-9..-14% CAGR); IS-best (all, 63d) 2021+ 10%
+CAGR Sharpe 0.45, below SPY. The short works only after 2021, so it can't be picked honestly. Flagship veto: 2 of
+625 picks had a notice, no effect (55.8% vs 55.7% 2021+). Refuted.
+
+## 2026-12-15 Issuer tender offers (SC TO-I), refuted
+`activist_13d "SC TO-I"`. 4,958 index rows, 1,137 events with a ticker, 337 pass filters. All 6 cells lose in
+2017-2020 (-3..-5% CAGR, Sharpe -0.09..-1.30); IS-best (all, 63d) 2021+ -2% CAGR Sharpe 0.00. Refuted. Unchecked guess:
+many TO-I filers are closed-end funds or odd-lot offers rather than operating-company buybacks.
+
+## 2026-12-15 Takeover targets (SC 14D9) and proxy fights (PREC14A), refuted
+`activist_13d "SC 14D9"`: 629 index rows, 409 events with a ticker, 235 pass filters. All 6 cells lose in 2017-2020
+(Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
+`activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
+2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
