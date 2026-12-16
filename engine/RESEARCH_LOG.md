@@ -4964,3 +4964,31 @@ Earnings skip = the mega-cap window, not SNDK's own reports.
 Refuted. SNDK ran ~14x (adj 6.08 to a 2026 peak, then -75% into 2026-11-25): the 0.50-delta calls cap the run and the
 puts still eat the crash, so the wheel keeps 12% of a 322% move with 3.5x QQQ-wheel DD. Same story as the Mag 7 /
 single-name wheels (2026-12-14): the wheel only works on QQQ. Under 2 years, one name, one bubble: anecdote only.
+
+## 2026-12-16: Cboe put-write benchmarks PUT / WPUT / PUTR / WPTR (+ BXM) vs buy-hold (`engine/experiments/cboe_putwrite.py`)
+
+User asked to investigate Cboe's systematic put-selling indices (cash-secured ATM puts, T-bill collateral): PUT
+(monthly SPX), WPUT (weekly SPX), PUTR (monthly Russell 2000), WPTR (weekly Russell 2000), BXM buy-write as reference.
+Index levels from cdn.cboe.com `*_History.csv` (saved in engine/.cache/cboe/, not committed), from the first year with
+daily prints (PUT 2007, WPUT 2006, BXM 2003, PUTR 2001, WPTR 2011). Buy-hold = SPY / IWM total return (yfinance).
+Excess Sharpe over ^IRX on weekly returns; beta / alpha from weekly excess returns vs the ETF. WPTR has two impossible
+prints (-16% on 2024-09-06 and -17% on 2025-01-31 with IWM -1.9% / -0.9%); "WPTR fix" zeroes those two days.
+
+| index | window | CAGR % | xSharpe | max DD % | B&H CAGR | B&H xSharpe | B&H DD | beta | alpha %/yr | alpha t |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PUT | 2007-2026 | 6.93 | 0.49 | -37.1 | 10.30 | 0.55 | -55.2 | 0.59 | -0.01 | -0.01 |
+| PUT | 2020-2026 | 8.57 | 0.50 | -28.9 | 13.16 | 0.60 | -33.7 | 0.56 | -0.22 | -0.10 |
+| WPUT | 2006-2026 | 4.44 | 0.30 | -28.6 | 10.47 | 0.55 | -55.2 | 0.52 | -1.87 | -1.51 |
+| WPUT | 2020-2026 | 2.72 | 0.05 | -25.6 | 13.16 | 0.60 | -33.7 | 0.56 | -5.80 | -2.62 |
+| BXM | 2003-2026 | 6.41 | 0.44 | -40.1 | 10.85 | 0.58 | -55.2 | 0.62 | -1.04 | -0.97 |
+| PUTR | 2001-2026 | 7.34 | 0.44 | -46.2 | 7.94 | 0.38 | -58.6 | 0.55 | 1.73 | 1.20 |
+| PUTR | 2020-2026 | 6.74 | 0.32 | -39.0 | 8.02 | 0.32 | -41.1 | 0.51 | 0.75 | 0.24 |
+| WPTR | 2011-2026 | -4.71 | -0.37 | -72.9 | 9.03 | 0.43 | -41.1 | 0.53 | -10.25 | -4.58 |
+| WPTR fix | 2011-2026 | -2.54 | -0.25 | -61.2 | 9.03 | 0.43 | -41.1 | 0.51 | -8.06 | -4.55 |
+
+(2009-19 and 2023+ rows in the script output: same picture; PUT 2009-19 alpha +0.41 t 0.30.)
+
+Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alpha (PUT, PUTR t 1.2) or negative alpha
+(weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
+is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
+gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
