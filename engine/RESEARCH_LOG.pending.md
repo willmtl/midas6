@@ -207,3 +207,15 @@ Batch 9:
   quartiles flat (0.4-1.2%), OOS split 1.00% t 1.45 at mid only. Refuted.
 - Recycle puts at ask <= $0.03/0.05/0.10 a session early: 32.88/33.06/32.75, Sharpe 1.84-1.85, worst -$21.6k..-31.8k. Noise.
 - Long upside call on covered calls: +2% one week later 33.35/1.81, same expiry 32.72/1.82, +4% lower. Refuted.
+
+## 2026-12-16 — Covered strangle deep dive (engine/experiments/wheel_strangle.py)
+Batch 9 lead: a 0.20-delta 7d put next to each covered call (contracts = call contracts), overlay with mid fills, $0.65/contract, intrinsic settle.
+- Events: only 20 puts (every covered call the base sells sits in a share phase; 15 phases, 801 sessions). Strikes 2.1-5.4% OTM, worst QQQ move to expiry -3.96% (2020-09), all 20 win, +0.28..+0.78% of equity each. 20 wins is a small sample, not proof of safety.
+- Placebo: 20 random-week 0.20 puts sized the same, 500 draws. Inside share phases median Sharpe 1.85, p95 1.89, p(>= real 1.90) 0.000; any week median 1.83, p 0.002. So the call-week timing beats random weeks, but the gain over random weeks is small (+0.05 Sharpe); most of the gain is the short-put premium itself.
+- Every week of every share phase (7d put whenever none is open, contracts = shares / 100, 172 puts):
+  - 0.10 delta: 38.22 / 1.97 / -9.76, 2020-22 44.01, 2023+ 34.13, win 98%, worst -$38k (2024-07-12).
+  - 0.20 delta: 43.54 / 2.04 / -10.78, 2020-22 50.81, 2023+ 38.46, 2022 37.4, 2024 16.4, win 95%, worst -$91k (2025-11-11). Every calendar year positive.
+  - Compare plain wheel lev 1.3: 41.63 / 1.80 / -13.73.
+- Risk: put notional ~0.95x equity on top of 1x shares, so share phases carry ~2x gross downside. A next-day gap costs the put leg (BS at 1.5x IV) -10% gap 8.5% of equity, -20% gap 18.4%, on top of the shares' own loss (about -28% / -38% total). The sample starts 2020-03, so it holds no crash inside a share phase. The overlay settles losses at intrinsic and doesn't model assignment doubling the share count.
+- Same family as the stale "held-shares put" memory (that was x2 / spread on held-no-call days, DD -16). This x1 every-week version keeps DD at -10.78.
+- Verdict: candidate (best Sharpe add-on so far at unchanged DD); not adopted. Needs an in-wheel path simulation (assignment adds shares) and a margin / buying-power check before any live use.
