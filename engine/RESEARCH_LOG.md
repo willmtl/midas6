@@ -6197,3 +6197,12 @@ Verdict: a valuation statement (low 10-year expected returns, like CAPE), not a 
 - Change in retail share: Q1-Q5 +0.09% (t +0.4).
 - 12-2 momentum control: Q5-Q1 +1.47% (t 1.5), so the sample can detect a known effect of that size.
 - No dark-pool or retail-flow signal reaches |t| 1.6 overall. Paid "dark pool print" feeds (block-level, real-time) are a different product and remain untested; the free weekly aggregates carry no stock-selection edge here.
+
+## 2026-12-16 Pocket pivot and Minervini VCP breakout, refuted
+`engine/experiments/xs_pocket_vcp.py`. Top 500 by dollar volume, 2017+, first signal per stock per 20 sessions, excess vs the equal-weight live universe, t from monthly means [all | 2017-21 | 2022+]. Control = stocks in the trend template on any day.
+- Control: 20d +0.18%, 60d +0.43%.
+- Pocket pivot: 20d -0.15% (t -1.5; 2017-21 t -3.0), 60d -0.10%.
+- Pocket pivot inside the trend template: 20d -0.04%, 60d +0.33%.
+- VCP breakout on 1.5x volume (n 2650): 5d -0.01%, 20d +0.03%, 60d +0.71% (t +1.6; halves +0.62 / +0.94), only +0.28% over the control.
+- Plain 20-day-high breakout in the template: 20d +0.30%, 60d +0.40%.
+- Breakouts and volume pivots add nothing over owning the trend-template stock on any day, and the template itself barely beats the market.
