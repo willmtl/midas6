@@ -5173,3 +5173,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Longs: three guidance-raise wordings; shorts: "lowers full year guidance", "material weakness", "should no longer be relied upon", "delisting determination". "record revenue" returned nothing again (twice).
 - IS-best: "raises full year guidance" all/63 IS Sh 0.73, OOS 2021+ +4% Sh 0.30. "raised its full year" (n 10070) OOS -1%.
 - Best OOS: material weakness / delisting determination shorts small/21 +12..+15% Sh 0.5-0.6, IS negative, before borrow.
+
+## 2026-12-16 EDGAR form-type events (activist_13d forms, pre-registered): refuted
+- Shorts: NT 10-K (5076 events), NT 10-Q (8791), UPLOAD comment letters (23785), S-3 shelf (7146); longs: SC 13G (28656), SC TO-T tender target.
+- IS-best: NT 10-K short all/21 (n 591 after filters) IS Sh 0.66, OOS 2021+ +4% Sh 0.32.
+- Best OOS: NT 10-Q short small/21 +16% Sh 0.87 but IS negative (-0.23 Sh), before borrow. Nothing else near.
