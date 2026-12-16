@@ -249,7 +249,8 @@ def wheel_runs(bt, what):
     return e0, log
 
 
-def dcal_test(bt, e0):
+def dcal_weeks(bt, D=0.25):
+    """One double calendar per 7d expiry cycle at short delta D: per side (debit, exit value) at mid and at natural."""
     t, sess = bt.t["QQQ"], bt.sessions
     a = t.ind.adj; rv = a.pct_change().rolling(20).std(); quiet = rv < rv.rolling(252).median()
     out, i = [], 0
@@ -263,7 +264,7 @@ def dcal_test(bt, e0):
         x = sess[k]; S1 = t.close[x]; r = dict(d=d, x=x, quiet=bool(quiet.get(d, False)))
         for side, j, sg in (("P", 0, -1), ("C", 1, 1)):
             sh7 = s7[j][(s7[j].bid > 0)]
-            K = sh7.index[(sh7.delta.abs() - 0.25).abs().argmin()]
+            K = sh7.index[(sh7.delta.abs() - D).abs().argmin()]
             if K not in s30[j].index:
                 break
             lo = s30[j].loc[K]; q = t.quote(x, side, K, lo.expiration)
@@ -275,7 +276,42 @@ def dcal_test(bt, e0):
         else:
             out.append(r)
         i = k
-    df = pd.DataFrame(out).set_index("d")
+    return pd.DataFrame(out).set_index("d")
+
+
+def dcal_ret(df, phi=0.0, sides="PC"):
+    """Return on debit, filled phi of the way from mid (0) to natural (1), fees in."""
+    at = lambda s, j: (1 - phi) * df[s + "mid"].str[j] + phi * df[s + "nat"].str[j]
+    deb = sum(at(s, 0) for s in sides); val = sum(at(s, 1) for s in sides)
+    return (val - deb - FEE / 100 * 3 * len(sides)) / (deb + FEE / 100 * 2 * len(sides))
+
+
+def overlay(e0, df, ret, f):
+    pnl = f * e0.reindex(ret.index).values * ret.values
+    return e0 + pd.Series(pnl, df.x[ret.index].values).groupby(level=0).sum().reindex(e0.index, fill_value=0).cumsum()
+
+
+def dcal_robust(bt, e0):
+    sh = lambda ov: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(WH.stats(ov))
+    b = WH.stats(e0); print(f"\n== 6b double calendar robustness, wheel base {b['cagr'] * 100:.2f} / {b['sharpe']:.2f} / {b['max_dd'] * 100:.2f}")
+    for D in (0.15, 0.20, 0.25, 0.30, 0.35):
+        df = dcal_weeks(bt, D)
+        for phi in (0.0, 0.1, 0.25, 0.5):
+            r = dcal_ret(df, phi); q = r[df.quiet]
+            print(f"  delta {D:.2f} fill {phi:.2f}: all {r.mean() * 100:+6.2f}% t {tstat(r):5.2f} | quiet {q.mean() * 100:+6.2f}% t {tstat(q):5.2f} | "
+                  f"2% all {sh(overlay(e0, df, r, 0.02))} | 2% quiet {sh(overlay(e0, df, q, 0.02))}")
+        if D == 0.25:
+            r = dcal_ret(df)
+            print(f"  delta 0.25 mid, n {len(r)}, worst week {r.min() * 100:.1f}%, p5 {r.quantile(.05) * 100:.1f}%, debit avg ${sum(df[s + 'mid'].str[0] for s in 'PC').mean():.2f}")
+            for f in (0.01, 0.02, 0.03, 0.05, 0.10):
+                print(f"    size {f:.0%}/week: all {sh(overlay(e0, df, r, f))} | quiet {sh(overlay(e0, df, r[df.quiet], f))}")
+            for y, g in r.groupby(r.index.year):
+                gq = g[df.quiet[g.index]]
+                print(f"    {y}: all n {len(g):2d} {g.mean() * 100:+6.2f}% hit {(g > 0).mean() * 100:3.0f}% | quiet n {len(gq):2d} {gq.mean() * 100:+6.2f}%")
+
+
+def dcal_test(bt, e0):
+    df = dcal_weeks(bt)
     print(f"\n== 6 double calendar: {len(df)} weeks (7d 0.25-delta short, ~30d long same strike, closed at the 7d expiry), fees $0.65 x 3 legs/side")
     for how in ("mid", "nat"):
         for name, sides in (("put cal", "P"), ("call cal", "C"), ("double", "PC")):
@@ -405,6 +441,8 @@ def main():
     e0, log = wheel_runs(bt, what)
     if "dcal" in what:
         dcal_test(bt, e0)
+    if "dcal2" in what:
+        dcal_robust(bt, e0)
     if "earn" in what:
         earn_test(bt, log)
     if "zebra" in what:

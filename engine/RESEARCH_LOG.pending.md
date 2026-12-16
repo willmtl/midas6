@@ -152,3 +152,11 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    -0.35% (mid, t -5.0) / -0.85% (nat); deep call -0.21% / -0.52%. Time value 1.43% vs 1.26% of spot. Refuted.
 10. Cap next put strike at old strike after rally (+1/+2/+3/+4%): 31.21/1.81/-9.60, 30.31/1.76/-9.72, 31.24/1.78/-10.82,
    31.86/1.81/-10.80; premium given up 1.57-0.66%/yr; ITM expiries 6->1 at +1%. Refuted.
+6b. Double calendar robustness (user: QQQ combos fill at mid live). Fill = fraction of the way mid (0) -> natural (1).
+   Short delta 0.15: +4.62%/wk on debit t 3.12, fill 0.10 +4.13 t 2.83, 0.25 +3.43 t 2.38, 0.50 +2.33 t 1.64;
+   2% overlay 34.98 / 2.00 / -11.59 (fill 0.25: 34.37 / 1.95). Delta 0.20: +3.89 t 2.81, 2% 34.58 / 1.99 / -12.29.
+   Delta 0.25: +3.38 t 2.31; 0.30-0.35 weaker (t < 1 at fill 0.25). Smooth in delta: lower is better.
+   Delta 0.25 sizing: 1/2/3/5/10%/wk all weeks 1.91/1.96/2.00/2.02/1.91 Sharpe, DD -11.8/-12.7/-13.6/-15.4/-20.1;
+   quiet weeks only 5% 35.52 / 2.01 / -9.68. Worst week -75% of debit, p5 -39%, avg debit $9.80.
+   By year (0.25, mid): 2020 +7.6, 2021 -2.3, 2022 +1.7, 2023 +0.5, 2024 +6.6, 2025 +8.5, 2026 +1.7 %/wk.
+   Candidate: 0.15-delta double calendar, 2-3% of equity/week, if fills stay within ~25% of half-spread. Not in live.
