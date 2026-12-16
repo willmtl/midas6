@@ -3,13 +3,14 @@ mega-cap earnings skip, $208,627, sell at the bid / buy at the ask). IS <= 2023,
   cap    live put notional cap: fixed $210,000 vs reviewed each quarter against equity (wheel(ncap=))
   hit    strike from the empirical 5-session move quantile (past 3 years; raw or scaled by 20d RV) instead of 0.20 delta
   swap   put entry replaced by a bull put spread + ATM/+4% call spread, same expiry, held to expiry (no assignment)
-  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates, OTM=1 for an OTM sweep, SIZE=1 size/take grid, FILL=1 fill haircuts, WF=1 walk-forward
+  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates, OTM=1 for an OTM sweep, SIZE=1 size/take grid, FILL=1 fill haircuts, WF=1 walk-forward, PAGE=1 chart JSON for the qqq_wheel.html tab
   d50    debit put spread (long at the short put's strike, short w lower) bought when the open short put reaches 0.50
          delta, closed when it falls under 0.30 or the put leaves; fills at the next close, overlay P&L
   tom    no new call in the last 3 / first 3 sessions of each month
 Edge = CAGR minus the plain wheel's CAGR at the constant leverage giving the same max DD (0.5..1.5 grid).
 Run: python engine/experiments/wheel_ten.py [cap hit swap hedge d50 tom]"""
 import dataclasses
+import json
 import os
 import sys
 import numpy as np
@@ -129,7 +130,7 @@ def hedge_test():
     head('4. partial profit on the monthly crash put')
     first = set(pd.Series(sess, sess).groupby(sess.to_period('M')).first())
 
-    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None, buy=1.0, hc=0.0):
+    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None, buy=1.0, hc=0.0, log=None):
         # buy: fill at bid + buy x spread (1 = ask, 0.5 = mid); hc: haircut on every bid we sell or mark at
         pnl, pos, prev, sold = pd.Series(0.0, sess), None, 0.0, 0
         for d in sess:
@@ -137,15 +138,18 @@ def hedge_test():
             mark = 0.0
             if pos is not None:
                 if d >= pos['exp']:
-                    pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; pos = None; prev = 0.0
+                    pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; prev = 0.0
+                    log is not None and log.append((d, 'expired', pos, max(pos['k'] - S[d], 0))); pos = None
                 else:
                     m = s[(s.strike == pos['k']) & (s.expiration == pos['exp'])] if s is not None else []
                     bid = m.iloc[0].bid * (1 - hc) if len(m) else None
                     mark = bid * 100 * pos['n'] if bid is not None else prev
                     if d in first:
+                        log is not None and log.append((d, 'closed', pos, bid))
                         pnl[d] += mark - prev; pos = None; prev = mark = 0.0
                     elif k and bid is not None and not pos['took'] and bid >= k * pos['cost']:   # take frac at the bid
                         cut = max(1, round(frac * pos['n'])); pos['n'] -= cut; pos['took'] = True; sold += 1
+                        log is not None and log.append((d, f'sold {cut} at {bid / pos["cost"]:.1f}x', dict(pos, n=cut), bid))
                         pnl[d] += mark - prev; prev = mark = bid * 100 * pos['n']
                         if not pos['n']:
                             pos = None
@@ -156,6 +160,7 @@ def hedge_test():
                 px = c.bid + buy * (c.ask - c.bid)
                 pos = dict(k=c.strike, exp=c.expiration, n=n, cost=px, took=False); pnl[d] -= px * 100 * n
                 mark = c.bid * (1 - hc) * 100 * n
+                log is not None and log.append((d, 'bought put', pos, px))
             if pos is not None:
                 pnl[d] += mark - prev; prev = mark
         return pnl.cumsum(), sold
@@ -166,6 +171,41 @@ def hedge_test():
                 (None, 0, 0.03), (3, 0.5, 0.03), (None, 0, 0.10), (3, 0.5, 0.10))
     if os.environ.get('OTM'):    # OTM sweep, hold vs sell half at 3x
         grid = tuple((k, f, o) for o in (0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.07, 0.10) for k, f in ((None, 0), (3, 0.5)))
+    if os.environ.get('PAGE'):   # chart JSON for the QQQ wheel page's crash-put tab (chart_html.py, then a tab in qqq_wheel.html)
+        lg = []; h, sold = overlay(otm=0.02, k=3, frac=0.5, log=lg); hh, _ = overlay(otm=0.02)
+        e1, e2 = e0 + h, e0 + hh
+        st = lambda e: {**stats(e), 'cagr 2020-23': stats(e[IS])['cagr'], 'cagr 2024+': stats(e[OOS])['cagr']}
+        tr = [[str(d.date()), a, float(p['k']), None if x is None else float(x), str(p['exp'].date()), float(e1[d]),
+               f"{p['n']} contracts, strike {p['k']:g} exp {p['exp'].date()}, " +
+               (f"paid {x:.2f} (ask)" if a == 'bought put' else f"sold at {x:.2f} vs cost {p['cost']:.2f}" if x is not None else 'no quote')]
+              for d, a, p, x in lg]
+        yr = ''.join(f"<tr><td>{y}</td><td>{(e1[str(y)].iloc[-1] / e1[str(y)].iloc[0] - e0[str(y)].iloc[-1] / e0[str(y)].iloc[0]) * 100:+.2f}%</td></tr>"
+                     for y in sorted(set(sess.year)))
+        desc = f"""<p><b>Idea.</b> Insurance next to the live QQQ wheel (no wheel rule changes): one ~30-day QQQ put a little under spot,
+bought every month. It costs about 1 point of CAGR a year and pays in sharp drops; selling half once it has tripled banks part of the crash gain.</p>
+<p><b>Rule.</b> First session of each month, 15:30-15:45: buy the QQQ put ~30 days out, strike nearest 0.98 x spot, contracts = round(0.5 x account / (100 x QQQ)),
+limit at mid then walk to the ask (backtest pays the ask). If its bid reaches 3x cost, sell half at the bid (once). At the next month's first session sell the rest
+at the bid and buy the new put; if it expires first it settles at intrinsic. Marked at the bid.</p>
+<p><b>Result (CAGR / Sharpe / max DD, 2020-03 to now, real chains).</b> Wheel 31.28 / 1.83 / -9.56. + 2% put held 29.44 / 1.89 / -7.70.
++ 2% put, half at 3x 30.50 / 1.94 / -7.69 (IS 1.96, OOS 1.96), edge +4.93 vs plain wheel at the same DD. {sold} takes.</p>
+<p><b>Strike.</b> Sharpe rises toward ATM in both halves: 0% 2.00, 1% 1.98, 2% 1.94, 3% 1.91, 5% 1.90, 10% 1.84 (half at 3x). 2% best edge and DD.</p>
+<p><b>Size / take.</b> x0.5 best (x1.0 Sharpe 1.78). Take 2x-5x edge +3.6..+6.4 (2.5x best), sell 33-67% all +4.2..+4.4; selling 100% loses the DD cut.</p>
+<p><b>Fills.</b> Selling 5% under the bid edge +3.94, 10% under +2.21 (1% OTM only +0.19): use 2%.</p>
+<p><b>Walk-forward.</b> Re-picking strike/take each year on past data 2021+ Sharpe 1.83 vs fixed 2% 1.93 vs wheel 1.78: keep it fixed.</p>
+<p><b>Long crashes (synthetic 1999+ wheel, Black-Scholes, no spread).</b> Max DD 1999+ -35.6 -> -14.7 held / -18.9 half at 3x; dot-com -30.9 -> -13.7 / -16.2;
+GFC -18.4 -> -7.5 / -11.6. From 2020-01 (before COVID): DD -17.6 -> -8.5 / -9.9 at ~equal CAGR. In long bear markets holding beats the take.</p>
+<p><b>Risk.</b> 14-21 takes, mostly 2020 and 2022. Overlay P&amp;L not compounded on itself; margin with the wheel not modelled.</p>
+<p><b>By year (wheel + put minus wheel, return points).</b></p><table><tr><th>year</th><th>diff</th></tr>{{yr}}</table>
+<p>Source: <code>engine/experiments/wheel_ten.py hedge</code> (PAGE=1, OTM=1, SIZE=1, FILL=1, WF=1), <code>wheel_crash_put_synth.py</code>, RESEARCH_LOG 2026-12-16.
+Status: lead, not in live.</p>""".replace('{yr}', yr)
+        json.dump(dict(desc=desc, title='QQQ wheel + monthly 2% OTM 30-day crash put (x0.5 notional, half sold at 3x), 2020-03 to now',
+                       note=f'{len(lg)} put events. Marker = put bought / sold / closed at its strike.',
+                       stats={'wheel + put, half at 3x': st(e1), 'wheel': st(e0), 'wheel + put held': st(e2)},
+                       dates=[str(d.date()) for d in sess],
+                       equity={'wheel + put, half at 3x': list(e1.values), 'wheel': list(e0.values), 'wheel + put held': list(e2.values)},
+                       names={'QQQ': dict(px=list(S.reindex(sess).values), trades=tr, shade=[0] * len(sess), panels=[])}),
+                  open('engine/reports/qqq_wheel_crashput_chart.json', 'w'), default=float)
+        return
     if os.environ.get('SIZE'):   # size / take level / take share around the 1-2% lead
         grid = tuple(dict(otm=o, ratio=r, k=k, frac=fr) for o in (0.01, 0.02) for r, k, fr in
                      [(r, 3, 0.5) for r in (0.25, 0.75, 1.0)] + [(0.5, k, 0.5) for k in (2, 2.5, 4, 5)] +
