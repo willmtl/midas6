@@ -5,7 +5,7 @@ fill day f a budget of `frac` x the put credit buys either
        (F = VIX forward from put-call parity at the strike where |C - P| is smallest, no discounting).
 Buy at the ask, sell at the bid, fractional spread counts. Exit at the QQQ put's expiry session close: QQQ spread at
 intrinsic; VIX spread at that close's quotes (long at the bid, short at the ask), or, if the VIX expiry is on/before
-that day, at intrinsic on VIX's open that expiry day (SOQ proxy, tv CBOE:VIX D). Contracts n ~ wheel equity on f /
+that day, at intrinsic on the official settlement (tv CBOE:VRO; VIX open if missing). Contracts n ~ wheel equity on f /
 (strike x 100) (lev 1, puts sold when flat). P&L overlaid as cash at exit on the wheel equity; compared with the
 plain wheel at the constant leverage giving the same max DD. IS <= 2023, OOS 2024+.
   deck-stack exec backend -- python -m engine.experiments.wheel_vix_hedge"""
@@ -26,10 +26,19 @@ lev = lambda L: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte
 e, log = lev(1.0)[:2]
 e = e.reindex(sess).ffill()
 vix = pd.concat([data.chain_eod('VIX', y) for y in range(2020, 2027)], ignore_index=True)
+# vendor gap (2020-11..2021, a few later days): bid/ask 0 all day; fill traded strikes from the last trade +- median quoted half-spread
+qd = vix[vix.ask > 0]
+hs = ((qd.ask - qd.bid) / (qd.ask + qd.bid)).median()
+gap = (vix.ask <= 0) & ~vix.date.isin(qd.date.unique()) & (vix.volume > 0) & (vix.close > 0)
+vix.loc[gap, 'bid'], vix.loc[gap, 'ask'] = vix.close[gap] * (1 - hs), vix.close[gap] * (1 + hs)
+print(f"VIX quote gap: {vix[gap].date.nunique()} days filled from last trade, half-spread {hs:.1%} of mid")
 vix = {d: g for d, g in vix[(vix.bid >= 0) & (vix.ask > 0)].groupby('date')}
 qch = {d: g for d, g in pd.concat([data.chain_eod('QQQ', y) for y in range(2020, 2027)], ignore_index=True).groupby('date')}
 vopen = tv.bars('CBOE:VIX', 'D').open
 vopen.index = vopen.index.normalize()
+vro = tv.bars('CBOE:VRO', 'D').close           # official VIX settlement (SOQ), one bar per settlement day
+vro.index = vro.index.normalize()
+vopen = vro.combine_first(vopen)
 
 
 def near(g, k):

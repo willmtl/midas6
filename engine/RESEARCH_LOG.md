@@ -4970,6 +4970,10 @@ plain leverage at the same max DD (frontier 0.6..1.6x). New `wheel()` hooks: `se
 9. VIX call spread vs QQQ put spread at the same $ during live-put weeks (budget 10/25% of put credit): VIX pays $0.33-0.51 per $,
    +$2.5k max in the 10 worst weeks (wheel lost $186.6k), edge -1.1..-4.0. QQQ 0.98/0.93x strike spread pays $0.80/$, DD -8.8,
    edge +2.0, but nearly all from April 2025 (+$41.6k); earlier weekly-wing study lost. VIX refuted; QQQ weak lead.
+   Gap fix: 30 weeks had no VIX quote (vendor bid/ask 0 all day, 2020-11..2021 + a few later days; ThetaData refetch impossible,
+   no password in .env). Filled 304 days from that day's last trade on traded strikes +- 5.3% median quoted half-spread, and
+   settle on official VRO (tv CBOE:VRO, 84/88 settlement days; VIX open fallback; VRO vs open abs diff mean 0.59, max 3.11).
+   Now 155/158 weeks: VIX pays $0.32-0.49 per $, edge -1.3..-4.5. Still refuted.
 10. Earnings implied jump (adjacent expiries) iron fly on the 6 mega caps: implied 7.1% median, realized 0.72x implied, but
    4-leg spreads eat it: blanket -16.7%/trade on max risk (t -2.6); ratio > 1.2 -16.8%, > 1.5 -13.0%; ratio vs return corr 0.07;
    only 2021/2024/2025 positive; standalone book CAGR -0.5..-3.9%. Refuted.
