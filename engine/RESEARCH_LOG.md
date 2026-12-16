@@ -6856,3 +6856,20 @@ roll combo, lower strike + net credit  21.97/1.28/-12.78 edge -16.36 IS -23.52 O
 3. **Net-credit roll.** Doing the roll as one combo at the signal close is far worse (17.99 CAGR) than the live roll, where the old put is bought back and the new put sold at the next session. Requiring a lower strike and a net credit blocks 35 of 96 rolls and lands at 21.97. Both are below the live roll and below no roll at matched DD. Refuted: keep the live roll.
 
 The first run of part 2 printed nan: the session list has one day past the cached E0. That day is now dropped and part 2 was rerun.
+
+## 2026-12-16: take profit + re-sell delta, and ADR (Average Day Range) on the wheel and standalone
+`engine/experiments/wheel_take_adr.py`, live wheel (earnings skip, cap 208,627) 31.28/1.83/-9.56.
+(1) Put take-profit, then re-sell at once at delta X (fixed point, 3 passes). Every cell loses, edge -13 to -34:
+take 50% left 20.8-23.8 CAGR, Sharpe 1.13-1.31; take 25% left best re-sell 0.15 25.65/1.62/-13.71 (edge -14.7);
+take 10% left re-sell 0.10/0.15 22.6-22.9/1.50/-12. Lower delta after the take does not rescue it.
+(2) ADR20 = 20d mean (high-low)/close, QQQ mean 1.67%, high ADR (above 1y median) 42% of days.
+Put delta by ADR regime: best low 0.20 / high 0.10 25.49/1.61/-9.91 edge -6.6; all others edge -7.5 to -22.7.
+Skip put after range > 1.5/2.0/2.5 x ADR20: 30.05/1.76, 31.13/1.79, 31.26/1.82, edge -2.2 to -3.0.
+Put only on range <= 1.0/1.5 x ADR20 days: 18.42/1.32, 23.26/1.65. All refuted.
+(3) Standalone on 16 ETFs (bars only 2015+, so no IS split), 5d return minus unconditional 5d mean:
+close in bottom 10% of range on a range > ADR20 day +0.37% (n 2500, 14/16 ETFs positive, 5 with t>2);
+top 10% close -0.34% (n 2873, 4 t<-2); squeeze ADR5/ADR20<0.6 + close < prior low +1.27% (n 117);
+squeeze + close > prior high +0.03%; range > 2x ADR20 down day +0.14%, up day -0.86% (n 546).
+= short-term reversal, same family as RSI/BB bounce (books lost to crash clustering); no book/placebo test yet.
+Calm-ADR timing (hold only when ADR20 < 1y median) OOS Sharpe: QQQ 0.99 vs B&H 0.84, XLK 0.99 vs 0.84, GLD 0.87 vs 0.77,
+worse on 11 of 16 (EEM 0.03 vs 0.32, XLE -0.01 vs 0.29) = vol-managed, already refuted.
