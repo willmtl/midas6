@@ -6526,3 +6526,12 @@ Script: `engine/experiments/wheel_held_spread_ddgate.py`. The bull put 0.10/0.02
 | seed 8 | 33.88 / 1.76 / -14.55, edge -8.69 | 35.37 / 1.82 / -14.55, edge -7.20 |
 
 Verdict: the gate fixes only the draw it was built from (seed 5, the 2024-07 to 2025-04 fall). Seeds 6 and 8 still reach -14.55 with negative IS edge, so their tail sits in a different episode, which the gate does not catch. That episode was not identified here. On all held days the gate costs 0.4 to 0.8 CAGR for no drawdown change. Not adopted. The gate is fitted to one observed episode, so the seed 5 improvement is not evidence.
+
+## 2026-12-16: held-shares bull put, the drawdown behind bad draws 6 and 8
+
+Script: `engine/experiments/wheel_held_spread_tail.py`, rerun on the bad masks seeds 6 and 8. The seed loop now reads (6, 8); the earlier entry used (None, 5).
+
+- Seed 6, 36.38 / 1.88 / -14.79: 139 spreads, short ITM 3, long 0.02 leg ITM 0. Worst spread -5.98% of equity; the next worst are about 0. Max-drawdown window 2020-09-02 to 2020-09-23: candidate -14.79%, plain wheel -8.64% over the same days. 2 spreads expired in the window, summing -5.67%.
+- Seed 8, 35.41 / 1.81 / -14.76: 137 spreads, short ITM 5, long ITM 0. Worst spreads -5.98%, -2.21% and -1.45%. Window 2020-09-02 to 2020-09-17: candidate -14.76%, plain wheel -8.24%. 1 spread expired in it, at -5.98%.
+
+Verdict: the second episode is the September 2020 tech selloff, which started from the 2020-09-02 top. In both draws one spread lost -5.98% of equity on top of the wheel's own -8.2% to -8.6%. The full mask happens not to hold that spread then. Together with seed 5 (one -6.6% spread, 2025-04), every bad draw is the same shape: one spread at about -6% of equity opened just before a fast drop, stacked on the wheel's own fall. At k 2, that is the per-trade worst case seen; the 0.02 wing never pays at expiry. The drawdown gate missed 2020-09 because the wheel was at a new peak when the spread was sold. A live adopter should expect a roughly -6% spread loss in a sharp selloff, landing in the same days as the wheel's own drop.

@@ -1,12 +1,12 @@
 """Where the held-shares bull put 0.10/0.02 x2 drawdown comes from: per spread, expiry P&L at intrinsic (entry at close
 bid/ask, slip 0.25); how often the 0.02 long leg ends ITM; and inside the candidate's max-drawdown window, how much is the
-spread's (candidate minus plain wheel) vs the wheel's own fall. All held days and bad mask seed 5."""
+spread's (candidate minus plain wheel) vs the wheel's own fall. All held days and bad mask seed 5 (first run); bad masks 6 and 8 (second run)."""
 import numpy as np
 from engine.experiments.wheel_gated_put_check import path, quote, t, bt, fs, S, E0, LOG
 from engine.experiments.wheel_overlay_grid import SIT
 
 H, slip = SIT['held no call'] | SIT['call open'], 0.25
-for seed in (None, 5):
+for seed in (6, 8):
     m = H if seed is None else H & (np.random.default_rng(seed).random(len(H)) > 0.10)
     g, _ = path(m, k=2, legs=(('P', 0.10, -1), ('P', 0.02, 1)), fee=0.65, slip=slip)
     pl = []
