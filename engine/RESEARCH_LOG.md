@@ -6926,5 +6926,6 @@ Volatility, event day |ret| vs other days: FOMC 1.39% vs 1.11% (t +1.8), payroll
 **Late-week intraday take on an up day, investigated** (`wheel_intraday_late.py`; every session with 1-3 sessions left on a live put in profit; take + re-sell minus hold = take part + new-put part, per share):
 - The earlier lead (2 left, +1%, n 8, +$0.849) collapses with every trigger counted: 2 left +1% n 42 +$0.076 (t 0.13). 1 left n 28 +$0.807 (t 1.25), 3 left n 41 +$0.511 (t 1.37): non-monotonic.
 - All 1-3 left: +0.5% n 183 +$0.478 (t 2.34), +0.75% n 146 +$0.411 (t 1.66), +1% n 111 +$0.421 (t 1.35). Take part (buy back old vs hold to expiry) -$0.13..-$0.15: ~0 or negative. The whole gain is the new put (+$0.55..+$0.63), i.e. a second short put overlapping the wheel's next one = more exposure.
-- Placebo (flat days, act 10:30) n 37: -$0.754 (new put -$0.400), noisy. 2022 negative at every threshold (-0.53..-0.91).
+- IS (to 2023) +$0.055..+$0.237 vs OOS (2024+) +$0.958..+$1.142: the gain is a 2024+ bull-market level.
+- Placebo (flat days, act 10:30) n 37: -$0.754 (new put -$0.400, t -0.60), too small to separate timing from exposure. 2022 negative at every threshold (-0.53..-0.91).
 - Verdict: refuted. Buying back early never pays by itself; the gain is extra short-put exposure, which plain leverage already covers.
