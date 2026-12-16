@@ -8858,3 +8858,24 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+### 2026-12-16: batch 15 item 16 deeper (`engine/experiments/wheel_cbelow_deep.py`)
+
+QQQ call debit spread, long ~S(1-a) / short ~S(1+b), held to expiry (exit at intrinsic, no skipped trades), no overlapping
+entries, mid fills, $0.65/contract. a 2% / b 0 / 7d, per $ debit:
+
+| trigger | n | mean | t | excess over delta-matched QQQ (t) | 2020-22 | 2023+ |
+|---|---|---|---|---|---|---|
+| dip = wheel call days (down+intra) | 58 | -5.2% | -0.58 | -1.2% (-0.13) | -5.9% | -4.2% |
+| day < -1% | 152 | +6.0% | 1.15 | +1.3% (0.31) | +8.8% | +3.9% |
+| day < -2% | 76 | +4.2% | 0.53 | -2.5% (-0.60) | +6.8% | +0.8% |
+| 3d < -2% | 108 | +5.7% | 0.90 | -0.1% (-0.04) | -0.3% | +11.1% |
+| 3d < -4% | 44 | -14.5% | -1.27 | -13.8% (-2.39) | -23.9% | +1.9% |
+| any day | 271 | +3.2% | 0.87 | +0.2% (0.08) | +2.5% | +3.6% |
+| non-dip days | 265 | +2.6% | 0.70 | -3.2% (-1.64) | -2.4% | +5.4% |
+
+Random non-dip placebo (200 draws, same frequency): mean +0.2%, dip -5.2%, p 0.85. Grid a 1-5% x b 0-2% x 7/14/30d: dip
+cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. Overlay on base wheel: 1% per trade
+32.00/1.78/-11.97 (lev 1.1 at same DD: CAGR -3.55, Sharpe 1.78 vs 1.82); 2% 31.32/1.71/-13.96 (lev 1.3: -10.31).
+The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
+generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
