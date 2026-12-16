@@ -49,6 +49,42 @@ def implied_vol(price, S, K, T, right, r=0.0, lo=0.005, hi=5.0, iters=60):
     return np.where(ok, 0.5 * (a + b), np.nan)
 
 
+def tree_price_delta(S, K, T, sigma, right, r=0.0, divs=(), steps=100):
+    """IBKR-style American price and delta: CRR binomial tree, `steps` steps, early exercise at every node.
+    Discrete dividends escrowed: the tree runs on S less the PV of the cash dividends paid before expiry, exercise
+    values add back the PV still to come. divs: (years to ex-date, cash) pairs. Arrays of options, one scalar right."""
+    S, K, T, sigma = np.broadcast_arrays(*(np.asarray(a, float) for a in (S, K, T, sigma)))
+    T = np.maximum(T, 1e-9); sigma = np.maximum(sigma, 1e-4)
+    dt = T / steps
+    u = np.exp(sigma * np.sqrt(dt)); d = 1 / u
+    p = (np.exp(r * dt) - d) / (u - d); disc = np.exp(-r * dt)
+    sign = 1.0 if str(right).upper() == "C" else -1.0
+    pv_div = lambda t: sum(np.where((te > t) & (te <= T), x * np.exp(-r * (te - t)), 0.0) for te, x in divs) + 0 * T
+    S0 = S - pv_div(0.0)
+    j = np.arange(steps + 1)
+    V = np.maximum(sign * (S0[:, None] * u[:, None] ** (2 * j - steps) + pv_div(T)[:, None] - K[:, None]), 0)
+    for n in range(steps - 1, -1, -1):
+        jn = j[:n + 1]
+        Sn = S0[:, None] * u[:, None] ** (2 * jn - n) + pv_div(n * dt)[:, None]
+        V = np.maximum(disc[:, None] * (p[:, None] * V[:, 1:] + (1 - p[:, None]) * V[:, :-1]), sign * (Sn - K[:, None]))
+        if n == 1:
+            delta = (V[:, 1] - V[:, 0]) / (Sn[:, 1] - Sn[:, 0])
+    return V[:, 0], delta
+
+
+def tree_iv_delta(price, S, K, T, right, r=0.0, divs=(), iters=30):
+    """Bisection on the tree price; NaN outside no-arbitrage bounds. Returns (iv, delta)."""
+    price, S, K, T = np.broadcast_arrays(*(np.asarray(a, float) for a in (price, S, K, T)))
+    a = np.full(price.shape, 0.005); b = np.full(price.shape, 3.0)
+    ok = (price > tree_price_delta(S, K, T, a, right, r, divs)[0]) & (price < tree_price_delta(S, K, T, b, right, r, divs)[0])
+    for _ in range(iters):
+        m = 0.5 * (a + b)
+        hi_side = tree_price_delta(S, K, T, m, right, r, divs)[0] > price
+        b = np.where(hi_side, m, b); a = np.where(hi_side, a, m)
+    iv = np.where(ok, 0.5 * (a + b), np.nan)
+    return iv, tree_price_delta(S, K, T, np.nan_to_num(iv, nan=0.3), right, r, divs)[1]
+
+
 def expected_move(iv, t_years):
     """1-SD move as a fraction of spot (spec §13). Use actual time left for 0DTE, never 0."""
     return iv * np.sqrt(t_years)
