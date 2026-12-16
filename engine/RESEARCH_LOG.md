@@ -6903,7 +6903,7 @@ Volatility, event day |ret| vs other days: FOMC 1.39% vs 1.11% (t +1.8), payroll
 - FOMC: -0.14% vs +0.12% (25 puts, assigned 36% vs 14%).
 - Payrolls: -0.18% vs +0.20% (50 puts).
 - CPI +0.28%, PPI +0.26%, PCE +0.33%, GDP +0.29% (all better than without).
-- FOMC and payrolls weeks move more and the extra premium (FOMC 0.53% vs 0.41%) doesn't cover it, but skipping them still loses (path effect, small n). ISM / claims volatility not printed (script crashed at the empty retail-sales group; guard added).
+- FOMC and payrolls weeks move more and the extra premium (FOMC 0.53% vs 0.41%) doesn't cover it, but skipping them still loses (path effect, small n). ISM (re-run, wheel_macro_vol.py): |ret| 1.19% vs 1.11% (t +1.0), puts over ISM premium - ITM -0.11% vs +0.17% (53 puts, assigned 23% vs 14%). Jobless claims: |ret| 1.19% vs 1.10% (t +1.3); 150 of 157 puts span a claims day, so no usable contrast.
 
 **Event trades standalone (QQQ 1999+, yfinance):**
 - Mega-cap earnings window: +0.073% vs +0.042%/day out (t +0.73, placebo 0.25). By era: 1999-2008 +0.080 vs -0.039, 2009-19 +0.107 vs +0.068, 2020+ +0.001 vs +0.111. Weakness is 2020+ only; short in window / long out vs B&H: 1999-2008 -17.95 vs -5.19, 2009-19 -0.38 vs 20.36, 2020+ 17.13 / 0.75 vs 17.40 / 0.76.
