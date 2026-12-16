@@ -6707,3 +6707,73 @@ Script: `engine/experiments/wheel_delta_volfall2.py`. Final wheel, with put delt
 | | 0.50 | 29.83 / 1.52 / -13.63 | -10.33 | 32.88 / 1.56 / -13.63 | 26.73 / 1.51 / -12.34 |
 
 Verdict: refuted. None of the 15 variants beats the 0.20 wheel on CAGR (best 31.22 vs 31.28), and every Sharpe is lower (1.44-1.79 vs 1.83). The best edge is A at 0.40 (-0.34). The broad calm-market filter D is the worst, at -8 to -24. The likely reason is that a higher delta sells closer to the money and gets assigned more often; this is not verified. Falling-vol detection does not rescue a higher put delta.
+
+## 2026-12-16: wheel put delta 0.10-1.00 when vol is clearly rising, and 0.70/1.00 when clearly falling (user ideas)
+
+Scripts: `engine/experiments/wheel_delta_volrise.py` (mirror of `wheel_delta_volfall2.py`) and `engine/experiments/wheel_delta_volfall3.py` (0.70 / 1.00 on the falling definitions). Rising definitions, close data only. A: RV20 at least 20% above 10 days ago. B: A and RV5 > RV20. C: VXN at least 15% above 10 days ago. D: VXN above its 20-day mean and VIX > VIX3M. E: Bollinger width at least 20% above 10 days ago. Delta is 0.20 on all other days. Constant 1.0x 31.28 / 1.83 / -9.56. Edge = CAGR minus constant leverage at the same max DD. Columns: all CAGR / Sharpe / DD, edge, IS, OOS.
+
+Vol clearly rising:
+
+```
+A RV20 +20% / 10d: on 21% of days
+  0.10  21.73 / 1.55 / -11.97 edge -14.84 |  19.90 / 1.74 /  -9.49 |  24.90 / 1.47 / -11.97
+  0.15  22.02 / 1.58 / -11.65 edge -13.90 |  20.18 / 1.77 /  -9.21 |  25.19 / 1.51 / -11.65
+  0.30  27.79 / 1.49 / -15.81 edge -18.46 |  28.29 / 1.44 / -15.81 |  27.90 / 1.60 / -11.54
+  0.50  21.32 / 1.12 / -17.84 edge -30.40 |  23.21 / 1.17 / -17.84 |  19.60 / 1.09 / -14.48
+  0.70  22.66 / 1.14 / -19.90 edge -34.57 |  25.61 / 1.19 / -19.90 |  19.62 / 1.10 / -13.03
+  1.00  20.61 / 1.18 / -18.91 edge -33.97 |  21.09 / 1.15 / -18.91 |  20.53 / 1.26 / -13.84
+B A and RV5 > RV20: on 14% of days
+  0.10  22.33 / 1.60 / -11.47 edge -13.20 |  20.98 / 1.82 /  -9.37 |  24.82 / 1.50 / -11.47
+  0.15  22.77 / 1.62 / -11.46 edge -12.75 |  21.09 / 1.83 /  -9.29 |  25.71 / 1.54 / -11.46
+  0.30  29.64 / 1.58 / -15.85 edge -16.74 |  29.29 / 1.49 / -15.85 |  30.85 / 1.77 /  -9.48
+  0.50  23.42 / 1.25 / -17.08 edge -26.27 |  24.89 / 1.27 / -17.08 |  22.26 / 1.27 / -13.18
+  0.70  24.62 / 1.27 / -19.90 edge -32.61 |  24.98 / 1.21 / -19.90 |  24.88 / 1.40 / -11.47
+  1.00  20.09 / 1.19 / -17.50 edge -30.72 |  19.96 / 1.13 / -17.50 |  20.90 / 1.33 / -12.83
+C VXN +15% / 10d: on 14% of days
+  0.10  23.55 / 1.73 / -11.13 edge -11.28 |  20.95 / 1.83 /  -9.02 |  27.75 / 1.71 / -11.13
+  0.15  24.09 / 1.74 / -10.56 edge -9.45 |  21.15 / 1.83 /  -9.19 |  28.76 / 1.74 / -10.56
+  0.30  29.89 / 1.64 / -10.24 edge -2.93 |  29.82 / 1.59 /  -9.36 |  30.79 / 1.75 / -10.24
+  0.50  23.30 / 1.23 / -17.08 edge -26.39 |  24.00 / 1.24 / -17.08 |  23.08 / 1.25 / -12.33
+  0.70  23.00 / 1.20 / -19.90 edge -34.23 |  22.98 / 1.18 / -19.90 |  23.72 / 1.25 / -12.96
+  1.00  22.25 / 1.29 / -15.97 edge -24.46 |  22.20 / 1.28 / -15.97 |  23.04 / 1.32 / -12.82
+D VXN > 20d mean + backwardation: on 6% of days
+  0.10  24.67 / 1.75 /  -9.22 edge -6.60 |  21.27 / 1.84 /  -9.20 |  29.99 / 1.77 /  -9.22
+  0.15  24.31 / 1.76 /  -9.26 edge -6.97 |  21.23 / 1.85 /  -9.20 |  29.16 / 1.77 /  -9.26
+  0.30  31.23 / 1.73 / -10.18 edge -1.46 |  32.64 / 1.75 /  -9.36 |  30.21 / 1.75 / -10.18
+  0.50  26.53 / 1.45 / -17.08 edge -23.16 |  27.89 / 1.50 / -17.08 |  25.52 / 1.43 / -11.32
+  0.70  27.51 / 1.45 / -19.90 edge -29.71 |  29.17 / 1.50 / -19.90 |  26.15 / 1.42 / -12.15
+  1.00  25.58 / 1.55 / -15.97 edge -21.13 |  28.17 / 1.66 / -15.97 |  23.00 / 1.44 / -12.26
+E BB width +20% / 10d: on 33% of days
+  0.10  20.75 / 1.63 / -10.88 edge -13.52 |  22.39 / 2.07 /  -7.65 |  19.36 / 1.31 / -10.88
+  0.15  19.75 / 1.49 / -11.75 edge -16.36 |  22.79 / 2.00 /  -8.31 |  16.59 / 1.10 / -11.75
+  0.30  30.80 / 1.68 / -13.03 edge -8.06 |  32.20 / 1.70 / -13.03 |  29.79 / 1.70 / -10.40
+  0.50  23.57 / 1.20 / -22.88 edge -38.79 |  24.75 / 1.19 / -22.88 |  22.77 / 1.25 / -16.07
+  0.70  20.88 / 1.04 / -23.74 edge -41.48 |  18.98 / 0.90 / -23.74 |  24.12 / 1.35 / -12.71
+  1.00  19.29 / 1.09 / -20.86 edge -40.51 |  19.56 / 1.02 / -20.86 |  19.58 / 1.26 / -14.95
+```
+
+Vol clearly falling, 0.70 and 1.00 (0.30-0.50 in the entry above):
+
+```
+A RV20 -20% / 10d: on 18% of days
+  0.70  30.06 / 1.60 / -11.87 edge -6.31 |  33.76 / 1.75 / -11.76 |  26.14 / 1.44 / -11.87
+  1.00  30.08 / 1.64 / -11.73 edge -5.99 |  33.89 / 1.77 / -11.73 |  25.93 / 1.50 / -10.63
+B A and RV5 < RV20: on 13% of days
+  0.70  29.61 / 1.59 / -12.13 edge -7.31 |  33.67 / 1.74 / -11.76 |  25.24 / 1.41 / -12.13
+  1.00  29.57 / 1.62 / -11.73 edge -6.50 |  33.70 / 1.75 / -11.73 |  25.03 / 1.47 / -10.32
+C VXN -15% / 10d: on 13% of days
+  0.70  25.19 / 1.37 / -17.26 edge -24.98 |  26.65 / 1.42 / -17.26 |  24.01 / 1.34 / -12.22
+  1.00  24.88 / 1.42 / -16.61 edge -23.55 |  25.22 / 1.40 / -16.61 |  25.07 / 1.47 /  -9.94
+D VXN < 20d mean + contango: on 52% of days
+  0.70  27.40 / 1.33 / -18.68 edge -26.58 |  30.86 / 1.39 / -18.67 |  23.77 / 1.29 / -18.68
+  1.00  23.12 / 1.25 / -19.06 edge -31.87 |  28.74 / 1.38 / -19.06 |  16.79 / 1.10 / -17.34
+E BB width -20% / 10d: on 31% of days
+  0.70  26.99 / 1.36 / -18.05 edge -25.28 |  31.14 / 1.44 / -18.05 |  22.51 / 1.27 / -12.49
+  1.00  22.72 / 1.32 / -18.46 edge -30.67 |  27.13 / 1.40 / -18.46 |  17.75 / 1.25 / -10.92
+```
+
+Verdict: all 40 variants are refuted. None beats the 0.20 wheel on CAGR or Sharpe. The closest is D rising at 0.30 (31.23 / 1.73, edge -1.46).
+
+- Lower delta (0.10 / 0.15) while vol rises gives up 7 to 11 CAGR. Its IS Sharpe is sometimes higher (E 0.10: 2.07 IS), but OOS is worse (1.31). Selling further out exactly when premium is richest costs more than it saves.
+- Deltas of 0.50 and above cut CAGR to 19-31 and Sharpe to 1.04-1.64, with drawdowns to -24%.
+- The fixed 0.20 delta stays.
