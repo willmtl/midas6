@@ -6777,3 +6777,82 @@ Verdict: all 40 variants are refuted. None beats the 0.20 wheel on CAGR or Sharp
 - Lower delta (0.10 / 0.15) while vol rises gives up 7 to 11 CAGR. Its IS Sharpe is sometimes higher (E 0.10: 2.07 IS), but OOS is worse (1.31). Selling further out exactly when premium is richest costs more than it saves.
 - Deltas of 0.50 and above cut CAGR to 19-31 and Sharpe to 1.04-1.64, with drawdowns to -24%.
 - The fixed 0.20 delta stays.
+
+## 2026-12-16: QQQ wheel chart page with tabs, the final wheel on IWM, and why the earnings skip earns more
+
+Chart page: `engine/reports/qqq_wheel.html` is now the main QQQ wheel page. It is self-contained and built by `engine/reports/tabs_html.py`. It has three tabs:
+
+| Tab | CAGR | Sharpe | Max DD |
+|---|---|---|---|
+| Live wheel (earnings skip, $1M start, no cap) | 32.2% | 1.82 | -10.0% |
+| + held-shares bull put spread 0.10/0.02 x2 (cap 208,627) | 36.6% | 1.93 | -8.9% |
+| No earnings skip ($1M start) | 29.1% | 1.53 | -13.8% |
+
+`qqq_chart.py spread` builds the spread tab.
+
+IWM (`engine/experiments/wheel_iwm_final.py`): the live wheel rules, 2020-03 to now.
+
+```
+cagr / sharpe / max dd | sortino | per year
+QQQ wheel earnings skip  31.28 / 1.83 /  -9.56 | 2.92 | 2020 +58 2021 +17 2022 +27 2023 +27 2024 +13 2025 +36 2026 +39
+QQQ wheel no skip        28.43 / 1.54 / -13.59 | 2.34 | 2020 +58 2021 +18 2022 +8 2023 +39 2024 +15 2025 +31 2026 +31
+QQQ buy-hold            16.99 / 0.75 / -35.62 | 1.07 | 2020 +45 2021 +29 2022 -34 2023 +55 2024 +27 2025 +20 2026 +2
+IWM wheel earnings skip   6.64 / 0.52 / -25.39 | 0.68 | 2020 -3 2021 +10 2022 -4 2023 +1 2024 +10 2025 +7 2026 +26
+IWM wheel no skip        10.84 / 0.73 / -25.39 | 0.99 | 2020 +19 2021 +30 2022 -10 2023 +3 2024 +10 2025 +16 2026 +12
+IWM buy-hold             8.14 / 0.43 / -34.35 | 0.61 | 2020 +30 2021 +15 2022 -23 2023 +16 2024 +11 2025 +11 2026 +3
+```
+
+- IWM stays far below QQQ, as in the earlier test.
+- The mega-cap earnings skip hurts IWM.
+
+Why the earnings skip earns more on QQQ (`engine/experiments/wheel_earn_why.py`). These are the puts of the no-skip wheel, split by whether they were sold inside a skip window.
+
+```
+outside    n 127 premium 0.41% of strike | QQQ to expiry mean -0.01% median +0.19% sd 3.07 | assigned 9% rolled 42% | ITM depth mean 0.27% | premium - ITM +0.14%
+in window  n  53 premium 0.40% of strike | QQQ to expiry mean -0.38% median -0.20% sd 3.20 | assigned 15% rolled 43% | ITM depth mean 0.45% | premium - ITM -0.05%
+total log gap no-skip minus skip -14.8 pts
+by year: 2020 -0.1 2021 +0.4 2022 -15.4 2023 +8.9 2024 +1.1 2025 -3.9 2026 -5.9
+by state of the skip wheel: flat/put, no window -3.2 pts (629 days) | holds shares -10.4 pts (807 days) | in cash (window) -1.2 pts (272 days)
+worst 21-day gap windows: 2022-05-24 -10.6, 2023-08-17 -7.7, 2022-11-14 -7.6, 2021-03-08 -6.9, 2022-09-19 -6.9
+```
+
+- Puts sold inside a window collect the same premium (0.40% vs 0.41%), but QQQ falls more before expiry (-0.38% vs -0.01%) and more of them are assigned (15% vs 9%). Their premium does not cover the loss at expiry (-0.05% vs +0.14%).
+- The per-put gap is weak: t is about -0.9 (0.38 / (3.20 / sqrt 53)).
+- Most of the total gap comes later. The no-skip wheel is assigned at different times and holds shares through drops (-10.4 of the -14.8 points). Only -1.2 points come from the skip wheel's cash days.
+- 2022 alone gives -15.4 points, and 2023 gives +8.9 back.
+- The skip's lead therefore rests largely on the 2022 path, plus 2025-26.
+
+## 2026-12-16: three add-ons from a pasted review (`engine/experiments/wheel_pasted3.py`, `wheel_pasted3_calls.py`)
+
+All rows are compared with the final wheel E0. Columns: CAGR / Sharpe / max DD, then the edge at matched drawdown (all / IS / OOS).
+
+```
+final wheel                         31.29/1.83/ -9.56 edge  +0.00 IS  -3.18 OOS  +1.67
+(1) bull put spread while holding shares (daily mid marks, $0.65 + 0.25 spread slip per leg)
+20/5 x1 held no call hold           34.82/1.86/-10.52 edge  +1.34 IS  -2.44 OOS  +3.09
+20/5 x1 held no call take50         35.18/1.78/-15.05 edge  -8.76 IS -20.88 OOS  -5.95
+20/5 x1 held no call stop3          33.60/1.82/-11.44 edge  -1.89 IS  -6.95 OOS  -0.01
+20/5 x1 all held hold               36.15/1.90/-10.01 edge  +3.85 IS  +0.42 OOS  +5.55
+20/5 x1 all held take50             35.37/1.76/-15.73 edge -10.63 IS -23.76 OOS  -7.39
+20/5 x1 all held stop3              34.26/1.84/-10.97 edge  -0.23 IS  -4.43 OOS  +1.56
+10/2 x2 all held (ours) hold        36.61/1.93/ -8.89 edge  +7.55 IS  +4.92 OOS  +8.38
+10/2 x2 all held (ours) take50      35.87/1.75/-15.11 edge  -8.26 IS -20.50 OOS  -5.41
+10/2 x2 all held (ours) stop3       34.11/1.85/-11.23 edge  -0.94 IS  -5.43 OOS  +0.90
+20/5 x1 held no call, 12 subsamples: edge > 0 all 7 IS 1 OOS 9, mean -0.37, worst -5.75
+(2) upside buy-back on covered calls (booked at expiry, shares taken as the whole equity)
+long call +2% (21 calls, mean $-0.19/sh)  31.08/1.81/ -9.93 edge  -1.06 IS  -4.44 OOS  +0.64
+long call +3% (21 calls, mean $-0.66/sh)  30.62/1.79/ -9.90 edge  -1.45 IS  -4.81 OOS  +0.25
+overwrite 2/3 (21 calls, mean $+0.34/sh)  31.63/1.84/ -9.44 edge  +0.74 IS  -2.50 OOS  +2.25
+(3) roll only for an executable net credit
+roll as live (next session)         31.28/1.83/ -9.56 edge  -0.02 IS  -3.19 OOS  +1.65
+roll combo same close               17.99/1.09/-14.49 edge -24.40 IS -35.52 OOS -21.83
+no roll                             26.20/1.41/-17.10 edge -23.42 IS -38.46 OOS -19.65
+after 3 passes: 61 rolls kept, 35 blocked
+roll combo, lower strike + net credit  21.97/1.28/-12.78 edge -16.36 IS -23.52 OOS -14.23
+```
+
+1. **20/5-delta spread, one per 100 shares, held to expiry with daily marks.** It is weaker than our 0.10/0.02 x2: edge +1.34 on held-no-call days and +3.85 on all held days, vs +7.55. The 12 random-day subsamples of the 20/5 held-no-call version win only 7 of 12 (IS 1 of 12). The take-50% and 3%-stop exits lose for all three spreads. The 0.10/0.02 x2 held to expiry stays the candidate.
+2. **Upside buy-back on covered calls.** Buying a call 2% or 3% above the sold strike loses: the extra call costs more than it pays (-$0.19 and -$0.66 per share over 21 calls). Writing calls on only 2 of 3 lots gains +0.74 edge and Sharpe 1.84 vs 1.83. With 21 calls that is within noise; not adopted.
+3. **Net-credit roll.** Doing the roll as one combo at the signal close is far worse (17.99 CAGR) than the live roll, where the old put is bought back and the new put sold at the next session. Requiring a lower strike and a net credit blocks 35 of 96 rolls and lands at 21.97. Both are below the live roll and below no roll at matched DD. Refuted: keep the live roll.
+
+The first run of part 2 printed nan: the session list has one day past the cached E0. That day is now dropped and part 2 was rerun.
