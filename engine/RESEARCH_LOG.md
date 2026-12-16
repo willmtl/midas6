@@ -6559,3 +6559,19 @@ Script: `engine/experiments/wheel_held_spread_volsize.py`. The bull put 0.10/0.0
 | seed 8 | 35.49 / 1.76 / -16.90, edge -13.63 | 35.81 / 1.85 / -13.34, edge -3.74 |
 
 Verdict: "low vol big" is worse everywhere; whether the worst spreads (2020-09-01, 2024-07-31) were sold at low realized vol was not checked. "High vol big" is a small, consistent improvement over fixed k 2. Sharpe is up 0.02 to 0.04 on all four masks, and CAGR up 0.3 to 0.6. Drawdown improves on all held days and seeds 6 and 8 (-13.3 vs -14.8), but is worse on seed 5 (-17.08 vs -16.38). This is a lead for the candidate's sizing, not a fix for the tail: seed 5 still shows a -17% path. Not adopted; the candidate itself still needs the user's confirmation.
+
+## 2026-12-16: realized-vol sizing of the held bull put, the other 9 random draws
+
+Script: `engine/experiments/wheel_held_spread_volsize.py`, second run. Only "high vol big" (k = 2 x RV / expanding median, clipped 0.5-4) runs, on seeds 0-4, 7, 9, 10 and 11; the first run covered all held days and seeds 5, 6, 8. Each row is high vol big, then in brackets fixed k 2 for the same seed (from wheel_held_spread_subsample).
+
+- Seed 0: 37.09 / 1.93 / -8.81, edge +8.28 (fixed 37.20 / 1.94 / -9.12, +7.38)
+- Seed 1: 37.02 / 1.94 / -8.43, edge +9.38 (36.72 / 1.93 / -8.89, +7.66)
+- Seed 2: 35.92 / 1.89 / -9.83, edge +4.01 (35.38 / 1.86 / -10.72, +1.44)
+- Seed 3: 36.49 / 1.90 / -8.81, edge +7.68 (36.19 / 1.88 / -9.12, +6.37)
+- Seed 4: 36.96 / 1.95 / -9.12, edge +7.15 (36.64 / 1.94 / -9.35, +6.05)
+- Seed 7: 36.88 / 1.94 / -9.02, edge +7.39 (36.84 / 1.94 / -9.26, +6.56)
+- Seed 9: 37.00 / 1.95 / -9.02, edge +7.51 (37.11 / 1.97 / -9.26, +6.83)
+- Seed 10: 37.38 / 1.97 / -8.43, edge +9.74 (37.15 / 1.97 / -8.43, +9.51)
+- Seed 11: 37.25 / 1.96 / -8.43, edge +9.62 (36.82 / 1.95 / -8.89, +7.77)
+
+Verdict: on these 9 draws the edge is higher in all 9, and the drawdown is lower or equal in all 9. Sharpe is up in 5, equal in 2 and down 0.01-0.02 in 2. Across all 13 masks, high vol big beats fixed k 2 on edge in 12; the exception is seed 5 (-17.08 vs -16.38). The gain is small: Sharpe about +0.01 to +0.04, drawdown about 0.2 to 1.5 points better. A consistent but modest refinement, which would replace k 2 if the candidate is ever adopted. Not adopted; the candidate still needs the user's confirmation.

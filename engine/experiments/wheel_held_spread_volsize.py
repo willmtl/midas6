@@ -5,12 +5,13 @@ import numpy as np
 from engine.experiments.wheel_gated_put_check import path, fs, edge, IS, OOS, E0, S
 from engine.experiments.wheel_overlay_grid import SIT
 
+SEEDS = (0, 1, 2, 3, 4, 7, 9, 10, 11)   # second run; the first run used (None, 5, 6, 8)
 H = SIT['held no call'] | SIT['call open']
 rv = S.pct_change().rolling(20).std()
 r = (rv / rv.expanding(60).median()).fillna(1)
-sizes = {'fixed 2': 2, 'low vol big': lambda d: float(np.clip(2 / r[d], 0.5, 4)), 'high vol big': lambda d: float(np.clip(2 * r[d], 0.5, 4))}
+sizes = {'high vol big': lambda d: float(np.clip(2 * r[d], 0.5, 4))}
 print(f"plain wheel {fs(E0)}")
-for seed in (None, 5, 6, 8):
+for seed in SEEDS:
     m = H if seed is None else H & (np.random.default_rng(seed).random(len(H)) > 0.10)
     for name, k in sizes.items():
         if seed is not None and name == 'fixed 2':
