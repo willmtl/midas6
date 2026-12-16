@@ -63,3 +63,18 @@ buyback book, not alpha. Buyback condition itself adds +4..+6% CAGR over the sam
   1-day reversal, not an ADR effect.
 Verdict: ADR forecasts tomorrow's size, not tomorrow's direction. Wide-down bounce is 2020+ crash clustering (same as
 BB+RSI). No edge.
+
+## 2026-12-16 Ten wheel ideas on the final QQQ wheel (8 run, 2 blocked by data)
+
+Baseline: the final wheel on current data (2020-03 to 2026-12, $1M) makes 32.63 / 1.83 / -10.78 (2020-22 37.09, 2023+ 29.45). Scripts: `engine/experiments/wheel_partial_backspread.py`, `wheel_roll_straddle_limit.py` (`strike|straddle|limit`), `wheel_earn_weight.py`, `wheel_itm_call.py`, `wheel_delta_bench.py`.
+
+1. Partial +roll (roll 2/3, 1/2 or 1/3 of the lots, hold the rest to expiry, collateral reserved for both): 23.1-25.9 CAGR, Sharpe 1.58-1.69, 5-6 more assignments. Rounding at $208,623 changes nothing. Refuted.
+2. Strike reset vs extra time (67 rolls at the replacement's expiry: 26 had a higher fresh strike, 41 lower). Fresh 0.20-delta minus original strike = -0.064% of strike per roll (t -0.76). The original strike (delta 0.29) earns twice the premium and is assigned 19 times against 8. The reset is risk control, not edge.
+3. Earnings skip weighted by market cap (shortcut: today's Polygon share count × close, weights within the name set, not Invesco point-in-time). With 6 names, skipping only when w >= 0.08 gives 35.03 / 1.87 / -10.85. With 21 names, w >= 0.10 gives 34.77 / 1.86 / -10.83. Gain almost all in 2023+. Any reporter among the 21 names: 15.6 CAGR. Above w 0.20 the drawdown goes to -14..-15. Tuned in-sample, Sharpe +0.04: weak lead, not adopted.
+4. Deep in-the-money call (0.80-0.95 delta, 30-55 days, the cache has no options past 60 days) instead of assigned shares, freed cash in T-bills: 26.4-30.8 CAGR, Sharpe 1.63-1.79. Gets closer to the base as the call gets closer to shares. Forgone dividends not even counted. Refuted.
+5. Put backspread (2 lower puts per short put, 3/5/8% below) on every put, on +roll puts only or on high-vol days: CAGR -1 to -4, drawdown often deeper (-12..-15). A protective put at the same budget beats it almost everywhere. Best row, 1 protective put 3% below on high-vol days: 32.36 / 1.91 / -9.68, picked from 18 variants, longs marked at intrinsic. Weak lead.
+6. Next-day ATM straddle after wide QQQ days (top decile/quintile of 252d range), close ask to next close bid: -9.4% per trade at ~3 days (t -3.3), -4.0..-4.2% at ~7 days. IV-matched control: -4.1% / -2.8%. The bigger move (1.92% vs 1.46%) is already priced: the straddle costs 2.81% vs 2.27% of spot. At mid no edge either. Refuted.
+7. MNQ overnight put spread: not tested. No futures-option data (ThetaData has no futures options, Polygon has none either).
+8. Resting entry limit 15:40-16:00 with a 0.10-0.30 delta cancel (151 put sales, 5-min NBBO, filled when a later bid reaches the limit, no trade prints). Fills 57-58%, +0.4-0.8% of premium on fills. Overall -4.8..-5.1% of premium vs selling at the 15:40 mid (t -6.2..-6.6). The delta cancel never fired. Refuted. Side note: the backtest's 16:00 mid is ~3% of premium below the 15:40 mid, so the backtest's fills are conservative.
+9. Delta-matched benchmark (QQQ worth the wheel's prior-close dollar delta, rest in T-bills, frictionless): 34.00 / 1.92 / -11.05 vs wheel 32.63 / 1.83. Wheel minus benchmark -1.0%/yr (t -0.5), both halves negative. Mean exposure 0.50 of equity. After spreads the options add nothing measurable: the wheel's return is the exposure its rules carry.
+10. Frozen rule on 2012-2019 quotes: not tested. ThetaData is refused before 2020-01, Polygon option quotes start in 2022, and Polygon 2014-19 day bars have no bid/ask.
