@@ -5038,3 +5038,4 @@ Lead 1-2% OTM, sell half at 3x: robustness (all CAGR / Sharpe / DD; edge vs plai
   -> -13.7 hold / -16.2 take; GFC -18.4 -> -7.5 / -11.6. In long crashes holding beats the take (the put keeps paying).
 Verdict: 2% OTM 30d x0.5 monthly put is the lead (Sharpe 1.83 -> 1.93-1.95 real, DD halved in synthetic crashes).
 Take half at 2.5-3x adds CAGR on real chains but gives back DD in long bear markets; keep it 33-50%.
+- Synthetic by start date (none | 2% hold | 2% half at 3x): 2020-01-02 28.63/2.22/-17.58 | 28.37/2.73/-8.48 | 29.21/2.62/-9.90; 2020-03-02 31.32/2.67/-10.53 | 29.48/3.01/-5.38 | 29.17/2.83/-6.59; 2021-01-04 29.40/2.84/-10.53 | 29.04/3.04/-8.30 | 29.66/3.15/-6.38. Starting before COVID, the put costs nothing and halves DD.
