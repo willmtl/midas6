@@ -8850,3 +8850,9 @@ gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a
 - 50d > 200d: up 0.5% +$0.989 t 5.70, up 1% +$1.106 (one put worst -$11.25). QQQ > 50d weaker (+$0.626, 2022 still -1.22). DD from 52w high > -10%: +$0.877.
 - Unfiltered (for contrast): up 0.5% +$0.478 t 2.34, 2022 -$0.91.
 Verdict: lead. In a bull regime the up-move take beats the calm-day placebo, so it is timing, not just extra exposure. Filter chosen after seeing 2022 (mild hindsight; 3 of 4 standard filters agree). Next: equity-curve test on the live wheel vs leverage frontier before any live use.
+
+## 2026-12-16 Combo realism checks: calendar missing leg, spread whole contracts (wheel_dcal_fix.py, wheel_spread_contracts.py)
+- Double calendar: dcal_weeks dropped weeks whose long leg had no exit quote. Kept at intrinsic: only 1 of 264 weeks (2023-12-20, -100% of debit). Mean +4.23%/wk t 2.77 at mid (IS +2.37%, OOS +6.67%), +3.04% t 2.04 at 25% fill. +D mid 32.40/1.91/-9.54 edge +1.17 (IS -0.64); A+D mid 36.41/1.97/-8.77 edge +7.75 (IS +8.47, OOS +6.59); A+D 25% 36.14/1.95/-8.89 edge +7.09. Calendar P&L still booked at weekly exit, not marked daily.
+- Held spread 0.10/0.02 x2, 123 spreads, width 4.57% of spot (max 10.30%), median 30.8 contracts at $208,627; worst-case loss x2 = 9% of equity median, 21% max (fits Reg T ~50% buying power next to fully paid shares).
+  whole contracts x2 35.39/1.90/-8.81 edge +6.60; max loss capped at 10% equity 34.89/1.89/-8.81 edge +6.11 (IS +8.18, OOS +4.63); 15% cap 35.31/1.90 edge +6.53; 5% cap 33.33/1.86 edge +3.91.
+Verdict: both legs survive the realism fixes; candidate combo = wheel + held spread (whole contracts, max loss 15% equity) + double calendar 1%/wk. Not live without confirmation.
