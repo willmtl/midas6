@@ -16,3 +16,13 @@ for t in N:
     except Exception as x: print(t, 'ERR', type(x).__name__, str(x)[:150])
 spy = data.bars('SPY', start='2021-01-01').adj_close['2021-01-04':]
 print(f"SPY   B&H {f(spy)} | 2021-22 {f(spy[:'2022'])}  2023+ {f(spy['2023':])}")
+
+# same names on the final QQQ wheel rules (down+intra calls at 0.5 delta, 0.20 put, 7 DTE, rolls, no puts before own earnings; JETS: mega-cap block)
+from engine.experiments.wheel import earnings_block
+print('final QQQ wheel rules on each name')
+for t in N:
+    try:
+        blk = earnings_block(bt.sessions, names=(t,) if t != 'JETS' else ("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL"))
+        e = wheel(bt, t, rules(bt, t)['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, puts=~blk)[0]
+        print(f"{t:5s} qqq-rules {f(e)} | 2021-22 {f(e[:'2022'])}  2023+ {f(e['2023':])}")
+    except Exception as x: print(t, 'ERR', type(x).__name__, str(x)[:150])

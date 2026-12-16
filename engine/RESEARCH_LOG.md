@@ -4953,3 +4953,7 @@ RKT 1.8/0.25/-58.9 vs -4.3/0.23/-84.9; JETS 4.9/0.31/-34.1 vs 4.5/0.30/-48.7; AA
 CCL 7.8/0.39/-60.6 vs 5.7/0.37/-79.6; PLTR 17.8/0.59/-66.5 vs 40.8/0.84/-84.6. SPY B&H 11.1/0.71/-25.4.
 2021-22 every name's wheel lost (RKT -24, CCL -22, PLTR -37 %/yr). Wheel cuts DD but no name beats SPY on Sharpe; premium
 collected in a good 3 months says nothing. Refuted.
+Same names on the final QQQ wheel rules (0.20 put 7 DTE + rolls, 0.5-delta calls on down+intra days, no puts 10d before own
+earnings; JETS mega-cap block): RKT -5.0/-0.01/-65.2; JETS 1.5/0.17/-25.6; AAPL 9.4/0.63/-25.9; CCL 0.1/0.17/-67.5;
+PLTR 28.3/0.85/-49.8 (2021-22 -6.8, 2023+ 50.8). Only PLTR improves (Sharpe 0.85 vs 0.59 plain, ~B&H 0.84 with DD -50 vs -85);
+RKT/JETS/CCL worse than the plain wheel. Rules don't transfer to single names. Refuted.
