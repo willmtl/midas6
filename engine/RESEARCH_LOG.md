@@ -8693,3 +8693,59 @@ puts, 21 calls, 63 rolls. Overlays are compared at the same max DD on the 1.0..2
 - 5%/8% 7d: call sales t 6.7 but edge only +1.23; 14d: call sales t 1.66 (3%/6%) / 0.62 (5%/8%), edge -2.5..-9.5.
 The edge lives only in the ~17-19 held signal days; the signal itself has none and the held-days spread is already dead
 (wheel-leads-combo). A subgroup cut on 19 trades that doesn't hold up at 14d: refuted.
+
+## 2026-12-16 All leads stacked on the live wheel (wheel_all_leads.py)
+Live wheel (earnings skip) + A held-no-option-day bull put 0.10/0.02 x2 (no earnings skip) + D double calendar 0.15 delta 1%/wk + CPI legs (corrected missing-leg pricing, 68 events, rich = implied move > prior median, 24 events). Dollar P&L added on wheel equity. cagr/sharpe/dd all | IS <=2023 | OOS 2024+ | edge all/IS/OOS:
+- live wheel 31.28/1.83/-9.56 | 33.20/1.91 | 29.59/1.76
+- +A 35.46/1.90/-8.89 | edge +6.41 +9.11 +4.86
+- +D mid 32.49/1.92/-9.54 edge +1.25 (IS -0.31); +D 25% fill 32.17/1.90 edge +0.48 (IS -1.10)
+- +CPI straddle rich 31.11/1.81/-8.99 (Sharpe down); +CPI fly 3% x2 rich 30.92/1.78; all-event versions worse (fly all 30.34/1.71/-12.11)
+- **A+D mid 36.48/1.98/-8.70, edge +8.04 +8.77 +6.49** (best); A+D 25% fill 36.21/1.95/-8.84 edge +7.33
+- A+D mid + CPI straddle + fly rich 36.06/1.90/-9.61 edge +4.66: CPI legs cost Sharpe 0.08 and 3.4 edge. Drop CPI.
+Verdict: candidate combo = live wheel + held spread + double calendar 1%; CPI legs refuted (consistent with missing-leg artefact finding). Not live without confirmation.
+## 2026-12-16: final wheel on SNDK (`engine/experiments/wheel_sndk.py`)
+
+User asked to try our wheel on SNDK (new SanDisk, WDC spin-off, trading from 2025-02-24). Final wheel settings
+(down+intra calls, roll, 0.20 put, 7 DTE, 0.50 call, $208,623), 2025-03-03 to 2026-12-15, real Theta EOD chains.
+Earnings skip = the mega-cap window, not SNDK's own reports.
+
+| | CAGR % | Sharpe | max DD % | end $ |
+|---|---|---|---|---|
+| QQQ wheel, earnings skip | 40.12 | 2.11 | -8.46 | 382,705 |
+| QQQ wheel, no skip | 35.14 | 1.82 | -9.84 | 358,748 |
+| QQQ buy-hold | 13.84 | 0.65 | -19.90 | 262,969 |
+| SNDK wheel, earnings skip | 12.02 | 0.59 | -29.95 | 255,560 |
+| SNDK wheel, no skip | 8.60 | 0.44 | -30.74 | 241,785 |
+| SNDK buy-hold | 321.97 | 1.89 | -74.78 | 2,728,540 |
+
+Refuted. SNDK ran ~14x (adj 6.08 to a 2026 peak, then -75% into 2026-11-25): the 0.50-delta calls cap the run and the
+puts still eat the crash, so the wheel keeps 12% of a 322% move with 3.5x QQQ-wheel DD. Same story as the Mag 7 /
+single-name wheels (2026-12-14): the wheel only works on QQQ. Under 2 years, one name, one bubble: anecdote only.
+
+## 2026-12-16: Cboe put-write benchmarks PUT / WPUT / PUTR / WPTR (+ BXM) vs buy-hold (`engine/experiments/cboe_putwrite.py`)
+
+User asked to investigate Cboe's systematic put-selling indices (cash-secured ATM puts, T-bill collateral): PUT
+(monthly SPX), WPUT (weekly SPX), PUTR (monthly Russell 2000), WPTR (weekly Russell 2000), BXM buy-write as reference.
+Index levels from cdn.cboe.com `*_History.csv` (saved in engine/.cache/cboe/, not committed), from the first year with
+daily prints (PUT 2007, WPUT 2006, BXM 2003, PUTR 2001, WPTR 2011). Buy-hold = SPY / IWM total return (yfinance).
+Excess Sharpe over ^IRX on weekly returns; beta / alpha from weekly excess returns vs the ETF. WPTR has two impossible
+prints (-16% on 2024-09-06 and -17% on 2025-01-31 with IWM -1.9% / -0.9%); "WPTR fix" zeroes those two days.
+
+| index | window | CAGR % | xSharpe | max DD % | B&H CAGR | B&H xSharpe | B&H DD | beta | alpha %/yr | alpha t |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PUT | 2007-2026 | 6.93 | 0.49 | -37.1 | 10.30 | 0.55 | -55.2 | 0.59 | -0.01 | -0.01 |
+| PUT | 2020-2026 | 8.57 | 0.50 | -28.9 | 13.16 | 0.60 | -33.7 | 0.56 | -0.22 | -0.10 |
+| WPUT | 2006-2026 | 4.44 | 0.30 | -28.6 | 10.47 | 0.55 | -55.2 | 0.52 | -1.87 | -1.51 |
+| WPUT | 2020-2026 | 2.72 | 0.05 | -25.6 | 13.16 | 0.60 | -33.7 | 0.56 | -5.80 | -2.62 |
+| BXM | 2003-2026 | 6.41 | 0.44 | -40.1 | 10.85 | 0.58 | -55.2 | 0.62 | -1.04 | -0.97 |
+| PUTR | 2001-2026 | 7.34 | 0.44 | -46.2 | 7.94 | 0.38 | -58.6 | 0.55 | 1.73 | 1.20 |
+| PUTR | 2020-2026 | 6.74 | 0.32 | -39.0 | 8.02 | 0.32 | -41.1 | 0.51 | 0.75 | 0.24 |
+| WPTR | 2011-2026 | -4.71 | -0.37 | -72.9 | 9.03 | 0.43 | -41.1 | 0.53 | -10.25 | -4.58 |
+| WPTR fix | 2011-2026 | -2.54 | -0.25 | -61.2 | 9.03 | 0.43 | -41.1 | 0.51 | -8.06 | -4.55 |
+
+(2009-19 and 2023+ rows in the script output: same picture; PUT 2009-19 alpha +0.41 t 0.30.)
+
+Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alpha (PUT, PUTR t 1.2) or negative alpha
+(weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
+is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
+gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
