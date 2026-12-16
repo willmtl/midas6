@@ -1864,6 +1864,34 @@ The +roll normally closes the put only while its ask is below the premium collec
 
 Verdict: refuted. Rolling at a loss avoids assignments (16 down to 3), but every roll locks in the loss plus the spread, and rolls more than triple. The 2x cap trims max DD by 0.75 points for 5.4 points of CAGR, which is not worth it. In 2020-22, rolling at a loss chases a falling market: CAGR drops to 5 at caps of 3x and above. Assignment followed by calls recovers better than repeated loss-taking.
 
+## +roll gates round 2 (2026-12-16, `experiments/wheel_roll.py more`, `wheel(roll_cap=<1, roll_if=, take=)`)
+
+Extra conditions on the final wheel's +roll (QQQ below the sale level, put ask < premium: buy back, sell a fresh 0.20-delta ~7-day put). `roll_if(d, short, spot)` is a new knob AND-ed with the usual trigger. Final wheel, $208,623, 2020-03 to 2026-12 (baseline 31.28 today vs 31.31 on 2026-12-13: data refresh).
+
+| variant | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolls | assigned |
+|---|---|---|---|---|---|---|---|
+| final wheel (any drop, ask < premium) | 31.28 | 1.83 | -9.56 | 35.20 | 28.47 | 63 | 16 |
+| ask < 0.9x premium | 29.36 | 1.63 | -15.55 | 33.64 | 26.32 | 48 | 19 |
+| ask < 0.75x premium | 27.31 | 1.49 | -19.31 | 27.57 | 27.09 | 34 | 18 |
+| ask < 0.5x premium | 26.08 | 1.41 | -17.14 | 28.35 | 24.24 | 15 | 20 |
+| >= 2 days left | 31.28 | 1.83 | -9.56 | 35.20 | 28.47 | 63 | 16 |
+| >= 3 days left | 31.20 | 1.75 | -10.49 | 29.89 | 32.12 | 44 | 16 |
+| >= 4 days left | 29.76 | 1.60 | -13.85 | 28.95 | 30.31 | 23 | 18 |
+| >= 5 days left | 31.00 | 1.65 | -14.08 | 31.66 | 30.28 | 12 | 20 |
+| <= 3 days left | 22.88 | 1.42 | -17.60 | 30.37 | 17.53 | 32 | 19 |
+| <= 4 days left | 25.66 | 1.57 | -18.54 | 30.45 | 22.28 | 41 | 16 |
+| QQQ within 1% of the strike | 26.35 | 1.42 | -17.10 | 28.52 | 24.58 | 2 | 20 |
+| within 2% | 24.36 | 1.44 | -13.87 | 31.04 | 19.72 | 32 | 17 |
+| within 3% | 27.05 | 1.47 | -14.91 | 24.53 | 28.86 | 41 | 17 |
+| within 5% | 29.81 | 1.66 | -11.71 | 31.45 | 28.60 | 60 | 16 |
+| drop under 0.5% only | 27.23 | 1.48 | -15.86 | 29.48 | 25.39 | 36 | 20 |
+| drop under 1% only | 29.14 | 1.63 | -15.01 | 30.08 | 28.22 | 45 | 18 |
+| + take profit on puts at 50% | 21.20 | 1.20 | -18.12 | 21.24 | 20.95 | 61 | 16 |
+| + take profit at 25% | 24.41 | 1.45 | -14.67 | 31.83 | 19.09 | 76 | 18 |
+| + take profit at 10% | 22.28 | 1.41 | -16.01 | 33.32 | 14.86 | 77 | 16 |
+
+Verdict: refuted, keep the plain rule. Every gate that skips rolls costs Sharpe and roughly doubles max DD: the roll's value is in the early, cheap buy-backs on any dip, and filtering them out sends more puts to assignment. ">= 2 days left" is identical to the baseline (no roll ever fires with < 2 days left: the expiry day is excluded and the profit test rarely holds the day before). ">= 3 days left" wins 2023+ (32.1 vs 28.5) but loses 2020-22 by 5.3 and Sharpe 1.75 vs 1.83: a half-split flip, not adopted. Take-profit without the QQQ-down condition churns premium away (21-24% CAGR). Together with the 2026-12-13 tests (threshold, loss cap, same expiry, further out, delta) the +roll is at its optimum.
+
 ## Idle cash in QQQ, ITM call rolls, stop-loss (2026-12-13, `experiments/wheel_ideas5.py`, `wheel(stop=)`)
 
 Final wheel, $208,623, 2020-03 to 2026-12. Mean idle cash (not securing a put) is 17.6% of equity. The idle-cash fill is an overlay: the idle fraction is held in QQQ instead of T-bills, re-set daily at the close, with no trading cost and no dividends.
