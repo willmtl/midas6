@@ -173,6 +173,41 @@ so the edge is the put premium itself, not the timing.</p>
               open("engine/reports/qqq_wheel_strangle_chart.json", "w"), default=float)
 
 
+def naked(e0, log, dl=0.20):
+    """Page tab: wheel + naked 7d put every share-phase week, every wheel trade and every put listed."""
+    import json
+    from engine import indicators as ind
+    _, ph = cc_starts(log)
+    n_of = {a: log[max(j for j, l in enumerate(log) if l[1] == "sold P" and l[0] <= a)][5] for a, _ in ph}
+    p, ev = book(e0, weekly(e0, ph, dl, n_of), dl)
+    nk = B.overlay(e0, p)
+    ns = dict(log=log, e=nk, sess=list(e0.index), S=B.S, x=B.T.ind, b=B.T.bars, e50=ind.ema(B.T.ind.adj, 50),
+              d=lambda v: str(v)[:10], PD=0.20, DTE=7, CD=0.50)
+    exec("\n".join(open("engine/reports/qqq_chart.py").read().splitlines()[27:62]), ns)   # its wheel trade rows
+    tr = [r[:6] + ["Wheel: " + r[6]] for r in ns["rows"]]
+    tr += [[str(r.f.date()), "sold P", float(r.K), float(r.credit), str(r.exp.date()), float(nk[B.exp_s(r.exp)]),
+            f"Naked put: holding {r.k * 100:.0f} shares, sold 7d put {r.K:g} ({r.K / r.S * 100 - 100:+.1f}%), credit {r.credit:.2f}/share at mid. "
+            f"Expired {r.exp.date()}: ${r.pnl:+,.0f} ({r.pnl / r['eq'] * 100:+.2f}% of equity)."] for _, r in ev.iterrows()]
+    tr.sort(key=lambda r: r[0])
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    a, c = st(nk), st(e0)
+    f2 = lambda s: f"{s['cagr'] * 100:.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:.2f}"
+    n10, n20 = gap_loss(ev, 0.10).max(), gap_loss(ev, 0.20).max()
+    desc = f"""<p><b>Rule.</b> Every 7-day cycle in which the wheel holds shares: sell a ~{dl:.2f}-delta 7-day put, 1 per 100 shares held, no insurance put.
+Held to expiry, settled at intrinsic. Mid fills, $0.65 per contract.</p>
+<p><b>Result (CAGR / Sharpe / DD).</b> Wheel {f2(c)}. Wheel + naked put {f2(a)}. {len(ev)} puts, win {(ev.pnl > 0).mean() * 100:.0f}%.</p>
+<p><b>Caveat.</b> Optimistic: mid fills and the older base wheel. With fees + slip on the live wheel (wheel_combo_full S0) it is 37.59 / 1.91 / -14.54,
+edge -4.94 vs plain leverage at the same DD. Next-day gap at 1.5x IV, put leg alone: -10% gap {n10:.1f}% of equity, -20% {n20:.1f}% (shares lose about the same again).</p>
+<p>Source: <code>engine/experiments/wheel_strangle.py naked</code>. Status: refuted on realistic fills, not in live.</p>"""
+    json.dump(dict(desc=desc, title=f"QQQ wheel + naked {dl:.2f}-delta 7d put while holding shares (mid fills, 2020-03 to now)",
+                   note=f"{len(tr)} trades: wheel + every naked put. Marker = strike.",
+                   stats={"wheel + naked put": a, "wheel": c}, dates=[str(d.date()) for d in e0.index],
+                   equity={"wheel + naked put": list(nk.values), "wheel": list(e0.values)},
+                   names={"QQQ": dict(px=list(B.S.reindex(e0.index).values), trades=tr, shade=[0] * len(e0), panels=[])}),
+              open("engine/reports/qqq_wheel_naked_chart.json", "w"), default=float)
+    print("naked", f2(a), "wheel", f2(c), len(tr))
+
+
 def placebo(e0, log, draws=500):
     st, ph = cc_starts(log)
     real = WH.stats(B.overlay(e0, book(e0, st)[0]))["sharpe"]

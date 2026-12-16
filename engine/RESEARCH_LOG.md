@@ -8886,3 +8886,6 @@ Status: candidate, not in live.
 - Each combo tab lists every trade by date: the live wheel's own (sold P/C, rolled, expired, assigned, called away) + A/S spreads, L takes, D calendars, H crash-put buys;
   plus equity/stats of each part alone on the live wheel (wheel + A only 35.31/1.90/-8.81, + H only 29.36/1.87/-7.91, + D only 32.40/1.91/-9.54, + L only 32.81/1.99/-8.64).
 - Overlay tabs f3-f7 (dcal, CPI straddle, CPI fly, share-week spread, crash put) now also carry the live wheel's trades (from the earn tab), equity column = that tab's main line.
+
+## 2026-12-16 QQQ wheel page: Wheel + naked put tab
+- Tab f12 of qqq_wheel.html (wheel_strangle.py naked): 0.20 7d naked put every share-phase week, mid fills, older base wheel 32.63/1.83/-10.78: 43.54/2.04/-10.78, 532 trades listed (wheel + naked puts). Realistic (fees+slip, live wheel, wheel_combo_full S0): 37.59/1.91/-14.54, edge -4.94. Not in live.
