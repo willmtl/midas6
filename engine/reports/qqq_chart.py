@@ -1,9 +1,6 @@
 """QQQ wheel 'down+intra +roll' (next-session fills): price, every trade with the portfolio value after it and the
 rule that caused it, equity vs buy-hold -> reports/qqq_wheel_chart.json."""
 import dataclasses, json, sys
-SPREAD = sys.argv[1:] == ["spread"]   # spread: earn + held-shares bull put 0.10/0.02 x2 per 100 shares
-if SPREAD:
-    sys.argv[1:] = ["earn"]
 BEST = sys.argv[1:] in (["best"], ["calls50"], ["p20"], ["earn"])   # best: weekly, resale at the expiry close, calls allowed under cost
 C50 = sys.argv[1:] in (["calls50"], ["p20"], ["earn"])   # calls50: best with ~50-delta calls
 P20 = sys.argv[1:] in (["p20"], ["earn"])   # p20: calls50 with ~20-delta puts
@@ -18,10 +15,6 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
 t, x, b = bt.t["QQQ"], bt.t["QQQ"].ind, bt.t["QQQ"].bars
 e, log = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, PD, hold_under=not BEST, dte=DTE, exp_same=BEST, cd=CD, puts=~earnings_block(bt.sessions) if EARN else None)
-if SPREAD:
-    from engine.experiments.wheel_gated_put_check import path, LOG, SIT
-    g, _ = path(SIT['held no call'] | SIT['call open'], k=2, legs=(('P', 0.10, -1), ('P', 0.02, 1)), fee=0.65, slip=0.25)
-    e = (g / g.iloc[0] * e.iloc[0]).reindex(e.index).ffill()
 sess, S, e50 = list(e.index), t.close, ind.ema(x.adj, 50)
 bh = x.adj.reindex(e.index); bh = bh / bh.iloc[0] * e.iloc[0]
 d = lambda v: str(v)[:10]
@@ -95,13 +88,9 @@ for p0, g in S.reindex(e.index).groupby(pk):                  # one drawdown per
         rows += [[d(g.index[0]), "QQQ peak", None, None, None, round(e[g.index[0]]), f"Running high {p0:.2f} before a {(g.min() / p0 - 1) * 100:.1f}% drawdown: {why}."],
                  [d(g.idxmin()), "QQQ bottom", None, None, None, round(e[g.idxmin()]), f"Lowest close {g.min():.2f}, {(g.min() / p0 - 1) * 100:.1f}% under the {d(g.index[0])} peak: {why}."]]
         DD.append(f"<tr><td>{d(g.index[0])}</td><td>{p0:.2f}</td><td>{d(g.idxmin())}</td><td>{g.min():.2f}</td><td>{(g.min() / p0 - 1) * 100:.1f}%</td><td>{WHY.get(d(g.index[0])[:7], 'not known')}</td></tr>")
-if SPREAD:
-    rows += [[d(en), "sold spread", ks, None, d(xs), round(e[en]), f"Holding shares: bull put spread, sell the {ks:g} put (~0.10 delta), buy the {kl:g} put (~0.02 delta), "
-              f"same expiry, {n / 100:.0f} spreads (2 per 100 shares), held to expiry and settled at intrinsic."] for en, xs, ks, kl, n in LOG]
-    DESC += "<p><b>Extra: bull put spread while holding shares.</b> On every day the wheel holds shares (with or without a call open), sell a ~7-day ~0.10-delta put and buy a ~0.02-delta put of the same expiry, 2 spreads per 100 shares, $0.65 per contract and a quarter of each leg's bid/ask spread as slippage. Held to expiry, settled at intrinsic, never assigned (loss paid in cash, on margin while short). Max loss per spread = width minus credit.</p>"
 rows.sort(key=lambda r: r[0])
 DESC += "<p><b>Drawdowns of 10% or more</b> (blue line: running peak; red line: lowest close since it).</p><table><tr><th>peak</th><th>close</th><th>bottom</th><th>close</th><th>depth</th><th>reason</th></tr>" + "".join(DD) + "</table>"
-json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options{", 20-delta puts" if P20 else ""}{", earnings skip" if EARN else ""}{" + held-shares bull put spread 0.10/0.02 x2" if SPREAD else ""}{", 50-delta calls" if C50 else ""} (next-session fills{", resale at the expiry close" if BEST else ""}, 2020-03 to now)",
+json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options{", 20-delta puts" if P20 else ""}{", earnings skip" if EARN else ""}{", 50-delta calls" if C50 else ""} (next-session fills{", resale at the expiry close" if BEST else ""}, 2020-03 to now)",
                note=f"Always a ~{PD * 100:.0f}-delta ~{DTE}-day put when flat{' (none while a mega cap reports within 10 days)' if EARN else ''}. Call (~{CD * 100:.0f} delta, {DTE} days) only when holding shares{"" if BEST else " above their cost"} and the call signal is on: "
                     "close under EMA50 and Sortino < 0 and close under the open. Shaded in the bottom panels: call signal on.",
                stats=dict(wheel=stats(e), buyhold=stats(bh)), dates=[d(v) for v in e.index],
@@ -112,4 +101,4 @@ json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options
                                                series={"Sortino": [r2(v) for v in x.isortino.reindex(e.index)]}, lines=[0]),
                                           dict(title="Close vs open (%): under 0 (red day) is one leg of the call signal",
                                                series={"close vs open %": [r2(v) for v in ((x.adj / b.adj_open - 1) * 100).reindex(e.index)]}, lines=[0], bars=True)])}),
-          open(f"engine/reports/qqq_wheel{'_spread' if SPREAD else '_earn' if EARN else '_p20' if P20 else '_calls50' if C50 else '_best' if BEST else '_weekly' if DTE == 7 else ''}_chart.json", "w"), default=float)
+          open(f"engine/reports/qqq_wheel{'_earn' if EARN else '_p20' if P20 else '_calls50' if C50 else '_best' if BEST else '_weekly' if DTE == 7 else ''}_chart.json", "w"), default=float)
