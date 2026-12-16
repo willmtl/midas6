@@ -64,6 +64,62 @@ buyback book, not alpha. Buyback condition itself adds +4..+6% CAGR over the sam
 Verdict: ADR forecasts tomorrow's size, not tomorrow's direction. Wide-down bounce is 2020+ crash clustering (same as
 BB+RSI). No edge.
 
+## 2026-12-16 Ten more wheel ideas, round 2 (user list): all refuted or not testable
+Final QQQ wheel on current data: 31.28% / Sharpe 1.83 / DD -9.6%, 2020-03..2026-12, EOD ThetaData quotes.
+
+#3 Losing-put exit with cooldown (`wheel_put_stop.py`, new `pstop=(mult, wait)` in `wheel.py`): buy the put back at the
+next session's ask once QQQ closes below the strike and the ask >= mult x premium; cooldown = no new put until the old
+expiry session; "replace" = new put as usual. Refuted, far worse:
+| variant | CAGR | Sharpe | DD | IS | OOS | stops |
+|---|---|---|---|---|---|---|
+| final wheel | 31.3 | 1.83 | -9.6 | 33.2 | 29.6 | 0 |
+| 1.5x or 2x, cooldown | 11.7 | 1.09 | -17.9 | 8.9 | 16.1 | 17 |
+| 1.5x or 2x, replace | 14.9 | 1.46 | -12.6 | 13.1 | 17.3 | 17 |
+| 3x, replace | 15.0 | 1.47 | -11.0 | 13.4 | 17.1 | 12 |
+1.5x and 2x fire on the same days: a 7-day 0.20-delta put closing below its strike is already above 2x. The stop sells
+at the low and misses the assignment-then-rebound that earns the wheel's return; the cooldown adds missed premium.
+
+#2 GLD call-spread sleeve (`wheel_gld_spread.py`): GLD close at a 30-session high, buy ~35 DTE ATM call at the ask, sell
+1.05 x spot call at the bid, close after 20 sessions. Debit 1.6% of spot, P&L +0.41% of spot. While a wheel put is open:
+n 17, +27% on debit t 1.06; any day: n 37, +26% t 1.49, but IS (<=2023) -0.2% n 21 vs OOS +60%: the 2024+ gold boom.
+Sleeve at 2% of equity per trade (P&L booked at exit, so vol understated): 34.8 / 1.92 / -10.2 vs 31.3 / 1.83 / -9.6;
+zero in 2020-22 (35.4 vs 35.2). Same as GLD shares (wheel + gold mix): regime, not signal. Not adopted.
+
+#5 QQQ vs SPY implied-vol gap (`wheel_ten2_options.py volgap`): gap = (IVq - IVs) - (RVq - RVs), z vs prior 252d;
+short QQQ ATM iron fly +-5% wings, long SPY fly, vega-matched, bid/ask on 8 legs. To expiry: every day n 67 -0.45% of
+spot t -2.9; z>1 n 25 +0.04% t 0.19; z>2 n 9 +0.19% t 0.63. 10-session exit: -0.22..-0.30% t -2.4..-4.2. At mid z>1
++0.14% t 0.77: costs eat the partial convergence. Refuted.
+
+#8 Double diagonal in a quiet range (`wheel_ten2_options.py ddiag`): quiet = 20d RV < 1y median and |20d ret| < 3%;
+short 0.20-delta put+call ~8d, long 0.10-delta ~14d later, all four closed the session before the near expiry.
+Quiet: n 80 -0.07% of spot t -1.06 (mid -0.01%); same-strike condor -0.17% t -1.63; diagonal minus condor +0.06% t 1.71.
+Every day: diagonal +0.01% t 0.21 (mid +0.07% t 2.16), condor 0.00%. Quiet filter hurts; 4-leg costs eat the mid edge.
+
+#9 Overnight vs intraday split (`wheel_overnight_split.py`, 09:35 marks: cached 5m NBBO mid, else BS at prior-close IV;
+only 8 of 107 call-open sessions quoted). Per session, bp of prior close per 100-share unit:
+| state | n | shares night | shares day | option night | option day | net night (t) | net day (t) |
+|---|---|---|---|---|---|---|---|
+| call open | 107 | +23.9 | +5.9 | -1.0 | -3.9 | +22.9 (4.3) | +2.0 (0.3) |
+| put open | 628 | 0 | 0 | +4.9 | -1.8 | +4.9 (3.0) | -1.8 (-0.9) |
+| shares, no call | 684 | +12.2 | +8.5 | 0 | 0 | +12.2 (3.7) | +8.5 (2.3) |
+Calls give back 4% of the overnight QQQ move (39% on up nights; overnight theta offsets the rest), 66% intraday. The
+night gap is 2023+ (44.4 vs -9.7 bp; 2020-22 9.5 vs 16.8). Model marks dominate: no change to call timing.
+
+#6 Earnings follow-through (`wheel_ten2_flow.py earn`): no first-hour test (5 of ~165 reaction days have cached 5m bars
+or chains; earnings cached for Mag 7 + SNDK only). Fallback: persist = reaction day closed beyond its open in the gap's
+direction; ~30 DTE ATM / 5% OTM debit spread at the close ask, out at the bid. Gap >= 5%: persist n 34 r20 -6.4% t -0.35,
+fade n 43 +4.0% t 0.25; persist - fade -10.3 pts t -0.43 (3% cut -12.4 t -0.64); persist swings by year (2022 -50%,
+2024 +47%). Refuted.
+
+#1 Opening put flow, proxy (`wheel_ten2_flow.py oiflow`; Open-Close not available): 155 wheel put sales, prior-session
+put volume within +-2% of the strike (same expiry) / its 20d median, and the OI change. Top - bottom tercile: volume
+ratio credit -4.0 bp t -1.42, P&L +9.0 bp t 0.41; OI change P&L +24.8 bp t 1.15 (IV/delta residual +27.1 t 1.26, IS +28.8
+/ OOS +15.5). No richer credit, no larger loss. Refuted (proxy cannot separate customer buy-to-open).
+
+Not testable here: #4 premarket option quotes (no historical pre-09:30 quotes;
+forward capture only), #7 SOFR futures options (no futures options data), #10 forward paper contest (needs a running
+job; no challenger beats the wheel).
+
 ## 2026-12-16 Ten wheel ideas on the final QQQ wheel (8 run, 2 blocked by data)
 
 Baseline: the final wheel on current data (2020-03 to 2026-12, $1M) makes 32.63 / 1.83 / -10.78 (2020-22 37.09, 2023+ 29.45). Scripts: `engine/experiments/wheel_partial_backspread.py`, `wheel_roll_straddle_limit.py` (`strike|straddle|limit`), `wheel_earn_weight.py`, `wheel_itm_call.py`, `wheel_delta_bench.py`.
