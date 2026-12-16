@@ -9,12 +9,15 @@ options are bought back the session before a split (rare: AAPL/NVDA/GOOGL/AMZN 2
 import bisect
 import dataclasses
 import math
+import os
 import numpy as np
 import pandas as pd
 from engine import data, indicators as ind, vol
 from engine.config import Config, SECTOR, FIRST
 from engine.events import EventRisk, report_sessions
 from engine.portfolio import Portfolio, MULT
+
+IV_MODEL = os.environ.get("IV_MODEL", "bs")   # 'tree': IBKR-style 100-step American binomial with dividends
 
 
 # ---------------------------------------------------------------- market data per ticker
@@ -84,6 +87,11 @@ class Ticker:
         mid = (g.bid + g.ask) / 2
         g["iv"] = vol.implied_vol(mid, S, g.strike, g["T"], right, rate)
         g["delta"] = vol.bs_delta(S, g.strike, g["T"], g["iv"].fillna(0.3), right, rate)
+        if IV_MODEL == "tree":   # shortcut: tree only up to 60 DTE (speed), BS beyond; no strategy here sells longer
+            m = (g.dte <= 60).to_numpy()
+            divs = [((x - day).days / 365, c) for x, c in self.divs.items() if day < x <= day + pd.Timedelta(days=60)]
+            iv, dl = vol.tree_iv_delta(mid[m], S, g.strike[m], g["T"][m], right, rate, divs)
+            g.loc[m, "iv"], g.loc[m, "delta"] = iv, dl
         g["spot"] = S
         return g.dropna(subset=["iv"])
 
