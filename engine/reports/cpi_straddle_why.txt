@@ -1,0 +1,43 @@
+Placebo: same one-night short straddle on every non-FOMC/CPI session
+  control nights                     n 1425 mean +0.012% t +0.77 hit  67% |QQQ move| 0.97% implied 1.75%
+  control 7d IV low                  n 475 mean +0.024% t +1.14 hit  69% |QQQ move| 0.61% implied 1.07%
+  control 7d IV mid                  n 475 mean +0.032% t +1.51 hit  67% |QQQ move| 0.85% implied 1.57%
+  control 7d IV high                 n 475 mean -0.020% t -0.54 hit  63% |QQQ move| 1.45% implied 2.61%
+CPI events 53 (2020-03-11..2025-10-24), short near straddle at bid/ask, % of spot
+  all                                n  53 mean +0.212% t +2.72 hit  74% |QQQ move| 0.92% implied 1.87%
+By the QQQ move vs the implied move (mechanical):
+  move inside implied                n  46 mean +0.339% t +4.74 hit  85% |QQQ move| 0.78% implied 1.94%
+  move outside implied               n   7 mean -0.620% t -5.24 hit   0% |QQQ move| 1.83% implied 1.45%
+  QQQ up on the day                  n  29 mean +0.277% t +2.60 hit  72% |QQQ move| 0.85% implied 1.76%
+  QQQ down on the day                n  24 mean +0.133% t +1.16 hit  75% |QQQ move| 0.99% implied 2.00%
+By headline surprise (MoM minus prior 3-month mean), terciles:
+  headline cooler                    n  18 mean +0.139% t +0.77 hit  72% |QQQ move| 1.26% implied 2.15%
+  headline inline                    n  17 mean +0.330% t +3.60 hit  82% |QQQ move| 0.65% implied 1.76%
+  headline hotter                    n  18 mean +0.174% t +1.51 hit  67% |QQQ move| 0.83% implied 1.70%
+  headline above prior 3-month mean  n  28 mean +0.193% t +2.21 hit  68% |QQQ move| 0.75% implied 1.71%
+  headline at/below it               n  25 mean +0.234% t +1.73 hit  80% |QQQ move| 1.10% implied 2.05%
+  corr surprise vs P&L +0.10, |surprise| vs P&L -0.13, surprise vs QQQ ret +0.20
+By core surprise (MoM minus prior 3-month mean), terciles:
+  core cooler                        n  18 mean +0.325% t +2.18 hit  78% |QQQ move| 0.78% implied 1.86%
+  core inline                        n  17 mean +0.202% t +1.29 hit  76% |QQQ move| 1.24% implied 2.10%
+  core hotter                        n  18 mean +0.109% t +1.13 hit  67% |QQQ move| 0.75% implied 1.67%
+  core above prior 3-month mean      n  29 mean +0.141% t +1.36 hit  72% |QQQ move| 1.02% implied 1.93%
+  core at/below it                   n  24 mean +0.298% t +2.52 hit  75% |QQQ move| 0.80% implied 1.81%
+  corr surprise vs P&L -0.13, |surprise| vs P&L -0.23, surprise vs QQQ ret -0.01
+By regime:
+  YoY headline >= 4%                 n  21 mean +0.365% t +2.65 hit  81% |QQQ move| 1.06% implied 2.08%
+  YoY headline < 4%                  n  32 mean +0.112% t +1.25 hit  69% |QQQ move| 0.82% implied 1.73%
+  7d IV low                          n  18 mean +0.098% t +1.36 hit  67% |QQQ move| 0.60% implied 1.17%
+  7d IV mid                          n  17 mean -0.012% t -0.10 hit  65% |QQQ move| 1.04% implied 1.56%
+  7d IV high                         n  18 mean +0.538% t +3.36 hit  89% |QQQ move| 1.12% implied 2.87%
+  rich 7d/21d                        n  20 mean +0.430% t +2.69 hit  85% |QQQ move| 1.08% implied 2.31%
+  not rich 7d/21d                    n  33 mean +0.080% t +1.11 hit  67% |QQQ move| 0.82% implied 1.61%
+  2020                               n   8 mean -0.013% t -0.06 hit  62% |QQQ move| 1.24% implied 2.79%
+  2021                               n  12 mean +0.061% t +0.59 hit  67% |QQQ move| 0.82% implied 1.51%
+  2022                               n   8 mean +0.490% t +2.08 hit  88% |QQQ move| 1.35% implied 2.79%
+  2023                               n  11 mean +0.359% t +1.63 hit  82% |QQQ move| 0.83% implied 1.66%
+  2024                               n   6 mean +0.294% t +1.96 hit  83% |QQQ move| 0.49% implied 1.28%
+  2025                               n   8 mean +0.122% t +0.79 hit  62% |QQQ move| 0.76% implied 1.30%
+Worst 6 events:
+  2023-11-14 P&L -1.15% QQQ +2.15% implied 1.24% headline MoM +0.14 surprise -0.22 core surprise +0.06
+  2020-03-11 P&L -1.12% QQQ -4.36% implied 4.39% headline MoM +0.05 surprise -0.21 core surprise +0.03

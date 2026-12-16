@@ -1,0 +1,35 @@
+"""Part (2) of wheel_pasted3 rerun: sess has one day past the cached E0, dropped. Three wheel add-ons from a pasted review. (1) 7d 0.20/0.05 bull put spread on held-no-call days, 1 per 100 shares,
+marked daily at mid (path), hold / take50 / stop3 exits, plus 12 random-day subsamples. (2) On each wheel covered call,
+buy the same-expiry call nearest 2% (3%) above its strike at the ask + 0.25 spread + $0.65, or sell calls on only 2/3
+of the lots (= buy back 1/3 at the bid); booked at expiry, sized as if the shares are the whole equity. (3) +roll as one
+combo at the signal close (roll_same) and only when the new 0.20-delta put has a lower strike and its bid beats the old
+put's ask by more than 2 x $0.65 per share; blocked rolls keep the old put. Every row vs the final wheel E0."""
+import numpy as np
+import pandas as pd
+from engine.backtest import pick
+from engine.experiments.wheel import wheel, rules, earnings_block
+from engine.experiments.wheel_gated_put_check import path, quote, bt, sess, t, S, SIT, E0, edge, fs, LOG
+from engine.experiments.wheel_held_spread import log
+
+row = lambda n, g: print(f"{n:34s} {fs(g)} edge {edge(g, 'all'):+6.2f} IS {edge(g, 'is'):+6.2f} OOS {edge(g, 'oos'):+6.2f}", flush=True)
+row('final wheel', E0)
+row('final wheel', E0)
+print('(2) upside buy-back on covered calls')
+r0 = E0.pct_change().fillna(0)
+calls = [l for l in log if l[1] == 'sold C']
+for nm in ('long call +2%', 'long call +3%', 'overwrite 2/3'):
+    pnl, n, paid = pd.Series(0.0, sess), 0, []
+    for d, _, k, bid, x in calls:
+        xs = sess[sess <= pd.Timestamp(x)][-1]
+        if nm.startswith('long'):
+            s = t.surface(d, 'C', bt.rate.get(d, 0)); s = s[s.expiration == x] if s is not None else None
+            if s is None or s.empty:
+                continue
+            q = s.loc[(s.strike - k * (1.02 if '2' in nm else 1.03)).abs().idxmin()]
+            ps = max(S[xs] - q.strike, 0) - (q.ask + 0.25 * (q.ask - q.bid)) - 0.0065
+        else:
+            ps = (max(S[xs] - k, 0) - bid) / 3
+        pnl[xs] += ps / S[d] * E0[d]; n += 1; paid.append(ps)
+    g = (E0.iloc[0] * (1 + r0 + pnl / E0.shift(1).fillna(E0.iloc[0])).cumprod()).dropna()   # sess has one day past the cached E0
+    row(f"{nm} ({n} calls, mean ${np.mean(paid):+.2f}/sh)", g)
+
