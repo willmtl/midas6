@@ -152,6 +152,15 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    -0.35% (mid, t -5.0) / -0.85% (nat); deep call -0.21% / -0.52%. Time value 1.43% vs 1.26% of spot. Refuted.
 10. Cap next put strike at old strike after rally (+1/+2/+3/+4%): 31.21/1.81/-9.60, 30.31/1.76/-9.72, 31.24/1.78/-10.82,
    31.86/1.81/-10.80; premium given up 1.57-0.66%/yr; ITM expiries 6->1 at +1%. Refuted.
+
+### 2026-12-16: crash-put take re-test on the final wheel (`engine/experiments/wheel_crash_take.py`)
+Monthly 30d QQQ put x0.5 next to the final wheel (mid fills, tie rule), half/all sold at the bid when bid >= k x cost. Edge vs leverage frontier 0.5-1.6, per window (all / ex-Mar20 / 2021+).
+- Hedge alone, no take: 3% OTM 30.70/1.87/-8.56, edge +4.62 / +3.90 / +4.28; 5% OTM edge +1.09 / +0.80 / +1.36.
+- Take 50% (3% OTM): 1.5x +0.77, 2x +0.90, 2.5x +1.75, 3x +1.58, 4x +1.87 (Sharpe 1.89-1.93 but DD -9.6..-10.2); take 100% always negative (-2.6..-4.7). 5%/8% OTM takes ~0 or negative. 45/60d, x0.25/x1.0, +1 session delay: edge -0.8..+1.9.
+- Placebo (same holding sessions, random months, 200 draws): real edge below placebo mean, p 0.81-0.93 at 2x and 3x: the trigger adds nothing.
+- 3% 2x takes: 27 of 28, 18 beat holding to month-end exit, +$15k total.
+- Walk-forward (k, frac, otm) by year 2021+: 25.13/1.71/-12.53 edge -6.66 vs wheel 27.38/1.78/-10.78.
+Verdict: take refuted (lowers edge vs plain hedge; trigger = placebo). Plain 3% OTM 30d x0.5 monthly put is the better variant: Sharpe 1.87 vs 1.83, edge +3.9..+4.6 in all windows; not adopted, year-by-year and month placebo not yet run.
 6b. Double calendar robustness (user: QQQ combos fill at mid live). Fill = fraction of the way mid (0) -> natural (1).
    Short delta 0.15: +4.62%/wk on debit t 3.12, fill 0.10 +4.13 t 2.83, 0.25 +3.43 t 2.38, 0.50 +2.33 t 1.64;
    2% overlay 34.98 / 2.00 / -11.59 (fill 0.25: 34.37 / 1.95). Delta 0.20: +3.89 t 2.81, 2% 34.58 / 1.99 / -12.29.
@@ -160,3 +169,7 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    quiet weeks only 5% 35.52 / 2.01 / -9.68. Worst week -75% of debit, p5 -39%, avg debit $9.80.
    By year (0.25, mid): 2020 +7.6, 2021 -2.3, 2022 +1.7, 2023 +0.5, 2024 +6.6, 2025 +8.5, 2026 +1.7 %/wk.
    Candidate: 0.15-delta double calendar, 2-3% of equity/week, if fills stay within ~25% of half-spread. Not in live.
+6c. Double calendar tab on the QQQ wheel page `engine/reports/qqq_wheel.html` (4th tab, notes in "Strategy, in full"):
+   0.15 delta, 1% of equity/week, all weeks, mid fills: 33.84 / 1.93 / -11.19 vs wheel 32.63 / 1.83 / -10.78 (2%: 34.98 / 2.00 / -11.59), 263 weeks.
+   Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
+   (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
