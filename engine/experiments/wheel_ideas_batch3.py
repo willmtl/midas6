@@ -12,6 +12,7 @@ Longs are marked at intrinsic until expiry (understates the call spread's interi
   deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch3 [el prot cspr civ evcal]"""
 import dataclasses
 import inspect
+import json
 import re
 import sys
 from pathlib import Path
@@ -242,6 +243,54 @@ def overlay(bt, e, base, r):
                 show(f"  +CPI {sig} {col} x{k}", e * f.cumprod(), [], base)
 
 
+def cpi_page(bt, e0):
+    """Chart JSONs for the QQQ wheel page's two CPI tabs (render: chart_html.py, pack into qqq_wheel.html), plus the
+    sleeve alone (cash between events, no T-bill interest) so its own CAGR shows."""
+    r = pd.read_csv("engine/reports/wheel_event_cal.csv", parse_dates=["ev"])
+    g = r[(r.kind == "CPI") & r.rich].set_index("ev")
+    q = bt.t["QQQ"].close.reindex(e0.index)
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    for tag, col, k, name, how, worst in (
+            ("cpi", "short_x", 1, "naked short straddle x1", "sell 1 ATM call + 1 ATM put (nearest weekly expiry after the release)",
+             "Unlimited: QQQ moves against you 1:1 past the priced move (~1.9%). A 5% CPI gap ~ -3.1% of equity, 10% ~ -8%."),
+            ("cpifly", "fly3_x", 2, "iron fly 3% wings x2", "sell 1 ATM call + 1 ATM put and buy a call ~3% above and a put ~3% below spot, same weekly expiry",
+             "Capped: wing width minus credit, mean 1.5%, max 2.2% of notional, so at x2 at most ~4.4% of equity per event.")):
+        x = g[col].fillna(0)                                            # missing wing quote = no trade
+        f = pd.Series(1.0, e0.index)
+        for d, v in x.items():
+            f[d] *= 1 + k * v
+        ov, alone = e0 * f.cumprod(), f.cumprod() * e0.iloc[0]
+        pnl = k * ov.shift(1).reindex(x.index).values * x.values
+        tr = [[str(d.date()), "CPI", float(q[q.index[q.index.get_loc(d) - 1]]), None, str(d.date()), float(ov[d]),
+               f"CPI {d.date()}: sold at the prior close, bought back at today's close. QQQ {row.ret * 100:+.2f}% vs priced {row.im * 100:.2f}%. "
+               f"{k * row[col] * 100:+.2f}% of equity, ${p:+,.0f}." if row[col] == row[col] else f"CPI {d.date()}: wing quote missing, skipped."]
+              for (d, row), p in zip(g.iterrows(), pnl)]
+        yr = "".join(f"<tr><td>{y}</td><td>{len(h)}</td><td>{h.mean() * 100:+.2f}%</td><td>{(h > 0).mean() * 100:.0f}%</td></tr>"
+                     for y, h in g[col].dropna().groupby(g[col].dropna().index.year))
+        desc = f"""<p><b>Idea.</b> A one-night sleeve next to the live QQQ wheel (no wheel rule changes). On CPI day the QQQ weekly straddle
+prices a ~1.9% move; QQQ moved 0.9% on average (2020-03..2025-10), and 46 of 53 times it stayed inside. The same trade on 1,425 ordinary nights
+made nothing (+0.012%, t 0.77): the overpricing is CPI-specific. Hot or cool CPI does not matter, only the size of the move.</p>
+<p><b>Rule.</b> The session before a CPI release, 15:30-15:45 New York: if the ATM 7-day IV / ATM ~21-day IV is above its median over all
+earlier CPI and FOMC events ("rich", about 3 nights a year), {how}. Buy it all back at the CPI-day close (09:35 buyback loses, noon is close
+to the close). Fills at bid to open, ask to close.</p>
+<p><b>Sizing.</b> Notional = {k}x account equity: contracts = {k} x equity / (100 x QQQ price). $100k at QQQ $600: {k * 100000 / 60000:.1f} straddles.</p>
+<p><b>Worst case.</b> {worst} Margin next to the wheel's cash-secured puts is not modelled.</p>
+<p><b>Sleeve alone (no wheel, cash between events).</b> CAGR {WH.stats(alone)['cagr'] * 100:.2f}%, Sharpe {WH.stats(alone)['sharpe']:.2f},
+max DD {WH.stats(alone)['max_dd'] * 100:.2f}%: it is in the market ~3 nights a year, so on its own it is small.</p>
+<p><b>By year ({col}, % of notional per event).</b></p><table><tr><th>year</th><th>events</th><th>mean</th><th>hit</th></tr>{yr}</table>
+<p>Source: <code>engine/experiments/wheel_ideas_batch3.py cpipage</code>, RESEARCH_LOG 2026-12-16 (CPI sleeve). n = 20 rich events:
+candidate, not in live.</p>"""
+        print(f"{name}: sleeve alone CAGR {WH.stats(alone)['cagr'] * 100:.2f} Sharpe {WH.stats(alone)['sharpe']:.2f} DD {WH.stats(alone)['max_dd'] * 100:.2f}; "
+              f"with wheel {WH.stats(ov)['cagr'] * 100:.2f} / {WH.stats(ov)['sharpe']:.2f}")
+        json.dump(dict(desc=desc, title=f"QQQ wheel + CPI {name} (rich nights, prior close to CPI-day close, bid/ask fills, 2020-03 to now)",
+                       note=f"{len(g)} rich CPI nights. Marker = CPI day, at the prior close.",
+                       stats={f"wheel + CPI {name}": st(ov), "wheel": st(e0), "CPI sleeve alone": st(alone)},
+                       dates=[str(d.date()) for d in e0.index],
+                       equity={f"wheel + CPI {name}": list(ov.values), "wheel": list(e0.values), "CPI sleeve alone": list(alone.values)},
+                       names={"QQQ": dict(px=list(q.values), trades=tr, shade=[0] * len(q), panels=[])}),
+                  open(f"engine/reports/qqq_wheel_{tag}_chart.json", "w"), default=float)
+
+
 def main():
     what = sys.argv[1:] or ["el", "prot", "cspr", "civ", "evcal"]
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
@@ -290,6 +339,8 @@ def main():
         r = evcal(bt)
         if "cpi" in what:
             overlay(bt, e, base, r)
+    if "cpipage" in what:
+        cpi_page(bt, e)
 
 
 if __name__ == "__main__":

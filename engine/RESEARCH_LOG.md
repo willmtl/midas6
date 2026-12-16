@@ -4987,3 +4987,11 @@ quotes (#9, 2025 only, Theta terminal down), QQQ/SPY vol-gap iron fly (#10, batc
   - max loss of the 3% fly = wing width - credit: mean 1.5%, max 2.2% of notional. Fly3 x2 (worst case ~4.4% of equity, capped)
     34.11 / 1.90 vs naked x1 34.31 / 1.91 (uncapped, a 5% gap ~ -3.1%, 10% ~ -8%): same return per unit of tail, fly caps it.
   Verdict: hold to the CPI-day close; if adopted, 3% iron fly x2 on rich nights. Candidate, not adopted (n 20).
+
+## 2026-12-16 CPI sleeve standalone (no wheel) + qqq_wheel.html tabs
+Sleeve alone, cash idle between events (no T-bill), 2020-03..2026-12, compounded at k x equity notional:
+- rich short straddle: x1 1.27% CAGR (Sharpe 0.90, DD -1.15%), x2 2.53%, x4 5.04%
+- all CPI short straddle: x1 1.65%, x2 3.31%, x4 6.61%
+- rich 3% iron fly: x1 0.56%, x2 1.11% (Sharpe 0.74, DD -2.18%), x4 2.22%; all CPI fly x2 0.81%
+Small alone: ~3 rich (8 total) nights a year. Its value is as an add-on (wheel x1 straddle 34.31 / 1.91 vs 32.63 / 1.83).
+Added as tabs 5-6 of engine/reports/qqq_wheel.html (`wheel_ideas_batch3.py cpipage`). Candidate, not in live.
