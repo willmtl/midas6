@@ -164,3 +164,53 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    0.15 delta, 1% of equity/week, all weeks, mid fills: 33.84 / 1.93 / -11.19 vs wheel 32.63 / 1.83 / -10.78 (2%: 34.98 / 2.00 / -11.59), 263 weeks.
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
+
+## 2026-12-16 — Ten wheel ideas batch 3 (user list), five new tests on the final QQQ wheel
+`engine/experiments/wheel_ideas_batch3.py`, output `engine/reports/wheel_ideas_batch3.txt`. Baseline final wheel 32.63 / 1.83 / -10.78
+(CAGR / Sharpe / max DD), 160 puts, 15 assigned. Already covered elsewhere, not rerun: reused 35-45d hedge (#4, `xnd_xsp.py`), real XND
+quotes (#9, 2025 only, Theta terminal down), QQQ/SPY vol-gap iron fly (#10, batch 2), deep ITM call for shares (#7, `wheel_itm_call.py`;
+6-12 month chains not cached, chain_eod holds DTE <= 60).
+- #2 Strike by premium minus expected loss (empirical QQQ h-session returns 2016-12+, raw or vol-scaled; max (mid - E[payoff]) / strike):
+  0.10-0.30 delta 27.4-28.0 / 1.50-1.51 / -14..-20, 0.15-0.25 30.2 / 1.69 / -17. Assignment rate up (11-13% vs 9.4%). Refuted: the
+  rule drifts to richer, nearer strikes that lose more than they collect.
+- #3 Protection under pressure (put reaches >= 0.35 / 0.45 delta, buy same-expiry put 2-4% below at mid): 31.2-31.6 / 1.78-1.82,
+  DD -9.3 at 0.35/2% (vs -10.8). Buy back outright: 11.5-15.1 CAGR. Always-on wing: 29.1-30.3 / 1.79-1.80. Conditional beats always-on
+  by ~1-2 CAGR but still -1.1..-1.4 vs no hedge, Sharpe not higher. Refuted.
+- #5 Call spread over shares (buy same-expiry 0.10/0.15/0.25-delta call with each 0.50 call): +0.0 / +0.2 / +0.4 CAGR, Sharpe 1.83-1.84,
+  DD -10.0..-10.1. Noise (15 assignments only); long call marked at intrinsic. Not adopted.
+- #6 Calls only when the 0.50-delta 7d call IV > its 20d / 60d median: -0.07 / -0.20 CAGR. Blocked days are the ones where QQQ kept
+  falling (5d fwd -0.56 / -0.80% vs +0.57% kept): the filter skips the best call days. Refuted.
+- #8 FOMC/CPI calendar (sell ~7d ATM straddle, buy ~21d, prior close -> event close, 104 events 2020-03..2026-12): mid +0.13% of spot
+  t 3.9, executable -0.04% (t -1.1). "Rich" 7d/21d (> prior-event median): mid +0.18%, exec -0.01%. Outright short near straddle exec
+  +0.04..+0.10%, t < 1. Post-hoc subset rich CPI (n 20): exec calendar +0.18% t 2.2, short straddle +0.43% t 2.7, both halves positive
+  (<=2022 n 11, 2023+ n 9); chosen after seeing the split, small n: weak lead only, not tested as a wheel sleeve.
+- #8 follow-up, CPI sleeve on the wheel (`wheel_ideas_batch3 cpi`, `engine/reports/wheel_cpi_overlay.txt`): k x wheel equity in straddle
+  notional per CPI event, P&L compounded into equity, margin not modelled. (First write-up added P&L as flat cash, which diluted
+  2023+ and wrongly said "2022 only, refuted".) Compounded: rich short x0.5 33.47 / 1.87, x1 34.31 / 1.91 / -10.36 (2023+ 30.97 vs
+  29.45), x2 35.99 / 1.96 / -9.94 (2020-22 40.93, 2023+ 32.48); all-CPI calendar x2 33.86 / 1.88. Positive in both eras: lead.
+- When the CPI short straddle makes money (`engine/experiments/cpi_straddle_why.py`, `engine/reports/cpi_straddle_why.txt`,
+  53 CPI 2020-03..2025-10, exec bid/ask, % of spot): all +0.21% t 2.72 hit 74%; implied 1.87% vs mean |move| 0.92%.
+  Not about hot CPI: headline surprise (MoM minus prior 3-month mean, no consensus data, revised FRED) cooler +0.14 / inline +0.33 /
+  hotter +0.17, corr +0.10; core cooler +0.33 / hotter +0.11. It wins when the move stays inside the implied move (46/53, +0.34%);
+  loses -0.62% on the 7 that break it. Best when 7d IV is high (+0.54% t 3.4 hit 89%) or 7d/21d rich (+0.43%), YoY >= 4% +0.37%.
+  Placebo, same trade on 1425 non-event nights: +0.012% t 0.77, high-IV tercile -0.02%; CPI in the same high-IV bucket +0.39%
+  (n 24). CPI 2023+ +0.27% t 2.37, <=2022 +0.16% t 1.49. So the edge is CPI-day overpricing (implied/|move| 2.04 vs 1.80 on
+  ordinary nights), not generic VRP. Worst 2023-11-14 -1.15% (QQQ +2.15% vs implied 1.24%). Candidate, not adopted.
+- CPI sleeve exit time + iron fly (`wheel_ideas_batch3 cpi`, `engine/reports/wheel_cpi_fly.txt`; buyback from ThetaData 5-min
+  NBBO, 2 of 53 events missing; wings = EOD strikes nearest spot x (1 +/- w), same expiry, bought at ask, sold at bid). Rich CPI
+  nights (n 20), per $ notional / sleeve on the wheel:
+  - straddle bought back 09:35: -0.06% <=2022, +0.17% 2023+; x2 32.95 / 1.85. 10:00 x2 33.46 / 1.87. 12:00 x2 35.35 / 1.94.
+    Close x2 35.99 / 1.96. The open is the worst exit: the post-release IV crush is not done at 09:35 and the spread is wide; hold to the close.
+  - iron fly 2% wings x2 33.17 / 1.86; 3% wings x2 34.11 / 1.90, x4 35.58 / 1.95; 5% wings x2 33.57 / 1.87 (5% wing quote
+    missing on 32 of 53 events, 3% on 9: treated as no trade, so fly rows understate a little). Fly bought back at 09:35 loses.
+  - max loss of the 3% fly = wing width - credit: mean 1.5%, max 2.2% of notional. Fly3 x2 (worst case ~4.4% of equity, capped)
+    34.11 / 1.90 vs naked x1 34.31 / 1.91 (uncapped, a 5% gap ~ -3.1%, 10% ~ -8%): same return per unit of tail, fly caps it.
+  Verdict: hold to the CPI-day close; if adopted, 3% iron fly x2 on rich nights. Candidate, not adopted (n 20).
+
+## 2026-12-16 CPI sleeve standalone (no wheel) + qqq_wheel.html tabs
+Sleeve alone, cash idle between events (no T-bill), 2020-03..2026-12, compounded at k x equity notional:
+- rich short straddle: x1 1.27% CAGR (Sharpe 0.90, DD -1.15%), x2 2.53%, x4 5.04%
+- all CPI short straddle: x1 1.65%, x2 3.31%, x4 6.61%
+- rich 3% iron fly: x1 0.56%, x2 1.11% (Sharpe 0.74, DD -2.18%), x4 2.22%; all CPI fly x2 0.81%
+Small alone: ~3 rich (8 total) nights a year. Its value is as an add-on (wheel x1 straddle 34.31 / 1.91 vs 32.63 / 1.83).
+Added as tabs 5-6 of engine/reports/qqq_wheel.html (`wheel_ideas_batch3.py cpipage`). Candidate, not in live.
