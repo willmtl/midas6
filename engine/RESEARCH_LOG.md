@@ -6651,3 +6651,35 @@ Twelve subsamples, each dropping a random 10% of held days (seeds 0-11). Edge, f
 | 11 | +7.77 | +8.86 |
 
 Verdict: the tilt is not robust. It wins in 6 of 12 subsamples and loses in 6. It softens the three bad draws (5, 6, 8: DD -14.7/-11.7/-11.7 vs -16.4/-14.8/-14.8). But in four ordinary draws (0, 3, 7, 9), it creates a new -10.4 to -10.8 drawdown, and edge falls by 4 to 5 points. On all held days it looks better only because of which days are in the sample. Splits 2.5/1.5 to 4/0 all land at edge +7.5 to +8.8, so no split stands out. Keep fixed 2 per 100 shares as the reference. The day-direction tilt is not a refinement to adopt. Up-day-only selling stays bad (previous entry).
+
+## 2026-12-16: higher wheel put delta while vol is falling (user idea)
+
+Script: `engine/experiments/wheel_delta_volfall.py`. Final wheel; put delta 0.25 or 0.30 on "vol falling" days, 0.20 otherwise. The reverse rule is the control. Edge = CAGR minus constant leverage at the same max DD (1.0x 31.28 / 1.83 / -9.56). Columns: all | IS to 2023 | OOS 2024+.
+
+| falling = | rule | delta | all | edge | IS | OOS |
+|---|---|---|---|---|---|---|
+| RV20 < 5d ago (49% of days) | falling | 0.25 | 30.15 / 1.76 / -12.43 | -7.40 | 31.47 / 1.81 / -12.43 | 29.20 / 1.73 / -9.51 |
+| | falling | 0.30 | 28.80 / 1.64 / -14.06 | -12.53 | 31.85 / 1.76 / -14.06 | 25.66 / 1.51 / -12.27 |
+| | rising | 0.25 | 30.37 / 1.75 / -11.48 | -5.18 | 32.47 / 1.82 / -9.48 | 28.48 / 1.70 / -11.48 |
+| | rising | 0.30 | 27.71 / 1.47 / -15.95 | -18.93 | 28.68 / 1.44 / -15.95 | 27.20 / 1.57 / -12.29 |
+| RV5 < RV20 (58% of days) | falling | 0.25 | 29.94 / 1.72 / -12.38 | -7.50 | 31.60 / 1.78 / -12.38 | 28.56 / 1.68 / -11.32 |
+| | falling | 0.30 | 27.52 / 1.55 / -14.25 | -14.33 | 31.19 / 1.71 / -14.25 | 23.63 / 1.37 / -11.88 |
+| | rising | 0.25 | 31.19 / 1.80 / -9.79 | -0.61 | 32.70 / 1.87 / -9.30 | 30.04 / 1.76 / -9.79 |
+| | rising | 0.30 | 29.93 / 1.58 / -15.46 | -15.35 | 32.20 / 1.62 / -15.46 | 27.81 / 1.57 / -11.92 |
+
+Verdict: refuted. A higher delta while vol falls lowers CAGR and Sharpe and deepens the drawdown, and it gets worse from 0.25 to 0.30. The control loses too, so the higher delta itself hurts, whatever the vol direction. This matches the earlier dynamic-delta studies. A stricter "clearly falling" definition with deltas up to 0.50 follows below.
+
+## 2026-12-16: held-spread sizing rules on the 12 subsamples
+
+Script: `engine/experiments/wheel_held_spread_tiltfix.py`. Bull put 0.10/0.02 on held days, 12 subsample masks (seeds 0-11, 10% of held days dropped). Each rule is counted by how many seeds it beats fixed 2 per 100 shares on edge (all / IS / OOS), with mean and worst edge.
+
+| rule | wins all / IS / OOS | mean edge all / IS / OOS | worst |
+|---|---|---|---|
+| fixed 2 | - | +2.65 / +5.22 / +4.15 | -13.23 |
+| down 3 / up 1 x vol ratio | 6 / 5 / 5 | +3.31 / +7.75 / +3.09 | -7.37 |
+| down 2.5 / up 1.5 | 7 / 5 / 5 | +3.02 / +6.54 / +3.72 | -10.79 |
+| QQQ < -1% day: 3, else 2 | 12 / 12 / 12 | +3.47 / +5.72 / +4.94 | -11.59 |
+| 5d down 3 / up 1 | 6 / 2 / 5 | +3.06 / +5.83 / +3.47 | -7.17 |
+| 2 x vol ratio | 11 / 5 / 11 | +4.15 / +6.45 / +5.13 | -14.65 |
+
+"Big down day 3, else 2" beats fixed 2 in every seed, in both halves. By seed: 8.56, 8.18, 1.96, 7.51, 7.47, -11.59, -6.20, 7.02, -7.14, 7.48, 10.09, 8.27. The gain is small (mean +0.82 edge), and the three bad draws (5, 6, 8) stay bad, with DD -16.0 / -14.8 / -14.8. Caveats: it is the best of five rules tried, and the 12 subsamples share 90% of their days, so they are not independent tests. Candidate refinement; it needs the user's confirmation like the spread itself.
