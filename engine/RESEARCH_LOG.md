@@ -6263,3 +6263,245 @@ side, idle cash earns 0. Top 500 by dollar volume each January, delisted include
 - Per stock, all in on a signal: only 4-22 trades each. Beats its own hold on Sharpe: META RSI<35 (0.78 vs 0.56),
   AAPL RSI<35 (0.72 vs 0.69), TSLA RSI<30 (0.56 vs 0.42); NVDA loses (-2.5% vs 45.2%). Signs flip between halves.
 - High win rate (70-90%) but too few, too small trades: lower DD only from being out of the market.
+## 2026-12-15 IPO lockup expiry (424B4 + 173 days), refuted
+`activist_13d 424B4 173 -1` (short, pre-registered per Field-Hanka 2001) and `... 1` (long). 5,780 final prospectuses,
+4,144 issuers with a ticker, 1,418 pass filters (424B4 also covers some follow-ons and SPACs; not separated). Entry at
+the first session after prospectus + 173 days (about a week before the usual 180-day lockup end), known in advance.
+Short: every cell loses in 2017-2020 and 2021+ (IS-best all/21d: -3% then -28% CAGR, DD -88%), before any borrow fee.
+Long: IS-best all/63d +26% CAGR Sharpe 0.97 in 2017-2020 (the 2020 IPO boom), 2021+ -1% CAGR Sharpe 0.15 DD -59%. Refuted.
+
+## 2026-12-15 Form 144 (proposed insider sale) books, refuted
+`activist_13d 144 0 -1 2024-12-31` (short) and `... 1` (long). Electronic Form 144 starts 2023-04, so settings are picked
+on 2023-04..2024 and 2025+ is the check (short). 266,466 index rows, 22,763 events (one per ticker per 90 days), 19,459
+pass filters. Short IS-best (small, 5d) +1% CAGR Sharpe 0.16, 2025+ +5% Sharpe 0.33 DD -39%. Long IS-best (all, 63d)
++10% / 0.55, 2025+ +14% / 0.65 DD -31%: a 10-slot long book of liquid stocks, market beta, SPY 2025+ 9.5% / 0.60. Refuted.
+
+## 2026-12-15 S&P 500 adds and drops on the join date, refuted
+`index_add`: Wikipedia "Selected changes" table (revision 1355685534), effective dates only (no announcement dates).
+~190 adds and ~190 drops 2016-06+ with a price. 32 cells (added/removed x long/short x entry 2 sessions before / 1
+after the effective date x hold 2/5/21/63). IS-best: short drops 2 sessions before, hold 5: 2017-2020 +4% CAGR Sharpe
+0.68, 2021+ +2% / 0.60. Long adds after joining, 63d: +7% / 0.54 both periods (market beta, SPY 2021+ 11.3%).
+Index effect gone, as Bennett-Stulz-Wang 2020 report. Refuted.
+
+## 2026-12-15 Flagship pick veto on Polygon news sentiment, untestable (no in-sample data)
+`flagship_sent_veto`: pick holds SPY when its Polygon `insights` net sentiment over the 30 days to formation is <= -N.
+Planned split 2021-07..2023 in sample, 2024+ check, but flagship picks have no rated article before 2024 (0 of 142
+picks 2021-2023; 16/72, 28/55, 37/68 in 2024/25/26), so nothing was chosen in sample. 2024+: net<=-1 vetoes 7 picks,
+excess -11.4% t -1.85, CAGR 100.3% vs baseline 98.1% (Sharpe 2.34 vs 2.30, DD -17.9% vs -20.1%). The ~100% is the
+flagship's own 2024+ return, not the veto (+2 points from 7 picks). Not a validated result; watch list only, needs
+picks after 2026-12 as the real check.
+Article-count variant (all Polygon articles, covered from 2021): month-relative tercile of the picks' 30-day article
+count. IS excess by tercile (fewest..most) +0.9% / -0.6% / -0.1% per month, no pattern; veto the IS-worst (middle)
+tercile: IS 16.8% vs 24.1% baseline, 2024+ 44.5% vs 98.1%. Refuted.
+
+## 2026-12-15 Passive 5% stakes (SC 13G, long) and shelf registrations (S-3, short), refuted
+`activist_13d "SC 13G"`: 111,249 index rows, 28,656 events, 16,467 pass. IS-best (small, 63d) 2017-2020 +5% CAGR Sharpe
+0.30, 2021+ -3% / 0.01 DD -62%. `activist_13d S-3 0 -1`: 10,379 rows, 7,146 events, 2,481 pass. IS-best (all, 5d)
+-1% / 0.04, 2021+ -9% / -0.22 DD -57%, before borrow. Refuted.
+
+## 2026-12-15 Merger proxies (DEFM14A) and going-private (SC 13E3) longs, refuted
+`activist_13d DEFM14A`: 2,451 rows, 1,342 pass. IS-best (all, 21d) 2017-2020 +2% CAGR Sharpe 0.21, 2021+ -3% / -0.15.
+`activist_13d "SC 13E3"`: 127 pass; every cell loses in 2017-2020 and 2021+ (|CAGR| <= 1%). The deal spread is
+already priced by the proxy date. Refuted.
+
+## 2026-12-15 Third-party tender targets (SC TO-T) and change of control (SC 14F1), refuted
+`activist_13d "SC TO-T"`: 1,117 rows, 381 pass. IS-best (small, 21d) 2017-2020 -0% CAGR Sharpe -0.03, 2021+ +0% / 0.12.
+`activist_13d "SC 14F1"`: shell companies; 1 event passes the price/volume filters. Refuted / untradable.
+
+## 2026-12-15 Standalone 8-K item books (all items, long and short), refuted
+`eightk_items`: EDGAR submissions for 11,240 issuer CIKs (Form 345 records), every 8-K item with 300+ filings except
+2.02/9.01, through `activist_13d.main` (6 cells per item and side, 2017-2020 choice, 2021+ check). Item with the
+highest IS Sharpe (n >= 100): 5.01 change in control, short small 5d, IS +6% CAGR Sharpe 1.26 (103 events), 2021+ +2%
+/ 0.51. Others: 1.02 long IS 0.82 -> 2021+ -3%; 5.03 long 0.82 -> +3%; 5.07 long 0.43 -> +9% (market beta). Best 2021+
+of any item's IS-best cell (hindsight pick): 3.03 short small 63d +17% CAGR Sharpe 0.68, IS Sharpe 0.28. Refuted.
+
+## 2026-12-15 Flagship 8-K item veto learned in sample, empty
+`flagship_8k` (new block): veto items = 8-K items in the picks' prior 30 days with 10+ hits and pick excess t < -1.5
+on 2016-2020. IS t-stats: 1.01 -0.73, 2.02 +1.29, 5.02 +1.55, 5.07 -0.57, 7.01 +0.37, 8.01 +0.96, 9.01 +1.82. No item
+qualifies, so no veto to check. Refuted (no in-sample signal).
+Tilt variant: items with IS t > +1.5 (5.02 officer change, 9.01 exhibits) get 2x weight, month exposure unchanged.
+2016-2020 113.6% vs 98.3% (Sharpe 2.07 vs 2.03); 2021+ 56.8% vs 55.7%, Sharpe 1.74 both, DD -22.8% vs -21.0%;
+1.5x 2021+ 84.6% vs 82.8%. 152/373 picks tilted. Same Sharpe, deeper DD: concentration, not news. Refuted.
+
+## 2026-12-15 News-attention spikes (Polygon article count), refuted
+`news_spike`: ticker-day with >= 5 articles and >= 3x / 10x its trailing 60-day daily average, one per ticker per 30
+days, next-open entry, K-slot book, long and short, 24 cells chosen on 2021-07..2023, 2024+ check. IS-best (3x, small,
+long, 63d) +20% CAGR Sharpe 0.74, 2024+ -4% / -0.05 DD -35%. Best 2024+ cells are near SPY (14.1% / 0.90). Refuted.
+Headline keyword variant (`news_spike kw`): articles naming <= 2 tickers with a title matching one of 9 pre-set themes
+(guidance up/cut, buyback, FDA approval, upgrade, downgrade, contract win, offering, probe/lawsuit). IS-best per theme,
+2021-07..2023 -> 2024+: probe short small 63d +19% / 0.68 -> -26% / -0.91 DD -66%; upgrade long small 21d +11% -> -1%;
+buyback long small 63d +8% -> +4%; offering short +5% -> -7%; all others <= +1% in 2024+. Refuted.
+
+## Wikipedia page-view spikes (2026-12-15, `wiki_views`)
+News attention from the Wikimedia pageviews API (daily user views, 2015-07+), 487 of today's S&P 500 members
+(survivorship-biased, flatters longs). Event: views >= 3x / 5x the trailing 60-day mean and >= 1,000, one per ticker
+per 30 days, next-open entry, insider_cluster K=10 book, 0.25% per side. 12 cells (mult x side x hold 5/21/63) ranked on
+2017-2020 Sharpe. IS-best 5x long 63d: +13% CAGR Sharpe 0.81 -> 2021+ +12% / 0.66 DD -32%, vs SPY 2021+ 11.3% / 0.72:
+beta on survivors. Shorts lose -13..-20% in both halves. Refuted.
+
+## Senators' stock trades (2026-12-15, `congress`)
+STOCK Act reports from senate-stock-watcher-data (GitHub JSON, trades 2012-06..2020-12; the house file is gone, S3
+copies 403). No disclosure date: known = trade + 45 days. Purchases long / sales short, one per ticker per 30 days,
+K=10 book, 0.25% per side; Polygon prices start 2016, so 2016-2018 picks, 2019-2021Q1 checks. Every cell loses in
+sample (best long 63d -2% / -0.02); longs 2019+ +2..+15% vs SPY +22.8% / 0.96, shorts -22..-34%. Refuted.
+
+## Flagship picks vs Wikipedia attention (2026-12-15, `flagship_wiki`)
+Ticker -> English article via Wikidata P249 (delisted included), views 30d before formation / days 31-120. 304 of 625
+picks covered. Month-relative terciles of excess: 2016-2020 low -1.7% / mid -4.8% / high +2.0%; 2021+ -0.8% / -1.1% /
+-3.6% (high attention flips to worst). IS-chosen high-tercile 2x tilt 2021+ 46.8% Sharpe 1.58 vs baseline 55.7% / 1.74;
+mid-tercile veto 55.0% / 1.81 DD -21.6 (non-monotonic tercile, noise). Refuted.
+
+## Analyst rating news (2026-12-15, `analyst_ratings`)
+Benzinga ratings via Polygon (/benzinga/v1/ratings works on our plan; earnings/guidance/news 403), 499,578 ratings
+2015-10+. Pre-09:30 ET ratings trade that open, else next open. Types: upgrade, initiation at buy, price target +20%
+(long), downgrade, target -20% (short); one per ticker per 30 days, K=10 book, 0.25% per side; 30 cells ranked on
+2016-2020 Sharpe. IS-best initiation-at-buy small 21d +34% Sharpe 1.08 -> 2021+ -8% / -0.05 DD -64%; next pt_up20
+small 5d +16% -> -8%. Best 2021+ cells (+13..+17%, Sharpe 0.65) only match SPY. Womack drift gone. Refuted.
+
+## Flagship picks vs analyst rating news (2026-12-15, `flagship_ratings`)
+Net rating news per pick in 30d before formation (upgrades + buy initiations + target raises - downgrades - target
+cuts), 43% of picks have any. Tercile excess flat in both halves (|mean| <= 1.1%/month). IS-chosen veto (middle
+tercile, ties at 0) 2021+ 24.9% / 1.23, tilt 52.9% / 1.68 vs baseline 55.7% / 1.74. Refuted.
+
+## Headline keywords round 2 (2026-12-15, `news_spike kw2`)
+Four more pre-set themes, same protocol (2021-07..2023 picks, 2024+ checks): short-seller report (named firms), CEO exit,
+takeover target, big-tech AI deal. Few events (5-193). IS-best per theme -> 2024+: CEO exit short 21d +7% / 0.89 ->
+-2%; short-seller long small 5d +3% -> 0%, short all 63d +19% / 0.65 -> +1%; takeover long small 63d +3% -> +1%; AI deal
+long small 5d +1% -> -2%. vs SPY 2024+ 14.1%. Refuted.
+
+## Flagship leverage by market-wide news volume (2026-12-15, `flagship_newsvol`)
+Polygon distinct-article count in the formation month vs its trailing 6-month median; calm (below) or busy months get
+H = 1.5/2x, else 1x, borrow 6%/yr; vs constant leverage at the same mean (calm share 39%, busy 52%). IS 2021-07..2023
+pick: busy 2x Sharpe 0.98 vs const 1.52 0.79 -> 2024+ 138% / 2.01 DD -39% vs const 1.52 161% / 2.24 DD -31%: fails.
+Hindsight: calm 2x 2024+ 175% / 2.17 DD -22% vs const 1.39 145% / 2.25 DD -28%, but it lost in sample (0.75 vs 0.80);
+not adopted. Any leverage >= 1.2x clears 100% CAGR in 2024+ only because the flagship made 98% there, not from news.
+
+## Late-filing notices and SEC comment letters, short (2026-12-15, `activist_13d "NT 10-K" 0 -1` etc.)
+EDGAR form.idx, same pipeline (next open, K=10, 0.25% per side, no borrow fee), 2017-2020 picks, 2021+ checks.
+NT 10-K (591 tradable): IS-best all 21d +12% / 0.66 -> +4% / 0.32. NT 10-Q (622): IS-best small 63d +4% / 0.27 ->
++14% / 0.59 (in-sample weak, 2021+ only matches SPY 11.3% / 0.72). UPLOAD comment letters (8,950): IS-best small 21d
++1% / 0.19 -> -5%. Refuted.
+
+### Flagship headline-theme veto/tilt (2026-12-15) — refuted (no-op)
+`flagship_kw`: Polygon titles naming a pick in the 30 days to formation, 13 pre-set themes (news_spike KW + KW2).
+Rule fixed before looking: theme with 5+ in-sample hits (2021-07..2023) and excess t < -1.5 vetoes to SPY, t > 1.5 tilts 2x.
+Hits too sparse: most themes 0-2 hits; upgrade 25 (t +0.6), downgrade 21 (t +0.5), buyback 5 (t -0.8). No theme qualified,
+so veto = tilt = baseline (2024+ 98.1%, Sharpe 2.30). Headline themes carry no flagship filter.
+
+### First news coverage after 90 days of silence (2026-12-15) — refuted
+`news_first [side]`: ticker named in a Polygon article with none in the prior 90 days (27.9k events 2021-09+), next open,
+activist_13d book/filters (now shared via `activist_13d.run`). Ranked on 2021-09..2023, checked 2024+ (SPY 14.1%, Sharpe 0.90).
+Long: IS-best small 63d +8%/Sharpe 0.41 IS, OOS +18%/Sharpe 0.56, DD -31%; all others lower. Short: every cell loses both halves.
+
+### EDGAR forms round 3: 10-K/A short, SC 13G / SC 14D9 / SC TO-T long (2026-12-15) — refuted
+`activist_13d "<form>" 0 <side>`, ranked on 2017-2020, checked 2021+ (SPY 11.3%, Sharpe 0.72). IS-best cell's OOS:
+10-K/A short small 5d +2%/Sh 0.27; SC 13G (passive 5% stake) small 63d -3%, DD -62%; SC 14D9 (target response to
+tender) all 63d +2%; SC TO-T (third-party tender) small 21d 0%. Fix: filing/issuer dates cast to ns for merge_asof.
+
+### GDELT daily news tone / volume (2026-12-15) — refuted
+`gdelt_tone`: GDELT 1.0 raw daily event files 2016-09+ (3,736 days; the DOC API is rate-limited from here), article-weighted
+AvgTone and article count, all and US-located. Chosen 2017-2020, checked 2021+.
+A/B QQQ timing (20d tone/volume vs 250d median; 60d z-shock > 2 then 21d long): best IS Sharpe 1.07 < QQQ buy-hold 1.21;
+OOS best 0.74 vs 0.65 with half the return. C flagship 2x by prior-month tone/volume: only US-volume-low ties constant
+leverage IS (Sharpe 1.93 vs 1.92); 2021+ timed 81.6%/1.51/DD -41% vs constant 1.74x 96.1%/1.66/-36%. Other rules
+lose to constant leverage at the same mean. News tone adds nothing over plain leverage.
+
+### GDELT per-company news spikes (2026-12-15) — refuted
+`gdelt_company [all|pos|neg] [side]`: today's S&P 500 names matched to GDELT 1.0 actor names (89 of 498 seen: mostly
+mega caps), spike = articles >= 3x trailing 60d mean and >= 50, tone vs own 60d mean. IS-best cell, 2017-2020 -> 2021+
+(SPY 11.3%, Sharpe 0.72): all long 21d +9%/0.50 -> -1%/0.02; positive-tone long 63d +5% -> +5%/0.38; negative-tone
+short 63d -16% -> -18%; negative-tone long (contrarian) 63d +8%/0.43 -> +14%/0.84, DD -17% (SPY-like beta, survivor-biased
+universe). No cell near 100%.
+
+### Promotion news: GlobeNewswire release bursts, PennyStocks.com first mention (2026-12-16) — refuted
+`news_pr_burst [gnw|penny] [side] [cut]` (Polygon news, activist_13d book). GNW burst (4+ releases in 30d after a quiet 60d):
+long and short both lose or ~0 in both halves. PennyStocks first mention after 90d, short small 21d: 2021-09..2023 +105%,
+Sharpe 1.97, but 2024+ +1% (feed nearly stops: 320 articles in 2024, none after). Re-split inside the feed's life
+(rank 2021-09..2022, check 2023): IS +130..147% is the 2022 penny crash; 2023 +12..17%, Sharpe 0.62-0.97 vs SPY 16.2%/1.05,
+before borrow fees (penny-stock borrow often 50%+/yr). Not a 100% edge.
+Zacks "Strong Buy"/"Rank #1"/"Bull of the Day" first headline after 90d (`news_pr_burst zacks`, 1,830 events): long IS-best
+all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Refuted.
+
+## 2026-12-16 Investing.com first mention long (news_pr_burst "Investing.com" + inv_check): lead, below goal
+- Picked from a 10-cell publisher x side scan (multiple testing). All, hold 63: IS 2021-23 +5% Sharpe 0.30; OOS 2024+ +52.6% Sharpe 1.31.
+- Feed gap 2024-04..06 then a 5,670-article burst in 2024-07 makes false "first after 90 days" events; feed ends 2026-07.
+- Without 2024-07..09 events: OOS 2024+ +32% Sharpe 1.42 DD -23%; by year 2021 -15%, 2022 -20%, 2023 +24%, 2024 +23%, 2025 +16%, 2026 +1%.
+- 2024+ beta 0.72, alpha +19.7%/yr, exposure 78%. Placebo (dates +-180d) 2024+ CAGR -8..+18% vs real 32%.
+- Verdict: beats placebo but fades each year, loses 2021-22, far below flagship (98%/2.30) and the 100% goal. Not adopted.
+
+## 2026-12-16 GDELT GKG organization news spikes, small caps included (gdelt_gkg): refuted
+- GKG 1.0 daily orgs 2016-10..2026-12 matched by cleaned name to 10,809 Polygon common stocks (delisted included): 2,297 tickers matched.
+- Spike = articles >= 3x trailing 60-day mean and >= 10; tone vs own 60-day mean; entry shifted 1 day (file lands next morning). IS 2017-2020 ranks, 2021+ checks.
+- Good-tone spikes, long (9,181 events): IS-best all/63 IS +8% Sharpe 0.44, OOS 2021+ -2% Sharpe 0.01, DD -50%.
+- Bad-tone spikes, long (13,543 events): IS-best small/63 IS +15% Sharpe 0.63, OOS -1% Sharpe 0.08; all/63 OOS +11% Sharpe 0.63 = SPY (11.1%/0.71).
+- Verdict: no news-attention edge in small caps either; GDELT closed.
+
+## 2026-12-16 8-K buyback announcements (buyback_8k): refuted
+- EDGAR full-text search, 8-Ks with "new share/stock repurchase program", ticker from display name: 1,895 events 2016-10+.
+- IS-best small/63: IS 2017-2020 +15% Sharpe 0.70, OOS 2021+ +14% Sharpe 0.74 DD -35% vs SPY 11.1%/0.71: beta, no drift edge.
+
+## 2026-12-16 Investing.com first-mention lead at leverage (inv_check, gap events removed, 6%/yr margin)
+- 1.5x: 2021-23 +0.1% DD -60%; 2024+ +44.7% Sharpe 1.32 DD -35%.
+- 2x: 2021-23 -4.8% DD -72%; 2024+ +56.8% Sharpe 1.28 DD -46%.
+- 3x: 2021-23 -17.7% DD -87%; 2024+ +78.2% Sharpe 1.23 DD -62%.
+- Even 3x misses 100% and nearly wipes out in 2021-23. Refuted.
+
+## 2026-12-16 8-K phrase batch, EDGAR full-text (buyback_8k [side] [phrase]): refuted
+- Pre-registered 10 phrases x long/short x 6 cells: "received FDA approval", "special cash dividend", "record backlog", "raises full year guidance", "exploring strategic alternatives", "substantial doubt about", "Wells notice", "subpoena from the SEC", "material weakness", "workforce reduction". 18 of 20 runs returned (2 had too few events or dropped).
+- Batch IS-best (2017-2020 Sharpe): "workforce reduction" long, small, 63 days: IS Sharpe 1.13, OOS 2021+ Sharpe 0.25 DD -48%.
+- Best OOS cell anywhere (not selectable in advance): "raises full year guidance" long, small, 21 days: +6% Sharpe 1.32, below SPY's 11.1%.
+- Verdict: no 8-K phrase edge.
+
+## 2026-12-16 8-K phrase batch 2 + ATM-offering short lead (buyback_8k, atm_short)
+- Batch 2 (pre-registered, long/short x 6 cells): "accelerated share repurchase", "modified Dutch auction", "resignation of the Chief Executive Officer", "Chief Financial Officer resigned", "minimum bid price requirement", "at-the-market offering", "met its primary endpoint", "did not meet its primary endpoint", "increase its quarterly dividend", "suspend its quarterly dividend". 14 of 20 runs returned.
+- Batch IS-best: "suspend its quarterly dividend" long all/63, n = 7 events: OOS +1% Sharpe 0.75. Refuted (tiny n).
+- Lead seen after OOS: "at-the-market offering" short, small/21, 954 events: IS 2017-20 +7% Sharpe 0.42, OOS 2021+ +45% Sharpe 1.28 DD -34%.
+  - By year 1x: 2017 +11%, 2018 +3%, 2019 +10%, 2020 +4%, 2021 +14%, 2022 +121%, 2023 +36%, 2024 -8%, 2025 +93%, 2026 +53%.
+  - Borrow (today's IBKR file, 28 recent events): median fee 1.4%/yr, 7% with no shares, 4% above 50%. At 1.4%: 2021+ +43%; at 20%: +19%; at 50%: -12%.
+  - 2x (fee on both units): 2017-20 +6.5% DD -67%; 2021+ +80.4% Sharpe 1.23 DD -65%; 2024 -35%.
+  - No untouched period: Polygon daily bars start 2016 (403 before). Post-hoc pick, weak 2017-20, 2022/2025 carry it; borrow history unknown. Lead only, paper-track; not 100%.
+
+## 2026-12-16 Dilution phrase shorts, batch 3 (buyback_8k -1): refuted as a 100% path, mild family support
+- Pre-registered short only: "registered direct offering", "warrant inducement", "equity purchase agreement", "convertible promissory note", "underwritten public offering", "pricing of public offering"; 4 of 6 returned.
+- Batch IS-best: registered direct small/5: IS Sharpe 0.99, OOS 2021+ +3% Sharpe 0.32.
+- Other registered direct cells OOS +13..+24% Sharpe 0.56-0.85, before borrow: dilution shorts lean positive 2021+ but far weaker than the ATM lead; ATM's 45% looks partly luck.
+
+## 2026-12-16 8-K phrase batch 4: offering shorts rerun + good-news longs, refuted
+- Rerun shorts: "underwritten public offering" (7567 events) every cell OOS 2021+ <= +4%; "pricing of public offering" OOS negative. Underwritten deals don't short like ATMs.
+- Pre-registered longs: "breakthrough therapy designation", "approved the new drug application", "awarded a contract", "definitive agreement to be acquired", "exploring strategic alternatives".
+- IS-best: "awarded a contract" small/63 (n 39): IS Sharpe 1.01, OOS -2% Sharpe -0.30. Best OOS: "breakthrough therapy" all/63: +12% Sharpe 0.50, DD -61% = biotech beta.
+
+## 2026-12-16 Intraday news timing (news_intraday.py): refuted
+- Polygon single-ticker articles 09:45-15:00 ET with insights sentiment; enter the 5-min bar open >= publish + 5 min, exit at the close, 0.1%/side, first 5 a day.
+- Signals exist only 2024+ (2987 on 603 days; insights empty before), so no in-sample period: both directions lose ~0.2%/trade = costs.
+- Follow -32.7% CAGR, fade -35.7%: by 5 min after publication the news is priced; no drift either way.
+
+## 2026-12-16 Post-hoc lead combo (lead_combo.py): no 100% even as a ceiling
+- Investing.com first-mention long (all/63) + ATM 8-K short (small/21, 20%/yr borrow), 50/50 daily, 2024+; daily corr -0.34.
+- inv 1x +32.0% Sh 1.42 DD -23; atm 1x +15.3% Sh 0.58 DD -45 (2x +5.7%, 3x -25.8%: vol drag); 50/50 1x +27.3% Sh 1.42, 2x +47.3% DD -50, 3x +63.9% DD -68.
+- Combo adds no Sharpe; best post-hoc 3x = 78% (inv alone) with DD -62%. Both legs post-hoc, so even this is an optimistic ceiling.
+
+## 2026-12-16 8-K phrase batch 5 (pre-registered): refuted
+- Shorts: "minimum bid price requirement", "clinical hold", "complete response letter", "Wells notice"; longs: "special cash dividend", "letter of intent", "positive topline", "record revenue" (no cells returned).
+- IS-best: min bid price short all/21, IS Sharpe 1.50, OOS 2021+ +9% Sh 1.09, all/63 +17% Sh 1.17; but n = 28 events in 10 years ($3 price filter removes nearly all sub-$1 deficiency names), before borrow (reverse-split names: median ~73%). Too thin and borrow-bound.
+- Everything else OOS <= +9%: biotech shorts (clinical hold, CRL) and Wells notice positive IS, negative 2021+.
+
+## 2026-12-16 8-K phrase batch 6 (pre-registered): refuted
+- Longs: three guidance-raise wordings; shorts: "lowers full year guidance", "material weakness", "should no longer be relied upon", "delisting determination". "record revenue" returned nothing again (twice).
+- IS-best: "raises full year guidance" all/63 IS Sh 0.73, OOS 2021+ +4% Sh 0.30. "raised its full year" (n 10070) OOS -1%.
+- Best OOS: material weakness / delisting determination shorts small/21 +12..+15% Sh 0.5-0.6, IS negative, before borrow.
+
+## 2026-12-16 EDGAR form-type events (activist_13d forms, pre-registered): refuted
+- Shorts: NT 10-K (5076 events), NT 10-Q (8791), UPLOAD comment letters (23785), S-3 shelf (7146); longs: SC 13G (28656), SC TO-T tender target.
+- IS-best: NT 10-K short all/21 (n 591 after filters) IS Sh 0.66, OOS 2021+ +4% Sh 0.32.
+- Best OOS: NT 10-Q short small/21 +16% Sh 0.87 but IS negative (-0.23 Sh), before borrow. Nothing else near.
+
+## 2026-12-16 FDA original approvals (fda_approvals.py, openFDA drugsfda): refuted
+- 8993 ORIG approvals 2016-10+, 273 matched to 66 tickers by exact sponsor name (mostly generics makers; small biotechs rarely match).
+- Long: IS-best small/5 (n 24) IS Sh 0.82, OOS +0% Sh 0.10; all/63 OOS +8% Sh 0.7 = beta. Short: all cells negative IS. Approvals priced (PDUFA dates known).
+- Looser match (first two name words, unique): 306 approvals / 75 tickers; same IS-best small/5 OOS +0%; all/63 OOS +10% Sh 0.87 (IS -0.01). Still refuted; openFDA ORIG approvals are mostly generics, so novel small-biotech approvals stay thin.
+
+## 2026-12-16 Hype-PR 8-K shorts (pre-registered): refuted
+- Shorts on "blockchain", "bitcoin treasury", "artificial intelligence", "strategic partnership", "memorandum of understanding", "non-binding".
+- IS-best: blockchain small/63 (n 228) IS Sh 0.29, OOS 2021+ +14% Sh 0.59 DD -33%. Best OOS: blockchain all/21 +25% Sh 0.86, but IS Sh -0.22; before borrow (hype names are hard to borrow).
+- Others IS Sh <= 0.18, OOS <= 0. Hype PRs don't short reliably on 8-K date.

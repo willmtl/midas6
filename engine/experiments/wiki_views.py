@@ -1,38 +1,79 @@
-"""Wikipedia page views and the market (Moat, Curme, Avakian, Kenett, Stanley & Preis 2013, Sci. Rep. "Quantifying
-Wikipedia usage patterns before stock market moves"): when views of finance pages in week t rise above their mean of
-the prior 3 weeks, sell at the start of week t+1 (investors gather information before selling); else buy.
-Daily English Wikipedia user views 2015-07..2026-12 from the Wikimedia REST API (curl'd to engine/.cache/wiki).
-Weeks end Friday; the position is held over the next week (Friday close to Friday close), SPY / QQQ from 2017 (bars
-start 2016-12), 1 bp per switch. Books: Moat long/short, long-only (cash when views rise), and the hit rate of the
-sign. CAGR / Sharpe [all | <=2021 | 2022+]. Placebo: the same rule on Nasdaq-100 and Inflation pages.
-  deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/wiki_views.py"""
-import glob
-import json
-import os
+"""Wikipedia page-view spikes as news attention (Wikimedia pageviews API, daily, user agents, 2015-07+). Universe: the
+current S&P 500 list (Wikipedia, linked company articles) - survivorship-biased, so long results flatter. Event: views
+>= MULT x the trailing 60-day mean (and >= 1,000), one per ticker per 30 days; next-open entry (views for day d are
+complete after midnight UTC), insider_cluster K-slot book and costs, long/short x hold 5/21/63 x MULT 3/5; chosen on
+2017-2020, 2021+ check.
+  deck-stack exec backend -- python -m engine.experiments.wiki_views"""
+import concurrent.futures as cf, json, re, time, urllib.error, urllib.request
 import pandas as pd
 from engine import data
+from engine.metrics import stats
+from engine.experiments import insider_cluster as ic
+from engine.experiments.gap_news import panel
 
-COST = 1e-4
-V = {}
-for f in sorted(glob.glob('engine/.cache/wiki/*.json')):
-    it = json.load(open(f))['items']
-    V[os.path.basename(f)[:-5]] = pd.Series([x['views'] for x in it], pd.to_datetime([x['timestamp'][:8] for x in it]))
-V = pd.DataFrame(V).resample('W-FRI').sum()
+H = {"User-Agent": "rotation-research/1.0 (research bot)"}
 
 
-def show(x):
-    def one(s):
-        return f"CAGR {((1 + s).prod() ** (52 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 52 ** .5:+.2f}"
-    return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
+def members():
+    def build():
+        h = urllib.request.urlopen(urllib.request.Request("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", headers=H), timeout=60).read().decode()
+        tab = h[h.index('id="constituents"'):]
+        tab = tab[:tab.index("</table>")]
+        rows = re.findall(r'<tr[^>]*>\s*<td[^>]*>.*?>([A-Z.]+)</a>\s*</td>\s*<td[^>]*><a[^>]*?href="(?:https://en.wikipedia.org)?/wiki/([^"#]+)"', tab, re.S)
+        return pd.DataFrame(rows, columns=["ticker", "article"])
+    return data._cached("wiki/sp500_members", build)
 
 
-for tk in ('SPY', 'QQQ'):
-    px = data.bars(tk, '2016-12-01').adj_close.resample('W-FRI').last()
-    nxt = px.pct_change().shift(-1)['2017':].dropna()
-    print(f"\n{tk}  [all | <=2021 | 2022+]\n  buy-and-hold weekly           {show(nxt)}")
-    for a in V:
-        up = (V[a] > V[a].shift(1).rolling(3).mean()).reindex(nxt.index)
-        ls = pd.Series(1.0, nxt.index).where(~up, -1.0)
-        lo = (~up).astype(float)
-        print(f"  {a:28s} up {up.mean():3.0%}  long/short {show(ls * nxt - COST * ls.diff().abs().fillna(0))}")
-        print(f"  {'':28s}         long-only  {show(lo * nxt - COST * lo.diff().abs().fillna(0))}  hit {((ls * nxt) > 0).mean():.0%}")
+def views(article):
+    def build():
+        time.sleep(1.0)                                    # Wikimedia refuses bursts
+        u = f"https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{article}/daily/20150701/20261201"
+        for k in range(6):                                 # rate limit (429): back off and retry
+            try:
+                j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60))
+                break
+            except urllib.error.HTTPError as x:
+                if x.code != 429 or k == 5:
+                    raise
+                time.sleep(15 * (k + 1))
+        return pd.DataFrame([(i["timestamp"][:8], i["views"]) for i in j["items"]], columns=["d", "v"])
+    try:
+        return data._cached(f"wiki/views/{article.replace('/', '_')}", build)
+    except Exception:
+        return None
+
+
+def main():
+    m = members()
+    with cf.ThreadPoolExecutor(1) as ex:
+        v = dict(zip(m.ticker, ex.map(views, m.article)))
+    v = pd.DataFrame({t: x.set_index(pd.to_datetime(x.d)).v for t, x in v.items() if x is not None and len(x)})
+    print(f"{len(m)} members, {v.shape[1]} with views")
+    avg = v.shift().rolling(60, min_periods=60).mean()
+    p = panel()
+    sess = pd.DatetimeIndex(sorted(p.date.unique()))
+    cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
+    op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
+    rows = []
+    for mult in (3, 5):
+        e = ((v >= 1000) & (v >= mult * avg)).stack()
+        e = e[e].reset_index()
+        e.columns = ["filed", "ticker", "_"]
+        e["filed"] = pd.to_datetime(e.filed)
+        e = e[e.ticker.isin(cl.columns)].sort_values("filed")
+        e = e[e.groupby("ticker").filed.diff().dt.days.fillna(999) > 30]
+        e["i"] = sess.searchsorted(e.filed, side="right")
+        e = e[e.i < len(sess)]
+        e["d_in"] = sess[e.i]
+        for side in (1, -1):
+            ic.COST = abs(ic.COST) * side
+            for hold in (5, 21, 63):
+                r = side * ic.book(e, hold, sess, cl, op)
+                a_, b_ = stats((1 + r["2017-01-01":"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                rows.append(dict(mult=mult, side=side, hold=hold, n=len(e), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
+                                 oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
+    print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
+
+
+if __name__ == "__main__":
+    main()
