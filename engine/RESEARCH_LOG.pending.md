@@ -17,3 +17,20 @@ Sector P/E bottom scan rerun with 1,420 delisted names: bottom rel6 +1.2% vs all
 ~+0.3pp of edge, down from +2.0%. Combo (name in a sector with a bottom in the 6 months before entry): drift +0.72%
 t 2.8 (n 3,830) but its own control window is +0.60%: it is sector momentum after a bottom, not an earnings effect;
 bottom at entry month +0.09% (n 1,595). Best rule after this batch: none new; hold beats every option overlay tested.
+2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 Open buyback authorization / buyback yield, refuted
+`backend/buyback_backtest.py` (live list: `backend/buyback_scan.py`). SEC XBRL frames point-in-time: remaining
+authorization (`StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1`, tagged 2014+ only, ~300-490 filers),
+dei shares YoY (split-adjusted via EODHD splits), last-CY buyback cash. Quarter data used 3 months after quarter end,
+3m hold, equal weight, excess vs the universe ($300M+ mcap, $5+, incl. 1,396 delisted names matched by name).
+Remaining auth / mcap quintiles: non-monotonic, top quintile +0.86%/yr (t 0.48), 2014-17 -4.64% (t -1.10), 2018+
++3.16% (t 1.08). Net share shrink top quintile +1.96%/yr (t 1.51), 2018+ +2.83% (t 1.41). Buyback cash / mcap top
+quintile +2.53% (t 1.58): 2010-17 -0.02%, 2018+ +4.91% (t 1.82), works only in the second half. Long-only: top
+shrink quintile 14.5% CAGR Sharpe 0.82 vs SPY 14.3% / 0.98 (2009+); top auth quintile 10.6% / 0.52 (2014+). No book
+beats SPY on Sharpe. Refuted. Untested: announcement-day event (8-K/press release dates, not in XBRL).
+2021+ only (`START=2021 MID=2024`, 23 quarters, ~2,000 names/qtr): tagged authorization vs universe +3.7%/yr (t 1.92).
+Remaining auth / mcap quintiles flat (top +3.0% t 1.2, 3rd best +6.6%). Share shrink top +3.5% (t 1.4): 2021-23 +7.9%
+(t 2.7), 2024+ -1.0%; top issuers 2021-23 -9.0%, 2024+ +2.5%. Buyback cash top +4.1% (t 1.8): 2021-23 +7.5% (t 2.8),
+2024+ +0.6% (t 0.2). The 2022 value/buyback rally only, gone since 2024. Long-only 2021+: shrink 10.0% CAGR Sharpe 0.80,
+top auth 8.7% / 0.56, SPY 12.0% / 0.82. Refuted.
