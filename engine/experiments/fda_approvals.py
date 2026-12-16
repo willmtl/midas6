@@ -1,9 +1,9 @@
 """FDA original drug approvals (openFDA drugsfda bulk file: sponsor, ORIG submission with status AP and its date) as
 news events. Pre-registered: long the sponsor at the open after the approval date (approvals often land after the
 close), sponsor -> ticker by exact cleaned-name match (gdelt_gkg.names), one event per ticker per 90 days; then
-activist_13d's book grid ranked on 2017-2020, 2021+ the check. `fda_approvals -1` = short (sell the news).
+activist_13d's book grid ranked on 2017-2020, 2021+ the check. `fda_approvals -1` = short (sell the news); any 2nd arg = looser match on the first two name words.
   deck-stack exec backend -- python -m engine.experiments.fda_approvals"""
-import io, json, re, urllib.request, zipfile
+import io, json, sys, urllib.request, zipfile
 import pandas as pd
 from engine import data
 from engine.experiments import activist_13d, gdelt_gkg
@@ -18,12 +18,15 @@ def approvals():
     return data._cached("openfda_orig_ap", build)
 
 
-def main(side=1):
+def main(side=1, loose=None):
     a = approvals()
     a["filed"] = pd.to_datetime(a.filed, format="%Y%m%d")
     a = a[a.filed >= "2016-10-01"]
     n = gdelt_gkg.names()
     a["org"] = a.sponsor.str.upper().str.replace(gdelt_gkg.DROP, "", regex=True).str.replace(r"[^A-Z0-9& ]", " ", regex=True).str.split().str.join(" ").str.strip(" &").str.lower()
+    key = lambda o: o.str.split().str[:2].str.join(" ")           # first two words: "Madrigal Pharms" ~ "Madrigal Pharmaceuticals"
+    n = n.assign(org=key(n.org))[lambda x: ~x.org.duplicated(keep=False)] if len(sys.argv) > 2 else n
+    a["org"] = key(a.org) if len(sys.argv) > 2 else a.org
     e = a.merge(n[["org", "ticker"]], on="org").sort_values("filed")
     print(f"{len(a)} approvals, {a.sponsor.nunique()} sponsors, {len(e)} matched to {e.ticker.nunique()} tickers")
     keep, last = [], {}
