@@ -141,7 +141,9 @@ def evcal(bt):
     ns = {"pd": pd}
     exec(src[src.index("FOMC ="):src.index("ALL_EV")], ns)
     t, sess, out = bt.t["QQQ"], pd.DatetimeIndex(bt.sessions), []
-    for kind, evs in ns["EVENTS"].items():
+    evset = set(ns["EVENTS"]["FOMC"]) | set(ns["EVENTS"]["CPI"])
+    ctrl = [d for d in sess[1:] if d not in evset and d >= pd.Timestamp("2020-03-03")] if "ctrl" in sys.argv else []
+    for kind, evs in list(ns["EVENTS"].items()) + [("CTRL", ctrl)]:
         for ev in evs:
             i = sess.searchsorted(ev)
             if i == 0 or i >= len(sess) or sess[i] != ev:
@@ -175,11 +177,12 @@ def evcal(bt):
             S = legs["nC"][0].spot
             ivn = np.mean([legs["n" + r][0].iv for r in "CP"]); ivf = np.mean([legs["f" + r][0].iv for r in "CP"])
             bid, ask = (lambda r: r.bid), (lambda r: r.ask)
-            out.append(dict(ev=ev, kind=kind, ratio=ivn / ivf,
+            out.append(dict(ev=ev, kind=kind, ratio=ivn / ivf, ivn=ivn, im=n0(mid) / S, ret=legs["nC"][1].spot / S - 1,
                             short_x=(n0(bid) - n1(ask)) / S, short_m=(n0(mid) - n1(mid)) / S,
                             cal_x=(n0(bid) - n1(ask) + f1(bid) - f0(ask)) / S, cal_m=(n0(mid) - n1(mid) + f1(mid) - f0(mid)) / S))
     r = pd.DataFrame(out).sort_values("ev").reset_index(drop=True)
     r["rich"] = r.ratio > r.ratio.expanding().median().shift(1)
+    r.to_csv("engine/reports/wheel_event_cal.csv", index=False)
     print(f"\nEvent calendar, QQQ, n {len(r)} ({r.ev.min().date()}..{r.ev.max().date()}), P&L % of spot per straddle pair")
     for name, g in (("all", r), ("rich (7d/21d > prior median)", r[r.rich]), ("not rich", r[~r.rich & r.ratio.expanding().median().shift(1).notna()]),
                     ("rich FOMC", r[r.rich & (r.kind == "FOMC")]), ("rich CPI", r[r.rich & (r.kind == "CPI")]), ("rich CPI <=2022", r[r.rich & (r.kind == "CPI") & (r.ev.dt.year <= 2022)]), ("rich CPI 2023+", r[r.rich & (r.kind == "CPI") & (r.ev.dt.year >= 2023)]),
@@ -191,20 +194,20 @@ def evcal(bt):
 
 def overlay(bt, e, base, r):
     """Rich-CPI sleeve on the wheel: at each signal event, k x wheel equity (at the prior close) in straddle notional
-    (k x E / (100 S) pairs), P&L booked at the event close and kept as cash (no interest). Margin not modelled."""
+    (k x E / (100 S) pairs), return k x P&L / spot booked at the event close and compounded into the wheel. Margin not modelled."""
     cpi = r[r.kind == "CPI"].copy()
     cpi["rich_cpi"] = cpi.ratio > cpi.ratio.expanding().median().shift(1)        # prior CPI events only
-    sess = pd.DatetimeIndex(bt.sessions)
     for sig in ("rich", "rich_cpi", "all"):
         g = cpi if sig == "all" else cpi[cpi[sig]]
         for col in ("short_x", "cal_x"):
-            print(f"  CPI {sig:8s} {col}: n {len(g)} worst {g[col].min() * 100:+.2f}% best {g[col].max() * 100:+.2f}%", flush=True)
+            eras = " ".join(f"{n} n {len(h)} {h[col].mean() * 100:+.3f}% t {h[col].mean() / h[col].std(ddof=1) * len(h) ** .5:+.2f} hit {(h[col] > 0).mean() * 100:.0f}%"
+                            for n, h in (("<=2022", g[g.ev.dt.year <= 2022]), ("2023+", g[g.ev.dt.year >= 2023]), ("2024+", g[g.ev.dt.year >= 2024])))
+            print(f"  CPI {sig:8s} {col}: n {len(g)} worst {g[col].min() * 100:+.2f}% best {g[col].max() * 100:+.2f}% | {eras}", flush=True)
             for k in (0.5, 1.0, 2.0):
-                pnl = pd.Series(0.0, e.index)
+                f = pd.Series(1.0, e.index)                      # sleeve return on wheel equity, compounded
                 for _, x in g.iterrows():
-                    d0 = sess[sess.searchsorted(x.ev) - 1]
-                    pnl[x.ev] += k * e[d0] * x[col]
-                show(f"  +CPI {sig} {col} x{k}", e + pnl.cumsum(), [], base)
+                    f[x.ev] *= 1 + k * x[col]
+                show(f"  +CPI {sig} {col} x{k}", e * f.cumprod(), [], base)
 
 
 def main():

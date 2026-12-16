@@ -4966,8 +4966,14 @@ quotes (#9, 2025 only, Theta terminal down), QQQ/SPY vol-gap iron fly (#10, batc
   +0.04..+0.10%, t < 1. Post-hoc subset rich CPI (n 20): exec calendar +0.18% t 2.2, short straddle +0.43% t 2.7, both halves positive
   (<=2022 n 11, 2023+ n 9); chosen after seeing the split, small n: weak lead only, not tested as a wheel sleeve.
 - #8 follow-up, CPI sleeve on the wheel (`wheel_ideas_batch3 cpi`, `engine/reports/wheel_cpi_overlay.txt`): k x wheel equity in straddle
-  notional per CPI event, P&L at the event close kept as cash, margin not modelled. Short near straddle on all 53 CPI events x1:
-  33.47 / 1.92 / -10.11 (+0.85 CAGR), x2 34.29 / 1.97 / -9.45. Rich filter adds nothing (rich x2 +1.22, CPI-only rich median x2 +1.45,
-  all CPI x2 +1.66). Calendar x2 +0.5. All of the gain is 2020-22 (x2: 41.16 vs 37.09); 2023+ 29.26-29.75 vs 29.45 = zero. Worst
-  event -1.15% of notional (x2 = -2.3% of equity); a 2022-style CPI gap bigger than the straddle would cost more. The 2022
-  inflation era drove it, no edge since. Refuted, not adopted.
+  notional per CPI event, P&L compounded into equity, margin not modelled. (First write-up added P&L as flat cash, which diluted
+  2023+ and wrongly said "2022 only, refuted".) Compounded: rich short x0.5 33.47 / 1.87, x1 34.31 / 1.91 / -10.36 (2023+ 30.97 vs
+  29.45), x2 35.99 / 1.96 / -9.94 (2020-22 40.93, 2023+ 32.48); all-CPI calendar x2 33.86 / 1.88. Positive in both eras: lead.
+- When the CPI short straddle makes money (`engine/experiments/cpi_straddle_why.py`, `engine/reports/cpi_straddle_why.txt`,
+  53 CPI 2020-03..2025-10, exec bid/ask, % of spot): all +0.21% t 2.72 hit 74%; implied 1.87% vs mean |move| 0.92%.
+  Not about hot CPI: headline surprise (MoM minus prior 3-month mean, no consensus data, revised FRED) cooler +0.14 / inline +0.33 /
+  hotter +0.17, corr +0.10; core cooler +0.33 / hotter +0.11. It wins when the move stays inside the implied move (46/53, +0.34%);
+  loses -0.62% on the 7 that break it. Best when 7d IV is high (+0.54% t 3.4 hit 89%) or 7d/21d rich (+0.43%), YoY >= 4% +0.37%.
+  Placebo, same trade on 1425 non-event nights: +0.012% t 0.77, high-IV tercile -0.02%; CPI in the same high-IV bucket +0.39%
+  (n 24). CPI 2023+ +0.27% t 2.37, <=2022 +0.16% t 1.49. So the edge is CPI-day overpricing (implied/|move| 2.04 vs 1.80 on
+  ordinary nights), not generic VRP. Worst 2023-11-14 -1.15% (QQQ +2.15% vs implied 1.24%). Candidate, not adopted.

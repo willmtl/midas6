@@ -10,27 +10,27 @@ Event calendar, QQQ, n 104 (2020-03-11..2026-12-09), P&L % of spot per straddle 
   rich CPI 2023+                 n   9 cal_x +0.230 (t +1.64) cal_m +0.316 (t +2.18) short_x +0.514 (t +1.95) short_m +0.553 (t +2.08)
   rich <=2022                    n  26 cal_x -0.024 (t -0.34) cal_m +0.147 (t +2.08) short_x +0.098 (t +0.61) short_m +0.177 (t +1.12)
   rich 2023+                     n  30 cal_x -0.006 (t -0.06) cal_m +0.202 (t +2.83) short_x +0.092 (t +0.58) short_m +0.186 (t +1.28)
-  CPI rich     short_x: n 20 worst -1.15% best +1.57%
-  +CPI rich short_x x0.5                 CAGR  32.94 Sharpe  1.87 DD -10.57 20-22  37.93 23+  29.40 dCAGR  +0.31 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich short_x x1.0                 CAGR  33.24 Sharpe  1.90 DD -10.35 20-22  38.76 23+  29.36 dCAGR  +0.62 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich short_x x2.0                 CAGR  33.85 Sharpe  1.95 DD  -9.92 20-22  40.39 23+  29.26 dCAGR  +1.22 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  CPI rich     cal_x: n 20 worst -0.58% best +0.84%
-  +CPI rich cal_x x0.5                   CAGR  32.76 Sharpe  1.85 DD -10.77 20-22  37.42 23+  29.44 dCAGR  +0.13 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich cal_x x1.0                   CAGR  32.88 Sharpe  1.86 DD -10.77 20-22  37.75 23+  29.43 dCAGR  +0.26 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich cal_x x2.0                   CAGR  33.14 Sharpe  1.89 DD -10.76 20-22  38.41 23+  29.41 dCAGR  +0.51 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  CPI rich_cpi short_x: n 31 worst -1.15% best +1.57%
-  +CPI rich_cpi short_x x0.5             CAGR  33.00 Sharpe  1.88 DD -10.53 20-22  38.07 23+  29.41 dCAGR  +0.37 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich_cpi short_x x1.0             CAGR  33.36 Sharpe  1.91 DD -10.28 20-22  39.04 23+  29.37 dCAGR  +0.73 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich_cpi short_x x2.0             CAGR  34.07 Sharpe  1.97 DD  -9.79 20-22  40.93 23+  29.29 dCAGR  +1.45 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  CPI rich_cpi cal_x: n 31 worst -0.58% best +0.84%
-  +CPI rich_cpi cal_x x0.5               CAGR  32.78 Sharpe  1.85 DD -10.87 20-22  37.44 23+  29.48 dCAGR  +0.16 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich_cpi cal_x x1.0               CAGR  32.94 Sharpe  1.87 DD -10.96 20-22  37.78 23+  29.50 dCAGR  +0.31 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI rich_cpi cal_x x2.0               CAGR  33.24 Sharpe  1.89 DD -11.14 20-22  38.46 23+  29.55 dCAGR  +0.61 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  CPI all      short_x: n 53 worst -1.15% best +1.57%
-  +CPI all short_x x0.5                  CAGR  33.05 Sharpe  1.88 DD -10.44 20-22  38.13 23+  29.46 dCAGR  +0.43 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI all short_x x1.0                  CAGR  33.47 Sharpe  1.92 DD -10.11 20-22  39.15 23+  29.48 dCAGR  +0.85 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI all short_x x2.0                  CAGR  34.29 Sharpe  1.97 DD  -9.45 20-22  41.16 23+  29.50 dCAGR  +1.66 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  CPI all      cal_x: n 53 worst -0.97% best +0.84%
-  +CPI all cal_x x0.5                    CAGR  32.76 Sharpe  1.85 DD -11.00 20-22  37.31 23+  29.53 dCAGR  +0.14 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI all cal_x x1.0                    CAGR  32.90 Sharpe  1.86 DD -11.22 20-22  37.54 23+  29.60 dCAGR  +0.27 puts 0 assigned 0 (0.0%) prot 0 closed 0
-  +CPI all cal_x x2.0                    CAGR  33.16 Sharpe  1.87 DD -11.66 20-22  37.98 23+  29.75 dCAGR  +0.54 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     short_x: n 20 worst -1.15% best +1.57% | <=2022 n 11 +0.362% t +1.77 hit 82% 2023+ n 9 +0.514% t +1.95 hit 89% 2024+ n 3 +0.574% t +3.05 hit 100%
+  +CPI rich short_x x0.5                 CAGR  33.47 Sharpe  1.87 DD -10.57 20-22  38.05 23+  30.21 dCAGR  +0.84 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_x x1.0                 CAGR  34.31 Sharpe  1.91 DD -10.36 20-22  39.01 23+  30.97 dCAGR  +1.68 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_x x2.0                 CAGR  35.99 Sharpe  1.96 DD  -9.94 20-22  40.93 23+  32.48 dCAGR  +3.36 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     cal_x: n 20 worst -0.58% best +0.84% | <=2022 n 11 +0.139% t +1.37 hit 64% 2023+ n 9 +0.230% t +1.64 hit 78% 2024+ n 3 +0.161% t +2.93 hit 100%
+  +CPI rich cal_x x0.5                   CAGR  32.98 Sharpe  1.85 DD -10.77 20-22  37.46 23+  29.79 dCAGR  +0.35 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich cal_x x1.0                   CAGR  33.33 Sharpe  1.87 DD -10.76 20-22  37.83 23+  30.13 dCAGR  +0.70 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich cal_x x2.0                   CAGR  34.03 Sharpe  1.89 DD -10.74 20-22  38.57 23+  30.81 dCAGR  +1.41 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich_cpi short_x: n 31 worst -1.15% best +1.57% | <=2022 n 16 +0.305% t +2.06 hit 75% 2023+ n 15 +0.374% t +2.17 hit 80% 2024+ n 7 +0.265% t +1.53 hit 71%
+  +CPI rich_cpi short_x x0.5             CAGR  33.65 Sharpe  1.88 DD -10.58 20-22  38.27 23+  30.37 dCAGR  +1.03 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich_cpi short_x x1.0             CAGR  34.68 Sharpe  1.92 DD -10.37 20-22  39.45 23+  31.30 dCAGR  +2.05 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich_cpi short_x x2.0             CAGR  36.74 Sharpe  1.99 DD  -9.96 20-22  41.82 23+  33.14 dCAGR  +4.11 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich_cpi cal_x: n 31 worst -0.58% best +0.84% | <=2022 n 16 +0.106% t +1.27 hit 62% 2023+ n 15 +0.172% t +1.87 hit 80% 2024+ n 7 +0.101% t +1.18 hit 86%
+  +CPI rich_cpi cal_x x0.5               CAGR  33.05 Sharpe  1.85 DD -10.88 20-22  37.50 23+  29.88 dCAGR  +0.42 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich_cpi cal_x x1.0               CAGR  33.46 Sharpe  1.87 DD -10.97 20-22  37.91 23+  30.30 dCAGR  +0.84 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich_cpi cal_x x2.0               CAGR  34.30 Sharpe  1.90 DD -11.16 20-22  38.73 23+  31.14 dCAGR  +1.67 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      short_x: n 53 worst -1.15% best +1.57% | <=2022 n 28 +0.162% t +1.49 hit 71% 2023+ n 25 +0.268% t +2.37 hit 76% 2024+ n 14 +0.196% t +1.82 hit 71%
+  +CPI all short_x x0.5                  CAGR  33.73 Sharpe  1.88 DD -10.50 20-22  38.19 23+  30.55 dCAGR  +1.10 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_x x1.0                  CAGR  34.83 Sharpe  1.93 DD -10.23 20-22  39.28 23+  31.66 dCAGR  +2.20 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_x x2.0                  CAGR  37.02 Sharpe  2.00 DD  -9.67 20-22  41.45 23+  33.87 dCAGR  +4.40 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      cal_x: n 53 worst -0.97% best +0.84% | <=2022 n 28 +0.016% t +0.25 hit 50% 2023+ n 25 +0.110% t +1.65 hit 72% 2024+ n 14 +0.059% t +0.82 hit 79%
+  +CPI all cal_x x0.5                    CAGR  32.94 Sharpe  1.85 DD -10.97 20-22  37.20 23+  29.90 dCAGR  +0.31 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all cal_x x1.0                    CAGR  33.25 Sharpe  1.86 DD -11.17 20-22  37.31 23+  30.35 dCAGR  +0.62 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all cal_x x2.0                    CAGR  33.86 Sharpe  1.88 DD -11.56 20-22  37.50 23+  31.25 dCAGR  +1.23 puts 0 assigned 0 (0.0%) prot 0 closed 0
