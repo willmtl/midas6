@@ -5005,3 +5005,20 @@ No gate beats always-on. The Sharpe gains are +0.02 at most (1.93 vs 1.91) and c
 The liquidity gate is IS-heavy (OOS 1.83 vs 1.91). Below-200d SMA buys only 17 months and saves the cost, but loses
 the DD cut. Insurance works because nobody knows which month the crash starts; buy every month.
 FRED timed out in the container: the cache was built from curl'd CSVs (WALCL/RRPONTSYD/WTREGEN_202612.parquet).
+
+OTM sweep (OTM=1): monthly 30d put x0.5, hold vs sell 50% at 3x (all CAGR / Sharpe / DD; IS / OOS Sharpe; edge).
+
+| OTM | hold | IS / OOS | edge | 50% at 3x | IS / OOS | edge |
+|-----|------|----------|------|-----------|----------|------|
+| 0% | 29.33 / 1.95 / -8.26 | 2.01 / 1.93 | +2.17 | 30.36 / **2.00** / -8.27 | 2.05 / 1.98 | +3.17 |
+| 1% | 29.24 / 1.93 / -7.93 | 2.00 / 1.88 | +2.99 | 30.51 / 1.98 / -7.93 | 2.03 / 1.96 | +4.28 |
+| 2% | 29.44 / 1.89 / -7.70 | 1.91 / 1.90 | +3.86 | 30.50 / 1.94 / **-7.69** | 1.96 / 1.96 | **+4.93** |
+| 3% | 29.24 / 1.86 / -7.91 | 1.91 / 1.85 | +3.06 | 30.25 / 1.91 / -7.97 | 1.95 / 1.91 | +3.91 |
+| 4% | 29.24 / 1.85 / -8.59 | 1.89 / 1.84 | +1.18 | 30.29 / 1.91 / -8.00 | 1.94 / 1.91 | +3.86 |
+| 5% | 29.21 / 1.85 / -9.10 | 1.92 / 1.82 | -0.55 | 30.24 / 1.90 / -8.33 | 1.95 / 1.89 | +2.89 |
+| 7% | 29.36 / 1.83 / -9.33 | 1.89 / 1.79 | -1.14 | 30.27 / 1.87 / -8.58 | 1.93 / 1.85 | +2.23 |
+| 10% | 29.86 / 1.81 / -9.12 | 1.86 / 1.80 | +0.06 | 30.45 / 1.84 / -9.37 | 1.90 / 1.80 | -0.18 |
+
+Sharpe rises smoothly as the strike moves toward ATM, in both halves; the take beats hold at every OTM up to 7%.
+Best Sharpe: ATM 2.00 (OOS 1.98). Best edge / DD: 2% OTM 30.50 / 1.94 / -7.69, edge +4.93. Cost stays ~0.8-1 CAGR
+everywhere. 14-17 takes per variant, mostly 2020/2022. Lead: 0-2% OTM, sell half at 3x; walk-forward still untested.

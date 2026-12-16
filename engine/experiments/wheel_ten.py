@@ -3,7 +3,7 @@ mega-cap earnings skip, $208,627, sell at the bid / buy at the ask). IS <= 2023,
   cap    live put notional cap: fixed $210,000 vs reviewed each quarter against equity (wheel(ncap=))
   hit    strike from the empirical 5-session move quantile (past 3 years; raw or scaled by 20d RV) instead of 0.20 delta
   swap   put entry replaced by a bull put spread + ATM/+4% call spread, same expiry, held to expiry (no assignment)
-  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates
+  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates, OTM=1 for an OTM sweep
   d50    debit put spread (long at the short put's strike, short w lower) bought when the open short put reaches 0.50
          delta, closed when it falls under 0.30 or the put leaves; fills at the next close, overlay P&L
   tom    no new call in the last 3 / first 3 sessions of each month
@@ -162,6 +162,8 @@ def hedge_test():
     if os.environ.get('GRID'):   # robustness of the 3x lead: neighbouring k / frac / OTM
         grid = ((1.5, 0.5, 0.05), (2.5, 0.5, 0.05), (4, 0.5, 0.05), (5, 0.5, 0.05), (3, 0.33, 0.05), (3, 0.67, 0.05),
                 (None, 0, 0.03), (3, 0.5, 0.03), (None, 0, 0.10), (3, 0.5, 0.10))
+    if os.environ.get('OTM'):    # OTM sweep, hold vs sell half at 3x
+        grid = tuple((k, f, o) for o in (0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.07, 0.10) for k, f in ((None, 0), (3, 0.5)))
     for k, frac, otm in grid:
         h, sold = overlay(otm=otm, k=k, frac=frac)
         show(f'{otm:.0%} OTM 30d x0.5' + (f", sell {frac:.0%} at {k}x ({sold} times)" if k else ''), e0 + h)
