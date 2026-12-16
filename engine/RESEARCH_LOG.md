@@ -5647,7 +5647,7 @@ Signal is the 36-13 month return, starting in 2019. Losers minus winners: +0.45%
 
 Refuted. None of these is significant, and none reaches the wheel's level.
 
-## 2026-12-15 Wikipedia page views (engine/experiments/wiki_views.py)
+## 2026-12-15 Wikipedia page views (engine/experiments/wiki_views_moat.py)
 Source: [Moat et al. 2013, Sci. Rep. "Quantifying Wikipedia usage patterns before stock market moves"](https://doi.org/10.1038/srep01801).
 The rule: if a finance page's weekly views rise above their mean over the prior 3 weeks, sell for the next week;
 otherwise buy. Daily English Wikipedia user views come from the Wikimedia REST API. The pages tested were Stock market
