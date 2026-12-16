@@ -8545,3 +8545,14 @@ residual vol; buy the N most oversold (reversal) or strongest (momentum), long-o
 2017-03 to now (Polygon start), IS < 2021-07. Daily (L1) loses everything (Sharpe -0.3..-2.7, costs). Best long-only
 cells Sharpe 0.57 (momentum L5 top1) vs SPY 0.71 / equal-weight sectors 0.64; every hedged cell Sharpe < 0.25,
 most negative. The "unusual relative strength z-score" idea has no edge; long cells are just beta.
+## 2026-12-16: final QQQ wheel on USO (`experiments/wheel_uso.py`)
+Same rules (down+intra calls, +roll, 0.20 put, 0.50 call), $208,623, 2020-06-01 on (after USO's 1:8 reverse split of
+2020-04-29: from 2020-03 the split leaves an odd lot under 100 shares, the wheel can never sell a call and idles in cash
+to -9.3% CAGR / DD -63.5%; artefact, not a result). CAGR / Sharpe / max DD, then 2021+ CAGR / Sharpe:
+- QQQ 7d skip (live) 24.71 / 1.75 / -9.43, 2021+ 26.19 / 1.78. QQQ buy-hold 16.29 / 0.77 / -35.62.
+- USO 7d skip 12.87 / 0.88 / -27.88; 7d no skip 14.38 / 0.83 / -27.98.
+- USO 30d skip 12.09 / 1.02 / -14.16; 30d no skip 16.06 / 1.45 / -9.40, 2021+ 16.07 / 1.42.
+- USO buy-hold 27.42 / 0.84 / -36.23 (2021-22 oil rally).
+Refuted as a replacement: the 7d wheel on USO keeps half of buy-hold at 3x QQQ-wheel DD, Sharpe 0.88 vs 1.75. Best USO
+cell (30d, no skip, Sharpe 1.45) is the best of four variants on one commodity bull run: weak, below QQQ wheel on every metric.
+Same story as the other single-underlying wheels ([[wheel-qqq-only]]). Data: USO chains fetched from ThetaData 2020-2026.
