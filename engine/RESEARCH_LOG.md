@@ -8842,3 +8842,28 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+## 2026-12-16 Mega-cap shock days: does QQQ act differently? (`engine/experiments/mega_shock_qqq.py`)
+
+Event: one of the 21 large Nasdaq-100 names (wheel_earn_weight BIG) closes >= 8% up or down in a session (splits undone,
+back-to-back +-8% reversals masked as bad prints, e.g. NVDA 2026-11-20). 395 events 2019-2026, 148 on earnings.
+Control: non-event days with the same QQQ day move (+-0.5%), matched per event. Standalone, QQQ forward returns.
+
+| slice | n | QQQ d0 % | f5 % (ctrl) | t f5 | f7 % (ctrl) | 7d dip < -3% (ctrl) |
+|---|---|---|---|---|---|---|
+| all | 395 | +0.22 | +0.15 (+0.43) | -1.3 | +0.46 (+0.56) | 31% (25%) |
+| up | 243 | +1.52 | +0.14 (+0.32) | -0.3 | +0.64 (+0.46) | 28% (26%) |
+| down | 152 | -1.85 | +0.15 (+0.59) | -1.6 | +0.19 (+0.72) | 37% (24%) |
+| down, no earnings | 84 | -2.46 | +0.04 (+0.64) | -1.5 | -0.10 (+0.71) | 43% (24%) |
+| up, contrib >= 0.5% of QQQ | 38 | +1.98 | -0.02 (+0.35) | -0.5 | +0.29 (+0.64) | 26% (29%) |
+| down, contrib <= -0.5% | 14 | -2.55 | -1.12 (+0.54) | -1.7 | -0.78 (+0.74) | 36% (27%) |
+| NVDA up | 12 | +2.25 | -1.04 (+0.50) | -1.6 | +0.52 (+0.68) | 17% (25%) |
+| NVDA down | 8 | -3.24 | -1.46 (+1.02) | -1.5 | -1.31 (+0.80) | 62% (23%) |
+| down, QQQ day > -0.5% | 41 | +0.39 | -0.47 (+0.40) | -2.0 | -0.27 (+0.49) | 27% (20%) |
+| all 2019-22 | 176 | | -0.03 (+0.38) | -0.7 | | 38% (25%) |
+| all 2023+ | 219 | | +0.29 (+0.47) | -1.2 | | 26% (25%) |
+
+No drift: every slice |t| < 2 except one of 13 (t -2.0, multiple testing). No momentum or reversal after up shocks
+(the NVDA +10% case): QQQ f5 lags control, f7 matches. Only pattern: down shocks without earnings raise 7-session
+drop risk (43% vs 24%) and RV (32 vs 28), but it is 2019-22 only (2023+ 26% vs 25%) and the 5-7d mean is not
+significant. Verdict: no edge; nothing to do differently on a mega-cap 10% day. Not tested as a wheel rule.
