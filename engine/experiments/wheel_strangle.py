@@ -3,6 +3,8 @@ vs final wheel 32.63 / 1.83 / -10.78, only 20 puts, all winners). Same fills as 
   events    every put: dates, strike distance, QQQ move to expiry, P&L, what a -10% / -20% gap the next day costs
   grid      delta 0.10-0.30 x size 1x / 2x on covered-call weeks
   every     a 0.20 put every week of every share phase (not only weeks a call is sold)
+  spread    every share-phase week: sell a put, buy a lower one (bull put spread), delta pairs x size; gap stress
+  page      chart JSON for the QQQ wheel page tab (spread 0.20/0.05 x1; render chart_html.py, pack tabs_html.py)
   placebo   same 20-put count on random weeks: inside share phases and anywhere; p of Sharpe >= the real one
   deck-stack exec backend -- python -m engine.experiments.wheel_strangle [events grid every placebo]"""
 import sys
@@ -24,16 +26,22 @@ def put_at(f, exp, dl):
     return None if g is None or g.empty else B.nearest(g.assign(ad=g.delta.abs()), "ad", dl)
 
 
-def book(e0, starts, dl=0.20, mult=1.0):
-    """Daily $ P&L of short puts sold at (day, expiry, contracts); returns pnl, per-put rows."""
+def book(e0, starts, dl=0.20, mult=1.0, wing=None):
+    """Daily $ P&L of short puts sold at (day, expiry, contracts), with a long put at delta `wing` if given; returns pnl, per-put rows."""
     p, ev = defaultdict(float), []
     for f, exp, k in starts:
         r = put_at(f, exp, dl)
         if r is None:
             continue
+        w = put_at(f, exp, wing) if wing else None
+        if wing and (w is None or w.strike >= r.strike):
+            continue
         v = N.leg(p, f, "P", r.strike, exp, -k * mult)
+        if v is not None and w is not None:
+            v += N.leg(p, f, "P", w.strike, exp, k * mult)
         if v is not None:
-            ev.append(dict(f=f, exp=exp, K=r.strike, S=B.S[f], credit=(r.bid + r.ask) / 2, iv=r.iv, k=k * mult, pnl=v,
+            ev.append(dict(f=f, exp=exp, K=r.strike, KL=w.strike if w is not None else 0.0, S=B.S[f], iv=r.iv, ivL=w.iv if w is not None else 0.0,
+                           credit=(r.bid + r.ask) / 2 - ((w.bid + w.ask) / 2 if w is not None else 0), k=k * mult, pnl=v,
                            ret=B.S[B.exp_s(exp)] / B.S[f] - 1, eq=e0[f]))
     return N.ser(p), pd.DataFrame(ev)
 
@@ -101,6 +109,70 @@ def every(e0, log):
         print("    by year $k: " + " ".join(f"{y}:{v / 1e3:.0f}" for y, v in ev.groupby(ev.f.dt.year).pnl.sum().items()))
 
 
+def gap_loss(ev, x):
+    """% of equity the put (spread) loses on a next-day gap of -x, priced BS at 1.5x IV."""
+    def one(r):
+        Ty = max((r.exp - r.f).days - 1, 1) / 365
+        v = vol.bs_price(r.S * (1 - x), r.K, Ty, r.iv * 1.5, "P") - (vol.bs_price(r.S * (1 - x), r.KL, Ty, r.ivL * 1.5, "P") if r.KL else 0)
+        return (float(v) - r.credit) * 100 * r.k / r["eq"] * 100
+    return ev.apply(one, axis=1)
+
+
+def spread(e0, log):
+    _, ph = cc_starts(log)
+    n_of = {a: log[max(j for j, l in enumerate(log) if l[1] == "sold P" and l[0] <= a)][5] for a, _ in ph}
+    st = {}
+    B.head("every share-phase week: bull put spread (sell put, buy lower put, same 7d expiry), contracts = shares / 100 x size")
+    B.row("base", e0)
+    for dl, wg in ((0.20, None), (0.20, 0.10), (0.20, 0.05), (0.20, 0.02), (0.15, 0.05), (0.10, 0.02)):
+        if dl not in st:
+            st[dl] = weekly(e0, ph, dl, n_of)
+        for m in (1.0, 2.0):
+            p, ev = book(e0, st[dl], dl, m, wg)
+            g10, g20 = gap_loss(ev, 0.10), gap_loss(ev, 0.20)
+            B.row(f"{dl:.2f}/{wg or 0:.2f} x{m:.0f}", B.overlay(e0, p),
+                  f"n {len(ev)} win {(ev.pnl > 0).mean() * 100:.0f}% worst {(ev.pnl / ev['eq']).min() * 100:.2f}%eq gap-10 {g10.max():.1f}%eq gap-20 {g20.max():.1f}%eq")
+
+
+def page(e0, log, dl=0.20, wg=0.05, m=1.0):
+    import json
+    _, ph = cc_starts(log)
+    n_of = {a: log[max(j for j, l in enumerate(log) if l[1] == "sold P" and l[0] <= a)][5] for a, _ in ph}
+    p, ev = book(e0, weekly(e0, ph, dl, n_of), dl, m, wg)
+    p2, ev2 = book(e0, weekly(e0, ph, dl, n_of), dl, m)
+    ov, nk = B.overlay(e0, p), B.overlay(e0, p2)
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    S = B.S.reindex(e0.index)
+    tr = [[str(r.f.date()), "put spread", float(r.K), float(r.credit), str(r.exp.date()), float(ov[B.exp_s(r.exp)]),
+           f"Holding {r.k * 100:.0f} shares: sold 7d put {r.K:g} ({r.K / r.S * 100 - 100:+.1f}%), bought put {r.KL:g} ({r.KL / r.S * 100 - 100:+.1f}%), "
+           f"credit {r.credit:.2f}/share at mid. Expired {r.exp.date()}: ${r.pnl:+,.0f} ({r.pnl / r['eq'] * 100:+.2f}% of equity)."] for r in ev.iterrows() for r in [r[1]]]
+    yr = "".join(f"<tr><td>{y}</td><td>{len(g)}</td><td>${g.pnl.sum() / 1e3:+.0f}k</td><td>{(g.pnl > 0).mean() * 100:.0f}%</td><td>{(g.pnl / g['eq']).min() * 100:+.2f}%</td></tr>"
+                 for y, g in ev.groupby(ev.f.dt.year))
+    g10, g20, n10, n20 = gap_loss(ev, 0.10).max(), gap_loss(ev, 0.20).max(), gap_loss(ev2, 0.10).max(), gap_loss(ev2, 0.20).max()
+    a, b, c = st(ov), st(nk), st(e0)
+    f2 = lambda s: f"{s['cagr'] * 100:.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:.2f}"
+    desc = f"""<p><b>Idea.</b> While the live QQQ wheel holds shares, also sell a weekly put below the price (a "covered strangle": short call above, short put below).
+That doubles the bet on QQQ, so a crash would hit twice. The safer version shown here buys a cheaper put further down as insurance: a bull put spread.
+The most a week can lose is the gap between the two strikes minus the credit.</p>
+<p><b>Rule.</b> Every 7-day cycle in which the wheel holds shares (with or without a call open), at the close: sell a ~{dl:.2f}-delta 7-day put and buy a ~{wg:.2f}-delta
+put of the same expiry, {m:.0f} spread per 100 shares held. Held to expiry, settled at intrinsic. Mid fills, $0.65 per contract. Cash days: nothing.</p>
+<p><b>Result (CAGR / Sharpe / DD).</b> Wheel {f2(c)}. + spread {dl:.2f}/{wg:.2f}: {f2(a)}. + naked {dl:.2f} put (no insurance): {f2(b)}.</p>
+<p><b>Crash check.</b> Next-day gap, priced at 1.5x IV, loss on the put leg alone (the shares lose about the same again):
+spread -10% gap {g10:.1f}% of equity, -20% gap {g20:.1f}%; naked put -10% {n10:.1f}%, -20% {n20:.1f}%. The sample starts 2020-03 and holds no crash while the wheel held shares.</p>
+<p><b>Why only share weeks.</b> Selling the put only in weeks a call is sold gave just 20 trades; random weeks of the same put did almost as well (placebo median Sharpe 1.85 vs 1.90),
+so the edge is the put premium itself, not the timing.</p>
+<p><b>By year.</b></p><table><tr><th>year</th><th>spreads</th><th>P&amp;L</th><th>win</th><th>worst week</th></tr>{yr}</table>
+<p><b>Not modelled.</b> Assignment (losses paid in cash at expiry), margin with the wheel, natural fills.</p>
+<p>Source: <code>engine/experiments/wheel_strangle.py page</code>, RESEARCH_LOG 2026-12-16 covered strangle. Status: candidate, not in live.</p>"""
+    json.dump(dict(desc=desc, title=f"QQQ wheel + bull put spread while holding shares ({dl:.2f}/{wg:.2f} delta, 7d, {m:.0f} per 100 shares, mid fills, 2020-03 to now)",
+                   note=f"{len(ev)} spreads. Marker = spread opened at its short strike.",
+                   stats={"wheel + spread": a, "wheel": c, "wheel + naked put": b},
+                   dates=[str(d.date()) for d in e0.index],
+                   equity={"wheel + spread": list(ov.values), "wheel": list(e0.values), "wheel + naked put": list(nk.values)},
+                   names={"QQQ": dict(px=list(S.values), trades=tr, shade=[0] * len(S), panels=[])}),
+              open("engine/reports/qqq_wheel_strangle_chart.json", "w"), default=float)
+
+
 def placebo(e0, log, draws=500):
     st, ph = cc_starts(log)
     real = WH.stats(B.overlay(e0, book(e0, st)[0]))["sharpe"]
@@ -128,7 +200,7 @@ def placebo(e0, log, draws=500):
 
 
 def main():
-    what = sys.argv[1:] or ["events", "grid", "every", "placebo"]
+    what = sys.argv[1:] or ["events", "grid", "every", "spread", "placebo"]
     sys.argv = sys.argv[:1]
     M_main_setup()
     e0, log = B.run()

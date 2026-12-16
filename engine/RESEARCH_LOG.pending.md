@@ -219,3 +219,10 @@ Batch 9 lead: a 0.20-delta 7d put next to each covered call (contracts = call co
 - Risk: put notional ~0.95x equity on top of 1x shares, so share phases carry ~2x gross downside. A next-day gap costs the put leg (BS at 1.5x IV) -10% gap 8.5% of equity, -20% gap 18.4%, on top of the shares' own loss (about -28% / -38% total). The sample starts 2020-03, so it holds no crash inside a share phase. The overlay settles losses at intrinsic and doesn't model assignment doubling the share count.
 - Same family as the stale "held-shares put" memory (that was x2 / spread on held-no-call days, DD -16). This x1 every-week version keeps DD at -10.78.
 - Verdict: candidate (best Sharpe add-on so far at unchanged DD); not adopted. Needs an in-wheel path simulation (assignment adds shares) and a margin / buying-power check before any live use.
+- Bull put spread version (same every-share-week setup, sell put + buy lower put, same 7d expiry; CAGR / Sharpe / DD; put leg loss on a next-day -10% / -20% gap at 1.5x IV, % of equity):
+  - naked 0.20 x1: 43.54 / 2.04 / -10.78; gap 8.5 / 18.4. naked x2: 55.11 / 2.16 / -14.58; gap 17.0 / 36.9.
+  - 0.20/0.10 x1: 37.67 / 1.93 / -11.32; gap 2.4 / 3.7. x2: 42.83 / 1.99 / -11.87; gap 4.8 / 7.3.
+  - 0.20/0.05 x1: 40.18 / 1.97 / -11.26; gap 3.6 / 6.1. x2: 48.01 / 2.04 / -13.x.
+  - 0.10/0.02 x1: 36.59 / 1.92 / -10.18; gap 3.8 / 7.0. x2: 40.62 / 1.97 / -11.88; gap 7.6 / 14.0.
+  - The insurance put costs ~3 CAGR and ~0.07 Sharpe and cuts the crash loss about 3x. Picked 0.20/0.05 x1 for the page: every year positive, worst week -2.27% of equity (2021).
+  - Added as the 5th tab of engine/reports/qqq_wheel.html (wheel_strangle.py page -> qqq_wheel_strangle_chart.json, chart_html.py, tabs_html.py with the 4 existing tabs unchanged). Candidate, not in live.
