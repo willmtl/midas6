@@ -1,11 +1,11 @@
 """Two option-flow ideas (2026-12-16), cached data only.
   earn    Earnings follow-through after the option reset: on the reaction session of a report (R, or R+1 after the close)
           with |open / prior close - 1| >= GAP, buy a ~30 DTE debit spread in the gap's direction (long ATM, short 5% OTM,
-          same expiry) at that session's closing asks (short leg at its bid). 'persist' = the session closed beyond its
-          open in the gap's direction, 'fade' = it closed back the other way. Exit at the bid (short leg at its ask) after
-          10 and 20 sessions, or at intrinsic on expiry. Return on the debit. Shortcut: no intraday stock bars or 5m option
-          chains exist on the cached reaction days (5 of 165), so the first-hour test falls back to the full session;
-          earnings dates are cached for the Mag 6 (+SNDK) only.
+          same expiry) at that session's 10:30 5m asks (short leg at its bid; ThetaData chain_5m, strikes around the 10:25
+          bar's close). 'persist' = the 10:25 bar closed beyond the 09:30 open in the gap's direction (Polygon 5m bars),
+          'fade' = back the other way. Exit at the EOD bid (short leg at its ask) after 10 and 20 sessions, or at
+          intrinsic on expiry. Return on the debit. Every stock with cached chain_eod years (EODHD earnings fetched).
+          'earn eod' = old fallback: closing asks, persist = closed beyond the open.
   oiflow  Opening put flow near the final wheel's put strike (Cboe Open-Close proxy): for every put the final wheel sells,
           the prior session's QQQ put volume at strikes within 2% of the sold strike in the sold expiry, over its median of
           the 20 sessions before (same construct around each day's 0.20-delta strike at the nearest ~7 DTE expiry), and
@@ -21,7 +21,8 @@ from engine.backtest import Backtest, pick
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, earnings_block
 
-NAMES, GAP, WIDTH = ("AAPL", "AMZN", "MSFT", "GOOGL", "META", "NVDA", "SNDK"), (0.03, 0.05), 0.05
+GAP, WIDTH = (0.03, 0.05), 0.05
+ETFS = {"GLD", "IWM", "QLD", "QQQ", "SPY", "TLT", "TQQQ", "XSP", "XLE", "XLF", "XLI", "XLP", "XLV"}
 
 
 def yearly(fn, tk, y):
@@ -37,9 +38,9 @@ def tstat(x):
     return x.mean() / x.std() * len(x) ** .5 if len(x) > 1 else np.nan
 
 
-def earn():
+def earn(eod=False):
     rows = []
-    for tk in NAMES:
+    for tk in sorted(p.name for p in (data.ROOT / "chain_eod").iterdir() if p.name not in ETFS):
         try:
             ev = data.earnings(tk)
         except Exception as e:
@@ -58,6 +59,7 @@ def earn():
             y = r.year
             if y not in ch:
                 try:
+                    assert any((data.ROOT / "chain_eod" / tk).glob(f"{y}*.parquet"))  # cached years only
                     ch[y] = yearly(data.chain_eod, tk, y).set_index("date").sort_index()
                 except Exception:
                     ch[y] = None
@@ -71,15 +73,26 @@ def earn():
                 continue
             ex = q.expiration[(dte - 30).abs() == (dte - 30).abs().min()].iloc[0]
             q = q[q.expiration == ex]
-            lk = q.strike.iloc[(q.strike - c).abs().argmin()]
-            sk = q.strike.iloc[(q.strike - c * (1 + sgn * WIDTH)).abs().argmin()]
+            px, o0 = c, o
+            if not eod:                                            # 10:30: 5m bars + 5m quotes of that expiry
+                try:
+                    m = data.bars_5m(tk, r.date())
+                    px, o0 = m.close.at_time("10:25").iloc[0], m.open.iloc[0]
+                    q = data.chain_5m(tk, r.date(), ex.date())
+                    q = q[(q.right == right) & (q.bid > 0) & (q.ask >= q.bid) & (q.timestamp.dt.strftime("%H:%M") == "10:30")]
+                except Exception as e:
+                    print(tk, r.date(), "no 5m", e); continue
+                if q.empty:
+                    continue
+            lk = q.strike.iloc[(q.strike - px).abs().argmin()]
+            sk = q.strike.iloc[(q.strike - px * (1 + sgn * WIDTH)).abs().argmin()]
             if lk == sk:
                 continue
             L, Sh = q[q.strike == lk].iloc[0], q[q.strike == sk].iloc[0]
             debit = L.ask - Sh.bid
             if debit <= 0:
                 continue
-            out = dict(tk=tk, date=r, gap=g, persist=np.sign(c - o) == np.sign(g), debit_pct=debit / c)
+            out = dict(tk=tk, date=r, gap=g, persist=np.sign(px - o0) == np.sign(g), debit_pct=debit / px)
             xs = sess.searchsorted(ex, "right") - 1
             for h in (10, 20, 99):
                 k = min(j + h, xs)
@@ -88,8 +101,11 @@ def earn():
                     s = b.close.iloc[xs]
                     v = min(max(sgn * (s - lk), 0), abs(sk - lk))
                 else:
-                    c2 = ch[d2.year] if d2.year in ch else ch.setdefault(d2.year, yearly(data.chain_eod, tk, d2.year).set_index("date").sort_index())
-                    z = c2.loc[[d2]] if d2 in c2.index else None
+                    if d2.year not in ch:
+                        f = any((data.ROOT / "chain_eod" / tk).glob(f"{d2.year}*.parquet"))
+                        ch[d2.year] = yearly(data.chain_eod, tk, d2.year).set_index("date").sort_index() if f else None
+                    c2 = ch[d2.year]
+                    z = c2.loc[[d2]] if c2 is not None and d2 in c2.index else None
                     z = z[(z.right == right) & (z.expiration == ex)] if z is not None else None
                     lq, sq = (z[z.strike == lk], z[z.strike == sk]) if z is not None else ([], [])
                     v = lq.bid.iloc[0] - sq.ask.iloc[0] if len(lq) and len(sq) else np.nan
@@ -211,4 +227,5 @@ def oiflow():
 
 
 if __name__ == "__main__":
-    {"earn": earn, "oiflow": oiflow}[sys.argv[1]]()
+    fn = {"earn": earn, "oiflow": oiflow}[sys.argv[1]]
+    fn(True) if sys.argv[2:3] == ["eod"] else fn()
