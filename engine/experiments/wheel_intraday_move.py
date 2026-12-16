@@ -76,7 +76,11 @@ for X in (0.01, 0.015, 0.02):
             hold = prem - pay(k, x)
             intra = prem - buy(oq.iloc[0]) + ni[0] - ni[1]
             close = prem - cq + nc[0] - nc[1]
-            rows.append(dict(X=X, side='up' if up else 'down', d=d, slot=slot, k=k, intra=intra, close=close, hold=hold, extra=nc[0] - nc[1]))
+            T = vol.year_frac(pd.Timestamp(f"{d.date()} {slot}").tz_localize('America/New_York'), x)
+            iv = vol.implied_vol((oq.bid.iloc[0] + oq.ask.iloc[0]) / 2, sp, k, T, 'P', bt.rate.get(d, 0))
+            rows.append(dict(X=X, side='up' if up else 'down', d=d, slot=slot, k=k, intra=intra, close=close, hold=hold, extra=nc[0] - nc[1],
+                             left=int(((sess > d) & (sess <= x)).sum()), first=d == sess[sess > f][0],
+                             delta=abs(float(vol.bs_delta(sp, k, T, iv, 'P', bt.rate.get(d, 0))))))
             break                                                       # one action per put: the first trigger
 r = pd.DataFrame(rows)
 for (X, side), z in r.groupby(['X', 'side']):
@@ -85,3 +89,11 @@ for (X, side), z in r.groupby(['X', 'side']):
     print(f"{X:.1%} {side:4s} n {len(z):3d} | intraday ${z.intra.mean():+.3f} close ${z.close.mean():+.3f} hold old ${z.hold.mean():+.3f} | "
           f"intra - close ${dl.mean():+.3f} t {tt:+.2f} win {(dl > 0).mean():.0%} | equity {(dl / z.k).sum() / yrs:+.2%}/yr | "
           f"median slot {sorted(z.slot)[len(z) // 2]} | IS/OOS diff ${dl[z.d <= '2023-12-31'].mean():+.3f}/${dl[z.d > '2023-12-31'].mean():+.3f}", flush=True)
+
+# Up moves split by sessions left to expiry, first session after the sale, and the old put's delta at the trigger bar.
+u = r[r.side == 'up'].assign(dbin=lambda z: pd.cut(z.delta, [0, 0.05, 0.10, 0.20, 1]))
+for col in ('left', 'first', 'dbin'):
+    for (X, v), z in u.groupby(['X', col], observed=True):
+        dl = z.intra - z.hold
+        print(f"up {X:.1%} {col} {v}: n {len(z):3d} | intraday ${z.intra.mean():+.3f} close ${z.close.mean():+.3f} hold ${z.hold.mean():+.3f} | "
+              f"intra - hold ${dl.mean():+.3f} t {dl.mean() / dl.std() * np.sqrt(len(dl)) if len(dl) > 2 else np.nan:+.2f} win {(dl > 0).mean():.0%}", flush=True)

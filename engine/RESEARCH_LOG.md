@@ -6916,3 +6916,9 @@ Volatility, event day |ret| vs other days: FOMC 1.39% vs 1.11% (t +1.8), payroll
 - Live wheel 31.28 / 1.83 / -9.56; + spread on held-no-call days 35.46 / 1.90 / -8.89, edge +6.41 (IS +9.11, OOS +4.86).
 - No calls: 19.45 / 0.88 / -34.68 (edge -59.41); + spread every held day 23.83 / 0.90 / -36.06 (edge -55.04). Held 99% of days: without calls the shares are never called away, so the wheel turns into QQQ buy-and-hold after the first assignment.
 - Verdict: refuted. The call is the exit that returns the wheel to cash puts; keep it, the spread only fits the gaps.
+
+**Intraday +X% take split by days left and delta** (`wheel_intraday_move.py`, up moves, take + re-sell intraday minus hold the old put, per share):
+- First session after the sale (6 calendar days left, mostly 4 sessions): up 1% n 56 -$0.215 (t -0.22); 1.5% n 34 -$1.442 (t -1.76); 2% n 21 -$2.716 (t -2.22). Hold.
+- Later sessions: up 1% n 15 +$0.919 (t 6.74, win 93%); 1.5% n 25 +$0.455 (t 1.33); 2% n 24 +$0.136 (t 0.22). By sessions left at 1%: 2 left n 8 +$0.849 (t 3.63), 3 left n 19 +$0.314 (t 0.42), 4 left n 39 -$0.195.
+- Old put delta at the trigger bar: no clear pattern (1% move: <=0.05 -$0.888, 0.05-0.10 -$0.102, 0.10-0.20 +$0.252, all |t| < 0.5).
+- Verdict: next morning, hold. Late in the week (2 sessions left) on a +1% day, take + re-sell intraday is a lead: n 15, one action per put, not walk-forward tested.
