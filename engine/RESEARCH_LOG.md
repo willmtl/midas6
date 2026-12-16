@@ -6683,3 +6683,27 @@ Script: `engine/experiments/wheel_held_spread_tiltfix.py`. Bull put 0.10/0.02 on
 | 2 x vol ratio | 11 / 5 / 11 | +4.15 / +6.45 / +5.13 | -14.65 |
 
 "Big down day 3, else 2" beats fixed 2 in every seed, in both halves. By seed: 8.56, 8.18, 1.96, 7.51, 7.47, -11.59, -6.20, 7.02, -7.14, 7.48, 10.09, 8.27. The gain is small (mean +0.82 edge), and the three bad draws (5, 6, 8) stay bad, with DD -16.0 / -14.8 / -14.8. Caveats: it is the best of five rules tried, and the 12 subsamples share 90% of their days, so they are not independent tests. Candidate refinement; it needs the user's confirmation like the spread itself.
+
+## 2026-12-16: wheel put delta up to 0.50 when vol is clearly falling (user idea)
+
+Script: `engine/experiments/wheel_delta_volfall2.py`. Final wheel, with put delta 0.30 / 0.40 / 0.50 on "clearly falling" days and 0.20 otherwise. Definitions use close data only. A: RV20 at least 20% below its value 10 days ago. B: A and RV5 < RV20. C: VXN at least 15% below 10 days ago. D: VXN below its 20-day mean and VIX < VIX3M. E: Bollinger(20, 2) width at least 20% below 10 days ago. Constant 1.0x 31.28 / 1.83 / -9.56. Edge = CAGR minus constant leverage at the same max DD.
+
+| def (days on) | delta | all | edge | IS | OOS |
+|---|---|---|---|---|---|
+| A (18%) | 0.30 | 30.92 / 1.79 / -9.89 | -1.11 | 32.98 / 1.87 / -9.20 | 29.07 / 1.71 / -9.89 |
+| | 0.40 | 31.00 / 1.75 / -9.59 | -0.34 | 33.41 / 1.82 / -8.87 | 28.70 / 1.69 / -9.59 |
+| | 0.50 | 31.22 / 1.73 / -10.32 | -1.78 | 33.30 / 1.79 / -8.64 | 29.33 / 1.68 / -10.32 |
+| B (13%) | 0.30 | 30.86 / 1.78 / -10.21 | -1.90 | 32.86 / 1.86 / -9.14 | 29.08 / 1.71 / -10.21 |
+| | 0.40 | 30.96 / 1.74 / -10.06 | -1.44 | 33.36 / 1.81 / -8.87 | 28.68 / 1.69 / -10.06 |
+| | 0.50 | 31.17 / 1.72 / -10.46 | -2.14 | 33.25 / 1.79 / -8.64 | 29.30 / 1.67 / -10.46 |
+| C (13%) | 0.30 | 29.33 / 1.71 / -9.88 | -2.68 | 31.27 / 1.78 / -9.88 | 27.60 / 1.66 / -9.09 |
+| | 0.40 | 27.71 / 1.59 / -14.43 | -14.64 | 28.14 / 1.58 / -14.43 | 27.91 / 1.65 / -9.19 |
+| | 0.50 | 27.86 / 1.59 / -12.17 | -9.14 | 28.67 / 1.60 / -12.17 | 27.57 / 1.63 / -9.15 |
+| D (52%) | 0.30 | 28.78 / 1.66 / -12.11 | -8.10 | 32.57 / 1.83 / -10.63 | 24.76 / 1.47 / -12.11 |
+| | 0.40 | 29.49 / 1.46 / -17.98 | -22.61 | 35.87 / 1.62 / -17.98 | 22.36 / 1.27 / -12.96 |
+| | 0.50 | 29.50 / 1.44 / -18.61 | -24.27 | 35.33 / 1.57 / -18.61 | 23.02 / 1.28 / -13.23 |
+| E (31%) | 0.30 | 30.04 / 1.73 / -9.96 | -2.14 | 31.16 / 1.74 / -9.87 | 29.37 / 1.75 / -9.96 |
+| | 0.40 | 27.01 / 1.46 / -14.72 | -16.17 | 27.85 / 1.42 / -14.72 | 26.69 / 1.55 / -10.84 |
+| | 0.50 | 29.83 / 1.52 / -13.63 | -10.33 | 32.88 / 1.56 / -13.63 | 26.73 / 1.51 / -12.34 |
+
+Verdict: refuted. None of the 15 variants beats the 0.20 wheel on CAGR (best 31.22 vs 31.28), and every Sharpe is lower (1.44-1.79 vs 1.83). The best edge is A at 0.40 (-0.34). The broad calm-market filter D is the worst, at -8 to -24. The likely reason is that a higher delta sells closer to the money and gets assigned more often; this is not verified. Falling-vol detection does not rescue a higher put delta.
