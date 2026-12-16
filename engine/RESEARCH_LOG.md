@@ -4945,3 +4945,22 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16: final wheel on SNDK (`engine/experiments/wheel_sndk.py`)
+
+User asked to try our wheel on SNDK (new SanDisk, WDC spin-off, trading from 2025-02-24). Final wheel settings
+(down+intra calls, roll, 0.20 put, 7 DTE, 0.50 call, $208,623), 2025-03-03 to 2026-12-15, real Theta EOD chains.
+Earnings skip = the mega-cap window, not SNDK's own reports.
+
+| | CAGR % | Sharpe | max DD % | end $ |
+|---|---|---|---|---|
+| QQQ wheel, earnings skip | 40.12 | 2.11 | -8.46 | 382,705 |
+| QQQ wheel, no skip | 35.14 | 1.82 | -9.84 | 358,748 |
+| QQQ buy-hold | 13.84 | 0.65 | -19.90 | 262,969 |
+| SNDK wheel, earnings skip | 12.02 | 0.59 | -29.95 | 255,560 |
+| SNDK wheel, no skip | 8.60 | 0.44 | -30.74 | 241,785 |
+| SNDK buy-hold | 321.97 | 1.89 | -74.78 | 2,728,540 |
+
+Refuted. SNDK ran ~14x (adj 6.08 to a 2026 peak, then -75% into 2026-11-25): the 0.50-delta calls cap the run and the
+puts still eat the crash, so the wheel keeps 12% of a 322% move with 3.5x QQQ-wheel DD. Same story as the Mag 7 /
+single-name wheels (2026-12-14): the wheel only works on QQQ. Under 2 years, one name, one bubble: anecdote only.
