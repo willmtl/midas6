@@ -25,3 +25,7 @@ for k in range(8):
         bb, _, _ = a.run(f, "placebo", 0, 1, "2023-12-31")
     pl.append(stats((1 + bb[("all", 63)]["2024":]).cumprod())["cagr"])
 print("placebo 2024+ CAGR:", np.round(pl, 3), "real", round(stats((1 + o).cumprod())["cagr"], 3))
+for lv in (1.5, 2, 3):                                     # margin on the extra exposure at 6%/yr
+    x = lv * r - (lv - 1) * .06 / 252
+    print(f"{lv}x", {k: f"{stats((1 + x[sl]).cumprod())['cagr']:+.1%}/{stats((1 + x[sl]).cumprod())['sharpe']:.2f}/{stats((1 + x[sl]).cumprod())['max_dd']:+.0%}"
+                     for k, sl in (("2021-23", slice("2021", "2023")), ("2024+", slice("2024", None)))})

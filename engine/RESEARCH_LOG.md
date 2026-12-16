@@ -5118,3 +5118,13 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Good-tone spikes, long (9,181 events): IS-best all/63 IS +8% Sharpe 0.44, OOS 2021+ -2% Sharpe 0.01, DD -50%.
 - Bad-tone spikes, long (13,543 events): IS-best small/63 IS +15% Sharpe 0.63, OOS -1% Sharpe 0.08; all/63 OOS +11% Sharpe 0.63 = SPY (11.1%/0.71).
 - Verdict: no news-attention edge in small caps either; GDELT closed.
+
+## 2026-12-16 8-K buyback announcements (buyback_8k): refuted
+- EDGAR full-text search, 8-Ks with "new share/stock repurchase program", ticker from display name: 1,895 events 2016-10+.
+- IS-best small/63: IS 2017-2020 +15% Sharpe 0.70, OOS 2021+ +14% Sharpe 0.74 DD -35% vs SPY 11.1%/0.71: beta, no drift edge.
+
+## 2026-12-16 Investing.com first-mention lead at leverage (inv_check, gap events removed, 6%/yr margin)
+- 1.5x: 2021-23 +0.1% DD -60%; 2024+ +44.7% Sharpe 1.32 DD -35%.
+- 2x: 2021-23 -4.8% DD -72%; 2024+ +56.8% Sharpe 1.28 DD -46%.
+- 3x: 2021-23 -17.7% DD -87%; 2024+ +78.2% Sharpe 1.23 DD -62%.
+- Even 3x misses 100% and nearly wipes out in 2021-23. Refuted.
