@@ -4979,3 +4979,14 @@ plain leverage at the same max DD (frontier 0.6..1.6x). New `wheel()` hooks: `se
    only 2021/2024/2025 positive; standalone book CAGR -0.5..-3.9%. Refuted.
 Best result of the batch: none beats the final wheel; weak leads only #7 (FOMC spread at the short strike) and #9 QQQ spread,
 both crash-event dependent.
+
+## 2026-12-16 The three open leads stacked on the final wheel (`wheel_leads_combo`)
+A = held-shares bull put 0.10/0.02 x2 (A3: 3 on QQQ < -1% days), daily marks, $0.65/leg, 25% slip; B = monthly 30d put 2%
+OTM x0.5, half sold at 3x; C = net liquidity 4w up puts 1.5x else 1.0x, Cs = 1.0x / 0.7x. Edge vs constant leverage at same DD.
+- A no longer survives on the current wheel: 34.86 / 1.84 / -16.10, OOS Sharpe 1.60, edge -12.2. The Aug 2024 week
+  (2024-07-31 spread lost 3.3% of spot x2) gives a -16% DD to April 2025. IS still great (39.5 / 2.07). A3 same (-10.5). Dropped.
+- B alone 30.63 / 1.95 / -7.69, edge +5.06 (reproduces the lead). C alone CAGR up, Sharpe down (as before); Cs 29.91 / 1.85 / -8.69 +1.5.
+- Best: B + Cs 29.39 / 1.96 / -6.31, edge +8.56, IS 30.06 / 2.00, OOS 29.31 / 1.96. Plateau: OTM 0-3%, take 2-4x all
+  Sharpe 1.93-2.02, edge +6.5..+8.4; 5% OTM +4.6. By year: wins 2022 (+8.4 pts, Sharpe 2.76 vs 1.58), 2025, 2026; loses
+  calm years 2021 (-8.3), 2023 (-7.0), 2024 (-6.2). Insurance that pays in 3 of 7 years; CAGR -1.9 vs the wheel.
+  Candidate if Sharpe first; adding A to it always hurts.
