@@ -5153,3 +5153,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Rerun shorts: "underwritten public offering" (7567 events) every cell OOS 2021+ <= +4%; "pricing of public offering" OOS negative. Underwritten deals don't short like ATMs.
 - Pre-registered longs: "breakthrough therapy designation", "approved the new drug application", "awarded a contract", "definitive agreement to be acquired", "exploring strategic alternatives".
 - IS-best: "awarded a contract" small/63 (n 39): IS Sharpe 1.01, OOS -2% Sharpe -0.30. Best OOS: "breakthrough therapy" all/63: +12% Sharpe 0.50, DD -61% = biotech beta.
+
+## 2026-12-16 Intraday news timing (news_intraday.py): refuted
+- Polygon single-ticker articles 09:45-15:00 ET with insights sentiment; enter the 5-min bar open >= publish + 5 min, exit at the close, 0.1%/side, first 5 a day.
+- Signals exist only 2024+ (2987 on 603 days; insights empty before), so no in-sample period: both directions lose ~0.2%/trade = costs.
+- Follow -32.7% CAGR, fade -35.7%: by 5 min after publication the news is priced; no drift either way.
