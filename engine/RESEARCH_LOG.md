@@ -5163,3 +5163,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Investing.com first-mention long (all/63) + ATM 8-K short (small/21, 20%/yr borrow), 50/50 daily, 2024+; daily corr -0.34.
 - inv 1x +32.0% Sh 1.42 DD -23; atm 1x +15.3% Sh 0.58 DD -45 (2x +5.7%, 3x -25.8%: vol drag); 50/50 1x +27.3% Sh 1.42, 2x +47.3% DD -50, 3x +63.9% DD -68.
 - Combo adds no Sharpe; best post-hoc 3x = 78% (inv alone) with DD -62%. Both legs post-hoc, so even this is an optimistic ceiling.
+
+## 2026-12-16 8-K phrase batch 5 (pre-registered): refuted
+- Shorts: "minimum bid price requirement", "clinical hold", "complete response letter", "Wells notice"; longs: "special cash dividend", "letter of intent", "positive topline", "record revenue" (no cells returned).
+- IS-best: min bid price short all/21, IS Sharpe 1.50, OOS 2021+ +9% Sh 1.09, all/63 +17% Sh 1.17; but n = 28 events in 10 years ($3 price filter removes nearly all sub-$1 deficiency names), before borrow (reverse-split names: median ~73%). Too thin and borrow-bound.
+- Everything else OOS <= +9%: biotech shorts (clinical hold, CRL) and Wells notice positive IS, negative 2021+.
