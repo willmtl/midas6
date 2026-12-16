@@ -8581,3 +8581,47 @@ less $0.65, hold to expiry close; return on entry spot. Trades in `engine/.cache
   n 71. IV/RV > 1.3 strong IS (+2.1%) but flips OOS.
 Lead, not adopted: put-only weekly, 0.20d, on stocks in the band with put IV 0.8-1.0 or down >= 15% in 20d. Next:
 widen the universe (more high-vol chains), test as standalone with real margin, check the IV sweet spot on new names.
+## 2026-12-16 Ten options-only tests on the final QQQ wheel (`wheel_ideas10`, `wheel_vix_hedge`, `earn_jump_fly`)
+Final wheel, fixed $208,627, 2020-03..2026: 31.28 / 1.83 / -9.56 (CAGR / Sharpe / max DD), 158 puts. "Edge" = CAGR minus
+plain leverage at the same max DD (frontier 0.6..1.6x). New `wheel()` hooks: `sess_dte`, callable `croll` + `cexit`, `boundary`.
+1. Puts 5 sessions out (`sess_dte`): base puts already 5 sessions on 107/158 (29 of 131 7-day puts had 4). sess 5 28.13 / 1.63 /
+   -10.91 (edge -6.2), sess 4 23.08, sess 6 13.85. Not a bug: leaving the Friday cycle changes assignment paths (2020-22, 2026
+   lose). Refuted; keep 7 calendar days.
+2. Deep-ITM call: close call + sell shares <= 1-3 sessions before expiry: only 0-12 trades fire; time value <= 0.1-0.2% of spot
+   fires 0-1 times (edge 0.00); any-time-value variants lose (-0.25..-4.5). Refuted; let it be called away.
+3. Bid size: untestable, EOD chains have no sizes and there is no fill history. Would need the runner to log bid size + fills.
+4. Contract-count boundary (strike up to 1/2% lower for one more contract): 12-13 same-day entries get +1 lot; 29.74 / 1.75 /
+   -9.85 and 30.95 / 1.79 / -10.32, edge -2.2 / -2.1. Refuted (it is leverage, worse than plain leverage).
+5. Call premium floor (bid/spot >= expanding q25/q50 of prior calls): skips leave shares unhedged, DD -18.5 / -20.0, edge -20 / -27. Refuted.
+6. Dividend-aware American (escrowed-dividend CRR) deltas: 9 of 158 put strikes move one strike (5 down, 4 up), 0 of 21 calls.
+   Replay 27.35 / 1.67 / -9.40 (IS same, OOS 20.82): pure path sensitivity, shows the backtest's path noise is ~±3 CAGR.
+   Research-vs-IBKR delta mismatch matters on ~6% of puts; no fix needed.
+7. CPI/FOMC put spread while a weekly put is open (long at short strike or ATM, 3/5% wide, entry prior close, exit event close):
+   CPI alone edge -0.3..-2.9; FOMC at short strike +1.2 (18 events, net -$754, 3 big down days carry it); both at short strike
+   3% wide 31.42 / 1.84 / -9.22, edge +1.29 but net hedge P&L -$2,457. ATM versions lose at matched DD. Weak, small-n; not adopted.
+8. Covered-call credit buys a put spread (same expiry, long 0.20-0.40 / short 0.05-0.15, budget 0.25-1x call credit): 0-21
+   spreads, every variant loses (edge -1..-8; 0.30/0.10 cost $66k paid $2.3k). Refuted: the 50-delta call already caps the
+   recovery, the protection rarely pays in 7 days.
+9. VIX call spread vs QQQ put spread at the same $ during live-put weeks (budget 10/25% of put credit): VIX pays $0.33-0.51 per $,
+   +$2.5k max in the 10 worst weeks (wheel lost $186.6k), edge -1.1..-4.0. QQQ 0.98/0.93x strike spread pays $0.80/$, DD -8.8,
+   edge +2.0, but nearly all from April 2025 (+$41.6k); earlier weekly-wing study lost. VIX refuted; QQQ weak lead.
+   Gap fix: 30 weeks had no VIX quote (vendor bid/ask 0 all day, 2020-11..2021 + a few later days; ThetaData refetch impossible,
+   no password in .env). Filled 304 days from that day's last trade on traded strikes +- 5.3% median quoted half-spread, and
+   settle on official VRO (tv CBOE:VRO, 84/88 settlement days; VIX open fallback; VRO vs open abs diff mean 0.59, max 3.11).
+   Now 155/158 weeks: VIX pays $0.32-0.49 per $, edge -1.3..-4.5. Still refuted.
+10. Earnings implied jump (adjacent expiries) iron fly on the 6 mega caps: implied 7.1% median, realized 0.72x implied, but
+   4-leg spreads eat it: blanket -16.7%/trade on max risk (t -2.6); ratio > 1.2 -16.8%, > 1.5 -13.0%; ratio vs return corr 0.07;
+   only 2021/2024/2025 positive; standalone book CAGR -0.5..-3.9%. Refuted.
+Best result of the batch: none beats the final wheel; weak leads only #7 (FOMC spread at the short strike) and #9 QQQ spread,
+both crash-event dependent.
+
+## 2026-12-16 The three open leads stacked on the final wheel (`wheel_leads_combo`)
+A = held-shares bull put 0.10/0.02 x2 (A3: 3 on QQQ < -1% days), daily marks, $0.65/leg, 25% slip; B = monthly 30d put 2%
+OTM x0.5, half sold at 3x; C = net liquidity 4w up puts 1.5x else 1.0x, Cs = 1.0x / 0.7x. Edge vs constant leverage at same DD.
+- A no longer survives on the current wheel: 34.86 / 1.84 / -16.10, OOS Sharpe 1.60, edge -12.2. The Aug 2024 week
+  (2024-07-31 spread lost 3.3% of spot x2) gives a -16% DD to April 2025. IS still great (39.5 / 2.07). A3 same (-10.5). Dropped.
+- B alone 30.63 / 1.95 / -7.69, edge +5.06 (reproduces the lead). C alone CAGR up, Sharpe down (as before); Cs 29.91 / 1.85 / -8.69 +1.5.
+- Best: B + Cs 29.39 / 1.96 / -6.31, edge +8.56, IS 30.06 / 2.00, OOS 29.31 / 1.96. Plateau: OTM 0-3%, take 2-4x all
+  Sharpe 1.93-2.02, edge +6.5..+8.4; 5% OTM +4.6. By year: wins 2022 (+8.4 pts, Sharpe 2.76 vs 1.58), 2025, 2026; loses
+  calm years 2021 (-8.3), 2023 (-7.0), 2024 (-6.2). Insurance that pays in 3 of 7 years; CAGR -1.9 vs the wheel.
+  Candidate if Sharpe first; adding A to it always hurts.

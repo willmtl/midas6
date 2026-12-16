@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, part=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, part=None, sess_dte=None, cexit=False, boundary=0.0):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -62,7 +62,10 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     switch: (ticker, bool Series): when flat, the next put goes on that ticker on its True days (same sessions), else on tk.
     take: buy back a short of a right in take_rights at the next session once its close ask <= take x the premium (take profit).
     croll: buy back the call at the next session: "itm" close above the strike, "up" close above the sale spot and ask < premium,
-        or a bool Series; a new call follows on the call signal as usual.
+        a bool Series, or a callable (i, d, short) -> bool; a new call follows on the call signal as usual.
+    cexit: a croll buy-back also sells the shares at that next close (flat: puts resume at once).
+    sess_dte: puts target the expiry nearest this many sessions after the fill instead of `dte` calendar days.
+    boundary: a put strike up to this fraction lower is taken when it fits one more cash-secured contract.
     croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up).
     wing: (frac, bool Series): a put sold on its True days also buys the same-expiry put nearest (1 - frac) x strike, held
         to expiry and paid out at intrinsic there (a put spread; the short leg still gets assigned as usual).
@@ -71,7 +74,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis, long, cool = cap, 0, None, {}, [], 0, None, 0
-    att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={})        # P&L split; options = the rest
+    att = dict(interest=0.0, shares=0.0, days_in_shares=0, idle={}, n={})        # P&L split; options = the rest
     for i, d in enumerate(sess):
         xp = rt = False; rx = None
         rr = bt.rate.get(d, 0) + (borrow if cash < 0 else cash_spread)
@@ -119,10 +122,13 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "took"))
         if croll is not None and short and short["right"] == "C" and i + 1 < len(sess) and sess[i + 1] not in t.splits and (
                 S[d] > short["strike"] if isinstance(croll, str) and croll == "itm" else
-                S[d] > short["spot"] and getattr(quote(t, bt, d, short), "ask", np.inf) < short["bid"] if isinstance(croll, str) else croll.get(d, False)):
+                S[d] > short["spot"] and getattr(quote(t, bt, d, short), "ask", np.inf) < short["bid"] if isinstance(croll, str) else
+                croll(i, d, short) if callable(croll) else croll.get(d, False)):
             qf = quote(t, bt, sess[i + 1], short)
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled C")); rt = croll_to is not None
+                if cexit:
+                    cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if stop and sh and S[d] < basis * (1 - stop[0]) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
@@ -139,14 +145,21 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 dl = (roll_pd if roll_pd and rx is not None else pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
                 rd = (pd.Timestamp(rx) - f).days if rx is not None else None   # +roll: calendar days left on the closed put
                 same_x = roll_exp is not None and rd is not None and roll_exp[0] <= rd <= roll_exp[1]
-                row = pick(t.surface(f, right, bt.rate[f]), dl, rd if same_x else roll_dte if roll_dte and rx is not None else croll_to[1] if rt else cdte if cdte and right == "C" else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
+                row = pick(t.surface(f, right, bt.rate[f]), dl, rd if same_x else roll_dte if roll_dte and rx is not None else croll_to[1] if rt else cdte if cdte and right == "C" else
+                           (sess[min(sess.index(f) + sess_dte, len(sess) - 1)] - f).days if sess_dte and right == "P" else dte, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 if row is not None:
                     n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
+                    if n and boundary and right == "P":
+                        s = t.surface(f, "P", bt.rate[f]); L = lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev
+                        s = s[(s.expiration == row.expiration) & (s.strike >= row.strike * (1 - boundary)) & (s.ask - s.bid <= bt.cfg.costs.max_spread_pct * (s.ask + s.bid) / 2 + 0.05)]
+                        s = s[(L * cash // (s.strike * 100)) > n]
+                        if len(s):
+                            row = s.loc[s.strike.idxmax()]; n = int(L * cash // (row.strike * 100))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
                                      exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f])
-                        cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration))
+                        cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n
                         w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
                         w = w[w.expiration == row.expiration] if w is not None else []
                         if len(w):
