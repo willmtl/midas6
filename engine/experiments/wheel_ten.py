@@ -3,7 +3,7 @@ mega-cap earnings skip, $208,627, sell at the bid / buy at the ask). IS <= 2023,
   cap    live put notional cap: fixed $210,000 vs reviewed each quarter against equity (wheel(ncap=))
   hit    strike from the empirical 5-session move quantile (past 3 years; raw or scaled by 20d RV) instead of 0.20 delta
   swap   put entry replaced by a bull put spread + ATM/+4% call spread, same expiry, held to expiry (no assignment)
-  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM
+  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates
   d50    debit put spread (long at the short put's strike, short w lower) bought when the open short put reaches 0.50
          delta, closed when it falls under 0.30 or the put leaves; fills at the next close, overlay P&L
   tom    no new call in the last 3 / first 3 sessions of each month
@@ -129,7 +129,7 @@ def hedge_test():
     head('4. partial profit on the monthly crash put')
     first = set(pd.Series(sess, sess).groupby(sess.to_period('M')).first())
 
-    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5):
+    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None):
         pnl, pos, prev, sold = pd.Series(0.0, sess), None, 0.0, 0
         for d in sess:
             s = t.surface(d, 'P', bt.rate.get(d, 0))
@@ -148,7 +148,7 @@ def hedge_test():
                         pnl[d] += mark - prev; prev = mark = bid * 100 * pos['n']
                         if not pos['n']:
                             pos = None
-            if d in first and pos is None and s is not None:
+            if d in first and pos is None and s is not None and (gate is None or gate[d]):
                 c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
                 c = c.iloc[(c.strike - (1 - otm) * S[d]).abs().argmin()]
                 n = max(1, round(ratio * e0[d] / (100 * S[d])))
@@ -165,6 +165,22 @@ def hedge_test():
     for k, frac, otm in grid:
         h, sold = overlay(otm=otm, k=k, frac=frac)
         show(f'{otm:.0%} OTM 30d x0.5' + (f", sell {frac:.0%} at {k}x ({sold} times)" if k else ''), e0 + h)
+    if os.environ.get('SEL'):    # buy the put only in some months, decided at that month's first close
+        fr = lambda k, lag=7: (x := data.fred(k)).set_axis(x.index + pd.Timedelta(days=lag)).reindex(sess, method='ffill')
+        vxn = fr('VXNCLS', 1)
+        liq = fr('WALCL') - fr('RRPONTSYD') * 1000 - fr('WTREGEN')
+        q = data.bars('QQQ', start='2016-01-01').adj_close; q.index = pd.DatetimeIndex(q.index)
+        q, sma, ath = (x.reindex(sess, method='ffill') for x in (q, q.rolling(200).mean(), q.cummax()))
+        vmed = (x := data.fred('VXNCLS')).rolling(252).median().set_axis(x.index + pd.Timedelta(days=1)).reindex(sess, method='ffill')
+        gates = {'VXN below 1y median (cheap)': vxn < vmed,
+                 'QQQ below 200d SMA': q < sma,
+                 'QQQ within 3% of ATH': q >= 0.97 * ath,
+                 'net liquidity 4w down': liq < liq.shift(20)}
+        for name, g in gates.items():
+            for neg in (False, True):
+                gg = ~g if neg else g
+                h, sold = overlay(otm=0.03, k=3, frac=0.5, gate=gg)
+                show(f"3% OTM, 50% at 3x, only {'NOT ' if neg else ''}{name} ({int(gg[list(first)].sum())} mo)", e0 + h)
 
 
 def d50_test():

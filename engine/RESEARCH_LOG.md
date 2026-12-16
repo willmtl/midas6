@@ -4986,3 +4986,22 @@ Selling part of the crash put at 1.5-3x lifts Sharpe in both halves at every 5%/
 costs ~1 CAGR. Most of the DD edge comes from the near-ATM put itself (3% OTM hold +3.06); the take adds ~+0.9.
 Only 15-35 takes, mostly 2020/2022, so the DD edge rests on a few crashes. Best: 3% OTM 30d x0.5, sell 50% at 3x,
 30.25 / 1.91 / -7.97, edge +3.91. Lead, not live (needs confirmation).
+
+Selective buying (SEL=1): the 3% OTM put, 50% sold at 3x, bought only in months where a gate holds at the first close.
+The always-on version is 30.25 / 1.91 / -7.97 (IS Sharpe 1.95, OOS 1.91), edge +3.91.
+
+| buy only when | months | all | IS Sharpe | OOS Sharpe | edge |
+|---------------|--------|-----|-----------|------------|------|
+| VXN below 1y median (cheap) | 40 | 30.68 / 1.80 / -9.60 | 1.88 | 1.74 | -0.69 |
+| VXN above 1y median | 42 | 30.86 / 1.93 / -11.23 | 1.97 | 1.93 | -4.16 |
+| QQQ below 200d SMA | 17 | 31.43 / 1.93 / -9.24 | 1.99 | 1.89 | +1.24 |
+| QQQ above 200d SMA | 65 | 30.09 / 1.79 / -11.99 | 1.85 | 1.76 | -6.53 |
+| QQQ within 3% of ATH | 32 | 31.24 / 1.87 / -9.37 | 1.92 | 1.85 | +0.60 |
+| QQQ more than 3% below ATH | 50 | 30.29 / 1.85 / -11.13 | 1.93 | 1.80 | -4.54 |
+| net liquidity 4w down | 37 | 30.75 / 1.80 / -10.13 | 1.82 | 1.82 | -1.82 |
+| net liquidity 4w not down | 45 | 30.79 / 1.93 / -8.40 | 2.03 | 1.83 | +3.25 |
+
+No gate beats always-on. The Sharpe gains are +0.02 at most (1.93 vs 1.91) and come with a worse DD and lower edge.
+The liquidity gate is IS-heavy (OOS 1.83 vs 1.91). Below-200d SMA buys only 17 months and saves the cost, but loses
+the DD cut. Insurance works because nobody knows which month the crash starts; buy every month.
+FRED timed out in the container: the cache was built from curl'd CSVs (WALCL/RRPONTSYD/WTREGEN_202612.parquet).
