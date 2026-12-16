@@ -64,6 +64,62 @@ buyback book, not alpha. Buyback condition itself adds +4..+6% CAGR over the sam
 Verdict: ADR forecasts tomorrow's size, not tomorrow's direction. Wide-down bounce is 2020+ crash clustering (same as
 BB+RSI). No edge.
 
+## 2026-12-16 Ten more wheel ideas, round 2 (user list): all refuted or not testable
+Final QQQ wheel on current data: 31.28% / Sharpe 1.83 / DD -9.6%, 2020-03..2026-12, EOD ThetaData quotes.
+
+#3 Losing-put exit with cooldown (`wheel_put_stop.py`, new `pstop=(mult, wait)` in `wheel.py`): buy the put back at the
+next session's ask once QQQ closes below the strike and the ask >= mult x premium; cooldown = no new put until the old
+expiry session; "replace" = new put as usual. Refuted, far worse:
+| variant | CAGR | Sharpe | DD | IS | OOS | stops |
+|---|---|---|---|---|---|---|
+| final wheel | 31.3 | 1.83 | -9.6 | 33.2 | 29.6 | 0 |
+| 1.5x or 2x, cooldown | 11.7 | 1.09 | -17.9 | 8.9 | 16.1 | 17 |
+| 1.5x or 2x, replace | 14.9 | 1.46 | -12.6 | 13.1 | 17.3 | 17 |
+| 3x, replace | 15.0 | 1.47 | -11.0 | 13.4 | 17.1 | 12 |
+1.5x and 2x fire on the same days: a 7-day 0.20-delta put closing below its strike is already above 2x. The stop sells
+at the low and misses the assignment-then-rebound that earns the wheel's return; the cooldown adds missed premium.
+
+#2 GLD call-spread sleeve (`wheel_gld_spread.py`): GLD close at a 30-session high, buy ~35 DTE ATM call at the ask, sell
+1.05 x spot call at the bid, close after 20 sessions. Debit 1.6% of spot, P&L +0.41% of spot. While a wheel put is open:
+n 17, +27% on debit t 1.06; any day: n 37, +26% t 1.49, but IS (<=2023) -0.2% n 21 vs OOS +60%: the 2024+ gold boom.
+Sleeve at 2% of equity per trade (P&L booked at exit, so vol understated): 34.8 / 1.92 / -10.2 vs 31.3 / 1.83 / -9.6;
+zero in 2020-22 (35.4 vs 35.2). Same as GLD shares (wheel + gold mix): regime, not signal. Not adopted.
+
+#5 QQQ vs SPY implied-vol gap (`wheel_ten2_options.py volgap`): gap = (IVq - IVs) - (RVq - RVs), z vs prior 252d;
+short QQQ ATM iron fly +-5% wings, long SPY fly, vega-matched, bid/ask on 8 legs. To expiry: every day n 67 -0.45% of
+spot t -2.9; z>1 n 25 +0.04% t 0.19; z>2 n 9 +0.19% t 0.63. 10-session exit: -0.22..-0.30% t -2.4..-4.2. At mid z>1
++0.14% t 0.77: costs eat the partial convergence. Refuted.
+
+#8 Double diagonal in a quiet range (`wheel_ten2_options.py ddiag`): quiet = 20d RV < 1y median and |20d ret| < 3%;
+short 0.20-delta put+call ~8d, long 0.10-delta ~14d later, all four closed the session before the near expiry.
+Quiet: n 80 -0.07% of spot t -1.06 (mid -0.01%); same-strike condor -0.17% t -1.63; diagonal minus condor +0.06% t 1.71.
+Every day: diagonal +0.01% t 0.21 (mid +0.07% t 2.16), condor 0.00%. Quiet filter hurts; 4-leg costs eat the mid edge.
+
+#9 Overnight vs intraday split (`wheel_overnight_split.py`, 09:35 marks: cached 5m NBBO mid, else BS at prior-close IV;
+only 8 of 107 call-open sessions quoted). Per session, bp of prior close per 100-share unit:
+| state | n | shares night | shares day | option night | option day | net night (t) | net day (t) |
+|---|---|---|---|---|---|---|---|
+| call open | 107 | +23.9 | +5.9 | -1.0 | -3.9 | +22.9 (4.3) | +2.0 (0.3) |
+| put open | 628 | 0 | 0 | +4.9 | -1.8 | +4.9 (3.0) | -1.8 (-0.9) |
+| shares, no call | 684 | +12.2 | +8.5 | 0 | 0 | +12.2 (3.7) | +8.5 (2.3) |
+Calls give back 4% of the overnight QQQ move (39% on up nights; overnight theta offsets the rest), 66% intraday. The
+night gap is 2023+ (44.4 vs -9.7 bp; 2020-22 9.5 vs 16.8). Model marks dominate: no change to call timing.
+
+#6 Earnings follow-through (`wheel_ten2_flow.py earn`): no first-hour test (5 of ~165 reaction days have cached 5m bars
+or chains; earnings cached for Mag 7 + SNDK only). Fallback: persist = reaction day closed beyond its open in the gap's
+direction; ~30 DTE ATM / 5% OTM debit spread at the close ask, out at the bid. Gap >= 5%: persist n 34 r20 -6.4% t -0.35,
+fade n 43 +4.0% t 0.25; persist - fade -10.3 pts t -0.43 (3% cut -12.4 t -0.64); persist swings by year (2022 -50%,
+2024 +47%). Refuted.
+
+#1 Opening put flow, proxy (`wheel_ten2_flow.py oiflow`; Open-Close not available): 155 wheel put sales, prior-session
+put volume within +-2% of the strike (same expiry) / its 20d median, and the OI change. Top - bottom tercile: volume
+ratio credit -4.0 bp t -1.42, P&L +9.0 bp t 0.41; OI change P&L +24.8 bp t 1.15 (IV/delta residual +27.1 t 1.26, IS +28.8
+/ OOS +15.5). No richer credit, no larger loss. Refuted (proxy cannot separate customer buy-to-open).
+
+Not testable here: #4 premarket option quotes (no historical pre-09:30 quotes;
+forward capture only), #7 SOFR futures options (no futures options data), #10 forward paper contest (needs a running
+job; no challenger beats the wheel).
+
 ## 2026-12-16 Ten wheel ideas on the final QQQ wheel (8 run, 2 blocked by data)
 
 Baseline: the final wheel on current data (2020-03 to 2026-12, $1M) makes 32.63 / 1.83 / -10.78 (2020-22 37.09, 2023+ 29.45). Scripts: `engine/experiments/wheel_partial_backspread.py`, `wheel_roll_straddle_limit.py` (`strike|straddle|limit`), `wheel_earn_weight.py`, `wheel_itm_call.py`, `wheel_delta_bench.py`.
@@ -180,6 +236,58 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
 
+## 2026-12-16 — Wheel ideas batch 8 + 9 (17 add-ons): none adopted; covered strangle and bear put spread hedge = leads
+Base: final QQQ wheel 32.63 CAGR / 1.83 Sharpe / -10.78% DD. Add-on legs mid fills, $0.65/contract, overlay on base equity.
+`engine/experiments/wheel_ideas_batch8.py`, `wheel_ideas_batch9.py` (batch 9 reuses batch 8 helpers).
+
+Batch 8:
+- Weekend close Fri / reopen Mon: 132 weekends, -0.02%/strike t -0.35; 32.08/1.84; delta/RV/Friday-down filters |t| < 1.1. Refuted.
+- Credit per gamma / per 3%/5% shock loss: monotone in delta, all pick ~0.24 delta: 30.15/1.68/-17.35. Residual richness vs a
+  log fit across strikes: 23.7-23.9/1.41-1.42. Refuted.
+- Defend threatened put (calendar / close / lower put), threshold spot/K 1.01/1.00/0.99: all lose, DD worse (best 31.98/1.82/-13.86). Refuted.
+- Call backspread after selloff: -3%/5d 39 trades +9.7%/$ max loss t 1.15, wheel + 2% risk 33.95/1.87/-10.96; -5%/5d 33.32/1.85;
+  -8%/10d loses. Bull call spread worse everywhere (DD -13..-17). Weak, not adopted.
+- Trailing protective put in share phases beats fixed strike at same premium (23.6/1.65 vs 21.7/1.48) but every hedge loses to no hedge. Refuted.
+- Mega-cap earnings gap + first-hour break, debit spread: +7.8%/$ t 2.37 at mid, +0.8% at natural fills (42 events, 2023+ 3.6% mid);
+  ordinary gaps -6% natural. Mid-only, refuted.
+- Close puts at blackout start: 32.22-32.36/1.83-1.84, DD -9.9. Tie.
+- Daytime 0.20/0.10 put spread (10:00->15:55): +0.44% mid t 1.46, -2.65% natural; overnight no better. Refuted.
+- Premium floor after costs: 3-12% floors lose (15-31.6 CAGR), 20% = base. Refuted.
+- 0.5x 30d 3%/10% bear put spread hedge: hold 31.28/1.94/-9.32 (Sharpe +0.11, CAGR -1.35); reset at 70% of width 31.61/1.93/-7.75
+  (9 resets), 60/80/90% no better. Hedge = Sharpe lead (above the 3% OTM put lead 1.87); reset rule = noise.
+
+Batch 9:
+- Call spread instead of the put when 7d ATM IV < k x HAR-RV: spread - put -0.18%/notional t -2.05 (k 1.0), QQQ-down weeks
+  spread -$820k vs put -$156k; overlay 29.1-31.8. Refuted.
+- 45d 5% OTM 0.5x long put (cache has no 90d): always 28.73/1.97/-9.29; only when IV in bottom 20/33% of 252d: 30.3/1.75-1.76.
+  Low-IV timing refuted; always-on = insurance (Sharpe up, CAGR -3.9).
+- Covered strangle (0.20-delta put same expiry as each covered call in share phases): 34.48/1.90/-9.84, both halves up
+  (20-22 +2.8, 23+ +1.2); only 20 puts, all won (+0.51% of strike, worst +0.29%) so the tail is unsampled. 0.10 put 33.48/1.87.
+  Lev 1.1 plain 35.55/1.82/-11.75. Candidate, n too small.
+- Post-FOMC iron fly at 15:15 (nearest weekly, 2% wings): 53 days, same-day -0.98%/$ t -0.58, next-day -21%; implied-vs-past filter no help. Refuted.
+- VIX1D/VIX (prior close) for the 10:00 put spread, 2022-05+: carries over to QQQ (corr with |move| QQQ 0.31, SPY 0.33) but
+  quartiles flat (0.4-1.2%), OOS split 1.00% t 1.45 at mid only. Refuted.
+- Recycle puts at ask <= $0.03/0.05/0.10 a session early: 32.88/33.06/32.75, Sharpe 1.84-1.85, worst -$21.6k..-31.8k. Noise.
+- Long upside call on covered calls: +2% one week later 33.35/1.81, same expiry 32.72/1.82, +4% lower. Refuted.
+
+## 2026-12-16 — Covered strangle deep dive (engine/experiments/wheel_strangle.py)
+Batch 9 lead: a 0.20-delta 7d put next to each covered call (contracts = call contracts), overlay with mid fills, $0.65/contract, intrinsic settle.
+- Events: only 20 puts (every covered call the base sells sits in a share phase; 15 phases, 801 sessions). Strikes 2.1-5.4% OTM, worst QQQ move to expiry -3.96% (2020-09), all 20 win, +0.28..+0.78% of equity each. 20 wins is a small sample, not proof of safety.
+- Placebo: 20 random-week 0.20 puts sized the same, 500 draws. Inside share phases median Sharpe 1.85, p95 1.89, p(>= real 1.90) 0.000; any week median 1.83, p 0.002. So the call-week timing beats random weeks, but the gain over random weeks is small (+0.05 Sharpe); most of the gain is the short-put premium itself.
+- Every week of every share phase (7d put whenever none is open, contracts = shares / 100, 172 puts):
+  - 0.10 delta: 38.22 / 1.97 / -9.76, 2020-22 44.01, 2023+ 34.13, win 98%, worst -$38k (2024-07-12).
+  - 0.20 delta: 43.54 / 2.04 / -10.78, 2020-22 50.81, 2023+ 38.46, 2022 37.4, 2024 16.4, win 95%, worst -$91k (2025-11-11). Every calendar year positive.
+  - Compare plain wheel lev 1.3: 41.63 / 1.80 / -13.73.
+- Risk: put notional ~0.95x equity on top of 1x shares, so share phases carry ~2x gross downside. A next-day gap costs the put leg (BS at 1.5x IV) -10% gap 8.5% of equity, -20% gap 18.4%, on top of the shares' own loss (about -28% / -38% total). The sample starts 2020-03, so it holds no crash inside a share phase. The overlay settles losses at intrinsic and doesn't model assignment doubling the share count.
+- Same family as the stale "held-shares put" memory (that was x2 / spread on held-no-call days, DD -16). This x1 every-week version keeps DD at -10.78.
+- Verdict: candidate (best Sharpe add-on so far at unchanged DD); not adopted. Needs an in-wheel path simulation (assignment adds shares) and a margin / buying-power check before any live use.
+- Bull put spread version (same every-share-week setup, sell put + buy lower put, same 7d expiry; CAGR / Sharpe / DD; put leg loss on a next-day -10% / -20% gap at 1.5x IV, % of equity):
+  - naked 0.20 x1: 43.54 / 2.04 / -10.78; gap 8.5 / 18.4. naked x2: 55.11 / 2.16 / -14.58; gap 17.0 / 36.9.
+  - 0.20/0.10 x1: 37.67 / 1.93 / -11.32; gap 2.4 / 3.7. x2: 42.83 / 1.99 / -11.87; gap 4.8 / 7.3.
+  - 0.20/0.05 x1: 40.18 / 1.97 / -11.26; gap 3.6 / 6.1. x2: 48.01 / 2.04 / -13.x.
+  - 0.10/0.02 x1: 36.59 / 1.92 / -10.18; gap 3.8 / 7.0. x2: 40.62 / 1.97 / -11.88; gap 7.6 / 14.0.
+  - The insurance put costs ~3 CAGR and ~0.07 Sharpe and cuts the crash loss about 3x. Picked 0.20/0.05 x1 for the page: every year positive, worst week -2.27% of equity (2021).
+  - Added as the 5th tab of engine/reports/qqq_wheel.html (wheel_strangle.py page -> qqq_wheel_strangle_chart.json, chart_html.py, tabs_html.py with the 4 existing tabs unchanged). Candidate, not in live.
 ## 2026-12-16 — Ten wheel ideas batch 3 (user list), five new tests on the final QQQ wheel
 `engine/experiments/wheel_ideas_batch3.py`, output `engine/reports/wheel_ideas_batch3.txt`. Baseline final wheel 32.63 / 1.83 / -10.78
 (CAGR / Sharpe / max DD), 160 puts, 15 assigned. Already covered elsewhere, not rerun: reused 35-45d hedge (#4, `xnd_xsp.py`), real XND
@@ -235,3 +343,34 @@ EOD chains drop deep-ITM legs on release day; cpi_straddle_why.py skipped events
 
 ## 2026-12-16 High-vol put-write standalone, interim OOS (hivol_putwrite.py, CACHED_ONLY, 10 of 200 new names)
 Frozen rule from hivol_strangle (39 names): 7 DTE 0.20-delta put, Friday close, RV20 60-80%, put IV 0.8-1.0 or ret20 <= -15%, bid less $0.65, held to expiry. Point-in-time screen 1,311 names; new names = top by screened weeks (RUN MRNA CRSP AG MP NTLA TWST COIN ENPH XPEV W so far). Per trade on spot [IS <=2023 | OOS 2024+]: old RULE 0.48% t 1.95 | 1.20% t 15.5; new RULE 0.17% t 0.65 | 0.22% t 0.90; new not-rule -0.20% | 0.21%: the rule picks nothing on new names OOS (0.22 vs 0.21). New iv 0.6-0.8 OOS 0.34% t 2.2 but -0.23% IS. Worst new trades COIN -13%, XPEV -12%, 1st pct -9.3%. Book on 10 new names (0.6 names/week avg): Sharpe 0.25-0.44, too thin to judge. Interim verdict: lead does not replicate; the 2.42 Sharpe came from the 39 names it was fit on. Full fetch (~18 h) still running; rerun CACHED_ONLY=1 when done.
+### 2026-12-16: wheel batch 7 (`engine/experiments/wheel_ideas_batch7.py`), base 32.63 / 1.83 / -10.78
+User list of 10. Already tested, not re-run: put-spread collar (call-funded put spread -1..-8), CPI/FOMC hedge and close/reopen (macro skips lose, event spread net P&L < 0), IV-rich butterfly (smile mispricing dies at bid/ask), SPY vs QQQ hedge (XSP 0.43-0.50 per $ vs QQQ 0.75-0.82). Untestable: MNQ overnight puts and VIX put spreads (no MNQ/VIX chains cached, ThetaData down), order clips (no quote sizes or fill log).
+- 3 split calls (rest at 0.50): 25/50/75% of lots at 0.25 delta 23.40/25.71/28.82, Sharpe 1.57-1.65; at 0.10 19-24; uncovered 12.9-18.1 (Sharpe 1.16-1.42); all at 0.25 30.03/1.54/-14.13. 12-23 partial call-aways. Every split loses: kept shares miss the next put cycle. Refuted.
+- 4 put delta at the next open (today's spot/IV, T minus the overnight gap): every day 29.24/1.58/-21.63; weekend/holiday only 30.94/1.74/-12.88. Strikes move +0.12..+0.21% of spot closer to the money. Refuted.
+- 7 wing on a share of the put lots, leverage matched on the loss at a -10%/-20% gap below the strike: -3% wing on 25% x1.27 39.87/1.81/-13.16 vs plain x1.25 40.08/1.81/-13.26; on 50% x1.54 46.81/1.79/-16.11 vs plain x1.5 47.84/1.79/-16.08; more hedged lots and leverage lower Sharpe (1.68-1.76). -5% wing the same. Equal to plain leverage at best. Refuted. All lots share one strike, so hedged and unhedged lots get assigned together.
+Verdict: nothing adopted.
+## 2026-12-16 — Wheel ideas batch 8
+`engine/experiments/wheel_ideas_batch8b.py` (`match bw early flex fomc biddelta jade cal3`). Base 32.63 / 1.83 / -10.78.
+1. Delta-steady roll (new put $delta = closed put's): closed put averages 18.3% of cash at the roll vs 20.3% for the
+   reset 0.20 put, so the reset adds ~7% exposure (median 107%). Matching: 27.86 / 1.56 / -13.98, same at caps
+   0.30-0.50. Refuted, keep reset to 0.20.
+2. Buy-write vs short put (same strike/expiry, carry, dividends, early call exercise): 160 sales, ex-div inside 17,
+   call exercised early 5. Mid: -0.10 bp of strike/trade (t -0.10). Natural (bids, stock at ask + $0.005/sh): -6.19 bp
+   (t -5.70), -1.46%/yr. Parity holds; buy-write only costs spread. Refuted.
+3. Deep-ITM early-assignment flag (time value <= K·r·days + slack·S): slack 0 no flags; 0.1%/0.2% 4-6 puts, all 2
+   sessions left, all ended ITM. Forced assignment 31.33 / 1.79; buy back 22.2-22.5 / 1.57-1.58. Hold, don't buy back.
+   No broker assignment records in repo to check against.
+4. FLEX European vs listed American: early-exercise premium at sale $0.46/contract (p90 $1.06) vs half spread $2.37,
+   0.28% of premium; flagged deep-ITM days $2.89 (max $7.02). FLEX wider spreads eat it. Refuted.
+5. 1DTE vs 0DTE last-hour condor: untestable, cached QQQ 0DTE 58 days, 1DTE 75, no day with both; ThetaData down.
+6. FOMC press-conference reversal (13:55-14:25 move, 14:25-15:00 reversal >= 50%, 15:00 vertical, out 15:55):
+   n 22, mid +2.9% (t 0.60), natural -2.6%; no-reversal days n 31 natural -6.6%; placebo non-FOMC n 98 natural -5.3%.
+   Refuted (only ~30-DTE quotes cached on FOMC days).
+7. Bid-IV delta vs mid-IV delta for the 0.20 put: strike differs 10% of sales, bid pick 0.31% further OTM; held to
+   expiry -0.71 bp/trade (t -1.45). Keep mid delta.
+8. Jade lizard only when total credit >= call spread width, 9 cells (call delta 0.15/0.20/0.30 x width $1/2/3): best
+   0.30/$2 33.00 / 1.88 / -10.24 (86 of 158 qualify; 20-22 38.83, 23+ 28.90 vs 29.45); others 1.82-1.86. Best of 9,
+   gain all in 20-22: not adopted.
+9. Three-expiry put calendar (+7d +21d -2x14d) when 14d IV rich: gap z>1 n 47 mid +4.24 bp (t 1.51), natural
+   -12.81 bp (t -3.42); all natural t -12.7. Overlays 1.83-1.85. Refuted.
+10. XND put hedge vs QQQ wing: not re-run, see 2026-12-16 XND/XSP hedges (XND 0.43-0.50 per $ vs QQQ 0.75-0.82).
