@@ -20,7 +20,7 @@ EOD mid (intrinsic at expiry).
               > band (shares $0.01/sh all-in) vs untouched.
  10 replay    for 1-3: snapshot the base state (cash, shares, open option) before each put decision, run base and new
               rule 40 sessions from it, compare end equity per cycle (all and non-overlapping).
-  deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch16 [trail tieup disagree upcall auction fund oil callearn gamma]"""
+  deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch16b [trail tieup disagree upcall auction fund oil callearn gamma]"""
 import dataclasses
 import sys
 from collections import defaultdict
