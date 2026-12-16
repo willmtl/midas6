@@ -398,3 +398,9 @@ Verdict: nothing adopted.
 9. Three-expiry put calendar (+7d +21d -2x14d) when 14d IV rich: gap z>1 n 47 mid +4.24 bp (t 1.51), natural
    -12.81 bp (t -3.42); all natural t -12.7. Overlays 1.83-1.85. Refuted.
 10. XND put hedge vs QQQ wing: not re-run, see 2026-12-16 XND/XSP hedges (XND 0.43-0.50 per $ vs QQQ 0.75-0.82).
+
+- 2026-12-16 QQQ wheel page: added the naked covered strangle as the 9th tab of engine/reports/qqq_wheel.html.
+  The rule: sell a 0.20-delta 7d put every week the wheel holds shares, 1 put per 100 shares.
+  Result: 43.54 / 2.04 / -10.78 over 172 puts; the 0.20/0.05 spread is 40.18 / 1.97 and the wheel alone 32.63 / 1.83.
+  The tab is built by `wheel_strangle.py nakedpage` into qqq_wheel_naked_chart.json, rendered with chart_html.py, and injected as iframe f8.
+  Candidate, not in live: a -20% gap costs about 38% of equity.
