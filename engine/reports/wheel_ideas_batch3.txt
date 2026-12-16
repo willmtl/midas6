@@ -1,0 +1,31 @@
+baseline (final wheel)                   CAGR  32.63 Sharpe  1.83 DD -10.78 20-22  37.09 23+  29.45 puts 160 assigned 15 (9.4%) prot 0 closed 0
+el 0.1-0.3 raw                           CAGR  28.03 Sharpe  1.51 DD -20.24 20-22  28.90 23+  27.16 dCAGR  -4.60 puts 146 assigned 18 (12.3%) prot 0 closed 0
+el 0.1-0.3 vol-scaled                    CAGR  27.36 Sharpe  1.50 DD -13.95 20-22  29.91 23+  25.31 dCAGR  -5.27 puts 144 assigned 19 (13.2%) prot 0 closed 0
+el 0.15-0.25 raw                         CAGR  30.25 Sharpe  1.69 DD -16.89 20-22  32.99 23+  28.28 dCAGR  -2.37 puts 149 assigned 17 (11.4%) prot 0 closed 0
+el 0.15-0.25 vol-scaled                  CAGR  30.21 Sharpe  1.69 DD -17.13 20-22  32.20 23+  28.76 dCAGR  -2.41 puts 150 assigned 17 (11.3%) prot 0 closed 0
+prot d>=0.35 spread 2% below             CAGR  31.36 Sharpe  1.82 DD  -9.29 20-22  35.07 23+  28.71 dCAGR  -1.27 puts 160 assigned 15 (9.4%) prot 28 closed 0
+prot d>=0.35 spread 4% below             CAGR  31.57 Sharpe  1.81 DD -10.91 20-22  35.23 23+  28.95 dCAGR  -1.06 puts 160 assigned 15 (9.4%) prot 28 closed 0
+prot d>=0.35 buy back outright           CAGR  11.45 Sharpe  1.36 DD  -9.55 20-22   4.54 23+  16.58 dCAGR -21.18 puts 295 assigned 5 (1.7%) prot 0 closed 47
+prot d>=0.45 spread 2% below             CAGR  31.22 Sharpe  1.79 DD -12.81 20-22  34.06 23+  29.17 dCAGR  -1.41 puts 160 assigned 15 (9.4%) prot 19 closed 0
+prot d>=0.45 spread 4% below             CAGR  31.35 Sharpe  1.78 DD -13.09 20-22  34.42 23+  29.14 dCAGR  -1.28 puts 160 assigned 15 (9.4%) prot 19 closed 0
+prot d>=0.45 buy back outright           CAGR  15.12 Sharpe  1.48 DD -15.59 20-22  11.69 23+  17.45 dCAGR -17.50 puts 240 assigned 10 (4.2%) prot 0 closed 22
+always-on wing 2% below                  CAGR  29.05 Sharpe  1.79 DD -11.15 20-22  31.10 23+  27.55 dCAGR  -3.58 puts 160 assigned 15 (9.4%) prot 0 closed 0
+always-on wing 4% below                  CAGR  30.30 Sharpe  1.80 DD -12.24 20-22  32.52 23+  28.68 dCAGR  -2.33 puts 160 assigned 15 (9.4%) prot 0 closed 0
+call spread, long 0.1 call               CAGR  32.59 Sharpe  1.83 DD -10.13 20-22  37.18 23+  29.33 dCAGR  -0.04 puts 160 assigned 15 (9.4%) prot 0 closed 0
+call spread, long 0.15 call              CAGR  32.80 Sharpe  1.84 DD -10.01 20-22  37.22 23+  29.66 dCAGR  +0.17 puts 160 assigned 15 (9.4%) prot 0 closed 0
+call spread, long 0.25 call              CAGR  33.01 Sharpe  1.84 DD -10.06 20-22  37.29 23+  29.97 dCAGR  +0.39 puts 160 assigned 15 (9.4%) prot 0 closed 0
+civ N20: signal days 162, blocked 36; 5d QQQ fwd blocked -0.56% vs kept +0.57%
+civ calls only if IV > 20d median        CAGR  32.56 Sharpe  1.83 DD -10.92 20-22  36.98 23+  29.41 dCAGR  -0.07 puts 160 assigned 15 (9.4%) prot 0 closed 0
+civ N60: signal days 162, blocked 28; 5d QQQ fwd blocked -0.80% vs kept +0.55%
+civ calls only if IV > 60d median        CAGR  32.43 Sharpe  1.83 DD -10.84 20-22  36.71 23+  29.38 dCAGR  -0.20 puts 160 assigned 15 (9.4%) prot 0 closed 0
+
+Event calendar, QQQ, n 104 (2020-03-11..2026-12-09), P&L % of spot per straddle pair
+  all                            n 104 cal_x -0.042 (t -1.05) cal_m +0.130 (t +3.93) short_x +0.039 (t +0.55) short_m +0.116 (t +1.70)
+  rich (7d/21d > prior median)   n  56 cal_x -0.014 (t -0.24) cal_m +0.176 (t +3.53) short_x +0.095 (t +0.85) short_m +0.182 (t +1.71)
+  not rich                       n  47 cal_x -0.056 (t -1.07) cal_m +0.087 (t +2.14) short_x -0.001 (t -0.02) short_m +0.058 (t +0.72)
+  rich FOMC                      n  36 cal_x -0.122 (t -1.64) cal_m +0.107 (t +1.78) short_x -0.092 (t -0.66) short_m +0.013 (t +0.09)
+  rich CPI                       n  20 cal_x +0.180 (t +2.18) cal_m +0.301 (t +3.60) short_x +0.430 (t +2.69) short_m +0.486 (t +3.04)
+  rich CPI <=2022                n  11 cal_x +0.139 (t +1.37) cal_m +0.289 (t +2.82) short_x +0.362 (t +1.77) short_m +0.432 (t +2.12)
+  rich CPI 2023+                 n   9 cal_x +0.230 (t +1.64) cal_m +0.316 (t +2.18) short_x +0.514 (t +1.95) short_m +0.553 (t +2.08)
+  rich <=2022                    n  26 cal_x -0.024 (t -0.34) cal_m +0.147 (t +2.08) short_x +0.098 (t +0.61) short_m +0.177 (t +1.12)
+  rich 2023+                     n  30 cal_x -0.006 (t -0.06) cal_m +0.202 (t +2.83) short_x +0.092 (t +0.58) short_m +0.186 (t +1.28)
