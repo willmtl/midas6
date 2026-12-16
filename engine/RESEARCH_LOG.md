@@ -6513,3 +6513,16 @@ Verdict on the two guesses from the narrower-wing entry:
 - The 0.02 wing never ended in the money at expiry, in either mask. It acts only as a margin cap and a mark-to-market buffer. This is consistent with the 0.05 wing just costing more premium.
 - The spread losses do pile into the wheel's own drawdowns. In seed 5 they add -7.4% on top of the wheel's -9.6% during the 2024-07 to 2025-04 fall. Most of that comes from one spread at -6.6%. So the bad-draw tail is mostly one bad spread in a falling market: the drawdown depends on whether a spread is open in that crash week.
 - This partly contradicts the earlier reading that the bad draws are "not single-spread blowups". Why the 0.05 wing barely helped that draw was not checked.
+
+## 2026-12-16: held-shares bull put, skipped while the wheel is in drawdown
+
+Script: `engine/experiments/wheel_held_spread_ddgate.py`. The bull put 0.10/0.02 x2 (fee 0.65, slip 0.25) is not sold while the plain wheel's equity is more than 3% or 5% under its running peak at that close. The tail study showed the bad draw's loss came from spreads inside the wheel's own drawdown. Runs on all held days and the bad masks (seeds 5, 6, 8). Plain wheel: 31.29 / 1.83 / -9.56. Ungated reference: all 36.61 / 1.93 / -8.89, edge +7.55; seeds 5/6/8 DD -16.38 / -14.79 / -14.76.
+
+| mask | skip DD > 3% | skip DD > 5% |
+|---|---|---|
+| all held | 35.83 / 1.92 / -8.88, edge +6.79 (IS +7.12, OOS +5.60) | 36.19 / 1.93 / -8.88, edge +7.15 (IS +8.54, OOS +6.09) |
+| seed 5 | 36.48 / 1.95 / -8.78, edge +7.79 | 36.52 / 1.92 / -10.88, edge +2.23 |
+| seed 6 | 34.32 / 1.81 / -14.55, edge -8.25 | 34.80 / 1.82 / -14.55, edge -7.77 |
+| seed 8 | 33.88 / 1.76 / -14.55, edge -8.69 | 35.37 / 1.82 / -14.55, edge -7.20 |
+
+Verdict: the gate fixes only the draw it was built from (seed 5, the 2024-07 to 2025-04 fall). Seeds 6 and 8 still reach -14.55 with negative IS edge, so their tail sits in a different episode, which the gate does not catch. That episode was not identified here. On all held days the gate costs 0.4 to 0.8 CAGR for no drawdown change. Not adopted. The gate is fitted to one observed episode, so the seed 5 improvement is not evidence.
