@@ -5188,3 +5188,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Shorts on "blockchain", "bitcoin treasury", "artificial intelligence", "strategic partnership", "memorandum of understanding", "non-binding".
 - IS-best: blockchain small/63 (n 228) IS Sh 0.29, OOS 2021+ +14% Sh 0.59 DD -33%. Best OOS: blockchain all/21 +25% Sh 0.86, but IS Sh -0.22; before borrow (hype names are hard to borrow).
 - Others IS Sh <= 0.18, OOS <= 0. Hype PRs don't short reliably on 8-K date.
+
+## 2026-12-16 Management-change 8-K phrases (pre-registered): refuted
+- Shorts: "resigned as Chief Executive Officer" / "...Financial Officer"; long: "appointed as Chief Executive Officer" (n 30205, boilerplate-heavy). "terminated for cause", "disagreement with the Company", "cooperation agreement" returned nothing.
+- IS-best: CEO appointed long small/63 IS Sh 0.55, OOS 2021+ -8% Sh -0.11 DD -64%.
+- Best OOS: CEO/CFO resignation shorts small/5 +11% Sh 0.57, IS -0.3..-0.35 Sh, DD -91..-97%: unusable.
