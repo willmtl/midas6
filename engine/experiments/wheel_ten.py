@@ -150,6 +150,45 @@ def t_spread():
                         f" | n {len(p)} credit {p.cf.mean():+.3f} net {(p.cf + p.pnl).mean():+.3f} expiry liability {(p.pnl < 0).sum()} losers {(p.cf + p.pnl < 0).sum()} worst day {worst:+.2f}%")
 
 
+def t_spread2():
+    """#2 explored: same put spread on the call-sale days (21) vs every call-signal day (held or not), signal days while
+    not holding, and every day (unconditional); back to back, ~dte-day expiry. Per-trade net % of spot and overlay edge."""
+    fr = frontier()
+    held = pd.Series(False, sess)
+    for l in LOG:
+        if l[1] == 'assigned':
+            held[l[0]:] = True
+        elif l[1] == 'called away':
+            held[pd.Timestamp(l[0]) + pd.Timedelta(days=1):] = False
+    sig = CALLS.reindex(sess).fillna(False)
+    sale = {f: pd.Timestamp(exp) for f, _, _, _, exp in [l for l in LOG if l[1] == 'sold C']}
+    sets = {"call sales": pd.Series(sess.isin(list(sale)), sess), "signal days": sig, "signal, not held": sig & ~held,
+            "every day": pd.Series(True, sess)}
+    for dte in (7, 14):
+        for hi, lo in ((0.03, 0.06), (0.05, 0.08)):
+            for nm, m in sets.items():
+                ent, busy = [], sess[0] - pd.Timedelta(days=1)
+                for d in sess[m.values]:
+                    if d <= busy:
+                        continue
+                    s = t.surface(d, 'P', bt.rate.get(d, 0))
+                    if s is None or s.empty:
+                        continue
+                    exp = sale[d] if nm == "call sales" and dte == 7 else s.expiration.iloc[(s.dte - dte).abs().argmin()]
+                    a, b = near(d, 'P', exp, S[d] * (1 - hi)), near(d, 'P', exp, S[d] * (1 - lo))
+                    if a is not None and b is not None and b < a and exp_session(exp) > d:
+                        ent.append((d, exp, [('P', a, -1), ('P', b, 1)], E[d] / S[d])); busy = exp_session(exp)
+                r, per = leg_book(ent)
+                p = pd.DataFrame(per, columns=['d', 'cf', 'pnl']).set_index('d')
+                net = (p.cf + p.pnl) / S.reindex(p.index) * 100
+                yr = net.groupby(net.index.year).agg(['count', 'sum']).round(2)
+                print(f" {dte:2d}d {hi:.0%}/{lo:.0%} {nm:17s} n {len(net):3d} net/trade {net.mean():+.3f}% t {net.mean() / net.std() * len(net) ** .5:+.2f} "
+                      f"win {np.mean(net > 0) * 100:.0f}% worst {net.min():+.2f}% drop-best mean {net.drop(net.idxmax()).mean():+.3f}% | IS {net[IS].mean():+.3f} OOS {net[OOS].mean():+.3f}")
+                print("     by year n/sum%:", {y: (int(c), s_) for y, (c, s_) in yr.iterrows()})
+                for k in (1, 2):
+                    vs_frontier(f"   x{k}", with_overlay(r * k), fr)
+
+
 def t_fly():
     fr = frontier(); vs_frontier("wheel", E, fr)
     ent = []

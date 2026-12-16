@@ -4972,3 +4972,12 @@ puts, 21 calls, 63 rolls. Overlays are compared at the same max DD on the 1.0..2
 10. `replay` each of 242 orders missed (signal off that day and the day before): median -0.01..-0.15 pts, 27 orders
    move CAGR > 1 pt. Worst: 2020-03-13 put -6.97, 2026-03-20 put -4.03, 2025-04-01 put -3.41, 2022-09 rolls -2.5.
    Fragility sits in crash re-entry puts; never skip those fills.
+
+## 2026-12-16 Call-day put spread (#2) explored, refuted
+`wheel_ten spread2`. The call days are QQQ < EMA50, Sortino < 0, down day, shares held. Per-trade net % of spot (t):
+- 7d 3%/6% on call sales: n 19, +0.268% (t 5.28), 95% win, IS +0.27 / OOS +0.27; x2 edge +1.90.
+- Same trigger without the held condition: all signal days n 58, -0.024% (t -0.20); signal days while not held n 41,
+  -0.177% (t -1.09; 2022 -5.8%); every day n 291, +0.013%. Every one of these loses at matched DD (edge -1.6..-31.5).
+- 5%/8% 7d: call sales t 6.7 but edge only +1.23; 14d: call sales t 1.66 (3%/6%) / 0.62 (5%/8%), edge -2.5..-9.5.
+The edge lives only in the ~17-19 held signal days; the signal itself has none and the held-days spread is already dead
+(wheel-leads-combo). A subgroup cut on 19 trades that doesn't hold up at 14d: refuted.
