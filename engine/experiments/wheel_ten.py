@@ -126,45 +126,47 @@ def swap_test():
         show(f"put spread {wing:.0%} wide + call spread 0/{cs:.0%}" if wing else f"naked put, cash settled + call spread 0/{cs:.0%}", sim(wing, cs))
 
 
+
+first = set(pd.Series(sess, sess).groupby(sess.to_period('M')).first())
+
+def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None, buy=1.0, hc=0.0, log=None):
+    # buy: fill at bid + buy x spread (1 = ask, 0.5 = mid); hc: haircut on every bid we sell or mark at
+    pnl, pos, prev, sold = pd.Series(0.0, sess), None, 0.0, 0
+    for d in sess:
+        s = t.surface(d, 'P', bt.rate.get(d, 0))
+        mark = 0.0
+        if pos is not None:
+            if d >= pos['exp']:
+                pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; prev = 0.0
+                log is not None and log.append((d, 'expired', pos, max(pos['k'] - S[d], 0))); pos = None
+            else:
+                m = s[(s.strike == pos['k']) & (s.expiration == pos['exp'])] if s is not None else []
+                bid = m.iloc[0].bid * (1 - hc) if len(m) else None
+                mark = bid * 100 * pos['n'] if bid is not None else prev
+                if d in first:
+                    log is not None and log.append((d, 'closed', pos, bid))
+                    pnl[d] += mark - prev; pos = None; prev = mark = 0.0
+                elif k and bid is not None and not pos['took'] and bid >= k * pos['cost']:   # take frac at the bid
+                    cut = max(1, round(frac * pos['n'])); pos['n'] -= cut; pos['took'] = True; sold += 1
+                    log is not None and log.append((d, f'sold {cut} at {bid / pos["cost"]:.1f}x', dict(pos, n=cut), bid))
+                    pnl[d] += mark - prev; prev = mark = bid * 100 * pos['n']
+                    if not pos['n']:
+                        pos = None
+        if d in first and pos is None and s is not None and (gate is None or gate[d]):
+            c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
+            c = c.iloc[(c.strike - (1 - otm) * S[d]).abs().argmin()]
+            n = max(1, round(ratio * e0[d] / (100 * S[d])))
+            px = c.bid + buy * (c.ask - c.bid)
+            pos = dict(k=c.strike, exp=c.expiration, n=n, cost=px, took=False); pnl[d] -= px * 100 * n
+            mark = c.bid * (1 - hc) * 100 * n
+            log is not None and log.append((d, 'bought put', pos, px))
+        if pos is not None:
+            pnl[d] += mark - prev; prev = mark
+    return pnl.cumsum(), sold
+
+
 def hedge_test():
     head('4. partial profit on the monthly crash put')
-    first = set(pd.Series(sess, sess).groupby(sess.to_period('M')).first())
-
-    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None, buy=1.0, hc=0.0, log=None):
-        # buy: fill at bid + buy x spread (1 = ask, 0.5 = mid); hc: haircut on every bid we sell or mark at
-        pnl, pos, prev, sold = pd.Series(0.0, sess), None, 0.0, 0
-        for d in sess:
-            s = t.surface(d, 'P', bt.rate.get(d, 0))
-            mark = 0.0
-            if pos is not None:
-                if d >= pos['exp']:
-                    pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; prev = 0.0
-                    log is not None and log.append((d, 'expired', pos, max(pos['k'] - S[d], 0))); pos = None
-                else:
-                    m = s[(s.strike == pos['k']) & (s.expiration == pos['exp'])] if s is not None else []
-                    bid = m.iloc[0].bid * (1 - hc) if len(m) else None
-                    mark = bid * 100 * pos['n'] if bid is not None else prev
-                    if d in first:
-                        log is not None and log.append((d, 'closed', pos, bid))
-                        pnl[d] += mark - prev; pos = None; prev = mark = 0.0
-                    elif k and bid is not None and not pos['took'] and bid >= k * pos['cost']:   # take frac at the bid
-                        cut = max(1, round(frac * pos['n'])); pos['n'] -= cut; pos['took'] = True; sold += 1
-                        log is not None and log.append((d, f'sold {cut} at {bid / pos["cost"]:.1f}x', dict(pos, n=cut), bid))
-                        pnl[d] += mark - prev; prev = mark = bid * 100 * pos['n']
-                        if not pos['n']:
-                            pos = None
-            if d in first and pos is None and s is not None and (gate is None or gate[d]):
-                c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
-                c = c.iloc[(c.strike - (1 - otm) * S[d]).abs().argmin()]
-                n = max(1, round(ratio * e0[d] / (100 * S[d])))
-                px = c.bid + buy * (c.ask - c.bid)
-                pos = dict(k=c.strike, exp=c.expiration, n=n, cost=px, took=False); pnl[d] -= px * 100 * n
-                mark = c.bid * (1 - hc) * 100 * n
-                log is not None and log.append((d, 'bought put', pos, px))
-            if pos is not None:
-                pnl[d] += mark - prev; prev = mark
-        return pnl.cumsum(), sold
-
     grid = ((None, 0, 0.05), (2, 0.5, 0.05), (3, 0.5, 0.05), (2, 1.0, 0.05))
     if os.environ.get('GRID'):   # robustness of the 3x lead: neighbouring k / frac / OTM
         grid = ((1.5, 0.5, 0.05), (2.5, 0.5, 0.05), (4, 0.5, 0.05), (5, 0.5, 0.05), (3, 0.33, 0.05), (3, 0.67, 0.05),
