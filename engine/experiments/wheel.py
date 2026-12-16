@@ -39,7 +39,7 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -64,7 +64,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     croll_to: (delta, dte): after a croll buy-back, sell that call at once whatever the signal (roll out / up).
     wing: (frac, bool Series): a put sold on its True days also buys the same-expiry put nearest (1 - frac) x strike, held
         to expiry and paid out at intrinsic there (a put spread; the short leg still gets assigned as usual).
-    ncap: cap on a new put's strike notional (live --max): dollars, or "q" = equity at each quarter's first session."""
+    ncap: cap on a new put's strike notional (live --max): dollars, or "q" = equity at each quarter's first session.
+    part: (frac, lag): a put in the money at the close lag sessions before its expiry buys back round(frac x n) contracts
+        at that close's ask; the rest settles as usual (partial assignment)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis, long, cool = cap, 0, None, {}, [], 0, None, 0
@@ -85,6 +87,12 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                     o["strike"] /= r; o["n"] *= r
         if long and d >= long["exp_s"]:
             cash += max(long["strike"] - S[d], 0) * 100 * long["n"]; long = None
+        if part and short and short["right"] == "P" and S[d] < short["strike"] and i + part[1] < len(sess) and sess[i + part[1]] == short["exp_s"]:
+            q, nb = quote(t, bt, d, short), round(part[0] * short["n"])
+            if q is not None and nb:
+                cash -= q.ask * 100 * nb; short["n"] -= nb; log.append((d, "part", nb))
+                if not short["n"]:
+                    short = None
         if short and d >= short["exp_s"]:                          # expiry: settle on this close
             k, n = short["strike"], short["n"]
             xp = exp_same                                           # expired in profit: the next one fills at this close
