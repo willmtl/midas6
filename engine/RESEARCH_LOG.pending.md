@@ -83,3 +83,17 @@ Fixes (same day), tests 3, 5, 9:
 - 3. Point-in-time weights from QQQ's 29 quarterly N-PORT/N-CSR filings on SEC EDGAR (2019-09 to 2026-09), price-drifted between filings. Market-cap variant uses monthly Polygon share counts (split-adjusted, FB before 2022-06-09). Membership from the filings (only PLTR joined, counted from 2024-12-23). Bug fixed: old filings name "Apple, Inc."/"Intuit, Inc.". Real weights: 6 names >= 0.05/0.08 give 34.01-34.17 / 1.80, 21 names >= 0.10 gives 34.24 / 1.82 / -10.82; >= 0.15 drops to ~31.5 / 1.69-1.71 / -14..-15. Yearly walk-forward (best Sharpe on prior data) 2021+: real weights 22.14 / 1.46 (-4.14%/yr vs base, t -1.14), market cap 23.19 / 1.55 (-3.35%/yr, t -0.97); 2021-22 picks "any of 21 names" (78% blocked). Refuted.
 - 5. Walk-forward, longs marked at bid. Short at intrinsic: IS best still protective 3% hivol 32.22 / 1.87, OOS 2021+ -0.83%/yr vs no hedge (t -0.92), picks no hedge 5 of 6 years. Short at ask: IS 32.36 / 1.93, OOS -1.98%/yr (t -1.44). The IS Sharpe is hindsight. Refuted.
 - 9. Benchmark with 1 bp per dollar traded (no QQQ bid/ask in the bars; real half-spread ~0.3 bp): daily rebalance 33.79 / 1.91, wheel -0.84%/yr (t -0.44); rebalance only past 5% drift 33.73 / 1.91, wheel -0.80%/yr (t -0.41). Turnover ~16x/yr, costs ~0.2%/yr. Both halves negative. The wheel's options add nothing beyond the exposure.
+
+## 2026-12-16 Ten wheel add-ons, batch 5 (wheel_b4_order_assign / wheel_b4_repair_bps / wheel_b4_condor_gap / wheel_b4_rs_corr)
+Baseline final wheel 32.63 / Sharpe 1.83 / DD -10.8. Path noise ~±3 CAGR. None adopted.
+1. Stale put order cancel + re-pick (151 sales, 5-min chains 15:40-16:00): resting mid+0.25-0.5 spread fills 58%, premium 0.412-0.419% of strike vs 0.4465% at 15:40 mid; re-pick at ±0.03/0.05/0.08 delta fires 2-5% of sales. Walking to the bid costs only 0.004 pts. No edge.
+2. Partial assignment (buy back ITM puts at the close before expiry; no expiry-day quotes): 1/3 edge -5.7, 1/2 -8.6, all -14.0. Full assignment beats buyback +4.4% after 20d (t 2.0), both halves. 15 events. No edge.
+3. 1x2 call repair after underwater assignment: best 7d halfway strike edge +0.31 (+1.65 / -0.70), Sharpe 1.78, DD -13.4; 30d -12..-17. Refuted (inside noise, worse Sharpe/DD).
+4. Bear put spread instead of covered call: edge -11.5..-12.6, Sharpe ~1.0, DD -25..-30. Shares never called away, wheel stops selling puts. Refuted.
+5. Covered calls before ex-div: 2 of 28 ex-dates had an open call, neither ITM. Not applicable to 7d calls.
+6. Flat + bearish (call) signal, 27 trades: short put +0.07%, bull put +0.11%, condor +0.26% (t 1.28); call side 2020-22 only (+0.23% t 2.5, 2023+ 0.00); ~+0.6%/yr. Refuted, same as jade lizard.
+7. Long iron condor after quiet week (~7d, 0.30/0.10): quintile +4.1% (t 0.5, flips by era: -25.5 / +16.8), decile -26% (t -2.4). Refuted.
+8. Failed CPI gap fade debit spread (10:30 entry modelled from prior-close IV): CPI n 7 -6.0%; ordinary days +11.3% (t 0.85, flips by era); post-10:30 QQQ -0.07%. Refuted.
+9. QQQ call spread + IWM put spread when QQQ leads (20/60/120d, real chains, delta-matched): pair -1.1/-3.9/+1.4% per trade, |t|<0.5; overlay edge -0.85..+0.32 at 1% equity. Refuted.
+10. Put size 0.5x/0.75x on COR1M/COR3M 5d jumps (S&P only, no Nasdaq version): vs uniform smaller size -0.5..-6.4 CAGR at matched DD, -0.9..-3.2 at matched exposure. Refuted.
+wheel.py gains part=(frac, lag) option (default None, unchanged).
