@@ -49,3 +49,17 @@ Shrink threshold dose-response: 0% / -1% / -2% / -4% Sharpe 0.85 / 0.93 / 1.11 /
 But excess return vs SPY only +0.3..+1.9%/yr (t 0.1-0.5): the Sharpe gain is lower drawdown (2022: -1..-4% vs SPY -8%),
 not more return; 2023-25 lag SPY in most years. 23 quarters, Sharpe SE ~0.4. Lead only: a defensive large-cap
 buyback book, not alpha. Buyback condition itself adds +4..+6% CAGR over the same style without it.
+
+## 2026-12-16 — Does yesterday's daily range (ADR) predict the next day? Volatility yes, direction no
+`engine/experiments/adr_next_day.py`. Range = (H-L)/prev close; ratio = today's range / prior 20d ADR. ETFs pooled
+(index + sector, 2009+) and 390 liquid stocks (2015-12+, excess vs universe mean), next-day close-to-close.
+- Volatility: ratio rank corr with next |ret| 0.10, next range 0.19 — wide day = wide next day (vol clustering, known).
+- Direction, ETFs: rank corr ratio vs next ret +0.02. Wide down day (q5) next +11.2 bps t 3.9, wide up day -13.1 bps
+  t -4.3 = 1-day reversal on big days, but era-bound: 2009-19 wide down +1.4 bps t 0.4, 2020-26 +16.8 t 4.1.
+- Books (long next day only on signal, no fees): QQQ wide-down Sharpe 1.02 vs B&H 0.85 but in market 12%, CAGR 9.8 vs
+  18.1, 2009-19 Sharpe 0.21; SPY 0.86 vs 0.81 (2009-19 -0.02); IWM 0.16 vs 0.50. Narrow-range days 0.16-0.34. Wide-up
+  days negative (-0.56..-0.62) on SPY/QQQ = skip-day idea only.
+- Stocks: unsigned ratio IC +0.001 t 0.5 (none); signed ratio (x day sign) IC -0.012 t -4.1 both halves = plain
+  1-day reversal, not an ADR effect.
+Verdict: ADR forecasts tomorrow's size, not tomorrow's direction. Wide-down bounce is 2020+ crash clustering (same as
+BB+RSI). No edge.
