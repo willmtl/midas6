@@ -17,6 +17,7 @@ earnings skip, tighter-spread tie rule, mid fills), 2020-03 to 2026-12. Fees: $0
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore -m engine.experiments.wheel_ideas_batch6 [tests]
 """
 import dataclasses
+import json
 import inspect
 import sys
 
@@ -249,7 +250,8 @@ def wheel_runs(bt, what):
     return e0, log
 
 
-def dcal_test(bt, e0):
+def dcal_weeks(bt, D=0.25):
+    """One double calendar per 7d expiry cycle at short delta D: per side (debit, exit value) at mid and at natural."""
     t, sess = bt.t["QQQ"], bt.sessions
     a = t.ind.adj; rv = a.pct_change().rolling(20).std(); quiet = rv < rv.rolling(252).median()
     out, i = [], 0
@@ -263,7 +265,7 @@ def dcal_test(bt, e0):
         x = sess[k]; S1 = t.close[x]; r = dict(d=d, x=x, quiet=bool(quiet.get(d, False)))
         for side, j, sg in (("P", 0, -1), ("C", 1, 1)):
             sh7 = s7[j][(s7[j].bid > 0)]
-            K = sh7.index[(sh7.delta.abs() - 0.25).abs().argmin()]
+            K = sh7.index[(sh7.delta.abs() - D).abs().argmin()]
             if K not in s30[j].index:
                 break
             lo = s30[j].loc[K]; q = t.quote(x, side, K, lo.expiration)
@@ -272,10 +274,83 @@ def dcal_test(bt, e0):
             sv = sh7.loc[K]; intr = max(sg * (S1 - K), 0)
             r[side + "mid"] = (mid(lo) - mid(sv), (q[0] + q[1]) / 2 - intr)
             r[side + "nat"] = (lo.ask - sv.bid, q[0] - intr)
+            r[side + "K"] = K
         else:
             out.append(r)
         i = k
-    df = pd.DataFrame(out).set_index("d")
+    return pd.DataFrame(out).set_index("d")
+
+
+def dcal_ret(df, phi=0.0, sides="PC"):
+    """Return on debit, filled phi of the way from mid (0) to natural (1), fees in."""
+    at = lambda s, j: (1 - phi) * df[s + "mid"].str[j] + phi * df[s + "nat"].str[j]
+    deb = sum(at(s, 0) for s in sides); val = sum(at(s, 1) for s in sides)
+    return (val - deb - FEE / 100 * 3 * len(sides)) / (deb + FEE / 100 * 2 * len(sides))
+
+
+def overlay(e0, df, ret, f):
+    pnl = f * e0.reindex(ret.index).values * ret.values
+    return e0 + pd.Series(pnl, df.x[ret.index].values).groupby(level=0).sum().reindex(e0.index, fill_value=0).cumsum()
+
+
+def dcal_robust(bt, e0):
+    sh = lambda ov: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(WH.stats(ov))
+    b = WH.stats(e0); print(f"\n== 6b double calendar robustness, wheel base {b['cagr'] * 100:.2f} / {b['sharpe']:.2f} / {b['max_dd'] * 100:.2f}")
+    for D in (0.15, 0.20, 0.25, 0.30, 0.35):
+        df = dcal_weeks(bt, D)
+        for phi in (0.0, 0.1, 0.25, 0.5):
+            r = dcal_ret(df, phi); q = r[df.quiet]
+            print(f"  delta {D:.2f} fill {phi:.2f}: all {r.mean() * 100:+6.2f}% t {tstat(r):5.2f} | quiet {q.mean() * 100:+6.2f}% t {tstat(q):5.2f} | "
+                  f"2% all {sh(overlay(e0, df, r, 0.02))} | 2% quiet {sh(overlay(e0, df, q, 0.02))}")
+        if D == 0.25:
+            r = dcal_ret(df)
+            print(f"  delta 0.25 mid, n {len(r)}, worst week {r.min() * 100:.1f}%, p5 {r.quantile(.05) * 100:.1f}%, debit avg ${sum(df[s + 'mid'].str[0] for s in 'PC').mean():.2f}")
+            for f in (0.01, 0.02, 0.03, 0.05, 0.10):
+                print(f"    size {f:.0%}/week: all {sh(overlay(e0, df, r, f))} | quiet {sh(overlay(e0, df, r[df.quiet], f))}")
+            for y, g in r.groupby(r.index.year):
+                gq = g[df.quiet[g.index]]
+                print(f"    {y}: all n {len(g):2d} {g.mean() * 100:+6.2f}% hit {(g > 0).mean() * 100:3.0f}% | quiet n {len(gq):2d} {gq.mean() * 100:+6.2f}%")
+
+
+def dcal_page(bt, e0, D=0.15, f=0.01):
+    """Chart JSON for the QQQ wheel page's double calendar tab (render: chart_html.py, pack: tabs_html.py)."""
+    df = dcal_weeks(bt, D); r = dcal_ret(df); ov, ov2 = overlay(e0, df, r, f), overlay(e0, df, r, 2 * f)
+    q = bt.t["QQQ"].close.reindex(e0.index)
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    pnl = (f * e0.reindex(r.index).values * r.values)
+    tr = [[str(d.date()), "calendar", float(x.PK), float(sum(x[s + "mid"][0] for s in "PC")), str(x.x.date()), float(ov[x.x]),
+           f"Sold 7d put {x.PK:g} + call {x.CK:g}, bought the same strikes ~30d; debit {sum(x[s + 'mid'][0] for s in 'PC'):.2f}/share at mid, "
+           f"{'quiet' if x.quiet else 'noisy'} week. Closed {x.x.date()}: {rr * 100:+.1f}% of debit, ${p:+,.0f} at {f:.0%} of equity."]
+          for (d, x), rr, p in zip(df.iterrows(), r.values, pnl)]
+    yr = "".join(f"<tr><td>{y}</td><td>{len(g)}</td><td>{g.mean() * 100:+.1f}%</td><td>{(g > 0).mean() * 100:.0f}%</td></tr>" for y, g in r.groupby(r.index.year))
+    desc = f"""<p><b>Idea.</b> A separate weekly sleeve next to the live QQQ wheel (no wheel rule changes): a double calendar.
+The 7-day options lose value faster than the 30-day ones; it profits when QQQ stays inside the short strikes and loses on a big move either way.</p>
+<p><b>Rule.</b> Each 7-day expiry cycle, at the close: sell a ~{D:.2f}-delta 7-day put and a ~{D:.2f}-delta 7-day call; buy the same strikes ~30 days out
+(two 2-leg calendars, limit at mid). Close everything at the 7-day expiry close (shorts settle at intrinsic, longs sold at mid).
+The debit is the most a week can lose.</p>
+<p><b>Sizing.</b> Debit = {f:.0%} of account equity per week (all weeks). $100k: ~$1,000 debit, ~1 double calendar (avg debit ~$9.80/share at 0.25 delta).
+Step to 2% only after ~10-12 live weeks confirm fills within ~25% of the half-spread.</p>
+<p><b>Fills matter.</b> The edge is about the size of the bid/ask spread. Live QQQ combos fill at mid (user). 0.15 delta, % of debit per week:
+mid +4.62 (t 3.12), 10% of half-spread worse +4.13 (t 2.83), 25% +3.43 (t 2.38), 50% +2.33 (t 1.64), natural (ask/bid) loses. Fees $0.65/leg in.</p>
+<p><b>Delta.</b> Lower is better, smoothly: 0.15 +4.62% t 3.12, 0.20 +3.89% t 2.81, 0.25 +3.38% t 2.31, 0.30-0.35 weak.
+0.15 was picked after seeing these: mild selection, no walk-forward yet.</p>
+<p><b>Overlay (CAGR / Sharpe / DD).</b> Wheel 32.63 / 1.83 / -10.78. 0.15 delta 2%/week 34.98 / 2.00 / -11.59.
+0.25 delta size 1/2/3/5%: Sharpe 1.91/1.96/2.00/2.02, DD -11.8/-12.7/-13.6/-15.4. Quiet weeks only (20d realized vol below its 1-year median)
+keep DD at or below the wheel: 5% 35.52 / 2.01 / -9.68.</p>
+<p><b>Risk.</b> Worst week -75% of debit, 1 week in 20 -39% or worse. Flat years 2021 and 2023. Overlay P&amp;L not compounded on itself; margin with the wheel not modelled.</p>
+<p><b>By year ({D:.2f} delta, mid, % of debit per week).</b></p><table><tr><th>year</th><th>weeks</th><th>mean</th><th>hit</th></tr>{yr}</table>
+<p>Source: <code>engine/experiments/wheel_ideas_batch6.py dcalpage</code>, RESEARCH_LOG batch 6 (2026-12-16). Status: candidate, not in live.</p>"""
+    json.dump(dict(desc=desc, title=f"QQQ wheel + double calendar sleeve ({D:.2f}-delta 7d short / ~30d long, {f:.0%} of equity per week, mid fills, 2020-03 to now)",
+                   note=f"One double calendar per 7-day cycle, {len(df)} weeks. Marker = calendar opened at its put strike.",
+                   stats={f"wheel + calendar {f:.0%}": st(ov), "wheel": st(e0), f"wheel + calendar {2 * f:.0%}": st(ov2)},
+                   dates=[str(d.date()) for d in e0.index],
+                   equity={f"wheel + calendar {f:.0%}": list(ov.values), "wheel": list(e0.values), f"wheel + calendar {2 * f:.0%}": list(ov2.values)},
+                   names={"QQQ": dict(px=list(q.values), trades=tr, shade=[0] * len(q), panels=[])}),
+              open("engine/reports/qqq_wheel_dcal_chart.json", "w"), default=float)
+
+
+def dcal_test(bt, e0):
+    df = dcal_weeks(bt)
     print(f"\n== 6 double calendar: {len(df)} weeks (7d 0.25-delta short, ~30d long same strike, closed at the 7d expiry), fees $0.65 x 3 legs/side")
     for how in ("mid", "nat"):
         for name, sides in (("put cal", "P"), ("call cal", "C"), ("double", "PC")):
@@ -405,6 +480,10 @@ def main():
     e0, log = wheel_runs(bt, what)
     if "dcal" in what:
         dcal_test(bt, e0)
+    if "dcal2" in what:
+        dcal_robust(bt, e0)
+    if "dcalpage" in what:
+        dcal_page(bt, e0)
     if "earn" in what:
         earn_test(bt, log)
     if "zebra" in what:
