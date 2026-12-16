@@ -4974,3 +4974,14 @@ side, idle cash earns 0. Top 500 by dollar volume each January, delisted include
   / 0.61; NDX 4.7% / 0.60. Sharpe ties buy and hold at a fraction of its CAGR; 6-9 trades, nothing to lever.
 - Breadth trigger (weak lead): SPY for 10 sessions after >= 10% of the universe prints BB & RSI<30: 6.8% / 0.78 / -7.5,
   in the market 12% (32 days). 2021-2023 Sharpe 1.00 vs SPY 0.54; 2024+ 0.59 vs 0.86. Halves disagree; no placebo yet.
+
+## 2026-12-16 Bollinger lower band + low RSI dip buy on the Mag 7 only, refuted
+`engine/experiments/bb_rsi_mag7.py`. AAPL MSFT GOOGL AMZN NVDA META TSLA, 2021+, same rules as bb_rsi_standalone.py
+(entry at signal close, 20 sessions max, 10 bp a side, cash earns 0). all | 2021-2023 | 2024+, CAGR / Sharpe / DD.
+- Mag 7 equal weight buy and hold 22.2% / 0.83 / -49.5 (0.72 | 0.96); SPY 10.8% / 0.69 / -25.4.
+- 7-slot book (1/7 each), best: BB & RSI<35 exit mid 7.2% / 0.67 / -11.9, 118 trades +2.45%/trade win 75%, in market 45%;
+  BB & RSI<30 exit mid 5.0% / 0.68 / -7.5 (51 trades +3.84%). RSI<25: 21 trades, 2.8% / 0.64. No rule beats
+  the equal-weight hold on Sharpe in either half except RSI<25 d10 2024+ (1.23 vs 0.96, 21 trades: noise).
+- Per stock, all in on a signal: only 4-22 trades each. Beats its own hold on Sharpe: META RSI<35 (0.78 vs 0.56),
+  AAPL RSI<35 (0.72 vs 0.69), TSLA RSI<30 (0.56 vs 0.42); NVDA loses (-2.5% vs 45.2%). Signs flip between halves.
+- High win rate (70-90%) but too few, too small trades: lower DD only from being out of the market.
