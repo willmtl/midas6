@@ -6911,3 +6911,8 @@ Volatility, event day |ret| vs other days: FOMC 1.39% vs 1.11% (t +1.8), payroll
 - FOMC decision day (calendar 2019+, 64 decisions): +0.288% vs +0.051% (t +1.11, placebo 0.13); day before t +0.37; 0.50-delta call t-1 to t +7.0% (t +0.81, n 52). No edge.
 
 **Why the held-day bull put spread lowers max DD (wheel_spread_dd.py, 1.0x):** it doesn't protect. Wheel worst DD -9.56% runs 2024-07-10 to 2025-04-08 with shares held only 28% of days (held no call 14%); the spread earns +0.93% inside it, so that stretch becomes -8.72%. The spread's own worst DD is a different, short one: 2024-04-11 to 04-19, -8.89%, where the wheel lost -5.74% and the spread -3.33% more (100% held-no-call days). Spread P&L: +5.88%/yr when the wheel is at a high, +2.36% in 0-5% DD, +0.04% in >5% DD. Lower max DD = the worst wheel DD happened mostly in cash; the spread deepens held-share dips.
+
+**Replace the covered call with the held-day bull put spread** (`wheel_spread_no_calls.py`, 1.0x, spread 0.10/0.02 x2, $0.65/leg, slip 0.25):
+- Live wheel 31.28 / 1.83 / -9.56; + spread on held-no-call days 35.46 / 1.90 / -8.89, edge +6.41 (IS +9.11, OOS +4.86).
+- No calls: 19.45 / 0.88 / -34.68 (edge -59.41); + spread every held day 23.83 / 0.90 / -36.06 (edge -55.04). Held 99% of days: without calls the shares are never called away, so the wheel turns into QQQ buy-and-hold after the first assignment.
+- Verdict: refuted. The call is the exit that returns the wheel to cash puts; keep it, the spread only fits the gaps.
