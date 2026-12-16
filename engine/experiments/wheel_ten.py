@@ -3,7 +3,7 @@ mega-cap earnings skip, $208,627, sell at the bid / buy at the ask). IS <= 2023,
   cap    live put notional cap: fixed $210,000 vs reviewed each quarter against equity (wheel(ncap=))
   hit    strike from the empirical 5-session move quantile (past 3 years; raw or scaled by 20d RV) instead of 0.20 delta
   swap   put entry replaced by a bull put spread + ATM/+4% call spread, same expiry, held to expiry (no assignment)
-  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates, OTM=1 for an OTM sweep
+  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM, SEL=1 for monthly buy gates, OTM=1 for an OTM sweep, SIZE=1 size/take grid, FILL=1 fill haircuts, WF=1 walk-forward
   d50    debit put spread (long at the short put's strike, short w lower) bought when the open short put reaches 0.50
          delta, closed when it falls under 0.30 or the put leaves; fills at the next close, overlay P&L
   tom    no new call in the last 3 / first 3 sessions of each month
@@ -129,7 +129,8 @@ def hedge_test():
     head('4. partial profit on the monthly crash put')
     first = set(pd.Series(sess, sess).groupby(sess.to_period('M')).first())
 
-    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None):
+    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, gate=None, buy=1.0, hc=0.0):
+        # buy: fill at bid + buy x spread (1 = ask, 0.5 = mid); hc: haircut on every bid we sell or mark at
         pnl, pos, prev, sold = pd.Series(0.0, sess), None, 0.0, 0
         for d in sess:
             s = t.surface(d, 'P', bt.rate.get(d, 0))
@@ -139,7 +140,7 @@ def hedge_test():
                     pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; pos = None; prev = 0.0
                 else:
                     m = s[(s.strike == pos['k']) & (s.expiration == pos['exp'])] if s is not None else []
-                    bid = m.iloc[0].bid if len(m) else None
+                    bid = m.iloc[0].bid * (1 - hc) if len(m) else None
                     mark = bid * 100 * pos['n'] if bid is not None else prev
                     if d in first:
                         pnl[d] += mark - prev; pos = None; prev = mark = 0.0
@@ -152,8 +153,9 @@ def hedge_test():
                 c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
                 c = c.iloc[(c.strike - (1 - otm) * S[d]).abs().argmin()]
                 n = max(1, round(ratio * e0[d] / (100 * S[d])))
-                pos = dict(k=c.strike, exp=c.expiration, n=n, cost=c.ask, took=False); pnl[d] -= c.ask * 100 * n
-                mark = c.bid * 100 * n
+                px = c.bid + buy * (c.ask - c.bid)
+                pos = dict(k=c.strike, exp=c.expiration, n=n, cost=px, took=False); pnl[d] -= px * 100 * n
+                mark = c.bid * (1 - hc) * 100 * n
             if pos is not None:
                 pnl[d] += mark - prev; prev = mark
         return pnl.cumsum(), sold
@@ -164,6 +166,35 @@ def hedge_test():
                 (None, 0, 0.03), (3, 0.5, 0.03), (None, 0, 0.10), (3, 0.5, 0.10))
     if os.environ.get('OTM'):    # OTM sweep, hold vs sell half at 3x
         grid = tuple((k, f, o) for o in (0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.07, 0.10) for k, f in ((None, 0), (3, 0.5)))
+    if os.environ.get('SIZE'):   # size / take level / take share around the 1-2% lead
+        grid = tuple(dict(otm=o, ratio=r, k=k, frac=fr) for o in (0.01, 0.02) for r, k, fr in
+                     [(r, 3, 0.5) for r in (0.25, 0.75, 1.0)] + [(0.5, k, 0.5) for k in (2, 2.5, 4, 5)] +
+                     [(0.5, 3, fr) for fr in (0.33, 0.67, 1.0)])
+        for g in grid:
+            h, sold = overlay(**g)
+            show(f"{g['otm']:.0%} x{g['ratio']}, {g['frac']:.0%} at {g['k']}x ({sold})", e0 + h)
+        return
+    if os.environ.get('FILL'):   # fills: buy at mid / ask, sell 5-10% under the bid (crash spreads)
+        for o in (0.01, 0.02):
+            for buy, hc in ((0.5, 0), (1, 0.05), (1, 0.10), (0.5, 0.10)):
+                h, sold = overlay(otm=o, k=3, frac=0.5, buy=buy, hc=hc)
+                show(f"{o:.0%} 50% at 3x, buy {'mid' if buy < 1 else 'ask'}, bid -{hc:.0%}", e0 + h)
+        return
+    if os.environ.get('WF'):     # walk-forward: each year use the best-Sharpe (otm, k) on all earlier years
+        cand = {(o, k): overlay(otm=o, k=k, frac=0.5 if k else 0)[0] for o in (0, 0.01, 0.02, 0.03, 0.05)
+                for k in (None, 2, 3, 4)}
+        # shortcut: a year's first session also closes the prior year's put under the new pick; one day a year
+        out, pick_ = pd.Series(0.0, sess), {}
+        for y in range(2021, sess[-1].year + 1):
+            tr = slice(None, f'{y - 1}-12-31')
+            best = max(cand, key=lambda c: stats((e0 + cand[c])[tr])['sharpe']); pick_[y] = best
+            yr = sess.year == y
+            out[yr] = cand[best].diff().fillna(cand[best]).values[yr]
+        print('  picks', {y: f'{o:.0%}/{k}x' for y, (o, k) in pick_.items()})
+        w = e0 + out.cumsum(); fx = e0 + cand[(0.02, 3)]
+        show('walk-forward pick, 2021+', w['2021':]); show('fixed 2% 50% at 3x, 2021+', fx['2021':])
+        show('plain wheel, 2021+', e0['2021':])
+        return
     for k, frac, otm in grid:
         h, sold = overlay(otm=otm, k=k, frac=frac)
         show(f'{otm:.0%} OTM 30d x0.5' + (f", sell {frac:.0%} at {k}x ({sold} times)" if k else ''), e0 + h)

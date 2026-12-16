@@ -5023,3 +5023,18 @@ Sharpe rises smoothly as the strike moves toward ATM, in both halves; the take b
 Best Sharpe: ATM 2.00 (OOS 1.98). Best edge / DD: 2% OTM 30.50 / 1.94 / -7.69, edge +4.93. Cost stays ~0.8-1 CAGR
 everywhere. 14-17 takes per variant, mostly 2020/2022. Lead: 0-2% OTM, sell half at 3x; walk-forward still untested.
 Lead picked (user): 2% OTM, sell half at 3x — 30.50 / 1.94 / -7.69, edge +4.93.
+
+Lead 1-2% OTM, sell half at 3x: robustness (all CAGR / Sharpe / DD; edge vs plain wheel at equal DD).
+- Size (SIZE=1): x0.5 is the sweet spot; x0.25 Sharpe 1.91 edge +1.5, x0.75 1.91 / -0.7, x1.0 1.78-1.79 edge -4..-6.
+  Take level: 2% at 2.5x 30.61 / 1.95 / -7.35 edge +6.42 (21 takes), 2x +3.7, 4x +3.6, 5x +4.3 (4-6 takes). Share
+  sold 33-67% all +4.2..+4.4; selling 100% at 3x loses the DD cut (-9.73, edge -0.1). Plateau, not a spike.
+- Fills (FILL=1): buy at mid +0.2 edge; selling 5% under the bid 2% edge +3.94, 10% under +2.21 (1% OTM +0.19):
+  2% survives bad crash fills, 1% does not.
+- Walk-forward (WF=1, yearly best-Sharpe of 0/1/2/3/5% x hold/2x/3x/4x on all prior years, 2021+): picks 0%/3x
+  every year except 2022 (5%, chosen on 2020-21 only). WF 24.86 / 1.83 / -8.56 vs fixed 2% 26.08 / 1.93 / -7.69
+  vs plain wheel 26.29 / 1.78 / -9.56. Picking adds nothing; take always wins the pick, the fixed 2% beats the WF.
+- Synthetic 1999+ wheel (wheel_crash_put_synth.py, BS at VXN x0.856 calibrated to the real 2% cost): full
+  30.65 / 2.21 / -35.61 -> 2% hold 30.14 / 2.64 / -14.72, 2% half at 3x 30.79 / 2.55 / -18.85. Dot-com DD -30.9
+  -> -13.7 hold / -16.2 take; GFC -18.4 -> -7.5 / -11.6. In long crashes holding beats the take (the put keeps paying).
+Verdict: 2% OTM 30d x0.5 monthly put is the lead (Sharpe 1.83 -> 1.93-1.95 real, DD halved in synthetic crashes).
+Take half at 2.5-3x adds CAGR on real chains but gives back DD in long bear markets; keep it 33-50%.
