@@ -16,7 +16,8 @@ def fwd(c, n):
     return c.shift(-n) / c - 1
 
 
-def main():
+def returns():
+    """QQQ close, split-fixed daily returns of the 21 names (bad prints masked), and earnings-day flags."""
     q = data.bars("QQQ")["close"]
     sess = q.index
     px = pd.DataFrame({k: data.bars(k)["close"] for k in BIG}).reindex(sess)
@@ -28,13 +29,19 @@ def main():
                 r.loc[d, k] = (1 + r.loc[d, k]) * sp.split_to / sp.split_from - 1
     bad = (r.abs() >= MOVE) & (r.shift(-1).abs() >= MOVE) & (r * r.shift(-1) < 0)   # bad print: e.g. NVDA 2026-11-20
     r = r.mask(bad | bad.shift(1, fill_value=False))
-    w = weights(sess, BIG, "nport").reindex(sess).ffill()
     earn = pd.DataFrame(False, index=sess, columns=BIG)
     for k in BIG:
         d = pd.to_datetime(data.earnings(k).report_date)
         i = sess.searchsorted(d)
         for j in i:
             earn.iloc[[x for x in (j, j + 1) if x < len(sess)], earn.columns.get_loc(k)] = True
+    return q, r, earn
+
+
+def main():
+    q, r, earn = returns()
+    sess = q.index
+    w = weights(sess, BIG, "nport").reindex(sess).ffill()
     qr = q.pct_change()
     F = pd.DataFrame({"d0": qr, "f1": fwd(q, 1), "f5": fwd(q, 5), "f7": fwd(q, 7),
                       "min7": q[::-1].rolling(7, min_periods=7).min()[::-1].shift(-1) / q - 1,

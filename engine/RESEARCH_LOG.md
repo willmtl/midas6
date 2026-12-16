@@ -8867,3 +8867,28 @@ No drift: every slice |t| < 2 except one of 13 (t -2.0, multiple testing). No mo
 (the NVDA +10% case): QQQ f5 lags control, f7 matches. Only pattern: down shocks without earnings raise 7-session
 drop risk (43% vs 24%) and RV (32 vs 28), but it is 2019-22 only (2023+ 26% vs 25%) and the 5-7d mean is not
 significant. Verdict: no edge; nothing to do differently on a mega-cap 10% day. Not tested as a wheel rule.
+
+## 2026-12-16 Mega-cap shock follow-ups (`engine/experiments/mega_shock_followup.py`, output `engine/reports/mega_shock_followup.txt`)
+
+**1. The stock itself after its own >= 8% day** (564 name-days; excess over QQQ minus the stock's own average excess):
+
+| slice | n | x1 % (t) | x5 % (t) | x10 % (t) | x20 % (t) |
+|---|---|---|---|---|---|
+| up, all | 343 | +0.44 (2.3) | +0.30 (0.8) | +1.05 (1.9) | +1.68 (1.9) |
+| down, all | 221 | -0.39 (-2.0) | -0.27 (-0.6) | -0.95 (-1.5) | -1.21 (-1.4) |
+| up on earnings | 89 | +0.77 (2.4) | +1.80 (3.4) | +2.74 (3.1) | +3.31 (3.0) |
+| up on earnings 2019-22 | 34 | +0.36 (0.8) | +1.91 (2.2) | +2.40 (2.1) | +1.84 (1.4) |
+| up on earnings 2023+ | 55 | +1.02 (2.3) | +1.73 (2.5) | +2.94 (2.3) | +4.22 (2.6) |
+| placebo: earnings up 4-8% | 127 | | | -0.37 (-0.6) | |
+
+Leave-one-name-out x10 t 2.6-3.4 (no single name carries it; PLTR 10 events +5.8, TSLA 6 +12.7, META 8 -2.5).
+Book: buy at the shock-day close, hold 10 sessions, equal weight across open names, cash otherwise:
+long 36.2% CAGR / Sharpe 1.35 / DD -22.7% (2019-22 23.5% / 1.07, 2023+ 50.5% / 1.60), in market 30%;
+hedged with short QQQ 26.4% / 1.26 / -20.4%. QQQ B&H 19.3% / 0.85.
+Caveat: the 21 names are today's large caps (survivorship: no point-in-time Nasdaq-100 roster before 2025 in
+.data/nport_rosters.json); the own-average subtraction and the flat 4-8% placebo argue against pure hindsight, but
+a point-in-time top-N-by-cap re-run is needed before trusting it. Overlapping events: t optimistic. Lead, not adopted.
+
+**2. QQQ premium after a shock**: short ~7d ATM straddle at the shock close vs control days with the same QQQ move:
+mid +0.13% vs +0.16% (t -0.9), 2023+ -0.10% vs +0.12%; VXN - next-21d RV +2.5 vs +3.3 all days. Implied vol is
+not too high after a shock (rather too low). Refuted.
