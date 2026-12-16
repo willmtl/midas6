@@ -6620,4 +6620,4 @@ Script: `engine/experiments/wheel_held_spread_updown.py`. Bull put 0.10/0.02 on 
 | down 3 / up 1 | 36.27 / 1.94 / -8.43 | +8.64 | +9.66 | +7.01 |
 | down 1 / up 3 | 36.92 / 1.91 / -10.43 | +3.65 | +10.93 | +2.49 |
 
-Down days are the better day to sell. Up-day-only selling carries the -16.86 drawdown, all of it OOS. Selling 3 after down days and 1 after up days beats fixed 2 on edge (+8.64 vs +7.55) and on OOS edge (+7.01 vs +5.93), with Sharpe 1.94 vs 1.93 and DD -8.43 vs -8.89. Its IS edge is lower (9.66 vs 10.33). This is a small gain, chosen after looking at the data. Candidate refinement, same footing as the vol sizing; not adopted.
+Down days are the better day to sell. Up-day-only selling carries a -16.86 drawdown, and its edge turns negative OOS (IS +8.74, OOS -14.15). Selling 3 after down days and 1 after up days beats fixed 2 on edge (+8.64 vs +7.55) and on OOS edge (+7.01 vs +5.93), with Sharpe 1.94 vs 1.93 and DD -8.43 vs -8.89. Its IS edge is lower (9.66 vs 10.33). This is a small gain, chosen after looking at the data. Candidate refinement, same footing as the vol sizing; not adopted.
