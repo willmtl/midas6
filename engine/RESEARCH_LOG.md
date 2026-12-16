@@ -6512,4 +6512,4 @@ Script: `engine/experiments/wheel_held_spread_tail.py`. For the bull put 0.10/0.
 Verdict on the two guesses from the narrower-wing entry:
 - The 0.02 wing never ended in the money at expiry, in either mask. It acts only as a margin cap and a mark-to-market buffer. This is consistent with the 0.05 wing just costing more premium.
 - The spread losses do pile into the wheel's own drawdowns. In seed 5 they add -7.4% on top of the wheel's -9.6% during the 2024-07 to 2025-04 fall. Most of that comes from one spread at -6.6%. So the bad-draw tail is mostly one bad spread in a falling market: the drawdown depends on whether a spread is open in that crash week.
-- This partly contradicts the earlier reading that the bad draws are "not single-spread blowups". A capped wing doesn't cap that spread much, because the loss sits between the 0.10 and 0.05 strikes.
+- This partly contradicts the earlier reading that the bad draws are "not single-spread blowups". Why the 0.05 wing barely helped that draw was not checked.
