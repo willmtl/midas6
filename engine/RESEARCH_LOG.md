@@ -5111,3 +5111,10 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Without 2024-07..09 events: OOS 2024+ +32% Sharpe 1.42 DD -23%; by year 2021 -15%, 2022 -20%, 2023 +24%, 2024 +23%, 2025 +16%, 2026 +1%.
 - 2024+ beta 0.72, alpha +19.7%/yr, exposure 78%. Placebo (dates +-180d) 2024+ CAGR -8..+18% vs real 32%.
 - Verdict: beats placebo but fades each year, loses 2021-22, far below flagship (98%/2.30) and the 100% goal. Not adopted.
+
+## 2026-12-16 GDELT GKG organization news spikes, small caps included (gdelt_gkg): refuted
+- GKG 1.0 daily orgs 2016-10..2026-12 matched by cleaned name to 10,809 Polygon common stocks (delisted included): 2,297 tickers matched.
+- Spike = articles >= 3x trailing 60-day mean and >= 10; tone vs own 60-day mean; entry shifted 1 day (file lands next morning). IS 2017-2020 ranks, 2021+ checks.
+- Good-tone spikes, long (9,181 events): IS-best all/63 IS +8% Sharpe 0.44, OOS 2021+ -2% Sharpe 0.01, DD -50%.
+- Bad-tone spikes, long (13,543 events): IS-best small/63 IS +15% Sharpe 0.63, OOS -1% Sharpe 0.08; all/63 OOS +11% Sharpe 0.63 = SPY (11.1%/0.71).
+- Verdict: no news-attention edge in small caps either; GDELT closed.
