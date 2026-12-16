@@ -62,3 +62,22 @@ for name, mask, legs in (('held shares, no call', idle_h, [('C', 0.10, 7), ('C',
             p = v[a:b].sum() / S[a] * 100; tot[k] += p; cells.append(f"{k} {p:+6.2f} ({len(v[a:b])})")
         print(f"  {a.date()}..{b.date()} QQQ {(S[b] / S[a] - 1) * 100:+6.1f}  " + "  ".join(cells))
     print("  total " + "  ".join(f"{k} {v:+.2f}" for k, v in tot.items()))
+
+# bull put spread on held-without-call stretches, compounded into the final wheel's equity (one spread per 100 shares,
+# P&L booked at expiry), vs the final wheel at the constant leverage giving the same max drawdown
+from engine.experiments.wheel import stats
+sp = run(idle_h, 'PS', 0.20, 7)
+e = e.reindex(sess).ffill()
+f = pd.Series(1.0, sess)
+for d, v in sp.items():
+    x = sess[sess.searchsorted(d) + 5] if sess.searchsorted(d) + 5 < len(sess) else sess[-1]    # ~7 calendar days later
+    f[x:] *= 1 + v * (e[d] / S[d]) / e[x]
+g = e * f
+fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
+print(f"\nfinal {fs(e)} | OOS {fs(e['2024':])}\nfinal + bull put spread while held {fs(g)} | OOS {fs(g['2024':])}")
+lev = lambda L: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,
+                      puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L)[0].reindex(sess).ffill()
+lo, hi = 1.0, 1.6
+for _ in range(7):
+    m = (lo + hi) / 2; lo, hi = (m, hi) if stats(lev(m))['max_dd'] > stats(g)['max_dd'] else (lo, m)
+print(f"final at lev {lo:.2f} (same max DD) {fs(lev(lo))} | OOS {fs(lev(lo)['2024':])}")
