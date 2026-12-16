@@ -135,6 +135,8 @@ for i, (y, q) in enumerate(qs):
                          r12=f12.iloc[-1] / a0 - 1 if len(f12) >= 12 else np.nan))
 d = pd.DataFrame(rows)
 d = d[(d.ns.abs() < 0.5) | d.ns.isna()]  # bad share counts / unmapped splits
+START, MID = os.environ.get("START", "2009"), os.environ.get("MID", "2018")
+d = d[d.fd >= START]
 d["x3"] = d.r3 - d.groupby("fd").r3.transform("mean")
 d["x12"] = d.r12 - d.groupby("fd").r12.transform("mean")
 spy = P["SPY"]["a"]
@@ -159,7 +161,7 @@ def qn(v, q=5):
 def report(lab, col, q=5, sub=None):
     g = (sub if sub is not None else d).dropna(subset=[col]).copy()
     g["b"] = g.groupby("fd")[col].transform(lambda v: qn(v, q))
-    for per, m in (("all", g.fd >= "2000"), ("2010-17", g.fd < "2018"), ("2018+", g.fd >= "2018")):
+    for per, m in (("all", g.fd >= START), (f"<{MID}", g.fd < MID), (f"{MID}+", g.fd >= MID)):
         print(f"\n{lab} quintiles ({per}), 1 = lowest {col}:")
         print(g[m].groupby("b")[["fd", "x3", "x12"]].apply(book).round(2).to_string())
 
@@ -187,6 +189,6 @@ for k, s in out.items():
     s = s.dropna()
     eq = (1 + s).cumprod()
     print(f"{k:22s} CAGR {(eq.iloc[-1] ** (4 / len(s)) - 1) * 100:6.2f}%  Sharpe {s.mean() / s.std() * 2:5.2f}  "
-          f"maxDD {((eq / eq.cummax()).min() - 1) * 100:6.1f}%  2018+ CAGR "
-          f"{((1 + s[s.index >= '2018']).prod() ** (4 / (s.index >= '2018').sum()) - 1) * 100:6.2f}%")
+          f"maxDD {((eq / eq.cummax()).min() - 1) * 100:6.1f}%  {MID}+ CAGR "
+          f"{((1 + s[s.index >= MID]).prod() ** (4 / (s.index >= MID).sum()) - 1) * 100:6.2f}%")
 d.to_csv(os.path.join(D, "buyback_panel.csv"), index=False)
