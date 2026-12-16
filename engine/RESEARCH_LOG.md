@@ -5158,3 +5158,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Polygon single-ticker articles 09:45-15:00 ET with insights sentiment; enter the 5-min bar open >= publish + 5 min, exit at the close, 0.1%/side, first 5 a day.
 - Signals exist only 2024+ (2987 on 603 days; insights empty before), so no in-sample period: both directions lose ~0.2%/trade = costs.
 - Follow -32.7% CAGR, fade -35.7%: by 5 min after publication the news is priced; no drift either way.
+
+## 2026-12-16 Post-hoc lead combo (lead_combo.py): no 100% even as a ceiling
+- Investing.com first-mention long (all/63) + ATM 8-K short (small/21, 20%/yr borrow), 50/50 daily, 2024+; daily corr -0.34.
+- inv 1x +32.0% Sh 1.42 DD -23; atm 1x +15.3% Sh 0.58 DD -45 (2x +5.7%, 3x -25.8%: vol drag); 50/50 1x +27.3% Sh 1.42, 2x +47.3% DD -50, 3x +63.9% DD -68.
+- Combo adds no Sharpe; best post-hoc 3x = 78% (inv alone) with DD -62%. Both legs post-hoc, so even this is an optimistic ceiling.
