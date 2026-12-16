@@ -4225,6 +4225,28 @@ leverage at the same max DD, frontier 0.5..1.5: 0.5 15.92/-5.00, 0.8 25.34/-7.61
 Verdict: bullish structures (bull put spread +2.66 x2, bull call +1.60) are the only ones that beat leverage, i.e. extra
 long exposure during held stretches sold as short premium; hedges and call sales lose. Bull put 7d 0.20/0.05 x2 stays the
 candidate.
+
+## 2026-12-15 Overlay grid: every structure x situation x gate on the final wheel, then daily mark-to-market
+Scripts: `engine/experiments/wheel_overlay_grid.py`, `wheel_overlay_mtm.py`, `wheel_overlay_mtm_check.py`.
+Grid: 19 structures (short/long puts and calls, the four verticals, collar, risk reversal, strangle, straddle, iron condor,
+call fly, call/put ratios) x 7/30 DTE x size 1/2 x 6 situations from the final wheel's log (held no call, put open, call
+open, cash no option, earnings skip, every day) x 34 gates (EMA50, isortino, down+intra, up/down day, RSI 30/70, RV,
+put-call wing skew, ATM put vs call IV, MACD, Bollinger, VXN level, VIX term structure, IV rank, weekly Heikin-Ashi,
+daily pivot, Chaikin A/D accumulation, 60d beta, asymmetric up/down beta). 12,812 variants, P&L compounded into the final
+wheel's equity; edge = CAGR points vs the final wheel at the constant leverage (0.5..2.5) with the same max DD.
+Skew facts: 0.20 put IV - 0.20 call IV averages 5.66 vol points; ATM put - call IV averages 0.26, put above on 53% of days.
+- Expiry-booked: 2,530 variants with edge > 0, 2,207 also positive 2024+; top was risk reversal 30d every day beta low x2 +24.12.
+- Daily mark-to-market (each leg at mid every session) of the top 15: every 30-day winner dies (risk reversal beta low
+  -27.98, short put 0.20 30d beta low -37.08, strangle VIX backwardation -37.25); expiry booking hid in-trade losses from DD.
+- Survivors, all 7-day x2 while holding shares with no call open (marked: CAGR/Sharpe/DD, edge, IS <=2023, OOS 2024+):
+  - short put 0.20, ATM put IV > call IV: 45.44/2.21/-8.97, +16.12, IS +17.44, OOS +16.26 (n 102). Same on all held days
+    42.97/1.98/-11.30 +7.76; 30 random-day placebos at the gate's rate mean -5.94, 95th +6.95, p 0.00.
+  - bull put 0.20/0.05, same gate: 41.37/2.08/-9.01, +11.91, IS +13.54, OOS +11.59. All days +2.48; placebo mean -7.81, 95th +3.83, p 0.00.
+  - risk reversal 0.20/0.20, EMA50 down: +10.03; all days +10.29, so the gate adds nothing, it is extra beta.
+Caveats: the gate was picked out of 12,812 on the full period, so the 2024+ split is not a true holdout; 30 placebos only
+bound p at about 0.03; 2 naked puts on top of held shares is about 3x QQQ for a week and the sample has no 2000/2008 crash;
+margin not checked. Verdict: candidate (short put or bull put x2, held no call, ATM put IV > call IV), not adopted.
+
 ### 2026-12-14: RSI(14) cross down through 70, by count in the last ~90 days (`backend/rsi70_cross_count.py`)
 
 Event = RSI(14) closes below 70 after a close >= 70; bucket = how many such crosses the name had in the trailing 63
@@ -4443,6 +4465,52 @@ dots. No wheel change.
   2.1 / 3.4) but events cluster (Jan-Feb 2024 rally); keeping only events >= window apart: hawk +1.0 / +0.2 / -0.3pp,
   dove +0.6 / +0.2 / -0.1pp, all t < 0.9 (n 14-31). No 1-3 month effect either.
 
+## 2026-12-15: held-no-call extra put, bug-fixed rerun, walk-forward, costs, gap shock, bootstrap; Sortino and VWAP gates
+
+Candidate from the overlay grid: while the final wheel holds QQQ shares with no call open, sell extra 7-day puts, k per
+100 shares of equity, marked daily at mid, ITM legs bought back at the ask, losses financed at T-bill + 1.5%, Reg T margin.
+Edge = CAGR points over the constant-leverage frontier (0.5-2.5x final wheel) at the same max drawdown.
+Scripts: wheel_gated_put_check.py, wheel_exdiv_check.py, wheel_spread_rr_check.py, wheel_skew_delta.py, smile_ratios.py,
+wheel_synth_crash_gated.py, wheel_overlay_walkforward.py, wheel_extra_put_real.py, wheel_sortino14.py, wheel_vwap.py.
+
+Bugs fixed before the rerun (all results below are on fixed code): ex-dates read from Polygon's dividend list (adj_close is
+split-only), stop exits no longer re-enter the same day, forced re-entry requires held-no-call, entry-day margin counted,
+skew terciles use expanding quantiles (no look-ahead), stale marks floored at intrinsic, crash sim marks time value.
+
+- The ATM put IV > call IV gate is mostly a dividend artefact: it fires 82% of the time when an ex-date falls within 9 days
+  vs 50% otherwise (gap +2.21 vs +0.08 vol points), but per-trade profit is not from those weeks (+0.318% n 11 vs +0.353%
+  n 91; ex-date weeks are 13% of gate days). Thresholds are unstable (> +0.25 pts x2 +5.79, > +0.5 +10.51, > +1 -7.97).
+- Gated put 0.20 x2: 45.42 / 2.21 / -8.97, edge +16.11 (IS +17.43, OOS +16.23); x3 52.95 / 2.34 / -9.36, +22.32;
+  > +0.5 pts at x3 49.95 / -11.52, +14.29. Bull put 0.20/0.05 x2 +11.89. 3-30 day expiries all negative IS or overall;
+  rolls: out +12.06, wheel +0.36, take-50% -12.51; stop 3% +10.03. Margin max 0.45-0.92, never a call in sample.
+- Skew/delta: fixed 0.20 best; every-day puts earn most in the lowest gap quintile, calls lose in every quintile.
+- Synthetic 1999-2026 (VXN x calibrated m 1.422 x 2020+ smile ratios): wheel 30.64 / -35.61, put 0.20 x2 every day
+  34.44 / -36.29, put 0.10 x2 32.72 / -32.16; 14-30 day versions blow up (dot-com 14d DD -70%).
+- Walk-forward (96 variants, pick best edge to year N-1, trade year N, 2021+ stitched): 37.25 / 2.02 / -12.02, edge +6.34
+  vs plain wheel 26.31 / -9.56 over the same years. Picks: 0.30 put in 2021 and 2023 (both lost, -3.98 / -5.07), 0.20 put
+  7d no roll 2022, 2024-26 (+6.89 / +6.92 / +20.79 / +28.19). IS (<=2023) pick = 0.20 put 7d, OOS edge +16.23, rank 5 of 97.
+- Every held-no-call day (no gate), real chains: put 0.10 x2 38.02 / 1.99 / -8.82 edge +9.19 (IS +11.83, OOS +7.60);
+  0.15 x2 +6.31; 0.20 x2 42.94 / -11.31 +7.74; x3 versions +5.05 to +8.42.
+- Costs ($0.65 per contract per leg, fills 25/50% of the spread past bid/ask): -0.1 to -0.6 edge. Not a problem.
+- Overnight gap shock with the extra puts open (shares + puts at intrinsic): -10% gap loses 30% of equity at x2 (40% at
+  x3) and puts maintenance at 1.15-1.19x equity (1.90 at x3) = margin call; -20% gap loses 60% (x2). Plain 1.0x loses 10%.
+- 21-day block bootstrap, 2,000 paths, CAGR p5/p50/p95 | P(DD < -20%): plain 1.0x 22.2/31.7/42.9 | 0%; 1.3x 28.0/40.9/56.3
+  | 6%; 1.5x 32.4/47.7/66.4 | 17%; put 0.10 x2 27.2/38.6/51.8 | 1%; put 0.20 x2 29.8/43.4/59.4 | 4%; put 0.20 x3
+  33.6/49.5/68.4 | 13%.
+Verdict: the extra put beats plain leverage by a few CAGR points honestly picked (+6 walk-forward, +2 to +4 synthetic), the
+IV gate is not trustworthy, and the gap risk is a margin call on a -10% night. Candidate for paper trading only, not live.
+
+Sortino / RSI of Sortino (user idea): rolling 14-day Sortino of QQQ, crossings of 0 and its 14-day mean, RSI(14) of the
+Sortino (crossings of 50, 30 up, 70 down, its own 14-day mean), as put gates / extra call triggers on the final wheel and as
+a QQQ in/out switch. Final wheel 31.29 / 1.83 / -9.56. Every gate loses 9-28 CAGR: best puts only RSI(Sortino) < 50 21.48 /
+-15.31, Sortino < 0 21.06 / -9.14, calls also on Sortino down-cross of 0 22.70 / -10.46. RSI(Sortino) never fell below 32.7
+since 2019, so the 30 up-cross never fires. QQQ switch: all below buy-hold 17.15% (best Sortino > 0, 11.26 / -28.81).
+
+VWAP (user idea): close vs session VWAP (5-min bars), rolling 14-day VWAP, weekly and monthly anchored VWAP, crossings up and
+down, same gates. Every gate loses: best session VWAP puts 5d after up-cross 28.25 / -17.35, weekly anchored same 28.37 /
+-17.21; weekly anchored calls on down-cross 19.79 / 1.77 / -7.64 (Sharpe below the wheel, so worse than de-levering). QQQ
+switch: all below buy-hold (best monthly anchored 12.18 / -26.01). Note: daily bars start 2019-01, the "from 2000" timing
+rows cover 2019 on. No wheel change from either.
 ## 2026-12-15: news-day gaps across all US stocks (fade, follow, bounce), refuted
 Goal: a news-driven stock trade with 100% CAGR. Data: Polygon grouped daily 2017+ (every ticker that traded, delisted
 included, unadjusted; ticker-days within 10 days of a split dropped), letters-only tickers.
@@ -4555,6 +4623,45 @@ cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS
 - Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
 **LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
 Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).
+
+## 2026-12-15: held-no-call extra put, wing / vol-scaled variants, synthetic crash run; Sortino windows
+
+Scripts: `engine/experiments/wheel_extra_put_wing.py`, `wheel_synth_crash_wing.py`, `wheel_sortino_windows.py`.
+`wheel_gated_put_check.path` now also takes k as a function of the entry day (vol scaling).
+
+**Wings and vol scaling on the no-gate extra put (held shares, no call open), fee $0.65/leg, slip 0.25 of the spread.**
+Edge is CAGR points over the constant-leverage frontier at equal max drawdown; gap shock is a one-night QQQ drop on
+every day an extra put is open, with maintenance / equity after it (above 1.0 = margin call).
+- Naked put 0.10 x2: 37.82 / 1.98 / -8.83, edge +8.96 (IS +11.60, OOS +7.39); gap -10% costs 30.0% of equity,
+  maintenance 1.15 (margin call); gap -20% costs 60.0%, maintenance 2.36.
+- Naked put 0.20 x2: 42.67 / 1.97 / -11.36, edge +7.36; gap -10% maintenance 1.19.
+- Bull put 0.10/0.02 x2: 35.48 / 1.90 / -8.89, edge +6.43 (IS +9.11, OOS +4.91); gap -10% costs 24.7%, maintenance
+  0.55; gap -20% costs 41.5%, maintenance 0.71. The only variant that survives a -20% gap without a margin call.
+- Bull put 0.10/0.02 x3: edge +4.31, gap -20% maintenance 1.09. Bull put 0.20/0.02 x2: edge +4.36 (IS +1.30).
+  Bull put 0.20/0.05 x2: edge +1.78 (IS -2.37). 0.20/0.05 x3: +0.27.
+- Vol-scaled k (base x clip(expanding median 20d RV / 20d RV, 0.5, 1.5)): put 0.10 x2 +4.92, put 0.20 x2 +1.43,
+  bull put 0.20/0.02 x3 -7.84. Scaling up in calm markets makes the gap losses worse (40% at -10%). Refuted.
+
+**Synthetic crash run (QQQ 1999-2026 with modelled option prices, smile from smile.json, calibrated m 1.422).**
+Shortcut: no 0.02-delta smile ratio exists, so P0.02 is extrapolated from P0.05 and P0.10 (ratio 1.449).
+cagr / sharpe / max dd | max maintenance / equity:
+- 1999-2026: wheel only 30.64 / 2.21 / -35.61 | 0.27; put 0.10 x2 32.72 / 2.26 / -32.16 | 0.69; put 0.20 x2
+  34.44 / 2.23 / -36.29 | 0.83; bull put 0.10/0.02 x2 32.34 / 2.25 / -32.79 | 0.53; x3 33.20 / 2.26 / -31.34 | 0.67;
+  bull put 0.20/0.02 x2 34.07 / 2.22 / -36.89 | 0.68.
+- Dot-com 2000-03..2002-10: wheel 44.22 / -35.67; put 0.10 x2 51.84 / -31.68; bull put 0.10/0.02 x2 50.45 / -32.41.
+- 2008 (2007-10..2009-03): wheel 29.91 / -18.35; put 0.10 x2 32.15 / -17.31; put 0.20 x2 26.90 / -18.19;
+  bull put 0.10/0.02 x2 31.75 / -17.49.
+- 2020-03..2026: wheel 31.31 / -10.53; put 0.10 x2 32.85 / -10.16; bull put 0.10/0.02 x2 32.57 / -10.17.
+In the synthetic crashes the 0.10 extra put adds about 2 CAGR points and slightly lowers drawdown; 0.20 loses in 2008.
+Daily synthetic bars do not model overnight gaps, so the gap-shock test above stays the binding risk.
+
+**Result.** Best risk-adjusted candidate: bull put 0.10/0.02 x2 on held-no-call days. Lower edge than the naked put
+(+6.43 vs +8.96) but no margin call even on a -20% gap. Candidate only, not adopted; needs the user's confirmation.
+
+**Sortino windows on the wheel (2020+).** Final wheel 31.29 / 1.83 / -9.56. RSI(Sortino14) bands 40/60 and 35/65 and
+raw Sortino 7/21/42/63 vs 0, as put gates or extra call triggers: all lose at equal drawdown. Best rows: 35/65 puts only
+outside the band 28.79 / 1.76 / -11.69; Sortino21 calls also on a down-cross of 0 31.54 / 1.92 / -11.46, below the
+1.1x frontier point 34.58 / -11.00. Refuted, and it is the tail of a long gate search, so multiple testing applies.
 - EDGAR 8-K/13D news events (`engine/reports/news_turnaround/events.csv`, 13,957 events 2025-01..2026-09: activist
   13D, buyback, FDA approval, primary endpoint, new CEO, strategic alternatives): 60-day mean return -3.8% to +3.4%
   per type (medians around 0, win 38-53%), split by whether the stock was down before. No event type is a trade, and
@@ -4611,6 +4718,99 @@ Verdict: no volume factor beats EW or momentum. Nothing for the wheel.
   vs every night 7.1% / 0.55 / -32.2%, IBS < 0.5 6.3% / 0.67. SPY 7.5% / 0.93 / -12.9%.
   Next: signal at 15:50 (tradable MOC) and as an overlay on the wheel (`vwap_overnight_wheel.py`).
 
+## 2026-12-15: extra put / bull put by wheel state
+
+Script: `engine/experiments/wheel_extra_put_states.py` (fee $0.65/leg, slip 0.25, edge vs the leverage frontier at equal
+DD, IS <= 2023 / OOS 2024+). State shares of sessions: held no call 40%, wheel put open 40%, call open 7%.
+- Wheel put open (cash): put 0.10 x2 35.27 / 1.71 / -14.89, edge -8.20; bull put 0.10/0.02 x2 32.12 / 1.61 / -16.56,
+  edge -16.12. Stacking a second put on the wheel's own put just doubles the same bet. Refuted.
+- Call open on held shares: put 0.10 x2 33.14 / 1.90 / -8.52, edge +5.23 (IS +6.23, OOS +3.63); bull put 0.10/0.02 x2
+  32.65 / 1.87 / -8.79, edge +3.93 (IS +5.68, OOS +2.66).
+- Every day: put 0.10 x2 43.71 / 1.84 / -15.80, edge -2.50; bull put 0.10/0.02 x2 37.97 / 1.71 / -16.48, edge -10.08.
+- All held days (with or without a call open): put 0.10 x2 39.39 / 2.03 / -8.83, edge +10.53 (IS +13.24, OOS +8.89),
+  gap -10% costs 30.0% and a margin call (maintenance 1.15); **bull put 0.10/0.02 x2 36.61 / 1.93 / -8.89, edge +7.55
+  (IS +10.33, OOS +5.93), gap -10% costs 24.7% (maintenance 0.55), gap -20% costs 41.5% (maintenance 0.71), no margin call.**
+Best candidate now: bull put 0.10/0.02 x2 on every day the wheel holds shares. Not adopted; needs the user's confirmation.
+
+## 2026-12-15: days to expiry of the held-day extra put
+
+Script: `engine/experiments/wheel_extra_put_dte.py` (all held days, fee 0.65, slip 0.25; before late 2022 the shortest
+QQQ expiries are weekly, so pick() takes the nearest listed one). cagr / sharpe / dd, edge (IS / OOS):
+- 2d: put 0.10 x2 37.91 / 2.01 / -14.11, edge -3.49 (+11.81 / -4.09); bull put 0.10/0.02 x2 35.48 / 1.92 / -12.84, -2.98.
+- 4d: put 0.10 x2 37.75 / 1.94 / -13.66, edge -2.50; bull put 35.33 / 1.86 / -13.69, -4.98.
+- 7d: put 0.10 x2 39.39 / 2.03 / -8.83, edge +10.53; bull put 36.61 / 1.93 / -8.89, +7.55.
+- 14d: put 0.10 x2 37.49 / 1.89 / -12.81, edge -0.91 (IS -7.20, OOS +8.90); bull put 35.35 / 1.84 / -12.51, -2.41.
+Only 7 days beats the frontier at equal drawdown; every other expiry has a max DD of -12.5 to -14%, so the +7.55 edge
+rests on one drawdown episode and is fragile. Sharpe stays above the wheel's 1.83 at every expiry (1.84-2.03), which is
+the more robust part of the result. Keep 7 days; treat the candidate's edge as smaller than measured.
+
+## 2026-12-15: paired bootstrap of the held-day extra put
+
+Script: `engine/experiments/wheel_extra_put_boot.py`. 21-day blocks, 2,000 paths, the same blocks for every series
+(all held days, 7d, fee 0.65, slip 0.25). Sharpe p5 / p50 / p95 | CAGR p50 | max DD p50 / p5:
+- wheel 1.0x 1.39 / 1.88 / 2.42 | 31.7 | -11.1 / -15.9
+- wheel 1.2x 1.37 / 1.85 / 2.39 | 37.8 | -13.2 / -19.0
+- put 0.10 x2 1.59 / 2.07 / 2.60 | 39.9 | -11.1 / -15.9
+- bull put 0.10/0.02 x2 1.50 / 1.98 / 2.52 | 37.1 | -11.4 / -16.3
+P(Sharpe above the wheel's): put 0.10 x2 100%, bull put 96%. Against wheel 1.2x: put 0.10 x2 higher CAGR in 92% of paths and
+shallower max DD in 89%; bull put higher CAGR in 31%, shallower DD in 87%.
+The Sharpe gain does not hinge on the single realised drawdown. Limits: only 2020+ history is resampled, and resampled daily
+returns ignore overnight gaps, which is where the naked put fails (margin call at -10%). Sharpe-first, the bull put
+0.10/0.02 x2 on all held days remains the candidate: about +0.10 Sharpe in the median path, same DD as the wheel.
+
+## 2026-12-15: Bitcoin weekend move vs Monday QQQ
+
+Script: `engine/experiments/btc_weekend_qqq.py`. Polygon crypto daily bars (X:BTCUSD, UTC days) start 2024-12, so 104
+weekends only (2024-12-23 on); split in halves instead of IS/OOS. Weekend BTC sd 2.54%.
+- Friday close to Monday open (not tradable, QQQ is shut): corr +0.446, t +5.04; bottom quintile -0.68%, top +1.05%.
+  Both halves agree (t +3.81 / +3.32): the weekend news BTC prices is simply priced into QQQ at the open.
+- Monday open to close (tradable): corr -0.217, t -2.24, small reversal; first half t -2.09, second half t -1.01;
+  quintile means +0.37% (q1) vs +0.19% (q5), a spread too small to trade after costs.
+- Monday close to Friday close: corr -0.027, t -0.27; halves flip sign (-0.169 / +0.151).
+No tradable edge, and the wheel sells at the close anyway. Refuted; sample too short to revisit until more crypto history.
+
+## 2026-12-15: the wheel seen from a CAD account, USD hedged or not
+
+Script: `engine/experiments/wheel_cad.py` (USDCAD daily from the tv cache, 2020-03 on: 1.3384 to 1.4380). Daily corr of
+QQQ and USDCAD -0.100, so the US dollar barely cushions QQQ selloffs for a CAD holder. cagr / sharpe / max dd:
+- Final wheel: USD (hedged, no carry) 31.29 / 1.83 / -9.56; hedged with a flat -1%/yr carry 29.98 / 1.76 / -10.24;
+  CAD unhedged 32.69 / 1.79 / -11.30.
+- Held-day bull put 0.10/0.02 x2: USD 36.61 / 1.93 / -8.89; hedged -1%/yr 35.24 / 1.87 / -8.91; CAD unhedged
+  38.07 / 1.91 / -10.69.
+Unhedged adds FX noise (DD 1.7-1.8 points deeper) but, once a realistic hedge carry is charged, keeps a slightly higher
+Sharpe and the USD's 7% rise over the window. No case for an FX hedge; judge the wheel in USD and accept USDCAD swings.
+Shortcut: the hedge carry is a flat -1%/yr, not the daily CA-US rate gap.
+
+## 2026-12-15: Reddit lead (15:00 0DTE SPY condor) as a sleeve next to the wheel
+
+Script: `engine/experiments/wheel_condor_sleeve.py` (rows from zerodte.py's every-day run: 1,258 condors 2021-01-04 to
+2026-12-14, +5.06% per trade on risk before commission, corr with the wheel's day return +0.034). Equity return = wheel
++ f x condor return; commission = 4 legs x fee over ~$83 risk per $1-wide condor (shortcut: fixed risk). fee 0.065
+stands in for SPX 10-wide spreads (about 10x less commission per $ of risk; no SPX data tested). cagr / sharpe / dd,
+edge vs the wheel frontier (IS <= 2023 / OOS 2024+):
+- fee 0: f 0.5% 37.55 / 2.09 / -10.47 edge +4.19 (IS -0.39, OOS +11.46); f 1% 44.01 / 2.29 / -11.83 +7.70 (-2.22 /
+  +21.23); f 2% 57.53 / 2.51 / -14.57 +14.93 (-6.41 / +36.79).
+- fee 0.065 (SPX-like): f 0.5% 37.15 / 2.08 / -10.54 +3.63 (-0.91 / +10.82); f 1% 43.17 / 2.26 / -11.97 +6.58
+  (-3.43 / +19.89); f 2% 55.71 / 2.45 / -14.83 +12.42 (-8.87 / +33.24).
+- fee 0.25: f 0.5% +2.06, f 1% +3.42, f 2% +5.12 (IS -2.37 / -6.28 / -15.97).
+- fee 0.65 (IBKR on SPY): f 0.5% 33.61 / 1.91 / -11.16 edge -1.29; f 1% -3.32; f 2% 40.24 / 1.89 / -17.47, -10.28.
+Sharpe rises a lot (uncorrelated sleeve), but the IS edge is negative in every row: 2021-2023 condor losses deepen the
+drawdown, and the whole gain is 2024+. On SPY at real IBKR commission it loses. Still a LEAD only for SPX/XSP with real
+quotes and fees; not adopted. Next would be pulling SPX 0DTE chains (Polygon I:SPX options), if the data plan covers them.
+
+## 2026-12-15: the 0DTE condor lead on real SPXW quotes, refuted
+
+The Reddit 0DTE lead (sell a 0.20-delta condor on SPY at 15:00 and hold it to the close, +5.06% per trade on SPY) failed as a wheel sleeve because SPY commissions ate it. SPX costs far less commission per dollar of risk, so `engine/experiments/zerodte_spx.py` reruns the trade on SPXW with ThetaData 5-minute quotes, selling at the bid and buying at the ask. It covers 1,343 days from 2021: Mon/Wed/Fri until 2022-05, every day after. Spreads are 5 and 10 points wide; puts, calls and condors; deltas 0.10 and 0.20. Settlement uses the SPX parity spot at 15:55 scaled by SPY's close over its 15:55 bar open, because the data plan has no SPX index bars.
+
+Every variant loses, even with zero commission:
+- 5-wide condor 0.20: -2.87% per trade (t -2.0).
+- 10-wide condor 0.20: -0.95% (t -0.8).
+- 10-wide put 0.10: -0.18% (t -0.4).
+- 10-wide call 0.20: -0.41% (t -0.5).
+
+IS and OOS are both negative in every row. Commission of $0.65 to $1.30 a leg makes each row worse by 0.1 to 1.3 points.
+
+The likely reason SPY looked good and SPX does not: SPXW bid/ask spreads are wide relative to the credit of a 5- or 10-point spread at 15:00. SPY's penny spreads cost much less relative to a $1 width. The premium seller's edge does not survive SPX quotes, and SPY's fees kill the SPY version. The 0DTE lead is closed. Rows are cached in `engine/.cache/zerodte_SPXW.parquet`.
 ## 2026-12-15: earnings-announcement premium on all liquid US stocks, refuted
 `engine/experiments/earn_premium.py`. Frazzini-Lamont: stocks earn more around scheduled earnings. Universe: 5,812
 Polygon grouped tickers whose median dollar volume reached $20M (delisted included), 4,418 with EODHD report dates,
@@ -4871,6 +5071,20 @@ volume. Trade the open in the direction of net, exit at the close or the next cl
   - Best 2021+ cell of all 36, picked after the fact (cluster 2, small, 21 days): 17% CAGR, Sharpe 0.76. That is about SPY (11.3%, Sharpe 0.72), and the same cell lost 1% a year in sample.
   - Insider role and small caps add nothing. Refuted.
 
+## 2026-12-15: VVIX gates on the wheel's puts, refuted
+
+`engine/experiments/wheel_vvix_gate.py` reuses the frame of `wheel_gates10.py`. The final QQQ wheel opens new puts only when a VVIX condition holds, or only when it does not, read at the close. VVIX is CBOE's volatility of VIX, taken from TradingView (`CBOE:VVIX`) because CBOE's own CSV timed out. Its timestamps had to be normalised to the date, or no day would have matched.
+
+Results, CAGR / Sharpe / max DD over all years (final wheel 31.29 / 1.83 / -9.56):
+
+| Gate | When it holds | When it does not |
+|---|---|---|
+| VVIX above its 1y median (42% of days) | 22.13 / 1.57 / -8.64 | 22.75 / 1.40 / -15.43 |
+| VVIX/VIX above its 1y median | 14.97 / 1.22 | 22.93 / 1.52 |
+| VVIX above 110 | 15.43 / 1.36 | 17.86 / 1.35 |
+| VVIX up over 5 days | 22.32 / 1.50 | 13.70 / 1.38 |
+
+No gate comes near the ungated wheel on CAGR or Sharpe. The only shallower drawdown, -8.64% for VVIX above its median, costs 9 CAGR points, far more than lower leverage would cost for the same drawdown. Refuted.
 ## 2026-12-15 Insider conviction buys (Form 4, purchase vs holdings), refuted
 `engine/experiments/insider_conviction.py`. One insider's open-market buy ($100k+) that is >= R of their holdings after
 the trade; one event per ticker per 90 days; K=10 book, 0.25% per side. 12 cells (R 0.2/0.5/0.8 x all/small x hold
@@ -4917,6 +5131,52 @@ Form 345 issuer (corporate acquirer) can map as a subject; not cleaned.
 +6.21% off; 118.4% vs const 1.17x 115.3%. 2021+: on 19%, basket +1.92% vs +5.13% off (wrong way); 57.6% vs const
 1.19x 65.7%, Sharpe 1.55 vs 1.71. Refuted.
 
+## 2026-12-15: implied correlation and VIX9D gates on the wheel's puts, refuted
+
+`engine/experiments/wheel_cor_gate.py` uses the same frame as the VVIX test, with TradingView series from 2019. Results, CAGR / Sharpe / max DD over all years (final wheel 31.29 / 1.83 / -9.56):
+
+| Puts only when | Result |
+|---|---|
+| COR1M above its 1y median | 23.27 / 1.56 / -8.91 |
+| COR3M above its 1y median | 24.30 / 1.59 / -8.88 |
+| COR1M up over 5 days | 25.47 / 1.66 / -11.04 |
+| VIX9D above VIX | 22.69 / 1.53 / -12.90 |
+| VIX9D/VIX above its 1y median | 26.11 / 1.63 / -9.06 |
+
+The complements are worse still: 13.7 to 17.4 CAGR. Refuted.
+
+After VVIX, the ten gates of `wheel_gates10`, Sortino/VWAP, pivots and HA, the pattern is clear: any gate that removes some put sales loses more CAGR than it saves in drawdown, because the put premium is the engine. Further ideas should add to the wheel (sleeves, extra legs) rather than gate it.
+
+## 2026-12-15: wheel plus gold (GLD) mix, marginal, not adopted
+
+`engine/experiments/wheel_gold_mix.py` mixes the final wheel with GLD, rebalanced daily, borrowing anything above 1.0 at T-bill + 1.5%. Edge is CAGR minus the wheel's own leverage frontier at equal max DD. The OOS edge column compares against the full-period frontier, so only the full-period edge is reliable. Daily correlation of the wheel with GLD is +0.139.
+
+Results, CAGR / Sharpe / max DD (wheel alone 31.29 / 1.83 / -9.56):
+
+| Mix | Result | Edge |
+|---|---|---|
+| 0.9 wheel + 0.1 GLD | 29.61 / 1.87 / -8.40 | +2.42 |
+| 0.8 + 0.2 | 27.88 / 1.89 / -8.54 | +0.22 |
+| 1.0 + 0.1 | 32.45 / 1.84 / -9.31 | +2.05 |
+| 1.0 + 0.2 | 33.57 / 1.83 / -10.35 | +0.63 |
+| 1.0 + 0.5 | 36.68 / 1.71 / -13.73 | -3.56 |
+| 1.2 + 0.4 | 41.56 / 1.75 / -14.20 | +0.27 |
+
+The best Sharpe gain is +0.06, from the 80/20 mix. The +2 edges at 10% gold rest on shaving one drawdown episode by about a point. The 2020-2026 sample also includes gold's large 2024-2025 rally, which flatters any gold holding. The gain is too small and too sample-dependent to adopt; the held-day bull put remains the stronger add-on (Sharpe 1.93, edge +7.55).
+
+## 2026-12-15: IPO lockup expiry short, refuted
+
+`engine/experiments/ipo_lockup.py` uses Polygon's IPO calendar: 1,087 US common-stock IPOs on NASDAQ/NYSE, 2019-06 to 2026-05, offer price at least $4 and not $10 (SPACs excluded). The event is the first session on or after listing + 180 days, the usual lockup length. It measures abnormal return vs IWM, with listing + 150 and + 210 days as placebos and a price of at least $3. No borrow cost is charged.
+
+Mean abnormal returns (a short earns the negative of these):
+
+| Event | [-5,+5] | [0,+5] | [0,+20] |
+|---|---|---|---|
+| Day 180 | +0.84% (t +0.9) | +0.98% (t +1.3) | -0.77% (t -0.9) |
+| Day 150 placebo | -2.31% (t -2.9) | -1.62% (t -2.7) | -3.95% (t -4.5) |
+| Day 210 placebo | -1.29% (t -2.8) | -0.30% (t -0.9) | -1.74% (t -2.1) |
+
+There is no lockup effect; if anything, day 180 is better than the days around it. What shows up instead is the known general underperformance of young IPOs against small caps. On days 150 to 170 it averages -3.95% in IS (t -4.8), but only -2.94% (t -1.4) in OOS 2024+. Recent IPOs are often hard to borrow, with fees of 10-50%+ a year, which would eat a 20-day -3% drift. The lockup short is refuted; generic IPO-drift shorting was not pursued because of the borrow cost and the weak OOS result (the same failure mode as the auditor-resignation shorts).
 ## 2026-12-15 Spin-offs (Form 10-12B), refuted
 `engine/experiments/spinoff.py`. 196 initial 10-12B filings, 104 matched to a new listing (Form 345 issuer CIK ->
 ticker, first trading session after the filing), 81 pass the filters. Delay 2 cells empty (20-session dollar-volume
@@ -4935,6 +5195,13 @@ book (K=10, 0.25%/side, borrow 5%/yr): every cell loses in 2017-2020 (-9..-14% C
 CAGR Sharpe 0.45, below SPY. The short works only after 2021, so it can't be picked honestly. Flagship veto: 2 of
 625 picks had a notice, no effect (55.8% vs 55.7% 2021+). Refuted.
 
+## 2026-12-15 Dividend cuts, raises and initiations on large caps, refuted
+`dividend_events.py`. Universe: each year's top 500 US stocks by dollar volume, 2017-2026, delisted names included.
+Polygon only has ex-dates, so the event is the ex-date and this tests the post-announcement drift. Abnormal return vs
+SPY from the ex-date close. Cuts (n 90) drift down but weakly: +60 -1.99% (t -1.1), +120 -2.06% (t -0.8), IS +0.64% at
++120 against OOS -6.12% (t -1.7). Raises (n 286): +20 IS +1.22% (t 2.4) flips to OOS -1.61% (t -1.4); nothing at
++60/+120. Initiations (n 29): IS +1% (n 11), OOS -9.9% at +60 and -13.5% at +120 (t -4.0, n 16), the opposite sign of
+the literature and too few names to trade. No stable drift in any bucket. Refuted.
 ## 2026-12-15 Issuer tender offers (SC TO-I), refuted
 `activist_13d "SC TO-I"`. 4,958 index rows, 1,137 events with a ticker, 337 pass filters. All 6 cells lose in
 2017-2020 (-3..-5% CAGR, Sharpe -0.09..-1.30); IS-best (all, 63d) 2021+ -2% CAGR Sharpe 0.00. Refuted. Unchecked guess:
@@ -4946,6 +5213,1722 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
 
+## 2026-12-15 Reverse-split drift: strong, but not tradable here
+`reverse_split.py`. All US reverse splits since 2017 from Polygon's market-wide splits feed, ETFs dropped (7,708
+splits; 2,655 with clean bars, mostly delisted names). Abnormal return vs IWM on adj_close from the execution close:
++20 -11.80% (t -13.4), +60 -21.42%, +120 -31.13% (t -20.5), +250 -40.29% (median -66%). It holds in both halves
+(IS <=2021 +20 -8.56% t -4.6, +120 -14.29%; OOS 2022+ +20 -12.53%, +120 -35.60% t -21.2) and in every bucket: ratio
+>= 1:10 is worst (+120 -34.78%), pre-split price >= $1 still drifts (+120 -16.55%, t -5.0). Names that delist inside
+the horizon drop out, so the true drift is if anything larger. A short book is the obvious trade, but these are
+penny / compliance names: hard to borrow (often 50-300% a year, frequently no locate) and rarely optionable, so the
+gross number cannot be captured at this account size with any confidence. `reverse_split_veto.py`: as a flagship veto
+it is a no-op; 37 of 625 picks ever had a reverse split, none in the 90/180/365 days before formation (the flagship's
+price and size filters already exclude them). Baseline unchanged (2016-2020 98.3% Sharpe 2.03, 2021+ 55.7% Sharpe
+1.74). Kept as a fact (never hold a stock long after a reverse split), not a strategy.
+
+## 2026-12-15 Reverse-split drift via puts or borrow, refuted
+`reverse_split_puts.py`. Of 2,369 reverse splits 2020+, 336 had ThetaData put quotes. auditor_scan.put_trade buys the
+~180 DTE (min 60) put nearest the money at the ask on the first quote after the split and holds it to expiry: mean
+-36%, median -70%, win 25% (t -6.9); IS <=2021 n 57 -39%, OOS 2022+ n 279 -35%. Median ask is 37.9% of spot at 156 DTE:
+the market prices the drift into the puts. The optionable subset also drifts far less (raw short over the same window
++5% mean vs the -31% abnormal of the whole set): the drift lives in names with no options. Borrow today (IBKR file, 378
+names that split in the last 180 days): 87% listed, fee median 73.1% a year, p75 205.2%, 49% of listed above 50%. At a
+73% fee a 120-day short pays about 24% in borrow against a 31% mean abnormal drop with fat right tails, before
+locate failures and recalls. Not worth running. Closed.
+
+## 2026-12-15 Month-end pension rebalancing flow, refuted
+`rebalance_flow.py`. Signal at the close 5 sessions before each month's last session: SPY minus AGG return month to date
+(when stocks beat bonds, balanced funds should sell stocks into the month end, most at quarter ends). 119 month ends
+2017-01..2026-11 (Polygon bars start 2017). Into the month end (T-5 to T), top minus bottom tercile: IS <=2021 SPY
+-1.73% (t -1.9, corr -0.36), QQQ -1.67% (t -1.6); OOS 2022+ SPY -0.61% (t -0.9), QQQ -0.88% (t -1.0). Quarter ends,
+where the flow is largest, flip: IS corr -0.72 but OOS +0.15 / +0.22 (hi-lo +0.33% / +0.52%). The first 3 sessions of
+the next month show no reversal (|t| <= 0.8). Right sign on plain month ends but never t 2, and the wrong sign where the
+theory is strongest: this is generic short-term reversal, already tested. Refuted.
+
+## 2026-12-15 Variance-risk-premium put gate on the final wheel, refuted
+`wheel_vrp_gate.py`. VRP = VXN (FRED VXNCLS) minus QQQ 20-day realized vol, read at the close; new puts only when the
+condition holds vs only when it does not. Final 31.29 / 1.83 / -9.56. VRP > 0 (75% of days) 15.59 / 1.57 / -9.86;
+VRP > 1y median 19.70 / 1.57 / -8.64 (NOT 22.72 / 1.45); VXN/RV20 > 1y median 19.71 / 1.56 / -8.64; VRP up over 5d
+15.56 / 1.25 / -14.55. Every gate halves CAGR for at most a 1-point DD gain and lower Sharpe; same as every put gate
+before it. Refuted.
+
+## 2026-12-15: Crisis diversifiers next to the final wheel (engine/experiments/wheel_diversifiers.py)
+
+Final QQQ wheel mixed daily with TLT, IEF, DBMF, KMLM, BTAL, TAIL or GLD (total return), weights 0.9/0.1, 0.8/0.2,
+1.0/0.1, 1.0/0.2, 1.0/0.3, borrowing above 1.0 at T-bill + 1.5%. Window 2021+ (KMLM inception), edge = CAGR minus the
+wheel's own leverage frontier on the same window at equal max DD. Wheel alone 2021+: 26.31% / Sharpe 1.78 / -9.56%.
+
+- TLT (corr +0.08, own -7.3%/yr): edges -3.5 to -14.5. IEF: -0.9 to -7.5. Bonds lost in the 2022 rate shock.
+- DBMF (corr +0.09, +9.5%/yr): edges -2.6 to -7.7, Sharpe up to 1.87 but DD worse. KMLM (corr -0.11): edges -1.8 to
+  -5.6, IS Sharpe up to 2.15 but OOS at most 1.78.
+- TAIL (corr -0.50, -8.5%/yr): edges -0.1 to -4.7.
+- GLD: 0.9/0.1 edge +2.04, 1.0/0.1 +1.60, larger weights fade to -0.54; same as the earlier gold test.
+- BTAL (anti-beta, corr -0.48, own -3.5%/yr): the only consistent positive edge. 0.9/0.1 23.41% / 1.89 / -7.61%
+  (edge +2.81; IS 1.98, OOS 1.88); 0.8/0.2 20.48% / 1.97 / -6.51% (edge +3.01; IS 2.02, OOS 1.98); 1.0/0.2 24.90% /
+  1.87 / -8.25% (edge +2.43).
+
+Caveats: short window, 35 combinations tested, BTAL loses money on its own and relies on its negative correlation.
+Follow-up below re-runs BTAL and GLD from 2020-03 with levered mixes. No live change.
+
+Follow-up from 2020-03 (the wheel's full window, DV_START=2020-03-02): BTAL does not hold up. The corr is -0.38 and
+BTAL's own return is -6.1%/yr. 0.9/0.1 keeps edge +2.38 (27.47% / 1.88 / -7.80%), but 0.8/0.2 flips from +3.01 to
+-4.05 and 1.0/0.2 from +2.43 to -2.21. Every levered wheel + BTAL (+ GLD) mix from 1.2x to 1.5x has a negative
+edge, -2.5 to -5.2. GLD repeats: 0.9/0.1 edge +2.42 (29.61% / 1.87 / -8.40%), 1.0/0.1 +2.05, larger weights fade.
+Verdict: BTAL is a 2021+ artefact (it helped in 2022 and hurt in the 2020 rebound). No diversifier beats plain wheel
+leverage except a small GLD sleeve, which is already known and not adopted.
+
+## 2026-12-15: S&P 500 additions drift (engine/experiments/index_inclusion.py)
+
+Wikipedia dropped its "Selected changes" table, so only additions are testable, from the constituents table's
+"Date added" column (current members only, survivorship flatters). 155 additions 2017+, 137 with bars. Abnormal
+return vs SPY around the effective date: -5..0 -0.98% (t -0.6), +20 -0.82% (t -1.0), +60 +1.87% (t +0.8), +120
++3.75% (t +0.8). IS <= 2021: -2.81 / -0.51 / +0.38 / +0.38; OOS 2022+: +0.72 / -1.11 / +3.41 / +7.34, none with |t| > 1.5.
+Verdict: no inclusion effect left, neither the run-up nor the post-inclusion reversal. Deletions untested (no data).
+
+## 2026-12-15: Frog-in-the-pan as a flagship veto (engine/experiments/fip_veto.py)
+
+Information discreteness ID = sign(12-1 return) x (% down days - % up days) per flagship pick at formation (517 of
+625 picks have 150+ sessions). Mean pick month return by ID tercile: continuous 4.38%, mid 4.29%, discrete 5.25%
+(2016-2020: 4.66 / 5.68 / 8.19; 2021+: 4.24 / 3.41 / 3.99). The flagship's jumpy picks are its best, the opposite of
+the frog-in-the-pan premise. Vetoing them into SPY: top ID tercile (169 vetoed) Sharpe 1.87 to 1.71 (2016-2020 2.03 to
+1.87, 2021+ 1.74 to 1.59), CAGR 75.7% to 57.2%, DD -21.0% to -16.0%; ID > 0 (123 vetoed) Sharpe 1.77, both halves
+lower. Refuted; FIP stays a standalone-book result only. (Baseline here is the monthly basket from flagship_history,
+Sharpe 1.87, not the 1.92 daily figure.)
+
+## 2026-12-15: Jade lizard on the final wheel (engine/experiments/wheel_jade_lizard.py)
+
+A 7d OTM QQQ bear call spread sold back to back next to the wheel's put, on cash days only or every day, short/long
+call deltas 0.10/0.05, 0.15/0.05, 0.20/0.10, 0.30/0.15, 1 or 2 spreads per 100 shares, P&L compounded into the final
+wheel (frame of wheel_held_spread). Final wheel 31.29% / 1.83 / -9.56%.
+- Cash days (156-157 spreads): edges -3.31 to +0.11, best 0.15/0.05 x1 31.40% / 1.82 / -9.39% (+0.11), 0.10/0.05 x1
+  31.33 / 1.83 / -9.21 (+0.04). Sharpe never above 1.83. (Variants with DD below the wheel's are compared with the 1.0x
+  frontier floor, so their small edge is slightly understated, not enough to matter.)
+- Every day (283-286 spreads): edges -1.49 to -17.71; the calls on held days double up the short-call exposure.
+Verdict: refuted. Selling calls against QQQ's drift earns nothing net; the wheel's put already holds the premium.
+
+## 2026-12-15: Inverse-volatility sizing inside the flagship basket (engine/experiments/flagship_invvol.py)
+
+Each month's pick weights rescaled by 60-session daily vol before formation (538 of 625 picks with history, the rest
+get the month's median; median vol 2.9%/day), monthly exposure and conviction multiplier kept. Rebuilt baseline from
+flagship_history (sum w x ret) tracks basket_ret at corr 0.976 and reproduces Sharpe 1.92 / DD -18.6%.
+- Baseline 72.6% / Sharpe 1.92 / -18.6% (2016-2020 2.04, 2021+ 1.82).
+- 1/vol 63.2% / 1.84 / -13.0% (1.96, 1.74). 1/sqrt(vol) 67.1% / 1.89 / -15.2% (2.01, 1.79). 1/vol capped at 0.5-2x the
+  original weight 64.9% / 1.88 / -13.2% (1.97, 1.82).
+Verdict: refuted on Sharpe, no variant beats the baseline in either half; the high-vol picks carry the return. Only
+upside is a lower max DD (-13% vs -18.6%), a single-event statistic, not enough to trade the Sharpe for.
+
+## 2026-12-15: Flagship picks reporting earnings in the holding month (engine/experiments/flagship_earnings.py)
+
+EODHD report dates for 590 of 625 picks; 197 report inside the month. Mean month return: reporters 5.07%, non-reporters
+4.00%, unknown 4.94% (2016-2020: 4.91 vs 5.24; 2021+: 5.16 vs 3.15), so the sign flips between halves. Vetoes into SPY
+against the monthly baseline Sharpe 1.87 (2016-2020 2.03, 2021+ 1.74): reporters 1.65 (1.87, 1.47); reporters with a
+negative last surprise (64 picks) 1.79 (2.08, 1.56); non-reporters 1.34 (1.37, 1.31). Refuted: holding through
+earnings neither helps nor hurts reliably, and every veto loses Sharpe overall.
+
+## 2026-12-15: Flagship picks in their second month (engine/experiments/flagship_hold2.py)
+
+Month-2 return (next formation to the one after, adj_close) for 535 of 625 picks: month 1 4.86%, month 2 1.89%, excess
+vs SPY +0.82% (t +1.1); 2016-2020 +0.69% (t +0.6), 2021+ +0.90% (t +1.0). A 2-month overlapping book (half this month's
+basket, half last month's picks) drops Sharpe 1.87 to 1.63 (2016-2020 2.03 to 1.82, 2021+ 1.74 to 1.46), CAGR 75.7% to
+48.0%. Refuted: the flagship's edge is a one-month effect; keep the monthly rebalance.
+
+## 2026-12-15: Flagship entry delay on the current book (engine/experiments/flagship_entry_delay.py)
+
+Each pick of the current flagship history (core + max_dil + RSI/SI/small skips + SPY pullback half) bought k sessions
+after the formation close and held to the next formation (adj_close, 538 of 625 picks with bars; the rest keep the
+history ret at every k, which flatters the delayed arms). k = 0 rebuilt from bars matches the history (corr 0.998,
+mean 4.58% vs 4.66%).
+
+| entry | pick mean / month | excess vs SPY | all CAGR / Sharpe / DD | 2016-2020 Sharpe | 2021+ Sharpe |
+|---|---|---|---|---|---|
+| k = 0 (formation close) | 4.58% | 3.61% | 70.7% / 1.87 / -19.9% | 1.97 | 1.78 |
+| k = 1 | 3.92% | 3.15% | 61.0% / 1.64 / -23.3% | 1.73 | 1.57 |
+| k = 2 | 3.12% | 2.48% | 48.9% / 1.46 / -27.2% | 1.58 | 1.35 |
+| k = 3 | 2.91% | 2.41% | 46.3% / 1.38 / -28.4% | 1.54 | 1.23 |
+| k = 5 | 2.61% | 2.30% | 42.3% / 1.34 / -27.1% | 1.50 | 1.20 |
+
+The 2026-12-13 test on the older book (rebal_timing_score) lost little at +1 (Sharpe 1.55 vs 1.53); the current book
+loses 0.23 Sharpe per day of delay at first, both halves, so the newer skips pick names that run in the first
+sessions. Live implication: the published Sharpe assumes buying at the month-end close the signal is computed on.
+Next-day fills should expect about 1.64 before costs; to keep the backtest, form the book from near-close prices and
+send market-on-close orders on the last session of the month. Not changed live.
+
+## 2026-12-15: Flagship pullback months, idle half in SPY/QQQ (engine/experiments/flagship_idle_half.py)
+
+17 of 122 months run at exposure 0.5. Book = exposure x basket_ret + (1 - exposure) x X. Pullback months average basket
+3.08%, SPY 0.72%, QQQ 0.75%. Idle in cash (official) 72.6% / Sharpe 1.92 / DD -18.6%; SPY 73.3% / 1.91 / -15.7%; QQQ
+73.4% / 1.91 / -15.6%; full basket (no pullback rule) 75.7% / 1.87 / -21.0%. Halves: cash 2.04 / 1.82, SPY 2.03 / 1.80,
+QQQ 2.03 / 1.81. A tie on Sharpe (+0.7-0.8 CAGR, lower DD, Sharpe -0.01); keep cash, which also earns T-bill live.
+
+Frame note: flagship_history's basket_ret is the unscaled basket; the official 1.92 applies exposure. The 2026-12-15
+veto tests (fip_veto, flagship_earnings, reverse_split_veto) used the unscaled basket_ret (Sharpe 1.87) as the
+baseline and scaled the vetoed picks by exposure; this touches only the 17 pullback months, and every veto there lost
+0.08-0.53 Sharpe, so the verdicts stand. flagship_invvol and flagship_entry_delay rebuild sum(w x ret) with exposure
+and are exact.
+
+## 2026-12-15: Flagship intra-month stop-loss per pick (engine/experiments/flagship_stop.py)
+
+Exit a pick at the first close at or below -s from the entry close (fixed) or from its running peak (trailing), cash
+until the next formation. 538 of 625 picks have bars (rebuilt return corr 0.998 with history). [all | 2016-2020 | 2021+]
+CAGR / monthly Sharpe / max DD: no stop 70.7 / 1.87 / -19.9 | 1.97 | 1.78. Fixed 10% 53.9 / 1.48 / -27.6; trail 10%
+44.8 / 1.44 / -20.3; fixed 15% 58.2 / 1.56; trail 15% 52.3 / 1.48; fixed 20% 66.8 / 1.76 / -22.2; trail 20% 63.4 /
+1.67; fixed 25% 67.7 / 1.77 / -19.9; trail 25% 65.9 / 1.72. Every stop lowers Sharpe in both halves and none lowers
+max DD: stopped picks rebound within the month. Refuted; hold to the next formation. Close-only fills (gaps through the
+stop would be worse).
+
+## 2026-12-15: Flagship intra-month take-profit per pick (engine/experiments/flagship_takeprofit.py) - CANDIDATE
+
+Exit a pick at the first close at or above +s from the entry close, cash until the next formation, proceeds not
+reinvested; TP_LEV levers the take-profit books with 5%/yr borrow. [all | 2016-2020 | 2021+] CAGR / monthly Sharpe /
+max DD (monthly). Base 70.7 / 1.87 / -19.9 | 89.2 / 1.97 / -9.2 | 56.1 / 1.78 / -19.9.
+Unlevered: tp 8% 42.8 / 1.95 / -14.5; tp 10% 50.6 / 2.11 / -12.5 (2.46 | 1.83); tp 12% 56.1 / 2.11 / -12.0 (2.43 |
+1.85); tp 15% 57.8 / 2.08 / -12.3 (2.42 | 1.82); tp 20% 61.2 / 2.01 / -12.6 (2.25 | 1.82); tp 25% 63.2 / 1.89 / -18.6;
+tp 40% 76.0 / 1.83; tp 60% 70.1 / 1.89. At 1.5x: tp 10% 77.0 / 2.03 / -18.9; tp 12% 86.2 / 2.03 / -18.2 (2021+ 67.8 /
+1.78 / -18.2); tp 15% 89.1 / 2.01 / -19.6; tp 20% 94.5 / 1.95 / -20.0. At 1.3x: tp 12% 73.8 / 2.06 / -15.7.
+A plateau from 10% to 20%: capping in-month spikes cuts DD from -19.9 to about -12 and lifts Sharpe 1.87 to 2.0-2.1,
+so 1.5x leverage gives about +15 CAGR at equal DD. But the gain is mostly 2016-2020; 2021+ Sharpe is only level
+(1.82-1.85 vs 1.78) while 2021+ DD falls -19.9 to -12. Close-to-close trigger and fill; monthly DD only; leverage on
+small caps may be limited. Not adopted; next check fills with an intraday limit order at +s.
+
+### Limit-fill check (engine/experiments/flagship_tp_limit.py)
+
+A resting limit sell at +s (fill at the open if it gaps over, else at the limit on the session high) triggers more
+often (tp 12% on 33.3% of picks vs 27.5%) and sells intraday spikes that close higher. Unlevered [all | 2016-2020 |
+2021+]: tp 10% 41.8 / 1.96 / -13.9 (2.28 | 1.70); tp 12% 47.4 / 2.01 / -13.0 (2.39 | 1.71); tp 15% 52.0 / 2.02 /
+-13.8 (2.46 | 1.68); tp 20% 59.0 / 2.05 / -14.1 (2.34 | 1.82); base 1.87 (1.97 | 1.78). At 1.5x tp 20% 90.9 / 1.98 /
+-22.1. At 10-15% the 2021+ Sharpe falls below the base; only tp 20% stays level (1.82): the gain is 2016-2020. Verdict: weak. Only the close-triggered version (decided near the close) holds
+2021+ Sharpe level, with lower DD; not adopted. A DD reducer at best, not a Sharpe edge in recent years.
+
+## 2026-12-15: Flagship equity-curve gate (engine/experiments/flagship_equity_curve.py)
+
+Next month's exposure x0.5 or x0 when the official book's own trailing 1/3/6-month return is below 0, or its equity is
+below its 6/10-month average (state known at formation); plus the reverse. [all | 2016-2020 | 2021+] CAGR / monthly
+Sharpe / max DD: official 72.6 / 1.92 / -18.6 | 2.04 | 1.82. Best: past 6m < 0 x0.5 70.6 / 1.90 / -15.1; equity < 10m
+avg x0.5 70.4 / 1.89 / -15.1; past 3m < 0 x0.5 68.1 / 1.88 / -11.0 (1.78 2021+); past 1m < 0 x0.5 59.9 / 1.84. Every
+x0 version and every reverse version is worse. No gate raises Sharpe in either half; past 3m x0.5 is a DD reducer
+(-18.6 to -11.0) at Sharpe -0.04. Refuted.
+
+## 2026-12-15: Flagship picks hedged with their sector ETF (engine/experiments/flagship_sector_hedge.py)
+
+Each pick paired with a short of its own sector ETF (same-month etf_ret from flagship_history), h = 0.25/0.5/1, and a
+SPY hedge for reference; borrow ignored. Pick corr with own ETF +0.43, with SPY +0.23. [all | 2016-2020 | 2021+] CAGR /
+monthly Sharpe / max DD: official 72.6 / 1.92 / -18.6 | 2.04 | 1.82. ETF h 0.25 66.6 / 1.93 / -17.0 (2.04 | 1.85);
+h 0.5 60.4 / 1.90 / -15.5; h 1 47.9 / 1.67 / -15.2. SPY h 0.25 67.7 / 1.90 / -19.5; h 0.5 1.86; h 1 1.69 / -22.5.
+The sector carries part of the alpha (the picks come from the top-accelerating sectors), so hedging it gives up return
+as fast as risk. Best is a tie (1.93 vs 1.92, before borrow on thin ETFs). Refuted.
+
+## 2026-12-15: The flagship's sector ranking traded as ETFs (engine/experiments/flagship_sector_etfs.py)
+
+Equal-weight top-k sector ETFs by the flagship's all_sectors rank, same-month etf_ret. [all | 2016-2020 | 2021+] CAGR /
+monthly Sharpe / max DD: top 1 -13.6 / -0.17 / -89.3; top 3 -5.3 / -0.13 / -58.6; top 5 1.7 / 0.19 / -36.2; top 10
+4.5 / 0.35 / -27.5; SPY 13.9 / 0.95. As a 20% sleeve next to the official book (72.6 / 1.92 / -18.6): top 10 57.1 /
+1.83 / -15.9, top 5 1.82, top 3 1.79, top 1 1.76; 30% sleeves worse. The acceleration ranking has no value at the ETF
+level (top-1 ETF loses money); the edge is entirely in the stock selection inside the sectors. Refuted.
+
+## 2026-12-15: Flagship exposure by the month's pick count (engine/experiments/flagship_pick_count.py)
+
+Official book by pick count: 1-3 picks 37 months mean +8.04% std 11.01% Sharpe 2.53 (halves +7.69 / +8.46); 4-5 picks
+32 months +2.92% / 6.06% / 1.67; 6-7 picks 33 months +3.24% / 8.56% / 1.31; 8+ picks 20 months +6.04% / 9.50% / 2.20.
+U-shape, but scaling exposure on it lowers Sharpe (official 72.6 / 1.92 / -18.6): x0.5 when <= 3 picks 52.4 / 1.83;
+x1.5 when >= 6 86.0 / 1.82 / -24.1; inverse x0.5 when >= 6 57.0 / 1.84 / -13.6; x1.5 when <= 3 92.0 / 1.83 / -20.0;
+x2 when <= 3 111.7 / 1.73 / -21.3; x1.5 when <= 3 and x0.75 at 4-7 84.3 / 1.77 / -16.2. The few-pick months earn more
+but are more volatile, so equal exposure is already near the best mix. Refuted.
+
+## 2026-12-15: Flagship holding days (engine/experiments/flagship_hold_days.py)
+
+Each pick sold at the close k sessions after formation, cash until the next formation. [all | 2016-2020 | 2021+] CAGR
+/ monthly Sharpe / max DD: full month 70.7 / 1.87 / -19.9 | 1.97 | 1.78; exit day 3 19.9 / 1.23 / -20.7; day 5 23.6 /
+1.33 / -16.8; day 10 39.5 / 1.54 / -22.1; day 15 58.6 / 1.61 / -20.5 (2021+ 1.38). The return accrues across the
+whole month and the late weeks carry the best risk-adjusted part; early exit loses everywhere. Refuted.
+
+## 2026-12-15: Flagship buy-the-dip add-on per pick - CANDIDATE (engine/experiments/flagship_dip_add.py, flagship_dip_limit.py)
+
+When a pick first falls -d from its entry close, add a x its original weight and hold to the next formation (the mirror
+of the refuted stop-loss). [all | 2016-2020 | 2021+] CAGR / monthly Sharpe / max DD (monthly); base 70.7 / 1.87 /
+-19.9 | 1.97 | 1.78.
+- Close trigger, no borrow (flagship_dip_add): d 10% +0.5 80.2 / 1.99 / -17.3 (2.15 | 1.86); 10% +1 89.5 / 2.05 / -20.0
+  (2.28 | 1.86); 15% +0.5 77.7 / 1.95; 20% +0.5 73.1 / 1.91; 30% +1 75.7 / 1.95.
+- With 5%/yr borrow on the added weight, close trigger vs a resting limit buy at -d (fill at the open if it gaps below,
+  else at the limit on the low), flagship_dip_limit: close 10% +0.5 79.7 / 1.98 / -17.4 (2.14 | 1.85); limit 10% +0.5
+  82.4 / 1.99 / -19.6 (2.11 | 1.88); limit 12% +0.5 83.1 / 2.00 / -17.4 (2.13 | 1.89); limit 12% +1 95.4 / 2.04 / -22.7
+  (2.22 | 1.89); limit 15% +0.5 78.9 / 1.97 / -18.2; limit 8% +0.5 1.83 and +1 1.73 (too many fills).
+Sharpe up +0.1 in both halves on a plateau 10-15%, after borrow and with realistic limit fills; adds fire on 23-30% of
+picks. Consistent with the stop result: picks mean-revert inside the month. Caveats: 87 of 625 picks have no bars
+(mostly delisted) and keep their history return with no add, so adds into names that went to zero are missing; DD is
+month-end only; adds raise gross exposure (about +0.15 on average). Not adopted; next check the add's effect on the
+delisted picks and intra-month DD.
+
+Delisted / no-bar check: 57 of 625 picks are delisted, mean month return +5.1%, worst -24.8% (acquisitions, not
+blow-ups). The 87 no-bar picks now get the add when the history mae (worst in-month drop) reaches -d, filled at -d:
+close 10% +0.5 78.8 / 1.96 / -17.4 (2.10 | 1.84); limit 10% +0.5 81.5 / 1.96 / -19.6 (2.07 | 1.86); limit 12% +0.5
+82.6 / 1.99 / -17.7 (2.10 | 1.89); limit 12% +1 94.3 / 2.01 / -23.3 (2.17 | 1.88); limit 15% +0.5 78.7 / 1.96 / -18.2.
+Still about +0.1 Sharpe in both halves. Next: daily intra-month DD.
+
+## Flagship dip add-on, daily intra-month equity (2026-12-15) — REFUTED as an upgrade
+
+`flagship_dip_daily.py` marks each month's book every session: picks follow their adj_close path, cash stays flat, and the add is bought at the limit fill on the first session whose low reaches -d (borrow ignored here). Picks without bars, or with gaps in their bars, stay flat and book their monthly return on the last day. CAGR matches the monthly frame (70.1 vs 70.7), so the chaining is right. Format: CAGR / daily Sharpe (annualised) / daily max DD, for all | 2016-2020 | 2021+.
+
+- No add: 70.1 / 1.63 / -30.6 | 90.3 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- Limit 12% +0.5: 82.8 / 1.62 / -37.3 | 104.2 / 1.80 / -37.3 | 68.8 / 1.47 / -28.8
+- Limit 10% +0.5: 82.3 / 1.60 / -37.3 | 103.1 / 1.78 / -37.3 | 68.6 / 1.45 / -29.6
+- Limit 12% +1: 95.6 / 1.56 / -44.0 | 118.5 / 1.67 / -44.0 | 80.6 / 1.48 / -32.5
+
+At daily resolution the add-on's Sharpe gain disappears: 1.62 vs 1.63 overall, worse in 2016-2020 and only +0.06 in 2021+. The daily max DD gets deeper (-37.3% vs -30.6%). The +0.12 monthly Sharpe came from month-end sampling hiding the intra-month dip that the add-on doubles into. This is effectively leverage bought at the worst moment, so it is not adopted.
+
+Side finding that matters for going live: the official flagship's real intra-month max DD is about -30.6% (2016-2020), not the -18.6% month-end figure, and its daily Sharpe is about 1.63, not 1.92. Monthly numbers understate the flagship's path risk.
+
+## Flagship daily vol target (2026-12-15) — REFUTED
+
+`flagship_voltarget_daily.py` takes the daily flagship book (flagship_dip_daily frame, no add), whose realised vol is 0.37. It scales exposure each day by target / trailing 20-session realised vol, using the value known at yesterday's close. Costs: 5%/yr borrow above 1x and 0.1% per unit of exposure change. Format: CAGR / daily Sharpe / daily max DD, for all | 2016-2020 | 2021+.
+
+- Base: 70.1 / 1.63 / -30.6 | 90.4 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- Target 0.25, cap 1.0: 45.1 / 1.58 / -23.7
+- Target 0.25, cap 1.5: 47.8 / 1.48 / -27.5
+- Target 0.35, cap 1.0: 56.0 / 1.64 / -24.2 | 67.0 / 1.93 / -24.2 | 48.5 / 1.45 / -24.0
+- Target 0.35, cap 1.5: 64.5 / 1.53 / -33.9
+- Target 0.45, cap 1.0: 61.7 / 1.65 / -27.2 | 75.6 / 1.98 / -27.2 | 52.4 / 1.44 / -24.1
+- Target 0.45, cap 1.5: 77.3 / 1.57 / -35.7
+
+The best variant gains only +0.02 Sharpe for 8-14 points of CAGR, which is no better than simply holding less. Levering up in calm periods (cap 1.5) hurts. The flagship's vol is not predictive enough to time, the same verdict as the vol-managed QQQ test.
+
+## Flagship daily SPY/QQQ crash breaker (2026-12-15) — REFUTED
+
+`flagship_crash_breaker.py` takes the daily flagship book and moves it to cash for the rest of the calendar month once SPY's (or QQQ's) close is X% below its 20-session high. The decision is made at that close and applied from the next session, with a 0.1% cost per exit. Format: CAGR / daily Sharpe / daily max DD, for all | 2016-2020 | 2021+.
+
+- Base: 70.1 / 1.63 / -30.6 | 90.4 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- SPY 5%: 44.3 / 1.44 / -22.8; SPY 8%: 50.2 / 1.48 / -28.6; SPY 10%: 56.2 / 1.58 / -24.0
+- SPY 15%: 62.9 / 1.62 / -26.5 | 71.7 / 2.01 / -19.3 | 56.9 / 1.41 / -26.5
+- QQQ 5%: 39.8 / 1.42 / -26.8; QQQ 8%: 48.9 / 1.54 / -22.8; QQQ 10%: 48.5 / 1.48 / -27.5
+- QQQ 15%: 64.9 / 1.65 / -26.5 | 87.0 / 2.09 / -22.0 | 50.6 / 1.36 / -26.5
+
+Every breaker cuts the March 2020 drawdown, so 2016-2020 Sharpe rises to about 2.0. In 2021+, however, every variant is equal or worse (Sharpe 1.06-1.41 vs 1.41), and overall Sharpe never beats 1.65 vs 1.63. The flagship recovers fast after index sell-offs, so being out costs more than the drawdowns it avoids. This is the same verdict as the monthly equity-curve gate.
+
+## Flagship take-profit at daily resolution (2026-12-15) — REFUTED (fragile)
+
+`flagship_tp_daily.py` takes the daily flagship book and sells each pick at the close of the first session that closes at or above +s since formation (0.1% cost). The proceeds sit in cash to month end. Format: CAGR / daily Sharpe / daily max DD, for all | 2016-2020 | 2021+.
+
+- No take-profit: 70.1 / 1.63 / -30.6 | 90.3 / 1.92 / -30.6 | 56.9 / 1.41 / -26.5
+- 12%: 54.8 / 1.66 / -28.3; 15%: 56.7 / 1.64 / -28.3; 20%: 60.2 / 1.65 / -29.1; 25%: 62.2 / 1.67 / -28.5
+- 30%: 65.8 / 1.69 / -28.5 | 81.9 / 1.91 / -28.5 | 55.1 / 1.52 / -25.1
+- 40%: 75.1 / 1.79 / -28.4 | 91.0 / 1.97 / -28.4 | 64.5 / 1.66 / -25.2
+- 50%: 73.9 / 1.76 / -28.4 | 89.8 / 1.94 / -28.4 | 63.4 / 1.62 / -25.2
+
+TP 40% looked like a win on all three measures, so `flagship_tp_hits.py` lists every trigger. There are 35 hits, 21 of which gained. The summed weight × (sell − end) is +0.384, split +0.012 in 2016-2020 and +0.371 in 2021+.
+
+Three high-weight picks explain more than all of it:
+- 2025-12 PLG (w 0.5): +0.169
+- 2025-12 SVM (w 0.5): +0.129
+- 2025-04 NXT (w 0.8): +0.095
+
+Without them the sum is negative. Selling winners early also cost MVST 2024-11 (-0.145) and OSTK 2020-06 (-0.133). The edge rests on two months, so it is not adopted. This matches the earlier monthly take-profit verdict (weak, 2021+ only).
+
+## Wheel + flagship mix at daily resolution (2026-12-15) — CONFIRMED
+
+`wheel_flag_mix_daily.py` combines the final QQQ wheel's daily equity (wheel_flag_mix settings, $208,623, mid fills, from 2020-03-02) with the daily flagship book (flagship_dip_daily frame, no add), using daily-rebalanced weights. This rechecks the 2026-12-14 monthly two-account mix, because monthly marks hid about 10 points of the flagship's drawdown. Daily correlation between the two is 0.39 (monthly 0.50). Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+| Wheel / flagship | All | To 2022 | 2023+ |
+|---|---|---|---|
+| 100 / 0 | 31.3 / 1.84 / -10.5 | 35.7 / 1.82 / -10.5 | 28.4 / 1.88 / -9.3 |
+| 90 / 10 | 36.6 / 2.04 / -11.3 | 41.6 / 2.00 / -11.3 | 33.2 / 2.11 / -10.5 |
+| 80 / 20 | 41.9 / 2.12 / -12.3 | 47.6 / 2.07 / -12.3 | 38.0 / 2.20 / -12.1 |
+| 70 / 30 | 47.1 / 2.11 / -13.6 | 53.5 / 2.07 / -13.4 | 42.9 / 2.18 / -13.6 |
+| 60 / 40 | 52.4 / 2.06 / -15.4 | 59.4 / 2.03 / -15.4 | 47.7 / 2.11 / -15.1 |
+| 50 / 50 | 57.6 / 1.99 / -17.7 | 65.4 / 1.98 / -17.7 | 52.4 / 2.03 / -16.7 |
+| 0 / 100 | 82.6 / 1.69 / -28.3 | 93.8 / 1.72 / -28.3 | 75.3 / 1.68 / -26.5 |
+
+The mix survives daily marking. Sharpe peaks at 80/20 to 70/30 (2.11-2.12 vs 1.84 for the wheel alone), with the same ranking in both halves. 80/20 adds about 10.6 points of CAGR for about 1.8 points of extra daily DD.
+
+Caveats:
+- Daily rebalancing is assumed; two separate accounts would drift between rebalances.
+- The flagship book is the bars-rebuilt frame, with no-bar picks kept flat in the month.
+- The flagship's 2020-03+ window starts right at the March 2020 low, so its standalone DD here (-28.3%) is close to the full-history -30.6%.
+
+No live change without the user's confirmation.
+
+## Wheel + flagship mix, rebalance frequency (2026-12-15)
+
+`wheel_flag_rebal.py` uses the same daily books as wheel_flag_mix_daily. Each sleeve compounds on its own inside a period and is reset to the target weights at period start; no trading cost is charged. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 daily: 41.9 / 2.12 / -12.3 | 47.6 / 2.07 / -12.3 | 38.0 / 2.20 / -12.1
+- 80/20 monthly: 41.3 / 2.08 / -12.6; quarterly: 41.7 / 2.10 / -12.7
+- 80/20 yearly: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 / -12.5 | 38.6 / 2.15 / -12.8
+- 80/20 never: 52.2 / 1.93 / -17.2
+- 70/30 daily: 47.1 / 2.11 / -13.6; monthly: 46.3 / 2.07 / -14.2; quarterly: 46.9 / 2.07 / -14.4
+- 70/30 yearly: 48.7 / 2.09 / -14.6
+- 70/30 never: 58.5 / 1.87 / -19.6
+
+Monthly, quarterly and yearly rebalancing all land within 0.05 Sharpe of daily. Yearly is the best and also the cheapest: letting the flagship run during the year adds 1.3-1.6 points of CAGR. Never rebalancing lets the flagship grow to dominate the account, so Sharpe falls to 1.87-1.93 and DD to -17..-20%.
+
+Live: rebalance the two accounts once a year (or when the flagship drifts far from target).
+
+## Wheel + flagship mix, band rebalance (2026-12-15) — tie with yearly
+
+`wheel_flag_band.py` resets both sleeves to target at the close where the flagship weight leaves target ± b, and compares that with yearly rebalancing. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 yearly: 43.2 / 2.13 / -12.8
+- 80/20 ±5% (10 rebalances): 42.2 / 2.13 / -12.4
+- 80/20 ±10% (4): 42.6 / 2.12 / -13.3
+- 80/20 ±15% (3): 43.8 / 2.14 / -12.7 | 48.9 / 2.09 / -12.7 | 40.4 / 2.22 / -11.3
+- 70/30 yearly: 48.7 / 2.09 / -14.6
+- 70/30 ±5% (12): 46.9 / 2.11 / -13.6
+- 70/30 ±10% (5): 47.5 / 2.09 / -14.0
+- 70/30 ±15% (3): 48.5 / 2.06 / -14.2
+
+All are within ±0.02 Sharpe of yearly, which is noise. Yearly rebalancing stays, as the simplest option.
+
+## Wheel + flagship + GLD three-way mix (2026-12-15) — REFUTED
+
+`wheel_flag_gold.py` uses the daily books from wheel_flag_rebal plus GLD adjusted close, with yearly rebalancing. Daily correlation of GLD is 0.13 with the wheel and 0.29 with the flagship. Weights are wheel / flagship / GLD. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20/0: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 / -12.5 | 38.6 / 2.15 / -12.8
+- 70/20/10: 41.5 / 2.14 / -11.8 | 46.7 / 2.11 / -11.8 | 37.9 / 2.19 / -10.7
+- 65/20/15: 40.6 / 2.14 / -11.4
+- 60/20/20: 39.7 / 2.12 / -11.4
+- 70/30/0: 48.7 / 2.09 / -14.6
+- 60/30/10: 46.9 / 2.09 / -13.3
+- 55/30/15: 46.0 / 2.08 / -13.5
+
+Gold leaves Sharpe flat (+0.01 at most) and costs 1.7-3.5 points of CAGR for about 1-1.4 points less DD, even though the 2023+ gold boom flatters it. With the flagship already in the mix, gold adds nothing. Not adopted.
+
+## Wheel + flagship mix, flagship idle cash into the wheel (2026-12-15) — too small
+
+`wheel_flag_cash.py` lets the flagship sleeve's idle cash (1 − exposure, as a share of the sleeve at the previous close) earn the wheel's daily return instead of 0, with yearly rebalancing. The average idle share is 0.06, and it exceeds 0.3 on 12% of days. Format: CAGR / daily Sharpe / daily max DD, for 2020-03+ | to 2022 | 2023+.
+
+- 80/20: 43.2 / 2.13 / -12.8 vs with cash in the wheel 43.6 / 2.13 / -12.7
+- 70/30: 48.7 / 2.09 / -14.6 vs 49.3 / 2.10 / -14.3
+- Flagship alone: 82.6 / 1.69 / -28.3 vs 84.5 / 1.71 / -28.3
+
+The gain is +0.4-0.6 CAGR with Sharpe flat. It is not worth moving money between two accounts; parking the idle flagship cash in SGOV is enough.
+
+## Wheel + flagship mix, block bootstrap of the Sharpe gain (2026-12-15) — 80/20 robust
+
+`wheel_flag_boot.py` runs a moving-block bootstrap (20-session blocks, 2000 draws, seed 0) on the paired daily returns of the wheel and the flagship (2020-03+). Both books are resampled on the same days, which keeps their correlation. It compares the daily Sharpe of the daily-rebalanced mix with the wheel alone.
+
+- 80/20: actual gain +0.28, bootstrap median +0.31, 5th percentile +0.08, P(gain > 0) 0.986
+- 70/30: actual gain +0.27, median +0.31, 5th percentile -0.01, P 0.947
+- 50/50: actual gain +0.15, median +0.19, 5th percentile -0.25, P 0.750
+- Flagship alone vs wheel: median -0.13, P(> 0) 0.361
+
+The 80/20 diversification gain is robust to resampling the path. 70/30 is borderline at 5%, and heavier flagship weights are not reliable. This supports 80/20 as the Sharpe-first split. It only covers 2020-03+, one regime with no deep bear in the flagship's history beyond 2022.
+
+## Flagship short-term run-up veto / tilt (2026-12-15) — REFUTED both ways
+
+`flagship_runup_veto.py` computes each pick's return over the 5 and 21 sessions before formation (544 of 625 picks have bars), on top of the official flagship's existing RSI > 70 skip. Excess return is measured vs SPY over the holding month. The veto threshold is the 80th percentile of past picks only.
+
+Quintiles:
+- r5: q1 +4.16% (t 2.8), q2 +3.03%, q3 +3.25%, q4 -0.74%, q5 +7.99% (t 2.8; halves +13.55 / +5.88)
+- r21: q1 +3.73%, q2 +1.98%, q3 +1.39%, q4 +1.54%, q5 +9.08% (t 3.2; halves +12.12 / +7.29)
+
+So short-term reversal does not exist inside the flagship: the runners are its best picks. The books below use the monthly frame, as CAGR / monthly Sharpe / max DD, for all | 2016-2020 | 2021+.
+
+- Official: 72.6 / 1.92 / -18.6 | 93.1 / 2.04 / -8.6 | 56.7 / 1.82 / -18.6
+- Veto top r5 (25% of picks): 72.3 / 1.71 / -19.3
+- Veto top r21 (19%): 56.6 / 1.60 / -18.9
+- Tilt top r5 ×1.5 / ×2 / ×3: Sharpe 1.85 / 1.78 / 1.68
+- Tilt top r21 ×1.5 / ×2 / ×3: 75.2 / 1.88 / -18.6, then 77.1 / 1.83, then 79.8 / 1.73 / -19.8
+
+Vetoing the runners loses their outsized return. Overweighting them adds CAGR, but concentration raises volatility more, so Sharpe falls in both halves. Equal official weights stay.
+
+## Flagship 52-week-high proximity (2026-12-15) — REFUTED
+
+`flagship_52wk_high.py` measures each pick's close at formation divided by its highest close over the prior 252 sessions (George-Hwang); 483 of 625 picks have a full year of bars. Excess return is measured vs SPY over the holding month. Quintiles, from farthest to nearest the high: +4.34%, +1.43%, +7.04% (t 3.9), +0.93%, +3.05%. There is no order. The books below use the monthly frame, with thresholds from past picks only, as CAGR / monthly Sharpe / max DD, for all | 2016-2020 | 2021+.
+
+- Official: 72.6 / 1.92 / -18.6
+- Veto near high (13% of picks): 71.5 / 1.82 / -32.1
+- Near high ×1.5 / ×2: Sharpe 1.88 / 1.84
+- Veto far from high (20%): 54.5 / 1.52 / -27.0
+- Far from high ×1.5: 74.9 / 1.90 / -18.9
+- Far from high ×2: 76.5 / 1.85 / -19.1
+
+Every variant is below the official 1.92. The 52-week-high effect does not work inside the flagship's picks.
+
+## Flagship sector cap (2026-12-15) — no-op
+
+`flagship_sector_cap.py` was meant to cap picks per sector ETF. However, the flagship already holds at most one pick per sector ETF in all 122 months, and every pick in a month has the same weight. So capping at 1-3 per sector returns the official book unchanged (72.6 / 1.92 / -18.6). The "top-sector share" split is just 1 / pick count, which repeats flagship_pick_count: months with 1-2 picks have the highest mean. Nothing to adopt.
+
+## Flagship credit-spread gate (2026-12-15) — REFUTED both ways
+
+`flagship_credit_gate.py` halves flagship exposure at formation according to credit stress. The signals are known at the formation close:
+- Moody's BAA-10y spread (FRED BAA10Y, curl'd because FRED times out from the container; the ICE HY OAS on FRED now has only about 3 years) above its 63-session mean, up over 3 months, or up more than 0.25 over 3 months
+- HYG/IEF price ratio below its 63- or 126-session mean
+
+Monthly frame, official book (exposure × basket_ret). Format: CAGR / monthly Sharpe / max DD.
+
+The flagship does better in stress months, not worse. Mean monthly return when the signal is on vs off:
+
+| Signal | On | Off |
+|---|---|---|
+| BAA up 3m | +8.30% | +3.32% |
+| BAA up > 0.25 | +14.45% | +3.95% |
+| HYG/IEF < 126d mean | +8.08% | +3.18% |
+
+- Official: 72.6 / 1.92 / -18.6
+- Half exposure when stressed: Sharpe 1.79-1.92. The best is "BAA up > 0.25" at 59.8 / 1.92 / -18.6, which only gives up CAGR.
+- Half exposure unless stressed (the mirror): 43.8-56.1 CAGR, Sharpe 1.66-1.80, DD -9.6..-14.3
+
+Neither direction beats the official book on Sharpe. Stress months carry higher returns but also higher volatility, so the flagship is fine left alone through credit cycles. This adds to the list of refuted macro gates on the flagship (equity curve, crash breaker, vol target).
+
+## Flagship by calendar month (2026-12-15) — no seasonality
+
+`flagship_month_of_year.py` averages the official monthly return (exposure × basket_ret), and its excess over SPY, by the calendar month held. There are 9-11 months per calendar month; the overall mean is +5.07% raw and +3.88% excess.
+
+- Every calendar month has a positive mean excess, from +1.93% (November) to +5.64% (April), with t between 1.0 and 2.2.
+- Every month is positive in both halves (2016-2020 / 2021+); the lowest half-mean is +0.87% (June 2021+).
+- January (+3.09%) and December (+4.42%) are ordinary: there is no small-cap January effect or tax-loss rebound beyond the average.
+
+No month is weak enough to skip or strong enough to overweight, so the flagship runs all year.
+
+## 2026-12-15 Flagship picks as calls instead of shares (modelled), refuted
+
+Idea: buy 1-month ATM calls on the flagship picks for convexity on the runners. The cached option chains cover only 65 large caps, so the small-cap picks have no real quotes; this is a modelled upper bound. Premium is Black-Scholes ATM with IV = m x the pick's realised 60-session vol at formation, T = holding days / 252, r = 0; payoff max(month return, 0). A budget b of each pick's weight buys calls, the rest stays in cash (`engine/experiments/flagship_calls_model.py`). 531 of 625 picks have the vol; median realised vol 46%, median premium 5.3% of spot at IV = RV.
+
+Official shares 72.6 / 1.92 / -18.6 (CAGR / monthly Sharpe / max DD). At IV = RV (no vol premium, no spread, an optimistic case) mean call return is +32% but the book is 48.9 / 1.29 / -33.6 at b 0.1, 91.4 / 1.24 / -56.5 at b 0.2, 128.4 / 1.22 / -72.8 at b 0.3; the 2021+ half has Sharpe 1.00-1.01 for every budget. At IV = 1.2 x RV Sharpe falls to 0.69-0.79 and DD to -44..-90; at 1.5 x RV the CAGR goes negative. Small-cap implied vol is normally above realised, so the real case is closer to the 1.2-1.5 rows. The flagship's edge is a mean drift with 56% hit rate, not a fat right tail, so calls only lever up the volatility. Refuted; shares stay.
+
+## 2026-12-15 Wheel + flagship mix with a time-varying flagship weight, no edge
+
+Idea: instead of a fixed 80/20 mix, set the flagship sleeve weight each month from data to the previous month end (`engine/experiments/wheel_flag_momo.py`, same daily frames as wheel_flag_rebal, monthly rebalance, 2020-03+). Variants: sleeve momentum (flagship 30% when its trailing 63/126/252-session return beat the wheel's, else 10%), flagship absolute momentum (30% when its trailing return > 0, else 10%), and inverse-vol risk parity.
+
+Fixed 20% monthly: 41.3 / 2.08 / -12.6 (CAGR / daily Sharpe / daily max DD; halves to 2022 2.05, 2023+ 2.15). Sleeve momentum 43.6-44.6 / 2.07-2.11 / -12.7..-14.2; absolute momentum 44.3-44.9 / 2.06-2.10 / -12.7..-14.2; inverse vol 44.3-44.6 / 2.10 / -13.1..-13.5. Inverse vol puts on average 25-27% in the flagship (range 4-44% at 63 sessions), so the extra CAGR is mostly a larger average flagship share; the earlier fixed 70/30 daily mix already had Sharpe 2.11. No variant raises Sharpe beyond noise in both halves, and DD gets slightly worse. Keep the fixed 80/20 yearly-rebalanced recommendation.
+
+## 2026-12-15 Weekly short-term reversal on large caps, refuted
+
+Idea: Lehmann (1990) weekly reversal. Each Friday close buy the n worst prior-week returns among the 57 single stocks with cached option chains (survivor-biased list of today's large caps, ETFs dropped), equal weight, hold one week, 10 bp per side on turnover; winners as the mirror (`engine/experiments/weekly_reversal_large.py`, 2015+, 522 weeks).
+
+Equal weight of all 57: 21.6 / 1.11 / -32.0 (CAGR / weekly Sharpe / weekly max DD). Losers 3/5/10: 21.1 / 0.70 / -52.0, 17.3 / 0.65 / -44.3, 15.3 / 0.64 / -39.5; excess vs equal weight +4.9, +0.2, -3.1 %/yr with |t| <= 0.7, and the 2021+ half is worse (Sharpe 0.50-0.52). Winners 3/5/10 have Sharpe 0.89-1.00 with excess t up to +1.7 (winners 3, driven by 2021+), still below equal weight on Sharpe. No reversal in large caps after costs, nothing near the wheel's 1.83. Refuted.
+
+## 2026-12-15 Wheel + flagship 80/20 yearly rebalance: anchor month sensitivity, robust
+
+Question: does the yearly-rebalanced 80/20 mix depend on which month the rebalance falls in (rebalance timing luck)? `engine/experiments/wheel_flag_anchor.py` rebalances at the end of each of the 12 months in turn; same daily frames as wheel_flag_rebal, 2020-03+.
+
+Daily rebalance 41.9 / 2.12 / -12.3 (CAGR / daily Sharpe / daily max DD); wheel only 31.3 / 1.84 / -10.5. Yearly anchors from January to December: CAGR 42.6-44.9, Sharpe 2.10-2.14, DD -12.8..-13.6; every anchor has Sharpe >= 2.07 in both halves (to 2022, 2023+). The spread across anchors (0.04 Sharpe, 2.3 CAGR) is small next to the +0.27 Sharpe gain over the wheel alone, so the recommendation does not hinge on the rebalance month; any fixed month works (December fits a tax-year review).
+
+## 2026-12-15 Wheel + flagship mix: flagship share grid, 20% is the Sharpe peak
+
+`engine/experiments/wheel_flag_grid.py`: flagship share 10-40% in 5-point steps, yearly rebalance at December end, same daily frames as wheel_flag_rebal, 2020-03+. Wheel only 31.3 / 1.84 / -10.5 (CAGR / daily Sharpe / daily max DD). Flagship 10%: 37.4 / 2.07 / -11.4; 15%: 40.3 / 2.11 / -11.9; 20%: 43.2 / 2.13 / -12.8; 25%: 46.0 / 2.12 / -13.7; 30%: 48.7 / 2.09 / -14.6; 35%: 51.4 / 2.06 / -15.4; 40%: 54.0 / 2.03 / -16.2. Sharpe peaks at 20% and is flat from 15% to 25% in both halves; each extra 5 points of flagship adds about 2.7 CAGR and costs about 0.9 DD. With Sharpe first, 80/20 stays the recommendation; 75/25 is the higher-CAGR option at nearly the same Sharpe.
+
+## 2026-12-15 Wheel + flagship 80/20: how much flagship edge decay it survives
+
+`engine/experiments/wheel_flag_haircut.py` takes an annual drag d (d / 252 a session) off the flagship's daily returns and reruns the 80/20 mix (yearly December rebalance, daily frames as wheel_flag_rebal, 2020-03+). Wheel only 31.3 / 1.84 / -10.5 (CAGR / daily Sharpe / daily max DD); flagship alone over this window 82.6 / 1.69 / -28.3.
+
+Drag 10%: flagship 65.3 / 1.45, mix 39.7 / 2.00 / -13.1. Drag 20%: flagship 49.6 / 1.20, mix 36.5 / 1.88 / -13.5. Drag 30%: flagship 35.4 / 0.96, mix 33.6 / 1.77 / -14.3. Drag 40%: flagship 22.6 / 0.71, mix 30.9 / 1.66. Drag 50%: flagship 11.0 / 0.47, mix 28.5 / 1.56. The mix keeps a higher Sharpe than the wheel alone as long as the flagship loses no more than about 20 points of annual return (flagship still near 50% CAGR, Sharpe 1.2), and a higher CAGR up to about 30 points; both halves agree. Live rule of thumb: if the live flagship sleeve runs below roughly 50% CAGR / Sharpe 1.2 over a meaningful sample, the 20% sleeve no longer earns its place on a Sharpe basis.
+
+## 2026-12-15 Flagship sleeve hedged with short IWM: candidate, gain concentrated before 2023
+
+Idea: the flagship's month return has beta 0.74 to IWM and 0.98 to SPY (correlation 0.47 to both, 2016-12+ since index bars start 2016-12-19). Short h x month exposure of the index next to the picks, 0.5%/yr short cost.
+
+Flagship alone, monthly frame 2016-12+ (`engine/experiments/flagship_beta_hedge.py`): unhedged 72.5 / 1.92 / -18.6 (CAGR / monthly Sharpe / max DD). IWM h 0.25/0.5/0.75/1.0: 69.9 / 1.98 / -15.9, 67.1 / 2.00 / -14.0, 63.9 / 1.96 / -14.6, 60.5 / 1.87 / -16.7; h 0.5 is better in both halves (2.16 vs 2.07, 1.87 vs 1.82). SPY hedges lower Sharpe (1.73-1.92) and deepen DD: the picks are small caps, so IWM is the right hedge.
+
+Inside the wheel mix, daily frames 2020-03+, yearly December rebalance (`engine/experiments/wheel_flag_hedge.py`): unhedged 80/20 43.2 / 2.13 / -12.8 (daily Sharpe / daily DD). IWM h 0.25: 42.6 / 2.19 / -11.9; h 0.5: 41.9 / 2.26 / -11.0; h 0.75: 41.0 / 2.32 / -10.1; h 1.0: 40.1 / 2.36 / -9.6. SPY h 1.0 reaches 2.30. The hedge lowers the sleeve's correlation with the long-QQQ wheel, so it helps the mix more than the sleeve alone (the sleeve alone at h 1.0 is only 1.71).
+
+Share grid with the hedge (`engine/experiments/wheel_flag_hedge_grid.py`): 70/30 h 0.5: 46.8 / 2.26 / -11.9, beating the unhedged 80/20 on CAGR, Sharpe and DD at once; 60/40 h 0.5: 51.5 / 2.20 / -13.1; 70/30 h 1.0: 44.2 / 2.36 / -10.7; 60/40 h 1.0: 48.1 / 2.26 / -11.9; 50/50 h 1.0: 52.0 / 2.14 / -13.1. Caveat: by half the gain sits in 2020-2022 (70/30 h 0.5 Sharpe 2.39 vs 2.13 unhedged 80/20) and nearly vanishes in 2023+ (2.16 vs 2.15; 70/30 h 1.0 also 2.15), so the 2022 bear market (short IWM paid) does most of the work. The monthly 2016-2020 sample also improves, which supports a real diversification effect rather than one lucky year. Candidate, not adopted: worth considering as 70/30 with a 50% IWM hedge on the flagship sleeve (needs a short IWM or IWM puts in the margin account); needs the user's confirmation.
+
+## 2026-12-15 IWM-hedged flagship sleeve: block bootstrap
+
+`engine/experiments/wheel_flag_hedge_boot.py`: moving-block bootstrap (20-session blocks, 2000 draws, seed 0) of the daily Sharpe gain over the unhedged 80/20, daily rebalance, 2020-03+. 80/20 h 0.5: gain +0.14 (2023+ only +0.06), bootstrap median +0.12, 5th percentile +0.05, P(gain > 0) 0.998. 80/20 h 1.0: +0.27 (2023+ +0.09), median +0.22, 5th +0.06, P 0.990. 70/30 h 0.5: +0.18 (2023+ +0.05), median +0.16, 5th +0.02, P 0.969. 70/30 h 1.0: +0.32 (2023+ +0.06), median +0.26, 5th +0.03, P 0.965. With daily rebalance the 2023+ gain stays positive but small; with yearly rebalance it was a tie. Block resampling cannot remove the dependence on the 2022 bear market, so P is an upper bound on confidence. The safest form is 80/20 with h 0.5 (highest P, smallest change); 70/30 h 0.5 trades a little certainty for +3.6 CAGR. Still a candidate pending the user's confirmation.
+
+## 2026-12-15 Flagship picks hedged with their own sector ETF, worse than IWM
+
+`engine/experiments/flagship_sector_hedge.py`: each pick hedged with a short of its own sector ETF (the pick's etf field, 63 ETFs, all 608 picks since 2016-12 hedgeable), h x weight x exposure, 0.5%/yr short cost; monthly frame vs the IWM hedge. The sector hedge correlates more with the basket (0.58 vs 0.48) but scores lower at every h: h 0.25 67.5 / 1.95 / -16.7 vs IWM 69.9 / 1.98 / -15.9; h 0.5 62.3 / 1.95 / -15.2 vs 67.1 / 2.00 / -14.0; h 1.0 51.3 / 1.74 / -15.3 vs 60.5 / 1.87 / -16.7 (CAGR / monthly Sharpe / max DD; unhedged 72.5 / 1.92 / -18.6). The flagship picks one stock from each strong sector ETF, so shorting that ETF also shorts the sector momentum the strategy earns. IWM stays the better hedge.
+
+## 2026-12-15 IWM hedge on the flagship sleeve only below the IWM 200/100-day SMA, refuted
+
+`engine/experiments/wheel_flag_hedge_trend.py`: 80/20 mix (yearly December rebalance, daily frames 2020-03+), short IWM on the flagship sleeve only while IWM closed below its 200- or 100-session SMA the day before (on 36% / 40% of sessions) vs always. Always h 0.5: 41.9 / 2.26 / -11.0; always h 1.0: 40.1 / 2.36 / -9.6 (CAGR / daily Sharpe / daily DD). SMA200 h 0.5: 42.8 / 2.22 / -12.0; h 1.0: 42.0 / 2.31 / -11.5. SMA100 h 0.5: 42.6 / 2.21 / -11.8; h 1.0: 41.6 / 2.28 / -11.1. The gate recovers 1-2 points of CAGR but lowers Sharpe and deepens DD in both halves; the hedge works as a constant beta offset, not as a timing tool. Keep it unconditional if adopted.
+
+## 2026-12-15 Flagship sleeve hedged with IWM puts instead of a short, no better
+
+`engine/experiments/flagship_iwm_puts.py`: at each formation date buy the IWM put with the nearest expiration on or after the month end, strike nearest 1.00 or 0.95 x spot, at the ask; at month end take intrinsic if it expires that day, else the bid (cached EOD chain, 81 months 2020+, all priced). Mean put P&L -0.64%/month of notional ATM and -0.59% 5% OTM, vs -0.79% for a short IWM (IWM's mean month return). Monthly frame 2020+: unhedged 83.5 / 1.98 / -18.6 (CAGR / monthly Sharpe / max DD). h 0.5: short 76.7 / 2.08 / -14.0, ATM put 77.7 / 2.02 / -18.1, 5% OTM put 78.4 / 1.96 / -19.9. h 1.0: short 68.5 / 1.96 / -16.7, ATM put 71.5 / 1.99 / -19.2, OTM put 73.2 / 1.91 / -21.3. The flagship's drawdowns are not IWM crashes the puts would catch, so puts cost carry without cutting DD; the short is the better hedge where a hedge helps. In the 2023+ half even the short lowers the sleeve's own Sharpe (h 0.5 1.97 vs 2.08), in line with the earlier caveat that the hedge gain is a 2020-2022 effect.
+
+## 2026-12-15 Rolling-beta IWM hedge on the flagship sleeve, no better than fixed
+
+`engine/experiments/wheel_flag_hedge_beta.py`: hedge ratio = trailing 126- or 252-session beta of the flagship daily book to IWM (shifted a day, clipped 0..1.5, 0.74 before enough history) x scale 0.5 or 1.0, inside the 80/20 mix (yearly December rebalance, daily frames 2020-03+). The rolling beta averages 0.78 (126, range 0.32-1.23) and 0.79 (252, range 0.53-1.00). Fixed h 0.5: 41.9 / 2.26 / -11.0; fixed h 1.0: 40.1 / 2.36 / -9.6 (CAGR / daily Sharpe / daily DD). Beta 126 x0.5: 42.1 / 2.23 / -11.9; x1.0: 40.7 / 2.31 / -10.9. Beta 252 x0.5: 42.1 / 2.22 / -11.8; x1.0: 40.8 / 2.31 / -10.7. Estimating the beta adds noise and loses to a fixed ratio at about the same average hedge size. A fixed hedge ratio stays the form to use if the hedge is adopted.
+
+## 2026-12-15 IWM-hedged 80/20 levered to the unhedged drawdown: +8.8 CAGR at equal DD
+
+`engine/experiments/wheel_flag_hedge_lev.py`: the hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance, daily frames 2020-03+) levered L x daily, 5%/yr on the borrowed L-1. Reference: unhedged 80/20 43.2 / 2.13 / -12.8 (CAGR / daily Sharpe / daily DD; 2023+ 38.6 / 2.15 / -12.8); wheel x1.2 36.9 / 1.79 / -12.8. h 0.5: x1.1 46.0 / 2.23 / -12.2, x1.2 50.1 / 2.21 / -13.4. h 1.0: x1.2 48.0 / 2.31 / -11.4, x1.3 52.0 / 2.29 / -12.4, x1.4 56.2 / 2.27 / -13.3. At matched DD (about -12.5) the h 1.0 x1.3 book adds +8.8 CAGR over the unhedged mix, and the 2023+ half still gains (43.6 / 2.14 / -12.4 vs 38.6 / 2.15 / -12.8), so the hedge's value survives the period where its Sharpe edge vanished: it buys DD room that leverage turns into CAGR. Practical cost: gross exposure grows (1.3 x 80% wheel puts + 1.3 x 20% picks + 26% short IWM); margin loan and IWM borrow at 5% and 0.5% are assumptions. Best candidate so far for highest CAGR at the current DD; needs the user's confirmation.
+
+Margin-rate sensitivity for the h 1.0 x1.3 book (same script): 5% 52.0 / 2.29 / -12.4; 7% 51.1 / 2.26 / -12.4; 9% 50.2 / 2.22 / -12.5 (2023+ 43.6, 42.7, 41.9 CAGR vs the unhedged 80/20's 38.6). Each 2 points of margin rate costs about 0.9 CAGR; even at 9% the book keeps +7.0 CAGR at equal DD over the unhedged mix.
+
+## 2026-12-15 Tail check of the levered IWM-hedged mix
+
+`engine/experiments/wheel_flag_hedge_tail.py` (frames as wheel_flag_hedge_lev, 2020-03+): worst 1-, 5- and 21-session returns and worst calendar month. Wheel only: 1d -5.8% (2025-04-04), 5d -8.3%, 21d -7.1%, month -5.0%. Unhedged 80/20: -6.7%, -10.1%, -9.1%, -5.1%. Hedged h 1.0 x1.0: -5.8%, -7.8%, -7.6%, -4.4%. Hedged h 1.0 x1.3 (the CAGR candidate): -7.5%, -10.1%, -10.0% (2024-08-08), -5.8%. Hedged h 0.5 x1.2: -7.5%, -10.8%, -9.8%, -5.7%. The levered hedged book's tails match the unhedged 80/20 within about one point (worst day 0.8 points deeper), consistent with the equal max DD; the April 2025 tariff gap is the worst day for every book. These are backtest tails with the wheel's modelled option marks; a gap larger than April 2025 (the synthetic dot-com check gave the wheel -35..-60%) would scale roughly with the 1.3 leverage.
+
+## 2026-12-15 Hedge instrument for the flagship sleeve: IWM vs IWC vs QQQ
+
+`engine/experiments/wheel_flag_hedge_ix.py` (80/20 mix, yearly December rebalance, daily frames 2020-03+, 0.5%/yr short cost): unhedged 43.2 / 2.13 / -12.8 (CAGR / daily Sharpe / daily DD). IWM h 0.5 41.9 / 2.26 / -11.0, h 1.0 40.1 / 2.36 / -9.6. IWC (micro caps) h 0.5 41.5 / 2.25 / -10.9, h 1.0 39.4 / 2.34 / -9.9. QQQ h 0.5 40.5 / 2.23 / -11.1, h 1.0 37.8 / 2.33 / -9.5. IWM is best or tied on every measure; IWC adds nothing and is far less liquid to short; QQQ costs 1.4-2.3 more CAGR (it carries the same factor the wheel already holds). IWM stays the hedge.
+
+## 2026-12-15 Flagship alone, IWM-hedged and levered to its own drawdown
+
+`engine/experiments/flagship_hedge_lev.py`, monthly frame 2016-12+, short IWM h x exposure (0.5%/yr), then L x with 5%/yr on the borrowed L-1. Unhedged 72.5 / 1.92 / -18.6 (CAGR / monthly Sharpe / max DD; 2021+ 56.7 / 1.82). h 0.5: x1.0 67.1 / 2.00 / -14.0; x1.2 81.5 / 1.97 / -17.0; x1.3 89.0 / 1.96 / -18.5 (2021+ 69.5 / 1.83); x1.5 104.6 / 1.94 / -21.5. h 1.0: x1.0 60.5 / 1.87 / -16.7; x1.3 79.4 / 1.83 / -21.7. At equal monthly DD, h 0.5 x1.3 adds +16.5 CAGR (+12.8 in 2021+); a full hedge lowers the flagship's own Sharpe and does not pay. Caveat: the monthly frame hides intra-month drawdowns (daily flagship DD about -30.6%), so the levered book's real DD would be deeper by roughly the same 1.3 factor. For the flagship as a stand-alone account: half hedge plus 1.3x is a candidate; inside the wheel mix the full hedge at 1.3x remains the better form.
+
+## 2026-12-15 Flagship alone, IWM-hedged and levered, daily frame
+
+`engine/experiments/flagship_hedge_lev_daily.py` repeats the previous test on the daily flagship book (2020-03+, so intra-month drawdowns count). Unhedged 82.6 / 1.69 / -28.3 (CAGR / daily Sharpe / daily max DD; to 2022 93.8 / 1.72; 2023+ 75.3 / 1.68 / -26.5). Plain leverage x1.3: 108.8 / 1.66 / -35.7. h 0.5: x1.0 77.2 / 1.79 / -21.7; x1.3 102.2 / 1.76 / -27.9 (to 2022 131.6 / 2.00; 2023+ 83.9 / 1.57 / -27.9); x1.4 110.8 / 1.75 / -29.9. h 1.0: x1.0 69.3 / 1.71 / -23.0; x1.3 90.9 / 1.68 / -29.8 (2023+ 67.4 / 1.38). Over the full window the half hedge at 1.3x gives +19.6 CAGR at equal daily DD, which confirms the monthly result. But the whole Sharpe gain is 2020-2022: in 2023+ the hedged books have lower Sharpe than the unhedged flagship (h 0.5 1.57-1.61, h 1.0 1.37-1.41 vs 1.68), i.e. in the recent small-cap-lagging regime the IWM short has been a drag on risk-adjusted return, and the 2023+ CAGR gain of h 0.5 x1.3 (+8.6) comes with 1.4 points deeper DD. Verdict: the stand-alone flagship hedge is regime-dependent; not a clear improvement for live. Inside the 80/20 mix the hedge was a tie on Sharpe in 2023+ as well.
+
+## 2026-12-15 Flagship intra-month stop-loss: no edge
+
+`engine/experiments/flagship_month_stop.py`, daily flagship book 2020-03+. Within each holding month, once the month-to-date return (fixed stop) or the drawdown from the month's running high (trailing stop) reaches -s, the sleeve goes to cash from the next day until the next monthly rebalance (exit at the next close, no costs). No stop: 82.6 / 1.69 / -28.3 (CAGR / daily Sharpe / daily max DD; 2023+ 75.3 / 1.68). Fixed: 5% 55.1 / 1.49 / -30.0; 8% 70.0 / 1.65 / -24.7; 10% 73.6 / 1.70 / -24.6; 15% 67.1 / 1.58 / -31.0. Trailing: 5% 42.6 / 1.41 / -23.5; 8% 61.7 / 1.63 / -27.5; 10% 66.7 / 1.67 / -29.9; 15% 68.8 / 1.64 / -26.5. Every stop costs 9 to 40 points of CAGR; the best (fixed 10%) only ties on Sharpe (1.70 vs 1.69) and loses in 2023+ (1.60 vs 1.68). Losing flagship months recover within the month often enough that cutting them hurts. Refuted; keep holding picks to month end.
+
+## 2026-12-15 Flagship intra-month take-profit: small-sample artefact
+
+`engine/experiments/flagship_month_tp.py`, the mirror of the stop test: once the month-to-date gain reaches +t the sleeve goes to cash until the next rebalance. No rule 82.6 / 1.69 / -28.3. t 5% 53.1 / 1.63; 10% 65.1 / 1.67; 15% 78.0 / 1.81 / -28.3 (2023+ 75.9 / 1.88); 20% 84.2 / 1.81 (2023+ 82.6 / 1.93); 30% 89.5 / 1.85 (2023+ 90.6 / 2.01). The per-month list shows why: 30% fires in only 5 months, and its gain comes from two (2024-12, -11.7% after the hit; 2026-01, -13.7%), while 2020-04 lost +10.5% by exiting. At 15% (18 months) the return after the hit is 7 up and 11 down, but the mean is still about +1.3%, so the exit costs CAGR and only cuts variance; 2020 months were positive after the hit and later ones mostly small negatives. With 5 to 18 events and signs that change by period, this is noise, not a rule. Not adopted.
+
+## 2026-12-15 80/20 wheel/flagship mix: drift-band rebalancing, a tie
+
+`engine/experiments/wheel_flag_band.py` rebalances the 80/20 mix back to target only when the flagship weight drifts more than b points from 20%, instead of on a calendar (daily frame 2020-03+, CAGR / daily Sharpe / daily max DD). Yearly (current candidate) 43.2 / 2.13 / -12.8; monthly 41.3 / 2.08 / -12.6; never rebalanced 52.2 / 1.93 / -17.2 (the flagship grows to dominate). Band 3pt 41.7 / 2.11 / -12.4 (20 rebalances); 5pt 42.2 / 2.13 / -12.4 (10); 10pt 42.6 / 2.12 / -13.3 (4); 15pt 43.8 / 2.14 / -12.7 (3). All bands sit within 1.5 CAGR and 0.02 Sharpe of yearly; 2023+ the 5pt and 15pt bands are a bit better on Sharpe (2.23, 2.22 vs 2.15) but by noise-sized margins with 3 to 10 events. Verdict: tie. Yearly rebalancing stays, being simplest; a 15pt band is an acceptable equivalent that trades less.
+
+## 2026-12-15 Flagship on/off by its own track record: no edge
+
+`engine/experiments/flagship_self_momo.py` switches the flagship sleeve to cash for a month when its own monthly equity curve (exposure-scaled basket, history from 2016-08) is weak at the month start: trailing 3/6/12-month return <= 0, equity below its 10-month SMA, or last month negative. Daily frame 2020-03+, flagship alone and in the 80/20 yearly mix (CAGR / daily Sharpe / daily max DD). Always on: flagship 82.6 / 1.69 / -28.3, mix 43.2 / 2.13 / -12.8. Trail 3m: 73.3 / 1.61, mix 41.6 / 2.11. Trail 6m: 77.2 / 1.64 / -30.6, mix 42.3 / 2.11. Trail 12m: 77.4 / 1.68, mix 42.3 / 2.14. Equity > 10m SMA: 80.3 / 1.70 / -30.6, mix 42.8 / 2.15. Last month > 0: 56.0 / 1.63, mix 37.0 / 2.13 (2023+ mix 2.28 / -7.5 but the 2020-2022 half drops to 2.03, sign flips across halves). No filter beats always-on in CAGR, and Sharpe moves stay within ±0.02 except where the halves disagree. The flagship has no exploitable strategy-level momentum. Refuted.
+
+## 2026-12-15 Flagship pick concentration: the given weights are right
+
+`engine/experiments/flagship_concentration.py` re-weights the flagship picks inside each month (monthly frame, 122 months from 2016-08, about 5.1 picks per month; given weights reproduce the official basket exactly). CAGR / monthly Sharpe / max DD, all | to 2020 | 2021+. Given weights 73.5 / 1.92 / -18.6 (2021+ 61.0 / 1.82). Equal weight 66.9 / 1.78 / -20.8. Cap each pick at 15% of the basket 67.0 / 1.80 / -19.7. Top 3 by weight 69.1 / 1.71 / -28.4. Top 5 by weight 78.0 / 1.94 / -22.4 (2021+ 67.7 / 1.84; it only drops the sixth-plus picks in larger months, so it adds concentration and 3.8 points of DD for a 0.02 Sharpe tie). Drop the top-weight pick 56.2 / 1.48 / -32.9. The engine's weights carry information: flattening them or removing the top pick hurts clearly, and concentrating further adds drawdown rather than Sharpe. Keep the given weights.
+
+## 2026-12-15 Flagship month-of-year seasonality: none
+
+`engine/experiments/flagship_month_of_year.py` groups the 122 monthly flagship returns (exposure-scaled) by holding month. Every calendar month has positive mean excess over SPY, +2.5% (November) to +6.0% (May), t 1.1 to 2.3 with 9 to 11 observations each, so there is no weak month to skip. The month means of the first half (to 2021-06) and second half correlate -0.36, i.e. the ranking reverses. Skipping the first half's two worst months (August, March) in the second half: 45.7 / 1.45 / -22.6 vs always 58.7 / 1.73 / -17.9. Refuted, consistent with the earlier market seasonality result.
+
+## 2026-12-15 Flagship per-pick stop-loss: no edge
+
+`engine/experiments/flagship_pick_stop.py` uses each pick's monthly maximum adverse excursion (`mae`, present on all 625 picks; median -4.7%, 10th percentile -17.5%): if a pick's MAE reaches -X it books -X (optionally minus 2% slippage), else its month return. This is optimistic (no gaps through the stop). CAGR / monthly Sharpe / max DD, all | to 2020 | 2021+. No stop 73.5 / 1.92 / -18.6. X 8%: 69.5 / 1.86 / -16.9 (33% of picks stopped), with 2% slip 58.0 / 1.58. X 10%: 67.4 / 1.80 / -22.5. X 15%: 66.2 / 1.74 / -20.7. X 20%: 71.6 / 1.87 / -20.7 (2021+ 62.8 / 1.87 vs 61.0 / 1.82, 6% hit), with slip 69.7 / 1.82. X 25%: 71.2 / 1.84 / -18.6. Every stop lowers full-sample CAGR and Sharpe even with perfect fills; the only 2021+ uptick (20% stop, +0.05 Sharpe) vanishes with slippage. Flagship picks that dip mid-month recover too often. Refuted, consistent with the sleeve-level stop.
+
+## 2026-12-15 Flagship per-pick dip add: no edge
+
+`engine/experiments/flagship_pick_add.py`, the mirror of the per-pick stop: when a pick's MAE reaches -X mid-month, double the position at exactly -X (on 5%/yr margin; optional 2% slippage), the add earning (1+ret)/(1-X)-1 to month end. This assumes the pick is bought at its -X touch, which is optimistic. No add 73.5 / 1.92 / -18.6 (2021+ 61.0 / 1.82). X 8%: 73.2 / 1.71 / -29.8. X 10%: 76.3 / 1.79 / -26.5. X 15%: 79.1 / 1.86 / -23.4. X 20%: 74.9 / 1.91 / -19.4. X 25%: 75.8 / 1.95 / -18.6 (4% of picks; with slip 74.7 / 1.93). Gains come only from the 2020 half (to 2020 Sharpe 2.14-2.17 vs 2.04); 2021+ every add lowers Sharpe (1.49-1.78 vs 1.82). The 25% add is a +0.01 to +0.03 Sharpe tie on 25 events driven by 2020. Refuted: dips neither persist (stop fails) nor reliably revert (add fails) after 2020.
+
+## 2026-12-15 Flagship exposure scaling: current 0.5/1.0 is the best of the simple forms
+
+`engine/experiments/flagship_exposure_check.py`. The flagship's exposure is 0.5 in 17 of 122 months and 1.0 otherwise; the basket averages +3.08%/month in half-exposure months vs +5.64% in full ones, so the switch does pick weaker months (but they are still positive). CAGR / monthly Sharpe / max DD, all | to 2020 | 2021+, cash at 0%. Given exposure 73.5 / 1.92 / -18.6 (2021+ 61.0 / 1.82). Always 1.0: 76.7 / 1.87 / -21.0 (2021+ 63.0 / 1.74). Exposure squared (0.25 in weak months): 71.6 / 1.90 / -17.5. Binary, cash in weak months: 69.5 / 1.86 / -16.3. Removing the switch gives +3.2 CAGR for -0.05 Sharpe and 2.4 points deeper DD; going further to cash costs both. The existing half-exposure rule is the Sharpe optimum among these; keep it.
+
+## 2026-12-15 Flagship freed half in weak months: SPY vs T-bill, a wash
+
+`engine/experiments/flagship_exposure_spy.py`. In the 17 half-exposure months SPY averaged +0.72% (up 59% of months). Putting the freed half in SPY: 74.2 / 1.91 / -15.7 vs cash 73.5 / 1.92 / -18.6 (DD shallower by luck of timing, Sharpe -0.01); in a 4% T-bill 74.0 / 1.93 / -18.5. Differences are within noise; in live the idle half simply sits in the account's cash/SGOV. Nothing to change.
+
+## 2026-12-15 Flagship sector attribution: no stable bad sector
+
+`engine/experiments/flagship_sector_attr.py` averages each pick's excess over SPY by its sector ETF in the first half (to 2021-06) and second half. Sector means correlate only +0.26 across halves, and many second-half sectors (HYDR, PSIL, MSOS, TINY, UFO ...) never appeared in the first half. Dropping the first half's worst sectors (with at least 5 picks) in the second half: all sectors 60.5 / 1.76 / -17.9; drop XLU 55.7 / 1.66 / -17.9; drop XLU, SLX, LIT 53.0 / 1.55 / -15.8. Sector exclusions lose out of sample; the engine's sector rotation should stay unconstrained.
+
+## 2026-12-15 Flagship pick count: few-pick months are the strongest, weak lead
+
+`engine/experiments/flagship_pick_count.py` buckets months by number of picks. Months with 3 or fewer picks have the highest mean return in both halves: first half 7.69% (excess over SPY 6.06%, n 20), second half (2021-07+) 8.46% (excess 7.25%, n 17), against 0.9-6.4% for other buckets; the 8+ bucket is also strong in the second half (6.43%) so the relation is not monotonic (correlation of pick count with excess -0.13 and -0.11). Out of sample 2021-07+ (CAGR / monthly Sharpe / max DD, 5%/yr margin on leverage): as is 60.5 / 1.76 / -17.9; half exposure when 3 or fewer picks 42.4 / 1.59; half when 7+ picks 48.3 / 1.62; 1.3x when 3 or fewer picks 71.2 / 1.76 / -18.7; 1.5x 78.4 / 1.75 / -19.2; uniform 1.1x (similar average leverage to 1.3x-on-few, about 1.08) 66.7 / 1.75 / -19.7. Levering the few-pick months beats uniform leverage by about 4.5 CAGR with less DD, but Sharpe does not improve and the evidence is 17-20 months per half. Lead only, not adopted; recheck as more months accrue.
+
+## 2026-12-15 Flagship after SPY down months: sign flips, no edge
+
+`engine/experiments/flagship_prior_spy.py` splits flagship months by the prior month's SPY return tercile. First half (to 2021-06): after the weakest SPY months the flagship averaged 8.56% (n 15) vs 4.7-5.4% otherwise; second half: 3.55% (n 26) vs 4.7-5.3%, i.e. reversed. Correlation of prior SPY with flagship return -0.15 then +0.20. Prior-month flagship autocorrelation +0.19 / +0.13 (already tested as self-momentum, no usable edge). Out of sample 2021-07+ with first-half terciles: 1.3x after a weak SPY month 66.2 / 1.66 / -18.2, 0.7x 53.5 / 1.81 / -17.8, vs as is 60.5 / 1.76 / -17.9. The de-risking variant's +0.05 Sharpe is the reversed relation, not a stable rule. Refuted.
+
+## 2026-12-15 Pick-count leverage in the daily 80/20 mix: just leverage
+
+`engine/experiments/wheel_flag_pickcount.py` applies the pick-count lead on the daily frame (2020-03+; 26% of days are in months with 3 or fewer picks). Flagship alone: as is 82.6 / 1.69 / -28.3; 1.3x when 3 or fewer picks 95.1 / 1.69 / -30.7 (2023+ 87.0 / 1.65 vs 75.3 / 1.68). 80/20 yearly mix: as is 43.2 / 2.13 / -12.8; flagship 1.3x when 3 or fewer picks 46.3 / 2.13 / -13.8 (2023+ Sharpe 2.12 vs 2.15); uniform 1.1x flagship 45.4 / 2.12 / -13.5. On daily data the conditional rule is indistinguishable from plain leverage: Sharpe unchanged, small CAGR gain bought with DD. The monthly lead does not survive; closed.
+
+## 2026-12-15 IWM hedge only in the flagship's weak (half-exposure) months: no
+
+`engine/experiments/flagship_hedge_regime.py`, monthly 2016-12+ (118 months, 16 at half exposure; IWM averaged +0.68%/month in those vs +0.73% otherwise, so the exposure switch does not flag weak small-cap months). No hedge 72.5 / 1.92 / -18.6. h 0.5: always 67.1 / 2.00 / -14.0; only half-exposure months 72.1 / 1.92 / -19.5; only full-exposure months 67.4 / 1.99 / -13.0. h 1.0: always 60.5 / 1.87 / -16.7; only half-exposure 71.7 / 1.92 / -20.4; only full-exposure 61.2 / 1.87 / -16.7. Hedging only in weak months does nothing (and deepens DD); the hedge's benefit comes from the full-exposure months, so a regime-conditional hedge adds nothing over always-on.
+
+## 2026-12-15 Gold as a third sleeve next to wheel + flagship: tie
+
+`engine/experiments/wheel_flag_gold.py`, daily 2020-03+, yearly rebalance (CAGR / daily Sharpe / daily max DD). 80/20 wheel/flagship 43.2 / 2.13 / -12.8 (2023+ 38.6 / 2.15). 70/20/10 with GLD 41.5 / 2.14 / -11.8 (2023+ 37.9 / 2.19); 65/20/15 40.6 / 2.14 / -11.4; 75/15/10 38.6 / 2.14 / -11.2; 90/0/10 29.7 / 1.89 / -9.6. Once the flagship is in the mix, gold adds +0.01 Sharpe for -1.7 CAGR; the 2023+ gain (+0.04) coincides with the gold boom that already flattered the wheel+GLD test. Diversification from gold is largely redundant with the flagship's. Not adopted.
+
+## 2026-12-15 Flagship as a margin overlay on a full wheel: worse than levering the 80/20
+
+`engine/experiments/wheel_flag_overlay.py` keeps 100% in the wheel and adds b of flagship on 5%/yr margin (yearly reset), against levering the 80/20 mix uniformly. 80/20 43.2 / 2.13 / -12.8; x1.1 47.4 / 2.10 / -14.2; x1.2 51.8 / 2.08 / -15.5; x1.3 56.2 / 2.06 / -16.9. Overlay: +10 39.8 / 2.02 / -12.5; +20 47.8 / 2.06 / -14.6; +25 51.7 / 2.05 / -15.9; +30 55.5 / 2.03 / -17.1. At matched DD the overlay trails uniform leverage by about 0.5 CAGR and 0.03 Sharpe (e.g. +25 vs x1.2: 51.7 / 2.05 / -15.9 vs 51.8 / 2.08 / -15.5), because the overlay is wheel-heavy (100/25 = 80/20 levered but with less rebalancing benefit and margin on a higher base). If leverage is wanted, lever the 80/20 mix (or the IWM-hedged version, 52.0 / 2.29 / -12.4 at 1.3x), not a flagship overlay.
+
+## 2026-12-15 Drawdown de-levering of the hedged 80/20 mix: no edge
+
+`engine/experiments/wheel_flag_ddlev.py`, IWM h 1.0 hedged 80/20 mix, daily 2020-03+: leverage hi normally, 1.0 while the levered book is more than th below its peak (decided at the close for the next day, 5%/yr margin). Constant: x1.0 40.1 / 2.36 / -9.6; x1.3 52.0 / 2.29 / -12.4; x1.4 56.2 / 2.27 / -13.3. Rules: x1.3 / 3% 46.0 / 2.30 / -10.8; x1.4 / 3% 47.3 / 2.26 / -11.0; x1.3 / 5% 47.8 / 2.28 / -12.6; x1.4 / 5% 50.6 / 2.27 / -11.9; x1.3 / 8% 50.4 / 2.28 / -11.8; x1.4 / 8% 53.5 / 2.26 / -12.7. All rules sit on or below the constant-leverage line (e.g. x1.4 / 8% vs constant x1.3: +1.5 CAGR for -0.3 DD and -0.03 Sharpe; x1.3 / 3% at -10.8 DD gives 46.0 where constant ~x1.15 would give about the same). Same conclusion as the earlier margin-timing work: constant leverage is as good as any drawdown rule.
+
+## 2026-12-15 Flagship hedge instrument round 2: IJH, RSP, IWO vs IWM
+
+`engine/experiments/wheel_flag_hedge_ix2.py` (same frame as wheel_flag_hedge_ix, daily 2020-03+, 80/20 yearly, short h x exposure of the index on the flagship sleeve, 0.5%/yr borrow). IWM h 1.0 40.1 / 2.36 / -9.6 (2023+ 34.0 / 2.23). IJH (mid caps) h 1.0 40.1 / 2.34 / -10.0. RSP (equal-weight S&P) h 1.0 40.1 / 2.28 / -11.0. IWO (Russell 2000 growth) h 1.0 40.0 / 2.42 / -9.2 (to 2022 2.62, 2023+ 33.6 / 2.26); h 0.5 41.8 / 2.28 / -10.8. IWO edges IWM by +0.06 Sharpe and 0.4 points of DD at the same CAGR, mostly in 2020-2022 (+0.08), +0.03 in 2023+. The flagship's small-cap growth tilt makes the growth index a slightly closer hedge, but the margin is small and IWM is far more liquid with cheaper, more reliable borrow. IWM stays the reference; IWO is an acceptable alternative if the hedge is ever implemented.
+
+## 2026-12-15 Flagship hedge instrument round 3: ARKK and XBI
+
+`engine/experiments/wheel_flag_hedge_ix3.py`, same frame. IWM h 1.0 40.1 / 2.36 / -9.6 (2023+ 34.0 / 2.23). ARKK h 1.0 39.6 / 2.43 / -7.9, but to 2022 55.7 / 2.80 and 2023+ only 29.3 / 2.13 (below unhedged 2.15); h 0.5 41.3 / 2.37 / -10.0, 2023+ 2.21. XBI h 1.0 38.1 / 2.19 / -10.5 (2023+ 1.97); h 0.5 40.8 / 2.20. ARKK's headline lead is the 2021-2022 ARKK collapse (a one-off short windfall); in 2023+ it is worse than IWM and costs 4.7 CAGR. XBI is worse throughout. IWM stays.
+
+## Flagship hedged with short IWM calls (2026-12-15)
+
+`engine/experiments/flagship_iwm_calls.py`. Instead of shorting IWM against the flagship sleeve, sell an IWM call at each formation date (nearest expiration on or after the month end, strike nearest m x spot, filled at the bid), and at month end pay intrinsic if it expires that day, else buy it back at the ask. Notional h x exposure. Monthly frame 2020+ (81 months, cached IWM chains start 2020), results as CAGR / monthly Sharpe / monthly max DD for 2020+ | to 2022 | 2023+.
+
+- No hedge: 83.5 / 1.98 / -18.6 | 97.7 / 1.91 / -18.6 | 81.4 / 2.08 / -12.2.
+- Short IWM h 0.5: 76.7 / 2.08 / -14.0 | 96.6 / 2.21 | 69.8 / 1.97. Short IWM h 1.0: 68.5 / 1.96 / -16.7 | 92.9 / 2.32 | 57.8 / 1.68.
+- Short ATM call h 0.5: 83.6 / 2.09 / -14.4 | 103.1 / 2.12 | 77.4 / 2.08 / -11.2. Short ATM call h 1.0: 83.2 / 2.14 / -14.1 | 108.0 / 2.31 | 72.9 / 2.00 / -14.1.
+- 5% OTM calls are weaker (h 0.5: 2.00; h 1.0: 2.00).
+- Mean P&L of the short call is -0.09%/month of notional (ATM) vs -0.79% for the short IWM, so the call keeps CAGR at the unhedged level while cutting the monthly DD from -18.6% to about -14%.
+
+Verdict: a modest lead on this monthly frame. The ATM call hedge beats the short IWM on full-period Sharpe and CAGR, but since 2023 the h 1.0 version is below no hedge (2.00 vs 2.08) and h 0.5 only ties it, so the gain again comes from 2020-22. The call only offsets the premium in a crash, so it is closer to a cheap partial hedge than a real one. Not tested in the daily 80/20 mix (it would need daily option marks), not adopted.
+
+## Flagship hedged with an IWM collar (2026-12-15)
+
+`engine/experiments/flagship_iwm_collar.py`. Same monthly 2020+ frame as the short-call hedge, but the short ATM IWM call (at the bid) is paired with a long IWM put at 0.95 or 0.90 x spot (at the ask), same expiration rule, closed at month end at intrinsic or the far side of the quote. Mean leg P&L per month of notional: short ATM call -0.09%, put 0.95 -0.59%, put 0.90 -0.43%.
+
+- No hedge: 83.5 / 1.98 / -18.6; since 2023 Sharpe 2.08.
+- Short ATM call h 0.5: 83.6 / 2.09 / -14.4 (2023+ 2.08); h 1.0: 83.2 / 2.14 / -14.1 (2023+ 2.00).
+- Collar 0.95 h 0.5: 78.4 / 2.06 / -15.4 (2023+ 1.98); collar 0.90 h 0.5: 79.9 / 2.06 / -15.5 (2023+ 2.03).
+- Collar 0.95 h 1.0: 72.4 / 2.01 / -15.0 (2023+ 1.77); collar 0.90 h 1.0: 75.7 / 2.04 / -14.4 (2023+ 1.89).
+
+Verdict: no edge. The bought put costs 0.4-0.6% a month and does not lower the drawdown beyond what the short call alone already does, so every collar is below the short call on CAGR, Sharpe and DD. Closed.
+
+## Flagship hedged with short QQQ calls (2026-12-15)
+
+`engine/experiments/flagship_qqq_calls.py`, the short-call hedge with QQQ in place of IWM (same monthly 2020+ frame, sell at the bid, close at intrinsic or the ask). Mean short-call P&L per month of notional: ATM -0.58%, 5% OTM -0.31% (short QQQ -1.47%), so QQQ calls cost far more than IWM calls (-0.09%).
+
+- No hedge: 83.5 / 1.98 / -18.6 (2023+ Sharpe 2.08).
+- Short QQQ h 0.5: 70.6 / 1.98 / -21.7; h 1.0: 57.2 / 1.78 / -27.1.
+- Short ATM QQQ call h 0.5: 78.9 / 2.04 / -20.6 (2023+ 2.04); h 1.0: 73.7 / 2.03 / -23.3 (2023+ 1.92).
+- Short 5% OTM QQQ call h 0.5: 81.3 / 2.01 / -18.7; h 1.0: 78.9 / 2.01 / -18.8.
+
+Verdict: no edge. QQQ is a worse hedge than IWM for the flagship (the drawdown gets deeper, not shallower), and every QQQ call variant is below the IWM ATM call hedge (2.14 / -14.1). Closed.
+
+## Short IWM call hedge in the daily 80/20 mix (2026-12-15)
+
+`engine/experiments/wheel_flag_callhedge.py`. The ATM short IWM call hedge from flagship_iwm_calls (monthly P&L) put into the daily 80/20 wheel/flagship mix, yearly December rebalance, levered x1.0 and x1.3 at 5%/yr. Shortcut: there are no daily option marks, so each month's call P&L is booked on the month's last session; the hedge leg's intra-month moves are not seen. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 | 38.6 / 2.15.
+- Short IWM h 1.0 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23); x1.3: 52.0 / 2.29 / -12.4 (2023+ 2.14).
+- ATM call h 1.0 x1.0: 42.2 / 2.06 / -11.7 (2023+ 2.07); x1.3: 54.7 / 2.00 / -15.4.
+- ATM call h 0.5 x1.0: 42.7 / 2.10 / -12.3; x1.3: 55.5 / 2.04 / -16.1. Short IWM h 0.5 x1.0: 41.9 / 2.26 / -11.0.
+
+Verdict: no edge in the daily mix. The call hedge's monthly Sharpe gain does not carry over: on daily returns it is below even the unhedged 80/20 (2.06-2.10 vs 2.13), while the short IWM h 1.0 stays best (2.36). The month-end booking adds lumpiness that may cost some of the daily Sharpe, but the drawdown is also deeper than the short IWM at every leverage. Short IWM h 1.0 stays the hedge candidate; call hedge closed.
+
+## Beta-sized IWM hedge in the daily 80/20 mix (2026-12-15)
+
+`engine/experiments/wheel_flag_betahedge.py`. Instead of a fixed short IWM h 1.0 on the flagship sleeve, size the short by the sleeve's rolling beta to IWM (60 or 120 sessions, known at the prior close, clipped 0..2). The beta averages 0.78 (60d) and 0.80 (120d), lower since 2023 (0.73-0.74) than in 2020-22 (0.86-0.88). Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8.
+- Fixed h 1.0 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23); x1.3: 52.0 / 2.29 / -12.4.
+- Beta 60d x1.0: 40.9 / 2.35 / -11.1 (2023+ 2.21); x1.3: 53.2 / 2.27 / -14.6.
+- Beta 120d x1.0: 40.5 / 2.33 / -10.9 (2023+ 2.17); x1.3: 52.6 / 2.26 / -14.4.
+
+Verdict: no edge. The beta-sized hedge is just a smaller hedge on average; Sharpe ties or trails the fixed h 1.0 and the drawdown is 1.3-2.2 points deeper. Fixed h 1.0 stays.
+
+## Hedged mix: flagship share vs leverage (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_share.py`. With the flagship sleeve hedged by short IWM h 1.0, sweep the flagship share from 10% to 50% unlevered (yearly December rebalance) and compare with the hedged 80/20 levered x1.3 at 5%/yr. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 | 38.6 / 2.15.
+- Hedged 90/10: 35.8 / 2.19 / -9.5 (2023+ 2.15).
+- Hedged 80/20: 40.1 / 2.36 / -9.6 (2023+ 2.23).
+- Hedged 70/30: 44.2 / 2.36 / -10.7 | 55.7 / 2.62 | 36.6 / 2.15.
+- Hedged 60/40: 48.1 / 2.26 / -11.9 (2023+ 2.01).
+- Hedged 50/50: 52.0 / 2.14 / -13.1 | 67.9 / 2.49 | 41.7 / 1.87.
+- Hedged 80/20 x1.3: 52.0 / 2.29 / -12.4 | 64.9 / 2.47 | 43.6 / 2.14.
+
+Verdict: leverage beats a bigger flagship share. 50/50 gets the same CAGR as the hedged 80/20 x1.3 (52.0) with lower Sharpe (2.14 vs 2.29), a deeper drawdown and a much weaker 2023+ (1.87 vs 2.14). 70/30 ties 80/20 on full-period Sharpe only through 2020-22 and is worse since 2023. Hedged 80/20 (x1.0 or x1.3) stays the candidate.
+
+## Hedged 80/20 rebalance frequency (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_rebal.py`. The hedged 80/20 (flagship short IWM h 1.0) rebalanced monthly, quarterly, yearly (December) or never, x1.0 and x1.3 at 5%/yr. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- Monthly x1.0: 39.1 / 2.34 / -9.7; x1.3: 50.7 / 2.26 / -12.6.
+- Quarterly x1.0: 39.0 / 2.32 / -9.7; x1.3: 50.5 / 2.24 / -12.6.
+- Yearly x1.0: 40.1 / 2.36 / -9.6; x1.3: 52.0 / 2.29 / -12.4.
+- Never x1.0: 45.1 / 2.13 / -13.9 (2023+ 1.87); x1.3: 58.8 / 2.07 / -17.9.
+
+Verdict: yearly stays. More frequent rebalancing costs about 1 point of CAGR and a little Sharpe (it trims the faster-growing flagship sleeve), and never rebalancing lets the flagship drift to a much larger share, which lowers Sharpe and deepens the drawdown. Same conclusion as the earlier unhedged band test.
+
+## Hedged 80/20 yearly rebalance month (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_rebalmo.py`. Robustness check of the December yearly rebalance: the hedged 80/20 (flagship short IWM h 1.0) rebalanced yearly at the end of March, June, September or December, x1.0 and x1.3 at 5%/yr. Results are CAGR / daily Sharpe / daily max DD, 2020-03+.
+
+- March x1.0: 40.1 / 2.33 / -9.8; x1.3: 52.1 / 2.26 / -12.6.
+- June x1.0: 39.7 / 2.33 / -9.7; x1.3: 51.5 / 2.26 / -12.6.
+- September x1.0: 40.1 / 2.36 / -9.4; x1.3: 52.1 / 2.28 / -12.1.
+- December x1.0: 40.1 / 2.36 / -9.6; x1.3: 52.0 / 2.29 / -12.4.
+
+Verdict: robust. Every anniversary month lands within 0.03 Sharpe and 0.6 points of CAGR, so the December choice is not a fitted artefact. December stays (simplest operationally, year-end).
+
+## Hedged 80/20: hedge size and IWM short cost (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_cost.py`. Hedged 80/20 unlevered, yearly December rebalance, short IWM h 1.0 / 1.25 / 1.5 on the flagship sleeve, with the short's borrow plus financing cost at 0.5%, 2% or 5% a year. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 (2023+ 2.15).
+- h 1.0: cost 0.5% 40.1 / 2.36 / -9.6; 2% 39.6 / 2.34; 5% 38.7 / 2.30 (2023+ 2.23 / 2.21 / 2.17).
+- h 1.25: cost 0.5% 39.1 / 2.40 / -9.9; 2% 38.5 / 2.37; 5% 37.4 / 2.32 (2023+ 2.22 / 2.20 / 2.15).
+- h 1.5: cost 0.5% 38.0 / 2.41 / -10.3; 2% 37.3 / 2.38; 5% 36.0 / 2.32 (2023+ 2.21 / 2.18 / 2.12).
+
+Verdict: the hedge survives realistic costs. Even at 5% a year the h 1.0 hedge keeps Sharpe 2.30 vs 2.13 unhedged and 2023+ 2.17 vs 2.15; each 1.5 points of cost takes about 0.3 points of CAGR. Larger hedges add full-period Sharpe only through 2020-22 (h 1.5 to 2022: 2.67) while the drawdown and 2023+ Sharpe get slightly worse, so h 1.0 stays.
+
+## Hedged 80/20 with each pick's sector ETF short (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_sector.py`. Instead of short IWM h 1.0, each flagship pick is hedged by shorting its own sector ETF (the pick's etf field: USO, XBI, SLV, TAN, URA, JETS, COPX, XLE, ...) at its weight x exposure, 0.5%/yr cost; also a 50/50 blend of IWM and sector hedges. Yearly December rebalance, x1.0 / x1.3 at 5%/yr. Every pick had ETF bars. The sector hedge correlates 0.63 with the IWM hedge.
+
+Two bugs fixed before the result: the first run read pick weights as fractions, but in flagship_history.json they are raw units summing to 1-15 per month, which made the hedge 5-15x too large (DD -62%); weights are now divided by the month's sum. ETF daily moves beyond +/-50% are treated as bar errors and set to 0 (TINY +29x on 2021-10-27, PSIL +99%, MSOS +54%).
+
+Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+:
+- 80/20 unhedged: 43.2 / 2.13 / -12.8 | 50.0 / 2.13 | 38.6 / 2.15.
+- IWM h 1.0 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23); x1.3: 52.0 / 2.29 / -12.4.
+- Sector ETF x1.0: 36.8 / 2.20 / -10.1 (2023+ 2.21); x1.3: 47.5 / 2.12 / -13.4.
+- 50/50 IWM+sector x1.0: 38.5 / 2.32 / -9.6 (2023+ 2.26); x1.3: 49.9 / 2.24 / -12.8.
+
+Verdict: no edge. The sector hedge takes out part of the flagship's own theme premium (the picks are chosen for their sector strength), so it costs 3.3 points of CAGR for less Sharpe than IWM. The blend only ties IWM since 2023 (2.26 vs 2.23) and loses on the full period. IWM h 1.0 stays.
+
+## Audit: raw pick weights in older flagship scripts (2026-12-15)
+
+After the sector-hedge run showed that pick weights in flagship_history.json are raw units (summing to 1-15 a month), every flagship_*.py and wheel_flag_*.py that reads "weight" was checked for normalisation. All of them divide by the month's sum: the daily-path scripts via `q.w / q.groupby("date").w.transform("sum")`, flagship_concentration via `w / w.sum()`. The only script without it, flagship_news_tilt.py, stores the weight but never uses it (its tests use the equal-weight basket). No earlier result is affected.
+
+The same check on fip_veto.py, late_filing.py, reverse_split_veto.py and insider_sell_veto.py (other readers of flagship_history.json): all normalise by the month's weight sum. Audit clean.
+
+## Hedged 80/20: lever the wheel only vs the whole book (2026-12-15)
+
+`engine/experiments/wheel_flag_wheellev.py`. Hedged 80/20 (flagship short IWM h 1.0, yearly December rebalance) with leverage applied only to the wheel sleeve (wheel x L, 5%/yr on the borrowed part, flagship unlevered) vs levering the whole book x1.3. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- Hedged 80/20 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23).
+- Whole book x1.3: 52.0 / 2.29 / -12.4 (2023+ 2.14).
+- Wheel x1.3: 46.7 / 2.24 / -11.5; x1.4: 49.0 / 2.21 / -12.3; x1.5: 51.3 / 2.17 / -13.2 (2023+ 2.09); x1.6: 53.6 / 2.14 / -14.2.
+
+Verdict: no edge. At equal CAGR (about 52) the whole-book lever has higher Sharpe (2.29 vs about 2.16) and a smaller drawdown (-12.4 vs about -13.5), because the hedged flagship sleeve has the better risk-adjusted return and deserves its share of the leverage. Whole-book leverage stays.
+
+## Hedged 80/20: lever the flagship sleeve only (2026-12-15)
+
+`engine/experiments/wheel_flag_flaglev.py`. The reverse of the wheel-only test: leverage only the hedged flagship sleeve (x L, 5%/yr on the borrowed part), wheel unlevered, 80/20 yearly December rebalance. Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- Hedged 80/20 x1.0: 40.1 / 2.36 / -9.6 (2023+ 2.23).
+- Whole book x1.3: 52.0 / 2.29 / -12.4 | 64.9 / 2.47 | 43.6 / 2.14.
+- Flagship x1.5: 49.4 / 2.29 / -11.3 | 64.4 / 2.56 | 39.7 / 2.08.
+- Flagship x2.0: 60.2 / 2.13 / -14.0 (2023+ 1.87); x2.5: 71.7 / 1.97 / -17.6 (2023+ 1.69); x3.0: 83.4 / 1.83 / -22.7 (2023+ 1.53).
+
+Verdict: no edge. Flagship x1.5 sits on the same full-period Sharpe as whole-book x1.3 (2.29) with 2.6 less CAGR and a 1.1-point smaller drawdown, but it is weaker since 2023 (2.08 vs 2.14); higher flagship leverage drops Sharpe fast. Whole-book leverage stays.
+
+## Bootstrap of the hedged 80/20 Sharpe gain (2026-12-15)
+
+`engine/experiments/wheel_flag_hedge_boot.py`. Daily returns 2020-03+ of the wheel, the unhedged 80/20, the hedged 80/20 (short IWM h 1.0) and the hedged x1.3, resampled together in paired 21-session blocks 2000 times. Full-sample daily Sharpe: unhedged 2.13, hedged 2.37, hedged x1.3 2.29, wheel 1.84.
+
+- Hedged minus unhedged: mean +0.19, 5-95% [+0.02, +0.37], below zero in 2.6% of resamples.
+- Hedged x1.3 minus unhedged: mean +0.11, 5-95% [-0.06, +0.29], below zero in 14.3%.
+- Unhedged 80/20 minus wheel: mean +0.32, 5-95% [+0.05, +0.60], below zero in 2.3%.
+- Hedged 80/20 minus wheel: below zero in 0.2%.
+
+Verdict: the mix over the wheel alone and the IWM hedge over the unhedged mix are both reasonably firm on this sample (about 97-98% of resamples). The levered x1.3 version's Sharpe gain over the unhedged mix is not (86%); its case rests on CAGR at a similar drawdown. Caveat: the bootstrap only resamples the 2020-03+ history, so it does not cover regime change (the hedge gain is larger in 2020-22) or the choices made while picking these variants.
+
+## Wheel put delta inside the hedged 80/20 (2026-12-15)
+
+`engine/experiments/wheel_flag_delta.py`. The wheel sleeve run at put delta 0.15 / 0.20 / 0.25 / 0.30 (all other live rules unchanged), alone and inside the hedged 80/20 (flagship short IWM h 1.0, yearly December rebalance). Results are CAGR / daily Sharpe / daily max DD for 2020-03+ | to 2022 | 2023+.
+
+- 0.15: alone 16.2 / 1.25 / -14.5; hedged 80/20 28.5 / 1.97 / -10.8.
+- 0.20: alone 31.3 / 1.84 / -10.5; hedged 80/20 40.1 / 2.36 / -9.6.
+- 0.25: alone 27.6 / 1.60 / -16.8; hedged 80/20 37.2 / 2.17 / -11.5.
+- 0.30: alone 24.9 / 1.33 / -21.4; hedged 80/20 35.0 / 1.93 / -15.1.
+
+Verdict: 0.20 stays, inside the mix too; the flagship's diversification does not make a more aggressive wheel pay. Note the sharp peak at 0.20 (0.15 alone earns only 16.2%): the wheel's result is sensitive to this one parameter, a fragility to keep in mind, though it matches the earlier finding that fixed 0.20 beats every dynamic-delta rule.
+
+## 2026-12-15: wheel put delta fine grid and capital sweep (wheel_flag_delta_fine.py, wheel_flag_cap.py)
+
+Fine grid of the live wheel put delta, 2020-03+ daily, alone (CAGR / Sharpe / DD) and in the hedged 80/20 (IWM h 1.0, yearly):
+0.17 23.1 / 1.44 / -13.4, mix 33.4 / 2.04; 0.18 22.9 / 1.42 / -13.6, mix 33.3 / 2.02; 0.19 22.2 / 1.39 / -13.7, mix 32.7 / 2.00;
+0.20 31.3 / 1.84 / -10.5, mix 40.1 / 2.36; 0.21 29.7 / 1.64 / -20.6, mix 38.8 / 2.20; 0.22 28.9 / 1.62 / -20.7, mix 38.3 / 2.19;
+0.23 29.8 / 1.71 / -17.0, mix 39.0 / 2.26. 2023+ CAGR alone: 17.9 / 19.7 / 18.4 / 28.4 / 28.7 / 28.1 / 28.6.
+0.20 is a knife-edge peak on the full period: neighbours average about 26 CAGR / Sharpe 1.6, and DD jumps to -17..-21 above 0.20.
+The 2023+ half is flat from 0.20 to 0.23, the gap comes from 2020-2022 (and below 0.20 from both halves).
+
+Capital sweep at 0.20 (150k / 190k / 208,623 / 230k / 300k / 500k / 1M): alone 31.3-32.6 CAGR, Sharpe 1.84 everywhere, DD -10.2..-10.8; hedged mix 40.1-41.1 / 2.35-2.36.
+So the spike is not integer-contract path dependence. wheel.py has no hardcoded 0.20 for puts (pick band pd_ +-0.1), so the cause is the delta itself picking strikes that happened to dodge 2020-2022 assignments.
+Verdict: keep 0.20 (nothing better nearby), but plan live expectations on the neighbour average, about 26-28% CAGR / Sharpe 1.6-1.7 / DD up to -20%, not 31.3 / 1.84 / -10.5.
+
+## 2026-12-15: why put delta 0.20 wins (wheel_delta_why.py)
+
+Yearly wheel returns, 2020-03+, delta 0.19 / 0.20 / 0.21:
+2020 +58.4 / +58.8 / +59.1; 2021 +17.8 / +17.6 / +18.0; 2022 +6.3 / +26.8 / +14.8; 2023 +24.2 / +27.4 / +28.1; 2024 +11.4 / +11.6 / +11.7; 2025 +35.8 / +35.9 / +34.3; 2026 +4.4 / +38.7 / +40.8.
+Five years are identical within 1-3 points. The whole gap sits in a few months.
+0.20 vs 0.19: 2026-04 +14.9 vs +1.2, 2026-05 +10.1 vs +1.2, 2022-11 +8.1 vs +1.4, 2026-10 +0.5 vs -4.0, 2022-01 -2.9 vs -6.8. The top 5 months are 74% of the log gap.
+0.20 vs 0.21: 2022-04 +0.3 vs -8.9 and 2022-01 -2.9 vs -7.2. The top 5 months are 197% of the log gap (other months favour 0.21).
+Reading: in those months one delta held assigned shares into a big rally (or sat in cash through a drop) and the neighbour did not. It is state luck (shares vs cash at a turning point), not a better strike.
+Verdict: 0.20 has no structural edge over 0.19-0.21. Keep it (nothing better), but treat the 2022 and 2026 margins as luck. Live expectation stays about 26-28% CAGR.
+
+## 2026-12-15: put delta tranche ensemble (wheel_delta_tranche.py)
+
+Idea: split the 208,623 wheel capital into tranches at neighbouring put deltas (each its own contracts, equity summed) to average out the assignment-state luck found in wheel_delta_why.
+2020-03+ CAGR / Sharpe / DD, alone and in the hedged 80/20 (IWM h 1.0, yearly):
+0.20 single 31.3 / 1.84 / -10.5, mix 40.1 / 2.36; 0.20 x3 tranches (same delta, 1/3 capital each) 28.7 / 1.86 / -10.2, mix 38.1 / 2.39;
+0.19/0.20/0.21 tranches 25.2 / 1.70 / -13.5, mix 35.2 / 2.27; 0.18-0.22 x5 tranches 24.1 / 1.70 / -11.2, mix 34.3 / 2.27;
+0.18/0.19/0.21/0.22 without 0.20 21.1 / 1.60 / -14.4, mix 32.0 / 2.21.
+Splitting at the same delta already costs 2.6 CAGR (a ~70k tranche holds only about one QQQ contract, so idle cash). Mixing deltas lands near the neighbour average, as expected.
+Verdict: no gain. The ensemble just shows the unlucky-path wheel is about 21-25% CAGR / Sharpe 1.6-1.7 alone, 32-35% / 2.2-2.3 in the hedged mix. Keep the single 0.20 wheel; use those figures as the conservative live expectation.
+
+## 2026-12-15: trade logs behind the put delta 0.20 peak (wheel_delta_trades.py)
+
+Trade logs of the 0.19 / 0.20 / 0.21 wheels in the months that decide their gap:
+- 2026-03/04 (0.20 +14.9 / +10.1 vs 0.19 +1.2 / +1.2): on 2026-03-20 0.19 sold the 562 put, 0.20 and 0.21 the 563. 0.20/0.21 were assigned 2026-03-27 and held shares through the April-May rally. 0.19 rolled on 2026-03-30 and kept rolling puts (545, 559, 566, 618) in cash until 2026-06-05.
+- 2022-11 (0.20 +8.1 vs 0.19 +1.4): 0.20 and 0.21 assigned 2022-11-07, called away 2022-11-18 after the CPI rally; 0.19 only rolled.
+- 2022-04 (0.20 +0.3 vs 0.21 -8.9): 0.21 was assigned 2022-04-06 and held into the drop; 0.19 and 0.20 rolled every time.
+- 2022-01: 0.19 assigned 2022-01-05 and 0.21 2022-01-07 near the top; 0.20 rolled until 2022-01-21, assigned lower.
+Same day, same VIX, strikes $1 apart (562 vs 563), no round-number pattern. The swing is whether the expiring put is rolled or assigned right before a turn, and it cuts both ways (helped 0.20 in 2026-03 and 2022-11, would have hurt in 2022-04).
+Verdict: no shared cause to exploit. The 0.20 peak is roll-vs-assignment luck; conservative expectation from wheel_delta_tranche stands.
+
+## 2026-12-15: knife-edge check of the other live wheel knobs (wheel_knob_edges.py)
+
+One knob at a time around the live wheel (put delta 0.20, dte 7, call delta 0.50, fill 0.5), 2020-03+ CAGR / Sharpe / DD | 2023+:
+live 31.3 / 1.84 / -10.5 | 28.4 / 1.88.
+Call delta: 0.40 26.3 / 1.61, 0.45 27.6 / 1.66, 0.55 29.7 / 1.78, 0.60 29.2 / 1.77 (2023+ 23.9 / 23.9 / 28.5 / 28.0). Smooth, 0.50-0.60 a plateau.
+Fill: 0.3 / 0.4 / 0.6 all 31.3-31.4 / 1.83-1.85. Insensitive.
+Put DTE: 5 17.1 / 1.02 / -19.5, 6 19.1 / 1.10 / -19.7, 8 14.8 / 1.20 / -10.8, 9 9.9 / 0.87 / -15.4 (2023+ 21.5 / 19.7 / 19.1 / 13.0 vs 28.4).
+DTE is a far sharper edge than put delta: one day either side costs 12-16 CAGR, and in 2023+ (daily QQQ expiries) still 7-9 points.
+pick() takes the expiry nearest the target DTE, so dte 7 sells the same weekday one week out and every roll stays on that weekly cycle; other DTEs shift the expiry weekday and the roll/assignment calendar.
+Verdict: call delta and fill are robust. DTE 7 is either a real weekly-cycle effect or another path artefact like the 0.20 put delta; this test cannot tell which. Next: check whether the DTE gap is the expiry weekday (Friday vs other days) or roll timing.
+
+## 2026-12-15: what put DTE 6 / 7 / 8 actually sell (wheel_dte_expiry.py)
+
+Logged put sales, 2020-03..2022 | 2023+ (puts sold, rolled, assigned, called away; expiry weekday mix):
+- dte 6: 80 / 27 / 11 / 10, expiry Fri 31 Wed 24 Mon 17 | 92 / 23 / 8 / 8, expiry Mon 41 Tue 18 Fri 4.
+- dte 7 (live): 76 / 37 / 7 / 7, expiry Fri 43 Mon 14 Wed 13 | 84 / 30 / 8 / 8, expiry Fri 33, the rest spread evenly.
+- dte 8: 100 / 47 / 7 / 7, expiry Fri 68 Wed 18 | 93 / 32 / 9 / 8, expiry Fri 54.
+Real days out match the target (median 6 / 7 / 8). Assignment counts are nearly the same (7-11 per period), and DTE 8 sells more Friday expiries than DTE 7 yet earns 14.8 vs 31.3 CAGR, so it is not a Friday-expiry effect.
+The whole wheel result rests on about 15 assignments over 6.8 years; which ~15 days you happen to be assigned on decides the CAGR. DTE, like put delta 0.20, mainly reshuffles those days.
+Verdict: the DTE 7 peak is the same path luck as the 0.20 put delta, not a weekly-cycle edge. Keep the live setting (no better neighbour) and keep the conservative live expectation (about 20-25% CAGR alone).
+
+## 2026-12-15: hedged 80/20 at put DTE 5-9 (wheel_flag_dte.py)
+
+Wheel alone vs hedged 80/20 (IWM h 1.0, yearly), 2020-03+ CAGR / Sharpe / DD:
+dte 5 17.1 / 1.02 / -19.5 vs 28.9 / 1.71 / -13.1; dte 6 19.1 / 1.10 / -19.7 vs 30.3 / 1.76 / -11.8;
+dte 7 31.3 / 1.84 / -10.5 vs 40.1 / 2.36 / -9.6; dte 8 14.8 / 1.20 / -10.8 vs 27.7 / 1.94 / -10.9; dte 9 9.9 / 0.87 / -15.4 vs 23.8 / 1.75 / -10.5.
+Sharpe gain from the mix: +0.69 / +0.66 / +0.52 / +0.74 / +0.88, and +11 to +14 CAGR everywhere. 2023+ mix Sharpe 1.74-2.23.
+The flagship sleeve helps more when the wheel is off its lucky path, so the 80/20 case does not depend on the DTE 7 / delta 0.20 luck.
+Verdict: hedged 80/20 is robust across wheel paths; unlucky-path expectation for it is about 28-30% CAGR / Sharpe 1.7-1.9 (vs 40.1 / 2.36 on the live path). Strengthens it as the candidate for the user.
+
+## 2026-12-15: unhedged vs hedged 80/20 at put DTE 5-9 (wheel_flag_dte_unh.py)
+
+2020-03+ CAGR / Sharpe / DD, unhedged vs hedged (IWM h 1.0), yearly rebalance:
+dte 5 31.6 / 1.54 / -18.1 vs 28.9 / 1.71 / -13.1; dte 6 33.1 / 1.60 / -18.1 vs 30.3 / 1.76 / -11.8; dte 7 43.2 / 2.13 / -12.8 vs 40.1 / 2.36 / -9.6;
+dte 8 31.0 / 1.86 / -12.9 vs 27.7 / 1.94 / -10.9; dte 9 26.9 / 1.67 / -14.4 vs 23.8 / 1.75 / -10.5.
+Hedge Sharpe gain +0.17 / +0.16 / +0.23 / +0.08 / +0.08, CAGR cost about 3 points, DD 2-6 points better on every path.
+2023+ only: Sharpe gain +0.04 / 0.00 / +0.08 / -0.01 / -0.04 (unhedged 1.90 / 1.84 / 2.15 / 1.91 / 1.78). The hedge pays in 2020-2022 (small-cap drawdown) and is about neutral since.
+Verdict: the IWM hedge is path-robust as DD control (never worse DD, Sharpe never lower over the full period), but its Sharpe gain is a 2020-2022 effect; DTE 7 is its best case. Unhedged 80/20 off-path: about 27-33% CAGR / Sharpe 1.5-1.9.
+
+## 2026-12-15: trend-gated IWM hedge on the 80/20 (wheel_flag_hedge_trend.py)
+
+Hedge the flagship sleeve (h 1.0) only when IWM is in a downtrend (signal at prior close). 2020-03+ CAGR / Sharpe / DD | 2023+:
+unhedged 43.2 / 2.13 / -12.8 | 38.6 / 2.15; always hedged 40.1 / 2.36 / -9.6 | 34.0 / 2.23;
+IWM < SMA50 (41% on) 41.8 / 2.27 / -10.3 | 36.2 / 2.18; < SMA100 (40%) 41.6 / 2.28 / -11.1 | 36.5 / 2.19;
+< SMA200 (36%) 42.0 / 2.31 / -11.5 | 36.8 / 2.18; 63d return < 0 (41%) 41.7 / 2.28 / -10.2 | 36.6 / 2.18.
+A static half hedge (IWM h 0.5, earlier run) gave 41.9 / 2.26 / -11.0 | 36.4 / 2.21: the trend gates land on the same line, about half the cost for about half the benefit.
+Verdict: no timing edge; trend-gated hedge = static half hedge. Pick the hedge ratio, not a signal (matches the trend-indicator memory).
+
+## 2026-12-15: IWM hedge ratio grid and VIX-gated hedge on the 80/20 (wheel_flag_hedge_vix.py)
+
+2020-03+ CAGR / Sharpe / DD | 2023+:
+unhedged 43.2 / 2.13 / -12.8 | 38.6 / 2.15; h 0.5 41.9 / 2.26 / -11.0; h 0.6 41.5 / 2.28 / -10.7; h 0.7 41.2 / 2.30 / -10.3;
+h 0.8 40.8 / 2.33 / -9.9; h 0.9 40.5 / 2.35 / -9.5; h 1.0 40.1 / 2.36 / -9.6 | 34.0 / 2.23. 2023+ Sharpe 2.21-2.23 for every h.
+A smooth line: each 0.1 of hedge costs about 0.3-0.4 CAGR and buys about 0.02-0.03 Sharpe and 0.3-0.4 DD. No interior optimum; h 0.9-1.0 is the Sharpe top.
+VIX-gated h 1.0 (VIX at prior close): > 20 (42% on) 38.6 / 2.20 / -11.7; > 25 (20% on) 41.5 / 2.27 / -11.9; > 30 (9% on) 42.6 / 2.24 / -12.6.
+All below the static line at the same CAGR (VIX > 20 is worse than h 1.0 on every number): the hedge arrives after the small-cap drop and stays on into the rebound.
+Verdict: no gate beats a static ratio. Hedge ratio is a pure risk dial; h 1.0 stays the Sharpe-first choice.
+
+## 2026-12-15: flagship hedged with long IWM puts (flagship_iwm_puts.py)
+
+Monthly frame 2020+, flagship sleeve alone, long IWM puts bought at the ask (strike 1.00 / 0.95 / 0.90 x spot, nearest expiry on or after month end), notional h x exposure.
+Average put P&L per month: ATM -0.64%, 0.95 -0.59%, 0.90 -0.43% of notional.
+CAGR / monthly Sharpe / monthly DD | 2023+: no hedge 83.5 / 1.98 / -18.6 | 81.4 / 2.08.
+h 0.5: short IWM 76.7 / 2.08 / -14.0; put 1.00 77.7 / 2.02 / -18.1; 0.95 78.4 / 1.96 / -19.9; 0.90 79.9 / 1.95 / -20.3.
+h 1.0: short 68.5 / 1.96 / -16.7; put 1.00 71.5 / 1.99 / -19.2; 0.95 73.2 / 1.91 / -21.3; 0.90 76.2 / 1.91 / -21.9.
+h 1.5: short 59.1 / 1.65 / -20.9; put 1.00 65.0 / 1.87 / -22.7; 0.95 67.9 / 1.84 / -23.0; 0.90 72.6 / 1.86 / -23.4.
+Puts do not lower the flagship drawdown at all (OTM puts make it deeper): its bad months are stock-specific or slow, not IWM crashes, so the puts just bleed premium. The short-IWM hedge is the only one that cuts DD.
+Verdict: refuted; keep the short IWM hedge.
+
+## 2026-12-15: flagship hedged with IWM put spreads (flagship_iwm_putspread.py)
+
+Monthly frame 2020+, flagship alone, buy put m1 at ask / sell put m2 at bid, nearest expiry on or after month end. Spread P&L per month: 1.00/0.90 -0.25%, 0.95/0.85 -0.40%, 1.00/0.80 -0.52% of notional.
+CAGR / monthly Sharpe / monthly DD | 2023+: no hedge 83.5 / 1.98 / -18.6 | 81.4 / 2.08.
+h 0.5: short IWM 76.7 / 2.08 / -14.0 | 69.8 / 1.97; spread 1.00/0.90 81.1 / 2.05 / -16.5 | 78.4 / 2.09; 0.95/0.85 79.9 / 1.97 / -19.1; 1.00/0.80 78.8 / 2.03 / -17.7.
+h 1.0: short 68.5 / 1.96 / -16.7 | 57.8 / 1.68; spread 1.00/0.90 78.3 / 2.08 / -16.4 | 75.2 / 2.06; 0.95/0.85 76.2 / 1.95 / -19.6; 1.00/0.80 73.6 / 2.01 / -18.4.
+h 1.5: short 59.1 / 1.65 / -20.9; spread 1.00/0.90 75.2 / 2.06 / -17.9 | 71.9 / 2.00.
+The ATM/0.90 spread is the cheapest put structure and the only one near short IWM: at h 1.0 it matches short h 0.5 on Sharpe (2.08) with +1.6 CAGR but a deeper DD (-16.4 vs -14.0); 2023+ it keeps the unhedged Sharpe (2.06 vs 2.08) where short IWM drops to 1.68-1.97.
+Gain over no hedge is small (+0.10 Sharpe, DD -18.6 to -16.4). Lead only: needs the daily 80/20 mix test against the IWM h 1.0 short (2.36) before it means anything.
+
+## 2026-12-15: IWM ATM/0.90 put spread hedge in the daily 80/20 (wheel_flag_putspread.py)
+
+Spread P&L from flagship_iwm_putspread booked on each month's last session (shortcut: no daily option marks). 2020-03+ CAGR / daily Sharpe / DD | 2023+:
+unhedged 80/20 43.2 / 2.13 / -12.8 (earlier runs); short IWM h 0.5 41.9 / 2.26 / -11.0 | 36.4 / 2.21; h 1.0 40.1 / 2.36 / -9.6 | 34.0 / 2.23;
+put spread h 0.5 42.3 / 2.09 / -12.4 | 37.8 / 2.12; h 1.0 41.3 / 2.05 / -12.4 | 36.9 / 2.09; h 1.5 40.4 / 2.00 / -12.5; h 2.0 39.5 / 1.95 / -12.6.
+In the daily mix the spread lowers Sharpe below the unhedged 80/20 (2.05-2.09 vs 2.13) and barely moves DD, even with month-end booking flattering it. The monthly-frame lead was the monthly Sharpe of the flagship alone, gone once the wheel is next to it.
+Verdict: refuted; short IWM h 1.0 stays the hedge. Option-based flagship hedges (calls, collars, puts, put spreads) all closed.
+
+## 2026-12-15: feasibility of hedging flagship picks with their own puts (flagship_pick_options.py)
+
+Random 15 of the 2023+ flagship picks (a 40 sample timed out on chain fetches), ~ATM put on the entry date, nearest expiry after the month end:
+11 had quotes, 1 no chain (DRUG), 3 no puts that day (LAC, FHN, IPI; their entry date fell on a weekend, so partly a lookup artefact).
+Relative bid/ask spread of the ATM put: median 0.34 of mid, p75 0.95 (VFF 2.00, MSEX 1.92, GHRS 1.47); only RIO 0.07 and NXT 0.09 are tight.
+Ask price median 10.3% of spot for about one month (GHRS 34%, BLDP 25%).
+Buying 10% of spot per month in puts, a third of it lost to the spread, eats most of the flagship monthly edge before any payoff.
+Verdict: infeasible, not backtested further. Flagship hedging stays the short IWM h 1.0.
+
+## 2026-12-15: drift-band rebalancing of the hedged 80/20 (wheel_flag_band.py)
+
+Rebalance to 80/20 only when the wheel weight drifts more than a band from 0.80 (checked at each close). 2020-03+ CAGR / Sharpe / DD | 2023+:
+yearly 40.1 / 2.36 / -9.6 | 34.0 / 2.23; never 45.1 / 2.13 / -13.9 | 40.4 / 1.87 (flagship drifts to a large weight);
+band 0.03 (15 rebalances) 39.3 / 2.36 / -9.7 | 34.1 / 2.28; 0.05 (6) 39.2 / 2.34 / -9.7; 0.10 (3) 39.9 / 2.36 / -9.4; 0.15 (2) 40.6 / 2.36 / -10.0 | 34.8 / 2.22.
+Every band lands within 0.02 Sharpe and 1 CAGR of yearly; the only difference is that "never" lets the flagship grow and loses Sharpe.
+Verdict: no gain; keep the yearly rebalance (simplest, same result). A 0.10-0.15 band is an equal alternative if a calendar date is inconvenient.
+
+## 2026-12-15 Rebalance trading cost on hedged 80/20 (wheel_flag_band_cost.py)
+
+The hedged 80/20 mix (wheel + IWM h 1.0 hedged flagship) charged c times the traded notional on each rebalance (traded = 2 x |wheel value - 80% of book|), for yearly rebalancing and drift bands 0.03 / 0.10, c = 0 / 0.1% / 0.5% / 1%. Over 2020-03+, yearly (6 rebalances) goes from 40.1 / 2.36 / -9.6 at zero cost to 39.9 / 2.36 / -9.6 at 1%; band 0.03 (15 rebalances) goes from 39.3 / 2.36 to 39.1 / 2.35; band 0.10 (3 rebalances) goes from 39.9 / 2.36 to 39.8 / 2.35. Even a 1% cost takes at most 0.2 CAGR. Rebalance costs are negligible; yearly stays the choice. Flagship internal turnover is not part of this test.
+
+## 2026-12-15 Flagship monthly turnover cost (wheel_flag_turnover_cost.py)
+
+The daily flagship path in the mix frame has no trading costs. Turnover from the pick weights (sum of |weight change| across tickers, both sides, including the first month's entry) is 1.56 of the book per month on average (median 1.50), so the flagship trades about 150% of its book each month. A cost c times the turnover was charged on the first session after each month-end rebalance (2020-03+, CAGR / daily Sharpe / daily max DD):
+
+- Hedged flagship alone: 69.3 / 1.71 / -23.0 at zero cost, 66.3 / 1.63 at 0.1%, 61.9 / 1.50 at 0.25%, 54.7 / 1.25 at 0.5%, 41.2 / 0.75 / -26.6 at 1%.
+- Hedged 80/20 yearly: 40.1 / 2.36 / -9.6 at zero cost, 39.3 / 2.32 at 0.1%, 38.1 / 2.24 at 0.25%, 36.3 / 2.11 at 0.5%, 32.8 / 1.79 / -9.8 at 1%.
+- Wheel alone: 31.3 / 1.84 / -10.5.
+
+Each 0.1% of cost per traded dollar costs the flagship about 1.8% per year (1.56 x 12). The mix beats the wheel on Sharpe up to about 0.5% cost per side and loses at 1%. For the flagship's small/mid-cap picks a realistic all-in cost (half spread plus slippage, IBKR fees tiny) is probably 0.1-0.3%, which keeps the mix at about 38-39 / 2.2-2.3. Execution quality of the flagship matters: use limit orders or MOC, never market orders in thin names. The rebalance cost between sleeves (previous test) is negligible by comparison.
+
+## 2026-12-15 Flagship pick spreads estimated from daily bars (flagship_spread_est.py)
+
+No quote history for the picks, so the bid/ask spread was estimated with the Abdi-Ranaldo (2017) close-high-low estimator over the 21 sessions before each rebalance, for every pick whose weight changed (948 pick trades, 245 tickers, 117 months). The median estimated spread is 0.27%; the mean is 0.75%, and the turnover-weighted mean is 0.76%. Crossing half the spread then costs about 0.38% per traded dollar on a turnover-weighted basis (about 0.14% for the median pick). By year, the turnover-weighted half spread runs 0.32-0.53% from 2022 to 2026 (0.39% in 2026). The estimator is noisy on single names and can overstate spreads of volatile small caps, so take 0.38% as a cautious upper-side number.
+
+Liquidity is not a problem: the median pick trades $30.3M a day (10th percentile $6.56M); a $60k flagship sleeve (20% of 300k) trades a median 0.025% of a day's volume (90th percentile 0.168%), so market impact is nil.
+
+Plugged into the turnover-cost test (0.25% cost: 38.1 / 2.24; 0.5%: 36.3 / 2.11), a 0.38% cost puts the hedged 80/20 yearly mix at roughly 37 CAGR / 2.17 Sharpe if every trade crosses the spread, still well above the wheel alone (31.3 / 1.84). Limit orders at the mid or MOC orders can cut that further. Realistic expectation for the mix after costs: about 37-39 CAGR, Sharpe 2.2.
+
+## 2026-12-15 IWM short re-hedge cost on top of pick cost (wheel_flag_iwm_cost.py)
+
+Pick cost fixed at the estimated 0.38% per traded dollar, plus a cost on the IWM short: either only the change in exposure each month ("delta") or a full close and reopen (2 x exposure, "full"), at 0.05% or 0.2% per traded dollar (2020-03+, CAGR / daily Sharpe / daily max DD):
+
+- 80/20 yearly, no costs: 40.1 / 2.36 / -9.6.
+- Pick cost only: 37.1 / 2.17 / -9.5 (flagship alone 58.1 / 1.37 / -24.4).
+- Plus IWM 0.05% on exposure change: 37.1 / 2.17 / -9.5 (unchanged).
+- Plus IWM 0.05% full close/reopen each month: 36.7 / 2.14 / -9.5.
+- Plus IWM 0.2% full close/reopen (very pessimistic): 35.4 / 2.04 / -9.5; 2023+ 30.6 / 2.06 vs wheel alone 28.4 / 1.88.
+
+Adjusting the IWM short only by the exposure change costs nothing measurable; even the worst case keeps the mix above the wheel alone on Sharpe in both halves. Realistic all-in expectation for the hedged 80/20 yearly: about 37 CAGR, Sharpe 2.15-2.2, DD about -9.5. Adjust the hedge by the delta, do not close and reopen it.
+
+## 2026-12-15 IWM borrow fee sweep (wheel_flag_borrow.py)
+
+With pick cost 0.38% and IWM delta re-hedge 0.05%, the IWM borrow fee was swept from the assumed 0.5%/yr up to 5%/yr (2020-03+ | 2023+, CAGR / daily Sharpe / daily max DD) for the hedged 80/20 yearly mix:
+
+- 0.5%: 37.1 / 2.17 / -9.5 | 31.9 / 2.12
+- 1%: 37.0 / 2.17 / -9.5 | 31.7 / 2.11
+- 2%: 36.7 / 2.15 / -9.5 | 31.5 / 2.10
+- 5%: 35.9 / 2.11 / -9.5 | 30.7 / 2.06
+
+Wheel alone: 31.3 / 1.84 | 28.4 / 1.88. Even at a 5% borrow fee (IWM is normally general collateral, well under 1%) the mix stays clearly ahead on Sharpe. Borrow cost is not a risk to the plan. The wheel's option fill sensitivity was checked earlier (knob edges: fill insensitive), so the cost picture is complete.
+
+## 2026-12-15 Flagship: trade only entries/exits (wheel_flag_keepw.py)
+
+Idea: cut flagship turnover by leaving retained picks at their drifted weight and only trading new picks and exits. Only 1.12 picks per month carry over (mean weight change 0.096 each), so turnover drops just from 1.56 to 1.45 of the book per month. With pick cost 0.38%, IWM delta re-hedge 0.05% and borrow 0.5%, the hedged 80/20 yearly mix goes from 37.1 / 2.17 / -9.5 (full rebalance) to 37.3 / 2.19 / -9.5 (2023+ 32.0 / 2.13), before the return effect of the drifted weights, which was ignored. A gain of 0.2 CAGR is noise; the flagship's turnover is almost all real pick changes, so there is little to cut. Not adopted.
+
+## 2026-12-15 Wheel weight sweep after all-in costs (wheel_flag_wsweep_cost.py)
+
+With pick cost 0.38%, IWM delta re-hedge 0.05% and borrow 0.5%, hedged mix yearly rebalanced, wheel weight swept (2020-03+ | 2023+, CAGR / daily Sharpe / daily max DD):
+
+- 0.60: 42.6 / 2.00 / -11.8 | 35.0 / 1.86
+- 0.70: 39.9 / 2.12 / -10.6 | 33.5 / 2.02
+- 0.75: 38.5 / 2.16 / -10.1 | 32.7 / 2.08
+- 0.80: 37.1 / 2.17 / -9.5 | 31.9 / 2.12
+- 0.85: 35.7 / 2.15 / -9.3 | 31.0 / 2.12
+- 0.90: 34.3 / 2.08 / -9.6 | 30.2 / 2.09
+- 0.95: 32.8 / 1.98 / -10.0 | 29.3 / 2.00
+- wheel alone: 31.3 / 1.84 / -10.5 | 28.4 / 1.88
+
+Costs do not move the optimum: Sharpe peaks at 0.80 (2.17) with a flat top from 0.75 to 0.85; 2023+ peaks at 0.80-0.85. 80/20 stays the choice; 75/25 trades 0.01 Sharpe for +1.4 CAGR.
+
+## 2026-12-15 Flagship drifted weights, return effect included (wheel_flag_drift.py, placebo wheel_flag_drift_placebo.py)
+
+The entries/exits-only test above ignored the return effect. Here retained picks keep their drifted weight (last weight x (1 + pick return) / (1 + basket return)), and new picks share the remaining exposure in their target proportions. If retained weight exceeds a month's exposure (exposure is 0.5 or 1.0), it is scaled down to fit. The first run had no cap, so new picks got negative weights when exposure fell; that bug was fixed. Costs: pick 0.38% on entries/exits only, IWM delta re-hedge 0.05%, borrow 0.5%. Results 2020-03+ | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Drifted weights: flagship hedged 47.8 / 1.19 / -29.6 | 37.0 / 1.08; 80/20 yearly 35.3 / 2.11 / -9.5 | 30.7 / 2.05.
+- Placebo (same code, retained picks get their target weight): flagship 58.8 / 1.39 / -24.4; 80/20 yearly 37.3 / 2.19 / -9.5 | 32.0 / 2.13. This reproduces the earlier entries/exits row, so the code is sound.
+
+Letting retained picks drift costs the flagship about 11 CAGR and the mix 2 CAGR and 0.08 Sharpe, far more than the 0.2 CAGR of cost it saves. Resetting every pick to its target weight each month is worth it: always rebalance the flagship fully to target.
+
+## 2026-12-15 Drifted flagship weights only when exposure is unchanged (wheel_flag_drift_sameexpo.py)
+
+Follow-up on why drift costs so much: retained picks drift only in months where exposure stays the same (0.5 or 1.0); when exposure changes they reset to target. Same costs as above. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Flagship hedged: 52.1 / 1.28 / -26.2 | 65.1 / 1.35 | 43.5 / 1.22 / -24.4 (full drift 47.8 / 1.19, target placebo 58.8 / 1.39 | 83.7 / 1.62 | 43.3 / 1.22).
+- 80/20 yearly: 36.1 / 2.14 / -9.5 | 42.3 / 2.19 | 31.9 / 2.12 (placebo 37.3 / 2.19 | 45.3 / 2.28 | 32.0 / 2.13).
+
+Exposure-change months explain about 4 of the 11 CAGR lost by full drift. From 2023 on, drift in same-exposure months equals the target-weight book (43.5 vs 43.3), so the rest of the gap sits entirely in 2020-2022, where a few retained picks carried the result. The drift penalty is a path effect of a few names, not a structural property of target weights. Rebalancing to target stays the rule because it costs only 0.2 CAGR, not because target weighting has a proven edge.
+
+## 2026-12-15 Which picks make up the drift gap (flagship_drift_attr.py)
+
+Gap per pick = (target weight - drifted weight) x month return, under the same-exposure drift rule. Summed by year (month return points): 2016 0.068, 2017 0.189, 2018 0.057, 2019 0.006, 2020 0.580, 2021 0.036, 2022 -0.216, 2023 0.017, 2024 0.003, 2025 0.076, 2026 -0.127. The 2020-2022 total is 0.400, and one pick is all of it: HL in 2020-03-31 (the only pick that month, target weight 1.000, drifted weight 0.057 after the crash shrank its prior weight, then +44.5%) gives 0.420. Next largest: RXRX 2022-07 -0.115 and ENVX 2022-06 -0.101 (drift held more of winners). The drift penalty is one month: a single-pick month after the COVID crash. Target vs drift has no systematic sign (2022 and 2026 favour drift). Rebalancing to target remains the rule because it is cheap and simple, not because of an edge.
+
+## 2026-12-15 Daily check of the HL month (wheel_flag_drift_nohl.py)
+
+Daily simulation of the same-exposure drift rule, but with the 2020-03-31 month reset to target weights (HL at 1.0). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Flagship hedged: 66.2 / 1.47 / -24.4 | 104.4 / 1.78 | 43.5 / 1.22 (target placebo 58.8 / 1.39 | 83.7 / 1.62 | 43.3 / 1.22).
+- 80/20 yearly: 39.1 / 2.23 / -9.5 | 49.9 / 2.38 | 31.9 / 2.12 (target 37.3 / 2.19 | 45.3 / 2.28 | 32.0 / 2.13).
+
+The daily simulation confirms the monthly attribution: HL 2020-03 is the whole penalty. Without that month, drift is ahead of target by 7 CAGR on the flagship, all in 2020-2022 (letting winners such as RXRX and ENVX run), and equal from 2023. Removing one month after the fact is selection, so this is not a reason to switch to drift: with HL drift loses 11 CAGR, without it wins 7, and from 2023 the two are equal. Target vs drift is a coin flip driven by a few months; keep target rebalancing (simpler, matches the official flagship).
+
+## 2026-12-15 Per-pick weight cap on the flagship (wheel_flag_cap50.py, wheel_flag_cap33.py)
+
+The HL 2020-03 month showed how concentrated the flagship can be. Picks per month (months: count): 1: 3, 2: 16, 3: 18, 4: 11, 5: 21, 6: 11, 7: 22, 8: 13, 9: 7. Test: cap each pick's weight at 0.50 or 0.33 of the sleeve, excess to cash. Frame = the target-weight placebo (pick cost 0.38% on entries/exits, IWM delta re-hedge 0.05%, borrow 0.5%). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- No cap: flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 yearly 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
+- Cap 0.50: flagship 54.1 / 1.34 / -24.4 | 73.0 / 1.51 | 42.1 / 1.20; 80/20 36.3 / 2.17 / -9.5 | 43.1 / 2.24 | 31.7 / 2.12.
+- Cap 0.33: flagship 52.7 / 1.32 / -24.4 | 70.5 / 1.47 | 41.2 / 1.20; 80/20 35.9 / 2.17 / -9.5 | 42.5 / 2.23 | 31.5 / 2.12.
+
+Capping concentration lowers CAGR and Sharpe with no drawdown gain (max DD unchanged at -24.4), in both halves. The few-pick months are not where the flagship's risk lives. Keep uncapped weights. Inside the 80/20 mix a 20% sleeve fully in one name is 20% of the book in one stock; a cap is a judgment call on single-name risk, not on backtest numbers.
+
+## 2026-12-15 Per-pick cap with the excess spread to the other picks (wheel_flag_capr50.py, wheel_flag_capr33.py)
+
+Same as the cap test, but the excess above the cap goes pro rata to the uncapped picks (cash only when all picks are at the cap, e.g. one-pick months). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Cap 0.50 redistributed: flagship 52.9 / 1.31 / -24.4 | 73.8 / 1.52 | 39.6 / 1.15; 80/20 yearly 36.0 / 2.16 / -9.5 | 43.2 / 2.25 | 31.1 / 2.10.
+- Cap 0.33 redistributed: flagship 52.4 / 1.31 / -24.4 | 72.4 / 1.49 | 39.7 / 1.17; 80/20 yearly 35.9 / 2.17 / -9.4 | 43.0 / 2.25 | 31.1 / 2.11.
+- No cap (reference): flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
+
+Redistribution is no better than cash, and slightly worse from 2023 on (flagship 39.6-39.7 vs 41.2-42.1 with excess to cash). The flagship's own weights carry information: the high-weight picks earn more. Keep uncapped target weights. Weight caps are closed.
+
+## 2026-12-15 Do higher-weighted flagship picks earn more? (flagship_weight_buckets.py)
+
+625 picks (622 in months with 2+ picks). Relative weight = weight x picks in month; quantiles 10/50/90% = 0.62 / 1.00 / 1.00, so most months are equal weight and only some picks are underweighted. Excess return over SPY per pick-month by relative-weight tercile (ties split by order, so mid and high are both mostly weight 1.0):
+
+- low: n 208, mean 0.6%, median -0.4%, t 0.58
+- mid: n 207, mean 5.2%, median 1.1%, t 3.62
+- high: n 207, mean 4.1%, median 1.6%, t 2.98
+
+By half (mean excess low / mid / high): 2016-20 -0.8% / 7.2% / 4.6%; 2021+ 2.0% / 1.8% / 4.0%. Within-month rank correlation of weight and excess return: mean 0.183, t 2.21, over 42 months where weights vary. Books: target-weight mean month 5.29% (76.7%/yr compounded), equal-weight 4.90% (68.9%/yr).
+
+The underweighted picks are the weak ones (about zero excess return), and the weighting adds about 8 points a year over equal weight. That is why caps and redistribution hurt. The weights carry information, though t is only about 2 on 42 months. Keep the flagship's target weights.
+
+## 2026-12-15 Drop the underweighted flagship picks (wheel_flag_droplow_cash.py, wheel_flag_droplow_redis.py)
+
+Follow-up to the weight buckets: drop the picks with relative weight < 1 (178 of 625) and either leave their weight in cash or spread it pro rata to the other picks. Frame = target-weight placebo with all-in costs (pick 0.38%, IWM delta re-hedge 0.05%, borrow 0.5%). The IWM hedge stays sized to the month's exposure, so the cash variant is slightly over-hedged. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+- Keep all (reference): flagship 58.8 / 1.39 / -24.4 | 83.7 / 1.62 | 43.3 / 1.22; 80/20 yearly 37.3 / 2.19 / -9.5 | 45.3 / 2.28 | 32.0 / 2.13.
+- Drop, to cash: flagship 63.9 / 1.37 / -24.4 | 84.5 / 1.52 / -22.1 | 50.7 / 1.27; 80/20 38.2 / 2.18 / -9.7 | 45.4 / 2.23 | 33.4 / 2.15.
+- Drop, redistributed: flagship 62.5 / 1.33 / -26.3 | 78.6 / 1.42 | 52.1 / 1.27; 80/20 38.0 / 2.16 / -9.5 | 44.6 / 2.18 | 33.6 / 2.15.
+
+Dropping the weak picks adds about 1 CAGR to the mix and 5 to the flagship, but Sharpe is flat (2.18 vs 2.19) and the 2020-2022 Sharpe falls; the gain is all 2023+ (+1.4 CAGR, +0.02 Sharpe). Under Sharpe-first it is not worth changing the flagship's rules. Small lead only: revisit if 2027 again shows underweighted picks near zero.
+
+## 2026-12-15 Drop underweighted picks, IWM hedge sized to invested weight (wheel_flag_droplow_hedge.py)
+
+Same as the drop-to-cash variant, but the IWM short is sized to the weight actually invested, not to the month's exposure. Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD): flagship 64.2 / 1.38 / -24.4 | 83.7 / 1.51 | 51.7 / 1.28; 80/20 yearly 38.3 / 2.18 / -9.5 | 45.3 / 2.22 | 33.5 / 2.16. Against the over-hedged version (mix 38.2 / 2.18 / -9.7) and keep-all (37.3 / 2.19 / -9.5) nothing changes: the over-hedge was not hiding anything. Dropping underweighted picks stays a small CAGR-only lead with flat Sharpe; not adopted.
+
+## 2026-12-15 Flagship conviction weight multiplier (wheel_flag_conv{1,15,3,4,6,8}.py)
+
+How the flagship underweights: picks flagged `conviction` (A/D divergence) get weight 4.0, all others 1.0 (577 normal, 48 conviction picks). So the "underweighted" picks of the weight-bucket test are the non-conviction picks in months that also hold a conviction pick. Multiplier sweep in the target-weight frame with all-in costs (pick 0.38%, IWM delta re-hedge 0.05%, borrow 0.5%). Results 2020-03+ | to 2022 | 2023+ (CAGR / daily Sharpe / daily max DD):
+
+| multiplier | flagship hedged | 80/20 yearly |
+|---|---|---|
+| 1.0 (equal) | 55.9 / 1.36 / -24.4 / 88.9 / 36.1 | 36.8 / 2.17 / -9.5 / 46.2 / 30.5 |
+| 1.5 | 56.6 / 1.37 / 87.4 / 37.9 | 36.9 / 2.18 / 45.9 / 30.9 |
+| 3.0 | 58.1 / 1.39 / 84.7 / 41.7 | 37.2 / 2.19 / 45.5 / 31.7 |
+| 4.0 (official) | 58.8 / 1.39 / 83.7 / 43.3 | 37.3 / 2.19 / 45.3 / 32.0 |
+| 6.0 | 59.8 / 1.39 / 82.4 / 45.5 | 37.5 / 2.19 / 45.1 / 32.4 |
+| 8.0 | 60.4 / 1.39 / 81.7 / 46.8 | 37.6 / 2.19 / 45.0 / 32.7 |
+
+(flagship columns after the first row: CAGR / Sharpe / to-2022 CAGR / 2023+ CAGR; 4.0 reproduces the placebo.) A stronger conviction weight raises CAGR smoothly but Sharpe is flat at 1.39 / 2.19 from 3x up: the conviction picks help in 2023+ and hurt in 2020-2022 (to-2022 CAGR falls from 88.9 at 1x to 81.7 at 8x). The signal only works from 2023 on, so it is a sign-flipping tilt, not a robust edge. Keep the official 4x; do not raise it. Dropping non-conviction picks (previous test) is the same tilt taken to the limit.
+
+## 2026-12-15 Conviction flag over the full history (flagship_conviction_years.py)
+
+Excess return over SPY per pick-month, conviction (A/D divergence, 4x weight) vs normal picks, 2016+:
+
+- 2016-19: conviction n 17, mean 3.8%, median 7.0% | normal n 171, mean 0.9%, median -0.7% | diff +2.9%, t 1.16
+- 2020-22: conviction n 16, mean 3.1%, median 1.5% | normal n 169, mean 6.4%, median 2.3% | diff -3.3%, t -1.19
+- 2023+: conviction n 15, mean 5.7%, median 0.9% | normal n 237, mean 2.8%, median 0.1% | diff +3.0%, t 0.91
+- all: conviction n 48, mean 4.2%, median 3.2% | normal n 577, mean 3.3%, median 0.5% | diff +0.9%, t 0.55
+
+Conviction picks beat normal picks in 2 of 3 periods (2016-19 and 2023+), lost in 2020-22, and the full-history difference is +0.9%/month with t 0.55 on only 48 picks. 2025 has a single conviction pick at +33.3%. Medians are better for conviction picks (3.2% vs 0.5%), but the evidence is weak. The 4x weight is neither proven nor refuted; keep it as is (it is the official rule) and do not raise it. The weight-bucket finding (underweighted picks near zero) is mostly the normal picks in conviction months, not proof that conviction is skill.
+
+## 2026-12-15 Continuous A/D-into-weakness score on flagship picks (flagship_ad_score.py)
+
+The conviction flag (backend/flagship_doc_build.py:1072) marks "names accumulating into weakness (A/D divergence)": price down while the accumulation/distribution line rises. A proxy over the 63 sessions before each rebalance (A/D flow = CLV x volume, divided by mean volume; price change from adjusted closes) reproduces the flag closely: 86% of conviction picks have A/D > 0 with price < 0, against 2% of normal picks (534 picks with bars). Mean within-month score (A/D rank minus price rank) is 0.28 for conviction and -0.02 for normal picks.
+
+Does the score predict pick excess return over SPY? Within-month rank correlation (months with 3+ picks): 2016-19 -0.105 (t -0.88, 19 months), 2020-22 -0.067 (t -0.59, 26), 2023+ -0.014 (t -0.18, 35), all -0.053 (t -0.93, 80). Excess by within-month score tercile, low / mid / high: mean 3.9% / 4.2% / 1.9%, median 1.3% / 0.5% / 0.1%. Raw divergence (A/D > 0, price < 0): n 47, mean 3.4%, median 1.1%, vs the rest n 487, mean 3.5%, median 0.8%.
+
+The A/D divergence has no predictive power on the picks; if anything the sign is slightly negative. This agrees with the earlier A/D/OBV skip tests (refuted) and the conviction-flag history (t 0.55). The 4x conviction weight is a coin flip that has paid off since 2023. Candidate simplification for the user: equal weights (1x) gave flagship 55.9 / 1.36 vs 58.8 / 1.39 at 4x, mix 36.8 / 2.17 vs 37.3 / 2.19, so dropping it costs little and removes a rule without evidence. Not changed: the flagship is official and the 4x has not hurt.
+
+## 2026-12-15: A/D divergence score, window sweep (flagship_ad_window.py)
+
+The 63-session A/D divergence proxy had no predictive power on flagship picks. This test checks whether a different window does: 21, 42, 126 and 252 sessions, with the same score (within-month A/D rank minus price-change rank) and the same within-month rank correlation with excess return over SPY.
+
+| window | picks | conv score vs normal | raw div share conv / normal | all: rank corr, t, months | 2023+: rank corr, t, months |
+|---|---|---|---|---|---|
+| 21 | 543 | 0.14 vs -0.01 | 0.32 / 0.11 | -0.081, t -1.53, 79 | -0.097, t -1.29, 37 |
+| 42 | 538 | 0.21 vs -0.02 | 0.43 / 0.08 | -0.056, t -1.07, 82 | 0.003, t 0.05, 38 |
+| 126 | 528 | 0.22 vs -0.02 | 0.42 / 0.06 | 0.037, t 0.73, 81 | 0.085, t 1.36, 35 |
+| 252 | 486 | 0.14 vs -0.01 | 0.33 / 0.07 | -0.015, t -0.29, 74 | -0.003, t -0.04, 37 |
+
+Raw divergence (A/D > 0, price < 0) mean excess vs the rest: 21d 1.0% vs 3.8%, 42d 0.5% vs 3.9%, 126d 1.1% vs 3.8%, 252d 8.8% (median -0.5%, outlier driven) vs 2.8%.
+
+Conclusion: no window gives the A/D divergence score predictive power (best is 126 sessions, t 0.73; no |t| reaches 2). Every window separates conviction picks from normal ones, so the flag tracks some A/D divergence, but the divergence itself does not predict excess return. The finding from the 63-session test stands: the 4x conviction weight is not backed by the A/D signal. Nothing changed.
+
+## 2026-12-15: The flagship's exact A/D conviction rule
+
+The conviction rule appears in `backend/speculative_sector_study.py:84-99` and, identically, in `backend/arima_study.py:127`. It builds a daily A/D line (close location value times volume, cumulative), samples it at month-ends, and flags a name as accumulating when the 3-month A/D change is above zero and the 3-month price return is below zero. That is a binary flag on a window of about 63 sessions, the same window and the same raw "A/D > 0 and price < 0" condition as the 63-session proxy in `flagship_ad_score.py`. That explains why the proxy matched 86% of the conviction picks.
+
+No new run is needed. The exact rule has already been tested in two ways: conviction picks against normal picks from 2016 on (+0.9%/month, t 0.55), and the conviction multiplier sweep (Sharpe flat from 3x). The window sweep shows that no other window does better. Conclusion: the 4x conviction weight has no statistical backing; keep it, since removing it changes the mix only from 37.3 to 36.8 CAGR, with Sharpe unchanged.
+
+## 2026-12-15: Exact conviction rule rebuilt, raw vs split-adjusted closes (flagship_ad_exact.py)
+
+The backend's candle loader (`seq_fundamental_study.load_candles`) cannot be read: the file is 0 bytes in the repo. So the price basis was tested from the data. I rebuilt the exact rule (month-end A/D line from close location value times volume; 3-month A/D change > 0 and 3-month price return < 0) twice, once with raw closes and once with split-adjusted closes.
+
+- 534 picks with bars, 43 of them conviction picks. The raw and adjusted flags differ on only 2 picks.
+- Raw close: flags 100% of conviction picks and 1% of normal ones, agreement 99.1%.
+- Adjusted close: flags 100% of conviction picks and 1% of normal ones, agreement 99.4%. This is slightly the better match, so the backend most likely uses adjusted closes; the choice barely matters.
+- Predictive power of the exact flag (flagged vs rest, excess return over SPY per month):
+  - Raw, all: 3.1% (n 48) vs 3.6% (n 486), t -0.28. Raw, 2023+: 4.0% vs 2.7%, t 0.42.
+  - Adjusted, all: 3.4% (n 46) vs 3.5% (n 488), t -0.11. Adjusted, 2023+: 4.2% vs 2.7%, t 0.45.
+
+Conclusion: the rebuild reproduces the conviction flag almost exactly, and the flag does not predict excess return in any period (|t| < 0.5). This closes the A/D conviction thread. The 4x weight stays only because removing it barely changes the mix (37.3 to 36.8 CAGR, Sharpe unchanged).
+
+## 2026-12-15: Flagship picks without price bars (flagship_nobars.py)
+
+The earlier "about 90 picks missing" was wrong. Only 39 of the 625 picks (6.2%) have no bars in the engine cache: 16 of 270 tickers. They are 12 TSX names (CCO, CS, EFR, ERO, FM, HBM, IVN, LSPD, LUN, MDA, NXE, WFG) and 4 renamed or delisted `_old` tickers (AD, ETH, LMNX, XONE). The rest of the gap in the A/D tests (534 to 543 picks used) came from the history-length requirement, not from missing bars.
+
+- Missing share by year ranges from 3% to 13%, with no trend.
+- Picks with bars: n 586, conviction share 0.08, mean excess 3.4%/month, median 0.8%, median daily volume $32.3M, median cap $2.03B, weight share 0.94.
+- Picks without bars: n 39, conviction share 0.05, mean excess 2.6%/month, median 0.9%, median daily volume $10.8M, median cap $1.90B, weight share 0.06.
+- Difference in mean excess: t -0.28.
+
+The empty `backend/seq_fundamental_study.py` has been empty since the baseline commit (2026-08-10); 90 backend `.py` files are empty. It was not wiped by recent work.
+
+Conclusion: dropping these picks does not bias the A/D tests (same returns). The one exposure is cost: the 0.38% half-spread estimate excluded them, and they are a third as liquid and mostly TSX names. At a 6% weight share, even a doubled spread on them adds about 0.02% per trade to the book average, which is negligible.
+
+## 2026-12-15: Spreads on the TSX flagship picks (flagship_spread_tsx.py)
+
+The 12 TSX picks have no Polygon bars, so the 0.38% half-spread estimate left them out. I reran the same Abdi-Ranaldo estimator (21 sessions before each trade, weighted by turnover) on EODHD daily bars for those names. Prices and dollar volume are in CAD.
+
+- 57 pick trades, 12 tickers, 46 months.
+- Full spread: median 0.41%, mean 0.67%, turnover-weighted mean 0.60%.
+- Half spread (cost per traded dollar), turnover-weighted: 0.30%, below the 0.38% for the US picks.
+- Daily dollar volume: median CAD 13.2M, 10th percentile CAD 6.88M.
+- Trade size as a share of day volume: median 0.057% for a $60k sleeve, 0.188% for $200k (90th percentile 0.413%).
+- By year the half spread ranges from 0.00% (2016, n 2) to 0.58% (2019, n 2). It never exceeds 0.6%.
+
+Conclusion: the TSX names are no more expensive to trade than the US picks, so the all-in 0.38% cost assumption stands and the 80/20 mix estimate (37.1 / 2.17 / -9.5) is unchanged.
+
+## 2026-12-15: Held-shares bull put on 15:30-15:55 quotes (wheel_held_spread_1545.py)
+
+The current best wheel candidate is the bull put 0.10/0.02 x2 on every day the wheel holds shares. Its backtest already uses real ThetaData closing bid/ask quotes, not modelled prices. This test reprices the same 142 spreads (same strikes and expiry) at the 5-minute NBBO at 15:30, 15:45 and 15:55 ET, which is when we would actually sell. The short leg fills at the bid and the long leg at the ask, each worse by 0.25 of its spread.
+
+- Backtest on closing quotes: 36.61% CAGR / Sharpe 1.93 / DD -8.89, 142 spreads. The closing credit averages $0.525/share (median $0.469), worth 5.25% of equity per year.
+- 15:30: credit $0.575, +$0.050 vs close (median +$0.033); equity effect +0.51%/yr.
+- 15:45: credit $0.563, +$0.038 (median +$0.024); +0.37%/yr.
+- 15:55: credit $0.540, +$0.015 (median +$0.010); +0.17%/yr.
+- The credit is zero or negative on only 1% of spreads at each time.
+
+Conclusion: real intraday quotes give slightly more credit than the closing quote, so the backtest is, if anything, conservative by about 0.4 CAGR at 15:45. The candidate survives the real-quote check. Caveat: the strikes were picked by delta at the close; at 15:45 the same delta can land on a neighbouring strike. Still not adopted; it needs the user's confirmation.
+
+## 2026-12-15: Held-shares bull put, strikes re-picked by delta at 15:30-15:55 (wheel_held_spread_repick.py)
+
+This follows up the fill-time check. There, the close-picked strikes were kept; here, both strikes are picked again by delta on the 5-minute NBBO (0.10 short, 0.02 long, Black-Scholes delta from the mid implied volatility at the 5-minute QQQ spot). The expiry is the same, the spread is held to expiry and settled at intrinsic, with slip 0.25 of each leg's spread. Per-spread P&L is compared with the close-picked spread over the same 142 trades.
+
+- Backtest on closing quotes: 36.61 / 1.93 / -8.89. The close pick makes +$0.423/share per spread on average, worth +4.25% of equity per year.
+- 15:30: n 141, same strikes as the close pick on 21%; P&L +$0.456 vs +$0.424 (diff +$0.032, median +$0.020); equity +4.48%/yr vs +4.22%/yr.
+- 15:45: n 141, same strikes 18%; P&L +$0.452 vs +$0.424 (diff +$0.028, median +$0.023); +4.44%/yr vs +4.22%/yr.
+- 15:55: n 140, same strikes 31%; P&L +$0.431 vs +$0.427 (diff +$0.004); +4.24%/yr vs +4.23%/yr.
+
+Conclusion: re-picking by delta at 15:45 changes the strikes on most days but not the result. The spread earns about 0.2 percentage points a year more than the close-quote backtest. The candidate (bull put 0.10/0.02 x2 on held days) holds up on executable intraday quotes. It is not adopted and needs the user's confirmation.
+
+## 2026-12-15: held-shares bull put re-picked at 15:45, marked to market daily
+
+Script: `engine/experiments/wheel_held_spread_1545_mtm.py`. The bull put 0.10/0.02 x2 on held days, with strikes re-picked by delta on the 15:45 NBBO, is now marked at the closing mid every day through expiry, not only priced at entry and expiry. The same loop is rebuilt with the close-picked strikes as the reference. Expiry settles at intrinsic. Fees are 0.65 per contract per leg at entry and per ITM leg at expiry; slip 0.25. No loan interest on losses, in either version.
+
+- The rebuild reproduces path(): close version 36.63 / 1.94 / -8.90 (path() 36.61 / 1.93 / -8.89). Edge +7.54, IS +10.13, OOS +5.94.
+- 15:45 re-pick: 36.91 / 1.95 / -8.85. Edge +7.99, IS +9.14, OOS +6.51. Only 1 of 142 entries lacked a 15:45 quote and used the close trade.
+- Plain wheel on the same frame: 31.29 / 1.83 / -9.56.
+
+Verdict: selling at 15:45 adds about +0.3 CAGR and +0.01 Sharpe with the same drawdown. The OOS half gains, the IS half loses a little. The candidate holds with daily marks; it is still not adopted and needs the user's confirmation.
+
+## 2026-12-15: held-shares bull put, early exits
+
+Script: `engine/experiments/wheel_held_spread_exits.py`. The bull put 0.10/0.02 x2 on all held days (fee 0.65, slip 0.25) is tested with path()'s early exits. take50 closes once the short put's mid is half its entry bid, and a new spread can then be sold. stopN closes both legs once QQQ closes N% under the entry close, then sits out until the old expiry.
+
+- Plain wheel: 31.29 / 1.83 / -9.56.
+- Hold to expiry: 36.61 / 1.93 / -8.89, edge +7.55 (IS +10.33, OOS +5.93), 142 spreads.
+- take50: 35.87 / 1.75 / -15.11, edge -8.26 (IS -14.15, OOS -9.89), 362 spreads. Re-selling after the profit take adds risk and almost doubles the drawdown.
+- stop2: 32.62 / 1.80 / -12.39, edge -4.86 (IS -10.70, OOS +3.69).
+- stop3: 34.11 / 1.85 / -11.23, edge -0.94 (IS -4.50, OOS +4.61).
+- stop5: identical to holding to expiry; it never triggered.
+
+Verdict: no early exit helps. Stops sell after the drop and miss the bounce; take50 trades more and raises the drawdown. Hold to expiry stays.
+
+## 2026-12-15: held-shares bull put, target DTE
+
+Script: `engine/experiments/wheel_held_spread_dte.py`. The bull put 0.10/0.02 x2 on all held days (fee 0.65, slip 0.25) is run with the target DTE varied from 3 to 14. Plain wheel: 31.29 / 1.83 / -9.56.
+
+| DTE | CAGR / Sharpe / DD | edge | IS | OOS | spreads |
+|---|---|---|---|---|---|
+| 3 | 36.00 / 1.91 / -13.75 | -4.45 | +7.36 | -5.16 | 227 |
+| 7 | 36.61 / 1.93 / -8.89 | +7.55 | +10.33 | +5.93 | 142 |
+| 8 | 37.14 / 1.99 / -10.94 | +2.70 | +10.38 | +2.30 | 119 |
+| 9 | 36.53 / 1.93 / -11.23 | +1.49 | +10.32 | +0.43 | 110 |
+| 10 | 37.51 / 1.98 / -8.49 | +9.70 | +10.20 | +8.81 | 102 |
+| 11 | 34.84 / 1.79 / -13.97 | -6.19 | -7.03 | -6.60 | 89 |
+| 12 | 36.03 / 1.88 / -13.97 | -4.99 | +10.32 | -6.10 | 89 |
+| 14 | 35.35 / 1.84 / -12.51 | -2.41 | -8.50 | +7.32 | 80 |
+
+Verdict: CAGR is flat at 35-37.5 across DTEs. The edge swings with which single loss lands in the drawdown, so it is noise. DTE 10 is an island: 9 and 11 are far worse. Keep 7 DTE, matching the wheel's puts.
+
+## 2026-12-15: held-shares bull put and the earnings block
+
+Script: `engine/experiments/wheel_held_spread_earn.py`. The wheel sells no new put inside its mega-cap earnings block. This test applies the same block to the bull put 0.10/0.02 x2 on held days (fee 0.65, slip 0.25). 255 of the 807 held days fall in the block. Plain wheel: 31.29 / 1.83 / -9.56.
+
+- All held days: 36.61 / 1.93 / -8.89, edge +7.55 (IS +10.33, OOS +5.93), 142 spreads.
+- Skip the earnings block: 34.76 / 1.88 / -8.86, edge +5.79 (IS +8.71, OOS +3.85), 106 spreads.
+- Earnings block only: 31.84 / 1.77 / -17.69, edge -19.21 (IS +3.27, OOS -19.11), 60 spreads.
+
+Verdict: skipping the block gives up 1.85 CAGR with the same drawdown, so the spread keeps selling through earnings. Its premium there is still positive on net. The earnings-only run alone has a -17.69 drawdown, worse than all held days together. A possible cause, not verified: dropping days changes which days a new spread starts on, so one bad trade can land in a different week. If so, that sensitivity would also explain the jumpy DTE table.
+
+## 2026-12-15: held-shares bull put, fragility to which days start a spread
+
+Script: `engine/experiments/wheel_held_spread_subsample.py`. Same bull put 0.10/0.02 x2 (fee 0.65, slip 0.25), but each of 12 seeded draws drops a random 10% of held days. That changes which days start a spread (135-140 spreads vs 142). Plain wheel: 31.29 / 1.83 / -9.56; full candidate: 36.61 / 1.93 / -8.89, edge +7.55.
+
+- CAGR is stable: 34.58 to 37.20 in every draw, always above the plain wheel.
+- Sharpe ranges from 1.81 to 1.97; median about 1.94.
+- Drawdown is not stable. Nine draws stay between -8.43 and -10.72. Three reach -14.76 to -16.38 (seeds 5, 6, 8), with edge -13.23, -6.80 and -7.70.
+- Edge is therefore positive in 9 of 12 draws (+1.44 to +9.51) and negative in 3.
+
+Verdict: the +3 to +6 CAGR from the spread is robust. The -8.89 drawdown of the headline run is partly luck in entry timing: about one path in four has a -15% to -16% drawdown, worse than the plain wheel's -9.56. This supports the earlier guess about the earnings-only and DTE tables, where single entries swung the drawdown. Live expectations for the candidate: drawdown about -9 to -16, not -8.9.
+
+## 2026-12-15: held-shares bull put, size vs the bad-draw drawdown
+
+Script: `engine/experiments/wheel_held_spread_size.py`. The bull put 0.10/0.02 (fee 0.65, slip 0.25) at size k = 1 / 1.5 / 2 per 100 shares of equity. It runs on all held days and on the three 10%-dropped masks that hit -15% drawdowns (seeds 5, 6, 8). Plain wheel: 31.29 / 1.83 / -9.56.
+
+| mask | k 1 | k 1.5 | k 2 |
+|---|---|---|---|
+| all held | 33.94 / 1.89 / -8.78, edge +5.26 | 35.27 / 1.91 / -8.49, edge +7.45 | 36.61 / 1.93 / -8.89, edge +7.55 |
+| seed 5 | 32.94 / 1.84 / -13.00, edge -5.88 | 33.76 / 1.83 / -14.70, edge -9.19 | 34.58 / 1.83 / -16.38, edge -13.23 |
+| seed 6 | 33.83 / 1.86 / -11.71, edge -2.23 | 35.11 / 1.87 / -13.25, edge -4.25 | 36.38 / 1.88 / -14.79, edge -6.80 |
+| seed 8 | 33.37 / 1.83 / -11.65, edge -2.56 | 34.39 / 1.82 / -13.15, edge -4.75 | 35.41 / 1.81 / -14.76, edge -7.70 |
+
+Verdict: smaller size does not remove the tail. Even at k 1 the bad draws reach -11.7 to -13.0, worse than the plain wheel's -9.56; each step of 0.5 in k adds about 1.5 points of drawdown. On the bad draws, Sharpe is 1.81 to 1.88, roughly flat against the plain wheel's 1.83, and the edge is negative at every size. The spread adds CAGR (+1.6 to +5.3) at every size, but it is a CAGR-for-tail trade, not a Sharpe gain. Under the Sharpe-first preference it stays a candidate only.
+
+## 2026-12-15: held-shares bull put, narrower wing
+
+Script: `engine/experiments/wheel_held_spread_width.py`. The long leg moves from 0.02 to 0.05 delta, which caps each spread's loss, at size k 2 and 3 (fee 0.65, slip 0.25). It runs on all held days and on the three bad 10%-dropped masks (seeds 5, 6, 8). Plain wheel: 31.29 / 1.83 / -9.56. Reference 0.10/0.02 k 2: all 36.61 / 1.93 / -8.89, bad draws -14.76 to -16.38.
+
+| mask | 0.10/0.05 k 2 | 0.10/0.05 k 3 |
+|---|---|---|
+| all held | 34.24 / 1.87 / -8.59, edge +6.16 | 35.72 / 1.89 / -9.53, edge +4.55 |
+| seed 5 | 33.19 / 1.82 / -12.87, edge -5.34 | 34.13 / 1.81 / -14.51, edge -8.32 |
+| seed 6 | 34.03 / 1.85 / -13.78, edge -6.51 | 35.39 / 1.84 / -16.29, edge -12.18 |
+| seed 8 | 33.09 / 1.79 / -13.77, edge -7.42 | 33.96 / 1.76 / -16.28, edge -13.58 |
+
+Verdict: the narrower wing is worse than the 0.02 wing at every matched point. At k 2 it gives up 2.4 CAGR and the bad draws still reach -12.9 to -13.8. At k 3 it matches the 0.02 wing's tail with less CAGR. A capped wing barely changes the bad-draw drawdowns, which suggests they are not single-spread blowups. Possible causes, not verified here: the 0.02 wing rarely pays out while the 0.05 wing costs premium every week, and spread losses land in the same weeks as the shares fall. Keep 0.10/0.02.
+
+## 2026-12-16: held-shares bull put, where the drawdown comes from
+
+Script: `engine/experiments/wheel_held_spread_tail.py`. For the bull put 0.10/0.02 x2 it computes each spread's expiry P&L at intrinsic, with entry at the close bid/ask and slip 0.25. It counts how often each leg ends ITM. Inside the candidate's max-drawdown window it compares the candidate with the plain wheel and sums the spreads expiring there. Masks: all held days, and bad draw seed 5.
+
+- All held days, 36.61 / 1.93 / -8.89: 142 spreads, short leg ITM at expiry 4 times, long 0.02 leg ITM 0 times. Worst spreads -3.22%, -2.55% and -0.35% of equity. Max-drawdown window 2024-04-11 to 2024-04-19: candidate -8.89%, plain wheel -5.74% over the same days. One spread expired in the window, at -3.22%.
+- Seed 5, 34.58 / 1.83 / -16.38: 139 spreads, short ITM 5, long ITM 0. Worst spreads -6.64%, -3.22% and -2.86%. Max-drawdown window 2024-07-10 to 2025-04-08, the plain wheel's own max-drawdown window: candidate -16.38%, plain wheel -9.56%. 11 spreads expired in it, summing -7.43% of equity.
+
+Verdict on the two guesses from the narrower-wing entry:
+- The 0.02 wing never ended in the money at expiry, in either mask. It acts only as a margin cap and a mark-to-market buffer. This is consistent with the 0.05 wing just costing more premium.
+- The spread losses do pile into the wheel's own drawdowns. In seed 5 they add -7.4% on top of the wheel's -9.6% during the 2024-07 to 2025-04 fall. Most of that comes from one spread at -6.6%. So the bad-draw tail is mostly one bad spread in a falling market: the drawdown depends on whether a spread is open in that crash week.
+- This partly contradicts the earlier reading that the bad draws are "not single-spread blowups". Why the 0.05 wing barely helped that draw was not checked.
+
+## 2026-12-16: held-shares bull put, skipped while the wheel is in drawdown
+
+Script: `engine/experiments/wheel_held_spread_ddgate.py`. The bull put 0.10/0.02 x2 (fee 0.65, slip 0.25) is not sold while the plain wheel's equity is more than 3% or 5% under its running peak at that close. The tail study showed the bad draw's loss came from spreads inside the wheel's own drawdown. Runs on all held days and the bad masks (seeds 5, 6, 8). Plain wheel: 31.29 / 1.83 / -9.56. Ungated reference: all 36.61 / 1.93 / -8.89, edge +7.55; seeds 5/6/8 DD -16.38 / -14.79 / -14.76.
+
+| mask | skip DD > 3% | skip DD > 5% |
+|---|---|---|
+| all held | 35.83 / 1.92 / -8.88, edge +6.79 (IS +7.12, OOS +5.60) | 36.19 / 1.93 / -8.88, edge +7.15 (IS +8.54, OOS +6.09) |
+| seed 5 | 36.48 / 1.95 / -8.78, edge +7.79 | 36.52 / 1.92 / -10.88, edge +2.23 |
+| seed 6 | 34.32 / 1.81 / -14.55, edge -8.25 | 34.80 / 1.82 / -14.55, edge -7.77 |
+| seed 8 | 33.88 / 1.76 / -14.55, edge -8.69 | 35.37 / 1.82 / -14.55, edge -7.20 |
+
+Verdict: the gate fixes only the draw it was built from (seed 5, the 2024-07 to 2025-04 fall). Seeds 6 and 8 still reach -14.55 with negative IS edge, so their tail sits in a different episode, which the gate does not catch. That episode was not identified here. On all held days the gate costs 0.4 to 0.8 CAGR for no drawdown change. Not adopted. The gate is fitted to one observed episode, so the seed 5 improvement is not evidence.
+
+## 2026-12-16: held-shares bull put, the drawdown behind bad draws 6 and 8
+
+Script: `engine/experiments/wheel_held_spread_tail.py`, rerun on the bad masks seeds 6 and 8. The seed loop now reads (6, 8); the earlier entry used (None, 5).
+
+- Seed 6, 36.38 / 1.88 / -14.79: 139 spreads, short ITM 3, long 0.02 leg ITM 0. Worst spread -5.98% of equity; the next worst are about 0. Max-drawdown window 2020-09-02 to 2020-09-23: candidate -14.79%, plain wheel -8.64% over the same days. 2 spreads expired in the window, summing -5.67%.
+- Seed 8, 35.41 / 1.81 / -14.76: 137 spreads, short ITM 5, long ITM 0. Worst spreads -5.98%, -2.21% and -1.45%. Window 2020-09-02 to 2020-09-17: candidate -14.76%, plain wheel -8.24%. 1 spread expired in it, at -5.98%.
+
+Verdict: the second episode is the September 2020 tech selloff, which started from the 2020-09-02 top. In both draws one spread lost -5.98% of equity on top of the wheel's own -8.2% to -8.6%. The full mask happens not to hold that spread then. Together with seed 5 (one -6.6% spread, 2025-04), every bad draw is the same shape: one spread at about -6% of equity opened just before a fast drop, stacked on the wheel's own fall. At k 2, that is the per-trade worst case seen; the 0.02 wing never pays at expiry. The drawdown gate missed 2020-09; the check below (wheel_held_spread_worst) confirms the wheel was at a new peak when that spread was sold. A live adopter should expect a roughly -6% spread loss in a sharp selloff, landing in the same days as the wheel's own drop.
+
+## 2026-12-16: held-shares bull put, the worst trades themselves
+
+Script: `engine/experiments/wheel_held_spread_worst.py`. It lists the two worst spreads in bad masks seeds 5 and 8, with the plain wheel's drawdown at entry and QQQ's 5-day move into entry.
+
+- Seed 5, -6.64%: entry 2024-07-31 at spot 471.07, short 451 / long 434, credit 0.59, expiry 2024-08-07 at 434.77. Wheel drawdown at entry -7.06%; QQQ +1.66% over the prior 5 days.
+- Seed 5, -3.22%: entry 2024-04-11 at 445.37, short 431 / long 412, credit 0.42, expiry 2024-04-18 at 423.41. Wheel DD -0.21%; QQQ +2.30% over 5 days.
+- Seed 8, -5.98%: entry 2020-09-01 at 299.92, short 280 / long 258, credit 0.57, expiry 2020-09-11 at 270.45. Wheel DD 0.00%, a new peak; QQQ +4.92% over 5 days.
+- Seed 8, -2.21%: entry 2026-07-22 at 705.35, short 670 / long 655, credit 0.49, expiry 2026-07-29 at 661.73. Wheel DD -5.22%; QQQ -1.73% over 5 days.
+
+Verdict: the wheel-drawdown gate's behaviour is now explained. It blocked the 2024-07-31 spread (wheel already -7%), which is why it fixed seed 5. It could not block 2020-09-01, sold at a new wheel peak. Three of the four worst entries followed a QQQ rise over 5 days, the largest +4.92%. Four trades are far too few to build a gate on that, so no run-up gate is proposed. The two largest losses are QQQ falls of 7.7% and 9.8% to expiry through short strikes 4.3% and 6.6% out of the money; the two smaller ones are falls of 4.9% and 6.2% through strikes 3.2% and 5.0% out. Credits of 0.42 to 0.59 cannot cover such moves.
+
+## 2026-12-16: held-shares bull put sized by realized vol
+
+Script: `engine/experiments/wheel_held_spread_volsize.py`. The bull put 0.10/0.02 (fee 0.65, slip 0.25) is sized at entry by QQQ's 20-day realized vol relative to its expanding median (no look-ahead), clipped to k 0.5-4. "Low vol big": k = 2 x median / RV. "High vol big": k = 2 x RV / median. Runs on all held days and bad masks seeds 5, 6, 8. Plain wheel: 31.29 / 1.83 / -9.56. Fixed k 2 reference: all 36.61 / 1.93 / -8.89 (edge +7.55); seeds 5/6/8 34.58 / 1.83 / -16.38, 36.38 / 1.88 / -14.79 and 35.41 / 1.81 / -14.76 (from wheel_held_spread_subsample).
+
+| mask | low vol big | high vol big |
+|---|---|---|
+| all held | 36.47 / 1.90 / -10.83, edge +2.29 (IS +11.16, OOS +0.70) | 37.16 / 1.95 / -8.43, edge +9.52 (IS +10.19, OOS +8.14) |
+| seed 5 | 34.55 / 1.79 / -15.91, edge -12.00 | 34.92 / 1.85 / -17.08, edge -14.65 |
+| seed 6 | 36.70 / 1.84 / -16.99, edge -12.64 | 36.73 / 1.91 / -13.25, edge -2.61 |
+| seed 8 | 35.49 / 1.76 / -16.90, edge -13.63 | 35.81 / 1.85 / -13.34, edge -3.74 |
+
+Verdict: "low vol big" is worse everywhere; whether the worst spreads (2020-09-01, 2024-07-31) were sold at low realized vol was not checked. "High vol big" is a small, consistent improvement over fixed k 2. Sharpe is up 0.02 to 0.04 on all four masks, and CAGR up 0.3 to 0.6. Drawdown improves on all held days and seeds 6 and 8 (-13.3 vs -14.8), but is worse on seed 5 (-17.08 vs -16.38). This is a lead for the candidate's sizing, not a fix for the tail: seed 5 still shows a -17% path. Not adopted; the candidate itself still needs the user's confirmation.
+
+## 2026-12-16: realized-vol sizing of the held bull put, the other 9 random draws
+
+Script: `engine/experiments/wheel_held_spread_volsize.py`, second run. Only "high vol big" (k = 2 x RV / expanding median, clipped 0.5-4) runs, on seeds 0-4, 7, 9, 10 and 11; the first run covered all held days and seeds 5, 6, 8. Each row is high vol big, then in brackets fixed k 2 for the same seed (from wheel_held_spread_subsample).
+
+- Seed 0: 37.09 / 1.93 / -8.81, edge +8.28 (fixed 37.20 / 1.94 / -9.12, +7.38)
+- Seed 1: 37.02 / 1.94 / -8.43, edge +9.38 (36.72 / 1.93 / -8.89, +7.66)
+- Seed 2: 35.92 / 1.89 / -9.83, edge +4.01 (35.38 / 1.86 / -10.72, +1.44)
+- Seed 3: 36.49 / 1.90 / -8.81, edge +7.68 (36.19 / 1.88 / -9.12, +6.37)
+- Seed 4: 36.96 / 1.95 / -9.12, edge +7.15 (36.64 / 1.94 / -9.35, +6.05)
+- Seed 7: 36.88 / 1.94 / -9.02, edge +7.39 (36.84 / 1.94 / -9.26, +6.56)
+- Seed 9: 37.00 / 1.95 / -9.02, edge +7.51 (37.11 / 1.97 / -9.26, +6.83)
+- Seed 10: 37.38 / 1.97 / -8.43, edge +9.74 (37.15 / 1.97 / -8.43, +9.51)
+- Seed 11: 37.25 / 1.96 / -8.43, edge +9.62 (36.82 / 1.95 / -8.89, +7.77)
+
+Verdict: on these 9 draws the edge is higher in all 9, and the drawdown is lower or equal in all 9. Sharpe is up in 5, equal in 2 and down 0.01-0.02 in 2. Across all 13 masks, high vol big beats fixed k 2 on edge in 12; the exception is seed 5 (-17.08 vs -16.38). The gain is small: Sharpe about +0.01 to +0.04, drawdown about 0.2 to 1.5 points better. A consistent but modest refinement, which would replace k 2 if the candidate is ever adopted. Not adopted; the candidate still needs the user's confirmation.
+
+## 2026-12-16: final wheel with put leverage set by realized vol
+
+Script: `engine/experiments/wheel_lev_rv.py`. The final wheel's put leverage (`lev` Series) is set each day by QQQ's 20-day realized vol relative to its expanding median, either the ratio ("high vol more") or its inverse ("low vol more"), clipped to 1.0-1.5x, 0.75-1.5x or 1.0-2.0x. It is compared with constant leverage at the same average, interpolated on the frontier. Columns: all | IS to 2023 | OOS 2024+, CAGR / Sharpe / max DD.
+
+Constant leverage: 1.0x 31.28 / 1.83 / -9.56; 1.1x 34.56 / 1.81 / -11.00; 1.2x 37.22 / 1.80 / -12.28; 1.3x 40.32 / 1.79 / -13.71; 1.5x 46.93 / 1.77 / -16.05; 2.0x 62.36 / 1.75 / -21.81.
+
+| rule | avg lev | all | IS | OOS | frontier at avg |
+|---|---|---|---|---|---|
+| high vol more 1.0-1.5 | 1.18 | 39.81 / 1.70 / -12.50 | 44.29 / 1.76 / -12.11 | 35.03 / 1.66 / -12.50 | 36.56 / 1.80 / -11.96 |
+| high vol more 0.75-1.5 | 1.09 | 38.09 / 1.68 / -12.19 | 42.14 / 1.72 / -11.99 | 33.71 / 1.65 / -12.19 | 34.18 / 1.81 / -10.84 |
+| high vol more 1.0-2.0 | 1.24 | 44.08 / 1.64 / -15.35 | 51.27 / 1.67 / -15.35 | 36.07 / 1.67 / -12.79 | 38.60 / 1.79 / -12.91 |
+| low vol more 1.0-1.5 | 1.14 | 33.64 / 1.81 / -12.08 | 35.95 / 1.91 / -11.17 | 31.60 / 1.73 / -12.08 | 35.56 / 1.80 / -11.49 |
+| low vol more 0.75-1.5 | 1.04 | 28.33 / 1.85 / -10.10 | 29.53 / 1.96 / -9.72 | 27.63 / 1.76 / -10.10 | 32.44 / 1.82 / -10.07 |
+| low vol more 1.0-2.0 | 1.16 | 33.62 / 1.81 / -12.12 | 35.92 / 1.90 / -11.31 | 31.61 / 1.73 / -12.12 | 36.26 / 1.80 / -11.82 |
+
+Verdict: refuted on Sharpe. "High vol more" beats the frontier's CAGR by 3.3 to 5.5 points, but Sharpe falls to 1.64-1.70 (frontier 1.79-1.81) and the drawdown is deeper. The CAGR gain is mostly IS (2020-2022). OOS, high vol more 1.0-1.5 makes 35.03 at Sharpe 1.66, against constant 1.2x OOS 35.16 at 1.73. "Low vol more" loses 2 to 4 CAGR against the frontier at about the same Sharpe. Unlike the held spread, the wheel's own puts gain nothing from vol sizing under the Sharpe-first rule.
+
+## 2026-12-16: box-spread financing for the leveraged wheel
+
+Script: `engine/experiments/wheel_box_borrow.py`. The final wheel at 1.0/1.2/1.5/2.0x put leverage, with the negative cash balance charged at the rate plus 1.5% or 1.0% (IBKR-style margin) or plus 0.4% (an SPX box-spread loan, before box commissions). Columns: all | IS to 2023 | OOS 2024+, CAGR / Sharpe / max DD.
+
+| lev | +1.5% | +1.0% | box +0.4% |
+|---|---|---|---|
+| 1.0x | 31.28 / 1.83 / -9.56 | 31.28 / 1.83 / -9.56 | 31.28 / 1.83 / -9.56 |
+| 1.2x | 37.20 / 1.80 / -12.31 | 37.22 / 1.80 / -12.28 | 37.26 / 1.80 / -12.24 |
+| 1.5x | 46.87 / 1.76 / -16.16 | 46.93 / 1.77 / -16.05 | 47.01 / 1.77 / -16.01 |
+| 2.0x | 62.06 / 1.74 / -21.95 | 62.36 / 1.75 / -21.81 | 62.74 / 1.75 / -21.81 |
+
+OOS at 2.0x: 56.62 / 56.93 / 57.44.
+
+Verdict: no use. At 1.0x the borrow rate changes nothing, so the wheel never goes into negative cash. At 1.5x, box financing adds 0.14 CAGR over +1.5% margin, and at 2.0x it adds 0.68. Sharpe moves by at most 0.01. A likely reason is that leverage here is mostly put margin, and cash goes negative only after assignment above 1.0x; this is not verified. Box financing is not worth the extra trades at the leverage the wheel runs.
+
+## 2026-12-16: held-shares spread by QQQ day direction
+
+Script: `engine/experiments/wheel_held_spread_updown.py`. Bull put 0.10/0.02 on held days, sold only after QQQ down days (close below the prior close), only after up days, or sized 3 / 1 per 100 shares by day direction (and the reverse). Edge = CAGR minus the constant-leverage frontier at the same max DD. Plain wheel 31.29 / 1.83 / -9.56.
+
+| rule | CAGR / Sharpe / DD | edge all | IS | OOS |
+|---|---|---|---|---|
+| all held days, 2 per 100 | 36.61 / 1.93 / -8.89 | +7.55 | +10.33 | +5.93 |
+| down days only, 2 | 35.53 / 1.93 / -9.80 | +3.69 | +2.50 | +3.89 |
+| up days only, 2 | 35.11 / 1.85 / -16.86 | -13.91 | +8.74 | -14.15 |
+| down 3 / up 1 | 36.27 / 1.94 / -8.43 | +8.64 | +9.66 | +7.01 |
+| down 1 / up 3 | 36.92 / 1.91 / -10.43 | +3.65 | +10.93 | +2.49 |
+
+Down days are the better day to sell. Up-day-only selling carries a -16.86 drawdown, and its edge turns negative OOS (IS +8.74, OOS -14.15). Selling 3 after down days and 1 after up days beats fixed 2 on edge (+8.64 vs +7.55) and on OOS edge (+7.01 vs +5.93), with Sharpe 1.94 vs 1.93 and DD -8.43 vs -8.89. Its IS edge is lower (9.66 vs 10.33). This is a small gain, chosen after looking at the data. Candidate refinement, same footing as the vol sizing; not adopted.
+
+## 2026-12-16: held-spread day-direction tilt, other splits and subsample check
+
+Script: `engine/experiments/wheel_held_spread_updown2.py`. Same bull put 0.10/0.02 on held days. Plain wheel 31.29 / 1.83 / -9.56; fixed 2 per 100 shares 36.61 / 1.93 / -8.89, edge +7.55 (OOS +5.93); down 3 / up 1 36.27 / 1.94 / -8.43, edge +8.64 (OOS +7.01).
+
+| rule | CAGR / Sharpe / DD | edge | IS | OOS |
+|---|---|---|---|---|
+| down 2.5 / up 1.5 | 36.44 / 1.94 / -8.43 | +8.81 | +9.99 | +6.95 |
+| down 4 / up 0 | 35.91 / 1.94 / -8.70 | +7.47 | +8.96 | +7.11 |
+| down 3 / up 0.5 | 35.51 / 1.93 / -8.43 | +7.88 | +8.69 | +6.46 |
+| down 3 / up 1 x vol ratio | 36.73 / 1.96 / -8.43 | +9.09 | +9.50 | +8.03 |
+
+Twelve subsamples, each dropping a random 10% of held days (seeds 0-11). Edge, fixed 2 vs down 3 / up 1:
+
+| seed | fixed 2 | tilt |
+|---|---|---|
+| 0 | +7.38 (DD -9.12) | +3.11 (DD -10.35) |
+| 1 | +7.66 | +8.88 |
+| 2 | +1.44 | +0.53 |
+| 3 | +6.37 | +2.66 (DD -10.35) |
+| 4 | +6.05 | +7.91 |
+| 5 | -13.23 (DD -16.38) | -8.30 (DD -14.67) |
+| 6 | -6.80 (DD -14.79) | +0.53 (DD -11.71) |
+| 7 | +6.56 | +1.82 (DD -10.78) |
+| 8 | -7.70 (DD -14.76) | -0.76 (DD -11.65) |
+| 9 | +6.83 | +2.33 (DD -10.78) |
+| 10 | +9.51 | +9.33 |
+| 11 | +7.77 | +8.86 |
+
+Verdict: the tilt is not robust. It wins in 6 of 12 subsamples and loses in 6. It softens the three bad draws (5, 6, 8: DD -14.7/-11.7/-11.7 vs -16.4/-14.8/-14.8). But in four ordinary draws (0, 3, 7, 9), it creates a new -10.4 to -10.8 drawdown, and edge falls by 4 to 5 points. On all held days it looks better only because of which days are in the sample. Splits 2.5/1.5 to 4/0 all land at edge +7.5 to +8.8, so no split stands out. Keep fixed 2 per 100 shares as the reference. The day-direction tilt is not a refinement to adopt. Up-day-only selling stays bad (previous entry).
+
+## 2026-12-16: higher wheel put delta while vol is falling (user idea)
+
+Script: `engine/experiments/wheel_delta_volfall.py`. Final wheel; put delta 0.25 or 0.30 on "vol falling" days, 0.20 otherwise. The reverse rule is the control. Edge = CAGR minus constant leverage at the same max DD (1.0x 31.28 / 1.83 / -9.56). Columns: all | IS to 2023 | OOS 2024+.
+
+| falling = | rule | delta | all | edge | IS | OOS |
+|---|---|---|---|---|---|---|
+| RV20 < 5d ago (49% of days) | falling | 0.25 | 30.15 / 1.76 / -12.43 | -7.40 | 31.47 / 1.81 / -12.43 | 29.20 / 1.73 / -9.51 |
+| | falling | 0.30 | 28.80 / 1.64 / -14.06 | -12.53 | 31.85 / 1.76 / -14.06 | 25.66 / 1.51 / -12.27 |
+| | rising | 0.25 | 30.37 / 1.75 / -11.48 | -5.18 | 32.47 / 1.82 / -9.48 | 28.48 / 1.70 / -11.48 |
+| | rising | 0.30 | 27.71 / 1.47 / -15.95 | -18.93 | 28.68 / 1.44 / -15.95 | 27.20 / 1.57 / -12.29 |
+| RV5 < RV20 (58% of days) | falling | 0.25 | 29.94 / 1.72 / -12.38 | -7.50 | 31.60 / 1.78 / -12.38 | 28.56 / 1.68 / -11.32 |
+| | falling | 0.30 | 27.52 / 1.55 / -14.25 | -14.33 | 31.19 / 1.71 / -14.25 | 23.63 / 1.37 / -11.88 |
+| | rising | 0.25 | 31.19 / 1.80 / -9.79 | -0.61 | 32.70 / 1.87 / -9.30 | 30.04 / 1.76 / -9.79 |
+| | rising | 0.30 | 29.93 / 1.58 / -15.46 | -15.35 | 32.20 / 1.62 / -15.46 | 27.81 / 1.57 / -11.92 |
+
+Verdict: refuted. A higher delta while vol falls lowers CAGR and Sharpe and deepens the drawdown, and it gets worse from 0.25 to 0.30. The control loses too, so the higher delta itself hurts, whatever the vol direction. This matches the earlier dynamic-delta studies. A stricter "clearly falling" definition with deltas up to 0.50 follows below.
+
+## 2026-12-16: held-spread sizing rules on the 12 subsamples
+
+Script: `engine/experiments/wheel_held_spread_tiltfix.py`. Bull put 0.10/0.02 on held days, 12 subsample masks (seeds 0-11, 10% of held days dropped). Each rule is counted by how many seeds it beats fixed 2 per 100 shares on edge (all / IS / OOS), with mean and worst edge.
+
+| rule | wins all / IS / OOS | mean edge all / IS / OOS | worst |
+|---|---|---|---|
+| fixed 2 | - | +2.65 / +5.22 / +4.15 | -13.23 |
+| down 3 / up 1 x vol ratio | 6 / 5 / 5 | +3.31 / +7.75 / +3.09 | -7.37 |
+| down 2.5 / up 1.5 | 7 / 5 / 5 | +3.02 / +6.54 / +3.72 | -10.79 |
+| QQQ < -1% day: 3, else 2 | 12 / 12 / 12 | +3.47 / +5.72 / +4.94 | -11.59 |
+| 5d down 3 / up 1 | 6 / 2 / 5 | +3.06 / +5.83 / +3.47 | -7.17 |
+| 2 x vol ratio | 11 / 5 / 11 | +4.15 / +6.45 / +5.13 | -14.65 |
+
+"Big down day 3, else 2" beats fixed 2 in every seed, in both halves. By seed: 8.56, 8.18, 1.96, 7.51, 7.47, -11.59, -6.20, 7.02, -7.14, 7.48, 10.09, 8.27. The gain is small (mean +0.82 edge), and the three bad draws (5, 6, 8) stay bad, with DD -16.0 / -14.8 / -14.8. Caveats: it is the best of five rules tried, and the 12 subsamples share 90% of their days, so they are not independent tests. Candidate refinement; it needs the user's confirmation like the spread itself.
+
+## 2026-12-16: wheel put delta up to 0.50 when vol is clearly falling (user idea)
+
+Script: `engine/experiments/wheel_delta_volfall2.py`. Final wheel, with put delta 0.30 / 0.40 / 0.50 on "clearly falling" days and 0.20 otherwise. Definitions use close data only. A: RV20 at least 20% below its value 10 days ago. B: A and RV5 < RV20. C: VXN at least 15% below 10 days ago. D: VXN below its 20-day mean and VIX < VIX3M. E: Bollinger(20, 2) width at least 20% below 10 days ago. Constant 1.0x 31.28 / 1.83 / -9.56. Edge = CAGR minus constant leverage at the same max DD.
+
+| def (days on) | delta | all | edge | IS | OOS |
+|---|---|---|---|---|---|
+| A (18%) | 0.30 | 30.92 / 1.79 / -9.89 | -1.11 | 32.98 / 1.87 / -9.20 | 29.07 / 1.71 / -9.89 |
+| | 0.40 | 31.00 / 1.75 / -9.59 | -0.34 | 33.41 / 1.82 / -8.87 | 28.70 / 1.69 / -9.59 |
+| | 0.50 | 31.22 / 1.73 / -10.32 | -1.78 | 33.30 / 1.79 / -8.64 | 29.33 / 1.68 / -10.32 |
+| B (13%) | 0.30 | 30.86 / 1.78 / -10.21 | -1.90 | 32.86 / 1.86 / -9.14 | 29.08 / 1.71 / -10.21 |
+| | 0.40 | 30.96 / 1.74 / -10.06 | -1.44 | 33.36 / 1.81 / -8.87 | 28.68 / 1.69 / -10.06 |
+| | 0.50 | 31.17 / 1.72 / -10.46 | -2.14 | 33.25 / 1.79 / -8.64 | 29.30 / 1.67 / -10.46 |
+| C (13%) | 0.30 | 29.33 / 1.71 / -9.88 | -2.68 | 31.27 / 1.78 / -9.88 | 27.60 / 1.66 / -9.09 |
+| | 0.40 | 27.71 / 1.59 / -14.43 | -14.64 | 28.14 / 1.58 / -14.43 | 27.91 / 1.65 / -9.19 |
+| | 0.50 | 27.86 / 1.59 / -12.17 | -9.14 | 28.67 / 1.60 / -12.17 | 27.57 / 1.63 / -9.15 |
+| D (52%) | 0.30 | 28.78 / 1.66 / -12.11 | -8.10 | 32.57 / 1.83 / -10.63 | 24.76 / 1.47 / -12.11 |
+| | 0.40 | 29.49 / 1.46 / -17.98 | -22.61 | 35.87 / 1.62 / -17.98 | 22.36 / 1.27 / -12.96 |
+| | 0.50 | 29.50 / 1.44 / -18.61 | -24.27 | 35.33 / 1.57 / -18.61 | 23.02 / 1.28 / -13.23 |
+| E (31%) | 0.30 | 30.04 / 1.73 / -9.96 | -2.14 | 31.16 / 1.74 / -9.87 | 29.37 / 1.75 / -9.96 |
+| | 0.40 | 27.01 / 1.46 / -14.72 | -16.17 | 27.85 / 1.42 / -14.72 | 26.69 / 1.55 / -10.84 |
+| | 0.50 | 29.83 / 1.52 / -13.63 | -10.33 | 32.88 / 1.56 / -13.63 | 26.73 / 1.51 / -12.34 |
+
+Verdict: refuted. None of the 15 variants beats the 0.20 wheel on CAGR (best 31.22 vs 31.28), and every Sharpe is lower (1.44-1.79 vs 1.83). The best edge is A at 0.40 (-0.34). The broad calm-market filter D is the worst, at -8 to -24. The likely reason is that a higher delta sells closer to the money and gets assigned more often; this is not verified. Falling-vol detection does not rescue a higher put delta.
+
+## 2026-12-16: wheel put delta 0.10-1.00 when vol is clearly rising, and 0.70/1.00 when clearly falling (user ideas)
+
+Scripts: `engine/experiments/wheel_delta_volrise.py` (mirror of `wheel_delta_volfall2.py`) and `engine/experiments/wheel_delta_volfall3.py` (0.70 / 1.00 on the falling definitions). Rising definitions, close data only. A: RV20 at least 20% above 10 days ago. B: A and RV5 > RV20. C: VXN at least 15% above 10 days ago. D: VXN above its 20-day mean and VIX > VIX3M. E: Bollinger width at least 20% above 10 days ago. Delta is 0.20 on all other days. Constant 1.0x 31.28 / 1.83 / -9.56. Edge = CAGR minus constant leverage at the same max DD. Columns: all CAGR / Sharpe / DD, edge, IS, OOS.
+
+Vol clearly rising:
+
+```
+A RV20 +20% / 10d: on 21% of days
+  0.10  21.73 / 1.55 / -11.97 edge -14.84 |  19.90 / 1.74 /  -9.49 |  24.90 / 1.47 / -11.97
+  0.15  22.02 / 1.58 / -11.65 edge -13.90 |  20.18 / 1.77 /  -9.21 |  25.19 / 1.51 / -11.65
+  0.30  27.79 / 1.49 / -15.81 edge -18.46 |  28.29 / 1.44 / -15.81 |  27.90 / 1.60 / -11.54
+  0.50  21.32 / 1.12 / -17.84 edge -30.40 |  23.21 / 1.17 / -17.84 |  19.60 / 1.09 / -14.48
+  0.70  22.66 / 1.14 / -19.90 edge -34.57 |  25.61 / 1.19 / -19.90 |  19.62 / 1.10 / -13.03
+  1.00  20.61 / 1.18 / -18.91 edge -33.97 |  21.09 / 1.15 / -18.91 |  20.53 / 1.26 / -13.84
+B A and RV5 > RV20: on 14% of days
+  0.10  22.33 / 1.60 / -11.47 edge -13.20 |  20.98 / 1.82 /  -9.37 |  24.82 / 1.50 / -11.47
+  0.15  22.77 / 1.62 / -11.46 edge -12.75 |  21.09 / 1.83 /  -9.29 |  25.71 / 1.54 / -11.46
+  0.30  29.64 / 1.58 / -15.85 edge -16.74 |  29.29 / 1.49 / -15.85 |  30.85 / 1.77 /  -9.48
+  0.50  23.42 / 1.25 / -17.08 edge -26.27 |  24.89 / 1.27 / -17.08 |  22.26 / 1.27 / -13.18
+  0.70  24.62 / 1.27 / -19.90 edge -32.61 |  24.98 / 1.21 / -19.90 |  24.88 / 1.40 / -11.47
+  1.00  20.09 / 1.19 / -17.50 edge -30.72 |  19.96 / 1.13 / -17.50 |  20.90 / 1.33 / -12.83
+C VXN +15% / 10d: on 14% of days
+  0.10  23.55 / 1.73 / -11.13 edge -11.28 |  20.95 / 1.83 /  -9.02 |  27.75 / 1.71 / -11.13
+  0.15  24.09 / 1.74 / -10.56 edge -9.45 |  21.15 / 1.83 /  -9.19 |  28.76 / 1.74 / -10.56
+  0.30  29.89 / 1.64 / -10.24 edge -2.93 |  29.82 / 1.59 /  -9.36 |  30.79 / 1.75 / -10.24
+  0.50  23.30 / 1.23 / -17.08 edge -26.39 |  24.00 / 1.24 / -17.08 |  23.08 / 1.25 / -12.33
+  0.70  23.00 / 1.20 / -19.90 edge -34.23 |  22.98 / 1.18 / -19.90 |  23.72 / 1.25 / -12.96
+  1.00  22.25 / 1.29 / -15.97 edge -24.46 |  22.20 / 1.28 / -15.97 |  23.04 / 1.32 / -12.82
+D VXN > 20d mean + backwardation: on 6% of days
+  0.10  24.67 / 1.75 /  -9.22 edge -6.60 |  21.27 / 1.84 /  -9.20 |  29.99 / 1.77 /  -9.22
+  0.15  24.31 / 1.76 /  -9.26 edge -6.97 |  21.23 / 1.85 /  -9.20 |  29.16 / 1.77 /  -9.26
+  0.30  31.23 / 1.73 / -10.18 edge -1.46 |  32.64 / 1.75 /  -9.36 |  30.21 / 1.75 / -10.18
+  0.50  26.53 / 1.45 / -17.08 edge -23.16 |  27.89 / 1.50 / -17.08 |  25.52 / 1.43 / -11.32
+  0.70  27.51 / 1.45 / -19.90 edge -29.71 |  29.17 / 1.50 / -19.90 |  26.15 / 1.42 / -12.15
+  1.00  25.58 / 1.55 / -15.97 edge -21.13 |  28.17 / 1.66 / -15.97 |  23.00 / 1.44 / -12.26
+E BB width +20% / 10d: on 33% of days
+  0.10  20.75 / 1.63 / -10.88 edge -13.52 |  22.39 / 2.07 /  -7.65 |  19.36 / 1.31 / -10.88
+  0.15  19.75 / 1.49 / -11.75 edge -16.36 |  22.79 / 2.00 /  -8.31 |  16.59 / 1.10 / -11.75
+  0.30  30.80 / 1.68 / -13.03 edge -8.06 |  32.20 / 1.70 / -13.03 |  29.79 / 1.70 / -10.40
+  0.50  23.57 / 1.20 / -22.88 edge -38.79 |  24.75 / 1.19 / -22.88 |  22.77 / 1.25 / -16.07
+  0.70  20.88 / 1.04 / -23.74 edge -41.48 |  18.98 / 0.90 / -23.74 |  24.12 / 1.35 / -12.71
+  1.00  19.29 / 1.09 / -20.86 edge -40.51 |  19.56 / 1.02 / -20.86 |  19.58 / 1.26 / -14.95
+```
+
+Vol clearly falling, 0.70 and 1.00 (0.30-0.50 in the entry above):
+
+```
+A RV20 -20% / 10d: on 18% of days
+  0.70  30.06 / 1.60 / -11.87 edge -6.31 |  33.76 / 1.75 / -11.76 |  26.14 / 1.44 / -11.87
+  1.00  30.08 / 1.64 / -11.73 edge -5.99 |  33.89 / 1.77 / -11.73 |  25.93 / 1.50 / -10.63
+B A and RV5 < RV20: on 13% of days
+  0.70  29.61 / 1.59 / -12.13 edge -7.31 |  33.67 / 1.74 / -11.76 |  25.24 / 1.41 / -12.13
+  1.00  29.57 / 1.62 / -11.73 edge -6.50 |  33.70 / 1.75 / -11.73 |  25.03 / 1.47 / -10.32
+C VXN -15% / 10d: on 13% of days
+  0.70  25.19 / 1.37 / -17.26 edge -24.98 |  26.65 / 1.42 / -17.26 |  24.01 / 1.34 / -12.22
+  1.00  24.88 / 1.42 / -16.61 edge -23.55 |  25.22 / 1.40 / -16.61 |  25.07 / 1.47 /  -9.94
+D VXN < 20d mean + contango: on 52% of days
+  0.70  27.40 / 1.33 / -18.68 edge -26.58 |  30.86 / 1.39 / -18.67 |  23.77 / 1.29 / -18.68
+  1.00  23.12 / 1.25 / -19.06 edge -31.87 |  28.74 / 1.38 / -19.06 |  16.79 / 1.10 / -17.34
+E BB width -20% / 10d: on 31% of days
+  0.70  26.99 / 1.36 / -18.05 edge -25.28 |  31.14 / 1.44 / -18.05 |  22.51 / 1.27 / -12.49
+  1.00  22.72 / 1.32 / -18.46 edge -30.67 |  27.13 / 1.40 / -18.46 |  17.75 / 1.25 / -10.92
+```
+
+Verdict: all 40 variants are refuted. None beats the 0.20 wheel on CAGR or Sharpe. The closest is D rising at 0.30 (31.23 / 1.73, edge -1.46).
+
+- Lower delta (0.10 / 0.15) while vol rises gives up 7 to 11 CAGR. Its IS Sharpe is sometimes higher (E 0.10: 2.07 IS), but OOS is worse (1.31). Selling further out exactly when premium is richest costs more than it saves.
+- Deltas of 0.50 and above cut CAGR to 19-31 and Sharpe to 1.04-1.64, with drawdowns to -24%.
+- The fixed 0.20 delta stays.
+
+## 2026-12-16: QQQ wheel chart page with tabs, the final wheel on IWM, and why the earnings skip earns more
+
+Chart page: `engine/reports/qqq_wheel.html` is now the main QQQ wheel page. It is self-contained and built by `engine/reports/tabs_html.py`. It has three tabs:
+
+| Tab | CAGR | Sharpe | Max DD |
+|---|---|---|---|
+| Live wheel (earnings skip, $1M start, no cap) | 32.2% | 1.82 | -10.0% |
+| + held-shares bull put spread 0.10/0.02 x2 (cap 208,627) | 36.6% | 1.93 | -8.9% |
+| No earnings skip ($1M start) | 29.1% | 1.53 | -13.8% |
+
+`qqq_chart.py spread` builds the spread tab.
+
+IWM (`engine/experiments/wheel_iwm_final.py`): the live wheel rules, 2020-03 to now.
+
+```
+cagr / sharpe / max dd | sortino | per year
+QQQ wheel earnings skip  31.28 / 1.83 /  -9.56 | 2.92 | 2020 +58 2021 +17 2022 +27 2023 +27 2024 +13 2025 +36 2026 +39
+QQQ wheel no skip        28.43 / 1.54 / -13.59 | 2.34 | 2020 +58 2021 +18 2022 +8 2023 +39 2024 +15 2025 +31 2026 +31
+QQQ buy-hold            16.99 / 0.75 / -35.62 | 1.07 | 2020 +45 2021 +29 2022 -34 2023 +55 2024 +27 2025 +20 2026 +2
+IWM wheel earnings skip   6.64 / 0.52 / -25.39 | 0.68 | 2020 -3 2021 +10 2022 -4 2023 +1 2024 +10 2025 +7 2026 +26
+IWM wheel no skip        10.84 / 0.73 / -25.39 | 0.99 | 2020 +19 2021 +30 2022 -10 2023 +3 2024 +10 2025 +16 2026 +12
+IWM buy-hold             8.14 / 0.43 / -34.35 | 0.61 | 2020 +30 2021 +15 2022 -23 2023 +16 2024 +11 2025 +11 2026 +3
+```
+
+- IWM stays far below QQQ, as in the earlier test.
+- The mega-cap earnings skip hurts IWM.
+
+Why the earnings skip earns more on QQQ (`engine/experiments/wheel_earn_why.py`). These are the puts of the no-skip wheel, split by whether they were sold inside a skip window.
+
+```
+outside    n 127 premium 0.41% of strike | QQQ to expiry mean -0.01% median +0.19% sd 3.07 | assigned 9% rolled 42% | ITM depth mean 0.27% | premium - ITM +0.14%
+in window  n  53 premium 0.40% of strike | QQQ to expiry mean -0.38% median -0.20% sd 3.20 | assigned 15% rolled 43% | ITM depth mean 0.45% | premium - ITM -0.05%
+total log gap no-skip minus skip -14.8 pts
+by year: 2020 -0.1 2021 +0.4 2022 -15.4 2023 +8.9 2024 +1.1 2025 -3.9 2026 -5.9
+by state of the skip wheel: flat/put, no window -3.2 pts (629 days) | holds shares -10.4 pts (807 days) | in cash (window) -1.2 pts (272 days)
+worst 21-day gap windows: 2022-05-24 -10.6, 2023-08-17 -7.7, 2022-11-14 -7.6, 2021-03-08 -6.9, 2022-09-19 -6.9
+```
+
+- Puts sold inside a window collect the same premium (0.40% vs 0.41%), but QQQ falls more before expiry (-0.38% vs -0.01%) and more of them are assigned (15% vs 9%). Their premium does not cover the loss at expiry (-0.05% vs +0.14%).
+- The per-put gap is weak: t is about -0.9 (0.38 / (3.20 / sqrt 53)).
+- Most of the total gap comes later. The no-skip wheel is assigned at different times and holds shares through drops (-10.4 of the -14.8 points). Only -1.2 points come from the skip wheel's cash days.
+- 2022 alone gives -15.4 points, and 2023 gives +8.9 back.
+- The skip's lead therefore rests largely on the 2022 path, plus 2025-26.
+
+## 2026-12-16: three add-ons from a pasted review (`engine/experiments/wheel_pasted3.py`, `wheel_pasted3_calls.py`)
+
+All rows are compared with the final wheel E0. Columns: CAGR / Sharpe / max DD, then the edge at matched drawdown (all / IS / OOS).
+
+```
+final wheel                         31.29/1.83/ -9.56 edge  +0.00 IS  -3.18 OOS  +1.67
+(1) bull put spread while holding shares (daily mid marks, $0.65 + 0.25 spread slip per leg)
+20/5 x1 held no call hold           34.82/1.86/-10.52 edge  +1.34 IS  -2.44 OOS  +3.09
+20/5 x1 held no call take50         35.18/1.78/-15.05 edge  -8.76 IS -20.88 OOS  -5.95
+20/5 x1 held no call stop3          33.60/1.82/-11.44 edge  -1.89 IS  -6.95 OOS  -0.01
+20/5 x1 all held hold               36.15/1.90/-10.01 edge  +3.85 IS  +0.42 OOS  +5.55
+20/5 x1 all held take50             35.37/1.76/-15.73 edge -10.63 IS -23.76 OOS  -7.39
+20/5 x1 all held stop3              34.26/1.84/-10.97 edge  -0.23 IS  -4.43 OOS  +1.56
+10/2 x2 all held (ours) hold        36.61/1.93/ -8.89 edge  +7.55 IS  +4.92 OOS  +8.38
+10/2 x2 all held (ours) take50      35.87/1.75/-15.11 edge  -8.26 IS -20.50 OOS  -5.41
+10/2 x2 all held (ours) stop3       34.11/1.85/-11.23 edge  -0.94 IS  -5.43 OOS  +0.90
+20/5 x1 held no call, 12 subsamples: edge > 0 all 7 IS 1 OOS 9, mean -0.37, worst -5.75
+(2) upside buy-back on covered calls (booked at expiry, shares taken as the whole equity)
+long call +2% (21 calls, mean $-0.19/sh)  31.08/1.81/ -9.93 edge  -1.06 IS  -4.44 OOS  +0.64
+long call +3% (21 calls, mean $-0.66/sh)  30.62/1.79/ -9.90 edge  -1.45 IS  -4.81 OOS  +0.25
+overwrite 2/3 (21 calls, mean $+0.34/sh)  31.63/1.84/ -9.44 edge  +0.74 IS  -2.50 OOS  +2.25
+(3) roll only for an executable net credit
+roll as live (next session)         31.28/1.83/ -9.56 edge  -0.02 IS  -3.19 OOS  +1.65
+roll combo same close               17.99/1.09/-14.49 edge -24.40 IS -35.52 OOS -21.83
+no roll                             26.20/1.41/-17.10 edge -23.42 IS -38.46 OOS -19.65
+after 3 passes: 61 rolls kept, 35 blocked
+roll combo, lower strike + net credit  21.97/1.28/-12.78 edge -16.36 IS -23.52 OOS -14.23
+```
+
+1. **20/5-delta spread, one per 100 shares, held to expiry with daily marks.** It is weaker than our 0.10/0.02 x2: edge +1.34 on held-no-call days and +3.85 on all held days, vs +7.55. The 12 random-day subsamples of the 20/5 held-no-call version win only 7 of 12 (IS 1 of 12). The take-50% and 3%-stop exits lose for all three spreads. The 0.10/0.02 x2 held to expiry stays the candidate.
+2. **Upside buy-back on covered calls.** Buying a call 2% or 3% above the sold strike loses: the extra call costs more than it pays (-$0.19 and -$0.66 per share over 21 calls). Writing calls on only 2 of 3 lots gains +0.74 edge and Sharpe 1.84 vs 1.83. With 21 calls that is within noise; not adopted.
+3. **Net-credit roll.** Doing the roll as one combo at the signal close is far worse (17.99 CAGR) than the live roll, where the old put is bought back and the new put sold at the next session. Requiring a lower strike and a net credit blocks 35 of 96 rolls and lands at 21.97. Both are below the live roll and below no roll at matched DD. Refuted: keep the live roll.
+
+The first run of part 2 printed nan: the session list has one day past the cached E0. That day is now dropped and part 2 was rerun.
+
+## 2026-12-16: take profit + re-sell delta, and ADR (Average Day Range) on the wheel and standalone
+`engine/experiments/wheel_take_adr.py`, live wheel (earnings skip, cap 208,627) 31.28/1.83/-9.56.
+(1) Put take-profit, then re-sell at once at delta X (fixed point, 3 passes). Every cell loses, edge -13 to -34:
+take 50% left 20.8-23.8 CAGR, Sharpe 1.13-1.31; take 25% left best re-sell 0.15 25.65/1.62/-13.71 (edge -14.7);
+take 10% left re-sell 0.10/0.15 22.6-22.9/1.50/-12. Lower delta after the take does not rescue it.
+(2) ADR20 = 20d mean (high-low)/close, QQQ mean 1.67%, high ADR (above 1y median) 42% of days.
+Put delta by ADR regime: best low 0.20 / high 0.10 25.49/1.61/-9.91 edge -6.6; all others edge -7.5 to -22.7.
+Skip put after range > 1.5/2.0/2.5 x ADR20: 30.05/1.76, 31.13/1.79, 31.26/1.82, edge -2.2 to -3.0.
+Put only on range <= 1.0/1.5 x ADR20 days: 18.42/1.32, 23.26/1.65. All refuted.
+(3) Standalone on 16 ETFs (bars only 2015+, so no IS split), 5d return minus unconditional 5d mean:
+close in bottom 10% of range on a range > ADR20 day +0.37% (n 2500, 14/16 ETFs positive, 5 with t>2);
+top 10% close -0.34% (n 2873, 4 t<-2); squeeze ADR5/ADR20<0.6 + close < prior low +1.27% (n 117);
+squeeze + close > prior high +0.03%; range > 2x ADR20 down day +0.14%, up day -0.86% (n 546).
+= short-term reversal, same family as RSI/BB bounce (books lost to crash clustering); no book/placebo test yet.
+Calm-ADR timing (hold only when ADR20 < 1y median) OOS Sharpe: QQQ 0.99 vs B&H 0.84, XLK 0.99 vs 0.84, GLD 0.87 vs 0.77,
+worse on 11 of 16 (EEM 0.03 vs 0.32, XLE -0.01 vs 0.29) = vol-managed, already refuted.
+
+## 2026-12-16: intraday action, spread + leverage, macro event skips, event trades
+
+Scripts: `wheel_intraday_move.py`, `wheel_spread_lev.py`, `wheel_macro_skip.py`, `event_trades.py`. Base = live wheel 31.28 / 1.83 / -9.56.
+
+**Intraday action on a +/-X% QQQ move** (157 live puts with 5-min quotes, slip 0.25, $0.65/leg; P&L per share):
+- Up 1% (n 71): take + re-sell intraday $0.818 vs at close $0.415 vs hold the old put $0.794.
+- Up 1.5% (n 57): $0.719 vs $0.270 vs hold $1.412. Up 2% (n 43): $0.245 vs -$0.093 vs hold $1.553.
+- Down roll intraday vs close: n 9/5/2, diff +$0.295 / -$0.122 / +$0.275: too few.
+- Verdict: holding beats any intraday take; no intraday action.
+
+**Bull put 0.10/0.02 x2 on held-no-call days at each wheel leverage** (first run used all held days: wrong mask, discarded):
+
+| Lev | Wheel | + spread | Edge (IS / OOS) |
+|---|---|---|---|
+| 1.00 | 31.28 / 1.83 / -9.56 | 35.46 / 1.90 / -8.89 | +6.41 (+9.11 / +4.86) |
+| 1.10 | 34.56 / 1.81 / -11.00 | 38.84 / 1.88 / -10.18 | +6.13 |
+| 1.20 | 37.22 / 1.80 / -12.28 | 41.58 / 1.86 / -11.47 | +6.02 |
+| 1.25 | 39.04 / 1.79 / -12.95 | 43.45 / 1.85 / -12.15 | +6.47 (+8.94 / +5.23) |
+| 1.30 | 40.32 / 1.79 / -13.71 | 44.76 / 1.85 / -12.92 | +6.13 |
+| 1.50 | 46.93 / 1.77 / -16.05 | 51.56 / 1.82 / -15.28 | +6.90 |
+
+Overlay margin max 22% of equity. The spread adds about +4.2-4.6 CAGR, +0.06 Sharpe and slightly lower DD at every leverage. (Earlier 36.61 / 1.93 came from the older overlay path; this run is 35.46 / 1.90.) Still a candidate, not adopted.
+
+**Macro event skips on the live wheel (EODHD 2020+), best variant per event:** FOMC 0.10 delta edge -7.13; CPI 0.10 delta -2.55; PPI skip next session -3.33; payrolls 0.10 delta -0.67; PCE skip next session -3.25; GDP skip next session -0.32; ISM 0.10 delta -10.71; jobless claims skip next session -7.42. Retail sales regex matched 0 dates. All lose.
+
+Volatility, event day |ret| vs other days: FOMC 1.39% vs 1.11% (t +1.8), payrolls 1.30% (t +1.6), CPI 1.28% (t +1.1), PCE 1.17%, PPI 1.09%, GDP 1.09%. Puts with the event in their life, premium - ITM per strike vs not:
+- FOMC: -0.14% vs +0.12% (25 puts, assigned 36% vs 14%).
+- Payrolls: -0.18% vs +0.20% (50 puts).
+- CPI +0.28%, PPI +0.26%, PCE +0.33%, GDP +0.29% (all better than without).
+- FOMC and payrolls weeks move more and the extra premium (FOMC 0.53% vs 0.41%) doesn't cover it, but skipping them still loses (path effect, small n). ISM (re-run, wheel_macro_vol.py): |ret| 1.19% vs 1.11% (t +1.0), puts over ISM premium - ITM -0.11% vs +0.17% (53 puts, assigned 23% vs 14%). Jobless claims: |ret| 1.19% vs 1.10% (t +1.3); 150 of 157 puts span a claims day, so no usable contrast.
+
+**Event trades standalone (QQQ 1999+, yfinance):**
+- Mega-cap earnings window: +0.073% vs +0.042%/day out (t +0.73, placebo 0.25). By era: 1999-2008 +0.080 vs -0.039, 2009-19 +0.107 vs +0.068, 2020+ +0.001 vs +0.111. Weakness is 2020+ only; short in window / long out vs B&H: 1999-2008 -17.95 vs -5.19, 2009-19 -0.38 vs 20.36, 2020+ 17.13 / 0.75 vs 17.40 / 0.76.
+- Option trades at window start (2020+), as reported in chat: 0.30 put +32.5% of premium (t 1.05); 0.40/0.20 bear put spread +50.8% (t 2.17, n 53, win 43%, median -41%; 2020 -69%, 2021 -29%, 2022-26 +64..+105%); QQQ to expiry -0.54%. Lead only; the 1999-2019 era split says the window is not weak, so likely 2022+ regime.
+- FOMC decision day (calendar 2019+, 64 decisions): +0.288% vs +0.051% (t +1.11, placebo 0.13); day before t +0.37; 0.50-delta call t-1 to t +7.0% (t +0.81, n 52). No edge.
+
+**Why the held-day bull put spread lowers max DD (wheel_spread_dd.py, 1.0x):** it doesn't protect. Wheel worst DD -9.56% runs 2024-07-10 to 2025-04-08 with shares held only 28% of days (held no call 14%); the spread earns +0.93% inside it, so that stretch becomes -8.72%. The spread's own worst DD is a different, short one: 2024-04-11 to 04-19, -8.89%, where the wheel lost -5.74% and the spread -3.33% more (100% held-no-call days). Spread P&L: +5.88%/yr when the wheel is at a high, +2.36% in 0-5% DD, +0.04% in >5% DD. Lower max DD = the worst wheel DD happened mostly in cash; the spread deepens held-share dips.
+
+**Replace the covered call with the held-day bull put spread** (`wheel_spread_no_calls.py`, 1.0x, spread 0.10/0.02 x2, $0.65/leg, slip 0.25):
+- Live wheel 31.28 / 1.83 / -9.56; + spread on held-no-call days 35.46 / 1.90 / -8.89, edge +6.41 (IS +9.11, OOS +4.86).
+- No calls: 19.45 / 0.88 / -34.68 (edge -59.41); + spread every held day 23.83 / 0.90 / -36.06 (edge -55.04). Held 99% of days: without calls the shares are never called away, so the wheel turns into QQQ buy-and-hold after the first assignment.
+- Verdict: refuted. The call is the exit that returns the wheel to cash puts; keep it, the spread only fits the gaps.
+
+**Intraday +X% take split by days left and delta** (`wheel_intraday_move.py`, up moves, take + re-sell intraday minus hold the old put, per share):
+- First session after the sale (6 calendar days left, mostly 4 sessions): up 1% n 56 -$0.215 (t -0.22); 1.5% n 34 -$1.442 (t -1.76); 2% n 21 -$2.716 (t -2.22). Hold.
+- Later sessions: up 1% n 15 +$0.919 (t 6.74, win 93%); 1.5% n 25 +$0.455 (t 1.33); 2% n 24 +$0.136 (t 0.22). By sessions left at 1%: 2 left n 8 +$0.849 (t 3.63), 3 left n 19 +$0.314 (t 0.42), 4 left n 39 -$0.195.
+- Old put delta at the trigger bar: no clear pattern (1% move: <=0.05 -$0.888, 0.05-0.10 -$0.102, 0.10-0.20 +$0.252, all |t| < 0.5).
+- Verdict: next morning, hold. Late in the week (2 sessions left) on a +1% day, take + re-sell intraday is a lead: n 15, one action per put, not walk-forward tested.
+
+**Late-week intraday take on an up day, investigated** (`wheel_intraday_late.py`; every session with 1-3 sessions left on a live put in profit; take + re-sell minus hold = take part + new-put part, per share):
+- The earlier lead (2 left, +1%, n 8, +$0.849) collapses with every trigger counted: 2 left +1% n 42 +$0.076 (t 0.13). 1 left n 28 +$0.807 (t 1.25), 3 left n 41 +$0.511 (t 1.37): non-monotonic.
+- All 1-3 left: +0.5% n 183 +$0.478 (t 2.34), +0.75% n 146 +$0.411 (t 1.66), +1% n 111 +$0.421 (t 1.35). Take part (buy back old vs hold to expiry) -$0.13..-$0.15: ~0 or negative. The whole gain is the new put (+$0.55..+$0.63), i.e. a second short put overlapping the wheel's next one = more exposure.
+- IS (to 2023) +$0.055..+$0.237 vs OOS (2024+) +$0.958..+$1.142: the gain is a 2024+ bull-market level.
+- Placebo (flat days, act 10:30) n 37: -$0.754 (new put -$0.400, t -0.60), too small to separate timing from exposure. 2022 negative at every threshold (-0.53..-0.91).
+- Verdict: refuted. Buying back early never pays by itself; the gain is extra short-put exposure, which plain leverage already covers.
 ### 2026-12-15: market intraday momentum with a volume split (`engine/experiments/intraday_momentum.py`)
 
 Gao, Han, Li & Zhou 2018 (JFE, "Market intraday momentum"): the first half-hour return (previous close to 10:00) and
