@@ -2,7 +2,8 @@
 exhibits included): 8-Ks containing "new share repurchase program" or "new stock repurchase program", ticker from the
 filer's display name, one event per ticker per 90 days. activist_13d's book and grid (buy the open after the filing
 date); 2017-2020 ranks the cells, 2021+ is the check.
-  deck-stack exec backend -- python -m engine.experiments.buyback_8k [side]"""
+Any other phrase: `buyback_8k -1 '"substantial doubt"'`.
+  deck-stack exec backend -- python -m engine.experiments.buyback_8k [side] [phrase]"""
 import json, re, sys, time, urllib.parse, urllib.request
 import pandas as pd
 from engine import data
@@ -28,9 +29,9 @@ def month(m, q):
     return data._cached(f"edgar/efts/{q.strip(chr(34)).replace(' ', '_')}/{m}", build)
 
 
-def main(side=1):
+def main(side=1, q=None):
     ms = [str(p) for p in pd.period_range("2016-10", pd.Timestamp.today().to_period("M") - 1, freq="M")]
-    f = pd.concat([month(m, q) for q in Q for m in ms])
+    f = pd.concat([month(m, q) for q in ([q] if q else Q) for m in ms])
     f["ticker"] = f.name.str.extract(r"\(([A-Z]{1,5})[,)]")[0]
     f = f.dropna().assign(filed=lambda x: pd.to_datetime(x.filed)).sort_values("filed")
     keep, last = [], {}
@@ -40,7 +41,7 @@ def main(side=1):
         last[tk] = d if ok else last[tk]
     e = f[keep][["ticker", "filed"]]
     print(f"{len(f)} filings with a ticker, {len(e)} events; by year:", e.filed.dt.year.value_counts().sort_index().to_dict())
-    return activist_13d.main("8-K buyback", 0, side, "2020-12-31", e)
+    return activist_13d.main(q or "8-K buyback", 0, side, "2020-12-31", e)
 
 
 if __name__ == "__main__":

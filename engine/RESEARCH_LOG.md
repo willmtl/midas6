@@ -5128,3 +5128,9 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - 2x: 2021-23 -4.8% DD -72%; 2024+ +56.8% Sharpe 1.28 DD -46%.
 - 3x: 2021-23 -17.7% DD -87%; 2024+ +78.2% Sharpe 1.23 DD -62%.
 - Even 3x misses 100% and nearly wipes out in 2021-23. Refuted.
+
+## 2026-12-16 8-K phrase batch, EDGAR full-text (buyback_8k [side] [phrase]): refuted
+- Pre-registered 10 phrases x long/short x 6 cells: "received FDA approval", "special cash dividend", "record backlog", "raises full year guidance", "exploring strategic alternatives", "substantial doubt about", "Wells notice", "subpoena from the SEC", "material weakness", "workforce reduction". 18 of 20 runs returned (2 had too few events or dropped).
+- Batch IS-best (2017-2020 Sharpe): "workforce reduction" long, small, 63 days: IS Sharpe 1.13, OOS 2021+ Sharpe 0.25 DD -48%.
+- Best OOS cell anywhere (not selectable in advance): "raises full year guidance" long, small, 21 days: +6% Sharpe 1.32, below SPY's 11.1%.
+- Verdict: no 8-K phrase edge.
