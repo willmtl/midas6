@@ -8843,8 +8843,8 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
 
-## 2026-12-16 Wheel ideas batch 16: ten add-ons + identical-state replay, none adopted
-`engine/experiments/wheel_ideas_batch16.py` (`deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch16
+## 2026-12-16 Wheel ideas batch 16b: ten add-ons + identical-state replay, none adopted
+`engine/experiments/wheel_ideas_batch16b.py` (`deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch16b
 [trail tieup disagree upcall auction fund oil callearn gamma]`). Base = final QQQ wheel 32.63 CAGR / 1.83 Sharpe / -10.78% DD
 (2020-03+), mid fills, add-on legs $0.65/contract. Item 10 (replay) is built in: the base run snapshots cash, shares, open
 put/call and basis every session; each rule change is re-run for 40 sessions from the snapshot at every base put decision
