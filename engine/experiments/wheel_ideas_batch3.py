@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments import wheel as WH
@@ -180,6 +181,37 @@ def evcal(bt):
             out.append(dict(ev=ev, kind=kind, ratio=ivn / ivf, ivn=ivn, im=n0(mid) / S, ret=legs["nC"][1].spot / S - 1,
                             short_x=(n0(bid) - n1(ask)) / S, short_m=(n0(mid) - n1(mid)) / S,
                             cal_x=(n0(bid) - n1(ask) + f1(bid) - f0(ask)) / S, cal_m=(n0(mid) - n1(mid) + f1(mid) - f0(mid)) / S))
+            if kind != "CPI":
+                continue
+            row, x = out[-1], near[0]
+            w0, w1 = (s[(s.expiration == x)] for s in (t.surface(d0, "C", bt.rate[d0]), t.surface(d0, "P", bt.rate[d0])))
+            e0, e1 = (s[(s.expiration == x)] for s in (t.surface(d1, "C", bt.rate[d1]), t.surface(d1, "P", bt.rate[d1])))
+            q = None
+            try:
+                q = data.chain_5m("QQQ", d1, x)
+                q = q[(q.bid > 0) & (q.ask >= q.bid)]
+                q = q.assign(t=pd.to_datetime(q.timestamp).dt.strftime("%H:%M"))
+            except Exception as ex:
+                print("chain_5m", d1.date(), ex, flush=True)
+            def at(tm, right, k, side):                          # 5-min quote at time tm (None if missing)
+                if q is None:
+                    return np.nan
+                v = q[(q.t == tm) & (q.right == right) & (q.strike == k)][side]
+                return v.iloc[0] if len(v) else np.nan
+            kn = legs["kn"]
+            for tm in ("09:35", "10:00", "12:00"):           # buy the straddle back after the release instead of the close
+                row[f"short_{tm[:2]}{tm[3:]}"] = (n0(bid) - at(tm, "C", kn, "ask") - at(tm, "P", kn, "ask")) / S
+            for w in (0.02, 0.03, 0.05):                     # iron fly: buy OTM wings at the same expiry
+                kc = w0.strike.iloc[(w0.strike - S * (1 + w)).abs().argmin()]
+                kp = w1.strike.iloc[(w1.strike - S * (1 - w)).abs().argmin()]
+                c0, p0 = w0[w0.strike == kc].iloc[0], w1[w1.strike == kp].iloc[0]
+                c1, p1 = e0[e0.strike == kc], e1[e1.strike == kp]
+                if not len(c1) or not len(p1):
+                    continue
+                cost0 = c0.ask + p0.ask
+                row[f"fly{int(w * 100)}_x"] = row["short_x"] + (c1.bid.iloc[0] + p1.bid.iloc[0] - cost0) / S
+                row[f"fly{int(w * 100)}_0935"] = row["short_0935"] + (at("09:35", "C", kc, "bid") + at("09:35", "P", kp, "bid") - cost0) / S
+                row[f"fly{int(w * 100)}_risk"] = (max(kc - kn, kn - kp) - (n0(bid) - cost0)) / S   # max loss per $ notional
     r = pd.DataFrame(out).sort_values("ev").reset_index(drop=True)
     r["rich"] = r.ratio > r.ratio.expanding().median().shift(1)
     r.to_csv("engine/reports/wheel_event_cal.csv", index=False)
@@ -197,16 +229,16 @@ def overlay(bt, e, base, r):
     (k x E / (100 S) pairs), return k x P&L / spot booked at the event close and compounded into the wheel. Margin not modelled."""
     cpi = r[r.kind == "CPI"].copy()
     cpi["rich_cpi"] = cpi.ratio > cpi.ratio.expanding().median().shift(1)        # prior CPI events only
-    for sig in ("rich", "rich_cpi", "all"):
+    for sig in ("rich", "all"):
         g = cpi if sig == "all" else cpi[cpi[sig]]
-        for col in ("short_x", "cal_x"):
+        for col in ("short_x", "short_0935", "short_1000", "short_1200", "fly2_x", "fly3_x", "fly5_x", "fly2_0935", "fly3_0935", "fly5_0935"):
             eras = " ".join(f"{n} n {len(h)} {h[col].mean() * 100:+.3f}% t {h[col].mean() / h[col].std(ddof=1) * len(h) ** .5:+.2f} hit {(h[col] > 0).mean() * 100:.0f}%"
                             for n, h in (("<=2022", g[g.ev.dt.year <= 2022]), ("2023+", g[g.ev.dt.year >= 2023]), ("2024+", g[g.ev.dt.year >= 2024])))
             print(f"  CPI {sig:8s} {col}: n {len(g)} worst {g[col].min() * 100:+.2f}% best {g[col].max() * 100:+.2f}% | {eras}", flush=True)
-            for k in (0.5, 1.0, 2.0):
+            for k in (1.0, 2.0, 4.0):
                 f = pd.Series(1.0, e.index)                      # sleeve return on wheel equity, compounded
                 for _, x in g.iterrows():
-                    f[x.ev] *= 1 + k * x[col]
+                    f[x.ev] *= 1 + k * np.nan_to_num(x[col])
                 show(f"  +CPI {sig} {col} x{k}", e * f.cumprod(), [], base)
 
 

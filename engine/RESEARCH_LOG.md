@@ -4977,3 +4977,13 @@ quotes (#9, 2025 only, Theta terminal down), QQQ/SPY vol-gap iron fly (#10, batc
   Placebo, same trade on 1425 non-event nights: +0.012% t 0.77, high-IV tercile -0.02%; CPI in the same high-IV bucket +0.39%
   (n 24). CPI 2023+ +0.27% t 2.37, <=2022 +0.16% t 1.49. So the edge is CPI-day overpricing (implied/|move| 2.04 vs 1.80 on
   ordinary nights), not generic VRP. Worst 2023-11-14 -1.15% (QQQ +2.15% vs implied 1.24%). Candidate, not adopted.
+- CPI sleeve exit time + iron fly (`wheel_ideas_batch3 cpi`, `engine/reports/wheel_cpi_fly.txt`; buyback from ThetaData 5-min
+  NBBO, 2 of 53 events missing; wings = EOD strikes nearest spot x (1 +/- w), same expiry, bought at ask, sold at bid). Rich CPI
+  nights (n 20), per $ notional / sleeve on the wheel:
+  - straddle bought back 09:35: -0.06% <=2022, +0.17% 2023+; x2 32.95 / 1.85. 10:00 x2 33.46 / 1.87. 12:00 x2 35.35 / 1.94.
+    Close x2 35.99 / 1.96. The open is the worst exit: the post-release IV crush is not done at 09:35 and the spread is wide; hold to the close.
+  - iron fly 2% wings x2 33.17 / 1.86; 3% wings x2 34.11 / 1.90, x4 35.58 / 1.95; 5% wings x2 33.57 / 1.87 (5% wing quote
+    missing on 32 of 53 events, 3% on 9: treated as no trade, so fly rows understate a little). Fly bought back at 09:35 loses.
+  - max loss of the 3% fly = wing width - credit: mean 1.5%, max 2.2% of notional. Fly3 x2 (worst case ~4.4% of equity, capped)
+    34.11 / 1.90 vs naked x1 34.31 / 1.91 (uncapped, a 5% gap ~ -3.1%, 10% ~ -8%): same return per unit of tail, fly caps it.
+  Verdict: hold to the CPI-day close; if adopted, 3% iron fly x2 on rich nights. Candidate, not adopted (n 20).
