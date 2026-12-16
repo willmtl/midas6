@@ -8494,3 +8494,33 @@ Final QQQ wheel log (0.20-delta 7-day puts, +roll, earnings skip), fixed $208,62
 2. Put-spread hedge, long at short-strike moneyness (a=0) or 2% lower, short 5% lower, same expiry, notional matched, long at ask / short at bid. Payoff per $ premium: a=0 QQQ 0.82 vs XSP 0.50; a=0.02 QQQ 0.75 vs XSP 0.43. On 25 ITM puts with quotes the QQQ spread offsets 86% (a=0) / 35% of the $93,512 loss, XSP 55% / 30%; when SPX fell < 2% XSP offsets 0-3% (tech-only selloffs unhedged). XSP at mid would be cheap ($33k vs $105k executable): its EOD quotes are very wide. Refuted: XSP is not a cheaper hedge; both hedges return < $1 per $1.
 3. Reused 35-45-day put (0.95 x short strike, n contracts, bought on a sale when none held, sold at bid on assignment or before it lapses) vs weekly same-expiry wing at 0.95 x strike: wing net cost $16,664 ($105/sale), recovers 10% of the $104,096 assignment loss; reused put bought 45x, premium $96,408, recovered $112,951 (net +$16,543), 108% of assignment loss. By year the reused put gains only in 2022 (+19.9k) and 2025 (+20.7k), loses 5-8k in 2021/23/24/26. Realized-flow overlay: wheel + reused 31.51 / 1.85 / -8.39 (2023+ 27.92), wheel + wing 31.03 / 1.78 / -9.99, wheel 31.28 / 1.83 / -9.56. Lead: crash insurance that paid in 2 of 7 years; cash-flow (not daily) marks; not adopted.
 4. QQQ vs XND same exposure, 2025: 8 of 15 sales have an XND quote at the same expiry and strike; XND credit after fees lower on all 8 (QQQ $4,306 vs XND $2,583), spread/ask 42% vs 2%; switch rule never fires. Refuted (2025 only).
+
+## 2026-12-16: QQQ wheel add-ons batch 10, 30 ideas (`engine/experiments/wheel_ideas_batch10.py` -> `engine/reports/wheel_ideas_batch10.txt`)
+Base final wheel 32.63 / 1.83 / -10.78 (20-22 37.09, 23+ 29.45). Mid fills, no fees.
+- 1 put premium / empirical downside forecast skip (q 0.1-0.3): 26.6-29.3, Sharpe 1.64-1.72; put-IV skip same or worse (1.65-1.82). Refuted.
+- 2 credit-per-collateral target in 0.10-0.30 delta (p25/50/75 of base): 22.6-24.5, Sharpe 1.39-1.56. Refuted.
+- 3 two-strike blend: pick |delta-0.20| mean 0.0056, strikes 0.0025 delta apart. Nothing to gain.
+- 4 call only if credit >= x * forgone upside: 0.5x = base (never binds); 1.0x 32.66/1.74/-18.47; 1.5x 22.84/1.04 (shares stuck). Refuted.
+- 5 Black-76 delta off parity forward: strike differs on 40% of puts, 31.82/1.79/-14.18. Refuted.
+- 6 off-signal 0.05/0.10 call giving way to the 0.50 signal call: 28.85/1.77, 23.15/1.64. Refuted (matches line ~4122 tiers).
+- 7 30d 3% OTM put hedge x0.5, bought with a put when none open: carry through assignment 33.07/2.08/-8.73, sell at assignment 33.75/2.02/-8.62. Gain is 20-22 (+4) only, 23+ -1..-2: same crash-put lead as before; carry beats sell on Sharpe. Lead, not adopted.
+- 8 shallow ITM buy-back near expiry: never fires (ask < credit never true when ITM). No-op.
+- 9 one-session delay after large call-away: 32.54/1.83, 3-5 events. Noise.
+- 10 scratch put at breakeven after breach: 31.78/1.79, 3 events. Refuted (+roll already covers).
+- 11 monthly put: naked 18.87/1.16; same-expiry wing 13.23; weekly wings 16.77. Refuted (monthly far below weekly anyway).
+- 12 7d 0.50 call + 30d 0.20 put same day (standalone per $): call +0.48% t 2.05, put +0.38% t 1.70, both +0.86% t 2.38 n 81, put worst -8.5%. Just two long-beta legs, no funding edge.
+- 13/29 breakout (126d high) 55-60d 0.50/0.25 call-spread sleeve 1-2%: hold 32.92-33.21 Sharpe 1.76-1.80; close at upper 1.72-1.78; uncap 33.45/1.81, 34.24/1.76. Plain lev 1.1 35.55/1.82/-11.75, 1.2 38.50/1.81/-12.73 beat all at equal DD. Refuted.
+- 14 hedge budget 1-2%/yr weekly 3/8% put spread vs 45-60d 10% OTM put vs 50/50: 31.87-32.46, Sharpe 1.83 all. Refuted.
+- 15 30/45d calls closed at 21d: shares never called away, 20.97-21.59 Sharpe 0.95-1.07. Refuted.
+- 16 VIX call spreads: untestable (no VIX chains).
+- 17 TLT 30d 0.50/0.25 call spread vs QQQ put spread after QQQ 10d <= -5%: yields falling n 8 TLT -0.30/-0.62 per $ debit vs QQQ +0.22/+0.12; yields rising n 26 TLT -0.10, QQQ -0.25/-0.33. Small n, TLT loses where it should win. Refuted.
+- 18 hedge funded by 10/20% of positive monthly P&L vs same total as fixed monthly budget (30d 3% OTM put): profit-funded 31.86/1.86, 31.07/1.83; fixed 31.95/1.93/-8.98, 31.25/1.94/-8.72. Fixed beats profit-funded; fixed = crash-put lead again.
+- 19 put between releases: CPI->FOMC expiring before FOMC +0.061%/trade t 0.86 vs weekly through FOMC +0.347% t 4.21 (n 18); FOMC->CPI before +0.021% t 0.27, through -0.14%. Holding through the 2nd release pays more. Refuted.
+- 20 vega buckets: one front-week short at a time, +5 vol pts = 0.20% of equity mean, 0.24% max. Nothing to bucket.
+- 21/22/23/25 midpoint peg / combo quotes / IBKR what-if / opening auction: untestable on EOD (mid fills already assumed; 09:35 tested before, loses).
+- 24 ex-div early assignment: 28 ex-dates, 0 ITM short calls the day before. No-op.
+- 26 choose call spread vs open put by loss/delta: 32.92/1.80 = hold sleeve. Refuted.
+- 27 cut one lot after 60-session option P&L < -1..-3%: cap 100k 30.07-30.72/1.85-1.86 vs 30.89/1.86; cap 1M ~base. Refuted.
+- 28 quarterly frozen lot ceiling (100k): 29.29/1.87/-9.62 vs 30.89/1.86/-9.62. Refuted (CAGR -1.6).
+- 30 replacement put miss after buy-back: retry next session 25.11/1.37, skip to old expiry 21.17/1.26; QQQ +0.3-0.4% over missed sessions. Always refill same day (resting order); a miss costs ~7-11 CAGR.
+Verdict: nothing adopted. Only lead = the known 30d 3% OTM x0.5 put hedge (Sharpe 2.0-2.1, DD -8.7, crash years only); carry it through assignment.
