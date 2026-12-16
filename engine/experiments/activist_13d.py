@@ -85,11 +85,12 @@ def run(e, form, shift, side, cut, nf=None):
     k = pd.MultiIndex.from_arrays([e.ticker, e.d_in])
     e["open"], e["prev"], e["dvol"] = (px[c].reindex(k).values for c in ("open", "prev", "dvol"))
     e = e[(e.prev >= 3) & (e.dvol >= 1e6)].dropna(subset=["open"])
-    rows = []
+    rows, books = [], {}
     for size, hi in (("all", np.inf), ("small", 1e7)):
         y = e[e.dvol <= hi]
         for hold in (5, 21, 63):
             r = side * book(y, hold, sess, cl, op)
+            books[(size, hold)] = r
             a_, b_ = stats((1 + r[:cut].loc[r[:cut].ne(0).idxmax():]).cumprod()), stats((1 + r[pd.Timestamp(cut) + pd.Timedelta(days=1):]).cumprod())
             rows.append(dict(size=size, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                              oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
@@ -97,6 +98,7 @@ def run(e, form, shift, side, cut, nf=None):
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
     m = stats((1 + spy[pd.Timestamp(cut) + pd.Timedelta(days=1):]).cumprod())
     print(f"SPY after {cut}: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
+    return books, spy, e
 
 
 if __name__ == "__main__":

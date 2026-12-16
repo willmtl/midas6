@@ -5104,3 +5104,10 @@ Sharpe 1.97, but 2024+ +1% (feed nearly stops: 320 articles in 2024, none after)
 before borrow fees (penny-stock borrow often 50%+/yr). Not a 100% edge.
 Zacks "Strong Buy"/"Rank #1"/"Bull of the Day" first headline after 90d (`news_pr_burst zacks`, 1,830 events): long IS-best
 all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Refuted.
+
+## 2026-12-16 Investing.com first mention long (news_pr_burst "Investing.com" + inv_check): lead, below goal
+- Picked from a 10-cell publisher x side scan (multiple testing). All, hold 63: IS 2021-23 +5% Sharpe 0.30; OOS 2024+ +52.6% Sharpe 1.31.
+- Feed gap 2024-04..06 then a 5,670-article burst in 2024-07 makes false "first after 90 days" events; feed ends 2026-07.
+- Without 2024-07..09 events: OOS 2024+ +32% Sharpe 1.42 DD -23%; by year 2021 -15%, 2022 -20%, 2023 +24%, 2024 +23%, 2025 +16%, 2026 +1%.
+- 2024+ beta 0.72, alpha +19.7%/yr, exposure 78%. Placebo (dates +-180d) 2024+ CAGR -8..+18% vs real 32%.
+- Verdict: beats placebo but fades each year, loses 2021-22, far below flagship (98%/2.30) and the 100% goal. Not adopted.
