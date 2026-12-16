@@ -8856,3 +8856,26 @@ Verdict: lead. In a bull regime the up-move take beats the calm-day placebo, so 
 - Held spread 0.10/0.02 x2, 123 spreads, width 4.57% of spot (max 10.30%), median 30.8 contracts at $208,627; worst-case loss x2 = 9% of equity median, 21% max (fits Reg T ~50% buying power next to fully paid shares).
   whole contracts x2 35.39/1.90/-8.81 edge +6.60; max loss capped at 10% equity 34.89/1.89/-8.81 edge +6.11 (IS +8.18, OOS +4.63); 15% cap 35.31/1.90 edge +6.53; 5% cap 33.33/1.86 edge +3.91.
 Verdict: both legs survive the realism fixes; candidate combo = wheel + held spread (whole contracts, max loss 15% equity) + double calendar 1%/wk. Not live without confirmation.
+
+## 2026-12-16 Full combo: wheel + held spread + calendar + late bull take + crash put (wheel_combo_full.py)
+Live wheel 31.28/1.83/-9.56. Components (overlay $ on wheel equity): A held-no-option spread 0.10/0.02, whole contracts, max loss 15% eq;
+S5/S0 share-week 0.20/0.05 spread / naked 0.20; D double calendar 0.15 1% mid (missing-leg fix); L late take up 0.5% Wed-Fri, QQQ > 200d,
+first per put (74 takes, +$1.015/sh, $+109k; P&L booked at old expiry); H monthly 3% OTM 30d put x0.5 held.
+| variant | all | IS <=2023 | OOS 2024+ | edge all/IS/OOS |
+|---|---|---|---|---|
+| A | 35.31/1.90/-8.81 | 37.92/2.00 | 33.03/1.81 | +6.53/+8.88/+4.97 |
+| S5 | 35.45/1.86/-12.71 | | | -2.74/+3.88/-3.87 |
+| S0 | 37.59/1.91/-14.54 | | | -4.94/+6.79/-6.39 |
+| D | 32.40/1.91/-9.54 | | | +1.17/-0.64/+1.91 |
+| L | 32.81/1.99/-8.64 | | | +4.59/+5.67/+3.10 |
+| H | 29.36/1.87/-7.91 | | | +3.17/+5.03/+2.02 |
+| A+D | 36.26/1.97/-8.77 | | | +7.60/+8.17/+6.53 |
+| A+D+L | 37.51/2.10/-8.09 | | | +10.81/+13.75/+7.88 |
+| **A+D+L+H** | **36.06/2.18/-7.47** | 38.81/2.24/-6.09 | 33.59/2.15/-7.47 | **+11.34/+18.11/+8.86** |
+| A+D+H | 34.73/2.03/-7.94 | | | +8.45/+9.14/+7.44 |
+| S5+D+L+H | 36.20/2.15/-10.88 | | | +1.91/+14.72/+0.27 |
+Share-week spreads (S5/S0) lose OOS at matched DD: protective put does not rescue them. Best = A+D+L+H (Sharpe first), both halves.
+Gap stress (worst instant intrinsic loss, % eq, H ignored, puts closed at roll/take/stop/assignment): live wheel -10% 18.0 / -20% 28.0;
+A+D 25.6 / 36.6; A+D+L 36.1 / 77.2 (2021-03-25): L as modelled keeps its re-sold put a week past the old expiry while the wheel sells its
+next put (two short puts at once). Live L should replace the next wheel put; untested. Page tab "Best combo" in reports/qqq_wheel.html.
+Status: candidate, not in live.

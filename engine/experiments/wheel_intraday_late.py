@@ -38,9 +38,10 @@ for f, _, k, prem, x in puts:
             ni = new_put(d, slot, float(px[slot]))
             if ni is None:
                 continue
-            rows.append(dict(kind=kind, d=d, f=f, left=left, k=k, tk=pay(k, x) - buy(oq.iloc[0]), new=ni[0] - ni[1]))
+            rows.append(dict(kind=kind, d=d, f=f, left=left, k=k, tk=pay(k, x) - buy(oq.iloc[0]), new=ni[0] - ni[1], nk=ni[2], x=x))
 
 r = pd.DataFrame(rows).assign(tot=lambda z: z.tk + z.new)
+r.to_csv('engine/live/state/wheel_intraday_late_rows.csv', index=False)   # read by wheel_combo_full.py
 T = lambda v: v.mean() / v.std() * np.sqrt(len(v)) if len(v) > 2 else np.nan
 for (kind, left), z in list(r.groupby(['kind', 'left'])) + [((kn, 'all'), z) for kn, z in r.groupby('kind')]:
     is_, oos = z[z.d <= '2023-12-31'], z[z.d > '2023-12-31']
