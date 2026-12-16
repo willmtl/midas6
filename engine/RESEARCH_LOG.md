@@ -5148,3 +5148,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Pre-registered short only: "registered direct offering", "warrant inducement", "equity purchase agreement", "convertible promissory note", "underwritten public offering", "pricing of public offering"; 4 of 6 returned.
 - Batch IS-best: registered direct small/5: IS Sharpe 0.99, OOS 2021+ +3% Sharpe 0.32.
 - Other registered direct cells OOS +13..+24% Sharpe 0.56-0.85, before borrow: dilution shorts lean positive 2021+ but far weaker than the ATM lead; ATM's 45% looks partly luck.
+
+## 2026-12-16 8-K phrase batch 4: offering shorts rerun + good-news longs, refuted
+- Rerun shorts: "underwritten public offering" (7567 events) every cell OOS 2021+ <= +4%; "pricing of public offering" OOS negative. Underwritten deals don't short like ATMs.
+- Pre-registered longs: "breakthrough therapy designation", "approved the new drug application", "awarded a contract", "definitive agreement to be acquired", "exploring strategic alternatives".
+- IS-best: "awarded a contract" small/63 (n 39): IS Sharpe 1.01, OOS -2% Sharpe -0.30. Best OOS: "breakthrough therapy" all/63: +12% Sharpe 0.50, DD -61% = biotech beta.
