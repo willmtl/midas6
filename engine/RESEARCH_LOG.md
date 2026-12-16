@@ -8683,3 +8683,13 @@ puts, 21 calls, 63 rolls. Overlays are compared at the same max DD on the 1.0..2
 - 5%/8% 7d: call sales t 6.7 but edge only +1.23; 14d: call sales t 1.66 (3%/6%) / 0.62 (5%/8%), edge -2.5..-9.5.
 The edge lives only in the ~17-19 held signal days; the signal itself has none and the held-days spread is already dead
 (wheel-leads-combo). A subgroup cut on 19 trades that doesn't hold up at 14d: refuted.
+
+## 2026-12-16 All leads stacked on the live wheel (wheel_all_leads.py)
+Live wheel (earnings skip) + A held-no-option-day bull put 0.10/0.02 x2 (no earnings skip) + D double calendar 0.15 delta 1%/wk + CPI legs (corrected missing-leg pricing, 68 events, rich = implied move > prior median, 24 events). Dollar P&L added on wheel equity. cagr/sharpe/dd all | IS <=2023 | OOS 2024+ | edge all/IS/OOS:
+- live wheel 31.28/1.83/-9.56 | 33.20/1.91 | 29.59/1.76
+- +A 35.46/1.90/-8.89 | edge +6.41 +9.11 +4.86
+- +D mid 32.49/1.92/-9.54 edge +1.25 (IS -0.31); +D 25% fill 32.17/1.90 edge +0.48 (IS -1.10)
+- +CPI straddle rich 31.11/1.81/-8.99 (Sharpe down); +CPI fly 3% x2 rich 30.92/1.78; all-event versions worse (fly all 30.34/1.71/-12.11)
+- **A+D mid 36.48/1.98/-8.70, edge +8.04 +8.77 +6.49** (best); A+D 25% fill 36.21/1.95/-8.84 edge +7.33
+- A+D mid + CPI straddle + fly rich 36.06/1.90/-9.61 edge +4.66: CPI legs cost Sharpe 0.08 and 3.4 edge. Drop CPI.
+Verdict: candidate combo = live wheel + held spread + double calendar 1%; CPI legs refuted (consistent with missing-leg artefact finding). Not live without confirmation.
