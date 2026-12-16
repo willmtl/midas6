@@ -1,456 +1,577 @@
-"""Wheel ideas batch 8, add-ons to the final QQQ wheel (wheel_batch4.run: 7-day 0.20-delta puts, 0.50-delta calls on
-down+intra, +roll, earnings skip, mid fills), 2020-03 to 2026-12. Edge = CAGR minus the plain wheel at the constant
-leverage (0.5..1.6) with the same max drawdown.
-  skew    buy the short put back (next session) when the ~30d 0.10-delta put IV minus ATM IV jumps (1-day change above
-          its trailing 252-day q-quantile) while ATM IV barely moves (|change| below its trailing median); sit out w sessions.
-          Warning check: QQQ next 5 sessions after signal days vs all days; share of -3% weeks with a signal in the 5 before.
-  stagger half the book writes 7-day calls, half 14-day (two independent half wheels); also all 14-day.
-  early   covered call ITM by >= x the session before its expiry: sell the next 0.20-delta 7-day put at that close (mid),
-          sized like the call. Called away: closed at the expiry close mid (the wheel sells its own put there); shares
-          stay (reversal): held to its expiry at intrinsic on top of the shares. Overlay on the base curve.
-  bwb     puts replaced by a 7-day put broken-wing butterfly: +1 K2 + a, -2 K2 (0.20 delta), +1 K2 - b (b > a, x spot),
-          credit only, sized so the max loss (b - a) x spot - credit = R x equity; cash-settled at intrinsic.
-  monthly base put sales whose standard monthly (3rd Friday) is within one session of the pick: credit, spread, sizes
-          (5-min NBBO where cached), assignment; wheel that takes the monthly there.
-  mid     put sale days with 5-min chains: sell at the bid at t0 vs rest at mid until 15:55 (fills when a later bid
-          reaches it); option mid 5 / 30 minutes after each fill; missed orders.
-  callspr each month spend f x last month's option income (equity change minus share P&L minus interest) on the longest
-          listed (<= 60 DTE) QQQ 0.50-delta / +10% call spread, held to expiry (overlay).
-  fomc    long ATM QQQ straddle 10:00 -> 13:55 on FOMC days vs the same hours on other days (5-min NBBO, ask in, bid out).
-  tlt     signal TLT 20d <= -3% and QQQ 20d < 0: buy a ~30d ATM / -5% put spread on TLT or QQQ, debit d x equity,
-          held to expiry (overlay); offset of wheel losses over the holds.
-  cad     modelled 6C (CAD/USD) 1-month call spread ATM / +2% at BS with IV = 1.1 x 21d realized, 1 tick + $2.50 a leg,
-          notional h x the CAD equity; wheel in CAD hedged vs unhedged (no CAD option data cached).
-  deck-stack exec backend -- python -W ignore -m engine.experiments.wheel_ideas_batch8 [idea ...]
-"""
+"""Ten add-ons to the final QQQ wheel (7-day 0.20-delta puts, 0.50-delta calls on down+intra, +roll, exp_same, mega-cap
+earnings skip, tighter-spread tie rule, mid fills), 2020-03 to 2026-12. Fees $0.65/contract on the add-on legs only
+(the base has none). Overlays add their $ P&L to the base equity's daily returns (sized off the base equity).
+  1 weekend  open put that would stay open through the weekend: buy back Friday close, sell the same contract Monday
+             (close, or 09:45 from the 5-min chain); all weekends or selective (threatened put, down Friday, high RV).
+  2 gamma    among 0.15-0.25 delta puts at the picked expiry choose max credit per gamma / per extra loss on a 3% / 5%
+             (all pick the 0.25 end: monotone in delta) or the most credit above a log fit of credit on gamma across strikes;
+             QQQ drop (IV held), vs nearest 0.20 delta (and max credit as a control).
+  3 defend   put threatened (QQQ within x of the strike, >= 2 sessions left): next session buy the same strike one week
+             out (calendar), or close outright, or buy a 3% lower put in the same expiry; P&L to the short's expiry vs
+             doing nothing, assignment settled at intrinsic.
+  4 backsp   after QQQ -5% in 5 sessions (or -8% in 10): ~30d call backspread (sell 1 x 0.50 delta, buy 2 x 0.25) vs bull
+             call spread (buy 0.50, sell 0.25), per $ of max loss, held to expiry; overlay at 2% of equity max loss.
+  5 trail    share phase: 30d 5% OTM put on the assigned shares, re-struck 5% below QQQ each time it closes step% above the
+             last strike's reference (new highs); vs a fixed-strike put rolled at expiry, sized to the same net premium.
+  6 egap     after a mega-cap report, QQQ gap >= 0.5% then a 5-min close beyond the first-hour range in the gap's
+             direction: ATM / 1.5% OTM debit spread (4-10d), out at 15:55 or the next close; vs ordinary gap days.
+  7 blk      open put when the earnings blackout starts: buy it back next session (all / only when losing), restart
+             after the window, vs letting it run.
+  8 day      7d 0.20/0.10 put spread sold 10:00 and closed 15:55 vs sold 15:55 and closed 10:00 next day, per $ max loss.
+  9 floor    skip a new put while (ask - bid + 2 fees) / mid > x; retried next session.
+ 10 bps      0.5x notional 30d bear put spread (3% / 10% OTM) next to the wheel: hold to expiry vs reset to fresh
+             3% / 10% strikes once it is worth >= x of its width with >= 3 sessions left.
+  deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch8 [weekend gamma defend backsp trail egap blk day floor bps]"""
 import dataclasses
-import re
+import inspect
 import sys
-from math import erf, exp, log, sqrt
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from engine import data
+from engine import data, vol
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments import wheel as WH
-from engine.experiments import wheel_batch4 as B
+from engine.live.tiebreak import spread, tied
 
-SRC = B.SRC
-REP = [("        if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day\n",
-        '''        if SKX is not None and short and short["right"] == "P" and SKX.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
+FEE = 0.65
+CACHE = Path(data.ROOT)
+SRC = inspect.getsource(WH.wheel)
+REP = [
+    ('''log.append((f, "sold " + right, row.strike, row.bid, row.expiration))''',
+     '''log.append((f, "sold " + right, row.strike, row.bid, row.expiration, n))'''),
+    ('''        if exit is not None and sh''',
+     '''        if BLKX is not None and short and short["right"] == "P" and BLKX.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             qf = quote(t, bt, sess[i + 1], short)
-            if qf is not None:
-                cash -= px(qf) * 100 * short["n"]; short = None; cool = i + 1 + SKW; log.append((d, "skew exit"))
-        if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
-'''),
-       ("        eq[d] = cash", '''        att.setdefault("sh", {})[d] = sh; att.setdefault("intc", {})[d] = att["interest"]
-        eq[d] = cash'''),
-       ('log.append((f, "sold " + right, row.strike, row.bid, row.expiration))', 'log.append((f, "sold " + right, row.strike, row.bid, row.expiration, n, row.ask))')]
+            if qf is not None and (not BLKX_LOSS or qf.ask > short["bid"]):
+                cash -= (qf.ask - fill * (qf.ask - qf.bid) + FEE / 100) * 100 * short["n"]; short = None; log.append((d, "blk"))
+        if exit is not None and sh'''),
+]
 for a, b in REP:
     assert SRC.count(a) == 1, a
     SRC = SRC.replace(a, b)
-WH.SKX, WH.SKW = None, 0
 exec(SRC, WH.__dict__)
-
-bt, T, SESS, BLK, CALL = B.bt, B.T, B.SESS, B.BLK, B.CALL
-S = T.close.reindex(SESS)
-IS, OOS = B.IS, B.OOS
-for L in np.round(np.arange(0.5, 1.61, 0.1), 2):
-    B.GRID[L] = WH.stats(B.run(L)[0])
-BASE = B.run(1.0)
-E0, LOG0 = BASE
-show, edge = B.show, B.edge
-mid = lambda q: (q.bid + q.ask) / 2
+WH.__dict__.update(BLKX=None, BLKX_LOSS=False, FEE=FEE)
+mid = lambda q: (q[0] + q[1]) / 2
+buy = lambda q, f=0.5: q[1] - f * (q[1] - q[0])
+sell = lambda q, f=0.5: q[0] + f * (q[1] - q[0])
+BT = T = S = SESS = BLK = CALLS = BASEPICK = None
 
 
-def wheel(**kw):
-    return WH.wheel(bt, "QQQ", CALL, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, puts=~BLK, fill=0.5, **kw)
+def tstat(x):
+    x = np.asarray(x, float)
+    return x.mean() / x.std(ddof=1) * len(x) ** .5 if len(x) > 2 else np.nan
 
 
-def with_overlay(pnl, e=E0):
-    return e + pnl.reindex(e.index).fillna(0).cumsum()
+def run(**kw):
+    return WH.wheel(BT, "QQQ", CALLS, True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=1e6, puts=~BLK, fill=0.5, **kw)
 
 
-def surf(d, right="P"):
-    return T.surface(d, right, bt.rate[d]) if d in SESS else None
+def overlay(e, pnl):
+    """Base equity with a $ P&L series added to its daily returns (P&L already sized off the base equity)."""
+    r = e.pct_change().fillna(0) + pnl.groupby(level=0).sum().reindex(e.index).fillna(0) / e.shift().bfill()
+    return (1 + r).cumprod() * e.iloc[0]
 
 
-def quote(d, right, k, x):
-    return WH.quote(T, bt, d, dict(right=right, strike=k, expiration=x))
+def row(name, e, extra=""):
+    s = WH.stats(e)
+    yr = {y: e[str(y)].iloc[-1] / e[:str(y - 1)].iloc[-1] - 1 for y in (2022, 2024)}
+    print(f"  {name:44s} {s['cagr'] * 100:6.2f} {s['sharpe']:5.2f} {s['max_dd'] * 100:7.2f} {s['cagr 2020-22'] * 100:6.2f} "
+          f"{s['cagr 2023+'] * 100:6.2f} {yr[2022] * 100:6.1f} {yr[2024] * 100:6.1f} {extra}", flush=True)
+    return s
 
 
-def exp_sess(x):
-    return SESS[min(SESS.searchsorted(pd.Timestamp(x), side="right") - 1, len(SESS) - 1)]
+def head(title):
+    print(f"\n== {title}\n  {'run':44s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s} {'2022':>6s} {'2024':>6s}")
 
 
-def sales(log, right="P"):
-    return pd.DataFrame([dict(f=l[0], k=l[2], bid=l[3], exp=pd.Timestamp(l[4]), n=l[5], ask=l[6]) for l in log if l[1] == "sold " + right])
+def exp_s(exp):
+    """Session the option settles on (last session on or before its expiration)."""
+    return SESS[max(np.searchsorted(SESS, pd.Timestamp(exp), side="right") - 1, 0)]
 
 
-def iv_at(g, dl):
-    """IV at |delta| dl by linear interpolation in one expiry's put chain."""
-    g = g[np.isfinite(g.iv)].assign(ad=lambda x: x.delta.abs()).sort_values("ad")
-    return np.interp(dl, g.ad, g.iv) if len(g) > 3 and g.ad.min() <= dl <= g.ad.max() else np.nan
+def nxt(d, k=1):
+    i = SESS.get_loc(d) + k
+    return SESS[i] if 0 <= i < len(SESS) else None
 
 
-# ---------------- 1. skew exit
-def skew_series():
-    rows = {}
-    for d in SESS:
-        g = surf(d)
-        if g is None:
+def puts(log):
+    """Base short puts: fill day, strike, premium, expiry, contracts, settle session, close day, how it ended."""
+    out = []
+    for j, l in enumerate(log):
+        if l[1] != "sold P":
             continue
-        g = g[(g.dte >= 20) & (g.dte <= 45)]
-        if g.empty:
-            continue
-        x = g.expiration.iloc[(g.dte - 30).abs().argmin()]
-        h = g[g.expiration == x]
-        rows[d] = (iv_at(h, 0.10), iv_at(h, 0.50))
-    df = pd.DataFrame(rows, index=["iv10", "atm"]).T
-    df["skew"] = df.iv10 - df.atm
-    return df
+        p = dict(f=l[0], K=l[2], bid=l[3], exp=l[4], n=l[5], es=max(exp_s(l[4]), nxt(l[0]) or l[0]))
+        p["end"], p["how"] = p["es"], "expiry"
+        for m in log[j + 1:]:
+            if m[1].startswith("sold"):
+                break
+            if m[1] in ("rolled", "blk") and m[0] < p["es"]:
+                p["end"], p["how"] = nxt(m[0]), m[1]; break
+            if m[1] == "assigned":
+                p["how"] = "assigned"; break
+        out.append(p)
+    return out
 
 
-def idea_skew():
-    print("\n== 1. skew-steepening exit")
-    df = skew_series()
-    ds, da = df["skew"].diff(), df.atm.diff().abs()
-    f5 = S.shift(-5) / S - 1
-    sell = f5 <= -0.03
-    print(f"  skew days {df['skew'].notna().sum()}, mean skew {df['skew'].mean() * 100:.2f} vol pts; all days: QQQ next 5 {f5.mean() * 100:+.2f}%, "
-          f"P(<= -3%) {sell.mean() * 100:.1f}%")
-    for q in (0.80, 0.90, 0.95):
-        sig = (ds > ds.rolling(252, 60).quantile(q)) & (da < da.rolling(252, 60).median())
-        sig = sig.reindex(SESS).fillna(False)
-        pre = sell & sig.rolling(5).max().astype(bool).shift(1, fill_value=False).reindex(SESS)
-        print(f"  q {q:.2f}: signals {sig.sum():3d}; next 5 after signal {f5[sig].mean() * 100:+.2f}% P(<= -3%) {sell[sig].mean() * 100:.1f}%; "
-              f"-3% weeks preceded by a signal {pre.sum()}/{sell.sum()} ({pre.sum() / max(sell.sum(), 1) * 100:.0f}%) vs base rate "
-              f"{(1 - (1 - sig.mean()) ** 5) * 100:.0f}%")
-        for w in (0, 2, 5):
-            WH.SKX, WH.SKW = sig, w
-            e, lg = wheel()
-            show(f"  skew exit q{q:.2f} wait {w}", e, lg, f"exits {sum(l[1] == 'skew exit' for l in lg)}")
-    WH.SKX, WH.SKW = None, 0
-
-
-# ---------------- 2. stagger call expiries
-def idea_stagger():
-    print("\n== 2. staggered calls 7 / 14 days")
-    c14 = lambda d, f, right, dte: 14 if right == "C" else dte
-    WH.DT = lambda d, f, right, dte: dte
-    a, la = wheel(cap=5e5)
-    WH.DT = c14
-    b, lb = wheel(cap=5e5)
-    f, lf = wheel()
-    WH.DT = lambda d, f, right, dte: dte
-    for name, e, lg in (("base 7d calls", E0, LOG0), ("half 7d / half 14d calls", a + b, la + lb), ("all 14d calls", f, lf)):
-        ca = [l[0] for l in lg if l[1] == "called away"]
-        after = np.nanmean([S.shift(-10).get(d, np.nan) / S[d] - 1 for d in ca]) * 100
-        show("  " + name, e, lg, f"called away {len(ca)}, QQQ next 10 sessions after call-away {after:+.2f}%")
-
-
-# ---------------- 3. put before a likely call-away
-def idea_early():
-    print("\n== 3. next put opened the session before a likely call-away")
-    calls = sales(LOG0, "C")
-    for x in (0.0, 0.01, 0.02):
-        pnl, rev, n_ev, rows = pd.Series(0.0, SESS), 0, 0, []
-        for c in calls.itertuples():
-            xs = exp_sess(c.exp); j = SESS.get_loc(xs)
-            d = SESS[j - 1]
-            if d <= c.f or S[d] < c.k * (1 + x):
-                continue
-            row = B.TIE(surf(d), 0.20, 7, (0.10, 0.30), bt.cfg.costs)
-            if row is None:
-                continue
-            n_ev += 1; prem = mid(row) * 100 * c.n
-            if S[xs] > c.k:                                         # called away: put closed at the expiry close
-                q = quote(xs, "P", row.strike, row.expiration)
-                if q is None:
-                    continue
-                v = prem - mid(q) * 100 * c.n; pnl[xs] += v
-            else:                                                   # reversal: shares stay, the put rides to its expiry
-                rev += 1; xe = exp_sess(row.expiration)
-                v = prem - max(row.strike - S[xe], 0) * 100 * c.n; pnl[xe] += v
-            rows.append(dict(d=d, v=v, rev=S[xs] <= c.k))
-        r = pd.DataFrame(rows)
-        show(f"  early put ITM >= {x:.0%}", with_overlay(pnl), LOG0,
-             f"events {n_ev}, reversals {rev}, $ mean called {r.v[~r.rev].mean():+.0f} reversal {r.v[r.rev].mean() if rev else 0:+.0f}")
-
-
-# ---------------- 4. broken-wing butterfly instead of the put
-def bwb_book(a, b, R, fill=0.5):
-    cash, pos, eq, n_tr, cr = 1e6, None, {}, 0, []
-    pxs = lambda r, s: r.ask - fill * (r.ask - r.bid) if s > 0 else r.bid + fill * (r.ask - r.bid)
-    for i, d in enumerate(SESS):
-        cash *= 1 + bt.rate.get(d, 0) / 252
-        if pos and d >= pos["xs"]:
-            cash += sum(m * max(k - S[d], 0) for k, m in pos["legs"]) * 100 * pos["n"]; pos = None
-        if pos is None and not BLK.get(d, False):
-            g = surf(d); row = B.TIE(g, 0.20, 7, (0.10, 0.30), bt.cfg.costs) if g is not None else None
-            if row is not None:
-                h = g[(g.expiration == row.expiration) & np.isfinite(g.ask) & (g.ask > 0)]
-                up, lo = h.iloc[(h.strike - (row.strike + a * S[d])).abs().argmin()], h.iloc[(h.strike - (row.strike - b * S[d])).abs().argmin()]
-                credit = 2 * pxs(row, -1) - pxs(up, 1) - pxs(lo, 1)
-                loss = (row.strike - lo.strike) - (up.strike - row.strike) - credit
-                if credit > 0 and loss > 0 and up.strike > row.strike > lo.strike:
-                    n = int(R * cash / (loss * 100))
-                    if n:
-                        cash += credit * 100 * n; n_tr += 1; cr.append(credit / S[d])
-                        pos = dict(xs=exp_sess(row.expiration), n=n, legs=((up.strike, 1), (row.strike, -2), (lo.strike, 1)))
-        eq[d] = cash + (sum(m * max(k - S[d], 0) for k, m in pos["legs"]) * 100 * pos["n"] if pos else 0)
-    return pd.Series(eq), n_tr, np.mean(cr) * 1e4 if cr else np.nan
-
-
-def idea_bwb():
-    print("\n== 4. broken-wing put butterfly replaces the weekly put (no shares, no calls)")
-    for a, b in ((0.01, 0.02), (0.01, 0.03), (0.02, 0.04), (0.01, 0.05)):
-        for R in (0.05, 0.10, 0.20):
-            e, n, cbp = bwb_book(a, b, R)
-            show(f"  bwb +{a:.0%}/-{b:.0%} R {R:.2f}", e, [], f"trades {n}, credit {cbp:.1f} bp of spot")
-
-
-# ---------------- 5. standard monthly vs weekly
-def third_friday(y, m):
-    d = pd.Timestamp(y, m, 15)
-    return d + pd.Timedelta(days=(4 - d.weekday()) % 7)
-
-
-def monthly_near(f, x):
-    """Standard monthly expiry (3rd Friday, Thursday when the Friday is no session) within one session of x, not x itself."""
-    for m in (third_friday(x.year, x.month),):
-        if m not in SESS and m - pd.Timedelta(days=1) in SESS:
-            m -= pd.Timedelta(days=1)
-        if m != x and m > f and abs(SESS.searchsorted(m) - SESS.searchsorted(x)) <= 1:
-            return m
-    return None
-
-
-def five_min(f, x, k, hm=("15:45", "15:50", "15:55")):
-    fn = data.ROOT / "chain5m" / "QQQ" / f"{f:%Y%m%d}_{pd.Timestamp(x):%Y%m%d}.parquet"
-    if not fn.exists():
+def surf_at(d, right, dte, lo=None, hi=None):
+    """EOD surface at the expiry nearest dte (within lo..hi calendar days)."""
+    s = T.surface(d, right, BT.rate[d])
+    if s is None or s.empty:
         return None
-    c = pd.read_parquet(fn)
-    c = c[(c.right == "P") & (c.strike == k) & c.timestamp.dt.strftime("%H:%M").isin(hm)]
-    return c[["bid", "ask", "bid_size", "ask_size"]].mean() if len(c) else None
+    u = np.sort(s.dte.unique()); e = u[np.argmin(np.abs(u - dte))]
+    if (lo is not None and e < lo) or (hi is not None and e > hi):
+        return None
+    return s[s.dte == e]
 
 
-def idea_monthly():
-    print("\n== 5. standard monthly within one session of the weekly pick")
-    rows = []
-    for s in sales(LOG0).itertuples():
-        m = monthly_near(s.f, s.exp)
-        if m is None:
-            continue
-        g = surf(s.f); h = g[g.expiration == m] if g is not None else []
-        if not len(h):
-            rows.append(dict(f=s.f, listed=False)); continue
-        r = h.iloc[(h.delta.abs() - 0.20).abs().argmin()]
-        wq, mq = five_min(s.f, s.exp, s.k), five_min(s.f, m, r.strike)
-        rows.append(dict(f=s.f, listed=True, wk_exp=s.exp, mo_exp=m, wk_k=s.k, mo_k=r.strike,
-                         wk_cr_day=(s.bid + s.ask) / 2 / max((s.exp - s.f).days, 1), mo_cr_day=mid(r) / max((m - s.f).days, 1),
-                         wk_spr=s.ask - s.bid, mo_spr=r.ask - r.bid,
-                         wk_asg=S[exp_sess(s.exp)] < s.k, mo_asg=S[exp_sess(m)] < r.strike,
-                         wk_size=wq.bid_size if wq is not None else np.nan, mo_size=mq.bid_size if mq is not None else np.nan))
-    df = pd.DataFrame(rows)
-    print(f"  base put sales {len(sales(LOG0))}, with a monthly within one session {len(df)}, monthly listed in the EOD chain {df.listed.sum() if len(df) else 0}")
-    if len(df) and df.listed.any():
-        d = df[df.listed]
-        print(f"  premium/day weekly ${d.wk_cr_day.mean():.4f} vs monthly ${d.mo_cr_day.mean():.4f}; spread ${d.wk_spr.mean():.3f} vs ${d.mo_spr.mean():.3f}; "
-              f"assigned {d.wk_asg.sum()} vs {d.mo_asg.sum()}; 15:45-15:55 bid size (cached days {d.wk_size.notna().sum()}/{d.mo_size.notna().sum()}) "
-              f"{d.wk_size.mean():.0f} vs {d.mo_size.mean():.0f}")
-        mset = {r.f: r.mo_exp for r in d.itertuples()}
-        WH.DT = lambda dd, f, right, dte: (mset[f] - f).days if right == "P" and f in mset else dte
-        e, lg = wheel()
-        WH.DT = lambda dd, f, right, dte: dte
-        show("  wheel takes the monthly there", e, lg)
+def nearest(g, col, x):
+    return g.loc[(g[col] - x).abs().idxmin()]
 
 
-# ---------------- 6. passive mid vs marketable
-def idea_mid():
-    print("\n== 6. passive mid vs marketable sale (5-min NBBO, same strike)")
-    res = []
-    for s in sales(LOG0).itertuples():
-        fn = data.ROOT / "chain5m" / "QQQ" / f"{s.f:%Y%m%d}_{s.exp:%Y%m%d}.parquet"
-        if not fn.exists():
-            continue
-        c = pd.read_parquet(fn)
-        c = c[(c.right == "P") & (c.strike == s.k) & (c.bid > 0) & (c.ask >= c.bid)]
-        c = c.set_index(c.timestamp.dt.strftime("%H:%M")).sort_index()
-        c["m"] = (c.bid + c.ask) / 2
-        for t0 in ("10:00", "15:00"):
-            if t0 not in c.index:
+def c5(d, exp):
+    f = CACHE / "chain5m" / "QQQ" / f"{pd.Timestamp(d):%Y%m%d}_{pd.Timestamp(exp):%Y%m%d}.parquet"
+    if not f.exists():
+        return None
+    q = pd.read_parquet(f)
+    q["hm"] = q.timestamp.dt.strftime("%H:%M")
+    return q[(q.bid > 0) & (q.ask >= q.bid)]
+
+
+def c5_files(d):
+    return sorted((CACHE / "chain5m" / "QQQ").glob(f"{pd.Timestamp(d):%Y%m%d}_*.parquet"))
+
+
+def bars5(d):
+    f = CACHE / "bars5m" / "QQQ" / f"{pd.Timestamp(d):%Y-%m-%d}.parquet"
+    if not f.exists():
+        return None
+    b = pd.read_parquet(f)
+    b.index = b.index.strftime("%H:%M")
+    return b
+
+
+def q5(q, hm, right, k):
+    m = q[(q.hm == hm) & (q.right == right) & (q.strike == k)]
+    return None if m.empty else (float(m.bid.iloc[0]), float(m.ask.iloc[0]))
+
+
+def summary(lab, x, extra=""):
+    x = pd.Series(x, dtype=float).dropna()
+    if len(x) < 2:
+        print(f"  {lab:44s} n {len(x)}"); return
+    print(f"  {lab:44s} n {len(x):4d} mean {x.mean() * 100:7.2f}% t {tstat(x):5.2f} win {(x > 0).mean() * 100:3.0f}% {extra}")
+
+
+# ------------------------------------------------------------------ 1 weekend
+def weekend(e0, log):
+    head("1 weekend: buy back Friday close, resell the same put Monday (fees $0.65 x 2 legs)")
+    row("base", e0)
+    rv = S.pct_change().rolling(20).std(); hv = rv > rv.rolling(252).median()
+    ev = []
+    for p in puts(log):
+        for d in SESS[SESS.get_loc(p["f"]):SESS.get_loc(p["end"])]:
+            m = nxt(d)
+            if m is None or (m - d).days < 3 or d >= p["es"]:
                 continue
-            q0, later = c.loc[t0], c[(c.index > t0) & (c.index <= "15:55")]
-            hit = later[later.bid >= q0.m]
-            tf = hit.index[0] if len(hit) else None
-            at = lambda t, k: c.m[c.index >= (pd.Timestamp("2000-01-01 " + t) + pd.Timedelta(minutes=k)).strftime("%H:%M")]
-            m5, m30 = at(t0, 5), at(t0, 30)
-            r = dict(t0=t0, prem=q0.m, spr=q0.ask - q0.bid, mkt=q0.bid, mkt5=m5.iloc[0] if len(m5) else np.nan, mkt30=m30.iloc[0] if len(m30) else np.nan,
-                     filled=tf is not None, end_bid=c.bid[c.index <= "16:00"].iloc[-1])
-            if tf is not None:
-                f5, f30 = at(tf, 5), at(tf, 30)
-                r |= dict(pas=q0.m, pas5=f5.iloc[0] if len(f5) else np.nan, pas30=f30.iloc[0] if len(f30) else np.nan)
-            res.append(r)
-    df = pd.DataFrame(res)
-    for t0, g in df.groupby("t0"):
-        fl = g[g.filled]
-        pc = lambda x: x / g.prem.mean() * 100
-        print(f"  {t0}: sales {len(g)}, spread ${g.spr.mean():.3f} ({(g.spr / g.prem).mean() * 100:.1f}% of premium); passive mid filled {len(fl)} ({len(fl) / len(g) * 100:.0f}%), missed {len(g) - len(fl)}")
-        print(f"     marketable: bid vs mid +5 {pc((g.mkt - g.mkt5).mean()):+.2f}% / +30 {pc((g.mkt - g.mkt30).mean()):+.2f}% of premium (credit kept after the move)")
-        print(f"     passive fills: fill vs mid +5 {pc((fl.pas - fl.pas5).mean()):+.2f}% / +30 {pc((fl.pas - fl.pas30).mean()):+.2f}%; "
-              f"vs t0 bid {pc((fl.pas - fl.mkt).mean()):+.2f}%")
-        tot = np.where(g.filled, g.get("pas", np.nan), g.end_bid)
-        print(f"     all passive orders, missed sold at the 15:55 bid: {pc(np.nanmean(tot - g.mkt)):+.2f}% of premium vs marketable at t0")
-
-
-# ---------------- 7. call spread from premiums
-def idea_callspr():
-    print("\n== 7. monthly call spread bought with a share of last month's option income")
-    att = E0.attrs
-    sh, ic = pd.Series(att["sh"]).reindex(SESS), pd.Series(att["intc"]).reindex(SESS)
-    split = pd.Series({d: r for d, r in T.splits.items()}).reindex(SESS).fillna(1)
-    opt = E0.diff() - sh.shift(1) * (S * split - S.shift(1)) - ic.diff()
-    mon = opt.groupby(SESS.to_period("M")).sum()
-    first = pd.Series(SESS, SESS).groupby(SESS.to_period("M")).first()
-    print(f"  option income/month: mean ${mon.mean():,.0f}, positive months {(mon > 0).mean() * 100:.0f}%")
-    for frac in (0.10, 0.25, 0.50):
-        pnl, n_tr, spent = pd.Series(0.0, SESS), 0, 0.0
-        for per, d in first.items():
-            budget = frac * mon.get(per - 1, 0)
-            g = surf(d, "C")
-            if budget <= 0 or g is None:
+            qF, qM = T.quote(d, "P", p["K"], p["exp"]), T.quote(m, "P", p["K"], p["exp"])
+            if qF is None or qM is None:
                 continue
-            x = g.expiration[g.dte <= 60].max()
-            h = g[(g.expiration == x) & np.isfinite(g.ask) & (g.ask > 0)]
-            if h.empty:
+            sf = surf_at(d, "P", (p["exp"] - d).days)
+            dl = abs(nearest(sf, "strike", p["K"]).delta) if sf is not None else np.nan
+            base_close = p["end"] == m and p["how"] != "expiry"         # base buys it back Monday anyway (+roll)
+            q9 = None
+            c = c5(m, p["exp"])
+            if c is not None:
+                q9 = q5(c, "09:45", "P", p["K"])
+            for f, tag in ((0.5, "mid"), (0.0, "nat")):
+                diff = (buy(qM, f) - buy(qF, f) - FEE / 100) if base_close else (sell(qM, f) - buy(qF, f) - 2 * FEE / 100)
+                d9 = np.nan if q9 is None or base_close else sell(q9, f) - buy(qF, f) - 2 * FEE / 100
+                ev.append(dict(d=d, m=m, tag=tag, usd=diff * 100 * p["n"], usd9=d9 * 100 * p["n"], ret=diff / p["K"],
+                               ret9=d9 / p["K"], dl=dl, down=S[d] < S[nxt(d, -1)], hv=bool(hv.get(d, False)),
+                               mv=mid(qM) - mid(qF)))
+    ev = pd.DataFrame(ev)
+    for tag in ("mid", "nat"):
+        x = ev[ev.tag == tag]
+        print(f" fills {tag}: weekends with an open put {len(x)}, gross weekend change in put mid {x.mv.mean() * 100:.1f}c/sh "
+              f"(> 0 = the put gained value = loss avoided by closing)")
+        for lab, msk in (("all", x.d == x.d), ("put delta >= 0.30", x.dl >= 0.30), ("put delta >= 0.40", x.dl >= 0.40),
+                         ("Friday down", x.down), ("RV20 > 1y median", x.hv), ("delta>=0.30 & RV high", (x.dl >= 0.30) & x.hv)):
+            y = x[msk]
+            summary(f"{lab} (Mon close) per $ strike", y.ret, f"$ {y.usd.sum() / 1e3:8.1f}k")
+            if tag == "mid":
+                summary(f"{lab} (Mon 09:45) per $ strike", y.ret9, f"$ {y.usd9.sum() / 1e3:8.1f}k")
+            row(f"wheel + {lab} {tag} (Mon close)", overlay(e0, y.set_index("m").usd))
+            if tag == "mid":
+                row(f"wheel + {lab} {tag} (Mon 09:45)", overlay(e0, y.dropna(subset=["usd9"]).set_index("m").usd9))
+
+
+# ------------------------------------------------------------------ 2 gamma
+def gamma_scores(g):
+    sq = np.sqrt(g["T"]); d1 = (np.log(g.spot / g.strike) + 0.5 * g.iv ** 2 * g["T"]) / (g.iv * sq)
+    m = (g.bid + g.ask) / 2
+    gam = np.exp(-d1 ** 2 / 2) / np.sqrt(2 * np.pi) / (g.spot * g.iv * sq)
+    sh = lambda x: vol.bs_price(g.spot * (1 - x), g.strike, g["T"], g.iv, "P") - m
+    res = lambda y: y - np.polyval(np.polyfit(np.log(gam), y, 1), np.log(gam)) if len(g) > 2 else y * 0   # rich vs the strike curve
+    return {"credit/gamma": m / gam, "credit/shock3": m / sh(0.03), "credit/shock5": m / sh(0.05), "max credit": m,
+            "rich vs gamma curve": res(np.log(m)), "rich vs shock3 curve": res(np.log(m / sh(0.03)))}
+
+
+CHOSEN = []
+
+
+def gpick(score):
+    def f(surf, dl, dte, rng, costs, *a, **k):
+        r = BASEPICK(surf, dl, dte, rng, costs, *a, **k)
+        if r is None or score is None or surf.right.iloc[0] != "P":
+            return r
+        g = surf[(surf.expiration == r.expiration) & surf.delta.abs().between(0.15, 0.25)]
+        if g.empty:
+            return r
+        r = g.loc[gamma_scores(g)[score].idxmax()]
+        CHOSEN.append(abs(r.delta)); return r
+    return f
+
+
+def gamma(e0):
+    head("2 credit vs gamma: put among 0.15-0.25 delta at the same expiry")
+    row("base (nearest 0.20)", e0)
+    for sc in ("credit/gamma", "credit/shock3", "credit/shock5", "max credit", "rich vs gamma curve", "rich vs shock3 curve"):
+        CHOSEN.clear(); WH.pick = gpick(sc)
+        e, log = run()
+        row(sc, e, f"mean delta {np.mean(CHOSEN):.3f} assigned {sum(l[1] == 'assigned' for l in log)}")
+    WH.pick = BASEPICK
+
+
+# ------------------------------------------------------------------ 3 defend
+def defend(e0, log):
+    head("3 threatened put: calendar / close / lower put vs hold, next session fill, P&L to the short's expiry")
+    for th in (0.01, 0.0, -0.01):
+        ev = []
+        for p in puts(log):
+            days = SESS[SESS.get_loc(p["f"]):SESS.get_loc(p["end"])]
+            for d in days:
+                f = nxt(d)
+                if S[d] > p["K"] * (1 + th) or f is None or SESS.get_loc(p["es"]) - SESS.get_loc(d) < 2 or f >= p["end"]:
+                    continue
+                es, K, n = p["es"], p["K"], p["n"]
+                hold = -max(K - S[es], 0)
+                qc = T.quote(f, "P", K, p["exp"])
+                sf = surf_at(f, "P", (p["exp"] - f).days + 7, (p["exp"] - f).days + 4, (p["exp"] - f).days + 10)
+                cal = low = np.nan
+                if sf is not None and K in set(sf.strike):
+                    r = sf[sf.strike == K].iloc[0]; qe = T.quote(es, "P", K, r.expiration)
+                    if qe is not None:
+                        cal = -(buy((r.bid, r.ask)) + FEE / 100) + sell(qe) - FEE / 100
+                s0 = T.surface(f, "P", BT.rate[f])
+                g = s0[s0.expiration == p["exp"]] if s0 is not None else None
+                if g is not None and len(g):
+                    r = nearest(g, "strike", K * 0.97)
+                    low = -(buy((r.bid, r.ask)) + FEE / 100) + max(r.strike - S[es], 0)
+                close = np.nan if qc is None else -(buy(qc) + FEE / 100) - hold
+                ev.append(dict(es=es, n=n, K=K, close=close, cal=cal, low=low, hold=hold, itm=S[es] < K))
+                break                                                     # first threat per put
+        ev = pd.DataFrame(ev)
+        print(f" threat = QQQ <= strike x {1 + th:.2f}: {len(ev)} puts, assigned at expiry if held {ev.itm.mean() * 100:.0f}%, "
+              f"mean hold loss {(ev.hold / ev.K).mean() * 100:.2f}% of strike")
+        for c in ("cal", "close", "low"):
+            summary(f"{c} vs hold, per $ strike", ev[c] / ev.K,
+                    f"2020-22 {(ev[c] / ev.K)[ev.es < '2023'].mean() * 100:6.2f}% 2023+ {(ev[c] / ev.K)[ev.es >= '2023'].mean() * 100:6.2f}%")
+            row(f"wheel + {c} (th {th:+.2f})", overlay(e0, ev.dropna(subset=[c]).set_index("es")[c] * 100 * ev.dropna(subset=[c]).n.values))
+
+
+# ------------------------------------------------------------------ 4 backspread
+def backsp(e0):
+    head("4 call backspread vs bull call spread after a selloff, ~30d, per $ max loss, held to expiry")
+    row("base", e0)
+    for lab, k, drop in (("-5% in 5", 5, -0.05), ("-8% in 10", 10, -0.08), ("-3% in 5", 5, -0.03)):
+        ev, busy = [], None
+        for d in SESS[k:-1]:
+            if busy is not None and d <= busy or S[d] / S[nxt(d, -k)] - 1 > drop:
                 continue
-            lo, hi = h.iloc[(h.delta - 0.50).abs().argmin()], h.iloc[(h.strike - S[d] * 1.10).abs().argmin()]
-            debit = mid(lo) - mid(hi)
-            n = int(budget / (debit * 100)) if debit > 0 and hi.strike > lo.strike else 0
-            if not n:
+            f = nxt(d); g = surf_at(f, "C", 30, 20, 45)
+            if g is None:
                 continue
-            xe = exp_sess(x); n_tr += 1; spent += debit * 100 * n
-            pnl[d] -= debit * 100 * n
-            pnl[xe] += (min(max(S[xe] - lo.strike, 0), hi.strike - lo.strike)) * 100 * n
-        show(f"  call spread f {frac:.2f}", with_overlay(pnl), LOG0, f"trades {n_tr}, spent ${spent:,.0f}, net ${pnl.sum():+,.0f}")
-
-
-# ---------------- 8. FOMC pre-release straddle
-def idea_fomc():
-    print("\n== 8. QQQ ATM straddle 10:00 -> 13:55, FOMC days vs other days")
-    src = open("engine/experiments/event_straddles.py").read()
-    fomc = set(pd.to_datetime(re.findall(r"\d{4}-\d\d-\d\d", src.split("FOMC = ")[1].split('"""')[1])))
-    files = {}
-    for fn in (data.ROOT / "chain5m" / "QQQ").glob("*.parquet"):
-        d, x = pd.Timestamp(fn.stem[:8]), pd.Timestamp(fn.stem[9:17])
-        if x > d:
-            files.setdefault(d, []).append((x, fn))
-    res = []
-    for d, xs in files.items():
-        x, fn = min(xs)                                         # nearest expiry after the day (no 0DTE)
-        c = pd.read_parquet(fn)
-        c = c[(c.bid > 0) & (c.ask >= c.bid)].assign(hm=lambda z: z.timestamp.dt.strftime("%H:%M"))
-        a, b = c[c.hm == "10:00"], c[c.hm == "13:55"]
-        b5 = data.ROOT / "bars5m" / "QQQ" / f"{d:%Y-%m-%d}.parquet"
-        if a.empty or b.empty or not b5.exists():
+            a, b = nearest(g, "delta", 0.50), nearest(g, "delta", 0.25)
+            if b.strike <= a.strike:
+                continue
+            es = exp_s(a.expiration); ST = S[es]; busy = es
+            for fl, tag in ((0.5, "mid"), (0.0, "nat")):
+                cb = 2 * buy((b.bid, b.ask), fl) - sell((a.bid, a.ask), fl) + 3 * FEE / 100
+                cu = buy((a.bid, a.ask), fl) - sell((b.bid, b.ask), fl) + 2 * FEE / 100
+                Lb, Lu = b.strike - a.strike + cb, cu
+                pb = -max(ST - a.strike, 0) + 2 * max(ST - b.strike, 0) - cb
+                pu = max(ST - a.strike, 0) - max(ST - b.strike, 0) - cu
+                ev.append(dict(es=es, tag=tag, rb=pb / Lb, ru=pu / Lu, mv=ST / S[f] - 1, eq=e0[f]))
+        ev = pd.DataFrame(ev)
+        if ev.empty:
             continue
-        spot = pd.read_parquet(b5).close
-        s0 = spot[spot.index.strftime("%H:%M") == "09:55"]
-        if s0.empty:
+        for tag in ("mid", "nat"):
+            x = ev[ev.tag == tag]
+            print(f" trigger {lab}, fills {tag}: {len(x)} trades")
+            summary("backspread per $ max loss", x.rb); summary("bull call per $ max loss", x.ru)
+            for blab, m in (("QQQ to expiry < 0", x.mv < 0), ("0..+5%", x.mv.between(0, .05)), ("+5..+10%", x.mv.between(.05, .10)), ("> +10%", x.mv > .10)):
+                print(f"    {blab:18s} n {m.sum():3d} backspread {x.rb[m].mean() * 100:7.1f}% bull {x.ru[m].mean() * 100:7.1f}%")
+            if tag == "mid":
+                for c, nm in (("rb", "backspread"), ("ru", "bull call")):
+                    row(f"wheel + {nm} {lab} (2% risk)", overlay(e0, x.set_index("es")[c] * 0.02 * x["eq"].values))
+
+
+# ------------------------------------------------------------------ 5 trailing put
+def phases(log):
+    out, a = [], None
+    for l in log:
+        if l[1] == "assigned" and a is None:
+            a = l[0]
+        elif l[1] == "called away" and a is not None:
+            out.append((a, l[0])); a = None
+    if a is not None:
+        out.append((a, SESS[-1]))
+    return out
+
+
+def hedge(ph, n_of, otm, step, fixed_k=False, mult=1.0):
+    """Daily $ P&L of a long-put hedge over share phases. Returns (pnl Series, net premium paid, n buys)."""
+    pnl, prem, nb = {}, 0.0, 0
+    for a, z in ph:
+        n = n_of[a] * mult; pos = None; prev = 0.0; K0 = None
+        for d in SESS[SESS.get_loc(a):SESS.get_loc(z) + 1]:
+            cf = 0.0
+            if pos and d >= pos["es"]:
+                cf += max(pos["K"] - S[d], 0) * 100 * n; pos = None
+            if pos and step and S[d] >= pos["ref"] * (1 + step) and d < z:
+                q = T.quote(d, "P", pos["K"], pos["exp"])
+                if q is not None:
+                    v = (sell(q) - FEE / 100) * 100 * n; cf += v; prem -= v; pos = None
+            if pos is None and d < z:
+                g = surf_at(d, "P", 30, 20, 45)
+                if g is not None:
+                    r = nearest(g, "strike", K0 if fixed_k and K0 else S[d] * (1 - otm)); K0 = K0 or r.strike
+                    c = (buy((r.bid, r.ask)) + FEE / 100) * 100 * n; cf -= c; prem += c; nb += 1
+                    pos = dict(K=r.strike, exp=r.expiration, es=exp_s(r.expiration), ref=S[d])
+            if pos and d == z:                                            # phase over: sell the put
+                q = T.quote(d, "P", pos["K"], pos["exp"])
+                v = ((sell(q) - FEE / 100) if q else max(pos["K"] - S[d], 0)) * 100 * n; cf += v; prem -= v; pos = None
+            val = 0.0
+            if pos:
+                q = T.quote(d, "P", pos["K"], pos["exp"])
+                val = (mid(q) if q else max(pos["K"] - S[d], 0)) * 100 * n
+            pnl[d] = pnl.get(d, 0) + val - prev + cf; prev = val
+    return pd.Series(pnl), prem, nb
+
+
+def trail(e0, log):
+    head("5 trailing protective put on assigned shares vs fixed strike at the same net premium")
+    row("base", e0)
+    ph = phases(log)
+    n_of = {}
+    for a, _ in ph:                                                      # contracts = shares / 100 at assignment
+        i = max(j for j, l in enumerate(log) if l[1] == "sold P" and l[0] <= a); n_of[a] = log[i][5]
+    print(f"  share phases {len(ph)}, sessions in shares {sum(SESS.get_loc(z) - SESS.get_loc(a) for a, z in ph)}")
+    for otm in (0.05, 0.03):
+        for step in (0.02, 0.03, 0.05):
+            p_t, prem_t, nb = hedge(ph, n_of, otm, step)
+            p_f, prem_f, _ = hedge(ph, n_of, otm, 0, fixed_k=True)
+            m = prem_t / prem_f if prem_f > 0 else 1.0
+            p_fm, _, _ = hedge(ph, n_of, otm, 0, fixed_k=True, mult=m)
+            row(f"trail {otm:.0%} OTM step {step:.0%}", overlay(e0, p_t), f"net prem ${prem_t / 1e3:.0f}k buys {nb} hedge P&L ${p_t.sum() / 1e3:.0f}k")
+            row(f"  fixed {otm:.0%} OTM x{m:.2f} (same premium)", overlay(e0, p_fm), f"hedge P&L ${p_fm.sum() / 1e3:.0f}k")
+        row(f"  fixed {otm:.0%} OTM x1", overlay(e0, p_f), f"net prem ${prem_f / 1e3:.0f}k hedge P&L ${p_f.sum() / 1e3:.0f}k")
+
+
+# ------------------------------------------------------------------ 6 earnings gap breakout
+def egap(e0):
+    print("\n== 6 gap + first-hour breakout in the gap's direction: ATM / 1.5% OTM debit spread, 4-10d, entry at the break")
+    rx = set()
+    for k in ("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL"):
+        er = data.earnings(k)
+        for _, r in er.iterrows():
+            d = pd.Timestamp(r.report_date)
+            if d < SESS[0] or d > SESS[-1]:
+                continue
+            i = np.searchsorted(SESS, d)
+            i = i if r.when == "BeforeMarket" and i < len(SESS) and SESS[i] == d else i + (i < len(SESS) and SESS[i] == d)
+            if i < len(SESS):
+                rx.add(SESS[i])
+    ev = []
+    for d in SESS[1:]:
+        b, b0 = bars5(d), bars5(nxt(d, -1))
+        if b is None or b0 is None or "10:25" not in b.index:
             continue
-        k = a.strike.iloc[(a.strike - s0.iloc[0]).abs().argmin()]
-        ia, ib = a[a.strike == k].set_index("right"), b[b.strike == k].set_index("right")
-        if len(ia) < 2 or len(ib) < 2:
+        gap = b.open.iloc[0] / b0.close.iloc[-1] - 1
+        if abs(gap) < 0.005:
             continue
-        cost, mid0 = ia.ask.sum(), (ia.bid + ia.ask).sum() / 2
-        res.append(dict(d=d, fomc=d in fomc, dte=(x - d).days, long=(ib.bid.sum() - cost) / cost * 100,
-                        mid=((ib.bid + ib.ask).sum() / 2 - mid0) / mid0 * 100))
-    df = pd.DataFrame(res)
-    for nm, g in (("FOMC", df[df.fomc]), ("other", df[~df.fomc]), ("other, same DTE range", df[~df.fomc & df.dte.between(df[df.fomc].dte.min(), df[df.fomc].dte.max())])):
-        t = lambda v: v.mean() / v.std() * len(v) ** .5
-        print(f"  {nm:22s} n {len(g):4d}  mid {g.mid.mean():+6.2f}% (t {t(g.mid):+.2f})  long ask->bid {g.long.mean():+6.2f}% (t {t(g.long):+.2f}), wins {(g.long > 0).mean() * 100:.0f}%")
-    f = df[df.fomc].set_index("d").sort_index()
-    for h, a, b in (("2020-22", "2020", "2022"), ("2023+", "2023", "2026")):
-        print(f"    FOMC {h}: n {len(f[a:b])} long {f[a:b].long.mean():+.2f}%")
+        fh = b.loc[:"10:25"]; H, L = fh.high.max(), fh.low.min(); sgn = np.sign(gap)
+        brk = b.loc["10:30":"14:55"]
+        hit = brk[(brk.close > H) if sgn > 0 else (brk.close < L)]
+        if hit.empty:
+            continue
+        t0 = (pd.Timestamp(f"2000-01-01 {hit.index[0]}") + pd.Timedelta(minutes=5)).strftime("%H:%M"); S0 = hit.close.iloc[0]
+        fs = [(abs((pd.Timestamp(p.stem[9:]) - d).days - 7), p) for p in c5_files(d) if 4 <= (pd.Timestamp(p.stem[9:]) - d).days <= 10]
+        if not fs:
+            continue
+        exp = pd.Timestamp(min(fs)[1].stem[9:]); q = c5(d, exp)
+        right = "C" if sgn > 0 else "P"
+        ks = np.sort(q[(q.right == right) & (q.hm == t0)].strike.unique())
+        if len(ks) < 2:
+            continue
+        k1 = ks[np.abs(ks - S0).argmin()]; k2 = ks[np.abs(ks - S0 * (1 + sgn * 0.015)).argmin()]
+        a1, a2 = q5(q, t0, right, k1), q5(q, t0, right, k2)
+        z1, z2 = q5(q, "15:55", right, k1), q5(q, "15:55", right, k2)
+        n1 = nxt(d); y1 = T.quote(n1, right, k1, exp) if n1 is not None else None; y2 = T.quote(n1, right, k2, exp) if n1 is not None else None
+        if None in (a1, a2) or k1 == k2:
+            continue
+        r = dict(d=d, earn=d in rx, gap=gap, mv=sgn * (b.close.iloc[-1] / S0 - 1))
+        for fl, tag in ((0.5, "mid"), (0.0, "nat")):
+            deb = buy(a1, fl) - sell(a2, fl) + 2 * FEE / 100
+            if deb <= 0:
+                continue
+            r[f"day_{tag}"] = (sell(z1, fl) - buy(z2, fl) - 2 * FEE / 100) / deb - 1 if z1 and z2 else np.nan
+            r[f"nxt_{tag}"] = (sell(y1, fl) - buy(y2, fl) - 2 * FEE / 100) / deb - 1 if y1 and y2 else np.nan
+        ev.append(r)
+    ev = pd.DataFrame(ev)
+    print(f"  mega-cap reaction sessions {len(rx)}; gap days with a breakout and quotes {len(ev)} (earnings {ev.earn.sum()})")
+    for lab, x in (("earnings gap", ev[ev.earn]), ("ordinary gap", ev[~ev.earn])):
+        print(f" {lab}: QQQ entry->close in gap direction {x.mv.mean() * 100:.2f}% (t {tstat(x.mv):.2f})")
+        for c in ("day_mid", "day_nat", "nxt_mid", "nxt_nat"):
+            summary(f"{c} per $ debit", x[c], f"2020-22 {x[c][x.d < '2023'].mean() * 100:6.1f}% 2023+ {x[c][x.d >= '2023'].mean() * 100:6.1f}%")
 
 
-# ---------------- 9. TLT vs QQQ put spread in rate-driven selloffs
-def idea_tlt():
-    print("\n== 9. TLT vs QQQ put spread when TLT 20d <= -3% and QQQ 20d < 0")
-    bt2 = Backtest(dataclasses.replace(Config(), universe=("TLT",)), "2020-03-02")
-    TL = bt2.t["TLT"]; St = TL.close.reindex(SESS).ffill()
-    sig = ((St / St.shift(20) - 1 <= -0.03) & (S / S.shift(20) - 1 < 0)).fillna(False)
-    print(f"  signal days {sig.sum()} of {len(SESS)}")
-    for tk, tt, ss in (("QQQ", T, S), ("TLT", TL, St)):
-        for dfrac in (0.005, 0.01):
-            pnl, held, trades, until = pd.Series(0.0, SESS), [], 0, None
-            for d in SESS[sig.values]:
-                if until is not None and d < until:
-                    continue
-                g = tt.surface(d, "P", bt.rate[d]) if d in tt.close.index else None
-                if g is None:
-                    continue
-                g = g[(g.dte >= 20) & (g.dte <= 45) & np.isfinite(g.ask) & (g.ask > 0)]
-                if g.empty:
-                    continue
-                x = g.expiration.iloc[(g.dte - 30).abs().argmin()]; h = g[g.expiration == x]
-                lo, hi = h.iloc[(h.strike - ss[d]).abs().argmin()], h.iloc[(h.strike - ss[d] * 0.95).abs().argmin()]
-                debit = mid(lo) - mid(hi)
-                n = int(dfrac * E0[d] / (debit * 100)) if debit > 0 and lo.strike > hi.strike else 0
-                if not n:
-                    continue
-                xe = exp_sess(x); until = xe; trades += 1
-                pay = min(max(lo.strike - ss[xe], 0), lo.strike - hi.strike) * 100 * n
-                pnl[d] -= debit * 100 * n; pnl[xe] += pay
-                held.append((E0[xe] - E0[d], pay - debit * 100 * n))
-            h = pd.DataFrame(held, columns=["wheel", "hedge"])
-            losing = h[h.wheel < 0]
-            show(f"  {tk} put spread debit {dfrac:.1%}", with_overlay(pnl), LOG0,
-                 f"trades {trades}, wheel-losing holds {len(losing)}: offset {-losing.hedge.sum() / losing.wheel.sum() * 100 if len(losing) else 0:+.0f}% of the loss, net ${pnl.sum():+,.0f}")
+# ------------------------------------------------------------------ 7 blackout close
+def blk(e0):
+    head("7 buy back an open put when the earnings blackout starts, restart after it (buy-back fee $0.65)")
+    row("base (let it run)", e0)
+    WH.BLKX = BLK & ~BLK.shift(1, fill_value=False)
+    for loss, lab in ((False, "close all"), (True, "close only losing")):
+        WH.BLKX_LOSS = loss
+        e, log = run()
+        row(lab, e, f"closed {sum(l[1] == 'blk' for l in log)} assigned {sum(l[1] == 'assigned' for l in log)}")
+    WH.BLKX, WH.BLKX_LOSS = None, False
 
 
-# ---------------- 10. CAD call spread
-def bs_call(s, k, t, v, r=0.0):
-    if t <= 0 or v <= 0:
-        return max(s - k, 0)
-    d1 = (log(s / k) + (r + v * v / 2) * t) / (v * sqrt(t)); d2 = d1 - v * sqrt(t)
-    N = lambda z: 0.5 * (1 + erf(z / sqrt(2)))
-    return s * N(d1) - k * exp(-r * t) * N(d2)
+# ------------------------------------------------------------------ 8 daytime vs overnight
+def spread_at(q, hm, S0, d, exp, rate):
+    g = q[(q.hm == hm) & (q.right == "P")]
+    if g.empty:
+        return None
+    Ty = ((exp + pd.Timedelta(hours=16)) - pd.Timestamp(f"{d:%Y-%m-%d} {hm}")).total_seconds() / vol.YEAR_SECONDS
+    iv = vol.implied_vol((g.bid + g.ask) / 2, S0, g.strike, Ty, "P", rate)
+    dl = np.abs(vol.bs_delta(S0, g.strike, Ty, np.nan_to_num(iv, nan=0.3), "P", rate))
+    g = g.assign(dl=dl)[np.isfinite(iv)]
+    if g.empty:
+        return None
+    a, b = nearest(g, "dl", 0.20), nearest(g, "dl", 0.10)
+    return None if b.strike >= a.strike else (a.strike, b.strike)
 
 
-def idea_cad():
-    print("\n== 10. CAD/USD call spread hedge, account in CAD (modelled, BS at 1.1 x realized vol)")
-    fx = data.fred("DEXCAUS").reindex(SESS).ffill()                    # CAD per USD
-    cu = 1 / fx                                                          # USD per CAD (6C)
-    rv = np.log(cu).diff().rolling(21).std() * 252 ** .5
-    first = pd.Series(SESS, SESS).groupby(SESS.to_period("M")).first()
-    e_cad = E0 * fx
-    tick, comm = 0.00005 * 100000, 2.5                                   # 1 tick = $5 per contract (100,000 CAD)
-    print(f"  corr(QQQ daily, CAD/USD daily) {S.pct_change().corr(cu.pct_change()):+.2f}")
-    show("  unhedged, CAD", e_cad, LOG0)
-    for h in (0.25, 0.5, 1.0):
-        for w in (0.02,):
-            pnl, ds = pd.Series(0.0, SESS), list(first)
-            for d, nx in zip(ds, ds[1:] + [SESS[-1]]):
-                if not np.isfinite(rv[d]) or not np.isfinite(cu[d]):
-                    continue
-                t = (nx - d).days / 365; s = cu[d]; v = 1.1 * rv[d]
-                prem = bs_call(s, s, t, v) - bs_call(s, s * (1 + w), t, v)
-                n = int(h * e_cad[d] / 100000)
-                cost = (prem * 100000 + 2 * (tick + comm)) * n                 # USD
-                pay = min(max(cu[nx] - s, 0), s * w) * 100000 * n - 2 * comm * n * (cu[nx] > s)
-                pnl[nx] += (pay - cost) * fx[nx]                           # CAD
-            show(f"  6C call spread ATM/+{w:.0%}, notional {h:.2f}x", e_cad + pnl.cumsum(), LOG0, f"net CAD {pnl.sum():+,.0f}")
+def day(e0):
+    print("\n== 8 7d 0.20/0.10 put spread: daytime (10:00 -> 15:55) vs overnight (15:55 -> next 10:00), per $ max loss, fees 4 x $0.65")
+    ev = []
+    for d in SESS[:-1]:
+        fs = [(abs((pd.Timestamp(p.stem[9:]) - d).days - 7), p) for p in c5_files(d) if 5 <= (pd.Timestamp(p.stem[9:]) - d).days <= 10]
+        b, n1 = bars5(d), nxt(d)
+        if not fs or b is None or "09:55" not in b.index:
+            continue
+        exp = pd.Timestamp(min(fs)[1].stem[9:]); q = c5(d, exp)
+        r = dict(d=d)
+        for lab, h0, h1, q1, b1 in (("day", "10:00", "15:55", q, b), ("night", "15:55", "10:00", c5(n1, exp), bars5(n1))):
+            if q1 is None or b1 is None or "09:55" not in b1.index:
+                continue
+            S0 = b.loc["09:55"].close if h0 == "10:00" else b.close.iloc[-1]
+            ks = spread_at(q, h0, S0, d, exp, BT.rate[d])
+            if ks is None:
+                continue
+            o = [q5(q, h0, "P", k) for k in ks]; c = [q5(q1, h1, "P", k) for k in ks]
+            if None in o or None in c:
+                continue
+            for fl, tag in ((0.5, "mid"), (0.0, "nat")):
+                cr = sell(o[0], fl) - buy(o[1], fl)
+                pnl = cr - (buy(c[0], fl) - sell(c[1], fl)) - 4 * FEE / 100
+                r[f"{lab}_{tag}"] = pnl / (ks[0] - ks[1] - cr)
+        ev.append(r)
+    ev = pd.DataFrame(ev)
+    for c in ("day_mid", "night_mid", "day_nat", "night_nat"):
+        if c in ev:
+            x = ev[c].dropna()
+            summary(c, x, f"2020-22 {x[ev.d < '2023'].mean() * 100:6.2f}% 2023+ {x[ev.d >= '2023'].mean() * 100:6.2f}% sum/yr {x.sum() / 6.8 * 100:6.1f}%")
+    both = ev.dropna(subset=["day_mid", "night_mid"])
+    summary("day - night (paired, mid)", both.day_mid - both.night_mid)
 
 
-IDEAS = dict(skew=idea_skew, stagger=idea_stagger, early=idea_early, bwb=idea_bwb, monthly=idea_monthly, mid=idea_mid,
-             callspr=idea_callspr, fomc=idea_fomc, tlt=idea_tlt, cad=idea_cad)
+# ------------------------------------------------------------------ 9 premium floor
+def floor(e0):
+    head("9 skip a new put while (ask - bid + 2 x $0.65) / mid > x (retry next session)")
+    row("base", e0)
+    for x in (0.03, 0.05, 0.08, 0.12, 0.20):
+        sk = []
+
+        def f(surf, dl, dte, rng, costs, *a, x=x, **k):
+            r = BASEPICK(surf, dl, dte, rng, costs, *a, **k)
+            if r is not None and surf.right.iloc[0] == "P" and (r.ask - r.bid + 2 * FEE / 100) / ((r.ask + r.bid) / 2) > x:
+                sk.append(r.name); return None
+            return r
+        WH.pick = f
+        e, log = run()
+        row(f"floor {x:.0%}", e, f"skipped picks {len(sk)} puts sold {sum(l[1] == 'sold P' for l in log)}")
+    WH.pick = BASEPICK
+
+
+# ------------------------------------------------------------------ 10 bear put spread reset
+def bps_sleeve(e0, reset, otm=(0.03, 0.10), notion=0.5):
+    pnl, pos, prev, ev = {}, None, 0.0, []
+    for d in SESS:
+        cf = 0.0
+        if pos and d >= pos["es"]:
+            cf += (max(pos["k1"] - S[d], 0) - max(pos["k2"] - S[d], 0)) * 100 * pos["n"]; pos = None
+        if pos and reset and SESS.get_loc(pos["es"]) - SESS.get_loc(d) >= 3:
+            q1, q2 = T.quote(d, "P", pos["k1"], pos["exp"]), T.quote(d, "P", pos["k2"], pos["exp"])
+            if q1 and q2 and mid(q1) - mid(q2) >= reset * (pos["k1"] - pos["k2"]):
+                v = (sell(q1) - buy(q2) - 2 * FEE / 100) * 100 * pos["n"]
+                hold = (max(pos["k1"] - S[pos["es"]], 0) - max(pos["k2"] - S[pos["es"]], 0)) * 100 * pos["n"]
+                ev.append(dict(d=d, take=v, hold=hold)); cf += v; pos = None
+        if pos is None and d < SESS[-3]:
+            g = surf_at(d, "P", 30, 20, 45)
+            if g is not None:
+                a, b = nearest(g, "strike", S[d] * (1 - otm[0])), nearest(g, "strike", S[d] * (1 - otm[1]))
+                n = notion * e0[d] / (100 * S[d])
+                cf -= (buy((a.bid, a.ask)) - sell((b.bid, b.ask)) + 2 * FEE / 100) * 100 * n
+                pos = dict(k1=a.strike, k2=b.strike, exp=a.expiration, es=exp_s(a.expiration), n=n)
+        val = 0.0
+        if pos:
+            q1, q2 = T.quote(d, "P", pos["k1"], pos["exp"]), T.quote(d, "P", pos["k2"], pos["exp"])
+            val = ((mid(q1) - mid(q2)) if q1 and q2 else max(pos["k1"] - S[d], 0) - max(pos["k2"] - S[d], 0)) * 100 * pos["n"]
+        pnl[d] = val - prev + cf; prev = val
+    return pd.Series(pnl), pd.DataFrame(ev)
+
+
+def bps(e0):
+    head("10 bear put spread hedge (0.5x notional, 30d, 3% / 10% OTM): hold to expiry vs reset near max value")
+    row("base", e0)
+    p0, _ = bps_sleeve(e0, None)
+    row("+ spread, hold to expiry", overlay(e0, p0), f"sleeve P&L ${p0.sum() / 1e3:.0f}k")
+    for x in (0.6, 0.7, 0.8, 0.9):
+        p, ev = bps_sleeve(e0, x)
+        extra = f"sleeve P&L ${p.sum() / 1e3:.0f}k resets {len(ev)}"
+        if len(ev):
+            extra += f" take ${ev["take"].sum() / 1e3:.0f}k vs that spread held ${ev["hold"].sum() / 1e3:.0f}k ({', '.join(f'{d:%Y-%m}' for d in ev.d[:8])})"
+        row(f"+ spread, reset at {x:.0%} of width", overlay(e0, p), extra)
+
+
+def main():
+    global BT, T, S, SESS, BLK, CALLS, BASEPICK
+    what = sys.argv[1:] or ["weekend", "gamma", "defend", "backsp", "trail", "egap", "blk", "day", "floor", "bps"]
+    BT = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
+    T = BT.t["QQQ"]; S = T.close
+    SESS = pd.DatetimeIndex([d for d in BT.sessions if d in S.index])
+    BASEPICK = WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
+    BLK = WH.earnings_block(SESS)
+    CALLS = WH.rules(BT, "QQQ")["down+intra"]
+    e0, log = run()
+    for w in what:
+        globals()[w](*((e0, log) if w in ("weekend", "defend", "trail") else (e0,)))
+
 
 if __name__ == "__main__":
-    print("frontier: " + "  ".join(f"{L} {s['cagr'] * 100:.2f}/{s['sharpe']:.2f}/{s['max_dd'] * 100:.2f}" for L, s in B.GRID.items()))
-    show("base", E0, LOG0)
-    for k in sys.argv[1:] or IDEAS:
-        IDEAS[k]()
+    main()
