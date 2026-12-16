@@ -5143,3 +5143,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
   - Borrow (today's IBKR file, 28 recent events): median fee 1.4%/yr, 7% with no shares, 4% above 50%. At 1.4%: 2021+ +43%; at 20%: +19%; at 50%: -12%.
   - 2x (fee on both units): 2017-20 +6.5% DD -67%; 2021+ +80.4% Sharpe 1.23 DD -65%; 2024 -35%.
   - No untouched period: Polygon daily bars start 2016 (403 before). Post-hoc pick, weak 2017-20, 2022/2025 carry it; borrow history unknown. Lead only, paper-track; not 100%.
+
+## 2026-12-16 Dilution phrase shorts, batch 3 (buyback_8k -1): refuted as a 100% path, mild family support
+- Pre-registered short only: "registered direct offering", "warrant inducement", "equity purchase agreement", "convertible promissory note", "underwritten public offering", "pricing of public offering"; 4 of 6 returned.
+- Batch IS-best: registered direct small/5: IS Sharpe 0.99, OOS 2021+ +3% Sharpe 0.32.
+- Other registered direct cells OOS +13..+24% Sharpe 0.56-0.85, before borrow: dilution shorts lean positive 2021+ but far weaker than the ATM lead; ATM's 45% looks partly luck.
