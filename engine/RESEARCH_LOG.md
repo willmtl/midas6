@@ -4959,7 +4959,7 @@ Edge = CAGR minus the plain wheel at the constant leverage with the same max DD.
 | 5 | debit put spread when the short put hits 0.50 delta | long at strike, short 3% lower x0.5 (15 times) | 30.95 / 1.79 / -10.18 | 1.88 | 1.72 | -1.73 | refuted; hedge P&L -$22k, 2022 alone -$11.6k (whipsaws) |
 | 6 | mega-cap straddle 5 sessions before earnings, exit before report | k=5, executable fills | -4.04%/trade (t -2.17) | IS -5.38% | OOS -2.20% | | refuted; mid-to-mid +2-3%, bid/ask eats it; TSLA -11.4% |
 | 7 | hedge reporter with own put spread vs QQQ put spread, same debit | QQQ spread | -9.5% on debit vs reporter -21% (t -3.46) | | | | QQQ spread offsets 9% of report-day losses vs 1%; insurance only, reporter spread refuted |
-| 8 | overnight QQQ condor (0.20 short / 0.05 wings, 5-min NBBO) vs intraday | overnight 15:55→09:35 | -0.76% of risk/trade (t -5.9, n 498) | | | | refuted; mid +0.25% (t 2.2) < spread 1.0%; intraday 09:45→15:55 -1.25% (mid -0.19%); 15:50 open costs 2x 15:55; cached sample only, 2023+ n≈80, 7d expiries |
+| 8 | overnight QQQ condor (0.20 short / 0.05 wings, 5-min NBBO) vs intraday | overnight 15:55→09:35 | -0.76% of risk/trade (t -5.9, n 498) | | | | refuted; mid +0.25% (t 2.2) < spread 1.0%; intraday 09:45→15:55 -1.25% (mid -0.19%); 15:50 open costs 2x 15:55; cached sample only, 2023+ n≈80, expiry ~8d after entry; live fetch ~112 s/session, full 2023+ ~31 h |
 | 9 | partial assignment, separate lots | not run | | | | | covered by the 2026-12-14 ladder test: lots lock onto the same expiry and a single strike is assigned all or none |
 | 10 | no new call in the last 3 / first 3 sessions of the month | defer | 29.97 / 1.76 / -14.51 | 1.78 | 1.77 | -12.46 | refuted; calls only in that window 29.27 / 1.48 / -20.20 |
 
