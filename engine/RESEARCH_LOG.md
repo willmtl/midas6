@@ -6546,3 +6546,16 @@ Script: `engine/experiments/wheel_held_spread_worst.py`. It lists the two worst 
 - Seed 8, -2.21%: entry 2026-07-22 at 705.35, short 670 / long 655, credit 0.49, expiry 2026-07-29 at 661.73. Wheel DD -5.22%; QQQ -1.73% over 5 days.
 
 Verdict: the wheel-drawdown gate's behaviour is now explained. It blocked the 2024-07-31 spread (wheel already -7%), which is why it fixed seed 5. It could not block 2020-09-01, sold at a new wheel peak. Three of the four worst entries followed a QQQ rise over 5 days, the largest +4.92%. Four trades are far too few to build a gate on that, so no run-up gate is proposed. The two largest losses are QQQ falls of 7.7% and 9.8% to expiry through short strikes 4.3% and 6.6% out of the money; the two smaller ones are falls of 4.9% and 6.2% through strikes 3.2% and 5.0% out. Credits of 0.42 to 0.59 cannot cover such moves.
+
+## 2026-12-16: held-shares bull put sized by realized vol
+
+Script: `engine/experiments/wheel_held_spread_volsize.py`. The bull put 0.10/0.02 (fee 0.65, slip 0.25) is sized at entry by QQQ's 20-day realized vol relative to its expanding median (no look-ahead), clipped to k 0.5-4. "Low vol big": k = 2 x median / RV. "High vol big": k = 2 x RV / median. Runs on all held days and bad masks seeds 5, 6, 8. Plain wheel: 31.29 / 1.83 / -9.56. Fixed k 2 reference: all 36.61 / 1.93 / -8.89 (edge +7.55); seeds 5/6/8 34.58 / 1.83 / -16.38, 36.38 / 1.88 / -14.79 and 35.41 / 1.81 / -14.76 (from wheel_held_spread_subsample).
+
+| mask | low vol big | high vol big |
+|---|---|---|
+| all held | 36.47 / 1.90 / -10.83, edge +2.29 (IS +11.16, OOS +0.70) | 37.16 / 1.95 / -8.43, edge +9.52 (IS +10.19, OOS +8.14) |
+| seed 5 | 34.55 / 1.79 / -15.91, edge -12.00 | 34.92 / 1.85 / -17.08, edge -14.65 |
+| seed 6 | 36.70 / 1.84 / -16.99, edge -12.64 | 36.73 / 1.91 / -13.25, edge -2.61 |
+| seed 8 | 35.49 / 1.76 / -16.90, edge -13.63 | 35.81 / 1.85 / -13.34, edge -3.74 |
+
+Verdict: "low vol big" is worse everywhere: the worst spreads (2020-09-01, 2024-07-31) were sold in calm markets. "High vol big" is a small, consistent improvement over fixed k 2. Sharpe is up 0.02 to 0.04 on all four masks, and CAGR up 0.3 to 0.6. Drawdown improves on all held days and seeds 6 and 8 (-13.3 vs -14.8), but is worse on seed 5 (-17.08 vs -16.38). This is a lead for the candidate's sizing, not a fix for the tail: seed 5 still shows a -17% path. Not adopted; the candidate itself still needs the user's confirmation.
