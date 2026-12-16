@@ -5095,3 +5095,10 @@ mega caps), spike = articles >= 3x trailing 60d mean and >= 50, tone vs own 60d 
 (SPY 11.3%, Sharpe 0.72): all long 21d +9%/0.50 -> -1%/0.02; positive-tone long 63d +5% -> +5%/0.38; negative-tone
 short 63d -16% -> -18%; negative-tone long (contrarian) 63d +8%/0.43 -> +14%/0.84, DD -17% (SPY-like beta, survivor-biased
 universe). No cell near 100%.
+
+### Promotion news: GlobeNewswire release bursts, PennyStocks.com first mention (2026-12-16) — refuted
+`news_pr_burst [gnw|penny] [side] [cut]` (Polygon news, activist_13d book). GNW burst (4+ releases in 30d after a quiet 60d):
+long and short both lose or ~0 in both halves. PennyStocks first mention after 90d, short small 21d: 2021-09..2023 +105%,
+Sharpe 1.97, but 2024+ +1% (feed nearly stops: 320 articles in 2024, none after). Re-split inside the feed's life
+(rank 2021-09..2022, check 2023): IS +130..147% is the 2022 penny crash; 2023 +12..17%, Sharpe 0.62-0.97 vs SPY 16.2%/1.05,
+before borrow fees (penny-stock borrow often 50%+/yr). Not a 100% edge.
