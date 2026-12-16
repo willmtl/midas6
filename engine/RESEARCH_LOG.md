@@ -6167,3 +6167,14 @@ The two on public data, with the top 500 by dollar volume for breadth (share abo
 - Bear puts (QQQ < 50d, VIX > 20, breadth >= 28%): next 10d QQQ -0.39% vs +0.76%, t -1.1; 2022+ t -0.6. Right sign, not significant.
 Verdict: refuted on the underlying; with ~700M patterns searched, the claimed stats are a multiple-testing artefact until
 shown otherwise. Options would only lever the same direction.
+
+## 2026-12-16 Real S&P deviation from exponential trend (trend_deviation.py)
+
+Advisor Perspectives "Regression to Trend" chart (Nov 2026: real S&P +200% above trend, vs 1929 +77%, 2000 +101%).
+Goyal-Welch monthly 1871-2024 (file ends 2024-12: +170% then, full-sample and real-time fit agree).
+- Predicts long-horizon real returns: slope t next 1/5/10 years (overlapping, real-time trend) -7.5 / -15.1 / -24.6 all
+  periods; overlap inflates t by about sqrt(h), so the 10-year t is about -2.2 after adjustment. Same sign every period.
+- As a timer it loses: in stocks only below the expanding median 6.4% CAGR / excess Sharpe 0.29 vs buy-and-hold
+  10.3% / 0.45; 1990+ 3.0% / 0.11 vs 11.0% / 0.61 (out of the market almost all of 1995-2026). Below +50%: 7.7% / 0.34.
+  Below +100%: 10.0% / 0.45 (tie; 1990+ Sharpe 0.65 vs 0.61 but DD -50 either way).
+Verdict: a valuation statement (low 10-year expected returns, like CAPE), not a timing signal; nothing for the wheel.
