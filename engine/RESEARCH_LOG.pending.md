@@ -176,3 +176,6 @@ Frozen rule from hivol_strangle (39 names): 7 DTE 0.20-delta put, Friday close, 
 
 ### Update: 35 new names (NEW=150 CACHED_ONLY=1, 2,016 new trades)
 Per trade on spot [IS | OOS 2024+]: new RULE 0.17% t 1.15 | 0.18% t 1.07; new not-rule -0.11% | -0.02%; new all -0.01% | 0.04%. Rule spread vs not-rule ~0.2%/trade, t ~1, about 1/6 of the 1.20% the 39 fit names showed OOS. IV 1.0-1.2 IS 1.05% t 4.6 but OOS 0.58% t 0.87 (n 28). Book N 10 skip earn: 1.4% CAGR / Sharpe 0.46 / DD -5.8% (1.6 names/week); N 5 2.4% / 0.46 / -10.2%; QQQ 17.0% / 0.80; PUT index 8.8% / 0.76. Worst trades FUTU/BILI -17%, 1st pct -12.9%. Semis lose (-18% sum). Verdict: refuted as standalone; the 2.42 Sharpe was fit on the first 39 names. Fetch continues; no reason to wait for all 150.
+
+### Update: 41 new names (2,373 new trades)
+New RULE [IS | OOS 2024+]: 0.17% t 1.28 | 0.01% t 0.07 (no earn -0.04%); not-rule -0.07% | 0.02%: OOS the rule spread is gone. Book N 10 skip earn 0.8% / 0.22 / -7.8%, OOS -0.5% / -0.09; 2026 -5.1% (MSTR -20% on 2026-11-13). IV 1.0-1.2 OOS 0.80% t 1.61 n 38, IS 1.13% t 6.2: thin; book OOS 0.1% / 0.14. Refuted, stronger than at 35 names.
