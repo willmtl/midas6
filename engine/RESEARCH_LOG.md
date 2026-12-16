@@ -5022,3 +5022,4 @@ OTM sweep (OTM=1): monthly 30d put x0.5, hold vs sell 50% at 3x (all CAGR / Shar
 Sharpe rises smoothly as the strike moves toward ATM, in both halves; the take beats hold at every OTM up to 7%.
 Best Sharpe: ATM 2.00 (OOS 1.98). Best edge / DD: 2% OTM 30.50 / 1.94 / -7.69, edge +4.93. Cost stays ~0.8-1 CAGR
 everywhere. 14-17 takes per variant, mostly 2020/2022. Lead: 0-2% OTM, sell half at 3x; walk-forward still untested.
+Lead picked (user): 2% OTM, sell half at 3x — 30.50 / 1.94 / -7.69, edge +4.93.
