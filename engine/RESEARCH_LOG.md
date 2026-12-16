@@ -1892,6 +1892,23 @@ Extra conditions on the final wheel's +roll (QQQ below the sale level, put ask <
 
 Verdict: refuted, keep the plain rule. Every gate that skips rolls costs Sharpe and roughly doubles max DD: the roll's value is in the early, cheap buy-backs on any dip, and filtering them out sends more puts to assignment. ">= 2 days left" is identical to the baseline (no roll ever fires with < 2 days left: the expiry day is excluded and the profit test rarely holds the day before). ">= 3 days left" wins 2023+ (32.1 vs 28.5) but loses 2020-22 by 5.3 and Sharpe 1.75 vs 1.83: a half-split flip, not adopted. Take-profit without the QQQ-down condition churns premium away (21-24% CAGR). Together with the 2026-12-13 tests (threshold, loss cap, same expiry, further out, delta) the +roll is at its optimum.
 
+## Shorter calls and cancelling recovered calls (2026-12-16, `experiments/wheel_call_dte.py`, `wheel(cdte=)`)
+
+Two ideas on the final wheel's 0.50-delta calls (down+intra signal, puts unchanged at 0.20 / 7 days). (1) Calls 3-5 calendar days instead of 7 (`cdte`): on the 21 logged calls the intrinsic owed at expiry averaged $7.02/share vs $4.42 three sessions after entry. (2) Cancel a queued call when QQQ (adjusted close) is back above its EMA50 at the fill close, or when the whole signal has cleared there (15 of 21 logged calls; they lost $1.83/share after premium). $208,623, 2020-03 to 2026-12.
+
+| calls | DTE | CAGR | Sharpe | max DD | 2020-22 | 2023+ | calls | called away |
+|---|---|---|---|---|---|---|---|---|
+| signal (final wheel) | 7 | 31.28 | 1.83 | -9.56 | 35.20 | 28.47 | 21 | 16 |
+| signal | 3 | 27.46 | 1.64 | -12.98 | 27.81 | 27.18 | 24 | 16 |
+| signal | 4 | 28.77 | 1.71 | -13.08 | 30.65 | 27.40 | 22 | 17 |
+| signal | 5 | 28.43 | 1.67 | -14.69 | 30.67 | 26.67 | 24 | 17 |
+| cancel if above EMA50 at fill | 7 | 26.41 | 1.49 | -16.37 | 26.93 | 26.01 | 21 | 14 |
+| cancel if above EMA50 at fill | 3 / 4 / 5 | 24.16 / 25.24 / 24.94 | 1.41 / 1.45 / 1.42 | -16.9 / -16.8 / -19.8 | | | | 14-15 |
+| cancel if signal cleared at fill | 7 | 24.90 | 1.29 | -19.94 | 20.28 | 28.32 | 16 | 8 |
+| cancel if signal cleared at fill | 3 / 4 / 5 | 26.77 / 23.77 / 23.97 | 1.39 / 1.33 / 1.35 | -20.9 / -18.9 / -13.0 | | | | 9-10 |
+
+Verdict: refuted, both. Shorter calls collect less premium and are re-sold more often (more spread); calls get called away just as often, so CAGR drops 2.5-3.8 points and DD rises 3.4-5 points. Cancelling recovered calls keeps the shares longer, and the drops that follow (2020-22: CAGR 35 -> 20-27) cost more than the call losses saved: per-call losses on the logged trades ignore that the call is what sheds the shares before the next leg down. The 7-day call on the signal day stays. Also not run: a 30-day IWM iron butterfly (IWM hedged VRP already "best of 13, not an edge", line ~3083; iron butterflies on QQQ lost to their wings, line ~1719).
+
 ## Idle cash in QQQ, ITM call rolls, stop-loss (2026-12-13, `experiments/wheel_ideas5.py`, `wheel(stop=)`)
 
 Final wheel, $208,623, 2020-03 to 2026-12. Mean idle cash (not securing a put) is 17.6% of equity. The idle-cash fill is an overlay: the idle fraction is held in QQQ instead of T-bills, re-set daily at the close, with no trading cost and no dividends.
