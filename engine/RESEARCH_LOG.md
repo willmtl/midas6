@@ -4536,3 +4536,26 @@ cost-free reference. Return per trade on risk (width - credit). IS <= 2023 | OOS
 - Stops (sl2x) and take-profits remove most of the edge, and so do 10:00 / 12:00 entries.
 **LEAD, the strongest of the Reddit round: last-hour 0DTE 0.20-delta iron condor, held to the close.** Not adopted.
 Next: test on SPX/XSP quotes with real commissions and as a sleeve next to the wheel (daily returns, matched DD).
+
+## 2026-12-16 - Flagship by company size: big companies in the same sectors, weak
+
+Question (user): we buy micro/small caps with good P/B in the top-acceleration sectors; how do the big companies in
+those sectors do under the same rules? Runs: `FLAGSHIP_TRACE=1 KW='{"small_min": 2e9, "small_max": 1e10}'` and
+`KW='{"small_min": 1e10, "small_max": 1e14}'` (only the size band changes). Sectors with nobody in the band fall back to
+the whole sleeve, so "in band" = monthly book rebuilt from the trace's in-band picks only (weight-renormalized x exposure;
+the rebuild of all picks reproduces the given perf).
+
+| book | annual | Sharpe | max DD |
+|---|---|---|---|
+| flagship as deployed | 73.5% | **1.92** | -18.6% |
+| flagship's own picks $100M-2B | 79.2% | 1.54 | -33.3% |
+| flagship's own picks > $2B (310 of 625 picks = fallback sleeves) | 29.1% | 0.99 | -28.6% |
+| flagship's own picks $2-10B | 13.4% | 0.56 | -50.8% |
+| flagship's own picks > $10B | 16.8% | 0.73 | -22.3% |
+| rules forced to $2-10B (given / in band) | 45.5 / 35.5% | 1.24 / 1.01 | -21.7 / -31.8% |
+| rules forced to > $10B (given / in band) | 33.9 / 23.9% | 1.21 / 0.99 | -28.7 / -28.9% |
+| SPY same period | ~14.0% | | |
+
+The edge is small-cap stock selection; large caps barely beat SPY. Half the flagship is already large-cap fallback and
+that half lifts Sharpe 1.54 -> 1.92 (diversifier), so keep it. Mid-cap fallback picks are weakest but that is a
+post-hoc slice; no change.
