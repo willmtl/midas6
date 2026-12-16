@@ -1,0 +1,233 @@
+"""Five QQQ-chain checks on the final wheel (0.20-delta 7-day puts, 0.50-delta calls on down+intra, +roll, exp_same,
+mega-cap earnings skip, $208,627, sell at the bid / buy at the ask). IS <= 2023, OOS 2024+.
+  cap    live put notional cap: fixed $210,000 vs reviewed each quarter against equity (wheel(ncap=))
+  hit    strike from the empirical 5-session move quantile (past 3 years; raw or scaled by 20d RV) instead of 0.20 delta
+  swap   put entry replaced by a bull put spread + ATM/+4% call spread, same expiry, held to expiry (no assignment)
+  hedge  monthly 5% OTM 30d put overlay x0.5 (wheel_tail_hedge.py) with half (or all) sold once its bid reaches k x cost; GRID=1 for neighbouring k / frac / OTM
+  d50    debit put spread (long at the short put's strike, short w lower) bought when the open short put reaches 0.50
+         delta, closed when it falls under 0.30 or the put leaves; fills at the next close, overlay P&L
+  tom    no new call in the last 3 / first 3 sessions of each month
+Edge = CAGR minus the plain wheel's CAGR at the constant leverage giving the same max DD (0.5..1.5 grid).
+Run: python engine/experiments/wheel_ten.py [cap hit swap hedge d50 tom]"""
+import dataclasses
+import os
+import sys
+import numpy as np
+import pandas as pd
+from engine import data
+from engine.backtest import Backtest, pick
+from engine.config import Config
+from engine.experiments.wheel import wheel, rules, stats, earnings_block
+
+CAP = 208_627
+bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+sess = pd.DatetimeIndex(bt.sessions)
+t, S = bt.t['QQQ'], bt.t['QQQ'].close
+IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+blk = pd.Series(earnings_block(bt.sessions), sess)
+calls = rules(bt, 'QQQ')['down+intra']
+base = dict(calls=calls, roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk)
+run = lambda **k: (lambda r: (r[0].reindex(sess).ffill().fillna(CAP), r[1]))(wheel(bt, 'QQQ', **(base | k)))
+e0, log0 = run()
+LEV = {L: stats(run(lev=L)[0]) for L in np.arange(0.5, 1.51, 0.1).round(1)}
+f = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
+
+
+def edge(s):
+    dd, cg = np.array([v['max_dd'] for v in LEV.values()]), np.array([v['cagr'] for v in LEV.values()])
+    o = np.argsort(-dd)                                     # interp needs increasing x: -max_dd
+    return (s['cagr'] - np.interp(-s['max_dd'], -dd[o], cg[o])) * 100
+
+
+def show(name, e):
+    s = stats(e)
+    print(f"  {name:38s} {f(s)} | {f(stats(e[IS]))} | {f(stats(e[OOS]))} | edge {edge(s):+6.2f} | end ${e.iloc[-1]:,.0f}")
+
+
+def head(title):
+    print(f"\n## {title}\n  [all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd")
+    show('final wheel', e0)
+
+
+def puts_of(log):
+    """(sale day, strike, expiration session, finished ITM) per put sold, held to expiry whatever the wheel did."""
+    out = []
+    for l in log:
+        if l[1] == 'sold P':
+            k = np.searchsorted(sess, l[4], side='right') - 1
+            out.append((l[0], l[2], sess[k], S[sess[k]] < l[2]))
+    return pd.DataFrame(out, columns=['d', 'k', 'x', 'itm'])
+
+
+def cap_test():
+    head('1. live put notional cap')
+    for name, nc in (('fixed $210,000', 210_000), ('quarterly = equity', 'q'), ('fixed $420,000', 420_000)):
+        show(name, run(ncap=nc)[0])
+
+
+def hit_test():
+    head('2. strike from the empirical move quantile')
+    b = data.bars('QQQ', start='2016-01-01').adj_close
+    r5 = np.log(b.shift(-5) / b)                            # forward 5-session move (7 calendar days)
+    rv = np.log(b).diff().rolling(20).std() * np.sqrt(5)
+    z = r5 / rv
+    for scaled in (False, True):
+        for p in (0.15, 0.20, 0.25):
+            q = pd.Series(np.nan, sess)
+            for d in sess:
+                past = (z if scaled else r5)[:d].iloc[:-5].iloc[-756:]    # moves fully realised by d
+                q[d] = past.quantile(p) * (rv[d] if scaled else 1)
+            pdx = pd.Series(np.nan, sess)
+            for d in sess:
+                g = t.surface(d, 'P', bt.rate.get(d, 0))
+                if g is None or g.empty or np.isnan(q[d]):
+                    continue
+                g = g[g.dte == g.dte.unique()[np.argmin(np.abs(g.dte.unique() - 7))]]
+                pdx[d] = abs(g.iloc[(g.strike - S[d] * np.exp(q[d])).abs().argmin()].delta)
+            e, log = run(pd_=pdx.ffill().fillna(0.20).clip(0.05, 0.60))
+            h = puts_of(log)
+            show(f"{'RV-scaled' if scaled else 'raw'} p {p:.2f} (delta {pdx.median():.2f})", e)
+            print(f"      ITM {h.itm.mean():.1%} of {len(h)}; by year " + ' '.join(f"{y}:{v:.0%}" for y, v in h.groupby(h.d.dt.year).itm.mean().items()))
+    h = puts_of(log0)
+    print(f"  final wheel ITM {h.itm.mean():.1%} of {len(h)}; by year " + ' '.join(f"{y}:{v:.0%}" for y, v in h.groupby(h.d.dt.year).itm.mean().items()))
+
+
+def swap_test():
+    head('3. bull put spread + call spread instead of the put (no assignment)')
+
+    def sim(wing, cs):
+        cash, pos, eq = CAP, None, {}
+        for i, d in enumerate(sess):
+            cash += cash * bt.rate.get(d, 0) / 252
+            val = lambda p: p['n'] * 100 * (-max(p['kp'] - S[d], 0) + (max(p['kl'] - S[d], 0) if p['kl'] else 0)
+                                           + (max(S[d] - p['c1'], 0) - max(S[d] - p['c2'], 0) if p['c1'] else 0))
+            if pos and d >= pos['x']:
+                cash += val(pos); pos = None
+            if pos is None and not blk.get(d, False) and i + 1 < len(sess):
+                ps = t.surface(d, 'P', bt.rate.get(d, 0))
+                row = pick(ps, 0.20, 7, (0.10, 0.30), bt.cfg.costs)
+                if row is not None:
+                    n = int(cash // (row.strike * 100))
+                    g = ps[ps.expiration == row.expiration]
+                    lo = g.iloc[(g.strike - row.strike * (1 - wing)).abs().argmin()] if wing else None
+                    cg = t.surface(d, 'C', bt.rate.get(d, 0))
+                    cg = cg[cg.expiration == row.expiration] if cg is not None and cs else []
+                    c1 = cg.iloc[(cg.strike - S[d]).abs().argmin()] if len(cg) else None
+                    c2 = cg.iloc[(cg.strike - S[d] * (1 + cs)).abs().argmin()] if len(cg) else None
+                    cash += n * 100 * (row.bid - (lo.ask if wing else 0) - (c1.ask - c2.bid if c1 is not None else 0))
+                    k = np.searchsorted(sess, row.expiration, side='right') - 1
+                    pos = dict(n=n, kp=row.strike, kl=lo.strike if wing else 0, c1=c1.strike if c1 is not None else 0,
+                               c2=c2.strike if c1 is not None else 0, x=sess[min(max(k, i + 1), len(sess) - 1)])
+            eq[d] = cash + (val(pos) if pos else 0)
+        return pd.Series(eq)
+
+    for wing, cs in ((0.05, 0.04), (0.10, 0.04), (0.10, 0.0), (0, 0.04), (0, 0.0)):
+        show(f"put spread {wing:.0%} wide + call spread 0/{cs:.0%}" if wing else f"naked put, cash settled + call spread 0/{cs:.0%}", sim(wing, cs))
+
+
+def hedge_test():
+    head('4. partial profit on the monthly crash put')
+    first = set(pd.Series(sess, sess).groupby(sess.to_period('M')).first())
+
+    def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5):
+        pnl, pos, prev, sold = pd.Series(0.0, sess), None, 0.0, 0
+        for d in sess:
+            s = t.surface(d, 'P', bt.rate.get(d, 0))
+            mark = 0.0
+            if pos is not None:
+                if d >= pos['exp']:
+                    pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; pos = None; prev = 0.0
+                else:
+                    m = s[(s.strike == pos['k']) & (s.expiration == pos['exp'])] if s is not None else []
+                    bid = m.iloc[0].bid if len(m) else None
+                    mark = bid * 100 * pos['n'] if bid is not None else prev
+                    if d in first:
+                        pnl[d] += mark - prev; pos = None; prev = mark = 0.0
+                    elif k and bid is not None and not pos['took'] and bid >= k * pos['cost']:   # take frac at the bid
+                        cut = max(1, round(frac * pos['n'])); pos['n'] -= cut; pos['took'] = True; sold += 1
+                        pnl[d] += mark - prev; prev = mark = bid * 100 * pos['n']
+                        if not pos['n']:
+                            pos = None
+            if d in first and pos is None and s is not None:
+                c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
+                c = c.iloc[(c.strike - (1 - otm) * S[d]).abs().argmin()]
+                n = max(1, round(ratio * e0[d] / (100 * S[d])))
+                pos = dict(k=c.strike, exp=c.expiration, n=n, cost=c.ask, took=False); pnl[d] -= c.ask * 100 * n
+                mark = c.bid * 100 * n
+            if pos is not None:
+                pnl[d] += mark - prev; prev = mark
+        return pnl.cumsum(), sold
+
+    grid = ((None, 0, 0.05), (2, 0.5, 0.05), (3, 0.5, 0.05), (2, 1.0, 0.05))
+    if os.environ.get('GRID'):   # robustness of the 3x lead: neighbouring k / frac / OTM
+        grid = ((1.5, 0.5, 0.05), (2.5, 0.5, 0.05), (4, 0.5, 0.05), (5, 0.5, 0.05), (3, 0.33, 0.05), (3, 0.67, 0.05),
+                (None, 0, 0.03), (3, 0.5, 0.03), (None, 0, 0.10), (3, 0.5, 0.10))
+    for k, frac, otm in grid:
+        h, sold = overlay(otm=otm, k=k, frac=frac)
+        show(f'{otm:.0%} OTM 30d x0.5' + (f", sell {frac:.0%} at {k}x ({sold} times)" if k else ''), e0 + h)
+
+
+def d50_test():
+    head('5. debit put spread once the short put reaches 0.50 delta')
+    opens, i = [], 0
+    for j, l in enumerate(log0):
+        if l[1] == 'sold P':
+            k = np.searchsorted(sess, l[4], side='right') - 1
+            end = next((m[0] for m in log0[j + 1:] if m[1] in ('rolled', 'assigned')), sess[k])
+            opens.append(dict(f=l[0], k=l[2], exp=l[4], end=min(pd.Timestamp(end), sess[k]), n=int(e0[l[0]] // (l[2] * 100))))
+
+    def q(d, k, exp):
+        g = t.surface(d, 'P', bt.rate.get(d, 0))
+        m = g[(g.strike == k) & (g.expiration == exp)] if g is not None else []
+        return m.iloc[0] if len(m) else None
+
+    def overlay(w, ratio):
+        pnl, n_on = pd.Series(0.0, sess), 0
+        for o in opens:
+            days = sess[(sess >= o['f']) & (sess <= o['end'])]
+            h = None
+            for a, d in enumerate(days):
+                if h and d == days[-1] and d >= o['end'] and pd.Timestamp(o['exp']) <= d + pd.Timedelta(days=3):  # expiry: intrinsic
+                    pnl[d] += h['n'] * 100 * (max(h['kl'] - S[d], 0) - max(h['ks'] - S[d], 0)); h = None; continue
+                sp = q(d, o['k'], o['exp'])
+                nxt = sess[sess > d][:1]
+                if sp is None or not len(nxt):
+                    continue
+                if h is None and abs(sp.delta) >= 0.5 and d < days[-1]:
+                    g = t.surface(nxt[0], 'P', bt.rate.get(nxt[0], 0)); g = g[g.expiration == o['exp']] if g is not None else []
+                    lo = g[g.strike == o['k']]
+                    if len(lo):
+                        sh = g.iloc[(g.strike - o['k'] * (1 - w)).abs().argmin()]
+                        h = dict(kl=o['k'], ks=sh.strike, n=max(1, round(ratio * o['n'])))
+                        pnl[nxt[0]] -= h['n'] * 100 * (lo.iloc[0].ask - sh.bid); n_on += 1
+                elif h and (abs(sp.delta) < 0.30 or d == days[-1]):     # recovered or the wheel left the put: close
+                    a1, a2 = q(nxt[0], h['kl'], o['exp']), q(nxt[0], h['ks'], o['exp'])
+                    if a1 is not None and a2 is not None:
+                        pnl[nxt[0]] += h['n'] * 100 * (a1.bid - a2.ask)
+                    else:
+                        pnl[nxt[0]] += h['n'] * 100 * (max(h['kl'] - S[nxt[0]], 0) - max(h['ks'] - S[nxt[0]], 0))
+                    h = None
+        return pnl.cumsum(), n_on
+
+    for w in (0.03, 0.05):
+        for ratio in (0.5, 1.0):
+            h, n_on = overlay(w, ratio)
+            show(f"long at strike, short {w:.0%} lower x{ratio} ({n_on})", e0 + h)
+            print(f"      hedge P&L ${h.iloc[-1]:,.0f}, 2020-03..04 ${h['2020-04-30'] - h[:'2020-03-02'].iloc[-1]:,.0f}, 2022 ${h['2022-12-30'] - h['2021-12-31']:,.0f}")
+
+
+def tom_test():
+    head('10. no new call around month end')
+    m = pd.Series(sess, sess).groupby(sess.to_period('M'))
+    pos, rpos = m.cumcount(), m.cumcount(ascending=False)
+    win = (pos < 3) | (rpos < 3)
+    sold_c = [l[0] for l in log0 if l[1] == 'sold C']
+    print(f"  calls sold {len(sold_c)}, in window {sum(win.get(pd.Timestamp(d), False) for d in sold_c)}")
+    show('calls deferred last 3 / first 3', run(calls=calls & ~win.reindex(calls.index, fill_value=False))[0])
+    show('calls only in that window', run(calls=calls & win.reindex(calls.index, fill_value=False))[0])
+
+
+if __name__ == '__main__':
+    tests = dict(cap=cap_test, hit=hit_test, swap=swap_test, hedge=hedge_test, d50=d50_test, tom=tom_test)
+    for name in sys.argv[1:] or tests:
+        tests[name]()

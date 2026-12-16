@@ -4945,3 +4945,43 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 Ten ideas on the final QQQ wheel (`wheel_ten.py`, `wheel_earn_hedge.py`, `qqq_overnight_condor.py`)
+Baseline final wheel 31.28 / 1.83 / -9.56 (CAGR / Sharpe / max DD; IS ≤2023 33.20 / 1.91, OOS 2024+ 29.59 / 1.76).
+Edge = CAGR minus the plain wheel at the constant leverage with the same max DD. 2026 chain data ends 2026-12-12.
+
+| # | idea | best variant | all | IS Sharpe | OOS Sharpe | edge | verdict |
+|---|------|--------------|-----|-----------|------------|------|---------|
+| 1 | live put notional cap (`ncap`) | quarterly = equity | 30.88 / 1.82 / -9.79 | 1.89 | 1.76 | -0.93 | fixed $210k 18.68 / 1.67 (edge -9.52), $420k 25.48 (edge -4.31): a fixed cap just shrinks the book; review quarterly |
+| 2 | strike from the empirical 5d move quantile | RV-scaled p 0.15 (delta 0.21) | 28.35 / 1.68 / -9.84 | 1.71 | 1.68 | -3.57 | refuted; raw p 0.15-0.25 edge -19..-24. Final wheel ITM 17.1% of 158 (2022 26%, 2025 33%) |
+| 3 | bull put spread + ATM/+4% call spread, no assignment | naked put cash settled + call spread 0/4% | 14.15 / 0.95 / -17.32 | 0.77 | 1.27 | -32.78 | refuted; every variant 9-14% CAGR. Assignment + covered calls is where the wheel earns |
+| 4 | partial profit on the monthly 5% OTM 30d x0.5 crash put | sell 50% at 3x (17 times) | 30.24 / 1.90 / -8.33 | 1.95 | 1.89 | +2.89 | **lead**, see grid below |
+| 5 | debit put spread when the short put hits 0.50 delta | long at strike, short 3% lower x0.5 (15 times) | 30.95 / 1.79 / -10.18 | 1.88 | 1.72 | -1.73 | refuted; hedge P&L -$22k, 2022 alone -$11.6k (whipsaws) |
+| 6 | mega-cap straddle 5 sessions before earnings, exit before report | k=5, executable fills | -4.04%/trade (t -2.17) | IS -5.38% | OOS -2.20% | | refuted; mid-to-mid +2-3%, bid/ask eats it; TSLA -11.4% |
+| 7 | hedge reporter with own put spread vs QQQ put spread, same debit | QQQ spread | -9.5% on debit vs reporter -21% (t -3.46) | | | | QQQ spread offsets 9% of report-day losses vs 1%; insurance only, reporter spread refuted |
+| 9 | partial assignment, separate lots | not run | | | | | covered by the 2026-12-14 ladder test: lots lock onto the same expiry and a single strike is assigned all or none |
+| 10 | no new call in the last 3 / first 3 sessions of the month | defer | 29.97 / 1.76 / -14.51 | 1.78 | 1.77 | -12.46 | refuted; calls only in that window 29.27 / 1.48 / -20.20 |
+
+Idea 4 grid (GRID=1; all / IS Sharpe / OOS Sharpe / edge):
+
+| overlay | all | IS | OOS | edge |
+|---------|-----|----|-----|------|
+| 5% OTM, hold | 29.21 / 1.85 / -9.10 | 1.92 | 1.82 | -0.55 |
+| 5% OTM, 50% at 1.5x (35) | 30.19 / 1.87 / -8.65 | 1.92 | 1.85 | +1.94 |
+| 5% OTM, 50% at 2x (27) | 30.23 / 1.89 / -8.76 | 1.94 | 1.86 | +1.62 |
+| 5% OTM, 50% at 2.5x (22) | 30.42 / 1.90 / -9.16 | 1.95 | 1.88 | +0.48 |
+| 5% OTM, 50% at 3x (17) | 30.24 / 1.90 / -8.33 | 1.95 | 1.89 | +2.89 |
+| 5% OTM, 50% at 4x (7) | 29.71 / 1.87 / -9.29 | 1.93 | 1.84 | -0.68 |
+| 5% OTM, 50% at 5x (5) | 29.51 / 1.86 / -9.26 | 1.94 | 1.81 | -0.77 |
+| 5% OTM, 33% at 3x | 29.94 / 1.89 / -8.64 | 1.94 | 1.87 | +1.72 |
+| 5% OTM, 67% at 3x | 30.59 / 1.91 / -9.03 | 1.95 | 1.91 | +1.10 |
+| 5% OTM, 100% at 2x | 31.26 / 1.87 / -10.18 | 1.91 | 1.87 | -1.41 |
+| 3% OTM, hold | 29.24 / 1.86 / -7.91 | 1.91 | 1.85 | +3.06 |
+| 3% OTM, 50% at 3x (15) | 30.25 / 1.91 / -7.97 | 1.95 | 1.91 | +3.91 |
+| 10% OTM, hold | 29.86 / 1.81 / -9.12 | 1.86 | 1.80 | +0.06 |
+| 10% OTM, 50% at 3x (15) | 30.45 / 1.84 / -9.37 | 1.90 | 1.80 | -0.18 |
+
+Selling part of the crash put at 1.5-3x lifts Sharpe in both halves at every 5%/3% OTM setting (1.87-1.91 vs 1.83),
+costs ~1 CAGR. Most of the DD edge comes from the near-ATM put itself (3% OTM hold +3.06); the take adds ~+0.9.
+Only 15-35 takes, mostly 2020/2022, so the DD edge rests on a few crashes. Best: 3% OTM 30d x0.5, sell 50% at 3x,
+30.25 / 1.91 / -7.97, edge +3.91. Lead, not live (needs confirmation).
