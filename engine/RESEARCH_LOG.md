@@ -6607,3 +6607,17 @@ Script: `engine/experiments/wheel_box_borrow.py`. The final wheel at 1.0/1.2/1.5
 OOS at 2.0x: 56.62 / 56.93 / 57.44.
 
 Verdict: no use. At 1.0x the borrow rate changes nothing, so the wheel never goes into negative cash. At 1.5x, box financing adds 0.14 CAGR over +1.5% margin, and at 2.0x it adds 0.68. Sharpe moves by at most 0.01. A likely reason is that leverage here is mostly put margin, and cash goes negative only after assignment above 1.0x; this is not verified. Box financing is not worth the extra trades at the leverage the wheel runs.
+
+## 2026-12-16: held-shares spread by QQQ day direction
+
+Script: `engine/experiments/wheel_held_spread_updown.py`. Bull put 0.10/0.02 on held days, sold only after QQQ down days (close below the prior close), only after up days, or sized 3 / 1 per 100 shares by day direction (and the reverse). Edge = CAGR minus the constant-leverage frontier at the same max DD. Plain wheel 31.29 / 1.83 / -9.56.
+
+| rule | CAGR / Sharpe / DD | edge all | IS | OOS |
+|---|---|---|---|---|
+| all held days, 2 per 100 | 36.61 / 1.93 / -8.89 | +7.55 | +10.33 | +5.93 |
+| down days only, 2 | 35.53 / 1.93 / -9.80 | +3.69 | +2.50 | +3.89 |
+| up days only, 2 | 35.11 / 1.85 / -16.86 | -13.91 | +8.74 | -14.15 |
+| down 3 / up 1 | 36.27 / 1.94 / -8.43 | +8.64 | +9.66 | +7.01 |
+| down 1 / up 3 | 36.92 / 1.91 / -10.43 | +3.65 | +10.93 | +2.49 |
+
+Down days are the better day to sell. Up-day-only selling carries the -16.86 drawdown, all of it OOS. Selling 3 after down days and 1 after up days beats fixed 2 on edge (+8.64 vs +7.55) and on OOS edge (+7.01 vs +5.93), with Sharpe 1.94 vs 1.93 and DD -8.43 vs -8.89. Its IS edge is lower (9.66 vs 10.33). This is a small gain, chosen after looking at the data. Candidate refinement, same footing as the vol sizing; not adopted.
