@@ -5183,3 +5183,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - 8993 ORIG approvals 2016-10+, 273 matched to 66 tickers by exact sponsor name (mostly generics makers; small biotechs rarely match).
 - Long: IS-best small/5 (n 24) IS Sh 0.82, OOS +0% Sh 0.10; all/63 OOS +8% Sh 0.7 = beta. Short: all cells negative IS. Approvals priced (PDUFA dates known).
 - Looser match (first two name words, unique): 306 approvals / 75 tickers; same IS-best small/5 OOS +0%; all/63 OOS +10% Sh 0.87 (IS -0.01). Still refuted; openFDA ORIG approvals are mostly generics, so novel small-biotech approvals stay thin.
+
+## 2026-12-16 Hype-PR 8-K shorts (pre-registered): refuted
+- Shorts on "blockchain", "bitcoin treasury", "artificial intelligence", "strategic partnership", "memorandum of understanding", "non-binding".
+- IS-best: blockchain small/63 (n 228) IS Sh 0.29, OOS 2021+ +14% Sh 0.59 DD -33%. Best OOS: blockchain all/21 +25% Sh 0.86, but IS Sh -0.22; before borrow (hype names are hard to borrow).
+- Others IS Sh <= 0.18, OOS <= 0. Hype PRs don't short reliably on 8-K date.
