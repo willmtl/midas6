@@ -1,0 +1,102 @@
+baseline (final wheel)                   CAGR  32.63 Sharpe  1.83 DD -10.78 20-22  37.09 23+  29.45 puts 160 assigned 15 (9.4%) prot 0 closed 0
+chain_5m 2020-11-12 <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.RESOURCE_EXHAUSTED
+	details = "Too many concurrent requests. Please reduce the number of parallel requests."
+	debug_error_string = "RESOURCE_EXHAUSTED:Too many concurrent requests. Please reduce the number of parallel requests."
+>
+chain_5m 2021-03-10 <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.UNAUTHENTICATED
+	details = "Invalid session ID. This can occur if more than one terminal is running. If restarting your terminal does not resolve the issue, please contact support."
+	debug_error_string = "UNAUTHENTICATED:Invalid session ID. This can occur if more than one terminal is running. If restarting your terminal does not resolve the issue, please contact support."
+>
+
+Event calendar, QQQ, n 104 (2020-03-11..2026-12-09), P&L % of spot per straddle pair
+  all                            n 104 cal_x -0.042 (t -1.05) cal_m +0.130 (t +3.93) short_x +0.039 (t +0.55) short_m +0.116 (t +1.70)
+  rich (7d/21d > prior median)   n  56 cal_x -0.014 (t -0.24) cal_m +0.176 (t +3.53) short_x +0.095 (t +0.85) short_m +0.182 (t +1.71)
+  not rich                       n  47 cal_x -0.056 (t -1.07) cal_m +0.087 (t +2.14) short_x -0.001 (t -0.02) short_m +0.058 (t +0.72)
+  rich FOMC                      n  36 cal_x -0.122 (t -1.64) cal_m +0.107 (t +1.78) short_x -0.092 (t -0.66) short_m +0.013 (t +0.09)
+  rich CPI                       n  20 cal_x +0.180 (t +2.18) cal_m +0.301 (t +3.60) short_x +0.430 (t +2.69) short_m +0.486 (t +3.04)
+  rich CPI <=2022                n  11 cal_x +0.139 (t +1.37) cal_m +0.289 (t +2.82) short_x +0.362 (t +1.77) short_m +0.432 (t +2.12)
+  rich CPI 2023+                 n   9 cal_x +0.230 (t +1.64) cal_m +0.316 (t +2.18) short_x +0.514 (t +1.95) short_m +0.553 (t +2.08)
+  rich <=2022                    n  26 cal_x -0.024 (t -0.34) cal_m +0.147 (t +2.08) short_x +0.098 (t +0.61) short_m +0.177 (t +1.12)
+  rich 2023+                     n  30 cal_x -0.006 (t -0.06) cal_m +0.202 (t +2.83) short_x +0.092 (t +0.58) short_m +0.186 (t +1.28)
+  CPI rich     short_x: n 20 worst -1.15% best +1.57% | <=2022 n 11 +0.362% t +1.77 hit 82% 2023+ n 9 +0.514% t +1.95 hit 89% 2024+ n 3 +0.574% t +3.05 hit 100%
+  +CPI rich short_x x1.0                 CAGR  34.31 Sharpe  1.91 DD -10.36 20-22  39.01 23+  30.97 dCAGR  +1.68 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_x x2.0                 CAGR  35.99 Sharpe  1.96 DD  -9.94 20-22  40.93 23+  32.48 dCAGR  +3.36 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_x x4.0                 CAGR  39.32 Sharpe  2.03 DD -10.19 20-22  44.75 23+  35.48 dCAGR  +6.69 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     short_0935: n 20 worst -0.73% best +1.06% | <=2022 n 11 -0.064% t -1.05 hit 27% 2023+ n 9 +0.167% t +0.93 hit 67% 2024+ n 3 +0.032% t +0.29 hit 33%
+  +CPI rich short_0935 x1.0              CAGR  32.79 Sharpe  1.84 DD -11.00 20-22  36.78 23+  29.95 dCAGR  +0.17 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_0935 x2.0              CAGR  32.95 Sharpe  1.85 DD -11.34 20-22  36.47 23+  30.43 dCAGR  +0.33 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_0935 x4.0              CAGR  33.26 Sharpe  1.85 DD -12.65 20-22  35.84 23+  31.38 dCAGR  +0.63 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     short_1000: n 20 worst -0.97% best +1.10% | <=2022 n 11 +0.046% t +0.58 hit 45% 2023+ n 9 +0.190% t +0.90 hit 78% 2024+ n 3 +0.165% t +2.13 hit 100%
+  +CPI rich short_1000 x1.0              CAGR  33.05 Sharpe  1.85 DD -10.88 20-22  37.31 23+  30.01 dCAGR  +0.42 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_1000 x2.0              CAGR  33.46 Sharpe  1.87 DD -10.97 20-22  37.53 23+  30.56 dCAGR  +0.84 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_1000 x4.0              CAGR  34.27 Sharpe  1.88 DD -11.17 20-22  37.96 23+  31.63 dCAGR  +1.65 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     short_1200: n 20 worst -0.81% best +1.47% | <=2022 n 11 +0.311% t +2.01 hit 82% 2023+ n 9 +0.429% t +1.94 hit 89% 2024+ n 3 +0.307% t +2.33 hit 100%
+  +CPI rich short_1200 x1.0              CAGR  33.99 Sharpe  1.89 DD -10.55 20-22  38.59 23+  30.72 dCAGR  +1.36 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_1200 x2.0              CAGR  35.35 Sharpe  1.94 DD -10.31 20-22  40.09 23+  31.98 dCAGR  +2.72 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich short_1200 x4.0              CAGR  38.06 Sharpe  2.01 DD  -9.85 20-22  43.09 23+  34.49 dCAGR  +5.43 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     fly2_x: n 20 worst -0.81% best +0.41% | <=2022 n 11 +0.042% t +1.06 hit 64% 2023+ n 9 +0.108% t +0.86 hit 78% 2024+ n 3 +0.212% t +3.06 hit 100%
+  +CPI rich fly2_x x1.0                  CAGR  32.90 Sharpe  1.85 DD -10.80 20-22  37.29 23+  29.77 dCAGR  +0.27 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly2_x x2.0                  CAGR  33.17 Sharpe  1.86 DD -10.82 20-22  37.49 23+  30.08 dCAGR  +0.54 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly2_x x4.0                  CAGR  33.69 Sharpe  1.88 DD -10.86 20-22  37.89 23+  30.70 dCAGR  +1.07 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     fly3_x: n 20 worst -1.09% best +0.86% | <=2022 n 11 +0.152% t +2.23 hit 73% 2023+ n 9 +0.254% t +1.34 hit 89% 2024+ n 3 +0.359% t +3.51 hit 100%
+  +CPI rich fly3_x x1.0                  CAGR  33.37 Sharpe  1.87 DD -10.63 20-22  37.82 23+  30.20 dCAGR  +0.74 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly3_x x2.0                  CAGR  34.11 Sharpe  1.90 DD -10.48 20-22  38.56 23+  30.94 dCAGR  +1.48 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly3_x x4.0                  CAGR  35.58 Sharpe  1.95 DD -10.18 20-22  40.03 23+  32.41 dCAGR  +2.95 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     fly5_x: n 20 worst -1.15% best +0.93% | <=2022 n 11 +0.264% t +1.83 hit 45% 2023+ n 9 +0.117% t +0.47 hit 44% 2024+ n 3 +0.671% t +33.45 hit 67%
+  +CPI rich fly5_x x1.0                  CAGR  33.10 Sharpe  1.86 DD -10.60 20-22  37.98 23+  29.64 dCAGR  +0.47 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly5_x x2.0                  CAGR  33.57 Sharpe  1.87 DD -10.41 20-22  38.87 23+  29.82 dCAGR  +0.94 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly5_x x4.0                  CAGR  34.48 Sharpe  1.89 DD -10.05 20-22  40.63 23+  30.16 dCAGR  +1.85 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     fly2_0935: n 20 worst -0.51% best +0.23% | <=2022 n 11 -0.079% t -2.63 hit 18% 2023+ n 9 -0.010% t -0.14 hit 56% 2024+ n 3 +0.024% t +0.57 hit 67%
+  +CPI rich fly2_0935 x1.0               CAGR  32.47 Sharpe  1.83 DD -11.08 20-22  36.75 23+  29.42 dCAGR  -0.16 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly2_0935 x2.0               CAGR  32.31 Sharpe  1.82 DD -11.38 20-22  36.40 23+  29.39 dCAGR  -0.32 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly2_0935 x4.0               CAGR  31.99 Sharpe  1.81 DD -12.10 20-22  35.72 23+  29.32 dCAGR  -0.64 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     fly3_0935: n 20 worst -0.69% best +0.48% | <=2022 n 11 -0.055% t -1.49 hit 18% 2023+ n 9 +0.033% t +0.29 hit 56% 2024+ n 3 +0.025% t +0.35 hit 67%
+  +CPI rich fly3_0935 x1.0               CAGR  32.59 Sharpe  1.83 DD -11.11 20-22  36.85 23+  29.55 dCAGR  -0.04 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly3_0935 x2.0               CAGR  32.54 Sharpe  1.83 DD -11.44 20-22  36.61 23+  29.64 dCAGR  -0.08 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly3_0935 x4.0               CAGR  32.45 Sharpe  1.82 DD -12.09 20-22  36.13 23+  29.81 dCAGR  -0.17 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI rich     fly5_0935: n 20 worst -0.73% best +0.22% | <=2022 n 11 -0.022% t -0.65 hit 18% 2023+ n 9 -0.120% t -0.97 hit 22% 2024+ n 3 +0.036% t +0.24 hit 33%
+  +CPI rich fly5_0935 x1.0               CAGR  32.48 Sharpe  1.83 DD -10.83 20-22  37.03 23+  29.25 dCAGR  -0.14 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly5_0935 x2.0               CAGR  32.34 Sharpe  1.82 DD -10.89 20-22  36.96 23+  29.05 dCAGR  -0.29 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI rich fly5_0935 x4.0               CAGR  32.04 Sharpe  1.81 DD -11.00 20-22  36.83 23+  28.65 dCAGR  -0.59 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      short_x: n 53 worst -1.15% best +1.57% | <=2022 n 28 +0.162% t +1.49 hit 71% 2023+ n 25 +0.268% t +2.37 hit 76% 2024+ n 14 +0.196% t +1.82 hit 71%
+  +CPI all short_x x1.0                  CAGR  34.83 Sharpe  1.93 DD -10.23 20-22  39.28 23+  31.66 dCAGR  +2.20 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_x x2.0                  CAGR  37.02 Sharpe  2.00 DD  -9.67 20-22  41.45 23+  33.87 dCAGR  +4.40 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_x x4.0                  CAGR  41.41 Sharpe  2.07 DD -10.66 20-22  45.75 23+  38.30 dCAGR  +8.78 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      short_0935: n 53 worst -0.73% best +1.06% | <=2022 n 28 -0.032% t -0.91 hit 46% 2023+ n 25 +0.062% t +0.84 hit 64% 2024+ n 14 +0.000% t +0.01 hit 57%
+  +CPI all short_0935 x1.0               CAGR  32.76 Sharpe  1.84 DD -11.16 20-22  36.69 23+  29.96 dCAGR  +0.14 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_0935 x2.0               CAGR  32.89 Sharpe  1.84 DD -11.67 20-22  36.28 23+  30.45 dCAGR  +0.26 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_0935 x4.0               CAGR  33.12 Sharpe  1.83 DD -13.30 20-22  35.46 23+  31.42 dCAGR  +0.50 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      short_1000: n 53 worst -0.97% best +1.10% | <=2022 n 28 +0.011% t +0.28 hit 54% 2023+ n 25 +0.094% t +1.13 hit 80% 2024+ n 14 +0.059% t +1.00 hit 86%
+  +CPI all short_1000 x1.0               CAGR  33.14 Sharpe  1.86 DD -10.70 20-22  37.22 23+  30.22 dCAGR  +0.51 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_1000 x2.0               CAGR  33.64 Sharpe  1.87 DD -10.62 20-22  37.35 23+  30.98 dCAGR  +1.01 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_1000 x4.0               CAGR  34.62 Sharpe  1.89 DD -10.47 20-22  37.59 23+  32.46 dCAGR  +1.99 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      short_1200: n 53 worst -0.81% best +1.47% | <=2022 n 28 +0.159% t +2.30 hit 71% 2023+ n 25 +0.215% t +2.35 hit 76% 2024+ n 14 +0.083% t +1.19 hit 64%
+  +CPI all short_1200 x1.0               CAGR  34.49 Sharpe  1.92 DD -10.13 20-22  39.10 23+  31.22 dCAGR  +1.87 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_1200 x2.0               CAGR  36.37 Sharpe  1.99 DD  -9.48 20-22  41.11 23+  33.00 dCAGR  +3.74 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all short_1200 x4.0               CAGR  40.13 Sharpe  2.09 DD  -8.81 20-22  45.16 23+  36.55 dCAGR  +7.50 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      fly2_x: n 53 worst -0.81% best +0.41% | <=2022 n 28 -0.017% t -0.50 hit 46% 2023+ n 25 +0.066% t +1.02 hit 68% 2024+ n 14 +0.068% t +0.83 hit 71%
+  +CPI all fly2_x x1.0                   CAGR  32.86 Sharpe  1.85 DD -10.90 20-22  36.87 23+  30.00 dCAGR  +0.23 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly2_x x2.0                   CAGR  33.09 Sharpe  1.85 DD -11.02 20-22  36.65 23+  30.53 dCAGR  +0.46 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly2_x x4.0                   CAGR  33.52 Sharpe  1.86 DD -11.34 20-22  36.20 23+  31.58 dCAGR  +0.90 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      fly3_x: n 53 worst -1.09% best +0.86% | <=2022 n 28 +0.021% t +0.44 hit 46% 2023+ n 25 +0.120% t +1.28 hit 52% 2024+ n 14 +0.077% t +0.77 hit 43%
+  +CPI all fly3_x x1.0                   CAGR  33.17 Sharpe  1.86 DD -10.92 20-22  37.34 23+  30.20 dCAGR  +0.54 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly3_x x2.0                   CAGR  33.70 Sharpe  1.88 DD -11.07 20-22  37.58 23+  30.93 dCAGR  +1.08 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly3_x x4.0                   CAGR  34.74 Sharpe  1.90 DD -11.37 20-22  38.04 23+  32.36 dCAGR  +2.11 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      fly5_x: n 53 worst -1.15% best +0.93% | <=2022 n 28 +0.058% t +0.71 hit 29% 2023+ n 25 +0.049% t +0.35 hit 16% 2024+ n 14 +0.349% t +2.35 hit 14%
+  +CPI all fly5_x x1.0                   CAGR  32.85 Sharpe  1.84 DD -10.60 20-22  37.51 23+  29.55 dCAGR  +0.22 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly5_x x2.0                   CAGR  33.06 Sharpe  1.84 DD -10.41 20-22  37.91 23+  29.63 dCAGR  +0.44 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly5_x x4.0                   CAGR  33.46 Sharpe  1.83 DD -10.05 20-22  38.68 23+  29.77 dCAGR  +0.84 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      fly2_0935: n 53 worst -0.73% best +0.23% | <=2022 n 28 -0.098% t -3.26 hit 14% 2023+ n 25 -0.006% t -0.20 hit 56% 2024+ n 14 +0.013% t +0.51 hit 57%
+  +CPI all fly2_0935 x1.0                CAGR  32.12 Sharpe  1.81 DD -11.42 20-22  35.92 23+  29.40 dCAGR  -0.51 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly2_0935 x2.0                CAGR  31.61 Sharpe  1.79 DD -12.06 20-22  34.75 23+  29.35 dCAGR  -1.01 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly2_0935 x4.0                CAGR  30.59 Sharpe  1.73 DD -13.44 20-22  32.42 23+  29.25 dCAGR  -2.03 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      fly3_0935: n 53 worst -0.69% best +0.48% | <=2022 n 28 -0.081% t -2.83 hit 18% 2023+ n 25 +0.011% t +0.21 hit 44% 2024+ n 14 +0.011% t +0.37 hit 43%
+  +CPI all fly3_0935 x1.0                CAGR  32.30 Sharpe  1.82 DD -11.39 20-22  36.19 23+  29.52 dCAGR  -0.33 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly3_0935 x2.0                CAGR  31.97 Sharpe  1.80 DD -11.99 20-22  35.30 23+  29.58 dCAGR  -0.66 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly3_0935 x4.0                CAGR  31.30 Sharpe  1.76 DD -13.19 20-22  33.51 23+  29.69 dCAGR  -1.33 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  CPI all      fly5_0935: n 53 worst -0.73% best +0.22% | <=2022 n 28 -0.072% t -2.41 hit 14% 2023+ n 25 -0.070% t -0.98 hit 12% 2024+ n 14 +0.085% t +1.58 hit 14%
+  +CPI all fly5_0935 x1.0                CAGR  32.36 Sharpe  1.82 DD -10.83 20-22  36.64 23+  29.31 dCAGR  -0.26 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly5_0935 x2.0                CAGR  32.10 Sharpe  1.81 DD -10.89 20-22  36.19 23+  29.17 dCAGR  -0.53 puts 0 assigned 0 (0.0%) prot 0 closed 0
+  +CPI all fly5_0935 x4.0                CAGR  31.56 Sharpe  1.78 DD -11.00 20-22  35.29 23+  28.89 dCAGR  -1.07 puts 0 assigned 0 (0.0%) prot 0 closed 0
