@@ -167,3 +167,6 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    -0.35% (mid, t -5.0) / -0.85% (nat); deep call -0.21% / -0.52%. Time value 1.43% vs 1.26% of spot. Refuted.
 10. Cap next put strike at old strike after rally (+1/+2/+3/+4%): 31.21/1.81/-9.60, 30.31/1.76/-9.72, 31.24/1.78/-10.82,
    31.86/1.81/-10.80; premium given up 1.57-0.66%/yr; ITM expiries 6->1 at +1%. Refuted.
+
+## 2026-12-16 CPI straddle sleeve = data artefact (cpi_iron_fly.py)
+EOD chains drop deep-ITM legs on release day; cpi_straddle_why.py skipped events with a missing leg = mostly big-move days (15 of 68, incl. 2022-09-13 -5.48%, 2022-11-10 +7.38%). Missing leg now priced from the other side at the same strike or intrinsic. All 68 events: naked straddle -0.060% of spot/trade (t -0.54, win 59%, worst -4.46%); iron fly wings 1x/1.5x/2x implied, 3%/5% OTM all negative (t -0.7..-2.3), lose 2020/2022/2024/2025, win only 2023. Standalone 1-3% risk sizing: CAGR -0.7..-2.1. On wheel: naked x2 30.83 / 1.69 / -10.82 (old 35.99 / 1.96 was clipped data); best fly 5% OTM 1% risk 32.38 / 1.83 tie. Refuted. Risk: same missing-leg skip may bias other event-straddle studies (FOMC etc.); recheck any lead built on "skip if leg missing".
