@@ -8567,3 +8567,17 @@ Same names on the final QQQ wheel rules (0.20 put 7 DTE + rolls, 0.5-delta calls
 earnings; JETS mega-cap block): RKT -5.0/-0.01/-65.2; JETS 1.5/0.17/-25.6; AAPL 9.4/0.63/-25.9; CCL 0.1/0.17/-67.5;
 PLTR 28.3/0.85/-49.8 (2021-22 -6.8, 2023+ 50.8). Only PLTR improves (Sharpe 0.85 vs 0.59 plain, ~B&H 0.84 with DD -50 vs -85);
 RKT/JETS/CCL worse than the plain wheel. Rules don't transfer to single names. Refuted.
+## 2026-12-16 High-vol stock short strangles (20d RV 60-80%), lead: put-only sleeve
+`engine/experiments/hivol_strangle.py` (DTE=7|30). Universe: the 99-ticker chain cache, stocks with >= 60 days in the
+band (39 names; small caps add ~0 trades: no weeklies or spread > 10% of mid). Sell 0.20d put + 0.20d call at the bid
+less $0.65, hold to expiry close; return on entry spot. Trades in `engine/.cache/hivol_strangle_{7,30}.csv`.
+- 7 DTE, 646 strangles: mean +0.01%/trade, book 1x CAGR -3.2% Sharpe -0.02 DD -36.8%. Put leg +0.21% (t 2.4, both
+  halves); call leg -0.20% (OOS t -2.1). Calls on 60-80% vol names lose: upside jumps.
+- 30 DTE, 129 strangles: book CAGR -12.4% Sharpe -0.32 DD -65.2%. Refuted.
+- Selection, 7 DTE put leg: ret20 <= -15% (beaten down): +0.70%/trade t 3.9, every year positive, ex-TSLA t 4.6, put
+  book 7.4% / 1.29 / -10.1% (active 74 of 358 weeks). Put IV 80-100%: +1.07%/trade t 11.7, win 92%, worst -3.1%,
+  every year +1%, ex-top-ticker t 9.8, put book 10.1% / 2.77 / -1.0% (62 weeks). Either rule: n 167, 15.8% / 2.42 /
+  -10.1%. Non-monotonic (IV < 0.8 and > 1.0 buckets weak, worst -11..-20%): looks like a sweet spot, could be luck at
+  n 71. IV/RV > 1.3 strong IS (+2.1%) but flips OOS.
+Lead, not adopted: put-only weekly, 0.20d, on stocks in the band with put IV 0.8-1.0 or down >= 15% in 20d. Next:
+widen the universe (more high-vol chains), test as standalone with real margin, check the IV sweet spot on new names.
