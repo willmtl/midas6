@@ -6873,3 +6873,39 @@ squeeze + close > prior high +0.03%; range > 2x ADR20 down day +0.14%, up day -0
 = short-term reversal, same family as RSI/BB bounce (books lost to crash clustering); no book/placebo test yet.
 Calm-ADR timing (hold only when ADR20 < 1y median) OOS Sharpe: QQQ 0.99 vs B&H 0.84, XLK 0.99 vs 0.84, GLD 0.87 vs 0.77,
 worse on 11 of 16 (EEM 0.03 vs 0.32, XLE -0.01 vs 0.29) = vol-managed, already refuted.
+
+## 2026-12-16: intraday action, spread + leverage, macro event skips, event trades
+
+Scripts: `wheel_intraday_move.py`, `wheel_spread_lev.py`, `wheel_macro_skip.py`, `event_trades.py`. Base = live wheel 31.28 / 1.83 / -9.56.
+
+**Intraday action on a +/-X% QQQ move** (157 live puts with 5-min quotes, slip 0.25, $0.65/leg; P&L per share):
+- Up 1% (n 71): take + re-sell intraday $0.818 vs at close $0.415 vs hold the old put $0.794.
+- Up 1.5% (n 57): $0.719 vs $0.270 vs hold $1.412. Up 2% (n 43): $0.245 vs -$0.093 vs hold $1.553.
+- Down roll intraday vs close: n 9/5/2, diff +$0.295 / -$0.122 / +$0.275: too few.
+- Verdict: holding beats any intraday take; no intraday action.
+
+**Bull put 0.10/0.02 x2 on held-no-call days at each wheel leverage** (first run used all held days: wrong mask, discarded):
+
+| Lev | Wheel | + spread | Edge (IS / OOS) |
+|---|---|---|---|
+| 1.00 | 31.28 / 1.83 / -9.56 | 35.46 / 1.90 / -8.89 | +6.41 (+9.11 / +4.86) |
+| 1.10 | 34.56 / 1.81 / -11.00 | 38.84 / 1.88 / -10.18 | +6.13 |
+| 1.20 | 37.22 / 1.80 / -12.28 | 41.58 / 1.86 / -11.47 | +6.02 |
+| 1.25 | 39.04 / 1.79 / -12.95 | 43.45 / 1.85 / -12.15 | +6.47 (+8.94 / +5.23) |
+| 1.30 | 40.32 / 1.79 / -13.71 | 44.76 / 1.85 / -12.92 | +6.13 |
+| 1.50 | 46.93 / 1.77 / -16.05 | 51.56 / 1.82 / -15.28 | +6.90 |
+
+Overlay margin max 22% of equity. The spread adds about +4.2-4.6 CAGR, +0.06 Sharpe and slightly lower DD at every leverage. (Earlier 36.61 / 1.93 came from the older overlay path; this run is 35.46 / 1.90.) Still a candidate, not adopted.
+
+**Macro event skips on the live wheel (EODHD 2020+), best variant per event:** FOMC 0.10 delta edge -7.13; CPI 0.10 delta -2.55; PPI skip next session -3.33; payrolls 0.10 delta -0.67; PCE skip next session -3.25; GDP skip next session -0.32; ISM 0.10 delta -10.71; jobless claims skip next session -7.42. Retail sales regex matched 0 dates. All lose.
+
+Volatility, event day |ret| vs other days: FOMC 1.39% vs 1.11% (t +1.8), payrolls 1.30% (t +1.6), CPI 1.28% (t +1.1), PCE 1.17%, PPI 1.09%, GDP 1.09%. Puts with the event in their life, premium - ITM per strike vs not:
+- FOMC: -0.14% vs +0.12% (25 puts, assigned 36% vs 14%).
+- Payrolls: -0.18% vs +0.20% (50 puts).
+- CPI +0.28%, PPI +0.26%, PCE +0.33%, GDP +0.29% (all better than without).
+- FOMC and payrolls weeks move more and the extra premium (FOMC 0.53% vs 0.41%) doesn't cover it, but skipping them still loses (path effect, small n). ISM / claims volatility not printed (script crashed at the empty retail-sales group; guard added).
+
+**Event trades standalone (QQQ 1999+, yfinance):**
+- Mega-cap earnings window: +0.073% vs +0.042%/day out (t +0.73, placebo 0.25). By era: 1999-2008 +0.080 vs -0.039, 2009-19 +0.107 vs +0.068, 2020+ +0.001 vs +0.111. Weakness is 2020+ only; short in window / long out vs B&H: 1999-2008 -17.95 vs -5.19, 2009-19 -0.38 vs 20.36, 2020+ 17.13 / 0.75 vs 17.40 / 0.76.
+- Option trades at window start (2020+), as reported in chat: 0.30 put +32.5% of premium (t 1.05); 0.40/0.20 bear put spread +50.8% (t 2.17, n 53, win 43%, median -41%; 2020 -69%, 2021 -29%, 2022-26 +64..+105%); QQQ to expiry -0.54%. Lead only; the 1999-2019 era split says the window is not weak, so likely 2022+ regime.
+- FOMC decision day (calendar 2019+, 64 decisions): +0.288% vs +0.051% (t +1.11, placebo 0.13); day before t +0.37; 0.50-delta call t-1 to t +7.0% (t +0.81, n 52). No edge.
