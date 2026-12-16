@@ -8892,3 +8892,22 @@ a point-in-time top-N-by-cap re-run is needed before trusting it. Overlapping ev
 **2. QQQ premium after a shock**: short ~7d ATM straddle at the shock close vs control days with the same QQQ move:
 mid +0.13% vs +0.16% (t -0.9), 2023+ -0.10% vs +0.12%; VXN - next-21d RV +2.5 vs +3.3 all days. Implied vol is
 not too high after a shock (rather too low). Refuted.
+
+## Earnings up-gap >= 8% drift, point-in-time universe (2026-12-16): refuted
+Follow-up to the mega-cap lead (+2.7%/10d t 3.1 on today's 21 large caps). `engine/experiments/earn_gap_drift.py`, output `engine/reports/earn_gap_drift.txt`.
+Universe: all 5,812 Polygon tickers with 20d median dollar volume >= $20M, delisted included, price >= $5; EODHD report dates, reaction day = report date (BeforeMarket) else next session. 57,987 reactions 2017-02..2026-11. Excess vs SPY from the reaction close.
+
+| slice | n | x10 vs SPY | t | x10 vs IWM |
+|---|---|---|---|---|
+| up >= 8% | 5,880 | -0.21% | -1.6 | +0.12% |
+| up 4-8% (placebo) | 7,163 | -0.22% | -2.5 | +0.03% |
+| flat -4..4% | 31,675 | -0.28% | -6.9 | -0.02% |
+| down <= -8% | 6,110 | -0.66% | -5.0 | -0.31% |
+| up >= 8% top 100 by dollar volume | 225 | +0.92% | +1.5 | +1.33% |
+| up >= 8% top 101-500 | 1,093 | -0.09% | -0.3 | +0.20% |
+| up >= 8% 2017-21 / 2022+ | 2,130 / 3,750 | -0.12 / -0.26% | -0.6 / -1.5 | |
+
+- Date-clustered t on up >= 8% x10: -0.1. By year: only 2020 (+0.5) and 2022 (+1.1) positive; 2023-26 all negative.
+- Books, 10 sessions, 10 bp/side: all up >= 8% -2.6% CAGR Sharpe 0.08 DD -65% (SPY 0.71); top 500 +8.2%/0.40/-48%, minus SPY -1.8%; 2022+ -0.2%. Entry one day later: same.
+- Only the top-100 slice is positive (+0.9%/10d, t 1.5, n 225), both eras, but not significant and too thin to trade. The +2.7% on 21 names was survivorship: names picked because they became today's winners.
+- Down <= -8% does drift down (-0.66%/10d, t -5) but mostly small-cap beta (vs IWM -0.31%); not tested as a short (borrow).
