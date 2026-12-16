@@ -8879,3 +8879,10 @@ Gap stress (worst instant intrinsic loss, % eq, H ignored, puts closed at roll/t
 A+D 25.6 / 36.6; A+D+L 36.1 / 77.2 (2021-03-25): L as modelled keeps its re-sold put a week past the old expiry while the wheel sells its
 next put (two short puts at once). Live L should replace the next wheel put; untested. Page tab "Best combo" in reports/qqq_wheel.html.
 Status: candidate, not in live.
+
+### 2026-12-16 QQQ wheel page: combo tabs with every trade
+- Tabs f8-f11: Best combo Sharpe = A+D+L+H 36.06/2.18/-7.47, CAGR = S0+D+L 39.60/2.10/-12.80, middle = A+D+L 37.51/2.10/-8.09,
+  user pick wheel + spread + crash put = A+H 33.72/1.95/-8.30 (IS 35.93/2.03/-8.30, OOS 31.98/1.91/-8.11, edge vs leverage +6.44 / +7.01 / +5.36).
+- Each combo tab lists every trade by date: the live wheel's own (sold P/C, rolled, expired, assigned, called away) + A/S spreads, L takes, D calendars, H crash-put buys;
+  plus equity/stats of each part alone on the live wheel (wheel + A only 35.31/1.90/-8.81, + H only 29.36/1.87/-7.91, + D only 32.40/1.91/-9.54, + L only 32.81/1.99/-8.64).
+- Overlay tabs f3-f7 (dcal, CPI straddle, CPI fly, share-week spread, crash put) now also carry the live wheel's trades (from the earn tab), equity column = that tab's main line.
