@@ -6178,3 +6178,12 @@ Goyal-Welch monthly 1871-2024 (file ends 2024-12: +170% then, full-sample and re
   10.3% / 0.45; 1990+ 3.0% / 0.11 vs 11.0% / 0.61 (out of the market almost all of 1995-2026). Below +50%: 7.7% / 0.34.
   Below +100%: 10.0% / 0.45 (tie; 1990+ Sharpe 0.65 vs 0.61 but DD -50 either way).
 Verdict: a valuation statement (low 10-year expected returns, like CAPE), not a timing signal; nothing for the wheel.
+
+## 2026-12-16 "How to buy stocks near their lows" (Reddit post), refuted
+`engine/experiments/xs_buy_lows.py`. Top 500 by dollar volume, 2017+, stocks down at least 30% from their 252-day high. First signal per stock per 60 sessions; excess return vs the equal-weight live universe; t from monthly means [all | 2017-21 | 2022+].
+- Control (any day while fallen): 20d +0.03% (t -0.1), 60d -0.31% (t -1.1).
+- 5 EMA crosses above 20 EMA: 20d +0.35% (t +0.4, n 1495); 60d -0.21%, and 2022+ t -2.7.
+- Basing 5-15% above the 52-week low, no new low in 20 sessions: 20d +0.52% (t +0.6); 2017-21 +2.24% (t +1.2), 2022+ +0.12%; 60d -0.69% (t -2.0).
+- Right side of the V (back above the level 10 sessions before the low): 20d -0.06%; 60d -1.78%, and 2022+ t -2.0.
+- Waterfall (-25% in 20 sessions), first up day: 20d -2.25%, 60d -2.05%, win 42-43%.
+- No entry beats buying the fallen stock on any day; the V and waterfall entries are worse. Fundamentals (4M, DCF) and sentiment (analyst cuts) not testable without the data.
