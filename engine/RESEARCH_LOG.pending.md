@@ -79,6 +79,34 @@ Baseline: the final wheel on current data (2020-03 to 2026-12, $1M) makes 32.63 
 9. Delta-matched benchmark (QQQ worth the wheel's prior-close dollar delta, rest in T-bills, frictionless): 34.00 / 1.92 / -11.05 vs wheel 32.63 / 1.83. Wheel minus benchmark -1.0%/yr (t -0.5), both halves negative. Mean exposure 0.50 of equity. After spreads the options add nothing measurable: the wheel's return is the exposure its rules carry.
 10. Frozen rule on 2012-2019 quotes: not tested. ThetaData is refused before 2020-01, Polygon option quotes start in 2022, and Polygon 2014-19 day bars have no bid/ask.
 
+## 2026-12-16 — Ten more wheel ideas (batch 4): none adopted
+`engine/experiments/wheel_ideas_batch4.py`, final wheel 2020-03 to 2026-12, base 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD).
+1. +roll as one complex order: the backtest already fills both legs at mid. EOD half-spreads of both legs = $0.049/share,
+   3.0% of the new premium, 0.14%/yr of notional at stake (61 rolls, 9/yr). 5-min chains (52 rolls): new put mid drift
+   15:40->15:45 -$0.006 (t -0.45), sd $0.10 = 3.9% of premium: leg risk is noise, not cost. Fill rates of complex orders are
+   not measurable (no complex-book data). Execution hygiene only.
+2. Roll hurdle: net mid credit >= 0/0.05/0.10/0.20% of strike 30.0/30.2/29.9/27.9, Sharpe 1.44-1.56, DD -20; strike drop
+   >= 0.25/0.5/1% 24-25, Sharpe 1.50-1.53. More assignments (19-20 vs 15) with the credit hurdle. Refuted (as roll gates).
+3. Pin close-out: expiries within 0.25%/0.5% of the strike: 8/13 in 6.8 years. Close-settled model: close-out costs ~5 CAGR
+   (27.9/27.6, Sharpe 1.65/1.68). After-hours proxy (assignment decided by the next open, pessimistic): base 22.9 / 1.36,
+   + close-out 24.7/24.9 (+1.8..+1.9). Sign depends on the exercise model, n tiny: inconclusive, risk-control only.
+4. Calls on half the shares: 13.35 / 1.15 (shares sit longer, no puts while held). Refuted.
+5. Call spread after a call-away (0.50-delta / +2-4%, 7-14d, budget 0.25-1% of equity, mid): 32.6-33.5, Sharpe 1.82-1.85;
+   best 1% 14d +4% 33.48 / 1.85 / -11.37, 2024 +15.4 vs +11.8. 15 call-aways: within path noise. Not adopted.
+6. Stress sizing (loss at QQQ -5% / IV +10 pts <= B x equity, cap 2x) vs fixed lev at the same mean exposure:
+   B 2% 25.5/1.84 vs 23.8/1.89; 3% 37.0/1.79 vs 34.6/1.83; 4% 48.6/1.76 vs 45.7/1.79; 5% 58.9/1.75 vs 56.2/1.77.
+   +2..+7 CAGR but lower Sharpe everywhere: it levers up in high IV (strikes further OTM), same as the RV-leverage result.
+7. Bull call vs bull put spread, same strikes (K2 = 0.20-delta put, K1 = K2 - 2%, 7d, 314 weekly samples): call route
+   dearer at mid -$0.03 (t -3.0) and at natural -$0.95 (-92% of the put credit): ITM call legs half-spreads $0.99 vs $0.07.
+   Ex-dividend in the window 23/314 (early exercise risk on the short ITM call). Put route always.
+8. Customer buy-to-open flow: not testable (Cboe Open-Close is paid; 5-min chains have no volume); the volume/OI proxy was
+   already refuted (batch 2).
+9. Weekly 0.20-delta / -3% put spread funding a 0.30-delta / +2% call spread, same max loss: per-week return on max loss
+   put spread alone +3.31% (Sharpe 1.10), + call spread 25/50/100% of credit +3.81/+4.28/+5.15% (1.21/1.25/1.25); natural
+   fills 0.94 -> 1.02-1.05. But the call spread alone is +22.6%/trade with 2022 -17.8%: bull-sample beta, not edge. The book
+   (risk 10%: 17-28 CAGR, DD -20) is below the wheel. Refuted.
+10. ATM ~7d QQQ straddle the session after the last mega-cap report of each season (27): -18.8% per trade at mid (t -1.33)
+   vs -2.1% on all other sessions; implied below prior seasons' realized (14): -24.9%. Refuted.
 Fixes (same day), tests 3, 5, 9:
 - 3. Point-in-time weights from QQQ's 29 quarterly N-PORT/N-CSR filings on SEC EDGAR (2019-09 to 2026-09), price-drifted between filings. Market-cap variant uses monthly Polygon share counts (split-adjusted, FB before 2022-06-09). Membership from the filings (only PLTR joined, counted from 2024-12-23). Bug fixed: old filings name "Apple, Inc."/"Intuit, Inc.". Real weights: 6 names >= 0.05/0.08 give 34.01-34.17 / 1.80, 21 names >= 0.10 gives 34.24 / 1.82 / -10.82; >= 0.15 drops to ~31.5 / 1.69-1.71 / -14..-15. Yearly walk-forward (best Sharpe on prior data) 2021+: real weights 22.14 / 1.46 (-4.14%/yr vs base, t -1.14), market cap 23.19 / 1.55 (-3.35%/yr, t -0.97); 2021-22 picks "any of 21 names" (78% blocked). Refuted.
 - 5. Walk-forward, longs marked at bid. Short at intrinsic: IS best still protective 3% hivol 32.22 / 1.87, OOS 2021+ -0.83%/yr vs no hedge (t -0.92), picks no hedge 5 of 6 years. Short at ask: IS 32.36 / 1.93, OOS -1.98%/yr (t -1.44). The IS Sharpe is hindsight. Refuted.
@@ -96,3 +124,29 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
 8. Sell half of long put hedge on doubled bid: already tested today (crash-put take, Sharpe 1.90-1.91 vs 1.83, 2020/2022 only, lead).
 9. QQQ put vs VIX call spread: already tested today (VIX $0.33-0.51 per $ vs QQQ 0.75-0.82); sharp/slow split not re-run, no VIX chains cached, ThetaData down.
 10. Bull put spread only while covered call open (120 sessions): 0.10/0.02 7d x2 edge +1.36; best 0.30/0.15 14d x2 36.73/2.01/-8.81 (IS 39.18/2.10, OOS 34.44/1.93) edge +4.11, 18 spreads all winners, -20% gap stress 10.1% equity. Small-n lead, inside path noise ±3, not adopted.
+## 2026-12-16 — Ten wheel ideas (batch 6): none adopted; double calendar = mid-fill-only lead
+`engine/experiments/wheel_ideas_batch6.py`, final wheel 2020-03 to 2026-12, base 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD).
+1. Put by effective price (strike - premium + fee): base 20-delta discount avg 3.38% (p10/50/90 2.03/3.17/5.09%).
+   Min-discount floors 1-4%: 22.7-27.8 / 1.08-1.45 / -17..-26. Refuted.
+2. Call strike where strike + premium clears cycle basis (plain or call-credit-adjusted): 23.2 / 1.17 / -29;
+   block variants 24.15 / 1.15 / -36.4 (2022 -25..-33 vs +28). Refuted.
+3. Package close of deep ITM call + shares at time value <= 0.05-0.2%: 31.3 / 1.77 / -14; <= 0.4%: 30.6 / 1.77 / -11.8.
+   Only 1.5-2 sessions earlier, 7-13 times. Refuted (no dividends/early exercise in engine).
+4. Post-assignment put spread 3-5 sessions: QQQ after assignment +0.89/+2.20/+2.79% at 1/3/5d vs +0.07/+0.22/+0.37% all
+   sessions; losses don't cluster. All variants 30.3-31.75 / 1.79-1.83. Refuted.
+5. Put-spread wing by protection in fixed selloff under debit cap: best 32.38 / 1.85 / -10.98 (cap 10% of premium, -10%
+   scenario) beats fixed -2/-3/-5% wings (29.3-30.6 / 1.80-1.82) but ties base. Not adopted.
+6. Double calendar (7d 0.25-delta put + call short, same strikes ~30d long, close at 7d expiry), 288 weeks, $0.65 x 3 legs/side:
+   mid fills: double +3.38%/wk on debit t 2.31 (2020-22 +2.31, 2023+ +4.08), quiet weeks +4.43 t 2.45; put cal +3.38 t 1.14,
+   call cal +4.06 t 1.35. Overlay 2% of equity/week: 34.29 / 1.96 / -12.73; quiet 33.83 / 1.93 / -9.97.
+   Natural fills: double -1.28 t -0.89, quiet +0.30, put/call alone -1.1/-1.3. Edge lives inside the spread: lead only
+   if live fills reach mid on 4-leg orders; not adopted.
+7. XND-style call spread against shares (QQQ chain proxy, delta-matched): 20.3-22.0 / 0.97-1.05 / -23..-33. Shares never
+   leave, cycle stops. Refuted.
+8. Earnings hedge, 162 mega-cap reports (AAPL MSFT NVDA AMZN META GOOGL), per $1 debit: stock ATM/-5% put spread pays
+   $0.25 per -1% QQQ (corr -0.49), QQQ ATM/-3% $0.45 (corr -0.81); natural fills stock -0.21/$ t -3.43, QQQ -0.06.
+   QQQ spread offsets the ETF loss ~2x better; neither pays for itself. Refuted.
+9. ZEBRA (2x 0.70-delta, 1 ATM, ~60d) vs 0.90-delta call vs shares, 20-session hold, 213 entries: minus shares zebra
+   -0.35% (mid, t -5.0) / -0.85% (nat); deep call -0.21% / -0.52%. Time value 1.43% vs 1.26% of spot. Refuted.
+10. Cap next put strike at old strike after rally (+1/+2/+3/+4%): 31.21/1.81/-9.60, 30.31/1.76/-9.72, 31.24/1.78/-10.82,
+   31.86/1.81/-10.80; premium given up 1.57-0.66%/yr; ITM expiries 6->1 at +1%. Refuted.
