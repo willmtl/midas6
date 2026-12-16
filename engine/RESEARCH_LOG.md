@@ -6575,3 +6575,20 @@ Script: `engine/experiments/wheel_held_spread_volsize.py`, second run. Only "hig
 - Seed 11: 37.25 / 1.96 / -8.43, edge +9.62 (36.82 / 1.95 / -8.89, +7.77)
 
 Verdict: on these 9 draws the edge is higher in all 9, and the drawdown is lower or equal in all 9. Sharpe is up in 5, equal in 2 and down 0.01-0.02 in 2. Across all 13 masks, high vol big beats fixed k 2 on edge in 12; the exception is seed 5 (-17.08 vs -16.38). The gain is small: Sharpe about +0.01 to +0.04, drawdown about 0.2 to 1.5 points better. A consistent but modest refinement, which would replace k 2 if the candidate is ever adopted. Not adopted; the candidate still needs the user's confirmation.
+
+## 2026-12-16: final wheel with put leverage set by realized vol
+
+Script: `engine/experiments/wheel_lev_rv.py`. The final wheel's put leverage (`lev` Series) is set each day by QQQ's 20-day realized vol relative to its expanding median, either the ratio ("high vol more") or its inverse ("low vol more"), clipped to 1.0-1.5x, 0.75-1.5x or 1.0-2.0x. It is compared with constant leverage at the same average, interpolated on the frontier. Columns: all | IS to 2023 | OOS 2024+, CAGR / Sharpe / max DD.
+
+Constant leverage: 1.0x 31.28 / 1.83 / -9.56; 1.1x 34.56 / 1.81 / -11.00; 1.2x 37.22 / 1.80 / -12.28; 1.3x 40.32 / 1.79 / -13.71; 1.5x 46.93 / 1.77 / -16.05; 2.0x 62.36 / 1.75 / -21.81.
+
+| rule | avg lev | all | IS | OOS | frontier at avg |
+|---|---|---|---|---|---|
+| high vol more 1.0-1.5 | 1.18 | 39.81 / 1.70 / -12.50 | 44.29 / 1.76 / -12.11 | 35.03 / 1.66 / -12.50 | 36.56 / 1.80 / -11.96 |
+| high vol more 0.75-1.5 | 1.09 | 38.09 / 1.68 / -12.19 | 42.14 / 1.72 / -11.99 | 33.71 / 1.65 / -12.19 | 34.18 / 1.81 / -10.84 |
+| high vol more 1.0-2.0 | 1.24 | 44.08 / 1.64 / -15.35 | 51.27 / 1.67 / -15.35 | 36.07 / 1.67 / -12.79 | 38.60 / 1.79 / -12.91 |
+| low vol more 1.0-1.5 | 1.14 | 33.64 / 1.81 / -12.08 | 35.95 / 1.91 / -11.17 | 31.60 / 1.73 / -12.08 | 35.56 / 1.80 / -11.49 |
+| low vol more 0.75-1.5 | 1.04 | 28.33 / 1.85 / -10.10 | 29.53 / 1.96 / -9.72 | 27.63 / 1.76 / -10.10 | 32.44 / 1.82 / -10.07 |
+| low vol more 1.0-2.0 | 1.16 | 33.62 / 1.81 / -12.12 | 35.92 / 1.90 / -11.31 | 31.61 / 1.73 / -12.12 | 36.26 / 1.80 / -11.82 |
+
+Verdict: refuted on Sharpe. "High vol more" beats the frontier's CAGR by 3.3 to 5.5 points, but Sharpe falls to 1.64-1.70 (frontier 1.79-1.81) and the drawdown is deeper. The CAGR gain is mostly IS (2020-2022). OOS, high vol more 1.0-1.5 makes 35.03 at Sharpe 1.66, against constant 1.2x OOS 35.16 at 1.73. "Low vol more" loses 2 to 4 CAGR against the frontier at about the same Sharpe. Unlike the held spread, the wheel's own puts gain nothing from vol sizing under the Sharpe-first rule.
