@@ -6501,3 +6501,15 @@ Script: `engine/experiments/wheel_held_spread_width.py`. The long leg moves from
 | seed 8 | 33.09 / 1.79 / -13.77, edge -7.42 | 33.96 / 1.76 / -16.28, edge -13.58 |
 
 Verdict: the narrower wing is worse than the 0.02 wing at every matched point. At k 2 it gives up 2.4 CAGR and the bad draws still reach -12.9 to -13.8. At k 3 it matches the 0.02 wing's tail with less CAGR. A capped wing barely changes the bad-draw drawdowns, which suggests they are not single-spread blowups. Possible causes, not verified here: the 0.02 wing rarely pays out while the 0.05 wing costs premium every week, and spread losses land in the same weeks as the shares fall. Keep 0.10/0.02.
+
+## 2026-12-16: held-shares bull put, where the drawdown comes from
+
+Script: `engine/experiments/wheel_held_spread_tail.py`. For the bull put 0.10/0.02 x2 it computes each spread's expiry P&L at intrinsic, with entry at the close bid/ask and slip 0.25. It counts how often each leg ends ITM. Inside the candidate's max-drawdown window it compares the candidate with the plain wheel and sums the spreads expiring there. Masks: all held days, and bad draw seed 5.
+
+- All held days, 36.61 / 1.93 / -8.89: 142 spreads, short leg ITM at expiry 4 times, long 0.02 leg ITM 0 times. Worst spreads -3.22%, -2.55% and -0.35% of equity. Max-drawdown window 2024-04-11 to 2024-04-19: candidate -8.89%, plain wheel -5.74% over the same days. One spread expired in the window, at -3.22%.
+- Seed 5, 34.58 / 1.83 / -16.38: 139 spreads, short ITM 5, long ITM 0. Worst spreads -6.64%, -3.22% and -2.86%. Max-drawdown window 2024-07-10 to 2025-04-08, the plain wheel's own max-drawdown window: candidate -16.38%, plain wheel -9.56%. 11 spreads expired in it, summing -7.43% of equity.
+
+Verdict on the two guesses from the narrower-wing entry:
+- The 0.02 wing never ended in the money at expiry, in either mask. It acts only as a margin cap and a mark-to-market buffer. This is consistent with the 0.05 wing just costing more premium.
+- The spread losses do pile into the wheel's own drawdowns. In seed 5 they add -7.4% on top of the wheel's -9.6% during the 2024-07 to 2025-04 fall. Most of that comes from one spread at -6.6%. So the bad-draw tail is mostly one bad spread in a falling market: the drawdown depends on whether a spread is open in that crash week.
+- This partly contradicts the earlier reading that the bad draws are "not single-spread blowups". A capped wing doesn't cap that spread much, because the loss sits between the 0.10 and 0.05 strikes.
