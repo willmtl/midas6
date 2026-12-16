@@ -8842,3 +8842,23 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+## 2026-12-16: Wheel ideas batch 16 (10 ideas + MNQ skew proxy), final QQQ wheel and standalone put-write (`engine/experiments/wheel_batch16a.py`, `wheel_batch16b.py`)
+
+Base: final wheel 31.28 / 1.83 / -9.56 (158 puts); standalone weekly put-write (no calls, assigned shares sold next close) 9.10 / 1.09 / -11.71 (341 puts). Edge = CAGR over the same strategy at the constant leverage with the same max DD. Reports: `engine/reports/wheel_batch16a.txt`, `wheel_batch16a_item4.txt` (item 4 after the fix below), `wheel_batch16b.txt`.
+
+Fix: `wheel(part=...)` never fired on expiry day because the EOD surface has no expiry-day rows; it now falls back to the raw `t.quote` ask.
+
+1. Put stop at 2x/3x credit, raw vs IV-confirmed (re-priced at sale IV still >= m x credit). Wheel: all lose 14-23 CAGR edge (2x raw 12.13/1.46, IV-confirmed 10.85/1.33). IV-confirmed stops on the wheel (n 38) cost $1.61/sh vs holding (t -1.94): most recover. Standalone: 2x raw edge +3.18 (IS 2.04, OOS 1.54 Sharpe), IV-confirmed +0.93, 3x negative. IV confirmation adds nothing. Weak standalone lead only.
+2. Put strike by implied miss size (mid / digital P(ITM)). Same-day small minus big miss -0.00015 of strike, t -0.23 (333 days). All choosers below base on wheel and standalone. Refuted.
+3. Covered calls by upside budget at +10% vs fixed fraction. Wheel: all lose 9-35 edge (leftover shares stall between call signals). Standalone covered-call book: Sharpe 0.79-0.84 vs B&H 0.83, only CAGR traded for DD. Refuted.
+4. Bull put spread closed between strikes on expiry day vs assignment. Event study 0.20/0.10: 122 expiries, close costs +$1.12/sh vs assign + sell next open (t 2.47), +0.12 vs next close (t 0.15); 0.30/0.15 +0.70 (t 1.33). Wheel: closing loses 21-31 CAGR (no assignment = no call legs). Standalone "close every ITM put on expiry day" 11.27 / 1.48 / -9.38, edge +3.98, IS 12.39/1.42, OOS 9.97/1.72, n 48: weak lead, conflicts with the per-expiry cost; wings lose to no wing.
+5. Buy limit at the strike vs the put: wheel limit - put -0.00038/strike (t -0.42), standalone -0.00080 (t -1.47); weekly book put 12.99/2.40 vs limit 8.31/0.96. Put wins.
+6. Outright 1-week call at the put strike, same dollar delta: call - put -0.00158 (t -1.79) wheel, -0.00149 (t -3.50) standalone. Put wins.
+7. One net exit target for the covered-call position: wheel +1% edge -9.95, +2/3/5% never trigger. Standalone collar: target 2% 5.73/0.49 vs legs 5.61/0.48, 5% 6.41/0.52 but IS 8.34 OOS 4.16; noise. Refuted.
+8. Stock-price floor on the resting put order: wheel -25 to -35 edge; standalone -2% +1.56 (IS 11.04/1.18, OOS 14.59/1.81), -1.5% -0.25, tighter negative. Non-monotonic, refuted.
+9. QQQ put 10:05 vs 09:35 on VIX settlement Wednesdays (n 80) vs other Wednesdays (n 267, cached days only): delta-adjusted bid change -0.49 bp (t -2.06) vs +0.03; difference -0.52 bp t -1.71; IV -0.26 vs -0.13 pts. Selling at 09:35 on settlement days is ~0.5 bp of strike better, but the final wheel sold only 2 of 158 puts on settlement days. Immaterial.
+10. USO leftover shares after the 1:8 reverse split: old rule stalls (-9.28 CAGR, 3 puts); sell residual and top up both 0.08 / 0.13 / -63.5 (267 puts); B&H 7.24. Either fix restarts the wheel; adopt either as a code rule, no P&L difference.
+11. MNQ overnight skew warning. MNQ options data unavailable; proxy = QQQ 25-delta put - call IV at 09:35 minus the prior close (1,679 days). Wider skew predicts slightly HIGHER put P&L, not losses: +1.57 bp per pt (t 2.49) controlling for gap and ATM IV, +2.04 (t 2.72) with prior skew. Skip top 20% widening: wheel edge -19.30, standalone -1.94; top 10%: -0.60 / -0.43. No warning value; refuted.
+
+Verdict: nothing adopted. Leads (standalone only, weak): close every ITM put on expiry day (+3.98 edge, n 48), 2x raw put stop (+3.18).
