@@ -5168,3 +5168,8 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Shorts: "minimum bid price requirement", "clinical hold", "complete response letter", "Wells notice"; longs: "special cash dividend", "letter of intent", "positive topline", "record revenue" (no cells returned).
 - IS-best: min bid price short all/21, IS Sharpe 1.50, OOS 2021+ +9% Sh 1.09, all/63 +17% Sh 1.17; but n = 28 events in 10 years ($3 price filter removes nearly all sub-$1 deficiency names), before borrow (reverse-split names: median ~73%). Too thin and borrow-bound.
 - Everything else OOS <= +9%: biotech shorts (clinical hold, CRL) and Wells notice positive IS, negative 2021+.
+
+## 2026-12-16 8-K phrase batch 6 (pre-registered): refuted
+- Longs: three guidance-raise wordings; shorts: "lowers full year guidance", "material weakness", "should no longer be relied upon", "delisting determination". "record revenue" returned nothing again (twice).
+- IS-best: "raises full year guidance" all/63 IS Sh 0.73, OOS 2021+ +4% Sh 0.30. "raised its full year" (n 10070) OOS -1%.
+- Best OOS: material weakness / delisting determination shorts small/21 +12..+15% Sh 0.5-0.6, IS negative, before borrow.
