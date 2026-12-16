@@ -4945,3 +4945,30 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 Ten ideas on the final QQQ wheel
+`engine/experiments/wheel_ten.py <test>`. Final wheel 31.28 / 1.83 / -9.56 (IS 33.20 / 1.91, OOS 29.59 / 1.76), 158
+puts, 21 calls, 63 rolls. Overlays are compared at the same max DD on the 1.0..2.0 leverage frontier ("edge" = CAGR pts).
+1. `parity` CSP vs buy-write at the same strike, executable quotes + $0.01/share stock cost + dividends: CSP cheaper on
+   71% of 158 sales, mean +$0.31/share (+7.4 bp of strike); at mids the gap is +$0.05 (parity holds, the gap is the call
+   bid). 0 early-exercise risks. Picking the cheaper package each time: +0.49 pt/yr (46 buy-writes). Small; not adopted.
+2. `spread` put spread on call days (21 sales): 3%/6% x1 32.39 / 1.86 / -8.95 edge +1.11, x2 33.50 / 1.89 / -9.28 edge
+   +2.23 (IS and OOS both up, 1 loser); 5%/8% x2 edge +1.41, 0 losers; 2%/5% x2 edge -0.31. Same idea as the held-days
+   bull put spread candidate; n 21: candidate, not adopted.
+3. `fly` 2/5/8% put butterfly on every put: pays on 31 of 158, payoff 0.244% vs cost 0.299% of spot; x0.5 edge -2.34,
+   x2 -18.43. Refuted.
+4. `stress` put size = budget / stress loss (QQQ -5%, IV +8 pts; median 2.72% per $ secured): budget 3% / 4% / 5% edge
+   +3.51 / +4.60 / +3.73 but Sharpe 1.72-1.75 vs 1.83 (more size when IV is low). CAGR-only, like RV leverage; not
+   adopted.
+5. `corr` hold-to-expiry put P&L vs COR1M / COR3M / VXN: R2 <= 0.002, |t| < 0.6. COR1M z leverage (a 0.25/0.5) edge
+   -1.2..-15.0. Refuted.
+6. NDXB: no ThetaData data. XND spread already refuted (xnd_xsp). Not testable.
+7. NDX (AM) / NDXP (PM) monthlies exist on ThetaData, but one contract is ~$2M notional, ~10x the $208k account. Not
+   tradable here.
+8. `cad` USD/CAD call spread (BS at 1.1x RV21) on the wheel in CAD (32.73 / 1.84 / -10.93, corr -0.13): every hedge
+   lowers Sharpe and deepens DD (h 1.0 ATM/+3% 32.51 / 1.80 / -11.63). Refuted.
+9. `placebo` 100 random roll paths matched on days left x distance buckets (43 rolls avg): 25.22 / 1.39 / -15.79 vs
+   +roll 31.28 / 1.83 / -9.56; p 0.010 CAGR, 0.000 Sharpe and DD. The roll signal is real.
+10. `replay` each of 242 orders missed (signal off that day and the day before): median -0.01..-0.15 pts, 27 orders
+   move CAGR > 1 pt. Worst: 2020-03-13 put -6.97, 2026-03-20 put -4.03, 2025-04-01 put -3.41, 2022-09 rolls -2.5.
+   Fragility sits in crash re-entry puts; never skip those fills.
