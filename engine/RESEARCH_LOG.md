@@ -4965,3 +4965,9 @@ quotes (#9, 2025 only, Theta terminal down), QQQ/SPY vol-gap iron fly (#10, batc
   t 3.9, executable -0.04% (t -1.1). "Rich" 7d/21d (> prior-event median): mid +0.18%, exec -0.01%. Outright short near straddle exec
   +0.04..+0.10%, t < 1. Post-hoc subset rich CPI (n 20): exec calendar +0.18% t 2.2, short straddle +0.43% t 2.7, both halves positive
   (<=2022 n 11, 2023+ n 9); chosen after seeing the split, small n: weak lead only, not tested as a wheel sleeve.
+- #8 follow-up, CPI sleeve on the wheel (`wheel_ideas_batch3 cpi`, `engine/reports/wheel_cpi_overlay.txt`): k x wheel equity in straddle
+  notional per CPI event, P&L at the event close kept as cash, margin not modelled. Short near straddle on all 53 CPI events x1:
+  33.47 / 1.92 / -10.11 (+0.85 CAGR), x2 34.29 / 1.97 / -9.45. Rich filter adds nothing (rich x2 +1.22, CPI-only rich median x2 +1.45,
+  all CPI x2 +1.66). Calendar x2 +0.5. All of the gain is 2020-22 (x2: 41.16 vs 37.09); 2023+ 29.26-29.75 vs 29.45 = zero. Worst
+  event -1.15% of notional (x2 = -2.3% of equity); a 2022-style CPI gap bigger than the straddle would cost more. The 2022
+  inflation era drove it, no edge since. Refuted, not adopted.

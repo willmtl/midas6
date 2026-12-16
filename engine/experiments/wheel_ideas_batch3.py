@@ -186,6 +186,25 @@ def evcal(bt):
                     ("rich <=2022", r[r.rich & (r.ev.dt.year <= 2022)]), ("rich 2023+", r[r.rich & (r.ev.dt.year >= 2023)])):
         cells = " ".join(f"{c} {g[c].mean() * 100:+.3f} (t {g[c].mean() / g[c].std(ddof=1) * len(g) ** .5:+.2f})" for c in ("cal_x", "cal_m", "short_x", "short_m"))
         print(f"  {name:30s} n {len(g):3d} {cells}")
+    return r
+
+
+def overlay(bt, e, base, r):
+    """Rich-CPI sleeve on the wheel: at each signal event, k x wheel equity (at the prior close) in straddle notional
+    (k x E / (100 S) pairs), P&L booked at the event close and kept as cash (no interest). Margin not modelled."""
+    cpi = r[r.kind == "CPI"].copy()
+    cpi["rich_cpi"] = cpi.ratio > cpi.ratio.expanding().median().shift(1)        # prior CPI events only
+    sess = pd.DatetimeIndex(bt.sessions)
+    for sig in ("rich", "rich_cpi", "all"):
+        g = cpi if sig == "all" else cpi[cpi[sig]]
+        for col in ("short_x", "cal_x"):
+            print(f"  CPI {sig:8s} {col}: n {len(g)} worst {g[col].min() * 100:+.2f}% best {g[col].max() * 100:+.2f}%", flush=True)
+            for k in (0.5, 1.0, 2.0):
+                pnl = pd.Series(0.0, e.index)
+                for _, x in g.iterrows():
+                    d0 = sess[sess.searchsorted(x.ev) - 1]
+                    pnl[x.ev] += k * e[d0] * x[col]
+                show(f"  +CPI {sig} {col} x{k}", e + pnl.cumsum(), [], base)
 
 
 def main():
@@ -232,8 +251,10 @@ def main():
             print(f"civ N{n}: signal days {int(sig[iv.index.min():].sum())}, blocked {int(blocked.sum())}; 5d QQQ fwd blocked "
                   f"{fwd[blocked].mean() * 100:+.2f}% vs kept {fwd[sig & rich].mean() * 100:+.2f}%")
             show(f"civ calls only if IV > {n}d median", *run(bt, calls=sig & rich), base)
-    if "evcal" in what:
-        evcal(bt)
+    if "evcal" in what or "cpi" in what:
+        r = evcal(bt)
+        if "cpi" in what:
+            overlay(bt, e, base, r)
 
 
 if __name__ == "__main__":
