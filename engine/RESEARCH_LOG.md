@@ -4945,3 +4945,23 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 — Ten wheel ideas batch 3 (user list), five new tests on the final QQQ wheel
+`engine/experiments/wheel_ideas_batch3.py`, output `engine/reports/wheel_ideas_batch3.txt`. Baseline final wheel 32.63 / 1.83 / -10.78
+(CAGR / Sharpe / max DD), 160 puts, 15 assigned. Already covered elsewhere, not rerun: reused 35-45d hedge (#4, `xnd_xsp.py`), real XND
+quotes (#9, 2025 only, Theta terminal down), QQQ/SPY vol-gap iron fly (#10, batch 2), deep ITM call for shares (#7, `wheel_itm_call.py`;
+6-12 month chains not cached, chain_eod holds DTE <= 60).
+- #2 Strike by premium minus expected loss (empirical QQQ h-session returns 2016-12+, raw or vol-scaled; max (mid - E[payoff]) / strike):
+  0.10-0.30 delta 27.4-28.0 / 1.50-1.51 / -14..-20, 0.15-0.25 30.2 / 1.69 / -17. Assignment rate up (11-13% vs 9.4%). Refuted: the
+  rule drifts to richer, nearer strikes that lose more than they collect.
+- #3 Protection under pressure (put reaches >= 0.35 / 0.45 delta, buy same-expiry put 2-4% below at mid): 31.2-31.6 / 1.78-1.82,
+  DD -9.3 at 0.35/2% (vs -10.8). Buy back outright: 11.5-15.1 CAGR. Always-on wing: 29.1-30.3 / 1.79-1.80. Conditional beats always-on
+  by ~1-2 CAGR but still -1.1..-1.4 vs no hedge, Sharpe not higher. Refuted.
+- #5 Call spread over shares (buy same-expiry 0.10/0.15/0.25-delta call with each 0.50 call): +0.0 / +0.2 / +0.4 CAGR, Sharpe 1.83-1.84,
+  DD -10.0..-10.1. Noise (15 assignments only); long call marked at intrinsic. Not adopted.
+- #6 Calls only when the 0.50-delta 7d call IV > its 20d / 60d median: -0.07 / -0.20 CAGR. Blocked days are the ones where QQQ kept
+  falling (5d fwd -0.56 / -0.80% vs +0.57% kept): the filter skips the best call days. Refuted.
+- #8 FOMC/CPI calendar (sell ~7d ATM straddle, buy ~21d, prior close -> event close, 104 events 2020-03..2026-12): mid +0.13% of spot
+  t 3.9, executable -0.04% (t -1.1). "Rich" 7d/21d (> prior-event median): mid +0.18%, exec -0.01%. Outright short near straddle exec
+  +0.04..+0.10%, t < 1. Post-hoc subset rich CPI (n 20): exec calendar +0.18% t 2.2, short straddle +0.43% t 2.7, both halves positive
+  (<=2022 n 11, 2023+ n 9); chosen after seeing the split, small n: weak lead only, not tested as a wheel sleeve.
