@@ -5178,3 +5178,7 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Shorts: NT 10-K (5076 events), NT 10-Q (8791), UPLOAD comment letters (23785), S-3 shelf (7146); longs: SC 13G (28656), SC TO-T tender target.
 - IS-best: NT 10-K short all/21 (n 591 after filters) IS Sh 0.66, OOS 2021+ +4% Sh 0.32.
 - Best OOS: NT 10-Q short small/21 +16% Sh 0.87 but IS negative (-0.23 Sh), before borrow. Nothing else near.
+
+## 2026-12-16 FDA original approvals (fda_approvals.py, openFDA drugsfda): refuted
+- 8993 ORIG approvals 2016-10+, 273 matched to 66 tickers by exact sponsor name (mostly generics makers; small biotechs rarely match).
+- Long: IS-best small/5 (n 24) IS Sh 0.82, OOS +0% Sh 0.10; all/63 OOS +8% Sh 0.7 = beta. Short: all cells negative IS. Approvals priced (PDUFA dates known).
