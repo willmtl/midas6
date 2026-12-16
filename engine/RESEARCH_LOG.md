@@ -8749,3 +8749,11 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+## 2026-12-16 Late-week intraday take, bull filter (wheel_intraday_late.py)
+2022 lost at every trigger, so the take was re-tested with bull filters known at the prior close. Per share, take + re-sell minus hold:
+- QQQ > 200d SMA (65% of rows), all rows: up 0.5% n 117 +$1.075 t 7.13 (IS +$0.984, OOS +$1.185); up 1% n 63 +$1.002 t 3.49. Every year positive (2023 weakest +$0.02..+$0.40).
+- One row per put (first trigger, no overlap): up 0.5% 74 puts +$1.015 t 8.21 win 91% worst -$2.57 (IS t 4.49, OOS t 9.48); placebo (calm day, 10:30) 30 puts +$0.060 t 0.12.
+- 50d > 200d: up 0.5% +$0.989 t 5.70, up 1% +$1.106 (one put worst -$11.25). QQQ > 50d weaker (+$0.626, 2022 still -1.22). DD from 52w high > -10%: +$0.877.
+- Unfiltered (for contrast): up 0.5% +$0.478 t 2.34, 2022 -$0.91.
+Verdict: lead. In a bull regime the up-move take beats the calm-day placebo, so it is timing, not just extra exposure. Filter chosen after seeing 2022 (mild hindsight; 3 of 4 standard filters agree). Next: equity-curve test on the live wheel vs leverage frontier before any live use.
