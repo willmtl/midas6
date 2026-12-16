@@ -5102,3 +5102,5 @@ long and short both lose or ~0 in both halves. PennyStocks first mention after 9
 Sharpe 1.97, but 2024+ +1% (feed nearly stops: 320 articles in 2024, none after). Re-split inside the feed's life
 (rank 2021-09..2022, check 2023): IS +130..147% is the 2022 penny crash; 2023 +12..17%, Sharpe 0.62-0.97 vs SPY 16.2%/1.05,
 before borrow fees (penny-stock borrow often 50%+/yr). Not a 100% edge.
+Zacks "Strong Buy"/"Rank #1"/"Bull of the Day" first headline after 90d (`news_pr_burst zacks`, 1,830 events): long IS-best
+all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Refuted.
