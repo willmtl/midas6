@@ -160,3 +160,7 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    quiet weeks only 5% 35.52 / 2.01 / -9.68. Worst week -75% of debit, p5 -39%, avg debit $9.80.
    By year (0.25, mid): 2020 +7.6, 2021 -2.3, 2022 +1.7, 2023 +0.5, 2024 +6.6, 2025 +8.5, 2026 +1.7 %/wk.
    Candidate: 0.15-delta double calendar, 2-3% of equity/week, if fills stay within ~25% of half-spread. Not in live.
+6c. Double calendar tab on the QQQ wheel page `engine/reports/qqq_wheel.html` (4th tab, notes in "Strategy, in full"):
+   0.15 delta, 1% of equity/week, all weeks, mid fills: 33.84 / 1.93 / -11.19 vs wheel 32.63 / 1.83 / -10.78 (2%: 34.98 / 2.00 / -11.59), 263 weeks.
+   Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
+   (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
