@@ -8494,3 +8494,13 @@ Final QQQ wheel log (0.20-delta 7-day puts, +roll, earnings skip), fixed $208,62
 2. Put-spread hedge, long at short-strike moneyness (a=0) or 2% lower, short 5% lower, same expiry, notional matched, long at ask / short at bid. Payoff per $ premium: a=0 QQQ 0.82 vs XSP 0.50; a=0.02 QQQ 0.75 vs XSP 0.43. On 25 ITM puts with quotes the QQQ spread offsets 86% (a=0) / 35% of the $93,512 loss, XSP 55% / 30%; when SPX fell < 2% XSP offsets 0-3% (tech-only selloffs unhedged). XSP at mid would be cheap ($33k vs $105k executable): its EOD quotes are very wide. Refuted: XSP is not a cheaper hedge; both hedges return < $1 per $1.
 3. Reused 35-45-day put (0.95 x short strike, n contracts, bought on a sale when none held, sold at bid on assignment or before it lapses) vs weekly same-expiry wing at 0.95 x strike: wing net cost $16,664 ($105/sale), recovers 10% of the $104,096 assignment loss; reused put bought 45x, premium $96,408, recovered $112,951 (net +$16,543), 108% of assignment loss. By year the reused put gains only in 2022 (+19.9k) and 2025 (+20.7k), loses 5-8k in 2021/23/24/26. Realized-flow overlay: wheel + reused 31.51 / 1.85 / -8.39 (2023+ 27.92), wheel + wing 31.03 / 1.78 / -9.99, wheel 31.28 / 1.83 / -9.56. Lead: crash insurance that paid in 2 of 7 years; cash-flow (not daily) marks; not adopted.
 4. QQQ vs XND same exposure, 2025: 8 of 15 sales have an XND quote at the same expiry and strike; XND credit after fees lower on all 8 (QQQ $4,306 vs XND $2,583), spread/ask 42% vs 2%; switch rule never fires. Refuted (2025 only).
+
+## 2026-12-16 All leads stacked on the live wheel (wheel_all_leads.py)
+Live wheel (earnings skip) + A held-no-option-day bull put 0.10/0.02 x2 (no earnings skip) + D double calendar 0.15 delta 1%/wk + CPI legs (corrected missing-leg pricing, 68 events, rich = implied move > prior median, 24 events). Dollar P&L added on wheel equity. cagr/sharpe/dd all | IS <=2023 | OOS 2024+ | edge all/IS/OOS:
+- live wheel 31.28/1.83/-9.56 | 33.20/1.91 | 29.59/1.76
+- +A 35.46/1.90/-8.89 | edge +6.41 +9.11 +4.86
+- +D mid 32.49/1.92/-9.54 edge +1.25 (IS -0.31); +D 25% fill 32.17/1.90 edge +0.48 (IS -1.10)
+- +CPI straddle rich 31.11/1.81/-8.99 (Sharpe down); +CPI fly 3% x2 rich 30.92/1.78; all-event versions worse (fly all 30.34/1.71/-12.11)
+- **A+D mid 36.48/1.98/-8.70, edge +8.04 +8.77 +6.49** (best); A+D 25% fill 36.21/1.95/-8.84 edge +7.33
+- A+D mid + CPI straddle + fly rich 36.06/1.90/-9.61 edge +4.66: CPI legs cost Sharpe 0.08 and 3.4 edge. Drop CPI.
+Verdict: candidate combo = live wheel + held spread + double calendar 1%; CPI legs refuted (consistent with missing-leg artefact finding). Not live without confirmation.
