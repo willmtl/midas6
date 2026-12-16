@@ -8842,3 +8842,23 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+## 2026-12-16 Wheel ideas batch 16: ten add-ons on the final QQQ wheel (`engine/experiments/wheel_ideas_batch16.py`)
+
+Base: the final wheel, 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), halves 37.1 / 29.5. `wheel.py` gains `ccancel` and records the sale day in the short.
+HYG and SQQQ EOD chains for 2020-2026 were fetched this run.
+
+| # | Idea | Result | Verdict |
+|---|---|---|---|
+| 1 | +roll signal with QQQ distributions since the sale added back to spot | 30.47 / 1.77 / -10.78, CAGR edge -2.16. Base had 67 rolls, adjusted 71. Only 4 dropped, all near the Sep ex-dates of 2022 and 2023; the 8 new ones are path changes | refuted: ex-div rolls are rare and not harmful |
+| 2 | Cancel the unfilled covered call when the fill day breaks the signal day's high | 27.19 / 1.50 / -18.46, edge -5.44. Per event (n 19): kept upside 2.36% vs forgone premium 1.43%, net +0.93% t 1.64, but the path DD doubles | refuted |
+| 3 | HYG 30d 0.25d-put minus ATM IV (252d z-score) as a warning on new 0.20d QQQ puts | Puts at z>1 earn more (+0.31%, n 27) than at z<=1 (+0.14%). OLS controlling for HYG 20d return and VIX: skew_z t -0.07, VIX t 3.30 | refuted: no warning; VIX carries everything |
+| 4 | Covered call at >=0.75 delta: buy it back and keep 100(1-delta) shares vs hold | n 13, -0.22% per $ t -1.96, hit 31%; worse both when QQQ is up and when it is down | refuted |
+| 5 | Covered call vs resting sell limit at the strike to expiry | The ATM limit is touched 100% of the time. CC minus limit +0.61% per $ t 2.45, hit 85% (premium 1.48%) | keep the covered call |
+| 6 | 35-45d ~5% OTM put held over the held episode vs a fresh 7d put each week | Long put -3.44% per episode, weekly -2.84%, versus call credit of 2.26%. Long minus weekly -0.60% t -1.65 | refuted: either hedge costs more than the calls bring in |
+| 7 | Cash weeks: QQQ 0.20d/-5% bull put spread vs SQQQ 0.20d/+15% bear call spread at equal loss at QQQ -10% | 171 weeks, QQQ +1.02% / SQQQ +0.90% per $ stress, Sharpe 0.41 / 0.42, corr 0.95. SQQQ minus QQQ -0.13% t -0.27 | tie; no reason to switch (cash-week spreads were already refuted) |
+| 8 | Exercise an ITM protective put vs sell put at bid + shares at close (fees in) | Exercise is better in 44.5% of quotes. In buckets >=3% ITM with 1-7 DTE, and >=6% ITM with 8-21 DTE, it wins 59-69% at +2.5..+7.9 bp. Shallow or longer-dated puts carry time value: sell (-14..-153 bp) | execution rule only: exercise deep-ITM short-dated puts when bid < intrinsic. Few bp |
+| 9 | Call-spread upper strike from past 5d follow-through vs fixed +2% at the same debit | Rebound (n 125): median minus fixed -5.05% per $ debit, t -1.23. Breakout (n 353): median -4.45% t -1.52, p75 -0.83% t -0.86 | refuted |
+| 10 | Reprice only after an improved quote persists 2 snapshots vs every better mid (1-min, 45 days) | Credit vs 15:30 mid: -2.42% vs -2.61%, diff +0.19% t 0.55; fill 82% vs 80%; 46% of mid rises reverse next minute | noise; the live runner does not chase quotes anyway |
+
+Nothing adopted. Limits: experiment wheel pays no dividends to shares (affects 1 only via path); n is small for 2, 4, 5, 6 (13-20 events).
