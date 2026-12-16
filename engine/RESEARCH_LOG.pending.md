@@ -173,3 +173,10 @@ Verdict: take refuted (lowers edge vs plain hedge; trigger = placebo). Plain 3% 
    0.15 delta, 1% of equity/week, all weeks, mid fills: 33.84 / 1.93 / -11.19 vs wheel 32.63 / 1.83 / -10.78 (2%: 34.98 / 2.00 / -11.59), 263 weeks.
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
+
+### 2026-12-16: wheel batch 7 (`engine/experiments/wheel_ideas_batch7.py`), base 32.63 / 1.83 / -10.78
+User list of 10. Already tested, not re-run: put-spread collar (call-funded put spread -1..-8), CPI/FOMC hedge and close/reopen (macro skips lose, event spread net P&L < 0), IV-rich butterfly (smile mispricing dies at bid/ask), SPY vs QQQ hedge (XSP 0.43-0.50 per $ vs QQQ 0.75-0.82). Untestable: MNQ overnight puts and VIX put spreads (no MNQ/VIX chains cached, ThetaData down), order clips (no quote sizes or fill log).
+- 3 split calls (rest at 0.50): 25/50/75% of lots at 0.25 delta 23.40/25.71/28.82, Sharpe 1.57-1.65; at 0.10 19-24; uncovered 12.9-18.1 (Sharpe 1.16-1.42); all at 0.25 30.03/1.54/-14.13. 12-23 partial call-aways. Every split loses: kept shares miss the next put cycle. Refuted.
+- 4 put delta at the next open (today's spot/IV, T minus the overnight gap): every day 29.24/1.58/-21.63; weekend/holiday only 30.94/1.74/-12.88. Strikes move +0.12..+0.21% of spot closer to the money. Refuted.
+- 7 wing on a share of the put lots, leverage matched on the loss at a -10%/-20% gap below the strike: -3% wing on 25% x1.27 39.87/1.81/-13.16 vs plain x1.25 40.08/1.81/-13.26; on 50% x1.54 46.81/1.79/-16.11 vs plain x1.5 47.84/1.79/-16.08; more hedged lots and leverage lower Sharpe (1.68-1.76). -5% wing the same. Equal to plain leverage at best. Refuted. All lots share one strike, so hedged and unhedged lots get assigned together.
+Verdict: nothing adopted.
