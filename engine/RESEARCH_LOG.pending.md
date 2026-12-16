@@ -173,3 +173,29 @@ Verdict: take refuted (lowers edge vs plain hedge; trigger = placebo). Plain 3% 
    0.15 delta, 1% of equity/week, all weeks, mid fills: 33.84 / 1.93 / -11.19 vs wheel 32.63 / 1.83 / -10.78 (2%: 34.98 / 2.00 / -11.59), 263 weeks.
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
+
+## 2026-12-16 — Wheel ideas batch 8
+`engine/experiments/wheel_ideas_batch8.py` (`match bw early flex fomc biddelta jade cal3`). Base 32.63 / 1.83 / -10.78.
+1. Delta-steady roll (new put $delta = closed put's): closed put averages 18.3% of cash at the roll vs 20.3% for the
+   reset 0.20 put, so the reset adds ~7% exposure (median 107%). Matching: 27.86 / 1.56 / -13.98, same at caps
+   0.30-0.50. Refuted, keep reset to 0.20.
+2. Buy-write vs short put (same strike/expiry, carry, dividends, early call exercise): 160 sales, ex-div inside 17,
+   call exercised early 5. Mid: -0.10 bp of strike/trade (t -0.10). Natural (bids, stock at ask + $0.005/sh): -6.19 bp
+   (t -5.70), -1.46%/yr. Parity holds; buy-write only costs spread. Refuted.
+3. Deep-ITM early-assignment flag (time value <= K·r·days + slack·S): slack 0 no flags; 0.1%/0.2% 4-6 puts, all 2
+   sessions left, all ended ITM. Forced assignment 31.33 / 1.79; buy back 22.2-22.5 / 1.57-1.58. Hold, don't buy back.
+   No broker assignment records in repo to check against.
+4. FLEX European vs listed American: early-exercise premium at sale $0.46/contract (p90 $1.06) vs half spread $2.37,
+   0.28% of premium; flagged deep-ITM days $2.89 (max $7.02). FLEX wider spreads eat it. Refuted.
+5. 1DTE vs 0DTE last-hour condor: untestable, cached QQQ 0DTE 58 days, 1DTE 75, no day with both; ThetaData down.
+6. FOMC press-conference reversal (13:55-14:25 move, 14:25-15:00 reversal >= 50%, 15:00 vertical, out 15:55):
+   n 22, mid +2.9% (t 0.60), natural -2.6%; no-reversal days n 31 natural -6.6%; placebo non-FOMC n 98 natural -5.3%.
+   Refuted (only ~30-DTE quotes cached on FOMC days).
+7. Bid-IV delta vs mid-IV delta for the 0.20 put: strike differs 10% of sales, bid pick 0.31% further OTM; held to
+   expiry -0.71 bp/trade (t -1.45). Keep mid delta.
+8. Jade lizard only when total credit >= call spread width, 9 cells (call delta 0.15/0.20/0.30 x width $1/2/3): best
+   0.30/$2 33.00 / 1.88 / -10.24 (86 of 158 qualify; 20-22 38.83, 23+ 28.90 vs 29.45); others 1.82-1.86. Best of 9,
+   gain all in 20-22: not adopted.
+9. Three-expiry put calendar (+7d +21d -2x14d) when 14d IV rich: gap z>1 n 47 mid +4.24 bp (t 1.51), natural
+   -12.81 bp (t -3.42); all natural t -12.7. Overlays 1.83-1.85. Refuted.
+10. XND put hedge vs QQQ wing: not re-run, see 2026-12-16 XND/XSP hedges (XND 0.43-0.50 per $ vs QQQ 0.75-0.82).
