@@ -4945,3 +4945,11 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 (Sharpe -0.49..-1.46); IS-best (all, 63d) 2021+ +2% CAGR Sharpe 0.31. Price already near the offer, nothing left.
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
+
+## 2026-12-16 Reddit wheel on RKT/JETS/AAPL/CCL/PLTR, refuted (standalone)
+`reddit_wheel5.py`. Post: "$8,200 premium in 3 months" wheeling these names. Plain wheel (0.25-delta 30 DTE put, 0.20-delta
+call every day, bid/ask fills, T-bills on cash), each name alone 2021-01..2026-12, cagr / Sharpe / max DD vs buy-hold:
+RKT 1.8/0.25/-58.9 vs -4.3/0.23/-84.9; JETS 4.9/0.31/-34.1 vs 4.5/0.30/-48.7; AAPL 11.5/0.61/-28.9 vs 17.0/0.71/-33.4;
+CCL 7.8/0.39/-60.6 vs 5.7/0.37/-79.6; PLTR 17.8/0.59/-66.5 vs 40.8/0.84/-84.6. SPY B&H 11.1/0.71/-25.4.
+2021-22 every name's wheel lost (RKT -24, CCL -22, PLTR -37 %/yr). Wheel cuts DD but no name beats SPY on Sharpe; premium
+collected in a good 3 months says nothing. Refuted.
