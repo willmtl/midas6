@@ -8847,3 +8847,4 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+- Rerun of the 3 empty phrases (they had timed out): "terminated for cause" 130k filings / 52k events (employment-agreement boilerplate), short every cell IS and OOS negative; "cooperation agreement" long IS Sh <= 0.27, OOS -3..-18%; "disagreement with the Company" short likewise no IS edge. Refuted.
