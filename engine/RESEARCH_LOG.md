@@ -6592,3 +6592,18 @@ Constant leverage: 1.0x 31.28 / 1.83 / -9.56; 1.1x 34.56 / 1.81 / -11.00; 1.2x 3
 | low vol more 1.0-2.0 | 1.16 | 33.62 / 1.81 / -12.12 | 35.92 / 1.90 / -11.31 | 31.61 / 1.73 / -12.12 | 36.26 / 1.80 / -11.82 |
 
 Verdict: refuted on Sharpe. "High vol more" beats the frontier's CAGR by 3.3 to 5.5 points, but Sharpe falls to 1.64-1.70 (frontier 1.79-1.81) and the drawdown is deeper. The CAGR gain is mostly IS (2020-2022). OOS, high vol more 1.0-1.5 makes 35.03 at Sharpe 1.66, against constant 1.2x OOS 35.16 at 1.73. "Low vol more" loses 2 to 4 CAGR against the frontier at about the same Sharpe. Unlike the held spread, the wheel's own puts gain nothing from vol sizing under the Sharpe-first rule.
+
+## 2026-12-16: box-spread financing for the leveraged wheel
+
+Script: `engine/experiments/wheel_box_borrow.py`. The final wheel at 1.0/1.2/1.5/2.0x put leverage, with the negative cash balance charged at the rate plus 1.5% or 1.0% (IBKR-style margin) or plus 0.4% (an SPX box-spread loan, before box commissions). Columns: all | IS to 2023 | OOS 2024+, CAGR / Sharpe / max DD.
+
+| lev | +1.5% | +1.0% | box +0.4% |
+|---|---|---|---|
+| 1.0x | 31.28 / 1.83 / -9.56 | 31.28 / 1.83 / -9.56 | 31.28 / 1.83 / -9.56 |
+| 1.2x | 37.20 / 1.80 / -12.31 | 37.22 / 1.80 / -12.28 | 37.26 / 1.80 / -12.24 |
+| 1.5x | 46.87 / 1.76 / -16.16 | 46.93 / 1.77 / -16.05 | 47.01 / 1.77 / -16.01 |
+| 2.0x | 62.06 / 1.74 / -21.95 | 62.36 / 1.75 / -21.81 | 62.74 / 1.75 / -21.81 |
+
+OOS at 2.0x: 56.62 / 56.93 / 57.44.
+
+Verdict: no use. At 1.0x the borrow rate changes nothing, so the wheel never goes into negative cash. At 1.5x, box financing adds 0.14 CAGR over +1.5% margin, and at 2.0x it adds 0.68. Sharpe moves by at most 0.01. A likely reason is that leverage here is mostly put margin, and cash goes negative only after assignment above 1.0x; this is not verified. Box financing is not worth the extra trades at the leverage the wheel runs.
