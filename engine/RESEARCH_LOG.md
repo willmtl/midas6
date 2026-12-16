@@ -8848,3 +8848,12 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
 - Rerun of the 3 empty phrases (they had timed out): "terminated for cause" 130k filings / 52k events (employment-agreement boilerplate), short every cell IS and OOS negative; "cooperation agreement" long IS Sh <= 0.27, OOS -3..-18%; "disagreement with the Company" short likewise no IS edge. Refuted.
+
+## 2026-12-16 Management-change phrases, body-only (8-K text or EX-99 press release), refuted
+Pre-registered: `buyback_8k "<side>" "<phrase>" body` keeps only efts hits in the 8-K itself or an EX-99 exhibit (drops contract exhibits). Same 6-cell book, ranked on 2017-2020 Sharpe, 2021+ check.
+- short "terminated for cause" (32k filings): best IS Sharpe -0.15; boilerplate survives the filter.
+- short "disagreement with the Company" (22k): best IS -0.38.
+- short "resigned as Chief Executive Officer": no positive OOS cell.
+- long "appointed as Chief Executive Officer": IS-best small/63 Sharpe 0.72, 2021+ CAGR -9% Sharpe -0.15.
+- long "cooperation agreement" (activist settlement): IS-best small/21 Sharpe 0.53, 2021+ -13% Sharpe -0.64.
+All refuted; body filter does not turn these phrases into an edge.
