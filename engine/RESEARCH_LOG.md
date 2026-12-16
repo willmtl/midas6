@@ -6187,3 +6187,13 @@ Verdict: a valuation statement (low 10-year expected returns, like CAPE), not a 
 - Right side of the V (back above the level 10 sessions before the low): 20d -0.06%; 60d -1.78%, and 2022+ t -2.0.
 - Waterfall (-25% in 20 sessions), first up day: 20d -2.25%, 60d -2.05%, win 42-43%.
 - No entry beats buying the fallen stock on any day; the V and waterfall entries are worse. Fundamentals (4M, DCF) and sentiment (analyst cuts) not testable without the data.
+
+## 2026-12-16 FINRA weekly dark-pool (ATS) and retail OTC volume, refuted
+`engine/experiments/xs_darkpool.py`. Data: FINRA free API (otcMarket/weeklySummary, tier 1, ATS_W_SMBL and OTC_W_SMBL), 260 weeks from 2021-12-06; each week is used 18 days after it starts (publication lag). Shares are taken as a fraction of consolidated weekly volume. Top 500 by dollar volume, monthly quintile sort, next-month return [2022+ | 2022-23 | 2024+], 54-58 months.
+- ATS share of volume: Q1-Q5 -0.16% (t -0.4); Q5-EW +0.02%.
+- ATS abnormal volume (4 weeks / prior 26): Q1-Q5 -0.17% (t -0.5), and the halves flip sign (+0.48 / -0.52).
+- Change in ATS share vs 3 months ago: Q5-EW +0.14% (t +0.9); 2022-23 t +1.4, 2024+ t +0.1.
+- Retail OTC share: Q1-Q5 +0.10% (t +0.3).
+- Change in retail share: Q1-Q5 +0.09% (t +0.4).
+- 12-2 momentum control: Q5-Q1 +1.47% (t 1.5), so the sample can detect a known effect of that size.
+- No dark-pool or retail-flow signal reaches |t| 1.6 overall. Paid "dark pool print" feeds (block-level, real-time) are a different product and remain untested; the free weekly aggregates carry no stock-selection edge here.
