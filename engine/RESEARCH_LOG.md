@@ -5134,3 +5134,12 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Batch IS-best (2017-2020 Sharpe): "workforce reduction" long, small, 63 days: IS Sharpe 1.13, OOS 2021+ Sharpe 0.25 DD -48%.
 - Best OOS cell anywhere (not selectable in advance): "raises full year guidance" long, small, 21 days: +6% Sharpe 1.32, below SPY's 11.1%.
 - Verdict: no 8-K phrase edge.
+
+## 2026-12-16 8-K phrase batch 2 + ATM-offering short lead (buyback_8k, atm_short)
+- Batch 2 (pre-registered, long/short x 6 cells): "accelerated share repurchase", "modified Dutch auction", "resignation of the Chief Executive Officer", "Chief Financial Officer resigned", "minimum bid price requirement", "at-the-market offering", "met its primary endpoint", "did not meet its primary endpoint", "increase its quarterly dividend", "suspend its quarterly dividend". 14 of 20 runs returned.
+- Batch IS-best: "suspend its quarterly dividend" long all/63, n = 7 events: OOS +1% Sharpe 0.75. Refuted (tiny n).
+- Lead seen after OOS: "at-the-market offering" short, small/21, 954 events: IS 2017-20 +7% Sharpe 0.42, OOS 2021+ +45% Sharpe 1.28 DD -34%.
+  - By year 1x: 2017 +11%, 2018 +3%, 2019 +10%, 2020 +4%, 2021 +14%, 2022 +121%, 2023 +36%, 2024 -8%, 2025 +93%, 2026 +53%.
+  - Borrow (today's IBKR file, 28 recent events): median fee 1.4%/yr, 7% with no shares, 4% above 50%. At 1.4%: 2021+ +43%; at 20%: +19%; at 50%: -12%.
+  - 2x (fee on both units): 2017-20 +6.5% DD -67%; 2021+ +80.4% Sharpe 1.23 DD -65%; 2024 -35%.
+  - No untouched period: Polygon daily bars start 2016 (403 before). Post-hoc pick, weak 2017-20, 2022/2025 carry it; borrow history unknown. Lead only, paper-track; not 100%.
