@@ -6488,3 +6488,16 @@ Script: `engine/experiments/wheel_held_spread_size.py`. The bull put 0.10/0.02 (
 | seed 8 | 33.37 / 1.83 / -11.65, edge -2.56 | 34.39 / 1.82 / -13.15, edge -4.75 | 35.41 / 1.81 / -14.76, edge -7.70 |
 
 Verdict: smaller size does not remove the tail. Even at k 1 the bad draws reach -11.7 to -13.0, worse than the plain wheel's -9.56; each step of 0.5 in k adds about 1.5 points of drawdown. On the bad draws, Sharpe is 1.81 to 1.88, roughly flat against the plain wheel's 1.83, and the edge is negative at every size. The spread adds CAGR (+1.6 to +5.3) at every size, but it is a CAGR-for-tail trade, not a Sharpe gain. Under the Sharpe-first preference it stays a candidate only.
+
+## 2026-12-15: held-shares bull put, narrower wing
+
+Script: `engine/experiments/wheel_held_spread_width.py`. The long leg moves from 0.02 to 0.05 delta, which caps each spread's loss, at size k 2 and 3 (fee 0.65, slip 0.25). It runs on all held days and on the three bad 10%-dropped masks (seeds 5, 6, 8). Plain wheel: 31.29 / 1.83 / -9.56. Reference 0.10/0.02 k 2: all 36.61 / 1.93 / -8.89, bad draws -14.76 to -16.38.
+
+| mask | 0.10/0.05 k 2 | 0.10/0.05 k 3 |
+|---|---|---|
+| all held | 34.24 / 1.87 / -8.59, edge +6.16 | 35.72 / 1.89 / -9.53, edge +4.55 |
+| seed 5 | 33.19 / 1.82 / -12.87, edge -5.34 | 34.13 / 1.81 / -14.51, edge -8.32 |
+| seed 6 | 34.03 / 1.85 / -13.78, edge -6.51 | 35.39 / 1.84 / -16.29, edge -12.18 |
+| seed 8 | 33.09 / 1.79 / -13.77, edge -7.42 | 33.96 / 1.76 / -16.28, edge -13.58 |
+
+Verdict: the narrower wing is worse than the 0.02 wing at every matched point. At k 2 it gives up 2.4 CAGR and the bad draws still reach -12.9 to -13.8. At k 3 it matches the 0.02 wing's tail with less CAGR. The 0.02 wing's extra width rarely pays out, while the 0.05 wing costs premium every week. The bad-draw drawdowns are not single-spread blowups: a capped wing barely changes them. They come from spread losses landing in the same weeks as the shares fall. Keep 0.10/0.02.
