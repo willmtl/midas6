@@ -173,3 +173,37 @@ Verdict: take refuted (lowers edge vs plain hedge; trigger = placebo). Plain 3% 
    0.15 delta, 1% of equity/week, all weeks, mid fills: 33.84 / 1.93 / -11.19 vs wheel 32.63 / 1.83 / -10.78 (2%: 34.98 / 2.00 / -11.59), 263 weeks.
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
+
+## 2026-12-16 — Wheel ideas batch 8 + 9 (17 add-ons): none adopted; covered strangle and bear put spread hedge = leads
+Base: final QQQ wheel 32.63 CAGR / 1.83 Sharpe / -10.78% DD. Add-on legs mid fills, $0.65/contract, overlay on base equity.
+`engine/experiments/wheel_ideas_batch8.py`, `wheel_ideas_batch9.py` (batch 9 reuses batch 8 helpers).
+
+Batch 8:
+- Weekend close Fri / reopen Mon: 132 weekends, -0.02%/strike t -0.35; 32.08/1.84; delta/RV/Friday-down filters |t| < 1.1. Refuted.
+- Credit per gamma / per 3%/5% shock loss: monotone in delta, all pick ~0.24 delta: 30.15/1.68/-17.35. Residual richness vs a
+  log fit across strikes: 23.7-23.9/1.41-1.42. Refuted.
+- Defend threatened put (calendar / close / lower put), threshold spot/K 1.01/1.00/0.99: all lose, DD worse (best 31.98/1.82/-13.86). Refuted.
+- Call backspread after selloff: -3%/5d 39 trades +9.7%/$ max loss t 1.15, wheel + 2% risk 33.95/1.87/-10.96; -5%/5d 33.32/1.85;
+  -8%/10d loses. Bull call spread worse everywhere (DD -13..-17). Weak, not adopted.
+- Trailing protective put in share phases beats fixed strike at same premium (23.6/1.65 vs 21.7/1.48) but every hedge loses to no hedge. Refuted.
+- Mega-cap earnings gap + first-hour break, debit spread: +7.8%/$ t 2.37 at mid, +0.8% at natural fills (42 events, 2023+ 3.6% mid);
+  ordinary gaps -6% natural. Mid-only, refuted.
+- Close puts at blackout start: 32.22-32.36/1.83-1.84, DD -9.9. Tie.
+- Daytime 0.20/0.10 put spread (10:00->15:55): +0.44% mid t 1.46, -2.65% natural; overnight no better. Refuted.
+- Premium floor after costs: 3-12% floors lose (15-31.6 CAGR), 20% = base. Refuted.
+- 0.5x 30d 3%/10% bear put spread hedge: hold 31.28/1.94/-9.32 (Sharpe +0.11, CAGR -1.35); reset at 70% of width 31.61/1.93/-7.75
+  (9 resets), 60/80/90% no better. Hedge = Sharpe lead (above the 3% OTM put lead 1.87); reset rule = noise.
+
+Batch 9:
+- Call spread instead of the put when 7d ATM IV < k x HAR-RV: spread - put -0.18%/notional t -2.05 (k 1.0), QQQ-down weeks
+  spread -$820k vs put -$156k; overlay 29.1-31.8. Refuted.
+- 45d 5% OTM 0.5x long put (cache has no 90d): always 28.73/1.97/-9.29; only when IV in bottom 20/33% of 252d: 30.3/1.75-1.76.
+  Low-IV timing refuted; always-on = insurance (Sharpe up, CAGR -3.9).
+- Covered strangle (0.20-delta put same expiry as each covered call in share phases): 34.48/1.90/-9.84, both halves up
+  (20-22 +2.8, 23+ +1.2); only 20 puts, all won (+0.51% of strike, worst +0.29%) so the tail is unsampled. 0.10 put 33.48/1.87.
+  Lev 1.1 plain 35.55/1.82/-11.75. Candidate, n too small.
+- Post-FOMC iron fly at 15:15 (nearest weekly, 2% wings): 53 days, same-day -0.98%/$ t -0.58, next-day -21%; implied-vs-past filter no help. Refuted.
+- VIX1D/VIX (prior close) for the 10:00 put spread, 2022-05+: carries over to QQQ (corr with |move| QQQ 0.31, SPY 0.33) but
+  quartiles flat (0.4-1.2%), OOS split 1.00% t 1.45 at mid only. Refuted.
+- Recycle puts at ask <= $0.03/0.05/0.10 a session early: 32.88/33.06/32.75, Sharpe 1.84-1.85, worst -$21.6k..-31.8k. Noise.
+- Long upside call on covered calls: +2% one week later 33.35/1.81, same expiry 32.72/1.82, +4% lower. Refuted.
