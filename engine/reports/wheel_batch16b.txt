@@ -1,0 +1,66 @@
+=== 2 implied miss size: same-day small- vs large-miss candidate, realized (credit - intrinsic) / strike
+  days 333; miss/K small 0.0193 (dte 5.2) big 0.0300 (dte 8.8)
+  return/strike small +0.00131 big +0.00146; small - big -0.00015 t -0.23 (IS +0.0001 OOS -0.0004); mean within-day corr(miss, return) +0.514 t 15.77
+
+=== 3 standalone covered-call book (1,000 shares, a 7d call each expiry, entry at the expiry close)
+  budget 1%      CAGR  16.99 Sharpe 0.83 DD -34.26 | IS +0.0036 OOS +0.0032 per period, n 354
+  budget 2%      CAGR  16.02 Sharpe 0.82 DD -32.24 | IS +0.0034 OOS +0.0030 per period, n 354
+  budget 3%      CAGR  15.85 Sharpe 0.84 DD -30.03 | IS +0.0033 OOS +0.0031 per period, n 354
+  budget 5%      CAGR  13.65 Sharpe 0.79 DD -27.47 | IS +0.0029 OOS +0.0026 per period, n 354
+  fixed 25%      CAGR  16.40 Sharpe 0.83 DD -32.92 | IS +0.0034 OOS +0.0032 per period, n 354
+  fixed 50%      CAGR  14.33 Sharpe 0.84 DD -29.04 | IS +0.0029 OOS +0.0028 per period, n 354
+  fixed 75%      CAGR  12.12 Sharpe 0.84 DD -25.32 | IS +0.0024 OOS +0.0025 per period, n 354
+  fixed 100%     CAGR  10.59 Sharpe 0.81 DD -23.17 | IS +0.0020 OOS +0.0023 per period, n 354
+  buy-hold       CAGR  17.36 Sharpe 0.83 DD -34.90 | IS +0.0039 OOS +0.0034 per period, n 341
+
+=== 4 bull put spreads ending between strikes: close both at the expiry close vs assignment
+  0.20/0.10: 122 expiries between strikes; close-both cost over intrinsic +0.596 $/sh; vs assign + sell next open: +1.118 $/sh t 2.47 (sd 5.24), next close +0.118 t 0.15; worst overnight -24.04 $/sh
+  0.30/0.15: 189 expiries between strikes; close-both cost over intrinsic +0.712 $/sh; vs assign + sell next open: +0.701 $/sh t 1.88 (sd 5.93), next close +0.703 t 1.33; worst overnight -24.04 $/sh
+
+=== 5 wheel: buy limit at the strike vs the put, per signal / strike (n 158, touched 34%, ITM at expiry 17%)
+  put +0.00078, limit +0.00040, limit - put -0.00038 t -0.42 (IS +0.0005 OOS -0.0020); touched-then-recovered 16%: limit - put there +0.01675
+  weekly books (collateral = strike, + T-bills): put CAGR   2.99 Sharpe 0.55 DD -14.70 | limit CAGR   1.91 Sharpe 0.27 DD -19.71
+  wheel $: limit - put -11,300/yr on $623,335 mean equity (puts held to expiry, +roll ignored)
+=== 6 wheel: call at the put strike, same dollar delta (n 158)
+  put +0.00078, call -0.00080, call - put -0.00158 t -1.79 (IS -0.0025 OOS +0.0002); call book CAGR  -0.62 Sharpe -0.16 DD -12.95 | put book CAGR   2.99 Sharpe 0.55 DD -14.70
+  wheel $: call - put -21,548/yr
+
+=== 5 standalone: buy limit at the strike vs the put, per signal / strike (n 341, touched 29%, ITM at expiry 14%)
+  put +0.00190, limit +0.00110, limit - put -0.00080 t -1.47 (IS -0.0008 OOS -0.0008); touched-then-recovered 15%: limit - put there +0.01537
+  weekly books (collateral = strike, + T-bills): put CAGR  12.99 Sharpe 2.40 DD  -8.60 | limit CAGR   8.31 Sharpe 0.96 DD -16.82
+=== 6 standalone: call at the put strike, same dollar delta (n 335)
+  put +0.00186, call +0.00037, call - put -0.00149 t -3.50 (IS -0.0018 OOS -0.0011); call book CAGR   4.59 Sharpe 0.99 DD  -9.45 | put book CAGR  12.52 Sharpe 2.32 DD  -9.17
+
+=== 7 standalone collar: legs to expiry vs one net exit target
+  QQQ buy-hold               16.99 / 0.75 / -35.62
+  collar target None          5.61 / 0.48 / -29.94 | IS   4.97 OOS   6.81
+  collar target 0.02          5.73 / 0.49 / -22.95 | IS   4.73 OOS   7.42
+  collar target 0.03          4.77 / 0.42 / -29.80 | IS   4.04 OOS   6.14
+  collar target 0.05          6.41 / 0.52 / -24.72 | IS   8.34 OOS   4.16
+  collar target 0.08          5.61 / 0.48 / -29.94 | IS   4.97 OOS   6.81
+
+=== 9 QQQ put at 09:35 vs 10:05: VIX settlement Wednesdays vs other Wednesdays (cached days)
+  other Wed  n 267: 10:05 bid - 09:35 bid, delta-adjusted +0.03 bp of strike (t 0.16); mid IV -0.13 pts (t -3.20); spread 2.5% -> 2.0%
+  VIX settle n  80: 10:05 bid - 09:35 bid, delta-adjusted -0.49 bp of strike (t -2.06); mid IV -0.26 pts (t -4.74); spread 2.2% -> 1.8%
+  settle - other: adj bid -0.52 bp t -1.71; IV -0.13 pts t -1.88
+  final-wheel put sales logged on VIX settlement days: 2 of 158; next session 6
+
+=== 11 MNQ skew proxy: QQQ 25-delta put - call IV at 09:35 minus the same at the prior close (same expiry)
+  days 1679; skew change mean +0.02 pts sd 3.25; corr with gap +0.13
+  skew change only             all n 1679: put P&L (bp of strike) on skew change +1.11 t +1.40; 
+  skew change only             IS  n  954: put P&L (bp of strike) on skew change +0.68 t +0.82; 
+  skew change only             OOS n  725: put P&L (bp of strike) on skew change +2.48 t +1.58; 
+  + gap + ATM IV               all n 1679: put P&L (bp of strike) on skew change +1.57 t +2.49; gap -1.82 t -0.56, atm +1.15 t +4.08
+  + gap + ATM IV               IS  n  954: put P&L (bp of strike) on skew change +1.45 t +1.98; gap -2.97 t -0.65, atm +1.14 t +3.31
+  + gap + ATM IV               OOS n  725: put P&L (bp of strike) on skew change +2.36 t +1.65; gap +0.51 t +0.13, atm +1.14 t +1.93
+  + gap + ATM IV + prior skew  all n 1679: put P&L (bp of strike) on skew change +2.04 t +2.72; gap -2.05 t -0.64, atm +0.97 t +3.27, sk0 +0.82 t +0.98
+  + gap + ATM IV + prior skew  IS  n  954: put P&L (bp of strike) on skew change +1.80 t +2.52; gap -3.25 t -0.73, atm +0.99 t +2.88, sk0 +0.73 t +0.72
+  + gap + ATM IV + prior skew  OOS n  725: put P&L (bp of strike) on skew change +5.35 t +1.72; gap +0.87 t +0.21, atm +0.19 t +0.16, sk0 +3.22 t +1.26
+  top 20% widening days (expanding): n 245, put P&L +17.0 bp vs rest +10.0 bp
+  wheel skip top 20% skew widening      29.79 / 1.68 / -16.90 |  30.53 / 1.66 / -16.90 |  29.62 / 1.75 / -10.06 |       |  49.09 | -19.30
+  standalone skip top 20%                8.50 / 0.92 / -14.53 |   7.94 / 0.91 / -11.71 |   9.34 / 0.95 / -14.53 |       |  10.44 | -1.94
+  top 10% widening days (expanding): n 123, put P&L +26.1 bp vs rest +9.8 bp
+  wheel skip top 10% skew widening      31.19 / 1.81 /  -9.78 |  32.64 / 1.87 /  -9.22 |  30.10 / 1.77 /  -9.78 |       |  31.78 | -0.60
+  standalone skip top 10%                8.68 / 0.95 / -11.71 |   7.51 / 0.88 / -11.71 |  10.33 / 1.05 / -10.35 |       |   9.10 | -0.43
+ Container deck-rotation-5df245-backend-run-326312b5cb2b Creating 
+ Container deck-rotation-5df245-backend-run-326312b5cb2b Created
