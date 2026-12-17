@@ -9035,6 +9035,28 @@ Universe: all 5,812 Polygon tickers with 20d median dollar volume >= $20M, delis
 - Books, 10 sessions, 10 bp/side: all up >= 8% -2.6% CAGR Sharpe 0.08 DD -65% (SPY 0.71); top 500 +8.2%/0.40/-48%, minus SPY -1.8%; 2022+ -0.2%. Entry one day later: same.
 - Only the top-100 slice is positive (+0.9%/10d, t 1.5, n 225), both eras, but not significant and too thin to trade. The +2.7% on 21 names was survivorship: names picked because they became today's winners.
 - Down <= -8% does drift down (-0.66%/10d, t -5) but mostly small-cap beta (vs IWM -0.31%); not tested as a short (borrow).
+
+## 2026-12-17: late-week take on the best stack, daily marks (`engine/experiments/wheel_stack_late.py` -> `engine/reports/wheel_stack_late.txt`)
+
+L in A+D+L+H already is the late-week take (QQQ +0.5% intraday, QQQ > 200d). Re-run with every leg marked to chain mid daily,
+margin, close fills on the trigger day. Edge = CAGR vs constant-leverage frontier at the same DD. H1 <= 2023, H2 2024+.
+
+| Variant | CAGR / Sharpe / DD | H1 / H2 Sharpe | Edge all/H1/H2 | Worst month | -20% gap | Short-put notional |
+|---|---|---|---|---|---|---|
+| Wheel alone | 31.26 / 1.83 / -9.56 | 1.91 / 1.76 | 0 | -5.0% | 26.5% | 1.03x |
+| A+D+L+H, old expiry-booked | 35.83 / 2.17 / -7.47 | 2.24 / 2.13 | +11.12 / +18.11 / +8.37 | -6.4% | 52.9% | 2.90x |
+| A+D+H daily marks (no L) | 34.49 / 2.02 / -8.01 | 2.09 / 1.99 | +8.03 / +9.12 / +6.81 | -6.8% | 35.6% | 1.03x |
+| + L on top of next put | 35.17 / 2.08 / -7.77 | 2.15 / 2.06 | +9.39 / +12.25 / +7.57 | -6.6% | 52.9% | 2.90x |
+| + L replacing next put | 34.57 / 2.02 / -7.95 | 2.09 / 1.99 | +8.27 / +10.54 / +6.87 | -6.7% | 41.1% | 1.98x |
+
+Close fills cut takes 74 -> 46 (36 when replacing). Placebo (200 random late-week day sets): replacing p 0.44 Sharpe / 0.35 edge;
+on top p 0.30 / 0.385. Replacing wins 3/12 subsamples on Sharpe.
+
+Verdict: refuted. Replacing adds nothing (+0.24 edge, = random days). "On top" gain is a second short put: 2.90x notional,
+-20% gap loss 52.9%. The 2.18 stack Sharpe was flattered by expiry booking of D and L; best stack with daily marks is
+A+D+H 34.49 / 2.02 / -8.01, edge +8.03. Not modelled: L-put assignment cash-settled at intrinsic, margin interest.
+
+
 ## 2026-12-16 Wheel ideas batch 16: ten add-ons on the final QQQ wheel (`engine/experiments/wheel_ideas_batch16.py`)
 
 Base: the final wheel, 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), halves 37.1 / 29.5. `wheel.py` gains `ccancel` and records the sale day in the short.
@@ -9172,3 +9194,19 @@ cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. 
 32.00/1.78/-11.97 (lev 1.1 at same DD: CAGR -3.55, Sharpe 1.78 vs 1.82); 2% 31.32/1.71/-13.96 (lev 1.3: -10.31).
 The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
+
+
+## 2026-12-17: late-week take with 5-min trigger-bar fills (FILL=5m wheel_stack_late.py)
+Question: does the late-week take (L) fail only because the daily test filled at the close? Re-run with fills at the 5-min bar
+that hit +0.5%: buy back at that bar's ask, sell the new 0.20-delta put at that bar's bid. Placebo days act at 10:30.
+Report engine/reports/wheel_stack_late_5m.txt.
+
+| variant | CAGR/Shp/DD | edge | placebo p (Sharpe/edge) |
+|---|---|---|---|
+| A+D+H daily (base) | 34.49/2.02/-8.01 | +8.03 | |
+| + L replace, 5-min fills | 34.61/2.03/-7.96 | +8.29 | 0.385 / 0.350 |
+| + L overlap, 5-min fills | 35.18/2.09/-7.79 | +9.35 | 0.325 / 0.445 |
+| (close fills, earlier) replace / overlap | 34.57/2.02 / 35.17/2.08 | +8.27 / +9.39 | 0.44 / 0.30 |
+
+Verdict: intraday fills give the same result as close fills. Random late-week days do just as well, so the +0.5% intraday trigger
+adds nothing. The overlap gain comes from carrying a second short put (2.92x notional, -20% gap loses 54.5%). Refuted. Best stays A+D+H.
