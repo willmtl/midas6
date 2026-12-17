@@ -15,6 +15,30 @@ ETFS = {"QQQ", "SPY", "IWM", "TLT", "GLD", "QLD", "TQQQ", "XSP", "XLE", "XLF", "
 bt = Backtest(universe=["QQQ"])
 cfg, years = bt.cfg, range(bt.sessions[0].year, bt.sessions[-1].year + 1)
 fee = cfg.costs.option_per_contract / 100
+DAYS, COLS = {}, ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]
+
+
+def entry_chain(tk, year, max_dte=60):
+    """Chains on the band entry sessions only (one ThetaData call each vs 12 monthly calls a year: ~5x faster).
+    shortcut: the running year's file is never refreshed, delete hivol_chain/ to pick up new weeks."""
+    f = data.ROOT / "hivol_chain" / str(DTE) / tk / f"{year}.parquet"
+    if not f.exists():
+        out = []
+        for d in (x for x in DAYS[tk] if x.year == year):
+            for sym, a, b in data._segments(tk, d.date().isoformat(), d.date().isoformat()):
+                df = data._theta_call(lambda c: data._chain_frame(c.option_history_eod(
+                    symbol=sym.replace(".", ""), expiration="*", max_dte=DTE + 5 if DTE <= 10 else 45,
+                    start_date=d.date(), end_date=d.date())), f"chain {sym} {a}")
+                if df is not None:
+                    df["date"] = d
+                    out.append(df[COLS])
+        f.parent.mkdir(parents=True, exist_ok=True)
+        (pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=COLS)).to_parquet(f)
+    return pd.read_parquet(f).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
+                                      "bid": float, "ask": float})
+
+
+data.chain_eod = entry_chain
 
 
 def legs(t, d, S, exp_close):
@@ -35,7 +59,8 @@ def legs(t, d, S, exp_close):
 
 rows, OUT = [], data.ROOT / "hivol" / str(DTE)            # per-ticker trades: a rerun resumes, retries only the skipped
 OUT.mkdir(parents=True, exist_ok=True)
-for tk in sorted(os.listdir(data.ROOT / "chain_eod")):
+NEW = data.ROOT / "hivol_new.txt"                           # extra high-vol names from the bars screen, chains fetched on demand
+for tk in sorted(set(os.listdir(data.ROOT / "chain_eod")) | set(NEW.read_text().split() if NEW.exists() else [])):
     if tk in ETFS:
         continue
     if (OUT / f"{tk}.csv").exists():
@@ -43,8 +68,11 @@ for tk in sorted(os.listdir(data.ROOT / "chain_eod")):
         continue
     try:
         a = data.bars(tk)["adj_close"]
-        if (np.log(a).diff().rolling(20).std() * np.sqrt(252)).between(LO, HI).sum() < 60:
+        band = (np.log(a).diff().rolling(20).std() * np.sqrt(252)).between(LO, HI)
+        if band.sum() < 60:
             continue                                      # shortcut: <60 band days (mega caps in 2020 only) skip the slow chain load
+        ix = a.index
+        DAYS[tk] = [d for d, n in zip(ix[:-1], ix[1:]) if band[d] and (n.week != d.week if DTE <= 10 else n.month != d.month)]
         t = Ticker(tk, bt.spy_close, cfg, years)
     except Exception as x:
         print(f"skip {tk}: {x}", flush=True)

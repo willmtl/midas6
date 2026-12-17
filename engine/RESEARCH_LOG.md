@@ -8741,6 +8741,20 @@ less $0.65, hold to expiry close; return on entry spot. Trades in `engine/.cache
   n 71. IV/RV > 1.3 strong IS (+2.1%) but flips OOS.
 Lead, not adopted: put-only weekly, 0.20d, on stocks in the band with put IV 0.8-1.0 or down >= 15% in 20d. Next:
 widen the universe (more high-vol chains), test as standalone with real margin, check the IV sweet spot on new names.
+
+Update 2026-12-16, out of sample by name: 60 new high-vol names from a bars screen (20d RV 0.6-0.8, close >= $5,
+20d $ volume >= $50M, >= 150 band days; hivol_new.txt), chains fetched only on the band entry Fridays (entry_chain:
+one ThetaData call per entry, ~20x faster than monthly chunks). Same rules, 7 DTE, puts only, idle weeks = cash:
+- piv 0.8-1.0: pilot n 71 +1.07% t 11.7, book 10.0% / 2.75 / -1.0%; new n 322 -0.01% t -0.06, book -4.6% / -0.19 /
+  -35.2%, worst -33%.
+- ret20 <= -15%: pilot n 115 +0.70% t 3.9; new n 499 +0.22% t 1.8 (IS +0.59% t 5.1, OOS 2024+ -0.27% t -1.1), book
+  -0.8% / 0.03 / -42.0%.
+- either: pilot 16.1% / 2.46 / -10.1%; new n 695 +0.14% t 1.2, book -0.0% / 0.08 / -37.5%. Positive only 2022-23.
+- all puts on new names: +0.10%/trade, book 4.6% / 0.42 / -28.5%. Strangle book all 99 names: -5.1% / -0.24 / -50.5%.
+Verdict: refuted. The IV 0.8-1.0 sweet spot was luck on 39 names; the dip rule is a 2022-23 rebound effect that
+reverses 2024+. Thin-name weeklies (CIEN, CLS, CRDO) mostly fail the spread filter, so the tradable set is the
+retail/crypto names (COIN, MARA, NIO, SOFI, MRNA, HOOD) where puts get run over.
+
 ## 2026-12-16 Ten options-only tests on the final QQQ wheel (`wheel_ideas10`, `wheel_vix_hedge`, `earn_jump_fly`)
 Final wheel, fixed $208,627, 2020-03..2026: 31.28 / 1.83 / -9.56 (CAGR / Sharpe / max DD), 158 puts. "Edge" = CAGR minus
 plain leverage at the same max DD (frontier 0.6..1.6x). New `wheel()` hooks: `sess_dte`, callable `croll` + `cexit`, `boundary`.
