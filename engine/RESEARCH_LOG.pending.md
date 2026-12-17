@@ -236,6 +236,28 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
 
+### 2026-12-16: wheel ideas batch 8c, other ten (`experiments/wheel_ideas_batch8c.py`)
+
+Final wheel 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), 2020-03..2026-12. Edge = CAGR minus the 0.5-1.6x lev frontier at the same DD.
+1. Skew exit (buy back the put next session when 30d 0.10-delta minus ATM put IV jumps above its 252d q, ATM steady): no warning.
+   -3% weeks preceded by a q0.80 signal 28% vs 32% base rate; q0.95 signals were followed by +1.98%/5d. Edge -0.3..-25. Refuted.
+2. Calls half 7d / half 14d: 29.37 / 1.75, edge -2.7; all 14d 26.23 / 1.49, edge -11.9. QQQ +0.87%/10d after a 7d call-away vs +0.48 staggered:
+   no rebound kept. Refuted.
+3. Put opened the session before a likely call-away (call ITM >= 0/1/2%): 9-13 events, 0-1 reversals, edge -0.7..-1.3. Refuted (no gain).
+4. Broken-wing put fly instead of the weekly put (credit only, max loss = R x equity): best Sharpe 1.17 (+1%/-5% R 0.05), edge -14..-48. Refuted.
+5. Standard monthly within one session of the weekly pick: only 11 of 160 sales; premium/day $0.299 vs $0.260, spread same;
+   forcing it 32.68 / 1.84, edge +0.05 = noise. 5-min size data not cached for the monthlies. No change.
+6. Passive mid vs marketable (5-min NBBO, fill when a later bid >= limit): 10:00 mid fills 80%, fills trail mid +5 min by 7.1% of premium
+   (adverse selection), all orders incl. misses sold at 15:55 = -7.5% vs hitting the 10:00 bid; 15:00 -4.3%. Proxy fill rule overstates
+   adverse selection (no queue data), but marketable never loses here. Live uses mid combos; not changed.
+7. Monthly ~45-60d call spread (0.50 delta / ~+10%) funded by f of last month's net option income: f 0.25 32.96 / 1.86 / -10.46, edge +1.30;
+   f 0.10 +0.99, f 0.50 +0.66. Rallies pay the debit (net +$118k on $377k spent) but within ~±3 path noise. Weak lead, not adopted.
+8. Pre-FOMC ATM straddle 10:00 -> 13:55: ask->bid -2.30% (t -4.7), mid -0.61%; other days -3.12% / -0.29%. Both eras negative. Refuted.
+9. Rates selloff (TLT 20d <= -3% and QQQ 20d < 0), 30d put spreads at the same debit: TLT offset 46-92% of the 4 losing wheel holds vs QQQ
+   12-23%, but edge TLT -2.8/-5.7, QQQ -3.7/-8.1. Refuted (TLT best of the two, still below plain leverage).
+10. CAD account, 6C call spread ATM/+2% monthly (modelled BS, 1.1 x RV, 1 tick + $2.50/leg): corr QQQ vs CAD/USD +0.18; hedge 0.25-1.0x
+   costs 0.24-1.39 edge, Sharpe 1.84 -> 1.83. Refuted (confirms earlier CAD finding). No CME 6C quotes cached: modelled only.
+
 ## 2026-12-16 — Ten wheel ideas (batch 10): none adopted
 `engine/experiments/wheel_ideas_batch10.py`, final wheel 2020-03 to 2026-12, base 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD).
 1. Wait N sessions after put assignment before the first call: 1/2/3/5 sessions 31.59/1.77, 31.12/1.74, 30.11/1.65,

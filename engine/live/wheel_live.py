@@ -22,6 +22,11 @@ Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
   EODHD_API_KEY):  docker compose up -d gateway   once (approve the IBKR Mobile push), then daily
                    docker compose run --rm wheel [--dry]
 Needs EODHD_API_KEY (earnings calendar). wheel_state.json in the working folder keeps each put's spot at sale (+roll).
+
+Loop guard (blocked()), however often the script is started: one sale and one buyback a day, filled or not; nothing is
+bought back on the day of a sale; a +roll flagged today is bought back on a later day only; 3 buybacks in 7 days stop the
+next one (a correct daily run cannot make more). Orders are logged in wheel_state.json before they are sent, and IBKR's
+own executions of the day are checked too, so a crash or a lost state file does not repeat an order the same day.
 """
 import argparse
 import datetime as dt
@@ -37,6 +42,7 @@ import numpy as np
 import pandas as pd
 from ib_async import IB, LimitOrder, Option, Stock, util
 
+MAX_ROLLS = 3                                                        # buybacks in 7 days; a put lives 2 sessions at least
 TK, PUT_D, CALL_D, DTE, MEGA = "QQQ", 0.20, 0.50, 7, ("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")
 STATE = pathlib.Path("wheel_state.json")
 
@@ -95,16 +101,46 @@ def pick(ib, stk, right, delta, spot, today):
     return min(ok, key=lambda t: (t.ask - t.bid) / (t.ask + t.bid)) if ok else None
 
 
-def draft(ib, args, action, n, t, why):
+def load():
+    return json.loads(STATE.read_text()) if STATE.exists() else {}
+
+
+def save(state):
+    tmp = STATE.with_suffix(".tmp"); tmp.write_text(json.dumps(state)); tmp.replace(STATE)
+
+
+def blocked(ib, action, today):
+    """Why this order must not go out now (loop guard), or None. Counts our log and IBKR's executions (yours included)."""
+    log, ny = load().get("orders", []), ZoneInfo("America/New_York")
+    done = [a for d, a, *_ in log if d == today.isoformat()]
+    done += [{"SLD": "SELL", "BOT": "BUY"}.get(f.execution.side) for f in ib.reqExecutions() if f.contract.symbol == TK
+             and f.contract.secType == "OPT" and f.execution.time.astimezone(ny).date() == today]
+    if action in done:
+        return f"a {action} of {TK} options was already sent today"
+    if action == "BUY" and "SELL" in done:
+        return f"{TK} options were sold today, no buyback on the same day"
+    week = [d for d, a, _, f in log if a == "BUY" and f and (today - dt.date.fromisoformat(d)).days < 7]
+    if action == "BUY" and len(week) >= MAX_ROLLS:
+        return f"{len(week)} buybacks in the last 7 days {week}: check the account by hand"
+
+
+def draft(ib, args, action, n, t, why, today):
     """Draft at mid; with --live, transmit and work it: mid, then 3 steps --reach of the way to the far side, 30 s each, cancel the rest.
     Returns (contracts filled, average price)."""
     px = round((t.bid + t.ask) / 2, 2)
     c = t.contract
+    why_not = blocked(ib, action, today)
+    if why_not:
+        print(f"LOOP GUARD: {why_not}. {action} {n} {TK} {c.strike} {c.right} not sent."); return 0, 0.0
     print(f"{'ORDER' if args.live else 'DRAFT'} {action} {n} {TK} {c.lastTradeDateOrContractMonth} {c.strike} {c.right} @ {px} "
           f"(bid {t.bid} ask {t.ask}{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks else ''}): {why}")
     if args.dry:
         return n, px
     o = LimitOrder(action, n, px, tif="DAY", deactivate=not args.live, orderRef="wheel")
+    if args.live:                                                    # logged before it is sent: a crash cannot repeat it
+        state = load()
+        state["orders"] = state.get("orders", [])[-50:] + [[today.isoformat(), action, c.conId, 0]]
+        save(state)
     tr = ib.placeOrder(c, o)
     if not args.live:
         return n, px
@@ -118,6 +154,7 @@ def draft(ib, args, action, n, t, why):
     if tr.orderStatus.status != "Filled":
         ib.cancelOrder(o); ib.sleep(2)
     f, avg = int(tr.orderStatus.filled), tr.orderStatus.avgFillPrice
+    state["orders"][-1][3] = f; save(state)
     print(f"{'FILLED' if f == n else 'PARTIAL' if f else 'UNFILLED'} {f}/{n} @ {avg}")
     return f, avg
 
@@ -145,7 +182,9 @@ def main():
 
 
 def run(ib, args, today):
-    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    state = load()
+    roll = state.get("roll")
+    roll = roll if isinstance(roll, dict) else {}                    # a flag without a day (older versions) is checked again
 
     open_ = [o for o in ib.reqAllOpenOrders() if o.contract.symbol == TK]
     if open_:
@@ -183,25 +222,27 @@ def run(ib, args, today):
                 print(f"{c.localSymbol} expires in the money today: assignment, nothing to draft."); return
             short, sig_day = None, q.index[-1]                       # signal on today's forming bar, as the backtest's close
         # the backtest has no quote on expiry day, so a roll flagged for it lets the put settle instead
-        elif state.get("roll") == str(c.conId):                       # flagged on the last run's close: buy back now
+        elif roll.get("id") == str(c.conId) and roll["day"] < today.isoformat():   # flagged on an earlier day's close: buy back now
             t = ib.reqMktData(c); ib.sleep(3)
             if t.bid > 0 and t.ask > 0:
-                f, px = draft(ib, args, "BUY", n, t, "+roll flagged on the last close")
+                f, px = draft(ib, args, "BUY", n, t, "+roll flagged on the last close", today)
                 cash -= px * 100 * f
                 if f < n:
-                    print(f"Buyback {f}/{n} filled: no new put until it is closed (rerun, or finish it by hand)."); return
+                    print(f"Buyback {f}/{n} filled: no new put until it is closed (the next session's run goes on, or finish it by hand)."); return
                 short = None
             else:
                 print(f"No quote for {c.localSymbol}: +roll not drafted, holding.")
         elif c.right == "P":                                         # +roll check on this close, bought back next run
             t = ib.reqMktData(c); ib.sleep(3)
-            sold, prem = state.get(str(c.conId), (None, None))       # spot and bid at the sale (the backtest's premium)
+            sold, prem, *on = state.get(str(c.conId), (None, None))   # spot and bid at the sale (the backtest's premium), day
             if sold is None:
                 print(f"No spot at sale for {c.localSymbol} in {STATE}: +roll not checked.")
+            elif on == [today.isoformat()]:
+                print(f"{c.localSymbol} was sold today: +roll is checked from the next session.")
             elif spot < sold and 0 < t.ask < prem:
-                print(f"+roll flagged: {spot:.2f} < {sold:.2f} at sale, ask {t.ask} < bid at sale {prem}; next run buys it back.")
+                print(f"+roll flagged: {spot:.2f} < {sold:.2f} at sale, ask {t.ask} < bid at sale {prem}; the next session's run buys it back.")
                 if not args.dry:
-                    STATE.write_text(json.dumps(state | {"roll": str(c.conId)}))
+                    save(state | {"roll": {"id": str(c.conId), "day": today.isoformat()}})
             else:
                 print(f"Holding {c.localSymbol}: bid at sale {prem}, ask {t.ask}, spot {spot:.2f} vs {sold} at sale.")
         else:
@@ -215,7 +256,7 @@ def run(ib, args, today):
         t = pick(ib, stk, "C", CALL_D, spot, today)
         if t is None:
             print("No liquid 0.50-delta call near 7 DTE."); return
-        draft(ib, args, "SELL", int(sh // 100), t, f"down+intra on {sig_day.date()}")
+        draft(ib, args, "SELL", int(sh // 100), t, f"down+intra on {sig_day.date()}", today)
     else:
         ev = earnings_soon(sig_day.date())
         if ev:
@@ -232,9 +273,9 @@ def run(ib, args, today):
             n = min(n, int(args.max // (t.contract.strike * 100)))
         if not n:
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
-        draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}")
-        if not args.dry:
-            STATE.write_text(json.dumps({k: v for k, v in state.items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid)}))
+        f, _ = draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today)
+        if f and not args.dry:
+            save({k: v for k, v in load().items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid, today.isoformat())})
 
 
 if __name__ == "__main__":
