@@ -9257,3 +9257,15 @@ ATM IV / 30d RV / ratio: XIU 0.150 / 0.173 / 0.87; EWC 0.163 / 0.214 / 0.76; SPY
 (US RV inflated by the 2026-11-23 shock). 0.20-delta put: XIU 49.25 IV 0.193, spread 48% of mid, bid 0.43% of spot;
 SPY 675 IV 0.225, 1%, 0.67%; QQQ 615 IV 0.302, 1%, 0.93%; EWC no usable 0.20-delta quote (0.05/0.40). XIU has the
 lowest IV, but vs its own realized vol it is the least cheap; the 48% spread makes it the costliest to trade either way.
+
+## 2026-12-17: SPY after a gap up, 1/3/5 days, by gap size and gap-day close (`engine/experiments/spy_gap_up.py`)
+
+yfinance SPY 1993-2026, 8,529 days, 4,804 gap ups. Returns from gap-day close, excess = minus all-days mean
+(1d 0.047 / 3d 0.136 / 5d 0.225%). Close types: extend (close > open), fade (prev close < close <= open), filled (close <= prev close).
+By size: no bucket has |t| > 1.4 at any horizon; >2% gaps (n 68) -0.40 / -0.47 / -0.37% excess, t ~ -1.
+By close: extend -0.03 / -0.06 / -0.09% (t -1.7 / -1.7 / -2.1), filled +0.02 / +0.13 / +0.19% (t 0.7 / 2.6 / 3.1).
+Gap fully filled = mild 3-5d bounce, gap extended = mild 3-5d lag; a few bps/day, i.e. short-term reversal.
+Best cell 0.5-1% gap + filled (n 193): +0.19 / +0.34 / +0.57%, 5d t 2.7, hit 67%, positive in all 3 eras
+(5d +0.25 t 0.8 / +1.00 t 2.7 / +0.91 t 2.9), but best of 15 cells. >2% + extend (n 39) -1.13% 5d, t -1.3.
+Era 2020+: filled 1-2% gaps +3.2% 5d but n 10. Gap-down reference: extend (red) -0.10% 5d t -1.9, same reversal sign.
+Verdict: no strong gap-up continuation or fade; only the generic "red day bounces" pattern, untested as a book.
