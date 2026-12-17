@@ -8942,6 +8942,7 @@ Verdict: no indicator gate (RSI, Sortino, DD, 50/200d) improves any add-on. Hedg
 buy count and lose the DD protection; trend gates on call-side/beta add-ons leave too few trades. Ungated leads unchanged.
 Era split pre-2020 impossible (real chains 2020+).
 
+
 ## 2026-12-16: Wheel ideas batch 16 (10 ideas + MNQ skew proxy), final QQQ wheel and standalone put-write (`engine/experiments/wheel_batch16a.py`, `wheel_batch16b.py`)
 
 Base: final wheel 31.28 / 1.83 / -9.56 (158 puts); standalone weekly put-write (no calls, assigned shares sold next close) 9.10 / 1.09 / -11.71 (341 puts). Edge = CAGR over the same strategy at the constant leverage with the same max DD. Reports: `engine/reports/wheel_batch16a.txt`, `wheel_batch16a_item4.txt` (item 4 after the fix below), `wheel_batch16b.txt`.
@@ -9030,6 +9031,8 @@ Universe: all 5,812 Polygon tickers with 20d median dollar volume >= $20M, delis
 - Books, 10 sessions, 10 bp/side: all up >= 8% -2.6% CAGR Sharpe 0.08 DD -65% (SPY 0.71); top 500 +8.2%/0.40/-48%, minus SPY -1.8%; 2022+ -0.2%. Entry one day later: same.
 - Only the top-100 slice is positive (+0.9%/10d, t 1.5, n 225), both eras, but not significant and too thin to trade. The +2.7% on 21 names was survivorship: names picked because they became today's winners.
 - Down <= -8% does drift down (-0.66%/10d, t -5) but mostly small-cap beta (vs IWM -0.31%); not tested as a short (borrow).
+
+
 ## 2026-12-16 Wheel ideas batch 16: ten add-ons on the final QQQ wheel (`engine/experiments/wheel_ideas_batch16.py`)
 
 Base: the final wheel, 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), halves 37.1 / 29.5. `wheel.py` gains `ccancel` and records the sale day in the short.
@@ -9167,3 +9170,4 @@ cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. 
 32.00/1.78/-11.97 (lev 1.1 at same DD: CAGR -3.55, Sharpe 1.78 vs 1.82); 2% 31.32/1.71/-13.96 (lev 1.3: -10.31).
 The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
+
