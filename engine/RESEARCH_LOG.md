@@ -8649,6 +8649,11 @@ all 21d +10%/0.50 -> 2024+ 0%/0.10 (SPY 14.1%/0.90); short loses everywhere. Ref
 - Shorts on "blockchain", "bitcoin treasury", "artificial intelligence", "strategic partnership", "memorandum of understanding", "non-binding".
 - IS-best: blockchain small/63 (n 228) IS Sh 0.29, OOS 2021+ +14% Sh 0.59 DD -33%. Best OOS: blockchain all/21 +25% Sh 0.86, but IS Sh -0.22; before borrow (hype names are hard to borrow).
 - Others IS Sh <= 0.18, OOS <= 0. Hype PRs don't short reliably on 8-K date.
+
+## 2026-12-16 Management-change 8-K phrases (pre-registered): refuted
+- Shorts: "resigned as Chief Executive Officer" / "...Financial Officer"; long: "appointed as Chief Executive Officer" (n 30205, boilerplate-heavy). "terminated for cause", "disagreement with the Company", "cooperation agreement" returned nothing.
+- IS-best: CEO appointed long small/63 IS Sh 0.55, OOS 2021+ -8% Sh -0.11 DD -64%.
+- Best OOS: CEO/CFO resignation shorts small/5 +11% Sh 0.57, IS -0.3..-0.35 Sh, DD -91..-97%: unusable.
 ## 2026-12-16: XND on leftover cash, XSP vs QQQ put-spread hedge, reused 35-45d hedge, QQQ vs XND quotes (`engine/experiments/xnd_xsp.py` -> `engine/reports/xnd_xsp.txt`)
 Final QQQ wheel log (0.20-delta 7-day puts, +roll, earnings skip), fixed $208,623 balance, 158 put sales 2020-03..2026-12. Checks: 2026 has 22 sales, 15 leave >= $25k after whole-contract sizing; 27 puts finished in the money, SPX down over all 27, >= 2% down in 19; 41 of 45 non-overlapping 4-week windows hold >= 2 sales, median 3. Data: Theta terminal down (no password), so XND chains only for 2025 (cached); 2020-26 XND priced from QQQ bids scaled by NDX/100 / QQQ; NDX close from FRED NASDAQ100 (engine/reports/NASDAQ100.csv); XSP 2026 chain to 2026-12-12.
 1. XND puts on the leftover (same expiry/moneyness, full strike collateral, $1/contract, one at a time): 54 trades, mean 1.3 contracts, P&L over T-bills $1,051 total, $19/trade t 0.63; wheel + sleeve 31.29 / 1.83 / -9.73 vs 31.28 / 1.83 / -9.56. Real 2025 XND quotes: 3 fills, -$1,040 vs proxy -$975; XND median bid/ask 200% of mid vs QQQ 2%. Refuted: the proxy (QQQ's spreads) is the best case and still ~0.
@@ -8979,3 +8984,13 @@ HYG and SQQQ EOD chains for 2020-2026 were fetched this run.
 | 10 | Reprice only after an improved quote persists 2 snapshots vs every better mid (1-min, 45 days) | Credit vs 15:30 mid: -2.42% vs -2.61%, diff +0.19% t 0.55; fill 82% vs 80%; 46% of mid rises reverse next minute | noise; the live runner does not chase quotes anyway |
 
 Nothing adopted. Limits: experiment wheel pays no dividends to shares (affects 1 only via path); n is small for 2, 4, 5, 6 (13-20 events).
+- Rerun of the 3 empty phrases (they had timed out): "terminated for cause" 130k filings / 52k events (employment-agreement boilerplate), short every cell IS and OOS negative; "cooperation agreement" long IS Sh <= 0.27, OOS -3..-18%; "disagreement with the Company" short likewise no IS edge. Refuted.
+
+## 2026-12-16 Management-change phrases, body-only (8-K text or EX-99 press release), refuted
+Pre-registered: `buyback_8k "<side>" "<phrase>" body` keeps only efts hits in the 8-K itself or an EX-99 exhibit (drops contract exhibits). Same 6-cell book, ranked on 2017-2020 Sharpe, 2021+ check.
+- short "terminated for cause" (32k filings): best IS Sharpe -0.15; boilerplate survives the filter.
+- short "disagreement with the Company" (22k): best IS -0.38.
+- short "resigned as Chief Executive Officer": no positive OOS cell.
+- long "appointed as Chief Executive Officer": IS-best small/63 Sharpe 0.72, 2021+ CAGR -9% Sharpe -0.15.
+- long "cooperation agreement" (activist settlement): IS-best small/21 Sharpe 0.53, 2021+ -13% Sharpe -0.64.
+All refuted; body filter does not turn these phrases into an edge.
