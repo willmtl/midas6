@@ -8891,6 +8891,32 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
 
+## 2026-12-16: regime gates (RSI/Sortino/DD/MA) on wheel add-ons that worked "sometimes" (`engine/experiments/wheel_gate_{hedges,calls,misc,late_held}.py` -> `engine/reports/wheel_gate_*.txt`)
+
+Final wheel 31.28 / 1.83 / -9.56 (H1 1.91, H2 1.76). Edge = CAGR vs constant leverage at the same DD. Gates use prior close.
+
+| Add-on | Gate | Result | Placebo p | Verdict |
+|---|---|---|---|---|
+| Monthly 30d crash put 2% OTM, half at 3x | every month (ref) | 30.63 / 1.95 / -7.69, edge +5.06, IS/OOS 1.95/1.97 | - | lead stays |
+| same | QQQ<200d / DD>10% (17-21 mo) | Sharpe 1.95-1.96, DD back to -9.2, edge +1.4..+1.7 | 0.02-0.03 | refuted (timing real, loses DD cut) |
+| same | 50d / DD>5% / RSI<40; walk-forward | edge -2.2..-0.6; WF -5.4..-6.0 | 0.04-0.29 | refuted |
+| Reused 35-45d put | always (ref) | 31.51 / 1.85 / -8.39, edge +4.00 | - | lead stays |
+| same | QQQ<50d / 200d / DD>10% / RSI<40; WF | edge -0.1..+4.08; WF -3.02 | 0.01-0.09 | refuted |
+| Call spread under covered call | QQQ>50d&200d, RSI 50-70 | n 2, edge +0.22 | 0.67 | refuted |
+| Covered-call bull put 0.30/0.15 14d | same bull gate | n 10, edge +0.26 (ungated +2.33, n 26, all 4 eras +, OOS 1.89) | 0.35 | gate refuted; ungated conflicts with earlier refute, re-check |
+| Jade lizard on cash days | RSI>70 or >3% above 20d | edge <= +0.31, n 49 | 0.08-0.24 | refuted |
+| Earnings-window bear put spread | QQQ<200d / <50d | edge +1.2..+1.5 (ungated 1% overlay 36.46 / 2.00 / -9.12, +5.18, 2022+ only) | 0.41-0.59 | gate refuted; ungated lead, expiry-booked |
+| RV 1.5x put leverage | high RV & >200d / & DD<10%, WF threshold | edge -2.75 / -3.71, dSharpe 0 | >=0.985 | refuted |
+| IV crush roll 1.15x | QQQ>200d | edge +0.70 = ungated | (roll vs random 0.025) | gate changes nothing |
+| Late-week take + re-sell, 200d | + RSI<70 / >50 / Sortino>0 / DD20<3% / >50d | all lose to 200d only (+1.85..+4.69 vs +5.46) | 0.40-1.00 | refuted; 200d-only overlay 34.77 / 1.99 / -8.97 edge +5.46 both halves (approx, no daily mark) |
+| Held bull put 0.10/0.02, x3 trigger | day<-1% (now) | 37.15 / 1.95, edge +8.10, 12/12 vs fixed 2 | 0.156 | keep |
+| same | DD20>=3% / >=5% | edge +8.76 / +8.34, 7/12 / 10/12 vs fixed; vs day<-1% only 6/12 / 7/12, worse worst case | 0.02 / 0.03 | refuted as replacement |
+| same | RSI<40 / Sortino<0 | +7.97 (1/12 vs day<-1%) / +4.17 | 0.10 / 0.70 | refuted |
+
+Verdict: no indicator gate (RSI, Sortino, DD, 50/200d) improves any add-on. Hedge gates time crashes (p 0.02) but cut
+buy count and lose the DD protection; trend gates on call-side/beta add-ons leave too few trades. Ungated leads unchanged.
+Era split pre-2020 impossible (real chains 2020+).
+
 ## 2026-12-16: Wheel ideas batch 16 (10 ideas + MNQ skew proxy), final QQQ wheel and standalone put-write (`engine/experiments/wheel_batch16a.py`, `wheel_batch16b.py`)
 
 Base: final wheel 31.28 / 1.83 / -9.56 (158 puts); standalone weekly put-write (no calls, assigned shares sold next close) 9.10 / 1.09 / -11.71 (341 puts). Edge = CAGR over the same strategy at the constant leverage with the same max DD. Reports: `engine/reports/wheel_batch16a.txt`, `wheel_batch16a_item4.txt` (item 4 after the fix below), `wheel_batch16b.txt`.
