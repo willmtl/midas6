@@ -8871,3 +8871,13 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+## 2026-12-17: batch 10 idea 16, QQQ put vs VIX call spread chosen by VXN vs VIX (engine/experiments/wheel_vix_regime.py)
+Monthly first session, same $ (cost of a 30d 3% OTM QQQ put on 0.5x notional): QQQ put or VIX call spread (~30d monthly,
+long ~1.1x / short ~1.6x parity forward, mid marks, exit last session before VIX expiry). Regime by 10-session % change:
+VXN up more than VIX = "nasdaq faster". 55 months hedged (VIX 2026 cache lost, ThetaData auth down; 2020-21 zero-bid gap skipped).
+Base 32.61/1.83/-10.78. Per $ debit: both rise QQQ -0.54 VIX -0.40; nasdaq faster (n 8) QQQ -0.07 VIX -0.90; not rising
+QQQ -0.26 VIX -0.13; VIX-QQQ |t| <= 1.2 everywhere.
+- always QQQ put 31.38/1.90/-9.08 (known hedge-carry lead); always VIX spread 31.86/1.72/-15.06
+- nasdaq faster -> QQQ else VIX 32.12/1.77/-14.88; nasdaq faster -> VIX else QQQ 31.10/1.85/-10.52
+Refuted: no switch beats always-QQQ; VIX spread raises DD. Earlier VIX-vs-QQQ spread test (wheel_vix_hedge.py) agrees.

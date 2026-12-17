@@ -1,0 +1,12 @@
+run                                            CAGR   Shp      DD  20-22    23+
+base                                          32.61  1.83  -10.78  37.09  29.42  sold P 160 assigned 15 called away 15 
+
+-- 16 per $ debit by regime at entry (n months 55, spend 15.78%/yr of start)
+    both rise      n 15  QQQ put -0.54 (t -2.15)  VIX spread -0.40 (t -0.84)  VIX-QQQ +0.14 (t +0.31)
+    nasdaq faster  n  8  QQQ put -0.07 (t -0.10)  VIX spread -0.90 (t -20.85)  VIX-QQQ -0.83 (t -1.20)
+    not rising     n 32  QQQ put -0.26 (t -0.93)  VIX spread -0.13 (t -0.33)  VIX-QQQ +0.13 (t +0.29)
+    all            n 55  QQQ put -0.31  VIX spread -0.31  best month: QQQ +4.75 VIX +7.79
+always QQQ put                                31.38  1.90   -9.08  38.84  26.20   QQQ 55 VIX 0
+always VIX spread                             31.86  1.72  -15.06  32.07  31.66   QQQ 0 VIX 55
+nasdaq faster -> QQQ, else VIX                32.12  1.77  -14.88  32.81  31.58   QQQ 8 VIX 47
+nasdaq faster -> VIX, else QQQ                31.10  1.85  -10.52  38.16  26.20   QQQ 47 VIX 8

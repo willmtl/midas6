@@ -28,7 +28,7 @@ REP = [
         if short and d >= short["exp_s"]:                          # expiry'''),
     ('right = ("C" if (rt or calls.get(d, False))', 'right = ("C" if (rt or calls.get(d, False) or offc(d))'),
     ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose(d, f, right, S, log, calls, t.surface(f, right, bt.rate[f]), dl,"),
-    ("* cash // (row.strike * 100))", "* cash // (row.strike * 100)); n = size(d, n, row) if right == \"P\" else n"),
+    ("lev) * cash // (row.strike * 100))", "lev) * cash // (row.strike * 100)); n = size(d, n, row) if right == \"P\" else n"),
     ("bid=row.bid, spot=S[f])", "bid=row.bid, spot=S[f], tag=TAG[0])"),
     ('log.append((f, "sold " + right, row.strike, row.bid, row.expiration))',
      'log.append((f, "sold " + right, row.strike, row.bid, row.expiration, n, row.ask, d))'),
