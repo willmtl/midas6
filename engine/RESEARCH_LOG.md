@@ -9179,3 +9179,9 @@ Live MX quotes 2026-12-17 (XIU 51.45): mid IV 0.20-0.23 near 0.20 delta vs model
 
 Verdict: no. At realistic fills (bid, and the real IV is below the model's) the XIU wheel is about buy-hold CAGR with half
 the drawdown, and 17-20 points of CAGR and ~1.1 of Sharpe below the QQQ wheel in every window. Weeklies trade ~0 volume.
+
+XIU chain mispricing check, live m-x.ca quotes 2026-12-17 10:35 (XIU 51.54/51.55, 765 rows, 18 expiries): no tradable
+mispricing. Static arbitrage at bid/ask (under intrinsic, verticals, butterflies, calendars, boxes): only 206 box "sells"
+above width, all 2029/2030 LEAPS with deep-ITM American puts (early-exercise value, not arbitrage). Quadratic IV smiles
+per expiry (implied forward from parity, 7-183d): two 1-cent outliers (Jan 29 C53, Feb 19 C54). ATM IV 0.144-0.170 vs 30-day
+realized 0.178: options at or below realized, no premium to sell.
