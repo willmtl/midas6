@@ -9478,3 +9478,26 @@ equity / (spot x 100), at bid/ask, $0.013/spread, mid marks). Picked on est, che
   slide +9.1 vs +12.1 (14/30 not worse); half F5 / half 0.20 + x1 24.5 (+1.2, 26/30), DD -16, slide +9.4.
   0.20 + spread x1 alone: 23.4 (-0.3), DD -15, slide +14.9. The overlay helps the slide in every rule; it is late
   because QQQ stayed above its 200d until late 2022-01, two months into the slide. Next: trigger on SMA50 too.
+
+**21. Double calendar on real 7d + 13-45d chains (dcal.py, dcal10.py; chains engine/.cache/qqq_dte45, local).** Sell ~7d put and call at
+|delta| D, buy the same strikes ~L days out, close all at the short expiry close; daily mid marks, fill = mid + phi x half spread
+per leg, $0.65/leg/side; debit = 1% of equity per week unless stated. Base 26.81 / 1.52 / -16.0.
+
+| D / L, phi .25 | per week, % of debit | t | 20-22 / 23+ | wheel + it | edge |
+|---|---|---|---|---|---|
+| 0.10 / 21d | +3.8 | 1.8 | +4.1 / +3.5 | 29.15 / 1.62 / -15.9 | +2.5 |
+| 0.10 / 30d | +4.1 | 2.9 | +3.9 / +4.3 | 29.30 / 1.63 / -15.3 | +3.5 |
+| 0.15 / 30d | +2.4 | 1.8 | +2.1 / +2.6 | 28.26 / 1.58 / -15.9 | +1.6 |
+| 0.20-0.50, any L | -3.4 to +1.4 | | | | -5.5 to +0.6 |
+
+Fills, 0.10 / 30d: phi .5 +2.8 (t 2.1) 28.52 / 1.60 / -15.4 edge +2.6; full bid/ask +0.8 (t 0.6) edge +1.1. (phi 0 shows +26.1 from
+one bad quote in 2023+; ignore.) 0.15 / 30d at full bid/ask: -0.6. Size at phi .5: 2% 30.22 / 1.65 / -14.8 (edge +5.2), 3% 31.92 /
+1.69 / -14.2 (+7.7); drawdown falls as size rises. Gates (DD up, VXN low, 200d, blackout) change little (edge +1.6 to +2.4 vs +2.6 ungated).
+Crash weeks: 0.10 / 30d made +20.6% of debit in QQQ weeks < -4% (n 28) and +13.5% in weeks > +4% (n 38); 0.15 / 30d lost 5.3% in
+weeks < -4%. Correlation with the wheel's week 0.11. Worst week -100% of debit (= -1% of equity at 1%). By year (0.10 / 30d, phi .5):
+2020 +7.9, 2021 -2.9, 2022 +5.1, 2023 -1.1, 2024 +9.7, 2025 +2.7, 2026 +0.5. Debit ~1.84% of QQQ per double calendar (~$1,230 at 667).
+100 random-timing wheel runs (calendar P&L itself fixed, so this tests the wheel side only): 0.10 / 30d CAGR 23.93 vs 21.54, Sharpe
+1.39 vs 1.28, DD -16.55 vs -17.27, better CAGR and Sharpe in 100%, DD in 93%.
+Verdict: lead, the first add-on today that does not lose in the wheel's crash weeks; loss capped at the weekly debit. The edge depends
+on fills: half-way between mid and natural keeps it, full natural mostly erases it. Paper trade 0.10 / ~30d at 1% with limit orders
+near mid before any live use.
