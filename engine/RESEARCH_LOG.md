@@ -9040,3 +9040,45 @@ Status: candidate, not in live.
 
 ## 2026-12-16 QQQ wheel page: Wheel + naked put tab
 - Tab f12 of qqq_wheel.html (wheel_strangle.py naked): 0.20 7d naked put every share-phase week, mid fills, older base wheel 32.63/1.83/-10.78: 43.54/2.04/-10.78, 532 trades listed (wheel + naked puts). Realistic (fees+slip, live wheel, wheel_combo_full S0): 37.59/1.91/-14.54, edge -4.94. Not in live.
+## 2026-12-16 Wheel ideas batch 16b: ten add-ons + identical-state replay, none adopted
+`engine/experiments/wheel_ideas_batch16b.py` (`deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch16b
+[trail tieup disagree upcall auction fund oil callearn gamma]`). Base = final QQQ wheel 32.63 CAGR / 1.83 Sharpe / -10.78% DD
+(2020-03+), mid fills, add-on legs $0.65/contract. Item 10 (replay) is built in: the base run snapshots cash, shares, open
+put/call and basis every session; each rule change is re-run for 40 sessions from the snapshot at every base put decision
+(155 cycles) and compared with the base from the same state (log end-equity ratio; non-overlapping subset n 25 for the t).
+- 1 trailing buyback (put ask fell to <= a x premium, then rebounds to >= b x; +roll still first): 0.60/0.80 resell
+  25.40/1.51/-15.08 (9 events), wait to old expiry 19.20/1.55; 0.50/0.70 25.88/1.53; 0.70/0.85 26.35/1.70; 0.40/0.60
+  30.60/1.63. Take at 0.60 at once 21.37/1.21. Replay: every variant loses (win 6-30% of differing cycles, -8..-96bp,
+  overlapping t -1.4..-3.6). Holding beats both. Refuted.
+- 2 size by assignment tie-up: only 7 of 160 puts led to shares held >= 20 sessions. Below 50d SMA: P(tie-up) 6.9% vs
+  2.3% (both halves same sign, n 5 vs 2). x0.5 below SMA, x1.41 above (same mean exposure): 22.72/1.95/-10.78; x0.75:
+  27.81/1.92. Placebo (x0.5 above SMA) 43.30/1.64/-15.27: it is exposure moved out of downtrends. Levered to base CAGR
+  (x0.5 rule x1.5): 33.33/1.89/-15.41 vs base 32.63/1.83/-10.78: same CAGR, DD 4.6 pts worse; at equal DD 10 CAGR lower.
+  Replay -70bp (t -3.3, non-overlap -0.7). 20d DD > 5% and RV versions weaker (RV = [[wheel-lev-rv]] repeat). Sharpe lead
+  only, not adopted (DD worse at matched CAGR).
+- 3 0.19 / 0.21 paper wheels disagree (one in shares, one flat) on 9.8% of sessions: x0 on disagreement 27.92/1.79 vs
+  constant x0.887 29.06/1.85; x0.5 29.25/1.83 vs constant 30.83/1.84. Constant smaller size wins: disagreement carries no
+  information. Replay non-overlap +0.2..+17bp t <= 0.5. Refuted. (Paper 0.19: 23.02/1.38, 0.21: 30.36/1.65 = path noise.)
+- 4 7d 0.50/0.25 call spread after QQQ >= 1.5% days with 7d 3% OTM call IV up > 0.5 pt: +12%/$ t 0.65 n 35 (2020-22
+  -2.8%, 2023+ +24.6%) vs IV flat -0.9%; >= 1.0%: +4.8% vs +2.5%, t 0.3. Overlay at 1% debit: Sharpe 1.79 / 1.73 < 1.83.
+  Refuted.
+- 5 closing-auction imbalance: Nasdaq NOII history not available free -> untestable. Proxy (same contract, so the P&L
+  difference = sale price difference): selling at 15:55 beats the close +2.9% of premium t 3.7 (15:30 +6.9% t 4.1, known:
+  [[wheel-crash-tail]]); after a 15:30-15:55 drop <= -0.25% (n 15) waiting to the close vs 15:55: +0.9% t 0.34. The stock
+  move gives no reason to wait. Refuted.
+- 6 QQQ 3%/10% 30d bear put spread 50% funded by 0.25-delta / 5%-lower put spreads on the 3 mega caps with the richest
+  put IV vs QQQ (top third of the past ratio): per $ QQQ debit alone -13.9% t -0.44, package -7.0% t -0.30 (n 44); name
+  spreads earn +7% rich vs +12% not rich: richness adds nothing. One-name -20% gap = up to 257% of the QQQ debit. Overlay
+  at 1% debit: package 32.07/1.86/-8.66, QQQ alone 31.48/1.85/-9.41: +0.03 Sharpe, inside noise; the hedge itself is the
+  known bear put spread lead ([[wheel-ideas-batch8-9]]). Not adopted.
+- 7 oil + yields up (USO 20d >= +10%, TLT 20d <= -3%, 19 episodes): USO 0.40/0.15 30d call spread +3%/$ t 0.09, QQQ
+  0.30/0.10 put spread -20%/$; wheel lost in only 3 episodes ($224k): USO offset 0%, QQQ 33%. Overlays 1.80 / 1.81 Sharpe.
+  Refuted.
+- 8 covered call spanning a mega-cap report (9 cases, 2 positive reactions): name call spread +14%/$, QQQ 2%-higher
+  call +10%/$; on positive reactions they recover 16% / 12% of the call-away loss. Overlays tie base (32.63/1.83). Too few
+  cases, refuted.
+- 9 long 14d ATM straddle when 30d ATM IV in the bottom 20% of the past year (n 66): untouched -8.6%/$ t -1.1, hedged
+  at the close with shares (band 0-0.20 delta, $0.01/share) -9.6..-10.3%/$ t -2.5..-2.7. Control (every 10th session):
+  untouched +3.1%, hedged -3.6..-4.1%. Gamma scalping at EOD loses; low IV is not cheap enough. Refuted.
+- 10 replay harness: confirms 1-3 (trail rules lose in 70-94% of differing cycles; no single cycle > 21% of the sum, so
+  not one assignment). Reusable for later rule changes: `replay(label, kw, starts)`.
