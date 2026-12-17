@@ -9238,3 +9238,56 @@ ATM IV / 30d RV / ratio: XIU 0.150 / 0.173 / 0.87; EWC 0.163 / 0.214 / 0.76; SPY
 (US RV inflated by the 2026-11-23 shock). 0.20-delta put: XIU 49.25 IV 0.193, spread 48% of mid, bid 0.43% of spot;
 SPY 675 IV 0.225, 1%, 0.67%; QQQ 615 IV 0.302, 1%, 0.93%; EWC no usable 0.20-delta quote (0.05/0.40). XIU has the
 lowest IV, but vs its own realized vol it is the least cheap; the 48% spread makes it the costliest to trade either way.
+
+## 2026-12-17: QQQ wheel without the assignment luck (delta, signals, exits, calls below cost, crash put, GOOGL)
+Scratch scripts, not committed. Real = ThetaData EOD QQQ chains 2020-03..2025-12 (<= 16 DTE), fills 25% of the spread inside
+the touch, Yahoo prices. Est = Black-Scholes on VXN, so levels are rough. "40 runs" = the final wheel with put delta jittered
++-0.025, expiry +-1 day and a random start, medians shown; this averages out which puts happen to get assigned. "Put merit" =
+cash-settled puts sold every session, $ per contract at a 650 strike, HAC t. The single-path 31.28 / 1.83 / -9.56 is lucky:
+40 runs give 23.1 (10-90%: 18-29) / 1.42 / -15.
+
+**Put delta (luck-free, CAGR / DD):** 0.10 15.1 / -9; 0.15 19.9 / -15; 0.20 ~23 / -15..-21; 0.30 24.1 / -20; 0.40 26.6 / -23.
+Without the 3 best rebounds 0.20 makes ~8%/yr. 4 DTE is no better than 7.
+
+**Rolling a touched put (0.1% of strike) instead of assignment:** 2-8 pts/yr worse on real data, but that gap is mostly
+rebound luck: equal without the 3 best rebounds (9.7 vs 9.8). Est 2000-2025: about equal CAGR, smaller DD.
+
+**When to sell (46 candle / trend / vol / RSI / calendar conditions, family-wise test):** none passes on its own.
+Same sign in 2020-22, 2023-25 and est 2003-19 for the 0.20 put: RSI14 < 35 (+$350 vs +$96 average), new 20d low (+$265),
+VXN > 30 (+$195). Candles are not stable (hammer -$40 real, +$101 est). Close near the high: +$14 (p 0.08, est flat).
+In the wheel (40 runs): puts only on fear days 13.0 / DD -9; calls also after 5d > +4% 15.7; 0.30 on fear days 23.4.
+
+**Exits:** take profit at 70-80% +$25/contract only if a new put is sold at once (t 3.6-3.8); in the wheel 80% gives 23.7
+vs 23.1 (+0.4, se 0.6), no clear gain. Stops at 1.5-4x premium: -$16..-$36. 80% take + 0.30 on fear days: 24.7 (+1.1,
+se 0.5), picked from 12 variants, lead only.
+
+**Delta by distance below the high:** 8-16% below, 0.10 / 0.20 / 0.30 / 0.50 = +54 / +73 / +69 / +74, worst 5% -80 / -1,152 /
+-1,791 / -3,110: keep 0.20. 0.50 only when >= 18% below: 26.9 vs 23.1, same DD, stable for 16-22% cutoffs, but by year it
+is -13 pts in 2022 and +24 in 2023: one rebound, not an edge. Not adopted.
+
+**Never sell a call below the cost basis (40 runs, CAGR / Sharpe / DD | 2021-11-19..2022-12-28 | longest hold):**
+
+| rule | all | slide | hold |
+|---|---|---|---|
+| below cost allowed (final) | 23.1 / 1.42 / -15 | +11 | 236 d |
+| only strikes >= cost | 19.1 / 0.91 / -35 | -32 | 843 d |
+| no call while QQQ < cost (hold_under) | 18.4 / 0.88 / -36 | -34 | 885 d |
+| 0.10 put, below cost allowed | 15.6 / 1.45 / -9 | +10 | 231 d |
+| 0.10 put, only strikes >= cost | 14.3 / 0.87 / -27 | -24 | 789 d |
+
+Both floors lose to the final rule in 40 of 40 runs at 0.20 delta. Confirms the 2026-12-14 hold_under result. Refuted.
+
+**Long 1-2 session calls, bought near the close, held to expiry:** 0.50 delta +$5 (1d, t 0.3) and +$33 (2d, t 1.5), 36-39%
+win; after 5d > +4%: -$104 and -$146 (n ~95, clustered). No edge. 0DTE not testable on EOD chains.
+
+**Overnight gaps and Micron reports:** no usable signal. Days like 2026-12-17 (gap and further rise 1.5%+ each) n = 10 since
+2020. QQQ's mean |move| the day after Micron reports since 2020 is 1.10% vs 1.12% on any day (n 27).
+
+**Crash put (existing grid above):** 2-3% OTM x0.5 stays the lead. In the 2021-22 slide a 30d put bought on each month's first
+session paid in 9 / 8 / 6 / 2 of 14 months at 2 / 3 / 6 / 10% OTM, so further OTM or x1.0 does not fix a slow slide.
+
+**GOOGL wheel (est, VXGOG):** slide 0.10 +5, 0.20 -21, 0.30 -29 (hold -42); 2021-25 17.2 / 17.9 / 18.0 (hold 29.5). The 3% OTM
+x0.5 crash put costs ~2.0% of price a month (QQQ 1.3%) and takes 0.20 to 11.3: a lower delta is the better protection.
+The same model puts QQQ 0.20 at -6 in the slide vs about +7 to +11 on real chains, so it is pessimistic.
+
+Verdict: final rules unchanged (0.20 put, 7 DTE, calls below cost allowed on down+intra days).
