@@ -9463,3 +9463,18 @@ Update (same day): protective puts and dip rules.
   DD -20, slide +4 vs +12; F1 24.8 (+2.3, 25/30), slide +5. Still fail the slide: at the 2021-11 top QQQ was above its
   200d with low VXN, so every "good regime" signal sold ATM at the top. Next: earn in the slide instead (call-spread
   overlay below the 200d).
+
+**20. H4 pivots (pivots_h4.py).** Yahoo hourly bars 2024-01-23..2026-12-17 (Polygon key 401, ThetaData stock bars not on the plan),
+H4 = 09:30-13:30 and 13:30-16:00 as on TradingView; levels from the morning bar, checked at the close. All days +0.32 % over 5 sessions;
+below Fibonacci S1 +0.91 (n 109, excess t 2.0), below Camarilla S2 +0.78 (n 186, t 2.3), below Camarilla S3 +0.92 (n 136, t 2.5):
+the same dip bounce. Wheel 2024-02+ 24.85 / 1.45 / -15.6. Best rule: below Camarilla S3, call .30, 26.00 / 1.49; puts .30/.10 and
+no new put are within +-0.5 or worse (put .30 below Camarilla S2: 21.30). About 3 years, one regime. Refuted.
+
+Update: call-spread overlay in downtrends (sell ~7d 0.20/0.10-delta QQQ call spread while QQQ < SMA200, n = size x
+equity / (spot x 100), at bid/ask, $0.013/spread, mid marks). Picked on est, checked on real (30 runs):
+- Est 2003-19 (10 runs): F5 + spread x1 9.5 (+1.3, 8/10), GFC -11 vs -22, DD -30 vs -33; dot-com -18 vs -21 total.
+  G3 F5 + spread x2 9.3 (+1.1, 8/10), GFC -2.5, DD -27; dot-com -14 (7/10). G1 (F5 & above SMA50) + x1 10.1 (+1.9, 9/10).
+- Real 2020-25: F5 + x1 25.4 (+2.6, 27/30), slide +6 vs +12 (12/30 not worse); G3 25.1 (+2.3, 26/30), DD -17 vs -16,
+  slide +9.1 vs +12.1 (14/30 not worse); half F5 / half 0.20 + x1 24.5 (+1.2, 26/30), DD -16, slide +9.4.
+  0.20 + spread x1 alone: 23.4 (-0.3), DD -15, slide +14.9. The overlay helps the slide in every rule; it is late
+  because QQQ stayed above its 200d until late 2022-01, two months into the slide. Next: trigger on SMA50 too.
