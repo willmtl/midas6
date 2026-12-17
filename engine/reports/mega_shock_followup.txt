@@ -1,0 +1,55 @@
+
+1. stock excess vs QQQ after its own >= 8% day, minus its average excess (%); name-days 564
+  up                 n 343  x1 +0.44 (t +2.3)  x5 +0.30 (t +0.8)  x10 +1.05 (t +1.9)  x20 +1.68 (t +1.9)
+  down               n 221  x1 -0.39 (t -2.0)  x5 -0.27 (t -0.6)  x10 -0.95 (t -1.5)  x20 -1.21 (t -1.4)
+  up earnings        n  89  x1 +0.77 (t +2.4)  x5 +1.80 (t +3.4)  x10 +2.74 (t +3.1)  x20 +3.31 (t +3.0)
+  up no earnings     n 254  x1 +0.32 (t +1.4)  x5 -0.23 (t -0.5)  x10 +0.46 (t +0.7)  x20 +1.09 (t +1.0)
+  down earnings      n  87  x1 -0.79 (t -2.8)  x5 -1.12 (t -2.0)  x10 -1.48 (t -2.2)  x20 -1.97 (t -2.1)
+  down no earnings   n 134  x1 -0.13 (t -0.5)  x5 +0.28 (t +0.4)  x10 -0.61 (t -0.6)  x20 -0.70 (t -0.5)
+  up >= 15%          n  52  x1 +1.16 (t +1.8)  x5 +0.61 (t +0.5)  x10 +3.29 (t +2.0)  x20 +5.63 (t +2.2)
+  down <= -15%       n  17  x1 -2.72 (t -3.0)  x5 -1.49 (t -1.0)  x10 +1.62 (t +0.7)  x20 +1.13 (t +0.3)
+  up 2019-22         n 166  x1 +0.50 (t +1.6)  x5 +0.45 (t +0.7)  x10 +1.13 (t +1.5)  x20 +1.84 (t +1.5)
+  up 2023+           n 177  x1 +0.38 (t +1.5)  x5 +0.16 (t +0.3)  x10 +0.98 (t +1.3)  x20 +1.53 (t +1.2)
+  down 2019-22       n  96  x1 -0.82 (t -2.8)  x5 -0.64 (t -0.8)  x10 -1.64 (t -1.6)  x20 -1.51 (t -1.2)
+  down 2023+         n 125  x1 -0.06 (t -0.2)  x5 +0.01 (t +0.0)  x10 -0.42 (t -0.5)  x20 -0.97 (t -0.8)
+
+2. short QQQ ~7d ATM straddle at shock close, % spot (control = same QQQ day move); days 1703
+  all days           n 1703  mid +0.10  bid +0.07  vrp  +3.3
+  shock              n  364  mid +0.13 (+0.16)  bid +0.07 (+0.12)  t mid-ctrl -0.9  win  53%  worst -9.69  vrp  +2.5 ( +3.3)
+  shock 2020-22      n  143  mid +0.50 (+0.23)  bid +0.41 (+0.19)  t mid-ctrl +0.5  win  54%  worst -9.69  vrp  +3.6 ( +3.1)
+  shock 2023+        n  221  mid -0.10 (+0.12)  bid -0.15 (+0.08)  t mid-ctrl -1.9  win  53%  worst -7.30  vrp  +1.7 ( +3.5)
+  up shock           n  213  mid +0.08 (+0.08)  bid +0.03 (+0.05)  t mid-ctrl -0.3  win  53%  worst -9.69  vrp  +3.0 ( +3.1)
+  up shock 2020-22   n   85  mid +0.35 (-0.02)  bid +0.29 (-0.05)  t mid-ctrl +1.2  win  53%  worst -9.69  vrp  +4.0 ( +2.3)
+  up shock 2023+     n  128  mid -0.10 (+0.15)  bid -0.14 (+0.12)  t mid-ctrl -2.0  win  52%  worst -5.08  vrp  +2.4 ( +3.6)
+  down shock         n  137  mid +0.28 (+0.28)  bid +0.20 (+0.24)  t mid-ctrl -0.7  win  56%  worst -7.30  vrp  +1.6 ( +3.6)
+  down shock 2020-22 n   54  mid +0.78 (+0.61)  bid +0.65 (+0.57)  t mid-ctrl -0.6  win  57%  worst -4.07  vrp  +3.0 ( +4.1)
+  down shock 2023+   n   83  mid -0.05 (+0.07)  bid -0.09 (+0.03)  t mid-ctrl -0.4  win  55%  worst -7.30  vrp  +0.6 ( +3.2)
+== stock test, final (SKIP2 run) ==
+
+1. stock excess vs QQQ after its own >= 8% day, minus its average excess (%); name-days 564
+  up                 n 343  x1 +0.44 (t +2.3)  x5 +0.30 (t +0.8)  x10 +1.05 (t +1.9)  x20 +1.68 (t +1.9)
+  down               n 221  x1 -0.39 (t -2.0)  x5 -0.27 (t -0.6)  x10 -0.95 (t -1.5)  x20 -1.21 (t -1.4)
+  up earnings        n  89  x1 +0.77 (t +2.4)  x5 +1.80 (t +3.4)  x10 +2.74 (t +3.1)  x20 +3.31 (t +3.0)
+  up no earnings     n 254  x1 +0.32 (t +1.4)  x5 -0.23 (t -0.5)  x10 +0.46 (t +0.7)  x20 +1.09 (t +1.0)
+  down earnings      n  87  x1 -0.79 (t -2.8)  x5 -1.12 (t -2.0)  x10 -1.48 (t -2.2)  x20 -1.97 (t -2.1)
+  down no earnings   n 134  x1 -0.13 (t -0.5)  x5 +0.28 (t +0.4)  x10 -0.61 (t -0.6)  x20 -0.70 (t -0.5)
+  up >= 15%          n  52  x1 +1.16 (t +1.8)  x5 +0.61 (t +0.5)  x10 +3.29 (t +2.0)  x20 +5.63 (t +2.2)
+  down <= -15%       n  17  x1 -2.72 (t -3.0)  x5 -1.49 (t -1.0)  x10 +1.62 (t +0.7)  x20 +1.13 (t +0.3)
+  up 2019-22         n 166  x1 +0.50 (t +1.6)  x5 +0.45 (t +0.7)  x10 +1.13 (t +1.5)  x20 +1.84 (t +1.5)
+  up 2023+           n 177  x1 +0.38 (t +1.5)  x5 +0.16 (t +0.3)  x10 +0.98 (t +1.3)  x20 +1.53 (t +1.2)
+  down 2019-22       n  96  x1 -0.82 (t -2.8)  x5 -0.64 (t -0.8)  x10 -1.64 (t -1.6)  x20 -1.51 (t -1.2)
+  down 2023+         n 125  x1 -0.06 (t -0.2)  x5 +0.01 (t +0.0)  x10 -0.42 (t -0.5)  x20 -0.97 (t -0.8)
+  up earn 2019-22    n  34  x1 +0.36 (t +0.8)  x5 +1.91 (t +2.2)  x10 +2.40 (t +2.1)  x20 +1.84 (t +1.4)
+  up earn 2023+      n  55  x1 +1.02 (t +2.3)  x5 +1.73 (t +2.5)  x10 +2.94 (t +2.3)  x20 +4.22 (t +2.6)
+  placebo: earnings-day up moves of 4-8% (smaller beats)
+    4%-8%  n 127  x10 -0.37 (t -0.6)
+    8%-100%  n  89  x10 +2.74 (t +3.1)
+  up earnings x10 by name: PLTR 10.0 +5.8  META 8.0 -2.5  NFLX 7.0 +0.8  AMD 6.0 +0.5  QCOM 6.0 +5.2  NVDA 6.0 +3.0  ISRG 6.0 +3.0  AVGO 6.0 +0.9  TSLA 6.0 +12.7  AMZN 5.0 -1.6  INTC 5.0 +8.2  GOOGL 4.0 -2.2  INTU 4.0 +0.7  TXN 2.0 +1.3  AMGN 2.0 +0.0  TMUS 2.0 +0.8  AAPL 1.0 +5.2  ADBE 1.0 +6.6  CSCO 1.0 +1.8  MSFT 1.0 +2.9
+  leave-one-name-out x10 t: -PLTR +2.6  -META +3.4  -NFLX +3.0  -AMD +3.1  -QCOM +2.7  -NVDA +2.9
+  book long       all      CAGR   36.2%  Sharpe  1.35  DD  -22.7%  in market  30%
+  book long       2019-22  CAGR   23.5%  Sharpe  1.07  DD  -22.2%  in market  23%
+  book long       2023+    CAGR   50.5%  Sharpe  1.60  DD  -22.7%  in market  36%
+  book long - QQQ all      CAGR   26.4%  Sharpe  1.26  DD  -20.4%  in market  30%
+  book long - QQQ 2019-22  CAGR   18.9%  Sharpe  1.18  DD  -20.2%  in market  23%
+  book long - QQQ 2023+    CAGR   34.5%  Sharpe  1.35  DD  -20.4%  in market  36%
+  QQQ B&H            CAGR   19.3%  Sharpe  0.85

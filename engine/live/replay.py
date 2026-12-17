@@ -81,7 +81,7 @@ class FakeIB:
         self.orders.append((c, o))
         return NS(orderStatus=NS(status="Filled", filled=o.totalQuantity, avgFillPrice=o.lmtPrice))
 
-    reqAllOpenOrders = portfolio = lambda self: []
+    reqAllOpenOrders = portfolio = reqExecutions = lambda self: []      # one run a day: nothing executed before it
     sleep = cancelMktData = reqMarketDataType = lambda self, *a: None
 
     def close(self, d):
