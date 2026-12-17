@@ -4957,3 +4957,22 @@ Same names on the final QQQ wheel rules (0.20 put 7 DTE + rolls, 0.5-delta calls
 earnings; JETS mega-cap block): RKT -5.0/-0.01/-65.2; JETS 1.5/0.17/-25.6; AAPL 9.4/0.63/-25.9; CCL 0.1/0.17/-67.5;
 PLTR 28.3/0.85/-49.8 (2021-22 -6.8, 2023+ 50.8). Only PLTR improves (Sharpe 0.85 vs 0.59 plain, ~B&H 0.84 with DD -50 vs -85);
 RKT/JETS/CCL worse than the plain wheel. Rules don't transfer to single names. Refuted.
+
+## 2026-12-17 High-vol large caps: put rules with earnings skip and high-vol gate (standalone), refuted
+
+`engine/experiments/hv_largecap.py`. Point-in-time universe: month-end market cap >= $50B (Polygon weighted shares on today's split basis x adj close) and 1y realized vol >= 40%; 62 names ever, ~22 per day in the book. Grid of 72 rules: put delta 0.20/0.30, 7/30 DTE, gate all / 20d RV > own 1y median / > own 1y top third, earnings skip 0/7/30 days, on assignment sell shares or wheel (0.20 calls). Book = equal weight over names in the universe. Daily marks, cash at T-bill rate.
+
+| rule (delta, dte, gate, skip, assigned) | all CAGR/Sharpe/DD | 2021-23 | 2024+ |
+|---|---|---|---|
+| 0.20, 30, all, 30, sell (IS best) | 6.1 / 0.78 / -17.6 | 4.9 / 0.63 / -17.6 | 7.2 / 0.92 / -12.5 |
+| 0.20, 30, all, 0, sell | 7.2 / 0.74 / -21.9 | 5.2 / 0.55 / -21.9 | 9.1 / 0.93 / -9.7 |
+| 0.20, 7, RV top third, 30, sell | 3.7 / 0.95 / -8.9 | 2.1 / 0.54 / -6.3 | 5.3 / 1.38 / -8.9 |
+| 0.30, 30, all, 7, sell | 10.6 / 0.78 / -26.5 | 4.7 / 0.38 / -26.5 | 16.9 / 1.23 / -13.3 |
+| 0.30, 7, RV>median, 7, wheel (worst) | 0.4 / 0.12 / -40.1 | -8.2 / -0.38 / -40.1 | 10.0 / 0.59 / -27.0 |
+| EW buy-hold same names | 11.2 / 0.48 / -60.1 | -2.1 / 0.12 / -60.1 | 26.5 / 0.85 / -33.5 |
+| SPY buy-hold | 11.0 / 0.70 / -25.4 | 8.4 / 0.54 / -25.4 | 13.8 / 0.88 / -19.0 |
+
+- IS-best rule ranks 27 of 72 out of sample; IS/OOS Sharpe rank corr 0.40.
+- Selling assigned shares beats wheeling them in every pairing; wheeling holds the losers (DD -34..-40%).
+- The high-vol gate only cuts exposure (low CAGR, low DD); the 2024+ Sharpe 1.38 is on 5.3% CAGR, IS 0.54. Earnings skip 0/7/30 days: no consistent effect. Rows ranked by IS Sharpe on raw returns; printed Sharpe is excess over T-bills.
+- No rule beats SPY buy-hold on CAGR in either half; best Sharpe beats SPY only in 2024+. Refuted as a standalone strategy; cash-secured puts on high-vol large caps = low-beta equity, no edge.
