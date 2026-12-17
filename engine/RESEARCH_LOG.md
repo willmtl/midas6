@@ -8994,3 +8994,49 @@ Pre-registered: `buyback_8k "<side>" "<phrase>" body` keeps only efts hits in th
 - long "appointed as Chief Executive Officer": IS-best small/63 Sharpe 0.72, 2021+ CAGR -9% Sharpe -0.15.
 - long "cooperation agreement" (activist settlement): IS-best small/21 Sharpe 0.53, 2021+ -13% Sharpe -0.64.
 All refuted; body filter does not turn these phrases into an edge.
+## 2026-12-16 Late-week intraday take, bull filter (wheel_intraday_late.py)
+2022 lost at every trigger, so the take was re-tested with bull filters known at the prior close. Per share, take + re-sell minus hold:
+- QQQ > 200d SMA (65% of rows), all rows: up 0.5% n 117 +$1.075 t 7.13 (IS +$0.984, OOS +$1.185); up 1% n 63 +$1.002 t 3.49. Every year positive (2023 weakest +$0.02..+$0.40).
+- One row per put (first trigger, no overlap): up 0.5% 74 puts +$1.015 t 8.21 win 91% worst -$2.57 (IS t 4.49, OOS t 9.48); placebo (calm day, 10:30) 30 puts +$0.060 t 0.12.
+- 50d > 200d: up 0.5% +$0.989 t 5.70, up 1% +$1.106 (one put worst -$11.25). QQQ > 50d weaker (+$0.626, 2022 still -1.22). DD from 52w high > -10%: +$0.877.
+- Unfiltered (for contrast): up 0.5% +$0.478 t 2.34, 2022 -$0.91.
+Verdict: lead. In a bull regime the up-move take beats the calm-day placebo, so it is timing, not just extra exposure. Filter chosen after seeing 2022 (mild hindsight; 3 of 4 standard filters agree). Next: equity-curve test on the live wheel vs leverage frontier before any live use.
+
+## 2026-12-16 Combo realism checks: calendar missing leg, spread whole contracts (wheel_dcal_fix.py, wheel_spread_contracts.py)
+- Double calendar: dcal_weeks dropped weeks whose long leg had no exit quote. Kept at intrinsic: only 1 of 264 weeks (2023-12-20, -100% of debit). Mean +4.23%/wk t 2.77 at mid (IS +2.37%, OOS +6.67%), +3.04% t 2.04 at 25% fill. +D mid 32.40/1.91/-9.54 edge +1.17 (IS -0.64); A+D mid 36.41/1.97/-8.77 edge +7.75 (IS +8.47, OOS +6.59); A+D 25% 36.14/1.95/-8.89 edge +7.09. Calendar P&L still booked at weekly exit, not marked daily.
+- Held spread 0.10/0.02 x2, 123 spreads, width 4.57% of spot (max 10.30%), median 30.8 contracts at $208,627; worst-case loss x2 = 9% of equity median, 21% max (fits Reg T ~50% buying power next to fully paid shares).
+  whole contracts x2 35.39/1.90/-8.81 edge +6.60; max loss capped at 10% equity 34.89/1.89/-8.81 edge +6.11 (IS +8.18, OOS +4.63); 15% cap 35.31/1.90 edge +6.53; 5% cap 33.33/1.86 edge +3.91.
+Verdict: both legs survive the realism fixes; candidate combo = wheel + held spread (whole contracts, max loss 15% equity) + double calendar 1%/wk. Not live without confirmation.
+
+## 2026-12-16 Full combo: wheel + held spread + calendar + late bull take + crash put (wheel_combo_full.py)
+Live wheel 31.28/1.83/-9.56. Components (overlay $ on wheel equity): A held-no-option spread 0.10/0.02, whole contracts, max loss 15% eq;
+S5/S0 share-week 0.20/0.05 spread / naked 0.20; D double calendar 0.15 1% mid (missing-leg fix); L late take up 0.5% Wed-Fri, QQQ > 200d,
+first per put (74 takes, +$1.015/sh, $+109k; P&L booked at old expiry); H monthly 3% OTM 30d put x0.5 held.
+| variant | all | IS <=2023 | OOS 2024+ | edge all/IS/OOS |
+|---|---|---|---|---|
+| A | 35.31/1.90/-8.81 | 37.92/2.00 | 33.03/1.81 | +6.53/+8.88/+4.97 |
+| S5 | 35.45/1.86/-12.71 | | | -2.74/+3.88/-3.87 |
+| S0 | 37.59/1.91/-14.54 | | | -4.94/+6.79/-6.39 |
+| D | 32.40/1.91/-9.54 | | | +1.17/-0.64/+1.91 |
+| L | 32.81/1.99/-8.64 | | | +4.59/+5.67/+3.10 |
+| H | 29.36/1.87/-7.91 | | | +3.17/+5.03/+2.02 |
+| A+D | 36.26/1.97/-8.77 | | | +7.60/+8.17/+6.53 |
+| A+D+L | 37.51/2.10/-8.09 | | | +10.81/+13.75/+7.88 |
+| **A+D+L+H** | **36.06/2.18/-7.47** | 38.81/2.24/-6.09 | 33.59/2.15/-7.47 | **+11.34/+18.11/+8.86** |
+| A+D+H | 34.73/2.03/-7.94 | | | +8.45/+9.14/+7.44 |
+| S5+D+L+H | 36.20/2.15/-10.88 | | | +1.91/+14.72/+0.27 |
+Share-week spreads (S5/S0) lose OOS at matched DD: protective put does not rescue them. Best = A+D+L+H (Sharpe first), both halves.
+Gap stress (worst instant intrinsic loss, % eq, H ignored, puts closed at roll/take/stop/assignment): live wheel -10% 18.0 / -20% 28.0;
+A+D 25.6 / 36.6; A+D+L 36.1 / 77.2 (2021-03-25): L as modelled keeps its re-sold put a week past the old expiry while the wheel sells its
+next put (two short puts at once). Live L should replace the next wheel put; untested. Page tab "Best combo" in reports/qqq_wheel.html.
+Status: candidate, not in live.
+
+### 2026-12-16 QQQ wheel page: combo tabs with every trade
+- Tabs f8-f11: Best combo Sharpe = A+D+L+H 36.06/2.18/-7.47, CAGR = S0+D+L 39.60/2.10/-12.80, middle = A+D+L 37.51/2.10/-8.09,
+  user pick wheel + spread + crash put = A+H 33.72/1.95/-8.30 (IS 35.93/2.03/-8.30, OOS 31.98/1.91/-8.11, edge vs leverage +6.44 / +7.01 / +5.36).
+- Each combo tab lists every trade by date: the live wheel's own (sold P/C, rolled, expired, assigned, called away) + A/S spreads, L takes, D calendars, H crash-put buys;
+  plus equity/stats of each part alone on the live wheel (wheel + A only 35.31/1.90/-8.81, + H only 29.36/1.87/-7.91, + D only 32.40/1.91/-9.54, + L only 32.81/1.99/-8.64).
+- Overlay tabs f3-f7 (dcal, CPI straddle, CPI fly, share-week spread, crash put) now also carry the live wheel's trades (from the earn tab), equity column = that tab's main line.
+
+## 2026-12-16 QQQ wheel page: Wheel + naked put tab
+- Tab f12 of qqq_wheel.html (wheel_strangle.py naked): 0.20 7d naked put every share-phase week, mid fills, older base wheel 32.63/1.83/-10.78: 43.54/2.04/-10.78, 532 trades listed (wheel + naked puts). Realistic (fees+slip, live wheel, wheel_combo_full S0): 37.59/1.91/-14.54, edge -4.94. Not in live.
