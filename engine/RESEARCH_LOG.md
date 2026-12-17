@@ -8907,6 +8907,15 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
 
+## 2026-12-17: batch 10 idea 16, QQQ put vs VIX call spread chosen by VXN vs VIX (engine/experiments/wheel_vix_regime.py)
+Monthly first session, same $ (cost of a 30d 3% OTM QQQ put on 0.5x notional): QQQ put or VIX call spread (~30d monthly,
+long ~1.1x / short ~1.6x parity forward, mid marks, exit last session before VIX expiry). Regime by 10-session % change:
+VXN up more than VIX = "nasdaq faster". 55 months hedged (VIX 2026 cache lost, ThetaData auth down; 2020-21 zero-bid gap skipped).
+Base 32.61/1.83/-10.78. Per $ debit: both rise QQQ -0.54 VIX -0.40; nasdaq faster (n 8) QQQ -0.07 VIX -0.90; not rising
+QQQ -0.26 VIX -0.13; VIX-QQQ |t| <= 1.2 everywhere.
+- always QQQ put 31.38/1.90/-9.08 (known hedge-carry lead); always VIX spread 31.86/1.72/-15.06
+- nasdaq faster -> QQQ else VIX 32.12/1.77/-14.88; nasdaq faster -> VIX else QQQ 31.10/1.85/-10.52
+Refuted: no switch beats always-QQQ; VIX spread raises DD. Earlier VIX-vs-QQQ spread test (wheel_vix_hedge.py) agrees.
 ## 2026-12-16: regime gates (RSI/Sortino/DD/MA) on wheel add-ons that worked "sometimes" (`engine/experiments/wheel_gate_{hedges,calls,misc,late_held}.py` -> `engine/reports/wheel_gate_*.txt`)
 
 Final wheel 31.28 / 1.83 / -9.56 (H1 1.91, H2 1.76). Edge = CAGR vs constant leverage at the same DD. Gates use prior close.
@@ -8932,7 +8941,6 @@ Final wheel 31.28 / 1.83 / -9.56 (H1 1.91, H2 1.76). Edge = CAGR vs constant lev
 Verdict: no indicator gate (RSI, Sortino, DD, 50/200d) improves any add-on. Hedge gates time crashes (p 0.02) but cut
 buy count and lose the DD protection; trend gates on call-side/beta add-ons leave too few trades. Ungated leads unchanged.
 Era split pre-2020 impossible (real chains 2020+).
-
 
 ## 2026-12-16: Wheel ideas batch 16 (10 ideas + MNQ skew proxy), final QQQ wheel and standalone put-write (`engine/experiments/wheel_batch16a.py`, `wheel_batch16b.py`)
 
@@ -9022,8 +9030,6 @@ Universe: all 5,812 Polygon tickers with 20d median dollar volume >= $20M, delis
 - Books, 10 sessions, 10 bp/side: all up >= 8% -2.6% CAGR Sharpe 0.08 DD -65% (SPY 0.71); top 500 +8.2%/0.40/-48%, minus SPY -1.8%; 2022+ -0.2%. Entry one day later: same.
 - Only the top-100 slice is positive (+0.9%/10d, t 1.5, n 225), both eras, but not significant and too thin to trade. The +2.7% on 21 names was survivorship: names picked because they became today's winners.
 - Down <= -8% does drift down (-0.66%/10d, t -5) but mostly small-cap beta (vs IWM -0.31%); not tested as a short (borrow).
-
-
 ## 2026-12-16 Wheel ideas batch 16: ten add-ons on the final QQQ wheel (`engine/experiments/wheel_ideas_batch16.py`)
 
 Base: the final wheel, 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), halves 37.1 / 29.5. `wheel.py` gains `ccancel` and records the sale day in the short.
@@ -9161,4 +9167,3 @@ cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. 
 32.00/1.78/-11.97 (lev 1.1 at same DD: CAGR -3.55, Sharpe 1.78 vs 1.82); 2% 31.32/1.71/-13.96 (lev 1.3: -10.31).
 The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
-
