@@ -9,7 +9,10 @@ intraday): there it is booked at the old put's expiry and its re-sold put overla
 Placebo: same number of late-week days drawn at random (1-3 sessions left, 200d filter, put in profit at the close, no
 intraday +0.5% condition), 200 draws. Subsamples: drop 10% of the takes, seeds 0-11.
 shortcut: assignment of L's own put or of a cancelled put is cash-settled at intrinsic (no shares, no calls after it);
-only the first wheel put after a take is cancelled (a roll of it stays); good enough to rank, not a live fill model."""
+only the first wheel put after a take is cancelled (a roll of it stays); good enough to rank, not a live fill model.
+FILL=5m: L filled at the 5-min trigger bar instead (buyback at the slot ask, new put nearest 0.20 delta at the slot bid, same
+expiry as the close pick); placebo days act at 10:30; report wheel_stack_late_5m.txt."""
+import os
 import numpy as np
 import pandas as pd
 L_ = open('engine/experiments/wheel_leads_combo.py').read().splitlines()
@@ -19,9 +22,12 @@ overlay_b = HB['overlay_b']
 exec(open('engine/experiments/wheel_dcal_fix.py').read().split('miss = sorted')[0])   # e, log, held, W, dc, B6, bt, sess, edge, fs, IS, OOS
 from engine import data
 from engine.backtest import pick
+from engine import vol
 from engine.experiments.wheel import stats
 
 t, S = W.t, W.S
+FM = os.environ.get('FILL') == '5m'
+SL = {}                                    # (day, put index) -> (5-min slot, QQQ there): trigger bar, else 10:30
 slip, fee = 0.25, 0.0065
 legsA = (('P', 0.10, -1), ('P', 0.02, 1))
 wid = {d: (sk - lk) / S[d] for d, _, sk, lk, _ in W.LOG}
@@ -95,10 +101,35 @@ for j, (f, k, prem, x, c, n) in enumerate(WP):
             m = px[px.index < '15:55'] / S[sess[sess.get_loc(d) - 1]] - 1
             hit = m[m >= 0.005]
             up = not hit.empty and bool((m.loc[:hit.index[0]] > -0.005).all())
+            sl = hit.index[0] if up else ('10:30' if '10:30' in px.index else None)
+            if sl:
+                SL[(d, j)] = (sl, float(px[sl]))
         cand.append((d, j, up))
 print(f"wheel puts {len(WP)}, late-week candidates {len(cand)}, with +0.5% trigger {sum(u for *_, u in cand)}", flush=True)
 
 PC = {}
+
+
+def fill5(d, j, k, x, row):
+    """(buyback at the slot ask, new-put row at the slot) or None when the slot has no quote."""
+    if (d, j) not in SL:
+        return None
+    sl, sp = SL[(d, j)]
+    hm = lambda z: z[(z.right == 'P') & (z.bid > 0) & (z.ask >= z.bid) & (z.timestamp.dt.strftime('%H:%M') == sl)]
+    try:
+        o, z = hm(data.chain_5m('QQQ', d.date(), pd.Timestamp(x).date())), hm(data.chain_5m('QQQ', d.date(), pd.Timestamp(row.expiration).date()))
+    except Exception:
+        return None
+    o = o[o.strike == k]
+    if o.empty or z.empty:
+        return None
+    T = ((pd.Timestamp(row.expiration).tz_localize('America/New_York') + pd.Timedelta(hours=16) - z.timestamp).dt.total_seconds() / vol.YEAR_SECONDS).to_numpy()
+    r = bt.rate.get(d, 0)
+    z = z.assign(ad=np.abs(vol.bs_delta(sp, z.strike, T, vol.implied_vol((z.bid + z.ask) / 2, sp, z.strike, T, 'P', r), 'P', r))).dropna(subset=['ad'])
+    if z.empty:
+        return None
+    a = z.loc[(z.ad - 0.20).abs().idxmin()].copy(); a['expiration'] = row.expiration
+    return o.ask.iloc[0] + slip * (o.ask.iloc[0] - o.bid.iloc[0]) + fee, a
 
 
 def take(d, j):
@@ -107,9 +138,15 @@ def take(d, j):
         return PC[(d, j)]
     f, k, prem, x, c, n = WP[j]
     z = q(d, k, x)
-    old = leg(d, z[1] + slip * (z[1] - z[0]) + fee, k, x, n, c, None if c >= sess[sess.searchsorted(x)] else
-              (lambda w: w[1] if w else None)(q(c, k, x)))
+    bo = z[1] + slip * (z[1] - z[0]) + fee
     row = pick(t.surface(d, 'P', bt.rate.get(d, 0)), 0.20, 7, (0.10, 0.30), bt.cfg.costs)
+    if FM and row is not None:
+        fill = fill5(d, j, k, x, row)
+        if fill is None:
+            PC[(d, j)] = None; return None
+        bo, row = fill
+    old = leg(d, bo, k, x, n, c, None if c >= sess[sess.searchsorted(x)] else
+              (lambda w: w[1] if w else None)(q(c, k, x)))
     if row is None or pd.Timestamp(row.expiration) > sess[-1]:
         PC[(d, j)] = None; return None
     nx = pd.Timestamp(row.expiration); nxs = sess[min(sess.searchsorted(nx), len(sess) - 1)]
@@ -180,10 +217,10 @@ def gap20(withA, withL, replace):
 
 
 mo = lambda g: g.resample('ME').last().pct_change().fillna(g.resample('ME').last().iloc[0] / g.iloc[0] - 1)
-out = ["Task: stack the late-week up-0.5% take + re-sell (QQQ > 200d) on A+D+L+H, daily marks, margin, close fills, overlap check.",
-       "Overlap: L in A+D+L+H already IS this late-week take (wheel_combo_full.py); new = daily marks of all legs, close fills,",
+out = [f"Task: stack the late-week up-0.5% take + re-sell (QQQ > 200d) on A+D+L+H, daily marks, margin, {'5-min trigger-bar' if FM else 'close'} fills, overlap check.",
+       f"Overlap: L in A+D+L+H already IS this late-week take (wheel_combo_full.py); new = daily marks of all legs, {'trigger-bar' if FM else 'close'} fills,",
        "L replacing the next wheel put instead of overlapping it, gap/notional check.",
-       f"takes: as modelled (5-min fills) {len(lr)}, daily close fills {len(usedR)} (replace) / {len(usedO)} (overlap)", "",
+       f"takes: as modelled (5-min fills) {len(lr)}, daily {'5-min' if FM else 'close'} fills {len(usedR)} (replace) / {len(usedO)} (overlap)", "",
        f"{'variant':38s} {'all CAGR/Shp/DD':22s} {'H1 <=2023':22s} {'H2 2024+':22s} edge all/H1/H2       worst mo  gap-20% notional"]
 G = {}
 for nm, p in V.items():
@@ -216,4 +253,4 @@ for tag, rows, rep in (('replace', usedR, True), ('overlap', usedO, False)):
     print(out[-1], flush=True)
 out.append("edge = CAGR pts vs the plain wheel at the constant leverage with the same max DD. notional = peak short-put strike notional / equity.")
 out.append("shortcut: L/cancelled puts cash-settled at intrinsic; only the first wheel put after a take cancelled; no margin interest.")
-open('engine/reports/wheel_stack_late.txt', 'w').write('\n'.join(out) + '\n')
+open(f"engine/reports/wheel_stack_late{'_5m' if FM else ''}.txt", 'w').write('\n'.join(out) + '\n')

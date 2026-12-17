@@ -9182,3 +9182,18 @@ cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. 
 The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
 
+
+## 2026-12-17: late-week take with 5-min trigger-bar fills (FILL=5m wheel_stack_late.py)
+Question: does the late-week take (L) fail only because the daily test filled at the close? Re-run with fills at the 5-min bar
+that hit +0.5%: buy back at that bar's ask, sell the new 0.20-delta put at that bar's bid. Placebo days act at 10:30.
+Report engine/reports/wheel_stack_late_5m.txt.
+
+| variant | CAGR/Shp/DD | edge | placebo p (Sharpe/edge) |
+|---|---|---|---|
+| A+D+H daily (base) | 34.49/2.02/-8.01 | +8.03 | |
+| + L replace, 5-min fills | 34.61/2.03/-7.96 | +8.29 | 0.385 / 0.350 |
+| + L overlap, 5-min fills | 35.18/2.09/-7.79 | +9.35 | 0.325 / 0.445 |
+| (close fills, earlier) replace / overlap | 34.57/2.02 / 35.17/2.08 | +8.27 / +9.39 | 0.44 / 0.30 |
+
+Verdict: intraday fills give the same result as close fills. Random late-week days do just as well, so the +0.5% intraday trigger
+adds nothing. The overlap gain comes from carrying a second short put (2.92x notional, -20% gap loses 54.5%). Refuted. Best stays A+D+H.
