@@ -27,9 +27,9 @@ REP = [
      '''        short, cash = early(t, bt, d, i, sess, short, cash, log, S, calls, att, eq)
         if short and d >= short["exp_s"]:                          # expiry'''),
     ('right = ("C" if (rt or calls.get(d, False))', 'right = ("C" if (rt or calls.get(d, False) or offc(d))'),
-    ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose(d, f, right, S, log, calls, t.surface(f, right, bt.rate[f]), dl,"),
+    ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose10(d, f, right, S, log, calls, t.surface(f, right, bt.rate[f]), dl,"),
     ("lev) * cash // (row.strike * 100))", "lev) * cash // (row.strike * 100)); n = size(d, n, row) if right == \"P\" else n"),
-    ("bid=row.bid, spot=S[f])", "bid=row.bid, spot=S[f], tag=TAG[0])"),
+    ("spot=S[f], iv=row.iv, day=f)", "spot=S[f], iv=row.iv, day=f, tag=TAG[0])"),
     ('log.append((f, "sold " + right, row.strike, row.bid, row.expiration))',
      'log.append((f, "sold " + right, row.strike, row.bid, row.expiration, n, row.ask, d))'),
 ]
@@ -91,7 +91,7 @@ def offc(d):
     return "offc" in M
 
 
-def choose(d, f, right, S, log, calls, surf, dl, dte, band, costs):
+def choose10(d, f, right, S, log, calls, surf, dl, dte, band, costs):
     TAG[0] = None
     if right == "C":
         if "offc" in M and not calls.get(d, False):
@@ -569,7 +569,7 @@ def main():
     BT = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ", "TLT")), "2020-03-02")
     PICK = WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     BLK = WH.earnings_block(pd.DatetimeIndex(BT.sessions))
-    WH.__dict__.update(choose=choose, early=early, size=size, offc=offc, TAG=TAG)
+    WH.__dict__.update(choose10=choose10, early=early, size=size, offc=offc, TAG=TAG)
     print(f"{'run':44s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s}")
     e0, log0 = run("base")
     if what & {1, 2, 3, 4, 5, 6}:
