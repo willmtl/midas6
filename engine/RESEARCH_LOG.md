@@ -9501,3 +9501,20 @@ weeks < -4%. Correlation with the wheel's week 0.11. Worst week -100% of debit (
 Verdict: lead, the first add-on today that does not lose in the wheel's crash weeks; loss capped at the weekly debit. The edge depends
 on fills: half-way between mid and natural keeps it, full natural mostly erases it. Paper trade 0.10 / ~30d at 1% with limit orders
 near mid before any live use.
+
+Update: earlier SMA50 trigger and sizing (est pick first, then real, then 30 fresh real runs, seeds 100-129).
+- Est 2003-19: H2 (F5 + spread x1 below SMA200 + x1 below SMA50) +1.0 (8/10), GFC -6.5, dot-com -7 total (9/10);
+  H3 (F5 + x3 below SMA200) +0.9 (8/10), GFC +6, DD -24.5; H4 (half F5 / half 0.20, x2 below SMA200) +0.4 (8/10),
+  GFC -4.7, DD -25, dot-com +2.8/yr (9/10). Picked H2.
+- Real 2020-25: H2 fails (+1.7, slide +6.2 vs +12.1; the SMA50 trigger whipsaws in 2022 bear rallies).
+  H3 +2.0 (25/30), DD -17.3, slide +11.7 (17/30 not worse); H4 +0.9 (se 0.24, 24/30), DD -15.1, slide +12.1, mean +1.8.
+- Fresh real runs: H3 +2.2 (24/30), DD -16.6 vs -15.2, slide +13.1 vs +10.3 (21/30); H4 +1.0 (se 0.24, 23/30),
+  DD -14.6 (10% worst -16.2 vs -20.6), slide +13.5 vs +10.3 (22/30 not worse).
+
+**Result: H4 passes all three checks** (positive on est 2003-19 and dot-com, beats 0.20-always on real in most runs in
+both seed sets, slide not worse in median or mean). Caveats: it was the third candidate of its round after the
+primary failed on real; the gain is small (~1 pt/yr, ~2.2 for H3); the spread size x2 is untested for margin in a
+cash account.
+H4 rule: split the account in two. Half A: 7d put at 0.50 delta when QQQ > SMA200 and VXN < its 1y median ("calm
+rise"), else 0.20 ("choppy" or "slide"). Half B: the final wheel (0.20). While QQQ < SMA200 ("slide"), each half
+also sells a 7d 0.20/0.10-delta call spread, 2 per 100-share equivalent of its equity, held to expiry.
