@@ -236,6 +236,52 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
 
+### 2026-12-16: wheel ideas batch 8c, other ten (`experiments/wheel_ideas_batch8c.py`)
+
+Final wheel 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), 2020-03..2026-12. Edge = CAGR minus the 0.5-1.6x lev frontier at the same DD.
+1. Skew exit (buy back the put next session when 30d 0.10-delta minus ATM put IV jumps above its 252d q, ATM steady): no warning.
+   -3% weeks preceded by a q0.80 signal 28% vs 32% base rate; q0.95 signals were followed by +1.98%/5d. Edge -0.3..-25. Refuted.
+2. Calls half 7d / half 14d: 29.37 / 1.75, edge -2.7; all 14d 26.23 / 1.49, edge -11.9. QQQ +0.87%/10d after a 7d call-away vs +0.48 staggered:
+   no rebound kept. Refuted.
+3. Put opened the session before a likely call-away (call ITM >= 0/1/2%): 9-13 events, 0-1 reversals, edge -0.7..-1.3. Refuted (no gain).
+4. Broken-wing put fly instead of the weekly put (credit only, max loss = R x equity): best Sharpe 1.17 (+1%/-5% R 0.05), edge -14..-48. Refuted.
+5. Standard monthly within one session of the weekly pick: only 11 of 160 sales; premium/day $0.299 vs $0.260, spread same;
+   forcing it 32.68 / 1.84, edge +0.05 = noise. 5-min size data not cached for the monthlies. No change.
+6. Passive mid vs marketable (5-min NBBO, fill when a later bid >= limit): 10:00 mid fills 80%, fills trail mid +5 min by 7.1% of premium
+   (adverse selection), all orders incl. misses sold at 15:55 = -7.5% vs hitting the 10:00 bid; 15:00 -4.3%. Proxy fill rule overstates
+   adverse selection (no queue data), but marketable never loses here. Live uses mid combos; not changed.
+7. Monthly ~45-60d call spread (0.50 delta / ~+10%) funded by f of last month's net option income: f 0.25 32.96 / 1.86 / -10.46, edge +1.30;
+   f 0.10 +0.99, f 0.50 +0.66. Rallies pay the debit (net +$118k on $377k spent) but within ~±3 path noise. Weak lead, not adopted.
+8. Pre-FOMC ATM straddle 10:00 -> 13:55: ask->bid -2.30% (t -4.7), mid -0.61%; other days -3.12% / -0.29%. Both eras negative. Refuted.
+9. Rates selloff (TLT 20d <= -3% and QQQ 20d < 0), 30d put spreads at the same debit: TLT offset 46-92% of the 4 losing wheel holds vs QQQ
+   12-23%, but edge TLT -2.8/-5.7, QQQ -3.7/-8.1. Refuted (TLT best of the two, still below plain leverage).
+10. CAD account, 6C call spread ATM/+2% monthly (modelled BS, 1.1 x RV, 1 tick + $2.50/leg): corr QQQ vs CAD/USD +0.18; hedge 0.25-1.0x
+   costs 0.24-1.39 edge, Sharpe 1.84 -> 1.83. Refuted (confirms earlier CAD finding). No CME 6C quotes cached: modelled only.
+
+## 2026-12-16 — Ten wheel ideas (batch 10): none adopted
+`engine/experiments/wheel_ideas_batch10.py`, final wheel 2020-03 to 2026-12, base 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD).
+1. Wait N sessions after put assignment before the first call: 1/2/3/5 sessions 31.59/1.77, 31.12/1.74, 30.11/1.65,
+   28.65/1.55 (DD -11..-16). QQQ +0.89%/+1.13% in the 1-2 sessions after assignment, t < 1.3. Refuted: write at once.
+2. First put after call-away at the old call strike, if its delta is in a band: 0.15-0.30 32.47/1.83 (3 of 15 in band),
+   0.10-0.35 32.45/1.83, 0.10-0.50 31.24/1.69/-18.5. Tie at best; refuted.
+3. Buy back OTM calls when the call signal clears, only if ask < k x entry credit: k 1.00/0.75 31.4-31.8 / 1.65-1.68 /
+   DD -18..-20 (12-14 buybacks: the stock keeps falling after the signal clears); k 0.50/0.25 = base (1-2 buybacks). Refuted.
+4. Strike touch: 160 puts, touched 18%, ITM at expiry 9%, 52% of touched end ITM, loss 122 bp of strike if touched.
+   RV touch-odds terciles net +33.6 / +18.1 / +10.6 bp per put (top tercile t 0.79): every tercile still pays, so skipping
+   the top tercile cannot help (gate run 3.37% CAGR on 8 trades = gate bug, ignored). Refuted.
+5. Bear put spread 30d 0.40/0.20 on weak breadth (QQQ <= 2% off high, QQQE/QQQ 20d <= -3%): n 16, +37%/debit t 0.78,
+   1% overlay 33.75/1.86/-9.35. On QQQ falling (3% under 20d high) n 39 -20.7% t -0.88, 50d cross -4.7%; placebo every 21st
+   session -24.8%. Breadth beats placebo but n 16, t < 1: weak lead, not adopted.
+6. Put stop (ask >= 2x/3x entry) then cash vs 0.30/0.15 7d bear call spread on further weakness: stops 10.7-15.5 / 1.24-1.34;
+   the call spread loses on top (36 spreads -$26k at 1% max loss, 11 rebounds > 2% cost -$89k). Refuted twice over.
+7. Put credit hurdle vs T-bill yield: 1x never binds; 2x/3x/4x/6x 31.6/1.80, 29.9/1.80, 28.2/1.73, 27.1/1.67. Refuted.
+8. Covered calls sized to a net delta target 0.6/0.7/0.8 or half the lots: 11.7-22.4 / 1.17-1.41. Refuted: all lots.
+9. Hedge refresh on vega decay vs fixed roll (3% OTM 30d put, same budget): fixed 21-session 29.83/1.96/-9.51;
+   vega < 0.4-0.7 x entry 29.9-31.0 / 1.89-1.92; fixed 10/15 sessions 1.92/1.87. Vega trigger no better than the calendar.
+10. Sell the protective wing (-3%/-5%) when the short put is under 0.10/0.05 delta: -3% held 29.96/1.81, sold < 0.10
+    30.25/1.83 (71 wings, $34k recovered, no payout given up), -5% 30.6-30.7/1.79-1.80. Selling helps the wing a bit;
+    the wing itself still costs ~2.4 CAGR vs no wing. Not adopted.
+
 ## 2026-12-16 — Wheel ideas batch 8 + 9 (17 add-ons): none adopted; covered strangle and bear put spread hedge = leads
 Base: final QQQ wheel 32.63 CAGR / 1.83 Sharpe / -10.78% DD. Add-on legs mid fills, $0.65/contract, overlay on base equity.
 `engine/experiments/wheel_ideas_batch8.py`, `wheel_ideas_batch9.py` (batch 9 reuses batch 8 helpers).
@@ -374,3 +420,9 @@ Verdict: nothing adopted.
 9. Three-expiry put calendar (+7d +21d -2x14d) when 14d IV rich: gap z>1 n 47 mid +4.24 bp (t 1.51), natural
    -12.81 bp (t -3.42); all natural t -12.7. Overlays 1.83-1.85. Refuted.
 10. XND put hedge vs QQQ wing: not re-run, see 2026-12-16 XND/XSP hedges (XND 0.43-0.50 per $ vs QQQ 0.75-0.82).
+
+- 2026-12-16 QQQ wheel page: added the naked covered strangle as the 9th tab of engine/reports/qqq_wheel.html.
+  The rule: sell a 0.20-delta 7d put every week the wheel holds shares, 1 put per 100 shares.
+  Result: 43.54 / 2.04 / -10.78 over 172 puts; the 0.20/0.05 spread is 40.18 / 1.97 and the wheel alone 32.63 / 1.83.
+  The tab is built by `wheel_strangle.py nakedpage` into qqq_wheel_naked_chart.json, rendered with chart_html.py, and injected as iframe f8.
+  Candidate, not in live: a -20% gap costs about 38% of equity.

@@ -8856,3 +8856,92 @@ Verdict: no edge. Systematic put selling is ~0.55 beta to the index at zero alph
 (weekly: WPUT -1.9%/yr, WPTR -8%/yr, t -4.6). Lower DD than buy-hold only because of the lower beta, and excess Sharpe
 is at or below buy-hold everywhere except Russell monthly (IWM itself is weak). Weekly ATM premium does not pay for the
 gap risk; monthly is break-even. The "PUT beats the S&P at lower vol" story is a pre-2007 result.
+
+## 2026-12-16: Wheel ideas batch 16 (10 ideas + MNQ skew proxy), final QQQ wheel and standalone put-write (`engine/experiments/wheel_batch16a.py`, `wheel_batch16b.py`)
+
+Base: final wheel 31.28 / 1.83 / -9.56 (158 puts); standalone weekly put-write (no calls, assigned shares sold next close) 9.10 / 1.09 / -11.71 (341 puts). Edge = CAGR over the same strategy at the constant leverage with the same max DD. Reports: `engine/reports/wheel_batch16a.txt`, `wheel_batch16a_item4.txt` (item 4 after the fix below), `wheel_batch16b.txt`.
+
+Fix: `wheel(part=...)` never fired on expiry day because the EOD surface has no expiry-day rows; it now falls back to the raw `t.quote` ask.
+
+1. Put stop at 2x/3x credit, raw vs IV-confirmed (re-priced at sale IV still >= m x credit). Wheel: all lose 14-23 CAGR edge (2x raw 12.13/1.46, IV-confirmed 10.85/1.33). IV-confirmed stops on the wheel (n 38) cost $1.61/sh vs holding (t -1.94): most recover. Standalone: 2x raw edge +3.18 (IS 2.04, OOS 1.54 Sharpe), IV-confirmed +0.93, 3x negative. IV confirmation adds nothing. Weak standalone lead only.
+2. Put strike by implied miss size (mid / digital P(ITM)). Same-day small minus big miss -0.00015 of strike, t -0.23 (333 days). All choosers below base on wheel and standalone. Refuted.
+3. Covered calls by upside budget at +10% vs fixed fraction. Wheel: all lose 9-35 edge (leftover shares stall between call signals). Standalone covered-call book: Sharpe 0.79-0.84 vs B&H 0.83, only CAGR traded for DD. Refuted.
+4. Bull put spread closed between strikes on expiry day vs assignment. Event study 0.20/0.10: 122 expiries, close costs +$1.12/sh vs assign + sell next open (t 2.47), +0.12 vs next close (t 0.15); 0.30/0.15 +0.70 (t 1.33). Wheel: closing loses 21-31 CAGR (no assignment = no call legs). Standalone "close every ITM put on expiry day" 11.27 / 1.48 / -9.38, edge +3.98, IS 12.39/1.42, OOS 9.97/1.72, n 48: weak lead, conflicts with the per-expiry cost; wings lose to no wing.
+5. Buy limit at the strike vs the put: wheel limit - put -0.00038/strike (t -0.42), standalone -0.00080 (t -1.47); weekly book put 12.99/2.40 vs limit 8.31/0.96. Put wins.
+6. Outright 1-week call at the put strike, same dollar delta: call - put -0.00158 (t -1.79) wheel, -0.00149 (t -3.50) standalone. Put wins.
+7. One net exit target for the covered-call position: wheel +1% edge -9.95, +2/3/5% never trigger. Standalone collar: target 2% 5.73/0.49 vs legs 5.61/0.48, 5% 6.41/0.52 but IS 8.34 OOS 4.16; noise. Refuted.
+8. Stock-price floor on the resting put order: wheel -25 to -35 edge; standalone -2% +1.56 (IS 11.04/1.18, OOS 14.59/1.81), -1.5% -0.25, tighter negative. Non-monotonic, refuted.
+9. QQQ put 10:05 vs 09:35 on VIX settlement Wednesdays (n 80) vs other Wednesdays (n 267, cached days only): delta-adjusted bid change -0.49 bp (t -2.06) vs +0.03; difference -0.52 bp t -1.71; IV -0.26 vs -0.13 pts. Selling at 09:35 on settlement days is ~0.5 bp of strike better, but the final wheel sold only 2 of 158 puts on settlement days. Immaterial.
+10. USO leftover shares after the 1:8 reverse split: old rule stalls (-9.28 CAGR, 3 puts); sell residual and top up both 0.08 / 0.13 / -63.5 (267 puts); B&H 7.24. Either fix restarts the wheel; adopt either as a code rule, no P&L difference.
+11. MNQ overnight skew warning. MNQ options data unavailable; proxy = QQQ 25-delta put - call IV at 09:35 minus the prior close (1,679 days). Wider skew predicts slightly HIGHER put P&L, not losses: +1.57 bp per pt (t 2.49) controlling for gap and ATM IV, +2.04 (t 2.72) with prior skew. Skip top 20% widening: wheel edge -19.30, standalone -1.94; top 10%: -0.60 / -0.43. No warning value; refuted.
+
+Verdict: nothing adopted. Leads (standalone only, weak): close every ITM put on expiry day (+3.98 edge, n 48), 2x raw put stop (+3.18).
+
+## 2026-12-16 Mega-cap shock days: does QQQ act differently? (`engine/experiments/mega_shock_qqq.py`)
+
+Event: one of the 21 large Nasdaq-100 names (wheel_earn_weight BIG) closes >= 8% up or down in a session (splits undone,
+back-to-back +-8% reversals masked as bad prints, e.g. NVDA 2026-11-20). 395 events 2019-2026, 148 on earnings.
+Control: non-event days with the same QQQ day move (+-0.5%), matched per event. Standalone, QQQ forward returns.
+
+| slice | n | QQQ d0 % | f5 % (ctrl) | t f5 | f7 % (ctrl) | 7d dip < -3% (ctrl) |
+|---|---|---|---|---|---|---|
+| all | 395 | +0.22 | +0.15 (+0.43) | -1.3 | +0.46 (+0.56) | 31% (25%) |
+| up | 243 | +1.52 | +0.14 (+0.32) | -0.3 | +0.64 (+0.46) | 28% (26%) |
+| down | 152 | -1.85 | +0.15 (+0.59) | -1.6 | +0.19 (+0.72) | 37% (24%) |
+| down, no earnings | 84 | -2.46 | +0.04 (+0.64) | -1.5 | -0.10 (+0.71) | 43% (24%) |
+| up, contrib >= 0.5% of QQQ | 38 | +1.98 | -0.02 (+0.35) | -0.5 | +0.29 (+0.64) | 26% (29%) |
+| down, contrib <= -0.5% | 14 | -2.55 | -1.12 (+0.54) | -1.7 | -0.78 (+0.74) | 36% (27%) |
+| NVDA up | 12 | +2.25 | -1.04 (+0.50) | -1.6 | +0.52 (+0.68) | 17% (25%) |
+| NVDA down | 8 | -3.24 | -1.46 (+1.02) | -1.5 | -1.31 (+0.80) | 62% (23%) |
+| down, QQQ day > -0.5% | 41 | +0.39 | -0.47 (+0.40) | -2.0 | -0.27 (+0.49) | 27% (20%) |
+| all 2019-22 | 176 | | -0.03 (+0.38) | -0.7 | | 38% (25%) |
+| all 2023+ | 219 | | +0.29 (+0.47) | -1.2 | | 26% (25%) |
+
+No drift: every slice |t| < 2 except one of 13 (t -2.0, multiple testing). No momentum or reversal after up shocks
+(the NVDA +10% case): QQQ f5 lags control, f7 matches. Only pattern: down shocks without earnings raise 7-session
+drop risk (43% vs 24%) and RV (32 vs 28), but it is 2019-22 only (2023+ 26% vs 25%) and the 5-7d mean is not
+significant. Verdict: no edge; nothing to do differently on a mega-cap 10% day. Not tested as a wheel rule.
+
+## 2026-12-16 Mega-cap shock follow-ups (`engine/experiments/mega_shock_followup.py`, output `engine/reports/mega_shock_followup.txt`)
+
+**1. The stock itself after its own >= 8% day** (564 name-days; excess over QQQ minus the stock's own average excess):
+
+| slice | n | x1 % (t) | x5 % (t) | x10 % (t) | x20 % (t) |
+|---|---|---|---|---|---|
+| up, all | 343 | +0.44 (2.3) | +0.30 (0.8) | +1.05 (1.9) | +1.68 (1.9) |
+| down, all | 221 | -0.39 (-2.0) | -0.27 (-0.6) | -0.95 (-1.5) | -1.21 (-1.4) |
+| up on earnings | 89 | +0.77 (2.4) | +1.80 (3.4) | +2.74 (3.1) | +3.31 (3.0) |
+| up on earnings 2019-22 | 34 | +0.36 (0.8) | +1.91 (2.2) | +2.40 (2.1) | +1.84 (1.4) |
+| up on earnings 2023+ | 55 | +1.02 (2.3) | +1.73 (2.5) | +2.94 (2.3) | +4.22 (2.6) |
+| placebo: earnings up 4-8% | 127 | | | -0.37 (-0.6) | |
+
+Leave-one-name-out x10 t 2.6-3.4 (no single name carries it; PLTR 10 events +5.8, TSLA 6 +12.7, META 8 -2.5).
+Book: buy at the shock-day close, hold 10 sessions, equal weight across open names, cash otherwise:
+long 36.2% CAGR / Sharpe 1.35 / DD -22.7% (2019-22 23.5% / 1.07, 2023+ 50.5% / 1.60), in market 30%;
+hedged with short QQQ 26.4% / 1.26 / -20.4%. QQQ B&H 19.3% / 0.85.
+Caveat: the 21 names are today's large caps (survivorship: no point-in-time Nasdaq-100 roster before 2025 in
+.data/nport_rosters.json); the own-average subtraction and the flat 4-8% placebo argue against pure hindsight, but
+a point-in-time top-N-by-cap re-run is needed before trusting it. Overlapping events: t optimistic. Lead, not adopted.
+
+**2. QQQ premium after a shock**: short ~7d ATM straddle at the shock close vs control days with the same QQQ move:
+mid +0.13% vs +0.16% (t -0.9), 2023+ -0.10% vs +0.12%; VXN - next-21d RV +2.5 vs +3.3 all days. Implied vol is
+not too high after a shock (rather too low). Refuted.
+
+## Earnings up-gap >= 8% drift, point-in-time universe (2026-12-16): refuted
+Follow-up to the mega-cap lead (+2.7%/10d t 3.1 on today's 21 large caps). `engine/experiments/earn_gap_drift.py`, output `engine/reports/earn_gap_drift.txt`.
+Universe: all 5,812 Polygon tickers with 20d median dollar volume >= $20M, delisted included, price >= $5; EODHD report dates, reaction day = report date (BeforeMarket) else next session. 57,987 reactions 2017-02..2026-11. Excess vs SPY from the reaction close.
+
+| slice | n | x10 vs SPY | t | x10 vs IWM |
+|---|---|---|---|---|
+| up >= 8% | 5,880 | -0.21% | -1.6 | +0.12% |
+| up 4-8% (placebo) | 7,163 | -0.22% | -2.5 | +0.03% |
+| flat -4..4% | 31,675 | -0.28% | -6.9 | -0.02% |
+| down <= -8% | 6,110 | -0.66% | -5.0 | -0.31% |
+| up >= 8% top 100 by dollar volume | 225 | +0.92% | +1.5 | +1.33% |
+| up >= 8% top 101-500 | 1,093 | -0.09% | -0.3 | +0.20% |
+| up >= 8% 2017-21 / 2022+ | 2,130 / 3,750 | -0.12 / -0.26% | -0.6 / -1.5 | |
+
+- Date-clustered t on up >= 8% x10: -0.1. By year: only 2020 (+0.5) and 2022 (+1.1) positive; 2023-26 all negative.
+- Books, 10 sessions, 10 bp/side: all up >= 8% -2.6% CAGR Sharpe 0.08 DD -65% (SPY 0.71); top 500 +8.2%/0.40/-48%, minus SPY -1.8%; 2022+ -0.2%. Entry one day later: same.
+- Only the top-100 slice is positive (+0.9%/10d, t 1.5, n 225), both eras, but not significant and too thin to trade. The +2.7% on 21 names was survivorship: names picked because they became today's winners.
+- Down <= -8% does drift down (-0.66%/10d, t -5) but mostly small-cap beta (vs IWM -0.31%); not tested as a short (borrow).
