@@ -9162,3 +9162,20 @@ cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. 
 The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
 
+
+## XIU (S&P/TSX 60) wheel, synthetic (2026-12-17)
+
+No XIU option history, so `engine/experiments/xiu_wheel_synth.py` reuses the synthetic QQQ wheel (`wheel_synth_crash.py`:
+7-day 0.20 put, 0.50 call on down days, m 1.422) on XIU.TO with implied vol = VIX x median XIU/SPY RV20 ratio (0.90) x m.
+"At bid" takes off XIU's half spread (~$0.07 on $51, 0.14% of price) on every sale. US T-bill for cash, CAGR in CAD.
+Live MX quotes 2026-12-17 (XIU 51.45): mid IV 0.20-0.23 near 0.20 delta vs model 0.27, so the model overstates XIU premium.
+
+| window | XIU buy-hold | XIU wheel mid | XIU wheel at bid | QQQ wheel (synth) |
+|---|---|---|---|---|
+| 2002+ | 9.05 / 0.61 / -47.90 | 19.11 / 2.23 / -22.31 | 10.94 / 1.38 / -22.60 | 30.41 / 2.87 / -18.35 |
+| 2002-11 | 6.57 / 0.42 / -47.90 | 22.92 / 2.26 / -19.54 | 14.51 / 1.54 / -20.64 | 40.95 / 3.16 / -18.35 |
+| 2012-19 | 7.79 / 0.73 / -21.20 | 14.32 / 3.51 / -5.04 | 6.49 / 1.86 / -5.36 | 19.57 / 2.67 / -8.23 |
+| 2020-03+ | 14.57 / 0.88 / -31.21 | 21.70 / 2.38 / -17.05 | 13.34 / 1.57 / -17.20 | 31.29 / 2.67 / -10.53 |
+
+Verdict: no. At realistic fills (bid, and the real IV is below the model's) the XIU wheel is about buy-hold CAGR with half
+the drawdown, and 17-20 points of CAGR and ~1.1 of Sharpe below the QQQ wheel in every window. Weeklies trade ~0 volume.
