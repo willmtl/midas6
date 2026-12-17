@@ -9269,3 +9269,9 @@ Best cell 0.5-1% gap + filled (n 193): +0.19 / +0.34 / +0.57%, 5d t 2.7, hit 67%
 (5d +0.25 t 0.8 / +1.00 t 2.7 / +0.91 t 2.9), but best of 15 cells. >2% + extend (n 39) -1.13% 5d, t -1.3.
 Era 2020+: filled 1-2% gaps +3.2% 5d but n 10. Gap-down reference: extend (red) -0.10% 5d t -1.9, same reversal sign.
 Verdict: no strong gap-up continuation or fade; only the generic "red day bounces" pattern, untested as a book.
+ATH distance add-on (distance below ATH at prior close, excess vs all days in the same ATH bucket, 5d):
+all days near ATH (<1%) drift less: -0.12% 5d vs all days, t -3.9. Gap ups alone by ATH bucket: nothing (best 7-15% +0.19 t 1.8).
+Filled gap: <1% +0.14 t 2.1, 1-3% +0.23 t 1.9, 3-7% +0.08, 7-15% +0.56 t 2.9 (n 200), >15% +0.03.
+7-15% + filled positive in all eras: +0.46 t 1.9 / +0.21 t 0.5 / +1.32 t 3.0. >15% + filled +1.8% only 2020+ (n 27), negative before.
+Extended gap: 1-3% -0.17 t -2.4 and >15% -0.27 t -2.1, both pre-2008 driven (2020+ 1-3% flips to +0.16). ATH x size: nothing.
+Verdict: ATH distance adds one lead (gap up filled 7-15% below ATH, ~+0.5%/5d), 15 cells tested, not a book yet.
