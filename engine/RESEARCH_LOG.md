@@ -5281,6 +5281,22 @@ many TO-I filers are closed-end funds or odd-lot offers rather than operating-co
 `activist_13d PREC14A`: 1,566 index rows, 605 events, 310 pass. IS-best (small, 63d) 2017-2020 +7% CAGR Sharpe 0.67,
 2021+ -3% CAGR Sharpe -0.18 DD -38%. Refuted. SPY 2021+ 11.3% / 0.72.
 
+## 2026-12-16: wheel ideas batch 15, list 5 items 11-20 (`engine/experiments/wheel_ideas_batch15.py`)
+
+Base wheel 32.63 / 1.83 / -10.78. Standalone per-trade tests on QQQ/GLD chains, mid fills, $0.65/contract.
+
+| # | idea | result | verdict |
+|---|------|--------|---------|
+| 11 | keep 3% OTM 30d protective put after call-away until next put sale | 7 cycles, hold loses 0.20% of QQQ (47% of the put's value, t -3.1) | refuted, sell at once |
+| 12 | whole-book stress sizing of new puts | repeat (wheel-ten-ideas / batch6: CAGR +2..+7, Sharpe 1.72-1.75 vs 1.83) | not re-run |
+| 13 | jobs report: QQQ 0.20d put bought prior close, sold report-day close | report days +1.9%/$ debit t 0.12 vs other Thu-Fri -11.6% t -2.4; spread -0.9% vs -2.6%; years flip | no edge (fairly priced insurance); MNQ untestable (no chains); payroll dates = first Friday + known exceptions (shortcut) |
+| 14 | GLD ATM/+5% call spread vs QQQ ATM/-5% put spread when QQQ and TLT 20d both down, ~30d | GLD +44.9%/$ t 2.8 vs QQQ -33.2%/$ t -2.6; other Fridays GLD +20.6% / QQQ -12.9%; 2020 GLD -100% | GLD wins = gold boom drift (2023-25), not a crash hedge (corr -0.09); not adopted |
+| 15 | weekly put spanning a mega-cap report, closed day before release | 53 clusters: +0.00% per $ strike, premium left at exit 103%; held through -0.08%; put expiring before -0.11% | refuted, keep earnings skip |
+| 16 | call spread long ~-2% / short the covered-call strike, same expiry | 20 cycles +35%/$ debit t 3.6; QQQ down to expiry -59% | lead only: n 20, long-delta beta after dips, same as leverage |
+| 17 | flat weeks: 0.20d put financed by short 0.20d / long 0.10d bear call spread | financed -0.09% vs plain -0.07% per $ QQQ; QQQ +2% weeks -1.12% vs -0.46% | refuted |
+| 18 | long 7d ATM call funded by 14d ATM/+3% short call spread, closed day before 7d expiry | debit 0.03% vs 1.25%, P&L +0.03% vs +0.07% per $ QQQ, both t<1 | no edge |
+| 19 | 7d ATM/+2% call spread: take at natural bid >= 80% width vs hold | take -2.69%/$ debit vs hold, t -2.1, every year negative | refuted, hold |
+| 20 | SMART vs direct routing | no fill data in backtest | untestable |
 ## 2026-12-16 Ten ideas on the final QQQ wheel (`wheel_ten.py`, `wheel_earn_hedge.py`, `qqq_overnight_condor.py`)
 Baseline final wheel 31.28 / 1.83 / -9.56 (CAGR / Sharpe / max DD; IS ≤2023 33.20 / 1.91, OOS 2024+ 29.59 / 1.76).
 Edge = CAGR minus the plain wheel at the constant leverage with the same max DD. 2026 chain data ends 2026-12-12.
@@ -9122,3 +9138,23 @@ put/call and basis every session; each rule change is re-run for 40 sessions fro
   untouched +3.1%, hedged -3.6..-4.1%. Gamma scalping at EOD loses; low IV is not cheap enough. Refuted.
 - 10 replay harness: confirms 1-3 (trail rules lose in 70-94% of differing cycles; no single cycle > 21% of the sum, so
   not one assignment). Reusable for later rule changes: `replay(label, kw, starts)`.
+### 2026-12-16: batch 15 item 16 deeper (`engine/experiments/wheel_cbelow_deep.py`)
+
+QQQ call debit spread, long ~S(1-a) / short ~S(1+b), held to expiry (exit at intrinsic, no skipped trades), no overlapping
+entries, mid fills, $0.65/contract. a 2% / b 0 / 7d, per $ debit:
+
+| trigger | n | mean | t | excess over delta-matched QQQ (t) | 2020-22 | 2023+ |
+|---|---|---|---|---|---|---|
+| dip = wheel call days (down+intra) | 58 | -5.2% | -0.58 | -1.2% (-0.13) | -5.9% | -4.2% |
+| day < -1% | 152 | +6.0% | 1.15 | +1.3% (0.31) | +8.8% | +3.9% |
+| day < -2% | 76 | +4.2% | 0.53 | -2.5% (-0.60) | +6.8% | +0.8% |
+| 3d < -2% | 108 | +5.7% | 0.90 | -0.1% (-0.04) | -0.3% | +11.1% |
+| 3d < -4% | 44 | -14.5% | -1.27 | -13.8% (-2.39) | -23.9% | +1.9% |
+| any day | 271 | +3.2% | 0.87 | +0.2% (0.08) | +2.5% | +3.6% |
+| non-dip days | 265 | +2.6% | 0.70 | -3.2% (-1.64) | -2.4% | +5.4% |
+
+Random non-dip placebo (200 draws, same frequency): mean +0.2%, dip -5.2%, p 0.85. Grid a 1-5% x b 0-2% x 7/14/30d: dip
+cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. Overlay on base wheel: 1% per trade
+32.00/1.78/-11.97 (lev 1.1 at same DD: CAGR -3.55, Sharpe 1.78 vs 1.82); 2% 31.32/1.71/-13.96 (lev 1.3: -10.31).
+The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
+generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
