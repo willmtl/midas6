@@ -9210,3 +9210,31 @@ Report engine/reports/wheel_stack_late_5m.txt.
 
 Verdict: intraday fills give the same result as close fills. Random late-week days do just as well, so the +0.5% intraday trigger
 adds nothing. The overlap gain comes from carrying a second short put (2.92x notional, -20% gap loses 54.5%). Refuted. Best stays A+D+H.
+## XIU (S&P/TSX 60) wheel, synthetic (2026-12-17)
+
+No XIU option history, so `engine/experiments/xiu_wheel_synth.py` reuses the synthetic QQQ wheel (`wheel_synth_crash.py`:
+7-day 0.20 put, 0.50 call on down days, m 1.422) on XIU.TO with implied vol = VIX x median XIU/SPY RV20 ratio (0.90) x m.
+"At bid" takes off XIU's half spread (~$0.07 on $51, 0.14% of price) on every sale. US T-bill for cash, CAGR in CAD.
+Live MX quotes 2026-12-17 (XIU 51.45): mid IV 0.20-0.23 near 0.20 delta vs model 0.27, so the model overstates XIU premium.
+
+| window | XIU buy-hold | XIU wheel mid | XIU wheel at bid | QQQ wheel (synth) |
+|---|---|---|---|---|
+| 2002+ | 9.05 / 0.61 / -47.90 | 19.11 / 2.23 / -22.31 | 10.94 / 1.38 / -22.60 | 30.41 / 2.87 / -18.35 |
+| 2002-11 | 6.57 / 0.42 / -47.90 | 22.92 / 2.26 / -19.54 | 14.51 / 1.54 / -20.64 | 40.95 / 3.16 / -18.35 |
+| 2012-19 | 7.79 / 0.73 / -21.20 | 14.32 / 3.51 / -5.04 | 6.49 / 1.86 / -5.36 | 19.57 / 2.67 / -8.23 |
+| 2020-03+ | 14.57 / 0.88 / -31.21 | 21.70 / 2.38 / -17.05 | 13.34 / 1.57 / -17.20 | 31.29 / 2.67 / -10.53 |
+
+Verdict: no. At realistic fills (bid, and the real IV is below the model's) the XIU wheel is about buy-hold CAGR with half
+the drawdown, and 17-20 points of CAGR and ~1.1 of Sharpe below the QQQ wheel in every window. Weeklies trade ~0 volume.
+
+XIU chain mispricing check, live m-x.ca quotes 2026-12-17 10:35 (XIU 51.54/51.55, 765 rows, 18 expiries): no tradable
+mispricing. Static arbitrage at bid/ask (under intrinsic, verticals, butterflies, calendars, boxes): only 206 box "sells"
+above width, all 2029/2030 LEAPS with deep-ITM American puts (early-exercise value, not arbitrage). Quadratic IV smiles
+per expiry (implied forward from parity, 7-183d): two 1-cent outliers (Jan 29 C53, Feb 19 C54). ATM IV 0.144-0.170 vs 30-day
+realized 0.178: options at or below realized, no premium to sell.
+
+XIU vs US options, 2026-12-17 ~10:40, Jan 15 2027 expiry (`xiu_vs_us_iv.py`, Yahoo chains; XIU from m-x.ca):
+ATM IV / 30d RV / ratio: XIU 0.150 / 0.173 / 0.87; EWC 0.163 / 0.214 / 0.76; SPY 0.177 / 0.288 / 0.61; QQQ 0.251 / 0.432 / 0.58
+(US RV inflated by the 2026-11-23 shock). 0.20-delta put: XIU 49.25 IV 0.193, spread 48% of mid, bid 0.43% of spot;
+SPY 675 IV 0.225, 1%, 0.67%; QQQ 615 IV 0.302, 1%, 0.93%; EWC no usable 0.20-delta quote (0.05/0.40). XIU has the
+lowest IV, but vs its own realized vol it is the least cheap; the 48% spread makes it the costliest to trade either way.
