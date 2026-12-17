@@ -432,4 +432,3 @@ Verdict: nothing adopted.
   Result: 43.54 / 2.04 / -10.78 over 172 puts; the 0.20/0.05 spread is 40.18 / 1.97 and the wheel alone 32.63 / 1.83.
   The tab is built by `wheel_strangle.py nakedpage` into qqq_wheel_naked_chart.json, rendered with chart_html.py, and injected as iframe f8.
   Candidate, not in live: a -20% gap costs about 38% of equity.
->>>>>>> main
