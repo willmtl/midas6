@@ -281,6 +281,35 @@ Final wheel 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), 2020-03..2026-12. Edge =
 10. Sell the protective wing (-3%/-5%) when the short put is under 0.10/0.05 delta: -3% held 29.96/1.81, sold < 0.10
     30.25/1.83 (71 wings, $34k recovered, no payout given up), -5% 30.6-30.7/1.79-1.80. Selling helps the wing a bit;
     the wing itself still costs ~2.4 CAGR vs no wing. Not adopted.
+### 2026-12-16: wheel ideas batch 14 (list 5, items 1-10) (`engine/experiments/wheel_ideas_batch14.py`)
+
+Final QQQ wheel base 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD; 2020-22 37.09, 2023+ 29.45). Sharpe first.
+1. Whole-cycle delta ranking (fixed 0.10..0.40 wheels, each completed put-to-flat cycle scored by trailing log rate or
+   cycle Sharpe, best delta used next): 126d rate 26.96 / 1.49 / -14.77, 252d 27.23 / 1.50 / -21.89, 504d 28.44 / 1.52,
+   252d Sharpe 27.70 / 1.65 / -10.47, 504d Sharpe 23.35 / 1.33. Fixed 0.20 already the best fixed delta (0.10 1.41,
+   0.25 1.60, 0.30 1.33). Refuted: past cycles don't pick the next delta.
+2. Fresh call signal after a worthless call expiry (no new call until the signal clears once): 34.44 / 1.82 / -10.78,
+   gain all 2020-22 (41.11 vs 37.09), 2023+ 29.78 vs 29.45. Sharpe -0.01, CAGR +1.8 inside path noise ±3. Not adopted.
+3. Per-lot call strikes: n/a. Puts sell only when flat, so shares always come from one assignment with one basis.
+4. Prior-session volume screen on the picked strike: >=10 32.43 / 1.83, >=50 32.48 / 1.83, >=200 25.10 / 1.51,
+   >=1000 15.36 / 0.92. The 0.20-delta strike almost always traded the day before; screening moves the pick off delta
+   without narrowing spreads (puts 2.89% vs 2.89-3.09%). Refuted.
+5. Quote sync: chain5m has per-row 5-minute mark timestamps (no quote time, no underlying), chain1m sparse. Test with
+   QQQ 5-min bar closes, 154 put sales at 15:45: spot stale 5 min (QQQ moves 8.7 bp) picks another strike 15.6% of the
+   time, stale 15 min 29.2%, but the true-delta error is 0.006-0.007 vs 0.006 synced and premium differs 0.06-0.20 bp of
+   strike. Harmless: a stale spot just picks the adjacent strike. No change.
+6. Partial ITM call buyback: repeat (wheel-buyback-timing, batch 7 split calls). Not rerun.
+7. Deep ITM put buyback + buy stock vs assignment: repeat (batch 5 partial put buyback -5.7..-14, batch 8). Not rerun.
+8. Put stops: ask >= 2x premium 11.61 / 1.31 (39 stops); QQQ close below strike 13.16 / 1.36, -1% 14.44 / 1.37,
+   -2% 21.27 / 1.60, -3% 23.29 / 1.70; 3-session cooldown slightly worse. Exit split: almost every stop is a stock-loss
+   exit (repriced at entry IV), IV-only stops 1 per run; held-to-expiry would have been better in both classes (every
+   variant "saved" $-44k..-184k). Stops sell the bottom of short drops the +roll already handles. Refuted.
+9. Two-stage stops (half then rest): px 0/-2% 15.86 / 1.51, px -1/-3% 17.61 / 1.62, ask 2x / px -2% 15.04 / 1.57,
+   ask 2x / 3x 12.06 / 1.35. Better than one-stage at the same first trigger, all far below base. Refuted.
+10. Roll completed lots on partial fills: live-logic review only (backtest has no partial fills). `wheel_live.py`
+   ~185-195: a partial +roll buyback prints "Buyback f/n filled: no new put until it is closed" and returns; more than
+   one short QQQ option makes it refuse. Selling a put for the f closed lots would leave two short puts and the runner
+   would then refuse every later step, so the current stop-and-finish behaviour is the safe one. No live edit.
 
 ## 2026-12-16 — Wheel ideas batch 8 + 9 (17 add-ons): none adopted; covered strangle and bear put spread hedge = leads
 Base: final QQQ wheel 32.63 CAGR / 1.83 Sharpe / -10.78% DD. Add-on legs mid fills, $0.65/contract, overlay on base equity.
