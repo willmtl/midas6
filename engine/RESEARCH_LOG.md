@@ -9185,3 +9185,9 @@ mispricing. Static arbitrage at bid/ask (under intrinsic, verticals, butterflies
 above width, all 2029/2030 LEAPS with deep-ITM American puts (early-exercise value, not arbitrage). Quadratic IV smiles
 per expiry (implied forward from parity, 7-183d): two 1-cent outliers (Jan 29 C53, Feb 19 C54). ATM IV 0.144-0.170 vs 30-day
 realized 0.178: options at or below realized, no premium to sell.
+
+XIU vs US options, 2026-12-17 ~10:40, Jan 15 2027 expiry (`xiu_vs_us_iv.py`, Yahoo chains; XIU from m-x.ca):
+ATM IV / 30d RV / ratio: XIU 0.150 / 0.173 / 0.87; EWC 0.163 / 0.214 / 0.76; SPY 0.177 / 0.288 / 0.61; QQQ 0.251 / 0.432 / 0.58
+(US RV inflated by the 2026-11-23 shock). 0.20-delta put: XIU 49.25 IV 0.193, spread 48% of mid, bid 0.43% of spot;
+SPY 675 IV 0.225, 1%, 0.67%; QQQ 615 IV 0.302, 1%, 0.93%; EWC no usable 0.20-delta quote (0.05/0.40). XIU has the
+lowest IV, but vs its own realized vol it is the least cheap; the 48% spread makes it the costliest to trade either way.
