@@ -71,7 +71,7 @@ def main():
     B.BT = B.Backtest(B.dataclasses.replace(B.Config(), universe=("SPY", "QQQ", "TLT")), "2020-03-02")
     B.PICK = B.WH.pick = B.tied(lambda a, b: a if B.spread(a) <= B.spread(b) else b)
     B.BLK = B.WH.earnings_block(pd.DatetimeIndex(B.BT.sessions))
-    B.WH.__dict__.update(choose=B.choose, early=B.early, size=B.size, offc=B.offc, TAG=B.TAG)
+    B.WH.__dict__.update(choose10=B.choose10, early=B.early, size=B.size, offc=B.offc, TAG=B.TAG)
     print(f"{'run':44s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s}")
     e0, _ = B.run("base")
     idx = e0.index; S = B.BT.t["QQQ"].close

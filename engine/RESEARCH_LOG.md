@@ -8915,6 +8915,11 @@ Base 32.61/1.83/-10.78. Per $ debit: both rise QQQ -0.54 VIX -0.40; nasdaq faste
 QQQ -0.26 VIX -0.13; VIX-QQQ |t| <= 1.2 everywhere.
 - always QQQ put 31.38/1.90/-9.08 (known hedge-carry lead); always VIX spread 31.86/1.72/-15.06
 - nasdaq faster -> QQQ else VIX 32.12/1.77/-14.88; nasdaq faster -> VIX else QQQ 31.10/1.85/-10.52
+VXN up more than VIX = "nasdaq faster". 67 months hedged 2020-03..2026-12 (VIX 2026 refetched; 2020-21 zero-bid gap skipped).
+Base 32.61/1.83/-10.78. Per $ debit: both rise (n 15) QQQ -0.54 VIX -0.40; nasdaq faster (n 13) QQQ +0.04 VIX -0.35;
+not rising (n 39) QQQ -0.33 VIX -0.01; VIX-QQQ |t| <= 0.8 everywhere.
+- always QQQ put 30.95/1.92/-7.59 (known hedge-carry lead); always VIX spread 32.50/1.76/-15.06
+- nasdaq faster -> QQQ else VIX 32.59/1.79/-14.88; nasdaq faster -> VIX else QQQ 30.84/1.87/-10.72
 Refuted: no switch beats always-QQQ; VIX spread raises DD. Earlier VIX-vs-QQQ spread test (wheel_vix_hedge.py) agrees.
 ## 2026-12-16: regime gates (RSI/Sortino/DD/MA) on wheel add-ons that worked "sometimes" (`engine/experiments/wheel_gate_{hedges,calls,misc,late_held}.py` -> `engine/reports/wheel_gate_*.txt`)
 
