@@ -9450,3 +9450,16 @@ in slides and crashes (real slide +2..+8 vs +12). Trend filters confirm a turn t
 the trend breaks. Retail-share split: retail ~10% of US equity volume 2010-11, ~15% 2019, ~20% 2020, 22-25% 2021,
 ~18-20% 2024-25; options ~25% 2015, ~36% 2019, ~45% 2020 (sources disagree). The clear break is 2020 (zero
 commissions from 2019-10), not 2016; results will be split pre-2016 / 2016-19 / 2020+.
+
+Update (same day): protective puts and dip rules.
+- Protective ~14d puts (2% / 5% OTM) bought while holding shares below the 50d SMA, or whenever QQQ is below its 200d:
+  real 2020-25 they cost 1.5-2.5 pts/yr on 0.20-always and make the slide WORSE (+4..+10 vs +12); in 2022 one 2% OTM
+  14d put cost ~1.1% of notional per fortnight, -$71k net in 2022 on ~$1.3M (bear rallies). Est 2003-19 they cut DD
+  (-33 -> -21..-25) and GFC (-22 -> -12..-15) for ~1 pt/yr; dot-com mixed. Real chains price them higher than the model.
+- Est 2016-19 vs pre-2016: trend-ATM rules add ~5 pts/yr after 2016 vs ~0.5-1 before (rule D 16.6 vs 11.8, A 16.8 vs
+  11.8; pre-2016 8.1/7.8 vs 7.4). Consistent with a post-2016 change, but four mostly-bull years.
+- Dip / calm rules picked on est 2003-19 (10 runs): F5 ATM above 200d & VXN below its 1y median +1.5 (8/10), GFC -19 vs
+  -22, dot-com -22 vs -21; F1 ATM above 200d & below SMA20 +1.0, GFC -21. Real 2020-25 (30 runs): F5 25.7 (+3.0, 27/30),
+  DD -20, slide +4 vs +12; F1 24.8 (+2.3, 25/30), slide +5. Still fail the slide: at the 2021-11 top QQQ was above its
+  200d with low VXN, so every "good regime" signal sold ATM at the top. Next: earn in the slide instead (call-spread
+  overlay below the 200d).
