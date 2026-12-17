@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from engine import data
-from engine.experiments import wheel_ideas_batch10 as B
+from engine.experiments import wheel_ideas_batch10b as B
 
 VX = pd.concat(pd.read_parquet(p) for p in sorted(Path("engine/.cache/chain_eod/VIX").glob("*.parquet")))  # cache as is: no refetch
 VX = {d: g for d, g in VX.groupby("date")}

@@ -134,7 +134,7 @@ def spread(e0, log):
                   f"n {len(ev)} win {(ev.pnl > 0).mean() * 100:.0f}% worst {(ev.pnl / ev['eq']).min() * 100:.2f}%eq gap-10 {g10.max():.1f}%eq gap-20 {g20.max():.1f}%eq")
 
 
-def page(e0, log, dl=0.20, wg=0.05, m=1.0):
+def page(e0, log, dl=0.20, wg=0.05, m=1.0, naked=False):
     import json
     _, ph = cc_starts(log)
     n_of = {a: log[max(j for j, l in enumerate(log) if l[1] == "sold P" and l[0] <= a)][5] for a, _ in ph}
@@ -143,34 +143,78 @@ def page(e0, log, dl=0.20, wg=0.05, m=1.0):
     ov, nk = B.overlay(e0, p), B.overlay(e0, p2)
     st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
     S = B.S.reindex(e0.index)
-    tr = [[str(r.f.date()), "put spread", float(r.K), float(r.credit), str(r.exp.date()), float(ov[B.exp_s(r.exp)]),
-           f"Holding {r.k * 100:.0f} shares: sold 7d put {r.K:g} ({r.K / r.S * 100 - 100:+.1f}%), bought put {r.KL:g} ({r.KL / r.S * 100 - 100:+.1f}%), "
-           f"credit {r.credit:.2f}/share at mid. Expired {r.exp.date()}: ${r.pnl:+,.0f} ({r.pnl / r['eq'] * 100:+.2f}% of equity)."] for r in ev.iterrows() for r in [r[1]]]
+    sh, cv = (ev2, nk) if naked else (ev, ov)
+    tr = [[str(r.f.date()), "short put" if naked else "put spread", float(r.K), float(r.credit), str(r.exp.date()), float(cv[B.exp_s(r.exp)]),
+           f"Holding {r.k * 100:.0f} shares: sold 7d put {r.K:g} ({r.K / r.S * 100 - 100:+.1f}%)"
+           + ("" if naked else f", bought put {r.KL:g} ({r.KL / r.S * 100 - 100:+.1f}%)") + ", "
+           f"credit {r.credit:.2f}/share at mid. Expired {r.exp.date()}: ${r.pnl:+,.0f} ({r.pnl / r['eq'] * 100:+.2f}% of equity)."] for r in sh.iterrows() for r in [r[1]]]
     yr = "".join(f"<tr><td>{y}</td><td>{len(g)}</td><td>${g.pnl.sum() / 1e3:+.0f}k</td><td>{(g.pnl > 0).mean() * 100:.0f}%</td><td>{(g.pnl / g['eq']).min() * 100:+.2f}%</td></tr>"
-                 for y, g in ev.groupby(ev.f.dt.year))
+                 for y, g in sh.groupby(sh.f.dt.year))
     g10, g20, n10, n20 = gap_loss(ev, 0.10).max(), gap_loss(ev, 0.20).max(), gap_loss(ev2, 0.10).max(), gap_loss(ev2, 0.20).max()
     a, b, c = st(ov), st(nk), st(e0)
     f2 = lambda s: f"{s['cagr'] * 100:.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:.2f}"
     desc = f"""<p><b>Idea.</b> While the live QQQ wheel holds shares, also sell a weekly put below the price (a "covered strangle": short call above, short put below).
-That doubles the bet on QQQ, so a crash would hit twice. The safer version shown here buys a cheaper put further down as insurance: a bull put spread.
+That doubles the bet on QQQ, so a crash would hit twice. """ + ("""This tab is the naked version: no insurance put, so a gap down has no floor.</p>
+<p><b>Rule.</b> Every 7-day cycle in which the wheel holds shares (with or without a call open), at the close: sell a ~{dl:.2f}-delta 7-day put,
+{m:.0f} put per 100 shares held.""" if naked else """The safer version shown here buys a cheaper put further down as insurance: a bull put spread.
 The most a week can lose is the gap between the two strikes minus the credit.</p>
 <p><b>Rule.</b> Every 7-day cycle in which the wheel holds shares (with or without a call open), at the close: sell a ~{dl:.2f}-delta 7-day put and buy a ~{wg:.2f}-delta
-put of the same expiry, {m:.0f} spread per 100 shares held. Held to expiry, settled at intrinsic. Mid fills, $0.65 per contract. Cash days: nothing.</p>
+put of the same expiry, {m:.0f} spread per 100 shares held.""") + f""" Held to expiry, settled at intrinsic. Mid fills, $0.65 per contract. Cash days: nothing.</p>
 <p><b>Result (CAGR / Sharpe / DD).</b> Wheel {f2(c)}. + spread {dl:.2f}/{wg:.2f}: {f2(a)}. + naked {dl:.2f} put (no insurance): {f2(b)}.</p>
 <p><b>Crash check.</b> Next-day gap, priced at 1.5x IV, loss on the put leg alone (the shares lose about the same again):
 spread -10% gap {g10:.1f}% of equity, -20% gap {g20:.1f}%; naked put -10% {n10:.1f}%, -20% {n20:.1f}%. The sample starts 2020-03 and holds no crash while the wheel held shares.</p>
 <p><b>Why only share weeks.</b> Selling the put only in weeks a call is sold gave just 20 trades; random weeks of the same put did almost as well (placebo median Sharpe 1.85 vs 1.90),
 so the edge is the put premium itself, not the timing.</p>
-<p><b>By year.</b></p><table><tr><th>year</th><th>spreads</th><th>P&amp;L</th><th>win</th><th>worst week</th></tr>{yr}</table>
+<p><b>By year.</b></p><table><tr><th>year</th><th>{'puts' if naked else 'spreads'}</th><th>P&amp;L</th><th>win</th><th>worst week</th></tr>{yr}</table>
 <p><b>Not modelled.</b> Assignment (losses paid in cash at expiry), margin with the wheel, natural fills.</p>
 <p>Source: <code>engine/experiments/wheel_strangle.py page</code>, RESEARCH_LOG 2026-12-16 covered strangle. Status: candidate, not in live.</p>"""
-    json.dump(dict(desc=desc, title=f"QQQ wheel + bull put spread while holding shares ({dl:.2f}/{wg:.2f} delta, 7d, {m:.0f} per 100 shares, mid fills, 2020-03 to now)",
-                   note=f"{len(ev)} spreads. Marker = spread opened at its short strike.",
+    json.dump(dict(desc=desc, title=f"QQQ wheel + naked {dl:.2f}-delta put while holding shares (covered strangle, 7d, {m:.0f} per 100 shares, mid fills, 2020-03 to now)" if naked else
+                   f"QQQ wheel + bull put spread while holding shares ({dl:.2f}/{wg:.2f} delta, 7d, {m:.0f} per 100 shares, mid fills, 2020-03 to now)",
+                   note=f"{len(sh)} {'puts' if naked else 'spreads'}. Marker = put opened at its short strike.",
                    stats={"wheel + spread": a, "wheel": c, "wheel + naked put": b},
                    dates=[str(d.date()) for d in e0.index],
                    equity={"wheel + spread": list(ov.values), "wheel": list(e0.values), "wheel + naked put": list(nk.values)},
                    names={"QQQ": dict(px=list(S.values), trades=tr, shade=[0] * len(S), panels=[])}),
-              open("engine/reports/qqq_wheel_strangle_chart.json", "w"), default=float)
+              open(f"engine/reports/qqq_wheel_{'naked' if naked else 'strangle'}_chart.json", "w"), default=float)
+
+
+def nakedpage(e0, log):
+    page(e0, log, naked=True)
+
+
+def naked(e0, log, dl=0.20):
+    """Page tab: wheel + naked 7d put every share-phase week, every wheel trade and every put listed."""
+    import json
+    from engine import indicators as ind
+    _, ph = cc_starts(log)
+    n_of = {a: log[max(j for j, l in enumerate(log) if l[1] == "sold P" and l[0] <= a)][5] for a, _ in ph}
+    p, ev = book(e0, weekly(e0, ph, dl, n_of), dl)
+    nk = B.overlay(e0, p)
+    ns = dict(log=log, e=nk, sess=list(e0.index), S=B.S, x=B.T.ind, b=B.T.bars, e50=ind.ema(B.T.ind.adj, 50),
+              d=lambda v: str(v)[:10], PD=0.20, DTE=7, CD=0.50)
+    exec("\n".join(open("engine/reports/qqq_chart.py").read().splitlines()[27:62]), ns)   # its wheel trade rows
+    tr = [r[:6] + ["Wheel: " + r[6]] for r in ns["rows"]]
+    tr += [[str(r.f.date()), "sold P", float(r.K), float(r.credit), str(r.exp.date()), float(nk[B.exp_s(r.exp)]),
+            f"Naked put: holding {r.k * 100:.0f} shares, sold 7d put {r.K:g} ({r.K / r.S * 100 - 100:+.1f}%), credit {r.credit:.2f}/share at mid. "
+            f"Expired {r.exp.date()}: ${r.pnl:+,.0f} ({r.pnl / r['eq'] * 100:+.2f}% of equity)."] for _, r in ev.iterrows()]
+    tr.sort(key=lambda r: r[0])
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    a, c = st(nk), st(e0)
+    f2 = lambda s: f"{s['cagr'] * 100:.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:.2f}"
+    n10, n20 = gap_loss(ev, 0.10).max(), gap_loss(ev, 0.20).max()
+    desc = f"""<p><b>Rule.</b> Every 7-day cycle in which the wheel holds shares: sell a ~{dl:.2f}-delta 7-day put, 1 per 100 shares held, no insurance put.
+Held to expiry, settled at intrinsic. Mid fills, $0.65 per contract.</p>
+<p><b>Result (CAGR / Sharpe / DD).</b> Wheel {f2(c)}. Wheel + naked put {f2(a)}. {len(ev)} puts, win {(ev.pnl > 0).mean() * 100:.0f}%.</p>
+<p><b>Caveat.</b> Optimistic: mid fills and the older base wheel. With fees + slip on the live wheel (wheel_combo_full S0) it is 37.59 / 1.91 / -14.54,
+edge -4.94 vs plain leverage at the same DD. Next-day gap at 1.5x IV, put leg alone: -10% gap {n10:.1f}% of equity, -20% {n20:.1f}% (shares lose about the same again).</p>
+<p>Source: <code>engine/experiments/wheel_strangle.py naked</code>. Status: refuted on realistic fills, not in live.</p>"""
+    json.dump(dict(desc=desc, title=f"QQQ wheel + naked {dl:.2f}-delta 7d put while holding shares (mid fills, 2020-03 to now)",
+                   note=f"{len(tr)} trades: wheel + every naked put. Marker = strike.",
+                   stats={"wheel + naked put": a, "wheel": c}, dates=[str(d.date()) for d in e0.index],
+                   equity={"wheel + naked put": list(nk.values), "wheel": list(e0.values)},
+                   names={"QQQ": dict(px=list(B.S.reindex(e0.index).values), trades=tr, shade=[0] * len(e0), panels=[])}),
+              open("engine/reports/qqq_wheel_naked_chart.json", "w"), default=float)
+    print("naked", f2(a), "wheel", f2(c), len(tr))
 
 
 def placebo(e0, log, draws=500):
