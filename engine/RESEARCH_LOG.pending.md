@@ -236,6 +236,28 @@ Final wheel (7d 0.20 put, 0.50 calls down+intra, +roll, exp_same, earnings skip,
    Built by `wheel_ideas_batch6.py dcalpage` -> qqq_wheel_dcal_chart.json, chart_html.py, then tabs_html.py with the 3 existing tabs
    (earn, spread, p20 pages; page + tabs_html.py taken from branch deck/rotation-ckl-366d, commit 150b88b, not yet on main).
 
+### 2026-12-16: wheel ideas batch 8c, other ten (`experiments/wheel_ideas_batch8c.py`)
+
+Final wheel 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD), 2020-03..2026-12. Edge = CAGR minus the 0.5-1.6x lev frontier at the same DD.
+1. Skew exit (buy back the put next session when 30d 0.10-delta minus ATM put IV jumps above its 252d q, ATM steady): no warning.
+   -3% weeks preceded by a q0.80 signal 28% vs 32% base rate; q0.95 signals were followed by +1.98%/5d. Edge -0.3..-25. Refuted.
+2. Calls half 7d / half 14d: 29.37 / 1.75, edge -2.7; all 14d 26.23 / 1.49, edge -11.9. QQQ +0.87%/10d after a 7d call-away vs +0.48 staggered:
+   no rebound kept. Refuted.
+3. Put opened the session before a likely call-away (call ITM >= 0/1/2%): 9-13 events, 0-1 reversals, edge -0.7..-1.3. Refuted (no gain).
+4. Broken-wing put fly instead of the weekly put (credit only, max loss = R x equity): best Sharpe 1.17 (+1%/-5% R 0.05), edge -14..-48. Refuted.
+5. Standard monthly within one session of the weekly pick: only 11 of 160 sales; premium/day $0.299 vs $0.260, spread same;
+   forcing it 32.68 / 1.84, edge +0.05 = noise. 5-min size data not cached for the monthlies. No change.
+6. Passive mid vs marketable (5-min NBBO, fill when a later bid >= limit): 10:00 mid fills 80%, fills trail mid +5 min by 7.1% of premium
+   (adverse selection), all orders incl. misses sold at 15:55 = -7.5% vs hitting the 10:00 bid; 15:00 -4.3%. Proxy fill rule overstates
+   adverse selection (no queue data), but marketable never loses here. Live uses mid combos; not changed.
+7. Monthly ~45-60d call spread (0.50 delta / ~+10%) funded by f of last month's net option income: f 0.25 32.96 / 1.86 / -10.46, edge +1.30;
+   f 0.10 +0.99, f 0.50 +0.66. Rallies pay the debit (net +$118k on $377k spent) but within ~±3 path noise. Weak lead, not adopted.
+8. Pre-FOMC ATM straddle 10:00 -> 13:55: ask->bid -2.30% (t -4.7), mid -0.61%; other days -3.12% / -0.29%. Both eras negative. Refuted.
+9. Rates selloff (TLT 20d <= -3% and QQQ 20d < 0), 30d put spreads at the same debit: TLT offset 46-92% of the 4 losing wheel holds vs QQQ
+   12-23%, but edge TLT -2.8/-5.7, QQQ -3.7/-8.1. Refuted (TLT best of the two, still below plain leverage).
+10. CAD account, 6C call spread ATM/+2% monthly (modelled BS, 1.1 x RV, 1 tick + $2.50/leg): corr QQQ vs CAD/USD +0.18; hedge 0.25-1.0x
+   costs 0.24-1.39 edge, Sharpe 1.84 -> 1.83. Refuted (confirms earlier CAD finding). No CME 6C quotes cached: modelled only.
+
 ## 2026-12-16 — Ten wheel ideas (batch 10): none adopted
 `engine/experiments/wheel_ideas_batch10.py`, final wheel 2020-03 to 2026-12, base 32.63 / 1.83 / -10.78 (CAGR / Sharpe / DD).
 1. Wait N sessions after put assignment before the first call: 1/2/3/5 sessions 31.59/1.77, 31.12/1.74, 30.11/1.65,
@@ -367,6 +389,12 @@ EOD chains drop deep-ITM legs on release day; cpi_straddle_why.py skipped events
 
 ## 2026-12-16 High-vol put-write standalone, interim OOS (hivol_putwrite.py, CACHED_ONLY, 10 of 200 new names)
 Frozen rule from hivol_strangle (39 names): 7 DTE 0.20-delta put, Friday close, RV20 60-80%, put IV 0.8-1.0 or ret20 <= -15%, bid less $0.65, held to expiry. Point-in-time screen 1,311 names; new names = top by screened weeks (RUN MRNA CRSP AG MP NTLA TWST COIN ENPH XPEV W so far). Per trade on spot [IS <=2023 | OOS 2024+]: old RULE 0.48% t 1.95 | 1.20% t 15.5; new RULE 0.17% t 0.65 | 0.22% t 0.90; new not-rule -0.20% | 0.21%: the rule picks nothing on new names OOS (0.22 vs 0.21). New iv 0.6-0.8 OOS 0.34% t 2.2 but -0.23% IS. Worst new trades COIN -13%, XPEV -12%, 1st pct -9.3%. Book on 10 new names (0.6 names/week avg): Sharpe 0.25-0.44, too thin to judge. Interim verdict: lead does not replicate; the 2.42 Sharpe came from the 39 names it was fit on. Full fetch (~18 h) still running; rerun CACHED_ONLY=1 when done.
+
+### Update: 35 new names (NEW=150 CACHED_ONLY=1, 2,016 new trades)
+Per trade on spot [IS | OOS 2024+]: new RULE 0.17% t 1.15 | 0.18% t 1.07; new not-rule -0.11% | -0.02%; new all -0.01% | 0.04%. Rule spread vs not-rule ~0.2%/trade, t ~1, about 1/6 of the 1.20% the 39 fit names showed OOS. IV 1.0-1.2 IS 1.05% t 4.6 but OOS 0.58% t 0.87 (n 28). Book N 10 skip earn: 1.4% CAGR / Sharpe 0.46 / DD -5.8% (1.6 names/week); N 5 2.4% / 0.46 / -10.2%; QQQ 17.0% / 0.80; PUT index 8.8% / 0.76. Worst trades FUTU/BILI -17%, 1st pct -12.9%. Semis lose (-18% sum). Verdict: refuted as standalone; the 2.42 Sharpe was fit on the first 39 names. Fetch continues; no reason to wait for all 150.
+
+### Update: 41 new names (2,373 new trades)
+New RULE [IS | OOS 2024+]: 0.17% t 1.28 | 0.01% t 0.07 (no earn -0.04%); not-rule -0.07% | 0.02%: OOS the rule spread is gone. Book N 10 skip earn 0.8% / 0.22 / -7.8%, OOS -0.5% / -0.09; 2026 -5.1% (MSTR -20% on 2026-11-13). IV 1.0-1.2 OOS 0.80% t 1.61 n 38, IS 1.13% t 6.2: thin; book OOS 0.1% / 0.14. Refuted, stronger than at 35 names.
 ### 2026-12-16: wheel batch 7 (`engine/experiments/wheel_ideas_batch7.py`), base 32.63 / 1.83 / -10.78
 User list of 10. Already tested, not re-run: put-spread collar (call-funded put spread -1..-8), CPI/FOMC hedge and close/reopen (macro skips lose, event spread net P&L < 0), IV-rich butterfly (smile mispricing dies at bid/ask), SPY vs QQQ hedge (XSP 0.43-0.50 per $ vs QQQ 0.75-0.82). Untestable: MNQ overnight puts and VIX put spreads (no MNQ/VIX chains cached, ThetaData down), order clips (no quote sizes or fill log).
 - 3 split calls (rest at 0.50): 25/50/75% of lots at 0.25 delta 23.40/25.71/28.82, Sharpe 1.57-1.65; at 0.10 19-24; uncovered 12.9-18.1 (Sharpe 1.16-1.42); all at 0.25 30.03/1.54/-14.13. 12-23 partial call-aways. Every split loses: kept shares miss the next put cycle. Refuted.
@@ -404,3 +432,4 @@ Verdict: nothing adopted.
   Result: 43.54 / 2.04 / -10.78 over 172 puts; the 0.20/0.05 spread is 40.18 / 1.97 and the wheel alone 32.63 / 1.83.
   The tab is built by `wheel_strangle.py nakedpage` into qqq_wheel_naked_chart.json, rendered with chart_html.py, and injected as iframe f8.
   Candidate, not in live: a -20% gap costs about 38% of equity.
+>>>>>>> main
