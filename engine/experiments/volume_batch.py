@@ -17,7 +17,15 @@ B. Cross-section, top 500 by dollar volume each January (stock_factors.py univer
    - rev5 split by 5d volume growth vs the cross-sectional median (Cooper 1999; Conrad, Hameed & Niden 1994);
      VB_ONLY=rev5 runs only those factors.
    - FINRA daily short volume ratio (svr5, svr5_abn) and a DIX proxy for SPY/QQQ timing; VB_ONLY=svr VB_IS_START=2018-09.
-   - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
+   - spread estimators (Corwin & Schultz 2012, Abdi & Ranaldo 2017, Roll 1984), VB_ONLY=spread.
+  - tug of war (Lou, Polk & Skouras 2019): overnight momentum and intraday reversal, VB_ONLY=tow.
+   - CV of volume (Chordia, Subrahmanyam & Anshuman 2001) and volume-return dynamics (Llorente et al. 2002),
+     VB_ONLY=cvvol,llorente.
+   - liquidity shock (Bali, Peng, Shen & Tang 2014), VB_ONLY=liqu.
+   - Pastor & Stambaugh 2003 per-stock gamma and liquidity beta, VB_ONLY=ps_.
+   - MAX (Bali et al. 2011) split by volume, realized skewness (Amaya et al. 2015), VB_ONLY=max,rskew.
+   - industry momentum (Moskowitz & Grinblatt 1999), VB_ONLY=indmom.
+   - frog in the pan (Da, Gurun & Warachka 2014): 12-1 momentum split by information discreteness, VB_ONLY=fip,mom.
    - breakout: O'Neil / CAN SLIM: close at a new 52w high on > 2x the 50d average volume, held 20 sessions.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/volume_batch.py"""
 import os
@@ -113,7 +121,7 @@ for y in range(2017, 2027):
         b = b[b.index < f'{y + 1}-01-01']
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
-        for k, s in (('c', b.adj_close), ('o', b.adj_open), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
+        for k, s in (('c', b.adj_close), ('o', b.adj_open), ('h', b.adj_high), ('l', b.adj_low), ('v', b.volume * b.close / b.adj_close)):   # split-adjusted share volume
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
         cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
@@ -137,6 +145,68 @@ F = {
 }
 # Cooper (1999), Conrad, Hameed & Niden (1994): weekly reversal is stronger on low volume growth, weak/continuation on high
 ret5 = c / c.shift(5) - 1
+# Da, Gurun & Warachka 2014 "Frog in the pan": momentum built from many small moves (continuous information) persists,
+# momentum from a few jumps reverses. ID = sign(12-1 return) x (% negative days - % positive days), low = continuous.
+up_, dn_ = (ret1 > 0).astype(float).where(c.notna()), (ret1 < 0).astype(float).where(c.notna())
+idisc = np.sign(mom) * (dn_.shift(21).rolling(231).mean() - up_.shift(21).rolling(231).mean())
+icut = idisc.where(live).median(axis=1).values[:, None]
+F |= {'fip_mom_continuous': mom.where(idisc < icut), 'fip_mom_discrete': mom.where(idisc >= icut), 'fip_neg_id': -idisc}
+# Chordia, Subrahmanyam & Anshuman 2001: stocks with volatile trading activity (high CV of volume) earn less.
+vcv = (v.rolling(252).std() / v.rolling(252).mean()).shift(21)
+# Llorente, Michaely, Saar & Wang 2002: return x volume predicts next return; the per-stock sign (continuation for
+# speculative / informed trading, reversal for hedging) is the rolling slope of r(t+1) on r(t) x log(v(t) / v50).
+lx = ret1 * np.log(v / v50.shift())
+lb = (ret1 * lx.shift()).rolling(252).mean() / (lx.shift() ** 2).rolling(252).mean()
+F |= {'cvvol_neg': -vcv, 'llorente_pred': lb * ret5 * np.log(v.rolling(5).mean() / v50.shift(5)), 'llorente_b': lb}
+# Bali, Peng, Shen & Tang 2014 (RFS): liquidity shock LIQU = -(this month's Amihud ILLIQ - its past-12-month mean) / sd;
+# investors underreact, so stocks whose liquidity just improved keep rising next month.
+am = (ret1.abs() / dv).rolling(21).mean()
+F |= {'liqu_shock': -(am - am.shift(21).rolling(231).mean()) / am.shift(21).rolling(231).std()}
+# Pastor & Stambaugh 2003: per stock-month gamma in re(t+1) = a + b r(t) + g sign(re(t)) dollar volume(t) (order-flow
+# reversal, more negative = less liquid); market liquidity L = cross-section median gamma, its monthly change the shock,
+# and each stock's 24-month beta to it (high liquidity beta earns more). Excess returns over the equal-weight universe.
+# shortcut: median not cap-weighted gamma, and the shock is the raw change, not the paper's AR(2) residual.
+re_ = ret1.sub(ret1.where(live).mean(axis=1), axis=0)
+sdv = (np.sign(re_) * dv / 1e8).values
+mon = c.index.to_period('M')
+G = {}
+for m in mon.unique():
+    ix = np.where(mon == m)[0]
+    if len(ix) < 15:
+        continue
+    y, x1, x2 = re_.values[ix[1:]], ret1.values[ix[:-1]], sdv[ix[:-1]]
+    ok = ~(np.isnan(y) | np.isnan(x1) | np.isnan(x2))
+    X = np.stack([np.ones_like(y), x1, x2], -1) * ok[..., None]
+    y = np.where(ok, y, 0)
+    A, b = np.einsum('tni,tnj->nij', X, X), np.einsum('tni,tn->ni', X, y)
+    g = np.full(y.shape[1], np.nan)
+    good = (ok.sum(0) >= 12) & (np.abs(np.linalg.det(A)) > 1e-12)
+    g[good] = np.linalg.solve(A[good], b[good][..., None])[:, 2, 0]
+    G[c.index[ix[-1]]] = g
+G = pd.DataFrame(G, index=c.columns).T
+Lm = G.where(live.reindex(G.index)).median(axis=1)
+shock = Lm.diff()
+Rm = (1 + re_).groupby(mon).prod().set_axis(c.index.to_series().groupby(mon).last().values) - 1
+Rm = Rm.reindex(G.index)
+bL = Rm.mul(shock, axis=0).rolling(24, min_periods=18).mean() / (shock ** 2).rolling(24, min_periods=18).mean().values[:, None]
+F |= {'ps_gamma_illiq': (-G).reindex(c.index).ffill(limit=25), 'ps_liq_beta': bL.reindex(c.index).ffill(limit=25)}
+# Bali, Cakici & Whitelaw 2011 MAX (lottery stocks with a big max daily return last month underperform) and Amaya,
+# Christoffersen, Jacobs & Vasquez 2015 realized skewness (high skew underperforms). Volume twist: MAX split by
+# whether the month's volume was above its 1-year level (attention-driven lottery buying).
+mx = ret1.rolling(21).max()
+rsk = ret1.rolling(21).skew()
+vhi = v.rolling(21).mean() > v.rolling(252).mean()
+F |= {'max_neg': -mx, 'max_neg_high_vol': -mx.where(vhi), 'max_neg_low_vol': -mx.where(~vhi & mx.notna()), 'rskew_neg': -rsk}
+# Moskowitz & Grinblatt 1999 industry momentum: each stock gets its industry's mean past return (6 months, and 12-1).
+# shortcut: industry labels from the 2026-07 fundamentals snapshot (565 tickers, copied to engine/.cache), not point-in-time.
+import json
+ind = pd.Series({k: t.get('industry') for k, t in json.loads((Path(__file__).parents[1] / '.cache/all_fundamentals.json').read_text())['tickers'].items()})
+ind = ind.reindex(c.columns)
+for lab, past in (('6m', lr - lr.shift(126)), ('12_1', mom)):
+    im = past.where(live).T.groupby(ind).transform('mean').T.where(ind.notna().values[None, :] & live)
+    F[f'indmom_{lab}'] = im
+labd = live & ind.notna().values[None, :]
+F['indmom_ctrl_stock_mom'] = mom.where(labd)   # survivorship control: same labelled stocks
 vg = v.rolling(5).sum() / v.shift(5).rolling(5).sum()
 vlow = vg.lt(vg.where(live).median(axis=1), axis=0)
 F |= {'rev5 (ref)': -ret5, 'rev5_low_vol_growth': -ret5.where(vlow), 'rev5_high_vol_growth': -ret5.where(~vlow & vg.notna())}
@@ -173,6 +243,17 @@ for name, sig in (('DIX proxy (top 500, 1d)', dix), ('DIX proxy 5d mean', dix.ro
             f = (px.shift(-h) / px - 1).reindex(sig.index)
             out.append(f"{h}d " + ' '.join(f"Q{q + 1} {f[qs == q][::h].mean() * 100:+.2f}" for q in range(5)))
         print(f"{name:26s} -> {tk}: " + ' | '.join(out))
+# spread estimators from daily bars, 21-day means, high = illiquid (liquidity premium = long the top):
+# Corwin & Schultz 2012 high-low, Abdi & Ranaldo 2017 close-high-low, Roll 1984 serial covariance
+h, l = np.log(P['h'].reindex(c.index)), np.log(P['l'].reindex(c.index))
+bcs = (h - l) ** 2 + (h - l).shift() ** 2
+gcs = (np.maximum(h, h.shift()) - np.minimum(l, l.shift())) ** 2
+acs = (np.sqrt(2 * bcs) - np.sqrt(bcs)) / (3 - 2 * 2 ** .5) - np.sqrt(gcs / (3 - 2 * 2 ** .5))
+eta, cl = (h + l) / 2, np.log(P['c'].reindex(c.index))
+dcl = cl.diff()
+F |= {'spread_cs': (2 * (np.exp(acs) - 1) / (1 + np.exp(acs))).clip(lower=0).rolling(21).mean(),
+      'spread_ar': np.sqrt((4 * (cl.shift() - eta.shift()) * (cl.shift() - eta)).rolling(21).mean().clip(lower=0)),
+      'spread_roll': 2 * np.sqrt((-(dcl * dcl.shift()).rolling(21).mean() + dcl.rolling(21).mean() ** 2).clip(lower=0))}
 if os.environ.get('VB_ONLY'):
     F = {k: f for k, f in F.items() if k.startswith(tuple(os.environ['VB_ONLY'].split(',')))}
 hi52 = c.rolling(252).max()
