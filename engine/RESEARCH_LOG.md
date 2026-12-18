@@ -10021,3 +10021,14 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   Labelled events 20d S&P +1.25, Nasdaq +3.08 (t < 1.5). High-GPR oil 20d by era: 2000-08 t -1.5, 2009-19 -2.1, 2020+ -1.5;
   as a daily short-oil trade (signal lagged 1 day): CL=F Sharpe 0.44 / 0.05 / 0.00, USO 2009+ -0.96 / -0.22. Refuted:
   the non-overlapping t -3.0 was sampling luck. No swing trade from war news.
+- Tariffs / inflation fear / QE, same spike study (engine/themes.py), 2026-12-18:
+  - Tariffs: Caldara TPU daily 2015+ (xlsx parsed with stdlib), z > 2 spikes n 7 (2018-03, 2019-05, 2025-02, 2025-04...):
+    S&P 20d +0.22, 60d +1.45 (t < 0.5): the tariff dip recovers, but no edge vs any day. Oil 20d -5.70 (t -2.2), gold 60d
+    +5.82 (t 2.4, n 6). Tiny n.
+  - Inflation fear: TIP/IEF 20d jump z > 2 (FRED blocked: 403 host, timeout container), n 27 2007+. CPI rising at the time
+    (n 12): S&P 20d +0.84 t 0.7; not rising (n 15): -1.55 t -1.2. No edge. CPI-rising regime 1985+ (YoY above 3m ago,
+    release-lagged): S&P fwd 20d +0.58 vs +1.04, 60d +1.99 vs +2.86, Nasdaq 60d +2.67 vs +3.72 (overlapping, no t):
+    weaker but still positive; not a short.
+  - QE start/expansion announcements (n 8, 2008-2020): S&P 20d +6.57 (t 2.1), Nasdaq 60d +13.74 (t 2.0); 3 of 8 at crash
+    lows (2008-11, 2009-03, 2020-03). Taper/QT (n 8): S&P 60d -3.21 (t -1.7). Direction matches theory; n 8 each, rare
+    events, buy-on-QE-announcement is a rule of thumb, not a backtest.

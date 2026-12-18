@@ -8,11 +8,18 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
    forward return of all days, t on the events; eras 1985-2008 / 2009+.
 2. Level: GPRD 30-day mean in its trailing 5-year top decile vs the rest, forward 20 / 60 sessions.
 3. Countries: monthly GPRC spike (log z vs the trailing 60 months > 2, first in 6 months); next month's return.
-4. weekly(): GPR per diary week (mean, z, act/threat, labelled event) for engine.diary.
+4. Tariffs: Caldara et al. daily Trade Policy Uncertainty (TPUD, newspaper articles on tariffs / trade policy, 2015+),
+   same spike study. 5. Inflation fear: 20-session change in log(TIP / IEF) (TIPS vs nominal Treasuries ~ breakeven;
+   FRED T5YIE blocked from here, 2004+) z > 2 vs the trailing
+   250 days, split by whether CPI YoY (as known, 1-month release lag) is above its level 3 months earlier.
+6. Fed balance sheet: QE start / expansion vs taper / QT announcement days (FOMC statements, hand list below).
+7. weekly(): GPR per diary week (mean, z, act/threat, labelled event) for engine.diary.
 Descriptive: GPR counts articles, so a spike is a news-flow measure, not a forecast of escalation.
   deck-stack exec backend -- python -m engine.themes"""
 import io
+import re
 import urllib.request
+import zipfile
 import numpy as np
 import pandas as pd
 from engine import data
@@ -21,6 +28,10 @@ URL = "https://www.matteoiacoviello.com/gpr_files/"
 COUNTRIES = dict(RUS="Russia", UKR="Ukraine", ISR="Israel", IRN="Iran", SAU="Saudi Arabia", CHN="China", TWN="Taiwan", KOR="Korea")
 ASSETS = {"^GSPC": "S&P 500", "^IXIC": "Nasdaq", "CL=F": "oil", "GC=F": "gold"}
 H = (1, 5, 20, 60)
+QE = {"2008-11-25": "QE1 MBS", "2009-03-18": "QE1 expansion", "2010-11-03": "QE2", "2012-09-13": "QE3",
+      "2012-12-12": "QE3 Treasuries", "2019-10-11": "bill purchases", "2020-03-15": "QE4", "2020-03-23": "QE unlimited"}
+QT = {"2013-05-22": "taper hint (tantrum)", "2013-12-18": "taper start", "2014-10-29": "QE3 ends", "2017-06-14": "QT plan",
+      "2017-09-20": "QT start", "2021-11-03": "taper", "2021-12-15": "taper doubled", "2022-05-04": "QT2"}
 
 
 def _dta(f):
@@ -31,6 +42,27 @@ def _dta(f):
 def gpr_daily():
     g = data._cached("gpr/daily", lambda: _dta("data_gpr_daily_recent.dta"))
     return g.set_index(pd.to_datetime(g["date"]))[["GPRD", "GPRD_ACT", "GPRD_THREAT", "GPRD_MA30", "event"]]
+
+
+def tpu_daily():
+    """TPU_DAILY sheet of tpu_web_latest.xlsx (inline strings / numbers only, so no openpyxl needed)."""
+    def build():
+        z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(
+            "https://www.matteoiacoviello.com/tpu_files/tpu_web_latest.xlsx", headers={"User-Agent": "Mozilla/5.0"}), timeout=120).read()))
+        rows = [re.findall(r'<c r="([A-Z]+)\d+"[^>]*>(?:<v>([^<]*)</v>|<is><t>([^<]*)</t></is>)', r)
+                for r in re.findall(r"<row[^>]*>(.*?)</row>", z.read("xl/worksheets/sheet5.xml").decode(), re.S)]
+        head = {c: t for c, _, t in rows[0]}
+        df = pd.DataFrame([{c: float(v) for c, v, _ in r if v} for r in rows[1:]]).rename(columns=head)
+        return df.assign(DATE=pd.to_datetime(df.DATE, unit="D", origin="1899-12-30"))
+    return data._cached("gpr/tpu_daily", build).set_index("DATE")["TPUD_index"]
+
+
+def cpi_rising():
+    """CPI YoY above its level 3 months earlier, as known (month m printed ~mid m+1, so usable from m+2)."""
+    c = data.fred("CPIAUCSL").resample("MS").last()
+    yoy = c.pct_change(12)
+    up = (yoy > yoy.shift(3)).shift(2)
+    return up.dropna().astype(bool)
 
 
 def gpr_country():
@@ -46,9 +78,9 @@ def prices():
     return px.dropna(how="all")
 
 
-def spikes(s, win=250, z=2.5, gap=30):
-    """Days with log z > z vs the trailing win days, first in gap calendar days."""
-    l = np.log(s.clip(lower=1))
+def spikes(s, win=250, z=2.5, gap=30, log=True):
+    """Days with (log) z > z vs the trailing win days, first in gap calendar days."""
+    l = np.log(s.clip(lower=1)) if log else s
     zz = (l - l.rolling(win).mean().shift()) / l.rolling(win).std().shift()
     out, last = [], None
     for d in zz.index[zz > z]:
@@ -134,4 +166,24 @@ if __name__ == "__main__":
     print("\n## labelled events:", "; ".join(f"{d:%Y-%m-%d} {g.event[d].strip()}" for d in lab))
     print(table(px, lab, eras=()).to_string())
     print("\n## GPR level: 30-day mean in its trailing 5-year top decile, forward %\n", level(px, g).to_string())
+    t = tpu_daily()
+    d = spikes(t.dropna(), z=2)
+    print(f"\n## Tariff (TPU) spikes {t.index[0].date()}..{t.index[-1].date()} (n {len(d)}):", " ".join(f"{x:%Y-%m-%d}" for x in d))
+    print(table(px, d, eras=(("2015-2019", "2015", "2019"), ("2020+", "2020", "2100"))).to_string())
+    import yfinance as yf
+    tb = data._cached("gpr/tip_ief", lambda: yf.download(["TIP", "IEF"], start="2003-12-01", auto_adjust=True, progress=False)["Close"])
+    be, up = np.log(tb.TIP / tb.IEF).dropna(), cpi_rising()
+    d = spikes(be.diff(20).dropna(), z=2, log=False)
+    rising = up.reindex(d.to_period("M").to_timestamp()).fillna(False).values
+    print(f"\n## Inflation fear: TIP/IEF 20d jump spikes (n {len(d)}), CPI rising at the time: "
+          + " ".join(f"{x:%Y-%m-%d}{'*' if r else ''}" for x, r in zip(d, rising)))
+    for lab, dd in (("CPI rising", d[rising]), ("CPI not rising", d[~rising])):
+        print(f"### {lab}\n", table(px, dd, eras=()).to_string())
+    m = up.reindex(px.index, method="ffill").fillna(False).astype(bool)
+    print("\n## CPI-rising regime (all days 1985+), forward % S&P / Nasdaq by h")
+    for h in (5, 20, 60):
+        f = (px.shift(-h) / px - 1) * 100
+        print(h, {a: f"rising {f.loc[m, a].mean():+.2f} vs {f.loc[~m, a].mean():+.2f}" for a in ("S&P 500", "Nasdaq")})
+    for lab, ev in (("QE start / expansion", QE), ("taper / QT", QT)):
+        print(f"\n## {lab}: {', '.join(f'{k} {v}' for k, v in ev.items())}\n", table(px, pd.DatetimeIndex(list(ev)) - pd.Timedelta(days=1), eras=()).to_string())
     print("\n## Country spike months: next month excess %\n", countries(px, gpr_country()).to_string())
