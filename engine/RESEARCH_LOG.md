@@ -9215,6 +9215,21 @@ The batch-15 +35% (n 20) came only from cycles with shares held and short strike
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
 
 
+## 2026-12-18 Wheel: no T-bill, margin for extra puts (`wheel_margin_no_tbill.py`)
+User: skip T-bills, always use margin to sell extra puts. Live final wheel, puts sized on lev x cash; borrowed cash pays T-bill + 1%.
+"no bill" = idle cash earns 0 (cash_free = all). Data pinned to the 2026-12-16 caches (ThetaData login fails).
+
+| lev | T-bill CAGR / Sharpe / DD | no bill CAGR / Sharpe / DD |
+|---|---|---|
+| 1.00 | 31.26 / 1.83 / -9.56 | 29.31 / 1.72 / -11.87 |
+| 1.25 | 39.02 / 1.79 / -12.95 | 36.75 / 1.71 / -14.88 |
+| 1.50 | 46.91 / 1.77 / -16.05 | 44.66 / 1.70 / -18.15 |
+| 1.75 | 54.19 / 1.76 / -18.84 | 51.76 / 1.70 / -20.99 |
+| 2.00 | 62.32 / 1.75 / -21.81 | 59.85 / 1.69 / -23.96 |
+
+Dropping the T-bill costs ~2-2.5 CAGR and ~2 DD pts at every leverage: pure drag, no upside (IBKR pays interest on idle cash anyway).
+Leverage scales CAGR ~+7.8 per +0.25x, Sharpe slips 1.83 to 1.75; both halves same order (2.0x IS 68.09, OOS 56.84 / DD -21.81).
+2.0x = "extra put with the money": backtest DD -22% but 2020-03 start; -20% gap ~ -40% equity + margin call.
 ## 2026-12-17: late-week take with 5-min trigger-bar fills (FILL=5m wheel_stack_late.py)
 Question: does the late-week take (L) fail only because the daily test filled at the close? Re-run with fills at the 5-min bar
 that hit +0.5%: buy back at that bar's ask, sell the new 0.20-delta put at that bar's bid. Placebo days act at 10:30.
@@ -9660,3 +9675,34 @@ CAGR / Sharpe / DD [all | IS <=2023 | OOS 2024+]. Hold to expiry: 11.5 / 1.22 / 
   day-2 down 1.28 / 1.02; weaker than the % band.
 Lead: a day-1 -1% stop lifts Sharpe 1.22 -> 1.53 at -1 CAGR, both halves, beats placebo. Best-of-168 search; 5-min fills
 and the 0.20 put after the stop not checked intraday.
+
+### 2026-12-18 follow-up: borrow only the gap for one extra put (floor + 1 contracts)
+User: not a fixed 1.25x, just the margin needed to sell one more put than cash covers. `choose` hook: default pick, n = cash // (K x 100) + 1.
+
+| sizing | T-bill | no bill |
+|---|---|---|
+| floor (live) | 31.26 / 1.83 / -9.56 | 29.31 / 1.72 / -11.87 |
+| floor + 1 | 33.59 / 1.81 / -10.56 | 31.33 / 1.72 / -12.42 |
+
+IS 35.92 / OOS 31.45 (T-bill). Plain lev frontier at DD -10.56 gives ~33.55: floor+1 = same as plain leverage (~1.07x), no extra edge.
+Pick it only as a leverage dial; T-bill still worth ~2 CAGR.
+
+### 2026-12-18 QQQ wheel page: tab f13 "Wheel + extra put (margin)"
+`PAGE=1` writes `qqq_wheel_extra_put_chart.json`; 33.59 / 1.81 / -10.56 vs wheel 31.26 / 1.83 / -9.56, all wheel trades listed.
+## 2026-12-18: S0 and L struck from the QQQ wheel page (user decision)
+Rule (user): no technique that can get a margin call on a -10% QQQ gap. Struck: S0 (naked 0.20 put in share weeks; naked put
+x2 margin call at -10%, maintenance 1.15-1.19, -20% gap costs 60% of equity) and L (late take as modelled = two short puts,
+2.90x short-put notional, -20% gap -52.9% to -77%). Removed tabs: Best combo Sharpe (A+D+L+H), Best combo CAGR (S0+D+L),
+Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_combo_full.py` PAGE picks now skip any stack
+with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
+Update (same day, user): tabs restored but marked red with a LIQUIDATION RISK banner at the top of each (Best combo Sharpe /
+CAGR / middle, Wheel + naked put), quoting each tab's gap stress. Generator exclusion reverted; the rule stays: not for live.
+
+## 2026-12-18: best combos redone without liquidation risk (SAFE=1 PAGE=1 wheel_combo_full.py)
+S0 and L stacks excluded; added D+H, S5+H, S5+D+H. Data through 2026-12-16 (cache, today pinned 2026-12-17; red tabs ended 12-15:
+S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS/OOS), 3 green tabs on qqq_wheel.html:
+- Sharpe: A+D+H 34.49 / 2.02 / -7.94 | +8.22 / +9.14 / +6.92
+- CAGR:   S5+D 36.17 / 1.93 / -12.60 | -1.75 / +6.56 / -2.64 (loses to plain leverage OOS; gap -10% 19.0%, -20% 36.0%)
+- middle: A+D 36.03 / 1.96 / -8.77 | +7.38 / +8.17 / +6.04 (gap -10% 25.6%, -20% 36.6%)
+Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
+A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.

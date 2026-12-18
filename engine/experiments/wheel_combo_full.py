@@ -39,7 +39,8 @@ print(f"late takes {len(lr)}, mean ${lr.tot.mean():+.3f}/sh, total ${(lr.tot * s
 rows = {'live wheel': 0, 'A': pA, 'S5': pS['S5'], 'S0': pS['S0'], 'D': pD, 'L': pL, 'H': pH,
         'A+D': pA + pD, 'A+D+L': pA + pD + pL, 'A+D+L+H': pA + pD + pL + pH, 'A+D+H': pA + pD + pH, 'A+H': pA + pH,
         'S5+D': pS['S5'] + pD, 'S5+D+L': pS['S5'] + pD + pL, 'S5+D+L+H': pS['S5'] + pD + pL + pH,
-        'S0+D+L': pS['S0'] + pD + pL, 'S0+D+L+H': pS['S0'] + pD + pL + pH}
+        'S0+D+L': pS['S0'] + pD + pL, 'S0+D+L+H': pS['S0'] + pD + pL + pH,
+        'D+H': pD + pH, 'S5+H': pS['S5'] + pH, 'S5+D+H': pS['S5'] + pD + pH}
 print("cagr/sharpe/dd [all | IS <=2023 | OOS 2024+] | edge vs leverage at same DD (all, IS, OOS)")
 for name, p in rows.items():
     g = e + p
@@ -93,10 +94,12 @@ if os.environ.get('PAGE'):   # chart JSONs for the QQQ wheel page's three "best 
             'L': "<b>L</b> Wed-Fri, if QQQ is up 0.5% intraday and was above its 200-day SMA at the prior close, buy back the wheel put and sell a new 0.20-delta 7d put (first time per put)",
             'H': "<b>H</b> first session of each month, buy a ~30d QQQ put 3% OTM, x0.5 of equity notional, held to expiry"}
     full = {k: e + v for k, v in rows.items()}
-    S_ = {k: stats(v) for k, v in full.items()}
+    SAFE = bool(os.environ.get('SAFE'))   # SAFE=1: skip S0 (naked put on held shares) and L (two short puts): margin call / -77% on a gap
+    S_ = {k: stats(v) for k, v in full.items() if not (SAFE and {'S0', 'L'} & set(k.split('+')))}
     pick = {'sharpe': max(S_, key=lambda k: (round(S_[k]['sharpe'], 2), S_[k]['max_dd'])), 'cagr': max(S_, key=lambda k: S_[k]['cagr'])}   # Sharpe tie at 2 decimals: shallower DD
     pick['middle'] = max((k for k in S_ if S_[k]['max_dd'] >= S_['live wheel']['max_dd'] and k not in pick.values()), key=lambda k: S_[k]['cagr'])
-    pick['spread_crash'] = 'A+H'   # user pick: live wheel + held-shares bull put spread + crash put
+    if not SAFE:
+        pick['spread_crash'] = 'A+H'   # user pick: live wheel + held-shares bull put spread + crash put
     why = {'spread_crash': 'the user picked it: live wheel + held-shares bull put spread + crash put', 'sharpe': 'highest Sharpe of all stacks', 'cagr': 'highest CAGR of all stacks',
            'middle': "highest CAGR among stacks whose max DD is no worse than the live wheel's (other two picks excluded)"}
     f2 = lambda v: f"{stats(v)['cagr'] * 100:.2f} / {stats(v)['sharpe']:.2f} / {stats(v)['max_dd'] * 100:.2f}"
@@ -129,11 +132,12 @@ if os.environ.get('PAGE'):   # chart JSONs for the QQQ wheel page's three "best 
         if 'L' in parts:
             tr += [[str(r.d.date()), 'sold P', float(r.nk), None, str((r.x + pd.Timedelta(days=7)).date()), float(b[r.d]),
                     f"L: late take ${r.tk:+.2f}/sh on the {r.k:g} put, re-sold {r.nk:g}, total ${r.tot:+.2f}/sh"] for r in lr.itertuples()]
-        g10, g20 = (gap(gaps[nm], x, 'D' in parts) for x in (0.10, 0.20)) if nm in gaps else ((0, None), (0, None))
+        gl = gaps.get(nm, ['wheel'] + [z for z in parts if z in books])
+        g10, g20 = (gap(gl, x, 'D' in parts) for x in (0.10, 0.20))
         w10, w20 = gap(['wheel'], 0.10), gap(['wheel'], 0.20)
         yr = ''.join(f"<tr><td>{y}</td>" + ''.join(f"<td>{(v[str(y)].iloc[-1] / v[str(y)].iloc[0] - 1) * 100:+.1f}%</td>" for v in eq.values()) + "</tr>"
                      for y in sorted(set(sess.year)))
-        desc = f"""<p><b>Pick.</b> {nm}: {why[tag]} (Sharpe first / CAGR first / middle ground tabs use the same stack list). No wheel rule changes.</p>
+        desc = f"""<p><b>Pick.</b> {nm}: {why[tag]}{' among stacks with no liquidation risk (S0 and L excluded)' if SAFE else ''} (Sharpe first / CAGR first / middle ground tabs use the same stack list). No wheel rule changes.</p>
 <p><b>Rules.</b> Live wheel (7d 0.20-delta puts, +roll, earnings skip, 0.50-delta calls on down+intra days), plus: {'; '.join(RULE[c] for c in parts)}.</p>
 <p><b>Result (CAGR / Sharpe / max DD, 2020-03 to now).</b> Live wheel {f2(full['live wheel'])}. {nm} {f2(b)}.
 Edge vs the plain wheel at the leverage giving the same DD: {edge(b, 'all'):+.2f} (IS {edge(b[IS], 'is'):+.2f}, OOS {edge(b[OOS], 'oos'):+.2f}).</p>
@@ -144,9 +148,9 @@ Edge vs the plain wheel at the leverage giving the same DD: {edge(b, 'all'):+.2f
 <p><b>By year.</b></p><table><tr><th>year</th>{''.join(f'<th>{k}</th>' for k in eq)}</tr>{yr}</table>
 <p>Source: <code>engine/experiments/wheel_combo_full.py</code> (PAGE=1), RESEARCH_LOG 2026-12-16 full combo. Status: candidate, not in live.</p>"""
         tr.sort(key=lambda r: r[0])
-        json.dump(dict(desc=desc, title=f'QQQ wheel best combo, {tag}: {nm}, 2020-03 to now', note=f"{len(tr)} trades: wheel + every overlay entry. Marker = strike.",
+        json.dump(dict(desc=desc, title=f'QQQ wheel best combo{" (no liquidation risk)" if SAFE else ""}, {tag}: {nm}, 2020-03 to now', note=f"{len(tr)} trades: wheel + every overlay entry. Marker = strike.",
                        stats={k: st(v) for k, v in eq.items()}, dates=[str(d.date()) for d in sess],
                        equity={k: list(v.reindex(sess).values) for k, v in eq.items()},
                        names={'QQQ': dict(px=list(W.S.reindex(sess).values), trades=tr, shade=[0] * len(sess), panels=[])}),
-                  open(f'engine/reports/qqq_wheel_combo_{tag}_chart.json', 'w'), default=float)
+                  open(f'engine/reports/qqq_wheel_combo_{tag}{"_safe" if SAFE else ""}_chart.json', 'w'), default=float)
         print(f"page {tag}: {nm}", flush=True)
