@@ -9811,17 +9811,36 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
 
-## Flyagonal (Steve Guns, Theta Profits y_7vCLAcc9c), 2026-12-18: no edge
+## 2026-12-18: market diary + regime attribution (`engine/diary.py`, `engine/reports/diary/`)
+Descriptive, not a signal. Per Friday week 2020+:
+- Market level: QQQ/SPY/IWM, bonds/dollar/oil/gold, VIX and credit changes, FOMC/CPI/payrolls, Big-21 reporters.
+- Index drivers: N-PORT weight x return, in QQQ points.
+- Sector leaders and laggards vs SPY.
+- Biggest QQQ day, with Polygon headlines from the prior close to that day's close.
+- Stock level: top 1000 by dollar volume, >= $5. Weekly cross-section OLS on traits known at the prior close (beta, IEF beta, momentum, vol, size, last week's return), plus % of stocks up, % above the 10-week average, top/bottom 5 names.
+- Monthly and quarterly roll-ups. `run.report()` now appends each variant's P&L joined to the diary.
 
-Call broken-wing butterfly above spot (1.0016 / 2x 1.0094 / 1.0189, 8-10 DTE) + put diagonal (short 0.97 front, long
-0.97-DIAG at ~2x DTE). Take +10% of capital, out at 4 DTE, rolls not modelled. SPY/QQQ/IWM EOD chains 2020-2026 (no SPXW
-EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade return on capital, Sharpe x sqrt(52):
-- bid/ask: SPY -4.3%/trade Sharpe -2.28, QQQ -10.8% -3.54, IWM -9.3% -3.98.
-- mid: SPY -2.0% win 55% Sharpe -1.21 (IS -1.09 / OOS -1.43), QQQ -5.6% -2.32, IWM -3.7% -1.81.
-- calendar (DIAG=0, mid): SPY -1.23, QQQ -2.63, IWM -2.02. No take (mid): SPY -1.32, same picture.
-- Both legs lose (SPY mid: BWB -1.6% of capital, diagonal -0.5%). Take hits only 7-14% of trades.
-- His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
-Refuted; discretionary rolls are the only untested part.
+Trait slope (% per 1 sd) by SPY week:
+
+| trait | SPY down >2% (n 60) | within 2% (n 241) | up >2% (n 62) |
+|---|---|---|---|
+| high beta | -1.00 (t -5.6) | +0.04 | +1.61 (t +8.5) |
+| high vol | -1.07 (t -4.1) | -0.52 (t -4.2) | +0.47 (t +2.1) |
+| bond-like | +0.34 (t +2.3) | -0.07 | -0.28 (t -2.3) |
+| last week's winners | +0.20 | -0.04 | -0.79 (t -3.7) |
+| momentum, size | about 0 | about 0 | about 0 |
+
+High vol bleeds even in flat weeks. Rallies are led by last week's losers.
+
+Mood flip speed: the high-beta slope changes sign 22-31 times a year, with a median run of 2-3 weeks. Autocorrelation runs from -0.43 (2020) to +0.15 (2025), so stock-level mood does not persist week to week.
+
+Live wheel weekly P&L by regime:
+- By VIX: VIX 30+ gives +0.39%/wk with a 54% hit rate (QQQ -1.71); VIX <15 gives +0.69% with 84%.
+- By rates: yields up +0.31% vs yields down +0.88%.
+- By Fed: hiking gives +0.38% with an 83% hit rate.
+- By breadth: narrow (mega caps lead) +0.64% vs broad +0.36%.
+- Worst weeks: 2025-04-04 (tariffs, VIX 45) -6.8%; 2020-03-20 -4.9%; 2022-06-17 FOMC -4.6%; 2026-06-26 (NVDA/semis, rotation into XLV) -4.5%.
+
 Shift test (all IVR<=10 days, signal pattern rotated by random offsets to keep clustering, 2000 draws): 21d excess
 +0.07% (band -1.20..+0.92, p 0.43); 63d excess -0.57% (band -2.93..+2.10, p 0.66). The +0.5% 63d gap was the
 non-overlapping sample's pick of days; using every signal day the sign flips. Noise, closed.
@@ -9877,6 +9896,13 @@ QQQ 2017+ with top-500 breadth proxies: breadth thrust n 11 held 63.6 lag 9 miss
 11 bottoms >= 15% since 1990: first signal 1-54 sessions after the low at +3..+19% from it; 0-4 false signals per detector in the 120 sessions before each low.
 Verdict: no detector beats simply buying any day >= 10% off the high (only VIX reversal t 2.16 full-sample, carried by 1989-2008, negative 2009-19). Earlier lore table (short lags, few false signals) not supported.
 
+## 2026-12-18 ADR trader rules (`adr_rules.py`)
+Pasted guide: ADR targets, 80-100% "exhausted" breakouts, ADR% > 3-4% filter, stops at 0.25-0.5x ADR + risk sizing. Top-200 dollar-volume stocks each January, Polygon 15-min 2017-2026: 1,987 stock-years, 464,469 stock-days, 2.27M breakouts, 271,888 first breakouts. t clustered by day.
+1 projection: range >= 0.5/0.75/1.0/1.25/1.5 ADR on 94.7/69.3/40.9/22.5/12.2% of days, median range/ADR 0.91, same each era; high reaches 10:00 low + 1 ADR on 21.8% of days (guide's "realistic upper boundary" = 1 day in 5).
+2 exhaustion (breakout held to close, t by range used <0.5 / 0.5-0.8 / 0.8-1.0 / 1.0-1.3 / >1.3): longs -2.95/-6.34/-8.70/-9.26/-9.58, shorts -2.16/-6.05/-7.72/-9.83/-11.08. Stretched breakouts do worse, but all buckets lose and later slots confound (mean slot 6 vs 13); further extension after the breakout 0.22-0.32 ADR, not smaller when stretched. Fading stretched: pooled <= 3.4 bps, below costs.
+3 ADR% filter, first new-high breakout to close, book Sharpe <2/2-3/3-4/4-6/>6%: -1.55/-1.79/-1.51/-0.75/-0.66; high ADR% loses less, never positive, every era.
+4 stops k x ADR 0.1/0.25/0.5/1.0/none: stopped 79/52/24/5/0%, book Sharpe -1.32/-1.57/-1.42/-1.45/-1.41; 1/ADR% weights -1.02/-1.29/-1.21/-1.28/-1.24 (vol sizing helps ~+0.2 everywhere). Tight stops not worse.
+Verdict: rules are descriptive at best; the breakout entry they tune loses before costs in every era. Only robust bits: range rarely exceeds 1 ADR (59% of days it doesn't) and inverse-ADR sizing smooths a book.
 
 ## 2026-12-18: Pine "DD Downside - Relative Leadership" on Mag 7, green on daily AND weekly (backend/mag7_dd_relative.py)
 Score 0.7*DD(stock/QQQ) + 0.3*DD(QQQ/SPY), user defaults (5/14/30/0.05). Long a name while green, else cash 0%; MOC close->close,
@@ -9965,3 +9991,14 @@ on each short = short fill + whole condor credit, $0.65/leg, book sized so all d
 - Stop filled exactly at stop price (no slippage): +0.58 pts/trade t 22.6, CAGR 190% Sharpe 7.19 DD -6.4%.
 - The whole edge is stop slippage: about 0.6 pts per condor. Real stop-market fills on SPXW 0DTE land between the two;
   5-min marks overstate the gap, exact fills are impossible. Not tradable on this evidence; needs 1-min or tick quotes.
+## Flyagonal (Steve Guns, Theta Profits y_7vCLAcc9c), 2026-12-18: no edge
+
+Call broken-wing butterfly above spot (1.0016 / 2x 1.0094 / 1.0189, 8-10 DTE) + put diagonal (short 0.97 front, long
+0.97-DIAG at ~2x DTE). Take +10% of capital, out at 4 DTE, rolls not modelled. SPY/QQQ/IWM EOD chains 2020-2026 (no SPXW
+EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade return on capital, Sharpe x sqrt(52):
+- bid/ask: SPY -4.3%/trade Sharpe -2.28, QQQ -10.8% -3.54, IWM -9.3% -3.98.
+- mid: SPY -2.0% win 55% Sharpe -1.21 (IS -1.09 / OOS -1.43), QQQ -5.6% -2.32, IWM -3.7% -1.81.
+- calendar (DIAG=0, mid): SPY -1.23, QQQ -2.63, IWM -2.02. No take (mid): SPY -1.32, same picture.
+- Both legs lose (SPY mid: BWB -1.6% of capital, diagonal -0.5%). Take hits only 7-14% of trades.
+- His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
+Refuted; discretionary rolls are the only untested part.
