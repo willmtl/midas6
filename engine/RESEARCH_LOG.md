@@ -10016,3 +10016,8 @@ yfinance ^GSPC/^IXIC 1985+, CL=F/GC=F 2000+. Descriptive: GPR counts war article
 - Diary: weekly GPR z + labelled event in each week's context line, "geopolitics" regime in attribute(). Live wheel 2020+:
   normal weeks +0.46%/wk (n 289), war-news high +1.05 (n 40), spike +0.76 (n 25): wheel earns more in war-news weeks (VRP).
 Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news too thin for other themes (tariffs, AI, banks).
+- Swing horizon (5-60d) follow-up 2026-12-18: all spikes S&P/Nasdaq 5/20/60d |t| < 1. Threat spikes S&P 60d -4.29 (t -2.2, n 25)
+  but driven by 1987-09, 1990-08, 2001, 2008-12; 2009+ n 8 t -1.0 and 2026-03 +11.0. Acts spikes: gold 20d -2.16 (t -2.0).
+  Labelled events 20d S&P +1.25, Nasdaq +3.08 (t < 1.5). High-GPR oil 20d by era: 2000-08 t -1.5, 2009-19 -2.1, 2020+ -1.5;
+  as a daily short-oil trade (signal lagged 1 day): CL=F Sharpe 0.44 / 0.05 / 0.00, USO 2009+ -0.96 / -0.22. Refuted:
+  the non-overlapping t -3.0 was sampling luck. No swing trade from war news.
