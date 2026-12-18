@@ -9767,3 +9767,18 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+
+## 2026-12-18: calendar windows + prior 1d/5d/20d down vs up (calendar_windows.py)
+^GSPC 1950+, ^IXIC 1971+, ^RUT 1987+ (price only). Excess = window return minus all-days forward return of the same
+horizon (and same prior-move bucket when split). Eras 1950-92 | 1993-08 | 2009+ (SPX excess).
+- Santa (last 5 Dec + 2 Jan): +1.25%, win 76%, excess +1.00 t 3.8; eras +1.40 / +0.96 / +0.01. Dead since 2009 (NDQ -0.35, RUT -0.18).
+  Prior 5d down +1.78% vs up +0.90%; 1993+ down t 1.6 (n13), up t 0.1.
+- Turn of month: excess +0.30 t 4.7; eras +0.44 / +0.19 / +0.06. Book 19% exposure Sharpe 0.79 vs B&H 0.58 (whole history, 2009+ gone). Prior move irrelevant.
+- Halloween Nov-Apr: excess +2.41 t 2.1; eras +3.11 / +2.05 / +1.04; NDQ 2009+ -0.07. Prior 1d down +10.7% vs up +3.8% (n small).
+- July 1: +0.28% win 73% excess t 3.1, all eras +0.16/+0.35/+0.36; one day/yr, worth +0.3%/yr. Prior move irrelevant.
+- January small caps RUT-SPX first 15 sessions: excess +0.45 t 0.9; 1993-08 -0.10. No effect since 1993; slightly better after a down December week (t 1.2).
+- Extra: pre-holiday t 5.1 but 2009+ +0.06; Thanksgiving Wed+Fri +0.62% win 84%, 2009+ -0.06; quarter day 1 t 1.9 SPX only;
+  last day of year, OPEX week, Dec witching week nothing; week after Mar/Jun/Sep/Dec witching -0.26 t -2.2, after a 20d up
+  move -0.25% t -3.5 (1993+ t -3.1), short-side lead only; pre-election year +17% vs +9% n19; January barometer up +12.2% vs down +3.3% t 2.2, 2009+ t 0.6.
+Verdict: the quoted odds are true on 1950+ data, but most of the edge is pre-1993 and gone after 2009 (Santa, TOM,
+Thanksgiving, pre-holiday). Down-before vs up-before splits change no conclusion except post-witching week after a 20d rally.
