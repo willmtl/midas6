@@ -9851,3 +9851,26 @@ CAGR / Sharpe / MaxDD (all | 2021+):
 - daily+wk-done 15.4 / 1.08 / -23.2 | 14.1 / 1.10  (42% long)
 Verdict: no edge. Full period loses CAGR and Sharpe to B&H; filter just halves exposure (0.5x B&H at 42-48% time
 would be ~17-19% CAGR, DD ~-25%). 2021+ Sharpe edge +0.13..+0.25 comes from 2022 cash; NVDA only name near B&H.
+
+
+## 2026-12-18: calendar windows + prior 1d/5d/20d down vs up (calendar_windows.py)
+^GSPC 1950+, ^IXIC 1971+, ^RUT 1987+ (price only). Excess = window return minus all-days forward return of the same
+horizon (and same prior-move bucket when split). Eras 1950-92 | 1993-08 | 2009+ (SPX excess).
+- Santa (last 5 Dec + 2 Jan): +1.25%, win 76%, excess +1.00 t 3.8; eras +1.40 / +0.96 / +0.01. Dead since 2009 (NDQ -0.35, RUT -0.18).
+  Prior 5d down +1.78% vs up +0.90%; 1993+ down t 1.6 (n13), up t 0.1.
+- Turn of month: excess +0.30 t 4.7; eras +0.44 / +0.19 / +0.06. Book 19% exposure Sharpe 0.79 vs B&H 0.58 (whole history, 2009+ gone). Prior move irrelevant.
+- Halloween Nov-Apr: excess +2.41 t 2.1; eras +3.11 / +2.05 / +1.04; NDQ 2009+ -0.07. Prior 1d down +10.7% vs up +3.8% (n small).
+- July 1: +0.28% win 73% excess t 3.1, all eras +0.16/+0.35/+0.36; one day/yr, worth +0.3%/yr. Prior move irrelevant.
+- January small caps RUT-SPX first 15 sessions: excess +0.45 t 0.9; 1993-08 -0.10. No effect since 1993; slightly better after a down December week (t 1.2).
+- Extra: pre-holiday t 5.1 but 2009+ +0.06; Thanksgiving Wed+Fri +0.62% win 84%, 2009+ -0.06; quarter day 1 t 1.9 SPX only;
+  last day of year, OPEX week, Dec witching week nothing; week after Mar/Jun/Sep/Dec witching -0.26 t -2.2, after a 20d up
+  move -0.25% t -3.5 (1993+ t -3.1), short-side lead only; pre-election year +17% vs +9% n19; January barometer up +12.2% vs down +3.3% t 2.2, 2009+ t 0.6.
+Verdict: the quoted odds are true on 1950+ data, but most of the edge is pre-1993 and gone after 2009 (Santa, TOM,
+Thanksgiving, pre-holiday). Down-before vs up-before splits change no conclusion except post-witching week after a 20d rally.
+
+## 2026-12-18: calendar windows 2021+ (LATE=2021 calendar_windows.py), SPX excess vs same-horizon base
+Santa -0.19 t -0.4 (n5; NDQ -1.20 t -2.8); TOM +0.03 t 0.2 (n71); Halloween -2.16 t -0.4 (NDQ -4.01); July 1 +0.22 t 1.2 (n6);
+Jan small caps RUT-SPX +0.76 t 0.4; pre-holiday +0.14 t 1.6 (RUT +0.23 t 2.1); Thanksgiving +0.19 t 0.4; quarter day 1 +0.27 t 1.8;
+OPEX week -0.43 t -1.5; post-witching week +0.25 t 0.5, after 20d up +0.35 (n15): the 1993+ short lead reverses, dead.
+January barometer 2021+ n5, t 0.9. Prior 1d/5d/20d splits since 2021 have n 1-4 for yearly windows: untestable.
+Verdict: no calendar window has an edge since 2021; pre-holiday and quarter day 1 positive but t < 2.
