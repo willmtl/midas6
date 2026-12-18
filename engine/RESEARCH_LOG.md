@@ -9775,3 +9775,5 @@ After exactly N straight closes > +1%, next day > +1% / next day up / mean next 
 - NDX 1985+: N=2 25.1% / 55.9% (363); N=3 22.2% / 48.9% (90); N=4 20.0% / 35.0% / -0.83% (20).
 - 2010+: N=2 22.9% / 60.0% / +0.27% (105); N=3 13.0% / 43.5% (23).
 No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too rare (n 13-20) to trade.
+- 2021+ (QQQ, base ~22%): N=1 19.2% / 55.8% / +0.03% (n 265); N=2 25.5% / 56.9% / +0.22% (51); N=3 16.7% / 50.0% / -0.20% (12);
+  N=4 n 2. Same picture: no momentum, small n.

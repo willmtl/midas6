@@ -10,7 +10,7 @@ for t in ["QQQ","^NDX"]:
     for u in up: k=k+1 if u else 0; s.append(k)
     s=pd.Series(s,index=r.index)
     print(f"\n{t} {r.index[0].date()}..{r.index[-1].date()} days {len(r)}, base P(>1%) {up.mean():.1%}")
-    for era,m in [("all",s.index>=s.index[0]),("2010+",s.index>="2010")]:
+    for era,m in [("all",s.index>=s.index[0]),("2010+",s.index>="2010"),("2021+",s.index>="2021")]:
         ss=s[m]; nxt=ss.shift(-1).dropna(); ss=ss.loc[nxt.index]
         rr=r.shift(-1).loc[ss.index]
         print(f" {era}: n  P(next >1%)  P(next up)  mean next")
