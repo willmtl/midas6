@@ -9659,3 +9659,14 @@ cash account.
 H4 rule: split the account in two. Half A: 7d put at 0.50 delta when QQQ > SMA200 and VXN < its 1y median ("calm
 rise"), else 0.20 ("choppy" or "slide"). Half B: the final wheel (0.20). While QQQ < SMA200 ("slide"), each half
 also sells a 7d 0.20/0.10-delta call spread, 2 per 100-share equivalent of its equity, held to expiry.
+
+### 2026-12-18 follow-up: borrow only the gap for one extra put (floor + 1 contracts)
+User: not a fixed 1.25x, just the margin needed to sell one more put than cash covers. `choose` hook: default pick, n = cash // (K x 100) + 1.
+
+| sizing | T-bill | no bill |
+|---|---|---|
+| floor (live) | 31.26 / 1.83 / -9.56 | 29.31 / 1.72 / -11.87 |
+| floor + 1 | 33.59 / 1.81 / -10.56 | 31.33 / 1.72 / -12.42 |
+
+IS 35.92 / OOS 31.45 (T-bill). Plain lev frontier at DD -10.56 gives ~33.55: floor+1 = same as plain leverage (~1.07x), no extra edge.
+Pick it only as a leverage dial; T-bill still worth ~2 CAGR.
