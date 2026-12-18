@@ -1,0 +1,15 @@
+Task: stack the late-week up-0.5% take + re-sell (QQQ > 200d) on A+D+L+H, daily marks, margin, close fills, overlap check.
+Overlap: L in A+D+L+H already IS this late-week take (wheel_combo_full.py); new = daily marks of all legs, close fills,
+L replacing the next wheel put instead of overlapping it, gap/notional check.
+takes: as modelled (5-min fills) 74, daily close fills 36 (replace) / 46 (overlap)
+
+variant                                all CAGR/Shp/DD        H1 <=2023              H2 2024+               edge all/H1/H2       worst mo  gap-20% notional
+wheel alone                             31.26/1.83/ -9.56      33.20/1.91/ -9.11      29.55/1.76/ -9.56      -0.02  +0.00  -0.04   -5.0% 2020-09   26.5%  1.03x
+A+D+L+H as modelled (D, L booked)       35.83/2.17/ -7.47      38.81/2.24/ -6.09      33.07/2.13/ -7.47     +11.12 +18.11  +8.37   -6.4% 2024-04   52.9%  2.90x
+A+D+H daily (no late take)              34.49/2.02/ -8.01      36.46/2.09/ -7.81      33.14/1.99/ -8.01      +8.03  +9.12  +6.81   -6.8% 2024-04   35.6%  1.03x
+A+D+H + L overlap daily                 35.17/2.08/ -7.77      37.64/2.15/ -7.35      33.17/2.06/ -7.77      +9.39 +12.25  +7.57   -6.6% 2024-04   52.9%  2.90x
+A+D+H + L replace daily                 34.57/2.02/ -7.95      36.69/2.09/ -7.50      33.02/1.99/ -7.95      +8.27 +10.54  +6.87   -6.7% 2024-04   41.1%  1.98x
+L replace: subsample wins vs stack (drop 10% takes, 12 seeds) Sharpe 3/12 edge 12/12 | placebo 200 random late-week days: Sharpe mean 2.01 p 0.440, edge mean +6.77 p 0.350
+L overlap: subsample wins vs stack (drop 10% takes, 12 seeds) Sharpe 12/12 edge 12/12 | placebo 200 random late-week days: Sharpe mean 2.07 p 0.300, edge mean +8.88 p 0.385
+edge = CAGR pts vs the plain wheel at the constant leverage with the same max DD. notional = peak short-put strike notional / equity.
+shortcut: L/cancelled puts cash-settled at intrinsic; only the first wheel put after a take cancelled; no margin interest.
