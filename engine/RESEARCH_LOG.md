@@ -9774,3 +9774,21 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
 Shift test (all IVR<=10 days, signal pattern rotated by random offsets to keep clustering, 2000 draws): 21d excess
 +0.07% (band -1.20..+0.92, p 0.43); 63d excess -0.57% (band -2.93..+2.10, p 0.66). The +0.5% 63d gap was the
 non-overlapping sample's pick of days; using every signal day the sign flips. Noise, closed.
+
+
+### 2026-12-18 Big option expiries move the market? (`oi_expiry.py`)
+Question: when a lot of options are set to expire, does price move more, or in one direction, in the expiry week or the
+week after? 37 tickers with cached OCC open interest (SPY/QQQ/IWM, 9 sector/commodity ETFs, 25 large stocks),
+2020-2026, 13,036 weekly expiries. OI read at the prior week's last close: share = OI expiring this week / all OI;
+near = same within +/-3% of spot; pcr = put/call of the expiring OI. Signal = percentile vs the ticker's prior 52
+expiries, high >= 0.8 vs low <= 0.2. Moves: expiry week and the 5 sessions after; |move| in 20d-RV sigmas and signed %.
+- Raw: high-share weeks fall into expiry and bounce after. Index pre -0.65% (t -2.3), post +0.60% (t 2.3); stocks pre
+  -0.81% (t -6.2), post +0.59% (t 4.6), both halves. |move| changes +/-0.08 sigma only (no "big move" effect).
+- That is the monthly calendar: by date, monthly OPEX weeks vs others pre -0.80% (t -2.4), post +0.56% (t 1.9).
+  Ranked within monthly / within non-monthly weeks and net of the date's cross-sectional mean, high - low is |t| <= 1.4
+  with signs flipping IS/OOS (index monthly pre IS -1.54, OOS +1.86; stocks monthly IS -1.26 t -2.9, OOS +1.61 t +3.1).
+  Date-clustered, calendar-controlled share: pre -0.65 t -1.5, post +0.31 t 0.7.
+- Unusually large monthly expiries on single stocks: |move| +0.15 sigma in both windows, but expiry week IS only and
+  week after OOS only. Put-heavy expiring OI (pcr): no direction, index expiry-week |move| +0.12 sigma t 2.0, OOS t 0.9.
+- Verdict: refuted. Expiry size adds nothing beyond the known OPEX-week calendar (2026-12-14: SPY OPEX week -0.24 t -1.0
+  2017-26, 2017-19 opposite sign). No standalone trade.
