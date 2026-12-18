@@ -9336,3 +9336,31 @@ Every adjustment loses vs no adjustment; OOS 2024+ all negative. Stops cap the w
 moves that would have come back (win rate 40-48%). touch/both re-trigger while price sits past a strike (5-12 rolls per
 trade): each roll pays the spread twice. Missing buy-back quotes priced at max(intrinsic, last ask): 92-202 per run.
 Verdict: no management style rescues the QQQ short strangle; the call leg against QQQ's up-drift is the problem.
+
+## 2026-12-18 Standalone QQQ 0.20d put: take 50% / breakeven stop / intraday, refuted
+
+`engine/experiments/qqq_put_take50.py`. Cash-secured 0.20d QQQ put, one at a time, re-sell a new 0.20d put at the close
+after any exit. Take = buy back at ask <= 50% of credit. Stop = QQQ <= strike - credit (breakeven), buy back at the ask.
+5m = trigger on cached 5-min NBBO / QQQ 5-min lows, re-sell at the close; 5-min chains cover only ~30% of held days
+(rest checked EOD). 2020-01..2026-12, [all | IS <=2023 | OOS 2024+] CAGR / Sharpe / DD.
+
+| DTE | mode | all | IS | OOS |
+|---|---|---|---|---|
+| - | QQQ buy & hold | 17.6 / 0.77 / -35.6 | 17.4 / 0.73 | 18.6 / 0.88 |
+| 7 | hold to expiry | 11.5 / 1.22 / -17.2 | 12.1 / 1.15 | 11.1 / 1.41 |
+| 7 | take 50% EOD | 10.0 / 0.84 / -21.7 | 8.4 / 0.69 | 12.6 / 1.08 |
+| 7 | stop EOD | 8.5 / 1.27 / -11.2 | 11.1 / 1.58 | 5.4 / 0.86 |
+| 7 | take + stop EOD | 7.0 / 0.84 / -21.0 | 7.6 / 0.84 | 6.4 / 0.86 |
+| 7 | take 50% 5m | 9.7 / 0.82 / -21.9 | 7.9 / 0.65 | 12.4 / 1.09 |
+| 7 | stop 5m | 7.9 / 1.18 / -12.0 | 9.9 / 1.42 | 5.5 / 0.87 |
+| 14 | hold to expiry | 11.4 / 1.19 / -14.9 | 10.1 / 1.05 | 13.3 / 1.38 |
+| 14 | stop 5m | 7.1 / 1.07 / -13.7 | 7.1 / 0.98 | 7.2 / 1.29 |
+| 30 | hold to expiry | 9.6 / 1.05 / -11.1 | 9.6 / 0.97 | 9.6 / 1.18 |
+| 30 | take + stop EOD | 8.0 / 0.92 / -14.9 | 9.3 / 1.00 | 6.3 / 0.81 |
+| 45 | hold to expiry | 5.5 / 0.47 / -23.0 | 2.0 / 0.21 | 10.4 / 1.01 |
+| 45 | stop 5m | 5.8 / 0.79 / -17.6 | 4.8 / 0.60 | 7.2 / 1.16 |
+
+Hold to expiry wins CAGR at every DTE <= 30. Take 50% cuts Sharpe everywhere (re-sold put sits nearer the money after a
+rally, more turns = more spread). Breakeven stop cuts DD but locks in losses: the buyback at strike - credit still has
+time value, so each stop loses more than the credit; 7 DTE stop Sharpe 1.27 vs 1.22 is IS-only (OOS 0.86 vs 1.41).
+Only 45 DTE stop improves (Sharpe 0.79 vs 0.47), but still far below 7 DTE hold. Intraday triggers = EOD or worse.
