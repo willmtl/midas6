@@ -10037,3 +10037,8 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   2018-03 -7.1% low 19 sessions after the spike, back 49 later (73d); 2019-05 -6.8%, 13 + 13 (36d); 2025-02 -18.6%, 45 + 54
   (106d); 2025-04 -13.7%, low 2 sessions after, back 23 later (33d); 2026-11 -11.8% so far, low 30 sessions after, not
   recovered. Typical: bottom 2-6 weeks after the headline spike, back to the old high 1-2.5 months after the bottom.
+- Themes rerun at the user's 3 horizons (3 / 10 / 40 sessions = short term / 1-2 weeks / 1-2 months), S&P excess vs all days:
+  war-news spikes +0.22 / +0.04 / -0.26 (all |t|<1); tariff spikes +0.04 / -0.32 / +1.50 (|t|<0.5, n 7); inflation fear with
+  CPI rising -> +0.06 / +1.12 / +0.90, not rising -0.11 / -0.53 / -1.02 (|t|<1.4); CPI-rising regime +0.08/+0.26/+1.22 vs
+  +0.17/+0.55/+1.99; QE starts +2.40 / +3.92 / +7.41 (t 1.0/1.6/1.8, n 8); taper/QT -0.89 / -0.83 / -2.05 (|t|<=1.1).
+  Nothing clears t 2 at any swing horizon; QE is the only consistent sign. From now on every test reports all 3 horizons.

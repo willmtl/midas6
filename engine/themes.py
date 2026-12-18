@@ -27,7 +27,7 @@ from engine import data
 URL = "https://www.matteoiacoviello.com/gpr_files/"
 COUNTRIES = dict(RUS="Russia", UKR="Ukraine", ISR="Israel", IRN="Iran", SAU="Saudi Arabia", CHN="China", TWN="Taiwan", KOR="Korea")
 ASSETS = {"^GSPC": "S&P 500", "^IXIC": "Nasdaq", "CL=F": "oil", "GC=F": "gold"}
-H = (1, 5, 20, 60)
+H = (3, 10, 40)  # short term (days), 1-2 weeks, 1-2 months (sessions)
 QE = {"2008-11-25": "QE1 MBS", "2009-03-18": "QE1 expansion", "2010-11-03": "QE2", "2012-09-13": "QE3",
       "2012-12-12": "QE3 Treasuries", "2019-10-11": "bill purchases", "2020-03-15": "QE4", "2020-03-23": "QE unlimited"}
 QT = {"2013-05-22": "taper hint (tantrum)", "2013-12-18": "taper start", "2014-10-29": "QE3 ends", "2017-06-14": "QT plan",
@@ -120,7 +120,7 @@ def level(px, g):
     m = g["GPRD_MA30"].dropna()
     hi = (m >= m.rolling(1260, min_periods=500).quantile(.9).shift()).reindex(px.index, method="ffill")
     rows = []
-    for h in (20, 60):
+    for h in H:
         f = (px.shift(-h) / px - 1) * 100
         for a in px:
             x, y = f.loc[hi.fillna(False).astype(bool), a].dropna(), f.loc[~hi.fillna(True).astype(bool), a].dropna()
@@ -181,7 +181,7 @@ if __name__ == "__main__":
         print(f"### {lab}\n", table(px, dd, eras=()).to_string())
     m = up.reindex(px.index, method="ffill").fillna(False).astype(bool)
     print("\n## CPI-rising regime (all days 1985+), forward % S&P / Nasdaq by h")
-    for h in (5, 20, 60):
+    for h in H:
         f = (px.shift(-h) / px - 1) * 100
         print(h, {a: f"rising {f.loc[m, a].mean():+.2f} vs {f.loc[~m, a].mean():+.2f}" for a in ("S&P 500", "Nasdaq")})
     for lab, ev in (("QE start / expansion", QE), ("taper / QT", QT)):
