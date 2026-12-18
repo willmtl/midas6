@@ -9673,3 +9673,9 @@ Pick it only as a leverage dial; T-bill still worth ~2 CAGR.
 
 ### 2026-12-18 QQQ wheel page: tab f13 "Wheel + extra put (margin)"
 `PAGE=1` writes `qqq_wheel_extra_put_chart.json`; 33.59 / 1.81 / -10.56 vs wheel 31.26 / 1.83 / -9.56, all wheel trades listed.
+## 2026-12-18: S0 and L struck from the QQQ wheel page (user decision)
+Rule (user): no technique that can get a margin call on a -10% QQQ gap. Struck: S0 (naked 0.20 put in share weeks; naked put
+x2 margin call at -10%, maintenance 1.15-1.19, -20% gap costs 60% of equity) and L (late take as modelled = two short puts,
+2.90x short-put notional, -20% gap -52.9% to -77%). Removed tabs: Best combo Sharpe (A+D+L+H), Best combo CAGR (S0+D+L),
+Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_combo_full.py` PAGE picks now skip any stack
+with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.

@@ -93,7 +93,8 @@ if os.environ.get('PAGE'):   # chart JSONs for the QQQ wheel page's three "best 
             'L': "<b>L</b> Wed-Fri, if QQQ is up 0.5% intraday and was above its 200-day SMA at the prior close, buy back the wheel put and sell a new 0.20-delta 7d put (first time per put)",
             'H': "<b>H</b> first session of each month, buy a ~30d QQQ put 3% OTM, x0.5 of equity notional, held to expiry"}
     full = {k: e + v for k, v in rows.items()}
-    S_ = {k: stats(v) for k, v in full.items()}
+    # S0 (naked share-week put) and L (two short puts at once) struck 2026-12-18: margin call on a -10% gap / -77% on -20%
+    S_ = {k: stats(v) for k, v in full.items() if not {'S0', 'L'} & set(k.split('+'))}
     pick = {'sharpe': max(S_, key=lambda k: (round(S_[k]['sharpe'], 2), S_[k]['max_dd'])), 'cagr': max(S_, key=lambda k: S_[k]['cagr'])}   # Sharpe tie at 2 decimals: shallower DD
     pick['middle'] = max((k for k in S_ if S_[k]['max_dd'] >= S_['live wheel']['max_dd'] and k not in pick.values()), key=lambda k: S_[k]['cagr'])
     pick['spread_crash'] = 'A+H'   # user pick: live wheel + held-shares bull put spread + crash put
