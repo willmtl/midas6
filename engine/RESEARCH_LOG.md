@@ -9949,3 +9949,15 @@ Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by
 - QQQ RSI14>75 raw fwd (first per 5d): 60d mean +6.2% (1999-08, n 11), +2.6% down 30% (2009-20, n 27) vs all +5.4% down 20%,
   -0.1% down 50% (2021+, n 12) vs +3.8% down 31%. Not a reversal, just flat-ish: QQQ was still up or flat. Watch item closed.
 - April 2026 analog (V rally): QQQ low 557 on 2026-03-30 (-11.7% off high), new high 2026-04-15 after 12 sessions, RSI14 74.5, +8.5% over 20dMA. What came after: +12.1% at 20d, +11.8% at 60d, +19.4% at 120d, so no reversal. Analog rule: >=13% off the 14-session low, that low >=10% below the 1y high, back within 3% of the 1y high, one per 60 sessions. ^NDX 1985+: n 10, mean +5.0/+9.4/+16.3/+35.5% at 20/60/120/250d vs all days +1.3/+3.9/+8.0/+17.4; 30/30/20/10% ended lower vs base 37/31/26/18%. QQQ 1999+: n 3, with 2000-03-08 (-56% at 250d) as the one disaster. n too small to trade. Fast V recoveries to new highs tended to keep going.
+
+## Flyagonal (Steve Guns, Theta Profits y_7vCLAcc9c), 2026-12-18: no edge
+
+Call broken-wing butterfly above spot (1.0016 / 2x 1.0094 / 1.0189, 8-10 DTE) + put diagonal (short 0.97 front, long
+0.97-DIAG at ~2x DTE). Take +10% of capital, out at 4 DTE, rolls not modelled. SPY/QQQ/IWM EOD chains 2020-2026 (no SPXW
+EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade return on capital, Sharpe x sqrt(52):
+- bid/ask: SPY -4.3%/trade Sharpe -2.28, QQQ -10.8% -3.54, IWM -9.3% -3.98.
+- mid: SPY -2.0% win 55% Sharpe -1.21 (IS -1.09 / OOS -1.43), QQQ -5.6% -2.32, IWM -3.7% -1.81.
+- calendar (DIAG=0, mid): SPY -1.23, QQQ -2.63, IWM -2.02. No take (mid): SPY -1.32, same picture.
+- Both legs lose (SPY mid: BWB -1.6% of capital, diagonal -0.5%). Take hits only 7-14% of trades.
+- His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
+Refuted; discretionary rolls are the only untested part.
