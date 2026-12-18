@@ -9677,3 +9677,11 @@ x2 margin call at -10%, maintenance 1.15-1.19, -20% gap costs 60% of equity) and
 2.90x short-put notional, -20% gap -52.9% to -77%). Removed tabs: Best combo Sharpe (A+D+L+H), Best combo CAGR (S0+D+L),
 Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_combo_full.py` PAGE picks now skip any stack
 with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
+
+## 2026-12-18 QQQ wheel: how often it goes in the money
+
+Final wheel (0.20 delta 7d puts, +roll on any drop, earnings skip, 0.50 delta 7d calls), 2020-03 to 2026-12-18, baseline
+32.59 / 1.83 / -10.78. Log counts: 160 puts sold, 67 closed early by the +roll (stock fell but put still in profit), 93 held to
+expiry, 15 expired ITM and assigned = 16% of held puts, 9% of all puts sold (~2 a year; 2022 4, 2023 1). Calls: 20 sold,
+15 called away (75%, expected at 0.50 delta). Share phases = 15 assignments in ~7 years. SPY 2026 chain cache copied from
+2026-12-17 (Theta auth fails in the container); no effect on QQQ counts.
