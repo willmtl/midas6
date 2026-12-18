@@ -9767,3 +9767,15 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+
+## 2026-12-18: Pine "DD Downside - Relative Leadership" on Mag 7, green on daily AND weekly (backend/mag7_dd_relative.py)
+Score 0.7*DD(stock/QQQ) + 0.3*DD(QQQ/SPY), user defaults (5/14/30/0.05). Long a name while green, else cash 0%; MOC close->close,
+no costs, equal-weight 7 sleeves, 2015-11 to now. Weekly = live weekly bar at each daily close; wk-done = last completed week.
+CAGR / Sharpe / MaxDD (all | 2021+):
+- B&H          34.7 / 1.18 / -49.4 | 23.2 / 0.85 / -49.4
+- daily        19.9 / 1.09 / -42.0 | 16.7 / 0.95
+- weekly       17.5 / 0.95 / -33.5 | 14.9 / 0.90
+- daily+weekly 15.4 / 0.99 / -27.9 | 14.1 / 0.98   (48% of days long)
+- daily+wk-done 15.4 / 1.08 / -23.2 | 14.1 / 1.10  (42% long)
+Verdict: no edge. Full period loses CAGR and Sharpe to B&H; filter just halves exposure (0.5x B&H at 42-48% time
+would be ~17-19% CAGR, DD ~-25%). 2021+ Sharpe edge +0.13..+0.25 comes from 2022 cash; NVDA only name near B&H.
