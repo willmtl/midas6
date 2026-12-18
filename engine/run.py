@@ -42,6 +42,10 @@ def report(bt, policies, tag, title="Comparative report", note=""):
           "## Performance", "", md_table(t, ".3f"), "",
           "## P&L attribution (USD; realized by source, unrealized = open positions)", "",
           md_table(at, ",.0f"), ""]
+    from engine import diary   # lazy: diary -> wheel_earn_weight -> wheel -> run
+    x = diary.load()
+    for k, res in runs.items():
+        md += [f"## {policies[k].name}: P&L joined to the market diary", "", diary.attribute(res["equity"], x), ""]
     (out / "REPORT.md").write_text("\n".join(md))
     print(out / "REPORT.md")
     return t, at, runs

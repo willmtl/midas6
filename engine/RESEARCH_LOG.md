@@ -9767,3 +9767,33 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+
+## 2026-12-18: market diary + regime attribution (`engine/diary.py`, `engine/reports/diary/`)
+Descriptive, not a signal. Per Friday week 2020+:
+- Market level: QQQ/SPY/IWM, bonds/dollar/oil/gold, VIX and credit changes, FOMC/CPI/payrolls, Big-21 reporters.
+- Index drivers: N-PORT weight x return, in QQQ points.
+- Sector leaders and laggards vs SPY.
+- Biggest QQQ day, with Polygon headlines from the prior close to that day's close.
+- Stock level: top 1000 by dollar volume, >= $5. Weekly cross-section OLS on traits known at the prior close (beta, IEF beta, momentum, vol, size, last week's return), plus % of stocks up, % above the 10-week average, top/bottom 5 names.
+- Monthly and quarterly roll-ups. `run.report()` now appends each variant's P&L joined to the diary.
+
+Trait slope (% per 1 sd) by SPY week:
+
+| trait | SPY down >2% (n 60) | within 2% (n 241) | up >2% (n 62) |
+|---|---|---|---|
+| high beta | -1.00 (t -5.6) | +0.04 | +1.61 (t +8.5) |
+| high vol | -1.07 (t -4.1) | -0.52 (t -4.2) | +0.47 (t +2.1) |
+| bond-like | +0.34 (t +2.3) | -0.07 | -0.28 (t -2.3) |
+| last week's winners | +0.20 | -0.04 | -0.79 (t -3.7) |
+| momentum, size | about 0 | about 0 | about 0 |
+
+High vol bleeds even in flat weeks. Rallies are led by last week's losers.
+
+Mood flip speed: the high-beta slope changes sign 22-31 times a year, with a median run of 2-3 weeks. Autocorrelation runs from -0.43 (2020) to +0.15 (2025), so stock-level mood does not persist week to week.
+
+Live wheel weekly P&L by regime:
+- By VIX: VIX 30+ gives +0.39%/wk with a 54% hit rate (QQQ -1.71); VIX <15 gives +0.69% with 84%.
+- By rates: yields up +0.31% vs yields down +0.88%.
+- By Fed: hiking gives +0.38% with an 83% hit rate.
+- By breadth: narrow (mega caps lead) +0.64% vs broad +0.36%.
+- Worst weeks: 2025-04-04 (tariffs, VIX 45) -6.8%; 2020-03-20 -4.9%; 2022-06-17 FOMC -4.6%; 2026-06-26 (NVDA/semis, rotation into XLV) -4.5%.
