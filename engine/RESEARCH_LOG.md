@@ -9670,3 +9670,6 @@ User: not a fixed 1.25x, just the margin needed to sell one more put than cash c
 
 IS 35.92 / OOS 31.45 (T-bill). Plain lev frontier at DD -10.56 gives ~33.55: floor+1 = same as plain leverage (~1.07x), no extra edge.
 Pick it only as a leverage dial; T-bill still worth ~2 CAGR.
+
+### 2026-12-18 QQQ wheel page: tab f13 "Wheel + extra put (margin)"
+`PAGE=1` writes `qqq_wheel_extra_put_chart.json`; 33.59 / 1.81 / -10.56 vs wheel 31.26 / 1.83 / -9.56, all wheel trades listed.
