@@ -9874,3 +9874,14 @@ Jan small caps RUT-SPX +0.76 t 0.4; pre-holiday +0.14 t 1.6 (RUT +0.23 t 2.1); T
 OPEX week -0.43 t -1.5; post-witching week +0.25 t 0.5, after 20d up +0.35 (n15): the 1993+ short lead reverses, dead.
 January barometer 2021+ n5, t 0.9. Prior 1d/5d/20d splits since 2021 have n 1-4 for yearly windows: untestable.
 Verdict: no calendar window has an edge since 2021; pre-holiday and quarter day 1 positive but t < 2.
+
+
+## 2026-12-18 QQQ weekly gap-count rule: follow-up (gap_week_qqq.py, gap_who.py)
+Rule: long QQQ next week if this week's net gap count (|gap| > 0.25%, up - down) >= 0, else cash. CAGR / Sharpe / DD, no costs unless said.
+- Robustness: no stable threshold. 2021+ by |gap| cut 0 / 0.10 / 0.25 / 0.50 / 1.00%: Sharpe 0.91 / 1.06 / 0.89 / 0.81 / 1.21 vs B&H 0.73, but 0.25% loses half its edge with net cut -1 (0.71). Long history: 1999-2008 -2.3 / 0.04 vs B&H -4.7 / 0.00, 2009-2019 14.7 / 1.03 vs 20.3 / 1.16 (loses).
+- It is the overnight drift, not the count: corr(net, week overnight sum) 0.78; overnight-sum >= 0 rule 2021+ 17.2 / 1.05 / -18.9. Joint OLS next week: net t 0.4 (21-23) / 0.0 (24+) once week return and overnight sum are in; last week's return reverses (t -2.1 / -2.0).
+- Placebo 2021+ (circular shift, 2000 draws): p(Sharpe) 0.13, p(CAGR) 0.15, p(DD) 0.01. In market 70%: DD control only.
+- Costs, 18 switches/yr: 5 bp 14.1 / 0.84 / -17.1, 10 bp 13.1 / 0.79 / -17.7 vs B&H 14.3 / 0.73 / -35.1.
+- Other ETFs 2021-23 | 24+: SPY 10.8/0.85 vs 9.3/0.61 | 10.7/0.80 vs 17.3/1.11; IWM, DIA lose; XLK 19.3/1.08 vs 13.2/0.66 | 16.7/0.80 vs 23.1/0.92; SMH 22.1/0.94 vs 15.8/0.63 | 54.6/1.66 vs 42.2/1.14 (tech only).
+- Who made the gap (Polygon bars, N-PORT point-in-time weights of the 21 big names, 1,008 QQQ gap days 2021+): 9% single-stock (one name > half the gap), 24% mega (21-name avg gap > 2x rest), 78% macro (SPY gapped too). Joint OLS next week per 1 sd: single +0.26 (t 1.1) | +0.38 (t 1.6), all 2021+ t 2.0; multi +0.36 | -0.26; mega +0.36 | +0.18; broad +0.30 | -0.24; macro +0.38 | -0.15. Mega-cap/single-stock gaps follow through in both halves; broad/macro gaps flip in 2024+. As rules: mega-only 15.5 / 0.84 / -29.5, single-only in market 92% (13.2 / 0.71 = B&H), no rule beats the plain count (14.6 / 0.86 / -17.2 on Polygon bars).
+Verdict: no edge beyond overnight drift; DD-control lead on tech ETFs only, Sharpe p 0.13. Single-stock gap follow-through t 2.0 is a weak lead (likely earnings drift in mega caps).
