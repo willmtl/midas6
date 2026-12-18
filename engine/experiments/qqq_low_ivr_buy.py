@@ -64,3 +64,28 @@ for h in (5, 21, 63):
     halves = [stats((r1 * on)[m])[1] for m in (ivr.index.year <= 2012, ivr.index.year > 2012)]
     print(f"IVR<=10 hold {h:2d}  CAGR {cagr:6.1%} Sharpe {shp:.2f} DD {dd:6.1%} in market {on.mean():4.0%}  "
           f"halves Sharpe {halves[0]:.2f}/{halves[1]:.2f}  placebo median {np.median(ps):.2f} p {p:.2f}")
+
+# 3) does the size matter: forward returns by IVR bucket, non-overlapping, vs all days, by era
+print("\nIVR bucket   h   all-years mean (n, t)          02-08            09-19            20+")
+for h in (21, 63):
+    fwd = px.shift(-h) / px - 1
+    for b0, b1 in ((0, 2), (2, 5), (5, 10), (10, 20), (20, 40), (40, 70), (70, 101)):
+        cells = []
+        for y0, y1 in ERAS.values():
+            yr = pd.Series((ivr.index.year >= y0) & (ivr.index.year <= y1) & fwd.notna().values, index=ivr.index)
+            s = fwd.iloc[nonoverlap(yr & (ivr >= b0) & (ivr < b1), h)]
+            b = fwd.iloc[nonoverlap(yr, h)]
+            t = (s.mean() - b.mean()) / np.sqrt(s.var() / len(s) + b.var() / len(b)) if len(s) > 2 else np.nan
+            cells.append(f"{s.mean() - b.mean():+6.2%} ({len(s):3d},{t:+.1f})")
+        print(f"{b0:3d}-{min(b1, 100):3d}  {h:3d}  " + "  ".join(cells))
+
+# 4) shift test: the IVR<=10 day pattern rotated by a random offset (keeps its clustering), how often is the
+# mean forward return on signal days >= the real one
+print()
+for h in (21, 63):
+    fwd = (px.shift(-h) / px - 1).dropna()
+    m = sig.reindex(fwd.index).values
+    real = fwd[m].mean() - fwd.mean()
+    sh = [fwd.values[np.roll(m, k)].mean() - fwd.mean() for k in rng.integers(252, len(m) - 252, 2000)]
+    print(f"shift test h {h}: excess {real:+.2%}  shifted 95% band {np.percentile(sh, 2.5):+.2%}..{np.percentile(sh, 97.5):+.2%}"
+          f"  p {np.mean(np.array(sh) >= real):.2f}")

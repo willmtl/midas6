@@ -9,7 +9,8 @@ Entry at the month's last close: put + call at DELTA, expiry nearest DTE. Daily 
           legs at DELTA in the same expiry
 Sells at the bid, buys at the ask, $0.65/contract. Missing quote: max(intrinsic, last ask seen), counted (missing deep
 ITM legs are the big-move days). Settles at intrinsic on the expiry close. Return per trade on entry spot, 1x notional.
-IS <= 2023, OOS 2024+. Run: DTE=45 DELTA=0.16 python -m engine.experiments.qqq_strangle_managed"""
+IS <= 2023, OOS 2024+. Run: DTE=45 DELTA=0.16 python -m engine.experiments.qqq_strangle_managed
+TK=SPY|IWM|GLD|TLT runs another underlying (IV rank from its Cboe index); DELTA=0.5 = straddle, TAKE=0.25 tasty's straddle exit."""
 import os
 import numpy as np
 import pandas as pd
@@ -17,12 +18,14 @@ from engine import data
 from engine.backtest import Backtest, Ticker, pick
 
 DTE, DELTA = int(os.environ.get("DTE", 45)), float(os.environ.get("DELTA", 0.16))
-bt = Backtest(universe=["QQQ"])
+TK, TAKE = os.environ.get("TK", "QQQ"), float(os.environ.get("TAKE", 0.5))
+IVX = {"QQQ": "VXNCLS", "SPY": "VIXCLS", "IWM": "RVXCLS", "GLD": "GVZCLS", "TLT": "VXTLTCLS"}[TK]
+bt = Backtest(universe=[TK])
 cfg = bt.cfg
 fee = cfg.costs.option_per_contract / 100
-t = Ticker("QQQ", bt.spy_close, cfg, range(bt.sessions[0].year, bt.sessions[-1].year + 1))
+t = Ticker(TK, bt.spy_close, cfg, range(bt.sessions[0].year, bt.sessions[-1].year + 1))
 idx = t.close.index
-vxn = data.fred("VXNCLS").squeeze().astype(float).dropna()
+vxn = data.fred(IVX).squeeze().astype(float).dropna()
 lo, hi = vxn.rolling(252).min(), vxn.rolling(252).max()
 ivr = ((vxn - lo) / (hi - lo) * 100).reindex(idx).ffill()
 missing = [0]
@@ -74,7 +77,7 @@ def run(d0, take, time, roll):
             cash -= max(legs["P"]["strike"] - X, 0) + max(X - legs["C"]["strike"], 0)
             return cash / S0, rolls, "expiry"
         debit = ask(d, legs["P"]) + ask(d, legs["C"]) + 2 * fee
-        if take and debit <= 0.5 * cash:          # cash = net credit incl. rolls
+        if take and debit <= (1 - TAKE) * cash:          # cash = net credit incl. rolls
             return (cash - debit) / S0, rolls, "take"
         if time and (exp - d).days <= 21:
             return (cash - debit) / S0, rolls, "21dte"
@@ -111,7 +114,7 @@ def run(d0, take, time, roll):
 
 
 entries = [d for d, n in zip(idx[:-1], idx[1:]) if n.month != d.month and d in t.chain and not np.isnan(ivr.get(d, np.nan))]
-variants = {"hold to expiry": (0, 0, 0), "take 50%": (1, 0, 0), "take + 21 DTE": (1, 1, 0), "roll only": (0, 0, "delta2x"),
+variants = {"hold to expiry": (0, 0, 0), f"take {TAKE:.0%}": (1, 0, 0), "take + 21 DTE": (1, 1, 0), "roll only": (0, 0, "delta2x"),
             "take + 21 DTE + roll": (1, 1, "delta2x")} | {f"{k}{n}": (tk, 0, k) for k in ("stop", "touch", "out", "both")
                                                            for n, tk in (("", 0), (" + take", 1))}
 rows = []
@@ -121,7 +124,7 @@ for d in entries:
         if r is not None:
             rows.append(dict(d=d, v=name, ret=r[0], rolls=r[1], exit=r[2], ivr=ivr[d]))
 df = pd.DataFrame(rows)
-df.to_csv(data.ROOT / f"qqq_strangle_managed_{DTE}_{DELTA}.csv", index=False)
+df.to_csv(data.ROOT / f"{TK.lower()}_strangle_managed_{DTE}_{DELTA}_{TAKE}.csv", index=False)
 
 
 def stats(r):
@@ -130,7 +133,7 @@ def stats(r):
             f"DD {(eq / eq.cummax() - 1).min() * 100:6.1f}%")
 
 
-print(f"QQQ {DELTA}d strangle {DTE} DTE, monthly, {df.d.min().date()}..{df.d.max().date()}; missing quotes priced: {missing[0]}"
+print(f"{TK} {DELTA}d strangle {DTE} DTE, monthly, {df.d.min().date()}..{df.d.max().date()}; missing quotes priced: {missing[0]}"
       f"\n  [book: month return, 0 when gated out | IS <=2023 | OOS 2024+]")
 for gate, m in [("all", lambda g: g.ivr > -1), ("IVR > 50", lambda g: g.ivr > 50), ("IVR < 30", lambda g: g.ivr < 30)]:
     print(f" {gate}")
@@ -142,5 +145,5 @@ for gate, m in [("all", lambda g: g.ivr > -1), ("IVR > 50", lambda g: g.ivr > 50
         print(f"  {name:22s} n {len(k):3d} mean {k.ret.mean() * 100:+.2f}% win {(k.ret > 0).mean() * 100:3.0f}% worst {k.ret.min() * 100:5.1f}%"
               f" rolls {k.rolls.mean():.1f} | {stats(r)} | IS {stats(r[IS])} | OOS {stats(r[~IS])}")
 q = t.ind.adj.reindex([d for d in entries]).pct_change().shift(-1).dropna()
-print(f" QQQ buy & hold monthly: {stats(q)}")
+print(f" {TK} buy & hold monthly: {stats(q)}")
 print(" exits (all):", df.groupby("v").exit.value_counts().unstack(fill_value=0).to_dict("index"))
