@@ -9776,6 +9776,13 @@ chains on the 2020-26 overlap (synthetic >50 +2.1%/trade, chains negative), so t
 month-end entries (2020, 2022) and the synthetic on skew-free credits: neither direction is reliable.
 Verdict: canon strangle Sharpe <= 0.61 on SPY, ~0 on IWM, below buy & hold; the IVR gate direction is sample-dependent,
 no tradable rule. 50% take helps Sharpe a little on SPY only (0.47 to 0.61). Nothing adopted.
+Follow-up (user asked about the 2.32): the SPY IVR < 30 + take 50% book dodged Covid by entry-date luck. 2020-01-31 entry
+had IVR 56 (VIX jumped late Jan) and is the worst trade of the whole sample (-8.6%), so the gate skipped it. The synthetic
+(21-session grid, different dates) caught a low-IVR Feb 2020 entry: -27% of notional in one trade. Synthetic IVR < 30 book
+Sharpe by era: SPY 1.31 / 2.34 / 0.38, QQQ 0.64 / 1.20 / 0.48 (93-08 / 09-19 / 20-26); all-months book beats it in most
+eras. Worst synthetic <30 trades: SPY 2020-02 -27.0, 2002-05 -7.6; QQQ 2008-08 -17.9. CAGR 4.6% on 1x notional needs ~3x to
+matter, where a -27% month = ~-80%. Verdict unchanged: crash-from-calm risk is the whole risk of low-IVR selling, and the
+2020+ chain sample has no such entry.
 
 ## 2026-12-18: gap-count study 2021+ only (START=2021, months and weeks), split 2021-2023 | 2024+
 Monthly: no rule holds in both halves. SPY/QQQ net >= 0 timing below B&H both halves (QQQ 2021+ 3.8 / 0.33 vs 14.5 / 0.77).
