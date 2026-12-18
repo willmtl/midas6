@@ -9289,3 +9289,21 @@ Reverse is better: IVR < 30 strangle 3.9% / 0.93 / -5.7, placebo p 0.016, but OO
 30 DTE: every month 2.4% / 0.38; IVR > 50 0.8% / 0.22 (n 16, p 0.49); nothing beats placebo.
 Verdict: "sell strangles at high IVR" refuted on QQQ, both DTEs. High IVR doesn't pay because realized vol rises with it.
 Call leg is a steady loser; only the put side earns (= beta, as before). 2026 chain copied from the 2026-12-16 cache.
+
+## 2026-12-18: managed QQQ short strangle, tastytrade-style (`engine/experiments/qqq_strangle_managed.py`)
+
+User: "you are supposed to move the strangle as you go". Monthly entry at month-end close, daily management at the
+close: take = buy back at 50% of net credit, 21 DTE = close, roll = when one leg's |delta| >= 2x the other's, buy back
+the untested leg and re-sell it at the tested leg's delta (max 0.50, never inverted), same expiry. Bid/ask fills,
+$0.65/contract, missing buy-back quotes priced max(intrinsic, last ask) (24-32 per run). 2020-01..2026-11, n ~80.
+CAGR / Sharpe / DD (QQQ buy & hold 17.5 / 0.87 / -33.1):
+| variant | 45 DTE 0.16d | 45 DTE 0.20d | 30 DTE 0.20d | 30 DTE 0.30d |
+| hold to expiry | -0.3 / 0.01 / -19.2 | -0.1 / 0.05 / -19.8 | 2.8 / 0.43 / -13.1 | 0.5 / 0.10 / -16.5 |
+| take 50% | 0.3 / 0.08 | -0.3 / 0.02 | 4.4 / 0.77 / -13.1 (OOS 1.7%) | 2.6 / 0.37 |
+| take + 21 DTE | 0.7 / 0.18 / -11.0 | 0.6 / 0.15 | -0.4 / -0.15 | -0.6 / -0.18 |
+| roll only | -3.9 / -0.34 / -24.8 | -3.6 / -0.32 / -27.4 | -2.1 / -0.28 | -0.3 / -0.01 |
+| take + 21 DTE + roll | -2.4 / -0.43 | -2.9 / -0.50 | -2.0 / -0.56 | -1.8 / -0.56 |
+Rolling the untested side loses in all 4 configs (-1.5..-4 CAGR vs no roll): it re-centres into the trend, so QQQ's
+up-drift keeps testing the call and the rolled-up put collects little before the next leg out. Take/21 DTE cut the worst
+trade (-13.5% to -6.5%) but not the mean. IVR > 50 + management: every variant negative (45 DTE 0.16d).
+Verdict: management doesn't rescue the QQQ strangle; best cell (30 DTE 0.20d take 50%, Sharpe 0.77) < QQQ buy & hold.
