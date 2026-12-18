@@ -141,6 +141,31 @@ def probs(px, days=None):
     return pd.DataFrame(rows)
 
 
+def first(mask, gap=30):
+    """First day of each run where mask holds, at least gap calendar days after the previous one."""
+    out = []
+    for d in mask[mask.fillna(False).astype(bool)].index:
+        if not out or (d - out[-1]).days > gap:
+            out.append(d)
+    return pd.DatetimeIndex(out)
+
+
+def layered(px, ev, outer):
+    """Context inside context: S&P odds per inner event, split by the outer layer state at the close before it."""
+    spx = px[["S&P 500"]].dropna()
+    rows = []
+    for k, d in ev.items():
+        d = spx.index if d is None else pd.DatetimeIndex(d)
+        pos = np.clip(spx.index.searchsorted(d, "left") - 1, 0, None)
+        for lay, m in outer.items():
+            on = m.reindex(spx.index).fillna(False).astype(bool).iloc[pos].values
+            for state, sel in (("yes", on), ("no", ~on)):
+                rows.append(probs(spx, d[sel] if k != "any day (base rate)" else spx.index[on == (state == "yes")])
+                            .assign(event=k, layer=lay, state=state))
+    return pd.concat(rows).set_index(["event", "layer", "state", "h"])[
+        ["n", "P up %", "median end %", "P dip 5% %", "P dip 10% %"]]
+
+
 def table(px, days, eras=(("1985-2008", "1985", "2008"), ("2009+", "2009", "2100"))):
     out = []
     for lab, a, b in (("all", "1985", "2100"),) + eras:
@@ -228,11 +253,20 @@ if __name__ == "__main__":
         d = ev[lab] = pd.DatetimeIndex(list(e)) - pd.Timedelta(days=1)
         print(f"\n## {lab}: {', '.join(f'{k} {v}' for k, v in e.items())}\n", table(px, d, eras=()).to_string())
     print("\n## Country spike months: next month excess %\n", countries(px, gpr_country()).to_string())
+    tnx = data._cached("gpr/tnx", lambda: yf.download("^TNX", start="1985-01-01", auto_adjust=True, progress=False)[
+        ["Close"]].droplevel(1, axis=1))["Close"].dropna()
+    oil, spx = px["oil"].dropna(), px["S&P 500"].dropna()
+    ev["oil relief (15% off 60d high)"] = first(oil <= .85 * oil.rolling(60).max())
+    ev["yield relief (10y -0.4 in 20d)"] = first(tnx.diff(20) <= -.4)
+    outer = {"S&P under 200d": spx < spx.rolling(200).mean(), "10y +0.75 in 6m": tnx.diff(126) > .75}
+    lt = layered(px, ev, {k: v.reindex(spx.index, method="ffill") for k, v in outer.items()})
+    print("\n## Context inside context: S&P odds by outer layer\n", lt.round(1).to_string())
     pt = pd.concat([probs(px, d).assign(event=k) for k, d in ev.items()]).set_index(["asset", "event", "h"])
     print("\n## Probability table (% of events; dips at any close within h sessions of the close before the event)\n",
           pt.loc["S&P 500"].round(1).to_string())
     out = Path(__file__).parent / "reports" / "themes_probs.html"
     out.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
                    "worst close within h sessions; base rate = every day.</p>"
-                   + "".join(f"<h3>{a}</h3>" + pt.loc[a].round(1).to_html() for a in px))
+                   + "".join(f"<h3>{a}</h3>" + pt.loc[a].round(1).to_html() for a in px)
+                   + "<h2>Context inside context: S&P by outer layer at the event</h2>" + lt.round(1).to_html())
     print("wrote", out)

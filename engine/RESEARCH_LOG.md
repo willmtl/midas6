@@ -10054,3 +10054,10 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   up 67/75/67, dip 5%+ 0/0/25; not rising (n 15): dip 5%+ 7/20/53. QE (n 8): up 87.5% all horizons. QT split out from taper
   (TAPER 5 / QT start 3 / QT end 3 events): n too small to say anything. Fix: dip()/probs() now per-asset dropna (union
   calendar NaN on holidays had dropped e.g. the 2017-01-17 tariff event).
+- Context inside context (themes.layered, in themes_probs.html), 2026-12-18. Inner events split by outer layer at the close
+  before (S&P under its 200d; 10y +0.75 pts in 126 sessions). S&P up % / dip 5%+ % at 3/10/40 sessions:
+  base under 200d 55/58/61, 5/18/42 vs above 58/61/69, 1/5/19. War threats in a downtrend (n 14) up 43/29/50, dip 10%+ 36%
+  in 40d vs uptrend (n 12) 67/58/67. Oil relief (15% off 60d high) while rates rising (n 11): up 82% at 10d but 46% at 40d
+  (the 2022 bear-rally shape); in uptrend 58/69/66. Yield relief (10y -0.4 in 20d) in uptrend (n 61) up 62/69/77, dip 5%+
+  0/5/13; in downtrend 44/59/68, 9/21/44; while rates rising (n 9) 44/78/89. Outer trend changes the inner event odds more
+  than the inner event itself; small n in most cells.
