@@ -14,6 +14,7 @@ Standalone book: hold the index only inside the window, cash at 0% otherwise.
 
   deck-stack exec backend -- python -u engine/experiments/calendar_windows.py
 """
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -23,6 +24,9 @@ import yfinance as yf
 
 px = yf.download(["^GSPC", "^IXIC", "^RUT"], start="1950-01-01", auto_adjust=True, progress=False)["Close"]
 ERAS = (("1950-92", 1950, 1992), ("1993-08", 1993, 2008), ("2009+", 2009, 2100))
+LATE = int(os.environ.get("LATE", 1993))  # split year for the prior-move rows; LATE=2021 also adds a 2021+ era
+if LATE != 1993:
+    ERAS += ((f"{LATE}+", LATE, 2100),)
 
 
 def last_n(idx, mask, n):
@@ -115,7 +119,7 @@ def study(s, name, lab, rows):
     for en, y0, y1 in ERAS:
         m = (yrs >= y0) & (yrs <= y1)
         bm = fwd[(idx.year >= y0) & (idx.year <= y1)].mean()
-        eras.append(f"{en} {((r[m]-bm).mean()*100):+5.2f} (n{m.sum()})" if m.sum() >= 5 else f"{en}   n/a     ")
+        eras.append(f"{en} {((r[m]-bm).mean()*100):+5.2f} t{tstat(r[m]-bm):4.1f} (n{m.sum()})" if m.sum() >= 5 else f"{en}   n/a     ")
     # standalone book: hold only inside windows
     dr = pd.Series(c, idx).pct_change().fillna(0).values
     inw = np.zeros(len(c), bool)
@@ -136,10 +140,10 @@ def study(s, name, lab, rows):
             bmask = (allprior < 0) if sgn == "down" else (allprior >= 0)
             bb = fwd[bmask].mean()
             e2 = r[m] - bb
-            late = m & (yrs >= 1993)
-            bl = fwd[bmask & (idx.year >= 1993)].mean()
+            late = m & (yrs >= LATE)
+            bl = fwd[bmask & (idx.year >= LATE)].mean()
             rows.append(f"    prior {k:2d}d {sgn:4s} n{m.sum():<4d} mean {r[m].mean()*100:+6.2f}% win {np.mean(r[m]>0):4.0%} "
-                        f"base {bb*100:+5.2f}% excess {e2.mean()*100:+5.2f} t {tstat(e2):4.1f} | 1993+ n{late.sum():<3d} "
+                        f"base {bb*100:+5.2f}% excess {e2.mean()*100:+5.2f} t {tstat(e2):4.1f} | {LATE}+ n{late.sum():<3d} "
                         f"excess {(r[late]-bl).mean()*100 if late.sum() else np.nan:+5.2f} t {tstat(r[late]-bl):4.1f}")
 
 

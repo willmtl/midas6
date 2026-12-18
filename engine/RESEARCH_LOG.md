@@ -9782,3 +9782,10 @@ horizon (and same prior-move bucket when split). Eras 1950-92 | 1993-08 | 2009+ 
   move -0.25% t -3.5 (1993+ t -3.1), short-side lead only; pre-election year +17% vs +9% n19; January barometer up +12.2% vs down +3.3% t 2.2, 2009+ t 0.6.
 Verdict: the quoted odds are true on 1950+ data, but most of the edge is pre-1993 and gone after 2009 (Santa, TOM,
 Thanksgiving, pre-holiday). Down-before vs up-before splits change no conclusion except post-witching week after a 20d rally.
+
+## 2026-12-18: calendar windows 2021+ (LATE=2021 calendar_windows.py), SPX excess vs same-horizon base
+Santa -0.19 t -0.4 (n5; NDQ -1.20 t -2.8); TOM +0.03 t 0.2 (n71); Halloween -2.16 t -0.4 (NDQ -4.01); July 1 +0.22 t 1.2 (n6);
+Jan small caps RUT-SPX +0.76 t 0.4; pre-holiday +0.14 t 1.6 (RUT +0.23 t 2.1); Thanksgiving +0.19 t 0.4; quarter day 1 +0.27 t 1.8;
+OPEX week -0.43 t -1.5; post-witching week +0.25 t 0.5, after 20d up +0.35 (n15): the 1993+ short lead reverses, dead.
+January barometer 2021+ n5, t 0.9. Prior 1d/5d/20d splits since 2021 have n 1-4 for yearly windows: untestable.
+Verdict: no calendar window has an edge since 2021; pre-holiday and quarter day 1 positive but t < 2.
