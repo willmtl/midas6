@@ -9728,3 +9728,17 @@ S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS
 - middle: A+D 36.03 / 1.96 / -8.77 | +7.38 / +8.17 / +6.04 (gap -10% 25.6%, -20% 36.6%)
 Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
 A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.
+
+## 2026-12-18 net-liquidity signal without leverage (wheel_netliq_nolev.py)
+Live wheel 31.26/1.83/-9.56. Levers on liquidity up/down weeks (4w WALCL-TGA-RRP > 0), puts never above cash. Placebo = signal shifted 26/52/78 weeks.
+| lever up/down | CAGR/Shp/DD | edge | IS | OOS | placebo edges |
+|---|---|---|---|---|---|
+| put delta 0.30/0.20 | 28.40/1.54/-15.83 | -17.86 | 29.65/1.52 | 27.53/1.62 | -20.06 -12.24 -8.30 |
+| put delta 0.25/0.15 | 29.07/1.72/-11.34 | -6.16 | 31.67/1.84 | 26.51/1.59 | -15.29 -14.01 -4.56 |
+| put delta 0.20/0.10 | 31.77/1.90/-10.77 | -2.24 | 34.95/2.06 | 28.53/1.73 | -15.26 -1.94 -9.77 |
+| call delta 0.30/0.50 | 30.14/1.69/-10.75 | -3.81 | 36.74/1.83 | 22.79/1.52 | -7.03 -12.25 -5.09 |
+| call delta 0.20/0.50 | 30.02/1.67/-11.44 | -5.43 | 36.33/1.80 | 22.95/1.54 | -8.44 -11.46 -5.70 |
+| puts 1.0/0.5x | 29.03/1.84/-8.87 | +0.07 | 30.49/1.97 | 27.93/1.72 | -6.79 -3.59 -5.25 |
+| no puts on down weeks | 27.01/1.75/-10.19 | -5.67 | 29.00/1.91 | 25.21/1.59 | -20.97 -6.21 -15.35 |
+| put 0.30/0.20 + call 0.30/0.50 | 30.54/1.52/-16.09 | -16.47 | 32.16/1.48 | 29.20/1.64 | -9.82 -25.73 -11.63 |
+Real signal beats every placebo, but no unlevered use beats the plain wheel at matched DD. Best: 1.0/0.5x ties (+0.07); put delta 0.20/0.10 Sharpe 1.90 but DD -10.77, edge -2.24, gain is IS (2.06) not OOS (1.73). Verdict: the signal only pays as extra size on up weeks (leverage); refuted without leverage.
