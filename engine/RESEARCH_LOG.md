@@ -10033,3 +10033,7 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   - QE start/expansion announcements (n 8, 2008-2020): S&P 20d +6.57 (t 2.1), Nasdaq 60d +13.74 (t 2.0); 3 of 8 at crash
     lows (2008-11, 2009-03, 2020-03). Taper/QT (n 8): S&P 60d -3.21 (t -1.7). Direction matches theory; n 8 each, rare
     events, buy-on-QE-announcement is a rule of thumb, not a backtest.
+- Tariff dip anatomy (S&P vs the 20-session high before each TPU spike), 2026-12-18: 2017-01 -0.6% (11d peak-to-peak),
+  2018-03 -7.1% low 19 sessions after the spike, back 49 later (73d); 2019-05 -6.8%, 13 + 13 (36d); 2025-02 -18.6%, 45 + 54
+  (106d); 2025-04 -13.7%, low 2 sessions after, back 23 later (33d); 2026-11 -11.8% so far, low 30 sessions after, not
+  recovered. Typical: bottom 2-6 weeks after the headline spike, back to the old high 1-2.5 months after the bottom.
