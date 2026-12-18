@@ -9767,3 +9767,11 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+
+## 2026-12-18 QQQ +1% day streaks (engine/experiments/qqq_up_streak.py)
+After exactly N straight closes > +1%, next day > +1% / next day up / mean next (base P(>1%) 21%):
+- QQQ 1999+: N=1 20.9% / 53.6% / -0.02% (n 1163); N=2 20.2% / 50.6% / -0.10% (243); N=3 27.1% / 54.2% / +0.15% (48);
+  N=4 7.7% / 23.1% / -1.51% (13); N=5 n 1.
+- NDX 1985+: N=2 25.1% / 55.9% (363); N=3 22.2% / 48.9% (90); N=4 20.0% / 35.0% / -0.83% (20).
+- 2010+: N=2 22.9% / 60.0% / +0.27% (105); N=3 13.0% / 43.5% (23).
+No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too rare (n 13-20) to trade.
