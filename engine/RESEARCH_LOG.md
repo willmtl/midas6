@@ -9771,3 +9771,6 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+Shift test (all IVR<=10 days, signal pattern rotated by random offsets to keep clustering, 2000 draws): 21d excess
++0.07% (band -1.20..+0.92, p 0.43); 63d excess -0.57% (band -2.93..+2.10, p 0.66). The +0.5% 63d gap was the
+non-overlapping sample's pick of days; using every signal day the sign flips. Noise, closed.

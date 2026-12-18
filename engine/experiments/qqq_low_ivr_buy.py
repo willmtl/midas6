@@ -78,3 +78,14 @@ for h in (21, 63):
             t = (s.mean() - b.mean()) / np.sqrt(s.var() / len(s) + b.var() / len(b)) if len(s) > 2 else np.nan
             cells.append(f"{s.mean() - b.mean():+6.2%} ({len(s):3d},{t:+.1f})")
         print(f"{b0:3d}-{min(b1, 100):3d}  {h:3d}  " + "  ".join(cells))
+
+# 4) shift test: the IVR<=10 day pattern rotated by a random offset (keeps its clustering), how often is the
+# mean forward return on signal days >= the real one
+print()
+for h in (21, 63):
+    fwd = (px.shift(-h) / px - 1).dropna()
+    m = sig.reindex(fwd.index).values
+    real = fwd[m].mean() - fwd.mean()
+    sh = [fwd.values[np.roll(m, k)].mean() - fwd.mean() for k in rng.integers(252, len(m) - 252, 2000)]
+    print(f"shift test h {h}: excess {real:+.2%}  shifted 95% band {np.percentile(sh, 2.5):+.2%}..{np.percentile(sh, 97.5):+.2%}"
+          f"  p {np.mean(np.array(sh) >= real):.2f}")
