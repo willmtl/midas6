@@ -4,6 +4,9 @@ Entry at the month's last close: put + call at DELTA, expiry nearest DTE. Daily 
   time  = close at 21 DTE
   roll  = when one leg's |delta| >= 2x the other's, buy the untested leg back and sell a new one in the same expiry at
           the tested leg's |delta| (max 0.50, strike never crosses the tested strike: no inverted strangle)
+  stop  = close both legs when the close touches a strike;  touch = roll the untested leg (as above) at a strike touch
+  out   = at a touch, close both and open a fresh DELTA strangle ~DTE out (max 3);  both = at 2x delta, re-centre both
+          legs at DELTA in the same expiry
 Sells at the bid, buys at the ask, $0.65/contract. Missing quote: max(intrinsic, last ask seen), counted (missing deep
 ITM legs are the big-move days). Settles at intrinsic on the expiry close. Return per trade on entry spot, 1x notional.
 IS <= 2023, OOS 2024+. Run: DTE=45 DELTA=0.16 python -m engine.experiments.qqq_strangle_managed"""
@@ -75,23 +78,42 @@ def run(d0, take, time, roll):
             return (cash - debit) / S0, rolls, "take"
         if time and (exp - d).days <= 21:
             return (cash - debit) / S0, rolls, "21dte"
-        if roll:
-            rp, rc = row(d, "P", legs["P"]["strike"], exp), row(d, "C", legs["C"]["strike"], exp)
-            if rp is None or rc is None:
-                continue
-            dp, dc = abs(rp.delta), abs(rc.delta)
-            if max(dp, dc) >= 2 * min(dp, dc) and min(dp, dc) < 0.5:
-                u, tested = ("C", "P") if dp > dc else ("P", "C")
-                new = sell(d, u, min(max(dp, dc), 0.5), exp, legs[tested]["strike"])
-                if new is not None and new[0]["strike"] != legs[u]["strike"]:
-                    cash -= ask(d, legs[u]) + fee
-                    legs[u], cash, rolls = new[0], cash + new[1], rolls + 1
+        if not roll:
+            continue
+        X = t.close[d]
+        touch = "P" if X <= legs["P"]["strike"] else "C" if X >= legs["C"]["strike"] else None
+        if roll == "stop" and touch:                       # close both legs at the touch
+            return (cash - debit) / S0, rolls, "stop"
+        if roll == "out" and touch and rolls < 3:          # close both, re-open a fresh DELTA strangle ~DTE out
+            P, C = sell(d, "P", DELTA), sell(d, "C", DELTA)
+            if P and C and P[0]["exp"] == C[0]["exp"] and P[0]["exp"] > exp:
+                cash += P[1] + C[1] - debit
+                legs, exp, rolls = {"P": P[0], "C": C[0]}, P[0]["exp"], rolls + 1
+            continue
+        rp, rc = row(d, "P", legs["P"]["strike"], exp), row(d, "C", legs["C"]["strike"], exp)
+        if rp is None or rc is None:
+            continue
+        dp, dc = abs(rp.delta), abs(rc.delta)
+        if roll == "both" and max(dp, dc) >= 2 * min(dp, dc):  # re-centre both legs at DELTA, same expiry
+            P, C = sell(d, "P", DELTA, exp), sell(d, "C", DELTA, exp)
+            if P and C and (P[0]["strike"], C[0]["strike"]) != (legs["P"]["strike"], legs["C"]["strike"]):
+                cash += P[1] + C[1] - debit
+                legs, rolls = {"P": P[0], "C": C[0]}, rolls + 1
+            continue
+        trig = touch if roll == "touch" else ("P" if dp > dc else "C") if roll == "delta2x" and max(dp, dc) >= 2 * min(dp, dc) and min(dp, dc) < 0.5 else None
+        if trig:                                           # roll the untested leg to the tested leg's delta
+            u = "C" if trig == "P" else "P"
+            new = sell(d, u, min(max(dp, dc), 0.5), exp, legs[trig]["strike"])
+            if new is not None and new[0]["strike"] != legs[u]["strike"]:
+                cash -= ask(d, legs[u]) + fee
+                legs[u], cash, rolls = new[0], cash + new[1], rolls + 1
     return None
 
 
 entries = [d for d, n in zip(idx[:-1], idx[1:]) if n.month != d.month and d in t.chain and not np.isnan(ivr.get(d, np.nan))]
-variants = {"hold to expiry": (0, 0, 0), "take 50%": (1, 0, 0), "take + 21 DTE": (1, 1, 0), "roll only": (0, 0, 1),
-            "take + 21 DTE + roll": (1, 1, 1)}
+variants = {"hold to expiry": (0, 0, 0), "take 50%": (1, 0, 0), "take + 21 DTE": (1, 1, 0), "roll only": (0, 0, "delta2x"),
+            "take + 21 DTE + roll": (1, 1, "delta2x")} | {f"{k}{n}": (tk, 0, k) for k in ("stop", "touch", "out", "both")
+                                                           for n, tk in (("", 0), (" + take", 1))}
 rows = []
 for d in entries:
     for name, v in variants.items():

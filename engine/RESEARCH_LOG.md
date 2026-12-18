@@ -9320,3 +9320,19 @@ Rolling the untested side loses in all 4 configs (-0.8..-4.9 CAGR vs the same va
 up-drift keeps testing the call and the rolled-up put collects little before the next leg out. Take/21 DTE cut the worst
 trade (-13.5% to -6.5%) but not the mean. IVR > 50 + management: every variant negative (45 DTE 0.16d).
 Verdict: management doesn't rescue the QQQ strangle; best cell (30 DTE 0.20d take 50%, Sharpe 0.77) < QQQ buy & hold.
+
+## 2026-12-18: managed QQQ strangle, 4 more adjustment styles (same script, modes stop/touch/out/both)
+
+stop = close both at a strike touch (close); touch = roll untested leg to the tested delta at a touch; out = at a touch
+close both, re-open a fresh strangle ~DTE out (max 3); both = at 2x delta re-centre both legs at DELTA, same expiry.
+CAGR / Sharpe, all entries (no-adjust best: 30 DTE 0.20d take 50% 4.4 / 0.77):
+| mode | 45 DTE 0.16d | 45 DTE 0.20d | 30 DTE 0.20d | 30 DTE 0.30d |
+| stop | -2.3 / -0.38 | -2.0 / -0.33 | -2.5 / -0.49 | -2.2 / -0.63 |
+| stop + take | -0.8 / -0.14 | -2.3 / -0.46 | -1.2 / -0.26 | -1.5 / -0.43 |
+| touch | -4.3 / -0.35 | -5.5 / -0.46 | -0.2 / 0.02 | -3.2 / -0.36 |
+| out | -0.6 / -0.02 | -0.7 / -0.01 (DD -30.5) | n/a | -2.3 / -0.11 (DD -35.5) |
+| both | -6.9 / -1.15 | -7.7 / -1.16 | -4.2 / -0.85 | -4.2 / -0.73 |
+Every adjustment loses vs no adjustment; OOS 2024+ all negative. Stops cap the worst trade (-5%) but lock in losses on
+moves that would have come back (win rate 40-48%). touch/both re-trigger while price sits past a strike (5-12 rolls per
+trade): each roll pays the spread twice. Missing buy-back quotes priced at max(intrinsic, last ask): 92-202 per run.
+Verdict: no management style rescues the QQQ short strangle; the call leg against QQQ's up-drift is the problem.
