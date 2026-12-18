@@ -9757,3 +9757,22 @@ QQQ 2021+ high-net weeks +0.60% vs low +0.01% next week, t 2.7; long only net >=
 (= short-term momentum, mostly DD control). No costs (≈ 20 switches / year).
 B) Top 500 stocks 2021+, weekly quintiles, no costs: net q4-q0 +0.17%/wk t 1.3; 2021-2023 +0.38 t 2.2, 2024+ -0.04 t -0.2.
 Long top-net book 7.6 / 0.48 / -24.9 vs SPY 12.1 / 0.78. Sign flips by half: no edge.
+
+## 2026-12-18 tasty canon strangle on SPY / IWM + IV rank direction (`qqq_strangle_managed.py` TK=, `strangle_ivr_synth.py`)
+
+tastylive core rule: 0.16d strangle, 45 DTE, take 50%, sell at high IVR. `qqq_strangle_managed.py` now takes TK (vol index
+VIX/RVX/VXN for IVR), TAKE, same bid/ask fills, monthly entry 2020-01..2026-10. Sharpe [all | IS <=2023 | OOS 2024+]:
+| variant | SPY | IWM |
+| hold to expiry | 0.47 / 0.49 / 0.43 (CAGR 2.9, DD -9.1) | 0.08 / -0.29 / 1.73 (DD -25.7) |
+| take 50% | 0.61 / 0.58 / 0.65 | -0.02 / -0.44 / 3.59 |
+| take + 21 DTE | 0.59 / 0.70 / 0.40 | 0.35 / 0.36 / 0.36 |
+| IVR > 50, take 50% | -0.19 / 0.04 / -0.59 (n 12) | -0.16 / -0.23 / 0.20 |
+| IVR < 30, take 50% | 2.32 / 2.40 / 2.21 (n 59, CAGR 4.6, DD -2.4) | 0.63 / 0.09 / 2.70 (n 50) |
+Gate placebo (random months, same count, 5000x): IVR < 30 p 0.006 SPY, 0.052 IWM, 0.011-0.070 QQQ. Months out of the gate
+lose -0.4..-0.7% on all three.
+Long-history check: BS strangle priced at VIX/VXN (no skew), every 21 sessions, 1994+/2002+. High IVR is BETTER in every
+era (SPY <30 minus >50 t -1.1 / -2.7 / -3.4 for 93-08 / 09-19 / 20-26; QQQ +0.1 / -3.7 / -5.3). It disagrees with the real
+chains on the 2020-26 overlap (synthetic >50 +2.1%/trade, chains negative), so the chain result hangs on 12-23 high-IVR
+month-end entries (2020, 2022) and the synthetic on skew-free credits: neither direction is reliable.
+Verdict: canon strangle Sharpe <= 0.61 on SPY, ~0 on IWM, below buy & hold; the IVR gate direction is sample-dependent,
+no tradable rule. 50% take helps Sharpe a little on SPY only (0.47 to 0.61). Nothing adopted.
