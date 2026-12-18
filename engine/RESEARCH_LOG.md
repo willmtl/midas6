@@ -10073,3 +10073,12 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
    HR 0.73 p 0.07, depth slows recovery p<0.001. Open (censored): 2026-09-28 -10%, 2026-10-30 -9%, 2026-11-03 -9%.
 5. Walk-forward 2005+ AUC 3/10/40: vol20 alone 0.84/0.73/0.61; tree d3 0.79/0.71/0.61; 2 layers 0.74/0.62/0.56; boosting
    0.76/0.67/0.55 with Brier skill <= 0 (overfit). Verdict: the layers are mostly realized vol; only shock-in-uptrend adds.
+
+## 2026-12-18 Nasdaq relief rallies: can we tell which ones hold? (engine/experiments/relief_rally.py)
+Event: Nasdaq +5% in 3 sessions starting >= 10% below its 252d high, cooldown 20; 1985+, n 65 with 40 sessions.
+Up 3/10/40: 51/54/57% vs all days 57/60/65; retest of the pre-rally 20d low within 40: 48%.
+Splits up40: VIX >= 30 71% vs < 30 46%; depth -10..-20% 68% vs <= -20% 52%; rally >= 8% 29% (n 7); under 200d & 10y +0.75
+in 6m 1/6 up, 5/6 retest (2002 + five 2022 rallies). Logit up10/up40/retest: no |t| > 2.3 in both halves, signs flip.
+Today 2026-12-18: +7.7%, depth -16.3%, under 200d, 10y +0.5 in 6m (below the 0.75 cut), VIX 17.4. Dec 1 rally failed
+(-6.8% at 10); Apr 2 2026 held (+23.8% at 40). Verdict: not predictable beyond a coin flip; only the rates-rising bear
+shape (n 6) leans to failure, and today is borderline on it.
