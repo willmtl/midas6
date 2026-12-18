@@ -3,8 +3,8 @@
 # usage: engine/experiments/tasty_dl.sh <ids file>   (run from anywhere; state lives in engine/.cache/tasty)
 # yt-dlp + curl_cffi are scanned copies in engine/.cache/tools (src, cc), not installed.
 set -u
+IDS=$(realpath -e "$1") || exit 1
 cd "$(dirname "$0")/../.cache/tasty"
-IDS=$(realpath "$1")
 export PYTHONPATH=../tools/cc:../tools/src
 while :; do
   rm -f subs/*.part; ls subs | sed 's/\..*//' | sort -u > done.txt
