@@ -9681,3 +9681,12 @@ Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_
 with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
 Update (same day, user): tabs restored but marked red with a LIQUIDATION RISK banner at the top of each (Best combo Sharpe /
 CAGR / middle, Wheel + naked put), quoting each tab's gap stress. Generator exclusion reverted; the rule stays: not for live.
+
+## 2026-12-18: best combos redone without liquidation risk (SAFE=1 PAGE=1 wheel_combo_full.py)
+S0 and L stacks excluded; added D+H, S5+H, S5+D+H. Data through 2026-12-16 (cache, today pinned 2026-12-17; red tabs ended 12-15:
+S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS/OOS), 3 green tabs on qqq_wheel.html:
+- Sharpe: A+D+H 34.49 / 2.02 / -7.94 | +8.22 / +9.14 / +6.92
+- CAGR:   S5+D 36.17 / 1.93 / -12.60 | -1.75 / +6.56 / -2.64 (loses to plain leverage OOS; gap -10% 19.0%, -20% 36.0%)
+- middle: A+D 36.03 / 1.96 / -8.77 | +7.38 / +8.17 / +6.04 (gap -10% 25.6%, -20% 36.6%)
+Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
+A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.
