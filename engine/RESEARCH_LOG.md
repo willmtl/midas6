@@ -9794,3 +9794,5 @@ Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by
 - 200d split: below-200 bursts do better (bear-rally guess not supported: they bounce, not lag).
 - Step-aside never beats B&H on Sharpe 2021+ on any ETF (QQQ best z>2.5 H5 0.77 vs 0.70, out 2%, ~6 events);
   QQQ 20dMA+6% full-period 0.52 vs 0.44 = dot-com only, 2021+ 0.60 vs 0.70. Refuted: strong runs are not reversals.
+- QQQ RSI14>75 raw fwd (first per 5d): 60d mean +6.2% (1999-08, n 11), +2.6% down 30% (2009-20, n 27) vs all +5.4% down 20%,
+  -0.1% down 50% (2021+, n 12) vs +3.8% down 31%. Not a reversal, just flat-ish: QQQ was still up or flat. Watch item closed.
