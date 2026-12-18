@@ -9785,3 +9785,15 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
 User: "sometimes it's better to hold QQQ". Return splice, switch costs ignored, QQQ price only. 2020-03 to 2026-12-16.
 wheel 31.26/1.83/-9.56; QQQ B&H 17.32/0.76/-35.62; QQQ on liquidity-up weeks + wheel else 23.94/1.10/-20.29; wheel up + QQQ else 24.25/1.18/-39.70; QQQ up + cash else 11.77/0.67/-19.62.
 Per year QQQ beat the wheel in 2021 (26.8 vs 17.5), 2023 (53.8 vs 27.2), 2024 (24.8 vs 11.5); wheel won 2020, 2022 (+26.6 vs -33.1), 2025, 2026. Switching to shares on up weeks loses 7 CAGR and doubles DD: the liquidity signal does not tell which years QQQ wins. Refuted.
+
+## 2026-12-18 net liquidity: switch to shares on up weeks (wheel_netliq_shares.py)
+User: "better to just buy stocks on those weeks / find a way to switch to shares". Up weeks (53% of days) hold shares, wheel otherwise, no margin, 0.10% per switch (13.4/yr).
+Diagnostic: mean daily % on up / down days: wheel 0.133 / 0.090, QQQ 0.098 / 0.051. The signal marks weeks when the wheel itself does well; shares do not beat it there.
+| book | CAGR / Sharpe / DD | edge | IS | OOS |
+|---|---|---|---|---|
+| wheel | 31.26 / 1.83 / -9.56 | 0 | 33.20 / 1.91 | 29.55 / 1.76 |
+| QQQ up wks, wheel else | 22.28 / 1.04 / -21.64 | -39.5 | 27.57 / 1.18 | 16.44 / 0.87 |
+| QLD up wks, wheel else | 29.42 / 0.84 / -37.85 | -32.9 | 40.68 / 1.01 | 17.51 / 0.63 |
+| TQQQ up wks, wheel else | 30.96 / 0.76 / -54.79 | -31.4 | 46.98 / 0.94 | 14.76 / 0.52 |
+| half QQQ + half wheel up wks | 26.97 / 1.44 / -15.63 | -18.7 | 30.72 / 1.56 | 23.01 / 1.32 |
+Refuted: every share switch loses CAGR and Sharpe, OOS worst. Only way to use the signal for CAGR = more puts (2.0/1.0 lever, edge +3.79).
