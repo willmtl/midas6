@@ -9729,6 +9729,19 @@ S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS
 Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
 A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.
 
+## 2026-12-18 net-liquidity signal without leverage (wheel_netliq_nolev.py)
+Live wheel 31.26/1.83/-9.56. Levers on liquidity up/down weeks (4w WALCL-TGA-RRP > 0), puts never above cash. Placebo = signal shifted 26/52/78 weeks.
+| lever up/down | CAGR/Shp/DD | edge | IS | OOS | placebo edges |
+|---|---|---|---|---|---|
+| put delta 0.30/0.20 | 28.40/1.54/-15.83 | -17.86 | 29.65/1.52 | 27.53/1.62 | -20.06 -12.24 -8.30 |
+| put delta 0.25/0.15 | 29.07/1.72/-11.34 | -6.16 | 31.67/1.84 | 26.51/1.59 | -15.29 -14.01 -4.56 |
+| put delta 0.20/0.10 | 31.77/1.90/-10.77 | -2.24 | 34.95/2.06 | 28.53/1.73 | -15.26 -1.94 -9.77 |
+| call delta 0.30/0.50 | 30.14/1.69/-10.75 | -3.81 | 36.74/1.83 | 22.79/1.52 | -7.03 -12.25 -5.09 |
+| call delta 0.20/0.50 | 30.02/1.67/-11.44 | -5.43 | 36.33/1.80 | 22.95/1.54 | -8.44 -11.46 -5.70 |
+| puts 1.0/0.5x | 29.03/1.84/-8.87 | +0.07 | 30.49/1.97 | 27.93/1.72 | -6.79 -3.59 -5.25 |
+| no puts on down weeks | 27.01/1.75/-10.19 | -5.67 | 29.00/1.91 | 25.21/1.59 | -20.97 -6.21 -15.35 |
+| put 0.30/0.20 + call 0.30/0.50 | 30.54/1.52/-16.09 | -16.47 | 32.16/1.48 | 29.20/1.64 | -9.82 -25.73 -11.63 |
+Real signal beats every placebo, but no unlevered use beats the plain wheel at matched DD. Best: 1.0/0.5x ties (+0.07); put delta 0.20/0.10 Sharpe 1.90 but DD -10.77, edge -2.24, gain is IS (2.06) not OOS (1.73). Verdict: the signal only pays as extra size on up weeks (leverage); refuted without leverage.
 ## 2026-12-18: monthly gap-up / gap-down counts as a next-month signal (gap_count_month.py) — no edge
 Gap = open / prior close - 1; counted per month at |gap| > 0.25% and > 0. SPY averages 6.5 up / 4.8 down gaps a month
 (> 0.25%), 11.8 / 9.1 any size; QQQ 7.7 / 5.9, IWM 7.5 / 5.7.
@@ -9792,3 +9805,36 @@ expiries, high >= 0.8 vs low <= 0.2. Moves: expiry week and the 5 sessions after
   week after OOS only. Put-heavy expiring OI (pcr): no direction, index expiry-week |move| +0.12 sigma t 2.0, OOS t 0.9.
 - Verdict: refuted. Expiry size adds nothing beyond the known OPEX-week calendar (2026-12-14: SPY OPEX week -0.24 t -1.0
   2017-26, 2017-19 opposite sign). No standalone trade.
+
+
+## 2026-12-18 wheel vs holding QQQ, liquidity switch to shares (wheel_netliq_hold.py)
+User: "sometimes it's better to hold QQQ". Return splice, switch costs ignored, QQQ price only. 2020-03 to 2026-12-16.
+wheel 31.26/1.83/-9.56; QQQ B&H 17.32/0.76/-35.62; QQQ on liquidity-up weeks + wheel else 23.94/1.10/-20.29; wheel up + QQQ else 24.25/1.18/-39.70; QQQ up + cash else 11.77/0.67/-19.62.
+Per year QQQ beat the wheel in 2021 (26.8 vs 17.5), 2023 (53.8 vs 27.2), 2024 (24.8 vs 11.5); wheel won 2020, 2022 (+26.6 vs -33.1), 2025, 2026. Switching to shares on up weeks loses 7 CAGR and doubles DD: the liquidity signal does not tell which years QQQ wins. Refuted.
+
+## 2026-12-18 net liquidity: switch to shares on up weeks (wheel_netliq_shares.py)
+User: "better to just buy stocks on those weeks / find a way to switch to shares". Up weeks (53% of days) hold shares, wheel otherwise, no margin, 0.10% per switch (13.4/yr).
+Diagnostic: mean daily % on up / down days: wheel 0.133 / 0.090, QQQ 0.098 / 0.051. The signal marks weeks when the wheel itself does well; shares do not beat it there.
+| book | CAGR / Sharpe / DD | edge | IS | OOS |
+|---|---|---|---|---|
+| wheel | 31.26 / 1.83 / -9.56 | 0 | 33.20 / 1.91 | 29.55 / 1.76 |
+| QQQ up wks, wheel else | 22.28 / 1.04 / -21.64 | -39.5 | 27.57 / 1.18 | 16.44 / 0.87 |
+| QLD up wks, wheel else | 29.42 / 0.84 / -37.85 | -32.9 | 40.68 / 1.01 | 17.51 / 0.63 |
+| TQQQ up wks, wheel else | 30.96 / 0.76 / -54.79 | -31.4 | 46.98 / 0.94 | 14.76 / 0.52 |
+| half QQQ + half wheel up wks | 26.97 / 1.44 / -15.63 | -18.7 | 30.72 / 1.56 | 23.01 / 1.32 |
+Refuted: every share switch loses CAGR and Sharpe, OOS worst. Only way to use the signal for CAGR = more puts (2.0/1.0 lever, edge +3.79).
+
+## 2026-12-18 rebound detectors: lag, false signals, forward returns (`rebound_detectors.py`)
+Five bottom detectors, 20-session cooldown. lag = sessions after the prior 60d low; missed = % gain from that low; held = no close below that low in 60 sessions; fwd60 vs base60 = all days >= 10% below the 252d high.
+NASDAQCOM 1989+ (follow-through day without volume condition):
+
+| detector | n | held % | lag | missed % | fwd60 | base60 | t |
+|---|---|---|---|---|---|---|---|
+| VIX reversal | 74 | 60.3 | 12 | 9.6 | 6.63 | 3.16 | 2.16 |
+| Follow-through day | 136 | 67.4 | 25.5 | 11.0 | 4.61 | 3.16 | 1.20 |
+| Off the low 8% | 152 | 77.5 | 42 | 16.8 | 4.38 | 3.16 | 1.04 |
+
+Eras (t vs base): 2000-08 VIX 1.08 / FTD 0.75 / off-low 0.13 (held 42-60%); 2009-19 -1.95 / -2.60 / -1.78; 2020+ 0.71 / 0.44 / -0.25.
+QQQ 2017+ with top-500 breadth proxies: breadth thrust n 11 held 63.6 lag 9 missed 9.0 fwd60 2.98 vs 6.44 t -1.00; 90% up day n 24 held 58.3 lag 26.5 fwd60 5.08 t -0.58.
+11 bottoms >= 15% since 1990: first signal 1-54 sessions after the low at +3..+19% from it; 0-4 false signals per detector in the 120 sessions before each low.
+Verdict: no detector beats simply buying any day >= 10% off the high (only VIX reversal t 2.16 full-sample, carried by 1989-2008, negative 2009-19). Earlier lore table (short lags, few false signals) not supported.
