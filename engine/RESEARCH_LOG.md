@@ -9679,3 +9679,5 @@ x2 margin call at -10%, maintenance 1.15-1.19, -20% gap costs 60% of equity) and
 2.90x short-put notional, -20% gap -52.9% to -77%). Removed tabs: Best combo Sharpe (A+D+L+H), Best combo CAGR (S0+D+L),
 Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_combo_full.py` PAGE picks now skip any stack
 with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
+Update (same day, user): tabs restored but marked red with a LIQUIDATION RISK banner at the top of each (Best combo Sharpe /
+CAGR / middle, Wheel + naked put), quoting each tab's gap stress. Generator exclusion reverted; the rule stays: not for live.
