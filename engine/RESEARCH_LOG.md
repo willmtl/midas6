@@ -10082,3 +10082,6 @@ in 6m 1/6 up, 5/6 retest (2002 + five 2022 rallies). Logit up10/up40/retest: no 
 Today 2026-12-18: +7.7%, depth -16.3%, under 200d, 10y +0.5 in 6m (below the 0.75 cut), VIX 17.4. Dec 1 rally failed
 (-6.8% at 10); Apr 2 2026 held (+23.8% at 40). Verdict: not predictable beyond a coin flip; only the rates-rising bear
 shape (n 6) leans to failure, and today is borderline on it.
+Era split (relief rallies held at 40 sessions): 1985-2008 50% (n 36), 2009-2019 69% (n 16), 2020+ 62% (n 13). 2020+: the six
+2022 Fed-hiking rallies held 2/6 with 5/6 retests; the other seven (COVID, 2021, 2023, 2025 tariffs, Apr 2026) held 6/7 with 1/7
+retest. Fed-driven vs shock-driven, n tiny.
