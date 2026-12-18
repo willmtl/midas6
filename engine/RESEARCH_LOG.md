@@ -9992,3 +9992,17 @@ EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade retur
 - Both legs lose (SPY mid: BWB -1.6% of capital, diagonal -0.5%). Take hits only 7-14% of trades.
 - His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
 Refuted; discretionary rolls are the only untested part.
+
+## 2026-12-18 Geopolitical themes (war, Russia/Ukraine, Israel/Iran) — engine/themes.py
+Data: Caldara-Iacoviello GPR daily 1985+ (acts / threats split, 11 labelled events) + monthly country indices (no Iran series);
+yfinance ^GSPC/^IXIC 1985+, CL=F/GC=F 2000+. Descriptive: GPR counts war articles, it is news flow, not a forecast.
+- GPR spikes (log z > 2.5 vs trailing 250d, n 40), excess vs all days: S&P day 1 +0.23 (t 1.3), Nasdaq +0.30 (t 1.5),
+  oil -0.76 (t -1.6), gold -0.31 (t -1.5). No selloff after war news; mild bounce.
+- Acts spikes (war actually starts): gold day 1 -0.83 (t -2.5, n 19), Nasdaq 2009+ +0.54 (t 2.0, n 8). Threats: all |t| < 2.
+- Labelled events (n 11): S&P day 1 -0.06, oil +1.02, gold +0.46, all t < 2.
+- GPR 30d mean in trailing 5y top decile: oil next 20d -2.72% vs +1.30% (non-overlapping t -3.0); 60d t -0.8. Equities nothing.
+- Country spike months, next-month excess: Russia (n 9) S&P -2.87, Nasdaq -3.17, oil -5.97; Ukraine (n 2) Nasdaq -6.58;
+  Israel (n 8) S&P +2.06, Nasdaq +3.64, oil -3.86; China S&P +0.95; Taiwan no spikes. n too small for a rule.
+- Diary: weekly GPR z + labelled event in each week's context line, "geopolitics" regime in attribute(). Live wheel 2020+:
+  normal weeks +0.46%/wk (n 289), war-news high +1.05 (n 40), spike +0.76 (n 25): wheel earns more in war-news weeks (VRP).
+Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news too thin for other themes (tariffs, AI, banks).
