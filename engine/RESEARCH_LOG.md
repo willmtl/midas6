@@ -9644,3 +9644,19 @@ cash account.
 H4 rule: split the account in two. Half A: 7d put at 0.50 delta when QQQ > SMA200 and VXN < its 1y median ("calm
 rise"), else 0.20 ("choppy" or "slide"). Half B: the final wheel (0.20). While QQQ < SMA200 ("slide"), each half
 also sells a 7d 0.20/0.10-delta call spread, 2 per 100-share equivalent of its equity, held to expiry.
+
+## 2026-12-18 Standalone QQQ 0.20d 7 DTE put: exits by price action since the sale (lead)
+
+`qqq_put_take50.py`, MOVE=1 and DAYS=1. EOD closes; after any exit a new 0.20d put is sold at the same close.
+CAGR / Sharpe / DD [all | IS <=2023 | OOS 2024+]. Hold to expiry: 11.5 / 1.22 / -17.2 | 1.15 | 1.41.
+
+- MOVE (QQQ vs entry close, any day): take on QQQ +x% always hurts IS. Stop only at -5%: 10.7 / 1.42 / -9.5 | 1.53 | 1.32
+  (14 stops). Tighter stops (-1..-3%) cut CAGR to 6-8%.
+- DAYS (session k after the sale, QQQ up/flat/down by band b, each class close+re-sell or hold; 168 rules ranked by IS):
+  day 1, QQQ <= -1% vs entry: close + re-sell, else hold: **10.5 / 1.53 / -10.5 | IS 1.52 | OOS 1.55**, 85 exits.
+  Neighbours hold: band 0.5% 1.41/1.59, 2% 1.57/1.24. Placebo (random day-1 closes at the same rate, 100 draws):
+  median Sharpe 1.03, p 0.00. Closing on up moves or flat days does not help OOS.
+- Price structure (every session since the sale HH+HL = up, LH+LL = down): best day-1 down close IS 1.18 / OOS 1.67,
+  day-2 down 1.28 / 1.02; weaker than the % band.
+Lead: a day-1 -1% stop lifts Sharpe 1.22 -> 1.53 at -1 CAGR, both halves, beats placebo. Best-of-168 search; 5-min fills
+and the 0.20 put after the stop not checked intraday.
