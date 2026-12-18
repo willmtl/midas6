@@ -9670,3 +9670,10 @@ User: not a fixed 1.25x, just the margin needed to sell one more put than cash c
 
 IS 35.92 / OOS 31.45 (T-bill). Plain lev frontier at DD -10.56 gives ~33.55: floor+1 = same as plain leverage (~1.07x), no extra edge.
 Pick it only as a leverage dial; T-bill still worth ~2 CAGR.
+
+## 2026-12-18: S0 and L struck from the QQQ wheel page (user decision)
+Rule (user): no technique that can get a margin call on a -10% QQQ gap. Struck: S0 (naked 0.20 put in share weeks; naked put
+x2 margin call at -10%, maintenance 1.15-1.19, -20% gap costs 60% of equity) and L (late take as modelled = two short puts,
+2.90x short-put notional, -20% gap -52.9% to -77%). Removed tabs: Best combo Sharpe (A+D+L+H), Best combo CAGR (S0+D+L),
+Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_combo_full.py` PAGE picks now skip any stack
+with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
