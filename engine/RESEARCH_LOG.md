@@ -9740,6 +9740,14 @@ B) Top 500 stocks PIT 2021+, quintile sort on next-month excess vs universe: up 
 -0.42 t -0.6, net +0.66 t 1.0, same sign both halves but t < 1. Best book (net q4) 4.7 / 0.35 / -23.4 vs SPY 11.5 / 0.80.
 Verdict: gap counts don't predict next month. Possible lead only: IWM/DIA many-down-gap months 2021+ (= known dip bounce).
 
+## 2026-12-18: buy QQQ when IV rank <= 10% (qqq_low_ivr_buy.py) — no edge
+IVR = (VXN - 252d low) / (252d high - 252d low), same rule as live/iv_rank.py; 2002-2026, IVR <= 10 on 21% of days.
+Non-overlapping forward returns, signal vs all days: 5d +0.21% vs +0.28% (t -0.47); 21d +1.49% vs +1.17% (t +0.60,
+2020+ +2.92% vs +1.63% t 1.26 only); 63d +4.06% vs +3.56% (t +0.32). 2009-19 slightly worse than baseline at 21/63d.
+Standalone hold H days after each signal: B&H 12.9 / 0.65 / -53.4; hold 5 3.9 / 0.48 / -24.3 (placebo p 0.72);
+hold 21 6.9 / 0.64 / -25.8 (p 0.62); hold 63 7.5 / 0.55 / -42.5 (p 1.00). Lower DD = less time in market only.
+Verdict: low IV rank is not a buy signal for QQQ; returns after it = ordinary days.
+
 ## 2026-12-18: same gap-count study on weeks (FREQ=W gap_count_month.py) — no edge, one 2020+ lead
 Weekly SPY ~1.5 up / 1.1 down gaps > 0.25% (2.7 / 2.1 any size). Corr(net, next week) |r| <= 0.12 everywhere.
 A) Indices: only 2020+ QQQ (> 0.25%) and 2021+ SPY (any gap) show "net >= 0 week = better next week":
