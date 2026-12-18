@@ -9775,6 +9775,32 @@ Follow-up, does the size matter (excess vs all days, non-overlapping): 21d IVR 0
 No dose-response: lowest bucket not best; 2009-19 negative in every low bucket. Only 2020+ 21d is monotonic
 (+1.47 / +1.36 / +0.91 / +0.35 / -0.14 / -1.48 / -1.35%) but n 15-25 and t <= 1.0. Size doesn't rescue it.
 
+## 2026-12-18 tasty canon strangle on SPY / IWM + IV rank direction (`qqq_strangle_managed.py` TK=, `strangle_ivr_synth.py`)
+
+tastylive core rule: 0.16d strangle, 45 DTE, take 50%, sell at high IVR. `qqq_strangle_managed.py` now takes TK (vol index
+VIX/RVX/VXN for IVR), TAKE, same bid/ask fills, monthly entry 2020-01..2026-10. Sharpe [all | IS <=2023 | OOS 2024+]:
+| variant | SPY | IWM |
+| hold to expiry | 0.47 / 0.49 / 0.43 (CAGR 2.9, DD -9.1) | 0.08 / -0.29 / 1.73 (DD -25.7) |
+| take 50% | 0.61 / 0.58 / 0.65 | -0.02 / -0.44 / 3.59 |
+| take + 21 DTE | 0.59 / 0.70 / 0.40 | 0.35 / 0.36 / 0.36 |
+| IVR > 50, take 50% | -0.19 / 0.04 / -0.59 (n 12) | -0.16 / -0.23 / 0.20 |
+| IVR < 30, take 50% | 2.32 / 2.40 / 2.21 (n 59, CAGR 4.6, DD -2.4) | 0.63 / 0.09 / 2.70 (n 50) |
+Gate placebo (random months, same count, 5000x): IVR < 30 p 0.006 SPY, 0.052 IWM, 0.011-0.070 QQQ. Months out of the gate
+lose -0.4..-0.7% on all three.
+Long-history check: BS strangle priced at VIX/VXN (no skew), every 21 sessions, 1994+/2002+. High IVR is BETTER in every
+era (SPY <30 minus >50 t -1.1 / -2.7 / -3.4 for 93-08 / 09-19 / 20-26; QQQ +0.1 / -3.7 / -5.3). It disagrees with the real
+chains on the 2020-26 overlap (synthetic >50 +2.1%/trade, chains negative), so the chain result hangs on 12-23 high-IVR
+month-end entries (2020, 2022) and the synthetic on skew-free credits: neither direction is reliable.
+Verdict: canon strangle Sharpe <= 0.61 on SPY, ~0 on IWM, below buy & hold; the IVR gate direction is sample-dependent,
+no tradable rule. 50% take helps Sharpe a little on SPY only (0.47 to 0.61). Nothing adopted.
+Follow-up (user asked about the 2.32): the SPY IVR < 30 + take 50% book dodged Covid by entry-date luck. 2020-01-31 entry
+had IVR 56 (VIX jumped late Jan) and is the worst trade of the whole sample (-8.6%), so the gate skipped it. The synthetic
+(21-session grid, different dates) caught a low-IVR Feb 2020 entry: -27% of notional in one trade. Synthetic IVR < 30 book
+Sharpe by era: SPY 1.31 / 2.34 / 0.38, QQQ 0.64 / 1.20 / 0.48 (93-08 / 09-19 / 20-26); all-months book beats it in most
+eras. Worst synthetic <30 trades: SPY 2020-02 -27.0, 2002-05 -7.6; QQQ 2008-08 -17.9. CAGR 4.6% on 1x notional needs ~3x to
+matter, where a -27% month = ~-80%. Verdict unchanged: crash-from-calm risk is the whole risk of low-IVR selling, and the
+2020+ chain sample has no such entry.
+
 ## 2026-12-18: gap-count study 2021+ only (START=2021, months and weeks), split 2021-2023 | 2024+
 Monthly: no rule holds in both halves. SPY/QQQ net >= 0 timing below B&H both halves (QQQ 2021+ 3.8 / 0.33 vs 14.5 / 0.77).
 IWM > 0.25%: many-down-gap months bounce only 2024+ (corr -0.50, low tercile +3.8% vs high -1.1% next month, t -4.6;
