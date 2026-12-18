@@ -9838,3 +9838,16 @@ Eras (t vs base): 2000-08 VIX 1.08 / FTD 0.75 / off-low 0.13 (held 42-60%); 2009
 QQQ 2017+ with top-500 breadth proxies: breadth thrust n 11 held 63.6 lag 9 missed 9.0 fwd60 2.98 vs 6.44 t -1.00; 90% up day n 24 held 58.3 lag 26.5 fwd60 5.08 t -0.58.
 11 bottoms >= 15% since 1990: first signal 1-54 sessions after the low at +3..+19% from it; 0-4 false signals per detector in the 120 sessions before each low.
 Verdict: no detector beats simply buying any day >= 10% off the high (only VIX reversal t 2.16 full-sample, carried by 1989-2008, negative 2009-19). Earlier lore table (short lags, few false signals) not supported.
+
+
+## 2026-12-18: Pine "DD Downside - Relative Leadership" on Mag 7, green on daily AND weekly (backend/mag7_dd_relative.py)
+Score 0.7*DD(stock/QQQ) + 0.3*DD(QQQ/SPY), user defaults (5/14/30/0.05). Long a name while green, else cash 0%; MOC close->close,
+no costs, equal-weight 7 sleeves, 2015-11 to now. Weekly = live weekly bar at each daily close; wk-done = last completed week.
+CAGR / Sharpe / MaxDD (all | 2021+):
+- B&H          34.7 / 1.18 / -49.4 | 23.2 / 0.85 / -49.4
+- daily        19.9 / 1.09 / -42.0 | 16.7 / 0.95
+- weekly       17.5 / 0.95 / -33.5 | 14.9 / 0.90
+- daily+weekly 15.4 / 0.99 / -27.9 | 14.1 / 0.98   (48% of days long)
+- daily+wk-done 15.4 / 1.08 / -23.2 | 14.1 / 1.10  (42% long)
+Verdict: no edge. Full period loses CAGR and Sharpe to B&H; filter just halves exposure (0.5x B&H at 42-48% time
+would be ~17-19% CAGR, DD ~-25%). 2021+ Sharpe edge +0.13..+0.25 comes from 2022 cash; NVDA only name near B&H.
