@@ -9780,3 +9780,8 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+
+## 2026-12-18 wheel vs holding QQQ, liquidity switch to shares (wheel_netliq_hold.py)
+User: "sometimes it's better to hold QQQ". Return splice, switch costs ignored, QQQ price only. 2020-03 to 2026-12-16.
+wheel 31.26/1.83/-9.56; QQQ B&H 17.32/0.76/-35.62; QQQ on liquidity-up weeks + wheel else 23.94/1.10/-20.29; wheel up + QQQ else 24.25/1.18/-39.70; QQQ up + cash else 11.77/0.67/-19.62.
+Per year QQQ beat the wheel in 2021 (26.8 vs 17.5), 2023 (53.8 vs 27.2), 2024 (24.8 vs 11.5); wheel won 2020, 2022 (+26.6 vs -33.1), 2025, 2026. Switching to shares on up weeks loses 7 CAGR and doubles DD: the liquidity signal does not tell which years QQQ wins. Refuted.
