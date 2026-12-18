@@ -9810,6 +9810,18 @@ Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe
   better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
 - SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
 - IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
+
+## Flyagonal (Steve Guns, Theta Profits y_7vCLAcc9c), 2026-12-18: no edge
+
+Call broken-wing butterfly above spot (1.0016 / 2x 1.0094 / 1.0189, 8-10 DTE) + put diagonal (short 0.97 front, long
+0.97-DIAG at ~2x DTE). Take +10% of capital, out at 4 DTE, rolls not modelled. SPY/QQQ/IWM EOD chains 2020-2026 (no SPXW
+EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade return on capital, Sharpe x sqrt(52):
+- bid/ask: SPY -4.3%/trade Sharpe -2.28, QQQ -10.8% -3.54, IWM -9.3% -3.98.
+- mid: SPY -2.0% win 55% Sharpe -1.21 (IS -1.09 / OOS -1.43), QQQ -5.6% -2.32, IWM -3.7% -1.81.
+- calendar (DIAG=0, mid): SPY -1.23, QQQ -2.63, IWM -2.02. No take (mid): SPY -1.32, same picture.
+- Both legs lose (SPY mid: BWB -1.6% of capital, diagonal -0.5%). Take hits only 7-14% of trades.
+- His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
+Refuted; discretionary rolls are the only untested part.
 Shift test (all IVR<=10 days, signal pattern rotated by random offsets to keep clustering, 2000 draws): 21d excess
 +0.07% (band -1.20..+0.92, p 0.43); 63d excess -0.57% (band -2.93..+2.10, p 0.66). The +0.5% 63d gap was the
 non-overlapping sample's pick of days; using every signal day the sign flips. Noise, closed.
