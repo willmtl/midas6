@@ -9695,9 +9695,31 @@ x2 margin call at -10%, maintenance 1.15-1.19, -20% gap costs 60% of equity) and
 2.90x short-put notional, -20% gap -52.9% to -77%). Removed tabs: Best combo Sharpe (A+D+L+H), Best combo CAGR (S0+D+L),
 Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_combo_full.py` PAGE picks now skip any stack
 with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
+
+## 2026-12-18 QQQ wheel: how often it goes in the money
+
+Final wheel (0.20 delta 7d puts, +roll on any drop, earnings skip, 0.50 delta 7d calls), 2020-03 to 2026-12-18, baseline
+32.59 / 1.83 / -10.78. Log counts: 160 puts sold, 67 closed early by the +roll (stock fell but put still in profit), 93 held to
+expiry, 15 expired ITM and assigned = 16% of held puts, 9% of all puts sold (~2 a year; 2022 4, 2023 1). Calls: 20 sold,
+15 called away (75%, expected at 0.50 delta). Share phases = 15 assignments in ~7 years. SPY 2026 chain cache copied from
+2026-12-17 (Theta auth fails in the container); no effect on QQQ counts.
+
 Update (same day, user): tabs restored but marked red with a LIQUIDATION RISK banner at the top of each (Best combo Sharpe /
 CAGR / middle, Wheel + naked put), quoting each tab's gap stress. Generator exclusion reverted; the rule stays: not for live.
 
+## 2026-12-18 net-liquidity put lever, CAGR-first re-check (wheel_netliq_explore.py)
+Live wheel, puts hi when WALCL-TGA-RRP 4w log change > 0 (53% of sessions), else lo. Edge vs constant-lev frontier at same DD (grid tops at 2.0x, so 2.5x edges are flattered by the clamp; compare with constant at the same average leverage).
+| hi/lo (avg) | CAGR/Shp/DD | edge | IS | OOS | constant at avg |
+|---|---|---|---|---|---|
+| 1.5/1.0 (1.26) | 44.37/1.79/-14.09 | +3.07 | 47.66/1.92 | 41.43/1.67 | 39.55/1.79/-13.06 |
+| 2.0/1.0 (1.53) | 57.32/1.76/-18.73 | +3.79 | 62.31/1.92 | 52.76/1.61 | 47.79/1.77/-16.68 |
+| 2.0/1.5 (1.76) | 59.60/1.77/-19.69 | +3.41 | 64.73/1.91 | 54.89/1.63 | 55.08/1.75/-19.17 |
+| 2.5/1.5 (2.03) | 72.75/1.75/-23.93 | +10.43* | 79.78/1.91 | 66.23/1.59 | 63.65/1.74/-22.23 |
+| 2.5/1.0 (1.79) | 70.41/1.73/-23.33 | +8.09* | 77.23/1.91 | 64.11/1.56 | 55.85/1.75/-19.45 |
+| 1.5/0.5 (1.03) | 42.04/1.77/-13.59 | +1.99 | 44.77/1.93 | 39.80/1.63 | 31.97/1.81/-10.17 |
+Year by year 2.5/1.0 vs constant 1.79: wins 2020 (+58), 2021, 2023, 2025 (+30), 2026; loses 2022, 2024. Edge concentrated in 2020 and 2025.
+Outside the options sample, Nasdaq Composite next-week return up vs down liquidity weeks: 2003-08 t -0.28, 2009-14 t +2.39, 2015-19 t +0.27, 2020-26 t +0.54, all 2003-26 +0.32% vs +0.09% t 1.46. Signal is a QE-era (2009-14) effect on the index; weak elsewhere.
+Verdict: CAGR lever holds (+3..+4 at matched DD, +9..+15 vs same average leverage at 1-4 pts more DD), OOS Sharpe always below constant; DD -19..-24% at 2x+. Candidate for CAGR-first, no live change without confirm.
 ## 2026-12-18: best combos redone without liquidation risk (SAFE=1 PAGE=1 wheel_combo_full.py)
 S0 and L stacks excluded; added D+H, S5+H, S5+D+H. Data through 2026-12-16 (cache, today pinned 2026-12-17; red tabs ended 12-15:
 S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS/OOS), 3 green tabs on qqq_wheel.html:
@@ -9706,3 +9728,32 @@ S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS
 - middle: A+D 36.03 / 1.96 / -8.77 | +7.38 / +8.17 / +6.04 (gap -10% 25.6%, -20% 36.6%)
 Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
 A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.
+
+## 2026-12-18: monthly gap-up / gap-down counts as a next-month signal (gap_count_month.py) — no edge
+Gap = open / prior close - 1; counted per month at |gap| > 0.25% and > 0. SPY averages 6.5 up / 4.8 down gaps a month
+(> 0.25%), 11.8 / 9.1 any size; QQQ 7.7 / 5.9, IWM 7.5 / 5.7.
+A) Indices 1993+, net = up - down, terciles point in time: corr(net, next month) -0.28..+0.17, sign flips by era.
+Only 1993-2008 SPY/QQQ show "more up gaps = better next month" (t 1.9-2.5); 2009+ gone. 2021+ it reverses on IWM/DIA
+(many down gaps = better next month, t 2.3-2.6 lo-all, corr -0.2..-0.28: a dip-bounce, 71 months). Timing long only when
+net >= 0: every era and ETF below buy and hold on Sharpe 2009+ (SPY 2021+ 0.68 vs 0.91).
+B) Top 500 stocks PIT 2021+, quintile sort on next-month excess vs universe: up count q4-q0 +0.68%/mo t 1.0, down count
+-0.42 t -0.6, net +0.66 t 1.0, same sign both halves but t < 1. Best book (net q4) 4.7 / 0.35 / -23.4 vs SPY 11.5 / 0.80.
+Verdict: gap counts don't predict next month. Possible lead only: IWM/DIA many-down-gap months 2021+ (= known dip bounce).
+
+## 2026-12-18: buy QQQ when IV rank <= 10% (qqq_low_ivr_buy.py) — no edge
+IVR = (VXN - 252d low) / (252d high - 252d low), same rule as live/iv_rank.py; 2002-2026, IVR <= 10 on 21% of days.
+Non-overlapping forward returns, signal vs all days: 5d +0.21% vs +0.28% (t -0.47); 21d +1.49% vs +1.17% (t +0.60,
+2020+ +2.92% vs +1.63% t 1.26 only); 63d +4.06% vs +3.56% (t +0.32). 2009-19 slightly worse than baseline at 21/63d.
+Standalone hold H days after each signal: B&H 12.9 / 0.65 / -53.4; hold 5 3.9 / 0.48 / -24.3 (placebo p 0.72);
+hold 21 6.9 / 0.64 / -25.8 (p 0.62); hold 63 7.5 / 0.55 / -42.5 (p 1.00). Lower DD = less time in market only.
+Verdict: low IV rank is not a buy signal for QQQ; returns after it = ordinary days.
+
+## 2026-12-18: same gap-count study on weeks (FREQ=W gap_count_month.py) — no edge, one 2020+ lead
+Weekly SPY ~1.5 up / 1.1 down gaps > 0.25% (2.7 / 2.1 any size). Corr(net, next week) |r| <= 0.12 everywhere.
+A) Indices: only 2020+ QQQ (> 0.25%) and 2021+ SPY (any gap) show "net >= 0 week = better next week":
+QQQ 2021+ high-net weeks +0.60% vs low +0.01% next week, t 2.7; long only net >= 0, else cash: 15.2 / 0.89 / -16.7 vs B&H
+14.2 / 0.72 / -35.1. SPY 2021+ any gap 13.0 / 1.08 / -10.5 vs 13.1 / 0.84 / -23.9 (t 2.5). But 2009-2019 the same rule loses
+(QQQ 1.03 vs 1.16, SPY 0.79 vs 0.95, IWM 2020+ reverses), 16 ETF x threshold x era cells tested: era-specific, weak lead
+(= short-term momentum, mostly DD control). No costs (≈ 20 switches / year).
+B) Top 500 stocks 2021+, weekly quintiles, no costs: net q4-q0 +0.17%/wk t 1.3; 2021-2023 +0.38 t 2.2, 2024+ -0.04 t -0.2.
+Long top-net book 7.6 / 0.48 / -24.9 vs SPY 12.1 / 0.78. Sign flips by half: no edge.
