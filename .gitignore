@@ -28,3 +28,4 @@ frontend/build/
 
 # large DB dumps (never commit)
 *.sql
+backend/.pylib/

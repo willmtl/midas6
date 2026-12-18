@@ -10061,3 +10061,15 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   (the 2022 bear-rally shape); in uptrend 58/69/66. Yield relief (10y -0.4 in 20d) in uptrend (n 61) up 62/69/77, dip 5%+
   0/5/13; in downtrend 44/59/68, 9/21/44; while rates rising (n 9) 44/78/89. Outer trend changes the inner event odds more
   than the inner event itself; small n in most cells.
+
+## 2026-12-18 Regime models on the theme layers (engine/regimes.py), S&P P(dip 5%+) at 3/10/40 sessions
+1. Markov switching (fit 1985-2004, filtered 2005+): high-vol state dip40 40.5% vs calm 21.5%; S&P under 200d 45.0% vs 20.9%,
+   both 47.3%. Spells median 5 sessions. No better than the 200d.
+2. Partial pooling (beta-binomial, prior strength 169/148/42 pseudo-events): most cells shrink to the base rate. Survivors at
+   40: war threats rates-not-rising 47.8 raw -> 32.3 pooled vs 23.8 base; inflation fear CPI not rising +7..+8; oil relief +3..+7.
+3. Logit + interactions (HAC t, halves): below200 t 5.7-7.6 stable; shock10 dip40 +1.00 t 4.4 stable; shock10:below200 -1.10
+   t -3.1 stable (shocks matter in uptrends); rates_up and its interactions flip halves.
+4. Survival, 148 event dips 3%+: median 40-50 sessions back to the pre-event close; layers log-rank p 0.28/0.99/0.46; Cox shock
+   HR 0.73 p 0.07, depth slows recovery p<0.001. Open (censored): 2026-09-28 -10%, 2026-10-30 -9%, 2026-11-03 -9%.
+5. Walk-forward 2005+ AUC 3/10/40: vol20 alone 0.84/0.73/0.61; tree d3 0.79/0.71/0.61; 2 layers 0.74/0.62/0.56; boosting
+   0.76/0.67/0.55 with Brier skill <= 0 (overfit). Verdict: the layers are mostly realized vol; only shock-in-uptrend adds.
