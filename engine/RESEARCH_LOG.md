@@ -9330,7 +9330,7 @@ CAGR / Sharpe, all entries (no-adjust best: 30 DTE 0.20d take 50% 4.4 / 0.77):
 | stop | -2.3 / -0.38 | -2.0 / -0.33 | -2.5 / -0.49 | -2.2 / -0.63 |
 | stop + take | -0.8 / -0.14 | -2.3 / -0.46 | -1.2 / -0.26 | -1.5 / -0.43 |
 | touch | -4.3 / -0.35 | -5.5 / -0.46 | -0.2 / 0.02 | -3.2 / -0.36 |
-| out | -0.6 / -0.02 | -0.7 / -0.01 (DD -30.5) | n/a | -2.3 / -0.11 (DD -35.5) |
+| out | -0.6 / -0.02 | -0.7 / -0.01 (DD -30.5) | -0.7 / -0.06 (DD -23.3) | -2.3 / -0.11 (DD -35.5) |
 | both | -6.9 / -1.15 | -7.7 / -1.16 | -4.2 / -0.85 | -4.2 / -0.73 |
 Every adjustment loses vs no adjustment; OOS 2024+ all negative. Stops cap the worst trade (-5%) but lock in losses on
 moves that would have come back (win rate 40-48%). touch/both re-trigger while price sits past a strike (5-12 rolls per
