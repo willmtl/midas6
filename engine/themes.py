@@ -12,7 +12,7 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
    same spike study. 5. Inflation fear: 20-session change in log(TIP / IEF) (TIPS vs nominal Treasuries ~ breakeven;
    FRED T5YIE blocked from here, 2004+) z > 2 vs the trailing
    250 days, split by whether CPI YoY (as known, 1-month release lag) is above its level 3 months earlier.
-6. Fed balance sheet: QE start / expansion vs taper / QT announcement days (FOMC statements, hand list below).
+6. Fed balance sheet: QE start / expansion, taper, QT start, QT end / slowdown announcement days (FOMC statements, hand list below).
 7. weekly(): GPR per diary week (mean, z, act/threat, labelled event) for engine.diary.
 Descriptive: GPR counts articles, so a spike is a news-flow measure, not a forecast of escalation.
   deck-stack exec backend -- python -m engine.themes"""
@@ -21,6 +21,7 @@ import io
 import re
 import urllib.request
 import zipfile
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from engine import data
@@ -31,8 +32,10 @@ ASSETS = {"^GSPC": "S&P 500", "^IXIC": "Nasdaq", "CL=F": "oil", "GC=F": "gold"}
 H = (3, 10, 40)  # short term (days), 1-2 weeks, 1-2 months (sessions)
 QE = {"2008-11-25": "QE1 MBS", "2009-03-18": "QE1 expansion", "2010-11-03": "QE2", "2012-09-13": "QE3",
       "2012-12-12": "QE3 Treasuries", "2019-10-11": "bill purchases", "2020-03-15": "QE4", "2020-03-23": "QE unlimited"}
-QT = {"2013-05-22": "taper hint (tantrum)", "2013-12-18": "taper start", "2014-10-29": "QE3 ends", "2017-06-14": "QT plan",
-      "2017-09-20": "QT start", "2021-11-03": "taper", "2021-12-15": "taper doubled", "2022-05-04": "QT2"}
+TAPER = {"2013-05-22": "taper hint (tantrum)", "2013-12-18": "taper start", "2014-10-29": "QE3 ends",
+         "2021-11-03": "taper", "2021-12-15": "taper doubled"}
+QT = {"2017-06-14": "QT plan", "2017-09-20": "QT start", "2022-05-04": "QT2"}
+QT_END = {"2019-03-20": "QT end plan", "2024-05-01": "QT slowdown", "2025-10-29": "QT end"}
 
 
 def _dta(f):
@@ -108,14 +111,33 @@ def fwd(px, days):
 def dip(px, days):
     """Worst close within h sessions vs the close before the event day (so the news-day drop counts) and vs the
     20-session high before it (selling that started before the news), events vs all days."""
-    pos = px.index.searchsorted(days, "left") - 1
     rows = []
-    for (lab, ref), h in itertools.product((("worst dip", px), ("dip from 20d high", px.rolling(20).max())), H):
-        f = px.rolling(h).min().shift(-h) / ref - 1
+    for a, (lab, hi), h in itertools.product(px, ((("worst dip", False), ("dip from 20d high", True))), H):
+        p = px[a].dropna()
+        pos = p.index.searchsorted(days, "left") - 1
+        f = p.rolling(h).min().shift(-h) / (p.rolling(20).max() if hi else p) - 1
         e = f.iloc[pos[pos >= 0]]
-        rows += [dict(h=h, asset=a, era=lab, cell=f"{e[a].mean() * 100:+.1f} vs {f[a].mean() * 100:+.1f}, "
-                      f"<=-5% {(e[a].dropna() < -.05).mean() * 100:.0f}% vs {(f[a].dropna() < -.05).mean() * 100:.0f}%")
-                 for a in px]
+        rows.append(dict(h=h, asset=a, era=lab, cell=f"{e.mean() * 100:+.1f} vs {f.mean() * 100:+.1f}, "
+                         f"<=-5% {(e.dropna() < -.05).mean() * 100:.0f}% vs {(f.dropna() < -.05).mean() * 100:.0f}%"))
+    return pd.DataFrame(rows)
+
+
+def probs(px, days=None):
+    """Odds per asset and h from the close before the event day: ends up, dips 2/5/10% at some close, 5%+ under the
+    20-session high before it; days=None = every day (the base rate)."""
+    rows = []
+    for a, h in itertools.product(px, H):
+        p = px[a].dropna()   # px is the union of trading calendars; a holiday NaN would drop the event
+        lo = p.rolling(h).min().shift(-h)
+        e = pd.DataFrame(dict(lo=lo / p - 1, end=p.shift(-h) / p - 1, hi=lo / p.rolling(20).max() - 1))
+        if days is not None:
+            pos = p.index.searchsorted(days, "left") - 1
+            e = e.iloc[pos[pos >= 0]]
+        e = e.dropna()
+        rows.append({"asset": a, "h": h, "n": len(e), "P up %": (e.end > 0).mean() * 100,
+                     "median end %": e.end.median() * 100, "median worst %": e.lo.median() * 100,
+                     **{f"P dip {k}% %": (e.lo <= -k / 100).mean() * 100 for k in (2, 5, 10)},
+                     "P 5% under 20d high %": (e.hi <= -.05).mean() * 100})
     return pd.DataFrame(rows)
 
 
@@ -173,17 +195,18 @@ def weekly(index):
 if __name__ == "__main__":
     pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 80)
     g, px = gpr_daily(), prices()
+    ev = {"any day (base rate)": None}
     print(f"GPR daily {g.index[0].date()}..{g.index[-1].date()}; prices {px.index[0].date()}..{px.index[-1].date()}")
     for col, lab in (("GPRD", "all"), ("GPRD_ACT", "acts"), ("GPRD_THREAT", "threats")):
-        d = spikes(g[col].dropna())
+        d = ev[f"war news {lab}"] = spikes(g[col].dropna())
         print(f"\n## GPR {lab} spikes (n {len(d)}): excess % vs all days\n", table(px, d).to_string())
         print("largest:", ", ".join(f"{x:%Y-%m-%d}" for x in g.loc[d, col].nlargest(12).index))
-    lab = g.index[g["event"].astype(str).str.strip() != ""]
+    lab = ev["labelled war events"] = g.index[g["event"].astype(str).str.strip() != ""]
     print("\n## labelled events:", "; ".join(f"{d:%Y-%m-%d} {g.event[d].strip()}" for d in lab))
     print(table(px, lab, eras=()).to_string())
     print("\n## GPR level: 30-day mean in its trailing 5-year top decile, forward %\n", level(px, g).to_string())
     t = tpu_daily()
-    d = spikes(t.dropna(), z=2)
+    d = ev["tariff"] = spikes(t.dropna(), z=2)
     print(f"\n## Tariff (TPU) spikes {t.index[0].date()}..{t.index[-1].date()} (n {len(d)}):", " ".join(f"{x:%Y-%m-%d}" for x in d))
     print(table(px, d, eras=(("2015-2019", "2015", "2019"), ("2020+", "2020", "2100"))).to_string())
     import yfinance as yf
@@ -194,12 +217,22 @@ if __name__ == "__main__":
     print(f"\n## Inflation fear: TIP/IEF 20d jump spikes (n {len(d)}), CPI rising at the time: "
           + " ".join(f"{x:%Y-%m-%d}{'*' if r else ''}" for x, r in zip(d, rising)))
     for lab, dd in (("CPI rising", d[rising]), ("CPI not rising", d[~rising])):
+        ev[f"inflation fear, {lab}"] = dd
         print(f"### {lab}\n", table(px, dd, eras=()).to_string())
     m = up.reindex(px.index, method="ffill").fillna(False).astype(bool)
     print("\n## CPI-rising regime (all days 1985+), forward % S&P / Nasdaq by h")
     for h in H:
         f = (px.shift(-h) / px - 1) * 100
         print(h, {a: f"rising {f.loc[m, a].mean():+.2f} vs {f.loc[~m, a].mean():+.2f}" for a in ("S&P 500", "Nasdaq")})
-    for lab, ev in (("QE start / expansion", QE), ("taper / QT", QT)):
-        print(f"\n## {lab}: {', '.join(f'{k} {v}' for k, v in ev.items())}\n", table(px, pd.DatetimeIndex(list(ev)) - pd.Timedelta(days=1), eras=()).to_string())
+    for lab, e in (("QE start / expansion", QE), ("taper", TAPER), ("QT start", QT), ("QT end / slowdown", QT_END)):
+        d = ev[lab] = pd.DatetimeIndex(list(e)) - pd.Timedelta(days=1)
+        print(f"\n## {lab}: {', '.join(f'{k} {v}' for k, v in e.items())}\n", table(px, d, eras=()).to_string())
     print("\n## Country spike months: next month excess %\n", countries(px, gpr_country()).to_string())
+    pt = pd.concat([probs(px, d).assign(event=k) for k, d in ev.items()]).set_index(["asset", "event", "h"])
+    print("\n## Probability table (% of events; dips at any close within h sessions of the close before the event)\n",
+          pt.loc["S&P 500"].round(1).to_string())
+    out = Path(__file__).parent / "reports" / "themes_probs.html"
+    out.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
+                   "worst close within h sessions; base rate = every day.</p>"
+                   + "".join(f"<h3>{a}</h3>" + pt.loc[a].round(1).to_html() for a in px))
+    print("wrote", out)

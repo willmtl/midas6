@@ -10048,3 +10048,9 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   vs -0.6/-1.6/-3.7. Tariff from high -3.8/-4.7/-5.9, after -1.0/-1.7/-4.0 (14% fall another 5% within 3 days vs 2%).
   QE from high -9.8/-11.0/-11.9 (QE comes at the low). Taper/QT dips smaller than normal. Dips are deeper than usual, but
   most of the fall is before/at the news; the 40d end return is still average, so the dip recovers within ~2 months.
+- Theme probability table (themes.probs, engine/reports/themes_probs.html; S&P/Nasdaq/oil/gold), 2026-12-18. From the close
+  before the event, 3/10/40 sessions, S&P: base rate up 57/60/67%, dip 5%+ 1.5/7.8/24.5%. War threats: up 54/42/58, dip 5%+
+  7.7/23.1/46.2, dip 10%+ in 40d 30.8% vs 8.2%. Tariff (n 7): up 71/43/67, dip 5%+ 14/14/33. Inflation fear CPI rising (n 12):
+  up 67/75/67, dip 5%+ 0/0/25; not rising (n 15): dip 5%+ 7/20/53. QE (n 8): up 87.5% all horizons. QT split out from taper
+  (TAPER 5 / QT start 3 / QT end 3 events): n too small to say anything. Fix: dip()/probs() now per-asset dropna (union
+  calendar NaN on holidays had dropped e.g. the 2017-01-17 tariff event).
