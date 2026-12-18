@@ -9777,3 +9777,5 @@ After exactly N straight closes > +1%, next day > +1% / next day up / mean next 
 No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too rare (n 13-20) to trade.
 - 2021+ (QQQ, base ~22%): N=1 19.2% / 55.8% / +0.03% (n 265); N=2 25.5% / 56.9% / +0.22% (51); N=3 16.7% / 50.0% / -0.20% (12);
   N=4 n 2. Same picture: no momentum, small n.
+- Next day split into gap (open / prev close) and open-to-close: after 2 days gap -0.04% / intraday -0.06% (1999+),
+  -0.03% / +0.25% (2021+, n 51); after 3, 2021+ gap up only 25% (n 12). Base gap +0.04..+0.06%, intraday ~0. All noise.
