@@ -9761,3 +9761,13 @@ Follow-up, does the size matter (excess vs all days, non-overlapping): 21d IVR 0
 5-10 +0.11%, 10-20 -0.03%, 20-40 +0.09%, 40-70 -0.03%, 70-100 -0.60%; 63d 0-2 +0.40%, 2-5 +0.82%, 5-10 +0.66%, all t < 0.6.
 No dose-response: lowest bucket not best; 2009-19 negative in every low bucket. Only 2020+ 21d is monotonic
 (+1.47 / +1.36 / +0.91 / +0.35 / -0.14 / -1.48 / -1.35%) but n 15-25 and t <= 1.0. Size doesn't rescue it.
+
+## 2026-12-18: gap-count study 2021+ only (START=2021, months and weeks), split 2021-2023 | 2024+
+Monthly: no rule holds in both halves. SPY/QQQ net >= 0 timing below B&H both halves (QQQ 2021+ 3.8 / 0.33 vs 14.5 / 0.77).
+IWM > 0.25%: many-down-gap months bounce only 2024+ (corr -0.50, low tercile +3.8% vs high -1.1% next month, t -4.6;
+2021-2023 corr -0.01).
+Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe / DD, 2021-23 | 2024+):
+- QQQ > 0.25%: 9.5 / 0.61 / -16.6 vs B&H 8.8 / 0.49 / -35.1 | 21.3 / 1.16 / -16.7 vs 20.3 / 0.98 / -21.3. Both halves
+  better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
+- SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
+- IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
