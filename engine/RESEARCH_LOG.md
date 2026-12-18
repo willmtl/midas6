@@ -9729,6 +9729,19 @@ S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS
 Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
 A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.
 
+## 2026-12-18 net-liquidity signal without leverage (wheel_netliq_nolev.py)
+Live wheel 31.26/1.83/-9.56. Levers on liquidity up/down weeks (4w WALCL-TGA-RRP > 0), puts never above cash. Placebo = signal shifted 26/52/78 weeks.
+| lever up/down | CAGR/Shp/DD | edge | IS | OOS | placebo edges |
+|---|---|---|---|---|---|
+| put delta 0.30/0.20 | 28.40/1.54/-15.83 | -17.86 | 29.65/1.52 | 27.53/1.62 | -20.06 -12.24 -8.30 |
+| put delta 0.25/0.15 | 29.07/1.72/-11.34 | -6.16 | 31.67/1.84 | 26.51/1.59 | -15.29 -14.01 -4.56 |
+| put delta 0.20/0.10 | 31.77/1.90/-10.77 | -2.24 | 34.95/2.06 | 28.53/1.73 | -15.26 -1.94 -9.77 |
+| call delta 0.30/0.50 | 30.14/1.69/-10.75 | -3.81 | 36.74/1.83 | 22.79/1.52 | -7.03 -12.25 -5.09 |
+| call delta 0.20/0.50 | 30.02/1.67/-11.44 | -5.43 | 36.33/1.80 | 22.95/1.54 | -8.44 -11.46 -5.70 |
+| puts 1.0/0.5x | 29.03/1.84/-8.87 | +0.07 | 30.49/1.97 | 27.93/1.72 | -6.79 -3.59 -5.25 |
+| no puts on down weeks | 27.01/1.75/-10.19 | -5.67 | 29.00/1.91 | 25.21/1.59 | -20.97 -6.21 -15.35 |
+| put 0.30/0.20 + call 0.30/0.50 | 30.54/1.52/-16.09 | -16.47 | 32.16/1.48 | 29.20/1.64 | -9.82 -25.73 -11.63 |
+Real signal beats every placebo, but no unlevered use beats the plain wheel at matched DD. Best: 1.0/0.5x ties (+0.07); put delta 0.20/0.10 Sharpe 1.90 but DD -10.77, edge -2.24, gain is IS (2.06) not OOS (1.73). Verdict: the signal only pays as extra size on up weeks (leverage); refuted without leverage.
 ## 2026-12-18: monthly gap-up / gap-down counts as a next-month signal (gap_count_month.py) — no edge
 Gap = open / prior close - 1; counted per month at |gap| > 0.25% and > 0. SPY averages 6.5 up / 4.8 down gaps a month
 (> 0.25%), 11.8 / 9.1 any size; QQQ 7.7 / 5.9, IWM 7.5 / 5.7.
@@ -9757,6 +9770,10 @@ QQQ 2021+ high-net weeks +0.60% vs low +0.01% next week, t 2.7; long only net >=
 (= short-term momentum, mostly DD control). No costs (≈ 20 switches / year).
 B) Top 500 stocks 2021+, weekly quintiles, no costs: net q4-q0 +0.17%/wk t 1.3; 2021-2023 +0.38 t 2.2, 2024+ -0.04 t -0.2.
 Long top-net book 7.6 / 0.48 / -24.9 vs SPY 12.1 / 0.78. Sign flips by half: no edge.
+Follow-up, does the size matter (excess vs all days, non-overlapping): 21d IVR 0-2 +0.32% (t 0.5), 2-5 +0.47% (0.8),
+5-10 +0.11%, 10-20 -0.03%, 20-40 +0.09%, 40-70 -0.03%, 70-100 -0.60%; 63d 0-2 +0.40%, 2-5 +0.82%, 5-10 +0.66%, all t < 0.6.
+No dose-response: lowest bucket not best; 2009-19 negative in every low bucket. Only 2020+ 21d is monotonic
+(+1.47 / +1.36 / +0.91 / +0.35 / -0.14 / -1.48 / -1.35%) but n 15-25 and t <= 1.0. Size doesn't rescue it.
 
 ## 2026-12-18 tasty canon strangle on SPY / IWM + IV rank direction (`qqq_strangle_managed.py` TK=, `strangle_ivr_synth.py`)
 
@@ -9805,3 +9822,135 @@ EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade retur
 - Both legs lose (SPY mid: BWB -1.6% of capital, diagonal -0.5%). Take hits only 7-14% of trades.
 - His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
 Refuted; discretionary rolls are the only untested part.
+Shift test (all IVR<=10 days, signal pattern rotated by random offsets to keep clustering, 2000 draws): 21d excess
++0.07% (band -1.20..+0.92, p 0.43); 63d excess -0.57% (band -2.93..+2.10, p 0.66). The +0.5% 63d gap was the
+non-overlapping sample's pick of days; using every signal day the sign flips. Noise, closed.
+
+
+### 2026-12-18 Big option expiries move the market? (`oi_expiry.py`)
+Question: when a lot of options are set to expire, does price move more, or in one direction, in the expiry week or the
+week after? 37 tickers with cached OCC open interest (SPY/QQQ/IWM, 9 sector/commodity ETFs, 25 large stocks),
+2020-2026, 13,036 weekly expiries. OI read at the prior week's last close: share = OI expiring this week / all OI;
+near = same within +/-3% of spot; pcr = put/call of the expiring OI. Signal = percentile vs the ticker's prior 52
+expiries, high >= 0.8 vs low <= 0.2. Moves: expiry week and the 5 sessions after; |move| in 20d-RV sigmas and signed %.
+- Raw: high-share weeks fall into expiry and bounce after. Index pre -0.65% (t -2.3), post +0.60% (t 2.3); stocks pre
+  -0.81% (t -6.2), post +0.59% (t 4.6), both halves. |move| changes +/-0.08 sigma only (no "big move" effect).
+- That is the monthly calendar: by date, monthly OPEX weeks vs others pre -0.80% (t -2.4), post +0.56% (t 1.9).
+  Ranked within monthly / within non-monthly weeks and net of the date's cross-sectional mean, high - low is |t| <= 1.4
+  with signs flipping IS/OOS (index monthly pre IS -1.54, OOS +1.86; stocks monthly IS -1.26 t -2.9, OOS +1.61 t +3.1).
+  Date-clustered, calendar-controlled share: pre -0.65 t -1.5, post +0.31 t 0.7.
+- Unusually large monthly expiries on single stocks: |move| +0.15 sigma in both windows, but expiry week IS only and
+  week after OOS only. Put-heavy expiring OI (pcr): no direction, index expiry-week |move| +0.12 sigma t 2.0, OOS t 0.9.
+- Verdict: refuted. Expiry size adds nothing beyond the known OPEX-week calendar (2026-12-14: SPY OPEX week -0.24 t -1.0
+  2017-26, 2017-19 opposite sign). No standalone trade.
+
+
+## 2026-12-18 wheel vs holding QQQ, liquidity switch to shares (wheel_netliq_hold.py)
+User: "sometimes it's better to hold QQQ". Return splice, switch costs ignored, QQQ price only. 2020-03 to 2026-12-16.
+wheel 31.26/1.83/-9.56; QQQ B&H 17.32/0.76/-35.62; QQQ on liquidity-up weeks + wheel else 23.94/1.10/-20.29; wheel up + QQQ else 24.25/1.18/-39.70; QQQ up + cash else 11.77/0.67/-19.62.
+Per year QQQ beat the wheel in 2021 (26.8 vs 17.5), 2023 (53.8 vs 27.2), 2024 (24.8 vs 11.5); wheel won 2020, 2022 (+26.6 vs -33.1), 2025, 2026. Switching to shares on up weeks loses 7 CAGR and doubles DD: the liquidity signal does not tell which years QQQ wins. Refuted.
+
+## 2026-12-18 net liquidity: switch to shares on up weeks (wheel_netliq_shares.py)
+User: "better to just buy stocks on those weeks / find a way to switch to shares". Up weeks (53% of days) hold shares, wheel otherwise, no margin, 0.10% per switch (13.4/yr).
+Diagnostic: mean daily % on up / down days: wheel 0.133 / 0.090, QQQ 0.098 / 0.051. The signal marks weeks when the wheel itself does well; shares do not beat it there.
+| book | CAGR / Sharpe / DD | edge | IS | OOS |
+|---|---|---|---|---|
+| wheel | 31.26 / 1.83 / -9.56 | 0 | 33.20 / 1.91 | 29.55 / 1.76 |
+| QQQ up wks, wheel else | 22.28 / 1.04 / -21.64 | -39.5 | 27.57 / 1.18 | 16.44 / 0.87 |
+| QLD up wks, wheel else | 29.42 / 0.84 / -37.85 | -32.9 | 40.68 / 1.01 | 17.51 / 0.63 |
+| TQQQ up wks, wheel else | 30.96 / 0.76 / -54.79 | -31.4 | 46.98 / 0.94 | 14.76 / 0.52 |
+| half QQQ + half wheel up wks | 26.97 / 1.44 / -15.63 | -18.7 | 30.72 / 1.56 | 23.01 / 1.32 |
+Refuted: every share switch loses CAGR and Sharpe, OOS worst. Only way to use the signal for CAGR = more puts (2.0/1.0 lever, edge +3.79).
+
+## 2026-12-18 rebound detectors: lag, false signals, forward returns (`rebound_detectors.py`)
+Five bottom detectors, 20-session cooldown. lag = sessions after the prior 60d low; missed = % gain from that low; held = no close below that low in 60 sessions; fwd60 vs base60 = all days >= 10% below the 252d high.
+NASDAQCOM 1989+ (follow-through day without volume condition):
+
+| detector | n | held % | lag | missed % | fwd60 | base60 | t |
+|---|---|---|---|---|---|---|---|
+| VIX reversal | 74 | 60.3 | 12 | 9.6 | 6.63 | 3.16 | 2.16 |
+| Follow-through day | 136 | 67.4 | 25.5 | 11.0 | 4.61 | 3.16 | 1.20 |
+| Off the low 8% | 152 | 77.5 | 42 | 16.8 | 4.38 | 3.16 | 1.04 |
+
+Eras (t vs base): 2000-08 VIX 1.08 / FTD 0.75 / off-low 0.13 (held 42-60%); 2009-19 -1.95 / -2.60 / -1.78; 2020+ 0.71 / 0.44 / -0.25.
+QQQ 2017+ with top-500 breadth proxies: breadth thrust n 11 held 63.6 lag 9 missed 9.0 fwd60 2.98 vs 6.44 t -1.00; 90% up day n 24 held 58.3 lag 26.5 fwd60 5.08 t -0.58.
+11 bottoms >= 15% since 1990: first signal 1-54 sessions after the low at +3..+19% from it; 0-4 false signals per detector in the 120 sessions before each low.
+Verdict: no detector beats simply buying any day >= 10% off the high (only VIX reversal t 2.16 full-sample, carried by 1989-2008, negative 2009-19). Earlier lore table (short lags, few false signals) not supported.
+
+
+## 2026-12-18: Pine "DD Downside - Relative Leadership" on Mag 7, green on daily AND weekly (backend/mag7_dd_relative.py)
+Score 0.7*DD(stock/QQQ) + 0.3*DD(QQQ/SPY), user defaults (5/14/30/0.05). Long a name while green, else cash 0%; MOC close->close,
+no costs, equal-weight 7 sleeves, 2015-11 to now. Weekly = live weekly bar at each daily close; wk-done = last completed week.
+CAGR / Sharpe / MaxDD (all | 2021+):
+- B&H          34.7 / 1.18 / -49.4 | 23.2 / 0.85 / -49.4
+- daily        19.9 / 1.09 / -42.0 | 16.7 / 0.95
+- weekly       17.5 / 0.95 / -33.5 | 14.9 / 0.90
+- daily+weekly 15.4 / 0.99 / -27.9 | 14.1 / 0.98   (48% of days long)
+- daily+wk-done 15.4 / 1.08 / -23.2 | 14.1 / 1.10  (42% long)
+Verdict: no edge. Full period loses CAGR and Sharpe to B&H; filter just halves exposure (0.5x B&H at 42-48% time
+would be ~17-19% CAGR, DD ~-25%). 2021+ Sharpe edge +0.13..+0.25 comes from 2022 cash; NVDA only name near B&H.
+
+
+## 2026-12-18: calendar windows + prior 1d/5d/20d down vs up (calendar_windows.py)
+^GSPC 1950+, ^IXIC 1971+, ^RUT 1987+ (price only). Excess = window return minus all-days forward return of the same
+horizon (and same prior-move bucket when split). Eras 1950-92 | 1993-08 | 2009+ (SPX excess).
+- Santa (last 5 Dec + 2 Jan): +1.25%, win 76%, excess +1.00 t 3.8; eras +1.40 / +0.96 / +0.01. Dead since 2009 (NDQ -0.35, RUT -0.18).
+  Prior 5d down +1.78% vs up +0.90%; 1993+ down t 1.6 (n13), up t 0.1.
+- Turn of month: excess +0.30 t 4.7; eras +0.44 / +0.19 / +0.06. Book 19% exposure Sharpe 0.79 vs B&H 0.58 (whole history, 2009+ gone). Prior move irrelevant.
+- Halloween Nov-Apr: excess +2.41 t 2.1; eras +3.11 / +2.05 / +1.04; NDQ 2009+ -0.07. Prior 1d down +10.7% vs up +3.8% (n small).
+- July 1: +0.28% win 73% excess t 3.1, all eras +0.16/+0.35/+0.36; one day/yr, worth +0.3%/yr. Prior move irrelevant.
+- January small caps RUT-SPX first 15 sessions: excess +0.45 t 0.9; 1993-08 -0.10. No effect since 1993; slightly better after a down December week (t 1.2).
+- Extra: pre-holiday t 5.1 but 2009+ +0.06; Thanksgiving Wed+Fri +0.62% win 84%, 2009+ -0.06; quarter day 1 t 1.9 SPX only;
+  last day of year, OPEX week, Dec witching week nothing; week after Mar/Jun/Sep/Dec witching -0.26 t -2.2, after a 20d up
+  move -0.25% t -3.5 (1993+ t -3.1), short-side lead only; pre-election year +17% vs +9% n19; January barometer up +12.2% vs down +3.3% t 2.2, 2009+ t 0.6.
+Verdict: the quoted odds are true on 1950+ data, but most of the edge is pre-1993 and gone after 2009 (Santa, TOM,
+Thanksgiving, pre-holiday). Down-before vs up-before splits change no conclusion except post-witching week after a 20d rally.
+
+## 2026-12-18: calendar windows 2021+ (LATE=2021 calendar_windows.py), SPX excess vs same-horizon base
+Santa -0.19 t -0.4 (n5; NDQ -1.20 t -2.8); TOM +0.03 t 0.2 (n71); Halloween -2.16 t -0.4 (NDQ -4.01); July 1 +0.22 t 1.2 (n6);
+Jan small caps RUT-SPX +0.76 t 0.4; pre-holiday +0.14 t 1.6 (RUT +0.23 t 2.1); Thanksgiving +0.19 t 0.4; quarter day 1 +0.27 t 1.8;
+OPEX week -0.43 t -1.5; post-witching week +0.25 t 0.5, after 20d up +0.35 (n15): the 1993+ short lead reverses, dead.
+January barometer 2021+ n5, t 0.9. Prior 1d/5d/20d splits since 2021 have n 1-4 for yearly windows: untestable.
+Verdict: no calendar window has an edge since 2021; pre-holiday and quarter day 1 positive but t < 2.
+
+
+## 2026-12-18 QQQ weekly gap-count rule: follow-up (gap_week_qqq.py, gap_who.py)
+Rule: long QQQ next week if this week's net gap count (|gap| > 0.25%, up - down) >= 0, else cash. CAGR / Sharpe / DD, no costs unless said.
+- Robustness: no stable threshold. 2021+ by |gap| cut 0 / 0.10 / 0.25 / 0.50 / 1.00%: Sharpe 0.91 / 1.06 / 0.89 / 0.81 / 1.21 vs B&H 0.73, but 0.25% loses half its edge with net cut -1 (0.71). Long history: 1999-2008 -2.3 / 0.04 vs B&H -4.7 / 0.00, 2009-2019 14.7 / 1.03 vs 20.3 / 1.16 (loses).
+- It is the overnight drift, not the count: corr(net, week overnight sum) 0.78; overnight-sum >= 0 rule 2021+ 17.2 / 1.05 / -18.9. Joint OLS next week: net t 0.4 (21-23) / 0.0 (24+) once week return and overnight sum are in; last week's return reverses (t -2.1 / -2.0).
+- Placebo 2021+ (circular shift, 2000 draws): p(Sharpe) 0.13, p(CAGR) 0.15, p(DD) 0.01. In market 70%: DD control only.
+- Costs, 18 switches/yr: 5 bp 14.1 / 0.84 / -17.1, 10 bp 13.1 / 0.79 / -17.7 vs B&H 14.3 / 0.73 / -35.1.
+- Other ETFs 2021-23 | 24+: SPY 10.8/0.85 vs 9.3/0.61 | 10.7/0.80 vs 17.3/1.11; IWM, DIA lose; XLK 19.3/1.08 vs 13.2/0.66 | 16.7/0.80 vs 23.1/0.92; SMH 22.1/0.94 vs 15.8/0.63 | 54.6/1.66 vs 42.2/1.14 (tech only).
+- Who made the gap (Polygon bars, N-PORT point-in-time weights of the 21 big names, 1,008 QQQ gap days 2021+): 9% single-stock (one name > half the gap), 24% mega (21-name avg gap > 2x rest), 78% macro (SPY gapped too). Joint OLS next week per 1 sd: single +0.26 (t 1.1) | +0.38 (t 1.6), all 2021+ t 2.0; multi +0.36 | -0.26; mega +0.36 | +0.18; broad +0.30 | -0.24; macro +0.38 | -0.15. Mega-cap/single-stock gaps follow through in both halves; broad/macro gaps flip in 2024+. As rules: mega-only 15.5 / 0.84 / -29.5, single-only in market 92% (13.2 / 0.71 = B&H), no rule beats the plain count (14.6 / 0.86 / -17.2 on Polygon bars).
+Verdict: no edge beyond overnight drift; DD-control lead on tech ETFs only, Sharpe p 0.13. Single-stock gap follow-through t 2.0 is a weak lead (likely earnings drift in mega caps).
+
+
+## 2026-12-18 QQQ +1% day streaks (engine/experiments/qqq_up_streak.py)
+After exactly N straight closes > +1%, next day > +1% / next day up / mean next (base P(>1%) 21%):
+- QQQ 1999+: N=1 20.9% / 53.6% / -0.02% (n 1163); N=2 20.2% / 50.6% / -0.10% (243); N=3 27.1% / 54.2% / +0.15% (48);
+  N=4 7.7% / 23.1% / -1.51% (13); N=5 n 1.
+- NDX 1985+: N=2 25.1% / 55.9% (363); N=3 22.2% / 48.9% (90); N=4 20.0% / 35.0% / -0.83% (20).
+- 2010+: N=2 22.9% / 60.0% / +0.27% (105); N=3 13.0% / 43.5% (23).
+No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too rare (n 13-20) to trade.
+- 2021+ (QQQ, base ~22%): N=1 19.2% / 55.8% / +0.03% (n 265); N=2 25.5% / 56.9% / +0.22% (51); N=3 16.7% / 50.0% / -0.20% (12);
+  N=4 n 2. Same picture: no momentum, small n.
+- Next day split into gap (open / prev close) and open-to-close: after 2 days gap -0.04% / intraday -0.06% (1999+),
+  -0.03% / +0.25% (2021+, n 51); after 3, 2021+ gap up only 25% (n 12). Base gap +0.04..+0.06%, intraday ~0. All noise.
+- Following days (event = day streak reaches N), cum 5 / 10 / 20d vs all days +0.25 / +0.50 / +1.00% (1999+):
+  N=2 -0.34 / -0.23 / -0.20% (n 241); N=3 +1.06 / +0.65 / +1.86% (47). 2021+: N=2 -0.07 / +0.43 / +0.45% (49) vs +0.30 / +0.60 / +1.18%.
+- Big 3-day gain (first day per burst), fwd 5 / 20 / 60d vs all +0.27 / +1.04 / +3.09% (1999+): 4-6% -0.21 / +0.78 / +2.92 (146);
+  6-8% -0.47 / -0.26 / +0.82 (71); >8% +0.55 / -0.04 / -0.81 (36). Big bursts lag, likely bear-market rallies (high-vol regimes, unchecked),
+  not a reversal you can short: 5d means < 1%, 20d up still ~50%. 2021+ n 11 / 3. No trade.
+
+## 2026-12-18 Overbought reversal, 6 definitions x QQQ/SPY/IWM/DIA (engine/experiments/overbought_reversal.py)
+Signals: 3d gain >6%, 3d z (vs 20d vol) >2.5 / >3, RSI2>97, RSI14>75, close >6% above 20d MA, 7 of 8 up days, 3 straight >1%.
+Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by 200d MA; step-aside rule (cash 5 or 20 days).
+- 5d excess mostly -0.1..-0.5%, |t| < 2 everywhere; 20d/60d ~0 or positive. Signs flip between eras for nearly every row.
+- Only consistent-looking row: QQQ RSI14>75 60d -4.1% (t -3.6) 2009-20 and -3.9% (t -3.8) 2021+, but +9.9% 1999-08,
+  n 40 / 16, overlapping 60d windows inflate t. SPY RSI14>75 2021+ 5d -0.83% t -2.6 n 14. Watch only.
+- 200d split: below-200 bursts do better (bear-rally guess not supported: they bounce, not lag).
+- Step-aside never beats B&H on Sharpe 2021+ on any ETF (QQQ best z>2.5 H5 0.77 vs 0.70, out 2%, ~6 events);
+  QQQ 20dMA+6% full-period 0.52 vs 0.44 = dot-com only, 2021+ 0.60 vs 0.70. Refuted: strong runs are not reversals.
+- QQQ RSI14>75 raw fwd (first per 5d): 60d mean +6.2% (1999-08, n 11), +2.6% down 30% (2009-20, n 27) vs all +5.4% down 20%,
+  -0.1% down 50% (2021+, n 12) vs +3.8% down 31%. Not a reversal, just flat-ish: QQQ was still up or flat. Watch item closed.
+- April 2026 analog (V rally): QQQ low 557 on 2026-03-30 (-11.7% off high), new high 2026-04-15 after 12 sessions, RSI14 74.5, +8.5% over 20dMA. What came after: +12.1% at 20d, +11.8% at 60d, +19.4% at 120d, so no reversal. Analog rule: >=13% off the 14-session low, that low >=10% below the 1y high, back within 3% of the 1y high, one per 60 sessions. ^NDX 1985+: n 10, mean +5.0/+9.4/+16.3/+35.5% at 20/60/120/250d vs all days +1.3/+3.9/+8.0/+17.4; 30/30/20/10% ended lower vs base 37/31/26/18%. QQQ 1999+: n 3, with 2000-03-08 (-56% at 250d) as the one disaster. n too small to trade. Fast V recoveries to new highs tended to keep going.
