@@ -9779,3 +9779,8 @@ No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too
   N=4 n 2. Same picture: no momentum, small n.
 - Next day split into gap (open / prev close) and open-to-close: after 2 days gap -0.04% / intraday -0.06% (1999+),
   -0.03% / +0.25% (2021+, n 51); after 3, 2021+ gap up only 25% (n 12). Base gap +0.04..+0.06%, intraday ~0. All noise.
+- Following days (event = day streak reaches N), cum 5 / 10 / 20d vs all days +0.25 / +0.50 / +1.00% (1999+):
+  N=2 -0.34 / -0.23 / -0.20% (n 241); N=3 +1.06 / +0.65 / +1.86% (47). 2021+: N=2 -0.07 / +0.43 / +0.45% (49) vs +0.30 / +0.60 / +1.18%.
+- Big 3-day gain (first day per burst), fwd 5 / 20 / 60d vs all +0.27 / +1.04 / +3.09% (1999+): 4-6% -0.21 / +0.78 / +2.92 (146);
+  6-8% -0.47 / -0.26 / +0.82 (71); >8% +0.55 / -0.04 / -0.81 (36). Big bursts lag = bear-market rallies (high-vol regimes),
+  not a reversal you can short: 5d means < 1%, 20d up still ~50%. 2021+ n 11 / 3. No trade.
