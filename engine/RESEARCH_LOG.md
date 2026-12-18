@@ -9681,3 +9681,17 @@ Best combo middle (A+D+L), Wheel + naked put; their chart files deleted. `wheel_
 with S0 or L (not re-run). Kept: wheel, A, D, H, S5, CPI tabs, A+H. Best kept stack with daily marks: A+D+H 34.49 / 2.02 / -8.01.
 Update (same day, user): tabs restored but marked red with a LIQUIDATION RISK banner at the top of each (Best combo Sharpe /
 CAGR / middle, Wheel + naked put), quoting each tab's gap stress. Generator exclusion reverted; the rule stays: not for live.
+
+## 2026-12-18 net-liquidity put lever, CAGR-first re-check (wheel_netliq_explore.py)
+Live wheel, puts hi when WALCL-TGA-RRP 4w log change > 0 (53% of sessions), else lo. Edge vs constant-lev frontier at same DD (grid tops at 2.0x, so 2.5x edges are flattered by the clamp; compare with constant at the same average leverage).
+| hi/lo (avg) | CAGR/Shp/DD | edge | IS | OOS | constant at avg |
+|---|---|---|---|---|---|
+| 1.5/1.0 (1.26) | 44.37/1.79/-14.09 | +3.07 | 47.66/1.92 | 41.43/1.67 | 39.55/1.79/-13.06 |
+| 2.0/1.0 (1.53) | 57.32/1.76/-18.73 | +3.79 | 62.31/1.92 | 52.76/1.61 | 47.79/1.77/-16.68 |
+| 2.0/1.5 (1.76) | 59.60/1.77/-19.69 | +3.41 | 64.73/1.91 | 54.89/1.63 | 55.08/1.75/-19.17 |
+| 2.5/1.5 (2.03) | 72.75/1.75/-23.93 | +10.43* | 79.78/1.91 | 66.23/1.59 | 63.65/1.74/-22.23 |
+| 2.5/1.0 (1.79) | 70.41/1.73/-23.33 | +8.09* | 77.23/1.91 | 64.11/1.56 | 55.85/1.75/-19.45 |
+| 1.5/0.5 (1.03) | 42.04/1.77/-13.59 | +1.99 | 44.77/1.93 | 39.80/1.63 | 31.97/1.81/-10.17 |
+Year by year 2.5/1.0 vs constant 1.79: wins 2020 (+58), 2021, 2023, 2025 (+30), 2026; loses 2022, 2024. Edge concentrated in 2020 and 2025.
+Outside the options sample, Nasdaq Composite next-week return up vs down liquidity weeks: 2003-08 t -0.28, 2009-14 t +2.39, 2015-19 t +0.27, 2020-26 t +0.54, all 2003-26 +0.32% vs +0.09% t 1.46. Signal is a QE-era (2009-14) effect on the index; weak elsewhere.
+Verdict: CAGR lever holds (+3..+4 at matched DD, +9..+15 vs same average leverage at 1-4 pts more DD), OOS Sharpe always below constant; DD -19..-24% at 2x+. Candidate for CAGR-first, no live change without confirm.
