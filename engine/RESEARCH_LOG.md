@@ -9275,3 +9275,17 @@ Filled gap: <1% +0.14 t 2.1, 1-3% +0.23 t 1.9, 3-7% +0.08, 7-15% +0.56 t 2.9 (n 
 7-15% + filled positive in all eras: +0.46 t 1.9 / +0.21 t 0.5 / +1.32 t 3.0. >15% + filled +1.8% only 2020+ (n 27), negative before.
 Extended gap: 1-3% -0.17 t -2.4 and >15% -0.27 t -2.1, both pre-2008 driven (2020+ 1-3% flips to +0.16). ATH x size: nothing.
 Verdict: ATH distance adds one lead (gap up filled 7-15% below ATH, ~+0.5%/5d), 15 cells tested, not a book yet.
+
+## 2026-12-18 Short puts by 52-week range / ATH distance (engine/experiments/put_52wk.py)
+Question: are short puts safer on good stocks at the 52-week low, and unsafe near the all-time high? Standalone.
+Every Friday close, 49 large caps with cached chains 2020-2025, 0.20-delta put at bid - $0.65, held to expiry close.
+Survivorship: today's large caps, so dips are known to recover; this flatters the at-low bucket.
+7 DTE (11,348 trades), mean %/trade on spot, ITM rate, loss when ITM, worst:
+at 52w low (pos<=10%) +0.09 t -0.2, ITM 16.3%, -2.90, worst -25.5; at 52w high (>=90%) +0.01 t 0.1, ITM 17.4%, -1.90, worst -16.8.
+30 DTE (10,078): at low +0.52 t 0.0, ITM 13.3%, -5.58, worst -37.1; at high +0.13 t 1.5, ITM 16.8%, -3.84, worst -40.4.
+ITM rate is ~17% in every bucket: IV is higher at lows (0.44 vs 0.27) and prices the risk. Lows pay more premium but lose more when hit.
+ATH distance: 1-5% below ATH is the weakest bucket both DTEs (-0.06 / -0.07, all from 2020-22, positive 2023-25); within 1% of ATH is fine.
+Book 10 names/week, CAGR/Sharpe/DD: 7 DTE all 3.1/0.52/-10.8, at-low 0.0/0.00/-6.2, at-high 0.4/0.10/-9.6;
+30 DTE all 4.8/1.03/-6.3, at-low 2.1/1.14/-1.6 (18% slots used), at-high 3.4/1.33/-3.3 (64% slots), ATH-15%+ 3.5/0.69/-9.1.
+Verdict: refuted both ways. Not safer at lows (same assignment odds, bigger losses, worse 7d tail); not unsafe at highs.
+No bucket beats selling on all names; no t >= 2 with era-stable sign.
