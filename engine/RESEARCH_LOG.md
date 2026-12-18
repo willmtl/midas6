@@ -9911,3 +9911,34 @@ Rule: long QQQ next week if this week's net gap count (|gap| > 0.25%, up - down)
 - Other ETFs 2021-23 | 24+: SPY 10.8/0.85 vs 9.3/0.61 | 10.7/0.80 vs 17.3/1.11; IWM, DIA lose; XLK 19.3/1.08 vs 13.2/0.66 | 16.7/0.80 vs 23.1/0.92; SMH 22.1/0.94 vs 15.8/0.63 | 54.6/1.66 vs 42.2/1.14 (tech only).
 - Who made the gap (Polygon bars, N-PORT point-in-time weights of the 21 big names, 1,008 QQQ gap days 2021+): 9% single-stock (one name > half the gap), 24% mega (21-name avg gap > 2x rest), 78% macro (SPY gapped too). Joint OLS next week per 1 sd: single +0.26 (t 1.1) | +0.38 (t 1.6), all 2021+ t 2.0; multi +0.36 | -0.26; mega +0.36 | +0.18; broad +0.30 | -0.24; macro +0.38 | -0.15. Mega-cap/single-stock gaps follow through in both halves; broad/macro gaps flip in 2024+. As rules: mega-only 15.5 / 0.84 / -29.5, single-only in market 92% (13.2 / 0.71 = B&H), no rule beats the plain count (14.6 / 0.86 / -17.2 on Polygon bars).
 Verdict: no edge beyond overnight drift; DD-control lead on tech ETFs only, Sharpe p 0.13. Single-stock gap follow-through t 2.0 is a weak lead (likely earnings drift in mega caps).
+
+
+## 2026-12-18 QQQ +1% day streaks (engine/experiments/qqq_up_streak.py)
+After exactly N straight closes > +1%, next day > +1% / next day up / mean next (base P(>1%) 21%):
+- QQQ 1999+: N=1 20.9% / 53.6% / -0.02% (n 1163); N=2 20.2% / 50.6% / -0.10% (243); N=3 27.1% / 54.2% / +0.15% (48);
+  N=4 7.7% / 23.1% / -1.51% (13); N=5 n 1.
+- NDX 1985+: N=2 25.1% / 55.9% (363); N=3 22.2% / 48.9% (90); N=4 20.0% / 35.0% / -0.83% (20).
+- 2010+: N=2 22.9% / 60.0% / +0.27% (105); N=3 13.0% / 43.5% (23).
+No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too rare (n 13-20) to trade.
+- 2021+ (QQQ, base ~22%): N=1 19.2% / 55.8% / +0.03% (n 265); N=2 25.5% / 56.9% / +0.22% (51); N=3 16.7% / 50.0% / -0.20% (12);
+  N=4 n 2. Same picture: no momentum, small n.
+- Next day split into gap (open / prev close) and open-to-close: after 2 days gap -0.04% / intraday -0.06% (1999+),
+  -0.03% / +0.25% (2021+, n 51); after 3, 2021+ gap up only 25% (n 12). Base gap +0.04..+0.06%, intraday ~0. All noise.
+- Following days (event = day streak reaches N), cum 5 / 10 / 20d vs all days +0.25 / +0.50 / +1.00% (1999+):
+  N=2 -0.34 / -0.23 / -0.20% (n 241); N=3 +1.06 / +0.65 / +1.86% (47). 2021+: N=2 -0.07 / +0.43 / +0.45% (49) vs +0.30 / +0.60 / +1.18%.
+- Big 3-day gain (first day per burst), fwd 5 / 20 / 60d vs all +0.27 / +1.04 / +3.09% (1999+): 4-6% -0.21 / +0.78 / +2.92 (146);
+  6-8% -0.47 / -0.26 / +0.82 (71); >8% +0.55 / -0.04 / -0.81 (36). Big bursts lag, likely bear-market rallies (high-vol regimes, unchecked),
+  not a reversal you can short: 5d means < 1%, 20d up still ~50%. 2021+ n 11 / 3. No trade.
+
+## 2026-12-18 Overbought reversal, 6 definitions x QQQ/SPY/IWM/DIA (engine/experiments/overbought_reversal.py)
+Signals: 3d gain >6%, 3d z (vs 20d vol) >2.5 / >3, RSI2>97, RSI14>75, close >6% above 20d MA, 7 of 8 up days, 3 straight >1%.
+Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by 200d MA; step-aside rule (cash 5 or 20 days).
+- 5d excess mostly -0.1..-0.5%, |t| < 2 everywhere; 20d/60d ~0 or positive. Signs flip between eras for nearly every row.
+- Only consistent-looking row: QQQ RSI14>75 60d -4.1% (t -3.6) 2009-20 and -3.9% (t -3.8) 2021+, but +9.9% 1999-08,
+  n 40 / 16, overlapping 60d windows inflate t. SPY RSI14>75 2021+ 5d -0.83% t -2.6 n 14. Watch only.
+- 200d split: below-200 bursts do better (bear-rally guess not supported: they bounce, not lag).
+- Step-aside never beats B&H on Sharpe 2021+ on any ETF (QQQ best z>2.5 H5 0.77 vs 0.70, out 2%, ~6 events);
+  QQQ 20dMA+6% full-period 0.52 vs 0.44 = dot-com only, 2021+ 0.60 vs 0.70. Refuted: strong runs are not reversals.
+- QQQ RSI14>75 raw fwd (first per 5d): 60d mean +6.2% (1999-08, n 11), +2.6% down 30% (2009-20, n 27) vs all +5.4% down 20%,
+  -0.1% down 50% (2021+, n 12) vs +3.8% down 31%. Not a reversal, just flat-ish: QQQ was still up or flat. Watch item closed.
+- April 2026 analog (V rally): QQQ low 557 on 2026-03-30 (-11.7% off high), new high 2026-04-15 after 12 sessions, RSI14 74.5, +8.5% over 20dMA. What came after: +12.1% at 20d, +11.8% at 60d, +19.4% at 120d, so no reversal. Analog rule: >=13% off the 14-session low, that low >=10% below the 1y high, back within 3% of the 1y high, one per 60 sessions. ^NDX 1985+: n 10, mean +5.0/+9.4/+16.3/+35.5% at 20/60/120/250d vs all days +1.3/+3.9/+8.0/+17.4; 30/30/20/10% ended lower vs base 37/31/26/18%. QQQ 1999+: n 3, with 2000-03-08 (-56% at 250d) as the one disaster. n too small to trade. Fast V recoveries to new highs tended to keep going.
