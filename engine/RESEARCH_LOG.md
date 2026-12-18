@@ -9162,3 +9162,19 @@ cells -9.9%..+5.2%, all |t| < 1, non-dip days better in most cells: no plateau. 
 The batch-15 +35% (n 20) came only from cycles with shares held and short strike = live covered call; it does not
 generalize. Refuted: what return there is = QQQ beta, plain wheel leverage is better.
 
+
+## 2026-12-18 Wheel: no T-bill, margin for extra puts (`wheel_margin_no_tbill.py`)
+User: skip T-bills, always use margin to sell extra puts. Live final wheel, puts sized on lev x cash; borrowed cash pays T-bill + 1%.
+"no bill" = idle cash earns 0 (cash_free = all). Data pinned to the 2026-12-16 caches (ThetaData login fails).
+
+| lev | T-bill CAGR / Sharpe / DD | no bill CAGR / Sharpe / DD |
+|---|---|---|
+| 1.00 | 31.26 / 1.83 / -9.56 | 29.31 / 1.72 / -11.87 |
+| 1.25 | 39.02 / 1.79 / -12.95 | 36.75 / 1.71 / -14.88 |
+| 1.50 | 46.91 / 1.77 / -16.05 | 44.66 / 1.70 / -18.15 |
+| 1.75 | 54.19 / 1.76 / -18.84 | 51.76 / 1.70 / -20.99 |
+| 2.00 | 62.32 / 1.75 / -21.81 | 59.85 / 1.69 / -23.96 |
+
+Dropping the T-bill costs ~2-2.5 CAGR and ~2 DD pts at every leverage: pure drag, no upside (IBKR pays interest on idle cash anyway).
+Leverage scales CAGR ~+7.8 per +0.25x, Sharpe slips 1.83 to 1.75; both halves same order (2.0x IS 68.09, OOS 56.84 / DD -21.81).
+2.0x = "extra put with the money": backtest DD -22% but 2020-03 start; -20% gap ~ -40% equity + margin call.
