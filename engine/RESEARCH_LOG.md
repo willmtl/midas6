@@ -9715,3 +9715,14 @@ S0+D+L 39.39 here vs 39.60). Picks (CAGR / Sharpe / DD | edge vs leverage all/IS
 - middle: A+D 36.03 / 1.96 / -8.77 | +7.38 / +8.17 / +6.04 (gap -10% 25.6%, -20% 36.6%)
 Others: D+H 30.30 / 1.95 / -7.89 (+4.18), S5+H 33.85 / 1.92 / -12.72 (-4.33), S5+D+H 34.64 / 1.99 / -12.45 (-2.95).
 A+D is the practical CAGR pick: 0.14 pt below S5+D with 3.8 pt less DD and positive edge in both halves.
+
+## 2026-12-18: monthly gap-up / gap-down counts as a next-month signal (gap_count_month.py) — no edge
+Gap = open / prior close - 1; counted per month at |gap| > 0.25% and > 0. SPY averages 6.5 up / 4.8 down gaps a month
+(> 0.25%), 11.8 / 9.1 any size; QQQ 7.7 / 5.9, IWM 7.5 / 5.7.
+A) Indices 1993+, net = up - down, terciles point in time: corr(net, next month) -0.28..+0.17, sign flips by era.
+Only 1993-2008 SPY/QQQ show "more up gaps = better next month" (t 1.9-2.5); 2009+ gone. 2021+ it reverses on IWM/DIA
+(many down gaps = better next month, t 2.3-2.6 lo-all, corr -0.2..-0.28: a dip-bounce, 71 months). Timing long only when
+net >= 0: every era and ETF below buy and hold on Sharpe 2009+ (SPY 2021+ 0.68 vs 0.91).
+B) Top 500 stocks PIT 2021+, quintile sort on next-month excess vs universe: up count q4-q0 +0.68%/mo t 1.0, down count
+-0.42 t -0.6, net +0.66 t 1.0, same sign both halves but t < 1. Best book (net q4) 4.7 / 0.35 / -23.4 vs SPY 11.5 / 0.80.
+Verdict: gap counts don't predict next month. Possible lead only: IWM/DIA many-down-gap months 2021+ (= known dip bounce).
