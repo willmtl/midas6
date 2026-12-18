@@ -9747,3 +9747,13 @@ Non-overlapping forward returns, signal vs all days: 5d +0.21% vs +0.28% (t -0.4
 Standalone hold H days after each signal: B&H 12.9 / 0.65 / -53.4; hold 5 3.9 / 0.48 / -24.3 (placebo p 0.72);
 hold 21 6.9 / 0.64 / -25.8 (p 0.62); hold 63 7.5 / 0.55 / -42.5 (p 1.00). Lower DD = less time in market only.
 Verdict: low IV rank is not a buy signal for QQQ; returns after it = ordinary days.
+
+## 2026-12-18: same gap-count study on weeks (FREQ=W gap_count_month.py) — no edge, one 2020+ lead
+Weekly SPY ~1.5 up / 1.1 down gaps > 0.25% (2.7 / 2.1 any size). Corr(net, next week) |r| <= 0.12 everywhere.
+A) Indices: only 2020+ QQQ (> 0.25%) and 2021+ SPY (any gap) show "net >= 0 week = better next week":
+QQQ 2021+ high-net weeks +0.60% vs low +0.01% next week, t 2.7; long only net >= 0, else cash: 15.2 / 0.89 / -16.7 vs B&H
+14.2 / 0.72 / -35.1. SPY 2021+ any gap 13.0 / 1.08 / -10.5 vs 13.1 / 0.84 / -23.9 (t 2.5). But 2009-2019 the same rule loses
+(QQQ 1.03 vs 1.16, SPY 0.79 vs 0.95, IWM 2020+ reverses), 16 ETF x threshold x era cells tested: era-specific, weak lead
+(= short-term momentum, mostly DD control). No costs (≈ 20 switches / year).
+B) Top 500 stocks 2021+, weekly quintiles, no costs: net q4-q0 +0.17%/wk t 1.3; 2021-2023 +0.38 t 2.2, 2024+ -0.04 t -0.2.
+Long top-net book 7.6 / 0.48 / -24.9 vs SPY 12.1 / 0.78. Sign flips by half: no edge.

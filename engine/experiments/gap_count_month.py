@@ -7,6 +7,7 @@ A) Index ETFs (yfinance total-return bars 1993+): next-month return by net-gap t
 B) Top 500 US stocks/ETFs by dollar volume each January (point in time, delisted included, as bb_rsi_standalone.py) 2021+:
    each month-end, sort stocks by n_up, n_dn, net; equal-weight quintile next-month return minus the universe mean,
    t over months; long-only top quintile book CAGR/Sharpe/DD vs SPY. Split 2021-2023 | 2024+.
+  FREQ=W: same on calendar weeks (next week).
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/gap_count_month.py"""
 import numpy as np
 import pandas as pd
@@ -25,6 +26,8 @@ def members(year, top=500):   # as bb_rsi_standalone.members (that module runs i
 
 pd.set_option('display.width', 220)
 THS = [0.0025, 0.0]
+import os
+FREQ, PER, WARM, FULL = ('W-FRI', 52, 156, 4) if os.environ.get('FREQ') == 'W' else ('ME', 12, 36, 15)   # FREQ=W: weeks instead of months
 ERAS = [('1993', '2008'), ('2009', '2019'), ('2020', '2026'), ('2021', '2026')]
 
 
@@ -33,7 +36,7 @@ def t(x):
     return x.mean() / x.std() * np.sqrt(len(x)) if len(x) > 2 and x.std() > 0 else np.nan
 
 
-def stats(r, per=12):   # r: periodic returns
+def stats(r, per=PER):   # r: periodic returns
     r = r.dropna()
     if len(r) < 3:
         return 'n/a'
@@ -45,13 +48,14 @@ def stats(r, per=12):   # r: periodic returns
 
 def monthly(o, c, th):
     g = o / c.shift() - 1
-    m = pd.DataFrame({'up': g > th, 'dn': g < -th, 'n': g.notna()}).resample('ME').sum()
+    m = pd.DataFrame({'up': g > th, 'dn': g < -th, 'n': g.notna()}).resample(FREQ).sum()
     m['net'] = m.up - m.dn
-    m['ret'] = c.resample('ME').last().pct_change()
+    m['ret'] = c.resample(FREQ).last().pct_change()
     m['nxt'] = m.ret.shift(-1)
     return m[m.n > 0]
 
 
+print(f'FREQ {FREQ}: next = next period')
 print('A) index ETFs, next-month total return by this month\'s gap counts')
 for tk in ['SPY', 'QQQ', 'IWM', 'DIA']:
     raw = yf.download(tk, start='1993-01-01', auto_adjust=True, progress=False, multi_level_index=False)
@@ -60,8 +64,8 @@ for tk in ['SPY', 'QQQ', 'IWM', 'DIA']:
         print(f'\n== {tk} |gap|>{th*100:.2f}%  {m.index[0]:%Y-%m}..{m.index[-1]:%Y-%m}  months {len(m)}'
               f'  avg up {m.up.mean():.1f} / dn {m.dn.mean():.1f} per month (of {m.n.mean():.1f} days)')
         # tercile cut from the expanding history only (no look-ahead), 36-month warm-up
-        lo = m.net.expanding(36).quantile(1 / 3).shift()
-        hi = m.net.expanding(36).quantile(2 / 3).shift()
+        lo = m.net.expanding(WARM).quantile(1 / 3).shift()
+        hi = m.net.expanding(WARM).quantile(2 / 3).shift()
         m['terc'] = np.select([m.net <= lo, m.net >= hi], ['low', 'high'], 'mid')
         m.loc[lo.isna(), 'terc'] = np.nan
         rows = []
@@ -99,9 +103,9 @@ for y in range(2021, 2027):
         m = m[m.index.year == y].iloc[:-1] if b.index[-1] < pd.Timestamp(f'{y}-12-01') else m[m.index.year == y]
         M.append(m.assign(tk=tk))
 P = pd.concat(M).reset_index(names='m').dropna(subset=['nxt'])
-P = P[P.n >= 15]   # full months only
+P = P[P.n >= FULL]   # full periods only
 print('stock-months', len(P), ' avg up', round(P.up.mean(), 2), 'dn', round(P.dn.mean(), 2))
-spy = data.bars('SPY', start='2020-12-01').adj_close.resample('ME').last().pct_change().shift(-1)
+spy = data.bars('SPY', start='2020-12-01').adj_close.resample(FREQ).last().pct_change().shift(-1)
 for f in ['up', 'dn', 'net']:
     P['q'] = P.groupby('m')[f].transform(lambda x: pd.qcut(x.rank(method='first'), 5, labels=False))
     ex = P.groupby(['m', 'q']).nxt.mean().unstack() .sub(P.groupby('m').nxt.mean(), axis=0)
