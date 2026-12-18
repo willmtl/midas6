@@ -9812,3 +9812,11 @@ Eras (t vs base): 2000-08 VIX 1.08 / FTD 0.75 / off-low 0.13 (held 42-60%); 2009
 QQQ 2017+ with top-500 breadth proxies: breadth thrust n 11 held 63.6 lag 9 missed 9.0 fwd60 2.98 vs 6.44 t -1.00; 90% up day n 24 held 58.3 lag 26.5 fwd60 5.08 t -0.58.
 11 bottoms >= 15% since 1990: first signal 1-54 sessions after the low at +3..+19% from it; 0-4 false signals per detector in the 120 sessions before each low.
 Verdict: no detector beats simply buying any day >= 10% off the high (only VIX reversal t 2.16 full-sample, carried by 1989-2008, negative 2009-19). Earlier lore table (short lags, few false signals) not supported.
+
+## 2026-12-18 ADR trader rules (`adr_rules.py`)
+Pasted guide: ADR targets, 80-100% "exhausted" breakouts, ADR% > 3-4% filter, stops at 0.25-0.5x ADR + risk sizing. Top-200 dollar-volume stocks each January, Polygon 15-min 2017-2026: 1,987 stock-years, 464,469 stock-days, 2.27M breakouts, 271,888 first breakouts. t clustered by day.
+1 projection: range >= 0.5/0.75/1.0/1.25/1.5 ADR on 94.7/69.3/40.9/22.5/12.2% of days, median range/ADR 0.91, same each era; high reaches 10:00 low + 1 ADR on 21.8% of days (guide's "realistic upper boundary" = 1 day in 5).
+2 exhaustion (breakout held to close, t by range used <0.5 / 0.5-0.8 / 0.8-1.0 / 1.0-1.3 / >1.3): longs -2.95/-6.34/-8.70/-9.26/-9.58, shorts -2.16/-6.05/-7.72/-9.83/-11.08. Stretched breakouts do worse, but all buckets lose and later slots confound (median slot 6 vs 13); further extension after the breakout 0.22-0.32 ADR, not smaller when stretched. Fading stretched: pooled <= 3.4 bps, below costs.
+3 ADR% filter, first new-high breakout to close, book Sharpe <2/2-3/3-4/4-6/>6%: -1.55/-1.79/-1.51/-0.75/-0.66; high ADR% loses less, never positive, every era.
+4 stops k x ADR 0.1/0.25/0.5/1.0/none: stopped 79/52/24/5/0%, book Sharpe -1.32/-1.57/-1.42/-1.45/-1.41; 1/ADR% weights -1.02/-1.29/-1.21/-1.28/-1.24 (vol sizing helps ~+0.2 everywhere). Tight stops not worse.
+Verdict: rules are descriptive at best; the breakout entry they tune loses before costs in every era. Only robust bits: range rarely exceeds 1 ADR (59% of days it doesn't) and inverse-ADR sizing smooths a book.
