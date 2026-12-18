@@ -9757,3 +9757,7 @@ QQQ 2021+ high-net weeks +0.60% vs low +0.01% next week, t 2.7; long only net >=
 (= short-term momentum, mostly DD control). No costs (≈ 20 switches / year).
 B) Top 500 stocks 2021+, weekly quintiles, no costs: net q4-q0 +0.17%/wk t 1.3; 2021-2023 +0.38 t 2.2, 2024+ -0.04 t -0.2.
 Long top-net book 7.6 / 0.48 / -24.9 vs SPY 12.1 / 0.78. Sign flips by half: no edge.
+Follow-up, does the size matter (excess vs all days, non-overlapping): 21d IVR 0-2 +0.32% (t 0.5), 2-5 +0.47% (0.8),
+5-10 +0.11%, 10-20 -0.03%, 20-40 +0.09%, 40-70 -0.03%, 70-100 -0.60%; 63d 0-2 +0.40%, 2-5 +0.82%, 5-10 +0.66%, all t < 0.6.
+No dose-response: lowest bucket not best; 2009-19 negative in every low bucket. Only 2020+ 21d is monotonic
+(+1.47 / +1.36 / +0.91 / +0.35 / -0.14 / -1.48 / -1.35%) but n 15-25 and t <= 1.0. Size doesn't rescue it.
