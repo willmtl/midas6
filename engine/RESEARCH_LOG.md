@@ -9784,3 +9784,13 @@ No momentum: odds of another +1% day stay ~ the 21% base rate; streaks of 4+ too
 - Big 3-day gain (first day per burst), fwd 5 / 20 / 60d vs all +0.27 / +1.04 / +3.09% (1999+): 4-6% -0.21 / +0.78 / +2.92 (146);
   6-8% -0.47 / -0.26 / +0.82 (71); >8% +0.55 / -0.04 / -0.81 (36). Big bursts lag, likely bear-market rallies (high-vol regimes, unchecked),
   not a reversal you can short: 5d means < 1%, 20d up still ~50%. 2021+ n 11 / 3. No trade.
+
+## 2026-12-18 Overbought reversal, 6 definitions x QQQ/SPY/IWM/DIA (engine/experiments/overbought_reversal.py)
+Signals: 3d gain >6%, 3d z (vs 20d vol) >2.5 / >3, RSI2>97, RSI14>75, close >6% above 20d MA, 7 of 8 up days, 3 straight >1%.
+Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by 200d MA; step-aside rule (cash 5 or 20 days).
+- 5d excess mostly -0.1..-0.5%, |t| < 2 everywhere; 20d/60d ~0 or positive. Signs flip between eras for nearly every row.
+- Only consistent-looking row: QQQ RSI14>75 60d -4.1% (t -3.6) 2009-20 and -3.9% (t -3.8) 2021+, but +9.9% 1999-08,
+  n 40 / 16, overlapping 60d windows inflate t. SPY RSI14>75 2021+ 5d -0.83% t -2.6 n 14. Watch only.
+- 200d split: below-200 bursts do better (bear-rally guess not supported: they bounce, not lag).
+- Step-aside never beats B&H on Sharpe 2021+ on any ETF (QQQ best z>2.5 H5 0.77 vs 0.70, out 2%, ~6 events);
+  QQQ 20dMA+6% full-period 0.52 vs 0.44 = dot-com only, 2021+ 0.60 vs 0.70. Refuted: strong runs are not reversals.
