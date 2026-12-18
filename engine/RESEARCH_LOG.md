@@ -10042,3 +10042,9 @@ Verdict: no tradable war signal; buy-the-war-news-dip, not sell. Polygon news to
   CPI rising -> +0.06 / +1.12 / +0.90, not rising -0.11 / -0.53 / -1.02 (|t|<1.4); CPI-rising regime +0.08/+0.26/+1.22 vs
   +0.17/+0.55/+1.99; QE starts +2.40 / +3.92 / +7.41 (t 1.0/1.6/1.8, n 8); taper/QT -0.89 / -0.83 / -2.05 (|t|<=1.1).
   Nothing clears t 2 at any swing horizon; QE is the only consistent sign. From now on every test reports all 3 horizons.
+- Dip measure added to every theme table (themes.dip), 2026-12-18. Averages hid the path; now worst close within 3/10/40
+  sessions, vs the close before the event and vs the 20-session high before it, events vs all days (S&P):
+  war threats from 20d high -4.1/-5.5/-9.3 vs -2.7/-3.7/-5.7, <=-5% hit 36/36/56% vs 17/25/41%; after the event -0.9/-2.4/-6.4
+  vs -0.6/-1.6/-3.7. Tariff from high -3.8/-4.7/-5.9, after -1.0/-1.7/-4.0 (14% fall another 5% within 3 days vs 2%).
+  QE from high -9.8/-11.0/-11.9 (QE comes at the low). Taper/QT dips smaller than normal. Dips are deeper than usual, but
+  most of the fall is before/at the news; the 40d end return is still average, so the dip recovers within ~2 months.

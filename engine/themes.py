@@ -16,6 +16,7 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
 7. weekly(): GPR per diary week (mean, z, act/threat, labelled event) for engine.diary.
 Descriptive: GPR counts articles, so a spike is a news-flow measure, not a forecast of escalation.
   deck-stack exec backend -- python -m engine.themes"""
+import itertools
 import io
 import re
 import urllib.request
@@ -104,6 +105,20 @@ def fwd(px, days):
     return pd.DataFrame(rows)
 
 
+def dip(px, days):
+    """Worst close within h sessions vs the close before the event day (so the news-day drop counts) and vs the
+    20-session high before it (selling that started before the news), events vs all days."""
+    pos = px.index.searchsorted(days, "left") - 1
+    rows = []
+    for (lab, ref), h in itertools.product((("worst dip", px), ("dip from 20d high", px.rolling(20).max())), H):
+        f = px.rolling(h).min().shift(-h) / ref - 1
+        e = f.iloc[pos[pos >= 0]]
+        rows += [dict(h=h, asset=a, era=lab, cell=f"{e[a].mean() * 100:+.1f} vs {f[a].mean() * 100:+.1f}, "
+                      f"<=-5% {(e[a].dropna() < -.05).mean() * 100:.0f}% vs {(f[a].dropna() < -.05).mean() * 100:.0f}%")
+                 for a in px]
+    return pd.DataFrame(rows)
+
+
 def table(px, days, eras=(("1985-2008", "1985", "2008"), ("2009+", "2009", "2100"))):
     out = []
     for lab, a, b in (("all", "1985", "2100"),) + eras:
@@ -112,6 +127,7 @@ def table(px, days, eras=(("1985-2008", "1985", "2008"), ("2009+", "2009", "2100
         out.append(t.assign(era=lab))
     t = pd.concat(out)
     t["cell"] = t.apply(lambda r: f"{r.excess:+.2f} (t {r.t:+.1f}, n {r.n})" if r.n else "", axis=1)
+    t = pd.concat([t, dip(px, days)])
     return t.pivot_table(index=["era", "h"], columns="asset", values="cell", aggfunc="first")[list(ASSETS.values())]
 
 
