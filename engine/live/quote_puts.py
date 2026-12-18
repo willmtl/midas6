@@ -13,7 +13,7 @@ ib.reqMarketDataType(1)
 stk = Stock(a.sym, "SMART", "USD"); ib.qualifyContracts(stk)
 [t] = ib.reqTickers(stk); spot = t.marketPrice()
 ch = next(c for c in ib.reqSecDefOptParams(a.sym, "", "STK", stk.conId) if c.exchange == "SMART" and c.tradingClass == a.sym)
-ks = sorted(k for k in ch.strikes if k % 1 == 0 and 0.85 * spot <= k <= 1.01 * spot)
+ks = sorted(k for k in ch.strikes if k * 2 % 1 == 0 and 0.85 * spot <= k <= 1.01 * spot)
 atm = min(ks, key=lambda k: abs(k - spot))
 cs = ib.qualifyContracts(*[Option(a.sym, a.exp, k, "P", "SMART", tradingClass=ch.tradingClass) for k in ks],
                          Option(a.sym, a.exp, atm, "C", "SMART", tradingClass=ch.tradingClass))

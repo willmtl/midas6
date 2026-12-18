@@ -9742,3 +9742,41 @@ Live wheel 31.26/1.83/-9.56. Levers on liquidity up/down weeks (4w WALCL-TGA-RRP
 | no puts on down weeks | 27.01/1.75/-10.19 | -5.67 | 29.00/1.91 | 25.21/1.59 | -20.97 -6.21 -15.35 |
 | put 0.30/0.20 + call 0.30/0.50 | 30.54/1.52/-16.09 | -16.47 | 32.16/1.48 | 29.20/1.64 | -9.82 -25.73 -11.63 |
 Real signal beats every placebo, but no unlevered use beats the plain wheel at matched DD. Best: 1.0/0.5x ties (+0.07); put delta 0.20/0.10 Sharpe 1.90 but DD -10.77, edge -2.24, gain is IS (2.06) not OOS (1.73). Verdict: the signal only pays as extra size on up weeks (leverage); refuted without leverage.
+## 2026-12-18: monthly gap-up / gap-down counts as a next-month signal (gap_count_month.py) — no edge
+Gap = open / prior close - 1; counted per month at |gap| > 0.25% and > 0. SPY averages 6.5 up / 4.8 down gaps a month
+(> 0.25%), 11.8 / 9.1 any size; QQQ 7.7 / 5.9, IWM 7.5 / 5.7.
+A) Indices 1993+, net = up - down, terciles point in time: corr(net, next month) -0.28..+0.17, sign flips by era.
+Only 1993-2008 SPY/QQQ show "more up gaps = better next month" (t 1.9-2.5); 2009+ gone. 2021+ it reverses on IWM/DIA
+(many down gaps = better next month, t 2.3-2.6 lo-all, corr -0.2..-0.28: a dip-bounce, 71 months). Timing long only when
+net >= 0: every era and ETF below buy and hold on Sharpe 2009+ (SPY 2021+ 0.68 vs 0.91).
+B) Top 500 stocks PIT 2021+, quintile sort on next-month excess vs universe: up count q4-q0 +0.68%/mo t 1.0, down count
+-0.42 t -0.6, net +0.66 t 1.0, same sign both halves but t < 1. Best book (net q4) 4.7 / 0.35 / -23.4 vs SPY 11.5 / 0.80.
+Verdict: gap counts don't predict next month. Possible lead only: IWM/DIA many-down-gap months 2021+ (= known dip bounce).
+
+## 2026-12-18: buy QQQ when IV rank <= 10% (qqq_low_ivr_buy.py) — no edge
+IVR = (VXN - 252d low) / (252d high - 252d low), same rule as live/iv_rank.py; 2002-2026, IVR <= 10 on 21% of days.
+Non-overlapping forward returns, signal vs all days: 5d +0.21% vs +0.28% (t -0.47); 21d +1.49% vs +1.17% (t +0.60,
+2020+ +2.92% vs +1.63% t 1.26 only); 63d +4.06% vs +3.56% (t +0.32). 2009-19 slightly worse than baseline at 21/63d.
+Standalone hold H days after each signal: B&H 12.9 / 0.65 / -53.4; hold 5 3.9 / 0.48 / -24.3 (placebo p 0.72);
+hold 21 6.9 / 0.64 / -25.8 (p 0.62); hold 63 7.5 / 0.55 / -42.5 (p 1.00). Lower DD = less time in market only.
+Verdict: low IV rank is not a buy signal for QQQ; returns after it = ordinary days.
+
+## 2026-12-18: same gap-count study on weeks (FREQ=W gap_count_month.py) — no edge, one 2020+ lead
+Weekly SPY ~1.5 up / 1.1 down gaps > 0.25% (2.7 / 2.1 any size). Corr(net, next week) |r| <= 0.12 everywhere.
+A) Indices: only 2020+ QQQ (> 0.25%) and 2021+ SPY (any gap) show "net >= 0 week = better next week":
+QQQ 2021+ high-net weeks +0.60% vs low +0.01% next week, t 2.7; long only net >= 0, else cash: 15.2 / 0.89 / -16.7 vs B&H
+14.2 / 0.72 / -35.1. SPY 2021+ any gap 13.0 / 1.08 / -10.5 vs 13.1 / 0.84 / -23.9 (t 2.5). But 2009-2019 the same rule loses
+(QQQ 1.03 vs 1.16, SPY 0.79 vs 0.95, IWM 2020+ reverses), 16 ETF x threshold x era cells tested: era-specific, weak lead
+(= short-term momentum, mostly DD control). No costs (≈ 20 switches / year).
+B) Top 500 stocks 2021+, weekly quintiles, no costs: net q4-q0 +0.17%/wk t 1.3; 2021-2023 +0.38 t 2.2, 2024+ -0.04 t -0.2.
+Long top-net book 7.6 / 0.48 / -24.9 vs SPY 12.1 / 0.78. Sign flips by half: no edge.
+
+## 2026-12-18: gap-count study 2021+ only (START=2021, months and weeks), split 2021-2023 | 2024+
+Monthly: no rule holds in both halves. SPY/QQQ net >= 0 timing below B&H both halves (QQQ 2021+ 3.8 / 0.33 vs 14.5 / 0.77).
+IWM > 0.25%: many-down-gap months bounce only 2024+ (corr -0.50, low tercile +3.8% vs high -1.1% next month, t -4.6;
+2021-2023 corr -0.01).
+Weekly, long next week only if net gaps >= 0, else cash, no costs (CAGR / Sharpe / DD, 2021-23 | 2024+):
+- QQQ > 0.25%: 9.5 / 0.61 / -16.6 vs B&H 8.8 / 0.49 / -35.1 | 21.3 / 1.16 / -16.7 vs 20.3 / 0.98 / -21.3. Both halves
+  better, mostly DD; spread t 2.8 | 0.7. Only survivor; lead.
+- SPY any gap: 12.4 / 1.05 / -8.8 vs 9.3 / 0.61 | 13.6 / 1.11 vs 17.4 / 1.12: 2021-2023 only.
+- IWM / DIA: rule loses both halves. Stocks weekly net sort q4-q0 +0.38 t 2.2 | -0.04 t -0.2: flips.
