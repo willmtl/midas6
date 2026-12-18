@@ -9289,3 +9289,16 @@ Book 10 names/week, CAGR/Sharpe/DD: 7 DTE all 3.1/0.52/-10.8, at-low 0.0/0.00/-6
 30 DTE all 4.8/1.03/-6.3, at-low 2.1/1.14/-1.6 (18% slots used), at-high 3.4/1.33/-3.3 (64% slots), ATH-15%+ 3.5/0.69/-9.1.
 Verdict: refuted both ways. Not safer at lows (same assignment odds, bigger losses, worse 7d tail); not unsafe at highs.
 No bucket beats selling on all names; no t >= 2 with era-stable sign.
+## 2026-12-18: standalone QQQ short strangle gated by IV rank (`engine/experiments/qqq_ivr_strangle.py`)
+
+0.20d put + 0.20d call, Friday close 7 DTE (n 360) or month-end 30 DTE (n 80), bid fills less $0.65, settled at
+intrinsic (no missing-leg bias). IVR = VXN vs its 52w range; IVP = % of past 252 days lower. 1x notional, 2020-2026.
+7 DTE every week: strangle +0.06%/trade t 0.9, 2.6% CAGR Sharpe 0.35 DD -11.6, OOS 2024+ -1.0% / -0.08. Put leg alone
+8.3% / 1.30 / -8.8; call leg -5.3% / -0.83 (calls lose in every gate, the strangle is a put plus a losing call).
+IVR > 50: -0.5% / -0.06, n 70, placebo p 0.70. IVR > 30 p 0.89, IVP > 50 p 0.76, IVP > 80 p 0.70. IVR > 70: n 30,
++0.61%/trade, 2.6% CAGR Sharpe 0.95, placebo p 0.06, the put leg carries it (30/30 wins), 8% active: too few, lead only.
+Reverse is better: IVR < 30 strangle 3.9% / 0.93 / -5.7, placebo p 0.016, but OOS Sharpe 0.49. IVR bucket 40-60 worst
+(-0.61%/trade t -2.3): non-monotonic.
+30 DTE: every month 2.4% / 0.38; IVR > 50 0.8% / 0.22 (n 16, p 0.49); nothing beats placebo.
+Verdict: "sell strangles at high IVR" refuted on QQQ, both DTEs. High IVR doesn't pay because realized vol rises with it.
+Call leg is a steady loser; only the put side earns (= beta, as before). 2026 chain copied from the 2026-12-16 cache.
