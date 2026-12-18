@@ -9954,3 +9954,14 @@ Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by
 - QQQ RSI14>75 raw fwd (first per 5d): 60d mean +6.2% (1999-08, n 11), +2.6% down 30% (2009-20, n 27) vs all +5.4% down 20%,
   -0.1% down 50% (2021+, n 12) vs +3.8% down 31%. Not a reversal, just flat-ish: QQQ was still up or flat. Watch item closed.
 - April 2026 analog (V rally): QQQ low 557 on 2026-03-30 (-11.7% off high), new high 2026-04-15 after 12 sessions, RSI14 74.5, +8.5% over 20dMA. What came after: +12.1% at 20d, +11.8% at 60d, +19.4% at 120d, so no reversal. Analog rule: >=13% off the 14-session low, that low >=10% below the 1y high, back within 3% of the 1y high, one per 60 sessions. ^NDX 1985+: n 10, mean +5.0/+9.4/+16.3/+35.5% at 20/60/120/250d vs all days +1.3/+3.9/+8.0/+17.4; 30/30/20/10% ended lower vs base 37/31/26/18%. QQQ 1999+: n 3, with 2000-03-08 (-56% at 250d) as the one disaster. n too small to trade. Fast V recoveries to new highs tended to keep going.
+
+## 0DTE break-even iron condor (Theta Profits Fj41ojAdwJ8, MEIC-style), 2026-12-18: depends on stop fills
+
+SPXW 5-min NBBO 2021-2026, 1,351 days, condor at 09:45 and hourly 10:15-15:15, shorts 0.12 delta, 30-point wings, stop
+on each short = short fill + whole condor credit, $0.65/leg, book sized so all double stops in a day <= 2% of account.
+`engine/experiments/zerodte_breakeven_ic.py`. 8,435 condors, credit 2.36, one side stopped 50%, both 1.8%.
+- Stop filled at next 5-min ask (realistic gap): -0.04 pts/trade t -1.4, book CAGR -3.1% Sharpe -0.05 DD -38.8%,
+  IS +2.5%/0.25, OOS -8.5%/-0.31. Only 14:15/15:15 entries positive (t ~1.1).
+- Stop filled exactly at stop price (no slippage): +0.58 pts/trade t 22.6, CAGR 190% Sharpe 7.19 DD -6.4%.
+- The whole edge is stop slippage: about 0.6 pts per condor. Real stop-market fills on SPXW 0DTE land between the two;
+  5-min marks overstate the gap, exact fills are impossible. Not tradable on this evidence; needs 1-min or tick quotes.
