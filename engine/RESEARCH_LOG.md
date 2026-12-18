@@ -9316,7 +9316,7 @@ CAGR / Sharpe / DD (QQQ buy & hold 17.5 / 0.87 / -33.1):
 | take + 21 DTE | 0.7 / 0.18 / -11.0 | 0.6 / 0.15 | -0.4 / -0.15 | -0.6 / -0.18 |
 | roll only | -3.9 / -0.34 / -24.8 | -3.6 / -0.32 / -27.4 | -2.1 / -0.28 | -0.3 / -0.01 |
 | take + 21 DTE + roll | -2.4 / -0.43 | -2.9 / -0.50 | -2.0 / -0.56 | -1.8 / -0.56 |
-Rolling the untested side loses in all 4 configs (-1.5..-4 CAGR vs no roll): it re-centres into the trend, so QQQ's
+Rolling the untested side loses in all 4 configs (-0.8..-4.9 CAGR vs the same variant without roll): it re-centres into the trend, so QQQ's
 up-drift keeps testing the call and the rolled-up put collects little before the next leg out. Take/21 DTE cut the worst
 trade (-13.5% to -6.5%) but not the mean. IVR > 50 + management: every variant negative (45 DTE 0.16d).
 Verdict: management doesn't rescue the QQQ strangle; best cell (30 DTE 0.20d take 50%, Sharpe 0.77) < QQQ buy & hold.
