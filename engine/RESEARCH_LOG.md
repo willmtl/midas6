@@ -9797,3 +9797,18 @@ Diagnostic: mean daily % on up / down days: wheel 0.133 / 0.090, QQQ 0.098 / 0.0
 | TQQQ up wks, wheel else | 30.96 / 0.76 / -54.79 | -31.4 | 46.98 / 0.94 | 14.76 / 0.52 |
 | half QQQ + half wheel up wks | 26.97 / 1.44 / -15.63 | -18.7 | 30.72 / 1.56 | 23.01 / 1.32 |
 Refuted: every share switch loses CAGR and Sharpe, OOS worst. Only way to use the signal for CAGR = more puts (2.0/1.0 lever, edge +3.79).
+
+## 2026-12-18 rebound detectors: lag, false signals, forward returns (`rebound_detectors.py`)
+Five bottom detectors, 20-session cooldown. lag = sessions after the prior 60d low; missed = % gain from that low; held = no close below that low in 60 sessions; fwd60 vs base60 = all days >= 10% below the 252d high.
+NASDAQCOM 1989+ (follow-through day without volume condition):
+
+| detector | n | held % | lag | missed % | fwd60 | base60 | t |
+|---|---|---|---|---|---|---|---|
+| VIX reversal | 74 | 60.3 | 12 | 9.6 | 6.63 | 3.16 | 2.16 |
+| Follow-through day | 136 | 67.4 | 25.5 | 11.0 | 4.61 | 3.16 | 1.20 |
+| Off the low 8% | 152 | 77.5 | 42 | 16.8 | 4.38 | 3.16 | 1.04 |
+
+Eras (t vs base): 2000-08 VIX 1.08 / FTD 0.75 / off-low 0.13 (held 42-60%); 2009-19 -1.95 / -2.60 / -1.78; 2020+ 0.71 / 0.44 / -0.25.
+QQQ 2017+ with top-500 breadth proxies: breadth thrust n 11 held 63.6 lag 9 missed 9.0 fwd60 2.98 vs 6.44 t -1.00; 90% up day n 24 held 58.3 lag 26.5 fwd60 5.08 t -0.58.
+11 bottoms >= 15% since 1990: first signal 1-54 sessions after the low at +3..+19% from it; 0-4 false signals per detector in the 120 sessions before each low.
+Verdict: no detector beats simply buying any day >= 10% off the high (only VIX reversal t 2.16 full-sample, carried by 1989-2008, negative 2009-19). Earlier lore table (short lags, few false signals) not supported.
