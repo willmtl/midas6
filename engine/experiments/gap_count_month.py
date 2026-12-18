@@ -7,7 +7,7 @@ A) Index ETFs (yfinance total-return bars 1993+): next-month return by net-gap t
 B) Top 500 US stocks/ETFs by dollar volume each January (point in time, delisted included, as bb_rsi_standalone.py) 2021+:
    each month-end, sort stocks by n_up, n_dn, net; equal-weight quintile next-month return minus the universe mean,
    t over months; long-only top quintile book CAGR/Sharpe/DD vs SPY. Split 2021-2023 | 2024+.
-  FREQ=W: same on calendar weeks (next week).
+  FREQ=W: same on calendar weeks (next week). START=2021: eras 2021-2023 / 2024+ / 2021+ only.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/gap_count_month.py"""
 import numpy as np
 import pandas as pd
@@ -25,10 +25,12 @@ def members(year, top=500):   # as bb_rsi_standalone.members (that module runs i
     return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:top]]
 
 pd.set_option('display.width', 220)
-THS = [0.0025, 0.0]
 import os
+THS = [0.0025, 0.0]
 FREQ, PER, WARM, FULL = ('W-FRI', 52, 156, 4) if os.environ.get('FREQ') == 'W' else ('ME', 12, 36, 15)   # FREQ=W: weeks instead of months
 ERAS = [('1993', '2008'), ('2009', '2019'), ('2020', '2026'), ('2021', '2026')]
+if os.environ.get('START') == '2021':   # 2021+ only; tercile cuts still use the earlier history (point in time)
+    ERAS = [('2021', '2023'), ('2024', '2026'), ('2021', '2026')]
 
 
 def t(x):
