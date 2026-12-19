@@ -10,8 +10,8 @@ rolled monthly or once 14 / 21 DTE are left, x0.25 / 0.5 / 1.0 equity (user's 'd
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_long_call.py"""
 src = open('engine/experiments/stack_iter_check.py').read()
 a, b = src.index("base = spread(fr=F3)"), src.index("O = t.bars.open\"\"\"")
-calls = '''def lcall(dl, dte, ratio, roll=None):
-    # roll=None: closed + re-bought on the first session of the month, else once <= roll DTE are left
+calls = '''def lcall(dl, dte, ratio, roll=None, on=None):
+    # roll=None: closed + re-bought on the first session of the month, else once <= roll DTE are left; on: held only on those days
     pnl, pos, prev = pd.Series(0.0, sess), None, 0.0
     for d in sess:
         if pos is not None:
@@ -22,9 +22,9 @@ calls = '''def lcall(dl, dte, ratio, roll=None):
                 if q and q[1] > 0:
                     pos['m'] = (q[0] + q[1]) / 2
                 pnl[d] += pos['m'] * 100 * pos['n'] - prev; prev = pos['m'] * 100 * pos['n']
-                if (d in allf) if roll is None else (pos['x'] - d).days <= roll:
+                if ((d in allf) if roll is None else (pos['x'] - d).days <= roll) or (on is not None and d not in on):
                     pnl[d] -= 0.65 * pos['n']; pos, prev = None, 0.0
-        s = t.surface(d, 'C', bt.rate.get(d, 0)) if pos is None and (d in allf or roll is not None) else None
+        s = t.surface(d, 'C', bt.rate.get(d, 0)) if pos is None and (d in allf or roll is not None or on is not None) and (on is None or d in on) else None
         if s is not None and len(s):
             c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
             c = c[(c.expiration == c.expiration.min()) & (c.ask > 0)]

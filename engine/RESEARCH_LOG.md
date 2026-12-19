@@ -10822,3 +10822,12 @@ with 4x take profit 27,413 (2%, 0.01): the put spread is protection, about break
   equity, plus deep ITM 0.90/0.95, 60 DTE, rolled monthly or at 14/21 DTE left, x0.25/0.5/1.0. Every call adds CAGR, lowers Sharpe
   except 0.30d 30DTE x0.25 (IS 64.0/2.50 vs 59.6/2.48; OOS 57.7/2.16/-12.7 vs 56.4/2.21/-11.5). Deep 0.90d x1.0: IS 84.0/1.82/-30.4,
   OOS 67.7/1.53/-29.2 (leverage, not edge). Not adopted. Gap columns and cash need ignore the call.
+
+## 2026-12-19 Option quote time: 15:50 vs EOD
+- All stack tests price options from `chain_eod` (ThetaData EOD closing NBBO), signals from the 16:00 close.
+- `quote_time_check.py` (report `quote_time_check.txt`): 1686 QQQ sessions, 481,820 contract-days of the cached ~7 DTE
+  chain5m files vs EOD, same contracts. EOD spread is equal or narrower than 15:50 (0-2% OTM: 0.05 vs 0.09-0.14), not wider.
+  EOD mid sits 0.00-0.045 below the 15:50 mid (median), i.e. sold options (wheel) are priced slightly conservatively and
+  bought options slightly optimistically; |mid gap| median 0.17-0.21 at 0-2% OTM, 0.05-0.08 at 2-4%: underlying noise, not bias.
+- Not yet checked: 30-60 DTE (2%/8% put spread, calendar long legs, calls); needs a 15:50 chain via `option_at_time_quote`,
+  blocked: the backend THETADATA_API_KEY fails to authenticate.
