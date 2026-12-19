@@ -1,15 +1,16 @@
-"""Risk meter (user 2026-12-19): the event_onset cascade as context, not a trade rule. Seven families of early (half-size)
-triggers; the meter = families with an onset in the last 20 sessions. Chart: QQQ close, background by meter level,
-one lane per family showing its 20-session active window, odds per level from event_onset part C (S&P 1997+).
+"""Risk meter (user 2026-12-19): the event_onset cascade as context, not a trade rule. Six non-war families of early (half-size)
+triggers (GPR kept in FAM for event_onset only); the meter = families with an onset in the last 20 sessions. Chart: QQQ close, background by meter level,
+one lane per family showing its 20-session active window, odds per level on QQQ 1999+, computed by odds().
   deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.risk_meter
 Writes engine/reports/risk_meter.html."""
 import html
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import yfinance as yf
 from engine import data
 from engine.regimes import frame
-from engine.themes import first, prices
+from engine.themes import first, prices, probs
 
 df, ev, p = frame()
 yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
@@ -29,13 +30,29 @@ FAM = {"credit HYG/IEF 20d": (hy.pct_change(20) <= -.05, hy.pct_change(20) <= -.
        "GPR news z": (df.gpr_z > 2.5, df.gpr_z > 1.5)}
 on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
 hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
-# event_onset part C, onset days 1997+: n, full event within 30d %, 40d P up %, 40d P dip 5% % (base: all days)
-ODDS = {0: ("base", "-", 67.2, 24.5), 1: (108, 32, 65.7, 25.9), 2: (228, 41, 60.1, 33.8), 3: (294, 39, 64.4, 38.1)}
+METER = [c for c in FAM if not c.startswith("GPR")]  # user: war news is one-of-a-kind; the meter tracks the non-war families
+
+
+def odds(px, W=20):
+    """Per level on onset days 1997+ (as event_onset part C): n, full event within 30d %, 40d P up %, 40d P dip 5% %."""
+    m = hit[METER]
+    k = m.rolling(W).max().sum(axis=1)["1997":]
+    new = m.loc[k.index].sum(axis=1) > 0
+    fu = pd.DatetimeIndex(sorted({d for c in METER for d in first(FAM[c][0].shift(1)) if d >= k.index[0]}))
+    fu = fu[np.r_[True, np.diff(fu.values) > np.timedelta64(30, "D")]]
+    row = lambda ds: probs(px["1997":].to_frame("x"), ds).set_index("h").loc[40, ["P up %", "P dip 5% %"]].round(1).tolist()
+    out = {0: ("base", "-", *row(None))}
+    for L in (1, 2, 3):
+        ds = k.index[new & (k == L if L < 3 else k >= 3)]
+        out[L] = (len(ds), round(np.mean([((fu > d) & (fu <= d + pd.Timedelta(days=30))).any() for d in ds]) * 100), *row(ds))
+    return out
+
+
 LVL = {0: ("#ffffff", "0 calm"), 1: ("#fff3c4", "1 watch"), 2: ("#ffd8a8", "2 elevated"), 3: ("#ffb3b3", "3+ high")}
 COL = ["#d62728", "#9467bd", "#ff7f0e", "#2ca02c", "#1f77b4", "#8c564b", "#e377c2"]
 
 
-def chart(q, hit=hit, W=20, w=1100, top=380, lane=16, pad=55):
+def chart(q, hit=hit[METER], W=20, ODDS=None, w=1100, top=380, lane=16, pad=55):
     act = hit.rolling(W, min_periods=1).max().reindex(q.index).fillna(0)
     lvl = act.sum(axis=1).clip(upper=3).astype(int)
     n, lo, hi = len(q), q.min() * .97, q.max() * 1.02
@@ -78,20 +95,21 @@ def chart(q, hit=hit, W=20, w=1100, top=380, lane=16, pad=55):
 
 if __name__ == "__main__":
     q = yc("QQQ", "1999-01-01")
+    ODDS = odds(q)
     q = q[q.index >= q.index[-1] - pd.DateOffset(years=2)]
-    svg, lvl, act = chart(q)
+    svg, lvl, act = chart(q, ODDS=ODDS)
     k = int(act.iloc[-1].sum())
-    now = [lab for lab in FAM if act[lab].iloc[-1]]
+    now = [lab for lab in METER if act[lab].iloc[-1]]
     row = ODDS[min(k, 3)]
     legend = " ".join(f'<span style="background:{c};padding:2px 8px;border:1px solid #ccc">{t}</span>' for c, t in LVL.values())
-    odds = "".join(f"<tr><td>{LVL[i][1]}</td>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for i, r in ODDS.items())
+    tbl = "".join(f"<tr><td>{LVL[i][1]}</td>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for i, r in ODDS.items())
     out = Path(__file__).parents[1] / "reports" / "risk_meter.html"
     out.write_text(f"""<html><head><meta charset="utf-8"><title>Risk meter</title><style>body{{font-family:sans-serif;margin:20px}}
 table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 10px;text-align:right}}</style></head><body>
 <h2>Risk meter on QQQ: {k} families active ({LVL[min(k, 3)][1].split()[1]}) at {q.index[-1]:%Y-%m-%d}</h2>
-<p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs 24.5% base; P up {row[2]}% vs 67.2%.
+<p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs {ODDS[0][3]}% base; P up {row[2]}% vs {ODDS[0][2]}%. War news (GPR) left out: one-of-a-kind.
 Context only: every trade rule on the meter was refuted (cash, puts, dip-buy, VIX-peak switch).</p>
 <p>{legend} &nbsp; dots = early onset (hover for date), lanes = each family's 20-session active window</p>{svg}
-<h3>Odds by level (S&amp;P 1997+, from the onset day)</h3><table><tr><th>level</th><th>n</th><th>full event in 30d %</th>
-<th>40d P up %</th><th>40d P dip 5% %</th></tr>{odds}</table></body></html>""")
+<h3>Odds by level (QQQ 1999+, from the onset day)</h3><table><tr><th>level</th><th>n</th><th>full event in 30d %</th>
+<th>40d P up %</th><th>40d P dip 5% %</th></tr>{tbl}</table></body></html>""")
     print(f"{k} active {now} -> {out}")

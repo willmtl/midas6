@@ -5,7 +5,7 @@ and episode recall (QQQ drawdowns of 15%+: zone on between the peak and the -10%
   deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.crash_meter"""
 from pathlib import Path
 import pandas as pd
-from engine.experiments.risk_meter import chart, df, dxy, hy, jpy, oil, tnx, vix, vj, yc
+from engine.experiments.risk_meter import chart, dxy, hy, jpy, odds, oil, tnx, vix, vj, yc
 from engine.themes import first
 
 q = yc("QQQ", "1999-01-01")
@@ -26,7 +26,7 @@ if deep: eps.append((top, t10))
 def onsets(s):
     early = {"credit": hy.pct_change(20) <= -.025 * s, "yen": (jpy.pct_change(10) <= -.02 * s) & (vj >= 20),
              "VIX": vix.pct_change() >= .25 * s, "dollar": dxy.pct_change(20) >= .02 * s, "yield": tnx.diff(20) >= .25 * s,
-             "oil": oil.pct_change(20) >= .125 * s, "GPR": df.gpr_z > 1.5 * s}
+             "oil": oil.pct_change(20) >= .125 * s}  # war news (GPR) out: one-of-a-kind
     return pd.DataFrame({k: pd.Series(1, first(e.shift(1))).reindex(q.index, fill_value=0) for k, e in early.items()}).fillna(0)
 
 
@@ -59,7 +59,7 @@ cur = r.loc[(1, 20, 2)]
 best = r["IS J"].astype(float).idxmax()
 print("\ncurrent meter (s 1, W 20, L 2):\n", cur.to_string(), "\nbest IS", best, ":\n", r.loc[best].to_string())
 s, W, L = best
-svg, lvl, act = chart(q, hit=hits[s], W=W)
+svg, lvl, act = chart(q, hit=hits[s], W=W, ODDS=odds(q))
 out = Path(__file__).parents[1] / "reports" / "crash_meter.html"
 shade = "".join(f"<li>{a:%Y-%m-%d} peak, -10% on {b:%Y-%m-%d}</li>" for a, b in eps if b is not None)
 out.write_text(f"""<html><head><meta charset="utf-8"><title>Crash meter</title><style>body{{font-family:sans-serif;margin:20px}}
