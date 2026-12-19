@@ -260,13 +260,11 @@ stock is <= -30/-40/-50% off its 252d high; 42d; targets before a -20% low.
 | -30%, reclaims 50d | 1417 | 15% | 64% | 36% | 19% | 10% | 4.5% | 3.9% |
 | -30%, RSI(14) first < 30 | 1302 | 17% | 67% | 38% | 21% | 11% | 8.3% | 5.4% |
 | -40%, reclaims 50d | 700 | 18% | 69% | 42% | 25% | 15% | 4.8% | 3.9% |
-| -40%, RSI(14) crosses above 30 | 603 | 21% | 72% | 49% | 28% | 17% | | |
-| -40%, RSI(14) first < 30 | 629 | 22% | 74% | 50% | 30% | 18% | | 6.9%* |
+| -40%, RSI(14) crosses above 30 | 603 | 21% | 72% | 49% | 28% | 17% | 9.8% | 5.2% |
+| -40%, RSI(14) first < 30 | 629 | 22% | 74% | 50% | 30% | 18% | 11.7% | 6.4% |
 | -50%, reclaims 50d | 317 | 22% | 72% | 51% | 35% | 23% | 7.5% | 6.2% |
 | **-50%, RSI(14) crosses above 30** | 297 | 26% | 74% | 56% | 37% | 25% | 13.0% | 6.5% |
 | **-50%, RSI(14) first < 30** | 309 | 28% | 76% | 57% | 39% | 26% | 14.3% | 6.9% |
-
-(*-50% row value; see script output for -40% realized.)
 
 - Deeper is better at every trigger; RSI(14) triggers beat moving-average reclaims at -40/-50%.
 - **Fixed targets cut the winners:** holding 42d has a higher mean than any +20/+30/+40% target with a -20% stop
