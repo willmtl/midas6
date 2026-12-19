@@ -53,7 +53,7 @@ def run(g, C, t0, fill):
     credit = sum(sfill[r] - lfill[r] for r in 'PC')
     if credit <= 0:
         return None
-    pnl, stops, legs = credit, 0, 4
+    pnl, stops, legs, ev = credit, 0, 4, []
     for r, (s, l) in sides.items():
         stop, qs, ql = sfill[r] + credit, q[(r, s)], q[(r, l)]
         out = None
@@ -68,15 +68,17 @@ def run(g, C, t0, fill):
         elif out[0] == 'stop':
             stops += 1
             lb = ql.b.get(out[1], 0.0)
+            ev.append(dict(right=r, strike=s, long=l, t=out[1], stop=stop, ask=qs.a[out[1]], lb=lb))
             pnl += -out[2] + lb
             legs += 2
         else:  # long left to expire worthless-ish
             pnl += -out[2] + max((l - C) if r == 'P' else (C - l), 0)
             legs += 1
-    return dict(credit=credit, pnl=pnl - legs * FEE, stops=stops, risk=WING - credit)
+    return dict(credit=credit, pnl=pnl - legs * FEE, stops=stops, risk=WING - credit, ev=ev,  # legs for beic_1s.py
+                **{k + r: v for r, (s, l) in sides.items() for k, v in (('s', s), ('l', l), ('f', sfill[r]))})
 
 
-rows = []
+rows, evs = [], []
 for d in days:
     try:
         g, b5 = frame(TK, d, d, IV), data.bars_5m(ETF, f'{d:%Y-%m-%d}')
@@ -96,8 +98,11 @@ for d in days:
         for fill in ('mark', 'trigger'):
             o = run(g, C, t0, fill)
             if o:
-                rows.append(dict(d=d, t=t0, fill=fill, **o))
+                ev = o.pop('ev')
+                evs += [dict(d=d, t0=t0, **e) for e in ev] if fill == 'mark' else []
+                rows.append(dict(d=d, t=t0, fill=fill, C=C, **o))
 df = pd.DataFrame(rows)
+pd.DataFrame(evs).to_parquet(f'engine/.cache/zerodte_beic_stops_{TK}_{IV}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')  # stop events for tick_stops.py
 df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
