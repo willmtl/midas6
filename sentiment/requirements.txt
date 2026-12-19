@@ -1,0 +1,4 @@
+Django>=5.1
+psycopg[binary]>=3.2
+youtube-transcript-api>=1.2.6
+requests>=2.33  # CVE-2026-25645

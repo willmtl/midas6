@@ -242,11 +242,11 @@ services:
     command: ["-e", "0"]    # no profile (deck-stack exec only sees unprofiled services): a plain `up` exits at once
     restart: "no"
 
-  youtube:
-    build: ./youtube_weekly
-    command: sh -c "python manage.py migrate --noinput && python manage.py backfill"
+  sentiment:
+    build: ./sentiment
+    command: sh -c "python manage.py migrate --noinput && python manage.py backfill && python manage.py transcripts"
     volumes:
-      - ./youtube_weekly:/app
+      - ./sentiment:/app
     depends_on:
       db:
         condition: service_healthy

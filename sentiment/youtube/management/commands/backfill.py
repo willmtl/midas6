@@ -7,7 +7,7 @@ from datetime import datetime, time, timedelta, timezone
 
 from django.core.management.base import BaseCommand
 
-from videos.models import Video
+from youtube.models import Video
 
 API = "https://www.googleapis.com/youtube/v3/"
 
@@ -49,6 +49,6 @@ class Command(BaseCommand):
             for v in items:
                 s = v["snippet"]
                 Video.objects.update_or_create(video_id=v["id"], defaults=dict(
-                    week=week, published_at=s["publishedAt"], title=s["title"], channel=s["channelTitle"],
+                    week=week, published_at=s["publishedAt"], title=s["title"], description=s["description"], channel=s["channelTitle"],
                     views=int(v["statistics"].get("viewCount", 0))))
             self.stdout.write(f"{week}: {len(items)} videos")
