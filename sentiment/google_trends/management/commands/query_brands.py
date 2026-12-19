@@ -17,8 +17,8 @@ SYSTEM = ("You label Google search queries for brand analysis. Return only the q
           "brand's product). Use the brand's canonical name (e.g. 'Nike', 'Apple') and the product if one is named.")
 TOOL = {"name": "label", "description": "Branded queries", "input_schema": {
     "type": "object", "required": ["branded"], "properties": {
-        "branded": {"type": "array", "items": {"type": "object", "required": ["i", "brand", "product"], "properties": {
-            "i": {"type": "integer", "description": "query number"},
+        "branded": {"type": "array", "items": {"type": "object", "required": ["query", "brand", "product"], "properties": {
+            "query": {"type": "string", "description": "the query exactly as given"},
             "brand": {"type": "string"}, "product": {"type": "string", "description": "'' if none"}}}}}}}
 
 
@@ -36,7 +36,7 @@ class Command(BaseCommand):
             batch = json.loads(call(API, {"requests": [{"custom_id": str(g), "params": {
                 "model": MODEL, "max_tokens": 4096, "system": SYSTEM, "tools": [TOOL],
                 "tool_choice": {"type": "tool", "name": "label"},
-                "messages": [{"role": "user", "content": "\n".join(f"{i}. {q}" for i, q in enumerate(group))}]}}
+                "messages": [{"role": "user", "content": "\n".join(group)}]}}
                 for g, group in enumerate(groups)]}))
             self.stdout.write(f"batch {batch['id']}: {sum(map(len, groups))} queries")
             while batch["processing_status"] != "ended":
@@ -49,10 +49,11 @@ class Command(BaseCommand):
                     continue  # errored/expired: stays unlabeled, retried next run
                 group = groups[int(r["custom_id"])]
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
-                branded = {b["i"]: b for b in out["branded"] if 0 <= b["i"] < len(group)}
+                # matched by text: numbered lists got labels shifted onto neighbouring queries
+                branded = {b["query"].strip().lower(): b for b in out["branded"]}
                 QueryBrand.objects.bulk_create(
-                    [QueryBrand(query=q, brand=branded.get(i, {}).get("brand", "")[:200],
-                                product=branded.get(i, {}).get("product", "")[:200]) for i, q in enumerate(group)],
+                    [QueryBrand(query=q, brand=branded.get(q.lower(), {}).get("brand", "")[:200],
+                                product=branded.get(q.lower(), {}).get("product", "")[:200]) for q in group],
                     ignore_conflicts=True)
                 done += len(group)
             self.stdout.write(f"batch {batch['id']}: {done} labeled")
