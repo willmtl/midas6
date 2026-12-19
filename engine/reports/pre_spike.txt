@@ -1,0 +1,33 @@
+
+all spikes: stock vs SPY %, by whether the brand was in a list 1-4 weeks before the spike
+               n week before      spike week      next 60d     
+                      median mean     median mean   median mean
+seen before                                                    
+False        244        -0.2  2.6       -0.2  3.6     -3.3 -0.9
+True          66        -0.2  0.6        0.5  0.0      1.6  1.9
+week before > 0: 49% | spike week > 0: 51%
+
+breakout >=5000%: stock vs SPY %, by whether the brand was in a list 1-4 weeks before the spike
+             n week before      spike week      next 60d     
+                    median mean     median mean   median mean
+seen before                                                  
+True         8         1.3  1.6       -0.8 -1.0      7.4  4.5
+week before > 0: 62% | spike week > 0: 38%
+
+biggest week-before moves:
+ticker       week          query  growth  prior weeks  prior max rise %  week before  spike week  next 60d
+   GME 2021-01-25       gamestop     550            0               NaN        114.0       195.1     -31.6
+   AMC 2021-01-25            amc    1050            0               NaN         87.4       203.0     -29.4
+   GME 2024-05-13 gamestop stock    1150            0               NaN         85.9       -25.8      -7.0
+    BB 2021-01-25       bb stock     500            0               NaN         80.9       -16.7     -47.4
+   AMC 2024-05-13      amc stock     900            0               NaN         56.9        -8.7       1.9
+     M 2023-11-20          macys     120            0               NaN         36.1        -0.1      17.8
+     M 2020-11-23          macys      90            0               NaN         31.2        -2.5      40.9
+   GME 2020-03-16       gamestop      80            0               NaN         30.6        -5.8     -14.9
+  PTON 2019-12-02        peloton     200            0               NaN         25.3        -6.3     -22.9
+   AMD 2025-10-06      amd stock     250            0               NaN         25.1         7.5      -9.4
+  SNAP 2021-07-26       snapchat     250            0               NaN         24.3        -2.9     -28.8
+  TSLA 2020-08-31           tsla      80            0               NaN         21.8       -29.1      62.2
+   KSS 2020-11-23          kohls      80            0               NaN         19.8        15.6      49.6
+   GME 2021-11-22       gamestop      70            0               NaN         18.3       -18.2     -35.7
+   KSS 2019-11-25          khols     120            0               NaN        -17.6        -3.9     -16.2
