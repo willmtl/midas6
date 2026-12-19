@@ -197,9 +197,15 @@ def chain_eod(tk, year, max_dte=60, tod=None):
     (bid/ask only), cached as chain_HHMM."""
     if tod:
         kind = "chain_" + tod.replace(":", "")
-        build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_at_time_quote(
-            symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b, time_of_day=tod + ":00"), kind,
-            ["date", "expiration", "strike", "right", "bid", "ask"])
+        def build():                                             # expiration="*" takes one day per request
+            out, cols = [], ["date", "expiration", "strike", "right", "bid", "ask"]
+            for d in pd.bdate_range(f"{year}-01-01", min(pd.Timestamp(f"{year}-12-31"), pd.Timestamp.today().normalize() - pd.Timedelta(days=1))):
+                sym = _segments(tk, d.date(), d.date())[0][0].replace(".", "")
+                df = _theta_call(lambda c: _chain_frame(c.option_at_time_quote(symbol=sym, expiration="*", max_dte=max_dte,
+                                 start_date=d.date(), end_date=d.date(), time_of_day=tod + ":00")), f"{kind} {sym} {d.date()}")
+                if df is not None and len(df):
+                    df["date"] = d; out.append(df[cols])
+            return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
     else:
         kind = "chain_eod"
         build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
