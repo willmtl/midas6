@@ -21,7 +21,7 @@ from html import escape
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from engine import data
+from engine import data, themes
 from engine.experiments.fed_speak import month_news
 from engine.experiments.wheel_earn_weight import BIG, weights
 
@@ -140,7 +140,8 @@ def regime(x):
         "breadth": np.select([x.rsp13 < -.02, x.rsp13 > .02], ["narrow (mega caps lead)", "broad"], "even"),
         "vix_regime": pd.cut(x.vix, [0, 15, 20, 30, 99], labels=["<15", "15-20", "20-30", "30+"]).astype(str),
         "trend": np.where(x.qqq_ma40, "QQQ above 40w MA", "QQQ below 40w MA"),
-        "season": np.where(x.reports >= 4, "Big-21 earnings week", "no big earnings")}, x.index)
+        "season": np.where(x.reports >= 4, "Big-21 earnings week", "no big earnings"),
+        "geopolitics": np.select([x.gpr_z > 2, x.gpr_z > 1], ["war-news spike", "war-news high"], "normal")}, x.index)
 
 
 def weeks():
@@ -184,6 +185,7 @@ def weeks():
     x = pd.DataFrame(rows).set_index("week")
     x[["beta", "up"]] = x[["beta", "up"]].astype(float)
     x["dbeta"], x["dup"] = x["beta"].diff(), x["up"].diff()
+    x = x.join(themes.weekly(x.index))
     return x.join(regime(x))
 
 
@@ -192,7 +194,7 @@ def context(x):
     return (f"QQQ {x.qqq:+.1f}% (SPY {x.spy:+.1f}, IWM {x.iwm:+.1f}) | drivers {x.drivers or '-'} | "
             f"{x.events or 'no macro release'}{' | earnings ' + x.reporting if x.reporting else ''} | "
             f"VIX {x.vix:.0f} ({x.dvix:+.1f}), credit {x.dcredit:+.0f}bp, bonds {x.bonds:+.1f}%, dollar {x.dollar:+.1f}%, "
-            f"oil {x.oil:+.1f}% | sectors {x.leaders} / {x.laggards} | stocks: {x.traits}, {x.up:.0f}% up")
+            f"oil {x.oil:+.1f}% | war news (GPR) z {x.gpr_z:+.1f}{' ' + x.gpr_event if x.gpr_event else ''} | sectors {x.leaders} / {x.laggards} | stocks: {x.traits}, {x.up:.0f}% up")
 
 
 # ---- roll-ups ----
@@ -239,7 +241,7 @@ def attribute(equity, x=None):
     x = x.loc[r.index]
     lr = np.log1p(r / 100)
     out = []
-    for col in ("fed", "yields", "breadth", "vix_regime", "trend", "season"):
+    for col in ("fed", "yields", "breadth", "vix_regime", "trend", "season", "geopolitics"):
         g = pd.DataFrame({"weeks": r.groupby(x[col]).size(), "mean %/wk": r.groupby(x[col]).mean(),
                           "QQQ %/wk": x.qqq.groupby(x[col]).mean(), "hit %": (r > 0).groupby(x[col]).mean() * 100,
                           "share of P&L %": lr.groupby(x[col]).sum() / lr.sum() * 100})

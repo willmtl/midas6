@@ -1,0 +1,142 @@
+"""User 2026-12-19: the theme sheet trades the confirmation of an event, not its build-up (20 sessions before a credit / yen /
+vol / dollar event the S&P is already 5-8% down). Can a half-size trigger, known at its close, catch the build-up?
+Per family: early (half threshold) vs full trigger, S&P odds from the trigger close at 3/10/40 sessions (every early trigger,
+also the ones that never became full events), share that turned full within 20 sessions, and a standalone
+"cash for h sessions after an early trigger, else long S&P" vs buy-and-hold (cash 0).
+  deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.event_onset"""
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from engine import data
+from engine.regimes import frame
+from engine.themes import H, first, prices, probs
+
+df, ev, p = frame()
+yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
+    t, start=start, auto_adjust=True, progress=False)[["Close"]].droplevel(1, axis=1))["Close"].dropna()  # same cache as themes
+vix, dxy, jpy = yc("^VIX", "1990-01-01"), yc("DX-Y.NYB", "1985-01-01"), yc("JPY=X", "1996-01-01")
+tnx = data._cached("gpr/tnx", lambda: None)["Close"].dropna()
+hy = data._cached("gpr/hyg_ief", lambda: None)
+hy = (hy.HYG / hy.IEF).dropna()
+oil = prices()["oil"].dropna()
+vj = vix.reindex(jpy.index, method="ffill")
+FAM = {"credit HYG/IEF 20d": (hy.pct_change(20) <= -.05, hy.pct_change(20) <= -.025),
+       "yen USDJPY 10d + VIX": ((jpy.pct_change(10) <= -.04) & (vj >= 25), (jpy.pct_change(10) <= -.02) & (vj >= 20)),
+       "VIX 1d jump": (vix.pct_change() >= .5, vix.pct_change() >= .25),
+       "dollar DXY 20d": (dxy.pct_change(20) >= .04, dxy.pct_change(20) >= .02),
+       "yield 10y 20d": (tnx.diff(20) >= .5, tnx.diff(20) >= .25),
+       "oil 20d": (oil.pct_change(20) >= .25, oil.pct_change(20) >= .125),
+       "GPR news z": (df.gpr_z > 2.5, df.gpr_z > 1.5)}
+COLS = ["n", "indep n", "P up %", "median end %", "P dip 5% %", "-5% first %"]
+ret = p.pct_change().fillna(0)
+sr = lambda s: s.mean() / s.std() * 252 ** .5
+pd.set_option("display.width", 250)
+base = probs(p.to_frame("S&P 500")).set_index("h")[COLS].round(1)
+print("## S&P base (all days)\n", base.to_string())
+for lab, (full, early) in FAM.items():
+    fd, ed = first(full.shift(1)), first(early.shift(1))  # event day = session after the trigger close
+    t = pd.concat({"early": probs(p.to_frame("S&P 500"), ed).set_index("h")[COLS],
+                   "full": probs(p.to_frame("S&P 500"), fd).set_index("h")[COLS]}).round(1)
+    hit = np.mean([((fd > d) & (fd <= d + pd.Timedelta(days=30))).any() for d in ed]) * 100
+    lead = [(fd[fd >= d][0] - d).days for d in ed if ((fd >= d) & (fd <= d + pd.Timedelta(days=30))).any()]
+    st = []
+    for h in (10, 40):
+        pos = p.index.searchsorted(ed) - 1
+        off = pd.Series(0.0, p.index)
+        for i in pos[pos >= 0]:
+            off.iloc[i + 1:i + 1 + h] = 1
+        s = ret * (1 - off)
+        st.append(f"cash {h}d after early: Sharpe {sr(s['1995':]):.2f} (2009+ {sr(s['2009':]):.2f}), time in cash {off['1995':].mean() * 100:.0f}%")
+    print(f"\n## {lab}: early triggers turned full within 30 days {hit:.0f}% (median lead {np.median(lead) if lead else np.nan:.0f} days); "
+          f"B&H Sharpe {sr(ret['1995':]):.2f} (2009+ {sr(ret['2009':]):.2f})\n  " + "\n  ".join(st) + "\n", t.to_string())
+
+# B) hand-dated surprise onsets: first session the news could trade (weekend / overnight news = next session).
+# "pre" = close before (pure influence, not tradable), "post" = day-0 close (first tradable entry after the news).
+SURPRISE = {"1941-12-08": "Pearl Harbor", "1950-06-26": "Korea invaded", "1955-09-26": "Eisenhower heart attack",
+            "1962-10-23": "Cuban missile crisis speech", "1963-11-22": "Kennedy shot", "1990-08-02": "Iraq invades Kuwait",
+            "1991-01-17": "Gulf War air war", "1991-08-19": "Soviet coup", "1994-02-04": "Fed surprise hike",
+            "1994-12-20": "peso devaluation", "1997-07-02": "baht float", "1998-08-17": "Russia default",
+            "2001-09-17": "9/11 (reopen)", "2004-03-11": "Madrid bombing", "2005-07-07": "London bombing",
+            "2008-09-15": "Lehman", "2011-03-11": "Tohoku quake", "2011-08-08": "US downgrade", "2014-03-03": "Crimea",
+            "2015-08-11": "yuan devaluation", "2020-01-03": "Soleimani", "2020-02-24": "Italy COVID outbreak",
+            "2022-02-24": "Russia invades Ukraine", "2023-03-09": "SVB", "2023-10-09": "Hamas attack",
+            "2025-01-27": "DeepSeek", "2025-04-03": "Liberation Day tariffs", "2025-06-13": "Israel strikes Iran",
+            "2025-06-23": "US strikes Iran"}
+g = data._cached("gpr/gspc_1928", lambda: None)["Close"].dropna()
+g = g.squeeze() if isinstance(g, pd.DataFrame) else g
+gi = g.index.searchsorted(pd.DatetimeIndex(list(SURPRISE)))
+rows = {}
+for d, i in zip(SURPRISE, gi):
+    r = {"day0 %": (g.iloc[i] / g.iloc[i - 1] - 1) * 100, "pre20 %": (g.iloc[i - 1] / g.iloc[i - 21] - 1) * 100}
+    r |= {f"post{h} %": (g.iloc[i + h] / g.iloc[i] - 1) * 100 if i + h < len(g) else np.nan for h in (3, 10, 40)}
+    rows[f"{d} {SURPRISE[d]}"] = r
+t = pd.DataFrame(rows).T
+mu = {h: g.pct_change(h).mean() * 100 for h in (3, 10, 20, 40)}
+print("\n## B) surprise onsets, S&P since 1928, n", len(t), "\n", t.round(1).to_string())
+for c, h in (("pre20 %", 20), ("post3 %", 3), ("post10 %", 10), ("post40 %", 40)):
+    x = t[c].dropna() - mu[h]
+    print(f"{c}: mean excess {x.mean():+.2f} (t {x.mean() / x.std() * len(x) ** .5:+.1f}), P up {(t[c].dropna() > 0).mean() * 100:.0f}% "
+          f"vs all days {(g.pct_change(h) > 0).mean() * 100:.0f}%, 1985+ excess {x['1985':].mean() if False else x[[k[:4] >= '1985' for k in x.index]].mean():+.2f}")
+d0 = t["day0 %"]
+for lab, m in (("day0 down 1%+", d0 <= -1), ("day0 not down 1%", d0 > -1)):
+    print(f"{lab} n {m.sum()}: post10 {t.loc[m, 'post10 %'].mean():+.1f} post40 {t.loc[m, 'post40 %'].mean():+.1f}")
+pre = pd.DatetimeIndex([g.index[i] for i in gi])
+post = pd.DatetimeIndex([g.index[i + 1] for i in gi if i + 1 < len(g)])
+print("\n", pd.concat({"pre (close before)": probs(g.to_frame("S&P 500"), pre).set_index("h")[COLS],
+                       "post (day-0 close)": probs(g.to_frame("S&P 500"), post).set_index("h")[COLS],
+                       "base 1928+": probs(g.to_frame("S&P 500")).set_index("h")[COLS]}).round(1).to_string())
+
+# C) user: a full event needs follow-on events after the first one. For each full event: where the selloff started (S&P
+# 40-session high before it), which early signals fired from there on, in order (the first = the event before the event).
+# Then the cascade: does the number of families with an early onset in the last 20 sessions predict escalation?
+idx = p["1997":].index  # yen from 1996, credit from 2007
+on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
+fu = pd.DatetimeIndex(sorted({d for f, _ in FAM.values() for d in first(f.shift(1)) if d >= idx[0]}))
+fu = fu[np.r_[True, np.diff(fu.values) > np.timedelta64(30, "D")]]
+rows = []
+for d in fu:
+    i = p.index.searchsorted(d)
+    pk = p.iloc[i - 41:i].idxmax()
+    chain = sorted((o, lab) for lab, ds in on.items() for o in ds if pk - pd.Timedelta(days=7) <= o <= d)
+    rows.append({"event": d.date(), "full": ",".join(l.split()[0] for l, (f, _) in FAM.items() if d in first(f.shift(1))),
+                 "peak": pk.date(), "S&P peak->entry %": (p.iloc[i - 1] / p[pk] - 1) * 100,
+                 "first early": chain[0][1].split()[0] if chain else "-",
+                 "first lead sessions": i - p.index.searchsorted(chain[0][0]) if chain else np.nan,
+                 "chain": " > ".join(f"{l.split()[0]}" for _, l in chain)})
+c = pd.DataFrame(rows).set_index("event")
+print("\n## C) full events 1997+ (deduped 30d): selloff start and early-signal chain\n", c.round(1).to_string())
+print("first early signal counts:", c["first early"].value_counts().to_dict(), "| median lead", c["first lead sessions"].median(),
+      "sessions | median chain length", c.chain.str.count(">").add(1).where(c.chain != "").median())
+hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
+cnt = (hit.rolling(20).max().sum(axis=1)).loc[idx]  # families with an onset in the last 20 sessions
+new = hit.loc[idx].sum(axis=1) > 0
+for k in (1, 2, 3):
+    ds = idx[new & (cnt == k if k < 3 else cnt >= 3)]
+    esc = np.mean([((fu > d) & (fu <= d + pd.Timedelta(days=30))).any() for d in ds]) * 100
+    print(f"\n## onset day with {k}{'+' if k == 3 else ''} families in 20 sessions: n {len(ds)}, full event within 30 days {esc:.0f}%\n",
+          probs(p.to_frame("S&P 500"), ds).set_index("h")[COLS].round(1).to_string())
+for k in (2, 3):
+    s = ret.loc[idx] * (cnt < k).shift(1, fill_value=False)
+    print(f"cash while {k}+ families in 20 sessions: Sharpe {sr(s):.2f} (2009+ {sr(s['2009':]):.2f}) vs B&H {sr(ret.loc[idx]):.2f} "
+          f"({sr(ret['2009':]):.2f}), in cash {(cnt >= k).mean() * 100:.0f}%")
+
+# D) risk map, not timing (user 2026-12-19): after an onset with k+ families active, rest a buy 5% under that close for
+# 40 sessions (filled at the first close at/under it, fill price = that close). Same order placed on every day = control.
+def dip_fills(px, days, depth=.05, wait=40):
+    v, out = px.values, []
+    for i in px.index.searchsorted(days) - 1:  # the trigger close
+        j = next((j for j in range(i + 1, min(i + 1 + wait, len(v))) if v[j] <= (1 - depth) * v[i]), None)
+        out.append((px.index[i], j is not None, *[v[j + h] / v[j] - 1 if j is not None and j + h < len(v) else np.nan for h in H]))
+    return pd.DataFrame(out, columns=["day", "fill", *[f"r{h}" for h in H]]).set_index("day")
+ERA = {"1997-2008": ("1997", "2008"), "2009-19": ("2009", "2019"), "2020+": ("2020", "2030")}
+for name, px in (("S&P 500", p), ("Nasdaq", prices()["Nasdaq"].dropna())):
+    sets = {"any day": idx[1:], **{f"{k}+ families": idx[new & (cnt >= k)] for k in (1, 2, 3)}}
+    rows = {}
+    for lab, ds in sets.items():
+        f = dip_fills(px, ds)
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            g_ = f.loc[a:b]
+            x = g_[g_.fill].dropna(subset=["r40"])
+            rows[(lab, era)] = {"n": len(g_), "fill %": g_.fill.mean() * 100, **{
+                f"{h}d P up / mean %": f"{(x[f'r{h}'] > 0).mean() * 100:.0f} / {x[f'r{h}'].mean() * 100:+.1f}" for h in H}}
+    print(f"\n## D) {name}: buy limit 5% under the trigger close, 40 sessions; returns from the fill\n", pd.DataFrame(rows).T.round(1).to_string())
