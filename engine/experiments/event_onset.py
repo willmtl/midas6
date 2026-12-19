@@ -316,3 +316,7 @@ print(f"2026-08..: rule V25 {((1 + x).prod() - 1) * 100:.1f}%, shares {((1 + sh[
       f"puts always {((1 + csp['2026-08':]).prod() - 1) * 100:.1f}%")
 print(pd.DataFrame({"mode": p25, "fam": k_, "VIX": vx.round(1), "K": w.K, "QQQ %": (sh * 100).round(1),
                     "put %": (csp * 100).round(2)})["2026-08":].to_string())
+# puts on margin: L x notional, the extra (L-1) borrowed at the T-bill rate (live cap ~ cash + 1 put)
+rfw = irx.reindex(w.index, method="ffill").fillna(.03) * 7 / 365
+print("\nputs levered vs shares, 2020+\n", pd.DataFrame({f"puts x{L}": wst(L * csp - (L - 1) * rfw) for L in (1, 1.5, 2, 2.5, 3)}
+      | {"shares": wst(sh)}).T.round(2).to_string())
