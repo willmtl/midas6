@@ -15,7 +15,7 @@ import pandas as pd
 import statsmodels.api as sm
 from scipy.optimize import minimize_scalar
 from scipy.special import betaln
-from engine.themes import H, events, gpr_daily, prices
+from engine.themes import H, events, gpr_daily, prices, probs
 
 GROUPS = {"shock": ("war news all", "war news acts", "war news threats", "tariff", "inflation fear, CPI rising",
                     "inflation fear, CPI not rising", "taper", "QT start"),
@@ -185,6 +185,18 @@ def boosting(df, pr):
     print("full-sample depth-3 tree for dip40 (in sample, for reading only):\n", export_text(t, feature_names=F, show_weights=True, decimals=2))
 
 
+def today(df, pr, p):
+    """Latest day's layers and the odds (incl. triple barrier) of past days in the same layers with 20d vol within 10 pct pts."""
+    c, q = df.iloc[-1], df.vol20.rank(pct=True)
+    print(f"\n## Today {df.index[-1].date()}: under 200d {c.below200:.0f}, 10y +0.75 in 6m {c.rates_up:.0f} ({c.tnx126:+.2f}), "
+          f"vol20 {c.vol20:.2f} (pct {q.iloc[-1]:.2f}), HMM high-vol {pr.iloc[-1]:.2f}, shock10 {c.shock10:.0f}, relief10 {c.relief10:.0f}")
+    like = df.index[(df.below200 == c.below200) & (df.rates_up == c.rates_up) & ((q - q.iloc[-1]).abs() < .1)][:-1]
+    nxt = p.index[p.index.get_indexer(like) + 1]  # probs enters at the close before the day passed
+    cols = ["n", "indep n", "P up %", "P dip 5% %"] + [f"{s}{k}% first %" for k in (2, 5, 10) for s in "+-"]
+    for lab, d in (("like today 1985+", nxt), ("like today 2009+", nxt[nxt >= "2009"]), ("all days", None)):
+        print(lab, "\n", probs(p.to_frame("S&P 500"), d).set_index("h")[cols].round(0).to_string())
+
+
 if __name__ == "__main__":
     pd.set_option("display.width", 250)
     df, ev, p = frame()
@@ -193,3 +205,4 @@ if __name__ == "__main__":
     logit(df)
     survival(df, ev, p)
     boosting(df, pr)
+    today(df, pr, p)

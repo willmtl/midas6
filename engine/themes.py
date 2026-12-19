@@ -36,6 +36,14 @@ TAPER = {"2013-05-22": "taper hint (tantrum)", "2013-12-18": "taper start", "201
          "2021-11-03": "taper", "2021-12-15": "taper doubled"}
 QT = {"2017-06-14": "QT plan", "2017-09-20": "QT start", "2022-05-04": "QT2"}
 QT_END = {"2019-03-20": "QT end plan", "2024-05-01": "QT slowdown", "2025-10-29": "QT end"}
+# elections: first session after the result is known (US: Wednesday after election day)
+US_PRES = {"1988-11-09": "Bush", "1992-11-04": "Clinton", "1996-11-06": "Clinton 2", "2000-11-08": "Bush (contested)",
+           "2004-11-03": "Bush 2", "2008-11-05": "Obama", "2012-11-07": "Obama 2", "2016-11-09": "Trump", "2020-11-04": "Biden",
+           "2024-11-06": "Trump 2"}
+US_MID = {d: "midterm" for d in ("1986-11-05", "1990-11-07", "1994-11-09", "1998-11-04", "2002-11-06", "2006-11-08",
+                                 "2010-11-03", "2014-11-05", "2018-11-07", "2022-11-09", "2026-11-04")}
+VOTES = {"2015-07-06": "Greek bailout referendum no", "2016-06-24": "Brexit leave", "2017-04-24": "France round 1 Macron/Le Pen",
+         "2018-03-05": "Italy populists win", "2019-12-13": "UK Johnson majority", "2024-07-01": "France snap round 1"}
 
 
 def _dta(f):
@@ -124,21 +132,50 @@ def dip(px, days):
 
 def probs(px, days=None):
     """Odds per asset and h from the close before the event day: ends up, dips 2/5/10% at some close, 5%+ under the
-    20-session high before it; days=None = every day (the base rate)."""
+    20-session high before it; triple barrier: +k% or -k% hit first at a close within h (neither = the rest);
+    indep n = events more than h sessions apart (overlapping windows count once); days=None = every day (the base rate)."""
     rows = []
     for a, h in itertools.product(px, H):
         p = px[a].dropna()   # px is the union of trading calendars; a holiday NaN would drop the event
         lo = p.rolling(h).min().shift(-h)
         e = pd.DataFrame(dict(lo=lo / p - 1, end=p.shift(-h) / p - 1, hi=lo / p.rolling(20).max() - 1))
+        w = np.lib.stride_tricks.sliding_window_view(p.values, h + 1)
+        rel = w[:, 1:] / w[:, :1] - 1
+        for k in (2, 5, 10):
+            up, dn = rel >= k / 100, rel <= -k / 100
+            first_hit = np.sign(np.where(dn.any(1), dn.argmax(1), h) - np.where(up.any(1), up.argmax(1), h))
+            e[f"b{k}"] = pd.Series(first_hit, p.index[:len(w)])  # +1 target first, -1 stop first, 0 neither
         if days is not None:
             pos = p.index.searchsorted(days, "left") - 1
             e = e.iloc[pos[pos >= 0]]
         e = e.dropna()
-        rows.append({"asset": a, "h": h, "n": len(e), "P up %": (e.end > 0).mean() * 100,
+        indep, last = 0, -h - 1
+        for i in p.index.get_indexer(e.index):
+            if i - last > h:
+                indep, last = indep + 1, i
+        rows.append({"asset": a, "h": h, "n": len(e), "indep n": indep, "P up %": (e.end > 0).mean() * 100,
                      "median end %": e.end.median() * 100, "median worst %": e.lo.median() * 100,
                      **{f"P dip {k}% %": (e.lo <= -k / 100).mean() * 100 for k in (2, 5, 10)},
-                     "P 5% under 20d high %": (e.hi <= -.05).mean() * 100})
+                     "P 5% under 20d high %": (e.hi <= -.05).mean() * 100,
+                     **{f"{s}{k}% first %": (e[f"b{k}"] == v).mean() * 100 for k in (2, 5, 10) for s, v in (("+", 1), ("-", -1))}})
     return pd.DataFrame(rows)
+
+
+def curve(p, ev, hs=range(1, 61)):
+    """Sanity check on the 3/10/40 we quote: excess P(up) and P(dip 5%+) vs all days at every h 1..60, and where it peaks."""
+    up = {h: (p.shift(-h) > p).where(p.shift(-h).notna()) for h in hs}
+    dip = {h: (p.rolling(h).min().shift(-h) / p - 1 <= -.05).where(p.shift(-h).notna()) for h in hs}
+    rows = {}
+    for k, d in ev.items():
+        if d is None:
+            continue
+        pos = p.index.searchsorted(pd.DatetimeIndex(d), "left") - 1
+        pos = pos[pos >= 0]
+        c = pd.DataFrame({h: ((up[h].iloc[pos].mean() - up[h].mean()) * 100, (dip[h].iloc[pos].mean() - dip[h].mean()) * 100)
+                          for h in hs}, index=["up", "dip"]).T
+        rows[k] = {**{f"{m} at {'/'.join(map(str, H))}": "/".join(f"{c.loc[h, m]:+.0f}" for h in H) for m in ("up", "dip")},
+                   **{f"{m} peak (h)": f"{c[m][c[m].abs().idxmax()]:+.0f} ({c[m].abs().idxmax()})" for m in ("up", "dip")}}
+    return pd.DataFrame(rows).T
 
 
 def first(mask, gap=30):
@@ -163,7 +200,7 @@ def layered(px, ev, outer):
                 rows.append(probs(spx, d[sel] if k != "any day (base rate)" else spx.index[on == (state == "yes")])
                             .assign(event=k, layer=lay, state=state))
     return pd.concat(rows).set_index(["event", "layer", "state", "h"])[
-        ["n", "P up %", "median end %", "P dip 5% %", "P dip 10% %"]]
+        ["n", "indep n", "P up %", "median end %", "P dip 5% %", "P dip 10% %", "+5% first %", "-5% first %"]]
 
 
 def table(px, days, eras=(("1985-2008", "1985", "2008"), ("2009+", "2009", "2100"))):
@@ -231,11 +268,27 @@ def events(g, px):
     ev["inflation fear, CPI rising"], ev["inflation fear, CPI not rising"] = d[rising], d[~rising]
     for lab, e in (("QE start / expansion", QE), ("taper", TAPER), ("QT start", QT), ("QT end / slowdown", QT_END)):
         ev[lab] = pd.DatetimeIndex(list(e)) - pd.Timedelta(days=1)
+    for lab, e in (("US presidential election", US_PRES), ("US midterm", US_MID), ("foreign vote shock", VOTES)):
+        ev[lab] = pd.DatetimeIndex(list(e))
     tnx = data._cached("gpr/tnx", lambda: yf.download("^TNX", start="1985-01-01", auto_adjust=True, progress=False)[
         ["Close"]].droplevel(1, axis=1))["Close"].dropna()
     oil, spx = px["oil"].dropna(), px["S&P 500"].dropna()
-    ev["oil relief (15% off 60d high)"] = first(oil <= .85 * oil.rolling(60).max())
-    ev["yield relief (10y -0.4 in 20d)"] = first(tnx.diff(20) <= -.4)
+    yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
+        t, start=start, auto_adjust=True, progress=False)[["Close"]].droplevel(1, axis=1))["Close"].dropna()
+    vix, dxy, jpy = yc("^VIX", "1990-01-01"), yc("DX-Y.NYB", "1985-01-01"), yc("JPY=X", "1996-01-01")
+    hy = data._cached("gpr/hyg_ief", lambda: yf.download(["HYG", "IEF"], start="2007-04-01", auto_adjust=True, progress=False)["Close"])
+    hy = (hy.HYG / hy.IEF).dropna()
+    # price triggers fire at a close; shift(1) makes that close the entry (event day = next session), no look-ahead
+    trig = {"oil relief (15% off 60d high)": oil <= .85 * oil.rolling(60).max(),
+            "yield relief (10y -0.4 in 20d)": tnx.diff(20) <= -.4,
+            "yield spike (10y +0.5 in 20d)": tnx.diff(20) >= .5,
+            "oil spike (+25% in 20d)": oil.pct_change(20) >= .25,
+            "dollar spike (DXY +4% in 20d)": dxy.pct_change(20) >= .04,
+            "yen carry unwind (USDJPY -4% in 10d, VIX 25+)": (jpy.pct_change(10) <= -.04) & (vix.reindex(jpy.index, method="ffill") >= 25),
+            "credit spike (HYG/IEF -5% in 20d)": hy.pct_change(20) <= -.05,
+            "vol shock (VIX +50% in 1d)": vix.pct_change() >= .5}
+    for lab, m in trig.items():
+        ev[lab] = first(m.shift(1))
     outer = {"S&P under 200d": spx < spx.rolling(200).mean(), "10y +0.75 in 6m": tnx.diff(126) > .75}
     return ev, {k: v.reindex(spx.index, method="ffill") for k, v in outer.items()}, tnx
 
@@ -273,9 +326,12 @@ if __name__ == "__main__":
     pt = pd.concat([probs(px, d).assign(event=k) for k, d in ev.items()]).set_index(["asset", "event", "h"])
     print("\n## Probability table (% of events; dips at any close within h sessions of the close before the event)\n",
           pt.loc["S&P 500"].round(1).to_string())
+    cv = curve(px["S&P 500"].dropna(), ev)
+    print("\n## Curve check, S&P: excess pts vs all days at 3/10/40 and the peak over h 1..60\n", cv.to_string())
     out = Path(__file__).parent / "reports" / "themes_probs.html"
     out.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
                    "worst close within h sessions; base rate = every day.</p>"
                    + "".join(f"<h3>{a}</h3>" + pt.loc[a].round(1).to_html() for a in px)
-                   + "<h2>Context inside context: S&P by outer layer at the event</h2>" + lt.round(1).to_html())
+                   + "<h2>Context inside context: S&P by outer layer at the event</h2>" + lt.round(1).to_html()
+                   + "<h2>Check: excess vs all days at h 1..60 (pts), quoted 3/10/40 vs the peak</h2>" + cv.to_html())
     print("wrote", out)

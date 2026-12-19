@@ -10095,3 +10095,35 @@ upper wick = (high-close)/range; return minus the mean of all bars at the same s
 - "Next bar makes a higher high" 85-96% for 0-wick vs 29% for long wick: mechanical (close = high, any uptick breaks it), not a gain.
 - Daily candles closing near the high: stocks lag 3d -38 bp t -3.4, 40d -163 bp; ETFs |t| < 1.
 Verdict: no continuation; a slight fade at every horizon, a few bp, below the spread. Refuted.
+## 2026-12-19 Elections and price-spike global events (engine/themes.py)
+S&P, entry = close before event (price triggers: the trigger close, via shift(1); oil/yield relief now also shifted, no look-ahead).
+Base: P up 57/60/67, P dip 5%+ 1.5/7.8/24.5 at 3/10/40 sessions.
+| event | n | P up 3/10/40 | P dip 5% 3/10/40 | median 40d % |
+|---|---|---|---|---|
+| US presidential (Wed after) | 10 | 50/50/80 | 10/30/30 | +3.3 |
+| US midterm | 11 | 55/45/70 | 0/0/10 | +2.0 |
+| foreign vote shock | 6 | 67/100/67 | 17/17/50 | +3.1 |
+| yield spike 10y +0.5/20d | 57 | 49/65/70 | 4/9/25 | +1.8 |
+| oil spike +25%/20d | 16 | 50/63/69 | 0/0/19 | +2.4 |
+| dollar spike DXY +4%/20d | 62 | 47/53/68 | 0/10/31 | +2.1 |
+| yen carry unwind USDJPY -4%/10d, VIX 25+ | 19 | 58/53/68 | 11/21/32 | +4.5 |
+| credit spike HYG/IEF -5%/20d (2007+) | 32 | 63/66/69 | 6/28/38 | +5.6 |
+| vol shock VIX +50%/1d | 11 | 64/64/70 | 0/9/20 | +4.4 |
+Verdict: no event moves 40d P up off base (67) beyond small-n noise; spikes mostly raise near-term dip odds (credit, yen, dollar) and
+end higher at 40d (rebound after damage). Elections: n 10-11, nothing. No trade rule.
+
+## 2026-12-19 Elections by winner (engine/experiments/election_winner.py, ^GSPC 1928+, from election-day close)
+Base all days: P up 55/58/62, median +0.2/+0.5/+1.7% at 3/10/40.
+| group | n | P up 3/10/40 | median % 3/10/40 |
+|---|---|---|---|
+| R wins | 12 | 58/67/67 | +0.4/+2.6/+4.0 |
+| D wins | 13 | 62/38/54 | +0.2/-1.0/+2.7 |
+| party change | 12 | 67/58/67 | +0.8/+1.7/+3.7 |
+| R takes over | 6 | 83/83/67 | +0.8/+2.9/+4.2 |
+| D takes over | 6 | 50/33/67 | +0.4/-0.6/+3.7 |
+| 1985+ R / D | 5/5 | 60/60/80 vs 40/40/80 | |
+| midterm all (1946-2022) | 20 | 65/50/80 | +1.0/+0.1/+2.2 |
+| pres party loses a chamber | 9 | 56/44/78 | +0.9/-1.3/+1.7 |
+Verdict: R win = better first 10 sessions, D win = weaker 10 sessions, both up by 40. Fisher p 0.24 (R vs D up10), 0.24 (takeovers):
+not significant, n 6-13, D bad cases are 2008 crisis and 1932 Depression. By 40 sessions winner doesn't matter. Midterms: 80% up
+at 40 (base 62), known midterm-year rally, matters more than who wins. No trade rule.
