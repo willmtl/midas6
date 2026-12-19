@@ -1,0 +1,49 @@
+ICT/SMC + ORB-9EMA, 5-min RTH, 1 bp a side. [all | <=2023 | 2024+]; Sharpe of daily book all/IS/OOS
+
+GLD: 2480 days
+  sweep    n  1246   -1.6bp t  -1.8 hit 38% | n   882   -1.5bp t  -1.6 hit 38% | n   364   -1.7bp t  -0.8 hit 36%  Sh -0.56/-0.62/-0.48
+  sweep+b  n   587   -1.0bp t  -0.8 hit 38% | n   408   -1.6bp t  -1.2 hit 39% | n   179   +0.3bp t  +0.1 hit 37%  Sh -0.26/-0.46/+0.07
+  choch    n   785   -2.2bp t  -1.6 hit 42% | n   556   -2.8bp t  -2.0 hit 42% | n   229   -0.6bp t  -0.2 hit 44%  Sh -0.52/-0.76/-0.11
+  choch+b  n   368   -1.4bp t  -0.8 hit 43% | n   257   -2.2bp t  -1.2 hit 42% | n   111   +0.6bp t  +0.1 hit 45%  Sh -0.24/-0.45/+0.08
+  fvg      n  2086   -2.0bp t  -3.8 hit 35% | n  1479   -2.0bp t  -3.8 hit 35% | n   607   -1.8bp t  -1.5 hit 34%  Sh -1.20/-1.44/-0.86
+  fvg+b    n  1043   -1.7bp t  -2.4 hit 36% | n   732   -1.6bp t  -2.2 hit 37% | n   311   -1.8bp t  -1.1 hit 35%  Sh -0.74/-0.84/-0.63
+  sb       n  1606   -2.1bp t  -3.4 hit 34% | n  1138   -2.1bp t  -3.3 hit 35% | n   468   -2.0bp t  -1.4 hit 33%  Sh -1.08/-1.26/-0.83
+  sb+b     n   804   -1.7bp t  -2.1 hit 36% | n   560   -1.5bp t  -1.7 hit 37% | n   244   -2.3bp t  -1.3 hit 34%  Sh -0.68/-0.64/-0.77
+  ob       n  1725   -1.6bp t  -3.7 hit 37% | n  1223   -1.2bp t  -2.6 hit 37% | n   502   -2.7bp t  -2.7 hit 35%  Sh -1.18/-0.98/-1.56
+  ob+b     n   886   -2.3bp t  -4.2 hit 35% | n   613   -1.8bp t  -2.9 hit 36% | n   273   -3.6bp t  -3.1 hit 33%  Sh -1.32/-1.08/-1.77
+  ote      n  1258   -0.6bp t  -0.9 hit 37% | n   885   -0.9bp t  -1.2 hit 36% | n   373   +0.0bp t  +0.0 hit 39%  Sh -0.28/-0.46/+0.01
+  ote+b    n   648   -1.0bp t  -1.1 hit 36% | n   450   -0.9bp t  -0.9 hit 35% | n   198   -1.3bp t  -0.7 hit 38%  Sh -0.36/-0.34/-0.39
+  ema9     n  2464   -0.6bp t  -0.7 hit 37% | n  1729   -0.4bp t  -0.5 hit 37% | n   735   -0.9bp t  -0.5 hit 39%  Sh -0.22/-0.19/-0.27
+  ema9+b   n  1298   +0.5bp t  +0.5 hit 38% | n   911   +0.4bp t  +0.4 hit 37% | n   387   +0.7bp t  +0.3 hit 41%  Sh +0.15/+0.13/+0.20
+
+QQQ: 2481 days
+  sweep    n  1564   -3.9bp t  -3.0 hit 37% | n  1106   -4.6bp t  -2.8 hit 36% | n   458   -2.3bp t  -1.0 hit 39%  Sh -0.94/-1.06/-0.60
+  sweep+b  n   648   -3.8bp t  -1.8 hit 39% | n   453   -5.3bp t  -2.1 hit 38% | n   195   -0.5bp t  -0.1 hit 41%  Sh -0.58/-0.79/-0.08
+  choch    n  1030   -5.6bp t  -2.8 hit 38% | n   711   -4.4bp t  -1.8 hit 40% | n   319   -8.1bp t  -2.5 hit 36%  Sh -0.89/-0.67/-1.47
+  choch+b  n   432   -3.1bp t  -1.0 hit 43% | n   295   -2.7bp t  -0.7 hit 43% | n   137   -4.0bp t  -0.7 hit 41%  Sh -0.31/-0.26/-0.41
+  fvg      n  2159   -0.5bp t  -0.5 hit 36% | n  1528   -0.5bp t  -0.5 hit 36% | n   631   -0.4bp t  -0.2 hit 36%  Sh -0.17/-0.18/-0.14
+  fvg+b    n  1137   -0.5bp t  -0.4 hit 37% | n   795   -0.8bp t  -0.5 hit 37% | n   342   +0.4bp t  +0.2 hit 37%  Sh -0.12/-0.21/+0.10
+  sb       n  1635   -0.0bp t  -0.0 hit 36% | n  1172   -0.5bp t  -0.4 hit 36% | n   463   +1.3bp t  +0.6 hit 38%  Sh -0.01/-0.15/+0.36
+  sb+b     n   863   -0.0bp t  -0.0 hit 37% | n   611   -1.1bp t  -0.6 hit 37% | n   252   +2.6bp t  +0.9 hit 38%  Sh -0.00/-0.24/+0.54
+  ob       n  1846   -1.8bp t  -2.4 hit 34% | n  1302   -1.5bp t  -1.7 hit 35% | n   544   -2.4bp t  -1.8 hit 33%  Sh -0.75/-0.63/-1.04
+  ob+b     n   966   -1.7bp t  -1.7 hit 34% | n   686   -1.4bp t  -1.2 hit 35% | n   280   -2.4bp t  -1.2 hit 31%  Sh -0.52/-0.45/-0.69
+  ote      n  1313   -0.8bp t  -0.6 hit 35% | n   941   -1.7bp t  -1.0 hit 34% | n   372   +1.5bp t  +0.7 hit 38%  Sh -0.19/-0.39/+0.39
+  ote+b    n   673   -1.4bp t  -0.8 hit 35% | n   483   -1.7bp t  -0.8 hit 35% | n   190   -0.5bp t  -0.2 hit 36%  Sh -0.24/-0.30/-0.09
+  ema9     n  2468   -0.9bp t  -0.6 hit 40% | n  1729   -1.1bp t  -0.6 hit 41% | n   739   -0.3bp t  -0.1 hit 39%  Sh -0.19/-0.24/-0.06
+  ema9+b   n  1202   +1.5bp t  +0.7 hit 43% | n   864   +0.9bp t  +0.3 hit 44% | n   338   +3.1bp t  +0.9 hit 43%  Sh +0.22/+0.13/+0.51
+
+SPY: 2481 days
+  sweep    n  1562   -0.7bp t  -0.7 hit 39% | n  1080   -0.7bp t  -0.5 hit 39% | n   482   -0.9bp t  -0.5 hit 39%  Sh -0.22/-0.19/-0.30
+  sweep+b  n   659   -0.2bp t  -0.1 hit 39% | n   452   +0.2bp t  +0.1 hit 40% | n   207   -1.2bp t  -0.5 hit 38%  Sh -0.05/+0.03/-0.26
+  choch    n  1003   -1.3bp t  -0.8 hit 42% | n   697   -1.4bp t  -0.7 hit 43% | n   306   -1.1bp t  -0.4 hit 40%  Sh -0.25/-0.25/-0.26
+  choch+b  n   439   -0.8bp t  -0.3 hit 44% | n   302   -0.6bp t  -0.2 hit 46% | n   137   -1.2bp t  -0.3 hit 37%  Sh -0.11/-0.08/-0.19
+  fvg      n  2193   -0.9bp t  -1.3 hit 35% | n  1568   -0.7bp t  -0.9 hit 35% | n   625   -1.3bp t  -1.2 hit 36%  Sh -0.42/-0.32/-0.68
+  fvg+b    n  1118   -2.4bp t  -2.7 hit 33% | n   798   -2.9bp t  -2.7 hit 32% | n   320   -1.2bp t  -0.8 hit 35%  Sh -0.87/-1.02/-0.46
+  sb       n  1632   -0.3bp t  -0.4 hit 36% | n  1189   -0.0bp t  -0.0 hit 36% | n   443   -1.2bp t  -0.9 hit 36%  Sh -0.13/-0.00/-0.50
+  sb+b     n   839   -2.6bp t  -2.6 hit 33% | n   616   -3.3bp t  -2.8 hit 31% | n   223   -0.8bp t  -0.4 hit 36%  Sh -0.83/-1.05/-0.24
+  ob       n  1942   -1.5bp t  -2.7 hit 34% | n  1386   -1.4bp t  -2.1 hit 34% | n   556   -1.7bp t  -1.8 hit 35%  Sh -0.85/-0.79/-1.03
+  ob+b     n  1020   -1.9bp t  -2.6 hit 33% | n   729   -1.6bp t  -1.8 hit 33% | n   291   -2.7bp t  -2.0 hit 34%  Sh -0.83/-0.70/-1.17
+  ote      n  1554   +0.1bp t  +0.1 hit 35% | n  1124   +0.2bp t  +0.2 hit 36% | n   430   -0.2bp t  -0.1 hit 34%  Sh +0.03/+0.06/-0.08
+  ote+b    n   805   -0.2bp t  -0.2 hit 34% | n   579   +0.1bp t  +0.1 hit 35% | n   226   -1.2bp t  -0.6 hit 33%  Sh -0.06/+0.03/-0.34
+  ema9     n  2471   -2.4bp t  -2.2 hit 36% | n  1733   -2.1bp t  -1.5 hit 36% | n   738   -3.1bp t  -1.9 hit 36%  Sh -0.71/-0.59/-1.12
+  ema9+b   n  1225   -2.8bp t  -1.8 hit 39% | n   869   -3.0bp t  -1.5 hit 39% | n   356   -2.1bp t  -0.9 hit 38%  Sh -0.56/-0.58/-0.52

@@ -1,0 +1,10 @@
+
+[1m marks] 1355 days, prior-day GEX known on 1355
+  every day days 1355 mean +0.088%/day | book CAGR +19.8% Sh 1.09 IS 1.95 OOS 0.41 DD -23.1%
+  GEX>0     days  476 mean +0.207%/day | book CAGR +17.2% Sh 1.52 IS 1.40 OOS 1.67 DD -7.9%
+  GEX<0     days  879 mean +0.024%/day | book CAGR +2.3% Sh 0.24 IS 1.36 OOS -0.53 DD -28.6%
+
+[1s replay] 14 days, prior-day GEX known on 14
+  every day days   14 mean -0.093%/day | book CAGR -24.8% Sh -2.14 IS nan OOS -2.14 DD -3.9%
+  GEX>0     days    3 mean +0.192%/day | book CAGR +13.1% Sh 6.11 IS nan OOS 6.11 DD -0.0%
+  GEX<0     days   11 mean -0.170%/day | book CAGR -33.5% Sh -3.17 IS nan OOS -3.17 DD -3.9%

@@ -1,0 +1,20 @@
+4859 stop events, 511 to fetch
+  200/511
+  400/511
+  511/511
+tick fill > 1-min ask (stub quotes, e.g. 2025-04-09 ask 1997): 387, capped at the 1-min ask
+
+4859 events, 4794 with a tick cross, errors 65
+1-min mark check: |tick ask at mark - 1m ask| median 0.000
+overshoot vs stop, pts (mean / median): 1-min mark 0.668 / 0.325
+  tick +0.0s: 0.096 / 0.025   p90 0.100
+  tick +0.25s: 0.083 / 0.025   p90 0.150
+  tick +1.0s: 0.110 / 0.050   p90 0.250
+[1m stop fills] P&L +0.068 pts/condor, CAGR +19.8% Sharpe 1.09 (IS 1.95 OOS 0.41) DD -23.1%
+   by year %: 2021:+36.1 2022:+33.6 2023:+33.9 2024:+20.3 2025:+21.1 2026:-17.1
+[0.0 stop fills] P&L +0.392 pts/condor, CAGR +111.7% Sharpe 5.32 (IS 4.94 OOS 5.72) DD -6.1%
+   by year %: 2021:+75.0 2022:+86.1 2023:+128.7 2024:+129.3 2025:+126.8 2026:+124.3
+[0.25 stop fills] P&L +0.399 pts/condor, CAGR +112.9% Sharpe 5.29 (IS 4.85 OOS 5.76) DD -8.6%
+   by year %: 2021:+67.3 2022:+92.2 2023:+134.7 2024:+128.3 2025:+131.0 2026:+125.3
+[1.0 stop fills] P&L +0.384 pts/condor, CAGR +107.3% Sharpe 5.15 (IS 5.03 OOS 5.29) DD -6.3%
+   by year %: 2021:+77.7 2022:+92.1 2023:+125.9 2024:+122.1 2025:+121.0 2026:+102.5

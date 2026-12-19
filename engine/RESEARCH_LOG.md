@@ -10463,7 +10463,8 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   risk-free IC when back legs sold and W=1 front wings bought leave cash >= W; stop at -20% of debit. Transform only
   7-10% of trades, 60-76% stopped: ret/debit -12.8% (phi 0.5) / -24.5% (phi 1), Sharpe -1.21 / -2.34, IS and OOS both
   negative. EOD marks miss intraday transform chances; even so the stop fires far more often than the transform.
-- SPXW EOD chains still downloading (2022 only); SPY result is decisive, not rerun.
+- SPXW EOD 2022-2026 (fee 0.012/leg): worse. Ravish ret/debit -7.7..-17.1%, best Sharpe -2.36 (OOS -1.81). DC Time
+  Machine transform 4-13%, stop 74-92%, Sharpe -3.05 / -5.54, IS and OOS negative.
 - Refuted. No double calendar from the videos survives realistic fills.
 
 ## Crash-then-calm 2-year calls on top-100 names (2026-12-19)
@@ -10482,3 +10483,169 @@ User: ATM is too expensive, so OTM strikes at 1.1 / 1.2 / 1.3 x spot. Sharpe / C
   gross gains (MU 2024 +4,620%, LRCX 2025, AMAT 2025, TSLA 2020, AMD 2024). 2026 entries are still open: avg -47%.
 - The calm filter is the edge (crash alone is weak after 2020). OTM beats ATM on Sharpe and drawdown. Best: dd40 k1.3
   crash+calm lev1, Sharpe 1.11 / 2021+ 0.98 / DD -22%. It rests on a few semiconductor winners.
+
+## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
+`zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
+- Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
+- Exact fills: +0.560 pts/IC (t +12.7), credit 2.67, OOS Sharpe 6.03.
+- Same as before: the edge is only in the fill assumption. The full 23 entry-time run died twice (out of memory, then
+  the deck-stack connection dropped). Not rerun, since 2 entry times already show the same slippage pattern.
+
+## Dale Perryman SPX 0DTE iron flies (Theta Profits 2026-10-11 article): refuted (2026-12-19)
+`engine/experiments/dale_iron_fly.py`, SPXW 1-min NBBO 2021-2026, 1,186 days after his skips (3rd Wednesday, last day
+of month, FOMC). ATM fly when ATM straddle <= 83% of 09:35 value; wings 50 -> 20 by 15:00; stop whole fly when SPX is
+`credit` points from short strike; adds `credit` points away after a `credit - 5` move (max 6/day, none after 15:30);
+no target, rest settled. Sell bid / buy ask, $0.65 a leg.
+- 4.0 flies/day, credit 16.35, wing 34, stopped 79%, stopped-fly loss -2.52 pts (his "80% of losers $2-6" matches).
+- Next-minute stop fills: -0.322 pts/fly (t -4.2), book ($100k per lot) CAGR -23.5% Sharpe -1.80 DD -81.6%;
+  IS -1.92, OOS -1.72; only 2021 positive (+5.2), 2022 -49.5, 2025 -37.6.
+- Exact trigger fills: same (-0.335, Sharpe -1.92). Unlike the break-even IC, fill timing doesn't matter: underlying
+  stop at credit distance cuts too many flies that would have settled near the strike. Every fly # negative.
+- Refuted. His results depend on discretion (rolling, removing flies, wing choice) the article doesn't specify.
+
+### Dale iron flies + discretion (2026-12-19)
+Same script, next-minute fills, 8 configs (`engine/reports/dale_iron_fly_disc.txt`). WC = wings by cost (narrowest
+20..50 with both longs <= $0.40 ask), ROLL = fresh ATM fly after each stop, K = remove distance in credits.
+| WC/ROLL/K | pts/fly (t) | Sharpe all / IS / OOS | CAGR | DD | worst day/lot |
+|---|---|---|---|---|---|
+| 0/0/1 (base) | -0.322 (-4.2) | -1.80 / -1.92 / -1.72 | -23.5% | -81.6% | -$4.0k |
+| .4/0/1 | -0.030 (-0.3) | -0.13 / 0.12 / -0.30 | -3.8% | -49.0% | -$7.5k |
+| 0/1/1 | -0.112 (-1.6) | -0.55 / -0.88 / -0.31 | -13.2% | -72.0% | -$4.5k |
+| .4/1/1 | +0.083 (+0.9) | 0.33 / 0.12 / 0.47 | +4.4% | -46.8% | -$11.5k |
+| .4/1/.5 | -0.155 (-4.4) | -1.76 | -16.2% | -72.9% | |
+| .4/1/.75 | +0.022 (+0.4) | 0.15 | +0.9% | -32.4% | |
+| .4/1/1.5 | -0.078 (-0.5) | -0.18 / -1.24 / 0.52 | -11.9% | -77.2% | |
+| .4/1/2 | -0.227 (-1.1) | -0.41 | -21.6% | -91.9% | |
+- Wings by cost is the big fix (wings ~44 vs 34: cheaper protection drag). Roll on top helps a little.
+- Best (.4/1/1): t +0.9, best of 8, years +23/-25/+8/+43/-23/+18. Worst day -$11.5k/lot = his "$11,000 per contract".
+  The model reproduces his risk profile but not a reliable edge. Refuted as a mechanical rule; his real edge, if any, is
+  in discretion not described.
+
+## Mag 7 rebound vs fundamentals: refuted (2026-12-19)
+Theory (user): in a rebound, the Mag 7 name with the best fundamentals rebounds fastest.
+`engine/experiments/mag7_rebound_fundamentals.py`. 13 QQQ drawdowns >= 10% (2018-02 .. 2026-11); entries at the
+trough (hindsight) and at the first close 10% off the low (tradable). Fundamentals point-in-time from SEC EDGAR
+(only quarters filed by entry): TTM revenue growth, op margin, FCF margin, net income growth; composite = mean rank.
+- Composite rank vs next return (Spearman, mean over episodes): trough 20/60/120d -0.09/-0.04/-0.19,
+  tradable -0.13/-0.13/-0.23; all |t| < 1.7, sign negative. Top-3 vs bottom-3 by score, 60d excess vs Mag 7 mean:
+  trough -1.3% vs +2.8%, tradable same direction. Single factors |t| < 0.5 at trough; revenue growth -0.29 (t -2.2)
+  on tradable entry, i.e. faster growers rebound LESS.
+- What predicts the 60d bounce: the name's own fall (rho +0.32, t 2.3): deeper fallers bounce harder (beta: TSLA,
+  NVDA). Best composite names fall less (rho -0.18).
+- Days to regain own prior high: best composite regains sooner (rho +0.21, t 2.4) but only because it fell less;
+  fall depth vs recovery time rho +0.50 (t 5.3), the fundamentals link is the shallower hole, not a faster bounce.
+- Baseline every month-end: same sign (rho -0.10, top3-bot3 60d -3.9%), so no rebound-specific effect.
+- Refuted: best fundamentals = holds up better in the fall, recovers its high first, but does not bounce fastest.
+
+## 2026-12-19: X/FinTwit late-2026 styles: ICT/SMC + ORB-9 EMA pullback, refuted
+`engine/experiments/ict_smc.py`, report `engine/reports/ict_smc.txt`. SPY / QQQ / GLD (gold proxy) regular-session 5-min
+bars 2017+ (2,480 days each), one trade per setup per day, next-open or resting-limit entry, stop checked first, out
+at the close, 1 bp a side. Each setup also with ICT daily bias (prior close vs 20-day SMA).
+- Liquidity sweep of prior-day high/low + rejection close: QQQ -3.9 bp t -3.0, SPY -0.7, GLD -1.6.
+- Sweep then CHoCH: QQQ -5.6 bp t -2.8, SPY -1.3, GLD -2.2.
+- Fair value gap retrace (2R): -0.5 to -2.0 bp everywhere (GLD t -3.8). Silver bullet 10-11 window: QQQ 0.0, SPY -0.3, GLD -2.1.
+- Order block retest after a break of the 30-min range: negative on all 3 (t -2.4 / -2.7 / -3.7).
+- OTE 70.5% retrace of the break impulse: QQQ -0.8, SPY +0.1, GLD -0.6, all |t| < 1.
+- ORB-15 then first 9 EMA pullback, stop at the range: QQQ -0.9, SPY -2.4 (t -2.2), GLD -0.6.
+- Daily bias does not rescue any; best of 42 rows QQQ ema9+b Sharpe 0.22 (t 0.7), same rule on SPY -0.56.
+Already refuted earlier (not redone): plain ORB (orb.py, orb_rvol.py, NR7), VWAP crosses, volume/breadth, VCP and
+pocket pivot (xs_pocket_vcp.py), momentum/RS, 52-week high, GEX, 0DTE condors/flies, credit spreads, option flow (cached).
+Not tested: 0DTE options on ORB direction (underlying ORB has no edge, options add spread); forex/crypto ICT (no long
+intraday data; crypto bars start 2024-12); unusual options flow sweeps (no trade-level data).
+## Mag 7 dip pick: which name to buy in a QQQ dip (2026-12-19)
+Follow-up to the fundamentals test. `engine/experiments/mag7_dip_pick.py`. QQQ drawdowns >= 10% (13, 2018-2026) and
+>= 7% (17 dip entries). Entries: dip = first close at -10% (tradable), bounce = first close 10% off the low
+(tradable), trough (hindsight). Pick one name at the entry close by: deepest own fall since the QQQ peak, highest
+252d beta, highest 60d vol, best 60d return (rs), best/worst EDGAR composite. Holds 20/60/120 sessions and until
+QQQ regains its high ("end"). Excess = pick minus Mag 7 equal weight (ew), paired t over episodes.
+- Mag 7, dip entry, hold to QQQ high: ew +14.2%, QQQ +10.8%; deepest fall +29.5% (x +15.3%, t 2.0, beats ew
+  10/13, median x +5.1%, without the top 2 +5.4%); beta +23.6% (t 1.4); vol +23.1% (t 1.4); rs +0.6% x;
+  best fundamentals +15.0% (x +0.8%). 60d: fall x +6.9% (t 1.3), vol x +10.2% (t 2.0).
+- 7% dips: fall x +10.2% 60d (t 2.2), +12.7% to QQQ high (t 2.4). Bounce entry: same sign, smaller, t 1.3-2.0.
+- Best fundamentals loses at 120d every entry (x -11..-13%, t -2.0).
+- OOS on 19 non-Mag 7 large caps (price rules only): to QQQ high fall x +8.3% (t 2.4), beta +12.1% (t 3.0),
+  vol +14.8% (t 3.9); rs ~0. Rule holds out of sample: buy the high-beta / most-beaten name.
+- Concentration: deepest fall picks TSLA 8/13 (GOOGL 2, NVDA 2, MSFT 1); vol picks TSLA 8, NVDA 3. Risk: drawdown
+  after entry deeper than ew (2020-02 TSLA -47% vs ew -19%, 2018-10 NVDA -36% vs -16%, 2022-01 NVDA -54% vs -43%).
+- Verdict: lead, not a strategy yet. Beaten-down/high-vol pick beats ew 10/13 and OOS, but it is a beta bet
+  (more up, deeper hole), 13 episodes, no risk-adjusted test (Sharpe of a dip-only book not built).
+
+### 2026-12-19: fills at mid (user: IBKR gives mid on liquid names) - SPXW 0DTE flies/condors and ICT redone
+`MID=1` (every leg at mid, stops too) / `MID=entry` (opening orders at mid, stops at the next minute's bid/ask = market
+stop) in `dale_iron_fly.py` and `zerodte_breakeven_ic.py`; `COST=0.00002` in `ict_smc.py`. Reports `engine/reports/*_mid*.txt`.
+
+| test | bid/ask | all mid | mid entry + market stop |
+|---|---|---|---|
+| Break-even IC 1-min (Sharpe all / IS / OOS) | -0.53 | 2.38 / 3.05 / 1.79, DD -9.5 | 1.09 / 1.95 / 0.41, CAGR +19.8, DD -23.1, 2026 -17% |
+| Dale fly base | -1.80 | 1.66, CAGR +23, DD -16 | 0.00 |
+| Dale fly wings by cost + roll (best of 8 on bid/ask) | 0.33 | 2.30, CAGR +64, DD -30 | 1.35 / 1.03 / 1.58, CAGR +33, DD -40, 2022 -16% |
+| ICT/ORB best row | 0.22 | 0.64 (GLD ema9+b t 2.0); QQQ/SPY < 0.6 | - |
+
+Spread is the whole story for 0DTE shorts; with market stops the leftover is below the wheel (1.8) with 2-4x its DD, and
+the condor decays (OOS 0.41). Not adopted. ICT still nothing at zero cost.
+## Top 20/50/100 dip pick + asymmetric beta (2026-12-19)
+`engine/experiments/topn_dip_pick.py`: point-in-time top-N by market cap at each entry (Polygon grouped daily top 300 by
+dollar volume, then ticker details market_cap as of that date; delisted names kept), QQQ dips 2018+. Dip-only book:
+buy the top-k by rule at the first close >= dd below the QQQ high, hold until QQQ makes a new high, cash in between.
+10% dips (13 episodes): QQQ B&H +17.9% / Sharpe 0.80 / DD -35.6%; QQQ dips-only +16.0% / 0.85 / -29.9%.
+- beta3 (top 3 by 252d beta): N20 30.9% / 0.98 / -52.2, N50 38.5% / 1.10 / -50.5, N100 37.1% / 1.04 / -52.5. Best Sharpe overall.
+- fall5: N20 28.6 / 1.06 / -39.5 (lowest DD of the strong ones), N50 1.00, N100 0.78. fall1 at N100 0.46 / DD -82.
+- vol3: 0.93 / 1.08 / 0.94. Single names (k=1) worse Sharpe and DD -60..-82 everywhere.
+- ew top-N 0.63-0.77; rs3 0.52-0.73; asym 0.59-0.93 (no pattern).
+7% dips (17 episodes): everything weaker; beta3 N50 0.84, N100 0.77; asym1/3 N50 0.98 but N100 0.67/0.80, noise.
+Asymmetric beta (up-day minus down-day beta) added to mag7_dip_pick, 2013+: vs ew -3.7% (t -0.8) Mag 7, -2.2% others: refuted.
+Verdict: buy the 3 highest-beta top-50 names at a 10% QQQ dip, hold to the QQQ high: Sharpe ~1.1 vs 0.80, but DD ~-50%
+and only 13 episodes; levered QQQ would be the honest comparison (not run).
+
+### Drawdown fixes + monthly protective puts (2026-12-19)
+10% QQQ dips, 2018+, book to the QQQ high; "at QQQ DD" = exposure scaled to QQQ B&H max DD -35.6% (QQQ dips-only
+scaled x1.20: 18.9% / 0.85).
+- beta3 top 50: dip 38.5 / 1.10 / -50.5 (x0.65 at QQQ DD: 25.3%); bounce (10% off the QQQ low) 24.2 / 1.18 / -19.4;
+  half at dip + half at bounce 32.7 / **1.28** / -28.0 (x1.31 at QQQ DD: 43.1%); 50% picks + 50% QQQ 27.4 / 1.04 / -40.6.
+- fall5 top 20: bounce 20.2 / 1.26 / -14.6; half/half 25.2 / 1.29 / -21.1. beta5/beta10/vol3 half/half 1.09.
+- Monthly puts (21-session, rolled, premium paid by selling shares, modelled IV = 1.1 x RV60 single name / 1.2 x RV60 QQQ
+  + 0.4 x OTM skew; no bid/ask): beta3 own-stock ATM 12.4 / 0.69 / -34.5, 5% OTM 17.1 / 0.80 / -38.7, 10% OTM 21.0 / 0.86 /
+  -42.4; QQQ puts sized by beta 0.78-0.96, DD not lower (picks fall on their own). fall5 0.45-0.94. All below unhedged 1.10.
+Verdict: puts cost more than they save; cut drawdown by entry instead: half at the 10% dip, half at the 10% bounce off the low.
+
+### Dip pick iteration: honest bounce, staged entries, placebo (2026-12-19)
+`engine/experiments/topn_dip_iter.py`. Bug found: topn_dip_pick's "bounce" entry = 10% above the episode's FINAL low (hindsight). In 2022 it waited until 2023-01-23 (after the real bottom); tradable bounce (10% above running low) fired 2022-03-18 into the rest of the bear. Every "half dip + half bounce" DD cut was that lookahead.
+- beta3 top 50 (13 QQQ 10% dips 2018+, Sharpe 2018-21 / 2022+): dip 38.5% Sh 1.10 DD -50.5 (1.49/0.89); dip+bo10 honest 28.3% Sh 1.01 DD -53.6 vs old hindsight 32.7% Sh 1.28 DD -28.0; dip+dd20 30.2% Sh 1.06 DD -53.6; dd10/15/20 thirds Sh 0.96; bo5/bo10/bo15 alone Sh 0.75/0.72/0.45.
+- Same picture top 20/100 beta3, fall5 top 20 (dip Sh 1.06 DD -39.5 best DD), vol3 top 50. Staging/waiting never lowers DD (2022 keeps going down); it only cuts CAGR.
+- Placebo (300 random k names from same top N, same timing): beta3 top 50 dip real 1.10 vs median 0.53, p 0.000; fall5 top 20 dip+bo10 1.05 vs 0.75, p 0.000. Pick rule is real vs random names (mostly a beta/vol bet).
+- Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
+Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
+
+## 2026-12-19 SPXW 0DTE with real stop fills (ThetaData tick / 1 s) and the X 0DTE directional styles
+
+Entries at mid (IBKR, liquid SPXW), stops as market orders at the ask/bid. IS <= 2023, OOS 2024+.
+- `tick_stops.py`, break-even condor (`zerodte_breakeven_ic.py` IV=1m MID=entry): the 1-minute test filled stops at the next
+  mark's ask, 0.67 pts over the stop on average; tick NBBO gives 0.10 (median 0.025). Stub quotes (2025-04-09 ask 1997)
+  capped at the 1-min ask. Book with 1-min stops Sharpe 1.09 CAGR +19.8% DD -23%; with tick stops (+1 s) Sharpe 5.15
+  (IS 5.03 / OOS 5.29) CAGR +107% DD -6.3%. Provisional: ignores intra-minute spikes the 1-min marks never saw, so
+  stops missed there. `beic_1s.py` replays every condor on 1 s NBBO (IBKR double bid/ask trigger) to settle it; Dec 2026
+  smoke test: stops per condor 0.71 (1 s) vs 0.61 (1 m), 1 s P&L -0.17 vs -0.34 pts/condor.
+- `dale_iron_fly.py` FILL=trigger, mid entry: .4/1/.75 Sharpe 2.30 (IS 3.00 / OOS 1.82) CAGR +32.7% DD -15.9%, worst
+  day -$4,884/lot, 87% of flies stopped. Trigger fills = stop price, so optimistic unless 1 s data confirms.
+- `levitation.py` IV=1m MID: still refuted (best Sharpe 0.00). `zerodte.py --iv 1m --mid`: refuted (best tradeable
+  ShpY 0.34).
+- `zerodte_long.py`, buying 1-strike-OTM SPXW 0DTE calls/puts, 1347 days: ORB 5/15/30 (first 5-min close beyond the
+  range) held to 15:55 Sharpe 0.11 / 0.19 / 0.28, OOS -0.05 / -0.17 / 0.09, DD -59 to -71%. 10/10 TP/SL is the worst
+  exit everywhere (ORB Sharpe -4 to -6, EMA 9/21 cross -17.5 over 15.6k trades, account to zero): spread ~10% of an OTM
+  premium. EMA 9/21 every exit negative. Refuted.
+- `gex_gate.py`, BEIC (1-min stops) by prior close SPY GEX sign: every day Sharpe 1.09 (OOS 0.41); GEX>0 days (476) 1.52
+  (IS 1.40 / OOS 1.67) DD -7.9%; GEX<0 (879) 0.24 (IS 1.36 / OOS -0.53). IS shows no split (1.40 vs 1.36): the gap is
+  OOS only, so not a proven gate. Recheck on the 1 s book.
+- Not built: debit spreads / 7-14 DTE butterflies at gamma walls (same bet as pinning.py, no edge), unusual flow (no feed).
+
+### 2026-12-19 Both candidates levered with real LETFs (`candidates_lever.py`)
+Actual QLD/TQQQ/SSO/UPRO daily returns (decay included), entry at the signal close, 2 bps a round trip.
+A. Weak gap-up close + VIX up, hold 5 (2010+ | 2020+, idle cash at T-bill):
+- QQQ 11.9% Sh 1.04 DD -12.1 (in 26%); QLD 21.5% / 0.97 / -23.6; TQQQ 30.7% / 0.97 / -33.9 | 2020+ 30.7% / 0.85.
+- SPY 10.1% / 1.09 / -13.3; SSO 18.2% / 1.00 / -25.2; UPRO 26.0% / 0.98 / -35.9 | 2020+ 31.5% / 1.03 / -35.8.
+- Pooled SPY/QQQ/IWM/DIA (capital split over active legs) 12.1% / 1.01 / -13.0, in 45%; QQQ/SPY legs 3x 22.3% / 0.95 / -28.8.
+- vs QQQ B&H 17.9% / 0.90 / -35.1, SPY 13.6% / 0.83 / -33.7.
+  -> signal in TQQQ/UPRO = B&H drawdown with +11-13 pts CAGR, 74% of the time in cash. Sharpe ~1.0, not above 1.1.
+B. 10% QQQ dip, hold to the QQQ high (honest comparison for beta3, 2018+): QQQ+T-bill 17.5% / 0.91 / -29.6;
+  QLD 29.9% / 0.86 / -55.8; TQQQ 38.2% / 0.85 / -74.8. beta3 top 50 38.5% / 1.10 / -50.5 beats both at lower DD:
+  the pick adds Sharpe beyond plain leverage (13 episodes only).
