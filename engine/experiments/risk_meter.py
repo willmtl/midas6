@@ -53,6 +53,15 @@ def odds(px, W=20):
     return out
 
 
+RULE = {  # family: (early trigger that counts, full event, value at the last close)
+    "credit HYG/IEF 20d": ("HYG/IEF falls 2.5%+ in 20 sessions", "5%+", lambda: f"{hy.pct_change(20).iloc[-1]:+.1%}"),
+    "yen USDJPY 10d + VIX": ("USDJPY falls 2%+ in 10 sessions with VIX 20+", "4%+ with VIX 25+",
+                             lambda: f"{jpy.pct_change(10).iloc[-1]:+.1%}, VIX {vix.iloc[-1]:.1f}"),
+    "VIX 1d jump": ("VIX up 25%+ in one day", "50%+", lambda: f"{vix.pct_change().iloc[-1]:+.1%} (VIX {vix.iloc[-1]:.1f})"),
+    "dollar DXY 20d": ("DXY up 2%+ in 20 sessions", "4%+", lambda: f"{dxy.pct_change(20).iloc[-1]:+.1%}"),
+    "yield 10y 20d": ("10y yield up 0.25+ pt in 20 sessions", "0.5+ pt", lambda: f"{tnx.diff(20).iloc[-1]:+.2f} pt"),
+    "oil 20d": ("oil up 12.5%+ in 20 sessions", "25%+", lambda: f"{oil.pct_change(20).iloc[-1]:+.1%}"),
+    "GPR news z": ("war news index z 1.5+ vs past year (not counted)", "z 2.5+", lambda: f"z {df.gpr_z.dropna().iloc[-1]:+.2f}")}
 LVL = {0: ("#ffffff", "0 calm"), 1: ("#fff3c4", "1 watch"), 2: ("#ffd8a8", "2 elevated"), 3: ("#ffb3b3", "3+ high")}
 COL = ["#d62728", "#9467bd", "#ff7f0e", "#2ca02c", "#1f77b4", "#8c564b", "#e377c2"]
 
@@ -108,6 +117,10 @@ if __name__ == "__main__":
     row = ODDS[min(k, 3)]
     legend = " ".join(f'<span style="background:{c};padding:2px 8px;border:1px solid #ccc">{t}</span>' for c, t in LVL.values())
     tbl = "".join(f"<tr><td>{LVL[i][1]}</td>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for i, r in ODDS.items())
+    end = lambda d: d + pd.offsets.BDay(19)  # 20th session, holidays ignored
+    fam = "".join(f"<tr><td style='text-align:left'>{html.escape(c)}</td><td style='text-align:left'>{html.escape(r)}</td><td>{f}</td><td>{v()}</td>"
+                  f"<td>{on[c][-1]:%Y-%m-%d}</td><td>{'<b>now: ' if act[c].iloc[-1] else ''}~{e:%Y-%m-%d}</td></tr>"
+                  for c, (r, f, v) in RULE.items() for e in [end(on[c][-1])])
     out = Path(__file__).parents[1] / "reports" / "risk_meter.html"
     out.write_text(f"""<html><head><meta charset="utf-8"><title>Risk meter</title><style>body{{font-family:sans-serif;margin:20px}}
 table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 10px;text-align:right}}</style></head><body>
@@ -115,6 +128,13 @@ table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 10px;t
 <p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs {ODDS[0][3]}% base; P up {row[2]}% vs {ODDS[0][2]}%. War news (GPR) drawn as a lane but not counted: one-of-a-kind.
 Context only: every trade rule on the meter was refuted (cash, puts, dip-buy, VIX-peak switch).</p>
 <p>{legend} &nbsp; dots = early onset (GPR = war news, shown only) (hover for date), lanes = each family's 20-session active window</p>{svg}
+<h3>How the meter works</h3>
+<ol><li>Each family has an early trigger (half the size of its full event). The first trigger day, at least 30 calendar days
+after that family's previous one, is an <b>onset</b>, dated the next session (no look-ahead).</li>
+<li>An onset keeps its family <b>active for 20 sessions</b>; a new trigger inside the 30 days does not restart it.</li>
+<li><b>Level = number of active families</b> (war news drawn, not counted): 0 calm, 1 watch, 2 elevated, 3+ high.
+Background colour = level. Level drops when a family's 20 sessions run out.</li></ol>
+<table><tr><th>family</th><th>early trigger (counts)</th><th>full event</th><th>last close</th><th>last onset</th><th>active until</th></tr>{fam}</table>
 <h3>Odds by level (QQQ 1999+, from the onset day)</h3><table><tr><th>level</th><th>n</th><th>full event in 30d %</th>
 <th>40d P up %</th><th>40d P dip 5% %</th></tr>{tbl}</table></body></html>""")
     print(f"{k} active {now} -> {out}")
