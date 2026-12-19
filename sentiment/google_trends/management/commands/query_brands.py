@@ -28,7 +28,7 @@ class Command(BaseCommand):
     def handle(self, **_):
         while True:
             known = QueryBrand.objects.values("query")
-            queries = sorted(set(WeekQuery.objects.exclude(query__in=known).values_list("query", flat=True))
+            queries = sorted(set(WeekQuery.objects.exclude(list="none").exclude(query__in=known).values_list("query", flat=True))
                              | set(Search.objects.exclude(query__in=known).values_list("query", flat=True)))
             groups = [queries[i:i + PER_REQUEST] for i in range(0, len(queries), PER_REQUEST)][:CHUNK]
             if not groups:

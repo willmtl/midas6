@@ -25,12 +25,13 @@ class Interest(models.Model):
 class WeekQuery(models.Model):
     """Google Trends' top and rising US searches of a week (history back to 2004)."""
     week = models.DateField(db_index=True)  # Monday; the week searched is Monday-Sunday
-    list = models.CharField(max_length=10)  # "top": value is volume 0-100 vs the week's #1; "rising": value is growth % ("Breakout" > 5000)
+    category = models.IntegerField(default=0)  # Google Trends category id, 0 = all searches
+    list = models.CharField(max_length=10)  # "top": value is volume 0-100 vs the week's #1; "rising": value is growth % ("Breakout" > 5000); "none": week had no data
     query = models.CharField(max_length=300)
     value = models.IntegerField()
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["week", "list", "query"], name="week_query_once")]
+        constraints = [models.UniqueConstraint(fields=["week", "category", "list", "query"], name="week_query_once")]
 
 
 class QueryBrand(models.Model):
