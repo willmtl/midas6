@@ -10419,3 +10419,17 @@ next open after close > top, stop 0.5% under bottom, trailed to each newer box. 
 | dynamic 0.65 under 20d SMA else 0.50, roll 80% | 2.26/0.39/-78.19 | -4.63 / 7.78 |
 King's 80% roll and dynamic delta both lose to holding; no PMCC beats QQQ shares on Sharpe (0.79), DD -61..-78%.
 Three horizons forward returns follow CAGR (hold 0.50: 3d +0.62% 10d +1.94% 40d +7.88%; shares +0.23/+0.78/+3.31).
+## 2026-12-19 Risk meter on QQQ (engine/experiments/risk_meter.py, reports/risk_meter.html)
+User: use the event_onset cascade as a risk meter, not a trade rule. Families + onsets moved from event_onset.py into
+risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by families active in the last 20 sessions
+(0/1/2/3+), onset dots, one lane per family, odds per level from part C. At 2026-12-18: 2 active (credit 11-27, VIX 12-11),
+40d P dip 5% 33.8% vs 24.5% base, P up 60.1% vs 67.2%. Context only; trade rules on it refuted (parts C-H).
+- Fit to crashes (engine/experiments/crash_meter.py, reports/crash_meter.html). Label = QQQ falls 10%+ within 40 sessions
+  (IS base 23.1%, OOS 12.5%). Grid: thresholds x 0.5/0.75/1/1.5, window 10/20/40/60, zone count >= 1/2/3; pick on 1999-2012.
+  Equal-weight meter (s 1, W 20, L 2): zone 58% of days, P crash in zone IS 23.6 vs 23.1, OOS 15.4 vs 12.5 (J 1.7 / 15.4).
+  Best IS variant (s 1.5, W 60, L 2): IS J 8.6, OOS J 9.1, P crash 14.0 vs 12.5, zone 67% of days. Nothing sharp.
+  User: weight the families. Logit on W-window flags, IS 1999-2012: yen +0.79 (t 9), dollar +0.55 (t 6), credit -0.44,
+  yield -0.26, GPR -0.28, VIX/oil ~0. AUC IS 0.63 vs count 0.52, OOS 0.46 vs count 0.59 (W 40: 0.41 vs 0.61).
+  OOS-fitted weights flip: credit +1.01, yield +0.40, VIX +0.43, yen -0.37. Weights are regime-specific (2000s yen/dollar,
+  2013+ credit/rates), fitted weights do worse than equal weights OOS. Keep equal count; refuted as a fitted crash model.
+  Chart: hover any session for level, active families + since when, drawdown vs 1y high, hindsight worst next 40d.

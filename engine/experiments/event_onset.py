@@ -8,25 +8,9 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 from engine import data
-from engine.regimes import frame
 from engine.themes import H, first, prices, probs
 
-df, ev, p = frame()
-yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
-    t, start=start, auto_adjust=True, progress=False)[["Close"]].droplevel(1, axis=1))["Close"].dropna()  # same cache as themes
-vix, dxy, jpy = yc("^VIX", "1990-01-01"), yc("DX-Y.NYB", "1985-01-01"), yc("JPY=X", "1996-01-01")
-tnx = data._cached("gpr/tnx", lambda: None)["Close"].dropna()
-hy = data._cached("gpr/hyg_ief", lambda: None)
-hy = (hy.HYG / hy.IEF).dropna()
-oil = prices()["oil"].dropna()
-vj = vix.reindex(jpy.index, method="ffill")
-FAM = {"credit HYG/IEF 20d": (hy.pct_change(20) <= -.05, hy.pct_change(20) <= -.025),
-       "yen USDJPY 10d + VIX": ((jpy.pct_change(10) <= -.04) & (vj >= 25), (jpy.pct_change(10) <= -.02) & (vj >= 20)),
-       "VIX 1d jump": (vix.pct_change() >= .5, vix.pct_change() >= .25),
-       "dollar DXY 20d": (dxy.pct_change(20) >= .04, dxy.pct_change(20) >= .02),
-       "yield 10y 20d": (tnx.diff(20) >= .5, tnx.diff(20) >= .25),
-       "oil 20d": (oil.pct_change(20) >= .25, oil.pct_change(20) >= .125),
-       "GPR news z": (df.gpr_z > 2.5, df.gpr_z > 1.5)}
+from engine.experiments.risk_meter import FAM, hit, on, p, vix, yc  # data + early-trigger families
 COLS = ["n", "indep n", "P up %", "median end %", "P dip 5% %", "-5% first %"]
 ret = p.pct_change().fillna(0)
 sr = lambda s: s.mean() / s.std() * 252 ** .5
@@ -90,7 +74,6 @@ print("\n", pd.concat({"pre (close before)": probs(g.to_frame("S&P 500"), pre).s
 # 40-session high before it), which early signals fired from there on, in order (the first = the event before the event).
 # Then the cascade: does the number of families with an early onset in the last 20 sessions predict escalation?
 idx = p["1997":].index  # yen from 1996, credit from 2007
-on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
 fu = pd.DatetimeIndex(sorted({d for f, _ in FAM.values() for d in first(f.shift(1)) if d >= idx[0]}))
 fu = fu[np.r_[True, np.diff(fu.values) > np.timedelta64(30, "D")]]
 rows = []
@@ -107,7 +90,6 @@ c = pd.DataFrame(rows).set_index("event")
 print("\n## C) full events 1997+ (deduped 30d): selloff start and early-signal chain\n", c.round(1).to_string())
 print("first early signal counts:", c["first early"].value_counts().to_dict(), "| median lead", c["first lead sessions"].median(),
       "sessions | median chain length", c.chain.str.count(">").add(1).where(c.chain != "").median())
-hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
 cnt = (hit.rolling(20).max().sum(axis=1)).loc[idx]  # families with an onset in the last 20 sessions
 new = hit.loc[idx].sum(axis=1) > 0
 for k in (1, 2, 3):
