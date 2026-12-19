@@ -1,0 +1,27 @@
+SPXW 0DTE break-even IC, 1m marks, delta 0.12, wing 30, 1355 days, times ['09:45', '10:15', '11:15', '12:15', '13:15', '14:15', '15:15']
+
+[mark fills] per trade: n 8458, credit 2.51, mean P&L +0.185 pts (t +7.0), double stop 2.0%, one stop 52.1%, no stop 45.9%
+  09:45: n 1355 P&L +0.168 t +2.4 dbl 2%
+  10:15: n 1351 P&L +0.168 t +1.9 dbl 2%
+  11:15: n 1339 P&L +0.159 t +2.6 dbl 2%
+  12:15: n 1327 P&L +0.212 t +3.4 dbl 3%
+  13:15: n 1267 P&L +0.156 t +2.6 dbl 2%
+  14:15: n 1166 P&L +0.229 t +3.8 dbl 1%
+  15:15: n 653 P&L +0.235 t +2.9 dbl 1%
+  book all: CAGR +45.4% Sharpe 2.38 DD -9.5% days 1355
+  book IS: CAGR +57.5% Sharpe 3.05 DD -6.9% days 610
+  book OOS: CAGR +34.3% Sharpe 1.79 DD -9.5% days 745
+  by year %: 2021:+61.0 2022:+57.2 2023:+53.0 2024:+41.9 2025:+50.7 2026:+12.0
+
+[trigger fills] per trade: n 8458, credit 2.51, mean P&L +0.540 pts (t +23.3), double stop 2.0%, one stop 52.1%, no stop 45.9%
+  09:45: n 1355 P&L +0.569 t +8.9 dbl 2%
+  10:15: n 1351 P&L +0.598 t +8.7 dbl 2%
+  11:15: n 1339 P&L +0.489 t +9.1 dbl 2%
+  12:15: n 1327 P&L +0.578 t +8.9 dbl 3%
+  13:15: n 1267 P&L +0.497 t +9.8 dbl 2%
+  14:15: n 1166 P&L +0.515 t +10.0 dbl 1%
+  15:15: n 653 P&L +0.510 t +7.5 dbl 1%
+  book all: CAGR +165.5% Sharpe 7.04 DD -5.6% days 1355
+  book IS: CAGR +136.1% Sharpe 6.53 DD -5.4% days 610
+  book OOS: CAGR +199.9% Sharpe 7.51 DD -5.6% days 745
+  by year %: 2021:+111.1 2022:+128.9 2023:+168.1 2024:+177.8 2025:+218.7 2026:+191.4
