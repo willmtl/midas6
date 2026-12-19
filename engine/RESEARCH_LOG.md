@@ -10483,3 +10483,16 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
 - Exact fills: +0.560 pts/IC (t +12.7), credit 2.67, OOS Sharpe 6.03.
 - Same as before: the edge is only in the fill assumption. The full 23 entry-time run died twice (out of memory, then
   the deck-stack connection dropped). Not rerun, since 2 entry times already show the same slippage pattern.
+
+## 2026-12-19 Avoid assignment: buy back an in-the-money put at or before expiry (refuted)
+
+User asked: what if the put is in profit but about to be assigned? Test on the final wheel: buy back every put that closes in the money on expiry day (or the session before), then sell the next put as usual, instead of taking the shares. Script `engine/experiments/wheel_itm_buyback.py`, report `engine/reports/wheel_itm_buyback.txt`.
+
+| Variant | CAGR / Sharpe / DD | IS 2020-23 | OOS 2024+ | Bought back | Assigned |
+|---|---|---|---|---|---|
+| Final wheel (take assignment) | 31.22 / 1.83 / -9.56 | 33.20 / 1.91 | 29.47 / 1.76 | 0 | 16 |
+| Buy back at expiry close | 8.28 / 1.09 / -13.01 | 7.97 / 1.06 | 8.95 / 1.16 | 25 | 0 |
+| Buy back the close before expiry | 12.48 / 1.27 / -12.07 | 9.16 / 1.03 | 17.18 / 1.57 | 22 | 7 |
+| Buy back half at expiry close | 17.70 / 1.69 / -8.52 | 17.50 / 1.67 | 18.34 / 1.76 | 16 | 16 |
+
+Verdict: refuted, worst in every year (equity ratio vs base 0.69 by end 2020, 0.27 by 2026). Buying back realises the loss at the low and pays the ITM spread, while assigned shares ride the rebound and the call exits them. Same lesson as the 2026-12 call-roll test: assignment is the wheel's recovery engine. Not isolated: only the ITM puts still in profit (intrinsic < premium); wheel() part has no profit condition.
