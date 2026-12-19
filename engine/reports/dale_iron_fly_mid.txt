@@ -1,0 +1,17 @@
+Dale SPXW 0DTE iron flies, EM 0.83, max 6 flies, last entry 15:30, 1186 days traded
+
+[.4/1/1] flies 5654 (4.8/day), credit 17.61, wing 43, P&L +0.556 pts/fly (t +6.4), stopped 71%, stopped-fly loss -2.73
+  by fly #: 0:+0.14(n1186) 1:+0.49(n1068) 2:+0.50(n1040) 3:+0.86(n893) 4:+0.79(n796) 5:+0.81(n671)
+  worst day -42.1 pts ($-4,215/lot), best 82.5
+  book all: CAGR +64.1% Sharpe 2.30 DD -29.6%
+  book IS: CAGR +38.8% Sharpe 1.93 DD -29.6%
+  book OOS: CAGR +94.7% Sharpe 2.57 DD -22.8%
+  by year %: 2021:+42.6 2022:+8.5 2023:+71.6 2024:+113.5 2025:+69.5 2026:+98.1
+
+[0/0/1] flies 4642 (3.9/day), credit 16.65, wing 34, P&L +0.280 pts/fly (t +3.6), stopped 77%, stopped-fly loss -1.96
+  by fly #: 0:+0.13(n1186) 1:+0.44(n1091) 2:+0.51(n896) 3:+0.09(n683) 4:+0.23(n467) 5:+0.10(n319)
+  worst day -37.9 pts ($-3,793/lot), best 50.0
+  book all: CAGR +23.1% Sharpe 1.66 DD -16.4%
+  book IS: CAGR +24.6% Sharpe 2.10 DD -12.3%
+  book OOS: CAGR +21.6% Sharpe 1.35 DD -16.4%
+  by year %: 2021:+38.0 2022:+3.0 2023:+35.5 2024:+28.0 2025:+8.1 2026:+28.9

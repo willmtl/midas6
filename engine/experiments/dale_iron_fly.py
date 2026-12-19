@@ -74,7 +74,8 @@ def day(g, C, fill, wc=0, roll=0, k=1.0):
             W = ok[0] if ok else 50
         if not {K - W, K + W} <= set(q.index):
             continue
-        c = q.loc[K, 'Cb'] + q.loc[K, 'Pb'] - q.loc[K + W, 'Ca'] - q.loc[K - W, 'Pa']
+        cb, pb, ca, pa = ('Cm', 'Pm', 'Cm', 'Pm') if 'Cm' in q else ('Cb', 'Pb', 'Ca', 'Pa')
+        c = q.loc[K, cb] + q.loc[K, pb] - q.loc[K + W, ca] - q.loc[K - W, pa]
         if c > 0:
             flies.append(dict(K=K, W=W, c=c, t=t, open=True))
     for f in flies:
@@ -92,11 +93,16 @@ for d in days:
         continue
     if g is None or b5 is None or not len(b5) or not (g.t == '15:55').any():
         continue
+    if os.environ.get('MID'):  # IBKR-style mid fills on every leg; MID=entry: opening orders only
+        for r in 'CP':
+            g[r + 'm'] = (g[r + 'b'] + g[r + 'a']) / 2
+            if os.environ['MID'] != 'entry':
+                g[r + 'b'] = g[r + 'a'] = g[r + 'm']
     C = g[g.t == '15:55'].S.iloc[0] * spy[d] / b5.open.iloc[-1]
     for cfg in CFG:
         rows += [dict(d=d, fill=cfg, n=i, **o) for i, o in enumerate(day(g, C, 'next', *map(float, cfg.split('/'))))]
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}.parquet')
+df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"Dale SPXW 0DTE iron flies, EM {EM}, max {MAXF} flies, last entry {LAST}, {df.d.nunique()} days traded")

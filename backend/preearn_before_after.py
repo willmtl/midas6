@@ -7,6 +7,7 @@ t = first trading bar >= 8-K date. Per event:
   BEFORE = close[t-1]/close[t-11] - 1   (10 trading days = 2 weeks into the print)
   PRINT  = close[t+1]/close[t-1]  - 1   (2-day, absorbs BMO/AMC)
   AFTER  = close[t+11]/close[t+1] - 1   (2 weeks after the print)
+  PRIOR  = close[t-11]/close[t-21] - 1  (the 2 weeks before BEFORE; second table: does PRIOR predict BEFORE?)
 All also as SPY-excess. Bucketed by BEFORE sign (up/down) and quintile. CONTROL = same windows centred 30 bars
 earlier (no print) -> separates earnings-specific behaviour from plain 2-week momentum/reversal.
 ADV>=100M at t-11, price floor. Events file: argv[1] = JSON {ticker: [YYYY-MM-DD, ...]}.
@@ -23,8 +24,8 @@ K, H, SHIFT, LIQ, PRICE_FLOOR, NQ = 10, 10, 30, 100e6, 5.0, 5
 
 
 def windows(close, spy, t):
-    """(before, print, after) raw and SPY-excess around bar t, or None if any bar is missing."""
-    idx = [t - K - 1, t - 1, t + 1, t + H + 1]
+    """(prior, before, print, after) raw and SPY-excess around bar t, or None if any bar is missing."""
+    idx = [t - 2 * K - 1, t - K - 1, t - 1, t + 1, t + H + 1]
     if idx[0] < 0 or idx[-1] >= len(close):
         return None
     p, s = close[idx], spy[idx]
@@ -62,7 +63,7 @@ def main():
     out = {}
     for name, rows in (("EARNINGS", ev), ("CONTROL(-30 bars)", ctl)):
         a = np.array(rows, float)
-        yr, b, pr, af, bx, prx, afx = a.T
+        yr, pri, b, pr, af, prix, bx, prx, afx = a.T
         print(f"\n=== {name}  n={len(a)}  ({int(yr.min())}-{int(yr.max())})  2w BEFORE -> PRINT(t-1..t+1) -> 2w AFTER, %"
               f"\n  {'bucket':10}{'n':>7}{'before':>8}{'print':>8}{'prWin':>7}{'prExSPY':>9}{'after':>8}{'afWin':>7}"
               f"{'afExSPY':>9}{'t(afEx)':>8}")
@@ -87,6 +88,22 @@ def main():
                 u, d = (yr == y) & (b > 0), (yr == y) & (b <= 0)
                 print(f"   {int(y)} n={int((yr == y).sum()):>5}  {prx[u].mean()*100:+.2f} | {prx[d].mean()*100:+.2f} | "
                       f"{afx[u].mean()*100:+.2f} | {afx[d].mean()*100:+.2f}")
+        qp = np.clip(np.searchsorted(np.quantile(pri, np.linspace(0, 1, NQ + 1)), pri, side="right") - 1, 0, NQ - 1)
+        print(f"  -- PRIOR 2w (t-21..t-11) -> BEFORE 2w (t-11..t-1), %\n  {'bucket':10}{'n':>7}{'prior':>8}{'before':>8}"
+              f"{'bfWin':>7}{'bfExSPY':>9}{'t(bfEx)':>8}")
+        for lab, m in [("UP", pri > 0), ("DOWN", pri <= 0)] + [(f"Q{q+1}", qp == q) for q in range(NQ)]:
+            x = bx[m]
+            tt = x.mean() / (x.std(ddof=1) / np.sqrt(len(x)))
+            cells["prior_" + lab] = dict(n=int(m.sum()), prior=round(pri[m].mean() * 100, 3), before=round(b[m].mean() * 100, 3),
+                                         before_ex=round(x.mean() * 100, 3), t=round(float(tt), 2))
+            print(f"  {lab:10}{int(m.sum()):>7}{pri[m].mean()*100:>8.2f}{b[m].mean()*100:>8.3f}{(b[m] > 0).mean()*100:>7.1f}"
+                  f"{x.mean()*100:>9.3f}{tt:>8.2f}")
+        print(f"  corr(prior, before)={np.corrcoef(pri, b)[0, 1]:+.4f}  corr(priorExSPY, beforeExSPY)={np.corrcoef(prix, bx)[0, 1]:+.4f}")
+        if name == "EARNINGS":
+            print("  by year, before-vs-SPY %: prior UP | prior DOWN")
+            for y in np.unique(yr):
+                u, d = (yr == y) & (pri > 0), (yr == y) & (pri <= 0)
+                print(f"   {int(y)}  {bx[u].mean()*100:+.2f} | {bx[d].mean()*100:+.2f}")
         out[name] = cells
     print("\nJSON " + json.dumps(out))
 

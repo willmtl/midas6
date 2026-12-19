@@ -1,0 +1,25 @@
+from django.db import models
+
+
+class Video(models.Model):
+    video_id = models.CharField(max_length=20, primary_key=True)
+    week = models.DateField(db_index=True)  # Monday (UTC) of the week it was published
+    published_at = models.DateTimeField()
+    title = models.TextField()
+    description = models.TextField(blank=True)
+    transcript = models.TextField(null=True)  # null = not fetched yet, "" = none available
+    transcript_lang = models.CharField(max_length=20, blank=True)
+    channel = models.TextField()
+    views = models.BigIntegerField()  # total views at fetched_at, not views during that week
+    fetched_at = models.DateTimeField(auto_now=True)
+
+
+class Trending(models.Model):
+    """A video on a country's YouTube trending list on a given day (our daily snapshot or Kaggle)."""
+    video = models.ForeignKey(Video, on_delete=models.CASCADE)
+    region = models.CharField(max_length=2)
+    date = models.DateField(db_index=True)
+    views = models.BigIntegerField()  # total views that day
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["video", "region", "date"], name="trending_once_per_day")]

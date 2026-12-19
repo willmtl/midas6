@@ -18,11 +18,12 @@ Each also with ICT daily bias (trade only in the direction of prior close vs its
 Mean bp per trade, t, hit, Sharpe of the daily book (1x notional per trade) [all | <=2023 | 2024+].
   deck-stack exec backend -- python -u -m engine.experiments.ict_smc"""
 from concurrent.futures import ThreadPoolExecutor
+import os
 import numpy as np
 import pandas as pd
 from engine import data
 
-COST = 1e-4
+COST = float(os.environ.get('COST', 1e-4))
 
 
 def sim(b, i, side, stop, tgt, px=None):
