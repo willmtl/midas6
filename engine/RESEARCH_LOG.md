@@ -10577,3 +10577,11 @@ scaled x1.20: 18.9% / 0.85).
   + 0.4 x OTM skew; no bid/ask): beta3 own-stock ATM 12.4 / 0.69 / -34.5, 5% OTM 17.1 / 0.80 / -38.7, 10% OTM 21.0 / 0.86 /
   -42.4; QQQ puts sized by beta 0.78-0.96, DD not lower (picks fall on their own). fall5 0.45-0.94. All below unhedged 1.10.
 Verdict: puts cost more than they save; cut drawdown by entry instead: half at the 10% dip, half at the 10% bounce off the low.
+
+### Dip pick iteration: honest bounce, staged entries, placebo (2026-12-19)
+`engine/experiments/topn_dip_iter.py`. Bug found: topn_dip_pick's "bounce" entry = 10% above the episode's FINAL low (hindsight). In 2022 it waited until 2023-01-23 (after the real bottom); tradable bounce (10% above running low) fired 2022-03-18 into the rest of the bear. Every "half dip + half bounce" DD cut was that lookahead.
+- beta3 top 50 (13 QQQ 10% dips 2018+, Sharpe 2018-21 / 2022+): dip 38.5% Sh 1.10 DD -50.5 (1.49/0.89); dip+bo10 honest 28.3% Sh 1.01 DD -53.6 vs old hindsight 32.7% Sh 1.28 DD -28.0; dip+dd20 30.2% Sh 1.06 DD -53.6; dd10/15/20 thirds Sh 0.96; bo5/bo10/bo15 alone Sh 0.75/0.72/0.45.
+- Same picture top 20/100 beta3, fall5 top 20 (dip Sh 1.06 DD -39.5 best DD), vol3 top 50. Staging/waiting never lowers DD (2022 keeps going down); it only cuts CAGR.
+- Placebo (300 random k names from same top N, same timing): beta3 top 50 dip real 1.10 vs median 0.53, p 0.000; fall5 top 20 dip+bo10 1.05 vs 0.75, p 0.000. Pick rule is real vs random names (mostly a beta/vol bet).
+- Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
+Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
