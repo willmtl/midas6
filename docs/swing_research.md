@@ -2,7 +2,8 @@
 
 Universe: 68 US large caps (today's survivors, so results are flattered), daily data from yfinance, 1999+, no costs.
 Entries at the next open after the signal day unless stated. "Excess" = vs SPY; "alpha" = return minus beta x QQQ
-(beta from the prior 252 days). All scripts in `backend/`, run with `deck-stack exec backend -- python <script>`.
+(beta from the prior 252 days). From the ORCL section on, every study also reports the best high reached
+(hindsight) and % of events hitting +10/+20/+30/+40% before a stop (tradable). All scripts in `backend/`, run with `deck-stack exec backend -- python <script>`.
 
 ## 1. Dip entries, 5-21 day holds (`swing_entry.py`)
 
