@@ -124,3 +124,37 @@ for name, lo in PERIODS:
     for k in range(1, 13):
         s = Ls[Ls >= k]
         print(f"{k:<4}{len(s):>6}{(s > k).mean()*100:>6.0f}{(s - k).mean():>6.1f}")
+
+# after k greens: price % from the k-th green's close to the next open after the first red
+for name, lo in PERIODS:
+    rs = [(L, st) for gr, L, st in runs if gr and st >= lo and st + L + 1 < len(d)]
+    print(f"\n{T} {name}: after k greens, price % from k-th green close to exit (next open after red), buy-hold {bh(lo)*1e4:.1f} bp/day")
+    print(f"{'k':<4}{'n':>6}{'avg%':>7}{'med%':>7}{'win%':>6}{'days':>6}{'bp/day':>8}")
+    for k in range(1, 11):
+        s = [(L, st) for L, st in rs if L >= k]
+        r = pd.Series([op[st + L + 1] / cl[st + k - 1] - 1 for L, st in s])
+        days = sum(L - k + 1 for L, _ in s) / len(s)
+        print(f"{k:<4}{len(s):>6}{r.mean()*100:>7.2f}{r.median()*100:>7.2f}{(r>0).mean()*100:>6.0f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
+
+# events like 2026-06-29: 2nd green after a long red streak, deep in a drawdown, after oversold, 1st green a big up day
+dd = (d.Close / d.Close.rolling(252, min_periods=1).max() - 1).values
+chg = d.Close.pct_change().values
+def events(minred, maxdd, maxrsi, minup):
+    return [(L, st) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and L >= 2 and st >= 30
+            and runs[k - 1][1] >= minred and dd[st] <= maxdd and rmin[st] <= maxrsi and chg[st] >= minup]
+for label, args in [("like Jun 29 2026: >=5 red, dd<=-20%, RSI<=30, 1st green >=+3%", (5, -.20, 30, .03)),
+                    ("looser: >=3 red, dd<=-15%, RSI<=35, 1st green >=+2%", (3, -.15, 35, .02)),
+                    ("drawdown only: >=3 red, dd<=-20%", (3, -.20, 101, -1))]:
+    ev = [(L, st) for L, st in events(*args) if st + 22 < len(d)]
+    print(f"\n{T} {label}: buy next open after 2nd green, buy-hold {bh(0)*1e4:.1f} bp/day")
+    print(f"{'2nd green':<12}{'run':>4}{'HA exit%':>9}{'5d%':>7}{'10d%':>7}{'20d%':>7}")
+    rows = []
+    for L, st in ev:
+        e = op[st + 2]
+        rows.append([L, op[st + L + 1] / e - 1 if st + L + 1 < len(d) else float("nan"),
+                     cl[st + 6] / e - 1, cl[st + 11] / e - 1, cl[st + 21] / e - 1])
+        print(f"{str(d.index[st + 1].date()):<12}{L:>4}" + "".join(f"{v*100:>{w}.1f}" for v, w in zip(rows[-1][1:], (9, 7, 7, 7))))
+    r = pd.DataFrame(rows, columns=["run", "ha", "5", "10", "20"])
+    if len(r):
+        print(f"{'mean':<12}{r.run.mean():>4.1f}" + "".join(f"{r[c].mean()*100:>{w}.1f}" for c, w in zip(["ha", "5", "10", "20"], (9, 7, 7, 7))))
+        print(f"{'win%':<16}" + "".join(f"{(r[c] > 0).mean()*100:>{w}.0f}" for c, w in zip(["ha", "5", "10", "20"], (9, 7, 7, 7))))

@@ -10622,6 +10622,19 @@ On wheel + held-shares put spread + weekly double calendar, monthly 3% put, all-
 - every 2 months: start 0 38.68 / 1.93 / -12.04, start 1 38.88 / 2.00 / -11.45
 - every 3 months: start 0 41.24 / 2.03 / -12.86, start 1 39.28 / 1.98 / -10.53, start 2 37.80 / 1.85 / -13.33
 Skip schedules swing by start month (Sharpe 1.85-2.03) = luck of which months held the put. Quarter size every month gets the same saving without that luck.
+### 2026-12-19: fills at mid (user: IBKR gives mid on liquid names) - SPXW 0DTE flies/condors and ICT redone
+`MID=1` (every leg at mid, stops too) / `MID=entry` (opening orders at mid, stops at the next minute's bid/ask = market
+stop) in `dale_iron_fly.py` and `zerodte_breakeven_ic.py`; `COST=0.00002` in `ict_smc.py`. Reports `engine/reports/*_mid*.txt`.
+
+| test | bid/ask | all mid | mid entry + market stop |
+|---|---|---|---|
+| Break-even IC 1-min (Sharpe all / IS / OOS) | -0.53 | 2.38 / 3.05 / 1.79, DD -9.5 | 1.09 / 1.95 / 0.41, CAGR +19.8, DD -23.1, 2026 -17% |
+| Dale fly base | -1.80 | 1.66, CAGR +23, DD -16 | 0.00 |
+| Dale fly wings by cost + roll (best of 8 on bid/ask) | 0.33 | 2.30, CAGR +64, DD -30 | 1.35 / 1.03 / 1.58, CAGR +33, DD -40, 2022 -16% |
+| ICT/ORB best row | 0.22 | 0.64 (GLD ema9+b t 2.0); QQQ/SPY < 0.6 | - |
+
+Spread is the whole story for 0DTE shorts; with market stops the leftover is below the wheel (1.8) with 2-4x its DD, and
+the condor decays (OOS 0.41). Not adopted. ICT still nothing at zero cost.
 ## Top 20/50/100 dip pick + asymmetric beta (2026-12-19)
 `engine/experiments/topn_dip_pick.py`: point-in-time top-N by market cap at each entry (Polygon grouped daily top 300 by
 dollar volume, then ticker details market_cap as of that date; delisted names kept), QQQ dips 2018+. Dip-only book:
@@ -10652,3 +10665,10 @@ CAGR / Sharpe / DD, IS 2020-23 / OOS 2024+:
 - bid/ask 1.0x 31.22 / 1.83 / -9.56; 1.25x 38.97 / 1.79 / -12.95; 1.5x 46.85 / 1.77 / -16.05; 2.0x 62.23 / 1.75 / -21.81
 - mid 1.0x 31.39 / 1.84 / -9.18 (IS 33.50/1.92, OOS 29.46/1.77); 1.5x 47.36 / 1.78 / -16.06; 2.0x 62.92 / 1.76 / -21.65 (OOS 56.99/1.65)
 Mid fills add only ~+0.2-0.7 CAGR (7d QQQ spreads are tight). Leverage scales CAGR ~linearly, Sharpe -0.03 per +0.25x, DD ~x lev.
+### Dip pick iteration: honest bounce, staged entries, placebo (2026-12-19)
+`engine/experiments/topn_dip_iter.py`. Bug found: topn_dip_pick's "bounce" entry = 10% above the episode's FINAL low (hindsight). In 2022 it waited until 2023-01-23 (after the real bottom); tradable bounce (10% above running low) fired 2022-03-18 into the rest of the bear. Every "half dip + half bounce" DD cut was that lookahead.
+- beta3 top 50 (13 QQQ 10% dips 2018+, Sharpe 2018-21 / 2022+): dip 38.5% Sh 1.10 DD -50.5 (1.49/0.89); dip+bo10 honest 28.3% Sh 1.01 DD -53.6 vs old hindsight 32.7% Sh 1.28 DD -28.0; dip+dd20 30.2% Sh 1.06 DD -53.6; dd10/15/20 thirds Sh 0.96; bo5/bo10/bo15 alone Sh 0.75/0.72/0.45.
+- Same picture top 20/100 beta3, fall5 top 20 (dip Sh 1.06 DD -39.5 best DD), vol3 top 50. Staging/waiting never lowers DD (2022 keeps going down); it only cuts CAGR.
+- Placebo (300 random k names from same top N, same timing): beta3 top 50 dip real 1.10 vs median 0.53, p 0.000; fall5 top 20 dip+bo10 1.05 vs 0.75, p 0.000. Pick rule is real vs random names (mostly a beta/vol bet).
+- Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
+Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
