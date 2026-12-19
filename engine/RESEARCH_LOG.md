@@ -10525,6 +10525,24 @@ no target, rest settled. Sell bid / buy ask, $0.65 a leg.
   stop at credit distance cuts too many flies that would have settled near the strike. Every fly # negative.
 - Refuted. His results depend on discretion (rolling, removing flies, wing choice) the article doesn't specify.
 
+### Dale iron flies + discretion (2026-12-19)
+Same script, next-minute fills, 8 configs (`engine/reports/dale_iron_fly_disc.txt`). WC = wings by cost (narrowest
+20..50 with both longs <= $0.40 ask), ROLL = fresh ATM fly after each stop, K = remove distance in credits.
+| WC/ROLL/K | pts/fly (t) | Sharpe all / IS / OOS | CAGR | DD | worst day/lot |
+|---|---|---|---|---|---|
+| 0/0/1 (base) | -0.322 (-4.2) | -1.80 / -1.92 / -1.72 | -23.5% | -81.6% | -$4.0k |
+| .4/0/1 | -0.030 (-0.3) | -0.13 / 0.12 / -0.30 | -3.8% | -49.0% | -$7.5k |
+| 0/1/1 | -0.112 (-1.6) | -0.55 / -0.88 / -0.31 | -13.2% | -72.0% | -$4.5k |
+| .4/1/1 | +0.083 (+0.9) | 0.33 / 0.12 / 0.47 | +4.4% | -46.8% | -$11.5k |
+| .4/1/.5 | -0.155 (-4.4) | -1.76 | -16.2% | -72.9% | |
+| .4/1/.75 | +0.022 (+0.4) | 0.15 | +0.9% | -32.4% | |
+| .4/1/1.5 | -0.078 (-0.5) | -0.18 / -1.24 / 0.52 | -11.9% | -77.2% | |
+| .4/1/2 | -0.227 (-1.1) | -0.41 | -21.6% | -91.9% | |
+- Wings by cost is the big fix (wings ~44 vs 34: cheaper protection drag). Roll on top helps a little.
+- Best (.4/1/1): t +0.9, best of 8, years +23/-25/+8/+43/-23/+18. Worst day -$11.5k/lot = his "$11,000 per contract".
+  The model reproduces his risk profile but not a reliable edge. Refuted as a mechanical rule; his real edge, if any, is
+  in discretion not described.
+
 ## Mag 7 rebound vs fundamentals: refuted (2026-12-19)
 Theory (user): in a rebound, the Mag 7 name with the best fundamentals rebounds fastest.
 `engine/experiments/mag7_rebound_fundamentals.py`. 13 QQQ drawdowns >= 10% (2018-02 .. 2026-11); entries at the
@@ -10549,3 +10567,35 @@ User: A+D too risky (-20% gap ~-37% eq); "buy cheap 0 day put every day or weekl
 - + daily 2% put: 26.28 / 1.46 / -12.51, -11.46 / -24.32 / +3.70
 - + daily 4% put: 31.99 / 1.65 / -13.24, -7.34 / -18.57 / +1.55
 Insurance costs more than A earns; DD not lower than A+D+H. Monthly 3% put (H) stays the cheapest cover. QQQ 2016-12+: worst overnight gap -9.5% (2020-03-16), worst day -12.0%, worst 5 days -16.2%; 5 gaps <= -5%.
+## 2026-12-19: X/FinTwit late-2026 styles: ICT/SMC + ORB-9 EMA pullback, refuted
+`engine/experiments/ict_smc.py`, report `engine/reports/ict_smc.txt`. SPY / QQQ / GLD (gold proxy) regular-session 5-min
+bars 2017+ (2,480 days each), one trade per setup per day, next-open or resting-limit entry, stop checked first, out
+at the close, 1 bp a side. Each setup also with ICT daily bias (prior close vs 20-day SMA).
+- Liquidity sweep of prior-day high/low + rejection close: QQQ -3.9 bp t -3.0, SPY -0.7, GLD -1.6.
+- Sweep then CHoCH: QQQ -5.6 bp t -2.8, SPY -1.3, GLD -2.2.
+- Fair value gap retrace (2R): -0.5 to -2.0 bp everywhere (GLD t -3.8). Silver bullet 10-11 window: QQQ 0.0, SPY -0.3, GLD -2.1.
+- Order block retest after a break of the 30-min range: negative on all 3 (t -2.4 / -2.7 / -3.7).
+- OTE 70.5% retrace of the break impulse: QQQ -0.8, SPY +0.1, GLD -0.6, all |t| < 1.
+- ORB-15 then first 9 EMA pullback, stop at the range: QQQ -0.9, SPY -2.4 (t -2.2), GLD -0.6.
+- Daily bias does not rescue any; best of 42 rows QQQ ema9+b Sharpe 0.22 (t 0.7), same rule on SPY -0.56.
+Already refuted earlier (not redone): plain ORB (orb.py, orb_rvol.py, NR7), VWAP crosses, volume/breadth, VCP and
+pocket pivot (xs_pocket_vcp.py), momentum/RS, 52-week high, GEX, 0DTE condors/flies, credit spreads, option flow (cached).
+Not tested: 0DTE options on ORB direction (underlying ORB has no edge, options add spread); forex/crypto ICT (no long
+intraday data; crypto bars start 2024-12); unusual options flow sweeps (no trade-level data).
+## Mag 7 dip pick: which name to buy in a QQQ dip (2026-12-19)
+Follow-up to the fundamentals test. `engine/experiments/mag7_dip_pick.py`. QQQ drawdowns >= 10% (13, 2018-2026) and
+>= 7% (17 dip entries). Entries: dip = first close at -10% (tradable), bounce = first close 10% off the low
+(tradable), trough (hindsight). Pick one name at the entry close by: deepest own fall since the QQQ peak, highest
+252d beta, highest 60d vol, best 60d return (rs), best/worst EDGAR composite. Holds 20/60/120 sessions and until
+QQQ regains its high ("end"). Excess = pick minus Mag 7 equal weight (ew), paired t over episodes.
+- Mag 7, dip entry, hold to QQQ high: ew +14.2%, QQQ +10.8%; deepest fall +29.5% (x +15.3%, t 2.0, beats ew
+  10/13, median x +5.1%, without the top 2 +5.4%); beta +23.6% (t 1.4); vol +23.1% (t 1.4); rs +0.6% x;
+  best fundamentals +15.0% (x +0.8%). 60d: fall x +6.9% (t 1.3), vol x +10.2% (t 2.0).
+- 7% dips: fall x +10.2% 60d (t 2.2), +12.7% to QQQ high (t 2.4). Bounce entry: same sign, smaller, t 1.3-2.0.
+- Best fundamentals loses at 120d every entry (x -11..-13%, t -2.0).
+- OOS on 19 non-Mag 7 large caps (price rules only): to QQQ high fall x +8.3% (t 2.4), beta +12.1% (t 3.0),
+  vol +14.8% (t 3.9); rs ~0. Rule holds out of sample: buy the high-beta / most-beaten name.
+- Concentration: deepest fall picks TSLA 8/13 (GOOGL 2, NVDA 2, MSFT 1); vol picks TSLA 8, NVDA 3. Risk: drawdown
+  after entry deeper than ew (2020-02 TSLA -47% vs ew -19%, 2018-10 NVDA -36% vs -16%, 2022-01 NVDA -54% vs -43%).
+- Verdict: lead, not a strategy yet. Beaten-down/high-vol pick beats ew 10/13 and OOS, but it is a beta bet
+  (more up, deeper hole), 13 episodes, no risk-adjusted test (Sharpe of a dip-only book not built).
