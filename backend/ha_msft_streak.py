@@ -25,6 +25,7 @@ for i in range(1, len(green) + 1):
 runs = runs[1:-1]  # drop partial first/last runs
 
 XS = range(1, 11)
+PERIODS = [("all", 0), ("last 10y", len(d) - 2520), ("since 2021", d.index.searchsorted(pd.Timestamp("2021-01-01")))]
 
 
 def table(rows, label):
@@ -35,7 +36,7 @@ def table(rows, label):
     print(f"{label:<16}{n:>5}  " + "".join(f"{v:>6.0f}" for v in p) + f"  {sum(rows)/n:>5.1f}")
 
 
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+for name, lo in PERIODS:
     print(f"\n{T} {name}  {d.index[max(lo,0)].date()}..{d.index[-1].date()}  P(green run >= X), %")
     print(f"{'after reds':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
     g = [(L, runs[k - 1][1]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= lo]
@@ -46,7 +47,7 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
 # size of the first green HA body, in ATR(14) units, quintiles
 tr = pd.concat([d.High - d.Low, (d.High - d.Close.shift()).abs(), (d.Low - d.Close.shift()).abs()], axis=1).max(axis=1)
 body = (hc - pd.Series(ho).values) / tr.rolling(14).mean().values
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+for name, lo in PERIODS:
     for minred in [1, 3]:
         g = [(L, body[st]) for k, (gr, L, st) in enumerate(runs)
              if gr and k > 0 and st >= max(lo, 14) and runs[k - 1][1] >= minred]
@@ -62,7 +63,7 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
 dc = d.Close.diff()
 rsi = (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / 14).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / 14).mean()))
 rmin = rsi.rolling(5).min().values
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+for name, lo in PERIODS:
     g = [(L, rmin[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 30)]
     print(f"\n{T} {name}, first green after >= 1 red, by min RSI(14) in last 5 days")
     print(f"{'RSI14 min':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
@@ -71,11 +72,11 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
 
 # returns: buy next open after the first green, sell next open after the first red HA
 op, cl = d.Open.values, d.Close.values
-base = (cl[-1] / cl[0]) ** (1 / len(d)) - 1  # buy-and-hold mean daily return
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+bh = lambda lo: (cl[-1] / cl[lo]) ** (1 / (len(d) - lo)) - 1  # buy-and-hold mean daily return
+for name, lo in PERIODS:
     g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
     q = pd.qcut([b for *_, b in g], 5, labels=False)
-    print(f"\n{T} {name}: trade first green to first red, next-open fills, buy-hold {base*1e4:.1f} bp/day")
+    print(f"\n{T} {name}: trade first green to first red, next-open fills, buy-hold {bh(lo)*1e4:.1f} bp/day")
     print(f"{'body quintile':<14}{'n':>5}{'win%':>7}{'avg%':>7}{'days':>6}{'bp/day':>8}{'fwd5d%':>8}")
     for b in list(range(5)) + [None]:
         sel = [(L, st) for (L, st, _), qq in zip(g, q) if b is None or qq == b]
@@ -86,10 +87,10 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
               f"{days:>6.1f}{r.mean()/days*1e4:>8.1f}{f5.mean()*100:>8.2f}")
 
 # enter at the second green: next open after it (or its close), sell next open after the first red
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+for name, lo in PERIODS:
     g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
     q = pd.qcut([b for *_, b in g], 5, labels=False)
-    print(f"\n{T} {name}: buy at 2nd green, sell next open after first red, buy-hold {base*1e4:.1f} bp/day")
+    print(f"\n{T} {name}: buy at 2nd green, sell next open after first red, buy-hold {bh(lo)*1e4:.1f} bp/day")
     print(f"{'1st body q':<12}{'n':>5}{'win%':>7}{'avg% open':>11}{'avg% close':>12}{'days':>6}{'bp/day':>8}")
     for b in list(range(5)) + [None]:
         sel = [(L, st) for (L, st, _), qq in zip(g, q) if (b is None or qq == b) and L >= 2 and st + L + 1 < len(d)]
@@ -100,11 +101,11 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
               f"{rc.mean()*100:>12.2f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
 
 # same trade, grouped by the size of the second green's body
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+for name, lo in PERIODS:
     g = [(L, st, body[st + 1]) for k, (gr, L, st) in enumerate(runs)
          if gr and k > 0 and L >= 2 and st >= max(lo, 14) and st + L + 1 < len(d)]
     q = pd.qcut([b for *_, b in g], 5, labels=False)
-    print(f"\n{T} {name}: buy next open after 2nd green, by 2nd green body (ATR), buy-hold {base*1e4:.1f} bp/day")
+    print(f"\n{T} {name}: buy next open after 2nd green, by 2nd green body (ATR), buy-hold {bh(lo)*1e4:.1f} bp/day")
     print(f"{'2nd body q':<18}{'n':>5}{'win%':>7}{'avg%':>7}{'days':>6}{'bp/day':>8}{'P(3rd grn)':>11}")
     for b in list(range(5)) + [None]:
         sel = [(L, st, v) for (L, st, v), qq in zip(g, q) if b is None or qq == b]
