@@ -10085,3 +10085,20 @@ shape (n 6) leans to failure, and today is borderline on it.
 Era split (relief rallies held at 40 sessions): 1985-2008 50% (n 36), 2009-2019 69% (n 16), 2020+ 62% (n 13). 2020+: the six
 2022 Fed-hiking rallies held 2/6 with 5/6 retests; the other seven (COVID, 2021, 2023, 2025 tariffs, Apr 2026) held 6/7 with 1/7
 retest. Fed-driven vs shock-driven, n tiny.
+
+## 2026-12-19 Elections and price-spike global events (engine/themes.py)
+S&P, entry = close before event (price triggers: the trigger close, via shift(1); oil/yield relief now also shifted, no look-ahead).
+Base: P up 57/60/67, P dip 5%+ 1.5/7.8/24.5 at 3/10/40 sessions.
+| event | n | P up 3/10/40 | P dip 5% 3/10/40 | median 40d % |
+|---|---|---|---|---|
+| US presidential (Wed after) | 10 | 50/50/80 | 10/30/30 | +3.3 |
+| US midterm | 11 | 55/45/70 | 0/0/10 | +2.0 |
+| foreign vote shock | 6 | 67/100/67 | 17/17/50 | +3.1 |
+| yield spike 10y +0.5/20d | 57 | 49/65/70 | 4/9/25 | +1.8 |
+| oil spike +25%/20d | 16 | 50/63/69 | 0/0/19 | +2.4 |
+| dollar spike DXY +4%/20d | 62 | 47/53/68 | 0/10/31 | +2.1 |
+| yen carry unwind USDJPY -4%/10d, VIX 25+ | 19 | 58/53/68 | 11/21/32 | +4.5 |
+| credit spike HYG/IEF -5%/20d (2007+) | 32 | 63/66/69 | 6/28/38 | +5.6 |
+| vol shock VIX +50%/1d | 11 | 64/64/70 | 0/9/20 | +4.4 |
+Verdict: no event moves 40d P up off base (67) beyond small-n noise; spikes mostly raise near-term dip odds (credit, yen, dollar) and
+end higher at 40d (rebound after damage). Elections: n 10-11, nothing. No trade rule.
