@@ -24,7 +24,7 @@ def load(path):
     f = pd.DataFrame({'tk': path.stem.split('_')[0], 'day': d.index, 'green': c > o, 'w': (h - c) / rng.where(rng > 0),
                       'big': rng / c >= (rng / c).rolling(60).median().shift(1),
                       'cc': c.shift(-1) / c - 1, 'gap': o.shift(-1) / c - 1, 'oc': c.shift(-1) / o.shift(-1) - 1,
-                      'hh': (h.shift(-1) > h).astype(float)})
+                      'hh': (h.shift(-1) > h).astype(float), 'oh': (o.shift(-1) > h).astype(float)})
     f = f.replace([np.inf, -np.inf], np.nan)   # zero adjusted prices in a few files
     f = f[liq & (f.cc.abs() < 1)].reset_index(drop=True)   # |day| >= 100% = bad adjusted print
     f['ex'] = f.cc - f.cc.mean()   # mean over the tradable days only
