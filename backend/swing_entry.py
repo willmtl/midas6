@@ -29,7 +29,8 @@ for t in ST:
     d = px[t].dropna()
     o, h, l, c = d.Open.values, d.High.values, d.Low.values, d.Close.values
     r, dc = d.Close.pct_change(), d.Close.diff()
-    rsi2 = (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=.5).mean() / (-dc.clip(upper=0)).ewm(alpha=.5).mean())).values
+    rsi = lambda n: (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / n).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / n).mean())).values
+    rsi2, rsi14 = rsi(2), rsi(14)
     so, so21 = sortino(r, 63), sortino(r, 21)
     dd = c / d.Close.rolling(252, min_periods=1).max().values - 1
     up = c > d.Close.rolling(200).mean().values
@@ -44,7 +45,11 @@ for t in ST:
               "21d Sortino crosses above 63d, 63d < -2": edge(so21 > so) & (so < -2),
               "daily HA turns green, drawdown <= -10%": edge(hc > ho) & (dd <= -.1),
               "RSI(2) < 10": edge(rsi2 < 10),
-              "RSI(2) < 10, above 200d MA": edge((rsi2 < 10) & up)}
+              "RSI(2) < 10, above 200d MA": edge((rsi2 < 10) & up),
+              # fewer signals: slower RSI, or a more extreme RSI(2)
+              "RSI(2) < 2, above 200d MA": edge((rsi2 < 2) & up),
+              "RSI(14) < 30": edge(rsi14 < 30),
+              "RSI(14) < 30, above 200d MA": edge((rsi14 < 30) & up)}
 
 
 def portfolio(entries, H):
@@ -61,11 +66,12 @@ def portfolio(entries, H):
 
 
 for H in HOLDS:
-    print(f"\nhold {H}d{'':<37}{'n':>7}{'mean%':>7}{'med%':>6}{'win%':>6}{'p10%':>7}{'Sharpe':>8}{'ann%':>6}{'maxDD%':>8}{'inv%':>6}")
+    print(f"\nhold {H}d{'':<37}{'n':>7}{'mean%':>7}{'med%':>6}{'win%':>6}{'p10%':>7}{'Sharpe':>8}{'ann%':>6}{'maxDD%':>8}{'inv%':>6}{'/stk/yr':>8}{'mean%10+':>9}")
     for lab in ons[ST[0]]:
         ent = [(t, i) for t in ST for i in np.flatnonzero(ons[t][lab])
                if 200 <= i < len(closes[t][0]) - H - 1 and closes[t][0][i] >= pd.Timestamp("1999-01-01")]
         x = np.array([closes[t][2][i + H] / closes[t][1][i + 1] - 1 for t, i in ent]) * 100
         sh, ann, mdd, inv = portfolio(ent, H)
+        late = x[[closes[t][0][i].year >= 2010 for t, i in ent]]
         print(f"{lab:<44}{len(x):>7}{x.mean():>7.2f}{np.median(x):>6.2f}{(x > 0).mean() * 100:>6.0f}{np.quantile(x, .1):>7.1f}"
-              f"{sh:>8.2f}{ann:>6.1f}{mdd:>8.1f}{inv:>6.0f}")
+              f"{sh:>8.2f}{ann:>6.1f}{mdd:>8.1f}{inv:>6.0f}{len(x) / len(ST) / 26:>8.1f}{late.mean():>9.2f}")
