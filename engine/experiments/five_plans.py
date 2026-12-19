@@ -96,6 +96,7 @@ def run(tk, p, fill, gate=None):
         cap = p['cap'](L, x0, cost)
         best = cost - max(sum(l['q'] * intr(l['right'], l['strike'], x) for l in L) for x in np.linspace(0, 3 * x0, 3001))
         exp = min(l['expiration'] for l in L)
+        path = {}                               # daily mark P&L in % of entry spot (realized on the exit day)
         for j in range(i + 2, len(sess)):
             d, x = sess[j], S[sess[j]]
             m = [quote(t, bt, d, l) if d < l['expiration'] else None for l in L]
@@ -103,11 +104,13 @@ def run(tk, p, fill, gate=None):
             vb = [(o.bid if l['q'] > 0 else o.ask) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
             dl = [o.delta if o is not None else float(intr(l['right'], l['strike'], x) > 0) for o, l in zip(m, L)]
             pm, pb = sum(l['q'] * a for l, a in zip(L, v)) - cost, sum(l['q'] * a for l, a in zip(L, vb)) - cost
+            path[d] = pm / x0 * 100
             why = 'expiry' if d >= exp else p['exit'](dict(pnl=pm, x=x, L=L, v=v, dl=dl, held=j - i - 1, dte=(exp - d).days,
                                                            cost=cost, cap=cap, best=-best))
             if why:
                 pnl = pm if why == 'tp' and fill == 'mid' else pb
-                rows.append(dict(date=sess[i], why=why, days=j - i - 1, pnl=pnl / x0 * 100, pcap=pnl / cap * 100,
+                path[d] = pnl / x0 * 100
+                rows.append(dict(date=sess[i], path=path, why=why, days=j - i - 1, pnl=pnl / x0 * 100, pcap=pnl / cap * 100,
                                  shares=(x / x0 - 1) * 100, hiv=vrank.asof(sess[i]) >= .5))
                 break
         else:

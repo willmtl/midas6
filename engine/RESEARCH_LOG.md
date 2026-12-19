@@ -10681,3 +10681,7 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
 - The strongest negatives are robust: the double fly and the put Christmas tree lose under every gate (t -2.2 to -5).
 - The best positive is the reverse jade lizard above SMA50: SPY +0.49% of spot (t 4.34 mid, 3.55 ba, 66 trades), QQQ +0.31 (t 2.47, 95 trades), both halves positive. A plain -2% short put with the same exits and gate: SPY +0.29 (t 2.99, 9.3 days held), QQQ +0.35 (t 3.10, 8.6 days). Per day held, the call spread helps on SPY (0.040 vs 0.031) and hurts on QQQ (0.026 vs 0.041). So the edge is the short put, which the wheel already sells; the call spread is noise.
 - Seagull above SMA50 / RSI > 60 (t ~2.0-2.4) and synthetic + call above SMA50 (t 2.2-2.7) are long delta in an uptrend, under the bar.
+- SPY equity, 1x notional (one contract per spot x 100 of equity), daily marks, 2020-03 to 2026-12, CAGR / Sharpe / max DD, no T-bills (+T-bills on the collateral):
+  reverse jade > SMA50 mid 4.9 / 1.30 / -3.9 (8.0 / 2.09); ba 4.0 / 1.09 / -4.0 (7.1 / 1.89). Ungated mid 4.7 / 0.76 / -9.8.
+  -2% short put > SMA50 mid 5.7 / 1.02 / -6.6 (8.8 / 1.55); ungated mid 7.9 / 1.01 / -9.1 (11.1 / 1.38). SPY buy-hold 13.4 / 0.73 / -28.7.
+  Low CAGR at 1x: the trade is flat most days. The T-bill Sharpe counts the risk-free rate as return. The 2023+ CAGR of the reverse jade is 3.1 vs 5.6 for the put.
