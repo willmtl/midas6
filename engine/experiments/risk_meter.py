@@ -2,8 +2,10 @@
 triggers (GPR kept in FAM for event_onset only); the meter = families with an onset in the last 20 sessions. Chart: QQQ close, background by meter level,
 one lane per family showing its 20-session active window, odds per level on QQQ 1999+, computed by odds().
   deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.risk_meter
+  add --refresh to re-download the inputs (cached parquets are otherwise never updated).
 Writes engine/reports/risk_meter.html."""
 import html
+import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -12,6 +14,9 @@ from engine import data
 from engine.regimes import frame
 from engine.themes import first, prices, probs
 
+if "--refresh" in sys.argv:  # drop the meter's cached inputs so they are fetched again
+    for f in ("QQQ", "VIX", "DX_Y_NYB", "JPY=X", "tnx", "hyg_ief", "prices", "daily"):
+        (data.ROOT / "gpr" / f"{f}.parquet").unlink(missing_ok=True)
 df, ev, p = frame()
 yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
     t, start=start, auto_adjust=True, progress=False)[["Close"]].droplevel(1, axis=1))["Close"].dropna()  # same cache as themes
