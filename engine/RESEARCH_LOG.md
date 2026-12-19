@@ -10896,3 +10896,8 @@ new-high close: 40.8 / 1.14 / -50.5 | 1.55 / 0.92 (with idle cash at T-bill 42.7
 - dd10 + dd20 tranches: already in topn_dip_iter (30.2 / 1.06 / -53.6), not rerun.
 Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with reclaim (DD -22, Sharpe 1.27, gain mostly
 2018-21) and 30% vol target (DD -36, Sharpe 1.26, both halves up). 13 variants on 13 episodes: pick by DD, not by Sharpe.
+
+## 2026-12-19 Wheel alone since 2026-10-06
+- `wheel_since.py` (report `wheel_since.txt`): live wheel config started flat 2026-10-06 (EOD mid). To 2026-12-18: -3.69%
+  (max DD -9.06%) vs QQQ -10.35%. Put 744 sold 10-07, assigned 10-14 (QQQ 710 by 10-16); calls 719/692/657, called away
+  11-13 at 657; then puts 615/603/647/617. Weeks: -15.3k (10-16) and -13.1k (11-06) at ~500k; +8.4k 11-27.
