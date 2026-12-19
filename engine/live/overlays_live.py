@@ -1,0 +1,225 @@
+"""A+D+H overlays next to the live QQQ wheel (RESEARCH_LOG 2026-12-16 'Leads stacked', 2026-12-19 'Stack realism': all-in
+36.76 / 1.99 / -10.53 vs the wheel 31.22 / 1.83 / -9.56). Run right after wheel_live.py, in the same 15:30-16:00 window.
+
+A  held-share days (wheel holds >= 100 QQQ, no wheel call open): bull put spread, sell the ~7-DTE 0.10-delta put, buy the
+   0.02-delta put of the same expiry; shares covered = min(2 x equity, 15% of equity / width), so the max loss is <= 15%;
+   held to expiry, closed on its expiry day when the short is within 0.5% of the money (the backtest closed it at that close,
+   no assignment); a new one from the next session.
+D  every week: sell the ~7-DTE 0.15-delta put and call, buy the same strikes ~30 DTE (double calendar), net debit 1% of
+   equity; on the shorts' expiry day all four legs are closed and a new one opened.
+H  first session of the month: buy the ~30-DTE put nearest 3% below spot, 0.5 x equity / (100 x spot) contracts; sold on
+   the next month's first session or on its expiry day.
+Equity = USD cash + SGOV + QQQ shares at spot (the wheel's capital, the backtest's e). Needs a margin account (spreads,
+calendars); A and D open nothing while IBKR's excess liquidity is under 20% of net liquidation.
+
+Each action is one combo (BAG) order at the legs' mid, orderRef 'ovl-<sleeve>-<action>'; drafts parked at IBKR by default
+(deactivate, transmit by hand), --live transmits and works it as wheel_live (--reach), --dry prints only. One order per
+sleeve and action a day (state log + IBKR's executions). Legs are kept in overlays_state.json, which wheel_live reads to
+leave them alone; quantities always come from IBKR's positions, so a draft not transmitted is simply forgotten next day.
+shortcut: pick() is wheel_live's (+-0.1 delta tolerance), a crash-vol 0.02 put may come out nearer 0.10: A skips a spread
+narrower than 1% of spot.
+  docker compose run --rm overlays [--dry | --live]
+"""
+import argparse
+import datetime as dt
+import json
+import math
+import pathlib
+from zoneinfo import ZoneInfo
+
+from ib_async import IB, ComboLeg, Contract, LimitOrder, Option, Stock
+
+import wheel_live as W
+
+TK = W.TK
+PUT_R, CALL_R = (0.70, 1.0), (0.97, 1.20)                            # strike ranges for the overlay picks (x spot)
+
+
+def load():
+    return json.loads(W.OVL.read_text()) if W.OVL.exists() else {"legs": {}, "sent": []}
+
+
+def save(st):
+    tmp = W.OVL.with_suffix(".tmp"); tmp.write_text(json.dumps(st)); tmp.replace(W.OVL)
+
+
+def a_contracts(eq, spot, sk, lk):
+    """A spread count: shares covered min(2 x equity, 15% of equity / width), in 100s (backtest kA)."""
+    return int(min(2, 0.15 * spot / (sk - lk)) * eq / spot // 100)
+
+
+def opt(ib, right, k, exp):
+    c = ib.qualifyContracts(Option(TK, exp, k, right, "SMART", tradingClass=TK))
+    if not c or not c[0]:
+        return None
+    t = ib.reqMktData(c[0]); ib.sleep(3)
+    return t if t.bid > 0 and t.ask > 0 else None
+
+
+def near(ib, stk, right, k, dte, today):
+    """Quote for the strike nearest k in the expiry nearest dte days."""
+    ch = next(c for c in ib.reqSecDefOptParams(TK, "", "STK", stk.conId) if c.exchange == "SMART" and c.tradingClass == TK)
+    exp = min(ch.expirations, key=lambda e: abs((dt.datetime.strptime(e, "%Y%m%d").date() - today).days - dte))
+    return opt(ib, right, min(ch.strikes, key=lambda s: abs(s - k)), exp)
+
+
+def send(ib, args, st, sleeve, tag, legs, n, why, today):
+    """One combo of legs [(ticker, +1 buy / -1 sell)] x n at mid, worked as wheel_live.draft. Returns contracts filled."""
+    ref, ny = f"ovl-{sleeve}-{tag}", ZoneInfo("America/New_York")
+    done = [d for d, r in st["sent"] if r == ref and d == today.isoformat()]
+    done += [f for f in ib.reqExecutions() if getattr(f.execution, "orderRef", "") == ref and f.execution.time.astimezone(ny).date() == today]
+    if done:
+        print(f"LOOP GUARD: {ref} already sent today."); return 0
+    mid = round(sum(s * (t.bid + t.ask) / 2 for t, s in legs), 2)
+    far = sum(s * (t.ask if s > 0 else t.bid) for t, s in legs)
+    desc = ", ".join(f"{'+' if s > 0 else '-'}{t.contract.lastTradeDateOrContractMonth} {t.contract.strike}{t.contract.right}" for t, s in legs)
+    print(f"{'ORDER' if args.live else 'DRAFT'} {ref} {n} x [{desc}] @ {mid:+.2f} ({'debit' if mid > 0 else 'credit'}): {why}")
+    if args.dry:
+        return n
+    bag = Contract(symbol=TK, secType="BAG", currency="USD", exchange="SMART", comboLegs=[
+        ComboLeg(conId=t.contract.conId, ratio=1, action="BUY" if s > 0 else "SELL", exchange="SMART") for t, s in legs])
+    o = LimitOrder("BUY", n, mid, tif="DAY", deactivate=not args.live, orderRef=ref)
+    st["sent"] = st["sent"][-100:] + [[today.isoformat(), ref]]
+    save(st)                                                         # logged before it is sent: a crash cannot repeat it
+    tr = ib.placeOrder(bag, o)
+    if not args.live:
+        return n
+    for step in (1, 2, 3, 4):
+        ib.sleep(30)
+        if tr.orderStatus.status == "Filled" or step == 4:
+            break
+        o.lmtPrice = round(mid + (far - mid) * args.reach * step / 3, 2)
+        ib.placeOrder(bag, o)
+    if tr.orderStatus.status != "Filled":
+        ib.cancelOrder(o); ib.sleep(2)
+    f = int(tr.orderStatus.filled)
+    print(f"{'FILLED' if f == n else 'PARTIAL' if f else 'UNFILLED'} {f}/{n} @ {tr.orderStatus.avgFillPrice}")
+    return f
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--port", type=int, default=4002)
+    ap.add_argument("--client", type=int, default=18); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--live", action="store_true", help="transmit orders instead of drafting them")
+    ap.add_argument("--reach", type=float, default=0, help="share of the half-spread an order may give up (0 = mid only)")
+    args = ap.parse_args()
+    now = dt.datetime.now(ZoneInfo("America/New_York"))
+    if pathlib.Path("STOP").exists():
+        raise SystemExit("STOP file present: nothing done.")
+    if args.live and not (now.weekday() < 5 and dt.time(15, 30) <= now.time() < dt.time(16)):
+        raise SystemExit(f"--live runs only 15:30-16:00 New York on weekdays (now {now:%a %H:%M}).")
+    ib = IB(); ib.connect(args.host, args.port, clientId=args.client)
+    ib.reqMarketDataType(1)
+    run(ib, args, now.date())
+    ib.sleep(2); ib.disconnect()
+
+
+def run(ib, args, today):
+    st = load()
+    open_ = [o for o in ib.reqAllOpenOrders() if o.contract.symbol == TK]
+    if open_:
+        print("Open QQQ orders at IBKR (wheel or overlays; transmit or cancel them first):")
+        for o in open_:
+            print(" ", o.contract.localSymbol, o.order.action, o.order.totalQuantity, o.order.lmtPrice, o.order.orderRef)
+        return
+    stk = ib.qualifyContracts(Stock(TK, "SMART", "USD"))[0]
+    q = W.bars(ib, stk, "TRADES", "1 M")
+    last = q.index[q.index.date < today][-1]
+    first = last.month != today.month                                # first session of the month
+    t = ib.reqMktData(stk); ib.sleep(2)
+    spot = t.marketPrice() if not math.isnan(t.marketPrice()) else q.close.iloc[-1]
+    if abs(spot / q.close[last] - 1) > 0.10:
+        print(f"Spot {spot:.2f} is >10% from the last close {q.close[last]:.2f}: bad quote? Nothing done."); return
+
+    pos = {p.contract.conId: p for p in ib.positions() if p.contract.symbol == TK}
+    sh = sum(p.position for p in pos.values() if p.contract.secType == "STK")
+    cash = sum(float(v.value) for v in ib.accountValues() if v.tag == "CashBalance" and v.currency == "USD")
+    cash += sum(p.marketValue for p in ib.portfolio() if p.contract.symbol == "SGOV")
+    eq = cash + sh * spot
+    av = {v.tag: float(v.value) for v in ib.accountValues() if v.tag in ("ExcessLiquidity", "NetLiquidation")}  # base currency
+    thin = av.get("ExcessLiquidity", 0) < 0.20 * av.get("NetLiquidation", 1e18)
+    ov = {i for s in st["legs"].values() for i, *_ in s["legs"]}
+    wheel_call = any(p.position < 0 and p.contract.secType == "OPT" and p.contract.right == "C" and c not in ov for c, p in pos.items())
+    print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, equity ${eq:,.0f}, wheel call open {wheel_call}, first of month {first}, "
+          f"margin thin {thin} {av}")
+
+    held = {}                                                        # sleeve -> contracts held now (from IBKR)
+    for s, rec in list(st["legs"].items()):
+        qty = [pos[i].position if i in pos else 0 for i, *_ in rec["legs"]]
+        if not any(qty):
+            if rec["day"] < today.isoformat():                      # expired, closed by hand, or a draft never transmitted
+                del st["legs"][s]
+            continue
+        if len({abs(x) for x in qty}) > 1 or any(x * sg < 0 for x, (*_, sg) in zip(qty, rec["legs"])):
+            print(f"{s}: legs {qty} do not match {rec['legs']}: fix by hand, {s} left alone."); held[s] = -1; continue
+        held[s] = abs(qty[0])
+    if not args.dry:
+        save(st)
+
+    def legs_now(s):
+        return [(opt(ib, r, k, x), -sg) for _, r, k, x, sg in st["legs"][s]["legs"]]
+
+    def close(s, why):
+        lg = legs_now(s)
+        if any(t is None for t, _ in lg):                            # worthless shorts have no bid: close what is quoted
+            lg = [(t, sg) for t, sg in lg if t is not None]
+        return not lg or send(ib, args, st, s, "close", lg, held[s], why, today) == held[s]
+
+    def opened(s, lg, n, why):
+        if any(t.contract.conId in pos and t.contract.conId not in ov for t, _ in lg):
+            print(f"{s}: a leg is the wheel's own contract (positions would net): skipped."); return
+        f = send(ib, args, st, s, "open", lg, n, why, today)
+        if f and not args.dry:
+            st["legs"][s] = {"day": today.isoformat(), "legs": [[t.contract.conId, t.contract.right, t.contract.strike,
+                                                                 t.contract.lastTradeDateOrContractMonth, sg] for t, sg in lg]}
+            save(st)
+
+    exp_today = lambda s: st["legs"][s]["legs"][0][3] == today.strftime("%Y%m%d")
+
+    # H: monthly crash put
+    if held.get("H", 0) > 0 and (first or exp_today("H")):
+        if close("H", "first session of the month" if first else "expires today") or not args.live:
+            st["legs"].pop("H", None)
+    if first and "H" not in st["legs"]:
+        t = near(ib, stk, "P", 0.97 * spot, 30, today)
+        if t:
+            opened("H", [(t, 1)], max(1, round(0.5 * eq / (100 * spot))), "monthly 3% OTM put, 0.5x equity")
+
+    # D: weekly double calendar
+    if held.get("D", 0) > 0 and exp_today("D"):
+        if close("D", "shorts expire today") or not args.live:
+            st["legs"].pop("D", None); held.pop("D")
+    if "D" not in st["legs"] and not thin:
+        p, c = W.pick(ib, stk, "P", 0.15, spot, today, PUT_R), W.pick(ib, stk, "C", 0.15, spot, today, CALL_R)
+        if p and c and p.contract.lastTradeDateOrContractMonth == c.contract.lastTradeDateOrContractMonth:
+            lp, lc = near(ib, stk, "P", p.contract.strike, 30, today), near(ib, stk, "C", c.contract.strike, 30, today)
+            if lp and lc and lp.contract.strike == p.contract.strike and lc.contract.strike == c.contract.strike:
+                lg = [(p, -1), (c, -1), (lp, 1), (lc, 1)]
+                debit = 100 * sum(s * (t.bid + t.ask) / 2 for t, s in lg)
+                n = int(0.01 * eq // debit) if debit > 0 else 0
+                if n:
+                    opened("D", lg, n, f"double calendar, debit ${debit:,.0f} each, 1% of equity")
+                else:
+                    print(f"D: debit ${debit:,.0f} per calendar, none fits 1% of equity.")
+            else:
+                print("D: no ~30-DTE long at the short strikes.")
+        else:
+            print("D: no 0.15-delta put and call in one ~7-DTE expiry.")
+
+    # A: bull put spread on held-share days
+    if held.get("A", 0) > 0 and exp_today("A") and spot < st["legs"]["A"]["legs"][0][2] * 1.005:
+        close("A", "short put near the money at expiry: no assignment")
+    if "A" not in st["legs"] and sh >= 100 and not wheel_call and not thin:
+        s, lng = W.pick(ib, stk, "P", 0.10, spot, today, PUT_R), W.pick(ib, stk, "P", 0.02, spot, today, PUT_R)
+        if s and lng and s.contract.lastTradeDateOrContractMonth == lng.contract.lastTradeDateOrContractMonth \
+                and s.contract.strike - lng.contract.strike >= 0.01 * spot:
+            n = a_contracts(eq, spot, s.contract.strike, lng.contract.strike)
+            if n:
+                opened("A", [(s, -1), (lng, 1)], n, f"held shares, no call: max loss ${n * 100 * (s.contract.strike - lng.contract.strike):,.0f}")
+        else:
+            print("A: no 0.10/0.02-delta put pair (same expiry, width >= 1% of spot).")
+
+
+if __name__ == "__main__":
+    main()

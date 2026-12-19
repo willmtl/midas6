@@ -10374,3 +10374,9 @@ compounding (each leg sized on stack equity), assignment of ITM A short put / L 
 - **Steve's DC Time Machine (youtube JtGW1wNFNIY):** SPX double calendar at 30-40 delta, back expiry 1 day later. Transform into a 5-wide iron condor once the credit is at least the debit plus the wing width (risk-free). Otherwise close or hold overnight at the end of the day.
   - Needs next-day SPXW chains, so it's queued after the 1-minute download.
 - **SPXW break-even IC at 1-minute marks:** queued (download 1,264 of ~1,350 days).
+
+## 2026-12-19 A+D+H overlays automated (engine/live/overlays_live.py)
+Runs after wheel_live.py in the 15:30-16:00 window (`docker compose run --rm overlays [--dry|--live]`). A bull put spread
+0.10/0.02 on held-no-call days (min(2x, 15%/width) shares), D weekly 0.15 double calendar 7d/30d at 1% debit, H monthly
+30-DTE 3% OTM put 0.5x. One BAG combo per action at mid, orderRef ovl-*, legs in overlays_state.json; wheel_live ignores
+those legs/orders. No A/D when excess liquidity < 20% NetLiq. Unit-tested offline only; paper trade before live.

@@ -6,7 +6,7 @@ import pandas as pd
 from engine import indicators as ind
 from engine.config import Stock
 
-sys.modules.setdefault("ib_async", types.SimpleNamespace(IB=0, LimitOrder=0, Option=0, Stock=0, util=0))   # not needed offline
+sys.modules.setdefault("ib_async", types.SimpleNamespace(IB=0, ComboLeg=0, Contract=0, LimitOrder=0, Option=0, Stock=0, util=0))   # not needed offline
 from engine.live.wheel_live import call_signal
 
 
