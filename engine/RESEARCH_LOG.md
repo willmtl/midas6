@@ -10396,3 +10396,9 @@ next open after close > top, stop 0.5% under bottom, trailed to each newer box. 
 - Three horizons: entry forward 3d/10d/40d returns ≈ all days on indices (NDX his 10d -0.07% vs +0.64%); GLD and BTC
   "his" 40d +5.5%/+14.5% vs +1.7%/+7.8% on 24/20 trades, small n.
 - Stock basket (96 Nasdaq names) not run: current constituents = survivorship. Verdict: no edge, trend-follow DD cut only.
+
+## 2026-12-19 Risk meter on QQQ (engine/experiments/risk_meter.py, reports/risk_meter.html)
+User: use the event_onset cascade as a risk meter, not a trade rule. Families + onsets moved from event_onset.py into
+risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by families active in the last 20 sessions
+(0/1/2/3+), onset dots, one lane per family, odds per level from part C. At 2026-12-18: 2 active (credit 11-27, VIX 12-11),
+40d P dip 5% 33.8% vs 24.5% base, P up 60.1% vs 67.2%. Context only; trade rules on it refuted (parts C-H).
