@@ -10085,3 +10085,13 @@ shape (n 6) leans to failure, and today is borderline on it.
 Era split (relief rallies held at 40 sessions): 1985-2008 50% (n 36), 2009-2019 69% (n 16), 2020+ 62% (n 13). 2020+: the six
 2022 Fed-hiking rallies held 2/6 with 5/6 retests; the other seven (COVID, 2021, 2023, 2025 tariffs, Apr 2026) held 6/7 with 1/7
 retest. Fed-driven vs shock-driven, n tiny.
+
+## 2026-12-19 No upper wick candles: does the move continue? (engine/experiments/no_top_wick.py)
+Polygon 15-min bars 2017-2026, top-200 dollar-volume stocks + SPY/QQQ/IWM. Green bar, range >= ticker-year median, bucket by
+upper wick = (high-close)/range; return minus the mean of all bars at the same slot, day-clustered t.
+- Stocks, close at the high (0 exact, n 231k): next bar -1.5 bp t -10.1, to the day close -4.2 bp t -4.1; 0-10% wick -4.5 bp t -4.0.
+  Long wick (50%+) +0.3 bp. Same sign in all 3 eras. Red bar closing at its low (mirror): continues down -5.8..-7.8 bp (it bounces).
+- SPY/QQQ/IWM: 0-10% wick to close -6.2 bp t -4.6; exact 0 (n 1.1k) -0.7 t -0.3. Red at low -12 bp t -8.4 (bounces).
+- "Next bar makes a higher high" 85-96% for 0-wick vs 29% for long wick: mechanical (close = high, any uptick breaks it), not a gain.
+- Daily candles closing near the high: stocks lag 3d -38 bp t -3.4, 40d -163 bp; ETFs |t| < 1.
+Verdict: no continuation; a slight fade at every horizon, a few bp, below the spread. Refuted.
