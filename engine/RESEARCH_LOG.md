@@ -10774,3 +10774,16 @@ Same stack, 2/8% OTM x1. Gap stress now ends each spread at min(next buy, expiry
 | 60 DTE monthly | 42.92 / 2.06 / -12.17 | +5.90 / +0.86 / +11.18 | 53.76 / 2.02 / -15.21 | -22.7 / -32.7 | 82 |
 Re-strike at +3%: best Sharpe and OOS (1.25x OOS DD -11.35 vs -14.03), -3 pts on the -20% gap, for -1 CAGR; +5/+7% not monotone
 (noise). Longer expiry refuted. Not adopted live.
+
+## 2026-12-19 Take profit, calendar internals, held-shares put spread size (stack_iter_go.py)
+New spread() in _stack_iter_helpers.py prices both legs of the 2/8% put spread together (mid, or bid/ask), closes both the same day.
+The old overlay_b pair booked the long and short legs on different days (2026-07-30: long 0, short +17,964; next day long -45,036),
+so its Sharpe 2.12 was mark noise. Base re-run (wheel + held-shares put spread + calendar 3x + 2/8% spread re-strike +3%):
+mid 44.40/2.35/-10.97 (1.25x 55.91/2.30/-13.61, gap -20% -33.3); bid/ask 42.70/2.22/-10.99.
+- Take profit at 2x/3x/4x debit, wait for next buy: 42.45/2.10, 45.20/2.25, 45.48/2.38/-10.97 (1.25x 57.36/2.33/-13.61, gap -33.6).
+  Roll down at 2x/3x: 40.80/2.16, 43.71/2.28. Only 4x wait helps, and by +1 CAGR; 2x hurts.
+- Calendar short 0.20/0.25 delta: 43.76/2.31, 43.25/2.33. Long leg 21 DTE: 45.86/2.35/-11.13 (1.25x 57.84/2.29/-13.79, OOS 52.97/2.09);
+  45 DTE: 41.85/2.27/-10.27. 0.10 delta dropped: tiny debit blows up the 1%-debit sizing.
+- Held-shares put spread x0.5: 40.02/2.32/-9.40, gap -28.2; x1.5: 48.87/2.36/-12.53, gap -40.5 (1.25x 61.86/2.31/-15.50, -50.6).
+  Shortcut: x0.5/x1.5 scale its P&L; assignment and margin left at 1x.
+Nothing beats the base by Sharpe except take 4x (+0.03). Not live.
