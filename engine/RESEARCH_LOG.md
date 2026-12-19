@@ -10553,6 +10553,19 @@ QQQ regains its high ("end"). Excess = pick minus Mag 7 equal weight (ew), paire
 - Verdict: lead, not a strategy yet. Beaten-down/high-vol pick beats ew 10/13 and OOS, but it is a beta bet
   (more up, deeper hole), 13 episodes, no risk-adjusted test (Sharpe of a dip-only book not built).
 
+### 2026-12-19: fills at mid (user: IBKR gives mid on liquid names) - SPXW 0DTE flies/condors and ICT redone
+`MID=1` (every leg at mid, stops too) / `MID=entry` (opening orders at mid, stops at the next minute's bid/ask = market
+stop) in `dale_iron_fly.py` and `zerodte_breakeven_ic.py`; `COST=0.00002` in `ict_smc.py`. Reports `engine/reports/*_mid*.txt`.
+
+| test | bid/ask | all mid | mid entry + market stop |
+|---|---|---|---|
+| Break-even IC 1-min (Sharpe all / IS / OOS) | -0.53 | 2.38 / 3.05 / 1.79, DD -9.5 | 1.09 / 1.95 / 0.41, CAGR +19.8, DD -23.1, 2026 -17% |
+| Dale fly base | -1.80 | 1.66, CAGR +23, DD -16 | 0.00 |
+| Dale fly wings by cost + roll (best of 8 on bid/ask) | 0.33 | 2.30, CAGR +64, DD -30 | 1.35 / 1.03 / 1.58, CAGR +33, DD -40, 2022 -16% |
+| ICT/ORB best row | 0.22 | 0.64 (GLD ema9+b t 2.0); QQQ/SPY < 0.6 | - |
+
+Spread is the whole story for 0DTE shorts; with market stops the leftover is below the wheel (1.8) with 2-4x its DD, and
+the condor decays (OOS 0.41). Not adopted. ICT still nothing at zero cost.
 ## Top 20/50/100 dip pick + asymmetric beta (2026-12-19)
 `engine/experiments/topn_dip_pick.py`: point-in-time top-N by market cap at each entry (Polygon grouped daily top 300 by
 dollar volume, then ticker details market_cap as of that date; delisted names kept), QQQ dips 2018+. Dip-only book:
