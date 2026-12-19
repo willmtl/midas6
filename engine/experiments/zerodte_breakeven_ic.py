@@ -48,8 +48,8 @@ def run(g, C, t0, fill):
         return None
     q = {(r, k): g[g.strike == k].set_index('t')[[r + 'b', r + 'a']].set_axis(['b', 'a'], axis=1).loc[t0:]
          for r, (s, l) in sides.items() for k in (s, l)}
-    sfill = {r: x0.loc[s, r + 'b'] for r, (s, l) in sides.items()}
-    lfill = {r: x0.loc[l, r + 'a'] for r, (s, l) in sides.items()}
+    sfill = {r: x0.loc[s, r + ('m' if 'Cm' in x0 else 'b')] for r, (s, l) in sides.items()}
+    lfill = {r: x0.loc[l, r + ('m' if 'Cm' in x0 else 'a')] for r, (s, l) in sides.items()}
     credit = sum(sfill[r] - lfill[r] for r in 'PC')
     if credit <= 0:
         return None
@@ -84,6 +84,11 @@ for d in days:
         continue
     if g is None or b5 is None or not len(b5) or not (g.t == '15:55').any():
         continue
+    if os.environ.get('MID'):  # IBKR-style mid fills on every leg; MID=entry: opening orders only
+        for r in 'CP':
+            g[r + 'm'] = (g[r + 'b'] + g[r + 'a']) / 2
+            if os.environ['MID'] != 'entry':
+                g[r + 'b'] = g[r + 'a'] = g[r + 'm']
     C = g[g.t == '15:55'].S.iloc[0] * spy[d] / b5.open.iloc[-1]
     for t0 in TIMES:
         if not (g.t == t0).any():
@@ -93,7 +98,7 @@ for d in days:
             if o:
                 rows.append(dict(d=d, t=t0, fill=fill, **o))
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '.parquet')
+df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"{TK} 0DTE break-even IC, {IV} marks, delta {DELTA}, wing {WING:.0f}, {df.d.nunique()} days, times {TIMES}")
