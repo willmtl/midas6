@@ -10433,3 +10433,14 @@ risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by fam
   OOS-fitted weights flip: credit +1.01, yield +0.40, VIX +0.43, yen -0.37. Weights are regime-specific (2000s yen/dollar,
   2013+ credit/rates), fitted weights do worse than equal weights OOS. Keep equal count; refuted as a fitted crash model.
   Chart: hover any session for level, active families + since when, drawdown vs 1y high, hindsight worst next 40d.
+
+### Video queue, rest (2026-12-19)
+
+- nOmONoe2-7Q (Theta Profits, Steve Ganz, "Claude analyzes 5,000 options trades"): his Flyagonal (call BWB + put
+  diagonal). Already refuted 2026-12-18 (`flyagonal`, Sharpe -1.2..-4.0 on SPY/QQQ/IWM). No new test.
+- 3a7o1we8ARw (Jeremy Hritz): story of a $100k NVDA earnings call trade on AI conviction; no rule to test. Closest
+  tests: earnings calls/straddles and mega-cap earnings refuted (single-stock options, underdog/superstar).
+- zp-KT-TdLg8 (JeronTrades, auction market theory + options positioning): no captions on YouTube. Its parts are
+  already refuted: Market Profile / value area (volume techniques 2026-12-15), GEX / dealer positioning (six option ideas).
+- 5AsSSkFfiXk (TJ the Wheel Deal on portfolio delta): leverage = beta-weighted net delta / net liq (~5x example);
+  sizing talk, no strategy. Wheel leverage already tested (wheel-margin-no-tbill).
