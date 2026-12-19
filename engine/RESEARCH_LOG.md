@@ -10882,3 +10882,17 @@ A. Weak gap-up close + VIX up, hold 5 (2010+ | 2020+, idle cash at T-bill):
 B. 10% QQQ dip, hold to the QQQ high (honest comparison for beta3, 2018+): QQQ+T-bill 17.5% / 0.91 / -29.6;
   QLD 29.9% / 0.86 / -55.8; TQQQ 38.2% / 0.85 / -74.8. beta3 top 50 38.5% / 1.10 / -50.5 beats both at lower DD:
   the pick adds Sharpe beyond plain leverage (13 episodes only).
+
+### beta3 dip book: exits, pick variants, vol target (2026-12-19, `beta3_explore.py`)
+beta3 top 50, 13 QQQ 10% dips 2018+, 13 variants vs base (cells: CAGR / Sharpe / DD | Sharpe 2018-21 / 2022+). Base as
+topn_dip_pick exits at the close of the last day under water (known only the next day); "tradable base" sells at the
+new-high close: 40.8 / 1.14 / -50.5 | 1.55 / 0.92 (with idle cash at T-bill 42.7 / 1.18).
+- Exits: fixed 60 32.7 / 1.03 / -37.9, 120 43.9 / 1.14 / -41.9 (2022+ 0.73), 250 0.78; trailing 15% / 25% off the
+  basket high since entry 0.67 / 0.83 (whipsawed out early); QQQ close < 200d SMA -> out, wait for the next dip 17.9 /
+  1.02 / -17.8 (2022+ 0.44); same stop, rebuy the same names when QQQ closes back above the SMA 29.4 / **1.27** / -22.4
+  | 1.87 / 0.85.
+- Picks: k 5 0.97, k 10 1.02; beta 126d 1.13, 504d 0.99; inverse-vol weights 1.13. Base rule is already the best.
+- Vol target 30% (20d RV of the basket, cap 1x, rest T-bill): 32.7 / **1.26** / -35.7 | 1.65 / 1.05; better in both halves.
+- dd10 + dd20 tranches: already in topn_dip_iter (30.2 / 1.06 / -53.6), not rerun.
+Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with reclaim (DD -22, Sharpe 1.27, gain mostly
+2018-21) and 30% vol target (DD -36, Sharpe 1.26, both halves up). 13 variants on 13 episodes: pick by DD, not by Sharpe.

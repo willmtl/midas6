@@ -50,7 +50,10 @@ class Command(BaseCommand):
                 group = groups[int(r["custom_id"])]
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
                 # matched by text: numbered lists got labels shifted onto neighbouring queries
-                branded = {b["query"].strip().lower(): b for b in out["branded"]}
+                try:
+                    branded = {b["query"].strip().lower(): b for b in out["branded"]}
+                except (TypeError, KeyError, AttributeError):
+                    continue  # malformed tool output: stays unlabeled, retried next run
                 QueryBrand.objects.bulk_create(
                     [QueryBrand(query=q, brand=branded.get(q.lower(), {}).get("brand", "")[:200],
                                 product=branded.get(q.lower(), {}).get("product", "")[:200]) for q in group],
