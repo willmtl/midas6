@@ -84,3 +84,17 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
         days = sum(L for L, _ in sel) / len(sel)
         print(f"{'all' if b is None else 'Q'+str(b+1):<14}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>7.2f}"
               f"{days:>6.1f}{r.mean()/days*1e4:>8.1f}{f5.mean()*100:>8.2f}")
+
+# enter at the second green: next open after it (or its close), sell next open after the first red
+for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+    g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
+    q = pd.qcut([b for *_, b in g], 5, labels=False)
+    print(f"\n{T} {name}: buy at 2nd green, sell next open after first red, buy-hold {base*1e4:.1f} bp/day")
+    print(f"{'1st body q':<12}{'n':>5}{'win%':>7}{'avg% open':>11}{'avg% close':>12}{'days':>6}{'bp/day':>8}")
+    for b in list(range(5)) + [None]:
+        sel = [(L, st) for (L, st, _), qq in zip(g, q) if (b is None or qq == b) and L >= 2 and st + L + 1 < len(d)]
+        r = pd.Series([op[st + L + 1] / op[st + 2] - 1 for L, st in sel])
+        rc = pd.Series([op[st + L + 1] / cl[st + 1] - 1 for L, st in sel])
+        days = sum(L - 1 for L, _ in sel) / len(sel)
+        print(f"{'all' if b is None else 'Q'+str(b+1):<12}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>11.2f}"
+              f"{rc.mean()*100:>12.2f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
