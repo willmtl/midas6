@@ -297,3 +297,25 @@ earnings gap <= -10% in the last year). SPY/QQQ tested the same way.
   42d mean 14.3% vs 11.7% for all; helps in both halves.
 - Caveats: the 68 are today's survivors (flatters crash buys most: dead crashes are missing), no costs, signals cluster
   in 2000-02/2008-09/2020/2022.
+
+### Drop bands playbook (bounce_system.py, rewritten)
+Per drop band (stock off its 252d high), the drop situation + buy-back signal with the best hit rate of the band's
+target before a -20% low, 42d window. Both halves must clear 35%. "fast" = <= 196d from the high; "no earnings gap" =
+no earnings gap <= -10% in the last year.
+
+| band | drop situation | buy-back signal | n/yr | best high med | +10 / +20 / +30 / +40% |
+|---|---|---|---|---|---|
+| -20..-25% | VIX > 25-30 or breadth <= 25% | RSI(14) back above 30 / close back above 20d | 5-8 | 12% | 62 / 25-30 / 7 / 1 |
+| -25..-30% | breadth <= 25%, fast, no earnings gap | close back above 20d | 2.8 | 15% | 68 / 35 / 14 / 11 |
+| -30..-40% | breadth <= 40%, fast, no earnings gap | RSI(14) back above 30 | 5.8 | 17% | 71 / 41 / 19 / 7 (weakest band) |
+| -40..-50% | breadth <= 25%, fast, no earnings gap | RSI(14) first < 30 | 2.1 | 27% | 82 / 67 / 40 / 22 |
+| <= -50% | breadth <= 40%, fast, no earnings gap | RSI(14) first < 30 | 1.6 | 33% | 82 / 73 / 50 / 39 |
+| SPY/QQQ -20..-30% | breadth <= 25% or VIX > 30 | RSI(14) first < 30 | 0.5 | 13% | +5%: 100, +10%: 79 |
+
+Rule: the drop must be market-wide (breadth/VIX) and fast; a stock-specific crash (earnings gap) bounces less.
+Baseline (RSI(14) first < 30, any market) per band: +10% 52/57/62/72/76%.
+
+All bands as one system, walk-forward (picked on 1999-2012, traded 2013-2026; SPY 14.3%, DD -34%):
+top 2 entries per band, 5 slots of 20%, +20% target / -20% stop: 6.6 trades/yr, win 75%, 48% reach +10%, invested 25%;
+CAGR 10.2% idle cash (DD -28%), 20.1% idle in SPY (DD -32%), losing years 1 of 14. Hold 63d / RSI(14) > 70 exits: 18.5-19.6%.
+Full sample 1999-2026 (SPY 8.4%, DD -55%): 12-19% idle in SPY, DD -42..-55%.

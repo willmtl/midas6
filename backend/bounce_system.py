@@ -1,8 +1,11 @@
-"""Bounce system search: drawdown x trigger x market regime x stock filter, on single stocks and on SPY / QQQ.
-Goal: capture the bounce, not an arbitrary X-day return. Step 1 ranks every entry by best high (hindsight) and targets
-hit before a -20% low, plus 42d return; kept only if both 1999-2012 and 2013-2026 are positive and n >= 60 (stocks).
-Step 2 runs real exits (targets, RSI(14) > 70, stops, holds; max 63d) on the best entries, per trade and as a portfolio
-(stocks: 10 slots of 10%; index: all in), vs SPY. Same 68 survivors (flatters crash buys), no costs.
+"""Swing after a drop: which drop situation, and which buy-back signal, gives +10% to +40%?
+Drop situation = how far the stock is off its 252d high (band), how fast it fell, earnings-gap crash or not, and the
+market regime (QQQ drawdown / 200d, VIX, breadth = % of the 68 above their 50d). Buy-back signal = RSI(14) first < 30,
+RSI(14) back above 30, or close back above the 20d MA. Buy the next open.
+Step 1, per drop band: median best high in 42d (hindsight) and % hitting +10/+20/+30/+40% before a -20% low; kept only if
+both 1999-2012 and 2013-2026 clear 35% on the band's key target. Step 2: real exits on the best entries, hold and take
+profit side by side (max 63d). Step 3: all bands together as one system, full sample and walk-forward (picked on
+1999-2012, traded 2013-2026). Same 68 survivors (flatters crash buys), no costs.
 Run: deck-stack exec backend -- python bounce_system.py
 """
 import numpy as np
@@ -14,16 +17,18 @@ from exits import exits
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
       "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
-M, SLOTS = 63, 10
+M, TS, TI = 63, (.1, .2, .3, .4), (.05, .1, .15, .2)
+BS, BI = (-.2, -.25, -.3, -.4, -.5, -1), (-.1, -.15, -.2, -.3, -1)  # drop bands: (-.25, -.2] ... (-1, -.5]
 px = yf.download(ST + ["QQQ", "SPY", "^VIX"], start="1996-01-01", auto_adjust=True, progress=False, group_by="ticker")
 cal = px["SPY"].Close.dropna().index
 CL = pd.DataFrame({t: px[t].Close.reindex(cal) for t in ST})
 q = px["QQQ"].Close.reindex(cal)
-qdd = (q / q.rolling(252, min_periods=1).max() - 1).values
+qdd, q200 = (q / q.rolling(252, min_periods=1).max() - 1).values, (q > q.rolling(200).mean()).values
 vix = px["^VIX"].Close.reindex(cal).values
-breadth = (CL > CL.rolling(50).mean()).sum(1).values / CL.notna().sum(1).clip(lower=1).values * 100
-REG = {"any market": np.ones(len(cal), bool), "QQQ <= -15%": qdd <= -.15, "QQQ > -15%": qdd > -.15, "VIX > 30": vix > 30,
-       "breadth <= 25%": breadth <= 25}
+breadth = (CL > CL.rolling(50).mean()).sum(axis=1).values / CL.notna().sum(axis=1).clip(lower=1).values * 100
+REG = {"any market": np.ones(len(cal), bool), "QQQ <= -10%": qdd <= -.1, "QQQ <= -15%": qdd <= -.15, "QQQ > -10%": qdd > -.1,
+       "QQQ above 200d": q200, "QQQ below 200d": ~q200, "VIX > 25": vix > 25, "VIX > 30": vix > 30,
+       "breadth <= 25%": breadth <= 25, "breadth <= 40%": breadth <= 40}
 
 
 def rsi14(C):
@@ -61,112 +66,135 @@ for t in ST + ["SPY", "QQQ"]:
     egap = pd.Series(earn & (o / np.r_[np.nan, c[:-1]] - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0
     D[t] = dict(o=o, h=h, l=l, c=c, rs=rs, dd=dd, tr=tr, fast=np.arange(len(c)) - hiday <= 196, egap=egap)
 
+
+def band(dd, bands):
+    """upper edge of the band dd falls in, or nan if above the first edge"""
+    k = np.searchsorted(-np.array(bands), -dd, side="right") - 1
+    return np.where((k >= 0) & (k < len(bands) - 1), np.array(bands)[np.clip(k, 0, len(bands) - 1)], np.nan)
+
+
+def entries(t, x, k, idx):
+    """every entry label that fires on day k"""
+    lv = band(x["dd"][k], BI if idx else BS)
+    if np.isnan(lv):
+        return []
+    return [f"{lv:.0%} {tg} | {rg} | {f}" for tg, s in x["tr"].items() if s[k] for rg, rm in REG.items() if rm[k]
+            for f in FILT if f == "any" or not (idx or not x["fast"][k] or x["egap"][k])]
+
+
 rows = []
 for t, x in D.items():
     idx = t in ("SPY", "QQQ")
-    for lv in ((-.1, -.15, -.2, -.3) if idx else (-.3, -.4, -.5)):
-        for tg, s in x["tr"].items():
-            for i in np.flatnonzero(s & (x["dd"] <= lv)):
-                if not (504 <= i < len(cal) - M - 1 and cal[i].year >= 1999) or np.isnan(x["o"][i + 1]):
-                    continue
-                for rg, rm in REG.items():
-                    if not rm[i]:
-                        continue
-                    for f in FILT:
-                        if f != "any" and (idx or not x["fast"][i] or x["egap"][i]):
-                            continue
-                        b = exits(x["o"], x["h"], x["l"], i, 42, -.2, (.1, .2, .3) if not idx else (.05, .1, .2))
-                        rows.append((t, i, cal[i].year, idx, f"{lv:.0%} {tg} | {rg} | {f}", *b, (x["c"][i + 42] / x["o"][i + 1] - 1) * 100))
-r = pd.DataFrame(rows, columns=["t", "i", "yr", "idx", "entry", "best", "g1", "g2", "g3", "r42"])
+    for k in np.flatnonzero(np.any(list(x["tr"].values()), axis=0)):
+        if not (504 <= k < len(cal) - M - 1 and cal[k].year >= 1999) or np.isnan(x["o"][k + 1]):
+            continue
+        en = entries(t, x, k, idx)
+        if en:
+            b = exits(x["o"], x["h"], x["l"], k, 42, -.2, TI if idx else TS)
+            r42 = (x["c"][k + 42] / x["o"][k + 1] - 1) * 100
+            rows += [(t, k, cal[k].year, idx, float(e.split("%")[0]) / 100, e, *b, r42) for e in en]
+r = pd.DataFrame(rows, columns=["t", "i", "yr", "idx", "lv", "entry", "best", "g1", "g2", "g3", "g4", "r42"])
 r["late"] = r.yr >= 2013
-
-
-def rank(z, nmin):
-    g = z.groupby("entry")
-    s = pd.concat([g.size().rename("n"), g.t.nunique().rename("stk"), g.best.median().rename("best"), g.g1.mean().rename("g1"),
-                   g.g2.mean().rename("g2"), g.g3.mean().rename("g3"), g.r42.mean().rename("r42"),
-                   g.apply(lambda y: (y.r42 <= -20).mean() * 100).rename("<=-20"),
-                   z[~z.late].groupby("entry").r42.mean().rename("99-12"), z[z.late].groupby("entry").r42.mean().rename("13-26")], axis=1)
-    s = s[(s.n >= nmin) & (s["99-12"] > 0) & (s["13-26"] > 0)]
-    return s.assign(worst=s[["99-12", "13-26"]].min(1)).sort_values("worst", ascending=False).round(1)
-
-
+NY = 2026 - 1999 + 1
 pd.set_option("display.width", 250)
-print("step 1, stocks: entries ranked by the worse half's 42d mean; best = median best high 42d; g1/g2/g3 = % hitting +10/+20/+30% before -20%")
-S = rank(r[~r.idx], 60)
-print(S.head(20).to_string())
-print("\nstep 1, SPY + QQQ: g1/g2/g3 = +5/+10/+20%")
-I = rank(r[r.idx], 8)
-print(I.head(12).to_string())
 
-sp = px["SPY"].Close.reindex(cal).pct_change().loc["1999":].fillna(0).values
-EX = {"hold 21d": dict(n=21), "hold 42d": dict(n=42), "hold 63d": dict(n=63), "hold 42d, -20% stop": dict(n=42, sl=-.2),
-      "hold 63d, -30% stop": dict(n=63, sl=-.3), "+20% or 63d": dict(tp=.2), "+30% or 63d": dict(tp=.3), "+40% or 63d": dict(tp=.4),
-      "RSI(14) > 70 or 63d": dict(rx=70), "+30% or RSI > 70 or 63d": dict(tp=.3, rx=70)}
-EXI = {"hold 21d": dict(n=21), "hold 42d": dict(n=42), "hold 63d": dict(n=63), "+5% or 63d": dict(tp=.05), "+10% or 63d": dict(tp=.1),
-       "+15% or 63d": dict(tp=.15), "RSI(14) > 70 or 63d": dict(rx=70), "hold 63d, -15% stop": dict(n=63, sl=-.15)}
+
+def rank(z, nmin, key):
+    """per entry: n, per year, median best high 42d, % hitting each target before -20%, 42d mean; both halves must clear 35% on key"""
+    g = z.groupby("entry")
+    s = pd.concat([g.size().rename("n"), (g.size() / NY).rename("/yr"), g.best.median().rename("best"),
+                   g[["g1", "g2", "g3", "g4"]].mean(), g.r42.mean().rename("r42"),
+                   z[~z.late].groupby("entry")[key].mean().rename(f"{key} 99-12"), z[z.late].groupby("entry")[key].mean().rename(f"{key} 13-26")], axis=1)
+    s = s[(s.n >= nmin) & (s[f"{key} 99-12"] >= 35) & (s[f"{key} 13-26"].fillna(100) >= 35)]  # walk-forward: no late half yet
+    return s.sort_values(key, ascending=False).round(1)
+
+
+KEY = {-.2: "g1", -.25: "g1", -.3: "g2", -.4: "g2", -.5: "g3"}  # what a drop that deep can be expected to give: +10 / +20 / +30%
+print("step 1: per drop band, the drop situation + buy-back signal, ranked by the band's key target; 42d window\n"
+      "best = median best high; g1-g4 = % hitting +10/+20/+30/+40% (index +5/+10/+15/+20%) before a -20% low")
+TOP = {}
+for lv, key in KEY.items():
+    S = rank(r[~r.idx & (r.lv == lv)], 40, key)
+    TOP[lv] = S.index[:3]
+    base = r[r.entry == f"{lv:.0%} RSI(14) first < 30 | any market | any"]
+    print(f"\nstocks {lv:.0%} band, key {key}  (baseline RSI(14) first < 30, any market: n {len(base)}, best {base.best.median():.0f}, "
+          f"g1 {base.g1.mean():.0f} g2 {base.g2.mean():.0f} g3 {base.g3.mean():.0f})")
+    print(S.head(6).to_string())
+I = rank(r[r.idx], 8, "g1")
+print("\nSPY + QQQ, key +5%\n" + I.head(8).to_string())
+
+EX = {"hold 42d": dict(n=42), "hold 63d": dict(n=63), "+10% / -20% stop": dict(tp=.1, sl=-.2), "+20% / -20% stop": dict(tp=.2, sl=-.2),
+      "+30% / -20% stop": dict(tp=.3, sl=-.2), "+20%, no stop": dict(tp=.2), "+30%, no stop": dict(tp=.3), "+40%, no stop": dict(tp=.4),
+      "RSI(14) > 70": dict(rx=70), "+30% or RSI(14) > 70": dict(tp=.3, rx=70)}
+
+
+def trades(z, kw):
+    """realized % and days per signal (max 63d)"""
+    out = []
+    for _, e in z.drop_duplicates(["t", "i"]).iterrows():
+        x = D[e.t]
+        p, j = ride(x["o"], x["h"], x["l"], x["c"], x["rs"], e.i, **kw)
+        out.append(((p / x["o"][e.i + 1] - 1) * 100, j - e.i, e.late))
+    return np.array(out)
+
+
+print("\nstep 2: exits on the top 2 entries per band, per trade (max 63d): n / mean / med / win / >= +10% / >= +20% / days / mean 99-12 | 13-26")
+for lv, top in TOP.items():
+    for en in top[:2]:
+        print(f"\n{en}")
+        for lab, kw in EX.items():
+            o_ = trades(r[r.entry == en], kw)
+            x, lt = o_[:, 0], o_[:, 2] == 1
+            print(f"  {lab:<24}{len(x):>5}{x.mean():>7.1f}{np.median(x):>6.1f}{(x > 0).mean() * 100:>5.0f}{(x >= 10).mean() * 100:>5.0f}"
+                  f"{(x >= 20).mean() * 100:>5.0f}{o_[:, 1].mean():>5.0f}  {x[~lt].mean():5.1f} | {x[lt].mean():5.1f}")
+
+sp = px["SPY"].Close.reindex(cal).pct_change().fillna(0).values
 
 
 def system(z, kw, slots, start="1999"):
-    """per trade realized %, days held, and the portfolio: slots of 1/slots, signals in date order while a slot is free"""
+    """portfolio: slots of 1/slots, signals by date (deepest drop first on a tie) while a slot is free and the stock not held"""
     ret, inv, busy, out = np.zeros(len(cal)), np.zeros(len(cal)), {}, []
-    for _, e in z.drop_duplicates(["t", "i"]).sort_values("i").iterrows():
-        x = D[e.t]
-        px_, j = ride(x["o"], x["h"], x["l"], x["c"], x["rs"], e.i, **kw)
-        out.append((px_ / x["o"][e.i + 1] - 1, j - e.i, e.late))
+    for _, e in z.sort_values(["i", "lv"]).drop_duplicates(["t", "i"]).iterrows():
         busy = {k: v for k, v in busy.items() if v > e.i}
         if len(busy) >= slots or e.t in busy:
             continue
+        x = D[e.t]
+        p_, j = ride(x["o"], x["h"], x["l"], x["c"], x["rs"], e.i, **kw)
         busy[e.t] = j
-        p = np.r_[x["o"][e.i + 1], x["c"][e.i + 1:j], px_]
+        out.append((p_ / x["o"][e.i + 1] - 1) * 100)
+        p = np.r_[x["o"][e.i + 1], x["c"][e.i + 1:j], p_]
         ret[e.i + 1:j + 1] += (p[1:] / p[:-1] - 1) / slots
         inv[e.i + 1:j + 1] += 1 / slots
-    p = pd.Series(np.nan_to_num(ret), cal).loc[start:]
-    eq = (1 + p).cumprod()
-    eq2 = (1 + p + (1 - inv[-len(p):]) * sp[-len(p):]).cumprod()  # idle cash in SPY
-    cg = lambda q_: (q_.iloc[-1] ** (252 / len(p)) - 1) * 100
-    o_ = np.array(out)
-    return o_, inv[-len(p):].mean() * 100, cg(eq), (eq / eq.cummax() - 1).min() * 100, cg(eq2), (eq2 / eq2.cummax() - 1).min() * 100
+    s0 = cal.searchsorted(pd.Timestamp(start))
+    p = pd.Series(np.nan_to_num(ret[s0:]), cal[s0:])
+    eq, eq2 = (1 + p).cumprod(), (1 + p + (1 - inv[s0:]) * sp[s0:]).cumprod()  # idle cash 0 | idle in SPY
+    cg = lambda e_: (e_.iloc[-1] ** (252 / len(p)) - 1) * 100
+    dd_ = lambda e_: (e_ / e_.cummax() - 1).min() * 100
+    yr = (1 + p).groupby(p.index.year).prod() - 1
+    return np.array(out), inv[s0:].mean() * 100, cg(eq), dd_(eq), cg(eq2), dd_(eq2), (yr < 0).sum(), len(yr)
 
 
-spe = (1 + pd.Series(sp)).cumprod()
-print(f"\nSPY buy and hold: CAGR {(spe.iloc[-1] ** (252 / len(sp)) - 1) * 100:.1f}%, max DD {(spe / spe.cummax() - 1).min() * 100:.0f}%")
-print("step 2: exits on the top entries; per trade mean / med / win / % >= +20% / days, then portfolio (idle cash 0 | idle in SPY)")
-for z, top, ex, slots in [(r[~r.idx], S.index[:4], EX, SLOTS), (r[r.idx], I.index[:3], EXI, 1)]:
-    for en in top:
-        print(f"\n{en}")
-        for lab, kw in ex.items():
-            o_, inv, c0, d0, c1, d1 = system(z[z.entry == en], kw, slots)
-            x = o_[:, 0] * 100
-            print(f"  {lab:<26}{len(x):>5}{x.mean():>7.1f}{np.median(x):>6.1f}{(x > 0).mean() * 100:>5.0f}{(x >= 20).mean() * 100:>5.0f}"
-                  f"{o_[:, 1].mean():>5.0f}  99-12 {x[o_[:, 2] == 0].mean():5.1f} 13-26 {x[o_[:, 2] == 1].mean():5.1f}"
-                  f"  inv {inv:3.0f}%  CAGR {c0:5.1f}% DD {d0:4.0f}% | +SPY {c1:5.1f}% DD {d1:4.0f}%")
+for start in ("1999", "2013"):
+    e_ = (1 + pd.Series(sp[cal.searchsorted(pd.Timestamp(start)):])).cumprod()
+    print(f"\nSPY {start}-2026: CAGR {(e_.iloc[-1] ** (252 / len(e_)) - 1) * 100:.1f}%, DD {(e_ / e_.cummax() - 1).min() * 100:.0f}%")
+# walk-forward: the top entries per band picked on 1999-2012 only, then traded 2013-2026
+WF = {lv: rank(r[~r.idx & ~r.late & (r.lv == lv)], 20, key).index[:2] for lv, key in KEY.items()}
+print("\nwalk-forward pick (1999-2012):", {f"{k:.0%}": list(v) for k, v in WF.items()})
+print("\nstep 3: all bands as one system: per trade mean / win / >= +10% / >= +20%, trades per year, invested %, "
+      "CAGR / DD idle cash | idle in SPY, losing years")
+for lab, pick, start in [("full-sample pick", TOP, "1999"), ("walk-forward pick", WF, "2013")]:
+    for k_ in (1, 2):
+        z = r[~r.idx & r.entry.isin([e for v in pick.values() for e in v[:k_]]) & (r.yr >= int(start))]
+        for ex in ("RSI(14) > 70", "+20% / -20% stop", "+30%, no stop", "+30% or RSI(14) > 70", "hold 63d"):
+            for slots in (5, 10):
+                o_, inv, c0, d0, c1, d1, ly, ny = system(z, EX[ex], slots, start)
+                print(f"  {lab:<18} top {k_} {ex:<22}{slots:>3} slots  n {len(o_):>4} {o_.mean():6.1f}% win {(o_ > 0).mean() * 100:3.0f}"
+                      f" >=10 {(o_ >= 10).mean() * 100:3.0f} >=20 {(o_ >= 20).mean() * 100:3.0f}  /yr {len(o_) / (2027 - int(start)):4.1f}"
+                      f"  inv {inv:3.0f}%  {c0:5.1f}% {d0:4.0f}% | {c1:5.1f}% {d1:4.0f}%  losing yrs {ly}/{ny}")
 
-print("\nstep 3: SPY core, crash buys funded from it: union of the top K stock entries, RSI(14) > 70 or 63d exit, slot = 1/slots")
-for K in (1, 3, 5, 10):
-    for slots in (3, 5, 10):
-        o_, inv, c0, d0, c1, d1 = system(r[~r.idx & r.entry.isin(S.index[:K])], EX["RSI(14) > 70 or 63d"], slots)
-        print(f"  top {K:>2}, {slots:>2} slots  trades {len(o_):>4}  mean {o_[:, 0].mean() * 100:5.1f}%  inv {inv:3.0f}%  "
-              f"CAGR {c1:5.1f}%  DD {d1:4.0f}%")
-# walk-forward: entries picked on 1999-2012 only, traded 2013-2026 (the full-sample pick above is in-sample)
-E = r[~r.idx & ~r.late].groupby("entry").r42.agg(["size", "mean"])
-E = E[E["size"] >= 40].sort_values("mean", ascending=False)
-spl = (1 + pd.Series(sp[-len(pd.Series(0, cal).loc["2013":]):])).cumprod()
-print(f"\nstep 4, walk-forward 2013-2026 (SPY: CAGR {(spl.iloc[-1] ** (252 / len(spl)) - 1) * 100:.1f}%, DD {(spl / spl.cummax() - 1).min() * 100:.0f}%); "
-      f"early top 5: {list(E.index[:5])}")
-for K in (1, 3, 5, 10):
-    for slots in (5, 10):
-        o_, inv, c0, d0, c1, d1 = system(r[~r.idx & r.late & r.entry.isin(E.index[:K])], EX["RSI(14) > 70 or 63d"], slots, "2013")
-        print(f"  top {K:>2}, {slots:>2} slots  trades {len(o_):>4}  mean {o_[:, 0].mean() * 100:5.1f}%  inv {inv:3.0f}%  "
-              f"CAGR {c1:5.1f}%  DD {d1:4.0f}%")
-print("\nfiring in the last 10 days (top 10 stock entries, top 5 index entries)")
+print("\nfiring in the last 10 days (top entries per band, top 5 index)")
+want = {e for v in TOP.values() for e in v} | set(I.index[:5])
 for t, x in D.items():
     for k in range(len(cal) - 10, len(cal)):
-        for en in list(S.index[:10]) + list(I.index[:5]):
-            lv, rest = en.split(" ", 1)
-            tg, rg, f = rest.split(" | ")
-            if (t in ("SPY", "QQQ")) != (en in I.index) or not x["tr"][tg][k] or x["dd"][k] > float(lv[:-1]) / 100 or not REG[rg][k]:
-                continue
-            if f != "any" and (not x["fast"][k] or x["egap"][k]):
-                continue
-            print(f"  {cal[k].date()} {t:<6} {en}")
+        for e in set(entries(t, x, k, t in ("SPY", "QQQ"))) & want:
+            print(f"  {cal[k].date()} {t:<6} {e}")
