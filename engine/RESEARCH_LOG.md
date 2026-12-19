@@ -10331,3 +10331,15 @@ after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; 
 - Verdict: no reversal signal, bearish or bullish, at any horizon. Big top wick only = the small overnight bounce already logged.
 - H) same rule on real QQQ puts (cached EOD chains, 362 Fridays 2020-01..2026-12): put nearest 0.20 delta (IV from own mid) on the 5-9 day expiry, sold at bid, held to expiry. Chain IV ~0.90 x VXN. 2020+: puts always 11.32/2.31/-9.4 (2020-22 1.37, 2023+ 4.94), shares 20.13/1.09/-27.3, 50/50 16.02/1.44, rule V25 16.44/1.15/-18.4 (p 0.46), V30 17.51/1.26/-18.4 (p 0.33). 2026-08..: rule +2.9%, shares +9.2%, puts +4.6%. Refuted: the switch lands between its two legs, below a static 50/50; Sharpe-first answer = puts all the time. Weekly marks only (no intra-week drawdown), cash-settled, no rolls.
   Levered (extra notional at T-bill): x2 20.12/2.01/-18.6 = shares CAGR at 2/3 the DD; x3 29.28/1.90/-27.5 vs shares 20.13/1.09/-27.3.
+
+### 2026-12-19: video queue (results to follow)
+- **Nick Battista interview (youtube QwE_SWO27rI):** no exact rules given. He runs automated SPXW 0DTE all day (~218 trades/day), sells premium with stops, keeps 6-10% of the premium sold, never buys back nickels and hedges with long futures.
+  - Proxy test: break-even IC with entries every 15 min 09:45-15:15 and `NICKEL=0` on 5-minute marks. Running.
+- **Tom King dynamic PMCC (youtube oAYSr8C3bSM):** claims "82% in 318 days", 1% of extrinsic a week.
+  - Rules: 80-delta ~12-month LEAPS (or synthetic), weekly calls ATM/ITM/OTM by market (ITM when falling), roll at 80-90% extrinsic captured or 70% in under half the time.
+  - Added `pmcc.py king`: QQQ 2020+ standalone vs shares; short call 0.30/0.50/0.65, `take`=0.8 extrinsic roll, dynamic 0.65 under 20d SMA else 0.50.
+  - Queued behind the SPXW 1-minute download (needs ThetaData).
+  - Earlier PMCC (0.80 / 0.30 weekly, 2026-12-13) was refuted: sleeve 28.4 / 0.71 / -82.
+- **Steve's DC Time Machine (youtube JtGW1wNFNIY):** SPX double calendar at 30-40 delta, back expiry 1 day later. Transform into a 5-wide iron condor once the credit is at least the debit plus the wing width (risk-free). Otherwise close or hold overnight at the end of the day.
+  - Needs next-day SPXW chains, so it's queued after the 1-minute download.
+- **SPXW break-even IC at 1-minute marks:** queued (download 1,264 of ~1,350 days).
