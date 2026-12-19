@@ -39,3 +39,10 @@ class QueryBrand(models.Model):
     query = models.CharField(max_length=300, primary_key=True)
     brand = models.CharField(max_length=200, blank=True, db_index=True)
     product = models.CharField(max_length=200, blank=True)
+
+
+class BrandTicker(models.Model):
+    """US stock ticker of the brand's parent company (Claude Haiku); ticker "" = private or not US-listed."""
+    brand = models.CharField(max_length=200, primary_key=True)
+    ticker = models.CharField(max_length=10, blank=True)
+    company = models.CharField(max_length=200, blank=True)
