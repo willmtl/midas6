@@ -22,7 +22,7 @@ EXIT, WIN = 126, 63
 px = yf.download(list(SEC_OF) + list(SECTOR) + ["SPY"], start="1997-01-01", auto_adjust=True, progress=False, group_by="ticker")
 spy = px["SPY"].Close
 
-rows, fwd = [], []
+rows, fwd, closes = [], [], {}
 for t, e in SEC_OF.items():
     d = px[t].dropna()
     sec = px[e].Close.reindex(d.index)
@@ -30,6 +30,7 @@ for t, e in SEC_OF.items():
     if len(d) < 600:
         continue
     o, c = d.Open.values, d.Close.values
+    closes[t] = (d.index, o, c)
     hi = d.Close.rolling(252, min_periods=1).max()
     dd = (d.Close / hi - 1).values
     hidx = d.Close.rolling(252, min_periods=1).apply(np.argmax, raw=True).values  # offset of the high in the window
@@ -133,3 +134,25 @@ for X in (.15, .25):
             print(f"{cause:<9}{sig:<42}{hit.mean()*100:>7.0f}{lag.loc[cause][sig][hit].median():>10.0f}{a.mean()*100:>10.1f}{b.mean()*100:>10.1f}"
                   f"{(a > 0).mean()*100:>9.0f}{(b > 0).mean()*100:>9.0f}{a.quantile(.1)*100:>9.1f}{b.quantile(.1)*100:>9.1f}"
                   f"{q['buy now'][~hit].mean()*100:>15.1f}{(~hit).sum():>6}")
+
+# risk-adjusted: each rule as a portfolio, equal weight across its open positions, cash at 0% when flat, daily Sharpe
+cal = spy.index
+gp = {t: cal.get_indexer(ix) for t, (ix, o, c) in closes.items()}
+for X in (.15, .25):
+    z = r[(r.X == X) & r.lag.notna()]
+    print(f"\n-{X:.0%}: each rule as an equal-weight portfolio of its open positions (cash 0% when flat), 1999+")
+    print(f"{'cause':<9}{'rule':<42}{'Sharpe':>7}{'ann ret%':>9}{'ann vol%':>9}{'maxDD%':>8}{'invested%':>10}{'trade mean/sd':>14}")
+    for cause in CAUSES:
+        for rule in dict.fromkeys(z.rule):
+            q = z[(z.cause == cause) & (z.rule == rule)]
+            S, N = np.zeros(len(cal)), np.zeros(len(cal))
+            for t, s, lag in zip(q.t, q.s, q.lag):
+                ix, o, c = closes[t]
+                i, e = int(s + lag) + 1, int(s) + EXIT  # buy at the open after the signal day, sell at the exit close
+                S[gp[t][i:e + 1]] += np.r_[c[i] / o[i] - 1, c[i + 1:e + 1] / c[i:e] - 1]
+                N[gp[t][i:e + 1]] += 1
+            p = pd.Series(np.where(N > 0, S / np.maximum(N, 1), 0), cal).loc["1999":]
+            eq = (1 + p).cumprod()
+            print(f"{cause:<9}{rule:<42}{p.mean() / p.std() * 252 ** .5:>7.2f}{(eq.iloc[-1] ** (252 / len(p)) - 1) * 100:>9.1f}"
+                  f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}{(N[-len(p):] > 0).mean() * 100:>10.0f}"
+                  f"{q.ret.mean() / q.ret.std():>14.2f}")
