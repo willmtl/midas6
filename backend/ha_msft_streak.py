@@ -42,3 +42,18 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
     table([L for L, _ in g], "any (baseline)")
     for n in [1, 2, 3, 4, 5, 6, 8, 10]:
         table([L for L, r in g if r >= n], f">= {n} red")
+
+# size of the first green HA body, in ATR(14) units, quintiles
+tr = pd.concat([d.High - d.Low, (d.High - d.Close.shift()).abs(), (d.Low - d.Close.shift()).abs()], axis=1).max(axis=1)
+body = (hc - pd.Series(ho).values) / tr.rolling(14).mean().values
+for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+    for minred in [1, 3]:
+        g = [(L, body[st]) for k, (gr, L, st) in enumerate(runs)
+             if gr and k > 0 and st >= max(lo, 14) and runs[k - 1][1] >= minred]
+        q = pd.qcut([b for _, b in g], 5, labels=False)
+        print(f"\n{T} {name}, first green after >= {minred} red, by body size (ATR) quintile")
+        print(f"{'body quintile':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
+        for b in range(5):
+            sel = [L for (L, v), qq in zip(g, q) if qq == b]
+            vals = [v for (_, v), qq in zip(g, q) if qq == b]
+            table(sel, f"Q{b+1} {min(vals):.2f}-{max(vals):.2f}")
