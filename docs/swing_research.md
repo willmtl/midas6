@@ -131,3 +131,24 @@ Inside QQQ weak spells, first day an indicator fires, hold 42d:
 - Rebound: during a QQQ weak spell, buy RSI(2) < 5 dips in ORCL, NKE, TGT, LOW, IBM; hold about 42 days. QQQ is
   10%+ off its high and below its 200d now.
 - Not tested: costs, options for leverage, portfolio of all signals at once, a wider (mid-cap) universe.
+
+## Long-dated calls after a crash (`backend/crash_calls.py`)
+
+Modeled, not real option prices: a 1-year call priced with Black-Scholes at realized 63-day vol x 1.15 as the implied vol,
+bought at the close on the first day the stock's drawdown from its 252-day high reaches -20%, -30% or -50%, sold at the
+model value after 42, 126 or 252 trading days. No bid/ask, no skew, no IV crush beyond the vol change.
+
+All 68, at the money (call mean / median / % up; stock mean):
+
+| Drop | n | 42d | 126d | 252d | stock 252d |
+|---|---|---|---|---|---|
+| -20% | 1075 | +24 / +12 / 59% | +29 / +1 / 51% | +49 / -15 / 46% | +20% |
+| -30% | 637 | +29 / +19 / 63% | +31 / -1 / 50% | +55 / -7 / 49% | +25% |
+| -50% | 170 | +32 / +23 / 68% | +29 / -8 / 46% | +79 / +16 / 54% | +45% |
+
+- The mean is carried by a few huge winners; the median 1-year call loses money except after -50%.
+- 42 days is the best hold: median positive, about 60-68% up, fewer calls losing half (4-7%).
+- 10% out of the money: higher mean at 42d, but the median 1-year result is -51% to -74%.
+- ORCL at the money, 126d: +11% (n 18) after -20%, +55% (n 11) after -30%, -27% (n 2) after -50%.
+  Its 2000-02 events lost 76-100%; 2020, 2022 and 2008 events made +25% to +280%.
+- Calls only pay when the crash is a dip, not the start of a bear market; the stock signal must pick which (see the weak-market alpha names).
