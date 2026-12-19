@@ -201,9 +201,11 @@ def chain_eod(tk, year, max_dte=60, tod=None):
             out, cols = [], ["date", "expiration", "strike", "right", "bid", "ask"]
             for d in pd.bdate_range(f"{year}-01-01", min(pd.Timestamp(f"{year}-12-31"), pd.Timestamp.today().normalize() - pd.Timedelta(days=1))):
                 sym = _segments(tk, d.date(), d.date())[0][0].replace(".", "")
-                df = _theta_call(lambda c: _chain_frame(c.option_at_time_quote(symbol=sym, expiration="*", max_dte=max_dte,
-                                 start_date=d.date(), end_date=d.date(), time_of_day=tod + ":00")), f"{kind} {sym} {d.date()}")
-                if df is not None and len(df):
+                one = lambda: _theta_call(lambda c: _chain_frame(c.option_at_time_quote(symbol=sym, expiration="*", max_dte=max_dte,
+                                          start_date=d.date(), end_date=d.date(), time_of_day=tod + ":00")), f"{kind} {sym} {d.date()}")
+                df = _cached(f"{kind}/{tk}/days/{d:%Y%m%d}", lambda: (lambda x: pd.DataFrame(columns=cols[1:]) if x is None
+                             else x.assign(date=d)[cols])(one()))    # per day: ~16 s each, a dropped run resumes
+                if len(df):
                     df["date"] = d; out.append(df[cols])
             return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
     else:
