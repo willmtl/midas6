@@ -10503,3 +10503,19 @@ Same script, next-minute fills, 8 configs (`engine/reports/dale_iron_fly_disc.tx
 - Best (.4/1/1): t +0.9, best of 8, years +23/-25/+8/+43/-23/+18. Worst day -$11.5k/lot = his "$11,000 per contract".
   The model reproduces his risk profile but not a reliable edge. Refuted as a mechanical rule; his real edge, if any, is
   in discretion not described.
+
+## Mag 7 rebound vs fundamentals: refuted (2026-12-19)
+Theory (user): in a rebound, the Mag 7 name with the best fundamentals rebounds fastest.
+`engine/experiments/mag7_rebound_fundamentals.py`. 13 QQQ drawdowns >= 10% (2018-02 .. 2026-11); entries at the
+trough (hindsight) and at the first close 10% off the low (tradable). Fundamentals point-in-time from SEC EDGAR
+(only quarters filed by entry): TTM revenue growth, op margin, FCF margin, net income growth; composite = mean rank.
+- Composite rank vs next return (Spearman, mean over episodes): trough 20/60/120d -0.09/-0.04/-0.19,
+  tradable -0.13/-0.13/-0.23; all |t| < 1.7, sign negative. Top-3 vs bottom-3 by score, 60d excess vs Mag 7 mean:
+  trough -1.3% vs +2.8%, tradable same direction. Single factors |t| < 0.5 at trough; revenue growth -0.29 (t -2.2)
+  on tradable entry, i.e. faster growers rebound LESS.
+- What predicts the 60d bounce: the name's own fall (rho +0.32, t 2.3): deeper fallers bounce harder (beta: TSLA,
+  NVDA). Best composite names fall less (rho -0.18).
+- Days to regain own prior high: best composite regains sooner (rho +0.21, t 2.4) but only because it fell less;
+  fall depth vs recovery time rho +0.50 (t 5.3), the fundamentals link is the shallower hole, not a faster bounce.
+- Baseline every month-end: same sign (rho -0.10, top3-bot3 60d -3.9%), so no rebound-specific effect.
+- Refuted: best fundamentals = holds up better in the fall, recovers its high first, but does not bounce fastest.
