@@ -276,3 +276,24 @@ stock is <= -30/-40/-50% off its 252d high; 42d; targets before a -20% low.
 - Firing 2026-12-09..18: NVDA (-41..-50%, RSI(14) back above 30, reclaims 20d), ORCL (-51%, reclaims 50d),
   ADBE (-44%, RSI(14) back above 30), QCOM (-32%, reclaims 50d), CRM (-31%), BA (-40%, RSI(14) < 30), F (-30%).
 - Survivorship matters most here: crashed large caps that went bankrupt or were delisted are not in the 68.
+
+## Bounce system: SPY core + crash buys (backend/bounce_system.py, backend/dd_trade.py)
+Goal: capture the bounce, not an arbitrary X-day return. Entry = stock drawdown x RSI(14)/20d trigger x market regime
+(QQQ drawdown, VIX, breadth = % of the 68 above their 50d) x stock filter (fast crash: <= 196d from the high; no
+earnings gap <= -10% in the last year). SPY/QQQ tested the same way.
+
+- Best stock entry: -40% off the 252d high, RSI(14) first < 30, breadth <= 25%, fast crash, no earnings gap.
+  n 91, best high median 29%, +10/+20/+30% before -20%: 81/69/45%. 42d mean +21.7% (99-12 22.4, 13-26 20.0).
+- Exits (per trade, that entry): hold 42d 21.7%, hold 63d 27.1%, RSI(14) > 70 or 63d 28.1% (best), -20% stop 18.1%,
+  +30% target 20.5%. Stops and fixed targets cut the bounce; RSI(14) > 70 rides it.
+- Index (SPY/QQQ): best -30% + RSI(14) < 30 + VIX > 30, n 16, 42d +8.8%. Too rare and too small to matter.
+- Alone it is idle ~95% of the time (10 slots: CAGR 3-5%). As an overlay it works: hold SPY, sell a slot of SPY to buy
+  each signal, back to SPY on exit.
+  - Full sample 1999-2026 (SPY 8.4%, DD -55%): top 1 entry, 5 slots: CAGR 14.2%, DD -40%; top 10 entries, 5 slots: 16.7%, -50%.
+  - Walk-forward (entries picked on 1999-2012, traded 2013-2026; SPY 14.3%, DD -34%): top 3, 5 slots: CAGR 17.5%,
+    DD -36%, 48 trades, mean +30.8%.
+- Dec 2026: NVDA fired 2026-12-15 (-40% RSI(14) first < 30, QQQ <= -15%, fast, no earnings gap). Not in the breadth <= 25% version.
+- Gate score (dd_trade.py, 7 gates: breadth, VIX, -50%, fast, ADX > 30, no earnings gap, MACD turn): score >= 3
+  42d mean 14.3% vs 11.7% for all; helps in both halves.
+- Caveats: the 68 are today's survivors (flatters crash buys most: dead crashes are missing), no costs, signals cluster
+  in 2000-02/2008-09/2020/2022.
