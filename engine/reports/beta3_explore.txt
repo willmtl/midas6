@@ -1,0 +1,32 @@
+13 QQQ 10% episodes 2018+, top 50. QQQ B&H +17.9% Sh 0.80 DD -35.6%  (CAGR Sharpe DD | Sh 2018-21 / 2022+ | in)
+  base (as topn_dip_pick)    +38.5% Sh 1.10 DD -50.5% | 1.49 / 0.89 | in 46%
+  tradable base              +40.8% Sh 1.14 DD -50.5% | 1.55 / 0.92 | in 47%
+  fixed 60                   +32.7% Sh 1.03 DD -37.9% | 1.00 / 1.04 | in 31%
+  fixed 120                  +43.9% Sh 1.14 DD -41.9% | 1.71 / 0.73 | in 55%
+  fixed 250                  +26.0% Sh 0.78 DD -50.5% | 1.16 / 0.54 | in 64%
+  trail 15%                  +12.3% Sh 0.67 DD -31.1% | 1.21 / 0.21 | in 14%
+  trail 25%                  +21.0% Sh 0.83 DD -33.4% | 0.87 / 0.81 | in 23%
+  200d stop, next dip        +17.9% Sh 1.02 DD -17.8% | 1.70 / 0.44 | in 13%
+  200d stop, reclaim         +29.4% Sh 1.27 DD -22.4% | 1.87 / 0.85 | in 28%
+  k 5                        +29.4% Sh 0.97 DD -45.8% | 1.52 / 0.70 | in 47%
+  k 10                       +26.8% Sh 1.02 DD -42.5% | 1.42 / 0.80 | in 47%
+  beta 126d                  +40.3% Sh 1.13 DD -50.5% | 1.54 / 0.91 | in 47%
+  beta 504d                  +32.8% Sh 0.99 DD -56.4% | 1.65 / 0.67 | in 47%
+  inverse-vol weights        +39.6% Sh 1.13 DD -49.7% | 1.55 / 0.92 | in 47%
+  vol target 30% + T-bill    +32.7% Sh 1.26 DD -35.7% | 1.65 / 1.05 | in 47%
+  tradable base + T-bill     +42.7% Sh 1.18 DD -50.5% | 1.57 / 0.97 | in 47%
+2018-02-08 2018-03-08 ['NVDA', 'NFLX', 'AMZN']
+2018-04-02 2018-06-01 ['NVDA', 'NFLX', 'BABA']
+2018-10-24 2019-04-16 ['NVDA', 'NFLX', 'BABA']
+2019-06-03 2019-07-02 ['NVDA', 'NFLX', 'AMZN']
+2020-02-27 2020-06-04 ['NVDA', 'TSLA', 'AAPL']
+2020-09-08 2020-11-30 ['TTD', 'NVDA', 'TSLA']
+2021-03-08 2021-04-08 ['TTD', 'NVDA', 'TSLA']
+2022-01-20 2023-12-14 ['NVDA', 'TSLA', 'ASML']
+2024-08-02 2024-11-05 ['NVDA', 'AMD', 'AVGO']
+2025-03-10 2025-06-23 ['NVDA', 'AVGO', 'TSLA']
+2026-03-27 2026-04-14 ['MU', 'AMD', 'LRCX']
+2026-07-29 2026-09-21 ['MU', 'AMD', 'LRCX']
+2026-11-02 2026-12-18 ['MU', 'INTC', 'AMD']
+ Container deck-rotation-5df245-backend-run-539040418110 Creating 
+ Container deck-rotation-5df245-backend-run-539040418110 Created

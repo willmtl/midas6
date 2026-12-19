@@ -10649,3 +10649,35 @@ A. Weak gap-up close + VIX up, hold 5 (2010+ | 2020+, idle cash at T-bill):
 B. 10% QQQ dip, hold to the QQQ high (honest comparison for beta3, 2018+): QQQ+T-bill 17.5% / 0.91 / -29.6;
   QLD 29.9% / 0.86 / -55.8; TQQQ 38.2% / 0.85 / -74.8. beta3 top 50 38.5% / 1.10 / -50.5 beats both at lower DD:
   the pick adds Sharpe beyond plain leverage (13 episodes only).
+
+### beta3 dip book: exits, pick variants, vol target (2026-12-19, `beta3_explore.py`)
+beta3 top 50, 13 QQQ 10% dips 2018+, 13 variants vs base (cells: CAGR / Sharpe / DD | Sharpe 2018-21 / 2022+). Base as
+topn_dip_pick exits at the close of the last day under water (known only the next day); "tradable base" sells at the
+new-high close: 40.8 / 1.14 / -50.5 | 1.55 / 0.92 (with idle cash at T-bill 42.7 / 1.18).
+- Exits: fixed 60 32.7 / 1.03 / -37.9, 120 43.9 / 1.14 / -41.9 (2022+ 0.73), 250 0.78; trailing 15% / 25% off the
+  basket high since entry 0.67 / 0.83 (whipsawed out early); QQQ close < 200d SMA -> out, wait for the next dip 17.9 /
+  1.02 / -17.8 (2022+ 0.44); same stop, rebuy the same names when QQQ closes back above the SMA 29.4 / **1.27** / -22.4
+  | 1.87 / 0.85.
+- Picks: k 5 0.97, k 10 1.02; beta 126d 1.13, 504d 0.99; inverse-vol weights 1.13. Base rule is already the best.
+- Vol target 30% (20d RV of the basket, cap 1x, rest T-bill): 32.7 / **1.26** / -35.7 | 1.65 / 1.05; better in both halves.
+- dd10 + dd20 tranches: already in topn_dip_iter (30.2 / 1.06 / -53.6), not rerun.
+Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with reclaim (DD -22, Sharpe 1.27, gain mostly
+2018-21) and 30% vol target (DD -36, Sharpe 1.26, both halves up). 13 variants on 13 episodes: pick by DD, not by Sharpe.
+
+### Five trade plans (PMCP, call backspread, big lizard, put Christmas tree, synthetic + short call): refuted (2026-12-19)
+
+`experiments/five_plans.py`, SPY and QQQ 2020-03 to 2026-12, ~40-DTE legs from chain_eod (EOD NBBO, not 15:50), one trade at a time. Entries and profit targets at mid; stops and time exits at bid/ask ("ba" = everything at bid/ask). No LEAPS puts in the cache and no ThetaData access, so the PMCP is a proxy: a ~55-day 0.80 put plus a ~30-day 0.25 put. P&L per trade, mid fills, in % of spot, with t:
+- PMCP proxy (exit: short put at 50% profit, delta >= 0.5, or 7 DTE): SPY -0.26 (t -2.3, 221 trades), QQQ -0.12 (t -0.9). Short delta in a bull sample.
+- Call backspread (-1 ATM / +2 4% OTM; exits at +50% or -50% of max loss, or 15 days): SPY -0.02 (t -0.7), QQQ +0.10 (t +0.6); at bid/ask, -0.08 / +0.01. Noise.
+- Big lizard (-2% call, -2%/-4% put spread, only when credit > width: 10% of SPY days, 52% of QQQ days; exits at 50% of credit, 2% above the call, or 21 DTE): SPY -0.26 (t -1.7), QQQ -0.34 (t -2.4). Worse in high IV (QQQ -0.51). The naked call pays for the "no downside risk".
+- Put Christmas tree 1-3-2 (+2% / ATM / -2%; exits at 50% of max profit, spot below the low wing, or 7 DTE): SPY -0.21 (t -2.7), QQQ -0.43 (t -4.5), ba QQQ -0.69 (t -6.5). Worst of the five: 101 / 120 trades, 1 reached the target; half are stopped at the low wing.
+- Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
+Verdict: none adds an edge. Don't paper trade them as a new source of return.
+
+### Second batch (batman, seagull, double fly, reverse jade lizard, call ladder) + VIX / price / RSI gates: refuted (2026-12-19)
+
+`five_plans.py more` (batch 2 alone) and `five_plans.py gates` (all 10 plans, entries only on gate days: VIX 1y rank >= / < .5, above / below SMA200 and SMA50, RSI14 < 40 / > 60, none; 180 tests per fill). Full table: engine/reports/five_plans_gates.csv. Bar: |t| >= 3.4 on SPY and QQQ, same sign in both halves.
+- Nothing passes. Batch 2 ungated: call ladder QQQ -0.30% of spot (t -2.7 ba), double fly SPY -0.21 / QQQ -0.46 (t -4.7 / -5.0), batman, seagull about zero.
+- The strongest negatives are robust: the double fly and the put Christmas tree lose under every gate (t -2.2 to -5).
+- The best positive is the reverse jade lizard above SMA50: SPY +0.49% of spot (t 4.34 mid, 3.55 ba, 66 trades), QQQ +0.31 (t 2.47, 95 trades), both halves positive. A plain -2% short put with the same exits and gate: SPY +0.29 (t 2.99, 9.3 days held), QQQ +0.35 (t 3.10, 8.6 days). Per day held, the call spread helps on SPY (0.040 vs 0.031) and hurts on QQQ (0.026 vs 0.041). So the edge is the short put, which the wheel already sells; the call spread is noise.
+- Seagull above SMA50 / RSI > 60 (t ~2.0-2.4) and synthetic + call above SMA50 (t 2.2-2.7) are long delta in an uptrend, under the bar.
