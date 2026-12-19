@@ -24,6 +24,7 @@ def load(path):
     rng = h - l
     f = pd.DataFrame({'tk': path.stem.split('_')[0], 'day': d.index, 'green': c > o, 'dv': dv.values, 'w': (h - c) / rng.where(rng > 0),
                       'big': rng / c >= (rng / c).rolling(60).median().shift(1),
+                      'up50': (c > c.rolling(50).mean()).values, 'up200': (c > c.rolling(200).mean()).values,
                       'cc': c.shift(-1) / c - 1, 'gap': o.shift(-1) / c - 1, 'oc': c.shift(-1) / o.shift(-1) - 1,
                       'hh': (h.shift(-1) > h).astype(float), 'oh': (o.shift(-1) > h).astype(float),
                       **{f'f{k}': c.shift(-k) / c - 1 for k in (3, 10, 40)}})
