@@ -232,3 +232,20 @@ target before the low hit the stop (tradable; a day touching both counts as stop
 | close crosses above 50d | 418 | 10% | 50% | 13% | 4% |
 
 - RSI(2) < 5 is still the best trigger; realistic target on these names is +10% (59%), +20% only 24%.
+
+### Rebound basket, 42d, per stock, stop -20% (`rebound_basket.py`)
+
+| Trigger | who | n | best high | +10% | +20% | +30% |
+|---|---|---|---|---|---|---|
+| QQQ first close below 200d | QQQ | 24 | 8% | 38% | 8% | 0% |
+| | core 5 | 120 | 7% | 33% | 6% | 2% |
+| QQQ first close 10%+ off high | QQQ | 26 | 9% | 50% | 4% | 0% |
+| | core 5 | 130 | 10% | 47% | 12% | 5% |
+| day 20 of QQQ below 200d | QQQ | 15 | 8% | 33% | 7% | 0% |
+| | core 5 | 75 | 12% | 57% | 20% | 5% |
+| day 20 of SPY below 200d | SPY | 14 | 7% | 21% | 7% | 0% |
+| | core 5 | 70 | 11% | 54% | 20% | 7% |
+| | XLB XLE XLI | 42 | 9% | 45% | 12% | 5% |
+
+- Index rebounds cap at about +10% (QQQ never +30%). The core 5 after day 20 is the only basket with a real +20% tail
+  (20%). For +20-40% moves the drawdown-reclaim and post-crash setups are far better than any rebound basket.
