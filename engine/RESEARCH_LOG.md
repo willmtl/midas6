@@ -10451,3 +10451,17 @@ User: war news (GPR) is one-of-a-kind; the meter tracks only the 6 non-war famil
 - Crash fit without GPR, current meter (s 1, W 20, L 2): IS J 2.0 (P crash 23.8 vs 23.1), OOS J 19.2 (P 17.1 vs 12.5, zone 47% of days), up from OOS P 15.4 with GPR. Best IS variant s 1.5 W 40 L 1: OOS J 18.4, P 15.5, zone 68% of days.
 - Logit weights still flip IS vs OOS (yen +0.79 IS, -0.35 OOS fit); OOS AUC weighted 0.45 vs count 0.61. Keep the equal count.
 - Now (2026-12-18 close): 2 families, credit + VIX, level 2 elevated. Context only, no trade rule.
+
+## Video double calendars: Ravish 10-DTE ±1.7% and DC Time Machine (2026-12-19)
+`engine/experiments/dcal_video.py`, SPY EOD chains 2020-2026, one trade per week (Monday close), fills mid + phi x half
+spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity on the debit each week.
+- Ravish (olVPaP7OSOM): front ~10 DTE, back +7 d, strikes ±1.7%, exit on close beyond a strike / profit target /
+  1 or 3 sessions before front expiry, FOMC skip or not. All 24 variants lose: ret/debit -4.6..-9.5% (t -4..-8),
+  win 27-38%, touches 45-61% of trades. Best (phi 0.5, tp 25%, out 1d, no skip): CAGR -22%, Sharpe -1.57, IS -1.96,
+  OOS -1.19. FOMC skip makes it worse (-2.3). Horizons 1w/2w/8w all negative.
+- DC Time Machine (JtGW1wNFNIY): ~0.35 delta strikes, front = next week's expiry, back = next listed expiry; transform to
+  risk-free IC when back legs sold and W=1 front wings bought leave cash >= W; stop at -20% of debit. Transform only
+  7-10% of trades, 60-76% stopped: ret/debit -12.8% (phi 0.5) / -24.5% (phi 1), Sharpe -1.21 / -2.34, IS and OOS both
+  negative. EOD marks miss intraday transform chances; even so the stop fires far more often than the transform.
+- SPXW EOD chains still downloading (2022 only); SPY result is decisive, not rerun.
+- Refuted. No double calendar from the videos survives realistic fills.
