@@ -1,0 +1,90 @@
+"""Brand search spikes -> next earnings and the stock 5-60 trading days later.
+Events: a branded query in a Google Trends weekly 'rising' list (sentiment DB: google_trends WeekQuery x QueryBrand x
+BrandTicker, any category). Entry = close of the first session after the spike week (the week is known by Sunday).
+Per ticker, a spike within 90 days of the last kept one is the same event. Returns are split-adjusted, minus SPY.
+Earnings: the first report after the spike week: beat = EPS above estimate, yoy = EPS above the same quarter a year
+earlier. Baselines: every report of the same tickers; every Monday entry of the same tickers.
+Caveats: parent tickers are as of today (Activision -> MSFT even before 2023); EODHD estimates not point-in-time.
+  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/brand_trend_earnings.py"""
+import numpy as np
+import pandas as pd
+import psycopg2
+
+from engine import data
+
+H = [5, 10, 20, 40, 60]
+START = '2004-01-01'
+
+with psycopg2.connect('postgres://rotation:rotation@db:5432/sentiment') as c:
+    ev = pd.read_sql("""select t.ticker, w.week, w.query, w.value as growth, w.category, q.brand
+        from google_trends_weekquery w join google_trends_querybrand q on q.query = w.query
+        join google_trends_brandticker t on t.brand = q.brand
+        where w.list = 'rising' and t.ticker <> '' order by w.week""", c)
+ev['week'] = pd.to_datetime(ev['week'])
+
+spy = data.bars('SPY', start=START)['adj_close']
+
+
+def fwd(px, i):
+    return [px.iloc[i + h] / px.iloc[i] - 1 if i + h < len(px) else np.nan for h in H]
+
+
+rows, base_ret, base_earn = [], [], []
+for tk, g in ev.groupby('ticker'):
+    try:
+        px = data.bars(tk, start=START)['adj_close']
+        er = data.earnings(tk).dropna(subset=['report_date', 'eps_actual'])
+    except Exception as e:
+        print(f'skip {tk}: {e}')
+        continue
+    if px.empty:
+        continue
+    s = spy.reindex(px.index).ffill()
+    er = er.assign(report_date=pd.to_datetime(er['report_date'])).sort_values('report_date').reset_index(drop=True)
+    er['yoy'] = (er['eps_actual'] > er['eps_actual'].shift(4)).where(er.index >= 4)
+    er['beat'] = (er['eps_actual'] > er['eps_estimate']).where(er['eps_estimate'].notna())
+    base_earn.append(er[er['report_date'] >= g['week'].min()])
+    for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
+        base_ret.append(np.subtract(fwd(px, i), fwd(s, i)))
+    last = None
+    for _, e in g.sort_values('week').iterrows():
+        if last is not None and e['week'] - last < pd.Timedelta(days=90):
+            continue
+        last = e['week']
+        i = px.index.searchsorted(e['week'] + pd.Timedelta(days=7))
+        if i >= len(px):
+            continue
+        nxt = er[er['report_date'] > e['week'] + pd.Timedelta(days=6)].head(1)
+        rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
+                     'beat': nxt['beat'].iloc[0] if len(nxt) else np.nan,
+                     'yoy': nxt['yoy'].iloc[0] if len(nxt) else np.nan,
+                     **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
+
+R = pd.DataFrame(rows)
+bad = (R[[f'ex{h}' for h in H]].abs() > 5).any(axis=1)   # >500%: reused symbol (BBBY after the 2023 bankruptcy)
+print('dropped as bad price data:', R.loc[bad, ['ticker', 'week']].to_dict('records'))
+R = R[~bad]
+B = pd.DataFrame(base_ret, columns=[f'ex{h}' for h in H])
+E = pd.concat(base_earn)
+pd.set_option('display.width', 250, 'display.max_rows', 500, 'display.max_colwidth', 32)
+
+
+def summary(name, d):
+    out = f'{name:<22} n={len(d):4d}  beat {d["beat"].mean()*100:5.1f}%  yoy {d["yoy"].mean()*100:5.1f}%'
+    for h in H:
+        x = d[f'ex{h}'].dropna()
+        t = x.mean() / x.std() * np.sqrt(len(x)) if len(x) > 2 else np.nan
+        out += f' | {h}d {x.mean()*100:+5.1f}% med {x.median()*100:+5.1f} win {(x > 0).mean()*100:3.0f}% t {t:4.1f}'
+    print(out)
+
+
+print(f'{len(R)} spike events, {R["ticker"].nunique()} tickers, {R["week"].min()} .. {R["week"].max()}')
+print('excess return vs SPY after entry (mean, median, % above SPY, t-stat):')
+summary('baseline (same names)', B.assign(beat=E['beat'].mean(), yoy=E['yoy'].mean()))
+summary('all spikes', R)
+summary('breakout (>=5000%)', R[R['growth'] >= 5000])
+summary('growth < 5000%', R[R['growth'] < 5000])
+summary('all-searches list', R[R['category'] == 0])
+summary('category lists only', R[R['category'] != 0])
+print()
+print(R.drop(columns='category').assign(**{f'ex{h}': (R[f'ex{h}'] * 100).round(1) for h in H}).to_string(index=False))
