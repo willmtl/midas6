@@ -10694,3 +10694,9 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
 - reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
 - call ladder: negative or ~0 in every variant.
 Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
+
+## Wheel + rebound window (experiments/wheel_rebound.py)
+Rebound window = QQQ <= -10/-15% off 252d high and RSI(14) first < 35 or close back above 20d, held 10/21/42 sessions.
+Final wheel 31.31% CAGR / 1.83 Sharpe / -9.56% DD. Only "(1) sell puts despite the earnings skip" in the -15%, 10-21d window helps
+a little: 32.08 / 1.88 / -9.75. 0.50-delta puts in the window and their combos hurt (DD -13 to -28%, Sharpe 1.2-1.56).
+"No calls" in the -15%/10d window: 32.90 CAGR but Sharpe 1.79 and DD -10.4. Not adopted: gain is about 1 CAGR point from about 40 signal days.
