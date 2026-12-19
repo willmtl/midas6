@@ -37,6 +37,10 @@ for t in ST:
     sp = px["SPY"].Close.reindex(d.index).values
     lag = lambda x: np.r_[np.full(252, np.nan), x[:-252]]
     mom = c / lag(c) - sp / lag(sp)  # 12m return vs SPY: is the stock a leader dip buyers chase?
+    ibs = (c - l) / np.where(h > l, h - l, np.nan)  # close position in the day's range
+    bb = (c - d.Close.rolling(20).mean().values) / d.Close.rolling(20).std().values  # Bollinger z
+    stoch = (c - d.Low.rolling(5).min().values) / (d.High.rolling(5).max().values - d.Low.rolling(5).min().values) * 100
+    down3 = (dc < 0).rolling(3).sum().values == 3
     z2 = (d.Close.pct_change(2) / (r.rolling(63).std() * 2 ** .5)).values  # 2-day move in units of the stock's own vol
     hc, ho = (o + h + l + c) / 4, np.empty(len(d))
     ho[0] = (o[0] + c[0]) / 2
@@ -58,7 +62,12 @@ for t in ST:
               "RSI(2) < 2, above 200d, leader": edge((rsi2 < 2) & up & (mom > 0)),
               "RSI(2) < 2, above 200d, laggard": edge((rsi2 < 2) & up & (mom < 0)),
               "2d drop > 2 own sd, leader": edge((z2 < -2) & (mom > 0)),
-              "2d drop > 2 own sd, laggard": edge((z2 < -2) & (mom < 0))}
+              "2d drop > 2 own sd, laggard": edge((z2 < -2) & (mom < 0)),
+              # other dip indicators, leaders above the 200d only
+              "IBS < 0.1, above 200d, leader": edge((ibs < .1) & up & (mom > 0)),
+              "Bollinger z < -2, above 200d, leader": edge((bb < -2) & up & (mom > 0)),
+              "Stochastic(5) < 5, above 200d, leader": edge((stoch < 5) & up & (mom > 0)),
+              "3 down closes, above 200d, leader": edge(down3 & up & (mom > 0))}
 
 
 def portfolio(entries, H):
