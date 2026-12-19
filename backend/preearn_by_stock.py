@@ -53,3 +53,32 @@ for K in (5, 10):
         a = a.join(g.rename(columns={False: "1st half", True: "2nd half"})).sort_values("t_stat", ascending=False)
         print("\nper stock, K=10 (top and bottom 10 by t-stat)")
         print(pd.concat([a.head(10), a.tail(10)]).round(2).to_string())
+
+# when does it start: mean daily excess vs SPY on each day before the report, cumulated from day -30
+RUN = "MSFT NVDA AVGO V DIS MA ORCL JPM CAT".split()  # the consistent run-up stocks from the table above
+path = []
+for t in ST:
+    ed = pd.read_pickle(f"{CACHE}/earn_{t}.pkl")
+    if ed is None:
+        continue
+    c = px[t].Close.dropna()
+    ex = (c.pct_change() - spy.reindex(c.index).pct_change()) * 100
+    for ts in ed[ed["Reported EPS"].notna()].index:
+        p = c.index.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 12 else "left") - 1
+        if p >= 31 and p + 1 < len(c):
+            path += [(t, k, ex.iloc[p + 1 + k]) for k in range(-30, 1)]  # k=-1: last close before the report, k=0: reaction day
+d = pd.DataFrame(path, columns=["t", "k", "ex"])
+out = pd.DataFrame({g: d[d.t.isin(ts)].groupby("k").ex.mean() for g, ts in
+                    [("all 68", ST), ("9 run-up stocks", RUN), ("MSFT", ["MSFT"])]})
+print("\ncumulative excess vs SPY% from day -30 (day 0 = reaction day)")
+print(pd.concat([out.cumsum().add_suffix(" cum"), out.add_suffix(" day")], axis=1).round(2).to_string())
+
+# tradable? pick stocks with only past reports: expanding t-stat of the K=10 run-up over all prior reports (>= 20)
+q = r[r.K == 10].copy()
+g = q.groupby("t").ex
+q["tpast"] = g.transform(lambda x: x.shift(1).expanding(20).mean() / x.shift(1).expanding(20).std() * x.shift(1).expanding(20).count() ** .5)
+print("\nK=10, next run-up by the stock's past t-stat (all prior reports, >= 20), excess vs SPY%")
+for lab, m in [("past t > 2", q.tpast > 2), ("past t 0..2", q.tpast.between(0, 2)), ("past t < 0", q.tpast < 0)]:
+    x = q[m]
+    print(f"{lab:<14}n {len(x):5}  mean {x.ex.mean():5.2f}  med {x.ex.median():5.2f}  win {(x.ex > 0).mean() * 100:3.0f}%  "
+          f"since 2015 {x[x.date.dt.year >= 2015].ex.mean():5.2f} (n {(x.date.dt.year >= 2015).sum()})  stocks {x.t.nunique()}")
