@@ -10935,3 +10935,10 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
   Crosses under SMA200 / SMA20<SMA50: identical to live (exit only fires with no open call).
 - Call take profit 80% (buy back at 20% of premium): 32.15 / 1.83 / -9.79, IS 1.91, OOS 1.77: +0.02 Sharpe, within noise.
 Verdict: selling calls below cost stays the best rule; the 10-06 loss is the cost of the rule in a fast drop that rebounds.
+### Rolling the tested short leg (big lizard, seagull, reverse jade, call ladder): refuted (2026-12-19)
+`five_plans.py roll`: when a short leg reaches |delta| >= .5, buy it back at the ask and sell the same leg ~40 DTE out (same strike, or re-struck to .25 delta), once per leg, stops off; with and without the 50% take-profit. Mid fill, % spot per trade, SPY / QQQ (t):
+- big lizard: managed -0.26/-0.34; expiry -0.11/-0.63; roll K + tp -0.41/-0.76; roll K hold +0.37 (0.59)/-1.56; roll .25d both negative.
+- seagull: managed +0.42/+0.26; expiry +0.87 (2.54)/+0.95 (2.11); roll K + tp +0.81 (2.66)/+0.77 (1.80); roll .25d + tp +0.71 (2.85)/+0.42.
+- reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
+- call ladder: negative or ~0 in every variant.
+Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
