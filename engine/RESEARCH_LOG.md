@@ -10672,3 +10672,19 @@ Mid fills add only ~+0.2-0.7 CAGR (7d QQQ spreads are tight). Leverage scales CA
 - Placebo (300 random k names from same top N, same timing): beta3 top 50 dip real 1.10 vs median 0.53, p 0.000; fall5 top 20 dip+bo10 1.05 vs 0.75, p 0.000. Pick rule is real vs random names (mostly a beta/vol bet).
 - Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
 Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
+
+## 2026-12-19 New add-ons on wheel + held-shares put spread + weekly double calendar (stack_new_techniques.py)
+All-in CAGR / Sharpe / DD, edge all / IS / OOS (report `engine/reports/stack_new_techniques.txt`):
+| Variant | All-in | Edge |
+|---|---|---|
+| + quarter-size monthly 3% crash put (reference) | 38.54 / 1.98 / -11.41 | +3.11 / +12.65 / +3.99 |
+| weekly double calendar 2x (2% debit) + quarter crash put | 40.46 / 2.03 / -11.52 | +4.80 / +12.94 / +6.45 |
+| weekly double calendar 3x (3% debit) + quarter crash put | 42.36 / 2.06 / -11.63 | +6.46 / +13.21 / +8.89 |
+| monthly crash put spread 3%/10% OTM, half size | 40.22 / 2.03 / -11.36 | +4.89 / +17.22 / +4.08 |
+| monthly crash put spread 3%/10% OTM, full size | 39.31 / 2.00 / -10.48 | +5.92 / +15.80 / +3.42 |
+Whole stack levered (shortcut: L x daily all-in return minus (L-1) x T-bill+1.5%), all | OOS 2024+, worst day:
+- quarter crash put 1.25x 47.97 / 1.93 / -15.21 | 46.11 / 1.81, -7.4%; 1.5x 57.74 / 1.89 / -18.92 | 54.88 / 1.77, -8.9%
+- calendar 2x 1.25x 50.50 / 1.98 / -15.35 | 49.60 / 1.87, -8.1%; 1.5x 60.96 / 1.94 / -19.10 | 59.28 / 1.83, -9.7%
+- crash put spread full 1.25x 48.99 / 1.95 / -14.08 | 42.89 / 1.81; 1.5x 59.06 / 1.92 / -17.62
+Promising: a bigger calendar raises CAGR and Sharpe in both halves (loss capped at the weekly debit; 3x = up to 3% a week).
+The crash put spread stops paying past -10%, so a -20% gap is covered only to -10%. Not adopted live; gap stress not run.
