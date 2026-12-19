@@ -10486,6 +10486,24 @@ no target, rest settled. Sell bid / buy ask, $0.65 a leg.
   stop at credit distance cuts too many flies that would have settled near the strike. Every fly # negative.
 - Refuted. His results depend on discretion (rolling, removing flies, wing choice) the article doesn't specify.
 
+### Dale iron flies + discretion (2026-12-19)
+Same script, next-minute fills, 8 configs (`engine/reports/dale_iron_fly_disc.txt`). WC = wings by cost (narrowest
+20..50 with both longs <= $0.40 ask), ROLL = fresh ATM fly after each stop, K = remove distance in credits.
+| WC/ROLL/K | pts/fly (t) | Sharpe all / IS / OOS | CAGR | DD | worst day/lot |
+|---|---|---|---|---|---|
+| 0/0/1 (base) | -0.322 (-4.2) | -1.80 / -1.92 / -1.72 | -23.5% | -81.6% | -$4.0k |
+| .4/0/1 | -0.030 (-0.3) | -0.13 / 0.12 / -0.30 | -3.8% | -49.0% | -$7.5k |
+| 0/1/1 | -0.112 (-1.6) | -0.55 / -0.88 / -0.31 | -13.2% | -72.0% | -$4.5k |
+| .4/1/1 | +0.083 (+0.9) | 0.33 / 0.12 / 0.47 | +4.4% | -46.8% | -$11.5k |
+| .4/1/.5 | -0.155 (-4.4) | -1.76 | -16.2% | -72.9% | |
+| .4/1/.75 | +0.022 (+0.4) | 0.15 | +0.9% | -32.4% | |
+| .4/1/1.5 | -0.078 (-0.5) | -0.18 / -1.24 / 0.52 | -11.9% | -77.2% | |
+| .4/1/2 | -0.227 (-1.1) | -0.41 | -21.6% | -91.9% | |
+- Wings by cost is the big fix (wings ~44 vs 34: cheaper protection drag). Roll on top helps a little.
+- Best (.4/1/1): t +0.9, best of 8, years +23/-25/+8/+43/-23/+18. Worst day -$11.5k/lot = his "$11,000 per contract".
+  The model reproduces his risk profile but not a reliable edge. Refuted as a mechanical rule; his real edge, if any, is
+  in discretion not described.
+
 ## Mag 7 rebound vs fundamentals: refuted (2026-12-19)
 Theory (user): in a rebound, the Mag 7 name with the best fundamentals rebounds fastest.
 `engine/experiments/mag7_rebound_fundamentals.py`. 13 QQQ drawdowns >= 10% (2018-02 .. 2026-11); entries at the
