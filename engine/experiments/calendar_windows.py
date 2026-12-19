@@ -3,7 +3,7 @@
 
 Claims: Santa Claus rally (last 5 Dec + first 2 Jan days), turn of month (last + first 3), Halloween (Nov-Apr),
 first day of July, January small caps (Russell 2000 vs S&P, first 15 Jan days). Extra windows: pre-holiday day,
-Thanksgiving (Wed + Fri), first day of quarter, OPEX week, week after quarterly triple witching, Dec triple witching
+Thanksgiving (Wed + Fri), first day of quarter, OPEX week, week after quarterly triple witching (and its first day), Dec triple witching
 week, pre-election year, last day of year, January barometer (first 5 days -> rest of year).
 
 Every window return is compared with a baseline: the mean forward return of the same length from ALL days, and for
@@ -74,7 +74,7 @@ def events(idx, name):
             p = idx.searchsorted(tg)  # first session after Thanksgiving (Friday)
             if 2 <= p < len(idx) and idx[p] > tg:
                 out.append((p - 2, p))
-    elif name in ("opex_week", "post_witching_week", "dec_witching_week"):
+    elif name in ("opex_week", "post_witching_week", "post_witching_day", "dec_witching_week"):
         for (y, m), p0 in first.items():
             days = pd.date_range(f"{y}-{m:02d}-01", periods=21)
             fri3 = days[days.weekday == 4][2]
@@ -85,6 +85,8 @@ def events(idx, name):
                 out.append((p - 5, p))
             elif name == "post_witching_week" and m in (3, 6, 9, 12) and p + 5 < len(idx):
                 out.append((p, p + 5))
+            elif name == "post_witching_day" and m in (3, 6, 9, 12) and p + 1 < len(idx):
+                out.append((p, p + 1))
             elif name == "dec_witching_week" and m == 12 and p >= 5:
                 out.append((p - 5, p))
     elif name == "pre_election_year":
@@ -148,7 +150,7 @@ def study(s, name, lab, rows):
 
 
 WIN = ["santa", "turn_of_month", "halloween", "july_1", "pre_holiday", "thanksgiving", "quarter_day1", "last_day_year",
-       "opex_week", "post_witching_week", "dec_witching_week", "pre_election_year"]
+       "opex_week", "post_witching_week", "post_witching_day", "dec_witching_week", "pre_election_year"]
 rows = []
 for name in WIN:
     for tk, lab in (("^GSPC", "SPX"), ("^IXIC", "NDQ"), ("^RUT", "RUT")):

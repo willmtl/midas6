@@ -10355,3 +10355,9 @@ after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; 
 - **Steve's DC Time Machine (youtube JtGW1wNFNIY):** SPX double calendar at 30-40 delta, back expiry 1 day later. Transform into a 5-wide iron condor once the credit is at least the debit plus the wing width (risk-free). Otherwise close or hold overnight at the end of the day.
   - Needs next-day SPXW chains, so it's queued after the 1-minute download.
 - **SPXW break-even IC at 1-minute marks:** queued (download 1,264 of ~1,350 days).
+
+## Day after quarterly witching (2026-12-19)
+`calendar_windows.py` new window `post_witching_day`: Fri close to next session close after Mar/Jun/Sep/Dec third Friday.
+- SPX n307 -0.12% win 41%, excess -0.15 t -2.5; eras 1950-92 -0.24 t -3.7 / 1993-08 -0.16 t -1.1 / 2009+ +0.08 t 0.5.
+- NDQ excess -0.15 t -1.7; 2009+ +0.15 t 1.0. RUT -0.18 t -1.5; 2009+ +0.08 t 0.4.
+Verdict: the old post-witching Monday dip was real before 1993, but it has been gone (sign flipped) since 2009. Not tradable either way. Same as the week after witching.
