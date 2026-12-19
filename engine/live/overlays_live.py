@@ -6,8 +6,8 @@ A  held-share days (wheel holds >= 100 QQQ, no wheel call open): bull put spread
    0.02-delta put of the same expiry; shares covered = min(2 x equity, 15% of equity / width), so the max loss is <= 15%;
    held to expiry, closed on its expiry day when the short is within 0.5% of the money (the backtest closed it at that close,
    no assignment); a new one from the next session.
-D  every week: sell the ~7-DTE 0.15-delta put and call, buy the same strikes ~30 DTE (double calendar), net debit 1% of
-   equity x 3 (the 3x calendar); on the shorts' expiry day all four legs are closed and a new one opened.
+D  every week: sell the ~7-DTE 0.15-delta put and call, buy the same strikes ~30 DTE (double calendar), net debit 3% of
+   equity (the 3x calendar); on the shorts' expiry day all four legs are closed and a new one opened.
 S  put spread, buy days = first session of the month, or QQQ >= 3% above the last buy day's spot (re-strike after a rally):
    buy the ~30-DTE put nearest 2% below spot, sell the same expiry nearest 8% below, equity / (100 x spot) spreads; closed on
    the next buy day, on its expiry day, or once its mid is >= 4x the debit paid (then none until the next buy day).
@@ -174,9 +174,14 @@ def run(ib, args, today):
             lg = [(t, sg) for t, sg in lg if t is not None]
         return not lg or send(ib, args, st, s, "close", lg, held[s], why, today) == held[s]
 
+    def taken(s):
+        return {i for k, r in st["legs"].items() if k != s for i, *_ in r["legs"]}
+
     def opened(s, lg, n, why):
         if any(t.contract.conId in pos and t.contract.conId not in ov for t, _ in lg):
             print(f"{s}: a leg is the wheel's own contract (positions would net): skipped."); return
+        if any(t.contract.conId in taken(s) for t, _ in lg):
+            print(f"{s}: a leg is another overlay's contract (positions would net): skipped."); return
         f = send(ib, args, st, s, "open", lg, n, why, today)
         if f and not args.dry:
             st["legs"][s] = {"day": today.isoformat(), "legs": [[t.contract.conId, t.contract.right, t.contract.strike,
@@ -204,16 +209,18 @@ def run(ib, args, today):
         if not args.dry:
             save(st)
         lo, so = near(ib, stk, "P", 0.98 * spot, 30, today), near(ib, stk, "P", 0.92 * spot, 30, today)
+        if lo and lo.contract.conId in taken("S"):                   # e.g. D's long put: a strike lower instead
+            lo = opt(ib, "P", lo.contract.strike - 1, lo.contract.lastTradeDateOrContractMonth)
         if "S" in st["legs"]:
             print("S: old spread not closed yet, no new one.")
         elif lo and so and lo.contract.lastTradeDateOrContractMonth == so.contract.lastTradeDateOrContractMonth \
-                and lo.contract.strike > so.contract.strike:
+                and lo.contract.strike > so.contract.strike and lo.bid + lo.ask > so.bid + so.ask:
             debit = (lo.bid + lo.ask) / 2 - (so.bid + so.ask) / 2
             opened("S", [(lo, 1), (so, -1)], max(1, round(eq / (100 * spot))), f"2%/8% OTM put spread, debit {debit:.2f}, 1x equity")
             if "S" in st["legs"]:
                 st["legs"]["S"]["debit"] = debit; save(st)
         else:
-            print("S: no ~30-DTE 2%/8% OTM put pair in one expiry.")
+            print("S: no ~30-DTE 2%/8% OTM put pair in one expiry at a debit.")
 
     # D: weekly double calendar
     if held.get("D", 0) > 0 and exp_today("D"):
