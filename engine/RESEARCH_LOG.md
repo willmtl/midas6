@@ -10719,3 +10719,38 @@ All-in CAGR / Sharpe / DD, edge all / IS / OOS; 1.25x stack all-in; instant gap 
 More put than 0.5x does not cut drawdown: it raises it (premium bleed in 2017-19/2021 rallies). Gap loss is stuck near -23 / -31:
 the worst gap days are 2020-04/05 and 2025-04, weeks after a crash put was bought, when QQQ had rallied and the monthly 3% put
 sat ~10%+ below spot. Best: 3/10% put spread x1.0 (best CAGR, Sharpe and edge of the grid). Not adopted live.
+
+## 2026-12-19 Monthly put spread strike grid (stack_put_spread_grid.py)
+Wheel + held-shares put spread + weekly double calendar 3x + monthly put spread (long / short % OTM, x equity notional), all-in
+CAGR / Sharpe / DD, edge all / IS / OOS; 1.25x stack; gap -10 / -20:
+| Spread | All-in | Edge | 1.25x | Gap |
+|---|---|---|---|---|
+| 2/8 x1 | 44.78 / 2.10 / -10.98 | +10.26 / +24.38 / +10.67 | 56.25 / 2.05 / -14.03 | -22.7 / -32.7 |
+| 2/10 x1 | 43.63 / 2.10 / -11.41 | +8.20 / +22.86 / +7.24 | 54.73 / 2.05 / -14.85 | -22.7 / -30.6 |
+| 2/15 x1 | 40.38 / 1.96 / -12.33 | +3.02 / +7.67 / +2.97 | 50.36 / 1.91 / -15.96 | -22.7 / -29.9 |
+| 3/8 x1 | 44.28 / 2.08 / -11.08 | +9.54 / +20.44 / +10.23 | 55.57 / 2.03 / -14.03 | -22.7 / -33.5 |
+| 3/10 x1 | 43.15 / 2.08 / -11.04 | +8.49 / +18.53 / +8.17 | 54.09 / 2.03 / -14.39 | -22.7 / -31.4 |
+| 3/15 x1 | 39.92 / 1.95 / -11.53 | +4.24 / +7.22 / +4.02 | 49.75 / 1.90 / -15.00 | -22.7 / -30.8 |
+| 5/8 x1 | 44.12 / 2.12 / -12.44 | +6.52 / +15.61 / +7.32 | 55.38 / 2.07 / -16.49 | -24.3 / -35.6 |
+| 5/10 x1 | 42.99 / 2.13 / -12.72 | +4.79 / +17.62 / +4.75 | 53.90 / 2.08 / -16.81 | -24.1 / -33.5 |
+| 5/15 x1 | 39.76 / 1.98 / -12.42 | +2.21 / +6.50 / +2.85 | 49.56 / 1.93 / -16.43 | -24.1 / -31.7 |
+| 3/10 x1.25 | 42.61 / 2.04 / -11.22 | +7.58 / +18.89 / +5.84 | 53.35 / 1.99 / -14.63 | -22.7 / -30.6 |
+| 3/10 x1.5 | 42.23 / 1.97 / -11.68 | +6.23 / +16.74 / +3.60 | 52.79 / 1.93 / -15.19 | -22.7 / -30.5 |
+Plateau at long 2-3% / short 8-10% x1 (no knife edge); 2/8 x1 best. Wider shorts and bigger size cost. Not adopted live.
+
+## 2026-12-19 50-day moving average switch on the stack (stack_ma50_switch.py)
+QQQ close vs SMA50 on the decision day sizes the 2/8 put spread (at purchase) or the weekly double calendar (at week entry):
+| Variant | All-in | Edge | 1.25x | Gap -10 / -20 |
+|---|---|---|---|---|
+| no switch (2/8 x1, calendar 3x) | 44.78 / 2.10 / -10.98 | +10.26 / +24.38 / +10.67 | 56.25 / 2.05 / -14.03 | -22.7 / -32.7 |
+| spread only above MA50 | 45.38 / 2.12 / -10.98 | +10.85 / +17.19 / +11.98 | 57.04 / 2.07 / -14.40 | -22.7 / -37.1 |
+| spread only below MA50 | 44.35 / 2.00 / -12.22 | +7.22 / +7.05 / +9.58 | 55.59 / 1.96 / -15.41 | -27.6 / -37.6 |
+| spread x2 below, x0.5 above | 44.00 / 1.87 / -14.17 | +2.43 / -6.60 / +8.65 | 55.01 / 1.83 / -17.71 | -24.4 / -34.4 |
+| calendar 3x above, 1x below | 43.91 / 2.09 / -11.59 | +8.10 / +18.83 / +8.71 | 55.09 / 2.04 / -15.06 | -22.7 / -32.7 |
+| calendar 1x above, 3x below | 41.75 / 2.03 / -9.62 | +10.32 / +21.85 / +8.01 | 52.20 / 1.98 / -12.88 | -22.7 / -32.7 |
+| calendar 5x above, 1x below | 46.92 / 2.13 / -14.04 | +5.70 / +20.32 / +10.75 | 59.09 / 2.09 / -17.35 | -22.7 / -32.7 (calendar debit counted at 3x) |
+| calendar 3x above, 0 below | 43.45 / 2.08 / -12.02 | +6.74 / +15.38 / +7.73 | 54.48 / 2.03 / -15.58 | -22.7 / -32.7 |
+No switch beats the plain stack on Sharpe and edge together. Calendar 3x only below MA50 gives the lowest DD (-9.62, 1.25x
+-12.88) for -3 CAGR and -0.07 Sharpe. Spread above MA50 only: +0.6 CAGR but -20% gap -37.1 (no cover in the
+first month of a fall). Refuted as an improvement; calendar-below-MA50 noted as a drawdown dial. First run had names without the
+'A+' tag (held-shares put spread assignment off); rerun fixed.
