@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from exits import cols, exits, table
+
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
       "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
@@ -42,8 +44,8 @@ for t in ST:
             if 252 <= i < len(c) - 43 and q.index[i].year >= 1999 and not np.isnan(o[i + 1]) and not np.isnan(beta[i]):
                 r = {H: c[i + H] / o[i + 1] - 1 for H in (21, 42)}
                 qr = {H: q.values[i + H] / px["QQQ"].Open.values[px["QQQ"].index.get_loc(q.index[i + 1])] - 1 for H in (21, 42)}
-                rows.append((t in CORE, lab, q.index[i], *(r[H] * 100 for H in (21, 42)), *((r[H] - beta[i] * qr[H]) * 100 for H in (21, 42))))
-e = pd.DataFrame(rows, columns=["core", "lab", "date", "r21", "r42", "a21", "a42"])
+                rows.append((t in CORE, lab, q.index[i], *(r[H] * 100 for H in (21, 42)), *((r[H] - beta[i] * qr[H]) * 100 for H in (21, 42)), *exits(o, h, l, i, 42)))
+e = pd.DataFrame(rows, columns=["core", "lab", "date", "r21", "r42", "a21", "a42"] + cols())
 g = e.groupby(["lab", "core"], sort=False)
 out = g.agg(n=("r42", "size"), r21=("r21", "mean"), r42=("r42", "mean"), win42=("r42", lambda x: (x > 0).mean() * 100),
             a21=("a21", "mean"), a42=("a42", "mean"), alpha_win42=("a42", lambda x: (x > 0).mean() * 100),
@@ -51,3 +53,5 @@ out = g.agg(n=("r42", "size"), r21=("r21", "mean"), r42=("r42", "mean"), win42=(
             a42_1326=("a42", lambda x: x[e.loc[x.index, "date"].dt.year >= 2013].mean()))
 print("inside QQQ weak spells: mean% by indicator; core = ORCL NKE TGT LOW IBM, other = the other 63")
 print(out.rename(index={True: "core", False: "other"}, level=1).round(2).to_string())
+print("\nexits within 42d: best high median %, % hitting each target before a -20% low")
+print(table(e.assign(core=e.core.map({True: "core", False: "other"})), ["lab", "core"]).to_string())
