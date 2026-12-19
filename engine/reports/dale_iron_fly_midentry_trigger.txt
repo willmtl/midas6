@@ -1,0 +1,65 @@
+Dale SPXW 0DTE iron flies, EM 0.83, max 6 flies, last entry 15:30, 1186 days traded
+
+[.4/0/1] flies 4203 (3.5/day), credit 18.07, wing 44, P&L +0.257 pts/fly (t +2.6), stopped 72%, stopped-fly loss -3.01
+  by fly #: 0:-0.11(n1186) 1:+0.34(n1067) 2:+0.58(n833) 3:+0.33(n585) 4:+0.27(n338) 5:+0.39(n194)
+  worst day -45.3 pts ($-4,534/lot), best 54.4
+  book all: CAGR +18.2% Sharpe 1.19 DD -23.0%
+  book IS: CAGR +18.8% Sharpe 1.50 DD -23.0%
+  book OOS: CAGR +17.6% Sharpe 0.98 DD -21.7%
+  by year %: 2021:+23.1 2022:-2.5 2023:+39.2 2024:+48.2 2025:-5.6 2026:+15.5
+
+[.4/1/.5] flies 6483 (5.5/day), credit 17.89, wing 44, P&L +0.140 pts/fly (t +4.0), stopped 98%, stopped-fly loss -0.03
+  by fly #: 0:+0.00(n1186) 1:-0.01(n1160) 2:+0.22(n1135) 3:+0.11(n1082) 4:+0.18(n1007) 5:+0.40(n913)
+  worst day -28.3 pts ($-2,834/lot), best 28.7
+  book all: CAGR +15.9% Sharpe 1.74 DD -16.4%
+  book IS: CAGR +27.8% Sharpe 3.12 DD -9.8%
+  book OOS: CAGR +5.1% Sharpe 0.58 DD -16.4%
+  by year %: 2021:+51.2 2022:+8.8 2023:+26.1 2024:+34.0 2025:-0.6 2026:-13.0
+
+[.4/1/.75] flies 5523 (4.7/day), credit 16.93, wing 43, P&L +0.316 pts/fly (t +5.3), stopped 87%, stopped-fly loss -0.90
+  by fly #: 0:+0.09(n1186) 1:+0.16(n1082) 2:+0.52(n988) 3:+0.33(n875) 4:+0.43(n758) 5:+0.54(n634)
+  worst day -48.8 pts ($-4,884/lot), best 40.8
+  book all: CAGR +32.7% Sharpe 2.30 DD -15.9%
+  book IS: CAGR +35.3% Sharpe 3.00 DD -10.4%
+  book OOS: CAGR +30.2% Sharpe 1.82 DD -15.9%
+  by year %: 2021:+55.9 2022:+29.1 2023:+22.3 2024:+61.4 2025:+33.8 2026:+1.0
+
+[.4/1/1] flies 5646 (4.8/day), credit 17.63, wing 43, P&L +0.351 pts/fly (t +4.0), stopped 71%, stopped-fly loss -3.04
+  by fly #: 0:-0.11(n1186) 1:+0.31(n1067) 2:+0.29(n1039) 3:+0.65(n891) 4:+0.64(n792) 5:+0.58(n671)
+  worst day -46.9 pts ($-4,690/lot), best 81.8
+  book all: CAGR +34.9% Sharpe 1.44 DD -38.4%
+  book IS: CAGR +19.4% Sharpe 1.10 DD -38.4%
+  book OOS: CAGR +52.8% Sharpe 1.69 DD -26.8%
+  by year %: 2021:+33.1 2022:-14.3 2023:+48.9 2024:+66.4 2025:+20.5 2026:+74.7
+
+[.4/1/1.5] flies 4301 (3.6/day), credit 18.12, wing 44, P&L +0.225 pts/fly (t +1.4), stopped 39%, stopped-fly loss -9.37
+  by fly #: 0:+0.22(n1186) 1:+0.26(n1068) 2:+0.15(n819) 3:+0.19(n584) 4:+0.66(n399) 5:-0.28(n245)
+  worst day -313.8 pts ($-31,385/lot), best 61.0
+  book all: CAGR +10.4% Sharpe 0.53 DD -51.6%
+  book IS: CAGR -12.3% Sharpe -0.35 DD -51.6%
+  book OOS: CAGR +39.3% Sharpe 1.12 DD -45.0%
+  by year %: 2021:-4.4 2022:-35.0 2023:+8.9 2024:+40.7 2025:+29.4 2026:+46.4
+
+[.4/1/2] flies 3886 (3.3/day), credit 18.41, wing 44, P&L +0.058 pts/fly (t +0.3), stopped 20%, stopped-fly loss -16.66
+  by fly #: 0:-0.25(n1186) 1:+0.22(n1068) 2:-0.16(n716) 3:+0.29(n485) 4:+0.99(n276) 5:-0.06(n155)
+  worst day -248.2 pts ($-24,823/lot), best 72.6
+  book all: CAGR -4.4% Sharpe 0.11 DD -82.0%
+  book IS: CAGR -40.0% Sharpe -1.36 DD -81.7%
+  book OOS: CAGR +52.7% Sharpe 1.32 DD -41.1%
+  by year %: 2021:-26.6 2022:-69.9 2023:-1.2 2024:+48.2 2025:+32.4 2026:+78.4
+
+[0/0/1] flies 4642 (3.9/day), credit 16.65, wing 34, P&L -0.007 pts/fly (t -0.1), stopped 77%, stopped-fly loss -2.33
+  by fly #: 0:-0.15(n1186) 1:+0.15(n1091) 2:+0.23(n896) 3:-0.16(n683) 4:-0.06(n467) 5:-0.28(n319)
+  worst day -29.5 pts ($-2,946/lot), best 49.7
+  book all: CAGR -1.7% Sharpe -0.04 DD -42.6%
+  book IS: CAGR -0.7% Sharpe 0.02 DD -42.6%
+  book OOS: CAGR -2.7% Sharpe -0.08 DD -29.1%
+  by year %: 2021:+22.9 2022:-30.1 2023:+14.1 2024:+3.4 2025:-17.7 2026:+8.4
+
+[0/1/1] flies 5995 (5.1/day), credit 16.40, wing 34, P&L +0.132 pts/fly (t +1.9), stopped 75%, stopped-fly loss -2.41
+  by fly #: 0:-0.15(n1186) 1:+0.15(n1091) 2:+0.07(n1067) 3:+0.35(n967) 4:+0.34(n900) 5:+0.12(n784)
+  worst day -41.4 pts ($-4,141/lot), best 57.3
+  book all: CAGR +11.4% Sharpe 0.66 DD -39.2%
+  book IS: CAGR +5.7% Sharpe 0.45 DD -39.2%
+  book OOS: CAGR +17.5% Sharpe 0.82 DD -32.4%
+  by year %: 2021:+44.5 2022:-22.1 2023:+4.8 2024:+44.5 2025:-14.8 2026:+30.7
