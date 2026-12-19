@@ -29,10 +29,20 @@ def fwd(px, i):
     return [px.iloc[i + h] / px.iloc[i] - 1 if i + h < len(px) else np.nan for h in H]
 
 
+def path(b, px, i):
+    """60d hold from close i: best high (hindsight) and +10/20/30% targets hit before a -20% low (tradable)."""
+    if i + 60 >= len(px):
+        return {'max60': np.nan, '+10%': np.nan, '+20%': np.nan, '+30%': np.nan}
+    hi = b['adj_high'].values[i + 1:i + 61] / px.iloc[i] - 1
+    stop = np.flatnonzero(b['adj_low'].values[i + 1:i + 61] / px.iloc[i] - 1 <= -.2)
+    return {'max60': hi.max(), **{f'+{g:.0%}': float((hi[:stop[0] if len(stop) else 60] >= g).any()) for g in (.1, .2, .3)}}
+
+
 rows, base_ret, base_earn = [], [], []
 for tk, g in ev.groupby('ticker'):
     try:
-        px = data.bars(tk, start=START)['adj_close']
+        b = data.bars(tk, start=START)
+        px = b['adj_close']
         er = data.earnings(tk).dropna(subset=['report_date', 'eps_actual'])
     except Exception as e:
         print(f'skip {tk}: {e}')
@@ -45,7 +55,7 @@ for tk, g in ev.groupby('ticker'):
     er['beat'] = (er['eps_actual'] > er['eps_estimate']).where(er['eps_estimate'].notna())
     base_earn.append(er[er['report_date'] >= g['week'].min()])
     for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
-        base_ret.append(np.subtract(fwd(px, i), fwd(s, i)))
+        base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
     last = None
     for _, e in g.sort_values('week').iterrows():
         if last is not None and e['week'] - last < pd.Timedelta(days=90):
@@ -58,13 +68,14 @@ for tk, g in ev.groupby('ticker'):
         rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
                      'beat': nxt['beat'].iloc[0] if len(nxt) else np.nan,
                      'yoy': nxt['yoy'].iloc[0] if len(nxt) else np.nan,
+                     **path(b, px, i),
                      **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
 
 R = pd.DataFrame(rows)
 bad = (R[[f'ex{h}' for h in H]].abs() > 5).any(axis=1)   # >500%: reused symbol (BBBY after the 2023 bankruptcy)
 print('dropped as bad price data:', R.loc[bad, ['ticker', 'week']].to_dict('records'))
 R = R[~bad]
-B = pd.DataFrame(base_ret, columns=[f'ex{h}' for h in H])
+B = pd.DataFrame(base_ret)
 E = pd.concat(base_earn)
 pd.set_option('display.width', 250, 'display.max_rows', 500, 'display.max_colwidth', 32)
 
@@ -75,11 +86,14 @@ def summary(name, d):
         x = d[f'ex{h}'].dropna()
         t = x.mean() / x.std() * np.sqrt(len(x)) if len(x) > 2 else np.nan
         out += f' | {h}d {x.mean()*100:+5.1f}% med {x.median()*100:+5.1f} win {(x > 0).mean()*100:3.0f}% t {t:4.1f}'
+    if 'max60' in d:
+        out += f' | best high 60d med {d["max60"].median()*100:+5.1f}%, hit before -20%: ' + ' '.join(
+            f'{k} {d[k].mean()*100:3.0f}%' for k in ('+10%', '+20%', '+30%'))
     print(out)
 
 
 print(f'{len(R)} spike events, {R["ticker"].nunique()} tickers, {R["week"].min()} .. {R["week"].max()}')
-print('excess return vs SPY after entry (mean, median, % above SPY, t-stat):')
+print('excess return vs SPY after entry (mean, median, % above SPY, t-stat); best high = raw, hindsight; targets = raw, tradable:')
 summary('baseline (same names)', B.assign(beat=E['beat'].mean(), yoy=E['yoy'].mean()))
 summary('all spikes', R)
 summary('breakout (>=5000%)', R[R['growth'] >= 5000])
@@ -87,4 +101,4 @@ summary('growth < 5000%', R[R['growth'] < 5000])
 summary('all-searches list', R[R['category'] == 0])
 summary('category lists only', R[R['category'] != 0])
 print()
-print(R.drop(columns='category').assign(**{f'ex{h}': (R[f'ex{h}'] * 100).round(1) for h in H}).to_string(index=False))
+print(R.drop(columns='category').assign(**{f'ex{h}': (R[f'ex{h}'] * 100).round(1) for h in H}, max60=(R['max60'] * 100).round(1)).to_string(index=False))
