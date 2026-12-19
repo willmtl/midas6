@@ -10148,3 +10148,15 @@ Standalone long, cash 0, Sharpe 1985-2005 / 2006+ (B&H S&P 0.66/0.53, Nasdaq 0.5
 - long while RSI > SMA: S&P 0.46/0.11, Nasdaq 1.08/0.28 (old-era momentum, died 2006+, cf. era decay)
 - entry in dip only: S&P 0.25/-0.09, Nasdaq 0.47/0.19; + over 200d: Nasdaq 0.57/0.37 (exp 10%, DD -11); every layer mix < B&H 2006+.
 Verdict: refuted as index timing. Only lead = dip in an uptrend (over 200d) at 40d, generic buy-the-dip, too rare as standalone.
+
+## 2026-12-19 Why the theme sheet shows no edge (engine/experiments/event_diagnosis.py, S&P 1985+)
+Events do move the market: day-0 |move| 1.2-4.5x a normal day (QE 4.5x, yen 2.8x, pres election 2.5x, tariff 2.1x, credit 1.9x);
+only taper (0.7x) and oil spike (0.8x) don't. Risk after (20d vol vs before): ~1x except vol shock 1.7x, yen 1.3x, credit/tariff 1.2x.
+Three reasons no forward edge:
+1. Priced before: 20d return before the event day well below normal: credit -8.3% (t -10), yen -6.5 (t -4.3), QE -8.5 (t -2.1),
+   vol shock -5.0, dollar -2.3, war news all -1.8 (t -2.7, threats -2.1). News peaks after the selloff; the sheet enters after it.
+2. Direction depends on content: day-0 means ~0 with big |moves| (ups and downs cancel when pooled).
+3. Reversal after the day-0 reaction: post-40d return after a day-0 drop minus after a rise is positive for most types
+   (QE +21, vol shock +10, credit +4.5, tariff +4.8); continuation only for presidential (+4..+7) and war threats/labelled 40d.
+Post-event excess from day-0 close: ~0 (|t| < 2) except QE +8.0% 40d (t 2.1, n 8) and foreign votes +1.9% 10d (t 2.7, n 6).
+Next: test the event-day reaction (fade the day-0 drop) against non-event days with the same drop and the same prior selloff.
