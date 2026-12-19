@@ -244,7 +244,9 @@ services:
 
   sentiment:
     build: ./sentiment
-    command: sh -c "python manage.py migrate --noinput && python manage.py backfill && python manage.py transcripts"
+    # daily: trending snapshot, then transcripts (capped so the next snapshot is never skipped)
+    command: sh -c "python manage.py migrate --noinput && while true; do python manage.py trending; timeout 20h python manage.py transcripts; sleep 4h; done"
+    restart: unless-stopped
     volumes:
       - ./sentiment:/app
     depends_on:

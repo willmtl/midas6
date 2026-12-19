@@ -12,3 +12,14 @@ class Video(models.Model):
     channel = models.TextField()
     views = models.BigIntegerField()  # total views at fetched_at, not views during that week
     fetched_at = models.DateTimeField(auto_now=True)
+
+
+class Trending(models.Model):
+    """A video on a country's YouTube trending list on a given day (our daily snapshot or Kaggle)."""
+    video = models.ForeignKey(Video, on_delete=models.CASCADE)
+    region = models.CharField(max_length=2)
+    date = models.DateField(db_index=True)
+    views = models.BigIntegerField()  # total views that day
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["video", "region", "date"], name="trending_once_per_day")]

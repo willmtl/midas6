@@ -2,20 +2,13 @@
 
 Skips weeks already stored, so re-run daily until the free quota (10k units, ~99 weeks) covers all weeks.
 """
-import json, os, urllib.error, urllib.parse, urllib.request
+import urllib.error
 from datetime import datetime, time, timedelta, timezone
 
 from django.core.management.base import BaseCommand
 
+from youtube.api import MUSIC, get
 from youtube.models import Video
-
-API = "https://www.googleapis.com/youtube/v3/"
-
-
-def get(endpoint, **params):
-    params["key"] = os.environ["YOUTUBE_API_KEY"]
-    with urllib.request.urlopen(API + endpoint + "?" + urllib.parse.urlencode(params)) as r:
-        return json.load(r)
 
 
 def iso(d):
@@ -45,7 +38,7 @@ class Command(BaseCommand):
             except urllib.error.HTTPError as e:
                 self.stderr.write(f"stopped at week {week}: HTTP {e.code} {e.read().decode()[:300]}")
                 return
-            items = [v for v in items if v["snippet"].get("categoryId") != "10"]  # 10 = Music
+            items = [v for v in items if v["snippet"].get("categoryId") != MUSIC]
             for v in items:
                 s = v["snippet"]
                 Video.objects.update_or_create(video_id=v["id"], defaults=dict(
