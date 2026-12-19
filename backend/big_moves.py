@@ -8,6 +8,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from exits import cols, exits, table
+
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
       "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
@@ -72,9 +74,9 @@ for t in ST:
                 b = max(TP, oo[up[0]] / e - 1)
             else:
                 b = c[i + H] / e - 1
-            rows.append((t, lab, ix[i], *(c[i + k] / e - 1 for k in (5, 10, 20)), c[i + 21] / e - 1, c[i + H] / e - 1, hh.max() / e - 1, b, vol63[i]))
+            rows.append((t, lab, ix[i], *(c[i + k] / e - 1 for k in (5, 10, 20)), c[i + 21] / e - 1, c[i + H] / e - 1, hh.max() / e - 1, b, vol63[i], *exits(o, h, l, i, H)))
 
-r = pd.DataFrame(rows, columns=["t", "lab", "date", "r5", "r10", "r20", "r21", "r42", "mx", "br", "vol"])
+r = pd.DataFrame(rows, columns=["t", "lab", "date", "r5", "r10", "r20", "r21", "r42", "mx", "br", "vol"] + cols())
 r[["r5", "r10", "r20", "r21", "r42", "mx", "br"]] *= 100
 hiv = r.vol >= r[r.lab == "random day"].vol.quantile(2 / 3)  # most volatile third of stock-days
 pct = lambda m: m.mean() * 100
@@ -86,6 +88,9 @@ for lab, x in r.groupby("lab", sort=False):
           f"{pct(x.r42 >= 10):>6.0f}{pct(x.r42 >= 20):>6.0f}{pct(x.r42 <= -10):>6.0f}{pct(x.mx >= 20):>6.0f}"
           f"{x.br.mean():>6.1f}{pct(x.br > 0):>5.0f}{x[~late].br.mean():>7.1f}{x[late].br.mean():>6.1f}{pct(v.r42 >= 20):>10.0f}")
 
+print("\nexits within 42d: best high median %, % hitting each target before a -20% low; all 68, then MSFT")
+print(table(r, "lab").to_string())
+print(table(r[r.t == "MSFT"], "lab").to_string())
 print("\nfiring in the last 10 trading days")
 for t, dt, lab in sorted(now, key=lambda z: z[1], reverse=True):
     print(f"  {dt}  {t:<6}{lab}")

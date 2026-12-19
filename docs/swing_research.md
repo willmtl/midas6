@@ -184,3 +184,51 @@ target within 126 days before any low of -20% (a -20% stop):
 - After a -50% crash of its own, more than half reached +40% before a -20% stop. The rest are mostly stopped out, so
   the payoff is all or nothing.
 - ORCL's 2025-12-12 -40% event: high +11% within 42d, then the -20% stop came before +20%.
+
+## Redone with best high + targets (`backend/exits.py`)
+
+Shared helper: buy the next open; best high within the hold (hindsight, median) and % of trades whose high hit each
+target before the low hit the stop (tradable; a day touching both counts as stopped).
+
+### Big moves, 42d, stop -20% (`big_moves.py`)
+
+| Setup (all 68) | n | best high | +10% | +20% | +30% | +40% |
+|---|---|---|---|---|---|---|
+| random day | 449k | 8% | 38% | 12% | 4% | 2% |
+| earnings gap up >= 10% | 157 | 13% | 64% | 36% | 15% | 9% |
+| no earnings, gap up >= 4% on 3x volume | 279 | 11% | 53% | 27% | 16% | 10% |
+| 3m return > 30% at a 52w high | 2149 | 11% | 52% | 25% | 14% | 7% |
+| drawdown <= -30%, reclaims 50d | 1416 | 15% | 64% | 36% | 19% | 10% |
+| **drawdown <= -40%, reclaims 50d** | 700 | **18%** | **69%** | **42%** | **25%** | **15%** |
+| first 52w high in 6 months / squeeze / golden cross | | 7% | 33-36% | 8-10% | 3-4% | 1-2% |
+
+- With targets, the drawdown-reclaim setups move from "lottery" to the best: the old -10% stop cut them; with a -20%
+  stop, 42% reach +20%. The earnings gap >= 10% is second.
+- Breakout setups (new high, squeeze, golden cross) are below a random day on every target.
+- MSFT: no setup reaches +30% before a -20% low; random day +20% 9%. Drawdown reclaims: +10% 58-71%, +20% 14-17%.
+  MSFT is a +10% stock in 2 months, not +20%.
+
+### Dip entries, 21d, stop -10%, targets +5/+10/+20% (`swing_entry.py`)
+
+| Setup | n | best high | +5% | +10% | +20% |
+|---|---|---|---|---|---|
+| random day | 451k | 5% | 49% | 20% | 4% |
+| drawdown hits -15% | 6132 | 7% | 59% | 29% | 5% |
+| 63d Sortino < -3 | 3305 | 7% | 59% | 32% | 10% |
+| RSI(14) < 30 | 4519 | 7% | 59% | 29% | 8% |
+| RSI(2) < 2 above 200d (best by Sharpe before) | 2449 | 5% | 50% | 21% | 4% |
+| Bollinger / Stochastic dips on leaders | | 6% | 55% | 22-23% | 4% |
+
+- The calm dips that had the best Sharpe (RSI(2) < 2 above the 200d) have no more upside than a random day: they are
+  small, steady trades. Upside comes from the deep, volatile dips (drawdown -15%, Sortino < -3).
+
+### Weak-QQQ alpha + indicator, 42d, stop -20% (`weak_alpha_dips.py`)
+
+| Core 5 (ORCL NKE TGT LOW IBM) | n | best high | +10% | +20% | +30% |
+|---|---|---|---|---|---|
+| any weak day | 10785 | 11% | 52% | 18% | 6% |
+| RSI(2) < 5 | 405 | 13% | 59% | 24% | 9% |
+| Stochastic(5) < 5 | 557 | 12% | 56% | 23% | 9% |
+| close crosses above 50d | 418 | 10% | 50% | 13% | 4% |
+
+- RSI(2) < 5 is still the best trigger; realistic target on these names is +10% (59%), +20% only 24%.

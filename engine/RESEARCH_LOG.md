@@ -10673,3 +10673,11 @@ Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with recl
 - Put Christmas tree 1-3-2 (+2% / ATM / -2%; exits at 50% of max profit, spot below the low wing, or 7 DTE): SPY -0.21 (t -2.7), QQQ -0.43 (t -4.5), ba QQQ -0.69 (t -6.5). Worst of the five: 101 / 120 trades, 1 reached the target; half are stopped at the low wing.
 - Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
 Verdict: none adds an edge. Don't paper trade them as a new source of return.
+
+### Second batch (batman, seagull, double fly, reverse jade lizard, call ladder) + VIX / price / RSI gates: refuted (2026-12-19)
+
+`five_plans.py more` (batch 2 alone) and `five_plans.py gates` (all 10 plans, entries only on gate days: VIX 1y rank >= / < .5, above / below SMA200 and SMA50, RSI14 < 40 / > 60, none; 180 tests per fill). Full table: engine/reports/five_plans_gates.csv. Bar: |t| >= 3.4 on SPY and QQQ, same sign in both halves.
+- Nothing passes. Batch 2 ungated: call ladder QQQ -0.30% of spot (t -2.7 ba), double fly SPY -0.21 / QQQ -0.46 (t -4.7 / -5.0), batman, seagull about zero.
+- The strongest negatives are robust: the double fly and the put Christmas tree lose under every gate (t -2.2 to -5).
+- The best positive is the reverse jade lizard above SMA50: SPY +0.49% of spot (t 4.34 mid, 3.55 ba, 66 trades), QQQ +0.31 (t 2.47, 95 trades), both halves positive. A plain -2% short put with the same exits and gate: SPY +0.29 (t 2.99, 9.3 days held), QQQ +0.35 (t 3.10, 8.6 days). Per day held, the call spread helps on SPY (0.040 vs 0.031) and hurts on QQQ (0.026 vs 0.041). So the edge is the short put, which the wheel already sells; the call spread is noise.
+- Seagull above SMA50 / RSI > 60 (t ~2.0-2.4) and synthetic + call above SMA50 (t 2.2-2.7) are long delta in an uptrend, under the bar.
