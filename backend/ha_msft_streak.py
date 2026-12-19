@@ -124,3 +124,14 @@ for name, lo in PERIODS:
     for k in range(1, 13):
         s = Ls[Ls >= k]
         print(f"{k:<4}{len(s):>6}{(s > k).mean()*100:>6.0f}{(s - k).mean():>6.1f}")
+
+# after k greens: price % from the k-th green's close to the next open after the first red
+for name, lo in PERIODS:
+    rs = [(L, st) for gr, L, st in runs if gr and st >= lo and st + L + 1 < len(d)]
+    print(f"\n{T} {name}: after k greens, price % from k-th green close to exit (next open after red), buy-hold {bh(lo)*1e4:.1f} bp/day")
+    print(f"{'k':<4}{'n':>6}{'avg%':>7}{'med%':>7}{'win%':>6}{'days':>6}{'bp/day':>8}")
+    for k in range(1, 11):
+        s = [(L, st) for L, st in rs if L >= k]
+        r = pd.Series([op[st + L + 1] / cl[st + k - 1] - 1 for L, st in s])
+        days = sum(L - k + 1 for L, _ in s) / len(s)
+        print(f"{k:<4}{len(s):>6}{r.mean()*100:>7.2f}{r.median()*100:>7.2f}{(r>0).mean()*100:>6.0f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
