@@ -50,28 +50,47 @@ def one(path):
         m[:, 0] = m[:, NS - 1:] = False   # 09:45 .. 15:30 bar closes (skip the open bar and the last bar)
         d, s = np.nonzero(m)
         ev.append(pd.DataFrame({'tk': tk, 'day': days[d], 's': s, 'side': side, 'w': wick[d, s],
-                                'nx': side * (r_next[d, s] - base_next[s]), 'eod': side * (r_eod[d, s] - base_eod[s]),
+                                'nx': side * (r_next[d, s] - base_next[s]), 'eod': side * (r_eod[d, s] - base_eod[s]), 'raw': r_eod[d, s],
                                 'hh': hh_next[d, s] if side == 1 else (L[d, np.minimum(s + 1, NS - 1)] < L[d, s])}))
+    # running daily candle at each bar close: day open .. running high/low .. this close
+    cH, cL = np.maximum.accumulate(H, 1), np.minimum.accumulate(L, 1)
+    crng = cH - cL
+    run = []
+    for side, body, wick in ((1, C > O[:, :1], (cH - C) / np.where(crng > 0, crng, np.nan)),
+                             (-1, C < O[:, :1], (C - cL) / np.where(crng > 0, crng, np.nan))):
+        m = body.copy()
+        m[:, 0] = m[:, NS - 1:] = False
+        d, s = np.nonzero(m)
+        run.append(pd.DataFrame({'tk': tk, 'day': days[d], 's': s, 'side': side, 'w': wick[d, s],
+                                 'move': side * (C[d, s] / O[d, 0] - 1), 'eod': side * (r_eod[d, s] - base_eod[s]), 'raw': r_eod[d, s]}))
     # daily candles
     do, dh, dl = O[:, 0], H.max(1), L.min(1)
     dr = dh - dl
     day = pd.DataFrame({'tk': tk, 'day': days, 'o': do, 'h': dh, 'l': dl, 'c': dc, 'big': dr >= np.nanmedian(dr)})
-    return pd.concat(ev), day
+    grid = (pd.DataFrame({'day': np.repeat(days, NS), 's': np.tile(np.arange(NS), len(days)), 'spy': r_eod.ravel()})
+            if tk == 'SPY' else None)
+    return pd.concat(ev), day, pd.concat(run), grid
 
 
 def tstat(x, day):
-    m = x.groupby(day).mean()
-    return m.mean() / m.std() * np.sqrt(len(m))
+    """t of the pooled mean, standard error clustered by day."""
+    u = (x - x.mean()).groupby(day).sum()
+    return x.mean() / (np.sqrt((u ** 2).sum()) / len(x))
 
 
 def table(ev, col):
-    """bp = mean of day means (day-clustered, same weighting as t), overall and by era."""
+    """Pooled mean (bp) and day-clustered t, overall and by era."""
     rows = []
     for lab, e in ev.groupby('wb', observed=True):
-        dm = e[col].groupby(e.day).mean()
-        rows.append({'wick': lab, 'n': len(e), f'{col} bp': dm.mean() * 1e4, 't': tstat(e[col], e.day),
-                     **{f'{a[2:]}-{b[2:]}': dm[a:b].mean() * 1e4 for a, b in ERAS}})
+        rows.append({'wick': lab, 'n': len(e), f'{col} bp': e[col].mean() * 1e4, 't': tstat(e[col], e.day),
+                     **{f'{a[2:]}-{b[2:]}': e[col][(e.day >= a) & (e.day <= b + '-12-31')].mean() * 1e4 for a, b in ERAS}})
     return pd.DataFrame(rows).round(2)
+
+
+def spy_adj(e, spy):
+    """Stock move to the close minus SPY's over the same bars (signed by side): removes the market day."""
+    r = e.merge(spy, on=['day', 's'], how='left')
+    return r.assign(vs_spy=r.side * (r.raw - r.spy))
 
 
 def run():
@@ -80,6 +99,7 @@ def run():
         out = [r for r in ex.map(one, files, chunksize=20) if r is not None]
     ev = pd.concat([o[0] for o in out], ignore_index=True)
     ev['wb'] = wick_bucket(ev.w)
+    sp = pd.concat([o[3] for o in out if o[3] is not None])
     for name, e in (('stocks', ev[~ev.tk.isin(ETFS)]), ('SPY/QQQ/IWM', ev[ev.tk.isin(ETFS)])):
         for side, lab in ((1, 'GREEN bar, upper wick bucket (signed: + = continues up)'),
                           (-1, 'RED bar, lower wick bucket (signed: + = continues down)')):
@@ -89,6 +109,9 @@ def run():
             print(table(x, 'nx').to_string(index=False))
             print('to the day close, excess vs same slot:')
             print(table(x, 'eod').to_string(index=False))
+            if name == 'stocks':
+                print('to the day close, minus SPY over the same bars:')
+                print(table(spy_adj(x, sp), 'vs_spy').to_string(index=False))
             print('P(next bar extends the high/low):', x.groupby('wb', observed=True).hh.mean().round(3).to_dict())
         x = e[(e.side == 1) & (e.w <= .1)]
         print(f'{name} green no-top-wick to close by time of day (bp):',
@@ -96,6 +119,24 @@ def run():
                         observed=True).eod.agg(lambda v: round(v.mean() * 1e4, 1)).to_dict())
 
     del ev, e, x
+    rd = pd.concat([o[2] for o in out], ignore_index=True)
+    rd['wb'] = wick_bucket(rd.w)
+    for name, e in (('stocks', rd[~rd.tk.isin(ETFS)]), ('SPY/QQQ/IWM', rd[rd.tk.isin(ETFS)])):
+        for side, lab in ((1, 'UP so far, running daily candle upper wick (+ = continues up)'),
+                          (-1, 'DOWN so far, running daily candle lower wick (+ = continues down)')):
+            x = e[e.side == side]
+            print(f'\n=== {name} {lab}: bar close to the day close, excess vs same slot')
+            print(table(x, 'eod').to_string(index=False))
+            if name == 'stocks':
+                print('minus SPY over the same bars:')
+                print(table(spy_adj(x, sp), 'vs_spy').to_string(index=False))
+            x = x[x.w <= .1]
+            print('  wick <= 10% by time of day (bp):', x.groupby(pd.cut(x.s, [0, 2, 6, 14, 20, 25],
+                  labels=['10:00', '10:30-11:30', '11:45-13:45', '14:00-15:15', '15:30']), observed=True)
+                  .eod.agg(lambda v: round(v.mean() * 1e4, 1)).to_dict())
+            print('  wick <= 10% by move so far (bp):', x.groupby(pd.cut(x.move, [0, .005, .01, .02, .04, 1]), observed=True)
+                  .eod.agg(lambda v: round(v.mean() * 1e4, 1)).to_dict())
+    del rd, e, x
     # daily candles: forward 3/10/40 close-to-close minus all days of the same ticker
     dd = pd.concat([o[1] for o in out]).drop_duplicates(['tk', 'day']).sort_values(['tk', 'day']).reset_index(drop=True)
     for h in (1, 3, 10, 40):
