@@ -2,8 +2,12 @@
 
 Not the Data API (its captions endpoint only serves your own videos): scrapes YouTube, no quota but may be IP-blocked.
 """
+import os
+import time
+
 from django.core.management.base import BaseCommand
 from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api.proxies import GenericProxyConfig
 from youtube_transcript_api._errors import CouldNotRetrieveTranscript, NoTranscriptFound, RequestBlocked, YouTubeRequestFailed
 
 from youtube.models import Video
@@ -13,7 +17,8 @@ class Command(BaseCommand):
     help = "Fill Video.transcript for videos not fetched yet"
 
     def handle(self, **_):
-        api = YouTubeTranscriptApi()
+        proxy = os.environ.get("TRANSCRIPT_PROXY")  # the vpn service, so YouTube blocks a VPN address, not the home one
+        api = YouTubeTranscriptApi(proxy_config=GenericProxyConfig(http_url=proxy, https_url=proxy) if proxy else None)
         for v in Video.objects.filter(transcript__isnull=True).order_by("-week", "-views"):
             try:
                 tl = api.list(v.video_id)
@@ -29,3 +34,4 @@ class Command(BaseCommand):
                 v.transcript = ""  # disabled, none, private or age-restricted: don't retry
             v.save(update_fields=["transcript", "transcript_lang"])
             self.stdout.write(f"{v.video_id}: {v.transcript_lang or '-'} {len(v.transcript)} chars")
+            time.sleep(10)  # stay under YouTube's rate limit; when blocked anyway the service retries after its 4h sleep
