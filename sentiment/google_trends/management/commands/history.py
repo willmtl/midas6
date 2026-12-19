@@ -8,6 +8,8 @@ from django.core.management.base import BaseCommand
 from google_trends import api
 from google_trends.models import WeekQuery
 
+PAUSE = 30  # s between requests; 10 s drew 429s within ~20 requests
+
 # 0 = all searches; the rest let brands that never reach the national top 25 show up in their niche
 CATEGORIES = {0: "All", 44: "Beauty & Fitness", 71: "Food & Drink", 276: "Restaurants", 18: "Shopping", 68: "Apparel",
               432: "Toys", 8: "Games", 47: "Autos & Vehicles", 5: "Computers & Electronics", 78: "Consumer Electronics",
@@ -22,20 +24,29 @@ class Command(BaseCommand):
         get = api.client()
         done = set(WeekQuery.objects.values_list("week", "category").distinct())
         monday = date.today() - timedelta(days=date.today().weekday() + 7)  # last complete week
-        weeks = []
+        blocks = []  # 5 consecutive weeks of one category share one explore request (one comparison item each)
         while monday >= date(2004, 1, 5):
-            weeks += [(monday, c) for c in CATEGORIES if (monday, c) not in done]
-            monday -= timedelta(weeks=1)
-        for n, (week, cat) in enumerate(weeks, 1):
+            block = [monday - timedelta(weeks=i) for i in range(5) if monday - timedelta(weeks=i) >= date(2004, 1, 5)]
+            blocks += [(cat, [w for w in block if (w, cat) not in done]) for cat in CATEGORIES]
+            monday -= timedelta(weeks=5)
+        blocks = [(cat, ws) for cat, ws in blocks if ws]
+        for n, (cat, ws) in enumerate(blocks, 1):
             try:
-                w = api.widgets(get, "", f"{week} {week + timedelta(days=6)}", cat)["RELATED_QUERIES"]
-                lists = get("widgetdata/relatedsearches", req=json.dumps(w["request"]), token=w["token"])["default"]["rankedList"]
+                req = {"comparisonItem": [{"keyword": "", "geo": "US", "time": f"{w} {w + timedelta(days=6)}"} for w in ws],
+                       "category": cat, "property": ""}
+                related = [w for w in get("explore", req=json.dumps(req))["widgets"] if w["id"].startswith("RELATED_QUERIES")]
+                time.sleep(PAUSE)
+                for w in related:
+                    week = next((d for d in ws if str(d) in json.dumps(w["request"])), None)
+                    if week is None:
+                        continue  # can't tell which week: refetched next run
+                    lists = get("widgetdata/relatedsearches", req=json.dumps(w["request"]), token=w["token"])["default"]["rankedList"]
+                    rows = [WeekQuery(week=week, category=cat, list=name, query=k["query"], value=k["value"])
+                            for name, l in zip(["top", "rising"], lists) for k in l["rankedKeyword"]]
+                    rows = rows or [WeekQuery(week=week, category=cat, list="none", query="", value=0)]  # so it isn't refetched
+                    WeekQuery.objects.bulk_create(rows, ignore_conflicts=True)
+                    time.sleep(PAUSE)
             except urllib.error.HTTPError as e:
-                self.stdout.write(f"stopped at {week} {CATEGORIES[cat]}: {e}")  # 429: rate limited, next run continues
+                self.stdout.write(f"stopped at {ws[0]} {CATEGORIES[cat]}: {e}")  # 429: rate limited, next run continues
                 return
-            rows = [WeekQuery(week=week, category=cat, list=name, query=k["query"], value=k["value"])
-                    for name, l in zip(["top", "rising"], lists) for k in l["rankedKeyword"]]
-            rows = rows or [WeekQuery(week=week, category=cat, list="none", query="", value=0)]  # so it isn't refetched
-            WeekQuery.objects.bulk_create(rows, ignore_conflicts=True)
-            self.stdout.write(f"{n}/{len(weeks)} {week} {CATEGORIES[cat]}: {len(rows)} queries")
-            time.sleep(60)  # 10 s drew 429s within ~20 requests (shared IP with interest)
+            self.stdout.write(f"{n}/{len(blocks)} {ws[0]} {CATEGORIES[cat]}: {len(related)} weeks")

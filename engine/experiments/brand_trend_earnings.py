@@ -1,10 +1,10 @@
 """Brand search spikes -> next earnings and the stock 5-60 trading days later.
 Events: a branded query in a Google Trends weekly 'rising' list (sentiment DB: google_trends WeekQuery x QueryBrand x
-BrandTicker, any category). Entry = close of the first session after the spike week (the week is known by Sunday).
+BrandTicker owner as of the spike week, any category). Entry = close of the first session after the spike week (the week is known by Sunday).
 Per ticker, a spike within 90 days of the last kept one is the same event. Returns are split-adjusted, minus SPY.
 Earnings: the first report after the spike week: beat = EPS above estimate, yoy = EPS above the same quarter a year
 earlier. Baselines: every report of the same tickers; every Monday entry of the same tickers.
-Caveats: parent tickers are as of today (Activision -> MSFT even before 2023); EODHD estimates not point-in-time.
+Caveats: owner history from Claude Opus, not verified line by line; EODHD estimates not point-in-time.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/brand_trend_earnings.py"""
 import numpy as np
 import pandas as pd
@@ -16,10 +16,13 @@ H = [5, 10, 20, 40, 60]
 START = '2004-01-01'
 
 with psycopg2.connect('postgres://rotation:rotation@db:5432/sentiment') as c:
-    ev = pd.read_sql("""select t.ticker, w.week, w.query, w.value as growth, w.category, q.brand
-        from google_trends_weekquery w join google_trends_querybrand q on q.query = w.query
+    ev = pd.read_sql("""select o->>'ticker' as ticker, o->>'company' as company, w.week, w.query, w.value as growth,
+        w.category, q.brand from google_trends_weekquery w join google_trends_querybrand q on q.query = w.query
         join google_trends_brandticker t on t.brand = q.brand
-        where w.list = 'rising' and t.ticker <> '' order by w.week""", c)
+        cross join lateral (select o from jsonb_array_elements(t.owners) o where (o->>'from')::date <= w.week
+                            order by (o->>'from')::date desc limit 1) x
+        where w.list = 'rising' order by w.week""", c)   # owner as of the spike week
+ev = ev[ev['ticker'] != '']
 ev['week'] = pd.to_datetime(ev['week'])
 
 spy = data.bars('SPY', start=START)['adj_close']

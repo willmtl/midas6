@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 from unittest import mock
 
 from django.core.management import call_command
@@ -23,3 +23,24 @@ class QueryBrandsTest(TestCase):
         with mock.patch("google_trends.management.commands.query_brands.call", call):
             call_command("query_brands")
         self.assertEqual(dict(QueryBrand.objects.values_list("query", "brand")), {"nike air max": "Nike", "weather": ""})
+
+
+class HistoryTest(TestCase):
+    def test_batched_weeks_map_to_their_widget(self):
+        def get(path, req, **_):
+            items = json.loads(req)
+            if path == "explore":  # one RELATED_QUERIES widget per comparison item, in reverse to check matching
+                return {"widgets": [{"id": f"RELATED_QUERIES_{i}", "token": "t",
+                                     "request": {"restriction": {"time": c["time"]}}} for i, c in enumerate(items["comparisonItem"])][::-1]}
+            week = items["restriction"]["time"][:10]
+            return {"default": {"rankedList": [{"rankedKeyword": [{"query": f"q {week}", "value": 100}]}, {"rankedKeyword": []}]}}
+
+        with mock.patch("google_trends.api.client", return_value=get), \
+                mock.patch("google_trends.management.commands.history.CATEGORIES", {0: "All"}), \
+                mock.patch("google_trends.management.commands.history.PAUSE", 0), \
+                mock.patch("google_trends.management.commands.history.date") as d:
+            d.side_effect = date
+            d.today.return_value = date(2004, 2, 9)  # last complete week 2004-02-02: 5 weeks back to 2004-01-05
+            call_command("history")
+        self.assertEqual(sorted(WeekQuery.objects.values_list("week", "query")),
+                         [(date(2004, 1, 5) + timedelta(weeks=i), f"q {date(2004, 1, 5) + timedelta(weeks=i)}") for i in range(5)])
