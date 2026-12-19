@@ -1,7 +1,7 @@
 import os
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only")  # no web views served
-INSTALLED_APPS = ["youtube"]
+INSTALLED_APPS = ["youtube", "google_trends"]
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DATABASES = {
