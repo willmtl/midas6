@@ -10497,3 +10497,19 @@ User asked: what if the put is in profit but about to be assigned? Test on the f
 | Buy back half at expiry close | 17.70 / 1.69 / -8.52 | 17.50 / 1.67 | 18.34 / 1.76 | 16 | 16 |
 
 Verdict: refuted, worst in every year (equity ratio vs base 0.69 by end 2020, 0.27 by 2026). Buying back realises the loss at the low and pays the ITM spread, while assigned shares ride the rebound and the call exits them. Same lesson as the 2026-12 call-roll test: assignment is the wheel's recovery engine. Not isolated: only the ITM puts still in profit (intrinsic < premium); wheel() part has no profit condition.
+
+## 2026-12-19 Stack realism for every A/D/H combination (`experiments/stack_realism_ad.py`, `reports/stack_realism_ad.txt`)
+User asked whether A+D (the middle combo) is best, then "run them all". Same all-in realism as stack_realism (compounding, A assignment to next open, margin interest).
+
+| variant | all-in CAGR/Sharpe/DD | edge all/H1/H2 | need peak | days > cap |
+|---|---|---|---|---|
+| wheel alone | 31.22/1.83/-9.56 | -0.07/+0.00/-0.15 | 1.03x | 0% |
+| A only | 38.80/1.88/-12.37 | +1.37/+10.02/+1.78 | 1.16x | 24.9% |
+| D only | 33.03/1.90/-9.67 | +1.49/+0.37/+2.10 | 1.03x | 0% |
+| H only | 27.35/1.84/-7.43 | +2.81/+6.54/+0.39 | 1.03x | 0% |
+| A+D | 40.75/1.94/-12.46 | +3.11/+9.29/+4.27 | 1.16x | 24.9% |
+| A+H | 34.86/1.92/-10.33 | +1.81/+9.78/+1.33 | 1.16x | 24.9% |
+| D+H | 29.15/1.92/-7.51 | +4.23/+7.48/+2.61 | 1.03x | 0% |
+| A+D+H | 36.76/1.99/-10.53 | +3.27/+12.42/+3.51 | 1.16x | 24.9% |
+
+Verdict: A+D+H keeps the best Sharpe (1.99). A+D has the highest CAGR (40.75) but Sharpe 1.94 and DD -12.46. D+H has the best edge (+4.23) and lowest DD (-7.51) and stays within the cap (no A widths), but CAGR is only 29.15. A alone carries the most DD (-12.37). Sharpe-first: keep A+D+H.
