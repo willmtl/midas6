@@ -10537,3 +10537,17 @@ QQQ regains its high ("end"). Excess = pick minus Mag 7 equal weight (ew), paire
   after entry deeper than ew (2020-02 TSLA -47% vs ew -19%, 2018-10 NVDA -36% vs -16%, 2022-01 NVDA -54% vs -43%).
 - Verdict: lead, not a strategy yet. Beaten-down/high-vol pick beats ew 10/13 and OOS, but it is a beta bet
   (more up, deeper hole), 13 episodes, no risk-adjusted test (Sharpe of a dip-only book not built).
+
+## Top 20/50/100 dip pick + asymmetric beta (2026-12-19)
+`engine/experiments/topn_dip_pick.py`: point-in-time top-N by market cap at each entry (Polygon grouped daily top 300 by
+dollar volume, then ticker details market_cap as of that date; delisted names kept), QQQ dips 2018+. Dip-only book:
+buy the top-k by rule at the first close >= dd below the QQQ high, hold until QQQ makes a new high, cash in between.
+10% dips (13 episodes): QQQ B&H +17.9% / Sharpe 0.80 / DD -35.6%; QQQ dips-only +16.0% / 0.85 / -29.9%.
+- beta3 (top 3 by 252d beta): N20 30.9% / 0.98 / -52.2, N50 38.5% / 1.10 / -50.5, N100 37.1% / 1.04 / -52.5. Best Sharpe overall.
+- fall5: N20 28.6 / 1.06 / -39.5 (lowest DD of the strong ones), N50 1.00, N100 0.78. fall1 at N100 0.46 / DD -82.
+- vol3: 0.93 / 1.08 / 0.94. Single names (k=1) worse Sharpe and DD -60..-82 everywhere.
+- ew top-N 0.63-0.77; rs3 0.52-0.73; asym 0.59-0.93 (no pattern).
+7% dips (17 episodes): everything weaker; beta3 N50 0.84, N100 0.77; asym1/3 N50 0.98 but N100 0.67/0.80, noise.
+Asymmetric beta (up-day minus down-day beta) added to mag7_dip_pick, 2013+: vs ew -3.7% (t -0.8) Mag 7, -2.2% others: refuted.
+Verdict: buy the 3 highest-beta top-50 names at a 10% QQQ dip, hold to the QQQ high: Sharpe ~1.1 vs 0.80, but DD ~-50%
+and only 13 episodes; levered QQQ would be the honest comparison (not run).
