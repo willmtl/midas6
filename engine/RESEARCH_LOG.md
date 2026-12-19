@@ -10167,3 +10167,20 @@ Standalone long, cash 0, Sharpe 1985-2005 / 2006+ (B&H S&P 0.66/0.53, Nasdaq 0.5
 - long while RSI > SMA: S&P 0.46/0.11, Nasdaq 1.08/0.28 (old-era momentum, died 2006+, cf. era decay)
 - entry in dip only: S&P 0.25/-0.09, Nasdaq 0.47/0.19; + over 200d: Nasdaq 0.57/0.37 (exp 10%, DD -11); every layer mix < B&H 2006+.
 Verdict: refuted as index timing. Only lead = dip in an uptrend (over 200d) at 40d, generic buy-the-dip, too rare as standalone.
+
+Overnight only (close to next open, minus the ticker's average night; 'oh' column added to the script):
+
+| group | wick | n | gap bp | vs avg night (t) | P gap up | P open > high |
+|---|---|---|---|---|---|---|
+| stocks | 0 exact | 37k | -8.6 | -10.1 (-3.0) | 0.43 | 0.43 |
+| stocks | 0-10% | 311k | -0.5 | -4.8 (-1.7) | 0.51 | 0.43 |
+| stocks | 50%+ | 205k | +10.5 | +6.9 (3.7) | 0.54 | 0.09 |
+| stocks | all days | 2.76M | +4.1 | 0 | 0.52 | 0.17 |
+| ETFs | 0 exact | 111 | -5.5 | -10.0 (-1.8) | 0.49 | 0.49 |
+| ETFs | 0-10% | 1,514 | +0.2 | -4.5 (-1.3) | 0.55 | 0.50 |
+| ETFs | 50%+ | 573 | +12.8 | +8.2 (2.2) | 0.60 | 0.16 |
+| ETFs | all days | 9,966 | +4.6 | 0 | 0.56 | 0.25 |
+
+Opening above the high 43-50% of the time is mechanical (close = high, any gap up clears it); P(gap up) is average or lower
+and the overnight return is below an average night. Reverse side: green days with a big top wick gap up more (+7..+8 bp, t 2-3.7),
+a small lead before costs, not tested as a trade.
