@@ -5,7 +5,7 @@ One trade at a time per ticker and plan. Fill 'mid': entries and profit targets 
 (market order); fill 'ba': everything at bid/ask. Legs without a quote are valued at intrinsic. P&L per trade in % of
 spot and of capital (max loss at expiry for the defined-risk ones, the net debit for the PMCP, 20% of spot for the big
 lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on the signal day.
-Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
+Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
 20% of spot as capital.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more]"""
 import dataclasses, sys, numpy as np, pandas as pd
@@ -126,6 +126,20 @@ def summ(g):
                 worst=p.min(), shares=g.shares.mean(), days=g.days.mean())
 
 
+if 'hold' in sys.argv:                   # same entries, exits disabled: settled at intrinsic on the first expiry
+    rows = []
+    for name, p in {**PLANS, **MORE}.items():
+        for tk in ('SPY', 'QQQ'):
+            for fill in ('mid', 'ba'):
+                for ex, q in (('managed', p), ('expiry', {**p, 'exit': lambda s: None})):
+                    r, _ = run(tk, q, fill)
+                    if len(r) > 1:
+                        rows.append(dict(plan=name[:28], tk=tk, fill=fill, exits=ex, **summ(r)))
+    o = pd.DataFrame(rows); o.round(3).to_csv('engine/reports/five_plans_hold.csv', index=False)
+    w = o.pivot_table(index=['plan', 'tk', 'fill'], columns='exits', values=['pnl_spot', 't', 'win', 'days'])
+    w.columns = [f'{a}_{b}' for a, b in w.columns]
+    pd.set_option('display.width', 300); print(w.round(2).to_string())
+    sys.exit()
 if 'gates' in sys.argv:                  # each plan entered only on gate days; 10 plans x 9 gates x 2 tickers = 180 tests
     from engine import indicators as ind
     rows = []
