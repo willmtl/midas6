@@ -41,6 +41,23 @@ for t in ST:
           "drawdown hits -15%, 21d": (np.flatnonzero(edge(dd <= -.15)), 21),
           "21d Sortino crosses 63d < -2, 21d": (np.flatnonzero(edge(so21 > so) & (so < -2)), 21)}
     ed = pd.read_pickle(f"{CACHE}/earn_{t}.pkl")
+    # drivers known at the event: beat rate of the last 8 reports, 12m momentum vs SPY, 63d vol, annual EPS growth, E/P vs own 5y
+    beat8 = np.full(len(ix), np.nan)
+    if ed is not None:
+        b = ed["Surprise(%)"].dropna()
+        b = (b > 0).groupby(b.index.tz_localize(None).normalize()).last().sort_index().rolling(8).mean()
+        beat8 = b.reindex(ix.union(b.index)).ffill().reindex(ix).values
+    mom12 = cv / np.r_[np.full(252, np.nan), cv[:-252]] - s / np.r_[np.full(252, np.nan), s[:-252]]
+    vol63 = (r.rolling(63).std() * 252 ** .5).values
+    eps = pd.read_pickle(f"{CACHE}/eps_{t}.pkl")
+    eps.index = pd.to_datetime(eps.index)
+    spl = yf.Ticker(t).splits
+    spl.index = spl.index.tz_localize(None)
+    eps = pd.Series([v / spl[spl.index > f].prod() for f, v in eps.items()], eps.index + pd.Timedelta(days=1), dtype=float)
+    on = lambda x: x.reindex(ix.union(x.index)).ffill().reindex(ix).values.astype(float)
+    epsg = on(((eps - eps.shift(1)) / eps.shift(1).abs()).clip(-1, 1))
+    ep = pd.Series(on(eps) / cv, ix)
+    epgap = (ep - ep.rolling(1260, min_periods=1000).median()).values
     if ed is not None:
         # last close before the report: the day before if reported before noon, else the report day itself
         p = [ix.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 12 else "left") - 1
@@ -49,8 +66,10 @@ for t in ST:
     for pat, (I, H) in ev.items():
         for i in I:
             if 252 <= i < len(ix) - H and ix[i].year >= 1999:
-                rows.append((t, pat, ix[i], (cv[i + H] / cv[i] - s[i + H] / s[i]) * 100, dd[i] <= -.1, up[i]))
-e = pd.DataFrame(rows, columns=["t", "pat", "date", "ex", "indd", "up"])
+                rows.append((t, pat, ix[i], (cv[i + H] / cv[i] - s[i + H] / s[i]) * 100, dd[i] <= -.1, up[i],
+                             beat8[i], mom12[i], vol63[i], epsg[i], epgap[i]))
+e = pd.DataFrame(rows, columns=["t", "pat", "date", "ex", "indd", "up", "beat8", "mom12", "vol63", "epsg", "epgap"])
+e.to_pickle(f"{CACHE}/pattern_events.pkl")  # read by pattern_regimes.py
 e["late"] = e.date > e.groupby(["t", "pat"]).date.transform("median")
 
 ctx = {"all": e.indd | True, "in drawdown >=10%": e.indd, "not in drawdown": ~e.indd, "above 200d": e.up, "below 200d": ~e.up}
