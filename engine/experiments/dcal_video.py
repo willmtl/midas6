@@ -42,7 +42,7 @@ def spot(d):
             v = (c[0] + c[1] - p[0] - p[1]) / 2
             if best is None or abs(v) < abs(best[1]):
                 best = (k, v)
-    return best[0] + best[1]
+    return np.nan if best is None else best[0] + best[1]
 
 
 def px(d, e, r, k, S, sgn, phi):
@@ -82,6 +82,8 @@ def delta_strike(d, e, S, r, want, T):
 def trade(i, mode, phi, tp=.35, early=2, fomc=False):
     d = sess[i]
     S = spot(d)
+    if np.isnan(S):
+        return None
     ex = EXP[d]
     if mode == 'ravish':
         fe = ex[np.abs((ex - d).days - 10).argmin()]
@@ -106,6 +108,8 @@ def trade(i, mode, phi, tp=.35, early=2, fomc=False):
     for j in range(i + 1, min(fi, len(sess) - 1) + 1):
         dj = sess[j]
         Sj = spot(dj) if dj < fe else spot_settle(dj)
+        if np.isnan(Sj) and dj < fe:   # no parity pair that day: skip the mark
+            continue
         val = dc_value(dj, legs, Sj, phi) - 4 * FEE
         if mode == 'ravish':
             if Sj <= kp or Sj >= kc or val - debit >= tp * debit or j >= fi - early:

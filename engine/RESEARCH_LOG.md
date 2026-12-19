@@ -10474,7 +10474,8 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   risk-free IC when back legs sold and W=1 front wings bought leave cash >= W; stop at -20% of debit. Transform only
   7-10% of trades, 60-76% stopped: ret/debit -12.8% (phi 0.5) / -24.5% (phi 1), Sharpe -1.21 / -2.34, IS and OOS both
   negative. EOD marks miss intraday transform chances; even so the stop fires far more often than the transform.
-- SPXW EOD chains still downloading (2022 only); SPY result is decisive, not rerun.
+- SPXW EOD 2022-2026 (fee 0.012/leg): worse. Ravish ret/debit -7.7..-17.1%, best Sharpe -2.36 (OOS -1.81). DC Time
+  Machine transform 4-13%, stop 74-92%, Sharpe -3.05 / -5.54, IS and OOS negative.
 - Refuted. No double calendar from the videos survives realistic fills.
 
 ## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
