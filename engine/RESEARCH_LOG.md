@@ -10607,3 +10607,11 @@ Half size, ~30 DTE, stack realism all-in, CAGR / Sharpe / DD, edge all / IS / OO
 - 5%: 36.60 / 1.98 / -11.34, +1.32 / +10.55 / +2.04
 - 7%: 36.70 / 1.94 / -11.54, +1.01 / +10.39 / +2.31
 CAGR flat across distances; further OTM only loses Sharpe and DD. Keep 3%.
+
+## 2026-12-19 Selective monthly 3% crash put after strong months (stack_ad_crash_selective.py): no timing edge
+On wheel + held-shares put spread + weekly double calendar, all-in, CAGR / Sharpe / DD, edge all / IS / OOS:
+- every month: 36.76 / 1.99 / -10.53; never: 40.75 / 1.94 / -12.46
+- after QQQ 21d >= 0% (53/82 mo): 38.51 / 1.93 / -12.45; >= +3% (35): 40.38 / 1.99 / -11.13, +5.54 / +12.64 / +5.92
+- >= +5% (25): 40.24 / 1.97 / -11.13, +5.40 / +7.94 / +5.85; >= +7% (11): 40.01 / 1.95 / -12.46
+- after down month (28): 38.19 / 1.96 / -11.45
+Placebo, 25 random months x 20 seeds: Sharpe 1.87-2.08, median ~1.97. +5% rule = median: the gain is fewer puts bought, not the timing.
