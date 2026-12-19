@@ -10004,6 +10004,13 @@ EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade retur
 - His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
 Refuted; discretionary rolls are the only untested part.
 
+## Dumb Money Live "What the Hell Do We Buy Now?" (youtube WbqaKKLNlaI), 2026-12-19
+`engine/experiments/dumb_money_dips.py`. Discussion stream, no rules; their thesis is long AMZN (hindsight, untested), dealer
+gamma (refuted earlier, GEX). Two mechanical proxies, excess vs the ticker's all-days mean, t on monthly means (events cluster):
+- Death cross contrarian (50d under 200d), ^GSPC/^IXIC/^RUT/SPY/QQQ: 2009+ 40d +4.2% t 3.30 (22 months) but pre-2009
+  -1.2% t -1.26, 3/10d nothing. Chips + BTC: 40d +0.1% / -3.1%, 10d negative. Era flip, no edge.
+- Chips + BTC first close >=50% under 252d high: pre-2009 3d +1.8% t 2.8, 40d +6.2% vs Nasdaq t 2.8; 2009+ vs Nasdaq
+  3d -0.7, 10d -0.5, 40d +1.8% t 0.80. Dot-com era only. Refuted.
 ## 2026-12-18 Geopolitical themes (war, Russia/Ukraine, Israel/Iran) — engine/themes.py
 Data: Caldara-Iacoviello GPR daily 1985+ (acts / threats split, 11 labelled events) + monthly country indices (no Iran series);
 yfinance ^GSPC/^IXIC 1985+, CL=F/GC=F 2000+. Descriptive: GPR counts war articles, it is news flow, not a forecast.
