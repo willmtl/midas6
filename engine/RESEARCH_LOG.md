@@ -10478,6 +10478,23 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   Machine transform 4-13%, stop 74-92%, Sharpe -3.05 / -5.54, IS and OOS negative.
 - Refuted. No double calendar from the videos survives realistic fills.
 
+## Crash-then-calm 2-year calls on top-100 names (2026-12-19)
+`engine/experiments/leaps_crash_calm.py`. Point-in-time top 100 by market cap. Signal: adjusted close at least `dd` below
+its 1-year high on any of the last 60 sessions, and 20-day realized vol at or below its 1-year median ("calm"). Buy the
+call nearest 730 DTE at the ask; sell at the bid with 180 days left. 10 slots; lev1 = share-equivalent exposure, rest in
+T-bills. Control: the same calls bought on the crash itself, without the calm filter.
+User: ATM is too expensive, so OTM strikes at 1.1 / 1.2 / 1.3 x spot. Sharpe / CAGR / max DD (2021+ Sharpe / DD):
+- dd30% crash+calm lev1: k1.1 1.14 / 24.3% / -28% (0.89 / -28%); k1.2 1.16 / 24.2% / -26% (0.91); k1.3 1.19 / 24.3% / -25% (0.94 / -25%).
+  ATM (d0.5): 0.84 / 24.7% / -36% (0.95 / -24%). Crash only, no calm filter: Sharpe 0.40-0.42, 2021+ 0.45-0.47.
+- dd40% crash+calm lev1: k1.1 1.09 / 22.5% / -25% (0.95 / -25%); k1.2 1.08 / 22.1% / -23% (0.96); k1.3 1.11 / 21.8% / -22% (0.98 / -22%).
+  Crash only: 0.76-0.79, 2021+ 0.29-0.31.
+- Benchmarks: shares on the same days, dd30 0.79 (2021+ 0.54, DD -56%) and dd40 0.96 (2021+ 0.80, DD -39%);
+  QQQ buy-hold 0.78 (2021+ 0.69, DD -36%). lev2 and prem5%+QQQ lift CAGR (dd40 k1.3: 33.9% / 42.6%), but DD reaches -36% / -61%.
+- dd40 k1.3 trades (108, avg +136%, median -37%): the call costs a median 15.6% of spot. The top 10 trades make 72% of
+  gross gains (MU 2024 +4,620%, LRCX 2025, AMAT 2025, TSLA 2020, AMD 2024). 2026 entries are still open: avg -47%.
+- The calm filter is the edge (crash alone is weak after 2020). OTM beats ATM on Sharpe and drawdown. Best: dd40 k1.3
+  crash+calm lev1, Sharpe 1.11 / 2021+ 0.98 / DD -22%. It rests on a few semiconductor winners.
+
 ## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
 `zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
 - Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
@@ -10831,3 +10848,37 @@ with 4x take profit 27,413 (2%, 0.01): the put spread is protection, about break
   bought options slightly optimistically; |mid gap| median 0.17-0.21 at 0-2% OTM, 0.05-0.08 at 2-4%: underlying noise, not bias.
 - Not yet checked: 30-60 DTE (2%/8% put spread, calendar long legs, calls); needs a 15:50 chain via `option_at_time_quote`,
   blocked: the backend THETADATA_API_KEY fails to authenticate.
+
+## 2026-12-19 SPXW 0DTE with real stop fills (ThetaData tick / 1 s) and the X 0DTE directional styles
+
+Entries at mid (IBKR, liquid SPXW), stops as market orders at the ask/bid. IS <= 2023, OOS 2024+.
+- `tick_stops.py`, break-even condor (`zerodte_breakeven_ic.py` IV=1m MID=entry): the 1-minute test filled stops at the next
+  mark's ask, 0.67 pts over the stop on average; tick NBBO gives 0.10 (median 0.025). Stub quotes (2025-04-09 ask 1997)
+  capped at the 1-min ask. Book with 1-min stops Sharpe 1.09 CAGR +19.8% DD -23%; with tick stops (+1 s) Sharpe 5.15
+  (IS 5.03 / OOS 5.29) CAGR +107% DD -6.3%. Provisional: ignores intra-minute spikes the 1-min marks never saw, so
+  stops missed there. `beic_1s.py` replays every condor on 1 s NBBO (IBKR double bid/ask trigger) to settle it; Dec 2026
+  smoke test: stops per condor 0.71 (1 s) vs 0.61 (1 m), 1 s P&L -0.17 vs -0.34 pts/condor.
+- `dale_iron_fly.py` FILL=trigger, mid entry: .4/1/.75 Sharpe 2.30 (IS 3.00 / OOS 1.82) CAGR +32.7% DD -15.9%, worst
+  day -$4,884/lot, 87% of flies stopped. Trigger fills = stop price, so optimistic unless 1 s data confirms.
+- `levitation.py` IV=1m MID: still refuted (best Sharpe 0.00). `zerodte.py --iv 1m --mid`: refuted (best tradeable
+  ShpY 0.34).
+- `zerodte_long.py`, buying 1-strike-OTM SPXW 0DTE calls/puts, 1347 days: ORB 5/15/30 (first 5-min close beyond the
+  range) held to 15:55 Sharpe 0.11 / 0.19 / 0.28, OOS -0.05 / -0.17 / 0.09, DD -59 to -71%. 10/10 TP/SL is the worst
+  exit everywhere (ORB Sharpe -4 to -6, EMA 9/21 cross -17.5 over 15.6k trades, account to zero): spread ~10% of an OTM
+  premium. EMA 9/21 every exit negative. Refuted.
+- `gex_gate.py`, BEIC (1-min stops) by prior close SPY GEX sign: every day Sharpe 1.09 (OOS 0.41); GEX>0 days (476) 1.52
+  (IS 1.40 / OOS 1.67) DD -7.9%; GEX<0 (879) 0.24 (IS 1.36 / OOS -0.53). IS shows no split (1.40 vs 1.36): the gap is
+  OOS only, so not a proven gate. Recheck on the 1 s book.
+- Not built: debit spreads / 7-14 DTE butterflies at gamma walls (same bet as pinning.py, no edge), unusual flow (no feed).
+
+### 2026-12-19 Both candidates levered with real LETFs (`candidates_lever.py`)
+Actual QLD/TQQQ/SSO/UPRO daily returns (decay included), entry at the signal close, 2 bps a round trip.
+A. Weak gap-up close + VIX up, hold 5 (2010+ | 2020+, idle cash at T-bill):
+- QQQ 11.9% Sh 1.04 DD -12.1 (in 26%); QLD 21.5% / 0.97 / -23.6; TQQQ 30.7% / 0.97 / -33.9 | 2020+ 30.7% / 0.85.
+- SPY 10.1% / 1.09 / -13.3; SSO 18.2% / 1.00 / -25.2; UPRO 26.0% / 0.98 / -35.9 | 2020+ 31.5% / 1.03 / -35.8.
+- Pooled SPY/QQQ/IWM/DIA (capital split over active legs) 12.1% / 1.01 / -13.0, in 45%; QQQ/SPY legs 3x 22.3% / 0.95 / -28.8.
+- vs QQQ B&H 17.9% / 0.90 / -35.1, SPY 13.6% / 0.83 / -33.7.
+  -> signal in TQQQ/UPRO = B&H drawdown with +11-13 pts CAGR, 74% of the time in cash. Sharpe ~1.0, not above 1.1.
+B. 10% QQQ dip, hold to the QQQ high (honest comparison for beta3, 2018+): QQQ+T-bill 17.5% / 0.91 / -29.6;
+  QLD 29.9% / 0.86 / -55.8; TQQQ 38.2% / 0.85 / -74.8. beta3 top 50 38.5% / 1.10 / -50.5 beats both at lower DD:
+  the pick adds Sharpe beyond plain leverage (13 episodes only).
