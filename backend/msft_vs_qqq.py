@@ -17,7 +17,7 @@ n, ix = len(d), d.index
 print("1. R^2 of MSFT on QQQ, non-overlapping windows")
 for H in (21, 42):
     a, b = d.Close.iloc[::H].pct_change(), q.iloc[::H].pct_change()
-    print(f"  {H}d " + "  ".join(f"{p}: {a[p].corr(b[p]) ** 2:.2f}" for p in ("1999-2005", "2006-2012", "2013-2019", "2020-2026"))
+    print(f"  {H}d " + "  ".join(f"{p}: {a[p[:4]:p[5:]].corr(b[p[:4]:p[5:]]) ** 2:.2f}" for p in ("1999-2005", "2006-2012", "2013-2019", "2020-2026"))
           + f"  beta since 2013 {a['2013':].cov(b['2013':]) / b['2013':].var():.2f}")
 
 
