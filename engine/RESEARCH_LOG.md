@@ -10705,3 +10705,17 @@ Calendar alone at 1x, 276 weeks: losing 43%, mean +0.03% a week, worst week -1.1
 -1.78%, worst 13 weeks -1.74%, sleeve DD -2.17%; years 2020 +3.22, 2021 -0.38, 2022 +0.62, 2023 +0.50, 2024 +0.77, 2025 +3.34, 2026 +1.48.
 Sharpe plateaus at 4-5x, DD and edge turn at 4x: 3x is the knee. Gap risk is the shares + held-shares put spread, not the calendar
 (+1 pt per 1x). Not adopted live.
+
+## 2026-12-19 Bigger protective put on wheel + held-shares put spread + weekly double calendar 3x (stack_dcal3_protect.py)
+All-in CAGR / Sharpe / DD, edge all / IS / OOS; 1.25x stack all-in; instant gap loss on the worst day (-10% / -20%):
+| Protection | All-in | Edge | 1.25x stack | Gap -10 / -20 |
+|---|---|---|---|---|
+| 3% put x0.25 (quarter) | 42.36 / 2.06 / -11.63 | +6.46 / +13.21 / +8.89 | 53.02 / 2.01 / -15.51 | -25.4 / -34.5 |
+| 3% put x0.5 | 40.54 / 2.08 / -11.18 | +5.61 / +14.21 / +7.91 | 50.65 / 2.02 / -14.18 | -22.9 / -32.2 |
+| 3% put x1.0 | 35.88 / 1.87 / -12.36 | -1.55 / +0.33 / +0.08 | 44.43 / 1.82 / -16.01 | -22.7 / -30.8 |
+| 3% put x1.5 | 31.18 / 1.50 / -16.64 | -17.27 / -29.85 / -8.95 | 38.05 / 1.46 / -20.71 | -22.7 / -30.5 |
+| 3/10% put spread x1.0 | 43.15 / 2.08 / -11.04 | +8.49 / +18.53 / +8.17 | 54.09 / 2.03 / -14.39 | -22.7 / -31.4 |
+| 3/10% put spread x2.0 | 40.76 / 1.81 / -12.85 | +2.28 / +7.54 / -1.40 | 50.71 / 1.76 / -16.61 | -22.7 / -30.0 |
+More put than 0.5x does not cut drawdown: it raises it (premium bleed in 2017-19/2021 rallies). Gap loss is stuck near -23 / -31:
+the worst gap days are 2020-04/05 and 2025-04, weeks after a crash put was bought, when QQQ had rallied and the monthly 3% put
+sat ~10%+ below spot. Best: 3/10% put spread x1.0 (best CAGR, Sharpe and edge of the grid). Not adopted live.
