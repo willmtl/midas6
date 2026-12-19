@@ -115,11 +115,12 @@ for X in (.15, .25):
     w = z.pivot_table(index=["cause", "t", "s"], columns="rule", values="ret", aggfunc="first")
     lag = z.pivot_table(index=["cause", "t", "s"], columns="rule", values="lag", aggfunc="first")
     print(f"\n-{X:.0%}: signal vs buy now on the same episodes (fired only); 'not fired' = buy-now result where it never fired")
-    print(f"{'cause':<9}{'signal':<42}{'fired%':>7}{'med lag d':>10}{'sig mean%':>10}{'now mean%':>10}{'sig win%':>9}{'now win%':>9}{'not fired now%':>15}")
+    print(f"{'cause':<9}{'signal':<42}{'fired%':>7}{'med lag d':>10}{'sig mean%':>10}{'now mean%':>10}{'sig win%':>9}{'now win%':>9}{'sig p10%':>9}{'now p10%':>9}{'not fired now%':>15}{'n not':>6}")
     for cause in CAUSES:
         for sig in ["then beats sector 20d", "then beats sector 20d by 5pp", "then 20d beta dips < .7x then >= 1y beta"]:
             q = w.loc[cause]
             hit = q[sig].notna()
             a, b = q[sig][hit], q["buy now"][hit]
             print(f"{cause:<9}{sig:<42}{hit.mean()*100:>7.0f}{lag.loc[cause][sig][hit].median():>10.0f}{a.mean()*100:>10.1f}{b.mean()*100:>10.1f}"
-                  f"{(a > 0).mean()*100:>9.0f}{(b > 0).mean()*100:>9.0f}{q['buy now'][~hit].mean()*100:>15.1f}")
+                  f"{(a > 0).mean()*100:>9.0f}{(b > 0).mean()*100:>9.0f}{a.quantile(.1)*100:>9.1f}{b.quantile(.1)*100:>9.1f}"
+                  f"{q['buy now'][~hit].mean()*100:>15.1f}{(~hit).sum():>6}")
