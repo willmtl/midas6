@@ -10923,3 +10923,15 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
   -2% short put > SMA50 mid 5.7 / 1.02 / -6.6 (8.8 / 1.55); ungated mid 7.9 / 1.01 / -9.1 (11.1 / 1.38). SPY buy-hold 13.4 / 0.73 / -28.7.
   Low CAGR at 1x: the trade is flat most days. The T-bill Sharpe counts the risk-free rate as return. The 2023+ CAGR of the reverse jade is 3.1 vs 5.6 for the put.
 - Hold to expiry vs managed (`five_plans.py hold`, ungated, mid, % of spot per trade, t): no plan passes either way. Holding is better for most: tree SPY +0.05 (t 0.3) vs -0.21 (t -2.7); double fly ~0 vs -0.21 / -0.46; reverse jade QQQ +0.93 (t 2.6) vs +0.12; seagull SPY +0.87 (t 2.5) vs +0.42; synthetic + call ~+1.0 vs +0.5 (still a covered call, below shares). The managed losses were mostly the stops and 7 DTE exits paying bid/ask. PMCP and big lizard lose both ways. Full table: engine/reports/five_plans_hold.csv.
+
+## 2026-12-19 Wheel call / assigned-share alternatives in a downtrend
+- `wheel_downtrend_calls.py` (report `wheel_downtrend_calls.txt`), 30 rules, EOD mid, 422,594 USD; downtrend = QQQ < SMA50 / < SMA200 / SMA20 < SMA50 / >10% under the 52w high.
+  Live 31.87 / 1.81 / -9.97 (IS 1.89, OOS 1.75), -3.69% since 10-06.
+- No call below cost in a downtrend: best SMA20 < SMA50 29.30 / 1.58 / -16.79. Always: 23.22 / 1.12 / -36.34. Since 10-06 -5.09 to -7.34%. Refuted again.
+- Call delta 0.20/0.30 in a downtrend: Sharpe 1.57-1.70, OOS CAGR 22-26 vs 30. 0.30 since 10-06 -2.69%. Refuted.
+- Calls every day in a downtrend: 12.5-14.8 CAGR. Calls 14d / 30d: 1.51 / 1.44. Roll tested calls up/out: 0.89-1.05. Refuted.
+- Stop shares 5% under cost 26.11 / 1.67 (since 10-06 -0.17%); 10% / 15%: same as live over the full history.
+- Sell shares on the cross under SMA50: 29.74 / 1.76 / -10.89, IS 1.76 vs 1.89, OOS 1.80 vs 1.75, since 10-06 +0.61%. Mixed, not adopted.
+  Crosses under SMA200 / SMA20<SMA50: identical to live (exit only fires with no open call).
+- Call take profit 80% (buy back at 20% of premium): 32.15 / 1.83 / -9.79, IS 1.91, OOS 1.77: +0.02 Sharpe, within noise.
+Verdict: selling calls below cost stays the best rule; the 10-06 loss is the cost of the rule in a fast drop that rebounds.
