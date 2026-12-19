@@ -255,6 +255,7 @@ services:
     environment:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PYTHONUNBUFFERED: "1"  # progress lines show in logs right away
 
 volumes:
   pgdata:
