@@ -10465,3 +10465,10 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   negative. EOD marks miss intraday transform chances; even so the stop fires far more often than the transform.
 - SPXW EOD chains still downloading (2022 only); SPY result is decisive, not rerun.
 - Refuted. No double calendar from the videos survives realistic fills.
+
+## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
+`zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
+- Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
+- Exact fills: +0.560 pts/IC (t +12.7), credit 2.67, OOS Sharpe 6.03.
+- Same as before: the edge is only in the fill assumption. The full 23 entry-time run died twice (out of memory, then
+  the deck-stack connection dropped). Not rerun, since 2 entry times already show the same slippage pattern.
