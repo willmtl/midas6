@@ -10615,3 +10615,10 @@ On wheel + held-shares put spread + weekly double calendar, all-in, CAGR / Sharp
 - >= +5% (25): 40.24 / 1.97 / -11.13, +5.40 / +7.94 / +5.85; >= +7% (11): 40.01 / 1.95 / -12.46
 - after down month (28): 38.19 / 1.96 / -11.45
 Placebo, 25 random months x 20 seeds: Sharpe 1.87-2.08, median ~1.97. +5% rule = median: the gain is fewer puts bought, not the timing.
+
+## 2026-12-19 Fixed crash-put schedules (stack_ad_crash_schedule.py)
+On wheel + held-shares put spread + weekly double calendar, monthly 3% put, all-in CAGR / Sharpe / DD, edge all / IS / OOS:
+- every month half size: 36.76 / 1.99 / -10.53; every month quarter size: 38.54 / 1.98 / -11.41, +3.11 / +12.65 / +3.99
+- every 2 months: start 0 38.68 / 1.93 / -12.04, start 1 38.88 / 2.00 / -11.45
+- every 3 months: start 0 41.24 / 2.03 / -12.86, start 1 39.28 / 1.98 / -10.53, start 2 37.80 / 1.85 / -13.33
+Skip schedules swing by start month (Sharpe 1.85-2.03) = luck of which months held the put. Quarter size every month gets the same saving without that luck.
