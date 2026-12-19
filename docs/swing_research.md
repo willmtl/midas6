@@ -2,7 +2,8 @@
 
 Universe: 68 US large caps (today's survivors, so results are flattered), daily data from yfinance, 1999+, no costs.
 Entries at the next open after the signal day unless stated. "Excess" = vs SPY; "alpha" = return minus beta x QQQ
-(beta from the prior 252 days). All scripts in `backend/`, run with `deck-stack exec backend -- python <script>`.
+(beta from the prior 252 days). From the ORCL section on, every study also reports the best high reached
+(hindsight) and % of events hitting +10/+20/+30/+40% before a stop (tradable). All scripts in `backend/`, run with `deck-stack exec backend -- python <script>`.
 
 ## 1. Dip entries, 5-21 day holds (`swing_entry.py`)
 
@@ -152,3 +153,34 @@ All 68, at the money (call mean / median / % up; stock mean):
 - ORCL at the money, 126d: +11% (n 18) after -20%, +55% (n 11) after -30%, -27% (n 2) after -50%.
   Its 2000-02 events lost 76-100%; 2020, 2022 and 2008 events made +25% to +280%.
 - Calls only pay when the crash is a dip, not the start of a bear market; the stock signal must pick which (see the weak-market alpha names).
+
+## ORCL at -50% (Dec 2026) (`backend/orcl_now.py`)
+
+ORCL's crash is its own, not the market's (QQQ only -11%). First hit of -40% / -50% from the 252d high, all 68, 1999+,
+split by QQQ's drawdown that day. Stock return from the next open (mean / median / % up):
+
+| Event | n | 21d | 42d | 126d | 252d |
+|---|---|---|---|---|---|
+| -50%, stock-specific (QQQ > -15%) | 27 | +4.8 / +2.9 / 63% | +9.0 / +9.7 / 67% | +21.9 / +10.0 / 56% | +32.1 / +23.9 / 56% |
+| -50%, market crash | 105 | +10.3 / +6.7 / 71% | +11.1 / +10.9 / 62% | +21.0 / +12.2 / 64% | +46.8 / +40.9 / 72% |
+| -40%, stock-specific | 74 | +0.5 / +0.4 / 53% | +6.3 / +6.9 / 62% | +13.3 / +12.4 / 64% | +32.7 / +28.3 / 60% |
+
+- Own crashes rebound slower in the first month than market crashes; by 42d they are similar.
+- ORCL's own -40% hit on 2025-12-12 kept falling: +3% at 21d, -15% at 42d, -42% at 252d.
+- State on 2026-12-18: 120.46, -51% off high, +24% in 5 days, RSI(2) 99, +1.8% vs 50d, -18.6% vs 200d, 63d vol 73%.
+  The dip entry (RSI(2) < 5) is not on: it has already bounced. 73% vol makes calls expensive.
+
+Exit on a target instead of a fixed day: highest intraday high after entry (median) and % of events whose high hit the
+target within 126 days before any low of -20% (a -20% stop):
+
+| Event | n | best high 42d | best high 126d | +10% | +20% | +30% | +40% |
+|---|---|---|---|---|---|---|---|
+| -50%, stock-specific | 27 | +25% | +42% | 72% | 64% | 60% | 56% |
+| -50%, market crash | 105 | +25% | +35% | 84% | 70% | 51% | 36% |
+| -40%, stock-specific | 74 | +16% | +32% | 66% | 49% | 38% | 24% |
+| -40%, market crash | 169 | +21% | +32% | 79% | 62% | 47% | 32% |
+
+- The best high is hindsight (nobody sells the exact top); the target rows are tradable.
+- After a -50% crash of its own, more than half reached +40% before a -20% stop. The rest are mostly stopped out, so
+  the payoff is all or nothing.
+- ORCL's 2025-12-12 -40% event: high +11% within 42d, then the -20% stop came before +20%.
