@@ -10787,3 +10787,13 @@ mid 44.40/2.35/-10.97 (1.25x 55.91/2.30/-13.61, gap -20% -33.3); bid/ask 42.70/2
 - Held-shares put spread x0.5: 40.02/2.32/-9.40, gap -28.2; x1.5: 48.87/2.36/-12.53, gap -40.5 (1.25x 61.86/2.31/-15.50, -50.6).
   Shortcut: x0.5/x1.5 scale its P&L; assignment and margin left at 1x.
 Nothing beats the base by Sharpe except take 4x (+0.03). Not live.
+
+## 2026-12-19 Checks on the 4x take profit (stack_iter_check.py)
+Margin interest now on the real debits (3% calendar + ~2% put spread on share-held days, was 1.5%): base 44.30/2.35/-10.98.
+- Take profit k 3/4/5/6 x debit: 45.09/2.24, 45.37/2.38, 44.53/2.35, 44.32/2.35. Picked on IS (2020-23) by Sharpe = 4x
+  (IS 46.77/2.53 vs base 46.06/2.50); OOS 2024+ 45.19/2.28/-9.19 vs base 43.63/2.24/-8.89. Holds out of sample.
+- Held-shares put spread with assignment and cash need scaled: x0.5 41.27/2.37/-9.44 (need 1.08x); x1.5 49.53/2.36/-12.50
+  (need 1.23x, 34% of days over cap), -20% gap -40.5.
+- 1.25x with borrow only on share-held days (no shortcut): take 4x 58.13/2.35/-13.61 vs shortcut 57.21/2.32.
+- Worst -20% gap at 1.25x: equity left 58.0% of NetLiq vs ~27.6% maintenance (25% of QQQ still held). No liquidation.
+Live: overlays_live.py to switch H -> 2/8% spread (re-strike +3%, take 4x) and D to 3% debit; user said "doit".
