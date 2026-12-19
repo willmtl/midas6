@@ -7,6 +7,7 @@ Sources (see README "Data providers"):
 - FRED (no key)    : 3M T-bill (DTB3) for cash interest / BS rate, USD/CAD (DEXCAUS).
 Run inside the backend image:  deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01"""
 import os, io, json, time, argparse, datetime as dt, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pandas as pd
 
@@ -191,31 +192,41 @@ def _year_key(kind, tk, year):
     return f"{kind}/{tk}/{day}"
 
 
-def chain_eod(tk, year, max_dte=60, tod=None):
+def chain_eod(tk, year, max_dte=60):
     """Every listed contract with DTE <= max_dte, one row per (session, contract): closing bid/ask,
-    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks). tod ("15:50"): NBBO at that time ET instead
-    (bid/ask only), cached as chain_HHMM."""
-    if tod:
-        kind = "chain_" + tod.replace(":", "")
-        def build():                                             # expiration="*" takes one day per request
-            out, cols = [], ["date", "expiration", "strike", "right", "bid", "ask"]
-            for d in pd.bdate_range(f"{year}-01-01", min(pd.Timestamp(f"{year}-12-31"), pd.Timestamp.today().normalize() - pd.Timedelta(days=1))):
-                sym = _segments(tk, d.date(), d.date())[0][0].replace(".", "")
-                one = lambda: _theta_call(lambda c: _chain_frame(c.option_at_time_quote(symbol=sym, expiration="*", max_dte=max_dte,
-                                          start_date=d.date(), end_date=d.date(), time_of_day=tod + ":00")), f"{kind} {sym} {d.date()}")
-                df = _cached(f"{kind}/{tk}/days/{d:%Y%m%d}", lambda: (lambda x: pd.DataFrame(columns=cols[1:]) if x is None
-                             else x.assign(date=d)[cols])(one()))    # per day: ~16 s each, a dropped run resumes
-                if len(df):
-                    df["date"] = d; out.append(df[cols])
-            return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
-    else:
-        kind = "chain_eod"
-        build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
-            symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
-            ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    df = _cached(_year_key(kind, tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
+    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks).
+    QUOTE=15:50 in the env: the chain_at NBBO instead (close = mid, no volume), so every EOD script reruns unchanged."""
+    if os.environ.get("QUOTE"):
+        df = chain_at(tk, year, os.environ["QUOTE"], max(max_dte, 60))
+        return df[(df.expiration - df.date).dt.days <= max_dte].assign(close=lambda x: (x.bid + x.ask) / 2)
+    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
+        symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
+        ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
+    df = _cached(_year_key("chain_eod", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                       "bid": float, "ask": float})              # empty years are stored with object columns
+
+
+def chain_at(tk, year, hhmm="15:50", max_dte=60):
+    """Like chain_eod but the NBBO at hhmm ET (the closing NBBO runs to 16:15 for ETF options, too wide to trade):
+    one bulk quote per session, every expiration <= max_dte. One parquet per ticker-year."""
+    def build():
+        days = bars(tk, f"{year}-01-01", f"{year}-12-31").index
+        def one(d):                                              # per-day cache: a dropped fetch resumes
+            return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}", lambda: fetch(d))
+        def fetch(d):
+            for sym, _, _ in _segments(tk, d.date(), d.date()):
+                df = _theta_call(lambda c: _chain_frame(c.option_history_quote(
+                    symbol=sym.replace(".", ""), expiration="*", date=d.date(), interval="1m",
+                    start_time=f"{hhmm}:00", end_time=f"{hhmm}:00")), f"chain_at {sym} {d:%Y-%m-%d}")
+                if df is not None and len(df):
+                    df = df[(df.expiration - d).dt.days <= max_dte]
+                    return df.assign(date=d)[["date", "expiration", "strike", "right", "bid", "ask"]]
+            return pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
+        with ThreadPoolExecutor(int(os.environ.get("THREADS", 2))) as ex:
+            return pd.concat([x for x in ex.map(one, days) if x is not None], ignore_index=True)
+    df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float})
 
 
 def open_interest(tk, year, max_dte=60):

@@ -184,3 +184,138 @@ target within 126 days before any low of -20% (a -20% stop):
 - After a -50% crash of its own, more than half reached +40% before a -20% stop. The rest are mostly stopped out, so
   the payoff is all or nothing.
 - ORCL's 2025-12-12 -40% event: high +11% within 42d, then the -20% stop came before +20%.
+
+## Redone with best high + targets (`backend/exits.py`)
+
+Shared helper: buy the next open; best high within the hold (hindsight, median) and % of trades whose high hit each
+target before the low hit the stop (tradable; a day touching both counts as stopped).
+
+### Big moves, 42d, stop -20% (`big_moves.py`)
+
+| Setup (all 68) | n | best high | +10% | +20% | +30% | +40% |
+|---|---|---|---|---|---|---|
+| random day | 449k | 8% | 38% | 12% | 4% | 2% |
+| earnings gap up >= 10% | 157 | 13% | 64% | 36% | 15% | 9% |
+| no earnings, gap up >= 4% on 3x volume | 279 | 11% | 53% | 27% | 16% | 10% |
+| 3m return > 30% at a 52w high | 2149 | 11% | 52% | 25% | 14% | 7% |
+| drawdown <= -30%, reclaims 50d | 1416 | 15% | 64% | 36% | 19% | 10% |
+| **drawdown <= -40%, reclaims 50d** | 700 | **18%** | **69%** | **42%** | **25%** | **15%** |
+| first 52w high in 6 months / squeeze / golden cross | | 7% | 33-36% | 8-10% | 3-4% | 1-2% |
+
+- With targets, the drawdown-reclaim setups move from "lottery" to the best: the old -10% stop cut them; with a -20%
+  stop, 42% reach +20%. The earnings gap >= 10% is second.
+- Breakout setups (new high, squeeze, golden cross) are below a random day on every target.
+- MSFT: no setup reaches +30% before a -20% low; random day +20% 9%. Drawdown reclaims: +10% 58-71%, +20% 14-17%.
+  MSFT is a +10% stock in 2 months, not +20%.
+
+### Dip entries, 21d, stop -10%, targets +5/+10/+20% (`swing_entry.py`)
+
+| Setup | n | best high | +5% | +10% | +20% |
+|---|---|---|---|---|---|
+| random day | 451k | 5% | 49% | 20% | 4% |
+| drawdown hits -15% | 6132 | 7% | 59% | 29% | 5% |
+| 63d Sortino < -3 | 3305 | 7% | 59% | 32% | 10% |
+| RSI(14) < 30 | 4519 | 7% | 59% | 29% | 8% |
+| RSI(2) < 2 above 200d (best by Sharpe before) | 2449 | 5% | 50% | 21% | 4% |
+| Bollinger / Stochastic dips on leaders | | 6% | 55% | 22-23% | 4% |
+
+- The calm dips that had the best Sharpe (RSI(2) < 2 above the 200d) have no more upside than a random day: they are
+  small, steady trades. Upside comes from the deep, volatile dips (drawdown -15%, Sortino < -3).
+
+### Weak-QQQ alpha + indicator, 42d, stop -20% (`weak_alpha_dips.py`)
+
+| Core 5 (ORCL NKE TGT LOW IBM) | n | best high | +10% | +20% | +30% |
+|---|---|---|---|---|---|
+| any weak day | 10785 | 11% | 52% | 18% | 6% |
+| RSI(2) < 5 | 405 | 13% | 59% | 24% | 9% |
+| Stochastic(5) < 5 | 557 | 12% | 56% | 23% | 9% |
+| close crosses above 50d | 418 | 10% | 50% | 13% | 4% |
+
+- RSI(2) < 5 is still the best trigger; realistic target on these names is +10% (59%), +20% only 24%.
+
+### Rebound basket, 42d, per stock, stop -20% (`rebound_basket.py`)
+
+| Trigger | who | n | best high | +10% | +20% | +30% |
+|---|---|---|---|---|---|---|
+| QQQ first close below 200d | QQQ | 24 | 8% | 38% | 8% | 0% |
+| | core 5 | 120 | 7% | 33% | 6% | 2% |
+| QQQ first close 10%+ off high | QQQ | 26 | 9% | 50% | 4% | 0% |
+| | core 5 | 130 | 10% | 47% | 12% | 5% |
+| day 20 of QQQ below 200d | QQQ | 15 | 8% | 33% | 7% | 0% |
+| | core 5 | 75 | 12% | 57% | 20% | 5% |
+| day 20 of SPY below 200d | SPY | 14 | 7% | 21% | 7% | 0% |
+| | core 5 | 70 | 11% | 54% | 20% | 7% |
+| | XLB XLE XLI | 42 | 9% | 45% | 12% | 5% |
+
+- Index rebounds cap at about +10% (QQQ never +30%). The core 5 after day 20 is the only basket with a real +20% tail
+  (20%). For +20-40% moves the drawdown-reclaim and post-crash setups are far better than any rebound basket.
+
+## Crash then turn: the +20-40% setup (`backend/dd_reclaim.py`)
+
+User trades RSI(14), not RSI(2): triggers are RSI(14) and moving-average reclaims. First day the trigger fires while the
+stock is <= -30/-40/-50% off its 252d high; 42d; targets before a -20% low.
+
+| Drawdown, trigger | n | best high | +10% | +20% | +30% | +40% | hold 42d mean | +30/-20 mean |
+|---|---|---|---|---|---|---|---|---|
+| -30%, reclaims 50d | 1417 | 15% | 64% | 36% | 19% | 10% | 4.5% | 3.9% |
+| -30%, RSI(14) first < 30 | 1302 | 17% | 67% | 38% | 21% | 11% | 8.3% | 5.4% |
+| -40%, reclaims 50d | 700 | 18% | 69% | 42% | 25% | 15% | 4.8% | 3.9% |
+| -40%, RSI(14) crosses above 30 | 603 | 21% | 72% | 49% | 28% | 17% | 9.8% | 5.2% |
+| -40%, RSI(14) first < 30 | 629 | 22% | 74% | 50% | 30% | 18% | 11.7% | 6.4% |
+| -50%, reclaims 50d | 317 | 22% | 72% | 51% | 35% | 23% | 7.5% | 6.2% |
+| **-50%, RSI(14) crosses above 30** | 297 | 26% | 74% | 56% | 37% | 25% | 13.0% | 6.5% |
+| **-50%, RSI(14) first < 30** | 309 | 28% | 76% | 57% | 39% | 26% | 14.3% | 6.9% |
+
+- Deeper is better at every trigger; RSI(14) triggers beat moving-average reclaims at -40/-50%.
+- **Fixed targets cut the winners:** holding 42d has a higher mean than any +20/+30/+40% target with a -20% stop
+  (-50%, RSI(14) < 30: 14.3% vs 6.9%). The +20% is reached in 57% of trades, but the big ones keep going.
+  Next test: trailing stop or sell half at +20% and let the rest run.
+- Own crash vs market crash (-40%): RSI(14) triggers do better in market crashes (+20% hit 51-52% vs 43%);
+  reclaiming the 200d works best after the stock's own crash (n 32: +20% 66%).
+- Stable by period at -40%: +20% hit 40-55% in 1999-05, 2006-12, 2013-19 (small n), 2020-26.
+- Firing 2026-12-09..18: NVDA (-41..-50%, RSI(14) back above 30, reclaims 20d), ORCL (-51%, reclaims 50d),
+  ADBE (-44%, RSI(14) back above 30), QCOM (-32%, reclaims 50d), CRM (-31%), BA (-40%, RSI(14) < 30), F (-30%).
+- Survivorship matters most here: crashed large caps that went bankrupt or were delisted are not in the 68.
+
+## Bounce system: SPY core + crash buys (backend/bounce_system.py, backend/dd_trade.py)
+Goal: capture the bounce, not an arbitrary X-day return. Entry = stock drawdown x RSI(14)/20d trigger x market regime
+(QQQ drawdown, VIX, breadth = % of the 68 above their 50d) x stock filter (fast crash: <= 196d from the high; no
+earnings gap <= -10% in the last year). SPY/QQQ tested the same way.
+
+- Best stock entry: -40% off the 252d high, RSI(14) first < 30, breadth <= 25%, fast crash, no earnings gap.
+  n 91, best high median 29%, +10/+20/+30% before -20%: 81/69/45%. 42d mean +21.7% (99-12 22.4, 13-26 20.0).
+- Exits (per trade, that entry): hold 42d 21.7%, hold 63d 27.1%, RSI(14) > 70 or 63d 28.1% (best), -20% stop 18.1%,
+  +30% target 20.5%. Stops and fixed targets cut the bounce; RSI(14) > 70 rides it.
+- Index (SPY/QQQ): best -30% + RSI(14) < 30 + VIX > 30, n 16, 42d +8.8%. Too rare and too small to matter.
+- Alone it is idle ~95% of the time (10 slots: CAGR 3-5%). As an overlay it works: hold SPY, sell a slot of SPY to buy
+  each signal, back to SPY on exit.
+  - Full sample 1999-2026 (SPY 8.4%, DD -55%): top 1 entry, 5 slots: CAGR 14.2%, DD -40%; top 10 entries, 5 slots: 16.7%, -50%.
+  - Walk-forward (entries picked on 1999-2012, traded 2013-2026; SPY 14.3%, DD -34%): top 3, 5 slots: CAGR 17.5%,
+    DD -36%, 48 trades, mean +30.8%.
+- Dec 2026: NVDA fired 2026-12-15 (-40% RSI(14) first < 30, QQQ <= -15%, fast, no earnings gap). Not in the breadth <= 25% version.
+- Gate score (dd_trade.py, 7 gates: breadth, VIX, -50%, fast, ADX > 30, no earnings gap, MACD turn): score >= 3
+  42d mean 14.3% vs 11.7% for all; helps in both halves.
+- Caveats: the 68 are today's survivors (flatters crash buys most: dead crashes are missing), no costs, signals cluster
+  in 2000-02/2008-09/2020/2022.
+
+### Drop bands playbook (bounce_system.py, rewritten)
+Per drop band (stock off its 252d high), the drop situation + buy-back signal with the best hit rate of the band's
+target before a -20% low, 42d window. Both halves must clear 35%. "fast" = <= 196d from the high; "no earnings gap" =
+no earnings gap <= -10% in the last year.
+
+| band | drop situation | buy-back signal | n/yr | best high med | +10 / +20 / +30 / +40% |
+|---|---|---|---|---|---|
+| -20..-25% | VIX > 25-30 or breadth <= 25% | RSI(14) back above 30 / close back above 20d | 5-8 | 12% | 62 / 25-30 / 7 / 1 |
+| -25..-30% | breadth <= 25%, fast, no earnings gap | close back above 20d | 2.8 | 15% | 68 / 35 / 14 / 11 |
+| -30..-40% | breadth <= 40%, fast, no earnings gap | RSI(14) back above 30 | 5.8 | 17% | 71 / 41 / 19 / 7 (weakest band) |
+| -40..-50% | breadth <= 25%, fast, no earnings gap | RSI(14) first < 30 | 2.1 | 27% | 82 / 67 / 40 / 22 |
+| <= -50% | breadth <= 40%, fast, no earnings gap | RSI(14) first < 30 | 1.6 | 33% | 82 / 73 / 50 / 39 |
+| SPY/QQQ -20..-30% | breadth <= 25% or VIX > 30 | RSI(14) first < 30 | 0.5 | 13% | +5%: 100, +10%: 79 |
+
+Rule: the drop must be market-wide (breadth/VIX) and fast; a stock-specific crash (earnings gap) bounces less.
+Baseline (RSI(14) first < 30, any market) per band: +10% 52/57/62/72/76%.
+
+All bands as one system, walk-forward (picked on 1999-2012, traded 2013-2026; SPY 14.3%, DD -34%):
+top 2 entries per band, 5 slots of 20%, +20% target / -20% stop: 6.6 trades/yr, win 75%, 48% reach +10%, invested 25%;
+CAGR 10.2% idle cash (DD -28%), 20.1% idle in SPY (DD -32%), losing years 1 of 14. Hold 63d / RSI(14) > 70 exits: 18.5-19.6%.
+Full sample 1999-2026 (SPY 8.4%, DD -55%): 12-19% idle in SPY, DD -42..-55%.

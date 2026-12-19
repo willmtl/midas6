@@ -1,6 +1,6 @@
 """Live QQQ wheel (diary.wheel_equity's configuration) started flat on 2026-10-06 (cash accrues T-bill interest from 2020, so read % not $; x 422,594 USD = 600k CAD) (user: "test the
 wheel since october 6"), 2026-12-19. History from 2020-03 only feeds the call rules; no put is sold before the start.
-Options at EOD mid (chain_eod); run with _run_1550.py for 15:50 quotes once that cache covers the period.
+Options at EOD mid (chain_eod); run with _run_1550.py (QUOTE=15:50) for 15:50 quotes once that cache covers the period.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/wheel_since.py"""
 import dataclasses
 import pandas as pd

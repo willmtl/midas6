@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from exits import cols, exits, table
+
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
       "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
@@ -19,7 +21,10 @@ px = yf.download(ST + ["QQQ", "SPY"] + SEC, start="1997-06-01", auto_adjust=True
 q = px["QQQ"].Close.dropna()
 C = pd.DataFrame({t: px[t].Close.reindex(q.index) for t in ST + ["QQQ", "SPY"] + SEC})
 O = pd.DataFrame({t: px[t].Open.reindex(q.index) for t in ST + ["QQQ", "SPY"] + SEC})
+HI = pd.DataFrame({t: px[t].High.reindex(q.index) for t in ST + ["QQQ", "SPY"] + SEC})
+LO = pd.DataFrame({t: px[t].Low.reindex(q.index) for t in ST + ["QQQ", "SPY"] + SEC})
 R = C.pct_change()
+ex = []
 beta = pd.DataFrame({t: R[t].rolling(252).cov(R.QQQ) / R.QQQ.rolling(252).var() for t in ST})
 fresh = lambda m: m & (m.astype(int).shift(1).rolling(20).sum() == 0)
 rules = {}
@@ -57,9 +62,14 @@ for lab, m in rules.items():
                      "core+META+AVGO": basket(CORE + ["META", "AVGO"], i)[0],
                      "past-picked 5": basket(pick, i)[0] if pick else np.nan, "SPY": basket(["SPY"], i)[0],
                      **{e: basket([e], i)[0] if not np.isnan(O[e].values[i + 1]) else np.nan for e in SEC}, "picked": " ".join(pick)})
+    ex += [(lab, who, *exits(O[t].values, HI[t].values, LO[t].values, i, H)) for i in sig
+           for who, ts in (("QQQ", ["QQQ"]), ("SPY", ["SPY"]), ("core 5", CORE), ("all 68", ST), ("XLB XLE XLI", ["XLB", "XLE", "XLI"]))
+           for t in ts if not np.isnan(O[t].values[i + 1])]
     d = pd.DataFrame(rows)
     num = d.drop(columns=["date", "picked"])
     print(f"\n{lab}: {len(d)} trades; last signal {q.index[np.flatnonzero(m.values)[-1]].date()}")
     print(pd.DataFrame({"mean%": num.mean(), "median%": num.median(), "win%": (num > 0).mean() * 100,
                         "worst%": num.min(), "beat QQQ%": num.gt(d.QQQ, axis=0).mean() * 100, "n": num.count()}).round(1).to_string())
     print(d[["date", "QQQ", "SPY", "core 5", "core 5 stop", "past-picked 5", "picked"]].round(1).to_string(index=False))
+print("\nexits within 42d, per stock: best high median %, % hitting each target before a -20% low")
+print(table(pd.DataFrame(ex, columns=["rule", "who"] + cols()), ["rule", "who"]).to_string())
