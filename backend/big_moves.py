@@ -89,3 +89,11 @@ for lab, x in r.groupby("lab", sort=False):
 print("\nfiring in the last 10 trading days")
 for t, dt, lab in sorted(now, key=lambda z: z[1], reverse=True):
     print(f"  {dt}  {t:<6}{lab}")
+
+print("\nMSFT: per setup, then each trade of the rarer setups")
+m = r[r.t == "MSFT"]
+print(m.groupby("lab", sort=False).agg(n=("r42", "size"), r42=("r42", "mean"), med=("r42", "median"),
+      p10=("r42", lambda x: (x >= 10).mean() * 100), p20=("r42", lambda x: (x >= 20).mean() * 100),
+      m10=("r42", lambda x: (x <= -10).mean() * 100), brkt=("br", "mean"), bwin=("br", lambda x: (x > 0).mean() * 100)).round(1).to_string())
+print(m[(m.lab != "random day") & (m.groupby("lab").lab.transform("size") <= 40)]
+      .assign(date=m.date.dt.date)[["lab", "date", "r21", "r42", "mx", "br"]].round(1).to_string(index=False))
