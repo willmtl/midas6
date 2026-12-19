@@ -10473,3 +10473,15 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
 - Exact fills: +0.560 pts/IC (t +12.7), credit 2.67, OOS Sharpe 6.03.
 - Same as before: the edge is only in the fill assumption. The full 23 entry-time run died twice (out of memory, then
   the deck-stack connection dropped). Not rerun, since 2 entry times already show the same slippage pattern.
+
+## Dale Perryman SPX 0DTE iron flies (Theta Profits 2026-10-11 article): refuted (2026-12-19)
+`engine/experiments/dale_iron_fly.py`, SPXW 1-min NBBO 2021-2026, 1,186 days after his skips (3rd Wednesday, last day
+of month, FOMC). ATM fly when ATM straddle <= 83% of 09:35 value; wings 50 -> 20 by 15:00; stop whole fly when SPX is
+`credit` points from short strike; adds `credit` points away after a `credit - 5` move (max 6/day, none after 15:30);
+no target, rest settled. Sell bid / buy ask, $0.65 a leg.
+- 4.0 flies/day, credit 16.35, wing 34, stopped 79%, stopped-fly loss -2.52 pts (his "80% of losers $2-6" matches).
+- Next-minute stop fills: -0.322 pts/fly (t -4.2), book ($100k per lot) CAGR -23.5% Sharpe -1.80 DD -81.6%;
+  IS -1.92, OOS -1.72; only 2021 positive (+5.2), 2022 -49.5, 2025 -37.6.
+- Exact trigger fills: same (-0.335, Sharpe -1.92). Unlike the break-even IC, fill timing doesn't matter: underlying
+  stop at credit distance cuts too many flies that would have settled near the strike. Every fly # negative.
+- Refuted. His results depend on discretion (rolling, removing flies, wing choice) the article doesn't specify.
