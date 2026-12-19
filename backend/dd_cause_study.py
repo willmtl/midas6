@@ -136,23 +136,29 @@ for X in (.15, .25):
                   f"{q['buy now'][~hit].mean()*100:>15.1f}{(~hit).sum():>6}")
 
 # risk-adjusted: each rule as a portfolio, equal weight across its open positions, cash at 0% when flat, daily Sharpe
+# per-trade drawdown = worst close vs the entry price while held; "ex covid" drops trades held during 2020-02-19..2020-03-23
 cal = spy.index
 gp = {t: cal.get_indexer(ix) for t, (ix, o, c) in closes.items()}
 for X in (.15, .25):
-    z = r[(r.X == X) & r.lag.notna()]
-    print(f"\n-{X:.0%}: each rule as an equal-weight portfolio of its open positions (cash 0% when flat), 1999+")
-    print(f"{'cause':<9}{'rule':<42}{'Sharpe':>7}{'ann ret%':>9}{'ann vol%':>9}{'maxDD%':>8}{'invested%':>10}{'trade mean/sd':>14}")
-    for cause in CAUSES:
-        for rule in dict.fromkeys(z.rule):
-            q = z[(z.cause == cause) & (z.rule == rule)]
-            S, N = np.zeros(len(cal)), np.zeros(len(cal))
-            for t, s, lag in zip(q.t, q.s, q.lag):
-                ix, o, c = closes[t]
-                i, e = int(s + lag) + 1, int(s) + EXIT  # buy at the open after the signal day, sell at the exit close
-                S[gp[t][i:e + 1]] += np.r_[c[i] / o[i] - 1, c[i + 1:e + 1] / c[i:e] - 1]
-                N[gp[t][i:e + 1]] += 1
-            p = pd.Series(np.where(N > 0, S / np.maximum(N, 1), 0), cal).loc["1999":]
-            eq = (1 + p).cumprod()
-            print(f"{cause:<9}{rule:<42}{p.mean() / p.std() * 252 ** .5:>7.2f}{(eq.iloc[-1] ** (252 / len(p)) - 1) * 100:>9.1f}"
-                  f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}{(N[-len(p):] > 0).mean() * 100:>10.0f}"
-                  f"{q.ret.mean() / q.ret.std():>14.2f}")
+    for lab in ("all", "ex covid"):
+        z = r[(r.X == X) & r.lag.notna()]
+        if lab == "ex covid":
+            z = z[[not (closes[t][0][s] <= pd.Timestamp("2020-03-23") and closes[t][0][s + EXIT] >= pd.Timestamp("2020-02-19"))
+                   for t, s in zip(z.t, z.s)]]
+        print(f"\n-{X:.0%}, {lab}: each rule as an equal-weight portfolio of its open positions (cash 0% when flat), 1999+")
+        print(f"{'cause':<9}{'rule':<42}{'Sharpe':>7}{'ann ret%':>9}{'ann vol%':>9}{'maxDD%':>8}{'trade DD mean%':>15}{'trade DD p10%':>14}")
+        for cause in CAUSES:
+            for rule in dict.fromkeys(z.rule):
+                q = z[(z.cause == cause) & (z.rule == rule)]
+                S, N, tdd = np.zeros(len(cal)), np.zeros(len(cal)), []
+                for t, s, lag in zip(q.t, q.s, q.lag):
+                    ix, o, c = closes[t]
+                    i, e = int(s + lag) + 1, int(s) + EXIT  # buy at the open after the signal day, sell at the exit close
+                    S[gp[t][i:e + 1]] += np.r_[c[i] / o[i] - 1, c[i + 1:e + 1] / c[i:e] - 1]
+                    N[gp[t][i:e + 1]] += 1
+                    tdd.append(min(c[i:e + 1].min() / o[i] - 1, 0))
+                p = pd.Series(np.where(N > 0, S / np.maximum(N, 1), 0), cal).loc["1999":]
+                eq = (1 + p).cumprod()
+                print(f"{cause:<9}{rule:<42}{p.mean() / p.std() * 252 ** .5:>7.2f}{(eq.iloc[-1] ** (252 / len(p)) - 1) * 100:>9.1f}"
+                      f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}{np.mean(tdd) * 100:>15.1f}"
+                      f"{np.quantile(tdd, .1) * 100:>14.1f}")
