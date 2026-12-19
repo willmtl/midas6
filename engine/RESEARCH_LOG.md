@@ -10397,6 +10397,28 @@ next open after close > top, stop 0.5% under bottom, trailed to each newer box. 
   "his" 40d +5.5%/+14.5% vs +1.7%/+7.8% on 24/20 trades, small n.
 - Stock basket (96 Nasdaq names) not run: current constituents = survivorship. Verdict: no edge, trend-follow DD cut only.
 
+### SPXW break-even IC on 1-minute marks (2026-12-19)
+
+`TK=SPXW IV=1m zerodte_breakeven_ic`, 1,355 days, 0.12 delta, 30 wide, 7 entries/day, 8,458 condors, credit 2.36.
+- Stop filled at the next 1-min mark (ask): -0.091 pts/trade (t -2.9), CAGR -11.3% Sharpe -0.53 DD -56.4%;
+  IS 0.07, OOS -1.00; 2026 -40.5%.
+- Stop filled exactly at the trigger: +0.290 (t +13.6), CAGR 79.2% Sharpe 4.26 DD -7.1%; IS 3.64, OOS 4.88.
+- 5-min marks gave Sharpe -0.05 (next mark) / 7.19 (exact). Finer marks shrink the exact-fill edge and the
+  next-mark loss stays: edge = stop slippage, which 1-min data still can't price. Not tradable as tested.
+
+### Tom King dynamic PMCC (youtube oAYSr8C3bSM): refuted (2026-12-19)
+
+`pmcc.py king`, QQQ, 0.80-delta 365-DTE long call, 7-DTE short calls, 2020+ (CAGR / Sharpe / DD):
+| variant | CAGR/Sharpe/DD | 2020-22 / 2023+ |
+|---|---|---|
+| QQQ shares | 18.32/0.79/-35.62 | 7.57 / 26.92 |
+| 0.30 short call, hold (old) | 30.43/0.72/-74.33 | 23.19 / 36.91 |
+| 0.50 hold | 35.83/0.78/-61.10 | 44.50 / 30.33 |
+| 0.50 roll at 80% decay (King) | 10.35/0.50/-77.89 | -5.81 / 24.27 |
+| 0.65 roll at 80% | 13.97/0.53/-70.20 | 12.26 / 15.53 |
+| dynamic 0.65 under 20d SMA else 0.50, roll 80% | 2.26/0.39/-78.19 | -4.63 / 7.78 |
+King's 80% roll and dynamic delta both lose to holding; no PMCC beats QQQ shares on Sharpe (0.79), DD -61..-78%.
+Three horizons forward returns follow CAGR (hold 0.50: 3d +0.62% 10d +1.94% 40d +7.88%; shares +0.23/+0.78/+3.31).
 ## 2026-12-19 Risk meter on QQQ (engine/experiments/risk_meter.py, reports/risk_meter.html)
 User: use the event_onset cascade as a risk meter, not a trade rule. Families + onsets moved from event_onset.py into
 risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by families active in the last 20 sessions
