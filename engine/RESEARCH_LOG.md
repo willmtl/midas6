@@ -10363,3 +10363,14 @@ compounding (each leg sized on stack equity), assignment of ITM A short put / L 
   (needs margin account; violates the user's cap). L replace 1.99x.
 - Verdict: stack all-in 36.8/1.99/-10.5 (A+D+H) still beats wheel 31.2/1.83/-9.6, edge +3.3 (was +8.0 before realism). L overlap
   best (38.9/2.07) but breaks the leverage cap; not adoptable under it.
+### 2026-12-19: video queue (results to follow)
+- **Nick Battista interview (youtube QwE_SWO27rI):** no exact rules given. He runs automated SPXW 0DTE all day (~218 trades/day), sells premium with stops, keeps 6-10% of the premium sold, never buys back nickels and hedges with long futures.
+  - Proxy test: break-even IC with entries every 15 min 09:45-15:15 and `NICKEL=0` on 5-minute marks. Running.
+- **Tom King dynamic PMCC (youtube oAYSr8C3bSM):** claims "82% in 318 days", 1% of extrinsic a week.
+  - Rules: 80-delta ~12-month LEAPS (or synthetic), weekly calls ATM/ITM/OTM by market (ITM when falling), roll at 80-90% extrinsic captured or 70% in under half the time.
+  - Added `pmcc.py king`: QQQ 2020+ standalone vs shares; short call 0.30/0.50/0.65, `take`=0.8 extrinsic roll, dynamic 0.65 under 20d SMA else 0.50.
+  - Queued behind the SPXW 1-minute download (needs ThetaData).
+  - Earlier PMCC (0.80 / 0.30 weekly, 2026-12-13) was refuted: sleeve 28.4 / 0.71 / -82.
+- **Steve's DC Time Machine (youtube JtGW1wNFNIY):** SPX double calendar at 30-40 delta, back expiry 1 day later. Transform into a 5-wide iron condor once the credit is at least the debit plus the wing width (risk-free). Otherwise close or hold overnight at the end of the day.
+  - Needs next-day SPXW chains, so it's queued after the 1-minute download.
+- **SPXW break-even IC at 1-minute marks:** queued (download 1,264 of ~1,350 days).

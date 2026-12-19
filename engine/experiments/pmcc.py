@@ -21,7 +21,7 @@ up = S > S.rolling(200).mean()                                       # trend fil
 split = {pd.Timestamp(d): x / f for d, f, x in zip(*data.splits('QQQ')[["execution_date", "split_from", "split_to"]].T.values)}
 
 
-def pmcc(ld=0.80, cd=0.30, on_sig=False, short=True, dte=365, roll=90, trend=False, slv=SLV):
+def pmcc(ld=0.80, cd=0.30, on_sig=False, short=True, dte=365, roll=90, trend=False, slv=SLV, take=None):
     cash, lg, sc, eq = slv, None, None, {}
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
@@ -41,10 +41,15 @@ def pmcc(ld=0.80, cd=0.30, on_sig=False, short=True, dte=365, roll=90, trend=Fal
                     v = marks('QQQ', row.expiration, row.strike, f, min(row.expiration, sess[-1]), split, "call", "bid")
                     lg = dict(n=n, k=row.strike, exp=pd.Timestamp(row.expiration), val=v.where(v > 0).ffill().combine_first(pd.Series({d: row.bid, f: row.bid})))   # bought for f, marked from d
                     cash -= row.ask * 100 * n
+            if take and sc and f < sc["exp"]:                              # king: roll once `take` of the sold extrinsic is gone
+                q = quote(t, bt, f, sc)
+                if q is not None and q.ask - max(S[f] - sc["strike"], 0) <= (1 - take) * sc["ext"]:
+                    cash -= q.ask * 100 * sc["n"]; sc = None
             if short and lg and sc is None and (sig.get(d, False) or not on_sig):
-                row = pick(t.surface(f, "C", bt.rate[f]), cd, 7, (cd - 0.1, cd + 0.1), bt.cfg.costs)
+                c = cd(d) if callable(cd) else cd
+                row = pick(t.surface(f, "C", bt.rate[f]), c, 7, (c - 0.1, c + 0.1), bt.cfg.costs)
                 if row is not None and row.strike > lg["k"]:
-                    sc = dict(n=lg["n"], strike=row.strike, right="C", expiration=row.expiration, exp=pd.Timestamp(row.expiration)); cash += row.bid * 100 * lg["n"]
+                    sc = dict(n=lg["n"], strike=row.strike, right="C", expiration=row.expiration, exp=pd.Timestamp(row.expiration), ext=row.bid - max(S[f] - row.strike, 0)); cash += row.bid * 100 * lg["n"]
         eq[d] = cash + (lg["val"].asof(d) * 100 * lg["n"] if lg and d >= lg["val"].index[0] else 0) - (max(S[d] - sc["strike"], 0) * 100 * sc["n"] if sc else 0)
     return pd.Series(eq)
 
@@ -71,3 +76,13 @@ if 'v2' in sys.argv:                                                   # idea 4:
             s2['cagr'] * 100, s2['sharpe'], s2['max_dd'] * 100, s2['cagr 2020-22'] * 100, s2['cagr 2023+'] * 100))
     q = big * S.reindex(base.index) / S[base.index[0]]; s2 = stats(rest2 + q)
     print('29%% sleeve: QQQ shares | wheel + sleeve %.2f / %.2f / %.2f' % (s2['cagr'] * 100, s2['sharpe'], s2['max_dd'] * 100))
+if 'king' in sys.argv:                                                 # Tom King dynamic PMCC (youtube oAYSr8C3bSM): ATM/ITM weekly calls, roll at 80% extrinsic
+    dn = S < S.rolling(20).mean()
+    K = {'0.80 / 0.30 hold (old)': {}, '0.80 / 0.50 hold': dict(cd=0.50), '0.80 / 0.50 roll at 80%': dict(cd=0.50, take=0.8),
+         '0.80 / 0.65 roll at 80%': dict(cd=0.65, take=0.8),
+         '0.80 / dynamic 0.65 under 20d SMA else 0.50, roll at 80%': dict(cd=lambda d: 0.65 if dn.get(d, False) else 0.50, take=0.8)}
+    sh = (S / S.iloc[0]).reindex(base.index).ffill() * CAP
+    for k, kw in [('QQQ shares', None)] + list(K.items()):
+        e = sh if kw is None else pmcc(slv=CAP, **kw).reindex(base.index).ffill(); s1 = stats(e)
+        r = e.pct_change(); h = ' '.join(f"{n}d {100 * (e.shift(-n) / e - 1).mean():+.2f}%" for n in (3, 10, 40))
+        print(f"{k:58s} {s1['cagr'] * 100:6.2f} / {s1['sharpe']:.2f} / {s1['max_dd'] * 100:6.2f} | 2020-22 {s1['cagr 2020-22'] * 100:6.2f} 2023+ {s1['cagr 2023+'] * 100:6.2f} | {h}")
