@@ -24,14 +24,15 @@ def stats(lab, p):
           f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}")
 
 
-closes, sortino, rows = {}, {}, []
+closes, sortino, fast, rows = {}, {}, {}, []
 for t in ST:
     d = px[t].dropna()
     o, c = d.Open.values, d.Close.values
     r = d.Close.pct_change()
     so = (r.rolling(63).mean() / np.sqrt((r.clip(upper=0) ** 2).rolling(63).mean()) * 252 ** .5).values
     dd = (d.Close / d.Close.rolling(252, min_periods=1).max() - 1).values
-    closes[t], sortino[t] = (d.index, o, c), so
+    so21 = (r.rolling(21).mean() / np.sqrt((r.clip(upper=0) ** 2).rolling(21).mean()) * 252 ** .5).values
+    closes[t], sortino[t], fast[t] = (d.index, o, c), so, so21
     for i in range(300, len(d) - HOLD - 1, 5):  # every 5th day: Sortino level vs the next 126d
         if d.index[i] >= pd.Timestamp("1999-01-01"):
             rows.append((t, d.index[i], so[i], dd[i], c[i + HOLD] / o[i + 1] - 1))
@@ -67,7 +68,11 @@ def first_cross(t, cond):  # first day cond holds, re-armed once the 63d Sortino
 dds = {t: (px[t].Close.dropna() / px[t].Close.dropna().rolling(252, min_periods=1).max() - 1).values for t in ST}
 rules = {"Sortino 63d < -2": lambda t, i: sortino[t][i] < -2, "Sortino 63d < -3": lambda t, i: sortino[t][i] < -3,
          "Sortino 63d < -4": lambda t, i: sortino[t][i] < -4, "drawdown <= -15% (re-armed at Sortino > 0)": lambda t, i: dds[t][i] <= -.15,
-         "drawdown <= -15% and Sortino < -3": lambda t, i: dds[t][i] <= -.15 and sortino[t][i] < -3}
+         "drawdown <= -15% and Sortino < -3": lambda t, i: dds[t][i] <= -.15 and sortino[t][i] < -3,
+         # crossovers: Sortino recovers after a deep low, or the 21d Sortino crosses above the 63d while the 63d is low
+         "63d Sortino back above 0 after < -3": lambda t, i: sortino[t][i] > 0 >= sortino[t][i - 1] and np.nanmin(sortino[t][i - 63:i]) < -3,
+         "63d Sortino back above -1 after < -3": lambda t, i: sortino[t][i] > -1 >= sortino[t][i - 1] and np.nanmin(sortino[t][i - 63:i]) < -3,
+         "21d Sortino crosses above 63d, 63d < -2": lambda t, i: fast[t][i] > sortino[t][i] and fast[t][i - 1] <= sortino[t][i - 1] and sortino[t][i] < -2}
 trades = {}
 for lab, cond in rules.items():
     ent = [x for t in ST for x in first_cross(t, cond)]
