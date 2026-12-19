@@ -10467,6 +10467,23 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   Machine transform 4-13%, stop 74-92%, Sharpe -3.05 / -5.54, IS and OOS negative.
 - Refuted. No double calendar from the videos survives realistic fills.
 
+## Crash-then-calm 2-year calls on top-100 names (2026-12-19)
+`engine/experiments/leaps_crash_calm.py`. Point-in-time top 100 by market cap. Signal: adjusted close at least `dd` below
+its 1-year high on any of the last 60 sessions, and 20-day realized vol at or below its 1-year median ("calm"). Buy the
+call nearest 730 DTE at the ask; sell at the bid with 180 days left. 10 slots; lev1 = share-equivalent exposure, rest in
+T-bills. Control: the same calls bought on the crash itself, without the calm filter.
+User: ATM is too expensive, so OTM strikes at 1.1 / 1.2 / 1.3 x spot. Sharpe / CAGR / max DD (2021+ Sharpe / DD):
+- dd30% crash+calm lev1: k1.1 1.14 / 24.3% / -28% (0.89 / -28%); k1.2 1.16 / 24.2% / -26% (0.91); k1.3 1.19 / 24.3% / -25% (0.94 / -25%).
+  ATM (d0.5): 0.84 / 24.7% / -36% (0.95 / -24%). Crash only, no calm filter: Sharpe 0.40-0.42, 2021+ 0.45-0.47.
+- dd40% crash+calm lev1: k1.1 1.09 / 22.5% / -25% (0.95 / -25%); k1.2 1.08 / 22.1% / -23% (0.96); k1.3 1.11 / 21.8% / -22% (0.98 / -22%).
+  Crash only: 0.76-0.79, 2021+ 0.29-0.31.
+- Benchmarks: shares on the same days, dd30 0.79 (2021+ 0.54, DD -56%) and dd40 0.96 (2021+ 0.80, DD -39%);
+  QQQ buy-hold 0.78 (2021+ 0.69, DD -36%). lev2 and prem5%+QQQ lift CAGR (dd40 k1.3: 33.9% / 42.6%), but DD reaches -36% / -61%.
+- dd40 k1.3 trades (108, avg +136%, median -37%): the call costs a median 15.6% of spot. The top 10 trades make 72% of
+  gross gains (MU 2024 +4,620%, LRCX 2025, AMAT 2025, TSLA 2020, AMD 2024). 2026 entries are still open: avg -47%.
+- The calm filter is the edge (crash alone is weak after 2020). OTM beats ATM on Sharpe and drawdown. Best: dd40 k1.3
+  crash+calm lev1, Sharpe 1.11 / 2021+ 0.98 / DD -22%. It rests on a few semiconductor winners.
+
 ## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
 `zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
 - Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
