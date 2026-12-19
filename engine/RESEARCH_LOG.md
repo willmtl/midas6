@@ -10467,6 +10467,23 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   Machine transform 4-13%, stop 74-92%, Sharpe -3.05 / -5.54, IS and OOS negative.
 - Refuted. No double calendar from the videos survives realistic fills.
 
+## Crash-then-calm 2-year calls on top-100 names (2026-12-19)
+`engine/experiments/leaps_crash_calm.py`. Point-in-time top 100 by market cap. Signal: adjusted close at least `dd` below
+its 1-year high on any of the last 60 sessions, and 20-day realized vol at or below its 1-year median ("calm"). Buy the
+call nearest 730 DTE at the ask; sell at the bid with 180 days left. 10 slots; lev1 = share-equivalent exposure, rest in
+T-bills. Control: the same calls bought on the crash itself, without the calm filter.
+User: ATM is too expensive, so OTM strikes at 1.1 / 1.2 / 1.3 x spot. Sharpe / CAGR / max DD (2021+ Sharpe / DD):
+- dd30% crash+calm lev1: k1.1 1.14 / 24.3% / -28% (0.89 / -28%); k1.2 1.16 / 24.2% / -26% (0.91); k1.3 1.19 / 24.3% / -25% (0.94 / -25%).
+  ATM (d0.5): 0.84 / 24.7% / -36% (0.95 / -24%). Crash only, no calm filter: Sharpe 0.40-0.42, 2021+ 0.45-0.47.
+- dd40% crash+calm lev1: k1.1 1.09 / 22.5% / -25% (0.95 / -25%); k1.2 1.08 / 22.1% / -23% (0.96); k1.3 1.11 / 21.8% / -22% (0.98 / -22%).
+  Crash only: 0.76-0.79, 2021+ 0.29-0.31.
+- Benchmarks: shares on the same days, dd30 0.79 (2021+ 0.54, DD -56%) and dd40 0.96 (2021+ 0.80, DD -39%);
+  QQQ buy-hold 0.78 (2021+ 0.69, DD -36%). lev2 and prem5%+QQQ lift CAGR (dd40 k1.3: 33.9% / 42.6%), but DD reaches -36% / -61%.
+- dd40 k1.3 trades (108, avg +136%, median -37%): the call costs a median 15.6% of spot. The top 10 trades make 72% of
+  gross gains (MU 2024 +4,620%, LRCX 2025, AMAT 2025, TSLA 2020, AMD 2024). 2026 entries are still open: avg -47%.
+- The calm filter is the edge (crash alone is weak after 2020). OTM beats ATM on Sharpe and drawdown. Best: dd40 k1.3
+  crash+calm lev1, Sharpe 1.11 / 2021+ 0.98 / DD -22%. It rests on a few semiconductor winners.
+
 ## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
 `zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
 - Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
@@ -10620,3 +10637,29 @@ Entries at mid (IBKR, liquid SPXW), stops as market orders at the ask/bid. IS <=
   (IS 1.40 / OOS 1.67) DD -7.9%; GEX<0 (879) 0.24 (IS 1.36 / OOS -0.53). IS shows no split (1.40 vs 1.36): the gap is
   OOS only, so not a proven gate. Recheck on the 1 s book.
 - Not built: debit spreads / 7-14 DTE butterflies at gamma walls (same bet as pinning.py, no edge), unusual flow (no feed).
+
+### 2026-12-19 Both candidates levered with real LETFs (`candidates_lever.py`)
+Actual QLD/TQQQ/SSO/UPRO daily returns (decay included), entry at the signal close, 2 bps a round trip.
+A. Weak gap-up close + VIX up, hold 5 (2010+ | 2020+, idle cash at T-bill):
+- QQQ 11.9% Sh 1.04 DD -12.1 (in 26%); QLD 21.5% / 0.97 / -23.6; TQQQ 30.7% / 0.97 / -33.9 | 2020+ 30.7% / 0.85.
+- SPY 10.1% / 1.09 / -13.3; SSO 18.2% / 1.00 / -25.2; UPRO 26.0% / 0.98 / -35.9 | 2020+ 31.5% / 1.03 / -35.8.
+- Pooled SPY/QQQ/IWM/DIA (capital split over active legs) 12.1% / 1.01 / -13.0, in 45%; QQQ/SPY legs 3x 22.3% / 0.95 / -28.8.
+- vs QQQ B&H 17.9% / 0.90 / -35.1, SPY 13.6% / 0.83 / -33.7.
+  -> signal in TQQQ/UPRO = B&H drawdown with +11-13 pts CAGR, 74% of the time in cash. Sharpe ~1.0, not above 1.1.
+B. 10% QQQ dip, hold to the QQQ high (honest comparison for beta3, 2018+): QQQ+T-bill 17.5% / 0.91 / -29.6;
+  QLD 29.9% / 0.86 / -55.8; TQQQ 38.2% / 0.85 / -74.8. beta3 top 50 38.5% / 1.10 / -50.5 beats both at lower DD:
+  the pick adds Sharpe beyond plain leverage (13 episodes only).
+
+### beta3 dip book: exits, pick variants, vol target (2026-12-19, `beta3_explore.py`)
+beta3 top 50, 13 QQQ 10% dips 2018+, 13 variants vs base (cells: CAGR / Sharpe / DD | Sharpe 2018-21 / 2022+). Base as
+topn_dip_pick exits at the close of the last day under water (known only the next day); "tradable base" sells at the
+new-high close: 40.8 / 1.14 / -50.5 | 1.55 / 0.92 (with idle cash at T-bill 42.7 / 1.18).
+- Exits: fixed 60 32.7 / 1.03 / -37.9, 120 43.9 / 1.14 / -41.9 (2022+ 0.73), 250 0.78; trailing 15% / 25% off the
+  basket high since entry 0.67 / 0.83 (whipsawed out early); QQQ close < 200d SMA -> out, wait for the next dip 17.9 /
+  1.02 / -17.8 (2022+ 0.44); same stop, rebuy the same names when QQQ closes back above the SMA 29.4 / **1.27** / -22.4
+  | 1.87 / 0.85.
+- Picks: k 5 0.97, k 10 1.02; beta 126d 1.13, 504d 0.99; inverse-vol weights 1.13. Base rule is already the best.
+- Vol target 30% (20d RV of the basket, cap 1x, rest T-bill): 32.7 / **1.26** / -35.7 | 1.65 / 1.05; better in both halves.
+- dd10 + dd20 tranches: already in topn_dip_iter (30.2 / 1.06 / -53.6), not rerun.
+Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with reclaim (DD -22, Sharpe 1.27, gain mostly
+2018-21) and 30% vol target (DD -36, Sharpe 1.26, both halves up). 13 variants on 13 episodes: pick by DD, not by Sharpe.
