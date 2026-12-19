@@ -244,8 +244,9 @@ services:
 
   sentiment:
     build: ./sentiment
-    # daily: trending snapshot, transcripts (capped so the next snapshot is never skipped), brand labels
-    command: sh -c "python manage.py migrate --noinput && while true; do python manage.py trending; timeout 20h python manage.py transcripts; python manage.py brands; sleep 4h; done"
+    # hourly: Google trending searches (feed shows only ~10 at a time), weekly top/rising searches back to 2004
+    # daily: trending snapshot, transcripts (capped so the next snapshot is never skipped), brand labels, brand search interest
+    command: sh -c "python manage.py migrate --noinput && (while true; do python manage.py searches; python manage.py history; sleep 1h; done) & while true; do python manage.py trending; timeout 20h python manage.py transcripts; python manage.py brands; python manage.py interest; sleep 4h; done"
     restart: unless-stopped
     volumes:
       - ./sentiment:/app
