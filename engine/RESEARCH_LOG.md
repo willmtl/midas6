@@ -10942,3 +10942,8 @@ Verdict: selling calls below cost stays the best rule; the 10-06 loss is the cos
 - reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
 - call ladder: negative or ~0 in every variant.
 Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
+
+## 2026-12-19 Wheel stop grid: sell assigned shares X% under cost, puts again after a wait
+- `wheel_stop_grid.py` (report `wheel_stop_grid.txt`), stop 2-15% x wait 0/5/10 sessions, EOD mid, 422,594 USD. Live 31.87 / 1.81 / -9.97, -3.69% since 10-06.
+- 2-4%: 5-14 stops, 12-25 CAGR, Sharpe 1.08-1.59. 5-8%: 1-3 stops, Sharpe 1.69-1.77, OOS CAGR 22.5-23.1 vs 30.0. 10-15%: never fires 2020-26 (identical to live).
+- Since 10-06: 2-5% +0.61 to -0.21%, 6-8% -2.3 to -3.1%, 10% -2.40%, 12-15% -3.69%. Every stop that helps now cost CAGR and Sharpe before. Not adopted.
