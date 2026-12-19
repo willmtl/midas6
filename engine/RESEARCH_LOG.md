@@ -10807,3 +10807,8 @@ Live S/D picks replayed at 10:00 on the last 10 sessions (Dec 7-18), equity 300k
 - After the fix: S 2%/8% spread costs 7.85-9.38 at mid, 8.11-9.53 paying the spread; 3 spreads; width 37-40, so the 4x
   take profit (31-38) needs most of the width. D calendar costs $1,274-1,593 at mid (+$13-59 paying the spread), 3-4 calendars
   at 3%. No day had D's put on S's long strike.
+
+## 2026-12-19 Which part makes the money (engine/experiments/stack_parts.py)
+$ P&L of each live part on the wheel-alone path (not compounded), 2020-03 to 2026-12, start 210,836: wheel 1,121,798 (69%,
+Sharpe 1.83), held-shares put spread 303,376 (19%, 1.75), weekly double calendar 3% 184,895 (11%, 0.94), 2%/8% put spread
+with 4x take profit 27,413 (2%, 0.01): the put spread is protection, about break-even on its own.

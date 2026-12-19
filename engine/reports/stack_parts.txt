@@ -1,0 +1,6 @@
+Stack parts, 2020-03-02 to 2026-12-18, start 210,836; $ on the wheel-alone path, not compounded.
+part                                total $ % start/yr  share Sharpe  IS %/yr OOS %/yr
+wheel                             1,121,798       78.4    69%   1.83     52.1    114.1
+held-shares put spread              303,376       21.2    19%   1.75     11.2     35.1
+weekly double calendar (3%)         184,895       12.9    11%   0.94      3.8     25.3
+2%/8% put spread, take 4x            27,413        1.9     2%   0.01      1.5      2.5
