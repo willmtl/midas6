@@ -9991,6 +9991,18 @@ Excess fwd 5/20/60d vs all days of the era, eras 1993-08 / 09-20 / 21+, split by
 - QQQ RSI14>75 raw fwd (first per 5d): 60d mean +6.2% (1999-08, n 11), +2.6% down 30% (2009-20, n 27) vs all +5.4% down 20%,
   -0.1% down 50% (2021+, n 12) vs +3.8% down 31%. Not a reversal, just flat-ish: QQQ was still up or flat. Watch item closed.
 - April 2026 analog (V rally): QQQ low 557 on 2026-03-30 (-11.7% off high), new high 2026-04-15 after 12 sessions, RSI14 74.5, +8.5% over 20dMA. What came after: +12.1% at 20d, +11.8% at 60d, +19.4% at 120d, so no reversal. Analog rule: >=13% off the 14-session low, that low >=10% below the 1y high, back within 3% of the 1y high, one per 60 sessions. ^NDX 1985+: n 10, mean +5.0/+9.4/+16.3/+35.5% at 20/60/120/250d vs all days +1.3/+3.9/+8.0/+17.4; 30/30/20/10% ended lower vs base 37/31/26/18%. QQQ 1999+: n 3, with 2000-03-08 (-56% at 250d) as the one disaster. n too small to trade. Fast V recoveries to new highs tended to keep going.
+
+## 2026-12-19 Double calendar D: keep the longs / calendars as the whole account (`experiments/dcal_keep.py`, `reports/dcal_keep.txt`)
+0.15-delta 7d shorts vs ~30d longs, weekly booking, fills mid (0) / 25% to far side, $0.65/leg.
+Running-year chain cache reused via `experiments/_run_cached.py` (Theta auth failed today).
+- Per week on first debit: weekly reopen +3.41% (t 2.60) / +1.70% at 25% fill; keep longs, same strike +2.44% (t 2.08) / +0.82%;
+  diagonal (fresh 0.15 short) -4.49% / -5.60%, worst week -474%; 45d longs ~0 or negative; roll at 10d +1.21% / -0.48%.
+- On the stack (wheel + A + D' + H, 1%/wk): weekly 34.37/2.05/-8.37 edge +6.90; same 34.27/2.02/-8.85 edge +5.34;
+  diag 32.00/1.76/-15.89; L45 33.64/1.95; roll10 33.96/1.99. At 25% fill all ~0.05 Sharpe lower. Weekly reopen stays best.
+- Calendars alone, rest in T-bills (wheel 31.22/1.83/-9.56): weekly mid f 1% 4.64/2.72/-1.21, 5% 11.30/1.32/-10.50,
+  10% 19.50/1.15/-21.79, 20% 35.07/1.06/-41.34; at 25% fill 20% = 14.60/0.58/-47.78. Same-strike keep 20% 24.55/0.87/-51.69.
+  Sharpe at 1-2% is T-bill-flattered (raw, not excess). Scaling up: Sharpe falls fast, DD -41% for wheel-level CAGR, fill-dependent.
+Verdict: keep-long refuted (weekly reopen better); calendars as whole account refuted (wheel 1.83 Sharpe at -9.6% DD dominates).
 - First new all-time high after a >=10% drawdown (event = first close above the old ATH). ^NDX 1985+ n 34: +2.0/+5.5/+12.1/+26.9% at 20/60/120/250d vs all days +1.3/+3.9/+8.0/+17.4; ended lower 41/21/21/16% vs 37/31/26/18%. Fast recoveries (<=40d from low to ATH, n 18) +6.8% at 60d and +36.1% at 250d; 2009+ n 14 +4.2% at 60d. ^GSPC 1950+ n 26 = all days (+1.8% vs +2.2% at 60d); the 4 fast S&P cases are weak at 20-60d (too few). SPY n 12 = all days. No reversal: a new ATH after a crash is a normal-to-good day to own the index. The 2026 events: April (-12%, 11d) +12% at 60d; the later one (-11%, 38d) -15% at 60d, the miss.
 
 ## 0DTE break-even iron condor (Theta Profits Fj41ojAdwJ8, MEIC-style), 2026-12-18: depends on stop fills

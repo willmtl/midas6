@@ -1,0 +1,61 @@
+== 1 per cycle-week, return on the cycle's first debit (weekly booking) ==
+  weekly       fill 0.00: weeks  329 cycles  329  mean/wk +3.41% t +2.60  per cycle +3.41%  worst wk -100%  H1 +3.36% H2 +3.49%
+  same         fill 0.00: weeks  340 cycles  114  mean/wk +2.44% t +2.08  per cycle +7.28%  worst wk -65%  H1 +2.64% H2 +2.19%
+  diag         fill 0.00: weeks  340 cycles  114  mean/wk -4.49% t -1.30  per cycle -13.38%  worst wk -474%  H1 -1.19% H2 -8.81%
+  same L45     fill 0.00: weeks  344 cycles   72  mean/wk +0.03% t +0.03  per cycle +0.12%  worst wk -53%  H1 -0.01% H2 +0.08%
+  diag L45     fill 0.00: weeks  344 cycles   72  mean/wk -1.45% t -0.59  per cycle -6.93%  worst wk -293%  H1 +1.70% H2 -5.48%
+  same roll10  fill 0.00: weeks  342 cycles  103  mean/wk +1.21% t +0.97  per cycle +4.00%  worst wk -100%  H1 +0.25% H2 +2.46%
+  weekly       fill 0.25: weeks  329 cycles  329  mean/wk +1.70% t +1.31  per cycle +1.70%  worst wk -100%  H1 +2.13% H2 +1.13%
+  same         fill 0.25: weeks  340 cycles  114  mean/wk +0.82% t +0.69  per cycle +2.44%  worst wk -70%  H1 +1.53% H2 -0.11%
+  diag         fill 0.25: weeks  340 cycles  114  mean/wk -5.60% t -1.63  per cycle -16.69%  worst wk -478%  H1 -1.97% H2 -10.36%
+  same L45     fill 0.25: weeks  344 cycles   72  mean/wk -1.28% t -1.32  per cycle -6.13%  worst wk -56%  H1 -0.86% H2 -1.82%
+  diag L45     fill 0.25: weeks  344 cycles   72  mean/wk -2.13% t -0.87  per cycle -10.18%  worst wk -293%  H1 +1.22% H2 -6.41%
+  same roll10  fill 0.25: weeks  342 cycles  103  mean/wk -0.48% t -0.38  per cycle -1.58%  worst wk -100%  H1 -0.93% H2 +0.12%
+
+== on the stack, 1% per week: A + D-variant + H (weekly-booked D) ==
+  wheel alone                          31.22/ 1.83/  -9.56  H1  1.91  H2  1.76
+  A+weekly+H fill 0.00                 34.37/ 2.05/  -8.37  H1  2.13  H2  2.01  edge +6.90/+10.70/+5.11
+  A+same+H fill 0.00                   34.27/ 2.02/  -8.85  H1  2.10  H2  1.97  edge +5.34/+5.39/+5.91
+  A+diag+H fill 0.00                   32.00/ 1.76/ -15.89  H1  1.95  H2  1.58  edge -14.49/+5.49/-14.43
+  A+same L45+H fill 0.00               33.64/ 1.95/  -8.33  H1  2.03  H2  1.90  edge +6.27/+7.02/+4.83
+  A+diag L45+H fill 0.00               32.80/ 1.87/ -12.11  H1  2.05  H2  1.70  edge -4.09/+11.65/-5.52
+  A+same roll10+H fill 0.00            33.96/ 1.99/  -8.53  H1  2.04  H2  2.00  edge +6.05/+7.32/+5.20
+  A+weekly+H fill 0.25                 33.86/ 2.00/  -8.56  H1  2.09  H2  1.95  edge +5.86/+9.60/+4.19
+  A+same+H fill 0.25                   33.76/ 1.97/  -9.01  H1  2.07  H2  1.90  edge +4.29/+3.85/+4.86
+  A+diag+H fill 0.25                   31.62/ 1.73/ -16.66  H1  1.93  H2  1.54  edge -16.88/+4.44/-16.60
+  A+same L45+H fill 0.25               33.23/ 1.91/  -9.10  H1  2.01  H2  1.85  edge +3.49/+6.34/+2.76
+  A+diag L45+H fill 0.25               32.58/ 1.85/ -12.39  H1  2.04  H2  1.68  edge -4.91/+11.24/-6.30
+  A+same roll10+H fill 0.25            33.45/ 1.94/  -8.79  H1  2.00  H2  1.93  edge +4.73/+6.32/+4.12
+
+== 2 calendars alone, whole account (no wheel), f = weekly debit % of equity ==
+  QQQ buy & hold                       18.32/ 0.79/ -35.62  H1  0.75  H2  0.90
+  weekly fill 0.00 f 1%                 4.64/ 2.72/  -1.21  H1  2.05  H2  3.77
+  weekly fill 0.00 f 2%                 6.31/ 1.85/  -3.47  H1  1.50  H2  2.43
+  weekly fill 0.00 f 5%                11.30/ 1.32/ -10.50  H1  1.17  H2  1.62
+  weekly fill 0.00 f 10%               19.50/ 1.15/ -21.79  H1  1.06  H2  1.35
+  weekly fill 0.00 f 20%               35.07/ 1.06/ -41.34  H1  1.01  H2  1.22
+  weekly fill 0.25 f 1%                 3.78/ 2.27/  -1.66  H1  1.74  H2  3.10
+  weekly fill 0.25 f 2%                 4.57/ 1.38/  -4.31  H1  1.18  H2  1.75
+  weekly fill 0.25 f 5%                 6.80/ 0.84/ -13.03  H1  0.84  H2  0.94
+  weekly fill 0.25 f 10%               10.04/ 0.67/ -26.17  H1  0.73  H2  0.67
+  weekly fill 0.25 f 20%               14.60/ 0.58/ -47.78  H1  0.67  H2  0.53
+  same fill 0.00 f 1%                   4.19/ 2.66/  -3.35  H1  1.96  H2  3.71
+  same fill 0.00 f 2%                   5.40/ 1.72/  -6.67  H1  1.39  H2  2.22
+  same fill 0.00 f 5%                   8.95/ 1.16/ -16.04  H1  1.04  H2  1.33
+  same fill 0.00 f 10%                 14.57/ 0.97/ -29.86  H1  0.92  H2  1.04
+  same fill 0.00 f 20%                 24.55/ 0.87/ -51.69  H1  0.85  H2  0.90
+  same fill 0.25 f 1%                   3.35/ 2.13/  -3.84  H1  1.63  H2  2.85
+  same fill 0.25 f 2%                   3.70/ 1.19/  -7.62  H1  1.05  H2  1.39
+  same fill 0.25 f 5%                   4.61/ 0.62/ -18.19  H1  0.70  H2  0.52
+  same fill 0.25 f 10%                  5.63/ 0.43/ -33.46  H1  0.57  H2  0.23
+  same fill 0.25 f 20%                  5.78/ 0.33/ -56.69  H1  0.50  H2  0.10
+  diag fill 0.00 f 1%                   0.58/ 0.15/  -9.92  H1  0.30  H2 -0.03
+  diag fill 0.00 f 2%                  -1.89/-0.17/ -22.63  H1  0.09  H2 -0.48
+  diag fill 0.00 f 5%                  -9.78/-0.36/ -60.80  H1 -0.03  H2 -0.76
+  diag fill 0.00 f 10%                -24.04/-0.42/ -89.93  H1 -0.06  H2 -0.85
+  diag fill 0.00 f 20%                -53.74/-0.45/ -99.74  H1 -0.07  H2 -0.90
+  diag fill 0.25 f 1%                   0.02/ 0.03/ -10.59  H1  0.21  H2 -0.19
+  diag fill 0.25 f 2%                  -2.98/-0.30/ -26.24  H1 -0.01  H2 -0.65
+  diag fill 0.25 f 5%                 -12.27/-0.49/ -67.33  H1 -0.13  H2 -0.93
+  diag fill 0.25 f 10%                -28.22/-0.55/ -93.06  H1 -0.16  H2 -1.03
+  diag fill 0.25 f 20%                -59.02/-0.58/ -99.88  H1 -0.17  H2 -1.08
