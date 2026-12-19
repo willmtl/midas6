@@ -10284,5 +10284,13 @@ holding puts, not from timing. Refuted. Shortcut: mid-month switch into PUT at i
 `engine/experiments/event_onset.py` parts F, G. Black-Scholes weekly 0.20-delta put, IV = VIX (SPY) / VXN (QQQ) x m; results hinge on m.
 - F) puts while 1+/2+/3+ families vs shares, 1997+. SPY m1: shares 9.91/0.63/-53.8, puts always 8.56/1.41/-20.0, puts while 1+ 9.65/1.21/-19.1, 2+ 0.77, 3+ 0.68. QQQ m1: shares 10.49/0.52/-82.9, puts always 6.17/0.74/-55.8, 2+ 6.90/0.49. m 0.85: QQQ puts always -1.14/-0.07. Placebo p 0.49-0.70. Refuted.
 - G) user rule on QQQ: new cascade (2+ families) -> puts; VIX 20d high >= 25 (or 30) and VIX <= 80% of it -> shares. m1: V25 7.47/0.46/-77.9 (p 0.72), V30 8.20/0.52/-61.2 (p 0.56) vs shares 10.49/0.52, puts always 6.17/0.74. m 0.85: 0.31 both. 2026-08..now: rule -7.0%, shares -13.3%, puts always +5.4%; switched to shares 11-09 (VIX 28 pullback), before the 35.9 peak, then ate -2.6/-1.6/-3.0/-3.6 weeks. Refuted: 2026 helped vs shares only because puts beat shares in a down tape; over 1997+ the switch adds nothing over random weeks.
+
+## 2026-12-19 Shooting star (big top wick) as bearish reversal (engine/experiments/shooting_star.py)
+Stocks, either colour, upper wick (high - max(open, close)) >= 50% / 66% of range, body <= 30%; context any / above 50d /
+after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; baseline = all days in the same context.
+- Any context, star 50% (n 329k): P(down next day) 0.48 = all days; excess 1d +2.9 bp, 3d +4.9, 10d +0.7, 40d +16.8, all |t| < 1. 66% same.
+- Above 50d: star 1d +0.7 / 40d -52 bp vs all above-50d days -1.4 / -65 (the -65 is trend mean reversion, not the candle).
+- After a 10%+ run-up: star 1d -4.5 vs all -3.4, 40d +62 vs +39; red star 1d +2.1, green -10.5 (t -1.4). Eras flip sign.
+- Verdict: no reversal signal, bearish or bullish, at any horizon. Big top wick only = the small overnight bounce already logged.
 - H) same rule on real QQQ puts (cached EOD chains, 362 Fridays 2020-01..2026-12): put nearest 0.20 delta (IV from own mid) on the 5-9 day expiry, sold at bid, held to expiry. Chain IV ~0.90 x VXN. 2020+: puts always 11.32/2.31/-9.4 (2020-22 1.37, 2023+ 4.94), shares 20.13/1.09/-27.3, 50/50 16.02/1.44, rule V25 16.44/1.15/-18.4 (p 0.46), V30 17.51/1.26/-18.4 (p 0.33). 2026-08..: rule +2.9%, shares +9.2%, puts +4.6%. Refuted: the switch lands between its two legs, below a static 50/50; Sharpe-first answer = puts all the time. Weekly marks only (no intra-week drawdown), cash-settled, no rolls.
   Levered (extra notional at T-bill): x2 20.12/2.01/-18.6 = shares CAGR at 2/3 the DD; x3 29.28/1.90/-27.5 vs shares 20.13/1.09/-27.3.
