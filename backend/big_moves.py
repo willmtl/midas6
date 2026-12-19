@@ -72,10 +72,10 @@ for t in ST:
                 b = max(TP, oo[up[0]] / e - 1)
             else:
                 b = c[i + H] / e - 1
-            rows.append((t, lab, ix[i], c[i + 21] / e - 1, c[i + H] / e - 1, hh.max() / e - 1, b, vol63[i]))
+            rows.append((t, lab, ix[i], *(c[i + k] / e - 1 for k in (5, 10, 20)), c[i + 21] / e - 1, c[i + H] / e - 1, hh.max() / e - 1, b, vol63[i]))
 
-r = pd.DataFrame(rows, columns=["t", "lab", "date", "r21", "r42", "mx", "br", "vol"])
-r[["r21", "r42", "mx", "br"]] *= 100
+r = pd.DataFrame(rows, columns=["t", "lab", "date", "r5", "r10", "r20", "r21", "r42", "mx", "br", "vol"])
+r[["r5", "r10", "r20", "r21", "r42", "mx", "br"]] *= 100
 hiv = r.vol >= r[r.lab == "random day"].vol.quantile(2 / 3)  # most volatile third of stock-days
 pct = lambda m: m.mean() * 100
 print(f"{'setup':<42}{'n':>6}{'/stk/yr':>8}{'21d%':>6}{'42d%':>6}{'med':>6}{'>=10%':>6}{'>=20%':>6}{'<=-10':>6}"
@@ -97,3 +97,10 @@ print(m.groupby("lab", sort=False).agg(n=("r42", "size"), r42=("r42", "mean"), m
       m10=("r42", lambda x: (x <= -10).mean() * 100), brkt=("br", "mean"), bwin=("br", lambda x: (x > 0).mean() * 100)).round(1).to_string())
 print(m[(m.lab != "random day") & (m.groupby("lab").lab.transform("size") <= 40)]
       .assign(date=m.date.dt.date)[["lab", "date", "r21", "r42", "mx", "br"]].round(1).to_string(index=False))
+
+print("\nby hold (trading days after the signal, from the next open): mean% / win% / share >= +10%")
+for who, x in [("all 68", r), ("MSFT", r[r.t == "MSFT"])]:
+    print(f"\n{who:<42}{'n':>6}" + "".join(f"{k + 'd':>20}" for k in ("5", "10", "20", "42")))
+    for lab, g in x.groupby("lab", sort=False):
+        print(f"{lab:<42}{len(g):>6}" + "".join(f"{g[k].mean():>8.1f}{(g[k] > 0).mean() * 100:>6.0f}{(g[k] >= 10).mean() * 100:>6.0f}"
+                                              for k in ("r5", "r10", "r20", "r42")))
