@@ -45,6 +45,14 @@ for t, e in SEC_OF.items():
     for i in range(1, len(d)):
         ho[i] = (ho[i - 1] + hc[i - 1]) / 2
     g = hc > ho
+    wk = d.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
+    whc = (wk.Open + wk.High + wk.Low + wk.Close) / 4
+    who = whc.copy(); who.iloc[0] = (wk.Open.iloc[0] + wk.Close.iloc[0]) / 2
+    for j in range(1, len(wk)):
+        who.iloc[j] = (who.iloc[j - 1] + whc.iloc[j - 1]) / 2
+    wg = (whc > who).values
+    wflip = np.zeros(len(d), bool)  # first weekly HA green after a red, flagged on the week's last trading day
+    wflip[d.index.get_indexer(pd.Series(d.index, d.index).resample("W-FRI").last().dropna().values)] = wg & ~np.r_[True, wg[:-1]]
     mv, sv = m.values, sec.values
     for X in (.15, .25):
         armed = True
@@ -73,6 +81,7 @@ for t, e in SEC_OF.items():
                 "buy now": s,
                 "then up day >=2%": first(lambda i: chg[i] >= .02),
                 "then 2nd HA green": first(lambda i: i >= s + 2 and g[i] and g[i - 1] and not g[i - 2]),
+                "then weekly HA green": first(lambda i: wflip[i]),
                 "then close > 20d MA": first(lambda i: c[i] > ma20[i]),
                 "deeper -10pp, else day 63": s + WIN if deeper is None else deeper,
                 "then beats sector 20d": first(lambda i: rel20[i] > 0),
@@ -117,7 +126,7 @@ for X in (.15, .25):
     print(f"\n-{X:.0%}: signal vs buy now on the same episodes (fired only); 'not fired' = buy-now result where it never fired")
     print(f"{'cause':<9}{'signal':<42}{'fired%':>7}{'med lag d':>10}{'sig mean%':>10}{'now mean%':>10}{'sig win%':>9}{'now win%':>9}{'sig p10%':>9}{'now p10%':>9}{'not fired now%':>15}{'n not':>6}")
     for cause in CAUSES:
-        for sig in ["then beats sector 20d", "then beats sector 20d by 5pp", "then 20d beta dips < .7x then >= 1y beta"]:
+        for sig in ["then weekly HA green", "then beats sector 20d", "then beats sector 20d by 5pp", "then 20d beta dips < .7x then >= 1y beta"]:
             q = w.loc[cause]
             hit = q[sig].notna()
             a, b = q[sig][hit], q["buy now"][hit]
