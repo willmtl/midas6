@@ -10217,3 +10217,14 @@ From the close before: 3d P dip 5% 31% vs 2% base = the hit is on day 0. From th
 (median +0.6) but mean excess -0.15 (t -0.2, COVID/Liberation Day -7.7 drag), 10d -1.2 (t -1.1), 40d -0.2 (t -0.1).
 Verdict: events do move the market, on day 0 and in the build-up; neither is tradable ex ante. Early triggers = mostly
 false alarms with ~1-week lead; day-0 buy = median bounce only. No rule.
+C) Event before the event + cascade (1997+). Full events (any family, deduped 30d); selloff start = S&P 40-session high
+before; chain = early onsets of all 7 families from there. 45 full events came after a 5%+ S&P selloff: first signal
+oil 12, dollar 8, GPR news 7, yield 6, VIX 5, yen 4, credit 3; mean lead 22 sessions; chains differ every time
+(2022-06: dollar > yield > oil > credit > dollar > yen > oil > yield; 2024-08: VIX > credit > yen; 2025-04: GPR > yen > credit > VIX).
+No single starter. Cascade = families with an early onset in the last 20 sessions, on onset days:
+| families | n | full within 30d | 40d P up / P dip 5% |
+| 1 | 108 | 32% | 65.7 / 25.9 |
+| 2 | 228 | 41% | 60.1 / 33.8 |
+| 3+ | 294 | 39% | 64.4 / 38.1 |
+More families = more dip risk, but escalation barely rises and the 40d median stays positive (+1.3..+2.5).
+Cash while 2+ families: Sharpe 0.31 (2009+ 0.53), 3+: 0.44 (0.52) vs B&H 0.49 (0.74). Refuted.

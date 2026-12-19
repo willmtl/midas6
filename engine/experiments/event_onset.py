@@ -85,3 +85,37 @@ post = pd.DatetimeIndex([g.index[i + 1] for i in gi if i + 1 < len(g)])
 print("\n", pd.concat({"pre (close before)": probs(g.to_frame("S&P 500"), pre).set_index("h")[COLS],
                        "post (day-0 close)": probs(g.to_frame("S&P 500"), post).set_index("h")[COLS],
                        "base 1928+": probs(g.to_frame("S&P 500")).set_index("h")[COLS]}).round(1).to_string())
+
+# C) user: a full event needs follow-on events after the first one. For each full event: where the selloff started (S&P
+# 40-session high before it), which early signals fired from there on, in order (the first = the event before the event).
+# Then the cascade: does the number of families with an early onset in the last 20 sessions predict escalation?
+idx = p["1997":].index  # yen from 1996, credit from 2007
+on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
+fu = pd.DatetimeIndex(sorted({d for f, _ in FAM.values() for d in first(f.shift(1)) if d >= idx[0]}))
+fu = fu[np.r_[True, np.diff(fu.values) > np.timedelta64(30, "D")]]
+rows = []
+for d in fu:
+    i = p.index.searchsorted(d)
+    pk = p.iloc[i - 41:i].idxmax()
+    chain = sorted((o, lab) for lab, ds in on.items() for o in ds if pk - pd.Timedelta(days=7) <= o <= d)
+    rows.append({"event": d.date(), "full": ",".join(l.split()[0] for l, (f, _) in FAM.items() if d in first(f.shift(1))),
+                 "peak": pk.date(), "S&P peak->entry %": (p.iloc[i - 1] / p[pk] - 1) * 100,
+                 "first early": chain[0][1].split()[0] if chain else "-",
+                 "first lead sessions": i - p.index.searchsorted(chain[0][0]) if chain else np.nan,
+                 "chain": " > ".join(f"{l.split()[0]}" for _, l in chain)})
+c = pd.DataFrame(rows).set_index("event")
+print("\n## C) full events 1997+ (deduped 30d): selloff start and early-signal chain\n", c.round(1).to_string())
+print("first early signal counts:", c["first early"].value_counts().to_dict(), "| median lead", c["first lead sessions"].median(),
+      "sessions | median chain length", c.chain.str.count(">").add(1).where(c.chain != "").median())
+hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
+cnt = (hit.rolling(20).max().sum(axis=1)).loc[idx]  # families with an onset in the last 20 sessions
+new = hit.loc[idx].sum(axis=1) > 0
+for k in (1, 2, 3):
+    ds = idx[new & (cnt == k if k < 3 else cnt >= 3)]
+    esc = np.mean([((fu > d) & (fu <= d + pd.Timedelta(days=30))).any() for d in ds]) * 100
+    print(f"\n## onset day with {k}{'+' if k == 3 else ''} families in 20 sessions: n {len(ds)}, full event within 30 days {esc:.0f}%\n",
+          probs(p.to_frame("S&P 500"), ds).set_index("h")[COLS].round(1).to_string())
+for k in (2, 3):
+    s = ret.loc[idx] * (cnt < k).shift(1, fill_value=False)
+    print(f"cash while {k}+ families in 20 sessions: Sharpe {sr(s):.2f} (2009+ {sr(s['2009':]):.2f}) vs B&H {sr(ret.loc[idx]):.2f} "
+          f"({sr(ret['2009':]):.2f}), in cash {(cnt >= k).mean() * 100:.0f}%")
