@@ -10663,3 +10663,13 @@ new-high close: 40.8 / 1.14 / -50.5 | 1.55 / 0.92 (with idle cash at T-bill 42.7
 - dd10 + dd20 tranches: already in topn_dip_iter (30.2 / 1.06 / -53.6), not rerun.
 Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with reclaim (DD -22, Sharpe 1.27, gain mostly
 2018-21) and 30% vol target (DD -36, Sharpe 1.26, both halves up). 13 variants on 13 episodes: pick by DD, not by Sharpe.
+
+### Five trade plans (PMCP, call backspread, big lizard, put Christmas tree, synthetic + short call): refuted (2026-12-19)
+
+`experiments/five_plans.py`, SPY and QQQ 2020-03 to 2026-12, ~40-DTE legs from chain_eod (EOD NBBO, not 15:50), one trade at a time. Entries and profit targets at mid; stops and time exits at bid/ask ("ba" = everything at bid/ask). No LEAPS puts in the cache and no ThetaData access, so the PMCP is a proxy: a ~55-day 0.80 put plus a ~30-day 0.25 put. P&L per trade, mid fills, in % of spot, with t:
+- PMCP proxy (exit: short put at 50% profit, delta >= 0.5, or 7 DTE): SPY -0.26 (t -2.3, 221 trades), QQQ -0.12 (t -0.9). Short delta in a bull sample.
+- Call backspread (-1 ATM / +2 4% OTM; exits at +50% or -50% of max loss, or 15 days): SPY -0.02 (t -0.7), QQQ +0.10 (t +0.6); at bid/ask, -0.08 / +0.01. Noise.
+- Big lizard (-2% call, -2%/-4% put spread, only when credit > width: 10% of SPY days, 52% of QQQ days; exits at 50% of credit, 2% above the call, or 21 DTE): SPY -0.26 (t -1.7), QQQ -0.34 (t -2.4). Worse in high IV (QQQ -0.51). The naked call pays for the "no downside risk".
+- Put Christmas tree 1-3-2 (+2% / ATM / -2%; exits at 50% of max profit, spot below the low wing, or 7 DTE): SPY -0.21 (t -2.7), QQQ -0.43 (t -4.5), ba QQQ -0.69 (t -6.5). Worst of the five: 101 / 120 trades, 1 reached the target; half are stopped at the low wing.
+- Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
+Verdict: none adds an edge. Don't paper trade them as a new source of return.

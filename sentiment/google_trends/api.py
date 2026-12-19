@@ -25,7 +25,7 @@ def client():
     return get
 
 
-def widgets(get, keyword, time):
+def widgets(get, keyword, time, category=0):
     """The explore page's widgets for a keyword ("" = all searches), US, time like "today 5-y" or "2019-01-07 2019-01-13"."""
-    req = {"comparisonItem": [{"keyword": keyword, "geo": "US", "time": time}], "category": 0, "property": ""}
+    req = {"comparisonItem": [{"keyword": keyword, "geo": "US", "time": time}], "category": category, "property": ""}
     return {w["id"]: w for w in get("explore", req=json.dumps(req))["widgets"]}
