@@ -10380,3 +10380,30 @@ Runs after wheel_live.py in the 15:30-16:00 window (`docker compose run --rm ove
 0.10/0.02 on held-no-call days (min(2x, 15%/width) shares), D weekly 0.15 double calendar 7d/30d at 1% debit, H monthly
 30-DTE 3% OTM put 0.5x. One BAG combo per action at mid, orderRef ovl-*, legs in overlays_state.json; wheel_live ignores
 those legs/orders. No A/D when excess liquidity < 20% NetLiq. Unit-tested offline only; paper trade before live.
+### Darvas box (youtube Q8DzFbBiC_4, Algo Street): refuted except BTC in-sample (2026-12-19)
+
+`engine/experiments/darvas.py`. Box = high not exceeded for 3 days (top), then lowest low holding 3 days (bottom); buy
+next open after close > top, stop 0.5% under bottom, trailed to each newer box. "his" = top must be a 52-week high,
+"every" = any top. 0.1% a side, cash 0%, yfinance daily. IS <= 2023 | OOS 2024+.
+
+| | B&H CAGR/Sharpe/DD | his CAGR/Sharpe/DD (in mkt) | every CAGR/Sharpe/DD (in mkt) | OOS Sharpe his/every/B&H |
+|---|---|---|---|---|
+| ^NDX 1985+ | 14.3/0.65/-82.9 | 3.7/0.36/-36.2 (37%) | 7.5/0.54/-57.5 (60%) | 0.22/0.65/0.88 |
+| ^GSPC 1985+ | 9.3/0.58/-56.8 | 1.1/0.19/-32.9 (39%) | 3.4/0.36/-47.8 (63%) | 0.13/0.61/0.98 |
+| GLD 2004+ | 9.6/0.59/-45.6 | 4.2/0.47/-21.7 (21%) | 4.5/0.40/-33.5 (51%) | 1.02/1.26/0.95 |
+| BTC-USD 2014+ | 45.9/0.90/-83.4 | 27.5/0.91/-46.5 (19%) | 61.4/1.31/-55.3 (48%) | 0.20/-0.07/0.32 |
+| QQQ 1999+ | 10.5/0.50/-83.0 | 1.9/0.22/-37.7 (37%) | 2.5/0.23/-68.7 (60%) | 0.50/0.62/0.90 |
+
+- Video's shape replicates: "his" box is a crash shield (NDX 2000-02 +9/0/0 vs -37/-33/-38, 2022 0 vs -33) but CAGR
+  and Sharpe far below B&H everywhere; my NDX DD -36% (video -19%), in market 37% (video 17%): detail differences.
+- BTC "every" x356 vs B&H x103 (video 396x vs 110x) replicates, Sharpe 1.31 vs 0.90, but IS 1.63 / OOS -0.07 (B&H
+  0.32): edge = 2017 and 2020-21 bull runs, gone 2024+. 60 trades.
+- Three horizons: entry forward 3d/10d/40d returns ≈ all days on indices (NDX his 10d -0.07% vs +0.64%); GLD and BTC
+  "his" 40d +5.5%/+14.5% vs +1.7%/+7.8% on 24/20 trades, small n.
+- Stock basket (96 Nasdaq names) not run: current constituents = survivorship. Verdict: no edge, trend-follow DD cut only.
+
+## 2026-12-19 Risk meter on QQQ (engine/experiments/risk_meter.py, reports/risk_meter.html)
+User: use the event_onset cascade as a risk meter, not a trade rule. Families + onsets moved from event_onset.py into
+risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by families active in the last 20 sessions
+(0/1/2/3+), onset dots, one lane per family, odds per level from part C. At 2026-12-18: 2 active (credit 11-27, VIX 12-11),
+40d P dip 5% 33.8% vs 24.5% base, P up 60.1% vs 67.2%. Context only; trade rules on it refuted (parts C-H).

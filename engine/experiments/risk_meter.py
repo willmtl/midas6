@@ -1,0 +1,87 @@
+"""Risk meter (user 2026-12-19): the event_onset cascade as context, not a trade rule. Seven families of early (half-size)
+triggers; the meter = families with an onset in the last 20 sessions. Chart: QQQ close, background by meter level,
+one lane per family showing its 20-session active window, odds per level from event_onset part C (S&P 1997+).
+  deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.risk_meter
+Writes engine/reports/risk_meter.html."""
+import html
+from pathlib import Path
+import pandas as pd
+import yfinance as yf
+from engine import data
+from engine.regimes import frame
+from engine.themes import first, prices
+
+df, ev, p = frame()
+yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
+    t, start=start, auto_adjust=True, progress=False)[["Close"]].droplevel(1, axis=1))["Close"].dropna()  # same cache as themes
+vix, dxy, jpy = yc("^VIX", "1990-01-01"), yc("DX-Y.NYB", "1985-01-01"), yc("JPY=X", "1996-01-01")
+tnx = data._cached("gpr/tnx", lambda: None)["Close"].dropna()
+hy = data._cached("gpr/hyg_ief", lambda: None)
+hy = (hy.HYG / hy.IEF).dropna()
+oil = prices()["oil"].dropna()
+vj = vix.reindex(jpy.index, method="ffill")
+FAM = {"credit HYG/IEF 20d": (hy.pct_change(20) <= -.05, hy.pct_change(20) <= -.025),
+       "yen USDJPY 10d + VIX": ((jpy.pct_change(10) <= -.04) & (vj >= 25), (jpy.pct_change(10) <= -.02) & (vj >= 20)),
+       "VIX 1d jump": (vix.pct_change() >= .5, vix.pct_change() >= .25),
+       "dollar DXY 20d": (dxy.pct_change(20) >= .04, dxy.pct_change(20) >= .02),
+       "yield 10y 20d": (tnx.diff(20) >= .5, tnx.diff(20) >= .25),
+       "oil 20d": (oil.pct_change(20) >= .25, oil.pct_change(20) >= .125),
+       "GPR news z": (df.gpr_z > 2.5, df.gpr_z > 1.5)}
+on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
+hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
+# event_onset part C, onset days 1997+: n, full event within 30d %, 40d P up %, 40d P dip 5% % (base: all days)
+ODDS = {0: ("base", "-", 67.2, 24.5), 1: (108, 32, 65.7, 25.9), 2: (228, 41, 60.1, 33.8), 3: (294, 39, 64.4, 38.1)}
+LVL = {0: ("#ffffff", "0 calm"), 1: ("#fff3c4", "1 watch"), 2: ("#ffd8a8", "2 elevated"), 3: ("#ffb3b3", "3+ high")}
+COL = ["#d62728", "#9467bd", "#ff7f0e", "#2ca02c", "#1f77b4", "#8c564b", "#e377c2"]
+
+
+def chart(q, w=1100, top=380, lane=16, pad=55):
+    act = hit.rolling(20).max().reindex(q.index).fillna(0)
+    lvl = act.sum(axis=1).clip(upper=3).astype(int)
+    n, lo, hi = len(q), q.min() * .97, q.max() * 1.02
+    X = lambda i: pad + i * (w - 2 * pad) / (n - 1)
+    Y = lambda v: 15 + (hi - v) / (hi - lo) * (top - 30)
+    h = top + 20 + lane * len(FAM) + 30
+    out = []
+    for i in range(n):  # meter background, one column per session
+        if lvl.iloc[i]: out.append(f'<rect x="{X(i - .5):.1f}" y="15" width="{X(1) - X(0) + .3:.1f}" height="{top - 30}" fill="{LVL[lvl.iloc[i]][0]}"/>')
+    for v in range(int(lo // 50 + 1) * 50, int(hi), 50):
+        out.append(f'<line x1="{pad}" x2="{w - pad}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#eee"/><text x="4" y="{Y(v) + 4:.1f}" font-size="11" fill="#666">{v}</text>')
+    for i, d in enumerate(q.index):
+        if i == 0 or d.month != q.index[i - 1].month:
+            out.append(f'<line x1="{X(i):.1f}" x2="{X(i):.1f}" y1="15" y2="{h - 25}" stroke="#eee"/><text x="{X(i) + 2:.1f}" y="{h - 12}" font-size="10" fill="#666">{d:%b %y}</text>')
+    out.append('<polyline fill="none" stroke="#222" stroke-width="1.4" points="' + ' '.join(f'{X(i):.1f},{Y(v):.1f}' for i, v in enumerate(q.values)) + '"/>')
+    for j, (lab, ds) in enumerate(on.items()):
+        y0 = top + 20 + lane * j
+        out.append(f'<text x="{w - pad + 4}" y="{y0 + 11}" font-size="10" fill="{COL[j]}">{html.escape(lab.split()[0])}</text>')
+        a = act[lab].values
+        for i in range(n):
+            if a[i]: out.append(f'<rect x="{X(i - .5):.1f}" y="{y0}" width="{X(1) - X(0) + .3:.1f}" height="{lane - 4}" fill="{COL[j]}" opacity=".35"/>')
+        for d in ds:
+            if q.index[0] <= d <= q.index[-1]:
+                i = q.index.searchsorted(d)
+                t = html.escape(f"{lab} onset {d:%Y-%m-%d}, QQQ {q.iloc[i]:.0f}")
+                out.append(f'<circle cx="{X(i):.1f}" cy="{Y(q.iloc[i]):.1f}" r="5" fill="{COL[j]}" stroke="#fff"><title>{t}</title></circle>'
+                           f'<line x1="{X(i):.1f}" x2="{X(i):.1f}" y1="{Y(q.iloc[i]):.1f}" y2="{y0}" stroke="{COL[j]}" stroke-dasharray="2,3" opacity=".5"/>')
+    return f'<svg viewBox="0 0 {w} {h}" width="100%" font-family="sans-serif">{"".join(out)}</svg>', lvl, act
+
+
+if __name__ == "__main__":
+    q = yc("QQQ", "1999-01-01")
+    q = q[q.index >= q.index[-1] - pd.DateOffset(years=2)]
+    svg, lvl, act = chart(q)
+    k = int(act.iloc[-1].sum())
+    now = [lab for lab in FAM if act[lab].iloc[-1]]
+    row = ODDS[min(k, 3)]
+    legend = " ".join(f'<span style="background:{c};padding:2px 8px;border:1px solid #ccc">{t}</span>' for c, t in LVL.values())
+    odds = "".join(f"<tr><td>{LVL[i][1]}</td>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for i, r in ODDS.items())
+    out = Path(__file__).parents[1] / "reports" / "risk_meter.html"
+    out.write_text(f"""<html><head><meta charset="utf-8"><title>Risk meter</title><style>body{{font-family:sans-serif;margin:20px}}
+table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 10px;text-align:right}}</style></head><body>
+<h2>Risk meter on QQQ: {k} families active ({LVL[min(k, 3)][1].split()[1]}) at {q.index[-1]:%Y-%m-%d}</h2>
+<p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs 24.5% base; P up {row[2]}% vs 67.2%.
+Context only: every trade rule on the meter was refuted (cash, puts, dip-buy, VIX-peak switch).</p>
+<p>{legend} &nbsp; dots = early onset (hover for date), lanes = each family's 20-session active window</p>{svg}
+<h3>Odds by level (S&amp;P 1997+, from the onset day)</h3><table><tr><th>level</th><th>n</th><th>full event in 30d %</th>
+<th>40d P up %</th><th>40d P dip 5% %</th></tr>{odds}</table></body></html>""")
+    print(f"{k} active {now} -> {out}")
