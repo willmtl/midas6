@@ -15,6 +15,16 @@ def exits(o, h, l, i, H, stop=-.2, tg=TG):
     return (hh.max() * 100, *(100. * (pre.size > 0 and pre.max() >= g) for g in tg))
 
 
+def bracket(o, h, l, c, i, H, tp, sl):
+    """realized return: exit at tp or sl (gap through fills at the open; stop first if both on one day), else close day H"""
+    e = o[i + 1]
+    hh, ll, oo = h[i + 1:i + H + 1], l[i + 1:i + H + 1], o[i + 1:i + H + 1]
+    up, dn = np.flatnonzero(hh >= e * (1 + tp)), np.flatnonzero(ll <= e * (1 + sl))
+    if dn.size and (not up.size or dn[0] <= up[0]):
+        return min(sl, oo[dn[0]] / e - 1)
+    return max(tp, oo[up[0]] / e - 1) if up.size else c[i + H] / e - 1
+
+
 def cols(tg=TG):
     return ["best"] + [f"+{g:.0%}" for g in tg]
 

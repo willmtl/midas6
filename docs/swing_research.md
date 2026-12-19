@@ -249,3 +249,51 @@ target before the low hit the stop (tradable; a day touching both counts as stop
 
 - Index rebounds cap at about +10% (QQQ never +30%). The core 5 after day 20 is the only basket with a real +20% tail
   (20%). For +20-40% moves the drawdown-reclaim and post-crash setups are far better than any rebound basket.
+
+## Crash then turn: the +20-40% setup (`backend/dd_reclaim.py`)
+
+User trades RSI(14), not RSI(2): triggers are RSI(14) and moving-average reclaims. First day the trigger fires while the
+stock is <= -30/-40/-50% off its 252d high; 42d; targets before a -20% low.
+
+| Drawdown, trigger | n | best high | +10% | +20% | +30% | +40% | hold 42d mean | +30/-20 mean |
+|---|---|---|---|---|---|---|---|---|
+| -30%, reclaims 50d | 1417 | 15% | 64% | 36% | 19% | 10% | 4.5% | 3.9% |
+| -30%, RSI(14) first < 30 | 1302 | 17% | 67% | 38% | 21% | 11% | 8.3% | 5.4% |
+| -40%, reclaims 50d | 700 | 18% | 69% | 42% | 25% | 15% | 4.8% | 3.9% |
+| -40%, RSI(14) crosses above 30 | 603 | 21% | 72% | 49% | 28% | 17% | 9.8% | 5.2% |
+| -40%, RSI(14) first < 30 | 629 | 22% | 74% | 50% | 30% | 18% | 11.7% | 6.4% |
+| -50%, reclaims 50d | 317 | 22% | 72% | 51% | 35% | 23% | 7.5% | 6.2% |
+| **-50%, RSI(14) crosses above 30** | 297 | 26% | 74% | 56% | 37% | 25% | 13.0% | 6.5% |
+| **-50%, RSI(14) first < 30** | 309 | 28% | 76% | 57% | 39% | 26% | 14.3% | 6.9% |
+
+- Deeper is better at every trigger; RSI(14) triggers beat moving-average reclaims at -40/-50%.
+- **Fixed targets cut the winners:** holding 42d has a higher mean than any +20/+30/+40% target with a -20% stop
+  (-50%, RSI(14) < 30: 14.3% vs 6.9%). The +20% is reached in 57% of trades, but the big ones keep going.
+  Next test: trailing stop or sell half at +20% and let the rest run.
+- Own crash vs market crash (-40%): RSI(14) triggers do better in market crashes (+20% hit 51-52% vs 43%);
+  reclaiming the 200d works best after the stock's own crash (n 32: +20% 66%).
+- Stable by period at -40%: +20% hit 40-55% in 1999-05, 2006-12, 2013-19 (small n), 2020-26.
+- Firing 2026-12-09..18: NVDA (-41..-50%, RSI(14) back above 30, reclaims 20d), ORCL (-51%, reclaims 50d),
+  ADBE (-44%, RSI(14) back above 30), QCOM (-32%, reclaims 50d), CRM (-31%), BA (-40%, RSI(14) < 30), F (-30%).
+- Survivorship matters most here: crashed large caps that went bankrupt or were delisted are not in the 68.
+
+## Bounce system: SPY core + crash buys (backend/bounce_system.py, backend/dd_trade.py)
+Goal: capture the bounce, not an arbitrary X-day return. Entry = stock drawdown x RSI(14)/20d trigger x market regime
+(QQQ drawdown, VIX, breadth = % of the 68 above their 50d) x stock filter (fast crash: <= 196d from the high; no
+earnings gap <= -10% in the last year). SPY/QQQ tested the same way.
+
+- Best stock entry: -40% off the 252d high, RSI(14) first < 30, breadth <= 25%, fast crash, no earnings gap.
+  n 91, best high median 29%, +10/+20/+30% before -20%: 81/69/45%. 42d mean +21.7% (99-12 22.4, 13-26 20.0).
+- Exits (per trade, that entry): hold 42d 21.7%, hold 63d 27.1%, RSI(14) > 70 or 63d 28.1% (best), -20% stop 18.1%,
+  +30% target 20.5%. Stops and fixed targets cut the bounce; RSI(14) > 70 rides it.
+- Index (SPY/QQQ): best -30% + RSI(14) < 30 + VIX > 30, n 16, 42d +8.8%. Too rare and too small to matter.
+- Alone it is idle ~95% of the time (10 slots: CAGR 3-5%). As an overlay it works: hold SPY, sell a slot of SPY to buy
+  each signal, back to SPY on exit.
+  - Full sample 1999-2026 (SPY 8.4%, DD -55%): top 1 entry, 5 slots: CAGR 14.2%, DD -40%; top 10 entries, 5 slots: 16.7%, -50%.
+  - Walk-forward (entries picked on 1999-2012, traded 2013-2026; SPY 14.3%, DD -34%): top 3, 5 slots: CAGR 17.5%,
+    DD -36%, 48 trades, mean +30.8%.
+- Dec 2026: NVDA fired 2026-12-15 (-40% RSI(14) first < 30, QQQ <= -15%, fast, no earnings gap). Not in the breadth <= 25% version.
+- Gate score (dd_trade.py, 7 gates: breadth, VIX, -50%, fast, ADX > 30, no earnings gap, MACD turn): score >= 3
+  42d mean 14.3% vs 11.7% for all; helps in both halves.
+- Caveats: the 68 are today's survivors (flatters crash buys most: dead crashes are missing), no costs, signals cluster
+  in 2000-02/2008-09/2020/2022.
