@@ -10130,3 +10130,12 @@ Base all days: P up 55/58/62, median +0.2/+0.5/+1.7% at 3/10/40.
 Verdict: R win = better first 10 sessions, D win = weaker 10 sessions, both up by 40. Fisher p 0.24 (R vs D up10), 0.24 (takeovers):
 not significant, n 6-13, D bad cases are 2008 crisis and 1932 Depression. By 40 sessions winner doesn't matter. Midterms: 80% up
 at 40 (base 62), known midterm-year rally, matters more than who wins. No trade rule.
+
+## 2026-12-19 Layer timing, standalone (engine/experiments/layer_timing.py), 1995+, cash 0
+B&H Sharpe S&P 0.56 (9.1% CAGR, DD -57), Nasdaq 0.57 (11.6%, DD -78).
+A) Walk-forward logistic on all layers (trend, rates, vol, GPR, oil, shock/relief, 6 spike flags), exposure 0/1/1.5 by tercile:
+   Sharpe h3 0.45, h10 0.54, h40 0.32-0.35 on both indices, all below B&H and matched constant; DD worse (-58..-87).
+   Era: never beats matched except 2020+ h40 (0.75/0.82 vs 0.68/0.71), 1995-2008 worst. Refuted.
+B) Shock-buy (credit/yen/vol/dollar spike, hold 3/10/40, else cash): standalone Nasdaq Sharpe 0.03-0.44 vs 0.57; placebo p 0.13-0.68
+   (none < 0.1). Overlay 1 + 0.5 in window: Sharpe 0.53-0.58 vs 0.56-0.57, tie. Refuted.
+Verdict: theme layers can't time S&P/Nasdaq; matches regimes.py (vol predicts dips, not direction).
