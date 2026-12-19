@@ -10344,6 +10344,25 @@ after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; 
 - H) same rule on real QQQ puts (cached EOD chains, 362 Fridays 2020-01..2026-12): put nearest 0.20 delta (IV from own mid) on the 5-9 day expiry, sold at bid, held to expiry. Chain IV ~0.90 x VXN. 2020+: puts always 11.32/2.31/-9.4 (2020-22 1.37, 2023+ 4.94), shares 20.13/1.09/-27.3, 50/50 16.02/1.44, rule V25 16.44/1.15/-18.4 (p 0.46), V30 17.51/1.26/-18.4 (p 0.33). 2026-08..: rule +2.9%, shares +9.2%, puts +4.6%. Refuted: the switch lands between its two legs, below a static 50/50; Sharpe-first answer = puts all the time. Weekly marks only (no intra-week drawdown), cash-settled, no rolls.
   Levered (extra notional at T-bill): x2 20.12/2.01/-18.6 = shares CAGR at 2/3 the DD; x3 29.28/1.90/-27.5 vs shares 20.13/1.09/-27.3.
 
+## 2026-12-19 Stack realism: compounding, margin, assignment, L booking (`experiments/stack_realism.py`, `reports/stack_realism.txt`)
+Four gaps modelled on every stack variant (A held-day bull put spread, D weekly double calendar 1%, H monthly 3% OTM put, L late-week take):
+compounding (each leg sized on stack equity), assignment of ITM A short put / L put (shares sold next open), margin need + interest
+(T-bill + 1.5% on D/H debits on share-held days).
+
+| variant | before | compounded | +assignment | all-in | edge all/H1/H2 | need peak | days > cap |
+|---|---|---|---|---|---|---|---|
+| wheel alone | 31.22/1.83/-9.56 | same | same | same | -0.07/0.00/-0.15 | 1.03x | 0% |
+| A+D+L+H as modelled (L booked at expiry) | 35.78/2.17/-7.47 | 41.20/2.19/-8.47 | 40.58/2.16/-10.62 | 40.53/2.15/-10.63 | +6.82/+19.07/+6.31 | 1.16x | 24.9% |
+| A+D+H daily | 34.45/2.02/-8.01 | 37.40/2.02/-8.50 | 36.80/1.99/-10.52 | 36.76/1.99/-10.53 | +3.27/+12.42/+3.51 | 1.16x | 24.9% |
+| A+D+H + L overlap daily | 35.13/2.08/-7.77 | 39.26/2.09/-8.50 | 38.99/2.08/-10.52 | 38.94/2.07/-10.53 | +5.45/+15.45/+5.90 | 2.91x | 35.8% |
+| A+D+H + L replace daily | 34.53/2.02/-7.95 | 37.67/2.03/-8.50 | 37.16/2.00/-10.52 | 37.12/1.99/-10.53 | +3.63/+13.42/+4.32 | 1.99x | 30.7% |
+
+- Compounding: +3..+5 CAGR, Sharpe flat. Assignment overnight gap: DD -8.5 to -10.5, Sharpe -0.03. Margin interest: ~0.
+- Expiry-booked L row overstates (2.17 vs 2.07-2.08 daily); use the daily rows.
+- Cap breach: A widths on share-held days already push need over equity + 1 put on 25% of days; L overlap peaks 2.91x
+  (needs margin account; violates the user's cap). L replace 1.99x.
+- Verdict: stack all-in 36.8/1.99/-10.5 (A+D+H) still beats wheel 31.2/1.83/-9.6, edge +3.3 (was +8.0 before realism). L overlap
+  best (38.9/2.07) but breaks the leverage cap; not adoptable under it.
 ### 2026-12-19: video queue (results to follow)
 - **Nick Battista interview (youtube QwE_SWO27rI):** no exact rules given. He runs automated SPXW 0DTE all day (~218 trades/day), sells premium with stops, keeps 6-10% of the premium sold, never buys back nickels and hedges with long futures.
   - Proxy test: break-even IC with entries every 15 min 09:45-15:15 and `NICKEL=0` on 5-minute marks. Running.
@@ -10361,3 +10380,25 @@ after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; 
 - SPX n307 -0.12% win 41%, excess -0.15 t -2.5; eras 1950-92 -0.24 t -3.7 / 1993-08 -0.16 t -1.1 / 2009+ +0.08 t 0.5.
 - NDQ excess -0.15 t -1.7; 2009+ +0.15 t 1.0. RUT -0.18 t -1.5; 2009+ +0.08 t 0.4.
 Verdict: the old post-witching Monday dip was real before 1993, but it has been gone (sign flipped) since 2009. Not tradable either way. Same as the week after witching.
+
+### Darvas box (youtube Q8DzFbBiC_4, Algo Street): refuted except BTC in-sample (2026-12-19)
+
+`engine/experiments/darvas.py`. Box = high not exceeded for 3 days (top), then lowest low holding 3 days (bottom); buy
+next open after close > top, stop 0.5% under bottom, trailed to each newer box. "his" = top must be a 52-week high,
+"every" = any top. 0.1% a side, cash 0%, yfinance daily. IS <= 2023 | OOS 2024+.
+
+| | B&H CAGR/Sharpe/DD | his CAGR/Sharpe/DD (in mkt) | every CAGR/Sharpe/DD (in mkt) | OOS Sharpe his/every/B&H |
+|---|---|---|---|---|
+| ^NDX 1985+ | 14.3/0.65/-82.9 | 3.7/0.36/-36.2 (37%) | 7.5/0.54/-57.5 (60%) | 0.22/0.65/0.88 |
+| ^GSPC 1985+ | 9.3/0.58/-56.8 | 1.1/0.19/-32.9 (39%) | 3.4/0.36/-47.8 (63%) | 0.13/0.61/0.98 |
+| GLD 2004+ | 9.6/0.59/-45.6 | 4.2/0.47/-21.7 (21%) | 4.5/0.40/-33.5 (51%) | 1.02/1.26/0.95 |
+| BTC-USD 2014+ | 45.9/0.90/-83.4 | 27.5/0.91/-46.5 (19%) | 61.4/1.31/-55.3 (48%) | 0.20/-0.07/0.32 |
+| QQQ 1999+ | 10.5/0.50/-83.0 | 1.9/0.22/-37.7 (37%) | 2.5/0.23/-68.7 (60%) | 0.50/0.62/0.90 |
+
+- Video's shape replicates: "his" box is a crash shield (NDX 2000-02 +9/0/0 vs -37/-33/-38, 2022 0 vs -33) but CAGR
+  and Sharpe far below B&H everywhere; my NDX DD -36% (video -19%), in market 37% (video 17%): detail differences.
+- BTC "every" x356 vs B&H x103 (video 396x vs 110x) replicates, Sharpe 1.31 vs 0.90, but IS 1.63 / OOS -0.07 (B&H
+  0.32): edge = 2017 and 2020-21 bull runs, gone 2024+. 60 trades.
+- Three horizons: entry forward 3d/10d/40d returns ≈ all days on indices (NDX his 10d -0.07% vs +0.64%); GLD and BTC
+  "his" 40d +5.5%/+14.5% vs +1.7%/+7.8% on 24/20 trades, small n.
+- Stock basket (96 Nasdaq names) not run: current constituents = survivorship. Verdict: no edge, trend-follow DD cut only.
