@@ -1,0 +1,9 @@
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        -0.07  +0.00  -0.15    1.03x    0.0%
+A+D+L+H as modelled (D, L booked)       35.78/2.17/ -7.47        41.20/2.19/ -8.47        40.58/2.16/-10.62        40.53/2.15/-10.63        +6.82 +19.07  +6.31    1.16x   24.9%
+A+D+H daily (no late take)              34.45/2.02/ -8.01        37.40/2.02/ -8.50        36.80/1.99/-10.52        36.76/1.99/-10.53        +3.27 +12.42  +3.51    1.16x   24.9%
+A+D+H + L overlap daily                 35.13/2.08/ -7.77        39.26/2.09/ -8.50        38.99/2.08/-10.52        38.94/2.07/-10.53        +5.45 +15.45  +5.90    2.91x   35.8%
+A+D+H + L replace daily                 34.53/2.02/ -7.95        37.67/2.03/ -8.50        37.16/2.00/-10.52        37.12/1.99/-10.53        +3.63 +13.42  +4.32    1.99x   30.7%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.
