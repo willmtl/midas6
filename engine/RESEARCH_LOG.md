@@ -9275,3 +9275,15 @@ Filled gap: <1% +0.14 t 2.1, 1-3% +0.23 t 1.9, 3-7% +0.08, 7-15% +0.56 t 2.9 (n 
 7-15% + filled positive in all eras: +0.46 t 1.9 / +0.21 t 0.5 / +1.32 t 3.0. >15% + filled +1.8% only 2020+ (n 27), negative before.
 Extended gap: 1-3% -0.17 t -2.4 and >15% -0.27 t -2.1, both pre-2008 driven (2020+ 1-3% flips to +0.16). ATH x size: nothing.
 Verdict: ATH distance adds one lead (gap up filled 7-15% below ATH, ~+0.5%/5d), 15 cells tested, not a book yet.
+
+## 2026-12-19: Gap-up search + standalone book (`engine/experiments/gap_up_search.py`, `gap_up_book.py`): candidate edge
+Search: 30 gap-day conditions, singles + 2-way pairs, 1751 tests, IS 1993-2009 / OOS 2010+, same-day close info barred from the open->close target (look-ahead gave fake t ~30).
+Survivor: gap up that closes in the bottom 20% of its range (clv < 0.2) with VIX up on the day -> bounce. 5d excess IS +0.51% t 4.07, OOS +0.40% t 2.98; QQQ t 3.45, IWM 3.15, DIA 3.74.
+Book (long from the gap-day close, hold N days, else cash, 2 bps per trade), CAGR / Sharpe / DD:
+SPY B&H 10.56 / 0.63 / -55.2. Hold 3: 7.36 / 0.85 / -13.2, 20% exposure, 499 trades, eras 0.83 / 0.75 / 1.09; next-open entry 6.19 / 0.75. Hold 5: 8.48 / 0.80 / -18.9.
+Placebo (random entry days, same count): real 0.85 vs mean 0.24, p95 0.50, p 0.000.
+Gap-specific: same weak close on non-gap days Sharpe 0.58 (2020+ 0.32). Without the VIX filter: 0.81 but DD -25.8.
+QQQ hold 5: 11.62 / 0.77 / -22.5 vs B&H 10.40 / 0.50 / -83.0. IWM 8.52 / 0.66 vs 0.45. DIA 7.28 / 0.72 vs 0.55.
+Sensitivity SPY Sharpe, clv 0.1-0.5 x hold 2-7: 0.69-0.86 everywhere (hold 1 0.45-0.63, hold 10 0.52-0.72) = no knife edge.
+Cash at T-bill: lev 1 9.48 / 1.07 / -13.0; lev 2 (margin T-bill+1%) 15.79 / 0.92 / -25.2; lev 3 21.55 / 0.87 / -36.3 (Sharpe on raw returns, not excess).
+Verdict: candidate. Real, robust, cross-asset, all eras; CAGR below B&H unlevered (20% exposure); needs clv + VIX known just before the close (MOC).
