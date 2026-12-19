@@ -10812,3 +10812,13 @@ Live S/D picks replayed at 10:00 on the last 10 sessions (Dec 7-18), equity 300k
 $ P&L of each live part on the wheel-alone path (not compounded), 2020-03 to 2026-12, start 210,836: wheel 1,121,798 (69%,
 Sharpe 1.83), held-shares put spread 303,376 (19%, 1.75), weekly double calendar 3% 184,895 (11%, 0.94), 2%/8% put spread
 with 4x take profit 27,413 (2%, 0.01): the put spread is protection, about break-even on its own.
+
+## 2026-12-19 Regime gates and rolled long call on top of the live stack
+- `stack_regime.py` (report `stack_regime.txt`): 8 x 8 gates (always / off / QQQ above-below 50d, 200d / calm-high 20d vol) on
+  opening the weekly double calendar and buying the 2%/8% put spread. Walk-forward pick = base (both always): IS 59.6/2.48/-9.2,
+  OOS 56.4/2.21/-11.5 (1.25x, CAGR/Sharpe/DD). Best gated pair (cal always, put spread if high vol) IS 61.0/2.46, OOS 55.3/2.05/-15.8.
+  Both off: OOS 45.3/1.68/-16.4. No gate kept.
+- `stack_long_call.py` (report `stack_long_call.txt`): monthly-rolled QQQ long call, |delta| 0.30/0.50/0.70, 30/60 DTE, x0.25/0.5
+  equity, plus deep ITM 0.90/0.95, 60 DTE, rolled monthly or at 14/21 DTE left, x0.25/0.5/1.0. Every call adds CAGR, lowers Sharpe
+  except 0.30d 30DTE x0.25 (IS 64.0/2.50 vs 59.6/2.48; OOS 57.7/2.16/-12.7 vs 56.4/2.21/-11.5). Deep 0.90d x1.0: IS 84.0/1.82/-30.4,
+  OOS 67.7/1.53/-29.2 (leverage, not edge). Not adopted. Gap columns and cash need ignore the call.

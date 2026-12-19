@@ -34,8 +34,9 @@ def spread(lo=0.02, so=0.08, ratio=1.0, k=None, roll=False, phi=0.0, fr=None, dt
 
 _b6 = open(inspect.getsourcefile(B6)).read()
 _dw = _b6[_b6.index('def dcal_weeks'):_b6.index('def dcal_ret')]
-def calendar(D=0.15, L=30):
-    """Weekly double calendar at short |delta| D, long leg ~L DTE, 1% debit, daily mid marks (wheel_stack_late's pD)."""
+def calendar(D=0.15, L=30, on=None):
+    """Weekly double calendar at short |delta| D, long leg ~L DTE, 1% debit, daily mid marks (wheel_stack_late's pD);
+    only opened on days in on (None = every week)."""
     ns = dict(B6.__dict__); ns['MISS'] = []
     exec(_dw.replace("            if q is None:\n                break\n",
                      "            if q is None:\n                iv = max(sg * (S1 - K), 0); q = (iv, iv); MISS.append((d, side))\n")
@@ -43,6 +44,8 @@ def calendar(D=0.15, L=30):
     dc2 = ns['dcal_weeks'](bt, D)
     rD, p = dcal_ret(dc2, 0.0), pd.Series(0.0, sess)
     for d, r in dc2.iterrows():
+        if on is not None and d not in on:
+            continue
         s7, s30 = B6.legs(t, bt, d, 7), B6.legs(t, bt, d, L, 7)
         X7 = s7[0].expiration.iloc[0]
         L4 = [(side, r[side + 'K'], X7, -1) for side in 'PC'] + [(side, r[side + 'K'], s30[j].loc[r[side + 'K']].expiration, 1) for j, side in enumerate('PC')]
