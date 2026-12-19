@@ -52,9 +52,9 @@ LVL = {0: ("#ffffff", "0 calm"), 1: ("#fff3c4", "1 watch"), 2: ("#ffd8a8", "2 el
 COL = ["#d62728", "#9467bd", "#ff7f0e", "#2ca02c", "#1f77b4", "#8c564b", "#e377c2"]
 
 
-def chart(q, hit=hit[METER], W=20, ODDS=None, w=1100, top=380, lane=16, pad=55):
+def chart(q, hit=hit, W=20, ODDS=None, w=1100, top=380, lane=16, pad=55):
     act = hit.rolling(W, min_periods=1).max().reindex(q.index).fillna(0)
-    lvl = act.sum(axis=1).clip(upper=3).astype(int)
+    lvl = act[[c for c in act if c in METER or c not in FAM]].sum(axis=1).clip(upper=3).astype(int)  # GPR drawn, not counted
     n, lo, hi = len(q), q.min() * .97, q.max() * 1.02
     X = lambda i: pad + i * (w - 2 * pad) / (n - 1)
     Y = lambda v: 15 + (hi - v) / (hi - lo) * (top - 30)
@@ -73,14 +73,14 @@ def chart(q, hit=hit[METER], W=20, ODDS=None, w=1100, top=380, lane=16, pad=55):
     dd = q / q.rolling(250, min_periods=1).max() - 1
     nxt = q[::-1].rolling(40, min_periods=1).min()[::-1].shift(-1) / q - 1  # hindsight: worst close in the next 40 sessions
     for i, d in enumerate(q.index):  # hover column per session: the meter as it stood at that close
-        on_ = "; ".join(f"{c.split()[0]} since {last[c].iloc[i]:%Y-%m-%d}" for c in hit if act[c].iloc[i]) or "none"
+        on_ = "; ".join(f"{c.split()[0]} since {last[c].iloc[i]:%Y-%m-%d}" + ("" if c in METER else " (not counted)") for c in hit if act[c].iloc[i]) or "none"
         t = (f"{d:%Y-%m-%d}  QQQ {q.iloc[i]:.2f}  ({dd.iloc[i]:+.1%} vs 1y high)\nlevel {LVL[lvl.iloc[i]][1]}"
              f" | 40d P dip 5% {ODDS[lvl.iloc[i]][3]}%\nactive: {on_}" + (f"\nhindsight, worst next 40d: {nxt.iloc[i]:+.1%}" if pd.notna(nxt.iloc[i]) else ""))
         out.append(f'<rect x="{X(i - .5):.1f}" y="15" width="{X(1) - X(0) + .3:.1f}" height="{h - 40}" fill="transparent"><title>{html.escape(t)}</title></rect>')
     for j, lab in enumerate(hit):
         ds = hit.index[hit[lab] > 0]
         y0 = top + 20 + lane * j
-        out.append(f'<text x="{w - pad + 4}" y="{y0 + 11}" font-size="10" fill="{COL[j]}">{html.escape(lab.split()[0])}</text>')
+        out.append(f'<text x="{w - pad + 4}" y="{y0 + 11}" font-size="10" fill="{COL[j]}">{html.escape(lab.split()[0] + ('' if lab in METER else ' (not counted)'))}</text>')
         a = act[lab].values
         for i in range(n):
             if a[i]: out.append(f'<rect x="{X(i - .5):.1f}" y="{y0}" width="{X(1) - X(0) + .3:.1f}" height="{lane - 4}" fill="{COL[j]}" opacity=".35"/>')
@@ -98,7 +98,7 @@ if __name__ == "__main__":
     ODDS = odds(q)
     q = q[q.index >= q.index[-1] - pd.DateOffset(years=2)]
     svg, lvl, act = chart(q, ODDS=ODDS)
-    k = int(act.iloc[-1].sum())
+    k = int(act[METER].iloc[-1].sum())
     now = [lab for lab in METER if act[lab].iloc[-1]]
     row = ODDS[min(k, 3)]
     legend = " ".join(f'<span style="background:{c};padding:2px 8px;border:1px solid #ccc">{t}</span>' for c, t in LVL.values())
@@ -107,9 +107,9 @@ if __name__ == "__main__":
     out.write_text(f"""<html><head><meta charset="utf-8"><title>Risk meter</title><style>body{{font-family:sans-serif;margin:20px}}
 table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 10px;text-align:right}}</style></head><body>
 <h2>Risk meter on QQQ: {k} families active ({LVL[min(k, 3)][1].split()[1]}) at {q.index[-1]:%Y-%m-%d}</h2>
-<p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs {ODDS[0][3]}% base; P up {row[2]}% vs {ODDS[0][2]}%. War news (GPR) left out: one-of-a-kind.
+<p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs {ODDS[0][3]}% base; P up {row[2]}% vs {ODDS[0][2]}%. War news (GPR) drawn as a lane but not counted: one-of-a-kind.
 Context only: every trade rule on the meter was refuted (cash, puts, dip-buy, VIX-peak switch).</p>
-<p>{legend} &nbsp; dots = early onset (hover for date), lanes = each family's 20-session active window</p>{svg}
+<p>{legend} &nbsp; dots = early onset (GPR = war news, shown only) (hover for date), lanes = each family's 20-session active window</p>{svg}
 <h3>Odds by level (QQQ 1999+, from the onset day)</h3><table><tr><th>level</th><th>n</th><th>full event in 30d %</th>
 <th>40d P up %</th><th>40d P dip 5% %</th></tr>{tbl}</table></body></html>""")
     print(f"{k} active {now} -> {out}")
