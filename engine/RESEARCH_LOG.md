@@ -10444,3 +10444,10 @@ risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by fam
   already refuted: Market Profile / value area (volume techniques 2026-12-15), GEX / dealer positioning (six option ideas).
 - 5AsSSkFfiXk (TJ the Wheel Deal on portfolio delta): leverage = beta-weighted net delta / net liq (~5x example);
   sizing talk, no strategy. Wheel leverage already tested (wheel-margin-no-tbill).
+### Risk meter without war news (2026-12-19)
+User: war news (GPR) is one-of-a-kind; the meter tracks only the 6 non-war families (credit, yen, VIX, dollar, yield, oil).
+`risk_meter.METER` drops GPR (FAM keeps it for event_onset); odds per level are now computed on QQQ 1999+ by `odds()`, no longer hardcoded from S&P.
+- QQQ 40d from onset day: base P up 65.5 / P dip 5% 39.3; level 1 (n 127) 62.6 / 45.2; level 2 (n 211) 63.6 / 41.5; level 3+ (n 173) 65.1 / 50.0. Full event within 30d: 34 / 35 / 39%.
+- Crash fit without GPR, current meter (s 1, W 20, L 2): IS J 2.0 (P crash 23.8 vs 23.1), OOS J 19.2 (P 17.1 vs 12.5, zone 47% of days), up from OOS P 15.4 with GPR. Best IS variant s 1.5 W 40 L 1: OOS J 18.4, P 15.5, zone 68% of days.
+- Logit weights still flip IS vs OOS (yen +0.79 IS, -0.35 OOS fit); OOS AUC weighted 0.45 vs count 0.61. Keep the equal count.
+- Now (2026-12-18 close): 2 families, credit + VIX, level 2 elevated. Context only, no trade rule.
