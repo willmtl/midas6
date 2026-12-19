@@ -5,8 +5,10 @@ One trade at a time per ticker and plan. Fill 'mid': entries and profit targets 
 (market order); fill 'ba': everything at bid/ask. Legs without a quote are valued at intrinsic. P&L per trade in % of
 spot and of capital (max loss at expiry for the defined-risk ones, the net debit for the PMCP, 20% of spot for the big
 lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on the signal day.
-  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py"""
-import dataclasses, numpy as np, pandas as pd
+Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
+20% of spot as capital.
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more]"""
+import dataclasses, sys, numpy as np, pandas as pd
 from engine import data
 from engine.backtest import Backtest, pick
 from engine.config import Config
@@ -48,13 +50,36 @@ PLANS = {
         legs=[(C, ('p', 0), 1, 40), (P, ('p', 0), -1, 40), (C, ('p', .04), -1, 40)], cap=lambda L, x, c: x,
         ok=lambda L, c: L[0]['strike'] == L[1]['strike'], exit=lambda s: 'time' if s['dte'] <= 21 else None),
 }
+tp_best = lambda s: s['pnl'] >= .5 * s['best']
+MORE = {
+    'batman (+1 P -4%, -2 P -2%, -2 C +2%, +1 C +4%)': dict(
+        legs=[(P, ('p', .04), 1, 40), (P, ('p', .02), -2, 40), (C, ('p', .02), -2, 40), (C, ('p', .04), 1, 40)], cap=lambda L, x, c: .2 * x,
+        exit=lambda s: 'tp' if tp_best(s) else 'stop' if not s['L'][0]['strike'] <= s['x'] <= s['L'][3]['strike'] else 'time' if s['dte'] <= 7 else None),
+    'bullish seagull (+C ATM, -C +4%, -P -4%)': dict(
+        legs=[(C, ('p', 0), 1, 40), (C, ('p', .04), -1, 40), (P, ('p', .04), -1, 40)], cap=lambda L, x, c: .2 * x,
+        exit=lambda s: 'tp' if tp_best(s) else 'stop' if s['x'] < s['L'][2]['strike'] else 'time' if s['dte'] <= 7 else None),
+    'double call fly (centers -2% and +2%, wings -4/ATM/+4%)': dict(
+        legs=[(C, ('p', -.04), 1, 40), (C, ('p', -.02), -2, 40), (C, ('p', 0), 2, 40), (C, ('p', .02), -2, 40), (C, ('p', .04), 1, 40)],
+        cap=lambda L, x, c: worst(L, x, c), exit=lambda s: 'tp' if tp_best(s) else 'time' if s['dte'] <= 7 else None),
+    'reverse jade lizard (-P -2%, -C +2% / +C +4%, credit > width)': dict(
+        legs=[(P, ('p', .02), -1, 40), (C, ('p', .02), -1, 40), (C, ('p', .04), 1, 40)], cap=lambda L, x, c: .2 * x,
+        ok=lambda L, c: -c > L[2]['strike'] - L[1]['strike'],
+        exit=lambda s: 'tp' if s['pnl'] >= -.5 * s['cost'] else 'stop' if s['x'] <= .98 * s['L'][0]['strike'] else 'time' if s['dte'] <= 21 else None),
+    'call ladder (+C ATM, -C +2%, -C +4%)': dict(
+        legs=[(C, ('p', 0), 1, 40), (C, ('p', .02), -1, 40), (C, ('p', .04), -1, 40)], cap=lambda L, x, c: .2 * x,
+        exit=lambda s: 'tp' if tp_best(s) else 'stop' if s['x'] >= s['L'][2]['strike'] else 'time' if s['dte'] <= 7 else None),
+}
+if 'more' in sys.argv:
+    PLANS = MORE
 
 
-def run(tk, p, fill):
+def run(tk, p, fill, gate=None):
     t, rows, tried = bt.t[tk], [], 0
     S = t.close; sess = [d for d in bt.sessions if d in S.index and d in t.chain]
     i = 0
     while i + 2 < len(sess):
+        if gate is not None and not gate.get(sess[i], False):    # entry only on gate days (signal-day close)
+            i += 1; continue
         f, x0 = sess[i + 1], S[sess[i + 1]]
         L = []
         for r, sel, q, dte in p['legs']:
@@ -98,6 +123,26 @@ def summ(g):
                 worst=p.min(), shares=g.shares.mean(), days=g.days.mean())
 
 
+if 'gates' in sys.argv:                  # each plan entered only on gate days; 10 plans x 9 gates x 2 tickers = 180 tests
+    from engine import indicators as ind
+    rows = []
+    for tk in ('SPY', 'QQQ'):
+        S = bt.t[tk].close; v = vrank.reindex(S.index, method='ffill'); r14 = ind.rsi(S, 14)
+        G = {'none': S > 0, 'VIX rank >= .5': v >= .5, 'VIX rank < .5': v < .5, 'above SMA200': S > S.rolling(200).mean(),
+             'below SMA200': S < S.rolling(200).mean(), 'above SMA50': S > S.rolling(50).mean(), 'below SMA50': S < S.rolling(50).mean(),
+             'RSI14 < 40': r14 < 40, 'RSI14 > 60': r14 > 60}
+        for name, p in {**PLANS, **MORE}.items():
+            for g, m in G.items():
+                for fill in ('mid', 'ba'):
+                    r, _ = run(tk, p, fill, m)
+                    if len(r) > 1:
+                        rows.append(dict(plan=name[:28], gate=g, tk=tk, fill=fill, **summ(r)))
+    o = pd.DataFrame(rows); o.round(3).to_csv('engine/reports/five_plans_gates.csv', index=False)
+    w = o.pivot_table(index=['plan', 'gate'], columns=['tk', 'fill'], values=['pnl_spot', 't', 'trades'])
+    w.columns = [f'{a}_{b}_{c}' for a, b, c in w.columns]
+    pd.set_option('display.width', 300)
+    print(w[[c for c in w.columns if c.endswith('_mid') or c.startswith('t_')]].round(2).sort_values('t_QQQ_mid').to_string())
+    sys.exit()
 out = []
 for name, p in PLANS.items():
     for tk in ('SPY', 'QQQ'):
@@ -109,6 +154,6 @@ for name, p in PLANS.items():
                 if len(g):
                     out.append(dict(plan=name, tk=tk, fill=fill, cut=cut, **summ(g), tried=tried, exits=r.why.value_counts().to_dict() if cut == 'all' else ''))
 o = pd.DataFrame(out)
-o.round(3).to_csv('engine/reports/five_plans.csv', index=False)
+o.round(3).to_csv(f"engine/reports/five_plans{'_more' if 'more' in sys.argv else ''}.csv", index=False)
 pd.set_option('display.width', 300); pd.set_option('display.max_colwidth', 60)
 print(o.round(2).to_string(index=False))
