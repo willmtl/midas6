@@ -10256,3 +10256,9 @@ The cascade raises the odds the dip comes, not the payoff of buying it; 1997-200
 Recent dip (S&P high 2026-10-06, low 2026-12-15 -11.8%; Nasdaq low 2026-11-20 -18.1%): early chain oil (09-02) > yield
 (09-11) > dollar (09-24) > [peak] > yield (10-12) > credit (10-23) > oil (10-29) > VIX full (11-06) > dollar (11-19) >
 credit (11-27) > VIX (12-11); 3-4 families active 2026-11-01..12-13, 2 now.
+E) User: sell cash-secured puts during a cascade, full shares otherwise. Cboe PUT index (monthly ATM S&P put, T-bill
+cash; PUT.csv daily only from 2007) vs SPY total return, switch on prior close's family count, 2007-2026 (CAGR/Sharpe/DD):
+SPY 10.24/0.60/-55.2; PUT 8.48/0.59/-37.1; static 50/50 9.53/0.63/-45.8; PUT while 1+ 8.22/0.63/-37.7;
+2+ 8.72/0.62/-38.3 (2009-19 Sharpe 1.01 vs SPY 0.92, 2020+ 0.59 vs 0.71); 3+ 9.02/0.60/-43.0; cash while 3+ 7.12/0.60/-23.5.
+Placebo (random 20-session PUT blocks, same 31% share) Sharpe p 0.42. Switching = a static SPY/PUT mix; DD cut comes from
+holding puts, not from timing. Refuted. Shortcut: mid-month switch into PUT at index level; no Nasdaq put-write index.

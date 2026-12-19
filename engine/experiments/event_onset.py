@@ -140,3 +140,27 @@ for name, px in (("S&P 500", p), ("Nasdaq", prices()["Nasdaq"].dropna())):
             rows[(lab, era)] = {"n": len(g_), "fill %": g_.fill.mean() * 100, **{
                 f"{h}d P up / mean %": f"{(x[f'r{h}'] > 0).mean() * 100:.0f} / {x[f'r{h}'].mean() * 100:+.1f}" for h in H}}
     print(f"\n## D) {name}: buy limit 5% under the trigger close, 40 sessions; returns from the fill\n", pd.DataFrame(rows).T.round(1).to_string())
+
+# E) user: during a cascade sell cash-secured puts, else full risk in shares. Puts = Cboe PUT index (monthly ATM S&P put,
+# cash in T-bills), shares = SPY total return. Switch on the prior close's family count.
+# shortcut: switching into PUT mid-month assumes taking over a running position at index level; no Nasdaq put-write index.
+spy = data._cached("gpr/spy_tr", lambda: yf.download("SPY", start="1993-01-01", auto_adjust=True, progress=False)[
+    ["Close"]].droplevel(1, axis=1))["Close"].dropna()
+put = pd.read_csv(data.ROOT / "cboe" / "PUT.csv", index_col=0, parse_dates=True).iloc[:, 0]
+r = pd.DataFrame({"spy": spy.pct_change(), "put": put.pct_change()}).reindex(idx).dropna()["2007":]  # PUT.csv daily from 2007
+c_ = cnt.reindex(r.index).shift(1).fillna(0)
+st = lambda s: {"CAGR %": ((1 + s).prod() ** (252 / len(s)) - 1) * 100, "Sharpe": sr(s), "max DD %": ((1 + s).cumprod() / (1 + s).cumprod().cummax() - 1).min() * 100}
+books = {"SPY": r.spy, "PUT": r.put, "50/50 daily": (r.spy + r.put) / 2,
+         **{f"PUT while {k}+ families, else SPY": r.put.where(c_ >= k, r.spy) for k in (1, 2, 3)},
+         "cash while 3+ families": r.spy.where(c_ < 3, 0)}
+rng = np.random.default_rng(0)
+blk = [r.put.where(np.repeat(rng.random(len(r) // 20 + 1) < (c_ >= 3).mean(), 20)[:len(r)], r.spy) for _ in range(200)]
+out = {}
+for lab, s in books.items():
+    for era, (a, b) in {"all": ("2007", "2030"), "2007-08": ("2007", "2008"), "2009-19": ("2009", "2019"), "2020+": ("2020", "2030")}.items():
+        out[(lab, era)] = st(s[a:b])
+print(f"\n## E) PUT in a cascade, SPY otherwise ({r.index[0].date()}..{r.index[-1].date()}); time in 3+ {(c_ >= 3).mean() * 100:.0f}%\n",
+      pd.DataFrame(out).T.round(2).to_string())
+print("placebo: random 20-session blocks in PUT, same share as 3+: Sharpe p",
+      np.mean([sr(b) >= sr(books["PUT while 3+ families, else SPY"]) for b in blk]).round(3),
+      "median", np.median([sr(b) for b in blk]).round(2))
