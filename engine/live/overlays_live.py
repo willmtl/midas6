@@ -1,14 +1,17 @@
-"""A+D+H overlays next to the live QQQ wheel (RESEARCH_LOG 2026-12-16 'Leads stacked', 2026-12-19 'Stack realism': all-in
-36.76 / 1.99 / -10.53 vs the wheel 31.22 / 1.83 / -9.56). Run right after wheel_live.py, in the same 15:30-16:00 window.
+"""A+D+S overlays next to the live QQQ wheel (RESEARCH_LOG 2026-12-19 'Take profit, calendar internals' and 'Checks on the 4x
+take profit': all-in 45.37 / 2.38 / -10.98 vs the wheel 31.22 / 1.83 / -9.56). Run right after wheel_live.py, in the same
+15:30-16:00 window.
 
 A  held-share days (wheel holds >= 100 QQQ, no wheel call open): bull put spread, sell the ~7-DTE 0.10-delta put, buy the
    0.02-delta put of the same expiry; shares covered = min(2 x equity, 15% of equity / width), so the max loss is <= 15%;
    held to expiry, closed on its expiry day when the short is within 0.5% of the money (the backtest closed it at that close,
    no assignment); a new one from the next session.
 D  every week: sell the ~7-DTE 0.15-delta put and call, buy the same strikes ~30 DTE (double calendar), net debit 1% of
-   equity; on the shorts' expiry day all four legs are closed and a new one opened.
-H  first session of the month: buy the ~30-DTE put nearest 3% below spot, 0.5 x equity / (100 x spot) contracts; sold on
-   the next month's first session or on its expiry day.
+   equity x 3 (the 3x calendar); on the shorts' expiry day all four legs are closed and a new one opened.
+S  put spread, buy days = first session of the month, or QQQ >= 3% above the last buy day's spot (re-strike after a rally):
+   buy the ~30-DTE put nearest 2% below spot, sell the same expiry nearest 8% below, equity / (100 x spot) spreads; closed on
+   the next buy day, on its expiry day, or once its mid is >= 4x the debit paid (then none until the next buy day).
+H  retired 2026-12-19 (replaced by S): an H still open is only closed, on the next first session or its expiry day.
 Equity = USD cash + SGOV + QQQ shares at spot (the wheel's capital, the backtest's e). Needs a margin account (spreads,
 calendars); A and D open nothing while IBKR's excess liquidity is under 20% of net liquidation.
 
@@ -46,6 +49,11 @@ def save(st):
 def a_contracts(eq, spot, sk, lk):
     """A spread count: shares covered min(2 x equity, 15% of equity / width), in 100s (backtest kA)."""
     return int(min(2, 0.15 * spot / (sk - lk)) * eq / spot // 100)
+
+
+def s_buy_day(first, last, spot):
+    """S buy day: first session of the month, no buy day yet (first run), or spot >= 3% above the last buy day's spot."""
+    return first or last is None or spot >= 1.03 * last
 
 
 def opt(ib, right, k, exp):
@@ -177,14 +185,35 @@ def run(ib, args, today):
 
     exp_today = lambda s: st["legs"][s]["legs"][0][3] == today.strftime("%Y%m%d")
 
-    # H: monthly crash put
+    # H: retired, close only
     if held.get("H", 0) > 0 and (first or exp_today("H")):
         if close("H", "first session of the month" if first else "expires today") or not args.live:
             st["legs"].pop("H", None)
-    if first and "H" not in st["legs"]:
-        t = near(ib, stk, "P", 0.97 * spot, 30, today)
-        if t:
-            opened("H", [(t, 1)], max(1, round(0.5 * eq / (100 * spot))), "monthly 3% OTM put, 0.5x equity")
+
+    # S: 2%/8% OTM put spread, re-struck after a 3% rally, sold at 4x its debit
+    buy = s_buy_day(first, st.get("s_last"), spot)
+    if held.get("S", 0) > 0:
+        lg = legs_now("S")
+        val = sum(-sg * (t.bid + t.ask) / 2 for t, sg in lg) if all(t is not None for t, _ in lg) else 0.0
+        why = "buy day" if buy else "expires today" if exp_today("S") else \
+            f"worth {val:.2f} >= 4x debit {st['legs']['S']['debit']:.2f}" if val >= 4 * st["legs"]["S"]["debit"] else None
+        if why and (close("S", why) or not args.live):
+            st["legs"].pop("S", None)
+    if buy:
+        st["s_last"] = spot
+        if not args.dry:
+            save(st)
+        lo, so = near(ib, stk, "P", 0.98 * spot, 30, today), near(ib, stk, "P", 0.92 * spot, 30, today)
+        if "S" in st["legs"]:
+            print("S: old spread not closed yet, no new one.")
+        elif lo and so and lo.contract.lastTradeDateOrContractMonth == so.contract.lastTradeDateOrContractMonth \
+                and lo.contract.strike > so.contract.strike:
+            debit = (lo.bid + lo.ask) / 2 - (so.bid + so.ask) / 2
+            opened("S", [(lo, 1), (so, -1)], max(1, round(eq / (100 * spot))), f"2%/8% OTM put spread, debit {debit:.2f}, 1x equity")
+            if "S" in st["legs"]:
+                st["legs"]["S"]["debit"] = debit; save(st)
+        else:
+            print("S: no ~30-DTE 2%/8% OTM put pair in one expiry.")
 
     # D: weekly double calendar
     if held.get("D", 0) > 0 and exp_today("D"):
@@ -197,11 +226,11 @@ def run(ib, args, today):
             if lp and lc and lp.contract.strike == p.contract.strike and lc.contract.strike == c.contract.strike:
                 lg = [(p, -1), (c, -1), (lp, 1), (lc, 1)]
                 debit = 100 * sum(s * (t.bid + t.ask) / 2 for t, s in lg)
-                n = int(0.01 * eq // debit) if debit > 0 else 0
+                n = int(0.03 * eq // debit) if debit > 0 else 0
                 if n:
-                    opened("D", lg, n, f"double calendar, debit ${debit:,.0f} each, 1% of equity")
+                    opened("D", lg, n, f"double calendar, debit ${debit:,.0f} each, 3% of equity")
                 else:
-                    print(f"D: debit ${debit:,.0f} per calendar, none fits 1% of equity.")
+                    print(f"D: debit ${debit:,.0f} per calendar, none fits 3% of equity.")
             else:
                 print("D: no ~30-DTE long at the short strikes.")
         else:

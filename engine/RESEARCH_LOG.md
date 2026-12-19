@@ -10796,4 +10796,4 @@ Margin interest now on the real debits (3% calendar + ~2% put spread on share-he
   (need 1.23x, 34% of days over cap), -20% gap -40.5.
 - 1.25x with borrow only on share-held days (no shortcut): take 4x 58.13/2.35/-13.61 vs shortcut 57.21/2.32.
 - Worst -20% gap at 1.25x: equity left 58.0% of NetLiq vs ~27.6% maintenance (25% of QQQ still held). No liquidation.
-Live: overlays_live.py to switch H -> 2/8% spread (re-strike +3%, take 4x) and D to 3% debit; user said "doit".
+Live: overlays_live.py switched H -> S (2/8% spread, re-strike +3%, take 4x) and D to 3% debit; user said "doit". Unit-tested offline only; run --dry first.

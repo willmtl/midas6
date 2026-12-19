@@ -18,5 +18,13 @@ class SizingTest(unittest.TestCase):
         self.assertEqual(O.a_contracts(400_000, 600, 560, 550), 13)      # capped at 2 x equity = 1333 sh -> 13
 
 
+class SpreadBuyDayTest(unittest.TestCase):
+    def test_buy_days(self):
+        self.assertTrue(O.s_buy_day(True, 600, 590))                      # first session of the month
+        self.assertTrue(O.s_buy_day(False, None, 600))                    # first run
+        self.assertTrue(O.s_buy_day(False, 600, 618))                     # +3% rally
+        self.assertFalse(O.s_buy_day(False, 600, 617.9))
+
+
 if __name__ == "__main__":
     unittest.main()
