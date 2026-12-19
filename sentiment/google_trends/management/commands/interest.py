@@ -7,18 +7,19 @@ from django.core.management.base import BaseCommand
 from django.db.models import Max
 
 from google_trends import api
-from google_trends.models import Interest
+from google_trends.models import Interest, QueryBrand
 from youtube.models import Video
 
 class Command(BaseCommand):
-    help = "Weekly US search interest (5 years) for brands found in videos; refreshes terms older than a week."
+    help = "Weekly US search interest (5 years) for brands found in videos and searches; refreshes terms older than a week."
 
     def handle(self, **opts):
         get = api.client()
         fresh = date.today() - timedelta(days=7)
         done = dict(Interest.objects.values_list("term").annotate(Max("week")))
-        terms = [t for t in Video.objects.exclude(main_brand="").values_list("main_brand", flat=True).distinct()
-                 if done.get(t, date.min) < fresh]
+        brands = (set(Video.objects.exclude(main_brand="").values_list("main_brand", flat=True))
+                  | set(QueryBrand.objects.exclude(brand="").values_list("brand", flat=True)))
+        terms = sorted(t for t in brands if done.get(t, date.min) < fresh)
         for n, term in enumerate(terms, 1):
             try:
                 widget = api.widgets(get, term, "today 5-y")["TIMESERIES"]
