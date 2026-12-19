@@ -1,0 +1,107 @@
+"""Buying large caps in a drawdown, split by what caused the drop: market, sector or the company itself.
+Episode: first close >= X% below the 252d high close (next one only after a new 252d high), 1999+.
+Cause at the episode start, using only past data: over the high -> start window, market part = beta_SPY x SPY move,
+sector part = beta_sector x sector ETF move (both betas from the prior 252 days of daily returns).
+market: market part >= half the drop; else sector: sector part >= half; else company.
+Entry rules exit at the same close (start + EXIT) so only the entry price differs; missed signals stay cash.
+Run: deck-stack exec backend -- python dd_cause_study.py
+"""
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+SECTOR = {
+    "XLK": "AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO",
+    "XLY": "AMZN TSLA HD MCD NKE SBUX LOW TGT F GM NFLX DIS CMCSA",
+    "XLF": "BRK-B JPM GS MS BAC C WFC AXP",
+    "XLV": "UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS",
+    "XLE": "XOM CVX", "XLP": "PG KO PEP COST WMT", "XLI": "BA CAT GE MMM HON LMT RTX UPS", "IYZ": "T VZ",
+}
+SEC_OF = {t: e for e, ts in SECTOR.items() for t in ts.split()}
+EXIT, WIN = 126, 63
+px = yf.download(list(SEC_OF) + list(SECTOR) + ["SPY"], start="1997-01-01", auto_adjust=True, progress=False, group_by="ticker")
+spy = px["SPY"].Close
+
+rows, fwd = [], []
+for t, e in SEC_OF.items():
+    d = px[t].dropna()
+    sec = px[e].Close.reindex(d.index)
+    m = spy.reindex(d.index)
+    if len(d) < 600:
+        continue
+    o, c = d.Open.values, d.Close.values
+    hi = d.Close.rolling(252, min_periods=1).max()
+    dd = (d.Close / hi - 1).values
+    hidx = d.Close.rolling(252, min_periods=1).apply(np.argmax, raw=True).values  # offset of the high in the window
+    r, rm, rs = d.Close.pct_change(), m.pct_change(), sec.pct_change()
+    bm = (r.rolling(252).cov(rm) / rm.rolling(252).var()).values
+    bs = (r.rolling(252).cov(rs) / rs.rolling(252).var()).values
+    chg = r.values
+    ma20 = d.Close.rolling(20).mean().values
+    hc = (o + d.High.values + d.Low.values + c) / 4
+    ho = np.empty(len(d)); ho[0] = (o[0] + c[0]) / 2
+    for i in range(1, len(d)):
+        ho[i] = (ho[i - 1] + hc[i - 1]) / 2
+    g = hc > ho
+    mv, sv = m.values, sec.values
+    for X in (.15, .25):
+        armed = True
+        for s in range(260, len(d) - 2):
+            if dd[s] == 0:
+                armed = True
+            if not (armed and dd[s] <= -X) or d.index[s] < pd.Timestamp("1999-01-01") or np.isnan(bs[s]):
+                continue
+            armed = False
+            h = s - min(s, 251) + int(hidx[s])  # index of the 252d high
+            drop = c[s] / c[h] - 1
+            mkt, sct = bm[s] * (mv[s] / mv[h] - 1), bs[s] * (sv[s] / sv[h] - 1)
+            cause = "market" if mkt / drop >= .5 else "sector" if sct / drop >= .5 else "company"
+            yr = d.index[s].year
+            # fixed holds from the next open, with alpha vs beta x SPY over the same days
+            for H in (63, 126, 252):
+                if s + H < len(d):
+                    ret = c[s + H] / o[s + 1] - 1
+                    fwd.append((X, cause, t, yr, H, ret, ret - bm[s] * (mv[s + H] / mv[s] - 1)))
+            if s + EXIT >= len(d):
+                continue
+            ex, w = c[s + EXIT], range(s, s + WIN)
+            first = lambda cond: next((i for i in w if cond(i)), None)
+            deeper = first(lambda i: dd[i] <= -X - .10)
+            rules = {
+                "buy now": s,
+                "then up day >=2%": first(lambda i: chg[i] >= .02),
+                "then 2nd HA green": first(lambda i: i >= s + 2 and g[i] and g[i - 1] and not g[i - 2]),
+                "then close > 20d MA": first(lambda i: c[i] > ma20[i]),
+                "deeper -10pp, else day 63": s + WIN if deeper is None else deeper,
+            }
+            for name, i in rules.items():
+                rows.append((X, cause, t, yr, name, None if i is None else ex / o[i + 1] - 1))
+            parts = [s, deeper, first(lambda i: dd[i] <= -X - .20)]  # unfilled thirds stay cash
+            rows.append((X, cause, t, yr, "thirds -X/-10/-20", sum(ex / o[i + 1] - 1 for i in parts if i is not None) / 3))
+
+f = pd.DataFrame(fwd, columns=["X", "cause", "t", "yr", "H", "ret", "alpha"])
+r = pd.DataFrame(rows, columns=["X", "cause", "t", "yr", "rule", "ret"])
+CAUSES = ["market", "sector", "company"]
+print(f"{f.t.nunique()} stocks, 1999+, episodes per X/cause:\n{f[f.H == 63].groupby(['X', 'cause']).size().unstack()[CAUSES].to_string()}")
+
+
+def summ(x):
+    return pd.Series({"n": len(x), "mean%": x.mean() * 100, "med%": x.median() * 100, "win%": (x > 0).mean() * 100,
+                      "p10%": x.quantile(.1) * 100})
+
+
+for X in (.15, .25):
+    q = f[f.X == X]
+    print(f"\n=== buy at -{X:.0%}: hold from next open, by cause ===")
+    t = q.groupby(["H", "cause"]).ret.apply(summ).unstack()
+    t["alpha%"] = q.groupby(["H", "cause"]).alpha.mean() * 100
+    t["alpha win%"] = q.groupby(["H", "cause"]).alpha.apply(lambda a: (a > 0).mean() * 100)
+    print(t.reindex(CAUSES, level=1).round(1).to_string())
+    print(f"\nby era, 126d: median% (n)")
+    q = q[q.H == 126].assign(era=lambda z: pd.cut(z.yr, [1998, 2009, 2019, 2100], labels=["1999-2009", "2010-19", "2020+"]))
+    print(q.groupby(["era", "cause"], observed=True).ret.agg(lambda a: f"{a.median()*100:5.1f} ({len(a)})").unstack()[CAUSES].to_string())
+
+    z = r[r.X == X]
+    print(f"\n-{X:.0%}: entry rules, same exit (start + {EXIT}d), mean% / med% / win% (missed = cash)")
+    out = z.groupby(["rule", "cause"]).ret.apply(lambda a: f"{a.fillna(0).mean()*100:5.1f} /{a.fillna(0).median()*100:5.1f} /{(a.fillna(0) > 0).mean()*100:3.0f}").unstack()
+    print(out.loc[list(dict.fromkeys(z.rule)), CAUSES].to_string())
