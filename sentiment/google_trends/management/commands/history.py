@@ -38,4 +38,4 @@ class Command(BaseCommand):
             rows = rows or [WeekQuery(week=week, category=cat, list="none", query="", value=0)]  # so it isn't refetched
             WeekQuery.objects.bulk_create(rows, ignore_conflicts=True)
             self.stdout.write(f"{n}/{len(weeks)} {week} {CATEGORIES[cat]}: {len(rows)} queries")
-            time.sleep(10)
+            time.sleep(60)  # 10 s drew 429s within ~20 requests (shared IP with interest)
