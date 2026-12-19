@@ -22,7 +22,7 @@ EXIT, WIN = 126, 63
 px = yf.download(list(SEC_OF) + list(SECTOR) + ["SPY"], start="1997-01-01", auto_adjust=True, progress=False, group_by="ticker")
 spy = px["SPY"].Close
 
-rows, fwd = [], []
+rows, fwd, closes = [], [], {}
 for t, e in SEC_OF.items():
     d = px[t].dropna()
     sec = px[e].Close.reindex(d.index)
@@ -30,6 +30,7 @@ for t, e in SEC_OF.items():
     if len(d) < 600:
         continue
     o, c = d.Open.values, d.Close.values
+    closes[t] = (d.index, o, c)
     hi = d.Close.rolling(252, min_periods=1).max()
     dd = (d.Close / hi - 1).values
     hidx = d.Close.rolling(252, min_periods=1).apply(np.argmax, raw=True).values  # offset of the high in the window
@@ -45,6 +46,14 @@ for t, e in SEC_OF.items():
     for i in range(1, len(d)):
         ho[i] = (ho[i - 1] + hc[i - 1]) / 2
     g = hc > ho
+    wk = d.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
+    whc = (wk.Open + wk.High + wk.Low + wk.Close) / 4
+    who = whc.copy(); who.iloc[0] = (wk.Open.iloc[0] + wk.Close.iloc[0]) / 2
+    for j in range(1, len(wk)):
+        who.iloc[j] = (who.iloc[j - 1] + whc.iloc[j - 1]) / 2
+    wg = (whc > who).values
+    wflip = np.zeros(len(d), bool)  # first weekly HA green after a red, flagged on the week's last trading day
+    wflip[d.index.get_indexer(pd.Series(d.index, d.index).resample("W-FRI").last().dropna().values)] = wg & ~np.r_[True, wg[:-1]]
     mv, sv = m.values, sec.values
     for X in (.15, .25):
         armed = True
@@ -73,6 +82,7 @@ for t, e in SEC_OF.items():
                 "buy now": s,
                 "then up day >=2%": first(lambda i: chg[i] >= .02),
                 "then 2nd HA green": first(lambda i: i >= s + 2 and g[i] and g[i - 1] and not g[i - 2]),
+                "then weekly HA green": first(lambda i: wflip[i]),
                 "then close > 20d MA": first(lambda i: c[i] > ma20[i]),
                 "deeper -10pp, else day 63": s + WIN if deeper is None else deeper,
                 "then beats sector 20d": first(lambda i: rel20[i] > 0),
@@ -117,10 +127,38 @@ for X in (.15, .25):
     print(f"\n-{X:.0%}: signal vs buy now on the same episodes (fired only); 'not fired' = buy-now result where it never fired")
     print(f"{'cause':<9}{'signal':<42}{'fired%':>7}{'med lag d':>10}{'sig mean%':>10}{'now mean%':>10}{'sig win%':>9}{'now win%':>9}{'sig p10%':>9}{'now p10%':>9}{'not fired now%':>15}{'n not':>6}")
     for cause in CAUSES:
-        for sig in ["then beats sector 20d", "then beats sector 20d by 5pp", "then 20d beta dips < .7x then >= 1y beta"]:
+        for sig in ["then weekly HA green", "then beats sector 20d", "then beats sector 20d by 5pp", "then 20d beta dips < .7x then >= 1y beta"]:
             q = w.loc[cause]
             hit = q[sig].notna()
             a, b = q[sig][hit], q["buy now"][hit]
             print(f"{cause:<9}{sig:<42}{hit.mean()*100:>7.0f}{lag.loc[cause][sig][hit].median():>10.0f}{a.mean()*100:>10.1f}{b.mean()*100:>10.1f}"
                   f"{(a > 0).mean()*100:>9.0f}{(b > 0).mean()*100:>9.0f}{a.quantile(.1)*100:>9.1f}{b.quantile(.1)*100:>9.1f}"
                   f"{q['buy now'][~hit].mean()*100:>15.1f}{(~hit).sum():>6}")
+
+# risk-adjusted: each rule as a portfolio, equal weight across its open positions, cash at 0% when flat, daily Sharpe
+# per-trade drawdown = worst close vs the entry price while held; "ex covid" drops trades held during 2020-02-19..2020-03-23
+cal = spy.index
+gp = {t: cal.get_indexer(ix) for t, (ix, o, c) in closes.items()}
+for X in (.15, .25):
+    for lab in ("all", "ex covid"):
+        z = r[(r.X == X) & r.lag.notna()]
+        if lab == "ex covid":
+            z = z[[not (closes[t][0][s] <= pd.Timestamp("2020-03-23") and closes[t][0][s + EXIT] >= pd.Timestamp("2020-02-19"))
+                   for t, s in zip(z.t, z.s)]]
+        print(f"\n-{X:.0%}, {lab}: each rule as an equal-weight portfolio of its open positions (cash 0% when flat), 1999+")
+        print(f"{'cause':<9}{'rule':<42}{'Sharpe':>7}{'ann ret%':>9}{'ann vol%':>9}{'maxDD%':>8}{'trade DD mean%':>15}{'trade DD p10%':>14}")
+        for cause in CAUSES:
+            for rule in dict.fromkeys(z.rule):
+                q = z[(z.cause == cause) & (z.rule == rule)]
+                S, N, tdd = np.zeros(len(cal)), np.zeros(len(cal)), []
+                for t, s, lag in zip(q.t, q.s, q.lag):
+                    ix, o, c = closes[t]
+                    i, e = int(s + lag) + 1, int(s) + EXIT  # buy at the open after the signal day, sell at the exit close
+                    S[gp[t][i:e + 1]] += np.r_[c[i] / o[i] - 1, c[i + 1:e + 1] / c[i:e] - 1]
+                    N[gp[t][i:e + 1]] += 1
+                    tdd.append(min(c[i:e + 1].min() / o[i] - 1, 0))
+                p = pd.Series(np.where(N > 0, S / np.maximum(N, 1), 0), cal).loc["1999":]
+                eq = (1 + p).cumprod()
+                print(f"{cause:<9}{rule:<42}{p.mean() / p.std() * 252 ** .5:>7.2f}{(eq.iloc[-1] ** (252 / len(p)) - 1) * 100:>9.1f}"
+                      f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}{np.mean(tdd) * 100:>15.1f}"
+                      f"{np.quantile(tdd, .1) * 100:>14.1f}")
