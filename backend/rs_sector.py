@@ -33,3 +33,17 @@ now = pd.DataFrame({n: rel(m.shift(b) / m.shift(a) - 1).iloc[-1] * 100 for n, (a
 now.insert(0, "sector", [SEC_OF[t] for t in now.index])
 print(f"\nnow ({m.index[-1].date()}, last month partial): return vs sector %, sorted by 12m skip last 1m")
 print(now.sort_values("12m skip last 1m", ascending=False).round(1).to_string())
+
+# beat the sector for 6 months, then lost ground last month: does the lead come back?
+r6, r1 = rel(m.shift(1) / m.shift(6) - 1), rel(m / m.shift(1) - 1)  # 6m ending a month ago, last month
+s = pd.DataFrame({"r6": r6.stack(), "r1": r1.stack(), "f1": f1.stack(), "f6": f6.stack()}).loc["2000":]
+print("\nled sector over prior 6m (ending a month ago), then last month vs sector: next 1m / 6m vs sector %")
+for lab, cond in [("all", s.r6.notna()), ("led >+15%, any last month", s.r6 > .15),
+                  ("led >+15%, last month > -3%", (s.r6 > .15) & (s.r1 > -.03)),
+                  ("led >+15%, last month -3..-8%", (s.r6 > .15) & s.r1.between(-.08, -.03)),
+                  ("led >+15%, last month < -8%", (s.r6 > .15) & (s.r1 < -.08)),
+                  ("lagged <-15%, last month < -8%", (s.r6 < -.15) & (s.r1 < -.08))]:
+    q = s[cond]
+    print(f"{lab:<34} n {len(q):>5}  next 1m {q.f1.mean()*100:5.2f} (win {(q.f1 > 0).mean()*100:3.0f}%)"
+          f"  next 6m {q.f6.mean()*100:5.2f} (win {(q.f6 > 0).mean()*100:3.0f}%, p10 {q.f6.quantile(.1)*100:6.1f})")
+print("MSFT now: prior 6m", round(r6.MSFT.iloc[-1] * 100, 1), "last month", round(r1.MSFT.iloc[-1] * 100, 1))
