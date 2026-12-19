@@ -10343,3 +10343,23 @@ after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; 
 - Verdict: no reversal signal, bearish or bullish, at any horizon. Big top wick only = the small overnight bounce already logged.
 - H) same rule on real QQQ puts (cached EOD chains, 362 Fridays 2020-01..2026-12): put nearest 0.20 delta (IV from own mid) on the 5-9 day expiry, sold at bid, held to expiry. Chain IV ~0.90 x VXN. 2020+: puts always 11.32/2.31/-9.4 (2020-22 1.37, 2023+ 4.94), shares 20.13/1.09/-27.3, 50/50 16.02/1.44, rule V25 16.44/1.15/-18.4 (p 0.46), V30 17.51/1.26/-18.4 (p 0.33). 2026-08..: rule +2.9%, shares +9.2%, puts +4.6%. Refuted: the switch lands between its two legs, below a static 50/50; Sharpe-first answer = puts all the time. Weekly marks only (no intra-week drawdown), cash-settled, no rolls.
   Levered (extra notional at T-bill): x2 20.12/2.01/-18.6 = shares CAGR at 2/3 the DD; x3 29.28/1.90/-27.5 vs shares 20.13/1.09/-27.3.
+
+## 2026-12-19 Stack realism: compounding, margin, assignment, L booking (`experiments/stack_realism.py`, `reports/stack_realism.txt`)
+Four gaps modelled on every stack variant (A held-day bull put spread, D weekly double calendar 1%, H monthly 3% OTM put, L late-week take):
+compounding (each leg sized on stack equity), assignment of ITM A short put / L put (shares sold next open), margin need + interest
+(T-bill + 1.5% on D/H debits on share-held days).
+
+| variant | before | compounded | +assignment | all-in | edge all/H1/H2 | need peak | days > cap |
+|---|---|---|---|---|---|---|---|
+| wheel alone | 31.22/1.83/-9.56 | same | same | same | -0.07/0.00/-0.15 | 1.03x | 0% |
+| A+D+L+H as modelled (L booked at expiry) | 35.78/2.17/-7.47 | 41.20/2.19/-8.47 | 40.58/2.16/-10.62 | 40.53/2.15/-10.63 | +6.82/+19.07/+6.31 | 1.16x | 24.9% |
+| A+D+H daily | 34.45/2.02/-8.01 | 37.40/2.02/-8.50 | 36.80/1.99/-10.52 | 36.76/1.99/-10.53 | +3.27/+12.42/+3.51 | 1.16x | 24.9% |
+| A+D+H + L overlap daily | 35.13/2.08/-7.77 | 39.26/2.09/-8.50 | 38.99/2.08/-10.52 | 38.94/2.07/-10.53 | +5.45/+15.45/+5.90 | 2.91x | 35.8% |
+| A+D+H + L replace daily | 34.53/2.02/-7.95 | 37.67/2.03/-8.50 | 37.16/2.00/-10.52 | 37.12/1.99/-10.53 | +3.63/+13.42/+4.32 | 1.99x | 30.7% |
+
+- Compounding: +3..+5 CAGR, Sharpe flat. Assignment overnight gap: DD -8.5 to -10.5, Sharpe -0.03. Margin interest: ~0.
+- Expiry-booked L row overstates (2.17 vs 2.07-2.08 daily); use the daily rows.
+- Cap breach: A widths on share-held days already push need over equity + 1 put on 25% of days; L overlap peaks 2.91x
+  (needs margin account; violates the user's cap). L replace 1.99x.
+- Verdict: stack all-in 36.8/1.99/-10.5 (A+D+H) still beats wheel 31.2/1.83/-9.6, edge +3.3 (was +8.0 before realism). L overlap
+  best (38.9/2.07) but breaks the leverage cap; not adoptable under it.
