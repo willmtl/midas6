@@ -10598,3 +10598,25 @@ Verdict: puts cost more than they save; cut drawdown by entry instead: half at t
 - Placebo (300 random k names from same top N, same timing): beta3 top 50 dip real 1.10 vs median 0.53, p 0.000; fall5 top 20 dip+bo10 1.05 vs 0.75, p 0.000. Pick rule is real vs random names (mostly a beta/vol bet).
 - Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
 Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
+
+## 2026-12-19 SPXW 0DTE with real stop fills (ThetaData tick / 1 s) and the X 0DTE directional styles
+
+Entries at mid (IBKR, liquid SPXW), stops as market orders at the ask/bid. IS <= 2023, OOS 2024+.
+- `tick_stops.py`, break-even condor (`zerodte_breakeven_ic.py` IV=1m MID=entry): the 1-minute test filled stops at the next
+  mark's ask, 0.67 pts over the stop on average; tick NBBO gives 0.10 (median 0.025). Stub quotes (2025-04-09 ask 1997)
+  capped at the 1-min ask. Book with 1-min stops Sharpe 1.09 CAGR +19.8% DD -23%; with tick stops (+1 s) Sharpe 5.15
+  (IS 5.03 / OOS 5.29) CAGR +107% DD -6.3%. Provisional: ignores intra-minute spikes the 1-min marks never saw, so
+  stops missed there. `beic_1s.py` replays every condor on 1 s NBBO (IBKR double bid/ask trigger) to settle it; Dec 2026
+  smoke test: stops per condor 0.71 (1 s) vs 0.61 (1 m), 1 s P&L -0.17 vs -0.34 pts/condor.
+- `dale_iron_fly.py` FILL=trigger, mid entry: .4/1/.75 Sharpe 2.30 (IS 3.00 / OOS 1.82) CAGR +32.7% DD -15.9%, worst
+  day -$4,884/lot, 87% of flies stopped. Trigger fills = stop price, so optimistic unless 1 s data confirms.
+- `levitation.py` IV=1m MID: still refuted (best Sharpe 0.00). `zerodte.py --iv 1m --mid`: refuted (best tradeable
+  ShpY 0.34).
+- `zerodte_long.py`, buying 1-strike-OTM SPXW 0DTE calls/puts, 1347 days: ORB 5/15/30 (first 5-min close beyond the
+  range) held to 15:55 Sharpe 0.11 / 0.19 / 0.28, OOS -0.05 / -0.17 / 0.09, DD -59 to -71%. 10/10 TP/SL is the worst
+  exit everywhere (ORB Sharpe -4 to -6, EMA 9/21 cross -17.5 over 15.6k trades, account to zero): spread ~10% of an OTM
+  premium. EMA 9/21 every exit negative. Refuted.
+- `gex_gate.py`, BEIC (1-min stops) by prior close SPY GEX sign: every day Sharpe 1.09 (OOS 0.41); GEX>0 days (476) 1.52
+  (IS 1.40 / OOS 1.67) DD -7.9%; GEX<0 (879) 0.24 (IS 1.36 / OOS -0.53). IS shows no split (1.40 vs 1.36): the gap is
+  OOS only, so not a proven gate. Recheck on the 1 s book.
+- Not built: debit spreads / 7-14 DTE butterflies at gamma walls (same bet as pinning.py, no edge), unusual flow (no feed).
