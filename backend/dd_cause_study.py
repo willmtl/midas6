@@ -36,6 +36,8 @@ for t, e in SEC_OF.items():
     r, rm, rs = d.Close.pct_change(), m.pct_change(), sec.pct_change()
     bm = (r.rolling(252).cov(rm) / rm.rolling(252).var()).values
     bs = (r.rolling(252).cov(rs) / rs.rolling(252).var()).values
+    bm20 = (r.rolling(20).cov(rm) / rm.rolling(20).var()).values
+    rel20 = (d.Close.pct_change(20) - sec.pct_change(20)).values  # 20d return vs sector ETF
     chg = r.values
     ma20 = d.Close.rolling(20).mean().values
     hc = (o + d.High.values + d.Low.values + c) / 4
@@ -73,14 +75,17 @@ for t, e in SEC_OF.items():
                 "then 2nd HA green": first(lambda i: i >= s + 2 and g[i] and g[i - 1] and not g[i - 2]),
                 "then close > 20d MA": first(lambda i: c[i] > ma20[i]),
                 "deeper -10pp, else day 63": s + WIN if deeper is None else deeper,
+                "then beats sector 20d": first(lambda i: rel20[i] > 0),
+                "then beats sector 20d by 5pp": first(lambda i: rel20[i] > .05),
+                "then 20d beta dips < .7x then >= 1y beta": first(lambda i: bm20[i] >= bm[s] and bm20[s:i + 1].min() < .7 * bm[s]),
             }
             for name, i in rules.items():
-                rows.append((X, cause, t, yr, name, None if i is None else ex / o[i + 1] - 1))
+                rows.append((X, cause, t, yr, name, None if i is None else ex / o[i + 1] - 1, s, None if i is None else i - s))
             parts = [s, deeper, first(lambda i: dd[i] <= -X - .20)]  # unfilled thirds stay cash
-            rows.append((X, cause, t, yr, "thirds -X/-10/-20", sum(ex / o[i + 1] - 1 for i in parts if i is not None) / 3))
+            rows.append((X, cause, t, yr, "thirds -X/-10/-20", sum(ex / o[i + 1] - 1 for i in parts if i is not None) / 3, s, None))
 
 f = pd.DataFrame(fwd, columns=["X", "cause", "t", "yr", "H", "ret", "alpha"])
-r = pd.DataFrame(rows, columns=["X", "cause", "t", "yr", "rule", "ret"])
+r = pd.DataFrame(rows, columns=["X", "cause", "t", "yr", "rule", "ret", "s", "lag"])
 CAUSES = ["market", "sector", "company"]
 print(f"{f.t.nunique()} stocks, 1999+, episodes per X/cause:\n{f[f.H == 63].groupby(['X', 'cause']).size().unstack()[CAUSES].to_string()}")
 
@@ -105,3 +110,16 @@ for X in (.15, .25):
     print(f"\n-{X:.0%}: entry rules, same exit (start + {EXIT}d), mean% / med% / win% (missed = cash)")
     out = z.groupby(["rule", "cause"]).ret.apply(lambda a: f"{a.fillna(0).mean()*100:5.1f} /{a.fillna(0).median()*100:5.1f} /{(a.fillna(0) > 0).mean()*100:3.0f}").unstack()
     print(out.loc[list(dict.fromkeys(z.rule)), CAUSES].to_string())
+
+    # relative-strength / beta-recovery signals: on the episodes where they fired, vs buying at the start
+    w = z.pivot_table(index=["cause", "t", "s"], columns="rule", values="ret", aggfunc="first")
+    lag = z.pivot_table(index=["cause", "t", "s"], columns="rule", values="lag", aggfunc="first")
+    print(f"\n-{X:.0%}: signal vs buy now on the same episodes (fired only); 'not fired' = buy-now result where it never fired")
+    print(f"{'cause':<9}{'signal':<42}{'fired%':>7}{'med lag d':>10}{'sig mean%':>10}{'now mean%':>10}{'sig win%':>9}{'now win%':>9}{'not fired now%':>15}")
+    for cause in CAUSES:
+        for sig in ["then beats sector 20d", "then beats sector 20d by 5pp", "then 20d beta dips < .7x then >= 1y beta"]:
+            q = w.loc[cause]
+            hit = q[sig].notna()
+            a, b = q[sig][hit], q["buy now"][hit]
+            print(f"{cause:<9}{sig:<42}{hit.mean()*100:>7.0f}{lag.loc[cause][sig][hit].median():>10.0f}{a.mean()*100:>10.1f}{b.mean()*100:>10.1f}"
+                  f"{(a > 0).mean()*100:>9.0f}{(b > 0).mean()*100:>9.0f}{q['buy now'][~hit].mean()*100:>15.1f}")

@@ -33,9 +33,12 @@ for t, e in SEC_OF.items():
     bs = rr[t].cov(rr[e]) / rr[e].var()
     mkt = bm * (c.SPY.iloc[-1] / c.at[h, "SPY"] - 1)
     sct = bs * (c[e].iloc[-1] / c.at[h, e] - 1)
+    rr20 = rr.tail(20)
+    b20 = rr20[t].cov(rr20.SPY) / rr20.SPY.var()
+    rel = (c[t].iloc[-1] / c[t].iloc[-21] - c[e].iloc[-1] / c[e].iloc[-21]) * 100  # 20d return vs sector ETF
     cause = "market" if mkt / drop >= .5 else "sector" if sct / drop >= .5 else "company"
     since = w[t].index[(w[t] / w[t].cummax() - 1 <= -.15) & (w.index > h)][0]  # first close -15% after the high
-    rows.append((t, e, h.date(), since.date(), drop * 100, bm, mkt * 100, sct * 100, cause))
-df = pd.DataFrame(rows, columns=["t", "sector", "high", "-15% since", "drop%", "beta", "mkt part%", "sector part%", "cause"])
+    rows.append((t, e, h.date(), since.date(), drop * 100, bm, mkt * 100, sct * 100, cause, b20, rel))
+df = pd.DataFrame(rows, columns=["t", "sector", "high", "-15% since", "drop%", "beta", "mkt part%", "sector part%", "cause", "beta20", "vs sector 20d%"])
 print(df.sort_values(["cause", "drop%"]).round(1).to_string(index=False))
 print("\n" + df.cause.value_counts().to_string())
