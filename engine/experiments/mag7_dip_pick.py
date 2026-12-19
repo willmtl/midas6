@@ -2,7 +2,7 @@
 Episodes: QQQ closes >= dd below its running high (10% and 7%); the episode ends at a new QQQ high. Entries: "dip" =
 the first close at -dd (tradable, still falling), "bounce" = first close 10% above the low (tradable), "trough"
 (hindsight). Pick rules, all read at the entry close: fall = deepest drop from its own high since the QQQ peak,
-beta = 252d beta to QQQ, vol = 60d realized vol, rs = best 60d return before entry (strongest), fund_best /
+beta = 252d beta to QQQ, asym = 252d up-day minus down-day beta, vol = 60d realized vol, rs = best 60d return before entry (strongest), fund_best /
 fund_worst = EDGAR composite (Mag 7 only). Benchmarks: ew = equal-weight basket, QQQ. Holds: 20/60/120 sessions and
 "end" = until QQQ regains its high (open episodes: to the last bar). Paired vs ew: mean excess, t, hit rate.
 OOS: same price rules on 19 non-Mag 7 large caps (mag7_rotation.OTHERS), rules picked on Mag 7.
@@ -35,7 +35,9 @@ def picks(px, ret, qr, day, peak, fund):
     out = {"fall": (px.loc[day, live] / px.loc[peak:day, live].max() - 1).idxmin(),
            "beta": w.apply(lambda c: c.cov(q) / q.var()).idxmax(),
            "vol": w.iloc[-60:].std().idxmax(),
-           "rs": (px.loc[day, live] / px[live].iloc[i - 60] - 1).idxmax()}
+           "rs": (px.loc[day, live] / px[live].iloc[i - 60] - 1).idxmax(),
+           "asym": (w[q > 0].apply(lambda c: c.cov(q[q > 0]) / q[q > 0].var())
+                    - w[q < 0].apply(lambda c: c.cov(q[q < 0]) / q[q < 0].var())).idxmax()}
     if fund is not None:
         f = snapshot(fund, day)
         out |= {"fund_best": f.score.idxmax(), "fund_worst": f.score.idxmin()}
@@ -58,7 +60,7 @@ def run(names, fund, qqq, label):
                     rows.append(dict(dd=dd, kind=kind, day=day.date(), hold=h, ew=r.mean(), qqq=qqq.iloc[j] / qqq.iloc[i] - 1,
                                      **{k: r[v] for k, v in pk.items()}, **{f"{k}_tk": v for k, v in pk.items()}))
         ep = pd.DataFrame(rows)
-        rules = [c for c in ("fall", "beta", "vol", "rs", "fund_best", "fund_worst") if c in ep]
+        rules = [c for c in ("fall", "beta", "vol", "rs", "asym", "fund_best", "fund_worst") if c in ep]
         print(f"\n=== {label} QQQ dd >= {dd:.0%}: {ep.day.nunique()} entries ===")
         for (kind, h), g in ep.groupby(["kind", "hold"], sort=False):
             x = g[rules].sub(g.ew, axis=0)

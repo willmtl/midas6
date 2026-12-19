@@ -242,6 +242,17 @@ services:
     command: ["-e", "0"]    # no profile (deck-stack exec only sees unprofiled services): a plain `up` exits at once
     restart: "no"
 
+  sentiment:
+    build: ./sentiment
+    command: sh -c "python manage.py migrate --noinput && python manage.py backfill && python manage.py transcripts"
+    volumes:
+      - ./sentiment:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+
 volumes:
   pgdata:
     # pin the original volume: Omnideck's stack uses another compose project name, which made a new empty pgdata.

@@ -25,6 +25,7 @@ for i in range(1, len(green) + 1):
 runs = runs[1:-1]  # drop partial first/last runs
 
 XS = range(1, 11)
+PERIODS = [("all", 0), ("last 10y", len(d) - 2520), ("since 2021", d.index.searchsorted(pd.Timestamp("2021-01-01")))]
 
 
 def table(rows, label):
@@ -35,10 +36,91 @@ def table(rows, label):
     print(f"{label:<16}{n:>5}  " + "".join(f"{v:>6.0f}" for v in p) + f"  {sum(rows)/n:>5.1f}")
 
 
-for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+for name, lo in PERIODS:
     print(f"\n{T} {name}  {d.index[max(lo,0)].date()}..{d.index[-1].date()}  P(green run >= X), %")
     print(f"{'after reds':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
     g = [(L, runs[k - 1][1]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= lo]
     table([L for L, _ in g], "any (baseline)")
     for n in [1, 2, 3, 4, 5, 6, 8, 10]:
         table([L for L, r in g if r >= n], f">= {n} red")
+
+# size of the first green HA body, in ATR(14) units, quintiles
+tr = pd.concat([d.High - d.Low, (d.High - d.Close.shift()).abs(), (d.Low - d.Close.shift()).abs()], axis=1).max(axis=1)
+body = (hc - pd.Series(ho).values) / tr.rolling(14).mean().values
+for name, lo in PERIODS:
+    for minred in [1, 3]:
+        g = [(L, body[st]) for k, (gr, L, st) in enumerate(runs)
+             if gr and k > 0 and st >= max(lo, 14) and runs[k - 1][1] >= minred]
+        q = pd.qcut([b for _, b in g], 5, labels=False)
+        print(f"\n{T} {name}, first green after >= {minred} red, by body size (ATR) quintile")
+        print(f"{'body quintile':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
+        for b in range(5):
+            sel = [L for (L, v), qq in zip(g, q) if qq == b]
+            vals = [v for (_, v), qq in zip(g, q) if qq == b]
+            table(sel, f"Q{b+1} {min(vals):.2f}-{max(vals):.2f}")
+
+# oversold: min Wilder RSI(14) over the 5 days up to the first green
+dc = d.Close.diff()
+rsi = (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / 14).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / 14).mean()))
+rmin = rsi.rolling(5).min().values
+for name, lo in PERIODS:
+    g = [(L, rmin[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 30)]
+    print(f"\n{T} {name}, first green after >= 1 red, by min RSI(14) in last 5 days")
+    print(f"{'RSI14 min':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
+    for a, b in [(0, 30), (30, 40), (40, 50), (50, 101)]:
+        table([L for L, v in g if a <= v < b], f"{a}-{min(b, 100)}")
+
+# returns: buy next open after the first green, sell next open after the first red HA
+op, cl = d.Open.values, d.Close.values
+bh = lambda lo: (cl[-1] / cl[lo]) ** (1 / (len(d) - lo)) - 1  # buy-and-hold mean daily return
+for name, lo in PERIODS:
+    g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
+    q = pd.qcut([b for *_, b in g], 5, labels=False)
+    print(f"\n{T} {name}: trade first green to first red, next-open fills, buy-hold {bh(lo)*1e4:.1f} bp/day")
+    print(f"{'body quintile':<14}{'n':>5}{'win%':>7}{'avg%':>7}{'days':>6}{'bp/day':>8}{'fwd5d%':>8}")
+    for b in list(range(5)) + [None]:
+        sel = [(L, st) for (L, st, _), qq in zip(g, q) if b is None or qq == b]
+        r = pd.Series([op[st + L + 1] / op[st + 1] - 1 for L, st in sel if st + L + 1 < len(d)])
+        f5 = pd.Series([cl[st + 5] / cl[st] - 1 for L, st in sel if st + 5 < len(d)])
+        days = sum(L for L, _ in sel) / len(sel)
+        print(f"{'all' if b is None else 'Q'+str(b+1):<14}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>7.2f}"
+              f"{days:>6.1f}{r.mean()/days*1e4:>8.1f}{f5.mean()*100:>8.2f}")
+
+# enter at the second green: next open after it (or its close), sell next open after the first red
+for name, lo in PERIODS:
+    g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
+    q = pd.qcut([b for *_, b in g], 5, labels=False)
+    print(f"\n{T} {name}: buy at 2nd green, sell next open after first red, buy-hold {bh(lo)*1e4:.1f} bp/day")
+    print(f"{'1st body q':<12}{'n':>5}{'win%':>7}{'avg% open':>11}{'avg% close':>12}{'days':>6}{'bp/day':>8}")
+    for b in list(range(5)) + [None]:
+        sel = [(L, st) for (L, st, _), qq in zip(g, q) if (b is None or qq == b) and L >= 2 and st + L + 1 < len(d)]
+        r = pd.Series([op[st + L + 1] / op[st + 2] - 1 for L, st in sel])
+        rc = pd.Series([op[st + L + 1] / cl[st + 1] - 1 for L, st in sel])
+        days = sum(L - 1 for L, _ in sel) / len(sel)
+        print(f"{'all' if b is None else 'Q'+str(b+1):<12}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>11.2f}"
+              f"{rc.mean()*100:>12.2f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
+
+# same trade, grouped by the size of the second green's body
+for name, lo in PERIODS:
+    g = [(L, st, body[st + 1]) for k, (gr, L, st) in enumerate(runs)
+         if gr and k > 0 and L >= 2 and st >= max(lo, 14) and st + L + 1 < len(d)]
+    q = pd.qcut([b for *_, b in g], 5, labels=False)
+    print(f"\n{T} {name}: buy next open after 2nd green, by 2nd green body (ATR), buy-hold {bh(lo)*1e4:.1f} bp/day")
+    print(f"{'2nd body q':<18}{'n':>5}{'win%':>7}{'avg%':>7}{'days':>6}{'bp/day':>8}{'P(3rd grn)':>11}")
+    for b in list(range(5)) + [None]:
+        sel = [(L, st, v) for (L, st, v), qq in zip(g, q) if b is None or qq == b]
+        r = pd.Series([op[st + L + 1] / op[st + 2] - 1 for L, st, _ in sel])
+        days = sum(L - 1 for L, *_ in sel) / len(sel)
+        vs = [v for *_, v in sel]
+        lab = "all" if b is None else f"Q{b+1} {min(vs):.2f}-{max(vs):.2f}"
+        print(f"{lab:<18}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>7.2f}{days:>6.1f}"
+              f"{r.mean()/days*1e4:>8.1f}{sum(L >= 3 for L, *_ in sel)/len(sel)*100:>11.0f}")
+
+# having seen k greens, chance the next candle is green too, and greens still to come on average
+for name, lo in PERIODS:
+    Ls = pd.Series([L for gr, L, st in runs if gr and st >= lo])
+    print(f"\n{T} {name}: after k greens, P(next green) %, mean greens left")
+    print(f"{'k':<4}{'n':>6}{'P%':>6}{'left':>6}")
+    for k in range(1, 13):
+        s = Ls[Ls >= k]
+        print(f"{k:<4}{len(s):>6}{(s > k).mean()*100:>6.0f}{(s - k).mean():>6.1f}")
