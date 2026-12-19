@@ -10269,3 +10269,8 @@ SPY 10.24/0.60/-55.2; PUT 8.48/0.59/-37.1; static 50/50 9.53/0.63/-45.8; PUT whi
 2+ 8.72/0.62/-38.3 (2009-19 Sharpe 1.01 vs SPY 0.92, 2020+ 0.59 vs 0.71); 3+ 9.02/0.60/-43.0; cash while 3+ 7.12/0.60/-23.5.
 Placebo (random 20-session PUT blocks, same 31% share) Sharpe p 0.42. Switching = a static SPY/PUT mix; DD cut comes from
 holding puts, not from timing. Refuted. Shortcut: mid-month switch into PUT at index level; no Nasdaq put-write index.
+
+### 2026-12-19 Event onset F/G: weekly 0.20-delta cash-secured puts by cascade, shares at the VIX peak
+`engine/experiments/event_onset.py` parts F, G. Black-Scholes weekly 0.20-delta put, IV = VIX (SPY) / VXN (QQQ) x m; results hinge on m.
+- F) puts while 1+/2+/3+ families vs shares, 1997+. SPY m1: shares 9.91/0.63/-53.8, puts always 8.56/1.41/-20.0, puts while 1+ 9.65/1.21/-19.1, 2+ 0.77, 3+ 0.68. QQQ m1: shares 10.49/0.52/-82.9, puts always 6.17/0.74/-55.8, 2+ 6.90/0.49. m 0.85: QQQ puts always -1.14/-0.07. Placebo p 0.49-0.70. Refuted.
+- G) user rule on QQQ: new cascade (2+ families) -> puts; VIX 20d high >= 25 (or 30) and VIX <= 80% of it -> shares. m1: V25 7.47/0.46/-77.9 (p 0.72), V30 8.20/0.52/-61.2 (p 0.56) vs shares 10.49/0.52, puts always 6.17/0.74. m 0.85: 0.31 both. 2026-08..now: rule -7.0%, shares -13.3%, puts always +5.4%; switched to shares 11-09 (VIX 28 pullback), before the 35.9 peak, then ate -2.6/-1.6/-3.0/-3.6 weeks. Refuted: 2026 helped vs shares only because puts beat shares in a down tape; over 1997+ the switch adds nothing over random weeks.

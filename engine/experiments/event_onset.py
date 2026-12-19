@@ -164,3 +164,88 @@ print(f"\n## E) PUT in a cascade, SPY otherwise ({r.index[0].date()}..{r.index[-
 print("placebo: random 20-session blocks in PUT, same share as 3+: Sharpe p",
       np.mean([sr(b) >= sr(books["PUT while 3+ families, else SPY"]) for b in blk]).round(3),
       "median", np.median([sr(b) for b in blk]).round(2))
+
+# F) user sells weekly 0.20-delta puts: every 5 sessions sell a 7-day 0.20-delta cash-secured put on all cash (cash
+# settled at the 5th close, no share holding), else hold shares that week. Black-Scholes at VIX (SPY) / VXN (QQQ; VIX x
+# median ratio before 2001) x m, cash earns ^IRX. shortcut: no skew, no bid/ask beyond m; chains only cover 2020+.
+from statistics import NormalDist
+z = NormalDist().inv_cdf(.80)
+Nc = np.vectorize(NormalDist().cdf)
+irx = (yc("^IRX", "1990-01-01") / 100)
+vxn = yc("^VXN", "2001-01-01")
+qqq = data._cached("gpr/qqq_tr", lambda: yf.download("QQQ", start="1999-03-10", auto_adjust=True, progress=False)[
+    ["Close"]].droplevel(1, axis=1))["Close"].dropna()
+T = 7 / 365
+for name, s, ivs in (("SPY", spy, vix), ("QQQ", qqq, vxn.reindex(qqq.index).fillna(vix.reindex(qqq.index) * (vxn / vix).median()).ffill())):
+    s = s[s.index >= idx[0]]
+    e = np.arange(0, len(s) - 5, 5)
+    S0, S1, d = s.values[e], s.values[e + 5], s.index[e]
+    rr = irx.reindex(s.index, method="ffill").fillna(.03).values[e]
+    sh = pd.Series(S1 / S0 - 1, d)
+    k_ = cnt.reindex(d, method="ffill").fillna(0)  # count known at the entry close
+    for m in (1.0, .85):
+        v = ivs.reindex(s.index, method="ffill").values[e] / 100 * m
+        K = S0 * np.exp(-z * v * T ** .5 + (rr + v * v / 2) * T)
+        d1 = (np.log(S0 / K) + (rr + v * v / 2) * T) / (v * T ** .5)
+        prem = K * np.exp(-rr * T) * Nc(-(d1 - v * T ** .5)) - S0 * Nc(-d1)
+        csp = pd.Series((prem - np.maximum(K - S1, 0)) / K + rr * 7 / 365, d)
+        wst = lambda x: {"CAGR %": ((1 + x).prod() ** (52 / len(x)) - 1) * 100, "Sharpe": x.mean() / x.std() * 52 ** .5,
+                         "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100}
+        bk = {"shares": sh, "CSP always": csp, "50/50": (sh + csp) / 2,
+              **{f"CSP while {k}+ families": csp.where(k_ >= k, sh) for k in (1, 2, 3)}}
+        res = {(lab, era): wst(x[a:b]) for lab, x in bk.items()
+               for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items()}
+        pl = [wst(csp.where(np.random.default_rng(j).random(len(csp)) < (k_ >= 2).mean(), sh))["Sharpe"] for j in range(300)]
+        print(f"\n## F) {name} weekly 0.20-delta CSP, IV x{m} ({d[0].date()}..{d[-1].date()}), weeks in 2+ {(k_ >= 2).mean() * 100:.0f}%; "
+              f"placebo random weeks (2+ share) Sharpe median {np.median(pl):.2f}, p {np.mean(np.array(pl) >= res[('CSP while 2+ families', 'all')]['Sharpe']):.2f}\n",
+              pd.DataFrame(res).T.round(2).to_string())
+
+# G) user: follow the chain into weekly 0.20-delta puts, move to shares at the VIX peak. Weekly state, known at the entry
+# close: new cascade (2+ families, was < 2) -> puts; in puts, VIX 20d high >= V and VIX <= 80% of it -> shares; puts also
+# end when no family is active. Shares until the next new cascade.
+def csp_week(s, ivs, m):
+    s = s[s.index >= idx[0]]
+    e = np.arange(0, len(s) - 5, 5)
+    S0, S1, d = s.values[e], s.values[e + 5], s.index[e]
+    rr = irx.reindex(s.index, method="ffill").fillna(.03).values[e]
+    v = ivs.reindex(s.index, method="ffill").values[e] / 100 * m
+    K = S0 * np.exp(-z * v * T ** .5 + (rr + v * v / 2) * T)
+    d1 = (np.log(S0 / K) + (rr + v * v / 2) * T) / (v * T ** .5)
+    prem = K * np.exp(-rr * T) * Nc(-(d1 - v * T ** .5)) - S0 * Nc(-d1)
+    return pd.Series(S1 / S0 - 1, d), pd.Series((prem - np.maximum(K - S1, 0)) / K + rr * 7 / 365, d)
+wst = lambda x: {"CAGR %": ((1 + x).prod() ** (52 / len(x)) - 1) * 100, "Sharpe": x.mean() / x.std() * 52 ** .5,
+                 "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100}
+vq = vxn.reindex(qqq.index).fillna(vix.reindex(qqq.index) * (vxn / vix).median()).ffill()
+for m in (1.0, .85):
+    sh, csp = csp_week(qqq, vq, m)
+    k_ = cnt.reindex(sh.index, method="ffill").fillna(0)
+    vx = vix.reindex(sh.index, method="ffill")
+    vmax = vix.rolling(20).max().reindex(sh.index, method="ffill")
+    res, path = {}, {}
+    for V in (25, 30):
+        mode, st_ = "shares", []
+        for t in sh.index:
+            if mode == "shares" and k_[t] >= 2 and (not st_ or k_.shift(1)[t] < 2):
+                mode = "puts"
+            elif mode == "puts" and ((vmax[t] >= V and vx[t] <= .8 * vmax[t]) or k_[t] == 0):
+                mode = "shares"
+            st_.append(mode)
+        st_ = pd.Series(st_, sh.index)
+        x = csp.where(st_ == "puts", sh)
+        path[V] = st_
+        pl = [wst(csp.where(pd.Series(np.roll(st_.values, j), sh.index) == "puts", sh))["Sharpe"] for j in range(26, len(st_) - 26, 13)]
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            res[(f"puts->shares at VIX {V} peak", era)] = wst(x[a:b])
+        res[(f"puts->shares at VIX {V} peak", "weeks in puts %")] = {"CAGR %": (st_ == "puts").mean() * 100}
+        res[(f"puts->shares at VIX {V} peak", "placebo shifted p")] = {"Sharpe": np.mean(np.array(pl) >= wst(x)["Sharpe"])}
+    for lab, x in (("shares", sh), ("puts always", csp)):
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            res[(lab, era)] = wst(x[a:b])
+    print(f"\n## G) QQQ, IV x{m}\n", pd.DataFrame(res).T.round(2).to_string())
+    if m == 1.0:
+        p26 = pd.DataFrame({"mode V25": path[25], "families": k_, "VIX": vx.round(1), "VIX 20d high": vmax.round(1),
+                            "QQQ wk %": (sh * 100).round(1), "puts wk %": (csp * 100).round(1)})["2026-08":]
+        print("\n2026 path\n", p26.to_string())
+        x = csp.where(path[25] == "puts", sh)["2026-08":]
+        print(f"2026-08..now: rule {((1 + x).prod() - 1) * 100:.1f}%, shares {((1 + sh['2026-08':]).prod() - 1) * 100:.1f}%, "
+              f"puts always {((1 + csp['2026-08':]).prod() - 1) * 100:.1f}%")
