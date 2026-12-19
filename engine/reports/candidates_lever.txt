@@ -1,0 +1,29 @@
+A. weak gap-up close, hold 5, signal on the index ETF, traded in the instrument; idle cash 0 | T-bill
+  QQQ signal -> QQQ                  2010+   10.7% Sh  0.95 DD  -12.3% in  26% | 2020+   11.5% Sh  0.84 DD  -12.3% in  27%
+  QQQ signal -> QQQ + T-bill         2010+   11.9% Sh  1.04 DD  -12.1% in  26% | 2020+   13.8% Sh  0.99 DD  -12.1% in  27%
+  QQQ signal -> QLD                  2010+   20.2% Sh  0.92 DD  -23.8% in  26% | 2020+   20.8% Sh  0.82 DD  -23.8% in  27%
+  QQQ signal -> QLD + T-bill         2010+   21.5% Sh  0.97 DD  -23.6% in  26% | 2020+   23.3% Sh  0.89 DD  -23.6% in  27%
+  QQQ signal -> TQQQ                 2010+   29.3% Sh  0.93 DD  -35.1% in  26% | 2020+   28.0% Sh  0.80 DD  -35.1% in  27%
+  QQQ signal -> TQQQ + T-bill        2010+   30.7% Sh  0.97 DD  -33.9% in  26% | 2020+   30.7% Sh  0.85 DD  -33.9% in  27%
+  SPY signal -> SPY                  2010+    8.9% Sh  0.97 DD  -13.3% in  27% | 2020+   10.8% Sh  1.02 DD  -12.3% in  31%
+  SPY signal -> SPY + T-bill         2010+   10.1% Sh  1.09 DD  -13.3% in  27% | 2020+   13.1% Sh  1.22 DD  -12.3% in  31%
+  SPY signal -> SSO                  2010+   16.9% Sh  0.94 DD  -25.2% in  27% | 2020+   20.0% Sh  0.98 DD  -24.3% in  31%
+  SPY signal -> SSO + T-bill         2010+   18.2% Sh  1.00 DD  -25.2% in  27% | 2020+   22.5% Sh  1.07 DD  -24.3% in  31%
+  SPY signal -> UPRO                 2010+   24.6% Sh  0.94 DD  -35.9% in  27% | 2020+   28.8% Sh  0.96 DD  -35.8% in  31%
+  SPY signal -> UPRO + T-bill        2010+   26.0% Sh  0.98 DD  -35.9% in  27% | 2020+   31.5% Sh  1.03 DD  -35.8% in  31%
+  pooled SPY/QQQ/IWM/DIA             2010+   11.2% Sh  0.94 DD  -13.0% in  45% | 2020+   12.9% Sh  0.92 DD  -12.9% in  49%
+  pooled + T-bill                    2010+   12.1% Sh  1.01 DD  -13.0% in  45% | 2020+   14.6% Sh  1.03 DD  -12.8% in  49%
+  pooled, QQQ/SPY legs 3x + T-bill   2010+   22.3% Sh  0.95 DD  -28.8% in  45% | 2020+   22.2% Sh  0.83 DD  -28.8% in  49%
+  QQQ buy & hold                     2010+   17.9% Sh  0.90 DD  -35.1% in 100% | 2020+   18.1% Sh  0.79 DD  -35.1% in 100%
+  SPY buy & hold                     2010+   13.6% Sh  0.83 DD  -33.7% in 100% | 2020+   13.7% Sh  0.74 DD  -33.7% in 100%
+
+B. buy at a 10% QQQ dip (close), hold to the QQQ high; idle cash 0 | T-bill. beta3 top-50 (2018+): 38.5% Sh 1.10 DD -50.5
+  dip -> QQQ                         2010+   13.8% Sh  0.87 DD  -29.6% in  38% | 2020+   15.0% Sh  0.76 DD  -29.6% in  49%
+  dip -> QQQ + T-bill                2010+   14.7% Sh  0.92 DD  -29.6% in  38% | 2020+   16.5% Sh  0.83 DD  -29.6% in  49%
+                                     2018+   17.5% Sh  0.91 DD  -29.6% in  47%
+  dip -> QLD                         2010+   24.3% Sh  0.83 DD  -55.8% in  38% | 2020+   23.4% Sh  0.71 DD  -55.8% in  49%
+  dip -> QLD + T-bill                2010+   25.2% Sh  0.85 DD  -55.8% in  38% | 2020+   25.1% Sh  0.74 DD  -55.8% in  49%
+                                     2018+   29.9% Sh  0.86 DD  -55.8% in  47%
+  dip -> TQQQ                        2010+   32.4% Sh  0.82 DD  -74.8% in  38% | 2020+   26.6% Sh  0.69 DD  -74.8% in  49%
+  dip -> TQQQ + T-bill               2010+   33.4% Sh  0.84 DD  -74.8% in  38% | 2020+   28.3% Sh  0.71 DD  -74.8% in  49%
+                                     2018+   38.2% Sh  0.85 DD  -74.8% in  47%
