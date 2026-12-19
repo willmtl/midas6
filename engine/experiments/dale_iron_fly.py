@@ -17,6 +17,7 @@ import pandas as pd
 from engine import data
 from engine.experiments.intraday import frame
 
+FILL = os.environ.get('FILL', 'next')  # trigger: stop fills at the trigger minute's quotes
 EM, MAXF, LAST = float(os.environ.get('EM', .83)), int(os.environ.get('MAXF', 6)), os.environ.get('LAST', '15:30')
 FEE = .0065
 FOMC = set(pd.to_datetime(re.search(r'FOMC = """(.*?)"""', (Path(__file__).parent / 'event_straddles.py')
@@ -100,9 +101,9 @@ for d in days:
                 g[r + 'b'] = g[r + 'a'] = g[r + 'm']
     C = g[g.t == '15:55'].S.iloc[0] * spy[d] / b5.open.iloc[-1]
     for cfg in CFG:
-        rows += [dict(d=d, fill=cfg, n=i, **o) for i, o in enumerate(day(g, C, 'next', *map(float, cfg.split('/'))))]
+        rows += [dict(d=d, fill=cfg, n=i, **o) for i, o in enumerate(day(g, C, FILL, *map(float, cfg.split('/'))))]
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
+df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_' + FILL if FILL != 'next' else '') + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"Dale SPXW 0DTE iron flies, EM {EM}, max {MAXF} flies, last entry {LAST}, {df.d.nunique()} days traded")
