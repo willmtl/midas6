@@ -24,9 +24,9 @@ def sessions(tk, every):
     return [(d1, p[d0]) for d0, d1 in list(zip(days[:-1], days[1:]))[::every] if p[d0] > d1]
 
 
-def frame(tk, d, exp):
+def frame(tk, d, exp, interval="5m"):
     """(t, strike) rows quoted on both rights: Cb Ca Pb Pa, T, r, spot-equivalent S from the parity forward."""
-    q = data.chain_5m(tk, d, exp)
+    q = data.chain_5m(tk, d, exp, interval)
     q = q[(q.bid > 0) & (q.ask >= q.bid)].copy()
     q['t'] = pd.to_datetime(q.timestamp).dt.strftime('%H:%M')
     q = q[q.t.between('09:35', '15:55')]

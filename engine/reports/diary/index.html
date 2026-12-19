@@ -1,0 +1,652 @@
+<html><head><meta charset=utf-8><title>Market diary</title><style>body{font:14px system-ui;margin:20px;max-width:1400px}table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #ccc;padding:3px 6px;vertical-align:top}summary{cursor:pointer;margin:3px 0}.n{color:#b00}.p{color:#070}pre{white-space:pre-wrap}</style></head><body><h1>Market diary</h1><p><a href="2020.html">2020</a> <a href="2021.html">2021</a> <a href="2022.html">2022</a> <a href="2023.html">2023</a> <a href="2024.html">2024</a> <a href="2025.html">2025</a> <a href="2026.html">2026</a></p><pre>Market diary: why the market moved each week / month / quarter, at three levels, and a strategy&#x27;s P&amp;L joined to it.
+Market: QQQ/SPY/IWM, bonds (IEF), dollar (UUP), oil (USO), gold (GLD), VIX level + change, credit spread (BAA10Y),
+  Fed funds, scheduled FOMC / CPI / payrolls, Big-21 earnings, N-PORT contribution of each big holding to QQQ, and
+  wrap headlines from the week&#x27;s biggest QQQ day.
+Sector: SPDR sector ETFs + SMH, week return minus SPY (leaders / laggards).
+Stock: Polygon grouped daily, common stocks, top 1000 by dollar volume, price &gt;= $5. Each week a cross-sectional OLS of
+  the week&#x27;s return on z-scored traits known at the prior week&#x27;s close (52w beta to SPY, 52w beta to IEF, 12-1
+  momentum, 26w vol, dollar volume, last week&#x27;s return): slope = what the trait earned that week (% per 1 sd), i.e.
+  which kind of stock the crowd bought or dumped. Breadth = % of the universe up, % above its 10-week average.
+Mood: optimism / pessimism flips in days, so every row shows level AND weekly change (VIX, credit, breadth, the
+  high-beta slope); the index page shows how fast the high-beta slope flips sign.
+Descriptive, not a signal: headlines are written after the move; there is no consensus data, so an event is on the
+  calendar, not a surprise. CPI dates hardcoded through 2025 (event_straddles.py).
+  deck-stack exec backend -- python -m engine.diary            build + wheel attribution
+  deck-stack exec backend -- python -m engine.diary &lt;equity.csv&gt; attribution of any saved equity curve
+Writes engine/reports/diary/: index.html (quarters, trait asymmetry, mood flips, wheel attribution), &lt;year&gt;.html,
+weeks.csv. engine.run reports append attribute() for every variant.</pre><h2>Quarters</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>QQQ</th>
+      <th>SPY</th>
+      <th>IWM</th>
+      <th>bonds</th>
+      <th>oil</th>
+      <th>VIX</th>
+      <th>Fed</th>
+      <th>yields</th>
+      <th>breadth</th>
+      <th>drivers</th>
+      <th>traits</th>
+      <th>big_week</th>
+    </tr>
+    <tr>
+      <th>week</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2020Q1</th>
+      <td>-13.5</td>
+      <td>-21.4</td>
+      <td>-31.8</td>
+      <td>8.5</td>
+      <td>-66.1</td>
+      <td>14 to 66</td>
+      <td>cutting</td>
+      <td>yields down</td>
+      <td>narrow (mega caps lead)</td>
+      <td>AAPL -1.2pt, GOOGL -0.9pt, INTC +0.8pt</td>
+      <td>bond-like (IEF beta) +9.1%, momentum +6.6%</td>
+      <td>Mar 20 QQQ -11.3%: Mon Mar 16 QQQ -12.0%</td>
+    </tr>
+    <tr>
+      <th>2020Q2</th>
+      <td>29.6</td>
+      <td>18.4</td>
+      <td>21.4</td>
+      <td>0.8</td>
+      <td>-23.5</td>
+      <td>66 to 35</td>
+      <td>cutting</td>
+      <td>flat</td>
+      <td>even</td>
+      <td>AAPL +4.1pt, MSFT +3.2pt, AMZN +2.6pt</td>
+      <td>last week's winners -8.2%, momentum -4.8%</td>
+      <td>Apr 10 QQQ +9.5%: Mon Apr 06 QQQ +7.1%</td>
+    </tr>
+    <tr>
+      <th>2020Q3</th>
+      <td>13.0</td>
+      <td>9.6</td>
+      <td>7.1</td>
+      <td>0.1</td>
+      <td>3.6</td>
+      <td>35 to 26</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>even</td>
+      <td>AAPL +2.7pt, TSLA +2.1pt, AMZN +1.5pt</td>
+      <td>momentum +10.6%, high vol -6.5%</td>
+      <td>Jul 03 QQQ +5.0%: Tue Jun 30 QQQ +2.0%</td>
+    </tr>
+    <tr>
+      <th>2020Q4</th>
+      <td>14.0</td>
+      <td>12.3</td>
+      <td>35.9</td>
+      <td>-1.9</td>
+      <td>16.1</td>
+      <td>26 to 22</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>broad</td>
+      <td>AAPL +2.2pt, TSLA +1.7pt, AMZN +0.9pt</td>
+      <td>bond-like (IEF beta) -4.5%, momentum +3.9%</td>
+      <td>Nov 06 QQQ +9.4%: Wed Nov 04 QQQ +4.5%</td>
+    </tr>
+    <tr>
+      <th>2021Q1</th>
+      <td>2.1</td>
+      <td>7.3</td>
+      <td>10.9</td>
+      <td>-5.2</td>
+      <td>26.2</td>
+      <td>22 to 19</td>
+      <td>hold</td>
+      <td>yields up</td>
+      <td>broad</td>
+      <td>GOOGL +1.9pt, MSFT +1.0pt, AAPL -0.8pt</td>
+      <td>last week's winners -11.5%, bond-like (IEF beta) -6.5%</td>
+      <td>Feb 05 QQQ +5.3%: Mon Feb 01 QQQ +2.5%</td>
+    </tr>
+    <tr>
+      <th>2021Q2</th>
+      <td>10.6</td>
+      <td>7.7</td>
+      <td>5.3</td>
+      <td>1.2</td>
+      <td>21.0</td>
+      <td>19 to 16</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>even</td>
+      <td>NVDA +1.1pt, AMZN +1.1pt, AAPL +0.8pt</td>
+      <td>high beta +4.3%, last week's winners -3.0%</td>
+      <td>Apr 09 QQQ +3.9%: Mon Apr 05 QQQ +2.0%</td>
+    </tr>
+    <tr>
+      <th>2021Q3</th>
+      <td>6.8</td>
+      <td>4.1</td>
+      <td>-4.0</td>
+      <td>0.7</td>
+      <td>3.1</td>
+      <td>16 to 18</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>MSFT +1.4pt, AAPL +0.8pt, GOOGL +0.7pt</td>
+      <td>high vol -12.9%, momentum +5.9%</td>
+      <td>Jul 23 QQQ +3.0%: Alphabet Profitability Still Hidden In The Cloud As It Surges Past FAANG Toward Q2 Earnings</td>
+    </tr>
+    <tr>
+      <th>2021Q4</th>
+      <td>6.6</td>
+      <td>7.0</td>
+      <td>-0.3</td>
+      <td>-0.6</td>
+      <td>4.9</td>
+      <td>18 to 17</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>AAPL +2.5pt, TSLA +1.9pt, NVDA +1.2pt</td>
+      <td>high vol -15.5%, momentum +3.0%</td>
+      <td>Dec 10 QQQ +3.9%: Forget AT&amp;T Stock, Buy These 2 High-Yield Communications Stocks Instead</td>
+    </tr>
+    <tr>
+      <th>2022Q1</th>
+      <td>-9.7</td>
+      <td>-4.7</td>
+      <td>-7.3</td>
+      <td>-7.8</td>
+      <td>48.5</td>
+      <td>17 to 21</td>
+      <td>hiking</td>
+      <td>yields up</td>
+      <td>broad</td>
+      <td>META -1.4pt, TSLA -0.5pt, MSFT -0.5pt</td>
+      <td>bond-like (IEF beta) -9.9%, momentum +5.2%</td>
+      <td>Mar 18 QQQ +8.4%: A Peek Into The Markets: US Stock Futures Gain; All Eyes On Fed Decision</td>
+    </tr>
+    <tr>
+      <th>2022Q2</th>
+      <td>-18.0</td>
+      <td>-13.8</td>
+      <td>-15.1</td>
+      <td>-4.6</td>
+      <td>0.7</td>
+      <td>21 to 27</td>
+      <td>hiking</td>
+      <td>yields up</td>
+      <td>even</td>
+      <td>AMZN -2.2pt, AAPL -1.6pt, TSLA -1.4pt</td>
+      <td>high vol -7.5%, high beta -4.3%</td>
+      <td>Jun 24 QQQ +7.3%: Dow ends nearly 200 points higher after Powell concludes Capitol Hill testimony with vow to battle inflation</td>
+    </tr>
+    <tr>
+      <th>2022Q3</th>
+      <td>-9.3</td>
+      <td>-8.4</td>
+      <td>-5.8</td>
+      <td>-5.1</td>
+      <td>-19.7</td>
+      <td>27 to 32</td>
+      <td>hiking</td>
+      <td>yields up</td>
+      <td>even</td>
+      <td>MSFT -1.6pt, GOOGL -1.1pt, TSLA +0.9pt</td>
+      <td>momentum +6.6%, last week's winners -6.1%</td>
+      <td>Sep 16 QQQ -5.8%: Microsoft Slides Following Bearish CPI Data: Here's The Bull, Bear Thesis</td>
+    </tr>
+    <tr>
+      <th>2022Q4</th>
+      <td>-0.4</td>
+      <td>7.1</td>
+      <td>5.7</td>
+      <td>-0.2</td>
+      <td>7.4</td>
+      <td>32 to 22</td>
+      <td>hiking</td>
+      <td>flat</td>
+      <td>broad</td>
+      <td>TSLA -2.2pt, AMZN -1.8pt, MSFT +1.2pt</td>
+      <td>high vol -5.7%, last week's winners -1.6%</td>
+      <td>Nov 11 QQQ +8.8%: Nasdaq, S&amp;P 500 Futures Jump As October Inflation Cools Off — Tesla, Rivian, Apple, AstraZeneca In Focus</td>
+    </tr>
+    <tr>
+      <th>2023Q1</th>
+      <td>20.5</td>
+      <td>7.0</td>
+      <td>2.3</td>
+      <td>3.5</td>
+      <td>-5.2</td>
+      <td>22 to 19</td>
+      <td>hiking</td>
+      <td>yields down</td>
+      <td>narrow (mega caps lead)</td>
+      <td>AAPL +2.6pt, MSFT +1.6pt, NVDA +1.3pt</td>
+      <td>last week's winners -8.2%, high beta +7.0%</td>
+      <td>Mar 17 QQQ +5.8%: Microsoft, Apple and Meta outperform as investors seek safety from SVB chaos in megacap tech stocks</td>
+    </tr>
+    <tr>
+      <th>2023Q2</th>
+      <td>15.1</td>
+      <td>8.3</td>
+      <td>5.0</td>
+      <td>-2.5</td>
+      <td>-4.3</td>
+      <td>19 to 14</td>
+      <td>hiking</td>
+      <td>yields up</td>
+      <td>narrow (mega caps lead)</td>
+      <td>NVDA +2.7pt, MSFT +2.2pt, AAPL +1.4pt</td>
+      <td>high beta +4.1%, bond-like (IEF beta) -1.7%</td>
+      <td>Jun 16 QQQ +3.8%: S&amp;P 500 exits longest bear market since 1948. What stock-market history says about what happens next.</td>
+    </tr>
+    <tr>
+      <th>2023Q3</th>
+      <td>-3.0</td>
+      <td>-3.6</td>
+      <td>-5.6</td>
+      <td>-5.2</td>
+      <td>27.2</td>
+      <td>14 to 18</td>
+      <td>hiking</td>
+      <td>yields up</td>
+      <td>even</td>
+      <td>AAPL -1.5pt, GOOGL +1.1pt, NVDA +1.1pt</td>
+      <td>bond-like (IEF beta) -4.3%, high vol -3.3%</td>
+      <td>Sep 01 QQQ +3.7%: The stock market is set up for a relief rally. Don't chase the bounce, says technician.</td>
+    </tr>
+    <tr>
+      <th>2023Q4</th>
+      <td>14.3</td>
+      <td>11.2</td>
+      <td>13.6</td>
+      <td>5.2</td>
+      <td>-17.6</td>
+      <td>18 to 12</td>
+      <td>hold</td>
+      <td>yields down</td>
+      <td>even</td>
+      <td>MSFT +1.8pt, AAPL +1.1pt, AVGO +0.6pt</td>
+      <td>high beta +3.2%, last week's winners +2.7%</td>
+      <td>Nov 03 QQQ +6.5%: Apple Earnings And Jobs Report Ahead, Market Mechanics Taking Over</td>
+    </tr>
+    <tr>
+      <th>2024Q1</th>
+      <td>8.4</td>
+      <td>10.0</td>
+      <td>4.8</td>
+      <td>-1.8</td>
+      <td>18.1</td>
+      <td>12 to 13</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>NVDA +2.9pt, AAPL -1.3pt, AVGO +1.1pt</td>
+      <td>high vol -8.2%, momentum +7.5%</td>
+      <td>Jan 12 QQQ +3.2%: Amazon’s stock could be helped by this secret weapon in 2024, BofA says</td>
+    </tr>
+    <tr>
+      <th>2024Q2</th>
+      <td>7.9</td>
+      <td>4.0</td>
+      <td>-3.5</td>
+      <td>-1.1</td>
+      <td>1.1</td>
+      <td>13 to 12</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>NVDA +2.0pt, AVGO +1.3pt, AAPL +1.2pt</td>
+      <td>high vol -8.0%, momentum +2.3%</td>
+      <td>Apr 19 QQQ -5.4%: Small Group Of Hedge Funds Wields Dominance In US Treasury Market: 'A Concentration Of Vulnerability Has Built Up,' IMF Warns</td>
+    </tr>
+    <tr>
+      <th>2024Q3</th>
+      <td>1.6</td>
+      <td>5.0</td>
+      <td>8.6</td>
+      <td>5.1</td>
+      <td>-11.7</td>
+      <td>12 to 17</td>
+      <td>cutting</td>
+      <td>yields down</td>
+      <td>broad</td>
+      <td>AAPL +1.1pt, TSLA +0.9pt, GOOGL -0.6pt</td>
+      <td>high vol -16.2%, bond-like (IEF beta) +4.1%</td>
+      <td>Sep 13 QQQ +5.9%: Hotter Core CPI Upsets Stock Market Bulls' Hopium, Buying Ahead Of Nvidia's Jensen Huang Speech</td>
+    </tr>
+    <tr>
+      <th>2024Q4</th>
+      <td>7.4</td>
+      <td>4.1</td>
+      <td>0.9</td>
+      <td>-6.4</td>
+      <td>5.1</td>
+      <td>17 to 16</td>
+      <td>cutting</td>
+      <td>yields up</td>
+      <td>narrow (mega caps lead)</td>
+      <td>TSLA +2.6pt, AVGO +2.2pt, NVDA +0.8pt</td>
+      <td>momentum +3.7%, bond-like (IEF beta) -3.6%</td>
+      <td>Nov 08 QQQ +5.5%: Dow, Nasdaq Futures Race Higher As Trump Wins White House: DJT, Tesla Shares Surge — Veteran Investor Predicts US Economy Could 'Take Off'</td>
+    </tr>
+    <tr>
+      <th>2025Q1</th>
+      <td>-10.3</td>
+      <td>-6.6</td>
+      <td>-9.9</td>
+      <td>3.3</td>
+      <td>1.2</td>
+      <td>16 to 22</td>
+      <td>cutting</td>
+      <td>yields down</td>
+      <td>broad</td>
+      <td>NVDA -1.5pt, AVGO -1.1pt, GOOGL -1.1pt</td>
+      <td>high vol -18.3%, high beta -4.4%</td>
+      <td>Feb 28 QQQ -3.4%: Trump's Plan For Canada, Mexico, China Tariffs To Start March 4 Could Shake Stock Market</td>
+    </tr>
+    <tr>
+      <th>2025Q2</th>
+      <td>16.9</td>
+      <td>10.7</td>
+      <td>7.5</td>
+      <td>0.3</td>
+      <td>-2.0</td>
+      <td>22 to 16</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>NVDA +2.8pt, AVGO +1.8pt, MSFT +1.6pt</td>
+      <td>high beta +22.3%, high vol -7.9%</td>
+      <td>Apr 04 QQQ -9.9%: Nasdaq 100 Enters Bear Market, Dow In Correction Territory, Traders Await Fed Chair Powell's Remarks</td>
+    </tr>
+    <tr>
+      <th>2025Q3</th>
+      <td>8.7</td>
+      <td>7.6</td>
+      <td>12.0</td>
+      <td>0.9</td>
+      <td>5.1</td>
+      <td>16 to 15</td>
+      <td>cutting</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>AAPL +1.9pt, NVDA +1.2pt, GOOGL +1.1pt</td>
+      <td>momentum +6.3%, high beta +6.2%</td>
+      <td>Aug 08 QQQ +3.7%: Fed Stays Put On Rates, But Jobs Report Signals It May Regret It: This Week In Markets</td>
+    </tr>
+    <tr>
+      <th>2025Q4</th>
+      <td>4.7</td>
+      <td>4.3</td>
+      <td>4.2</td>
+      <td>0.2</td>
+      <td>-11.1</td>
+      <td>15 to 14</td>
+      <td>cutting</td>
+      <td>flat</td>
+      <td>even</td>
+      <td>GOOGL +1.9pt, AMZN +0.5pt, NVDA +0.5pt</td>
+      <td>high vol -10.8%, high beta +3.0%</td>
+      <td>Nov 28 QQQ +4.9%: Stock Market Today: Nasdaq, S&amp;P 500 Futures Gain Amid December Rate Cut Possibility — Pony AI, Alphabet, Zoom In Focus (UPDATED)</td>
+    </tr>
+    <tr>
+      <th>2026Q1</th>
+      <td>-9.8</td>
+      <td>-8.1</td>
+      <td>-3.3</td>
+      <td>-1.9</td>
+      <td>81.4</td>
+      <td>14 to 31</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>broad</td>
+      <td>MSFT -2.0pt, GOOGL -1.0pt, NVDA -0.6pt</td>
+      <td>high vol -9.7%, momentum +8.2%</td>
+      <td>Mar 27 QQQ -3.3%: Stock Market Today: S&amp;P 500, Dow Futures Trip As Trump Tells Iran To 'Get Serious'— Pony AI, Worthington Steel, Olaplex In Focus (UPDATED)</td>
+    </tr>
+    <tr>
+      <th>2026Q2</th>
+      <td>25.6</td>
+      <td>15.0</td>
+      <td>23.3</td>
+      <td>0.5</td>
+      <td>-15.1</td>
+      <td>31 to 18</td>
+      <td>hold</td>
+      <td>flat</td>
+      <td>narrow (mega caps lead)</td>
+      <td>AMD +2.3pt, INTC +1.8pt, NVDA +1.7pt</td>
+      <td>high vol -17.6%, high beta +11.2%</td>
+      <td>Apr 17 QQQ +6.2%: Stock Market Today: Dow Jones, S&amp;P 500 Futures Rise As JD Vance Touts 'Good Deal' If Iran Meets US 'Red Lines'—Sana, Chevron In Focus</td>
+    </tr>
+    <tr>
+      <th>2026Q3</th>
+      <td>5.4</td>
+      <td>5.8</td>
+      <td>-6.0</td>
+      <td>-5.3</td>
+      <td>40.6</td>
+      <td>18 to 15</td>
+      <td>hiking</td>
+      <td>yields up</td>
+      <td>narrow (mega caps lead)</td>
+      <td>MSFT +1.9pt, AAPL +1.5pt, NVDA +1.3pt</td>
+      <td>momentum -7.7%, last week's winners -5.1%</td>
+      <td>Aug 07 QQQ +5.1%: Tue Aug 04 QQQ +3.4%</td>
+    </tr>
+    <tr>
+      <th>2026Q4</th>
+      <td>-10.4</td>
+      <td>-6.8</td>
+      <td>-6.0</td>
+      <td>1.3</td>
+      <td>-8.3</td>
+      <td>15 to 25</td>
+      <td>hiking</td>
+      <td>flat</td>
+      <td>broad</td>
+      <td>NVDA -3.0pt, GOOGL -2.0pt, INTC -1.1pt</td>
+      <td>high vol -5.2%, high beta -4.8%</td>
+      <td>Nov 20 QQQ -10.5%: Fri Nov 20 QQQ -5.7%</td>
+    </tr>
+  </tbody>
+</table><h2>Which stocks amplify falls vs rallies</h2><p>Mean weekly trait slope (% per 1 sd of the trait).</p><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>spy</th>
+      <th>SPY down &gt;2%</th>
+      <th>SPY within 2%</th>
+      <th>SPY up &gt;2%</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>high beta</th>
+      <td>-1.00 (t -5.6, n 60)</td>
+      <td>+0.04 (t +0.6, n 241)</td>
+      <td>+1.61 (t +8.5, n 62)</td>
+    </tr>
+    <tr>
+      <th>bond-like (IEF beta)</th>
+      <td>+0.34 (t +2.3, n 60)</td>
+      <td>-0.07 (t -1.3, n 241)</td>
+      <td>-0.28 (t -2.3, n 62)</td>
+    </tr>
+    <tr>
+      <th>momentum</th>
+      <td>+0.07 (t +0.4, n 60)</td>
+      <td>+0.24 (t +2.7, n 241)</td>
+      <td>+0.12 (t +0.4, n 62)</td>
+    </tr>
+    <tr>
+      <th>high vol</th>
+      <td>-1.07 (t -4.1, n 60)</td>
+      <td>-0.52 (t -4.2, n 241)</td>
+      <td>+0.47 (t +2.1, n 62)</td>
+    </tr>
+    <tr>
+      <th>large</th>
+      <td>+0.05 (t +0.9, n 60)</td>
+      <td>+0.01 (t +0.4, n 241)</td>
+      <td>+0.08 (t +1.6, n 62)</td>
+    </tr>
+    <tr>
+      <th>last week's winners</th>
+      <td>+0.20 (t +1.0, n 60)</td>
+      <td>-0.04 (t -0.7, n 241)</td>
+      <td>-0.79 (t -3.7, n 62)</td>
+    </tr>
+  </tbody>
+</table><h2>How fast stock-level mood flips (high-beta slope)</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>median run (weeks)</th>
+      <th>flips</th>
+      <th>autocorr</th>
+    </tr>
+    <tr>
+      <th>week</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2020</th>
+      <td>2.0</td>
+      <td>27</td>
+      <td>-0.43</td>
+    </tr>
+    <tr>
+      <th>2021</th>
+      <td>2.0</td>
+      <td>31</td>
+      <td>-0.04</td>
+    </tr>
+    <tr>
+      <th>2022</th>
+      <td>2.0</td>
+      <td>29</td>
+      <td>-0.18</td>
+    </tr>
+    <tr>
+      <th>2023</th>
+      <td>3.0</td>
+      <td>28</td>
+      <td>-0.14</td>
+    </tr>
+    <tr>
+      <th>2024</th>
+      <td>2.0</td>
+      <td>28</td>
+      <td>-0.15</td>
+    </tr>
+    <tr>
+      <th>2025</th>
+      <td>3.0</td>
+      <td>22</td>
+      <td>0.15</td>
+    </tr>
+    <tr>
+      <th>2026</th>
+      <td>2.0</td>
+      <td>27</td>
+      <td>0.06</td>
+    </tr>
+  </tbody>
+</table><h2>Live QQQ wheel: P&L joined to the diary</h2><pre>### by fed
+```
+         weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+fed                                                       
+cutting     72       0.60      0.32  69.44           22.27
+hiking     103       0.38     -0.01  83.50           20.12
+hold       179       0.62      0.63  72.63           57.62
+```
+
+### by yields
+```
+             weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+yields                                                        
+flat           170       0.56      0.41  74.12           50.16
+yields down     71       0.88      0.94  74.65           32.17
+yields up      113       0.31     -0.02  76.99           17.67
+```
+
+### by breadth
+```
+                         weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+breadth                                                                   
+broad                       92       0.36      0.08  83.70           17.29
+even                       132       0.58      0.31  75.76           39.95
+narrow (mega caps lead)    130       0.64      0.66  68.46           42.76
+```
+
+### by vix_regime
+```
+            weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+vix_regime                                                   
+15-20         134       0.58      0.72  79.10           40.37
+20-30         124       0.47      0.01  70.97           29.78
+30+            28       0.39     -1.71  53.57            4.96
+&lt;15            68       0.69      1.24  83.82           24.89
+```
+
+### by trend
+```
+                  weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+trend                                                              
+QQQ above 40w MA    276       0.54      0.66  75.72           77.32
+QQQ below 40w MA     78       0.57     -0.60  73.08           22.68
+```
+
+### by season
+```
+                      weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+season                                                                 
+Big-21 earnings week     48       0.67      0.51  81.25           16.75
+no big earnings         306       0.53      0.36  74.18           83.25
+```
+
+### by geopolitics
+```
+                weeks  mean %/wk  QQQ %/wk  hit %  share of P&amp;L %
+geopolitics                                                      
+normal            289       0.46      0.37  75.09           68.19
+war-news high      40       1.05      0.51  75.00           21.92
+war-news spike     25       0.76      0.31  76.00            9.89
+```
+
+### 5 best weeks
+- 2020-04-10 +9.0%: QQQ +9.5% (SPY +12.1, IWM +18.3) | drivers AAPL +1.20pt, MSFT +0.89pt, GOOGL +0.80pt | CPI Fri | VIX 42 (-5.1), credit -31bp, bonds -0.8%, dollar -1.2%, oil -15.6% | war news (GPR) z -0.2 | sectors XLRE +9.2, XLB +8.6 / XLP -7.1, XLV -2.8 | stocks: last week&#x27;s winners -6.4%, high beta +3.6%, 97% up
+- 2022-11-11 +8.4%: QQQ +8.8% (SPY +5.9, IWM +4.6) | drivers MSFT +1.16pt, AAPL +1.10pt, GOOGL +0.72pt | CPI Thu | earnings PLTR | VIX 23 (-2.0), credit +14bp, bonds +2.7%, dollar -4.0%, oil -3.2% | war news (GPR) z -0.2 | sectors SMH +9.5, XLK +4.2 / XLU -4.4, XLV -4.1 | stocks: momentum -4.4%, high beta +1.8%, 84% up
+- 2020-03-27 +8.1%: QQQ +8.6% (SPY +10.8, IWM +11.0) | drivers MSFT +1.06pt, AAPL +0.93pt, INTC +0.41pt | no macro release | VIX 66 (-0.5), credit -25bp, bonds +1.5%, dollar -4.6%, oil -9.5% | war news (GPR) z -0.0 | sectors XLU +5.7, XLRE +4.2 / XLP -4.6, XLC -4.4 | stocks: high beta +6.3%, last week&#x27;s winners -3.8%, 91% up
+- 2025-04-11 +7.1%: QQQ +7.5% (SPY +5.7, IWM +1.7) | drivers NVDA +1.32pt, AVGO +0.89pt, MSFT +0.69pt | CPI Thu | VIX 38 (-7.8), credit -4bp, bonds -3.2%, dollar -2.9%, oil -2.1% | war news (GPR) z +0.6 | sectors SMH +5.7, XLK +3.1 / XLRE -5.8, XLE -5.5 | stocks: high beta +5.7%, last week&#x27;s winners +4.0%, 73% up
+- 2020-04-17 +6.8%: QQQ +7.2% (SPY +3.0, IWM -1.3) | drivers AMZN +1.53pt, MSFT +0.95pt, AAPL +0.62pt | no macro release | earnings ISRG | VIX 38 (-3.5), credit -34bp, bonds +0.7%, dollar +0.2%, oil -15.5% | war news (GPR) z -1.0 | sectors SMH +3.6, XLV +3.2 / XLF -7.3, XLRE -5.8 | stocks: high beta -1.9%, last week&#x27;s winners -1.8%, 52% up
+
+### 5 worst weeks
+- 2025-04-04 -6.8%: QQQ -9.9% (SPY -9.1, IWM -9.6) | drivers AAPL -1.26pt, NVDA -1.07pt, AMZN -0.65pt | payrolls Fri | VIX 45 (+23.7), credit +21bp, bonds +1.5%, dollar -0.9%, oil -9.2% | war news (GPR) z -0.2 | sectors XLP +6.6, XLU +4.6 / XLE -5.7, SMH -5.7 | stocks: last week&#x27;s winners +3.4%, high beta -2.5%, 5% up
+- 2020-03-20 -4.9%: QQQ -11.3% (SPY -15.0, IWM -15.1) | drivers AAPL -2.14pt, MSFT -1.54pt, GOOGL -0.97pt | no macro release | VIX 66 (+8.2), credit +93bp, bonds +1.5%, dollar +2.1%, oil -29.0% | war news (GPR) z -1.1 | sectors XLP +4.1, XLB +2.5 / XLRE -8.0, XLE -4.6 | stocks: high vol +5.0%, last week&#x27;s winners +3.9%, 6% up
+- 2022-06-17 -4.6%: QQQ -4.9% (SPY -6.1, IWM -7.5) | drivers AAPL -0.49pt, GOOGL -0.26pt, TSLA -0.25pt | FOMC Wed | earnings ADBE | VIX 31 (+3.4), credit +9bp, bonds -0.5%, dollar +0.4%, oil -7.5% | war news (GPR) z +0.1 | sectors XLP +1.8, XLV +1.7 / XLE -11.0, XLU -2.9 | stocks: momentum -2.0%, bond-like (IEF beta) +1.2%, 5% up
+- 2026-06-26 -4.5%: QQQ -4.6% (SPY -2.4, IWM +1.4) | drivers NVDA -0.72pt, GOOGL -0.56pt, AVGO -0.36pt | no macro release | VIX 18 (+1.6), credit +5bp, bonds +0.7%, dollar +0.6%, oil -8.2% | war news (GPR) z -0.1 | sectors XLV +9.7, XLU +5.6 / SMH -4.9, XLK -3.0 | stocks: high vol -6.2%, high beta -3.3%, 58% up
+- 2026-06-05 -4.4%: QQQ -4.5% (SPY -2.5, IWM -3.0) | drivers AVGO -0.46pt, AMZN -0.42pt, MSFT -0.40pt | payrolls Fri | earnings AVGO | VIX 22 (+6.2), credit -6bp, bonds -1.1%, dollar +1.3%, oil +3.0% | war news (GPR) z +0.2 | sectors XLE +5.0, XLV +4.9 / XLK -3.1, XLY -2.5 | stocks: last week&#x27;s winners -5.3%, high vol -3.2%, 43% up</pre></body></html>

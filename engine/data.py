@@ -212,18 +212,18 @@ def open_interest(tk, year, max_dte=60):
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "open_interest": float})
 
 
-def chain_5m(tk, day, expiration):
-    """Whole-chain NBBO at 5-minute marks for one expiration on one session (ThetaData bulk quote)."""
+def chain_5m(tk, day, expiration, interval="5m"):
+    """Whole-chain NBBO at 5-minute (or interval) marks for one expiration on one session (ThetaData bulk quote)."""
     def build():
         d = pd.Timestamp(day).date()
         df = _theta_call(lambda c: _chain_frame(c.option_history_quote(
             symbol=_segments(tk, d, d)[0][0].replace(".", ""), expiration=pd.Timestamp(expiration).date(), strike="*", right="both",
-            date=d, interval="5m")), f"chain_5m {tk} {day} {expiration}")
+            date=d, interval=interval)), f"chain_{interval} {tk} {day} {expiration}")
         if df is None:
             return pd.DataFrame(columns=["timestamp", "expiration", "strike", "right", "bid", "ask"])
         df["timestamp"] = pd.to_datetime(df["timestamp"])
         return df[["timestamp", "expiration", "strike", "right", "bid", "ask", "bid_size", "ask_size"]]
-    return _cached(f"chain5m/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build)
+    return _cached(f"chain{interval}/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build)
 
 
 def main():
