@@ -168,3 +168,18 @@ split by QQQ's drawdown that day. Stock return from the next open (mean / median
 - ORCL's own -40% hit on 2025-12-12 kept falling: +3% at 21d, -15% at 42d, -42% at 252d.
 - State on 2026-12-18: 120.46, -51% off high, +24% in 5 days, RSI(2) 99, +1.8% vs 50d, -18.6% vs 200d, 63d vol 73%.
   The dip entry (RSI(2) < 5) is not on: it has already bounced. 73% vol makes calls expensive.
+
+Exit on a target instead of a fixed day: highest intraday high after entry (median) and % of events whose high hit the
+target within 126 days before any low of -20% (a -20% stop):
+
+| Event | n | best high 42d | best high 126d | +10% | +20% | +30% | +40% |
+|---|---|---|---|---|---|---|---|
+| -50%, stock-specific | 27 | +25% | +42% | 72% | 64% | 60% | 56% |
+| -50%, market crash | 105 | +25% | +35% | 84% | 70% | 51% | 36% |
+| -40%, stock-specific | 74 | +16% | +32% | 66% | 49% | 38% | 24% |
+| -40%, market crash | 169 | +21% | +32% | 79% | 62% | 47% | 32% |
+
+- The best high is hindsight (nobody sells the exact top); the target rows are tradable.
+- After a -50% crash of its own, more than half reached +40% before a -20% stop. The rest are mostly stopped out, so
+  the payoff is all or nothing.
+- ORCL's 2025-12-12 -40% event: high +11% within 42d, then the -20% stop came before +20%.

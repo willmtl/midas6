@@ -24,15 +24,21 @@ for t in ST:
         for i in np.flatnonzero(hit.values):  # first hit after 6 months without one
             if d.index[i].year >= 1999 and i + 1 < len(d):
                 f = {k: (c.iloc[i + k] / o.iloc[i + 1] - 1) * 100 if i + k < len(d) else np.nan for k in (21, 42, 126, 252)}
-                rows.append((t, lvl, d.index[i].date(), qdd.get(d.index[i], np.nan) > -.15, *f.values()))
-r = pd.DataFrame(rows, columns=["t", "drop", "date", "own crash", "21d", "42d", "126d", "252d"])
+                hi, lo = d.High.values[i + 1:i + 127] / o.iloc[i + 1] - 1, d.Low.values[i + 1:i + 127] / o.iloc[i + 1] - 1
+                mx = {k: hi[:k].max() * 100 if i + k < len(d) else np.nan for k in (42, 126)}
+                stop = np.flatnonzero(lo <= -.2)  # target must be hit before a -20% low
+                tg = {g: np.nan if i + 126 >= len(d) else float((hi[:stop[0] if len(stop) else 126] >= g).any()) * 100 for g in (.1, .2, .3, .4)}
+                rows.append((t, lvl, d.index[i].date(), qdd.get(d.index[i], np.nan) > -.15, *f.values(), *mx.values(), *tg.values()))
+r = pd.DataFrame(rows, columns=["t", "drop", "date", "own crash", "21d", "42d", "126d", "252d", "max 42d", "max 126d", "+10%", "+20%", "+30%", "+40%"])
 for (lvl, own), g in r.groupby(["drop", "own crash"]):
     x = g[["21d", "42d", "126d", "252d"]]
     print(f"\ndrop {lvl:.0%}, {'stock-specific (QQQ > -15%)' if own else 'market crash (QQQ <= -15%)'}: n {len(g)}, stocks {g.t.nunique()}")
     print(pd.DataFrame({"mean": x.mean(), "median": x.median(), "up%": (x > 0).mean() * 100, ">=+20%": (x >= 20).mean() * 100,
                         "<=-20%": (x <= -20).mean() * 100}).round(1).T.to_string())
+    print(f"  best high reached, median: 42d {g['max 42d'].median():.0f}%, 126d {g['max 126d'].median():.0f}%; "
+          f"% hitting target within 126d before a -20% low: " + ", ".join(f"{k} {g[k].mean():.0f}" for k in ("+10%", "+20%", "+30%", "+40%")))
 print("\nstock-specific -40% events, each (21d, 126d, 252d %)")
-print(r[(r["drop"] == -.4) & r["own crash"]].sort_values("date").round(0).to_string(index=False))
+print(r[(r["drop"] == -.4) & r["own crash"] & (r.t == "ORCL")].round(0).to_string(index=False))
 
 d = px["ORCL"].dropna()
 c, dc = d.Close, d.Close.diff()
