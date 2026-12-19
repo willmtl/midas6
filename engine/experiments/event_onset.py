@@ -249,3 +249,70 @@ for m in (1.0, .85):
         x = csp.where(path[25] == "puts", sh)["2026-08":]
         print(f"2026-08..now: rule {((1 + x).prod() - 1) * 100:.1f}%, shares {((1 + sh['2026-08':]).prod() - 1) * 100:.1f}%, "
               f"puts always {((1 + csp['2026-08':]).prod() - 1) * 100:.1f}%")
+
+# H) same as G on real QQQ puts (EOD chains 2020+): each Friday sell the put closest to 0.20 delta (IV from its own mid)
+# on the expiry 5-9 days out, at the bid; held to expiry, settled at the expiry close. Spot from raw closes.
+raw = data.bars("QQQ", start="2019-12-01")["close"]
+raw.index = pd.to_datetime(raw.index).tz_localize(None).normalize()
+raw = raw[~raw.index.duplicated(keep="last")]
+ch = pd.concat([pd.read_parquet(f) for f in data.Path("engine/.cache/chain_eod/QQQ").glob("20*.parquet")]).drop_duplicates(
+    ["date", "expiration", "strike", "right"], keep="last")  # cached files only; a live fetch needs ThetaData
+ch = ch[(ch.right == "P") & (ch.bid > 0)]
+ch["date"], ch["expiration"] = ch.date.astype("datetime64[ns]"), ch.expiration.astype("datetime64[ns]")
+fri = raw.groupby(raw.index.to_period("W")).tail(1).index
+fri = fri[fri <= raw.index[-1] - pd.Timedelta(days=9)]
+def bs_put(S, K, t, r, v):
+    d1 = (np.log(S / K) + (r + v * v / 2) * t) / (v * t ** .5)
+    return K * np.exp(-r * t) * Nc(-(d1 - v * t ** .5)) - S * Nc(-d1), -Nc(-d1)
+rows = []
+for d in fri:
+    c = ch[ch.date == d]
+    dte = (c.expiration - d).dt.days
+    c = c[(dte >= 5) & (dte <= 9)]
+    if c.empty or c.expiration.min() not in raw.index:
+        continue
+    c = c[c.expiration == c.expiration.min()]
+    S, t = raw[d], (c.expiration.iloc[0] - d).days / 365
+    r = irx.reindex([d], method="ffill").fillna(.03).iloc[0] if hasattr(irx, "reindex") else .03
+    mid = ((c.bid + c.ask) / 2).values; K = c.strike.values
+    lo, hi = np.full(len(K), .01), np.full(len(K), 3.)
+    for _ in range(50):  # bisection for IV
+        v = (lo + hi) / 2; above = bs_put(S, K, t, r, v)[0] > mid
+        hi, lo = np.where(above, v, hi), np.where(above, lo, v)
+    j = np.argmin(np.abs(np.abs(bs_put(S, K, t, r, (lo + hi) / 2)[1]) - .20))
+    ST = raw[c.expiration.iloc[0]]
+    rows.append({"date": d, "K": K[j], "iv": (lo[j] + hi[j]) / 2,
+                 "puts": (c.bid.values[j] - max(K[j] - ST, 0)) / K[j] + r * t,
+                 "shares": qqq.asof(c.expiration.iloc[0]) / qqq.asof(d) - 1})
+w = pd.DataFrame(rows).set_index("date")
+sh, csp = w.shares, w.puts
+vxw = vq.reindex(w.index, method="ffill") / 100
+print(f"\n## H) real QQQ puts, {len(w)} weeks {w.index[0]:%Y-%m-%d}..{w.index[-1]:%Y-%m-%d}; chain IV / VXN median {(w.iv / vxw).median():.2f}")
+k_ = cnt.reindex(w.index, method="ffill").fillna(0)
+vx = vix.reindex(w.index, method="ffill"); vmax = vix.rolling(20).max().reindex(w.index, method="ffill")
+res = {}
+for V in (25, 30):
+    mode, st_ = "shares", []
+    for i, t in enumerate(w.index):
+        if mode == "shares" and k_[t] >= 2 and (i == 0 or k_.iloc[i - 1] < 2):
+            mode = "puts"
+        elif mode == "puts" and ((vmax[t] >= V and vx[t] <= .8 * vmax[t]) or k_[t] == 0):
+            mode = "shares"
+        st_.append(mode)
+    st_ = pd.Series(st_, w.index); x = csp.where(st_ == "puts", sh)
+    pl = [wst(csp.where(pd.Series(np.roll(st_.values, j), w.index) == "puts", sh))["Sharpe"] for j in range(8, len(st_) - 8, 4)]
+    for era, (a, b) in {"2020+": ("2020", "2030"), "2020-22": ("2020", "2022"), "2023+": ("2023", "2030")}.items():
+        res[(f"rule VIX {V}", era)] = wst(x[a:b])
+    res[(f"rule VIX {V}", "weeks in puts %")] = {"CAGR %": (st_ == "puts").mean() * 100}
+    res[(f"rule VIX {V}", "placebo shifted p")] = {"Sharpe": np.mean(np.array(pl) >= wst(x)["Sharpe"])}
+    if V == 25:
+        p25 = st_
+for lab, x in (("shares", sh), ("puts always", csp), ("50/50", (sh + csp) / 2)):
+    for era, (a, b) in {"2020+": ("2020", "2030"), "2020-22": ("2020", "2022"), "2023+": ("2023", "2030")}.items():
+        res[(lab, era)] = wst(x[a:b])
+print(pd.DataFrame(res).T.round(2).to_string())
+x = csp.where(p25 == "puts", sh)["2026-08":]
+print(f"2026-08..: rule V25 {((1 + x).prod() - 1) * 100:.1f}%, shares {((1 + sh['2026-08':]).prod() - 1) * 100:.1f}%, "
+      f"puts always {((1 + csp['2026-08':]).prod() - 1) * 100:.1f}%")
+print(pd.DataFrame({"mode": p25, "fam": k_, "VIX": vx.round(1), "K": w.K, "QQQ %": (sh * 100).round(1),
+                    "put %": (csp * 100).round(2)})["2026-08":].to_string())
