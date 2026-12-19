@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand
 from youtube.api import MUSIC, get
 from youtube.models import Trending, Video
 
-REGIONS = ["BR", "CA", "DE", "FR", "GB", "IN", "JP", "KR", "MX", "RU", "US"]  # same as the Kaggle dataset
+REGIONS = ["US"]  # add country codes here (also limits import_kaggle)
 
 
 class Command(BaseCommand):

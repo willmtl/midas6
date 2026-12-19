@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from django.core.management.base import BaseCommand
 
 from youtube.api import MUSIC
+from youtube.management.commands.trending import REGIONS
 from youtube.models import Trending, Video
 
 csv.field_size_limit(10**8)
@@ -20,14 +21,14 @@ def trending_date(s):
 
 
 class Command(BaseCommand):
-    help = "Import every <REGION>...csv in a Kaggle trending zip (music excluded)"
+    help = "Import each REGIONS <REGION>...csv in a Kaggle trending zip (music excluded)"
 
     def add_arguments(self, parser):
         parser.add_argument("zip")
 
     def handle(self, zip, **_):
         zf = zipfile.ZipFile(zip)
-        for name in sorted(n for n in zf.namelist() if n.endswith(".csv")):
+        for name in sorted(n for n in zf.namelist() if n.endswith(".csv") and n[:2] in REGIONS):
             region, videos, rows = name[:2], {}, set()
             with zf.open(name) as fh:
                 for r in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace")):
