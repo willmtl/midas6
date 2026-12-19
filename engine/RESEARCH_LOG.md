@@ -10402,6 +10402,28 @@ next open after close > top, stop 0.5% under bottom, trailed to each newer box. 
   "his" 40d +5.5%/+14.5% vs +1.7%/+7.8% on 24/20 trades, small n.
 - Stock basket (96 Nasdaq names) not run: current constituents = survivorship. Verdict: no edge, trend-follow DD cut only.
 
+### SPXW break-even IC on 1-minute marks (2026-12-19)
+
+`TK=SPXW IV=1m zerodte_breakeven_ic`, 1,355 days, 0.12 delta, 30 wide, 7 entries/day, 8,458 condors, credit 2.36.
+- Stop filled at the next 1-min mark (ask): -0.091 pts/trade (t -2.9), CAGR -11.3% Sharpe -0.53 DD -56.4%;
+  IS 0.07, OOS -1.00; 2026 -40.5%.
+- Stop filled exactly at the trigger: +0.290 (t +13.6), CAGR 79.2% Sharpe 4.26 DD -7.1%; IS 3.64, OOS 4.88.
+- 5-min marks gave Sharpe -0.05 (next mark) / 7.19 (exact). Finer marks shrink the exact-fill edge and the
+  next-mark loss stays: edge = stop slippage, which 1-min data still can't price. Not tradable as tested.
+
+### Tom King dynamic PMCC (youtube oAYSr8C3bSM): refuted (2026-12-19)
+
+`pmcc.py king`, QQQ, 0.80-delta 365-DTE long call, 7-DTE short calls, 2020+ (CAGR / Sharpe / DD):
+| variant | CAGR/Sharpe/DD | 2020-22 / 2023+ |
+|---|---|---|
+| QQQ shares | 18.32/0.79/-35.62 | 7.57 / 26.92 |
+| 0.30 short call, hold (old) | 30.43/0.72/-74.33 | 23.19 / 36.91 |
+| 0.50 hold | 35.83/0.78/-61.10 | 44.50 / 30.33 |
+| 0.50 roll at 80% decay (King) | 10.35/0.50/-77.89 | -5.81 / 24.27 |
+| 0.65 roll at 80% | 13.97/0.53/-70.20 | 12.26 / 15.53 |
+| dynamic 0.65 under 20d SMA else 0.50, roll 80% | 2.26/0.39/-78.19 | -4.63 / 7.78 |
+King's 80% roll and dynamic delta both lose to holding; no PMCC beats QQQ shares on Sharpe (0.79), DD -61..-78%.
+Three horizons forward returns follow CAGR (hold 0.50: 3d +0.62% 10d +1.94% 40d +7.88%; shares +0.23/+0.78/+3.31).
 ## 2026-12-19 Risk meter on QQQ (engine/experiments/risk_meter.py, reports/risk_meter.html)
 User: use the event_onset cascade as a risk meter, not a trade rule. Families + onsets moved from event_onset.py into
 risk_meter.py (event_onset imports them). Chart: QQQ 2y close, background by families active in the last 20 sessions
@@ -10413,3 +10435,51 @@ Final wheel 31.22/1.83/-9.56 (63 rolls). ATR drop threshold 0.25/0.5/1 x ATR14: 
 +1 put on the roll resale 31.89/1.83/-9.70 (+0.67 CAGR, both halves, Sharpe flat; within cash + 1 put cap); +1 put on
 every sale 33.55/1.81/-10.56. Roll up on rise 1/2/3% above sale: 21.9-29.1 / 1.25-1.54 / DD -15..-16. Live breaker
 (3 buybacks in 7 days): 0 of 63 buybacks would be refused. Real fills: not backtestable, paper trade.
+- Fit to crashes (engine/experiments/crash_meter.py, reports/crash_meter.html). Label = QQQ falls 10%+ within 40 sessions
+  (IS base 23.1%, OOS 12.5%). Grid: thresholds x 0.5/0.75/1/1.5, window 10/20/40/60, zone count >= 1/2/3; pick on 1999-2012.
+  Equal-weight meter (s 1, W 20, L 2): zone 58% of days, P crash in zone IS 23.6 vs 23.1, OOS 15.4 vs 12.5 (J 1.7 / 15.4).
+  Best IS variant (s 1.5, W 60, L 2): IS J 8.6, OOS J 9.1, P crash 14.0 vs 12.5, zone 67% of days. Nothing sharp.
+  User: weight the families. Logit on W-window flags, IS 1999-2012: yen +0.79 (t 9), dollar +0.55 (t 6), credit -0.44,
+  yield -0.26, GPR -0.28, VIX/oil ~0. AUC IS 0.63 vs count 0.52, OOS 0.46 vs count 0.59 (W 40: 0.41 vs 0.61).
+  OOS-fitted weights flip: credit +1.01, yield +0.40, VIX +0.43, yen -0.37. Weights are regime-specific (2000s yen/dollar,
+  2013+ credit/rates), fitted weights do worse than equal weights OOS. Keep equal count; refuted as a fitted crash model.
+  Chart: hover any session for level, active families + since when, drawdown vs 1y high, hindsight worst next 40d.
+
+### Video queue, rest (2026-12-19)
+
+- nOmONoe2-7Q (Theta Profits, Steve Ganz, "Claude analyzes 5,000 options trades"): his Flyagonal (call BWB + put
+  diagonal). Already refuted 2026-12-18 (`flyagonal`, Sharpe -1.2..-4.0 on SPY/QQQ/IWM). No new test.
+- 3a7o1we8ARw (Jeremy Hritz): story of a $100k NVDA earnings call trade on AI conviction; no rule to test. Closest
+  tests: earnings calls/straddles and mega-cap earnings refuted (single-stock options, underdog/superstar).
+- zp-KT-TdLg8 (JeronTrades, auction market theory + options positioning): no captions on YouTube. Its parts are
+  already refuted: Market Profile / value area (volume techniques 2026-12-15), GEX / dealer positioning (six option ideas).
+- 5AsSSkFfiXk (TJ the Wheel Deal on portfolio delta): leverage = beta-weighted net delta / net liq (~5x example);
+  sizing talk, no strategy. Wheel leverage already tested (wheel-margin-no-tbill).
+### Risk meter without war news (2026-12-19)
+User: war news (GPR) is one-of-a-kind; the meter tracks only the 6 non-war families (credit, yen, VIX, dollar, yield, oil).
+`risk_meter.METER` drops GPR (FAM keeps it for event_onset); odds per level are now computed on QQQ 1999+ by `odds()`, no longer hardcoded from S&P.
+- QQQ 40d from onset day: base P up 65.5 / P dip 5% 39.3; level 1 (n 127) 62.6 / 45.2; level 2 (n 211) 63.6 / 41.5; level 3+ (n 173) 65.1 / 50.0. Full event within 30d: 34 / 35 / 39%.
+- Crash fit without GPR, current meter (s 1, W 20, L 2): IS J 2.0 (P crash 23.8 vs 23.1), OOS J 19.2 (P 17.1 vs 12.5, zone 47% of days), up from OOS P 15.4 with GPR. Best IS variant s 1.5 W 40 L 1: OOS J 18.4, P 15.5, zone 68% of days.
+- Logit weights still flip IS vs OOS (yen +0.79 IS, -0.35 OOS fit); OOS AUC weighted 0.45 vs count 0.61. Keep the equal count.
+- Now (2026-12-18 close): 2 families, credit + VIX, level 2 elevated. Context only, no trade rule.
+
+## Video double calendars: Ravish 10-DTE ±1.7% and DC Time Machine (2026-12-19)
+`engine/experiments/dcal_video.py`, SPY EOD chains 2020-2026, one trade per week (Monday close), fills mid + phi x half
+spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity on the debit each week.
+- Ravish (olVPaP7OSOM): front ~10 DTE, back +7 d, strikes ±1.7%, exit on close beyond a strike / profit target /
+  1 or 3 sessions before front expiry, FOMC skip or not. All 24 variants lose: ret/debit -4.6..-9.5% (t -4..-8),
+  win 27-38%, touches 45-61% of trades. Best (phi 0.5, tp 25%, out 1d, no skip): CAGR -22%, Sharpe -1.57, IS -1.96,
+  OOS -1.19. FOMC skip makes it worse (-2.3). Horizons 1w/2w/8w all negative.
+- DC Time Machine (JtGW1wNFNIY): ~0.35 delta strikes, front = next week's expiry, back = next listed expiry; transform to
+  risk-free IC when back legs sold and W=1 front wings bought leave cash >= W; stop at -20% of debit. Transform only
+  7-10% of trades, 60-76% stopped: ret/debit -12.8% (phi 0.5) / -24.5% (phi 1), Sharpe -1.21 / -2.34, IS and OOS both
+  negative. EOD marks miss intraday transform chances; even so the stop fires far more often than the transform.
+- SPXW EOD chains still downloading (2022 only); SPY result is decisive, not rerun.
+- Refuted. No double calendar from the videos survives realistic fills.
+
+## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
+`zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
+- Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
+- Exact fills: +0.560 pts/IC (t +12.7), credit 2.67, OOS Sharpe 6.03.
+- Same as before: the edge is only in the fill assumption. The full 23 entry-time run died twice (out of memory, then
+  the deck-stack connection dropped). Not rerun, since 2 entry times already show the same slippage pattern.
