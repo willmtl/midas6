@@ -10175,7 +10175,8 @@ Three reasons no forward edge:
 1. Priced before: 20d return before the event day well below normal: credit -8.3% (t -10), yen -6.5 (t -4.3), QE -8.5 (t -2.1),
    vol shock -5.0, dollar -2.3, war news all -1.8 (t -2.7, threats -2.1). News peaks after the selloff; the sheet enters after it.
 2. Direction depends on content: day-0 means ~0 with big |moves| (ups and downs cancel when pooled).
-3. Reversal after the day-0 reaction: post-40d return after a day-0 drop minus after a rise is positive for most types
-   (QE +21, vol shock +10, credit +4.5, tariff +4.8); continuation only for presidential (+4..+7) and war threats/labelled 40d.
+3. Reversal after the day-0 reaction: cont40 = post-40d return after a day-0 rise minus after a day-0 drop is negative
+   (reversal) for QE -21, vol shock -10, tariff -4.8, credit -4.5; continuation (> 0) for presidential +6.7/+4.2 (10/40d),
+   war threats +5.3 and labelled war +8.7 at 40d, yen +4.2 at 10d.
 Post-event excess from day-0 close: ~0 (|t| < 2) except QE +8.0% 40d (t 2.1, n 8) and foreign votes +1.9% 10d (t 2.7, n 6).
 Next: test the event-day reaction (fade the day-0 drop) against non-event days with the same drop and the same prior selloff.

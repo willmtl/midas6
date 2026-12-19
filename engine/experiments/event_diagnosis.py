@@ -5,7 +5,7 @@ where the influence goes. Event day = day 0 (entry for the sheet = close of day 
   pre20 %  : return days -20..-1, excess vs all 20d windows (priced in before)
   day0 %   : mean day-0 return
   post10/40: return from day-0 close, excess vs base (what the sheet can still catch)
-  cont10/40: post return after a day-0 drop minus after a day-0 rise (underreaction > 0 is momentum, < 0 reversal)
+  cont10/40: post return after a day-0 rise minus after a day-0 drop (> 0 continuation, < 0 reversal)
   deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.event_diagnosis"""
 import numpy as np
 import pandas as pd
