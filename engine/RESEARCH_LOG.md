@@ -10140,6 +10140,25 @@ B) Shock-buy (credit/yen/vol/dollar spike, hold 3/10/40, else cash): standalone 
    (none < 0.1). Overlay 1 + 0.5 in window: Sharpe 0.53-0.58 vs 0.56-0.57, tie. Refuted.
 Verdict: theme layers can't time S&P/Nasdaq; matches regimes.py (vol predicts dips, not direction).
 
+### 2026-12-19 follow-up: exact next day after a daily close at/near the high
+`engine/experiments/no_top_wick_nextday.py`. Polygon daily bars, 2,632 tickers 2017-2026 (close >= $5, 20d $vol >= $20M), green days
+by upper wick bucket; next-day close-to-close minus the ticker's mean day (vs own), minus SPY next day, gap, open-to-close, P(up),
+P(next high > high). Pooled mean, t clustered by date.
+
+| group | wick | n | next cc bp | vs own (t) | vs SPY (t) | gap / o-c bp | P up | P hh |
+|---|---|---|---|---|---|---|---|---|
+| stocks | 0 exact | 37k | -7.6 | -7.9 (-2.0) | -10.2 (-5.1) | -8.6 / +0.6 | 0.46 | 0.75 |
+| stocks | 0-10% | 311k | -1.2 | -5.5 (-1.2) | -1.8 (-1.0) | -0.5 / -0.6 | 0.51 | 0.80 |
+| stocks | 50%+ | 205k | +4.5 | +2.5 (0.8) | -1.2 (-0.8) | +10.5 / -5.8 | 0.51 | 0.43 |
+| stocks | all days | 2.76M | +3.0 | 0 | -2.1 | +4.1 / -1.0 | 0.51 | 0.50 |
+| SPY/QQQ/IWM/DIA | 0 exact | 111 | +0.8 | -4.6 (-0.6) | +4.5 (1.5) | -5.5 / +6.4 | 0.53 | 0.80 |
+| SPY/QQQ/IWM/DIA | 0-10% | 1,514 | +0.8 | -4.6 (-0.9) | -0.9 (-0.7) | +0.2 / +0.6 | 0.56 | 0.81 |
+| SPY/QQQ/IWM/DIA | all days | 9,966 | +5.3 | 0 | 0 | +4.6 / +0.6 | 0.55 | 0.54 |
+
+Big-range green days (range >= 60d median) same sign: stocks 0-10% -8.6 (t -1.4), ETFs -9.2 (t -1.1). Eras mixed (stocks 0-10%:
+-11.5 / -2.7 / -1.9). Verdict: no next-day continuation; if anything a few bp fade, only the exact-0 stock bucket vs SPY is
+significant (-10 bp, mostly a lower open). P(next high > today's high) 75-81% is mechanical (close sits at the high). The
+forming-candle ETF +1.7 bp (t 1.4) from the same-day test is noise, not an edge.
 ## 2026-12-19 RSI14 / SMA14 cross reversals + layers (engine/experiments/rsi_ma_reversal.py), S&P + Nasdaq 1985+
 Odds (entry = cross close), S&P P up 3/10/40: base 57/60/67; cross up 57/59/64; cross up in dip (>=5% under 60d high) 58/59/66
 (dip 5% odds 6/19/41 vs 2/8/25: more swing, not more up); in dip & over 200d 63/72/81 (n 43, indep 28 at 40d);
