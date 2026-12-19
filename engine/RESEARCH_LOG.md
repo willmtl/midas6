@@ -10216,3 +10216,23 @@ $100-500M +5.3 (t 2.9), $500M+ +8.8 (t 3.3) but 2024-26 only +1.7 bp in the $500
 SPY/QQQ/IWM/DIA: n 576, +8.2 bp (t 2.2), 2024-26 +0.6; book (15% of nights) Sharpe 1.08 vs 0.91 every night; not a trade.
 Verdict: lead on stocks (intraday-reversal / overnight bounce, cf. Lou-Polk-Skouras tug of war); decaying, the most liquid
 names ~2 bp now, i.e. about the auction cost. Untested: SPY-hedged book, real MOC/MOO fees + impact, survivorship of the bars cache.
+## 2026-12-19 Event onset: catch the build-up, not the confirmation (engine/experiments/event_onset.py)
+User: the sheet trades the confirmation, not the build-up. Two tests, S&P.
+A) Half-size triggers, known at their close (1995+ Sharpe; B&H 0.56, 2009+ 0.74). All early triggers counted.
+| family | early turned full in 30d | lead | early 40d P up / P dip 5% | full 40d P up / median | cash 10d after early | cash 40d |
+| credit HYG/IEF -2.5% | 45% | 7d | 57.6 / 42.4 | 68.8 / +5.6 | 0.51 (0.64) | 0.55 (0.54) |
+| yen -2% + VIX 20 | 20% | 6d | 60.6 / 38.3 | 68.4 / +4.5 | 0.55 (0.72) | 0.68 (0.68) |
+| VIX +25% 1d | 10% | 0d | 60.0 / 42.0 | 70.0 / +4.4 | 0.61 (0.81) | 0.58 (0.77) |
+| DXY +2% | 31% | 7d | 67.9 / 20.9 | 67.7 / +2.1 | 0.47 (0.69) | 0.34 (0.48) |
+| 10y +0.25 | 34% | 8d | 67.5 / 24.7 | 70.2 / +1.8 | 0.54 (0.72) | 0.47 (0.61) |
+| oil +12.5% | 13% | 5d | 58.0 / 40.9 (10d P up 46, med -0.7) | 68.8 / +2.4 | 0.62 (0.79) | 0.52 (0.49) |
+| GPR z 1.5 | 16% | 8d | 68.9 / 27.2 | 73.0 / +3.3 | 0.53 (0.69) | 0.29 (0.36) |
+Base 40d P up 67.2, P dip 5% 24.5. Early triggers raise dip odds (credit/yen/VIX/oil ~40% vs 24.5) but median 40d end
+stays positive, lead over the full event only ~1 week, most never become full events. Cash-after-early: best VIX +25% 10d
+(+0.05 Sharpe both eras, 6% in cash) - small; the rest tie or lose. Buying the full event (confirmation) beats early.
+B) 29 hand-dated surprise onsets 1928+ (Pearl Harbor ... US strikes Iran 2025), day 0 = first session the news trades.
+pre20 excess -1.6% (t -2.1): many "surprises" sat in a running crisis (Lehman, Russia 98, 2011, SVB).
+From the close before: 3d P dip 5% 31% vs 2% base = the hit is on day 0. From the day-0 close: 3d P up 76% vs 55%
+(median +0.6) but mean excess -0.15 (t -0.2, COVID/Liberation Day -7.7 drag), 10d -1.2 (t -1.1), 40d -0.2 (t -0.1).
+Verdict: events do move the market, on day 0 and in the build-up; neither is tradable ex ante. Early triggers = mostly
+false alarms with ~1-week lead; day-0 buy = median bounce only. No rule.
