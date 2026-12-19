@@ -191,13 +191,21 @@ def _year_key(kind, tk, year):
     return f"{kind}/{tk}/{day}"
 
 
-def chain_eod(tk, year, max_dte=60):
+def chain_eod(tk, year, max_dte=60, tod=None):
     """Every listed contract with DTE <= max_dte, one row per (session, contract): closing bid/ask,
-    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks)."""
-    build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
-        symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
-        ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    df = _cached(_year_key("chain_eod", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
+    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks). tod ("15:50"): NBBO at that time ET instead
+    (bid/ask only), cached as chain_HHMM."""
+    if tod:
+        kind = "chain_" + tod.replace(":", "")
+        build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_at_time_quote(
+            symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b, time_of_day=tod + ":00"), kind,
+            ["date", "expiration", "strike", "right", "bid", "ask"])
+    else:
+        kind = "chain_eod"
+        build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
+            symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
+            ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
+    df = _cached(_year_key(kind, tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                       "bid": float, "ask": float})              # empty years are stored with object columns
 
