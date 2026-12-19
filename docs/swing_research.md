@@ -249,3 +249,32 @@ target before the low hit the stop (tradable; a day touching both counts as stop
 
 - Index rebounds cap at about +10% (QQQ never +30%). The core 5 after day 20 is the only basket with a real +20% tail
   (20%). For +20-40% moves the drawdown-reclaim and post-crash setups are far better than any rebound basket.
+
+## Crash then turn: the +20-40% setup (`backend/dd_reclaim.py`)
+
+User trades RSI(14), not RSI(2): triggers are RSI(14) and moving-average reclaims. First day the trigger fires while the
+stock is <= -30/-40/-50% off its 252d high; 42d; targets before a -20% low.
+
+| Drawdown, trigger | n | best high | +10% | +20% | +30% | +40% | hold 42d mean | +30/-20 mean |
+|---|---|---|---|---|---|---|---|---|
+| -30%, reclaims 50d | 1417 | 15% | 64% | 36% | 19% | 10% | 4.5% | 3.9% |
+| -30%, RSI(14) first < 30 | 1302 | 17% | 67% | 38% | 21% | 11% | 8.3% | 5.4% |
+| -40%, reclaims 50d | 700 | 18% | 69% | 42% | 25% | 15% | 4.8% | 3.9% |
+| -40%, RSI(14) crosses above 30 | 603 | 21% | 72% | 49% | 28% | 17% | | |
+| -40%, RSI(14) first < 30 | 629 | 22% | 74% | 50% | 30% | 18% | | 6.9%* |
+| -50%, reclaims 50d | 317 | 22% | 72% | 51% | 35% | 23% | 7.5% | 6.2% |
+| **-50%, RSI(14) crosses above 30** | 297 | 26% | 74% | 56% | 37% | 25% | 13.0% | 6.5% |
+| **-50%, RSI(14) first < 30** | 309 | 28% | 76% | 57% | 39% | 26% | 14.3% | 6.9% |
+
+(*-50% row value; see script output for -40% realized.)
+
+- Deeper is better at every trigger; RSI(14) triggers beat moving-average reclaims at -40/-50%.
+- **Fixed targets cut the winners:** holding 42d has a higher mean than any +20/+30/+40% target with a -20% stop
+  (-50%, RSI(14) < 30: 14.3% vs 6.9%). The +20% is reached in 57% of trades, but the big ones keep going.
+  Next test: trailing stop or sell half at +20% and let the rest run.
+- Own crash vs market crash (-40%): RSI(14) triggers do better in market crashes (+20% hit 51-52% vs 43%);
+  reclaiming the 200d works best after the stock's own crash (n 32: +20% 66%).
+- Stable by period at -40%: +20% hit 40-55% in 1999-05, 2006-12, 2013-19 (small n), 2020-26.
+- Firing 2026-12-09..18: NVDA (-41..-50%, RSI(14) back above 30, reclaims 20d), ORCL (-51%, reclaims 50d),
+  ADBE (-44%, RSI(14) back above 30), QCOM (-32%, reclaims 50d), CRM (-31%), BA (-40%, RSI(14) < 30), F (-30%).
+- Survivorship matters most here: crashed large caps that went bankrupt or were delisted are not in the 68.
