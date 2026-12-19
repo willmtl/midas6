@@ -10540,3 +10540,12 @@ trough (hindsight) and at the first close 10% off the low (tradable). Fundamenta
   fall depth vs recovery time rho +0.50 (t 5.3), the fundamentals link is the shallower hole, not a faster bounce.
 - Baseline every month-end: same sign (rho -0.10, top3-bot3 60d -3.9%), so no rebound-specific effect.
 - Refuted: best fundamentals = holds up better in the fall, recovers its high first, but does not bounce fastest.
+
+## 2026-12-19 A+D + cheap weekly/daily QQQ put as crash cover (stack_ad_cheap_put.py): refuted
+User: A+D too risky (-20% gap ~-37% eq); "buy cheap 0 day put every day or weekly". 0DTE bought at open expires that close, never covers the overnight gap, so daily = ~1-day put bought at close. Put shares = wheel equity / QQQ (ratio 1.0). Stack realism all-in (compounded, A assignment, margin interest), CAGR / Sharpe / DD, edge all / IS / OOS:
+- A+D: 40.75 / 1.94 / -12.46, +3.11 / +9.29 / +4.27; A+D+H (monthly 3%): 36.76 / 1.99 / -10.53
+- + weekly 3% put: 28.25 / 1.62 / -11.47, -7.30 / -13.88 / -0.25
+- + weekly 5% put: 31.46 / 1.69 / -11.02, -3.15 / -6.82 / +1.07
+- + daily 2% put: 26.28 / 1.46 / -12.51, -11.46 / -24.32 / +3.70
+- + daily 4% put: 31.99 / 1.65 / -13.24, -7.34 / -18.57 / +1.55
+Insurance costs more than A earns; DD not lower than A+D+H. Monthly 3% put (H) stays the cheapest cover. QQQ 2016-12+: worst overnight gap -9.5% (2020-03-16), worst day -12.0%, worst 5 days -16.2%; 5 gaps <= -5%.
