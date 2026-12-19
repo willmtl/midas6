@@ -10247,3 +10247,12 @@ No single starter. Cascade = families with an early onset in the last 20 session
 | 3+ | 294 | 39% | 64.4 / 38.1 |
 More families = more dip risk, but escalation barely rises and the 40d median stays positive (+1.3..+2.5).
 Cash while 2+ families: Sharpe 0.31 (2009+ 0.53), 3+: 0.44 (0.52) vs B&H 0.49 (0.74). Refuted.
+D) Risk map as a dip-buy (1997+): after an onset with k+ families active, buy limit 5% under the trigger close for 40
+sessions; control = same order placed every day. S&P fill 29% any day / 35% 1+ / 36% 2+ / 38% 3+ (Nasdaq 39/43/44/46).
+Returns from the fill at 3/10/40d (P up / mean): S&P any day 62/+0.7, 57/+0.6, 64/+2.5; 3+ families 66/+1.0, 59/+0.6, 59/+2.2.
+Nasdaq any day 55/+0.5, 54/+0.7, 61/+2.6; 3+ 58/+0.8, 57/+1.1, 65/+3.2. Eras, 40d mean (any day vs 3+): S&P 1997-2008
++0.8 vs -2.0, 2009-19 +4.1 vs +5.5, 2020+ +4.8 vs +4.9; Nasdaq +0.1 vs -2.1, +4.8 vs +6.9, +5.6 vs +6.3.
+The cascade raises the odds the dip comes, not the payoff of buying it; 1997-2008 cascade dips kept falling. No edge.
+Recent dip (S&P high 2026-10-06, low 2026-12-15 -11.8%; Nasdaq low 2026-11-20 -18.1%): early chain oil (09-02) > yield
+(09-11) > dollar (09-24) > [peak] > yield (10-12) > credit (10-23) > oil (10-29) > VIX full (11-06) > dollar (11-19) >
+credit (11-27) > VIX (12-11); 3-4 families active 2026-11-01..12-13, 2 now.

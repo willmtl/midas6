@@ -9,7 +9,7 @@ import pandas as pd
 import yfinance as yf
 from engine import data
 from engine.regimes import frame
-from engine.themes import first, prices, probs
+from engine.themes import H, first, prices, probs
 
 df, ev, p = frame()
 yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
@@ -119,3 +119,24 @@ for k in (2, 3):
     s = ret.loc[idx] * (cnt < k).shift(1, fill_value=False)
     print(f"cash while {k}+ families in 20 sessions: Sharpe {sr(s):.2f} (2009+ {sr(s['2009':]):.2f}) vs B&H {sr(ret.loc[idx]):.2f} "
           f"({sr(ret['2009':]):.2f}), in cash {(cnt >= k).mean() * 100:.0f}%")
+
+# D) risk map, not timing (user 2026-12-19): after an onset with k+ families active, rest a buy 5% under that close for
+# 40 sessions (filled at the first close at/under it, fill price = that close). Same order placed on every day = control.
+def dip_fills(px, days, depth=.05, wait=40):
+    v, out = px.values, []
+    for i in px.index.searchsorted(days) - 1:  # the trigger close
+        j = next((j for j in range(i + 1, min(i + 1 + wait, len(v))) if v[j] <= (1 - depth) * v[i]), None)
+        out.append((px.index[i], j is not None, *[v[j + h] / v[j] - 1 if j is not None and j + h < len(v) else np.nan for h in H]))
+    return pd.DataFrame(out, columns=["day", "fill", *[f"r{h}" for h in H]]).set_index("day")
+ERA = {"1997-2008": ("1997", "2008"), "2009-19": ("2009", "2019"), "2020+": ("2020", "2030")}
+for name, px in (("S&P 500", p), ("Nasdaq", prices()["Nasdaq"].dropna())):
+    sets = {"any day": idx[1:], **{f"{k}+ families": idx[new & (cnt >= k)] for k in (1, 2, 3)}}
+    rows = {}
+    for lab, ds in sets.items():
+        f = dip_fills(px, ds)
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            g_ = f.loc[a:b]
+            x = g_[g_.fill].dropna(subset=["r40"])
+            rows[(lab, era)] = {"n": len(g_), "fill %": g_.fill.mean() * 100, **{
+                f"{h}d P up / mean %": f"{(x[f'r{h}'] > 0).mean() * 100:.0f} / {x[f'r{h}'].mean() * 100:+.1f}" for h in H}}
+    print(f"\n## D) {name}: buy limit 5% under the trigger close, 40 sessions; returns from the fill\n", pd.DataFrame(rows).T.round(1).to_string())
