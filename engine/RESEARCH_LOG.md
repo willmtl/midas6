@@ -10004,6 +10004,13 @@ EOD), entry every 5 sessions, `engine/experiments/flyagonal.py`. Per-trade retur
 - His window Jun-Sep 2025: n 15, +0.62%/trade, win 73%, Sharpe 0.74. His 58/60 winners = calm-period sample.
 Refuted; discretionary rolls are the only untested part.
 
+## Dumb Money Live "What the Hell Do We Buy Now?" (youtube WbqaKKLNlaI), 2026-12-19
+`engine/experiments/dumb_money_dips.py`. Discussion stream, no rules; their thesis is long AMZN (hindsight, untested), dealer
+gamma (refuted earlier, GEX). Two mechanical proxies, excess vs the ticker's all-days mean, t on monthly means (events cluster):
+- Death cross contrarian (50d under 200d), ^GSPC/^IXIC/^RUT/SPY/QQQ: 2009+ 40d +4.2% t 3.30 (22 months) but pre-2009
+  -1.2% t -1.26, 3/10d nothing. Chips + BTC: 40d +0.1% / -3.1%, 10d negative. Era flip, no edge.
+- Chips + BTC first close >=50% under 252d high: pre-2009 3d +1.8% t 2.8, 40d +6.2% vs Nasdaq t 2.8; 2009+ vs Nasdaq
+  3d -0.7, 10d -0.5, 40d +1.8% t 0.80. Dot-com era only. Refuted.
 ## 2026-12-18 Geopolitical themes (war, Russia/Ukraine, Israel/Iran) — engine/themes.py
 Data: Caldara-Iacoviello GPR daily 1985+ (acts / threats split, 11 labelled events) + monthly country indices (no Iran series);
 yfinance ^GSPC/^IXIC 1985+, CL=F/GC=F 2000+. Descriptive: GPR counts war articles, it is news flow, not a forecast.
@@ -10246,3 +10253,34 @@ close; excess = minus the ticker's own mean for that horizon.
   The signal adds only +10..+26 bp over its trend bucket; the 40d gap between trends is general mean reversion (below-trend
   stocks beat above-trend ones over 40d), and it flips by era (2021-23 negative for both). No 40d edge from the wick.
 - Verdict: unchanged. Only the overnight gap; trend does not unlock a longer hold.
+C) Event before the event + cascade (1997+). Full events (any family, deduped 30d); selloff start = S&P 40-session high
+before; chain = early onsets of all 7 families from there. 45 full events came after a 5%+ S&P selloff: first signal
+oil 12, dollar 8, GPR news 7, yield 6, VIX 5, yen 4, credit 3; mean lead 22 sessions; chains differ every time
+(2022-06: dollar > yield > oil > credit > dollar > yen > oil > yield; 2024-08: VIX > credit > yen; 2025-04: GPR > yen > credit > VIX).
+No single starter. Cascade = families with an early onset in the last 20 sessions, on onset days:
+| families | n | full within 30d | 40d P up / P dip 5% |
+| 1 | 108 | 32% | 65.7 / 25.9 |
+| 2 | 228 | 41% | 60.1 / 33.8 |
+| 3+ | 294 | 39% | 64.4 / 38.1 |
+More families = more dip risk, but escalation barely rises and the 40d median stays positive (+1.3..+2.5).
+Cash while 2+ families: Sharpe 0.31 (2009+ 0.53), 3+: 0.44 (0.52) vs B&H 0.49 (0.74). Refuted.
+D) Risk map as a dip-buy (1997+): after an onset with k+ families active, buy limit 5% under the trigger close for 40
+sessions; control = same order placed every day. S&P fill 29% any day / 35% 1+ / 36% 2+ / 38% 3+ (Nasdaq 39/43/44/46).
+Returns from the fill at 3/10/40d (P up / mean): S&P any day 62/+0.7, 57/+0.6, 64/+2.5; 3+ families 66/+1.0, 59/+0.6, 59/+2.2.
+Nasdaq any day 55/+0.5, 54/+0.7, 61/+2.6; 3+ 58/+0.8, 57/+1.1, 65/+3.2. Eras, 40d mean (any day vs 3+): S&P 1997-2008
++0.8 vs -2.0, 2009-19 +4.1 vs +5.5, 2020+ +4.8 vs +4.9; Nasdaq +0.1 vs -2.1, +4.8 vs +6.9, +5.6 vs +6.3.
+The cascade raises the odds the dip comes, not the payoff of buying it; 1997-2008 cascade dips kept falling. No edge.
+Recent dip (S&P high 2026-10-06, low 2026-12-15 -11.8%; Nasdaq low 2026-11-20 -18.1%): early chain oil (09-02) > yield
+(09-11) > dollar (09-24) > [peak] > yield (10-12) > credit (10-23) > oil (10-29) > VIX full (11-06) > dollar (11-19) >
+credit (11-27) > VIX (12-11); 3-4 families active 2026-11-01..12-13, 2 now.
+E) User: sell cash-secured puts during a cascade, full shares otherwise. Cboe PUT index (monthly ATM S&P put, T-bill
+cash; PUT.csv daily only from 2007) vs SPY total return, switch on prior close's family count, 2007-2026 (CAGR/Sharpe/DD):
+SPY 10.24/0.60/-55.2; PUT 8.48/0.59/-37.1; static 50/50 9.53/0.63/-45.8; PUT while 1+ 8.22/0.63/-37.7;
+2+ 8.72/0.62/-38.3 (2009-19 Sharpe 1.01 vs SPY 0.92, 2020+ 0.59 vs 0.71); 3+ 9.02/0.60/-43.0; cash while 3+ 7.12/0.60/-23.5.
+Placebo (random 20-session PUT blocks, same 31% share) Sharpe p 0.42. Switching = a static SPY/PUT mix; DD cut comes from
+holding puts, not from timing. Refuted. Shortcut: mid-month switch into PUT at index level; no Nasdaq put-write index.
+
+### 2026-12-19 Event onset F/G: weekly 0.20-delta cash-secured puts by cascade, shares at the VIX peak
+`engine/experiments/event_onset.py` parts F, G. Black-Scholes weekly 0.20-delta put, IV = VIX (SPY) / VXN (QQQ) x m; results hinge on m.
+- F) puts while 1+/2+/3+ families vs shares, 1997+. SPY m1: shares 9.91/0.63/-53.8, puts always 8.56/1.41/-20.0, puts while 1+ 9.65/1.21/-19.1, 2+ 0.77, 3+ 0.68. QQQ m1: shares 10.49/0.52/-82.9, puts always 6.17/0.74/-55.8, 2+ 6.90/0.49. m 0.85: QQQ puts always -1.14/-0.07. Placebo p 0.49-0.70. Refuted.
+- G) user rule on QQQ: new cascade (2+ families) -> puts; VIX 20d high >= 25 (or 30) and VIX <= 80% of it -> shares. m1: V25 7.47/0.46/-77.9 (p 0.72), V30 8.20/0.52/-61.2 (p 0.56) vs shares 10.49/0.52, puts always 6.17/0.74. m 0.85: 0.31 both. 2026-08..now: rule -7.0%, shares -13.3%, puts always +5.4%; switched to shares 11-09 (VIX 28 pullback), before the 35.9 peak, then ate -2.6/-1.6/-3.0/-3.6 weeks. Refuted: 2026 helped vs shares only because puts beat shares in a down tape; over 1997+ the switch adds nothing over random weeks.

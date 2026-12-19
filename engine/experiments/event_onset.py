@@ -9,7 +9,7 @@ import pandas as pd
 import yfinance as yf
 from engine import data
 from engine.regimes import frame
-from engine.themes import first, prices, probs
+from engine.themes import H, first, prices, probs
 
 df, ev, p = frame()
 yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
@@ -85,3 +85,167 @@ post = pd.DatetimeIndex([g.index[i + 1] for i in gi if i + 1 < len(g)])
 print("\n", pd.concat({"pre (close before)": probs(g.to_frame("S&P 500"), pre).set_index("h")[COLS],
                        "post (day-0 close)": probs(g.to_frame("S&P 500"), post).set_index("h")[COLS],
                        "base 1928+": probs(g.to_frame("S&P 500")).set_index("h")[COLS]}).round(1).to_string())
+
+# C) user: a full event needs follow-on events after the first one. For each full event: where the selloff started (S&P
+# 40-session high before it), which early signals fired from there on, in order (the first = the event before the event).
+# Then the cascade: does the number of families with an early onset in the last 20 sessions predict escalation?
+idx = p["1997":].index  # yen from 1996, credit from 2007
+on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
+fu = pd.DatetimeIndex(sorted({d for f, _ in FAM.values() for d in first(f.shift(1)) if d >= idx[0]}))
+fu = fu[np.r_[True, np.diff(fu.values) > np.timedelta64(30, "D")]]
+rows = []
+for d in fu:
+    i = p.index.searchsorted(d)
+    pk = p.iloc[i - 41:i].idxmax()
+    chain = sorted((o, lab) for lab, ds in on.items() for o in ds if pk - pd.Timedelta(days=7) <= o <= d)
+    rows.append({"event": d.date(), "full": ",".join(l.split()[0] for l, (f, _) in FAM.items() if d in first(f.shift(1))),
+                 "peak": pk.date(), "S&P peak->entry %": (p.iloc[i - 1] / p[pk] - 1) * 100,
+                 "first early": chain[0][1].split()[0] if chain else "-",
+                 "first lead sessions": i - p.index.searchsorted(chain[0][0]) if chain else np.nan,
+                 "chain": " > ".join(f"{l.split()[0]}" for _, l in chain)})
+c = pd.DataFrame(rows).set_index("event")
+print("\n## C) full events 1997+ (deduped 30d): selloff start and early-signal chain\n", c.round(1).to_string())
+print("first early signal counts:", c["first early"].value_counts().to_dict(), "| median lead", c["first lead sessions"].median(),
+      "sessions | median chain length", c.chain.str.count(">").add(1).where(c.chain != "").median())
+hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
+cnt = (hit.rolling(20).max().sum(axis=1)).loc[idx]  # families with an onset in the last 20 sessions
+new = hit.loc[idx].sum(axis=1) > 0
+for k in (1, 2, 3):
+    ds = idx[new & (cnt == k if k < 3 else cnt >= 3)]
+    esc = np.mean([((fu > d) & (fu <= d + pd.Timedelta(days=30))).any() for d in ds]) * 100
+    print(f"\n## onset day with {k}{'+' if k == 3 else ''} families in 20 sessions: n {len(ds)}, full event within 30 days {esc:.0f}%\n",
+          probs(p.to_frame("S&P 500"), ds).set_index("h")[COLS].round(1).to_string())
+for k in (2, 3):
+    s = ret.loc[idx] * (cnt < k).shift(1, fill_value=False)
+    print(f"cash while {k}+ families in 20 sessions: Sharpe {sr(s):.2f} (2009+ {sr(s['2009':]):.2f}) vs B&H {sr(ret.loc[idx]):.2f} "
+          f"({sr(ret['2009':]):.2f}), in cash {(cnt >= k).mean() * 100:.0f}%")
+
+# D) risk map, not timing (user 2026-12-19): after an onset with k+ families active, rest a buy 5% under that close for
+# 40 sessions (filled at the first close at/under it, fill price = that close). Same order placed on every day = control.
+def dip_fills(px, days, depth=.05, wait=40):
+    v, out = px.values, []
+    for i in px.index.searchsorted(days) - 1:  # the trigger close
+        j = next((j for j in range(i + 1, min(i + 1 + wait, len(v))) if v[j] <= (1 - depth) * v[i]), None)
+        out.append((px.index[i], j is not None, *[v[j + h] / v[j] - 1 if j is not None and j + h < len(v) else np.nan for h in H]))
+    return pd.DataFrame(out, columns=["day", "fill", *[f"r{h}" for h in H]]).set_index("day")
+ERA = {"1997-2008": ("1997", "2008"), "2009-19": ("2009", "2019"), "2020+": ("2020", "2030")}
+for name, px in (("S&P 500", p), ("Nasdaq", prices()["Nasdaq"].dropna())):
+    sets = {"any day": idx[1:], **{f"{k}+ families": idx[new & (cnt >= k)] for k in (1, 2, 3)}}
+    rows = {}
+    for lab, ds in sets.items():
+        f = dip_fills(px, ds)
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            g_ = f.loc[a:b]
+            x = g_[g_.fill].dropna(subset=["r40"])
+            rows[(lab, era)] = {"n": len(g_), "fill %": g_.fill.mean() * 100, **{
+                f"{h}d P up / mean %": f"{(x[f'r{h}'] > 0).mean() * 100:.0f} / {x[f'r{h}'].mean() * 100:+.1f}" for h in H}}
+    print(f"\n## D) {name}: buy limit 5% under the trigger close, 40 sessions; returns from the fill\n", pd.DataFrame(rows).T.round(1).to_string())
+
+# E) user: during a cascade sell cash-secured puts, else full risk in shares. Puts = Cboe PUT index (monthly ATM S&P put,
+# cash in T-bills), shares = SPY total return. Switch on the prior close's family count.
+# shortcut: switching into PUT mid-month assumes taking over a running position at index level; no Nasdaq put-write index.
+spy = data._cached("gpr/spy_tr", lambda: yf.download("SPY", start="1993-01-01", auto_adjust=True, progress=False)[
+    ["Close"]].droplevel(1, axis=1))["Close"].dropna()
+put = pd.read_csv(data.ROOT / "cboe" / "PUT.csv", index_col=0, parse_dates=True).iloc[:, 0]
+r = pd.DataFrame({"spy": spy.pct_change(), "put": put.pct_change()}).reindex(idx).dropna()["2007":]  # PUT.csv daily from 2007
+c_ = cnt.reindex(r.index).shift(1).fillna(0)
+st = lambda s: {"CAGR %": ((1 + s).prod() ** (252 / len(s)) - 1) * 100, "Sharpe": sr(s), "max DD %": ((1 + s).cumprod() / (1 + s).cumprod().cummax() - 1).min() * 100}
+books = {"SPY": r.spy, "PUT": r.put, "50/50 daily": (r.spy + r.put) / 2,
+         **{f"PUT while {k}+ families, else SPY": r.put.where(c_ >= k, r.spy) for k in (1, 2, 3)},
+         "cash while 3+ families": r.spy.where(c_ < 3, 0)}
+rng = np.random.default_rng(0)
+blk = [r.put.where(np.repeat(rng.random(len(r) // 20 + 1) < (c_ >= 3).mean(), 20)[:len(r)], r.spy) for _ in range(200)]
+out = {}
+for lab, s in books.items():
+    for era, (a, b) in {"all": ("2007", "2030"), "2007-08": ("2007", "2008"), "2009-19": ("2009", "2019"), "2020+": ("2020", "2030")}.items():
+        out[(lab, era)] = st(s[a:b])
+print(f"\n## E) PUT in a cascade, SPY otherwise ({r.index[0].date()}..{r.index[-1].date()}); time in 3+ {(c_ >= 3).mean() * 100:.0f}%\n",
+      pd.DataFrame(out).T.round(2).to_string())
+print("placebo: random 20-session blocks in PUT, same share as 3+: Sharpe p",
+      np.mean([sr(b) >= sr(books["PUT while 3+ families, else SPY"]) for b in blk]).round(3),
+      "median", np.median([sr(b) for b in blk]).round(2))
+
+# F) user sells weekly 0.20-delta puts: every 5 sessions sell a 7-day 0.20-delta cash-secured put on all cash (cash
+# settled at the 5th close, no share holding), else hold shares that week. Black-Scholes at VIX (SPY) / VXN (QQQ; VIX x
+# median ratio before 2001) x m, cash earns ^IRX. shortcut: no skew, no bid/ask beyond m; chains only cover 2020+.
+from statistics import NormalDist
+z = NormalDist().inv_cdf(.80)
+Nc = np.vectorize(NormalDist().cdf)
+irx = (yc("^IRX", "1990-01-01") / 100)
+vxn = yc("^VXN", "2001-01-01")
+qqq = data._cached("gpr/qqq_tr", lambda: yf.download("QQQ", start="1999-03-10", auto_adjust=True, progress=False)[
+    ["Close"]].droplevel(1, axis=1))["Close"].dropna()
+T = 7 / 365
+for name, s, ivs in (("SPY", spy, vix), ("QQQ", qqq, vxn.reindex(qqq.index).fillna(vix.reindex(qqq.index) * (vxn / vix).median()).ffill())):
+    s = s[s.index >= idx[0]]
+    e = np.arange(0, len(s) - 5, 5)
+    S0, S1, d = s.values[e], s.values[e + 5], s.index[e]
+    rr = irx.reindex(s.index, method="ffill").fillna(.03).values[e]
+    sh = pd.Series(S1 / S0 - 1, d)
+    k_ = cnt.reindex(d, method="ffill").fillna(0)  # count known at the entry close
+    for m in (1.0, .85):
+        v = ivs.reindex(s.index, method="ffill").values[e] / 100 * m
+        K = S0 * np.exp(-z * v * T ** .5 + (rr + v * v / 2) * T)
+        d1 = (np.log(S0 / K) + (rr + v * v / 2) * T) / (v * T ** .5)
+        prem = K * np.exp(-rr * T) * Nc(-(d1 - v * T ** .5)) - S0 * Nc(-d1)
+        csp = pd.Series((prem - np.maximum(K - S1, 0)) / K + rr * 7 / 365, d)
+        wst = lambda x: {"CAGR %": ((1 + x).prod() ** (52 / len(x)) - 1) * 100, "Sharpe": x.mean() / x.std() * 52 ** .5,
+                         "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100}
+        bk = {"shares": sh, "CSP always": csp, "50/50": (sh + csp) / 2,
+              **{f"CSP while {k}+ families": csp.where(k_ >= k, sh) for k in (1, 2, 3)}}
+        res = {(lab, era): wst(x[a:b]) for lab, x in bk.items()
+               for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items()}
+        pl = [wst(csp.where(np.random.default_rng(j).random(len(csp)) < (k_ >= 2).mean(), sh))["Sharpe"] for j in range(300)]
+        print(f"\n## F) {name} weekly 0.20-delta CSP, IV x{m} ({d[0].date()}..{d[-1].date()}), weeks in 2+ {(k_ >= 2).mean() * 100:.0f}%; "
+              f"placebo random weeks (2+ share) Sharpe median {np.median(pl):.2f}, p {np.mean(np.array(pl) >= res[('CSP while 2+ families', 'all')]['Sharpe']):.2f}\n",
+              pd.DataFrame(res).T.round(2).to_string())
+
+# G) user: follow the chain into weekly 0.20-delta puts, move to shares at the VIX peak. Weekly state, known at the entry
+# close: new cascade (2+ families, was < 2) -> puts; in puts, VIX 20d high >= V and VIX <= 80% of it -> shares; puts also
+# end when no family is active. Shares until the next new cascade.
+def csp_week(s, ivs, m):
+    s = s[s.index >= idx[0]]
+    e = np.arange(0, len(s) - 5, 5)
+    S0, S1, d = s.values[e], s.values[e + 5], s.index[e]
+    rr = irx.reindex(s.index, method="ffill").fillna(.03).values[e]
+    v = ivs.reindex(s.index, method="ffill").values[e] / 100 * m
+    K = S0 * np.exp(-z * v * T ** .5 + (rr + v * v / 2) * T)
+    d1 = (np.log(S0 / K) + (rr + v * v / 2) * T) / (v * T ** .5)
+    prem = K * np.exp(-rr * T) * Nc(-(d1 - v * T ** .5)) - S0 * Nc(-d1)
+    return pd.Series(S1 / S0 - 1, d), pd.Series((prem - np.maximum(K - S1, 0)) / K + rr * 7 / 365, d)
+wst = lambda x: {"CAGR %": ((1 + x).prod() ** (52 / len(x)) - 1) * 100, "Sharpe": x.mean() / x.std() * 52 ** .5,
+                 "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100}
+vq = vxn.reindex(qqq.index).fillna(vix.reindex(qqq.index) * (vxn / vix).median()).ffill()
+for m in (1.0, .85):
+    sh, csp = csp_week(qqq, vq, m)
+    k_ = cnt.reindex(sh.index, method="ffill").fillna(0)
+    vx = vix.reindex(sh.index, method="ffill")
+    vmax = vix.rolling(20).max().reindex(sh.index, method="ffill")
+    res, path = {}, {}
+    for V in (25, 30):
+        mode, st_ = "shares", []
+        for t in sh.index:
+            if mode == "shares" and k_[t] >= 2 and (not st_ or k_.shift(1)[t] < 2):
+                mode = "puts"
+            elif mode == "puts" and ((vmax[t] >= V and vx[t] <= .8 * vmax[t]) or k_[t] == 0):
+                mode = "shares"
+            st_.append(mode)
+        st_ = pd.Series(st_, sh.index)
+        x = csp.where(st_ == "puts", sh)
+        path[V] = st_
+        pl = [wst(csp.where(pd.Series(np.roll(st_.values, j), sh.index) == "puts", sh))["Sharpe"] for j in range(26, len(st_) - 26, 13)]
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            res[(f"puts->shares at VIX {V} peak", era)] = wst(x[a:b])
+        res[(f"puts->shares at VIX {V} peak", "weeks in puts %")] = {"CAGR %": (st_ == "puts").mean() * 100}
+        res[(f"puts->shares at VIX {V} peak", "placebo shifted p")] = {"Sharpe": np.mean(np.array(pl) >= wst(x)["Sharpe"])}
+    for lab, x in (("shares", sh), ("puts always", csp)):
+        for era, (a, b) in {"all": ("1997", "2030"), **ERA}.items():
+            res[(lab, era)] = wst(x[a:b])
+    print(f"\n## G) QQQ, IV x{m}\n", pd.DataFrame(res).T.round(2).to_string())
+    if m == 1.0:
+        p26 = pd.DataFrame({"mode V25": path[25], "families": k_, "VIX": vx.round(1), "VIX 20d high": vmax.round(1),
+                            "QQQ wk %": (sh * 100).round(1), "puts wk %": (csp * 100).round(1)})["2026-08":]
+        print("\n2026 path\n", p26.to_string())
+        x = csp.where(path[25] == "puts", sh)["2026-08":]
+        print(f"2026-08..now: rule {((1 + x).prod() - 1) * 100:.1f}%, shares {((1 + sh['2026-08':]).prod() - 1) * 100:.1f}%, "
+              f"puts always {((1 + csp['2026-08':]).prod() - 1) * 100:.1f}%")
