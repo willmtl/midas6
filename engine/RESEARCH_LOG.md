@@ -10646,3 +10646,9 @@ scaled x1.20: 18.9% / 0.85).
   + 0.4 x OTM skew; no bid/ask): beta3 own-stock ATM 12.4 / 0.69 / -34.5, 5% OTM 17.1 / 0.80 / -38.7, 10% OTM 21.0 / 0.86 /
   -42.4; QQQ puts sized by beta 0.78-0.96, DD not lower (picks fall on their own). fall5 0.45-0.94. All below unhedged 1.10.
 Verdict: puts cost more than they save; cut drawdown by entry instead: half at the 10% dip, half at the 10% bounce off the low.
+
+## 2026-12-19 Final wheel: mid fills x put leverage (wheel_mid_lev.py)
+CAGR / Sharpe / DD, IS 2020-23 / OOS 2024+:
+- bid/ask 1.0x 31.22 / 1.83 / -9.56; 1.25x 38.97 / 1.79 / -12.95; 1.5x 46.85 / 1.77 / -16.05; 2.0x 62.23 / 1.75 / -21.81
+- mid 1.0x 31.39 / 1.84 / -9.18 (IS 33.50/1.92, OOS 29.46/1.77); 1.5x 47.36 / 1.78 / -16.06; 2.0x 62.92 / 1.76 / -21.65 (OOS 56.99/1.65)
+Mid fills add only ~+0.2-0.7 CAGR (7d QQQ spreads are tight). Leverage scales CAGR ~linearly, Sharpe -0.03 per +0.25x, DD ~x lev.
