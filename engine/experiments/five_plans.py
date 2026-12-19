@@ -5,7 +5,7 @@ One trade at a time per ticker and plan. Fill 'mid': entries and profit targets 
 (market order); fill 'ba': everything at bid/ask. Legs without a quote are valued at intrinsic. P&L per trade in % of
 spot and of capital (max loss at expiry for the defined-risk ones, the net debit for the PMCP, 20% of spot for the big
 lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on the signal day.
-Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
+Arg `roll`: tested short leg (|delta| >= .5) rolled out ~40 DTE, same strike or .25 delta, once per leg. Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
 20% of spot as capital.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more]"""
 import dataclasses, sys, numpy as np, pandas as pd
@@ -73,7 +73,19 @@ if 'more' in sys.argv:
     PLANS = MORE
 
 
-def run(tk, p, fill, gate=None):
+def roll_leg(t, d, l, how):                  # replacement short leg ~40 DTE past the old expiry: same strike or ~.25 delta
+    if how == 'd25':
+        o = leg(t, d, l['right'], ('d', .25), 40)
+        return o if o is not None and o.expiration > l['expiration'] else None
+    s = t.surface(d, l['right'], bt.rate[d])
+    s = s[(s.expiration > l['expiration']) & (s.bid > 0)]
+    if s.empty:
+        return None
+    s = s[s.expiration == s.expiration.iloc[(s.dte - 40).abs().argmin()]]
+    return s.iloc[(s.strike - l['strike']).abs().argmin()]
+
+
+def run(tk, p, fill, gate=None, roll=None):
     t, rows, tried = bt.t[tk], [], 0
     S = t.close; sess = [d for d in bt.sessions if d in S.index and d in t.chain]
     i = 0
@@ -96,17 +108,32 @@ def run(tk, p, fill, gate=None):
         cap = p['cap'](L, x0, cost)
         best = cost - max(sum(l['q'] * intr(l['right'], l['strike'], x) for l in L) for x in np.linspace(0, 3 * x0, 3001))
         exp = min(l['expiration'] for l in L)
+        cost0 = cost
         path = {}                               # daily mark P&L in % of entry spot (realized on the exit day)
         for j in range(i + 2, len(sess)):
             d, x = sess[j], S[sess[j]]
+            for l in L:                         # legs past their expiry stay settled at intrinsic on that day
+                if roll and 'set' not in l and d >= l['expiration']:
+                    l['set'] = intr(l['right'], l['strike'], x)
             m = [quote(t, bt, d, l) if d < l['expiration'] else None for l in L]
-            v = [mid(o) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
-            vb = [(o.bid if l['q'] > 0 else o.ask) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
+            v = [l['set'] if 'set' in l else mid(o) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
+            vb = [l['set'] if 'set' in l else (o.bid if l['q'] > 0 else o.ask) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
             dl = [o.delta if o is not None else float(intr(l['right'], l['strike'], x) > 0) for o, l in zip(m, L)]
             pm, pb = sum(l['q'] * a for l, a in zip(L, v)) - cost, sum(l['q'] * a for l, a in zip(L, vb)) - cost
+            if roll:                            # tested short leg (|delta| >= .5): buy back at the ask, sell the new one; once per leg
+                for k, (l, o) in enumerate(zip(L, m)):
+                    if l['q'] < 0 and o is not None and not l.get('rolled') and abs(o.delta) >= .5:
+                        n = roll_leg(t, d, l, roll)
+                        if n is None:
+                            continue
+                        cost += -l['q'] * o.ask + l['q'] * (mid(n) if fill == 'mid' else n.bid)
+                        L[k] = dict(right=l['right'], strike=n.strike, expiration=n.expiration, q=l['q'], e=mid(n), rolled=True)
+                        v[k], vb[k], dl[k] = mid(n), n.ask, n.delta
+                pm, pb = sum(l['q'] * a for l, a in zip(L, v)) - cost, sum(l['q'] * a for l, a in zip(L, vb)) - cost
+                exp = max(l['expiration'] for l in L)
             path[d] = pm / x0 * 100
             why = 'expiry' if d >= exp else p['exit'](dict(pnl=pm, x=x, L=L, v=v, dl=dl, held=j - i - 1, dte=(exp - d).days,
-                                                           cost=cost, cap=cap, best=-best))
+                                                           cost=cost0, cap=cap, best=-best))
             if why:
                 pnl = pm if why == 'tp' and fill == 'mid' else pb
                 path[d] = pnl / x0 * 100
@@ -139,6 +166,24 @@ if 'hold' in sys.argv:                   # same entries, exits disabled: settled
     w = o.pivot_table(index=['plan', 'tk', 'fill'], columns='exits', values=['pnl_spot', 't', 'win', 'days'])
     w.columns = [f'{a}_{b}' for a, b in w.columns]
     pd.set_option('display.width', 300); print(w.round(2).to_string())
+    sys.exit()
+if 'roll' in sys.argv:                   # tested short leg rolled out ~40 DTE (same strike / .25 delta) vs no roll; tp kept, stops off when rolling
+    rows = []
+    for name in [n for n in {**PLANS, **MORE} if n.split()[0] in ('big', 'bullish', 'reverse', 'call') and 'backspread' not in n]:
+        p = {**PLANS, **MORE}[name]
+        tp = lambda s, e=p['exit']: 'tp' if e(s) == 'tp' else None
+        V = {'managed': (p, None), 'expiry': ({**p, 'exit': lambda s: None}, None),
+             'roll K + tp': ({**p, 'exit': tp}, 'K'), 'roll K hold': ({**p, 'exit': lambda s: None}, 'K'),
+             'roll .25d + tp': ({**p, 'exit': tp}, 'd25'), 'roll .25d hold': ({**p, 'exit': lambda s: None}, 'd25')}
+        for tk in ('SPY', 'QQQ'):
+            for fill in ('mid', 'ba'):
+                for ex, (q, how) in V.items():
+                    r, _ = run(tk, q, fill, roll=how)
+                    if len(r) > 1:
+                        rows.append(dict(plan=name[:22], tk=tk, fill=fill, exits=ex, **summ(r)))
+    o = pd.DataFrame(rows); o.round(3).to_csv('engine/reports/five_plans_roll.csv', index=False)
+    pd.set_option('display.width', 300)
+    print(o[['plan', 'tk', 'fill', 'exits', 'trades', 'pnl_spot', 't', 'win', 'h2020_23', 'h2024_26', 'worst', 'days']].round(2).to_string(index=False))
     sys.exit()
 if 'gates' in sys.argv:                  # each plan entered only on gate days; 10 plans x 9 gates x 2 tickers = 180 tests
     from engine import indicators as ind
