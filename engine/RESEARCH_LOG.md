@@ -10688,3 +10688,20 @@ Whole stack levered (shortcut: L x daily all-in return minus (L-1) x T-bill+1.5%
 - crash put spread full 1.25x 48.99 / 1.95 / -14.08 | 42.89 / 1.81; 1.5x 59.06 / 1.92 / -17.62
 Promising: a bigger calendar raises CAGR and Sharpe in both halves (loss capped at the weekly debit; 3x = up to 3% a week).
 The crash put spread stops paying past -10%, so a -20% gap is covered only to -10%. Not adopted live; gap stress not run.
+
+## 2026-12-19 Weekly double calendar size, gap stress, calendar streaks (stack_dcal_size.py)
+On wheel + held-shares put spread + quarter-size monthly 3% crash put, all-in CAGR / Sharpe / DD, edge all / IS / OOS:
+| Calendar size | All-in | Edge | 1.25x stack: all / OOS, worst day |
+|---|---|---|---|
+| 1x | 38.54 / 1.98 / -11.41 | +3.11 / +12.65 / +3.99 | 47.97 / 1.93 / -15.21, OOS 46.11 / 1.81, -7.4% |
+| 2x | 40.46 / 2.03 / -11.52 | +4.80 / +12.94 / +6.45 | 50.50 / 1.98 / -15.35, OOS 49.60 / 1.87, -8.1% |
+| 3x | 42.36 / 2.06 / -11.63 | +6.46 / +13.21 / +8.89 | 53.02 / 2.01 / -15.51, OOS 53.11 / 1.92, -8.8% |
+| 4x | 44.26 / 2.08 / -12.79 | +5.90 / +12.32 / +11.32 | 55.53 / 2.03 / -15.83, OOS 56.63 / 1.95, -9.5% |
+| 5x | 46.15 / 2.08 / -14.31 | +4.22 / +12.15 / +13.46 | 58.02 / 2.04 / -17.67, OOS 60.17 / 1.97, -10.1% |
+Instant gap, worst day, % of equity (-10% / -20% / -20% at 1.25x): wheel alone -17.1 / -26.5 / -33.2; 1x -23.4 / -32.5 / -40.6;
+2x -24.4 / -33.5 / -41.9; 3x -25.4 / -34.5 / -43.1; 4x -26.4 / -35.5 / -44.4; 5x -27.4 / -36.5 / -45.6 (calendar debit counted
+fully lost; worst day can stack shares + a fresh put, so wheel alone exceeds the gap).
+Calendar alone at 1x, 276 weeks: losing 43%, mean +0.03% a week, worst week -1.18%, longest losing run 6 weeks, worst 4 weeks
+-1.78%, worst 13 weeks -1.74%, sleeve DD -2.17%; years 2020 +3.22, 2021 -0.38, 2022 +0.62, 2023 +0.50, 2024 +0.77, 2025 +3.34, 2026 +1.48.
+Sharpe plateaus at 4-5x, DD and edge turn at 4x: 3x is the knee. Gap risk is the shares + held-shares put spread, not the calendar
+(+1 pt per 1x). Not adopted live.
