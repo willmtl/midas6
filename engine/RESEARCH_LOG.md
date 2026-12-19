@@ -10196,3 +10196,23 @@ Three reasons no forward edge:
    war threats +5.3 and labelled war +8.7 at 40d, yen +4.2 at 10d.
 Post-event excess from day-0 close: ~0 (|t| < 2) except QE +8.0% 40d (t 2.1, n 8) and foreign votes +1.9% 10d (t 2.7, n 6).
 Next: test the event-day reaction (fade the day-0 drop) against non-event days with the same drop and the same prior selloff.
+
+### 2026-12-19 Big upper wick green day: buy at the close, sell at the next open
+`engine/experiments/top_wick_overnight.py` (load() of no_top_wick_nextday.py; 2,632 tickers 2017-2026, $5+, 20d $vol >= $20M).
+Overnight = next official open / close - 1; excess vs the ticker's average night and vs SPY's same night; book = nightly
+equal-weight of all signals (MOC in, MOO out), cash otherwise.
+
+| stocks | n | gap bp | vs avg night (t) | vs SPY (t) | 17-20 / 21-23 / 24-26 | 3d / 10d / 40d excess |
+|---|---|---|---|---|---|---|
+| all days | 2.76M | 4.1 | 0 | 0.4 | 2.3 / -2.9 / 0.4 | 0 |
+| green, wick < 50% | 1.17M | 4.3 | 0.3 (0.1) | 1.6 | 3.0 / -2.3 / -0.2 | -5.9 / -10.0 / -24.2 |
+| green, wick >= 50% | 208k | 10.4 | 6.8 (3.7) | 4.3 (4.9) | 11.8 / 4.7 / 3.5 | 5.5 / 3.8 / 14.8 |
+| 75%+ | 31k | 12.8 | 9.4 (3.8) | 5.8 (3.5) | 17.9 / 5.9 / 4.5 | 14.2 / 5.9 / 22.2 |
+| >= 50%, small range | 132k | 8.0 | 3.8 (2.4) | 3.5 | 10.5 / 2.2 / -1.8 | |
+
+Stocks book Sharpe / CAGR (in ~92% of nights): wick >= 50% 1.90 / 26.7% at 0 bp, 1.54 / 20.9% at 2 bp, 1.00 / 12.7% at 5 bp
+round trip; all stocks every night 0.80 / 0.38 / -0.25. By era (0 bp) 2.87 / 1.26 / 1.21. By 20d $vol: $20-100M +8.0 bp (t 4.0),
+$100-500M +5.3 (t 2.9), $500M+ +8.8 (t 3.3) but 2024-26 only +1.7 bp in the $500M+ names.
+SPY/QQQ/IWM/DIA: n 576, +8.2 bp (t 2.2), 2024-26 +0.6; book (15% of nights) Sharpe 1.08 vs 0.91 every night; not a trade.
+Verdict: lead on stocks (intraday-reversal / overnight bounce, cf. Lou-Polk-Skouras tug of war); decaying, the most liquid
+names ~2 bp now, i.e. about the auction cost. Untested: SPY-hedged book, real MOC/MOO fees + impact, survivorship of the bars cache.

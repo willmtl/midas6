@@ -19,12 +19,14 @@ def load(path):
     if len(d) < 300:
         return None
     o, h, l, c = (d[f'adj_{k}'] for k in ('open', 'high', 'low', 'close'))
-    liq = (d.close >= 5) & ((d.close * d.volume).rolling(20).mean() >= 20e6)
+    dv = (d.close * d.volume).rolling(20).mean()
+    liq = (d.close >= 5) & (dv >= 20e6)
     rng = h - l
-    f = pd.DataFrame({'tk': path.stem.split('_')[0], 'day': d.index, 'green': c > o, 'w': (h - c) / rng.where(rng > 0),
+    f = pd.DataFrame({'tk': path.stem.split('_')[0], 'day': d.index, 'green': c > o, 'dv': dv.values, 'w': (h - c) / rng.where(rng > 0),
                       'big': rng / c >= (rng / c).rolling(60).median().shift(1),
                       'cc': c.shift(-1) / c - 1, 'gap': o.shift(-1) / c - 1, 'oc': c.shift(-1) / o.shift(-1) - 1,
-                      'hh': (h.shift(-1) > h).astype(float), 'oh': (o.shift(-1) > h).astype(float)})
+                      'hh': (h.shift(-1) > h).astype(float), 'oh': (o.shift(-1) > h).astype(float),
+                      **{f'f{k}': c.shift(-k) / c - 1 for k in (3, 10, 40)}})
     f = f.replace([np.inf, -np.inf], np.nan)   # zero adjusted prices in a few files
     f = f[liq & (f.cc.abs() < 1)].reset_index(drop=True)   # |day| >= 100% = bad adjusted print
     f['ex'] = f.cc - f.cc.mean()   # mean over the tradable days only
