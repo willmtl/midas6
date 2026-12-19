@@ -57,3 +57,14 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
             sel = [L for (L, v), qq in zip(g, q) if qq == b]
             vals = [v for (_, v), qq in zip(g, q) if qq == b]
             table(sel, f"Q{b+1} {min(vals):.2f}-{max(vals):.2f}")
+
+# oversold: min Wilder RSI(14) over the 5 days up to the first green
+dc = d.Close.diff()
+rsi = (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / 14).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / 14).mean()))
+rmin = rsi.rolling(5).min().values
+for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+    g = [(L, rmin[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 30)]
+    print(f"\n{T} {name}, first green after >= 1 red, by min RSI(14) in last 5 days")
+    print(f"{'RSI14 min':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
+    for a, b in [(0, 30), (30, 40), (40, 50), (50, 101)]:
+        table([L for L, v in g if a <= v < b], f"{a}-{min(b, 100)}")
