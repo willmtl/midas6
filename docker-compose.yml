@@ -244,8 +244,8 @@ services:
 
   sentiment:
     build: ./sentiment
-    # daily: trending snapshot, then transcripts (capped so the next snapshot is never skipped)
-    command: sh -c "python manage.py migrate --noinput && while true; do python manage.py trending; timeout 20h python manage.py transcripts; sleep 4h; done"
+    # daily: trending snapshot, transcripts (capped so the next snapshot is never skipped), brand labels
+    command: sh -c "python manage.py migrate --noinput && while true; do python manage.py trending; timeout 20h python manage.py transcripts; python manage.py brands; sleep 4h; done"
     restart: unless-stopped
     volumes:
       - ./sentiment:/app
@@ -254,6 +254,7 @@ services:
         condition: service_healthy
     environment:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
 
 volumes:
   pgdata:
