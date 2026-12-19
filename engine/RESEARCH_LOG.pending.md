@@ -461,3 +461,26 @@ Verdict: nothing adopted.
   Result: 43.54 / 2.04 / -10.78 over 172 puts; the 0.20/0.05 spread is 40.18 / 1.97 and the wheel alone 32.63 / 1.83.
   The tab is built by `wheel_strangle.py nakedpage` into qqq_wheel_naked_chart.json, rendered with chart_html.py, and injected as iframe f8.
   Candidate, not in live: a -20% gap costs about 38% of equity.
+
+### 2026-12-16: crash-put take re-test on the final wheel (`engine/experiments/wheel_crash_take.py`)
+Monthly 30d QQQ put x0.5 next to the final wheel (mid fills, tie rule), half/all sold at the bid when bid >= k x cost. Edge vs leverage frontier 0.5-1.6, per window (all / ex-Mar20 / 2021+).
+- Hedge alone, no take: 3% OTM 30.70/1.87/-8.56, edge +4.62 / +3.90 / +4.28; 5% OTM edge +1.09 / +0.80 / +1.36.
+- Take 50% (3% OTM): 1.5x +0.77, 2x +0.90, 2.5x +1.75, 3x +1.58, 4x +1.87 (Sharpe 1.89-1.93 but DD -9.6..-10.2); take 100% always negative (-2.6..-4.7). 5%/8% OTM takes ~0 or negative. 45/60d, x0.25/x1.0, +1 session delay: edge -0.8..+1.9.
+- Placebo (same holding sessions, random months, 200 draws): real edge below placebo mean, p 0.81-0.93 at 2x and 3x: the trigger adds nothing.
+- 3% 2x takes: 27 of 28, 18 beat holding to month-end exit, +$15k total.
+- Walk-forward (k, frac, otm) by year 2021+: 25.13/1.71/-12.53 edge -6.66 vs wheel 27.38/1.78/-10.78.
+Verdict: take refuted (lowers edge vs plain hedge; trigger = placebo). Plain 3% OTM 30d x0.5 monthly put is the better variant: Sharpe 1.87 vs 1.83, edge +3.9..+4.6 in all windows; not adopted, year-by-year and month placebo not yet run.
+(Recovered 2026-12-18 from orphaned agent worktree agent-a1693fd4c06694852; script copied to main.)
+
+### 2026-12-16/17: wheel ideas batches 11, 12, 13 (`engine/experiments/wheel_ideas_batch11.py`, `wheel_ideas_batch12.py`, `wheel_ideas_batch13.py`)
+Scripts written, NOT RUN: no results recorded anywhere (batch 11 recovered from orphaned worktree agent-a1693fd4c06694852;
+batch 12/13 committed d7eac53 "results pending"). Ideas covered are in each script's docstring (45-DTE puts, stall calls,
+two-step puts, post-earnings call spread, hedge legging, half-sell, pause after losses, strip; time-value call floor, diagonal
+hedge, semis skew, rebound spreads, 5-min bracket, CPI/FOMC diagonal; pullback entry, call buy-down, call DTE by signal,
+collateral buffer, roll cap, put stop + bear spread, wide vs narrow spreads, hedge widen). Untestable as written: SQQQ call
+spread (no chains), NDX-addition call spreads (no PIT announcement dates). Status: open, run before drawing conclusions.
+
+### 2026-12-18: tastylive transcript tooling (`engine/experiments/tasty_dl.sh`, `tasty_text.py`, `tasty_mine.py`)
+Pipeline only, no study result: captions -> plain text -> keyword-window rule passages (batches of ~60k words) for rule
+extraction. Local cache engine/.cache/tasty is empty on this host. Tested so far from it: tasty canon strangle (see 2026-12-18
+entries in RESEARCH_LOG.md, no tradable edge).
