@@ -9291,6 +9291,17 @@ Filled gap: <1% +0.14 t 2.1, 1-3% +0.23 t 1.9, 3-7% +0.08, 7-15% +0.56 t 2.9 (n 
 Extended gap: 1-3% -0.17 t -2.4 and >15% -0.27 t -2.1, both pre-2008 driven (2020+ 1-3% flips to +0.16). ATH x size: nothing.
 Verdict: ATH distance adds one lead (gap up filled 7-15% below ATH, ~+0.5%/5d), 15 cells tested, not a book yet.
 
+## 2026-12-19: Gap-up search + standalone book (`engine/experiments/gap_up_search.py`, `gap_up_book.py`): candidate edge
+Search: 30 gap-day conditions, singles + 2-way pairs, 1751 tests, IS 1993-2009 / OOS 2010+, same-day close info barred from the open->close target (look-ahead gave fake t ~30).
+Survivor: gap up that closes in the bottom 20% of its range (clv < 0.2) with VIX up on the day -> bounce. 5d excess IS +0.51% t 4.07, OOS +0.40% t 2.98; QQQ t 3.45, IWM 3.15, DIA 3.74.
+Book (long from the gap-day close, hold N days, else cash, 2 bps per trade), CAGR / Sharpe / DD:
+SPY B&H 10.56 / 0.63 / -55.2. Hold 3: 7.36 / 0.85 / -13.2, 20% exposure, 499 trades, eras 0.83 / 0.75 / 1.09; next-open entry 6.19 / 0.75. Hold 5: 8.48 / 0.80 / -18.9.
+Placebo (random entry days, same count): real 0.85 vs mean 0.24, p95 0.50, p 0.000.
+Gap-specific: same weak close on non-gap days Sharpe 0.58 (2020+ 0.32). Without the VIX filter: 0.81 but DD -25.8.
+QQQ hold 5: 11.62 / 0.77 / -22.5 vs B&H 10.40 / 0.50 / -83.0. IWM 8.52 / 0.66 vs 0.45. DIA 7.28 / 0.72 vs 0.55.
+Sensitivity SPY Sharpe, clv 0.1-0.5 x hold 2-7: 0.69-0.86 everywhere (hold 1 0.45-0.63, hold 10 0.52-0.72) = no knife edge.
+Cash at T-bill: lev 1 9.48 / 1.07 / -13.0; lev 2 (margin T-bill+1%) 15.79 / 0.92 / -25.2; lev 3 21.55 / 0.87 / -36.3 (Sharpe on raw returns, not excess).
+Verdict: candidate. Real, robust, cross-asset, all eras; CAGR below B&H unlevered (20% exposure); needs clv + VIX known just before the close (MOC).
 ## 2026-12-18 Short puts by 52-week range / ATH distance (engine/experiments/put_52wk.py)
 Question: are short puts safer on good stocks at the 52-week low, and unsafe near the all-time high? Standalone.
 Every Friday close, 49 large caps with cached chains 2020-2025, 0.20-delta put at bid - $0.65, held to expiry close.
@@ -10243,6 +10254,16 @@ From the close before: 3d P dip 5% 31% vs 2% base = the hit is on day 0. From th
 (median +0.6) but mean excess -0.15 (t -0.2, COVID/Liberation Day -7.7 drag), 10d -1.2 (t -1.1), 40d -0.2 (t -0.1).
 Verdict: events do move the market, on day 0 and in the build-up; neither is tradable ex ante. Early triggers = mostly
 false alarms with ~1-week lead; day-0 buy = median bounce only. No rule.
+
+## 2026-12-19 Top-wick overnight signal by trend (engine/experiments/top_wick_trend.py)
+Stocks, green day with upper wick >= 50%, split by close vs 50d / 200d mean. Raw = plain forward return from the signal
+close; excess = minus the ticker's own mean for that horizon.
+- Raw 40d return of signals is +1.2..+2.1% (normal stock drift); excess is what matters.
+- Overnight (next open) excess: uptrend +5.7 bp (t 3.5), downtrend +8.2 bp (t 2.7) on 50d; 200d same (+5.4 / +8.4). Works both ways, a bit more in downtrends.
+- 40d excess, signal vs all days in the same trend: 50d up -55 vs -65 bp, 50d down +104 vs +78; 200d up -37 vs -51, down +76 vs +60.
+  The signal adds only +10..+26 bp over its trend bucket; the 40d gap between trends is general mean reversion (below-trend
+  stocks beat above-trend ones over 40d), and it flips by era (2021-23 negative for both). No 40d edge from the wick.
+- Verdict: unchanged. Only the overnight gap; trend does not unlock a longer hold.
 C) Event before the event + cascade (1997+). Full events (any family, deduped 30d); selloff start = S&P 40-session high
 before; chain = early onsets of all 7 families from there. 45 full events came after a 5%+ S&P selloff: first signal
 oil 12, dollar 8, GPR news 7, yield 6, VIX 5, yen 4, credit 3; mean lead 22 sessions; chains differ every time
@@ -10289,3 +10310,24 @@ credit (11-27) > VIX (12-11); 3-4 families active 2026-11-01..12-13, 2 now.
 
 - Negative at all three horizons (40d sum −14 to −25 pts) and in both IS and OOS.
 - **Why:** the butterfly only forms when the market already moved your way: butterflies average +0.47, non-transforms −1.14. The ATM spread pays bid/ask on entry, and on the exit when it doesn't transform.
+E) User: sell cash-secured puts during a cascade, full shares otherwise. Cboe PUT index (monthly ATM S&P put, T-bill
+cash; PUT.csv daily only from 2007) vs SPY total return, switch on prior close's family count, 2007-2026 (CAGR/Sharpe/DD):
+SPY 10.24/0.60/-55.2; PUT 8.48/0.59/-37.1; static 50/50 9.53/0.63/-45.8; PUT while 1+ 8.22/0.63/-37.7;
+2+ 8.72/0.62/-38.3 (2009-19 Sharpe 1.01 vs SPY 0.92, 2020+ 0.59 vs 0.71); 3+ 9.02/0.60/-43.0; cash while 3+ 7.12/0.60/-23.5.
+Placebo (random 20-session PUT blocks, same 31% share) Sharpe p 0.42. Switching = a static SPY/PUT mix; DD cut comes from
+holding puts, not from timing. Refuted. Shortcut: mid-month switch into PUT at index level; no Nasdaq put-write index.
+
+### 2026-12-19 Event onset F/G: weekly 0.20-delta cash-secured puts by cascade, shares at the VIX peak
+`engine/experiments/event_onset.py` parts F, G. Black-Scholes weekly 0.20-delta put, IV = VIX (SPY) / VXN (QQQ) x m; results hinge on m.
+- F) puts while 1+/2+/3+ families vs shares, 1997+. SPY m1: shares 9.91/0.63/-53.8, puts always 8.56/1.41/-20.0, puts while 1+ 9.65/1.21/-19.1, 2+ 0.77, 3+ 0.68. QQQ m1: shares 10.49/0.52/-82.9, puts always 6.17/0.74/-55.8, 2+ 6.90/0.49. m 0.85: QQQ puts always -1.14/-0.07. Placebo p 0.49-0.70. Refuted.
+- G) user rule on QQQ: new cascade (2+ families) -> puts; VIX 20d high >= 25 (or 30) and VIX <= 80% of it -> shares. m1: V25 7.47/0.46/-77.9 (p 0.72), V30 8.20/0.52/-61.2 (p 0.56) vs shares 10.49/0.52, puts always 6.17/0.74. m 0.85: 0.31 both. 2026-08..now: rule -7.0%, shares -13.3%, puts always +5.4%; switched to shares 11-09 (VIX 28 pullback), before the 35.9 peak, then ate -2.6/-1.6/-3.0/-3.6 weeks. Refuted: 2026 helped vs shares only because puts beat shares in a down tape; over 1997+ the switch adds nothing over random weeks.
+
+## 2026-12-19 Shooting star (big top wick) as bearish reversal (engine/experiments/shooting_star.py)
+Stocks, either colour, upper wick (high - max(open, close)) >= 50% / 66% of range, body <= 30%; context any / above 50d /
+after 10-session gain >= 10%. Excess = minus the ticker's own mean per horizon; baseline = all days in the same context.
+- Any context, star 50% (n 329k): P(down next day) 0.48 = all days; excess 1d +2.9 bp, 3d +4.9, 10d +0.7, 40d +16.8, all |t| < 1. 66% same.
+- Above 50d: star 1d +0.7 / 40d -52 bp vs all above-50d days -1.4 / -65 (the -65 is trend mean reversion, not the candle).
+- After a 10%+ run-up: star 1d -4.5 vs all -3.4, 40d +62 vs +39; red star 1d +2.1, green -10.5 (t -1.4). Eras flip sign.
+- Verdict: no reversal signal, bearish or bullish, at any horizon. Big top wick only = the small overnight bounce already logged.
+- H) same rule on real QQQ puts (cached EOD chains, 362 Fridays 2020-01..2026-12): put nearest 0.20 delta (IV from own mid) on the 5-9 day expiry, sold at bid, held to expiry. Chain IV ~0.90 x VXN. 2020+: puts always 11.32/2.31/-9.4 (2020-22 1.37, 2023+ 4.94), shares 20.13/1.09/-27.3, 50/50 16.02/1.44, rule V25 16.44/1.15/-18.4 (p 0.46), V30 17.51/1.26/-18.4 (p 0.33). 2026-08..: rule +2.9%, shares +9.2%, puts +4.6%. Refuted: the switch lands between its two legs, below a static 50/50; Sharpe-first answer = puts all the time. Weekly marks only (no intra-week drawdown), cash-settled, no rolls.
+  Levered (extra notional at T-bill): x2 20.12/2.01/-18.6 = shares CAGR at 2/3 the DD; x3 29.28/1.90/-27.5 vs shares 20.13/1.09/-27.3.
