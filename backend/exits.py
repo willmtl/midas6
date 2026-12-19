@@ -25,6 +25,19 @@ def bracket(o, h, l, c, i, H, tp, sl):
     return max(tp, oo[up[0]] / e - 1) if up.size else c[i + H] / e - 1
 
 
+def ride(o, h, l, c, rs, i, n=63, tp=None, sl=None, rx=None):
+    """exit price and day: stop, then target (gaps fill at the open; stop first on a day touching both), RSI(14) close, else day n"""
+    e = o[i + 1]
+    for j in range(i + 1, i + n + 1):
+        if sl and l[j] <= e * (1 + sl):
+            return min(e * (1 + sl), o[j]), j
+        if tp and h[j] >= e * (1 + tp):
+            return max(e * (1 + tp), o[j]), j
+        if rx and rs[j] > rx:
+            return c[j], j
+    return c[i + n], i + n
+
+
 def cols(tg=TG):
     return ["best"] + [f"+{g:.0%}" for g in tg]
 

@@ -319,3 +319,35 @@ All bands as one system, walk-forward (picked on 1999-2012, traded 2013-2026; SP
 top 2 entries per band, 5 slots of 20%, +20% target / -20% stop: 6.6 trades/yr, win 75%, 48% reach +10%, invested 25%;
 CAGR 10.2% idle cash (DD -28%), 20.1% idle in SPY (DD -32%), losing years 1 of 14. Hold 63d / RSI(14) > 70 exits: 18.5-19.6%.
 Full sample 1999-2026 (SPY 8.4%, DD -55%): 12-19% idle in SPY, DD -42..-55%.
+
+## Bounce gates: triggers x gates per drop band (`backend/bounce_gates.py`)
+
+The script tests 28 buy-back triggers and 32 gates on each drop band (68 stocks plus SPY/QQQ, 1999-2026, 42-day window). A target counts only if it is reached before a -20% low.
+
+The triggers include:
+- daily RSI(14) crossing a level, from 20 to 50;
+- RSI(14) crossing its SMA14 or EMA9, with or without an RSI cap;
+- the live weekly RSI(14) crossing a level or crossing its own average;
+- the Pine DD BUY, the Sortino-RSI crossing its EMA, and the DD score crossing 0;
+- 1, 2 or 3 bullish RSI divergences in a row.
+
+Rankings use the worse of the two halves (1999-2012 and 2013-2026). The walk-forward rows pick the rule on 1999-2012 only.
+
+| Band | Best trigger | Best full-sample rule (n, n/yr) | Hit rates | Walk-forward 2013-2026 |
+|---|---|---|---|---|
+| -20..-25% | RSI first < 35 (base 53% reach +10%) | + very fast drop (<= 63d from the high) + SPY weekly RSI < 40 + breadth <= 25% (83, 3.0) | +10% 72, median best high 15.7% | RSI first < 25 + QQQ RSI < 30 + breadth <= 25%: 61% reach +10%, vs 49% for the trigger alone (n 23) |
+| -25..-30% | weekly RSI first < 35 (base 59%) | + VIX > 30 + very fast drop + ADX > 30 (52, 1.9) | +10% 87, +20% 48, best high 20.1% | the rule with divergence x1 fell to 42% (vs 58% alone): overfit |
+| -30..-40% | weekly RSI first < 35 (base 33% reach +20%) | + VIX > 30 + QQQ RSI < 30 + no earnings gap (48, 1.7) | +20% 56, +30% 31, best high 22.2% | n 8 reaching +20% 50%; exit at RSI(14) > 70 gave a mean of +21% |
+| -40..-50% | weekly RSI crosses above 50 (base 48% reach +20%) | + QQQ <= -20% (101, 3.6) | +20% 49, best high 19.5% | the pick was too rare (n 1) |
+| <= -50% | RSI first < 25 (base 50% reach +30%) | + VIX > 30 + ulcer > 15 + breadth <= 25% (53, 1.9) | +30% 70, +40% 51, best high 46% | RSI first < 25 + Sortino-RSI > EMA + ulcer > 15: 6 of 6 reached +10%, median best high 31.5% |
+| SPY/QQQ -10% | weekly RSI crosses above 40 | + breadth <= 40% (34) | +5% 91% | |
+| SPY/QQQ -15% | weekly RSI first < 35 (26) | | +5% 69% | 82% (n 11) |
+| SPY/QQQ -20% | close back above 20d | + RSI > its SMA14 (36) | +5% 89%, +10% 58% | |
+
+What helped:
+- Weekly RSI is the best trigger on the -25%, -30% and -40% bands. Daily RSI first < 25-35 is best on the shallowest (-20%) and deepest (<= -50%) drops.
+- RSI(14) crossing its own SMA14 or EMA9 sits mid-pack as a trigger (50-60% reach +10%), close to the first RSI < 30. As a gate ("RSI > its SMA14") it only helps the index -20% band (87% to 89%).
+- Market gates matter most: VIX > 30, breadth <= 25%, SPY weekly RSI < 40, a fast drop. Pine Sortino-RSI > EMA helps the -25% and <= -50% bands. The Pine DD BUY and DD score > 0 triggers are mid-pack.
+- RSI divergence, 1, 2 or 3 in a row (swing lows +-5 bars, each lower in price and higher in RSI): no edge. x1 is about as good as the base; x2 and x3 are rare (fewer than 1 per year per band) and not better. It was the walk-forward pick on the -25% band and failed out of sample.
+
+Caveats: the gates are greedy picks out of 32 with n around 50, so the full-sample rows are optimistic; trust the walk-forward rows. Survivor stocks, no costs.
