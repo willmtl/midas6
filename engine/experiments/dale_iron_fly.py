@@ -5,6 +5,9 @@ when SPX moves credit - 5 points from the latest fly's strike, open another fly 
 (article's 20 -> 15/20 and 15 -> 10/15 examples). Skips 3rd Wednesday, last trading day of the month, FOMC days.
 SPXW 1-minute NBBO (dl_chain1m.py), sell bid / buy ask, $0.65 a leg. Stop fills: "trigger" at the trigger minute's
 quotes, "next" at the next minute's. ENV: EM (0.83), MAXF (max flies a day, 6), LAST (no new fly after, 15:30).
+Discretion variants (all configs in one pass, next-minute fills): WC = wings by cost, narrowest of 50..20
+with both longs at ask <= WC (his ~0.40 target; 0 = time schedule); ROLL = after a stop, open a fresh ATM fly
+(more time value); K = remove distance in credits (1 = his rule).
 Book: 1 lot per fly on a $100k account (his stated minimum; flies ~25-30% of it), so day return = pts / 1000."""
 import os
 import re
@@ -21,6 +24,7 @@ FOMC = set(pd.to_datetime(re.search(r'FOMC = """(.*?)"""', (Path(__file__).paren
 spy = data.bars('SPY')['close']
 idx = spy.index[spy.index >= '2021-01-01']
 month_end = set(pd.Series(idx, index=idx).groupby([idx.year, idx.month]).max())
+CFG = os.environ.get('CFG', '0/0/1 .4/0/1 0/1/1 .4/1/1 .4/1/.5 .4/1/.75 .4/1/1.5 .4/1/2').split()  # wc/roll/k
 days = [d for d in idx if (d >= pd.Timestamp('2022-05-16') or d.weekday() in (0, 2, 4))
         and d not in FOMC and d not in month_end and not (d.weekday() == 2 and 15 <= d.day <= 21)]
 
@@ -30,16 +34,16 @@ def wing(t):
     return max(20, 50 - 5 * round(30 * m / 325 / 5))  # 50 at 09:35 -> 20 at 15:00
 
 
-def day(g, C, fill):
+def day(g, C, fill, wc=0, roll=0, k=1.0):
     ts = sorted(g.t.unique())
     x = {t: y.set_index('strike') for t, y in g.groupby('t')}
     S = {t: y.S.iloc[0] for t, y in x.items()}
     atm = lambda t: x[t].index[np.abs(x[t].index - S[t]).argmin()]
     em = lambda t: (x[t].loc[atm(t), ['Cb', 'Ca', 'Pb', 'Pa']].sum()) / 2
-    em0, flies, out = em(ts[0]), [], []
+    em0, flies, out, rolled = em(ts[0]), [], [], 0
     for i, t in enumerate(ts[1:], 1):
         for f in flies:  # stops
-            if f['open'] and abs(S[t] - f['K']) >= f['c']:
+            if f['open'] and abs(S[t] - f['K']) >= k * f['c']:
                 tf = ts[min(i + 1, len(ts) - 1)] if fill == 'next' else t
                 q, K, W = x[tf], f['K'], f['W']
                 try:
@@ -47,10 +51,12 @@ def day(g, C, fill):
                 except KeyError:
                     cost = max(abs(S[tf] - K), 0)  # missing leg: intrinsic of the fly
                 f['open'], f['pnl'] = False, f['c'] - cost - 8 * FEE
+                rolled = roll
         if t > LAST or len(flies) >= MAXF:
             continue
-        if not flies:
-            if em(t) > EM * em0:
+        if not flies or rolled:
+            rolled = 0
+            if not flies and em(t) > EM * em0:
                 continue
             K = atm(t)
         else:
@@ -62,6 +68,10 @@ def day(g, C, fill):
             if any(f['open'] and f['K'] == K for f in flies):
                 continue
         W, q = wing(t), x[t]
+        if wc:
+            ok = [w for w in range(20, 55, 5) if {K - w, K + w} <= set(q.index)
+                  and max(q.loc[K + w, 'Ca'], q.loc[K - w, 'Pa']) <= wc]
+            W = ok[0] if ok else 50
         if not {K - W, K + W} <= set(q.index):
             continue
         c = q.loc[K, 'Cb'] + q.loc[K, 'Pb'] - q.loc[K + W, 'Ca'] - q.loc[K - W, 'Pa']
@@ -83,10 +93,10 @@ for d in days:
     if g is None or b5 is None or not len(b5) or not (g.t == '15:55').any():
         continue
     C = g[g.t == '15:55'].S.iloc[0] * spy[d] / b5.open.iloc[-1]
-    for fill in ('trigger', 'next'):
-        rows += [dict(d=d, fill=fill, n=i, **o) for i, o in enumerate(day(g, C, fill))]
+    for cfg in CFG:
+        rows += [dict(d=d, fill=cfg, n=i, **o) for i, o in enumerate(day(g, C, 'next', *map(float, cfg.split('/'))))]
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/dale_fly_{EM}_{MAXF}.parquet')
+df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}.parquet')
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"Dale SPXW 0DTE iron flies, EM {EM}, max {MAXF} flies, last entry {LAST}, {df.d.nunique()} days traded")
