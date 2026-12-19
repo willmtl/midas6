@@ -9,6 +9,11 @@ class Video(models.Model):
     description = models.TextField(blank=True)
     transcript = models.TextField(null=True)  # null = not fetched yet, "" = none available
     transcript_lang = models.CharField(max_length=20, blank=True)
+    tags = models.TextField(blank=True)  # "|"-separated
+    brands = models.JSONField(null=True)  # null = not analyzed yet; [{brand, product, role, sentiment}], see brands command
+    main_brand = models.CharField(max_length=200, blank=True, db_index=True)  # brand the whole video is about, "" if none
+    main_product = models.CharField(max_length=200, blank=True)
+    kind = models.CharField(max_length=20, blank=True)  # review, unboxing, comparison, haul, tutorial, ad, other
     channel = models.TextField()
     views = models.BigIntegerField()  # total views at fetched_at, not views during that week
     fetched_at = models.DateTimeField(auto_now=True)

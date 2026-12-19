@@ -16,6 +16,7 @@ from engine.experiments.intraday import frame
 
 ap = argparse.ArgumentParser(); ap.add_argument('--every', type=int, default=1); ap.add_argument('--tk', default='SPY')
 ap.add_argument('--w', type=float, default=1.0); ap.add_argument('--fee', type=float, default=0.0)
+ap.add_argument('--iv', default='5m'); ap.add_argument('--mid', action='store_true')  # mid: entry at mid, exits at bid/ask
 args = ap.parse_args()
 TK, W, FEE = args.tk, args.w, args.fee / 100
 close = data.bars('SPY' if TK in ('SPXW', 'XSP') else TK)['close']
@@ -50,7 +51,8 @@ def trade(g, C, te, sides, target):
     if not x.size or any(l is None for _, l in legs):
         return {}
     col = {'P': ('Pb', 'Pa'), 'C': ('Cb', 'Ca')}
-    credit = sum(s[col[r][0]] - l[col[r][1]] for r, (s, l) in legs) - 2 * len(legs) * FEE
+    m = lambda o, r: (o[col[r][0]] + o[col[r][1]]) / 2
+    credit = sum((m(s, r) - m(l, r)) if args.mid else s[col[r][0]] - l[col[r][1]] for r, (s, l) in legs) - 2 * len(legs) * FEE
     mid = sum((s[col[r][0]] + s[col[r][1]] - l[col[r][0]] - l[col[r][1]]) / 2 for r, (s, l) in legs)
     pay = sum(max((s.strike - C) if r == 'P' else (C - s.strike), 0) - max((l.strike - C) if r == 'P' else (C - l.strike), 0)
               for r, (s, l) in legs)
@@ -101,7 +103,7 @@ def scalp(g, right):
 rows = []
 for d in days[::args.every]:
     try:
-        g = frame(TK, d, d)
+        g = frame(TK, d, d, args.iv)
     except Exception as e:
         print(d.date(), 'skip', e); continue
     if g is None or d not in close.index:
@@ -122,7 +124,7 @@ for d in days[::args.every]:
         if v is not None:
             rows.append(dict(d=d, te='10:00', struct=f'long{right}', delta=.5, mgmt='scalp', r=v))
 df = pd.DataFrame(rows)
-df.to_parquet(f'/app/engine/.cache/zerodte_{TK}_w{W:g}_f{args.fee:g}.parquet')
+df.to_parquet(f'/app/engine/.cache/zerodte_{TK}_w{W:g}_f{args.fee:g}_{args.iv}' + ('_mid' if args.mid else '') + '.parquet')
 
 
 def stats(x):

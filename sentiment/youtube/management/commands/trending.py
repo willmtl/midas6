@@ -27,7 +27,8 @@ class Command(BaseCommand):
                     views = int(v["statistics"].get("viewCount", 0))
                     video, _ = Video.objects.update_or_create(video_id=v["id"], defaults=dict(
                         week=published.date() - timedelta(days=published.weekday()), published_at=published,
-                        title=s["title"], description=s.get("description", ""), channel=s["channelTitle"], views=views))
+                        title=s["title"], description=s.get("description", ""), channel=s["channelTitle"], views=views,
+                        tags="|".join(s.get("tags", []))))
                     Trending.objects.update_or_create(video=video, region=region, date=today, defaults=dict(views=views))
                     n += 1
                 page = r.get("nextPageToken")

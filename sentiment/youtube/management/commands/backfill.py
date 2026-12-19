@@ -42,6 +42,6 @@ class Command(BaseCommand):
             for v in items:
                 s = v["snippet"]
                 Video.objects.update_or_create(video_id=v["id"], defaults=dict(
-                    week=week, published_at=s["publishedAt"], title=s["title"], description=s["description"], channel=s["channelTitle"],
+                    week=week, published_at=s["publishedAt"], title=s["title"], description=s["description"], channel=s["channelTitle"], tags="|".join(s.get("tags", [])),
                     views=int(v["statistics"].get("viewCount", 0))))
             self.stdout.write(f"{week}: {len(items)} videos")
