@@ -245,8 +245,8 @@ services:
   sentiment:
     build: ./sentiment
     # hourly: Google trending searches (feed shows only ~10 at a time), weekly top/rising searches back to 2004
-    # daily: trending snapshot, transcripts (capped so the next snapshot is never skipped), brand labels, brand search interest
-    command: sh -c "python manage.py migrate --noinput && (while true; do python manage.py searches; python manage.py history; sleep 1h; done) & while true; do python manage.py trending; timeout 20h python manage.py transcripts; python manage.py brands; python manage.py interest; sleep 4h; done"
+    # daily: trending snapshot, transcripts (capped so the next snapshot is never skipped), brand labels (videos, searches), brand search interest
+    command: sh -c "python manage.py migrate --noinput && (while true; do python manage.py searches; python manage.py history; sleep 1h; done) & while true; do python manage.py trending; timeout 20h python manage.py transcripts; python manage.py brands; python manage.py query_brands; python manage.py interest; sleep 4h; done"
     restart: unless-stopped
     volumes:
       - ./sentiment:/app
@@ -256,7 +256,24 @@ services:
     environment:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TRANSCRIPT_PROXY: ${TRANSCRIPT_PROXY:-}  # http://vpn:8888 once the vpn service runs
       PYTHONUNBUFFERED: "1"  # progress lines show in logs right away
+
+  # Proton VPN (WireGuard) as an HTTP proxy, only for transcripts; YouTube blocks IPs that fetch many
+  vpn:
+    image: qmcgaw/gluetun:v3
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: protonvpn
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${PROTON_WIREGUARD_KEY:-}
+      SERVER_COUNTRIES: United States
+      FREE_ONLY: ${PROTON_FREE_ONLY:-off}  # on for a free Proton plan
+      HTTPPROXY: "on"
 
 volumes:
   pgdata:

@@ -1,0 +1,60 @@
+"""Label which Google search queries are about a brand, with Claude Haiku via the Message Batches API.
+
+shortcut: waits for each batch in-process like youtube's brands command; if killed mid-wait that batch is re-bought next run.
+"""
+import json
+import time
+
+from django.core.management.base import BaseCommand
+
+from google_trends.models import QueryBrand, Search, WeekQuery
+from youtube.management.commands.brands import API, MODEL, call
+
+PER_REQUEST = 100  # queries are short: many per request
+CHUNK = 500  # requests per batch
+SYSTEM = ("You label Google search queries for brand analysis. Return only the queries that name or clearly refer to a "
+          "commercial brand, company or branded product (not people, sports teams, shows or events unless they are a "
+          "brand's product). Use the brand's canonical name (e.g. 'Nike', 'Apple') and the product if one is named.")
+TOOL = {"name": "label", "description": "Branded queries", "input_schema": {
+    "type": "object", "required": ["branded"], "properties": {
+        "branded": {"type": "array", "items": {"type": "object", "required": ["i", "brand", "product"], "properties": {
+            "i": {"type": "integer", "description": "query number"},
+            "brand": {"type": "string"}, "product": {"type": "string", "description": "'' if none"}}}}}}}
+
+
+class Command(BaseCommand):
+    help = "Fill QueryBrand for every new search query with Claude Haiku"
+
+    def handle(self, **_):
+        while True:
+            known = QueryBrand.objects.values("query")
+            queries = sorted(set(WeekQuery.objects.exclude(query__in=known).values_list("query", flat=True))
+                             | set(Search.objects.exclude(query__in=known).values_list("query", flat=True)))
+            groups = [queries[i:i + PER_REQUEST] for i in range(0, len(queries), PER_REQUEST)][:CHUNK]
+            if not groups:
+                return
+            batch = json.loads(call(API, {"requests": [{"custom_id": str(g), "params": {
+                "model": MODEL, "max_tokens": 4096, "system": SYSTEM, "tools": [TOOL],
+                "tool_choice": {"type": "tool", "name": "label"},
+                "messages": [{"role": "user", "content": "\n".join(f"{i}. {q}" for i, q in enumerate(group))}]}}
+                for g, group in enumerate(groups)]}))
+            self.stdout.write(f"batch {batch['id']}: {sum(map(len, groups))} queries")
+            while batch["processing_status"] != "ended":
+                time.sleep(60)
+                batch = json.loads(call(f"{API}/{batch['id']}"))
+            done = 0
+            for line in call(batch["results_url"]).splitlines():
+                r = json.loads(line)
+                if r["result"]["type"] != "succeeded":
+                    continue  # errored/expired: stays unlabeled, retried next run
+                group = groups[int(r["custom_id"])]
+                out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
+                branded = {b["i"]: b for b in out["branded"] if 0 <= b["i"] < len(group)}
+                QueryBrand.objects.bulk_create(
+                    [QueryBrand(query=q, brand=branded.get(i, {}).get("brand", "")[:200],
+                                product=branded.get(i, {}).get("product", "")[:200]) for i, q in enumerate(group)],
+                    ignore_conflicts=True)
+                done += len(group)
+            self.stdout.write(f"batch {batch['id']}: {done} labeled")
+            if not done:
+                return  # whole batch failed: don't loop forever

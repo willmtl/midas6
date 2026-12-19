@@ -31,3 +31,10 @@ class WeekQuery(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["week", "list", "query"], name="week_query_once")]
+
+
+class QueryBrand(models.Model):
+    """Brand a search query is about (Claude Haiku); brand "" = no brand. One row per distinct query."""
+    query = models.CharField(max_length=300, primary_key=True)
+    brand = models.CharField(max_length=200, blank=True, db_index=True)
+    product = models.CharField(max_length=200, blank=True)
