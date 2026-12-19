@@ -8,6 +8,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from exits import cols, exits, table
+
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
       "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
@@ -46,7 +48,7 @@ for t in ST:
     ho[0] = (o[0] + c[0]) / 2
     for i in range(1, len(d)):
         ho[i] = (ho[i - 1] + hc[i - 1]) / 2
-    closes[t] = (d.index, o, c)
+    closes[t] = (d.index, o, c, h, l)
     ons[t] = {"random day (every day)": np.ones(len(d), bool),
               "drawdown hits -15%": edge(dd <= -.15),
               "63d Sortino < -3": edge(so < -3),
@@ -73,7 +75,7 @@ for t in ST:
 def portfolio(entries, H):
     S, N = np.zeros(len(cal)), np.zeros(len(cal))
     for t, i in entries:
-        ix, o, c = closes[t]
+        ix, o, c = closes[t][:3]
         g = cal.get_indexer(ix)
         b, e = i + 1, i + H
         S[g[b:e + 1]] += np.r_[c[b] / o[b] - 1, c[b + 1:e + 1] / c[b:e] - 1]
@@ -96,9 +98,15 @@ for H in HOLDS:
         print(f"{lab:<44}{len(x):>7}{x.mean():>7.2f}{np.median(x):>6.2f}{(x > 0).mean() * 100:>6.0f}{np.quantile(x, .1):>7.1f}"
               f"{sh:>8.2f}{ann:>6.1f}{mdd:>8.1f}{inv:>6.0f}{len(x) / len(ST) / 26:>8.1f}{late.mean():>9.2f}       {per}")
 
+TS = (.05, .1, .2)
+ex = [(lab, *exits(*closes[t][1:2], *closes[t][3:], i, 21, -.1, TS)) for lab in ons[ST[0]] for t in ST for i in np.flatnonzero(ons[t][lab])
+      if 200 <= i < len(closes[t][0]) - 22 and closes[t][0][i] >= pd.Timestamp("1999-01-01")]
+print("\nexits within 21d: best high median %, % hitting each target before a -10% low")
+print(table(pd.DataFrame(ex, columns=["lab"] + cols(TS)), "lab", TS).to_string())
+
 print("\nMSFT only, 5d hold: mean% (n) by period")
 for lab in ["RSI(2) < 2, above 200d MA", "RSI(2) < 2, above 200d, leader", "RSI(2) < 2, above 200d, laggard"]:
-    ix, o, c = closes["MSFT"]
+    ix, o, c = closes["MSFT"][:3]
     I = [i for i in np.flatnonzero(ons["MSFT"][lab]) if 200 <= i < len(ix) - 6 and ix[i].year >= 1999]
     x, yr = np.array([c[i + 5] / o[i + 1] - 1 for i in I]) * 100, np.array([ix[i].year for i in I])
     print(f"{lab:<36}" + "".join(f"{x[(yr >= a) & (yr <= a + 6)].mean():7.2f} ({((yr >= a) & (yr <= a + 6)).sum():2})" for a in (1999, 2006, 2013, 2020)))
