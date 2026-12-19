@@ -10599,3 +10599,11 @@ QQQ regains its high ("end"). Excess = pick minus Mag 7 equal weight (ew), paire
   after entry deeper than ew (2020-02 TSLA -47% vs ew -19%, 2018-10 NVDA -36% vs -16%, 2022-01 NVDA -54% vs -43%).
 - Verdict: lead, not a strategy yet. Beaten-down/high-vol pick beats ew 10/13 and OOS, but it is a beta bet
   (more up, deeper hole), 13 episodes, no risk-adjusted test (Sharpe of a dip-only book not built).
+
+## 2026-12-19 Monthly crash put distance on wheel + held-shares put spread + weekly double calendar (stack_ad_crash_otm.py)
+Half size, ~30 DTE, stack realism all-in, CAGR / Sharpe / DD, edge all / IS / OOS:
+- 3%: 36.76 / 1.99 / -10.53, +3.27 / +12.42 / +3.51 (best)
+- 4%: 36.71 / 1.97 / -10.91, +2.35 / +11.32 / +2.86
+- 5%: 36.60 / 1.98 / -11.34, +1.32 / +10.55 / +2.04
+- 7%: 36.70 / 1.94 / -11.54, +1.01 / +10.39 / +2.31
+CAGR flat across distances; further OTM only loses Sharpe and DD. Keep 3%.
