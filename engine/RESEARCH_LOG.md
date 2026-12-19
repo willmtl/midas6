@@ -10263,3 +10263,29 @@ The cascade raises the odds the dip comes, not the payoff of buying it; 1997-200
 Recent dip (S&P high 2026-10-06, low 2026-12-15 -11.8%; Nasdaq low 2026-11-20 -18.1%): early chain oil (09-02) > yield
 (09-11) > dollar (09-24) > [peak] > yield (10-12) > credit (10-23) > oil (10-29) > VIX full (11-06) > dollar (11-19) >
 credit (11-27) > VIX (12-11); 3-4 families active 2026-11-01..12-13, 2 now.
+
+## 2026-12-19: 0DTE break-even IC on QQQ with 1-minute stops; Levitation refuted
+
+### Break-even IC on QQQ (`engine/experiments/zerodte_breakeven_ic.py`, `TK=QQQ IV=1m`)
+- **Setup:** same rules as the SPXW run. 1,023 days 2022-11-14+, 5,969 condors, credit 0.26, 3-wide wings, buyback at 0.01.
+  Stops are checked on 1-minute NBBO marks (`engine/experiments/dl_chain1m.py`, ThetaData VALUE plan; tick/1s quotes need STANDARD).
+- **Next 1-minute ask fill:** −0.018 pts per condor (t −6), CAGR −29.1%, Sharpe −1.91, DD −76%. Every year negative.
+- **Exact fill at the stop:** +0.014 (t +5), CAGR +23.2%, Sharpe 1.46, DD −17.0%.
+  - IS (2022-23): −1.3% CAGR, Sharpe 0.01.
+  - OOS (2024+): +34.1% CAGR, Sharpe 2.14.
+- **Break-even slippage:** about 2.5¢ per stop. Average 1-minute slippage is about 5.6¢.
+- **Verdict:** the edge is slippage. Not tradable with stop orders.
+- **SPXW at 1-minute marks:** pending, download in progress. The SPXW 5-minute exact-fill result (+0.58 pts, Sharpe 7.19) is flattered by the 5-minute marks.
+- **Capital:** SPXW margin is about $2,760 per condor (credit $2.36). The book account is about $74k for 1 lot × 6.2 condors a day.
+
+### Levitation (youtube DHViE1YZ710, `engine/experiments/levitation.py`): refuted
+- **Setup:** SPXW, 1,348 days. Sell an ATM 5-wide spread at 09:45. Buy the adjacent 5-wide debit spread when its ask <= credit − fees, which makes a risk-free floating butterfly held to settlement. Otherwise exit on a time stop (30/60/120 min/close) or a loss stop (0.5/1.0/none). Side: put, call, or with the 09:35-09:45 move. 5-minute marks, one layer (his stacking not modelled).
+- **Result:** all 36 variants lose.
+
+| Variant | P&L per trade | t | Butterfly formed |
+|---|---|---|---|
+| Best: dir, held to close, no stop | −0.37 pts | −6.8 | 68% |
+| Short time stop | −0.5 to −0.6 | −12 to −38 | — |
+
+- Negative at all three horizons (40d sum −14 to −25 pts) and in both IS and OOS.
+- **Why:** the butterfly only forms when the market already moved your way: butterflies average +0.47, non-transforms −1.14. The ATM spread pays bid/ask on entry, and on the exit when it doesn't transform.

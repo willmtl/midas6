@@ -5,18 +5,24 @@ Fills: sell at bid / buy at ask on ThetaData 5-minute NBBO; commission $0.65 a l
 "mark" fills at the mark's ask (5-minute gap = slippage), "trigger" fills at the stop price (no gap, optimistic).
 Settlement as in zerodte_spx.py (SPX close ~ 15:55 parity spot x SPY close / SPY 15:55 open).
 Book: his risk rule, all double stops in a day <= 2% of account, so account = 50 x the day's total credit; daily return
-= day P&L / account. ENV: DELTA, WING, TIMES. IS <= 2023 | OOS 2024+."""
+= day P&L / account. ENV: DELTA, WING, TIMES. IS <= 2023 | OOS 2024+.
+TK=QQQ runs the same on QQQ 0DTE (daily expiries 2022-11-14+; WING=3 ~ SPX 30 points; settled at the QQQ close,
+early assignment ignored). IV=1m checks stops on 1-minute NBBO marks (cache from dl_chain1m.py)."""
 import os
 import numpy as np
 import pandas as pd
 from engine import data, vol
 from engine.experiments.intraday import frame
 
-DELTA, WING = float(os.environ.get('DELTA', .12)), float(os.environ.get('WING', 30))
+TK, IV = os.environ.get('TK', 'SPXW'), os.environ.get('IV', '5m')
+ETF = 'SPY' if TK == 'SPXW' else TK
+DELTA, WING = float(os.environ.get('DELTA', .12)), float(os.environ.get('WING', 30 if TK == 'SPXW' else 3))
 TIMES = os.environ.get('TIMES', '09:45,10:15,11:15,12:15,13:15,14:15,15:15').split(',')
-FEE = .0065  # $0.65 a leg, in SPX points
-spy = data.bars('SPY')['close']
-days = [d for d in spy.index[spy.index >= '2021-01-01'] if d >= pd.Timestamp('2022-05-16') or d.weekday() in (0, 2, 4)]
+NICKEL = float(os.environ.get('NICKEL', .05 if TK == 'SPXW' else .01))  # buy-back price; 0.05 is ~25% of a QQQ short
+FEE = .0065  # $0.65 a leg, in index/share points (x100 multiplier)
+spy = data.bars(ETF)['close']
+days = [d for d in spy.index[spy.index >= '2021-01-01'] if d >= pd.Timestamp('2022-05-16') or d.weekday() in (0, 2, 4)] \
+    if TK == 'SPXW' else list(spy.index[spy.index >= '2022-11-14'])
 
 
 def pick(x, right):
@@ -32,7 +38,7 @@ def pick(x, right):
     s = o.strike.to_numpy()[np.nanargmin(np.abs(dl - DELTA))]
     want = s + sgn * WING
     ls = o.strike.to_numpy()[np.abs(o.strike.to_numpy() - want).argmin()]
-    return (s, ls) if abs(ls - want) <= 5 else None
+    return (s, ls) if abs(ls - want) <= WING / 6 else None
 
 
 def run(g, C, t0, fill):
@@ -54,7 +60,7 @@ def run(g, C, t0, fill):
         for t in qs.index[1:]:
             if qs.a[t] >= stop:
                 out = ('stop', t, stop if fill == 'trigger' else qs.a[t]); break
-            if qs.a[t] <= .05:
+            if qs.a[t] <= NICKEL:
                 out = ('nickel', t, qs.a[t]); break
         if out is None:  # held to the close
             iv_ = lambda k: max((k - C) if r == 'P' else (C - k), 0)
@@ -73,7 +79,7 @@ def run(g, C, t0, fill):
 rows = []
 for d in days:
     try:
-        g, b5 = frame('SPXW', d, d), data.bars_5m('SPY', f'{d:%Y-%m-%d}')
+        g, b5 = frame(TK, d, d, IV), data.bars_5m(ETF, f'{d:%Y-%m-%d}')
     except Exception as e:
         continue
     if g is None or b5 is None or not len(b5) or not (g.t == '15:55').any():
@@ -87,10 +93,10 @@ for d in days:
             if o:
                 rows.append(dict(d=d, t=t0, fill=fill, **o))
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}.parquet')
+df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '.parquet')
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
-print(f"SPXW 0DTE break-even IC, delta {DELTA}, wing {WING:.0f}, {df.d.nunique()} days, times {TIMES}")
+print(f"{TK} 0DTE break-even IC, {IV} marks, delta {DELTA}, wing {WING:.0f}, {df.d.nunique()} days, times {TIMES}")
 for fill, x in df.groupby('fill'):
     print(f"\n[{fill} fills] per trade: n {len(x)}, credit {x.credit.mean():.2f}, mean P&L {x.pnl.mean():+.3f} pts "
           f"(t {x.pnl.mean() / x.pnl.std() * np.sqrt(len(x)):+.1f}), double stop {(x.stops == 2).mean():.1%}, "
