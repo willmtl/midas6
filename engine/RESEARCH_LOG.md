@@ -10236,3 +10236,13 @@ From the close before: 3d P dip 5% 31% vs 2% base = the hit is on day 0. From th
 (median +0.6) but mean excess -0.15 (t -0.2, COVID/Liberation Day -7.7 drag), 10d -1.2 (t -1.1), 40d -0.2 (t -0.1).
 Verdict: events do move the market, on day 0 and in the build-up; neither is tradable ex ante. Early triggers = mostly
 false alarms with ~1-week lead; day-0 buy = median bounce only. No rule.
+
+## 2026-12-19 Top-wick overnight signal by trend (engine/experiments/top_wick_trend.py)
+Stocks, green day with upper wick >= 50%, split by close vs 50d / 200d mean. Raw = plain forward return from the signal
+close; excess = minus the ticker's own mean for that horizon.
+- Raw 40d return of signals is +1.2..+2.1% (normal stock drift); excess is what matters.
+- Overnight (next open) excess: uptrend +5.7 bp (t 3.5), downtrend +8.2 bp (t 2.7) on 50d; 200d same (+5.4 / +8.4). Works both ways, a bit more in downtrends.
+- 40d excess, signal vs all days in the same trend: 50d up -55 vs -65 bp, 50d down +104 vs +78; 200d up -37 vs -51, down +76 vs +60.
+  The signal adds only +10..+26 bp over its trend bucket; the 40d gap between trends is general mean reversion (below-trend
+  stocks beat above-trend ones over 40d), and it flips by era (2021-23 negative for both). No 40d edge from the wick.
+- Verdict: unchanged. Only the overnight gap; trend does not unlock a longer hold.
