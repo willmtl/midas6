@@ -10686,3 +10686,11 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
   -2% short put > SMA50 mid 5.7 / 1.02 / -6.6 (8.8 / 1.55); ungated mid 7.9 / 1.01 / -9.1 (11.1 / 1.38). SPY buy-hold 13.4 / 0.73 / -28.7.
   Low CAGR at 1x: the trade is flat most days. The T-bill Sharpe counts the risk-free rate as return. The 2023+ CAGR of the reverse jade is 3.1 vs 5.6 for the put.
 - Hold to expiry vs managed (`five_plans.py hold`, ungated, mid, % of spot per trade, t): no plan passes either way. Holding is better for most: tree SPY +0.05 (t 0.3) vs -0.21 (t -2.7); double fly ~0 vs -0.21 / -0.46; reverse jade QQQ +0.93 (t 2.6) vs +0.12; seagull SPY +0.87 (t 2.5) vs +0.42; synthetic + call ~+1.0 vs +0.5 (still a covered call, below shares). The managed losses were mostly the stops and 7 DTE exits paying bid/ask. PMCP and big lizard lose both ways. Full table: engine/reports/five_plans_hold.csv.
+
+### Rolling the tested short leg (big lizard, seagull, reverse jade, call ladder): refuted (2026-12-19)
+`five_plans.py roll`: when a short leg reaches |delta| >= .5, buy it back at the ask and sell the same leg ~40 DTE out (same strike, or re-struck to .25 delta), once per leg, stops off; with and without the 50% take-profit. Mid fill, % spot per trade, SPY / QQQ (t):
+- big lizard: managed -0.26/-0.34; expiry -0.11/-0.63; roll K + tp -0.41/-0.76; roll K hold +0.37 (0.59)/-1.56; roll .25d both negative.
+- seagull: managed +0.42/+0.26; expiry +0.87 (2.54)/+0.95 (2.11); roll K + tp +0.81 (2.66)/+0.77 (1.80); roll .25d + tp +0.71 (2.85)/+0.42.
+- reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
+- call ladder: negative or ~0 in every variant.
+Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
