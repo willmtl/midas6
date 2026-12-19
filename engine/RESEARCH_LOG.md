@@ -10136,3 +10136,12 @@ A) Walk-forward logistic on all layers (trend, rates, vol, GPR, oil, shock/relie
 B) Shock-buy (credit/yen/vol/dollar spike, hold 3/10/40, else cash): standalone Nasdaq Sharpe 0.03-0.44 vs 0.57; placebo p 0.13-0.68
    (none < 0.1). Overlay 1 + 0.5 in window: Sharpe 0.53-0.58 vs 0.56-0.57, tie. Refuted.
 Verdict: theme layers can't time S&P/Nasdaq; matches regimes.py (vol predicts dips, not direction).
+
+## 2026-12-19 RSI14 / SMA14 cross reversals + layers (engine/experiments/rsi_ma_reversal.py), S&P + Nasdaq 1985+
+Odds (entry = cross close), S&P P up 3/10/40: base 57/60/67; cross up 57/59/64; cross up in dip (>=5% under 60d high) 58/59/66
+(dip 5% odds 6/19/41 vs 2/8/25: more swing, not more up); in dip & over 200d 63/72/81 (n 43, indep 28 at 40d);
+Nasdaq same shape: cross up 61/61/65 vs base 57/60/65, in dip & over 200d 68/70/71 (n 114). Cross down = base (no top signal).
+Standalone long, cash 0, Sharpe 1985-2005 / 2006+ (B&H S&P 0.66/0.53, Nasdaq 0.58/0.63):
+- long while RSI > SMA: S&P 0.46/0.11, Nasdaq 1.08/0.28 (old-era momentum, died 2006+, cf. era decay)
+- entry in dip only: S&P 0.25/-0.09, Nasdaq 0.47/0.19; + over 200d: Nasdaq 0.57/0.37 (exp 10%, DD -11); every layer mix < B&H 2006+.
+Verdict: refuted as index timing. Only lead = dip in an uptrend (over 200d) at 40d, generic buy-the-dip, too rare as standalone.
