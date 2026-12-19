@@ -10501,3 +10501,21 @@ trough (hindsight) and at the first close 10% off the low (tradable). Fundamenta
   fall depth vs recovery time rho +0.50 (t 5.3), the fundamentals link is the shallower hole, not a faster bounce.
 - Baseline every month-end: same sign (rho -0.10, top3-bot3 60d -3.9%), so no rebound-specific effect.
 - Refuted: best fundamentals = holds up better in the fall, recovers its high first, but does not bounce fastest.
+
+## Mag 7 dip pick: which name to buy in a QQQ dip (2026-12-19)
+Follow-up to the fundamentals test. `engine/experiments/mag7_dip_pick.py`. QQQ drawdowns >= 10% (13, 2018-2026) and
+>= 7% (17 dip entries). Entries: dip = first close at -10% (tradable), bounce = first close 10% off the low
+(tradable), trough (hindsight). Pick one name at the entry close by: deepest own fall since the QQQ peak, highest
+252d beta, highest 60d vol, best 60d return (rs), best/worst EDGAR composite. Holds 20/60/120 sessions and until
+QQQ regains its high ("end"). Excess = pick minus Mag 7 equal weight (ew), paired t over episodes.
+- Mag 7, dip entry, hold to QQQ high: ew +14.2%, QQQ +10.8%; deepest fall +29.5% (x +15.3%, t 2.0, beats ew
+  10/13, median x +5.1%, without the top 2 +5.4%); beta +23.6% (t 1.4); vol +23.1% (t 1.4); rs +0.6% x;
+  best fundamentals +15.0% (x +0.8%). 60d: fall x +6.9% (t 1.3), vol x +10.2% (t 2.0).
+- 7% dips: fall x +10.2% 60d (t 2.2), +12.7% to QQQ high (t 2.4). Bounce entry: same sign, smaller, t 1.3-2.0.
+- Best fundamentals loses at 120d every entry (x -11..-13%, t -2.0).
+- OOS on 19 non-Mag 7 large caps (price rules only): to QQQ high fall x +8.3% (t 2.4), beta +12.1% (t 3.0),
+  vol +14.8% (t 3.9); rs ~0. Rule holds out of sample: buy the high-beta / most-beaten name.
+- Concentration: deepest fall picks TSLA 8/13 (GOOGL 2, NVDA 2, MSFT 1); vol picks TSLA 8, NVDA 3. Risk: drawdown
+  after entry deeper than ew (2020-02 TSLA -47% vs ew -19%, 2018-10 NVDA -36% vs -16%, 2022-01 NVDA -54% vs -43%).
+- Verdict: lead, not a strategy yet. Beaten-down/high-vol pick beats ew 10/13 and OOS, but it is a beta bet
+  (more up, deeper hole), 13 episodes, no risk-adjusted test (Sharpe of a dip-only book not built).
