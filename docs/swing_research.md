@@ -1,0 +1,133 @@
+# Swing-trade research: large caps, holds of days to 2 months
+
+Universe: 68 US large caps (today's survivors, so results are flattered), daily data from yfinance, 1999+, no costs.
+Entries at the next open after the signal day unless stated. "Excess" = vs SPY; "alpha" = return minus beta x QQQ
+(beta from the prior 252 days). All scripts in `backend/`, run with `deck-stack exec backend -- python <script>`.
+
+## 1. Dip entries, 5-21 day holds (`swing_entry.py`)
+
+- Deep-drop entries (drawdown hits -15%, 63d Sortino < -3) earn a lot per trade but cluster in crashes:
+  max drawdown -60% to -75%, Sharpe 0.3-0.6.
+- RSI(2) < 10: Sharpe about 0.95 but noisy (about 15 signals per stock per year).
+- RSI(2) < 2 above the 200d average: 1.4 signals per stock per year, Sharpe 1.00 at 21 days.
+- **Leader filter (12m return vs SPY > 0) matters more than the indicator.** Dips on laggards are about 0 since 2006.
+
+| Dip on leaders above 200d | 5d mean | 21d mean | 21d Sharpe | 21d max DD | per stock/yr |
+|---|---|---|---|---|---|
+| random day | 0.28% | 1.28% | 0.84 | -47% | - |
+| RSI(2) < 2 | 0.95% | 1.99% | 0.97 | -41% | 0.9 |
+| Bollinger z < -2 | - | 1.99% | 0.82 | -31% | 1.9 |
+| Stochastic(5) < 5 | - | 1.93% | 0.87 | -33% | 3.5 |
+| IBS < 0.1 | - | 1.62% | 0.89 | -38% | 9.9 |
+| RSI(2) < 2 on laggards | 0.33% | 0.81% | 0.42 | -63% | 0.5 |
+
+## 2. Pre-earnings run-up (`preearn_by_stock.py`, `per_stock_patterns.py`)
+
+- All stocks: +0.3% vs SPY over the 10 days before the report. It starts about day -10, strongest the last 5 days.
+- Run-up stocks (MSFT NVDA AVGO V DIS MA ORCL JPM CAT): about +1.6% by day -1. MSFT +1.07% over 10d, 64% up,
+  steady in both halves; +2% when MSFT is in a 10%+ drawdown (n 29).
+- Tradable out of sample: stocks whose past t-stat > 2 → +0.40%, 57% up, +0.46% since 2015.
+- Only per-stock pattern that beat chance out of sample (z 2.5 / 3.7).
+
+## 3. Do per-stock patterns change by period? (`pattern_regimes.py`)
+
+- After removing market-wide years and overlapping trades, per-stock period changes are at chance level (0-4%).
+- Drivers across stocks: volatility helps the Sortino crossover, RSI(2) and run-up; momentum helps RSI(2) and drops;
+  the earnings beat rate has no effect.
+
+## 4. Selling MSFT when its 63d Sortino falls from a peak (`sortino_peak_sell.py`)
+
+- Peak >= 5 then down 3: MSFT lagged SPY by 1.2% over 63d, 43% up (vs +1.2% on an average day).
+  About 10-15 separate episodes. A trim signal for MSFT only: across all 68 it does not hold.
+
+## 5. Big moves, +10-40% in 1-2 months (`big_moves.py`)
+
+Hold 42 trading days; bracket = +20% target / -10% stop.
+
+| Setup (all 68) | n | 42d mean | >= +10% | >= +20% | <= -10% | bracket mean, win% |
+|---|---|---|---|---|---|---|
+| random day | 449k | 2.6% | 22% | 6% | 12% | 1.6%, 54% |
+| **earnings gap up >= 10%** | 157 | 7.5% | 39% | 15% | 13% | **5.1%, 61%** (same both halves) |
+| earnings gap up >= 5% | 648 | 4.3% | 29% | 9% | 12% | 3.0%, 57% |
+| drawdown <= -40%, back above 50d | 700 | 4.8% | 43% | 27% | 28% | 1.6%, 41% (lottery) |
+| 3m return > 30% at 52w high | 2149 | 4.8% | 30% | 14% | 18% | 1.9%, 48% |
+
+By hold, earnings gap up >= 10% leads at every horizon: +2.0% at 5d, +3.8% at 10d, +4.7% at 20d, +7.5% at 42d.
+
+**MSFT:** a random day reaches +20% in 2 months only 4.5% of the time. Only edge: earnings gap up >= 5%
+(n 16): +5.9% at 42d, 88% up, no -10% outcomes, but only +1-2% at 5-20d, so hold the full 2 months.
+Earnings gap down >= 5%: loses at every hold. Momentum and drawdown-reclaim setups lose on MSFT.
+
+## 6. MSFT vs QQQ (`msft_vs_qqq.py`)
+
+- QQQ explains about 50-60% of MSFT's 21d moves (R^2 0.60 since 2020); beta about 0.9.
+- QQQ above/below its 200d does not improve MSFT's setups; MSFT's random-day 42d return was higher with QQQ below
+  its 200d (+2.9% vs +2.1%).
+- Drawdown hits -15%: +3.0% at 42d, 73% up with QQQ above its 200d; 50/50 below.
+- State on 2026-12-18: MSFT -18.5% off its high, -9.8% vs 50d, +0.9% vs 200d; QQQ -1.2% vs 200d, -10.8% off high.
+
+## 7. Who has stock-specific alpha when QQQ is weak (`qqq_weak_who.py`)
+
+Per weak-QQQ spell (each spell counted once), beta-adjusted 42d alpha:
+
+| QQQ below 200d (17 spells) | beta | alpha 42d | % spells > 0 | t | extra vs its usual alpha |
+|---|---|---|---|---|---|
+| META (6 spells) | 1.26 | +7.4% | 100% | 3.6 | +5.9 |
+| NKE | 0.52 | +3.9% | 76% | 3.1 | +3.5 |
+| AVGO (7 spells) | 1.15 | +5.2% | 86% | 3.0 | +2.8 |
+| IBM | 0.51 | +2.9% | 71% | 2.7 | +2.8 |
+| TGT | 0.57 | +4.1% | 65% | 2.4 | +3.4 |
+| LOW | 0.59 | +5.0% | 59% | 2.1 | +4.0 |
+| ORCL | 0.94 | +4.2% | 82% | 2.0 | +4.1 |
+| NVDA | 1.46 | +4.1% | 59% | 1.8 | +0.1 (no weak-market edge) |
+| MSFT | 0.79 | -0.1% | 35% | -0.1 | -0.5 |
+
+7 of 68 stocks have t > 2 (about 1.6 by chance), but they share the same market episodes. Raw (not beta-adjusted)
+42d returns are highest for high-beta tech (CRM, META, NVDA, AVGO +14-18% when QQQ is 10%+ off its high): that is
+leverage to the rebound, not stock-specific.
+
+## 8. Rebound basket as one timed trade (`rebound_basket.py`)
+
+Buy on the signal day, hold 42d, one trade at a time. Core 5 = ORCL NKE TGT LOW IBM (picked in-sample).
+Mean 42d return / win%:
+
+| Trigger | n | QQQ | SPY | all 68 | core 5 | core+META+AVGO | best sectors |
+|---|---|---|---|---|---|---|---|
+| QQQ first close below 200d | 24 | 3.6 / 67 | 2.0 / 71 | 2.5 / 71 | 0.7 / 54 | 1.9 / 58 | XLK 3.3, XLP 2.5 |
+| QQQ first close 10%+ off high | 26 | 5.5 / 77 | 4.5 / 81 | 4.9 / 81 | 4.2 / 65 | 5.8 / 69 | XLK 6.3, XLY 4.6 |
+| day 20 of QQQ below 200d | 15 | 0.0 / 53 | 0.9 / 60 | 0.8 / 60 | 4.3 / 67 | 4.9 / 67 | XLE 4.9, XLI 2.1 |
+| SPY first close below 200d | 22 | 6.5 / 82 | 4.3 / 82 | 5.6 / 82 | 3.1 / 64 | 4.4 / 68 | XLK 5.9, XLU 4.2 |
+| SPY first close 10%+ off high | 13 | 3.4 / 69 | 2.6 / 69 | 2.6 / 77 | 4.4 / 77 | 5.0 / 92 | XLI 3.8, XLY 3.5 |
+| day 20 of SPY below 200d | 14 | 1.5 / 50 | 3.4 / 64 | 4.7 / 71 | 7.2 / 71 | 7.4 / 71 | XLB 7.4, XLE 6.8, XLI 6.4 |
+
+- On the first day of weakness, the basket does **not** beat QQQ: just buying QQQ/XLK is as good or better.
+- Once weakness has lasted (day 20 below the 200d), the core basket beats QQQ by about 4-6%, and cyclical sectors
+  (XLB, XLE, XLI) lead, while QQQ/XLK are flat. Worst trades are still -25% for every basket.
+- A -10% stop per stock hurts the mean on every trigger (it sells the bottom of the dip).
+- Picking the top 5 from earlier spells only (honest, out of sample) does not reliably beat the fixed core 5.
+
+## 9. Alpha + timing indicator (`weak_alpha_dips.py`)
+
+Inside QQQ weak spells, first day an indicator fires, hold 42d:
+
+| Indicator | core 5: 42d return | alpha | 1999-2012 / 2013-26 alpha | other 63: alpha |
+|---|---|---|---|---|
+| any weak day | 3.2% | 1.7% | 2.0 / 0.8 | 0.6% |
+| **RSI(2) < 5** | **5.5%** | **3.5%** | 4.2 / 1.9 | 1.6% |
+| Bollinger z < -2 | 5.4% | 3.3% | 4.2 / 1.6 | 1.2% |
+| Stochastic(5) < 5 | 4.8% | 3.0% | 3.5 / 1.6 | 1.6% |
+| 5-day low then up close | 3.9% | 2.4% | 3.5 / 0.2 | 0.7% |
+| close crosses above 50d | 1.4% | 0.6% | 1.0 / -0.7 | 0.3% |
+
+- A short-term oversold dip (RSI(2), Bollinger, Stochastic) on the weak-market alpha names roughly doubles their
+  alpha vs buying any weak day; it works on the other 63 too, but less.
+- Breakout-style triggers (reclaiming a moving average) add nothing.
+- The edge is smaller since 2013 in every row.
+
+## Current plan / open items
+
+- MSFT: pre-earnings run-up from about Jan 8-12 to the last close before the late-January report; then hold 2
+  months only if it gaps up >= 5%.
+- Rebound: during a QQQ weak spell, buy RSI(2) < 5 dips in ORCL, NKE, TGT, LOW, IBM; hold about 42 days. QQQ is
+  10%+ off its high and below its 200d now.
+- Not tested: costs, options for leverage, portfolio of all signals at once, a wider (mid-cap) universe.
