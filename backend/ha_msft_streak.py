@@ -68,3 +68,19 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
     print(f"{'RSI14 min':<16}{'n':>5}  " + "".join(f"{'X='+str(x):>6}" for x in XS) + "   mean")
     for a, b in [(0, 30), (30, 40), (40, 50), (50, 101)]:
         table([L for L, v in g if a <= v < b], f"{a}-{min(b, 100)}")
+
+# returns: buy next open after the first green, sell next open after the first red HA
+op, cl = d.Open.values, d.Close.values
+base = (cl[-1] / cl[0]) ** (1 / len(d)) - 1  # buy-and-hold mean daily return
+for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+    g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
+    q = pd.qcut([b for *_, b in g], 5, labels=False)
+    print(f"\n{T} {name}: trade first green to first red, next-open fills, buy-hold {base*1e4:.1f} bp/day")
+    print(f"{'body quintile':<14}{'n':>5}{'win%':>7}{'avg%':>7}{'days':>6}{'bp/day':>8}{'fwd5d%':>8}")
+    for b in list(range(5)) + [None]:
+        sel = [(L, st) for (L, st, _), qq in zip(g, q) if b is None or qq == b]
+        r = pd.Series([op[st + L + 1] / op[st + 1] - 1 for L, st in sel if st + L + 1 < len(d)])
+        f5 = pd.Series([cl[st + 5] / cl[st] - 1 for L, st in sel if st + 5 < len(d)])
+        days = sum(L for L, _ in sel) / len(sel)
+        print(f"{'all' if b is None else 'Q'+str(b+1):<14}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>7.2f}"
+              f"{days:>6.1f}{r.mean()/days*1e4:>8.1f}{f5.mean()*100:>8.2f}")
