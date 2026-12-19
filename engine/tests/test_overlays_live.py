@@ -26,5 +26,19 @@ class SpreadBuyDayTest(unittest.TestCase):
         self.assertFalse(O.s_buy_day(False, 600, 617.9))
 
 
+class NearTest(unittest.TestCase):
+    def test_monthly_five_dollar_strikes(self):                          # ch.strikes has $1 steps; the monthly lists $5 only
+        import datetime as dt
+        from types import SimpleNamespace as N
+        ib = N(reqSecDefOptParams=lambda *a: [N(exchange="SMART", tradingClass="QQQ", expirations=["20261224", "20270115"],
+                                                strikes=list(range(640, 671)))])
+        opt, O.opt = O.opt, lambda ib_, right, k, exp: (k, exp) if k % 5 == 0 or exp != "20270115" else None
+        try:
+            self.assertEqual(O.near(ib, N(conId=1), "P", 653, 30, dt.date(2026, 12, 18)), (655, "20270115"))
+            self.assertEqual(O.near(ib, N(conId=1), "P", 653, 7, dt.date(2026, 12, 18)), (653, "20261224"))
+        finally:
+            O.opt = opt
+
+
 if __name__ == "__main__":
     unittest.main()

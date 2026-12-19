@@ -65,10 +65,11 @@ def opt(ib, right, k, exp):
 
 
 def near(ib, stk, right, k, dte, today):
-    """Quote for the strike nearest k in the expiry nearest dte days."""
+    """Quote for the strike nearest k that the expiry nearest dte days lists (ch.strikes merges all expiries: monthlies
+    have $5 strikes only), trying the 6 nearest."""
     ch = next(c for c in ib.reqSecDefOptParams(TK, "", "STK", stk.conId) if c.exchange == "SMART" and c.tradingClass == TK)
     exp = min(ch.expirations, key=lambda e: abs((dt.datetime.strptime(e, "%Y%m%d").date() - today).days - dte))
-    return opt(ib, right, min(ch.strikes, key=lambda s: abs(s - k)), exp)
+    return next((t for s in sorted(ch.strikes, key=lambda s: abs(s - k))[:6] if (t := opt(ib, right, s, exp))), None)
 
 
 def send(ib, args, st, sleeve, tag, legs, n, why, today):
@@ -210,7 +211,8 @@ def run(ib, args, today):
             save(st)
         lo, so = near(ib, stk, "P", 0.98 * spot, 30, today), near(ib, stk, "P", 0.92 * spot, 30, today)
         if lo and lo.contract.conId in taken("S"):                   # e.g. D's long put: a strike lower instead
-            lo = opt(ib, "P", lo.contract.strike - 1, lo.contract.lastTradeDateOrContractMonth)
+            lo = opt(ib, "P", lo.contract.strike - 1, lo.contract.lastTradeDateOrContractMonth) \
+                or opt(ib, "P", lo.contract.strike - 5, lo.contract.lastTradeDateOrContractMonth)   # monthly: $5 strikes
         if "S" in st["legs"]:
             print("S: old spread not closed yet, no new one.")
         elif lo and so and lo.contract.lastTradeDateOrContractMonth == so.contract.lastTradeDateOrContractMonth \
@@ -230,7 +232,11 @@ def run(ib, args, today):
         p, c = W.pick(ib, stk, "P", 0.15, spot, today, PUT_R), W.pick(ib, stk, "C", 0.15, spot, today, CALL_R)
         if p and c and p.contract.lastTradeDateOrContractMonth == c.contract.lastTradeDateOrContractMonth:
             lp, lc = near(ib, stk, "P", p.contract.strike, 30, today), near(ib, stk, "C", c.contract.strike, 30, today)
-            if lp and lc and lp.contract.strike == p.contract.strike and lc.contract.strike == c.contract.strike:
+            if lp and lc:                                             # monthly long has $5 strikes only: short moved to it
+                ex7 = p.contract.lastTradeDateOrContractMonth
+                p = p if lp.contract.strike == p.contract.strike else opt(ib, "P", lp.contract.strike, ex7)
+                c = c if lc.contract.strike == c.contract.strike else opt(ib, "C", lc.contract.strike, ex7)
+            if lp and lc and p and c and lp.contract.strike == p.contract.strike and lc.contract.strike == c.contract.strike:
                 lg = [(p, -1), (c, -1), (lp, 1), (lc, 1)]
                 debit = 100 * sum(s * (t.bid + t.ask) / 2 for t, s in lg)
                 n = int(0.03 * eq // debit) if debit > 0 else 0

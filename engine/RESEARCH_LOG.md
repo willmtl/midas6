@@ -10798,3 +10798,12 @@ Margin interest now on the real debits (3% calendar + ~2% put spread on share-he
 - Worst -20% gap at 1.25x: equity left 58.0% of NetLiq vs ~27.6% maintenance (25% of QQQ still held). No liquidation.
 Live: overlays_live.py switched H -> S (2/8% spread, re-strike +3%, take 4x) and D to 3% debit; user said "doit". Unit-tested offline only; run --dry first.
 Checked with a fake IBKR day by day (test_overlays_run.py): first-run buy, 4x take profit, +3% re-strike, month-start roll, expiry, H close-only, D 45 calendars at 3%. Fixed on the way: S or D could buy a contract another overlay holds (IBKR nets them): now skipped, S takes the strike $1 lower; S needs a positive debit.
+
+## 2026-12-19 Live overlays on real ThetaData chains (engine/experiments/overlays_theta_check.py)
+Live S/D picks replayed at 10:00 on the last 10 sessions (Dec 7-18), equity 300k CAD = 211,297 USD.
+- Bug: near() took the strike from IBKR's ch.strikes (all expiries merged, $1 steps), but the monthly 2027-01-15 (the
+  ~30-DTE expiry Dec 14-18) lists $5 strikes only: S and D were skipped 5 of 10 days. Fixed: near() tries the 6 nearest
+  strikes until one is listed; D's short moves to the long's strike (delta 0.12-0.16 after the move); S's shift tries -1 then -5.
+- After the fix: S 2%/8% spread costs 7.85-9.38 at mid, 8.11-9.53 paying the spread; 3 spreads; width 37-40, so the 4x
+  take profit (31-38) needs most of the width. D calendar costs $1,274-1,593 at mid (+$13-59 paying the spread), 3-4 calendars
+  at 3%. No day had D's put on S's long strike.
