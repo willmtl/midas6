@@ -35,23 +35,33 @@ LVL = {0: ("#ffffff", "0 calm"), 1: ("#fff3c4", "1 watch"), 2: ("#ffd8a8", "2 el
 COL = ["#d62728", "#9467bd", "#ff7f0e", "#2ca02c", "#1f77b4", "#8c564b", "#e377c2"]
 
 
-def chart(q, w=1100, top=380, lane=16, pad=55):
-    act = hit.rolling(20).max().reindex(q.index).fillna(0)
+def chart(q, hit=hit, W=20, w=1100, top=380, lane=16, pad=55):
+    act = hit.rolling(W, min_periods=1).max().reindex(q.index).fillna(0)
     lvl = act.sum(axis=1).clip(upper=3).astype(int)
     n, lo, hi = len(q), q.min() * .97, q.max() * 1.02
     X = lambda i: pad + i * (w - 2 * pad) / (n - 1)
     Y = lambda v: 15 + (hi - v) / (hi - lo) * (top - 30)
-    h = top + 20 + lane * len(FAM) + 30
+    h = top + 20 + lane * hit.shape[1] + 30
     out = []
     for i in range(n):  # meter background, one column per session
         if lvl.iloc[i]: out.append(f'<rect x="{X(i - .5):.1f}" y="15" width="{X(1) - X(0) + .3:.1f}" height="{top - 30}" fill="{LVL[lvl.iloc[i]][0]}"/>')
     for v in range(int(lo // 50 + 1) * 50, int(hi), 50):
         out.append(f'<line x1="{pad}" x2="{w - pad}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="#eee"/><text x="4" y="{Y(v) + 4:.1f}" font-size="11" fill="#666">{v}</text>')
+    tick = (lambda d: d.month) if n < 800 else (lambda d: d.year)  # month labels up to ~3 years, then years
     for i, d in enumerate(q.index):
-        if i == 0 or d.month != q.index[i - 1].month:
-            out.append(f'<line x1="{X(i):.1f}" x2="{X(i):.1f}" y1="15" y2="{h - 25}" stroke="#eee"/><text x="{X(i) + 2:.1f}" y="{h - 12}" font-size="10" fill="#666">{d:%b %y}</text>')
+        if i == 0 or tick(d) != tick(q.index[i - 1]):
+            out.append(f'<line x1="{X(i):.1f}" x2="{X(i):.1f}" y1="15" y2="{h - 25}" stroke="#eee"/><text x="{X(i) + 2:.1f}" y="{h - 12}" font-size="10" fill="#666">{d.strftime('%b %y' if n < 800 else '%Y')}</text>')
     out.append('<polyline fill="none" stroke="#222" stroke-width="1.4" points="' + ' '.join(f'{X(i):.1f},{Y(v):.1f}' for i, v in enumerate(q.values)) + '"/>')
-    for j, (lab, ds) in enumerate(on.items()):
+    last = pd.DataFrame({c: pd.Series(hit.index.where(hit[c] > 0), hit.index).ffill() for c in hit}).reindex(q.index, method="ffill")
+    dd = q / q.rolling(250, min_periods=1).max() - 1
+    nxt = q[::-1].rolling(40, min_periods=1).min()[::-1].shift(-1) / q - 1  # hindsight: worst close in the next 40 sessions
+    for i, d in enumerate(q.index):  # hover column per session: the meter as it stood at that close
+        on_ = "; ".join(f"{c.split()[0]} since {last[c].iloc[i]:%Y-%m-%d}" for c in hit if act[c].iloc[i]) or "none"
+        t = (f"{d:%Y-%m-%d}  QQQ {q.iloc[i]:.2f}  ({dd.iloc[i]:+.1%} vs 1y high)\nlevel {LVL[lvl.iloc[i]][1]}"
+             f" | 40d P dip 5% {ODDS[lvl.iloc[i]][3]}%\nactive: {on_}" + (f"\nhindsight, worst next 40d: {nxt.iloc[i]:+.1%}" if pd.notna(nxt.iloc[i]) else ""))
+        out.append(f'<rect x="{X(i - .5):.1f}" y="15" width="{X(1) - X(0) + .3:.1f}" height="{h - 40}" fill="transparent"><title>{html.escape(t)}</title></rect>')
+    for j, lab in enumerate(hit):
+        ds = hit.index[hit[lab] > 0]
         y0 = top + 20 + lane * j
         out.append(f'<text x="{w - pad + 4}" y="{y0 + 11}" font-size="10" fill="{COL[j]}">{html.escape(lab.split()[0])}</text>')
         a = act[lab].values
@@ -60,7 +70,7 @@ def chart(q, w=1100, top=380, lane=16, pad=55):
         for d in ds:
             if q.index[0] <= d <= q.index[-1]:
                 i = q.index.searchsorted(d)
-                t = html.escape(f"{lab} onset {d:%Y-%m-%d}, QQQ {q.iloc[i]:.0f}")
+                t = html.escape(f"{lab} onset {d:%Y-%m-%d}, QQQ {q.iloc[i]:.2f} ({dd.iloc[i]:+.1%} vs 1y high), active until ~{q.index[min(i + W - 1, n - 1)]:%Y-%m-%d}")
                 out.append(f'<circle cx="{X(i):.1f}" cy="{Y(q.iloc[i]):.1f}" r="5" fill="{COL[j]}" stroke="#fff"><title>{t}</title></circle>'
                            f'<line x1="{X(i):.1f}" x2="{X(i):.1f}" y1="{Y(q.iloc[i]):.1f}" y2="{y0}" stroke="{COL[j]}" stroke-dasharray="2,3" opacity=".5"/>')
     return f'<svg viewBox="0 0 {w} {h}" width="100%" font-family="sans-serif">{"".join(out)}</svg>', lvl, act
