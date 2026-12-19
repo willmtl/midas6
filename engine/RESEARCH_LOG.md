@@ -10754,3 +10754,23 @@ No switch beats the plain stack on Sharpe and edge together. Calendar 3x only be
 -12.88) for -3 CAGR and -0.07 Sharpe. Spread above MA50 only: +0.6 CAGR but -20% gap -37.1 (no cover in the
 first month of a fall). Refuted as an improvement; calendar-below-MA50 noted as a drawdown dial. First run had names without the
 'A+' tag (held-shares put spread assignment off); rerun fixed.
+
+## 2026-12-19 Put spread by delta (stack_put_spread_delta.py): refuted, keep % OTM
+Wheel + held-shares put spread + weekly double calendar 3x + monthly put spread x1, all-in CAGR / Sharpe / DD, edge all / IS / OOS:
+2/8% OTM 44.78 / 2.10 / -10.98, +10.26 / +24.38 / +10.67 (median |delta| bought: long 0.35, short 0.14). Delta grid long
+0.30/0.35/0.40 x short 0.08/0.12/0.16: 41.17-44.24 CAGR, Sharpe 1.99-2.02, DD -11.00 to -11.70, IS edge only +6.8 to +11.5.
+Delta strikes sit further out when IV is high (2020, 2022), exactly when cover is needed. Live: pick strikes by % OTM.
+
+## 2026-12-19 Put spread re-strike after rallies and longer expiry (stack_put_spread_restrike.py)
+Same stack, 2/8% OTM x1. Gap stress now ends each spread at min(next buy, expiry) (earlier runs held it to the next buy: the
+2/8 -20% gap was -32.7, corrected -36.5).
+| Variant | All-in | Edge | 1.25x all / OOS | Gap -10 / -20 | Buys |
+|---|---|---|---|---|---|
+| monthly | 44.78 / 2.10 / -10.98 | +10.26 / +24.38 / +10.67 | 56.25 / 2.05 / -14.03, 53.17 / 2.01 / -14.03 | -23.1 / -36.5 | 82 |
+| + re-strike at +3% | 43.82 / 2.12 / -10.86 | +9.57 / +22.59 / +14.44 | 54.99 / 2.07 / -13.46, 53.16 / 2.06 / -11.35 | -22.2 / -33.3 | 161 |
+| + re-strike at +5% | 42.24 / 2.03 / -11.01 | +7.65 / +21.34 / +8.13 | 52.85 / 1.98 / -14.37 | -22.2 / -33.3 | 118 |
+| + re-strike at +7% | 43.42 / 2.06 / -10.98 | +8.89 / +22.73 / +9.64 | 54.43 / 2.02 / -14.03 | -23.1 / -33.3 | 99 |
+| 45 DTE monthly | 42.35 / 2.05 / -12.17 | +5.33 / +0.87 / +10.15 | 53.00 / 2.00 / -15.21 | -22.7 / -32.2 | 82 |
+| 60 DTE monthly | 42.92 / 2.06 / -12.17 | +5.90 / +0.86 / +11.18 | 53.76 / 2.02 / -15.21 | -22.7 / -32.7 | 82 |
+Re-strike at +3%: best Sharpe and OOS (1.25x OOS DD -11.35 vs -14.03), -3 pts on the -20% gap, for -1 CAGR; +5/+7% not monotone
+(noise). Longer expiry refuted. Not adopted live.
