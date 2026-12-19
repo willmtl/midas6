@@ -10566,3 +10566,14 @@ buy the top-k by rule at the first close >= dd below the QQQ high, hold until QQ
 Asymmetric beta (up-day minus down-day beta) added to mag7_dip_pick, 2013+: vs ew -3.7% (t -0.8) Mag 7, -2.2% others: refuted.
 Verdict: buy the 3 highest-beta top-50 names at a 10% QQQ dip, hold to the QQQ high: Sharpe ~1.1 vs 0.80, but DD ~-50%
 and only 13 episodes; levered QQQ would be the honest comparison (not run).
+
+### Drawdown fixes + monthly protective puts (2026-12-19)
+10% QQQ dips, 2018+, book to the QQQ high; "at QQQ DD" = exposure scaled to QQQ B&H max DD -35.6% (QQQ dips-only
+scaled x1.20: 18.9% / 0.85).
+- beta3 top 50: dip 38.5 / 1.10 / -50.5 (x0.65 at QQQ DD: 25.3%); bounce (10% off the QQQ low) 24.2 / 1.18 / -19.4;
+  half at dip + half at bounce 32.7 / **1.28** / -28.0 (x1.31 at QQQ DD: 43.1%); 50% picks + 50% QQQ 27.4 / 1.04 / -40.6.
+- fall5 top 20: bounce 20.2 / 1.26 / -14.6; half/half 25.2 / 1.29 / -21.1. beta5/beta10/vol3 half/half 1.09.
+- Monthly puts (21-session, rolled, premium paid by selling shares, modelled IV = 1.1 x RV60 single name / 1.2 x RV60 QQQ
+  + 0.4 x OTM skew; no bid/ask): beta3 own-stock ATM 12.4 / 0.69 / -34.5, 5% OTM 17.1 / 0.80 / -38.7, 10% OTM 21.0 / 0.86 /
+  -42.4; QQQ puts sized by beta 0.78-0.96, DD not lower (picks fall on their own). fall5 0.45-0.94. All below unhedged 1.10.
+Verdict: puts cost more than they save; cut drawdown by entry instead: half at the 10% dip, half at the 10% bounce off the low.
