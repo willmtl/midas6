@@ -10519,3 +10519,19 @@ trough (hindsight) and at the first close 10% off the low (tradable). Fundamenta
   fall depth vs recovery time rho +0.50 (t 5.3), the fundamentals link is the shallower hole, not a faster bounce.
 - Baseline every month-end: same sign (rho -0.10, top3-bot3 60d -3.9%), so no rebound-specific effect.
 - Refuted: best fundamentals = holds up better in the fall, recovers its high first, but does not bounce fastest.
+
+## 2026-12-19: X/FinTwit late-2026 styles: ICT/SMC + ORB-9 EMA pullback, refuted
+`engine/experiments/ict_smc.py`, report `engine/reports/ict_smc.txt`. SPY / QQQ / GLD (gold proxy) regular-session 5-min
+bars 2017+ (2,480 days each), one trade per setup per day, next-open or resting-limit entry, stop checked first, out
+at the close, 1 bp a side. Each setup also with ICT daily bias (prior close vs 20-day SMA).
+- Liquidity sweep of prior-day high/low + rejection close: QQQ -3.9 bp t -3.0, SPY -0.7, GLD -1.6.
+- Sweep then CHoCH: QQQ -5.6 bp t -2.8, SPY -1.3, GLD -2.2.
+- Fair value gap retrace (2R): -0.5 to -2.0 bp everywhere (GLD t -3.8). Silver bullet 10-11 window: QQQ 0.0, SPY -0.3, GLD -2.1.
+- Order block retest after a break of the 30-min range: negative on all 3 (t -2.4 / -2.7 / -3.7).
+- OTE 70.5% retrace of the break impulse: QQQ -0.8, SPY +0.1, GLD -0.6, all |t| < 1.
+- ORB-15 then first 9 EMA pullback, stop at the range: QQQ -0.9, SPY -2.4 (t -2.2), GLD -0.6.
+- Daily bias does not rescue any; best of 42 rows QQQ ema9+b Sharpe 0.22 (t 0.7), same rule on SPY -0.56.
+Already refuted earlier (not redone): plain ORB (orb.py, orb_rvol.py, NR7), VWAP crosses, volume/breadth, VCP and
+pocket pivot (xs_pocket_vcp.py), momentum/RS, 52-week high, GEX, 0DTE condors/flies, credit spreads, option flow (cached).
+Not tested: 0DTE options on ORB direction (underlying ORB has no edge, options add spread); forex/crypto ICT (no long
+intraday data; crypto bars start 2024-12); unusual options flow sweeps (no trade-level data).
