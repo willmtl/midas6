@@ -51,8 +51,8 @@ def run(ev):
 
 
 pd.set_option('display.width', 250)
-for name, ev in [('breakout (>=5000%)', R[R['growth'] >= 5000]),
-                 ('breakout, GOOGL removed', R[(R['growth'] >= 5000) & (R['ticker'] != 'GOOGL')]),
+for name, ev in [('breakout (>=2500%)', R[R['growth'] >= 2500]),
+                 ('breakout, GOOGL removed', R[(R['growth'] >= 2500) & (R['ticker'] != 'GOOGL')]),
                  ('all spikes', R)]:
     print(f'\n{name}: {len(ev)} events; offset = trading days from the spike week Monday (5 = next Monday)')
     print(run(ev).to_string())

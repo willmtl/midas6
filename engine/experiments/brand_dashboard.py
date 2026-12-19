@@ -60,8 +60,8 @@ def summary(name, d):
 
 
 res = pd.DataFrame([summary('baseline: same stocks, every 4th Monday', B.assign(beat=E['beat'].mean(), yoy=E['yoy'].mean())),
-                    summary('all spikes', R), summary('breakout (≥5000%)', R[R['growth'] >= 5000]),
-                    summary('growth < 5000%', R[R['growth'] < 5000]), summary('all-searches list', R[R['category'] == 0]),
+                    summary('all spikes', R), summary('breakout (≥2500%)', R[R['growth'] >= 2500]),
+                    summary('growth < 2500%', R[R['growth'] < 2500]), summary('all-searches list', R[R['category'] == 0]),
                     summary('category lists', R[R['category'] != 0])]).round(1)
 ev = R.drop(columns='category').assign(**{f'ex{h}': (R[f'ex{h}'] * 100).round(1) for h in H},
                                        max60=(R['max60'] * 100).round(1)).rename(

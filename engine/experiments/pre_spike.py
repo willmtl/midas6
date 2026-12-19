@@ -34,7 +34,7 @@ for _, e in R.iterrows():
 d = pd.DataFrame(rows)
 d['seen before'] = d['prior weeks'] > 0
 pd.set_option('display.width', 250)
-for name, x in [('all spikes', d), ('breakout >=5000%', d[d['growth'] >= 5000])]:
+for name, x in [('all spikes', d), ('breakout >=2500%', d[d['growth'] >= 2500])]:
     t = x.groupby('seen before')[['week before', 'spike week', 'next 60d']].agg(['median', 'mean'])
     t.insert(0, 'n', x.groupby('seen before').size())
     print(f'\n{name}: stock vs SPY %, by whether the brand was in a list 1-4 weeks before the spike')
