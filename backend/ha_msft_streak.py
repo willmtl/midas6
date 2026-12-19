@@ -98,3 +98,19 @@ for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
         days = sum(L - 1 for L, _ in sel) / len(sel)
         print(f"{'all' if b is None else 'Q'+str(b+1):<12}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>11.2f}"
               f"{rc.mean()*100:>12.2f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
+
+# same trade, grouped by the size of the second green's body
+for name, lo in [("all", 0), ("last 10y", len(d) - 2520)]:
+    g = [(L, st, body[st + 1]) for k, (gr, L, st) in enumerate(runs)
+         if gr and k > 0 and L >= 2 and st >= max(lo, 14) and st + L + 1 < len(d)]
+    q = pd.qcut([b for *_, b in g], 5, labels=False)
+    print(f"\n{T} {name}: buy next open after 2nd green, by 2nd green body (ATR), buy-hold {base*1e4:.1f} bp/day")
+    print(f"{'2nd body q':<18}{'n':>5}{'win%':>7}{'avg%':>7}{'days':>6}{'bp/day':>8}{'P(3rd grn)':>11}")
+    for b in list(range(5)) + [None]:
+        sel = [(L, st, v) for (L, st, v), qq in zip(g, q) if b is None or qq == b]
+        r = pd.Series([op[st + L + 1] / op[st + 2] - 1 for L, st, _ in sel])
+        days = sum(L - 1 for L, *_ in sel) / len(sel)
+        vs = [v for *_, v in sel]
+        lab = "all" if b is None else f"Q{b+1} {min(vs):.2f}-{max(vs):.2f}"
+        print(f"{lab:<18}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>7.2f}{days:>6.1f}"
+              f"{r.mean()/days*1e4:>8.1f}{sum(L >= 3 for L, *_ in sel)/len(sel)*100:>11.0f}")
