@@ -10087,14 +10087,17 @@ Era split (relief rallies held at 40 sessions): 1985-2008 50% (n 36), 2009-2019 
 retest. Fed-driven vs shock-driven, n tiny.
 
 ## 2026-12-19 No upper wick candles: does the move continue? (engine/experiments/no_top_wick.py)
-Polygon 15-min bars 2017-2026, top-200 dollar-volume stocks + SPY/QQQ/IWM. Green bar, range >= ticker-year median, bucket by
-upper wick = (high-close)/range; return minus the mean of all bars at the same slot, day-clustered t.
-- Stocks, close at the high (0 exact, n 231k): next bar -1.5 bp t -10.1, to the day close -4.2 bp t -4.1; 0-10% wick -4.5 bp t -4.0.
-  Long wick (50%+) +0.3 bp. Same sign in all 3 eras. Red bar closing at its low (mirror): continues down -5.8..-7.8 bp (it bounces).
-- SPY/QQQ/IWM: 0-10% wick to close -6.2 bp t -4.6; exact 0 (n 1.1k) -0.7 t -0.3. Red at low -12 bp t -8.4 (bounces).
-- "Next bar makes a higher high" 85-96% for 0-wick vs 29% for long wick: mechanical (close = high, any uptick breaks it), not a gain.
-- Daily candles closing near the high: stocks lag 3d -38 bp t -3.4, 40d -163 bp; ETFs |t| < 1.
-Verdict: no continuation; a slight fade at every horizon, a few bp, below the spread. Refuted.
+Polygon 15-min bars 2017-2026, top-200 dollar-volume stocks + SPY/QQQ/IWM. Upper wick = (high-close)/range. Pooled mean,
+day-clustered t; excess vs same-slot mean, stocks also minus SPY over the same bars. (First pass averaged day means: a
+weighting artefact that showed a -4..-13 bp fade; corrected.)
+- Daily candle while it forms (user's question): stock up on the day and at the day's high so far (wick 0, n 103k): to the
+  close -1.2 bp t -1.2, minus SPY -1.6 t -3.5; wick <= 10% (n 1.4M) +0.05 bp / -0.8 vs SPY. No time-of-day or size-of-move
+  bucket over +-2 bp. SPY/QQQ/IWM at the high so far: +1.3..+1.7 bp t <= 1.4. Down-day at the low: same, nothing.
+- 15-min bars closing at their high: to close minus SPY -1.7 bp t -4.6; next bar -1.5 bp. "Next bar breaks the high" 85-96%
+  vs 29% long wick is mechanical.
+- Completed daily candle closing near the high: stocks 3d -38 bp t -3.2 vs long wick -12, 40d all big-range days -110..-160;
+  ETFs |t| < 1.5 (n 15 exact).
+Verdict: no continuation; a close at the high says nothing about the rest of the day or the next 3/10/40 days. Refuted.
 ## 2026-12-19 Elections and price-spike global events (engine/themes.py)
 S&P, entry = close before event (price triggers: the trigger close, via shift(1); oil/yield relief now also shifted, no look-ahead).
 Base: P up 57/60/67, P dip 5%+ 1.5/7.8/24.5 at 3/10/40 sessions.
