@@ -115,3 +115,12 @@ for name, lo in PERIODS:
         lab = "all" if b is None else f"Q{b+1} {min(vs):.2f}-{max(vs):.2f}"
         print(f"{lab:<18}{len(sel):>5}{(r>0).mean()*100:>7.0f}{r.mean()*100:>7.2f}{days:>6.1f}"
               f"{r.mean()/days*1e4:>8.1f}{sum(L >= 3 for L, *_ in sel)/len(sel)*100:>11.0f}")
+
+# having seen k greens, chance the next candle is green too, and greens still to come on average
+for name, lo in PERIODS:
+    Ls = pd.Series([L for gr, L, st in runs if gr and st >= lo])
+    print(f"\n{T} {name}: after k greens, P(next green) %, mean greens left")
+    print(f"{'k':<4}{'n':>6}{'P%':>6}{'left':>6}")
+    for k in range(1, 13):
+        s = Ls[Ls >= k]
+        print(f"{k:<4}{len(s):>6}{(s > k).mean()*100:>6.0f}{(s - k).mean():>6.1f}")
