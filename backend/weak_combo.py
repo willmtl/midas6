@@ -48,7 +48,8 @@ def dip(t):  # dip triggers, each on the first day it holds
     rsi = lambda n: 100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / n).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / n).mean())
     return {"RSI(2) < 5": rsi(2), "RSI(14) < 30": rsi(14) - 25, "3 down closes": (dc < 0).rolling(3).sum().rsub(3) * 100,
             "5d return <= -8%": (C.pct_change(5) * 100 + 8) * 5 / 8, "Bollinger z < -2": ((C - C.rolling(20).mean()) / C.rolling(20).std() + 2) * 5 / 2,
-            "21d alpha z <= -2.5": 7.5 + alpha_z(t)}
+            "21d alpha z <= -2.5": 7.5 + alpha_z(t),
+            "RSI(2) < 5 & alpha z <= -1": rsi(2).where(alpha_z(t) <= -1), "RSI(14) < 30 & alpha z <= -1": (rsi(14) - 25).where(alpha_z(t) <= -1)}
 
 
 def alpha_z(t):  # trailing 21d beta-adjusted alpha vs QQQ, in units of its own prior 252d volatility (alpha_events.py)
@@ -175,3 +176,15 @@ for trig in ("RSI(2) < 5", "Bollinger z < -2", "21d alpha z <= -2.5"):
             E, T = sim(lambda d: set(ST), tp, pri=f)
             print(f"  {trig:16} {lab:24} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
                 "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+
+print("\nalpha-drop + RSI, all 68, 5 slots (trades, mean, win, CAGR / DD 99-26 | 99-12 | 13-26)")
+ad = [(i, r - 1000, t) for i, r, t in build("21d alpha z <= -2.5")]  # alpha-drops bought first
+for lab, c in {"alpha-drop first, then RSI(2) < 5": ad + build("RSI(2) < 5"),
+               "alpha-drop first, then RSI(14) < 30": ad + build("RSI(14) < 30"),
+               "RSI(2) < 5 & alpha z <= -1": build("RSI(2) < 5 & alpha z <= -1"),
+               "RSI(14) < 30 & alpha z <= -1": build("RSI(14) < 30 & alpha z <= -1")}.items():
+    cand = sorted(c)
+    for tp in (None, .12, .15, .2):
+        E, T = sim(lambda d: set(ST), tp)
+        print(f"  {lab:36} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(cand) / 28:4.0f}/yr {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
+            "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
