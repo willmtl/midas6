@@ -560,3 +560,16 @@ trades lost; "10% DD" = half size while equity, open calls at cost, is 10%+ belo
 No effect on the -50/-40 sleeve (it rarely hits a losing streak). On the all-band book, halving size in a 10% drawdown
 adds ~3 points CAGR and cuts the DD by a quarter with the 42d exit; it doesn't rescue TP +100% there. Best real
 results: -50/-40 TP +100% (17 / -15) or all bands RSI > 70 or 42d with the 10% DD size cut (16 / -22).
+
+Roll-up on real quotes (at +100% sell, keep the profit, put the original cost in a fresh 1.2x 365d call held to expiry;
+open calls at the last mid), mean (median) return per trade %:
+
+| band | n | TP +100% | roll-up at +100% | hold to expiry |
+|---|---|---|---|---|
+| -50 | 17 | 78 (100) | 563 (294) | 444 (108) |
+| -40 | 56 | 41 (100) | 149 (6) | 121 (12) |
+| -30 | 108 | 25 (100) | 87 (0) | 53 (-27) |
+| -25 | 98 | 32 (100) | 157 (0) | 88 (2) |
+
+Per trade the roll-up beats TP +100% and hold on every band, but it ties the money up ~2 years and the median shows it
+rides a few huge winners of the 2020-24 bull; not sized as a portfolio (needs the second leg's daily marks).
