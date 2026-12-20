@@ -1,0 +1,48 @@
+QQQ 0.16d strangle 45 DTE, monthly, 2020-01-31..2026-11-30; missing quotes priced: 82
+  [book: month return, 0 when gated out | IS <=2023 | OOS 2024+]
+ all
+  hold to expiry         n  82 mean +0.01% win  74% worst -13.5% rolls 0.0 | CAGR  -0.3%  Sharpe  0.01  DD  -19.2% | IS CAGR   2.1%  Sharpe  0.29  DD   -8.0% | OOS CAGR  -3.7%  Sharpe -0.28  DD  -19.2%
+  take 50%               n  83 mean +0.06% win  86% worst -13.5% rolls 0.0 | CAGR   0.4%  Sharpe  0.09  DD  -16.5% | IS CAGR   1.2%  Sharpe  0.22  DD   -8.5% | OOS CAGR  -0.8%  Sharpe -0.03  DD  -16.5%
+  take + 21 DTE          n  83 mean +0.08% win  71% worst  -6.5% rolls 0.0 | CAGR   0.8%  Sharpe  0.21  DD  -11.0% | IS CAGR   2.6%  Sharpe  0.74  DD   -4.1% | OOS CAGR  -1.5%  Sharpe -0.26  DD  -11.0%
+  roll only              n  82 mean -0.29% win  62% worst -16.0% rolls 2.9 | CAGR  -3.9%  Sharpe -0.34  DD  -24.8% | IS CAGR   0.1%  Sharpe  0.06  DD   -8.5% | OOS CAGR  -9.2%  Sharpe -0.96  DD  -24.7%
+  take + 21 DTE + roll   n  83 mean -0.18% win  60% worst  -8.5% rolls 0.7 | CAGR  -2.3%  Sharpe -0.40  DD  -16.9% | IS CAGR   0.3%  Sharpe  0.08  DD   -8.5% | OOS CAGR  -5.7%  Sharpe -1.10  DD  -16.8%
+  stop                   n  82 mean -0.18% win  45% worst  -5.5% rolls 0.0 | CAGR  -2.3%  Sharpe -0.38  DD  -20.4% | IS CAGR   0.5%  Sharpe  0.12  DD   -8.9% | OOS CAGR  -6.0%  Sharpe -1.12  DD  -16.5%
+  stop + take            n  83 mean -0.04% win  63% worst  -5.5% rolls 0.0 | CAGR  -0.6%  Sharpe -0.12  DD  -10.0% | IS CAGR   0.8%  Sharpe  0.20  DD   -8.9% | OOS CAGR  -2.6%  Sharpe -0.57  DD   -8.1%
+  touch                  n  82 mean -0.31% win  63% worst -18.8% rolls 7.0 | CAGR  -4.3%  Sharpe -0.35  DD  -25.2% | IS CAGR  -0.4%  Sharpe  0.02  DD   -6.3% | OOS CAGR  -9.4%  Sharpe -1.01  DD  -24.3%
+  touch + take           n  83 mean -0.24% win  75% worst -18.8% rolls 5.4 | CAGR  -3.3%  Sharpe -0.30  DD  -18.0% | IS CAGR  -1.4%  Sharpe -0.07  DD   -6.3% | OOS CAGR  -5.8%  Sharpe -0.77  DD  -17.6%
+  out                    n  81 mean -0.04% win  68% worst -12.7% rolls 1.0 | CAGR  -0.9%  Sharpe -0.05  DD  -19.7% | IS CAGR   3.4%  Sharpe  0.44  DD   -6.6% | OOS CAGR  -6.9%  Sharpe -0.64  DD  -19.7%
+  out + take             n  82 mean -0.14% win  76% worst -12.7% rolls 0.7 | CAGR  -2.0%  Sharpe -0.20  DD  -18.7% | IS CAGR   0.3%  Sharpe  0.08  DD   -6.9% | OOS CAGR  -5.2%  Sharpe -0.53  DD  -18.7%
+  both                   n  82 mean -0.57% win  45% worst  -8.2% rolls 12.0 | CAGR  -6.9%  Sharpe -1.15  DD  -33.0% | IS CAGR  -5.1%  Sharpe -0.83  DD  -14.0% | OOS CAGR  -9.3%  Sharpe -1.62  DD  -23.7%
+  both + take            n  82 mean -0.53% win  55% worst  -8.2% rolls 9.6 | CAGR  -6.4%  Sharpe -1.10  DD  -30.7% | IS CAGR  -5.0%  Sharpe -0.83  DD  -14.2% | OOS CAGR  -8.3%  Sharpe -1.49  DD  -21.6%
+ IVR > 50
+  hold to expiry         n  17 mean -0.40% win  65% worst -13.5% rolls 0.0 | CAGR  -1.2%  Sharpe -0.16  DD  -16.0% | IS CAGR   0.8%  Sharpe  0.20  DD   -5.3% | OOS CAGR  -4.0%  Sharpe -0.44  DD  -15.7%
+  take 50%               n  17 mean -0.23% win  82% worst -13.5% rolls 0.0 | CAGR  -0.7%  Sharpe -0.10  DD  -13.5% | IS CAGR   1.0%  Sharpe  0.37  DD   -2.1% | OOS CAGR  -3.0%  Sharpe -0.34  DD  -13.5%
+  take + 21 DTE          n  17 mean -0.19% win  59% worst  -6.5% rolls 0.0 | CAGR  -0.5%  Sharpe -0.15  DD   -9.0% | IS CAGR   0.9%  Sharpe  0.61  DD   -1.3% | OOS CAGR  -2.4%  Sharpe -0.52  DD   -9.0%
+  roll only              n  17 mean -1.87% win  47% worst -16.0% rolls 3.6 | CAGR  -4.9%  Sharpe -0.56  DD  -17.7% | IS CAGR  -4.1%  Sharpe -0.42  DD   -4.8% | OOS CAGR  -6.1%  Sharpe -0.80  DD  -17.5%
+  take + 21 DTE + roll   n  17 mean -1.37% win  35% worst  -8.5% rolls 1.4 | CAGR  -3.4%  Sharpe -0.75  DD  -20.2% | IS CAGR  -2.1%  Sharpe -0.42  DD   -8.5% | OOS CAGR  -5.2%  Sharpe -1.24  DD  -14.5%
+  stop                   n  17 mean -1.11% win  29% worst  -5.5% rolls 0.0 | CAGR  -2.8%  Sharpe -0.76  DD  -16.2% | IS CAGR  -2.0%  Sharpe -0.54  DD   -8.2% | OOS CAGR  -3.8%  Sharpe -1.08  DD  -10.4%
+  stop + take            n  17 mean -0.98% win  41% worst  -5.5% rolls 0.0 | CAGR  -2.4%  Sharpe -0.70  DD  -14.3% | IS CAGR  -1.6%  Sharpe -0.45  DD   -7.9% | OOS CAGR  -3.6%  Sharpe -1.04  DD  -10.2%
+  touch                  n  17 mean -1.29% win  59% worst -18.8% rolls 10.0 | CAGR  -3.5%  Sharpe -0.39  DD  -11.6% | IS CAGR  -3.4%  Sharpe -0.29  DD   -2.8% | OOS CAGR  -3.8%  Sharpe -0.69  DD  -11.6%
+  touch + take           n  17 mean -1.36% win  65% worst -18.8% rolls 8.8 | CAGR  -3.6%  Sharpe -0.41  DD  -11.8% | IS CAGR  -3.4%  Sharpe -0.31  DD   -2.8% | OOS CAGR  -3.9%  Sharpe -0.75  DD  -11.8%
+  out                    n  16 mean -1.40% win  56% worst -12.1% rolls 1.4 | CAGR  -3.5%  Sharpe -0.53  DD  -11.7% | IS CAGR  -4.0%  Sharpe -0.52  DD   -9.9% | OOS CAGR  -2.7%  Sharpe -0.59  DD  -10.9%
+  out + take             n  16 mean -1.62% win  56% worst -12.1% rolls 1.2 | CAGR  -3.9%  Sharpe -0.62  DD  -14.3% | IS CAGR  -4.5%  Sharpe -0.60  DD  -10.1% | OOS CAGR  -3.1%  Sharpe -0.73  DD  -10.9%
+  both                   n  17 mean -1.83% win  24% worst  -8.2% rolls 14.6 | CAGR  -4.6%  Sharpe -0.99  DD  -20.8% | IS CAGR  -5.1%  Sharpe -0.97  DD  -11.6% | OOS CAGR  -3.8%  Sharpe -1.05  DD  -10.4%
+  both + take            n  17 mean -1.86% win  24% worst  -8.2% rolls 13.8 | CAGR  -4.6%  Sharpe -1.01  DD  -21.3% | IS CAGR  -5.3%  Sharpe -1.01  DD  -12.2% | OOS CAGR  -3.8%  Sharpe -1.04  DD  -10.3%
+ IVR < 30
+  hold to expiry         n  46 mean +0.55% win  83% worst  -4.6% rolls 0.0 | CAGR   3.6%  Sharpe  0.87  DD   -7.7% | IS CAGR   1.8%  Sharpe  0.40  DD   -7.7% | OOS CAGR   6.3%  Sharpe  1.79  DD   -3.6%
+  take 50%               n  46 mean +0.34% win  89% worst  -4.6% rolls 0.0 | CAGR   2.2%  Sharpe  0.65  DD   -7.7% | IS CAGR   1.2%  Sharpe  0.32  DD   -7.7% | OOS CAGR   3.7%  Sharpe  1.26  DD   -3.6%
+  take + 21 DTE          n  46 mean +0.14% win  72% worst  -3.5% rolls 0.0 | CAGR   0.9%  Sharpe  0.42  DD   -4.3% | IS CAGR   0.9%  Sharpe  0.40  DD   -4.3% | OOS CAGR   0.9%  Sharpe  0.44  DD   -3.1%
+  roll only              n  46 mean +0.12% win  67% worst  -5.3% rolls 2.7 | CAGR   0.7%  Sharpe  0.19  DD   -8.1% | IS CAGR   2.1%  Sharpe  0.56  DD   -8.1% | OOS CAGR  -1.1%  Sharpe -0.21  DD   -7.2%
+  take + 21 DTE + roll   n  46 mean +0.00% win  59% worst  -2.9% rolls 0.6 | CAGR   0.0%  Sharpe  0.01  DD   -6.5% | IS CAGR   1.0%  Sharpe  0.54  DD   -3.3% | OOS CAGR  -1.3%  Sharpe -0.50  DD   -6.5%
+  stop                   n  46 mean +0.12% win  50% worst  -2.2% rolls 0.0 | CAGR   0.8%  Sharpe  0.28  DD   -9.3% | IS CAGR   0.8%  Sharpe  0.27  DD   -6.0% | OOS CAGR   0.7%  Sharpe  0.28  DD   -4.5%
+  stop + take            n  46 mean +0.15% win  65% worst  -2.1% rolls 0.0 | CAGR   1.0%  Sharpe  0.44  DD   -3.6% | IS CAGR   1.2%  Sharpe  0.53  DD   -3.0% | OOS CAGR   0.7%  Sharpe  0.31  DD   -3.1%
+  touch                  n  46 mean +0.16% win  65% worst  -5.5% rolls 5.7 | CAGR   1.0%  Sharpe  0.26  DD   -5.9% | IS CAGR   1.6%  Sharpe  0.39  DD   -5.9% | OOS CAGR   0.2%  Sharpe  0.07  DD   -3.8%
+  touch + take           n  46 mean +0.07% win  76% worst  -5.5% rolls 4.3 | CAGR   0.4%  Sharpe  0.13  DD   -5.9% | IS CAGR   1.3%  Sharpe  0.35  DD   -5.9% | OOS CAGR  -0.8%  Sharpe -0.19  DD   -4.1%
+  out                    n  46 mean +0.42% win  78% worst -12.7% rolls 0.8 | CAGR   2.7%  Sharpe  0.50  DD  -12.7% | IS CAGR   4.5%  Sharpe  1.68  DD   -1.8% | OOS CAGR   0.1%  Sharpe  0.06  DD  -12.7%
+  out + take             n  46 mean +0.15% win  83% worst -12.7% rolls 0.5 | CAGR   0.9%  Sharpe  0.19  DD  -12.7% | IS CAGR   3.0%  Sharpe  1.83  DD   -1.4% | OOS CAGR  -2.1%  Sharpe -0.22  DD  -12.7%
+  both                   n  46 mean -0.11% win  50% worst  -3.0% rolls 11.0 | CAGR  -0.8%  Sharpe -0.26  DD   -9.3% | IS CAGR  -0.2%  Sharpe -0.07  DD   -4.6% | OOS CAGR  -1.6%  Sharpe -0.52  DD   -6.3%
+  both + take            n  46 mean -0.10% win  61% worst  -3.0% rolls 8.7 | CAGR  -0.7%  Sharpe -0.27  DD   -9.1% | IS CAGR  -0.6%  Sharpe -0.25  DD   -5.1% | OOS CAGR  -0.8%  Sharpe -0.30  DD   -6.3%
+ QQQ buy & hold monthly: CAGR  17.5%  Sharpe  0.87  DD  -33.1%
+ exits (all): {'both': {'21dte': 0, 'expiry': 82, 'stop': 0, 'take': 0}, 'both + take': {'21dte': 0, 'expiry': 44, 'stop': 0, 'take': 38}, 'hold to expiry': {'21dte': 0, 'expiry': 82, 'stop': 0, 'take': 0}, 'out': {'21dte': 0, 'expiry': 81, 'stop': 0, 'take': 0}, 'out + take': {'21dte': 0, 'expiry': 20, 'stop': 0, 'take': 62}, 'roll only': {'21dte': 0, 'expiry': 82, 'stop': 0, 'take': 0}, 'stop': {'21dte': 0, 'expiry': 33, 'stop': 49, 'take': 0}, 'stop + take': {'21dte': 0, 'expiry': 0, 'stop': 32, 'take': 51}, 'take + 21 DTE': {'21dte': 42, 'expiry': 0, 'stop': 0, 'take': 41}, 'take + 21 DTE + roll': {'21dte': 47, 'expiry': 0, 'stop': 0, 'take': 36}, 'take 50%': {'21dte': 0, 'expiry': 14, 'stop': 0, 'take': 69}, 'touch': {'21dte': 0, 'expiry': 82, 'stop': 0, 'take': 0}, 'touch + take': {'21dte': 0, 'expiry': 29, 'stop': 0, 'take': 54}}
+ Container deck-rotation-5df245-backend-run-30d2253e24d7 Creating 
+ Container deck-rotation-5df245-backend-run-30d2253e24d7 Created

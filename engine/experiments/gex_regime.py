@@ -128,7 +128,7 @@ if __name__ == '__main__':
             cost = sum((l.bid + l.ask) / 2 if MID else l.ask for l in legs)
             # take profit (AT only): buy back at TP_SHORT x credit / sell at TP_LONG x cost, else held to expiry
             days = [x.date() for x in sess[i + 1:k + 1]]
-            q = pd.concat([quotes(tk, x, legs[0].expiration, legs) for x in days]) if AT else pd.DataFrame(columns=['bid', 'ask'])
+            q = pd.concat([quotes(tk, x, legs[0].expiration, legs) for x in days]) if AT else pd.DataFrame(columns=['bid', 'ask'], index=pd.DatetimeIndex([]))
             s_tp = credit * (1 - TP_SHORT) if tp_hit(q, True, credit * TP_SHORT) else credit - intr
             l_tp = cost * (TP_LONG - 1) if tp_hit(q, False, cost * TP_LONG) else intr - cost
             # stop / roll when tested: first mark with the combo mid >= STOP x credit, buy back at the ask (stop), then

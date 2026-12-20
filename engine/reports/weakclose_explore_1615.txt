@@ -1,0 +1,23 @@
+1. exits, QQQ signal -> TQQQ, idle cash at T-bill, 2010+ (CAGR Sharpe DD exposure trades)
+  hold 1                      9.4% Sh  0.59 DD  -36.1% in   6% n 237 | 2020+   15.8% Sh  0.75 DD  -36.1% in   6% n 102
+  hold 2                     13.6% Sh  0.64 DD  -37.6% in  11% n 223 | 2020+   22.7% Sh  0.83 DD  -37.6% in  12% n 96
+  hold 3                     17.2% Sh  0.71 DD  -32.9% in  17% n 214 | 2020+   23.6% Sh  0.79 DD  -32.9% in  18% n 93
+  hold 5                     30.1% Sh  0.95 DD  -35.7% in  26% n 190 | 2020+   28.9% Sh  0.82 DD  -35.7% in  28% n 82
+  hold 7                     31.8% Sh  0.92 DD  -51.8% in  35% n 169 | 2020+   29.8% Sh  0.79 DD  -49.8% in  37% n 72
+  hold 10                    28.8% Sh  0.80 DD  -58.2% in  46% n 141 | 2020+   25.1% Sh  0.69 DD  -58.2% in  48% n 62
+  first up close (max 10)    17.0% Sh  0.82 DD  -32.3% in   9% n 232 | 2020+   32.2% Sh  1.19 DD  -21.9% in   9% n 102
+  hold 5, QQQ stop -3%       20.9% Sh  0.76 DD  -45.8% in  25% n 193 | 2020+   19.5% Sh  0.65 DD  -36.1% in  26% n 84
+  hold 5, QQQ stop -5%       26.5% Sh  0.88 DD  -36.0% in  26% n 191 | 2020+   22.8% Sh  0.71 DD  -35.2% in  27% n 83
+  hold 5 by year %: 2010:+19 2011:+3 2012:-6 2013:+75 2014:+10 2015:+84 2016:-12 2017:+53 2018:+145 2019:+11 2020:+16 2021:+68 2022:+1 2023:+50 2024:-14 2025:+72 2026:+34
+  TQQQ B&H by year %: 2010:+78 2011:-8 2012:+52 2013:+140 2014:+57 2015:+17 2016:+11 2017:+118 2018:-20 2019:+134 2020:+110 2021:+83 2022:-79 2023:+198 2024:+58 2025:+34 2026:-9
+
+2. signal at 15:50 from 5-min bars (VIXY proxy for VIX), TQQQ bought at the 15:55 open, hold 5, 2017+
+  days 2487: close signal 153, 15:50 signal 154, both 112
+  15:50 signal             32.7% Sh  0.96 DD  -36.1% in  28% n 114
+  close signal (same yrs)   37.8% Sh  1.04 DD  -35.7% in  27% n 114
+
+3. options at the signal close, QQQ EOD chains 2020-03+: per trade mean (t) | unconditional every session
+  sell 0.30d put ~7 DTE (% of strike)    signal +0.28% (t +2.7, n 108, hit 82%) | every session +0.17% (t +5.5, n 1688, hit 81%)
+  buy 0.50d call ~7 DTE (% of premium)   signal +24.29% (t +1.6, n 107, hit 44%) | every session +7.93% (t +2.4, n 1687, hit 40%)
+ Container deck-rotation-5df245-backend-run-8218c84b680e Creating 
+ Container deck-rotation-5df245-backend-run-8218c84b680e Created

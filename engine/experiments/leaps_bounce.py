@@ -27,8 +27,9 @@ if TRIG:
     r = r[(r.date >= "2020-03-01") & (r.trig == TRIG)].sort_values("date")
     r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
     r["t"] = r.t.str.replace("-", ".")
-PKL = data.ROOT / ("leaps_bounce.pkl" if X == .1 and not TRIG else f"leaps_bounce_{1 + X:.1f}x{TRIG or ''}.pkl".replace(" ", ""))
-if X != .1 or TRIG:
+DTE = int(__import__("os").environ.get("DTE", 365))   # target calendar days to expiry; != 365: own pkl
+PKL = data.ROOT / ("leaps_bounce.pkl" if X == .1 and not TRIG and DTE == 365 else f"leaps_bounce_{1 + X:.1f}x{TRIG or ''}{'' if DTE == 365 else DTE}.pkl".replace(" ", ""))
+if X != .1 or TRIG or DTE != 365:
     r = r[~r.idx & r.band.isin(eval(__import__("os").environ.get("TB", "[-.5, -.4]")))]   # TB: bands, e.g. "[-.3, -.25, -.2]"
 
 
@@ -39,13 +40,17 @@ def setup(tk):
     return BARS[tk]
 
 
+ROW = {}   # picked contract per leg() call, for its IV
+
+
 def leg(tk, f, x):
     """call bought at f's mid: (cost, mid Series, bid Series, expiry) per pre-split share; expiry day valued at intrinsic"""
     b = setup(tk)
     ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call")}, close=b.close)
-    row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), 0.5, 365, (0.0, 1.0), COSTS, "pct", x)
+    row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), 0.5, DTE, (0.0, 1.0), COSTS, "pct", x)
     if row is None:
         return None
+    ROW[tk, f, x] = row
     k, exp, end = row.strike, row.expiration, min(row.expiration, b.index[-1])
     life = b.index[(b.index >= f) & (b.index <= end)]
     bid = marks(tk, exp, k, f, end, SPLIT[tk], "call", "bid").reindex(life).ffill().fillna(row.bid)

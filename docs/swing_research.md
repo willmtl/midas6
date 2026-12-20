@@ -859,3 +859,53 @@ Buy the stock at the entry close, 73 trades, 33% per trade, no leverage (cap 100
 - 20% per trade: TP+30%/252d 19.2 / -25.4.
 - Shallow -30/-25/-20 bands: best TP+40%/126d 11.2 / -37.8.
 LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and a smaller drawdown.
+
+### 21-session swing, stock (`H=21 bounce_gates.py`, 1999-2026, target hit on the high before a -20% close)
+- -50 band, RSI first < 25 (140): median best high +24.2%; +10/20/30/40% hit 67/51/38/16%.
+- -40 band, RSI first < 30 (326): median best high +12.3%; +10/20/30/40% hit 59/26/10/4%.
+- -30 / -25 / -20 bands, RSI first < 30: median best +9.3 / +7.8 / +7.0%; +10% hit 46 / 39 / 30%, +20% 15 / 10 / 5%.
+- Other triggers, 21 sessions, -50 band: RSI first < 30 +19.6% (68/43/23/13), RSI 30 then x SMA14 +16.3%, DD score > 0 +15.6%, Pine DD BUY +14.2%. -40 band: RSI first < 25 +13.6%, RSI first < 30 +12.3%, RSI > 30 cross back +11.0%, Pine DD BUY +11.0%.
+
+### LEAPS sizing, -50/-40, TP+300%/210d (`S` env)
+10%/40% 45.2 / -32.5; 10%/60% 53.5 / -45.2; 15%/75% 76.3 / -52.9; 20%/100% 97.0 / -68.3; 25%/100% 100.8 / -75.2.
+- RSI 30 (or 35) then RSI x SMA14 within 3/5/10 sessions, 21 sessions: -50 band in 3d (209) median best +17.4%, +10/20/30/40% 70/44/22/11 vs RSI first < 25 +24.2%, 67/51/38/16. -40 band in 3d 49/23/6/2 vs RSI first < 30 59/26/10/4. -20/-25/-30: +10% 33-40%, same as the base triggers. The 35 level changes nothing.
+
+### Real LEAPS quotes on the other triggers (5%/25%, flat; CAGR / max DD %)
+- -30/-25/-20, RSI 30 then x SMA14 with QQQ+SPY too (30 + x), 136 trades: TP+300%/210d 8.0 / -31.3, TP+300% 7.5 / -33.4, RSI>70/42d 3.2 / -18.4, TP+100% 1.1 / -34.1.
+- -50/-40, RSI 30 then 3rd x SMA14 in 15d, 29 trades: TP+300% 11.6 / -27.9, TP+300%/210d 9.6 / -28.8, RSI>70/63d 6.1 / -17.4.
+Both far below the base entry (27.8 / -18.9).
+
+### 30-day best high: Heikin-Ashi and the size of the day RSI crosses back over 30 (`H=21`, 1999-2026)
+Median best high within 21 sessions; +10/20/30/40% before a -20% close.
+- RSI 30 then 1st green HA (5d / 10d): -30 +8.2/+8.4% (41/14 on +10/20%); -40 +10.6/+10.9% (54/19); -50 +17.0/+16.8% (66/43/21/12). No better than RSI first < 30.
+- RSI > 30 cross by that day's gain, 0-2 / 2-4 / 4-7 / 7%+:
+  - -30: +7.2 / +8.4 / +12.1 / +9.0%; +10% 35/43/55/43, +20% 9/13/27/24.
+  - -40: +10.2 / +10.3 / +11.1 / +14.4%; +10% 52/52/56/63, +20% 12/24/27/30.
+  - -50: 0-2% under 10 signals / +14.3 / +19.1 / +19.4%; +20% 31/48/45.
+  A cross on a 4%+ day is the better entry; on -30 a 4-7% day lifts +10% hits from 42% to 55%.
+
+### Calls, best mid within 21 sessions, real quotes 2020+ (`leaps_bounce_best.py`), -50/-40 RSI first < 25/30
+- 45 DTE at the money (68): median best +50%, day-21 mark -14%; +25/50/100/200% reached 65/50/24/12%.
+- 365 DTE 1.1x (73): median best about +27%, day 21 about +10%; +25/50/100% reached about 60/37/10%.
+The 45-day call doubles the upside of the swing but bleeds if you don't sell near the high: the median is -14% by day 21.
+
+### Market regime gates, 30-day best high (`H=21 REG=1 bounce_gates.py`)
+New QQQ gates: choppiness CI14 > 60 / < 40, sideways (100d range < 15%), 200d rising / falling, above 50d. +10% / +20% hit, gate on vs off:
+- Sideways QQQ hurts: -30 RSI first < 30 29/8 vs 49/16; -40 37/10 vs 61/28. QQQ above its 50d also hurts (-40: 40/15 vs 62/28). Choppiness and the 200d slope change little.
+- Stress (VIX > 30 or breadth <= 25%) helps the 30-day swing, in both halves:
+  - -30 RSI first < 30: 53/17 vs 39/13 (+20%: 1999-2012 16 vs 16, 2013-26 17 vs 7).
+  - -30 RSI > 30 on a 4%+ day: +20% 2013-26 40 vs 0.
+  - -40 RSI first < 30: +20% 1999-2012 32 vs 22, 2013-26 36 vs 11.
+  - -50 RSI first < 25: +20% 61/47 vs 36/39.
+  - + QQQ RSI x SMA14 in 5d on -30: 59/27 (109 signals).
+The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days only.
+- 120 DTE 1.1x (74): median best +41%, day 21 -3%; +25/50/100/200% 61/43/19/11%.
+- 120 DTE at the money (74): median best +36%; +25/50% 63/~34%.
+- 365 DTE 1.2x (73): median best +30%, day 21 +4%; +25/50/100% 59/27/12%.
+- RSI > 30 on a 4%+ day, 45 DTE at the money, -50/-40/-30 (78): median best +37%, day 21 -42%; +25/50/100% 59/45/23%. Worse than the RSI first < 25/30 entry.
+
+## 120 DTE calls: strike-pick fix, 1.1x vs ATM, entry IV (2026-12-20)
+- pick() took strikes far off target on sparse chains (10/74 at 120 DTE, mostly 2020-03: XOM 65 vs spot 34, MS 70 vs 34). Now dropped when strike/spot is >5% off 1+X. Earlier 120 DTE exit means (+20% stock +15%) were inflated by them.
+- Clean, -50/-40 bands, per trade mean: 1.1x n 64 / ATM n 66 are about equal. Hold 21 at the bid +12/+11% (median -10/-5%), stock +15% +8/+8%, trail +8/+8%, call +25% +1/+4% (win 70%).
+- Entry IV (terciles of ~21): IV < ~0.40 wins with every exit (hold 21 +36/+28%, stock +15% +27/+23%); IV > ~0.50 loses with nearly every exit (-12 to -20% for 1.1x). IV / 20d realized vol is not monotonic. Small samples.
+- IV rank (30d ATM call IV on entry vs its prior 252 sessions, from cached EOD chains: 2020+ only, 40 of 64 trades, terciles of 13). Mean per trade, 1.1x / ATM: IVR > 0.52 loses with nearly every exit (hold 21 -27/-20%, stock +15% -21/-16%); IVR 0.30-0.52 is best (stock +15% +25/+21%, hold 21 +14/+12%); IVR < 0.30 is flat (+3 to +7%). Low IVR after a -40% crash often means the drop was slow, not a panic.

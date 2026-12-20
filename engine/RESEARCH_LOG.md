@@ -11056,6 +11056,23 @@ Gates: RSI(14) < 30/35, QQQ -7% in 10d, -10% in 20d, >5% under SMA20, 10d realiz
 EOD: live 31.87/1.81/-9.97; best gate (no call below cost if RSI(14) < 30/35, -7% in 10d, >5% under SMA20) 31.35-31.38/1.77; 0.20-delta variants 1.62-1.71.
 15:50: live 27.11/1.63/-11.12; best gate 27.01/1.61 (RSI < 30), 0.20-delta 1.44-1.60. Since 10-06 unchanged or worse (-3.43 to -5.08).
 Verdict: no detector beats live; V-rebounds not predictable from these signals. Keep live.
+## 2026-12-20 Wheel + all leads recheck on 15:50 option quotes (`wheel_all_leads.py`, QUOTE=15:50)
+
+Same script as 2026-12-16, options priced on the 15:50 NBBO (`data.chain_at`, mid) instead of the 16:15 close. Report: `reports/wheel_all_leads_1550.txt`. CAGR / Sharpe / DD, all (edge all / IS / OOS):
+
+| row | 16:15 | 15:50 |
+|---|---|---|
+| live wheel | 31.28 / 1.83 / -9.56 | 25.71 / 1.55 / -11.11 |
+| +A held bull put | 35.46 / 1.90 / -8.89, edge +6.41 | 30.12 / 1.65 / -11.89, edge +2.91 (+4.44 / +3.46) |
+| +D dcal mid | 32.49 / 1.92 / -9.54, edge +1.25 | 26.75 / 1.63 / -11.45, edge +0.40 (+1.62 / +0.66) |
+| +D dcal 25% fill | 32.17 / 1.90, edge +0.48 | 26.26 / 1.58 / -11.83, edge -0.83 |
+| A+D mid | **36.48 / 1.98 / -8.70, edge +8.04** | **30.98 / 1.72 / -12.16, edge +3.26 (+5.92 / +3.92)** |
+| A+D 25% fill | 36.21 / 1.95 / -8.84, edge +7.33 | 30.58 / 1.67 / -12.50, edge +2.16 |
+| A+D mid + CPI straddle + fly rich | 36.06 / 1.90 / -9.61, edge +4.66 | 29.91 / 1.55 / -13.46, edge -0.45 |
+
+15:50 OOS (2024+): live wheel 20.50 / 1.30, A+D mid 25.86 / 1.49 / -12.16.
+Verdict: everything is ~5.5 CAGR and ~0.25 Sharpe lower at 15:50 and DD is 2-3.5 points deeper; the 16:15 close flattered every row. The ranking holds: A+D mid is still the best row and +A is still the main lead (edge +2.9 vs +6.4); D alone is ~flat (edge +0.4 mid, negative at 25% fill). CPI legs stay refuted. Signals and assignment still use the 16:00 close (small lookahead left).
+
 ### Gated ratio / BWB / jade overlaid on the final wheel (2026-12-20)
 `engine/experiments/wheel_struct_overlay.py` on ratio_lizard trade dumps (OUT=engine/.cache/rl_<cfg>.pkl, MID=1, EOD
 quotes, 2020-03+). k structures per 100 wheel shares; edge = CAGR minus the wheel levered to the same max DD. Final
@@ -11106,3 +11123,59 @@ Only RSI(14) < 30 (1% of days) beats live: 35.02/1.90/-9.52 EOD, 30.46/1.73/-11.
 12 episodes, 22 days 2020-26. Sharpe EOD / 15:50: live 1.81 / 1.63; while RSI < 30 1.90 / 1.73; until RSI > 40 1.78 / 1.59; until > 50 1.60 / 1.48; 5 sessions 1.76 / 1.59; RSI < 25 until > 50 1.82 / 1.64; RSI < 35 until > 50 1.28.
 Episode edge (QQQ minus wheel) > 0 in 10/12, sum 16.66 pts EOD / 18.33 15:50, but 2 single days carry ~70%: 2020-03-13 (+5.59 / +7.55) and 2026-11-23 (+5.92 / +5.10). Others ~0-1.9.
 Verdict: fragile (2 days, threshold-sensitive, longer holds lose). Not adopted.
+## 2026-12-20 Wheel: roll the ITM put at expiry vs take assignment, 49 names (`engine/experiments/book_roll.py`)
+
+`book(roll=N)`: a put ITM the session before expiry is bought back at the ask and replaced by a ~0.25-delta ~35 DTE put at the bid, at most N rolls per position. book_chart.py rules, 10 slots, hold-under, next fills, 2020-03-02 to 2026-12-18. Report: `engine/reports/book_roll.csv`.
+
+| | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolled | assigned | shares % | options % |
+|---|---|---|---|---|---|---|---|---|---|
+| book_current assignment | 17.39 | 1.41 | -12.9 | 18.2 | 16.8 | 0 | 76 | +159 | +18 |
+| book_current roll x1 | 17.42 | 1.48 | -13.7 | 14.7 | 19.7 | 46 | 65 | +158 | +17 |
+| book_current roll x3 / unlimited | 13.42 | 1.11 | -18.7 | 8.1 | 17.6 | 54 | 66 | +115 | +2 |
+| book_new assignment | **22.36** | **1.47** | -15.1 | 14.9 | 28.3 | 0 | 83 | +254 | +17 |
+| book_new roll x1 | 16.19 | 1.30 | -17.6 | 8.5 | 22.4 | 44 | 55 | +140 | +17 |
+| book_new roll x3 / unlimited | 15.28 | 1.22 | -19.8 | 6.0 | 22.7 | 50 | 55 | +125 | +18 |
+
+Verdict: refuted (book_current roll x1 ties: same CAGR, Sharpe 1.48 vs 1.41, worse DD and 2020-22; book_new loses 6 CAGR points). Rolling does not add option P&L (options % unchanged or lower) and removes the assigned shares that carry the book's return (shares +254% -> +140% on book_new). Deeper DD, worse 2020-22 in every variant. On the wheel, assignment is the right action; the standalone short put's roll result (five_plans) does not transfer, because there the alternative to rolling was booking the loss, here it is owning the pullback.
+
+## 2026-12-20 GEX gate on the 0DTE condor, 16:15 vs 15:50 GEX (`gex_gate.py`)
+
+Prior-session SPY GEX from the 15:50 chain instead of the 16:15 close: sign changes on 6 of 1,355 days (GEX > 0 476 -> 482). Reports: `reports/gex_gate_1615.txt`, `gex_gate_1550.txt`.
+- 1m marks, GEX > 0: 16:15 CAGR 17.2% Sh 1.52 (IS 1.40 / OOS 1.67) DD -7.9%; 15:50 17.1% Sh 1.52 (1.52 / 1.53) DD -7.9%.
+- 1s replay (real fills), GEX > 0: 16:15 CAGR 3.0% Sh 0.35 (IS 1.02 / OOS -0.23) DD -25.1%; 15:50 3.1% Sh 0.35 (1.17 / -0.36) DD -25.1%. GEX < 0: Sh -0.24 / -0.25.
+Verdict: quote time doesn't matter for the gate. The gate helps on the 1-minute book only; on 1-second fills the gated condor is still not worth trading (Sharpe 0.35, OOS negative). Stays refuted.
+
+## 2026-12-20 CPI straddle / iron fly, 16:15 vs 15:50 (`cpi_iron_fly.py`)
+
+68 CPI events, short QQQ straddle / iron fly into the release. Reports: `reports/cpi_iron_fly_1615.txt`, `cpi_iron_fly_1550.txt`. CAGR / Sharpe / DD:
+- Standalone naked x1: 16:15 -0.64 / -0.21 / -7.67; 15:50 -1.57 / -0.54 / -10.18. Fly f5% risk 3%: -0.57 / -0.24 -> -1.45 / -0.66.
+- Wheel alone (this script's version): 32.67 / 1.84 / -10.78 -> 26.14 / 1.53 / -13.48.
+- Best add-on, fly f5% risk 1%: 32.42 / 1.83 -> 25.53 / 1.50 / -13.44; naked x0.5: 32.26 / 1.82 -> 25.16 / 1.48. Every add-on is below the wheel alone at both quote times.
+Verdict: worse at 15:50 (the 15:50 mid sells less premium into the event). Still refuted.
+
+## 2026-12-20 GEX regime straddle / strangle, 16:15 vs 15:50 (`gex_regime.py`)
+
+Fixed a crash in section (b): with AT off the empty quote frame had a RangeIndex (`q.index.normalize()`). With AT off the TP / stop / roll rows equal hold (they need intraday quotes). Reports: `reports/gex_regime_1615.txt`, `gex_regime_1550.txt`. Per trade % of spot, t (IS t / OOS t):
+- (a) unchanged: GEX < 0 days move ~1.8x more (SPY |ret| 1.02 vs 0.56, QQQ 1.37 vs 0.79) at both quote times.
+- SPY straddle sell GEX > 0: 16:15 +0.047 t 1.8 (1.0 / 1.8); 15:50 +0.056 t 2.2 (1.4 / 2.0).
+- SPY strangle sell GEX > 0: +0.033 t 2.0 (1.4 / 1.4) -> +0.043 t 2.7 (2.0 / 1.8).
+- QQQ straddle sell GEX > 0: +0.071 t 2.2 (2.3 / 0.8) -> +0.089 t 2.7 (2.7 / 1.1).
+- Every-day sells: SPY straddle +0.021 t 0.9 -> +0.034 t 1.5; QQQ straddle -0.013 -> +0.002.
+Verdict: 15:50 is slightly better for short premium here (t up ~0.5), but nothing reaches the |t| >= 3.4 bar and QQQ OOS stays t ~1. GEX sets range size, not a tradeable premium edge. Still refuted.
+
+## 2026-12-20 Managed 0.16d / 45 DTE strangle, 16:15 vs 15:50 (`qqq_strangle_managed.py`, TK=QQQ / SPY)
+
+Reports: `reports/strangle_managed_{QQQ,SPY}_{1615,1550}.txt`. CAGR / Sharpe at 1x notional (IS / OOS Sharpe):
+- QQQ all, hold: -0.3 / 0.01 -> -2.4 / -0.18; take 50%: 0.4 / 0.09 -> -3.3 / -0.33; every managed variant negative at 15:50. QQQ IVR < 30 hold: 3.6 / 0.87 -> 3.1 / 0.65 (0.17 / 1.65).
+- SPY all, hold: 2.9 / 0.47 -> 4.0 / 0.65; take 50%: 3.3 / 0.62 -> 3.0 / 0.58; out: 4.8 / 1.02 -> 4.3 / 0.93.
+- **SPY IVR < 30, take 50%: 4.6 / 2.30 / DD -2.4 -> 4.6 / 2.34 / DD -2.4 (2.47 / 2.17)**; hold 4.6 / 1.32 -> 4.8 / 1.40. Rolls / stops / touch stay below take 50% at both times.
+Verdict: quote time doesn't change the conclusions. QQQ strangle stays refuted; the only survivor is still SPY 0.16d strangle at IVR < 30 with a 50% take (Sharpe 2.3, both halves), small (4.6% CAGR at 1x notional, n 59).
+
+## 2026-12-20 weekend theta / panic put-write / event straddles / weakclose options, 16:15 vs 15:50
+
+Reports `engine/reports/{weekend_theta,panic_putwrite,event_straddles,weakclose_explore}_{1615,1550}.txt`.
+
+- weekend_theta: Thu mid edge holds or rises (first block +0.090% t 3.1 -> +0.106% t 3.9), but at bid/ask far worse at 15:50 (gap=1d quotes t -5.7 -> -9.7; Thu quotes +0.014 -> -0.049). Still not tradeable.
+- panic_putwrite (CAGR/Sh/DD all): SPY 0.20d VIX>30 5.0/0.66/-17.1 -> 4.8/0.67/-18.3; QQQ 0.20d always 9.8/1.04 -> 11.0/1.18; QQQ 0.20d VIX>30 6.4/0.96 -> 6.4/1.03. Sub-period Sharpes of gated rows drop (SPY 3.00 -> 2.32, 3.69 -> 2.25; QQQ 2.27 -> 1.95, 3.40 -> 2.28). Verdict unchanged.
+- event_straddles (one-night ATM, % of premium): short side worse at 15:50 everywhere (QQQ CPI all -3.18 -> -8.36 t -2.06; SPY control -2.24 -> -2.94); long side also worse (QQQ control -4.48 -> -6.71). No event edge either way. Refuted at both.
+- weakclose_explore: stock legs barely move (hold 5 30.1/0.95 -> 30.1/0.96; first up close 2020+ Sh 1.19 -> 1.21). Options at signal: sell 0.30d put +0.28% t 2.7 -> +0.26% t 2.3; buy 0.50d call +24.3% t 1.6 -> +23.6% t 1.6. Below bar at both.
