@@ -404,3 +404,84 @@ all bands: 12.3 / -26.8). No gate beats the baseline: each one cuts trades and C
 | SPY weekly RSI < 40 | 3.8 / -17.0 (178) | 5.2 / -32.8 (689) |
 | not SPY weekly RSI < 40 | 2.6 / -25.0 (128) | 10.5 / -35.1 (990) |
 | VIX 15% off its 10d peak | 2.6 / -14.3 (32) | 3.9 / -33.8 (250) |
+
+Daily marks + sizing by band (model, 1.1x, TP +100%). Open calls marked daily at their BS value: drawdowns are much
+deeper than the realized-only numbers above, mostly when uncapped (calls bought early in 2000-02 / 2008 sit at -60-90%
+before they recover or expire). Weighting the deeper bands more helps a little.
+
+| bands | sizing / cap | CAGR | max DD daily (realized) | worst year |
+|---|---|---|---|---|
+| -50 | 5% / 25% | 5.4 | -19.9 (-13.3) | -8.8 |
+| -50, -40 | 4% / none | 16.3 | -77.2 (-34.1) | -7.7 |
+| -50, -40 | 5% / 25% | 6.4 | -35.1 (-25.0) | -13.4 |
+| -50, -40 | -50 6%, -40 3% / 25% | 7.1 | -30.3 (-25.0) | -10.8 |
+| all bands | 5% / 25% | 12.3 | -36.2 (-26.8) | -19.6 |
+| all bands | 3% / 15% | 6.7 | -26.4 (-19.1) | -12.1 |
+| all bands | -50 6%, -40 4%, rest 2% / 15% | 7.1 | -23.2 (-18.5) | -10.3 |
+| all bands | -50 8%, -40 4%, rest 1% / 25% | 10.0 | -37.4 (-30.7) | -16.6 |
+
+With marks, nothing gets above ~7% CAGR at a drawdown under 25-30%. Treat the LEAPS sleeve as small: cap 15%, -50 6% /
+-40 4% / rest 2%.
+
+Strike in the portfolio (model, TP +100%, daily-marked DD; same-day signals now in ticker order, which alone moved
+all bands 5%/25% from 12.3 to 10.9 CAGR, so read +-1.5 CAGR as noise):
+
+| bands | strike | 3% / cap 15%: CAGR / DD | 5% / cap 25%: CAGR / DD |
+|---|---|---|---|
+| -50, -40 | 1.1x | 3.9 / -22.1 | 6.3 / -33.4 |
+| -50, -40 | 1.2x | 5.1 / -19.1 | 8.4 / -30.3 |
+| -50, -40 | 1.3x | 5.9 / -17.0 | 10.1 / -28.1 |
+| all bands | 1.1x | 6.1 / -27.5 | 10.9 / -38.3 |
+| all bands | 1.2x | 4.3 / -35.5 | 6.5 / -53.6 |
+| all bands | 1.3x | 3.3 / -34.4 | 5.4 / -51.7 |
+
+On the deep bands (-50/-40) further OTM wins: 1.3x gives the best CAGR and the smallest drawdown. On the shallow bands
+1.1x is better. Sleeve: -50/-40 only, 1.3x calls, 5% each, cap 25% (10.1 CAGR / -28 DD, model).
+
+Exits x strike in the portfolio (model, 5% per signal, cap 25%, daily-marked DD):
+
+| bands | strike | TP +100% | TP +200% | TP +300% | stock RSI > 70 | hold to expiry |
+|---|---|---|---|---|---|---|
+| -50, -40 | 1.1x | 6.3 / -33.4 | 9.5 / -43.5 | 12.5 / -41.6 | 9.6 / -35.0 | 16.6 / -48.6 |
+| -50, -40 | 1.3x | 10.1 / -28.1 | 9.6 / -44.3 | 12.0 / -42.6 | 12.9 / -32.7 | 18.2 / -60.5 |
+| all bands | 1.1x | 10.9 / -38.3 | 11.5 / -48.8 | 13.9 / -45.6 | 11.1 / -52.9 | 18.3 / -53.3 |
+| all bands | 1.3x | 5.4 / -51.7 | 10.0 / -57.0 | 13.3 / -59.6 | 20.5 / -56.8 | 17.9 / -68.2 |
+
+Longer holds raise CAGR and drawdown about equally (CAGR / DD stays ~0.3-0.4). Best ratio: -50/-40, 1.3x, sell when the
+stock's RSI(14) > 70 (12.9 / -32.7). By-band sizing with 1.3x (-50 6% / -40 3%, cap 25%): 8.9 / -24.1, no better.
+
+Size x cap for the better exits (model, daily-marked DD; CAGR / max DD):
+
+| bands | strike / exit | 3% / cap 15% | 5% / cap 25% | 5% / cap 40% | 8% / cap 40% |
+|---|---|---|---|---|---|
+| -50, -40 | 1.2x / RSI > 70 | 6.8 / -22.3 | 11.1 / -34.0 | 14.1 / -46.7 | 17.1 / -48.9 |
+| -50, -40 | 1.3x / RSI > 70 | 7.9 / -21.6 | 12.9 / -32.7 | 16.2 / -51.9 | 19.7 / -46.7 |
+| -50, -40 | 1.3x / +100% or -50% stop | 5.9 / -15.4 | 9.5 / -24.0 | 11.1 / -34.6 | 14.2 / -34.9 |
+| all bands | 1.2x / RSI > 70 | 8.3 / -37.6 | 14.3 / -55.2 | 22.5 / -68.1 | 23.3 / -73.9 |
+| all bands | 1.3x / RSI > 70 | 12.0 / -39.2 | 20.5 / -56.8 | 30.7 / -69.7 | 33.0 / -75.4 |
+| all bands | 1.3x / +100% or -50% stop | 6.6 / -35.4 | 9.7 / -54.1 | 13.2 / -63.1 | 12.1 / -74.7 |
+
+By band, 1.3x, RSI > 70: -50 8% / -40 4% / rest 1%, cap 25% = 21.5 / -40.8 (cap 40%: 28.6 / -54.1); -50 6% / -40 4% /
+rest 2%, cap 25% = 20.0 / -50.0. On -50/-40 alone, by-band sizing is worse than flat 5% (10.4-11.9 vs 12.9).
+CAGR / DD tops out near 0.4-0.5 everywhere; the stop exit (-50/-40, 1.3x) has the smallest worst year (-4.5 to -12.5).
+Candidates: -50/-40 1.3x with the stop, 8% / cap 40% (14.2 / -34.9); all bands 1.3x RSI > 70 by band (21.5 / -40.8).
+The model has no spread, and the real quotes only roughly matched it on RSI > 70 and were worse on the stop, so check
+the real 2020+ rows before trusting these.
+
+Combined exits and a time stop (model, daily-marked DD; CAGR / max DD; "6 months" = sell after 126 sessions at the latest):
+
+| bands | strike / exit | 3% / cap 15% | 5% / cap 25% | 8% / cap 40% |
+|---|---|---|---|---|
+| -50, -40 | 1.3x / RSI > 70 | 7.9 / -21.6 | 12.9 / -32.7 | 19.7 / -46.7 |
+| -50, -40 | 1.3x / RSI > 70 or 6 months | **8.9 / -18.7** | **14.4 / -29.3** | **22.1 / -42.7** |
+| -50, -40 | 1.3x / RSI > 70 or -50% stop | 8.5 / -31.6 | 13.3 / -47.6 | 19.7 / -65.7 |
+| -50, -40 | 1.3x / +100% or 6 months | 6.3 / -17.1 | 10.4 / -27.5 | 16.5 / -41.8 |
+| all bands | 1.3x / RSI > 70 | 12.0 / -39.2 | 20.5 / -56.8 | 33.0 / -75.4 |
+| all bands | 1.3x / RSI > 70 or 6 months | 14.1 / -39.8 | 22.9 / -55.4 | 35.6 / -71.9 |
+| all bands | 1.3x / RSI > 70 or -50% stop | 14.5 / -52.5 | 21.3 / -71.6 | 27.6 / -88.7 |
+| all bands | 1.3x deep, 1.1x shallow / RSI > 70 or 6 months | 9.1 / -37.0 | 15.0 / -52.7 | 23.4 / -69.9 |
+
+The 6-month time stop is the first change that improves both CAGR and drawdown: it sells calls that have not bounced
+while they still hold time value. A -50% stop on top of RSI > 70 deepens drawdowns (it sells at the lows). 1.1x on the
+shallow bands is worse than 1.3x everywhere. By-band sizing again adds nothing. Best: -50/-40, 1.3x calls, sell when the
+stock's RSI(14) > 70 or after 6 months, 5% per signal, cap 25% (14.4 / -29.3, model, no spread).
