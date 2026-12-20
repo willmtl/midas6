@@ -11218,7 +11218,7 @@ Splice: overlays paused on signal days, switch costs ignored. 22 sessions, per-e
 
 ## 2026-12-20 RSI(14) < 30 oversold hold, per episode (A+D+H, 15:50)
 `wheel_combo_rsi30.py` episode table (report wheel_combo_rsi30_1550.txt). 12 episodes, 22 sessions. Sharpe: none 1.82, hold QQQ 1.88, hold 3 most oversold 1.94.
-Oversold basket beats QQQ in 12/12 episodes (edge sum +22.5 pts; 2026-11-23 +7.8, 2025-03-11 +4.8, 2026-03-30 +3.2 carry 70%; 6 episodes under +1 pt).
+Oversold basket beats QQQ in 12/12 episodes (edge sum +22.5 pts; 2026-11-23 +7.8, 2025-03-11 +4.8, 2026-03-30 +3.2 carry 70%; 7 episodes under +1 pt).
 Dropping any one episode (wheel kept there): Sharpe 1.90-1.96, never below hold QQQ (1.88). Names spread over 8 tickers, no single-name dependence.
 Picks: 2020-03-13 META GOOGL MSFT; 2025-03-11 TSLA AMZN META; 2026-03-30 MSFT META GOOGL; 2026-11-23 NVDA GOOGL META.
 Fix: 2020-03-02 (first session) was counted as an episode; the stats tables never used it (st() drops day 1).
