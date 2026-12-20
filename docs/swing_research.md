@@ -175,6 +175,10 @@ First day a stock's trailing 21d (or 10d) beta-adjusted alpha vs QQQ is extreme 
 - Banks in 2008 are the losers (GM -16, WFC -11, C -9, JPM -8 alpha): a drop that is real news keeps going.
 - As the weak_combo trigger (all 68, 5 slots, idle SPY): about 15 signals/yr, mean trade 4.5-5.6%, win 64-70%, but
   CAGR only 11.2-11.5% (DD -44 to -57) vs about 13% for RSI(2): fewer trades leave more time in SPY.
+- Combined (all 68, 5 slots, no target / +12 / +15 / +20%; CAGR range, worst DD; RSI(2) alone 11.9-19.6, -50):
+  alpha-drop first then RSI(2) 11.8-13.9, -65; alpha-drop first then RSI(14) < 30 8.9-11.7, -73;
+  RSI(2) & alpha z <= -1 10.4-11.2, -52; RSI(14) & alpha z <= -1 9.5-11.1, -69; RSI(14) < 30 alone 9.9-12.0, -74.
+  Nothing beats RSI(2) alone. RSI(14) < 30 fires late (deep in a selloff) and has the worst drawdowns in every version.
 
 ## Current plan / open items
 
