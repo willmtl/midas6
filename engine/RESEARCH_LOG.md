@@ -10770,3 +10770,8 @@ Fade with a flip stop is worse (SPY above -0.026%, t -2.1). TP variants (fade to
 put-wall target hit 0-3%. Walls do not hold: call wall short SPY -0.079% (t -3.1), QQQ -0.05 to -0.15%; put wall long
 SPY -0.157% (t -2.9), QQQ +0.070% (t 0.8, OOS -0.024%). Dealer gamma sets the day's range size (gex_regime (a)),
 not its direction or the levels price respects.
+Short put -2% ~40 DTE baseline in the same roll test (reverse jade exits, cap 20% spot), mid / ba t, SPY / QQQ:
+- hold to expiry: +0.71 (2.8) / +0.92 (2.4). Managed: +0.29 (2.8) / +0.23 (2.0).
+- roll@exp .25d hold: SPY +0.93 (4.26 mid, 4.23 ba, worst -23% cap, halves 5.2 / 3.8); QQQ +1.24 (4.32 / 4.27, worst -37%, halves 6.6 / 5.5). 52 / 50 trades, ~31 days each, ~37 / 48% of cap per year (~7 / 10% of notional).
+- roll@exp K hold: SPY 3.94 / 3.88, QQQ 4.06 / 4.01. Rolling when tested (delta .5) is weaker (QQQ 2.7 / 1.9).
+Passes the bar (|t| >= 3.4, both halves, both tickers, both fills): first in this file. Beats the reverse jade, so the call spread adds nothing. Open: compare with the wheel (assignment instead of roll), one position at a time only, EOD quotes, no early assignment.
