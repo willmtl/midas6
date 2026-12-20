@@ -863,3 +863,28 @@ LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and
 ### 21-session swing, stock (`H=21 bounce_gates.py`, 1999-2026, target hit on the high before a -20% close)
 - -50 band, RSI first < 25 (140): median best high +24.2%; +10/20/30/40% hit 67/51/38/16%.
 - -40 band, RSI first < 30 (326): median best high +12.3%; +10/20/30/40% hit 59/26/10/4%.
+- -30 / -25 / -20 bands, RSI first < 30: median best +9.3 / +7.8 / +7.0%; +10% hit 46 / 39 / 30%, +20% 15 / 10 / 5%.
+- Other triggers, 21 sessions, -50 band: RSI first < 30 +19.6% (68/43/23/13), RSI 30 then x SMA14 +16.3%, DD score > 0 +15.6%, Pine DD BUY +14.2%. -40 band: RSI first < 25 +13.6%, RSI first < 30 +12.3%, RSI > 30 cross back +11.0%, Pine DD BUY +11.0%.
+
+### LEAPS sizing, -50/-40, TP+300%/210d (`S` env)
+10%/40% 45.2 / -32.5; 10%/60% 53.5 / -45.2; 15%/75% 76.3 / -52.9; 20%/100% 97.0 / -68.3; 25%/100% 100.8 / -75.2.
+- RSI 30 (or 35) then RSI x SMA14 within 3/5/10 sessions, 21 sessions: -50 band in 3d (209) median best +17.4%, +10/20/30/40% 70/44/22/11 vs RSI first < 25 +24.2%, 67/51/38/16. -40 band in 3d 49/23/6/2 vs RSI first < 30 59/26/10/4. -20/-25/-30: +10% 33-40%, same as the base triggers. The 35 level changes nothing.
+
+### Real LEAPS quotes on the other triggers (5%/25%, flat; CAGR / max DD %)
+- -30/-25/-20, RSI 30 then x SMA14 with QQQ+SPY too (30 + x), 136 trades: TP+300%/210d 8.0 / -31.3, TP+300% 7.5 / -33.4, RSI>70/42d 3.2 / -18.4, TP+100% 1.1 / -34.1.
+- -50/-40, RSI 30 then 3rd x SMA14 in 15d, 29 trades: TP+300% 11.6 / -27.9, TP+300%/210d 9.6 / -28.8, RSI>70/63d 6.1 / -17.4.
+Both far below the base entry (27.8 / -18.9).
+
+### 30-day best high: Heikin-Ashi and the size of the day RSI crosses back over 30 (`H=21`, 1999-2026)
+Median best high within 21 sessions; +10/20/30/40% before a -20% close.
+- RSI 30 then 1st green HA (5d / 10d): -30 +8.2/+8.4% (41/14 on +10/20%); -40 +10.6/+10.9% (54/19); -50 +17.0/+16.8% (66/43/21/12). No better than RSI first < 30.
+- RSI > 30 cross by that day's gain, 0-2 / 2-4 / 4-7 / 7%+:
+  - -30: +7.2 / +8.4 / +12.1 / +9.0%; +10% 35/43/55/43, +20% 9/13/27/24.
+  - -40: +10.2 / +10.3 / +11.1 / +14.4%; +10% 52/52/56/63, +20% 12/24/27/30.
+  - -50: 0-2% under 10 signals / +14.3 / +19.1 / +19.4%; +20% 31/48/45.
+  A cross on a 4%+ day is the better entry; on -30 a 4-7% day lifts +10% hits from 42% to 55%.
+
+### Calls, best mid within 21 sessions, real quotes 2020+ (`leaps_bounce_best.py`), -50/-40 RSI first < 25/30
+- 45 DTE at the money (68): median best +50%, day-21 mark -14%; +25/50/100/200% reached 65/50/24/12%.
+- 365 DTE 1.1x (73): median best about +27%, day 21 about +10%; +25/50/100% reached about 60/37/10%.
+The 45-day call doubles the upside of the swing but bleeds if you don't sell near the high: the median is -14% by day 21.

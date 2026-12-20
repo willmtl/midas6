@@ -29,7 +29,7 @@ for e in real.itertuples():
         s = first(mid <= .8 * cost)
         for lv in (.1, .2, .3, .4):
             t = first(mid >= (1 + lv) * cost)
-            for n in (42, 63, 126, 252):
+            for n in (21, 42, 63, 126, 252):
                 tn = mid.index[min(n, len(mid) - 1)]
                 for st, z in (("", None), ("/-20%", s)):
                     x = min(t or tn, z or tn, tn)
@@ -82,7 +82,7 @@ if os.environ.get("WF"):                                                        
     d = T[T.band.isin([-.5, -.4]) & T.ex.str.startswith("TP")]
     print(d.pivot_table("ret", "ex", d.entry.dt.year >= 2023, aggfunc=["mean", "size"]).mul([100, 100, 1, 1]).round(0).sort_values(("mean", False)).to_string())
 M = {}
-ALL, S = sorted(T.band.unique()), ((.2, 1.), (.33, 1.)) if os.environ.get("STOCK") else ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
+ALL, S = sorted(T.band.unique()), eval(os.environ["S"]) if os.environ.get("S") else ((.2, 1.), (.33, 1.)) if os.environ.get("STOCK") else ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
 JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.3, -.25, -.2], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else
         [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"), ([-.5, -.4], "TP+300%/210d"), ([-.3, -.25, -.2], "TP+300%/210d"), ([-.3, -.25, -.2], "RSI>70/42d"), ([-.3, -.25, -.2], "TP+100%"), (ALL, "TP+300%/210d"))
