@@ -11056,3 +11056,18 @@ Gates: RSI(14) < 30/35, QQQ -7% in 10d, -10% in 20d, >5% under SMA20, 10d realiz
 EOD: live 31.87/1.81/-9.97; best gate (no call below cost if RSI(14) < 30/35, -7% in 10d, >5% under SMA20) 31.35-31.38/1.77; 0.20-delta variants 1.62-1.71.
 15:50: live 27.11/1.63/-11.12; best gate 27.01/1.61 (RSI < 30), 0.20-delta 1.44-1.60. Since 10-06 unchanged or worse (-3.43 to -5.08).
 Verdict: no detector beats live; V-rebounds not predictable from these signals. Keep live.
+### Gated ratio / BWB / jade overlaid on the final wheel (2026-12-20)
+`engine/experiments/wheel_struct_overlay.py` on ratio_lizard trade dumps (OUT=engine/.cache/rl_<cfg>.pkl, MID=1, EOD
+quotes, 2020-03+). k structures per 100 wheel shares; edge = CAGR minus the wheel levered to the same max DD. Final
+wheel 31.31 / 1.83 / -9.56. k2 rows, all period cagr / Sharpe / DD | OOS 2024+ Sharpe | n | edge:
+- 45 DTE hold: short put 0.20 49.7 / 2.46 / -10.7 | 2.27 | 55 | **+15.7**; ratio 1x0.45 45.8 / 2.24 / -9.0 | 2.03 | +14.5;
+  jade 45.5 / 2.25 / -9.9 | +13.4; ratio 1x0.30 +12.2; BWB 0.40 +9.8.
+- 30 DTE hold: ratio 1x0.30 44.6 / 2.17 / -8.6 | 2.09 | +13.2; ratio 1x0.45 +7.5; jade +7.0; short put +6.9; BWB -2.5.
+- 7 DTE hold: ratio 1x0.30 45.6 / 2.27 / -9.1 | 1.88 | 289 | +14.3; short put -9.5 (DD -19.8); BWB -6.1.
+- 30 DTE PT.5 TS10: worse than hold except with the gate; short put -8.8, jade -14.0 (DD -21 to -25).
+- Gates (VIX/VXV<0.9, SPY/QQQ>200d, QQQ>50d) cut edge vs ungated, except where they rescue a bad config
+  (30 PT ratio 1x0.45 -8.8 -> +9.7; 7 DTE ratio 1x0.45 -5.0 -> +8.8). k1 edges about half of k2.
+Verdict: best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to expiry, or the 7-30 DTE ratio
+1x0.30, k2, ungated: about +12-16 CAGR pts at the wheel's DD. Ratio keeps DD flat with less naked-put margin than
+k2 short puts. Caveats: needs margin for 2 more short puts per 100 shares; no fast crash from calm in 2020-04+ (Apr 2025
+is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
