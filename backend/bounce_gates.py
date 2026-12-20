@@ -87,6 +87,8 @@ MKT = {"breadth <= 25%": breadth <= 25, "breadth <= 40%": breadth <= 40, "VIX > 
        "QQQ below 200d": (q < q.rolling(200).mean()).values, "QQQ RSI < 30": qrs.values < 30,
        "QQQ RSI x SMA14 in 5d": within(xup(qrs.values, qrs.rolling(14).mean().values), 5),
        "SPY weekly RSI < 40": weekly(px["SPY"].Close.reindex(cal))[0] < 40}
+srs = wrsi(px["SPY"].Close.reindex(cal))
+IX = {k: (within(xup(x.values, x.rolling(14).mean().values), 5), within(x.values <= 30, 20)) for k, x in (("QQQ", qrs), ("SPY", srs))}
 
 rows, now, D = [], [], {}
 for t in ST + ["SPY", "QQQ"]:
@@ -111,6 +113,11 @@ for t in ST + ["SPY", "QQQ"]:
     tr |= {f"wRSI first < {L}": dn(wr, L) for L in (30, 35, 40)}
     tr |= {"wRSI x SMA14": xup(wr, wma), "wRSI x EMA9": xup(wr, wema), "wRSI x EMA9, wRSI < 40": xup(wr, wema) & (wr < 40)}
     pine_buy = within(xup(srsi, se), 11) & (srsi > se) & (score >= .01)  # Pine BUY: Sortino-RSI bull cross <= 10 bars ago, DD score > 0
+    r30, x14 = within(rs <= 30, 20), xup(rs, rma)                       # RSI went to 30 in the last 20 sessions, then crossed its SMA14
+    tr |= {"RSI 30 then x SMA14": r30 & x14,
+           "RSI 30 then x SMA14, QQQ+SPY x SMA14 in 5d": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0],
+           "RSI 30 then x SMA14, QQQ+SPY too (30 + x)": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0] & IX["QQQ"][1] & IX["SPY"][1],
+           "RSI 30 then 3rd x SMA14 in 15d": r30 & x14 & (pd.Series(x14).rolling(15, min_periods=1).sum().values == 3)}
     tr |= {"Pine DD BUY": pine_buy & ~sh(pine_buy).astype(bool), "Sortino-RSI x EMA": xup(srsi, se), "DD score > 0": up(score, 0)}
     # gates
     hiday = pd.Series(np.where(c >= C.rolling(252, min_periods=1).max().values, np.arange(N), np.nan)).ffill().values
@@ -194,7 +201,7 @@ for idx in (False, True):
         print(f"\n===== {'SPY/QQQ' if idx else 'stocks'} {b:.0%} band, key {k}  (g1-g4 = +{'5/10/15/20' if idx else '10/20/30/40'}% before -20%)")
         print("step 1, triggers alone (any market), ranked by the worse half\n" + HDR)
         T = sorted(((score_both(y, k), tg) for tg, y in z.groupby("trig") if len(y) >= nmin), reverse=True)
-        for _, tg in T[:12]:
+        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("RSI 30 then", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
             print(f"{tg:<44}{stats(z[z.trig == tg], k)}")
         if not T:
             continue

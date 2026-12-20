@@ -21,8 +21,14 @@ r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
 r["t"] = r.t.str.replace("-", ".")
 SPLIT, BARS = {}, {}
 X = float(__import__("os").environ.get("X", .1))                    # strike = (1 + X) x spot; X != .1: stock -50/-40 only, own pkl
-PKL = data.ROOT / ("leaps_bounce.pkl" if X == .1 else f"leaps_bounce_{1 + X:.1f}x.pkl")
-if X != .1:
+TRIG = __import__("os").environ.get("TRIG")                         # other trigger on stock -50/-40, e.g. "RSI > 30": own pkl
+if TRIG:
+    r = pd.read_pickle(data.ROOT / "bounce_rows.pkl")
+    r = r[(r.date >= "2020-03-01") & (r.trig == TRIG)].sort_values("date")
+    r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
+    r["t"] = r.t.str.replace("-", ".")
+PKL = data.ROOT / ("leaps_bounce.pkl" if X == .1 and not TRIG else f"leaps_bounce_{1 + X:.1f}x{TRIG or ''}.pkl".replace(" ", ""))
+if X != .1 or TRIG:
     r = r[~r.idx & r.band.isin([-.5, -.4])]
 
 

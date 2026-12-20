@@ -797,3 +797,44 @@ CAGR / max DD %:
 
 At equal risk (DD ~ -23), sleeves at 8% and the deep book alone at 6% / 30% end up about the same (34.3 vs 33.0
 CAGR); the sleeve version trades ~6x as often, so its result rests on more trades.
+
+#### Bounce triggers: RSI went to 30 then crossed its SMA14 (stock alone, + QQQ and SPY, 3rd cross in 15d), Pine DD
+backend/bounce_gates.py, 68 large caps, 1999-2026, stock prices (no options). New triggers:
+- "RSI 30 then x SMA14": RSI(14) <= 30 within the last 20 sessions, today RSI crosses above its SMA14.
+- "... QQQ+SPY x SMA14 in 5d": also QQQ and SPY RSI(14) crossed above their own SMA14 in the last 5 sessions.
+- "... QQQ+SPY too (30 + x)": also QQQ and SPY RSI(14) were <= 30 in the last 20 sessions (market washout too).
+- "RSI 30 then 3rd x SMA14 in 15d": the cross is the 3rd one in 15 sessions (base building).
+
+n, median best high % in 42 sessions, % hitting +10/20/30/40% before -20%, then the band's key hit % in 1999-2012 / 2013-2026
+(key: -20/-25 = +10%, -30/-40 = +20%, -50 = +30%):
+
+| band | trigger | n | best | +10 | +20 | +30 | +40 | 99-12 | 13-26 |
+|---|---|---|---|---|---|---|---|---|---|
+| -50 | RSI first < 25 (current) | 140 | 32.5 | 78 | 62 | 50 | 31 | 50 | 48 |
+| -50 | RSI 30 then x SMA14 | 385 | 25.7 | 72 | 55 | 35 | 22 | 35 | 36 |
+| -50 | + QQQ+SPY x SMA14 in 5d | 189 | 25.7 | 73 | 58 | 35 | 25 | 36 | 32 |
+| -50 | + QQQ+SPY too (30 + x) | 70 | 20.0 | 69 | 44 | 24 | 14 | 18 | 40 |
+| -50 | 3rd x SMA14 in 15d | 79 | 27.1 | 81 | 57 | 42 | 25 | 38 | 56 |
+| -50 | Pine DD BUY | 386 | 20.4 | 70 | 47 | 33 | 20 | 32 | 37 |
+| -40 | RSI first < 30 (current) | 326 | 18.7 | 72 | 42 | 22 | 10 | 43 | 42 |
+| -40 | RSI 30 then x SMA14 | 404 | 17.0 | 64 | 39 | 18 | 8 | 40 | 38 |
+| -40 | + QQQ+SPY x SMA14 in 5d | 190 | 16.4 | 64 | 37 | 20 | 8 | 36 | 39 |
+| -40 | + QQQ+SPY too (30 + x) | 68 | 14.6 | 60 | 37 | 18 | 7 | 25 | 54 |
+| -40 | 3rd x SMA14 in 15d | 90 | 14.0 | 59 | 34 | 13 | 6 | 35 | 32 |
+| -40 | DD score > 0 | 917 | 15.2 | 64 | 35 | 20 | 10 | 35 | 35 |
+| -30 | RSI first < 30 | 678 | 13.3 | 61 | 27 | 12 | 5 | 27 | 26 |
+| -30 | RSI 30 then x SMA14 | 742 | 12.8 | 58 | 27 | 11 | 4 | 26 | 28 |
+| -30 | + QQQ+SPY too (30 + x) | 143 | **15.3** | 69 | 34 | 15 | 3 | 21 | 45 |
+| -30 | 3rd x SMA14 in 15d | 164 | 14.2 | 63 | 26 | 10 | 4 | 20 | 40 |
+| -30 | DD score > 0 / Pine DD BUY | 1873 / 916 | 13.0 | 60 / 58 | 29 | 11 / 10 | 3 / 4 | 29 | 30 / 29 |
+| -25 | RSI first < 30 | 463 | 12.1 | 57 | 25 | 9 | 2 | 54 | 60 |
+| -25 | + QQQ+SPY too (30 + x) | 130 | **13.9** | 59 | 32 | 8 | 2 | 39 | 74 |
+| -20 | RSI first < 25 | 259 | 10.9 | 53 | 15 | 4 | 2 | 58 | 49 |
+| -20 | + QQQ+SPY too (30 + x) | 132 | **12.5** | 60 | 29 | 10 | 3 | 43 | 69 |
+
+- -50/-40: the current "RSI first < 25/30" stays best. Waiting for the cross back up gives up ~2-7 points of best high.
+  The 3rd cross in 15d on -50 is the only close one (+10% hit 81 vs 78, better in 2013-26: 56 vs 48), on fewer trades.
+- QQQ and SPY confirming (all three went to RSI 30 and crossed back up) lifts the shallow bands -20/-25/-30: +20% hits
+  29-34% vs 15-27%, best high +1.5-2 points. All of it comes from 2013-2026 (69-74 vs 39-43 key hits): it is the
+  2020 and 2022 washouts, few distinct episodes.
+- Pine DD (DD score > 0, Pine DD BUY) never beats the RSI triggers in any band.
