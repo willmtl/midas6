@@ -933,3 +933,16 @@ The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days
 - 1-year ATM: steadiest over 21 sessions (median +4%, worst -71% vs -92%), less upside.
 - Options: about 5-8% of capital per trade; one in four call trades can lose more than half.
 - Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls. Call debit spread (buy ATM, sell +15/+20%) under test.
+
+## 2nd dip with divergence (QQQ Nov 5/Nov 20 2026, MSFT Dec 4/Dec 16 2026 examples), H=21
+Rule: RSI <= 30 again 5-30 sessions after an earlier dip <= 30, at a lower close but RSI not lower; then RSI crosses back above 30 on a 4%+ day within 10 sessions.
+Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3):
+| band | 2nd dip div + 4%+ day | RSI first < 30 | plain 4%+ day |
+|---|---|---|---|
+| -20 | 43, +11.5%, 53/9/2 | 594, +7.0%, 30/5/0 | 126, +8.4%, 43/6/1 |
+| -25 | 62, +10.1%, 48/18/3 | 463, +7.8%, 39/10/1 | 130, +8.9%, 45/15/2 |
+| -30 | 94, +12.1%, 52/28/7 | 677, +9.3%, 46/15/4 | 176, +10.8%, 50/26/6 |
+| -40 | 80, +14.6%, 64/35/10 | 326, +12.3%, 59/26/10 | 149, +12.9%, 59/28/9 |
+| -50 | 112, +18.1%, 71/43/19 | 311, +19.6%, 69/43/23 | RSI first < 25: 140, +24.2%, 67/51/38 |
+- Best trigger in the -20 to -40 bands; at -50 the first dip < 25 stays best. 2nd dip without the 4%+ day adds nothing.
+- SPY/QQQ -30 band: 2nd dip 11 trades, +13.5%, +5/10/15% hits 82/64/36 vs RSI first < 30 83/52/22.
