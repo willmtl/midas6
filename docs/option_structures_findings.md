@@ -70,3 +70,8 @@ new leg ~40 DTE at the same strike or ~0.25 delta; once per leg; with and withou
 - Not yet compared with the wheel (taking assignment instead of rolling) — the real decision.
 - One position at a time; EOD quotes, not 15:50 ET; no early assignment or margin modelled.
 - Many variants tried: expect some selection bias even with the 3.4 bar.
+
+## When are puts overpriced? (2026-12-20)
+- 2017-2026: 30-day implied vol beat the vol that followed on 83% of SPY days and 77% of QQQ days.
+- Puts were underpriced when VIX > VIX3M (backwardation), RSI14 < 30, after a 20% IV jump in 5 days, or 7-15% into a drawdown. They were richest when VIX/VIX3M < .85. Nothing reached |t| >= 3.4.
+- Entering the short put only on "rich" days never beat selling every cycle (roll@exp t 4.3 ungated vs 1.7-3.8 gated). The big losers were entered in calm markets, so no entry filter catches them.
