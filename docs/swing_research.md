@@ -545,3 +545,18 @@ Portfolio on real quotes (2020-03 to now, 1.1x, daily marks at the mid; CAGR / m
 On real quotes the deep bands (-50/-40) work with plain TP +100% (17 / -15) and the time stop doesn't add; on the shallow
 bands TP +100% loses money and only the RSI > 70 or 42d exit makes them pay. Only 2020+ (mostly a bull market);
 script: engine/experiments/leaps_bounce_pf_real.py (cache hits only).
+
+Size cut after losses, same real-quote portfolio (CAGR / max DD; "2 of 3 lost" = half size while 2 of the last 3 closed
+trades lost; "10% DD" = half size while equity, open calls at cost, is 10%+ below its peak):
+
+| bands | exit | w / cap | flat | half after 2 of 3 lost | half in 10% DD |
+|---|---|---|---|---|---|
+| -50, -40 | TP +100% | 5% / 25% | 17.0 / -14.7 | 17.0 / -14.7 | 17.0 / -14.7 |
+| -50, -40 | RSI > 70 or 63d | 5% / 25% | 14.8 / -15.1 | 14.0 / -15.1 | 14.8 / -15.1 |
+| -50..-25 | RSI > 70 or 42d | 5% / 25% | 13.3 / -30.3 | 15.8 / -22.1 | **16.3 / -22.3** |
+| -50..-25 | RSI > 70 or 42d | 8% / 40% | 19.6 / -44.8 | 24.4 / -33.6 | 23.2 / -31.3 |
+| -50..-25 | TP +100% | 5% / 25% | -3.1 / -52.4 | -2.2 / -51.5 | 2.8 / -39.6 |
+
+No effect on the -50/-40 sleeve (it rarely hits a losing streak). On the all-band book, halving size in a 10% drawdown
+adds ~3 points CAGR and cuts the DD by a quarter with the 42d exit; it doesn't rescue TP +100% there. Best real
+results: -50/-40 TP +100% (17 / -15) or all bands RSI > 70 or 42d with the 10% DD size cut (16 / -22).
