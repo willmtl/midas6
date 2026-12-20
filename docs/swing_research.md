@@ -750,3 +750,20 @@ Stress gate (VIX > 30 or breadth <= 25% at the signal), real portfolio, 5% / 25%
 
 Splitting by stress cuts the deep book in half (the two halves overlap less in time, so neither fills the 25% cap). The
 shallow bands keep RSI > 70 or 42d as their exit; TP +300% does not work there.
+
+#### LEAPS bounce, real quotes: 1.3x vs 1.1x calls (2020+, -50/-40, same 73 signals)
+Per trade, 1.3x (mean (median) win %): -50: TP +100% 76 (100) 88%, TP +300% 213 (300) 88%, RSI > 70 106 (89) 82%;
+-40: TP +100% 35 (100) 71%, TP +300% 75 (14) 54%, RSI > 70 34 (20) 61%.
+
+Portfolio CAGR / max DD %, flat sizing:
+
+| Exit | 1.1x 5% / 25% | 1.3x 5% / 25% | 1.1x 8% / 40% | 1.3x 8% / 40% |
+|---|---|---|---|---|
+| RSI > 70 or 63d | 14.8 / -15.1 | 16.7 / -17.2 | 23.8 / -23.7 | 26.5 / -26.7 |
+| TP +100% | 17.0 / -14.7 | 17.0 / -16.2 | 27.2 / -23.8 | 27.4 / -25.6 |
+| TP +300% | 24.1 / -19.1 | 19.3 / -31.2 | 39.4 / -29.5 | 28.6 / -45.0 |
+| TP +300% or 210 sessions | **27.8 / -18.9** | 22.4 / -25.6 | 43.1 / -29.5 | 32.8 / -38.5 |
+| roll-up at +100% (real) | 30.6 / -29.5 | 29.7 / -29.5 | 44.3 / -39.1 | 42.9 / -38.1 |
+
+The BS model's "1.3x best" does not hold on real quotes for the TP +300% exit: 1.3x has deeper drawdowns (more calls end
+worthless). 1.3x only helps the short RSI > 70 or 63d exit by ~2 CAGR. Keep 1.1x with TP +300% or 210 sessions.
