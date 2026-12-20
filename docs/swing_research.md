@@ -514,3 +514,213 @@ mean per trade / win %:
 The model overstates the short exits by ~10-15 points on -40/-30, but real returns stay strongly positive. Real RSI > 70 or
 63d holds for ~3 months and makes about what sell-at-+100% makes over ~1 year (real 78 / 41 / 25 on -50/-40/-30), so the
 money turns over ~3-4x faster. New best: 1.3x calls, sell when the stock's RSI(14) > 70 or after 63 sessions.
+
+RSI level x time stop, real vs model per trade (2020+, 1.1x, mean return per trade %; real = ThetaData mid, time stop
+sold at the bid; m63 / m21 = BS with IV = 63-day / 21-day realized vol):
+
+| exit | -50 real / m63 / m21 | -40 | -30 | -25 |
+|---|---|---|---|---|
+| RSI > 60 or 21d | 10 / 23 / 3 | 9 / 21 / 21 | 7 / 23 / 9 | 16 / 39 / 23 |
+| RSI > 60 or 42d | 26 / 36 / 5 | 17 / 29 / 17 | 21 / 37 / 9 | 23 / 44 / 17 |
+| RSI > 60 or 63d | 37 / 46 / 15 | 30 / 41 / 26 | 23 / 43 / 16 | 27 / 48 / 21 |
+| RSI > 70 or 42d | 44 / 50 / 9 | 19 / 32 / 22 | 25 / 41 / 9 | 28 / 51 / 19 |
+| RSI > 70 or 63d | 80 / 66 / 22 | 34 / 46 / 34 | 31 / 40 / 17 | 33 / 52 / 23 |
+
+Real: RSI > 70 beats 60; 63 sessions beats 42 and 21 on every band. Neither vol model fits: m63 is ~10-20 points too
+rich, m21 too poor, so the model portfolio CAGRs for 21-63 day exits above (20-40%+) are not reliable (with m21 IV they
+even go to 60-100%: the IV path, not the stock, drives them).
+
+Portfolio on real quotes (2020-03 to now, 1.1x, daily marks at the mid; CAGR / max DD):
+
+| bands | exit | 5% / cap 25% | 8% / cap 40% |
+|---|---|---|---|
+| -50, -40 (73 trades) | TP +100% | **17.0 / -14.7** | 27.2 / -23.8 |
+| -50, -40 | RSI > 70 or 63d | 14.8 / -15.1 | 23.8 / -23.7 |
+| -50, -40 | RSI > 70 or 42d | 8.0 / -21.0 | 12.8 / -32.3 |
+| -50, -40 | RSI > 70, no time stop | 9.3 / -19.9 | 13.8 / -32.2 |
+| -50..-25 (279 trades) | TP +100% | -3.1 / -52.4 | -8.9 / -73.4 |
+| -50..-25 | RSI > 70 or 42d | 13.3 / -30.3 | 19.6 / -44.8 |
+| -50..-25 | RSI > 70 or 63d | 9.2 / -37.5 | 12.5 / -55.8 |
+
+On real quotes the deep bands (-50/-40) work with plain TP +100% (17 / -15) and the time stop doesn't add; on the shallow
+bands TP +100% loses money and only the RSI > 70 or 42d exit makes them pay. Only 2020+ (mostly a bull market);
+script: engine/experiments/leaps_bounce_pf_real.py (cache hits only).
+
+Size cut after losses, same real-quote portfolio (CAGR / max DD; "2 of 3 lost" = half size while 2 of the last 3 closed
+trades lost; "10% DD" = half size while equity, open calls at cost, is 10%+ below its peak):
+
+| bands | exit | w / cap | flat | half after 2 of 3 lost | half in 10% DD |
+|---|---|---|---|---|---|
+| -50, -40 | TP +100% | 5% / 25% | 17.0 / -14.7 | 17.0 / -14.7 | 17.0 / -14.7 |
+| -50, -40 | RSI > 70 or 63d | 5% / 25% | 14.8 / -15.1 | 14.0 / -15.1 | 14.8 / -15.1 |
+| -50..-25 | RSI > 70 or 42d | 5% / 25% | 13.3 / -30.3 | 15.8 / -22.1 | **16.3 / -22.3** |
+| -50..-25 | RSI > 70 or 42d | 8% / 40% | 19.6 / -44.8 | 24.4 / -33.6 | 23.2 / -31.3 |
+| -50..-25 | TP +100% | 5% / 25% | -3.1 / -52.4 | -2.2 / -51.5 | 2.8 / -39.6 |
+
+No effect on the -50/-40 sleeve (it rarely hits a losing streak). On the all-band book, halving size in a 10% drawdown
+adds ~3 points CAGR and cuts the DD by a quarter with the 42d exit; it doesn't rescue TP +100% there. Best real
+results: -50/-40 TP +100% (17 / -15) or all bands RSI > 70 or 42d with the 10% DD size cut (16 / -22).
+
+Roll-up on real quotes (at +100% sell, keep the profit, put the original cost in a fresh 1.2x 365d call held to expiry;
+open calls at the last mid), mean (median) return per trade %:
+
+| band | n | TP +100% | roll-up at +100% | hold to expiry |
+|---|---|---|---|---|
+| -50 | 17 | 78 (100) | 563 (294) | 444 (108) |
+| -40 | 56 | 41 (100) | 149 (6) | 121 (12) |
+| -30 | 108 | 25 (100) | 87 (0) | 53 (-27) |
+| -25 | 98 | 32 (100) | 157 (0) | 88 (2) |
+
+Per trade the roll-up beats TP +100% and hold on every band, but it ties the money up ~2 years and the median shows it
+rides a few huge winners of the 2020-24 bull; not sized as a portfolio (needs the second leg's daily marks).
+
+Per-band mixed exit and by-band sizing, real quotes (mix = TP +100% on -50/-40, RSI > 70 or 42d on -30/-25; deep 2x =
+double size on -50/-40; CAGR / max DD):
+
+| book | w / cap | flat | half after 2 of 3 lost | half in 10% DD | deep 2x | deep 2x, half in 10% DD |
+|---|---|---|---|---|---|---|
+| -50/-40 TP +100% | 5% / 25% | **17.0 / -14.7** | 17.0 / -14.7 | 17.0 / -14.7 | 19.0 / -25.2 | 19.0 / -25.2 |
+| -50/-40 TP +100% | 8% / 40% | **27.2 / -23.8** | 27.3 / -23.8 | 27.2 / -23.8 | 32.1 / -36.4 | 32.1 / -36.4 |
+| all bands, mix | 5% / 25% | 16.8 / -22.4 | 17.4 / -22.1 | 16.1 / -22.3 | 17.7 / -24.4 | 17.8 / -24.4 |
+| all bands, mix | 8% / 40% | 27.5 / -33.9 | 28.5 / -33.6 | 23.6 / -32.2 | 29.7 / -36.9 | 28.9 / -33.2 |
+| all bands, RSI > 70 or 42d | 5% / 25% | 13.3 / -30.3 | 15.8 / -22.1 | 16.3 / -22.3 | 9.5 / -32.2 | 12.6 / -24.4 |
+
+The mix makes the shallow bands pay (all-band 16.8 vs 13.3 / -3.1) but adds no CAGR over the -50/-40 sleeve alone,
+only ~8 points more DD; doubling the deep bands buys 2-5 points CAGR for 10-13 points DD. Best real risk/return stays
+the plain -50/-40 TP +100% sleeve (17 / -15 at 5%, 27 / -24 at 8%).
+
+Regime gates and a -50% stop on the real-quote book (gate read on the signal row; 5% / cap 25%, CAGR / max DD, trades;
+`GATE=1 ... leaps_bounce_pf_real.py`):
+
+| gate | -50/-40 TP +100% | -50/-40 TP +100% / -50% stop | all bands, mix |
+|---|---|---|---|
+| none | **17.0 / -14.7** (73) | 6.2 / -24.5 | 16.8 / -22.4 (279) |
+| QQQ below 200d / not | 9.1 / -14.7 / 8.8 / -13.0 | 1.8 / -24.5 / 5.0 / -9.6 | 3.7 / -22.6 / 13.8 / -17.2 |
+| VIX 15% off its 10d peak / not | 4.9 / -17.2 / 13.1 / -22.5 | 2.6 / -12.1 / 4.1 / -23.1 | 9.2 / -17.7 / 15.7 / -23.6 |
+| QQQ RSI x SMA14 in 5d / not | 4.5 / -21.7 / 12.8 / -16.8 | 1.6 / -11.8 / 4.2 / -22.6 | 6.9 / -20.7 / **18.9 / -22.2** |
+| SPY weekly RSI < 40 / not | 6.5 / -14.2 / 10.7 / -16.2 | 1.0 / -12.1 / 5.7 / -22.1 | 2.7 / -22.7 / 14.8 / -22.0 |
+| QQQ <= -20% / not | 7.8 / -23.8 / 10.4 / -13.4 | -0.3 / -19.3 / 4.7 / -13.6 | 11.4 / -21.1 / 13.9 / -22.8 |
+| stress (VIX > 30 or breadth <= 25%) / not | 6.9 / -14.5 / 10.5 / -17.6 | 2.0 / -15.6 / 5.0 / -18.8 | 2.9 / -29.9 / 16.0 / -20.1 |
+
+As in the model: no gate beats taking every signal (each halves the trades and the CAGR with it; the one +2 points,
+"not QQQ RSI x SMA14" on the mix, is within the ±1.5 ordering noise plus selection). The -50% stop costs 11 points
+CAGR and adds DD: the calls that halve mostly come back. Keep: every signal, no stop.
+
+Other take-profit levels, TP or time stop, trailing stops, real quotes (CAGR / max DD, flat size):
+
+| exit | -50/-40 5% / 25% | -50/-40 8% / 40% | all bands 5% / 25% |
+|---|---|---|---|
+| TP +50% | 9.7 / -15.9 | 15.8 / -25.4 | 8.9 / -25.0 |
+| TP +100% | 17.0 / -14.7 | 27.2 / -23.8 | -3.1 / -52.4 |
+| TP +150% | 13.5 / -26.4 | 20.9 / -39.2 | -3.2 / -51.5 |
+| TP +200% | 15.9 / -27.1 | 23.9 / -42.4 | -4.9 / -51.5 |
+| TP +300% | **24.1 / -19.1** | **39.4 / -29.5** | -3.8 / -51.5 |
+| TP +100% or 126 sessions (bid) | 11.3 / -16.8 | 18.1 / -26.4 | -0.9 / -47.3 |
+| TP +100% or 189 sessions | 15.5 / -14.7 | 24.7 / -23.8 | -1.6 / -44.2 |
+| trail 30% off peak, armed at +100% | 13.5 / -25.0 | 20.5 / -36.5 | -6.1 / -54.6 |
+| trail 25% off peak, armed at +50% | 8.5 / -22.1 | 13.5 / -34.5 | -0.4 / -42.3 |
+
+TP +300% on -50/-40 tops the table but the curve (+100 17, +150 13.5, +200 16, +300 24) isn't monotone: 73 trades,
+a few 2020-21 calls that ran to +300% carry it, and open calls are marked at the mid. Treat as noise until more data;
+TP +100% stays the robust pick. Trailing stops and time stops lose to plain TP on every book. On the shallow bands only
+TP +50% or RSI > 70 or 42d makes money.
+
+Is TP +300% on -50/-40 real? Mean return per trade % by entry year (real quotes; 2026 mostly still open):
+
+| year | n | TP +50% | TP +100% | TP +200% | TP +300% |
+|---|---|---|---|---|---|
+| 2020 | 12 | 50 | 100 | 200 | 289 |
+| 2022 | 30 | 34 | 40 | 71 | 78 |
+| 2023 | 1 | 50 | -100 | -100 | -100 |
+| 2024 | 5 | 50 | 100 | 123 | 183 |
+| 2025 | 12 | 18 | 56 | 81 | 82 |
+| 2026 | 13 | 8 | 13 | 5 | -9 |
+
+Leaving out the best trades (per exit, deep and shallow bands apart), portfolio CAGR / DD:
+
+| book | 5% / 25%: all | minus best 3 | minus best 6 |
+|---|---|---|---|
+| -50/-40 TP +100% | 17.0 / -14.7 | 16.2 / -14.7 | 14.8 / -14.7 |
+| -50/-40 TP +300% | **24.1 / -19.1** | 22.4 / -19.1 | 22.0 / -19.1 |
+| all bands, mix TP300 (TP +300% deep, RSI > 70 or 42d shallow) | 21.0 / -25.1 | 13.2 / -28.7 | 13.2 / -28.7 |
+| all bands, mix (TP +100% deep) | 16.8 / -22.4 | 13.2 / -22.4 | 13.2 / -22.4 |
+| all bands, mix TP50 (TP +100% deep, TP +50% shallow) | 2.1 / -38.4 | | |
+
+TP +300% beats TP +100% in 4 of 6 entry years and survives dropping its 6 best trades (22 vs 15), so it isn't a
+couple of outliers: deep-drop calls that do recover tend to run far. Cost: ~4 points more DD, the calls are held longer, and 2025-26 calls are partly still open. New real-quote best: -50/-40 only, 1.1x, TP +300%
+(24 / -19 at 5%, 39 / -30 at 8%). TP +50% on the shallow bands inside the mix fails; the 2-of-3-losses cut does
+nothing for TP +300% (22.4 / -19.9).
+
+TP +300% follow-ups, real quotes (CAGR / max DD; on a -50/-40-only book "deep 2x" = 10% per trade, same cap):
+
+| book | exit | 5% / 25% | 10% / 25% | 8% / 40% |
+|---|---|---|---|---|
+| -50/-40 | TP +100% | 17.0 / -14.7 | 19.0 / -25.2 | 27.2 / -23.8 |
+| -50/-40 | TP +300% | 24.1 / -19.1 | 20.8 / -31.4 | 39.4 / -29.5 |
+| -50/-40 | TP +400% | 17.2 / -34.7 | 21.2 / -32.3 | 24.0 / -53.9 |
+| -50/-40 | TP +500% | 15.6 / -35.3 | 17.9 / -37.0 | 22.0 / -54.2 |
+| -50/-40 | TP +300% or 189 sessions (bid) | 22.6 / -18.9 | 28.0 / -21.8 | 37.6 / -29.5 |
+| -50/-40 | TP +300% or 252 sessions | **25.5 / -18.9** | **31.5 / -22.4** | 40.9 / -29.5 |
+| -50 only (17) | TP +300% | 17.1 / -21.4 | 29.2 / -27.7 | 26.4 / -29.2 |
+| -40 only (56) | TP +300% | 15.4 / -26.5 | 19.2 / -29.0 | 22.5 / -41.1 |
+| -40 only | TP +300% or 252 sessions | 16.5 / -22.7 | 24.5 / -29.0 | 24.3 / -35.4 |
+
++300% is the peak: +400/500% give back most of the gain and double the DD. Selling at the bid after 252 sessions
+(before the last-months decay) adds ~1 point and trims DD slightly; 189 sessions is about equal. Both bands carry it
+(-50 and -40 alone each ~15-17%; together 24% since they rarely overlap in time). All bands with TP +300%: negative.
+Best real so far: -50/-40, 1.1x, TP +300% or sell after 252 sessions, 5% per trade (25.5 / -18.9).
+
+#### LEAPS bounce, real quotes: TP +300% time-stop lengths, roll-up portfolio, mixed book (2020+, 1.1x)
+Roll-up portfolio: at +100% the first call is sold and its cost goes into a 1.2x 1-year call; that second call is marked linearly from 2x cost to its final real value (no daily real marks), so its drawdown is understated.
+
+CAGR / max DD %, flat sizing unless noted:
+
+| Bands | Exit | 5% / 25% | 5% / 25% deep 2x, half in 10% DD | 8% / 40% | 5% / 25% without best 3 |
+|---|---|---|---|---|---|
+| -50/-40 | TP +100% | 17.0 / -14.7 | 19.0 / -25.2 | 27.2 / -23.8 | 16.2 / -14.7 |
+| -50/-40 | TP +300% or 189 sessions | 22.6 / -18.9 | 28.0 / -21.8 | 37.6 / -29.5 | |
+| -50/-40 | TP +300% or 210 sessions | **27.8 / -18.9** | 34.4 / -21.5 | 43.1 / -29.5 | 26.1 / -18.9 |
+| -50/-40 | TP +300% or 231 sessions | 27.2 / -18.9 | 31.4 / -21.6 | 42.1 / -29.5 | |
+| -50/-40 | TP +300% or 252 sessions | 25.5 / -18.9 | 31.5 / -22.4 | 40.9 / -29.5 | 23.8 / -18.9 |
+| -50/-40 | TP +300% or 273 sessions | 25.8 / -18.9 | 21.3 / -30.5 | 41.3 / -29.5 | |
+| -50/-40 | roll-up at +100% | 31.9 / -18.6 | 14.9 / -20.1 | 45.7 / -27.5 | |
+| all | roll-up at +100% | 9.4 / -43.8 | 10.4 / -39.6 | 13.3 / -63.3 | |
+| all | mix: TP +300% or 252 sessions deep, RSI > 70 or 42d shallow | 22.7 / -22.4 | 20.4 / -24.4 | 35.9 / -33.9 | |
+
+- The 10% DD size cut alone changes nothing on -50/-40 (no 10% realized-at-cost drawdown at an entry date).
+- 210-231 sessions is the best time stop. 273 sessions and deep 2x lose a lot (sizes compound into the 2022 losers); the edge of the time stop is noisy.
+- Roll-up looks best (31.9) but the linear mark hides the second call's path, and with deep 2x it drops to 14.9: path dependent, not robust.
+- The mixed book adds nothing over -50/-40 alone.
+
+Best real so far: -50/-40, 1.1x, TP +300% or sell at the bid after 210 sessions, 5% per trade (27.8 / -18.9; 26.1 without the best 3 trades).
+
+#### LEAPS bounce, real quotes: TP +300% / 210d robustness, real roll-up, TP +250/350%, sizing, other bands (2020+, 1.1x)
+Mean return per trade % by entry year, -50/-40 (n = trades):
+
+| Year | n | TP +100% | TP +300% | TP +300% or 210 sessions |
+|---|---|---|---|---|
+| 2020 | 12 | 100 | 289 | 292 |
+| 2022 | 30 | 40 | 78 | 75 |
+| 2023 | 1 | -100 | -100 | 11 |
+| 2024 | 5 | 100 | 183 | 150 |
+| 2025 | 12 | 56 | 82 | 104 |
+| 2026 | 13 | 13 | -9 | -11 |
+
+CAGR / max DD %, flat sizing, -50/-40 unless noted:
+
+| Exit | 5% / 25% | 6% / 30% | 8% / 40% | 10% / 40% | 5% / 25% without best 3 / best 6 |
+|---|---|---|---|---|---|
+| TP +100% | 17.0 / -14.7 | | 27.2 / -23.8 | | 16.2 / 14.8 |
+| TP +300% or 210 sessions | **27.8 / -18.9** | 33.0 / -22.5 | 43.1 / -29.5 | 45.2 / -32.5 | 26.1 / 25.6 |
+| TP +300% or 231 sessions | 27.2 / -18.9 | 32.2 / -22.5 | 42.1 / -29.5 | 44.4 / -32.5 | |
+| TP +250% or 210 sessions | 20.0 / -19.7 | 23.3 / -24.4 | 29.4 / -33.8 | 31.6 / -32.5 | |
+| TP +350% or 231 sessions | 22.3 / -18.9 | 26.0 / -22.5 | 32.9 / -31.9 | 34.0 / -32.5 | |
+| roll-up at +100%, real marks of the 1.2x call | 30.6 / -29.5 | 35.4 / -32.8 | 44.3 / -39.1 | 40.6 / -43.1 | 13.9 / 13.9 |
+| -30 only, TP +300% or 210 sessions | -11.5 / -65.8 | | -19.3 / -84.4 | | |
+| -25 only, TP +300% or 210 sessions | 9.4 / -33.9 | | | | |
+| -50/-40/-30, TP +300% or 210 sessions | negative or ~2, DD -50 | | | | |
+
+- TP +300% or 210 sessions holds up: it beats TP +100% in 2020/2022/2024/2025, loses in 2026 (calls still open) and keeps 25.6 without its best 6 trades.
+- Real roll-up: 30.6 but DD -29.5, and only 13.9 without its best 3 trades (a few huge second calls). Not robust.
+- +300% is the sweet spot; +250% and +350% are both worse. -30 and -25 lose with this exit too: stay on -50/-40.
+- 6% / 30% sizing: 33.0 / -22.5. DD rises about in step with CAGR.

@@ -170,8 +170,11 @@ if 'hold' in sys.argv:                   # same entries, exits disabled: settled
     sys.exit()
 if 'roll' in sys.argv:                   # tested short leg rolled out ~40 DTE (same strike / .25 delta) vs no roll; tp kept, stops off when rolling
     rows = []
-    for name in [n for n in {**PLANS, **MORE} if n.split()[0] in ('big', 'bullish', 'reverse', 'call') and 'backspread' not in n]:
-        p = {**PLANS, **MORE}[name]
+    SP = {'short put -2% (baseline, reverse jade exits)': dict(    # the reverse jade minus its call spread
+        legs=[(P, ('p', .02), -1, 40)], cap=lambda L, x, c: .2 * x,
+        exit=lambda s: 'tp' if s['pnl'] >= -.5 * s['cost'] else 'stop' if s['x'] <= .98 * s['L'][0]['strike'] else 'time' if s['dte'] <= 21 else None)}
+    for name in [n for n in {**PLANS, **MORE} if n.split()[0] in ('big', 'bullish', 'reverse', 'call') and 'backspread' not in n] + list(SP):
+        p = {**PLANS, **MORE, **SP}[name]
         tp = lambda s, e=p['exit']: 'tp' if e(s) == 'tp' else None
         V = {'managed': (p, None), 'expiry': ({**p, 'exit': lambda s: None}, None),
              'roll K + tp': ({**p, 'exit': tp}, 'K'), 'roll K hold': ({**p, 'exit': lambda s: None}, 'K'),
