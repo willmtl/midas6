@@ -67,8 +67,12 @@ if os.environ.get("YEARS"):                                                     
     print(d.pivot_table("ret", d.entry.dt.year, "ex").mul(100).round(0).assign(n=d[d.ex == "TP+100%"].groupby(d.entry.dt.year).size()).to_string())
 if os.environ.get("DROP"):                                                      # robustness: drop the DROP best trades per exit, deep and shallow bands apart
     T = T.drop(T.groupby(["ex", T.band.isin([-.5, -.4])]).ret.nlargest(int(os.environ["DROP"])).index.get_level_values(-1))
+if os.environ.get("WF"):                                                        # walk-forward: mean return per trade %, -50/-40, entries before 2023 vs 2023+
+    d = T[T.band.isin([-.5, -.4]) & T.ex.str.startswith("TP")]
+    print(d.pivot_table("ret", "ex", d.entry.dt.year >= 2023, aggfunc=["mean", "size"]).mul([100, 100, 1, 1]).round(0).sort_values(("mean", False)).to_string())
+M = {}
 ALL, S = sorted(T.band.unique()), ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
-JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.5], [-.4], [-.3], [-.25], [-.5, -.4, -.3], ALL) for ex in T.ex.unique() for s in S
+JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.3, -.25, -.2], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else
         [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"), ([-.5, -.4], "TP+300%/210d"), ([-.3, -.25, -.2], "TP+300%/210d"), ([-.3, -.25, -.2], "RSI>70/42d"), ([-.3, -.25, -.2], "TP+100%"), (ALL, "TP+300%/210d"))
          for gt in [""] + GATES + ["not " + x for x in GATES] for s in S])                  # GATE=1: regime gates on the signal row
@@ -90,5 +94,12 @@ for bands, ex, gt, (w, cap), mode in JOBS:
     m = pd.Series(1.0, days)
     for f, o, am, rt, pth in book:
         m += am * ((1 + rt) * (days >= o) - (days >= f)) + am * pth.reindex(days).ffill().where((days >= f) & (days < o)).fillna(0)
-    yrs = (days[-1] - days[0]).days / 365.25
+    M[(str(bands), ex, w, mode, gt)] = m; yrs = (days[-1] - days[0]).days / 365.25
     print(f"{str(bands):28} {ex:12} w {w:.0%} cap {cap:.0%} {mode:24} {gt:26}: CAGR {m.iloc[-1] ** (1 / yrs) * 100 - 100:6.1f}  DD {(m / m.cummax() - 1).min() * 100:6.1f}  n {len(q)}")
+if os.environ.get("SLEEVE"):                                                    # half the capital each: -50/-40 book and -30/-25/-20 book, not rebalanced
+    for (b1, e1), (b2, e2) in ((([-.5, -.4], "TP+300%/210d"), ([-.3, -.25, -.2], "RSI>70/42d")), (([-.5, -.4], "TP+300%/210d"), ([-.3, -.25, -.2], "RSI>70/63d")), (([-.5, -.4], "TP+100%"), ([-.3, -.25, -.2], "RSI>70/42d"))):
+        for w in (.05, .08):
+            a, b = M[(str(b1), e1, w, "flat", "")], M[(str(b2), e2, w, "flat", "")]
+            ix = a.index.union(b.index); m = .5 * a.reindex(ix).ffill().fillna(1) + .5 * b.reindex(ix).ffill().fillna(1)
+            yrs = (ix[-1] - ix[0]).days / 365.25
+            print(f"sleeves {e1} deep + {e2} shallow, w {w:.0%}: CAGR {m.iloc[-1] ** (1 / yrs) * 100 - 100:.1f}  DD {(m / m.cummax() - 1).min() * 100:.1f}")

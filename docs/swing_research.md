@@ -767,3 +767,33 @@ Portfolio CAGR / max DD %, flat sizing:
 
 The BS model's "1.3x best" does not hold on real quotes for the TP +300% exit: 1.3x has deeper drawdowns (more calls end
 worthless). 1.3x only helps the short RSI > 70 or 63d exit by ~2 CAGR. Keep 1.1x with TP +300% or 210 sessions.
+
+#### LEAPS bounce, real quotes: walk-forward of the TP level, deep / shallow capital sleeves (2020+, 1.1x)
+Mean return per trade %, -50/-40, entries 2020-2022 (42 trades) vs 2023+ (31 trades, some still open):
+
+| Exit | 2020-22 | 2023+ |
+|---|---|---|
+| TP +100% | 57 | 40 |
+| TP +200% | 108 | 50 |
+| TP +300% | 139 | 54 |
+| TP +300% or 210 sessions | 137 | 60 |
+| TP +350% or 210 sessions | 155 | 56 |
+| TP +400% | 175 | 49 |
+| TP +500% | 186 | 65 |
+
+Picked on 2020-22 per trade, the highest level (+500%) would win; on 2023+ every level from +200% to +500% makes 50-65
+vs 40 for TP +100%. So "TP well above +100%" holds out of sample, but the exact +300% / 210 sessions is not
+separable from its neighbours on 31 trades (the portfolio prefers +300% because +400/500% have deeper drawdowns).
+
+Capital sleeves: half the capital runs -50/-40, half runs -30/-25/-20, each sized w of its own sleeve, no rebalancing.
+CAGR / max DD %:
+
+| Sleeves | w 5% | w 8% |
+|---|---|---|
+| deep TP +300% or 210 sessions + shallow RSI > 70 or 42d | 21.7 / -15.0 | 34.3 / -24.0 |
+| deep TP +300% or 210 sessions + shallow RSI > 70 or 63d | 21.5 / -23.8 | 33.6 / -35.7 |
+| deep TP +100% + shallow RSI > 70 or 42d | 15.1 / -14.5 | 24.0 / -22.8 |
+| (deep alone, TP +300% or 210 sessions: 5% / 25%, 6% / 30%) | 27.8 / -18.9 | 33.0 / -22.5 |
+
+At equal risk (DD ~ -23), sleeves at 8% and the deep book alone at 6% / 30% end up about the same (34.3 vs 33.0
+CAGR); the sleeve version trades ~6x as often, so its result rests on more trades.
