@@ -5,7 +5,7 @@ One trade at a time per ticker and plan. Fill 'mid': entries and profit targets 
 (market order); fill 'ba': everything at bid/ask. Legs without a quote are valued at intrinsic. P&L per trade in % of
 spot and of capital (max loss at expiry for the defined-risk ones, the net debit for the PMCP, 20% of spot for the big
 lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on the signal day.
-Arg `roll`: tested short leg (|delta| >= .5) rolled out ~40 DTE, same strike or .25 delta, once per leg. Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
+Arg `roll`: tested short leg (|delta| >= .5) rolled out ~40 DTE, same strike or .25 delta, once per leg; `roll@exp` rolls a short leg still ITM on its last session instead. Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
 20% of spot as capital.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more]"""
 import dataclasses, sys, numpy as np, pandas as pd
@@ -14,7 +14,7 @@ from engine.backtest import Backtest, pick
 from engine.config import Config
 from engine.experiments.wheel import quote
 
-bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02', end='2026-12-18')   # pinned: the chain cache ends there
 vrank = data.fred('VIXCLS').rolling(252).rank(pct=True)
 P, C = 'P', 'C'
 intr = lambda r, k, x: max(k - x, 0) if r == P else max(x - k, 0)
@@ -120,10 +120,11 @@ def run(tk, p, fill, gate=None, roll=None):
             vb = [l['set'] if 'set' in l else (o.bid if l['q'] > 0 else o.ask) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
             dl = [o.delta if o is not None else float(intr(l['right'], l['strike'], x) > 0) for o, l in zip(m, L)]
             pm, pb = sum(l['q'] * a for l, a in zip(L, v)) - cost, sum(l['q'] * a for l, a in zip(L, vb)) - cost
-            if roll:                            # tested short leg (|delta| >= .5): buy back at the ask, sell the new one; once per leg
+            if roll:                            # tested short leg (|delta| >= .5; 'x' = ITM on its last session): buy back at the ask, sell the new one; once per leg
                 for k, (l, o) in enumerate(zip(L, m)):
-                    if l['q'] < 0 and o is not None and not l.get('rolled') and abs(o.delta) >= .5:
-                        n = roll_leg(t, d, l, roll)
+                    if l['q'] < 0 and o is not None and not l.get('rolled') and (
+                            abs(o.delta) >= .5 if roll[0] != 'x' else sess[min(j + 1, len(sess) - 1)] >= l['expiration'] and intr(l['right'], l['strike'], x) > 0):
+                        n = roll_leg(t, d, l, roll.lstrip('x'))
                         if n is None:
                             continue
                         cost += -l['q'] * o.ask + l['q'] * (mid(n) if fill == 'mid' else n.bid)
@@ -174,7 +175,9 @@ if 'roll' in sys.argv:                   # tested short leg rolled out ~40 DTE (
         tp = lambda s, e=p['exit']: 'tp' if e(s) == 'tp' else None
         V = {'managed': (p, None), 'expiry': ({**p, 'exit': lambda s: None}, None),
              'roll K + tp': ({**p, 'exit': tp}, 'K'), 'roll K hold': ({**p, 'exit': lambda s: None}, 'K'),
-             'roll .25d + tp': ({**p, 'exit': tp}, 'd25'), 'roll .25d hold': ({**p, 'exit': lambda s: None}, 'd25')}
+             'roll .25d + tp': ({**p, 'exit': tp}, 'd25'), 'roll .25d hold': ({**p, 'exit': lambda s: None}, 'd25'),
+             'roll@exp K + tp': ({**p, 'exit': tp}, 'xK'), 'roll@exp K hold': ({**p, 'exit': lambda s: None}, 'xK'),
+             'roll@exp .25d hold': ({**p, 'exit': lambda s: None}, 'xd25')}
         for tk in ('SPY', 'QQQ'):
             for fill in ('mid', 'ba'):
                 for ex, (q, how) in V.items():

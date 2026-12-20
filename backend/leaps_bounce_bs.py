@@ -51,6 +51,7 @@ def trade(t, f, x):
     out = {"hold to expiry": end}
     for tp in (1, 2, 3):
         out[f"TP +{tp * 100}%"] = tp if first(v >= (1 + tp) * cost) is not None else end
+    out["exit TP +100%"] = first(v >= 2 * cost) or v.index[-1]
     h, s = first(v >= 2 * cost), first(v <= .5 * cost)
     out["+100% / -50% stop"] = 1 if h is not None and (s is None or h <= s) else v[s] / cost - 1 if s is not None else end
     h = first((rsi[t].reindex(v.index) > 70) & (v.index > f))
@@ -85,3 +86,25 @@ for lab, m in [("all", z.entry > "1990")] + list(per.items()) + [("+ stress (VIX
     print(f"\n===== {lab}: mean return per trade % (median) win %")
     print(z[m].groupby(["idx", "band", "strike"]).apply(lambda q: pd.Series(
         {"n": len(q), "stock": round(q.stock.median() * 100), **{c: f"{q[c].mean() * 100:.0f} ({q[c].median() * 100:.0f}) {(q[c] > 0).mean() * 100:.0f}%" for c in EX}})).to_string())
+
+# portfolio: each signal buys 1.1x calls for w of equity (equity = cash + open calls at cost), sold at +100% or expiry.
+# shortcut: open calls are carried at cost, so max DD only sees realized losses; upgrade to daily marks if it matters.
+print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (realized), worst year %, max open % of equity")
+y = z[(z.strike == "1.1x") & ~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values("entry")
+for bands in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2]):
+    q = y[y.band.isin(bands)]
+    for w, cap in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15)):
+        cash, pos, eq, top = 1.0, [], {}, 0
+        for e in q.itertuples():
+            for p in [p for p in pos if p[0] <= e.entry]:
+                cash += p[1] * (1 + p[2]); pos.remove(p); eq[p[0]] = cash + sum(o[1] for o in pos)
+            nav = cash + sum(o[1] for o in pos)
+            amt = max(min(w * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
+            cash -= amt; pos.append((e.out, amt, e.ret))
+            top = max(top, sum(o[1] for o in pos) / max(nav, 1e-12))
+        for p in sorted(pos):
+            cash += p[1] * (1 + p[2]); eq[p[0]] = cash + sum(o[1] for o in pos if o[0] > p[0])
+        s = pd.Series(eq).sort_index().groupby(level=0).last()
+        yrs = (s.index[-1] - q.entry.iloc[0]).days / 365.25
+        print(f"bands {bands} w {w:.0%} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(s / s.cummax() - 1).min() * 100:6.1f}"
+              f"  worst year {s.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")

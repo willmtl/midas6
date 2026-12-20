@@ -369,3 +369,24 @@ Model = Black-Scholes on closes, IV = 63d realized vol (vol crush included), no 
   but a median of -30 to -100% below -50% drops (lottery ticket). The -50% stop cuts returns in half, roll-up adds nothing over TP.
 - -50% band is the edge: 84% of calls double. 1.1x beats 1.2/1.3x on win rate; means are similar.
 - Index (SPY/QQQ) bands: too few trades (6-18), 1.3x mostly expires worthless; not usable.
+
+Portfolio (model, 1999-2026, 1.1x calls sold at +100% or expiry, w = % of equity per signal, cap = most of equity in open calls,
+idle cash earns 0, max DD on realized P&L only so true DD is deeper):
+
+| bands | w / cap | CAGR | max DD | worst year |
+|---|---|---|---|---|
+| -50 | 4% / none | 8.1 | -30.7 | -3.9 |
+| -50 | 3% / 15% | 3.2 | -8.4 | -5.4 |
+| -50, -40 | 4% / none | 16.3 | -34.1 | -17.7 |
+| -50, -40 | 5% / 25% | 6.4 | -25.0 | -19.0 |
+| -50..-30 | 4% / none | 22.3 | -54.2 | -33.5 |
+| all bands | 2% / none | 14.9 | -97.2 | -90.1 |
+| all bands | 4% / none | wiped out | | |
+| all bands | 5% / 25% | 12.3 | -26.8 | -17.5 |
+
+Signals cluster in long bear markets (2000-02, 2008): calls bought on each leg down expire together. Uncapped = ruin for the
+shallow bands; capped = small return. Use only as a small sleeve (-50/-40 bands, <= 15-25% of capital) beside the wheel, not as a system.
+
+Real quotes (ThetaData, 2020+, 1.1x) vs model, TP +100% mean / win: -50% band 78% / 88% vs 66% / 84% (n=17);
+-40% band 41% / 71% vs 42% / 72% (n=56). The model matches real fills on TP +100%; it overstates stop and RSI > 70 exits
+(stops at the bid whipsaw). -30/-25/-20 real bands: run still fetching.
