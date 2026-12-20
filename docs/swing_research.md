@@ -850,3 +850,12 @@ Real ThetaData quotes, same exits and portfolio rules. CAGR / max DD %, flat siz
 | RSI > 70 or 63d | 14.8 / -15.1 | 15.8 / -16.3 | 23.8 / -23.7 | 24.3 / -25.4 |
 
 Waiting for RSI to cross back above 30 does not help: same or lower CAGR with ~6-9 points deeper drawdown. Keep buying on the first close below 25 / 30.
+
+### Stock instead of LEAPS, same -50/-40 signals (`STOCK=1 leaps_bounce_pf_real.py`)
+Buy the stock at the entry close, 73 trades, 33% per trade, no leverage (cap 100%), flat sizing. CAGR / max DD %:
+- TP+30%/126d 22.7 / -24.7; TP+30%/252d 22.3 / -25.7; TP+40%/126d 20.9 / -27.8; TP+20%/126d 19.9 / -20.5.
+- RSI>70/63d 18.4 / -24.8; TP+10% any time stop under 10.
+- A -20% close stop lowers every variant (TP+30%/126d: 15.0).
+- 20% per trade: TP+30%/252d 19.2 / -25.4.
+- Shallow -30/-25/-20 bands: best TP+40%/126d 11.2 / -37.8.
+LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and a smaller drawdown.

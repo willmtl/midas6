@@ -3,6 +3,8 @@ import os, pandas as pd, numpy as np
 exec(open("engine/experiments/leaps_bounce.py").read().split("rows = []")[0])
 real = pd.read_pickle(PKL).sort_values(["entry", "tk"], kind="stable").query("~idx")   # stock bands only (index bands: 17 trades)
 T = []
+if os.environ.get("STOCK"):                                                     # buy the stock instead: close of the entry day, 252 sessions of closes
+    leg = lambda tk, f, x: (lambda a: (a.iloc[0], a, a, None))(setup(tk).adj_close[f:].iloc[:253])
 GATES = ["QQQ below 200d", "VIX 15% off its 10d peak", "QQQ RSI x SMA14 in 5d", "SPY weekly RSI < 40", "wRSI > its EMA9", "QQQ <= -20%", "stress"]
 for e in real.itertuples():
     try:
@@ -23,6 +25,15 @@ for e in real.itertuples():
     x = min(tp or mid.index[-1], s or mid.index[-1])
     T.append((e.band, "TP+100%/-50%", e.entry, x, 1 if x == tp else bid[x] / cost - 1 if x == s else mid[x] / cost - 1, mid / cost) + g)
     end = mid.index[-1]
+    if os.environ.get("STOCK"):                                                 # stock exits: TP +10..40% (close), optional -20% stop (close), time stop
+        s = first(mid <= .8 * cost)
+        for lv in (.1, .2, .3, .4):
+            t = first(mid >= (1 + lv) * cost)
+            for n in (42, 63, 126, 252):
+                tn = mid.index[min(n, len(mid) - 1)]
+                for st, z in (("", None), ("/-20%", s)):
+                    x = min(t or tn, z or tn, tn)
+                    T.append((e.band, f"S TP+{lv:.0%}{st}/{n}d", e.entry, x, lv if x == t else mid[x] / cost - 1, mid / cost) + g)
     for lv in (.5, 1.5, 2, 3, 4, 5):
         t = first(mid >= (1 + lv) * cost)
         T.append((e.band, f"TP+{lv:.0%}", e.entry, t or end, lv if t is not None else mid[end] / cost - 1, mid / cost) + g)
@@ -71,7 +82,7 @@ if os.environ.get("WF"):                                                        
     d = T[T.band.isin([-.5, -.4]) & T.ex.str.startswith("TP")]
     print(d.pivot_table("ret", "ex", d.entry.dt.year >= 2023, aggfunc=["mean", "size"]).mul([100, 100, 1, 1]).round(0).sort_values(("mean", False)).to_string())
 M = {}
-ALL, S = sorted(T.band.unique()), ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
+ALL, S = sorted(T.band.unique()), ((.2, 1.), (.33, 1.)) if os.environ.get("STOCK") else ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
 JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.3, -.25, -.2], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else
         [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"), ([-.5, -.4], "TP+300%/210d"), ([-.3, -.25, -.2], "TP+300%/210d"), ([-.3, -.25, -.2], "RSI>70/42d"), ([-.3, -.25, -.2], "TP+100%"), (ALL, "TP+300%/210d"))
