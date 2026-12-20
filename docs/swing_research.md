@@ -883,3 +883,8 @@ Median best high within 21 sessions; +10/20/30/40% before a -20% close.
   - -40: +10.2 / +10.3 / +11.1 / +14.4%; +10% 52/52/56/63, +20% 12/24/27/30.
   - -50: 0-2% under 10 signals / +14.3 / +19.1 / +19.4%; +20% 31/48/45.
   A cross on a 4%+ day is the better entry; on -30 a 4-7% day lifts +10% hits from 42% to 55%.
+
+### Calls, best mid within 21 sessions, real quotes 2020+ (`leaps_bounce_best.py`), -50/-40 RSI first < 25/30
+- 45 DTE at the money (68): median best +50%, day-21 mark -14%; +25/50/100/200% reached 65/50/24/12%.
+- 365 DTE 1.1x (73): median best about +27%, day 21 about +10%; +25/50/100% reached about 60/37/10%.
+The 45-day call doubles the upside of the swing but bleeds if you don't sell near the high: the median is -14% by day 21.
