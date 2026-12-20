@@ -863,3 +863,8 @@ LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and
 ### 21-session swing, stock (`H=21 bounce_gates.py`, 1999-2026, target hit on the high before a -20% close)
 - -50 band, RSI first < 25 (140): median best high +24.2%; +10/20/30/40% hit 67/51/38/16%.
 - -40 band, RSI first < 30 (326): median best high +12.3%; +10/20/30/40% hit 59/26/10/4%.
+- -30 / -25 / -20 bands, RSI first < 30: median best +9.3 / +7.8 / +7.0%; +10% hit 46 / 39 / 30%, +20% 15 / 10 / 5%.
+- Other triggers, 21 sessions, -50 band: RSI first < 30 +19.6% (68/43/23/13), RSI 30 then x SMA14 +16.3%, DD score > 0 +15.6%, Pine DD BUY +14.2%. -40 band: RSI first < 25 +13.6%, RSI first < 30 +12.3%, RSI > 30 cross back +11.0%, Pine DD BUY +11.0%.
+
+### LEAPS sizing, -50/-40, TP+300%/210d (`S` env)
+10%/40% 45.2 / -32.5; 10%/60% 53.5 / -45.2; 15%/75% 76.3 / -52.9; 20%/100% 97.0 / -68.3; 25%/100% 100.8 / -75.2.
