@@ -19,9 +19,11 @@ for e in real.itertuples():
     T.append((e.band, "TP+100%", e.entry, x, 1 if tp is not None else mid[x] / cost - 1, mid / cost))
 T = pd.DataFrame(T, columns=["band", "ex", "entry", "out", "ret", "path"])
 print("bands so far:", sorted(T.band.unique()), "trades/exit", len(T) // 4)
+deep = T.band.isin([-.5, -.4])                                                  # mix: TP +100% on deep bands, RSI > 70 or 42d on the rest
+T = pd.concat([T, T[(deep & (T.ex == "TP+100%")) | (~deep & (T.ex == "RSI>70/42d"))].assign(ex="mix")]).sort_values("entry", kind="stable")
 for bands in ([-.5, -.4], sorted(T.band.unique())):
     for ex in T.ex.unique():
-        for (w, cap), mode in [(s, md) for s in ((.05, .25), (.08, .4)) for md in ("flat", "half after 2 of 3 lost", "half in 10% DD")]:
+        for (w, cap), mode in [(s, md) for s in ((.05, .25), (.08, .4)) for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")]:
             q = T[T.band.isin(bands) & (T.ex == ex)]
             cash, pos, book, lost, peak = 1.0, [], [], [], 1.0
             for e in q.itertuples():
@@ -29,6 +31,7 @@ for bands in ([-.5, -.4], sorted(T.band.unique())):
                     cash += p[1] * (1 + p[2]); pos.remove(p); lost.append(p[2] < 0)
                 nav = cash + sum(o[1] for o in pos); peak = max(peak, nav)       # open calls at cost
                 k = .5 if (mode.endswith("lost") and sum(lost[-3:]) >= 2) or (mode.endswith("DD") and nav < .9 * peak) else 1
+                k *= 2 if mode.startswith("deep") and e.band in (-.5, -.4) else 1
                 amt = max(min(k * w * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)
                 cash -= amt; pos.append((e.out, amt, e.ret)); book.append((e.entry, e.out, amt, e.ret, e.path))
             days = pd.bdate_range(q.entry.min(), max(b[1] for b in book))

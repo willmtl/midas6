@@ -573,3 +573,18 @@ open calls at the last mid), mean (median) return per trade %:
 
 Per trade the roll-up beats TP +100% and hold on every band, but it ties the money up ~2 years and the median shows it
 rides a few huge winners of the 2020-24 bull; not sized as a portfolio (needs the second leg's daily marks).
+
+Per-band mixed exit and by-band sizing, real quotes (mix = TP +100% on -50/-40, RSI > 70 or 42d on -30/-25; deep 2x =
+double size on -50/-40; CAGR / max DD):
+
+| book | w / cap | flat | half after 2 of 3 lost | half in 10% DD | deep 2x | deep 2x, half in 10% DD |
+|---|---|---|---|---|---|---|
+| -50/-40 TP +100% | 5% / 25% | **17.0 / -14.7** | 17.0 / -14.7 | 17.0 / -14.7 | 19.0 / -25.2 | 19.0 / -25.2 |
+| -50/-40 TP +100% | 8% / 40% | **27.2 / -23.8** | 27.3 / -23.8 | 27.2 / -23.8 | 32.1 / -36.4 | 32.1 / -36.4 |
+| all bands, mix | 5% / 25% | 16.8 / -22.4 | 17.4 / -22.1 | 16.1 / -22.3 | 17.7 / -24.4 | 17.8 / -24.4 |
+| all bands, mix | 8% / 40% | 27.5 / -33.9 | 28.5 / -33.6 | 23.6 / -32.2 | 29.7 / -36.9 | 28.9 / -33.2 |
+| all bands, RSI > 70 or 42d | 5% / 25% | 13.3 / -30.3 | 15.8 / -22.1 | 16.3 / -22.3 | 9.5 / -32.2 | 12.6 / -24.4 |
+
+The mix makes the shallow bands pay (all-band 16.8 vs 13.3 / -3.1) but adds no CAGR over the -50/-40 sleeve alone,
+only ~8 points more DD; doubling the deep bands buys 2-5 points CAGR for 10-13 points DD. Best real risk/return stays
+the plain -50/-40 TP +100% sleeve (17 / -15 at 5%, 27 / -24 at 8%).
