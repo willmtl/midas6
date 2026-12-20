@@ -899,3 +899,7 @@ New QQQ gates: choppiness CI14 > 60 / < 40, sideways (100d range < 15%), 200d ri
   - -50 RSI first < 25: +20% 61/47 vs 36/39.
   - + QQQ RSI x SMA14 in 5d on -30: 59/27 (109 signals).
 The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days only.
+- 120 DTE 1.1x (74): median best +41%, day 21 -3%; +25/50/100/200% 61/43/19/11%.
+- 120 DTE at the money (74): median best +36%; +25/50% 63/~34%.
+- 365 DTE 1.2x (73): median best +30%, day 21 +4%; +25/50/100% 59/27/12%.
+- RSI > 30 on a 4%+ day, 45 DTE at the money, -50/-40/-30 (78): median best +37%, day 21 -42%; +25/50/100% 59/45/23%. Worse than the RSI first < 25/30 entry.
