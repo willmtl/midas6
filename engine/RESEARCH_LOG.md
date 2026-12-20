@@ -10810,3 +10810,18 @@ max dd dot-com, GFC, 2020-03+ | edge vs the wheel levered to the same DD.
   only at expiry, so its same-DD edges (+12-16 pts) were wrong.
 Verdict: refuted. The extra short-put structures are leverage on the wheel's own crash risk; in dot-com/2008/Mar 2020
 they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices OTM puts; real skew makes it worse.)
+
+## 2026-12-20 Wheel: roll the ITM put at expiry vs take assignment, 49 names (`engine/experiments/book_roll.py`)
+
+`book(roll=N)`: a put ITM the session before expiry is bought back at the ask and replaced by a ~0.25-delta ~35 DTE put at the bid, at most N rolls per position. book_chart.py rules, 10 slots, hold-under, next fills, 2020-03-02 to 2026-12-18. Report: `engine/reports/book_roll.csv`.
+
+| | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolled | assigned | shares % | options % |
+|---|---|---|---|---|---|---|---|---|---|
+| book_current assignment | 17.39 | 1.41 | -12.9 | 18.2 | 16.8 | 0 | 76 | +159 | +18 |
+| book_current roll x1 | 17.42 | 1.48 | -13.7 | 14.7 | 19.7 | 46 | 65 | +158 | +17 |
+| book_current roll x3 / unlimited | 13.42 | 1.11 | -18.7 | 8.1 | 17.6 | 54 | 66 | +115 | +2 |
+| book_new assignment | **22.36** | **1.47** | -15.1 | 14.9 | 28.3 | 0 | 83 | +254 | +17 |
+| book_new roll x1 | 16.19 | 1.30 | -17.6 | 8.5 | 22.4 | 44 | 55 | +140 | +17 |
+| book_new roll x3 / unlimited | 15.28 | 1.22 | -19.8 | 6.0 | 22.7 | 50 | 55 | +125 | +18 |
+
+Verdict: refuted (book_current roll x1 ties: same CAGR, Sharpe 1.48 vs 1.41, worse DD and 2020-22; book_new loses 6 CAGR points). Rolling does not add option P&L (options % unchanged or lower) and removes the assigned shares that carry the book's return (shares +254% -> +140% on book_new). Deeper DD, worse 2020-22 in every variant. On the wheel, assignment is the right action; the standalone short put's roll result (five_plans) does not transfer, because there the alternative to rolling was booking the loss, here it is owning the pullback.
