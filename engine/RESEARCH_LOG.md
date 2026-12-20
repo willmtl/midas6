@@ -11050,3 +11050,9 @@ Short put -2% ~40 DTE baseline in the same roll test (reverse jade exits, cap 20
 - roll@exp .25d hold: SPY +0.93 (4.26 mid, 4.23 ba, worst -23% cap, halves 5.2 / 3.8); QQQ +1.24 (4.32 / 4.27, worst -37%, halves 6.6 / 5.5). 52 / 50 trades, ~31 days each, ~37 / 48% of cap per year (~7 / 10% of notional).
 - roll@exp K hold: SPY 3.94 / 3.88, QQQ 4.06 / 4.01. Rolling when tested (delta .5) is weaker (QQQ 2.7 / 1.9).
 Passes the bar (|t| >= 3.4, both halves, both tickers, both fills): first in this file. Beats the reverse jade, so the call spread adds nothing. Open: compare with the wheel (assignment instead of roll), one position at a time only, EOD quotes, no early assignment.
+
+## 2026-12-20 — Detect V-rebounds before selling calls below cost (`wheel_rebound_calls.py`)
+Gates: RSI(14) < 30/35, QQQ -7% in 10d, -10% in 20d, >5% under SMA20, 10d realized vol > 30%. When on: no call below cost, or 0.20-delta call.
+EOD: live 31.87/1.81/-9.97; best gate (no call below cost if RSI(14) < 30/35, -7% in 10d, >5% under SMA20) 31.35-31.38/1.77; 0.20-delta variants 1.62-1.71.
+15:50: live 27.11/1.63/-11.12; best gate 27.01/1.61 (RSI < 30), 0.20-delta 1.44-1.60. Since 10-06 unchanged or worse (-3.43 to -5.08).
+Verdict: no detector beats live; V-rebounds not predictable from these signals. Keep live.
