@@ -20,6 +20,17 @@ r = r[(r.date >= "2020-03-01") & np.array([BASE.get((a, b)) == t for a, b, t in 
 r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
 r["t"] = r.t.str.replace("-", ".")
 SPLIT, BARS = {}, {}
+X = float(__import__("os").environ.get("X", .1))                    # strike = (1 + X) x spot; X != .1: stock -50/-40 only, own pkl
+TRIG = __import__("os").environ.get("TRIG")                         # other trigger on stock -50/-40, e.g. "RSI > 30": own pkl
+if TRIG:
+    r = pd.read_pickle(data.ROOT / "bounce_rows.pkl")
+    r = r[(r.date >= "2020-03-01") & (r.trig == TRIG)].sort_values("date")
+    r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
+    r["t"] = r.t.str.replace("-", ".")
+DTE = int(__import__("os").environ.get("DTE", 365))   # target calendar days to expiry; != 365: own pkl
+PKL = data.ROOT / ("leaps_bounce.pkl" if X == .1 and not TRIG and DTE == 365 else f"leaps_bounce_{1 + X:.1f}x{TRIG or ''}{'' if DTE == 365 else DTE}.pkl".replace(" ", ""))
+if X != .1 or TRIG or DTE != 365:
+    r = r[~r.idx & r.band.isin(eval(__import__("os").environ.get("TB", "[-.5, -.4]")))]   # TB: bands, e.g. "[-.3, -.25, -.2]"
 
 
 def setup(tk):
@@ -33,7 +44,7 @@ def leg(tk, f, x):
     """call bought at f's mid: (cost, mid Series, bid Series, expiry) per pre-split share; expiry day valued at intrinsic"""
     b = setup(tk)
     ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call")}, close=b.close)
-    row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), 0.5, 365, (0.0, 1.0), COSTS, "pct", x)
+    row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), 0.5, DTE, (0.0, 1.0), COSTS, "pct", x)
     if row is None:
         return None
     k, exp, end = row.strike, row.expiration, min(row.expiration, b.index[-1])
@@ -86,7 +97,7 @@ for (idx, b), g in r.groupby(["idx", "band"]):
         if not len(nxt) or (e.t in last and (bars.index.get_loc(nxt[0]) - last[e.t]) < 63):
             continue
         last[e.t] = bars.index.get_loc(nxt[0])
-        for x in (.1,):                                               # shortcut: 1.1x only (best in the BS model; ThetaData ~12 s/contract), add .2/.3 if needed
+        for x in (X,):                                                # shortcut: 1.1x only (best in the BS model; ThetaData ~12 s/contract), add .2/.3 if needed
             try:
                 t = trade(e.t, nxt[0], x)
             except Exception as ex:                                   # missing chain / symbol: skip the trade
@@ -94,7 +105,7 @@ for (idx, b), g in r.groupby(["idx", "band"]):
                 continue
             if t:
                 rows.append(t | dict(idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress))
-    pd.DataFrame(rows).to_pickle(data.ROOT / "leaps_bounce.pkl")       # per band: a dropped run keeps what it did
+    pd.DataFrame(rows).to_pickle(PKL)       # per band: a dropped run keeps what it did
 z = pd.DataFrame(rows)
 EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
 pd.set_option("display.width", 250)

@@ -7,7 +7,7 @@ spot and of capital (max loss at expiry for the defined-risk ones, the net debit
 lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on the signal day.
 Arg `roll`: tested short leg (|delta| >= .5) rolled out ~40 DTE, same strike or .25 delta, once per leg; `roll@exp` rolls a short leg still ITM on its last session instead. Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
 20% of spot as capital.
-  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more]"""
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more|hold|gates|roll|rich]"""
 import dataclasses, sys, numpy as np, pandas as pd
 from engine import data
 from engine.backtest import Backtest, pick
@@ -154,6 +154,9 @@ def summ(g):
                 worst=p.min(), shares=g.shares.mean(), days=g.days.mean())
 
 
+SP = {'short put -2% (baseline, reverse jade exits)': dict(    # the reverse jade minus its call spread
+    legs=[(P, ('p', .02), -1, 40)], cap=lambda L, x, c: .2 * x,
+    exit=lambda s: 'tp' if s['pnl'] >= -.5 * s['cost'] else 'stop' if s['x'] <= .98 * s['L'][0]['strike'] else 'time' if s['dte'] <= 21 else None)}
 if 'hold' in sys.argv:                   # same entries, exits disabled: settled at intrinsic on the first expiry
     rows = []
     for name, p in {**PLANS, **MORE}.items():
@@ -170,8 +173,8 @@ if 'hold' in sys.argv:                   # same entries, exits disabled: settled
     sys.exit()
 if 'roll' in sys.argv:                   # tested short leg rolled out ~40 DTE (same strike / .25 delta) vs no roll; tp kept, stops off when rolling
     rows = []
-    for name in [n for n in {**PLANS, **MORE} if n.split()[0] in ('big', 'bullish', 'reverse', 'call') and 'backspread' not in n]:
-        p = {**PLANS, **MORE}[name]
+    for name in [n for n in {**PLANS, **MORE} if n.split()[0] in ('big', 'bullish', 'reverse', 'call') and 'backspread' not in n] + list(SP):
+        p = {**PLANS, **MORE, **SP}[name]
         tp = lambda s, e=p['exit']: 'tp' if e(s) == 'tp' else None
         V = {'managed': (p, None), 'expiry': ({**p, 'exit': lambda s: None}, None),
              'roll K + tp': ({**p, 'exit': tp}, 'K'), 'roll K hold': ({**p, 'exit': lambda s: None}, 'K'),
@@ -187,6 +190,31 @@ if 'roll' in sys.argv:                   # tested short leg rolled out ~40 DTE (
     o = pd.DataFrame(rows); o.round(3).to_csv('engine/reports/five_plans_roll.csv', index=False)
     pd.set_option('display.width', 300)
     print(o[['plan', 'tk', 'fill', 'exits', 'trades', 'pnl_spot', 't', 'win', 'h2020_23', 'h2024_26', 'worst', 'days']].round(2).to_string(index=False))
+    sys.exit()
+if 'rich' in sys.argv:                   # short put entered only when puts look rich / cheap (put_richness.py conditions), hold / tp / roll@exp
+    from engine import indicators as ind
+    p, rows = SP['short put -2% (baseline, reverse jade exits)'], []
+    tp = lambda s: 'tp' if p['exit'](s) == 'tp' else None
+    V = {'managed': (p, None), 'expiry': ({**p, 'exit': lambda s: None}, None), 'roll@exp .25d hold': ({**p, 'exit': lambda s: None}, 'xd25'),
+         'roll@exp .25d + tp': ({**p, 'exit': tp}, 'xd25')}
+    for tk, ivs in (('SPY', 'VIXCLS'), ('QQQ', 'VXNCLS')):
+        S = bt.t[tk].close; iv = data.fred(ivs).reindex(S.index, method='ffill'); r = np.log(S).diff()
+        ts = (data.fred('VIXCLS') / data.fred('VXVCLS')).reindex(S.index, method='ffill'); v5 = iv / iv.shift(5) - 1
+        spr = iv - r.rolling(21).std() * 252 ** .5 * 100; r14 = ind.rsi(S, 14)
+        G = {'none': S > 0, 'VIX/VIX3M < .85': ts < .85, 'VIX/VIX3M < .95': ts < .95, 'not backwardated (< 1.05)': ts < 1.05,
+             'IV - past RV > 6': spr > 6, 'no IV spike (5d < +20%)': v5 < .2, 'RSI14 40-70': (r14 > 40) & (r14 < 70),
+             'calm: VIX/VIX3M < .95 & RSI14 > 40': (ts < .95) & (r14 > 40)}
+        for g, m in G.items():
+            for fill in ('mid', 'ba'):
+                for ex, (q, how) in V.items():
+                    res, _ = run(tk, q, fill, m, roll=how)
+                    if len(res) > 1:
+                        rows.append(dict(gate=g, tk=tk, fill=fill, exits=ex, **summ(res)))
+    o = pd.DataFrame(rows); o.round(3).to_csv('engine/reports/five_plans_rich.csv', index=False)
+    o['c'] = o.pnl_spot.round(2).astype(str) + ' t' + o.t.round(1).astype(str) + ' n' + o.trades.astype(str) + ' w' + o.worst.round(0).astype(int).astype(str)
+    w = o[o.fill == 'mid'].pivot_table(index=['gate', 'exits'], columns='tk', values='c', aggfunc='first', sort=False)
+    pd.set_option('display.width', 250); print(w.to_string())
+    print(o[o.fill == 'ba'].pivot_table(index=['gate', 'exits'], columns='tk', values='t', sort=False).round(1).to_string())
     sys.exit()
 if 'gates' in sys.argv:                  # each plan entered only on gate days; 10 plans x 9 gates x 2 tickers = 180 tests
     from engine import indicators as ind

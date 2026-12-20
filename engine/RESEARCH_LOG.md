@@ -10770,3 +10770,75 @@ Fade with a flip stop is worse (SPY above -0.026%, t -2.1). TP variants (fade to
 put-wall target hit 0-3%. Walls do not hold: call wall short SPY -0.079% (t -3.1), QQQ -0.05 to -0.15%; put wall long
 SPY -0.157% (t -2.9), QQQ +0.070% (t 0.8, OOS -0.024%). Dealer gamma sets the day's range size (gex_regime (a)),
 not its direction or the levels price respects.
+Short put -2% ~40 DTE baseline in the same roll test (reverse jade exits, cap 20% spot), mid / ba t, SPY / QQQ:
+- hold to expiry: +0.71 (2.8) / +0.92 (2.4). Managed: +0.29 (2.8) / +0.23 (2.0).
+- roll@exp .25d hold: SPY +0.93 (4.26 mid, 4.23 ba, worst -23% cap, halves 5.2 / 3.8); QQQ +1.24 (4.32 / 4.27, worst -37%, halves 6.6 / 5.5). 52 / 50 trades, ~31 days each, ~37 / 48% of cap per year (~7 / 10% of notional).
+- roll@exp K hold: SPY 3.94 / 3.88, QQQ 4.06 / 4.01. Rolling when tested (delta .5) is weaker (QQQ 2.7 / 1.9).
+Passes the bar (|t| >= 3.4, both halves, both tickers, both fills): first in this file. Beats the reverse jade, so the call spread adds nothing. Open: compare with the wheel (assignment instead of roll), one position at a time only, EOD quotes, no early assignment.
+
+## 2026-12-20 Wheel + all leads recheck on 15:50 option quotes (`wheel_all_leads.py`, QUOTE=15:50)
+
+Same script as 2026-12-16, options priced on the 15:50 NBBO (`data.chain_at`, mid) instead of the 16:15 close. Report: `reports/wheel_all_leads_1550.txt`. CAGR / Sharpe / DD, all (edge all / IS / OOS):
+
+| row | 16:15 | 15:50 |
+|---|---|---|
+| live wheel | 31.28 / 1.83 / -9.56 | 25.71 / 1.55 / -11.11 |
+| +A held bull put | 35.46 / 1.90 / -8.89, edge +6.41 | 30.12 / 1.65 / -11.89, edge +2.91 (+4.44 / +3.46) |
+| +D dcal mid | 32.49 / 1.92 / -9.54, edge +1.25 | 26.75 / 1.63 / -11.45, edge +0.40 (+1.62 / +0.66) |
+| +D dcal 25% fill | 32.17 / 1.90, edge +0.48 | 26.26 / 1.58 / -11.83, edge -0.83 |
+| A+D mid | **36.48 / 1.98 / -8.70, edge +8.04** | **30.98 / 1.72 / -12.16, edge +3.26 (+5.92 / +3.92)** |
+| A+D 25% fill | 36.21 / 1.95 / -8.84, edge +7.33 | 30.58 / 1.67 / -12.50, edge +2.16 |
+| A+D mid + CPI straddle + fly rich | 36.06 / 1.90 / -9.61, edge +4.66 | 29.91 / 1.55 / -13.46, edge -0.45 |
+
+15:50 OOS (2024+): live wheel 20.50 / 1.30, A+D mid 25.86 / 1.49 / -12.16.
+Verdict: everything is ~5.5 CAGR and ~0.25 Sharpe lower at 15:50 and DD is 2-3.5 points deeper; the 16:15 close flattered every row. The ranking holds: A+D mid is still the best row and +A is still the main lead (edge +2.9 vs +6.4); D alone is ~flat (edge +0.4 mid, negative at 25% fill). CPI legs stay refuted. Signals and assignment still use the 16:00 close (small lookahead left).
+
+### Gated ratio / BWB / jade overlaid on the final wheel (2026-12-20)
+`engine/experiments/wheel_struct_overlay.py` on ratio_lizard trade dumps (OUT=engine/.cache/rl_<cfg>.pkl, MID=1, EOD
+quotes, 2020-03+). k structures per 100 wheel shares; edge = CAGR minus the wheel levered to the same max DD. Final
+wheel 31.31 / 1.83 / -9.56. k2 rows, all period cagr / Sharpe / DD | OOS 2024+ Sharpe | n | edge:
+- 45 DTE hold: short put 0.20 49.7 / 2.46 / -10.7 | 2.27 | 55 | **+15.7**; ratio 1x0.45 45.8 / 2.24 / -9.0 | 2.03 | +14.5;
+  jade 45.5 / 2.25 / -9.9 | +13.4; ratio 1x0.30 +12.2; BWB 0.40 +9.8.
+- 30 DTE hold: ratio 1x0.30 44.6 / 2.17 / -8.6 | 2.09 | +13.2; ratio 1x0.45 +7.5; jade +7.0; short put +6.9; BWB -2.5.
+- 7 DTE hold: ratio 1x0.30 45.6 / 2.27 / -9.1 | 1.88 | 289 | +14.3; short put -9.5 (DD -19.8); BWB -6.1.
+- 30 DTE PT.5 TS10: worse than hold except with the gate; short put -8.8, jade -14.0 (DD -21 to -25).
+- Gates (VIX/VXV<0.9, SPY/QQQ>200d, QQQ>50d) cut edge vs ungated, except where they rescue a bad config
+  (30 PT ratio 1x0.45 -8.8 -> +9.7; 7 DTE ratio 1x0.45 -5.0 -> +8.8). k1 edges about half of k2.
+Verdict (WRONG, overlay marked only at expiry; see the crash test below): best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to expiry, or the 7-30 DTE ratio
+1x0.30, k2, ungated: about +12-16 CAGR pts at the wheel's DD. Ratio keeps DD flat with less naked-put margin than
+k2 short puts. Caveats: needs margin for 2 more short puts per 100 shares; no fast crash from calm in 2020-04+ (Apr 2025
+is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
+
+### When are index puts rich? Refuted as a timing tool (2026-12-20)
+`put_richness.py`: 30-day IV (VIX / VXN) vs realized vol of the next 21 sessions, 2017-2026 (Polygon bars start 2016-12), seller edge = variance-swap P&L in vol points. IV > realized on 83% (SPY) / 77% (QQQ) of days, mean edge +1.5 / +1.0 vol pts, but no condition reaches |t| >= 3.4 (t uses n/21).
+- Cheap puts (seller loses): VIX > VIX3M (backwardation) -10.4 / -11.8 pts, hit 72 / 58%; RSI14 < 30 -10 / -7.5; IV up > 20% in 5 days -1.2 / -4.0; drawdown 7-15% -2.0 / -3.3. All t < 1 (76-350 days).
+- Rich puts: VIX/VIX3M < .85 +2.4 / +1.9 (t 3.2 / 2.1, both halves); IV - past RV21 > 10 +4.9 / +4.0 (t 1.4 / 1.3).
+`five_plans.py rich`: the -2% short put on real chains (2020-26) entered only on those conditions. No gate beats always-on: roll@exp .25d hold is t 4.3 / 4.3 ungated vs 2.6 / 3.8 (not backwardated), 1.7-2.7 for the others; worst trade gets worse. The large SPY losers (2021-12, 2022-03, 2022-09, 2025-02) were all entered in contango (VIX/VIX3M .79-.93): losses start from calm markets, so entry filters miss them. Keep selling every cycle; rolling at expiry is what helps.
+
+### Crash test of the structure overlay: synthetic BS wheel 1999-2026 (2026-12-20)
+`engine/experiments/wheel_synth_overlay.py`: wheel_struct_overlay's structures on the wheel_synth_crash wheel (calls on
+down days), BS with IV = VXN x m on every strike (no skew), marked to market daily. cagr / sharpe / max dd 1999-2026 |
+max dd dot-com, GFC, 2020-03+ | edge vs the wheel levered to the same DD.
+- m 1.422 (rich premium): wheel 30.67 / 2.21 / -35.6 | -35.6, -18.3, -10.5. Short put 0.20 45d k2 47.93 / 1.30 / -76.5
+  | -76.4, -51.9, -52.7 | -47.4; ratio 1x0.45 45d k2 31.81 / 1.06 / -68.7 | -44.6; ratio 1x0.30 30d k1 29.43 / 1.53 /
+  -37.7 | -3.4 (least bad); ratio 7d k1 -20.8. Every row negative edge.
+- m 1.0 (fair): wheel 9.08 / 0.66 / -60.3; all overlays -2.9 to -13.6 edge, DD -68 to -93.
+- 2020-03+ DD with daily marks -26 to -53 (k1-k2) vs -9 to -11 in wheel_struct_overlay: that test marked the overlay
+  only at expiry, so its same-DD edges (+12-16 pts) were wrong.
+Verdict: refuted. The extra short-put structures are leverage on the wheel's own crash risk; in dot-com/2008/Mar 2020
+they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices OTM puts; real skew makes it worse.)
+
+## 2026-12-20 Wheel: roll the ITM put at expiry vs take assignment, 49 names (`engine/experiments/book_roll.py`)
+
+`book(roll=N)`: a put ITM the session before expiry is bought back at the ask and replaced by a ~0.25-delta ~35 DTE put at the bid, at most N rolls per position. book_chart.py rules, 10 slots, hold-under, next fills, 2020-03-02 to 2026-12-18. Report: `engine/reports/book_roll.csv`.
+
+| | CAGR | Sharpe | max DD | 2020-22 | 2023+ | rolled | assigned | shares % | options % |
+|---|---|---|---|---|---|---|---|---|---|
+| book_current assignment | 17.39 | 1.41 | -12.9 | 18.2 | 16.8 | 0 | 76 | +159 | +18 |
+| book_current roll x1 | 17.42 | 1.48 | -13.7 | 14.7 | 19.7 | 46 | 65 | +158 | +17 |
+| book_current roll x3 / unlimited | 13.42 | 1.11 | -18.7 | 8.1 | 17.6 | 54 | 66 | +115 | +2 |
+| book_new assignment | **22.36** | **1.47** | -15.1 | 14.9 | 28.3 | 0 | 83 | +254 | +17 |
+| book_new roll x1 | 16.19 | 1.30 | -17.6 | 8.5 | 22.4 | 44 | 55 | +140 | +17 |
+| book_new roll x3 / unlimited | 15.28 | 1.22 | -19.8 | 6.0 | 22.7 | 50 | 55 | +125 | +18 |
+
+Verdict: refuted (book_current roll x1 ties: same CAGR, Sharpe 1.48 vs 1.41, worse DD and 2020-22; book_new loses 6 CAGR points). Rolling does not add option P&L (options % unchanged or lower) and removes the assigned shares that carry the book's return (shares +254% -> +140% on book_new). Deeper DD, worse 2020-22 in every variant. On the wheel, assignment is the right action; the standalone short put's roll result (five_plans) does not transfer, because there the alternative to rolling was booking the loss, here it is owning the pullback.

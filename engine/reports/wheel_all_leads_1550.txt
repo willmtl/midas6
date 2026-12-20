@@ -1,0 +1,21 @@
+gate share of sessions: all 100%, EMA50 up 70%, EMA50 down 30%, isortino<0 44%, down+intra 9%, up day 54%, down day 46%, RSI<30 1%, RSI>70 9%, RV high 51%, skew > median 44%, skew < median 53%, ATM put IV > call IV 55%, ATM call IV > put IV 45%, MACD hist > 0 50%, MACD hist < 0 50%, below lower Bollinger 5%, above upper Bollinger 5%, VXN > 1y median 42%, VXN < 1y median 54%, VIX backwardation 7%, VIX contango 93%, IV rank > 0.5 10%, IV rank < 0.5 86%, weekly HA green 64%, weekly HA red 36%, above daily pivot 56%, below daily pivot 44%, A/D accumulation 70%, A/D distribution 30%, beta high 57%, beta low 43%, asym beta high 48%, asym beta low 52%
+wing skew mean 5.74 vol pts, ATM put-call gap mean 0.26, put > call on 55%
+leverage frontier: 0.5 13.56/-5.39  0.6 15.89/-6.55  0.7 18.56/-7.48  0.8 20.95/-8.70  0.9 23.26/-9.61  1.0 25.71/-11.11  1.1 27.99/-12.30  1.2 30.10/-13.30  1.3 32.34/-14.65  1.4 35.30/-15.65  1.5 37.51/-16.89  1.6 39.68/-17.84  1.7 42.27/-19.12  1.8 44.50/-20.38  1.9 46.81/-21.62  2.0 49.12/-22.48  2.1 51.51/-23.71  2.2 53.71/-24.82  2.3 56.67/-26.18  2.4 58.99/-27.30  2.5 61.50/-28.32
+done put ratio 1x0.50/2x0.25 7d: best +9.53
+done put ratio 1x0.50/2x0.25 30d: best +16.63
+CPI events 68, rich 22; dcal weeks 264
+cagr/sharpe/dd [all | IS <=2023 | OOS 2024+] | edge vs leverage at same DD (all, IS, OOS)
+  live wheel              25.71/1.55/-11.11 |  30.48/1.76/-10.63 |  20.50/1.30/-11.11 | edge  +0.00  +0.00  +0.00
+  +A spread               30.12/1.65/-11.89 |  34.95/1.85/-10.64 |  25.04/1.43/-11.89 | edge  +2.91  +4.44  +3.46
+  +D dcal mid             26.75/1.63/-11.45 |  31.44/1.84/-10.39 |  21.62/1.39/-11.45 | edge  +0.40  +1.62  +0.66
+  +D dcal 25% fill        26.26/1.58/-11.83 |  30.47/1.78/-10.58 |  21.73/1.36/-11.83 | edge  -0.83  +0.12  +0.24
+  +CS straddle rich       25.20/1.48/-11.93 |  29.55/1.67/-11.93 |  20.51/1.26/-11.31 | edge  -2.08  -5.08  -0.26
+  +CS straddle all        24.59/1.42/-12.05 |  29.40/1.65/-12.05 |  19.34/1.17/-11.55 | edge  -2.93  -5.59  -1.76
+  +CF fly 3% x2 rich      24.87/1.44/-12.70 |  28.58/1.61/-12.70 |  20.97/1.25/-11.64 | edge  -3.97  -8.75  -0.25
+  +CF fly 3% x2 all       23.20/1.30/-13.07 |  27.66/1.54/-13.07 |  18.41/1.04/-13.01 | edge  -6.42 -11.19  -4.85
+  A+D mid                 30.98/1.72/-12.16 |  35.82/1.92/-10.42 |  25.86/1.49/-12.16 | edge  +3.26  +5.92  +3.92
+  A+D 25%                 30.58/1.67/-12.50 |  34.94/1.87/-10.60 |  26.05/1.47/-12.50 | edge  +2.16  +4.56  +3.60
+  A+D mid+CS+CF rich      29.91/1.55/-13.46 |  33.27/1.69/-13.46 |  26.65/1.42/-12.83 | edge  -0.45  -6.71  +3.67
+  A+D 25%+CS+CF rich      29.49/1.51/-13.69 |  32.34/1.64/-13.69 |  26.88/1.39/-13.21 | edge  -1.25  -8.31  +3.29
+ Container deck-rotation-5df245-backend-run-4b7309d34579 Creating 
+ Container deck-rotation-5df245-backend-run-4b7309d34579 Created
