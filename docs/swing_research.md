@@ -83,6 +83,10 @@ Per weak-QQQ spell (each spell counted once), beta-adjusted 42d alpha:
 | NVDA | 1.46 | +4.1% | 59% | 1.8 | +0.1 (no weak-market edge) |
 | MSFT | 0.79 | -0.1% | 35% | -0.1 | -0.5 |
 
+Best alpha days 30-45 (hindsight: max over days 30-45 of stock high / entry open minus beta x QQQ close / entry open;
+always > 0, so compare 'extra vs all days', not its t): META +13.9% (extra +6.6), NVDA +13.3 (+0.6), AVGO +11.0 (+2.8),
+LOW +10.6 (+4.5), ORCL +10.0 (+4.4), TGT +9.9 (+4.0), NKE +9.0 (+3.8), MSFT +4.4 (-0.2). Same ranking as fixed 42d.
+
 7 of 68 stocks have t > 2 (about 1.6 by chance), but they share the same market episodes. Raw (not beta-adjusted)
 42d returns are highest for high-beta tech (CRM, META, NVDA, AVGO +14-18% when QQQ is 10%+ off its high): that is
 leverage to the rebound, not stock-specific.
@@ -909,3 +913,27 @@ The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days
 - Clean, -50/-40 bands, per trade mean: 1.1x n 64 / ATM n 66 are about equal. Hold 21 at the bid +12/+11% (median -10/-5%), stock +15% +8/+8%, trail +8/+8%, call +25% +1/+4% (win 70%).
 - Entry IV (terciles of ~21): IV < ~0.40 wins with every exit (hold 21 +36/+28%, stock +15% +27/+23%); IV > ~0.50 loses with nearly every exit (-12 to -20% for 1.1x). IV / 20d realized vol is not monotonic. Small samples.
 - IV rank (30d ATM call IV on entry vs its prior 252 sessions, from cached EOD chains: 2020+ only, 40 of 64 trades, terciles of 13). Mean per trade, 1.1x / ATM: IVR > 0.52 loses with nearly every exit (hold 21 -27/-20%, stock +15% -21/-16%); IVR 0.30-0.52 is best (stock +15% +25/+21%, hold 21 +14/+12%); IVR < 0.30 is flat (+3 to +7%). Low IVR after a -40% crash often means the drop was slow, not a panic.
+
+## Current playbook: 30-day swing after a crash (2026-12-20, small samples)
+### Entry
+1. Stock down 40% or more from its 52-week high.
+   - At -40%: buy the first day RSI(14) closes below 30.
+   - At -50% or deeper: first close below 25.
+   Shallower drops (-20 to -30%) only give about +7-9% median best over 30 days, too small for a 10-40% target.
+2. Market in stress: VIX above 30, or 25% or fewer stocks above their moving average. Raised the +20% hit rate a lot (-40 band, 2013-26: 36% vs 11%).
+3. Skip it when:
+   - QQQ is sideways (100-day range under 15%): +20% hits fall from 28% to 10%.
+   - QQQ is above its 50-day average.
+4. Optional: waiting for RSI to cross back above 30 on a 4%+ up day works on shares (-50 band: 69% reach +10%), but was worse for the bought 45-day calls (priced in the jump, fast decay).
+
+### Purchase, by IV rank at entry (30d ATM IV vs its prior year)
+| IV rank | Buy | Exit | Mean per trade |
+|---|---|---|---|
+| 0.30-0.52 | 120-day at-the-money call | stock +15%, else sell day 21 | +21% (1.1x strike +25%) |
+| above 0.52 | shares, not calls (calls lose 16-27% here) | +10 to +20%, else sell day 21 | - |
+| below 0.30 | shares, or a 1-year at-the-money call | same | calls only +3-7% |
+
+- At the money vs 1.1x: equal returns, ATM had the better median.
+- 1-year ATM: steadiest over 21 sessions (median +4%, worst -71% vs -92%), less upside.
+- Options: about 5-8% of capital per trade; one in four call trades can lose more than half.
+- Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls. Call debit spread (buy ATM, sell +15/+20%) under test.
