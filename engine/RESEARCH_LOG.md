@@ -11012,3 +11012,16 @@ Fade with a flip stop is worse (SPY above -0.026%, t -2.1). TP variants (fade to
 put-wall target hit 0-3%. Walls do not hold: call wall short SPY -0.079% (t -3.1), QQQ -0.05 to -0.15%; put wall long
 SPY -0.157% (t -2.9), QQQ +0.070% (t 0.8, OOS -0.024%). Dealer gamma sets the day's range size (gex_regime (a)),
 not its direction or the levels price respects.
+
+## 2026-12-20 Retest on 15:50 ET option quotes (QQQ chains only; spot and signals still 16:00)
+- Cache complete: chain_1550/QQQ 2020-2026, 243-253 sessions a year. `_run_1550.py` routes only QQQ to chain_at (SPY stays EOD).
+- Stack all-in (stack_iter_check_1550.txt), EOD -> 15:50: wheel alone 31.22/1.83/-9.56 -> 26.84/1.64/-11.04; A+3D take 4x
+  (live) 45.37/2.38/-10.98 -> 39.16/2.07/-13.57; take 4x stays best of the take grid; held spread x1.5 42.54/2.02/-17.38.
+- Wheel by year EOD / 15:50: 2020 60.2/61.3, 2021 17.8/16.5, 2022 27.4/29.5, 2023 27.4/23.2, 2024 11.7/7.1, 2025 37.0/40.6,
+  2026 39.5/12.7. 2026 gap = one path: EOD was assigned 563 on 2026-03-27 at the low and rode April-May (+15.3%, +10.3%);
+  15:50 rolled differently and was never assigned (+1.2%, +1.3%). Premiums per sale match within ~0.1 $ (e.g. 2026 puts 2.62 vs 2.57).
+- Wheel since 2026-10-06 on 15:50: -3.43% (EOD -3.69%), same trades through the call-away.
+- Downtrend call rules and stop grid on 15:50 (wheel_downtrend_calls_1550.txt, wheel_stop_grid_1550.txt): live 27.11/1.63/-11.12
+  (IS 1.89, OOS 1.30) stays first on Sharpe; call take profit 80% 1.64 (noise); best other: no call below cost if >10% under
+  52w high 1.62 (OOS 1.41 vs 1.30), calls 30d OOS 1.59 but all 1.42; stops 1.50-1.56 at 7-10%, worse tighter. Verdict unchanged.
+- Read: the wheel's OOS Sharpe is path-sensitive (1.30 to 1.75 from the quote time alone); treat ~1.3-1.6 as the realistic range.
