@@ -10776,6 +10776,23 @@ Short put -2% ~40 DTE baseline in the same roll test (reverse jade exits, cap 20
 - roll@exp K hold: SPY 3.94 / 3.88, QQQ 4.06 / 4.01. Rolling when tested (delta .5) is weaker (QQQ 2.7 / 1.9).
 Passes the bar (|t| >= 3.4, both halves, both tickers, both fills): first in this file. Beats the reverse jade, so the call spread adds nothing. Open: compare with the wheel (assignment instead of roll), one position at a time only, EOD quotes, no early assignment.
 
+## 2026-12-20 Wheel + all leads recheck on 15:50 option quotes (`wheel_all_leads.py`, QUOTE=15:50)
+
+Same script as 2026-12-16, options priced on the 15:50 NBBO (`data.chain_at`, mid) instead of the 16:15 close. Report: `reports/wheel_all_leads_1550.txt`. CAGR / Sharpe / DD, all (edge all / IS / OOS):
+
+| row | 16:15 | 15:50 |
+|---|---|---|
+| live wheel | 31.28 / 1.83 / -9.56 | 25.71 / 1.55 / -11.11 |
+| +A held bull put | 35.46 / 1.90 / -8.89, edge +6.41 | 30.12 / 1.65 / -11.89, edge +2.91 (+4.44 / +3.46) |
+| +D dcal mid | 32.49 / 1.92 / -9.54, edge +1.25 | 26.75 / 1.63 / -11.45, edge +0.40 (+1.62 / +0.66) |
+| +D dcal 25% fill | 32.17 / 1.90, edge +0.48 | 26.26 / 1.58 / -11.83, edge -0.83 |
+| A+D mid | **36.48 / 1.98 / -8.70, edge +8.04** | **30.98 / 1.72 / -12.16, edge +3.26 (+5.92 / +3.92)** |
+| A+D 25% fill | 36.21 / 1.95 / -8.84, edge +7.33 | 30.58 / 1.67 / -12.50, edge +2.16 |
+| A+D mid + CPI straddle + fly rich | 36.06 / 1.90 / -9.61, edge +4.66 | 29.91 / 1.55 / -13.46, edge -0.45 |
+
+15:50 OOS (2024+): live wheel 20.50 / 1.30, A+D mid 25.86 / 1.49 / -12.16.
+Verdict: everything is ~5.5 CAGR and ~0.25 Sharpe lower at 15:50 and DD is 2-3.5 points deeper; the 16:15 close flattered every row. The ranking holds: A+D mid is still the best row and +A is still the main lead (edge +2.9 vs +6.4); D alone is ~flat (edge +0.4 mid, negative at 25% fill). CPI legs stay refuted. Signals and assignment still use the 16:00 close (small lookahead left).
+
 ### Gated ratio / BWB / jade overlaid on the final wheel (2026-12-20)
 `engine/experiments/wheel_struct_overlay.py` on ratio_lizard trade dumps (OUT=engine/.cache/rl_<cfg>.pkl, MID=1, EOD
 quotes, 2020-03+). k structures per 100 wheel shares; edge = CAGR minus the wheel levered to the same max DD. Final
