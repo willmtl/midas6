@@ -1,7 +1,15 @@
-# Best mid within 21 sessions of the entry, real quotes (cache hits only); env as leaps_bounce.py (X, DTE, TRIG, TB)
+# Best mid within 21 sessions of the entry, real quotes (cache hits only); env as leaps_bounce.py (X, DTE, TRIG, TB); SHORT=.2: call spread
 import pandas as pd
 exec(open("engine/experiments/leaps_bounce.py").read().split("rows = []")[0])
 real = pd.read_pickle(PKL).query("~idx")
+SHORT = __import__("os").environ.get("SHORT")
+if SHORT:   # call debit spread: also sell the 1+SHORT call, same expiry; closing buys it back at its ask (~2 * mid - bid)
+    long_leg, SHORT = leg, float(SHORT)
+    def leg(tk, f, x):
+        a, b = long_leg(tk, f, x), long_leg(tk, f, SHORT)
+        if a is None or b is None or a[3] != b[3] or abs(ROW[tk, f, SHORT]["strike"] / ROW[tk, f, SHORT]["spot"] - 1 - SHORT) > .05:
+            return None
+        return a[0] - b[0], a[1] - b[1], a[2] - (2 * b[1] - b[2]), a[3]
 mny = lambda e: 1 if leg(e.tk, e.entry, X) is None else ROW[e.tk, e.entry, X]["strike"] / ROW[e.tk, e.entry, X]["spot"] - 1 - X
 real = real[[abs(mny(e)) <= .05 for e in real.itertuples()]]   # sparse chains: drop picks >5% off the target strike
 b = []
