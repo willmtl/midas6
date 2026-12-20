@@ -11071,3 +11071,9 @@ Verdict: best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to 
 1x0.30, k2, ungated: about +12-16 CAGR pts at the wheel's DD. Ratio keeps DD flat with less naked-put margin than
 k2 short puts. Caveats: needs margin for 2 more short puts per 100 shares; no fast crash from calm in 2020-04+ (Apr 2025
 is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
+
+### When are index puts rich? Refuted as a timing tool (2026-12-20)
+`put_richness.py`: 30-day IV (VIX / VXN) vs realized vol of the next 21 sessions, 2017-2026 (Polygon bars start 2016-12), seller edge = variance-swap P&L in vol points. IV > realized on 83% (SPY) / 77% (QQQ) of days, mean edge +1.5 / +1.0 vol pts, but no condition reaches |t| >= 3.4 (t uses n/21).
+- Cheap puts (seller loses): VIX > VIX3M (backwardation) -10.4 / -11.8 pts, hit 72 / 58%; RSI14 < 30 -10 / -7.5; IV up > 20% in 5 days -1.2 / -4.0; drawdown 7-15% -2.0 / -3.3. All t < 1 (76-350 days).
+- Rich puts: VIX/VIX3M < .85 +2.4 / +1.9 (t 3.2 / 2.1, both halves); IV - past RV21 > 10 +4.9 / +4.0 (t 1.4 / 1.3).
+`five_plans.py rich`: the -2% short put on real chains (2020-26) entered only on those conditions. No gate beats always-on: roll@exp .25d hold is t 4.3 / 4.3 ungated vs 2.6 / 3.8 (not backwardated), 1.7-2.7 for the others; worst trade gets worse. The large SPY losers (2021-12, 2022-03, 2022-09, 2025-02) were all entered in contango (VIX/VIX3M .79-.93): losses start from calm markets, so entry filters miss them. Keep selling every cycle; rolling at expiry is what helps.
