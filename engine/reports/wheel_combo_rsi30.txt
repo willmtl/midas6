@@ -1,0 +1,9 @@
+Best combo CAGR (no liquidation risk) S5+D = live wheel + held-shares 0.20/0.05 put spread + 1% double calendar, plus hold QQQ while RSI(14) < 30.
+shortcut: splices daily returns (whole account in QQQ on signal days, overlays paused); ignores the switch and buying back open options; mid fills. 2026-12-20.
+CAGR / Sharpe / max DD (%)  [all | IS 2020-23 | OOS 2024+]
+live wheel                   31.22 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 28.70 / 1.72 / -9.56
+live wheel + hold RSI < 30   34.45 / 1.91 / -9.25 | 35.97 / 1.97 / -9.25 | 32.51 / 1.83 / -8.54
+live wheel + hold RSI < 32   36.01 / 1.94 / -11.09 | 37.15 / 1.97 / -11.09 | 34.55 / 1.90 / -8.88
+S5+D                         36.13 / 1.92 / -12.60 | 39.39 / 2.07 / -9.06 | 32.01 / 1.74 / -12.60
+S5+D + hold RSI < 30         38.62 / 1.98 / -12.32 | 41.75 / 2.11 / -9.54 | 34.67 / 1.81 / -12.32
+S5+D + hold RSI < 32         40.33 / 2.02 / -11.16 | 43.09 / 2.12 / -11.16 | 36.85 / 1.88 / -10.78

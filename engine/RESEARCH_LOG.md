@@ -11192,3 +11192,9 @@ Still a splice (put buy-back and switch ignored). Next: real backtest before any
 15:50 options, CAGR / Sharpe / max DD: live 27.11 / 1.63 / -11.12; + hold QQQ RSI < 30 30.46 / 1.73 / -11.14; < 32 32.27 / 1.78 / -11.38.
 Sharpe IS 2020-23 / OOS 2024+ (equity-sliced): live 1.89 / 1.30, < 30 1.98 / 1.43. 12 episodes, 22 sessions. RSI needs pre-2020 warm-up (without it: 15 episodes, spurious March 2020 signals).
 Still a splice of daily returns (no buy-shares step in wheel.py). Status: candidate, not in live.
+
+## 2026-12-20 Best combo CAGR S5+D + hold QQQ while RSI(14) < 30
+`engine/experiments/wheel_combo_rsi30.py` (splice: whole account in QQQ on signal days, overlays paused; switch costs ignored). CAGR / Sharpe / DD, all | IS 2020-23 | OOS 2024+.
+Close (4:15): S5+D 36.13/1.92/-12.60 | 39.39/2.07/-9.06 | 32.01/1.74/-12.60; + RSI<30 38.62/1.98/-12.32 | 41.75/2.11/-9.54 | 34.67/1.81/-12.32; + RSI<32 40.33/2.02/-11.16 | 43.09/2.12/-11.16 | 36.85/1.88/-10.78.
+15:50: S5+D 31.62/1.72/-13.69 | 39.51/2.09/-9.60 | 22.05/1.25/-13.69; + RSI<30 34.43/1.82/-12.79 | 42.44/2.14/-10.35 | 24.71/1.39/-12.79; + RSI<32 36.84/1.90/-11.38 | 44.38/2.17/-11.38 | 27.65/1.53/-11.13.
+RSI hold adds ~+3 CAGR / +0.06-0.10 Sharpe on top of S5+D in both halves and both quote times, DD slightly lower. Candidate, not in live.
