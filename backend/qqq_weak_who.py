@@ -40,6 +40,10 @@ for lab, m in weak.items():
 # 'extra' = spell alpha minus the stock's alpha on all days (survivors have alpha everywhere; is it bigger in weak spells?)
 r = {t: px[t].Close.reindex(q.index).pct_change() for t in ST}
 rq, qf = q.pct_change(), fwd("QQQ", 42)
+qo = px["QQQ"].Open.reindex(q.index).shift(-1)
+# best alpha days 30-45 (hindsight): max over k of stock high k / next open - beta x QQQ close k / next open
+hi = lambda t, b: pd.concat([(px[t].High.reindex(q.index).shift(-k) / px[t].Open.reindex(q.index).shift(-1)
+                              - b * q.shift(-k) / qo - 1 + b) * 100 for k in range(30, 46)], axis=1).max(axis=1, skipna=False)
 for lab, m in weak.items():
     sp = (m != m.shift()).cumsum()[m & (q.index >= "1999-01-01")]
     sp = sp[sp.groupby(sp).transform("size") >= 20]
@@ -48,11 +52,14 @@ for lab, m in weak.items():
         b = r[t].rolling(252).cov(rq) / rq.rolling(252).var()
         a = fwd(t, 42) - b * qf
         e = a[sp.index].groupby(sp).mean().dropna()
+        bh = hi(t, b)[sp.index].groupby(sp).mean().dropna()
         if len(e) >= 5:
             h = len(e) // 2
             rows.append((t, len(e), b[sp.index].mean(), e.mean(), (e > 0).mean() * 100, e.mean() / e.std() * len(e) ** .5,
-                         e.iloc[:h].mean(), e.iloc[h:].mean(), e.mean() - a.loc["1999":].mean()))
-    R = pd.DataFrame(rows, columns=["t", "spells", "beta", "alpha42%", "alpha>0%", "t_stat", "1st half", "2nd half", "extra vs all days"]).set_index("t")
+                         e.iloc[:h].mean(), e.iloc[h:].mean(), e.mean() - a.loc["1999":].mean(),
+                         bh.mean(), bh.mean() / bh.std() * len(bh) ** .5, bh.mean() - hi(t, b).loc["1999":].mean()))
+    R = pd.DataFrame(rows, columns=["t", "spells", "beta", "alpha42%", "alpha>0%", "t_stat", "1st half", "2nd half", "extra vs all days",
+                                   "best30-45%", "best t", "best extra"]).set_index("t")
     R = R.sort_values("t_stat", ascending=False)
     print(f"\n{lab}: beta-adjusted 42d alpha per spell, top and bottom 12 by t-stat; MSFT")
     print(pd.concat([R.head(12), R.tail(12), R.loc[["MSFT"]]]).round(2).to_string())

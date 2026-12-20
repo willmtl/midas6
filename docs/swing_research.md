@@ -83,6 +83,10 @@ Per weak-QQQ spell (each spell counted once), beta-adjusted 42d alpha:
 | NVDA | 1.46 | +4.1% | 59% | 1.8 | +0.1 (no weak-market edge) |
 | MSFT | 0.79 | -0.1% | 35% | -0.1 | -0.5 |
 
+Best alpha days 30-45 (hindsight: max over days 30-45 of stock high / entry open minus beta x QQQ close / entry open;
+always > 0, so compare 'extra vs all days', not its t): META +13.9% (extra +6.6), NVDA +13.3 (+0.6), AVGO +11.0 (+2.8),
+LOW +10.6 (+4.5), ORCL +10.0 (+4.4), TGT +9.9 (+4.0), NKE +9.0 (+3.8), MSFT +4.4 (-0.2). Same ranking as fixed 42d.
+
 7 of 68 stocks have t > 2 (about 1.6 by chance), but they share the same market episodes. Raw (not beta-adjusted)
 42d returns are highest for high-beta tech (CRM, META, NVDA, AVGO +14-18% when QQQ is 10%+ off its high): that is
 leverage to the rebound, not stock-specific.
