@@ -849,5 +849,4 @@ Real ThetaData quotes, same exits and portfolio rules. CAGR / max DD %, flat siz
 | TP +300% or 210 sessions | **27.8 / -18.9** | 21.5 / -25.9 | 43.1 / -29.5 | 35.3 / -38.7 |
 | RSI > 70 or 63d | 14.8 / -15.1 | 15.8 / -16.3 | 23.8 / -23.7 | 24.3 / -25.4 |
 
-Waiting for RSI to cross back above 30 does not help: same or lower CAGR with ~6-9 points deeper drawdown (it buys
-after the first bounce, with more dead-cat signals in 2022). Keep buying on the first close below 25 / 30.
+Waiting for RSI to cross back above 30 does not help: same or lower CAGR with ~6-9 points deeper drawdown. Keep buying on the first close below 25 / 30.
