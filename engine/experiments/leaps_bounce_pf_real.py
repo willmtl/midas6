@@ -35,7 +35,13 @@ for e in real.itertuples():
 T = pd.DataFrame(T, columns=["band", "ex", "entry", "out", "ret", "path"] + GATES)
 print("bands so far:", sorted(T.band.unique()), "trades/exit", len(T) // T.ex.nunique())
 deep = T.band.isin([-.5, -.4])                                                  # mix: TP +100% on deep bands, RSI > 70 or 42d on the rest
-T = pd.concat([T, T[(deep & (T.ex == "TP+100%")) | (~deep & (T.ex == "RSI>70/42d"))].assign(ex="mix")]).sort_values("entry", kind="stable")
+T = pd.concat([T] + [T[(deep & (T.ex == a)) | (~deep & (T.ex == b))].assign(ex=n) for n, a, b in (
+    ("mix", "TP+100%", "RSI>70/42d"), ("mix TP50", "TP+100%", "TP+50%"), ("mix TP300", "TP+300%", "RSI>70/42d"))]).sort_values("entry", kind="stable").reset_index(drop=True)
+if os.environ.get("YEARS"):                                                     # mean return per trade % by entry year, -50/-40
+    d = T[T.band.isin([-.5, -.4]) & T.ex.isin(["TP+50%", "TP+100%", "TP+200%", "TP+300%"])]
+    print(d.pivot_table("ret", d.entry.dt.year, "ex").mul(100).round(0).assign(n=d[d.ex == "TP+100%"].groupby(d.entry.dt.year).size()).to_string())
+if os.environ.get("DROP"):                                                      # robustness: drop the DROP best trades per exit, deep and shallow bands apart
+    T = T.drop(T.groupby(["ex", T.band.isin([-.5, -.4])]).ret.nlargest(int(os.environ["DROP"])).index.get_level_values(-1))
 ALL, S = sorted(T.band.unique()), ((.05, .25), (.08, .4))
 JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else

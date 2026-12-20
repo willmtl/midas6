@@ -624,3 +624,30 @@ TP +300% on -50/-40 tops the table but the curve (+100 17, +150 13.5, +200 16, +
 a few 2020-21 calls that ran to +300% carry it, and open calls are marked at the mid. Treat as noise until more data;
 TP +100% stays the robust pick. Trailing stops and time stops lose to plain TP on every book. On the shallow bands only
 TP +50% or RSI > 70 or 42d makes money.
+
+Is TP +300% on -50/-40 real? Mean return per trade % by entry year (real quotes; 2026 mostly still open):
+
+| year | n | TP +50% | TP +100% | TP +200% | TP +300% |
+|---|---|---|---|---|---|
+| 2020 | 12 | 50 | 100 | 200 | 289 |
+| 2022 | 30 | 34 | 40 | 71 | 78 |
+| 2023 | 1 | 50 | -100 | -100 | -100 |
+| 2024 | 5 | 50 | 100 | 123 | 183 |
+| 2025 | 12 | 18 | 56 | 81 | 82 |
+| 2026 | 13 | 8 | 13 | 5 | -9 |
+
+Leaving out the best trades (per exit, deep and shallow bands apart), portfolio CAGR / DD:
+
+| book | 5% / 25%: all | minus best 3 | minus best 6 |
+|---|---|---|---|
+| -50/-40 TP +100% | 17.0 / -14.7 | 16.2 / -14.7 | 14.8 / -14.7 |
+| -50/-40 TP +300% | **24.1 / -19.1** | 22.4 / -19.1 | 22.0 / -19.1 |
+| all bands, mix TP300 (TP +300% deep, RSI > 70 or 42d shallow) | 21.0 / -25.1 | 13.2 / -28.7 | 13.2 / -28.7 |
+| all bands, mix (TP +100% deep) | 16.8 / -22.4 | 13.2 / -22.4 | 13.2 / -22.4 |
+| all bands, mix TP50 (TP +100% deep, TP +50% shallow) | 2.1 / -38.4 | | |
+
+TP +300% beats TP +100% in 4 of 6 entry years and survives dropping its 6 best trades (22 vs 15), so it isn't a
+couple of outliers: deep-drop calls that do recover tend to run far. Cost: ~4 points more DD and the calls are held
+longer (only 2023-24 tested on full year-long paths). New real-quote best: -50/-40 only, 1.1x, TP +300%
+(24 / -19 at 5%, 39 / -30 at 8%). TP +50% on the shallow bands inside the mix fails; the 2-of-3-losses cut does
+nothing for TP +300% (22.4 / -19.9).
