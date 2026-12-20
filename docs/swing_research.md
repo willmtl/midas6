@@ -129,6 +129,27 @@ Inside QQQ weak spells, first day an indicator fires, hold 42d:
 - Breakout-style triggers (reclaiming a moving average) add nothing.
 - The edge is smaller since 2013 in every row.
 
+## 10. Sections 7-9 combined: SPY core + weak-market dip buys (`weak_combo.py`)
+
+QQQ weak spell + first RSI(2) < 5 on a stock, buy the next open, exit at a target or day 42; 5 slots of 20%, idle
+slot in SPY. SPY buy and hold: 8.3% CAGR, DD -55% (1999-2012 2.5%, 2013-2026 14.1%).
+
+| Names | target | trades | mean | win | CAGR / DD | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|---|---|
+| core 7 (ORCL NKE TGT LOW IBM META AVGO, in-sample) | none | 222 | 4.8% | 64% | 13.3 / -45 | 9.6 | 16.8 |
+| core 7 (in-sample) | +15% | 248 | 4.5% | 68% | 15.2 / -45 | 11.8 | 18.5 |
+| walk-forward top 7 (past spells only) | none | 164 | 3.3% | 62% | 10.0 / -53 | 5.0 | 14.9 |
+| walk-forward top 7 | +15% | 178 | 2.9% | 62% | 8.5 / -57 | 4.0 | 13.1 |
+| all 68 | none | 365 | 4.1% | 63% | 14.2 / -48 | 16.8 | 11.4 |
+| all 68 | +10% | 493 | 2.8% | 70% | 15.7 / -49 | 18.2 | 13.1 |
+| all 68 | +15% | 425 | 2.9% | 66% | 19.6 / -44 | 16.8 | 22.4 |
+
+- Picking the alpha names honestly (walk-forward) adds nothing: about SPY. The core 7 edge is in-sample. All 68 is best.
+- Waiting for spell day 20 lowers CAGR in every row.
+- All 68, target 12-25% x 3/5/8 slots: CAGR 9-20%, median about 13%; DD -41 to -62%. The 19.6% row is a lucky
+  setting. Honest read: about 12-15% CAGR vs SPY 8.3%, same drawdown as SPY.
+- Survivors flatter dip buys (dead stocks missing), no costs. Walk-forward top 7 at Dec 2026: AVGO CVX IBM META NKE TGT XOM.
+
 ## Current plan / open items
 
 - MSFT: pre-earnings run-up from about Jan 8-12 to the last close before the late-January report; then hold 2
