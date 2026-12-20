@@ -1,0 +1,110 @@
+"""Model of engine/experiments/leaps_bounce.py back to 1999: same bounce signals (engine/.cache/bounce_rows.pkl from
+bounce_gates.py), same 1-year calls at 1.1/1.2/1.3 x spot and the same exits, but priced with Black-Scholes on yfinance
+closes: IV each day = the stock's 63-day realized vol (so the vol crush after the bounce is in), rate = ^IRX, no
+dividends, no spread. Compare its 2020+ rows with the real-quote study to see how far off the model is.
+  deck-stack exec backend -- python -u leaps_bounce_bs.py"""
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from math import erf
+
+cdf = np.vectorize(lambda x: .5 * (1 + erf(x / 2 ** .5)))
+
+BASE = {(False, -.2): "RSI first < 35", (False, -.25): "wRSI first < 35", (False, -.3): "wRSI first < 35", (False, -.4): "RSI first < 30",
+        (False, -.5): "RSI first < 25", (True, -.1): "wRSI > 40", (True, -.15): "wRSI first < 35", (True, -.2): "close > 20d", (True, -.3): "close > 20d"}
+r = pd.read_pickle("engine/.cache/bounce_rows.pkl")
+r = r[np.array([BASE.get((a, b)) == t for a, b, t in zip(r.idx, r.band, r.trig)])].sort_values("date")
+r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
+px = yf.download(sorted(r.t.unique()) + ["^IRX"], start="1996-01-01", auto_adjust=True, progress=False)["Close"]
+rate = px.pop("^IRX").ffill() / 100
+lr = np.log(px).diff()
+vol = (lr.rolling(63).std() * np.sqrt(252)).clip(lower=.15)
+d = px.diff()
+rsi = 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean())
+
+
+def bs(s, k, tau, r_, v):
+    tau = np.maximum(tau, 1e-6)
+    d1 = (np.log(s / k) + (r_ + v * v / 2) * tau) / (v * np.sqrt(tau))
+    return s * cdf(d1) - k * np.exp(-r_ * tau) * cdf(d1 - v * np.sqrt(tau))
+
+
+def leg(t, f, x):
+    """(cost, value path) of the 365d call bought at f's close; last day = intrinsic if expired"""
+    s = px[t].dropna()
+    exp = f + pd.Timedelta(days=365)
+    p = s[(s.index >= f) & (s.index <= exp)]
+    k = p.iloc[0] * (1 + x)
+    v = pd.Series(bs(p.values, k, (exp - p.index).days / 365, rate.reindex(p.index).ffill().values, vol[t].reindex(p.index).values), p.index)
+    if exp <= s.index[-1]:
+        v.iloc[-1] = max(p.iloc[-1] - k, 0)
+    return v.iloc[0], v, exp <= s.index[-1]
+
+
+def first(m):
+    return m.index[m.values.argmax()] if m.any() else None
+
+
+def trade(t, f, x):
+    cost, v, done = leg(t, f, x)
+    end = v.iloc[-1] / cost - 1
+    out = {"hold to expiry": end}
+    for tp in (1, 2, 3):
+        out[f"TP +{tp * 100}%"] = tp if first(v >= (1 + tp) * cost) is not None else end
+    out["exit TP +100%"] = first(v >= 2 * cost) or v.index[-1]
+    h, s = first(v >= 2 * cost), first(v <= .5 * cost)
+    out["+100% / -50% stop"] = 1 if h is not None and (s is None or h <= s) else v[s] / cost - 1 if s is not None else end
+    h = first((rsi[t].reindex(v.index) > 70) & (v.index > f))
+    out["stock RSI > 70"] = (v[h] if h is not None else v.iloc[-1]) / cost - 1
+    h = first(v >= 2 * cost)
+    if h is None or h >= v.index[-1]:
+        out["roll-up at +100%"] = end
+    else:
+        c2, v2, _ = leg(t, v.index[v.index > h][0], .2)
+        out["roll-up at +100%"] = 1 + v2.iloc[-1] / c2 - 1
+    p = px[t].reindex(v.index)
+    return dict(open=not done, stock=p.iloc[-1] / p.iloc[0] - 1, best_stock=p.max() / p.iloc[0] - 1, **out)
+
+
+rows = []
+for (idx, b), g in r.groupby(["idx", "band"]):
+    last = {}
+    for e in g.itertuples():
+        s = px[e.t].dropna()
+        nxt = s.index[s.index > e.date]
+        if not len(nxt) or (e.t in last and s.index.get_loc(nxt[0]) - last[e.t] < 63):
+            continue
+        last[e.t] = s.index.get_loc(nxt[0])
+        for x in (.1, .2, .3):
+            rows.append(trade(e.t, nxt[0], x) | dict(t=e.t, entry=nxt[0], idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress))
+z = pd.DataFrame(rows)
+z.to_pickle("engine/.cache/leaps_bounce_bs.pkl")
+EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
+pd.set_option("display.width", 250)
+per = {"1999-2012": z.entry < "2013", "2013-2019": (z.entry >= "2013") & (z.entry < "2020-03"), "2020+": z.entry >= "2020-03"}
+for lab, m in [("all", z.entry > "1990")] + list(per.items()) + [("+ stress (VIX > 30 or breadth <= 25%)", z.stress)]:
+    print(f"\n===== {lab}: mean return per trade % (median) win %")
+    print(z[m].groupby(["idx", "band", "strike"]).apply(lambda q: pd.Series(
+        {"n": len(q), "stock": round(q.stock.median() * 100), **{c: f"{q[c].mean() * 100:.0f} ({q[c].median() * 100:.0f}) {(q[c] > 0).mean() * 100:.0f}%" for c in EX}})).to_string())
+
+# portfolio: each signal buys 1.1x calls for w of equity (equity = cash + open calls at cost), sold at +100% or expiry.
+# shortcut: open calls are carried at cost, so max DD only sees realized losses; upgrade to daily marks if it matters.
+print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (realized), worst year %, max open % of equity")
+y = z[(z.strike == "1.1x") & ~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values("entry")
+for bands in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2]):
+    q = y[y.band.isin(bands)]
+    for w, cap in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15)):
+        cash, pos, eq, top = 1.0, [], {}, 0
+        for e in q.itertuples():
+            for p in [p for p in pos if p[0] <= e.entry]:
+                cash += p[1] * (1 + p[2]); pos.remove(p); eq[p[0]] = cash + sum(o[1] for o in pos)
+            nav = cash + sum(o[1] for o in pos)
+            amt = max(min(w * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
+            cash -= amt; pos.append((e.out, amt, e.ret))
+            top = max(top, sum(o[1] for o in pos) / max(nav, 1e-12))
+        for p in sorted(pos):
+            cash += p[1] * (1 + p[2]); eq[p[0]] = cash + sum(o[1] for o in pos if o[0] > p[0])
+        s = pd.Series(eq).sort_index().groupby(level=0).last()
+        yrs = (s.index[-1] - q.entry.iloc[0]).days / 365.25
+        print(f"bands {bands} w {w:.0%} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(s / s.cummax() - 1).min() * 100:6.1f}"
+              f"  worst year {s.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
