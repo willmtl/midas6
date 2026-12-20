@@ -11043,3 +11043,4 @@ Monthly gaps 15:50 minus EOD are ~0 except 3 months, each a different assignment
 - 2023-09 (-2.58): 15:50 assigned 09-21 at 370; EOD assigned 09-26 at 362 (lower basis into the fall).
 - 2024-06 (-4.99): EOD assigned 05-31 at the dip and held shares into June (+6.25%); 15:50 rolled 05-29/05-31 (roll check `q.ask < bid` flipped on the 15:50 quote) and stayed in puts (+1.26%).
 No systematic 16:15 edge: path luck from roll/assignment timing, as in 2026-03.
+Without the 6 path months (2023-01, 2023-09, 2024-06, 2026-03..05), CAGR/Sharpe: EOD 31.87/1.81 -> 27.24/1.57 (OOS 29.22/1.71 -> 17.02/1.07); 15:50 27.11/1.63 -> 28.72/1.66 (OOS 19.59/1.26 -> 19.63/1.21). Both converge to ~27-29%/1.6 all, ~17-20%/1.1-1.2 OOS.
