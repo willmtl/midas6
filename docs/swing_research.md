@@ -888,3 +888,14 @@ Median best high within 21 sessions; +10/20/30/40% before a -20% close.
 - 45 DTE at the money (68): median best +50%, day-21 mark -14%; +25/50/100/200% reached 65/50/24/12%.
 - 365 DTE 1.1x (73): median best about +27%, day 21 about +10%; +25/50/100% reached about 60/37/10%.
 The 45-day call doubles the upside of the swing but bleeds if you don't sell near the high: the median is -14% by day 21.
+
+### Market regime gates, 30-day best high (`H=21 REG=1 bounce_gates.py`)
+New QQQ gates: choppiness CI14 > 60 / < 40, sideways (100d range < 15%), 200d rising / falling, above 50d. +10% / +20% hit, gate on vs off:
+- Sideways QQQ hurts: -30 RSI first < 30 29/8 vs 49/16; -40 37/10 vs 61/28. QQQ above its 50d also hurts (-40: 40/15 vs 62/28). Choppiness and the 200d slope change little.
+- Stress (VIX > 30 or breadth <= 25%) helps the 30-day swing, in both halves:
+  - -30 RSI first < 30: 53/17 vs 39/13 (+20%: 1999-2012 16 vs 16, 2013-26 17 vs 7).
+  - -30 RSI > 30 on a 4%+ day: +20% 2013-26 40 vs 0.
+  - -40 RSI first < 30: +20% 1999-2012 32 vs 22, 2013-26 36 vs 11.
+  - -50 RSI first < 25: +20% 61/47 vs 36/39.
+  - + QQQ RSI x SMA14 in 5d on -30: 59/27 (109 signals).
+The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days only.
