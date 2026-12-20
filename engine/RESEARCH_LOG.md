@@ -10842,3 +10842,10 @@ they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices
 | book_new roll x3 / unlimited | 15.28 | 1.22 | -19.8 | 6.0 | 22.7 | 50 | 55 | +125 | +18 |
 
 Verdict: refuted (book_current roll x1 ties: same CAGR, Sharpe 1.48 vs 1.41, worse DD and 2020-22; book_new loses 6 CAGR points). Rolling does not add option P&L (options % unchanged or lower) and removes the assigned shares that carry the book's return (shares +254% -> +140% on book_new). Deeper DD, worse 2020-22 in every variant. On the wheel, assignment is the right action; the standalone short put's roll result (five_plans) does not transfer, because there the alternative to rolling was booking the loss, here it is owning the pullback.
+
+## 2026-12-20 GEX gate on the 0DTE condor, 16:15 vs 15:50 GEX (`gex_gate.py`)
+
+Prior-session SPY GEX from the 15:50 chain instead of the 16:15 close: sign changes on 6 of 1,355 days (GEX > 0 476 -> 482). Reports: `reports/gex_gate_1615.txt`, `gex_gate_1550.txt`.
+- 1m marks, GEX > 0: 16:15 CAGR 17.2% Sh 1.52 (IS 1.40 / OOS 1.67) DD -7.9%; 15:50 17.1% Sh 1.52 (1.52 / 1.53) DD -7.9%.
+- 1s replay (real fills), GEX > 0: 16:15 CAGR 3.0% Sh 0.35 (IS 1.02 / OOS -0.23) DD -25.1%; 15:50 3.1% Sh 0.35 (1.17 / -0.36) DD -25.1%. GEX < 0: Sh -0.24 / -0.25.
+Verdict: quote time doesn't matter for the gate. The gate helps on the 1-minute book only; on 1-second fills the gated condor is still not worth trading (Sharpe 0.35, OOS negative). Stays refuted.
