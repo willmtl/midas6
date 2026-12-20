@@ -10694,3 +10694,8 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
 - reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
 - call ladder: negative or ~0 in every variant.
 Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
+Roll at expiry (2026-12-20): a short leg still ITM on its last session is rolled ~40 DTE out (same strike or .25 delta), once per leg. Mid, % spot (t, worst % cap), SPY / QQQ:
+- reverse jade roll@exp K + tp: +0.90 (3.4, -44) / +0.90 (2.7, -56); ba 3.1 / 3.1. Roll@exp .25d hold: +0.84 (2.4) / +1.32 (3.7); SPY 2024-26 half +0.7.
+- seagull roll@exp K + tp: +0.81 (3.5, -53) / +0.94 (2.8, -67); ba 3.4 / 2.3.
+- big lizard, call ladder: negative on QQQ in every variant (worst -135%).
+Best yet, but no variant clears |t| >= 3.4 on both tickers and both fills, and the worst trade doubles vs hold. Not compared against a plain short put rolled the same way (earlier: the edge is the short put).
