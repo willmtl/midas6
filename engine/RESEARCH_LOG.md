@@ -11067,7 +11067,7 @@ wheel 31.31 / 1.83 / -9.56. k2 rows, all period cagr / Sharpe / DD | OOS 2024+ S
 - 30 DTE PT.5 TS10: worse than hold except with the gate; short put -8.8, jade -14.0 (DD -21 to -25).
 - Gates (VIX/VXV<0.9, SPY/QQQ>200d, QQQ>50d) cut edge vs ungated, except where they rescue a bad config
   (30 PT ratio 1x0.45 -8.8 -> +9.7; 7 DTE ratio 1x0.45 -5.0 -> +8.8). k1 edges about half of k2.
-Verdict: best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to expiry, or the 7-30 DTE ratio
+Verdict (WRONG, overlay marked only at expiry; see the crash test below): best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to expiry, or the 7-30 DTE ratio
 1x0.30, k2, ungated: about +12-16 CAGR pts at the wheel's DD. Ratio keeps DD flat with less naked-put margin than
 k2 short puts. Caveats: needs margin for 2 more short puts per 100 shares; no fast crash from calm in 2020-04+ (Apr 2025
 is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
@@ -11083,3 +11083,15 @@ Cycle = assigned -> called away; P&L/share vs basis (put strike - put premium), 
 EOD 2020-26: 16 cycles, 6 called away below basis, 5 losing incl calls; avg +34.47 $/sh, worst -8.83 (2025-03, ~-1.8% of position).
 15:50: 18 cycles, 10 below basis, 6 losing incl calls; avg +22.16, worst -13.72 (2026-06..07, ~-1.9%).
 Losers are short (7-56 days, 1-2 calls), fast drop then rebound; winners are long holds (189-221 days) riding recoveries.
+### Crash test of the structure overlay: synthetic BS wheel 1999-2026 (2026-12-20)
+`engine/experiments/wheel_synth_overlay.py`: wheel_struct_overlay's structures on the wheel_synth_crash wheel (calls on
+down days), BS with IV = VXN x m on every strike (no skew), marked to market daily. cagr / sharpe / max dd 1999-2026 |
+max dd dot-com, GFC, 2020-03+ | edge vs the wheel levered to the same DD.
+- m 1.422 (rich premium): wheel 30.67 / 2.21 / -35.6 | -35.6, -18.3, -10.5. Short put 0.20 45d k2 47.93 / 1.30 / -76.5
+  | -76.4, -51.9, -52.7 | -47.4; ratio 1x0.45 45d k2 31.81 / 1.06 / -68.7 | -44.6; ratio 1x0.30 30d k1 29.43 / 1.53 /
+  -37.7 | -3.4 (least bad); ratio 7d k1 -20.8. Every row negative edge.
+- m 1.0 (fair): wheel 9.08 / 0.66 / -60.3; all overlays -2.9 to -13.6 edge, DD -68 to -93.
+- 2020-03+ DD with daily marks -26 to -53 (k1-k2) vs -9 to -11 in wheel_struct_overlay: that test marked the overlay
+  only at expiry, so its same-DD edges (+12-16 pts) were wrong.
+Verdict: refuted. The extra short-put structures are leverage on the wheel's own crash risk; in dot-com/2008/Mar 2020
+they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices OTM puts; real skew makes it worse.)
