@@ -15,7 +15,7 @@ T0 = time.time()
 
 def cached(name, fn):
     """Pickled in engine/live/state/overlay_cache: deck-stack exec drops after ~1 hour, so the run is resumed in pieces."""
-    f = f"engine/live/state/overlay_cache/{name}.pkl"
+    f = f"engine/live/state/overlay_cache{os.environ.get('QUOTE', '').replace(':', '')}/{name}.pkl"  # 15:50 runs get their own cache
     if os.path.exists(f):
         return pickle.load(open(f, 'rb'))
     if time.time() - T0 > 2400:
