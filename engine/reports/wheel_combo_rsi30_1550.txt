@@ -61,3 +61,19 @@ S5+H + RSI < 30 hold 3 most oversold (own RSI)             35.32 / 1.81 / -11.26
 S5+D+H                       29.23 / 1.73 / -11.85 | 37.11 / 2.14 / -7.71 | 19.68 / 1.22 / -11.85
 S5+D+H + RSI < 30 hold QQQ                                 32.09 / 1.80 / -11.63 | 38.65 / 2.14 / -10.39 | 24.04 / 1.38 / -11.63
 S5+D+H + RSI < 30 hold 3 most oversold (own RSI)           36.26 / 1.87 / -11.25 | 40.39 / 2.14 / -10.28 | 31.09 / 1.56 / -11.25
+
+Episodes, A+D+H (Sharpe all with hold 3 most oversold 1.94, hold QQQ 1.88, none 1.82)
+     start  days           names   wheel    QQQ  oversold  sharpe_without  edge_vs_QQQ
+2020-03-13     1 META GOOGL MSFT  0.0307 0.0847    0.1123          1.9280       0.0276
+2021-10-05     1  META AMZN AAPL  0.0098 0.0135    0.0149          1.9378       0.0014
+2022-01-24     5 AMZN GOOGL NVDA  0.0262 0.0003    0.0039          1.9642       0.0036
+2022-09-26     3 MSFT GOOGL AMZN  0.0094 0.0161    0.0258          1.9321       0.0097
+2022-10-03     1 AAPL MSFT GOOGL  0.0049 0.0235    0.0319          1.9228       0.0084
+2024-04-22     1  MSFT NVDA AVGO  0.0120 0.0101    0.0215          1.9348       0.0115
+2025-03-11     2  TSLA AMZN META -0.0023 0.0089    0.0566          1.8986       0.0478
+2025-03-14     1  AAPL AMZN TSLA  0.0181 0.0242    0.0259          1.9364       0.0017
+2025-04-07     3  AAPL AVGO META  0.0835 0.1025    0.1054          1.9501       0.0029
+2026-03-30     2 MSFT META GOOGL -0.0043 0.0260    0.0579          1.8995       0.0320
+2026-11-06     1 NVDA GOOGL AVGO  0.0113 0.0140    0.0143          1.9393       0.0003
+2026-11-23     1 NVDA GOOGL META  0.0154 0.0700    0.1479          1.9348       0.0779
+oversold beats QQQ in 12/12; edge sum +0.2249, without the best episode +0.1469

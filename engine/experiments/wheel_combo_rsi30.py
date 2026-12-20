@@ -34,3 +34,19 @@ for name, x in ((k, e + p) for k, p in rows.items()):
         for a, r in ALT.items():
             out.append(f"{name + f' + RSI < {t} hold {a}':58s} {st(x.iloc[0] * (1 + x.pct_change().fillna(0).where(~on, r)).cumprod())}")
 open('engine/reports/wheel_combo_rsi30.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out[1:]))
+
+# per episode (A+D+H, best no-liquidation stack): which episodes and names carry the oversold gain; Sharpe with each episode dropped (wheel kept there)
+x = e + rows['A+D+H']; w = x.pct_change().fillna(0); o3 = ALT['3 most oversold (own RSI)']
+on = (RSI < 30).shift(1, fill_value=False).reindex(e.index, fill_value=False); on.iloc[0] = False; g = (on != on.shift(fill_value=False)).cumsum()
+sh = lambda r: r.iloc[1:].mean() / r.iloc[1:].std() * 252 ** .5          # day 1 has no prior equity, as in st()
+EP = []
+for _, ix in on[on].groupby(g[on]).groups.items():
+    names = sorted(TOP.iloc[e.index.get_loc(ix[0]) - 1], key=lambda t: RS.iloc[e.index.get_loc(ix[0]) - 1][t])[:3]
+    keep = ~on.copy(); keep[ix] = True
+    EP.append(dict(start=ix[0].date(), days=len(ix), names=' '.join(names), wheel=(1 + w[ix]).prod() - 1, QQQ=(1 + q[ix]).prod() - 1, oversold=(1 + o3[ix]).prod() - 1,
+                   sharpe_without=sh(w.where(keep, o3))))
+EP = pd.DataFrame(EP); EP['edge_vs_QQQ'] = EP.oversold - EP.QQQ
+out += ['', f"Episodes, A+D+H (Sharpe all with hold 3 most oversold {sh(w.where(~on, o3)):.2f}, hold QQQ {sh(w.where(~on, q)):.2f}, none {sh(w):.2f})",
+        EP.to_string(index=False, float_format=lambda v: f"{v:.4f}"),
+        f"oversold beats QQQ in {(EP.edge_vs_QQQ > 0).sum()}/{len(EP)}; edge sum {EP.edge_vs_QQQ.sum():+.4f}, without the best episode {EP.edge_vs_QQQ.sum() - EP.edge_vs_QQQ.max():+.4f}"]
+open('engine/reports/wheel_combo_rsi30.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out[-4:]))
