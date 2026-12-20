@@ -33,6 +33,20 @@ for e in real.itertuples():
     for n in (189, 210, 231, 252, 273):
         tn = mid.index[min(n, len(mid) - 1)]; x = min(t3 or tn, tn)
         T.append((e.band, f"TP+300%/{n}d", e.entry, x, 3 if x == t3 else bid[x] / cost - 1, mid / cost) + g)
+    for lv in (2.5, 3.5):
+        tl = first(mid >= (1 + lv) * cost)
+        for n in (210, 231):
+            tn = mid.index[min(n, len(mid) - 1)]; x = min(tl or tn, tn)
+            T.append((e.band, f"TP+{lv:.0%}/{n}d", e.entry, x, lv if x == tl else bid[x] / cost - 1, mid / cost) + g)
+    if tp is not None and tp < end:                                            # roll-up, real marks of the 1.2x call (cache hits only)
+        try:
+            nx = leg(e.tk, setup(e.tk).index[setup(e.tk).index > tp][0], .2)
+        except Exception:
+            nx = None
+        if nx:
+            T.append((e.band, "roll-up real", e.entry, nx[1].index[-1], nx[1].iloc[-1] / nx[0], pd.concat([mid[mid.index <= tp] / cost, 1 + nx[1] / nx[0]])) + g)
+    else:
+        T.append((e.band, "roll-up real", e.entry, end, mid[end] / cost - 1, mid / cost) + g)
     if tp is not None and tp < end:                                            # roll-up: second leg (1.2x, 1y) marked linearly from 2x to its final value
         rv = 1 + real.loc[e.Index, "roll-up at +100%"]
         o = min(tp + pd.Timedelta(days=365), setup(e.tk).index[-1])
@@ -49,12 +63,12 @@ deep = T.band.isin([-.5, -.4])                                                  
 T = pd.concat([T] + [T[(deep & (T.ex == a)) | (~deep & (T.ex == b))].assign(ex=n) for n, a, b in (
     ("mix", "TP+100%", "RSI>70/42d"), ("mix TP50", "TP+100%", "TP+50%"), ("mix TP300", "TP+300%", "RSI>70/42d"), ("mix TP300/252d", "TP+300%/252d", "RSI>70/42d"))]).sort_values("entry", kind="stable").reset_index(drop=True)
 if os.environ.get("YEARS"):                                                     # mean return per trade % by entry year, -50/-40
-    d = T[T.band.isin([-.5, -.4]) & T.ex.isin(["TP+50%", "TP+100%", "TP+200%", "TP+300%"])]
+    d = T[T.band.isin([-.5, -.4]) & T.ex.isin(["TP+50%", "TP+100%", "TP+200%", "TP+300%", "TP+300%/210d"])]
     print(d.pivot_table("ret", d.entry.dt.year, "ex").mul(100).round(0).assign(n=d[d.ex == "TP+100%"].groupby(d.entry.dt.year).size()).to_string())
 if os.environ.get("DROP"):                                                      # robustness: drop the DROP best trades per exit, deep and shallow bands apart
     T = T.drop(T.groupby(["ex", T.band.isin([-.5, -.4])]).ret.nlargest(int(os.environ["DROP"])).index.get_level_values(-1))
-ALL, S = sorted(T.band.unique()), ((.05, .25), (.08, .4))
-JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.5], [-.4], ALL) for ex in T.ex.unique() for s in S
+ALL, S = sorted(T.band.unique()), ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
+JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.5], [-.4], [-.3], [-.25], [-.5, -.4, -.3], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else
         [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"))
          for gt in [""] + GATES + ["not " + x for x in GATES] for s in S])                  # GATE=1: regime gates on the signal row

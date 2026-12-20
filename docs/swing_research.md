@@ -693,3 +693,34 @@ CAGR / max DD %, flat sizing unless noted:
 - The mixed book adds nothing over -50/-40 alone.
 
 Best real so far: -50/-40, 1.1x, TP +300% or sell at the bid after 210 sessions, 5% per trade (27.8 / -18.9; 26.1 without the best 3 trades).
+
+#### LEAPS bounce, real quotes: TP +300% / 210d robustness, real roll-up, TP +250/350%, sizing, other bands (2020+, 1.1x)
+Mean return per trade % by entry year, -50/-40 (n = trades):
+
+| Year | n | TP +100% | TP +300% | TP +300% or 210 sessions |
+|---|---|---|---|---|
+| 2020 | 12 | 100 | 289 | 292 |
+| 2022 | 30 | 40 | 78 | 75 |
+| 2023 | 1 | -100 | -100 | 11 |
+| 2024 | 5 | 100 | 183 | 150 |
+| 2025 | 12 | 56 | 82 | 104 |
+| 2026 | 13 | 13 | -9 | -11 |
+
+CAGR / max DD %, flat sizing, -50/-40 unless noted:
+
+| Exit | 5% / 25% | 6% / 30% | 8% / 40% | 10% / 40% | 5% / 25% without best 3 / best 6 |
+|---|---|---|---|---|---|
+| TP +100% | 17.0 / -14.7 | | 27.2 / -23.8 | | 16.2 / 14.8 |
+| TP +300% or 210 sessions | **27.8 / -18.9** | 33.0 / -22.5 | 43.1 / -29.5 | 45.2 / -32.5 | 26.1 / 25.6 |
+| TP +300% or 231 sessions | 27.2 / -18.9 | 32.2 / -22.5 | 42.1 / -29.5 | 44.4 / -32.5 | |
+| TP +250% or 210 sessions | 20.0 / -19.7 | 23.3 / -24.4 | 29.4 / -33.8 | 31.6 / -32.5 | |
+| TP +350% or 231 sessions | 22.3 / -18.9 | 26.0 / -22.5 | 32.9 / -31.9 | 34.0 / -32.5 | |
+| roll-up at +100%, real marks of the 1.2x call | 30.6 / -29.5 | 35.4 / -32.8 | 44.3 / -39.1 | 40.6 / -43.1 | 13.9 / 13.9 |
+| -30 only, TP +300% or 210 sessions | -11.5 / -65.8 | | -19.3 / -84.4 | | |
+| -25 only, TP +300% or 210 sessions | 9.4 / -33.9 | | | | |
+| -50/-40/-30, TP +300% or 210 sessions | negative or ~2, DD -50 | | | | |
+
+- TP +300% or 210 sessions holds up: it beats TP +100% in 2020/2022/2024/2025, loses in 2026 (calls still open) and keeps 25.6 without its best 6 trades.
+- Real roll-up: 30.6 but DD -29.5, and only 13.9 without its best 3 trades (a few huge second calls). Not robust.
+- +300% is the sweet spot; +250% and +350% are both worse. -30 and -25 lose with this exit too: stay on -50/-40.
+- 6% / 30% sizing: 33.0 / -22.5. DD rises about in step with CAGR.
