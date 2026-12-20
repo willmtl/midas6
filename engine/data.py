@@ -143,16 +143,21 @@ NO_DATA = ("NOT_FOUND", "No data found", "INVALID_ARGUMENT", "PERMISSION_DENIED"
 def _theta_call(fn, label):
     """fn(client) with retries and a fresh login (a second client on the key invalidates the session).
     None on a definitive no-data / entitlement answer; any other error raises so no gap gets cached."""
-    for attempt in range(6):
+    attempt = 0
+    while True:
         try:
             return fn(_theta())
         except Exception as x:
             if any(k in str(x) for k in NO_DATA):
                 print(f"  {label}: {str(x)[:80]}")
                 return None
-            if attempt == 5:
+            if "RESOURCE_EXHAUSTED" in str(x) or "UNAUTHENTICATED" in str(x):   # concurrency cap / session kicked by another client on the key: wait it out
+                time.sleep(30)
+                continue
+            attempt += 1
+            if attempt == 6:
                 raise
-            time.sleep(10 * (attempt + 1))
+            time.sleep(10 * attempt)
 
 
 def _chain_frame(pl_df):
