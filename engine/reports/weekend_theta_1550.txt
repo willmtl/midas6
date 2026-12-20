@@ -1,0 +1,86 @@
+
+=== QQQ straddle ~7 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  363 +0.067 t +2.8 win  71% | hedged  363 +0.069 t +2.8 win  72% (+2.8%) | quotes  363 -0.048 t -1.8 win  63% | IS  198 -0.061 t -1.5 win  61% | OOS  165 -0.032 t -0.9 win  65%
+  gap=1d mid 1190 +0.001 t +0.0 win  64% | hedged 1190 +0.002 t +0.1 win  64% (-0.1%) | quotes 1190 -0.156 t -9.7 win  49% | IS  619 -0.175 t -8.3 win  45% | OOS  571 -0.136 t -5.6 win  53%
+  Mon    mid  293 -0.028 t -1.2 win  59% | hedged  293 -0.028 t -1.2 win  57% (-1.5%) | quotes  293 -0.181 t -6.6 win  43% | IS  151 -0.227 t -5.3 win  36% | OOS  142 -0.132 t -3.9 win  50%
+  Tue    mid  303 -0.007 t -0.2 win  62% | hedged  303 -0.004 t -0.1 win  64% (+0.4%) | quotes  303 -0.159 t -4.8 win  47% | IS  155 -0.184 t -4.7 win  43% | OOS  148 -0.134 t -2.5 win  51%
+  Wed    mid  300 -0.068 t -2.1 win  60% | hedged  300 -0.067 t -2.0 win  61% (-2.3%) | quotes  300 -0.233 t -6.4 win  44% | IS  159 -0.253 t -5.0 win  42% | OOS  141 -0.210 t -3.9 win  47%
+  Thu    mid  294 +0.106 t +3.9 win  74% | hedged  294 +0.106 t +3.9 win  74% (+3.1%) | quotes  294 -0.049 t -1.7 win  62% | IS  154 -0.033 t -1.0 win  58% | OOS  140 -0.066 t -1.3 win  66%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== QQQ strangle ~7 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  363 +0.042 t +2.5 win  73% | hedged  363 +0.043 t +2.6 win  72% (+6.1%) | quotes  363 +0.003 t +0.2 win  69% | IS  198 -0.003 t -0.1 win  65% | OOS  165 +0.011 t +0.5 win  73%
+  gap=1d mid 1213 -0.004 t -0.4 win  65% | hedged 1213 -0.004 t -0.3 win  65% (-0.2%) | quotes 1213 -0.056 t -4.9 win  59% | IS  645 -0.068 t -4.4 win  56% | OOS  568 -0.043 t -2.6 win  62%
+  Mon    mid  297 -0.012 t -0.8 win  59% | hedged  297 -0.009 t -0.6 win  59% (-1.9%) | quotes  297 -0.059 t -3.6 win  52% | IS  156 -0.077 t -3.0 win  47% | OOS  141 -0.039 t -2.0 win  57%
+  Tue    mid  312 -0.006 t -0.3 win  64% | hedged  312 -0.010 t -0.5 win  65% (+0.1%) | quotes  312 -0.065 t -2.7 win  58% | IS  163 -0.082 t -2.9 win  54% | OOS  149 -0.046 t -1.1 win  62%
+  Wed    mid  317 -0.058 t -2.4 win  62% | hedged  317 -0.058 t -2.2 win  62% (-6.4%) | quotes  317 -0.115 t -4.3 win  55% | IS  177 -0.135 t -3.4 win  53% | OOS  140 -0.090 t -2.5 win  56%
+  Thu    mid  287 +0.067 t +3.4 win  75% | hedged  287 +0.070 t +3.5 win  76% (+7.9%) | quotes  287 +0.020 t +1.0 win  72% | IS  149 +0.037 t +1.6 win  72% | OOS  138 +0.002 t +0.1 win  73%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== QQQ straddle ~30 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  362 +0.049 t +2.5 win  70% | hedged  362 +0.050 t +2.6 win  69% (+1.0%) | quotes  362 -0.147 t -6.4 win  42% | IS  197 -0.218 t -6.3 win  34% | OOS  165 -0.064 t -2.4 win  52%
+  gap=1d mid 1306 -0.014 t -1.4 win  59% | hedged 1306 -0.014 t -1.4 win  59% (-0.3%) | quotes 1306 -0.215 t -17.4 win  31% | IS  728 -0.259 t -15.3 win  27% | OOS  578 -0.161 t -8.9 win  37%
+  Mon    mid  314 -0.014 t -0.8 win  57% | hedged  314 -0.014 t -0.8 win  56% (-0.3%) | quotes  314 -0.218 t -9.2 win  25% | IS  172 -0.299 t -8.4 win  18% | OOS  142 -0.120 t -4.4 win  33%
+  Tue    mid  330 -0.026 t -1.4 win  57% | hedged  330 -0.027 t -1.4 win  58% (-0.4%) | quotes  330 -0.220 t -9.5 win  29% | IS  179 -0.277 t -9.0 win  26% | OOS  151 -0.154 t -4.4 win  32%
+  Wed    mid  336 -0.076 t -3.2 win  53% | hedged  336 -0.076 t -3.2 win  52% (-1.4%) | quotes  336 -0.284 t -10.2 win  28% | IS  192 -0.319 t -8.4 win  24% | OOS  144 -0.239 t -5.9 win  33%
+  Thu    mid  326 +0.061 t +3.0 win  67% | hedged  326 +0.062 t +3.0 win  67% (+0.9%) | quotes  326 -0.136 t -5.8 win  42% | IS  185 -0.141 t -5.1 win  37% | OOS  141 -0.130 t -3.3 win  48%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== QQQ strangle ~30 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  322 +0.045 t +3.3 win  71% | hedged  322 +0.044 t +3.0 win  72% (+3.1%) | quotes  322 -0.032 t -2.1 win  55% | IS  158 -0.075 t -3.1 win  46% | OOS  164 +0.009 t +0.5 win  64%
+  gap=1d mid 1239 -0.013 t -1.7 win  58% | hedged 1239 -0.015 t -1.8 win  58% (-1.0%) | quotes 1239 -0.105 t -11.6 win  40% | IS  662 -0.134 t -11.3 win  33% | OOS  577 -0.071 t -5.2 win  49%
+  Mon    mid  286 -0.003 t -0.3 win  56% | hedged  286 -0.001 t -0.1 win  57% (-0.2%) | quotes  286 -0.093 t -6.9 win  36% | IS  144 -0.145 t -6.9 win  26% | OOS  142 -0.041 t -2.6 win  47%
+  Tue    mid  322 -0.023 t -1.5 win  57% | hedged  322 -0.029 t -1.6 win  56% (-1.1%) | quotes  322 -0.118 t -5.9 win  38% | IS  171 -0.161 t -7.5 win  30% | OOS  151 -0.069 t -2.0 win  47%
+  Wed    mid  325 -0.057 t -3.2 win  51% | hedged  325 -0.057 t -3.0 win  52% (-3.6%) | quotes  325 -0.145 t -7.3 win  36% | IS  181 -0.166 t -5.8 win  31% | OOS  144 -0.119 t -4.4 win  42%
+  Thu    mid  306 +0.033 t +2.1 win  67% | hedged  306 +0.029 t +1.8 win  68% (+1.3%) | quotes  306 -0.059 t -3.6 win  52% | IS  166 -0.062 t -3.1 win  45% | OOS  140 -0.056 t -2.0 win  59%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== SPY straddle ~7 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  367 +0.054 t +2.8 win  74% | hedged  367 +0.055 t +2.8 win  74% (+3.3%) | quotes  367 +0.003 t +0.2 win  69% | IS  202 +0.013 t +0.4 win  71% | OOS  165 -0.008 t -0.3 win  66%
+  gap=1d mid 1235 -0.009 t -0.7 win  64% | hedged 1235 -0.008 t -0.7 win  63% (-0.4%) | quotes 1235 -0.072 t -5.8 win  56% | IS  666 -0.078 t -4.2 win  56% | OOS  569 -0.065 t -4.0 win  57%
+  Mon    mid  316 -0.011 t -0.6 win  61% | hedged  316 -0.012 t -0.6 win  59% (-1.0%) | quotes  316 -0.072 t -3.5 win  51% | IS  175 -0.095 t -2.9 win  49% | OOS  141 -0.044 t -2.2 win  52%
+  Tue    mid  307 +0.002 t +0.1 win  64% | hedged  307 +0.004 t +0.2 win  65% (+0.8%) | quotes  307 -0.060 t -2.5 win  59% | IS  156 -0.060 t -1.8 win  62% | OOS  151 -0.061 t -1.8 win  56%
+  Wed    mid  332 -0.053 t -1.9 win  60% | hedged  332 -0.053 t -1.9 win  61% (-2.8%) | quotes  332 -0.116 t -4.0 win  53% | IS  190 -0.116 t -2.7 win  55% | OOS  142 -0.115 t -3.1 win  50%
+  Thu    mid  280 +0.036 t +1.6 win  69% | hedged  280 +0.036 t +1.6 win  68% (+1.5%) | quotes  280 -0.032 t -1.3 win  63% | IS  145 -0.025 t -0.8 win  59% | OOS  135 -0.041 t -1.1 win  68%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== SPY strangle ~7 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  365 +0.031 t +2.1 win  74% | hedged  365 +0.031 t +2.1 win  76% (+7.3%) | quotes  365 +0.016 t +1.1 win  74% | IS  201 +0.018 t +0.7 win  75% | OOS  164 +0.014 t +0.9 win  73%
+  gap=1d mid 1235 -0.010 t -1.2 win  65% | hedged 1235 -0.010 t -1.2 win  65% (-1.6%) | quotes 1235 -0.028 t -3.2 win  62% | IS  668 -0.030 t -2.4 win  60% | OOS  567 -0.025 t -2.1 win  63%
+  Mon    mid  314 -0.011 t -0.8 win  63% | hedged  314 -0.011 t -0.8 win  62% (-2.2%) | quotes  314 -0.029 t -2.1 win  58% | IS  175 -0.048 t -2.2 win  57% | OOS  139 -0.004 t -0.3 win  59%
+  Tue    mid  306 -0.002 t -0.1 win  67% | hedged  306 -0.002 t -0.1 win  68% (+0.9%) | quotes  306 -0.020 t -1.3 win  64% | IS  156 -0.014 t -0.6 win  65% | OOS  150 -0.027 t -1.1 win  63%
+  Wed    mid  333 -0.049 t -2.4 win  61% | hedged  333 -0.048 t -2.3 win  61% (-8.1%) | quotes  333 -0.068 t -3.2 win  57% | IS  191 -0.075 t -2.4 win  56% | OOS  142 -0.059 t -2.2 win  58%
+  Thu    mid  282 +0.028 t +1.7 win  70% | hedged  282 +0.028 t +1.6 win  71% (+4.0%) | quotes  282 +0.011 t +0.6 win  69% | IS  146 +0.032 t +1.7 win  64% | OOS  136 -0.011 t -0.4 win  74%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== SPY straddle ~30 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  357 +0.041 t +2.2 win  71% | hedged  357 +0.042 t +2.3 win  71% (+1.1%) | quotes  357 -0.069 t -3.2 win  54% | IS  194 -0.085 t -2.4 win  55% | OOS  163 -0.050 t -2.1 win  53%
+  gap=1d mid 1288 -0.006 t -0.6 win  60% | hedged 1288 -0.006 t -0.6 win  61% (-0.2%) | quotes 1288 -0.110 t -10.4 win  43% | IS  710 -0.098 t -6.4 win  46% | OOS  578 -0.124 t -8.8 win  39%
+  Mon    mid  312 -0.004 t -0.3 win  57% | hedged  312 -0.002 t -0.2 win  58% (-0.1%) | quotes  312 -0.100 t -5.7 win  38% | IS  170 -0.108 t -4.0 win  40% | OOS  142 -0.090 t -4.2 win  37%
+  Tue    mid  321 -0.005 t -0.4 win  62% | hedged  321 -0.006 t -0.4 win  63% (-0.0%) | quotes  321 -0.118 t -6.6 win  42% | IS  169 -0.129 t -4.8 win  45% | OOS  152 -0.106 t -4.5 win  39%
+  Wed    mid  333 -0.052 t -2.3 win  56% | hedged  333 -0.051 t -2.2 win  56% (-1.3%) | quotes  333 -0.153 t -5.9 win  40% | IS  189 -0.137 t -3.6 win  42% | OOS  144 -0.175 t -5.2 win  36%
+  Thu    mid  322 +0.040 t +2.2 win  66% | hedged  322 +0.039 t +2.1 win  67% (+0.6%) | quotes  322 -0.065 t -3.1 win  52% | IS  182 -0.017 t -0.7 win  55% | OOS  140 -0.126 t -3.9 win  46%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+=== SPY strangle ~30 DTE: short 1 session, % of spot (hedged % of premium in brackets)
+  gap>1d mid  360 +0.027 t +2.0 win  73% | hedged  360 +0.026 t +1.9 win  72% (+2.9%) | quotes  360 -0.010 t -0.7 win  66% | IS  198 -0.022 t -0.9 win  67% | OOS  162 +0.005 t +0.3 win  64%
+  gap=1d mid 1297 -0.005 t -0.8 win  62% | hedged 1297 -0.005 t -0.7 win  62% (-0.4%) | quotes 1297 -0.036 t -5.3 win  53% | IS  721 -0.032 t -3.2 win  56% | OOS  576 -0.042 t -4.7 win  51%
+  Mon    mid  313 -0.001 t -0.1 win  59% | hedged  313 -0.001 t -0.1 win  60% (+0.1%) | quotes  313 -0.029 t -2.5 win  49% | IS  172 -0.040 t -2.1 win  50% | OOS  141 -0.016 t -1.3 win  48%
+  Tue    mid  322 +0.001 t +0.1 win  63% | hedged  322 +0.002 t +0.2 win  63% (+0.6%) | quotes  322 -0.030 t -2.9 win  53% | IS  171 -0.032 t -2.0 win  57% | OOS  151 -0.028 t -2.1 win  48%
+  Wed    mid  338 -0.044 t -2.7 win  57% | hedged  338 -0.044 t -2.7 win  57% (-3.6%) | quotes  338 -0.078 t -4.5 win  49% | IS  194 -0.078 t -3.1 win  49% | OOS  144 -0.076 t -3.4 win  47%
+  Thu    mid  324 +0.026 t +2.1 win  70% | hedged  324 +0.026 t +2.0 win  69% (+1.4%) | quotes  324 -0.005 t -0.4 win  63% | IS  184 +0.026 t +1.6 win  66% | OOS  140 -0.046 t -2.1 win  59%
+  Fri    mid    0 +nan t +0.0 win nan% | hedged    0 +nan t +0.0 win nan% (+nan%) | quotes    0 +nan t +0.0 win nan% | IS    0 +nan t +0.0 win nan% | OOS    0 +nan t +0.0 win nan%
+
+Weekend-only short at quotes (hedged), %/yr of spot at 1x notional (~52 trades/yr):
+tk   dte  kind    
+QQQ  7    straddle   -2.49
+          strangle    0.17
+     30   straddle   -7.67
+          strangle   -1.69
+SPY  7    straddle    0.18
+          strangle    0.84
+     30   straddle   -3.60
+          strangle   -0.52
+T-bill: 2.93%/yr
+ Container deck-rotation-5df245-backend-run-df3cb6832995 Creating 
+ Container deck-rotation-5df245-backend-run-df3cb6832995 Created

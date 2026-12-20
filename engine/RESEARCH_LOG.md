@@ -10875,3 +10875,12 @@ Reports: `reports/strangle_managed_{QQQ,SPY}_{1615,1550}.txt`. CAGR / Sharpe at 
 - SPY all, hold: 2.9 / 0.47 -> 4.0 / 0.65; take 50%: 3.3 / 0.62 -> 3.0 / 0.58; out: 4.8 / 1.02 -> 4.3 / 0.93.
 - **SPY IVR < 30, take 50%: 4.6 / 2.30 / DD -2.4 -> 4.6 / 2.34 / DD -2.4 (2.47 / 2.17)**; hold 4.6 / 1.32 -> 4.8 / 1.40. Rolls / stops / touch stay below take 50% at both times.
 Verdict: quote time doesn't change the conclusions. QQQ strangle stays refuted; the only survivor is still SPY 0.16d strangle at IVR < 30 with a 50% take (Sharpe 2.3, both halves), small (4.6% CAGR at 1x notional, n 59).
+
+## 2026-12-20 weekend theta / panic put-write / event straddles / weakclose options, 16:15 vs 15:50
+
+Reports `engine/reports/{weekend_theta,panic_putwrite,event_straddles,weakclose_explore}_{1615,1550}.txt`.
+
+- weekend_theta: Thu mid edge holds or rises (first block +0.090% t 3.1 -> +0.106% t 3.9), but at bid/ask far worse at 15:50 (gap=1d quotes t -5.7 -> -9.7; Thu quotes +0.014 -> -0.049). Still not tradeable.
+- panic_putwrite (CAGR/Sh/DD all): SPY 0.20d VIX>30 5.0/0.66/-17.1 -> 4.8/0.67/-18.3; QQQ 0.20d always 9.8/1.04 -> 11.0/1.18; QQQ 0.20d VIX>30 6.4/0.96 -> 6.4/1.03. Sub-period Sharpes of gated rows drop (SPY 3.00 -> 2.32, 3.69 -> 2.25; QQQ 2.27 -> 1.95, 3.40 -> 2.28). Verdict unchanged.
+- event_straddles (one-night ATM, % of premium): short side worse at 15:50 everywhere (QQQ CPI all -3.18 -> -8.36 t -2.06; SPY control -2.24 -> -2.94); long side also worse (QQQ control -4.48 -> -6.71). No event edge either way. Refuted at both.
+- weakclose_explore: stock legs barely move (hold 5 30.1/0.95 -> 30.1/0.96; first up close 2020+ Sh 1.19 -> 1.21). Options at signal: sell 0.30d put +0.28% t 2.7 -> +0.26% t 2.3; buy 0.50d call +24.3% t 1.6 -> +23.6% t 1.6. Below bar at both.
