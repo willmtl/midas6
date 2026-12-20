@@ -83,6 +83,10 @@ Per weak-QQQ spell (each spell counted once), beta-adjusted 42d alpha:
 | NVDA | 1.46 | +4.1% | 59% | 1.8 | +0.1 (no weak-market edge) |
 | MSFT | 0.79 | -0.1% | 35% | -0.1 | -0.5 |
 
+Best alpha days 30-45 (hindsight: max over days 30-45 of stock high / entry open minus beta x QQQ close / entry open;
+always > 0, so compare 'extra vs all days', not its t): META +13.9% (extra +6.6), NVDA +13.3 (+0.6), AVGO +11.0 (+2.8),
+LOW +10.6 (+4.5), ORCL +10.0 (+4.4), TGT +9.9 (+4.0), NKE +9.0 (+3.8), MSFT +4.4 (-0.2). Same ranking as fixed 42d.
+
 7 of 68 stocks have t > 2 (about 1.6 by chance), but they share the same market episodes. Raw (not beta-adjusted)
 42d returns are highest for high-beta tech (CRM, META, NVDA, AVGO +14-18% when QQQ is 10%+ off its high): that is
 leverage to the rebound, not stock-specific.
@@ -124,6 +128,31 @@ Inside QQQ weak spells, first day an indicator fires, hold 42d:
   alpha vs buying any weak day; it works on the other 63 too, but less.
 - Breakout-style triggers (reclaiming a moving average) add nothing.
 - The edge is smaller since 2013 in every row.
+
+## 10. Sections 7-9 combined: SPY core + weak-market dip buys (`weak_combo.py`)
+
+QQQ weak spell + first RSI(2) < 5 on a stock, buy the next open, exit at a target or day 42; 5 slots of 20%, idle
+slot in SPY. SPY buy and hold: 8.3% CAGR, DD -55% (1999-2012 2.5%, 2013-2026 14.1%).
+
+| Names | target | trades | mean | win | CAGR / DD | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|---|---|
+| core 7 (ORCL NKE TGT LOW IBM META AVGO, in-sample) | none | 222 | 4.8% | 64% | 13.3 / -45 | 9.6 | 16.8 |
+| core 7 (in-sample) | +15% | 248 | 4.5% | 68% | 15.2 / -45 | 11.8 | 18.5 |
+| walk-forward top 7 (past spells only) | none | 164 | 3.3% | 62% | 10.0 / -53 | 5.0 | 14.9 |
+| walk-forward top 7 | +15% | 178 | 2.9% | 62% | 8.5 / -57 | 4.0 | 13.1 |
+| all 68 | none | 365 | 4.1% | 63% | 14.2 / -48 | 16.8 | 11.4 |
+| all 68 | +10% | 493 | 2.8% | 70% | 15.7 / -49 | 18.2 | 13.1 |
+| all 68 | +15% | 425 | 2.9% | 66% | 19.6 / -44 | 16.8 | 22.4 |
+
+- Picking the alpha names honestly (walk-forward) adds nothing: about SPY. The core 7 edge is in-sample. All 68 is best.
+- Waiting for spell day 20 lowers CAGR in every row.
+- All 68, target 12-25% x 3/5/8 slots: CAGR 9-20%, median about 13%; DD -41 to -62%. The 19.6% row is a lucky
+  setting. Honest read: about 12-15% CAGR vs SPY 8.3%, same drawdown as SPY.
+- Dip trigger swapped (all 68, 5 slots, no target / +12 / +15 / +20%): CAGR RSI(2) < 5 12-20, RSI(14) < 30 10-12
+  (DD to -74), 3 down closes 11-15, 5d return <= -8% 11-14, Bollinger z < -2 10-14. No trigger is clearly better: about
+  12-14% for all. With 80-500 signals a year for 5 slots, which stock gets bought is close to random, so one setting can
+  swing 12% to 20%. The edge is buying a large-cap dip while QQQ is weak, not the exact trigger.
+- Survivors flatter dip buys (dead stocks missing), no costs. Walk-forward top 7 at Dec 2026: AVGO CVX IBM META NKE TGT XOM.
 
 ## Current plan / open items
 
