@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from exits import exits
+from exits import exits, ride
 
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
@@ -34,19 +34,6 @@ REG = {"any market": np.ones(len(cal), bool), "QQQ <= -10%": qdd <= -.1, "QQQ <=
 def rsi14(C):
     dc = C.diff()
     return (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / 14).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / 14).mean())).values
-
-
-def ride(o, h, l, c, rs, i, n=M, tp=None, sl=None, rx=None):
-    """exit price and day: stop, then target (gaps fill at the open; stop first on a day touching both), RSI(14) close, else day n"""
-    e = o[i + 1]
-    for j in range(i + 1, i + n + 1):
-        if sl and l[j] <= e * (1 + sl):
-            return min(e * (1 + sl), o[j]), j
-        if tp and h[j] >= e * (1 + tp):
-            return max(e * (1 + tp), o[j]), j
-        if rx and rs[j] > rx:
-            return c[j], j
-    return c[i + n], i + n
 
 
 D, TRIG, FILT = {}, ("RSI(14) first < 30", "RSI(14) back above 30", "close back above 20d"), ("any", "fast, no earnings gap")
