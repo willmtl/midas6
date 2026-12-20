@@ -24,12 +24,10 @@ class Command(BaseCommand):
         get = api.client()
         done = set(WeekQuery.objects.values_list("week", "category").distinct())
         monday = date.today() - timedelta(days=date.today().weekday() + 7)  # last complete week
-        blocks = []  # 5 consecutive weeks of one category share one explore request (one comparison item each)
-        while monday >= date(2004, 1, 5):
-            block = [monday - timedelta(weeks=i) for i in range(5) if monday - timedelta(weeks=i) >= date(2004, 1, 5)]
-            blocks += [(cat, [w for w in block if (w, cat) not in done]) for cat in CATEGORIES]
-            monday -= timedelta(weeks=5)
-        blocks = [(cat, ws) for cat, ws in blocks if ws]
+        # one week per request: with several comparison items Google returns no RELATED_QUERIES widget
+        blocks = [(cat, [date(2004, 1, 5) + timedelta(weeks=k)]) for k in range((monday - date(2004, 1, 5)).days // 7, -1, -1)
+                  for cat in CATEGORIES if (date(2004, 1, 5) + timedelta(weeks=k), cat) not in done]
+        blocks.sort(key=lambda b: b[0] != 0)  # all searches back to 2004 first, then the categories
         for n, (cat, ws) in enumerate(blocks, 1):
             try:
                 req = {"comparisonItem": [{"keyword": "", "geo": "US", "time": f"{w} {w + timedelta(days=6)}"} for w in ws],

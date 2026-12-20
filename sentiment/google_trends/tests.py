@@ -26,7 +26,7 @@ class QueryBrandsTest(TestCase):
 
 
 class HistoryTest(TestCase):
-    def test_batched_weeks_map_to_their_widget(self):
+    def test_each_week_gets_its_related_queries(self):
         def get(path, req, **_):
             items = json.loads(req)
             if path == "explore":  # one RELATED_QUERIES widget per comparison item, in reverse to check matching
