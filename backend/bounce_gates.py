@@ -132,6 +132,12 @@ for t in ST + ["SPY", "QQQ"]:
         ho[i] = (ho[i - 1] + hc[i - 1]) / 2 if ho[i - 1] == ho[i - 1] else o[i]
     hg = hc > ho
     ret = c / np.r_[np.nan, c[:-1]] - 1                                  # size of the day that crosses back over 30
+    l30, s = rs <= 30, lambda x: pd.Series(np.where(rs <= 30, x, np.nan)).shift(5).rolling(25, min_periods=1)   # earlier dip: 5-30 sessions ago
+    d2 = dn(rs, 30) & (s(c).count().values > 0)                           # 2nd dip below 30
+    dv2 = l30 & (c < s(c).min().values) & (rs >= s(rs).min().values)    # lower price low, RSI not lower (bullish divergence)
+    tr |= {"2nd dip < 30": d2, "2nd dip < 30, divergence": dv2 & ~sh(dv2).astype(bool),
+           "2nd dip divergence, then RSI > 30 in 10d": within(dv2, 10) & up(rs, 30),
+           "2nd dip divergence, then RSI > 30 on a 4%+ day": within(dv2, 10) & up(rs, 30) & (ret >= .04)}
     tr |= {**{f"RSI 30 then 1st green HA in {n}d": within(rs <= 30, n) & hg & ~sh(hg).astype(bool) for n in (5, 10)},
            **{f"RSI > 30 on a {a:.0%}-{b:.0%} day": up(rs, 30) & (ret >= a) & (ret < b) for a, b in ((0, .02), (.02, .04), (.04, .07), (.07, 9))},
            "RSI > 30 on a 4%+ day": up(rs, 30) & (ret >= .04)}
@@ -231,7 +237,7 @@ for idx in (False, True):
         print(f"\n===== {'SPY/QQQ' if idx else 'stocks'} {b:.0%} band, key {k}  (g1-g4 = +{'5/10/15/20' if idx else '10/20/30/40'}% before -20%)")
         print("step 1, triggers alone (any market), ranked by the worse half\n" + HDR)
         T = sorted(((score_both(y, k), tg) for tg, y in z.groupby("trig") if len(y) >= nmin), reverse=True)
-        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("RSI 30 then", "RSI 35 then", "RSI > 30", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
+        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("2nd dip", "RSI 30 then", "RSI 35 then", "RSI > 30", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
             print(f"{tg:<44}{stats(z[z.trig == tg], k)}")
         if not T:
             continue
