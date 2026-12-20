@@ -148,6 +148,10 @@ slot in SPY. SPY buy and hold: 8.3% CAGR, DD -55% (1999-2012 2.5%, 2013-2026 14.
 - Waiting for spell day 20 lowers CAGR in every row.
 - All 68, target 12-25% x 3/5/8 slots: CAGR 9-20%, median about 13%; DD -41 to -62%. The 19.6% row is a lucky
   setting. Honest read: about 12-15% CAGR vs SPY 8.3%, same drawdown as SPY.
+- Dip trigger swapped (all 68, 5 slots, no target / +12 / +15 / +20%): CAGR RSI(2) < 5 12-20, RSI(14) < 30 10-12
+  (DD to -74), 3 down closes 11-15, 5d return <= -8% 11-14, Bollinger z < -2 10-14. No trigger is clearly better: about
+  12-14% for all. With 80-500 signals a year for 5 slots, which stock gets bought is close to random, so one setting can
+  swing 12% to 20%. The edge is buying a large-cap dip while QQQ is weak, not the exact trigger.
 - Survivors flatter dip buys (dead stocks missing), no costs. Walk-forward top 7 at Dec 2026: AVGO CVX IBM META NKE TGT XOM.
 
 ## Current plan / open items

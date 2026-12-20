@@ -42,15 +42,25 @@ def top7(d):
     return set((a.mean() / a.std() * a.count() ** .5).nlargest(7).index) if len(a) >= 3 else set()
 
 
-cand = []  # (signal day, rsi2, ticker)
-for t in ST:
+def dip(t):  # dip triggers, each on the first day it holds
     C = D[t].Close
     dc = C.diff()
-    rsi2 = (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=.5).mean() / (-dc.clip(upper=0)).ewm(alpha=.5).mean())).values
-    s = rsi2 < 5
-    s = s & ~np.r_[False, s[:-1]] & weak
-    cand += [(i, rsi2[i], t) for i in np.flatnonzero(s) if 252 <= i < N - 1 and ix[i].year >= 1999 and not np.isnan(D[t].Open.values[i + 1])]
-cand.sort()
+    rsi = lambda n: 100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / n).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / n).mean())
+    return {"RSI(2) < 5": rsi(2), "RSI(14) < 30": rsi(14) - 25, "3 down closes": (dc < 0).rolling(3).sum().rsub(3) * 100,
+            "5d return <= -8%": (C.pct_change(5) * 100 + 8) * 5 / 8, "Bollinger z < -2": ((C - C.rolling(20).mean()) / C.rolling(20).std() + 2) * 5 / 2}
+
+
+def build(trig):
+    cand = []  # (signal day, score, ticker); score < 5 fires, lowest first
+    for t in ST:
+        x = dip(t)[trig].values
+        s = x < 5
+        s = s & ~np.r_[False, s[:-1]] & weak
+        cand += [(i, x[i], t) for i in np.flatnonzero(s) if 252 <= i < N - 1 and ix[i].year >= 1999 and not np.isnan(D[t].Open.values[i + 1])]
+    return sorted(cand)
+
+
+cand = build("RSI(2) < 5")
 
 
 def sim(names, tp=None, H=42, minage=1, slots=5):
@@ -122,4 +132,12 @@ for tp in (.12, .15, .2, .25):
     for n in (3, 5, 8):
         E, T = sim(lambda d: set(ST), tp, slots=n)
         print(f"  +{tp:.0%} {n} slots: {len(T)} trades, mean {T.r.mean() * 100:.1f}%, " + " | ".join(
+            "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+
+print("\nall 68, 5 slots: dip trigger x target (signals/yr in weak spells, trades, mean, win, CAGR / DD 99-26 | 99-12 | 13-26)")
+for trig in dip(ST[0]):
+    cand = build(trig)
+    for tp in (None, .12, .15, .2):
+        E, T = sim(lambda d: set(ST), tp)
+        print(f"  {trig:17} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(cand) / 28:5.0f}/yr {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
             "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
