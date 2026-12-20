@@ -11101,3 +11101,8 @@ By year, wheel beats QQQ in 2020/2022/2025/2026, trails in 2021/2023/2024 (stron
 Whole period: wheel 31.87/1.81/-9.97 (15:50 27.11/1.63/-11.12) vs QQQ 18.32/0.79/-35.62.
 Hold QQQ instead when: trend (QQQ > SMA50 > SMA200) 1.52 / 1.48; QQQ < SMA200 1.06 / 0.92; >10% under 52w high 1.11 / 0.95; >20% under 1.54 / 1.37; +5% in 20d 1.52 / 1.44; RSI(14) < 40 1.60 / 1.37.
 Only RSI(14) < 30 (1% of days) beats live: 35.02/1.90/-9.52 EOD, 30.46/1.73/-11.14 15:50 (OOS 1.82 / 1.39). Few days, splice ignores switching cost; needs a real backtest before trusting.
+
+## 2026-12-20 — Hold QQQ instead of the wheel when RSI(14) < 30 (`wheel_rsi30_hold.py`, spliced)
+12 episodes, 22 days 2020-26. Sharpe EOD / 15:50: live 1.81 / 1.63; while RSI < 30 1.90 / 1.73; until RSI > 40 1.78 / 1.59; until > 50 1.60 / 1.48; 5 sessions 1.76 / 1.59; RSI < 25 until > 50 1.82 / 1.64; RSI < 35 until > 50 1.28.
+Episode edge (QQQ minus wheel) > 0 in 10/12, sum 16.66 pts EOD / 18.33 15:50, but 2 single days carry ~70%: 2020-03-13 (+5.59 / +7.55) and 2026-11-23 (+5.92 / +5.10). Others ~0-1.9.
+Verdict: fragile (2 days, threshold-sensitive, longer holds lose). Not adopted.
