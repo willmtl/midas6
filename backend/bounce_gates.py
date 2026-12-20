@@ -138,6 +138,11 @@ for t in ST + ["SPY", "QQQ"]:
     tr |= {"2nd dip < 30": d2, "2nd dip < 30, divergence": dv2 & ~sh(dv2).astype(bool),
            "2nd dip divergence, then RSI > 30 in 10d": within(dv2, 10) & up(rs, 30),
            "2nd dip divergence, then RSI > 30 on a 4%+ day": within(dv2, 10) & up(rs, 30) & (ret >= .04)}
+    v2 = l30 & (s(c).count().values > 0) & (vx.values < s(vx.values).max().values)   # 2nd dip with VIX below its peak at the earlier dip
+    tr |= {"2nd dip, VIX lower, then RSI x SMA14 in 10d": within(v2, 10) & x14,
+           "2nd dip, VIX not lower, then RSI x SMA14 in 10d": within(l30 & (s(c).count().values > 0) & ~v2, 10) & x14 & ~within(v2, 10),
+           "2nd dip divergence + VIX lower, then RSI x SMA14 in 10d": within(dv2 & v2, 10) & x14,
+           "2nd dip divergence + VIX lower, then RSI > 30 on a 4%+ day": within(dv2 & v2, 10) & up(rs, 30) & (ret >= .04)}
     R_, Q_ = pd.Series(ret), pd.Series(q.pct_change().values)                # 4% relative: vs own vol (sigma) and vs beta x QQQ
     z = ret / R_.rolling(20).std().shift().values
     rel = ret - (R_.rolling(60).cov(Q_) / Q_.rolling(60).var()).shift().values * Q_.values

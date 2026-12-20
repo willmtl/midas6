@@ -34,7 +34,7 @@ def ivr(tk, f):
     g = [pd.read_parquet(q) for y in (f.year - 1, f.year) for q in sorted(p.glob(f"{y}*.parquet"))[:1]]
     if not g:
         return None
-    g = pd.concat(g).query("right == \"C\" and bid > 0 and date <= @f")
+    g = pd.concat(g).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]"}).query("right == \"C\" and bid > 0 and date <= @f")
     g = g[(g.date > f - pd.Timedelta(days=380)) & ((g.expiration - g.date).dt.days.between(20, 45))]
     g = g.assign(S=g.date.map(setup(tk).close), dte=(g.expiration - g.date).dt.days)
     g = g.loc[(g.dte - 30).abs().add((g.strike / g.S - 1).abs() * 1e3).groupby(g.date).idxmin()]   # nearest 30d, then nearest ATM
