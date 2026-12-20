@@ -467,3 +467,21 @@ CAGR / DD tops out near 0.4-0.5 everywhere; the stop exit (-50/-40, 1.3x) has th
 Candidates: -50/-40 1.3x with the stop, 8% / cap 40% (14.2 / -34.9); all bands 1.3x RSI > 70 by band (21.5 / -40.8).
 The model has no spread, and the real quotes only roughly matched it on RSI > 70 and were worse on the stop, so check
 the real 2020+ rows before trusting these.
+
+Combined exits and a time stop (model, daily-marked DD; CAGR / max DD; "6 months" = sell after 126 sessions at the latest):
+
+| bands | strike / exit | 3% / cap 15% | 5% / cap 25% | 8% / cap 40% |
+|---|---|---|---|---|
+| -50, -40 | 1.3x / RSI > 70 | 7.9 / -21.6 | 12.9 / -32.7 | 19.7 / -46.7 |
+| -50, -40 | 1.3x / RSI > 70 or 6 months | **8.9 / -18.7** | **14.4 / -29.3** | **22.1 / -42.7** |
+| -50, -40 | 1.3x / RSI > 70 or -50% stop | 8.5 / -31.6 | 13.3 / -47.6 | 19.7 / -65.7 |
+| -50, -40 | 1.3x / +100% or 6 months | 6.3 / -17.1 | 10.4 / -27.5 | 16.5 / -41.8 |
+| all bands | 1.3x / RSI > 70 | 12.0 / -39.2 | 20.5 / -56.8 | 33.0 / -75.4 |
+| all bands | 1.3x / RSI > 70 or 6 months | 14.1 / -39.8 | 22.9 / -55.4 | 35.6 / -71.9 |
+| all bands | 1.3x / RSI > 70 or -50% stop | 14.5 / -52.5 | 21.3 / -71.6 | 27.6 / -88.7 |
+| all bands | 1.3x deep, 1.1x shallow / RSI > 70 or 6 months | 9.1 / -37.0 | 15.0 / -52.7 | 23.4 / -69.9 |
+
+The 6-month time stop is the first change that improves both CAGR and drawdown: it sells calls that have not bounced
+while they still hold time value. A -50% stop on top of RSI > 70 deepens drawdowns (it sells at the lows). 1.1x on the
+shallow bands is worse than 1.3x everywhere. By-band sizing again adds nothing. Best: -50/-40, 1.3x calls, sell when the
+stock's RSI(14) > 70 or after 6 months, 5% per signal, cap 25% (14.4 / -29.3, model, no spread).
