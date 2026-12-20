@@ -10673,3 +10673,23 @@ Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with recl
 - Put Christmas tree 1-3-2 (+2% / ATM / -2%; exits at 50% of max profit, spot below the low wing, or 7 DTE): SPY -0.21 (t -2.7), QQQ -0.43 (t -4.5), ba QQQ -0.69 (t -6.5). Worst of the five: 101 / 120 trades, 1 reached the target; half are stopped at the low wing.
 - Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
 Verdict: none adds an edge. Don't paper trade them as a new source of return.
+
+## 2026-12-20 Live QQQ wheel recheck on 15:50 option quotes (`wheel_1550.py`)
+
+The user's rule: option fills no later than 15:50 ET. The 16:15 closing NBBO is wide and comes after the stock close. `QUOTE=15:50` now makes `data.chain_eod` return `data.chain_at`, the bulk 1-minute NBBO at 15:50. Backtest spot is the last 5-minute bar before 15:50. Stock fills and signals are unchanged (16:00 close).
+
+Setup: put 0.20 / call 0.50, 7 days, earnings skip, 2020-03 on, the same code for both quote times.
+
+| variant | 16:15 cagr / sh / dd | 15:50 cagr / sh / dd | 15:50 2020-22 / 2023+ |
+|---|---|---|---|
+| live (+roll) | 31.31 / 1.83 / -9.56 | **25.71 / 1.55 / -11.11** | 33.08 / 20.83 |
+| hold to expiry (no roll) | 26.16 / 1.41 / -17.10 | 23.42 / 1.29 / -16.15 | 21.29 / 24.95 |
+| +roll, take 50% puts+calls | 19.76 / 1.12 / -18.91 | 23.23 / 1.22 / -15.62 | 19.95 / 25.62 |
+| +roll, take 50% calls | 29.60 / 1.64 / -12.53 | 23.02 / 1.34 / -11.19 | 31.30 / 17.25 |
+
+Verdict:
+- The 16:15 quotes flattered the live wheel by about 5.6 pt of CAGR and 0.28 Sharpe. It is still the best variant at 15:50.
+- The 2023+ half drops to 20.8% CAGR, below hold-to-expiry's 25.0%, so the roll's edge is concentrated in 2020-22.
+- Take-profit stays worse on Sharpe.
+- Every other EOD-chain result (wheel + A + D 36.48 / 1.98, strangles, GEX, CPI) still needs this recheck.
+- Watch out: one process per ThetaData key. A second login cancels the first session ("UNAUTHENTICATED: Invalid session ID"), so run the fetches one at a time.
