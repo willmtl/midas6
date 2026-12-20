@@ -10867,3 +10867,11 @@ Fixed a crash in section (b): with AT off the empty quote frame had a RangeIndex
 - QQQ straddle sell GEX > 0: +0.071 t 2.2 (2.3 / 0.8) -> +0.089 t 2.7 (2.7 / 1.1).
 - Every-day sells: SPY straddle +0.021 t 0.9 -> +0.034 t 1.5; QQQ straddle -0.013 -> +0.002.
 Verdict: 15:50 is slightly better for short premium here (t up ~0.5), but nothing reaches the |t| >= 3.4 bar and QQQ OOS stays t ~1. GEX sets range size, not a tradeable premium edge. Still refuted.
+
+## 2026-12-20 Managed 0.16d / 45 DTE strangle, 16:15 vs 15:50 (`qqq_strangle_managed.py`, TK=QQQ / SPY)
+
+Reports: `reports/strangle_managed_{QQQ,SPY}_{1615,1550}.txt`. CAGR / Sharpe at 1x notional (IS / OOS Sharpe):
+- QQQ all, hold: -0.3 / 0.01 -> -2.4 / -0.18; take 50%: 0.4 / 0.09 -> -3.3 / -0.33; every managed variant negative at 15:50. QQQ IVR < 30 hold: 3.6 / 0.87 -> 3.1 / 0.65 (0.17 / 1.65).
+- SPY all, hold: 2.9 / 0.47 -> 4.0 / 0.65; take 50%: 3.3 / 0.62 -> 3.0 / 0.58; out: 4.8 / 1.02 -> 4.3 / 0.93.
+- **SPY IVR < 30, take 50%: 4.6 / 2.30 / DD -2.4 -> 4.6 / 2.34 / DD -2.4 (2.47 / 2.17)**; hold 4.6 / 1.32 -> 4.8 / 1.40. Rolls / stops / touch stay below take 50% at both times.
+Verdict: quote time doesn't change the conclusions. QQQ strangle stays refuted; the only survivor is still SPY 0.16d strangle at IVR < 30 with a 50% take (Sharpe 2.3, both halves), small (4.6% CAGR at 1x notional, n 59).
