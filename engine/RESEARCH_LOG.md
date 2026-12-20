@@ -11179,3 +11179,10 @@ Reports `engine/reports/{weekend_theta,panic_putwrite,event_straddles,weakclose_
 - panic_putwrite (CAGR/Sh/DD all): SPY 0.20d VIX>30 5.0/0.66/-17.1 -> 4.8/0.67/-18.3; QQQ 0.20d always 9.8/1.04 -> 11.0/1.18; QQQ 0.20d VIX>30 6.4/0.96 -> 6.4/1.03. Sub-period Sharpes of gated rows drop (SPY 3.00 -> 2.32, 3.69 -> 2.25; QQQ 2.27 -> 1.95, 3.40 -> 2.28). Verdict unchanged.
 - event_straddles (one-night ATM, % of premium): short side worse at 15:50 everywhere (QQQ CPI all -3.18 -> -8.36 t -2.06; SPY control -2.24 -> -2.94); long side also worse (QQQ control -4.48 -> -6.71). No event edge either way. Refuted at both.
 - weakclose_explore: stock legs barely move (hold 5 30.1/0.95 -> 30.1/0.96; first up close 2020+ Sh 1.19 -> 1.21). Options at signal: sell 0.30d put +0.28% t 2.7 -> +0.26% t 2.3; buy 0.50d call +24.3% t 1.6 -> +23.6% t 1.6. Below bar at both.
+
+## 2026-12-20 — RSI(14) < 30 hold-QQQ, explored further (`wheel_rsi30_explore.py`; revises the "fragile" verdict above)
+A. Next-session return after RSI(14) < 30 (vs all days ~0.03-0.08%): QQQ 2014-19 +1.70% (8 days, 75% up; data never used before), 2020-26 +1.87% (24, 71%); SPY +0.64 / +1.77; DIA +0.67 / +1.41; IWM -0.27 / -0.26 (no bounce).
+B. Entry threshold, Sharpe all / OOS, EOD: live 1.81/1.71; <28 1.84/1.78; <30 1.90/1.82; <32 1.93/1.90; <34 1.98/1.79; <36 1.98/1.73. 15:50: live 1.63/1.26; <30 1.73/1.39; <32 1.78/1.47; <34 1.82/1.40. Smooth, not fragile; only the exit must be fast (exit as soon as RSI is back over the threshold; holding to 40/50 loses).
+C. Signal at 15:50 (RSI with the 15:50 price, 1698/1710 sessions): 1.88 vs 1.90 EOD, 1.69 vs 1.73 15:50. Tradeable.
+D. Without 2020-03-13 and 2026-11-23: live 1.78 / 1.60, RSI < 30 1.82 / 1.64, < 32 1.85 / 1.70, < 34 1.90 / 1.74. Edge survives, smaller.
+Still a splice (put buy-back and switch ignored). Next: real backtest before any live change.
