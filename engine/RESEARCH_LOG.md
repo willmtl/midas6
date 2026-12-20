@@ -11095,3 +11095,9 @@ max dd dot-com, GFC, 2020-03+ | edge vs the wheel levered to the same DD.
   only at expiry, so its same-DD edges (+12-16 pts) were wrong.
 Verdict: refuted. The extra short-put structures are leverage on the wheel's own crash risk; in dot-com/2008/Mar 2020
 they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices OTM puts; real skew makes it worse.)
+
+## 2026-12-20 — Wheel vs buy-and-hold QQQ (`wheel_vs_hold.py`, spliced daily returns screen)
+By year, wheel beats QQQ in 2020/2022/2025/2026, trails in 2021/2023/2024 (strong steady rallies: 2023 -26 to -31 pts, 2024 -13 to -18).
+Whole period: wheel 31.87/1.81/-9.97 (15:50 27.11/1.63/-11.12) vs QQQ 18.32/0.79/-35.62.
+Hold QQQ instead when: trend (QQQ > SMA50 > SMA200) 1.52 / 1.48; QQQ < SMA200 1.06 / 0.92; >10% under 52w high 1.11 / 0.95; >20% under 1.54 / 1.37; +5% in 20d 1.52 / 1.44; RSI(14) < 40 1.60 / 1.37.
+Only RSI(14) < 30 (1% of days) beats live: 35.02/1.90/-9.52 EOD, 30.46/1.73/-11.14 15:50 (OOS 1.82 / 1.39). Few days, splice ignores switching cost; needs a real backtest before trusting.
