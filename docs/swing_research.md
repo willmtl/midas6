@@ -154,6 +154,28 @@ slot in SPY. SPY buy and hold: 8.3% CAGR, DD -55% (1999-2012 2.5%, 2013-2026 14.
   swing 12% to 20%. The edge is buying a large-cap dip while QQQ is weak, not the exact trigger.
 - Survivors flatter dip buys (dead stocks missing), no costs. Walk-forward top 7 at Dec 2026: AVGO CVX IBM META NKE TGT XOM.
 
+- Past alpha as the pick order among same-day signals (all 68, RSI(2) / Bollinger x 4 targets, mean CAGR): lowest
+  score 13.3, trailing 3y alpha 13.4, past weak-spell alpha t 12.9, trailing 1y alpha 12.3, LOWEST trailing 1y alpha
+  13.1. Past alpha does not pick better dips.
+
+## 11. Alpha as an event (`alpha_events.py`)
+
+First day a stock's trailing 21d (or 10d) beta-adjusted alpha vs QQQ is extreme for that stock (z vs its own prior
+252d alpha volatility), buy the next open. Earnings gaps not removed.
+
+| Event | where | n | 42d return | win | 42d alpha | 1999-2012 / 2013-26 alpha |
+|---|---|---|---|---|---|---|
+| 21d alpha z <= -2.5 (stock-specific drop) | all days | 1000 | 4.5% | 64% | +1.4 | 2.6 / 0.6 |
+| 21d alpha z <= -2.5 | QQQ weak | 422 | 8.6% | 71% | +2.8 | 4.6 / 0.9 |
+| 10d alpha z <= -2.5 | QQQ weak | 644 | 6.0% | 64% | +2.1 | 3.4 / 0.4 |
+| 21d alpha z >= +2.5 (stock-specific surge) | QQQ weak | 345 | -0.7% | 51% | -2.5 | -3.1 / -1.8 |
+
+- Stock-specific moves revert: a big drop beyond what beta explains is a buy, a big surge a sell/avoid, strongest in weak
+  spells. The buy side has faded since 2013 (alpha +0.9).
+- Banks in 2008 are the losers (GM -16, WFC -11, C -9, JPM -8 alpha): a drop that is real news keeps going.
+- As the weak_combo trigger (all 68, 5 slots, idle SPY): about 15 signals/yr, mean trade 4.5-5.6%, win 64-70%, but
+  CAGR only 11.2-11.5% (DD -44 to -57) vs about 13% for RSI(2): fewer trades leave more time in SPY.
+
 ## Current plan / open items
 
 - MSFT: pre-earnings run-up from about Jan 8-12 to the last close before the late-January report; then hold 2
