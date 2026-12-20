@@ -23,6 +23,13 @@ for m, v in R.items():
     r = v[3].pct_change().dropna(); k = ~r.index.strftime('%Y-%m').isin(X)
     for nm, a, b in (('all', None, None), ('IS', None, '2023-12-31'), ('OOS', '2024-01-01', None)):
         print(m, nm, st(r[a:b]).round(2).tolist(), 'ex-path', st(r[k][a:b]).round(2).tolist())
+P = {'2023-01': 'eod', '2024-06': '1550', '2026-03': '1550', '2026-04': '1550', '2026-05': '1550'}   # path month -> the version that kept selling puts
+rr = {m: v[3].pct_change().dropna() for m, v in R.items()}
+for m, r in rr.items():
+    r = r.copy(); ym = r.index.strftime('%Y-%m')
+    for mo, src in P.items(): r[ym == mo] = rr[src][ym == mo]
+    for nm, a, b in (('all', None, None), ('IS', None, '2023-12-31'), ('OOS', '2024-01-01', None)):
+        print(m, nm, 'puts-path', st(r[a:b]).round(2).tolist())
 print(pd.concat({m: v[0] for m, v in R.items()}, axis=1).assign(gap=lambda t: t["1550"] - t.eod).round(2).to_string())
 print(pd.concat({m: v[1] for m, v in R.items()}, axis=1).to_string())
 for lo, hi in (("2022-12-28", "2023-01-31"), ("2023-08-20", "2023-10-05"), ("2024-05-25", "2024-07-03")):
