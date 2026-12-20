@@ -10674,6 +10674,26 @@ Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with recl
 - Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
 Verdict: none adds an edge. Don't paper trade them as a new source of return.
 
+## 2026-12-20 Live QQQ wheel recheck on 15:50 option quotes (`wheel_1550.py`)
+
+The user's rule: option fills no later than 15:50 ET. The 16:15 closing NBBO is wide and comes after the stock close. `QUOTE=15:50` now makes `data.chain_eod` return `data.chain_at`, the bulk 1-minute NBBO at 15:50. Backtest spot is the last 5-minute bar before 15:50. Stock fills and signals are unchanged (16:00 close).
+
+Setup: put 0.20 / call 0.50, 7 days, earnings skip, 2020-03 on, the same code for both quote times.
+
+| variant | 16:15 cagr / sh / dd | 15:50 cagr / sh / dd | 15:50 2020-22 / 2023+ |
+|---|---|---|---|
+| live (+roll) | 31.31 / 1.83 / -9.56 | **25.71 / 1.55 / -11.11** | 33.08 / 20.83 |
+| hold to expiry (no roll) | 26.16 / 1.41 / -17.10 | 23.42 / 1.29 / -16.15 | 21.29 / 24.95 |
+| +roll, take 50% puts+calls | 19.76 / 1.12 / -18.91 | 23.23 / 1.22 / -15.62 | 19.95 / 25.62 |
+| +roll, take 50% calls | 29.60 / 1.64 / -12.53 | 23.02 / 1.34 / -11.19 | 31.30 / 17.25 |
+
+Verdict:
+- The 16:15 quotes flattered the live wheel by about 5.6 pt of CAGR and 0.28 Sharpe. It is still the best variant at 15:50.
+- The 2023+ half drops to 20.8% CAGR, below hold-to-expiry's 25.0%, so the roll's edge is concentrated in 2020-22.
+- Take-profit stays worse on Sharpe.
+- Every other EOD-chain result (wheel + A + D 36.48 / 1.98, strangles, GEX, CPI) still needs this recheck.
+- Watch out: one process per ThetaData key. A second login cancels the first session ("UNAUTHENTICATED: Invalid session ID"), so run the fetches one at a time.
+
 ### Second batch (batman, seagull, double fly, reverse jade lizard, call ladder) + VIX / price / RSI gates: refuted (2026-12-19)
 
 `five_plans.py more` (batch 2 alone) and `five_plans.py gates` (all 10 plans, entries only on gate days: VIX 1y rank >= / < .5, above / below SMA200 and SMA50, RSI14 < 40 / > 60, none; 180 tests per fill). Full table: engine/reports/five_plans_gates.csv. Bar: |t| >= 3.4 on SPY and QQQ, same sign in both halves.
@@ -10728,3 +10748,14 @@ quotes. Sharpe all / 2022+ (annualised by DTE). "tst" = stop at the short strike
 Verdict: nothing beats the plain short put 0.20 held to expiry (30-45 DTE). Best alternative: put BWB 0.40 / ratio 1x0.45
 at 30 DTE with a 50% take profit, only when QQQ > 200d / VIX/VXV < 0.9. Never stop-and-roll. User's BWB deltas and call
 BWB fail. Todo: 15:50 ET quotes, overlay the gated BWB/ratio on the wheel (wheel_ratio_overlay.py).
+
+### Intraday gamma flip + walls playbook on SPY / QQQ 5-minute bars (gex_flip.py): refuted (2026-12-20)
+Levels for each session from the prior close's IVs and that session's OCC open interest (flip = GEX profile zero crossing
+nearest spot, walls = max-OI strikes <= 7 DTE); 2020-03 to 2026, ~1600 sessions per ticker, 1 bp a side, % of spot.
+Claim "fade above the flip, follow below": no. SPY move fade above -0.025% (t -1.0), follow below -0.013% (t -0.4);
+QQQ fade above -0.038% (t -1.3), follow below +0.031% (t +0.7, IS +0.012 / OOS +0.061, never t > 1).
+Fade with a flip stop is worse (SPY above -0.026%, t -2.1). TP variants (fade to the open, follow to 2x the move) hit
+40-84% of the time but average <= +0.001%. Flip breaks: SPY short -0.037% (t -1.6) / long -0.023%, QQQ +0.02% (t < 1),
+put-wall target hit 0-3%. Walls do not hold: call wall short SPY -0.079% (t -3.1), QQQ -0.05 to -0.15%; put wall long
+SPY -0.157% (t -2.9), QQQ +0.070% (t 0.8, OOS -0.024%). Dealer gamma sets the day's range size (gex_regime (a)),
+not its direction or the levels price respects.

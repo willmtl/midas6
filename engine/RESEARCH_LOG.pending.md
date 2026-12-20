@@ -493,4 +493,4 @@ Exits hold / tp25 / tp50 / stop / tp50_stop / best, plus roll scenarios.
 - Zebra vs shares (55d, 20-session hold): nat -0.88 (t -7.5), mid -0.58; tp50_stop -0.49..-0.83; roll-up +2% mid +0.789 vs hold +0.738. Refuted.
 - Skew risk reversal 0.20d 30d: unhedged nat +0.455 (t 2.3) = beta; hedged -0.063; top-skew tercile no edge. Roll put at K: +0.409, worst -7.0 vs -10.2.
 - Double calendar 7d/30d: nat -0.077 (t -1.7), mid +0.019; inverted term no help; weekly front roll mid -0.024. TP/stop rerun pending.
-- 0DTE gamma scalp: all hedge bands / exits negative (t -2..-20). TP/stop rerun pending.
+- 0DTE gamma scalp (10:00 ATM straddle, 1301 days): all hedge bands / exits negative. 12:00 unhedged mid hold -0.011 (t -2.0), tp25 -0.014; 15:50 mid hold -0.132 (t -12.8), tp25 -0.052 (t -6.9). TP cuts the bleed, never positive. Dead.
