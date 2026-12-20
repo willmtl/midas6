@@ -67,6 +67,18 @@ new leg ~40 DTE at the same strike or ~0.25 delta; once per leg; with and withou
 7. **What can hurt it:** a slide that continues through the roll (rolled put settles deep ITM: worst -23% / -37% of capital); in a cash-secured account the return on full notional is ~7% / ~10% a year, below SPY's ~13%.
 
 ## Open questions / caveats
-- Not yet compared with the wheel (taking assignment instead of rolling) — the real decision.
+- Compared with the wheel below: on the wheel, assignment beats rolling.
 - One position at a time; EOD quotes, not 15:50 ET; no early assignment or margin modelled.
 - Many variants tried: expect some selection bias even with the 3.4 bar.
+
+## When are puts overpriced? (2026-12-20)
+- 2017-2026: 30-day implied vol beat the vol that followed on 83% of SPY days and 77% of QQQ days.
+- Puts were underpriced when VIX > VIX3M (backwardation), RSI14 < 30, after a 20% IV jump in 5 days, or 7-15% into a drawdown. They were richest when VIX/VIX3M < .85. Nothing reached |t| >= 3.4.
+- Entering the short put only on "rich" days never beat selling every cycle (roll@exp t 4.3 ungated vs 1.7-3.8 gated). The big losers were entered in calm markets, so no entry filter catches them.
+
+## Wheel: roll at expiry vs assignment (2026-12-20)
+Tested on the 49-name book (`engine/experiments/book_roll.py`). Rolling the ITM put instead of taking assignment
+loses or ties: book_new 22.4% CAGR / Sharpe 1.47 with assignment vs 16.2 / 1.30 rolled once and 15.3 / 1.22 rolled up to 3 times;
+book_current 17.4 / 1.41 vs 17.4 / 1.48 (once) and 13.4 / 1.11 (3x). Max DD worse in every roll variant. The wheel's
+return comes from owning the assigned shares through the recovery; rolling gives that up for no extra premium.
+**Rule: in the wheel, take assignment. Roll at expiry only for a standalone short put with no plan to own the shares.**

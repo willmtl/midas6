@@ -724,3 +724,142 @@ CAGR / max DD %, flat sizing, -50/-40 unless noted:
 - Real roll-up: 30.6 but DD -29.5, and only 13.9 without its best 3 trades (a few huge second calls). Not robust.
 - +300% is the sweet spot; +250% and +350% are both worse. -30 and -25 lose with this exit too: stay on -50/-40.
 - 6% / 30% sizing: 33.0 / -22.5. DD rises about in step with CAGR.
+
+#### LEAPS bounce: -20 and index bands, real vs model; stress gate on the TP +300% book (2020+, 1.1x)
+Mean return per trade % (median) win %, real ThetaData quotes vs the BS model (m63) on the 2020+ trades:
+
+| band | n real / model | TP +100% real / model | TP +300% real / model | RSI > 70 real / model | hold to expiry real / model |
+|---|---|---|---|---|---|
+| stocks -25 | 100 / 103 | 31 / 40 | 77 / 82 | 50 / 58 | 86 / 110 |
+| stocks -20 | 221 / 226 | 28 (100) 63% / 35 (100) 67% | 60 (4) 51% / 74 (11) 53% | 32 / 49 | 91 / 97 |
+| QQQ-type index -20 | 5 / 5 | 85 / 67 | 170 / 89 | 43 / – | 188 / 89 |
+| index -15 | 5 / 5 | 3 / 6 | 83 / 75 | 35 / 70 | 97 / 61 |
+| index -10 | 6 / 6 | -18 / -9 | 49 / 26 | 15 / 32 | -6 / 3 |
+| index -30 | 1 / 1 | 100 / 100 | 114 / 109 | 17 / 47 | 114 / 109 |
+
+The model again overstates stock bands by ~5-15 points per trade; index bands are too few trades (1-6) to judge.
+
+Stress gate (VIX > 30 or breadth <= 25% at the signal), real portfolio, 5% / 25%, CAGR / max DD %:
+
+| book | all signals | stress only | no stress |
+|---|---|---|---|
+| -50/-40, TP +300% or 210 sessions | **27.8 / -18.9** | 12.5 / -24.9 | 16.7 / -20.1 |
+| -30/-25/-20, TP +300% or 210 sessions | 0.0 / -46.2 | 6.7 / -33.2 | 0.0 / -51.4 |
+| -30/-25/-20, RSI > 70 or 42d | 13.2 / -19.3 | 9.6 / -25.7 | 8.3 / -22.6 |
+| all stock bands, TP +300% or 210 sessions | 4.5 / -41.7 | 6.5 / -34.2 | 0.6 / -43.6 |
+
+Splitting by stress cuts the deep book in half (the two halves overlap less in time, so neither fills the 25% cap). The
+shallow bands keep RSI > 70 or 42d as their exit; TP +300% does not work there.
+
+#### LEAPS bounce, real quotes: 1.3x vs 1.1x calls (2020+, -50/-40, same 73 signals)
+Per trade, 1.3x (mean (median) win %): -50: TP +100% 76 (100) 88%, TP +300% 213 (300) 88%, RSI > 70 106 (89) 82%;
+-40: TP +100% 35 (100) 71%, TP +300% 75 (14) 54%, RSI > 70 34 (20) 61%.
+
+Portfolio CAGR / max DD %, flat sizing:
+
+| Exit | 1.1x 5% / 25% | 1.3x 5% / 25% | 1.1x 8% / 40% | 1.3x 8% / 40% |
+|---|---|---|---|---|
+| RSI > 70 or 63d | 14.8 / -15.1 | 16.7 / -17.2 | 23.8 / -23.7 | 26.5 / -26.7 |
+| TP +100% | 17.0 / -14.7 | 17.0 / -16.2 | 27.2 / -23.8 | 27.4 / -25.6 |
+| TP +300% | 24.1 / -19.1 | 19.3 / -31.2 | 39.4 / -29.5 | 28.6 / -45.0 |
+| TP +300% or 210 sessions | **27.8 / -18.9** | 22.4 / -25.6 | 43.1 / -29.5 | 32.8 / -38.5 |
+| roll-up at +100% (real) | 30.6 / -29.5 | 29.7 / -29.5 | 44.3 / -39.1 | 42.9 / -38.1 |
+
+The BS model's "1.3x best" does not hold on real quotes for the TP +300% exit: 1.3x has deeper drawdowns (more calls end
+worthless). 1.3x only helps the short RSI > 70 or 63d exit by ~2 CAGR. Keep 1.1x with TP +300% or 210 sessions.
+
+#### LEAPS bounce, real quotes: walk-forward of the TP level, deep / shallow capital sleeves (2020+, 1.1x)
+Mean return per trade %, -50/-40, entries 2020-2022 (42 trades) vs 2023+ (31 trades, some still open):
+
+| Exit | 2020-22 | 2023+ |
+|---|---|---|
+| TP +100% | 57 | 40 |
+| TP +200% | 108 | 50 |
+| TP +300% | 139 | 54 |
+| TP +300% or 210 sessions | 137 | 60 |
+| TP +350% or 210 sessions | 155 | 56 |
+| TP +400% | 175 | 49 |
+| TP +500% | 186 | 65 |
+
+Picked on 2020-22 per trade, the highest level (+500%) would win; on 2023+ every level from +200% to +500% makes 50-65
+vs 40 for TP +100%. So "TP well above +100%" holds out of sample, but the exact +300% / 210 sessions is not
+separable from its neighbours on 31 trades (the portfolio prefers +300% because +400/500% have deeper drawdowns).
+
+Capital sleeves: half the capital runs -50/-40, half runs -30/-25/-20, each sized w of its own sleeve, no rebalancing.
+CAGR / max DD %:
+
+| Sleeves | w 5% | w 8% |
+|---|---|---|
+| deep TP +300% or 210 sessions + shallow RSI > 70 or 42d | 21.7 / -15.0 | 34.3 / -24.0 |
+| deep TP +300% or 210 sessions + shallow RSI > 70 or 63d | 21.5 / -23.8 | 33.6 / -35.7 |
+| deep TP +100% + shallow RSI > 70 or 42d | 15.1 / -14.5 | 24.0 / -22.8 |
+| (deep alone, TP +300% or 210 sessions: 5% / 25%, 6% / 30%) | 27.8 / -18.9 | 33.0 / -22.5 |
+
+At equal risk (DD ~ -23), sleeves at 8% and the deep book alone at 6% / 30% end up about the same (34.3 vs 33.0
+CAGR); the sleeve version trades ~6x as often, so its result rests on more trades.
+
+#### Bounce triggers: RSI went to 30 then crossed its SMA14 (stock alone, + QQQ and SPY, 3rd cross in 15d), Pine DD
+backend/bounce_gates.py, 68 large caps, 1999-2026, stock prices (no options). New triggers:
+- "RSI 30 then x SMA14": RSI(14) <= 30 within the last 20 sessions, today RSI crosses above its SMA14.
+- "... QQQ+SPY x SMA14 in 5d": also QQQ and SPY RSI(14) crossed above their own SMA14 in the last 5 sessions.
+- "... QQQ+SPY too (30 + x)": also QQQ and SPY RSI(14) were <= 30 in the last 20 sessions (market washout too).
+- "RSI 30 then 3rd x SMA14 in 15d": the cross is the 3rd one in 15 sessions (base building).
+
+n, median best high % in 42 sessions, % hitting +10/20/30/40% before -20%, then the band's key hit % in 1999-2012 / 2013-2026
+(key: -20/-25 = +10%, -30/-40 = +20%, -50 = +30%):
+
+| band | trigger | n | best | +10 | +20 | +30 | +40 | 99-12 | 13-26 |
+|---|---|---|---|---|---|---|---|---|---|
+| -50 | RSI first < 25 (current) | 140 | 32.5 | 78 | 62 | 50 | 31 | 50 | 48 |
+| -50 | RSI 30 then x SMA14 | 385 | 25.7 | 72 | 55 | 35 | 22 | 35 | 36 |
+| -50 | + QQQ+SPY x SMA14 in 5d | 189 | 25.7 | 73 | 58 | 35 | 25 | 36 | 32 |
+| -50 | + QQQ+SPY too (30 + x) | 70 | 20.0 | 69 | 44 | 24 | 14 | 18 | 40 |
+| -50 | 3rd x SMA14 in 15d | 79 | 27.1 | 81 | 57 | 42 | 25 | 38 | 56 |
+| -50 | Pine DD BUY | 386 | 20.4 | 70 | 47 | 33 | 20 | 32 | 37 |
+| -40 | RSI first < 30 (current) | 326 | 18.7 | 72 | 42 | 22 | 10 | 43 | 42 |
+| -40 | RSI 30 then x SMA14 | 404 | 17.0 | 64 | 39 | 18 | 8 | 40 | 38 |
+| -40 | + QQQ+SPY x SMA14 in 5d | 190 | 16.4 | 64 | 37 | 20 | 8 | 36 | 39 |
+| -40 | + QQQ+SPY too (30 + x) | 68 | 14.6 | 60 | 37 | 18 | 7 | 25 | 54 |
+| -40 | 3rd x SMA14 in 15d | 90 | 14.0 | 59 | 34 | 13 | 6 | 35 | 32 |
+| -40 | DD score > 0 | 917 | 15.2 | 64 | 35 | 20 | 10 | 35 | 35 |
+| -30 | RSI first < 30 | 678 | 13.3 | 61 | 27 | 12 | 5 | 27 | 26 |
+| -30 | RSI 30 then x SMA14 | 742 | 12.8 | 58 | 27 | 11 | 4 | 26 | 28 |
+| -30 | + QQQ+SPY too (30 + x) | 143 | **15.3** | 69 | 34 | 15 | 3 | 21 | 45 |
+| -30 | 3rd x SMA14 in 15d | 164 | 14.2 | 63 | 26 | 10 | 4 | 20 | 40 |
+| -30 | DD score > 0 / Pine DD BUY | 1873 / 916 | 13.0 | 60 / 58 | 29 | 11 / 10 | 3 / 4 | 29 | 30 / 29 |
+| -25 | RSI first < 30 | 463 | 12.1 | 57 | 25 | 9 | 2 | 54 | 60 |
+| -25 | + QQQ+SPY too (30 + x) | 130 | **13.9** | 59 | 32 | 8 | 2 | 39 | 74 |
+| -20 | RSI first < 25 | 259 | 10.9 | 53 | 15 | 4 | 2 | 58 | 49 |
+| -20 | + QQQ+SPY too (30 + x) | 132 | **12.5** | 60 | 29 | 10 | 3 | 43 | 69 |
+
+- -50/-40: the current "RSI first < 25/30" stays best. Waiting for the cross back up gives up ~2-7 points of best high.
+  The 3rd cross in 15d on -50 is the only close one (+10% hit 81 vs 78, better in 2013-26: 56 vs 48), on fewer trades.
+- QQQ and SPY confirming (all three went to RSI 30 and crossed back up) lifts the shallow bands -20/-25/-30: +20% hits
+  29-34% vs 15-27%, best high +1.5-2 points. All of it comes from 2013-2026 (69-74 vs 39-43 key hits): it is the
+  2020 and 2022 washouts, few distinct episodes.
+- Pine DD (DD score > 0, Pine DD BUY) never beats the RSI triggers in any band.
+
+#### LEAPS bounce, real quotes: entry on RSI crossing back above 30 vs first below 25/30 (2020+, -50/-40, 1.1x)
+Real ThetaData quotes, same exits and portfolio rules. CAGR / max DD %, flat sizing:
+
+| Exit | first < 25/30 (73 trades) 5% / 25% | RSI > 30 cross (81 trades) 5% / 25% | first < 25/30, 8% / 40% | RSI > 30 cross, 8% / 40% |
+|---|---|---|---|---|
+| TP +100% | 17.0 / -14.7 | 10.2 / -24.7 | 27.2 / -23.8 | 15.7 / -38.7 |
+| TP +300% | 24.1 / -19.1 | 23.8 / -24.7 | 39.4 / -29.5 | 37.6 / -38.7 |
+| TP +300% or 210 sessions | **27.8 / -18.9** | 21.5 / -25.9 | 43.1 / -29.5 | 35.3 / -38.7 |
+| RSI > 70 or 63d | 14.8 / -15.1 | 15.8 / -16.3 | 23.8 / -23.7 | 24.3 / -25.4 |
+
+Waiting for RSI to cross back above 30 does not help: same or lower CAGR with ~6-9 points deeper drawdown. Keep buying on the first close below 25 / 30.
+
+### Stock instead of LEAPS, same -50/-40 signals (`STOCK=1 leaps_bounce_pf_real.py`)
+Buy the stock at the entry close, 73 trades, 33% per trade, no leverage (cap 100%), flat sizing. CAGR / max DD %:
+- TP+30%/126d 22.7 / -24.7; TP+30%/252d 22.3 / -25.7; TP+40%/126d 20.9 / -27.8; TP+20%/126d 19.9 / -20.5.
+- RSI>70/63d 18.4 / -24.8; TP+10% any time stop under 10.
+- A -20% close stop lowers every variant (TP+30%/126d: 15.0).
+- 20% per trade: TP+30%/252d 19.2 / -25.4.
+- Shallow -30/-25/-20 bands: best TP+40%/126d 11.2 / -37.8.
+LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and a smaller drawdown.
+
+### 21-session swing, stock (`H=21 bounce_gates.py`, 1999-2026, target hit on the high before a -20% close)
+- -50 band, RSI first < 25 (140): median best high +24.2%; +10/20/30/40% hit 67/51/38/16%.
+- -40 band, RSI first < 30 (326): median best high +12.3%; +10/20/30/40% hit 59/26/10/4%.

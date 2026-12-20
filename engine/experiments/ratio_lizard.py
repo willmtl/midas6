@@ -9,6 +9,7 @@ vs the plain short put 0.20 (the wheel's put leg) and short strangle 0.20. P&L i
 Sharpe of per-trade P&L (about 52 trades a year), worst trade [all | 2020-03..2021 | 2022+].
   DTE=30 MID=1 for 30-day legs at mid. Management: PT=0.5 (close at 50% of max profit, mid), TS=10 (close at 10 calendar
   days left), STOP=0.015 (close at bid/ask once the close is 1.5% through the short strike); decided at a close, filled at the next.
+  OUT=path.pkl saves the trade list with gate flags (wheel_struct_overlay.py).
   ROLL=tested (with STOP) / ROLL=time (with TS) / ROLL=tested,time: roll the same strikes out for a net credit, max 3 rolls.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/ratio_lizard.py"""
 import dataclasses, os, sys, numpy as np, pandas as pd
@@ -81,9 +82,11 @@ for name, legs in STRUCT.items():
             pnl = val(S[sess[k]]) + prem
         c = sess[i]   # gates: known at the decision close, the session before the fill
         rows.append(dict(kind=name, d=f, c=c, credit=prem / S[f] * 100, pnl=pnl / S[f] * 100,
-                         on_risk=pnl / risk * 100 if risk > 0 else np.nan, win=pnl > 0, rolls=rolls))
+                         on_risk=pnl / risk * 100 if risk > 0 else np.nan, win=pnl > 0, rolls=rolls, xd=sess[k], p=pnl))
         i = max(k, i + 1)
 r = pd.DataFrame(rows).set_index('d')
+if os.environ.get('OUT'):   # trades + gates at the decision close, for wheel_struct_overlay.py
+    r.assign(**{gn: gv.reindex(r.c).fillna(False).values for gn, gv in GATES.items()}).to_pickle(os.environ['OUT'])
 print("pnl % of spot per trade  [all | <=2021 | 2022+]")
 for k, g in r.groupby('kind', sort=False):
     print(f"  {k:30s} n {len(g)} rolls {g.rolls.sum()} credit {g.credit.mean():.2f}% win {g.win.mean():.0%} worst {g.pnl.min():+.1f}% | " + ' | '.join(
