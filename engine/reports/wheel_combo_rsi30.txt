@@ -2,8 +2,24 @@ Best combo CAGR (no liquidation risk) S5+D = live wheel + held-shares 0.20/0.05 
 shortcut: splices daily returns (whole account in QQQ on signal days, overlays paused); ignores the switch and buying back open options; mid fills. 2026-12-20.
 CAGR / Sharpe / max DD (%)  [all | IS 2020-23 | OOS 2024+]
 live wheel                   31.22 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 28.70 / 1.72 / -9.56
-live wheel + hold RSI < 30   34.45 / 1.91 / -9.25 | 35.97 / 1.97 / -9.25 | 32.51 / 1.83 / -8.54
-live wheel + hold RSI < 32   36.01 / 1.94 / -11.09 | 37.15 / 1.97 / -11.09 | 34.55 / 1.90 / -8.88
+live wheel + RSI < 30 hold QQQ                             34.45 / 1.91 / -9.25 | 35.97 / 1.97 / -9.25 | 32.51 / 1.83 / -8.54
+live wheel + RSI < 30 hold top 3 by cap                    35.48 / 1.90 / -9.55 | 38.21 / 2.02 / -8.64 | 32.02 / 1.75 / -9.55
+live wheel + RSI < 30 hold top 5 by cap                    35.56 / 1.91 / -9.14 | 36.43 / 1.96 / -9.14 | 34.44 / 1.84 / -8.72
+live wheel + RSI < 30 hold 3 most oversold (own RSI)       38.70 / 1.97 / -9.14 | 37.68 / 1.98 / -9.14 | 40.03 / 1.95 / -8.27
+live wheel + RSI < 30 hold 3 least oversold                34.91 / 1.80 / -11.45 | 34.78 / 1.87 / -11.45 | 35.08 / 1.72 / -8.53
+live wheel + RSI < 32 hold QQQ                             36.01 / 1.94 / -11.09 | 37.15 / 1.97 / -11.09 | 34.55 / 1.90 / -8.88
+live wheel + RSI < 32 hold top 3 by cap                    36.80 / 1.93 / -9.75 | 39.98 / 2.04 / -8.64 | 32.80 / 1.78 / -9.75
+live wheel + RSI < 32 hold top 5 by cap                    36.33 / 1.92 / -10.87 | 36.93 / 1.94 / -10.87 | 35.57 / 1.90 / -8.27
+live wheel + RSI < 32 hold 3 most oversold (own RSI)       39.26 / 1.98 / -10.78 | 37.77 / 1.95 / -10.78 | 41.21 / 2.01 / -8.27
+live wheel + RSI < 32 hold 3 least oversold                36.08 / 1.81 / -14.25 | 35.73 / 1.86 / -14.25 | 36.54 / 1.76 / -9.73
 S5+D                         36.13 / 1.92 / -12.60 | 39.39 / 2.07 / -9.06 | 32.01 / 1.74 / -12.60
-S5+D + hold RSI < 30         38.62 / 1.98 / -12.32 | 41.75 / 2.11 / -9.54 | 34.67 / 1.81 / -12.32
-S5+D + hold RSI < 32         40.33 / 2.02 / -11.16 | 43.09 / 2.12 / -11.16 | 36.85 / 1.88 / -10.78
+S5+D + RSI < 30 hold QQQ                                   38.62 / 1.98 / -12.32 | 41.75 / 2.11 / -9.54 | 34.67 / 1.81 / -12.32
+S5+D + RSI < 30 hold top 3 by cap                          39.68 / 1.97 / -12.31 | 44.09 / 2.16 / -9.06 | 34.17 / 1.74 / -12.31
+S5+D + RSI < 30 hold top 5 by cap                          39.76 / 1.98 / -12.31 | 42.23 / 2.10 / -9.43 | 36.63 / 1.83 / -12.31
+S5+D + RSI < 30 hold 3 most oversold (own RSI)             43.00 / 2.04 / -12.31 | 43.53 / 2.12 / -9.43 | 42.32 / 1.94 / -12.31
+S5+D + RSI < 30 hold 3 least oversold                      39.10 / 1.88 / -12.31 | 40.51 / 2.02 / -11.74 | 37.28 / 1.72 / -12.31
+S5+D + RSI < 32 hold QQQ                                   40.33 / 2.02 / -11.16 | 43.09 / 2.12 / -11.16 | 36.85 / 1.88 / -10.78
+S5+D + RSI < 32 hold top 3 by cap                          41.15 / 2.01 / -10.78 | 46.04 / 2.19 / -9.06 | 35.07 / 1.77 / -10.78
+S5+D + RSI < 32 hold top 5 by cap                          40.67 / 2.00 / -10.94 | 42.85 / 2.09 / -10.94 | 37.88 / 1.88 / -10.78
+S5+D + RSI < 32 hold 3 most oversold (own RSI)             43.68 / 2.05 / -10.85 | 43.73 / 2.10 / -10.85 | 43.62 / 2.00 / -10.78
+S5+D + RSI < 32 hold 3 least oversold                      40.41 / 1.90 / -14.32 | 41.61 / 2.01 / -14.32 | 38.87 / 1.76 / -10.78

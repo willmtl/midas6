@@ -10,10 +10,27 @@ q = C.pct_change().reindex(e.index).fillna(0)
 def st(x):
     r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
+# QQQ names in the PIT top 10 by market cap (list order = rank); shortcut: hand-kept Nasdaq-100 set, BABA/TSM/BRK-B and the rest are not in QQQ
+import json, engine.data as D
+NDX = {'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'NVDA', 'AVGO', 'TSLA', 'MU'}
+TOP = {pd.Timestamp(k): [x for x in v if x in NDX] for k, v in json.load(open('engine/.cache/top10_pit.json')).items()}
+TOP = pd.Series(TOP).sort_index().reindex(e.index, method='ffill')
+R = pd.DataFrame({t: D.bars(t, '2019-01-01').adj_close for t in NDX}).reindex(e.index)
+RS = R.apply(lambda c: 100 - 100 / (1 + c.diff().clip(lower=0).ewm(alpha=1 / 14).mean() / (-c.diff().clip(upper=0)).ewm(alpha=1 / 14).mean()))
+R = R.pct_change()
+def pick(n, by=None):                                # equal weight, names chosen at the prior close
+    out = pd.Series(0.0, e.index)
+    for i in range(1, len(e)):
+        names = TOP.iloc[i - 1]
+        if by is not None: names = sorted(names, key=lambda t: by.iloc[i - 1][t])
+        out.iloc[i] = R.iloc[i][names[:n]].mean()
+    return out
+ALT = {'QQQ': q, 'top 3 by cap': pick(3), 'top 5 by cap': pick(5), '3 most oversold (own RSI)': pick(3, RS), '3 least oversold': pick(3, -RS)}
 out = [DOC, "CAGR / Sharpe / max DD (%)  [all | IS 2020-23 | OOS 2024+]"]
 for name, x in (('live wheel', e), ('S5+D', e + pS['S5'] + pD)):
     out.append(f"{name:28s} {st(x)}")
     for t in (30, 32):
         on = (RSI < t).shift(1, fill_value=False).reindex(e.index, fill_value=False)
-        out.append(f"{name + f' + hold RSI < {t}':28s} {st(x.iloc[0] * (1 + x.pct_change().fillna(0).where(~on, q)).cumprod())}")
+        for a, r in ALT.items():
+            out.append(f"{name + f' + RSI < {t} hold {a}':58s} {st(x.iloc[0] * (1 + x.pct_change().fillna(0).where(~on, r)).cumprod())}")
 open('engine/reports/wheel_combo_rsi30.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out[1:]))

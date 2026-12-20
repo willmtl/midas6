@@ -11198,3 +11198,11 @@ Still a splice of daily returns (no buy-shares step in wheel.py). Status: candid
 Close (4:15): S5+D 36.13/1.92/-12.60 | 39.39/2.07/-9.06 | 32.01/1.74/-12.60; + RSI<30 38.62/1.98/-12.32 | 41.75/2.11/-9.54 | 34.67/1.81/-12.32; + RSI<32 40.33/2.02/-11.16 | 43.09/2.12/-11.16 | 36.85/1.88/-10.78.
 15:50: S5+D 31.62/1.72/-13.69 | 39.51/2.09/-9.60 | 22.05/1.25/-13.69; + RSI<30 34.43/1.82/-12.79 | 42.44/2.14/-10.35 | 24.71/1.39/-12.79; + RSI<32 36.84/1.90/-11.38 | 44.38/2.17/-11.38 | 27.65/1.53/-11.13.
 RSI hold adds ~+3 CAGR / +0.06-0.10 Sharpe on top of S5+D in both halves and both quote times, DD slightly lower. Candidate, not in live.
+
+## 2026-12-20 RSI(14) < 30 hold: QQQ vs top QQQ names
+`wheel_combo_rsi30.py`: on QQQ RSI(14) < 30 days hold, equal weight, the QQQ names in the PIT top 10 by market cap (engine/.cache/top10_pit.json, hand-kept Nasdaq-100 filter).
+15:50, CAGR / Sharpe / DD all | OOS 2024+ Sharpe. Live wheel + hold: QQQ 30.22/1.74/-11.08 | 1.40; top 3 by cap 31.22/1.74/-12.06 | 1.33; top 5 31.29/1.74/-11.25 | 1.43;
+3 most oversold (own RSI) 34.34/1.81/-10.61 | 1.57; 3 least oversold 30.67/1.64/-11.85 | 1.34.
+S5+D + hold: QQQ 34.43/1.82/-12.79 | 1.39; top 3 35.45/1.81/-13.76 | 1.33; top 5 35.53/1.82/-12.96 | 1.42; 3 most oversold 38.67/1.88/-12.34 | 1.56; least 34.89/1.72/-12.78 | 1.34.
+Close (4:15) same order (S5+D + RSI<30: QQQ 1.98, top 3 1.97, top 5 1.98, most oversold 2.04, least 1.88). Top by cap = QQQ (concentration, no Sharpe);
+most oversold beats least oversold in every cut (mean-reversion consistent with the RSI signal itself). 22 sessions only: not yet checked per episode. Candidate, not in live.
