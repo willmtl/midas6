@@ -11206,3 +11206,12 @@ RSI hold adds ~+3 CAGR / +0.06-0.10 Sharpe on top of S5+D in both halves and bot
 S5+D + hold: QQQ 34.43/1.82/-12.79 | 1.39; top 3 35.45/1.81/-13.76 | 1.33; top 5 35.53/1.82/-12.96 | 1.42; 3 most oversold 38.67/1.88/-12.34 | 1.56; least 34.89/1.72/-12.78 | 1.34.
 Close (4:15) same order (S5+D + RSI<30: QQQ 1.98, top 3 1.97, top 5 1.98, most oversold 2.04, least 1.88). Top by cap = QQQ (concentration, no Sharpe);
 most oversold beats least oversold in every cut (mean-reversion consistent with the RSI signal itself). 22 sessions only: not yet checked per episode. Candidate, not in live.
+
+## 2026-12-20 RSI(14) < 30 hold on every stack (A, S5, S0, D, L, H combos)
+`wheel_combo_rsi30.py` now runs every stack of wheel_combo_full + RSI<30 hold QQQ / 3 most oversold top-cap QQQ names. 15:50, CAGR/Sharpe/DD (Sharpe IS | OOS):
+A+D+L+H 31.19/1.98/-8.33 (2.26|1.59); + QQQ 34.83/2.03/-9.07 (2.28|1.72); + oversold 39.09/2.08/-8.59 (2.27|1.85).
+A+D+H 29.65/1.82/-9.06 (2.09|1.45); + QQQ 32.97/1.88/-9.73; + oversold 37.17/1.94/-9.30 (2.11|1.74).
+S5+D 31.62/1.72/-13.69; + QQQ 34.43/1.82/-12.79; + oversold 38.67/1.88/-12.34 (2.15|1.56).
+Close (4:15): A+D+L+H 35.78/2.17/-7.47 -> QQQ 41.13/2.26 -> oversold 45.59/2.29/-7.47.
+The hold adds on every one of 20 stacks at both quote times (QQQ ~+3-5 CAGR, +0.05-0.10 Sharpe; oversold ~+7-9 CAGR, +0.10-0.16 Sharpe); gain is in OOS, IS ~flat.
+Splice: overlays paused on signal days, switch costs ignored. 22 sessions, per-episode concentration not checked. Candidate, not in live.

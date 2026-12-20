@@ -3,7 +3,7 @@ shortcut: splices daily returns (whole account in QQQ on signal days, overlays p
 import numpy as np, pandas as pd
 DOC = __doc__                                        # exec below overwrites __doc__
 src = open('engine/experiments/wheel_combo_full.py').read()
-exec(src.split('q = bt.t')[0])                       # e (live wheel), pS['S5'], pD
+exec(src.split('print("cagr/sharpe/dd')[0])          # e (live wheel) and rows: every stack's dollar P&L (A, S5, S0, D, L, H)
 C = bt.t['QQQ'].close
 d = C.diff(); RSI = 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())
 q = C.pct_change().reindex(e.index).fillna(0)
@@ -25,11 +25,11 @@ def pick(n, by=None):                                # equal weight, names chose
         if by is not None: names = sorted(names, key=lambda t: by.iloc[i - 1][t])
         out.iloc[i] = R.iloc[i][names[:n]].mean()
     return out
-ALT = {'QQQ': q, 'top 3 by cap': pick(3), 'top 5 by cap': pick(5), '3 most oversold (own RSI)': pick(3, RS), '3 least oversold': pick(3, -RS)}
+ALT = {'QQQ': q, '3 most oversold (own RSI)': pick(3, RS)}   # top 3/5 by cap and least oversold: RESEARCH_LOG 2026-12-20
 out = [DOC, "CAGR / Sharpe / max DD (%)  [all | IS 2020-23 | OOS 2024+]"]
-for name, x in (('live wheel', e), ('S5+D', e + pS['S5'] + pD)):
+for name, x in ((k, e + p) for k, p in rows.items()):
     out.append(f"{name:28s} {st(x)}")
-    for t in (30, 32):
+    for t in (30,):
         on = (RSI < t).shift(1, fill_value=False).reindex(e.index, fill_value=False)
         for a, r in ALT.items():
             out.append(f"{name + f' + RSI < {t} hold {a}':58s} {st(x.iloc[0] * (1 + x.pct_change().fillna(0).where(~on, r)).cumprod())}")
