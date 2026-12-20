@@ -7,6 +7,7 @@ Sources (see README "Data providers"):
 - FRED (no key)    : 3M T-bill (DTB3) for cash interest / BS rate, USD/CAD (DEXCAUS).
 Run inside the backend image:  deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01"""
 import os, io, json, time, argparse, datetime as dt, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pandas as pd
 
@@ -143,16 +144,21 @@ NO_DATA = ("NOT_FOUND", "No data found", "INVALID_ARGUMENT", "PERMISSION_DENIED"
 def _theta_call(fn, label):
     """fn(client) with retries and a fresh login (a second client on the key invalidates the session).
     None on a definitive no-data / entitlement answer; any other error raises so no gap gets cached."""
-    for attempt in range(6):
+    attempt = 0
+    while True:
         try:
             return fn(_theta())
         except Exception as x:
             if any(k in str(x) for k in NO_DATA):
                 print(f"  {label}: {str(x)[:80]}")
                 return None
-            if attempt == 5:
+            if "RESOURCE_EXHAUSTED" in str(x) or "UNAUTHENTICATED" in str(x):   # concurrency cap / session kicked by another client on the key: wait it out
+                time.sleep(30)
+                continue
+            attempt += 1
+            if attempt == 6:
                 raise
-            time.sleep(10 * (attempt + 1))
+            time.sleep(10 * attempt)
 
 
 def _chain_frame(pl_df):
@@ -193,13 +199,36 @@ def _year_key(kind, tk, year):
 
 def chain_eod(tk, year, max_dte=60):
     """Every listed contract with DTE <= max_dte, one row per (session, contract): closing bid/ask,
-    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks)."""
+    volume, OHLC. One parquet per ticker-year (fetched in monthly chunks).
+    QUOTE=15:50 in the env: the chain_at NBBO instead (close = mid, no volume), so every EOD script reruns unchanged."""
+    if os.environ.get("QUOTE"):
+        df = chain_at(tk, year, os.environ["QUOTE"], max(max_dte, 60))
+        return df[(df.expiration - df.date).dt.days <= max_dte].assign(close=lambda x: (x.bid + x.ask) / 2)
     build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_eod(
         symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
         ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
     df = _cached(_year_key("chain_eod", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                       "bid": float, "ask": float})              # empty years are stored with object columns
+
+
+def chain_at(tk, year, hhmm="15:50", max_dte=60):
+    """Like chain_eod but the NBBO at hhmm ET (the closing NBBO runs to 16:15 for ETF options, too wide to trade):
+    one bulk quote per session, every expiration <= max_dte. One parquet per ticker-year."""
+    def build():
+        days = bars(tk, f"{year}-01-01", f"{year}-12-31").index
+        def one(d):
+            for sym, _, _ in _segments(tk, d.date(), d.date()):
+                df = _theta_call(lambda c: _chain_frame(c.option_history_quote(
+                    symbol=sym.replace(".", ""), expiration="*", date=d.date(), interval="1m",
+                    start_time=f"{hhmm}:00", end_time=f"{hhmm}:00")), f"chain_at {sym} {d:%Y-%m-%d}")
+                if df is not None and len(df):
+                    df = df[(df.expiration - d).dt.days <= max_dte]
+                    return df.assign(date=d)[["date", "expiration", "strike", "right", "bid", "ask"]]
+        with ThreadPoolExecutor(int(os.environ.get("THREADS", 2))) as ex:
+            return pd.concat([x for x in ex.map(one, days) if x is not None], ignore_index=True)
+    df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float})
 
 
 def open_interest(tk, year, max_dte=60):
