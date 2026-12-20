@@ -267,10 +267,12 @@ services:
       - NET_ADMIN
     devices:
       - /dev/net/tun
+    env_file:
+      - path: vpn.env  # WIREGUARD_PRIVATE_KEY=... (gitignored)
+        required: false
     environment:
       VPN_SERVICE_PROVIDER: protonvpn
       VPN_TYPE: wireguard
-      WIREGUARD_PRIVATE_KEY: ${PROTON_WIREGUARD_KEY:-}
       SERVER_COUNTRIES: United States
       FREE_ONLY: ${PROTON_FREE_ONLY:-off}  # on for a free Proton plan
       HTTPPROXY: "on"
