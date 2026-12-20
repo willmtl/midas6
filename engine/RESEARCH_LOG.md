@@ -10749,6 +10749,17 @@ Verdict: nothing beats the plain short put 0.20 held to expiry (30-45 DTE). Best
 at 30 DTE with a 50% take profit, only when QQQ > 200d / VIX/VXV < 0.9. Never stop-and-roll. User's BWB deltas and call
 BWB fail. Todo: 15:50 ET quotes, overlay the gated BWB/ratio on the wheel (wheel_ratio_overlay.py).
 
+## 2026-12-20 SPXW 0DTE break-even condor: definitive 1-second stop replay (`beic_1s.py`)
+
+8,423 of 8,458 condors replayed on ThetaData 1-second NBBO, with 1 s latency to the stop fill. Stops per condor rise from 0.57 (1m) to 0.64 (1s).
+
+| book | P&L / CAGR | Sharpe (IS / OOS) | max DD | by year |
+|---|---|---|---|---|
+| 1-minute marks | CAGR +19.8% | 1.09 (1.95 / 0.41) | -23% | 2021 +36, 2022 +34, 2023 +33, 2024 +20, 2025 +21, 2026 -17 |
+| **1-second real fills** | -0.023 pts/condor, CAGR **-0.5%** | **0.05 (1.26 / -1.02)** | **-44.0%** | 2021 +26, 2022 +16, 2023 +13, 2024 -16, 2025 -7, 2026 -26 |
+
+Verdict: refuted. The edge in the 1-minute book was the stop fills. On real 1-second fills the condor loses money from 2024 on and has a 44% drawdown. The X "break-even iron condor" does not survive tick-level stops. (The GEX>0 gate on the 1s book still needs a run, after the SPY 15:50 fetch.)
+
 ### Intraday gamma flip + walls playbook on SPY / QQQ 5-minute bars (gex_flip.py): refuted (2026-12-20)
 Levels for each session from the prior close's IVs and that session's OCC open interest (flip = GEX profile zero crossing
 nearest spot, walls = max-OI strikes <= 7 DTE); 2020-03 to 2026, ~1600 sessions per ticker, 1 bp a side, % of spot.
