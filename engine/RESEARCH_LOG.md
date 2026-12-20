@@ -10787,7 +10787,7 @@ wheel 31.31 / 1.83 / -9.56. k2 rows, all period cagr / Sharpe / DD | OOS 2024+ S
 - 30 DTE PT.5 TS10: worse than hold except with the gate; short put -8.8, jade -14.0 (DD -21 to -25).
 - Gates (VIX/VXV<0.9, SPY/QQQ>200d, QQQ>50d) cut edge vs ungated, except where they rescue a bad config
   (30 PT ratio 1x0.45 -8.8 -> +9.7; 7 DTE ratio 1x0.45 -5.0 -> +8.8). k1 edges about half of k2.
-Verdict: best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to expiry, or the 7-30 DTE ratio
+Verdict (WRONG, overlay marked only at expiry; see the crash test below): best adds to the wheel = 45 DTE short put 0.20 or ratio 1x0.45 held to expiry, or the 7-30 DTE ratio
 1x0.30, k2, ungated: about +12-16 CAGR pts at the wheel's DD. Ratio keeps DD flat with less naked-put margin than
 k2 short puts. Caveats: needs margin for 2 more short puts per 100 shares; no fast crash from calm in 2020-04+ (Apr 2025
 is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
@@ -10797,3 +10797,16 @@ is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
 - Cheap puts (seller loses): VIX > VIX3M (backwardation) -10.4 / -11.8 pts, hit 72 / 58%; RSI14 < 30 -10 / -7.5; IV up > 20% in 5 days -1.2 / -4.0; drawdown 7-15% -2.0 / -3.3. All t < 1 (76-350 days).
 - Rich puts: VIX/VIX3M < .85 +2.4 / +1.9 (t 3.2 / 2.1, both halves); IV - past RV21 > 10 +4.9 / +4.0 (t 1.4 / 1.3).
 `five_plans.py rich`: the -2% short put on real chains (2020-26) entered only on those conditions. No gate beats always-on: roll@exp .25d hold is t 4.3 / 4.3 ungated vs 2.6 / 3.8 (not backwardated), 1.7-2.7 for the others; worst trade gets worse. The large SPY losers (2021-12, 2022-03, 2022-09, 2025-02) were all entered in contango (VIX/VIX3M .79-.93): losses start from calm markets, so entry filters miss them. Keep selling every cycle; rolling at expiry is what helps.
+
+### Crash test of the structure overlay: synthetic BS wheel 1999-2026 (2026-12-20)
+`engine/experiments/wheel_synth_overlay.py`: wheel_struct_overlay's structures on the wheel_synth_crash wheel (calls on
+down days), BS with IV = VXN x m on every strike (no skew), marked to market daily. cagr / sharpe / max dd 1999-2026 |
+max dd dot-com, GFC, 2020-03+ | edge vs the wheel levered to the same DD.
+- m 1.422 (rich premium): wheel 30.67 / 2.21 / -35.6 | -35.6, -18.3, -10.5. Short put 0.20 45d k2 47.93 / 1.30 / -76.5
+  | -76.4, -51.9, -52.7 | -47.4; ratio 1x0.45 45d k2 31.81 / 1.06 / -68.7 | -44.6; ratio 1x0.30 30d k1 29.43 / 1.53 /
+  -37.7 | -3.4 (least bad); ratio 7d k1 -20.8. Every row negative edge.
+- m 1.0 (fair): wheel 9.08 / 0.66 / -60.3; all overlays -2.9 to -13.6 edge, DD -68 to -93.
+- 2020-03+ DD with daily marks -26 to -53 (k1-k2) vs -9 to -11 in wheel_struct_overlay: that test marked the overlay
+  only at expiry, so its same-DD edges (+12-16 pts) were wrong.
+Verdict: refuted. The extra short-put structures are leverage on the wheel's own crash risk; in dot-com/2008/Mar 2020
+they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices OTM puts; real skew makes it worse.)
