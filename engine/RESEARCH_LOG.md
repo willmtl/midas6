@@ -10674,6 +10674,26 @@ Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with recl
 - Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
 Verdict: none adds an edge. Don't paper trade them as a new source of return.
 
+## 2026-12-20 Live QQQ wheel recheck on 15:50 option quotes (`wheel_1550.py`)
+
+The user's rule: option fills no later than 15:50 ET. The 16:15 closing NBBO is wide and comes after the stock close. `QUOTE=15:50` now makes `data.chain_eod` return `data.chain_at`, the bulk 1-minute NBBO at 15:50. Backtest spot is the last 5-minute bar before 15:50. Stock fills and signals are unchanged (16:00 close).
+
+Setup: put 0.20 / call 0.50, 7 days, earnings skip, 2020-03 on, the same code for both quote times.
+
+| variant | 16:15 cagr / sh / dd | 15:50 cagr / sh / dd | 15:50 2020-22 / 2023+ |
+|---|---|---|---|
+| live (+roll) | 31.31 / 1.83 / -9.56 | **25.71 / 1.55 / -11.11** | 33.08 / 20.83 |
+| hold to expiry (no roll) | 26.16 / 1.41 / -17.10 | 23.42 / 1.29 / -16.15 | 21.29 / 24.95 |
+| +roll, take 50% puts+calls | 19.76 / 1.12 / -18.91 | 23.23 / 1.22 / -15.62 | 19.95 / 25.62 |
+| +roll, take 50% calls | 29.60 / 1.64 / -12.53 | 23.02 / 1.34 / -11.19 | 31.30 / 17.25 |
+
+Verdict:
+- The 16:15 quotes flattered the live wheel by about 5.6 pt of CAGR and 0.28 Sharpe. It is still the best variant at 15:50.
+- The 2023+ half drops to 20.8% CAGR, below hold-to-expiry's 25.0%, so the roll's edge is concentrated in 2020-22.
+- Take-profit stays worse on Sharpe.
+- Every other EOD-chain result (wheel + A + D 36.48 / 1.98, strangles, GEX, CPI) still needs this recheck.
+- Watch out: one process per ThetaData key. A second login cancels the first session ("UNAUTHENTICATED: Invalid session ID"), so run the fetches one at a time.
+
 ### Second batch (batman, seagull, double fly, reverse jade lizard, call ladder) + VIX / price / RSI gates: refuted (2026-12-19)
 
 `five_plans.py more` (batch 2 alone) and `five_plans.py gates` (all 10 plans, entries only on gate days: VIX 1y rank >= / < .5, above / below SMA200 and SMA50, RSI14 < 40 / > 60, none; 180 tests per fill). Full table: engine/reports/five_plans_gates.csv. Bar: |t| >= 3.4 on SPY and QQQ, same sign in both halves.
@@ -10694,6 +10714,12 @@ Verdict: none adds an edge. Don't paper trade them as a new source of return.
 - reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
 - call ladder: negative or ~0 in every variant.
 Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
+Roll at expiry (2026-12-20): a short leg still ITM on its last session is rolled ~40 DTE out (same strike or .25 delta), once per leg. Mid, % spot (t, worst % cap), SPY / QQQ:
+- reverse jade roll@exp K + tp: +0.90 (3.4, -44) / +0.90 (2.7, -56); ba 3.1 / 3.1. Roll@exp .25d hold: +0.84 (2.4) / +1.32 (3.7); SPY 2024-26 half +0.7.
+- seagull roll@exp K + tp: +0.81 (3.5, -53) / +0.94 (2.8, -67); ba 3.4 / 2.3.
+- big lizard, call ladder: negative on QQQ in every variant (worst -135%).
+Best yet, but no variant clears |t| >= 3.4 on both tickers and both fills, and the worst trade doubles vs hold. Not compared against a plain short put rolled the same way (earlier: the edge is the short put).
+
 
 ## Wheel + rebound window (experiments/wheel_rebound.py)
 Rebound window = QQQ <= -10/-15% off 252d high and RSI(14) first < 35 or close back above 20d, held 10/21/42 sessions.
@@ -10714,7 +10740,7 @@ quotes. Sharpe all / 2022+ (annualised by DTE). "tst" = stop at the short strike
 | jade P0.20 C0.20/0.10 | 1.12/0.99 | 1.11/1.14 | 0.46/0.35 | 1.17/0.78 | 1.53/1.19 | 1.32/1.10 | 1.84/1.35 | 0.79/0.75 |
 | BWB 0.32/2x0.27/0.12 | 0.36/0.11 | 1.02/0.59 | 1.16/0.86 | 0.35/-0.13 | 0.69/0.22 | 0.67/0.29 | 0.74/0.39 | 0.29/-0.28 |
 | call BWB 0.40/2x0.25/0.05 | <0 everywhere | | | | | | | |
-- Stop-and-roll when tested (tst, tst_pt) is worst in every row (0.0-0.8). Rolling at the time exit helps no structure
+- Stop-and-roll when tested (tst, tst_pt) is worst in every row (0.0-0.8; 30 tst no PT: -0.42..0.76, 2022+ <=0 for 7 of 10). Rolling at the time exit helps no structure
   consistently; the two 30 both+pt highs (ratio 0.30, BWB 0.40) are lone cells among 15 variants: noise until rechecked.
 - 7 DTE held: put ratio 1x0.30 1.63 (2022+ 1.41), short put 1.29 (0.78); VIX/VXV<0.9 lifts ratios/BWBs to ~2.2-2.3.
 - Gates beating base in both halves (n>=20), 30 DTE PT.5 TS10: BWB 0.40 at SPY/QQQ>200d 2.79 (2022+ 2.5); ratio 1x0.45

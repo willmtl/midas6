@@ -1,6 +1,6 @@
 """~1-year calls on the bounce signals of backend/bounce_gates.py (its rows, saved in engine/.cache/bounce_rows.pkl).
 Per drop band the base buy-back trigger it found; variant "+ stress" also needs VIX > 30 or breadth <= 25%. One trade per
-stock per 63 sessions. Buy the call nearest 365 DTE, strike nearest 1.1 / 1.2 / 1.3 x spot, at the next session's mid
+stock per 63 sessions. Buy the call nearest 365 DTE, strike nearest 1.1 x spot, at the next session's mid
 (EOD quotes, ThetaData). Exits, each on the same calls: hold to expiry (intrinsic), take profit +100/200/300% at the mid,
 +100% / -50% stop (stop at the bid), stock RSI(14) > 70 (mid), and roll-up: at +100% sell, put the original cost into a fresh
 1.2 x spot 365d call held to expiry. Calls not expired yet are marked at the last mid (column open %). Per-trade returns.
@@ -86,7 +86,7 @@ for (idx, b), g in r.groupby(["idx", "band"]):
         if not len(nxt) or (e.t in last and (bars.index.get_loc(nxt[0]) - last[e.t]) < 63):
             continue
         last[e.t] = bars.index.get_loc(nxt[0])
-        for x in (.1, .2, .3):
+        for x in (.1,):                                               # shortcut: 1.1x only (best in the BS model; ThetaData ~12 s/contract), add .2/.3 if needed
             try:
                 t = trade(e.t, nxt[0], x)
             except Exception as ex:                                   # missing chain / symbol: skip the trade
@@ -94,8 +94,8 @@ for (idx, b), g in r.groupby(["idx", "band"]):
                 continue
             if t:
                 rows.append(t | dict(idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress))
+    pd.DataFrame(rows).to_pickle(data.ROOT / "leaps_bounce.pkl")       # per band: a dropped run keeps what it did
 z = pd.DataFrame(rows)
-z.to_pickle(data.ROOT / "leaps_bounce.pkl")
 EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
 pd.set_option("display.width", 250)
 for lab, m in (("all", np.ones(len(z), bool)), ("+ stress (VIX > 30 or breadth <= 25%)", z.stress.values)):
