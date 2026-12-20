@@ -4,6 +4,7 @@ forward return over the spell's days, then compare spells. Forward return: next 
 Same 68 large caps (today's survivors). No costs.
 Run: deck-stack exec backend -- python qqq_weak_who.py
 """
+import numpy as np
 import pandas as pd
 import yfinance as yf
 
@@ -34,3 +35,26 @@ for lab, m in weak.items():
     r = r.set_index("t").sort_values("42d%", ascending=False).round(1)
     r["rank"] = range(1, len(r) + 1)
     print(pd.concat([r.head(15), r.loc[["MSFT", "QQQ"]], r.tail(5)]).to_string())
+
+# beta-adjusted: stock 42d return minus beta x QQQ 42d return; beta from the prior 252 days (known at entry).
+# 'extra' = spell alpha minus the stock's alpha on all days (survivors have alpha everywhere; is it bigger in weak spells?)
+r = {t: px[t].Close.reindex(q.index).pct_change() for t in ST}
+rq, qf = q.pct_change(), fwd("QQQ", 42)
+for lab, m in weak.items():
+    sp = (m != m.shift()).cumsum()[m & (q.index >= "1999-01-01")]
+    sp = sp[sp.groupby(sp).transform("size") >= 20]
+    rows = []
+    for t in ST:
+        b = r[t].rolling(252).cov(rq) / rq.rolling(252).var()
+        a = fwd(t, 42) - b * qf
+        e = a[sp.index].groupby(sp).mean().dropna()
+        if len(e) >= 5:
+            h = len(e) // 2
+            rows.append((t, len(e), b[sp.index].mean(), e.mean(), (e > 0).mean() * 100, e.mean() / e.std() * len(e) ** .5,
+                         e.iloc[:h].mean(), e.iloc[h:].mean(), e.mean() - a.loc["1999":].mean()))
+    R = pd.DataFrame(rows, columns=["t", "spells", "beta", "alpha42%", "alpha>0%", "t_stat", "1st half", "2nd half", "extra vs all days"]).set_index("t")
+    R = R.sort_values("t_stat", ascending=False)
+    print(f"\n{lab}: beta-adjusted 42d alpha per spell, top and bottom 12 by t-stat; MSFT")
+    print(pd.concat([R.head(12), R.tail(12), R.loc[["MSFT"]]]).round(2).to_string())
+    print(f"  stocks with t > 2: {(R.t_stat > 2).sum()} of {len(R)} (chance about {len(R) * .023:.1f}); "
+          f"same sign both halves among |t| > 1.5: {(np.sign(R['1st half']) == np.sign(R['2nd half']))[R.t_stat.abs() > 1.5].mean() * 100:.0f}%")

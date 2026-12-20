@@ -7,6 +7,7 @@ T-bill rate; dividends are paid on ex-date to shares held at the prior close; IT
 assigned early the session before an ex-date when their extrinsic value is below the dividend; open
 options are bought back the session before a split (rare: AAPL/NVDA/GOOGL/AMZN 2020-24)."""
 import bisect
+import datetime as dt
 import dataclasses
 import math
 import os
@@ -47,7 +48,7 @@ class Ticker:
             self.events = EventRisk(sessions, report_sessions(zip(e["report_date"], e["when"]),
                                                               [s.date() for s in sessions]), cfg.earnings, a)
         self.sidx = {d: i for i, d in enumerate(sessions)}
-        ch = pd.concat([data.chain_eod(tk, y) for y in years], ignore_index=True)
+        ch = pd.concat([data.chain_eod(tk, y) for y in years], ignore_index=True)  # QUOTE=15:50: chain_at NBBO
         ch = ch[(ch.bid >= 0) & (ch.ask > 0) & (ch.ask >= ch.bid)]
         self.chain = {d: g.reset_index(drop=True) for d, g in ch.groupby("date")}
         self.bt = None
@@ -76,6 +77,11 @@ class Ticker:
     def _surface(self, day, right, rate):
         g = self.chain.get(day)
         S = self.close.get(day)
+        if os.environ.get("QUOTE") and g is not None:
+            b = data.bars_5m(self.tk, f"{day:%Y-%m-%d}")
+            h, m = map(int, os.environ["QUOTE"].split(":"))
+            b = b[b.index.time < dt.time(h, m)]
+            S = float(b.close.iloc[-1]) if len(b) else None  # last 5-min bar closing at QUOTE
         if g is None or S is None:
             return None
         g = g[g.right == right].copy()

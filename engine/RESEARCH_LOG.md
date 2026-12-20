@@ -10467,6 +10467,23 @@ spread, $0.0065/share/leg fees, missing quote = intrinsic. Book: 10% of equity o
   Machine transform 4-13%, stop 74-92%, Sharpe -3.05 / -5.54, IS and OOS negative.
 - Refuted. No double calendar from the videos survives realistic fills.
 
+## Crash-then-calm 2-year calls on top-100 names (2026-12-19)
+`engine/experiments/leaps_crash_calm.py`. Point-in-time top 100 by market cap. Signal: adjusted close at least `dd` below
+its 1-year high on any of the last 60 sessions, and 20-day realized vol at or below its 1-year median ("calm"). Buy the
+call nearest 730 DTE at the ask; sell at the bid with 180 days left. 10 slots; lev1 = share-equivalent exposure, rest in
+T-bills. Control: the same calls bought on the crash itself, without the calm filter.
+User: ATM is too expensive, so OTM strikes at 1.1 / 1.2 / 1.3 x spot. Sharpe / CAGR / max DD (2021+ Sharpe / DD):
+- dd30% crash+calm lev1: k1.1 1.14 / 24.3% / -28% (0.89 / -28%); k1.2 1.16 / 24.2% / -26% (0.91); k1.3 1.19 / 24.3% / -25% (0.94 / -25%).
+  ATM (d0.5): 0.84 / 24.7% / -36% (0.95 / -24%). Crash only, no calm filter: Sharpe 0.40-0.42, 2021+ 0.45-0.47.
+- dd40% crash+calm lev1: k1.1 1.09 / 22.5% / -25% (0.95 / -25%); k1.2 1.08 / 22.1% / -23% (0.96); k1.3 1.11 / 21.8% / -22% (0.98 / -22%).
+  Crash only: 0.76-0.79, 2021+ 0.29-0.31.
+- Benchmarks: shares on the same days, dd30 0.79 (2021+ 0.54, DD -56%) and dd40 0.96 (2021+ 0.80, DD -39%);
+  QQQ buy-hold 0.78 (2021+ 0.69, DD -36%). lev2 and prem5%+QQQ lift CAGR (dd40 k1.3: 33.9% / 42.6%), but DD reaches -36% / -61%.
+- dd40 k1.3 trades (108, avg +136%, median -37%): the call costs a median 15.6% of spot. The top 10 trades make 72% of
+  gross gains (MU 2024 +4,620%, LRCX 2025, AMAT 2025, TSLA 2020, AMD 2024). 2026 entries are still open: avg -47%.
+- The calm filter is the edge (crash alone is weak after 2020). OTM beats ATM on Sharpe and drawdown. Best: dd40 k1.3
+  crash+calm lev1, Sharpe 1.11 / 2021+ 0.98 / DD -22%. It rests on a few semiconductor winners.
+
 ## Battista-style SPXW 0DTE break-even IC, NICKEL=0 (2026-12-19)
 `zerodte_breakeven_ic.py`, 1-min SPXW chains, entries 09:45 and 12:00, short nickels not bought back.
 - Stop filled at next ask: OOS Sharpe -0.90, loses every year from 2022.
@@ -10599,6 +10616,90 @@ Verdict: puts cost more than they save; cut drawdown by entry instead: half at t
 - Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
 Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
 
+## 2026-12-19 SPXW 0DTE with real stop fills (ThetaData tick / 1 s) and the X 0DTE directional styles
+
+Entries at mid (IBKR, liquid SPXW), stops as market orders at the ask/bid. IS <= 2023, OOS 2024+.
+- `tick_stops.py`, break-even condor (`zerodte_breakeven_ic.py` IV=1m MID=entry): the 1-minute test filled stops at the next
+  mark's ask, 0.67 pts over the stop on average; tick NBBO gives 0.10 (median 0.025). Stub quotes (2025-04-09 ask 1997)
+  capped at the 1-min ask. Book with 1-min stops Sharpe 1.09 CAGR +19.8% DD -23%; with tick stops (+1 s) Sharpe 5.15
+  (IS 5.03 / OOS 5.29) CAGR +107% DD -6.3%. Provisional: ignores intra-minute spikes the 1-min marks never saw, so
+  stops missed there. `beic_1s.py` replays every condor on 1 s NBBO (IBKR double bid/ask trigger) to settle it; Dec 2026
+  smoke test: stops per condor 0.71 (1 s) vs 0.61 (1 m), 1 s P&L -0.17 vs -0.34 pts/condor.
+- `dale_iron_fly.py` FILL=trigger, mid entry: .4/1/.75 Sharpe 2.30 (IS 3.00 / OOS 1.82) CAGR +32.7% DD -15.9%, worst
+  day -$4,884/lot, 87% of flies stopped. Trigger fills = stop price, so optimistic unless 1 s data confirms.
+- `levitation.py` IV=1m MID: still refuted (best Sharpe 0.00). `zerodte.py --iv 1m --mid`: refuted (best tradeable
+  ShpY 0.34).
+- `zerodte_long.py`, buying 1-strike-OTM SPXW 0DTE calls/puts, 1347 days: ORB 5/15/30 (first 5-min close beyond the
+  range) held to 15:55 Sharpe 0.11 / 0.19 / 0.28, OOS -0.05 / -0.17 / 0.09, DD -59 to -71%. 10/10 TP/SL is the worst
+  exit everywhere (ORB Sharpe -4 to -6, EMA 9/21 cross -17.5 over 15.6k trades, account to zero): spread ~10% of an OTM
+  premium. EMA 9/21 every exit negative. Refuted.
+- `gex_gate.py`, BEIC (1-min stops) by prior close SPY GEX sign: every day Sharpe 1.09 (OOS 0.41); GEX>0 days (476) 1.52
+  (IS 1.40 / OOS 1.67) DD -7.9%; GEX<0 (879) 0.24 (IS 1.36 / OOS -0.53). IS shows no split (1.40 vs 1.36): the gap is
+  OOS only, so not a proven gate. Recheck on the 1 s book.
+- Not built: debit spreads / 7-14 DTE butterflies at gamma walls (same bet as pinning.py, no edge), unusual flow (no feed).
+
+### 2026-12-19 Both candidates levered with real LETFs (`candidates_lever.py`)
+Actual QLD/TQQQ/SSO/UPRO daily returns (decay included), entry at the signal close, 2 bps a round trip.
+A. Weak gap-up close + VIX up, hold 5 (2010+ | 2020+, idle cash at T-bill):
+- QQQ 11.9% Sh 1.04 DD -12.1 (in 26%); QLD 21.5% / 0.97 / -23.6; TQQQ 30.7% / 0.97 / -33.9 | 2020+ 30.7% / 0.85.
+- SPY 10.1% / 1.09 / -13.3; SSO 18.2% / 1.00 / -25.2; UPRO 26.0% / 0.98 / -35.9 | 2020+ 31.5% / 1.03 / -35.8.
+- Pooled SPY/QQQ/IWM/DIA (capital split over active legs) 12.1% / 1.01 / -13.0, in 45%; QQQ/SPY legs 3x 22.3% / 0.95 / -28.8.
+- vs QQQ B&H 17.9% / 0.90 / -35.1, SPY 13.6% / 0.83 / -33.7.
+  -> signal in TQQQ/UPRO = B&H drawdown with +11-13 pts CAGR, 74% of the time in cash. Sharpe ~1.0, not above 1.1.
+B. 10% QQQ dip, hold to the QQQ high (honest comparison for beta3, 2018+): QQQ+T-bill 17.5% / 0.91 / -29.6;
+  QLD 29.9% / 0.86 / -55.8; TQQQ 38.2% / 0.85 / -74.8. beta3 top 50 38.5% / 1.10 / -50.5 beats both at lower DD:
+  the pick adds Sharpe beyond plain leverage (13 episodes only).
+
+### beta3 dip book: exits, pick variants, vol target (2026-12-19, `beta3_explore.py`)
+beta3 top 50, 13 QQQ 10% dips 2018+, 13 variants vs base (cells: CAGR / Sharpe / DD | Sharpe 2018-21 / 2022+). Base as
+topn_dip_pick exits at the close of the last day under water (known only the next day); "tradable base" sells at the
+new-high close: 40.8 / 1.14 / -50.5 | 1.55 / 0.92 (with idle cash at T-bill 42.7 / 1.18).
+- Exits: fixed 60 32.7 / 1.03 / -37.9, 120 43.9 / 1.14 / -41.9 (2022+ 0.73), 250 0.78; trailing 15% / 25% off the
+  basket high since entry 0.67 / 0.83 (whipsawed out early); QQQ close < 200d SMA -> out, wait for the next dip 17.9 /
+  1.02 / -17.8 (2022+ 0.44); same stop, rebuy the same names when QQQ closes back above the SMA 29.4 / **1.27** / -22.4
+  | 1.87 / 0.85.
+- Picks: k 5 0.97, k 10 1.02; beta 126d 1.13, 504d 0.99; inverse-vol weights 1.13. Base rule is already the best.
+- Vol target 30% (20d RV of the basket, cap 1x, rest T-bill): 32.7 / **1.26** / -35.7 | 1.65 / 1.05; better in both halves.
+- dd10 + dd20 tranches: already in topn_dip_iter (30.2 / 1.06 / -53.6), not rerun.
+Verdict: lead. Two cuts halve the drawdown for ~10 pts CAGR: 200d stop with reclaim (DD -22, Sharpe 1.27, gain mostly
+2018-21) and 30% vol target (DD -36, Sharpe 1.26, both halves up). 13 variants on 13 episodes: pick by DD, not by Sharpe.
+
+### Five trade plans (PMCP, call backspread, big lizard, put Christmas tree, synthetic + short call): refuted (2026-12-19)
+
+`experiments/five_plans.py`, SPY and QQQ 2020-03 to 2026-12, ~40-DTE legs from chain_eod (EOD NBBO, not 15:50), one trade at a time. Entries and profit targets at mid; stops and time exits at bid/ask ("ba" = everything at bid/ask). No LEAPS puts in the cache and no ThetaData access, so the PMCP is a proxy: a ~55-day 0.80 put plus a ~30-day 0.25 put. P&L per trade, mid fills, in % of spot, with t:
+- PMCP proxy (exit: short put at 50% profit, delta >= 0.5, or 7 DTE): SPY -0.26 (t -2.3, 221 trades), QQQ -0.12 (t -0.9). Short delta in a bull sample.
+- Call backspread (-1 ATM / +2 4% OTM; exits at +50% or -50% of max loss, or 15 days): SPY -0.02 (t -0.7), QQQ +0.10 (t +0.6); at bid/ask, -0.08 / +0.01. Noise.
+- Big lizard (-2% call, -2%/-4% put spread, only when credit > width: 10% of SPY days, 52% of QQQ days; exits at 50% of credit, 2% above the call, or 21 DTE): SPY -0.26 (t -1.7), QQQ -0.34 (t -2.4). Worse in high IV (QQQ -0.51). The naked call pays for the "no downside risk".
+- Put Christmas tree 1-3-2 (+2% / ATM / -2%; exits at 50% of max profit, spot below the low wing, or 7 DTE): SPY -0.21 (t -2.7), QQQ -0.43 (t -4.5), ba QQQ -0.69 (t -6.5). Worst of the five: 101 / 120 trades, 1 reached the target; half are stopped at the low wing.
+- Synthetic long ATM + short 4% call (rolled at 21 DTE): SPY +0.45 vs +0.80 for shares on the same days, QQQ +0.52 vs +1.07. A covered call (put-call parity: equal to a short put), so it lags shares; the wheel already holds this edge.
+Verdict: none adds an edge. Don't paper trade them as a new source of return.
+
+### Second batch (batman, seagull, double fly, reverse jade lizard, call ladder) + VIX / price / RSI gates: refuted (2026-12-19)
+
+`five_plans.py more` (batch 2 alone) and `five_plans.py gates` (all 10 plans, entries only on gate days: VIX 1y rank >= / < .5, above / below SMA200 and SMA50, RSI14 < 40 / > 60, none; 180 tests per fill). Full table: engine/reports/five_plans_gates.csv. Bar: |t| >= 3.4 on SPY and QQQ, same sign in both halves.
+- Nothing passes. Batch 2 ungated: call ladder QQQ -0.30% of spot (t -2.7 ba), double fly SPY -0.21 / QQQ -0.46 (t -4.7 / -5.0), batman, seagull about zero.
+- The strongest negatives are robust: the double fly and the put Christmas tree lose under every gate (t -2.2 to -5).
+- The best positive is the reverse jade lizard above SMA50: SPY +0.49% of spot (t 4.34 mid, 3.55 ba, 66 trades), QQQ +0.31 (t 2.47, 95 trades), both halves positive. A plain -2% short put with the same exits and gate: SPY +0.29 (t 2.99, 9.3 days held), QQQ +0.35 (t 3.10, 8.6 days). Per day held, the call spread helps on SPY (0.040 vs 0.031) and hurts on QQQ (0.026 vs 0.041). So the edge is the short put, which the wheel already sells; the call spread is noise.
+- Seagull above SMA50 / RSI > 60 (t ~2.0-2.4) and synthetic + call above SMA50 (t 2.2-2.7) are long delta in an uptrend, under the bar.
+- SPY equity, 1x notional (one contract per spot x 100 of equity), daily marks, 2020-03 to 2026-12, CAGR / Sharpe / max DD, no T-bills (+T-bills on the collateral):
+  reverse jade > SMA50 mid 4.9 / 1.30 / -3.9 (8.0 / 2.09); ba 4.0 / 1.09 / -4.0 (7.1 / 1.89). Ungated mid 4.7 / 0.76 / -9.8.
+  -2% short put > SMA50 mid 5.7 / 1.02 / -6.6 (8.8 / 1.55); ungated mid 7.9 / 1.01 / -9.1 (11.1 / 1.38). SPY buy-hold 13.4 / 0.73 / -28.7.
+  Low CAGR at 1x: the trade is flat most days. The T-bill Sharpe counts the risk-free rate as return. The 2023+ CAGR of the reverse jade is 3.1 vs 5.6 for the put.
+- Hold to expiry vs managed (`five_plans.py hold`, ungated, mid, % of spot per trade, t): no plan passes either way. Holding is better for most: tree SPY +0.05 (t 0.3) vs -0.21 (t -2.7); double fly ~0 vs -0.21 / -0.46; reverse jade QQQ +0.93 (t 2.6) vs +0.12; seagull SPY +0.87 (t 2.5) vs +0.42; synthetic + call ~+1.0 vs +0.5 (still a covered call, below shares). The managed losses were mostly the stops and 7 DTE exits paying bid/ask. PMCP and big lizard lose both ways. Full table: engine/reports/five_plans_hold.csv.
+
+### Rolling the tested short leg (big lizard, seagull, reverse jade, call ladder): refuted (2026-12-19)
+`five_plans.py roll`: when a short leg reaches |delta| >= .5, buy it back at the ask and sell the same leg ~40 DTE out (same strike, or re-struck to .25 delta), once per leg, stops off; with and without the 50% take-profit. Mid fill, % spot per trade, SPY / QQQ (t):
+- big lizard: managed -0.26/-0.34; expiry -0.11/-0.63; roll K + tp -0.41/-0.76; roll K hold +0.37 (0.59)/-1.56; roll .25d both negative.
+- seagull: managed +0.42/+0.26; expiry +0.87 (2.54)/+0.95 (2.11); roll K + tp +0.81 (2.66)/+0.77 (1.80); roll .25d + tp +0.71 (2.85)/+0.42.
+- reverse jade: managed +0.33/+0.12; expiry +0.65 (2.26)/+0.93 (2.62); roll K + tp +0.62 (1.72)/+0.89 (2.60); roll .25d weaker.
+- call ladder: negative or ~0 in every variant.
+Nothing reaches |t| >= 3.4; rolling never beats plain hold-to-expiry and roughly doubles the worst trade (QQQ big lizard -109% of capital, ladder -101%). Rolling moves the loss later, it does not remove it.
+
+## Wheel + rebound window (experiments/wheel_rebound.py)
+Rebound window = QQQ <= -10/-15% off 252d high and RSI(14) first < 35 or close back above 20d, held 10/21/42 sessions.
+Final wheel 31.31% CAGR / 1.83 Sharpe / -9.56% DD. Only "(1) sell puts despite the earnings skip" in the -15%, 10-21d window helps
+a little: 32.08 / 1.88 / -9.75. 0.50-delta puts in the window and their combos hurt (DD -13 to -28%, Sharpe 1.2-1.56).
+"No calls" in the -15%/10d window: 32.90 CAGR but Sharpe 1.79 and DD -10.4. Not adopted: gain is about 1 CAGR point from about 40 signal days.
 ### Ratio / BWB / jade on QQQ: gates, take profit, rolling (2026-12-20)
 `engine/experiments/ratio_lizard.py` (env DTE, MID=1, PT, TS, STOP, ROLL=tested/time; 26 gates on the decision close:
 VIX level, VIX/VXV, IV z, QQQ/SPY vs 20/50/200d, 10% off high, 5d drop, RSI14). QQQ 2020-03..2026-12, mid fills, EOD
