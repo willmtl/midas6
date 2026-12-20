@@ -437,3 +437,15 @@ all bands 5%/25% from 12.3 to 10.9 CAGR, so read +-1.5 CAGR as noise):
 
 On the deep bands (-50/-40) further OTM wins: 1.3x gives the best CAGR and the smallest drawdown. On the shallow bands
 1.1x is better. Sleeve: -50/-40 only, 1.3x calls, 5% each, cap 25% (10.1 CAGR / -28 DD, model).
+
+Exits x strike in the portfolio (model, 5% per signal, cap 25%, daily-marked DD):
+
+| bands | strike | TP +100% | TP +200% | TP +300% | stock RSI > 70 | hold to expiry |
+|---|---|---|---|---|---|---|
+| -50, -40 | 1.1x | 6.3 / -33.4 | 9.5 / -43.5 | 12.5 / -41.6 | 9.6 / -35.0 | 16.6 / -48.6 |
+| -50, -40 | 1.3x | 10.1 / -28.1 | 9.6 / -44.3 | 12.0 / -42.6 | 12.9 / -32.7 | 18.2 / -60.5 |
+| all bands | 1.1x | 10.9 / -38.3 | 11.5 / -48.8 | 13.9 / -45.6 | 11.1 / -52.9 | 18.3 / -53.3 |
+| all bands | 1.3x | 5.4 / -51.7 | 10.0 / -57.0 | 13.3 / -59.6 | 20.5 / -56.8 | 17.9 / -68.2 |
+
+Longer holds raise CAGR and drawdown about equally (CAGR / DD stays ~0.3-0.4). Best ratio: -50/-40, 1.3x, sell when the
+stock's RSI(14) > 70 (12.9 / -32.7). By-band sizing with 1.3x (-50 6% / -40 3%, cap 25%): 8.9 / -24.1, no better.

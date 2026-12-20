@@ -52,12 +52,13 @@ def trade(t, f, x):
     out = {"hold to expiry": end}
     for tp in (1, 2, 3):
         out[f"TP +{tp * 100}%"] = tp if first(v >= (1 + tp) * cost) is not None else end
-    out["exit TP +100%"] = first(v >= 2 * cost) or v.index[-1]
-    out["path"] = v[:out["exit TP +100%"]] / cost                       # daily value / cost until the TP +100% exit
+        out[f"exit TP +{tp * 100}%"] = first(v >= (1 + tp) * cost) or v.index[-1]
+    out["exit hold to expiry"], out["path"] = v.index[-1], v / cost     # daily value / cost; the portfolio cuts it at each exit
     h, s = first(v >= 2 * cost), first(v <= .5 * cost)
     out["+100% / -50% stop"] = 1 if h is not None and (s is None or h <= s) else v[s] / cost - 1 if s is not None else end
     h = first((rsi[t].reindex(v.index) > 70) & (v.index > f))
     out["stock RSI > 70"] = (v[h] if h is not None else v.iloc[-1]) / cost - 1
+    out["exit stock RSI > 70"] = h or v.index[-1]
     h = first(v >= 2 * cost)
     if h is None or h >= v.index[-1]:
         out["roll-up at +100%"] = end
@@ -92,7 +93,7 @@ for lab, m in [("all", z.entry > "1990")] + list(per.items()) + [("+ stress (VIX
 # portfolio: each signal buys 1.1x calls for w of equity (equity = cash + open calls at cost), sold at +100% or expiry.
 # Sizing carries open calls at cost; max DD and worst year mark them daily at the BS value ("real. DD" = realized only).
 print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (daily marks), realized DD %, worst year %, max open % of equity")
-y = z[~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values(["entry", "t"], kind="stable")
+y = z[~z.idx].dropna(subset=["TP +100%"]).sort_values(["entry", "t"], kind="stable")
 RUNS = [(b, "", w, c) for b in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2])
         for w, c in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15))]
 RUNS += [(b, g, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for g in GATES + ["not " + g for g in GATES] for w, c in ((.04, 1), (.05, .25))]
@@ -100,8 +101,13 @@ W = {"-50 6% / -40 3%": {-.5: .06, -.4: .03}, "-50 8% / -40 4%": {-.5: .08, -.4:
      "-50 8% / -40 4% / rest 1%": {-.5: .08, -.4: .04, -.3: .01, -.25: .01, -.2: .01}}
 RUNS += [(list(v), k, v, c) for k, v in W.items() for c in (1, .25, .15)]
 RUNS += [(b, k, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in ("1.2x", "1.3x") for w, c in ((.03, .15), (.05, .25))]   # gate = strike label
-for bands, gate, w, cap in RUNS:
-    q = y[y.band.isin(bands) & (y.strike == (gate if gate.endswith("x") else "1.1x"))]
+RUNS += [(b, k + " " + ex, .05, .25, k, ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in ("1.1x", "1.3x")
+         for ex in ("TP +200%", "TP +300%", "stock RSI > 70", "hold to expiry")]
+RUNS += [(list(v), "1.3x " + k, v, c, "1.3x", "TP +100%") for k, v in W.items() for c in (.25, .15)]
+for bands, gate, w, cap, *rest in RUNS:
+    k, ex = rest or (gate if gate.endswith("x") else "1.1x", "TP +100%")
+    q = y[y.band.isin(bands) & (y.strike == k)]
+    q = q.assign(out=q["exit " + ex], ret=q[ex])
     if gate.removeprefix("not ") in GATES:
         q = q[q[gate.removeprefix("not ")].astype(bool) ^ gate.startswith("not ")]
     cash, pos, eq, top, book = 1.0, [], {}, 0, []
