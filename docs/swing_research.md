@@ -351,3 +351,21 @@ What helped:
 - RSI divergence, 1, 2 or 3 in a row (swing lows +-5 bars, each lower in price and higher in RSI): no edge. x1 is about as good as the base; x2 and x3 are rare (fewer than 1 per year per band) and not better. It was the walk-forward pick on the -25% band and failed out of sample.
 
 Caveats: the gates are greedy picks out of 32 with n around 50, so the full-sample rows are optimistic; trust the walk-forward rows. Survivor stocks, no costs.
+
+## LEAPS calls on the bounce signals (backend/leaps_bounce_bs.py model; engine/experiments/leaps_bounce.py real quotes)
+Same base trigger per drop band as the bounce-gates study, one trade per stock per 63 sessions, ~1-year call at 1.1/1.2/1.3 x spot.
+Model = Black-Scholes on closes, IV = 63d realized vol (vol crush included), no spread, no dividends; universe = today's large caps
+(survivorship: no Lehman-type wipeouts). Mean per trade % (median), win %, 1.1x strike:
+
+| band | n | TP +100% (all) | TP +100% 1999-2012 | hold to expiry (all) | +100% / -50% stop | stock RSI > 70 |
+|---|---|---|---|---|---|---|
+| -50% | 89 | 67 (100) 84% | 65 84% | 168 (21) 55% | 46 65% | 70 69% |
+| -40% | 218 | 34 (100) 68% | 30 65% | 105 (8) 52% | 23 50% | 43 66% |
+| -30% | 342 | 31 (100) 65% | 25 62% | 50 (-33) 43% | 17 46% | 30 62% |
+| -25% | 292 | 35 (100) 66% | 24 60% | 70 (-29) 43% | 26 52% | 40 64% |
+| -20% | 741 | 27 (100) 63% | 15 57% | 63 (-69) 39% | 15 45% | 31 59% |
+
+- TP +100% is the only exit positive in every band and every period (1999-2012, 2013-19, 2020+); hold-to-expiry has a higher mean
+  but a median of -30 to -100% below -50% drops (lottery ticket). The -50% stop cuts returns in half, roll-up adds nothing over TP.
+- -50% band is the edge: 84% of calls double. 1.1x beats 1.2/1.3x on win rate; means are similar.
+- Index (SPY/QQQ) bands: too few trades (6-18), 1.3x mostly expires worthless; not usable.
