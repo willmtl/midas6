@@ -838,3 +838,16 @@ n, median best high % in 42 sessions, % hitting +10/20/30/40% before -20%, then 
   29-34% vs 15-27%, best high +1.5-2 points. All of it comes from 2013-2026 (69-74 vs 39-43 key hits): it is the
   2020 and 2022 washouts, few distinct episodes.
 - Pine DD (DD score > 0, Pine DD BUY) never beats the RSI triggers in any band.
+
+#### LEAPS bounce, real quotes: entry on RSI crossing back above 30 vs first below 25/30 (2020+, -50/-40, 1.1x)
+Real ThetaData quotes, same exits and portfolio rules. CAGR / max DD %, flat sizing:
+
+| Exit | first < 25/30 (73 trades) 5% / 25% | RSI > 30 cross (81 trades) 5% / 25% | first < 25/30, 8% / 40% | RSI > 30 cross, 8% / 40% |
+|---|---|---|---|---|
+| TP +100% | 17.0 / -14.7 | 10.2 / -24.7 | 27.2 / -23.8 | 15.7 / -38.7 |
+| TP +300% | 24.1 / -19.1 | 23.8 / -24.7 | 39.4 / -29.5 | 37.6 / -38.7 |
+| TP +300% or 210 sessions | **27.8 / -18.9** | 21.5 / -25.9 | 43.1 / -29.5 | 35.3 / -38.7 |
+| RSI > 70 or 63d | 14.8 / -15.1 | 15.8 / -16.3 | 23.8 / -23.7 | 24.3 / -25.4 |
+
+Waiting for RSI to cross back above 30 does not help: same or lower CAGR with ~6-9 points deeper drawdown (it buys
+after the first bounce, with more dead-cat signals in 2022). Keep buying on the first close below 25 / 30.

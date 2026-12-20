@@ -29,7 +29,7 @@ if TRIG:
     r["t"] = r.t.str.replace("-", ".")
 PKL = data.ROOT / ("leaps_bounce.pkl" if X == .1 and not TRIG else f"leaps_bounce_{1 + X:.1f}x{TRIG or ''}.pkl".replace(" ", ""))
 if X != .1 or TRIG:
-    r = r[~r.idx & r.band.isin([-.5, -.4])]
+    r = r[~r.idx & r.band.isin(eval(__import__("os").environ.get("TB", "[-.5, -.4]")))]   # TB: bands, e.g. "[-.3, -.25, -.2]"
 
 
 def setup(tk):
