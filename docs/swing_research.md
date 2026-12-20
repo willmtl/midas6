@@ -588,3 +588,20 @@ double size on -50/-40; CAGR / max DD):
 The mix makes the shallow bands pay (all-band 16.8 vs 13.3 / -3.1) but adds no CAGR over the -50/-40 sleeve alone,
 only ~8 points more DD; doubling the deep bands buys 2-5 points CAGR for 10-13 points DD. Best real risk/return stays
 the plain -50/-40 TP +100% sleeve (17 / -15 at 5%, 27 / -24 at 8%).
+
+Regime gates and a -50% stop on the real-quote book (gate read on the signal row; 5% / cap 25%, CAGR / max DD, trades;
+`GATE=1 ... leaps_bounce_pf_real.py`):
+
+| gate | -50/-40 TP +100% | -50/-40 TP +100% / -50% stop | all bands, mix |
+|---|---|---|---|
+| none | **17.0 / -14.7** (73) | 6.2 / -24.5 | 16.8 / -22.4 (279) |
+| QQQ below 200d / not | 9.1 / -14.7 / 8.8 / -13.0 | 1.8 / -24.5 / 5.0 / -9.6 | 3.7 / -22.6 / 13.8 / -17.2 |
+| VIX 15% off its 10d peak / not | 4.9 / -17.2 / 13.1 / -22.5 | 2.6 / -12.1 / 4.1 / -23.1 | 9.2 / -17.7 / 15.7 / -23.6 |
+| QQQ RSI x SMA14 in 5d / not | 4.5 / -21.7 / 12.8 / -16.8 | 1.6 / -11.8 / 4.2 / -22.6 | 6.9 / -20.7 / **18.9 / -22.2** |
+| SPY weekly RSI < 40 / not | 6.5 / -14.2 / 10.7 / -16.2 | 1.0 / -12.1 / 5.7 / -22.1 | 2.7 / -22.7 / 14.8 / -22.0 |
+| QQQ <= -20% / not | 7.8 / -23.8 / 10.4 / -13.4 | -0.3 / -19.3 / 4.7 / -13.6 | 11.4 / -21.1 / 13.9 / -22.8 |
+| stress (VIX > 30 or breadth <= 25%) / not | 6.9 / -14.5 / 10.5 / -17.6 | 2.0 / -15.6 / 5.0 / -18.8 | 2.9 / -29.9 / 16.0 / -20.1 |
+
+As in the model: no gate beats taking every signal (each halves the trades and the CAGR with it; the one +2 points,
+"not QQQ RSI x SMA14" on the mix, is within the ±1.5 ordering noise plus selection). The -50% stop costs 11 points
+CAGR and adds DD: the calls that halve mostly come back. Keep: every signal, no stop.
