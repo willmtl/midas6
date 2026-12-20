@@ -14,10 +14,14 @@ from engine.experiments.leaps_dip import COSTS, START, chain_day, in_top, load_t
 from engine.experiments import leaps_dip
 
 
-def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False):
+def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False, sl=0, recover=False, trail=0, roll=False, month_end=False, mid=False):
     """Per-name sequential calls: [dict(entry, exit, cost, spot, val: Series of the bid per pre-split share)].
     strike: ("delta", 0.5) or ("pct", -0.1) = strike nearest spot x 0.9; lowvol: also need 20d realized vol <= its 1y median;
-    lowvol="60d": the drawdown on any of the last 60 sessions, then low vol (buys after a partial recovery)."""
+    lowvol="60d": the drawdown on any of the last 60 sessions, then low vol (buys after a partial recovery);
+    sl: also sell once the bid is <= (1 - sl) x the cost; recover: also sell once the adj close is back at its 1y high;
+    trail: once the bid has doubled, sell when it is `trail` below its best bid so far;
+    roll: after any exit with the stock still below its 1y high, buy the next call the next session (no signal needed);
+    month_end: also sell on the last session of each month; mid: buy, mark and sell at mid (a stop still sells at the bid)."""
     b = data.bars(tk)
     a, S = b.adj_close, b.close
     sig = (a / a.rolling(252, min_periods=120).max() - 1 <= -dd)
@@ -26,12 +30,14 @@ def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False):
         calm = rv <= rv.rolling(252, min_periods=120).median()
         sig = (sig.astype(float).rolling(60, min_periods=1).max() > 0 if lowvol == "60d" else sig) & calm
     sess = list(b.index[b.index >= START])
+    high = a >= a.rolling(252, min_periods=120).max()
+    mend = set(pd.Series(sess, index=sess).groupby(pd.PeriodIndex(sess, freq="M")).max())
     top = in_top(tk)
     split = {pd.Timestamp(d): t / f for d, f, t in zip(*data.splits(tk)[["execution_date", "split_from", "split_to"]].T.values)}
-    out, i = [], 0
+    out, i, force = [], 0, False
     while i < len(sess) - 1:
         d, f = sess[i], sess[i + 1]
-        if not (sig.get(d, False) and top(d)):
+        if not (force or (sig.get(d, False) and top(d))):
             i += 1; continue
         ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call")}, close=S)
         mode, x = strike
@@ -40,21 +46,28 @@ def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False):
                    mode, None if mode == "delta" else x)
         if row is None:
             i += 1; continue
-        k, exp, cost = row.strike, row.expiration, row.ask
+        k, exp, cost = row.strike, row.expiration, (row.bid + row.ask) / 2 if mid else row.ask
         end = min(exp, sess[-1])
         life = [g for g in sess if f <= g <= end]
-        val = marks(tk, exp, k, f, end, split, "call", "bid").reindex(life)
-        miss = val.isna().mean()                                      # quote gaps are carried at the last bid
-        val = val.ffill().fillna(row.bid)
+        bid = marks(tk, exp, k, f, end, split, "call", "bid").reindex(life)
+        val = (bid + marks(tk, exp, k, f, end, split, "call", "ask").reindex(life)) / 2 if mid else bid
+        miss = val.isna().mean()                                      # quote gaps are carried at the last mark
+        val = val.ffill().fillna((row.bid + row.ask) / 2 if mid else row.bid)
         m = np.prod([r for s, r in split.items() if f < s <= end])
         if exp <= sess[-1]:                                           # held to expiry: intrinsic on the raw close
             val.iloc[-1] = max(S.asof(exp) * m - k, 0)
-        hit = (val >= (1 + tp) * cost) if tp else False
+        hit = ((val >= (1 + tp) * cost) if tp else False) | ((val <= (1 - sl) * cost) if sl else False) | (high.reindex(val.index, fill_value=False) if recover else False) \
+            | (((val.cummax() >= 2 * cost) & (val <= (1 - trail) * val.cummax())) if trail else False) \
+            | (val.index.isin(mend) if month_end else False)
         stop = val[(val.index > f) & (hit | ((exp - val.index).days <= exit_dte))]
         if not stop.empty:
             val = val[:stop.index[0]]
+            if mid and sl and val.iloc[-1] <= (1 - sl) * cost:          # the stop sells at the bid
+                val.iloc[-1] = bid.ffill().fillna(row.bid).iloc[len(val) - 1]
         out.append(dict(tk=tk, entry=f, exit=val.index[-1], cost=cost, strike=k, spot=row.spot, val=val, miss=miss))
-        i = sess.index(val.index[-1]) + 1
+        x = val.index[-1]
+        force = roll and x < sess[-1] and not high.get(x, False)
+        i = sess.index(x) + (0 if force else 1)
     return out
 
 
