@@ -422,3 +422,18 @@ before they recover or expire). Weighting the deeper bands more helps a little.
 
 With marks, nothing gets above ~7% CAGR at a drawdown under 25-30%. Treat the LEAPS sleeve as small: cap 15%, -50 6% /
 -40 4% / rest 2%.
+
+Strike in the portfolio (model, TP +100%, daily-marked DD; same-day signals now in ticker order, which alone moved
+all bands 5%/25% from 12.3 to 10.9 CAGR, so read +-1.5 CAGR as noise):
+
+| bands | strike | 3% / cap 15%: CAGR / DD | 5% / cap 25%: CAGR / DD |
+|---|---|---|---|
+| -50, -40 | 1.1x | 3.9 / -22.1 | 6.3 / -33.4 |
+| -50, -40 | 1.2x | 5.1 / -19.1 | 8.4 / -30.3 |
+| -50, -40 | 1.3x | 5.9 / -17.0 | 10.1 / -28.1 |
+| all bands | 1.1x | 6.1 / -27.5 | 10.9 / -38.3 |
+| all bands | 1.2x | 4.3 / -35.5 | 6.5 / -53.6 |
+| all bands | 1.3x | 3.3 / -34.4 | 5.4 / -51.7 |
+
+On the deep bands (-50/-40) further OTM wins: 1.3x gives the best CAGR and the smallest drawdown. On the shallow bands
+1.1x is better. Sleeve: -50/-40 only, 1.3x calls, 5% each, cap 25% (10.1 CAGR / -28 DD, model).

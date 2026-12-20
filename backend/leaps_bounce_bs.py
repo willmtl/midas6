@@ -92,15 +92,16 @@ for lab, m in [("all", z.entry > "1990")] + list(per.items()) + [("+ stress (VIX
 # portfolio: each signal buys 1.1x calls for w of equity (equity = cash + open calls at cost), sold at +100% or expiry.
 # Sizing carries open calls at cost; max DD and worst year mark them daily at the BS value ("real. DD" = realized only).
 print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (daily marks), realized DD %, worst year %, max open % of equity")
-y = z[(z.strike == "1.1x") & ~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values("entry")
+y = z[~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values(["entry", "t"], kind="stable")
 RUNS = [(b, "", w, c) for b in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2])
         for w, c in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15))]
 RUNS += [(b, g, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for g in GATES + ["not " + g for g in GATES] for w, c in ((.04, 1), (.05, .25))]
 W = {"-50 6% / -40 3%": {-.5: .06, -.4: .03}, "-50 8% / -40 4%": {-.5: .08, -.4: .04}, "-50 6% / -40 4% / rest 2%": {-.5: .06, -.4: .04, -.3: .02, -.25: .02, -.2: .02},
      "-50 8% / -40 4% / rest 1%": {-.5: .08, -.4: .04, -.3: .01, -.25: .01, -.2: .01}}
 RUNS += [(list(v), k, v, c) for k, v in W.items() for c in (1, .25, .15)]
+RUNS += [(b, k, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in ("1.2x", "1.3x") for w, c in ((.03, .15), (.05, .25))]   # gate = strike label
 for bands, gate, w, cap in RUNS:
-    q = y[y.band.isin(bands)]
+    q = y[y.band.isin(bands) & (y.strike == (gate if gate.endswith("x") else "1.1x"))]
     if gate.removeprefix("not ") in GATES:
         q = q[q[gate.removeprefix("not ")].astype(bool) ^ gate.startswith("not ")]
     cash, pos, eq, top, book = 1.0, [], {}, 0, []
