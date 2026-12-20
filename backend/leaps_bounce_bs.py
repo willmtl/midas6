@@ -3,6 +3,7 @@ bounce_gates.py), same 1-year calls at 1.1/1.2/1.3 x spot and the same exits, bu
 closes: IV each day = the stock's 63-day realized vol (so the vol crush after the bounce is in), rate = ^IRX, no
 dividends, no spread. Compare its 2020+ rows with the real-quote study to see how far off the model is.
   deck-stack exec backend -- python -u leaps_bounce_bs.py"""
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -19,7 +20,8 @@ GATES = ["QQQ below 200d", "VIX 15% off its 10d peak", "QQQ RSI x SMA14 in 5d", 
 px = yf.download(sorted(r.t.unique()) + ["^IRX"], start="1996-01-01", auto_adjust=True, progress=False)["Close"]
 rate = px.pop("^IRX").ffill() / 100
 lr = np.log(px).diff()
-vol = (lr.rolling(63).std() * np.sqrt(252)).clip(lower=.15)
+VOLN = int(os.environ.get("VOLN", 63))                                # IV = realized vol over VOLN sessions
+vol = (lr.rolling(VOLN).std() * np.sqrt(252)).clip(lower=.15)
 d = px.diff()
 rsi = 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean())
 
@@ -64,9 +66,11 @@ def trade(t, f, x):
     for name, d in (("RSI > 70 / -50% stop", min([x for x in (h, s) if x is not None], default=v.index[-1])),
                     ("RSI > 70 / 6 months", min(h or t6, t6)), ("TP +100% / 6 months", min(first(v >= 2 * cost) or t6, t6))):
         out[name], out["exit " + name] = (1 if name.startswith("TP") and v[d] >= 2 * cost else v[d] / cost - 1), d
-    for n in (42, 63, 84, 189):                                         # time-stop length
-        tn = v.index[min(n, len(v) - 1)]
-        out[f"RSI > 70 / {n}d"], out[f"exit RSI > 70 / {n}d"] = v[min(h or tn, tn)] / cost - 1, min(h or tn, tn)
+    for lv in (60, 65, 70):                                               # RSI level x time-stop length
+        hl = first((rsi[t].reindex(v.index) > lv) & (v.index > f))
+        for n in (21, 31, 42, 52, 63, 84, 189):
+            tn = v.index[min(n, len(v) - 1)]
+            out[f"RSI > {lv} / {n}d"], out[f"exit RSI > {lv} / {n}d"] = v[min(hl or tn, tn)] / cost - 1, min(hl or tn, tn)
     h = first(v >= 2 * cost)
     if h is None or h >= v.index[-1]:
         out["roll-up at +100%"] = end
@@ -89,7 +93,7 @@ for (idx, b), g in r.groupby(["idx", "band"]):
         for x in (.1, .2, .3):
             rows.append(trade(e.t, nxt[0], x) | dict(t=e.t, entry=nxt[0], idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress, **e[GATES]))
 z = pd.DataFrame(rows)
-z.to_pickle("engine/.cache/leaps_bounce_bs.pkl")
+z.to_pickle(f"engine/.cache/leaps_bounce_bs{'' if VOLN == 63 else VOLN}.pkl")
 EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
 pd.set_option("display.width", 250)
 per = {"1999-2012": z.entry < "2013", "2013-2019": (z.entry >= "2013") & (z.entry < "2020-03"), "2020+": z.entry >= "2020-03"}
@@ -119,6 +123,7 @@ RUNS += [(b, f"1.3x {ex} %", w, c, "1.3x", ex) for b in ([-.5, -.4], [-.5, -.4, 
          for w, c in ((.03, .15), (.05, .25), (.08, .4))]
 RUNS += [(b, f"1.3x {ex} cost {hc:.0%} &", .05, .25, "1.3x", ex, hc) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for ex in ("RSI > 70 / 42d", "RSI > 70 / 63d", "stock RSI > 70")
          for hc in (.05, .1)]
+RUNS += [(b, f"1.3x {ex} $", .05, .25, "1.3x", ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for ex in [f"RSI > {lv} / {n}d" for lv in (60, 65, 70) for n in (21, 31, 42, 52, 63)]]
 MIX = {-.5: "1.3x", -.4: "1.3x", -.3: "1.1x", -.25: "1.1x", -.2: "1.1x"}
 RUNS += [(b, f"{ks} {ex} #", w, c, k, ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for ks, k in (("1.3x", "1.3x"), ("mix", MIX))
          for ex in ("RSI > 70 / -50% stop", "RSI > 70 / 6 months", "TP +100% / 6 months", "stock RSI > 70", "+100% / -50% stop") for w, c in ((.03, .15), (.05, .25), (.08, .4))

@@ -514,3 +514,34 @@ mean per trade / win %:
 The model overstates the short exits by ~10-15 points on -40/-30, but real returns stay strongly positive. Real RSI > 70 or
 63d holds for ~3 months and makes about what sell-at-+100% makes over ~1 year (real 78 / 41 / 25 on -50/-40/-30), so the
 money turns over ~3-4x faster. New best: 1.3x calls, sell when the stock's RSI(14) > 70 or after 63 sessions.
+
+RSI level x time stop, real vs model per trade (2020+, 1.1x, mean return per trade %; real = ThetaData mid, time stop
+sold at the bid; m63 / m21 = BS with IV = 63-day / 21-day realized vol):
+
+| exit | -50 real / m63 / m21 | -40 | -30 | -25 |
+|---|---|---|---|---|
+| RSI > 60 or 21d | 10 / 23 / 3 | 9 / 21 / 21 | 7 / 23 / 9 | 16 / 39 / 23 |
+| RSI > 60 or 42d | 26 / 36 / 5 | 17 / 29 / 17 | 21 / 37 / 9 | 23 / 44 / 17 |
+| RSI > 60 or 63d | 37 / 46 / 15 | 30 / 41 / 26 | 23 / 43 / 16 | 27 / 48 / 21 |
+| RSI > 70 or 42d | 44 / 50 / 9 | 19 / 32 / 22 | 25 / 41 / 9 | 28 / 51 / 19 |
+| RSI > 70 or 63d | 80 / 66 / 22 | 34 / 46 / 34 | 31 / 40 / 17 | 33 / 52 / 23 |
+
+Real: RSI > 70 beats 60; 63 sessions beats 42 and 21 on every band. Neither vol model fits: m63 is ~10-20 points too
+rich, m21 too poor, so the model portfolio CAGRs for 21-63 day exits above (20-40%+) are not reliable (with m21 IV they
+even go to 60-100%: the IV path, not the stock, drives them).
+
+Portfolio on real quotes (2020-03 to now, 1.1x, daily marks at the mid; CAGR / max DD):
+
+| bands | exit | 5% / cap 25% | 8% / cap 40% |
+|---|---|---|---|
+| -50, -40 (73 trades) | TP +100% | **17.0 / -14.7** | 27.2 / -23.8 |
+| -50, -40 | RSI > 70 or 63d | 14.8 / -15.1 | 23.8 / -23.7 |
+| -50, -40 | RSI > 70 or 42d | 8.0 / -21.0 | 12.8 / -32.3 |
+| -50, -40 | RSI > 70, no time stop | 9.3 / -19.9 | 13.8 / -32.2 |
+| -50..-25 (279 trades) | TP +100% | -3.1 / -52.4 | -8.9 / -73.4 |
+| -50..-25 | RSI > 70 or 42d | 13.3 / -30.3 | 19.6 / -44.8 |
+| -50..-25 | RSI > 70 or 63d | 9.2 / -37.5 | 12.5 / -55.8 |
+
+On real quotes the deep bands (-50/-40) work with plain TP +100% (17 / -15) and the time stop doesn't add; on the shallow
+bands TP +100% loses money and only the RSI > 70 or 42d exit makes them pay. Only 2020+ (mostly a bull market);
+script: engine/experiments/leaps_bounce_pf_real.py (cache hits only).
