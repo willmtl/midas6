@@ -11077,3 +11077,9 @@ is the stress); EOD not 15:50 quotes; gates on the ungated trade list.
 - Cheap puts (seller loses): VIX > VIX3M (backwardation) -10.4 / -11.8 pts, hit 72 / 58%; RSI14 < 30 -10 / -7.5; IV up > 20% in 5 days -1.2 / -4.0; drawdown 7-15% -2.0 / -3.3. All t < 1 (76-350 days).
 - Rich puts: VIX/VIX3M < .85 +2.4 / +1.9 (t 3.2 / 2.1, both halves); IV - past RV21 > 10 +4.9 / +4.0 (t 1.4 / 1.3).
 `five_plans.py rich`: the -2% short put on real chains (2020-26) entered only on those conditions. No gate beats always-on: roll@exp .25d hold is t 4.3 / 4.3 ungated vs 2.6 / 3.8 (not backwardated), 1.7-2.7 for the others; worst trade gets worse. The large SPY losers (2021-12, 2022-03, 2022-09, 2025-02) were all entered in contango (VIX/VIX3M .79-.93): losses start from calm markets, so entry filters miss them. Keep selling every cycle; rolling at expiry is what helps.
+
+## 2026-12-20 — Assignment cycles closed at a loss (`wheel_assign_cycles.py`)
+Cycle = assigned -> called away; P&L/share vs basis (put strike - put premium), with call premiums.
+EOD 2020-26: 16 cycles, 6 called away below basis, 5 losing incl calls; avg +34.47 $/sh, worst -8.83 (2025-03, ~-1.8% of position).
+15:50: 18 cycles, 10 below basis, 6 losing incl calls; avg +22.16, worst -13.72 (2026-06..07, ~-1.9%).
+Losers are short (7-56 days, 1-2 calls), fast drop then rebound; winners are long holds (189-221 days) riding recoveries.

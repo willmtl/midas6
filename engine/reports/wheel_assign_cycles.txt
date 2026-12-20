@@ -1,0 +1,22 @@
+Live QQQ wheel: each assignment cycle (assigned -> called away), P&L per share vs basis (put strike - put premium),
+shares only and with call premiums. User: "how many time do we have assignment but close it in losses", 2026-12-20. Mid, 422,594 USD.
+
+      cycles  share loss  loss incl calls  avg total $/sh  worst $/sh  avg days
+2020     1.0         0.0              0.0          101.04      101.04    189.00
+2021     2.0         1.0              1.0           20.28       -5.97     94.00
+2022     5.0         2.0              2.0            7.79       -3.67     17.20
+2023     1.0         0.0              0.0           62.41       62.41    216.00
+2024     3.0         2.0              1.0            3.77       -4.95     35.00
+2025     2.0         1.0              1.0           71.53       -8.83    121.00
+2026     2.0         0.0              0.0           77.10        8.88     76.00
+all     16.0         6.0              5.0           34.47       -8.83     73.62
+
+Losing cycles (incl calls)
+     start        end  days  basis   out  calls  shares  total  year
+2021-11-26 2021-12-23    27 395.99 385.0      1  -10.99  -5.97  2021
+2022-01-05 2022-01-12     7 392.14 384.0      1   -8.14  -3.67  2022
+2022-01-21 2022-01-31    10 363.10 354.0      1   -9.10  -1.63  2022
+2024-09-06 2024-09-16    10 465.61 455.0      1  -10.61  -4.95  2024
+2025-03-07 2025-03-18    11 490.80 473.0      1  -17.80  -8.83  2025
+
+Open at end: None
