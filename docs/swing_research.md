@@ -1002,6 +1002,17 @@ Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3
 - Best trigger in the -20 to -40 bands; at -50 the first dip < 25 stays best. 2nd dip without the 4%+ day adds nothing.
 - SPY/QQQ -30 band: 2nd dip 11 trades, +13.5%, +5/10/15% hits 82/64/36 vs RSI first < 30 83/52/22.
 
+## Avoiding the worst call trade (120 DTE ATM, -50/-40, 66 trades; `X=0 DTE=120 leaps_bounce_best.py`)
+- Worst 12 (hold 21 at the bid -47 to -88%): 9 of 12 in 2022 (ADBE, INTC, TSLA x3, NFLX, NVDA), 2 in March 2020. Medians vs
+  the rest: IV 0.58 vs 0.43, IV rank 0.59 vs 0.41, QQQ 24% vs 14% off its high, stock fell another 18% vs 5% within 21 days.
+- Filters (kept trades: hold 21 mean / worst): IV <= .50 +16% / -88% (skipped +1%); QQQ off high > -20% +15% / -64%
+  (skipped +6%); IV rank <= .52 +9% / -61% (skipped +13%). They raise the mean, but no filter removes the -60 to -90% trades.
+- Stops (hold 21; mean / median / worst): none +11 / -5 / -88; call -40% +6 / -19 / -40; call -30% +7 / -30 / -30;
+  stock -10% +4 / -15 / -74; stock -15% +6 / -7 / -77; call +25% target with -50% stop +3 / +25 / -50.
+  A call stop caps the loss but halves the mean; a stock stop is worse (the call is already down more).
+- Treat the premium as the stop: size each call so a total loss is an acceptable account loss, and skip high IV (> .50)
+  entries in a deep QQQ drawdown, which held most of the losers.
+
 ## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
 - Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
 - Relative to the market (return - beta x QQQ return >= 4%): about equal to raw 4%, slightly better at -25/-30: -25 69, +9.8%, 49/17; -30 98, +11.6%, 51/31/6 (2013-26 +20% hit 41% vs 30%); -40 81, +12.8%, 59/30/9; -50 128, +19.4%, 69/45/23.
