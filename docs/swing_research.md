@@ -647,7 +647,6 @@ Leaving out the best trades (per exit, deep and shallow bands apart), portfolio 
 | all bands, mix TP50 (TP +100% deep, TP +50% shallow) | 2.1 / -38.4 | | |
 
 TP +300% beats TP +100% in 4 of 6 entry years and survives dropping its 6 best trades (22 vs 15), so it isn't a
-couple of outliers: deep-drop calls that do recover tend to run far. Cost: ~4 points more DD and the calls are held
-longer (only 2023-24 tested on full year-long paths). New real-quote best: -50/-40 only, 1.1x, TP +300%
+couple of outliers: deep-drop calls that do recover tend to run far. Cost: ~4 points more DD, the calls are held longer, and 2025-26 calls are partly still open. New real-quote best: -50/-40 only, 1.1x, TP +300%
 (24 / -19 at 5%, 39 / -30 at 8%). TP +50% on the shallow bands inside the mix fails; the 2-of-3-losses cut does
 nothing for TP +300% (22.4 / -19.9).
