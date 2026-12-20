@@ -22,8 +22,18 @@ for e in real.itertuples():
     s = first(bid <= .5 * cost)
     x = min(tp or mid.index[-1], s or mid.index[-1])
     T.append((e.band, "TP+100%/-50%", e.entry, x, 1 if x == tp else bid[x] / cost - 1 if x == s else mid[x] / cost - 1, mid / cost) + g)
+    end = mid.index[-1]
+    for lv in (.5, 1.5, 2, 3):
+        t = first(mid >= (1 + lv) * cost)
+        T.append((e.band, f"TP+{lv:.0%}", e.entry, t or end, lv if t is not None else mid[end] / cost - 1, mid / cost) + g)
+    for n in (126, 189):
+        tn = mid.index[min(n, len(mid) - 1)]; x = min(tp or tn, tn)
+        T.append((e.band, f"TP+100%/{n}d", e.entry, x, 1 if x == tp else bid[x] / cost - 1, mid / cost) + g)
+    for arm, tr in ((2, .7), (1.5, .75)):                                       # trailing stop: armed at +100% / +50%, sell at the bid 30% / 25% off the peak mid
+        pk = mid.cummax(); t = first((pk >= arm * cost) & (bid <= tr * pk))
+        T.append((e.band, f"trail {1 - tr:.0%} from +{arm - 1:.0%}", e.entry, t or end, (bid[t] if t is not None else mid[end]) / cost - 1, mid / cost) + g)
 T = pd.DataFrame(T, columns=["band", "ex", "entry", "out", "ret", "path"] + GATES)
-print("bands so far:", sorted(T.band.unique()), "trades/exit", len(T) // 5)
+print("bands so far:", sorted(T.band.unique()), "trades/exit", len(T) // T.ex.nunique())
 deep = T.band.isin([-.5, -.4])                                                  # mix: TP +100% on deep bands, RSI > 70 or 42d on the rest
 T = pd.concat([T, T[(deep & (T.ex == "TP+100%")) | (~deep & (T.ex == "RSI>70/42d"))].assign(ex="mix")]).sort_values("entry", kind="stable")
 ALL, S = sorted(T.band.unique()), ((.05, .25), (.08, .4))

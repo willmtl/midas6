@@ -605,3 +605,22 @@ Regime gates and a -50% stop on the real-quote book (gate read on the signal row
 As in the model: no gate beats taking every signal (each halves the trades and the CAGR with it; the one +2 points,
 "not QQQ RSI x SMA14" on the mix, is within the ±1.5 ordering noise plus selection). The -50% stop costs 11 points
 CAGR and adds DD: the calls that halve mostly come back. Keep: every signal, no stop.
+
+Other take-profit levels, TP or time stop, trailing stops, real quotes (CAGR / max DD, flat size):
+
+| exit | -50/-40 5% / 25% | -50/-40 8% / 40% | all bands 5% / 25% |
+|---|---|---|---|
+| TP +50% | 9.7 / -15.9 | 15.8 / -25.4 | 8.9 / -25.0 |
+| TP +100% | 17.0 / -14.7 | 27.2 / -23.8 | -3.1 / -52.4 |
+| TP +150% | 13.5 / -26.4 | 20.9 / -39.2 | -3.2 / -51.5 |
+| TP +200% | 15.9 / -27.1 | 23.9 / -42.4 | -4.9 / -51.5 |
+| TP +300% | **24.1 / -19.1** | **39.4 / -29.5** | -3.8 / -51.5 |
+| TP +100% or 126 sessions (bid) | 11.3 / -16.8 | 18.1 / -26.4 | -0.9 / -47.3 |
+| TP +100% or 189 sessions | 15.5 / -14.7 | 24.7 / -23.8 | -1.6 / -44.2 |
+| trail 30% off peak, armed at +100% | 13.5 / -25.0 | 20.5 / -36.5 | -6.1 / -54.6 |
+| trail 25% off peak, armed at +50% | 8.5 / -22.1 | 13.5 / -34.5 | -0.4 / -42.3 |
+
+TP +300% on -50/-40 tops the table but the curve (+100 17, +150 13.5, +200 16, +300 24) isn't monotone: 73 trades,
+a few 2020-21 calls that ran to +300% carry it, and open calls are marked at the mid. Treat as noise until more data;
+TP +100% stays the robust pick. Trailing stops and time stops lose to plain TP on every book. On the shallow bands only
+TP +50% or RSI > 70 or 42d makes money.
