@@ -15,6 +15,7 @@ BASE = {(False, -.2): "RSI first < 35", (False, -.25): "wRSI first < 35", (False
 r = pd.read_pickle("engine/.cache/bounce_rows.pkl")
 r = r[np.array([BASE.get((a, b)) == t for a, b, t in zip(r.idx, r.band, r.trig)])].sort_values("date")
 r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
+GATES = ["QQQ below 200d", "VIX 15% off its 10d peak", "QQQ RSI x SMA14 in 5d", "SPY weekly RSI < 40", "wRSI > its EMA9", "QQQ <= -20%"]
 px = yf.download(sorted(r.t.unique()) + ["^IRX"], start="1996-01-01", auto_adjust=True, progress=False)["Close"]
 rate = px.pop("^IRX").ffill() / 100
 lr = np.log(px).diff()
@@ -69,14 +70,14 @@ def trade(t, f, x):
 rows = []
 for (idx, b), g in r.groupby(["idx", "band"]):
     last = {}
-    for e in g.itertuples():
+    for _, e in g.iterrows():
         s = px[e.t].dropna()
         nxt = s.index[s.index > e.date]
         if not len(nxt) or (e.t in last and s.index.get_loc(nxt[0]) - last[e.t] < 63):
             continue
         last[e.t] = s.index.get_loc(nxt[0])
         for x in (.1, .2, .3):
-            rows.append(trade(e.t, nxt[0], x) | dict(t=e.t, entry=nxt[0], idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress))
+            rows.append(trade(e.t, nxt[0], x) | dict(t=e.t, entry=nxt[0], idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress, **e[GATES]))
 z = pd.DataFrame(rows)
 z.to_pickle("engine/.cache/leaps_bounce_bs.pkl")
 EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
@@ -91,20 +92,24 @@ for lab, m in [("all", z.entry > "1990")] + list(per.items()) + [("+ stress (VIX
 # shortcut: open calls are carried at cost, so max DD only sees realized losses; upgrade to daily marks if it matters.
 print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (realized), worst year %, max open % of equity")
 y = z[(z.strike == "1.1x") & ~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values("entry")
-for bands in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2]):
+RUNS = [(b, "", w, c) for b in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2])
+        for w, c in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15))]
+RUNS += [(b, g, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for g in GATES + ["not " + g for g in GATES] for w, c in ((.04, 1), (.05, .25))]
+for bands, gate, w, cap in RUNS:
     q = y[y.band.isin(bands)]
-    for w, cap in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15)):
-        cash, pos, eq, top = 1.0, [], {}, 0
-        for e in q.itertuples():
-            for p in [p for p in pos if p[0] <= e.entry]:
-                cash += p[1] * (1 + p[2]); pos.remove(p); eq[p[0]] = cash + sum(o[1] for o in pos)
-            nav = cash + sum(o[1] for o in pos)
-            amt = max(min(w * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
-            cash -= amt; pos.append((e.out, amt, e.ret))
-            top = max(top, sum(o[1] for o in pos) / max(nav, 1e-12))
-        for p in sorted(pos):
-            cash += p[1] * (1 + p[2]); eq[p[0]] = cash + sum(o[1] for o in pos if o[0] > p[0])
-        s = pd.Series(eq).sort_index().groupby(level=0).last()
-        yrs = (s.index[-1] - q.entry.iloc[0]).days / 365.25
-        print(f"bands {bands} w {w:.0%} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(s / s.cummax() - 1).min() * 100:6.1f}"
-              f"  worst year {s.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
+    if gate:
+        q = q[q[gate.removeprefix("not ")].astype(bool) ^ gate.startswith("not ")]
+    cash, pos, eq, top = 1.0, [], {}, 0
+    for e in q.itertuples():
+        for p in [p for p in pos if p[0] <= e.entry]:
+            cash += p[1] * (1 + p[2]); pos.remove(p); eq[p[0]] = cash + sum(o[1] for o in pos)
+        nav = cash + sum(o[1] for o in pos)
+        amt = max(min(w * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
+        cash -= amt; pos.append((e.out, amt, e.ret))
+        top = max(top, sum(o[1] for o in pos) / max(nav, 1e-12))
+    for p in sorted(pos):
+        cash += p[1] * (1 + p[2]); eq[p[0]] = cash + sum(o[1] for o in pos if o[0] > p[0])
+    s = pd.Series(eq).sort_index().groupby(level=0).last()
+    yrs = (s.index[-1] - q.entry.iloc[0]).days / 365.25
+    print(f"bands {bands} {gate} w {w:.0%} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(s / s.cummax() - 1).min() * 100:6.1f}"
+          f"  worst year {s.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")

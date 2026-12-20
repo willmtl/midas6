@@ -390,3 +390,17 @@ shallow bands; capped = small return. Use only as a small sleeve (-50/-40 bands,
 Real quotes (ThetaData, 2020+, 1.1x) vs model, TP +100% mean / win: -50% band 78% / 88% vs 66% / 84% (n=17);
 -40% band 41% / 71% vs 42% / 72% (n=56). The model matches real fills on TP +100%; it overstates stop and RSI > 70 exits
 (stops at the bid whipsaw). -30/-25/-20 real bands: run still fetching.
+
+Market-regime gates on the portfolio (model, 1.1x, TP +100%, w 5% / cap 25%; baseline -50,-40: 6.4 CAGR / -25.0 DD;
+all bands: 12.3 / -26.8). No gate beats the baseline: each one cuts trades and CAGR more than drawdown.
+
+| gate | -50,-40 CAGR / DD (n) | all bands CAGR / DD (n) |
+|---|---|---|
+| QQQ below 200d | 4.1 / -25.0 (237) | 5.6 / -42.0 (1004) |
+| not QQQ below 200d | 3.2 / -19.3 (69) | 9.5 / -25.7 (675) |
+| QQQ <= -20% | 2.5 / -22.2 (183) | 0.4 / -47.3 (614) |
+| not QQQ <= -20% | 4.2 / -25.0 (123) | 11.5 / -27.0 (1065) |
+| QQQ RSI x SMA14 in 5d | 4.4 / -17.8 (105) | 8.2 / -32.1 (603) |
+| SPY weekly RSI < 40 | 3.8 / -17.0 (178) | 5.2 / -32.8 (689) |
+| not SPY weekly RSI < 40 | 2.6 / -25.0 (128) | 10.5 / -35.1 (990) |
+| VIX 15% off its 10d peak | 2.6 / -14.3 (32) | 3.9 / -33.8 (250) |
