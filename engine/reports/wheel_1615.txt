@@ -1,0 +1,5 @@
+QQQ wheel, options at 16:15 (EOD)
+  live (+roll)                 cagr 31.31 sharpe 1.83 max_dd -9.56 cagr 2020-22 35.20 cagr 2023+ 28.54
+  hold to expiry (no roll)     cagr 26.16 sharpe 1.41 max_dd -17.10 cagr 2020-22 28.52 cagr 2023+ 24.26
+  +roll, take 50% puts+calls   cagr 19.76 sharpe 1.12 max_dd -18.91 cagr 2020-22 17.86 cagr 2023+ 21.12
+  +roll, take 50% calls        cagr 29.60 sharpe 1.64 max_dd -12.53 cagr 2020-22 33.73 cagr 2023+ 26.67
