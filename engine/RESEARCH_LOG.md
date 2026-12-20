@@ -11186,3 +11186,9 @@ B. Entry threshold, Sharpe all / OOS, EOD: live 1.81/1.71; <28 1.84/1.78; <30 1.
 C. Signal at 15:50 (RSI with the 15:50 price, 1698/1710 sessions): 1.88 vs 1.90 EOD, 1.69 vs 1.73 15:50. Tradeable.
 D. Without 2020-03-13 and 2026-11-23: live 1.78 / 1.60, RSI < 30 1.82 / 1.64, < 32 1.85 / 1.70, < 34 1.90 / 1.74. Edge survives, smaller.
 Still a splice (put buy-back and switch ignored). Next: real backtest before any live change.
+
+## 2026-12-20 Wheel page tab: hold QQQ while RSI(14) < 30
+`engine/experiments/wheel_rsi30_page.py` (run with `_run_1550.py`) -> `engine/reports/qqq_wheel_rsi30_chart.json` -> `qqq_wheel_rsi30.html`, spliced into `qqq_wheel.html` as tab 17 (not repacked: keeps hand edits).
+15:50 options, CAGR / Sharpe / max DD: live 27.11 / 1.63 / -11.12; + hold QQQ RSI < 30 30.46 / 1.73 / -11.14; < 32 32.27 / 1.78 / -11.38.
+Sharpe IS 2020-23 / OOS 2024+ (equity-sliced): live 1.89 / 1.30, < 30 1.98 / 1.43. 12 episodes, 22 sessions. RSI needs pre-2020 warm-up (without it: 15 episodes, spurious March 2020 signals).
+Still a splice of daily returns (no buy-shares step in wheel.py). Status: candidate, not in live.
