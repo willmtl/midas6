@@ -10842,3 +10842,28 @@ they lose more than levering the wheel. Don't add them. (Flat-vol BS underprices
 | book_new roll x3 / unlimited | 15.28 | 1.22 | -19.8 | 6.0 | 22.7 | 50 | 55 | +125 | +18 |
 
 Verdict: refuted (book_current roll x1 ties: same CAGR, Sharpe 1.48 vs 1.41, worse DD and 2020-22; book_new loses 6 CAGR points). Rolling does not add option P&L (options % unchanged or lower) and removes the assigned shares that carry the book's return (shares +254% -> +140% on book_new). Deeper DD, worse 2020-22 in every variant. On the wheel, assignment is the right action; the standalone short put's roll result (five_plans) does not transfer, because there the alternative to rolling was booking the loss, here it is owning the pullback.
+
+## 2026-12-20 GEX gate on the 0DTE condor, 16:15 vs 15:50 GEX (`gex_gate.py`)
+
+Prior-session SPY GEX from the 15:50 chain instead of the 16:15 close: sign changes on 6 of 1,355 days (GEX > 0 476 -> 482). Reports: `reports/gex_gate_1615.txt`, `gex_gate_1550.txt`.
+- 1m marks, GEX > 0: 16:15 CAGR 17.2% Sh 1.52 (IS 1.40 / OOS 1.67) DD -7.9%; 15:50 17.1% Sh 1.52 (1.52 / 1.53) DD -7.9%.
+- 1s replay (real fills), GEX > 0: 16:15 CAGR 3.0% Sh 0.35 (IS 1.02 / OOS -0.23) DD -25.1%; 15:50 3.1% Sh 0.35 (1.17 / -0.36) DD -25.1%. GEX < 0: Sh -0.24 / -0.25.
+Verdict: quote time doesn't matter for the gate. The gate helps on the 1-minute book only; on 1-second fills the gated condor is still not worth trading (Sharpe 0.35, OOS negative). Stays refuted.
+
+## 2026-12-20 CPI straddle / iron fly, 16:15 vs 15:50 (`cpi_iron_fly.py`)
+
+68 CPI events, short QQQ straddle / iron fly into the release. Reports: `reports/cpi_iron_fly_1615.txt`, `cpi_iron_fly_1550.txt`. CAGR / Sharpe / DD:
+- Standalone naked x1: 16:15 -0.64 / -0.21 / -7.67; 15:50 -1.57 / -0.54 / -10.18. Fly f5% risk 3%: -0.57 / -0.24 -> -1.45 / -0.66.
+- Wheel alone (this script's version): 32.67 / 1.84 / -10.78 -> 26.14 / 1.53 / -13.48.
+- Best add-on, fly f5% risk 1%: 32.42 / 1.83 -> 25.53 / 1.50 / -13.44; naked x0.5: 32.26 / 1.82 -> 25.16 / 1.48. Every add-on is below the wheel alone at both quote times.
+Verdict: worse at 15:50 (the 15:50 mid sells less premium into the event). Still refuted.
+
+## 2026-12-20 GEX regime straddle / strangle, 16:15 vs 15:50 (`gex_regime.py`)
+
+Fixed a crash in section (b): with AT off the empty quote frame had a RangeIndex (`q.index.normalize()`). With AT off the TP / stop / roll rows equal hold (they need intraday quotes). Reports: `reports/gex_regime_1615.txt`, `gex_regime_1550.txt`. Per trade % of spot, t (IS t / OOS t):
+- (a) unchanged: GEX < 0 days move ~1.8x more (SPY |ret| 1.02 vs 0.56, QQQ 1.37 vs 0.79) at both quote times.
+- SPY straddle sell GEX > 0: 16:15 +0.047 t 1.8 (1.0 / 1.8); 15:50 +0.056 t 2.2 (1.4 / 2.0).
+- SPY strangle sell GEX > 0: +0.033 t 2.0 (1.4 / 1.4) -> +0.043 t 2.7 (2.0 / 1.8).
+- QQQ straddle sell GEX > 0: +0.071 t 2.2 (2.3 / 0.8) -> +0.089 t 2.7 (2.7 / 1.1).
+- Every-day sells: SPY straddle +0.021 t 0.9 -> +0.034 t 1.5; QQQ straddle -0.013 -> +0.002.
+Verdict: 15:50 is slightly better for short premium here (t up ~0.5), but nothing reaches the |t| >= 3.4 bar and QQQ OOS stays t ~1. GEX sets range size, not a tradeable premium edge. Still refuted.

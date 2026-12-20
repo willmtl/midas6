@@ -1,0 +1,100 @@
+
+=== SPY: 1711 sessions, GEX > 0 on 39% (GEX / 20d $vol, median -0.030)
+(a) next-day |ret| % and next-5d RV % by GEX quintile (1 = most negative) and sign:
+q           1      2      3      4      5
+absret   0.97   0.98   1.12   0.66   0.47
+rv5     18.81  17.17  20.01  13.07  10.67
+gex     GEX<0  GEX>0
+absret   1.02   0.56
+rv5     18.67  11.75
+(b) per trade, % of spot: n mean t win | IS | OOS ; short P&L in % of the credit; trades/yr x mean = %/yr at 1x notional
+  straddle sell, every day  hold            1329 +0.021 t +0.9 win  60% |  644 +0.031 t +0.8 win  59% |  685 +0.012 t +0.5 win  60% | prem +2.3% | +4.1%/yr
+  straddle sell, every day  TP              1329 +0.021 t +0.9 win  60% |  644 +0.031 t +0.8 win  59% |  685 +0.012 t +0.5 win  60% | prem +2.3% | +4.1%/yr
+  straddle sell, every day  stop            1329 +0.021 t +0.9 win  60% |  644 +0.031 t +0.8 win  59% |  685 +0.012 t +0.5 win  60% | prem +2.3% | +4.1%/yr
+  straddle sell, every day  roll at stop    1329 +0.021 t +0.9 win  60% |  644 +0.031 t +0.8 win  59% |  685 +0.012 t +0.5 win  60% | prem +2.3% | +4.1%/yr
+  straddle sell, every day  roll exp losing 1329 +0.021 t +0.9 win  60% |  644 +0.031 t +0.8 win  59% |  685 +0.012 t +0.5 win  60% | prem +2.3% | +4.1%/yr
+  straddle sell, GEX>0      hold             549 +0.047 t +1.8 win  64% |  292 +0.043 t +1.0 win  63% |  257 +0.052 t +1.8 win  65% | prem +8.6% | +3.9%/yr
+  straddle sell, GEX>0      TP               549 +0.047 t +1.8 win  64% |  292 +0.043 t +1.0 win  63% |  257 +0.052 t +1.8 win  65% | prem +8.6% | +3.9%/yr
+  straddle sell, GEX>0      stop             549 +0.047 t +1.8 win  64% |  292 +0.043 t +1.0 win  63% |  257 +0.052 t +1.8 win  65% | prem +8.6% | +3.9%/yr
+  straddle sell, GEX>0      roll at stop     549 +0.047 t +1.8 win  64% |  292 +0.043 t +1.0 win  63% |  257 +0.052 t +1.8 win  65% | prem +8.6% | +3.9%/yr
+  straddle sell, GEX>0      roll exp losing  549 +0.047 t +1.8 win  64% |  292 +0.043 t +1.0 win  63% |  257 +0.052 t +1.8 win  65% | prem +8.6% | +3.9%/yr
+  straddle sell, GEX<0      hold             872 +0.006 t +0.2 win  56% |  418 +0.028 t +0.5 win  55% |  454 -0.015 t -0.4 win  57% | prem -2.1% | +0.7%/yr
+  straddle sell, GEX<0      TP               872 +0.006 t +0.2 win  56% |  418 +0.028 t +0.5 win  55% |  454 -0.015 t -0.4 win  57% | prem -2.1% | +0.7%/yr
+  straddle sell, GEX<0      stop             872 +0.006 t +0.2 win  56% |  418 +0.028 t +0.5 win  55% |  454 -0.015 t -0.4 win  57% | prem -2.1% | +0.7%/yr
+  straddle sell, GEX<0      roll at stop     872 +0.006 t +0.2 win  56% |  418 +0.028 t +0.5 win  55% |  454 -0.015 t -0.4 win  57% | prem -2.1% | +0.7%/yr
+  straddle sell, GEX<0      roll exp losing  872 +0.006 t +0.2 win  56% |  418 +0.028 t +0.5 win  55% |  454 -0.015 t -0.4 win  57% | prem -2.1% | +0.7%/yr
+  straddle buy, GEX<0       hold             872 -0.022 t -0.7 win  44% |  418 -0.050 t -0.9 win  44% |  454 +0.004 t +0.1 win  43% | prem -2.1% | -2.8%/yr
+  straddle buy, GEX<0       TP               872 -0.022 t -0.7 win  44% |  418 -0.050 t -0.9 win  44% |  454 +0.004 t +0.1 win  43% | prem -2.1% | -2.8%/yr
+  straddle buy, every day   hold            1329 -0.035 t -1.5 win  40% |  644 -0.049 t -1.2 win  40% |  685 -0.022 t -0.8 win  39% | prem +2.3% | -6.9%/yr
+  straddle buy, every day   TP              1329 -0.035 t -1.5 win  40% |  644 -0.049 t -1.2 win  40% |  685 -0.022 t -0.8 win  39% | prem +2.3% | -6.9%/yr
+  strangle sell, every day  hold            1331 +0.021 t +1.4 win  73% |  646 +0.037 t +1.6 win  73% |  685 +0.005 t +0.3 win  74% | prem +6.6% | +4.0%/yr
+  strangle sell, every day  TP              1331 +0.021 t +1.4 win  73% |  646 +0.037 t +1.6 win  73% |  685 +0.005 t +0.3 win  74% | prem +6.6% | +4.0%/yr
+  strangle sell, every day  stop            1331 +0.021 t +1.4 win  73% |  646 +0.037 t +1.6 win  73% |  685 +0.005 t +0.3 win  74% | prem +6.6% | +4.0%/yr
+  strangle sell, every day  roll at stop    1331 +0.021 t +1.4 win  73% |  646 +0.037 t +1.6 win  73% |  685 +0.005 t +0.3 win  74% | prem +6.6% | +4.0%/yr
+  strangle sell, every day  roll exp losing 1331 +0.021 t +1.4 win  73% |  646 +0.037 t +1.6 win  73% |  685 +0.005 t +0.3 win  74% | prem +6.6% | +4.0%/yr
+  strangle sell, GEX>0      hold             551 +0.033 t +2.0 win  76% |  295 +0.036 t +1.4 win  74% |  256 +0.028 t +1.4 win  79% | prem +18.0% | +2.7%/yr
+  strangle sell, GEX>0      TP               551 +0.033 t +2.0 win  76% |  295 +0.036 t +1.4 win  74% |  256 +0.028 t +1.4 win  79% | prem +18.0% | +2.7%/yr
+  strangle sell, GEX>0      stop             551 +0.033 t +2.0 win  76% |  295 +0.036 t +1.4 win  74% |  256 +0.028 t +1.4 win  79% | prem +18.0% | +2.7%/yr
+  strangle sell, GEX>0      roll at stop     551 +0.033 t +2.0 win  76% |  295 +0.036 t +1.4 win  74% |  256 +0.028 t +1.4 win  79% | prem +18.0% | +2.7%/yr
+  strangle sell, GEX>0      roll exp losing  551 +0.033 t +2.0 win  76% |  295 +0.036 t +1.4 win  74% |  256 +0.028 t +1.4 win  79% | prem +18.0% | +2.7%/yr
+  strangle sell, GEX<0      hold             872 +0.017 t +0.9 win  71% |  417 +0.048 t +1.5 win  71% |  455 -0.011 t -0.4 win  71% | prem +0.0% | +2.2%/yr
+  strangle sell, GEX<0      TP               872 +0.017 t +0.9 win  71% |  417 +0.048 t +1.5 win  71% |  455 -0.011 t -0.4 win  71% | prem +0.0% | +2.2%/yr
+  strangle sell, GEX<0      stop             872 +0.017 t +0.9 win  71% |  417 +0.048 t +1.5 win  71% |  455 -0.011 t -0.4 win  71% | prem +0.0% | +2.2%/yr
+  strangle sell, GEX<0      roll at stop     872 +0.017 t +0.9 win  71% |  417 +0.048 t +1.5 win  71% |  455 -0.011 t -0.4 win  71% | prem +0.0% | +2.2%/yr
+  strangle sell, GEX<0      roll exp losing  872 +0.017 t +0.9 win  71% |  417 +0.048 t +1.5 win  71% |  455 -0.011 t -0.4 win  71% | prem +0.0% | +2.2%/yr
+  strangle buy, GEX<0       hold             872 -0.025 t -1.3 win  29% |  417 -0.058 t -1.8 win  29% |  455 +0.005 t +0.2 win  29% | prem +0.0% | -3.3%/yr
+  strangle buy, GEX<0       TP               872 -0.025 t -1.3 win  29% |  417 -0.058 t -1.8 win  29% |  455 +0.005 t +0.2 win  29% | prem +0.0% | -3.3%/yr
+  strangle buy, every day   hold            1331 -0.028 t -1.9 win  26% |  646 -0.046 t -2.0 win  27% |  685 -0.010 t -0.6 win  26% | prem +6.6% | -5.4%/yr
+  strangle buy, every day   TP              1331 -0.028 t -1.9 win  26% |  646 -0.046 t -2.0 win  27% |  685 -0.010 t -0.6 win  26% | prem +6.6% | -5.4%/yr
+
+=== QQQ: 1711 sessions, GEX > 0 on 43% (GEX / 20d $vol, median -0.013)
+(a) next-day |ret| % and next-5d RV % by GEX quintile (1 = most negative) and sign:
+q           1      2      3      4      5
+absret   1.25   1.54   1.31   0.87   0.64
+rv5     24.57  27.89  22.64  17.82  13.77
+gex     GEX<0  GEX>0
+absret   1.37   0.79
+rv5     25.29  16.20
+(b) per trade, % of spot: n mean t win | IS | OOS ; short P&L in % of the credit; trades/yr x mean = %/yr at 1x notional
+  straddle sell, every day  hold            1206 -0.013 t -0.4 win  58% |  533 +0.004 t +0.1 win  58% |  673 -0.026 t -0.7 win  58% | prem -0.9% | -2.3%/yr
+  straddle sell, every day  TP              1206 -0.013 t -0.4 win  58% |  533 +0.004 t +0.1 win  58% |  673 -0.026 t -0.7 win  58% | prem -0.9% | -2.3%/yr
+  straddle sell, every day  stop            1206 -0.013 t -0.4 win  58% |  533 +0.004 t +0.1 win  58% |  673 -0.026 t -0.7 win  58% | prem -0.9% | -2.3%/yr
+  straddle sell, every day  roll at stop    1206 -0.013 t -0.4 win  58% |  533 +0.004 t +0.1 win  58% |  673 -0.026 t -0.7 win  58% | prem -0.9% | -2.3%/yr
+  straddle sell, every day  roll exp losing 1206 -0.013 t -0.4 win  58% |  533 +0.004 t +0.1 win  58% |  673 -0.026 t -0.7 win  58% | prem -0.9% | -2.3%/yr
+  straddle sell, GEX>0      hold             598 +0.071 t +2.2 win  62% |  253 +0.127 t +2.3 win  63% |  345 +0.029 t +0.8 win  61% | prem +7.0% | +6.3%/yr
+  straddle sell, GEX>0      TP               598 +0.071 t +2.2 win  62% |  253 +0.127 t +2.3 win  63% |  345 +0.029 t +0.8 win  61% | prem +7.0% | +6.3%/yr
+  straddle sell, GEX>0      stop             598 +0.071 t +2.2 win  62% |  253 +0.127 t +2.3 win  63% |  345 +0.029 t +0.8 win  61% | prem +7.0% | +6.3%/yr
+  straddle sell, GEX>0      roll at stop     598 +0.071 t +2.2 win  62% |  253 +0.127 t +2.3 win  63% |  345 +0.029 t +0.8 win  61% | prem +7.0% | +6.3%/yr
+  straddle sell, GEX>0      roll exp losing  598 +0.071 t +2.2 win  62% |  253 +0.127 t +2.3 win  63% |  345 +0.029 t +0.8 win  61% | prem +7.0% | +6.3%/yr
+  straddle sell, GEX<0      hold             703 -0.055 t -1.2 win  55% |  359 -0.046 t -0.6 win  54% |  344 -0.065 t -1.1 win  56% | prem -5.7% | -5.7%/yr
+  straddle sell, GEX<0      TP               703 -0.055 t -1.2 win  55% |  359 -0.046 t -0.6 win  54% |  344 -0.065 t -1.1 win  56% | prem -5.7% | -5.7%/yr
+  straddle sell, GEX<0      stop             703 -0.055 t -1.2 win  55% |  359 -0.046 t -0.6 win  54% |  344 -0.065 t -1.1 win  56% | prem -5.7% | -5.7%/yr
+  straddle sell, GEX<0      roll at stop     703 -0.055 t -1.2 win  55% |  359 -0.046 t -0.6 win  54% |  344 -0.065 t -1.1 win  56% | prem -5.7% | -5.7%/yr
+  straddle sell, GEX<0      roll exp losing  703 -0.055 t -1.2 win  55% |  359 -0.046 t -0.6 win  54% |  344 -0.065 t -1.1 win  56% | prem -5.7% | -5.7%/yr
+  straddle buy, GEX<0       hold             703 +0.015 t +0.3 win  44% |  359 -0.008 t -0.1 win  44% |  344 +0.038 t +0.6 win  44% | prem -5.7% | +1.5%/yr
+  straddle buy, GEX<0       TP               703 +0.015 t +0.3 win  44% |  359 -0.008 t -0.1 win  44% |  344 +0.038 t +0.6 win  44% | prem -5.7% | +1.5%/yr
+  straddle buy, every day   hold            1206 -0.021 t -0.7 win  41% |  533 -0.051 t -1.0 win  41% |  673 +0.003 t +0.1 win  41% | prem -0.9% | -3.7%/yr
+  straddle buy, every day   TP              1206 -0.021 t -0.7 win  41% |  533 -0.051 t -1.0 win  41% |  673 +0.003 t +0.1 win  41% | prem -0.9% | -3.7%/yr
+  strangle sell, every day  hold            1218 +0.001 t +0.0 win  72% |  537 +0.038 t +1.2 win  73% |  681 -0.029 t -1.2 win  72% | prem -3.6% | +0.1%/yr
+  strangle sell, every day  TP              1218 +0.001 t +0.0 win  72% |  537 +0.038 t +1.2 win  73% |  681 -0.029 t -1.2 win  72% | prem -3.6% | +0.1%/yr
+  strangle sell, every day  stop            1218 +0.001 t +0.0 win  72% |  537 +0.038 t +1.2 win  73% |  681 -0.029 t -1.2 win  72% | prem -3.6% | +0.1%/yr
+  strangle sell, every day  roll at stop    1218 +0.001 t +0.0 win  72% |  537 +0.038 t +1.2 win  73% |  681 -0.029 t -1.2 win  72% | prem -3.6% | +0.1%/yr
+  strangle sell, every day  roll exp losing 1218 +0.001 t +0.0 win  72% |  537 +0.038 t +1.2 win  73% |  681 -0.029 t -1.2 win  72% | prem -3.6% | +0.1%/yr
+  strangle sell, GEX>0      hold             602 +0.039 t +1.9 win  75% |  255 +0.089 t +2.7 win  76% |  347 +0.003 t +0.1 win  75% | prem +9.1% | +3.5%/yr
+  strangle sell, GEX>0      TP               602 +0.039 t +1.9 win  75% |  255 +0.089 t +2.7 win  76% |  347 +0.003 t +0.1 win  75% | prem +9.1% | +3.5%/yr
+  strangle sell, GEX>0      stop             602 +0.039 t +1.9 win  75% |  255 +0.089 t +2.7 win  76% |  347 +0.003 t +0.1 win  75% | prem +9.1% | +3.5%/yr
+  strangle sell, GEX>0      roll at stop     602 +0.039 t +1.9 win  75% |  255 +0.089 t +2.7 win  76% |  347 +0.003 t +0.1 win  75% | prem +9.1% | +3.5%/yr
+  strangle sell, GEX>0      roll exp losing  602 +0.039 t +1.9 win  75% |  255 +0.089 t +2.7 win  76% |  347 +0.003 t +0.1 win  75% | prem +9.1% | +3.5%/yr
+  strangle sell, GEX<0      hold             706 -0.017 t -0.6 win  71% |  356 +0.022 t +0.5 win  72% |  350 -0.057 t -1.3 win  69% | prem -10.4% | -1.8%/yr
+  strangle sell, GEX<0      TP               706 -0.017 t -0.6 win  71% |  356 +0.022 t +0.5 win  72% |  350 -0.057 t -1.3 win  69% | prem -10.4% | -1.8%/yr
+  strangle sell, GEX<0      stop             706 -0.017 t -0.6 win  71% |  356 +0.022 t +0.5 win  72% |  350 -0.057 t -1.3 win  69% | prem -10.4% | -1.8%/yr
+  strangle sell, GEX<0      roll at stop     706 -0.017 t -0.6 win  71% |  356 +0.022 t +0.5 win  72% |  350 -0.057 t -1.3 win  69% | prem -10.4% | -1.8%/yr
+  strangle sell, GEX<0      roll exp losing  706 -0.017 t -0.6 win  71% |  356 +0.022 t +0.5 win  72% |  350 -0.057 t -1.3 win  69% | prem -10.4% | -1.8%/yr
+  strangle buy, GEX<0       hold             706 -0.001 t -0.0 win  29% |  356 -0.045 t -1.0 win  28% |  350 +0.043 t +1.0 win  31% | prem -10.4% | -0.1%/yr
+  strangle buy, GEX<0       TP               706 -0.001 t -0.0 win  29% |  356 -0.045 t -1.0 win  28% |  350 +0.043 t +1.0 win  31% | prem -10.4% | -0.1%/yr
+  strangle buy, every day   hold            1218 -0.016 t -0.8 win  27% |  537 -0.059 t -1.8 win  27% |  681 +0.018 t +0.7 win  28% | prem -3.6% | -2.9%/yr
+  strangle buy, every day   TP              1218 -0.016 t -0.8 win  27% |  537 -0.059 t -1.8 win  27% |  681 +0.018 t +0.7 win  28% | prem -3.6% | -2.9%/yr
+
+T-bill: 2.93%/yr mean over the window
+ Container deck-rotation-5df245-backend-run-5a0833c47df1 Creating 
+ Container deck-rotation-5df245-backend-run-5a0833c47df1 Created
