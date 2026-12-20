@@ -10748,3 +10748,25 @@ quotes. Sharpe all / 2022+ (annualised by DTE). "tst" = stop at the short strike
 Verdict: nothing beats the plain short put 0.20 held to expiry (30-45 DTE). Best alternative: put BWB 0.40 / ratio 1x0.45
 at 30 DTE with a 50% take profit, only when QQQ > 200d / VIX/VXV < 0.9. Never stop-and-roll. User's BWB deltas and call
 BWB fail. Todo: 15:50 ET quotes, overlay the gated BWB/ratio on the wheel (wheel_ratio_overlay.py).
+
+## 2026-12-20 SPXW 0DTE break-even condor: definitive 1-second stop replay (`beic_1s.py`)
+
+8,423 of 8,458 condors replayed on ThetaData 1-second NBBO, with 1 s latency to the stop fill. Stops per condor rise from 0.57 (1m) to 0.64 (1s).
+
+| book | P&L / CAGR | Sharpe (IS / OOS) | max DD | by year |
+|---|---|---|---|---|
+| 1-minute marks | CAGR +19.8% | 1.09 (1.95 / 0.41) | -23% | 2021 +36, 2022 +34, 2023 +33, 2024 +20, 2025 +21, 2026 -17 |
+| **1-second real fills** | -0.023 pts/condor, CAGR **-0.5%** | **0.05 (1.26 / -1.02)** | **-44.0%** | 2021 +26, 2022 +16, 2023 +13, 2024 -16, 2025 -7, 2026 -26 |
+
+Verdict: refuted. The edge in the 1-minute book was the stop fills. On real 1-second fills the condor loses money from 2024 on and has a 44% drawdown. The X "break-even iron condor" does not survive tick-level stops. (The GEX>0 gate on the 1s book still needs a run, after the SPY 15:50 fetch.)
+
+### Intraday gamma flip + walls playbook on SPY / QQQ 5-minute bars (gex_flip.py): refuted (2026-12-20)
+Levels for each session from the prior close's IVs and that session's OCC open interest (flip = GEX profile zero crossing
+nearest spot, walls = max-OI strikes <= 7 DTE); 2020-03 to 2026, ~1600 sessions per ticker, 1 bp a side, % of spot.
+Claim "fade above the flip, follow below": no. SPY move fade above -0.025% (t -1.0), follow below -0.013% (t -0.4);
+QQQ fade above -0.038% (t -1.3), follow below +0.031% (t +0.7, IS +0.012 / OOS +0.061, never t > 1).
+Fade with a flip stop is worse (SPY above -0.026%, t -2.1). TP variants (fade to the open, follow to 2x the move) hit
+40-84% of the time but average <= +0.001%. Flip breaks: SPY short -0.037% (t -1.6) / long -0.023%, QQQ +0.02% (t < 1),
+put-wall target hit 0-3%. Walls do not hold: call wall short SPY -0.079% (t -3.1), QQQ -0.05 to -0.15%; put wall long
+SPY -0.157% (t -2.9), QQQ +0.070% (t 0.8, OOS -0.024%). Dealer gamma sets the day's range size (gex_regime (a)),
+not its direction or the levels price respects.
