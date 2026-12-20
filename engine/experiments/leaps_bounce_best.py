@@ -42,7 +42,7 @@ def ivr(tk, f):
     if len(iv) < 150 or iv.index[-1] != f:
         return None
     return (iv.iloc[-1] - iv.min()) / (iv.max() - iv.min())
-R = {}
+R, W = {}, []   # W: per trade, for the worst-trade table
 for e in real.itertuples():
     lg = leg(e.tk, e.entry, X)
     if lg is None:
@@ -60,10 +60,17 @@ for e in real.itertuples():
     pk = mid.cummax()                                                     # trail: once +50%, sell 25% off the peak
     R.setdefault("trail 25% after +50%", []).append(sell(fst((pk >= 1.5 * cost) & (mid <= .75 * pk))))
     R.setdefault("hold 21 sessions (bid)", []).append(end)
+    for sl in (.3, .4):   # call stop at the mid, else hold 21
+        R.setdefault(f"hold 21, call stop -{sl:.0%}", []).append(-sl if fst(mid <= (1 - sl) * cost) is not None else end)
+    for sl in (.1, .15):  # stock closes sl below entry: sell the call at that day's mid, else hold 21
+        R.setdefault(f"hold 21, stock stop -{sl:.0%}", []).append(sell(fst(px <= (1 - sl) * px.iloc[0])))
     c = setup(e.tk).adj_close[:e.entry]
     R.setdefault("iv", []).append(ROW[e.tk, e.entry, X]["iv"])
     R.setdefault("ivr", []).append(ivr(e.tk, e.entry))
     R.setdefault("iv/rv20", []).append(R["iv"][-1] / (c.pct_change().iloc[-20:].std() * 252 ** .5))
+    Q = setup("QQQ").adj_close[:e.entry]
+    W.append((e.tk, e.entry.date(), e.band, end, px.min() / px.iloc[0] - 1, px.iloc[-1] / px.iloc[0] - 1, R["iv"][-1], R["ivr"][-1],
+              Q.iloc[-1] / Q.iloc[-50:].mean() - 1, Q.iloc[-1] / Q.iloc[-252:].max() - 1, c.iloc[-1] / c.iloc[-6] - 1))
 print("\nexits inside 21 sessions, per trade:")
 for k, v in R.items():
     v = pd.Series(v)
@@ -75,3 +82,20 @@ for v in ("iv", "iv/rv20", "ivr"):
     g = R.drop(columns=["iv", "iv/rv20", "ivr"]).groupby(pd.qcut(R[v], 3), observed=True)
     print(f"\nby {v} tercile (n {R[v].notna().sum() // 3}/tercile), mean per trade:")
     print(g.mean().T.map("{:+.0%}".format).to_string())
+
+# Worst trades: what they share (stock low / day 21 within 21 sessions; QQQ vs its 50d avg and 252d high; stock 5d return into entry)
+W = pd.DataFrame(W, columns=["tk", "entry", "band", "hold21", "stock low", "stock d21", "iv", "ivr", "QQQ/50d", "QQQ off high", "stock 5d"])
+print("\nworst 12 by hold 21 (bid):")
+print(W.sort_values("hold21").head(12).round(2).to_string(index=False))
+print("\nmedians, worst 12 vs the rest:")
+w = W.hold21.rank() <= 12
+print(pd.concat([W[w].median(numeric_only=True), W[~w].median(numeric_only=True)], axis=1, keys=["worst 12", "rest"]).round(2).T.to_string())
+
+# Filters against the worst trades: mean / median / worst hold 21 and call +25%, kept vs skipped
+W["tp25"] = R["call +25%"].values
+F = {"iv <= .50": W.iv <= .5, "ivr <= .52": W.ivr <= .52, "QQQ off high > -20%": W["QQQ off high"] > -.2,
+     "QQQ off high > -20% or iv <= .45": (W["QQQ off high"] > -.2) | (W.iv <= .45), "QQQ/50d <= -5%": W["QQQ/50d"] <= -.05}
+print("\nfilters (n, hold 21 mean / median / worst, call +25% mean / worst; kept | skipped):")
+for k, m in F.items():
+    print(f"  {k:34} " + " | ".join(f"{m.sum() if j else (~m).sum():3} {x.hold21.mean():+.0%} / {x.hold21.median():+.0%} / {x.hold21.min():+.0%}, {x.tp25.mean():+.0%} / {x.tp25.min():+.0%}"
+                                     for j, x in ((1, W[m]), (0, W[~m]))))
