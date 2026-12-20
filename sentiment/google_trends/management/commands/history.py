@@ -1,5 +1,6 @@
 import http.client
 import json
+import os
 import queue
 import re
 import threading
@@ -63,10 +64,14 @@ class Command(BaseCommand):
                 time.sleep(PAUSE)
             return
 
-        with urllib.request.urlopen(PROXY_LIST, timeout=60) as r:  # untrusted list: keep only ip:port lines
-            proxies = queue.Queue()
-            for p in re.findall(r"^\d{1,3}(?:\.\d{1,3}){3}:\d{1,5}$", r.read().decode(errors="ignore"), re.M):
-                proxies.put(p)
+        proxies = queue.Queue()
+        if os.environ.get("TRENDS_PROXY"):  # paid rotating gateway (user:pass@host:port): a new IP per connection
+            for _ in range(len(todo) * 3):
+                proxies.put(os.environ["TRENDS_PROXY"])
+        else:
+            with urllib.request.urlopen(PROXY_LIST, timeout=60) as r:  # untrusted list: keep only ip:port lines
+                for p in re.findall(r"^\d{1,3}(?:\.\d{1,3}){3}:\d{1,5}$", r.read().decode(errors="ignore"), re.M):
+                    proxies.put(p)
         work = queue.Queue()
         for t in todo:
             work.put(t)
@@ -93,7 +98,7 @@ class Command(BaseCommand):
                         work.put((cat, week))
                         break
                     n[0] += 1
-                    self.stdout.write(f"{n[0]}/{len(todo)} {week} {CATEGORIES[cat]} via {proxy}")
+                    self.stdout.write(f"{n[0]}/{len(todo)} {week} {CATEGORIES[cat]}")  # no proxy: it may hold credentials
                     time.sleep(PAUSE)
             connection.close()
 
