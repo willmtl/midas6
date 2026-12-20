@@ -138,6 +138,19 @@ for t in ST + ["SPY", "QQQ"]:
     tr |= {"2nd dip < 30": d2, "2nd dip < 30, divergence": dv2 & ~sh(dv2).astype(bool),
            "2nd dip divergence, then RSI > 30 in 10d": within(dv2, 10) & up(rs, 30),
            "2nd dip divergence, then RSI > 30 on a 4%+ day": within(dv2, 10) & up(rs, 30) & (ret >= .04)}
+    v2 = l30 & (s(c).count().values > 0) & (vx.values < s(vx.values).max().values)   # 2nd dip with VIX below its peak at the earlier dip
+    tr |= {"2nd dip, VIX lower, then RSI x SMA14 in 10d": within(v2, 10) & x14,
+           "2nd dip, VIX not lower, then RSI x SMA14 in 10d": within(l30 & (s(c).count().values > 0) & ~v2, 10) & x14 & ~within(v2, 10),
+           "2nd dip divergence + VIX lower, then RSI x SMA14 in 10d": within(dv2 & v2, 10) & x14,
+           "2nd dip divergence + VIX lower, then RSI > 30 on a 4%+ day": within(dv2 & v2, 10) & up(rs, 30) & (ret >= .04)}
+    R_, Q_ = pd.Series(ret), pd.Series(q.pct_change().values)                # 4% relative: vs own vol (sigma) and vs beta x QQQ
+    z = ret / R_.rolling(20).std().shift().values
+    rel = ret - (R_.rolling(60).cov(Q_) / Q_.rolling(60).var()).shift().values * Q_.values
+    tr |= {**{f"RSI > 30 on a {k}s+ day": up(rs, 30) & (z >= k) for k in (1.5, 2, 3)},
+           **{f"RSI > 30 on a {k:.0%}+ beat of beta x QQQ": up(rs, 30) & (rel >= k) for k in (.02, .03, .04)},
+           "RSI > 30 on a 2s+ day and 2%+ beat": up(rs, 30) & (z >= 2) & (rel >= .02),
+           "2nd dip divergence, then RSI > 30 on a 2s+ day": within(dv2, 10) & up(rs, 30) & (z >= 2),
+           "2nd dip divergence, then RSI > 30 on a 2%+ beat": within(dv2, 10) & up(rs, 30) & (rel >= .02)}
     tr |= {**{f"RSI 30 then 1st green HA in {n}d": within(rs <= 30, n) & hg & ~sh(hg).astype(bool) for n in (5, 10)},
            **{f"RSI > 30 on a {a:.0%}-{b:.0%} day": up(rs, 30) & (ret >= a) & (ret < b) for a, b in ((0, .02), (.02, .04), (.04, .07), (.07, 9))},
            "RSI > 30 on a 4%+ day": up(rs, 30) & (ret >= .04)}

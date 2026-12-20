@@ -1001,3 +1001,20 @@ Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3
 | -50 | 112, +18.1%, 71/43/19 | 311, +19.6%, 69/43/23 | RSI first < 25: 140, +24.2%, 67/51/38 |
 - Best trigger in the -20 to -40 bands; at -50 the first dip < 25 stays best. 2nd dip without the 4%+ day adds nothing.
 - SPY/QQQ -30 band: 2nd dip 11 trades, +13.5%, +5/10/15% hits 82/64/36 vs RSI first < 30 83/52/22.
+
+## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
+- Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
+- Relative to the market (return - beta x QQQ return >= 4%): about equal to raw 4%, slightly better at -25/-30: -25 69, +9.8%, 49/17; -30 98, +11.6%, 51/31/6 (2013-26 +20% hit 41% vs 30%); -40 81, +12.8%, 59/30/9; -50 128, +19.4%, 69/45/23.
+- 2nd dip divergence + raw 4%+ day stays best at -20 and -40; the beta-beat version of it is not better (-40: 58/32/10 vs 64/35/10).
+
+## 2nd dip with lower VIX, then RSI crosses its SMA14 (H=21, stocks; n, best median, +10/20/30%)
+VIX (market IV) at the 2nd dip below its peak during the 1st dip. No edge: worse at -20/-25/-30 (-30: 225, +8.0%, 39/11/2 vs VIX not lower 144, +9.3%, 44/18/4), equal at -40/-50. Adding it to the 2nd dip divergence + 4%+ day: -40 46, 65/33/11 vs 80, 64/35/10; -30 56/20 vs 52/28. VIX, not VXN or the stock's own IV (own IV only cached 2020+).
+
+## Call debit spread vs plain ATM call (120 DTE, buy ATM, sell 1.15x / 1.2x same expiry, 21 sessions, mean per trade)
+| exit | plain ATM (n 66) | spread 1.15x (59) | spread 1.2x (56) |
+|---|---|---|---|
+| call +25% | +4%, win 71% | +5%, 71% | +7%, 75% |
+| stock +15% | +8% | +6% | +5% |
+| hold 21 (bid) | +11%, median -5% | +2%, median +2% | +2%, median +2% |
+| worst | -88% | -84% | -85% |
+Spread: smaller mean, better median, no tail protection. Best by IV rank top tercile (call +25%: +9% / +16%, selling rich IV). With chains now filled (57 trades) the plain call's high-IVR tercile is no longer a loser (hold 21 +6% for all three terciles): the earlier "IVR > .52 loses" (40 trades) does not hold.
