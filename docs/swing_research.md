@@ -1006,3 +1006,8 @@ Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3
 | -50 | 112, +18.1%, 71/43/19 | 311, +19.6%, 69/43/23 | RSI first < 25: 140, +24.2%, 67/51/38 |
 - Best trigger in the -20 to -40 bands; at -50 the first dip < 25 stays best. 2nd dip without the 4%+ day adds nothing.
 - SPY/QQQ -30 band: 2nd dip 11 trades, +13.5%, +5/10/15% hits 82/64/36 vs RSI first < 30 83/52/22.
+
+## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
+- Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
+- Relative to the market (return - beta x QQQ return >= 4%): about equal to raw 4%, slightly better at -25/-30: -25 69, +9.8%, 49/17; -30 98, +11.6%, 51/31/6 (2013-26 +20% hit 41% vs 30%); -40 81, +12.8%, 59/30/9; -50 128, +19.4%, 69/45/23.
+- 2nd dip divergence + raw 4%+ day stays best at -20 and -40; the beta-beat version of it is not better (-40: 58/32/10 vs 64/35/10).
