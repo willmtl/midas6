@@ -859,3 +859,7 @@ Buy the stock at the entry close, 73 trades, 33% per trade, no leverage (cap 100
 - 20% per trade: TP+30%/252d 19.2 / -25.4.
 - Shallow -30/-25/-20 bands: best TP+40%/126d 11.2 / -37.8.
 LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and a smaller drawdown.
+
+### 21-session swing, stock (`H=21 bounce_gates.py`, 1999-2026, target hit on the high before a -20% close)
+- -50 band, RSI first < 25 (140): median best high +24.2%; +10/20/30/40% hit 67/51/38/16%.
+- -40 band, RSI first < 30 (326): median best high +12.3%; +10/20/30/40% hit 59/26/10/4%.

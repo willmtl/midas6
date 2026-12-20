@@ -18,6 +18,7 @@ import yfinance as yf
 warnings.filterwarnings("ignore")
 
 from exits import exits, ride
+H = int(__import__("os").environ.get("H", 42))   # sessions to hit the target
 
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
       "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
@@ -151,10 +152,10 @@ for t in ST + ["SPY", "QQQ"]:
             if i >= N - 64:
                 now.append(row)
                 continue
-            rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, 42, -.2, TI if idx else TS))))
+            rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, H, -.2, TI if idx else TS))))
 r = pd.DataFrame(rows)
 r["late"] = cal[r.i].year >= 2013
-pd.concat([r, pd.DataFrame(now)]).assign(date=lambda x: cal[x.i]).to_pickle("engine/.cache/bounce_rows.pkl")   # for engine/experiments/leaps_bounce.py
+H == 42 and pd.concat([r, pd.DataFrame(now)]).assign(date=lambda x: cal[x.i]).to_pickle("engine/.cache/bounce_rows.pkl")   # for engine/experiments/leaps_bounce.py
 GATES = list(G)
 NY = 28
 pd.set_option("display.width", 250)
