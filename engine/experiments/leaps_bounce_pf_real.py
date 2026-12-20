@@ -23,12 +23,16 @@ for e in real.itertuples():
     x = min(tp or mid.index[-1], s or mid.index[-1])
     T.append((e.band, "TP+100%/-50%", e.entry, x, 1 if x == tp else bid[x] / cost - 1 if x == s else mid[x] / cost - 1, mid / cost) + g)
     end = mid.index[-1]
-    for lv in (.5, 1.5, 2, 3):
+    for lv in (.5, 1.5, 2, 3, 4, 5):
         t = first(mid >= (1 + lv) * cost)
         T.append((e.band, f"TP+{lv:.0%}", e.entry, t or end, lv if t is not None else mid[end] / cost - 1, mid / cost) + g)
     for n in (126, 189):
         tn = mid.index[min(n, len(mid) - 1)]; x = min(tp or tn, tn)
         T.append((e.band, f"TP+100%/{n}d", e.entry, x, 1 if x == tp else bid[x] / cost - 1, mid / cost) + g)
+    t3 = first(mid >= 4 * cost)
+    for n in (189, 252):
+        tn = mid.index[min(n, len(mid) - 1)]; x = min(t3 or tn, tn)
+        T.append((e.band, f"TP+300%/{n}d", e.entry, x, 3 if x == t3 else bid[x] / cost - 1, mid / cost) + g)
     for arm, tr in ((2, .7), (1.5, .75)):                                       # trailing stop: armed at +100% / +50%, sell at the bid 30% / 25% off the peak mid
         pk = mid.cummax(); t = first((pk >= arm * cost) & (bid <= tr * pk))
         T.append((e.band, f"trail {1 - tr:.0%} from +{arm - 1:.0%}", e.entry, t or end, (bid[t] if t is not None else mid[end]) / cost - 1, mid / cost) + g)
@@ -43,7 +47,7 @@ if os.environ.get("YEARS"):                                                     
 if os.environ.get("DROP"):                                                      # robustness: drop the DROP best trades per exit, deep and shallow bands apart
     T = T.drop(T.groupby(["ex", T.band.isin([-.5, -.4])]).ret.nlargest(int(os.environ["DROP"])).index.get_level_values(-1))
 ALL, S = sorted(T.band.unique()), ((.05, .25), (.08, .4))
-JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], ALL) for ex in T.ex.unique() for s in S
+JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.5], [-.4], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else
         [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"))
          for gt in [""] + GATES + ["not " + x for x in GATES] for s in S])                  # GATE=1: regime gates on the signal row

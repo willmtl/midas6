@@ -650,3 +650,22 @@ TP +300% beats TP +100% in 4 of 6 entry years and survives dropping its 6 best t
 couple of outliers: deep-drop calls that do recover tend to run far. Cost: ~4 points more DD, the calls are held longer, and 2025-26 calls are partly still open. New real-quote best: -50/-40 only, 1.1x, TP +300%
 (24 / -19 at 5%, 39 / -30 at 8%). TP +50% on the shallow bands inside the mix fails; the 2-of-3-losses cut does
 nothing for TP +300% (22.4 / -19.9).
+
+TP +300% follow-ups, real quotes (CAGR / max DD; on a -50/-40-only book "deep 2x" = 10% per trade, same cap):
+
+| book | exit | 5% / 25% | 10% / 25% | 8% / 40% |
+|---|---|---|---|---|
+| -50/-40 | TP +100% | 17.0 / -14.7 | 19.0 / -25.2 | 27.2 / -23.8 |
+| -50/-40 | TP +300% | 24.1 / -19.1 | 20.8 / -31.4 | 39.4 / -29.5 |
+| -50/-40 | TP +400% | 17.2 / -34.7 | 21.2 / -32.3 | 24.0 / -53.9 |
+| -50/-40 | TP +500% | 15.6 / -35.3 | 17.9 / -37.0 | 22.0 / -54.2 |
+| -50/-40 | TP +300% or 189 sessions (bid) | 22.6 / -18.9 | 28.0 / -21.8 | 37.6 / -29.5 |
+| -50/-40 | TP +300% or 252 sessions | **25.5 / -18.9** | **31.5 / -22.4** | 40.9 / -29.5 |
+| -50 only (17) | TP +300% | 17.1 / -21.4 | 29.2 / -27.7 | 26.4 / -29.2 |
+| -40 only (56) | TP +300% | 15.4 / -26.5 | 19.2 / -29.0 | 22.5 / -41.1 |
+| -40 only | TP +300% or 252 sessions | 16.5 / -22.7 | 24.5 / -29.0 | 24.3 / -35.4 |
+
++300% is the peak: +400/500% give back most of the gain and double the DD. Selling at the bid after 252 sessions
+(before the last-months decay) adds ~1 point and trims DD slightly; 189 sessions is about equal. Both bands carry it
+(-50 and -40 alone each ~15-17%; together 24% since they rarely overlap in time). All bands with TP +300%: negative.
+Best real so far: -50/-40, 1.1x, TP +300% or sell after 252 sessions, 5% per trade (25.5 / -18.9).
