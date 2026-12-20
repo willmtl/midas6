@@ -147,6 +147,7 @@ for t in ST + ["SPY", "QQQ"]:
             rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, 42, -.2, TI if idx else TS))))
 r = pd.DataFrame(rows)
 r["late"] = cal[r.i].year >= 2013
+pd.concat([r, pd.DataFrame(now)]).assign(date=lambda x: cal[x.i]).to_pickle("engine/.cache/bounce_rows.pkl")   # for engine/experiments/leaps_bounce.py
 GATES = list(G)
 NY = 28
 pd.set_option("display.width", 250)

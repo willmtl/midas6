@@ -351,3 +351,56 @@ What helped:
 - RSI divergence, 1, 2 or 3 in a row (swing lows +-5 bars, each lower in price and higher in RSI): no edge. x1 is about as good as the base; x2 and x3 are rare (fewer than 1 per year per band) and not better. It was the walk-forward pick on the -25% band and failed out of sample.
 
 Caveats: the gates are greedy picks out of 32 with n around 50, so the full-sample rows are optimistic; trust the walk-forward rows. Survivor stocks, no costs.
+
+## LEAPS calls on the bounce signals (backend/leaps_bounce_bs.py model; engine/experiments/leaps_bounce.py real quotes)
+Same base trigger per drop band as the bounce-gates study, one trade per stock per 63 sessions, ~1-year call at 1.1/1.2/1.3 x spot.
+Model = Black-Scholes on closes, IV = 63d realized vol (vol crush included), no spread, no dividends; universe = today's large caps
+(survivorship: no Lehman-type wipeouts). Mean per trade % (median), win %, 1.1x strike:
+
+| band | n | TP +100% (all) | TP +100% 1999-2012 | hold to expiry (all) | +100% / -50% stop | stock RSI > 70 |
+|---|---|---|---|---|---|---|
+| -50% | 89 | 67 (100) 84% | 65 84% | 168 (21) 55% | 46 65% | 70 69% |
+| -40% | 218 | 34 (100) 68% | 30 65% | 105 (8) 52% | 23 50% | 43 66% |
+| -30% | 342 | 31 (100) 65% | 25 62% | 50 (-33) 43% | 17 46% | 30 62% |
+| -25% | 292 | 35 (100) 66% | 24 60% | 70 (-29) 43% | 26 52% | 40 64% |
+| -20% | 741 | 27 (100) 63% | 15 57% | 63 (-69) 39% | 15 45% | 31 59% |
+
+- TP +100% is the only exit positive in every band and every period (1999-2012, 2013-19, 2020+); hold-to-expiry has a higher mean
+  but a median of -30 to -100% below -50% drops (lottery ticket). The -50% stop cuts returns in half, roll-up adds nothing over TP.
+- -50% band is the edge: 84% of calls double. 1.1x beats 1.2/1.3x on win rate; means are similar.
+- Index (SPY/QQQ) bands: too few trades (6-18), 1.3x mostly expires worthless; not usable.
+
+Portfolio (model, 1999-2026, 1.1x calls sold at +100% or expiry, w = % of equity per signal, cap = most of equity in open calls,
+idle cash earns 0, max DD on realized P&L only so true DD is deeper):
+
+| bands | w / cap | CAGR | max DD | worst year |
+|---|---|---|---|---|
+| -50 | 4% / none | 8.1 | -30.7 | -3.9 |
+| -50 | 3% / 15% | 3.2 | -8.4 | -5.4 |
+| -50, -40 | 4% / none | 16.3 | -34.1 | -17.7 |
+| -50, -40 | 5% / 25% | 6.4 | -25.0 | -19.0 |
+| -50..-30 | 4% / none | 22.3 | -54.2 | -33.5 |
+| all bands | 2% / none | 14.9 | -97.2 | -90.1 |
+| all bands | 4% / none | wiped out | | |
+| all bands | 5% / 25% | 12.3 | -26.8 | -17.5 |
+
+Signals cluster in long bear markets (2000-02, 2008): calls bought on each leg down expire together. Uncapped = ruin for the
+shallow bands; capped = small return. Use only as a small sleeve (-50/-40 bands, <= 15-25% of capital) beside the wheel, not as a system.
+
+Real quotes (ThetaData, 2020+, 1.1x) vs model, TP +100% mean / win: -50% band 78% / 88% vs 66% / 84% (n=17);
+-40% band 41% / 71% vs 42% / 72% (n=56). The model matches real fills on TP +100%; it overstates stop and RSI > 70 exits
+(stops at the bid whipsaw). -30/-25/-20 real bands: run still fetching.
+
+Market-regime gates on the portfolio (model, 1.1x, TP +100%, w 5% / cap 25%; baseline -50,-40: 6.4 CAGR / -25.0 DD;
+all bands: 12.3 / -26.8). No gate beats the baseline: each one cuts trades and CAGR more than drawdown.
+
+| gate | -50,-40 CAGR / DD (n) | all bands CAGR / DD (n) |
+|---|---|---|
+| QQQ below 200d | 4.1 / -25.0 (237) | 5.6 / -42.0 (1004) |
+| not QQQ below 200d | 3.2 / -19.3 (69) | 9.5 / -25.7 (675) |
+| QQQ <= -20% | 2.5 / -22.2 (183) | 0.4 / -47.3 (614) |
+| not QQQ <= -20% | 4.2 / -25.0 (123) | 11.5 / -27.0 (1065) |
+| QQQ RSI x SMA14 in 5d | 4.4 / -17.8 (105) | 8.2 / -32.1 (603) |
+| SPY weekly RSI < 40 | 3.8 / -17.0 (178) | 5.2 / -32.8 (689) |
+| not SPY weekly RSI < 40 | 2.6 / -25.0 (128) | 10.5 / -35.1 (990) |
+| VIX 15% off its 10d peak | 2.6 / -14.3 (32) | 3.9 / -33.8 (250) |
