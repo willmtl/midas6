@@ -11229,3 +11229,10 @@ Fix: 2020-03-02 (first session) was counted as an episode; the stats tables neve
 Longer holds (fixed names), A+D+H: until QQQ RSI > 40 35.44/1.72/-13.54; > 50 34.00/1.49/-20.59; until the 3 names avg RSI > 50 37.41/1.63/-17.38;
 5 sessions 34.97/1.71/-13.54 (OOS 39.46/1.76); 10 sessions 36.50/1.66/-13.54; 20 sessions 33.89/1.49/-18.12. S5+D same order (fixed 1.87, 5 sessions 1.69, QQQ RSI > 50 1.48).
 Conclusion: keep names fixed per episode; exit at the first close with QQQ RSI >= 30. Holding longer cuts Sharpe and raises DD (same as the QQQ hold).
+
+## 2026-12-20 Longer oversold holds: where the drawdown comes from (A+D+H, 15:50)
+5 sessions and until QQQ RSI > 40: -13.54% is one day, 2020-03-16 (QQQ -11.98%, the 3 names META GOOGL MSFT -13.54%, wheel A+D+H -4.87%).
+The base rule (exit at first close RSI >= 30) left after the 2020-03-13 bounce (RSI 39.8) and was in the wheel that day.
+Until QQQ RSI > 50: -20.59% from 2025-03-25 to 2025-04-21 (tariff crash), held 32 sessions 2025-03-11..04-24: stocks +0.41% vs wheel +4.90% same days.
+Base rule (fixed names, exit RSI >= 30): max DD -9.36% 2021-09-07..2022-01-27 is the wheel's own (-7.85%); stocks -1.64%.
+So longer holds lose to second legs down that the wheel's premium cushions; the quick exit is what keeps DD at the wheel's level.

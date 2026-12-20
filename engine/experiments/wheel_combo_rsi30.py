@@ -63,3 +63,13 @@ out += ['', f"Episodes, A+D+H (Sharpe all with hold 3 most oversold {sh(w.where(
         EP.to_string(index=False, float_format=lambda v: f"{v:.4f}"),
         f"oversold beats QQQ in {(EP.edge_vs_QQQ > 0).sum()}/{len(EP)}; edge sum {EP.edge_vs_QQQ.sum():+.4f}, without the best episode {EP.edge_vs_QQQ.sum() - EP.edge_vs_QQQ.max():+.4f}"]
 open('engine/reports/wheel_combo_rsi30.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out[-4:]))
+
+# where the longer holds' drawdown comes from (A+D+H): DD peak/trough and the hold episodes inside it vs the wheel over the same sessions
+for a in ('3 most oversold, fixed per episode', '3 most oversold, fixed, 5 sessions', '3 most oversold, fixed, until QQQ RSI > 40', '3 most oversold, fixed, until QQQ RSI > 50'):
+    r, h = ALT[a]; y = x.iloc[0] * (1 + w.where(~h, r)).cumprod(); dd = y / y.cummax() - 1; tr = dd.idxmin(); pk = y[:tr].idxmax()
+    gh = (h != h.shift(fill_value=False)).cumsum()
+    eps = [(ix[0].date(), ix[-1].date(), len(ix), (1 + r[ix]).prod() - 1, (1 + w[ix]).prod() - 1) for _, ix in h[h].groupby(gh[h]).groups.items() if ix[-1] >= pk and ix[0] <= tr]
+    out += ['', f"{a}: max DD {dd.min():.2%}, peak {pk.date()} trough {tr.date()}, in DD {(1 + w.where(~h, r)[pk:tr].iloc[1:].where(h[pk:tr].iloc[1:], 0)).prod() - 1:+.2%} from the stocks, "
+            f"{(1 + w.where(~h, r)[pk:tr].iloc[1:].where(~h[pk:tr].iloc[1:], 0)).prod() - 1:+.2%} from the wheel"] + [f"  hold {s} to {t} ({n} sessions): stocks {b:+.2%}, wheel same days {c:+.2%}" for s, t, n, b, c in eps]
+open('engine/reports/wheel_combo_rsi30.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out[out.index('', -40):]))
+print(pd.DataFrame({'QQQ': q, 'stocks (fixed, 5 sessions)': ALT['3 most oversold, fixed, 5 sessions'][0], 'wheel A+D+H': w, 'QQQ RSI': RSI_})['2020-03-11':'2020-03-20'].round(4).to_string())

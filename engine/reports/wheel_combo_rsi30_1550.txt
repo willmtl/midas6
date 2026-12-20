@@ -217,3 +217,16 @@ Episodes, A+D+H (Sharpe all with hold 3 most oversold 1.94, hold QQQ 1.88, none 
 2026-11-06     1 NVDA GOOGL AVGO  0.0113 0.0140    0.0143          1.9393       0.0003
 2026-11-23     1 NVDA GOOGL META  0.0154 0.0700    0.1479          1.9348       0.0779
 oversold beats QQQ in 12/12; edge sum +0.2249, without the best episode +0.1469
+
+3 most oversold, fixed per episode: max DD -9.36%, peak 2021-09-07 trough 2022-01-27, in DD -1.64% from the stocks, -7.85% from the wheel
+  hold 2021-10-05 to 2021-10-05 (1 sessions): stocks +1.49%, wheel same days +0.98%
+  hold 2022-01-24 to 2022-01-28 (5 sessions): stocks +0.33%, wheel same days +2.62%
+
+3 most oversold, fixed, 5 sessions: max DD -13.54%, peak 2020-03-13 trough 2020-03-16, in DD -13.54% from the stocks, +0.00% from the wheel
+  hold 2020-03-13 to 2020-03-19 (5 sessions): stocks +0.65%, wheel same days +5.74%
+
+3 most oversold, fixed, until QQQ RSI > 40: max DD -13.54%, peak 2020-03-13 trough 2020-03-16, in DD -13.54% from the stocks, +0.00% from the wheel
+  hold 2020-03-13 to 2020-03-24 (8 sessions): stocks +4.24%, wheel same days +7.68%
+
+3 most oversold, fixed, until QQQ RSI > 50: max DD -20.59%, peak 2025-03-25 trough 2025-04-21, in DD -20.59% from the stocks, +0.00% from the wheel
+  hold 2025-03-11 to 2025-04-24 (32 sessions): stocks +0.41%, wheel same days +4.90%
