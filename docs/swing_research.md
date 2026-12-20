@@ -868,3 +868,4 @@ LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and
 
 ### LEAPS sizing, -50/-40, TP+300%/210d (`S` env)
 10%/40% 45.2 / -32.5; 10%/60% 53.5 / -45.2; 15%/75% 76.3 / -52.9; 20%/100% 97.0 / -68.3; 25%/100% 100.8 / -75.2.
+- RSI 30 (or 35) then RSI x SMA14 within 3/5/10 sessions, 21 sessions: -50 band in 3d (209) median best +17.4%, +10/20/30/40% 70/44/22/11 vs RSI first < 25 +24.2%, 67/51/38/16. -40 band in 3d 49/23/6/2 vs RSI first < 30 59/26/10/4. -20/-25/-30: +10% 33-40%, same as the base triggers. The 35 level changes nothing.

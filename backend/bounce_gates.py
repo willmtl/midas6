@@ -118,6 +118,7 @@ for t in ST + ["SPY", "QQQ"]:
     tr |= {"RSI 30 then x SMA14": r30 & x14,
            "RSI 30 then x SMA14, QQQ+SPY x SMA14 in 5d": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0],
            "RSI 30 then x SMA14, QQQ+SPY too (30 + x)": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0] & IX["QQQ"][1] & IX["SPY"][1],
+           **{f"RSI {lv} then x SMA14 in {n}d": within(rs <= lv, n) & x14 for lv in (30, 35) for n in (3, 5, 10)},
            "RSI 30 then 3rd x SMA14 in 15d": r30 & x14 & (pd.Series(x14).rolling(15, min_periods=1).sum().values == 3)}
     tr |= {"Pine DD BUY": pine_buy & ~sh(pine_buy).astype(bool), "Sortino-RSI x EMA": xup(srsi, se), "DD score > 0": up(score, 0)}
     # gates
