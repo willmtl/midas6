@@ -47,7 +47,15 @@ def dip(t):  # dip triggers, each on the first day it holds
     dc = C.diff()
     rsi = lambda n: 100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / n).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / n).mean())
     return {"RSI(2) < 5": rsi(2), "RSI(14) < 30": rsi(14) - 25, "3 down closes": (dc < 0).rolling(3).sum().rsub(3) * 100,
-            "5d return <= -8%": (C.pct_change(5) * 100 + 8) * 5 / 8, "Bollinger z < -2": ((C - C.rolling(20).mean()) / C.rolling(20).std() + 2) * 5 / 2}
+            "5d return <= -8%": (C.pct_change(5) * 100 + 8) * 5 / 8, "Bollinger z < -2": ((C - C.rolling(20).mean()) / C.rolling(20).std() + 2) * 5 / 2,
+            "21d alpha z <= -2.5": 7.5 + alpha_z(t),
+            "RSI(2) < 5 & alpha z <= -1": rsi(2).where(alpha_z(t) <= -1), "RSI(14) < 30 & alpha z <= -1": (rsi(14) - 25).where(alpha_z(t) <= -1)}
+
+
+def alpha_z(t):  # trailing 21d beta-adjusted alpha vs QQQ, in units of its own prior 252d volatility (alpha_events.py)
+    r = D[t].Close.pct_change()
+    a = r - (r.rolling(252).cov(rq) / rq.rolling(252).var()).shift(1) * rq
+    return a.rolling(21).sum() / (a.rolling(252).std().shift(1) * 21 ** .5)
 
 
 def build(trig):
@@ -63,7 +71,7 @@ def build(trig):
 cand = build("RSI(2) < 5")
 
 
-def sim(names, tp=None, H=42, minage=1, slots=5):
+def sim(names, tp=None, H=42, minage=1, slots=5, pri=None):  # pri(t, d): higher is bought first; default lowest score
     eq, sl, trades = np.full(N, np.nan), [[1 / slots, None] for _ in range(slots)], []  # sleeve: [value, open trade]
     held = set()
     by_day = pd.DataFrame(cand, columns=["i", "r", "t"]).groupby("i")
@@ -92,7 +100,9 @@ def sim(names, tp=None, H=42, minage=1, slots=5):
         if d + 1 >= N or d not in by_day.groups or age[d] < minage:
             continue
         pick = names(d)
-        for _, r, t in by_day.get_group(d).sort_values("r").itertuples(index=False):
+        g = by_day.get_group(d)
+        g = g.assign(r=[-pri(t, d) for t in g.t]) if pri else g
+        for _, r, t in g.sort_values("r").itertuples(index=False):
             free = [s for s in sl if s[1] is None]
             if not free or t not in pick or t in held:
                 continue
@@ -140,4 +150,41 @@ for trig in dip(ST[0]):
     for tp in (None, .12, .15, .2):
         E, T = sim(lambda d: set(ST), tp)
         print(f"  {trig:17} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(cand) / 28:5.0f}/yr {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
+            "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+
+# past beta-adjusted alpha as the pick order (all 68): trailing 1y / 3y daily alpha vs QQQ (beta same window), past weak-spell alpha t
+TA = {}
+for n in (252, 756):
+    TA[n] = pd.DataFrame({t: (lambda r: r.rolling(n).mean() - r.rolling(n).cov(rq) / rq.rolling(n).var() * rq.rolling(n).mean())(
+        D[t].Close.pct_change()) * 252 for t in ST}).values
+
+
+def spell_t(t, d):
+    a = SA.loc[avail.index[avail.values <= d], t].dropna()
+    return a.mean() / a.std() * len(a) ** .5 if len(a) >= 3 else -9
+
+
+col = {t: k for k, t in enumerate(ST)}
+P = {"lowest score (base)": None, "trailing 1y alpha": lambda t, d: np.nan_to_num(TA[252][d, col[t]], nan=-9),
+     "trailing 3y alpha": lambda t, d: np.nan_to_num(TA[756][d, col[t]], nan=-9), "past weak-spell alpha t": spell_t,
+     "LOWEST trailing 1y alpha": lambda t, d: -np.nan_to_num(TA[252][d, col[t]], nan=9)}
+print("\nall 68, 5 slots: pick order by past alpha (trades, mean, win, CAGR / DD 99-26 | 99-12 | 13-26)")
+for trig in ("RSI(2) < 5", "Bollinger z < -2", "21d alpha z <= -2.5"):
+    cand = build(trig)
+    for lab, f in P.items():
+        for tp in (None, .12, .15, .2):
+            E, T = sim(lambda d: set(ST), tp, pri=f)
+            print(f"  {trig:16} {lab:24} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
+                "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+
+print("\nalpha-drop + RSI, all 68, 5 slots (trades, mean, win, CAGR / DD 99-26 | 99-12 | 13-26)")
+ad = [(i, r - 1000, t) for i, r, t in build("21d alpha z <= -2.5")]  # alpha-drops bought first
+for lab, c in {"alpha-drop first, then RSI(2) < 5": ad + build("RSI(2) < 5"),
+               "alpha-drop first, then RSI(14) < 30": ad + build("RSI(14) < 30"),
+               "RSI(2) < 5 & alpha z <= -1": build("RSI(2) < 5 & alpha z <= -1"),
+               "RSI(14) < 30 & alpha z <= -1": build("RSI(14) < 30 & alpha z <= -1")}.items():
+    cand = sorted(c)
+    for tp in (None, .12, .15, .2):
+        E, T = sim(lambda d: set(ST), tp)
+        print(f"  {lab:36} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(cand) / 28:4.0f}/yr {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
             "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
