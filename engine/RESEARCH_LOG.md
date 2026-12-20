@@ -10598,3 +10598,26 @@ Verdict: puts cost more than they save; cut drawdown by entry instead: half at t
 - Placebo (300 random k names from same top N, same timing): beta3 top 50 dip real 1.10 vs median 0.53, p 0.000; fall5 top 20 dip+bo10 1.05 vs 0.75, p 0.000. Pick rule is real vs random names (mostly a beta/vol bet).
 - Halves: edge weaker 2022+ (beta3 dip 0.89 vs QQQ dips-only 0.63) but still above.
 Verdict: buy all at the 10% dip, beta3 top 50 (or fall5 top 20 for lower DD). DD -40 to -50 is the price; no tradable entry split fixes it.
+
+### Ratio / BWB / jade on QQQ: gates, take profit, rolling (2026-12-20)
+`engine/experiments/ratio_lizard.py` (env DTE, MID=1, PT, TS, STOP, ROLL=tested/time; 26 gates on the decision close:
+VIX level, VIX/VXV, IV z, QQQ/SPY vs 20/50/200d, 10% off high, 5d drop, RSI14). QQQ 2020-03..2026-12, mid fills, EOD
+quotes. Sharpe all / 2022+ (annualised by DTE). "tst" = stop at the short strike, roll same strikes out for a net credit
+(max 3); "time" = at TS days left roll out for a credit; "pt" = also take 50% of max profit.
+| structure | 30 hold | 30 PT.5 TS10 | 30 time | 30 both+pt | 45 hold | 45 PT.5 TS21 | 45 time+pt | 45 both |
+|---|---|---|---|---|---|---|---|---|
+| short put 0.20 | 1.68/1.17 | 1.02/0.81 | 0.73/0.36 | 0.24/0.08 | **3.01/2.28** | 0.83/0.55 | 1.32/0.84 | 2.20/2.45 |
+| put ratio 1x0.45/2x0.25 | 1.37/1.03 | 1.60/1.36 | 0.74/0.62 | 0.75/0.36 | 1.49/1.44 | 1.10/0.79 | 1.70/1.38 | 0.84/0.82 |
+| put ratio 1x0.30/2x0.15 | 1.24/1.27 | 1.18/1.12 | 0.28/0.04 | 1.95/2.20 | 1.00/1.22 | 1.09/1.10 | 1.44/1.42 | 0.71/1.25 |
+| put BWB 0.40/2x0.25/0.05 | 0.97/0.62 | 1.83/1.54 | 1.11/1.14 | 2.23/2.47 | 1.36/1.31 | 0.95/0.57 | 1.10/0.70 | 0.48/0.57 |
+| jade P0.20 C0.20/0.10 | 1.12/0.99 | 1.11/1.14 | 0.46/0.35 | 1.17/0.78 | 1.53/1.19 | 1.32/1.10 | 1.84/1.35 | 0.79/0.75 |
+| BWB 0.32/2x0.27/0.12 | 0.36/0.11 | 1.02/0.59 | 1.16/0.86 | 0.35/-0.13 | 0.69/0.22 | 0.67/0.29 | 0.74/0.39 | 0.29/-0.28 |
+| call BWB 0.40/2x0.25/0.05 | <0 everywhere | | | | | | | |
+- Stop-and-roll when tested (tst, tst_pt) is worst in every row (0.0-0.8). Rolling at the time exit helps no structure
+  consistently; the two 30 both+pt highs (ratio 0.30, BWB 0.40) are lone cells among 15 variants: noise until rechecked.
+- 7 DTE held: put ratio 1x0.30 1.63 (2022+ 1.41), short put 1.29 (0.78); VIX/VXV<0.9 lifts ratios/BWBs to ~2.2-2.3.
+- Gates beating base in both halves (n>=20), 30 DTE PT.5 TS10: BWB 0.40 at SPY/QQQ>200d 2.79 (2022+ 2.5); ratio 1x0.45
+  at VIX/VXV<0.9 or QQQ>20d/50d ~3.0 (2.5-2.7); jade at QQQ>50d 2.24. RSI gates weak. ~260 comparisons: expect false hits.
+Verdict: nothing beats the plain short put 0.20 held to expiry (30-45 DTE). Best alternative: put BWB 0.40 / ratio 1x0.45
+at 30 DTE with a 50% take profit, only when QQQ > 200d / VIX/VXV < 0.9. Never stop-and-roll. User's BWB deltas and call
+BWB fail. Todo: 15:50 ET quotes, overlay the gated BWB/ratio on the wheel (wheel_ratio_overlay.py).
