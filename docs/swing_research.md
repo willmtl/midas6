@@ -485,3 +485,32 @@ The 6-month time stop is the first change that improves both CAGR and drawdown: 
 while they still hold time value. A -50% stop on top of RSI > 70 deepens drawdowns (it sells at the lows). 1.1x on the
 shallow bands is worse than 1.3x everywhere. By-band sizing again adds nothing. Best: -50/-40, 1.3x calls, sell when the
 stock's RSI(14) > 70 or after 6 months, 5% per signal, cap 25% (14.4 / -29.3, model, no spread).
+
+Time-stop length (model, 1.3x, sell when the stock's RSI(14) > 70 or after N sessions; CAGR / max DD / worst year):
+
+| bands | N | 3% / cap 15% | 5% / cap 25% | 8% / cap 40% |
+|---|---|---|---|---|
+| -50, -40 | 42 | 10.0 / -21.3 / -3.0 | 16.5 / -32.7 / -5.1 | 26.0 / -46.8 / -8.2 |
+| -50, -40 | 63 | 12.4 / -18.2 / -4.7 | **20.6 / -28.0 / -7.7** | 32.8 / -40.2 / -12.2 |
+| -50, -40 | 84 | 10.4 / -22.6 / -5.2 | 17.0 / -33.6 / -8.7 | 26.8 / -46.6 / -13.7 |
+| -50, -40 | 189 | 8.0 / -20.5 / -10.0 | 13.1 / -31.9 / -17.0 | 20.2 / -46.3 / -27.7 |
+| all bands | 42 | 23.2 / -20.8 / -3.5 | **38.6 / -32.4 / -6.8** | 61.6 / -47.0 / -13.0 |
+| all bands | 63 | 23.3 / -26.5 / -0.7 | 37.8 / -41.4 / -3.2 | 57.9 / -59.2 / -9.5 |
+| all bands | 84 | 17.5 / -28.2 / -15.3 | 28.1 / -40.9 / -25.3 | |
+
+With a round-trip cost charged per trade (5% / cap 25%): all bands, 42d: 31.9 / -34.9 at 5% of premium, 25.5 / -37.6 at
+10%; 63d: 32.5 / -43.4 and 27.3 / -45.3. -50/-40, RSI > 70 with no time stop: 11.6 / -34.5 and 10.4 / -36.2.
+
+Caveat: model IV is the 63-day realized vol, which still holds the crash days for ~63 sessions after entry, so a
+42-63 day exit may be marked too rich. Real 2020+ quotes, 1.1x calls (same trades; time stop sold at the bid, RSI exit at the mid),
+mean per trade / win %:
+
+| band | n | real 42d | model 42d | real 63d | model 63d |
+|---|---|---|---|---|---|
+| -50 | 17 | 44 / 71% | 50 / 76% | 80 / 71% | 66 / 65% |
+| -40 | 56 | 19 / 62% | 32 / 68% | 34 / 62% | 46 / 70% |
+| -30 | 106 | 25 / 56% | 41 / 67% | 31 / 59% | 40 / 62% |
+
+The model overstates the short exits by ~10-15 points on -40/-30, but real returns stay strongly positive. Real RSI > 70 or
+63d holds for ~3 months and makes about what sell-at-+100% makes over ~1 year (real 78 / 41 / 25 on -50/-40/-30), so the
+money turns over ~3-4x faster. New best: 1.3x calls, sell when the stock's RSI(14) > 70 or after 63 sessions.

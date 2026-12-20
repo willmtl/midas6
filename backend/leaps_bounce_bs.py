@@ -64,6 +64,9 @@ def trade(t, f, x):
     for name, d in (("RSI > 70 / -50% stop", min([x for x in (h, s) if x is not None], default=v.index[-1])),
                     ("RSI > 70 / 6 months", min(h or t6, t6)), ("TP +100% / 6 months", min(first(v >= 2 * cost) or t6, t6))):
         out[name], out["exit " + name] = (1 if name.startswith("TP") and v[d] >= 2 * cost else v[d] / cost - 1), d
+    for n in (42, 63, 84, 189):                                         # time-stop length
+        tn = v.index[min(n, len(v) - 1)]
+        out[f"RSI > 70 / {n}d"], out[f"exit RSI > 70 / {n}d"] = v[min(h or tn, tn)] / cost - 1, min(h or tn, tn)
     h = first(v >= 2 * cost)
     if h is None or h >= v.index[-1]:
         out["roll-up at +100%"] = end
@@ -112,15 +115,19 @@ RUNS += [(list(v), "1.3x " + k, v, c, "1.3x", "TP +100%") for k, v in W.items() 
 RUNS += [(b, f"{k} {ex} @", w, c, k, ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in ("1.2x", "1.3x") for ex in ("stock RSI > 70", "+100% / -50% stop")
          for w, c in ((.03, .15), (.05, .25), (.05, .4), (.08, .4))]
 RUNS += [(list(v), "1.3x RSI>70 " + k, v, c, "1.3x", "stock RSI > 70") for k, v in W.items() for c in (.25, .4)]
+RUNS += [(b, f"1.3x {ex} %", w, c, "1.3x", ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for ex in ("RSI > 70 / 42d", "RSI > 70 / 63d", "RSI > 70 / 84d", "RSI > 70 / 189d")
+         for w, c in ((.03, .15), (.05, .25), (.08, .4))]
+RUNS += [(b, f"1.3x {ex} cost {hc:.0%} &", .05, .25, "1.3x", ex, hc) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for ex in ("RSI > 70 / 42d", "RSI > 70 / 63d", "stock RSI > 70")
+         for hc in (.05, .1)]
 MIX = {-.5: "1.3x", -.4: "1.3x", -.3: "1.1x", -.25: "1.1x", -.2: "1.1x"}
 RUNS += [(b, f"{ks} {ex} #", w, c, k, ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for ks, k in (("1.3x", "1.3x"), ("mix", MIX))
          for ex in ("RSI > 70 / -50% stop", "RSI > 70 / 6 months", "TP +100% / 6 months", "stock RSI > 70", "+100% / -50% stop") for w, c in ((.03, .15), (.05, .25), (.08, .4))
          if not (ks == "mix" and len(b) == 2)]
 RUNS += [(list(v), f"1.3x {ex} " + n, v, c, "1.3x", ex) for n, v in W.items() for ex in ("RSI > 70 / -50% stop", "+100% / -50% stop") for c in (.25, .4)]
 for bands, gate, w, cap, *rest in RUNS:
-    k, ex = rest or (gate if gate.endswith("x") else "1.1x", "TP +100%")
+    k, ex, hc = (rest + [0])[:3] if rest else (gate if gate.endswith("x") else "1.1x", "TP +100%", 0)   # hc = round-trip cost / premium
     q = y[y.band.isin(bands) & (y.strike == (y.band.map(k) if isinstance(k, dict) else k))]
-    q = q.assign(out=q["exit " + ex], ret=q[ex])
+    q = q.assign(out=q["exit " + ex], ret=q[ex] - hc)
     if gate.removeprefix("not ") in GATES:
         q = q[q[gate.removeprefix("not ")].astype(bool) ^ gate.startswith("not ")]
     cash, pos, eq, top, book = 1.0, [], {}, 0, []
