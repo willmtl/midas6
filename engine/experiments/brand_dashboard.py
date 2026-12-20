@@ -23,6 +23,11 @@ with psycopg2.connect('postgres://rotation:rotation@db:5432/sentiment') as c:
         left join google_trends_weekquery w on w.query = q.query group by 1, 2 order by 3 desc, 4 desc""", c)
     unmapped = pd.read_sql("""select count(distinct brand) from google_trends_querybrand
         where brand <> '' and brand not in (select brand from google_trends_brandticker)""", c).iloc[0, 0]
+    nobrand = pd.read_sql("""select w.query keyword, count(distinct w.week) weeks,
+        count(distinct w.week) filter (where w.list = 'rising') rising_weeks, max(w.value) filter (where w.list = 'rising') max_rise,
+        min(w.week) first_week, max(w.week) last_week, case when max(q.query) is null then 'not labeled yet' else 'no brand' end status
+        from google_trends_weekquery w left join google_trends_querybrand q on q.query = w.query
+        where w.list <> 'none' and coalesce(q.brand, '') = '' group by 1 order by 4 desc nulls last, 2 desc""", c)
     labels = pd.read_sql("""select count(distinct w.query) total, count(distinct q.query) labeled,
         count(distinct q.query) filter (where q.brand <> '') branded from google_trends_weekquery w
         left join google_trends_querybrand q on q.query = w.query where w.list <> 'none'""", c).iloc[0]
@@ -77,7 +82,7 @@ page = f"""<!doctype html><meta charset=utf-8><title>Brand search spikes</title>
 <style>body{{font:13px system-ui;margin:20px;background:#fafafa}} h2{{margin-top:28px}} .t{{border-collapse:collapse;background:#fff}}
 .t td,.t th{{border:1px solid #ddd;padding:3px 6px;text-align:left;vertical-align:top}} .t th{{background:#eee;cursor:pointer;position:sticky;top:0}}
 .cards span{{display:inline-block;background:#fff;border:1px solid #ddd;padding:8px 12px;margin:4px}} input{{padding:4px;width:300px}}
-.wrap{{max-height:600px;overflow:auto}} td:last-child{{max-width:600px}}</style>
+nav button{{padding:6px 12px;margin-right:4px;cursor:pointer}} .wrap{{max-height:600px;overflow:auto}} td:last-child{{max-width:600px}}</style>
 <h1>Brand search spikes → next earnings and 5–60 day returns</h1>
 <p>Generated {pd.Timestamp.now():%Y-%m-%d %H:%M}. Event = a brand in a Google Trends weekly <i>rising</i> list; stock = brand owner
 <b>as of that week</b> (owner history from Claude Opus, not verified line by line). Entry = first close after the spike week.
@@ -85,11 +90,14 @@ Same ticker within 90 days = one event. Returns split-adjusted, not dividend-adj
 <div class=cards><span>{len(R)} events / {R['ticker'].nunique()} tickers</span><span>{labels['total']} queries,
 {labels['labeled']} labeled, {labels['branded']} with a brand</span><span>{len(brands)} brands:
 {', '.join(f'{v} {k}' for k, v in counts.items())}</span><span>{unmapped} brands not yet sent for owners</span></div>
-<h2>Results</h2>{table(res, 'res')}
-<h2>Google Trends download (weeks since 2004-01-05: {need})</h2>{table(cov, 'cov')}
-<h2>Spike events</h2><input placeholder=filter oninput="f('ev',this.value)"><div class=wrap>{table(ev, 'ev')}</div>
-<h2>All brands (with and without a stock)</h2><input placeholder=filter oninput="f('br',this.value)"><div class=wrap>{table(brands, 'br')}</div>
+<nav>{''.join(f'<button onclick="tab({i})">{n}</button>' for i, n in enumerate(['Results', 'Download', 'Spike events', 'Brands', f'Keywords without a brand ({len(nobrand)})']))}</nav>
+<section><h2>Results</h2>{table(res, 'res')}</section>
+<section><h2>Google Trends download (weeks since 2004-01-05: {need})</h2>{table(cov, 'cov')}</section>
+<section><h2>Spike events</h2><input placeholder=filter oninput="f('ev',this.value)"><div class=wrap>{table(ev, 'ev')}</div></section>
+<section><h2>All brands (with and without a stock)</h2><input placeholder=filter oninput="f('br',this.value)"><div class=wrap>{table(brands, 'br')}</div></section>
+<section><h2>Keywords not associated with a brand</h2><input placeholder=filter oninput="f('nb',this.value)"><div class=wrap>{table(nobrand, 'nb')}</div></section>
 <script>
+function tab(n){{document.querySelectorAll('section').forEach((s,i)=>s.style.display=i==n?'':'none')}} tab(0)
 function f(id,q){{q=q.toLowerCase();for(const r of document.querySelectorAll('#'+id+' tbody tr'))r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'}}
 for(const th of document.querySelectorAll('th'))th.onclick=()=>{{const tb=th.closest('table').tBodies[0],i=th.cellIndex,d=th.dataset.d=-(th.dataset.d||-1);
 const v=r=>{{const t=r.cells[i].textContent,n=parseFloat(t);return isNaN(n)?t:n}};
