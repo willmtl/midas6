@@ -120,6 +120,13 @@ for t in ST + ["SPY", "QQQ"]:
            "RSI 30 then x SMA14, QQQ+SPY too (30 + x)": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0] & IX["QQQ"][1] & IX["SPY"][1],
            **{f"RSI {lv} then x SMA14 in {n}d": within(rs <= lv, n) & x14 for lv in (30, 35) for n in (3, 5, 10)},
            "RSI 30 then 3rd x SMA14 in 15d": r30 & x14 & (pd.Series(x14).rolling(15, min_periods=1).sum().values == 3)}
+    hc, ho = (o + h + l + c) / 4, o.copy()                                # Heikin-Ashi
+    for i in range(1, N):
+        ho[i] = (ho[i - 1] + hc[i - 1]) / 2 if ho[i - 1] == ho[i - 1] else o[i]
+    hg = hc > ho
+    ret = c / np.r_[np.nan, c[:-1]] - 1                                  # size of the day that crosses back over 30
+    tr |= {**{f"RSI 30 then 1st green HA in {n}d": within(rs <= 30, n) & hg & ~sh(hg).astype(bool) for n in (5, 10)},
+           **{f"RSI > 30 on a {a:.0%}-{b:.0%} day": up(rs, 30) & (ret >= a) & (ret < b) for a, b in ((0, .02), (.02, .04), (.04, .07), (.07, 9))}}
     tr |= {"Pine DD BUY": pine_buy & ~sh(pine_buy).astype(bool), "Sortino-RSI x EMA": xup(srsi, se), "DD score > 0": up(score, 0)}
     # gates
     hiday = pd.Series(np.where(c >= C.rolling(252, min_periods=1).max().values, np.arange(N), np.nan)).ffill().values
@@ -203,7 +210,7 @@ for idx in (False, True):
         print(f"\n===== {'SPY/QQQ' if idx else 'stocks'} {b:.0%} band, key {k}  (g1-g4 = +{'5/10/15/20' if idx else '10/20/30/40'}% before -20%)")
         print("step 1, triggers alone (any market), ranked by the worse half\n" + HDR)
         T = sorted(((score_both(y, k), tg) for tg, y in z.groupby("trig") if len(y) >= nmin), reverse=True)
-        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("RSI 30 then", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
+        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("RSI 30 then", "RSI 35 then", "RSI > 30", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
             print(f"{tg:<44}{stats(z[z.trig == tg], k)}")
         if not T:
             continue

@@ -874,3 +874,12 @@ LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and
 - -30/-25/-20, RSI 30 then x SMA14 with QQQ+SPY too (30 + x), 136 trades: TP+300%/210d 8.0 / -31.3, TP+300% 7.5 / -33.4, RSI>70/42d 3.2 / -18.4, TP+100% 1.1 / -34.1.
 - -50/-40, RSI 30 then 3rd x SMA14 in 15d, 29 trades: TP+300% 11.6 / -27.9, TP+300%/210d 9.6 / -28.8, RSI>70/63d 6.1 / -17.4.
 Both far below the base entry (27.8 / -18.9).
+
+### 30-day best high: Heikin-Ashi and the size of the day RSI crosses back over 30 (`H=21`, 1999-2026)
+Median best high within 21 sessions; +10/20/30/40% before a -20% close.
+- RSI 30 then 1st green HA (5d / 10d): -30 +8.2/+8.4% (41/14 on +10/20%); -40 +10.6/+10.9% (54/19); -50 +17.0/+16.8% (66/43/21/12). No better than RSI first < 30.
+- RSI > 30 cross by that day's gain, 0-2 / 2-4 / 4-7 / 7%+:
+  - -30: +7.2 / +8.4 / +12.1 / +9.0%; +10% 35/43/55/43, +20% 9/13/27/24.
+  - -40: +10.2 / +10.3 / +11.1 / +14.4%; +10% 52/52/56/63, +20% 12/24/27/30.
+  - -50: 0-2% under 10 signals / +14.3 / +19.1 / +19.4%; +20% 31/48/45.
+  A cross on a 4%+ day is the better entry; on -30 a 4-7% day lifts +10% hits from 42% to 55%.
