@@ -404,3 +404,21 @@ all bands: 12.3 / -26.8). No gate beats the baseline: each one cuts trades and C
 | SPY weekly RSI < 40 | 3.8 / -17.0 (178) | 5.2 / -32.8 (689) |
 | not SPY weekly RSI < 40 | 2.6 / -25.0 (128) | 10.5 / -35.1 (990) |
 | VIX 15% off its 10d peak | 2.6 / -14.3 (32) | 3.9 / -33.8 (250) |
+
+Daily marks + sizing by band (model, 1.1x, TP +100%). Open calls marked daily at their BS value: drawdowns are much
+deeper than the realized-only numbers above, mostly when uncapped (calls bought early in 2000-02 / 2008 sit at -60-90%
+before they recover or expire). Weighting the deeper bands more helps a little.
+
+| bands | sizing / cap | CAGR | max DD daily (realized) | worst year |
+|---|---|---|---|---|
+| -50 | 5% / 25% | 5.4 | -19.9 (-13.3) | -8.8 |
+| -50, -40 | 4% / none | 16.3 | -77.2 (-34.1) | -7.7 |
+| -50, -40 | 5% / 25% | 6.4 | -35.1 (-25.0) | -13.4 |
+| -50, -40 | -50 6%, -40 3% / 25% | 7.1 | -30.3 (-25.0) | -10.8 |
+| all bands | 5% / 25% | 12.3 | -36.2 (-26.8) | -19.6 |
+| all bands | 3% / 15% | 6.7 | -26.4 (-19.1) | -12.1 |
+| all bands | -50 6%, -40 4%, rest 2% / 15% | 7.1 | -23.2 (-18.5) | -10.3 |
+| all bands | -50 8%, -40 4%, rest 1% / 25% | 10.0 | -37.4 (-30.7) | -16.6 |
+
+With marks, nothing gets above ~7% CAGR at a drawdown under 25-30%. Treat the LEAPS sleeve as small: cap 15%, -50 6% /
+-40 4% / rest 2%.

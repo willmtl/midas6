@@ -53,6 +53,7 @@ def trade(t, f, x):
     for tp in (1, 2, 3):
         out[f"TP +{tp * 100}%"] = tp if first(v >= (1 + tp) * cost) is not None else end
     out["exit TP +100%"] = first(v >= 2 * cost) or v.index[-1]
+    out["path"] = v[:out["exit TP +100%"]] / cost                       # daily value / cost until the TP +100% exit
     h, s = first(v >= 2 * cost), first(v <= .5 * cost)
     out["+100% / -50% stop"] = 1 if h is not None and (s is None or h <= s) else v[s] / cost - 1 if s is not None else end
     h = first((rsi[t].reindex(v.index) > 70) & (v.index > f))
@@ -89,27 +90,34 @@ for lab, m in [("all", z.entry > "1990")] + list(per.items()) + [("+ stress (VIX
         {"n": len(q), "stock": round(q.stock.median() * 100), **{c: f"{q[c].mean() * 100:.0f} ({q[c].median() * 100:.0f}) {(q[c] > 0).mean() * 100:.0f}%" for c in EX}})).to_string())
 
 # portfolio: each signal buys 1.1x calls for w of equity (equity = cash + open calls at cost), sold at +100% or expiry.
-# shortcut: open calls are carried at cost, so max DD only sees realized losses; upgrade to daily marks if it matters.
-print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (realized), worst year %, max open % of equity")
+# Sizing carries open calls at cost; max DD and worst year mark them daily at the BS value ("real. DD" = realized only).
+print("\n===== portfolio, 1.1x calls, TP +100%: CAGR %, max DD % (daily marks), realized DD %, worst year %, max open % of equity")
 y = z[(z.strike == "1.1x") & ~z.idx].dropna(subset=["TP +100%"]).rename(columns={"exit TP +100%": "out", "TP +100%": "ret"}).sort_values("entry")
 RUNS = [(b, "", w, c) for b in ([-.5], [-.5, -.4], [-.5, -.4, -.3], [-.5, -.4, -.3, -.25, -.2])
         for w, c in ((.02, 1), (.04, 1), (.06, 1), (.03, .15), (.05, .25), (.05, .15))]
 RUNS += [(b, g, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for g in GATES + ["not " + g for g in GATES] for w, c in ((.04, 1), (.05, .25))]
+W = {"-50 6% / -40 3%": {-.5: .06, -.4: .03}, "-50 8% / -40 4%": {-.5: .08, -.4: .04}, "-50 6% / -40 4% / rest 2%": {-.5: .06, -.4: .04, -.3: .02, -.25: .02, -.2: .02},
+     "-50 8% / -40 4% / rest 1%": {-.5: .08, -.4: .04, -.3: .01, -.25: .01, -.2: .01}}
+RUNS += [(list(v), k, v, c) for k, v in W.items() for c in (1, .25, .15)]
 for bands, gate, w, cap in RUNS:
     q = y[y.band.isin(bands)]
-    if gate:
+    if gate.removeprefix("not ") in GATES:
         q = q[q[gate.removeprefix("not ")].astype(bool) ^ gate.startswith("not ")]
-    cash, pos, eq, top = 1.0, [], {}, 0
+    cash, pos, eq, top, book = 1.0, [], {}, 0, []
     for e in q.itertuples():
         for p in [p for p in pos if p[0] <= e.entry]:
             cash += p[1] * (1 + p[2]); pos.remove(p); eq[p[0]] = cash + sum(o[1] for o in pos)
         nav = cash + sum(o[1] for o in pos)
-        amt = max(min(w * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
-        cash -= amt; pos.append((e.out, amt, e.ret))
+        amt = max(min((w[e.band] if isinstance(w, dict) else w) * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
+        cash -= amt; pos.append((e.out, amt, e.ret)); book.append((e.entry, e.out, amt, e.ret, e.path))
         top = max(top, sum(o[1] for o in pos) / max(nav, 1e-12))
     for p in sorted(pos):
         cash += p[1] * (1 + p[2]); eq[p[0]] = cash + sum(o[1] for o in pos if o[0] > p[0])
     s = pd.Series(eq).sort_index().groupby(level=0).last()
     yrs = (s.index[-1] - q.entry.iloc[0]).days / 365.25
-    print(f"bands {bands} {gate} w {w:.0%} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(s / s.cummax() - 1).min() * 100:6.1f}"
-          f"  worst year {s.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
+    days = pd.bdate_range(q.entry.iloc[0], s.index[-1])
+    m = pd.Series(1.0, days)
+    for f, o, a, rt, pth in book:
+        m += a * ((1 + rt) * (days >= o) - (days >= f)) + a * pth.reindex(days).ffill().where((days >= f) & (days < o)).fillna(0)
+    print(f"bands {bands} {gate} w {'by band' if isinstance(w, dict) else f'{w:.0%}'} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(m / m.cummax() - 1).min() * 100:6.1f}"
+          f"  real. DD {(s / s.cummax() - 1).min() * 100:6.1f}  worst year {m.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
