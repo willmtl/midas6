@@ -1029,3 +1029,10 @@ VIX (market IV) at the 2nd dip below its peak during the 1st dip. No edge: worse
 | hold 21 (bid) | +11%, median -5% | +2%, median +2% | +2%, median +2% |
 | worst | -88% | -84% | -85% |
 Spread: smaller mean, better median, no tail protection. Best by IV rank top tercile (call +25%: +9% / +16%, selling rich IV). With chains now filled (57 trades) the plain call's high-IVR tercile is no longer a loser (hold 21 +6% for all three terciles): the earlier "IVR > .52 loses" (40 trades) does not hold.
+
+## VXN (QQQ implied vol) instead of VIX; 2nd dip at RSI 35 (H=21, stocks; n, best median, +10/20/30%)
+- VXN lower at the 2nd dip: same as VIX, no edge (-30: 191, 36/11 vs VXN not lower 171, 47/16; -50: 138, 67/45/25 vs 78, 65/35/15). SPY/QQQ: 8 cases each side.
+- 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day: 2-3x the signals of the RSI 30 version, same or better at -20..-30: -20 137, 47/11; -25 132, 55/19 (RSI 30 version 61, 48/18); -30 222, 53/26 (94, 52/28). Worse at -40 (183, 51/22 vs 79, 63/34). SPY/QQQ -30: 22, 73/50/23.
+
+## Per-stock RSI threshold (own 5th / 10th percentile of RSI over the prior 2 years) instead of 30/35
+No better than the fixed levels. 2nd dip < own p10 divergence, then RSI back above p10 on a 4%+ day: -20 167, 49/12 (RSI 35 version 139, 47/12); -25 166, 52/17 (133, 55/19); -30 239, 51/26 (224, 53/26); -40 162, 52/25 (RSI 30 version 80, 64/35); -50 193, 70/44/22. Without the 2nd dip ("RSI > own p10 on a 4%+ day") about equal to "RSI > 30 on a 4%+ day" with ~1.5-2x the signals.
