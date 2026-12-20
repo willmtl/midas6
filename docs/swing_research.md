@@ -724,3 +724,29 @@ CAGR / max DD %, flat sizing, -50/-40 unless noted:
 - Real roll-up: 30.6 but DD -29.5, and only 13.9 without its best 3 trades (a few huge second calls). Not robust.
 - +300% is the sweet spot; +250% and +350% are both worse. -30 and -25 lose with this exit too: stay on -50/-40.
 - 6% / 30% sizing: 33.0 / -22.5. DD rises about in step with CAGR.
+
+#### LEAPS bounce: -20 and index bands, real vs model; stress gate on the TP +300% book (2020+, 1.1x)
+Mean return per trade % (median) win %, real ThetaData quotes vs the BS model (m63) on the 2020+ trades:
+
+| band | n real / model | TP +100% real / model | TP +300% real / model | RSI > 70 real / model | hold to expiry real / model |
+|---|---|---|---|---|---|
+| stocks -25 | 100 / 103 | 31 / 40 | 77 / 82 | 50 / 58 | 86 / 110 |
+| stocks -20 | 221 / 226 | 28 (100) 63% / 35 (100) 67% | 60 (4) 51% / 74 (11) 53% | 32 / 49 | 91 / 97 |
+| QQQ-type index -20 | 5 / 5 | 85 / 67 | 170 / 89 | 43 / – | 188 / 89 |
+| index -15 | 5 / 5 | 3 / 6 | 83 / 75 | 35 / 70 | 97 / 61 |
+| index -10 | 6 / 6 | -18 / -9 | 49 / 26 | 15 / 32 | -6 / 3 |
+| index -30 | 1 / 1 | 100 / 100 | 114 / 109 | 17 / 47 | 114 / 109 |
+
+The model again overstates stock bands by ~5-15 points per trade; index bands are too few trades (1-6) to judge.
+
+Stress gate (VIX > 30 or breadth <= 25% at the signal), real portfolio, 5% / 25%, CAGR / max DD %:
+
+| book | all signals | stress only | no stress |
+|---|---|---|---|
+| -50/-40, TP +300% or 210 sessions | **27.8 / -18.9** | 12.5 / -24.9 | 16.7 / -20.1 |
+| -30/-25/-20, TP +300% or 210 sessions | 0.0 / -46.2 | 6.7 / -33.2 | 0.0 / -51.4 |
+| -30/-25/-20, RSI > 70 or 42d | 13.2 / -19.3 | 9.6 / -25.7 | 8.3 / -22.6 |
+| all stock bands, TP +300% or 210 sessions | 4.5 / -41.7 | 6.5 / -34.2 | 0.6 / -43.6 |
+
+Splitting by stress cuts the deep book in half (the two halves overlap less in time, so neither fills the 25% cap). The
+shallow bands keep RSI > 70 or 42d as their exit; TP +300% does not work there.

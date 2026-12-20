@@ -1,12 +1,12 @@
 # 2020+ portfolio on REAL quotes (1.1x calls, cache hits only): exit RSI > 70 or N sessions; daily marks at the mid; size cut after losses
 import os, pandas as pd, numpy as np
 exec(open("engine/experiments/leaps_bounce.py").read().split("rows = []")[0])
-real = pd.read_pickle(data.ROOT / "leaps_bounce.pkl").sort_values(["entry", "tk"], kind="stable")
+real = pd.read_pickle(PKL).sort_values(["entry", "tk"], kind="stable").query("~idx")   # stock bands only (index bands: 17 trades)
 T = []
 GATES = ["QQQ below 200d", "VIX 15% off its 10d peak", "QQQ RSI x SMA14 in 5d", "SPY weekly RSI < 40", "wRSI > its EMA9", "QQQ <= -20%", "stress"]
 for e in real.itertuples():
     try:
-        cost, mid, bid, exp = leg(e.tk, e.entry, .1)
+        cost, mid, bid, exp = leg(e.tk, e.entry, X)
     except Exception:
         continue
     a = setup(e.tk).adj_close; d = a.diff()
@@ -70,7 +70,7 @@ if os.environ.get("DROP"):                                                      
 ALL, S = sorted(T.band.unique()), ((.05, .25), (.06, .3), (.08, .4), (.1, .4))
 JOBS = ([(b, ex, "", s, md) for b in ([-.5, -.4], [-.5], [-.4], [-.3], [-.25], [-.5, -.4, -.3], ALL) for ex in T.ex.unique() for s in S
          for md in ("flat", "half after 2 of 3 lost", "half in 10% DD", "deep 2x", "deep 2x, half in 10% DD")] if not os.environ.get("GATE") else
-        [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"))
+        [(b, ex, gt, s, "flat") for b, ex in (([-.5, -.4], "TP+100%"), ([-.5, -.4], "TP+100%/-50%"), (ALL, "mix"), ([-.5, -.4], "TP+300%/210d"), ([-.3, -.25, -.2], "TP+300%/210d"), ([-.3, -.25, -.2], "RSI>70/42d"), ([-.3, -.25, -.2], "TP+100%"), (ALL, "TP+300%/210d"))
          for gt in [""] + GATES + ["not " + x for x in GATES] for s in S])                  # GATE=1: regime gates on the signal row
 for bands, ex, gt, (w, cap), mode in JOBS:
     q = T[T.band.isin(bands) & (T.ex == ex)]
