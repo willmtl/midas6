@@ -25,14 +25,27 @@ def pick(n, by=None):                                # equal weight, names chose
         if by is not None: names = sorted(names, key=lambda t: by.iloc[i - 1][t])
         out.iloc[i] = R.iloc[i][names[:n]].mean()
     return out
-ALT = {'QQQ': q, '3 most oversold (own RSI)': pick(3, RS)}   # top 3/5 by cap and least oversold: RESEARCH_LOG 2026-12-20
+def pick_once(n, by, out_=lambda i, k, names: RSI_.iloc[i] >= 30):   # names fixed at the first signal close, held until out_ fires at a close
+    out, hold, names, k = pd.Series(0.0, e.index), pd.Series(False, e.index), None, 0
+    for i in range(1, len(e)):
+        if names is None and RSI_.iloc[i - 1] < 30: names, k = sorted(TOP.iloc[i - 1], key=lambda t: by.iloc[i - 1][t])[:n], 0
+        elif names is not None and out_(i - 1, k, names): names = None
+        if names: out.iloc[i], hold.iloc[i], k = R.iloc[i][names].mean(), True, k + 1
+    return out, hold
+RSI_ = RSI.reindex(e.index)
+ALT = {'QQQ': q, '3 most oversold (own RSI)': pick(3, RS), '3 most oversold, fixed per episode': pick_once(3, RS)}
+for lbl, f in {'until QQQ RSI > 40': lambda i, k, nm: RSI_.iloc[i] > 40, 'until QQQ RSI > 50': lambda i, k, nm: RSI_.iloc[i] > 50,
+               'until the 3 names avg RSI > 50': lambda i, k, nm: RS.iloc[i][nm].mean() > 50,
+               '5 sessions': lambda i, k, nm: k >= 5, '10 sessions': lambda i, k, nm: k >= 10, '20 sessions': lambda i, k, nm: k >= 20}.items():
+    ALT[f'3 most oversold, fixed, {lbl}'] = pick_once(3, RS, f)   # top 3/5 by cap and least oversold: RESEARCH_LOG 2026-12-20
 out = [DOC, "CAGR / Sharpe / max DD (%)  [all | IS 2020-23 | OOS 2024+]"]
 for name, x in ((k, e + p) for k, p in rows.items()):
     out.append(f"{name:28s} {st(x)}")
     for t in (30,):
         on = (RSI < t).shift(1, fill_value=False).reindex(e.index, fill_value=False)
         for a, r in ALT.items():
-            out.append(f"{name + f' + RSI < {t} hold {a}':58s} {st(x.iloc[0] * (1 + x.pct_change().fillna(0).where(~on, r)).cumprod())}")
+            r, on_ = r if isinstance(r, tuple) else (r, on)
+            out.append(f"{name + f' + RSI < {t} hold {a}':58s} {st(x.iloc[0] * (1 + x.pct_change().fillna(0).where(~on_, r)).cumprod())}")
 open('engine/reports/wheel_combo_rsi30.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out[1:]))
 
 # per episode (A+D+H, best no-liquidation stack): which episodes and names carry the oversold gain; Sharpe with each episode dropped (wheel kept there)

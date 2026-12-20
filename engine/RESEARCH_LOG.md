@@ -11222,3 +11222,10 @@ Oversold basket beats QQQ in 12/12 episodes (edge sum +22.5 pts; 2026-11-23 +7.8
 Dropping any one episode (wheel kept there): Sharpe 1.90-1.96, never below hold QQQ (1.88). Names spread over 8 tickers, no single-name dependence.
 Picks: 2020-03-13 META GOOGL MSFT; 2025-03-11 TSLA AMZN META; 2026-03-30 MSFT META GOOGL; 2026-11-23 NVDA GOOGL META.
 Fix: 2020-03-02 (first session) was counted as an episode; the stats tables never used it (st() drops day 1).
+
+## 2026-12-20 RSI(14) < 30 oversold hold: fixed names, longer holds
+`wheel_combo_rsi30.py` pick_once: 3 most oversold top-cap QQQ names fixed at the first signal close (daily re-rank would swap on 6 sessions).
+15:50, A+D+H, CAGR/Sharpe/DD | OOS: re-ranked daily 37.17/1.94/-9.30 | 34.61/1.74; fixed 38.05/1.93/-9.36 | 36.83/1.74.
+Longer holds (fixed names), A+D+H: until QQQ RSI > 40 35.44/1.72/-13.54; > 50 34.00/1.49/-20.59; until the 3 names avg RSI > 50 37.41/1.63/-17.38;
+5 sessions 34.97/1.71/-13.54 (OOS 39.46/1.76); 10 sessions 36.50/1.66/-13.54; 20 sessions 33.89/1.49/-18.12. S5+D same order (fixed 1.87, 5 sessions 1.69, QQQ RSI > 50 1.48).
+Conclusion: keep names fixed per episode; exit at the first close with QQQ RSI >= 30. Holding longer cuts Sharpe and raises DD (same as the QQQ hold).
