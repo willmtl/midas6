@@ -988,11 +988,6 @@ The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days
 - 1-year ATM: steadiest over 21 sessions (median +4%, worst -71% vs -92%), less upside.
 - Options: about 5-8% of capital per trade; one in four call trades can lose more than half.
 - Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls.
-- Call debit spread, 120 DTE, buy ATM / sell +20% (`SHORT=.2 X=0 DTE=120 leaps_bounce_best.py`, cached quotes, n 56 of 66):
-  per trade, spread vs ATM call: hold 21 at the bid +2% vs +11%, stock +15% +5% vs +8%, call +25% +7% (win 75%) vs +4%.
-  +100% reached 9% vs 14%. The short leg costs a second bid/ask and caps the rebound: worse with every exit except a quick
-  +25% target. By entry IV, mid tercile (0.41-0.51) best (+12 to +17%), high IV (> 0.51) still loses (-3 to -11%): the
-  spread does not fix high-IV entries. Sell +15% not run: those quotes are not cached and ThetaData is down (no password in .env).
 
 ## 2nd dip with divergence (QQQ Nov 5/Nov 20 2026, MSFT Dec 4/Dec 16 2026 examples), H=21
 Rule: RSI <= 30 again 5-30 sessions after an earlier dip <= 30, at a lower close but RSI not lower; then RSI crosses back above 30 on a 4%+ day within 10 sessions.
