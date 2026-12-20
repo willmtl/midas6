@@ -903,3 +903,8 @@ The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days
 - 120 DTE at the money (74): median best +36%; +25/50% 63/~34%.
 - 365 DTE 1.2x (73): median best +30%, day 21 +4%; +25/50/100% 59/27/12%.
 - RSI > 30 on a 4%+ day, 45 DTE at the money, -50/-40/-30 (78): median best +37%, day 21 -42%; +25/50/100% 59/45/23%. Worse than the RSI first < 25/30 entry.
+
+## 120 DTE calls: strike-pick fix, 1.1x vs ATM, entry IV (2026-12-20)
+- pick() took strikes far off target on sparse chains (10/74 at 120 DTE, mostly 2020-03: XOM 65 vs spot 34, MS 70 vs 34). Now dropped when strike/spot is >5% off 1+X. Earlier 120 DTE exit means (+20% stock +15%) were inflated by them.
+- Clean, -50/-40 bands, per trade mean: 1.1x n 64 / ATM n 66 are about equal. Hold 21 at the bid +12/+11% (median -10/-5%), stock +15% +8/+8%, trail +8/+8%, call +25% +1/+4% (win 70%).
+- Entry IV (terciles of ~21): IV < ~0.40 wins with every exit (hold 21 +36/+28%, stock +15% +27/+23%); IV > ~0.50 loses with nearly every exit (-12 to -20% for 1.1x). IV / 20d realized vol is not monotonic. Small samples.
