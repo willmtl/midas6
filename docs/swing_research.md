@@ -669,3 +669,27 @@ TP +300% follow-ups, real quotes (CAGR / max DD; on a -50/-40-only book "deep 2x
 (before the last-months decay) adds ~1 point and trims DD slightly; 189 sessions is about equal. Both bands carry it
 (-50 and -40 alone each ~15-17%; together 24% since they rarely overlap in time). All bands with TP +300%: negative.
 Best real so far: -50/-40, 1.1x, TP +300% or sell after 252 sessions, 5% per trade (25.5 / -18.9).
+
+#### LEAPS bounce, real quotes: TP +300% time-stop lengths, roll-up portfolio, mixed book (2020+, 1.1x)
+Roll-up portfolio: at +100% the first call is sold and its cost goes into a 1.2x 1-year call; that second call is marked linearly from 2x cost to its final real value (no daily real marks), so its drawdown is understated.
+
+CAGR / max DD %, flat sizing unless noted:
+
+| Bands | Exit | 5% / 25% | 5% / 25% deep 2x, half in 10% DD | 8% / 40% | 5% / 25% without best 3 |
+|---|---|---|---|---|---|
+| -50/-40 | TP +100% | 17.0 / -14.7 | 19.0 / -25.2 | 27.2 / -23.8 | 16.2 / -14.7 |
+| -50/-40 | TP +300% or 189 sessions | 22.6 / -18.9 | 28.0 / -21.8 | 37.6 / -29.5 | |
+| -50/-40 | TP +300% or 210 sessions | **27.8 / -18.9** | 34.4 / -21.5 | 43.1 / -29.5 | 26.1 / -18.9 |
+| -50/-40 | TP +300% or 231 sessions | 27.2 / -18.9 | 31.4 / -21.6 | 42.1 / -29.5 | |
+| -50/-40 | TP +300% or 252 sessions | 25.5 / -18.9 | 31.5 / -22.4 | 40.9 / -29.5 | 23.8 / -18.9 |
+| -50/-40 | TP +300% or 273 sessions | 25.8 / -18.9 | 21.3 / -30.5 | 41.3 / -29.5 | |
+| -50/-40 | roll-up at +100% | 31.9 / -18.6 | 14.9 / -20.1 | 45.7 / -27.5 | |
+| all | roll-up at +100% | 9.4 / -43.8 | 10.4 / -39.6 | 13.3 / -63.3 | |
+| all | mix: TP +300% or 252 sessions deep, RSI > 70 or 42d shallow | 22.7 / -22.4 | 20.4 / -24.4 | 35.9 / -33.9 | |
+
+- The 10% DD size cut alone changes nothing on -50/-40 (no 10% realized-at-cost drawdown at an entry date).
+- 210-231 sessions is the best time stop. 273 sessions and deep 2x lose a lot (sizes compound into the 2022 losers); the edge of the time stop is noisy.
+- Roll-up looks best (31.9) but the linear mark hides the second call's path, and with deep 2x it drops to 14.9: path dependent, not robust.
+- The mixed book adds nothing over -50/-40 alone.
+
+Best real so far: -50/-40, 1.1x, TP +300% or sell at the bid after 210 sessions, 5% per trade (27.8 / -18.9; 26.1 without the best 3 trades).

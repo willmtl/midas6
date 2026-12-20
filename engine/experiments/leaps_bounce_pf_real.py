@@ -30,9 +30,16 @@ for e in real.itertuples():
         tn = mid.index[min(n, len(mid) - 1)]; x = min(tp or tn, tn)
         T.append((e.band, f"TP+100%/{n}d", e.entry, x, 1 if x == tp else bid[x] / cost - 1, mid / cost) + g)
     t3 = first(mid >= 4 * cost)
-    for n in (189, 252):
+    for n in (189, 210, 231, 252, 273):
         tn = mid.index[min(n, len(mid) - 1)]; x = min(t3 or tn, tn)
         T.append((e.band, f"TP+300%/{n}d", e.entry, x, 3 if x == t3 else bid[x] / cost - 1, mid / cost) + g)
+    if tp is not None and tp < end:                                            # roll-up: second leg (1.2x, 1y) marked linearly from 2x to its final value
+        rv = 1 + real.loc[e.Index, "roll-up at +100%"]
+        o = min(tp + pd.Timedelta(days=365), setup(e.tk).index[-1])
+        lin = pd.Series([2.0, rv], [tp, o]).reindex(pd.bdate_range(tp, o)).interpolate()
+        T.append((e.band, "roll-up", e.entry, o, rv - 1, pd.concat([mid[mid.index < tp] / cost, lin])) + g)
+    else:
+        T.append((e.band, "roll-up", e.entry, end, mid[end] / cost - 1, mid / cost) + g)
     for arm, tr in ((2, .7), (1.5, .75)):                                       # trailing stop: armed at +100% / +50%, sell at the bid 30% / 25% off the peak mid
         pk = mid.cummax(); t = first((pk >= arm * cost) & (bid <= tr * pk))
         T.append((e.band, f"trail {1 - tr:.0%} from +{arm - 1:.0%}", e.entry, t or end, (bid[t] if t is not None else mid[end]) / cost - 1, mid / cost) + g)
@@ -40,7 +47,7 @@ T = pd.DataFrame(T, columns=["band", "ex", "entry", "out", "ret", "path"] + GATE
 print("bands so far:", sorted(T.band.unique()), "trades/exit", len(T) // T.ex.nunique())
 deep = T.band.isin([-.5, -.4])                                                  # mix: TP +100% on deep bands, RSI > 70 or 42d on the rest
 T = pd.concat([T] + [T[(deep & (T.ex == a)) | (~deep & (T.ex == b))].assign(ex=n) for n, a, b in (
-    ("mix", "TP+100%", "RSI>70/42d"), ("mix TP50", "TP+100%", "TP+50%"), ("mix TP300", "TP+300%", "RSI>70/42d"))]).sort_values("entry", kind="stable").reset_index(drop=True)
+    ("mix", "TP+100%", "RSI>70/42d"), ("mix TP50", "TP+100%", "TP+50%"), ("mix TP300", "TP+300%", "RSI>70/42d"), ("mix TP300/252d", "TP+300%/252d", "RSI>70/42d"))]).sort_values("entry", kind="stable").reset_index(drop=True)
 if os.environ.get("YEARS"):                                                     # mean return per trade % by entry year, -50/-40
     d = T[T.band.isin([-.5, -.4]) & T.ex.isin(["TP+50%", "TP+100%", "TP+200%", "TP+300%"])]
     print(d.pivot_table("ret", d.entry.dt.year, "ex").mul(100).round(0).assign(n=d[d.ex == "TP+100%"].groupby(d.entry.dt.year).size()).to_string())
