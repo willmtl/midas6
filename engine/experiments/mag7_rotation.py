@@ -96,11 +96,12 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
 
 
 
-def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True, exit_profit=False, exit_armed=None, rank=None, hold_under=False):
+def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True, exit_profit=False, exit_armed=None, rank=None, hold_under=False, roll=0):
     """exit_armed: exit only after RSI reached this level while the name was held.
     exit_profit: exit only if shares + open short together are in profit at d (else log "exit loss").
     exit: {tk: bool Series} -> buy back the open short (puts only if exit_puts) and sell the shares at the fill session.
     hold_under: no calls while the close is under the assigned cost basis (strike - put premium).
+    roll: max rolls per put position (ITM the session before expiry: buy back at the ask, sell ~.25 delta ~35 DTE).
     rank: {tk: Series} ranks the put candidates instead of isortino (highest first).
     entry / calls: {tk: bool Series} replace the put signal (also used to resell) / the RSI>=ob call trigger.
     adapt(tk, d) -> (put delta or None = no put, put days, call RSI threshold) overrides pdl/dte/ob per name-day.
@@ -130,6 +131,15 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 if p["short"]:
                     p["short"]["strike"] /= r; p["short"]["n"] *= r
             S, short = t.close.get(d), p["short"]
+            if roll and short and short["right"] == "P" and g >= short["exp_s"] > d and S < short["strike"] and p.get("rolls", 0) < roll:
+                q = quote(t, bt, d, short)                          # ITM put, session before expiry: buy back, sell ~.25d ~35 DTE
+                row = pick(t.surface(d, "P", bt.rate[d]), 0.25, 35, (0.15, 0.35), bt.cfg.costs) if q is not None else None
+                if row is not None and row.expiration > short["expiration"]:
+                    k = np.searchsorted(sess, row.expiration, side="right") - 1
+                    cash += (row.bid - q.ask) * 100 * short["n"]; p["rolls"] = p.get("rolls", 0) + 1
+                    # shortcut: the roll debit is not added to the cost basis on a later assignment (only hold_under / resell use it)
+                    p["short"] = short = dict(right="P", strike=row.strike, n=short["n"], bid=row.bid, expiration=row.expiration, exp_s=sess[min(k, len(sess) - 1)])
+                    log.append((d, tk, "rolled", row.strike, row.expiration, row.bid, short["n"]))
             if short and d >= short["exp_s"]:                      # expiry: settle on this close
                 k, n = short["strike"], short["n"]
                 if short["right"] == "P" and S < k:
