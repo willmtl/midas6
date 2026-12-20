@@ -152,6 +152,12 @@ for t in ST + ["SPY", "QQQ"]:
     dv5 = l35 & (c < s5(c).min().values) & (rs >= s5(rs).min().values)
     tr |= {"2nd dip < 35 divergence, then RSI > 35 on a 4%+ day": within(dv5, 10) & up(rs, 35) & (ret >= .04),
            "2nd dip < 35 divergence, then RSI x SMA14 in 10d": within(dv5, 10) & x14}
+    for k in (5, 10):   # per-stock threshold: RSI's own k-th percentile over the prior 2 years
+        P = pd.Series(rs).rolling(504, min_periods=250).quantile(k / 100).shift().values
+        lp, sp = rs <= P, lambda x: pd.Series(np.where(rs <= P, x, np.nan)).shift(5).rolling(25, min_periods=1)
+        dvp = lp & (c < sp(c).min().values) & (rs >= sp(rs).min().values)
+        tr |= {f"2nd dip < own RSI p{k} divergence, then RSI > p{k} on a 4%+ day": within(dvp, 10) & (rs > P) & (sh(rs) <= sh(P)) & (ret >= .04),
+               f"RSI > own p{k} on a 4%+ day": (rs > P) & (sh(rs) <= sh(P)) & (ret >= .04)}
     R_, Q_ = pd.Series(ret), pd.Series(q.pct_change().values)                # 4% relative: vs own vol (sigma) and vs beta x QQQ
     z = ret / R_.rolling(20).std().shift().values
     rel = ret - (R_.rolling(60).cov(Q_) / Q_.rolling(60).var()).shift().values * Q_.values
@@ -259,7 +265,7 @@ for idx in (False, True):
         print(f"\n===== {'SPY/QQQ' if idx else 'stocks'} {b:.0%} band, key {k}  (g1-g4 = +{'5/10/15/20' if idx else '10/20/30/40'}% before -20%)")
         print("step 1, triggers alone (any market), ranked by the worse half\n" + HDR)
         T = sorted(((score_both(y, k), tg) for tg, y in z.groupby("trig") if len(y) >= nmin), reverse=True)
-        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("2nd dip", "RSI 30 then", "RSI 35 then", "RSI > 30", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
+        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("2nd dip", "RSI 30 then", "RSI 35 then", "RSI > 30", "RSI > own", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
             print(f"{tg:<44}{stats(z[z.trig == tg], k)}")
         if not T:
             continue
