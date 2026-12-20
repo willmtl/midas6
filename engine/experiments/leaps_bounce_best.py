@@ -19,6 +19,21 @@ def at(s, day):
     return s.index[min(day, len(s) - 1)]
 def fst(m):
     return m.idxmax() if m.any() else None
+from engine import vol
+def ivr(tk, f):
+    """IV rank on f: 30d ATM call IV vs its prior 252 sessions, from cached EOD chains (None if not cached)"""
+    p = data.ROOT / "chain_eod" / tk
+    g = [pd.read_parquet(q) for y in (f.year - 1, f.year) for q in sorted(p.glob(f"{y}*.parquet"))[:1]]
+    if not g:
+        return None
+    g = pd.concat(g).query("right == \"C\" and bid > 0 and date <= @f")
+    g = g[(g.date > f - pd.Timedelta(days=380)) & ((g.expiration - g.date).dt.days.between(20, 45))]
+    g = g.assign(S=g.date.map(setup(tk).close), dte=(g.expiration - g.date).dt.days)
+    g = g.loc[(g.dte - 30).abs().add((g.strike / g.S - 1).abs() * 1e3).groupby(g.date).idxmin()]   # nearest 30d, then nearest ATM
+    iv = pd.Series(vol.implied_vol((g.bid + g.ask).values / 2, g.S.values, g.strike.values, g.dte.values / 365, "C"), g.date.values).dropna()
+    if len(iv) < 150 or iv.index[-1] != f:
+        return None
+    return (iv.iloc[-1] - iv.min()) / (iv.max() - iv.min())
 R = {}
 for e in real.itertuples():
     lg = leg(e.tk, e.entry, X)
@@ -39,6 +54,7 @@ for e in real.itertuples():
     R.setdefault("hold 21 sessions (bid)", []).append(end)
     c = setup(e.tk).adj_close[:e.entry]
     R.setdefault("iv", []).append(ROW[e.tk, e.entry, X]["iv"])
+    R.setdefault("ivr", []).append(ivr(e.tk, e.entry))
     R.setdefault("iv/rv20", []).append(R["iv"][-1] / (c.pct_change().iloc[-20:].std() * 252 ** .5))
 print("\nexits inside 21 sessions, per trade:")
 for k, v in R.items():
@@ -46,8 +62,8 @@ for k, v in R.items():
     print(f"  {k:<24} mean {v.mean():+5.0%}  median {v.median():+5.0%}  win {(v > 0).mean():4.0%}  worst {v.min():+5.0%}")
 
 # Overpaying? exit means by entry IV and by IV / 20-day realized vol, in terciles
-R = pd.DataFrame(R)
-for v in ("iv", "iv/rv20"):
-    g = R.drop(columns=["iv", "iv/rv20"]).groupby(pd.qcut(R[v], 3), observed=True)
-    print(f"\nby {v} tercile (n {len(R) // 3}/tercile), mean per trade:")
+R = pd.DataFrame(R).astype(float)
+for v in ("iv", "iv/rv20", "ivr"):
+    g = R.drop(columns=["iv", "iv/rv20", "ivr"]).groupby(pd.qcut(R[v], 3), observed=True)
+    print(f"\nby {v} tercile (n {R[v].notna().sum() // 3}/tercile), mean per trade:")
     print(g.mean().T.map("{:+.0%}".format).to_string())
