@@ -11025,3 +11025,10 @@ not its direction or the levels price respects.
   (IS 1.89, OOS 1.30) stays first on Sharpe; call take profit 80% 1.64 (noise); best other: no call below cost if >10% under
   52w high 1.62 (OOS 1.41 vs 1.30), calls 30d OOS 1.59 but all 1.42; stops 1.50-1.56 at 7-10%, worse tighter. Verdict unchanged.
 - Read: the wheel's OOS Sharpe is path-sensitive (1.30 to 1.75 from the quote time alone); treat ~1.3-1.6 as the realistic range.
+
+## 2026-12-20 — Why the wheel trails at 15:50 in 2023-24 (`_cmp_1550_2324.py`)
+Monthly gaps 15:50 minus EOD are ~0 except 3 months, each a different assignment path (same premiums):
+- 2023-01 (-0.97): 15:50 assigned 2022-12-28, called away at 262 on 2023-01-12 and missed the January rally; EOD stayed in puts.
+- 2023-09 (-2.58): 15:50 assigned 09-21 at 370; EOD assigned 09-26 at 362 (lower basis into the fall).
+- 2024-06 (-4.99): EOD assigned 05-31 at the dip and held shares into June (+6.25%); 15:50 rolled 05-29/05-31 (roll check `q.ask < bid` flipped on the 15:50 quote) and stayed in puts (+1.26%).
+No systematic 16:15 edge: path luck from roll/assignment timing, as in 2026-03.
