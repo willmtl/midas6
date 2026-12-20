@@ -88,6 +88,13 @@ MKT = {"breadth <= 25%": breadth <= 25, "breadth <= 40%": breadth <= 40, "VIX > 
        "QQQ below 200d": (q < q.rolling(200).mean()).values, "QQQ RSI < 30": qrs.values < 30,
        "QQQ RSI x SMA14 in 5d": within(xup(qrs.values, qrs.rolling(14).mean().values), 5),
        "SPY weekly RSI < 40": weekly(px["SPY"].Close.reindex(cal))[0] < 40}
+qh, ql, q50, q200 = px["QQQ"].High.reindex(cal), px["QQQ"].Low.reindex(cal), q.rolling(50).mean(), q.rolling(200).mean()
+tr1 = pd.concat([qh, q.shift()], axis=1).max(axis=1) - pd.concat([ql, q.shift()], axis=1).min(axis=1)
+chop = 100 * np.log10(tr1.rolling(14).sum() / (qh.rolling(14).max() - ql.rolling(14).min())) / np.log10(14)   # choppiness index
+rng = q.rolling(100).max() / q.rolling(100).min() - 1
+MKT |= {"QQQ choppy (CI14 > 60)": (chop > 60).values, "QQQ trending (CI14 < 40)": (chop < 40).values,
+        "QQQ sideways (100d range < 15%)": (rng < .15).values, "QQQ 200d rising": (q200 > q200.shift(20)).values,
+        "QQQ 200d falling": (q200 < q200.shift(20)).values, "QQQ above 50d": (q > q50).values}
 srs = wrsi(px["SPY"].Close.reindex(cal))
 IX = {k: (within(xup(x.values, x.rolling(14).mean().values), 5), within(x.values <= 30, 20)) for k, x in (("QQQ", qrs), ("SPY", srs))}
 
@@ -164,6 +171,19 @@ for t in ST + ["SPY", "QQQ"]:
             rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, H, -.2, TI if idx else TS))))
 r = pd.DataFrame(rows)
 r["late"] = cal[r.i].year >= 2013
+if __import__("os").environ.get("REG"):                                  # regime split: base trigger per band, each market gate on / off
+    for b, tg in ((-.3, "RSI first < 30"), (-.3, "RSI > 30 on a 4%+ day"), (-.4, "RSI first < 30"), (-.5, "RSI first < 25"), (-.5, "RSI first < 30")):
+        z = r[~r.idx & (r.band == b) & (r.trig == tg)]
+        print(f"\n{b} {tg}: n {len(z)}  best {z.best.median():.1f}  +10% {z.g1.mean():.0f}  +20% {z.g2.mean():.0f}  +30% {z.g3.mean():.0f}")
+        st = z["VIX > 30"] | z["breadth <= 25%"]
+        C = {"stress (VIX > 30 or breadth <= 25%)": st, "stress, not sideways": st & ~z["QQQ sideways (100d range < 15%)"],
+             "stress + SPY weekly RSI < 40": st & z["SPY weekly RSI < 40"], "stress + QQQ RSI x SMA14 in 5d": st & z["QQQ RSI x SMA14 in 5d"]}
+        for g in [*MKT, *C]:
+            m = C[g] if g in C else z[g]
+            y, n = z[m], z[~m]
+            print(f"  {g:<34} on {len(y):>4} {y.best.median():>5.1f} {y.g1.mean():>4.0f} {y.g2.mean():>4.0f} {y.g3.mean():>4.0f}   off {len(n):>4} {n.best.median():>5.1f} {n.g1.mean():>4.0f} {n.g2.mean():>4.0f} {n.g3.mean():>4.0f}"
+                  + (f"   +20% 99-12 / 13-26: on {y[~y.late].g2.mean():.0f} / {y[y.late].g2.mean():.0f}  off {n[~n.late].g2.mean():.0f} / {n[n.late].g2.mean():.0f}" if g in C else ""))
+    raise SystemExit
 H == 42 and pd.concat([r, pd.DataFrame(now)]).assign(date=lambda x: cal[x.i]).to_pickle("engine/.cache/bounce_rows.pkl")   # for engine/experiments/leaps_bounce.py
 GATES = list(G)
 NY = 28
