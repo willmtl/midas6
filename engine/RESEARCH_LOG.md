@@ -10714,7 +10714,7 @@ quotes. Sharpe all / 2022+ (annualised by DTE). "tst" = stop at the short strike
 | jade P0.20 C0.20/0.10 | 1.12/0.99 | 1.11/1.14 | 0.46/0.35 | 1.17/0.78 | 1.53/1.19 | 1.32/1.10 | 1.84/1.35 | 0.79/0.75 |
 | BWB 0.32/2x0.27/0.12 | 0.36/0.11 | 1.02/0.59 | 1.16/0.86 | 0.35/-0.13 | 0.69/0.22 | 0.67/0.29 | 0.74/0.39 | 0.29/-0.28 |
 | call BWB 0.40/2x0.25/0.05 | <0 everywhere | | | | | | | |
-- Stop-and-roll when tested (tst, tst_pt) is worst in every row (0.0-0.8). Rolling at the time exit helps no structure
+- Stop-and-roll when tested (tst, tst_pt) is worst in every row (0.0-0.8; 30 tst no PT: -0.42..0.76, 2022+ <=0 for 7 of 10). Rolling at the time exit helps no structure
   consistently; the two 30 both+pt highs (ratio 0.30, BWB 0.40) are lone cells among 15 variants: noise until rechecked.
 - 7 DTE held: put ratio 1x0.30 1.63 (2022+ 1.41), short put 1.29 (0.78); VIX/VXV<0.9 lifts ratios/BWBs to ~2.2-2.3.
 - Gates beating base in both halves (n>=20), 30 DTE PT.5 TS10: BWB 0.40 at SPY/QQQ>200d 2.79 (2022+ 2.5); ratio 1x0.45
