@@ -56,6 +56,7 @@ def trade(t, f, x):
     out["exit hold to expiry"], out["path"] = v.index[-1], v / cost     # daily value / cost; the portfolio cuts it at each exit
     h, s = first(v >= 2 * cost), first(v <= .5 * cost)
     out["+100% / -50% stop"] = 1 if h is not None and (s is None or h <= s) else v[s] / cost - 1 if s is not None else end
+    out["exit +100% / -50% stop"] = min([d for d in (h, s) if d is not None], default=v.index[-1])
     h = first((rsi[t].reindex(v.index) > 70) & (v.index > f))
     out["stock RSI > 70"] = (v[h] if h is not None else v.iloc[-1]) / cost - 1
     out["exit stock RSI > 70"] = h or v.index[-1]
@@ -104,6 +105,9 @@ RUNS += [(b, k, w, c) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in
 RUNS += [(b, k + " " + ex, .05, .25, k, ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in ("1.1x", "1.3x")
          for ex in ("TP +200%", "TP +300%", "stock RSI > 70", "hold to expiry")]
 RUNS += [(list(v), "1.3x " + k, v, c, "1.3x", "TP +100%") for k, v in W.items() for c in (.25, .15)]
+RUNS += [(b, f"{k} {ex} @", w, c, k, ex) for b in ([-.5, -.4], [-.5, -.4, -.3, -.25, -.2]) for k in ("1.2x", "1.3x") for ex in ("stock RSI > 70", "+100% / -50% stop")
+         for w, c in ((.03, .15), (.05, .25), (.05, .4), (.08, .4))]
+RUNS += [(list(v), "1.3x RSI>70 " + k, v, c, "1.3x", "stock RSI > 70") for k, v in W.items() for c in (.25, .4)]
 for bands, gate, w, cap, *rest in RUNS:
     k, ex = rest or (gate if gate.endswith("x") else "1.1x", "TP +100%")
     q = y[y.band.isin(bands) & (y.strike == k)]

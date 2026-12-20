@@ -449,3 +449,21 @@ Exits x strike in the portfolio (model, 5% per signal, cap 25%, daily-marked DD)
 
 Longer holds raise CAGR and drawdown about equally (CAGR / DD stays ~0.3-0.4). Best ratio: -50/-40, 1.3x, sell when the
 stock's RSI(14) > 70 (12.9 / -32.7). By-band sizing with 1.3x (-50 6% / -40 3%, cap 25%): 8.9 / -24.1, no better.
+
+Size x cap for the better exits (model, daily-marked DD; CAGR / max DD):
+
+| bands | strike / exit | 3% / cap 15% | 5% / cap 25% | 5% / cap 40% | 8% / cap 40% |
+|---|---|---|---|---|---|
+| -50, -40 | 1.2x / RSI > 70 | 6.8 / -22.3 | 11.1 / -34.0 | 14.1 / -46.7 | 17.1 / -48.9 |
+| -50, -40 | 1.3x / RSI > 70 | 7.9 / -21.6 | 12.9 / -32.7 | 16.2 / -51.9 | 19.7 / -46.7 |
+| -50, -40 | 1.3x / +100% or -50% stop | 5.9 / -15.4 | 9.5 / -24.0 | 11.1 / -34.6 | 14.2 / -34.9 |
+| all bands | 1.2x / RSI > 70 | 8.3 / -37.6 | 14.3 / -55.2 | 22.5 / -68.1 | 23.3 / -73.9 |
+| all bands | 1.3x / RSI > 70 | 12.0 / -39.2 | 20.5 / -56.8 | 30.7 / -69.7 | 33.0 / -75.4 |
+| all bands | 1.3x / +100% or -50% stop | 6.6 / -35.4 | 9.7 / -54.1 | 13.2 / -63.1 | 12.1 / -74.7 |
+
+By band, 1.3x, RSI > 70: -50 8% / -40 4% / rest 1%, cap 25% = 21.5 / -40.8 (cap 40%: 28.6 / -54.1); -50 6% / -40 4% /
+rest 2%, cap 25% = 20.0 / -50.0. On -50/-40 alone, by-band sizing is worse than flat 5% (10.4-11.9 vs 12.9).
+CAGR / DD tops out near 0.4-0.5 everywhere; the stop exit (-50/-40, 1.3x) has the smallest worst year (-4.5 to -12.5).
+Candidates: -50/-40 1.3x with the stop, 8% / cap 40% (14.2 / -34.9); all bands 1.3x RSI > 70 by band (21.5 / -40.8).
+The model has no spread, and the real quotes only roughly matched it on RSI > 70 and were worse on the stop, so check
+the real 2020+ rows before trusting these.
