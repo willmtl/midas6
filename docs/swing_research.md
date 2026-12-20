@@ -987,7 +987,7 @@ The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days
 - At the money vs 1.1x: equal returns, ATM had the better median.
 - 1-year ATM: steadiest over 21 sessions (median +4%, worst -71% vs -92%), less upside.
 - Options: about 5-8% of capital per trade; one in four call trades can lose more than half.
-- Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls. Call debit spread (buy ATM, sell +15/+20%) under test.
+- Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls.
 
 ## 2nd dip with divergence (QQQ Nov 5/Nov 20 2026, MSFT Dec 4/Dec 16 2026 examples), H=21
 Rule: RSI <= 30 again 5-30 sessions after an earlier dip <= 30, at a lower close but RSI not lower; then RSI crosses back above 30 on a 4%+ day within 10 sessions.
