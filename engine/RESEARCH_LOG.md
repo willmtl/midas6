@@ -11277,3 +11277,11 @@ VXX bear call spread 0.30/0.10d ~30 DTE, % of max risk per trade:
 Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: not a pass.
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
+
+## 2026-12-21 Monthly 0.20/0.05 put spread on sideways high-vol stocks (engine/experiments/hivol_sideways_spread.py), refuted
+Only 27 names / 425 trades / 80 months pass the liquidity filter for a 0.05-delta 30 DTE wing (chain cache, survivor-biased, EOD chains).
+Book = equal weight per month, spread on max risk (full risk deployed), naked on strike. CAGR/Sharpe/DD all | IS 2020-23 | OOS 2024+:
+- sideways spread -9.66 / 0.45 / -96.33 | -32.99 / 0.18 | 26.42 / 0.80; at mid -1.77 / 0.58 / -95.98. Max loss 2.5% of trades.
+- sideways naked 7.71 / 0.78 / -21.23 | 4.74 / 0.47 | 11.15 / 1.21 / -9.13.
+- mid naked -0.79 / 0.03; trending naked 5.89 / 0.52 / -25.39 (OOS 2.68 / 0.25). Mid and trending spreads -100 / -27 CAGR.
+The 0.05 wing costs most of the credit: spread Sharpe below naked in every tercile. Sideways naked edges trending (0.78 vs 0.52) but stays below QQQ wheel (1.63) and SPY-level returns.
