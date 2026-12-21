@@ -13104,3 +13104,29 @@ TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down
   - vol_pop_reversion_study single-day pops overlap (t-stat inflated); b_winrate compounds overlapping trades; takeprofit_hold_study first episode only.
 - All three agents briefly started host `python3 -` with empty input (no code ran); prompt tightened.
 - Not rerun.
+
+## (54) 2026-12-21 bug sweep: scripts 781-840 (3 agents; h4 files reviewed via root copies)
+- Look-ahead (h4 family, root files):
+  - h4_on_signals_study: all B/A+/B+/A_rs/A_vol/A_pead/B_climax windows started on the signal day; now the next session. _month_dates [start, end) is now (start, end]: picks form at the start close.
+  - Regime/stress read at the same close for intraday entries, now the prior close: h4_c_enhance _spy, h4_c_portfolio, h4_c_regime, h4_c_ema, h4_vol_ddfix (QQQ MA100).
+  - Same-day end-of-day OptionSnapshot for intraday entries (bisect_right), now strictly before: h4_c_options, h4_c_optstrat.
+  - h4_c_liquidfloor dollar-volume floor included the entry day; h4_c_volpick window included the formation day and excluded the last.
+  - h4_c_short as-of lookups ran on unsorted jsonl records.
+  - country_sector_confluence link map used full-sample correlation; now expanding (>= 12 months).
+  - ts_diagnostics Granger test used FRED on observation date; now lag 1.
+  - h4_c_live_scan (celery) imports none of these; unchanged.
+- Survivorship: putcall_study overlay D, win_rate_study, fundamental_surprise_study, earnings_miss_lag_study dropped delisted picks; now _ret_delist / last trade.
+- Partial Dec 2026 month dropped in about 22 scripts (fragility_check, sector_hitrate, splitter_hold_study, short_interest_study, options_hold_study, rotate_in_test, putcall_study, crisis_backtest, win_rate_study, ts_diagnostics, rebalance_timing_study, ...). splitter_hold_study/earnings_endmonth_study _fwd clipped long horizons at the data end and labelled them full; fundamental_surprise_study and dividend_event_study the same.
+- intramonth_overlay lost day 1 of each hold (the turn-of-month day).
+- dividend_event_study: dropped specials became the cut base; every existing payer at the data start was an "initiation".
+- fresh_worst_study run-length had no warmup; classification_study mktcap adjusted × as-traded shares.
+- commodity_check compared each ETF with SPY over SPY's full history; indicator_standalone SPY benchmark shifted on SPY's calendar.
+- Max DD base 1.0 in h4_c_enhance.simulate (reaches every E.simulate caller), h4_vol_ddfix, h4_c_portfolio, h4_c_conviction, intramonth_overlay and 6 backend scripts.
+- Docstrings: freshness_walkforward, sector_entry_walkforward, ts_diagnostics, putcall_study caveat.
+- test_h4_on_signals: masknoop and maskempty pass; candwindows/cwc can't run under deck-stack exec (/app/.data/studies not writable).
+- Left:
+  - macro_liquidity_study (celery): DD has no 1.0 base; docstring lists an uncomputed T10Y2Y signal.
+  - h4_c_live_scan upside_asof accepts same-day targets (test asserts it); h4_c_short pc_oi keyed on the entry date (fine if OI is prior-day settlement).
+  - Overlapping 3-month holds in fundamental_surprise_study t-stats; win_rate_study "ALL" excludes picks with no RSI; earnings_miss_lag_study has no before-open/after-close flag; rebalance_timing_study mid-month price up to 2 days before the fundamentals date.
+  - deep_itm_depth_study synth_1p5 docstring says delta exposure; code sizes notional.
+- Not rerun.

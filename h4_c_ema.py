@@ -23,6 +23,7 @@ def _qqq_ema_regime(span=50):
     reg = {}
     if qd is not None and len(qd) > span + 5:
         c = qd["Close"]; ema = c.ewm(span=span).mean()
+        c, ema = c.shift(1), ema.shift(1)          # regime for day d = as of the PRIOR close (d's close unknown intraday)
         for ts, cl, m in zip(pd.to_datetime(qd.index), c.values, ema.values):
             if pd.notna(m):
                 reg[ts.date()] = bool(cl > m)

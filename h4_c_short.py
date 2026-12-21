@@ -92,6 +92,9 @@ def main():
                 rec[1]["short_interest"].append(r["short_interest"])
     except FileNotFoundError:
         print("WARN: short_interest_polygon.jsonl not found — run fetch_short_interest.py first", flush=True)
+    for tk, (ds, fv) in list(si.items()):                 # bisect + prev-row change need date order (API order isn't)
+        o = sorted(range(len(ds)), key=ds.__getitem__)
+        si[tk] = ([ds[k] for k in o], {f: [v[k] for k in o] for f, v in fv.items()})
 
     def si_asof(tk, d):
         rec = si.get(tk)
