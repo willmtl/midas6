@@ -11855,6 +11855,10 @@ Below-200d QQQ pullback (3 down closes, exit close > SMA5) is positive IS 1999-2
 Baseline 2020-03+ 51.9%/-38% (2018+ 48.9/-38). Refuted: per-name fixed/trailing stops 5-25%, book-level stop, faster SMA/EMA 20-100 gate, TP 10-50%. Works: vol-scaled momentum sleeve, 30% target on 20d vol, cap 1.5x, 6%/yr borrow: 50.2/-31, 2024+ 30.6/-31 (vs 25.0/-38), 2018+ 49.3/-38 (the 2018-19 episode deepens -26 to -38), worst year -15% to +1%. Cap 1.25x: 2018+ 48.0/-33. Tables in docs/swing_research.md.
 Follow-up grid (320 settings): downside-vol scaling 30%/20d/cap 1.5x beats the baseline on both CAGR and DD in both windows (2020+ 56.3/-33 vs 51.9/-38; 2018+ 56.5/-34 vs 48.9/-38; worst year ~0 vs -15). Only 7/320 pass the filter, all with 20d windows and pullback 2x; cap 1.25x is the low-leverage fallback (52.4/-32, 51.8/-32).
 
+- 2026-12-21 Sharpe-3 search (backend/sharpe3.py, docs/swing_research.md "Sharpe 3 search"):
+  - 20-ETF 3-down-close mean-reversion sleeve: S0.7-1.2 OOS, corr 0.26-0.49 with the wheel. Best wheel blend gives S1.89 vs 1.83 at a lower CAGR. Refuted.
+  - TSMOM 8 ETF: S0.34 in 2020+. TLT+GLD below 200d: S-0.04 in 2020+. Refuted.
+  - Stack equity dump (engine/experiments/stack_equity_dump.py): no chain_1550/QQQ cache, so it runs on EOD chains. Pending.
 ## 2026-12-21 Cross-asset trend (ETF TSMOM ensemble) beside the stack (`experiments/cross_asset_trend_stack.py`)
 - Ensemble: 15 ETFs (TLT IEF GLD SLV DBC USO UUP FXE FXY EEM EFA VNQ DBA SPY QQQ) x L 21/63/126/252, sign, inverse 60d vol, l/s, 5 bp. Overlay stack + a*trend + b*BTC20d trend, (a, b) picked IS 2020-03..2022.
 - Trend alone: all ETFs 0.80 IS / -0.49 OOS; no equity ETFs 0.94 / -0.61. Corr with stack -0.09 / -0.12. Covid window +3.4% (stack +13.5%), 2022 +4.9% / +8.0% (stack +52.1%): no crash payoff the stack lacks.
@@ -11915,6 +11919,7 @@ Follow-up grid (320 settings): downside-vol scaling 30%/20d/cap 1.5x beats the b
 - Trend alone: all ETFs 0.80 IS / -0.49 OOS; no equity ETFs 0.94 / -0.61. Corr with stack -0.09 / -0.12. Covid window +3.4% (stack +13.5%), 2022 +4.9% / +8.0% (stack +52.1%): no crash payoff the stack lacks.
 - Best IS overlay a=2 b=0.1: 3.02 IS / 1.98 OOS / 2.43 all, dd -12.8% (stack 2.57 / 2.20 / 2.36). a=1 b=0.1: 2.97 / 2.19 / 2.53. IS Sharpe 3 is selection; OOS below stack + BTC20 alone (2.35).
 - Verdict: refuted. Sharpe 3 still not found out of sample.
+
 
 
 Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
@@ -11983,3 +11988,4 @@ markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict:
 1h/4h momentum proxy, 2-day +1% OTM) cuts the big wins (IS >= +15% share 49% -> 15-44%) and leaves the worst trade.
 Stack + sleeve w30% S5: 47.99 / 2.45 / -10.98 no calls; best call policy 2.46 Sharpe at lower CAGR. Ceiling (every losing
 trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wheel's). Refuted; 3 Sharpe not reachable from the sleeve.
+
