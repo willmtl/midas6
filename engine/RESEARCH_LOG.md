@@ -12878,3 +12878,21 @@ Read:
 - Other: 5-session blocks annualised 50.4 not 52 (volume_leadlag, acg_reversal); keller_taa/cape_ecy DD running max floored at 1; analyst_ratings docstring 2017-2020.
 - Left: flagship_history.json last month (11-30 to 12-21) is partial, producer survivorship_smallcap_study by design for live; consumers use it as full month (user decision). xs_batch3/4 delist-month return masked (survivorship); universe ranked on early-Jan volume used from Jan 1; gdelt_tone tone-month lag inconsistent; flagship option hedges short-ETF on raw close; full-sample daily cumprod day-1 drop (same for all books).
 - Not rerun.
+
+### 2026-12-21 Retest of a prior low/high (yesterday, overnight, first hour): effect on the rest of the day, evening, next morning
+Data: Yahoo QQQ 1h bars with pre/post market, last 730 days (2024-01..2026-12, ~725 sessions). Levels: yesterday's regular-hours
+low/high (only when today opened on the other side), the overnight/pre-market (4:00-9:30) low/high, the first-hour (9:30-10:30)
+low/high (touches after 10:30). Event = first regular-hours bar whose low <= level (high >= level), also "near" = within 0.25%.
+Outcomes: touch -> day close, close -> 20:00 (evening), close -> next open (gap), next first hour, next close/close.
+(scratchpad retest.py, retest2.py)
+- **Evening, gap, next morning, next day: 0 of 144 tests pass** (same sign, |t| > 2 in both halves). Largest single-half hits
+  (e.g. first-hour low broken -> next gap +0.43, t 2.9, second half only) do not repeat in the other half.
+- **Rest of the day after the touch: no effect.** Mean move from the touch to the close, n 360-450 events each:
+  first-hour low -0.04% (t -1.0), first-hour high +0.01 (t +0.4), overnight low -0.04 (t -1.0), overnight high +0.01 (t +0.2);
+  same when entering at the next bar's open or exactly at the level; random-bar placebo +0.01 (t +0.6). Every year ~0.
+- Pitfall (my first pass): comparing touch days with non-touch days gave t -8..-15 "effects". Non-touch days are selected on
+  the day's direction (a day that never revisits its morning low is an up day), so the baseline, not the event, carried the
+  signal. Likewise "held / broke" splits classify by the close and are look-ahead. Measure from the event time only.
+Read: refuted. Returning to yesterday's, the overnight or the morning low/high carries no information for the rest of the
+day, the evening or the next morning on QQQ 2024-26 hourly data. TODO with 2020+ 1-5 min data (other machine): same test on
+5-min bars, and as put-sale timing (sell the 0.20 put right after a first-hour-low retest vs at 10:30 / the close).
