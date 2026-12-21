@@ -1622,6 +1622,21 @@ Mostly market selloffs: buying crashed names while the market keeps falling. 201
 
 Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
 
+## 2021+ and a market filter (`START=2021 MKT=m GRID=1 ALL25=1`)
+
+`START` keeps entries from that date on; `MKT` sizes entries made with SPY below its 200d (0 skips them). CAGR / max DD, ranked, 0.2% cost.
+
+| window | MKT | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|---|
+| 1999+ | 1 (playbook) | 456 | 18.5% / -37% | 19.4% / -33% | 13.0% / -30% | 11.9% / -26% |
+| 1999+ | 0.5 | 456 | 15.9% / -30% | 15.8% / -27% | 10.3% / -24% | 9.6% / -23% |
+| 1999+ | 0 (skip) | 153 | 13.1% / -24% | 12.1% / -22% | 7.5% / -25% | 7.3% / -25% |
+| 2021+ | 1 (playbook) | 259 | 22.3% / -21% | 21.6% / -16% | 17.7% / -17% | 16.4% / -16% |
+| 2021+ | 0.5 | 259 | 19.0% / -17% | 17.5% / -16% | 15.1% / -15% | 14.2% / -15% |
+| 2021+ | 0 (skip) | 117 | 15.6% / -21% | 13.3% / -22% | 12.5% / -21% | 11.9% / -20% |
+
+SPY 2021+: 13.7% / -24%. 2021+ worst book drawdowns (ST N=10): -16% 2022 bear (SPY -20%), -10% April 2025 (SPY -16%), -9% August 2024. The market filter costs 3-8 points of CAGR for little drawdown relief, and skipping makes the 2021+ drawdown worse (the best entries come below the 200d): **no market filter**.
+
 Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trades, 2013+: momentum alone 57.3/−49/1.40 vs 53.4/−32/1.51; mix N=5 60.4/−49/1.52 vs 58.3/−33/1.59; 2022 −40% vs −17%. Always in adds ~2 pts a year for a 16 pt deeper drawdown.
 
 ### Cutting the mix's drawdown (backend/mix_dd.py)
