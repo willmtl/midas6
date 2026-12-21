@@ -1273,3 +1273,25 @@ PIT 2017+: 100d 15.8 / -22, 17.0 / -20, 17.0 / -18, 16.3 / -15; 150d 15.4 / -30,
 200d 15.7 / -30, 17.0 / -29, 17.2 / -25, 16.5 / -24; always SPY 17.7 / -29, 18.8 / -30, 18.1 / -30, 16.8 / -30.
 100d wins only on 2017+ (fast 2020/2022 drops) and loses ~1%/yr since 1999: kept 200d (longer sample, less fitted).
 N=7 earns most in both samples; N=10 trims the 2017+ drawdown (-25 vs -29) for ~1%/yr less since 1999. Kept ~7.
+
+## List size and the up-day threshold (no RSI < 25, idle in SPY above its 200d else cash; CAGR / max DD)
+PIT list size, 2017+ (`PIT_N=` on swing_pit.py; trade mean, N=7, N=10):
+
+| top | signals | trade mean | N=7 | N=10 |
+|---|---|---|---|---|
+| 50 | 175 | 6.2 | 15.0 / -27 | 14.5 / -25 |
+| 100 | 356 | 7.0 | 17.0 / -29 | 17.2 / -25 |
+| 200 | 724 | 6.3 | 17.2 / -33 | 15.6 / -33 |
+| 300 | 1028 | 6.4 | 14.1 / -38 | 14.8 / -36 |
+
+Up-day threshold (`DAY=` on swing_pit.py / swing_portfolio.py), N=7:
+
+| day | PIT 2017+ | ST since 1999 |
+|---|---|---|
+| 2% | 14.9 / -31 | |
+| 3% | 15.7 / -29 | 9.9 / -41 |
+| 4% | 17.0 / -29 | 11.2 / -33 |
+| 5% | 15.1 / -29 | |
+| 6% | 16.6 / -22 | 7.3 / -37 |
+
+Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clearly since 1999.

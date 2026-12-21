@@ -58,8 +58,8 @@ def iv_check(t):
         return f"{t:<6} IV n/a: {str(x)[:80]}"
 
 
-def pit_top():
-    """{year: top 100 US names by the prior year's average dollar volume, $5B+ revenue that year, ETFs out} (DB candles + financial reports)"""
+def pit_top(n=100):
+    """{year: top n US names by the prior year's average dollar volume, $5B+ revenue that year, ETFs out} (DB candles + financial reports)"""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
     import django
     django.setup()
@@ -74,11 +74,11 @@ def pit_top():
     etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",
            "XLK", "XLV", "XLI", "XLU", "XLP", "XLY", "XBI", "KRE", "IEF", "SH", "SPXL", "SPXS", "TNA", "TZA", "VOO", "IVV", "VTI", "FXI", "EWZ", "SDS", "SSO", "UPRO"}
     dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
-    top = {y + 1: set(g.nlargest(100, "dv").t) for y, g in dv.groupby("y")}
+    top = {y + 1: set(g.nlargest(n, "dv").t) for y, g in dv.groupby("y")}
     return top
 
 
-def scan(t, C, back):
+def scan(t, C, back, day=.04):
     c, rs = C.values, rsi(C)
     dd = c / C.rolling(252, min_periods=1).max().values - 1
     ret = c / np.r_[np.nan, c[:-1]] - 1
@@ -88,8 +88,8 @@ def scan(t, C, back):
         watch = np.zeros(len(c), bool)
     else:
         d35, d30 = div2(c, rs, 35), div2(c, rs, 30)
-        rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, 35) & (ret >= .04),
-                 "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, 30) & (ret >= .04),
+        rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, 35) & (ret >= day),
+                 "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, 30) & (ret >= day),
                  "SKIP RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
         watch = (dd <= -.2) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
     out = [(C.index[i].date(), t, k, dd[i], rs[i], ret[i]) for k, m in rules.items() for i in np.flatnonzero(m[-back:]) + len(c) - back]

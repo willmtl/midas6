@@ -11,7 +11,7 @@ from exits import bracket, days
 from swing_portfolio import sim
 from swing_scanner import ST, scan, pit_top
 
-top = pit_top()
+top = pit_top(int(os.environ.get("PIT_N", 100)))   # PIT_N=200: a wider list
 names = sorted(set().union(*top.values()) | {t.replace("-", ".") for t in ST} | {"SPY"})
 C = pd.DataFrame(list(__import__("core.models", fromlist=["Candle"]).Candle.objects.filter(ticker__in=names, interval="1d")
                       .values_list("ticker", "date", "open", "high", "low", "close")), columns=["t", "d", "o", "h", "l", "c"])
@@ -20,7 +20,7 @@ spy = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(floa
 for t, b in C[C.t != "SPY"].groupby("t"):
     b = b.sort_values("d").set_index(pd.to_datetime(b.d.sort_values()).values).astype({k: float for k in "ohlc"})
     o, h, l, c = b.o.values, b.h.values, b.l.values, b.c.values
-    for d, _, k, dd, rr, ret in scan(t, b.c, len(b)):
+    for d, _, k, dd, rr, ret in scan(t, b.c, len(b), float(os.environ.get("DAY", .04))):
         i = b.index.get_loc(pd.Timestamp(d))
         if d.year >= 2017 and i >= 252 and i + 43 <= len(b):
             S.append((t in top.get(d.year, ()), k, t, b.index, o, h, l, c, i, dd, rr, ret))

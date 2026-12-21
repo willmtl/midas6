@@ -1,6 +1,6 @@
 """Portfolio of swing_scanner.py's stock BUY signals since 1999: at most N positions, each 1/N of equity at entry, one per ticker,
 signals beyond N skipped (rank: strongest rule first, else alphabetical); cost per round trip. Daily mark-to-market equity at the close."""
-import numpy as np, pandas as pd, yfinance as yf
+import os, numpy as np, pandas as pd, yfinance as yf
 from exits import bracket, days
 from swing_scanner import ST, scan
 
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     for t in ST:
         b = px[t].dropna()
         o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
-        for d, _, k, dd, *_ in scan(t, b.Close, len(b)):
+        for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04))):
             i = b.index.get_loc(pd.Timestamp(d))
             if d.year >= 1999 and i + 22 <= len(b):
                 for x, f in EX.items():
