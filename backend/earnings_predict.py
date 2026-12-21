@@ -29,7 +29,7 @@ from collections import defaultdict
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, DVOL_FLOOR, PRICE_FLOOR
-from pit_fundamentals import prepare_pit_metrics
+from pit_fundamentals import prepare_pit_metrics, load_splits
 
 COST_BPS = 10
 RIDGE_LAMBDA = 10.0
@@ -100,7 +100,7 @@ def main():
     cost = COST_BPS / 1e4
     done = 0
     for ch in _chunk(names, 40):
-        candles = load_candles(ch); reps = load_financial_reports(ch)
+        candles = load_candles(ch); reps = load_financial_reports(ch); spl = load_splits(ch)
         for tk, sdf in candles.items():
             if len(sdf) < MIN_BARS:
                 continue
@@ -113,7 +113,7 @@ def main():
             spy_al = spy_c.reindex(dates).ffill().values
             di = dates.values
             try:
-                pit = prepare_pit_metrics(sdf, reps.get(tk), None, spy_c)
+                pit = prepare_pit_metrics(sdf, reps.get(tk), None, spy_c, splits=spl.get(tk))
             except Exception:
                 pit = None
             evs = per_tkr.get(tk, [])

@@ -94,13 +94,13 @@ def short_returns(bars, spy, filed):
     px = bars.loc[bars.index > pd.Timestamp(filed)]
     if px.empty or (px.index[0] - pd.Timestamp(filed)).days > 7:
         return {}  # no bars at the filing: ticker reused later, or a split error (prices() empties those)
-    out, entry, d0 = {"entry_px": px.close.iloc[0]}, px.adj_open.iloc[0], px.index[0]
+    out, entry, d0 = {"entry_px": px.open.iloc[0]}, px.adj_open.iloc[0], px.index[0]
     for h in HORIZONS:
         if len(px) <= h:
             break
         r = px.adj_close.iloc[h] / entry - 1
         s = spy.adj_close
-        rs = s.loc[px.index[h]] / s.loc[s.index >= d0].iloc[0] - 1 if px.index[h] in s.index else np.nan
+        rs = s.loc[px.index[h]] / spy.adj_open.loc[d0] - 1 if px.index[h] in s.index and d0 in spy.index else np.nan
         out[f"short_{h}"], out[f"excess_{h}"] = -r, -(r - rs)
     return out
 
@@ -166,7 +166,8 @@ def book(df, start, cap=0.02, fee=0.0, hold=126):
         S[k] = s / spy.adj_open.reindex(b.index).iloc[0]
     V, S = pd.DataFrame(V).sort_index(), pd.DataFrame(S).sort_index()
     # first day: the entry is at $1, so the change from entry is v - 1
-    dV = V.diff().fillna(V - 1).where(V.notna()); dS = S.diff().fillna(S - 1).where(S.notna())
+    Vf, Sf = V.ffill(), S.ffill()  # a gap day must not restart the change from $1
+    dV = Vf.diff().fillna(Vf - 1).where(V.notna()); dS = Sf.diff().fillna(Sf - 1).where(S.notna())
     size, eq, curve, gross = pd.Series(0.0, V.columns), 1.0, [], []
     for d in V.index:
         new = V.loc[d].notna() & (size == 0)
@@ -376,10 +377,10 @@ def paper_score(rows):
                 s["status"] = "no shares"
             elif px.empty:
                 s["status"] = "pending"
-            elif px.close.iloc[0] < 5:
-                s.update(status="under $5", entry_px=px.close.iloc[0])
+            elif px.open.iloc[0] < 5:
+                s.update(status="under $5", entry_px=px.open.iloc[0])
             else:
-                net, h = paper_net(px, spy, fee.get(r["ticker"], r["fee"]))
+                net, h = paper_net(px, spy, fee.get(r["ticker"], r["fee"]) or 0)
                 s.update(status="closed" if h == 126 else "open", entry_px=px.close.iloc[0], sessions=h, net=net)
         except Exception as ex:
             s["status"] = f"error {type(ex).__name__}"

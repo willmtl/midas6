@@ -73,7 +73,7 @@ def build():
                 if not g:
                     continue
                 t = pb.loc[date, g].idxmin()
-                r = _ret_delist(px[t], date, ndate)
+                r = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slot.append(float(r))
                     if etf_of is not None and r > 0.4:

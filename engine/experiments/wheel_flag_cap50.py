@@ -20,14 +20,14 @@ if True:
     for dt in sorted(q.date.unique()):
         g = q[q.date == dt]
         br = base.get(dt, 0.0)
-        drift = {r.ticker: r.w for r in g.itertuples() if r.ticker in prev}
+        drift = {r.ticker: prev[r.ticker] for r in g.itertuples() if r.ticker in prev}
         sd = sum(drift.values())
         if sd > g.expo.iloc[0]:
             drift = {k: v * g.expo.iloc[0] / sd for k, v in drift.items()}
         free = max(g.expo.iloc[0] - sum(drift.values()), 0)
         new = g[~g.ticker.isin(drift)]
         for i, r in g.iterrows():
-            q.loc[i, "w"] = drift[r.ticker] if r.ticker in drift else (r.w / new.w.sum() * free if len(new) and new.w.sum() > 0 else 0)
+            q.loc[i, "w"] = drift[r.ticker] if r.ticker in drift else (min(r.w / new.w.sum() * free, 0.50) if len(new) and new.w.sum() > 0 else 0)
         prev = {r.ticker: q.loc[r.Index, "w"] * (1 + r.ret) / (1 + br) for r in q[q.date == dt].itertuples()}
 
 nd = {m["date"]: m["ndate"] for m in M}

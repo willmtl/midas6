@@ -69,7 +69,7 @@ def build():
             if not g:
                 continue
             t = pb.loc[date, g].idxmin()
-            rr = _ret_delist(px[t], date, ndate)
+            rr = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
             if rr is not None and np.isfinite(rr):
                 S0 = float(px.loc[date, t])
                 slot.append((t, date, ndate, S0, float(rr)))

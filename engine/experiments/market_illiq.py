@@ -45,6 +45,8 @@ spy = data.bars('SPY', '2015-01-01')
 sdv = spy.close * spy.volume
 sill = (spy.adj_close.pct_change().abs() / (sdv / sdv.rolling(252).mean())).resample('ME').mean()
 px = pd.DataFrame({tk: data.bars(tk, '2015-01-01').adj_close for tk in ('SPY', 'QQQ')}).resample('ME').last()
+if spy.index[-1] < spy.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    px = px.iloc[:-1]
 print(f"market ILLIQ months {ill.index[0]:%Y-%m}..{ill.index[-1]:%Y-%m}")
 for lab, m in (('market ILLIQ', ill), ('SPY Amihud', sill['2016':])):
     lm = np.log(m)

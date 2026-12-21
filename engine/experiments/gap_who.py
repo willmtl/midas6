@@ -42,6 +42,7 @@ print(f'QQQ gap days 2021+: {(up | dn)["2021":].sum()}, share by source: '
 print(f'mean weight of the 21 names 2021+: {w["2021":].sum(axis=1).mean():.2f}')
 
 W = pd.DataFrame({f'net_{k}': ((up & v).astype(int) - (dn & v).astype(int)).resample('W-FRI').sum() for k, v in src.items()})
+W = W[W.index <= s[-1]]   # drop the running (partial) week, else the prior week's nxt is a partial week
 W['ret'] = q.adj_close.resample('W-FRI').last().pct_change()
 W['nxt'] = W.ret.shift(-1)
 W = W['2021':].dropna(subset=['nxt'])

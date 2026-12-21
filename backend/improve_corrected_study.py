@@ -134,7 +134,7 @@ def build():
                 if pr is None:
                     continue
                 pick, w = pr
-                r = _ret_delist(px[pick], date, ndate)     # hold-period return (adjusted close = correct)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)     # hold-period return (adjusted close = correct)
                 if r is None or not np.isfinite(r):
                     continue
                 picks.append((w, float(r)))

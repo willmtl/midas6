@@ -89,7 +89,7 @@ def build():
                 if not use:
                     continue
                 picks = pb.loc[date, use].nsmallest(K).index          # K cheapest P/B names
-                rk = [_ret_delist(px[p], date, ndate) for p in picks]
+                rk = [_ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None) for p in picks]
                 rk = [float(x) for x in rk if x is not None and np.isfinite(x)]
                 if rk:
                     sector_rets.append(float(np.mean(rk))); held += len(rk)   # within-sector equal weight

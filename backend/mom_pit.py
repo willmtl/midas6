@@ -2,7 +2,7 @@
 import os, numpy as np, pandas as pd, yfinance as yf
 from mag7 import Q, mom, run, stats
 from swing_portfolio import trend
-from swing_scanner import pit_top
+from swing_scanner import pit_top, pit_universe
 
 sw = trend(Q, "sma200")
 
@@ -30,13 +30,7 @@ def tp(W, X, k, stop=None, trail=False):
                 out[i, j], sold[j], ent[j] = 0, True, np.nan
     return pd.DataFrame(out, W.index, W.columns)
 for N in (10, 20):
-    top = pit_top(N)
-    U = sorted({t.replace(".", "-") for s in top.values() for t in s})
-    X = yf.download(U, start="2016-01-01", progress=False, auto_adjust=True).Close
-    live = pd.DataFrame(False, X.index, X.columns)
-    for y, s in top.items():
-        live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
-    live &= X.notna()
+    X, live = pit_universe(pit_top(N))
     RX, sQ = X.pct_change(fill_method=None), sw.reindex(X.index).fillna(False).astype(float)
     base = mom(X, sw=sQ, live=live)
     V = {"top 2 by 126d (base)": base, "top 3 by 126d": mom(X, K=3, sw=sQ, live=live), "top 2 by 189d": mom(X, L=189, sw=sQ, live=live),
@@ -46,7 +40,7 @@ for N in (10, 20):
         t = rk.where(live).rank(1, method="first") <= K
         V[f"top {K} by blended 63/126/252d rank"] = t.div(t.sum(axis=1), axis=0).where(X.index.to_series().dt.month.diff().ne(0)).ffill().mul(sQ, axis=0)
     vol = RX.rolling(60).std()   # inverse-vol weights within the picks
-    iv = (base > 0) / vol
+    iv = (mom(X, live=live) > 0) / vol   # picks before the switch: switch-off rebalance days must not carry last month's picks
     V["top 2 by 126d, inverse-vol weights"] = iv.div(iv.sum(axis=1), axis=0).where(X.index.to_series().dt.month.diff().ne(0)).ffill().mul(sQ, axis=0)
     rv = X.pct_change(126, fill_method=None) / (vol * 126 ** .5)   # risk-adjusted momentum
     t = rv.where(live).rank(1, ascending=False) <= 2

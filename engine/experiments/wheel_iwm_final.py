@@ -18,8 +18,8 @@ print('cagr / sharpe / max dd | sortino | per year')
 for sym in ('QQQ', 'IWM'):
     for name, p in (('earnings skip', earn), ('no skip', None)):
         e = wheel(bt, sym, calls=rules(bt, sym)['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=208_627, puts=p)[0].reindex(sess).ffill()
-        yr = e.groupby(e.index.year).last() / e.groupby(e.index.year).first() - 1
+        yl = e.groupby(e.index.year).last(); yr = yl / yl.shift().fillna(e.iloc[0]) - 1   # from the prior year-end, not the first session
         print(f"{sym} wheel {name:13s} {f(stats(e))} | {sortino(e):.2f} | " + ' '.join(f"{y} {v * 100:+.0f}" for y, v in yr.items()), flush=True)
     bh = bt.t[sym].ind.adj.reindex(sess).ffill()
-    yr = bh.groupby(bh.index.year).last() / bh.groupby(bh.index.year).first() - 1
+    yl = bh.groupby(bh.index.year).last(); yr = yl / yl.shift().fillna(bh.iloc[0]) - 1
     print(f"{sym} buy-hold           {f(stats(bh))} | {sortino(bh):.2f} | " + ' '.join(f"{y} {v * 100:+.0f}" for y, v in yr.items()), flush=True)

@@ -21,7 +21,8 @@ spy = C['SPY']
 def state(t):
     """daily DD score (isortino) and RSI(14) minus its SMA14 for ticker t (independent vs SPY; SPY itself: plain dd_stock)"""
     c = C[t]
-    c = c.where(c.pct_change().abs() < 0.65).ffill()          # shortcut: split-like daily jumps dropped (raw closes)
+    r_ = c.pct_change()   # shortcut: daily moves >= 40% treated as splits and zeroed (raw closes); drops real 40% crashes too
+    c = c.iloc[0] * (1 + r_.where(r_.abs() < 0.4, 0).fillna(0)).cumprod()
     x = ind.independent(c, spy, cfg)
     r = ind.rsi(c, cfg.rsi_len)
     return pd.DataFrame({'dd': x.dd_stock if t == 'SPY' else x.isortino, 'dd_raw': x.dd_stock, 'rsi': r, 'rsi_vs_ma': r - r.rolling(14).mean()})

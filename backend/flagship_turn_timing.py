@@ -30,7 +30,7 @@ def stats(r):
     return {"n": int(len(r)), "total_pct": round(float((eq - 1) * 100)),
             "cagr_pct": round(float((eq ** (1 / yrs) - 1) * 100), 1) if eq > 0 else -100.0,
             "sharpe": round(float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0, 2),
-            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100), 1)}
+            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100), 1)}
 
 
 def peryear(r):

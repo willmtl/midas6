@@ -7,7 +7,7 @@ DOC = __doc__
 bt = Backtest(universe=["QQQ"]); cfg = bt.cfg; years = range(bt.sessions[0].year, bt.sessions[-1].year + 1)
 fee = cfg.costs.option_per_contract / 100; rows = []
 for tk in ("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL", "TSLA"):
-    t = Ticker(tk, bt.spy_close, cfg, years); a = t.bars.adj_close; S = t.close; dd = a / a.rolling(252, min_periods=126).max() - 1
+    t = Ticker(tk, bt.spy_close, cfg, years); a = t.bars.adj_close; S = t.close; dd = (a / a.rolling(252, min_periods=126).max() - 1).shift(1)
     for d in a.index[a.index.to_series().dt.month.diff().fillna(1) != 0]:
         if d < pd.Timestamp('2020-03-01') or np.isnan(dd[d]): continue
         try: sh = pick(t.surface(d, 'P', bt.rate.get(d, 0)), 0.20, 30, (0.10, 0.30), cfg.costs)

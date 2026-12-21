@@ -15,6 +15,8 @@ for i, l in enumerate(ln):
     if l[1] != 'sold P':
         continue
     d, k, bid, x = l[0], l[2], l[3], pd.Timestamp(l[4])
+    if x > sess[-1]:   # expiry past the data: not settled
+        continue
     nxt = next((m[1] for m in ln[i + 1:] if m[1] in ('assigned', 'rolled', 'sold P', 'sold C')), 'end')
     xs = sess[sess <= x][-1]
     prv = sess[max(sess.get_loc(d) - 1, 0)]

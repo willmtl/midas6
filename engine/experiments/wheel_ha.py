@@ -24,7 +24,7 @@ irx = yf.download("^IRX", start="1999-01-01", progress=False)["Close"].squeeze()
 cash = (irx.reindex(q.index).ffill() / 100 / 252).fillna(0)
 c, o, h, l = q.Close, q.Open, q.High, q.Low
 sh = lambda r: (lambda e: e.mean() / e.std() * np.sqrt(252))((r - cash.reindex(r.index)).dropna())
-mdd = lambda r: ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100
+mdd = lambda r: ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100   # base 1.0: day one counts
 ha = {**{f"d{n}": (lambda c, n=n: ind.weighted_ha(o, h, l, c, n) > 0) for n in (1, 3, 5, 10, 20)},
       **{f"w{n}": (lambda c, n=n: ind.weekly_ha(o, h, l, c, n) > 0) for n in (1, 2, 4, 8)}}
 pre, post = slice("2000-03-01", "2015-12-31"), slice("2016-01-01", None)

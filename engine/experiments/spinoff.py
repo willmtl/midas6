@@ -48,12 +48,13 @@ def main():
         x = x[(x.prev >= 3) & (x.dvol >= 1e6)].dropna(subset=["open"])
         for hold in (63, 126, 252):
             r = book(x, hold, sess, cl, op)
-            a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+            eq = (1 + r).cumprod()   # 2021+ from the 2020 year-end close: stats() measures from the first level
+            a_, b_ = stats(eq[:"2020-12-31"]), stats(eq["2020-12-31":])
             rows.append(dict(delay=delay, hold=hold, n=len(x), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                              oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
+    m = stats((1 + spy).cumprod()["2020-12-31":])
     print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
 
 

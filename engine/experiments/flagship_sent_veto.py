@@ -25,7 +25,7 @@ def main():
     print("picks with any rated article, by year:", p.assign(y=p.date.str[:4], a=p.pos + p.neg > 0).groupby("y").a.agg(["sum", "size"]).to_dict("index"))
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     rules = {"net<=-1": p.net <= -1, "net<=-2": p.net <= -2, "net<=-3": p.net <= -3, "neg>=50%": p.neg >= (p.pos + p.neg).clip(lower=1) * .5}
     def run(r, lv=1.0):
         r = lv * r - (lv - 1) * .06 / 12

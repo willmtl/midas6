@@ -99,10 +99,10 @@ def build():
                 gated_out = gate and not (pd.notna(etf_t12.loc[date, etf]) and etf_t12.loc[date, etf] > 0)
                 if not use or gated_out:
                     if gate:
-                        picks.append(RF_M); ws.append(1.0)      # cash slot under bear gate
+                        picks.append(RF_M); ws.append(np.nan)   # cash slot under bear gate (weighted as an average slot below)
                     continue
                 pick = pb.loc[date, use].idxmin()
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = 1.0
@@ -110,7 +110,8 @@ def build():
                     w = 1.0 / volp.loc[date, pick]
                 picks.append(float(r)); ws.append(float(w))
             if picks:
-                w = np.array(ws); w = w / w.sum()
+                w = np.array(ws); s = ~np.isnan(w)
+                w[s] = w[s] / w[s].mean() if s.any() else w[s]; w[~s] = 1.0; w = w / w.sum()   # invvol weights on a 1/N scale
                 rets.append(float(np.dot(w, picks))); spies.append(float(sp))
         return _stats(rets, spies)
 

@@ -857,7 +857,7 @@ def get_holdings(sector_name: str, expanded=None) -> list[str]:
             if t not in _seen:
                 _seen.add(t); base.append(t)
     if expanded is None:
-        expanded = bool(_os.environ.get("EXPANDED_UNIVERSE"))
+        expanded = _os.environ.get("EXPANDED_UNIVERSE", "") not in ("", "0", "false", "False")
     if expanded:
         ext = _expanded_holdings().get(sector_name)
         if ext and ext.get("added"):

@@ -27,7 +27,7 @@ for name, legs in STRUCT.items():
         q = [pick(t.surface(f, r, bt.rate[f]), dl, 7, (dl - 0.08, dl + 0.08), bt.cfg.costs) for r, dl, _ in legs if r != 'S']
         if legs[0][0] == 'S':   # 100 shares at the fill close (strike 0 call: value = price, cost = price)
             q = [pd.Series(dict(strike=0.0, bid=S[f], ask=S[f], expiration=q[0].expiration if q and q[0] is not None else None))] + q
-        if any(x is None for x in q) or len({x.expiration for x in q}) > 1 or f in t.splits:
+        if any(x is None for x in q) or len({x.expiration for x in q}) > 1 or f in t.splits or q[-1].expiration > sess[-1]:   # expiry past the data end: unsettled, skip
             i += 1; continue
         k = np.searchsorted(sess, q[0].expiration, side='right') - 1; x = S[sess[k]]
         val = lambda px: sum(sg * (max(o.strike - px, 0) if r == 'P' else max(px - o.strike, 0)) for (r, _, sg), o in zip(legs, q))

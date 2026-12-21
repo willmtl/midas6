@@ -26,6 +26,8 @@ def show(z, k):
 B = {tk: data.bars(tk, '2016-12-01') for tk in ('IEF', 'TLT', 'SPY', 'QQQ', 'IWM')}
 d = pd.DataFrame({tk: b.adj_close for tk, b in B.items()}).dropna()
 m = d.resample('ME').last()
+if d.index[-1] < d.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): drop it
+    m = m.iloc[:-1]
 print("cross-asset TSMOM, monthly  [all | <=2021 | 2022+]")
 for bd in ('IEF', 'TLT'):
     s12 = m[bd].pct_change(12)

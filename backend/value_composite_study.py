@@ -69,7 +69,7 @@ def main():
     mktcap = as_traded * sh                       # LOCAL-currency mktcap -> all value ratios are currency-neutral
     pb = mktcap / eq.where(eq != 0)
     ev = mktcap + dtb - cash
-    ev_ebit = ev / opinc.where(opinc > 0)         # only positive EBIT
+    ev_ebit = ev.where(ev > 0) / opinc.where(opinc > 0)   # only positive EBIT + EV (net-cash EV<0 inverts the rank: tinier EBIT looked cheaper)
     ey = ni / mktcap.where(mktcap > 0)            # earnings yield (higher better)
     fcfy = fcf / mktcap.where(mktcap > 0)         # fcf yield (higher better)
     ps = mktcap / rev.where(rev > 0)              # price/sales (lower better)
@@ -165,7 +165,7 @@ def main():
                     continue
                 keys = rank_key(g, date, metric)
                 p = min(g, key=lambda h: keys[h]); held.add(p)
-                r = _ret_delist(px_usd[p], date, ndate)
+                r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0

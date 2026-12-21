@@ -14,6 +14,7 @@ PICKS = {'put ratio 1x0.30 / 2x0.15': ('all', 'VIX/VXV<0.9'), 'put ratio 1x0.45 
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 print(f"final wheel {fs(e)} | {fs(e[IS])} | {fs(e[OOS])}")
 print("[all | IS | OOS] cagr / sharpe / max dd | n | lev at same DD: cagr | edge cagr pts")
 for f in sys.argv[1:]:

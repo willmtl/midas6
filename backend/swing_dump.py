@@ -32,15 +32,18 @@ ENTRY = {   # entry index after the signal close s (buy at the next open); None 
 rows = []
 for t, b in C[C.t != "QQQ"].groupby("t"):
     b = b.sort_values("d").set_index(pd.to_datetime(b.d.sort_values()).values).astype({k: float for k in "ohlc"})
+    c0 = b.c
+    if b.index[-1] < Q.index[-1] - pd.Timedelta(days=10):   # delisted: hold through the window at its last traded price
+        b = pd.concat([b, pd.DataFrame({k: b.c.iloc[-1] for k in "ohlc"}, index=Q.index[Q.index > b.index[-1]][:63])])
     o, h, l, c = b.o.values, b.h.values, b.l.values, b.c.values
-    for d, _, k, dd, rr, ret in scan(t, b.c, len(b)):
+    for d, _, k, dd, rr, ret in scan(t, c0, len(c0)):
         s = b.index.get_loc(pd.Timestamp(d))
         if d.year < 2017 or s < 252 or s + 32 > len(b) or t not in top.get(d.year, ()):
             continue
-        w = why(b.c, s)
+        w = why(c0, s)
         for v, f in ENTRY.items():
             i = f(s, o, h, l, c)
-            if i is None:
+            if i is None or i + 1 >= len(c0):   # entry on a real bar
                 continue
             n = days(o, h, l, i, 21, .2, -9)
             rows.append((v, t, k, dd, rr, ret, *w, b.index[i + 1].date(), b.index[i + n].date(), bracket(o, h, l, c, i, 21, .2, -9),

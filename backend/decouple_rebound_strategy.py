@@ -15,7 +15,8 @@ idx = C.index; R = C.pct_change(fill_method=None).clip(-0.9, 3)
 import pickle; BK = pickle.load(open(os.environ.get("PANELS", "/app/.data/panels.pkl"), "rb"))["bankrupt_tk"]
 for tk in set(C.columns) & BK:   # bankrupt: last print -> -100% next day
     li = C[tk].last_valid_index(); p = idx.get_loc(li)
-    if p + 1 < len(idx): R.iloc[p + 1, R.columns.get_loc(tk)] = -1.0; sr = sc.pct_change().fillna(0)
+    if p + 1 < len(idx): R.iloc[p + 1, R.columns.get_loc(tk)] = -1.0
+sr = sc.pct_change().fillna(0)
 sma200 = sc.rolling(200).mean()
 def caps(n):
     up = sr.clip(lower=0).rolling(n).sum(); dn = sr.clip(upper=0).rolling(n).sum()

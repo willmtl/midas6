@@ -88,7 +88,7 @@ def build():
         hi_cut = spv.quantile(0.9); lo_cut = spv.quantile(0.1); pb_cheap = pbv.quantile(0.33)
 
         def rets(names):
-            rr = [_ret_delist(px[t], date, ndate) for t in names]
+            rr = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in names]
             rr = [float(x) for x in rr if x is not None and np.isfinite(x)]
             return rr
         sel = {

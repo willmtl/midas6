@@ -44,6 +44,8 @@ mon = c.index.to_period('M')
 lo, hi = c.rolling(250).min(), c.rolling(250).max()
 SIGS = {'price / 52-week low (Q1 = at low)': (c / lo).groupby(mon).last(), '52-week range position (Q1 = at low)': ((c - lo) / (hi - lo)).groupby(mon).last()}
 nxt = (1 + r).groupby(mon).prod() - 1
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    nxt = nxt.iloc[:-1]
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

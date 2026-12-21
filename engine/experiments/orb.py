@@ -23,7 +23,7 @@ def bars5(tk):
             df = pd.DataFrame(rows)
             df.index = pd.to_datetime(df.t, unit='ms', utc=True).dt.tz_convert('America/New_York')
             return df.rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close'})[['open', 'high', 'low', 'close']]
-        out.append(data._cached(f"bars5m_q/{tk}/{q}", build).between_time('09:30', '15:55'))
+        out.append(data._cached(f"bars5m_q/{tk}/{q}" + (f"_{b}" if b < q.end_time.date() else ""), build).between_time('09:30', '15:55'))   # a partial quarter is refetched once it grows
     return pd.concat(out)
 
 

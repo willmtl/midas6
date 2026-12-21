@@ -48,7 +48,7 @@ def top_signals(top_n, min_trades=1000):
                          "avg_mae", "clean_pct", "t_stat")):
         if sk in SKIP_SIGNALS:
             continue
-        robust = ts is not None and abs(ts) >= 2
+        robust = ts is not None and ts >= 2   # a strongly negative t is not a robust long
         rank_key = (1 if robust else 0, avg if avg is not None else -1e9)
         cur = best.get(sk)
         if cur is None or rank_key > cur[0]:   # best (robust, then avg_return) exit for this signal
@@ -202,8 +202,9 @@ def _save_to_db(rows):
                     "recent_13d": r.get("recent_13d", 0), "recent_13g": r.get("recent_13g", 0),
                 },
             )
-    # Clear stale rows (no longer firing).
-    LiveSignal.objects.exclude(computed_at=now).delete()
+        # Clear stale rows (no longer firing); an empty scan (likely a failure) keeps the old ones.
+        if keep:
+            LiveSignal.objects.exclude(computed_at=now).delete()
     print(f"DB: upserted {len(keep)} LiveSignal rows, cleared stale.")
 
 

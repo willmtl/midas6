@@ -106,7 +106,7 @@ qs = [(y, q) for y in YEARS for q in range(1, 5)]
 for i, (y, q) in enumerate(qs):
     qe = pd.Timestamp(y, 3 * q, 1) + pd.offsets.MonthEnd(0)
     fd, xd, x12 = qe + pd.offsets.MonthEnd(3), qe + pd.offsets.MonthEnd(6), qe + pd.offsets.MonthEnd(15)
-    if fd > pd.Timestamp("2026-11-30"):
+    if xd > pd.Timestamp("2026-11-30"):  # last full month-end in monthly_px: no partial 3m holds
         break
     sh = {r[0]: (r[2], r[3]) for r in F.get(f"sh{y}Q{q}", [])}
     sh4 = {r[0]: (r[2], r[3]) for r in F.get(f"sh{y - 1}Q{q}", [])}

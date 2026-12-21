@@ -37,11 +37,11 @@ REP = [
      "        cash, short, long, bcs, cool = extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log)\n"
      "        if exit is not None and sh and short is None"),
     ('"C" if (rt or calls.get(d, False)) and', '"C" if (rt or calls.get(d, False)) and i >= aw + CWAIT and'),
-    ("                if row is not None:\n                    n = sh // 100 if right == \"C\" else",
+    ("                if row is not None:\n                    n = ch[1] if ch is not None else sh // 100 if right == \"C\" else",
      "                if row is not None and right == \"P\":\n"
      "                    row, ck = phook(t, bt, f, row, ck)\n"
      "                if row is not None:\n"
-     "                    n = (sh // 100 if NDT is None else ncalls(sh, row)) if right == \"C\" else"),
+     "                    n = ch[1] if ch is not None else (sh // 100 if NDT is None else ncalls(sh, row)) if right == \"C\" else"),
     ('long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])',
      'long = dict(strike=w.strike, n=n, exp_s=short["exp_s"], expiration=w.expiration, right="P")'),
     ('* 100 * long["n"] if long else 0)\n',
@@ -101,7 +101,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
     if WH.CBACK is not None and short and short["right"] == "C" and not calls.get(d, False) and S[d] < short["strike"]:
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask < WH.CBACK * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; log.append((d, "bought C")); L.setdefault("cb", []).append((d, short["strike"], short["exp_s"]))
                 short = None
@@ -114,7 +114,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
     if WH.PSTOP and short and short["right"] == "P":
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask >= WH.PSTOP[0] * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; L.setdefault("stop", []).append(d); log.append((d, "stopped P"))
                 short = None; cool = i + 1 + WH.PSTOP[1]

@@ -78,5 +78,7 @@ for d, e in E.iterrows():
 book = ((W * r.fillna(0)).sum(1) - X) / W.sum(1).replace(0, np.nan)
 m = (1 + book.fillna(0)).resample('ME').prod() - 1
 m = m['2017':]
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: drop the partial last month
+    m = m.iloc[:-1]
 print("calendar-time 126d book minus matched decile, monthly: " + ' | '.join(
     f"{s.mean() * 100:+.2f}%/mo t {s.mean() / s.std() * len(s) ** .5:+.1f} Shp {s.mean() / s.std() * 12 ** .5:.2f}" for s in (m, m[:'2021'], m['2022':])))

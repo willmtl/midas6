@@ -61,7 +61,7 @@ def salience(g):
 
 
 nxt = (1 + r).groupby(mon).prod() - 1
-nxt = nxt.where(live.groupby(mon).last()).shift(-1)
+nxt = nxt.shift(-1).where(live.groupby(mon).last())   # alive at formation; a delisting month's return stays
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")
 for lab, f in (('IVOL', ivol), ('salience ST', salience)):

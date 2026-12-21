@@ -39,6 +39,13 @@ def quote(t, bt, d, sh):
     return m.iloc[0] if len(m) else None
 
 
+def fquote(t, bt, d, sh):
+    """Fill quote: the surface drops expiry-day (T=0) and bid==0 rows, so fall back to the raw chain's bid/ask."""
+    q = quote(t, bt, d, sh)
+    r = t.quote(d, sh["right"], sh["strike"], sh["expiration"]) if q is None else None
+    return pd.Series({"bid": r[0], "ask": r[1]}) if r else q
+
+
 def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
@@ -126,31 +133,31 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
         if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]) and (roll_if is None or roll_if(d, short, S[d])):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < roll_cap * short["bid"]:      # still in profit (roll_cap 1) while the stock falls: close it
-                qf = q if roll_same else quote(t, bt, sess[i + (not same)], short)
+                qf = q if roll_same else fquote(t, bt, sess[i + (not same)], short)
                 if qf is not None:
                     cash -= (qf.ask - fill * (qf.ask - qf.bid)) * 100 * short["n"]; rx = short["expiration"]; short = None; log.append((d, "rolled")); xp = xp or roll_same
         if roll_sig is not None and short and short["right"] == "P" and roll_sig.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q, f = quote(t, bt, d, short), d if sig_same else sess[i + 1]
             row = pick(t.surface(f, "P", bt.rate[f]), pd_, dte, (pd_ - 0.1, pd_ + 0.1), bt.cfg.costs)
-            qf = quote(t, bt, f, short) if q is not None and q.ask < short["bid"] and row is not None and row.expiration > short["expiration"] else None
+            qf = fquote(t, bt, f, short) if q is not None and q.ask < short["bid"] and row is not None and row.expiration > short["expiration"] else None
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled")); xp = xp or sig_same
         if pstop and short and short["right"] == "P" and (pstop[2](d, short, S[d]) if len(pstop) > 2 else S[d] < short["strike"]) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q = quote(t, bt, d, short)
-            qf = quote(t, bt, sess[i + 1], short) if q is not None and q.ask >= pstop[0] * short["bid"] else None
+            qf = fquote(t, bt, sess[i + 1], short) if q is not None and q.ask >= pstop[0] * short["bid"] else None
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; log.append((d, "stopped P"))
                 cool = max(cool, sess.index(short["exp_s"]) if pstop[1] else 0); short = None
         if take and short and short["right"] in take_rights and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q = quote(t, bt, d, short)
-            qf = quote(t, bt, sess[i + 1], short) if q is not None and q.ask <= take * short["bid"] else None
+            qf = fquote(t, bt, sess[i + 1], short) if q is not None and q.ask <= take * short["bid"] else None
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "took"))
         if croll is not None and short and short["right"] == "C" and i + 1 < len(sess) and sess[i + 1] not in t.splits and (
                 S[d] > short["strike"] if isinstance(croll, str) and croll == "itm" else
                 S[d] > short["spot"] and getattr(quote(t, bt, d, short), "ask", np.inf) < short["bid"] if isinstance(croll, str) else
                 croll(i, d, short) if callable(croll) else croll.get(d, False)):
-            qf = quote(t, bt, sess[i + 1], short)
+            qf = fquote(t, bt, sess[i + 1], short)
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; short = None; log.append((d, "rolled C")); rt = croll_to is not None
                 if cexit:
@@ -158,7 +165,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
         if exit is not None and sh and short is None and exit.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             cash += sh * S[sess[i + 1]]; sh = 0; log.append((d, "sold"))
         if stop and sh and S[d] < basis * (1 - stop[0]) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
-            qf = quote(t, bt, sess[i + 1], short) if short else None
+            qf = fquote(t, bt, sess[i + 1], short) if short else None
             if short is None or qf is not None:                       # buy back the open call, sell the shares next close
                 cash += sh * S[sess[i + 1]] - (qf.ask * 100 * short["n"] if short else 0); sh = 0; short = None
                 cool = i + 1 + stop[1]; log.append((d, "stopped"))
@@ -211,8 +218,9 @@ def stats(e):
     r = e.pct_change().dropna(); yrs = len(r) / 252
     out = dict(cagr=(e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1, sharpe=r.mean() / r.std() * 252 ** .5,
                max_dd=(e / e.cummax() - 1).min())
-    return out | {f"cagr {h}": (e[a:b].iloc[-1] / e[a:b].iloc[0]) ** (252 / len(e[a:b])) - 1 if len(e[a:b]) > 1 else np.nan
-                 for h, (a, b) in HALVES.items()}
+    half = lambda s: (s.iloc[-1] / s.iloc[0]) ** (252 / (len(s) - 1)) - 1 if len(s) > 1 else np.nan
+    return out | {f"cagr {h}": half(pd.concat([e[e.index < a].iloc[-1:], e[a:b]]))   # from the prior year-end close
+                  for h, (a, b) in HALVES.items()}
 
 
 def earnings_block(sessions, days=10, names=("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")):

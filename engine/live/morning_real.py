@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from engine.data import NO_DATA
 from engine.live import gapdown as G
 from engine.live.gapdown import Backtest, Config, WH, dataclasses, spread, tied, vol
 
@@ -60,7 +61,7 @@ def chain(day, exp):
                 break
             except Exception as x:
                 err = str(x)
-                if "UNAUTH" not in err and "RESOURCE" not in err and "UNAVAILABLE" not in err:   # no data that day: cache empty
+                if any(m in err for m in NO_DATA):                         # definitive no data that day: cache empty (else retry)
                     print("no quotes", day.date(), exp.date(), err[:80]); df = pl.DataFrame({"strike": [], "right": [], "bid": [], "ask": []}); break
                 time.sleep(min(2 ** k, 60))
                 if "UNAUTH" in err:                                        # session taken by another login: log in again

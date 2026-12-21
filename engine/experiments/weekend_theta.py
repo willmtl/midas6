@@ -1,7 +1,7 @@
 """Weekend theta on SPY and QQQ (Jones & Shemesh 2018: option returns are lowest over the weekend): sell an ATM straddle /
 0.20d strangle at one close and buy the same contracts back at the next session's close, by entry weekday (Fri = over the
 weekend; any gap > 1 calendar day counts as 'weekend'). Expiration nearest 7 or 30 DTE. Three P&Ls per trade in % of
-spot: mid to mid, mid to mid delta-hedged (short the legs' BS delta in shares at entry), and quotes (sell at the bid, buy
+spot: mid to mid, mid to mid delta-hedged (long the legs' BS delta in shares at entry), and quotes (sell at the bid, buy
 back at the ask) delta-hedged. Columns all | IS <= 2023 | OOS 2024+ (n mean t win).
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/weekend_theta.py"""
 import dataclasses, numpy as np, pandas as pd
@@ -31,7 +31,7 @@ for tk in ('SPY', 'QQQ'):
                 if any(x is None or x[1] <= 0 for x in q):
                     continue
                 mid0 = sum((l.bid + l.ask) / 2 for l in legs); mid1 = sum((b + a) / 2 for b, a in q)
-                hedge = -sum(l.delta for l in legs) * (S[n] - S[d])     # short options + long their delta in shares
+                hedge = sum(l.delta for l in legs) * (S[n] - S[d])     # short options + long their delta in shares
                 rows.append(dict(tk=tk, dte=dte, kind=name, d=d, wd=d.day_name()[:3], wkend=(n - d).days > 1,
                                  mid=(mid0 - mid1) / S[d] * 100, hedged=(mid0 - mid1 + hedge) / S[d] * 100,
                                  quotes=(sum(l.bid for l in legs) - sum(a for _, a in q) + hedge) / S[d] * 100,

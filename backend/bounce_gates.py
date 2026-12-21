@@ -175,10 +175,10 @@ for t in ST + ["SPY", "QQQ"]:
     tr |= {"Pine DD BUY": pine_buy & ~sh(pine_buy).astype(bool), "Sortino-RSI x EMA": xup(srsi, se), "DD score > 0": up(score, 0)}
     # gates
     hiday = pd.Series(np.where(c >= C.rolling(252, min_periods=1).max().values, np.arange(N), np.nan)).ffill().values
-    earn = np.zeros(N, bool)
+    earn = np.zeros(N, bool); e0 = 0 if idx else N           # e0 = first bar with earnings coverage; before it "no gap" is unknown
     if not idx and (ed := pd.read_pickle(f"dd_cache/.data/earn_{t}.pkl")) is not None:  # reaction day, as in big_moves.py
         p = [cal.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 12 else "left") for ts in ed[ed["Reported EPS"].notna()].index]
-        earn[[k for k in p if 0 < k < N]] = True
+        earn[[k for k in p if 0 < k < N]] = True; e0 = min([k for k in p if 0 < k < N], default=N)
     trr = pd.concat([d.High - d.Low, (d.High - C.shift()).abs(), (d.Low - C.shift()).abs()], axis=1).max(axis=1)
     hd, ld = d.High.diff(), -d.Low.diff()
     atr = trr.ewm(alpha=1 / 14).mean()
@@ -187,7 +187,7 @@ for t in ST + ["SPY", "QQQ"]:
     macd = C.ewm(span=12).mean() - C.ewm(span=26).mean()
     mh = (macd - macd.ewm(span=9).mean()).values
     G = MKT | {"fast (<= 196d from high)": np.arange(N) - hiday <= 196, "very fast (<= 63d)": np.arange(N) - hiday <= 63,
-               "no earnings gap": ~(pd.Series(earn & (o / sh(c) - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0),
+               "no earnings gap": ~(pd.Series(earn & (o / sh(c) - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0) & (np.arange(N) >= e0),
                "wRSI < 30": wr < 30, "wRSI < 40": wr < 40, "wRSI rising (vs 5d ago)": wr > np.r_[np.full(5, np.nan), wr[:-5]],
                "wRSI > its EMA9": wr > wema, "RSI > its SMA14": rs > rma, "Pine Sortino-RSI > EMA": srsi > se,
                "Pine DD score > 0": score > 0, "ulcer > 15": ulcer > 15, "volume > 2x 50d": v > 2 * d.Volume.rolling(50).mean().shift().values,
@@ -202,12 +202,12 @@ for t in ST + ["SPY", "QQQ"]:
                 continue
             b = min(x for x in bands if dd[i] <= x)
             row = dict(t=t, i=i, idx=idx, band=b, trig=tg, **{g: bool(a[i]) for g, a in G.items()})
-            if i >= N - 64:
+            if i >= N - max(64, H + 2):                       # exits reads h[i+1:i+H+1]: no truncated windows
                 now.append(row)
                 continue
             rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, H, -.2, TI if idx else TS))))
 r = pd.DataFrame(rows)
-r["late"] = cal[r.i].year >= 2013
+r["late"] = cal[np.minimum(r.i + H, N - 1)].year >= 2013   # by outcome-window end: late-2012 signals look into 2013
 if __import__("os").environ.get("REG"):                                  # regime split: base trigger per band, each market gate on / off
     for b, tg in ((-.3, "RSI first < 30"), (-.3, "RSI > 30 on a 4%+ day"), (-.4, "RSI first < 30"), (-.5, "RSI first < 25"), (-.5, "RSI first < 30")):
         z = r[~r.idx & (r.band == b) & (r.trig == tg)]

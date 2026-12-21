@@ -113,7 +113,7 @@ def build():
             if not g:
                 continue
             pick = pb.loc[date, g].idxmin()                # flagship pick
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); f_slot.append(r)
@@ -130,7 +130,7 @@ def build():
             # TILT: among candidates, cheapest-P/B that is ACCUMULATING (fallback flagship)
             acc_g = [x for x in g if pd.notna(rise_row.get(x)) and rise_row.get(x) > 0]
             tpick = pb.loc[date, acc_g].idxmin() if acc_g else pick
-            tr = _ret_delist(px[tpick], date, ndate)
+            tr = _ret_delist(px[tpick], date, ndate, daily=stock_daily[tpick]["Close"] if tpick in stock_daily else None)
             if tr is not None and np.isfinite(tr):
                 t_slot.append(float(tr))
             # FILTER: only take the pick if IT is accumulating

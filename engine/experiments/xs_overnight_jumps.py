@@ -46,6 +46,8 @@ jmp = on.where(on.abs() > 3 * sd, 0).where(sd.notna())
 SIGS = {'overnight jump sum, jumpers only (Q5 = up jumps)': jmp.groupby(mon).sum(min_count=1).replace(0, np.nan),  # zeros tie and empty the middle quintiles
         'overnight return sum (control)': on.groupby(mon).sum(min_count=1)}
 nxt = (1 + r).groupby(mon).prod() - 1
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    nxt = nxt.iloc[:-1]
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

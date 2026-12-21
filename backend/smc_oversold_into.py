@@ -79,7 +79,7 @@ def main():
     def pit_ok(tk, dt):
         if not PITMEM:
             return True
-        k = str((dt + pd.offsets.MonthEnd(0)).date())
+        k = str((dt + pd.offsets.MonthEnd(0) - pd.offsets.MonthEnd(1)).date())   # PRIOR month-end membership (was: this month-end = look-ahead)
         return k in PITMEM and tk in PITMEM[k]
 
     acc = defaultdict(lambda: defaultdict(list))   # setup -> horizon -> [excess]

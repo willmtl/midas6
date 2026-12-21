@@ -28,7 +28,7 @@ def t(x):
 
 px = yf.download(["SPY", "QQQ"] + SECT, start="1993-01-01", auto_adjust=True, progress=False)["Close"]
 rd = px.pct_change()
-rm = px.resample("ME").last().pct_change()
+rm = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change()   # drop the (possibly partial) last month
 
 print("1. MONTH OF YEAR, SPY monthly return %  [all 1993+ | 1993-2009 | 2010+]  (t all)")
 s = rm.SPY.dropna()

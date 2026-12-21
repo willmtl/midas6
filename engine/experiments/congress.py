@@ -33,10 +33,10 @@ def main():
         ic.COST = abs(ic.COST) * side
         for hold in (5, 21, 63):
             r = side * ic.book(e, hold, sess, cl, op)
-            a_, b_ = stats((1 + r["2016-01-01":"2018-12-31"]).cumprod()), stats((1 + r["2019-01-01":"2021-03-31"]).cumprod())
+            a_, b_ = stats((1 + r["2016-01-01":"2018-12-31"]).cumprod()), stats((1 + r["2018-12-31":"2021-03-31"]).cumprod())
             rows.append(dict(side=side, hold=hold, n=len(e), is_cagr=a_["cagr"], is_sh=a_["sharpe"], oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    for nm, sl in (("2016-2018", slice("2016", "2018")), ("2019-2021Q1", slice("2019", "2021-03-31"))):
+    for nm, sl in (("2016-2018", slice("2016", "2018")), ("2019-2021Q1", slice("2018-12-31", "2021-03-31"))):
         m = stats((1 + spy[sl]).cumprod())
         print(f"SPY {nm}: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
 

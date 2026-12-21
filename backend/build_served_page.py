@@ -51,10 +51,10 @@ stats = "".join([
     stat(n, "round-trips"),
     stat(f"{100*nw/n:.0f}%" if n else "–", "win rate"),
     stat(f"{nw}/{n}", "winners"),
-    stat(f"+{compound_pct:,.0f}%", "compounded", "pos" if compound_pct > 0 else "neg"),
+    stat(f"{compound_pct:+,.0f}%", "compounded", "pos" if compound_pct > 0 else "neg"),
     stat(f"+{avg_win:.1f}%", "avg win", "pos"),
     stat(f"{avg_loss:.1f}%", "avg loss", "neg"),
-    stat(f"+{best:.1f}%", "best", "pos"),
+    stat(f"{best:+.1f}%", "best", "pos" if best > 0 else "neg"),
     stat(f"{worst:.1f}%", "worst", "neg"),
     stat(f"{avg_hold:.0f}d", "avg hold"),
     stat(f"{profit_factor:.2f}", "profit factor"),
@@ -92,7 +92,7 @@ tbody tr:hover td{{background:#1a1e2a}}
 .pos{{color:var(--grn)}} .neg{{color:var(--red)}}
 </style></head><body><div class="wrap">
 <h1>Sortino-RSI Technique &mdash; {TK}</h1>
-<p class="sub">Buy when price is in an uptrend (RSI-20 of the HIGH &gt; {P['green']:.0f}) and downside-adjusted outperformance vs SPY
+<p class="sub">Buy when price is in an uptrend (RSI-20 of the CLOSE &gt; {P['green']:.0f}) and downside-adjusted outperformance vs SPY
 turns up from a dip: the RSI-14 of the (smoothed) rel-Sortino crossing up its SMA-{P['sma']} while below {P['gate']:.0f} <b>arms</b> the entry for {P.get('arm_win', 5)} bars, and the buy fires when price confirms green (RSI-20 on Close &gt; {P['green']:.0f}) within that window. Exit when the uptrend color goes red
 (RSI-20 &lt; {P['red']:.0f}). Shaded bands = time in position.</p>
 <div class="rule">

@@ -146,7 +146,7 @@ def build():
         held_band = new_band
 
         def realize(names):
-            rs = [_ret_delist(px[t], date, ndate) for t in names.values()]
+            rs = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in names.values()]
             rs = [float(x) for x in rs if x is not None and np.isfinite(x)]
             return float(np.mean(rs)) if rs else None
 
@@ -184,14 +184,14 @@ def build():
         sp = float(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1)
         top = list(accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
         grow = gsc.loc[date] if not gsc.empty else pd.Series(dtype=float)
-        b_slot, m_slot, be_slot = [], [], []
+        b_slot, m_slot, be_slot = [], [], []; held = set()   # one slot per stock
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
-            c = [h for h in holds if qualifies(h, date)]
-            base_pick = cheapest(c, date)
+            c = [h for h in holds if h not in held and qualifies(h, date)]
+            base_pick = cheapest(c, date); held.add(base_pick)
             if not base_pick:
                 continue
-            rb = _ret_delist(px[base_pick], date, ndate)
+            rb = _ret_delist(px[base_pick], date, ndate, daily=stock_daily[base_pick]["Close"] if base_pick in stock_daily else None)
             if rb is None or not np.isfinite(rb):
                 continue
             b_slot.append(float(rb))
@@ -200,7 +200,7 @@ def build():
             beat = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) > 0]
             mp = pb.loc[date, miss].idxmin() if miss else base_pick
             bp = pb.loc[date, beat].idxmin() if beat else base_pick
-            rm, rbe = _ret_delist(px[mp], date, ndate), _ret_delist(px[bp], date, ndate)
+            rm, rbe = _ret_delist(px[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None), _ret_delist(px[bp], date, ndate, daily=stock_daily[bp]["Close"] if bp in stock_daily else None)
             m_slot.append(float(rm) if rm is not None and np.isfinite(rm) else float(rb))
             be_slot.append(float(rbe) if rbe is not None and np.isfinite(rbe) else float(rb))
         if b_slot:

@@ -33,31 +33,45 @@ uni = sorted(tgts)
 print(f"analyst-covered US non-ETF universe: {len(uni)}", flush=True)
 
 # month-end close panel
-rows = list(Candle.objects.filter(ticker__in=uni, date__gte="2015-12-01").values_list("ticker", "date", "close"))
+rows = list(Candle.objects.filter(ticker__in=uni, interval="1d", date__gte="2015-12-01").values_list("ticker", "date", "close"))
 df = pd.DataFrame(rows, columns=["ticker", "date", "close"])
 df["date"] = pd.to_datetime(df["date"]); df["close"] = df["close"].astype(float)
-df = df[(df["close"] > 1.0)]                                    # drop sub-$1 penny noise (light hygiene only)
-mclose = df.pivot_table(index="date", columns="ticker", values="close").resample("ME").last()
+close_d = df.pivot_table(index="date", columns="ticker", values="close")
+_last = close_d.index.max()                       # drop a PARTIAL last month (data ends mid-month) -- not a full month
+if _last < _last + pd.offsets.BMonthEnd(0):
+    close_d = close_d[close_d.index < _last.replace(day=1)]
+# month-end close = close on the month's LAST SESSION (resample.last() carries a name that died mid-month as alive)
+_lastday = close_d.index.to_series().groupby(close_d.index.to_period("M")).max().values
+mclose = close_d.loc[_lastday]; mclose.index = close_d.resample("ME").last().index
+# forward month return THROUGH delisting: exit at the last traded close (ffill) instead of dropping the name
+mclose_ff = close_d.ffill().loc[_lastday]; mclose_ff.index = mclose.index
 midx = mclose.index
 print(f"months {midx[0].date()}..{midx[-1].date()}  tickers {mclose.shape[1]}", flush=True)
 
 # implied-upside panel: median target within trailing 180d, / month-end close - 1
 midx_i = np.array([t.value for t in midx], dtype="int64")
 stale = 180 * 86400 * 10**9
+import price_basis
+_splits = price_basis.load_splits()
 ups = pd.DataFrame(np.nan, index=midx, columns=mclose.columns)
 for tk in mclose.columns:
     pts = tgts.get(tk)
     if not pts:
         continue
     arr = np.array(sorted(pts)); di, tv = arr[:, 0], arr[:, 1]
+    sm = _splits.get(tk)
+    if sm:   # targets are raw as-of basis, Candle.close is split-adjusted: divide by splits STRICTLY AFTER target date
+        sd = [(pd.Timestamp(ds).value, float(r)) for ds, r in sm.items()]
+        tv = tv / np.array([np.prod([r for sts, r in sd if sts > x]) for x in di])
     col = np.full(len(midx), np.nan)
     for j, d in enumerate(midx_i):
         a = np.searchsorted(di, d - stale, side="right"); b = np.searchsorted(di, d, side="right")
         if b > a:
             col[j] = np.median(tv[a:b])
     ups[tk] = col / mclose[tk].values - 1.0
+ups = ups.where(mclose > 1.0)                                   # drop sub-$1 penny noise at formation only
 
-fwd = mclose.shift(-1) / mclose - 1.0                           # next-month return
+fwd = mclose_ff.shift(-1) / mclose - 1.0                        # next-month return (through delisting)
 
 # cross-sectional quintile/decile buckets, raw + market-demeaned
 QN = 5

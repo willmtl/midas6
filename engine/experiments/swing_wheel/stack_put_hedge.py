@@ -9,11 +9,12 @@ R, N = sleeve(T[T.entry == 'pullback10'], 5); b = (1 - .3 * N) * sr + .3 * R
 eq = lambda r: CAP * (1 + r).cumprod()
 C = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob('engine/.cache/chain_1550/QQQ/*.parquet')))
 C = C[C.right == 'P'].set_index(['date', 'expiration', 'strike']).sort_index()
-qs = q.reindex(sess); qr = qs.pct_change().fillna(0); vol5 = qr.rolling(5).std() * 252 ** .5
+qs = D.bars('QQQ', '2016-01-01').close.reindex(sess)   # raw close: strikes are raw
+qr = qs.pct_change().fillna(0); vol5 = qr.rolling(5).std() * 252 ** .5
 def hedge(sig, k, dte, H, bud):
     """daily return on the book from the put trades (one open at a time)."""
     out, busy = pd.Series(0.0, sess), None
-    for d in sess[sig.reindex(sess).fillna(False).values]:
+    for d in sess[sig.reindex(sess).fillna(False).shift(1, fill_value=False).values]:   # signal uses d's close: buy next session
         if busy is not None and d <= busy: continue
         try: day = C.loc[d]
         except KeyError: continue

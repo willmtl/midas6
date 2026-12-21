@@ -49,8 +49,8 @@ REP = [
      '''log.append((d, "called away")); xp = False; cash -= buy_cs(t, bt, d, cash + sh * S[d], cs, sess, i) if CSPREAD else 0'''),
     ('''                if qf is not None:\n                    cash -= (qf.ask - fill''',
      '''                if qf is not None and hurdle(t, bt, sess[i + (not same)], short, qf):\n                    cash -= (qf.ask - fill'''),
-    ('''n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))''',
-     '''n = max(1, int(sh // 100 * CALLFRAC)) if right == "C" else size(int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100)), row, cash, f, bt)'''),
+    ('''sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))''',
+     '''max(1, int(sh // 100 * CALLFRAC)) if right == "C" else size(int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100)), row, cash, f, bt)'''),
     ('''* 100 * long["n"] if long else 0)\n''',
      '''* 100 * long["n"] if long else 0) + sum((max(S[d] - c["k1"], 0) - max(S[d] - c["k2"], 0)) * 100 * c["n"] for c in cs)\n'''),
 ]

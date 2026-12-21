@@ -77,7 +77,7 @@ def build():
         # nearest asof within 30d of the report (captures the post-report revision)
         near = sorted(rows, key=lambda r: abs((r[1] - report_date).days))
         for plabel, asof, cur, d30, _ in near:
-            if abs((asof - report_date).days) <= 30 and cur and d30:
+            if 0 <= (asof - report_date).days <= 30 and cur and d30:   # post-report only: a pre-report snapshot is drift, not guidance
                 return round((cur / d30 - 1) * 100, 1)
         return None
 

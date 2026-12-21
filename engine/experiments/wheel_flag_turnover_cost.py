@@ -1,4 +1,4 @@
-"""Hedged 80/20 (IWM h 1.0) rebalanced when the wheel weight drifts (cost c x traded notional: 0.1% / 0.5% / 1%) more than a band from 0.80 (checked at each close) vs yearly / never.
+"""Flagship pick turnover cost c x sum |dw| (0 / 0.1% / 0.25% / 0.5% / 1%) booked the session after each rebalance: flagship hedged (short IWM h 1.0 x exposure) and hedged 80/20 with yearly December rebalance.
 Frame as wheel_flag_delta."""
 import json
 import pandas as pd
@@ -90,7 +90,7 @@ for name, d, a in (("no add", 0, 0),):
     to = W.diff().abs().sum(axis=1)
     to.iloc[0] = W.iloc[0].sum()
     print(f"flagship turnover per month: mean {to.mean():.2f}, median {to.median():.2f} (sum |dw|, both sides)", flush=True)
-    day = {d: rw.index[rw.index > pd.Timestamp(d)][0] for d in to.index if (rw.index > pd.Timestamp(d)).any()}
+    day = {d: rw.index[rw.index > pd.Timestamp(d)][0] for d in to.index if pd.Timestamp(d) >= we.index[0] and (rw.index > pd.Timestamp(d)).any()}   # pre-2020-03 rebalances are outside the window (were all piled onto the first session)
     books = {"wheel only": rw}
     for c in (0.0, 0.001, 0.0025, 0.005, 0.01):
         cost = pd.Series(0.0, rw.index)
@@ -101,10 +101,10 @@ for name, d, a in (("no add", 0, 0),):
         books[f"flagship hedged, cost {c}"] = rf
         books[f"hedged 80/20 yearly, cost {c}"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:40s} {' | '.join(out)}", flush=True)

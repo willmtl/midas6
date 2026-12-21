@@ -132,7 +132,7 @@ def build():
                 p = pick(mode, date, guarded)
                 if p is None:
                     continue
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slot.append(float(r)); pk.append(float(r))
             if slot:

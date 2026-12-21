@@ -127,7 +127,8 @@ print(pd.DataFrame({k: dict(sh_pre=sh(r[:SPLIT]), sh_post=sh(r[SPLIT:]), cagr=st
 
 # ---- D: seasonality ----
 print("\n== D  seasonality (monthly excess returns) ==")
-mx = (1 + ex[TK]).resample("ME").prod() - 1
+exm = ex[TK][ex.index.to_period("M") < ex.index[-1].to_period("M")]   # drop the current (partial) month
+mx = (1 + exm).resample("ME").prod(min_count=1) - 1   # min_count: months before an ETF existed stay NaN, not 0
 rows = []
 for tk in TK:
     m = mx[tk].dropna()
@@ -135,7 +136,7 @@ for tk in TK:
     t = by.apply(tstat)
     h = len(m) // 2
     a, b = (s.groupby(s.index.month).mean() for s in (m.iloc[:h], m.iloc[h:]))
-    d = ex[tk].dropna()
+    d = exm[tk].dropna()
     dom = d.groupby(d.index.to_period("M")).cumcount()
     rem = d.groupby(d.index.to_period("M")).cumcount(ascending=False)
     tom = (dom < 3) | (rem == 0)

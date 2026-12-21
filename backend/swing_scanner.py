@@ -79,6 +79,21 @@ def pit_top(n=100):
     return top
 
 
+def pit_universe(top, start="2016-01-01"):
+    """(X, live) for pit_top's names: DB daily closes (split-adjusted; delisted names kept, which yfinance drops) with
+    "-" tickers, and the year-by-year membership mask (years past the data skipped)"""
+    from core.models import Candle
+    c = pd.DataFrame(list(Candle.objects.filter(ticker__in={t for s in top.values() for t in s}, interval="1d", date__gte=start)
+                          .values_list("ticker", "date", "close")), columns=["t", "d", "c"])
+    X = c.pivot(index="d", columns="t", values="c").astype(float).rename(columns=lambda t: t.replace(".", "-"))
+    X.index = pd.to_datetime(X.index)
+    live = pd.DataFrame(False, X.index, X.columns)
+    for y, s in top.items():
+        if y <= X.index[-1].year:
+            live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
+    return X, live & X.notna()
+
+
 def scan(t, C, back, day=.04, day30=None, L35=35, L30=30, a=5, b=30, w=10, volk=1.5):
     """day30, L35, L30, a/b (earlier dip a-b sessions back), w (4% day within w sessions): research knobs (swing_pit.py env); labels stay the playbook's"""
     c, rs = C.values, rsi(C)

@@ -47,12 +47,13 @@ def main():
         nfr += 1
         o, h, l, c = df["Open"], df["High"], df["Low"], df["Close"]
         cv = c.values; n = len(cv)
+        n_bpd = n / df.index.normalize().nunique()                             # 4h bars per trading day
         rng = (h - l)
         body = (c - o)
         po, pc = o.shift(1), c.shift(1)
         atr = ta.volatility.average_true_range(h, l, c, window=14)
         sma50 = c.rolling(50).mean()
-        annv = c.pct_change().rolling(20).std() * (252 ** 0.5)
+        annv = c.pct_change().rolling(20).std() * ((252 * n_bpd) ** 0.5)      # 4h bars: annualize by bars/day, not 1
         prior3 = c.shift(1) / c.shift(4) - 1.0                                   # 3-bar move INTO the pattern bar
         bull = (pc < po) & (c > o) & (c >= po) & (o <= pc)                       # green body engulfs prior red
         bear = (pc > po) & (c < o) & (c <= po) & (o >= pc)                       # red body engulfs prior green
@@ -65,7 +66,7 @@ def main():
         p3 = prior3.values
         for side, sig in (("bull", bull.fillna(False).values), ("bear", bear.fillna(False).values)):
             for i in np.flatnonzero(sig):
-                if not (np.isfinite(f3[i]) and np.isfinite(mag[i]) and np.isfinite(p3[i]) and np.isfinite(annv.values[i])):
+                if not (np.isfinite(f3[i]) and np.isfinite(mag[i]) and np.isfinite(p3[i]) and np.isfinite(annv.values[i]) and np.isfinite(sma50.values[i])):
                     continue
                 rec[side].append((f3[i], f6[i], mag[i], bool(up[i]), bool(p3[i] < 0), bool(annv.values[i] >= 0.50)))
     b3 = float(np.mean(base3)); b6 = float(np.mean(base6))

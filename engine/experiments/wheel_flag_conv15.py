@@ -7,6 +7,7 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=(1.5 if x.get("conviction") else 1.0) if x["weight"] > 0 else 0.0, expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -18,7 +19,7 @@ if True:
     for dt in sorted(q.date.unique()):
         g = q[q.date == dt]
         br = base.get(dt, 0.0)
-        drift = {r.ticker: r.w for r in g.itertuples() if r.ticker in prev}
+        drift = {r.ticker: prev[r.ticker] for r in g.itertuples() if r.ticker in prev}
         sd = sum(drift.values())
         if sd > g.expo.iloc[0]:
             drift = {k: v * g.expo.iloc[0] / sd for k, v in drift.items()}
@@ -98,7 +99,7 @@ for name, d, a in (("no add", 0, 0),):
     rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    ir0 = total_return("IWM", "2014-01-01")[0].pct_change()   # total return: the short hedge pays IWM dividends.reindex(rw.index).fillna(0)
     rf00 = rf0 - ex * (ir0 + 0.005 / 252)
     W = q.pivot_table(index="date", columns="ticker", values="w", aggfunc="sum").fillna(0).sort_index()
     to = W.diff().abs().sum(axis=1)
@@ -115,7 +116,7 @@ for name, d, a in (("no add", 0, 0),):
         cost = pd.Series(0.0, rw.index)
         for d, t in (to if mode == "full" else to2).items():
             if d in day:
-                ti = exm.diff().abs().get(d, exm[d]) if iw == "delta" else 2 * exm[d] if iw == "full" else 0
+                ti = exm.diff().fillna(exm).abs()[d] if iw == "delta" else 2 * exm[d] if iw == "full" else 0
                 cost[day[d]] += c * t + ci * (0 if pd.isna(ti) else ti)
         rf = (rf0 - ex * (ir0 + bf / 252) - cost).reindex(rw.index).fillna(0)
         books["flagship hedged, conviction x1.5"] = rf

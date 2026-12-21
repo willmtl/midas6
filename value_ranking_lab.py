@@ -85,7 +85,7 @@ def build():
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
     shares, equity, ni, debt, opinc, cash, rev, fcf = map(R, (shares, equity, ni, debt, opinc, cash, rev, fcf))
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-reported shares (no future-split leak)
     ev = mktcap + debt.fillna(0) - cash.fillna(0)
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
     trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
@@ -127,11 +127,11 @@ def build():
                 use = [c for c in use if c in mp.columns and pd.notna(mp.loc[date, c])]
                 pick = mp.loc[date, use].idxmin() if use else None
                 if pick is not None:
-                    r = _ret_delist(px[pick], date, ndate)
+                    r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         slot.append(float(r)); continue
                 if fallback and etf in etf_m.columns:
-                    er = _ret_delist(etf_m[etf], date, ndate)
+                    er = _ret_delist(etf_m[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None)
                     if er is not None and np.isfinite(er):
                         slot.append(float(er))
             if slot:

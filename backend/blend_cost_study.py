@@ -95,7 +95,7 @@ def build():
             g = [x for x in c if bool(low.loc[date, x])] or c
             if g:
                 pick = pb.loc[date, g].idxmin()
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     fslot.append(float(r)); fnames.append(pick)
                     f_dv.append(float(dvol.loc[date, pick])); f_mc.append(float(mktcap.loc[date, pick]))
@@ -108,7 +108,7 @@ def build():
             e_ = eq.loc[date, h]
             if pd.isna(e_) or e_ >= 0 or not (pd.notna(ni.loc[date, h]) and ni.loc[date, h] <= 0):
                 continue
-            r = _ret_delist(px[h], date, ndate)
+            r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
             if r is not None and np.isfinite(r):
                 dslot.append(float(r)); dnames.append(h)
                 d_dv.append(float(dvol.loc[date, h])); d_mc.append(float(mktcap.loc[date, h]))

@@ -29,6 +29,7 @@ RULES = {'DD': (dd, dd > 0), 'DD, skip RSI>70': (dd, (dd > 0) & (rsi <= 70)),   
 fri = pd.Series(px.index.dayofweek == 4, px.index)
 row = lambda e: (lambda s: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100,
                                 c20_22=s['cagr 2020-22'] * 100, c23=s['cagr 2023+'] * 100))(stats(e))
+eq = lambda r: pd.concat([pd.Series([1.0], [px.index[px.index < r.index[0]][-1]]), (1 + r).cumprod()])   # base 1.0 at the prior close
 res = {}
 for rule, (score, ok) in RULES.items():
   for n in (1, 3):
@@ -42,9 +43,9 @@ for rule, (score, ok) in RULES.items():
             w = w.reindex(columns=px.columns, fill_value=0).shift(2).fillna(0)   # traded at d+1's close
             r = (w * ret).sum(axis=1) - w.diff().abs().sum(axis=1).fillna(0) * 0.0005
             r = r[r.index >= '2020-03-02']
-            res[f'{rule} top{n} {freq}'] = row((1 + r).cumprod()) | dict(
+            res[f'{rule} top{n} {freq}'] = row(eq(r)) | dict(
                 trades_yr=w.diff().abs().sum(axis=1)[r.index].gt(0).sum() / len(r) * 252,
                 pct_fallback=(w[fb][r.index] > 0.99).mean() * 100)
 for k in ('QQQ', 'SPY'):
-    res[f'{k} buy-hold'] = row((1 + ret[k][ret.index >= '2020-03-02']).cumprod())
+    res[f'{k} buy-hold'] = row(eq(ret[k][ret.index >= '2020-03-02']))
 print(pd.DataFrame(res).T.round(2).to_string())

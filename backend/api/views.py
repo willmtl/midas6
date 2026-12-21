@@ -21,11 +21,12 @@ class SectorListView(APIView):
 class ScanView(APIView):
     def get(self, request):
         interval = request.query_params.get("interval", "1d")
-        force = request.query_params.get("force", "false") == "true"
+        if interval != "1d":   # compute_scan deletes + rebuilds: no arbitrary intervals, no forced rebuild on GET
+            return Response({"error": "bad interval"}, status=400)
 
         results = ScanResult.objects.filter(interval=interval).select_related("sector")
 
-        if not results.exists() or force:
+        if not results.exists():
             # Trigger computation
             from api.tasks import compute_scan
             compute_scan(interval)
@@ -206,6 +207,8 @@ class StudyTradesView(APIView):
         study = None
         if sig_key and exit_key:
             study = Study.objects.filter(signal_key=sig_key, exit_key=exit_key).first()
+            if not study:   # don't fall back to study_id: that returns another study's trades
+                return Response({"error": "Study not found"}, status=404)
         if not study:
             try:
                 study = Study.objects.get(id=study_id)
@@ -253,11 +256,11 @@ class StudyTradesView(APIView):
                 r = rates_mod.get_rates()
                 m = market_regime.get_market_data()
                 if len(r) > 0:
-                    regime_data['regime'] = r["regime"].astype(str) if "regime" in r.columns else None
-                    regime_data['curve'] = r["curve"].astype(str) if "curve" in r.columns else None
+                    regime_data['regime'] = r["regime"].dropna().astype(str) if "regime" in r.columns else None
+                    regime_data['curve'] = r["curve"].dropna().astype(str) if "curve" in r.columns else None
                 if len(m) > 0:
-                    regime_data['vix'] = m["vix_regime"].astype(str) if "vix_regime" in m.columns else None
-                    regime_data['spy'] = m["spy_trend"].astype(str) if "spy_trend" in m.columns else None
+                    regime_data['vix'] = m["vix_regime"].dropna().astype(str) if "vix_regime" in m.columns else None
+                    regime_data['spy'] = m["spy_trend"].dropna().astype(str) if "spy_trend" in m.columns else None
             except Exception:
                 pass
 
@@ -679,16 +682,16 @@ class StockDrilldownListView(APIView):
 
 
 class RefreshView(APIView):
-    def get(self, request):
+    def post(self, request):  # destructive: never on GET (prefetchers/crawlers)
         ScanResult.objects.all().delete()
         return Response({"status": "cleared"})
 
 
 class ImportCandlesView(APIView):
     def post(self, request):
-        """Trigger Yahoo Finance data import in background."""
-        from api.tasks import import_candles_task
-        thread = threading.Thread(target=import_candles_task, daemon=True)
+        """Trigger the candle import in background (EODHD, as the hourly task: yfinance has no internet here)."""
+        from api.tasks import import_candles_eodhd_task
+        thread = threading.Thread(target=import_candles_eodhd_task, daemon=True)
         thread.start()
         return Response({"status": "import started"})
 
@@ -927,7 +930,7 @@ class LiveSignalsView(APIView):
         return Response({
             "computed": True, "n_firing": n_total, "signals": signals,
             "computed_at": _last_iso, "last_updated": _last_iso,
-            "returned": min(n_total, limit), "results": clean,
+            "returned": len(clean), "results": clean,
         })
 
     def post(self, request):
@@ -1201,7 +1204,7 @@ class NewsEffectChartView(APIView):
         if not ticker:
             return Response({"error": "ticker required"}, status=400)
         try:
-            bars = min(int(request.query_params.get("bars", 1300)), 2000)
+            bars = max(1, min(int(request.query_params.get("bars", 1300)), 2000))
         except (TypeError, ValueError):
             bars = 1300
 
@@ -1331,9 +1334,12 @@ class NewsClusterView(APIView):
                 # day all carry that day's move, so summing per-item multiplied a single +X% day by
                 # the headline count (a 5-PR +10% day read as +50%). r[1] is a DateTimeField, so key
                 # on its .date() — keying on the raw timestamp leaves intraday same-day headlines
-                # un-collapsed and still double-counts.
-                _abn_by_day = {(r[1].date() if hasattr(r[1], "date") else r[1]): r[5]
-                               for r in run if r[5] is not None}
+                # un-collapsed and still double-counts. Key on the ET reaction date (after-close news
+                # reacts next session), not the UTC date, as the chart view does.
+                from zoneinfo import ZoneInfo; from datetime import timedelta
+                _et = [r[1].astimezone(ZoneInfo("America/New_York")) for r in run]
+                _abn_by_day = {e.date() + timedelta(days=e.hour >= 16): r[5]
+                               for r, e in zip(run, _et) if r[5] is not None}
                 net_abn = round(sum(_abn_by_day.values()), 2) if _abn_by_day else None
                 span_days = (run[-1][1] - run[0][1]).days
                 n_dir = n_bull + n_bear
@@ -1493,7 +1499,7 @@ class AdDivergenceChartView(APIView):
         if not ticker:
             return Response({"error": "ticker required"}, status=400)
         try:
-            bars = int(request.query_params.get("bars", 160))
+            bars = max(1, int(request.query_params.get("bars", 160)))
         except (TypeError, ValueError):
             bars = 160
         df = load_candles([ticker]).get(ticker)
@@ -1855,7 +1861,8 @@ class StrategyGView(_StudyResultView):
         import threading, subprocess
         def _run():
             try:
-                subprocess.run(["python", "-u", "strategy_g.py", "--db"], cwd="/app", timeout=3600)
+                if subprocess.run(["python", "-u", "strategy_g.py", "--db"], cwd="/app", timeout=3600).returncode:
+                    return   # the scan would read stale strategy_g output
                 subprocess.run(["python", "-u", "strategy_g_scan.py"], cwd="/app", timeout=1800)
             except Exception:
                 pass
@@ -1964,10 +1971,10 @@ class SignalFiringView(APIView):
 
         def _run():
             try:
-                subprocess.run(["python", "-u", "/app/signal_firing_scan.py", "--db", "--jobs", "4"],
-                               cwd="/app", timeout=3600)
-            except Exception:
-                pass
+                subprocess.run(["python", "-u", "/app/signal_firing_scan.py", "--db", "--jobs", "2"],
+                               cwd="/app", timeout=7200)   # jobs=4 runs out of memory (see celery_tasks)
+            except Exception as e:
+                print(f"signal firing scan failed: {e}", flush=True)
         threading.Thread(target=_run, daemon=True).start()
         return Response({"status": "signal firing scan started"})
 
@@ -2201,7 +2208,7 @@ class RsiIntradayView(APIView):
         data["last_updated"] = row.computed_at.isoformat()
         data["available_tf"] = sorted(
             k.replace("rsi_", "").replace("_backtest", "")
-            for k in BacktestResult.objects.filter(kind__startswith="rsi_")
+            for k in BacktestResult.objects.filter(kind__startswith="rsi_", kind__endswith="_backtest")
             .values_list("kind", flat=True))
         return Response(data)
 

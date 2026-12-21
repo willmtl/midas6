@@ -42,7 +42,7 @@ for tk in ('SPY', 'QQQ'):
     r, even, rv, vr = r['2017':], even['2017':], rv['2017':], vr['2017':]
     print(f"\n{tk} {r.index[0]:%Y-%m-%d}..{r.index[-1]:%Y-%m-%d}   [all | <=2021 | 2022+]")
     print(f"  buy-and-hold            {show(r)}")
-    w = even.shift(fill_value=False).astype(float)   # decided at the prior close
+    w = even.astype(float)   # meeting calendar known in advance: even[t] marks day t's return
     print(f"  FOMC even weeks ({w.mean():.0%} in) {show(w * r - w.diff().abs().fillna(0) * COST)}")
     print(f"  FOMC odd weeks          {show((1 - w) * r)}")
     for lab, risk in (('vol-managed 1/var', rv), ('volume-managed 1/relvol', vr), ('vol x volume', rv * vr)):

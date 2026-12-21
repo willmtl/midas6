@@ -25,11 +25,11 @@ REP = [
      'lc = buy_lc(t, bt, d, n) if ITM else None; cash -= (k - S[d]) * 100 * n + (lc["cost"] if lc else S[d] * 100 * n); sh += 100 * n; log.append((d, "assigned"))'),
     ('cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away"))',
      'cash += (k - S[d]) * 100 * n + (sell_lc(t, bt, d, lc) if lc else S[d] * 100 * n); lc = None; sh -= 100 * n; log.append((d, "called away"))'),
-    ("            short = None\n        if (roll.get",
+    ("            short = None\n        opt = 0.0",
      "            short = None\n        if lc and (pd.Timestamp(lc['expiration']) - d).days <= ROLL:\n"
      "            cash += sell_lc(t, bt, d, lc); n_ = lc['n']; lc = buy_lc(t, bt, d, n_)\n"
      "            if lc is None:\n                cash -= S[d] * 100 * n_; log.append((d, 'lc to shares'))\n"
-     "            else:\n                cash -= lc['cost']; log.append((d, 'lc rolled'))\n        if (roll.get"),
+     "            else:\n                cash -= lc['cost']; log.append((d, 'lc rolled'))\n        opt = 0.0"),
     ("        eq[d] = cash + sh * S[d]", "        eq[d] = cash + (mark_lc(t, bt, d, lc) if lc else sh * S[d])"),
 ]
 for a, b in REP:

@@ -47,6 +47,7 @@ def main():
             [p["ticker"] for p in months[i].get("picks", []) if p.get("ticker")]) for i in range(len(months) - 1)]
     all_tks = {t for _, _, ts in seq for t in ts}
     close = load_close(all_tks)
+    data_end = max(s.index.max() for s in close.values())
     iv = {}
     for tk, d, v in OptionSnapshot.objects.filter(ticker__in=list(all_tks)).exclude(atm_iv=None
             ).values_list("ticker", "date", "atm_iv"):
@@ -64,7 +65,7 @@ def main():
         s = iv.get(tk)
         if s is None:
             return None
-        w = s[(s.index >= d - pd.Timedelta(days=10)) & (s.index <= d + pd.Timedelta(days=5))]
+        w = s[(s.index >= d - pd.Timedelta(days=10)) & (s.index <= d)]     # PIT: no IV from after d
         v = float(w.iloc[(w.index - d).map(lambda x: abs(x.days)).argmin()]) if len(w) else None
         return (v / 100.0 if v and v > 3 else v)
 
@@ -79,7 +80,7 @@ def main():
         if len(r) < 12:
             return {"n": len(r)}
         eq = (1 + r).prod(); yrs = len(r) / 12.0
-        dd = float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min())
+        dd = float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min())
         f = lambda v: (None if not np.isfinite(v) else v)
         return {"n_mo": len(r), "total_pct": f(round(float((eq - 1) * 100))),
                 "cagr_pct": f(round(float((eq ** (1 / yrs) - 1) * 100), 1)) if eq > 0 else -100.0,
@@ -88,10 +89,12 @@ def main():
 
     monthly = {a[0]: [] for a in ARMS}
     for d0, d1, tks in seq:
+        if d1 > data_end:                                  # exit past the data end -> unsettled, skip
+            continue
         hold = max((d1 - d0).days, 1)
         for tk in tks:
             S, S1, sig0 = spot(tk, d0), spot(tk, d1), iv_at(tk, d0)
-            if not S or not S1 or S <= 0:
+            if not S or not S1 or S <= 0 or sig0 is None:      # stock arm on the SAME optionable picks
                 continue
             sig1 = iv_at(tk, d1) or sig0
             for lab, km, tenor in ARMS:

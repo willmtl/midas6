@@ -82,7 +82,7 @@ thrust = (zema > .615) & (zema.rolling(10).min() < .40)
 thrust &= ~thrust.shift(1, fill_value=False).rolling(20, min_periods=1).max().astype(bool)   # first day only
 uq = pd.qcut(br.uvr.rolling(10).mean(), 5, labels=False)
 SIG = {'90% down day': br.uvr <= .10, '90% up day': br.uvr >= .90,
-       '2nd 90% up within 3m of a 90% down': (br.uvr >= .90) & (br.uvr <= .10).rolling(63).max().astype(bool),
+       '2nd 90% up within 3m of a 90% down': (br.uvr >= .90) & (br.uvr <= .10).rolling(63, min_periods=1).max().astype(bool),
        'Zweig thrust': thrust}
 SIG |= {f'UVR10 Q{q + 1}': uq == q for q in range(5)}
 for tk in ('SPY', 'QQQ'):

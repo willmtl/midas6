@@ -58,7 +58,7 @@ def events(idx, name):
     elif name == "quarter_day1":
         out = [(p - 1, p) for (y, m), p in first.items() if m in (1, 4, 7, 10) and p > 0]
     elif name == "last_day_year":
-        out = [(p - 1, p) for (y, m), p in last.items() if m == 12 and p > 0]
+        out = [(p - 1, p) for (y, m), p in last.items() if m == 12 and p > 0 and p + 1 < len(idx)]  # skip a partial last December
     elif name == "pre_holiday":
         # a weekday with no trading = holiday; the session before it is the pre-holiday day
         bd = pd.bdate_range(idx[0], idx[-1])

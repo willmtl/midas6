@@ -129,7 +129,7 @@ def build():
 
     def _etf_ret(etf, date, ndate):
         if etf in etf_m.columns:
-            r = _ret_delist(etf_m[etf], date, ndate)
+            r = _ret_delist(etf_m[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None)
             return r if r is not None and np.isfinite(r) else None
         return None
 
@@ -146,7 +146,7 @@ def build():
                 _, holds = sector_map.get(etf, (etf, []))
                 pk = _pick(variant, holds, date)
                 if pk is not None:
-                    r = _ret_delist(stock_m[pk], date, ndate)
+                    r = _ret_delist(stock_m[pk], date, ndate, daily=stock_daily[pk]["Close"] if pk in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         slot.append(float(r)); continue
                 if fallback:

@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel
+from trend_stock_studies import _pit_monthly_panel, _ret_delist
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 import price_basis
 import finviz_config
@@ -341,10 +341,9 @@ def build():
                 else:
                     t = min(cands, key=lambda x: x[1])[0]                       # cheapest P/B
                 held.add(t)
-                p0 = as_traded.loc[d, t]
-                p1 = as_traded.iloc[i + 1][t] if t in as_traded.columns else np.nan
-                if pd.notna(p0) and pd.notna(p1) and p0 > 0:
-                    _r = p1 / p0 - 1.0
+                # adjusted close (as_traded books splits as returns); a mid-month delisting exits on its last daily bar
+                _r = _ret_delist(px[t], d, ndate, daily=daily[t]["Close"] if t in daily else None) if t in px.columns else None
+                if _r is not None and np.isfinite(_r):
                     _w = 1.0
                     if parity and ad_slope3 is not None and t in ad_slope3.columns:   # div4x A/D-divergence conviction
                         if pd.notna(ad_slope3.loc[d, t]) and ad_slope3.loc[d, t] > 0 and pd.notna(px_ret3.loc[d, t]) and px_ret3.loc[d, t] < 0:

@@ -8,6 +8,14 @@ from celery import shared_task
 logger = logging.getLogger(__name__)
 
 
+def _rc(rc):
+    """Fail the task on a non-zero exit: a returned code is recorded as SUCCESS and the outputs silently go stale."""
+    rc = getattr(rc, "returncode", rc)
+    if rc not in (0, None):
+        raise RuntimeError(f"subprocess exited {rc}")
+    return _rc(rc)
+
+
 @shared_task
 def update_candles():
     """
@@ -59,7 +67,7 @@ def run_stock_studies():
     logger.info(f"Running all-on-all stock studies sweep (jobs={jobs})")
     rc = run_stock_studies_task(jobs=jobs)
     logger.info(f"Stock studies sweep complete (rc={rc})")
-    return rc
+    return _rc(rc)
 
 
 @shared_task
@@ -70,7 +78,7 @@ def fetch_financial_history():
     logger.info("Backfilling financial history")
     rc = run_financial_history_task()
     logger.info(f"Financial history backfill complete (rc={rc})")
-    return rc
+    return _rc(rc)
 
 
 @shared_task
@@ -81,7 +89,7 @@ def fetch_insider_data():
     logger.info("Backfilling insider transactions")
     rc = run_insider_task()
     logger.info(f"Insider backfill complete (rc={rc})")
-    return rc
+    return _rc(rc)
 
 
 @shared_task
@@ -91,7 +99,7 @@ def fetch_sec_events():
     logger.info("Backfilling 13D/13G filings")
     rc = run_sec_events_task()
     logger.info(f"13D/13G backfill complete (rc={rc})")
-    return rc
+    return _rc(rc)
 
 
 @shared_task
@@ -101,7 +109,7 @@ def run_live_firing():
     logger.info("Running firing-now scan")
     rc = run_live_firing_task()
     logger.info(f"Firing-now scan complete (rc={rc})")
-    return rc
+    return _rc(rc)
 
 
 @shared_task
@@ -112,7 +120,7 @@ def run_news_horizon():
     logger.info("Running news-horizon scan")
     rc = run_news_horizon_scan_task()
     logger.info(f"News-horizon scan complete (rc={rc})")
-    return rc
+    return _rc(rc)
 
 
 @shared_task
@@ -354,7 +362,7 @@ def run_backtest_lab():
         logger.error("backtest lab failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
     else:
         logger.info("backtest lab done: %s", proc.stdout[-1000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -386,7 +394,7 @@ def _run_fetch(script, *args, timeout=3600):
         logger.error("%s failed (rc=%s): %s", script, proc.returncode, proc.stderr[-2000:])
     else:
         logger.info("%s done: %s", script, proc.stdout[-600:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -398,9 +406,15 @@ def run_corp_actions():
 @shared_task
 def run_market_cap():
     """Daily: historical market cap → MarketCapHistory, and CUSIP/CIK/ISIN → Fundamental."""
-    r1 = _run_fetch("fetch_market_cap.py", "--mcap")
-    r2 = _run_fetch("fetch_market_cap.py", "--ids")
-    return {"mcap": r1, "ids": r2}
+    out = {}
+    for k, a in (("mcap", "--mcap"), ("ids", "--ids")):   # run both even if the first fails, then fail the task
+        try:
+            out[k] = _run_fetch("fetch_market_cap.py", a)
+        except RuntimeError as e:
+            out[k] = e
+    if any(isinstance(v, Exception) for v in out.values()):
+        raise RuntimeError(f"fetch_market_cap: {out}")
+    return out
 
 
 @shared_task
@@ -436,7 +450,7 @@ def run_etf_flows():
         logger.error("run_etf_flows failed (rc=%s): %s", proc.returncode, proc.stderr[-1500:])
     else:
         logger.info("run_etf_flows done: %s", proc.stdout[-500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -469,7 +483,7 @@ def run_fred():
         logger.error("run_fred failed (rc=%s): %s", proc.returncode, proc.stderr[-1500:])
     else:
         logger.info("run_fred done: %s", proc.stdout[-400:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -483,7 +497,7 @@ def run_congress_study():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("congress_study failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -497,7 +511,7 @@ def run_delisted_survivorship():
                           capture_output=True, text=True, timeout=600)
     if proc.returncode != 0:
         logger.error("delisted_survivorship failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -510,7 +524,7 @@ def run_darkpool_backtest():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("darkpool_backtest failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -523,7 +537,7 @@ def run_congress_backtest():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("congress_backtest failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -536,7 +550,7 @@ def run_vol_shock_study():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("vol_shock_study failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -553,7 +567,7 @@ def refresh_analyst_ratings():
         logger.error("analyst-ratings refresh failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
     else:
         logger.info("analyst-ratings refresh: %s", (proc.stdout or "").strip().splitlines()[-1:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -567,7 +581,7 @@ def refresh_short_interest():
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("short-interest refresh failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -581,7 +595,7 @@ def run_rotation_picks():
                           capture_output=True, text=True, timeout=1200)
     if proc.returncode != 0:
         logger.error("rotation_pick_scan failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -596,7 +610,7 @@ def run_rotation_picks_regime():
                           capture_output=True, text=True, timeout=1200)
     if proc.returncode != 0:
         logger.error("rotation_pick_scan (regime) failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -611,7 +625,7 @@ def run_rotation_call():
                           capture_output=True, text=True, timeout=1200)
     if proc.returncode != 0:
         logger.error("rotation_call_scan failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -626,7 +640,7 @@ def run_analyst_revision():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("analyst_revision_book (live) failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -641,7 +655,7 @@ def refresh_expanded_universe():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("expand_holdings failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -659,7 +673,7 @@ def ensure_universe_data():
         logger.error("ensure_universe_data failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
     else:
         logger.info("ensure_universe_data: %s", (proc.stdout or "")[-500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -674,7 +688,7 @@ def refresh_finviz_universe():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("finviz-universe scrape failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -689,7 +703,7 @@ def refresh_finviz_fundamentals():
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=7200)
     if proc.returncode != 0:
         logger.error("finviz-fundamentals backfill failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -704,7 +718,7 @@ def refresh_finviz_candles():
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=7200)
     if proc.returncode != 0:
         logger.error("finviz-candles backfill failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -718,7 +732,7 @@ def recompute_finviz_rotation():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("finviz_rotation recompute failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -733,7 +747,7 @@ def recompute_survivorship_flagship():
                           capture_output=True, text=True, timeout=5400)
     if proc.returncode != 0:
         logger.error("survivorship flagship recompute failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[-1500:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -744,7 +758,7 @@ def shell_paper_daily():
     proc = subprocess.run(["python", "-u", "-m", "engine.experiments.auditor_scan", "paper", "--days", "10"],
                           cwd="/app", capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
-        return {"error": f"exited {proc.returncode}", "tail": proc.stderr[-1500:]}
+        raise RuntimeError(f"exited {proc.returncode}: {proc.stderr[-1500:]}")
     return {"ok": True, "tail": proc.stdout[-800:]}
 
 
@@ -759,7 +773,7 @@ def forward_ledger_freeze():
                      (["python", "-u", "forward_score.py"], os.environ)):
         proc = subprocess.run(cmd, cwd="/app", env=env, capture_output=True, text=True, timeout=5400)
         if proc.returncode != 0:
-            return {"error": f"{cmd[-1]} exited {proc.returncode}", "tail": proc.stderr[-1500:]}
+            raise RuntimeError(f"{cmd[-1]} exited {proc.returncode}: {proc.stderr[-1500:]}")
     return {"ok": True, "tail": proc.stdout[-800:]}
 
 
@@ -780,7 +794,7 @@ def rebuild_flagship_doc():
         proc = subprocess.run(cmd, cwd="/app", env=env, capture_output=True, text=True, timeout=to)
         if proc.returncode != 0:
             logger.error("flagship-doc step %s failed (rc=%s): %s", cmd[-1], proc.returncode, (proc.stderr or "")[-1500:])
-            return proc.returncode
+            return _rc(proc)
     logger.info("flagship doc rebuilt")
     return 0
 
@@ -796,7 +810,7 @@ def run_profitability_guard():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("profitability_guard_study failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -810,7 +824,7 @@ def run_factor_lab():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("factor_lab failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -824,7 +838,7 @@ def run_portfolio_blender():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("portfolio_blender failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -837,7 +851,7 @@ def run_strategy_lab():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("strategy_lab failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -850,7 +864,7 @@ def run_value_ranking():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("value_ranking_lab failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -864,7 +878,7 @@ def run_return_lab():
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("return_lab failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 def _run_backend_study(script):
@@ -876,7 +890,7 @@ def _run_backend_study(script):
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
         logger.error("%s failed (rc=%s): %s", script, proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -930,7 +944,7 @@ def run_signal_firing():
                           cwd="/app", capture_output=True, text=True, timeout=7200)
     if proc.returncode != 0:
         logger.error("signal_firing_scan failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -954,7 +968,7 @@ def run_sortino_watchlist():
                               env={**os.environ, **extra}, capture_output=True, text=True, timeout=3600)
         if proc.returncode != 0:
             logger.error("%s failed (rc=%s): %s", script, proc.returncode, proc.stderr[-2000:])
-            return proc.returncode
+            return _rc(proc)
         logger.info("%s ok: %s", script, proc.stdout[-300:])
     return 0
 
@@ -970,7 +984,7 @@ def run_ground_earnings():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("ground_earnings failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -984,7 +998,7 @@ def run_burst_scan():
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
         logger.error("burst_scan failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -1002,7 +1016,7 @@ def run_h4_c_live():
                           capture_output=True, text=True, timeout=1200)
     if proc.returncode != 0:
         logger.error("h4_c_live_scan failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-        return proc.returncode
+        return _rc(proc)
     # Alert on any firing name (Slack/Discord/generic webhook; logged-only if unset).
     try:
         from core.models import BacktestResult
@@ -1012,7 +1026,7 @@ def run_h4_c_live():
             def _line(r):
                 up = f"{r.get('upside_pct'):+.0f}%" if r.get("upside_pct") is not None else "n/a"
                 exp = f"{r.get('expected_3b'):+.2f}%/3b" if r.get("expected_3b") is not None else ""
-                sigs = ",".join(s.get("key") for s in (r.get("fired_signals") or []))
+                sigs = ",".join(str(s.get("key") or "") for s in (r.get("fired_signals") or []))
                 return f"• {r['ticker']} ({r.get('sector')}) — {r.get('conviction')} upside {up} {exp} [{sigs}]"
             text = ("*H4 Dip-Buy — %d C name(s) in an oversold dip now:*\n%s"
                     % (len(firing), "\n".join(_line(r) for r in firing)))
@@ -1027,7 +1041,7 @@ def run_h4_c_live():
             logger.info("h4_c_live: 0 firing, no alert")
     except Exception as e:
         logger.error("h4_c_live alert step failed: %s", e)
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -1045,7 +1059,7 @@ def run_backtest_decomp():
         logger.error("backtest decomp failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
     else:
         logger.info("backtest decomp done: %s", proc.stdout[-600:])
-    return proc.returncode
+    return _rc(proc)
 
 
 @shared_task
@@ -1055,7 +1069,7 @@ def run_swing_scanner():
     proc = subprocess.run(["python", "-u", "/app/swing_scanner.py", "1"], cwd="/app", capture_output=True, text=True, timeout=1200)
     if proc.returncode != 0:
         logger.error("swing_scanner failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
-        return proc.returncode
+        return _rc(proc)
     if "nothing firing" in proc.stdout:
         logger.info("swing_scanner: nothing firing")
         return 0

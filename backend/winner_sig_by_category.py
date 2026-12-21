@@ -41,6 +41,9 @@ def main():
     sleeves = [s for cat in CATS.values() for s in cat if s in config.SECTOR_ETFS]
     etf_daily = load_candles(sorted({config.SECTOR_ETFS[s] for s in sleeves}) + ["SPY"] + list(config.SECTOR_ETFS.values()))
     etf_m = pd.DataFrame({n: etf_daily[e]["Close"].resample("ME").last() for n, e in config.SECTOR_ETFS.items() if e in etf_daily and etf_daily[e] is not None})
+    _last = etf_daily["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     midx = etf_m.index[etf_m.index >= "2016-01-01"]
     topaccel = {d: set(accel.loc[d].dropna().nlargest(TOP_ACCEL).index) if d in accel.index and accel.loc[d].notna().any() else set() for d in midx}

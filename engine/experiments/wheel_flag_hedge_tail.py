@@ -101,7 +101,7 @@ for name, d, a in (("no add", 0, 0),):
                 books[f"80/20 h {d} x{L}" + (f" margin {int(mr * 100)}%" if mr != 0.05 else "")] = L * hb - (L - 1) * mr / 252
     for nm in ("wheel only", "80/20 unhedged", "80/20 h 1.0 x1.0", "80/20 h 1.0 x1.3", "80/20 h 0.5 x1.2"):
         r = books[nm]
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
         out = []
         for n in (1, 5, 21):
             x = e.pct_change(n)
