@@ -10895,3 +10895,14 @@ VXX bear call spread 0.30/0.10d ~30 DTE, % of max risk per trade:
 Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: not a pass.
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
+
+## 2026-12-21 Brand search spikes (Google Trends) -> stock: refuted; data and pipeline fixes
+
+Full notes: `docs/brand_search_research.md`. Reports: `engine/reports/{breakout_entry,pre_spike}.txt`, `brand_dashboard.html`.
+10,567 events / 1,084 tickers, 2004..2026. 60d vs SPY mean/median/win: baseline same names +0.8/-0.8/47%;
+all spikes +0.5/-0.7/48% (t 2.2); breakout >=2500% -0.9/-1.1/46%. EPS beat 67.7% vs 66.8% baseline. Breakout
+entry offset 5 (tradable) med -1.1, hindsight offset -5 med -0.7: the move, if any, is before the spike is known.
+Fixes (all in the doc): reused symbols, `broken()` replaces the >5x drop that removed real winners (AMC), EPS y/y
+by date, atomic parquet cache, cut-off Claude answers retried, video brand spread, paid re-buys of failed batch
+items, backfill all-music weeks refetched, interest scale mixing, music outside category 10 (348 videos deleted,
+backup `engine/reports/backup/music_videos_removed.json`).

@@ -1,0 +1,62 @@
+# Brand search spikes (Google Trends) and brand videos (YouTube)
+
+Scripts: `engine/experiments/brand_trend_earnings.py` (events, earnings, returns), `breakout_entry.py` (entry offsets),
+`pre_spike.py` (before the spike), `brand_dashboard.py` (`engine/reports/brand_dashboard.html`).
+Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly top/rising lists per category since
+2004), `querybrand` (Claude labels query -> brand), `brandticker` (Claude Opus owner history), `youtube_video`.
+
+## Design
+- Event: brand in a weekly *rising* list. Stock = owner as of the spike week. Entry = first close after the spike
+  week (week is known by Sunday; no look-ahead). Same ticker within 90 days = one event.
+- Returns split-adjusted, minus SPY. Baseline: every 4th Monday of the same tickers.
+- Earnings: first report after the spike week; beat = EPS > estimate; yoy = EPS > same quarter a year earlier
+  (matched by date ±45 days, not 4 rows back: EODHD skips quarters).
+- Price filter `broken()`: drop a window with a trading pause over 30 days (reused symbol, e.g. BBBY) or a one-day
+  move over 5x either way (bad print: SSNLF 2000x, BBI 9.6x, TOM 656x). Real big moves stay (AMC 4x, 2021-01-27).
+  Same filter for events and baseline.
+
+## Results (2026-12-21 run, all fixes below)
+10,567 events, 1,084 tickers, 2004-01-05 .. 2026-12-07 (36 tickers skipped: HTTP 404).
+
+60 trading days vs SPY (mean / median / % above SPY / t):
+| group | n | mean | median | win | t |
+|---|---|---|---|---|---|
+| baseline, same names | 210,188 | +0.8 | -0.8 | 47% | 8.5 |
+| all spikes | 10,567 | +0.5 | -0.7 | 48% | 2.2 |
+| breakout (rising >= 2500%) | 502 | -0.9 | -1.1 | 46% | -1.2 |
+
+- EPS beat 67.7% after spikes vs 66.8% baseline; yoy up 62.6% vs 60.6%. No earnings edge.
+- Best high within 60d: median +10.8% for spikes and baseline alike; +20% before -20%: 24% both.
+- Breakout entry offset (trading days from the spike-week Monday; 5 = tradable next Monday), 60d vs SPY med/mean:
+  -5 (hindsight) -0.7/+2.0, 0 -0.8/+1.5, 5 -1.1/-0.6, 10 -1.1/-0.3, 20 -0.1/+0.3. Whatever move there is happens
+  before the spike is known. Removing GOOGL changes nothing.
+- Verdict: refuted. Spikes are no better than the same names on random Mondays; breakouts are worse once the spike is public.
+
+## Engineering findings (bugs found and fixed, 2026-12-21)
+- Reused ticker symbols mapped events to the wrong company: owner history by date + `broken()` pause check.
+- `gap()` / `abs(ex) > 5` filter dropped real 500%+ winners (AMC); replaced by `broken()`, same rule in baseline.
+- EPS y/y compared 4 rows back; EODHD skips quarters -> now by date (`merge_asof`, both keys `datetime64[ns]`,
+  pandas `MergeError` on us vs s units otherwise).
+- Breakout cutoff was 5000% in some summaries, 2500% in others: 2500% everywhere.
+- Dashboard JS sort used `parseFloat` (read 2020-12-21 as 2020) and sorted blanks first.
+- `engine/data.py` parquet cache now written atomically (a killed run left broken files). 0 corrupt files found.
+- Haiku/Opus answers cut off at `max_tokens` were saved as "no brand": now skipped and retried.
+- Video brand `spread()`: no transcript gave count 0 ("never said"); now unknown. `\b` missed names ending in a symbol
+  (Yahoo!). 195 stored videos recomputed.
+- `brands` command re-bought (paid) its own failed videos in every following batch of a run: now skipped within a
+  run. Null product / non-string brand from Haiku crashed it.
+- `transcripts`: single-thread run crashed on proxy errors; a video deleted mid-run crashed `save(update_fields)`.
+- `history`: a week without a related-queries widget burned proxy requests every run; now stored as `none`.
+- `backfill` counted only weeks with stored non-trending videos as done: all-music weeks (nothing stored) were
+  refetched every run (101 quota units each). Now a `BackfilledWeek` table (migration 0004).
+- `interest`: each fetch rescales the 5-year series; older weeks kept the old scale. Now replaces the term's series.
+- Music: category 10 was filtered, but artists upload under Entertainment etc. `youtube.api.is_music` (bracketed
+  Official Video/Audio/Lyric tags, VEVO channels; reaction videos kept) now filters trending, Kaggle import and
+  backfill. 348 stored music videos (+2,041 trending rows) deleted; backup
+  `engine/reports/backup/music_videos_removed.json`.
+
+## Open items
+- YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`).
+- `interest` refetches brands with no data every run (wastes requests only).
+- `brand_tickers` re-asks Opus every run for brands it left out.
+- No unit test for `broken()`.
