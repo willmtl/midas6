@@ -1187,3 +1187,15 @@ Exits on the PIT universe (swing_pit.py, 2017+, 497 signals; per trade mean / wi
 
 +20% / no stop / 21 sessions stays the pick: 42 sessions earns more per trade but less per year (slots tied up). A -30% stop
 hurts. Scanner and alert now say ~10 positions of ~10%, idle cash in SPY.
+
+## PIT sizing, ranking, RSI < 25 (2017+, +20% / no stop / 21d, idle cash in SPY, 0.2% cost)
+CAGR / max DD (SPY 13.9% / -34%):
+
+| | N=5 | N=7 | N=10 | N=15 | N=20 |
+|---|---|---|---|---|---|
+| all rules, ranked by rule | 16.6 / -41 | 18.2 / -37 | 19.0 / -35 | 17.9 / -35 | 16.5 / -35 |
+| no RSI < 25, ranked by rule | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 | 16.8 / -30 | 15.8 / -32 |
+
+- Ranking (rule, deepest/shallowest drop, lowest RSI, biggest day, none) moves CAGR by at most ~1 pt in any cell: noise.
+- An RSI < 25 stop of its own makes it worse (N=10: -20% 16.3 / -36, -30% 16.8 / -36, -40% 18.7 / -36).
+- Decision: the scanner lists RSI first < 25 as SKIP; size ~7 positions of ~14%, idle cash in SPY.

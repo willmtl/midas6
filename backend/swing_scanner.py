@@ -1,11 +1,12 @@
 """Crash-bounce scanner: the playbook of docs/swing_research.md on the latest daily closes (yfinance).
 
 drop = close vs its 252-day high close. Buy at the next open; target +20%, no stop (gaps blow through it; it cost money in every rule), sell after 21 sessions. See swing_exits.py.
-Size: up to ~10 positions of ~10% each, idle cash in SPY (swing_pit.py: 3 positions hit -55% without hindsight).
-RSI first < 25 carries the worst trades (-62% on the point-in-time list); skipping it costs ~1%/yr and cuts the drawdown -35% to -30%.
+Size: up to ~7 positions of ~14% each, idle cash in SPY (swing_pit.py: 3 positions hit -55% without hindsight); ranking order doesn't matter.
+SKIP RSI first < 25: worst trades (-62% on the point-in-time list); without it 7 slots earn the same as 10 with it (19%/yr) at -30% drawdown vs -35%,
+and a stop of its own (-20/-30/-40%) only loses more. Still listed, as SKIP.
   -20% to -40%: 2nd dip below RSI 35 (lower close, RSI not lower), then RSI back above 35 on a 4%+ close-to-close day
   -40% to -50%: same at RSI 30
-  -50% or more: RSI first below 25
+  -50% or more: RSI first below 25 (SKIP, listed only)
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
@@ -67,7 +68,7 @@ def scan(t, C, back):
         d35, d30 = div2(c, rs, 35), div2(c, rs, 30)
         rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, 35) & (ret >= .04),
                  "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, 30) & (ret >= .04),
-                 "BUY RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
+                 "SKIP RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
         watch = (dd <= -.2) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
     out = [(C.index[i].date(), t, k, dd[i], rs[i], ret[i]) for k, m in rules.items() for i in np.flatnonzero(m[-back:]) + len(c) - back]
     if watch[-1]:

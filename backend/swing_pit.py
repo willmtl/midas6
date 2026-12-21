@@ -31,10 +31,10 @@ spy = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(floa
 for t, b in C[C.t != "SPY"].groupby("t"):
     b = b.sort_values("d").set_index(pd.to_datetime(b.d.sort_values()).values).astype({k: float for k in "ohlc"})
     o, h, l, c = b.o.values, b.h.values, b.l.values, b.c.values
-    for d, _, k, dd, *_ in scan(t, b.c, len(b)):
+    for d, _, k, dd, rr, ret in scan(t, b.c, len(b)):
         i = b.index.get_loc(pd.Timestamp(d))
         if d.year >= 2017 and i >= 252 and i + 43 <= len(b):
-            S.append((t in top.get(d.year, ()), k, t, b.index, o, h, l, c, i))
+            S.append((t in top.get(d.year, ()), k, t, b.index, o, h, l, c, i, dd, rr, ret))
         if d.year >= 2017 and i >= 252 and i + 22 <= len(b):
             out.append((k, t, d.year, t in top.get(d.year, ()), t.replace(".", "-") in ST, 100 * bracket(o, h, l, c, i, 21, .2, -9)))
             n = days(o, h, l, i, 21, .2, -9)
@@ -58,7 +58,25 @@ for tp, sl, H in ((.2, -9, 21), (9, -9, 21), (.2, -.3, 21), (.2, -9, 42), (.3, -
     for no25 in (False, True):
         q = [(ix[i + 1], ix[i + days(o, h, l, i, H, tp, sl)], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, H, tp, sl),
               pd.Series(c[i + 1:i + days(o, h, l, i, H, tp, sl) + 1] / o[i + 1], ix[i + 1:i + days(o, h, l, i, H, tp, sl) + 1]))
-             for pit, k, t, ix, o, h, l, c, i in S if pit and not (no25 and "25" in k)]
+             for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and not (no25 and "25" in k)]
         r = np.array([x[4] for x in q]) * 100
         _, cg, md = sim(q, 10, .002, spy, True, True)
         print(f"tp {tp:<3} sl {sl:<4} H {H}  {'no RSI<25' if no25 else 'all rules':<9}  n {len(r):>3}  {r.mean():5.1f}% {(r > 0).mean():4.0%} {r.min():5.0f}%   portfolio {cg:5.1f}% {md:4.0f}%")
+
+print("\nPIT sizing / ranking (+20, no stop, 21d, idle in SPY, 0.2% cost): CAGR / max DD")
+R = {"rule": lambda k, dd, rr, ret: ("25" in k) * -2 + ("30 +" in k) * -1, "deepest drop": lambda k, dd, rr, ret: dd,
+     "shallowest drop": lambda k, dd, rr, ret: -dd, "lowest RSI": lambda k, dd, rr, ret: rr, "biggest day": lambda k, dd, rr, ret: -ret,
+     "no rank (A-Z)": lambda k, dd, rr, ret: 0}
+for no25 in (False, True):
+    for lab, f in R.items():
+        q = [(ix[i + 1], ix[i + days(o, h, l, i, 21, .2, -9)], f(k, dd, rr, ret), t, bracket(o, h, l, c, i, 21, .2, -9),
+              pd.Series(c[i + 1:i + days(o, h, l, i, 21, .2, -9) + 1] / o[i + 1], ix[i + 1:i + days(o, h, l, i, 21, .2, -9) + 1]))
+             for pit, k, t, ix, o, h, l, c, i, dd, rr, ret in S if pit and not (no25 and "25" in k)]
+        print(f"{'no RSI<25' if no25 else 'all rules':<9} {lab:<15} " + "  ".join(f"N={N:<2} {sim(q, N, .002, spy, True, True)[1]:5.1f}% {sim(q, N, .002, spy, True, True)[2]:4.0f}%" for N in (5, 7, 10, 15, 20)))
+
+print("\nPIT RSI<25 with its own stop (others +20, no stop, 21d; ranked, idle in SPY)")
+for sl in (-.2, -.3, -.4):
+    q = [(ix[i + 1], ix[i + days(o, h, l, i, 21, .2, z)], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, z),
+          pd.Series(c[i + 1:i + days(o, h, l, i, 21, .2, z) + 1] / o[i + 1], ix[i + 1:i + days(o, h, l, i, 21, .2, z) + 1]))
+         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit for z in [sl if "25" in k else -9]]
+    print(f"stop {sl:.0%}  " + "  ".join(f"N={N:<2} {sim(q, N, .002, spy, True, True)[1]:5.1f}% {sim(q, N, .002, spy, True, True)[2]:4.0f}%" for N in (7, 10)))
