@@ -33,7 +33,7 @@ for tk in NAMES:
     dv = data.dividends(tk)
     if dv.empty: continue
     b = data.bars(tk, start='2019-12-01').loc['2020-03-01':'2025-12-31']
-    sess, px = b.index, b.close.to_numpy()
+    sess, px, pa = b.index, b.close.to_numpy(), b.adj_close.to_numpy()   # strikes on raw px, stock legs on split-adjusted pa
     ch = {d: g for d, g in pd.concat([data.chain_eod(tk, y) for y in YEARS]).groupby('date')}
     ex = pd.to_datetime(dv.ex_dividend_date)
     E = {int(np.searchsorted(sess, d)): a for d, a in zip(ex, dv.cash_amount) if sess[0] <= d <= sess[-1]}
@@ -44,7 +44,7 @@ for tk in NAMES:
             if e < 11 or e + 10 >= len(sess): continue
             a = E.get(e, 0)
             rows.append(dict(tk=tk, kind=kind, d=sess[e],
-                             s_run=px[e - 1] / px[e - 11] - 1 - 2 * C, s_cap=(px[e] + a) / px[e - 1] - 1 - 2 * C,
+                             s_run=pa[e - 1] / pa[e - 11] - 1 - 2 * C, s_cap=pa[e] / pa[e - 1] - 1 + a / px[e - 1] - 2 * C,
                              c_run=call_trade(ch, sess, e - 11, e - 1, px), c_ex=call_trade(ch, sess, e, e + 10, px)))
     print(tk, len(E), flush=True)
 

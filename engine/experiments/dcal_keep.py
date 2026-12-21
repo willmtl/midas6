@@ -16,7 +16,7 @@ from engine.experiments.wheel import stats
 
 L_ = open('engine/experiments/wheel_leads_combo.py').read().splitlines()
 HB = {}
-exec('\n'.join(L_[:23] + L_[91:123]), HB)
+exec('\n'.join(L_[:23] + L_[93:125]), HB)
 pH = HB['overlay_b'](e, otm=0.03, k=1e9)
 S = W.S
 wid = {d: (sk - lk) / S[d] for d, _, sk, lk, _ in W.LOG}

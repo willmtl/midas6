@@ -41,7 +41,7 @@ for a in ("S&P 500", "Nasdaq"):
     cu, cd = above & ~above.shift(fill_value=False), ~above & above.shift(fill_value=False)
     dip = p / p.rolling(60).max() - 1 <= -.05
     lay = {k: v.reindex(p.index).fillna(False).astype(bool) for k, v in LAYERS.items()}
-    nxt = lambda m: p.index[np.flatnonzero(m.values) + 1][: -1] if m.values[-1] else p.index[np.flatnonzero(m.values) + 1]
+    nxt = lambda m: p.index[np.flatnonzero(m.values[:-1]) + 1]
     tab = {"all days (base)": probs(p.to_frame(a))}
     for lab, m in {"cross up": cu, "cross up in dip": cu & dip, "cross down": cd, "cross down, not in dip": cd & ~dip,
                    **{f"cross up in dip, {k}": cu & dip & v for k, v in lay.items()},

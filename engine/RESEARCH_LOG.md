@@ -12138,3 +12138,33 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
   - `iv_skew` `timing()` only runs on the "norm" skew.
   - `hivol_strangle` uses the last session of the month vs the docstring's first.
   - `macro_timing`/`margin_debt` use the next month's T-bill.
+
+### 2026-12-21 (11): a*–e* and n*–r* experiments review (no reruns; past numbers from these scripts are suspect)
+- Stale line slice into `wheel_leads_combo.py` (`L_[91:123]`, now `L_[93:125]`): it ended on a bare `if pos is not None:`, so the exec died with IndentationError. Affected `dcal_keep`, `wheel_stack_late` and, through `stack_realism`, `stack_put_spread_delta/restrike/grid`, `stack_iter_go/check`, `stack_dcal3_protect`, `stack_ma50_switch`, `stack_dcal_size`. Their numbers predate the `wheel_leads_combo` edit, or they crash.
+- `ann_premium_volume` daily "pre" book: positions on s+1..R-1 earned returns s+2..R after the shift, so it held through the announcement day. Now s..R-2.
+- `event_onset`: a loop variable `hit` shadowed the imported risk_meter `hit` frame, so sections C–H crashed. Renamed `hit_pct`.
+- `crash_meter.score`: `'2012-05-01' <= '2012'` is False, so episodes peaking in the IS/OOS end year were never counted. Now compares years.
+- Raw closes across splits: `div_runup` (AAPL/WMT/AVGO splits as -75%/-67%/-90% days), `dividend_events` (a post-event split counted as an abnormal return), and the `dividend_opts` stock legs now use the split-adjusted `adj_close`. Option strikes stay raw.
+- `dd_rsi_flagship`: the split filter (`|r| < 65%`) let a 2:1 split (-50%) through. Moves >= 40% are now zeroed (shortcut: it also drops real 40% crashes).
+- `calendar_academic`: the FOMC high/low-vol split used 20-day vol that included the event day's own return. Now lagged one day. The docstring no longer promises a book that the code doesn't compute.
+- `dale_iron_fly`: the missing-quote stop fallback is now capped at the wing width W.
+- `wheel_swing_switch`: the exit cost started the day after `d_out`, so the exit day itself was marked without it. Now `>=`.
+- `news_first`: a ticker's first news on record (NaN gap) was dropped, though the data starts 2021-06 and events start 2021-09, i.e. more than 90 days of silence. Now kept.
+- `rsi_ma_reversal`: when the last day was a signal, `flatnonzero + 1` indexed past the end (IndexError) before the slice. Now it drops the last day first.
+- `one_dip` docstring: dividends are excluded (adj_close is split-adjusted only), not included.
+- Unsure, not changed:
+  - `activist_13d` merge_asof "nearest" vs the comment's "on or before".
+  - AfterMarket reports on non-session days get R one session late (`akbas_calm`, `ann_premium_volume`, `earn_gap_drift`, `earn_premium`).
+  - The 30-day dedupe compares to the previous raw event, not the last kept one (`analyst_ratings`, `congress`).
+  - `adr_rules` `hit` uses the whole day's high, including pre-10:00 bars.
+  - `dividend_opts` buys at E-11, but the docstring says E-10.
+  - `earn_gap_drift` drops the last 20 sessions' events.
+  - `event_trades` raises KeyError on holiday expiries.
+  - `event_straddles`: a missing chain day can stretch a one-night trade.
+  - `earn_jump_fly` sizes trades on exit equity.
+  - `close_pressure` half-day overnight legs.
+  - `calendar_windows` can log a fake opex event at the data end.
+  - `bb_rsi_standalone` force-exits trades at the member year's end.
+  - `cot_positioning`/`crash_meter`: forward windows shortened at the data end.
+  - `dst_effect` docstring vs Nasdaq-only data.
+  - `coskew`/`dtc_cross`: January returns count for members picked on January dollar volume.

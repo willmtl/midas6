@@ -178,7 +178,7 @@ within 1% of its all-time high, then pick again. Nothing qualifies: T-bills. No 
 {tbl(['name', 'bought', 'price', 'off ATH at signal', 'DD at signal', 'sold', 'price', 'return', 'days'], rt)}
 <p class="n">Caveats: only {len(rt)} trades, so one bad pick changes the result; see the 20-40% thresholds in the table for how sensitive it is.
 Top-10 membership is recomputed every session from reported shares (no hindsight). All-time highs since 2016-12.
-Prices split-adjusted, dividends included via adjusted closes. One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
+Prices split-adjusted, dividends excluded (adj_close is split-adjusted only). One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
 open('engine/reports/one_dip.html', 'w').write(page)
 print('wrote engine/reports/one_dip.html; hold', hold)
 for k in (PK + ', top 2 names', PK + ', top 3 names', '3-day window -> parked exit, top 2 names', '3-day window -> parked exit, top 3 names', 'QQQ wheel + T-bills (options strategy)'):   # year by year: is the split's gain spread out or one year?

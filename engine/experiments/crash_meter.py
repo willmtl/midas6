@@ -32,7 +32,7 @@ def onsets(s):
 
 def score(z, a, b):
     zz, yy = z[a:b].reindex(y[a:b].index), y[a:b]
-    rec = [bool(z[p_:t].any()) for p_, t in eps if a <= str(p_.date()) <= b]
+    rec = [bool(z[p_:t].any()) for p_, t in eps if a <= str(p_.year) <= b]
     return {"TPR": zz[yy].mean() * 100, "FPR": zz[~yy].mean() * 100, "J": (zz[yy].mean() - zz[~yy].mean()) * 100,
             "P crash | zone": yy[zz].mean() * 100, "base": yy.mean() * 100, "zone time %": zz.mean() * 100,
             "episodes hit": f"{sum(rec)}/{len(rec)}"}
