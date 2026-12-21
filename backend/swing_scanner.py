@@ -1,15 +1,16 @@
 """Crash-bounce scanner: the playbook of docs/swing_research.md on the latest daily closes (yfinance).
 
-drop = close vs its 252-day high close. Buy at the next open; target +10% (+20% from -40%), stop -20%, sell after 21 sessions.
+drop = close vs its 252-day high close. Buy at the next open; target +20%, no stop (gaps blow through it; it cost money in every rule), sell after 21 sessions. See swing_exits.py.
   -20% to -40%: 2nd dip below RSI 35 (lower close, RSI not lower), then RSI back above 35 on a 4%+ close-to-close day
   -40% to -50%: same at RSI 30
   -50% or more: RSI first below 25
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
-Not checked here: the stock's own IV at the 2nd dip (better when it is not lower than at the 1st dip).
+Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
+THETADATA_API_KEY): not lower = the better half (2nd dip < 30 + 4% day 2020+: 73/41% +10/+20 vs 58/24% when lower).
 Usage: python swing_scanner.py [days back to list, default 5]
 """
-import sys
+import os, sys
 import numpy as np, pandas as pd, yfinance as yf
 
 ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
@@ -29,6 +30,27 @@ def div2(c, rs, L):
     """2nd dip below L: an earlier dip 5-30 sessions ago, lower close now, RSI not lower"""
     s = lambda x: pd.Series(np.where(rs <= L, x, np.nan)).shift(5).rolling(25, min_periods=1)
     return (rs <= L) & (c < s(c).min().values) & (rs >= s(rs).min().values)
+
+
+def atm_iv(g, close):
+    """30d ATM call IV per session from an EOD chain: nearest 30 DTE (20-45), then nearest ATM"""
+    from engine import vol
+    g = g[(g.right == "C") & (g.bid > 0)].assign(S=lambda x: x.date.map(close), dte=lambda x: (x.expiration - x.date).dt.days).dropna(subset=["S"])
+    g = g[g.dte.between(20, 45)]
+    g = g.loc[(g.dte - 30).abs().add((g.strike / g.S - 1).abs() * 1e3).groupby(g.date).idxmin()]
+    return pd.Series(vol.implied_vol((g.bid + g.ask).values / 2, g.S.values, g.strike.values, g.dte.values / 365, "C"), g.date.values).dropna()
+
+
+def iv_check(t):
+    from engine import data
+    tk, f = t.replace("-", "."), pd.Timestamp.today().normalize()
+    try:
+        s = atm_iv(pd.concat([data.chain_eod(tk, y) for y in sorted({(f - pd.Timedelta(days=70)).year, f.year})]), data.bars(tk, f"{f.year - 1}-01-01").close)
+        s = s[s.index > f - pd.Timedelta(days=70)]
+        peak = s.iloc[-46:-5].max()
+        return f"{t:<6} IV {s.iloc[-1]:.0%} on {s.index[-1]:%m-%d} vs peak {peak:.0%} 5-45 sessions before: " + ("lower (weaker)" if s.iloc[-1] < peak else "NOT lower (better)")
+    except Exception as x:
+        return f"{t:<6} IV n/a: {str(x)[:80]}"
 
 
 def scan(t, C, back):
@@ -60,3 +82,6 @@ if __name__ == "__main__":
         print("nothing firing")
     for d, t, k, dd, r, x in sorted(rows):
         print(f"{d}  {t:<6} {k:<36} drop {dd:+.0%}  RSI {r:4.1f}  day {x:+.1%}")
+    if os.environ.get("THETADATA_API_KEY"):
+        for t in sorted({r[1] for r in rows} - {"SPY", "QQQ"}):
+            print(iv_check(t))

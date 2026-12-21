@@ -295,6 +295,10 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.run_h4_c_live",
         "schedule": crontab(hour=22, minute=25),
     },
+    "swing-scanner-close": {            # crash-bounce BUY/WATCH alert on today's closes — weekdays 21:40 UTC (after the US close)
+        "task": "api.celery_tasks.run_swing_scanner",
+        "schedule": crontab(hour=21, minute=40, day_of_week="1-5"),
+    },
     "profitability-guard-weekly": {     # value-trap guard study (slow-moving) — Sundays 23:55 UTC
         "task": "api.celery_tasks.run_profitability_guard",
         "schedule": crontab(hour=23, minute=55, day_of_week=0),

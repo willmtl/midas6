@@ -1,8 +1,9 @@
 # 2nd-dip signals (backend/bounce_gates.py rows, H=42 run): is the stock's own 30d ATM IV at the signal lower than its peak 5-45 sessions earlier (the 1st dip)?
 # Outcome: best intraday high in 21 sessions, +10/20/30% before -20% (cached EOD chains only, 2020+)
 import numpy as np, pandas as pd
-from engine import data, vol
+from engine import data
 from exits import exits   # PYTHONPATH=/app:/app/backend
+from swing_scanner import atm_iv
 
 TR = ["2nd dip < 30, divergence", "2nd dip < 35 divergence, then RSI > 35 on a 4%+ day", "2nd dip divergence, then RSI > 30 on a 4%+ day"]
 r = pd.read_pickle(data.ROOT / "bounce_rows.pkl")
@@ -15,13 +16,9 @@ def iv(tk, f):
     g = [pd.read_parquet(q) for y in sorted({f.year - 1, f.year}) for q in sorted((data.ROOT / "chain_eod" / tk).glob(f"{y}*.parquet"))[:1]]
     if not g:
         return pd.Series(dtype=float)
-    g = pd.concat(g).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]"}).query("right == \"C\" and bid > 0 and date <= @f")
-    g = g[(g.date > f - pd.Timedelta(days=70)) & ((g.expiration - g.date).dt.days.between(20, 45))]
-    if g.empty:
-        return pd.Series(dtype=float)
-    g = g.assign(S=g.date.map(B[tk].close), dte=(g.expiration - g.date).dt.days).dropna(subset=["S"])
-    g = g.loc[(g.dte - 30).abs().add((g.strike / g.S - 1).abs() * 1e3).groupby(g.date).idxmin()]   # nearest 30d, then nearest ATM
-    return pd.Series(vol.implied_vol((g.bid + g.ask).values / 2, g.S.values, g.strike.values, g.dte.values / 365, "C"), g.date.values).dropna()
+    g = pd.concat(g).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]"})
+    g = g[(g.date <= f) & (g.date > f - pd.Timedelta(days=70))]
+    return pd.Series(dtype=float) if g.empty else atm_iv(g, B[tk].close)
 
 
 out = []
