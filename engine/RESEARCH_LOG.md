@@ -11565,3 +11565,46 @@ Verdict:
 - The core is the limit: the PIT book has Sharpe 1.1, the playbook 0.8, and the cheap diversifiers add ~0.2.
 - Best CAGR + DD trade-off: vol target 40%, max 1.5x, park GLD: 59.4/−35 vs 51.6/−43 (sh 1.35 vs 1.30); better in 2020-23 and
   2024+, 2018-19 slightly worse (33.2/−30 vs 34.1/−20). Margin cost at BIL understates a broker's rate by ~1-2%/yr on the levered part.
+
+### Sharpe 2 via new edges: options wheel + flagship small-cap book (2026-12-21)
+
+Scripts: `backend/regime4.py` (wheel x mix), `regime5.py` (wheel + GLD/TLT/managed futures), `regime6.py` (+ flagship),
+`regime7.py` (robustness). Streams, daily, 2020-03-02+ (wheel data starts there):
+- wheel = QQQ wheel from `engine/experiments/wheel_flag_mix_daily.py` (pd 0.20, 7 DTE, mid fills, cap $208,623);
+- mix = PIT10 momentum book + POC-filtered playbook (no hindsight);
+- flag = survivorship-corrected US/CA small-cap flagship (daily book, `studies/flagship_history.json` with `exposure`).
+Blends rebalance monthly with 0.1% turnover cost; leverage is fixed, borrowing at BIL. Columns: CAGR% / DD% / Sharpe.
+
+Correlations (daily): wheel/mix 0.51, wheel/flag 0.39, mix/flag 0.31, GLD 0.13-0.29, MF 0.10-0.19.
+
+| book | 2020-03+ | 2020-03..2023 | 2024+ | 2021+ |
+|---|---|---|---|---|
+| mix PIT10+POC | 52.7 / -35.7 / 1.27 | 62.9 / -29.7 / 1.40 | 40.4 / -35.7 / 1.08 | 42.4 / -35.7 / 1.17 |
+| wheel | 31.4 / -10.5 / 1.85 | 33.4 / -10.5 / 1.93 | 28.9 / -9.3 / 1.74 | |
+| flag | 83.2 / -28.3 / 1.67 | 75.8 / -28.3 / 1.56 | 93.2 / -26.5 / 1.83 | |
+| wheel 90 / mix 10 | 34.1 / -11.5 / 1.88 | 36.9 / -9.4 / 1.98 | 30.6 / -11.5 / ~1.7 | |
+| wheel 60/mix 10/GLD 20/MF 10, 25% vol target | 45.8 / -15.0 / 1.89 | 45.7 / -12.7 / 2.05 | 46.1 / -15.0 / 1.74 | |
+| wheel 80 / flag 20 | 41.3 / -12.6 / 2.07 | 41.8 / -12.4 / 2.06 | 40.6 / -12.6 / 2.09 | |
+| **wheel 70/mix 10/flag 20, 1.5x** | **68.3 / -22.0 / 2.03** | 71.3 / -18.9 / 2.05 | 64.5 / -22.0 / 2.01 | 52.6 / -22.0 / 1.89 |
+| **wheel 45/mix 10/flag 15/GLD 15/MF 15, 1.5x** | **53.3 / -17.3 / 2.03** | 53.1 / -17.3 / 2.03 | 53.7 / -15.9 / 2.03 | 42.4 / -15.9 / 1.91 |
+| wheel 70/mix 10/flag 20, 2x | 95.0 / -28.9 / 2.01 | 100.3 / -24.7 / 2.03 | 88.5 / -28.9 / 1.97 | |
+| RP wheel+mix+flag+GLD | 38.9 / -17.3 / 2.06 | 34.8 / -17.3 / 1.82 | 44.3 / -8.9 / 2.40 | |
+
+Other results (all saved in the scripts' output): wheel+mix vol-targeted 20/25% Sharpe 1.49-1.51; wheel+GLD(+MF)
+risk parity 1.90-1.92 unlevered, lower once vol-targeted (vol targeting cuts Sharpe on every wheel blend); adding TLT
+lowers Sharpe.
+
+Robustness of the 1.5x blends:
+- Weight grid (wheel/mix/flag, 1.5x): flag 0.20-0.30 with mix 0-0.1 gives Sharpe 2.00-2.03 (worst period
+  1.98-2.03); flag 0.10 or mix 0.20 drops to 1.93-1.98. The plateau is narrow but not a single point.
+- Tails, wheel 70/mix 10/flag 20: worst day -9.2%, worst month -8.0%, 24% negative months, best month +31.3%.
+  Sharpe 2.03; 1.85 without the best 5 days, 1.71 without the best 10; 2.34 with the 10 best and 10 worst days cut.
+  Years: 2020 +177% (Sh 2.90), 2021 +30 (1.45), 2022 +41 (1.46), 2023 +54 (2.86), 2024 +40 (1.60),
+  2025 +83 (2.09), 2026 +70 (2.34). Rolling 252d Sharpe: min 0.03, median 2.20.
+- Diversified (with GLD/MF): worst day -8.4%, worst month -7.2%, rolling 252d Sharpe min 0.34, median 2.23.
+
+Verdict: against the mix on the same window, the wheel + flagship blend at 1.5x gives higher CAGR (68.3 vs 52.7),
+lower DD (-22 vs -36) and Sharpe 2.03, with both periods >= 2.01. That is not certain. Without 2020 (the window
+starts at the COVID low), Sharpe is 1.89-1.91. 3 of 7 years are below 1.65. The wheel and flagship settings were
+picked in-sample by earlier studies. Treat the realistic Sharpe as about 1.9-2.0, not a safe 2+.
+Before live use: 1.5x leverage on a cash-secured wheel needs margin, and wheel fills are mid quotes.
