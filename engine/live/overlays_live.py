@@ -170,9 +170,11 @@ def run(ib, args, today):
         return [(opt(ib, r, k, x), -sg) for _, r, k, x, sg in st["legs"][s]["legs"]]
 
     def close(s, why):
-        lg = legs_now(s)
-        if any(t is None for t, _ in lg):                            # worthless shorts have no bid: close what is quoted
-            lg = [(t, sg) for t, sg in lg if t is not None]
+        # an unquoted leg expiring today lapses on its own; any other one would be left open untracked once the sleeve is dropped
+        lg = [(t, sg) for (t, sg), (*_, x, _) in zip(legs_now(s), st["legs"][s]["legs"])
+              if t is not None or x != today.strftime("%Y%m%d")]
+        if any(t is None for t, _ in lg):
+            print(f"{s}: a leg not expiring today has no quote: {s} kept, retried next run."); return False
         return not lg or send(ib, args, st, s, "close", lg, held[s], why, today) == held[s]
 
     def taken(s):
