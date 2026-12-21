@@ -82,13 +82,13 @@ class Command(BaseCommand):
                 failed.add(r["custom_id"])
                 if r["result"]["type"] != "succeeded" or r["result"]["message"].get("stop_reason") == "max_tokens":
                     continue  # errored/expired/cut off: stays null, retried next run
-                out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
-                brands = out.get("brands")
                 try:
+                    out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
+                    brands = out.get("brands")
                     brands = json.loads(brands) if isinstance(brands, str) else brands   # Haiku sometimes sends the list as text
                     brands = [b for b in brands if isinstance(b, dict) and b.get("brand") and isinstance(b["brand"], str)]
-                except (TypeError, ValueError):
-                    continue  # malformed tool output: stays null, retried next run
+                except (TypeError, ValueError, KeyError, AttributeError, StopIteration):
+                    continue  # malformed or cut-off tool output: stays null, retried next run
                 t = Video.objects.values_list("transcript", flat=True).get(video_id=r["custom_id"]) or ""
                 out["brands"] = [{**b, **spread({"product": "", **b}, t)} for b in brands]
                 main = next((b for b in out["brands"] if b.get("role") == "main"), {})

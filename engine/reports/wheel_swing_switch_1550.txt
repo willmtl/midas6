@@ -1,0 +1,13 @@
+Swing signal vs the live QQQ wheel alone. Signals: the scanner's playbook BUY rules on the PIT top-100 universe
+(backend/swing_dump.py -> engine/.cache/swing_trades.csv; next open, +20% / 21 sessions / no stop). Switch: at the
+signal close, liquidate the wheel (open option bought back at that session's ask, shares sold), buy that day's signals
+equal weight at the next open, hold each to its own exit (cash after), restart the wheel (fresh 0.20 put) at the last
+exit's close; signals during a hold are skipped. 0.1% cost per stock trade each way. Plus per signal: trade return vs
+the wheel's return over the same sessions. shortcut: stock entry at the open after the 15:50 liquidation (overnight gap
+ignored as cash). 2026-12-21.
+                                             full 2020-03..        | IS 2020-23            | OOS 2024+
+live wheel alone, no switch                  27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.75
+switch on 4% day signals (2nd dip rules)     12.32 / 0.53 / -23.29 | 7.75 / 0.40 / -23.29 | 18.52 / 0.68 / -23.16   switches 38
+  per signal (269, 115 names): trade mean 7.21% median 7.58% win 74% worst -29.3% | wheel same sessions mean 6.13% worst -4.4% | trade beats wheel 53%
+switch on all playbook signals (+ RSI<25)    7.14 / 0.37 / -76.17 | -17.66 / -0.24 / -76.17 | 50.67 / 1.10 / -34.98   switches 46
+  per signal (378, 129 names): trade mean 7.29% median 8.21% win 73% worst -55.6% | wheel same sessions mean 5.26% worst -4.9% | trade beats wheel 56%

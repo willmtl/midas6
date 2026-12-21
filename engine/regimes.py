@@ -39,7 +39,7 @@ def frame():
     df = df.assign(ret=r, ret20=p.pct_change(20), vol20=r.rolling(20).std() * np.sqrt(252), dist200=p / p.rolling(200).mean() - 1,
                    tnx126=tnx.diff(126).reindex(p.index, method="ffill"), gpr_z=(lg - lg.rolling(250).mean()) / lg.rolling(250).std(),
                    oil_dd=(oil / oil.rolling(60).max() - 1).reindex(p.index, method="ffill"),
-                   shock10=df["shock"].rolling(10).max(), relief10=df["relief"].rolling(10).max())
+                   shock10=df["shock"].shift().rolling(10).max(), relief10=df["relief"].shift().rolling(10).max())   # flags sit on the session before the event: shift so only events known by the close count
     for h in H:
         lo = p.rolling(h).min().shift(-h) / p - 1
         df[f"dip{h}"] = (lo <= -.05).where(lo.notna())

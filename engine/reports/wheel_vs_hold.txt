@@ -1,0 +1,25 @@
+Live QQQ wheel vs buy-and-hold QQQ: by year, and a screen of 'hold QQQ instead of wheeling when <signal>' (yesterday's signal
+picks today's daily return). User: "any time we should just buy and hold the stock instead", 2026-12-20. Mid, 422,594 USD.
+shortcut: splices daily returns, ignores the cost of switching and the wheel's open position; a winner needs a real backtest.
+
+By year (%)
+      wheel %  QQQ %   diff
+2020    60.16  44.97  15.19
+2021    17.79  26.81  -9.02
+2022    27.39 -33.07  60.46
+2023    27.44  53.79 -26.35
+2024    11.65  24.84 -13.18
+2025    36.98  20.16  16.82
+2026    39.50  10.35  29.15
+
+CAGR / Sharpe / max DD (%)
+                              rule  % days in QQQ                   all            IS 2020-23             OOS 2024+
+                      wheel (live)              0  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.22 / 1.71 / -9.97
+                  buy and hold QQQ            100 18.32 / 0.79 / -35.62 18.12 / 0.75 / -35.62 18.59 / 0.88 / -22.88
+hold QQQ when QQQ > SMA50 > SMA200             58 30.20 / 1.52 / -16.20 36.35 / 1.72 / -16.20 22.65 / 1.24 / -15.55
+        hold QQQ when QQQ < SMA200             21 22.34 / 1.06 / -28.15 20.51 / 0.92 / -28.15 24.75 / 1.30 / -16.24
+        hold QQQ when RSI(14) < 30              1  35.02 / 1.90 / -9.52  36.69 / 1.95 / -9.52  32.88 / 1.82 / -8.75
+        hold QQQ when RSI(14) < 40             12 34.35 / 1.60 / -16.71 36.16 / 1.59 / -16.71 32.03 / 1.62 / -11.51
+ hold QQQ when >10% under 52w high             25 24.44 / 1.11 / -28.15 21.23 / 0.91 / -28.15 28.71 / 1.47 / -14.10
+ hold QQQ when >20% under 52w high             12 30.86 / 1.54 / -19.44 32.06 / 1.46 / -19.44 29.31 / 1.71 / -10.04
+      hold QQQ when QQQ +5% in 20d             27 28.37 / 1.52 / -14.44 30.98 / 1.57 / -13.54 25.06 / 1.46 / -14.44

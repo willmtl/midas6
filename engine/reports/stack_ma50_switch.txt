@@ -1,0 +1,25 @@
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        -0.07  +0.00  -0.15    1.03x    0.0%
+A+D 2/8% spread x1.0                    37.41/2.09/ -9.09        45.46/2.13/-11.05        44.83/2.10/-10.98        44.78/2.10/-10.98       +10.26 +24.38 +10.67    1.16x   24.9%
+A+D spread only above MA50              37.69/2.12/ -9.00        46.07/2.15/-11.05        45.43/2.12/-10.98        45.38/2.12/-10.98       +10.85 +17.19 +11.98    1.16x   24.9%
+A+D spread only below MA50              37.27/2.01/ -9.96        45.03/2.03/-11.42        44.39/2.01/-12.22        44.35/2.00/-12.22        +7.22  +7.05  +9.58    1.16x   24.9%
+A+D spread x2 below x0.5 above          37.29/1.89/-11.59        44.68/1.90/-14.17        44.04/1.88/-14.17        44.00/1.87/-14.17        +2.43  -6.60  +8.65    1.16x   24.9%
+A+D spread x1, calendar 3x above 1x below  37.31/2.08/ -9.21        44.59/2.12/-11.05        43.95/2.09/-11.58        43.91/2.09/-11.59        +8.10 +18.83  +8.71    1.16x   24.9%
+A+D spread x1, calendar 1x above 3x below  36.10/2.03/ -7.03        42.41/2.06/ -8.23        41.79/2.03/ -9.61        41.75/2.03/ -9.62       +10.32 +21.85  +8.01    1.16x   24.9%
+A+D spread x1, calendar 5x above 1x below  38.55/2.12/-11.54        47.61/2.16/-14.11        46.96/2.14/-14.04        46.92/2.13/-14.04        +5.70 +20.32 +10.75    1.16x   24.9%
+A+D spread x1, calendar 3x above 0 below  37.25/2.07/ -9.27        44.12/2.11/-11.05        43.49/2.08/-12.01        43.45/2.08/-12.02        +6.74 +15.38  +7.73    1.16x   24.9%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.
+
+variant                                1.25x stack all | IS | OOS, worst day                                   -10% gap  -20% gap  -20% 1.25x
+wheel alone                             38.38/1.77/-12.92 |  41.35/1.86/-11.48 |  35.64/1.68/-12.92  -7.3%    -17.1%    -26.5%      -33.2%
+A+D 2/8% spread x1.0                    56.25/2.05/-14.03 |  60.39/2.13/ -8.58 |  53.17/2.01/-14.03  -7.9%    -22.7%    -32.7%      -40.8%
+A+D spread only above MA50              57.04/2.07/-14.40 |  60.66/2.24/-10.86 |  54.63/1.94/-14.40 -10.2%    -22.7%    -37.1%      -46.4%
+A+D spread only below MA50              55.59/1.96/-15.41 |  57.35/2.03/-13.64 |  55.48/1.93/-15.41  -8.6%    -27.6%    -37.6%      -47.1%
+A+D spread x2 below x0.5 above          55.01/1.83/-17.71 |  57.95/1.82/-17.71 |  53.39/1.91/-15.16 -15.2%    -24.4%    -34.4%      -43.0%
+A+D spread x1, calendar 3x above 1x below  55.09/2.04/-15.06 |  58.53/2.11/ -9.82 |  52.86/2.03/-15.06  -8.7%    -22.7%    -32.7%      -40.8%
+A+D spread x1, calendar 1x above 3x below  52.20/1.98/-12.88 |  58.29/2.09/ -8.90 |  46.43/1.88/-12.88  -7.9%    -22.7%    -32.7%      -40.8%
+A+D spread x1, calendar 5x above 1x below  59.09/2.09/-17.35 |  60.52/2.13/ -9.82 |  59.75/2.11/-16.89  -8.7%    -22.7%    -32.7%      -40.8%
+A+D spread x1, calendar 3x above 0 below  54.48/2.03/-15.58 |  57.57/2.09/-10.85 |  52.66/2.03/-15.58  -9.1%    -22.7%    -32.7%      -40.8%
+worst -20% gap day per row: 2025-04-04, 2025-04-10, 2020-04-07, 2020-09-08, 2026-06-17, 2025-04-10, 2025-04-10, 2025-04-10, 2025-04-10

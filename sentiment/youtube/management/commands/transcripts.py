@@ -15,7 +15,8 @@ from django.db import connection
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._transcripts import TranscriptListFetcher
 from youtube_transcript_api.proxies import GenericProxyConfig
-from youtube_transcript_api._errors import CouldNotRetrieveTranscript, NoTranscriptFound, RequestBlocked, YouTubeRequestFailed
+from youtube_transcript_api._errors import (AgeRestricted, InvalidVideoId, NoTranscriptFound, RequestBlocked, TranscriptsDisabled,
+                                            VideoUnavailable, YouTubeRequestFailed)
 
 from youtube.models import Video
 
@@ -52,9 +53,12 @@ class Command(BaseCommand):
                         if threads == 1:
                             raise
                         self.stderr.write(f"{v.video_id}: {type(e).__name__}, attempt {attempt + 1}")
-                    except (CouldNotRetrieveTranscript, StopIteration):
-                        v.transcript = ""  # disabled, none, private or age-restricted: don't retry
+                    except (TranscriptsDisabled, NoTranscriptFound, VideoUnavailable, AgeRestricted, InvalidVideoId, StopIteration):
+                        v.transcript = ""  # disabled, none, gone or age-restricted: don't retry
                         break
+                    except Exception as e:  # YouTube-side change, parse or network error: stays null, retried next run
+                        self.stderr.write(f"{v.video_id}: {type(e).__name__}: {e}"[:300])
+                        return
                 else:
                     return  # blocked on every IP: stays null, retried next run
                 Video.objects.filter(pk=v.pk).update(transcript=v.transcript, transcript_lang=v.transcript_lang)   # no error if deleted meanwhile

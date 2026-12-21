@@ -21,7 +21,8 @@ Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
   with Gateway + IBC in Docker (engine/live/docker-compose.yml; .env holds IB_USER, IB_PASSWORD, TRADING_MODE,
   EODHD_API_KEY):  docker compose up -d gateway   once (approve the IBKR Mobile push), then daily
                    docker compose run --rm wheel [--dry]
-Needs EODHD_API_KEY (earnings calendar). wheel_state.json in the working folder keeps each put's spot at sale (+roll).
+Needs EODHD_API_KEY (earnings calendar). Legs listed in overlays_state.json (overlays_live.py) and orders with orderRef
+"ovl-..." are not the wheel's and are ignored. wheel_state.json in the working folder keeps each put's spot at sale (+roll).
 
 Loop guard (blocked()), however often the script is started: one sale and one buyback a day, filled or not; nothing is
 bought back on the day of a sale; a +roll flagged today is bought back on a later day only; 3 buybacks in 7 days stop the
@@ -45,6 +46,7 @@ from ib_async import IB, LimitOrder, Option, Stock, util
 MAX_ROLLS = 3                                                        # buybacks in 7 days; a put lives 2 sessions at least
 TK, PUT_D, CALL_D, DTE, MEGA = "QQQ", 0.20, 0.50, 7, ("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")
 STATE = pathlib.Path("wheel_state.json")
+OVL = pathlib.Path("overlays_state.json")                           # overlays_live.py legs: not the wheel's
 
 
 def ema(s, n):
@@ -77,7 +79,11 @@ def bars(ib, c, what="ADJUSTED_LAST", span="3 Y"):
     return df.set_index(pd.to_datetime(df.date))[["open", "close"]]
 
 
-def pick(ib, stk, right, delta, spot, today):
+def ovl_ids():
+    return {i for s in json.loads(OVL.read_text()).get("legs", {}).values() for i, *_ in s["legs"]} if OVL.exists() else set()
+
+
+def pick(ib, stk, right, delta, spot, today, rng=None):
     """Contract nearest the delta in the expiry closest to DTE days, spread <= 10% of mid + 0.05 (backtest pick());
     two expiries equally close (6 and 8 days): the one whose pick has the tighter spread / mid (engine/live/tiebreak.py)."""
     ch = next(c for c in ib.reqSecDefOptParams(TK, "", "STK", stk.conId) if c.exchange == "SMART" and c.tradingClass == TK)
@@ -85,7 +91,7 @@ def pick(ib, stk, right, delta, spot, today):
     best = min(abs(days(e) - DTE) for e in ch.expirations)
     if best > 3.5:
         return None
-    lo, hi = (0.88, 1.0) if right == "P" else (0.97, 1.05)
+    lo, hi = rng or ((0.88, 1.0) if right == "P" else (0.97, 1.05))
     ok = []
     for exp in [e for e in ch.expirations if abs(days(e) - DTE) == best]:   # one expiry at a time: ~100 market data lines
         cs = ib.qualifyContracts(*[Option(TK, exp, k, right, "SMART", tradingClass=TK) for k in ch.strikes if lo * spot <= k <= hi * spot])
@@ -114,7 +120,7 @@ def blocked(ib, action, today):
     log, ny = load().get("orders", []), ZoneInfo("America/New_York")
     done = [a for d, a, *_ in log if d == today.isoformat()]
     done += [{"SLD": "SELL", "BOT": "BUY"}.get(f.execution.side) for f in ib.reqExecutions() if f.contract.symbol == TK
-             and f.contract.secType == "OPT" and f.execution.time.astimezone(ny).date() == today]
+             and f.contract.secType == "OPT" and not getattr(f.execution, "orderRef", "").startswith("ovl") and f.execution.time.astimezone(ny).date() == today]
     if action in done:
         return f"a {action} of {TK} options was already sent today"
     if action == "BUY" and "SELL" in done:
@@ -186,7 +192,7 @@ def run(ib, args, today):
     roll = state.get("roll")
     roll = roll if isinstance(roll, dict) else {}                    # a flag without a day (older versions) is checked again
 
-    open_ = [o for o in ib.reqAllOpenOrders() if o.contract.symbol == TK]
+    open_ = [o for o in ib.reqAllOpenOrders() if o.contract.symbol == TK and not o.order.orderRef.startswith("ovl")]
     if open_:
         print("Open QQQ orders already at IBKR (transmit or cancel them first):")
         for o in open_:
@@ -205,7 +211,8 @@ def run(ib, args, today):
 
     pos = ib.positions()
     sh = sum(p.position for p in pos if p.contract.symbol == TK and p.contract.secType == "STK")
-    shorts = [p for p in pos if p.contract.symbol == TK and p.contract.secType == "OPT" and p.position < 0]
+    ov = ovl_ids()
+    shorts = [p for p in pos if p.contract.symbol == TK and p.contract.secType == "OPT" and p.position < 0 and p.contract.conId not in ov]
     cash = sum(float(v.value) for v in ib.accountValues() if v.tag == "CashBalance" and v.currency == "USD")
     cash += sum(p.marketValue for p in ib.portfolio() if p.contract.symbol == "SGOV")
     print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, cash+SGOV ${cash:,.0f}, shorts "
@@ -266,7 +273,7 @@ def run(ib, args, today):
             print("No liquid 0.20-delta put near 7 DTE."); return
         n = int(cash * args.lev // (t.contract.strike * 100))
         if args.lev > 1:                                              # margin: refuse when IBKR's cushion is already thin
-            av = {v.tag: float(v.value) for v in ib.accountValues() if v.tag in ("ExcessLiquidity", "NetLiquidation") and v.currency == "BASE"}
+            av = {v.tag: float(v.value) for v in ib.accountValues() if v.tag in ("ExcessLiquidity", "NetLiquidation")}  # base currency, as overlays_live
             if av.get("ExcessLiquidity", 0) < 0.20 * av.get("NetLiquidation", 1e18):
                 print(f"Excess liquidity {av} under 20% of net liquidation: no put on margin."); return
         if args.max:
