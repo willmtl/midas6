@@ -261,3 +261,46 @@ for t in ("VIXY", "TAIL"):
     print(f"{t}: S{st(h[m])[2]:.2f} corr {w[m].corr(h[m]):.2f} (IS {w[m][:'2022'].corr(h[m][:'2022']):.2f} / OOS {w['2023':].corr(h['2023':]):.2f}) needs S > {w[m].corr(h[m]) * st(w[m])[2]:.2f}")
     for k in (.05, .1, .2):
         line(f"  stack + {k} {t}", w + k * h)
+
+# round 10: other asset classes / strategy ETFs on top of the round-4 pick p4; weight k picked on IS only
+print("\n== round 10: alt-strategy ETFs on top of round-4 pick ==")
+ALT = "DBMF KMLM CTA BTAL MNA SVXY DBV FXY UUP DBC USO UNG CPER SLV GDX TIP SHY BIL EMB HYG BKLN PFIX CAOS QAI ARB".split()
+P = yf.download(ALT, start="2020-03-01", progress=False, auto_adjust=True)["Close"]
+H = P.pct_change().reindex(w.index).fillna(0)
+rows = []
+for t in ALT:
+    h = H[t]
+    if h.ne(0).sum() < 500: continue
+    k = max((st((p4 + a * h)[:"2022"])[2], a) for a in np.arange(0, 1.01, .1))[1]
+    o = p4 + k * h
+    rows.append((t, round(st(h[h.ne(0).idxmax():])[2], 2), round(p4.corr(h), 2), round(k, 1), round(st(o)[2], 2), round(st(o[:"2022"])[2], 2), round(st(o["2023":])[2], 2)))
+R10 = pd.DataFrame(rows, columns="etf S corr_p4 k_IS all IS OOS".split()).sort_values("OOS", ascending=False)
+print(R10.to_string(index=False)); line("round-4 pick p4", p4)
+good = R10[(R10.k_IS > 0)].etf.tolist()
+iv10 = H[good].div(H[good][:"2022"].std()).mean(1) * p4[:"2022"].std()
+for k in (.1, .25, .5):
+    line(f"p4 + {k} eq-risk basket of IS-picked {good}", p4 + k * iv10)
+
+# round 10b: BIL = cash (Sharpe artefact, excluded); CAOS starts 2023-03 so its IS "k=1" is a tie artefact -> fixed weights only
+print("\n== round 10b: joint IS pick UUP/BTAL/KMLM/PFIX on p4, CAOS fixed ==")
+Z = H[["UUP", "BTAL", "KMLM", "PFIX"]]
+b10 = max((st((p4 + Z @ np.array(q))[:"2022"])[2], q) for q in itertools.product(np.arange(0, 1.01, .2), (0, .1, .2, .3), (0, .2, .4), (0, .1, .2)))[1]
+print("IS pick", b10)
+p10 = p4 + Z @ np.array(b10)
+for c in (0, .25, .5, 1):
+    o = p10 + c * H["CAOS"]
+    line(f"p4 + {b10} + {c} CAOS", o)
+    yr = o.groupby(o.index.year).apply(lambda r: r.mean() / r.std() * 252 ** .5).round(2).to_dict()
+    eq = (1 + o).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
+    print(f"    monthly {mo.mean() / mo.std() * 12 ** .5:.2f} OOS {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} | no top10 days {st(o.drop(o.nlargest(10).index))[2]:.2f} | {yr}")
+
+# round 10c: financing. ETF overlays are bought on margin; their returns include T-bill yield, so charge weight x BIL (cash) on every ETF overlay
+print("\n== round 10c: net of financing (weight x BIL) ==")
+fin = H["BIL"]
+for c in (0, .5, 1):
+    q = np.array(b10)
+    o = p10 + c * H["CAOS"] - (q.sum() + c) * fin
+    line(f"p4 + {b10} + {c} CAOS, net", o)
+    eq = (1 + o).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
+    print(f"    monthly {mo.mean() / mo.std() * 12 ** .5:.2f} OOS {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f}")
+line("p4 net of its own sleeves' financing ignored (reference)", p4)
