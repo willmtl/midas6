@@ -11920,6 +11920,16 @@ Verdict: leg sizes plateau at 2.4; m is at the grid edge (m2 best), so m3/m4 is 
 a2.0 lifts IS only: IS pick c4 a2.0 m2 IS 2.54, OOS 2.25, all 56.2/-15.2/2.41. Best all 2.42
 (c5 a2.0 m2, OOS 2.29). Verdict: refuted; leg sizes cap at 2.4 all-period, 2.36 OOS.
 
+**VIX/VIX3M guard on the leg-grid winners** (`backend/stack_ts.py`, prior-close signal, cut to w, rest in BIL, 0.2% per unit
+change; thresholds 1.0/1.025/1.05/1.075/1.1 x w 0.5/0.25 on c3a1.0m1, c4a1.0m2, c5a1.0m2, c4a1.5m2, c5a1.5m2, c4a2.0m2; full
+output `engine/reports/stack_ts_guard.txt`).
+- Base c3 a1.0 m1: 2.32 to 2.33-2.39 (>1.05 0.5x: 43.0/-11.0/2.39, IS 2.50, OOS 2.24). DD unchanged at -11.0.
+- Best all-period 2.45 (c5 a1.5 m2, >1.05 0.5x: 50.8/-15.2, IS 2.53, OOS 2.34, 2021+ 2.23). Best OOS 2.44 (c4 a1.0 m2, >1.075
+  0.5x, all 2.42). >1.0 always loses; 0.25x below 0.5x.
+- Gain over the unguarded cell +0.01..+0.07, mostly IS; neighbours (1.025-1.075) within 0.05.
+Verdict: refuted for 2.5. Ceiling of the stack alone with its own levers + market-state rule: about 2.45 all-period, 2.3-2.4
+in 2024+, 2.2-2.3 in 2021+ (2021+ below all-period in every cell).
+
 ## 2026-12-21: month seasonality of the S&P 500 / SPY — can the calendar predict a down month? (`engine/experiments/month_seasonality{,2,3}.py`, `docs/seasonality_research.md`)
 
 ^GSPC 1928+, SPY TR 1993+, IS 1950-89 / OOS 1990+, T-bill cash. The asked rule fails: after 3+ up months P(down)
