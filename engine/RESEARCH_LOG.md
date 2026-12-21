@@ -12897,3 +12897,14 @@ Read:
 - Other: flagship_pick_options weekend month-end found no chain; flagship_hedge_regime docstring.
 - Left: flagship formation-date IS/OOS convention (Jan-2021 in 2016-20) elsewhere; chs_flagship veto cuts from full-sample quintiles; FRED revised vintages (INDPRO, GDP, UNRATE); wheel_gap_lev "real-time" claim; nyc_weather full-sample deseasonalising; stale docstrings index_inclusion, dst_effect; DD from first level in vpci/intermarket/oil_predicts.
 - Not rerun.
+
+## (47) 2026-12-21 bug sweep: scripts 361-420 (3 agents)
+- Window drops its first return: flagship_idle_half, flagship_sector_etfs, reverse_split_veto, zerodte_sleeve, wheel_knob_edges, reddit_etfs, orb_news, 2023+ window in wheel_flag_drift/_sameexpo/_nohl/_placebo, wheel_flag_hedge_sector/_vix, wheel_flag_wsweep_cost, wheel_flag_keepw, wheel_flag_band_cost, wheel_delta_tranche.
+- Baseline/variant mismatch: reverse_split_veto and late_filing baseline used unscaled basket_ret while the veto delta used w*exposure (17 half-exposure months); baseline now exposure*basket_ret.
+- wheel_flag_drift/_sameexpo/_nohl: drifted weights divided by official basket return, not the held weights' return. Same (1+br) denominator left in wheel_flag_cap*/capr*/conv*/droplow_* (needs a call on whether w is a share of basket or of capital).
+- Look-ahead/lag: os_ratio full-sample rank, now expanding; wheel_flag_hedge_vix FRED VIX shift(2); fed_regime returns labelled by signal month (now earned month).
+- Partial/edge: fed_regime and dash_for_cash partial Dec 2026; btc_weekend_qqq next-week clipped to last session; wheel_extra_put_boot bootstrap never drew the last block (n-B+1).
+- Labels: wheel_rot_brake adj_close comment; wheel_flag_drift_placebo/_nohl docstrings.
+- Left: fed_regime FEDFUNDS monthly avg published next business day (~1 day); flagship_ratings x.d <= d (Benzinga timestamps); orb_news gaps from shared gap_news.panel unchecked for splits; flagship scripts ignoring exposure entirely (consistent within each, unlevered basket).
+- Tests: 4 modules (test_overlays_live/run, test_wheel_live/loop, from main) fail to import: exchange_calendars not in backend image.
+- Not rerun.

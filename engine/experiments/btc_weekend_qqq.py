@@ -15,7 +15,9 @@ for i in range(1, len(q)):
     a, b = bc.get(p), bc.get(d - pd.Timedelta(days=1))
     if a is None or b is None:
         continue
-    nx = q.index[min(i + 4, len(q) - 1)]
+    if i + 4 >= len(q):   # rest of the week not yet in the data (data end): skip, not a truncated return
+        continue
+    nx = q.index[i + 4]
     rows.append((d, b / a - 1, q.open[d] / q.close[p] - 1, q.close[d] / q.open[d] - 1, q.close[nx] / q.close[d] - 1))
 df = pd.DataFrame(rows, columns=['day', 'btc', 'gap', 'mon_oc', 'rest_wk']).set_index('day')
 print(f"weekends {len(df)}, from {df.index[0]:%Y-%m-%d}; btc weekend sd {df.btc.std():.2%}")

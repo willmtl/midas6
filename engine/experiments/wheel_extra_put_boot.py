@@ -12,7 +12,7 @@ for name, legs in (('put 0.10 x2', (('P', 0.10, -1),)), ('bull put 0.10/0.02 x2'
 R = {k: v.pct_change().fillna(0).values for k, v in ser.items()}
 rng = np.random.default_rng(0)
 n, B = len(sess), 21
-starts = rng.integers(0, n - B, size=(2000, n // B + 1))
+starts = rng.integers(0, n - B + 1, size=(2000, n // B + 1))
 idx = (starts[:, :, None] + np.arange(B)).reshape(2000, -1)[:, :n]
 st = {}
 for k, r in R.items():
