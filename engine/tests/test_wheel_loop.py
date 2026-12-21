@@ -14,7 +14,7 @@ from unittest import mock
 
 import pandas as pd
 
-sys.modules.setdefault("ib_async", types.SimpleNamespace(IB=0, LimitOrder=0, Option=0, Stock=0, util=0))   # not needed offline
+sys.modules.setdefault("ib_async", types.SimpleNamespace(IB=0, ComboLeg=0, Contract=0, LimitOrder=0, Option=0, Stock=0, util=0))   # not needed offline
 from engine.live import wheel_live as W
 
 MON = dt.date(2026, 11, 30)
@@ -76,7 +76,7 @@ class LoopTest(unittest.TestCase):
         self.ib, self.out = FakeIB(), io.StringIO()
         idx = pd.bdate_range("2026-10-01", "2027-03-31")
         bars = pd.DataFrame({"open": 600.0, "close": 600.0}, idx)
-        for k, v in dict(STATE=pathlib.Path(self.tmp.name) / "s.json", earnings_soon=lambda d: [],
+        for k, v in dict(STATE=pathlib.Path(self.tmp.name) / "s.json", OVL=pathlib.Path(self.tmp.name) / "o.json", earnings_soon=lambda d: [],
                          bars=lambda *a, **k: bars, call_signal=lambda q, s: pd.Series(False, q.index),
                          Stock=lambda s, *a: NS(symbol=s, secType="STK", conId=s),
                          LimitOrder=lambda a, n, px, **k: NS(action=a, totalQuantity=n, lmtPrice=px),
@@ -167,6 +167,14 @@ class LoopTest(unittest.TestCase):
             self.ib.fill = 0.67 if i == 2 else 1.0                              # day 3: 2 of 3 bought back
             self.run_once()
         self.assertEqual([(t[1], t[3]) for t in self.ib.trades], [("SELL", 3), ("BUY", 2), ("BUY", 1), ("SELL", 3)])
+
+    def test_overlay_short_is_not_the_wheels(self):
+        """An overlays_live.py short put (listed in overlays_state.json) must not stop the wheel from selling its own."""
+        c = self.ib.new_put()
+        self.ib.pos[c.conId] = (c, 2)
+        W.OVL.write_text(W.json.dumps({"legs": {"A": {"day": "2026-11-27", "legs": [[c.conId, "P", 550.0, "x", -1]]}}}))
+        self.run_once()
+        self.assertEqual([t[1] for t in self.ib.trades], ["SELL"])
 
     def test_dry_run_writes_and_sends_nothing(self):
         self.run_once(dry=True, live=False)

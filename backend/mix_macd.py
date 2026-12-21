@@ -9,10 +9,11 @@ from swing_portfolio import sim
 from swing_scanner import rsi
 
 
-def macd_trades(L=35, w=5, k=4, day=.04, drop=0):
+def macd_trades(L=35, w=5, k=4, day=.04, drop=0, H=21, at_close=False, bars=None, live=None, start=2013):
+    """at_close: buy at the signal day's close (15:50 proxy) instead of the next open;
+    bars: {ticker: OHLC frame} (default: the ST list); live(t, date): universe membership at the signal"""
     tr = []
-    for t in U:
-        b = px[t].dropna()
+    for t, b in (bars or {t: px[t].dropna() for t in U}).items():
         o, h, l, c = (b[x].values for x in ("Open", "High", "Low", "Close"))
         C = b.Close
         m = C.ewm(span=12, adjust=False).mean() - C.ewm(span=26, adjust=False).mean()
@@ -22,9 +23,15 @@ def macd_trades(L=35, w=5, k=4, day=.04, drop=0):
         dd = c / C.rolling(252, min_periods=1).max().values - 1
         sig = g & ~np.r_[True, g[:-1]] & (rs < L) & (big >= day) & (pd.Series(dd).rolling(w + 1, min_periods=1).min().values <= drop)
         for i in np.flatnonzero(sig):
-            if b.index[i].year >= 2013 and i + 22 <= len(b):
-                n = days(o, h, l, i, 21, .2, -9)
-                tr.append((b.index[i + 1], b.index[i + n], 0, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
+            if b.index[i].year >= start and i + H + 1 <= len(b) and (live is None or live(t, b.index[i])):
+                if at_close:
+                    hit = np.flatnonzero(h[i + 1:i + H + 1] >= c[i] * 1.2)
+                    n = hit[0] + 1 if hit.size else H
+                    r = max(.2, o[i + n] / c[i] - 1) if hit.size else c[i + H] / c[i] - 1
+                    tr.append((b.index[i], b.index[i + n], 0, t, r, pd.Series(c[i:i + n + 1] / c[i], b.index[i:i + n + 1])))
+                    continue
+                n = days(o, h, l, i, H, .2, -9)
+                tr.append((b.index[i + 1], b.index[i + n], 0, t, bracket(o, h, l, c, i, H, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
     return sorted(tr, key=lambda q: q[0])
 
 

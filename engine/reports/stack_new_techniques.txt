@@ -1,0 +1,21 @@
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        -0.07  +0.00  -0.15    1.03x    0.0%
+A+D                                     35.99/1.95/ -8.61        41.41/1.97/ -9.92        40.79/1.94/-12.44        40.75/1.94/-12.46        +3.11  +9.29  +4.27    1.16x   24.9%
+A+D + quarter crash put                 35.18/2.00/ -8.11        39.19/2.01/ -8.94        38.59/1.98/-11.39        38.54/1.98/-11.41        +3.11 +12.65  +3.99    1.16x   24.9%
+A+D x2 calendar + quarter crash put     35.92/2.04/ -8.67        41.12/2.06/ -9.79        40.50/2.03/-11.50        40.46/2.03/-11.52        +4.80 +12.94  +6.45    1.16x   24.9%
+A+D x3 calendar + quarter crash put     36.64/2.08/ -9.87        43.03/2.09/-11.33        42.41/2.06/-11.62        42.36/2.06/-11.63        +6.46 +13.21  +8.89    1.16x   24.9%
+A+D + crash put spread half             35.58/2.03/ -7.61        40.88/2.06/ -8.79        40.26/2.03/-11.35        40.22/2.03/-11.36        +4.89 +17.22  +4.08    1.16x   24.9%
+A+D + crash put spread full             35.13/2.02/ -7.36        39.96/2.03/ -8.41        39.35/2.00/-10.47        39.31/2.00/-10.48        +5.92 +15.80  +3.42    1.16x   24.9%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.
+
+Whole stack levered (all-in daily return x L minus (L-1) x T-bill+1.5%): all | IS | OOS, worst day
+wheel alone                            1.25x   38.38/1.77/-12.92 |  41.35/1.86/-11.48 |  35.64/1.68/-12.92   -7.3%
+wheel alone                            1.50x   45.71/1.73/-16.22 |  49.77/1.83/-13.82 |  41.89/1.63/-16.22   -8.8%
+A+D + quarter crash put                1.25x   47.97/1.93/-15.21 |  50.82/2.08/-10.07 |  46.11/1.81/-15.21   -7.4%
+A+D + quarter crash put                1.50x   57.74/1.89/-18.92 |  61.79/2.05/-12.22 |  54.88/1.77/-18.92   -8.9%
+A+D x2 calendar + quarter crash put    1.25x   50.50/1.98/-15.35 |  52.73/2.12/-10.49 |  49.60/1.87/-15.35   -8.1%
+A+D x2 calendar + quarter crash put    1.50x   60.96/1.94/-19.10 |  64.24/2.09/-12.72 |  59.28/1.83/-19.10   -9.7%
+A+D + crash put spread full            1.25x   48.99/1.95/-14.08 |  55.31/2.10/ -9.98 |  42.89/1.81/-14.08   -8.0%
+A+D + crash put spread full            1.50x   59.06/1.92/-17.62 |  67.51/2.08/-11.94 |  50.91/1.76/-17.62   -9.6%

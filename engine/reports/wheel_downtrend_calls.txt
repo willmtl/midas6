@@ -1,0 +1,36 @@
+Live QQQ wheel with alternative call / assigned-share rules, most gated on a downtrend (user: calls sold below cost
+"probably need to be revised in a downtrend", "we need to test a bunch of alternatives"), 2026-12-19. EOD mid, 422,594 USD.
+Earlier: hold_under always 22.97 / 1.15 / -33.71 vs live 31.31 / 1.83 / -9.56 (RESEARCH_LOG). Report wheel_downtrend_calls.txt.
+
+CAGR / Sharpe / max DD (%); last column: started flat on 2026-10-06 like live
+                                          rule                   all            IS 2020-23             OOS 2024+ since 10-06 %
+               live (0.50 calls below cost ok)  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.99 / 1.75 / -9.97         -3.69
+                              never below cost 23.22 / 1.12 / -36.34 18.88 / 0.87 / -36.34 29.87 / 1.61 / -16.41         -7.34
+             no call below cost if QQQ < SMA50 24.45 / 1.25 / -34.09 21.12 / 1.05 / -34.09 29.68 / 1.59 / -16.73         -7.34
+            no call below cost if QQQ < SMA200 28.41 / 1.44 / -20.31 30.08 / 1.41 / -20.31 27.04 / 1.54 / -15.88         -5.09
+           no call below cost if SMA20 < SMA50 29.30 / 1.58 / -16.79 28.92 / 1.57 / -11.27 30.58 / 1.63 / -16.79         -5.09
+     no call below cost if >10% under 52w high 29.94 / 1.48 / -20.31 30.08 / 1.41 / -20.31 30.55 / 1.63 / -16.82         -5.09
+                 call delta 0.2 if QQQ < SMA50 29.38 / 1.57 / -15.91 33.04 / 1.61 / -15.91 25.55 / 1.57 / -12.53         -6.14
+                call delta 0.2 if QQQ < SMA200 28.19 / 1.67 / -10.83 33.05 / 1.81 / -10.83  22.89 / 1.53 / -9.74         -4.47
+               call delta 0.2 if SMA20 < SMA50 27.79 / 1.60 / -14.14 31.35 / 1.66 / -14.14  24.06 / 1.58 / -9.78         -4.47
+         call delta 0.2 if >10% under 52w high 30.19 / 1.65 / -11.66 36.34 / 1.76 / -11.66  23.39 / 1.55 / -9.88         -4.47
+                 call delta 0.3 if QQQ < SMA50 28.96 / 1.58 / -15.05 33.23 / 1.65 / -15.05 24.37 / 1.55 / -12.03         -4.12
+                call delta 0.3 if QQQ < SMA200 27.84 / 1.67 / -10.54 32.67 / 1.81 / -10.54 22.55 / 1.52 / -10.16         -2.69
+               call delta 0.3 if SMA20 < SMA50 28.63 / 1.70 / -10.05 33.40 / 1.84 / -10.05  23.43 / 1.55 / -9.92         -2.69
+         call delta 0.3 if >10% under 52w high 30.05 / 1.66 / -10.96 36.34 / 1.78 / -10.96  23.07 / 1.53 / -9.97         -2.69
+                 call every day if QQQ < SMA50 13.42 / 1.17 / -13.17  12.24 / 1.27 / -6.65 15.21 / 1.12 / -13.17         -1.88
+                call every day if QQQ < SMA200 14.82 / 1.18 / -12.90  17.36 / 1.54 / -9.18 12.26 / 0.89 / -12.90         -3.69
+               call every day if SMA20 < SMA50 12.54 / 1.07 / -12.87  13.02 / 1.32 / -6.98 12.16 / 0.89 / -12.87         -3.69
+         call every day if >10% under 52w high  13.41 / 1.14 / -9.18  13.38 / 1.26 / -9.18  13.68 / 1.04 / -8.63         -3.69
+                                     calls 14d 26.83 / 1.51 / -12.35 33.47 / 1.69 / -12.35 19.42 / 1.28 / -11.48         -2.38
+                                     calls 30d 25.61 / 1.44 / -12.58 26.37 / 1.42 / -12.58 25.36 / 1.52 / -12.48         -5.24
+                     stop shares 5% under cost 26.11 / 1.67 / -11.18 29.35 / 1.75 / -11.18  22.76 / 1.62 / -8.56         -0.17
+                    stop shares 10% under cost  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.99 / 1.75 / -9.97         -2.40
+                    stop shares 15% under cost  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.99 / 1.75 / -9.97         -3.69
+        sell shares on cross under QQQ < SMA50 29.74 / 1.76 / -10.89 30.12 / 1.76 / -10.74 30.02 / 1.80 / -10.89         +0.61
+       sell shares on cross under QQQ < SMA200  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.99 / 1.75 / -9.97         -3.69
+      sell shares on cross under SMA20 < SMA50  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.99 / 1.75 / -9.97         -3.69
+sell shares on cross under >10% under 52w high 17.38 / 1.23 / -11.79  20.20 / 1.39 / -9.36 14.05 / 1.04 / -11.79         -3.69
+            roll tested call up/out (0.30, 7d) 22.51 / 1.05 / -23.18 28.28 / 1.28 / -21.22 16.11 / 0.78 / -23.18         -7.49
+           roll tested call up/out (0.30, 30d) 19.17 / 0.89 / -36.28 19.40 / 0.89 / -36.28 19.58 / 0.93 / -21.05         -5.64
+                          call take profit 80%  32.15 / 1.83 / -9.79  34.34 / 1.91 / -8.80  30.15 / 1.77 / -9.79         -3.69

@@ -1,0 +1,219 @@
+Best combo CAGR (no liquidation risk) S5+D = live wheel + held-shares 0.20/0.05 put spread + 1% double calendar, plus hold QQQ while RSI(14) < 30.
+shortcut: splices daily returns (whole account in QQQ on signal days, overlays paused); ignores the switch and buying back open options; mid fills. 2026-12-20.
+CAGR / Sharpe / max DD (%)  [all | IS 2020-23 | OOS 2024+]
+live wheel                   31.22 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 28.70 / 1.72 / -9.56
+live wheel + RSI < 30 hold QQQ                             34.45 / 1.91 / -9.25 | 35.97 / 1.97 / -9.25 | 32.51 / 1.83 / -8.54
+live wheel + RSI < 30 hold 3 most oversold (own RSI)       38.70 / 1.97 / -9.14 | 37.68 / 1.98 / -9.14 | 40.03 / 1.95 / -8.27
+live wheel + RSI < 30 hold 3 most oversold, fixed per episode 39.59 / 1.95 / -9.19 | 37.49 / 1.97 / -9.19 | 42.35 / 1.93 / -8.27
+live wheel + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 37.60 / 1.79 / -13.54 | 35.63 / 1.75 / -13.54 | 40.20 / 1.83 / -10.19
+live wheel + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 34.22 / 1.51 / -20.59 | 37.11 / 1.72 / -13.54 | 30.57 / 1.28 / -20.59
+live wheel + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 37.82 / 1.65 / -17.38 | 36.77 / 1.74 / -13.54 | 39.20 / 1.56 / -17.38
+live wheel + RSI < 30 hold 3 most oversold, fixed, 5 sessions 37.18 / 1.77 / -13.54 | 31.78 / 1.62 / -13.54 | 44.50 / 1.94 / -8.47
+live wheel + RSI < 30 hold 3 most oversold, fixed, 10 sessions 37.31 / 1.68 / -13.54 | 35.67 / 1.70 / -13.54 | 39.47 / 1.67 / -10.24
+live wheel + RSI < 30 hold 3 most oversold, fixed, 20 sessions 32.73 / 1.45 / -18.44 | 34.09 / 1.57 / -13.54 | 31.00 / 1.32 / -18.44
+A                            35.25 / 1.90 / -8.81 | 37.92 / 2.00 / -8.33 | 31.87 / 1.75 / -8.81
+A + RSI < 30 hold QQQ                                      38.40 / 1.97 / -8.81 | 40.78 / 2.06 / -8.40 | 35.37 / 1.84 / -8.81
+A + RSI < 30 hold 3 most oversold (own RSI)                42.77 / 2.03 / -8.81 | 42.55 / 2.07 / -8.33 | 43.05 / 1.97 / -8.81
+A + RSI < 30 hold 3 most oversold, fixed per episode       43.69 / 2.02 / -8.81 | 42.36 / 2.07 / -8.35 | 45.42 / 1.96 / -8.81
+A + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 41.64 / 1.86 / -13.54 | 40.44 / 1.86 / -13.54 | 43.20 / 1.86 / -10.19
+A + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 37.84 / 1.58 / -20.59 | 41.75 / 1.82 / -13.54 | 32.95 / 1.33 / -20.59
+A + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 41.54 / 1.72 / -17.38 | 41.40 / 1.84 / -13.54 | 41.73 / 1.60 / -17.38
+A + RSI < 30 hold 3 most oversold, fixed, 5 sessions       41.23 / 1.84 / -13.54 | 36.45 / 1.74 / -13.54 | 47.67 / 1.98 / -8.81
+A + RSI < 30 hold 3 most oversold, fixed, 10 sessions      41.26 / 1.76 / -13.54 | 40.38 / 1.80 / -13.54 | 42.41 / 1.71 / -10.24
+A + RSI < 30 hold 3 most oversold, fixed, 20 sessions      36.09 / 1.53 / -18.44 | 38.50 / 1.67 / -13.54 | 33.04 / 1.36 / -18.44
+S5                           35.39 / 1.86 / -12.71 | 38.88 / 2.02 / -9.75 | 31.00 / 1.66 / -12.71
+S5 + RSI < 30 hold QQQ                                     37.89 / 1.92 / -12.56 | 41.42 / 2.07 / -9.75 | 33.43 / 1.73 / -12.56
+S5 + RSI < 30 hold 3 most oversold (own RSI)               42.24 / 1.99 / -12.56 | 43.20 / 2.08 / -9.75 | 41.01 / 1.87 / -12.56
+S5 + RSI < 30 hold 3 most oversold, fixed per episode      43.15 / 1.97 / -12.56 | 43.01 / 2.08 / -9.75 | 43.34 / 1.87 / -12.56
+S5 + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 41.15 / 1.82 / -13.54 | 41.03 / 1.87 / -13.54 | 41.31 / 1.77 / -12.56
+S5 + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 36.73 / 1.54 / -20.59 | 41.34 / 1.80 / -13.54 | 30.98 / 1.25 / -20.59
+S5 + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 40.47 / 1.67 / -17.38 | 41.12 / 1.82 / -13.54 | 39.63 / 1.52 / -17.38
+S5 + RSI < 30 hold 3 most oversold, fixed, 5 sessions      40.71 / 1.81 / -13.54 | 36.99 / 1.74 / -13.54 | 45.68 / 1.88 / -12.56
+S5 + RSI < 30 hold 3 most oversold, fixed, 10 sessions     40.47 / 1.72 / -13.54 | 40.63 / 1.80 / -13.54 | 40.26 / 1.63 / -12.56
+S5 + RSI < 30 hold 3 most oversold, fixed, 20 sessions     35.05 / 1.48 / -18.44 | 38.25 / 1.65 / -13.54 | 31.01 / 1.28 / -18.44
+S0                           37.53 / 1.91 / -14.54 | 41.69 / 2.09 / -9.72 | 32.31 / 1.67 / -14.54
+S0 + RSI < 30 hold QQQ                                     39.83 / 1.96 / -14.54 | 44.18 / 2.14 / -9.72 | 34.38 / 1.73 / -14.54
+S0 + RSI < 30 hold 3 most oversold (own RSI)               44.24 / 2.02 / -14.54 | 45.99 / 2.15 / -9.72 | 42.01 / 1.87 / -14.54
+S0 + RSI < 30 hold 3 most oversold, fixed per episode      45.17 / 2.01 / -14.54 | 45.79 / 2.14 / -9.72 | 44.36 / 1.87 / -14.54
+S0 + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 42.85 / 1.86 / -14.54 | 43.30 / 1.92 / -13.54 | 42.27 / 1.78 / -14.54
+S0 + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 38.37 / 1.57 / -20.59 | 43.56 / 1.86 / -13.54 | 31.92 / 1.27 / -20.59
+S0 + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 42.16 / 1.71 / -17.38 | 43.36 / 1.89 / -13.54 | 40.64 / 1.53 / -17.38
+S0 + RSI < 30 hold 3 most oversold, fixed, 5 sessions      42.67 / 1.85 / -14.54 | 39.64 / 1.82 / -13.54 | 46.69 / 1.89 / -14.54
+S0 + RSI < 30 hold 3 most oversold, fixed, 10 sessions     42.15 / 1.75 / -14.54 | 43.00 / 1.86 / -13.54 | 41.06 / 1.63 / -14.54
+S0 + RSI < 30 hold 3 most oversold, fixed, 20 sessions     36.49 / 1.51 / -18.44 | 40.40 / 1.71 / -13.54 | 31.60 / 1.28 / -18.44
+D                            32.10 / 1.90 / -9.54 | 33.78 / 1.96 / -9.54 | 29.96 / 1.81 / -9.50
+D + RSI < 30 hold QQQ                                      35.33 / 1.97 / -9.68 | 36.37 / 2.02 / -9.68 | 34.01 / 1.92 / -8.63
+D + RSI < 30 hold 3 most oversold (own RSI)                39.61 / 2.03 / -9.57 | 38.08 / 2.02 / -9.57 | 41.62 / 2.03 / -8.16
+D + RSI < 30 hold 3 most oversold, fixed per episode       40.50 / 2.01 / -9.63 | 37.90 / 2.02 / -9.63 | 43.96 / 2.01 / -7.48
+D + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 38.44 / 1.83 / -13.54 | 35.87 / 1.78 / -13.54 | 41.83 / 1.90 / -10.44
+D + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 34.77 / 1.53 / -20.59 | 37.11 / 1.73 / -13.54 | 31.79 / 1.33 / -20.59
+D + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 38.51 / 1.68 / -17.38 | 36.77 / 1.75 / -13.54 | 40.80 / 1.62 / -17.38
+D + RSI < 30 hold 3 most oversold, fixed, 5 sessions       37.85 / 1.81 / -13.54 | 32.23 / 1.66 / -13.54 | 45.50 / 1.99 / -8.74
+D + RSI < 30 hold 3 most oversold, fixed, 10 sessions      38.06 / 1.72 / -13.54 | 36.00 / 1.73 / -13.54 | 40.78 / 1.72 / -10.24
+D + RSI < 30 hold 3 most oversold, fixed, 20 sessions      33.29 / 1.48 / -18.40 | 34.08 / 1.57 / -13.54 | 32.27 / 1.37 / -18.40
+L                            32.75 / 1.99 / -8.64 | 35.69 / 2.07 / -8.64 | 29.04 / 1.86 / -8.18
+L + RSI < 30 hold QQQ                                      36.33 / 2.06 / -8.64 | 38.57 / 2.13 / -8.64 | 33.47 / 1.96 / -7.93
+L + RSI < 30 hold 3 most oversold (own RSI)                40.63 / 2.10 / -8.64 | 40.31 / 2.13 / -8.64 | 41.05 / 2.07 / -7.77
+L + RSI < 30 hold 3 most oversold, fixed per episode       41.53 / 2.08 / -8.64 | 40.13 / 2.13 / -8.64 | 43.38 / 2.04 / -7.77
+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 39.57 / 1.90 / -13.54 | 38.26 / 1.89 / -13.54 | 41.29 / 1.92 / -9.67
+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 36.15 / 1.60 / -20.59 | 39.83 / 1.84 / -13.54 | 31.53 / 1.33 / -20.59
+L + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 39.93 / 1.75 / -17.38 | 39.47 / 1.87 / -13.54 | 40.53 / 1.63 / -17.38
+L + RSI < 30 hold 3 most oversold, fixed, 5 sessions       39.12 / 1.88 / -13.54 | 34.31 / 1.76 / -13.54 | 45.60 / 2.03 / -7.98
+L + RSI < 30 hold 3 most oversold, fixed, 10 sessions      39.29 / 1.79 / -13.54 | 38.31 / 1.82 / -13.54 | 40.57 / 1.74 / -10.24
+L + RSI < 30 hold 3 most oversold, fixed, 20 sessions      34.78 / 1.55 / -18.31 | 36.76 / 1.68 / -13.54 | 32.26 / 1.39 / -18.31
+H                            29.31 / 1.87 / -7.91 | 31.00 / 1.91 / -7.47 | 27.15 / 1.82 / -7.91
+H + RSI < 30 hold QQQ                                      34.61 / 2.00 / -7.69 | 35.45 / 2.04 / -7.20 | 33.53 / 1.95 / -7.69
+H + RSI < 30 hold 3 most oversold (own RSI)                38.86 / 2.05 / -7.69 | 37.15 / 2.04 / -7.07 | 41.11 / 2.06 / -7.69
+H + RSI < 30 hold 3 most oversold, fixed per episode       39.75 / 2.03 / -7.69 | 36.97 / 2.04 / -7.07 | 43.44 / 2.03 / -7.69
+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 37.02 / 1.83 / -13.54 | 33.32 / 1.74 / -13.54 | 41.96 / 1.94 / -7.69
+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 34.76 / 1.55 / -20.59 | 37.33 / 1.77 / -13.54 | 31.50 / 1.32 / -20.59
+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 38.84 / 1.72 / -17.38 | 36.81 / 1.79 / -13.54 | 41.51 / 1.66 / -17.38
+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions       36.85 / 1.82 / -13.54 | 29.38 / 1.61 / -13.54 | 47.18 / 2.08 / -7.69
+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions      37.42 / 1.73 / -13.54 | 34.82 / 1.73 / -13.54 | 40.87 / 1.74 / -10.24
+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions      32.95 / 1.48 / -17.66 | 33.86 / 1.59 / -13.54 | 31.78 / 1.36 / -17.66
+A+D                          35.99 / 1.96 / -8.77 | 38.44 / 2.06 / -8.68 | 32.88 / 1.83 / -8.77
+A+D + RSI < 30 hold QQQ                                    39.13 / 2.03 / -8.82 | 41.12 / 2.11 / -8.82 | 36.60 / 1.91 / -8.62
+A+D + RSI < 30 hold 3 most oversold (own RSI)              43.53 / 2.08 / -8.71 | 42.89 / 2.12 / -8.71 | 44.35 / 2.04 / -8.53
+A+D + RSI < 30 hold 3 most oversold, fixed per episode     44.45 / 2.06 / -8.76 | 42.70 / 2.11 / -8.76 | 46.73 / 2.02 / -8.53
+A+D + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 42.31 / 1.90 / -13.54 | 40.60 / 1.88 / -13.54 | 44.54 / 1.91 / -10.41
+A+D + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 38.25 / 1.61 / -20.59 | 41.68 / 1.83 / -13.54 | 33.94 / 1.37 / -20.59
+A+D + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 42.07 / 1.75 / -17.38 | 41.33 / 1.85 / -13.54 | 43.04 / 1.65 / -17.38
+A+D + RSI < 30 hold 3 most oversold, fixed, 5 sessions     41.77 / 1.88 / -13.54 | 36.83 / 1.77 / -13.54 | 48.45 / 2.02 / -8.71
+A+D + RSI < 30 hold 3 most oversold, fixed, 10 sessions    41.86 / 1.79 / -13.54 | 40.64 / 1.83 / -13.54 | 43.46 / 1.76 / -10.24
+A+D + RSI < 30 hold 3 most oversold, fixed, 20 sessions    36.52 / 1.55 / -18.41 | 38.42 / 1.67 / -13.54 | 34.09 / 1.40 / -18.41
+A+D+L                        37.24 / 2.09 / -8.09 | 40.68 / 2.20 / -7.69 | 32.91 / 1.94 / -8.09
+A+D+L + RSI < 30 hold QQQ                                  40.70 / 2.15 / -8.08 | 43.46 / 2.25 / -7.82 | 37.19 / 2.02 / -8.08
+A+D+L + RSI < 30 hold 3 most oversold (own RSI)            45.14 / 2.20 / -8.05 | 45.26 / 2.25 / -7.78 | 44.98 / 2.13 / -8.05
+A+D+L + RSI < 30 hold 3 most oversold, fixed per episode   46.07 / 2.18 / -8.05 | 45.07 / 2.25 / -7.84 | 47.37 / 2.10 / -8.05
+A+D+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 43.94 / 2.00 / -13.54 | 42.96 / 2.00 / -13.54 | 45.23 / 1.99 / -9.94
+A+D+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 39.87 / 1.68 / -20.59 | 44.12 / 1.94 / -13.54 | 34.56 / 1.41 / -20.59
+A+D+L + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 43.85 / 1.84 / -17.38 | 43.75 / 1.96 / -13.54 | 43.96 / 1.71 / -17.38
+A+D+L + RSI < 30 hold 3 most oversold, fixed, 5 sessions   43.40 / 1.98 / -13.54 | 39.10 / 1.89 / -13.54 | 49.16 / 2.09 / -8.26
+A+D+L + RSI < 30 hold 3 most oversold, fixed, 10 sessions  43.51 / 1.88 / -13.54 | 43.02 / 1.94 / -13.54 | 44.16 / 1.82 / -10.24
+A+D+L + RSI < 30 hold 3 most oversold, fixed, 20 sessions  38.25 / 1.63 / -18.29 | 40.83 / 1.78 / -13.54 | 34.98 / 1.45 / -18.29
+A+D+L+H                      35.78 / 2.17 / -7.47 | 38.81 / 2.24 / -6.09 | 31.97 / 2.06 / -7.47
+A+D+L+H + RSI < 30 hold QQQ                                41.13 / 2.26 / -7.47 | 43.33 / 2.35 / -6.04 | 38.34 / 2.15 / -7.47
+A+D+L+H + RSI < 30 hold 3 most oversold (own RSI)          45.59 / 2.29 / -7.47 | 45.13 / 2.34 / -6.04 | 46.19 / 2.24 / -7.47
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed per episode 46.52 / 2.27 / -7.47 | 44.94 / 2.34 / -6.04 | 48.61 / 2.20 / -7.47
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 43.57 / 2.05 / -13.54 | 40.96 / 2.01 / -13.54 | 47.01 / 2.10 / -7.47
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 40.66 / 1.74 / -20.59 | 44.72 / 2.01 / -13.54 | 35.56 / 1.45 / -20.59
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 45.07 / 1.91 / -17.38 | 44.19 / 2.03 / -13.54 | 46.22 / 1.79 / -17.38
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions 43.24 / 2.05 / -13.54 | 37.10 / 1.91 / -13.54 | 51.60 / 2.22 / -7.47
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions 43.91 / 1.95 / -13.54 | 42.59 / 2.00 / -13.54 | 45.64 / 1.89 / -10.24
+A+D+L+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions 38.78 / 1.67 / -17.67 | 41.04 / 1.83 / -13.54 | 35.91 / 1.49 / -17.67
+A+D+H                        34.45 / 2.02 / -7.94 | 36.48 / 2.08 / -7.81 | 31.87 / 1.93 / -7.94
+A+D+H + RSI < 30 hold QQQ                                  39.53 / 2.12 / -7.94 | 40.88 / 2.19 / -7.54 | 37.81 / 2.03 / -7.94
+A+D+H + RSI < 30 hold 3 most oversold (own RSI)            43.94 / 2.17 / -7.94 | 42.65 / 2.19 / -7.42 | 45.63 / 2.14 / -7.94
+A+D+H + RSI < 30 hold 3 most oversold, fixed per episode   44.86 / 2.15 / -7.94 | 42.46 / 2.19 / -7.42 | 48.04 / 2.11 / -7.94
+A+D+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 41.92 / 1.95 / -13.54 | 38.54 / 1.89 / -13.54 | 46.42 / 2.02 / -7.94
+A+D+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 38.99 / 1.65 / -20.59 | 42.18 / 1.89 / -13.54 | 34.96 / 1.40 / -20.59
+A+D+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 43.29 / 1.82 / -17.38 | 41.66 / 1.91 / -13.54 | 45.42 / 1.74 / -17.38
+A+D+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions   41.59 / 1.94 / -13.54 | 34.72 / 1.78 / -13.54 | 51.02 / 2.14 / -7.94
+A+D+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions  42.22 / 1.85 / -13.54 | 40.10 / 1.88 / -13.54 | 45.01 / 1.83 / -10.24
+A+D+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions  36.98 / 1.59 / -17.73 | 38.51 / 1.72 / -13.54 | 35.02 / 1.44 / -17.73
+A+H                          33.66 / 1.95 / -8.30 | 35.93 / 2.03 / -8.30 | 30.77 / 1.85 / -8.11
+A+H + RSI < 30 hold QQQ                                    38.76 / 2.07 / -8.04 | 40.51 / 2.15 / -8.04 | 36.52 / 1.96 / -7.91
+A+H + RSI < 30 hold 3 most oversold (own RSI)              43.14 / 2.12 / -7.92 | 42.28 / 2.16 / -7.92 | 44.27 / 2.07 / -7.83
+A+H + RSI < 30 hold 3 most oversold, fixed per episode     44.06 / 2.10 / -7.92 | 42.09 / 2.15 / -7.92 | 46.65 / 2.05 / -7.83
+A+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 41.20 / 1.91 / -13.54 | 38.32 / 1.86 / -13.54 | 45.02 / 1.96 / -7.83
+A+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 38.54 / 1.63 / -20.59 | 42.21 / 1.89 / -13.54 | 33.93 / 1.36 / -20.59
+A+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 42.72 / 1.79 / -17.38 | 41.70 / 1.90 / -13.54 | 44.05 / 1.69 / -17.38
+A+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions     41.03 / 1.91 / -13.54 | 34.29 / 1.74 / -13.54 | 50.27 / 2.10 / -7.83
+A+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions    41.57 / 1.82 / -13.54 | 39.79 / 1.85 / -13.54 | 43.91 / 1.79 / -10.24
+A+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions    36.51 / 1.56 / -17.75 | 38.55 / 1.71 / -13.54 | 33.91 / 1.40 / -17.75
+S5+D                         36.13 / 1.92 / -12.60 | 39.39 / 2.07 / -9.06 | 32.01 / 1.74 / -12.60
+S5+D + RSI < 30 hold QQQ                                   38.62 / 1.98 / -12.32 | 41.75 / 2.11 / -9.54 | 34.67 / 1.81 / -12.32
+S5+D + RSI < 30 hold 3 most oversold (own RSI)             43.00 / 2.04 / -12.31 | 43.53 / 2.12 / -9.43 | 42.32 / 1.94 / -12.31
+S5+D + RSI < 30 hold 3 most oversold, fixed per episode    43.92 / 2.02 / -12.31 | 43.34 / 2.12 / -9.48 | 44.67 / 1.93 / -12.31
+S5+D + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 41.83 / 1.86 / -13.54 | 41.19 / 1.89 / -13.54 | 42.66 / 1.83 / -12.31
+S5+D + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 37.16 / 1.56 / -20.59 | 41.28 / 1.81 / -13.54 | 32.00 / 1.29 / -20.59
+S5+D + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 41.01 / 1.70 / -17.38 | 41.06 / 1.83 / -13.54 | 40.96 / 1.57 / -17.38
+S5+D + RSI < 30 hold 3 most oversold, fixed, 5 sessions    41.26 / 1.85 / -13.54 | 37.37 / 1.78 / -13.54 | 46.47 / 1.93 / -12.31
+S5+D + RSI < 30 hold 3 most oversold, fixed, 10 sessions   41.08 / 1.75 / -13.54 | 40.89 / 1.83 / -13.54 | 41.33 / 1.67 / -12.31
+S5+D + RSI < 30 hold 3 most oversold, fixed, 20 sessions   35.49 / 1.50 / -18.41 | 38.18 / 1.66 / -13.54 | 32.09 / 1.32 / -18.41
+S5+D+L                       37.37 / 2.06 / -10.83 | 41.59 / 2.21 / -9.06 | 32.09 / 1.85 / -10.83
+S5+D+L + RSI < 30 hold QQQ                                 40.22 / 2.11 / -10.83 | 44.07 / 2.25 / -9.06 | 35.39 / 1.91 / -10.83
+S5+D+L + RSI < 30 hold 3 most oversold (own RSI)           44.65 / 2.15 / -10.83 | 45.88 / 2.25 / -9.06 | 43.07 / 2.03 / -10.83
+S5+D+L + RSI < 30 hold 3 most oversold, fixed per episode  45.58 / 2.14 / -10.83 | 45.68 / 2.25 / -9.06 | 45.44 / 2.01 / -10.83
+S5+D+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 43.49 / 1.96 / -13.54 | 43.52 / 2.01 / -13.54 | 43.46 / 1.91 / -10.83
+S5+D+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 38.82 / 1.64 / -20.59 | 43.71 / 1.92 / -13.54 | 32.74 / 1.34 / -20.59
+S5+D+L + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 42.83 / 1.79 / -17.38 | 43.46 / 1.94 / -13.54 | 42.01 / 1.63 / -17.38
+S5+D+L + RSI < 30 hold 3 most oversold, fixed, 5 sessions  42.92 / 1.94 / -13.54 | 39.62 / 1.90 / -13.54 | 47.31 / 2.01 / -10.83
+S5+D+L + RSI < 30 hold 3 most oversold, fixed, 10 sessions 42.77 / 1.84 / -13.54 | 43.24 / 1.94 / -13.54 | 42.16 / 1.73 / -10.83
+S5+D+L + RSI < 30 hold 3 most oversold, fixed, 20 sessions 37.27 / 1.58 / -18.30 | 40.58 / 1.76 / -13.54 | 33.10 / 1.38 / -18.30
+S5+D+L+H                     35.92 / 2.14 / -10.88 | 39.75 / 2.26 / -7.29 | 31.12 / 1.96 / -10.88
+S5+D+L+H + RSI < 30 hold QQQ                               40.62 / 2.22 / -10.88 | 43.96 / 2.35 / -7.29 | 36.40 / 2.03 / -10.88
+S5+D+L+H + RSI < 30 hold 3 most oversold (own RSI)         45.06 / 2.25 / -10.88 | 45.77 / 2.35 / -7.29 | 44.15 / 2.14 / -10.88
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed per episode 45.99 / 2.23 / -10.88 | 45.57 / 2.34 / -7.29 | 46.53 / 2.10 / -10.88
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 43.07 / 2.02 / -13.54 | 41.54 / 2.02 / -13.54 | 45.09 / 2.02 / -10.88
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 39.54 / 1.69 / -20.59 | 44.32 / 1.99 / -13.54 | 33.59 / 1.37 / -20.59
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 43.99 / 1.86 / -17.38 | 43.92 / 2.01 / -13.54 | 44.09 / 1.72 / -17.38
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions 42.72 / 2.01 / -13.54 | 37.64 / 1.92 / -13.54 | 49.58 / 2.13 / -10.88
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions 43.12 / 1.91 / -13.54 | 42.84 / 2.00 / -13.54 | 43.48 / 1.81 / -10.88
+S5+D+L+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions 37.74 / 1.63 / -17.68 | 40.80 / 1.82 / -13.54 | 33.88 / 1.41 / -17.68
+S0+D+L                       39.34 / 2.09 / -12.80 | 44.26 / 2.28 / -9.05 | 33.22 / 1.84 / -12.80
+S0+D+L + RSI < 30 hold QQQ                                 41.99 / 2.13 / -12.80 | 46.67 / 2.31 / -9.05 | 36.14 / 1.90 / -12.80
+S0+D+L + RSI < 30 hold 3 most oversold (own RSI)           46.47 / 2.18 / -12.80 | 48.51 / 2.31 / -9.05 | 43.87 / 2.02 / -12.80
+S0+D+L + RSI < 30 hold 3 most oversold, fixed per episode  47.41 / 2.16 / -12.80 | 48.32 / 2.31 / -9.05 | 46.24 / 2.00 / -12.80
+S0+D+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 45.01 / 1.99 / -13.54 | 45.64 / 2.06 / -13.54 | 44.21 / 1.91 / -12.80
+S0+D+L + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 40.29 / 1.67 / -20.59 | 45.78 / 1.97 / -13.54 | 33.49 / 1.34 / -20.59
+S0+D+L + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 44.33 / 1.82 / -17.38 | 45.55 / 2.00 / -13.54 | 42.77 / 1.63 / -17.38
+S0+D+L + RSI < 30 hold 3 most oversold, fixed, 5 sessions  44.71 / 1.98 / -13.54 | 42.13 / 1.96 / -13.54 | 48.14 / 2.00 / -12.80
+S0+D+L + RSI < 30 hold 3 most oversold, fixed, 10 sessions 44.28 / 1.87 / -13.54 | 45.45 / 1.99 / -13.54 | 42.77 / 1.73 / -12.80
+S0+D+L + RSI < 30 hold 3 most oversold, fixed, 20 sessions 38.55 / 1.61 / -18.30 | 42.58 / 1.82 / -13.54 | 33.50 / 1.37 / -18.30
+S0+D+L+H                     38.01 / 2.17 / -12.95 | 42.52 / 2.33 / -7.09 | 32.39 / 1.95 / -12.95
+S0+D+L+H + RSI < 30 hold QQQ                               42.44 / 2.24 / -12.95 | 46.67 / 2.42 / -7.09 | 37.14 / 2.01 / -12.95
+S0+D+L+H + RSI < 30 hold 3 most oversold (own RSI)         46.94 / 2.28 / -12.95 | 48.52 / 2.41 / -7.09 | 44.93 / 2.12 / -12.95
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed per episode 47.88 / 2.26 / -12.95 | 48.32 / 2.41 / -7.09 | 47.32 / 2.09 / -12.95
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 44.64 / 2.05 / -13.54 | 43.78 / 2.08 / -13.54 | 45.78 / 2.01 / -12.95
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 41.06 / 1.72 / -20.59 | 46.49 / 2.05 / -13.54 | 34.31 / 1.38 / -20.59
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 45.53 / 1.89 / -17.38 | 46.12 / 2.07 / -13.54 | 44.78 / 1.71 / -17.38
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions 44.54 / 2.04 / -13.54 | 40.25 / 1.99 / -13.54 | 50.29 / 2.11 / -12.95
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions 44.68 / 1.93 / -13.54 | 45.18 / 2.06 / -13.54 | 44.05 / 1.80 / -12.95
+S0+D+L+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions 39.08 / 1.66 / -17.72 | 42.93 / 1.88 / -13.54 | 34.24 / 1.41 / -17.72
+D+H                          30.26 / 1.95 / -7.89 | 31.60 / 1.97 / -7.58 | 28.55 / 1.93 / -7.89
+D+H + RSI < 30 hold QQQ                                    35.55 / 2.07 / -7.55 | 35.88 / 2.08 / -7.38 | 35.13 / 2.05 / -7.55
+D+H + RSI < 30 hold 3 most oversold (own RSI)              39.83 / 2.11 / -7.55 | 37.59 / 2.08 / -7.27 | 42.80 / 2.14 / -7.55
+D+H + RSI < 30 hold 3 most oversold, fixed per episode     40.73 / 2.09 / -7.55 | 37.41 / 2.08 / -7.33 | 45.16 / 2.11 / -7.55
+D+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 37.92 / 1.88 / -13.54 | 33.62 / 1.76 / -13.54 | 43.69 / 2.02 / -7.55
+D+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 35.35 / 1.58 / -20.59 | 37.38 / 1.78 / -13.54 | 32.78 / 1.37 / -20.59
+D+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 39.60 / 1.75 / -17.38 | 36.86 / 1.80 / -13.54 | 43.22 / 1.72 / -17.38
+D+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions     37.55 / 1.87 / -13.54 | 29.88 / 1.64 / -13.54 | 48.17 / 2.13 / -7.55
+D+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions    38.23 / 1.77 / -13.54 | 35.21 / 1.76 / -13.54 | 42.26 / 1.80 / -10.24
+D+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions    33.57 / 1.51 / -17.65 | 33.89 / 1.60 / -13.54 | 33.14 / 1.41 / -17.65
+S5+H                         33.81 / 1.92 / -12.72 | 36.94 / 2.05 / -7.75 | 29.87 / 1.75 / -12.72
+S5+H + RSI < 30 hold QQQ                                   38.20 / 2.02 / -12.72 | 41.18 / 2.16 / -7.90 | 34.43 / 1.84 / -12.72
+S5+H + RSI < 30 hold 3 most oversold (own RSI)             42.56 / 2.07 / -12.72 | 42.95 / 2.17 / -7.77 | 42.06 / 1.97 / -12.72
+S5+H + RSI < 30 hold 3 most oversold, fixed per episode    43.48 / 2.06 / -12.72 | 42.76 / 2.16 / -7.77 | 44.41 / 1.95 / -12.72
+S5+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 40.67 / 1.87 / -13.54 | 38.93 / 1.87 / -13.54 | 42.95 / 1.87 / -12.72
+S5+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 37.35 / 1.58 / -20.59 | 41.82 / 1.87 / -13.54 | 31.78 / 1.28 / -20.59
+S5+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 41.57 / 1.74 / -17.38 | 41.44 / 1.89 / -13.54 | 41.74 / 1.61 / -17.38
+S5+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions    40.46 / 1.87 / -13.54 | 34.86 / 1.75 / -13.54 | 48.08 / 2.00 / -12.72
+S5+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions   40.73 / 1.78 / -13.54 | 40.08 / 1.85 / -13.54 | 41.58 / 1.69 / -12.72
+S5+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions   35.40 / 1.52 / -17.75 | 38.32 / 1.70 / -13.54 | 31.71 / 1.31 / -17.75
+S5+D+H                       34.60 / 1.99 / -12.45 | 37.47 / 2.11 / -7.46 | 30.96 / 1.83 / -12.45
+S5+D+H + RSI < 30 hold QQQ                                 38.98 / 2.08 / -12.45 | 41.54 / 2.20 / -7.47 | 35.73 / 1.92 / -12.45
+S5+D+H + RSI < 30 hold 3 most oversold (own RSI)           43.37 / 2.13 / -12.45 | 43.31 / 2.21 / -7.46 | 43.44 / 2.04 / -12.45
+S5+D+H + RSI < 30 hold 3 most oversold, fixed per episode  44.29 / 2.11 / -12.45 | 43.12 / 2.20 / -7.46 | 45.81 / 2.02 / -12.45
+S5+D+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 40 41.39 / 1.91 / -13.54 | 39.14 / 1.90 / -13.54 | 44.36 / 1.94 / -12.45
+S5+D+H + RSI < 30 hold 3 most oversold, fixed, until QQQ RSI > 50 37.82 / 1.61 / -20.59 | 41.79 / 1.87 / -13.54 | 32.84 / 1.33 / -20.59
+S5+D+H + RSI < 30 hold 3 most oversold, fixed, until the 3 names avg RSI > 50 42.16 / 1.77 / -17.38 | 41.41 / 1.90 / -13.54 | 43.13 / 1.66 / -17.38
+S5+D+H + RSI < 30 hold 3 most oversold, fixed, 5 sessions  41.03 / 1.91 / -13.54 | 35.28 / 1.79 / -13.54 | 48.85 / 2.05 / -12.45
+S5+D+H + RSI < 30 hold 3 most oversold, fixed, 10 sessions 41.38 / 1.81 / -13.54 | 40.38 / 1.88 / -13.54 | 42.70 / 1.74 / -12.45
+S5+D+H + RSI < 30 hold 3 most oversold, fixed, 20 sessions 35.88 / 1.54 / -17.74 | 38.28 / 1.71 / -13.54 | 32.84 / 1.36 / -17.74
+
+Episodes, A+D+H (Sharpe all with hold 3 most oversold 2.17, hold QQQ 2.12, none 2.02)
+     start  days           names   wheel    QQQ  oversold  sharpe_without  edge_vs_QQQ
+2020-03-13     1 META GOOGL MSFT -0.0067 0.0847    0.1123          2.1310       0.0276
+2021-10-05     1  META AMZN AAPL  0.0105 0.0135    0.0149          2.1644       0.0014
+2022-01-24     5 AMZN GOOGL NVDA  0.0004 0.0003    0.0039          2.1746       0.0036
+2022-09-26     3 MSFT GOOGL AMZN  0.0010 0.0161    0.0258          2.1521       0.0097
+2022-10-03     1 AAPL MSFT GOOGL  0.0075 0.0235    0.0319          2.1517       0.0084
+2024-04-22     1  MSFT NVDA AVGO  0.0077 0.0101    0.0215          2.1578       0.0115
+2025-03-11     2  TSLA AMZN META  0.0012 0.0089    0.0566          2.1293       0.0478
+2025-03-14     1  AAPL AMZN TSLA  0.0052 0.0242    0.0259          2.1532       0.0017
+2025-04-07     3  AAPL AVGO META  0.0700 0.1025    0.1054          2.1781       0.0029
+2026-03-30     2 MSFT META GOOGL  0.0181 0.0260    0.0579          2.1440       0.0320
+2026-11-06     1 NVDA GOOGL AVGO  0.0098 0.0140    0.0143          2.1643       0.0003
+2026-11-23     1 NVDA GOOGL META  0.0077 0.0700    0.1479          2.1640       0.0779
+oversold beats QQQ in 12/12; edge sum +0.2249, without the best episode +0.1469

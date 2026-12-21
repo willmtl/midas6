@@ -1,5 +1,6 @@
 # Gateway runs all the time (IBC logs in, restarts it daily; approve the IBKR Mobile 2FA push about weekly);
-# the wheel runs once a day near the close:  docker compose run --rm wheel [--dry]
+# the wheel runs once a day near the close:  docker compose run --rm wheel [--dry], then the A+D+H overlays:
+# docker compose run --rm overlays [--dry]
 services:
   gateway:
     build: gateway
@@ -12,5 +13,12 @@ services:
     network_mode: service:gateway      # Gateway's API on 127.0.0.1:4002, not exposed anywhere else
     env_file: .env
     volumes: [./state:/data]           # wheel_state.json
+  overlays:
+    build: .
+    profiles: [run]
+    network_mode: service:gateway
+    env_file: .env
+    volumes: [./state:/data]           # overlays_state.json, next to wheel_state.json
+    entrypoint: ["python", "/app/overlays_live.py"]
 volumes:
   jts-settings:

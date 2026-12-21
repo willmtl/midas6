@@ -1,0 +1,12 @@
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             26.84/1.64/-11.04        26.84/1.64/-11.04        26.84/1.64/-11.04        26.84/1.64/-11.04        -7.83  -1.60 -12.65    1.04x    0.0%
+A+3D base (mid)                         32.82/2.14/ -9.68        39.80/2.14/-12.32        38.07/2.03/-13.57        37.93/2.02/-13.57        -2.13  -7.38  -2.59    1.15x   23.2%
+A+3D take 3x, wait                      33.77/2.03/-11.07        40.00/2.03/-12.93        38.26/1.93/-13.57        38.12/1.92/-13.57        -1.94 -11.23  +1.40    1.15x   23.2%
+A+3D take 4x, wait                      33.52/2.19/ -9.50        41.05/2.19/-12.32        39.30/2.08/-13.57        39.16/2.07/-13.57        -0.89  -6.77  -0.60    1.15x   23.2%
+A+3D take 5x, wait                      33.13/2.16/ -9.70        40.22/2.15/-12.32        38.48/2.04/-13.57        38.34/2.04/-13.57        -1.72  -7.62  -1.39    1.15x   23.2%
+A+3D take 6x, wait                      32.81/2.14/ -9.69        39.75/2.13/-12.32        38.01/2.02/-13.57        37.88/2.02/-13.57        -2.18  -7.48  -2.59    1.15x   23.2%
+A+3D take 4x held spread x0.5           31.68/2.17/ -9.36        36.76/2.17/-10.99        35.92/2.11/-10.99        35.79/2.11/-11.00        +1.23  +6.59  -2.78    1.08x    1.0%
+A+3D take 4x held spread x1.5           35.22/2.19/ -9.92        45.42/2.19/-13.63        42.68/2.03/-17.38        42.54/2.02/-17.38        -7.78 -19.67  +1.60    1.23x   31.6%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.

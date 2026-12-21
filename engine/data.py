@@ -3,10 +3,11 @@ Sources (see README "Data providers"):
 - ThetaData VALUE  : option EOD chains with closing bid/ask (2020-01+), option NBBO quotes at 1m/5m (2020+).
                      No vendor IV/greeks on this tier -> engine.vol computes them from quote midpoints.
 - Polygon          : stock daily bars (raw + split-adjusted), 5m stock bars, splits, dividends.
-- EODHD            : earnings report dates with before/after-market flag, EPS actual/estimate.
+- EODHD            : earnings report dates with before/after-market flag, EPS actual/estimate; stock daily bars
+                     before Polygon's first bar (~10 years back) or for symbols Polygon lacks.
 - FRED (no key)    : 3M T-bill (DTB3) for cash interest / BS rate, USD/CAD (DEXCAUS).
 Run inside the backend image:  deck-stack exec backend -- python -m engine.data fetch --start 2020-01-01"""
-import os, io, json, time, argparse, datetime as dt, urllib.request, urllib.parse
+import os, io, json, time, argparse, datetime as dt, urllib.error, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pandas as pd
@@ -52,6 +53,11 @@ def _cached(name, build):
     return df
 
 
+def _eodhd(path, **params):
+    q = urllib.parse.urlencode({"api_token": os.environ["EODHD_API_KEY"], "fmt": "json", **params})
+    return json.loads(_get(f"https://eodhd.com/api/{path}?{q}")) or []
+
+
 def _polygon(path, **params):
     params["apiKey"] = os.environ["POLYGON_API_KEY"]
     out, url = [], "https://api.polygon.io" + path + "?" + urllib.parse.urlencode(params)
@@ -75,12 +81,37 @@ def bars(tk, start="2019-01-01", end=None):
         for adj in ("false", "true"):
             rows = [r for sym, a, b in _segments(tk, start, end)
                     for r in _polygon(f"/v2/aggs/ticker/{sym}/range/1/day/{a}/{b}", adjusted=adj, limit=50000)]
-            frames.append(pd.DataFrame(rows).assign(date=lambda d: pd.to_datetime(d["t"], unit="ms").dt.normalize())
-                          .set_index("date"))
+            frames.append(pd.DataFrame(rows, columns=["t", "o", "h", "l", "c", "v"])
+                          .assign(date=lambda d: pd.to_datetime(d["t"], unit="ms").dt.normalize()).set_index("date"))
         raw, adj = frames
-        return pd.DataFrame({"open": raw["o"], "high": raw["h"], "low": raw["l"], "close": raw["c"],
-                             "volume": raw["v"], "adj_close": adj["c"], "adj_open": adj["o"],
-                             "adj_high": adj["h"], "adj_low": adj["l"]}).dropna(subset=["close"])
+        df = pd.DataFrame({"open": raw["o"], "high": raw["h"], "low": raw["l"], "close": raw["c"],
+                           "volume": raw["v"], "adj_close": adj["c"], "adj_open": adj["o"],
+                           "adj_high": adj["h"], "adj_low": adj["l"]}).dropna(subset=["close"])
+        # Polygon keeps ~10 years and lacks many OTC/foreign symbols: EODHD fills the days before its first bar
+        # fetch 5 days past the join too: they show whether EODHD's company is the one Polygon has there
+        first = str(df.index[min(4, len(df) - 1)].date()) if len(df) else end
+        try:
+            # EODHD keys the whole history by today's symbol (META.US, not FB.US)
+            old = _eodhd(f"eod/{tk.replace('.', '-')}.US", **{"from": start, "to": first}) if start <= first else []
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            old = []  # symbol unknown to EODHD
+        if not old:
+            return df
+        old = pd.DataFrame(old).assign(date=lambda d: pd.to_datetime(d["date"])).set_index("date")
+        both = old.index.intersection(df.index)
+        if len(both) and ((old.loc[both, "close"] / df.loc[both, "close"] - 1).abs().median() > .02):
+            return df  # reused symbol: EODHD has today's holder, Polygon an earlier company (BBBY: Overstock vs Bed Bath)
+        # split-adjust like Polygon (to today's shares, no dividends): divide by every later split's ratio
+        factor = pd.Series(1.0, index=old.index)
+        for sp in _eodhd(f"splits/{tk.replace('.', '-')}.US", **{"from": start}):
+            new, was = map(float, sp["split"].split("/"))
+            factor[factor.index < pd.Timestamp(sp["date"])] *= new / was
+        old = pd.DataFrame({"open": old["open"], "high": old["high"], "low": old["low"], "close": old["close"],
+                            "volume": old["volume"], "adj_close": old["close"] / factor, "adj_open": old["open"] / factor,
+                            "adj_high": old["high"] / factor, "adj_low": old["low"] / factor})
+        return pd.concat([old[old.index < df.index.min()] if len(df) else old, df]).dropna(subset=["close"])
     return _cached(f"bars/{tk}_{start}_{end}", build)
 
 
@@ -113,8 +144,7 @@ def earnings(tk):
     Earnings::History (the estimate is as EODHD stores it today; not verified point-in-time)."""
     def build():
         sym = tk.replace(".", "-") + ".US"
-        q = urllib.parse.urlencode({"api_token": os.environ["EODHD_API_KEY"], "fmt": "json", "filter": "Earnings::History"})
-        hist = json.loads(_get(f"https://eodhd.com/api/fundamentals/{sym}?{q}")) or {}
+        hist = _eodhd(f"fundamentals/{sym}", filter="Earnings::History") or {}
         hist = hist if isinstance(hist, dict) else {}                  # ETFs: EODHD answers with a string
         rows = [(e.get("reportDate"), e.get("beforeAfterMarket"), e.get("epsActual"), e.get("epsEstimate"),
                  e.get("surprisePercent")) for e in hist.values() if e.get("reportDate")]
@@ -217,7 +247,9 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     one bulk quote per session, every expiration <= max_dte. One parquet per ticker-year."""
     def build():
         days = bars(tk, f"{year}-01-01", f"{year}-12-31").index
-        def one(d):
+        def one(d):                                              # per-day cache: a dropped fetch resumes
+            return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}", lambda: fetch(d))
+        def fetch(d):
             for sym, _, _ in _segments(tk, d.date(), d.date()):
                 q = lambda exp: _theta_call(lambda c: _chain_frame(c.option_history_quote(
                     symbol=sym.replace(".", ""), expiration=exp, date=d.date(), interval="1m",
@@ -240,6 +272,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
                 if df is not None and len(df):
                     df = df[(df.expiration - d).dt.days <= max_dte]
                     return df.assign(date=d)[["date", "expiration", "strike", "right", "bid", "ask"]]
+            return pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
         with ThreadPoolExecutor(int(os.environ.get("THREADS", 2))) as ex:
             return pd.concat([x for x in ex.map(one, days) if x is not None], ignore_index=True)
     df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)

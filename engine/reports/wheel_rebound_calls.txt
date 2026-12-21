@@ -1,0 +1,20 @@
+Live QQQ wheel: skip below-cost calls (or sell 0.20-delta calls) only when a fast drop / oversold signal says a V-rebound is
+likely (user: "any way to detect those?" after calls below cost were called away on rebounds), 2026-12-20. Mid fills, 422,594 USD.
+Report wheel_rebound_calls.txt.
+
+CAGR / Sharpe / max DD (%); last column: started flat on 2026-10-06 like live
+                                        rule                   all            IS 2020-23             OOS 2024+ since 10-06 %
+             live (0.50 calls below cost ok)  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.99 / 1.75 / -9.97         -3.69
+                            never below cost 23.22 / 1.12 / -36.34 18.88 / 0.87 / -36.34 29.87 / 1.61 / -16.41         -7.34
+          no call below cost if RSI(14) < 30 31.35 / 1.77 / -11.95 33.86 / 1.87 / -11.27 28.92 / 1.67 / -11.95         -3.69
+          no call below cost if RSI(14) < 35 31.38 / 1.77 / -11.89 33.97 / 1.87 / -11.27 28.87 / 1.67 / -11.89         -3.69
+        no call below cost if QQQ -7% in 10d 31.35 / 1.77 / -11.95 33.86 / 1.87 / -11.27 28.92 / 1.67 / -11.95         -3.69
+       no call below cost if QQQ -10% in 20d 30.73 / 1.73 / -14.72 33.86 / 1.87 / -11.27 27.53 / 1.59 / -14.72         -3.69
+   no call below cost if QQQ >5% under SMA20 31.38 / 1.77 / -11.89 33.97 / 1.87 / -11.27 28.87 / 1.67 / -11.89         -3.69
+no call below cost if 10d realized vol > 30% 29.33 / 1.64 / -14.68  31.20 / 1.70 / -9.42 27.71 / 1.59 / -14.68         -5.09
+             call delta 0.20 if RSI(14) < 30 28.66 / 1.71 / -11.20 33.99 / 1.88 / -10.83 22.78 / 1.52 / -11.20         -3.69
+             call delta 0.20 if RSI(14) < 35 27.17 / 1.64 / -11.71 31.46 / 1.77 / -11.71 22.55 / 1.51 / -11.30         -3.64
+           call delta 0.20 if QQQ -7% in 10d 28.12 / 1.68 / -11.13 33.53 / 1.84 / -10.99 22.17 / 1.49 / -11.13         -3.64
+          call delta 0.20 if QQQ -10% in 20d 30.58 / 1.68 / -11.66 37.48 / 1.82 / -11.66  22.90 / 1.52 / -9.98         -3.64
+      call delta 0.20 if QQQ >5% under SMA20 29.35 / 1.64 / -11.12 35.33 / 1.76 / -10.89 22.73 / 1.52 / -11.12         -3.64
+   call delta 0.20 if 10d realized vol > 30% 29.39 / 1.62 / -11.66 35.24 / 1.73 / -11.66 22.92 / 1.51 / -10.03         -4.47
