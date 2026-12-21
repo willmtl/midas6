@@ -12681,3 +12681,14 @@ USD/CAD rose 2.1% over 2020-03..2025 and 7.3% in the slide. Daily correlation wi
 in slides the USD tends to rise vs the CAD (2022 here; ~+25% in 2008), so the unhedged USD position cushions a CAD-based
 investor's worst period. FX adds daily noise (Sharpe / Omega lower) but cuts the max DD and improves the slide.
 Read: keep the account in USD, do not hedge the currency. Hedging would remove the one built-in crash cushion.
+
+### 2026-12-21 Put skew as a signal for the put delta (cached real chains, scratchpad skew.py)
+Data: per-day 7d QQQ puts at each delta 2020-03..2025-12 (sold 25% into the spread, cash-settled at expiry, P&L in bps of strike;
+the "put merit" frame). Skew proxy = premium(0.20) / premium(0.50) (median 0.32), z-scored on a trailing year. Halves 2020-22 / 2023-25,
+t with a 5-day HAC (overlapping 7d holds). 1,387 days.
+- Q1, 0.20 put P&L by skew tercile: 2020-22 low 10.7 / mid 17.7 / high 17.3; 2023-25 low 15.2 / mid 12.8 / high 12.7. The order flips.
+- Q2, delta by skew (|z| > 0.5), P&L per trade vs always 0.20 (13.6-15.2 bps): high skew -> 0.10 / low -> 0.30: +0.2 / -0.7;
+  reverse: +1.4 / -0.7; high -> 0.15 / low -> 0.25: +0.5 / -0.2; reverse: +1.2 / -0.0; ATM when z > 1: -0.3 / +2.2 (t 1.5).
+  No rule is better in both halves with |t| > 2.
+- Skew z vs the next 7 days' QQQ move: correlation -0.03 / -0.04 / -0.03 (all, halves).
+Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next week's move; keep 0.20.
