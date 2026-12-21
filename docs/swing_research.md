@@ -1576,3 +1576,19 @@ Mag 7 momentum (top 2 by 126d + QQQ switch, 2013+, CAGR / DD / Sharpe): base 53.
 Crash-bounce trades (ST list 2013+, +20 / 21d / no stop, n 256): base 8.0%; for trades still open at day 21: hold to 42d 11.5%, hold to 63d 13.6%; stay while BETA UP 8.4%, stay while not BETA DOWN/DECOUPLING (max 42d) 10.5%, (max 63d) 11.9%. The state exits lose to simply holding longer. By state on the signal day: STABLE 137, 8.7%; BETA DOWN 26, 9.4%; DECOUPLING 52, 6.8%; BETA UP 41, 6.4% (small samples).
 
 No use as a hold or combined filter either. The finding is that open bounce trades do better held 42-63 days than 21.
+
+### Mix + beta drift + longer holds (backend/mix_beta.py)
+
+4% day swing trades (ST list, +20% target, no stop, ranked, 0.2% cost) with idle cash in the Mag 7 momentum book, 2013+ (CAGR / DD / Sharpe). Momentum alone 53.4/−32/1.51.
+
+| hold | entries | N=5 | N=10 |
+|---|---|---|---|
+| 21d | all | 58.1/−33/1.58 | 59.1/−34/1.62 |
+| 21d | skip BETA UP + DECOUPLING | 58.2/−39/1.58 | 57.7/−36/1.58 |
+| 21d | only STABLE | 57.2/−36/1.57 | 57.4/−34/1.58 |
+| 42d | all | 62.8/−33/1.70 | 61.5/−34/1.68 |
+| 42d | skip BETA UP + DECOUPLING | 62.2/−39/1.67 | 58.8/−36/1.62 |
+| 42d | only STABLE | 59.5/−36/1.63 | 58.4/−34/1.61 |
+| 63d | all | 58.0/−34/1.62 | 59.4/−34/1.65 |
+
+Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
