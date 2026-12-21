@@ -6,11 +6,11 @@ In-sample (IS) 1950-89, out-of-sample (OOS) 1990+. Month class: up > +1%, down <
 Base P(down): IS 42%, OOS 36%, SPY 35%.
 
 Scripts / full output:
-- `engine/experiments/month_seasonality.py` -> `engine/reports/month_seasonality.txt` (base rates, calendar month,
+- `engine/experiments/month_seasonality.py` -> `engine/reports/month_seasonality.md` (base rates, calendar month,
   streaks, 3-month patterns, momentum quintiles, streak x month, presidential cycle, January barometer, IS rule search)
-- `engine/experiments/month_seasonality2.py` -> `engine/reports/month_seasonality2.txt` (which Septembers are bad,
+- `engine/experiments/month_seasonality2.py` -> `engine/reports/month_seasonality2.md` (which Septembers are bad,
   cycle x month, midterm year, decennial, turn-of-month daily, naive-Bayes score, strategies)
-- `engine/experiments/month_seasonality3.py` -> `engine/reports/month_seasonality3.txt` (month x 10-month MA,
+- `engine/experiments/month_seasonality3.py` -> `engine/reports/month_seasonality3.md` (month x 10-month MA,
   T-bill strategies, IS-picked month sets judged OOS)
 - Run: `deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/<script>.py`
 
@@ -96,7 +96,7 @@ Cycle x month grid: 48 cells, 3 agree across halves (~2-3 expected by chance per
 - IS rule search over (calendar month x streak class x N), n >= 10, P(down) >= 60%: 4 pass of ~169 (chance ~8);
   only "Sep after an up month" stays > 55% OOS (62% / 56%), which is the September effect again.
 
-## Appendix: every other result (full tables in `engine/reports/month_seasonality{,2,3}.txt`)
+## Appendix: every other result (full tables in `engine/reports/month_seasonality{,2,3}.md`)
 - Base P(down): IS 1950-89 42% (P<-5% 8%), OOS 1990+ 36% (10%), ALL 1928+ 40% (11%), SPY 1993+ 35% (9%).
 - Calendar month P(down) ALL 1928+: Jan 37, Feb 48, Mar 39, Apr 34, May 39, Jun 43, Jul 39, Aug 41, Sep 55 (p 0.005),
   Oct 41, Nov 38, Dec 28 (p 0.010). Strongest months both halves: Dec (28% / 28%), Nov (35 / 27), Apr (32 / 27).
@@ -128,6 +128,59 @@ Cycle x month grid: 48 cells, 3 agree across halves (~2-3 expected by chance per
 - With T-bill cash: skip May-Oct if below MA 7.72 / -30 IS, 9.34 / -32 OOS, 11.14 / -30 SPY; skip Sep and below MA
   8.28 / -22 IS, 8.00 / -22 OOS, 9.60 / -22 SPY.
 - Data caveat: ^GSPC is price only (no dividends, ~2-4%/yr less than total return); SPY rows are total return.
+
+## Is it tradable? (round 4, `engine/experiments/month_seasonality4.py` -> `engine/reports/month_seasonality4.md`)
+
+Rule: at each month-end close, if the index is below its 10-month MA and the next month is Feb, Jun or Sep, hold
+T-bills (SGOV/BIL) for that month, else hold the index. 1.3-1.4 switches a year, in the market 94%.
+
+Execution and costs (excess CAGR vs buy & hold):
+
+| variant | ^GSPC OOS 1990+ | SPY TR 1993+ |
+|---|---|---|
+| signal and trade at month-end close, 0 bp | +2.97 pts (DD -33% vs -53%) | +2.85 pts (DD -32% vs -51%) |
+| same, 5 bp per switch | +2.89 | +2.77 |
+| same, 25 bp per switch | +2.58 | +2.46 |
+| signal from the day-before close, trade at the last close | +2.92 (5 bp) | +3.00 (5 bp) |
+| signal at close, trade next morning's open (SPY) | - | +2.74 (0 bp), +2.35 (25 bp), DD -30% |
+
+MA length (5 bp, excess IS / OOS / SPY): 6m +1.9 / +2.1 / +2.4; 8m +1.6 / +2.8 / +3.0; 9m +1.6 / +2.9 / +3.2;
+10m +1.6 / +2.9 / +2.8; 11m +1.5 / +2.7 / +2.7; 12m +1.3 / +2.8 / +2.7; 14m +1.3 / +2.9 / +3.2. Not tuned to 10.
+
+All 220 three-month sets ("skip the set when below MA"): IS vs OOS excess rank correlation +0.54 (month ranking
+persists); median set OOS -0.27 pts and only 42% of sets beat buy & hold OOS, so being out in random downtrend
+months does not help: the months matter. Feb/Jun/Sep: IS rank 5/220, OOS rank 1/220. IS top-10 sets: OOS mean
++1.27 pts, 9 of 10 positive (2/5/9 +1.23, 5/6/9 +1.36, 5/9/11 -0.02, 5/8/9 +0.64, 2/6/9 +2.89, 5/7/9 +0.22, 2/5/6
++0.93, 2/9/11 +1.51, 2/8/9 +2.18, 2/7/9 +1.76). IS bottom-10 sets: OOS mean -1.44 pts. September is in 9 of the
+top 10.
+
+Markets never used to pick the months (own 10m MA, 5 bp): every one beats buy & hold with a smaller drawdown.
+
+| market | B&H CAGR / DD | rule | excess | skipped months: n, down, mean |
+|---|---|---|---|---|
+| ^IXIC 1971+ | 10.27% / -75% | 12.78% / -59% | +2.51 | 41, 63%, -2.36% |
+| QQQ 2000+ | 8.40% / -81% | 12.89% / -60% | +4.49 | 23, 65%, -4.04% |
+| IWM 2001+ | 8.39% / -52% | 9.57% / -45% | +1.18 | 21, 48%, -1.01% |
+| EFA 2002+ | 7.25% / -57% | 9.55% / -40% | +2.30 | 22, 64%, -2.12% |
+| EWJ 1997+ | 3.69% / -58% | 4.82% / -48% | +1.13 | 36, 47%, -0.69% |
+| EWG 1997+ | 5.89% / -64% | 9.45% / -48% | +3.56 | 30, 63%, -2.80% |
+| ^FTSE 1984+ | 5.39% / -49% | 7.07% / -33% | +1.68 | 40, 55%, -1.37% |
+| ^N225 1965+ | 6.39% / -81% | 7.63% / -62% | +1.24 | 67, 52%, -0.66% |
+| ^GDAXI 1988+ | 8.19% / -68% | 12.44% / -33% | +4.25 | 31, 71%, -4.21% |
+
+Plain trend filter (out every below-MA month) on the same markets: smaller DD (-27..-44%) but CAGR at or below buy &
+hold on most; the Feb/Jun/Sep version keeps the return.
+
+Every SPY month the rule sat out (1993+, n 23, 78% down, mean -3.27%, median -2.55%): 1994-06 -2.3, 1998-09 +6.4,
+2001-02 -9.5, 2001-06 -2.4, 2001-09 -8.2, 2002-02 -1.8, 2002-06 -7.4, 2002-09 -10.5, 2003-02 -1.3, 2004-09 +1.0,
+2008-02 -2.6, 2008-06 -8.4, 2008-09 -9.4, 2009-02 -10.7, 2009-06 -0.1, 2010-09 +9.0, 2011-09 -6.9, 2015-09 -2.6,
+2016-02 -0.1, 2019-02 +3.2, 2019-06 +7.0, 2022-06 -8.2, 2022-09 -9.2.
+
+Verdict: tradable as a low-turnover overlay (one or two switches a year, SPY <-> SGOV/BIL at the close, costs < 0.1
+pt/yr). Caveats: the 23 skipped months come from about 5 bear markets (2001-03, 2008-09, 2011, 2015-16, 2022), so the
+effective sample is small; it loses in V-shaped recoveries (1998-09, 2010-09, 2019-02/06, -29 pts cumulative in the
+2010s); in a taxable account each exit realises gains (use an IRA or a tax-free swap such as a futures/put hedge).
+Expect about +1.5-3 pts a year and a much smaller drawdown over a full cycle, nothing in bull-only years.
 
 ## Open
 - Live check: SPY Nov 2026 close 730.54 vs 10-month MA 727.82 — barely above, so no skip signal now; next flagged

@@ -1,3 +1,4 @@
+```text
 ^GSPC months 1928-01..2026-11 n=1187; SPY TR 1993-02..2026-11 n=406
 
 ==============================================================================================================
@@ -500,3 +501,4 @@ skip May-Oct             CAGR=+6.59% maxDD=-30.5% inMkt=49%
 skip after 3+ up         CAGR=+8.74% maxDD=-48.8% inMkt=82%
 skip after 3+ neutral    CAGR=+10.62% maxDD=-50.8% inMkt=100%
 skip when cum12<0        CAGR=+10.84% maxDD=-19.4% inMkt=82%
+```
