@@ -1174,3 +1174,16 @@ Portfolio 2017-2026 (swing_pit.py; ranked, 0.2% cost, daily mark-to-market, CAGR
 Only 42 signals have cached IV; 8 IV-not-lower (+11.2% per trade, 75% win) vs 34 lower (+5.2%, 77%).
 As a hard filter it leaves 6 trades (cash idle, 1.5-2.4%/yr); as a rank it changes nothing (9.0% vs 9.6% at N=3).
 Too few signals to use; keep it as an alert note only.
+
+Exits on the PIT universe (swing_pit.py, 2017+, 497 signals; per trade mean / win / worst; portfolio N=10 ranked, idle in SPY):
+
+| Exit | all rules | portfolio | no RSI first < 25 | portfolio |
+|---|---|---|---|---|
+| +20, no stop, 21d | +6.7%, 72%, -62% | 19.0% / -35% | +7.0%, 74%, -29% | 18.1% / -30% |
+| no target, 21d | +7.6%, 70%, -62% | 19.2% / -34% | +6.8%, 72%, -29% | 16.1% / -30% |
+| +20, -30 stop, 21d | +6.0%, 71%, -49% | 16.7% / -37% | +6.7%, 73%, -30% | 17.8% / -30% |
+| +20, no stop, 42d | +8.3%, 73%, -60% | 17.3% / -35% | +8.1%, 72%, -57% | 16.9% / -30% |
+| +30, no stop, 42d | +8.7%, 69%, -60% | 18.1% / -34% | +8.0%, 69%, -57% | 14.3% / -31% |
+
++20% / no stop / 21 sessions stays the pick: 42 sessions earns more per trade but less per year (slots tied up). A -30% stop
+hurts. Scanner and alert now say ~10 positions of ~10%, idle cash in SPY.
