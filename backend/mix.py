@@ -6,7 +6,7 @@ from mag7 import M7, P, Q, mom, run, stats
 from swing_portfolio import sim
 from swing_scanner import ST, scan
 
-sw = Q > Q.rolling(200).mean()
+sw = Q > Q.rolling(150).mean()   # 150d: wins on Mag 7, PIT 10 and PIT 20 (mom_pit.py)
 mr = run(mom(P, sw=sw))   # momentum book daily returns, 2013+
 mb = (1 + mr).cumprod()
 qb = (1 + Q.pct_change().fillna(0) * sw.shift().fillna(False)).cumprod().loc["2013":]   # QQQ only above its 200d
@@ -29,7 +29,7 @@ print(f"{'':52} 2013-2026 CAGR / DD")
 print(f"{'momentum top 2 + switch alone':52} {stats(mr)}")
 for lab, T in (("ST list", tr), ("Mag 7 only", m7)):
     for N in (5, 10):
-        for park, pl in ((qb, "QQQ above 200d"), (mb, "momentum book")):
+        for park, pl in ((qb, "QQQ above 150d"), (mb, "momentum book")):
             n, cg, dd, e = sim(T, N, .002, cal.to_series(), park, True)
             print(f"swing {lab:10} N={N:<2} idle in {pl:15} trades {n:3}  {cg:5.1f}% {dd:4.0f}%  | 2020+ {stats(e.pct_change().fillna(0)['2020':])}")
     _, _, _, e = sim(T, 10, .002, cal.to_series(), qb, True)

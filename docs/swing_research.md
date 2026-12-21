@@ -1784,3 +1784,5 @@ what the MACD cross doesn't capture. The 4% day is doing the work: without it th
 With windows of 6+ sessions and the −20% drop it edges the playbook in both periods (60/−31 vs 58.3/−33; 2013-19 +1 pt,
 2020+ +2 pts), stable across 6-8 sessions. Small: within noise of one rule choice. Any drop / −10% win 2020+ only. Adding it
 on top of the playbook doesn't help (the slots are already full).
+
+Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
