@@ -49,7 +49,8 @@ def _cached(name, build):
         return pd.read_parquet(fp)
     df = build()
     fp.parent.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(fp)
+    df.to_parquet(tmp := fp.with_suffix(f".{os.getpid()}.tmp"))
+    tmp.replace(fp)  # a run killed mid-write (or two runs at once) must not leave a broken cache file
     return df
 
 

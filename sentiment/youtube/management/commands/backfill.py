@@ -24,7 +24,8 @@ class Command(BaseCommand):
     def handle(self, weeks, **_):
         today = datetime.now(timezone.utc).date()
         this_monday = today - timedelta(days=today.weekday())
-        done = set(Video.objects.values_list("week", flat=True).distinct())
+        # weeks this command stored: trending/Kaggle videos (all with a Trending row) are not that week's top 50
+        done = set(Video.objects.filter(trending__isnull=True).values_list("week", flat=True).distinct())
         for i in range(1, weeks + 1):
             week = this_monday - timedelta(weeks=i)
             if week in done:
