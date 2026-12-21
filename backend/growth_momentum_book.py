@@ -35,7 +35,7 @@ def stats(r, bench=None, bull=None):
     eq = (1 + r).prod(); yrs = len(r) / 12.0
     o = {"n": int(len(r)), "total_pct": float((eq - 1) * 100), "cagr_pct": float((eq ** (1 / yrs) - 1) * 100) if eq > 0 else -100.0,
          "sharpe": float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0,
-         "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)}
+         "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)}
     if bench is not None:
         b = bench.reindex(r.index).fillna(0.0)
         o["vs_spy_pp"] = float(((eq - 1) - ((1 + b).prod() - 1)) * 100)
@@ -49,6 +49,9 @@ def main():
     growth = [g for g in GROWTH if g in config.SECTOR_ETFS]
     etf_daily = load_candles(sorted(set(config.SECTOR_ETFS.values())) + ["SPY", "QQQ"])
     etf_m = pd.DataFrame({n: etf_daily[e]["Close"].resample("ME").last() for n, e in config.SECTOR_ETFS.items() if e in etf_daily and etf_daily[e] is not None})
+    _last = etf_daily["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     midx = etf_m.index[etf_m.index >= "2016-01-01"]
     topaccel = {d: set(accel.loc[d].dropna().nlargest(TOP_ACCEL).index) if d in accel.index and accel.loc[d].notna().any() else set() for d in midx}
@@ -115,7 +118,7 @@ def main():
             lab = f"{sname}{'+accelgate' if gate else ''}"
             lg = book(sig, "long", sleeve_gate=gate); ls = book(sig, "ls", sleeve_gate=gate)
             st = stats(lg, bench=spyv, bull=bull); ls_st = stats(ls); hv = halves(lg, spyv)
-            eqb = (1 + lg.dropna()).prod(); vq = float((eqb - 1) * 100 - res["qqq"]["total_pct"])
+            eqb = (1 + lg.dropna()).prod(); vq = float((eqb - (1 + qqqv.reindex(lg.dropna().index).fillna(0.0)).prod()) * 100)  # QQQ over the SAME months
             st["vs_qqq_pp"] = vq; st["long_short_sharpe"] = ls_st.get("sharpe", 0); st["halves"] = hv
             res["arms"][lab] = st
             print(f"{lab:>22} {st.get('total_pct',0):>+7.0f}% {st.get('cagr_pct',0):>+5.1f}% {st.get('sharpe',0):>5.2f} "

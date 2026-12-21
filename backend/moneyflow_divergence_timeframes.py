@@ -50,10 +50,11 @@ def cap_bucket(tk):
     return "micro(<0.5B)" if mc < 5e8 else "small(<2B)" if mc < 2e9 else "large(>=2B)"
 
 
-spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte=START).values_list("date", "close")),
+spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2013-01-01").values_list("date", "close")),
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
-spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-spy_bull_d = spy_c > spy_c.rolling(200).mean()
+spy_full = spy.set_index("date")["close"].astype(float).sort_index()
+spy_bull_d = (spy_full > spy_full.rolling(200).mean())[spy_full.index >= START]   # MA warmed up pre-START (was NaN->bear for 2014-15)
+spy_c = spy_full[spy_full.index >= START]
 
 
 def tf_ohlcv(h, l, c, v, tfname, rule, idx):
@@ -83,6 +84,7 @@ def calc_inds(h, l, c, v):
 tf_idx, tf_spy_bull, tf_spy_fwd = {}, {}, {}
 for tfname, (rule, _p) in TF.items():
     idx = spy_c.index if tfname == "daily" else spy_c.resample(rule).last().index
+    idx = idx[idx <= spy_c.index[-1]]   # drop partial last week/month (data ends mid-period; label > last session)
     stf = spy_c.reindex(idx) if tfname == "daily" else spy_c.resample(rule).last().reindex(idx)
     tf_idx[tfname] = idx
     tf_spy_bull[tfname] = (spy_bull_d.reindex(idx) if tfname == "daily" else spy_bull_d.resample(rule).last().reindex(idx)).fillna(False)
@@ -135,28 +137,39 @@ for tfname in TF:
 
 def run_book(P, ind, regime, hold, cost_bps, cols=None, min_n=5, member=None):
     FIREDdf, spy_bull, idx = P["fired"][ind], P["spy_bull"], P["idx"]
-    fwd = P["fwd1"] if hold == 1 else P["fwd2"]
+    # hold>1 = staggered tranches (1/hold of book formed each bar, each held `hold` bars): per-bar return is the mean
+    # of the live tranches' 1-bar returns. (Was: compounding the full 2-bar fwd return every bar = double-counting.)
+    fwd = P["fwd1"]; fwdh = P["fwd1"] if hold == 1 else P["fwd2"]
     if cols is not None:
         keep = [c for c in cols if c in FIREDdf.columns]
-        FIREDdf = FIREDdf[keep]; fwd = fwd[keep]
+        FIREDdf = FIREDdf[keep]; fwd = fwd[keep]; fwdh = fwdh[keep]
     pr, turns, held, prev = [], [], [], set()
-    for d in idx[:-hold]:
-        if regime == "bear" and bool(spy_bull.get(d, False)):
-            pr.append(0.0); held.append(0); continue
-        if regime == "bull" and not bool(spy_bull.get(d, False)):
-            pr.append(0.0); held.append(0); continue
-        row = FIREDdf.loc[d].astype(bool); frow = fwd.loc[d]
-        nm = [t for t in row.index if bool(row[t]) and pd.notna(frow[t])]
-        if member is not None and d in member.index:      # PIT top-N membership at THIS period (no look-ahead)
-            md = member.loc[d]
-            nm = [t for t in nm if t in md.index and bool(md[t])]
+    tr = []   # tranche name-lists by formation bar
+    didx = idx[:-hold]
+    for d in didx:
+        nm = []
+        if not ((regime == "bear" and bool(spy_bull.get(d, False))) or
+                (regime == "bull" and not bool(spy_bull.get(d, False)))):
+            row = FIREDdf.loc[d].astype(bool); frow = fwdh.loc[d]
+            nm = [t for t in row.index if bool(row[t]) and pd.notna(frow[t])]
+            if member is not None and d in member.index:      # PIT top-N membership at THIS period (no look-ahead)
+                md = member.loc[d]
+                nm = [t for t in nm if t in md.index and bool(md[t])]
         if len(nm) < min_n:
-            pr.append(0.0); held.append(0); prev = set(); continue
-        r = fwd.loc[d, nm].clip(-1.0, 1.5).mean()
-        cur = set(nm); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
-        pr.append(float(r) - turn * 2 * cost_bps / 1e4 / hold); turns.append(turn); prev = cur
-        held.append(len(nm))
-    return pd.Series(pr, index=idx[:-hold]), (np.mean(turns) if turns else 0), (np.mean([h for h in held if h]) if any(held) else 0)
+            nm = []
+        cost = 0.0
+        if nm:
+            cur = set(nm); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
+            cost = turn * 2 * cost_bps / 1e4 / hold; turns.append(turn); prev = cur
+        else:
+            prev = set()
+        held.append(len(nm)); tr.append(nm)
+        k = len(tr) - 1; r = 0.0
+        for j in range(max(0, k - hold + 1), k + 1):
+            if tr[j]:
+                r += float(fwd.loc[d, tr[j]].clip(-1.0, 1.5).fillna(0.0).mean()) / hold
+        pr.append(r - cost)
+    return pd.Series(pr, index=didx), (np.mean(turns) if turns else 0), (np.mean([h for h in held if h]) if any(held) else 0)
 
 
 def stats(pr, ppy, bench=None):
@@ -166,7 +179,7 @@ def stats(pr, ppy, bench=None):
     eq = np.cumprod(1 + pr.values); yrs = len(pr) / ppy
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = pr.mean() / pr.std() * math.sqrt(ppy) if pr.std() > 0 else 0.0
-    dd = float((eq / np.maximum.accumulate(eq) - 1).min() * 100); hit = float((pr.values > 0).mean() * 100)
+    dd = float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100); hit = float((pr.values > 0).mean() * 100)
     o = {"n": int(len(pr)), "total_pct": float((eq[-1] - 1) * 100), "cagr_pct": float(cagr),
          "sharpe": float(sh), "maxdd_pct": dd, "hit_pct": hit}
     if bench is not None:

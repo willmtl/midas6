@@ -34,7 +34,10 @@ def build_panels():
         cur.execute("SET max_parallel_workers_per_gather = 0")
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")), columns=["date", "close"])
     spy["date"] = pd.to_datetime(spy["date"]); spy_m = spy.set_index("date")["close"].astype(float).resample("ME").last()
-    midx = spy_m.index[spy_m.index >= "2015-06-01"]; midx_ts = np.array([d.value for d in midx], dtype="int64")
+    midx = spy_m.index[spy_m.index >= "2015-06-01"]
+    if spy["date"].max() + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
+    midx_ts = np.array([d.value for d in midx], dtype="int64")
     close_m, dvol_m = {}, {}
     for i in range(0, len(universe), 200):
         q = Candle.objects.filter(ticker__in=universe[i:i + 200], interval="1d", date__gte="2014-06-01").values_list("ticker", "date", "close", "volume")
@@ -69,6 +72,7 @@ def build_panels():
 
 def momentum_book(cols, midx, spy_m, close_m, dvol_m, mcap, lo, hi, look=6):
     fret = close_m.shift(-1) / close_m - 1.0
+    fret = fret.where(fret.notna() | close_m.isna(), 0.0)   # delisted next month = cash (was dropped via fret.notna() = look-ahead)
     mom = close_m / close_m.shift(look) - 1.0
     eligible = (dvol_m >= DOLLAR_VOL_FLOOR) & close_m.notna() & fret.notna()
     rets, prev = [], set()
@@ -115,9 +119,10 @@ def main():
             cp = capm(pr, spy_fwd)
             # per-year vsSPY
             yr = {}
-            for y in sorted(set(pr.index.year)):
-                p = (1 + pr[pr.index.year == y].dropna()).prod() - 1
-                s = (1 + spy_fwd.reindex(pr.index)[pr.index.year == y].dropna()).prod() - 1
+            ry = (pr.index + pd.offsets.MonthEnd(1)).year   # label by month EARNED (formation Dec -> Jan return)
+            for y in sorted(set(ry)):
+                p = (1 + pr[ry == y].dropna()).prod() - 1
+                s = (1 + spy_fwd.reindex(pr.index)[ry == y].dropna()).prod() - 1
                 yr[int(y)] = round((p - s) * 100, 1)
             key = f"{bname}_mom{look}"
             out["buckets"][key] = {"capm": cp, "yearly_vs_spy_pp": yr}

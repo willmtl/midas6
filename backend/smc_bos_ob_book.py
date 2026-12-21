@@ -55,6 +55,8 @@ def main():
     close = pd.DataFrame(close).sort_index()
     spy_m = close["SPY"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    if close["SPY"].last_valid_index() + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
     cm = close.resample("ME").last().reindex(midx)
     fret = cm.shift(-1) / cm - 1.0
     spy_fwd = spy_m.reindex(midx).shift(-1) / spy_m.reindex(midx) - 1.0
@@ -79,24 +81,41 @@ def main():
         k = str(d.date())
         return k in PITMEM and t in PITMEM[k]
 
+    # hold>1 = staggered tranches: 1/hold of the book formed each month and held `hold` months; per-month return =
+    # mean of live tranches' 1-month returns, cost/hold. (Was: hold-month return / hold, full-book turnover cost.)
+    fret1 = cm.shift(-1) / cm - 1.0
+    fretH = {h: cm.shift(-h) / cm - 1.0 for h in (1, 3)}
+
+    def _tranche(rows, didx, hold):
+        out = []
+        for k, d in enumerate(didx):
+            live = [rows[j] for j in range(max(0, k - hold + 1), k + 1) if rows[j][0]]
+            if not rows[k][0] and not live:
+                out.append(np.nan); continue
+            r = sum(float(fret1.loc[d, nm].fillna(0.0).mean()) for nm, _ in live) / hold
+            out.append(r - rows[k][1])
+        return pd.Series(out, index=didx)
+
     def book(flag_df, hold=1, cost_bps=20.0):
-        rets, prev = [], set()
-        for i, d in enumerate(midx[:-hold]):
-            fr = (cm.shift(-hold) / cm - 1.0).loc[d]
+        rows, prev = [], set()
+        didx = midx[:-hold]
+        for i, d in enumerate(didx):
+            fr = fretH[hold].loc[d]
             names = [t for t in flag_df.columns if pd.notna(fr[t]) and pit_ok(t, d) and bool(flag_df.loc[d, t])]
             if len(names) < 5:
-                rets.append(np.nan); prev = set(); continue
+                rows.append(([], 0.0)); prev = set(); continue
             cur = set(names); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
-            rets.append(float(fr[names].mean()) / hold - turn * 2 * cost_bps / 1e4); prev = cur
-        return pd.Series(rets, index=midx[:-hold])
+            rows.append((names, turn * 2 * cost_bps / 1e4 / hold)); prev = cur
+        return _tranche(rows, didx, hold)
 
     def ctrl_book(hold=1):
-        rets = []
-        for i, d in enumerate(midx[:-hold]):
-            fr = (cm.shift(-hold) / cm - 1.0).loc[d]
+        rows = []
+        didx = midx[:-hold]
+        for i, d in enumerate(didx):
+            fr = fretH[hold].loc[d]
             names = [t for t in cm.columns if t != "SPY" and pd.notna(fr[t]) and pit_ok(t, d)]
-            rets.append(float(fr[names].mean()) / hold if len(names) >= 5 else np.nan)
-        return pd.Series(rets, index=midx[:-hold])
+            rows.append((names if len(names) >= 5 else [], 0.0))
+        return _tranche(rows, didx, hold)
 
     def stats(pr, bench=None):
         pr = pr.dropna()
@@ -105,7 +124,7 @@ def main():
         eq = np.cumprod(1 + pr.values); yrs = len(pr) / 12.0
         o = {"n": int(len(pr)), "cagr_pct": float((eq[-1] ** (1 / yrs) - 1) * 100) if eq[-1] > 0 else -100.0,
              "sharpe": float(pr.mean() / pr.std() * math.sqrt(12)) if pr.std() > 0 else 0.0,
-             "maxdd_pct": float((eq / np.maximum.accumulate(eq) - 1).min() * 100), "avg_names": None}
+             "maxdd_pct": float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100), "avg_names": None}
         if bench is not None:
             b = bench.reindex(pr.index).fillna(0.0)
             o["vs_spy_pp"] = float(((eq[-1] - 1) - (np.cumprod(1 + b.values)[-1] - 1)) * 100)

@@ -13009,3 +13009,34 @@ TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down
   - ps_baseline_study drops names delisting within the horizon.
   - iv_timing depends on chain_5m stamps and vol.* being past-only (unchecked).
 - Not rerun.
+
+## (51) 2026-12-21 bug sweep: scripts 601-660 (3 agents)
+- Formation vs holding labels:
+  - holiday_timing_study treated the label month as the sell month.
+  - growth_regime_overlay peryear and rs_momentum_decompose per-year now use the holding year.
+  - multi_book_blend: FDA `_monthly` is holding-labelled, flagship/book2 formation-labelled; FDA is shifted one month back.
+- Look-ahead:
+  - synthetic_alpha_scan rs_newhi252 was always true (shift(0)); its H1 forward windows crossed SPLIT.
+  - flagship_option_strategies/options_roll/atm_options/iv_selection: the IV lookup reached 3-5 days past the date.
+  - flagship_regime_switch m2_high used the full-sample median; now expanding.
+  - macro_event_sector_drift FRED publish lags.
+  - smc_signal_study weekly TV events entered at the week-start close.
+  - smc_oversold_into PIT key now the prior month-end; squeeze_timing PIT mask shift(1).
+  - rsi14_overlay_altdata entered on the signal close.
+  - rs_vs_spy_book and rs_momentum_decompose: the fret.notna filter dropped names that delisted later.
+- Overlapping holds: moneyflow/rsi_divergence_timeframes and smc_bos_ob_book compounded the full multi-bar return every bar; now staggered tranches. The divergence scripts' SPY 200d MA warmup was read as bear in 2014-15.
+- fda_book: idle days were dropped (CAGR/Sharpe on invested days only) and the entry cost was usually lost.
+- Partial last month/week dropped in about 17 scripts: macro_event_sector_drift, growth_*, winner_sig_by_category, book_blend_study, analyst_breadth_book, rs_*, smc_*, synthetic_ratio_study.weekly, holiday_slippage_study, the divergence timeframes.
+- Expiries past the data end skipped in the flagship option scripts. Their stock benchmark now uses only optionable picks; growth_momentum_book/pit vs QQQ use the same months.
+- Max DD clipped at a 1.0 base in about 20 scripts.
+- Labels: build_served_page (RSI of CLOSE, sign format), meta_sortino_png.
+- Left:
+  - multi_book_blend inverse-vol weights use full-sample vol.
+  - fetch_delisted_growth stores EODHD dividend-adjusted close with raw volume, a different basis from the other candles.
+  - fetch_edgar_filing_dates: an 8-K 2.02 from a late filer may be the next period's release.
+  - sync_etf_rosters (live) and build_fda_ticker_map (name matching) not touched.
+  - FDA studies use approved events only, and fda_acceptance_book's entry date is backed out from the approval date (outcome knowledge).
+  - flagship_vol/iv_selection terciles cut over the full sample.
+  - shortterm_gapdown_distribution drops |overnight|>50% nights.
+  - Many scripts import load_candles from the empty seq_fundamental_study, so they can't run.
+- Not rerun.

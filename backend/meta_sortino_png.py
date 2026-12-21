@@ -61,7 +61,7 @@ ax[1].plot(dt, bh_eq, color="#94a3b8", lw=1.4, ls="--", label=f"Buy & hold {TK} 
 ax[1].axhline(1.0, color="#c3c9d6", ls=":", lw=1)
 ax[1].set_ylabel("growth of $1\n(in-window)", fontsize=10); ax[1].legend(loc="upper left", fontsize=9, framealpha=.92)
 
-# ---- P3 RSI20 of HIGH (color)
+# ---- P3 RSI20 of CLOSE (color)
 shade(ax[2])
 ax[2].plot(dt, rsi20, color="#0d9488", lw=1.5)
 ax[2].axhline(P["green"], color="#16a34a", ls="--", lw=1); ax[2].axhline(P["red"], color="#dc2626", ls="--", lw=1)
