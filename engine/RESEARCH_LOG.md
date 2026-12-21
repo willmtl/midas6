@@ -11436,3 +11436,45 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+## 2026-12-21 Price action on the playbook
+
+No-hindsight playbook (PIT top 100, 2017+, 464 trades). Cell = n, bad% (≤ −10%) / big% (≥ +20%), median. Mix = PIT top 10 / 20
+book + playbook N=10, 2018+ CAGR/maxDD, then 2018-19 | 2020-23 | 2024+.
+
+Signal-bar patterns (true vs false, 2017-19 / 2020-23 / 2024+), none clean:
+- Green signal candle: big 15/31/13% vs 19/37/52% when red; median 2024+ +4 vs +20.
+- Close above the prior day's high: big 12/28/12 vs 21/41/48. Higher low: big 12/29/13 vs 23/41/40.
+- Gap-down open on the signal day: big 27/39/40 vs 15/32/19, but bad 18/17/4 vs 12/7/11.
+- Hammer, engulfing, inside/outside bar, NR7, double-bottom retest: under 25 trades in most periods, nothing stable.
+- Down streak, lower lows, 7+ down days of 10, 52w low in the last 5 days, near the 20d low: bad and big move together.
+- Washout score (red + no higher low + no reclaim + gap-down open, 0-4): 3-4 gives the biggest wins (41-56% big) and the most bad
+  trades (15-19%). Higher variance, not better: as a filter (≥1/2/3) 48.6/47.7/48.2 vs base 49.0 on PIT10; as entry priority 49.3 (+0.3).
+
+Entry-day action (only known after day 1, so only usable as an exit or a delayed entry):
+- Day 1 closes green: bad 2/6/8%, big 28/47/45%; red day 1: bad 23/10/10%, big 7/18/10%. The strongest split found.
+- Day 3 up 5%: big 56/68/63%, bad 0/2/0%.
+- But early exits on it all lose in the mix: red trades recover. PIT10 2018+: d1 close below signal low 47.8, d1 down 3% 48.2,
+  d3 below entry 44.1, d5 below entry 43.4, d5 down 5% 45.8, d10 below entry 43.5 (base 49.0).
+- Enter at the day-1 close only if day 1 is green: 46.0/−42, 2024+ 25.9 vs 36.3 (skips too many winners).
+
+Entry timing (all trades, same +20% / 21d bracket from the new entry):
+
+| entry | PIT10 | PIT20 |
+|---|---|---|
+| day-1 open (base) | 49.0/−42 · 33.4 · 68.3 · 36.3 | 47.7/−45 · 37.4 · 53.7 · 46.8 |
+| signal close | 48.1/−44 · 34.9 · 65.3 · 36.1 | 46.7/−47 · 38.6 · 50.9 · 46.7 |
+| day-1 close | 51.3/−42 · 35.2 · 70.4 · 39.0 | 49.5/−44 · 39.8 · 55.3 · 48.5 |
+| day-2 close | 51.2/−38 · 35.3 · 72.7 · 36.1 | 49.1/−40 · 39.7 · 58.3 · 43.8 |
+| day-3 close | 51.7/−39 · 35.0 · 78.9 · 31.3 | 50.3/−42 · 40.5 · 64.7 · 39.1 |
+
+Day-1 close is the only one ahead in every period, by ~2 pts; with a 20-day hold instead of 21 it is 50.4 / 48.4 and loses 2024+ on
+PIT20 (45.1 vs 46.8). Fragile; the first day after the bounce is often a give-back, but not a rule to adopt yet.
+
+Price-action exits on top of +20% / 21d (PIT10 2018+, day-1 open entry; top-10 trades' share of P&L):
+trail 8% from best close 42.5 (28%); trail 12% 42.0; trail 8% once up 10% 47.7; close < prior 2-day low once up 5% 48.9;
+first red close once up 10% 49.5 (2018-19 32.3 vs 33.4, 2024+ 38.0 vs 36.3); breakeven once up 10% 48.7. None beats the plain
+bracket in every period; trailing stops cut the big wins. Same picture from the day-1 close entry.
+
+Verdict: price action at the signal doesn't separate winners from losers out of sample; what it shows (washouts, day-1 colour)
+moves bad and big trades together, and acting on it after entry costs the rebounds. The plain +20% / 21d bracket stays.
