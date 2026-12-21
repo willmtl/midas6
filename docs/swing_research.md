@@ -1380,3 +1380,24 @@ names in) it adds ~0-1%/yr for -37% vs -29% (N=7). ST overstates it (survivors),
 
 Decision: RSI first < 25 back in as BUY, full size, ~10 positions, ranked first. Against skip-at-7 it earns +1.4%/yr on PIT
 (18.4 vs 17.0, drawdown -33 vs -29) and +0.6%/yr on ST since 1999 (11.8 vs 11.2, drawdown -30 vs -33). Part size only dilutes.
+
+## Exits and holds on the new playbook (RSI<25 in, cash switch, 2026-12-21)
+
+CAGR / max DD, ranked, 0.2% cost, idle cash in SPY only above its 200d. Knobs `TP`, `H`, `SL` on the GRID paths.
+
+| exit | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|
+| **+20%, 21d, no stop (playbook)** | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+| +15%, 21d | 17.9/−37 | 18.5/−33 | 12.4/−31 | 11.3/−30 |
+| +25%, 21d | 15.6/−37 | 17.2/−32 | | |
+| +30%, 21d | 15.3/−37 | 17.4/−32 | 12.4/−32 | 11.6/−31 |
+| no target, 21d | 17.2/−37 | 18.6/−32 | 11.5/−37 | 10.8/−32 |
+| +20%, 15d | 13.1/−37 | 14.3/−33 | 10.1/−29 | 9.8/−26 |
+| +20%, 30d | 19.2/−37 | 18.7/−33 | 12.8/−41 | 12.0/−37 |
+| +20%, 42d | 17.4/−37 | 17.9/−33 | 14.7/−43 | 13.8/−39 |
+| +30%, 42d | 16.3/−37 | 18.1/−32 | 15.0/−45 | 14.4/−41 |
+| +15%, 30d | 15.9/−37 | 17.7/−33 | | |
+| +20%, 21d, −30% stop | 14.4/−41 | 16.2/−35 | 12.0/−31 | 11.1/−30 |
+| +20%, 21d, −20% stop | 15.1/−41 | 15.8/−36 | | |
+
+Playbook stays. Longer holds buy ST return with 7–11 pts deeper drawdown and don't help PIT at 10 positions; stops hurt both; targets are flat within noise.

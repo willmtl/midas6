@@ -26,19 +26,20 @@ def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
 
 if __name__ == "__main__":
     px = yf.download(ST + ["SPY"], start="1998-01-01", auto_adjust=True, progress=False, group_by="ticker")
-    EX = {"old: +10/+20, -20 stop": lambda dd: (.2 if dd <= -.4 else .1, -.2), "new: +20, no stop": lambda dd: (.2, -9)}
+    EX = {"old: +10/+20, -20 stop": lambda dd: (.2 if dd <= -.4 else .1, -.2), "new: +20, no stop": lambda dd: (float(os.environ.get("TP", .2)), float(os.environ.get("SL", -9)))}
     T = {x: [] for x in EX}
     spy = px["SPY"].Close.loc["1999":]
+    H = int(os.environ.get("H", 21))   # exit knobs: H, TP, SL
     for t in ST:
         b = px[t].dropna()
         o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
         for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30)), int(os.environ.get("A", 5)), int(os.environ.get("B", 30)), int(os.environ.get("W", 10))):
             i = b.index.get_loc(pd.Timestamp(d))
-            if d.year >= 1999 and i + 22 <= len(b):
+            if d.year >= 1999 and i + H + 1 <= len(b):
                 for x, f in EX.items():
                     tp, sl = f(dd)
-                    n = days(o, h, l, i, 21, tp, sl)
-                    T[x].append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, tp, sl),
+                    n = days(o, h, l, i, H, tp, sl)
+                    T[x].append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, H, tp, sl),
                                  pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
     print(f"SPY buy & hold 1999+: CAGR {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}%  max DD {100 * (spy / spy.cummax() - 1).min():.0f}%")
     print("exit                     N  trades  cash idle: CAGR maxDD   ranked        idle in SPY   ranked   (cost 0.2%)")

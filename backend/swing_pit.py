@@ -32,8 +32,9 @@ for t, b in C[C.t != "SPY"].groupby("t"):
 if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +20 / 21d, idle in SPY above its 200d)
     S0 = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(float).sort_index()
     tp = (1 + S0.pct_change().fillna(0) * (S0 > S0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["2017":]
-    q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
-         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and ("25" not in k or os.environ.get("ALL25")) for n in [days(o, h, l, i, 21, .2, -9)]]
+    X = int(os.environ.get("H", 21)), float(os.environ.get("TP", .2)), float(os.environ.get("SL", -9))   # exit knobs
+    q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, *X), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
+         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and ("25" not in k or os.environ.get("ALL25")) for n in [days(o, h, l, i, *X)]]
     print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, tp, True, w={(x[3], x[0]): float(os.environ.get("W25", 1)) for x in q if x[2] == -2})]))
     raise SystemExit
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])
@@ -131,7 +132,7 @@ F = {"all": lambda k, t, ix, o, c, i: True,
      "next open below signal close": lambda k, t, ix, o, c, i: o[i + 1] < c[i]}
 for lab, f in F.items():
     q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
-         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k and f(k, t, ix, o, c, i) for n in [days(o, h, l, i, 21, .2, -9)]]
+         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k and f(k, t, ix, o, c, i) for n in [days(o, h, l, i, *X)]]
     print(f"{lab:<30} n {len(q):3}  mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True)]))
 
 print("\nPIT shorter holds, no RSI<25 (idle in SPY)")
@@ -141,14 +142,14 @@ for H in (5, 10, 15, 21):
 
 print("\nPIT size by market trend, no RSI<25, +20 / 21d (idle in SPY)")
 q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
-     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k for n in [days(o, h, l, i, 21, .2, -9)]]
+     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k for n in [days(o, h, l, i, *X)]]
 for lo, hi in [(1, 1), (.5, 1), (.5, 1.5), (1, 1.5), (1, 2), (.5, 2)]:
     w = {(x[3], x[0]): lo if up200.asof(x[0]) else hi for x in q}
     print(f"SPY>200d x{lo}, below x{hi}   " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True, w=w)]))
 
 print("\nPIT RSI<25 at a fraction of a slot (+20 / 21d, ranked, idle in SPY)")
 q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
-     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit for n in [days(o, h, l, i, 21, .2, -9)]]
+     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit for n in [days(o, h, l, i, *X)]]
 for f in (0, .33, .5, 1):
     w = {(x[3], x[0]): f for x in q if x[2] == -2}
     qq = [x for x in q if f or x[2] != -2]
