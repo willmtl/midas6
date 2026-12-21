@@ -1454,3 +1454,15 @@ Playbook stays. The next-open gap-up filter is the PIT winner (22.2/−21) but l
 | −20 to −40%, 4% day within 10 sessions of RSI < 30 (no divergence) | 1109, 13.2/−51, 14.3/−46 | 612, 12.2/−46, 12.6/−43 |
 
 All lose alone and dilute the playbook when added; ST since 1999 not run. The 2nd-dip divergence is what carries the edge.
+
+## Is the 4% day needed? (new playbook, 2026-12-21)
+
+Up-day threshold for both 2nd-dip rules, RSI<25 in, cash switch. CAGR / max DD.
+
+| up-day | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| any (≥ 0%) | 1536 | 9.6/−43 | 12.1/−38 | 11.4/−45 | 11.0/−42 |
+| 2% | 978 | 14.0/−38 | 14.5/−35 | 11.5/−41 | 12.7/−32 |
+| **4% (playbook)** | 497 | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+
+The 4% day is the filter: dropping it triples the trades, halves the mean trade (6.7% to 3.1%) and costs 6 pts a year on PIT with deeper drawdowns.
