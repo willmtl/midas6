@@ -12364,3 +12364,22 @@ Unsure / not fixed:
 - **Fix:** new `swing_scanner.pit_universe(top)` returns DB daily closes (delisted names kept) plus the membership mask, skipping years past the data. All three callers now use it. Smoke-tested against the DB: SIVB is kept to its last bar on 2023-03-09 and the 2099 key is skipped.
 - **Note:** DB closes are split-adjusted but not dividend-adjusted, while yfinance `auto_adjust` is total return. Momentum ranks and returns now exclude dividends, which costs about 1-2%/yr for these large caps, and the change is uniform across variants. Separately, BRK.B is not in the DB under that ticker; that is a data gap, not fixed here.
 - **Rerun needed:** mom_pit, mag7, mix_pit. This is not verified against the earlier numbers.
+
+Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
+and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
+bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
+raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
+when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+## 2026-12-21 Weekly double calendar D on single Mag 7 names (`experiments/mag7_dcal.py`, `reports/mag7_dcal.md`)
+- Question: hold a single name (e.g. MSFT from a 4% day swing trade) and run the stack's D calendar on it instead of QQQ?
+- D rules (0.15-delta 7d put + call shorts, same strikes ~30d long, weekly, $0.65/leg), EOD chains 2020-03 to 2026-12-21, 157 cycles per name.
+- Per cycle on debit, mean / median / win, mid | half way to far side: MSFT -5.0 / -2.2 / 46% | -7.6 / -9.6 / 32%;
+  AAPL +4.8 / +2.0 / 52% | -0.9 / -3.4 / 44%; NVDA -1.7 / -2.7 / 45% | -6.5; AMZN +2.3 / +0.7 / 51% | -2.5 / -3.8 / 43%;
+  META +3.4 / +2.6 / 57% | -2.4 / -1.7 / 45%; GOOGL +1.8 / +0.1 / 50% | -8.9 / -9.1; TSLA +4.2 / +2.2 / 55% | +0.8 / -0.4 / 49%.
+  QQQ reference (dcal_keep.py): +3.41% mid, +1.70% at 25% fill.
+- Stock + D 3%/wk vs stock alone (mid): MSFT 13.94/0.55/-43.98 vs 15.23/0.62/-37.56; AAPL 27.38/0.98 vs 24.90/0.88;
+  NVDA 54.69/1.06 vs 55.99/1.09; AMZN 17.52/0.64 vs 15.80/0.59; META 22.05/0.71 vs 20.91/0.65; GOOGL 24.37/0.84 vs 23.00/0.79;
+  TSLA 38.37/0.85 vs 35.69/0.80. Mid gains vanish at half fill (all but TSLA negative).
+- Verdict: refuted, the QQQ edge does not carry to single names once fills are realistic; MSFT loses even at mid.
+- Caveats: weekly booking, not daily marks; pre-2024 rates are annual averages (FRED 403 here, ThetaData free tier rates 2024+ only).

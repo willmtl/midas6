@@ -254,9 +254,9 @@ def wheel_runs(bt, what):
     return e0, log
 
 
-def dcal_weeks(bt, D=0.25):
+def dcal_weeks(bt, D=0.25, tk="QQQ"):
     """One double calendar per 7d expiry cycle at short delta D: per side (debit, exit value) at mid and at natural."""
-    t, sess = bt.t["QQQ"], bt.sessions
+    t, sess = bt.t[tk], bt.sessions
     a = t.ind.adj; rv = a.pct_change().rolling(20).std(); quiet = rv < rv.rolling(252).median()
     out, i = [], 0
     while i < len(sess) - 1:
