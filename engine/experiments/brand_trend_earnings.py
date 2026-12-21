@@ -28,6 +28,11 @@ ev['week'] = pd.to_datetime(ev['week'])
 spy = data.bars('SPY', start=START)['adj_close']
 
 
+def gap(px, a, z):
+    """Days a..z span a trading pause over 30 days: often a reused symbol (BBBY: Bed Bath to 2023, Beyond from 2025)."""
+    return px.index[max(a, 0):min(z, len(px) - 1) + 1].to_series().diff().max() > pd.Timedelta(days=30)
+
+
 def fwd(px, i):
     return [px.iloc[i + h] / px.iloc[i] - 1 if i + h < len(px) else np.nan for h in H]
 
@@ -59,6 +64,8 @@ for tk, g in ev.groupby('ticker'):
     er['beat'] = (er['eps_actual'] > er['eps_estimate']).where(er['eps_estimate'].notna())
     base_earn.append(er[er['report_date'] >= g['week'].min()])
     for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
+        if gap(px, i, i + 60):
+            continue
         base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
     last = None
     for _, e in g.sort_values('week').iterrows():
@@ -66,7 +73,7 @@ for tk, g in ev.groupby('ticker'):
             continue
         last = e['week']
         i = px.index.searchsorted(e['week'] + pd.Timedelta(days=7))
-        if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14):   # no prices yet at the spike (listed later)
+        if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14) or gap(px, i, i + 60):   # no prices yet at the spike (listed later)
             continue
         nxt = er[er['report_date'] > e['week'] + pd.Timedelta(days=6)].head(1)
         rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
@@ -76,7 +83,7 @@ for tk, g in ev.groupby('ticker'):
                      **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
 
 R = pd.DataFrame(rows)
-bad = (R[[f'ex{h}' for h in H]].abs() > 5).any(axis=1)   # >500%: reused symbol (BBBY after the 2023 bankruptcy)
+bad = (R[[f'ex{h}' for h in H]].abs() > 5).any(axis=1)   # >500%: bad prints the checks above miss
 print('dropped as bad price data:', R.loc[bad, ['ticker', 'week']].to_dict('records'))
 R = R[~bad]
 B = pd.DataFrame(base_ret)

@@ -88,7 +88,8 @@ def bars(tk, start="2019-01-01", end=None):
                            "volume": raw["v"], "adj_close": adj["c"], "adj_open": adj["o"],
                            "adj_high": adj["h"], "adj_low": adj["l"]}).dropna(subset=["close"])
         # Polygon keeps ~10 years and lacks many OTC/foreign symbols: EODHD fills the days before its first bar
-        first = str((df.index.min() - pd.Timedelta(days=1)).date()) if len(df) else end
+        # fetch 5 days past the join too: they show whether EODHD's company is the one Polygon has there
+        first = str(df.index[min(4, len(df) - 1)].date()) if len(df) else end
         try:
             # EODHD keys the whole history by today's symbol (META.US, not FB.US)
             old = _eodhd(f"eod/{tk.replace('.', '-')}.US", **{"from": start, "to": first}) if start <= first else []
@@ -99,6 +100,9 @@ def bars(tk, start="2019-01-01", end=None):
         if not old:
             return df
         old = pd.DataFrame(old).assign(date=lambda d: pd.to_datetime(d["date"])).set_index("date")
+        both = old.index.intersection(df.index)
+        if len(both) and ((old.loc[both, "close"] / df.loc[both, "close"] - 1).abs().median() > .02):
+            return df  # reused symbol: EODHD has today's holder, Polygon an earlier company (BBBY: Overstock vs Bed Bath)
         # split-adjust like Polygon (to today's shares, no dividends): divide by every later split's ratio
         factor = pd.Series(1.0, index=old.index)
         for sp in _eodhd(f"splits/{tk.replace('.', '-')}.US", **{"from": start}):
