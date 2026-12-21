@@ -2146,6 +2146,48 @@ hold 189: mean 0.42, p95 1.24, max 1.94; 2021 1.11. hold 252: mean 0.48, p95 1.3
 Read: in 2021-22 (SPAC boom) the shell book ran ~100-200% gross short on its own sleeve: the 2020-23 shell numbers carry leverage the user
 does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge. User (2026-12-21): reach Sharpe 4 without the shell shorts.
 
+### 2026-12-21 Long-only third stream for Sharpe 4 (`swing_wheel/long_only_streams.py`, `long_only_streams2.py`)
+No shorts, no leverage. Weights set at the close t earn t+1's total return (dividends added on ex-dates). Idle cash earns DTB3, as the stack's cash does. 5 bp per side.
+Blend = (1-w) stack + w stream, daily rebalance. Stack = 'A+3D take 4x, wait', 44.90 / 2.36 / -10.98 (IS 2.53, OOS 2.17).
+**Control first:** st() Sharpe has no risk-free rate, so blending in plain T-bills (corr -0.02) lifts it on its own. The bills blend is 2.41 at w 0.2, 2.44 at 0.3 and 2.54 at 0.5 (IS 2.56 / 2.58 / 2.65, OOS 2.23 / 2.27 / 2.42).
+Each stream below is judged against that bills blend at the same w ("vs bills"), not against 2.36.
+| stream | standalone full \| IS \| OOS (CAGR / Sharpe / DD) | xs-bills Sharpe | corr | best blend Sharpe (w) vs bills | trades: median / mean, top-10 share |
+|---|---|---|---|---|---|
+| RSI2 MR 15 ETFs, 1/15 each (RSI2<10 & >SMA200, exit >SMA5) | 6.40/1.73/-3.40 \| 4.67/1.29/-3.31 \| 8.69/2.29/-3.40 | 0.92 (IS 0.76, OOS 1.12) | +0.16 (IS +0.07, OOS +0.25) | 2.60 (0.5): +0.05 (IS +0.06, OOS +0.06) | 829: +0.71% / +0.44%, 12% |
+| RSI2 MR SPY/QQQ/XLU/XLP/XLV, 33% slots | 7.82/1.41/-4.51 \| 5.20/1.00/-4.51 \| 11.32/1.89/-3.96 | 0.87 (0.64, 1.15) | +0.12 | 2.60 (0.5): +0.05 (IS -0.02, OOS +0.14); 2.50 (0.3): +0.06 | 275: +0.66% / +0.40%, 27% |
+| RSI2 MR same 5, 1/5 each | 6.03/1.67/-3.97 \| 4.00/1.11/-3.97 \| 8.72/2.41/-2.31 | 0.84 (0.59, 1.19) | +0.13 | 2.59 (0.5): +0.05 (IS -0.01, OOS +0.13) | 275: +0.66% / +0.40%, 27% |
+| RSI2 MR 15 ETFs, 20% slots | 8.75/1.10/-6.91 \| 6.21/0.83 \| 12.13/1.43 | 0.73 | +0.16 | 2.46 (0.3): +0.02; w0.5 -0.09 | 829 (same trades) |
+| RSI2 MR TLT/IEF/GLD/DBC/LQD/TIP/SLV | 2.58/0.83/-4.34 \| 1.35/0.49 \| 4.20/1.19 | - | +0.04 | 2.45 (0.5) = bills 2.54 -0.09 | 291: +0.24% / -0.03%, net loss |
+| XA risk parity inv-vol 60d (7 non-equity ETFs) | 2.83/0.39/-18.74 \| 0.85/0.14 \| 5.45/0.92 | - | +0.10 | 2.36 (0.2) < bills | held continuously |
+| XA trend (inv-vol, >SMA200 else bills) | 3.22/0.62/-10.59 \| 1.40/0.27 \| 5.63/1.14 | - | +0.04 | 2.41 (0.3) vs bills 2.44: -0.03 | 47: -2.34% / +5.37%, 147% |
+| XA top-2 6m momentum | 16.82/0.79/-36.19 \| 7.80/0.49 \| 29.62/1.08 | - | +0.03 | 2.47 (0.2): +0.06; w0.3 -0.04 | 32: +0.13% / +8.47%, 122%; 2025 +81% (silver/gold) |
+| XA RP vol-target 8% cap 1x | 2.83/0.42/-14.92 | - | +0.09 | 2.37 (0.2) < bills | - |
+| TLT last 5 sessions of month | 3.25/0.49/-11.07 \| 0.02/0.04 \| 7.58/1.33 | - | -0.02 | 2.42 (0.3) -0.02 | 82: -0.07% / +0.09%, 384% |
+| FOMC pre-drift (SPY close t-1 -> FOMC close) | 2.91/0.81/-4.26 \| 3.60/0.89 \| 2.03/0.70 | - | +0.06 | 2.45 (0.5) -0.09 | 53: -0.11% / +0.01%, 2648% |
+| Buy & hold USMV / SPLV / XLU / XLP / XLV | Sharpe 0.59 / 0.43 / 0.43 / 0.58 / 0.68 | - | +0.34 / +0.28 / +0.23 / +0.20 / +0.27 | all below bills at every w (best XLP 2.32 at 0.2) | - |
+| Buy & hold GLD / TLT | 12.61/0.72/-34.89 ; -6.28/-0.31/-48.35 | - | +0.10 / -0.03 | GLD 2.41 (0.2) = bills; TLT below | - |
+| PEAD control, all reactions, 300 cached names, hold 20 | 11.96/0.59/-33.21 | 0.47 | +0.25 | 2.24 (0.2): -0.17 | 1440: +1.46% / +1.53%, 31%; vs SPY mean -0.05% median -0.34% |
+| PEAD surprise>=5% & reaction up, hold 20 | 9.69/0.60/-31.43 \| 7.57/0.45 \| 12.49/0.92 | 0.44 | +0.21 | 2.31 (0.2): -0.10 | 955: +1.38% / +1.60%, 34%; vs SPY mean -0.00% median -0.46% |
+| PEAD surprise>=5% & reaction >=+4%, hold 20 | 10.51/0.69/-20.36 \| 9.63/0.60 \| 11.66/0.86 | 0.51 | +0.18 | 2.36 (0.2): -0.05 | 761: +1.42% / +1.98%, 37%; vs SPY mean +0.12% median -0.35% |
+| PEAD same, hold 40 | 10.51/0.55/-31.77 | 0.42 | +0.26 | 2.23 (0.2): -0.17 | 574: +2.06% / +3.32%, 37%; vs SPY mean +0.30% median -1.10% (IS +0.19, OOS +0.46) |
+| PEAD placebo surprise<=-5% & down, hold 20 / 40 | 7.69/0.52 ; 4.78/0.31 | 0.35 / 0.20 | +0.15 / +0.24 | below bills | vs SPY mean +0.02% median -0.73% (h20); -0.66% / -1.62% (h40) |
+| MIX 1/3 RSI2-5 + 1/3 XA trend + 1/3 TLT month-end (pre-chosen) | 4.25/1.20/-3.63 \| 1.91/0.52 \| 7.37/2.26 | 0.37 (IS 0.02, OOS 0.91) | +0.05 | 2.45 (0.3): +0.01 | - |
+RSI2 MR 15 ETFs by year (trade-sum / stream): 2020 +52%/+4%, 2021 +101%/+7%, 2022 -19%/+1%, 2023 +25%/+6%, 2024 +49%/+8%, 2025 +66%/+8%, 2026 +89%/+10%.
+PEAD per-trade excess vs SPY by hold-20 bucket, IS / OOS: control -0.44 / +0.56, surprise-up -0.18 / +0.29, surprise + reaction >=4% +0.03 / +0.26, placebo (miss + down) +0.05 / -0.02: the surprise sign adds nothing.
+PEAD runs on the ~300 names with cached EODHD earnings, which are today's names (survivorship). Even so, no bucket beats SPY on the median, and every PEAD book blends below stack alone (corr 0.2-0.3).
+Read:
+- No long-only stream comes near what Sharpe 4 needs. Two streams at corr ~0 give about sqrt(2.36^2 + S^2), so Sharpe 4 needs S ~3.2 on an excess-of-bills basis.
+- The best stream here is the Connors RSI(2) dip-buy on 15 ETFs: excess-of-bills Sharpe 0.92, corr +0.16, many small trades (median +0.71%, top-10 share 12%), positive IS and OOS. It adds only +0.03 to +0.06 over the bills control: about 2.60 at w 0.5, with CAGR falling from 45% to 25%.
+- PEAD, dividends, IPO, TAA, trend and low-vol were refuted before. The cross-asset, calendar and defensive-equity streams are refuted here because they do no better than T-bills in the blend.
+- Unchecked: overlap of the RSI2 ETF stream with the pullback swing sleeve (both buy dips; the sleeve takes the same slot).
+
+### 2026-12-21 Direction 1 (Sharpe 4 without shorts): QQQ put hedge on stress signals (`swing_wheel/stack_put_hedge.py`)
+Real 15:50 NBBO (chain_1550): buy put at ask (7-14 DTE, 3% or 6% OTM by strike/spot), mark mid, sell bid after 5 sessions; one open at a time;
+premium budget 0.25% / 0.50% of the book per trade, added to stack + pullback sleeve (47.99 / 2.45 / -10.98 | IS 2.59 | OOS 44.20 / 2.27).
+Best rows: vol5>30% 3% OTM 0.25% 46.15 / 2.43 / -10.98, OOS 42.39 / 2.28 (hedge P&L sum -0.089); QQQ day<-2% 3% OTM 0.25% 46.18 / 2.42, OOS 43.48 / 2.28;
+vol5>30% 6% OTM 0.25% 44.89 / 2.39; vol5>30% 3% 0.50% 44.30 / 2.39. Always-on weekly roll 3% 0.25% 42.23 / 2.25, 0.50% 36.43 / 1.91;
+QQQ<20d MA 6% 0.50% 37.04 / 1.98. Every hedge loses money in total (sum -0.09 to -0.89) and none lifts Sharpe or the max DD (-10.98 stays).
+Read: refuted. The worst stack days come as gaps (2025-04-04 tariff) the short puts already price in; bought puts cost more than they save.
 ## Price action on the playbook (price_action.py, price_action2.py, price_action_exit.py)
 
 No-hindsight playbook (PIT top 100, 2017+, 464 trades). Cell = n, bad% (≤ −10%) / big% (≥ +20%), median. Mix = PIT top 10 / 20
