@@ -2023,3 +2023,16 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+### 2026-12-21 Sleeve funded from the wheel only while a trade is open (`swing_wheel/swing_sleeve.py`, "funded" rows)
+Each open trade takes w/S of the account out of the wheel; back to the wheel at its exit (no idle cash). shortcut: daily rebalance, fractional wheel size, no restart cost.
+Wheel alone 27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.75. Rows: full | IS 2020-23 | OOS 2024+ | time in trades.
+| entry, filter | w10% S5 | w20% S5 | w30% S10 |
+|---|---|---|---|
+| pullback10 all | 28.40 / 1.66 / -10.88, IS 34.87 / 1.94, OOS 20.47 / 1.29 (16%) | **29.54 / 1.69 / -11.02, IS 36.24 / 1.95, OOS 21.35 / 1.33 (16%)** | 29.27 / 1.68 / -10.95, IS 36.13 / 1.95, OOS 20.89 / 1.31 (10%) |
+| pullback10 QQQ<200d | 27.62 / 1.62 / -10.88, OOS 19.90 / 1.25 (8%) | 27.99 / 1.62 / -11.02, OOS 20.21 / 1.27 (8%) | 27.99 / 1.62 / -10.95, OOS 20.04 / 1.26 (6%) |
+| k0 next open all | 27.75 / 1.62 / -11.41, OOS 20.21 / 1.27 (25%) | 28.24 / 1.62 / -12.11, OOS 20.81 / 1.29 (25%) | 27.94 / 1.60 / -11.76, OOS 20.51 / 1.28 (17%) |
+| hold_low5 QQQ<200d | 27.17 / 1.61 / -10.75, OOS 19.53 / 1.23 (7%) | 27.10 / 1.60 / -10.75, OOS 19.46 / 1.23 (7%) | 27.26 / 1.61 / -10.75, OOS 19.72 / 1.24 (5%) |
+Answer to "avoid the dip": pullback10 (buy the first close 3% below the 4% day close, within 10 sessions), 5 slots of 4% of the account taken from the wheel:
+beats the wheel on CAGR (+2.3), Sharpe (1.69 vs 1.62) IS and OOS, DD -11.02 vs -10.75. Next-open entry adds CAGR but no Sharpe and a deeper DD.
+Open: whole-contract wheel sizing (fewer QQQ puts while slots are open), per-trade tails inside the sleeve, a cash-funded backtest without the daily-rebalance shortcut.
