@@ -96,6 +96,39 @@ Cycle x month grid: 48 cells, 3 agree across halves (~2-3 expected by chance per
 - IS rule search over (calendar month x streak class x N), n >= 10, P(down) >= 60%: 4 pass of ~169 (chance ~8);
   only "Sep after an up month" stays > 55% OOS (62% / 56%), which is the September effect again.
 
+## Appendix: every other result (full tables in `engine/reports/month_seasonality{,2,3}.txt`)
+- Base P(down): IS 1950-89 42% (P<-5% 8%), OOS 1990+ 36% (10%), ALL 1928+ 40% (11%), SPY 1993+ 35% (9%).
+- Calendar month P(down) ALL 1928+: Jan 37, Feb 48, Mar 39, Apr 34, May 39, Jun 43, Jul 39, Aug 41, Sep 55 (p 0.005),
+  Oct 41, Nov 38, Dec 28 (p 0.010). Strongest months both halves: Dec (28% / 28%), Nov (35 / 27), Apr (32 / 27).
+  Aug OOS has the fattest tail after Sep (P<-5% 16%). "Sell in May" is IS only: May 50% down IS, 24% OOS, 29% SPY.
+- Streaks: 1-3+ up never raises P(down) (ALL 3+ up 35%, 6+ up 25%). Down streaks: ALL 2+ down 48% (p 0.10),
+  4+ down 50% with P<-5% 36% (n 14) — downtrends fatten tails, no direction edge. Threshold sweep T = 0 / 0.5 / 1 /
+  2%: 3+ up P(down) 31-40% at every T; 3+ neutral only exists at T = 2% (41% IS / 36% OOS, n 27 / 28) = base.
+- 3+ up x next calendar month (n 2-8 per cell): no cell holds both halves; May after 3+U mean -0.9% ALL (n 8), Oct
+  after 3+U 75% down OOS / SPY (n 4) — anecdotes.
+- Last-3-month U/N/D patterns: DUN 87% down IS (n 15), 74% ALL (n 34), but SPY 44% (n 9) and OOS n < 15: fails.
+  UNN 23% down ALL (n 26). Nothing else differs from base by > 10 pts in both halves.
+- Septembers split by features known end of Aug (P(down) IS / OOS, mean OOS): Aug up 59 / 52%, -0.79; Aug down
+  56 / 50%, -0.61; cum12 < 0 58 / 86% (n 12 / 7), -5.97; cum12 >= 0 57 / 43%, +0.52; midterm yr2 50 / 60%, -1.23;
+  not yr2 60 / 48%; cum6 > 10% 45 / 64%. Below/above the 10m MA is the cleanest split (section 2).
+- Cycle x month cells passing both halves: yr2 Jun 70 / 60% down (mean -2.2 / -1.9%), yr3 Apr 10 / 0%, yr3 Sep
+  60 / 67%. yr2 May-Oct with cum12 < 0: 52 / 60% down, P<-5% 24 / 40%; with cum12 >= 0: 37 / 42%.
+- Decennial: year ending 0 OOS 51% down; 8 IS 29% vs OOS 42% with P<-5% 22%: flips.
+- Day-of-month mean bp IS | OOS: day1 +8.8 | +19.2, day2 +16.5 | +7.9, day3 +16.9 | +3.4, last day +16.5 | -1.2,
+  back-4 +4.6 | +15.3, back-2 +4.5 | +12.0. Only day 1 holds OOS.
+- Naive-Bayes single-feature AUC IS / OOS: month 0.60 / 0.56, cycle 0.57 / 0.49, half 0.56 / 0.53, prev class
+  0.53 / 0.49, cum12<0 0.51 / 0.52, above MA 0.54 / 0.53, vol quintile 0.54 / 0.49.
+- Round 1-2 strategies (cash 0%, ^GSPC price; CAGR / maxDD IS | OOS): buy & hold 7.68 / -46 | 8.80 / -53; skip
+  Sep 8.36 / -41 | 9.70 / -49; skip May-Oct 6.71 / -30 | 6.10 / -32; skip after 3+ up 6.94 / -46 | 7.26 / -50; skip
+  after 3+ neutral 7.40 | 8.80 (never fires OOS); skip cum12 < 0 6.19 / -30 | 8.35 / -20; skip Sep if Aug up 7.86 |
+  9.35; skip yr2 May-Oct 7.55 / -30 | 9.15 / -53; skip Sep + yr2 May-Oct 8.07 / -32 | 9.64 / -49; skip Sep or below
+  MA 6.75 / -25 | 7.16 / -23; skip May-Oct if below MA 8.01 / -30 | 9.04 / -32; skip NB top 20% 8.66 / -30 | 8.17
+  / -44 (fails OOS). SPY TR 1993+ (cash 0%): buy & hold 10.62 / -51, skip Sep 11.27, skip May-Oct 6.59, skip after
+  3+ up 8.74, skip cum12 < 0 10.84 / -19.
+- With T-bill cash: skip May-Oct if below MA 7.72 / -30 IS, 9.34 / -32 OOS, 11.14 / -30 SPY; skip Sep and below MA
+  8.28 / -22 IS, 8.00 / -22 OOS, 9.60 / -22 SPY.
+- Data caveat: ^GSPC is price only (no dividends, ~2-4%/yr less than total return); SPY rows are total return.
+
 ## Open
 - Live check: SPY Nov 2026 close 730.54 vs 10-month MA 727.82 — barely above, so no skip signal now; next flagged
   months are Feb / Jun / Sep 2027 only if SPY closes Jan / May / Aug below its 10-month MA.

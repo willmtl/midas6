@@ -112,4 +112,4 @@ def implied_event_move(g, S, day, report_day, rate):
         return out[0][0], np.nan
     (_, v1, t1), (_, v2, t2) = out
     ev = (v1 ** 2 - v2 ** 2) * t1 * t2 / (t2 - t1)
-    return out[0][0], float(np.sqrt(ev)) if ev > 0 else 0.0
+    return out[0][0], np.nan if np.isnan(ev) else float(np.sqrt(ev)) if ev > 0 else 0.0   # NaN: an IV failed, unknown not zero

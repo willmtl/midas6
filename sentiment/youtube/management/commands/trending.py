@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from django.core.management.base import BaseCommand
 
-from youtube.api import MUSIC, get
+from youtube.api import MUSIC, get, is_music
 from youtube.models import Trending, Video
 
 REGIONS = ["US"]  # add country codes here (also limits import_kaggle)
@@ -21,7 +21,7 @@ class Command(BaseCommand):
                         maxResults=50, pageToken=page)
                 for v in r["items"]:
                     s = v["snippet"]
-                    if s.get("categoryId") == MUSIC:
+                    if s.get("categoryId") == MUSIC or is_music(s["title"], s["channelTitle"]):
                         continue
                     published = datetime.fromisoformat(s["publishedAt"])
                     views = int(v["statistics"].get("viewCount", 0))

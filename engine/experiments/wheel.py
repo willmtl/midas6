@@ -97,6 +97,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             for o in (short, long):
                 if o:
                     o["strike"] /= r; o["n"] *= r
+                    if "bid" in o:                                  # short: premium and entry spot per share too
+                        o["bid"] /= r; o["spot"] /= r
         if long and d >= long["exp_s"]:
             cash += max(long["strike"] - S[d], 0) * 100 * long["n"]; long = None
         if part and short and short["right"] == "P" and S[d] < short["strike"] and i + part[1] < len(sess) and sess[i + part[1]] == short["exp_s"] and (len(part) < 3 or long is None or S[d] >= long["strike"]):
@@ -114,6 +116,13 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             elif short["right"] == "C" and S[d] > k:
                 cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away")); xp = False
             short = None
+        opt = 0.0                                                   # book this close before the fills below at the next session's prices
+        if short:                                                   # mark short at intrinsic (lower bound on liability)
+            opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
+            q = quote(t, bt, d, short) if marks and d not in t.splits else None
+            opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
+        eq[d] = cash + sh * S[d] - opt + (max(long["strike"] - S[d], 0) * 100 * long["n"] if long else 0)
+        att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
         if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]) and (roll_if is None or roll_if(d, short, S[d])):
             q = quote(t, bt, d, short)
             if q is not None and q.ask < roll_cap * short["bid"]:      # still in profit (roll_cap 1) while the stock falls: close it
@@ -185,20 +194,15 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
-                                     exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
+                                     exp_s=sess[min(max(k, sess.index(f) + 1), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
                         cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n
                         w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
                         w = w[w.expiration == row.expiration] if w is not None else []
                         if len(w):
                             w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            if long:                                 # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                             cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])
-        opt = 0.0
-        if short:                                                   # mark short at intrinsic (lower bound on liability)
-            opt = max(short["strike"] - S[d], 0) if short["right"] == "P" else max(S[d] - short["strike"], 0)
-            q = quote(t, bt, d, short) if marks and d not in t.splits else None
-            opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
-        eq[d] = cash + sh * S[d] - opt + (max(long["strike"] - S[d], 0) * 100 * long["n"] if long else 0)
-        att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
     eq = pd.Series(eq); eq.attrs = att
     return eq, log
 

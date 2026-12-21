@@ -12,7 +12,7 @@ R = pd.concat([B.pct_change(), px.pct_change()], axis=1).loc["2020-03-03":"2026-
 def stats(r):
     e = (1 + r).cumprod()
     m = e.resample("ME").last().pct_change().fillna(e.resample("ME").last().iloc[0] - 1)
-    y = e.groupby(e.index.year).last() / e.groupby(e.index.year).first() - 1
+    y = e.groupby(e.index.year).last().pct_change().fillna(e.groupby(e.index.year).last().iloc[0] - 1)
     return (f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax() - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
             f"  worst month {100 * m.min():4.0f}%  worst year {100 * y.min():4.0f}%")
 
