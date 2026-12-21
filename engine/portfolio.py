@@ -62,8 +62,8 @@ class Portfolio:
 
     def sell(self, day, tk, n, px, kind="sell"):
         held = self.shares.get(tk, 0)
-        if n <= 0 or n > held - self.covered_shares(tk):
-            raise ValueError(f"sell {tk} x{n}: would uncover short calls or exceed holdings")
+        if n <= 0 or n > held - self.covered_shares(tk) or not px > 0:   # NaN px (no bar on the fill day) would poison cash
+            raise ValueError(f"sell {tk} x{n}: would uncover short calls, exceed holdings, or no price")
         cost = self.basis[tk] * n / held
         self._book(day, kind, tk, n * px, qty=-n, px=px, realized=n * px - cost)
         self._book(day, "fee", tk, -self._stock_fee(n))

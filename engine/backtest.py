@@ -466,7 +466,7 @@ class Backtest:
                     intrinsic = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
                     P.buy_back(d, s, q[1] if q else intrinsic)
                 for tk, n in list(P.shares.items()):
-                    if n:
+                    if n and not math.isnan(spot[tk]):
                         P.sell(d, tk, n, spot[tk])
                 held_since.clear()
         except ValueError:

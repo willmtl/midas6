@@ -12235,3 +12235,18 @@ Unsure / not changed:
 - wheel_batch16a:125 `LO.shift(-1)` fill-session low pauses the order (look-ahead?); batch10b idea 19 sells at release close vs docstring next day.
 - wheel_etfs/wheel_fill buy-hold on split-only adj (dividends missing, B&H understated); wheel_diversifiers tr() raw close + divs (split jumps).
 - wheel_intraday_move "live wheel" baseline lacks fill=0.5 / tied pick; wheel_b4_condor_gap:184 no None check; wheel_ideas_batch16:128 `s["day"]` key unconfirmed.
+
+### 2026-12-21 (14): engine core review
+Fixed:
+- portfolio.sell rejects a non-positive / NaN price (ValueError = order rejected); backtest liquidate skips tickers with no bar that day. A missing fill-day bar used to book `n * nan`, making cash and equity NaN for the rest of the run.
+Not changed (by design or unsure):
+- Options default to the 16:15 EOD chain unless `QUOTE=15:50` is set (data.chain_eod). Documented mechanism; every run that should follow the 15:50 rule must set it.
+- themes/diary `_cached` keys have no date (gpr/*, prices): the research frame freezes at the first build; regimes `today()` prints the stale date. Delete engine/.cache/gpr to refresh.
+- chain_at caches an empty frame when ThetaData has "No data found" (e.g. run before the day is processed): that day stays without quotes until the file is deleted.
+- Costs.max_spread_abs (0.50) is never read; the spread filter is `pct * mid + 0.05` (backtest pick and _execute).
+- In QUOTE=15:50 mode, stock legs, assignment and marks still use the 16:00 close.
+- Live call signal uses IB ADJUSTED_LAST (div+split adjusted) vs backtest split-only adj_close.
+- Expiry not in the ticker's sessions -> `sidx.get(..., 10**9)` treats it as spanning every earnings date.
+- Covered-call floor uses basis = spot at assignment, not the put strike paid.
+- overlays_live:223 sizes at least 1 spread even when equity can't fund it.
+- _year_key `built` flag counts any of today's files incl. the other _dteNN variant.
