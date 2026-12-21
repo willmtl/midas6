@@ -1563,7 +1563,7 @@ Neither technique works on biotech: crash-bounce trades average 3% with −60 to
 
 Python port, default inputs (60-bar beta vs SPY, 80-bar drift history, Z 2.0/1.2, correlation floor 0.35, residual Z 1.5/0.7), daily, ST list 2010+. Bought at the next close, held 21 days.
 
-State entries (n, mean, win, excess vs SPY): BETA UP 2178, 1.2%, 57%, 0.0%; BETA DOWN 2083, 1.0%, 59%, +0.1%; DECOUPLING 494, 0.8%, 55%, +0.3%; STABLE 4433, 1.4%, 58%, +0.2%; all days 1.5%, 59%, +0.3%. Excess flips sign between 2010-17 and 2018+ for every state. Beta change over the hold after BETA UP: −0.016 (drift does not persist, slight reversion).
+State entries (n, mean, win, excess vs SPY): BETA UP 2178, 1.2%, 57%, 0.0%; BETA DOWN 2083, 1.0%, 59%, +0.1%; DECOUPLING 494, 0.8%, 55%, +0.3%; STABLE 4433, 1.4%, 58%, +0.2%; all days 1.5%, 59%, +0.3%. Excess after BETA UP / BETA DOWN / DECOUPLING entries is positive 2010-17 (0.2% / 0.5% / 1.0%) and negative 2018+ (−0.1% / −0.2% / −0.1%). Beta change over the hold after BETA UP: −0.016 (drift does not persist, slight reversion).
 
 While in state, next-day excess vs SPY annualized: BETA UP −0.4%, BETA DOWN 4.2%, DECOUPLING 4.7%, STABLE 4.3%. DECOUPLING is sticky (494 entries, 45,905 days in state).
 
