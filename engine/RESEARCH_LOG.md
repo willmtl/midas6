@@ -11966,3 +11966,14 @@ score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m M
 - Sector: best IS 252d k3 H21 hedged 0.77 / -0.27. 0 of 56 with IS>0.5 and OOS>0.5; 0 with OOS>1. Overlay w=0.5: 2.70 / 2.04 (stack 2.57 / 2.20).
 - Country: best IS 252-21 k2 H21 l/s 0.29 / 0.08. 0 of 56 with IS>0.5 and OOS>0.5. Overlay w=0.25: 2.61 / 1.92.
 - Verdict: refuted; both lower stack OOS. Sharpe 3 not found; best OOS still stack + 10% BTC 20d trend 2.35.
+
+## 2026-12-21 Is the Feb/Jun/Sep-below-MA rule tradable? (engine/experiments/month_seasonality4.py -> engine/reports/month_seasonality4.md; doc docs/seasonality_research.md)
+Rule: hold T-bills in Feb/Jun/Sep when the prior month-end closed below its 10m MA. Survives execution: ^GSPC OOS
+excess +2.97 pts at 0 bp, +2.89 at 5 bp/switch, +2.58 at 25 bp; SPY 13.44% vs 10.67% (5 bp), day-before signal
+13.67%, next-open trade 13.46% vs 10.80%, maxDD -30 / -32% vs -51%. 1.4 switches/yr, 94% in market. MA 6-14m all
+positive (IS +1.3..+1.9, OOS +2.1..+2.9, SPY +2.4..+3.2). All 220 three-month sets: IS/OOS rank corr +0.54, median
+set OOS -0.27 pts (42% > 0), Feb/Jun/Sep rank 5 IS / 1 OOS, IS top-10 sets +1.27 OOS vs bottom-10 -1.44. Unseen
+markets, all positive excess: QQQ +4.49, IWM +1.18, EFA +2.30, EWJ +1.13, EWG +3.56, ^FTSE +1.68, ^N225 +1.24,
+^GDAXI +4.25, ^IXIC +2.51. SPY flagged months: 23, 78% down, mean -3.27%, median -2.55%, clustered in ~5 bear
+markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict: tradable as a low-turnover overlay
+(tax-advantaged account), small effective sample.

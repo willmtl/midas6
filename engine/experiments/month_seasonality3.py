@@ -7,7 +7,7 @@ import pandas as pd
 import yfinance as yf
 from engine.experiments.month_seasonality import say, lines, stats, fmt
 
-OUT = "engine/reports/month_seasonality3.txt"
+OUT = "engine/reports/month_seasonality3.md"
 IS, OOS = ("1950", "1989"), ("1990", "2100")
 MN = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -87,5 +87,5 @@ for name, df in (("^GSPC price IS 1960-89", G.loc["1960":"1989"]), ("^GSPC price
     by = (1 + by).groupby(by.index.year // 10 * 10).prod() - 1
     say("   Feb/Jun/Sep-below rule minus buy&hold by decade, pts: " + "  ".join(f"{d}s {(r.rule - r.bh) * 100:+.1f}" for d, r in by.iterrows()))
 
-open(OUT, "w").write("\n".join(lines) + "\n")
+open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
 print("wrote", OUT)
