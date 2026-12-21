@@ -11971,3 +11971,8 @@ markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict:
 Stack + sleeve w30% S5: 47.99 / 2.45 / -10.98 no calls; best call policy 2.46 Sharpe at lower CAGR. Ceiling (every losing
 trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wheel's). Refuted; 3 Sharpe not reachable from the sleeve.
 
+- 2026-12-21 Sharpe-3 rounds 2-5 (docs/swing_research.md):
+  - Refuted: hedged MR, residual reversion, vol-timing the stack, beta hedge.
+  - Plain 'down' wheels: XLE S1.05 (corr 0.1 with stack). A 23 non-tech wheel basket gets S1.33 (corr 0.18).
+  - Best overlay: stack + MR .4 + BTC20 .15 + XLE .25 + basket .25 = daily 2.72 / OOS 2.54, monthly 2.94 / OOS 2.73, CAGR 70%, DD -12%. Same without LLY.
+  - Fixes: FRED cache keys use today's date and fred.stlouisfed.org timed out, so today's keys were seeded from the *_202612 parquet copies. CAT has no full chain cache.

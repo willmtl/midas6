@@ -107,3 +107,86 @@ for k, x in (("stack", w), ("IS pick", pk)):
     yr = x.groupby(x.index.year).apply(lambda y: y.mean() / y.std() * 252 ** .5).round(2).to_dict()
     cut = x.drop(x.nlargest(10).index)
     print(k, "Sharpe by year", yr, "| without 10 best days", round(cut.mean() / cut.std() * 252 ** .5, 2))
+
+# round 2 (untested in the log): (a) MR sleeves beta-hedged with SPY, (b) sector/country ETF residual reversion vs SPY (market-neutral),
+# (c) vol-timing the stack itself (shortcut: scales daily stack returns; real option positions resize only at roll, so this is an upper bound)
+spyr = R["SPY"]
+for K in (3, 5):
+    for g in ("all", "above200"):
+        ret, ex = sleeve(C, K, None if g == "all" else up200)
+        S[f"MR K{K} {g} hedged"] = ret - ex.shift() * spyr - ex.diff().abs() * .0002
+        line(f"MR K{K} {g} hedged", S[f"MR K{K} {g} hedged"])
+E = [k for k in U if k not in ("SPY", "TLT", "IEF", "GLD")]
+beta = R[E].rolling(120).cov(spyr).div(spyr.rolling(120).var(), axis=0)
+res = R[E] - beta.shift().mul(spyr, axis=0)  # residual return vs SPY
+for L, zin in ((5, 1.5), (5, 2), (10, 1.5), (3, 1.5)):
+    z = res.rolling(L).sum() / (res.rolling(60).std() * L ** .5)
+    Pn = pd.DataFrame({k: pos((z[k] < -zin).values, (z[k] > 0).values) for k in E}, index=C.index)
+    Ps = pd.DataFrame({k: pos((z[k] > zin).values, (z[k] < 0).values) for k in E}, index=C.index)
+    W = (Pn - Ps).div(5)  # 0.2 per name, net hedged with SPY beta
+    S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+    line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+print("\n== round 2 vs stack (corr 2020-22/2023+; IS-picked overlay weight) ==")
+for k in [k for k in S if "hedged" in k or "resid" in k]:
+    m = S[k].reindex(w.index).fillna(0)
+    a = max((st((w + b * m)[:"2022"])[2], b) for b in np.arange(0, 2.01, .1))[1]
+    line(f"stack + {a:.1f} {k} c{w[:'2022'].corr(m[:'2022']):.2f}/{w['2023':].corr(m['2023':]):.2f}", w + a * m)
+for win in (10, 20, 60):
+    for tv in (.15, .25):
+        sc = (tv / (w.rolling(win).std() * 252 ** .5)).shift().clip(upper=2).fillna(1)
+        line(f"stack vol-timed {win}d tgt {tv:.0%} (avg {sc.mean():.2f})", w * sc)
+
+# measurement: daily option marks at mid carry noise that reverts; Sharpe on weekly / monthly returns, and lag-1 autocorrelation
+for k, x in (("stack", w), ("overlay IS pick", pk)):
+    eq = (1 + x).cumprod()
+    out = [k, f"ac1 daily {x.autocorr():.2f}"]
+    for f, n in (("W-FRI", 52), ("ME", 12), ("QE", 4)):
+        r_ = eq.resample(f).last().pct_change().dropna()
+        out.append(f"{f} S{r_.mean() / r_.std() * n ** .5:.2f} (IS {r_[:'2022'].mean() / r_[:'2022'].std() * n ** .5:.2f} OOS {r_['2023':].mean() / r_['2023':].std() * n ** .5:.2f}, neg {(r_ < 0).mean():.0%})")
+    print(" | ".join(out))
+
+# round 3: plain wheels on GLD / TLT / XLE / IWM (engine/experiments/wheel_diversify.py -> _wheel_div.csv) next to the stack
+V = pd.read_csv("_wheel_div.csv", index_col=0, parse_dates=True).pct_change().reindex(w.index).fillna(0)
+print("\n== round 3: non-QQQ wheels vs stack ==")
+for k in V:
+    line(f"{k} c{w[:'2022'].corr(V[k][:'2022']):.2f}/{w['2023':].corr(V[k]['2023':]):.2f}", V[k])
+Vd = V[[k for k in V if k.endswith(" down")]]
+print("corr among the down wheels 2020+:", Vd.corr().round(2).values.tolist())
+G = (0, .25, .5, .75, 1)
+b3 = max((st((w + Vd @ np.array(a))[:"2022"])[2], a) for a in itertools.product(G, repeat=4))[1]
+line(f"stack + {b3} GLD/TLT/XLE/IWM", w + Vd @ np.array(b3))
+for a in ((.25,) * 4, (.5,) * 4):
+    line(f"stack + {a[0]} each", w + Vd @ np.array(a))
+line("stack + MR .6 + BTC .15 + wheels IS pick", pk + Vd @ np.array(b3))
+
+# round 4: equal-weight basket of plain 'down' wheels on non-tech large caps (sector choice, not performance) + XLE/GLD, next to the stack
+N = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True) for f in ("_wheel_div2.csv", "_wheel_div3.csv")], axis=1).pct_change().reindex(w.index).fillna(0)
+print("\n== round 4: non-tech wheel basket ==")
+for k in N:
+    c_, dd, sh = st(N[k]); print(f"  {k:14} S{sh:5.2f} cagr {c_:6.1%} dd {dd:5.0%} corr stack {w.corr(N[k]):.2f}")
+ac = N.corr().values
+print("avg pairwise corr", round((ac.sum() - len(ac)) / (len(ac) ** 2 - len(ac)), 2))
+for nm, cols in (("all", list(N)), ("ex LLY", [k for k in N if not k.startswith("LLY")])):
+    bk = N[cols].mean(1)
+    line(f"basket {nm} ({len(cols)}) c{w[:'2022'].corr(bk[:'2022']):.2f}/{w['2023':].corr(bk['2023':]):.2f}", bk)
+    a = max((st((w + b * bk)[:"2022"])[2], b) for b in np.arange(0, 2.01, .1))[1]
+    line(f"stack + {a:.1f} basket {nm}", w + a * bk)
+    X4 = pd.concat([X[["MR K5 above200", "BTC 20d trend"]], V["XLE down"], bk.rename("basket")], axis=1)
+    b4 = max((st((w + X4 @ np.array(q))[:"2022"])[2], q) for q in itertools.product((0, .2, .4, .6), (0, .05, .1, .15), (0, .25, .5), np.arange(0, 1.51, .25)))[1]
+    p4 = w + X4 @ np.array(b4)
+    line(f"stack + MR/BTC/XLE/basket {b4}", p4)
+    eq = (1 + p4).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
+    yr = p4.groupby(p4.index.year).apply(lambda y: y.mean() / y.std() * 252 ** .5).round(2).to_dict()
+    cut = p4.drop(p4.nlargest(10).index)
+    print(f"    monthly S{mo.mean() / mo.std() * 12 ** .5:.2f} (OOS {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f}) | by year {yr} | ex 10 best days {cut.mean() / cut.std() * 252 ** .5:.2f} | gross extra {sum(b4):.2f}")
+
+# round 5: hedge the book's equity beta with short QQQ / SPY (rolling 60/120d beta, lagged; hedge ratio h x beta; 1 bp a side on hedge changes)
+for nm, base in (("stack", w), ("round-4 pick", p4)):
+    for hk in ("QQQ", "SPY"):
+        hr = R[hk].reindex(base.index).fillna(0)
+        print(f"  {nm} corr {hk}: 2020-22 {base[:'2022'].corr(hr[:'2022']):.2f} 2023+ {base['2023':].corr(hr['2023':]):.2f}")
+        for win in (60, 120):
+            b = (base.rolling(win).cov(hr) / hr.rolling(win).var()).shift().fillna(0)
+            hs = max((st((base - h * b * hr - (h * b).diff().abs().fillna(0) * .0001)[:"2022"])[2], h) for h in np.arange(0, 1.51, .25))[1]
+            line(f"  {nm} - {hs:.2f} x beta{win} {hk} (IS pick)", base - hs * b * hr - (hs * b).diff().abs().fillna(0) * .0001)
+            line(f"  {nm} - 1.00 x beta{win} {hk}", base - b * hr - b.diff().abs().fillna(0) * .0001)

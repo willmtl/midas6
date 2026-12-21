@@ -2569,3 +2569,41 @@ Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+
   - IS 2.89 is grid selection. Other sessions (momentum_sharpe3, crypto_momentum) reached the same ceiling of about 2.35-2.5 OOS.
   - Reaching 3 would need a sleeve with Sharpe ≥1.8 and near-zero correlation to the stack. None of the tested ETF, crypto or momentum streams gets there.
   - Both are too weak to lift the blend. **Refuted.**
+
+### Sharpe 3 search, rounds 2-5 (2026-12-21, backend/sharpe3.py, engine/experiments/wheel_diversify.py)
+Stack 2.36 all / IS 2020-22 2.57 / OOS 2023+ 2.20. Overlay weights are grid-picked on IS only.
+- **Round 2: refuted.**
+  - Beta-hedged MR sleeves: OOS Sharpe -0.3..+0.1.
+  - Sector/country residual reversion vs SPY (L 3-10, z 1.5-2): OOS -0.2..+0.3. Stack + 0.3 hedged MR K3: 2.40 / OOS 2.23.
+  - Vol-timing the stack (10/20/60d, target 15/25%, cap 2x): ≤2.30 all, OOS ≤2.22.
+- **Measurement:** stack daily lag-1 autocorrelation is -0.14 (mid marks).
+  - Stack: weekly Sharpe 2.51, monthly 2.42, quarterly 1.97.
+  - Round-1 overlay (MR .6 + BTC .15): monthly 2.80 (OOS 2.47).
+  - Daily is not understated.
+- **Round 3: plain 'down' wheels** (0.25-delta puts, engine wheel(), EOD chains, 2020-03+). Columns: Sharpe; corr with the stack 2020-22 / 2023+.
+
+  | Wheel | Sharpe | Corr with stack |
+  |---|---|---|
+  | GLD | 0.45 | 0.05 / 0.13 |
+  | TLT | -0.02 (-36% DD) | 0.04 / 0.08 |
+  | XLE | 1.05 (IS 1.06 / OOS 1.04) | 0.08 / 0.12 |
+  | IWM | 0.67 | 0.30 / 0.28 |
+
+  - The 'down+intra' rule is slightly worse.
+  - Stack + 0.25 XLE (IS pick): 2.49 / OOS 2.33.
+- **Round 4: equal-weight basket of 23 non-tech large-cap 'down' wheels** (sector choice, not performance):
+  - Names: CVX KO MCD JNJ MRK ABBV LLY LIN JPM PG PEP WMT UNH XOM HD COST V MA BRK.B GS ABT DIS IBM. CAT has no full cache.
+  - Average pairwise correlation 0.20.
+  - Basket: S1.33 (IS 1.39 / OOS 1.29), 11.8% CAGR, -10% DD, corr with the stack 0.19 / 0.17.
+  - Stack + 0.7 basket: 2.53 / OOS 2.38.
+  - **Best overlay: stack + MR K5 above 200d 0.4 + BTC 20d trend 0.15 + XLE wheel 0.25 + basket 0.25.**
+    - Daily Sharpe: 2.72 all, IS 2.96, OOS 2.54. CAGR 70.5%, DD -12%.
+    - Monthly Sharpe: 2.94 (OOS 2.73).
+    - By year: 2020 4.06, 2021 2.05, 2022 2.68, 2023 3.68, 2024 0.98, 2025 2.47, 2026 3.64.
+    - Without the 10 best days: 2.46.
+    - About +1.05x gross notional on margin.
+  - Without LLY (the hindsight winner, 7x): basket S1.23, overlay monthly 2.92 (OOS 2.71). Robust to LLY.
+- **Round 5: beta hedge.**
+  - Stack corr with QQQ 0.42 / 0.45.
+  - Short h × rolling beta of QQQ or SPY: IS picks h ≤ 0.25, OOS unchanged. A full hedge drops OOS to 1.73-2.13 (QQQ drift). Refuted.
+- **Status:** monthly Sharpe 2.94 overall; daily OOS 2.54. Not 3 out of sample yet.
