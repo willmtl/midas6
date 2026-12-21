@@ -60,11 +60,12 @@ class Command(BaseCommand):
         parser.add_argument("--batch", help="collect an already-bought batch (e.g. after a crash) before buying new ones")
 
     def handle(self, batch=None, **_):
+        failed = set()  # this run's failures: not bought again in the next batch, retried next run
         while True:
             if batch:
                 batch = json.loads(call(f"{API}/{batch}"))
             else:
-                videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False)[:CHUNK])
+                videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False).exclude(video_id__in=failed)[:CHUNK])
                 if not videos:
                     return
                 batch = json.loads(call(API, {"requests": [request(v) for v in videos]}))
@@ -78,21 +79,23 @@ class Command(BaseCommand):
             done = 0
             for line in call(batch["results_url"]).splitlines():
                 r = json.loads(line)
+                failed.add(r["custom_id"])
                 if r["result"]["type"] != "succeeded" or r["result"]["message"].get("stop_reason") == "max_tokens":
                     continue  # errored/expired/cut off: stays null, retried next run
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
                 brands = out.get("brands")
                 try:
                     brands = json.loads(brands) if isinstance(brands, str) else brands   # Haiku sometimes sends the list as text
-                    brands = [b for b in brands if isinstance(b, dict) and b.get("brand")]
+                    brands = [b for b in brands if isinstance(b, dict) and b.get("brand") and isinstance(b["brand"], str)]
                 except (TypeError, ValueError):
                     continue  # malformed tool output: stays null, retried next run
                 t = Video.objects.values_list("transcript", flat=True).get(video_id=r["custom_id"]) or ""
                 out["brands"] = [{**b, **spread({"product": "", **b}, t)} for b in brands]
                 main = next((b for b in out["brands"] if b.get("role") == "main"), {})
                 Video.objects.filter(video_id=r["custom_id"]).update(
-                    brands=out["brands"], kind=out.get("kind", ""), main_brand=main.get("brand", "")[:200],
-                    main_product=main.get("product", "")[:200])
+                    brands=out["brands"], kind=out.get("kind", ""), main_brand=str(main.get("brand") or "")[:200],
+                    main_product=str(main.get("product") or "")[:200])   # Haiku sometimes sends null
+                failed.discard(r["custom_id"])
                 done += 1
             self.stdout.write(f"batch {batch['id']}: {done} labeled")
             batch = None
