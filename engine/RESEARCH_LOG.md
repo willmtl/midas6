@@ -11637,3 +11637,11 @@ hold 126: mean 0.32, p95 1.05, max 1.66; by year 2020 0.17, 2021 0.94, 2022 0.50
 hold 189: mean 0.42, p95 1.24, max 1.94; 2021 1.11. hold 252: mean 0.48, p95 1.33, max 2.15; 2021 1.22, 2022 0.79, 2024-26 0.23-0.26.
 Read: in 2021-22 (SPAC boom) the shell book ran ~100-200% gross short on its own sleeve: the 2020-23 shell numbers carry leverage the user
 does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge. User (2026-12-21): reach Sharpe 4 without the shell shorts.
+
+## 2026-12-21 Intraday (hourly) crypto momentum (`experiments/crypto_intraday_momentum.py`, report `reports/crypto_intraday_momentum.md`)
+- Data: EODHD 1h `{c}-USD.CC`, only from ~2021 (2018 empty; Polygon crypto hours 403/429 on this plan). BTC, ETH, SOL. IS 2021-06..2022, OOS 2023+.
+- 126 sleeves: N = 3/6/12/24/48/96/168 h past return sign, hold 1/4/24 h, long-flat / long-short, 10 bp a side.
+- Best IS SOL 96h H=4 l/s: 1.20 IS / 0.10 OOS. 0 of 126 with OOS > 1.5; 0 with IS > 1 and OOS > 1. Long-flat ensembles: H=1 -2.34 / -1.95, H=4 -1.59 / -0.46, H=24 -0.39 / 0.47 (costs kill fast rebalancing).
+- Overlay on stack (2.63 / 2.20 on this window): w=0.1 3.16 IS / 1.96 OOS; every w lowers OOS.
+- Verdict: refuted. Session tally: top-10 stocks, residual/XS stock sleeves, stack sizing, daily crypto, cross-asset ETF trend, hourly crypto. Sharpe 3 only in sample; best OOS stays stack + 10% BTC 20d trend at 2.35. Futures not tested: no futures data source in the repo.
+- Report for momentum sizing study saved later as `reports/stack_momentum_sizing.md`; cross-asset trend output in `reports/cross_asset_trend_stack.md`.
