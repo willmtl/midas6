@@ -11313,3 +11313,12 @@ log gap losing baskets -103.4, winning +98.8 (failures cancel the wins). Splice 
 cost of liquidating and restarting the wheel, not the failed trades. Winners only (hindsight) 47.12.
 Hindsight ceiling, real switch on only the 4% day signals that ended positive (199 signals, 31 switches): 54.03 / 1.59 / -23.00 |
 48.66 / 1.54 / -17.72 | 61.26 / 1.66 / -23.00. Even a perfect loser filter roughly doubles CAGR but does not beat the wheel's Sharpe (1.62) and doubles DD.
+
+## 2026-12-21 4% day swing signals: tails and entry-time splits (diag, per trade, PIT top 100; cutoffs = IS 2017-23 terciles, OOS 2024+)
+Per trade r (+20% / 21d / no stop): q05 -12.5, q25 -0.5, median 7.1, q75 17.0, q95 20.1. All: IS 249 mean 7.83 big win (>= +15%) 35% big loss (<= -10%) 6% | OOS 70 mean 3.22, 14%, 10%.
+QQQ vs 200d at the signal: -8 to -3.6% IS 46 mean 11.32 big win 57% | OOS 25 mean 7.94 big loss 0%; above -3.6% IS 78 mean 2.89 big loss 10% | OOS 45 mean 0.60 big loss 16%.
+Up day >= 8.6%: IS 13.21 (61% big wins) but OOS 5.43 (14%). Drop depth, stock RSI: no split.
+Market-driven vs own drop (drop from the 252d high split into beta x QQQ move and the rest, backend/swing_dump.py):
+- own part smaller than -17.9%: IS 9.64 | OOS 5.66 (19 trades, big loss 5%); own part over -29%: IS 6.28 | OOS 2.09 (big loss 14%). Consistent both periods.
+- market share of the drop: IS monotonic (top tercile 10.21) but OOS top tercile 0.21 (12 trades): not stable.
+- worst single day in the drop <= -12.4% (news gap): IS 10.94 but OOS big loss 21%: flips.
