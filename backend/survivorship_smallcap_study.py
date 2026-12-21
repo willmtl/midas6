@@ -1150,7 +1150,7 @@ def build():
             _svol[tk] = dd["Close"].pct_change().rolling(126).std().pipe(_me).reindex(midx)
     stock_vol = pd.DataFrame(_svol).reindex(index=midx, columns=common)
     si_days = _short_interest_panel(midx, common)                      # PIT short interest (days-to-cover)
-    si_pct_m = _si_pct_panel(midx, common, sh)                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
+    si_pct_m = _si_pct_panel(midx, common, mktcap / as_traded.where(as_traded > 0))   # as-traded shares: FINRA SI is raw shares at settlement                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
     print(f"short-interest panel: {si_days.notna().any().sum()} names covered, "
           f"{100*float(si_days.notna().mean().mean()):.0f}% cell coverage", flush=True)
     QFACTORS = {
