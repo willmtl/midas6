@@ -12594,3 +12594,25 @@ Fixed (code only, nothing rerun):
 - api/celery_tasks: subprocess tasks raise on a non-zero exit (`_rc`), so Celery records FAILURE instead of SUCCESS with stale outputs; shell_paper_daily/forward_ledger_freeze raise instead of returning {"error"}; run_market_cap still runs both fetches, then fails.
 Still open: rank_band_exit has no fees (documented caveat; the band exists to cut turnover, so net-of-cost would favour it); regime2 rolling-vol warmup vs "mix alone" start (unverified, needs B's start date); celery ops items from (29).
 Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt, regime2/3, indicator_bakeoff, rank_band_exit, beta_drift_combo.
+
+### 2026-12-21 Do 1h / 4h / 30m chart states at the close predict QQQ's next day? (scratchpad intra.py)
+Data: Yahoo QQQ 1h bars 2024-01-23..2026-12-16 (729 days, engine/.cache/qqq_bars/qqq_1h_yahoo.parquet); 4h built from them
+(9:30-13:30, 13:30-16:00); 30m only the last 60 days (Yahoo limit). Features at the day's last bar: RSI14, RSI > 70 / < 30,
+MACD histogram > 0 / rising / fading from + / turning from -, close vs EMA20, last bar return, down bars in a row, close location
+in the bar. Targets: next close/close, next gap (open/close), next open->close. Binary: on minus off; continuous: top minus
+bottom quintile (edges from the first half). Halves split 2025-07-08. Pass = same sign and |t| > 2 in both halves.
+- 1h + 4h: **0 of 66 pass.** Only weak shared lean (|t| > 1.5 both halves): high 1h RSI -> smaller next gap (-0.24 / -0.32 pts).
+  The strongest second-half effects (4h MACD fading from +, gap -0.31 t -2.8; 4h close far above EMA20, gap -0.39; 1h RSI < 30,
+  gap +1.15, n 35) are near zero in the first half. With 66 tests, ~3 single-half |t| > 2 hits are expected by chance.
+- 30m (59 days, no halves): mild reversal leaning (last 30m bar return vs next day corr -0.31; 30m RSI < 30 +0.26). Too few days.
+Read: refuted on 1h/4h as a next-day direction signal for QQQ. If anything it is short-term reversal (overbought into the
+close -> weaker next open), only in 2025-26. Matches the swing work (1h/4h MACD and RSI rules refuted at 2.44-2.46).
+
+TODO (future, needs Polygon or ThetaData intraday 2020+, not on this machine):
+1. Redo with 30m and 1h bars over 2020-03..2026 (6+ years, two halves of ~3 years): same features, plus VWAP distance,
+   last-hour volume share, opening-range position, and the 15:45 state (when the bot acts).
+2. Test it as wheel timing rather than direction: does an overbought 1h/4h close (RSI > 70, MACD fading from +) give a
+   better 0.20 put sale the next morning (bigger premium, fewer assignments) than selling at the close? And the reverse
+   for oversold closes. Judge on the full metric set (Omega TODO), 2020-23 vs 2024+.
+3. Multiple-testing control: count every feature x target x timeframe and require a pass in both halves plus a
+   Bonferroni or false-discovery check before adopting anything.
