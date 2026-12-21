@@ -1,6 +1,6 @@
 # Midas6 things to try
 
-The [experiment guide](experiment_guide.md) covers all 60 entries in the same order. Each plan defines inputs, timing, comparison groups, expected outputs and checks for misleading results.
+The [experiment guide](experiment_guide.md) covers all 68 entries in the same order. Each plan defines inputs, timing, comparison groups, expected outputs and checks for misleading results.
 
 Before using flagship forward returns to evaluate these ideas, work through the [implementation audit and correction checklist](flagship_audit.md).
 
@@ -242,6 +242,42 @@ Read the [accounting audit](accounting_audit.md) before comparing archived and r
 ### 60. Cost of rejected orders
 
 - [ ] Quantify how frequently order rejection changes the portfolio path and masks implementation problems.
+
+## Experiments 61–68 on earnings and volatility
+
+Read the [earnings and volatility audit](event_volatility_audit.md) first. Start with 61 and 62 to verify the event labels. Run 63 before interpreting 64 so both estimates use the same eligible strikes.
+
+### 61. Earnings shock sensitivity to missing observations
+
+- [ ] Measure how missing reaction prices affect stress estimates and position eligibility.
+
+### 62. Uncertain announcement times
+
+- [ ] Quantify how the before-open versus after-close assumption changes event windows and simulated decisions.
+
+### 63. Strike availability and implied earnings moves
+
+- [ ] Test whether choosing a nearby complete call-put pair introduces bias when the closest strike is incomplete.
+
+### 64. Reliability of two-expiry event estimates
+
+- [ ] Determine when the two-expiry variance estimate adds predictive information beyond the first straddle.
+
+### 65. Disagreement between American and European option models
+
+- [ ] Identify contracts where the pricing model changes strike selection or rejects an otherwise plausible signal.
+
+### 66. Volatility signal sensitivity to quote density
+
+- [ ] Test whether adding more simultaneous contracts changes a signal even when the market has not changed.
+
+### 67. Volatility around shortened sessions
+
+- [ ] Measure sensitivity of same-day implied volatility to the time remaining until the actual expiry cutoff.
+
+### 68. Post-earnings volatility forecast recovery
+
+- [ ] Measure how long a single earnings jump distorts volatility estimates used beyond the announcement.
 
 ## Engineering work to support the experiments
 

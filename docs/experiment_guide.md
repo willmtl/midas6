@@ -10,6 +10,7 @@ Use the [backlog](things_to_try.md) to track progress. Use this guide to design 
 - **Issuer behavior and market structure (32–44).** Check historical data availability before designing the sample. Start collecting snapshots if revisions have overwritten original observations.
 - **Capacity and execution (45–52).** Measure decay in 46 before estimating capacity in 45. Start the overlay studies from the [execution audit](wheel_audit.md).
 - **Valuation and portfolio resilience (53–60).** Start with the [accounting audit](accounting_audit.md). Separate accounting controls from changes in investment policy.
+- **Earnings and volatility (61–68).** Use the [input audit](event_volatility_audit.md) to check the data before comparing forecasts. Keep event windows, quote snapshots and exclusions identical across models.
 
 ## Shared protocol
 
@@ -514,3 +515,67 @@ For a nontrading tool such as the registry or briefing, use a fixed set of retri
 **Comparison.** Compare the realized path with a constrained alternative that retries at the next valid opportunity before signal expiry. Never bypass a collateral or position limit. Include already filled quantities and competing orders when calculating remaining capacity.
 
 **What to report.** Report rejection rate by reason, missed and avoided losses, incremental fees and time to resolution. Reconcile every original order to a terminal outcome or explicit pending state. Treat unexplained disappearances as a data-quality failure before interpreting profitability.
+
+### 61. Earnings shock sensitivity to missing observations
+
+**Data and timing.** Build one row per known announcement with the reaction session, prior close, reaction close, quote status and reason for exclusion. Preserve the event even when its return cannot be measured. Store the number of valid observations available on each decision date.
+
+**Comparison.** Start with complete histories. Remove one random reaction, the worst reaction, and a consecutive block separately. Compare the existing minimum-shock rule with a prespecified sector fallback estimated only from earlier announcements. For an issuer with fewer than four valid reactions, record the fallback used.
+
+**What to report.** Report changes in estimated downside, risk-budget usage and the fraction of later losses exceeding each estimate. Break down results by valid history length. Treat selective gaps in severe events as a separate stress scenario. More observations alone do not establish unbiased coverage.
+
+### 62. Uncertain announcement times
+
+**Data and timing.** Archive the first publication timestamp, exchange time zone, vendor timing code and any later correction. Create a reference set with independently timestamped releases. Keep reports on nontrading days and near the first available session visible in the coverage table.
+
+**Comparison.** Hide the timing label on known events. Replay three assumptions, assigning the reaction to the report day, assigning it to the following session or blocking new exposure across both possible sessions. Evaluate only information available when the order would have been decided.
+
+**What to report.** Report reaction-session classification errors, missed trades, unplanned event exposure and change in downside stress. Stratify by holidays and publication hour. The reference sample needs both before-open and after-close cases. Do not select timing separately for each event based on its subsequent return.
+
+### 63. Strike availability and implied earnings moves
+
+**Data and timing.** Save both sides of each quote, quote age, spot, strike spacing, expirations and contract identifiers. Retain a complete reference chain before selectively hiding one leg. Record distance from spot as a percentage and in units of local strike spacing.
+
+**Comparison.** Compare the nearest complete pair, a bracketed interpolation from surrounding paired strikes and abstention when the closest pair is unavailable. Keep the report date and expiries fixed. Test missing calls and missing puts independently. Never combine different strikes into a single observed straddle.
+
+**What to report.** Measure coverage, signed move-estimation error and realized absolute reaction by distance group. Report how often the estimates disagree on whether realized movement exceeded the quoted move. Reject a method whose extra coverage relies mainly on distant strikes.
+
+### 64. Reliability of two-expiry event estimates
+
+**Data and timing.** For each issuer use the first two listed expirations containing the event. Record their remaining time, implied volatility, spreads, intervening dividends and other scheduled announcements. Flag nonpositive raw variance estimates separately from failed implied-volatility calculations.
+
+**Comparison.** Compare the single-straddle proxy, the current two-expiry estimate and the median absolute response to prior announcements. Perturb both put mids within their observed bid-ask ranges and repeat the calculation. Keep the initial estimate independent of any later reaction.
+
+**What to report.** Publish median absolute forecast error, percentage of unstable estimates and sample loss by expiry spacing. Measure how often quote perturbations reverse the ranking of firms. Require improvement on the same paired events before counting extra coverage as a benefit.
+
+### 65. Disagreement between American and European option models
+
+**Data and timing.** Use a common timestamp, bid, ask, spot, rate curve and dividend schedule available at the decision. Test a sample spanning calls, puts, days to expiry and proximity to an ex-dividend date. Preserve failed inversions and model version identifiers.
+
+**Comparison.** Fit both models to identical midpoint inputs and compare delta at a common target. Repeat the tree calculation at increasing step counts. Separate a price outside the supported inversion range from a numerical failure or missing dividend assumption.
+
+**What to report.** Report paired strike choices, delta differences, invalid-quote rates, convergence and resulting collateral. Show the largest disagreements with full inputs. Require stable tree results under step refinement before using the model comparison to explain portfolio changes.
+
+### 66. Volatility signal sensitivity to quote density
+
+**Data and timing.** Archive a panel indexed by session, time slot, option right, delta bucket, maturity bucket and contract. Retain duplicate vendor records for a diagnostic copy. Distinguish several contracts in one bucket from repeated messages about one contract.
+
+**Comparison.** Shuffle rows within each slot, duplicate selected messages, then remove half the strikes in a separate run. Compare equal weighting per unique contract with a liquidity-weighted slot estimate. Keep the rolling reference window restricted to past sessions. Compare smoothing enabled and disabled.
+
+**What to report.** Require identical results under permutation after restoring original row IDs. Measure changes in threshold crossings, rank correlation and signal frequency under duplication and thinning. Check whether apparent predictiveness arises only during periods with denser feeds.
+
+### 67. Volatility around shortened sessions
+
+**Data and timing.** Collect synchronized quotes for regular and early-close sessions. Verify the product-specific expiration time and convert observations and expiries to one time zone. For a 12:45 quote on a 13:00 expiry day, 15 minutes remain. A fixed 16:00 convention gives 195 minutes.
+
+**Comparison.** Reprice the same quote under the documented fixed-close convention and an explicit exchange-aware expiration timestamp. Match regular sessions by minutes to expiry. Exclude expired contracts and keep overnight daylight-saving changes in the elapsed-time calculation.
+
+**What to report.** Show errors in time fraction, implied volatility and target-delta strike. Report the number of decisions that would have changed and whether discrepancies concentrate in the final hour. Separate these measurement effects from the trading-window policy studied in 51.
+
+### 68. Post-earnings volatility forecast recovery
+
+**Data and timing.** Store pre-event forecasts, the event-session return and subsequent daily returns. For each issuer distinguish the overnight gap from the intraday move when both prices exist. Keep forecasts timestamped so the observed jump enters only after its release.
+
+**Comparison.** Compare ordinary rolling volatility, exponentially weighted volatility and a version replacing the realized event jump with a trailing non-event estimate for the continuing-risk forecast. Retain the actual jump in portfolio P&L and in the separate event-risk history. Score forecasts over the next 5 and 20 sessions.
+
+**What to report.** Report forecast error by days since announcement, realized loss exceedances and changes in exposure. Separate isolated jumps from persistent volatility increases. Reject an adjustment that reduces average error by suppressing genuine multi-session risk after adverse news.
