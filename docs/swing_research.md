@@ -987,7 +987,7 @@ The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days
 - At the money vs 1.1x: equal returns, ATM had the better median.
 - 1-year ATM: steadiest over 21 sessions (median +4%, worst -71% vs -92%), less upside.
 - Options: about 5-8% of capital per trade; one in four call trades can lose more than half.
-- Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls. Call debit spread (buy ATM, sell +15/+20%) under test.
+- Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls.
 
 ## 2nd dip with divergence (QQQ Nov 5/Nov 20 2026, MSFT Dec 4/Dec 16 2026 examples), H=21
 Rule: RSI <= 30 again 5-30 sessions after an earlier dip <= 30, at a lower close but RSI not lower; then RSI crosses back above 30 on a 4%+ day within 10 sessions.
@@ -1001,6 +1001,17 @@ Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3
 | -50 | 112, +18.1%, 71/43/19 | 311, +19.6%, 69/43/23 | RSI first < 25: 140, +24.2%, 67/51/38 |
 - Best trigger in the -20 to -40 bands; at -50 the first dip < 25 stays best. 2nd dip without the 4%+ day adds nothing.
 - SPY/QQQ -30 band: 2nd dip 11 trades, +13.5%, +5/10/15% hits 82/64/36 vs RSI first < 30 83/52/22.
+
+## Avoiding the worst call trade (120 DTE ATM, -50/-40, 66 trades; `X=0 DTE=120 leaps_bounce_best.py`)
+- Worst 12 (hold 21 at the bid -47 to -88%): 9 of 12 in 2022 (ADBE, INTC, TSLA x3, NFLX, NVDA), 2 in March 2020. Medians vs
+  the rest: IV 0.58 vs 0.43, IV rank 0.59 vs 0.41, QQQ 24% vs 14% off its high, stock fell another 18% vs 5% within 21 days.
+- Filters (kept trades: hold 21 mean / worst): IV <= .50 +16% / -88% (skipped +1%); QQQ off high > -20% +15% / -64%
+  (skipped +6%); IV rank <= .52 +9% / -61% (skipped +13%). They raise the mean, but no filter removes the -60 to -90% trades.
+- Stops (hold 21; mean / median / worst): none +11 / -5 / -88; call -40% +6 / -19 / -40; call -30% +7 / -30 / -30;
+  stock -10% +4 / -15 / -74; stock -15% +6 / -7 / -77; call +25% target with -50% stop +3 / +25 / -50.
+  A call stop caps the loss but halves the mean; a stock stop is worse (the call is already down more).
+- Treat the premium as the stop: size each call so a total loss is an acceptable account loss, and skip high IV (> .50)
+  entries in a deep QQQ drawdown, which held most of the losers.
 
 ## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
 - Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
@@ -1018,3 +1029,19 @@ VIX (market IV) at the 2nd dip below its peak during the 1st dip. No edge: worse
 | hold 21 (bid) | +11%, median -5% | +2%, median +2% | +2%, median +2% |
 | worst | -88% | -84% | -85% |
 Spread: smaller mean, better median, no tail protection. Best by IV rank top tercile (call +25%: +9% / +16%, selling rich IV). With chains now filled (57 trades) the plain call's high-IVR tercile is no longer a loser (hold 21 +6% for all three terciles): the earlier "IVR > .52 loses" (40 trades) does not hold.
+
+## VXN (QQQ implied vol) instead of VIX; 2nd dip at RSI 35 (H=21, stocks; n, best median, +10/20/30%)
+- VXN lower at the 2nd dip: same as VIX, no edge (-30: 191, 36/11 vs VXN not lower 171, 47/16; -50: 138, 67/45/25 vs 78, 65/35/15). SPY/QQQ: 8 cases each side.
+- 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day: 2-3x the signals of the RSI 30 version, same or better at -20..-30: -20 137, 47/11; -25 132, 55/19 (RSI 30 version 61, 48/18); -30 222, 53/26 (94, 52/28). Worse at -40 (183, 51/22 vs 79, 63/34). SPY/QQQ -30: 22, 73/50/23.
+
+## Per-stock RSI threshold (own 5th / 10th percentile of RSI over the prior 2 years) instead of 30/35
+No better than the fixed levels. 2nd dip < own p10 divergence, then RSI back above p10 on a 4%+ day: -20 167, 49/12 (RSI 35 version 139, 47/12); -25 166, 52/17 (133, 55/19); -30 239, 51/26 (224, 53/26); -40 162, 52/25 (RSI 30 version 80, 64/35); -50 193, 70/44/22. Without the 2nd dip ("RSI > own p10 on a 4%+ day") about equal to "RSI > 30 on a 4%+ day" with ~1.5-2x the signals.
+
+## Stock's own IV at the 2nd dip (30d ATM call IV vs its peak 5-45 sessions earlier; stocks 2020+, cached chains; engine/experiments/own_iv_2nd_dip.py)
+Opposite of the idea: own IV NOT lower (as high or higher than at the 1st dip, i.e. capitulation) does better. n, best median, +10/20/30% in 21 sessions:
+| signal | IV not lower | IV lower |
+|---|---|---|
+| 2nd dip < 30, divergence | 110, +11%, 52/27/7 | 191, +8%, 43/10/5 |
+| 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day | 44, +16%, 73/25/2 | 129, +12%, 57/22/9 |
+| 2nd dip divergence, then RSI > 30 on a 4%+ day | 41, +18%, 73/41/12 | 55, +11%, 58/24/5 |
+Holds in every band for the plain divergence (e.g. -40: 59/45/14 vs 45/16/8). Small, 2020-26 only.
