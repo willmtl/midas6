@@ -11260,3 +11260,10 @@ Conclusion: the close edge is mostly one lucky assignment path (2026-03), not a 
 < 35 27.07 / 1.62 / -11.15; < 40 27.92 / 1.69 / -9.78 (16 assigned; OOS 19.98 / 1.31); < 45 25.04 / 1.42 / -12.63.
 Close: live 31.76 / 1.81 / -9.97; no roll 26.69 / 1.41 / -17.48; < 30 identical; < 35 31.67 / 1.80; < 40 31.08 / 1.75 / -14.72; < 45 28.24 / 1.60.
 < 40 helps at 15:50 but hurts at the close: sign flips with pricing time = noise, not a fix. Rolling itself earns its keep (no roll loses at both).
+
+## 2026-12-21 Does "sideways" persist for high-vol stocks? (bars only; engine/.cache/diag/sideways.py, not committed)
+98 chain-cache names, monthly steps, 1y-vol filter: trailing 126d vol >= 40% (2977 name-months); split by trailing 6-month efficiency ratio (|net move| / path length) terciles.
+Next 21d |return| / vol: sideways 0.78, mid 0.78, trending 0.80 -> chop does not persist; next-month move size is the same.
+P(next 21d < -15%): sideways 11.38%, mid 14.72%, trending 15.12% (IS 10.3 / 14.3 / 14.6; OOS 13.2 / 15.4 / 15.9). Intra-month low < -20%: 10.67 / 13.31 / 16.03%.
+Mean fwd21: 4.93 / 2.24 / 2.88% - survivorship: the chain cache is mostly today's survivors (no Ginkgo-style collapses), so means are inflated.
+Verdict: sideways names have ~3-4 pts fewer big drops, not smaller moves; weak lead, survivor-biased universe.
