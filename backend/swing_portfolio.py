@@ -1,5 +1,5 @@
 """Portfolio of swing_scanner.py's stock BUY signals since 1999: at most N positions, each 1/N of equity at entry, one per ticker,
-signals beyond N skipped; cost per round trip. Closed-trade equity (open losses unseen, so drawdown is understated)."""
+signals beyond N skipped (rank: strongest rule first, else alphabetical); cost per round trip. Daily mark-to-market equity at the close."""
 import numpy as np, pandas as pd, yfinance as yf
 from exits import bracket, days
 from swing_scanner import ST, scan
@@ -16,29 +16,32 @@ for t in ST:
         if d.year >= 1999 and i + 22 <= len(b):
             for x, f in EX.items():
                 tp, sl = f(dd)
-                T[x].append((b.index[i + 1], b.index[i + days(o, h, l, i, 21, tp, sl)], t, bracket(o, h, l, c, i, 21, tp, sl)))
+                n = days(o, h, l, i, 21, tp, sl)
+                T[x].append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, tp, sl),
+                             pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
 
 
-def sim(tr, N, cost, park=False):
-    """park: idle cash sits in SPY (cash counted in SPY units, valued at the day's close)"""
-    P = (lambda d: spy.asof(d)) if park else (lambda d: 1.)
-    cash, op, eq, n = 1. / P(pd.Timestamp("1999-01-04")), [], [], 0
-    for a, z, t, r in sorted(tr):
-        for p in sorted(q for q in op if q[0] < a):
-            op.remove(p); cash += p[1] * (1 + p[3] - cost) / P(p[0]); eq.append((p[0], cash * P(p[0]) + sum(q[1] for q in op)))
-        if len(op) < N and t not in {q[2] for q in op}:
-            s = min(cash * P(a), (cash * P(a) + sum(q[1] for q in op)) / N); cash -= s / P(a); op.append((z, s, t, r)); n += 1
-    for p in sorted(op):
-        op.remove(p); cash += p[1] * (1 + p[3] - cost) / P(p[0]); eq.append((p[0], cash * P(p[0]) + sum(q[1] for q in op)))
-    e = pd.Series([v for _, v in eq], [d for d, _ in eq])
-    y = (e.index[-1] - pd.Timestamp("1999-01-01")).days / 365.25
-    return n, 100 * (e.iloc[-1] ** (1 / y) - 1), 100 * (e / e.cummax() - 1).min()
+def sim(tr, N, cost, park=False, rank=False):
+    """park: idle cash sits in SPY (bought/sold at the close)"""
+    P = spy if park else pd.Series(1., spy.index)
+    E = {}
+    for q in tr:
+        E.setdefault(q[0], []).append(q)
+    cash, op, eq, prev, n = 1 / P.iloc[0], [], [], 1., 0
+    for d in spy.index:
+        for p in [p for p in op if p[1] <= d]:   # a day-1 exit (exit date = entry date) settles the next session
+            op.remove(p); cash += p[2] * (1 + p[3] - cost) / P[d]
+        for a, z, k, t, r, path in sorted(E.get(d, []), key=lambda q: (q[2] if rank else 0, q[3])):
+            if len(op) < N and t not in {p[0] for p in op}:
+                s = min(cash * P[d], prev / N); cash -= s / P[d]; op.append((t, z, s, r, path)); n += 1
+        prev = cash * P[d] + sum(p[2] * p[4].asof(d) for p in op); eq.append(prev)
+    e = pd.Series(eq, spy.index)
+    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min()
 
 
 print(f"SPY buy & hold 1999+: CAGR {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}%  max DD {100 * (spy / spy.cummax() - 1).min():.0f}%")
-print("exit                     N  cost  trades     CAGR  maxDD(closed)")
+print("exit                     N  trades  cash idle: CAGR maxDD   ranked        idle in SPY   ranked   (cost 0.2%)")
 for x, tr in T.items():
-    for N in (3, 5, 10):
-        for cost in (0, .002, .005):
-            print(f"{x:<24} {N:>2} {cost:5.1%}  {len(tr):>4}/{sim(tr, N, cost)[0]:<4} {sim(tr, N, cost)[1]:5.1f}% {sim(tr, N, cost)[2]:5.0f}%"
-                  f"   idle cash in SPY: {sim(tr, N, cost, True)[1]:5.1f}% {sim(tr, N, cost, True)[2]:5.0f}%")
+    for N in (3, 5):
+        r = [sim(tr, N, .002, pk, rk) for pk in (False, True) for rk in (False, True)]
+        print(f"{x:<24} {N:>2}  {r[0][0]:>4}  " + "   ".join(f"{c:5.1f}% {m:4.0f}%" for _, c, m in r))
