@@ -1,0 +1,26 @@
+15:50 ET vs end-of-day (ThetaData EOD, ~16:15) QQQ option quotes, same contracts (user: "what time are you using for
+your option spread ... check and retest"), 2026-12-19. Every cached chain5m QQQ file (one session x one expiry, 5-minute
+NBBO; the wheel's ~7 DTE expiries) joined to chain_eod on (date, expiration, right, strike); OTM strikes bucketed by
+distance from the 16:00 close. Spread = ask - bid; mid gap = EOD mid - 15:50 mid (signed: the underlying's 15:50 -> 16:15
+move sits in it); 'gap / half spread' says if the timing error is bigger than a mid fill's slack.
+
+1686 sessions, 481820 contract-days
+
+                            n  sessions  mid 15:50  spread 15:50  spread 16:00  spread EOD  EOD/15:50 spread  mid gap median  |mid gap| median  |gap| / half spread
+era        right b                                                                                                                                                 
+IS 2020-23 C     0-2%    7844       960      2.405          0.13          0.05        0.05             0.385          -0.025             0.170                2.444
+                 2-4%    7618       960      0.645          0.05          0.03        0.03             0.600          -0.005             0.055                1.571
+                 4-7%   10002       955      0.130          0.03          0.02        0.02             0.667           0.000             0.010                0.833
+                 7-12%   8465       816      0.045          0.02          0.02        0.02             1.000           0.000             0.005                0.500
+           P     0-2%    7927       960      2.625          0.14          0.05        0.05             0.357          -0.045             0.175                2.333
+                 2-4%    7804       960      1.120          0.08          0.03        0.04             0.500          -0.020             0.080                1.833
+                 4-7%   11374       959      0.405          0.04          0.02        0.03             0.750          -0.005             0.030                1.286
+                 7-12%  17180       958      0.125          0.03          0.02        0.02             0.667           0.000             0.010                0.667
+OOS 2024+  C     0-2%    9602       726      3.145          0.09          0.05        0.05             0.556          -0.035             0.195                4.750
+                 2-4%    8709       725      0.545          0.03          0.03        0.03             1.000          -0.015             0.045                3.000
+                 4-7%    8445       723      0.085          0.02          0.02        0.02             1.000          -0.005             0.010                1.024
+                 7-12%   4169       494      0.035          0.02          0.02        0.02             1.000           0.000             0.005                0.500
+           P     0-2%    9727       726      3.350          0.09          0.06        0.05             0.556          -0.020             0.205                4.667
+                 2-4%    9289       725      1.135          0.04          0.03        0.03             0.750          -0.010             0.075                3.667
+                 4-7%   12294       726      0.330          0.02          0.02        0.02             1.000          -0.010             0.025                2.000
+                 7-12%  15055       722      0.105          0.02          0.02        0.02             1.000          -0.005             0.010                1.000

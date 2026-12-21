@@ -1,0 +1,9 @@
+Live QQQ wheel; turn the put roll off while QQQ RSI(14) < t (take assignment, hold shares into the rebound) instead of
+rolling away the low. Assignment then comes from a rule, not path luck. Also: no roll at all. 2026-12-21.
+                                     full 2020-03..        | IS 2020-23            | OOS 2024+          | assigned
+live (roll always)                   31.76 / 1.81 / -9.97 | 33.95 / 1.89 / -9.42 | 28.98 / 1.70 / -9.97 | 16
+no roll                              26.69 / 1.41 / -17.48 | 33.53 / 1.55 / -17.48 | 18.35 / 1.21 / -11.74 | 20
+no roll while RSI < 30               31.76 / 1.81 / -9.97 | 33.95 / 1.89 / -9.42 | 28.98 / 1.70 / -9.97 | 16
+no roll while RSI < 35               31.67 / 1.80 / -10.41 | 33.83 / 1.88 / -9.46 | 28.94 / 1.69 / -10.41 | 16
+no roll while RSI < 40               31.08 / 1.75 / -14.72 | 34.53 / 1.90 / -9.39 | 26.74 / 1.55 / -14.72 | 17
+no roll while RSI < 45               28.24 / 1.60 / -12.14 | 34.41 / 1.73 / -12.14 | 20.68 / 1.42 / -11.58 | 18

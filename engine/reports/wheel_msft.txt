@@ -1,0 +1,11 @@
+MSFT wheel (sell cash-secured put; once assigned, sell calls), $422,594, EOD chains at the close (no 15:50 MSFT chains).
+Versus the same QQQ wheel at the close and MSFT buy-hold. Earnings skip = no new put within 10 days before MSFT reports. 2026-12-21.
+                                                     full 2020-03..           | IS 2020-23               | OOS 2024+                | assigned
+MSFT live rules (0.20 put 7d, 0.50 call on weak days)  12.29 /  0.67 / -20.74 |  18.36 /  0.83 / -16.64 |   4.90 /  0.39 / -20.74 | 24
+MSFT plain (0.20 put 7d, 0.20 call 7d)                 5.90 /  0.38 / -29.02 |  11.08 /  0.58 / -28.88 |  -0.44 /  0.07 / -29.02 | 23
+MSFT plain, monthly (0.20 put 30d, 0.20 call 30d)      9.25 /  0.57 / -23.57 |  14.12 /  0.71 / -19.95 |   3.24 /  0.31 / -23.57 | 7
+MSFT buy-hold                                         15.23 /  0.62 / -37.56 |  22.52 /  0.79 / -37.56 |   6.43 /  0.36 / -34.91
+QQQ live rules (0.20 put 7d, 0.50 call on weak days)  31.76 /  1.81 /  -9.97 |  33.95 /  1.89 /  -9.42 |  28.98 /  1.70 /  -9.97 | 16
+QQQ plain (0.20 put 7d, 0.20 call 7d)                 13.29 /  0.83 / -24.65 |  13.51 /  0.76 / -24.65 |  13.01 /  0.99 / -16.69 | 28
+QQQ plain, monthly (0.20 put 30d, 0.20 call 30d)      10.16 /  0.64 / -21.99 |  10.26 /  0.60 / -21.99 |  10.03 /  0.75 / -15.57 | 10
+QQQ buy-hold                                          18.32 /  0.79 / -35.62 |  18.12 /  0.75 / -35.62 |  18.59 /  0.88 / -22.88
