@@ -1590,3 +1590,52 @@ Mag 7 momentum (top 2 by 126d + QQQ switch, 2013+, CAGR / DD / Sharpe): base 53.
 Crash-bounce trades (ST list 2013+, +20 / 21d / no stop, n 256): base 8.0%; for trades still open at day 21: hold to 42d 11.5%, hold to 63d 13.6%; stay while BETA UP 8.4%, stay while not BETA DOWN/DECOUPLING (max 42d) 10.5%, (max 63d) 11.9%. The state exits lose to simply holding longer. By state on the signal day: STABLE 137, 8.7%; BETA DOWN 26, 9.4%; DECOUPLING 52, 6.8%; BETA UP 41, 6.4% (small samples).
 
 No use as a hold or combined filter either. The finding is that open bounce trades do better held 42-63 days than 21.
+
+## Where the drawdowns come from (`DDLOG=1 GRID=1 ALL25=1 python swing_portfolio.py`)
+
+ST list, N=10, max(4%, 1.5 x std) up-day, idle in SPY above its 200d. Worst episodes vs SPY peak to trough:
+
+| book DD | peak | trough | recovered | SPY |
+|---|---|---|---|---|
+| -26% | 2020-02-19 | 2020-03-23 | 2020-08-03 | -34% |
+| -26% | 2002-01-04 | 2002-10-09 | 2003-05-30 | -33% |
+| -23% | 2011-07-22 | 2011-12-28 | 2013-08-01 | -6% |
+| -23% | 2007-07-19 | 2008-07-15 | 2008-09-19 | -20% |
+| -19% | 2000-04-04 | 2000-10-17 | 2001-10-03 | -10% |
+| -18% | 2010-04-23 | 2010-07-06 | 2011-02-14 | -15% |
+
+Mostly market selloffs: buying crashed names while the market keeps falling. 2011 (SPY -6%, book -23%, two years to recover) and 2000 are stock-specific: crash buys that kept falling.
+
+### Mix + beta drift + longer holds (backend/mix_beta.py)
+
+4% day swing trades (ST list, +20% target, no stop, ranked, 0.2% cost) with idle cash in the Mag 7 momentum book, 2013+ (CAGR / DD / Sharpe). Momentum alone 53.4/−32/1.51.
+
+| hold | entries | N=5 | N=10 |
+|---|---|---|---|
+| 21d | all | 58.1/−33/1.58 | 59.1/−34/1.62 |
+| 21d | skip BETA UP + DECOUPLING | 58.2/−39/1.58 | 57.7/−36/1.58 |
+| 21d | only STABLE | 57.2/−36/1.57 | 57.4/−34/1.58 |
+| 42d | all | 62.8/−33/1.70 | 61.5/−34/1.68 |
+| 42d | skip BETA UP + DECOUPLING | 62.2/−39/1.67 | 58.8/−36/1.62 |
+| 42d | only STABLE | 59.5/−36/1.63 | 58.4/−34/1.61 |
+| 63d | all | 58.0/−34/1.62 | 59.4/−34/1.65 |
+
+Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
+
+Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trades, 2013+: momentum alone 57.3/−49/1.40 vs 53.4/−32/1.51; mix N=5 60.4/−49/1.52 vs 58.3/−33/1.59; 2022 −40% vs −17%. Always in adds ~2 pts a year for a 16 pt deeper drawdown.
+
+### Cutting the mix's drawdown (backend/mix_dd.py)
+
+21d swing trades, N=5, idle cash in the momentum book; 2013+ | 2013-19 | 2020+ (CAGR / DD).
+
+| momentum switch | swing | 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|
+| QQQ > 200d, top 2 (base) | no stop | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| same | stop −25 / −15 / −10% | 57.4/−33, 55.9/−38, 57.0/−40 | 52.8, 52.6, 53.7 | 62.1, 59.4, 60.5 |
+| QQQ > 200d, top 3 | no stop | 47.5/−32 | 43.6/−20 | 51.6/−32 |
+| out at 3% below 200d | no stop | 57.7/−37 | 56.1/−26 | 59.4/−37 |
+| out at 5% below 200d | no stop | 56.8/−40 | 53.9/−26 | 59.8/−40 |
+| half invested below 200d | no stop | 59.7/−40 | 55.0/−26 | 64.6/−40 |
+| always in | no stop | 60.4/−49 | 56.9/−26 | 64.1/−49 |
+
+Nothing cuts the −33% without giving up return. Swing stops deepen the drawdown (sold near the low, back into the momentum book); top 3 trims 1 pt of drawdown for 11 pts of return; looser QQQ exits add drawdown. The base (QQQ > 200d, top 2, no stop) stays.
