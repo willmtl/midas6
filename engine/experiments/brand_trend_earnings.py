@@ -63,7 +63,11 @@ for tk, g in ev.groupby('ticker'):
     s = spy.reindex(px.index).ffill()
     er = er.assign(report_date=pd.to_datetime(er['report_date']),
                    eps_estimate=er['eps_estimate'].astype(float)).sort_values('report_date').reset_index(drop=True)
-    er['yoy'] = (er['eps_actual'] > er['eps_actual'].shift(4)).where(er.index >= 4)
+    # same quarter last year by date, not 4 rows back: EODHD skips quarters
+    ago = pd.merge_asof(er[['report_date']].assign(t=er['report_date'] - pd.Timedelta(days=365)),
+                        er[['report_date', 'eps_actual']].rename(columns={'report_date': 't', 'eps_actual': 'ago'}),
+                        on='t', direction='nearest', tolerance=pd.Timedelta(days=45))['ago']
+    er['yoy'] = (er['eps_actual'] > ago).where(ago.notna())
     er['beat'] = (er['eps_actual'] > er['eps_estimate']).where(er['eps_estimate'].notna())
     base_earn.append(er[er['report_date'] >= g['week'].min()])
     for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
@@ -107,8 +111,8 @@ print(f'{len(R)} spike events, {R["ticker"].nunique()} tickers, {R["week"].min()
 print('excess return vs SPY after entry (mean, median, % above SPY, t-stat); best high = raw, hindsight; targets = raw, tradable:')
 summary('baseline (same names)', B.assign(beat=E['beat'].mean(), yoy=E['yoy'].mean()))
 summary('all spikes', R)
-summary('breakout (>=5000%)', R[R['growth'] >= 5000])
-summary('growth < 5000%', R[R['growth'] < 5000])
+summary('breakout (>=2500%)', R[R['growth'] >= 2500])
+summary('growth < 2500%', R[R['growth'] < 2500])
 summary('all-searches list', R[R['category'] == 0])
 summary('category lists only', R[R['category'] != 0])
 print()

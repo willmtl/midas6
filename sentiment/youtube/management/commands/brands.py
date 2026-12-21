@@ -38,8 +38,10 @@ def call(url, body=None):
 def spread(b, t, slices=10):
     """Mentions of the brand (or its product) in the FULL transcript, and the share of the video's tenths they fall in:
     ~1.0 = the video is about it, 0.1 = said once."""
+    if not t:
+        return {}  # no transcript: unknown, not "never said"
     names = "|".join(re.escape(x.lower()) for x in (b["brand"], b["product"]) if x)
-    hits = [m.start() for m in re.finditer(rf"\b(?:{names})\b", t.lower())] if names and t else []
+    hits = [m.start() for m in re.finditer(rf"(?<!\w)(?:{names})(?!\w)", t.lower())] if names else []
     return {"count": len(hits), "share": len({h * slices // len(t) for h in hits}) / slices}
 
 

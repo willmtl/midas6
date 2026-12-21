@@ -77,3 +77,5 @@ class VideoBrandSpreadTest(TestCase):
         t = "nike shoes " + "x" * 980 + " talk about nike"   # 1000 chars: nike in the first and last tenth
         self.assertEqual(spread({"brand": "Nike", "product": ""}, t), {"count": 2, "share": 0.2})
         self.assertEqual(spread({"brand": "Apple", "product": ""}, t)["count"], 0)
+        self.assertEqual(spread({"brand": "Yahoo!", "product": ""}, "i use yahoo! daily")["count"], 1)   # \b misses names ending in a symbol
+        self.assertEqual(spread({"brand": "Nike", "product": ""}, ""), {})   # no transcript: unknown, not 0
