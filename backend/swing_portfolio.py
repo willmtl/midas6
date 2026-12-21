@@ -6,6 +6,13 @@ from swing_scanner import ST, scan
 
 
 
+def research(tr, spy):
+    """research env: START keeps entries from that date on; MKT sizes entries made with SPY below its 200d (0 skips them); W25 sizes RSI<25 entries"""
+    s, m, up = os.environ.get("START", "1999"), float(os.environ.get("MKT", 1)), (spy > spy.rolling(200).mean()).shift()
+    tr = [q for q in tr if q[0] >= pd.Timestamp(s) and (m or up.get(q[0], True))]
+    return tr, s, {(x[3], x[0]): (float(os.environ.get("W25", 1)) if x[2] == -2 else 1) * (1 if up.get(x[0], True) else m) for x in tr}
+
+
 def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
     """park: idle cash sits in SPY (bought/sold at the close), or in any price Series given; w: {(ticker, entry): size multiple}; sec: {ticker: sector}, at most cap open per sector"""
     P = park if isinstance(park, pd.Series) else spy if park else pd.Series(1., spy.index)
@@ -48,7 +55,15 @@ if __name__ == "__main__":
         s0 = px["SPY"].Close.dropna()
         tp = (1 + s0.pct_change().fillna(0) * (s0 > s0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["1999":]
         tr = [q for q in T[list(EX)[-1]] if q[2] != -2 or os.environ.get("ALL25")]
-        raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy, tp, True, w={(x[3], x[0]): float(os.environ.get("W25", 1)) for x in tr if x[2] == -2})])))
+        tr, s, w = research(tr, spy)
+        if os.environ.get("DDLOG"):   # research: worst drawdown episodes of the N=10 book vs SPY over the same window
+            e = sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3]
+            d = e / e.cummax() - 1
+            for _ in range(6):
+                t = d.idxmin(); p = e[:t].idxmax(); up = e[t:] >= e[p]; end = up.idxmax() if up.any() else e.index[-1]
+                print(f"DD {d[t]:5.0%}  peak {p.date()}  trough {t.date()}  recovered {end.date()}  SPY {spy[t] / spy[p] - 1:+4.0%}")
+                d[p:end] = 0
+        raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy[s:], tp[s:], True, w=w)])))
     for x, tr in T.items():
         for N in (3, 5):
             r = [sim(tr, N, .002, spy, pk, rk) for pk in (False, True) for rk in (False, True)]

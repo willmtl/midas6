@@ -1590,3 +1590,88 @@ Mag 7 momentum (top 2 by 126d + QQQ switch, 2013+, CAGR / DD / Sharpe): base 53.
 Crash-bounce trades (ST list 2013+, +20 / 21d / no stop, n 256): base 8.0%; for trades still open at day 21: hold to 42d 11.5%, hold to 63d 13.6%; stay while BETA UP 8.4%, stay while not BETA DOWN/DECOUPLING (max 42d) 10.5%, (max 63d) 11.9%. The state exits lose to simply holding longer. By state on the signal day: STABLE 137, 8.7%; BETA DOWN 26, 9.4%; DECOUPLING 52, 6.8%; BETA UP 41, 6.4% (small samples).
 
 No use as a hold or combined filter either. The finding is that open bounce trades do better held 42-63 days than 21.
+
+## Where the drawdowns come from (`DDLOG=1 GRID=1 ALL25=1 python swing_portfolio.py`)
+
+ST list, N=10, max(4%, 1.5 x std) up-day, idle in SPY above its 200d. Worst episodes vs SPY peak to trough:
+
+| book DD | peak | trough | recovered | SPY |
+|---|---|---|---|---|
+| -26% | 2020-02-19 | 2020-03-23 | 2020-08-03 | -34% |
+| -26% | 2002-01-04 | 2002-10-09 | 2003-05-30 | -33% |
+| -23% | 2011-07-22 | 2011-12-28 | 2013-08-01 | -6% |
+| -23% | 2007-07-19 | 2008-07-15 | 2008-09-19 | -20% |
+| -19% | 2000-04-04 | 2000-10-17 | 2001-10-03 | -10% |
+| -18% | 2010-04-23 | 2010-07-06 | 2011-02-14 | -15% |
+
+Mostly market selloffs: buying crashed names while the market keeps falling. 2011 (SPY -6%, book -23%, two years to recover) and 2000 are stock-specific: crash buys that kept falling.
+
+### Mix + beta drift + longer holds (backend/mix_beta.py)
+
+4% day swing trades (ST list, +20% target, no stop, ranked, 0.2% cost) with idle cash in the Mag 7 momentum book, 2013+ (CAGR / DD / Sharpe). Momentum alone 53.4/−32/1.51.
+
+| hold | entries | N=5 | N=10 |
+|---|---|---|---|
+| 21d | all | 58.1/−33/1.58 | 59.1/−34/1.62 |
+| 21d | skip BETA UP + DECOUPLING | 58.2/−39/1.58 | 57.7/−36/1.58 |
+| 21d | only STABLE | 57.2/−36/1.57 | 57.4/−34/1.58 |
+| 42d | all | 62.8/−33/1.70 | 61.5/−34/1.68 |
+| 42d | skip BETA UP + DECOUPLING | 62.2/−39/1.67 | 58.8/−36/1.62 |
+| 42d | only STABLE | 59.5/−36/1.63 | 58.4/−34/1.61 |
+| 63d | all | 58.0/−34/1.62 | 59.4/−34/1.65 |
+
+Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
+
+## 2021+ and a market filter (`START=2021 MKT=m GRID=1 ALL25=1`)
+
+`START` keeps entries from that date on; `MKT` sizes entries made with SPY below its 200d (0 skips them). CAGR / max DD, ranked, 0.2% cost.
+
+| window | MKT | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|---|
+| 1999+ | 1 (playbook) | 456 | 18.5% / -37% | 19.4% / -33% | 13.0% / -30% | 11.9% / -26% |
+| 1999+ | 0.5 | 456 | 15.9% / -30% | 15.8% / -27% | 10.3% / -24% | 9.6% / -23% |
+| 1999+ | 0 (skip) | 153 | 13.1% / -24% | 12.1% / -22% | 7.5% / -25% | 7.3% / -25% |
+| 2021+ | 1 (playbook) | 259 | 22.3% / -21% | 21.6% / -16% | 17.7% / -17% | 16.4% / -16% |
+| 2021+ | 0.5 | 259 | 19.0% / -17% | 17.5% / -16% | 15.1% / -15% | 14.2% / -15% |
+| 2021+ | 0 (skip) | 117 | 15.6% / -21% | 13.3% / -22% | 12.5% / -21% | 11.9% / -20% |
+
+SPY 2021+: 13.7% / -24%. 2021+ worst book drawdowns (ST N=10): -16% 2022 bear (SPY -20%), -10% April 2025 (SPY -16%), -9% August 2024. The market filter costs 3-8 points of CAGR for little drawdown relief, and skipping makes the 2021+ drawdown worse (the best entries come below the 200d): **no market filter**.
+
+Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trades, 2013+: momentum alone 57.3/−49/1.40 vs 53.4/−32/1.51; mix N=5 60.4/−49/1.52 vs 58.3/−33/1.59; 2022 −40% vs −17%. Always in adds ~2 pts a year for a 16 pt deeper drawdown.
+
+### Cutting the mix's drawdown (backend/mix_dd.py)
+
+21d swing trades, N=5, idle cash in the momentum book; 2013+ | 2013-19 | 2020+ (CAGR / DD).
+
+| momentum switch | swing | 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|
+| QQQ > 200d, top 2 (base) | no stop | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| same | stop −25 / −15 / −10% | 57.4/−33, 55.9/−38, 57.0/−40 | 52.8, 52.6, 53.7 | 62.1, 59.4, 60.5 |
+| QQQ > 200d, top 3 | no stop | 47.5/−32 | 43.6/−20 | 51.6/−32 |
+| out at 3% below 200d | no stop | 57.7/−37 | 56.1/−26 | 59.4/−37 |
+| out at 5% below 200d | no stop | 56.8/−40 | 53.9/−26 | 59.8/−40 |
+| half invested below 200d | no stop | 59.7/−40 | 55.0/−26 | 64.6/−40 |
+| always in | no stop | 60.4/−49 | 56.9/−26 | 64.1/−49 |
+
+Nothing cuts the −33% without giving up return. Swing stops deepen the drawdown (sold near the low, back into the momentum book); top 3 trims 1 pt of drawdown for 11 pts of return; looser QQQ exits add drawdown. The base (QQQ > 200d, top 2, no stop) stays.
+
+### Only the rebounds that work: market gates vs stock confirmation (backend/mix_gate.py)
+
+21d 4% day swing trades, mix N=5 with idle cash in the momentum book. Trades: n, mean, win, worst 2013-19 | 2020+; mix CAGR / DD 2013+ | 2013-19 | 2020+.
+
+| gate on the signal day | trades 2013-19 | trades 2020+ | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|
+| none (base) | 47, 4.7%, 68% | 195, 8.4%, 79% | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| QQQ > 10d avg | 17, 3.3% | 92, 7.4% | 57.0/−32 | 50.8 | 63.6 |
+| QQQ > 20d avg | 7, 4.0% | 32, 4.9% | 52.8/−32 | 50.3 | 55.3 |
+| QQQ 5d return > 0 | 18, 4.0% | 84, 6.7% | 55.0/−34 | 50.7 | 59.5 |
+| QQQ > 200d | 13, 6.1% | 41, 4.6% | 54.9/−33 | 50.4 | 59.6 |
+| VIX < 10d avg | 22, 5.0% | 89, 7.2% | 55.3/−33 | 51.1 | 59.6 |
+| VIX 15% off 20d high | 33, 5.2% | 119, 8.7% | 56.5/−34 | 51.9 | 61.2 |
+| wait ≤ 2d: close > signal close | 36, 5.6% | 112, 7.9% | 60.3/−33 | 56.1 | 64.7 |
+| wait ≤ 3d: close > signal close | 38, 5.8%, 76% | 128, 7.5%, 80% | 60.6/−30 | 56.1/−26 | 65.3/−30 |
+| wait ≤ 4d: close > signal close | 39, 5.6% | 131, 7.7% | 61.0/−30 | 56.2/−26 | 65.9/−30 |
+| wait ≤ 3d: close > signal high | 35, 5.6% | 104, 6.9% | 59.7/−30 | 55.4 | 64.1 |
+| wait ≤ 5d: close > signal high | 38, 5.2% | 119, 7.0% | 59.4/−30 | 54.6 | 64.3 |
+
+Market gates all lose: the 4% day signal fires while the market is still weak, and waiting for QQQ or VIX to turn drops the best trades. Waiting for the stock itself to confirm wins in both periods, and every wait of 2-5 sessions beats the base (a plateau, not one lucky setting). Rule: after the 4% day, buy at the next open after the first close above the 4% day's close within 3 sessions; no confirmation, no trade. 60.6/−30 vs 58.3/−33.
