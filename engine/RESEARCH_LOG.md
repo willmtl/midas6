@@ -12992,6 +12992,61 @@ TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down
 - Left: fetch_insider counts both a Form 4 and its 4/A. Skipping 4/A was tried and reverted, because it would drop corrections and late transactions in the live feed. A proper fix needs accession-level dedupe; user call. Long buy-hold benchmarks are price-only, consistent with wheels holding shares without dividends; wheel.py docstring says otherwise. largecap_criteria P/B split-stale. wheel_iv 60-session warmup in window. near_atl_study full-sample calm filter. leaps QQQ park has no dividends (shared leaps_buy).
 - Not rerun.
 
+### 2026-12-21 Extended floor pivots (S3/S4/S5, R3/R4/R5; daily / weekly / monthly) on QQQ: what happens after a touch (scratchpad piv45.py)
+TradingView 'Traditional': P=(H+L+C)/3, R3=2P+(H-2L), R4=3P+(H-3L), R5=4P+(H-4L), S3=2P-(2H-L), S4=3P-(3H-L), S5=4P-(4H-L), from the
+previous day / week / month. QQQ daily OHLC 1999-03..2026-12 (Yahoo raw). Event = first session in the period that reaches the level
+from the other side (opened above a support / below a resistance). Entry at the level (limit) and at that close. Outcome = excess
+return vs all sessions over 1 / 5 / 21 sessions. Halves 1999-2012 / 2013-2026; HAC t. Pass = same sign, |t| > 2 both halves.
+- **0 of 108 pass.** Event counts: daily S4 296, S5 147, R4 207, R5 74; weekly S4 91, S5 43, R4 54, R5 15; monthly S4 20, S5 10,
+  R4 19, R5 8 (monthly too few to judge).
+- Near-misses: weekly S3 / S4 touches, 5-session excess +1.4..+2.3 / +0.6..+1.0 pts (t 1.7-4.2 / 1.6-2.2) - the generic
+  "buy a sharp weekly dip" drift, under the bar. Daily R5 +1.2 / -0.1 at 5d (first half only). Weekly R4/R5 21d -1.6 / -4.3
+  second half only (n 30 / 8).
+- Strike-selector version (puts at S3-S5, covered calls at R3-R5 vs same-day same-delta controls, real chains 2020-25): running,
+  results in the next entry. SPY and single stocks: next entries.
+
+### 2026-12-21 Extended pivots continued: as strikes (QQQ real chains) and on SPY + single stocks (scratchpad pivstrike45.py, piv45t.py)
+**As ~7d strike selectors**, QQQ 2020-03..2025-12, puts at S3/S4/S5 and covered calls at R3/R4/R5 (daily / weekly / monthly), vs the
+same-day option nearest the pivot strike's own delta (grid .03-.50): **1 of 18 pass, and it is negative** (monthly S3 puts -3.1 /
+-1.6 bps vs control). Daily S3-S5 puts +0.3..+0.6 bps (t <= 1.2); weekly S3-S5 puts -0.3..-1.6 (2023-25 t -2.8..-4.5); calls at
+R3-R5 -0.1..-2.1. Weekly/monthly levels are 5-15% OTM for 7d options (delta 0.03-0.08): too far to matter. Refuted.
+**Event study on SPY + 10 stocks** (AAPL MSFT NVDA AMZN META GOOGL JPM XOM KO JNJ; same rules as the QQQ entry, 1999+ or listing):
+per ticker 0-6 of 108 pass (SPY 6, MSFT 3, JPM 3, XOM 2, GOOGL/KO/JNJ 1, AAPL/NVDA/AMZN/META 0), with mixed signs across tickers
+(e.g. MSFT weekly S4 21d -1.4, JPM weekly S4 21d +2.9). Monthly levels have 8-25 events per ticker.
+**Pooled over the 12 tickers incl. QQQ** (entry at the level; excess vs the ticker's same-year mean; t clustered by month;
+halves <= 2012 / 2013+): 13 of 54 pass, all on the reversal side:
+| level | 1d | 5d | 21d |
+|---|---|---|---|
+| weekly S3 (n 1,691) | +0.25 / +0.14 | **+0.82 / +0.57** | **+1.24 / +1.04** |
+| weekly S4 (n 931) | **+0.26 / +0.40** | **+0.57 / +0.72** | +0.44 / +0.47 |
+| monthly S4 (n 207) | **+0.73 / +1.12** | **+1.74 / +1.44** | +2.39 / +2.82 (t 1.9 / 2.9) |
+| monthly S5 (n 113) | +0.18 / +1.31 | **+1.21 / +2.55** | +2.35 / +2.38 |
+| weekly R3 (n 1,946) | +0.12 / -0.09 | **-0.17 / -0.22** | **-0.67 / -1.12** |
+| weekly R4 (n 983) | -0.05 / -0.13 | -0.16 / -0.35 | **-1.35 / -1.44** |
+| monthly R3 (n 552) | -0.35 / -0.12 | -0.36 / -0.34 | **-1.79 / -1.65** |
+| daily S3 / S4 | +0.14 / +0.01; +0.21 / +0.08 | **+0.23 / +0.10; +0.25 / +0.23** | +0.13 / +0.28; -0.49 / +0.49 |
+(bold = |t| > 2 in both halves, same sign.)
+Read: the far weekly/monthly levels mark the known 1-4 week reversal: a stock that falls through its weekly S3/S4 or monthly
+S4/S5 tends to bounce (+0.5..+1.7 pts in a week), one that rips through weekly R3/R4 tends to give back 1-1.5 pts over a month.
+Caveats: 12 survivors (megacaps that recovered: survivorship flatters dip-buying); the effect is the generic short-term reversal
+(compare the "4% day pullback" and "fear signal" results); per-ticker samples are too small to trade one name on it.
+TODO: (1) QQQ wheel with the put delta switched to 0.50 for N days after a weekly S3/S4 touch (running here next);
+(2) same pooled test on a point-in-time top-100 universe incl. delisted names (other machine, survivorship-free);
+(3) single-stock strike version on their chains (other machine, needs ThetaData).
+
+### 2026-12-21 Weekly S3 / R3 pivot touches as a put-delta switch inside the QQQ wheel (scratchpad pivwheel.py)
+Fixed main wheel code, 30 jittered seeds, real chains 2020-03..2025-12. Put delta 0.50 for 5 sessions after a session whose low
+reached the prior week's S3 (known at that close); "S+R" also 0.10 for 5 sessions after a high reached the weekly R3; else 0.20.
+QQQ days at/through weekly S3: 112, R3: 107 (counted every day beyond the level, not only the first touch).
+| rule | CAGR (vs 0.20) | better | DD | Sharpe | Omega | Sortino | CVaR5 month | Martin | slide (vs) | slide not worse |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.20 base | 20.2 | | -11.1 | 1.31 | 1.46 | 2.02 | -5.10 | 7.57 | +9.4 | |
+| S: 0.50 after weekly S3 | 21.4 (+1.35) | 19/30 | -18.7 | 1.13 | 1.33 | 1.66 | -6.48 | 4.75 | -2.5 (-12.2) | 3/30 |
+| S+R: also 0.10 after R3 | 21.4 (+1.19) | 17/30 | -18.4 | 1.17 | 1.35 | 1.73 | -6.22 | 5.10 | -0.7 (-11.0) | 4/30 |
+Read: refuted. The pooled S3 bounce is real on average, but in a slide QQQ keeps closing through its weekly S3, so the switch
+sells ATM puts all the way down (DD -11 -> -19, 2022 slide +9 -> -2.5). Same failure as the earlier drawdown-based ATM rule.
+The bounce belongs in the swing sleeve (bounded size, stop by time), not in the put delta.
+
 ## (50) 2026-12-21 bug sweep: scripts 541-600 (3 agents)
 - Max DD `clip(lower=1)` / 1.0 base: trend_claims Turtle, sortino_value_combo, flagship_si_exclusion, decouple_rebound_walkforward, accel_robustness_study, weekly_sortino_rsi_cross, _lcfill_compare, sortino_dualcross/ddunder book(), synthetic_strategy, sortino_tail_chart (JS).
 - Benchmark/window starts: SPY/QQQ bench now based at the close before the first return day in sortino_value_combo, sortino_dualcross, sortino_ddunder and weekly_sortino_rsi_cross (also buy-hold and SPY CAGR).
