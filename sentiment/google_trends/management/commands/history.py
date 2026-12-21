@@ -32,8 +32,8 @@ def fetch(get, cat, week):
     req = {"comparisonItem": [{"keyword": "", "geo": "US", "time": f"{week} {week + timedelta(days=6)}"}],
            "category": cat, "property": ""}
     # one week per request: with several comparison items Google returns no RELATED_QUERIES widget
-    w = next(w for w in get("explore", req=json.dumps(req))["widgets"] if w["id"].startswith("RELATED_QUERIES"))
-    lists = get("widgetdata/relatedsearches", req=json.dumps(w["request"]), token=w["token"])["default"]["rankedList"]
+    w = next((w for w in get("explore", req=json.dumps(req))["widgets"] if w["id"].startswith("RELATED_QUERIES")), None)
+    lists = [] if w is None else get("widgetdata/relatedsearches", req=json.dumps(w["request"]), token=w["token"])["default"]["rankedList"]
     rows = [WeekQuery(week=week, category=cat, list=name, query=k["query"], value=k["value"])
             for name, l in zip(["top", "rising"], lists) for k in l["rankedKeyword"]]
     rows = rows or [WeekQuery(week=week, category=cat, list="none", query="", value=0)]  # so it isn't refetched
