@@ -11445,3 +11445,16 @@ Wheel alone 27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.7
 Answer to "avoid the dip": pullback10 (buy the first close 3% below the 4% day close, within 10 sessions), 5 slots of 4% of the account taken from the wheel:
 beats the wheel on CAGR (+2.3), Sharpe (1.69 vs 1.62) IS and OOS, DD -11.02 vs -10.75. Next-open entry adds CAGR but no Sharpe and a deeper DD.
 Open: whole-contract wheel sizing (fewer QQQ puts while slots are open), per-trade tails inside the sleeve, a cash-funded backtest without the daily-rebalance shortcut.
+
+### 2026-12-21 Live stack + pullback swing sleeve funded from the stack (`swing_wheel/stack_equity_dump.py` -> `engine/.cache/stack_equity.csv`, `swing_wheel/stack_sleeve.py`)
+Stack = stack_iter_check.py all-in (wheel + held-shares put spread + weekly double calendar 3x + 2/8% put spread, re-strike +3%). shortcut: daily rebalance; stack close-based, swing paths 15:50; window cut to the 15:50 wheel sessions (stack OOS here 41.00/2.12 vs logged 42.57/2.20).
+full | IS 2020-23 | OOS 2024+:
+| row | base (mid) | take 4x, wait (live) |
+|---|---|---|
+| stack alone | 43.83 / 2.33 / -10.98 \| 46.06 / 2.50 / -5.99 \| 41.00 / 2.12 / -8.89 | 44.90 / 2.36 / -10.98 \| 46.77 / 2.53 / -7.27 \| 42.52 / 2.17 / -9.19 |
+| + pullback10 w20% S5 | 45.97 / 2.41 / -10.98 \| 48.89 / 2.58 / -5.95 \| 42.27 / 2.21 / -8.89 | 46.98 / 2.44 / -10.98 \| 49.60 / 2.59 / -6.34 \| 43.65 / 2.25 / -9.19 |
+| + pullback10 w30% S5 | 47.01 / 2.43 / -10.98 \| 50.27 / 2.58 / -6.49 \| 42.89 / 2.24 / -8.89 | **47.99 / 2.45 / -10.98 \| 50.99 / 2.59 / -6.98 \| 44.20 / 2.27 / -9.19** |
+| + pullback10 w50% S10 | 47.02 / 2.42 / -10.98 \| 50.65 / 2.58 / -6.31 \| 42.45 / 2.22 / -8.89 | 48.00 / 2.45 / -10.98 \| 51.33 / 2.60 / -6.64 \| 43.79 / 2.25 / -9.19 |
+| + k0 w20% S5 | 43.93 / 2.33 / -10.98 \| 46.53 / 2.48 / -6.29 \| 40.64 / 2.14 / -8.89 | 44.94 / 2.35 / -10.98 \| 47.22 / 2.50 / -6.99 \| 42.04 / 2.18 / -9.19 |
+| + k0 w50% S10 | 43.63 / 2.26 / -10.98 \| 46.50 / 2.37 / -7.35 \| 40.00 / 2.11 / -8.89 | 44.56 / 2.28 / -10.98 \| 47.11 / 2.39 / -7.35 \| 41.31 / 2.15 / -9.19 |
+Read: pullback sleeve 5 slots x 6% lifts the live stack 2.36 -> 2.45 Sharpe, +3.1 CAGR, same DD, IS and OOS. Next-open entry adds nothing.
