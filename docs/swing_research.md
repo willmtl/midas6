@@ -1312,3 +1312,16 @@ Up-day threshold (`DAY=` on swing_pit.py / swing_portfolio.py), N=7:
 | 6% | 16.6 / -22 | 7.3 / -37 |
 
 Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clearly since 1999.
+
+## RSI(2) < 5 vs RSI(14) < 25 (`rsi14_vs_rsi2.py`; scanner all 68, 5 slots; CAGR / DD)
+- Not the same signal: 66% of RSI(14) < 25 signals have RSI(2) < 5 within 3 sessions, but only 11% of the 5243 RSI(2)
+  signals have RSI(14) < 25 (28% have RSI(14) < 30). RSI(14) < 25 is a rarer subset (893): long slides, not short dips.
+| Trigger | Target | trades | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|
+| RSI(2) < 5 | 50d avg | 452 | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% |
+| RSI(2) < 5 | +15% | 425 | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+| RSI(14) < 25 | 50d avg | 241 | 11.4% / -43% | 10.1% / -36% | 12.5% / -43% |
+| RSI(14) < 25 | +15% | 246 | 10.2% / -43% | 7.5% / -43% | 12.7% / -42% |
+| RSI(14) < 30 | 50d avg | 334 | 10.7% / -56% | 10.0% / -56% | 11.1% / -34% |
+- RSI(14) has a higher mean per trade (3.7%) but fires too rarely to keep 5 slots busy; money waits in SPY. Below SPY
+  since 2013 (14.1%). One run with a partial yfinance download gave RSI(2) 15.6% / -56%: results move with the data.
