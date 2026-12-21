@@ -104,8 +104,9 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
         out["debt_to_equity"] = _safe_div(debt, equity)
         out["current_ratio"] = _safe_div(cur_a, cur_l)
         out["fcf_ttm"] = fcf
-        out["revenue_growth"] = _safe_div(rev, rev_prior) - 1.0
-        out["earnings_growth"] = _safe_div(ni, ni_prior) - 1.0
+        # change over |prior|: a negative base (loss -> profit) must read as growth, not decline
+        out["revenue_growth"] = _safe_div(rev - rev_prior, np.abs(rev_prior))
+        out["earnings_growth"] = _safe_div(ni - ni_prior, np.abs(ni_prior))
         out["peg"] = _safe_div(out["pe"], out["earnings_growth"] * 100.0)
 
         # Phase A: earnings-quality / efficiency / yield metrics.

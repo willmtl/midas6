@@ -12265,3 +12265,17 @@ Unsure / not changed:
 - wheel_stack_late: offsetting long legs closed on the roll/stop log day while the wheel buys back next session (one un-offset session).
 - Same-close signal and fill: wheel_ten_checks t_spread2, wheel_ten TP at closing bid, wheel_ten2_options volgap, wheel_synth_crash, wheel_vix_regime, wiki_views_moat (UTC views + 2bp vs "1bp" docstring).
 - wheel_overnight_split first night after assignment (depends on night-date convention), wheel_macro_skip treats rolled puts as held, wheel_skip_fill pre_dte at f, wheel_reentry base-run call-away mask, np.interp frontier clamping (ten_checks, vix_hedge), wheel_vix_hedge `xs > sess[-1]` never true (1 trade), M=1.422 hard-coded (synth_hedge, synth_crash_rules), synth_crash_gated borrow 0.015 vs 0.01.
+
+### 2026-12-21 (16): root backend modules review
+Fixed:
+- live_firing_scan: "robust" exit ranking used `abs(t) >= 2`, so a strongly negative t-stat ranked as robust ahead of real winners. Now `t >= 2`. The stale LiveSignal delete moved inside the transaction and skips an empty scan, so a failed run no longer wipes the table.
+- fundamentals.import_to_db: the delete and insert are now atomic, and an empty fetch leaves the DB unchanged.
+- pit_fundamentals: revenue_growth and earnings_growth are now `(x - prior) / |prior|`. Before, a loss turning into a profit read as roughly -200% growth. PEG follows. Rerun top_pit, then top3_sleeve.
+- fetch_insider: the quarter loop ends at the current year, not a hard-coded 2027.
+- stock_drilldown.run_all: fewer than 10 computed studies gave an empty list and an IndexError.
+Unsure / not fixed:
+- pit_fundamentals market cap and buyback yield split basis: big; needs a check on real data.
+- fetch_congress stops paging when a page has fewer rows than PAGE_LIMIT; this is wrong if the API caps the page size lower.
+- studies exits on open trades and the stop gap fill: not changed.
+- fetch_delisted, market_regime: no concrete bug confirmed.
+- About 600 top-level backend/*.py one-off scripts are still unreviewed.

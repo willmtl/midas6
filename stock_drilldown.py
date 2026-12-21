@@ -224,8 +224,11 @@ def run_all():
 
     # Get top 10%
     total = Study.objects.filter(is_computed=True).count()
-    cutoff = int(total * 0.1)
+    cutoff = max(1, int(total * 0.1))
     top_studies = list(Study.objects.filter(is_computed=True).order_by('-avg_return')[:cutoff])
+    if not top_studies:
+        print("No computed studies")
+        return
     print(f"Top 10%: {len(top_studies)} studies (avg_return >= {top_studies[-1].avg_return:+.3f}%)")
 
     # Skip already computed
