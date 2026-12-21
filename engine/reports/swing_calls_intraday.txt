@@ -1,0 +1,30 @@
+no calls (5m covered)                          IS  72 mean 10.82 med 14.45 win  82% >=15%  49% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 13.30 med 17.86 win  84% >=15%  60% <=-10%   4% q05  -5.34 worst -12.04
+weekly +5% on 1h MACD fading, up >=3%          IS  72 mean 11.00 med 14.71 win  83% >=15%  50% <=-10%   7% q05 -10.88 worst -28.07 | OOS  25 mean 12.59 med 14.32 win  84% >=15%  48% <=-10%   4% q05  -5.25 worst -12.04
+weekly +3% on 1h MACD fading, up >=3%          IS  72 mean 10.70 med 13.50 win  83% >=15%  43% <=-10%   7% q05 -10.88 worst -28.07 | OOS  25 mean 12.01 med 14.22 win  84% >=15%  40% <=-10%   4% q05  -5.12 worst -12.04
+2-day +1% on 1h MACD fading, up >=3%           IS  72 mean  8.87 med 10.25 win  82% >=15%  28% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.47 med 16.38 win  84% >=15%  52% <=-10%   4% q05  -5.13 worst -12.04
+weekly +5% on 4h MACD fading, up >=3%          IS  72 mean 10.80 med 14.66 win  82% >=15%  46% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 13.02 med 17.60 win  84% >=15%  52% <=-10%   4% q05  -4.88 worst -12.04
+weekly +3% on 4h MACD fading, up >=3%          IS  72 mean 10.69 med 13.58 win  83% >=15%  40% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.72 med 16.36 win  84% >=15%  52% <=-10%   4% q05  -4.83 worst -12.04
+2-day +1% on 4h MACD fading, up >=3%           IS  72 mean 10.68 med 13.67 win  85% >=15%  44% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 13.09 med 16.36 win  84% >=15%  56% <=-10%   4% q05  -4.98 worst -12.04
+weekly +5% on 1h RSI off >70, up >=3%          IS  72 mean 10.93 med 14.51 win  82% >=15%  49% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.43 med 13.50 win  84% >=15%  48% <=-10%   4% q05  -5.34 worst -12.04
+weekly +3% on 1h RSI off >70, up >=3%          IS  72 mean 10.91 med 14.48 win  82% >=15%  49% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.00 med 13.42 win  84% >=15%  48% <=-10%   4% q05  -5.34 worst -12.04
+2-day +1% on 1h RSI off >70, up >=3%           IS  72 mean  9.75 med 11.99 win  83% >=15%  36% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.13 med 15.39 win  84% >=15%  52% <=-10%   4% q05  -5.34 worst -12.04
++ sleeve w30% S5 no calls                                          47.99 / 2.45 / -10.98 | 50.99 / 2.59 / -6.98 | 44.20 / 2.27 / -9.19
++ sleeve w30% S5 weekly +5% on 1h MACD fading, up >=3%             47.91 / 2.46 / -10.98 | 50.96 / 2.60 / -6.98 | 44.05 / 2.27 / -9.19
++ sleeve w30% S5 weekly +3% on 1h MACD fading, up >=3%             47.67 / 2.45 / -10.98 | 50.58 / 2.59 / -6.98 | 43.99 / 2.27 / -9.19
++ sleeve w30% S5 2-day +1% on 1h MACD fading, up >=3%              47.59 / 2.45 / -10.98 | 50.48 / 2.58 / -7.03 | 43.94 / 2.27 / -9.19
++ sleeve w30% S5 weekly +5% on 4h MACD fading, up >=3%             47.75 / 2.45 / -10.98 | 50.46 / 2.58 / -6.98 | 44.31 / 2.28 / -9.19
++ sleeve w30% S5 weekly +3% on 4h MACD fading, up >=3%             47.68 / 2.44 / -10.98 | 50.30 / 2.57 / -7.01 | 44.35 / 2.28 / -9.19
++ sleeve w30% S5 2-day +1% on 4h MACD fading, up >=3%              47.81 / 2.45 / -10.98 | 50.54 / 2.58 / -6.98 | 44.35 / 2.28 / -9.19
++ sleeve w30% S5 weekly +5% on 1h RSI off >70, up >=3%             47.91 / 2.45 / -10.98 | 50.98 / 2.59 / -6.98 | 44.02 / 2.27 / -9.19
++ sleeve w30% S5 weekly +3% on 1h RSI off >70, up >=3%             47.82 / 2.45 / -10.98 | 50.87 / 2.59 / -6.98 | 43.96 / 2.27 / -9.19
++ sleeve w30% S5 2-day +1% on 1h RSI off >70, up >=3%              47.69 / 2.44 / -10.98 | 50.63 / 2.58 / -6.98 | 43.97 / 2.27 / -9.19
++ sleeve w50% S5 no calls                                          49.95 / 2.44 / -10.98 | 53.68 / 2.53 / -8.81 | 45.25 / 2.31 / -9.19
++ sleeve w50% S5 weekly +5% on 1h MACD fading, up >=3%             49.82 / 2.44 / -10.98 | 53.64 / 2.54 / -8.78 | 45.00 / 2.31 / -9.19
++ sleeve w50% S5 weekly +3% on 1h MACD fading, up >=3%             49.43 / 2.43 / -10.98 | 53.00 / 2.53 / -8.81 | 44.91 / 2.31 / -9.19
++ sleeve w50% S5 2-day +1% on 1h MACD fading, up >=3%              49.29 / 2.43 / -10.98 | 52.83 / 2.52 / -8.97 | 44.82 / 2.30 / -9.19
++ sleeve w50% S5 weekly +5% on 4h MACD fading, up >=3%             49.55 / 2.43 / -10.98 | 52.80 / 2.51 / -8.83 | 45.44 / 2.32 / -9.19
++ sleeve w50% S5 weekly +3% on 4h MACD fading, up >=3%             49.44 / 2.43 / -10.98 | 52.53 / 2.50 / -8.92 | 45.51 / 2.32 / -9.19
++ sleeve w50% S5 2-day +1% on 4h MACD fading, up >=3%              49.65 / 2.43 / -10.98 | 52.93 / 2.52 / -8.78 | 45.50 / 2.32 / -9.19
++ sleeve w50% S5 weekly +5% on 1h RSI off >70, up >=3%             49.82 / 2.44 / -10.98 | 53.67 / 2.53 / -8.78 | 44.96 / 2.30 / -9.19
++ sleeve w50% S5 weekly +3% on 1h RSI off >70, up >=3%             49.67 / 2.43 / -10.98 | 53.49 / 2.53 / -8.75 | 44.86 / 2.30 / -9.19
++ sleeve w50% S5 2-day +1% on 1h RSI off >70, up >=3%              49.45 / 2.42 / -10.98 | 53.07 / 2.51 / -8.83 | 44.88 / 2.30 / -9.19

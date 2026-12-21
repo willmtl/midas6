@@ -36,3 +36,11 @@ Refuted. No call policy beats no calls: every one lowers CAGR, Sharpe stays 2.42
 question) is the worst kind: IS big-win share 49% -> 21%.
 
 Unchecked: real 1h/4h signals (daily proxy only), 65 trades without chains, 15:50 quotes (EOD used; stock options close 16:00).
+
+## Real 1h / 4h momentum (Polygon 5m bars, signal at the last bar, call sold at the close; full rows in swing_calls_intraday.txt)
+Signals while up >= 3%: 1h MACD histogram falling 2 bars (above 0), 4h MACD histogram falling, 1h RSI back under 65 after > 70.
+Strikes weekly +5%, weekly +3%, 2-day +1%. Stack + sleeve w30% S5: all 9 rules 2.44-2.46 Sharpe, CAGR 47.59-47.91 vs 47.99
+no calls, DD -10.98 unchanged. Best: weekly +5% on 1h MACD fading 47.91 / 2.46 / -10.98 (IS mean 11.00 vs 10.82, OOS 12.59
+vs 13.30, OOS big wins 60% -> 48%). Refuted: intraday timing does not rescue the overlay.
+
+The 65 trades without chains cannot change the verdict: the hindsight ceiling above already uses all 162 trades.
