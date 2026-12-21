@@ -13,9 +13,9 @@ class AuditorScanTest(unittest.TestCase):
 
     def test_short_returns(self):
         idx = pd.bdate_range("2026-01-01", periods=200)
-        stock = pd.DataFrame({"adj_open": 10.0, "adj_close": 10.0, "close": 10.0}, idx)
+        stock = pd.DataFrame({"open": 10.0, "adj_open": 10.0, "adj_close": 10.0, "close": 10.0}, idx)
         stock.loc[idx[6]:, "adj_close"] = 8.0                       # -20% from the entry day (idx[1]) on
-        spy = pd.DataFrame({"adj_close": 100.0}, idx)
+        spy = pd.DataFrame({"adj_open": 100.0, "adj_close": 100.0}, idx)
         r = short_returns(stock, spy, "2026-01-01")
         self.assertAlmostEqual(r["short_5"], 0.2)
         self.assertAlmostEqual(r["excess_126"], 0.2)

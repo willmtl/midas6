@@ -11952,3 +11952,13 @@ score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m M
 - Paper trades (`update_paper_trades`): `peak_price` of a closed trade used bars after its exit (look-ahead in the stored peak); now entry..exit.
 - Study trades regime breakdown: SMA warm-up NaN became a "nan" regime bucket; now excluded. Signal+exit lookup with no match returned another study's trades (`study_id` fallback); now 404.
 - `market_regime.get_market_data` used its cache forever (the "current" regime froze at the first download); refreshes after a day, keeps the old cache if the download fails.
+
+### 2026-12-21: bug fixes in experiments (results from these scripts before today are affected; not re-run, ThetaData unreachable)
+- `mag7_rotation`: the daily mark used the post-trade book on rotation days and the post-roll book in `book`, so the day's P&L included trades filled at that close; now each day is marked on the book held into the close (rotation/roll effects start next day).
+- `auditor_scan.portfolio`: a ticker with a missing bar restarted its change from $1 on the next bar (`diff().fillna(V - 1)` on the gap), double-counting entry returns; now diffs are taken on the forward-filled curve.
+- `auditor_scan.short_returns`/`paper_score`: the under-$5 filter and `entry_px` used the entry day's close while the trade enters at the open; now the open. The SPY hedge return started at SPY's close of the entry day against a stock entered at the open; now SPY's open. A NaN fee in paper_score is treated as 0.
+- `wheel`: stop, take, roll and stopped-out buybacks never filled when the fill day was the expiry day (the surface drops bid==0 rows, so `quote()` returned None and the short rode to expiry); fills now fall back to the raw chain bid/ask (`fquote`). Half-period CAGRs in `stats` used `len` instead of `len - 1` periods.
+- `wheel_gated_put_check`: same missing expiry-day surface row made every ITM buyback use intrinsic; now uses the raw chain ask (intrinsic only when the chain has no quote).
+- `gap_news`: the day's volume (known only at the close) selected the events scored open->close and open->day-5: look-ahead. The volume filter now gates only the close->next-close outcome. `next`/`d5` used row shifts that could jump over split-dropped days; now capped at 4 / 9 calendar days.
+- `intraday`: `d30` was a 6-row shift, which spans more than 30 min when a 5-min mark is missing; now by clock. A ticker whose sessions all failed crashed the run; now skipped.
+- Not fixed, noted: with `QUOTE=15:50`, `wheel_overlay_grid`, `wheel_held_spread` and `wheel_gated_put_check` gate on the 16:00 close but fill at 15:50 quotes (10-minute look-ahead in the gate).
