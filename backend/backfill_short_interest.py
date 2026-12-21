@@ -24,7 +24,8 @@ KEEP = ("settlement_date", "short_interest", "avg_daily_volume", "days_to_cover"
 def analyst_universe():
     from core.models import Fundamental, Sector
     etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
-    return sorted(set(Fundamental.objects.values_list("ticker", flat=True)) - etfs)
+    # FINRA short interest is US-only: a foreign X.TO/X.L stripped to X would book another company's SI
+    return sorted(t for t in set(Fundamental.objects.values_list("ticker", flat=True)) - etfs if "." not in t)
 
 
 def done_tickers():

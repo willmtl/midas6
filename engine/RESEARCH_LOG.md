@@ -12295,3 +12295,10 @@ Unsure / not fixed:
 - data_fetcher: the rescale check tolerance of 1e-3 lets tiny dividends splice two price bases.
 - sector_holdings: Genomics still uses ARKG's holdings while the sleeve is IDNA; the removed sleeves are still tagged.
 - news_classifier: max_tokens is tight for 25-item batches.
+
+### 2026-12-21 (18) — bug review: live scheduled fetch scripts
+- **fixed** `backend/fetch_etf_flows.py`: incremental fetch started `prev=None`, so the first new day's flow was null each run; now seeded from the last stored `shares_out` before the fetch window. Save wrapped in `transaction.atomic()`. Older nulled history needs a full refetch.
+- **fixed** `backend/fetch_fred.py`: per-series delete + bulk_create now atomic (a crash between them wiped the series).
+- **fixed** `ground_earnings.py` guidance_for: window was `abs(days) <= 30`, so a snapshot up to 30d *before* the report counted as guidance; now post-report only `0 <= days <= 30`.
+- **fixed** `backend/backfill_short_interest.py`: foreign tickers (X.TO, X.L) were stripped to X and booked the US namesake's FINRA short interest; now US-only.
+- **unsure / not changed**: backfill_analyst_ratings maps .TO names to US symbols (documented as intended; may hit a different company); forward_score books missing picks as 0% (cash) rather than renormalising (listed in `missing`); tv_push_watchlist delete-before-create; expand_holdings shrink guard; fetch_corp_actions unadjustedValue; h4_c_live_scan pin bypass; ROTATION_REGIME race; fetch_ust_rates 6-week bill.
