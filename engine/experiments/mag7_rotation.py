@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from engine.backtest import Backtest, pick
 from engine.config import Config
-from engine.experiments.wheel import quote, stats
+from engine.experiments.wheel import fquote, quote, stats
 from engine.run import OUT
 
 MAG7 = ("AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA")
@@ -63,7 +63,7 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
         pre = (cash, sh, short, t) if g != d else None              # fills land on g's close: mark d without them
         if resell and sh and i + 1 < len(sess) and g not in t.splits and sig[tk].get(d, False) and S > basis:
             q = quote(t, bt, d, short) if short else None
-            qf = quote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
+            qf = fquote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
             if short is None or qf is not None:
                 cash += sh * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                 sh, short = 0, None; log.append((d, tk, "sold")); tk = t = None
@@ -142,7 +142,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
             S, short = t.close.get(d), p["short"]
             c0, v0 = cash, _mark(p, S)
             if roll and short and short["right"] == "P" and g >= short["exp_s"] > d and S < short["strike"] and p.get("rolls", 0) < roll:
-                q = quote(t, bt, g, short)                          # ITM put on d's close, session before expiry: at the fill session buy back, sell ~.25d ~35 DTE
+                q = fquote(t, bt, g, short)                         # ITM put on d's close, session before expiry: at the fill session buy back, sell ~.25d ~35 DTE
                 row = pick(t.surface(g, "P", bt.rate[g]), 0.25, 35, (0.15, 0.35), bt.cfg.costs) if q is not None else None
                 if row is not None and row.expiration > short["expiration"]:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
@@ -161,14 +161,14 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
             c0, v0 = cash, _mark(p, S)
             if p["sh"] and i + 1 < len(sess) and g not in t.splits and sig[tk].get(d, False) and S > p["basis"]:
                 q = quote(t, bt, d, short) if short else None
-                qf = quote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
+                qf = fquote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
                 if short is None or qf is not None:
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
                     p["sh"], p["short"] = 0, None; log.append((d, tk, "sold"))
             p["armed"] = p.get("armed", False) or (exit_armed is not None and t.ind.rsi.get(d, 0) >= exit_armed)
             if exit and (exit_armed is None or p["armed"]) and (p["sh"] or exit_puts) and i + 1 < len(sess) and g not in t.splits and exit[tk].get(d, False):
                 short = p["short"]                                  # may have been cleared by the resell above
-                qf = quote(t, bt, g, short) if short else None
+                qf = fquote(t, bt, g, short) if short else None
                 q = quote(t, bt, d, short) if short and exit_profit else None
                 pnl = p["sh"] * (S - p["basis"]) + ((short["bid"] - q.ask) * 100 * short["n"] if q is not None else 0)
                 if exit_profit and (p["sh"] or short) and pnl <= 0:

@@ -18,7 +18,7 @@ def quote(d, r, k, x, f):
     q = s[(s.strike == k) & (s.expiration == x)] if s is not None else []
     if len(q):
         return f(q.iloc[0])
-    raw = t.quote(d, r, k, x)   # the surface drops bid==0 rows, so the expiry day has none: use the raw chain
+    raw = t.quote(d, r, k, x)   # the surface drops expiry-day (T=0) rows: use the raw chain
     return f(pd.Series({"bid": raw[0], "ask": raw[1]})) if raw else np.nan
 
 

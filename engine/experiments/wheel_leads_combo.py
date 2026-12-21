@@ -34,7 +34,6 @@ rrp = f0('RRPONTSYD').reindex(f0('WALCL').index, method='ffill').fillna(0) * 100
 liq = np.log((f0('WALCL') - f0('WTREGEN') - rrp).dropna())
 liq.index = liq.index + pd.Timedelta(days=2)                 # Wednesday level known Friday
 liq_up = (liq.diff(4) > 0).reindex(sess, method='ffill').fillna(False)
-down1 = (S.pct_change() < -0.01).fillna(False)
 
 
 def held_of(log):
@@ -43,14 +42,17 @@ def held_of(log):
         if l[1] == 'assigned':
             h[l[0]:] = True
         elif l[1] == 'called away':
-            h[pd.Timestamp(l[0]) + pd.Timedelta(days=1):] = False
+            h[l[0]:] = False                                      # shares leave at d's close, where overlays open
     return h
 
 
 def quote(d, k, x, f):
     s = t.surface(d, 'P', bt.rate.get(d, 0))
     q = s[(s.strike == k) & (s.expiration == x)] if s is not None else []
-    return f(q.iloc[0]) if len(q) else np.nan
+    if len(q):
+        return f(q.iloc[0])
+    r = t.quote(d, 'P', k, x)   # the surface drops expiry-day (T=0) rows: use the raw chain
+    return f(pd.Series({'bid': r[0], 'ask': r[1]})) if r else np.nan
 
 
 def overlay_a(e, log, k3=False, fee=0.65, slip=0.25):
@@ -68,7 +70,7 @@ def overlay_a(e, log, k3=False, fee=0.65, slip=0.25):
         if any(x is None for x in o) or o[0].expiration != o[1].expiration or pd.Timestamp(o[0].expiration) > sess[-1]:
             continue
         xs = busy = sess[sess.searchsorted(pd.Timestamp(o[0].expiration))]
-        size, prev = (3 if k3 and down1[d] else 2) * e[d] / S[d], d
+        size, prev = (3 if k3 and o[0].spot / S.shift()[d] < 0.99 else 2) * e[d] / S[d], d
         last = [ask(x) if n > 0 else bid(x) for (_, n), x in zip(legs, o)]
         ret[d] -= size * 2 * fee / 100 / e[d]
         v0 = pv = sum(n * m for (_, n), m in zip(legs, last))

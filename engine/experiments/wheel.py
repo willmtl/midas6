@@ -40,7 +40,7 @@ def quote(t, bt, d, sh):
 
 
 def fquote(t, bt, d, sh):
-    """Fill quote: the surface drops bid==0 rows (expiry day), so fall back to the raw chain's bid/ask."""
+    """Fill quote: the surface drops expiry-day (T=0) and bid==0 rows, so fall back to the raw chain's bid/ask."""
     q = quote(t, bt, d, sh)
     r = t.quote(d, sh["right"], sh["strike"], sh["expiration"]) if q is None else None
     return pd.Series({"bid": r[0], "ask": r[1]}) if r else q
