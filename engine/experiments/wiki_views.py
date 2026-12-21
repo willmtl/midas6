@@ -61,7 +61,11 @@ def main():
         e.columns = ["filed", "ticker", "_"]
         e["filed"] = pd.to_datetime(e.filed)
         e = e[e.ticker.isin(cl.columns)].sort_values("filed")
-        e = e[e.groupby("ticker").filed.diff().dt.days.fillna(999) > 30]
+        keep, last = [], {}
+        for ix, tk, d in zip(e.index, e.ticker, e.filed):   # 30 days from the last kept event, not the last spike
+            if tk not in last or (d - last[tk]).days > 30:
+                keep.append(ix); last[tk] = d
+        e = e.loc[keep]
         e["i"] = sess.searchsorted(e.filed, side="right")
         e = e[e.i < len(sess)]
         e["d_in"] = sess[e.i]
