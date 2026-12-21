@@ -1,7 +1,7 @@
 """Fetch transcripts for stored videos that don't have one yet (English if available, else the first listed).
 
 Not the Data API (its captions endpoint only serves your own videos): scrapes YouTube, no quota but may be IP-blocked.
-Only the watch page and the caption text are downloaded, never the video.
+Only the player API answer and the caption text are downloaded, never the watch page or the video.
 --threads N needs a rotating proxy in TRANSCRIPT_PROXY (a new IP per request): a blocked video is retried, not the end.
 """
 import os
@@ -11,10 +11,15 @@ from concurrent.futures import ThreadPoolExecutor
 from django.core.management.base import BaseCommand
 from django.db import connection
 from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api._transcripts import TranscriptListFetcher
 from youtube_transcript_api.proxies import GenericProxyConfig
 from youtube_transcript_api._errors import CouldNotRetrieveTranscript, NoTranscriptFound, RequestBlocked, YouTubeRequestFailed
 
 from youtube.models import Video
+
+# The library loads the ~330 KB watch page only to read the player API key, which is public and fixed: skip it
+# (~10x less proxy data). shortcut: breaks if YouTube rotates the key; then drop this line.
+TranscriptListFetcher._fetch_video_html = lambda self, video_id: '"INNERTUBE_API_KEY": "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"'
 
 
 class Command(BaseCommand):
