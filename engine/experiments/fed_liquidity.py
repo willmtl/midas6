@@ -42,12 +42,12 @@ def run(sig, px, per, ann, hs, lab):
 wk = nq.resample('W-THU').last()
 rrp = f('RRPONTSYD').resample('W-WED').last().reindex(f('WALCL').index).fillna(0) * 1000
 liq = np.log((f('WALCL') - f('WTREGEN') - rrp).dropna())
-liq.index = liq.index + pd.Timedelta(days=1)   # Wed level released Thu 16:30, trade from Fri: align to the Thu bar, act next week
+liq.index = liq.index + pd.Timedelta(days=2)   # Wed level released Thu 16:30, after the Thu close: first usable at the next W-THU bar
 liq = liq.reindex(wk.index, method='ffill')
-run({'net liq 4w change': liq.diff(4), 'net liq 13w change': liq.diff(13), 'WALCL 13w change': np.log(f('WALCL')).diff(13).reindex(wk.index, method='ffill')},
+run({'net liq 4w change': liq.diff(4), 'net liq 13w change': liq.diff(13), 'WALCL 13w change': np.log(f('WALCL')).diff(13).pipe(lambda s: s.set_axis(s.index + pd.Timedelta(days=2))).reindex(wk.index, method='ffill')},
     wk, (('2003-2012', '2003', '2012'), ('2013-2019', '2013', '2019'), ('2020+', '2020', '2030'), ('all', '2003', '2030')), 52, (1, 4, 13), 'weekly')
 mo = nq.resample('ME').last()
-m2 = f('M2SL'); m2.index = m2.index + pd.offsets.MonthEnd(1)   # month t level known end of t+1
+m2 = f('M2SL'); m2.index = m2.index + pd.offsets.MonthEnd(2)   # month t level (dated the 1st) known end of t+1
 m2 = m2.reindex(mo.index)
 run({'M2 YoY growth': np.log(m2).diff(12), 'M2 3m growth': np.log(m2).diff(3), 'M2 growth minus 3y mean': np.log(m2).diff(12) - np.log(m2).diff(12).rolling(36).mean()},
     mo, (('1972-1994', '1972', '1994'), ('1995-2009', '1995', '2009'), ('2010+', '2010', '2030'), ('all', '1972', '2030')), 12, (1, 3, 12), 'monthly')

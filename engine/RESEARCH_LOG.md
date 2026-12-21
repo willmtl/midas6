@@ -12110,3 +12110,14 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
 - `sector_residual_reversal`: the docstring and comment say "traded at d+1's close", but `shift(1)` earned d→d+1, i.e. a fill at the signal close. It is now `shift(2)`, with the hedge beta to match.
 - `top_pit` (feeds `top10_pit.json` → `top3_sleeve`): the cap used the split-adjusted Candle close × as-reported shares. Future splitters (AMZN, GOOGL, TSLA, AAPL, AVGO, WMT) looked up to 20x smaller, a look-ahead. It now uses `price_basis.as_traded_close`. The candidate stage uses only splits already cached (shortcut). Rerun `top_pit` and then `top3_sleeve`.
 - Unsure, not changed: `sentiment_claims` ICSA release lag, `trend_deviation` same-month CPI called "real-time", `volume_batch` full-sample DIX qcut, `zerodte_long:48` NameError on a 1-row `q`, `xiu_wheel_synth` mutating `w.r` across runs, and `weakclose_explore:107` double entry cost.
+
+### 2026-12-21 (9): f* experiments review (no reruns; past numbers from these scripts are suspect)
+- Flagship veto baselines: `fip_veto`, `flagship_sent_veto`, `flagship_earnings`, `flagship_hold2` and `flagship_8k` compared exposure-scaled pick books against the unscaled `basket_ret`. This is the "Frame note" mismatch in the 2026-12-15 entry. The baseline is now `basket_ret * exposure`, so deltas are same-frame. The earlier "verdicts stand" note was a judgement; rerun to confirm.
+- `fed_liquidity`:
+  - M2 (FRED dates it the 1st of month t) was placed at the end of month t, but the comment says "known end of t+1". It is now `MonthEnd(2)`.
+  - The Wednesday H.4.1 level and WALCL are released Thursday 16:30, after the close. They were on the Thursday W-THU bar and traded from that close (a one-day look-ahead). They now act at the next weekly bar.
+- `fomc_volmanaged`: the even-week mask was shifted a day, so the book earned days 0..4 instead of -1..3 and dropped the pre-FOMC day the test is about. The calendar is known in advance, so there is no shift now.
+- `flagship_month_stop` / `flagship_month_tp`: exits happened at the breaching close itself, while the footer says "next close". The shift is now 2.
+- `flagship_pick_add`: crashed (TypeError) on picks with `mae` None. Those now keep the plain return.
+- `flagship_drift_attr`: drifted weights were divided by 1 + the unscaled target basket return. They are now divided by 1 + the drifted book's own return.
+- Unsure, not changed: same-day after-close timestamps in `flagship_news_tilt`, `flagship_ratings`, `flagship_8k`, `flagship_earnings` and `flagship_credit_gate`; `fip_veto` full-sample ID tercile (disclosed); `flagship_sector_cap` picks without `etf` get 0 weight; `flagship_iwm_*` KeyError if a session has calls but no puts; `flyagonal` stale `pnl` on a None final spot; `flagship_self_momo` and `flagship_month_stop/tp` docstrings copied from other studies.

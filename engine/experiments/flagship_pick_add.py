@@ -11,7 +11,7 @@ def book(X, slip):
     r = []
     for m in M:
         w = np.array([p["weight"] for p in m["picks"]], float)
-        rr = [p["ret"] + ((1 + p["ret"]) / (1 - X) - 1 - slip) * (p["mae"] <= -X) - 0.05 / 12 * (p["mae"] <= -X) if X else p["ret"] for p in m["picks"]]
+        rr = [p["ret"] + ((1 + p["ret"]) / (1 - X) - 1 - slip) * (p["mae"] <= -X) - 0.05 / 12 * (p["mae"] <= -X) if X and p.get("mae") is not None else p["ret"] for p in m["picks"]]
         r.append(m["exposure"] * float(np.dot(w / w.sum(), rr)))
     return pd.Series(r, [pd.Timestamp(m["date"]) for m in M])
 for X in (None, 0.08, 0.10, 0.15, 0.20, 0.25):
