@@ -10,7 +10,7 @@ import urllib.request
 from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
-from django.db import connection
+from django.db import DatabaseError, connection
 
 from google_trends import api
 from google_trends.models import WeekQuery
@@ -94,7 +94,7 @@ class Command(BaseCommand):
                         return
                     try:
                         fetch(get, cat, week)
-                    except (OSError, ValueError, KeyError, StopIteration, http.client.HTTPException):  # dead or blocked proxy: give the week back, drop the proxy
+                    except (OSError, ValueError, KeyError, StopIteration, http.client.HTTPException, DatabaseError):  # dead or blocked proxy: give the week back, drop the proxy
                         work.put((cat, week))
                         break
                     n[0] += 1
