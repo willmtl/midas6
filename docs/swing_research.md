@@ -1590,3 +1590,18 @@ Mag 7 momentum (top 2 by 126d + QQQ switch, 2013+, CAGR / DD / Sharpe): base 53.
 Crash-bounce trades (ST list 2013+, +20 / 21d / no stop, n 256): base 8.0%; for trades still open at day 21: hold to 42d 11.5%, hold to 63d 13.6%; stay while BETA UP 8.4%, stay while not BETA DOWN/DECOUPLING (max 42d) 10.5%, (max 63d) 11.9%. The state exits lose to simply holding longer. By state on the signal day: STABLE 137, 8.7%; BETA DOWN 26, 9.4%; DECOUPLING 52, 6.8%; BETA UP 41, 6.4% (small samples).
 
 No use as a hold or combined filter either. The finding is that open bounce trades do better held 42-63 days than 21.
+
+## Where the drawdowns come from (`DDLOG=1 GRID=1 ALL25=1 python swing_portfolio.py`)
+
+ST list, N=10, max(4%, 1.5 x std) up-day, idle in SPY above its 200d. Worst episodes vs SPY peak to trough:
+
+| book DD | peak | trough | recovered | SPY |
+|---|---|---|---|---|
+| -26% | 2020-02-19 | 2020-03-23 | 2020-08-03 | -34% |
+| -26% | 2002-01-04 | 2002-10-09 | 2003-05-30 | -33% |
+| -23% | 2011-07-22 | 2011-12-28 | 2013-08-01 | -6% |
+| -23% | 2007-07-19 | 2008-07-15 | 2008-09-19 | -20% |
+| -19% | 2000-04-04 | 2000-10-17 | 2001-10-03 | -10% |
+| -18% | 2010-04-23 | 2010-07-06 | 2011-02-14 | -15% |
+
+Mostly market selloffs: buying crashed names while the market keeps falling. 2011 (SPY -6%, book -23%, two years to recover) and 2000 are stock-specific: crash buys that kept falling.
