@@ -1075,3 +1075,19 @@ Worst trades go past -20%: gap-downs through the stop.
   win 68-70%, +15% hit 37-42% (on time 35%). The same signals entered on time earned +2.3 / +1.4 / 0.0 / -2.5%: the late,
   lower price beats the on-time buy in 60-78% of pairs. vs QQQ about the same as on time (+1.4 to +2.0; 2013+ about 0).
 - So a missed signal is still a buy while the stock stays down and RSI(2) < 5; it is not a bigger edge vs QQQ.
+
+## Exit grid on the scanner's BUY rules (backend/swing_exits.py, stocks since 1999; mean per trade, win, 1999-2012 / 2013+, worst, sessions held, mean per session)
+| Rule | +10/+20 tgt, -20 stop, 21d (now) | +20 tgt, no stop, 21d | +20 tgt, no stop, 42d |
+|---|---|---|---|
+| 2nd dip < 35 + 4% day (497) | +2.5%, 68%, 0.7/5.1, -35%, 13d | +3.7%, 63%, 0.7/8.1, -41%, 19d | +5.6%, 67%, 2.2/10.8, -48%, 35d |
+| 2nd dip < 30 + 4% day (80) | +4.8%, 65%, 3.7/6.9, -33%, 16d | +6.1%, 68%, 5.4/7.4, -24%, 18d | +6.9%, 70%, 5.9/8.9, -51%, 30d |
+| RSI first < 25 (140) | +6.5%, 65%, 6.1/7.5, -41%, 12d | +9.5%, 72%, 9.8/8.3, -35%, 14d | +12.8%, 84%, 12.7/12.9, -44%, 21d |
+
+- The -20% stop costs money in every rule and both halves; gaps fill it far below -20% anyway (worst -33 to -41% with it).
+- +20% target, no stop, 21 sessions beats the current exits everywhere, at about the same return per session held (0.2-0.7%).
+- 42 sessions adds mean but not per session; it only pays if capital is idle. Size for a -40/-50% worst trade (no stop).
+- RSI 35 rule: almost nothing 1999-2012 (+0.7%), all of it 2013+.
+
+## 2nd dip divergence + RSI > 30 on a 4%+ day, 120 DTE ATM calls (72 trades)
+Call +25%: +3% mean, 71% win, worst -94%. +25% / -50%: +1%. +50%: +6%, 56% win. +100%: +16%, 53% win.
+Median best +46%, day 21 +6%. Shares remain the better vehicle (no -94% tail).
