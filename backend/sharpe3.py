@@ -384,3 +384,30 @@ for L in (20, 60):
     v = p4.rolling(L).std().shift()
     vt = p4 * (p4[:"2022"].std() / v).clip(upper=2)
     line(f"p4 vol-target {L}d (cap 2x)", vt.dropna())
+
+# round 13: pairs trading (market neutral). Linked pairs, log-spread z-score over 20d (hedge ratio = 60d OLS beta, lagged); short spread at z>2, long at z<-2, exit at |z|<0.5; 2 bp per leg per trade
+print("\n== round 13: pairs basket ==")
+PRS = [("XLE", "XOP"), ("XLE", "OIH"), ("XOM", "CVX"), ("KO", "PEP"), ("GLD", "GDX"), ("GLD", "SLV"), ("GDX", "GDXJ"), ("V", "MA"), ("HD", "LOW"), ("UPS", "FDX"),
+       ("JPM", "BAC"), ("GS", "MS"), ("WMT", "COST"), ("MCD", "YUM"), ("PG", "CL"), ("XLU", "IDU"), ("SPY", "RSP"), ("QQQ", "XLK"), ("EWA", "EWC"), ("TLT", "IEF"),
+       ("XLP", "VDC"), ("SMH", "SOXX"), ("KRE", "KBE"), ("IWM", "IJR"), ("EFA", "VEA"), ("XLB", "VAW"), ("DUK", "SO"), ("T", "VZ"), ("LMT", "NOC"), ("UNP", "CSX")]
+PX = yf.download(sorted({t for p in PRS for t in p}), start="2019-06-01", progress=False, auto_adjust=True)["Close"]
+LR = np.log(PX).diff()
+PR = {}
+for a, b in PRS:
+    beta = (LR[a].rolling(60).cov(LR[b]) / LR[b].rolling(60).var()).shift()
+    sp = np.log(PX[a]) - beta * np.log(PX[b])
+    z = (sp - sp.rolling(20).mean()) / sp.rolling(20).std()
+    pos_, cur = [], 0
+    for v in z.values:
+        cur = -1 if v > 2 else 1 if v < -2 else 0 if abs(v) < .5 or np.isnan(v) else cur
+        pos_.append(cur)
+    p_ = pd.Series(pos_, z.index).shift()
+    r = p_ * (LR[a] - beta * LR[b]) / (1 + beta.abs()) - p_.diff().abs() * 4e-4
+    PR[f"{a}/{b}"] = r.reindex(w.index).fillna(0)
+PR = pd.DataFrame(PR)
+pb = PR.mean(1)
+print("per pair S:", PR.apply(lambda r: round(r.mean() / r.std() * 252 ** .5, 2) if r.std() else 0).to_dict())
+print(f"basket corr stack {w.corr(pb):.2f} p4 {p4.corr(pb):.2f}"); line("pairs basket", pb)
+for base, nm in ((w, "stack"), (p4, "round-4 pick")):
+    k = max((st((base + a * pb)[:"2022"])[2], a) for a in np.arange(0, 20.1, 1))[1]
+    line(f"{nm} + IS k {k} pairs", base + k * pb)
