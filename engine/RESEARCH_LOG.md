@@ -12486,3 +12486,21 @@ Read: **refuted.** Every MPT weighting is below the fixed split on Sharpe, OOS S
 (min variance, inverse vol, ERC) underweight the wheel because its daily marks swing most, and the wheel is the best stream;
 mean-based ones chase the last year. Same lesson as rounds 7, 8 and 12 above. Keep fixed weights, wheel near half.
 (Window starts 2021-03, so its CAGRs sit below the 2020-03 mix table; the comparison is within the table.)
+
+### 2026-12-21 TODO for an agent with ThetaData / the stack data (could not be run on the machine that wrote this)
+Report the full metric set (Omega TODO above) on each.
+1. **Stack in a long bear market.** Calendars (weekly double 0.15 x3, long ~30 DTE), held-shares put spread and the 2/8% put
+   spread were only tested 2020-03+. Run the stack on modelled chains for 2000-02 and 2007-09 (VXN/VIX-scaled Black-Scholes as
+   in the H4 estimate runs), and report its worst drop and the leg that drove it. The bare wheel's estimate was -35..-60% in a dot-com path.
+2. **Rerun the stack baseline after today's bug fixes** (wheel expiry-day fills via fquote, wing cash on roll, equity booking).
+   Confirm "A+3D take 4x, wait" = 2.36 and the VIX>13-18 calendar gate plateau (2.50-2.53) still hold.
+3. **Live fills vs the backtest.** Compare real fills of the QQQ 7d 0.20 puts (Dec 2026: sold near 4.09-4.30, bought back near
+   80% profit) with the backtest's fill (25% inside the spread from the bid) on the same days' ThetaData quotes. If live is
+   worse, re-cost the stack with the measured slippage. Needs the live trade log and 2026-12 chains.
+4. **Expiry-day buffer in wheel_live.** It decides ITM/OTM on the ~15:45 spot, so a put a few cents OTM can be replaced and
+   then assigned at the close (2x exposure). Measure on 1-minute QQQ how often the 15:45 -> 16:00 move crosses the strike
+   for 0.20-delta puts, and the cost of a buffer (e.g. treat within 0.3% as ITM: roll or close).
+5. **Shell shorts with real borrow.** From engine/.cache/paper/shell_shorts.jsonl (collecting since 2026-12-13): only names
+   IBKR could short, at the logged fee, sized to the logged shares available. Rerun the stack + sleeve + shells blend
+   (3.06 / OOS 2.71 at a flat 20% fee) on that basis once there are 2+ months.
+Done elsewhere, no action: calendar VIX-gate neighbours (plateau 13-18, entry "Calendar VIX-gate neighbours" above).
