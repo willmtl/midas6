@@ -55,6 +55,8 @@ mo = rw['2016-07':].index.to_period('M')
 lam = pd.Series({m: (lambda x: np.log(x[x < (u := np.quantile(x, 0.05))] / u).mean() if len(x) > 1000 else np.nan)(rw.loc[mo == m].stack().dropna().values) for m in mo.unique()}).dropna()
 q = data.bars('QQQ', '2016-01-01').adj_close
 y = q.groupby(q.index.to_period('M')).last().pct_change().shift(-1).reindex(lam.index)
+if q.index[-1] < q.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: the last next-month return is partial
+    y = y.drop(q.index[-1].to_period('M') - 1, errors='ignore')
 for a, b in (('2017', '2030'), ('2017', '2021'), ('2022', '2030')):
     x, z = lam[a:b], y[a:b].dropna()
     x = x.reindex(z.index)

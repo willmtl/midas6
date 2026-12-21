@@ -57,7 +57,7 @@ q = data.bars('QQQ', '2016-01-01').adj_close
 me = rho.groupby(rho.index.to_period('M')).tail(1)
 y = (q.shift(-21) / q - 1).reindex(me.index)
 for a, b in (('2017', '2030'), ('2017', '2021'), ('2022', '2030')):
-    x, z = me[a:b], y[a:b].fillna(0)
+    z = y[a:b].dropna(); x = me.reindex(z.index)   # month-ends without a full next month (data end) left out, not counted as 0
     print(f"rho -> next-month QQQ {a}-{b}: n {len(x)} corr {np.corrcoef(x, z)[0, 1]:+.2f} t {np.corrcoef(x, z)[0, 1] * (len(x) - 2) ** .5:+.1f}")
 C = {'avg corr > expanding median': rho > rho.expanding(250).median(), 'avg corr > 1y median': rho > rho.rolling(250).median(),
      'avg corr < expanding median (control)': rho < rho.expanding(250).median()}

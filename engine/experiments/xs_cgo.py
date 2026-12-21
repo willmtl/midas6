@@ -54,7 +54,7 @@ for t in range(len(c)):   # Grinblatt-Han reference price: RP_t = (1 - V_t) RP_t
 cgo = (1 - pd.DataFrame(RP, c.index, c.columns) / c).where(v.rolling(250, min_periods=200).count() >= 200)
 SIGS = {'capital gains overhang (Q5 = gains)': cgo.groupby(mon).last(), '12-2 momentum (control)': lc.shift(1) - lc.shift(12),
         '52-week high ratio (control)': (c / c.rolling(250).max()).groupby(mon).last()}
-nxt = (1 + r).groupby(mon).prod() - 1
+nxt = ((1 + r).groupby(mon).prod() - 1).iloc[:-1]   # drop the partial last month (data ends mid-December)
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

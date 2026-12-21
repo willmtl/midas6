@@ -62,14 +62,16 @@ def main(kw=False):
                 ic.COST = abs(ic.COST) * side
                 for hold in (5, 21, 63):
                     r = side * ic.book(y, hold, sess, cl, op)
-                    a_, b_ = stats((1 + r["2021-07-01":"2023-12-31"]).cumprod()), stats((1 + r["2024-01-01":]).cumprod())
+                    # OOS levels from the 2023 close so stats() (base = first level) keeps the first 2024 return
+                    a_, b_ = stats((1 + r["2021-07-01":"2023-12-31"]).cumprod()), stats((1 + r.iloc[len(r[:"2023-12-31"]) - 1:]).cumprod())
                     rows.append(dict(mult=mult, size=size, side=side, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                                      oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     t = pd.DataFrame(rows)
     if kw:
         print(t.sort_values("is_sh", ascending=False).groupby("mult").head(1).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
     print(t.sort_values("is_sh", ascending=False).head(8).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + cl["SPY"].pct_change().fillna(0)["2024-01-01":]).cumprod())
+    spy = cl["SPY"].pct_change().fillna(0)
+    m = stats((1 + spy.iloc[len(spy[:"2023-12-31"]) - 1:]).cumprod())
     print(f"SPY 2024+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
 
 

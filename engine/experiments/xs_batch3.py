@@ -53,7 +53,7 @@ corr = rc.corr(spy).groupby(mon).last()   # 1-year correlation with SPY at month
 SIGS = {'Novy-Marx 12-7 momentum': lc.shift(7) - lc.shift(12), 'standard 12-2 momentum': lc.shift(1) - lc.shift(12),
         'recent 6-2 momentum': lc.shift(1) - lc.shift(6), 'correlation with SPY (BAC: Q1 low)': corr,
         '36-13 month return (De Bondt-Thaler: Q1 losers)': lc.shift(12) - lc.shift(36)}
-nxt = (1 + r).groupby(mon).prod() - 1
+nxt = ((1 + r).groupby(mon).prod() - 1).iloc[:-1]   # drop the partial last month (data ends mid-December)
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

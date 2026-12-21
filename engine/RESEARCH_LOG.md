@@ -12811,3 +12811,11 @@ Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next
 - mega_30_drivers: dropna over all ETFs cut data to XLC launch (2017+ episodes really mid-2019); best ETF only among full-data ones. mega_resid_mom ex-2020 CAGR filtered levels before pct_change.
 - Left: rsi70_cross_trade dollar volume adj close x raw volume; full-sample (1+r).cumprod() drops day 1 (same for all books); wheel_b4_condor_gap control IV deciles full-sample; flagship_hedge_lev_daily docstring vs code; hivol_strangle Sharpe over traded periods; xnd_xsp open hedge at data end.
 - Not rerun.
+
+## (44) 2026-12-21 bug sweep: scripts 181-240 (3 agents)
+- Window drops its first return (cumprod/slice from first in-window period instead of prior close / base 1.0): flagship_iwm_puts/calls/putspread/collar, flagship_qqq_calls, flagship_runup_veto, flagship_52wk_high, flagship_tp_limit/takeprofit/tp_daily, flagship_dip_limit/dip_daily, flagship_crash_breaker, flagship_voltarget_daily, gap_short, gap_bounce, analyst_ratings, late_filing, gdelt_tone C, reddit_daily, earn_premium, news_spike, top_mcap. wheel_idle_stretches OOS now from 2023 year-end close. gdelt_tone IS/OOS both held 2020-12-31.
+- Partial last month/week (data ends 12-21) used as full: coskew, xs_cgo, xs_batch3, xs_batch4, xs_price_delay, market_turnover, keller_taa, split_drift, wheel_tailrisk, volume_leadlag; wheel_avgcorr/dispersion fillna(0) on missing next-month returns now dropped.
+- Look-ahead: late_filing veto `filed <= date` now `<`; intraday_momentum volume terciles full-sample rank now expanding; breadth_washout FRED VIX (16:15) shifted to prior close.
+- Other: 5-session blocks annualised 50.4 not 52 (volume_leadlag, acg_reversal); keller_taa/cape_ecy DD running max floored at 1; analyst_ratings docstring 2017-2020.
+- Left: flagship_history.json last month (11-30 to 12-21) is partial, producer survivorship_smallcap_study by design for live; consumers use it as full month (user decision). xs_batch3/4 delist-month return masked (survivorship); universe ranked on early-Jan volume used from Jan 1; gdelt_tone tone-month lag inconsistent; flagship option hedges short-ETF on raw close; full-sample daily cumprod day-1 drop (same for all books).
+- Not rerun.

@@ -44,23 +44,23 @@ def main():
     f = g.reindex(pd.date_range(g.index.min(), sess.max())).ffill()
     sig = f.shift(1).reindex(sess)                              # value of the calendar day before the session
     rows = []
-    cut = "2020-12-31"
+    cut, oos = "2020-12-31", "2021-01-01"
     for col in ("tone", "tone_us", "arts", "arts_us"):
         s = sig[col]
         m20 = s.rolling(20).mean()
         above = m20 > m20.rolling(250).median()
         for nm, on in ((f"A {col} 20d above", above), (f"A {col} 20d below", ~above & m20.rolling(250).median().notna())):
             r = oo * on
-            rows.append((nm, sh(r[:cut]), r[:cut].mean() * 252, sh(r[cut:]), r[cut:].mean() * 252, on[cut:].mean()))
+            rows.append((nm, sh(r[:cut]), r[:cut].mean() * 252, sh(r[oos:]), r[oos:].mean() * 252, on[oos:].mean()))
         z = (s - s.rolling(60).mean()) / s.rolling(60).std()
         for nm, ev in ((f"B {col} z<-2", z < -2), (f"B {col} z>+2", z > 2)):
             on = ev.astype(float).rolling(21, min_periods=1).max().fillna(0).astype(bool)
             r = oo * on
-            rows.append((nm, sh(r[:cut]), r[:cut].mean() * 252, sh(r[cut:]), r[cut:].mean() * 252, on[cut:].mean()))
+            rows.append((nm, sh(r[:cut]), r[:cut].mean() * 252, sh(r[oos:]), r[oos:].mean() * 252, on[oos:].mean()))
     t = pd.DataFrame(rows, columns=["rule", "is_sh", "is_ret", "oos_sh", "oos_ret", "oos_in"]).sort_values("is_sh", ascending=False)
     pd.set_option("display.width", 200)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    print(f"QQQ buy-hold open-to-open: IS Sharpe {sh(oo[:cut]):.2f} ret {oo[:cut].mean() * 252:+.2f}; OOS Sharpe {sh(oo[cut:]):.2f} ret {oo[cut:].mean() * 252:+.2f}")
+    print(f"QQQ buy-hold open-to-open: IS Sharpe {sh(oo[:cut]):.2f} ret {oo[:cut].mean() * 252:+.2f}; OOS Sharpe {sh(oo[oos:]):.2f} ret {oo[oos:].mean() * 252:+.2f}")
     M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
     base = pd.Series({pd.Timestamp(m["date"]): m["basket_ret"] for m in M}).sort_index()
     for col in ("tone", "tone_us", "arts_us"):
@@ -73,7 +73,7 @@ def main():
                 out = []
                 for lab, x in (("timed", lv), ("const", lv * 0 + lv.mean())):
                     r = x * b - (x - 1) * .06 / 12
-                    s = stats((1 + r).cumprod())
+                    s = stats(pd.concat([pd.Series(1.0, [r.index[0] - pd.DateOffset(months=1)]), (1 + r).cumprod()]))   # keep month one
                     out.append(f"{lab} CAGR {s['cagr']:+.1%} Sh {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
                 print(f"C {col} 2x {nm:5} {per:9} lev {lv.mean():.2f} | " + " | ".join(out))
 

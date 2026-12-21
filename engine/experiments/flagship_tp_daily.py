@@ -61,7 +61,7 @@ for name, d, a in (("no tp", 0, 0), ("tp 12%", 0.12, 0), ("tp 15%", 0.15, 0), ("
     r = e.pct_change().dropna()
     out = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        x = e[sl]
+        x = e[sl] if sl.start is None else e[e.index[e.index < sl.start][-1]:]   # from the prior close
         st = stats(x)
         out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {name:14s} {' | '.join(out)}", flush=True)
