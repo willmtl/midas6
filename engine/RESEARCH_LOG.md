@@ -12692,3 +12692,14 @@ t with a 5-day HAC (overlapping 7d holds). 1,387 days.
   No rule is better in both halves with |t| > 2.
 - Skew z vs the next 7 days' QQQ move: correlation -0.03 / -0.04 / -0.03 (all, halves).
 Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next week's move; keep 0.20.
+
+### 2026-12-21 T-bill interest share of the wheel, and a warning on my earlier runs today
+- **Interest on cash:** engine wheel() pays the T-bill rate (FRED DTB3, + cash_spread) on all cash incl. put collateral. Same
+  0.20 wheel (current main code, 12 jittered seeds) with the rate set to 0: CAGR 18.95 -> 17.16 (-2.0 pts/yr, se 0.07),
+  DD -10.5 -> -12.2, Sharpe 1.39 -> 1.24. About a tenth of the wheel's return is interest; IBKR pays ~benchmark - 0.5% on
+  USD above 10k, so live interest is a bit lower (use cash_spread=-0.005, cash_free=10000 for live-like runs).
+- **Warning: the scratchpad wheel runs behind today's no-margin mix, Omega, walk-forward MPT, Monte Carlo/Kelly and CAD/USD
+  entries (h_real.pkl) were made before main's wheel bug fixes** (fd36bb4 equity booking, 1735aa2 expiry-day fills, 44f6219
+  wing/splits, eb7228d). On current code the same 0.20 rule gives CAGR ~19.0 vs ~23.8 before. Relative comparisons inside
+  each table share the same wheel, but absolute CAGRs are too high and H4's edge must be re-checked. Rerun in progress
+  (h_real_v2); results and corrected tables follow.
