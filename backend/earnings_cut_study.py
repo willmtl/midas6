@@ -141,15 +141,15 @@ def build():
             if not np.isfinite(sp):
                 continue
             # --- 1. exits (evaluated at `date`, before earning date->ndate) ---
-            survivors = {}
+            survivors = {}; cut = set()          # cut = exited on miss/max-hold: not re-picked at this date
             for t, pos in held.items():
                 hm = i - pos["entry_i"]           # complete months already held
                 if policy == "rotate_1mo":
                     rot_exits += 1; hold_lens.append(hm + 1); continue
                 if hm >= max_hold:
-                    maxhold_exits += 1; hold_lens.append(hm + 1); continue
+                    maxhold_exits += 1; hold_lens.append(hm + 1); cut.add(t); continue
                 if policy == "cut_on_miss" and missed_between(earn.get(t), pos["entry_date"], date):
-                    miss_exits += 1; hold_lens.append(hm + 1); continue
+                    miss_exits += 1; hold_lens.append(hm + 1); cut.add(t); continue
                 survivors[t] = pos
             # --- 2. fill top-accel sectors not already represented by a survivor ---
             rep_sectors = {p["etf"] for p in survivors.values()}
@@ -159,7 +159,7 @@ def build():
                     break
                 if etf in rep_sectors:
                     continue
-                pick = eligible(etf, date, set(survivors.keys()))
+                pick = eligible(etf, date, set(survivors.keys()) | cut)
                 if pick is None:
                     continue
                 survivors[pick] = {"entry_i": i, "entry_date": date, "etf": etf}

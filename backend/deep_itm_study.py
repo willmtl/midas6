@@ -185,7 +185,7 @@ def build():
               f"{p['avg_win_pct']}/{p['avg_loss_pct']}/{p['worst_pct']}%", flush=True)
 
     # pick the structure with best perfect-play mean that also keeps median > -50 (not a lottery)
-    cand = [(lab, res[lab]["perfect"]) for lab, _, _ in STRUCTS if res[lab]["perfect"]]
+    cand = [(lab, res[lab]["perfect"]) for lab, _, _ in STRUCTS if res[lab]["perfect"] and res[lab]["perfect"]["median_pct"] > -50]
     best = max(cand, key=lambda kv: kv[1]["mean_pct"])[0] if cand else None
     bp = res[best]["perfect"] if best else None
     payload = {

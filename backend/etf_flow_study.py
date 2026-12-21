@@ -74,6 +74,7 @@ def build():
     cov = shares.notna().any().sum()
     flow_1m = shares.pct_change()
     flow_3m = shares.pct_change(3)
+    f0 = flow_3m.dropna(how="all").index.min()   # every arm runs from here: same window as the flow arms
     print(f"months {len(midx)} | ETFs with flow data {cov}/{len(etf_tk)} | "
           f"flow rows span {shares.dropna(how='all').index.min().date()}..{shares.dropna(how='all').index.max().date()}",
           flush=True)
@@ -109,6 +110,8 @@ def build():
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
             date, ndate = midx[i], midx[i + 1]
+            if date < f0:
+                continue
             sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
             if not np.isfinite(sp):
                 continue

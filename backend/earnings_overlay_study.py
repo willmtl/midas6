@@ -58,6 +58,8 @@ def _earnings_panels(tickers, midx):
         g = g.sort_values("rdate").drop_duplicates("rdate", keep="last").set_index("rdate")
         for f in ["eps_surp", "gscore", "guid"]:
             s = pd.to_numeric(g[f], errors="coerce")
+            if f != "eps_surp":                 # guidance comes from an estimate snapshot up to 30d after report_date
+                s.index = s.index + pd.Timedelta(days=31)
             panels[f][tk] = s.reindex(s.index.union(midx)).ffill().reindex(midx)
         rnum = pd.Series(g.index.values.astype("int64"), index=g.index)   # last report_date as ns
         panels["rdate_num"][tk] = rnum.reindex(rnum.index.union(midx)).ffill().reindex(midx)
@@ -185,7 +187,7 @@ def build():
                     "Earnings surprise does NOT improve the flagship at portfolio level — informational like the other "
                     "overlays; value+quality already prices the fundamentals in. PEAD is a standalone anomaly, not "
                     "additive to deep-value rotation.")),
-        "caveat": "PIT on report_date (grounded_score derived from reported numbers+guidance, known at report). "
+        "caveat": "PIT on report_date (eps_surp at report; grounded_score/guidance lagged 31d: estimate snapshot can be up to 30d after report). "
                   "Coverage < 100%. In-sample ~5y, no fees. FILTER cashes months with no grounded-positive pick.",
     }
     return payload

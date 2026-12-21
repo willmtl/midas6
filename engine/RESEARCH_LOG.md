@@ -12462,3 +12462,24 @@ Fixed (code only, nothing rerun):
 - bounce_gates / bounce_system: earnings-gap gate is unknown before the first earnings bar in earn_{t}.pkl; unknown no longer passes "no earnings gap" (it silently passed in early years, i.e. the 1999-2012 walk-forward training half).
 Still open: sortino_clean bankrupt open trades get -100% in the book but not in rt; bounce_system slot sizing rebalances daily; qqq_weak_who overlapping windows.
 Rerun: sortino_clean_backtest, leaps_bounce_bs, bounce_gates, bounce_system.
+
+### 2026-12-21 (28) bug sweep: options expiry/fill marks, vol-regime lag, dividend basis, misc studies
+Fixed (code only, nothing rerun):
+- conviction_study: SPY series aligned to the months actually kept (old second loop re-walked midx, misaligning SPY whenever a month had no picks); "2x" arm labelled as a normalised 2:1 tilt, not leverage.
+- earnings_overlay_study: non-EPS fundamentals lagged 31d (filing delay) before use.
+- etf_flow_study: months before the first flow observation skipped (were ranked on all-NaN flow).
+- deep_itm_study: candidate list requires perfect-arm median > -50%.
+- sector_overlap_study: suspects/exclude limited to ETFs present.
+- bad_filter: threshold -.105 -> -.10 (matches the rule tested).
+- earnings_cut_study / earnings_cut_timing_study: names cut (max-hold or earnings miss) are excluded from that month's re-pick; miss window is (date, ndate].
+- dividend_basis_study: yfinance raw Close is already split-adjusted; the extra split loop double-adjusted the price-only arm (backwards). Now raw Close as-is.
+- volatility_regime_study: vol forecast as-of the entry month-end is the right one (rets[i] runs dates[i]->next); `.shift(1)` lagged it an extra month (more over skipped months). Overlays + regime diagnostic.
+- options_all_study: 35d naked call / vertical paid intrinsic at expiry date+35d (was at the month-end rebalance close); managed 45d vertical fills TP/SL at the marked value (was exactly +-50%, hiding gaps).
+- managed_vertical_study: month-ends on weekends/holidays no longer skipped (last obs within 5d); hold-to-expiry arm uses the close at date+45d; TP/SL fill at marked value.
+- turnover_misstilt_study: beat-tilt pick gets the daily series for delisting returns (miss-tilt already had it).
+- mix_pit -> price_action chain: trade paths use BARSP (delisted names padded flat at last price, as the scanner already did), so delisted trades exit at the last price instead of being dropped (survivorship).
+- price_action_exit: both entry timings hold 21 days (next-close entry held 20).
+- indicator_bakeoff overlay: months where no pick passes book 0% cash with SPY counted (were dropped, so overlay skipped bad months).
+- bad_trades: NaN feature values go to bucket -1 (searchsorted put them in the top quintile).
+Still open: duplicate picks across sectors (no held set) in conviction, deep_itm, top5_concentration, alt_data, earnings_overlay, short_interest_overlay, turnover_misstilt, options_all, managed_vertical; partial last month from resample("ME") in monthly DB studies (rank_band_exit, indicator_bakeoff); rank_band_exit no fees; swing_backtest/swing_exits survivor universe; regime3 financing on target not held weights, regime2 leverage unfinanced + warmup start mismatch; mix_intraday scalp lookahead (no callers); beta_drift_combo NaN state counts as live (matters for the "only BETA UP" arms); value_composite quarterly not TTM, negative EV, PHARMA_ETFS lacks IDNA; short_interest_overlay walk-forward picked in-sample; etf_flow share-count split jumps; deep_itm strike on total-return price; earnings_overlay same-day after-close reports; None-crash guards deep_itm:177, earnings_overlay:159/178; swing_portfolio.sim entry-day cash (plausible).
+Rerun: conviction, earnings_overlay, etf_flow, deep_itm, sector_overlap, bad_filter, earnings_cut(+timing), dividend_basis, volatility_regime, options_all, managed_vertical, turnover_misstilt, price_action/price_action2/price_action_exit/intraday_pa, indicator_bakeoff, bad_trades.

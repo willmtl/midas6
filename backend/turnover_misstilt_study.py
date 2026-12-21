@@ -200,7 +200,7 @@ def build():
             beat = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) > 0]
             mp = pb.loc[date, miss].idxmin() if miss else base_pick
             bp = pb.loc[date, beat].idxmin() if beat else base_pick
-            rm, rbe = _ret_delist(px[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None), _ret_delist(px[bp], date, ndate)
+            rm, rbe = _ret_delist(px[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None), _ret_delist(px[bp], date, ndate, daily=stock_daily[bp]["Close"] if bp in stock_daily else None)
             m_slot.append(float(rm) if rm is not None and np.isfinite(rm) else float(rb))
             be_slot.append(float(rbe) if rbe is not None and np.isfinite(rbe) else float(rb))
         if b_slot:

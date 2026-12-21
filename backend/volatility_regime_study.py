@@ -156,8 +156,8 @@ def build():
     base = _perf(rets, spies)
 
     def overlay(fvol, mode):
-        """exposure decided at START of month t from fvol as-of month t-1 (shift 1) -> no look-ahead."""
-        f = fvol.shift(1)                                  # use prior month-end forecast for this month
+        """exposure for month dates[i]->next decided from fvol as-of dates[i] (month-end entry close) -> no look-ahead."""
+        f = fvol                                           # forecast as-of entry month-end; shift(1) lagged a month extra
         med = f.expanding(min_periods=6).median()
         out = []
         for i, d in enumerate(dates):
@@ -178,7 +178,7 @@ def build():
             results[f"risk_off_gate_{est}"] = overlay(vols[est], "gate")
 
     # diagnostic: flagship return by vol regime (high = ewma fcast above trailing median)
-    f = vols["ewma"].shift(1); med = f.expanding(min_periods=6).median()
+    f = vols["ewma"]; med = f.expanding(min_periods=6).median()
     hi = [rets[i] for i in range(len(dates)) if np.isfinite(f.iloc[i]) and np.isfinite(med.iloc[i]) and f.iloc[i] > med.iloc[i]]
     lo = [rets[i] for i in range(len(dates)) if np.isfinite(f.iloc[i]) and np.isfinite(med.iloc[i]) and f.iloc[i] <= med.iloc[i]]
     diag = {"high_vol_mean_pct": round(float(np.mean(hi)) * 100, 2) if hi else None, "high_vol_n": len(hi),

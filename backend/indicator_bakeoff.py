@@ -251,8 +251,8 @@ def build():
             by_month.setdefault(p["i"], []).append(p)
         for i, ps in sorted(by_month.items()):
             sel = [p for p in ps if p.get(name) is True]
-            if not sel:
-                continue
+            if not sel:                                    # no pick passes: overlay sits in cash, month still counts
+                rets.append(0.0); spies.append(ps[0]["spy"]); continue
             rets.append(float(np.mean([p["ret"] for p in sel]))); spies.append(ps[0]["spy"])
         if not rets:
             return None
