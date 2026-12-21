@@ -32,6 +32,7 @@ if __name__ == "__main__":
     f = lambda T: f"{len(T) / 13.9:4.0f}/yr mean {100 * np.mean([q[4] for q in T]):5.1f}% win {100 * np.mean([q[4] > 0 for q in T]):3.0f}%"
     print(f"{'':44} {'trades':28} mix N=5 2013+ | 2013-19 | 2020+")
     for lab, T in [("4% day playbook (base)", trades(21))] + [(f"RSI<35, MACD green <=5d, 4% day <=4d, drop {d:.0%}", macd_trades(drop=d)) for d in (0, -.1, -.2)] \
-            + [("same, RSI<30, drop -20%", macd_trades(30, drop=-.2)), ("same, no 4% day, drop -20%", macd_trades(day=-1, drop=-.2))]:
+            + [("same, RSI<30, drop -20%", macd_trades(30, drop=-.2)), ("same, no 4% day, drop -20%", macd_trades(day=-1, drop=-.2)),
+               ("MACD green <=6d, 4% day <=6d, drop -20%", macd_trades(w=6, k=6, drop=-.2))]:
         e = sim(T, 5, .002, cal, mb, True)[3].pct_change().fillna(0)
         print(f"{lab:44} {f(T)}  {stats(e)} | {stats(e[:'2019'])} | {stats(e['2020':])}")
