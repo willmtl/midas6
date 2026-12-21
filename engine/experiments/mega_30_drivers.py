@@ -25,7 +25,7 @@ def beta(y, x):
 def split(r, spy, etf, i):
     """market / sector / own log return over sessions i+1..i+H, betas from the 252 before i."""
     w, f = slice(i - 252, i), slice(i + 1, i + H + 1)
-    best = max(ETFS, key=lambda e: r.iloc[w].corr(etf[e].iloc[w]))
+    best = max([e for e in ETFS if etf[e].iloc[i - 252:i + H + 1].notna().all()], key=lambda e: r.iloc[w].corr(etf[e].iloc[w]))
     resid = etf[best] - beta(etf[best].iloc[w], spy.iloc[w]) * spy          # sector move beyond the market
     bm = beta(r.iloc[w], spy.iloc[w])
     bs = beta((r - bm * spy).iloc[w], resid.iloc[w])
@@ -47,7 +47,7 @@ def main(start):
         r = np.log(b.adj_close).diff().reindex(lr.index)
         if r.notna().sum() < 400:
             continue
-        df = lr.assign(r=r).dropna()
+        df = lr.assign(r=r).dropna(subset=["SPY", "r"])   # not all ETFs: XLC starts 2018-06 and would cut 2017-19
         react = {(b.index[b.index > pd.Timestamp(e.report_date)] if e.when == "AfterMarket"
                   else b.index[b.index >= pd.Timestamp(e.report_date)])[:1].min() for e in er.dropna(subset=["report_date"]).itertuples()}
         gain = np.exp(df.r.rolling(H).sum().shift(-H)) - 1          # close at i -> close at i+H

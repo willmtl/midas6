@@ -90,7 +90,7 @@ def straddles():
         k = cc.strike.iloc[(cc.strike - S).abs().argmin()]
         a, b = cc[cc.strike == k], pp[pp.strike == k]
         later = t.close.index[t.close.index <= ex]
-        if b.empty or later[-1] <= d:
+        if b.empty or later[-1] <= d or ex > t.close.index[-1]:   # expiry past the data: not settled
             continue
         mv = abs(t.close[later[-1]] - k)
         mid = (a.bid.iloc[0] + a.ask.iloc[0] + b.bid.iloc[0] + b.ask.iloc[0]) / 2

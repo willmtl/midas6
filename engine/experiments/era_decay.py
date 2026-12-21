@@ -59,7 +59,7 @@ for tk in TICK:
     rsi2 = 100 - 100 / (1 + rsi2_up / rsi2_dn)
     bdays = pd.Series(d, index=d)
     month = d.to_period("M")
-    last_day = bdays.groupby(month).transform("max") == bdays
+    last_day = (bdays.groupby(month).transform("max") == bdays) & (month != month[-1])   # data end is not a month end
     first3 = bdays.groupby(month).cumcount() < 3
     gap = on
     # (name, signal mask, return series measured, baseline series)

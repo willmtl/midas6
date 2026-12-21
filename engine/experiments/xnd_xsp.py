@@ -23,7 +23,7 @@ P = (rd("SP500") / 10).reindex(sess).ffill()
 eq, log = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk)
 ent = pd.DataFrame([r[:5] for r in log if len(r) == 5 and r[1] == "sold P"], columns=["f", "a", "k", "bid", "exp"])
 ent["exp_s"] = [sess[np.searchsorted(sess, e, side="right") - 1] for e in ent.exp]
-ent = ent[ent.exp_s <= sess[-1]]
+ent = ent[ent.exp <= sess[-1]]  # exp_s is clipped to sess[-1]; skip expiries past the data
 ent["n"] = (CAP // (ent.k * 100)).astype(int)
 ent["left"] = CAP - ent.n * ent.k * 100
 ent["m"] = ent.k / Q.reindex(ent.f).values

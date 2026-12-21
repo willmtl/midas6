@@ -86,7 +86,7 @@ for name, d, a in (("no add", 0, 0),):
         e = (1 + r).cumprod()
         o = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+            st = stats(e[sl] if sl.start is None else e["2022-12-30":])
             o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:28s} {' | '.join(o)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; yearly rebalance")

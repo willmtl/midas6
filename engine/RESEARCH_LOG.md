@@ -12801,3 +12801,13 @@ Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next
 - OOS start: `slice('2024-01-01', None)` on equity levels dropped the first 2024 session's return. 54 files + shared helpers (wheel_held_spread, wheel_batch16_common, wheel_batch4, wheel_ten, wheel_leads_combo, sleeve_sectors; ~40 importers) now from 2023-12-29; 18 files with mixed use got OOSE for levels only. Per-agent: qqq_put_take50, wheel_netliq_*, wheel_margin_no_tbill, wheel_delta_vol*, wheel_lev_rv, inv_check; wheel_strangle uses WH.stats halves.
 - Left: `stats((1+r[sl]).cumprod())` drops each window's first period (news_sent, news_intraday daily: 1 day; flagship_kw monthly: 1 of ~36 months, partly offset by shorter yrs); full-sample calibrations (xiu_wheel_synth RV ratio, batch10b credit percentiles, oi_expiry buckets); batch10b idea 19 label says "day after" but sells release-day close; descriptive studies trading the signal close (adr_next_day C, xs_pocket_vcp, xs_buy_lows, mega_shock_qqq, bb_rsi_mag7, wheel_held_spread_tiltfix sizing); wiki_views_moat UTC day; trend_deviation same-month CPI; adr_rules intraday bfill.
 - Not rerun.
+
+## (43) 2026-12-21 bug sweep: scripts 121-180 (3 agents)
+- Past-data expiries settled at last close, now skipped/NaN: shared wheel_ideas_batch8.puts (open base puts dropped; feeds batch9, batch16b, strangle), wheel_ideas_batch9 leg/recycle, wheel_b4_condor_gap, xnd_xsp (filter on clipped exp_s was always true), wheel_cbelow_deep, earn_jump_fly, wheel_batch16a stops, hivol_strangle (expiry 1-4d after data), mega_shock_followup.
+- Window start skipped the prior close: wheel_put_stop, reddit_wheel5 (2023+), wheel_uso (21), lead_combo, wheel_flag_rebal/haircut/anchor/grid/mix_daily/gold, flagship_hedge_lev_daily (2023+), activist_13d IS/OOS/SPY, insider_agg_lev and insider_sell_veto monthly slices.
+- Look-ahead: insider_sell_veto counted Form 4s filed on the formation day (`filed <= d`); now `< d` like insider_agg_lev.
+- Partial last period: buyback_backtest (2-month "3m" quarter), era_decay (12-21 as month end).
+- Annualisation: earn_jump_fly (bdate_range/252), hivol_strangle book CAGR over traded periods only (now idle periods in cash; needs hivol/<DTE> cache cleared).
+- mega_30_drivers: dropna over all ETFs cut data to XLC launch (2017+ episodes really mid-2019); best ETF only among full-data ones. mega_resid_mom ex-2020 CAGR filtered levels before pct_change.
+- Left: rsi70_cross_trade dollar volume adj close x raw volume; full-sample (1+r).cumprod() drops day 1 (same for all books); wheel_b4_condor_gap control IV deciles full-sample; flagship_hedge_lev_daily docstring vs code; hivol_strangle Sharpe over traded periods; xnd_xsp open hedge at data end.
+- Not rerun.

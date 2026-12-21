@@ -54,7 +54,7 @@ for name, fn in (("wheel", run), ("standalone", alone)):
                 o = dict(strike=l[2], bid=l[3], expiration=l[4], iv=iv_at(l[0], l[2], l[4]))
             elif l[1] == "stopped P" and o:
                 d = l[0]; q = t.quote(sess[sess.get_loc(d) + 1], "P", o["strike"], o["expiration"])
-                if q:
+                if q and pd.Timestamp(o["expiration"]) <= sess[-1]:   # expiry past the data: no intrinsic to compare
                     rec.append(dict(saved=max(o["strike"] - S[exp_session(o["expiration"])], 0) - q[1], prem=o["bid"],
                                     ok=bool(conf(m)(d, o, S[d]))))
         r = pd.DataFrame(rec)

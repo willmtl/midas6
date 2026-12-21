@@ -112,6 +112,8 @@ def puts(log):
                 p["end"], p["how"] = nxt(m[0]), m[1]; break
             if m[1] == "assigned":
                 p["how"] = "assigned"; break
+        if p["how"] == "expiry" and pd.Timestamp(p["exp"]) > SESS[-1]:
+            continue   # still open at the data end: not settled
         out.append(p)
     return out
 
