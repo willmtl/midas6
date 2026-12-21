@@ -59,13 +59,15 @@ for tk in ('QQQ', 'SPY'):
     with ThreadPoolExecutor(8) as ex:
         B = dict(x for x in ex.map(lambda d: load(tk, d), days) if x)
     ds = sorted(B)
+    dv = data.dividends(tk)   # raw 5-min prices: add the cash dividend back on ex-dates so ex-div opens are not fake gaps
+    DV = pd.Series(dv.cash_amount.values, pd.to_datetime(dv.ex_dividend_date)).groupby(level=0).sum() if len(dv) else pd.Series(dtype=float)
     R = {k: {} for k in ('r80', 'r80_long', 'r80_short', 'init', 'poc', 'ovn_above', 'ovn_below', 'gap', 'init_long', 'init_short')}
     for y, d in zip(ds, ds[1:]):
         poc, val, vah = profile(B[y])
         b = B[d]; hm = b.index.strftime('%H:%M'); c = pd.Series(b.close.values, hm)
         o, last = b.open.iloc[0], c.iloc[-1]
-        (R['ovn_above'] if B[y].close.iloc[-1] > poc else R['ovn_below'])[d] = o / B[y].close.iloc[-1] - 1 - COST
-        pc = B[y].close.iloc[-1]
+        pc = B[y].close.iloc[-1] - DV.get(pd.Timestamp(d), 0.0)   # ex-dividend prior close
+        (R["ovn_above"] if B[y].close.iloc[-1] > poc else R["ovn_below"])[d] = o / pc - 1 - COST
         if '10:25' in c.index and o != pc:   # control: gap not filled by 10:30, follow the gap side
             g = 1 if o > pc else -1
             if ((c[:'10:25'] - pc) * g > 0).all():

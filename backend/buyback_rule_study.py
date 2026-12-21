@@ -54,7 +54,8 @@ for t in NAMES:
             j = next((j for j in range(e + 1, n) if ex[j]), None)
             if j is not None:
                 d["exB"], d["exB_days"], d["exB_dd"] = cv[j] / cv[e] - 1, j - e, cv[e:j + 1].min() / cv[e] - 1
-            d["mae126"] = cv[e:e + 127].min() / cv[e] - 1      # worst drop in the first 6 months after entry
+            if e + 126 < n:                                    # full window only (a truncated one understates the drop)
+                d["mae126"] = cv[e:e + 127].min() / cv[e] - 1  # worst drop in the first 6 months after entry
             rows.append(d)
             i += COOL
 d = pd.DataFrame(rows)

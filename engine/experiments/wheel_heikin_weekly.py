@@ -18,6 +18,8 @@ d = pd.DataFrame({'o': b.open * k, 'h': b.high * k, 'l': b.low * k, 'c': x.adj})
 wk = d.groupby(d.index.to_period('W-FRI'))
 w = pd.DataFrame({'o': wk.o.first(), 'h': wk.h.max(), 'l': wk.l.min(), 'c': wk.c.last()})
 w.index = wk.c.apply(lambda s: s.index[-1])                          # week ends on its last session
+if d.index[-1].dayofweek < 4:                                         # unfinished last week (data ends on a Monday)
+    w = w.iloc[:-1]
 hc = (w.o + w.h + w.l + w.c) / 4
 # + b.high + b.low + b.close) * k / 4
 ho = hc.copy()
