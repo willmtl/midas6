@@ -36,7 +36,7 @@ REP = [
      "        fresh = fresh and sh > 0 and bool(calls.get(d, False))\n"
      "        if exit is not None and sh and short is None"),
     ('"C" if (rt or calls.get(d, False)) and', '"C" if (rt or calls.get(d, False)) and not fresh and'),
-    ("bid=row.bid, spot=S[f])", "bid=row.bid, spot=S[f], f=f)"),
+    ("iv=row.iv, day=f)", "iv=row.iv, day=f, f=f)"),
 ]
 for a, b in REP:
     assert SRC.count(a) == 1, a

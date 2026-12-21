@@ -35,20 +35,20 @@ REP = [
     ('if short["right"] == "P" and S[d] < k:', 'if short["right"] == "P" and S[d] < k and n:'),
     ('basis = k - short["bid"]; xp = False', 'basis = k - short["bid"]; xp = False; PO.append(1); asg = True'),
     ('log.append((d, "called away")); xp = False', 'log.append((d, "called away")); xp = False; ca = True'),
-    ("            short = None\n        if (roll.get(d",
-     "            PO.append(0) if short[\"right\"] == \"P\" and S[d] >= k else None\n            short = None\n        if (roll.get(d"),
-    ('short["n"] == int(short["n"]):', 'short["n"] == int(short["n"]) and short["n"] > 0:'),
+    ("            short = None\n        opt = 0.0",
+     "            PO.append(0) if short[\"right\"] == \"P\" and S[d] >= k else None\n            short = None\n        opt = 0.0"),
+    ('short["n"] == int(short["n"]) and (roll_if', 'short["n"] == int(short["n"]) and short["n"] > 0 and (roll_if'),
     ('short = None; log.append((d, "rolled")); xp = xp or roll_same', 'short = None; log.append((d, "rolled")); xp = xp or roll_same; PO.append(0)'),
     ("        if exit is not None and sh and short is None",
      "        cash, sh, short, rt, stall, cool = extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, ca, log, fill, calls)\n"
      "        if exit is not None and sh and short is None"),
-    ("else croll_to[1] if rt else dte, (dl - 0.1", "else croll_to[1] if rt else (PDTE or dte) if right == \"P\" else dte, (dl - 0.1"),
+    ("if sess_dte and right == \"P\" else dte, (dl - 0.1", "if sess_dte and right == \"P\" else (PDTE or dte) if right == \"P\" else dte, (dl - 0.1"),
     ("                rd = (pd.Timestamp(rx) - f).days",
      "                dl = TWO_D if right == \"P\" and TWO is not None else dl\n                rd = (pd.Timestamp(rx) - f).days"),
     ("                    if n:\n                        k = np.searchsorted",
      "                    add = 0\n                    if right == \"P\" and TWO is not None:\n                        add = n - int(round(TWO * n)); n -= add\n"
      "                    if n or add:\n                        k = np.searchsorted"),
-    ("bid=row.bid, spot=S[f])", "bid=row.bid, spot=S[f], add=add)"),
+    ("iv=row.iv, day=f)", "iv=row.iv, day=f, add=add)"),
     ('* 100 * long["n"] if long else 0)\n', '* 100 * long["n"] if long else 0) + hzval(t, bt, d, hz)\n'),
 ]
 for a, b in REP:
