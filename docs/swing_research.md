@@ -2499,6 +2499,15 @@ Pick, downside vol 30% / 20d / cap 1.5x, tails: yearly 2018-26 +4 +35 +243 +33 +
 
 **Plan: momentum (PIT top 10, top 2 by 126d) while QQQ > 200d, sized by 30% / downside vol (20d, lagged, cap 1.5x); else 3 down closes / close > SMA5 pullback at 2x.** CAGR is up and drawdown down in both full windows. Caveat: 7/320 pass, so treat cap 1.25x (52.4/-32, lower leverage) as the conservative fallback.
 
+### 2026-12-21 No-short combo (`swing_wheel/no_short_combo.py`): guarded stack + pullback sleeve + RSI(2) 15-ETF dip-buy (long_only_streams2.mr)
+Guard vol>40% -> stack 50%, 0.2% switch cost. Raw Sharpe | excess-of-bills Sharpe (DTB3 subtracted). full | IS 2020-23 | OOS 2024+.
+RSI2 0%: 42.29 / 2.50 / -10.98 | 42.38 / 2.61 | 42.17 / 2.38 / -9.35; excess 2.30 (IS 2.47, OOS 2.10)
+RSI2 20%: 34.48 / 2.57 / -8.95 | 2.67 | 34.97 / 2.47; excess 2.33 (2.50, 2.13)
+RSI2 30%: 30.70 / 2.62 / -7.92 | 2.70 | 31.47 / 2.53; excess 2.34 (2.51, 2.15)
+RSI2 50%: 23.37 / 2.74 / -5.83 | 22.39 / 2.78 / -5.15 | 24.65 / 2.69 / -4.53; excess 2.36 (2.53, 2.18)
+Read: the no-short ceiling is about 2.7 raw / 2.36 excess of bills; the raw gain is mostly idle cash in the RSI2 stream. Sharpe 4 without shorts not found.
+SPY/IWM wheel at 15:50 blocked: ThetaData AuthenticationError on 2026-12-21 (no numbers). data.py fred cache key is now daily: copied
+engine/.cache/fred/*_202612.parquet to *_20261221 because FRED timed out.
 ### Sharpe 2.5 on the live stack alone, no mixing (2026-12-21)
 
 Goal (user): "reach sharpe 2.5 without mixing". Base = live stack "A+3D take 4x, wait" (wheel + held-shares put spread +
