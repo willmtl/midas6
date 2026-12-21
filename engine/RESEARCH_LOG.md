@@ -12595,6 +12595,115 @@ Fixed (code only, nothing rerun):
 Still open: rank_band_exit has no fees (documented caveat; the band exists to cut turnover, so net-of-cost would favour it); regime2 rolling-vol warmup vs "mix alone" start (unverified, needs B's start date); celery ops items from (29).
 Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt, regime2/3, indicator_bakeoff, rank_band_exit, beta_drift_combo.
 
+### 2026-12-21 Do 1h / 4h / 30m chart states at the close predict QQQ's next day? (scratchpad intra.py)
+Data: Yahoo QQQ 1h bars 2024-01-23..2026-12-16 (729 days, engine/.cache/qqq_bars/qqq_1h_yahoo.parquet); 4h built from them
+(9:30-13:30, 13:30-16:00); 30m only the last 60 days (Yahoo limit). Features at the day's last bar: RSI14, RSI > 70 / < 30,
+MACD histogram > 0 / rising / fading from + / turning from -, close vs EMA20, last bar return, down bars in a row, close location
+in the bar. Targets: next close/close, next gap (open/close), next open->close. Binary: on minus off; continuous: top minus
+bottom quintile (edges from the first half). Halves split 2025-07-08. Pass = same sign and |t| > 2 in both halves.
+- 1h + 4h: **0 of 66 pass.** Only weak shared lean (|t| > 1.5 both halves): high 1h RSI -> smaller next gap (-0.24 / -0.32 pts).
+  The strongest second-half effects (4h MACD fading from +, gap -0.31 t -2.8; 4h close far above EMA20, gap -0.39; 1h RSI < 30,
+  gap +1.15, n 35) are near zero in the first half. With 66 tests, ~3 single-half |t| > 2 hits are expected by chance.
+- 30m (59 days, no halves): mild reversal leaning (last 30m bar return vs next day corr -0.31; 30m RSI < 30 +0.26). Too few days.
+Read: refuted on 1h/4h as a next-day direction signal for QQQ. If anything it is short-term reversal (overbought into the
+close -> weaker next open), only in 2025-26. Matches the swing work (1h/4h MACD and RSI rules refuted at 2.44-2.46).
+
+TODO (future, needs Polygon or ThetaData intraday 2020+, not on this machine):
+1. Redo with 30m and 1h bars over 2020-03..2026 (6+ years, two halves of ~3 years): same features, plus VWAP distance,
+   last-hour volume share, opening-range position, and the 15:45 state (when the bot acts).
+2. Test it as wheel timing rather than direction: does an overbought 1h/4h close (RSI > 70, MACD fading from +) give a
+   better 0.20 put sale the next morning (bigger premium, fewer assignments) than selling at the close? And the reverse
+   for oversold closes. Judge on the full metric set (Omega TODO), 2020-23 vs 2024+.
+3. Multiple-testing control: count every feature x target x timeframe and require a pass in both halves plus a
+   Bonferroni or false-discovery check before adopting anything.
+
+### 2026-12-21 TODO: untested ideas (from a review of what has not been tried; full metric set on each)
+Not runnable on the machine that wrote this (no ThetaData login, no index-option or intraday 2020+ data, no live account):
+1. **Live paper test of the whole system** (stack + pullback10 sleeve) for 2-3 months: fills, slippage, bot errors, vs the
+   backtest on the same days. The most important check; every number so far is a backtest.
+2. **Index options instead of QQQ** (NDX, XND mini, cash-settled European): no assignment, no early exercise, no dividend
+   risk. Rerun the wheel as pure put selling on NDX/XND chains; compare fees, spreads and the result vs QQQ + assignment.
+3. **Jade lizard / put ratio spreads** on QQQ 7d (e.g. short 0.20 put + short 0.20/0.10 call spread; or 1x2 put ratio
+   0.30/0.15): more premium on the same collateral; check the slide and gap days.
+4. **Selling a call while flat** (cash-secured put + 0.10-0.15 call, i.e. a strangle) in choppy/calm regimes. Needs a
+   margin-type account; check the rally days that hurt it (2023, 2025).
+5. **Fear and breadth signals for the put delta / pullback10:** CBOE equity put/call ratio, AAII bull-bear spread,
+   NAAIM, % of S&P 500 above 50d/200d. Same pass rule as the 46-entry-signal test (both halves, |t|>2).
+6. **Academic intraday effects on QQQ** (needs 2020+ 1-5 min data): (a) intraday momentum, first 30 min return
+   predicting the last 30 min (Gao, Han, Li, Zhou 2018); (b) overnight vs intraday split of returns, and whether selling
+   puts at the close (holding overnight) vs the morning captures it.
+7. **Taxes and account type:** after-tax result of weekly option selling (business vs capital treatment, registered vs
+   margin account, US 1256 index-option treatment where it applies). Needs the user's jurisdiction and account rules.
+8. **Machine-learning combination** of all failed single signals (gradient boosting on the 46 entry features + regime
+   features) for the put delta. Low priority: walk-forward only, strict multiple-testing control, likely overfit.
+Running here instead: Monte Carlo / bootstrap of the wheel, Kelly sizing, crash-gap scenarios, CAD/USD effect, put skew
+from the cached chains (results below when done).
+
+### 2026-12-21 Monte Carlo, Kelly sizing and crash gaps for the QQQ wheel (scratchpad mc.py)
+Wheel = 0.20 7d puts, 0.50 calls down+intra, +roll; 30 jittered real-chain runs 2020-03..2025-12 (h_real.pkl); estimated-price
+runs (VXN Black-Scholes) for dot-com 2000-03..2002-12 and 2003-2019 (h_est.pkl, 10 seeds). Bootstrap: 21-session blocks, each
+from a random seed and start, 10,000 paths. CAGR / max DD as p5 / p25 / p50 / p75 / p95.
+| pool | horizon | CAGR | max DD | P(losing) | P(DD < -20%) | P(DD < -30%) |
+|---|---|---|---|---|---|---|
+| real 2020-25 | 1 y | 2 / 14 / 24 / 34 / 53 | -15 / -11 / -8 / -6 / -4 | 3% | 1% | 0% |
+| real 2020-25 | 5 y | 13 / 19 / 24 / 28 / 36 | -20 / -16 / -13 / -11 / -9 | 0% | 6% | 0% |
+| + dot-com est (25% of days) | 1 y | -14 / 3 / 16 / 29 / 51 | -27 / -19 / -13 / -9 / -5 | 19% | 20% | 3% |
+| + dot-com est | 5 y | 2 / 10 / 16 / 22 / 31 | -41 / -30 / -24 / -20 / -15 | 3% | 73% | 24% |
+Estimated windows alone: dot-com CAGR -8.3%, DD -44.9%, worst day -8.9%; 2003-19 CAGR 8.4%, DD -32.7% (GFC), worst day -6.5%.
+Read: the 2020-25 history alone says a -20% drawdown is a 1-in-20 five-year event; with a 25% weight on dot-com-like days
+it becomes the median five-year outcome and -30% is 1 in 4. Plan around the second row set, not the first.
+
+**Kelly / leverage** (log growth of daily returns x L, borrow above 1x at 5.5% on real, 3% on est; median across seeds):
+| L | 2020-25 CAGR / DD | dot-com est CAGR / DD | 2003-19 est CAGR / DD |
+|---|---|---|---|
+| 0.5 | 11.7 / -8.2 | -3.2 / -24.7 | 4.3 / -17.5 |
+| 1.0 | 23.8 / -16.1 | -8.3 / -44.9 | 8.4 / -32.7 |
+| 1.5 | 32.3 / -25.2 | -15.7 / -61.4 | 10.5 / -46.3 |
+| 2.0 | 40.7 / -33.6 | -23.9 / -74.4 | 12.2 / -57.7 |
+| 3.0 | 55.7 / -48.4 | -41.3 / -90.0 | 14.0 / -74.8 |
+Continuous Kelly on 2020-25 = 6.7x: meaningless, the sample has no long bear market. In a dot-com path every leverage loses
+and growth peaks below 0.5x; over 2003-19 more leverage still adds CAGR but at -58% DD for 2x. Verdict: no leverage above 1x
+(the user's no-margin rule is right); full Kelly from the recent sample would be ruinous.
+
+**Crash gaps.** QQQ since 1999-03: 59 days <= -5%, 18 <= -7% (all but 2020/2008/2001 in 2000), 1 <= -10% (2020-03-16, -12.0%).
+Instant gap with the wheel fully committed (0.20 7d put ~3% OTM, ~0.6% premium; or 100% shares + ~1% call premium):
+QQQ -7% -> put -3.4% / shares -6.0% of the account; -10% -> -6.4% / -9.0%; -15% -> -11.4% / -14.0%; -20% -> -16.4% / -19.0%;
+-25% -> -21.4% / -24.0%. The wheel is a ~1x long QQQ book on a gap; the 3% OTM cushion only helps while flat. Not covered:
+the stack's calendars and put spreads (TODO above, needs the stack code).
+
+### 2026-12-21 CAD/USD: the wheel measured in Canadian dollars (USD account, CAD reporting)
+Daily wheel returns (30 real-chain runs, 0.20) converted with Yahoo CAD=X (CAD per USD), unhedged; median across seeds.
+| | CAGR | max DD | Sharpe | Omega | 2021-11..2022-12 slide |
+|---|---|---|---|---|---|
+| in USD | 23.8 | -16.1 | 1.42 | 1.45 | +12.1 |
+| in CAD (unhedged) | 25.5 | -15.2 | 1.33 | 1.32 | +20.0 |
+USD/CAD rose 2.1% over 2020-03..2025 and 7.3% in the slide. Daily correlation with QQQ is ~0 (0.03, close timing differs), but
+in slides the USD tends to rise vs the CAD (2022 here; ~+25% in 2008), so the unhedged USD position cushions a CAD-based
+investor's worst period. FX adds daily noise (Sharpe / Omega lower) but cuts the max DD and improves the slide.
+Read: keep the account in USD, do not hedge the currency. Hedging would remove the one built-in crash cushion.
+
+### 2026-12-21 Put skew as a signal for the put delta (cached real chains, scratchpad skew.py)
+Data: per-day 7d QQQ puts at each delta 2020-03..2025-12 (sold 25% into the spread, cash-settled at expiry, P&L in bps of strike;
+the "put merit" frame). Skew proxy = premium(0.20) / premium(0.50) (median 0.32), z-scored on a trailing year. Halves 2020-22 / 2023-25,
+t with a 5-day HAC (overlapping 7d holds). 1,387 days.
+- Q1, 0.20 put P&L by skew tercile: 2020-22 low 10.7 / mid 17.7 / high 17.3; 2023-25 low 15.2 / mid 12.8 / high 12.7. The order flips.
+- Q2, delta by skew (|z| > 0.5), P&L per trade vs always 0.20 (13.6-15.2 bps): high skew -> 0.10 / low -> 0.30: +0.2 / -0.7;
+  reverse: +1.4 / -0.7; high -> 0.15 / low -> 0.25: +0.5 / -0.2; reverse: +1.2 / -0.0; ATM when z > 1: -0.3 / +2.2 (t 1.5).
+  No rule is better in both halves with |t| > 2.
+- Skew z vs the next 7 days' QQQ move: correlation -0.03 / -0.04 / -0.03 (all, halves).
+Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next week's move; keep 0.20.
+
+### 2026-12-21 T-bill interest share of the wheel, and a warning on my earlier runs today
+- **Interest on cash:** engine wheel() pays the T-bill rate (FRED DTB3, + cash_spread) on all cash incl. put collateral. Same
+  0.20 wheel (current main code, 12 jittered seeds) with the rate set to 0: CAGR 18.95 -> 17.16 (-2.0 pts/yr, se 0.07),
+  DD -10.5 -> -12.2, Sharpe 1.39 -> 1.24. About a tenth of the wheel's return is interest; IBKR pays ~benchmark - 0.5% on
+  USD above 10k, so live interest is a bit lower (use cash_spread=-0.005, cash_free=10000 for live-like runs).
+- **Warning: the scratchpad wheel runs behind today's no-margin mix, Omega, walk-forward MPT, Monte Carlo/Kelly and CAD/USD
+  entries (h_real.pkl) were made before main's wheel bug fixes** (fd36bb4 equity booking, 1735aa2 expiry-day fills, 44f6219
+  wing/splits, eb7228d). On current code the same 0.20 rule gives CAGR ~19.0 vs ~23.8 before. Relative comparisons inside
+  each table share the same wheel, but absolute CAGRs are too high and H4's edge must be re-checked. Rerun in progress
+  (h_real_v2); results and corrected tables follow.
+
 ### 2026-12-21 (31) — bug sweep: pharma gate, EV, fees, PIT, dividends, park cash
 - survivorship_smallcap_study `PHARMA_ETFS` still listed ARKG only; the Genomics sleeve is IDNA since 2026-08-17 (GNOM via GENO_ETF), so the micro-pharma (<$50M) gate silently stopped applying to it. Added IDNA, GNOM. **Flagship result may move; not rerun.**
 - value_composite `ev_ebit`: net-cash names (EV<0) gave negative EV/EBIT that ranked "cheapest", and smaller EBIT ranked even cheaper. Now EV<=0 -> NaN (worst), Greenblatt convention.
