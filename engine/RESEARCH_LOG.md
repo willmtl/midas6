@@ -11308,3 +11308,6 @@ Signals from backend/swing_dump.py (PIT top 100, +20% / 21d / no stop). Liquidat
 - switch on all playbook signals (+ RSI<25), 46 switches: 7.14 / 0.37 / -76.17 | -17.66 / -0.24 / -76.17 | 50.67 / 1.10 / -34.98
 - per 4% signal (269): trade mean 7.21%, win 74%, worst -29.3%; wheel over the same sessions mean 6.13%, worst -4.4%; trade beats wheel 53%.
 The wheel earns almost as much during the signal windows (it holds the dip too) with a fraction of the risk. Keep the wheel; swing only as a small separate sleeve.
+Where it loses (38 episodes, one continuous wheel run spliced): basket mean 1.65% vs wheel 1.54% per episode, basket below wheel 53%;
+log gap losing baskets -103.4, winning +98.8 (failures cancel the wins). Splice CAGR 26.34 vs real switch 12.32: ~14 pts is the
+cost of liquidating and restarting the wheel, not the failed trades. Winners only (hindsight) 47.12.
