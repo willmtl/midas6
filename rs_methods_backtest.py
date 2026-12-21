@@ -41,6 +41,8 @@ def build():
     all_holds = sorted(all_holds); etf_tickers = list(etfs.values())
     etf_daily = load_candles(etf_tickers + [BENCH])
     etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tickers})
+    if etf_daily[BENCH].index[-1] + pd.offsets.BDay(1) <= etf_monthly.index[-1]:
+        etf_monthly = etf_monthly.iloc[:-1]               # data ends mid-month: drop the partial last month
     midx = etf_monthly.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     stock_monthly = _monthly_close(load_candles(all_holds)).reindex(midx)
@@ -51,7 +53,7 @@ def build():
     equity_p = _pit_monthly_panel(reps, "total_equity", midx)
     common = stock_monthly.columns.intersection(shares_p.columns).intersection(equity_p.columns)
     pb_panel = (price_basis.as_traded_close(stock_monthly[common]) * shares_p[common]) / equity_p[common].where(equity_p[common] != 0)
-    mktcap_panel = stock_monthly[common] * shares_p[common]
+    mktcap_panel = price_basis.as_traded_close(stock_monthly[common]) * shares_p[common]   # PIT shares are as-traded
 
     # ---- the RS "dynamic bar" (etf/spy) + every trend read on it -------------
     rs = etf_monthly.div(spy_m, axis=0)

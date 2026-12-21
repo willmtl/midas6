@@ -13185,3 +13185,30 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
   - Overlapping 3-month holds in fundamental_surprise_study t-stats; win_rate_study "ALL" excludes picks with no RSI; earnings_miss_lag_study has no before-open/after-close flag; rebalance_timing_study mid-month price up to 2 days before the fundamentals date.
   - deep_itm_depth_study synth_1p5 docstring says delta exposure; code sizes notional.
 - Not rerun.
+
+## (55) 2026-12-21 bug sweep: scripts 841-900 (3 agents)
+- Look-ahead:
+  - h4_study _daily_trend_map: a 4h bar on day d used day d's own daily close vs SMA50; now keyed to the next session, None during warmup. Every h4_* backtest that calls H.run is affected; h4_c_live_scan uses only H.SIGNALS.
+  - earnings_drift_iv, miss_drift_study: with no filing yet, the shares lookup fell back to a later filing; now "unk".
+  - news_price_target: headlines at or after 16:00 ET measured from the prior close; now the next session (UTC converted to New York first).
+  - putcall_gate_study: full-sample put/call terciles, now expanding (6-month warmup).
+- Survivorship: news_price_target, stock_rsi_timing hold delisted names at the last close; oversold_bounce listed dead names' old bars as "firing now".
+- Partial Dec 2026 month dropped: seasonality_longhistory_study, arima_accuracy, stock_concentration, reconcile_harness, entry_signal_study, rs_methods_backtest.
+- Warmup: synthetic_ma_cross counted NaN-MA days as crosses and death state.
+- Splits: rs_methods_backtest $10B filter used adjusted price × as-traded shares.
+- entry_signal_study annualised 2-month holds as monthly; DD base 1.0. diversifier_scan compared sleeves with SPY's full history.
+- news_overreaction: duplicate candle idx crashed the sort (dict comparison) and double-counted.
+- regime_scan NaN-flag fix reverted: rotation_call_scan (celery live job) imports it. Left: rates_up/infl_up treat an unknown 3-month change as "falling" (warmup and TLT gaps only).
+- Left (celery-referenced, not edited):
+  - backtest_lowpb: partial month; delisted names dropped from baskets; 200-MA cash months skipped, not booked as 0.
+  - backtest_concept: partial month; _top_signals ranks by full-sample StockStudy avg_return (selection look-ahead in phases 2-3).
+  - burst_scan: insider_buy_90d filled from 180 days; run() crashes without --db.
+  - profitability_guard_study: DD base; partial month; _etf_ret delist series always None; ni.shift(4) is 4 months not 2 quarters; NaN book_stable counts as a trap.
+  - portfolio_blender: regime read at the end of the held month (look-ahead); DD; partial month; CAP drops names delisted within 10 days.
+  - darkpool_backtest: off_pct ffill without limit; pad-filled 0% returns for delisted names; DD; partial month.
+  - congress_backtest: weekend/holiday report dates map to the earlier month-end close (look-ahead); zombie 0% returns; --limit ranks by full-sample counts; DD; partial month.
+  - factor_lab: DD; partial month; ni.shift(4) on a monthly panel; earn_yield ni*4.
+  - vol_shock_study drops delisted tail events; value_ranking_lab and strategy_lab partial month; strategy_lab _fwd_days drops names with < 11 bars.
+  - fx.py cached rates never refresh without refresh=True.
+- ground_earnings and congress_study not (fully) reviewed; queued.
+- Not rerun.
