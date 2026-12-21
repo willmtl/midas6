@@ -1,0 +1,16 @@
+# QQQ wheel execution audit · 2026-12-21
+
+The first four cases were reproduced with the [offline broker](../engine/tests/test_wheel_loop.py). The other four came from reviewing [wheel_live.py](../engine/live/wheel_live.py). These describe the baseline at 1544725. No live orders or production losses were observed in the review.
+
+| Priority | Scenario | Baseline behavior | Regression target |
+|---|---|---|---|
+| P0 | Expiring short | Three $550 puts remained open while three more were sold under a $165,000 cap. Combined strike notional reached $330,000. | Wait for the position to disappear or a confirmed closing fill. Include calls in the overlap test. |
+| P0 | Parked buyback | A draft buy for three contracts triggered a draft sale and replaced the roll record. | Only confirmed fills can advance the roll. Preserve state when a draft is parked. |
+| P0 | Multiple accounts | Two $100,000 accounts sized one order for three $550 puts. | Bind orders to one account and refuse ambiguous sessions. |
+| P0 | Missing spot | With no market price, an 18-day-old bar supported a new sale. | Require current market data and the previous session's completed bars. |
+| P1 | Crossed market | A $4.50 bid and $4 ask passed the maximum-spread check. | Reject crossed, nonpositive and nonfinite quotes for entries and exits. |
+| P1 | Cancellation | A two-second sleep substituted for confirmation. | Wait for terminal status. Halt on timeout and reconcile before resuming. |
+| P1 | Emergency stop | Creating STOP during execution allowed further modifications. | Check before submission and during execution. Cancel outstanding work when stopped. |
+| P1 | Session boundaries | Only startup weekday and time were checked. | Enforce the trading calendar, early closes and the cutoff during execution. |
+
+Validate changes with offline tests before paper trading. Compare expiry timing against a replay with same-day replacement disabled. Record differences before using historical performance estimates for the revised policy.
