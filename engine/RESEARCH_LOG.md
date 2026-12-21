@@ -12357,3 +12357,10 @@ Unsure / not fixed:
 - **sector_pe_bottom_scan.py:** the split-adjusted close was multiplied by as-filed shares. Shares are now put on the adjusted basis at filing (`price_basis._future_split_factor` at avail_date).
 - **Open, not fixed:** mom_pit's universe prices come from yfinance, which lacks delisted tickers, so there is survivorship. Moving it to DB Candles is a larger rewrite.
 - **Rerun needed:** all of the above. Nothing was verified on real data.
+
+### 2026-12-21 (24) — bug review: pit_top universes priced from yfinance (survivorship)
+
+- **Bug:** mom_pit, mag7 (no-hindsight section) and mix_pit.book priced each year's DB `pit_top` names with yfinance, which has no data for delisted tickers. Those names were silently dropped (`live &= X.notna()`), so a top-volume name that later crashed and delisted (SIVB in 2023) could never be picked. mag7 and mix_pit also wrote a junk next-year row (`pit_top` returns year+1).
+- **Fix:** new `swing_scanner.pit_universe(top)` returns DB daily closes (delisted names kept) plus the membership mask, skipping years past the data. All three callers now use it. Smoke-tested against the DB: SIVB is kept to its last bar on 2023-03-09 and the 2099 key is skipped.
+- **Note:** DB closes are split-adjusted but not dividend-adjusted, while yfinance `auto_adjust` is total return. Momentum ranks and returns now exclude dividends, which costs about 1-2%/yr for these large caps, and the change is uniform across variants. Separately, BRK.B is not in the DB under that ticker; that is a data gap, not fixed here.
+- **Rerun needed:** mom_pit, mag7, mix_pit. This is not verified against the earlier numbers.

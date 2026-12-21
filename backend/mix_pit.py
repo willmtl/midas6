@@ -11,19 +11,15 @@ from exits import bracket, days
 from mag7 import P, Q, mom, run, stats
 from mix_macd import macd_trades
 from swing_portfolio import sim
-from swing_scanner import pit_top, scan
+from swing_scanner import pit_top, pit_universe, scan
 
 sw = Q > Q.rolling(150).mean()
 
 
 def book(N):
     """momentum book daily returns on the point-in-time top N (mom_pit.py)"""
-    top = pit_top(N)
-    X = yf.download(sorted({t.replace(".", "-") for s in top.values() for t in s}), start="2016-01-01", progress=False, auto_adjust=True).Close
-    live = pd.DataFrame(False, X.index, X.columns)
-    for y, s in top.items():
-        live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
-    return run(mom(X, sw=sw.reindex(X.index).fillna(False).astype(float), live=live & X.notna()), X.pct_change(fill_method=None), "2018")
+    X, live = pit_universe(pit_top(N))
+    return run(mom(X, sw=sw.reindex(X.index).fillna(False).astype(float), live=live), X.pct_change(fill_method=None), "2018")
 
 
 top = pit_top(100)
