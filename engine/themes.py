@@ -231,7 +231,7 @@ def level(px, g):
 
 def countries(px, c):
     """Next calendar month's return after a country's GPR spike month."""
-    mr = px.resample("ME").last().pct_change().shift(-1) * 100   # month after the spike month, entry at month-end close
+    mr = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().shift(-1) * 100   # drop the (possibly partial) last month   # month after the spike month, entry at month-end close
     mr.index = mr.index.to_period("M").to_timestamp()
     rows = []
     for k in c:

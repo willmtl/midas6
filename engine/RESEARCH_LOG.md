@@ -12667,3 +12667,8 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - reports/prevmonth: partial last month (Dec 2026) counted as a full month. Dropped.
 - Minor, left: per_name buy-hold stats use each name's own window vs the rotation's full window.
 - Not rerun.
+
+## (40) 2026-12-21 bug sweep: partial last month in month-of-year stats
+- reports/months, experiments/seasonality, month_seasonality2, return_seasonality, september_effect, themes.countries: `resample("ME").last().pct_change()` counted the partial Dec 2026 (data to 12-21) as a full December. Last month dropped before resampling.
+- Left as is: equity-curve Sharpe uses (sharpe3, rebal_timing_score, blend_books, ts_diagnostics, wheel_stack_late, wheel_flag_mix, _cmp_1550_*): partial month is a real partial return there, minor; wheel_monthly.csv is month-to-date by design.
+- Not rerun.
