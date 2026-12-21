@@ -11927,3 +11927,11 @@ IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses
 9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
 (90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
 score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+
+## 2026-12-21: bug sweep, fixes that move past results (re-run before trusting older numbers)
+- Wheel (`engine/experiments/wheel.py`): equity was booked before the next-session fills (a session early, fed sizing); an open wing was overwritten on roll without being cashed; splits left the short leg's bid/spot unscaled (false rolls/takes); same-close fills settled a session late. All wheel/stack baselines before this date are off by these.
+- `engine/data.py`: chain_at cached the year's session list on its first fetch (the current year stopped there); splits/dividends/earnings/FRED cache was monthly (mid-month splits missed), now daily. `engine/events.py`: a failed IV gave event move 0 instead of NaN. `engine/diary.py`: Fed label used the month's FEDFUNDS average before the month ended (look-ahead).
+- `pit_fundamentals.py`: reports, insider buys and 13D/13G were usable on the filing day (often after the close); now from the next bar. PIT studies get slightly more conservative.
+- `seq_fundamental_study.load_fundamentals` ignored `AS_OF` (PIT re-runs saw today's snapshot). EODHD statements with no filing date became available at period end +45d; now +90d (10-K deadline).
+- `studies.py` `_rolling_sortino`/`_rolling_omega`: no down day gave NaN (now the `indicators.py` sentinels 9.99 / 99), and the first window used a fake 0 first return (now skipped). Signals on these indicators fire differently in strong trends.
+- Live scans: delisted/stale tickers (last bar >5d behind) no longer fire; commodity basket was price-weighted (now compounded mean return) and anchors are aligned to SPY dates; `insider_buy_90d` was a 180d sum.
