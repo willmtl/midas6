@@ -38,6 +38,8 @@ if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +2
          for pit, k, t, ix, o, h, l, c, i, dd, rr, ret in S if pit and ("25" not in k or os.environ.get("ALL25")) and eval(F, dict(o=o, h=h, l=l, c=c, i=i, dd=dd, ret=ret, k=k))
          for n in [days(o, h, l, i, *X)]]
     q, s, w = research(q, spy)
+    if os.environ.get("EQ"):   # research: save the N=10 book's daily equity for blending
+        sim(q, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(os.environ["EQ"])
     print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy[s:], tp[s:], True, w=w)]))
     raise SystemExit
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])
