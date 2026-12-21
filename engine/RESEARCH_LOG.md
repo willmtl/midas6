@@ -11475,3 +11475,9 @@ ensembles (every coin x L = 10/20/50/100/200, inverse-vol, long/cash and long/sh
 - Most robust sleeve: TSMOM BTC 20d 0.99 IS / 1.01 OOS (dd -54%), overlay w=0.1: 2.72 IS / 2.35 OOS / 2.51 all.
 - Verdict: Sharpe 3 only in-sample (selection over ~35 sleeves); OOS overlays reach 2.35 at best (+0.15 over the
   stack). Candidate worth keeping: stack + 10% BTC 20d trend (2.51 all), not Sharpe 3.
+
+## 2026-12-21 Cross-asset trend (ETF TSMOM ensemble) beside the stack (`experiments/cross_asset_trend_stack.py`)
+- Ensemble: 15 ETFs (TLT IEF GLD SLV DBC USO UUP FXE FXY EEM EFA VNQ DBA SPY QQQ) x L 21/63/126/252, sign, inverse 60d vol, l/s, 5 bp. Overlay stack + a*trend + b*BTC20d trend, (a, b) picked IS 2020-03..2022.
+- Trend alone: all ETFs 0.80 IS / -0.49 OOS; no equity ETFs 0.94 / -0.61. Corr with stack -0.09 / -0.12. Covid window +3.4% (stack +13.5%), 2022 +4.9% / +8.0% (stack +52.1%): no crash payoff the stack lacks.
+- Best IS overlay a=2 b=0.1: 3.02 IS / 1.98 OOS / 2.43 all, dd -12.8% (stack 2.57 / 2.20 / 2.36). a=1 b=0.1: 2.97 / 2.19 / 2.53. IS Sharpe 3 is selection; OOS below stack + BTC20 alone (2.35).
+- Verdict: refuted. Sharpe 3 still not found out of sample.
