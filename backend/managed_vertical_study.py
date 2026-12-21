@@ -117,7 +117,7 @@ def build():
         top5 = set(ranks[:5]); picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
