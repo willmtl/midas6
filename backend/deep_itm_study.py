@@ -175,6 +175,8 @@ def build():
     print(f"\n=== DEEP-ITM / LEAPS (leveraged stock replacement) — coverage {cov}% ===", flush=True)
     print(f"  {'struct':11} {'lev':>4}  {'PERFECT mean/med/win':26}  {'avgWin/avgLoss/worst'}", flush=True)
     sp = res["stock"]["perfect"]
+    if not sp:
+        raise SystemExit("no perfect-play picks with IV coverage: nothing to compare")
     print(f"  {'stock':11} {'1.0':>4}  {sp['mean_pct']}/{sp['median_pct']}/{sp['win_pct']}%{'':6}  "
           f"{sp['avg_win_pct']}/{sp['avg_loss_pct']}/{sp['worst_pct']}%", flush=True)
     for lab, _, _ in STRUCTS:

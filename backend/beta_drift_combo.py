@@ -13,7 +13,7 @@ px = yf.download(U + ["SPY"], start="2009-01-01", progress=False, auto_adjust=Tr
 spy = px["SPY"].Close
 STATE = {t: monitor(px[t].Close.dropna(), spy.reindex(px[t].Close.dropna().index))[2] for t in U}
 
-S7 = pd.DataFrame({t: STATE[t] for t in M7}).reindex(P.index)
+S7 = pd.DataFrame({t: STATE[t] for t in M7}).reindex(P.index).fillna(0)   # no state yet == WARMUP (NaN passed every "only" arm)
 sw = Q > Q.rolling(200).mean()
 print("A) Mag 7 momentum top 2 + QQQ switch, 2013+: CAGR / DD / Sharpe")
 print(f"{'base':44} {stats(run(mom(P, sw=sw)))}")

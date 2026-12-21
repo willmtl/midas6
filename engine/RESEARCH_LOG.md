@@ -12488,3 +12488,14 @@ Rerun: conviction, earnings_overlay, etf_flow, deep_itm, sector_overlap, bad_fil
 Fixed (code only, nothing rerun): conviction, deep_itm, options_all, managed_vertical no longer pick the same stock from two sector ETFs in one month (double weight; flagship uses a held set).
 Open, ops decisions (not changed): celery_tasks subprocess tasks log rc!=0 and return it, so Celery shows SUCCESS and books silently go stale (~40 sites); lean ACTIVE_JOBS lacks eodhd-corp-actions (new splits never trigger a candle rebuild -> fake -50% bars), survivorship-flagship-weekly (flagship doc input stale) and forward-ledger-monthly (missed months can't be frozen later without look-ahead); corp-actions at 20:40 UTC runs after the ex-date bar is stored; weekly universe refresh 20:05 races ensure_universe_data 20:10 (concurrency 2); crontabs are UTC, so 21:00 UTC import is 16:00 ET in winter (check_fresh_alert/run_swing_scanner read the bell bar; not active now); swing_scanner uses yfinance (no internet in container); subprocess timeout leaves spawn workers running.
 Rerun: conviction, deep_itm, options_all, managed_vertical.
+
+### 2026-12-21 (30) bug sweep: duplicate picks (rest), regime leverage financing, partial month, beta-drift NaN, celery failures
+Fixed (code only, nothing rerun):
+- top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt (B): one slot per stock per month (held set), as the flagship. Tilt arms pick from the same deduped candidates.
+- regime2.blend finances leverage above 1x at BIL on the HELD (monthly-sampled, shifted) weights; regime3 dropped its own financing (it used the unsampled target weights). regime2 levered rows were unfinanced before.
+- indicator_bakeoff, rank_band_exit: the current partial month is dropped (was booked as a full month). `_monthly_close` itself unchanged: live screens read the partial month on purpose.
+- beta_drift_combo: no state yet (NaN) == WARMUP (0), as beta_drift_combo:31 and mix_beta already do; NaN used to pass every "only BETA UP" arm.
+- earnings_overlay verdict no longer crashes when beats or misses are empty; deep_itm exits with a message when no perfect picks have IV.
+- api/celery_tasks: subprocess tasks raise on a non-zero exit (`_rc`), so Celery records FAILURE instead of SUCCESS with stale outputs; shell_paper_daily/forward_ledger_freeze raise instead of returning {"error"}; run_market_cap still runs both fetches, then fails.
+Still open: rank_band_exit has no fees (documented caveat; the band exists to cut turnover, so net-of-cost would favour it); regime2 rolling-vol warmup vs "mix alone" start (unverified, needs B's start date); celery ops items from (29).
+Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt, regime2/3, indicator_bakeoff, rank_band_exit, beta_drift_combo.

@@ -184,11 +184,11 @@ def build():
         sp = float(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1)
         top = list(accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
         grow = gsc.loc[date] if not gsc.empty else pd.Series(dtype=float)
-        b_slot, m_slot, be_slot = [], [], []
+        b_slot, m_slot, be_slot = [], [], []; held = set()   # one slot per stock
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
-            c = [h for h in holds if qualifies(h, date)]
-            base_pick = cheapest(c, date)
+            c = [h for h in holds if h not in held and qualifies(h, date)]
+            base_pick = cheapest(c, date); held.add(base_pick)
             if not base_pick:
                 continue
             rb = _ret_delist(px[base_pick], date, ndate, daily=stock_daily[base_pick]["Close"] if base_pick in stock_daily else None)

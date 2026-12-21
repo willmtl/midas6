@@ -1,6 +1,6 @@
 """Diversify instead of timing: the no-hindsight mix (regime.py) blended with gold, long bonds and managed futures (DBMF from 2019-05,
 KMLM from 2021, else BIL), by inverse 60d vol (risk parity) with an optional leverage to a vol target, or a monthly switch to the
-stream with the best 63d return / vol (pick 1 or 2). Weights from yesterday's data, monthly rebalance, 0.1% per unit turnover."""
+stream with the best 63d return / vol (pick 1 or 2). Weights from yesterday's data, monthly rebalance, 0.1% per unit turnover, leverage above 1x financed at BIL."""
 import numpy as np, pandas as pd, yfinance as yf
 from mag7 import stats
 from regime import mix, per
@@ -12,7 +12,8 @@ MF = R0.DBMF.fillna(R0.KMLM).fillna(R0.BIL)   # managed futures; BIL before 2019
 
 def blend(S, w):
     w = w.where(w.index.to_series().dt.month.diff().ne(0)).ffill().shift(1).fillna(0)
-    return (w * S).sum(axis=1) - .001 * w.diff().abs().sum(axis=1).fillna(0)
+    fin = (w.sum(axis=1) - 1).clip(lower=0) * R0.BIL.reindex(S.index).fillna(0)   # leverage on the HELD weights, borrowed at BIL
+    return (w * S).sum(axis=1) - .001 * w.diff().abs().sum(axis=1).fillna(0) - fin
 
 
 if __name__ == "__main__":

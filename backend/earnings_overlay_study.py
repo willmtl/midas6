@@ -113,16 +113,16 @@ def build():
         top = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
         srow, grow, urow, rrow = surp.loc[date], gsc.loc[date], guid.loc[date], rnum.loc[date]
         date_ns = date.value
-        f_slot, t_slot, fil_slot = [], [], []
+        f_slot, t_slot, fil_slot = [], [], []; held = set()   # one slot per stock
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
-            c = [h for h in holds if h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
+            c = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
                  and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])
                  and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6]
             g = [x for x in c if bool(low.loc[date, x])] or c
             if not g:
                 continue
-            pick = pb.loc[date, g].idxmin()
+            pick = pb.loc[date, g].idxmin(); held.add(pick)
             r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
@@ -177,8 +177,9 @@ def build():
         "conditional": {k: _w(v) for k, v in cond.items()},
         "flagship": fb, "grounded_tilt": tb, "grounded_filter": flb,
         "tilt_lift_pp": round(tb["vs_spy"] - fb["vs_spy"], 1), "filter_lift_pp": round(flb["vs_spy"] - fb["vs_spy"], 1),
-        "verdict": (f"On the flagship pick: EPS beat {beat['mean_pct']}%/{beat['win_pct']}%win vs miss {miss['mean_pct']}%/"
-                    f"{miss['win_pct']}% ({beat['mean_pct']-miss['mean_pct']:+.2f}pp); fresh-beat (PEAD) "
+        "verdict": ((f"On the flagship pick: EPS beat {beat['mean_pct']}%/{beat['win_pct']}%win vs miss {miss['mean_pct']}%/"
+                     f"{miss['win_pct']}% ({beat['mean_pct']-miss['mean_pct']:+.2f}pp); " if beat and miss
+                     else "On the flagship pick: EPS beat/miss n/a (one side empty); ") + f"fresh-beat (PEAD) "
                     f"{fresh['mean_pct'] if fresh else 'n/a'}%. Grounded TILT {tb['vs_spy']-fb['vs_spy']:+.1f}pp, "
                     f"FILTER {flb['vs_spy']-fb['vs_spy']:+.1f}pp vs flagship. " + (
                     "Earnings surprise is a REAL confirming/timing overlay — beat>miss and the tilt lifts the flagship; "

@@ -124,15 +124,15 @@ def build():
         if not np.isfinite(sp):
             continue
         ranks = etf_accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
-        b_slot, it_slot, an_slot = [], [], []
+        b_slot, it_slot, an_slot = [], [], []; held = set()   # one slot per stock
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             guarded = [c for c in cands if bool(low_debt.loc[date, c])] or cands
             if not guarded:
                 continue
-            bpick = pb.loc[date, guarded].idxmin()
+            bpick = pb.loc[date, guarded].idxmin(); held.add(bpick)
             br = _ret_delist(px[bpick], date, ndate, daily=stock_daily[bpick]["Close"] if bpick in stock_daily else None)
             if br is None or not np.isfinite(br):
                 continue
