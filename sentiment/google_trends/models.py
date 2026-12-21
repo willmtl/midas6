@@ -46,3 +46,6 @@ class BrandTicker(models.Model):
     brand = models.CharField(max_length=200, primary_key=True)
     ticker = models.CharField(max_length=10, blank=True)
     company = models.CharField(max_length=200, blank=True)
+    # owner per period since 2004, oldest first: [{"from": "2017-06-13", "ticker": "VZ", "company": "Verizon"}, ...];
+    # ticker "" while private or not US-traded. Each period runs until the next one's "from".
+    owners = models.JSONField(default=list)
