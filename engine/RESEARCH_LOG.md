@@ -12494,8 +12494,7 @@ Report the full metric set (Omega TODO above) on each.
    in the H4 estimate runs), and report its worst drop and the leg that drove it. The bare wheel's estimate was -35..-60% in a dot-com path.
 2. **Rerun the stack baseline after today's bug fixes** (wheel expiry-day fills via fquote, wing cash on roll, equity booking).
    Confirm "A+3D take 4x, wait" = 2.36 and the VIX>13-18 calendar gate plateau (2.50-2.53) still hold.
-3. **Live fills vs the backtest.** Compare real fills of the QQQ 7d 0.20 puts (Dec 2026: sold near 4.09-4.30, bought back near
-   80% profit) with the backtest's fill (25% inside the spread from the bid) on the same days' ThetaData quotes. If live is
+3. **Live fills vs the backtest.** Compare real fills of the QQQ 7d 0.20 puts (from the live trade log) with the backtest's fill (25% inside the spread from the bid) on the same days' ThetaData quotes. If live is
    worse, re-cost the stack with the measured slippage. Needs the live trade log and 2026-12 chains.
 4. **Expiry-day buffer in wheel_live.** It decides ITM/OTM on the ~15:45 spot, so a put a few cents OTM can be replaced and
    then assigned at the close (2x exposure). Measure on 1-minute QQQ how often the 15:45 -> 16:00 move crosses the strike
