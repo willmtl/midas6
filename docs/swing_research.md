@@ -1349,6 +1349,23 @@ Nothing beats the playbook in both samples (4% day, RSI 35 / 30 stay). `GRID=1` 
 - RSI(14) has a higher mean per trade (3.7%) but fires too rarely to keep 5 slots busy; money waits in SPY. Below SPY
   since 2013 (14.1%). One run with a partial yfinance download gave RSI(2) 15.6% / -56%: results move with the data.
 
+## Cutting the scanner's drawdown (`drawdown.py`; all 68, RSI(2) < 5, 5 slots, 50d-average target; CAGR / DD)
+| Idle slots | Stock stop (close) | 1999-2026 | 1999-2012 | 2013-2026 | worst DD |
+|---|---|---|---|---|---|
+| SPY alone | | 8.3% / -55% | 2.5% / -55% | 14.1% / -34% | 2007-10 > 2009-03 |
+| SPY | none | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% | 2007-12 > 2008-11 |
+| SPY | -10% | 16.6% / -40% | 17.9% / -40% | 15.1% / -26% | 2007-12 > 2008-11 |
+| SPY | -15% | 18.9% / -37% | 19.8% / -37% | 17.9% / -33% | 2008-05 > 2008-10 |
+| SPY | -20% | 18.4% / -37% | 19.0% / -37% | 17.6% / -26% | 2008-04 > 2008-11 |
+| cash | none | 10.2% / -42% | 15.6% / -42% | 5.0% / -32% | 2007-12 > 2008-11 |
+| cash | -10% | 10.6% / -34% | 15.3% / -34% | 5.9% / -21% | 2007-12 > 2008-11 |
+| SPY > 200d else cash | none | 16.7% / -43% | 18.2% / -43% | 15.2% / -29% | 2007-07 > 2008-11 |
+| SPY > 200d else cash | -10% | 16.1% / -35% | 17.2% / -35% | 14.9% / -26% | 2007-07 > 2008-11 |
+- The worst drawdown is buying dips in the 2008 crash. A -15 to -20% stock stop at the close cuts it to -37% at no CAGR
+  cost; the scanner now prints a -15% stop. Cash or trend-filtered SPY for idle slots costs CAGR for little drawdown.
+- Not buying when QQQ is 25%+ off its high is worse (10.1% / -60%): the deep-bear dips are where the return comes from.
+- To go lower, size it: run the system on part of the account, rest in T-bills (half size roughly halves both).
+
 ## Divergence windows; RSI < 25 under the cash switch (+20 / 21d, idle in SPY above its 200d else cash; CAGR / max DD)
 Knobs `A`/`B` (earlier dip A-B sessions back, playbook 5-30) and `W` (4% day within W sessions, playbook 10); `ALL25=1` keeps RSI first < 25.
 
