@@ -304,3 +304,45 @@ for c in (0, .5, 1):
     eq = (1 + o).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
     print(f"    monthly {mo.mean() / mo.std() * 12 ** .5:.2f} OOS {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f}")
 line("p4 net of its own sleeves' financing ignored (reference)", p4)
+
+# round 11: SPY option sleeves from the cached EOD chain (copied to _chain_SPY; EOD quotes, no 15:50 SPY cache).
+# Weekly: first session of the week, ATM strike, front = nearest expiry 4-10 DTE, back = expiry 25-40 DTE nearest 30, same strike.
+# Sell at bid / buy at ask; front settles at intrinsic on expiry, the calendar's back leg is sold at bid that day. P&L / spot, booked on expiry.
+import glob
+O = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob("_chain_SPY/*.parquet")))
+O = O[(O.expiration - O.date).dt.days.between(0, 45)]
+k_ = ["date", "expiration", "strike"]
+Q = O[O.right == "C"].set_index(k_)[["bid", "ask"]].join(O[O.right == "P"].set_index(k_)[["bid", "ask"]], lsuffix="c", rsuffix="p", how="inner")
+Q = Q.assign(sb=Q.bidc + Q.bidp, sa=Q.askc + Q.askp).reset_index()
+Q = Q[Q.sb > 0]
+spot = yf.download("SPY", start="2020-01-01", progress=False, auto_adjust=False)["Close"].squeeze()
+days = spot.index
+first = days[pd.Series(days.isocalendar().week.values, days).ne(pd.Series(days.isocalendar().week.values, days).shift()).values]
+QI = Q.set_index(k_).sort_index(); QI = QI[~QI.index.duplicated()]
+tr = []
+for d in first:
+    q = Q[Q.date == d]
+    if q.empty: continue
+    dte = (q.expiration - d).dt.days
+    fr, bk = q[dte.between(4, 10)], q[dte.between(25, 40)]
+    if fr.empty or bk.empty: continue
+    S = spot[d]; fe = fr.expiration.min(); be = bk.expiration.iloc[(bk.expiration - d - pd.Timedelta(days=30)).abs().argmin()]
+    f = fr[fr.expiration == fe]; K = f.strike.iloc[(f.strike - S).abs().argmin()]
+    if (d, be, K) not in QI.index or fe not in spot.index: continue
+    F, B = QI.loc[(d, fe, K)], QI.loc[(d, be, K)]
+    intr = abs(spot[fe] - K)
+    bx = QI.loc[(fe, be, K)].sb if (fe, be, K) in QI.index else np.nan
+    tr.append((fe, (F.sb - intr) / S, (intr - F.sa) / S, (F.sb - intr - B.sa + bx) / S))
+T = pd.DataFrame(tr, columns=["date", "short straddle", "long straddle", "calendar"]).set_index("date").dropna()
+wk = lambda r: (1 + r).resample("W-FRI").prod() - 1
+SW = T.groupby(T.index).sum().resample("W-FRI").sum().reindex(wk(w).index).fillna(0)
+sw_ = lambda r: r.mean() / r.std() * 52 ** .5
+print(f"\n== round 11: SPY weekly option sleeves ({len(T)} trades) ==")
+for nm, base in (("stack", w), ("round-4 pick", p4)):
+    bw = wk(base)
+    print(f"{nm} weekly S{sw_(bw):.2f} IS {sw_(bw[:'2022']):.2f} OOS {sw_(bw['2023':]):.2f}")
+    for c in SW:
+        h = SW[c]
+        k = max((sw_((bw + a * h)[:"2022"]), a) for a in np.arange(0, 3.01, .25))[1]
+        o = bw + k * h
+        print(f"  {c}: S{sw_(h):.2f} (IS {sw_(h[:'2022']):.2f} OOS {sw_(h['2023':]):.2f}) corr {bw.corr(h):.2f} | IS k {k} -> all {sw_(o):.2f} IS {sw_(o[:'2022']):.2f} OOS {sw_(o['2023':]):.2f}")

@@ -2633,3 +2633,8 @@ Stack 2.36 all / IS 2020-22 2.57 / OOS 2023+ 2.20. Overlay weights are grid-pick
   - Joint IS pick UUP .4 / BTAL .1 / KMLM .4 / PFIX 0: daily 2.89 all / IS 3.18 / OOS 2.66; monthly 3.30 / OOS 2.98. + CAOS 1.0 (fixed): daily 3.06 / OOS 2.98, monthly OOS 3.23; years 2020 3.92, 2021 2.16, 2022 3.42, 2023 3.44, 2024 1.61, 2025 2.69, 2026 4.41; without top 10 days 2.82.
   - **Net of financing (charge weight x BIL, since these ETFs are bought on margin and their returns include T-bill yield): OOS 2.46-2.52, monthly OOS 2.73-2.74, no better than the pick (2.53).** The apparent Sharpe 3 was 2023+ cash yield earned on borrowed money. Refuted.
   - Caveat: the round-1..4 sleeves (MR, BTC, XLE, basket) also ignore financing, so p4's 2.53 is itself slightly optimistic.
+- **Round 11: SPY option sleeves** (cached EOD chain; weekly, first session of the week, ATM, front 4-10 DTE, back 25-40 DTE; sell bid / buy ask; front settles at intrinsic). 315 trades.
+  - Short straddle S0.23 (IS 0.59 / OOS -0.05), corr -0.08 with the stack; IS picks k 0.5: stack OOS 2.20 -> 2.11.
+  - Long straddle S-0.31 (OOS -0.01), calendar (short front, long back) S-0.30 (OOS -0.34): IS weight 0. Refuted.
+  - Weekly Sharpe of the round-4 pick: 3.01 all / IS 3.46 / OOS 2.69 (stack 2.49 / 2.91 / 2.20).
+- **Status after round 11 (~95 streams):** best honest OOS stays daily ~2.5, weekly 2.69, monthly ~2.7 (ignoring sleeve financing). Every 3+ figure needed hindsight weights, unfunded cash yield, or the full-sample period. Reaching 3 OOS needs a new stream with Sharpe ~2 and ~0 corr to the stack; none of equities MR/trend, 50 single-name wheels, crypto trend, alt-strategy ETFs, long vol, or SPY straddles/calendars comes close (best standalone OOS ~1.2).
