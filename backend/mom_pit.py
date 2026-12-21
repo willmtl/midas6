@@ -1,9 +1,10 @@
 """No-hindsight momentum: each year's top N by prior-year dollar volume (DB, 2018+), monthly, QQQ > 200d else cash. Variants on the top-2-by-126d rule."""
-import pandas as pd, yfinance as yf
+import os, pandas as pd, yfinance as yf
 from mag7 import Q, mom, run, stats
+from swing_portfolio import trend
 from swing_scanner import pit_top
 
-sw = Q > Q.rolling(200).mean()
+sw = trend(Q, "sma200")
 for N in (10, 20):
     top = pit_top(N)
     U = sorted({t.replace(".", "-") for s in top.values() for t in s})
@@ -28,6 +29,8 @@ for N in (10, 20):
     V["top 2 by 126d return / vol"] = t.div(t.sum(axis=1), axis=0).where(X.index.to_series().dt.month.diff().ne(0)).ffill().mul(sQ, axis=0)
     V["base + only picks up over 126d"] = base * (X.pct_change(126, fill_method=None) > 0)
     V["base, switch QQQ > 150d"] = mom(X, sw=(Q > Q.rolling(150).mean()).reindex(X.index).fillna(False).astype(float), live=live)
+    if os.environ.get("EQ") and N == 10:   # research: save the base book's daily equity for blending
+        (1 + run(base, RX, "2018")).cumprod().rename("mom").to_csv(os.environ["EQ"])
     for k, W in V.items():
         r = run(W, RX, "2018")
         print(f"N={N:<2} {k:38} {stats(r)} | 2021+ {stats(r['2021':])}")

@@ -1785,32 +1785,93 @@ With windows of 6+ sessions and the −20% drop it edges the playbook in both pe
 2020+ +2 pts), stable across 6-8 sessions. Small: within noise of one rule choice. Any drop / −10% win 2020+ only. Adding it
 on top of the playbook doesn't help (the slots are already full).
 
-### Grid, rolling Sortino, holds, tails (backend/mix_macd_grid.py, mix_macd_so.py)
-
-Drop depth on 6/6 (12/26/9, RSI<35, 4% day): −20% 60.0/−31, −30% 58.3/−40, −40% 54.6/−38, −50% 54.5/−39, −60% 53.6/−37
-(deeper = fewer trades, more idle cash, drifts toward the momentum book alone).
-
-Grid of 864 (RSI 30/35/40, MACD window 6/8/10, 4% window 6/8, up day 3/4/5%, drop −15/−20/−25/−30% vs a 126/252d high,
-MACD 12/26/9 or 8/21/5). Picking on 2013-19 fails out of sample: the top 15 by 2013-19 Sortino make 55-58% in 2020+ vs 64.0.
-162 beat the playbook in 2013-19, only 17 of those also in 2020+. Drop depth flips sign between periods (deeper helps 2013-19,
-hurts 2020+); the windows (6-10) and the MACD speed barely matter. The both-period winners cluster at RSI<35, up day 3%,
-drop −30%/252, MACD 8/21/5: 61.8/−35 (55.2/−25 | 68.7/−35) but with a deeper 2020+ DD than the playbook.
-
-Stock's rolling Sortino (21/63/126d) at the signal as a filter: no window/side beats the unfiltered 6/6 −20%.
-Holds: 30d 60.7/−40, 42d 61.0/−35 (53.3/−27 | 69.1/−35): more return, deeper DD.
-
-Tails and 2020-23 / 2024+ (per-trade %, mix N=5):
-
-| rule | n | q10/25/50/75/90 | >= +20% | <= −15% | 2020-23 | 2024+ |
-|---|---|---|---|---|---|---|
-| playbook | 242 | −6/0/7/20/20 | 26% | 2% | 92.4/−33 | 32.2/−27 |
-| 6/6 −20% | 381 | −10/−4/4/13/20 | 18% | 4% | 91.5/−31 | 37.9/−31 |
-| RSI<35 8/8 3% −30% 8/21/5 | 423 | −10/−4/4/13/20 | 20% | 5% | 98.8/−35 | 35.2/−34 |
-
-The MACD rules trade more often with a fatter left tail; the playbook's trades are better one by one. The mix edge comes from
-filling slots more often. 6/6 −20% stays the most robust pick (wins 2013-19, 2020+ and 2024+, shallowest DD overall).
 Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
 
+## Moving-average switches: EMA crossovers vs simple averages (`SW=ema50/100` etc.)
+
+`SW` sets the market switch: `sma150` = close over its 150d simple average, `ema50/100` = 50d EMA over 100d EMA. Crash-bounce: switch on SPY for idle cash (default sma200). Momentum and mix: switch on QQQ (default sma150). CAGR / DD.
+
+| switch | Mag 7 mom | mom PIT 10 | mom PIT 20 | mix ST N=10 | CB ST N=10 | CB PIT N=10 | CB PIT 2021+ N=10 |
+|---|---|---|---|---|---|---|---|
+| sma150 | **54.5 / -29** | **39.9 / -35** | 37.4 / -40 | **59.2 / -34** | 11.4 / -27 | 18.6 / -33 | 22.9 / -17 |
+| sma200 | 53.4 / -32 | 36.5 / -38 | 37.3 / -43 | 58.5 / -34 | 11.9 / -26 | 19.4 / -33 | 21.6 / -16 |
+| ema25/50 | 45.0 / -33 | 24.2 / -38 | 26.5 / -48 | 50.2 / -32 | 11.9 / -29 | 19.7 / -28 | 21.0 / -18 |
+| ema50/100 | 47.4 / -48 | 29.1 / -48 | 30.1 / -51 | 54.2 / -38 | **13.1 / -27** | **19.6 / -34** | **23.6 / -15** |
+| ema100/200 | 50.4 / -48 | 37.4 / -48 | 40.8 / -51 | 53.7 / -44 | 12.1 / -30 | 17.4 / -35 | 21.2 / -20 |
+| ema50/200 | 51.7 / -48 | 37.2 / -48 | 43.3 / -51 | 56.4 / -38 | 12.7 / -30 | 17.3 / -35 | 20.7 / -17 |
+
+Momentum and mix: every EMA cross is worse; the slow crosses flip late and hold through -48%. Keep sma150.
+Crash-bounce idle cash: EMA 50/100 beats sma200 on all three samples (+1.2, +0.2, +2.0 CAGR, DD within 1 point). The switch only moves the idle SPY cash, so the gain is small and possibly noise. Candidate, not adopted.
+Wheel (put gate): every switch loses, see engine/RESEARCH_LOG.md 2026-12-21.
+
+### Buying the MACD rule at 15:50 instead of the next open
+
+Signal day close as the 15:50 proxy: 58.5/−33 (2013-19 51.6/−26, 2020-23 91.5/−33, 2024+ 36.4/−30) vs next open 60.0/−31
+(53.8/−27, 91.5/−31, 37.9/−31). Per trade 3.9% vs 4.1%: on these signals the next open is on average cheaper than the close.
+(Playbook, earlier: 57.5/−33 at the 4% day close vs 58.3/−33 next open.)
+
+## The mix without hindsight (`python mix_pit.py`, 2018+)
+
+Swing signals on each year's point-in-time top 100 (DB candles, delisted names included), idle cash in a momentum book
+(top 2 by 126d, monthly, QQQ > 150d) on each year's point-in-time top 10 / 20 / 50. CAGR / DD, 2018+ | 2018-19 | 2020-23 | 2024+.
+
+Swing trades on the PIT 100: playbook 51/yr, q10/50/90 −9/8/20%, ≥ +20% 28%, ≤ −15% 5%;
+MACD 6/6 −20% 88/yr, −14/4/20%, 22%, 8%.
+
+| book | alone | + playbook N=5 | + playbook N=10 | + MACD N=10 |
+|---|---|---|---|---|
+| SPY / QQQ buy & hold | 13.6/−34, 18.5/−35 | | | |
+| Mag 7 (hindsight) | 53.3/−29 (88.1 2020-23, 23.5 2024+) | 58.5/−47 | 62.4/−41 | 54.2/−36 |
+| PIT top 10 | 39.9/−35 \| 23.9 \| 64.5 \| 22.0 | 47.1/−49 \| 35.8 \| 51.7 \| 49.0 | 49.0/−42 \| 33.4 \| 68.3 \| 36.3 | 40.0/−43 \| 30.7 \| 56.3 \| 26.4 |
+| PIT top 20 | 37.4/−40 \| 26.5 \| 48.7 \| 30.5 | 44.6/−50 \| 38.0 \| 39.4 \| 56.9 | 47.7/−45 \| 37.4 \| 53.7 \| 46.8 | 37.8/−41 \| 36.9 \| 47.2 \| 26.8 |
+| PIT top 50 | 21.9/−58 \| 20.5 \| 57.6 \| −13.1 | 29.3/−50 | 30.9/−46 \| 30.0 \| 58.4 \| 1.7 | 26.2/−48 |
+
+The Mag 7 list adds ~14 pts a year to the book (53 vs 37-40 on PIT 10/20); top 50 is too diluted and lost 13% a year since 2024.
+The 4% day playbook survives without hindsight: +7 to +10 pts on the PIT 10/20 book in every period except 2020-23 at N=5,
+at the cost of a deeper DD (−42 to −50 vs −35 to −40). The MACD 6/6 −20% rule does not: on the PIT 100 it adds ~0 to the
+book and loses to the playbook everywhere (fatter left tail: 8% of trades ≤ −15%); both rules together are worse than the
+playbook alone. Realistic no-hindsight mix: PIT top 10 or 20 book + playbook N=10, ~48/−42 to −45 since 2018, vs QQQ 18.5/−35.
+Momentum names come from yfinance (6 delisted tickers missing: FB_OLD, RAD, VIAC, CHK, AGN, X).
+
+## Blending the books (2020-03 to 2026-12, `backend/blend_books.py`)
+
+Daily equity of the final QQQ wheel (`engine/experiments/wheel_equity.py`), crash-bounce PIT N=10 (`EQ=` knob) and no-hindsight momentum PIT top 10 (QQQ 150d switch, `mom_pit.py EQ=`). Daily return correlation: wheel–crash-bounce 0.55, wheel–momentum 0.39, crash-bounce–momentum 0.35.
+
+| book | CAGR | DD | Sharpe | worst month | worst year | 2020-23 CAGR/DD | 2024+ CAGR/DD |
+|---|---|---|---|---|---|---|---|
+| wheel | 31.3% | -10% | 1.83 | -5% | +13% | 33.2 / -9 | 28.9 / -10 |
+| crash-bounce | 22.2% | -21% | 1.04 | -8% | +2% | 20.2 / -21 | 24.8 / -11 |
+| momentum | 39.9% | -35% | 1.09 | -19% | -20% | 55.4 / -25 | 22.0 / -35 |
+| QQQ | 19.0% | -35% | 0.82 | -14% | -33% | 18.9 / -35 | 19.2 / -23 |
+| momentum, vol target 20% | 23.7% | -19% | 1.11 | -14% | -9% | 27.7 / -17 | 18.8 / -19 |
+| momentum, own-curve filter 50d | 21.7% | -35% | 0.80 | -19% | -13% | 33.3 / -28 | 8.2 / -35 |
+| 1/3 each, monthly | 32.6% | -18% | 1.53 | -7% | +3% | 37.1 / -15 | 26.9 / -18 |
+| 50 wheel / 25 / 25, monthly | 32.4% | -15% | 1.68 | -6% | +8% | 36.3 / -12 | 27.6 / -15 |
+| **60 wheel / 20 / 20, monthly** | **32.3%** | **-14%** | **1.75** | -6% | +12% | 35.7 / -11 | 27.9 / -14 |
+| 50/25/25 momentum vol-targeted 20%, monthly | 27.7% | -12% | 1.75 | -5% | +11% | 29.1 / -12 | 25.9 / -11 |
+
+Tails (no average verdict): CAGR with the 5 best months removed is wheel 20.5%, momentum 16.1%, 60/20/20 20.4%, 1/3 each 19.7%. 60/20/20 does not depend on a few big months more than the wheel alone does. Worst 3 months: momentum -19/-19/-15, 60/20/20 -6/-5/-5. Both halves (2020-23, 2024+) hold: 60/20/20 beats the wheel's CAGR in 2020-23 and trails it by 1 pt in 2024+, with -11/-14 DD against the momentum book's -25/-35.
+
+Momentum's -35% (2024-12 to 2025-05, QQQ only -5% at the trough) came from the momentum names falling much more than the index, not from a market crash, so the QQQ switch could not catch it. The own-curve filter (cash when the book is below its 50d average) whipsaws and keeps the whole -35%: refuted. Vol targeting does cut it (-19%), but it costs 16 pts of CAGR on its own and 4.6 pts inside the blend.
+
+**Pick: 60 wheel / 20 crash-bounce / 20 momentum, rebalanced monthly.** It keeps the wheel's CAGR, adds 1 pt, cuts drawdown from -35% (momentum) / -21% (crash-bounce) to -14%, and its worst year is +12%. Caveats: the wheel is short QQQ puts, so the wheel and both stock books lose together in a fast crash (2020-03 is the start of the window, so no full crash is tested). The blend is sized on one account: the wheel needs its own margin/cash, so check that at 60% of 600k CAD it still fits the contract count.
+
+### Weight grid, picked on 2020-23, judged on 2024+ (`env WGRID=1 python blend_books.py`)
+
+Wheel 40-95% in 5% steps, crash-bounce 0 up to the rest, momentum gets the remainder (raw, vol-targeted 20% or 25%), rebalanced monthly. IS score = CAGR / |DD| on 2020-23.
+
+- The IS top 7 are all 80-95% wheel, with 0-5% crash-bounce. **Crash-bounce adds nothing on top of the wheel** (correlation 0.55, and its worst stretch overlaps the wheel's).
+- Vol-targeted momentum has the best IS score (85 wheel / 15 mom vt25: IS 33.9/-8.2, OOS 28.2/-10.9). But it gives up CAGR (31.4% full window), so it does not beat 60/20/20 on return.
+- Raw momentum at 10-15% beats 60/20/20 on both CAGR and DD over the full window, and in 2024+ OOS too:
+
+| book | CAGR | DD | Sharpe | worst month | worst year | 2020-23 | 2024+ | 5 best months removed | worst 3 months |
+|---|---|---|---|---|---|---|---|---|---|
+| wheel | 31.3% | -10% | 1.83 | -5% | +13% | 33.2 / -9 | 28.9 / -10 | 20.5% | -5 -4 -4 |
+| 60 wheel / 20 cb / 20 mom | 32.3% | -14% | 1.75 | -6% | +12% | 35.7 / -11 | 27.9 / -14 | 20.4% | -6 -5 -5 |
+| **90 wheel / 10 momentum** | **32.7%** | **-12%** | **1.87** | -6% | **+20%** | 35.8 / -9 | 28.8 / -12 | 21.2% | -6 -5 -5 |
+| 85 wheel / 15 momentum | 33.4% | -13% | 1.85 | -6% | +19% | 37.1 / -10 | 28.7 / -13 | 21.4% | -6 -5 -5 |
+
+**New pick: 90% wheel / 10% momentum (PIT top 10, QQQ 150d switch), rebalanced monthly.** Against 60/20/20 it is +0.4 pt CAGR, 2 pts less drawdown, and its worst year is +20% instead of +12%. It holds in both halves. Against the wheel alone it is +1.4 pt CAGR for 2 pts more DD (Sharpe 1.87 vs 1.83). The gain does not come from a few months: with the 5 best months removed it still makes 21.2% (wheel 20.5%). 2024+ OOS: 28.8% vs the wheel's 28.9%, so out of sample the momentum sleeve is only a diversifier and adds no return. Caveats: 2020-03 start, so no full crash in the window. The wheel's 90% must still fit its contract count on 600k CAD.
 ## Swing signal vs the QQQ wheel (`engine/experiments/wheel_swing_switch.py`, 15:50 quotes, 2026-12-21)
 
 Signals: the playbook BUY rules on the PIT top-100 universe (`backend/swing_dump.py`; next open, +20% / 21 sessions / no stop).
@@ -1924,3 +1985,41 @@ shortcut: fixed weights rebalanced daily, no restart cost. Control = wheel (1-w)
 | hold_low5 QQQ<200d w30% S10 | 20.23 / 1.62 / -7.60 | 24.09 / 1.83 / -7.14 | 15.40 / 1.33 / -7.60 |
 Read: sleeve DD -7.6 to -11.7 (all-in switch -26 to -40). Pullback10 all beats its control at every weight (w30%: +3.8 CAGR, Sharpe 1.65 vs 1.62, OOS 1.33 vs 1.24) but DD -8.76 vs -7.60. hold_low5 QQQ<200d w30% matches control DD with +1.5 CAGR. Next-open k0 is below control. None beats the full wheel's CAGR: idle sleeve cash.
 Open: fund slots from wheel cash only while a trade is open (no idle sleeve); per-slot stop; per-trade tails inside the sleeve.
+
+## Avoiding bad trades (bad_trades.py, bad_filter.py)
+
+Playbook on the point-in-time top 100, 2017+ (464 trades). bad = ≤ −10%, big = ≥ +20% (target). Features at the signal close,
+split into quintiles with edges from 2017-23, checked on 2024+ (bad%/big% per quintile, low → high):
+
+| feature | 2017-23 | 2024+ |
+|---|---|---|
+| drop from 252d high | 15/42 18/25 7/33 4/29 3/16 | 0/72 9/23 22/11 8/12 6/6 |
+| RSI | 19/33 14/38 6/32 3/23 5/19 | 5/50 20/33 7/13 5/9 12/15 |
+| signal-day return z | 16/40 16/25 8/17 5/33 0/32 | 5/59 5/29 25/5 20/10 0/11 |
+| ATR 20d | 10/11 8/11 8/29 14/37 7/58 | 13/9 7/11 4/24 8/58 17/50 |
+| SPY drawdown | 1/58 5/37 7/23 17/13 16/14 | – 0/100 0/100 5/21 13/21 |
+| SPY 5d return | 4/52 7/35 6/20 16/15 14/23 | 0/86 0/67 0/20 22/8 10/40 |
+| signals the same day | 22/17 7/33 5/29 0/31 1/47 | 15/32 11/11 0/50 – 0/8 |
+
+Stock features (drop, RSI, z, gaps, MA50, r21/r63, volume, CLV) flip between periods: the deep-drop bucket holds both the
+biggest wins and the bad trades. Only market context is stable: bad trades come when SPY is calm/up (a lone stock crash),
+not when the market sells off. By period, SPY 5d ≤ 0: bad 13→9% / 8→7% / 9→4% (2017-19 / 2020-23 / 2024+), big kept or up.
+
+In the no-hindsight mix (playbook N=10, idle cash in the PIT book, 2018+ | 2018-19 | 2020-23 | 2024+):
+
+| filter | trades 17-23 / 24+ | bad | PIT10 | PIT20 |
+|---|---|---|---|---|
+| none | 364 / 100 | 9% / 9% | 49.0/−42 \| 33.4 \| 68.3 \| 36.3/−35 | 47.7/−45 \| 37.4 \| 53.7 \| 46.8/−32 |
+| SPY 5d ≤ −1.2% | 217 / 54 | 6% / 0% | 49.0/−42 \| 32.6 \| 68.1 \| 37.1/−34 | 47.6/−44 \| 34.2 \| 52.5 \| 50.5/−31 |
+| SPY 5d ≤ −0.5% | 240 / 61 | 7% / 5% | 48.3/−42 | 47.1/−44 \| … \| 49.8/−31 |
+| SPY 5d ≤ 0 | 248 / 71 | 7% / 4% | 48.1/−42 | 45.8/−44 |
+| ≥ 2 signals that day | 245 / 53 | 3% / 4% | 51.3/−40 \| 33.8 \| 82.1 \| 28.1/−35 | 49.8/−43 \| 39.0 \| 65.7 \| 37.6/−32 |
+| SPY 5d ≤ 0 and ≥ 2 signals | 181 / 49 | 3% / 4% | 48.7/−36 | 46.1/−39 |
+| SPY below 200d | 259 / 37 | 6% / 3% | 49.6/−40 \| … \| 27.0/−36 | 46.9/−43 |
+| SPY ≥ 10% off high | 222 / 4 | 5% / 0% | 48.5/−40 | 46.3/−43 |
+
+Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
+and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
+bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
+raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
+when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.

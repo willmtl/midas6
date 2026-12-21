@@ -51,7 +51,8 @@ class Command(BaseCommand):
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
                 # matched by text: numbered lists got labels shifted onto neighbouring queries
                 try:
-                    branded = {b["query"].strip().lower(): b for b in out["branded"]}
+                    branded = {b["query"].strip().lower(): b for b in out["branded"]
+                               if not b["brand"].startswith("<")}  # Haiku sometimes answers "<UNKNOWN>" for non-brands
                 except (TypeError, KeyError, AttributeError):
                     continue  # malformed tool output: stays unlabeled, retried next run
                 QueryBrand.objects.bulk_create(

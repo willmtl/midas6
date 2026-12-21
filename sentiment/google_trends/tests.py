@@ -1,9 +1,9 @@
 import json
-from datetime import date
+from datetime import date, timedelta
 from unittest import mock
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 
 from google_trends.models import QueryBrand, WeekQuery
 
@@ -23,3 +23,49 @@ class QueryBrandsTest(TestCase):
         with mock.patch("google_trends.management.commands.query_brands.call", call):
             call_command("query_brands")
         self.assertEqual(dict(QueryBrand.objects.values_list("query", "brand")), {"nike air max": "Nike", "weather": ""})
+
+
+class HistoryTest(TestCase):
+    def test_each_week_gets_its_related_queries(self):
+        def get(path, req, **_):
+            items = json.loads(req)
+            if path == "explore":  # one RELATED_QUERIES widget per comparison item, in reverse to check matching
+                return {"widgets": [{"id": f"RELATED_QUERIES_{i}", "token": "t",
+                                     "request": {"restriction": {"time": c["time"]}}} for i, c in enumerate(items["comparisonItem"])][::-1]}
+            week = items["restriction"]["time"][:10]
+            return {"default": {"rankedList": [{"rankedKeyword": [{"query": f"q {week}", "value": 100}]}, {"rankedKeyword": []}]}}
+
+        with mock.patch("google_trends.api.client", return_value=get), \
+                mock.patch("google_trends.management.commands.history.CATEGORIES", {0: "All"}), \
+                mock.patch("google_trends.management.commands.history.PAUSE", 0), \
+                mock.patch("google_trends.management.commands.history.date") as d:
+            d.side_effect = date
+            d.today.return_value = date(2004, 2, 9)  # last complete week 2004-02-02: 5 weeks back to 2004-01-05
+            call_command("history")
+        self.assertEqual(sorted(WeekQuery.objects.values_list("week", "query")),
+                         [(date(2004, 1, 5) + timedelta(weeks=i), f"q {date(2004, 1, 5) + timedelta(weeks=i)}") for i in range(5)])
+
+
+class HistoryProxyTest(TransactionTestCase):  # worker threads write through their own connections
+    def test_dead_proxy_is_dropped_and_its_week_retried(self):
+        def client(proxy):
+            def get(path, req, **_):
+                if proxy == "1.1.1.1:80":
+                    raise OSError("dead proxy")
+                if path == "explore":
+                    return {"widgets": [{"id": "RELATED_QUERIES", "token": "t", "request": json.loads(req)}]}
+                week = json.loads(req)["comparisonItem"][0]["time"][:10]
+                return {"default": {"rankedList": [{"rankedKeyword": [{"query": f"q {week}", "value": 100}]}, {"rankedKeyword": []}]}}
+            return get
+
+        listing = mock.MagicMock()
+        listing.__enter__.return_value.read.return_value = b"1.1.1.1:80\n<script>\n2.2.2.2:80\n"
+        with mock.patch("google_trends.api.client", side_effect=client), \
+                mock.patch("urllib.request.urlopen", return_value=listing), \
+                mock.patch("google_trends.management.commands.history.CATEGORIES", {0: "All"}), \
+                mock.patch("google_trends.management.commands.history.PAUSE", 0), \
+                mock.patch("google_trends.management.commands.history.date") as d:
+            d.side_effect = date
+            d.today.return_value = date(2004, 2, 9)
+            call_command("history", proxies=1)
+        self.assertEqual(WeekQuery.objects.count(), 5)
