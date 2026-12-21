@@ -11478,3 +11478,51 @@ bracket in every period; trailing stops cut the big wins. Same picture from the 
 
 Verdict: price action at the signal doesn't separate winners from losers out of sample; what it shows (washouts, day-1 colour)
 moves bad and big trades together, and acting on it after entry costs the rebounds. The plain +20% / 21d bracket stays.
+
+## 2026-12-21 Intraday price action and volume profile
+
+Same no-hindsight setup: PIT top 100 playbook 2017+, mix = PIT top 10 / 20 book + playbook N=10, 2018+ CAGR/maxDD then
+2018-19 | 2020-23 | 2024+. Cells n bad%/big% median, 2017-19 | 2020-23 | 2024+. Quintile edges from 2017-23.
+
+Signal-day 5-min bars (Polygon, 451 of 464 days), features known by 15:50. None holds across periods:
+- Time of the day's low (edges 9:30/9:35/10:10/13:55): low in the last ~2 hours big 29/40/53% but bad 6/15/6%; first 5 min 16/28/12.
+- Bounce off the intraday low: top quintile (≥ +7.6%) big 61% in 2020-23, 11% in 2024+; flips.
+- Last hour return: top quintile big 17/55/25; bottom quintile bad 11/12/21 and big 37/40/38.
+- First 30 min return: worst quintile (≤ −1.9%) big 27/55/54%, bad 9/10/8: a weak open after the 4% day bounce rally but q2 doesn't follow.
+- Close vs VWAP: lowest and highest quintiles both best (U-shape), differs by period.
+- Volume share of the last hour / first 30 min, close location in the day's range: no monotonic or stable split.
+
+Entry on day 1 instead of the open (then +20% / 21 sessions), mix PIT10 / PIT20 2018+ (2024+):
+| entry | PIT10 | PIT20 |
+|---|---|---|
+| open (base, 5-min sample) | 49.2 (36.3) | 47.8 (46.8) |
+| 10:00 | 49.6 (34.2) | 48.0 (44.3) |
+| 30-min range breakout (fills 60%) | 48.0 (28.0) | 44.8 (34.5) |
+| first 5-min close above VWAP | 49.9 (34.2) | 47.4 (41.8) |
+| limit 2% below open (fills 55%) | 45.5 (32.8) | 44.4 (46.2) |
+| 15:55 | 49.1 (34.2) | 47.1 (42.7) |
+No intraday entry beats the open in 2024+. Confirmation entries (breakout, VWAP) miss the strongest gap-and-go trades; dip limits
+fill the losers. The open stays.
+
+Volume profile (60 sessions of daily bars, volume spread over each day's range, 50 bins): POC, 70% value area, supply over the close,
+down-volume share, OBV over 20 sessions.
+- Close vs POC is the one monotonic split: deepest quintile (≥ 30% under the POC) big 38/60/79%, bad 8/13/0%; top quintile
+  (within ~9% of the POC or above it) big 22/20/13%, bad 13/12/10%.
+- Outside the value area: big 19/39/39% vs inside 14/27/11%, bad 15/11/13 vs 11/6/6.
+- Value-area position, supply above, down-volume share, OBV: flip between periods.
+- POC rules in the mix (filter thresholds checked from 0% to 16%, not only the quintile edge):
+| rule | trades | PIT10 2018+ | 2018-19 / 2020-23 / 2024+ | PIT20 2018+ | 2024+ |
+|---|---|---|---|---|---|
+| base | 464 | 49.0/−42 | 33.4 / 68.3 / 36.3 | 47.7/−45 | 46.8 |
+| skip closes above the POC | 438 | 49.6/−42 | 32.6 / 67.4 / 39.5 | 48.1/−45 | 50.7 |
+| only ≥ 3% under the POC | 423 | 51.2/−42 | 32.6 / 71.6 / 39.2 | 50.0/−45 | 51.7 |
+| only ≥ 6% under | 392 | 51.4/−42 | 32.0 / 73.7 / 37.9 | 50.4/−44 | 50.5 |
+| only ≥ 9% under | 360 | 51.4/−42 | 34.1 / 70.1 / 40.4 | 50.5/−44 | 54.1 |
+| only ≥ 12% under | 328 | 50.4/−43 | 33.6 / 68.6 / 39.5 | 49.4/−45 | 53.4 |
+| only ≥ 16% under | 270 | 50.0/−41 | 31.7 / 69.3 / 39.0 | 49.3/−43 | 53.6 |
+| priority: deepest under POC first | 464 | 49.1/−44 | 34.1 / 67.6 / 36.9 | 47.8/−46 | 47.5 |
+
+Verdict: the only price-action rule that survives every check here: skip playbook signals whose close is within ~3-12% of the
+60-day POC (or above it). +1.5 to +2.8 pts 2018+ on both books, +2 to +7 pts out of sample 2024+, at every threshold; 2018-19 is
+flat to −1.5, DD unchanged. It overlaps the drop-from-high split (a stock still near its heavy-volume price hasn't washed out),
+but the drop quintiles flipped in 2024+ and the POC one didn't. Candidate: "≥ 9% under the 60d POC", worth a forward check.
