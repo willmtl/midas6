@@ -1,7 +1,8 @@
 """Crash-bounce scanner: the playbook of docs/swing_research.md on the latest daily closes (yfinance).
 
 drop = close vs its 252-day high close. Buy at the next open; target +20%, no stop (gaps blow through it; it cost money in every rule), sell after 21 sessions. See swing_exits.py.
-Size: up to ~7 positions of ~14% each, idle cash in SPY (swing_pit.py: 3 positions hit -55% without hindsight); ranking order doesn't matter.
+Size: up to ~7 positions of ~14% each, idle cash in SPY only while SPY closes above its 200d average, else cash (since 1999: -33% max
+drawdown vs -49% always in SPY, ~1%/yr less; swing_portfolio.py, swing_pit.py); ranking order doesn't matter.
 SKIP RSI first < 25: worst trades (-62% on the point-in-time list); without it 7 slots earn the same as 10 with it (19%/yr) at -30% drawdown vs -35%,
 and a stop of its own (-20/-30/-40%) only loses more. Still listed, as SKIP.
   -20% to -40%: 2nd dip below RSI 35 (lower close, RSI not lower), then RSI back above 35 on a 4%+ close-to-close day
@@ -107,6 +108,8 @@ if __name__ == "__main__":
     px = yf.download(U + ["SPY", "QQQ"], period="2y", auto_adjust=True, progress=False, group_by="ticker")
     rows = [r for t in U + ["SPY", "QQQ"] if px[t].Close.count() > 30 for r in scan(t, px[t].Close.dropna(), back)]
     print(f"last close {px.index[-1].date()}")
+    s = px["SPY"].Close.dropna()
+    print(f"SPY {s.iloc[-1] / s.rolling(200).mean().iloc[-1] - 1:+.1%} vs its 200d: idle cash " + ("in SPY" if s.iloc[-1] > s.rolling(200).mean().iloc[-1] else "held as cash"))
     if not rows:
         print("nothing firing")
     for d, t, k, dd, r, x in sorted(rows):

@@ -7,8 +7,8 @@ from swing_scanner import ST, scan
 
 
 def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
-    """park: idle cash sits in SPY (bought/sold at the close); w: {(ticker, entry): size multiple}; sec: {ticker: sector}, at most cap open per sector"""
-    P = spy if park else pd.Series(1., spy.index)
+    """park: idle cash sits in SPY (bought/sold at the close), or in any price Series given; w: {(ticker, entry): size multiple}; sec: {ticker: sector}, at most cap open per sector"""
+    P = park if isinstance(park, pd.Series) else spy if park else pd.Series(1., spy.index)
     E = {}
     for q in tr:
         E.setdefault(q[0], []).append(q)
@@ -54,3 +54,7 @@ if __name__ == "__main__":
               for a, b in [(sim(tr, N, .002, spy, False, True), sim([q for q in tr if q[0].year < 2017], N, .002, spy.loc[:"2016"], False, True))]))
     print(f"SPY        {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}% | "
           f"{100 * ((spy.loc[:'2016'].iloc[-1] / spy.iloc[0]) ** (365.25 / (pd.Timestamp('2016-12-31') - spy.index[0]).days) - 1):.1f}%")
+    tp = (1 + spy.pct_change().fillna(0) * (spy > spy.rolling(200).mean()).shift().fillna(False)).cumprod()   # SPY while above its 200d, else cash
+    tr = [q for q in T[list(EX)[-1]] if q[2] != -2]
+    print("no RSI<25, idle in SPY only above its 200d " + "  ".join(f"N={N:<2} {a[1]:5.1f}% {a[2]:4.0f}% | {b[1]:5.1f}% {b[2]:4.0f}%" for N in (5, 7, 10)
+          for a, b in [(sim(tr, N, .002, spy, tp, True), sim([q for q in tr if q[0].year < 2017], N, .002, spy.loc[:"2016"], tp.loc[:"2016"], True))]))

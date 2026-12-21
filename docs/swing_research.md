@@ -1247,3 +1247,15 @@ Pre-2017 PIT is not possible: DB candles start 2015-11 and the list needs a prio
 On ST since 1999 RSI < 25 adds ~1-1.5%/yr at no extra drawdown, but ST is today's survivors: a -50% crash that ended in delisting
 is exactly the trade it can't contain (PIT 2017+, delisted names included, shows the -62% trades). Skip kept; the -50% drawdowns
 pre-2017 are the parked SPY in 2008 (cash idle: -29%).
+
+## Idle cash in SPY only above its 200d (no RSI < 25, ranked; CAGR / max DD)
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| ST since 1999: always SPY | 11.6 / -50 | 11.8 / -49 | 10.5 / -52 |
+| ST since 1999: SPY above 200d, else cash | 10.8 / -32 | 11.0 / -33 | 9.8 / -33 |
+| PIT 2017+: always SPY | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 |
+| PIT 2017+: SPY above 200d, else cash | 15.7 / -30 | 17.0 / -29 | 17.2 / -25 |
+| PIT 2017+: cash idle | 7.5 / -22 | 7.6 / -18 | 7.1 / -15 |
+
+Adopted: ~1-2%/yr less for -33% instead of -49% through 2008 (2017+ crashes were too fast for the 200d to help much).
+The scanner prints SPY vs its 200d and where idle cash goes.
