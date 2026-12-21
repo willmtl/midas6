@@ -11246,3 +11246,11 @@ Baskets beat QQQ in the hold window (e.g. 2025-04-04 +16.06% vs +10.25%, 2026-11
 Cause: selling the assigned shares at the bottom and restarting a fresh 0.20 put. A fresh wheel from 2020-03-13 reaches 1.143x by 2020-12-31 vs 1.658x for the continuing wheel; from 2025-04-09 to now 1.244x vs 1.485x; from 2022-10-03 the two match (1.279 vs 1.281).
 The splice (+8 pts) is an artifact: it kept the wheel's held shares through the rebound. Liquidating the wheel on RSI < 30 is a loss; only adding the basket on top of the kept position (leverage) adds CAGR.
 Keep-put margin: peak gross/equity 1.98x; min excess liquidity (approx Reg-T) 55.3% of equity.
+
+## 2026-12-21 Why the 4:15 close beats 15:50 (live wheel alone; diag scripts in engine/.cache/diag, not committed)
+Live wheel: close 31.87 / 1.81 / -9.97 (x6.535) vs 15:50 27.11 / 1.63 / -11.12 (x5.092).
+No late drop: QQQ 15:50->16:00 mean -0.008%, median 0.000%, down 50% of days (every 5th session, 5-min bars).
+Sum of daily return gaps (close - 15:50) = 25.5 pts; by year 2020 -0.6, 2021 +1.1, 2022 -1.6, 2023 +3.4, 2024 +4.2, 2025 -2.7, 2026 +21.7.
+2026 is one path split: different roll decisions (15:50 rolled 12x in 2026 vs 7x) -> close run assigned 2026-03-27 at 563 near the low, held shares into the Apr-May rally; the 15:50 run kept rolling puts, missed the rally, then was assigned 2026-06-05 at 722.
+Matched put sales: when QQQ fell > 0.15% after 15:50 the close run picked strikes $0.71 lower for $0.09 more bid; rose > 0.15%: $0.84 higher, $0.09 less. Small, symmetric.
+Conclusion: the close edge is mostly one lucky assignment path (2026-03), not a tradable end-of-day effect. Pipeline note: 15:50 runs still solve delta/strike from the 16:00 spot.
