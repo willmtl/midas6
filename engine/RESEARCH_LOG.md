@@ -12792,3 +12792,12 @@ Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next
 - ha_msft_streak: 252d high with min_periods=1 (31d high at start), now NaN warmup; buy-hold bp/day exponent off by one.
 - Left: dcal_video CAGR over traded weeks only (book design); no_top_wick_nextday up50/up200 False in warmup; sortino_peak_sell trades signal close (descriptive); stack_new_techniques shared OOS convention; dd_buy_breakdown/ha_crash_rebound_universe 252d high from listing; dumb_money_dips BTC calendar vs Nasdaq trading days; ^IRX unshifted (negligible); zerodte_long crashes on 1-row q.
 - Not rerun.
+
+## (42) 2026-12-21 bug sweep: scripts 61-120 (3 agents) + repo-wide OOS start
+- Past-data expiries settled at last close, now skipped: wheel_ideas_batch15 (gld, cbelow, bearf, take, fund; span column NaN), wheel_ideas_batch16 (ccancel, hyg, uncap, limit, sqqq, cspread), wheel_earn_why, wheel_pasted3, wheel_pasted3_calls, wheel_strangle book().
+- Look-ahead (signal at d's close/16:15 data traded at d's close): wheel_vix_regime (VXN/VIX FRED close), wheel_gld_spread (30d high), wheel_take_adr (range/ADR gates). Now prior day.
+- Partial last period: gap_who (running week), gap_count_month A and B (running month/period as nxt).
+- oi_expiry: realized vol from raw closes (split inflated rv); now adj_close.
+- OOS start: `slice('2024-01-01', None)` on equity levels dropped the first 2024 session's return. 54 files + shared helpers (wheel_held_spread, wheel_batch16_common, wheel_batch4, wheel_ten, wheel_leads_combo, sleeve_sectors; ~40 importers) now from 2023-12-29; 18 files with mixed use got OOSE for levels only. Per-agent: qqq_put_take50, wheel_netliq_*, wheel_margin_no_tbill, wheel_delta_vol*, wheel_lev_rv, inv_check; wheel_strangle uses WH.stats halves.
+- Left: `stats((1+r[sl]).cumprod())` drops each window's first period (news_sent, news_intraday daily: 1 day; flagship_kw monthly: 1 of ~36 months, partly offset by shorter yrs); full-sample calibrations (xiu_wheel_synth RV ratio, batch10b credit percentiles, oi_expiry buckets); batch10b idea 19 label says "day after" but sells release-day close; descriptive studies trading the signal close (adr_next_day C, xs_pocket_vcp, xs_buy_lows, mega_shock_qqq, bb_rsi_mag7, wheel_held_spread_tiltfix sizing); wiki_views_moat UTC day; trend_deviation same-month CPI; adr_rules intraday bfill.
+- Not rerun.

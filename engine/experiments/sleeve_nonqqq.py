@@ -23,7 +23,7 @@ S['GLD/TLT 50/50'] = (R.GLD + R.TLT) / 2
 eq = lambda r: CAP * (1 + r).cumprod()
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 yr = lambda v: (v.groupby(v.index.year).last() / v.groupby(v.index.year).last().shift(1, fill_value=v.iloc[0]) * 100 - 100).round(1)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
 print(f"{'wheel alone':62s} {f(e)} | {f(e[IS])} | {f(e[OOS])}  2022 {yr(e).get(2022):5.1f}")
 for k, r in S.items():

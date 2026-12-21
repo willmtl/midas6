@@ -14,6 +14,7 @@ from engine.experiments.wheel import stats
 from engine.experiments.wheel_leads_combo import run, IS, OOS
 
 fs = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
+oos = lambda e: e[e.index >= e[IS].index[-1]]   # OOS from the last IS close: keeps the first 2024 session's return
 print("cagr / sharpe / max dd | IS <=2023 | OOS 2024+")
 # user follow-up: no fixed lev, borrow only the gap to sell one put more than cash covers (floor + 1 contracts)
 _p, last = W.pick, {}
@@ -23,7 +24,7 @@ for tb in (() if os.environ.get("PAGE") else (True, False)):
     kw = {} if tb else {"cash_free": 1e12}
     for nm, k in (("floor", {}), ("floor+1", {"choose": extra})):
         e, _ = run(**k, **kw)
-        print(f"  {nm:8} {'T-bill ' if tb else 'no bill'} {fs(stats(e))} | {fs(stats(e[IS]))} | {fs(stats(e[OOS]))}", flush=True)
+        print(f"  {nm:8} {'T-bill ' if tb else 'no bill'} {fs(stats(e))} | {fs(stats(e[IS]))} | {fs(stats(oos(e)))}", flush=True)
 
 if os.environ.get('PAGE'):   # chart JSON for the QQQ wheel page's "extra put on margin" tab (chart_html.py, then a tab in qqq_wheel.html)
     import json
@@ -33,7 +34,7 @@ if os.environ.get('PAGE'):   # chart JSON for the QQQ wheel page's "extra put on
     q = bt.t['QQQ']
     ns = dict(log=log, e=e1, sess=list(sess), S=q.close, x=q.ind, b=q.bars, e50=ind.ema(q.ind.adj, 50), d=lambda v: str(v)[:10], PD=0.20, DTE=7, CD=0.50)
     exec('\n'.join(open('engine/reports/qqq_chart.py').read().splitlines()[27:62]), ns)   # its wheel trade rows
-    st = lambda e: {**stats(e), "cagr 2020-23": stats(e[IS])["cagr"], "cagr 2024+": stats(e[OOS])["cagr"]}
+    st = lambda e: {**stats(e), "cagr 2020-23": stats(e[IS])["cagr"], "cagr 2024+": stats(oos(e))["cagr"]}
     a, c = st(e1), st(e0)
     f2 = lambda s: f"{s['cagr'] * 100:.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:.2f}"
     desc = f"""<p><b>Rule.</b> Live wheel, one change: each put sale uses the contracts cash covers plus one; margin covers the gap

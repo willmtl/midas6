@@ -76,13 +76,13 @@ def main():
     e0, _ = B.run("base")
     idx = e0.index; S = B.BT.t["QQQ"].close
     vxn, vix = (data.fred(s).reindex(idx).ffill() for s in ("VXNCLS", "VIXCLS"))
-    cn, cv = vxn.pct_change(10), vix.pct_change(10)
+    cn, cv = vxn.pct_change(10).shift(1), vix.pct_change(10).shift(1)   # to the prior close: VIX/VXN close at 16:15, entry at d's close
     reg = pd.Series(np.where(cn > np.maximum(cv, 0), "nasdaq faster", np.where((cn > 0) & (cv > 0), "both rise", "not rising")), idx)
     rows = []
     for m, ds in pd.Series(idx, idx).groupby([idx.year, idx.month]):
         d = ds.iloc[0]
         h, v = B.leg(d, "P", 0.97, 30, by="m"), vix_spread(d)
-        if d < idx[10] or h is None or v is None or B.mid(h) <= 0 or v[3] <= 0:
+        if d <= idx[10] or h is None or v is None or B.mid(h) <= 0 or v[3] <= 0:
             continue
         q = 0.5 * e0[d] / (100 * S[d]); spend = q * B.mid(h) * 100
         rows.append(dict(d=d, reg=reg[d], spend=spend,

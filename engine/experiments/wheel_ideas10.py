@@ -27,7 +27,7 @@ from engine.experiments.event_straddles import EVENTS
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess, t = pd.DatetimeIndex(bt.sessions), bt.t['QQQ']
 S, sl = t.close.reindex(sess), list(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 calls0 = rules(bt, 'QQQ')['down+intra']
 run = lambda L=1.0, calls=calls0, **kw: wheel(bt, 'QQQ', calls, True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,
                                              puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L, **kw)
