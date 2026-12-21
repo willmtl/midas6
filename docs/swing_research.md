@@ -1730,3 +1730,20 @@ Same-day stop after the intraday buy (stopped = sold that day, no keep). Fills a
 
 A tight stop halves the cost of a fade but also shakes out most of the real 4% days (kept 36% -> 12%). Best case (−0.5%) still
 trails the next-open entry by ~5-6 pts in both periods.
+
+## RSI < 35, then MACD green (backend/mix_macd.py)
+
+RSI < 35, then MACD (12/26/9) crosses its signal within 5 sessions, with a +4% day in the last 4. Next open, +20% / 21d / no stop,
+mix N=5 with idle cash in the momentum book, ST list 2013+.
+
+| rule | trades/yr | mean | win | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|---|
+| 4% day playbook (base) | 17 | 7.7% | 77% | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| RSI<35 + MACD green + 4% day, any drop | 32 | 3.4% | 61% | 54.6/−33 | 48.4/−26 | 61.1/−33 |
+| same, drop −10% or more | 30 | 3.5% | 61% | 56.1/−33 | 49.2/−26 | 63.4/−33 |
+| same, drop −20% or more | 23 | 4.2% | 62% | 55.8/−33 | 52.9/−27 | 58.7/−33 |
+| same, RSI<30, drop −20% | 12 | 3.9% | 61% | 51.9/−34 | 50.5/−26 | 53.3/−34 |
+| same without the 4% day, drop −20% | 71 | 3.0% | 62% | 47.5/−35 | 37.2/−31 | 58.7/−35 |
+
+Loses to the playbook in both periods; per trade it earns about half (3-4% vs 7.7%, win 61% vs 77%). The 2nd-dip divergence is
+what the MACD cross doesn't capture. The 4% day is doing the work: without it the rule fires 71 times a year at 3.0%.
