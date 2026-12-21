@@ -3,17 +3,17 @@ all spikes: stock vs SPY %, by whether the brand was in a list 1-4 weeks before 
                 n week before      spike week      next 60d     
                        median mean     median mean   median mean
 seen before                                                     
-False        2915         0.1  1.2       -0.0  1.9     -2.6 -1.3
-True         1645        -0.0  0.2        0.1  0.5     -0.9 -0.0
+False        2905         0.1  1.3       -0.0  1.9     -2.6 -1.3
+True         1651        -0.0  0.2        0.1  0.5     -0.9  0.0
 week before > 0: 50% | spike week > 0: 50%
 
 breakout >=2500%: stock vs SPY %, by whether the brand was in a list 1-4 weeks before the spike
                n week before      spike week       next 60d     
                       median mean     median  mean   median mean
 seen before                                                     
-False        174        -0.2  2.4       -0.7  12.5     -2.3 -2.4
-True         109        -0.2 -0.2       -0.4  -0.8     -0.1 -0.6
-week before > 0: 48% | spike week > 0: 43%
+False        174        -0.2  2.4       -0.6  12.6     -1.9 -1.6
+True         111        -0.2 -0.2       -0.4  -0.8     -0.7 -0.9
+week before > 0: 48% | spike week > 0: 44%
 
 biggest week-before moves:
 ticker       week              query  growth  prior weeks  prior max rise %  week before  spike week  next 60d
@@ -21,8 +21,6 @@ ticker       week              query  growth  prior weeks  prior max rise %  wee
   FUBO 2025-01-06         fubo stock    1700            0               NaN        274.8       -22.5     -17.7
   EXPR 2021-01-25      express stock    4500            0               NaN        227.1        22.6     -45.3
   SNDL 2020-11-30         sndl stock     170            0               NaN        184.7       -30.1     112.7
-   LUX 2018-04-16    rayban sunglass      60            0               NaN       -126.8        -2.0      -9.0
-   LUX 2017-12-25       lenscrafters      50            0               NaN       -126.8        -2.0      -9.0
   GEVO 2021-01-18         gevo stock     110            0               NaN        118.4        13.5     -59.4
   LUNR 2024-02-19 intuitive machines     450            0               NaN        108.2       -41.0     -29.1
   KOSS 2021-01-25               koss    2600            0               NaN        104.6       485.5     -55.2
@@ -32,3 +30,5 @@ ticker       week              query  growth  prior weeks  prior max rise %  wee
     QS 2020-12-21 quantumscape stock     100            0               NaN         68.3         5.4     -62.7
    REV 2022-06-13             revlon     100            0               NaN        -66.3       417.9       0.9
   XPEV 2020-11-23        xpeng stock      60            0               NaN         65.1       -29.8     -38.6
+  TACO 2021-12-06           del taco      40            0               NaN         62.9        -2.0     -46.0
+   NIO 2020-07-06          nio stock     200            0               NaN         61.1        20.9      43.0

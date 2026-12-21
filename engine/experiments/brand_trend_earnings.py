@@ -66,7 +66,7 @@ for tk, g in ev.groupby('ticker'):
             continue
         last = e['week']
         i = px.index.searchsorted(e['week'] + pd.Timedelta(days=7))
-        if i >= len(px):
+        if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14):   # no prices yet at the spike (listed later)
             continue
         nxt = er[er['report_date'] > e['week'] + pd.Timedelta(days=6)].head(1)
         rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
