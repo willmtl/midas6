@@ -18,20 +18,23 @@ for e, x, rk, t, r, _ in play:
     F.append(dict(y=e.year, r=r, vs_poc=c[-1] / poc - 1, in_va=float(va.min() <= c[-1] <= va.max()), va_pos=(c[-1] - va.min()) / (va.max() - va.min() + 1e-9),
                   supply_above=above, down_vol=vv[dn].sum() / vv.sum(), obv20=obv[-1] / vv.sum()))
 F = pd.DataFrame(F); F["per"] = pd.cut(F.y, [0, 2019, 2023, 9999], labels=["2017-19", "2020-23", "2024+"])
-print(f"{len(F)} trades; cells: n bad/big median, 2017-19 | 2020-23 | 2024+")
-for f in ["vs_poc", "va_pos", "supply_above", "down_vol", "obv20"]:
-    q = F.loc[F.y <= 2023, f].quantile([.2, .4, .6, .8]).values; G = F.assign(b=np.searchsorted(q, F[f].values))
-    print(f"{f:13} edges {' '.join(f'{x:+.3g}' for x in q)}")
-    for j in range(5):
-        print(f"   q{j + 1}  " + " | ".join(cell(G[(G.b == j) & (G.per == p)]) for p in ("2017-19", "2020-23", "2024+")))
-for k, g in F.groupby("in_va"):
-    print(f"inside value area={bool(k)}: " + " | ".join(cell(g[g.per == p]) for p in ("2017-19", "2020-23", "2024+")))
-
 from price_action2 import B, per
 from swing_portfolio import sim
-EX = {"base": play, "priority: deepest below POC first": [(e, x, p, t, r, s) for (e, x, _, t, r, s), p in zip(play, F.vs_poc)],
-      "only <= 16% below POC": [q for q, p in zip(play, F.vs_poc) if p <= -.162], **{f"only <= {100 * k:.0f}% below POC": [q for q, p in zip(play, F.vs_poc) if p <= -k] for k in (0, .03, .06, .0888, .12)}}
-for lab, tr in EX.items():
-    for N, mb in B.items():
-        eq = sim(tr, 10, .002, mb.index.to_series(), mb, True)[3].pct_change().fillna(0)
-        print(f"{lab:36} {len(tr):4} PIT{N}: {per(eq)}")
+
+
+if __name__ == "__main__":
+    print(f"{len(F)} trades; cells: n bad/big median, 2017-19 | 2020-23 | 2024+")
+    for f in ["vs_poc", "va_pos", "supply_above", "down_vol", "obv20"]:
+        q = F.loc[F.y <= 2023, f].quantile([.2, .4, .6, .8]).values; G = F.assign(b=np.searchsorted(q, F[f].values))
+        print(f"{f:13} edges {' '.join(f'{x:+.3g}' for x in q)}")
+        for j in range(5):
+            print(f"   q{j + 1}  " + " | ".join(cell(G[(G.b == j) & (G.per == p)]) for p in ("2017-19", "2020-23", "2024+")))
+    for k, g in F.groupby("in_va"):
+        print(f"inside value area={bool(k)}: " + " | ".join(cell(g[g.per == p]) for p in ("2017-19", "2020-23", "2024+")))
+
+    EX = {"base": play, "priority: deepest below POC first": [(e, x, p, t, r, s) for (e, x, _, t, r, s), p in zip(play, F.vs_poc)],
+          "only <= 16% below POC": [q for q, p in zip(play, F.vs_poc) if p <= -.162], **{f"only <= {100 * k:.0f}% below POC": [q for q, p in zip(play, F.vs_poc) if p <= -k] for k in (0, .03, .06, .0888, .12)}}
+    for lab, tr in EX.items():
+        for N, mb in B.items():
+            eq = sim(tr, 10, .002, mb.index.to_series(), mb, True)[3].pct_change().fillna(0)
+            print(f"{lab:36} {len(tr):4} PIT{N}: {per(eq)}")

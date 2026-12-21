@@ -11526,3 +11526,26 @@ Verdict: the only price-action rule that survives every check here: skip playboo
 60-day POC (or above it). +1.4 to +2.8 pts 2018+ on both books, +1.6 to +7.3 pts out of sample 2024+, at every threshold; 2018-19 is
 flat to −1.5, DD unchanged. It overlaps the drop-from-high split (a stock still near its heavy-volume price hasn't washed out),
 but the drop quintiles flipped in 2024+ and the POC one didn't. Candidate: "≥ 9% under the 60d POC", worth a forward check.
+
+## 2026-12-21 Toward Sharpe 2: overlays and diversification
+
+Goal: CAGR up, DD down, Sharpe ≥ 2 without hindsight. Core = PIT top 10 book + PIT 100 playbook N=10 filtered to ≥ 9% under the
+60d POC: 51.6/−43 sh 1.30 (2018+); 2018-19 34.1/−20 sh 1.30 | 2020-23 70.7/−43 sh 1.48 | 2024+ 40.4/−36 sh 1.08.
+Unfiltered 49.0/−42 sh 1.27. All overlays use yesterday's data; 0.1% per unit of exposure change; leverage paid at BIL.
+
+Timing overlays on the core (best of each family, park asset in brackets):
+| overlay | 2018+ | 2018-19 | 2020-23 | 2024+ |
+|---|---|---|---|---|
+| none | 51.6/−43 sh 1.30 | 34.1/−20 1.30 | 70.7/−43 1.48 | 40.4/−36 1.08 |
+| vol target 20%, max 1x (GLD) | 37.9/−19 sh 1.48 | 23.4/−18 1.15 | 44.5/−19 1.67 | 39.5/−18 1.43 |
+| vol target 30%, max 1.5x (GLD) | 50.5/−28 sh 1.40 | 30.1/−28 1.03 | 63.4/−24 1.64 | 48.5/−25 1.30 |
+| vol target 40%, max 1.5x (GLD) | 59.4/−35 sh 1.35 | 33.2/−30 1.01 | 80.0/−31 1.63 | 52.7/−35 1.18 |
+| mix equity > 20/50/100d avg | 24.6-38.1, sh 0.84-1.17 | | | |
+| SPY > 200d / QQQ > 150d (BIL) | 37.2/−35 sh 1.13 / 36.9/−40 sh 1.10 | | | |
+| VIX < 30 (BIL) | 44.9/−36 sh 1.26 | | | |
+Vol targeting is smooth across 20-40% and 1x/1.5x and the only overlay that lifts Sharpe; trend filters on the mix's own equity,
+SPY/QQQ and VIX all lose (whipsaw, late re-entry). Gold beats T-bills and TLT as the park asset at every setting.
+
+[… 16 lines elided …]
+- Best CAGR + DD trade-off: vol target 40%, max 1.5x, park GLD: 59.4/−35 vs 51.6/−43 (sh 1.35 vs 1.30); better in 2020-23 and
+  2024+, 2018-19 slightly worse (33.2/−30 vs 34.1/−20). Margin cost at BIL understates a broker's rate by ~1-2%/yr on the levered part.
