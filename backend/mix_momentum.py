@@ -42,7 +42,7 @@ def feats(t, i, d):
     pace = (m.volume / k).cumsum() / (pd.Series(b.Volume.values).rolling(20).mean().values[i - 1] * np.arange(1, len(m) + 1) / 78)
     q = QB[d]
     qr = (q.close / q.open.iloc[0] - 1).reindex(m.index).ffill() if len(q) else pd.Series(0., m.index)
-    return pd.DataFrame(dict(r=cl / pc - 1, vwap=cl > vw, pace=pace, qqq=qr, hm=m.index.hour * 100 + m.index.minute), m.index), pc, cl
+    return pd.DataFrame(dict(r=cl / pc - 1, lo=m.low * k, vwap=cl > vw, pace=pace, qqq=qr, hm=m.index.hour * 100 + m.index.minute), m.index), pc, cl
 
 
 R = {}
@@ -52,15 +52,24 @@ for t, i, d in ev:
         R[(t, i, d)] = f
 
 
-def run(x, cond):
+def run(x, cond, stop=None):
+    """stop: sell the same day at -stop from the entry (5-min lows), or "vwap": at the first 5-min close below VWAP"""
     tr = [q for q in trades(21) if q[2] == -2 and q[0].year >= 2017]
     for (t, i, d), (F, pc, cl) in R.items():
         ok = (F.r >= x) & cond(F)
         if not ok.any():
             continue
-        e = cl[ok.idxmax()]
+        j = ok.idxmax()
+        e = cl[j]
         b = px[t].dropna()
         o, h, c = b.Open.values, b.High.values, b.Close.values
+        A = F[F.index > j]
+        out = (~A.vwap) if stop == "vwap" else A.lo <= e * (1 - stop) if stop else A.r < -9
+        if out.any():
+            q = out.idxmax()
+            r = cl[q] / e - 1 if stop == "vwap" else -stop
+            tr.append((b.index[i], b.index[i], 1, t, r, pd.Series([1 + r], b.index[i:i + 1])))
+            continue
         if c[i] < pc * (1 + KEEP):
             tr.append((b.index[i], b.index[i], 1, t, c[i] / e - 1, pd.Series([c[i] / e], b.index[i:i + 1])))
             continue
@@ -94,4 +103,13 @@ if __name__ == "__main__":
             k = np.array([q[4] for q in T if q[2] == 0])
             e = sim(T, 5, .002, c17, mb, True)[3].pct_change().fillna(0)
             print(f"+{x:.0%} {lab:35} {(len(s) + len(k)) / 9.9:4.0f} {100 * len(k) / max(1, len(s) + len(k)):3.0f}% {100 * s.mean() - .2:+5.2f}% {100 * k.mean():5.1f}%   "
+                  f"{stats(e)} | {stats(e[:'2019'])} | {stats(e['2020':])}")
+    print("same-day stop after the buy (stopped = sold that day, no keep)")
+    for x, lab in ((.01, "VWAP + pace 2x"), (.02, "VWAP + pace 1.5x, from 10:00"), (.02, "none")):
+        for stop in (.005, .01, .02, "vwap"):
+            T = run(x, C2[lab], stop)
+            s = np.array([q[4] for q in T if q[2] == 1])
+            k = np.array([q[4] for q in T if q[2] == 0])
+            e = sim(T, 5, .002, c17, mb, True)[3].pct_change().fillna(0)
+            print(f"+{x:.0%} {lab:29} stop {stop!s:5} {(len(s) + len(k)) / 9.9:4.0f} {100 * len(k) / max(1, len(s) + len(k)):3.0f}% {100 * s.mean() - .2:+5.2f}% {100 * k.mean():5.1f}%   "
                   f"{stats(e)} | {stats(e[:'2019'])} | {stats(e['2020':])}")

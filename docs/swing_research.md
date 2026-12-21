@@ -1716,3 +1716,17 @@ outnumber the real signals 3-5 to 1. QQQ up and above-VWAP add nothing. Waiting 
 Every variant loses to the base in both periods, and drawdown is deeper (−37 to −48 vs −33). Keep buying at the next open after
 the 4% close (or the ≤3-session confirm from mix_gate.py). Caveats: 2017+ only, hindsight ST list; the scalp's +2% exit
 (mix_intraday.scalp) is optimistic on daily bars and also lost.
+
+Same-day stop after the intraday buy (stopped = sold that day, no keep). Fills at the stop level are optimistic (no slippage).
+
+| entry | stop | kept | same-day mean | mix 2017+ | 2017-19 | 2020+ |
+|---|---|---|---|---|---|---|
+| +1% VWAP + pace 2x | none | 36% | −1.19% | 50.1/−37 | | |
+| +1% VWAP + pace 2x | −0.5% | 12% | −0.56% | 54.1/−36 | 44.3/−16 | 58.5/−36 |
+| +1% VWAP + pace 2x | −1% | 21% | −0.81% | 52.1/−37 | 41.7/−24 | 56.9/−37 |
+| +1% VWAP + pace 2x | −2% | 26% | −1.11% | 51.5/−37 | 40.5/−25 | 56.4/−37 |
+| +1% VWAP + pace 2x | 5-min close < VWAP | 7% | −0.55% | 51.7/−36 | 38.2/−33 | 57.9 |
+| +2% no check | 5-min close < VWAP | 14% | −0.66% | 49.8/−51 | 47.1/−24 | 51.0/−51 |
+
+A tight stop halves the cost of a fade but also shakes out most of the real 4% days (kept 36% -> 12%). Best case (−0.5%) still
+trails the next-open entry by ~5-6 pts in both periods.
