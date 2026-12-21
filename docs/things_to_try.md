@@ -1,6 +1,6 @@
 # Midas6 things to try
 
-The [experiment guide](experiment_guide.md) covers all 52 entries in the same order. Each plan defines inputs, timing, comparison groups, expected outputs and checks for misleading results.
+The [experiment guide](experiment_guide.md) covers all 60 entries in the same order. Each plan defines inputs, timing, comparison groups, expected outputs and checks for misleading results.
 
 Before using flagship forward returns to evaluate these ideas, work through the [implementation audit and correction checklist](flagship_audit.md).
 
@@ -206,6 +206,42 @@ The [overlay audit](wheel_audit.md) identified cases where order timing can chan
 
 - [ ] When the desired weekly strike is missing in the monthly chain, compare skipping with moving both expiries to the nearest common strike. Require identical strikes per side and a shared later expiry for both long legs.
 - [ ] Measure changes in initial delta, debit, bid-ask cost and worst weekly loss across calm and volatile weeks. Accept substitutions only within a predefined delta tolerance and the existing debit budget.
+
+## Experiments 53–60 from the accounting review
+
+Read the [accounting audit](accounting_audit.md) before comparing archived and regenerated reports. Start with 59 as a deterministic control, then run 53 and 57 to quantify uncertainty in the reported figures.
+
+### 53. Option valuation during quote outages
+
+- [ ] Measure how intrinsic-only marks change reported risk relative to executable quotes.
+
+### 54. Portfolio resilience to trading halts
+
+- [ ] Test whether delayed liquidation changes which strategies survive a drawdown.
+
+### 55. Earnings concentration across holdings
+
+- [ ] Test whether a shared event budget reduces losses when several issuers report together.
+
+### 56. Expiry concentration and cash demand
+
+- [ ] Compare clustered and staggered expirations while holding initial option risk approximately constant.
+
+### 57. Dependence on the valuation clock
+
+- [ ] Find out whether apparent diversification comes from pricing the two books at different times.
+
+### 58. Cash-flow sequence risk
+
+- [ ] Measure whether scheduled withdrawals force position reductions during recoveries.
+
+### 59. Corporate-action invariance
+
+- [ ] Verify that economically equivalent share and price representations lead to the same research conclusions.
+
+### 60. Cost of rejected orders
+
+- [ ] Quantify how frequently order rejection changes the portfolio path and masks implementation problems.
 
 ## Engineering work to support the experiments
 

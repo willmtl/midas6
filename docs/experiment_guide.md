@@ -9,6 +9,7 @@ Use the [backlog](things_to_try.md) to track progress. Use this guide to design 
 - **Portfolio and disclosure studies (23–31).** Reconcile the portfolio ledger in 25 before evaluating a new overlay.
 - **Issuer behavior and market structure (32–44).** Check historical data availability before designing the sample. Start collecting snapshots if revisions have overwritten original observations.
 - **Capacity and execution (45–52).** Measure decay in 46 before estimating capacity in 45. Start the overlay studies from the [execution audit](wheel_audit.md).
+- **Valuation and portfolio resilience (53–60).** Start with the [accounting audit](accounting_audit.md). Separate accounting controls from changes in investment policy.
 
 ## Shared protocol
 
@@ -449,3 +450,67 @@ For a nontrading tool such as the registry or briefing, use a fixed set of retri
 **Comparison.** Require the two short contracts to have the same expiry and both longs to share a strictly later expiry. Compare exact matches, substitutions and skipped pairs under identical time and cash budgets. Reject duplicate contract identifiers.
 
 **What to report.** Report the debit difference per complete calendar, shift in net delta and missed trades. Verify expiry order, strike equality for each side and sufficient capital before any performance comparison.
+
+### 53. Option valuation during quote outages
+
+**Data and timing.** Archive the contract, spot, days remaining, last valid bid and ask, intervening dividends and volatility at each valuation. Flag whether the quote was absent, crossed or stale. Keep estimated marks out of the execution ledger.
+
+**Comparison.** Hide quotes in a complete historical sample for one, two and five sessions. Compare intrinsic, last valid time value plus current intrinsic, and neighboring-strike estimates with the withheld ask. Mask entire volatile sessions as well as independent quotes. A 100 put at spot 90 has 10 intrinsic. If the withheld ask is 12.50, intrinsic alone understates a standard contract's liability by 250.
+
+**What to report.** Show median and worst-decile liability error, changes in maximum drawdown and strategy rank reversals. Repeat on real outages using the first subsequent valid quote as a separate, imperfect check. Label estimates as uncertain if errors cluster in crashes.
+
+### 54. Portfolio resilience to trading halts
+
+**Data and timing.** Join timestamped halt and resumption records to held quantities, working orders, corporate actions and the last executable price. Distinguish exchange halts from vendor gaps by cross-checking another feed. If halt history is unavailable, identify all injected cases as synthetic.
+
+**Comparison.** Freeze the affected position through the halt. Prevent fills, reserve collateral and queue risk exits until executable quotes resume. Compare the result with a clean-data replay and a stress case in which several correlated names halt together. Include names that never reopen.
+
+**What to report.** Measure days trapped, unmet liquidation targets, blocked replacement orders and loss at reopening. Separate the estimated mark during suspension from the price obtained afterward. Reject policies that require proceeds from an unavailable sale to fund another trade.
+
+### 55. Earnings concentration across holdings
+
+**Data and timing.** Before each close, map known announcements to their first tradable session. Build groups by sector and common revenue exposure. Capture shares, short puts and ETF look-through weights at that instant. Include a separate category for uncertain announcement timing.
+
+**Comparison.** Compare the existing name-level limits with a group limit at the same overall exposure. Stress all members of a group together using historical shocks estimated before that date. For a company reporting after Monday's close and another before Tuesday's open, both reactions belong to Tuesday.
+
+**What to report.** Report maximum loss in overlapping windows, missed upside, turnover and the number of times the group limit binds. Cluster observations by reporting week. Require a benefit across multiple earnings seasons after matching average cash balances.
+
+### 56. Expiry concentration and cash demand
+
+**Data and timing.** For every open contract retain expiration, multiplier, underlying, strike, signed quantity, collateral and settlement assumption. Aggregate obligations by settlement date across strategies. Count reserved cash once even when multiple reports reference it.
+
+**Comparison.** Compare a single weekly expiry with a split across adjacent listed expiries, matching initial delta, capital and maximum eligible quantity. Reprice positions through a common shock and let assignments settle before reusing cash. Exclude fractional contracts and report unmatched starting risk.
+
+**What to report.** Show peak cash requirement, duration of collateral lockup, forced reductions and net premium per unit of reserved capital. Retain staggered expiry as a candidate only if the reduction in peak demand survives a stress scenario with simultaneous assignments.
+
+### 57. Dependence on the valuation clock
+
+**Data and timing.** Capture synchronized prices for holdings and benchmark at common timestamps, including the strategy decision time and the regular close. Record each quote's actual exchange timestamp and age. Exclude stale quotes from the synchronized control.
+
+**Comparison.** Hold positions constant and revalue both books at each common cutoff. Then deliberately lag one series by a session as a diagnostic. Compare contemporaneous and lagged correlations, beta, downside capture and combined drawdown. Preserve missing observations instead of inserting zero returns.
+
+**What to report.** Publish return-pair counts and changes in hedge requirements by cutoff. If diversification disappears under synchronized prices, label the original estimate timing-sensitive. Avoid selecting the most favorable clock after evaluating results.
+
+### 58. Cash-flow sequence risk
+
+**Data and timing.** Start from the same daily portfolio and external cash-flow schedule. Separate deposits and withdrawals from strategy profits, interest and trading fees. Test fixed withdrawals and withdrawals proportional to starting equity using declared hypothetical amounts.
+
+**Comparison.** Replay the actual chronology and resampled blocks of consecutive sessions. For each path compare no withdrawals, fixed withdrawals and a predefined cash reserve. Recompute whole-contract feasibility after every transfer. Keep inflow and outflow dates independent of future returns.
+
+**What to report.** Show time-weighted strategy performance separately from ending wealth, missed withdrawals, forced closes and recovery time. Report the fraction of paths with insufficient cash. Reject reserve rules that depend on knowing future drawdown dates.
+
+### 59. Corporate-action invariance
+
+**Data and timing.** Create paired fixtures from raw share counts, prices and effective corporate-action dates. Include reserve holdings, directly traded shares and pending orders. Begin with whole-share splits. Keep fractional cash settlements and nonstandard option deliverables in separate cases with verified terms.
+
+**Comparison.** Run an unchanged price path and a split-transformed copy. For a 2-for-1 split convert 100 shares at 80 into 200 at 40 and keep aggregate cost basis unchanged. Repeat with a missing effective-day quote and with both reserve and active holdings. Compare pre-cost wealth before testing genuine fee or rounding differences.
+
+**What to report.** Require identical pre-cost equity and unchanged economic exposure for equivalent cases. Identify the first divergent ledger row and distinguish quantity, price basis, dividend and stale-mark discrepancies. Quarantine unsupported deliverables from the comparison.
+
+### 60. Cost of rejected orders
+
+**Data and timing.** Record an immutable decision identifier, requested order, available cash, collateral, quote status and rejection reason. Separate policy exclusions from invalid data, risk limits, broker rejections and deliberate cancellations. Capture retries under the original identifier.
+
+**Comparison.** Compare the realized path with a constrained alternative that retries at the next valid opportunity before signal expiry. Never bypass a collateral or position limit. Include already filled quantities and competing orders when calculating remaining capacity.
+
+**What to report.** Report rejection rate by reason, missed and avoided losses, incremental fees and time to resolution. Reconcile every original order to a terminal outcome or explicit pending state. Treat unexplained disappearances as a data-quality failure before interpreting profitability.
