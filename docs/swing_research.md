@@ -1012,6 +1012,10 @@ Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3
   A call stop caps the loss but halves the mean; a stock stop is worse (the call is already down more).
 - Treat the premium as the stop: size each call so a total loss is an acceptable account loss, and skip high IV (> .50)
   entries in a deep QQQ drawdown, which held most of the losers.
+- Did QQQ keep falling? Partly. QQQ over the same 21 sessions, worst 12 vs rest: median -4% vs +4%, low -9% vs -3%.
+  Hold 21 by QQQ's 21d move: <= -5% n 9 mean -46% (all 9 lost); -5 to 0% n 9 +16%; 0 to +5% n 25 +17%; > +5% n 23 +25%.
+  But 4 of the worst 12 lost with QQQ flat or up (GM, BAC March 2020 with QQQ +10/+17%; TSLA Oct/Nov 2022): the stock
+  itself fell. Correlation of the call result with QQQ 21d 0.29, with the stock 21d 0.88. Hindsight, not a filter.
 
 ## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
 - Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
