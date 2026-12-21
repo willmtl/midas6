@@ -9,6 +9,8 @@ Use the [backlog](things_to_try.md) to track progress. Use this guide to design 
 - **Portfolio and disclosure studies (23–31).** Reconcile the portfolio ledger in 25 before evaluating a new overlay.
 - **Issuer behavior and market structure (32–44).** Check historical data availability before designing the sample. Start collecting snapshots if revisions have overwritten original observations.
 - **Capacity and execution (45–52).** Measure decay in 46 before estimating capacity in 45. Start the overlay studies from the [execution audit](wheel_audit.md).
+- **Valuation and portfolio resilience (53–60).** Start with the [accounting audit](accounting_audit.md). Separate accounting controls from changes in investment policy.
+- **Earnings and volatility (61–68).** Use the [input audit](event_volatility_audit.md) to check the data before comparing forecasts. Keep event windows, quote snapshots and exclusions identical across models.
 
 ## Shared protocol
 
@@ -449,3 +451,131 @@ For a nontrading tool such as the registry or briefing, use a fixed set of retri
 **Comparison.** Require the two short contracts to have the same expiry and both longs to share a strictly later expiry. Compare exact matches, substitutions and skipped pairs under identical time and cash budgets. Reject duplicate contract identifiers.
 
 **What to report.** Report the debit difference per complete calendar, shift in net delta and missed trades. Verify expiry order, strike equality for each side and sufficient capital before any performance comparison.
+
+### 53. Option valuation during quote outages
+
+**Data and timing.** Archive the contract, spot, days remaining, last valid bid and ask, intervening dividends and volatility at each valuation. Flag whether the quote was absent, crossed or stale. Keep estimated marks out of the execution ledger.
+
+**Comparison.** Hide quotes in a complete historical sample for one, two and five sessions. Compare intrinsic, last valid time value plus current intrinsic, and neighboring-strike estimates with the withheld ask. Mask entire volatile sessions as well as independent quotes. A 100 put at spot 90 has 10 intrinsic. If the withheld ask is 12.50, intrinsic alone understates a standard contract's liability by 250.
+
+**What to report.** Show median and worst-decile liability error, changes in maximum drawdown and strategy rank reversals. Repeat on real outages using the first subsequent valid quote as a separate, imperfect check. Label estimates as uncertain if errors cluster in crashes.
+
+### 54. Portfolio resilience to trading halts
+
+**Data and timing.** Join timestamped halt and resumption records to held quantities, working orders, corporate actions and the last executable price. Distinguish exchange halts from vendor gaps by cross-checking another feed. If halt history is unavailable, identify all injected cases as synthetic.
+
+**Comparison.** Freeze the affected position through the halt. Prevent fills, reserve collateral and queue risk exits until executable quotes resume. Compare the result with a clean-data replay and a stress case in which several correlated names halt together. Include names that never reopen.
+
+**What to report.** Measure days trapped, unmet liquidation targets, blocked replacement orders and loss at reopening. Separate the estimated mark during suspension from the price obtained afterward. Reject policies that require proceeds from an unavailable sale to fund another trade.
+
+### 55. Earnings concentration across holdings
+
+**Data and timing.** Before each close, map known announcements to their first tradable session. Build groups by sector and common revenue exposure. Capture shares, short puts and ETF look-through weights at that instant. Include a separate category for uncertain announcement timing.
+
+**Comparison.** Compare the existing name-level limits with a group limit at the same overall exposure. Stress all members of a group together using historical shocks estimated before that date. For a company reporting after Monday's close and another before Tuesday's open, both reactions belong to Tuesday.
+
+**What to report.** Report maximum loss in overlapping windows, missed upside, turnover and the number of times the group limit binds. Cluster observations by reporting week. Require a benefit across multiple earnings seasons after matching average cash balances.
+
+### 56. Expiry concentration and cash demand
+
+**Data and timing.** For every open contract retain expiration, multiplier, underlying, strike, signed quantity, collateral and settlement assumption. Aggregate obligations by settlement date across strategies. Count reserved cash once even when multiple reports reference it.
+
+**Comparison.** Compare a single weekly expiry with a split across adjacent listed expiries, matching initial delta, capital and maximum eligible quantity. Reprice positions through a common shock and let assignments settle before reusing cash. Exclude fractional contracts and report unmatched starting risk.
+
+**What to report.** Show peak cash requirement, duration of collateral lockup, forced reductions and net premium per unit of reserved capital. Retain staggered expiry as a candidate only if the reduction in peak demand survives a stress scenario with simultaneous assignments.
+
+### 57. Dependence on the valuation clock
+
+**Data and timing.** Capture synchronized prices for holdings and benchmark at common timestamps, including the strategy decision time and the regular close. Record each quote's actual exchange timestamp and age. Exclude stale quotes from the synchronized control.
+
+**Comparison.** Hold positions constant and revalue both books at each common cutoff. Then deliberately lag one series by a session as a diagnostic. Compare contemporaneous and lagged correlations, beta, downside capture and combined drawdown. Preserve missing observations instead of inserting zero returns.
+
+**What to report.** Publish return-pair counts and changes in hedge requirements by cutoff. If diversification disappears under synchronized prices, label the original estimate timing-sensitive. Avoid selecting the most favorable clock after evaluating results.
+
+### 58. Cash-flow sequence risk
+
+**Data and timing.** Start from the same daily portfolio and external cash-flow schedule. Separate deposits and withdrawals from strategy profits, interest and trading fees. Test fixed withdrawals and withdrawals proportional to starting equity using declared hypothetical amounts.
+
+**Comparison.** Replay the actual chronology and resampled blocks of consecutive sessions. For each path compare no withdrawals, fixed withdrawals and a predefined cash reserve. Recompute whole-contract feasibility after every transfer. Keep inflow and outflow dates independent of future returns.
+
+**What to report.** Show time-weighted strategy performance separately from ending wealth, missed withdrawals, forced closes and recovery time. Report the fraction of paths with insufficient cash. Reject reserve rules that depend on knowing future drawdown dates.
+
+### 59. Corporate-action invariance
+
+**Data and timing.** Create paired fixtures from raw share counts, prices and effective corporate-action dates. Include reserve holdings, directly traded shares and pending orders. Begin with whole-share splits. Keep fractional cash settlements and nonstandard option deliverables in separate cases with verified terms.
+
+**Comparison.** Run an unchanged price path and a split-transformed copy. For a 2-for-1 split convert 100 shares at 80 into 200 at 40 and keep aggregate cost basis unchanged. Repeat with a missing effective-day quote and with both reserve and active holdings. Compare pre-cost wealth before testing genuine fee or rounding differences.
+
+**What to report.** Require identical pre-cost equity and unchanged economic exposure for equivalent cases. Identify the first divergent ledger row and distinguish quantity, price basis, dividend and stale-mark discrepancies. Quarantine unsupported deliverables from the comparison.
+
+### 60. Cost of rejected orders
+
+**Data and timing.** Record an immutable decision identifier, requested order, available cash, collateral, quote status and rejection reason. Separate policy exclusions from invalid data, risk limits, broker rejections and deliberate cancellations. Capture retries under the original identifier.
+
+**Comparison.** Compare the realized path with a constrained alternative that retries at the next valid opportunity before signal expiry. Never bypass a collateral or position limit. Include already filled quantities and competing orders when calculating remaining capacity.
+
+**What to report.** Report rejection rate by reason, missed and avoided losses, incremental fees and time to resolution. Reconcile every original order to a terminal outcome or explicit pending state. Treat unexplained disappearances as a data-quality failure before interpreting profitability.
+
+### 61. Earnings shock sensitivity to missing observations
+
+**Data and timing.** Build one row per known announcement with the reaction session, prior close, reaction close, quote status and reason for exclusion. Preserve the event even when its return cannot be measured. Store the number of valid observations available on each decision date.
+
+**Comparison.** Start with complete histories. Remove one random reaction, the worst reaction, and a consecutive block separately. Compare the existing minimum-shock rule with a prespecified sector fallback estimated only from earlier announcements. For an issuer with fewer than four valid reactions, record the fallback used.
+
+**What to report.** Report changes in estimated downside, risk-budget usage and the fraction of later losses exceeding each estimate. Break down results by valid history length. Treat selective gaps in severe events as a separate stress scenario. More observations alone do not establish unbiased coverage.
+
+### 62. Uncertain announcement times
+
+**Data and timing.** Archive the first publication timestamp, exchange time zone, vendor timing code and any later correction. Create a reference set with independently timestamped releases. Keep reports on nontrading days and near the first available session visible in the coverage table.
+
+**Comparison.** Hide the timing label on known events. Replay three assumptions, assigning the reaction to the report day, assigning it to the following session or blocking new exposure across both possible sessions. Evaluate only information available when the order would have been decided.
+
+**What to report.** Report reaction-session classification errors, missed trades, unplanned event exposure and change in downside stress. Stratify by holidays and publication hour. The reference sample needs both before-open and after-close cases. Do not select timing separately for each event based on its subsequent return.
+
+### 63. Strike availability and implied earnings moves
+
+**Data and timing.** Save both sides of each quote, quote age, spot, strike spacing, expirations and contract identifiers. Retain a complete reference chain before selectively hiding one leg. Record distance from spot as a percentage and in units of local strike spacing.
+
+**Comparison.** Compare the nearest complete pair, a bracketed interpolation from surrounding paired strikes and abstention when the closest pair is unavailable. Keep the report date and expiries fixed. Test missing calls and missing puts independently. Never combine different strikes into a single observed straddle.
+
+**What to report.** Measure coverage, signed move-estimation error and realized absolute reaction by distance group. Report how often the estimates disagree on whether realized movement exceeded the quoted move. Reject a method whose extra coverage relies mainly on distant strikes.
+
+### 64. Reliability of two-expiry event estimates
+
+**Data and timing.** For each issuer use the first two listed expirations containing the event. Record their remaining time, implied volatility, spreads, intervening dividends and other scheduled announcements. Flag nonpositive raw variance estimates separately from failed implied-volatility calculations.
+
+**Comparison.** Compare the single-straddle proxy, the current two-expiry estimate and the median absolute response to prior announcements. Perturb both put mids within their observed bid-ask ranges and repeat the calculation. Keep the initial estimate independent of any later reaction.
+
+**What to report.** Publish median absolute forecast error, percentage of unstable estimates and sample loss by expiry spacing. Measure how often quote perturbations reverse the ranking of firms. Require improvement on the same paired events before counting extra coverage as a benefit.
+
+### 65. Disagreement between American and European option models
+
+**Data and timing.** Use a common timestamp, bid, ask, spot, rate curve and dividend schedule available at the decision. Test a sample spanning calls, puts, days to expiry and proximity to an ex-dividend date. Preserve failed inversions and model version identifiers.
+
+**Comparison.** Fit both models to identical midpoint inputs and compare delta at a common target. Repeat the tree calculation at increasing step counts. Separate a price outside the supported inversion range from a numerical failure or missing dividend assumption.
+
+**What to report.** Report paired strike choices, delta differences, invalid-quote rates, convergence and resulting collateral. Show the largest disagreements with full inputs. Require stable tree results under step refinement before using the model comparison to explain portfolio changes.
+
+### 66. Volatility signal sensitivity to quote density
+
+**Data and timing.** Archive a panel indexed by session, time slot, option right, delta bucket, maturity bucket and contract. Retain duplicate vendor records for a diagnostic copy. Distinguish several contracts in one bucket from repeated messages about one contract.
+
+**Comparison.** Shuffle rows within each slot, duplicate selected messages, then remove half the strikes in a separate run. Compare equal weighting per unique contract with a liquidity-weighted slot estimate. Keep the rolling reference window restricted to past sessions. Compare smoothing enabled and disabled.
+
+**What to report.** Require identical results under permutation after restoring original row IDs. Measure changes in threshold crossings, rank correlation and signal frequency under duplication and thinning. Check whether apparent predictiveness arises only during periods with denser feeds.
+
+### 67. Volatility around shortened sessions
+
+**Data and timing.** Collect synchronized quotes for regular and early-close sessions. Verify the product-specific expiration time and convert observations and expiries to one time zone. For a 12:45 quote on a 13:00 expiry day, 15 minutes remain. A fixed 16:00 convention gives 195 minutes.
+
+**Comparison.** Reprice the same quote under the documented fixed-close convention and an explicit exchange-aware expiration timestamp. Match regular sessions by minutes to expiry. Exclude expired contracts and keep overnight daylight-saving changes in the elapsed-time calculation.
+
+**What to report.** Show errors in time fraction, implied volatility and target-delta strike. Report the number of decisions that would have changed and whether discrepancies concentrate in the final hour. Separate these measurement effects from the trading-window policy studied in 51.
+
+### 68. Post-earnings volatility forecast recovery
+
+**Data and timing.** Store pre-event forecasts, the event-session return and subsequent daily returns. For each issuer distinguish the overnight gap from the intraday move when both prices exist. Keep forecasts timestamped so the observed jump enters only after its release.
+
+**Comparison.** Compare ordinary rolling volatility, exponentially weighted volatility and a version replacing the realized event jump with a trailing non-event estimate for the continuing-risk forecast. Retain the actual jump in portfolio P&L and in the separate event-risk history. Score forecasts over the next 5 and 20 sessions.
+
+**What to report.** Report forecast error by days since announcement, realized loss exceedances and changes in exposure. Separate isolated jumps from persistent volatility increases. Reject an adjustment that reduces average error by suppressing genuine multi-session risk after adverse news.

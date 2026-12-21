@@ -12879,6 +12879,67 @@ Read:
 - Left: flagship_history.json last month (11-30 to 12-21) is partial, producer survivorship_smallcap_study by design for live; consumers use it as full month (user decision). xs_batch3/4 delist-month return masked (survivorship); universe ranked on early-Jan volume used from Jan 1; gdelt_tone tone-month lag inconsistent; flagship option hedges short-ETF on raw close; full-sample daily cumprod day-1 drop (same for all books).
 - Not rerun.
 
+### 2026-12-21 Retest of a prior low/high (yesterday, overnight, first hour): effect on the rest of the day, evening, next morning
+Data: Yahoo QQQ 1h bars with pre/post market, last 730 days (2024-01..2026-12, ~725 sessions). Levels: yesterday's regular-hours
+low/high (only when today opened on the other side), the overnight/pre-market (4:00-9:30) low/high, the first-hour (9:30-10:30)
+low/high (touches after 10:30). Event = first regular-hours bar whose low <= level (high >= level), also "near" = within 0.25%.
+Outcomes: touch -> day close, close -> 20:00 (evening), close -> next open (gap), next first hour, next close/close.
+(scratchpad retest.py, retest2.py)
+- **Evening, gap, next morning, next day: 0 of 144 tests pass** (same sign, |t| > 2 in both halves). Largest single-half hits
+  (e.g. first-hour low broken -> next gap +0.43, t 2.9, second half only) do not repeat in the other half.
+- **Rest of the day after the touch: no effect.** Mean move from the touch to the close, n 360-450 events each:
+  first-hour low -0.04% (t -1.0), first-hour high +0.01 (t +0.4), overnight low -0.04 (t -1.0), overnight high +0.01 (t +0.2);
+  same when entering at the next bar's open or exactly at the level; random-bar placebo +0.01 (t +0.6). Every year ~0.
+- Pitfall (my first pass): comparing touch days with non-touch days gave t -8..-15 "effects". Non-touch days are selected on
+  the day's direction (a day that never revisits its morning low is an up day), so the baseline, not the event, carried the
+  signal. Likewise "held / broke" splits classify by the close and are look-ahead. Measure from the event time only.
+Read: refuted. Returning to yesterday's, the overnight or the morning low/high carries no information for the rest of the
+day, the evening or the next morning on QQQ 2024-26 hourly data. TODO with 2020+ 1-5 min data (other machine): same test on
+5-min bars, and as put-sale timing (sell the 0.20 put right after a first-hour-low retest vs at 10:30 / the close).
+
+### 2026-12-21 4h pivots on QQQ: floor pivots from the previous 4h bar and 4h swing pivots (scratchpad piv4h.py, piv4h2.py)
+Data: Yahoo QQQ 1h bars with pre/post market 2024-01-25..2026-12-21, 4h blocks 4:00/8:00/12:00/16:00 (TradingView extended-hours
+layout), 2,914 4h bars. Levels: floor pivots of the previous 4h bar (P, R1/S1, R2/S2) and the last confirmed 4h swing low/high
+(low below 2 bars each side, known 2 bars later). Event = first 1h bar in a 4h block that reaches the level from the other side.
+Outcomes from the touch: +4h and next regular close. Bounce = + after supports, - after resistances. Pass = same sign, |t|>2
+both halves (split 2025-07-09). Daily/weekly/monthly floor pivots were already refuted as wheel gates (2026-12-15 entry).
+- First pass (all hours, fill exactly at the level): 9 of 24 "pass", e.g. 4h swing low +3.45% / +1.46% in 4 hours, S2 +0.61 / +0.39.
+  Artifact: extended-hours 1h bars have thin, spiky lows/highs, so a fill "at the level" is a price that barely printed.
+- Regular-hours touches only, three entries (at the level, touch-bar close, next bar open), 55-226 events per level:
+  **0 of 48 pass.** All within noise of the random-hour placebo (+4h +0.04 / -0.04, next day +0.14 / +0.06): e.g. S1 next open
+  +0.07 / +0.14 (t 0.9 / 2.0) at 4h; S2 +0.05 / 0.00; R1 +0.04 / +0.05 (no fade); 4h swing low -0.12 / -0.15; swing high +0.19 / -0.05.
+Read: refuted. 4h floor and swing pivots give no bounce or fade on QQQ in the next 4 hours or the next day. Lesson for intraday
+tests: use regular-hours fills (or quote-based fills), never "at the level" on extended-hours bars.
+TODO (other machine, 1-5 min data 2020+): same on 4h built from 5-min regular-hours bars with quote fills; and as put-sale
+timing (sell the 0.20 put after an S1/S2 or swing-low touch vs at 10:30), judged on the wheel with the full metric set.
+
+### 2026-12-21 Pivots as strike selectors (not gates): put strike at S1/S2, call strike at R1/R2 (scratchpad pivstrike.py, callctl.py)
+Real QQQ chains 2020-03..2025-12, ~7d expiry, every session; classic floor pivots from the previous day / previous full week
+(Yahoo raw OHLC). Sold 25% into the spread minus $0.0065, cash-settled at the expiry close. Puts: P&L in bps of strike.
+Calls as covered calls: (min(S_T, K) - S_0 + premium) in bps of spot (shares + call). Halves 2020-22 / 2023-25, 5-day HAC t.
+Raw (per trade, vs the wheel's own delta):
+| strike | avg delta | 2020-22 | 2023-25 | ITM (assigned / called) |
+|---|---|---|---|---|
+| put 0.20 delta (wheel) | 0.20 | 16.9 | 13.8 | 16.5% / 13.4% |
+| put at daily S1 | 0.31-0.33 | 14.9 | 15.3 | 28% / 25% |
+| put at daily S2 | 0.25-0.28 | 19.8 | 13.9 | 22% / 20% |
+| put at weekly S1 | 0.14-0.17 | 10.3 | 12.1 | 14% / 7.5% |
+| put at weekly S2 | 0.10-0.12 | 10.7 | 3.2 | 10% / 6.4% |
+| call 0.50 delta (wheel) | 0.50 | 20.3 | 34.1 | 54% / 61% |
+| call at daily R1 | 0.33-0.37 | 33.2 | 44.7 | 40% / 48% |
+| call at daily R2 | 0.29-0.30 | 33.6 | 48.8 | 34% / 41% |
+| call at weekly R1 | 0.18-0.22 | 12.9 | 57.9 | 21% / 31% |
+| call at weekly R2 | 0.14-0.16 | 20.9 | 59.6 | 15% / 21% |
+A pivot strike is mostly a different delta, so the fair test is **same day, vs the fixed-delta option nearest the pivot
+strike's own delta** (puts 0.10-0.30 from the put-merit frame; calls 0.15-0.50 every day):
+- Puts: daily S1 -1.9 / +1.1 bps, daily S2 +1.1 / +0.5, weekly S1 -1.9 / -1.4, weekly S2 -1.2 / -4.3 (t -3.4). Nothing.
+- Calls: daily R1 -0.8 / 0.0, daily R2 +2.4 / +1.3, weekly R1 +5.2 / +3.5 (t 1.3 / 1.5), weekly R2 +4.5 / +6.3 (t 1.2 / 2.3).
+  Positive but under the bar (|t| > 2 in both halves); a residual from the coarse delta grid could explain a few bps.
+Read: refuted as strike selectors. What looks like a pivot effect is the delta: further-OTM covered calls (0.15-0.35) earned
+more than 0.50 in 2023-25 (rally, shares kept) and about the same in 2020-22. Note: this every-day call test ignores the wheel's
+call timing (down+intra days only, while holding shares); the wheel-level call delta plateau (0.40-0.60) stands until rerun.
+TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down+intra days, with the 0.50 control), full metric set.
+
 ## (45) 2026-12-21 bug sweep: scripts 241-300 (3 agents)
 - Window drops its first return: flagship_stop, flagship_dip_add, flagship_hold_days, flagship_news_tilt, flagship_calls_model, flagship_entry_delay, flagship_kw, flagship_sector_hedge/cap, spinoff, wheel_sortino14, vwap_overnight_wheel (base 1 BDay earlier, not exact prior session), insider_conviction, wheel_vwap, wheel_pivots, index_add, wheel_contrarian_addon, weekly_reversal_large.
 - Partial last month/week/year used as full: xs_overnight_jumps, xs_volofvol, xs_daytime_reversal, xs_52wk_low, market_illiq, amihud_market, calendar_batch2, margin_debt, cross_asset_tsmom, cot_positioning (fwd clipped to last session), gold_platinum_lunar, btz_vrp, weekly_reversal_large.
