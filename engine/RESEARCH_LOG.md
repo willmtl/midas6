@@ -12319,7 +12319,7 @@ Unsure / not fixed:
 - **not changed / unsure (needs a decision or a bigger rework)**:
   - SI% denominator split basis (survivorship line ~1145; feeds live `exclude_si_pct`).
   - The trap gate `ni.shift(4)` on monthly panels: is the intent the previous quarter or a year ago? The NaN→True under `~` affects 6 scripts.
-  - The stored backtest books the partial current month as a full month.
+  - (fixed after) the stored backtest no longer books the partial current month: non-live runs stop before a month whose last ETF bar is > 1 business day before its month-end.
   - analyst_revision_book: targets divided by the adjusted close; `fr.notna()` selection survivorship; universe from today's mcap.
   - P/B mixes post-split price with pre-split reported shares, and price_basis uses the yfinance split cache rather than CorporateAction.
   - v2_strategy cash slot weight under invvol.

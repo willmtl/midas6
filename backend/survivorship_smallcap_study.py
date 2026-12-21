@@ -458,6 +458,8 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _lastbar = max(d.index.max() for t, d in etf_daily.items() if t in etf_tk and len(d))
+    _partial = int(_lastbar + pd.offsets.BDay(1) <= midx[-1])   # newest month still trading: not a full hold month
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     mom6 = etf_m.pct_change(6)          # 6-month momentum LEVEL (trend), for sector-state scenarios
     mom3 = etf_m.pct_change(3)          # 3-month momentum LEVEL
@@ -1680,7 +1682,7 @@ def build():
         _sd = pd.Timestamp(start_date) if start_date else None
         _ed = pd.Timestamp(end_date) if end_date else None
         _i0 = max(6, warmup)
-        for i in range(_i0, len(midx) - (0 if live else _step)):
+        for i in range(_i0, len(midx) - (0 if live else _step + _partial)):
             if ((i - _i0) % _step) != 0:
                 continue                # REBAL cadence: only re-select on rebalance-boundary months (hold between)
             date = midx[i]; ndate = midx[i + _step] if (i + _step) < len(midx) else None   # ndate None = LIVE pick month
