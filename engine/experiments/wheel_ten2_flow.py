@@ -93,6 +93,8 @@ def earn(eod=False):
             if debit <= 0:
                 continue
             out = dict(tk=tk, date=r, gap=g, persist=np.sign(px - o0) == np.sign(g), debit_pct=debit / px)
+            if ex > sess[-1]:                                      # expiry past the data
+                continue
             xs = sess.searchsorted(ex, "right") - 1
             for h in (10, 20, 99):
                 k = min(j + h, xs)

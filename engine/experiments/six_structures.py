@@ -4,7 +4,7 @@ trades as n / overlap. Multi-day legs use ThetaData EOD closing bid/ask (Theta k
 re-fetch: recheck at 15:50 before acting). The 0DTE scalp uses the cached 5-minute 0DTE NBBO.
  fly    - iron fly ~7 DTE, ATM body, symmetric vs skewed wings (+1/-2%, +2/-1%), to expiry or 25% take profit
  cal    - straddle calendar: sell ~7d ATM straddle, buy ~30d same strike, close at the front expiry; inverted-term split
- zebra  - 2x 0.70-delta call, -1 ATM call, ~55 DTE, 20-session hold, vs 1 SPY share (dividends in)
+ zebra  - 2x 0.70-delta call, -1 ATM call, ~55 DTE, 20-session hold, vs 1 SPY share (price only, split-adjusted: no dividends)
  box    - see mispricing.py box / intraday.py box (re-run: python -m engine.experiments.mispricing box)
  gamma  - 0DTE ATM straddle bought 10:00, delta-hedged in shares at 0.1/0.25/0.5% bands, out at 12:00 or 15:50
  rr     - 30d risk reversal (+0.20d call, -0.20d put), all vs top-tercile put skew, unhedged / hedged / with 0.05d put
@@ -73,7 +73,7 @@ def near(g, x):
 
 def chain(d, target, lo, hi):
     p = pick_exp(W[W.date == d], target, lo, hi)
-    if p.empty:
+    if p.empty or p.expiration.iloc[0] > SESS[-1]:   # expiry past the data: no settle
         return None, None
     e = p.expiration.iloc[0]
     return e, W[(W.date == d) & (W.expiration == e)]

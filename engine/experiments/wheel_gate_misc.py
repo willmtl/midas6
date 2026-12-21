@@ -25,8 +25,8 @@ skip = pd.Series(earnings_block(bt.sessions), sess)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=208_627, puts=~skip)
 run = lambda **k: wheel(bt, 'QQQ', **(base | k))[0].reindex(sess).ffill()
 g = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
-yrs = lambda e: " ".join(f"{y % 100:02d} {v * 100:+.0f}" for y, v in e.groupby(e.index.year).last().div(
-    e.groupby(e.index.year).first()).sub(1).items())
+yrs = lambda e: " ".join(f"{y % 100:02d} {v * 100:+.0f}" for y, v in (lambda a: a.div(a.shift(1).fillna(e.iloc[0])).sub(1))(
+    e.groupby(e.index.year).last()).items())   # from the prior year-end close
 line = lambda e: f"{g(stats(e))} | {g(stats(e[IS]))} | {g(stats(e[OOS]))} | yr {yrs(e)}"
 on = lambda x: x.reindex(sess).ffill().fillna(False).astype(bool)
 up200, up50 = on(a0 > a0.rolling(200).mean()), on(a0 > a0.rolling(50).mean())

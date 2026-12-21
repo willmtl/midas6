@@ -12631,3 +12631,14 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - wheel_ten d50 overlay: on the put's last day with no short-put quote the debit spread was never closed (debit booked, exit lost). Now closed at the next session's quotes or intrinsic.
 - Left: wheel_ideas_batch3 computes rich_cpi but sleeves on "rich" (CPI+FOMC median); page text describes the latter, so likely intended.
 - Not rerun.
+
+## (36) 2026-12-21 bug sweep: experiments batch B (never-logged files)
+- Partial periods: six_structures chain(), wheel_b4_order_assign exdiv_test, wheel_ten2_flow earn: expiries past the data were settled at the last close. Now skipped.
+- Yearly tables from the prior year-end close: wheel_gate_hedges (W.yret), wheel_gate_misc.
+- wheel_b4_order_assign per-event check: buy-back vs assigned used max(k - s0, 0); the difference needs signed k - s0 (lag 1 rows, put OTM the day before).
+- hivol_putwrite: new names ranked by screen weeks over the full 2020-26 sample, then reported IS/OOS. Now ranked on IS weeks (<=2023) only.
+- np.interp on unsorted frontiers: wheel_gate_calls (dds), wheel_b4_rs_corr edge(). Sorted.
+- nine_sig: the 2y high for the 30%-down rule restarted with each window. Now taken from the full history.
+- six_structures zebra docstring said dividends in; the code uses split-only adj_close. Docstring corrected (zebra - shares is biased up by the dividend).
+- Left: bt.rate[d] KeyError risk in 5 files (a crash beats a silent 0 rate).
+- Not rerun.
