@@ -12168,3 +12168,17 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
   - `cot_positioning`/`crash_meter`: forward windows shortened at the data end.
   - `dst_effect` docstring vs Nasdaq-only data.
   - `coskew`/`dtc_cross`: January returns count for members picked on January dollar volume.
+
+### 2026-12-21 (12): backend api review
+Fixed (backend/api):
+- views.ScanView GET: no `force`, only `interval=1d`; computes only when empty (GET used to delete + rebuild any interval).
+- views.NewsClusterView: per-day abn collapse keyed on ET reaction date (after 16:00 ET = next session), not UTC date; evening + next-morning headlines double-counted one move.
+- news_market_study: IV taken at prior close (e-1); e's snapshot is post-reaction.
+- tasks.backfill_darkpool_flatfiles: delete only re-written tickers, inside a transaction (subset run wiped others' rows).
+- tasks.import_candles_eodhd_task: tickers with a split after their last stored bar get a full re-download (bulk append mixed pre/post split basis).
+  Not handled: past splits already mixed in Candle; needs a one-off full rebuild.
+- tasks.backfill_options_polygon: underlying S un-split-adjusted (Candle close is adjusted to today, strikes are as traded). Dividend adjustment still in: S slightly low on old dates.
+Unsure / not changed:
+- PIT `searchsorted(..., "right")` on avail_date (tasks ~2311, 2447, 3132): includes filings available on the signal day; correct only if avail_date means usable by that close.
+- Uncapped `limit`/`bars` (views ~1451, 1499): bounded by table / df length; not changed.
+- Thread double-POST, celery lock gaps, subprocess TimeoutExpired handling: from reviewer, not verified.

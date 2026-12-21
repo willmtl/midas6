@@ -917,8 +917,15 @@ def backfill_options_polygon(start, end, tickers=None, r=0.043, dmin=10, dmax=55
     uni = set(tickers) if tickers else set(t for t in build_universe() if "." not in t)
     d0 = datetime.strptime(start, "%Y-%m-%d").date(); d1 = datetime.strptime(end, "%Y-%m-%d").date()
     # underlying closes for the whole window, one query → {(ticker,date): close}
-    cl = {(c["ticker"], c["date"]): c["close"] for c in
-          Candle.objects.filter(ticker__in=uni, interval="1d", date__range=(d0 - timedelta(days=5), d1))
+    # Candle closes are split-adjusted to today but strikes are as traded: undo later splits.
+    # shortcut: the (smaller) dividend adjustment is left in, so S runs a little low on old dates.
+    from core.models import CorporateAction
+    spl = {}
+    for t, e, r in (CorporateAction.objects.filter(action_type="split", ticker__in=uni, split_ratio__gt=0, ex_date__gt=d0)
+                    .values_list("ticker", "ex_date", "split_ratio")):
+        spl.setdefault(t, []).append((e, r))
+    cl = {(c["ticker"], c["date"]): c["close"] * float(np.prod([r for e, r in spl.get(c["ticker"], ()) if e > c["date"]]))
+          for c in Candle.objects.filter(ticker__in=uni, interval="1d", date__range=(d0 - timedelta(days=5), d1))
           .values("ticker", "date", "close")}
     s3 = _s3_massive(); days = 0; saved = 0
     dd = d0
@@ -1096,8 +1103,9 @@ def backfill_darkpool_flatfiles(dates, tickers=None, block_min=5000, chunk_rows=
             block_off_vol=int(boff.get(t, 0)), block_min=block_min, source="polygon_flatfile")
             for t in tot]
         # Clean-replace the day (drops any partial REST rows) so coverage is uniform & full.
-        DarkPoolDay.objects.filter(date=day).delete()
-        DarkPoolDay.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
+        with transaction.atomic():   # only the tickers re-written: a subset run keeps the others' rows
+            DarkPoolDay.objects.filter(date=day, ticker__in=list(tot)).delete()
+            DarkPoolDay.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
         saved += len(rows); days_done += 1
         logger.info("darkpool flatfile %s: %d tickers | %d days done, %d skipped, %d missing",
                     day, len(rows), days_done, skipped, missing)
@@ -1451,8 +1459,15 @@ def import_candles_eodhd_task(jobs=3):
                       Candle.objects.filter(ticker__in=tickers, interval="1d")
                       .values("ticker").annotate(last=Max("date"))}
 
+    # Stored closes are adjusted as of their fetch: a split after the last stored bar puts the appended bars on a
+    # new basis (fake -50% on a 2:1), so those tickers get a full rebuild. shortcut: a split ex-date bar stored
+    # before run_corp_actions saw the split is missed; dividend drift (small) is not handled.
+    from core.models import CorporateAction
+    resplit = {tk for tk, d in CorporateAction.objects.filter(action_type="split", ticker__in=tickers, ex_date__lte=today)
+               .values_list("ticker", "ex_date") if last_by_ticker.get(tk) and d > last_by_ticker[tk]}
+
     BULK_WINDOW = 20                                       # days back the bulk path will refresh (covers short gaps)
-    us_bulk = [t for t in tickers if "." not in t
+    us_bulk = [t for t in tickers if "." not in t and t not in resplit
                and last_by_ticker.get(t) is not None
                and last_by_ticker[t] >= today - timedelta(days=BULK_WINDOW)]
     us_bulk_set = set(us_bulk)
@@ -1490,7 +1505,7 @@ def import_candles_eodhd_task(jobs=3):
     # ── INDIVIDUAL path: full rebuilds + non-US + far-behind US ──
     def _plan(tk):
         last = last_by_ticker.get(tk)
-        if last is None or last < trunc_cut:
+        if last is None or last < trunc_cut or tk in resplit:
             return tk, "full", (today - timedelta(days=int(YEARS * 365.25))).isoformat(), None
         start = last - timedelta(days=3)                   # small trailing window; final replaces partials
         return tk, "inc", start.isoformat(), start
