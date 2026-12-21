@@ -11892,3 +11892,24 @@ Buckets flip between periods, so level rules are noise:
 - w = VIX/20 clipped at 1.5 / 2.0: 2.14 / 2.03.
 Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+ at 2.23.
 >>>>>>> deck/rotation-j6d-6db8
+
+Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
+and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
+bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
+raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
+when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+## 2026-12-21: month seasonality of the S&P 500 / SPY — can the calendar predict a down month? (`engine/experiments/month_seasonality{,2,3}.py`, `docs/seasonality_research.md`)
+
+^GSPC 1928+, SPY TR 1993+, IS 1950-89 / OOS 1990+, T-bill cash. The asked rule fails: after 3+ up months P(down)
+40% IS / 37% OOS / 36% SPY (base 42 / 36 / 35%); 4-5+ up flips sign IS vs OOS; 3+ neutral happened 7 times since 1928
+and 2+ neutral is followed by *up* months (20% down). September alone is the only weak month (55% down since 1928,
+p 0.005, mean -1.1%). Main finding: it is September *below the 10-month MA* (70% down IS and OOS, mean -2.4 / -3.7%,
+P(< -5%) 30 / 60%; above the MA Sep is normal). Below the MA, IS-ranked Feb / Jun / Sep are down 64-75% in both halves,
+Oct / Apr rebound (22-31% down). "Skip Feb/Jun/Sep if below MA" (picked IS, in market 92-94%): CAGR 7.9% vs 6.1%
+IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses in the 2010s (-29 pts SPY), wins
+2000s / 2020s; OOS rests on 26 skipped months. "Below MA but hold Apr/Oct/Nov": SPY 13.0% / DD -22% vs trend filter
+9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
+(90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
+score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+>>>>>>> deck/rotation-lcv-002d
