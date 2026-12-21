@@ -49,3 +49,31 @@ if __name__ == "__main__":
         r = pd.Series([q[4] for q in T if q[2] != -2], [q[0] for q in T if q[2] != -2])
         e = sim(T, 5, .002, cal, mb, True)[3].pct_change().fillna(0)
         print(f"{lab:44} {f(r[:'2019'])} | {f(r['2020':])}   {stats(e)} | {stats(e[:'2019'])} | {stats(e['2020':])}")
+
+
+def scalp(x=.01, keep=.03, out=None, sig_only=False):
+    """buy at +x intraday after a WATCH day; keep as a 21d trade if the day closes >= +keep (sig_only: only if it is a 4% day signal),
+    else sell at the close, or at +out if the high reached it (shortcut: daily bars can't tell if +out came after the fill, optimistic)"""
+    sig = {(q[3], q[0]) for q in trades(21)}
+    tr = [q for q in trades(21) if q[2] == -2]
+    for t in U:
+        b = px[t].dropna()
+        o, h, c, C = b.Open.values, b.High.values, b.Close.values, b.Close
+        rs = rsi(C)
+        dd = c / C.rolling(252, min_periods=1).max().values - 1
+        d35, d30 = div2(c, rs, 35, 5, 30), div2(c, rs, 30, 5, 30)
+        watch = (dd <= -.2) & (dd > -.5) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
+        for i in np.flatnonzero(watch[:-1]) + 1:
+            lim = c[i - 1] * (1 + x)
+            if b.index[i].year < 2013 or i + 22 > len(b) or h[i] < lim:
+                continue
+            e = max(o[i], lim)
+            if not ((t, b.index[i + 1]) in sig if sig_only else c[i] >= c[i - 1] * (1 + keep)):
+                xp = c[i - 1] * (1 + out) if out and h[i] >= c[i - 1] * (1 + out) and o[i] < c[i - 1] * (1 + out) else c[i]
+                tr.append((b.index[i], b.index[i], 1, t, xp / e - 1, pd.Series([c[i] / e], b.index[i:i + 1])))
+                continue
+            hit = np.flatnonzero(h[i + 1:i + 22] >= e * 1.2)
+            n = hit[0] + 1 if hit.size else 21
+            r = max(.2, o[i + n] / e - 1) if hit.size else c[i + 21] / e - 1
+            tr.append((b.index[i], b.index[i + n], 0, t, r, pd.Series(c[i:i + n + 1] / e, b.index[i:i + n + 1])))
+    return sorted(tr, key=lambda q: q[0])

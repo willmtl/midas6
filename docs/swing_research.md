@@ -1655,6 +1655,26 @@ Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trade
 
 Nothing cuts the −33% without giving up return. Swing stops deepen the drawdown (sold near the low, back into the momentum book); top 3 trims 1 pt of drawdown for 11 pts of return; looser QQQ exits add drawdown. The base (QQQ > 200d, top 2, no stop) stays.
 
+## Improving momentum without hindsight (`python mom_pit.py`)
+
+Each year's top N by prior-year dollar volume (DB, 2018+), monthly, QQQ switch, 0.1% cost. CAGR / DD / Sharpe, 2018+ | 2021+.
+
+| variant | N=10 | N=20 |
+|---|---|---|
+| top 2 by 126d, QQQ > 200d (base) | 36.5 / -38 / 1.04 \| 25.2 / -38 | 37.3 / -43 / 0.97 \| 19.6 / -43 |
+| top 3 by 126d | 30.8 / -34 \| 26.2 / -33 | 26.2 / -45 \| 17.4 |
+| top 2 by 63d | 44.8 / -43 \| 37.4 | 27.5 / -54 \| 20.8 |
+| top 2 by 189d | 30.7 / -51 \| 18.8 | 34.1 / -56 \| 19.7 |
+| top 2 by 252d | 40.1 / -37 \| 40.7 / -34 | 24.2 / -57 \| 14.7 |
+| top 2 by blended 63/126/252d rank | 38.3 / -35 \| 32.4 | 31.0 / -51 \| 18.7 |
+| inverse-vol weights | 30.2 / -35 \| 22.5 | 36.3 / -42 \| 22.8 |
+| rank by 126d return / vol | 32.7 / -36 \| 22.2 | 24.6 / -47 \| 14.6 |
+| only picks up over 126d | 34.9 / -38 \| 23.2 | 37.5 / -43 \| 19.9 |
+| **QQQ > 150d switch** | **39.9 / -35 / 1.12 \| 30.3 / -35** | **37.4 / -40 / 0.98 \| 21.6 / -40** |
+| QQQ 2018+ | 18.3 / -35 \| 14.4 / -35 | |
+
+Lookback and weighting changes flip sign between N=10 and N=20: noise. The 150d switch is the only change that helps on the Mag 7 (54.6 / -29 vs 53.4 / -32), PIT N=10 and PIT N=20, and drawdown is lower in all three: **adopt QQQ > 150d as the momentum switch**.
+
 ### Only the rebounds that work: market gates vs stock confirmation (backend/mix_gate.py)
 
 21d 4% day swing trades, mix N=5 with idle cash in the momentum book. Trades: n, mean, win, worst 2013-19 | 2020+; mix CAGR / DD 2013+ | 2013-19 | 2020+.
@@ -1692,3 +1712,101 @@ Limit at prior close x 1.02 / 1.03 on a day after a WATCH (or the open if it gap
 | +3%, sold at the close if no 4% signal | | | 54.1/−33 | 48.6/−28 | 59.8/−33 |
 
 The +2-3% fill is worth ~5 pts a year on the days that do close +4%, but intraday you can't tell those from the false starts: +2% touches without a 4% signal are 92 a year (+3%: 50) vs ~13 real signals, mean −0.2% / −0.4% each sold the same close (−0.4% / −0.6% after cost), and held 21 days they are ordinary trades with deep losers. Net, buying at +2-3% loses to waiting for the close. Untested: an intraday rule that separates the two (time of day, volume by the hour; needs intraday bars).
+
+## Intraday momentum check (backend/mix_momentum.py)
+
+Can 5-min bars tell a real 4% day from a false start? WATCH days (2nd dip set up, 2017+, Polygon 5-min bars, 2,056 days touching +1%).
+Buy at the first 5-min bar >= +x% that passes the check (above session VWAP, volume pace vs the 20d average, QQQ up, not before a time);
+keep 21d (+20%, no stop) if the day closes >= +3%, else sell at the close. Mix N=5, idle cash in the momentum book, 0.2% cost.
+
+| entry | buys/yr | kept | same-day mean | kept mean | mix 2017+ | 2017-19 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| next open after the 4% close (base) | ~13 | all | | | 59.9/−33 | 50.7/−18 | 64.0/−33 |
+| +1%, no check | 188 | 23% | −0.78% | 6.4% | 42.7/−44 | 40.1/−24 | 43.8/−44 |
+| +1% VWAP + pace 1.5x | 118 | 32% | −1.04% | 6.2% | 47.0/−44 | 40.8/−26 | 49.7/−44 |
+| +1% VWAP + pace 2x | 87 | 36% | −1.19% | 6.6% | 50.1/−37 | | |
+| +1% VWAP + pace 1.5x from 10:00 | 81 | 40% | −1.22% | 5.8% | 49.7/−43 | | |
+| +2% VWAP + pace 1.5x | 66 | 52% | −1.78% | 6.0% | 49.6/−46 | | |
+| +2% VWAP + pace 1.5x from 10:00 | 55 | 55% | −1.77% | 5.6% | 50.3/−45 | 44.2/−25 | 53.0/−45 |
+| +2% VWAP + pace 1.5x from 14:00 | 16 | 76% | −0.94% | 2.6% | 51.8/−48 | 42.0/−25 | 56.2/−48 |
+
+No check works. Volume pace (and VWAP + pace) is the only one that raises the share of days that go on to close +3%
+(23% -> 36-40% at +1%, 40% -> 57% at +2%), but the days it lets through and then fade cost more (−1 to −2% each), and they still
+outnumber the real signals 3-5 to 1. QQQ up and above-VWAP add nothing. Waiting to 14:00 leaves too little of the move (kept mean 2.6%).
+Every variant loses to the base in both periods, and drawdown is deeper (−37 to −48 vs −33). Keep buying at the next open after
+the 4% close (or the ≤3-session confirm from mix_gate.py). Caveats: 2017+ only, hindsight ST list; the scalp's +2% exit
+(mix_intraday.scalp) is optimistic on daily bars and also lost.
+
+Same-day stop after the intraday buy (stopped = sold that day, no keep). Fills at the stop level are optimistic (no slippage).
+
+| entry | stop | kept | same-day mean | mix 2017+ | 2017-19 | 2020+ |
+|---|---|---|---|---|---|---|
+| +1% VWAP + pace 2x | none | 36% | −1.19% | 50.1/−37 | | |
+| +1% VWAP + pace 2x | −0.5% | 12% | −0.56% | 54.1/−36 | 44.3/−16 | 58.5/−36 |
+| +1% VWAP + pace 2x | −1% | 21% | −0.81% | 52.1/−37 | 41.7/−24 | 56.9/−37 |
+| +1% VWAP + pace 2x | −2% | 26% | −1.11% | 51.5/−37 | 40.5/−25 | 56.4/−37 |
+| +1% VWAP + pace 2x | 5-min close < VWAP | 7% | −0.55% | 51.7/−36 | 38.2/−33 | 57.9 |
+| +2% no check | 5-min close < VWAP | 14% | −0.66% | 49.8/−51 | 47.1/−24 | 51.0/−51 |
+
+A tight stop halves the cost of a fade but also shakes out most of the real 4% days (kept 36% -> 12%). Best case (−0.5%) still
+trails the next-open entry by ~5-6 pts in both periods.
+
+## RSI < 35, then MACD green (backend/mix_macd.py)
+
+RSI < 35, then MACD (12/26/9) crosses its signal within 5 sessions, with a +4% day in the last 4. Next open, +20% / 21d / no stop,
+mix N=5 with idle cash in the momentum book, ST list 2013+.
+
+| rule | trades/yr | mean | win | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|---|
+| 4% day playbook (base) | 17 | 7.7% | 77% | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| RSI<35 + MACD green + 4% day, any drop | 32 | 3.4% | 61% | 54.6/−33 | 48.4/−26 | 61.1/−33 |
+| same, drop −10% or more | 30 | 3.5% | 61% | 56.1/−33 | 49.2/−26 | 63.4/−33 |
+| same, drop −20% or more | 23 | 4.2% | 62% | 55.8/−33 | 52.9/−27 | 58.7/−33 |
+| same, RSI<30, drop −20% | 12 | 3.9% | 61% | 51.9/−34 | 50.5/−26 | 53.3/−34 |
+| same without the 4% day, drop −20% | 71 | 3.0% | 62% | 47.5/−35 | 37.2/−31 | 58.7/−35 |
+
+Loses to the playbook in both periods; per trade it earns about half (3-4% vs 7.7%, win 61% vs 77%). The 2nd-dip divergence is
+what the MACD cross doesn't capture. The 4% day is doing the work: without it the rule fires 71 times a year at 3.0%.
+
+6-session windows (MACD green within 6 sessions of RSI < 35, a +4% day in the last 6):
+
+| windows (MACD / 4% day), drop −20% | trades/yr | mean | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|
+| 5 / 4 | 23 | 4.2% | 55.8/−33 | 52.9/−27 | 58.7/−33 |
+| 6 / 6 | 27 | 4.1% | 60.0/−31 | 53.8/−27 | 66.5/−31 |
+| 6 / 8 | 28 | 4.2% | 59.9/−31 | 53.9/−27 | 66.1/−31 |
+| 8 / 6 | 29 | 4.4% | 60.2/−31 | 54.4/−27 | 66.3/−31 |
+| 8 / 8 | 32 | 4.5% | 59.3/−33 | 54.6/−27 | 64.2/−33 |
+| 6 / 6, any drop | 38 | 3.5% | 58.5/−30 | 48.9/−26 | 68.8/−30 |
+| 6 / 6, drop −10% | 37 | 3.6% | 59.8/−30 | 49.2/−26 | 71.3/−30 |
+| playbook + 6 / 6 −20%, N=5 | | | 57.6/−33 | 53.1/−26 | 62.4/−33 |
+
+With windows of 6+ sessions and the −20% drop it edges the playbook in both periods (60/−31 vs 58.3/−33; 2013-19 +1 pt,
+2020+ +2 pts), stable across 6-8 sessions. Small: within noise of one rule choice. Any drop / −10% win 2020+ only. Adding it
+on top of the playbook doesn't help (the slots are already full).
+
+### Grid, rolling Sortino, holds, tails (backend/mix_macd_grid.py, mix_macd_so.py)
+
+Drop depth on 6/6 (12/26/9, RSI<35, 4% day): −20% 60.0/−31, −30% 58.3/−40, −40% 54.6/−38, −50% 54.5/−39, −60% 53.6/−37
+(deeper = fewer trades, more idle cash, drifts toward the momentum book alone).
+
+Grid of 864 (RSI 30/35/40, MACD window 6/8/10, 4% window 6/8, up day 3/4/5%, drop −15/−20/−25/−30% vs a 126/252d high,
+MACD 12/26/9 or 8/21/5). Picking on 2013-19 fails out of sample: the top 15 by 2013-19 Sortino make 55-58% in 2020+ vs 64.0.
+162 beat the playbook in 2013-19, only 17 of those also in 2020+. Drop depth flips sign between periods (deeper helps 2013-19,
+hurts 2020+); the windows (6-10) and the MACD speed barely matter. The both-period winners cluster at RSI<35, up day 3%,
+drop −30%/252, MACD 8/21/5: 61.8/−35 (55.2/−25 | 68.7/−35) but with a deeper 2020+ DD than the playbook.
+
+Stock's rolling Sortino (21/63/126d) at the signal as a filter: no window/side beats the unfiltered 6/6 −20%.
+Holds: 30d 60.7/−40, 42d 61.0/−35 (53.3/−27 | 69.1/−35): more return, deeper DD.
+
+Tails and 2020-23 / 2024+ (per-trade %, mix N=5):
+
+| rule | n | q10/25/50/75/90 | >= +20% | <= −15% | 2020-23 | 2024+ |
+|---|---|---|---|---|---|---|
+| playbook | 242 | −6/0/7/20/20 | 26% | 2% | 92.4/−33 | 32.2/−27 |
+| 6/6 −20% | 381 | −10/−4/4/13/20 | 18% | 4% | 91.5/−31 | 37.9/−31 |
+| RSI<35 8/8 3% −30% 8/21/5 | 423 | −10/−4/4/13/20 | 20% | 5% | 98.8/−35 | 35.2/−34 |
+
+The MACD rules trade more often with a fatter left tail; the playbook's trades are better one by one. The mix edge comes from
+filling slots more often. 6/6 −20% stays the most robust pick (wins 2013-19, 2020+ and 2024+, shallowest DD overall).
+Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
