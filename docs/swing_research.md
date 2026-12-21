@@ -1139,3 +1139,24 @@ Point-in-time universe: top 100 by prior-year dollar volume among $5B+ revenue c
 The fixed list (today's winners) adds about 2-3% per trade; the rules still earn +4-6% per trade on names picked without
 hindsight. A wider PIT universe doubles the signals (less idle cash) at a lower mean. Dollar volume alone is unusable:
 adjusted price x raw volume ranks reverse-split penny stocks at the top.
+
+Portfolio 2017-2026 (swing_pit.py; ranked, 0.2% cost, daily mark-to-market, CAGR / max DD; SPY 13.9% / -34%):
+
+| Universe | N | trades | cash idle | idle in SPY |
+|---|---|---|---|---|
+| fixed ST | 3 | 77 | 9.8% / -16% | 21.5% / -25% |
+| fixed ST | 10 | 125 | 6.5% / -11% | 17.4% / -30% |
+| PIT | 3 | 143 | 2.8% / -55% | 13.0% / -49% |
+| PIT | 10 | 262 | 7.5% / -19% | 18.2% / -35% |
+| PIT, no RSI first < 25 | 3 | 111 | 4.6% / -24% | 13.7% / -30% |
+| PIT, no RSI first < 25 | 10 | 202 | 6.0% / -15% | 17.3% / -30% |
+
+- Without hindsight, 3 positions is a bad idea (-55%: concentrated in names that kept crashing); spread to ~10.
+- RSI first < 25 (-50% drops) carries the PIT drawdown; dropping it halves the drawdown at a similar return.
+- Realistic expectation: ~17-18%/yr with idle cash in SPY vs SPY 13.9%, at about SPY's drawdown. The fixed-list 21.5% is
+  inflated by hindsight.
+
+## Own IV in the portfolio (engine/experiments/own_iv_portfolio.py, ST signals 2020-03+, cached chains)
+Only 42 signals have cached IV; 8 IV-not-lower (+11.2% per trade, 75% win) vs 34 lower (+5.2%, 77%).
+As a hard filter it leaves 6 trades (cash idle, 1.5-2.4%/yr); as a rank it changes nothing (9.0% vs 9.6% at N=3).
+Too few signals to use; keep it as an alert note only.

@@ -4,24 +4,9 @@ import numpy as np, pandas as pd, yfinance as yf
 from exits import bracket, days
 from swing_scanner import ST, scan
 
-px = yf.download(ST + ["SPY"], start="1998-01-01", auto_adjust=True, progress=False, group_by="ticker")
-EX = {"old: +10/+20, -20 stop": lambda dd: (.2 if dd <= -.4 else .1, -.2), "new: +20, no stop": lambda dd: (.2, -9)}
-T = {x: [] for x in EX}
-spy = px["SPY"].Close.loc["1999":]
-for t in ST:
-    b = px[t].dropna()
-    o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
-    for d, _, k, dd, *_ in scan(t, b.Close, len(b)):
-        i = b.index.get_loc(pd.Timestamp(d))
-        if d.year >= 1999 and i + 22 <= len(b):
-            for x, f in EX.items():
-                tp, sl = f(dd)
-                n = days(o, h, l, i, 21, tp, sl)
-                T[x].append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, tp, sl),
-                             pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
 
 
-def sim(tr, N, cost, park=False, rank=False):
+def sim(tr, N, cost, spy, park=False, rank=False):
     """park: idle cash sits in SPY (bought/sold at the close)"""
     P = spy if park else pd.Series(1., spy.index)
     E = {}
@@ -39,9 +24,25 @@ def sim(tr, N, cost, park=False, rank=False):
     return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min()
 
 
-print(f"SPY buy & hold 1999+: CAGR {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}%  max DD {100 * (spy / spy.cummax() - 1).min():.0f}%")
-print("exit                     N  trades  cash idle: CAGR maxDD   ranked        idle in SPY   ranked   (cost 0.2%)")
-for x, tr in T.items():
-    for N in (3, 5):
-        r = [sim(tr, N, .002, pk, rk) for pk in (False, True) for rk in (False, True)]
-        print(f"{x:<24} {N:>2}  {r[0][0]:>4}  " + "   ".join(f"{c:5.1f}% {m:4.0f}%" for _, c, m in r))
+if __name__ == "__main__":
+    px = yf.download(ST + ["SPY"], start="1998-01-01", auto_adjust=True, progress=False, group_by="ticker")
+    EX = {"old: +10/+20, -20 stop": lambda dd: (.2 if dd <= -.4 else .1, -.2), "new: +20, no stop": lambda dd: (.2, -9)}
+    T = {x: [] for x in EX}
+    spy = px["SPY"].Close.loc["1999":]
+    for t in ST:
+        b = px[t].dropna()
+        o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
+        for d, _, k, dd, *_ in scan(t, b.Close, len(b)):
+            i = b.index.get_loc(pd.Timestamp(d))
+            if d.year >= 1999 and i + 22 <= len(b):
+                for x, f in EX.items():
+                    tp, sl = f(dd)
+                    n = days(o, h, l, i, 21, tp, sl)
+                    T[x].append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, tp, sl),
+                                 pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
+    print(f"SPY buy & hold 1999+: CAGR {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}%  max DD {100 * (spy / spy.cummax() - 1).min():.0f}%")
+    print("exit                     N  trades  cash idle: CAGR maxDD   ranked        idle in SPY   ranked   (cost 0.2%)")
+    for x, tr in T.items():
+        for N in (3, 5):
+            r = [sim(tr, N, .002, spy, pk, rk) for pk in (False, True) for rk in (False, True)]
+            print(f"{x:<24} {N:>2}  {r[0][0]:>4}  " + "   ".join(f"{c:5.1f}% {m:4.0f}%" for _, c, m in r))

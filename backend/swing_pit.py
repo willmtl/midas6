@@ -8,7 +8,8 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 from django.db import connection
-from exits import bracket
+from exits import bracket, days
+from swing_portfolio import sim
 from swing_scanner import ST, scan
 
 with connection.cursor() as cur:
@@ -22,20 +23,30 @@ etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EF
        "XLK", "XLV", "XLI", "XLU", "XLP", "XLY", "XBI", "KRE", "IEF", "SH", "SPXL", "SPXS", "TNA", "TZA", "VOO", "IVV", "VTI", "FXI", "EWZ", "SDS", "SSO", "UPRO"}
 dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
 top = {y + 1: set(g.nlargest(100, "dv").t) for y, g in dv.groupby("y")}
-names = sorted(set().union(*top.values()) | {t.replace("-", ".") for t in ST})
+names = sorted(set().union(*top.values()) | {t.replace("-", ".") for t in ST} | {"SPY"})
 C = pd.DataFrame(list(__import__("core.models", fromlist=["Candle"]).Candle.objects.filter(ticker__in=names, interval="1d")
                       .values_list("ticker", "date", "open", "high", "low", "close")), columns=["t", "d", "o", "h", "l", "c"])
-out = []
-for t, b in C.groupby("t"):
+out, tr = [], []
+spy = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(float).sort_index().loc["2017":]
+for t, b in C[C.t != "SPY"].groupby("t"):
     b = b.sort_values("d").set_index(pd.to_datetime(b.d.sort_values()).values).astype({k: float for k in "ohlc"})
     o, h, l, c = b.o.values, b.h.values, b.l.values, b.c.values
     for d, _, k, dd, *_ in scan(t, b.c, len(b)):
         i = b.index.get_loc(pd.Timestamp(d))
         if d.year >= 2017 and i >= 252 and i + 22 <= len(b):
             out.append((k, t, d.year, t in top.get(d.year, ()), t.replace(".", "-") in ST, 100 * bracket(o, h, l, c, i, 21, .2, -9)))
+            n = days(o, h, l, i, 21, .2, -9)
+            tr.append((out[-1][3], out[-1][4], (b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, out[-1][5] / 100,
+                                                pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1]))))
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])
 agg = dict(n=("r", "size"), mean=("r", "mean"), median=("r", "median"), win=("r", lambda x: 100 * (x > 0).mean()), worst=("r", "min"))
 pd.set_option("display.width", 200)
 for lab, m in (("fixed ST list", o.st), ("PIT top-100 dollar volume", o.pit), ("PIT, not in ST", o.pit & ~o.st)):
     print(f"\n{lab}\n" + o[m].groupby("rule").agg(**agg).round(1).to_string())
 print("\nPIT names not in ST:", ", ".join(sorted(set(o[o.pit & ~o.st].t))))
+
+print(f"\nportfolio 2017+, ranked, cost 0.2% (CAGR / max DD, daily mark-to-market); SPY {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}% / {100 * (spy / spy.cummax() - 1).min():.0f}%")
+for lab, j, f in (("fixed ST list", 1, lambda q: 1), ("PIT universe", 0, lambda q: 1), ("PIT, no RSI<25", 0, lambda q: q[2] > -2)):
+    for N in (3, 5, 10):
+        r = [sim([q for *m, q in tr if m[j] and f(q)], N, .002, spy, pk, True) for pk in (False, True)]
+        print(f"{lab:<14} N={N:<2} trades {r[0][0]:>4}   cash idle {r[0][1]:5.1f}% {r[0][2]:4.0f}%   idle in SPY {r[1][1]:5.1f}% {r[1][2]:4.0f}%")
