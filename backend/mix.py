@@ -3,10 +3,10 @@
 import pandas as pd, yfinance as yf
 from exits import bracket, days
 from mag7 import M7, P, Q, mom, run, stats
-from swing_portfolio import sim
+from swing_portfolio import sim, trend
 from swing_scanner import ST, scan
 
-sw = Q > Q.rolling(150).mean()   # 150d: wins on Mag 7, PIT 10 and PIT 20 (mom_pit.py)
+sw = trend(Q, "sma150")   # 150d: wins on Mag 7, PIT 10 and PIT 20 (mom_pit.py)
 mr = run(mom(P, sw=sw))   # momentum book daily returns, 2013+
 mb = (1 + mr).cumprod()
 qb = (1 + Q.pct_change().fillna(0) * sw.shift().fillna(False)).cumprod().loc["2013":]   # QQQ only above its 200d

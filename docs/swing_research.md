@@ -1786,3 +1786,20 @@ With windows of 6+ sessions and the −20% drop it edges the playbook in both pe
 on top of the playbook doesn't help (the slots are already full).
 
 Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
+
+## Moving-average switches: EMA crossovers vs simple averages (`SW=ema50/100` etc.)
+
+`SW` sets the market switch: `sma150` = close over its 150d simple average, `ema50/100` = 50d EMA over 100d EMA. Crash-bounce: switch on SPY for idle cash (default sma200). Momentum and mix: switch on QQQ (default sma150). CAGR / DD.
+
+| switch | Mag 7 mom | mom PIT 10 | mom PIT 20 | mix ST N=10 | CB ST N=10 | CB PIT N=10 | CB PIT 2021+ N=10 |
+|---|---|---|---|---|---|---|---|
+| sma150 | **54.5 / -29** | **39.9 / -35** | 37.4 / -40 | **59.2 / -34** | 11.4 / -27 | 18.6 / -33 | 22.9 / -17 |
+| sma200 | 53.4 / -32 | 36.5 / -38 | 37.3 / -43 | 58.5 / -34 | 11.9 / -26 | 19.4 / -33 | 21.6 / -16 |
+| ema25/50 | 45.0 / -33 | 24.2 / -38 | 26.5 / -48 | 50.2 / -32 | 11.9 / -29 | 19.7 / -28 | 21.0 / -18 |
+| ema50/100 | 47.4 / -48 | 29.1 / -48 | 30.1 / -51 | 54.2 / -38 | **13.1 / -27** | **19.6 / -34** | **23.6 / -15** |
+| ema100/200 | 50.4 / -48 | 37.4 / -48 | 40.8 / -51 | 53.7 / -44 | 12.1 / -30 | 17.4 / -35 | 21.2 / -20 |
+| ema50/200 | 51.7 / -48 | 37.2 / -48 | 43.3 / -51 | 56.4 / -38 | 12.7 / -30 | 17.3 / -35 | 20.7 / -17 |
+
+Momentum and mix: every EMA cross is worse; the slow crosses flip late and hold through -48%. Keep sma150.
+Crash-bounce idle cash: EMA 50/100 beats sma200 on all three samples (+1.2, +0.2, +2.0 CAGR, DD within 1 point). The switch only moves the idle SPY cash, so the gain is small and possibly noise. Candidate, not adopted.
+Wheel (put gate): every switch loses, see engine/RESEARCH_LOG.md 2026-12-21.

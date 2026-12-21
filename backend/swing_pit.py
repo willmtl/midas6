@@ -8,7 +8,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 from exits import bracket, days
-from swing_portfolio import research, sim
+from swing_portfolio import research, sim, trend
 from swing_scanner import ST, scan, pit_top
 
 top = pit_top(int(os.environ.get("PIT_N", 100)))   # PIT_N=200: a wider list
@@ -33,7 +33,7 @@ X = int(os.environ.get("H", 21)), float(os.environ.get("TP", .2)), float(os.envi
 F = compile(os.environ.get("FILT", "True"), "FILT", "eval")   # research entry filter on o/h/l/c/i/dd/ret/k
 if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +20 / 21d, idle in SPY above its 200d)
     S0 = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(float).sort_index()
-    tp = (1 + S0.pct_change().fillna(0) * (S0 > S0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["2017":]
+    tp = (1 + S0.pct_change().fillna(0) * trend(S0, "sma200").shift().fillna(False)).cumprod().loc["2017":]
     q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, *X), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
          for pit, k, t, ix, o, h, l, c, i, dd, rr, ret in S if pit and ("25" not in k or os.environ.get("ALL25")) and eval(F, dict(o=o, h=h, l=l, c=c, i=i, dd=dd, ret=ret, k=k))
          for n in [days(o, h, l, i, *X)]]
