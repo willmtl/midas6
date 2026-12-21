@@ -1046,3 +1046,24 @@ def run_backtest_decomp():
     else:
         logger.info("backtest decomp done: %s", proc.stdout[-600:])
     return proc.returncode
+
+
+@shared_task
+def run_swing_scanner():
+    """After the close: crash-bounce scanner (swing_scanner.py, docs/swing_research.md) on today's closes; Slack-alerts BUY/WATCH lines."""
+    import os, subprocess
+    proc = subprocess.run(["python", "-u", "/app/swing_scanner.py", "1"], cwd="/app", capture_output=True, text=True, timeout=1200)
+    if proc.returncode != 0:
+        logger.error("swing_scanner failed (rc=%s): %s", proc.returncode, proc.stderr[-2000:])
+        return proc.returncode
+    if "nothing firing" in proc.stdout:
+        logger.info("swing_scanner: nothing firing")
+        return 0
+    text = "*Crash-bounce scanner* (buy next open; +10%/+20% target, -20% stop, 21 sessions)\n```" + proc.stdout.strip() + "```"
+    webhook = os.environ.get("FRESH_ALERT_WEBHOOK")
+    if webhook:
+        from api.tasks import _post_slack
+        _post_slack(webhook, text)
+    else:
+        logger.warning("FRESH_ALERT_WEBHOOK not set — swing_scanner alert logged only:\n%s", text)
+    return 0

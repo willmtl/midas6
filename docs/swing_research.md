@@ -1052,3 +1052,18 @@ Holds in every band for the plain divergence (e.g. -40: 59/45/14 vs 45/16/8). Sm
 
 ## 4% on the close or on the intraday high? (H=21, stocks; n, +10/20%)
 Close. High 4%+ above the prior close (any close) adds signals but is worse or equal: -20 187, 40/6 vs close 126, 43/6; 2nd dip version -20 64, 50/6 vs 43, 53/9; -25 88, 42/16 vs 62, 48/18. Faded days (high 4%+, close < 4%) are the weak part: -20 61, 34/5; -25 45, 36/11.
+
+## Scanner (backend/swing_scanner.py)
+Runs the playbook on the latest closes; Celery beat `swing-scanner-close` weekdays 21:40 UTC, Slack alert via FRESH_ALERT_WEBHOOK
+(task `run_swing_scanner`). Stocks firing get their own-IV check (ThetaData EOD, through the prior session).
+Backtest (backend/swing_backtest.py, yfinance full history, next open, 21 sessions; n, best median, +10/+20 before -20%, bracket mean / worst / win%):
+
+| Rule (since 1999) | n | best | +10/+20 | trade | worst | win |
+|---|---|---|---|---|---|---|
+| 2nd dip < 35 + 4% day (-20..-40) | 498 | +10.8% | 52/20 | +2.4% | -35% | 68% |
+| 2nd dip < 30 + 4% day (-40..-50) | 80 | +14.6% | 64/35 | +4.8% | -33% | 65% |
+| RSI first < 25 (-50+) | 141 | +24.0% | 67/51 | +6.4% | -41% | 65% |
+| SPY/QQQ 2nd dip < 30 (-30+) | 11 | +13.5% | 64/27 | -0.4% | -20% | 36% |
+
+Matches the research counts (79 vs 80, 491 vs 498). All history (pre-1999 included) is weaker: 845 signals 47/16, 149 at 54/28.
+Worst trades go past -20%: gap-downs through the stop.
