@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-OUT = "engine/reports/month_seasonality.txt"
+OUT = "engine/reports/month_seasonality.md"
 lines = []
 
 
@@ -202,5 +202,5 @@ if __name__ == "__main__":
             flag = f(df).fillna(False)
             say(f"{nm:<24} {perf(df.nxt.where(~flag, 0.0))}")
 
-    open(OUT, "w").write("\n".join(lines) + "\n")
+    open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
     print("wrote", OUT)

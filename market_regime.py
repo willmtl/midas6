@@ -15,6 +15,8 @@ import warnings
 warnings.filterwarnings("ignore")
 
 import numpy as np
+import time
+
 import pandas as pd
 import yfinance as yf
 from pathlib import Path
@@ -26,11 +28,14 @@ def get_market_data(period="5y"):
     """Download VIX, SPY, UUP, GLD, SLV, TLT, BTC for regime tagging."""
     cache_file = CACHE_DIR / "market_regime.pkl"
 
+    stale = None
     try:
         if cache_file.exists():
             df = pd.read_pickle(cache_file)
             if len(df) > 100:
-                return df
+                if time.time() - cache_file.stat().st_mtime < 86400:
+                    return df
+                stale = df   # older than a day: refresh, keep this if the download fails
     except Exception:
         pass
 
@@ -57,7 +62,7 @@ def get_market_data(period="5y"):
             pass
 
     if not frames:
-        return pd.DataFrame()
+        return stale if stale is not None else pd.DataFrame()
 
     df = pd.DataFrame(frames).ffill().dropna()
 

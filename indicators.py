@@ -369,7 +369,7 @@ def compute_rsi_of_sortino(df: pd.DataFrame, window: int = config.SORTINO_WINDOW
 
     # Forward-fill NaN then compute RSI on the full series (matches TradingView)
     sortino_filled = sortino_series.ffill().fillna(0)
-    if sortino_filled.notna().sum() < RSI_PERIOD + RSI_SMA_PERIOD + 5:
+    if sortino_series.notna().sum() < RSI_PERIOD + RSI_SMA_PERIOD + 5:
         return {
             "rsi_sort": None, "rsi_sort_sma": None,
             "rsi_sort_above_sma": False, "rsi_sort_crossover": False,

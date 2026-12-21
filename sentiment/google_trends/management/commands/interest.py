@@ -4,7 +4,9 @@ import urllib.error
 from datetime import UTC, date, datetime, timedelta
 
 from django.core.management.base import BaseCommand
-from django.db.models import Max
+from django.db import transaction
+from django.db.models import F, Max
+from django.db.models.functions import Round
 
 from google_trends import api
 from google_trends.models import Interest, QueryBrand
@@ -28,9 +30,15 @@ class Command(BaseCommand):
                 self.stdout.write(f"stopped at {term!r}: {e}")  # 429: rate limited, next run continues
                 return
             # Google weeks start on Sunday; stored on the Monday like Video.week
-            Interest.objects.bulk_create(
-                [Interest(term=term, week=datetime.fromtimestamp(int(p["time"]), UTC).date() + timedelta(days=1),
-                          value=p["value"][0]) for p in points],
-                update_conflicts=True, unique_fields=["term", "week"], update_fields=["value"])
+            new = {datetime.fromtimestamp(int(p["time"]), UTC).date() + timedelta(days=1): p["value"][0] for p in points}
+            with transaction.atomic():
+                if new:
+                    # each fetch is 0-100 of its own window's peak: put weeks older than it on the new scale via the overlap
+                    old = dict(Interest.objects.filter(term=term, week__in=new).values_list("week", "value"))
+                    if sum(old.values()):
+                        Interest.objects.filter(term=term, week__lt=min(new)).update(
+                            value=Round(F("value") * (sum(new[w] for w in old) / sum(old.values()))))
+                Interest.objects.bulk_create([Interest(term=term, week=w, value=v) for w, v in new.items()],
+                                             update_conflicts=True, unique_fields=["term", "week"], update_fields=["value"])
             self.stdout.write(f"{n}/{len(terms)} {term}: {len(points)} weeks")
             time.sleep(10)

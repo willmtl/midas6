@@ -45,17 +45,16 @@ function req(path, method = "GET", body = null) {
   const symbols = raw.split(",").map((s) => s.trim()).filter(Boolean);
   const nSyms = symbols.filter((s) => !s.startsWith("###")).length;
 
-  // delete any existing list with the same name (idempotent re-push)
   const all = JSON.parse((await req("/api/v1/symbols_list/all/")).body);
-  for (const l of all.filter((x) => x.name === NAME)) {
-    const d = await req(`/api/v1/symbols_list/custom/${l.id}/`, "DELETE");
-    console.log(`deleted old "${NAME}" id=${l.id} -> ${d.status}`);
-  }
-
   const res = await req("/api/v1/symbols_list/custom/", "POST", { name: NAME, symbols });
   console.log("create status:", res.status);
   if (res.status >= 200 && res.status < 300) {
     const j = JSON.parse(res.body);
+    // only now delete the old lists with the same name (idempotent re-push), so a failed create keeps them
+    for (const l of all.filter((x) => x.name === NAME && x.id !== j.id)) {
+      const d = await req(`/api/v1/symbols_list/custom/${l.id}/`, "DELETE");
+      console.log(`deleted old "${NAME}" id=${l.id} -> ${d.status}`);
+    }
     console.log(`PUSHED "${j.name}"  id=${j.id}  ${nSyms} symbols (+section headers)`);
   } else {
     console.log("body:", res.body.slice(0, 500));

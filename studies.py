@@ -636,10 +636,10 @@ def _rolling_sortino(df, w=10):
         downside = np.minimum(excess, 0)
         dd = np.sqrt(np.mean(downside**2, axis=1))
         mask = dd > 1e-10
-        ratios = np.where(mask, mean_excess / dd, np.nan)
+        ratios = np.where(mask, mean_excess / np.where(mask, dd, 1), np.where(mean_excess > 0, 9.99, -9.99))   # no down day: indicators.py's sentinel
         # window k covers returns k..k+w-1 → ends at bar k+w-1, so the ratio
-        # belongs at result[k+w-1]. result[w-1:] has len n-w+1 == len(ratios).
-        result[w - 1:] = ratios
+        # belongs at result[k+w-1]; window 0 holds the NaN first return (zeroed), so it is skipped.
+        result[w:] = ratios[1:]
 
     return pd.Series(result, index=df.index)
 
@@ -666,9 +666,9 @@ def _rolling_omega(df, w=10):
         gains = np.sum(np.maximum(windows, 0), axis=1)
         losses = -np.sum(np.minimum(windows, 0), axis=1)
         mask = losses > 1e-10
-        ratios = np.where(mask, gains / losses, np.nan)
-        # window k ends at bar k+w-1 → ratio belongs at result[k+w-1].
-        result[w - 1:] = ratios
+        ratios = np.where(mask, gains / np.where(mask, losses, 1), np.where(gains < 1e-10, np.nan, 99.0))   # no loss: indicators.py's sentinel
+        # window k ends at bar k+w-1 → ratio belongs at result[k+w-1]; window 0 holds the zeroed NaN first return.
+        result[w:] = ratios[1:]
 
     return pd.Series(result, index=df.index)
 

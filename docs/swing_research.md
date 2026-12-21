@@ -2509,3 +2509,26 @@ Neighbours (downside vol, 20d, 30%): cap 1x 48.2/-30 (CAGR lost), 1.25x 52.4/-32
 Pick, downside vol 30% / 20d / cap 1.5x, tails: yearly 2018-26 +4 +35 +243 +33 +26 +124 +90 **-0** +33 (baseline +4 +25 +235 +42 +22 +106 +96 **-15** +17). Worst year -15% becomes ~0%. Worst month -19% is unchanged. With the 5 best months removed: 25.1% vs 25.6% (2020+), 29.3% vs 27.6% (2018+). 2020-23 alone is lower (73.1% vs 76.6%); the gain comes from 2025-26. Exposure while momentum is on: average 1.04x, at the 1.5x cap 25% of days, below 0.5x 5% of days. Needs margin; borrow priced at 6%/yr.
 
 **Plan: momentum (PIT top 10, top 2 by 126d) while QQQ > 200d, sized by 30% / downside vol (20d, lagged, cap 1.5x); else 3 down closes / close > SMA5 pullback at 2x.** CAGR is up and drawdown down in both full windows. Caveat: 7/320 pass, so treat cap 1.25x (52.4/-32, lower leverage) as the conservative fallback.
+
+### 2026-12-21 No-short combo (`swing_wheel/no_short_combo.py`): guarded stack + pullback sleeve + RSI(2) 15-ETF dip-buy (long_only_streams2.mr)
+Guard vol>40% -> stack 50%, 0.2% switch cost. Raw Sharpe | excess-of-bills Sharpe (DTB3 subtracted). full | IS 2020-23 | OOS 2024+.
+RSI2 0%: 42.29 / 2.50 / -10.98 | 42.38 / 2.61 | 42.17 / 2.38 / -9.35; excess 2.30 (IS 2.47, OOS 2.10)
+RSI2 20%: 34.48 / 2.57 / -8.95 | 2.67 | 34.97 / 2.47; excess 2.33 (2.50, 2.13)
+RSI2 30%: 30.70 / 2.62 / -7.92 | 2.70 | 31.47 / 2.53; excess 2.34 (2.51, 2.15)
+RSI2 50%: 23.37 / 2.74 / -5.83 | 22.39 / 2.78 / -5.15 | 24.65 / 2.69 / -4.53; excess 2.36 (2.53, 2.18)
+Read: the no-short ceiling is about 2.7 raw / 2.36 excess of bills; the raw gain is mostly idle cash in the RSI2 stream. Sharpe 4 without shorts not found.
+SPY/IWM wheel at 15:50 blocked: ThetaData AuthenticationError on 2026-12-21 (no numbers). data.py fred cache key is now daily: copied
+engine/.cache/fred/*_202612.parquet to *_20261221 because FRED timed out.
+
+## Sharpe 3 search (2026-12-21, backend/sharpe3.py)
+Goal: Sharpe 3 (mean/std·√252, rf 0). Bases: bare wheel 1.83 (2020-03+); live stack 2.36 at 15:50 (2.07-2.19 on EOD chains).
+Arithmetic: blending in an uncorrelated stream of Sharpe S2 gives √(S1²+S2²). From the stack that needs S2 ≈ 1.85 at corr 0; from the wheel S2 ≈ 2.4. A negative correlation lowers the bar.
+- **ETF mean reversion sleeve** (20 ETFs; 3 down closes in, close>SMA5 out, MOC, 0.02%/side; each active name gets min(1/active, 1/K)):
+  - K5 all: IS 2000-12 13.4%/-25% S0.90; OOS 2013+ 7.7%/-26% S0.69; 2020+ 13.6%/-22% S0.99.
+  - K5 only above 200d: S0.95 / 0.70 / 1.04. K3 all: S1.01 / 0.79 / 1.11. K10 above 200d: S0.82 / 0.78 / 1.18.
+  - Correlation with the wheel is 0.26-0.49, because both are long beta.
+  - Best wheel blend: 0.70 wheel + 0.30 MR K5 above 200d, Sharpe 1.89 vs 1.83, CAGR 24.4% vs 31.3%. **Refuted** as a Sharpe lever.
+- **Crisis payers:**
+  - TSMOM on 8 ETFs (SPY EFA EEM TLT IEF GLD DBC UUP; 12-1 sign, inverse-vol, ~10% vol, monthly): Sharpe 0.34 in 2020+.
+  - TLT+GLD only while SPY < 200d: Sharpe -0.04 in 2020+. Correlation with the wheel is -0.03 (2020-22) and 0.08 (2023+).
+  - Both are too weak to lift the blend. **Refuted.**
