@@ -20,14 +20,30 @@ def why(c, i):   # drop from the 252d high to the signal: QQQ's part (beta x QQQ
     beta = r.iloc[max(j - 252, 1):j + 1].cov(rq.iloc[max(j - 252, 1):j + 1]) / rq.iloc[max(j - 252, 1):j + 1].var()
     drop, mkt = c.iloc[i] / c.iloc[j] - 1, beta * (q.iloc[i] / q.iloc[j] - 1)
     return drop, mkt, mkt / drop, r.iloc[j + 1:i + 1].min()
-rows, K = [], int(os.environ.get("K", 0))   # K: enter K sessions after the signal (late entry)
+first = lambda js, f: next((j for j in js if j + 22 <= len(f[0]) and f[1](j)), None)
+ENTRY = {   # entry index after the signal close s (buy at the next open); None = skipped
+    "k0": lambda s, o, h, l, c: s,
+    "k2": lambda s, o, h, l, c: s + 2,
+    "breakout5": lambda s, o, h, l, c: first(range(s + 1, s + 6), (c, lambda j: c[j] > h[s])),        # close above the signal day's high
+    "breakout10": lambda s, o, h, l, c: first(range(s + 1, s + 11), (c, lambda j: c[j] > h[s])),
+    "pullback10": lambda s, o, h, l, c: first(range(s + 1, s + 11), (c, lambda j: c[j] <= .97 * c[s])),  # 3% below the signal close
+    "hold_low5": lambda s, o, h, l, c: s + 5 if s + 27 <= len(c) and l[s + 1:s + 6].min() > l[s] else None,  # 5 sessions without breaking the signal day's low
+}
+rows = []
 for t, b in C[C.t != "QQQ"].groupby("t"):
     b = b.sort_values("d").set_index(pd.to_datetime(b.d.sort_values()).values).astype({k: float for k in "ohlc"})
     o, h, l, c = b.o.values, b.h.values, b.l.values, b.c.values
     for d, _, k, dd, rr, ret in scan(t, b.c, len(b)):
-        i = b.index.get_loc(pd.Timestamp(d)) + K
-        if d.year >= 2017 and i >= 252 and i + 22 <= len(b) and t in top.get(d.year, ()):
-            rows.append((t, k, dd, rr, ret, *why(b.c, i), b.index[i + 1].date(), b.index[i + days(o, h, l, i, 21, .2, -9)].date(), bracket(o, h, l, c, i, 21, .2, -9),
-                         " ".join(f"{v:.5f}" for v in c[i + 1:i + days(o, h, l, i, 21, .2, -9) + 1] / o[i + 1])))   # close / entry, held sessions
-pd.DataFrame(rows, columns=["t", "rule", "dd", "rsi", "day", "drop", "mkt_part", "mkt_share", "worst_day", "d_in", "d_out", "r", "path"]).sort_values("d_in").to_csv(f"swing_trades{K or ''}.csv", index=False)
+        s = b.index.get_loc(pd.Timestamp(d))
+        if d.year < 2017 or s < 252 or s + 32 > len(b) or t not in top.get(d.year, ()):
+            continue
+        w = why(b.c, s)
+        for v, f in ENTRY.items():
+            i = f(s, o, h, l, c)
+            if i is None:
+                continue
+            n = days(o, h, l, i, 21, .2, -9)
+            rows.append((v, t, k, dd, rr, ret, *w, b.index[i + 1].date(), b.index[i + n].date(), bracket(o, h, l, c, i, 21, .2, -9),
+                         " ".join(f"{x:.5f}" for x in c[i + 1:i + n + 1] / o[i + 1])))   # close / entry, held sessions
+pd.DataFrame(rows, columns=["entry", "t", "rule", "dd", "rsi", "day", "drop", "mkt_part", "mkt_share", "worst_day", "d_in", "d_out", "r", "path"]).sort_values("d_in").to_csv("swing_trades.csv", index=False)
 print(len(rows))

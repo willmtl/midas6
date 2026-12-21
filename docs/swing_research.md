@@ -1874,3 +1874,19 @@ Late entry, 4% day signals entered K sessions after the signal (per trade mean /
 - K=5: 8.25% / 74% / -36.0%; dip -4.6%, winners -2.1%, worst winner -15.8%; switch 7.60 / 0.40 / -57.81 | 4.86 / 0.32 | 11.27 / 0.51
 - K=10: 5.47% / 69% / -41.8%; dip -4.9%, winners -2.3%, worst winner -18.6%; switch 11.26 / 0.50 / -61.93 | 3.04 / 0.26 | 22.89 / 0.80
 Waiting 2 sessions helps (both periods) but stays far below the wheel (27.24 / 1.62); waiting longer adds tail losses.
+
+## 2026-12-21 Avoiding the dip on 4% day swing signals (scripts in engine/experiments/swing_wheel/, data backend/swing_dump.py -> engine/.cache/swing_entry.csv)
+Real switch with filters, next-open entry (CAGR / Sharpe / DD full | IS | OOS; wheel alone 27.24 / 1.62 / -10.75):
+- QQQ below 200d (12 switches): 16.46 / 0.79 / -23.00 | 19.90 / 0.99 / -18.92 | 12.15 / 0.58 / -23.00; n 185 mean 9.48 big win 42% big loss 5% worst -21.6
+- QQQ above 200d (30): 18.20 / 0.75 / -23.29 | 16.55 / 0.70 | 20.37 / 0.81; n 84 mean 2.21 big win 12% big loss 8% worst -29.3
+- up day >= 8.6%: 17.61 / 0.68 / -31.36 | 26.47 / 0.89 | 7.04 / 0.38
+Entry confirmations, per trade (IS 2017-23 n / mean / big win >= +15% / big loss <= -10% / mean dip / 10th pct dip | OOS 2024+ same):
+- next open: 249 / 7.83 / 35% / 6% / -5.7 / -15.1 | 66 / 4.19 / 15% / 6% / -5.7 / -11.8
+- 2 sessions late: 249 / 7.43 / 30% / 6% / -6.0 / -12.4 | 66 / 6.75 / 32% / 5% / -5.6 / -10.7
+- breakout (close above the signal day high within 5 / 10): 168 / 5.84 / 21% / 7% | 34 / 2.02 / 15% / 9%; 193 / 5.58 | 47 / 3.71: worse
+- pullback (close 3% below the signal close within 10): 136 / 10.14 / 48% / 7% / -5.7 / -14.2 | 44 / 11.89 / 50% / 2% / -3.7 / -8.3
+- pullback + QQQ < 200d: 101 / 11.90 / 52% / 5% / -5.5 / -14.1 | 30 / 14.91 / 60% / 0% / -3.0 / -7.1
+- pullback + own part of the drop under 17.9%: 47 / 12.68 / 60% / 6% | 14 / 16.48 / 64% / 0% / -2.2 / -6.5
+- low holds 5 sessions + QQQ < 200d: 100 / 9.21 / 39% / 6% / -3.8 / -11.0 | 23 / 16.98 / 74% / 0% / -2.7 / -5.5
+- k0 / k2 + both filters: IS 10.07 / 9.59 | OOS 8.80 / 12.85 (15 trades)
+Pullback entry is the best dip avoider in both periods; breakout confirmation hurts. Real switch on pullback entries: running.
