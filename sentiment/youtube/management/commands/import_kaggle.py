@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from django.core.management.base import BaseCommand
 
-from youtube.api import MUSIC
+from youtube.api import MUSIC, is_music
 from youtube.management.commands.trending import REGIONS
 from youtube.models import Trending, Video
 
@@ -33,7 +33,8 @@ class Command(BaseCommand):
             with zf.open(name) as fh:
                 for r in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace")):
                     vid = r["video_id"]
-                    if len(vid) != 11 or (r.get("category_id") or r.get("categoryId")) == MUSIC:
+                    if len(vid) != 11 or (r.get("category_id") or r.get("categoryId")) == MUSIC or is_music(
+                            r["title"], r.get("channel_title") or r["channelTitle"]):
                         continue  # malformed ids (e.g. "#NAME?") and music
                     published = datetime.fromisoformat(r.get("publish_time") or r["publishedAt"])
                     views = int(r.get("views") or r.get("view_count") or 0)
