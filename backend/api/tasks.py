@@ -3,6 +3,7 @@ Background tasks for data import, scan computation, and study execution.
 """
 
 import json
+import os
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -35,6 +36,13 @@ except ImportError:
 
 
 # ── Data Import ──
+
+def _write_json(path, text):
+    """Readers (views, update_paper_trades) never see a half-written file."""
+    tmp = Path(f"{path}.tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
 
 def import_candles_task():
     """Refresh candle data from Yahoo Finance for EVERY tracked ticker — sector ETFs + SPY,
@@ -2329,7 +2337,7 @@ def compute_strategy_forward(horizon=90, save=True):
     if save:
         d = Path(__file__).resolve().parent.parent / ".data" / "studies"
         d.mkdir(parents=True, exist_ok=True)
-        (d / "strategy_forward.json").write_text(json.dumps(out, indent=2))
+        _write_json((d / "strategy_forward.json"), json.dumps(out, indent=2))
         logger.info("compute_strategy_forward: saved %d modes", len(out["modes"]))
     return out
 
@@ -2581,7 +2589,7 @@ def compute_research(save=True):
     if save:
         d_ = Path(__file__).resolve().parent.parent / ".data" / "studies"
         d_.mkdir(parents=True, exist_ok=True)
-        (d_ / "research.json").write_text(json.dumps(out))
+        _write_json((d_ / "research.json"), json.dumps(out))
         logger.info("compute_research: %d daily / %d weekly / %d mix entries; %d matrix rows",
                     len(daily), len(weekly), len(mix), len(matrix))
     return out
@@ -2917,7 +2925,7 @@ def compute_playbook(recent=10, save=True):
         out["candidates"] = [{k: _f(v) for k, v in c.items()} for c in cands]
         d = Path(__file__).resolve().parent.parent / ".data" / "studies"
         d.mkdir(parents=True, exist_ok=True)
-        (d / "playbook.json").write_text(json.dumps(out, indent=2))
+        _write_json((d / "playbook.json"), json.dumps(out, indent=2))
         logger.info("compute_playbook: %d IN / %d TURNING sectors, %d Mode-A / %d Mode-B candidates",
                     out["n_in"], out["n_turning"], out["n_a"], out["n_b"])
     return out
@@ -2970,7 +2978,7 @@ def update_paper_trades(max_new=25):
                 xi = min(ei + 126, len(df) - 1)
             else:
                 xi = _exit_mode_a(_ad_state(df).values, close, ei, len(df))
-            p.peak_price = round(float(close[ei:].max()), 2)
+            p.peak_price = round(float(close[ei:xi + 1].max()), 2)   # not past the exit
             p.last_price = round(float(close[-1]), 2)
             if xi < len(df) - 1:  # exit condition triggered on a past bar -> closed
                 p.status = "closed"; p.exit_date = df.index[xi].date()
@@ -3202,7 +3210,7 @@ def compute_equity_curve(save=True):
     if save:
         dd = Path(__file__).resolve().parent.parent / ".data" / "studies"
         dd.mkdir(parents=True, exist_ok=True)
-        (dd / "equity_curve.json").write_text(json.dumps(out))
+        _write_json((dd / "equity_curve.json"), json.dumps(out))
         _dfn = modes_out.get("defensive", {})
         logger.info("compute_equity_curve: aggressive %d tr CAGR %s | defensive %s tr CAGR %s",
                     agg["n_trades"], agg["full"]["strategy"]["cagr"],
@@ -3721,7 +3729,7 @@ def compute_fresh_and_alert(interval="1d"):
         logger.info(f"No newly fresh sectors. Currently fresh: {len(cur_fresh)}")
 
     FRESH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    FRESH_STATE_PATH.write_text(json.dumps(
+    _write_json(FRESH_STATE_PATH, json.dumps(
         {"as_of": date.today().isoformat(),
          "run_at": datetime.now().isoformat(timespec="seconds"),
          "fresh": current}, indent=2))

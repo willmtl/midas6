@@ -11949,3 +11949,6 @@ score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m M
 - `indicators.py`: the Sortino-series guard counted rows, not valid values, so an all-NaN series passed.
 - `all_on_all_study._save_to_db` deleted every stored (signal, exit) row not in this run, so a partial run wiped other studies' rows; now only rows of the signals/exits it ran.
 - `data_fetcher.py`: incremental updates of 1-4 bars were dropped (`_clean_df` wanted 5 rows), so cached prices lagged up to a week; a bar saved before the 16:00 ET close was kept as final all day; after a split/dividend the re-adjusted new bars were appended to the old scale (now a full re-download when the overlap close differs >0.1%).
+- Paper trades (`update_paper_trades`): `peak_price` of a closed trade used bars after its exit (look-ahead in the stored peak); now entry..exit.
+- Study trades regime breakdown: SMA warm-up NaN became a "nan" regime bucket; now excluded. Signal+exit lookup with no match returned another study's trades (`study_id` fallback); now 404.
+- `market_regime.get_market_data` used its cache forever (the "current" regime froze at the first download); refreshes after a day, keeps the old cache if the download fails.
