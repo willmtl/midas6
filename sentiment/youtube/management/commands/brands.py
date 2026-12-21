@@ -11,7 +11,7 @@ from youtube.models import Video
 
 API = "https://api.anthropic.com/v1/messages/batches"
 MODEL = "claude-haiku-5-5"
-CHUNK = 5000  # requests per batch, ~60 MB (limit 256 MB)
+CHUNK = 500  # requests per batch: full transcripts reach ~400 KB each (batch limit 256 MB)
 KINDS = ["review", "unboxing", "comparison", "haul", "tutorial", "ad", "other"]
 SYSTEM = ("You label YouTube videos for brand analysis. List every commercial brand or product mentioned "
           "(companies, products, apps, games, films, shows; not people or places unless they are the brand). "
@@ -35,11 +35,6 @@ def call(url, body=None):
         return r.read().decode()
 
 
-def sample(t, n=4, size=2000):
-    """~8000 chars from the start, 25%, 50% and 75% of the transcript: a long podcast's opening is its intro and ad read."""
-    return t if len(t) <= n * size else "\n[...]\n".join(t[len(t) * k // n:][:size] for k in range(n))
-
-
 def spread(b, t, slices=10):
     """Mentions of the brand (or its product) in the FULL transcript, and the share of the video's tenths they fall in:
     ~1.0 = the video is about it, 0.1 = said once."""
@@ -50,9 +45,9 @@ def spread(b, t, slices=10):
 
 def request(v):
     text = (f"Title: {v.title}\nChannel: {v.channel}\nTags: {v.tags}\n\nDescription:\n{v.description[:3000]}\n\n"
-            f"Transcript (samples across the video):\n{sample(v.transcript or '')}")
+            f"Full transcript:\n{(v.transcript or '')[:400_000]}")   # ~100k tokens: a 10-hour stream at most
     return {"custom_id": v.video_id, "params": {
-        "model": MODEL, "max_tokens": 1024, "system": SYSTEM, "tools": [TOOL],
+        "model": MODEL, "max_tokens": 4096, "system": SYSTEM, "tools": [TOOL],
         "tool_choice": {"type": "tool", "name": "label"}, "messages": [{"role": "user", "content": text}]}}
 
 

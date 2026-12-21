@@ -72,11 +72,8 @@ class HistoryProxyTest(TransactionTestCase):  # worker threads write through the
 
 
 class VideoBrandSpreadTest(TestCase):
-    def test_share_of_video_and_samples(self):
-        from youtube.management.commands.brands import sample, spread
+    def test_share_of_video(self):
+        from youtube.management.commands.brands import spread
         t = "nike shoes " + "x" * 980 + " talk about nike"   # 1000 chars: nike in the first and last tenth
         self.assertEqual(spread({"brand": "Nike", "product": ""}, t), {"count": 2, "share": 0.2})
         self.assertEqual(spread({"brand": "Apple", "product": ""}, t)["count"], 0)
-        s = sample("a" * 4000 + "b" * 4000 + "c" * 4000, size=10)
-        self.assertEqual(s.count("[...]"), 3)
-        self.assertIn("c" * 10, s)
