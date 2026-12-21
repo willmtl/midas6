@@ -1117,6 +1117,20 @@ CAGR / max drawdown (first pass: closed-trade equity, understated; daily mark-to
 - Fewer, bigger positions win (3-5); 10 dilutes.
 - Survivorship bias: ST is today's large caps, so 1999-era losers that dropped out of the index are missing. Treat the CAGRs as upper bounds.
 
+## Scanner vs simply holding QQQ when it is weak (`qqq_weak_hold.py`; CAGR / DD, 1999-2026 | 1999-2012 | 2013-2026)
+| Strategy | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|
+| SPY buy and hold | 8.3% / -55% | 2.5% / -55% | 14.1% / -34% |
+| QQQ buy and hold | 10.4% / -83% | 2.2% / -83% | 19.0% / -35% |
+| SPY, QQQ while weak + 42d (QQQ 54% of days) | 10.3% / -83% | 2.2% / -83% | 18.6% / -32% |
+| SPY, QQQ only while weak (31% of days) | 8.0% / -80% | -0.6% / -80% | 17.0% / -30% |
+| SPY, cash while weak | 5.8% / -25% | 1.7% / -25% | 9.8% / -19% |
+| scanner all 68 RSI(2), no target | 14.2% / -48% | 16.8% / -48% | 11.4% / -36% |
+| scanner all 68 RSI(2), +15% | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+- Holding QQQ when it is weak is just QQQ buy and hold: it rides 2000-2002 down (-83%). The weak regime is not the edge.
+- The scanner does better with its +15% target (sell into the bounce, money back to SPY). Without a target it trails SPY
+  since 2013. +15% is the best target in the 9-20% robustness range, and the 68 are today's survivors: both inflate it.
+
 Daily mark-to-market (same sim, equity at each close; ranked = strongest rule first when slots are full: RSI < 25, then < 30, then < 35):
 
 | Exit | N | cash idle | ranked | idle in SPY | ranked |
