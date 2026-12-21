@@ -1374,8 +1374,8 @@ names in) it adds ~0-1%/yr for -37% vs -29% (N=7). ST overstates it (survivors),
 |---|---|---|---|---|
 | skipped | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 | 10.0 / -33 |
 | 1/3 slot | 15.9 / -29 | 16.6 / -27 | 11.2 / -27 | 10.4 / -26 |
-| 1/2 slot | 16.2 / -31 | 17.1 / -28 | | |
-| 3/4 slot | | | 12.3 / -29 | 11.3 / -28 |
+| 1/2 slot | 16.2 / -31 | 17.1 / -28 | 11.7 / -27 | 10.8 / -27 |
+| 3/4 slot | 16.7 / -34 | 17.8 / -30 | 12.3 / -29 | 11.3 / -28 |
 | full slot | 17.1 / -37 | 18.4 / -33 | 12.9 / -31 | 11.8 / -30 |
 
 Decision: RSI first < 25 back in as BUY, full size, ~10 positions, ranked first. Against skip-at-7 it earns +1.4%/yr on PIT
