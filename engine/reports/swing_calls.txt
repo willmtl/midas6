@@ -1,0 +1,40 @@
+pullback10 trades 2020-03+: 162, with chains: 97
+
+no calls                                       IS  72 mean 10.82 med 14.45 win  82% >=15%  49% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 13.30 med 17.86 win  84% >=15%  60% <=-10%   4% q05  -5.34 worst -12.04
+T20 call to exit (strike +20% of entry)        IS  72 mean  9.86 med 12.77 win  82% >=15%  39% <=-10%   7% q05 -10.29 worst -27.16 | OOS  25 mean 12.89 med 15.66 win  84% >=15%  56% <=-10%   4% q05  -4.83 worst -11.98
+weekly +3% OTM always                          IS  72 mean  5.39 med  7.10 win  75% >=15%  15% <=-10%   7% q05 -11.32 worst -27.84 | OOS  25 mean  9.62 med 10.66 win  88% >=15%  28% <=-10%   4% q05  -1.38 worst -10.24
+weekly +5% OTM always                          IS  72 mean  6.56 med  8.17 win  75% >=15%  18% <=-10%   7% q05 -12.18 worst -27.18 | OOS  25 mean 10.47 med 12.22 win  88% >=15%  32% <=-10%   4% q05  -2.63 worst -11.30
+weekly +8% OTM always                          IS  72 mean  7.73 med  9.74 win  81% >=15%  26% <=-10%   7% q05 -12.06 worst -26.77 | OOS  25 mean 11.26 med 13.55 win  88% >=15%  40% <=-10%   4% q05  -3.76 worst -11.79
+weekly +5% OTM when up >=3%                    IS  72 mean 10.26 med 13.64 win  83% >=15%  42% <=-10%   7% q05 -10.88 worst -28.07 | OOS  25 mean 11.32 med 13.21 win  84% >=15%  36% <=-10%   4% q05  -4.50 worst -12.04
+weekly +3% OTM on red day, up >=3%             IS  72 mean 10.35 med 13.27 win  85% >=15%  43% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.27 med 16.36 win  84% >=15%  52% <=-10%   4% q05  -5.34 worst -12.04
+weekly +5% OTM on red day, up >=3%             IS  72 mean 10.62 med 14.20 win  83% >=15%  44% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.73 med 17.60 win  84% >=15%  52% <=-10%   4% q05  -5.34 worst -12.04
+2-day +1% OTM when up >=3% (the MSFT trade)    IS  72 mean  8.68 med  9.79 win  82% >=15%  21% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.50 med 13.84 win  84% >=15%  48% <=-10%   4% q05  -4.74 worst -12.04
+2-day +1% OTM on red day, up >=3%              IS  72 mean 10.49 med 12.91 win  85% >=15%  44% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 12.76 med 15.47 win  84% >=15%  52% <=-10%   4% q05  -5.34 worst -12.04
+weekly +5% OTM when up >=10%                   IS  72 mean 10.74 med 14.38 win  83% >=15%  44% <=-10%   7% q05 -11.45 worst -28.07 | OOS  25 mean 13.38 med 16.04 win  84% >=15%  60% <=-10%   4% q05  -5.34 worst -12.04
+
+stack (A+3D take 4x, wait)                     44.90 / 2.36 / -10.98 | 46.77 / 2.53 / -7.27 | 42.52 / 2.17 / -9.19
++ sleeve w30% S5 no calls                                          47.99 / 2.45 / -10.98 | 50.99 / 2.59 / -6.98 | 44.20 / 2.27 / -9.19
++ sleeve w30% S5 T20 call to exit (strike +20% of entry)           47.90 / 2.45 / -10.98 | 51.01 / 2.59 / -6.92 | 43.98 / 2.27 / -9.19
++ sleeve w30% S5 weekly +3% OTM always                             46.61 / 2.45 / -10.98 | 49.28 / 2.60 / -6.66 | 43.21 / 2.26 / -9.19
++ sleeve w30% S5 weekly +5% OTM always                             46.98 / 2.45 / -10.98 | 49.87 / 2.61 / -6.70 | 43.30 / 2.26 / -9.19
++ sleeve w30% S5 weekly +8% OTM always                             47.26 / 2.45 / -10.98 | 50.33 / 2.60 / -6.79 | 43.38 / 2.26 / -9.19
++ sleeve w30% S5 weekly +5% OTM when up >=3%                       47.63 / 2.45 / -10.98 | 50.89 / 2.60 / -6.98 | 43.51 / 2.25 / -9.19
++ sleeve w30% S5 weekly +3% OTM on red day, up >=3%                47.71 / 2.45 / -10.98 | 50.40 / 2.57 / -7.14 | 44.31 / 2.28 / -9.19
++ sleeve w30% S5 weekly +5% OTM on red day, up >=3%                47.81 / 2.45 / -10.98 | 50.57 / 2.58 / -7.04 | 44.30 / 2.28 / -9.19
++ sleeve w30% S5 2-day +1% OTM when up >=3% (the MSFT trade)       47.26 / 2.44 / -10.98 | 49.75 / 2.56 / -7.20 | 44.10 / 2.28 / -9.19
++ sleeve w30% S5 2-day +1% OTM on red day, up >=3%                 47.71 / 2.45 / -10.98 | 50.41 / 2.58 / -7.16 | 44.28 / 2.28 / -9.19
++ sleeve w30% S5 weekly +5% OTM when up >=10%                      48.06 / 2.46 / -10.98 | 51.15 / 2.61 / -6.98 | 44.15 / 2.27 / -9.19
++ sleeve w50% S5 no calls                                          49.95 / 2.44 / -10.98 | 53.68 / 2.53 / -8.81 | 45.25 / 2.31 / -9.19
++ sleeve w50% S5 T20 call to exit (strike +20% of entry)           49.81 / 2.44 / -10.98 | 53.72 / 2.54 / -8.70 | 44.89 / 2.30 / -9.19
++ sleeve w50% S5 weekly +3% OTM always                             47.66 / 2.45 / -10.98 | 50.85 / 2.57 / -8.35 | 43.62 / 2.30 / -9.19
++ sleeve w50% S5 weekly +5% OTM always                             48.27 / 2.45 / -10.98 | 51.84 / 2.57 / -8.31 | 43.76 / 2.29 / -9.19
++ sleeve w50% S5 weekly +8% OTM always                             48.74 / 2.44 / -10.98 | 52.60 / 2.56 / -8.45 | 43.89 / 2.28 / -9.19
++ sleeve w50% S5 weekly +5% OTM when up >=3%                       49.36 / 2.43 / -10.98 | 53.54 / 2.55 / -8.80 | 44.11 / 2.28 / -9.19
++ sleeve w50% S5 weekly +3% OTM on red day, up >=3%                49.49 / 2.43 / -10.98 | 52.70 / 2.51 / -9.14 | 45.44 / 2.32 / -9.19
++ sleeve w50% S5 weekly +5% OTM on red day, up >=3%                49.64 / 2.43 / -10.98 | 52.99 / 2.51 / -8.97 | 45.42 / 2.32 / -9.19
++ sleeve w50% S5 2-day +1% OTM when up >=3% (the MSFT trade)       48.73 / 2.42 / -10.98 | 51.61 / 2.49 / -9.24 | 45.09 / 2.32 / -9.19
++ sleeve w50% S5 2-day +1% OTM on red day, up >=3%                 49.49 / 2.43 / -10.98 | 52.72 / 2.51 / -9.18 | 45.40 / 2.32 / -9.19
++ sleeve w50% S5 weekly +5% OTM when up >=10%                      50.07 / 2.45 / -10.98 | 53.96 / 2.55 / -8.81 | 45.17 / 2.31 / -9.19
+ceiling: losers flattened, w30% S5                                 50.38 / 2.62 / -10.98 | 54.56 / 2.83 / -6.04 | 45.12 / 2.36 / -9.19
+ceiling: losers flattened, w50% S5                                 54.05 / 2.74 / -10.98 | 59.86 / 2.94 / -7.90 | 46.83 / 2.47 / -9.19
+ceiling: losers flattened, w100% S5                                63.29 / 2.82 / -12.55 | 73.43 / 2.95 / -12.55 | 51.03 / 2.64 / -9.19

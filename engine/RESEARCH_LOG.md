@@ -11977,3 +11977,9 @@ markets, all positive excess: QQQ +4.49, IWM +1.18, EFA +2.30, EWJ +1.13, EWG +3
 ^GDAXI +4.25, ^IXIC +2.51. SPY flagged months: 23, 78% down, mean -3.27%, median -2.55%, clustered in ~5 bear
 markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict: tradable as a low-turnover overlay
 (tax-advantaged account), small effective sample.
+
+## 2026-12-21 Covered calls on the 4% day pullback10 swing trades (`swing_wheel/swing_calls.py`, report engine/reports/swing_calls.md)
+97 of 162 trades with chains. Every policy (call at +20% to exit, weekly +3/5/8% OTM, on red day while up >= 3% as the
+1h/4h momentum proxy, 2-day +1% OTM) cuts the big wins (IS >= +15% share 49% -> 15-44%) and leaves the worst trade.
+Stack + sleeve w30% S5: 47.99 / 2.45 / -10.98 no calls; best call policy 2.46 Sharpe at lower CAGR. Ceiling (every losing
+trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wheel's). Refuted; 3 Sharpe not reachable from the sleeve.
