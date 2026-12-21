@@ -1,5 +1,5 @@
-"""Playbook swing trades (swing_scanner BUY rules, 4% up day, PIT top-100 universe, next open, +20% / 21 sessions / no stop)
-to swing_trades.csv (move it to engine/.cache/) for the wheel-vs-swing comparison. Same loop as swing_pit.py."""
+"""Playbook swing trades (swing_scanner BUY rules, 4% up day, PIT top-100 universe, +20% / 21 sessions / no stop), one row per entry
+variant (ENTRY), with drop features, to swing_trades.csv; move it to engine/.cache/swing_entry.csv (engine/experiments/swing_wheel/). Same loop as swing_pit.py."""
 import os
 import pandas as pd
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
