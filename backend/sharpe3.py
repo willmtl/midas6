@@ -411,3 +411,16 @@ print(f"basket corr stack {w.corr(pb):.2f} p4 {p4.corr(pb):.2f}"); line("pairs b
 for base, nm in ((w, "stack"), (p4, "round-4 pick")):
     k = max((st((base + a * pb)[:"2022"])[2], a) for a in np.arange(0, 20.1, 1))[1]
     line(f"{nm} + IS k {k} pairs", base + k * pb)
+
+# round 14: crypto 20d trend across a basket (same rule as BTC sleeve), equal weight over coins with data; 10 bp per switch
+print("\n== round 14: crypto trend basket ==")
+CO = "BTC ETH SOL XRP BNB ADA DOGE LTC LINK AVAX DOT BCH".split()
+CP = yf.download([c + "-USD" for c in CO], start="2019-06-01", progress=False, auto_adjust=True)["Close"]
+on = (CP > CP.shift(20)).shift(fill_value=False)
+CR = (CP.pct_change().where(on, 0) - on.astype(int).diff().abs() * 1e-3)
+cb = CR.where(CP.notna().shift(21, fill_value=False)).mean(1).reindex(w.index).fillna(0)
+cbtc = X6["BTC 20d trend"].reindex(w.index).fillna(0)
+print(f"basket corr stack {w.corr(cb):.2f} p4 {p4.corr(cb):.2f} BTC-trend {cbtc.corr(cb):.2f}"); line("crypto trend basket", cb)
+p4x = p4 - .15 * cbtc  # round-4 pick without its BTC sleeve
+for k in (.1, .15, .2, .3):
+    line(f"p4 with crypto basket {k} instead of BTC .15", p4x + k * cb)
