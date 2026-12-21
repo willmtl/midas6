@@ -1,6 +1,6 @@
 """Crash-bounce scanner: the playbook of docs/swing_research.md on the latest daily closes (yfinance).
 
-drop = close vs its 252-day high close. Buy at the next open; target +10% (+20% from -40%), stop -20%, sell after 21 sessions.
+drop = close vs its 252-day high close. Buy at the next open; target +20%, no stop (gaps blow through it; it cost money in every rule), sell after 21 sessions. See swing_exits.py.
   -20% to -40%: 2nd dip below RSI 35 (lower close, RSI not lower), then RSI back above 35 on a 4%+ close-to-close day
   -40% to -50%: same at RSI 30
   -50% or more: RSI first below 25
