@@ -11952,3 +11952,17 @@ score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m M
 - Paper trades (`update_paper_trades`): `peak_price` of a closed trade used bars after its exit (look-ahead in the stored peak); now entry..exit.
 - Study trades regime breakdown: SMA warm-up NaN became a "nan" regime bucket; now excluded. Signal+exit lookup with no match returned another study's trades (`study_id` fallback); now 404.
 - `market_regime.get_market_data` used its cache forever (the "current" regime froze at the first download); refreshes after a day, keeps the old cache if the download fails.
+
+## 2026-12-21 Intraday (hourly) crypto momentum (`experiments/crypto_intraday_momentum.py`, report `reports/crypto_intraday_momentum.md`)
+- Data: EODHD 1h `{c}-USD.CC`, only from ~2021 (2018 empty; Polygon crypto hours 403/429 on this plan). BTC, ETH, SOL. IS 2021-06..2022, OOS 2023+.
+- 126 sleeves: N = 3/6/12/24/48/96/168 h past return sign, hold 1/4/24 h, long-flat / long-short, 10 bp a side.
+- Best IS SOL 96h H=4 l/s: 1.20 IS / 0.10 OOS. 0 of 126 with OOS > 1.5; 0 with IS > 1 and OOS > 1. Long-flat ensembles: H=1 -2.34 / -1.95, H=4 -1.59 / -0.46, H=24 -0.39 / 0.47 (costs kill fast rebalancing).
+- Overlay on stack (2.63 / 2.20 on this window): w=0.1 3.16 IS / 1.96 OOS; every w lowers OOS.
+- Verdict: refuted. Session tally: top-10 stocks, residual/XS stock sleeves, stack sizing, daily crypto, cross-asset ETF trend, hourly crypto. Sharpe 3 only in sample; best OOS stays stack + 10% BTC 20d trend at 2.35. Futures not tested: no futures data source in the repo.
+- Report for momentum sizing study saved later as `reports/stack_momentum_sizing.md`; cross-asset trend output in `reports/cross_asset_trend_stack.md`.
+
+## 2026-12-21 Sector and country ETF rotation momentum (`experiments/etf_rotation_momentum.py`, report `reports/etf_rotation_momentum.md`)
+- 11 SPDR sectors; 20 iShares country ETFs. Rank by past L (21/63/126/252, skip 0/21), top k 2/3 SPY-hedged or l/s vs bottom k, H 5/21, 5 bp. IS 2020-03..2022, OOS 2023+.
+- Sector: best IS 252d k3 H21 hedged 0.77 / -0.27. 0 of 56 with IS>0.5 and OOS>0.5; 0 with OOS>1. Overlay w=0.5: 2.70 / 2.04 (stack 2.57 / 2.20).
+- Country: best IS 252-21 k2 H21 l/s 0.29 / 0.08. 0 of 56 with IS>0.5 and OOS>0.5. Overlay w=0.25: 2.61 / 1.92.
+- Verdict: refuted; both lower stack OOS. Sharpe 3 not found; best OOS still stack + 10% BTC 20d trend 2.35.
