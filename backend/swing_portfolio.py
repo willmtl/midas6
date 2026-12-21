@@ -30,12 +30,13 @@ if __name__ == "__main__":
     T = {x: [] for x in EX}
     spy = px["SPY"].Close.loc["1999":]
     H = int(os.environ.get("H", 21))   # exit knobs: H, TP, SL
+    F = compile(os.environ.get("FILT", "True"), "FILT", "eval")   # research entry filter on o/h/l/c/i/dd/k
     for t in ST:
         b = px[t].dropna()
         o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
         for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30)), int(os.environ.get("A", 5)), int(os.environ.get("B", 30)), int(os.environ.get("W", 10))):
             i = b.index.get_loc(pd.Timestamp(d))
-            if d.year >= 1999 and i + H + 1 <= len(b):
+            if d.year >= 1999 and i + H + 1 <= len(b) and eval(F, dict(o=o, h=h, l=l, c=c, i=i, dd=dd, k=k)):
                 for x, f in EX.items():
                     tp, sl = f(dd)
                     n = days(o, h, l, i, H, tp, sl)

@@ -29,12 +29,14 @@ for t, b in C[C.t != "SPY"].groupby("t"):
             n = days(o, h, l, i, 21, .2, -9)
             tr.append((out[-1][3], out[-1][4], (b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, out[-1][5] / 100,
                                                 pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1]))))
+X = int(os.environ.get("H", 21)), float(os.environ.get("TP", .2)), float(os.environ.get("SL", -9))   # exit knobs
+F = compile(os.environ.get("FILT", "True"), "FILT", "eval")   # research entry filter on o/h/l/c/i/dd/ret/k
 if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +20 / 21d, idle in SPY above its 200d)
     S0 = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(float).sort_index()
     tp = (1 + S0.pct_change().fillna(0) * (S0 > S0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["2017":]
-    X = int(os.environ.get("H", 21)), float(os.environ.get("TP", .2)), float(os.environ.get("SL", -9))   # exit knobs
     q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, *X), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
-         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and ("25" not in k or os.environ.get("ALL25")) for n in [days(o, h, l, i, *X)]]
+         for pit, k, t, ix, o, h, l, c, i, dd, rr, ret in S if pit and ("25" not in k or os.environ.get("ALL25")) and eval(F, dict(o=o, h=h, l=l, c=c, i=i, dd=dd, ret=ret, k=k))
+         for n in [days(o, h, l, i, *X)]]
     print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, tp, True, w={(x[3], x[0]): float(os.environ.get("W25", 1)) for x in q if x[2] == -2})]))
     raise SystemExit
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])

@@ -1401,3 +1401,26 @@ CAGR / max DD, ranked, 0.2% cost, idle cash in SPY only above its 200d. Knobs `T
 | +20%, 21d, −20% stop | 15.1/−41 | 15.8/−36 | | |
 
 Playbook stays. Longer holds buy ST return with 7–11 pts deeper drawdown and don't help PIT at 10 positions; stops hurt both; targets are flat within noise.
+
+## Entry filters on the new playbook (RSI<25 in, cash switch, 2026-12-21)
+
+`FILT` = Python expression on the signal day `i` (o/h/l/c arrays, `dd` drop, `ret` day return; `ret` PIT only). CAGR / max DD, +20 / 21d.
+
+| filter | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| **none (playbook)** | 497 | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+| next open > close | 235 | 22.2/−21 | 19.8/−20 | 10.4/−29 | 9.8/−25 |
+| next open ≤ close | 262 | 14.8/−37 | 15.1/−32 | 11.8/−27 | 10.1/−29 |
+| next open > close +0.5% | | | | 9.3/−31 | 8.7/−29 |
+| next open > close −0.5% | | | | 11.0/−36 | 10.0/−29 |
+| next open < close +2% | 419 | 15.5/−37 | 16.8/−32 | | |
+| next open ≥ close +2% | 78 | 16.7/−18 | 15.1/−18 | | |
+| close in top 30% of day range | 310 | 15.4/−29 | 16.2/−25 | | |
+| close below top 30% | 187 | 18.7/−30 | 17.6/−27 | | |
+| up-day < 8% | 373 | 16.9/−37 | 16.7/−36 | | |
+| up-day ≥ 8% | 124 | 15.5/−19 | 14.6/−20 | | |
+| drop shallower than −30% | 169 | 14.1/−30 | 13.7/−27 | | |
+| drop −30% or deeper | 328 | 19.6/−30 | 18.6/−28 | 11.3/−28 | 10.5/−27 |
+| 4% day after an up day | 89 | 15.5/−17 | 14.6/−17 | | |
+
+Playbook stays. The next-open gap-up filter is the PIT winner (22.2/−21) but loses on ST since 1999 (10.4 vs 12.9): a 2017+ artifact. No filter wins on both.
