@@ -93,7 +93,7 @@ for lab, sub in (("PERMANENT (held→today < -50% or delisted-negative)", los[lo
 
 # ---- (3) does loss-making-at-pick separate permanent losers from the winners? (it's the obvious filter) ----
 print("\n=== (3) would a PROFITABILITY filter (skip ROE<0 at pick) help? outcome by pick-time ROE sign ===")
-df["roe_sign"] = np.where(df.roe.fillna(0) < 0, "loss-making (ROE<0)", "profitable (ROE>=0)")
+df["roe_sign"] = np.where(df.roe.isna(), "ROE unknown", np.where(df.roe < 0, "loss-making (ROE<0)", "profitable (ROE>=0)"))
 for lab, sub in df.groupby("roe_sign"):
     print(f"  {lab:22} n={len(sub):>4}  Σcontrib {sub.contrib.sum()*100:>+6.0f}%  "
           f"mean {sub.contrib.mean()*100:>+5.1f}%  median held→today {med(sub.ht)*100 if med(sub.ht) is not None else float('nan'):>+5.0f}%  "

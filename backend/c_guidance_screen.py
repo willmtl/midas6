@@ -31,6 +31,9 @@ for name, etf in etfs.items():
 all_holds = sorted(all_holds)
 etf_daily = load_candles(sorted(set(etfs.values()) | {BENCH}))
 etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etfs.values()})
+_last = max(d.index[-1] for t, d in etf_daily.items() if t in etfs.values())
+if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+    etf_monthly = etf_monthly[etf_monthly.index < _last.to_period("M").to_timestamp()]
 midx = etf_monthly.index
 stock_daily = load_candles(all_holds)
 stock_monthly = _monthly_close(stock_daily).reindex(midx)

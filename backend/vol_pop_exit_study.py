@@ -5,10 +5,10 @@ vol-shock-study) — so is it best to EXIT into that pop rather than hold to mon
 
 Reuses the flagship picks (flagship_history.json: ticker + buy month-end 'date' + next 'ndate' + realized
 monthly 'ret'). For each hold, load the DAILY path over the hold month and the name's TRAILING daily vol
-(60d before buy). Two exit triggers, applied (a) to ALL holds and (b) to LOW-VOL holds only (below-median
-trailing vol):
-  - pop_10 : first day the cumulative return from buy hits +10% -> exit there (bank the pop), cash to月-end
-  - pop_ksd: first day a SINGLE-DAY return exceeds k×(trailing daily vol) -> exit at that day's close
+(60d before buy). Two exit triggers, applied (a) to ALL holds and (b) to LOW-VOL holds only (at or below that
+month's median trailing vol):
+  - cum_N : first day the cumulative return from buy hits +N% (10/15/20/25) -> exit there (bank the pop), cash to month-end
+  - day_N : first day a SINGLE-DAY close-to-close return is >= N% (10/15/20) -> exit at that day's close
 Compares the overlay portfolio (mean pick return/month, popped picks replaced by their exit return) vs the
 baseline (hold to month-end). -> BacktestResult[vol_pop_exit] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/vol_pop_exit_study.py
@@ -87,8 +87,8 @@ def main():
         rec.append(row)
     df = pd.DataFrame(rec)
     lowvol_cut = df["tvol"].median()
-    df["lowvol"] = df["tvol"] <= lowvol_cut
-    print(f"holds: {len(df)} | low-vol cutoff {lowvol_cut*100:.2f}%/day", flush=True)
+    df["lowvol"] = df["tvol"] <= df.groupby("bd")["tvol"].transform("median")   # PIT: that month's cross-section, not the full sample
+    print(f"holds: {len(df)} | pooled median tvol {lowvol_cut*100:.2f}%/day (low-vol cut is per month)", flush=True)
 
     def portfolio(col, subset=None):
         rows = []

@@ -83,9 +83,9 @@ def main():
                     r = fwd[hz][i]
                     if not np.isfinite(r):
                         continue
-                    up = np.isfinite(sma50[i]) and c[i] > sma50[i]
                     pooled[p][hz]["all"].append(r)
-                    pooled[p][hz]["up" if up else "dn"].append(r)
+                    if np.isfinite(sma50[i]):                  # SMA warm-up bars have no trend: don't book them as 'dn'
+                        pooled[p][hz]["up" if c[i] > sma50[i] else "dn"].append(r)
 
     base_avg = {hz: float(np.mean(base[hz])) for hz in HORIZONS}
     print("BASE RATE (unconditional fwd return, %):  " +

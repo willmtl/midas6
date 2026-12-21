@@ -3,7 +3,7 @@
 @3b trade set and show, for each: #trades, win%, avg%, and the compounded $10k (all-in sequential, net ~10bps)
 so the win-rate-vs-frequency tradeoff on TOTAL RETURN is explicit.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/b_winrate.py"""
-import os, json, bisect, warnings
+import os, json, bisect, warnings, datetime as dt
 warnings.filterwarnings("ignore")
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
@@ -69,7 +69,7 @@ for tk, dates in allowed.items():
         pri = c[i] / c[i - 5] - 1.0
         d = ts[i].date().isoformat()
         up = (asof(ups[tk], d) / c[i] - 1.0) if (tk in ups and c[i] > 0 and asof(ups[tk], d)) else None
-        sk = asof(skew[tk], ts[i].date()) if tk in skew else None
+        sk = asof(skew[tk], ts[i].date() - dt.timedelta(days=1)) if tk in skew else None   # prior-day snapshot (EOD not known intraday)
         rows.append((r3, float(mag[i]), pri, up, sk))
 
 sk_all = sorted(r[4] for r in rows if r[4] is not None)
