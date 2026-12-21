@@ -1493,3 +1493,40 @@ The 4% day is the filter: dropping it triples the trades, halves the mean trade 
 | equal weight, 2x names down 25%+ | 37.5/−49/1.28 | 38.4/−29/1.59 | 36.6/−49/1.11 |
 
 Momentum beats dip buying on the Mag 7: top 2 by 6-month return, monthly, holds up in both halves and without NVDA or TSLA. With the QQQ 200d cash switch: best Sharpe, drawdown −32 vs −49. Dip tilts add nothing. On 2026-12-18 QQQ is 1.2% below its 200d (switch says cash); top 2 by 126d: META +27%, MSFT +24%.
+
+### Mag 7 momentum: robustness (2026-12-21)
+
+Top K by L-day return, monthly, QQQ > 200d else cash. CAGR / DD / Sharpe, 2013–2026 | 2013–2019 | 2020–2026.
+
+| L | K=1 | K=2 | K=3 |
+|---|---|---|---|
+| 21 | 36.9/−60/0.97 | 44.7/−45/1.38 | 37.7/−33/1.37 |
+| 63 | 63.6/−54/1.35 | 48.5/−44/1.42 | 38.5/−36/1.35 |
+| 126 | 60.7/−49/1.30 | **53.4/−32/1.51** | 41.9/−28/1.45 |
+| 189 | 61.8/−57/1.31 | 54.5/−38/1.52 | 41.0/−35/1.41 |
+| 252 | 51.1/−53/1.14 | 48.5/−36/1.40 | 39.8/−30/1.39 |
+
+Every cell beats holding all 7 (35.9/−49/1.27) except K=1 on 21d. K=2 at 126–189d is the plateau.
+
+| top 2, 126d, switch: variant | 2013–2026 | 2013–2019 | 2020–2026 |
+|---|---|---|---|
+| **monthly, 1st trading day** | 53.4/−32/1.51 | 50.1/−26/1.62 | 56.9/−32/1.45 |
+| monthly, trading day 6 / 11 / 16 | 52.5/−31 · 54.3/−31 · 50.0/−34 | | |
+| weekly | 51.8/−33/1.48 | 46.4/−29/1.54 | 57.3/−33/1.45 |
+| quarterly | 44.9/−35/1.35 | 43.3/−30/1.45 | 46.4/−35/1.28 |
+| skip the last month (126d to 21d ago) | 45.4/−37/1.35 | 38.8/−37/1.31 | 52.3/−31/1.39 |
+| no switch | 57.1/−49/1.40 | 53.6/−31/1.59 | 60.6/−49/1.31 |
+| QQQ > 50d / 100d / 150d | 40.4/−30 · 44.2/−33 · 54.6/−29/1.55 | | |
+| + a pick with a negative 6-month return held as cash | 51.0/−31/1.47 | 49.0/−26/1.60 | 53.0/−31/1.39 |
+
+Rebalance day doesn't matter (50–54%); 150d and 200d switches tie; skip-month hurts (the latest month carries the signal).
+
+**No hindsight**: each year's top N by prior-year dollar volume ($5B+ revenue; `pit_top`, 2018+; delisted names that yfinance lacks drop out, GOOG and GOOGL both count):
+
+| N | equal weight | top 2, no switch | top 2 + switch | top 3 + switch |
+|---|---|---|---|---|
+| 10 | 28.6/−48/0.97 | 39.2/−55/0.98 | **36.5/−38/1.04** | 30.8/−34/1.01 |
+| 20 | 20.0/−45/0.78 | 42.4/−60/0.98 | 37.4/−43/0.97 | 26.2/−45/0.81 |
+| 50 | 16.1/−37/0.76 | 31.8/−51/0.83 | 22.7/−53/0.70 | 21.6/−46/0.71 |
+
+QQQ 2018+: 18.4/−35/0.82. Without hindsight the edge shrinks but holds on the top 10–20 (+8 pts over equal weight, Sharpe 1.04 vs 0.82 for QQQ); on 50 names the switch hurts. Mega caps only.
