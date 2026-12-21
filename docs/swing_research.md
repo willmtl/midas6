@@ -1049,3 +1049,6 @@ Opposite of the idea: own IV NOT lower (as high or higher than at the 1st dip, i
 | 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day | 44, +16%, 73/25/2 | 129, +12%, 57/22/9 |
 | 2nd dip divergence, then RSI > 30 on a 4%+ day | 41, +18%, 73/41/12 | 55, +11%, 58/24/5 |
 Holds in every band for the plain divergence (e.g. -40: 59/45/14 vs 45/16/8). Small, 2020-26 only.
+
+## 4% on the close or on the intraday high? (H=21, stocks; n, +10/20%)
+Close. High 4%+ above the prior close (any close) adds signals but is worse or equal: -20 187, 40/6 vs close 126, 43/6; 2nd dip version -20 64, 50/6 vs 43, 53/9; -25 88, 42/16 vs 62, 48/18. Faded days (high 4%+, close < 4%) are the weak part: -20 61, 34/5; -25 45, 36/11.

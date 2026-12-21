@@ -158,6 +158,11 @@ for t in ST + ["SPY", "QQQ"]:
         dvp = lp & (c < sp(c).min().values) & (rs >= sp(rs).min().values)
         tr |= {f"2nd dip < own RSI p{k} divergence, then RSI > p{k} on a 4%+ day": within(dvp, 10) & (rs > P) & (sh(rs) <= sh(P)) & (ret >= .04),
                f"RSI > own p{k} on a 4%+ day": (rs > P) & (sh(rs) <= sh(P)) & (ret >= .04)}
+    rh = h / np.r_[np.nan, c[:-1]] - 1                                   # 4% on the intraday high instead of the close
+    tr |= {"RSI > 30, high 4%+ above prior close": up(rs, 30) & (rh >= .04),
+           "RSI > 30, high 4%+ but close < 4% (faded)": up(rs, 30) & (rh >= .04) & (ret < .04),
+           "2nd dip divergence, then RSI > 30, high 4%+": within(dv2, 10) & up(rs, 30) & (rh >= .04),
+           "2nd dip divergence, then RSI > 30, high 4%+ but close < 4%": within(dv2, 10) & up(rs, 30) & (rh >= .04) & (ret < .04)}
     R_, Q_ = pd.Series(ret), pd.Series(q.pct_change().values)                # 4% relative: vs own vol (sigma) and vs beta x QQQ
     z = ret / R_.rolling(20).std().shift().values
     rel = ret - (R_.rolling(60).cov(Q_) / Q_.rolling(60).var()).shift().values * Q_.values
