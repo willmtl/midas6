@@ -11905,6 +11905,43 @@ Buckets flip between periods, so level rules are noise:
 - w = VIX/20 clipped at 1.5 / 2.0: 2.14 / 2.03.
 Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+ at 2.23.
 
+**Leg-size grid, wheel with main's bug fixes** (`engine/experiments/stack_sharpe_grid.py`, read by `backend/stack_grid_read.py`,
+full table `engine/reports/stack_leg_grid.md`). Main's wheel fixes (equity booked before next-session fills, old wing cashed
+on roll) needed two re-anchored patches in `wheel_ideas_batch6.py`. Grid: calendar count c 2-6 x held spread a 1.0/1.5 x put
+spread (take 4x) m 0/1/2. Rerun of the stack equals the old c3 a1.0 m1: base is now 45.8/-11.0/2.32 (was 2.36).
+- The put spread is the Sharpe leg: m0 1.94-2.05, m1 2.26-2.35, m2 2.31-2.41 (all periods). More calendars add CAGR and DD,
+  Sharpe flat (c2 to c6 at a1.5 m2: 2.34 to 2.41, DD -10.7 to -16.7).
+- Pick on IS (to 2023): c4 a1.5 m2, IS 2.49, OOS (2024+) 2.29; all 51.8/-13.7/2.40, 2021+ 2.23.
+- Best all-period 2.41 (c5/c6 a1.5 m2); best OOS 2.36 (c5 a1.0 m2). No cell reaches 2.5 in any period but IS.
+Verdict: leg sizes plateau at 2.4; m is at the grid edge (m2 best), so m3/m4 is the next test.
+
+**Grid edge test** (`engine/experiments/stack_sharpe_grid2.py`, c 3-5 x a 1.0/1.5/2.0 x m 2/3/4, table appended to
+`engine/reports/stack_leg_grid.md`). m peaks at 2: m3 Sharpe 2.04-2.25, DD -16..-18; m4 1.64-1.79, DD -25..-29.
+a2.0 lifts IS only: IS pick c4 a2.0 m2 IS 2.54, OOS 2.25, all 56.2/-15.2/2.41. Best all 2.42
+(c5 a2.0 m2, OOS 2.29). Verdict: refuted; leg sizes cap at 2.4 all-period, 2.36 OOS.
+
+**VIX/VIX3M guard on the leg-grid winners** (`backend/stack_ts.py`, prior-close signal, cut to w, rest in BIL, 0.2% per unit
+change; thresholds 1.0/1.025/1.05/1.075/1.1 x w 0.5/0.25 on c3a1.0m1, c4a1.0m2, c5a1.0m2, c4a1.5m2, c5a1.5m2, c4a2.0m2; full
+output `engine/reports/stack_ts_guard.txt`).
+- Base c3 a1.0 m1: 2.32 to 2.33-2.39 (>1.05 0.5x: 43.0/-11.0/2.39, IS 2.50, OOS 2.24). DD unchanged at -11.0.
+- Best all-period 2.45 (c5 a1.5 m2, >1.05 0.5x: 50.8/-15.2, IS 2.53, OOS 2.34, 2021+ 2.23). Best OOS 2.44 (c4 a1.0 m2, >1.075
+  0.5x, all 2.42). >1.0 always loses; 0.25x below 0.5x.
+- Gain over the unguarded cell +0.01..+0.07, mostly IS; neighbours (1.025-1.075) within 0.05.
+Verdict: refuted for 2.5. Ceiling of the stack alone with its own levers + market-state rule: about 2.45 all-period, 2.3-2.4
+in 2024+, 2.2-2.3 in 2021+ (2021+ below all-period in every cell).
+
+**Market-state gates on leg entries** (`engine/experiments/stack_gate_grid.py`, VIX / VIX3M from FRED VIXCLS / VXVCLS on the
+prior close; calendars opened only on gated weeks, put spread bought only on gated F3 days; c4a1.0 and c5a1.5, m2; table
+`engine/reports/stack_gate.md`).
+- **Calendars only when VIX > 15** is the one gate that helps: c5 a1.5 55.4/-11.2/**2.50** | IS 2.65 | OOS 2.31 | 2021+
+  2.33 (ungated 2.41, DD -15.2); c4 a1.0 48.5/-10.7/2.45 (ungated 2.38). DD drops 2-4 pts in both. Matches the VIX buckets:
+  the stack is weak below VIX 15.
+- VIX 15-30 calendars: 2.45 / 2.40 (cutting high-VIX weeks hurts). VIX/VIX3M < 1.0 / 0.95 and VIX < 25 calendars: 2.29-2.36,
+  worse.
+- Put spread gates: VIX < 25 neutral to slight gain with cal VIX>15 (2.48, OOS 2.34); VIX < 20, VIX > 15, VIX/VIX3M < 1.0 all
+  lose (2.04-2.33).
+Status: 2.50 all-period is reached on one cell, OOS 2.31; threshold neighbours next.
+
 ## 2026-12-21: month seasonality of the S&P 500 / SPY — can the calendar predict a down month? (`engine/experiments/month_seasonality{,2,3}.py`, `docs/seasonality_research.md`)
 
 ^GSPC 1928+, SPY TR 1993+, IS 1950-89 / OOS 1990+, T-bill cash. The asked rule fails: after 3+ up months P(down)
@@ -11940,6 +11977,16 @@ score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m M
 - Study trades regime breakdown: SMA warm-up NaN became a "nan" regime bucket; now excluded. Signal+exit lookup with no match returned another study's trades (`study_id` fallback); now 404.
 - `market_regime.get_market_data` used its cache forever (the "current" regime froze at the first download); refreshes after a day, keeps the old cache if the download fails.
 
+### 2026-12-21: bug fixes in experiments (results from these scripts before today are affected; not re-run, ThetaData unreachable)
+- `mag7_rotation`: the daily mark used the post-trade book on rotation days and the post-roll book in `book`, so the day's P&L included trades filled at that close; now each day is marked on the book held into the close (rotation/roll effects start next day).
+- `auditor_scan.portfolio`: a ticker with a missing bar restarted its change from $1 on the next bar (`diff().fillna(V - 1)` on the gap), double-counting entry returns; now diffs are taken on the forward-filled curve.
+- `auditor_scan.short_returns`/`paper_score`: the under-$5 filter and `entry_px` used the entry day's close while the trade enters at the open; now the open. The SPY hedge return started at SPY's close of the entry day against a stock entered at the open; now SPY's open. A NaN fee in paper_score is treated as 0.
+- `wheel`: stop, take, roll and stopped-out buybacks never filled when the fill day was the expiry day (the surface drops bid==0 rows, so `quote()` returned None and the short rode to expiry); fills now fall back to the raw chain bid/ask (`fquote`). Half-period CAGRs in `stats` used `len` instead of `len - 1` periods.
+- `wheel_gated_put_check`: same missing expiry-day surface row made every ITM buyback use intrinsic; now uses the raw chain ask (intrinsic only when the chain has no quote).
+- `gap_news`: the day's volume (known only at the close) selected the events scored open->close and open->day-5: look-ahead. The volume filter now gates only the close->next-close outcome. `next`/`d5` used row shifts that could jump over split-dropped days; now capped at 4 / 9 calendar days.
+- `intraday`: `d30` was a 6-row shift, which spans more than 30 min when a 5-min mark is missing; now by clock. A ticker whose sessions all failed crashed the run; now skipped.
+- Not fixed, noted: with `QUOTE=15:50`, `wheel_overlay_grid`, `wheel_held_spread` and `wheel_gated_put_check` gate on the 16:00 close but fill at 15:50 quotes (10-minute look-ahead in the gate).
+
 ## 2026-12-21 Intraday (hourly) crypto momentum (`experiments/crypto_intraday_momentum.py`, report `reports/crypto_intraday_momentum.md`)
 - Data: EODHD 1h `{c}-USD.CC`, only from ~2021 (2018 empty; Polygon crypto hours 403/429 on this plan). BTC, ETH, SOL. IS 2021-06..2022, OOS 2023+.
 - 126 sleeves: N = 3/6/12/24/48/96/168 h past return sign, hold 1/4/24 h, long-flat / long-short, 10 bp a side.
@@ -11970,6 +12017,34 @@ markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict:
 1h/4h momentum proxy, 2-day +1% OTM) cuts the big wins (IS >= +15% share 49% -> 15-44%) and leaves the worst trade.
 Stack + sleeve w30% S5: 47.99 / 2.45 / -10.98 no calls; best call policy 2.46 Sharpe at lower CAGR. Ceiling (every losing
 trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wheel's). Refuted; 3 Sharpe not reachable from the sleeve.
+
+
+### 2026-12-21 (2): more experiment bug fixes (affected results not re-run; ThetaData unreachable)
+- Correction to the entry above: the surface drops expiry-day rows because `T > 0` (not only bid==0 rows). Every script that filled a buyback/roll/stop on the next session therefore never filled when that session was the expiry: `mag7_rotation` (put roll could never fire; resell buyback), `pmcc` (buyback at intrinsic), `wheel_b4_repair_bps`, `wheel_ideas_batch3/8/8c/10/11/13/14/16b`. Fills now use `wheel.fquote` (raw chain fallback). Source-patch strings of the ~20 `getsource(wheel)` scripts were checked: all still match.
+- `news_sent`: the two-day hold booked each cohort's full return on half the capital twice (`r/2 + shift/2`), doubling day-1 CAGR/drawdown; now `/4`. `d1` could jump a split hole; capped at 4 calendar days.
+- `leaps_dip`: option marks were cached by (exp, strike, start) only, so a contract still open at an earlier run kept its truncated marks (ask carried forward) in later runs; the key now includes the end date while unexpired (re-downloads those). Crashed with `QUOTE` or `IV_MODEL=tree` (stand-in ticker lacked `tk`/`divs`); fixed, tree IVs there ignore dividends.
+- `wheel_leads_combo`: expiry-day ITM spread legs settled at intrinsic (no surface row), understating losing-spread costs; raw chain fallback. A3 sizing used the 16:00 close vs 15:50 fills; now the quote-time spot. A spread opened on the call-away day after the shares were gone; held now ends on the call-away day.
+- `insider_cluster`: holds spanning a split hole forward-filled the unadjusted pre-split close then jumped (2:1 split = -50% in one day); such windows are skipped. 4/A amendments were counted on top of the original Form 4 (doubling value toward MINVAL); only Form 4 kept, quarter cache key bumped (`_no4a`, re-downloads EDGAR). Affects `insider_conviction`, `insider_agg_lev`, `insider_sell_veto`, `activist_13d`, `spinoff` through the shared helpers.
+- `mag7_dip_pick`: the "end" hold exited on the last session below the high, one session before the recovery day; now the new-high session.
+- `mag7_rebound_fundamentals.snapshot`: a filing dated the entry day (possibly after the close) counted at that close; now strictly before.
+
+## 2026-12-21 (3): bug fixes, batch 3 (no reruns: ThetaData unreachable)
+- `backtest.run`: a held ticker with no bar that day (NaN close) made `P.value` NaN, so the sleeve_cap `int()` crashed and equity went NaN. Marks now carry the last close; trading still sees NaN, and `P.expire` still takes its "no bar" path.
+- `data._year_key`: the running year's older copies were deleted before the refetch, so a failed (offline) refetch lost the cache. They are now deleted only once today's copy exists.
+- `data.chain_at`: the per-day cache and the `open_interest` year cache keys left out `max_dte`. A max_dte=800 run reused 60-DTE days, so long legs were silently missing. Non-default max_dte now gets its own key, and those days are re-downloaded once.
+- `leaps_buy`: a missing quote on a forced roll day looped forever; it now skips the day and clears `force`. `ns` gets `tk`/`divs` for the QUOTE and tree models.
+- `no_top_wick`: forward returns crossed a ticker's missing sessions (h rows, not h sessions); they now require exactly h sessions on the union calendar. Caveat: a half-day that every ticker lacks is not in the calendar. `no_top_wick_nextday` picked an arbitrary cached file per ticker; it now takes the longest span.
+- `mega_news`: earnings with `when` unknown or "DuringMarket" were treated as after-close; they are now skipped.
+- `mispricing.wide`: dropping 0-bid legs removed big-move exits (worthless OTM legs), which biased "sell" results upward. 0-bid legs are now kept; ask must be > 0.
+- `wheel_earn_weight`: N-PORT weights were used from the period end; they are now lagged 60 days (publication).
+- `wheel_held_spread` / `wheel_overlay_grid`: options closed early (rolled, took, stopped) still marked open until their expiry, so the "idle" and "put/call open" masks were wrong. The overlay_grid row cache key now includes a crc32 of the SIT/GATE names, so new gates no longer reuse stale rows.
+- `wheel_held_spread` / `wheel_batch16_common`: `np.interp` matched-DD benchmarks ran on unsorted DD arrays (leverage order is not DD order at the ends), so the result was garbage there. The arrays are now sorted.
+- Not fixed, noted: `gex_regime` AT=15:50 decisions use same-day close GEX and volume (same class as the QUOTE gate look-ahead). `activist_13d`: EDGAR form.idx lists each 13D under both the subject and the filer. A corporate filer with Form 345 issuer records becomes a false event on its own ticker. No clean fix from form.idx alone (the accession prefix is often a filing agent).
+
+Real 1h/4h follow-up (Polygon 5m: 1h/4h MACD histogram fading, 1h RSI off > 70, while up >= 3%): 9 rules 2.44-2.46 Sharpe,
+CAGR -0.1 to -0.4, DD -10.98. Refuted. Missing 65 chains irrelevant: the ceiling uses all 162 trades.
+Long calls / spreads instead of shares (swing_longcalls.py): leverage only, 10% ITM call w5% 49.47 / 2.33, ATM w5% 52.90 / 2.28 / -12.11,
+spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing slot open: no swing-period overlay can cut it.
 
 - 2026-12-21 Sharpe-3 rounds 2-5 (docs/swing_research.md):
   - Refuted: hedged MR, residual reversion, vol-timing the stack, beta hedge.

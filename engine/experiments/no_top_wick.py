@@ -139,8 +139,9 @@ def run():
     del rd, e, x
     # daily candles: forward 3/10/40 close-to-close minus all days of the same ticker
     dd = pd.concat([o[1] for o in out]).drop_duplicates(['tk', 'day']).sort_values(['tk', 'day']).reset_index(drop=True)
+    si = dd.day.map({d: i for i, d in enumerate(np.sort(dd.day.unique()))})          # session number on the union calendar
     for h in (1, 3, 10, 40):
-        f = dd.groupby('tk').c.shift(-h) / dd.c - 1
+        f = (dd.groupby('tk').c.shift(-h) / dd.c - 1).where(si.groupby(dd.tk).shift(-h) - si == h)   # not across a missing year/day
         dd[f'f{h}'] = f - f.groupby(dd.tk).transform('mean')
     rr = dd.h - dd.l
     for name, e0 in (('stocks', dd[~dd.tk.isin(ETFS)]), ('SPY/QQQ/IWM', dd[dd.tk.isin(ETFS)])):

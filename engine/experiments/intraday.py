@@ -111,7 +111,8 @@ def atm_series(g):
     ivp = vol.implied_vol(((a.Pb + a.Pa) / 2).to_numpy(), *x[:3], 'P', x[3])
     a['iv'] = (ivc + ivp) / 2
     a['delta'] = vol.bs_delta(*x[:3], np.nan_to_num(a.iv, nan=.3), 'C', x[3]) + vol.bs_delta(*x[:3], np.nan_to_num(a.iv, nan=.3), 'P', x[3])
-    a['d30'] = a.iv - a.iv.shift(6)
+    m = pd.to_datetime(a.t, format='%H:%M')                          # by clock, not rows: a missing mark must not stretch it
+    a['d30'] = a.iv.to_numpy() - pd.Series(a.iv.to_numpy(), m).reindex(m - pd.Timedelta('30min')).to_numpy()
     last = g[g.t == g.t.max()].set_index('strike')
     a = a[a.strike.isin(last.index)]
     a['xb'] = a.strike.map(last.Cb + last.Pb)                        # same straddle at 15:55
@@ -173,13 +174,15 @@ def main():
                           pct_sell_arb=bx['sell'] / max(bx['boxes'], 1) * 100 if tk == 'XSP' else np.nan,
                           pct_over_5usd=bx['over5'] / max(bx['boxes'], 1) * 100,
                           median_arb_usd=np.median(bx['arbs']) if bx['arbs'] else np.nan))
+        if not sm or not ser:                                       # every session failed: nothing to score
+            continue
         sm = pd.concat(sm)
         for (side, h), x in sm.groupby(['side', 'h'], sort=False):
             srows.append(dict(tk=tk, side=side, exit=h if h == 'close' else f'+{int(h) * 5}m', signals=len(x), sessions=x.date.nunique(),
                               edge_usd=x.edge.mean(), spread_usd=x.spread.mean(), pnl_usd=x.pnl.mean(), win=(x.pnl > 0).mean() * 100,
                               t=ct(x, 'pnl')))
         sp = spike_trades(ser)
-        for rule, x in sp.groupby('rule', sort=False):
+        for rule, x in (sp.groupby('rule', sort=False) if len(sp) else ()):
             prows.append(dict(tk=tk, rule=rule, n=len(x), iv_after_pts=x['div'].mean(), pnl_mid=x.pnl_mid.mean(), pnl=x.pnl.mean(),
                               win=(x.pnl > 0).mean() * 100, t=ct(x, 'pnl')))
     show(f'intraday box: every box within +-5% of the forward, every 5-min mark, ~30 DTE, every {args.every}th session 2021+ ($ per 1-lot)', brows)

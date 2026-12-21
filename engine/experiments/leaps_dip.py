@@ -58,7 +58,7 @@ def marks(tk, exp, k, a, b, split, right="put", col="ask"):
             out.append(q.assign(ask=q.ask * m, bid=q.bid * m))
             m, x = m * split.get(s, 1), s
         return pd.concat(out, ignore_index=True)
-    q = data._cached(f"leaps/{tk}/c_{exp:%Y%m%d}_{k:g}_{a:%Y%m%d}" + ("" if right == "put" else "_call"), build)
+    q = data._cached(f"leaps/{tk}/c_{exp:%Y%m%d}_{k:g}_{a:%Y%m%d}" + (f"_{b:%Y%m%d}" if b < exp else "") + ("" if right == "put" else "_call"), build)
     q = q[(q.ask > 0) & (q.ask >= q.bid)]
     return q.set_index("date")[col].astype(float)
 
@@ -76,7 +76,7 @@ def trades(tk, dd, delta, tp):
         d, f = sess[i], sess[i + 1]
         if not (sig.get(d, False) and top(d)):
             i += 1; continue
-        ns = types.SimpleNamespace(chain={f: chain_day(tk, f)}, close=S)
+        ns = types.SimpleNamespace(chain={f: chain_day(tk, f)}, close=S, tk=tk, divs={})   # shortcut: tree IVs without dividends
         row = pick(Ticker._surface(ns, f, "P", rate.asof(f)), delta, 365, (delta - 0.15, delta + 0.15), COSTS)
         if row is None:
             i += 1; continue

@@ -101,13 +101,13 @@ def extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, c
     for g in [g for g in hz if d >= g["exp_s"]]:                      # add-on legs settle on their expiry close
         cash += g["n"] * 100 * intr(g, S[d]); hz.remove(g)
     if CLOSE and short and short["right"] == "P" and ok and (pd.Timestamp(short["expiration"]) - d).days <= CLOSE:
-        qf = WH.quote(t, bt, nxt, short)
+        qf = WH.fquote(t, bt, nxt, short)
         if qf is not None:
             cash -= (qf.ask - fill * (qf.ask - qf.bid)) * 100 * short["n"]; PO.append(int(mid(qf) > short["bid"])); short = None; log.append((d, "closed21"))
     if TWO is not None and short and short["right"] == "P" and short.get("add") and ok:
         q = WH.quote(t, bt, d, short)
         if q is not None and abs(q.delta) >= 0.20:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None and qf.bid > 0:
                 a, n = short["add"], short["n"]
                 cash += (qf.bid + fill * (qf.ask - qf.bid)) * 100 * a
@@ -130,7 +130,7 @@ def extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, c
                     EV.append(("hedge", d, cost, 0.0))
         elif hz and not sh:                                            # shares gone: sell the hedge
             for g in list(hz):
-                qf = WH.quote(t, bt, nxt, g)
+                qf = WH.fquote(t, bt, nxt, g)
                 cash += g["n"] * 100 * (mid(qf) if qf is not None and qf.bid > 0 else intr(g, S[nxt])); hz.remove(g)
         elif x and len(hz) == 1 and hz[0]["n"] > 0:                    # convert to a spread once the lower put pays x of the cost
             h = hz[0]; L = legs(t, bt, d, (pd.Timestamp(h["expiration"]) - d).days, tol=0)
@@ -138,7 +138,7 @@ def extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, c
                 p2 = near(L[0][L[0].index < h["strike"]], h["k2"])
                 if p2.bid >= x * h["cost"]:
                     g = dict(right="P", strike=p2.name, expiration=h["expiration"], n=-h["n"], exp_s=h["exp_s"])
-                    qf = WH.quote(t, bt, nxt, g)
+                    qf = WH.fquote(t, bt, nxt, g)
                     if qf is not None and qf.bid > 0:
                         cash += mid(qf) * 100 * h["n"]; hz.append(g); EV.append(("convert", d, h["cost"], mid(qf)))
     if HALF and asg and ok and sh >= 200:

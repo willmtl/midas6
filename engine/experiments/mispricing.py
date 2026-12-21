@@ -28,7 +28,7 @@ def wide(tk, spot=True):
     fs = sorted((data.ROOT / 'chain_eod' / tk).glob('20*.parquet'))
     ch = pd.concat([pd.read_parquet(f) for f in fs if f.stem[:4] != '2026' or f == fs[-1]], ignore_index=True).astype(
         {'date': 'datetime64[ns]', 'expiration': 'datetime64[ns]', 'strike': float, 'bid': float, 'ask': float})
-    ch = ch[(ch.bid > 0) & (ch.ask >= ch.bid)].drop_duplicates(K3 + ['right'])
+    ch = ch[(ch.ask > 0) & (ch.bid >= 0) & (ch.ask >= ch.bid)].drop_duplicates(K3 + ['right'])   # keep 0-bid legs: big-move exits need them
     side = lambda r, b, a: ch[ch.right == r][K3 + ['bid', 'ask']].rename(columns={'bid': b, 'ask': a})
     w = side('C', 'Cb', 'Ca').merge(side('P', 'Pb', 'Pa'), on=K3)
     w['dte'] = (w.expiration - w.date).dt.days

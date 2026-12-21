@@ -2204,7 +2204,7 @@ class RsiIntradayView(APIView):
         data["last_updated"] = row.computed_at.isoformat()
         data["available_tf"] = sorted(
             k.replace("rsi_", "").replace("_backtest", "")
-            for k in BacktestResult.objects.filter(kind__startswith="rsi_")
+            for k in BacktestResult.objects.filter(kind__startswith="rsi_", kind__endswith="_backtest")
             .values_list("kind", flat=True))
         return Response(data)
 

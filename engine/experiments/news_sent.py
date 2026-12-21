@@ -40,7 +40,7 @@ def main():
     p["prev"] = g.close.shift()
     p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
     p["d0"] = p.close / p.open - 1
-    p["d1"] = g.close.shift(-1) / p.open - 1
+    p["d1"] = (g.close.shift(-1) / p.open - 1).where((g.date.shift(-1) - p.date).dt.days <= 4)   # not across a split hole
     p["gapdays"] = g.date.diff().dt.days
     p = p[(p.prev >= 5) & (p.dvol >= 1e7) & (p.gapdays <= 4)]
     sess = pd.DatetimeIndex(sorted(p.date.unique()))
@@ -61,7 +61,7 @@ def main():
     for h in ("d0n", "d1n"):
         r = top.groupby("date")[h].sum().div(K).reindex(sess).fillna(0)
         if h == "d1n":                                   # two-day holds overlap: half the capital each
-            r = r / 2 + r.shift().fillna(0) / 2
+            r = (r + r.shift().fillna(0)) / 4             # each day earns ~half the 2-day return on half the capital
         for name, sl in (("all", slice(None)), ("2021-2023", slice(None, "2023-12-31")), ("2024+", slice("2024-01-01", None))):
             st = stats((1 + r[sl]).cumprod())
             print(f"{h} top {K} {name:10} CAGR {st['cagr']:+.1%} Sharpe {st['sharpe']:.2f} DD {st['max_dd']:+.1%}")

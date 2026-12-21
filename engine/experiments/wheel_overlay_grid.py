@@ -5,7 +5,7 @@ wheel is in `situation` and the `gate` rule is true, P&L compounded into the fin
 constant leverage (0.5..2.5) giving the same max drawdown. The top variants get a placebo: same situation, the gate
 replaced by random days at the same rate (200 draws), so the edge can be told from the luck of picking the best of many.
 IS <= 2023, OOS 2024+."""
-import os, pickle, sys, time
+import os, pickle, sys, time, zlib
 import numpy as np
 import pandas as pd
 from engine.backtest import pick
@@ -67,9 +67,12 @@ def chain(tr, mask):
 
 
 putopen, callopen = pd.Series(False, sess), pd.Series(False, sess)
+last = None
 for l in log:
     if l[1] in ('sold P', 'sold C'):
-        (putopen if l[1] == 'sold P' else callopen)[l[0]:pd.Timestamp(l[4])] = True
+        last = (putopen if l[1] == 'sold P' else callopen, pd.Timestamp(l[4])); last[0][l[0]:last[1]] = True
+    elif l[1] in ('rolled', 'rolled C', 'took', 'stopped P', 'stopped') and last:   # closed early: not open to its expiry
+        last[0][pd.Timestamp(l[0]) + pd.Timedelta(days=1):last[1]] = False
 earn = pd.Series(earnings_block(bt.sessions), sess)
 SIT = {'held no call': held & ~opt, 'put open': putopen, 'call open': callopen, 'cash no option': ~held & ~opt,
        'earnings skip': earn & ~opt, 'every day': pd.Series(True, sess)}
@@ -168,7 +171,7 @@ def grid_rows(name, dte):
     return rows
 
 
-df = pd.DataFrame([r for n in STRUCT for d in (7, 30) for r in cached(f"rows {n.replace('/', '-')} {d}d", lambda: grid_rows(n, d))])
+df = pd.DataFrame([r for n in STRUCT for d in (7, 30) for r in cached(f"rows {n.replace('/', '-')} {d}d {zlib.crc32('|'.join([*SIT, *GATE]).encode()):x}", lambda: grid_rows(n, d))])
 if __name__ == "__main__":
     df.to_csv("engine/live/state/overlay_grid.csv", index=False)
     print(f"\n{len(df)} variants, {(df.edge > 0).sum()} with edge > 0, {((df.edge > 0) & (df.oos_edge > 0)).sum()} also > 0 in OOS")
