@@ -12781,3 +12781,35 @@ Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next
 - reports/months, experiments/seasonality, month_seasonality2, return_seasonality, september_effect, themes.countries: `resample("ME").last().pct_change()` counted the partial Dec 2026 (data to 12-21) as a full December. Last month dropped before resampling.
 - Left as is: equity-curve Sharpe uses (sharpe3, rebal_timing_score, blend_books, ts_diagnostics, wheel_stack_late, wheel_flag_mix, _cmp_1550_*): partial month is a real partial return there, minor; wheel_monthly.csv is month-to-date by design.
 - Not rerun.
+
+### 2026-12-21 Reruns on current main wheel code (after the wheel bug fixes): H4, account size / whole contracts, mix, MPT, MC
+Same scripts as the entries above, wheel runs redone on main's fixed wheel() (h_real_v2.pkl, 30 jittered seeds, 2020-03..2025-12).
+**H4 and siblings** (median; vs 0.20 base paired by seed):
+| rule | CAGR | vs base | better | DD | slide 2021-11..2022-12 | slide not worse |
+|---|---|---|---|---|---|---|
+| 0.20 base | 20.2 | | | -11.1 | +9.4 | |
+| H4 half F5 / half 0.20, x2 spreads below 200d | 21.4 | +0.9 | 24/30 | -10.9 | +9.3 (mean +0.2) | 15/30 |
+| H3 F5 + x3 below 200d | 22.4 | +2.0 | 24/30 | -16.5 | +6.8 | 10/30 |
+| G3 F5 + x2 below 200d | 22.7 | +2.3 | 24/30 | -15.8 | +4.2 | 8/30 |
+| **0.20 + x2 call spreads below 200d (no ATM)** | 19.4 | -0.7 | 0/30 | -10.8 | **+15.3** | **30/30** |
+Read: on fixed code H4 keeps its +0.9 CAGR with the same DD, but its slide edge is gone (15/30 = coin flip), and its Omega is
+below the 0.20 wheel (1.39 vs 1.50 daily). H4 is now "+1 pt/yr, same risk", not a slide protector. The call spreads below
+the 200d on their own are the slide protector: +5.9 pts in the slide on all 30 runs, DD no worse, for -0.7 pt/yr overall.
+**Account size, whole contracts** (12 seeds, 0.20 wheel; CAGR / DD / Sharpe; rounding down = floor(cash / strike x 100), up = ceil):
+| account | round down | round up (small margin) |
+|---|---|---|
+| 100k | -1.41 vs 1M | +1.69 vs 1M |
+| 200k | -0.60 | +1.02 |
+| 400k | 18.69 / -10.2 / 1.40 (-0.26) | 19.61 / -11.0 / 1.38 (+0.56) |
+| 1M | 18.95 / -10.5 / 1.39 | 19.30 / -10.7 / 1.39 |
+| 10M | 19.12 / -10.6 / 1.39 | 19.16 / -10.7 / 1.39 |
+Read: whole-contract rounding costs 0.3 pt/yr at 400k (1.4 at 100k). Rounding up instead (one extra contract on margin,
+up to ~15% over cash at 400k) adds +0.8 pt/yr over rounding down with DD -0.7 worse and the same Sharpe: it is plain
+leverage, worth it only if the margin is acceptable.
+**Mix / MPT / MC on fixed code** (relative results unchanged):
+- No-margin mix, 0.20 wheel: alone 22.3 / -10.7 / Sh 1.48 / Om 1.50 (4.37 m); fixed 49/20/7/12/12 20.2 / -8.6 / 1.93 / 1.48 (5.05 m),
+  OOS Sh 1.88 vs 1.55; by market type 19.9 / -7.8 / 1.96, OOS Sh better 0/30 -> still refuted. H4 stack: same picture.
+- Walk-forward MPT: fixed 1.52 / OOS 1.95 / Om 1.36 still beats inverse vol 1.51 / 1.81, min variance 1.39 / 1.59, max Sharpe
+  (shrunk) 1.47 / 1.71, max Omega 1.33 / 1.69 -> still refuted.
+- Monte Carlo: real 2020-25 pool 5 y CAGR p5/50/95 11 / 20 / 30, DD p5 -19, P(DD < -20%) 3%; with dot-com days 5 y CAGR
+  0 / 13 / 27, DD p5 -41, P(DD < -20%) 71%, P(DD < -30%) 23%. Kelly on 2020-25 6.2x (meaningless; leverage verdict unchanged).
