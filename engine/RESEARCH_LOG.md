@@ -12346,3 +12346,14 @@ Unsure / not fixed:
 - **Bug:** about 30 `_ret_delist` calls had no `daily=`, mostly ones whose ticker is a computed expression (`px[pb.loc[date, g].idxmin()]`) and so were missed by the batch (20) sed. Examples: fragility_check, sector_entry_*, negbook_study, worst_negbook_study, short_side_study, blend_study, final_portfolio_study, reconcile_harness, rebalance_timing_study, value_ttm_bakeoff, classification_study, stock_concentration, flagship_si_exclusion, trend_stock_studies itself. For these, a delisting that cratered within the final month was booked at the stale month-end price (often about 0%) instead of the crash.
 - **Fix (root):** `seq_fundamental_study.load_candles` now records each ticker's daily Close in `DAILY_CLOSE`. `_ret_delist` falls back to it, keyed on `series.name`, when `daily` is not passed. Explicit `daily=` still wins. Test: `test_delisting_uses_loaded_daily_without_daily_arg`.
 - **Rerun needed:** every study listed above. Delisted picks now book their actual last-trade loss. This is not verified on real data.
+
+### 2026-12-21 (23) — bug review: swing_pit, swing_portfolio, mom_pit, weak_combo, sharpe3, sector_pe_bottom_scan
+
+- **swing_pit.py:** a signal whose stock delisted within the hold was dropped (`i + 43 <= len(b)`), which is survivorship. Delisted names are now padded to the hold at their last traded price, and the entry must still fall on a real bar.
+- **swing_pit.py / swing_portfolio.py `research`:** the SPY 200d average was computed on the already-trimmed SPY (2017+ / 1999+). It was NaN for the first 199 days, so `up` was False: with `MKT`≠1 those entries were skipped or downsized. The full SPY history is now passed.
+- **mom_pit.py:** the inverse-vol variant used `base` after the QQQ switch. On a switch-off rebalance day, 0/0 gave NaN and `ffill` carried last month's picks. It now uses the picks before the switch. Also, pit_top's next-year key no longer writes a junk row.
+- **weak_combo.py:** the "5d return <= -8%" and "Bollinger z < -2" scores were scaled but not shifted, so they fired at r5<0 and z<0. Fixed with `5 + ...`. A NaN close on the exit day also poisoned the equity curve; it now exits at the last valid close.
+- **sharpe3.py:** BTC and the crypto-basket calendar-day returns were reindexed onto stack trading days, dropping weekend P&L (about 2/7). They are now compounded onto the stack days. The straddle table's row `dropna` dropped valid straddles when the calendar leg was missing; removed.
+- **sector_pe_bottom_scan.py:** the split-adjusted close was multiplied by as-filed shares. Shares are now put on the adjusted basis at filing (`price_basis._future_split_factor` at avail_date).
+- **Open, not fixed:** mom_pit's universe prices come from yfinance, which lacks delisted tickers, so there is survivorship. Moving it to DB Candles is a larger rewrite.
+- **Rerun needed:** all of the above. Nothing was verified on real data.

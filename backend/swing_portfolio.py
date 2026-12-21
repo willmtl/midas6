@@ -64,7 +64,7 @@ if __name__ == "__main__":
         s0 = px["SPY"].Close.dropna()
         tp = (1 + s0.pct_change().fillna(0) * trend(s0, "sma200").shift().fillna(False)).cumprod().loc["1999":]
         tr = [q for q in T[list(EX)[-1]] if q[2] != -2 or os.environ.get("ALL25")]
-        tr, s, w = research(tr, spy)
+        tr, s, w = research(tr, s0)   # full history: the 200d average must exist from the first trimmed day
         if os.environ.get("DDLOG"):   # research: worst drawdown episodes of the N=10 book vs SPY over the same window
             e = sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3]
             d = e / e.cummax() - 1

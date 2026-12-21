@@ -35,6 +35,8 @@ for N in (10, 20):
     X = yf.download(U, start="2016-01-01", progress=False, auto_adjust=True).Close
     live = pd.DataFrame(False, X.index, X.columns)
     for y, s in top.items():
+        if y > X.index[-1].year:   # pit_top's next-year set has no rows yet
+            continue
         live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
     live &= X.notna()
     RX, sQ = X.pct_change(fill_method=None), sw.reindex(X.index).fillna(False).astype(float)
@@ -46,7 +48,7 @@ for N in (10, 20):
         t = rk.where(live).rank(1, method="first") <= K
         V[f"top {K} by blended 63/126/252d rank"] = t.div(t.sum(axis=1), axis=0).where(X.index.to_series().dt.month.diff().ne(0)).ffill().mul(sQ, axis=0)
     vol = RX.rolling(60).std()   # inverse-vol weights within the picks
-    iv = (base > 0) / vol
+    iv = (mom(X, live=live) > 0) / vol   # picks before the switch: switch-off rebalance days must not carry last month's picks
     V["top 2 by 126d, inverse-vol weights"] = iv.div(iv.sum(axis=1), axis=0).where(X.index.to_series().dt.month.diff().ne(0)).ffill().mul(sQ, axis=0)
     rv = X.pct_change(126, fill_method=None) / (vol * 126 ** .5)   # risk-adjusted momentum
     t = rv.where(live).rank(1, ascending=False) <= 2
