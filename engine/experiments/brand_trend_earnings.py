@@ -53,7 +53,8 @@ for tk, g in ev.groupby('ticker'):
     if px.empty:
         continue
     s = spy.reindex(px.index).ffill()
-    er = er.assign(report_date=pd.to_datetime(er['report_date'])).sort_values('report_date').reset_index(drop=True)
+    er = er.assign(report_date=pd.to_datetime(er['report_date']),
+                   eps_estimate=er['eps_estimate'].astype(float)).sort_values('report_date').reset_index(drop=True)
     er['yoy'] = (er['eps_actual'] > er['eps_actual'].shift(4)).where(er.index >= 4)
     er['beat'] = (er['eps_actual'] > er['eps_estimate']).where(er['eps_estimate'].notna())
     base_earn.append(er[er['report_date'] >= g['week'].min()])
