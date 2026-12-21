@@ -346,3 +346,28 @@ for nm, base in (("stack", w), ("round-4 pick", p4)):
         k = max((sw_((bw + a * h)[:"2022"]), a) for a in np.arange(0, 3.01, .25))[1]
         o = bw + k * h
         print(f"  {c}: S{sw_(h):.2f} (IS {sw_(h[:'2022']):.2f} OOS {sw_(h['2023':]):.2f}) corr {bw.corr(h):.2f} | IS k {k} -> all {sw_(o):.2f} IS {sw_(o[:'2022']):.2f} OOS {sw_(o['2023':]):.2f}")
+
+# round 11b: delta-hedged short straddle. Daily: straddle delta 2N(d1)-1, sigma from the straddle mid (~0.8 S sigma sqrt(T)); hedge P&L = -delta x dS (1 bp per rebalance)
+from math import erf, log, sqrt
+Ncdf = lambda x: .5 * (1 + erf(x / sqrt(2)))
+dh = []
+for d in first:
+    q = Q[(Q.date == d)]
+    if q.empty: continue
+    dte = (q.expiration - d).dt.days; fr = q[dte.between(4, 10)]
+    if fr.empty: continue
+    fe = fr.expiration.min(); f = fr[fr.expiration == fe]; S0 = spot[d]; K = f.strike.iloc[(f.strike - S0).abs().argmin()]
+    if fe not in spot.index: continue
+    path = spot[d:fe]; F = QI.loc[(d, fe, K)]; pnl, prev = F.sb - abs(path.iloc[-1] - K), 0.0
+    for t0, t1 in zip(path.index[:-1], path.index[1:]):
+        T_ = max((fe - t0).days, .5) / 365; S = path[t0]
+        mid = QI.loc[(t0, fe, K)][["sb", "sa"]].mean() if (t0, fe, K) in QI.index else F[["sb", "sa"]].mean()
+        sig = max(mid / (.8 * S * sqrt(T_)), .05)
+        dl = -(2 * Ncdf((log(S / K) + sig ** 2 / 2 * T_) / (sig * sqrt(T_))) - 1)  # short straddle delta
+        pnl += -dl * (path[t1] - S) - abs(-dl - prev) * S * 1e-4; prev = -dl
+    dh.append((fe, pnl / S0))
+DH = pd.Series(dict(dh)).sort_index(); DH = DH.groupby(DH.index).sum().resample("W-FRI").sum().reindex(SW.index).fillna(0)
+print(f"\n== round 11b: delta-hedged short straddle ({len(dh)} trades) ==")
+for nm, base in (("stack", w), ("round-4 pick", p4)):
+    bw = wk(base); k = max((sw_((bw + a * DH)[:"2022"]), a) for a in np.arange(0, 3.01, .25))[1]; o = bw + k * DH
+    print(f"{nm}: sleeve S{sw_(DH):.2f} (IS {sw_(DH[:'2022']):.2f} OOS {sw_(DH['2023':]):.2f}) corr {bw.corr(DH):.2f} | IS k {k} -> all {sw_(o):.2f} IS {sw_(o[:'2022']):.2f} OOS {sw_(o['2023':]):.2f}")
