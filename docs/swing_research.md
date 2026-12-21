@@ -1091,3 +1091,19 @@ Worst trades go past -20%: gap-downs through the stop.
 ## 2nd dip divergence + RSI > 30 on a 4%+ day, 120 DTE ATM calls (72 trades)
 Call +25%: +3% mean, 71% win, worst -94%. +25% / -50%: +1%. +50%: +6%, 56% win. +100%: +16%, 53% win.
 Median best +46%, day 21 +6%. Shares remain the better vehicle (no -94% tail).
+
+## Portfolio (backend/swing_portfolio.py, stock BUY signals 1999-2026, 719 signals; N max positions of 1/N equity, one per ticker)
+CAGR / max drawdown (closed-trade equity, understated); cost per round trip 0.2%. SPY buy & hold: 8.4% / -55%.
+
+| Exit | N | trades taken | cash idle | idle cash in SPY |
+|---|---|---|---|---|
+| old: +10/+20, -20 stop | 3 | 318 | 6.1% / -45% | 13.1% / -47% |
+| old | 5 | 399 | 4.4% / -29% | 11.5% / -43% |
+| new: +20, no stop | 3 | 273 | 10.6% / -26% | 16.8% / -32% |
+| new | 5 | 339 | 7.8% / -19% | 14.2% / -31% |
+| new | 10 | 439 | 5.6% / -18% | 11.6% / -40% |
+
+- New exit beats old at every N. Costs: 0.2% per trade costs about 0.5-0.7% a year.
+- Signals are sparse: cash sits idle most of the time; the edge comes from parking it in SPY and swapping into signals.
+- Fewer, bigger positions win (3-5); 10 dilutes.
+- Survivorship bias: ST is today's large caps, so 1999-era losers that dropped out of the index are missing. Treat the CAGRs as upper bounds.

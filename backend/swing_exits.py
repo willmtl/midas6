@@ -2,17 +2,12 @@
 9 = no target / no stop. Buy the next open."""
 import itertools
 import numpy as np, pandas as pd, yfinance as yf
-from exits import bracket
+from exits import bracket, days
 from swing_scanner import ST, scan
 
 px = yf.download(ST + ["SPY", "QQQ"], start="1998-01-01", auto_adjust=True, progress=False, group_by="ticker")
 G = list(itertools.product((.05, .1, .15, .2, .3, 9), (-.1, -.15, -.2, -.3, -9), (10, 21, 42)))
 
-
-def days(o, h, l, i, H, tp, sl):
-    """sessions held under bracket()"""
-    e, x = o[i + 1], np.flatnonzero((h[i + 1:i + H + 1] >= o[i + 1] * (1 + tp)) | (l[i + 1:i + H + 1] <= o[i + 1] * (1 + sl)))
-    return x[0] + 1 if x.size else H
 
 
 out = []
