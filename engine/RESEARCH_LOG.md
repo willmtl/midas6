@@ -11311,3 +11311,5 @@ The wheel earns almost as much during the signal windows (it holds the dip too) 
 Where it loses (38 episodes, one continuous wheel run spliced): basket mean 1.65% vs wheel 1.54% per episode, basket below wheel 53%;
 log gap losing baskets -103.4, winning +98.8 (failures cancel the wins). Splice CAGR 26.34 vs real switch 12.32: ~14 pts is the
 cost of liquidating and restarting the wheel, not the failed trades. Winners only (hindsight) 47.12.
+Hindsight ceiling, real switch on only the 4% day signals that ended positive (199 signals, 31 switches): 54.03 / 1.59 / -23.00 |
+48.66 / 1.54 / -17.72 | 61.26 / 1.66 / -23.00. Even a perfect loser filter roughly doubles CAGR but does not beat the wheel's Sharpe (1.62) and doubles DD.
