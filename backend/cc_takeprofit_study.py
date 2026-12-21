@@ -59,7 +59,7 @@ def main():
                 continue
             i = int(dates.searchsorted(pd.Timestamp(r["entry_date"])))
             x = int(dates.searchsorted(pd.Timestamp(r["expiry"]), side="right")) - 1
-            if i < 63 or x <= i or x >= len(c):
+            if i < 63 or x <= i or x >= len(c) or pd.Timestamp(r["expiry"]) > dates[-1]:   # expiry past the data: unsettled
                 continue
             sp = option_spots(c, i, x, raw)
             if not sp:

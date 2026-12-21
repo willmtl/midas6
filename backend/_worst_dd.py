@@ -24,8 +24,9 @@ for _, r in t.iterrows():
     seg_c = cl.iloc[pos:epos + 1]
     if len(seg_c) < 2:
         continue
-    ep = float(seg_c.iloc[0]); seg_l = lo.reindex(seg_c.index).fillna(seg_c)
-    trough = float(seg_l.min()); mdd = trough / ep - 1.0
+    # entry fills at the entry-day CLOSE, so that day's intraday low is pre-entry: start the trough search next bar
+    ep = float(seg_c.iloc[0]); seg_l = lo.reindex(seg_c.index[1:]).fillna(seg_c.iloc[1:])
+    trough = float(seg_l.min()); mdd = min(trough / ep - 1.0, 0.0)
     tdate = seg_l.idxmin()
     rows.append(dict(ticker=r.ticker, sector=r.sector, entry=r.date, exit=str(seg_c.index[-1].date()),
                      maxdd=mdd * 100, trough=str(tdate.date()), final=r.rt_ret,

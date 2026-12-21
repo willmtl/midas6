@@ -37,6 +37,7 @@ VARIANTS = {
 
 def weekly(df):
     w = df.resample("W-FRI").agg({"Close": "last", "Volume": "sum"}).dropna()
+    w = w[w.index <= df.index[-1] + pd.Timedelta(days=1)] if len(df) else w   # drop a partial last week (data ends mid-week; Thu+holiday Fri kept)
     return w[w["Close"] > 0]
 
 
@@ -99,15 +100,16 @@ def main():
                                     for h in HZ}))
             if live.sum() >= 104 and cl[live][0] >= MIN_PRICE:    # 2y+ in window
                 yrs = live.sum() / 52.0
+                b0 = max(int(live.argmax()) - 1, 0)       # prior week close: strategy seq includes the first live week's return
                 seq = (1 + r[live].where(held[live], 0.0)).cumprod()
-                per.append(dict(v=name, tk=tk, strat=cagr(seq.iloc[-1], yrs), bh=cagr(cl[-1] / cl[live][0], yrs),
-                                tim=held[live].mean() * 100, sdd=mdd(seq.to_numpy()), bdd=mdd(cl[live])))
+                per.append(dict(v=name, tk=tk, strat=cagr(seq.iloc[-1], yrs), bh=cagr(cl[-1] / cl[b0], yrs),
+                                tim=held[live].mean() * 100, sdd=mdd(np.r_[1.0, seq.to_numpy()]), bdd=mdd(cl[b0:])))
 
     t, p = pd.DataFrame(rows), pd.DataFrame(per)
     yrs = (t.date.max() - START).days / 365.25
-    sl = spy[spy.index >= START]
+    sl = spy.iloc[max(int(spy.index.searchsorted(START)) - 1, 0):]   # base = last close before START
     print(f"\n{START.date()}..{t.date.max().date()}  weekly bars  Sortino({WIN}) SMA({SMOOTH}) -> RSI({RSI_N}) x EMA({MA_N})"
-          f"  SPY CAGR {cagr(sl.iloc[-1] / sl.iloc[0], len(sl) / 52.0):+.1f}%")
+          f"  SPY CAGR {cagr(sl.iloc[-1] / sl.iloc[0], (len(sl) - 1) / 52.0):+.1f}%")
     for name in VARIANTS:
         g, q = t[t.v == name], p[p.v == name]
         print(f"\n=== {name} ===  trades {len(g)} ({len(g) / yrs:.0f}/yr)  names {g.tk.nunique()}  open {g.open.sum()}")

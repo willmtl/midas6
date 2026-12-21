@@ -12930,3 +12930,21 @@ Read:
 - Costs: rebal_timing_score and pick_stop_score dropped the first entry cost. swing_triple_dd DTB3 lag 1. payout_scan window counted the start-bar payout. risk_appetite_check BTC weekend rows stretched the rolling windows. leaps_combo/pmcc crashed with QUOTE/tree (missing tk/divs). wheel_rsi CAP 208623.
 - Left: fetch_insider counts both a Form 4 and its 4/A. Skipping 4/A was tried and reverted, because it would drop corrections and late transactions in the live feed. A proper fix needs accession-level dedupe; user call. Long buy-hold benchmarks are price-only, consistent with wheels holding shares without dividends; wheel.py docstring says otherwise. largecap_criteria P/B split-stale. wheel_iv 60-session warmup in window. near_atl_study full-sample calm filter. leaps QQQ park has no dividends (shared leaps_buy).
 - Not rerun.
+
+## (50) 2026-12-21 bug sweep: scripts 541-600 (3 agents)
+- Max DD `clip(lower=1)` / 1.0 base: trend_claims Turtle, sortino_value_combo, flagship_si_exclusion, decouple_rebound_walkforward, accel_robustness_study, weekly_sortino_rsi_cross, _lcfill_compare, sortino_dualcross/ddunder book(), synthetic_strategy, sortino_tail_chart (JS).
+- Benchmark/window starts: SPY/QQQ bench now based at the close before the first return day in sortino_value_combo, sortino_dualcross, sortino_ddunder and weekly_sortino_rsi_cross (also buy-hold and SPY CAGR).
+- Partial periods: trend_claims TSMOM, flagship_si_exclusion (its 122-month self-check may now print MISMATCH), ps_baseline_study, accel_robustness_study anchors, weekly_sortino_rsi_cross partial W-FRI bar.
+- Expiries past data end: strangle_window (also catches splits during the trade), cc_takeprofit_study, cc_top20_study D; cc_earnings_study settled at report+5 instead of expiry when the expiry had no bar.
+- Look-ahead: btc_live_viz and meta_sortino_viz earned the entry day's return while buying at its close; overbought_put full-history vol median, now expanding; flagship_theme_event veto now uses news < buy date; _worst_dd counted the entry-day low before the close fill; post_earnings DTB3 lag 1 (+ holiday ffill).
+- Other: synthetic_strategy flagship correlation off by one month (formation-date labels); _tail_vs_buy bankrupt names now -100%; labels in sortino_charts_page (Ulcer threshold), _pine_fidelity, synthetic_strategy UPTURN.
+- Left:
+  - fetch_opra_etf hard-coded end 2026-01-01, so 2026 OPRA is never fetched.
+  - fetch_nport_rosters keyed by report period: users need a ~60d publication lag; NPORT-P/A may overwrite.
+  - _build_potential_site (celery, live watchlist) says "~month" but the scan's CROSS_WIN is 10 bars.
+  - backend/seq_fundamental_study.py has been 0 bytes since the baseline commit.
+  - scrape_finviz_universe is today's taxonomy (survivorship).
+  - synthetic_strategy _count ignores filters; missing mktcap passes the gate.
+  - ps_baseline_study drops names delisting within the horizon.
+  - iv_timing depends on chain_5m stamps and vol.* being past-only (unchecked).
+- Not rerun.

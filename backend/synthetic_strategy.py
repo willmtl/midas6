@@ -191,14 +191,15 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
     yrs = (days[-1] - days[1]).days / 365.25
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    pk = eq.cummax().clip(lower=1.0); dd = float(((eq - pk) / pk).min()) * 100
     inv = float((dcnt[1:] > 0).mean()) * 100
     avg_pos = float(dcnt[dcnt > 0].mean()) if (dcnt > 0).any() else 0.0
     corr = None
     if flm:
         mo = (1 + pr).resample("ME").prod() - 1
-        idx = [str(x.date()) for x in mo.index]
-        fv = np.array([flm.get(d, np.nan) for d in idx]); mv = mo.values.astype(float)
+        # flagship monthly_net is labelled by FORMATION date (month M label = return earned in M+1): shift +1 month
+        fser = pd.Series({pd.Timestamp(d).to_period("M") + 1: float(r) for d, r in flm.items()})
+        fv = np.array([fser.get(x.to_period("M"), np.nan) for x in mo.index], dtype=float); mv = mo.values.astype(float)
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
@@ -241,7 +242,7 @@ def main():
     CW = int(os.environ.get("CONFL_WK", 8)); HD = int(os.environ.get("HOLD_D", 21))
     res, trades = backtest(D, CW, HD, want_trades=True)
     print(f"\n=== STANDALONE SYNTHETIC (event-driven; profitable; mcap>=$100M)  CONFL_WK={CW} HOLD_D={HD} ===", flush=True)
-    print(f"  UPTURN={os.environ.get('UPTURN','1')} MOM_D={os.environ.get('MOM_D','10')}", flush=True)
+    print(f"  UPTURN={os.environ.get('UPTURN','0')} MOM_D={os.environ.get('MOM_D','10')}", flush=True)
     print(f"  total={res['total']:,.0f}%  CAGR={res['cagr']:.1f}  Sharpe={res['sharpe']:.2f}  maxDD={res['dd']:.1f}%  "
           f"trades={res['n_trades']}  win={res['win_rate']}%  avg_concurrent={res['avg_concurrent']}  "
           f"%days_invested={res['pct_days_invested']:.0f}  CORR_vs_flagship={res['corr_flagship']}", flush=True)
