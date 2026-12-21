@@ -12365,6 +12365,39 @@ Unsure / not fixed:
 - **Note:** DB closes are split-adjusted but not dividend-adjusted, while yfinance `auto_adjust` is total return. Momentum ranks and returns now exclude dividends, which costs about 1-2%/yr for these large caps, and the change is uniform across variants. Separately, BRK.B is not in the DB under that ticker; that is a data gap, not fixed here.
 - **Rerun needed:** mom_pit, mag7, mix_pit. This is not verified against the earlier numbers.
 
+### 2026-12-21 (25) — bug review: delisted padding, wheel legs, live-scanner dead names, cost/weight slips
+
+- **swing_dump.py, mix_pit.py (playbook loop):** delisted names dropped every signal within 22 sessions of the last bar (`i + 22 <= len(b)`), so they never booked their final drop. Now they get the swing_pit padding: hold at the last close on the QQQ calendar. Scanning is on the unpadded closes, and entry needs a real bar.
+- **decouple_rebound_strategy.py:** `sr` was only set inside the bankrupt-name `if`, so with no bankrupt names in C it raised a NameError. It is now set at module level.
+- **sector_bottom_backtest.py:** `~(ps >= pxcut)` let a NaN price score pass the cut. Now `ps < pxcut`.
+- **dd_cause_study.py:**
+  - Crossings skipped as pre-1999 or with no sector beta left the episode armed, so a later bar of the same drawdown counted as a new event. It now disarms first.
+  - The alpha benchmark ran from the signal close, `mv[s]`, while the stock ran from the next open. It now runs from `mv[s + 1]`.
+- **fetch_monthly_history.py:** the current partial month was written as a month-end close, and the resumable cache never refreshes it. Bars whose month end is not yet past are now skipped.
+- **wheel_lib.py:** in close_early and roll_all, a put that was not bought back early (OTM 2 days before, or no buyback quote) but expired ITM was charged nothing. Intrinsic value is now charged.
+- **wheel_scanner.py build_legs:**
+  - The strike was solved with T = dte/365, the target, not the chosen expiry (dte-4..dte+7). T is now the real days to expiry.
+  - Legs overlapped (dte 45, sometimes 30). A new leg is now skipped while the previous one is still open.
+- **wheel_data.py:** an empty contract list (possibly a 403 or timeout) was cached as permanent `band=[]`. Those are now retried.
+- **sortino_dd_scanner.py live list:** it used each name's last *valid* bar, so long-delisted names showed up as live BUYs. Names with no bar in the last 3 sessions are now skipped.
+- **strategy_g.py:** the JSON that StrategyGView serves was written in place. It is now written to a temp file and swapped in.
+- **value_screen_now.py:**
+  - Today's price was multiplied by as-filed shares. Shares are now on today's basis (`_future_split_factor` after period_end).
+  - TTM NI and FCF summed NaN quarters, so all-NaN FCF became 0. Now `min_count=4`.
+- **bluechip_dip_stock.py:** the round-trip `COST_BPS` was charged on opens and on closes. Each side now pays half.
+- **v2_stack_study.py variant E:** a pick with no 6-month vol got weight 1.0, against roughly 7–20 for 1/vol. It now gets the median weight.
+- **wheel_shock.py:** `asof` past the last candle booked expiry and horizon prices at the last close. Those cases are now skipped.
+- **Open, not fixed:**
+  - Survivor universes hand-picked from yfinance: dd_cause_study, big_moves, mix_macd, biotech, mix.
+  - Candle closes are dividend-adjusted against raw OPRA strikes: wheel_shock, wheel_scanner/wheel_data, and the strategy_g targets. Fixing this needs as-traded closes, as in cc_top20_study.raw_close.
+  - wheel_scanner's value gate and cap buckets use the latest Fundamental P/B, which is lookahead.
+  - The "concentrated" weights use full-sample vol.
+  - Wheel premiums are daily option closes, not 15:50 quotes.
+  - sortino_dd_scanner drops delisted entries from the fwd and round-trip stats (survivorship).
+  - return_lab COMBO picks its recipe in-sample.
+  - strategy_g TTM can span a missing quarter.
+- **Rerun needed:** every script above. Nothing was verified on real data.
+
 Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
 and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
@@ -12503,3 +12536,61 @@ Report the full metric set (Omega TODO above) on each.
    IBKR could short, at the logged fee, sized to the logged shares available. Rerun the stack + sleeve + shells blend
    (3.06 / OOS 2.71 at a flat 20% fee) on that basis once there are 2+ months.
 Done elsewhere, no action: calendar VIX-gate neighbours (plateau 13-18, entry "Calendar VIX-gate neighbours" above).
+
+### 2026-12-21 (26) bug sweep: sortino-RSI / covered overlay / SI book / bounce / LEAPS
+Fixed (code only, nothing rerun):
+- sortinorsitechnique: RSI no longer fed `fillna(0)` prices (fake -100% bars); run_concentrated ranks on the prior close `s=t-1` and fills at this close (was same-close).
+- strategy_covered_overlay: `runup=RUNUPS` NameError made every DB save fail; runup call priced on remaining time `(xi-r)/252` with vol at sale, net 5% premium friction; +G hit on the exit bar = no call.
+- cc_select_study: cycles skipped unless data reaches expiry (old `x>=len(c)` guard let short histories settle on the last close).
+- si_book: SPY comparison used the back month (`pct_change()`); now `pct_change().shift(-1)` like the book's forward returns.
+- bounce_gates / bounce_system: late (test) half split by outcome-window end, so Oct-Dec 2012 signals no longer leak 2013 into the walk-forward picks; bounce_gates `now` cutoff `N-max(64,H+2)` (H>63 truncated windows).
+- leaps_bounce_bs portfolio: one open call per name (bands -50/-40 re-fired on the same drawdown = double exposure); cost `hc` now in daily marks (max DD/worst year left it out); worst year includes the first year.
+- decouple_rebound_cache: dropped `len(d) < 400` (survivorship; el already needs 300 bars).
+- rs_sector: unfinished current month dropped. fair_value_scan: 3:2 splits (exactly 1.5x) now trip the share-jump check.
+Open (not fixed): leaps_bounce_bs prices dividend payers on total-return closes with no yield (overstates calls); sortino_clean_backtest same-close entry + in-trade-only grid (Sharpe inflated) + delisted survivorship; si_screen/si_book delisted survivorship + SI/shares split basis; bounce earnings-gap gate always True before earn_*.pkl coverage; bounce_system slots rebalance daily; qqq_weak_who overlapping 42d windows (t inflated); sortino_entry, weak_alpha_dips, rank_rotation (delisting, DROP_JUMPS off, same-close rank) survivor/timing issues; preearn_by_stock pooled terciles + in-sample RUN; cc_select_study features at close i; ha_msft_streak "close" columns are same-close (labelled).
+Rerun before trusting: sortinorsitechnique, covered_overlay (flagship+sortino), cc_select_study, si_book, bounce_gates, bounce_system, leaps_bounce_bs, decouple_rebound_cache -> decouple_rebound_strategy, rs_sector, fair_value_scan.
+
+### 2026-12-21 (27) bug sweep: sortino_clean fill/grid, LEAPS dividends, bounce earnings gate
+Fixed (code only, nothing rerun):
+- sortino_clean_backtest: entry filled at close ei+1 (was the signal close ei); rt/fwd/hold and portfolio path start there; master grid = every trading day from START (was in-trade days only, so cash days vanished and Sharpe/DD were inflated); maxpos admission keyed on fill date.
+- leaps_bounce_bs: prices from yfinance `auto_adjust=False` (split-adjusted, no dividends): a call does not collect dividends, total-return closes overstated calls on XOM/T/VZ/KO/PFE-type names. "stock" column is now price return.
+- bounce_gates / bounce_system: earnings-gap gate is unknown before the first earnings bar in earn_{t}.pkl; unknown no longer passes "no earnings gap" (it silently passed in early years, i.e. the 1999-2012 walk-forward training half).
+Still open: sortino_clean bankrupt open trades get -100% in the book but not in rt; bounce_system slot sizing rebalances daily; qqq_weak_who overlapping windows.
+Rerun: sortino_clean_backtest, leaps_bounce_bs, bounce_gates, bounce_system.
+
+### 2026-12-21 (28) bug sweep: options expiry/fill marks, vol-regime lag, dividend basis, misc studies
+Fixed (code only, nothing rerun):
+- conviction_study: SPY series aligned to the months actually kept (old second loop re-walked midx, misaligning SPY whenever a month had no picks); "2x" arm labelled as a normalised 2:1 tilt, not leverage.
+- earnings_overlay_study: non-EPS fundamentals lagged 31d (filing delay) before use.
+- etf_flow_study: months before the first flow observation skipped (were ranked on all-NaN flow).
+- deep_itm_study: candidate list requires perfect-arm median > -50%.
+- sector_overlap_study: suspects/exclude limited to ETFs present.
+- bad_filter: threshold -.105 -> -.10 (matches the rule tested).
+- earnings_cut_study / earnings_cut_timing_study: names cut (max-hold or earnings miss) are excluded from that month's re-pick; miss window is (date, ndate].
+- dividend_basis_study: yfinance raw Close is already split-adjusted; the extra split loop double-adjusted the price-only arm (backwards). Now raw Close as-is.
+- volatility_regime_study: vol forecast as-of the entry month-end is the right one (rets[i] runs dates[i]->next); `.shift(1)` lagged it an extra month (more over skipped months). Overlays + regime diagnostic.
+- options_all_study: 35d naked call / vertical paid intrinsic at expiry date+35d (was at the month-end rebalance close); managed 45d vertical fills TP/SL at the marked value (was exactly +-50%, hiding gaps).
+- managed_vertical_study: month-ends on weekends/holidays no longer skipped (last obs within 5d); hold-to-expiry arm uses the close at date+45d; TP/SL fill at marked value.
+- turnover_misstilt_study: beat-tilt pick gets the daily series for delisting returns (miss-tilt already had it).
+- mix_pit -> price_action chain: trade paths use BARSP (delisted names padded flat at last price, as the scanner already did), so delisted trades exit at the last price instead of being dropped (survivorship).
+- price_action_exit: both entry timings hold 21 days (next-close entry held 20).
+- indicator_bakeoff overlay: months where no pick passes book 0% cash with SPY counted (were dropped, so overlay skipped bad months).
+- bad_trades: NaN feature values go to bucket -1 (searchsorted put them in the top quintile).
+Still open: duplicate picks across sectors (no held set) in conviction, deep_itm, top5_concentration, alt_data, earnings_overlay, short_interest_overlay, turnover_misstilt, options_all, managed_vertical; partial last month from resample("ME") in monthly DB studies (rank_band_exit, indicator_bakeoff); rank_band_exit no fees; swing_backtest/swing_exits survivor universe; regime3 financing on target not held weights, regime2 leverage unfinanced + warmup start mismatch; mix_intraday scalp lookahead (no callers); beta_drift_combo NaN state counts as live (matters for the "only BETA UP" arms); value_composite quarterly not TTM, negative EV, PHARMA_ETFS lacks IDNA; short_interest_overlay walk-forward picked in-sample; etf_flow share-count split jumps; deep_itm strike on total-return price; earnings_overlay same-day after-close reports; None-crash guards deep_itm:177, earnings_overlay:159/178; swing_portfolio.sim entry-day cash (plausible).
+Rerun: conviction, earnings_overlay, etf_flow, deep_itm, sector_overlap, bad_filter, earnings_cut(+timing), dividend_basis, volatility_regime, options_all, managed_vertical, turnover_misstilt, price_action/price_action2/price_action_exit/intraday_pa, indicator_bakeoff, bad_trades.
+
+### 2026-12-21 (29) bug sweep: duplicate picks, celery review (ops items open)
+Fixed (code only, nothing rerun): conviction, deep_itm, options_all, managed_vertical no longer pick the same stock from two sector ETFs in one month (double weight; flagship uses a held set).
+Open, ops decisions (not changed): celery_tasks subprocess tasks log rc!=0 and return it, so Celery shows SUCCESS and books silently go stale (~40 sites); lean ACTIVE_JOBS lacks eodhd-corp-actions (new splits never trigger a candle rebuild -> fake -50% bars), survivorship-flagship-weekly (flagship doc input stale) and forward-ledger-monthly (missed months can't be frozen later without look-ahead); corp-actions at 20:40 UTC runs after the ex-date bar is stored; weekly universe refresh 20:05 races ensure_universe_data 20:10 (concurrency 2); crontabs are UTC, so 21:00 UTC import is 16:00 ET in winter (check_fresh_alert/run_swing_scanner read the bell bar; not active now); swing_scanner uses yfinance (no internet in container); subprocess timeout leaves spawn workers running.
+Rerun: conviction, deep_itm, options_all, managed_vertical.
+
+### 2026-12-21 (30) bug sweep: duplicate picks (rest), regime leverage financing, partial month, beta-drift NaN, celery failures
+Fixed (code only, nothing rerun):
+- top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt (B): one slot per stock per month (held set), as the flagship. Tilt arms pick from the same deduped candidates.
+- regime2.blend finances leverage above 1x at BIL on the HELD (monthly-sampled, shifted) weights; regime3 dropped its own financing (it used the unsampled target weights). regime2 levered rows were unfinanced before.
+- indicator_bakeoff, rank_band_exit: the current partial month is dropped (was booked as a full month). `_monthly_close` itself unchanged: live screens read the partial month on purpose.
+- beta_drift_combo: no state yet (NaN) == WARMUP (0), as beta_drift_combo:31 and mix_beta already do; NaN used to pass every "only BETA UP" arm.
+- earnings_overlay verdict no longer crashes when beats or misses are empty; deep_itm exits with a message when no perfect picks have IV.
+- api/celery_tasks: subprocess tasks raise on a non-zero exit (`_rc`), so Celery records FAILURE instead of SUCCESS with stale outputs; shell_paper_daily/forward_ledger_freeze raise instead of returning {"error"}; run_market_cap still runs both fetches, then fails.
+Still open: rank_band_exit has no fees (documented caveat; the band exists to cut turnover, so net-of-cost would favour it); regime2 rolling-vol warmup vs "mix alone" start (unverified, needs B's start date); celery ops items from (29).
+Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt, regime2/3, indicator_bakeoff, rank_band_exit, beta_drift_combo.

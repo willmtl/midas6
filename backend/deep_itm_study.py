@@ -127,7 +127,7 @@ def build():
         top5 = set(ranks[:5]); picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
@@ -175,6 +175,8 @@ def build():
     print(f"\n=== DEEP-ITM / LEAPS (leveraged stock replacement) — coverage {cov}% ===", flush=True)
     print(f"  {'struct':11} {'lev':>4}  {'PERFECT mean/med/win':26}  {'avgWin/avgLoss/worst'}", flush=True)
     sp = res["stock"]["perfect"]
+    if not sp:
+        raise SystemExit("no perfect-play picks with IV coverage: nothing to compare")
     print(f"  {'stock':11} {'1.0':>4}  {sp['mean_pct']}/{sp['median_pct']}/{sp['win_pct']}%{'':6}  "
           f"{sp['avg_win_pct']}/{sp['avg_loss_pct']}/{sp['worst_pct']}%", flush=True)
     for lab, _, _ in STRUCTS:
@@ -185,7 +187,7 @@ def build():
               f"{p['avg_win_pct']}/{p['avg_loss_pct']}/{p['worst_pct']}%", flush=True)
 
     # pick the structure with best perfect-play mean that also keeps median > -50 (not a lottery)
-    cand = [(lab, res[lab]["perfect"]) for lab, _, _ in STRUCTS if res[lab]["perfect"]]
+    cand = [(lab, res[lab]["perfect"]) for lab, _, _ in STRUCTS if res[lab]["perfect"] and res[lab]["perfect"]["median_pct"] > -50]
     best = max(cand, key=lambda kv: kv[1]["mean_pct"])[0] if cand else None
     bp = res[best]["perfect"] if best else None
     payload = {

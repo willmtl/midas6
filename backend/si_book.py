@@ -59,7 +59,7 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_m = spy_c.resample("ME").last()
-    spy_mret = spy_m.pct_change()
+    spy_mret = spy_m.pct_change().shift(-1)   # m -> m+1, as the book's rets[m] (fwd = next month-end / this one)
     spy_ma200 = spy_c.rolling(200).mean()
 
     # monthly rebalance dates from SPY

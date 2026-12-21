@@ -44,7 +44,7 @@ etf_of = df.drop_duplicates("sector").set_index("sector").etf
 
 def signal(cheap=-1.0, turn=0.25, win=6, pxcut=0.5):
     s = (cz <= cheap) & (cz - cz.rolling(P(win), min_periods=1).min() >= turn)
-    return s & ~(ps >= pxcut) if pxcut is not None else s
+    return s & (ps < pxcut) if pxcut is not None else s   # NaN price score fails the cut
 
 
 def run(sig, hold=6):

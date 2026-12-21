@@ -73,6 +73,15 @@ def test_close_before_assignment_stays_cash():
     assert abs(eq_assign.iloc[-1] - 0.53) < 1e-6, f"assign equity wrong: {eq_assign.iloc[-1]}"
 
 
+def test_close_early_otm_then_itm_pays_intrinsic():
+    # close_early: OTM 2d before expiry (no buyback), then expires ITM at 90 -> intrinsic 10 still paid: 1 + 0.01*(3-10) = 0.93
+    close = _series([("2023-01-03", 105), ("2023-02-01", 101), ("2023-02-03", 90)])
+    legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put", strike=100.0, entry_px=3.0,
+                 expiry_underlying=90.0, buyback_px=0.5, buyback_underlying=101.0, buyback_date=dt.date(2023, 2, 1))]
+    eq = W.simulate_wheel(legs, close, friction=0.0, exit_mode="close_early")
+    assert abs(eq.iloc[-1] - 0.93) < 1e-6, f"close_early ITM expiry wrong: {eq.iloc[-1]}"
+
+
 def test_friction_reduces_premium():
     close = _series([("2023-01-03", 100), ("2023-02-03", 100)])
     legs = [dict(entry_date=dt.date(2023, 1, 3), expiry=dt.date(2023, 2, 3), right="put",

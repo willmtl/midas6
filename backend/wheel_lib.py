@@ -92,6 +92,8 @@ def simulate_wheel(legs, daily_close, friction, exit_mode):
                 elif exit_mode == "roll_all":
                     if cur.get("buyback_px") is not None:
                         buyback = cur["buyback_px"]             # blanket, moneyness-blind
+                if buyback == 0.0 and underK < K:
+                    buyback = K - underK                        # not bought back early but expires ITM: intrinsic
                 if buyback > 0:
                     cash -= contracts * buyback * (1 + friction)
             cur = None

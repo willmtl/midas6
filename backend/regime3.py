@@ -24,7 +24,7 @@ if __name__ == "__main__":
             for tv in (None, .25, .35):
                 if tv:
                     lev = (tv / (blend(S[cols], w0).rolling(60).std() * 252 ** .5)).clip(upper=2)
-                    w = w0.mul(lev, axis=0); r = blend(S[cols], w) - (w.sum(axis=1).shift(1).fillna(0) - 1).clip(lower=0) * bil.reindex(S.index).fillna(0)
+                    w = w0.mul(lev, axis=0); r = blend(S[cols], w)   # blend finances leverage on held weights
                 else:
                     r = blend(S[cols], w0)
                 print(f"{'risk parity ' + '+'.join(cols) + (f' lev to {tv:.0%} (max 2x)' if tv else ''):52} {per(r)}")

@@ -60,9 +60,11 @@ for t, e in SEC_OF.items():
         for s in range(260, len(d) - 2):
             if dd[s] == 0:
                 armed = True
-            if not (armed and dd[s] <= -X) or d.index[s] < pd.Timestamp("1999-01-01") or np.isnan(bs[s]):
+            if not (armed and dd[s] <= -X):
                 continue
-            armed = False
+            armed = False   # disarm on every crossing, also the skipped pre-1999 / no-benchmark ones
+            if d.index[s] < pd.Timestamp("1999-01-01") or np.isnan(bs[s]):
+                continue
             h = s - min(s, 251) + int(hidx[s])  # index of the 252d high
             drop = c[s] / c[h] - 1
             mkt, sct = bm[s] * (mv[s] / mv[h] - 1), bs[s] * (sv[s] / sv[h] - 1)
@@ -72,7 +74,7 @@ for t, e in SEC_OF.items():
             for H in (63, 126, 252):
                 if s + H < len(d):
                     ret = c[s + H] / o[s + 1] - 1
-                    fwd.append((X, cause, t, yr, H, ret, ret - bm[s] * (mv[s + H] / mv[s] - 1)))
+                    fwd.append((X, cause, t, yr, H, ret, ret - bm[s] * (mv[s + H] / mv[s + 1] - 1)))   # same days as the stock leg (entry at s+1)
             if s + EXIT >= len(d):
                 continue
             ex, w = c[s + EXIT], range(s, s + WIN)

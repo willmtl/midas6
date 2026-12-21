@@ -1,7 +1,7 @@
 """Price action on the 4% day playbook (PIT top 100, no hindsight, START=2017): bar patterns at the signal close, the sequence before it,
 and the entry day's own bars (known after day 1-3, usable as an early exit). Tails, not means: bad = <= -10%, big = >= +20%, by period."""
 import numpy as np, pandas as pd
-from mix_pit import BARS, play, book, stats
+from mix_pit import BARSP as BARS, play, book, stats  # padded: delisted trades exit at last price, not dropped
 from swing_portfolio import sim
 
 P = []
