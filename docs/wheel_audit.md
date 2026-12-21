@@ -14,3 +14,11 @@ The first four cases were reproduced with the [offline broker](../engine/tests/t
 | P1 | Session boundaries | Only startup weekday and time were checked. | Enforce the trading calendar, early closes and the cutoff during execution. |
 
 Validate changes with offline tests before paper trading. Compare expiry timing against a replay with same-day replacement disabled. Record differences before using historical performance estimates for the revised policy.
+
+## Implementation follow-up
+
+The wheel now requires a single managed account and binds its state and orders to that account. Use a separate state directory for each account. A parked draft does not record a fill. Reconcile manually transmitted put sales with the original spot, bid and day before relying on automatic roll checks.
+
+Expiry-day replacement waits for settlement unless the buyback fills. The replay uses `exp_same=False`. Historical same-day results do not establish performance for this rule. The fixed 15:30–16:00 New York window skips shortened sessions. A 30-second live ticker age limit applies at entry. A STOP file interrupts active order work. A cancellation timeout sets `unconfirmed` in wheel_state.json and blocks subsequent runs. Reconcile open orders, executions, positions and the local fill log before clearing that field.
+
+Rebuild the wheel image for the exchange calendar dependency. Run `python -m pytest engine/tests/test_wheel_live.py engine/tests/test_wheel_loop.py` for offline coverage. Broker behavior and historical results require separate validation.
