@@ -13033,3 +13033,16 @@ Caveats: 12 survivors (megacaps that recovered: survivorship flatters dip-buying
 TODO: (1) QQQ wheel with the put delta switched to 0.50 for N days after a weekly S3/S4 touch (running here next);
 (2) same pooled test on a point-in-time top-100 universe incl. delisted names (other machine, survivorship-free);
 (3) single-stock strike version on their chains (other machine, needs ThetaData).
+
+### 2026-12-21 Weekly S3 / R3 pivot touches as a put-delta switch inside the QQQ wheel (scratchpad pivwheel.py)
+Fixed main wheel code, 30 jittered seeds, real chains 2020-03..2025-12. Put delta 0.50 for 5 sessions after a session whose low
+reached the prior week's S3 (known at that close); "S+R" also 0.10 for 5 sessions after a high reached the weekly R3; else 0.20.
+QQQ days at/through weekly S3: 112, R3: 107 (counted every day beyond the level, not only the first touch).
+| rule | CAGR (vs 0.20) | better | DD | Sharpe | Omega | Sortino | CVaR5 month | Martin | slide (vs) | slide not worse |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.20 base | 20.2 | | -11.1 | 1.31 | 1.46 | 2.02 | -5.10 | 7.57 | +9.4 | |
+| S: 0.50 after weekly S3 | 21.4 (+1.35) | 19/30 | -18.7 | 1.13 | 1.33 | 1.66 | -6.48 | 4.75 | -2.5 (-12.2) | 3/30 |
+| S+R: also 0.10 after R3 | 21.4 (+1.19) | 17/30 | -18.4 | 1.17 | 1.35 | 1.73 | -6.22 | 5.10 | -0.7 (-11.0) | 4/30 |
+Read: refuted. The pooled S3 bounce is real on average, but in a slide QQQ keeps closing through its weekly S3, so the switch
+sells ATM puts all the way down (DD -11 -> -19, 2022 slide +9 -> -2.5). Same failure as the earlier drawdown-based ATM rule.
+The bounce belongs in the swing sleeve (bounded size, stop by time), not in the put delta.
