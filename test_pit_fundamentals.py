@@ -72,6 +72,16 @@ def test_dividend_yield_ttm_over_price():
     assert abs(row["dividend_yield"] - (1.0 / 50.0)) < 1e-6   # 1.0 TTM / 50 price
 
 
+def test_future_split_restores_as_traded_market_cap():
+    price = _price()
+    splits = pd.Series([4.0], index=[pd.Timestamp("2022-09-01")])   # 4:1 split, Close is back-adjusted
+    m = P.prepare_pit_metrics(price, _reports(), pd.Series(dtype=float), None, splits=splits)
+    close = float(price["Close"].asof(pd.Timestamp("2022-06-01")))
+    assert abs(P.pit_row(m, "2022-06-01")["market_cap"] - close * 4 * 1_000) < 1e-6   # before the split
+    after = float(price["Close"].asof(pd.Timestamp("2022-10-03")))
+    assert abs(P.pit_row(m, "2022-10-03")["market_cap"] - after * 1_000) < 1e-6
+
+
 def test_bucket_boundaries():
     assert P.bucket_pb(0.9) == "cheap (<1)"
     assert P.bucket_pb(6.5) == "expensive (>=6)"

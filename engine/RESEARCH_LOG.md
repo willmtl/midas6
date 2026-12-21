@@ -12274,7 +12274,7 @@ Fixed:
 - fetch_insider: the quarter loop ends at the current year, not a hard-coded 2027.
 - stock_drilldown.run_all: fewer than 10 computed studies gave an empty list and an IndexError.
 Unsure / not fixed:
-- pit_fundamentals market cap and buyback yield split basis: big; needs a check on real data.
+- (fixed later the same day) pit_fundamentals market cap used split-adjusted Close x as-reported shares, so before an N:1 split mcap (and pe/ps/pb/fcf_yield/insider intensity) read 1/N of reality (the look-ahead pb_split_fix_study found), and buyback_yield read a split as -300% dilution. Now: new `splits` arg (load_splits from CorporateAction) restores the as-traded price; buyback compares counts on today's split basis (prior factor taken 365 days back, approx). Wired into all_on_all_study, dim_intersection_study, backend/earnings_predict. Rerun those. dividend_yield still divides by the adjusted close (basis of dividends unknown). Note: the backend container's root modules are main's copies, so root-module checks must copy the worktree files under backend/ first.
 - fetch_congress stops paging when a page has fewer rows than PAGE_LIMIT; this is wrong if the API caps the page size lower.
 - studies exits on open trades and the stop gap fill: not changed.
 - fetch_delisted, market_regime: no concrete bug confirmed.

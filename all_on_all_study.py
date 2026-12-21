@@ -39,7 +39,7 @@ from seq_fundamental_study import (
     load_dividends, load_insider, load_filings, load_darkpool, load_news, label_trade,
     DIMENSIONS, DEFAULT_JOBS, _chunk, MIN_BARS,
 )
-from pit_fundamentals import prepare_pit_metrics
+from pit_fundamentals import prepare_pit_metrics, load_splits
 
 STUDIES_DIR = Path(__file__).parent / ".data" / "studies"
 STUDIES_DIR.mkdir(parents=True, exist_ok=True)
@@ -130,6 +130,7 @@ def _worker(payload):
     filings = load_filings(tickers)
     darkpool = load_darkpool(tickers)
     news = load_news(tickers)
+    splits = load_splits(tickers)
     spy_close = load_candles(["SPY"]).get("SPY")
     spy_close = spy_close["Close"] if spy_close is not None else None
 
@@ -152,7 +153,7 @@ def _worker(payload):
         # Point-in-time metrics frame for this ticker (indexed by the price dates).
         pit_metrics = prepare_pit_metrics(sdf, reports.get(tk), divs.get(tk), spy_close,
                                           insider.get(tk), filings.get(tk),
-                                          darkpool.get(tk), news.get(tk))
+                                          darkpool.get(tk), news.get(tk), splits.get(tk))
         # Bucket labels depend only on the entry bar's date, so memoize per entry_idx
         # (signals fire on overlapping bars → reused across signals/exits, like exit_cache).
         label_cache = {}
