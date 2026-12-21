@@ -3,7 +3,7 @@
 Only videos whose transcript was already fetched (transcript not null), so each video is analyzed once.
 shortcut: waits for each batch in-process; if killed mid-wait that batch's results are dropped and re-bought next run.
 """
-import json, os, re, time, urllib.request
+import json, os, re, time, urllib.error, urllib.request
 
 from django.core.management.base import BaseCommand
 
@@ -69,7 +69,10 @@ class Command(BaseCommand):
                 self.stdout.write(f"batch {batch['id']}: {len(videos)} videos")
             while batch["processing_status"] != "ended":
                 time.sleep(60)
-                batch = json.loads(call(f"{API}/{batch['id']}"))
+                try:
+                    batch = json.loads(call(f"{API}/{batch['id']}"))
+                except urllib.error.URLError as e:   # network blip: the paid batch is still there, keep waiting
+                    self.stderr.write(f"poll {batch['id']}: {e}")
             done = 0
             for line in call(batch["results_url"]).splitlines():
                 r = json.loads(line)
