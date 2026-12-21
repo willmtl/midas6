@@ -1067,3 +1067,11 @@ Backtest (backend/swing_backtest.py, yfinance full history, next open, 21 sessio
 
 Matches the research counts (79 vs 80, 491 vs 498). All history (pre-1999 included) is weaker: 845 signals 47/16, 149 at 54/28.
 Worst trades go past -20%: gap-downs through the stop.
+
+## Late entry: buying k sessions after the RSI(2) < 5 signal (`late_entry.py`; weak spell, +15% or 42 sessions, per trade)
+- All signals, k = 1..5: mean 3.6 / 3.3 / 3.3 / 3.1 / 3.1%, win 65-66%, vs QQQ +1.4 to +1.5 for every k. Waiting costs
+  about 0.1% a day, nothing more.
+- Only when the stock is still below the day-1 entry with RSI(2) < 5 (the LLY case): k 2..5 mean 4.3 / 4.8 / 4.7 / 4.4%,
+  win 68-70%, +15% hit 37-42% (on time 35%). The same signals entered on time earned +2.3 / +1.4 / 0.0 / -2.5%: the late,
+  lower price beats the on-time buy in 60-78% of pairs. vs QQQ about the same as on time (+1.4 to +2.0; 2013+ about 0).
+- So a missed signal is still a buy while the stock stays down and RSI(2) < 5; it is not a bigger edge vs QQQ.
