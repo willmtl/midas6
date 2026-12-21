@@ -2081,3 +2081,21 @@ Yearly, baseline vs vol 30% cap 1.5x: 2018 +4 / +1, 2019 +25 / +32, 2020 +235 / 
 Drawdown episodes, vol 30% cap 1.5x: 2018-09..2019-08 **-38%** (QQQ -2%; baseline -26%: leverage after a calm stretch, then the momentum names fell), 2026-10..11 -31%, 2024-12..2025-03 -30% (baseline -38%), 2021-11..2022-02 -27%, 2021-01..05 -24%.
 
 **Pick: vol-scaled momentum, 30% target, cap 1.5x.** CAGR holds (2018+ 49.3% vs 48.9%; 2024+ 30.6% vs 25.0%; 2020+ 50.2% vs 51.9%, -1.7 pt, giving back part of 2020/2023/2024's best runs). DD 2020+ goes -38 to -31. Worst year -15% to +1%, worst month -19% to -15%. Not a cure: the 2018-19 episode deepens to -38%, so the 2018+ max DD is unchanged. If that matters more than CAGR, cap 1.25x: 2018+ 48.0 / -33. Needs margin up to 1.5x on the momentum sleeve. Still no mixing: one sleeve at a time, the momentum sleeve's unused part sits in cash.
+
+### Grid: vol target × window × cap × downside-vol × pullback leverage (`env VGRID=1 python pullback.py`)
+
+320 settings: target 30-50%, window 20/40/60/120d, cap 1/1.25/1.5/2x, total or downside (semi-deviation ×√2) vol, pullback 2x/3x. Filter: CAGR ≥ baseline AND DD at least 3 pts better, in both 2020-03+ and 2018-06+. **7 of 320 pass, all with pullback 2x** (thin; selection risk noted).
+
+| setting | 2020-03+ | 2018-06+ | 2018-06..2022 | 2023+ |
+|---|---|---|---|---|
+| baseline (raw momentum, pullback 2x) | 51.9 / -38 | 48.9 / -38 | 55.2 / -34 | 41.9 / -38 |
+| **downside vol 30%, 20d, cap 1.5x** | **56.3 / -33** | **56.5 / -34** | 57.5 / -34 | 55.2 / -33 |
+| downside vol 30%, 20d, cap 1.25x | 52.4 / -32 | 51.8 / -32 | 53.9 / -30 | 49.3 / -32 |
+| downside vol 35%, 20d, cap 1.25x | 55.0 / -34 | 53.7 / -34 | 56.1 / -31 | 50.9 / -34 |
+| total vol 35%, 20d/40d/60d, cap 1.25x | 52.5-53.3 / -34..-35 | 50.7-51.6 / -35 | 53.3-56.7 / -35 | 45.8-48.0 / -34..-35 |
+
+Neighbours (downside vol, 20d, 30%): cap 1x 48.2/-30 (CAGR lost), 1.25x 52.4/-32, 1.5x 56.3/-33, 2x 62.1/-34 but 2018+ DD -40. 40d windows are worse (DD -36..-44). The edge needs the short 20d window and a cap ≤1.5x.
+
+Pick, downside vol 30% / 20d / cap 1.5x, tails: yearly 2018-26 +4 +35 +243 +33 +26 +124 +90 **-0** +33 (baseline +4 +25 +235 +42 +22 +106 +96 **-15** +17). Worst year -15% becomes ~0%. Worst month -19% is unchanged. With the 5 best months removed: 25.1% vs 25.6% (2020+), 29.3% vs 27.6% (2018+). 2020-23 alone is lower (73.1% vs 76.6%); the gain comes from 2025-26. Exposure while momentum is on: average 1.04x, at the 1.5x cap 25% of days, below 0.5x 5% of days. Needs margin; borrow priced at 6%/yr.
+
+**Plan: momentum (PIT top 10, top 2 by 126d) while QQQ > 200d, sized by 30% / downside vol (20d, lagged, cap 1.5x); else 3 down closes / close > SMA5 pullback at 2x.** CAGR is up and drawdown down in both full windows. Caveat: 7/320 pass, so treat cap 1.25x (52.4/-32, lower leverage) as the conservative fallback.

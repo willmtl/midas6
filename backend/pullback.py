@@ -162,3 +162,37 @@ for k, x in (("base", mo.where(up, book(P, 2)) - sw), ("vs1.5", sm.where(up, boo
         print(f"{k} DD {dd[t]:.0%} {p.date()}..{t.date()} rec {end.date()}  QQQ {c[t] / c[p] - 1:+.0%}")
         dd[p:end] = 0
     print(f"{k} yearly " + " ".join(f"{d.year % 100}:{v:+.0%}" for d, v in ((1 + x).resample('YE').prod() - 1).items()))
+
+if os.environ.get("VGRID"):
+    # grid: vol target x window x cap x pullback leverage; keep settings that beat the baseline (raw mom, pullback 2x) on CAGR AND DD in both windows
+    def sc(tgt, win, cap, semi=False):
+        v = (mo.clip(upper=0) ** 2).rolling(win).mean() ** .5 * 2 ** .5 if semi else mo.rolling(win).std()
+        ex = (tgt / (v * 252 ** .5)).shift().clip(upper=cap).fillna(1)
+        return mo * ex - (ex - 1).clip(lower=0) * .06 / 252 - ex.diff().abs().fillna(0) * .001
+    def both(x):
+        a, b = st(x["2020-03-03":"2026-12-19"]), st(x["2018-06":"2026-12-19"])
+        return a[2], a[1], b[2], b[1], st(x["2018-06":"2022"])[2], st(x["2018-06":"2022"])[1], st(x["2023":"2026-12-19"])[2], st(x["2023":"2026-12-19"])[1]
+    base = both(mo.where(up, book(P, 2)) - sw)
+    rows = []
+    for tgt in (.3, .35, .4, .45, .5):
+        for win in (20, 40, 60, 120):
+            for cap in (1, 1.25, 1.5, 2):
+                for semi in (False, True):
+                    for lev in (2, 3):
+                        rows.append((tgt, win, cap, semi, lev, *both(sc(tgt, win, cap, semi).where(up, book(P, lev)) - sw)))
+    g = pd.DataFrame(rows, columns=["tgt", "win", "cap", "semi", "pb", "c20", "dd20", "c18", "dd18", "is_c", "is_dd", "oos_c", "oos_dd"])
+    print("baseline", [round(v, 3) for v in base])
+    ok = g[(g.c20 >= base[0]) & (g.c18 >= base[2]) & (g.dd20 > base[1] + .03) & (g.dd18 > base[3] + .03)]
+    print(f"{len(ok)} of {len(g)} beat baseline on CAGR and cut DD >=3 pts in both windows")
+    print(ok.sort_values("dd18", ascending=False).head(15).round(3).to_string(index=False))
+    print("same, pullback 2x only:")
+    print(ok[ok.pb == 2].sort_values("dd18", ascending=False).head(10).round(3).to_string(index=False))
+    print("all 7:"); print(ok.round(3).to_string(index=False))
+    print("neighbours of semi 20d:"); print(g[(g.semi) & (g.win.isin([20, 40])) & (g.pb == 2) & (g.tgt <= .4)].round(3).to_string(index=False))
+    pk = sc(.3, 20, 1.5, True).where(up, book(P, 2)) - sw
+    for k, x in (("PICK semi 30%/20d cap 1.5x", pk), ("BASE raw mom", mo.where(up, book(P, 2)) - sw)):
+        print(line(k, x["2020-03-03":"2026-12-19"])); print(line(k + " 2018+", x["2018-06":"2026-12-19"]))
+        print(k, "yearly", " ".join(f"{d.year % 100}:{v:+.0%}" for d, v in ((1 + x["2018-06":"2026-12-19"]).resample("YE").prod() - 1).items()))
+    v = (mo.clip(upper=0) ** 2).rolling(20).mean() ** .5 * 2 ** .5
+    ex = (.3 / (v * 252 ** .5)).shift().clip(upper=1.5).fillna(1)
+    print("exposure while momentum on: avg", round(ex[up]["2018-06":].mean(), 2), "share at cap", round((ex[up]["2018-06":] >= 1.5).mean(), 2), "share <0.5", round((ex[up]["2018-06":] < .5).mean(), 2))
