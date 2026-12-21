@@ -12121,3 +12121,20 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
 - `flagship_pick_add`: crashed (TypeError) on picks with `mae` None. Those now keep the plain return.
 - `flagship_drift_attr`: drifted weights were divided by 1 + the unscaled target basket return. They are now divided by 1 + the drifted book's own return.
 - Unsure, not changed: same-day after-close timestamps in `flagship_news_tilt`, `flagship_ratings`, `flagship_8k`, `flagship_earnings` and `flagship_credit_gate`; `fip_veto` full-sample ID tercile (disclosed); `flagship_sector_cap` picks without `etf` get 0 weight; `flagship_iwm_*` KeyError if a session has calls but no puts; `flyagonal` stale `pnl` on a None final spot; `flagship_self_momo` and `flagship_month_stop/tp` docstrings copied from other studies.
+
+### 2026-12-21 (10): g*–m* experiments review (no reruns; past numbers from these scripts are suspect)
+- `gex_flip` "move fade+flip stop": the short fade above the flip got `stop=flip`, but its stop rule is "close above the stop", so it stopped out on the first bar. Now only the long fade (flip below) is stopped.
+- `hv_largecap`: the buy-hold benchmark earned day d's return with membership decided on d's close. It now holds from d+1.
+- `ivol_salience`: next-month returns were masked by liveness at the end of the *next* month, so a delisting month's (often large) return was dropped (survivorship). The mask is now liveness at formation.
+- `letf_reddit`:
+  - The hfea and 9sig rebalance costs were taken after the day's return was recorded, so they never reached the returns. They are now included.
+  - `run()` filled at the signal close, but the docstring says "traded next close". It is now `shift(2)`.
+- `mag7_drop_puts`: the drawdown filter used d's 16:00 close to sell d's put. It now uses d-1.
+- `mag7_rebound_fundamentals`: "peak" was the first underwater session (inclusive label slice), so `prior_hi` missed the peak. Now `index[-2]`, as in `mag7_dip_pick`.
+- Unsure, not changed:
+  - The `mag7_rebound_fundamentals`/`mag7_dip_pick` "tradable" bounce is measured off the episode's final low (hindsight). The causal version is in `topn_dip_iter`.
+  - `mega_30_drivers`: XLC/XLRE in `ETFS` + `dropna()` start the sample about mid-2019 (`mega_resid_mom` drops them).
+  - Full-sample tercile/qcut cuts in `intraday_momentum`, `month_seasonality2` and `mom_crash`.
+  - `iv_skew` `timing()` only runs on the "norm" skew.
+  - `hivol_strangle` uses the last session of the month vs the docstring's first.
+  - `macro_timing`/`margin_debt` use the next month's T-bill.
