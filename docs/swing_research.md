@@ -2499,4 +2499,3 @@ Buckets flip between periods, so level rules are noise:
 - Cut calm + 1.5x above: VIX<15 0.5x, 15-35 1.5x: 60.8/-11.1/2.30 (2024+ 2.08); 2x everywhere above 15: 91.9/-14.9/2.25.
 - w = VIX/20 clipped at 1.5 / 2.0: 2.14 / 2.03.
 Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+ at 2.23.
->>>>>>> deck/rotation-j6d-6db8
