@@ -72,6 +72,9 @@ ev = R.drop(columns='category').assign(**{f'ex{h}': (R[f'ex{h}'] * 100).round(1)
                                        max60=(R['max60'] * 100).round(1)).rename(
     columns={**{f'ex{h}': f'{h}d vs SPY %' for h in H}, 'max60': 'best high 60d %', 'growth': 'rising %'})
 
+win = ev[ev['60d vs SPY %'] >= 20].sort_values('60d vs SPY %', ascending=False)   # success: beat SPY by 20%+ over 60 days
+loss = ev[ev['60d vs SPY %'] <= -20].sort_values('60d vs SPY %')                    # failure: trailed SPY by 20%+
+
 
 def table(df, tid):
     return df.to_html(index=False, table_id=tid, na_rep='', escape=True, classes='t', float_format=lambda v: f'{v:g}')
@@ -90,10 +93,12 @@ Same ticker within 90 days = one event. Returns split-adjusted, not dividend-adj
 <div class=cards><span>{len(R)} events / {R['ticker'].nunique()} tickers</span><span>{labels['total']} queries,
 {labels['labeled']} labeled, {labels['branded']} with a brand</span><span>{len(brands)} brands:
 {', '.join(f'{v} {k}' for k, v in counts.items())}</span><span>{unmapped} brands not yet sent for owners</span></div>
-<nav>{''.join(f'<button onclick="tab({i})">{n}</button>' for i, n in enumerate(['Results', 'Download', 'Spike events', 'Brands', f'Keywords without a brand ({len(nobrand)})']))}</nav>
+<nav>{''.join(f'<button onclick="tab({i})">{n}</button>' for i, n in enumerate(['Results', 'Download', 'Spike events', f'Successes ({len(win)})', f'Failures ({len(loss)})', 'Brands', f'Keywords without a brand ({len(nobrand)})']))}</nav>
 <section><h2>Results</h2>{table(res, 'res')}</section>
 <section><h2>Google Trends download (weeks since 2004-01-05: {need})</h2>{table(cov, 'cov')}</section>
 <section><h2>Spike events</h2><input placeholder=filter oninput="f('ev',this.value)"><div class=wrap>{table(ev, 'ev')}</div></section>
+<section><h2>Successes: 60d vs SPY ≥ +20% (bought next Monday), best first</h2><input placeholder=filter oninput="f('win',this.value)"><div class=wrap>{table(win, 'win')}</div></section>
+<section><h2>Failures: 60d vs SPY ≤ −20%, worst first</h2><input placeholder=filter oninput="f('loss',this.value)"><div class=wrap>{table(loss, 'loss')}</div></section>
 <section><h2>All brands (with and without a stock)</h2><input placeholder=filter oninput="f('br',this.value)"><div class=wrap>{table(brands, 'br')}</div></section>
 <section><h2>Keywords not associated with a brand</h2><input placeholder=filter oninput="f('nb',this.value)"><div class=wrap>{table(nobrand, 'nb')}</div></section>
 <script>
