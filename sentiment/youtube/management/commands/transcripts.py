@@ -47,7 +47,7 @@ class Command(BaseCommand):
                             t = tl.find_transcript(["en"])
                         except NoTranscriptFound:
                             t = next(iter(tl))
-                        v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()), t.language_code
+                        v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()).replace("\x00", ""), t.language_code   # Postgres rejects NUL
                         break
                     except (RequestBlocked, YouTubeRequestFailed, requests.RequestException) as e:   # blocked IP or proxy hiccup
                         if threads == 1:

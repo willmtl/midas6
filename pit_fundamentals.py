@@ -78,7 +78,8 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
     q = _quarterly_frame(reports_df)
     if q is not None:
         # Forward-fill each quarterly column onto trading days by avail_date (asof).
-        aligned = q.reindex(q.index.union(idx)).sort_index().ffill().reindex(idx)
+        # shift(1): a report filed on day d (often after the close) is usable from bar d+1.
+        aligned = q.reindex(q.index.union(idx)).sort_index().ffill().reindex(idx).shift(1)
         rev = aligned["revenue_ttm"]
         ni = aligned["net_income_ttm"]
         oi = aligned["operating_income_ttm"]
@@ -141,9 +142,10 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
     out["dividend_yield"] = _ttm_dividend_yield(close, dividends)
     out["beta"] = _rolling_beta(close, spy_close)
     out["ad_state"] = _ad_state(price_df)
-    out["insider_buy_intensity"] = _insider_intensity(close, insider, out["market_cap"])
-    out["stake_13d_1y"] = _filings_trailing(close.index, filings, "13D")
-    out["stake_13g_1y"] = _filings_trailing(close.index, filings, "13G")
+    # filed-date events land after the close: usable from the next bar
+    out["insider_buy_intensity"] = _insider_intensity(close, insider, out["market_cap"]).shift(1)
+    out["stake_13d_1y"] = _filings_trailing(close.index, filings, "13D").shift(1)
+    out["stake_13g_1y"] = _filings_trailing(close.index, filings, "13G").shift(1)
     dp_level, dp_trend = _darkpool_features(idx, darkpool)
     out["dp_off_pct"] = dp_level
     out["dp_trend_z"] = dp_trend

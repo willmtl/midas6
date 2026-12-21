@@ -239,7 +239,7 @@ def _finalize_stat(s):
     return out
 
 
-def _save_to_db(results, universe_size):
+def _save_to_db(results, universe_size, signal_keys, exit_keys):
     """Upsert ranked results into the StockStudy Postgres table (mirrors sector Study)."""
     from core.models import StockStudy
     from django.utils import timezone
@@ -263,7 +263,8 @@ def _save_to_db(results, universe_size):
             )
     # Drop combos that no longer clear the trade floor (keep the table in sync with JSON).
     existing = set(StockStudy.objects.values_list("signal_key", "exit_key"))
-    to_delete = existing - keep
+    # only combos this run covered: a --signals/--limit run must not wipe the others
+    to_delete = {(s, e) for s, e in existing if s in signal_keys and e in exit_keys} - keep
     if to_delete:
         from django.db.models import Q
         q = Q()
@@ -342,7 +343,7 @@ def run(jobs, limit=None, min_trades=20, signal_keys=None, exit_keys=None, save_
     print(f"\nSaved {len(results)} combos (>= {min_trades} trades) -> {path}")
 
     if save_db:
-        _save_to_db(results, len(tickers))
+        _save_to_db(results, len(tickers), signal_keys, exit_keys)
 
     print("\n=== TOP 25 signal × exit by avg return (>= {} trades) ===".format(min_trades))
     for r in results[:25]:

@@ -132,14 +132,14 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                     p["short"]["strike"] /= r; p["short"]["n"] *= r
             S, short = t.close.get(d), p["short"]
             if roll and short and short["right"] == "P" and g >= short["exp_s"] > d and S < short["strike"] and p.get("rolls", 0) < roll:
-                q = quote(t, bt, d, short)                          # ITM put, session before expiry: buy back, sell ~.25d ~35 DTE
-                row = pick(t.surface(d, "P", bt.rate[d]), 0.25, 35, (0.15, 0.35), bt.cfg.costs) if q is not None else None
+                q = quote(t, bt, g, short)                          # ITM put on d's close, session before expiry: at the fill session buy back, sell ~.25d ~35 DTE
+                row = pick(t.surface(g, "P", bt.rate[g]), 0.25, 35, (0.15, 0.35), bt.cfg.costs) if q is not None else None
                 if row is not None and row.expiration > short["expiration"]:
                     k = np.searchsorted(sess, row.expiration, side="right") - 1
                     cash += (row.bid - q.ask) * 100 * short["n"]; p["rolls"] = p.get("rolls", 0) + 1
                     # shortcut: the roll debit is not added to the cost basis on a later assignment (only hold_under / resell use it)
                     p["short"] = short = dict(right="P", strike=row.strike, n=short["n"], bid=row.bid, expiration=row.expiration, exp_s=sess[min(k, len(sess) - 1)])
-                    log.append((d, tk, "rolled", row.strike, row.expiration, row.bid, short["n"]))
+                    log.append((g, tk, "rolled", row.strike, row.expiration, row.bid, short["n"]))
             if short and d >= short["exp_s"]:                      # expiry: settle on this close
                 k, n = short["strike"], short["n"]
                 if short["right"] == "P" and S < k:

@@ -94,6 +94,8 @@ class Portfolio:
         (OCC auto-exercise), else expires worthless. spot: tk -> raw close."""
         for s in [s for s in self.shorts if s.expiration <= day]:
             S = spot[s.tk]
+            if S != S:                                                 # no bar today: settle on the next one, not as worthless
+                continue
             if (s.right == "P" and S < s.strike - 0.005) or (s.right == "C" and S > s.strike + 0.005):
                 self.assign(day, s, S)
             else:

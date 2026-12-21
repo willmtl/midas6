@@ -168,7 +168,7 @@ def run_stock_study(signal_key, exit_key, period="5y"):
                     continue
 
                 # Get beta
-                beta_val = sinfo["beta"].iloc[sidx] if sidx < len(sinfo["beta"]) else np.nan
+                beta_val = sinfo["beta"].reindex(sdf.index).iloc[sidx]   # beta drops the first bar: align by date, not position
                 if np.isnan(beta_val):
                     continue
 

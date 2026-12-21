@@ -12,7 +12,9 @@ HT = "{https://trends.google.com/trending/rss}"
 
 
 def traffic(s):  # "200K+" -> 200000
-    s = s.rstrip("+").replace(",", "")
+    s = (s or "").rstrip("+").replace(",", "")
+    if not s:
+        return 0   # item without approx_traffic
     return int(float(s[:-1]) * {"K": 1_000, "M": 1_000_000}[s[-1]]) if s[-1] in "KM" else int(s)
 
 

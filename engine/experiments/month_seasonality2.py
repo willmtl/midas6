@@ -7,7 +7,7 @@ import pandas as pd
 import yfinance as yf
 from engine.experiments.month_seasonality import say, lines, stats, fmt, frame, PERIODS
 
-OUT = "engine/reports/month_seasonality2.txt"
+OUT = "engine/reports/month_seasonality2.md"
 IS, OOS = PERIODS["IS 1950-89"], PERIODS["OOS 1990+"]
 
 px = yf.download("^GSPC", start="1927-01-01", auto_adjust=True, progress=False)["Close"].squeeze()
@@ -159,5 +159,5 @@ for k, (a, b) in PERIODS.items():
         say(f"{name:<32} CAGR={eq[-1] ** (1 / yrs) - 1:+.2%} maxDD={dd_:+.1%} inMkt={1 - skip.loc[a:b].mean():.0%} "
             f"skipped mean={missed.mean() * 100 if len(missed) else 0:+.2f}% skipped P<-5%={(missed < -.05).mean() if len(missed) else 0:.0%}")
 
-open(OUT, "w").write("\n".join(lines) + "\n")
+open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
 print("wrote", OUT)
