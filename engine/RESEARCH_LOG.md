@@ -11457,3 +11457,7 @@ w = 0.25..2, w picked IS 2020-03..2022.
   overlays has OOS below the stack's 2.20 (best 2.13). IS selection picks 2020-22 momentum that didn't persist.
 - Verdict: no momentum trade reaches Sharpe 3, standalone (max 1.47 IS / 0.7 OOS) or as a stack overlay. Momentum on
   US megacaps is a 2020-22 effect plus NVDA. Not adopted.
+- Momentum as stack sizing (engine/experiments/stack_momentum_sizing.py; shortcut: scales daily stack returns, no
+  re-simulated options): exposure hi/lo on QQQ L-day return > 0 or the stack's own trailing L-day return > 0, L =
+  21..252. Best IS: stack 63d on 1.5 off 1, 2.61 / OOS 2.19; best OOS QQQ 21d on 1.5 off 1, 2.24 (vs 2.57 / 2.20).
+  At most +0.04 Sharpe: noise. Sharpe 3 not reachable with momentum on this data; the stack (2.36) stays the best.
