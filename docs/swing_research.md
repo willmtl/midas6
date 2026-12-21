@@ -2181,3 +2181,11 @@ Read:
 - The best stream here is the Connors RSI(2) dip-buy on 15 ETFs: excess-of-bills Sharpe 0.92, corr +0.16, many small trades (median +0.71%, top-10 share 12%), positive IS and OOS. It adds only +0.03 to +0.06 over the bills control: about 2.60 at w 0.5, with CAGR falling from 45% to 25%.
 - PEAD, dividends, IPO, TAA, trend and low-vol were refuted before. The cross-asset, calendar and defensive-equity streams are refuted here because they do no better than T-bills in the blend.
 - Unchecked: overlap of the RSI2 ETF stream with the pullback swing sleeve (both buy dips; the sleeve takes the same slot).
+
+### 2026-12-21 Direction 1 (Sharpe 4 without shorts): QQQ put hedge on stress signals (`swing_wheel/stack_put_hedge.py`)
+Real 15:50 NBBO (chain_1550): buy put at ask (7-14 DTE, 3% or 6% OTM by strike/spot), mark mid, sell bid after 5 sessions; one open at a time;
+premium budget 0.25% / 0.50% of the book per trade, added to stack + pullback sleeve (47.99 / 2.45 / -10.98 | IS 2.59 | OOS 44.20 / 2.27).
+Best rows: vol5>30% 3% OTM 0.25% 46.15 / 2.43 / -10.98, OOS 42.39 / 2.28 (hedge P&L sum -0.089); QQQ day<-2% 3% OTM 0.25% 46.18 / 2.42, OOS 43.48 / 2.28;
+vol5>30% 6% OTM 0.25% 44.89 / 2.39; vol5>30% 3% 0.50% 44.30 / 2.39. Always-on weekly roll 3% 0.25% 42.23 / 2.25, 0.50% 36.43 / 1.91;
+QQQ<20d MA 6% 0.50% 37.04 / 1.98. Every hedge loses money in total (sum -0.09 to -0.89) and none lifts Sharpe or the max DD (-10.98 stays).
+Read: refuted. The worst stack days come as gaps (2025-04-04 tariff) the short puts already price in; bought puts cost more than they save.
