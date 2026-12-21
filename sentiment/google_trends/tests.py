@@ -69,3 +69,24 @@ class HistoryProxyTest(TransactionTestCase):  # worker threads write through the
             d.today.return_value = date(2004, 2, 9)
             call_command("history", proxies=1)
         self.assertEqual(WeekQuery.objects.count(), 5)
+
+
+class VideoBrandSpreadTest(TestCase):
+    def test_share_of_video(self):
+        from youtube.management.commands.brands import spread
+        t = "nike shoes " + "x" * 980 + " talk about nike"   # 1000 chars: nike in the first and last tenth
+        self.assertEqual(spread({"brand": "Nike", "product": ""}, t), {"count": 2, "share": 0.2})
+        self.assertEqual(spread({"brand": "Apple", "product": ""}, t)["count"], 0)
+        self.assertEqual(spread({"brand": "Yahoo!", "product": ""}, "i use yahoo! daily")["count"], 1)   # \b misses names ending in a symbol
+        self.assertEqual(spread({"brand": "Nike", "product": ""}, ""), {})   # no transcript: unknown, not 0
+
+
+class IsMusicTest(TestCase):
+    def test_music_outside_music_category(self):
+        from youtube.api import is_music
+        self.assertTrue(is_music("YG - Sign Language (Official Video)", "YG"))
+        self.assertTrue(is_music("LANDREW (Official Music Video)", "Andrew Davila"))
+        self.assertTrue(is_music("Anything", "TaylorSwiftVEVO"))
+        self.assertFalse(is_music("WHY SML GOT SWATTED!!! (Official Video)", "Lance Thirtyacre"))
+        self.assertFalse(is_music("REACTING TO SIDEMEN - CHRISTMAS DRILLINGS (OFFICIAL VIDEO)", "SidemenReacts"))
+        self.assertFalse(is_music("iPhone 16 Pro review", "MKBHD"))
