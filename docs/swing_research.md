@@ -2136,6 +2136,22 @@ Timing overlays on the core (best of each family, park asset in brackets):
 Vol targeting is smooth across 20-40% and 1x/1.5x and the only overlay that lifts Sharpe; trend filters on the mix's own equity,
 SPY/QQQ and VIX all lose (whipsaw, late re-entry). Gold beats T-bills and TLT as the park asset at every setting.
 
-[… 16 lines elided …]
+Diversification (correlation of the core with GLD 0.11, TLT −0.07, IEF −0.06, managed futures DBMF/KMLM 0.19), monthly rebalance:
+| blend | 2018+ | 2018-19 | 2020-23 | 2024+ |
+|---|---|---|---|---|
+| risk parity core + GLD | 26.1/−17 sh 1.45 | 12.5/−8 1.33 | 25.6/−17 1.43 | 36.9/−17 1.61 |
+| same, levered to 20% vol (max 2x) | 33.8/−27 sh 1.48 | 23.2/−15 1.27 | 33.3/−27 1.40 | 42.1/−15 1.73 |
+| risk parity core + GLD + MF | 17.2/−13 sh 1.51 | 11.1/−4 2.19 | 15.2/−13 1.31 | 24.4/−10 1.73 |
+| fixed 50% core / 50% GLD | 32.6/−25 sh 1.42 | 20.9/−9 1.50 | 38.7/−25 1.52 | 32.9/−16 1.33 |
+| risk parity core + GLD + TLT | 14.6/−21 sh 1.21 | | | |
+| monthly switch to best 63d return/vol (1 or 2 streams) | 19.2/−33 sh 0.79, 16.8/−23 sh 0.94 | | | |
+Split streams: PIT10 book alone 39.9/−35 sh 1.12; POC playbook alone (idle in BIL) 11.3/−18 sh 0.76 (N=10), 8.0/−14 sh 0.80 (N=20);
+book/playbook correlation 0.06, but risk parity of the two is only 17.6/−19 sh 1.19 and levering it to a vol target makes it worse
+(23.2-27.7/−36, sh 0.93-1.02: levered up in calm before the 2020 crash).
+
+Verdict:
+- Sharpe ≥ 2 is not reached without hindsight. The 2018+ ceiling is ~1.5 (vol targeting, risk parity with gold and managed
+  futures); 2+ appears only in sub-periods (2018-19, 2024+), which is not a result.
+- The core is the limit: the PIT book has Sharpe 1.1, the playbook 0.8, and the cheap diversifiers add ~0.2.
 - Best CAGR + DD trade-off: vol target 40%, max 1.5x, park GLD: 59.4/−35 vs 51.6/−43 (sh 1.35 vs 1.30); better in 2020-23 and
   2024+, 2018-19 slightly worse (33.2/−30 vs 34.1/−20). Margin cost at BIL understates a broker's rate by ~1-2%/yr on the levered part.
