@@ -11645,3 +11645,9 @@ does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge
 - Overlay on stack (2.63 / 2.20 on this window): w=0.1 3.16 IS / 1.96 OOS; every w lowers OOS.
 - Verdict: refuted. Session tally: top-10 stocks, residual/XS stock sleeves, stack sizing, daily crypto, cross-asset ETF trend, hourly crypto. Sharpe 3 only in sample; best OOS stays stack + 10% BTC 20d trend at 2.35. Futures not tested: no futures data source in the repo.
 - Report for momentum sizing study saved later as `reports/stack_momentum_sizing.md`; cross-asset trend output in `reports/cross_asset_trend_stack.md`.
+
+## 2026-12-21 Sector and country ETF rotation momentum (`experiments/etf_rotation_momentum.py`, report `reports/etf_rotation_momentum.md`)
+- 11 SPDR sectors; 20 iShares country ETFs. Rank by past L (21/63/126/252, skip 0/21), top k 2/3 SPY-hedged or l/s vs bottom k, H 5/21, 5 bp. IS 2020-03..2022, OOS 2023+.
+- Sector: best IS 252d k3 H21 hedged 0.77 / -0.27. 0 of 56 with IS>0.5 and OOS>0.5; 0 with OOS>1. Overlay w=0.5: 2.70 / 2.04 (stack 2.57 / 2.20).
+- Country: best IS 252-21 k2 H21 l/s 0.29 / 0.08. 0 of 56 with IS>0.5 and OOS>0.5. Overlay w=0.25: 2.61 / 1.92.
+- Verdict: refuted; both lower stack OOS. Sharpe 3 not found; best OOS still stack + 10% BTC 20d trend 2.35.
