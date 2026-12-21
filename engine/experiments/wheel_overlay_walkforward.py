@@ -27,10 +27,11 @@ yrs = range(2021, sess[-1].year + 1)
 pick, ret = {}, pd.Series(0.0, sess)
 for y in yrs:
     past, cur = sess.year < y, sess.year == y
+    curw = (sess >= sess[past][-1]) & (sess.year <= y)   # year y from the prior year-end close (stats drops period one)
     pick[y] = max(V, key=lambda k: ed(V[k], past))
     ret[cur] = R[pick[y]][cur]
-    print(f"{y}: pick {pick[y]} (edge to {y - 1} {ed(V[pick[y]], past):+.2f}) | year {y} edge {ed(V[pick[y]], cur):+.2f}", flush=True)
-wf, m = E0.iloc[0] * (1 + ret).cumprod(), sess.year >= yrs[0]
+    print(f"{y}: pick {pick[y]} (edge to {y - 1} {ed(V[pick[y]], past):+.2f}) | year {y} edge {ed(V[pick[y]], curw):+.2f}", flush=True)
+wf, m = E0.iloc[0] * (1 + ret).cumprod(), sess >= sess[sess.year < yrs[0]][-1]   # from the 2020 year-end close
 print(f"walk-forward 2021+: {fs(wf[m])} edge {ed(wf, m):+.2f} | plain wheel {fs(E0[m])}")
 for k in ('put', 'bull put', 'risk reversal'):
     print(f"  fixed {k} 0.20 7d (the in-sample candidate): edge 2021+ {ed(V[(k, 0.20, 7, None)], m):+.2f}")

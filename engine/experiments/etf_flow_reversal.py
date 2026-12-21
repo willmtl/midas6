@@ -24,18 +24,19 @@ def book(sig, low=True):
     rk = sig.rank(axis=1, ascending=low)
     w = (rk <= N).astype(float).div(N).where(sig.notna().sum(1).ge(10), np.nan, axis=0)
     w = w.iloc[::5].reindex(c.index).ffill()
-    return ((w * nxt).sum(1) - w.diff().abs().sum(1) * COST)['2017':].iloc[:-1]
+    return ((w * nxt).sum(1) - w.diff().abs().sum(1) * COST)['2016-12-30':].iloc[:-1]
 
 
 def show(x):
+    x = x.set_axis(c.index[c.index.get_indexer(x.index) + 1])   # label each next-day return by its own date, not the signal's
     def one(s):
         return f"CAGR {((1 + s).prod() ** (252 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 252 ** .5:+.2f}"
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 
 print("[all | <=2021 | 2022+]")
-print(f"  EW 17 ETFs                {show(nxt.mean(1)['2017':].iloc[:-1])}")
-print(f"  SPY                       {show(c.SPY.pct_change().shift(-1)['2017':].iloc[:-1])}")
+print(f"  EW 17 ETFs                {show(nxt.mean(1)['2016-12-30':].iloc[:-1])}")
+print(f"  SPY                       {show(c.SPY.pct_change().shift(-1)['2016-12-30':].iloc[:-1])}")
 for lab, sig in (('signed abnormal volume', np.sign(ex5) * av), ('abnormal volume x excess', ex5 * av.clip(lower=0)),
                  ('5d excess return (control)', ex5)):
     print(f"  {lab}: outflow 3 {show(book(sig))}")

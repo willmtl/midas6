@@ -27,6 +27,7 @@ for tgt in ('SPY', 'QQQ'):
     print(f"{tgt}: next-week return on TLT past-L-week return, slope t [all | <=2021 | 2022+]; next-week mean % after TLT up / down")
     for anchor in ('W-MON', 'W-TUE', 'W-WED', 'W-THU', 'W-FRI'):
         w = px.resample(anchor).last()
+        w = w[w.index <= px.index[-1]]   # drop a partial last week
         for L in (1, 2, 4):
             z = pd.DataFrame({'x': w.TLT.pct_change(L), 'y': w[tgt].pct_change().shift(-1)}).dropna()
             ts = ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (z, z[:'2021'], z['2022':]))

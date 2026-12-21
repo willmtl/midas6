@@ -12886,3 +12886,14 @@ Read:
 - Other: order_imbalance shift(±1) skipped half days (reindex to all sessions); cot_positioning 50.4 blocks/yr; weekly_reversal_large first-week turnover cost and fake 0%/cost-only weeks now NaN; flagship_tp_hits docstring.
 - Left: flagship_history.json partial last month (again flagged by 3 agents; entry_delay k>0 falls back to k=0 ret there); xs_* alive-at-month-end mask; spinoff CIK map uses filings up to 365d later; oi_change EOD volume at same close; vwap_overnight_wheel raw open/close (no dividends); wheel_sortino14 "2020-22" label covers 2000-22.
 - Not rerun.
+
+## (46) 2026-12-21 bug sweep: scripts 301-360 (3 agents)
+- Window drops its first return: flagship_invvol, chs_flagship, akbas_flagship_veto, flagship_credit_gate, flagship_beta_hedge, flagship_hedge_lev, flagship_hedge_regime/equity_curve/newsvol (these three now split windows by realised ndate), congress, wheel_sortino_windows, wheel_diversifiers, wheel_overlay_walkforward, etf_flow_reversal, country_etfs benchmarks.
+- Returns labelled by signal period, so year splits leaked one period (lead_lag: Jan-2022 return inside the <=2021 sign fit = look-ahead): country_etfs, oil_predicts, etf_flow_reversal, vpci, lead_lag.
+- Partial last month/week used as full: country_etfs, oil_predicts, lead_lag, box_index, tlt_lead, output_gap, sentiment_claims, epu_timing, macro_timing; sentiment_claims/epu_timing NaN last return was an extra 0% cash month.
+- Publication lags: FRED BAA10Y +1 day (flagship_credit_gate, macro_timing), ICSA +5d, NFCI +5d; macro_timing cash used next month's T-bill.
+- Warmup inside windows: hurst_regime, cgw_volume_reversal (load from 2014-06), wheel_cgw_gate (gate off Mar-Jun 2020), dollar_regime (forced cash to 1974-03; windows now from 1975).
+- Splits/survivorship: flagship_ad_window/ad_score raw volume; wheel_diversifiers raw close (adj_close is split-only, dividends added scaled); ipo_lockup raw close and a 240-session survival filter (look-ahead) removed.
+- Other: flagship_pick_options weekend month-end found no chain; flagship_hedge_regime docstring.
+- Left: flagship formation-date IS/OOS convention (Jan-2021 in 2016-20) elsewhere; chs_flagship veto cuts from full-sample quintiles; FRED revised vintages (INDPRO, GDP, UNRATE); wheel_gap_lev "real-time" claim; nyc_weather full-sample deseasonalising; stale docstrings index_inclusion, dst_effect; DD from first level in vpci/intermarket/oil_predicts.
+- Not rerun.

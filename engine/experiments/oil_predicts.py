@@ -8,11 +8,15 @@ import numpy as np
 import pandas as pd
 
 f = lambda s: pd.read_csv(f'engine/.cache/fred/{s}.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna()
-nq = f('NASDAQCOM').resample('ME').last()
+nq = f('NASDAQCOM')
+if nq.index[-1] < nq.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): drop it
+    nq = nq[nq.index < nq.index[-1].to_period('M').to_timestamp()]
+nq = nq.resample('ME').last()
 oil = np.log(f('WTISPLC').resample('ME').last())
 SIG = {'oil 1m change': oil.diff(), 'oil 1m change, lagged 1m': oil.diff().shift(), 'oil 3m change': oil.diff(3)}
 PER = (('1971-1999', '1971', '1999'), ('2000-2016', '2000', '2016'), ('2017+', '2017', '2030'), ('all', '1971', '2030'))
 y = nq.pct_change().shift(-1).dropna()
+nx = lambda q: q.set_axis(q.index + pd.offsets.MonthEnd(1))   # label by the return month so the period splits are exact
 
 
 def tstat(x, y):
@@ -28,11 +32,11 @@ def show(z):
 
 print("slope t of next-month Nasdaq  [" + ' | '.join(p for p, _, _ in PER) + "]")
 for lab, s in SIG.items():
-    d = pd.DataFrame({'x': s, 'y': y}).dropna()
+    d = nx(pd.DataFrame({'x': s, 'y': y}).dropna())
     print(f"  {lab:26s} " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]):+.1f}" for _, a, b in PER))
 print("books CAGR Sharpe DD")
-print(f"  {'buy-and-hold':34s} " + ' | '.join(show(y[a:b]) for _, a, b in PER))
+print(f"  {'buy-and-hold':34s} " + ' | '.join(show(nx(y)[a:b]) for _, a, b in PER))
 for lab, s in SIG.items():
     m = (s <= s.expanding(36).median()).reindex(y.index).fillna(True)
-    z = y.where(m, 0)
+    z = nx(y.where(m, 0))
     print(f"  {'out after big rise: ' + lab:34s} " + ' | '.join(show(z[a:b]) for _, a, b in PER))
