@@ -12604,3 +12604,10 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - swing_portfolio.sim (park mode): entries fill at day-d open but were funded with park units valued at day-d close, so that slice earned the park's day-d return AND the position's. Now funded at the previous close. Affects mix_* / regime* / price_action* callers that park in SPY.
 - sortino_clean_backtest: confirmed-bankrupt open trips had `rt_ret` = last close, while the portfolio path booked -100%. rt now -100.
 - Checked, no change: regime2 warmup (2016 data start covers the 60/63d windows before 2018 reporting; weights shifted 1d); bounce_system 1/slots daily weights (stated model); qqq_weak_who (spells counted once by design).
+
+### 2026-12-21 (32) — engine/ review: crash, live state, pre-market look-ahead
+- experiments/swing_wheel/stack_put_hedge.py:12 — commit 14c5668 pasted the "raw close" comment mid-line, so `qr`/`vol5` lived inside the comment: NameError on load. Split back into two lines.
+- live/overlays_live.py (draft mode) — `close(...) or not args.live` popped a sleeve even when close() returned False (unquoted non-expiring leg "kept, retried", or loop guard). The legs stayed open at IBKR, untracked by overlays, and wheel_live could then treat the overlay short as its own. Now pops only on a real close; a successful draft still returns held[s] and pops.
+- live/morning_pm.py — at HOURS 8/9 a session with no pre-market QQQ trade fell back to the 09:30 open (after the decision time). Now the prior close. Few days affected.
+- tests/test_overlays_run.py patched O.opt/O.near/W.bars/W.pick/W.OVL without restoring them, so NearTest failed when run in the same process. Now restored via addCleanup. Full `unittest discover engine/tests`: 70 OK.
+- Agent-reviewed with no bug found: backtest.py, portfolio.py, metrics.py, data.py, events.py, indicators.py, vol.py, wheel_live, morning_real, replay, tiebreak, quote_puts, iv_rank, experiments/wheel.py, swing_calls/longcalls, long_only_streams(2), no_short_combo, stack_tail_guard.

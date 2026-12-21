@@ -43,6 +43,8 @@ class Fake:
 
 class RunTest(unittest.TestCase):
     def setUp(self):
+        for m, k in ((O, "opt"), (O, "near"), (W, "bars"), (W, "pick"), (W, "OVL")):   # patched below: restore for other tests
+            self.addCleanup(setattr, m, k, getattr(m, k))
         W.OVL = pathlib.Path(tempfile.mkdtemp()) / "ovl.json"
         self.args = N(dry=False, live=False, reach=0)
 
