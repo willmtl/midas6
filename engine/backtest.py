@@ -355,7 +355,7 @@ class Backtest:
             buf = 0.01 * cfg.capital
             if pol.sleeve:                                             # sell just enough sleeve to fund the orders
                 need = sum(self._cash_need(d, o, spot) for o in pending) + buf - P.free_cash()
-                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 else 0
+                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 and spot[SLEEVE] > 0 else 0
                 if n > 0:
                     P.sell(d, SLEEVE, n, spot[SLEEVE])
             for o in pending:                                          # yesterday's orders at today's close

@@ -12083,3 +12083,14 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
 - `wheel_ideas_batch13`: `wheel()` has a `cdte=None` parameter that shadowed the module's `cdte()` helper (TypeError on call). The helper is now injected as `cdte_`.
 - `wheel_partial_backspread`: the `* cash // (row.strike * 100))` target matched twice (the `boundary` block), so the target was made unique.
 - `_stack_iter_helpers:41` was flagged by the scan but is fine: it patches `dcal_weeks`, not `wheel`.
+
+### 2026-12-21 (7): engine core + backend API review (no reruns)
+- `backend/api/views.py` RefreshView: a GET deleted every `ScanResult`, so a prefetcher, crawler or reload wiped the scan. It is now POST. No frontend caller was found.
+- `engine/backtest.py:358` sleeve funding: `math.ceil(need / spot[SLEEVE])` raised ValueError on a day with no sleeve bar (NaN), killing the run. That day is now skipped.
+- Clean: `indicators.py` (Wilder RSI/ADX, MACD, VWAP, rolling_beta, weekly, divergence), `diary.py`, `portfolio.py` cash/assignment/expiry, `backtest` `pick`/`_cash_need`/`_execute` (regime read at the prior session).
+- Noted, not changed:
+  - StudyTradesView and `studies.run_study` both enter at the signal bar's close. That is the engine-wide studies convention (market-on-close), so the view stays consistent with stored studies. It is optimistic if the signal needs the final close.
+  - The backtest support level is the min of 21 closes, but its comment says "20-session". Fixing it would shift baseline results.
+  - ScanView `?force=true` recomputes inside a GET with an unvalidated interval.
+  - NewsEffectChartView clamps news after the last bar onto that bar.
+  - NewsClusterView de-dups by news date, not by reaction session.

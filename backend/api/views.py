@@ -681,7 +681,7 @@ class StockDrilldownListView(APIView):
 
 
 class RefreshView(APIView):
-    def get(self, request):
+    def post(self, request):  # destructive: never on GET (prefetchers/crawlers)
         ScanResult.objects.all().delete()
         return Response({"status": "cleared"})
 
