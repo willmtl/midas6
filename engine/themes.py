@@ -218,7 +218,7 @@ def table(px, days, eras=(("1985-2008", "1985", "2008"), ("2009+", "2009", "2100
 def level(px, g):
     """Forward 20 / 60 sessions when the 30-day GPR mean is in its trailing 5-year top decile."""
     m = g["GPRD_MA30"].dropna()
-    hi = (m >= m.rolling(1260, min_periods=500).quantile(.9).shift()).reindex(px.index, method="ffill")
+    hi = (m >= m.rolling(1260, min_periods=500).quantile(.9).shift()).shift(1, freq="D").reindex(px.index, method="ffill")
     rows = []
     for h in H:
         f = (px.shift(-h) / px - 1) * 100

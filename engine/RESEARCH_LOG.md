@@ -12618,3 +12618,10 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - short_interest_overlay_study: the "best" scheme was picked on the full sample, then its 2nd half called out-of-sample. Now picked on the 1st half only.
 - preearn_by_stock: past-reaction terciles cut on the full-sample distribution (look-ahead). Now ranked within each quarter.
 - Not rerun on data: earlier numbers from these scripts are stale.
+
+## (34) 2026-12-21 bug sweep: sleeve entry cost, GPR one-day look-ahead
+- swing_wheel/swing_sleeve.py: entry cost sat on both v[0] and v[1] so it cancelled; only the exit was charged (+0.1%/trade). Inherited by stack_sleeve, stack_sleeve_shells, stack_overlay, stack_tail_guard, guard_each, shell_hold. Fixed: v[0] = 1.
+- regimes.py: gpr_z used day-t GPR at close t, and war-news/tariff flags landed on the GPR day itself. themes.py's own convention is the session after (index counts that day's articles). gpr_z lagged a day; news-count flags one session later. Tree/boosting AUCs were optimistic.
+- themes.level(): same lag on the GPR top-decile flag.
+- swing_decomp.py: kept signals on the previous episode's exit close; switch() skips them. Aligned.
+- Not rerun.
