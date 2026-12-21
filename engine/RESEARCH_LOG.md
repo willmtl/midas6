@@ -12279,3 +12279,19 @@ Unsure / not fixed:
 - (fixed later the same day) studies.py: 37 signal-driven exits returned `min(entry + max_hold, len(df) - 1)` when no signal fired, so a trade still open at the end of the data was booked as finished on the last bar (the bias exit_fixed already removed). They now share `_timeout_exit` = exit_fixed: time out at max_hold, or None (dropped) if the data ends first. Every EXITS caller already skips None. Rerun the StockStudy / all_on_all tables. The stop exits trigger and book on the close, so no gap-fill bug.
 - fetch_delisted, market_regime: no concrete bug confirmed.
 - About 600 top-level backend/*.py one-off scripts are still unreviewed.
+
+### 2026-12-21 (17): live backend helper modules review
+Fixed:
+- fetch_delisted_fundamentals: when there is no filing date, data now becomes available after 90 days, not 45, matching api/tasks.py. 45 days was a look-ahead on delisted small caps.
+- fetch_delisted_fundamentals: a debt of 0 fell through to netDebt (negative), and an EBIT of 0 fell through to operatingIncome. Now the fallback is used only when the value is missing. Also, the per-ticker delete and insert are now atomic.
+- import_json: a candle with a NaN (missing) open/high/low/close was imported as 0; it is now skipped.
+- news_llm_category: an "n/a" reply split into the tokens "n" and "a" and marked the headline off-ticker.
+- sector_holdings: EXPANDED_UNIVERSE=0 or false turned the expanded universe on.
+Rerun: fetch_delisted_fundamentals for existing delisted rows (targets() skips tickers that already have rows, so the bad avail dates and debt values stay until refetched); the survivorship studies.
+Unsure / not fixed:
+- indicators: BTC weekend returns are dropped by reindexing returns to SPY days; the fix would change every BTC metric.
+- weekly Sortino gate: decides whether a week is complete by weekday == 4, so a partial Friday bar counts as a closed week and a Good Friday week is dropped.
+- rates.py: the pickle fallback never expires.
+- data_fetcher: the rescale check tolerance of 1e-3 lets tiny dividends splice two price bases.
+- sector_holdings: Genomics still uses ARKG's holdings while the sleeve is IDNA; the removed sleeves are still tagged.
+- news_classifier: max_tokens is tight for 25-item batches.
