@@ -70,7 +70,7 @@ class Command(BaseCommand):
         for v in todo:
             try:
                 fetch(v)
-            except (RequestBlocked, YouTubeRequestFailed) as e:
+            except (RequestBlocked, YouTubeRequestFailed, requests.RequestException) as e:
                 self.stderr.write(f"stopped at {v.video_id}: {type(e).__name__}")
                 return
             time.sleep(10)  # stay under YouTube's rate limit; when blocked anyway the service retries after its 4h sleep

@@ -76,8 +76,8 @@ class Command(BaseCommand):
             done = 0
             for line in call(batch["results_url"]).splitlines():
                 r = json.loads(line)
-                if r["result"]["type"] != "succeeded":
-                    continue  # errored/expired: stays null, retried next run
+                if r["result"]["type"] != "succeeded" or r["result"]["message"]["stop_reason"] == "max_tokens":
+                    continue  # errored/expired/cut off: stays null, retried next run
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
                 brands = out.get("brands")
                 try:
