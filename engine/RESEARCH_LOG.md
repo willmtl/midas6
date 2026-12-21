@@ -12446,5 +12446,10 @@ sells tail risk. Omega uses the whole return distribution.
   T-bill rate (`bt.rate / 252`); also monthly-return Omega at L = 0.
 - Add it to the stats helpers (engine stats, `backend/sharpe3.py` st(), `backend/stack_pick.py`, swing tables) and to the
   TODO runs above (no-margin full mix, market-type weights, account size).
+- Full metric set (user, same request): report with every result, all on daily returns at rf 0 unless noted:
+  Sharpe; **Sortino** (mean / downside deviation below 0); **Omega(0)**; **Kappa 3** (mean / third lower partial moment^(1/3),
+  punishes big crashes more than small dips); **CVaR 5%** (average of the worst 5% of days, and of months); **Calmar**
+  (CAGR / max DD); **Martin / Ulcer performance index** (CAGR / root-mean-square of all drawdowns, i.e. pain over time);
+  **gain-to-pain** (sum of monthly returns / |sum of negative months|). Reference implementation: `allm()` in the note below.
 - Re-rank the headline candidates by Omega: stack (VIX>13 calendar gate), stack + pullback10, the round-4 overlay, the
   no-margin fixed mix, H4 vs the 0.20 wheel, shell shorts. Flag any pick whose rank changes between Sharpe and Omega.
