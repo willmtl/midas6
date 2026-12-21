@@ -12896,3 +12896,19 @@ Outcomes: touch -> day close, close -> 20:00 (evening), close -> next open (gap)
 Read: refuted. Returning to yesterday's, the overnight or the morning low/high carries no information for the rest of the
 day, the evening or the next morning on QQQ 2024-26 hourly data. TODO with 2020+ 1-5 min data (other machine): same test on
 5-min bars, and as put-sale timing (sell the 0.20 put right after a first-hour-low retest vs at 10:30 / the close).
+
+### 2026-12-21 4h pivots on QQQ: floor pivots from the previous 4h bar and 4h swing pivots (scratchpad piv4h.py, piv4h2.py)
+Data: Yahoo QQQ 1h bars with pre/post market 2024-01-25..2026-12-21, 4h blocks 4:00/8:00/12:00/16:00 (TradingView extended-hours
+layout), 2,914 4h bars. Levels: floor pivots of the previous 4h bar (P, R1/S1, R2/S2) and the last confirmed 4h swing low/high
+(low below 2 bars each side, known 2 bars later). Event = first 1h bar in a 4h block that reaches the level from the other side.
+Outcomes from the touch: +4h and next regular close. Bounce = + after supports, - after resistances. Pass = same sign, |t|>2
+both halves (split 2025-07-09). Daily/weekly/monthly floor pivots were already refuted as wheel gates (2026-12-15 entry).
+- First pass (all hours, fill exactly at the level): 9 of 24 "pass", e.g. 4h swing low +3.45% / +1.46% in 4 hours, S2 +0.61 / +0.39.
+  Artifact: extended-hours 1h bars have thin, spiky lows/highs, so a fill "at the level" is a price that barely printed.
+- Regular-hours touches only, three entries (at the level, touch-bar close, next bar open), 55-226 events per level:
+  **0 of 48 pass.** All within noise of the random-hour placebo (+4h +0.04 / -0.04, next day +0.14 / +0.06): e.g. S1 next open
+  +0.07 / +0.14 (t 0.9 / 2.0) at 4h; S2 +0.05 / 0.00; R1 +0.04 / +0.05 (no fade); 4h swing low -0.12 / -0.15; swing high +0.19 / -0.05.
+Read: refuted. 4h floor and swing pivots give no bounce or fade on QQQ in the next 4 hours or the next day. Lesson for intraday
+tests: use regular-hours fills (or quote-based fills), never "at the level" on extended-hours bars.
+TODO (other machine, 1-5 min data 2020+): same on 4h built from 5-min regular-hours bars with quote fills; and as put-sale
+timing (sell the 0.20 put after an S1/S2 or swing-low touch vs at 10:30), judged on the wheel with the full metric set.
