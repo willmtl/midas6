@@ -133,7 +133,7 @@ def build():
             if not guarded:
                 continue
             bpick = pb.loc[date, guarded].idxmin()
-            br = _ret_delist(px[bpick], date, ndate)
+            br = _ret_delist(px[bpick], date, ndate, daily=stock_daily[bpick]["Close"] if bpick in stock_daily else None)
             if br is None or not np.isfinite(br):
                 continue
             br = float(br); b_slot.append(br); allp.append(br)
@@ -147,13 +147,13 @@ def build():
             # tilt: cheapest-P/B among INSIDER-BUYING guarded; fallback baseline
             ibnames = [g for g in guarded if (g in ins_panel.columns and ins_panel.loc[date, g] > 0)]
             it = pb.loc[date, ibnames].idxmin() if ibnames else bpick
-            itr = _ret_delist(px[it], date, ndate)
+            itr = _ret_delist(px[it], date, ndate, daily=stock_daily[it]["Close"] if it in stock_daily else None)
             if itr is not None and np.isfinite(itr):
                 it_slot.append(float(itr))
             # tilt: cheapest-P/B AVOIDING negative-news guarded; fallback baseline
             annames = [g for g in guarded if not (g in nws_panel.columns and nws_panel.loc[date, g] < 0)]
             an = pb.loc[date, annames].idxmin() if annames else bpick
-            anr = _ret_delist(px[an], date, ndate)
+            anr = _ret_delist(px[an], date, ndate, daily=stock_daily[an]["Close"] if an in stock_daily else None)
             if anr is not None and np.isfinite(anr):
                 an_slot.append(float(anr))
         if b_slot:

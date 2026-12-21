@@ -12326,3 +12326,10 @@ Unsure / not fixed:
   - backtest_concept / portfolio_blender / strategy_lab same-close entry.
   - Smaller items: burst_scan insider_buy_90d label and `or` on a 0 score; vol_shock today-mcap buckets; darkpool forward-fill; congress weekend filing date.
 - Reruns: survivorship flagship (BacktestResult + live picks), all the studies above.
+
+### 2026-12-21 (20) — bug review: delisting exits across research scripts, analyst revision basis, v2 cash slot
+- **fixed** `_ret_delist` called without `daily=` in 83 backend research scripts plus 3 extra calls in survivorship_smallcap_study (each has `stock_daily = load_candles(...)` in scope; checked with symtable in Docker). Without it, a pick that crashed and delisted mid-month booked 0% (entry-only fallback), so value/distress books were biased upward. flagship_si_exclusion was left as is: `stock_daily` is not in scope there. The shadowed `backend/backtest_lowpb.py` was skipped.
+- **fixed** `backend/analyst_revision_book.py` (live + backtest): consensus targets are nominal dollars but were divided by the back-adjusted close, so a future 10:1 splitter got a ~10× `tgt_rev_3m` and topped the quintile. Targets are now put on the adjusted basis (`ctar × close / as_traded`).
+- **fixed** `backend/v2_strategy.py`: under invvol, a bear-gated cash slot had weight 1 against stock weights of 1/vol (~3–5), so it was a tiny slice instead of 1/N. Stock weights are now rescaled to mean 1 before the cash slots are added.
+- **not changed**: analyst_revision `fr.notna()` survivorship is small, because the monthly resample carries the last bar into the delist month. The 180d target median still mixes pre/post-split targets inside the window.
+- Reruns: analyst_revision live + backtest, v2_strategy, any research result built by the 83 scripts.

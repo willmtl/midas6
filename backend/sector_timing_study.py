@@ -91,7 +91,7 @@ def build():
         if not use:
             return None
         pick = pb.loc[date, use].idxmin()
-        r = _ret_delist(px[pick], date, ndate)
+        r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
         return float(r) if (r is not None and np.isfinite(r)) else None
 
     # ---- 1. lookback sweep ----

@@ -132,24 +132,24 @@ def build():
         """(month return, exited_this_month, cut_type). exact-day exits the close AFTER the print."""
         md = miss_day(name, date, ndate) if timing != "none" else None
         if md is None:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), False, None
         if timing == "monthend":
-            r = _ret_delist(px[name], date, ndate)          # eat the full month, then exit
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)          # eat the full month, then exit
             return (float(r) if r is not None and np.isfinite(r) else None), True, "monthend"
         # exact-day: exit at the first daily close strictly after the report date
         s = DCL.get(name)
         if s is None or len(s) == 0:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "fallback"
         k = s.index.searchsorted(md, side="right")
         if k >= len(s) or s.index[k] > ndate:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "no_exit_day"
         p0 = s.asof(date)
         p1 = float(s.iloc[k])
         if not (np.isfinite(p0) and p0 > 0 and np.isfinite(p1) and p1 > 0):
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "bad_px"
         return (p1 / p0 - 1), True, "exactday"
 

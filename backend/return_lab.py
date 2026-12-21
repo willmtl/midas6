@@ -124,7 +124,7 @@ def build():
             mpick = stock_mom.loc[date, momc].idxmax() if momc else core
 
             def rr(t):
-                v = _ret_delist(px[t], date, ndate)
+                v = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 return float(v) if (v is not None and np.isfinite(v)) else None
             core_ret, mom_ret = rr(core), rr(mpick)
             brt = [rr(c) for c in use]; brt = [x for x in brt if x is not None]
@@ -262,7 +262,7 @@ def build():
                 if not use:
                     continue
                 pick = pb.loc[date, use].idxmin()
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slot.append(float(r))
             if slot:

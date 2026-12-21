@@ -121,7 +121,7 @@ def build():
             if not g:
                 continue
             pick = pb.loc[date, g].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); f_slot.append(r); pt += 1
@@ -139,7 +139,7 @@ def build():
             # TILT: cheapest-P/B among grounded-positive candidates (fallback flagship)
             gp = [x for x in g if pd.notna(grow.get(x)) and grow.get(x) > 0]
             tpick = pb.loc[date, gp].idxmin() if gp else pick
-            tr = _ret_delist(px[tpick], date, ndate)
+            tr = _ret_delist(px[tpick], date, ndate, daily=stock_daily[tpick]["Close"] if tpick in stock_daily else None)
             if tr is not None and np.isfinite(tr):
                 t_slot.append(float(tr))
             # FILTER: only take pick if it's grounded-positive

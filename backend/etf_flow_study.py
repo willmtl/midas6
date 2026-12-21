@@ -125,7 +125,7 @@ def build():
                 if not p:
                     continue
                 held.add(p); n += 1
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = weight_fn(etf, date) if weight_fn else 1.0

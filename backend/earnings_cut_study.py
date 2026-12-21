@@ -168,7 +168,7 @@ def build():
             # --- 3. weight (div_2x) + realize date->ndate ---
             wsum = rr = 0.0; live = {}
             for t, pos in held.items():
-                r = _ret_delist(px[t], date, ndate)
+                r = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     hold_lens.append(i - pos["entry_i"] + 1); continue   # delisted -> exits
                 w = divweight(t, date)

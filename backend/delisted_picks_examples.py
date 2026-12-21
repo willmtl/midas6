@@ -89,7 +89,7 @@ def build():
             held.add(p)
             if p not in delisted_sector:
                 continue
-            r1 = _ret_delist(px[p], date, ndate)                      # realized 1-month (rotation) return
+            r1 = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)                      # realized 1-month (rotation) return
             ser = px[p].dropna()
             entry = float(px.loc[date, p]) if pd.notna(px.loc[date, p]) else (float(ser.loc[:date].iloc[-1]) if len(ser.loc[:date]) else np.nan)
             after = ser.loc[date:]

@@ -126,7 +126,7 @@ def build():
                 else:
                     p = min(cands, key=lambda h: pb.loc[date, h])
                 held.add(p)
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0

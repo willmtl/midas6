@@ -85,6 +85,8 @@ def live():
         return pd.Series(out, index=midx)
 
     ctar = pd.DataFrame({tk: consensus_target(tk) for tk in tickers})
+    import price_basis
+    ctar = ctar * close_m / price_basis.as_traded_close(close_m)       # nominal targets -> adjusted-close basis (future splits)
     rev = (ctar - ctar.shift(3)) / close_m.where(close_m > 0)          # tgt_rev_3m
     ups = ctar / close_m.where(close_m > 0) - 1                         # upside_level (display only)
     liquid = dvol >= MIN_DVOL
@@ -279,6 +281,8 @@ def main():
         return pd.Series(out, index=midx)
 
     ctar = pd.DataFrame({tk: consensus_target(tk) for tk in tickers})
+    import price_basis
+    ctar = ctar * close_m / price_basis.as_traded_close(close_m)       # nominal targets -> adjusted-close basis (future splits)
     nupg = pd.DataFrame({tk: net_upg(tk) for tk in tickers})
     # signals
     sig = {}

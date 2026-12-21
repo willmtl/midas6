@@ -149,7 +149,7 @@ def build():
                 pick, w = pr
                 if mode == "regime_tilt" and fav is not None and etf in fav:
                     w *= REGIME_TILT
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 picks.append((w, float(r)))

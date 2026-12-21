@@ -80,7 +80,7 @@ def build():
             e_ = eq.loc[date, h]
             if pd.isna(e_):
                 continue
-            r = _ret_delist(px[h], date, ndate)
+            r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); pbv, psv, n_ = pb.loc[date, h], ps.loc[date, h], ni.loc[date, h]

@@ -129,7 +129,7 @@ def build():
                 if not g:
                     continue
                 pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 picks.append(float(r)); cur.add(pick)

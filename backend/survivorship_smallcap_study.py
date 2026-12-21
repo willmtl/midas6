@@ -4502,8 +4502,8 @@ def build():
                 # MOMENTUM pick = highest trailing 6-month return
                 qm = [x for x in sm if pd.notna(smom6.loc[date, x])]
                 mp = max(qm, key=lambda h: smom6.loc[date, h]) if qm else vp
-                vr = _ret_delist(px_usd[vp], date, ndate)
-                mr = _ret_delist(px_usd[mp], date, ndate)
+                vr = _ret_delist(px_usd[vp], date, ndate, daily=stock_daily[vp]["Close"] if vp in stock_daily else None)
+                mr = _ret_delist(px_usd[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None)
                 nm = etf_name.get(etf, etf)
                 if vr is not None and np.isfinite(vr):
                     agg[nm]["val"].append(float(vr))
