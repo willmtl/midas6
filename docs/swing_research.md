@@ -1368,3 +1368,15 @@ Knobs `A`/`B` (earlier dip A-B sessions back, playbook 5-30) and `W` (4% day wit
 Windows are flat (within ~0.5 pt except 3-30, which is worse): the playbook's stay.
 RSI first < 25: with the cash switch it adds ~1.7%/yr on ST since 1999 at no extra drawdown, but on the PIT list (delisted
 names in) it adds ~0-1%/yr for -37% vs -29% (N=7). ST overstates it (survivors), so it stays SKIP; the case for it is not dead.
+
+## RSI first < 25 at part size under the cash switch; decision (CAGR / max DD; `GRID=1 ALL25=1 W25=`)
+| RSI < 25 size | PIT N=7 | PIT N=10 | ST since 1999 N=7 | ST N=10 |
+|---|---|---|---|---|
+| skipped | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 | 10.0 / -33 |
+| 1/3 slot | 15.9 / -29 | 16.6 / -27 | 11.2 / -27 | 10.4 / -26 |
+| 1/2 slot | 16.2 / -31 | 17.1 / -28 | | |
+| 3/4 slot | | | 12.3 / -29 | 11.3 / -28 |
+| full slot | 17.1 / -37 | 18.4 / -33 | 12.9 / -31 | 11.8 / -30 |
+
+Decision: RSI first < 25 back in as BUY, full size, ~10 positions, ranked first. Against skip-at-7 it earns +1.4%/yr on PIT
+(18.4 vs 17.0, drawdown -33 vs -29) and +0.6%/yr on ST since 1999 (11.8 vs 11.2, drawdown -30 vs -33). Part size only dilutes.

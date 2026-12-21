@@ -46,7 +46,7 @@ if __name__ == "__main__":
         s0 = px["SPY"].Close.dropna()
         tp = (1 + s0.pct_change().fillna(0) * (s0 > s0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["1999":]
         tr = [q for q in T[list(EX)[-1]] if q[2] != -2 or os.environ.get("ALL25")]
-        raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy, tp, True)])))
+        raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy, tp, True, w={(x[3], x[0]): float(os.environ.get("W25", 1)) for x in tr if x[2] == -2})])))
     for x, tr in T.items():
         for N in (3, 5):
             r = [sim(tr, N, .002, spy, pk, rk) for pk in (False, True) for rk in (False, True)]

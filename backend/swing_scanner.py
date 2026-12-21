@@ -1,13 +1,13 @@
 """Crash-bounce scanner: the playbook of docs/swing_research.md on the latest daily closes (yfinance).
 
 drop = close vs its 252-day high close. Buy at the next open; target +20%, no stop (gaps blow through it; it cost money in every rule), sell after 21 sessions. See swing_exits.py.
-Size: up to ~7 positions of ~14% each, idle cash in SPY only while SPY closes above its 200d average, else cash (since 1999: -33% max
-drawdown vs -49% always in SPY, ~1%/yr less; swing_portfolio.py, swing_pit.py); ranking order doesn't matter.
-SKIP RSI first < 25: worst trades (-62% on the point-in-time list); without it 7 slots earn the same as 10 with it (19%/yr) at -30% drawdown vs -35%,
-and a stop of its own (-20/-30/-40%) only loses more. Still listed, as SKIP.
+Size: up to ~10 positions of ~10% each, idle cash in SPY only while SPY closes above its 200d average, else cash
+(swing_portfolio.py, swing_pit.py; GRID=1 ALL25=1). Ranking: RSI first < 25 first, then < 30, then < 35.
+RSI first < 25 is back in: under the cash switch at 10 positions it earns 18.4% / -33% on the point-in-time list (2017+) vs
+17.0% / -29% skipping it at 7, and 11.8% / -30% vs 11.2% / -33% on ST since 1999. It carries the worst single trades (-62%).
   -20% to -40%: 2nd dip below RSI 35 (lower close, RSI not lower), then RSI back above 35 on a 4%+ close-to-close day
   -40% to -50%: same at RSI 30
-  -50% or more: RSI first below 25 (SKIP, listed only)
+  -50% or more: RSI first below 25
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
@@ -91,7 +91,7 @@ def scan(t, C, back, day=.04, day30=None, L35=35, L30=30, a=5, b=30, w=10):
         d35, d30 = div2(c, rs, L35, a, b), div2(c, rs, L30, a, b)
         rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, w) & up(rs, L35) & (ret >= day),
                  "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, w) & up(rs, L30) & (ret >= (day30 or day)),
-                 "SKIP RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
+                 "BUY RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
         watch = (dd <= -.2) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
     out = [(C.index[i].date(), t, k, dd[i], rs[i], ret[i]) for k, m in rules.items() for i in np.flatnonzero(m[-back:]) + len(c) - back]
     if watch[-1]:
