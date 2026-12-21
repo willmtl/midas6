@@ -1785,31 +1785,24 @@ With windows of 6+ sessions and the −20% drop it edges the playbook in both pe
 2020+ +2 pts), stable across 6-8 sessions. Small: within noise of one rule choice. Any drop / −10% win 2020+ only. Adding it
 on top of the playbook doesn't help (the slots are already full).
 
-### Grid, rolling Sortino, holds, tails (backend/mix_macd_grid.py, mix_macd_so.py)
-
-Drop depth on 6/6 (12/26/9, RSI<35, 4% day): −20% 60.0/−31, −30% 58.3/−40, −40% 54.6/−38, −50% 54.5/−39, −60% 53.6/−37
-(deeper = fewer trades, more idle cash, drifts toward the momentum book alone).
-
-Grid of 864 (RSI 30/35/40, MACD window 6/8/10, 4% window 6/8, up day 3/4/5%, drop −15/−20/−25/−30% vs a 126/252d high,
-MACD 12/26/9 or 8/21/5). Picking on 2013-19 fails out of sample: the top 15 by 2013-19 Sortino make 55-58% in 2020+ vs 64.0.
-162 beat the playbook in 2013-19, only 17 of those also in 2020+. Drop depth flips sign between periods (deeper helps 2013-19,
-hurts 2020+); the windows (6-10) and the MACD speed barely matter. The both-period winners cluster at RSI<35, up day 3%,
-drop −30%/252, MACD 8/21/5: 61.8/−35 (55.2/−25 | 68.7/−35) but with a deeper 2020+ DD than the playbook.
-
-Stock's rolling Sortino (21/63/126d) at the signal as a filter: no window/side beats the unfiltered 6/6 −20%.
-Holds: 30d 60.7/−40, 42d 61.0/−35 (53.3/−27 | 69.1/−35): more return, deeper DD.
-
-Tails and 2020-23 / 2024+ (per-trade %, mix N=5):
-
-| rule | n | q10/25/50/75/90 | >= +20% | <= −15% | 2020-23 | 2024+ |
-|---|---|---|---|---|---|---|
-| playbook | 242 | −6/0/7/20/20 | 26% | 2% | 92.4/−33 | 32.2/−27 |
-| 6/6 −20% | 381 | −10/−4/4/13/20 | 18% | 4% | 91.5/−31 | 37.9/−31 |
-| RSI<35 8/8 3% −30% 8/21/5 | 423 | −10/−4/4/13/20 | 20% | 5% | 98.8/−35 | 35.2/−34 |
-
-The MACD rules trade more often with a fatter left tail; the playbook's trades are better one by one. The mix edge comes from
-filling slots more often. 6/6 −20% stays the most robust pick (wins 2013-19, 2020+ and 2024+, shallowest DD overall).
 Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
+
+## Moving-average switches: EMA crossovers vs simple averages (`SW=ema50/100` etc.)
+
+`SW` sets the market switch: `sma150` = close over its 150d simple average, `ema50/100` = 50d EMA over 100d EMA. Crash-bounce: switch on SPY for idle cash (default sma200). Momentum and mix: switch on QQQ (default sma150). CAGR / DD.
+
+| switch | Mag 7 mom | mom PIT 10 | mom PIT 20 | mix ST N=10 | CB ST N=10 | CB PIT N=10 | CB PIT 2021+ N=10 |
+|---|---|---|---|---|---|---|---|
+| sma150 | **54.5 / -29** | **39.9 / -35** | 37.4 / -40 | **59.2 / -34** | 11.4 / -27 | 18.6 / -33 | 22.9 / -17 |
+| sma200 | 53.4 / -32 | 36.5 / -38 | 37.3 / -43 | 58.5 / -34 | 11.9 / -26 | 19.4 / -33 | 21.6 / -16 |
+| ema25/50 | 45.0 / -33 | 24.2 / -38 | 26.5 / -48 | 50.2 / -32 | 11.9 / -29 | 19.7 / -28 | 21.0 / -18 |
+| ema50/100 | 47.4 / -48 | 29.1 / -48 | 30.1 / -51 | 54.2 / -38 | **13.1 / -27** | **19.6 / -34** | **23.6 / -15** |
+| ema100/200 | 50.4 / -48 | 37.4 / -48 | 40.8 / -51 | 53.7 / -44 | 12.1 / -30 | 17.4 / -35 | 21.2 / -20 |
+| ema50/200 | 51.7 / -48 | 37.2 / -48 | 43.3 / -51 | 56.4 / -38 | 12.7 / -30 | 17.3 / -35 | 20.7 / -17 |
+
+Momentum and mix: every EMA cross is worse; the slow crosses flip late and hold through -48%. Keep sma150.
+Crash-bounce idle cash: EMA 50/100 beats sma200 on all three samples (+1.2, +0.2, +2.0 CAGR, DD within 1 point). The switch only moves the idle SPY cash, so the gain is small and possibly noise. Candidate, not adopted.
+Wheel (put gate): every switch loses, see engine/RESEARCH_LOG.md 2026-12-21.
 
 ### Buying the MACD rule at 15:50 instead of the next open
 
@@ -1877,3 +1870,105 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+## Blending the books (2020-03 to 2026-12, `backend/blend_books.py`)
+
+Daily equity of the final QQQ wheel (`engine/experiments/wheel_equity.py`), crash-bounce PIT N=10 (`EQ=` knob) and no-hindsight momentum PIT top 10 (QQQ 150d switch, `mom_pit.py EQ=`). Daily return correlation: wheel–crash-bounce 0.55, wheel–momentum 0.39, crash-bounce–momentum 0.35.
+
+| book | CAGR | DD | Sharpe | worst month | worst year | 2020-23 CAGR/DD | 2024+ CAGR/DD |
+|---|---|---|---|---|---|---|---|
+| wheel | 31.3% | -10% | 1.83 | -5% | +13% | 33.2 / -9 | 28.9 / -10 |
+| crash-bounce | 22.2% | -21% | 1.04 | -8% | +2% | 20.2 / -21 | 24.8 / -11 |
+| momentum | 39.9% | -35% | 1.09 | -19% | -20% | 55.4 / -25 | 22.0 / -35 |
+| QQQ | 19.0% | -35% | 0.82 | -14% | -33% | 18.9 / -35 | 19.2 / -23 |
+| momentum, vol target 20% | 23.7% | -19% | 1.11 | -14% | -9% | 27.7 / -17 | 18.8 / -19 |
+| momentum, own-curve filter 50d | 21.7% | -35% | 0.80 | -19% | -13% | 33.3 / -28 | 8.2 / -35 |
+| 1/3 each, monthly | 32.6% | -18% | 1.53 | -7% | +3% | 37.1 / -15 | 26.9 / -18 |
+| 50 wheel / 25 / 25, monthly | 32.4% | -15% | 1.68 | -6% | +8% | 36.3 / -12 | 27.6 / -15 |
+| **60 wheel / 20 / 20, monthly** | **32.3%** | **-14%** | **1.75** | -6% | +12% | 35.7 / -11 | 27.9 / -14 |
+| 50/25/25 momentum vol-targeted 20%, monthly | 27.7% | -12% | 1.75 | -5% | +11% | 29.1 / -12 | 25.9 / -11 |
+
+Tails (no average verdict): CAGR with the 5 best months removed is wheel 20.5%, momentum 16.1%, 60/20/20 20.4%, 1/3 each 19.7%. 60/20/20 does not depend on a few big months more than the wheel alone does. Worst 3 months: momentum -19/-19/-15, 60/20/20 -6/-5/-5. Both halves (2020-23, 2024+) hold: 60/20/20 beats the wheel's CAGR in 2020-23 and trails it by 1 pt in 2024+, with -11/-14 DD against the momentum book's -25/-35.
+
+Momentum's -35% (2024-12 to 2025-05, QQQ only -5% at the trough) came from the momentum names falling much more than the index, not from a market crash, so the QQQ switch could not catch it. The own-curve filter (cash when the book is below its 50d average) whipsaws and keeps the whole -35%: refuted. Vol targeting does cut it (-19%), but it costs 16 pts of CAGR on its own and 4.6 pts inside the blend.
+
+**Pick: 60 wheel / 20 crash-bounce / 20 momentum, rebalanced monthly.** It keeps the wheel's CAGR, adds 1 pt, cuts drawdown from -35% (momentum) / -21% (crash-bounce) to -14%, and its worst year is +12%. Caveats: the wheel is short QQQ puts, so the wheel and both stock books lose together in a fast crash (2020-03 is the start of the window, so no full crash is tested). The blend is sized on one account: the wheel needs its own margin/cash, so check that at 60% of 600k CAD it still fits the contract count.
+
+## Swing signal vs the QQQ wheel (`engine/experiments/wheel_swing_switch.py`, 15:50 quotes, 2026-12-21)
+
+Signals: the playbook BUY rules on the PIT top-100 universe (`backend/swing_dump.py`; next open, +20% / 21 sessions / no stop).
+Switch = at the signal close sell the whole wheel (open option bought back at the ask, shares sold), buy that day's signals
+equal weight, restart the wheel (fresh 0.20 put) at the last exit. CAGR / Sharpe / max DD, full 2020-03+ | IS 2020-23 | OOS 2024+.
+
+| variant | full | IS | OOS |
+|---|---|---|---|
+| **wheel alone** | **27.24 / 1.62 / −10.75** | 33.48 / 1.90 / −10.16 | 19.59 / 1.24 / −10.75 |
+| switch on 4% day signals (38 switches) | 12.32 / 0.53 / −23.29 | 7.75 / 0.40 / −23.29 | 18.52 / 0.68 / −23.16 |
+| switch on all playbook signals incl. RSI<25 (46) | 7.14 / 0.37 / −76.17 | −17.66 / −0.24 / −76.17 | 50.67 / 1.10 / −34.98 |
+| switch, 4% day winners only (hindsight ceiling, 31) | 54.03 / 1.59 / −23.00 | 48.66 / 1.54 / −17.72 | 61.26 / 1.66 / −23.00 |
+
+- Per 4% signal (269): trade mean 7.21%, win 74%, worst −29.3%; the wheel over the same sessions makes 6.13% (worst −4.4%);
+  the trade beats the wheel only 53% of the time. The wheel holds the same dip and earns its rebound.
+- Where the switch loses (38 episodes spliced into one continuous wheel run): basket 1.65% vs wheel 1.54% per episode; losing
+  baskets −103.4 log pts vs the wheel, winning +98.8, so the failures cancel the wins (splice CAGR 26.34). The real switch is
+  12.32: ~14 pts is the cost of selling and restarting the wheel, not the failed trades.
+- Even with perfect hindsight the switch only matches the wheel's Sharpe and doubles the drawdown: a winner can still dip hard
+  before it finishes up, and the whole account sits in 1-3 names.
+
+### Tails and entry-time splits, 4% day signals (per trade; cutoffs = IS 2017-23 terciles, checked OOS 2024+)
+
+Per trade r quantiles: 5% −12.5, 25% −0.5, median 7.1, 75% 17.0, 95% 20.1. Big win = ≥ +15%, big loss = ≤ −10%.
+Count / mean / big win / big loss.
+
+| split | IS 2017-23 | OOS 2024+ |
+|---|---|---|
+| all | 249 / 7.83 / 35% / 6% | 70 / 3.22 / 14% / 10% |
+| QQQ 3.6-8% below its 200d | 46 / 11.32 / 57% / 7% | 25 / 7.94 / 16% / 0% |
+| QQQ more than 8% below its 200d | 123 / 9.90 / 40% / 2% | 0 |
+| QQQ above or near its 200d (> −3.6%) | 78 / 2.89 / 15% / 10% | 45 / 0.60 / 13% / 16% |
+| up day ≥ 8.6% | 83 / 13.21 / 61% / 2% | 28 / 5.43 / 14% / 11% |
+| up day < 5.5% | 83 / 4.91 / 18% / 7% | 20 / 0.80 / 5% / 15% |
+| QQQ RSI(14) < 41 | 84 / 12.12 / 55% / 4% | 6 / 0.23 / 17% / 17% |
+
+Drop depth and the stock's own RSI: no split.
+
+### Market-driven drop vs the stock's own drop
+
+Drop from the 252d high to the signal, split into a market part (beta × QQQ move over the same dates, beta from the year before
+the high) and the stock's own part (the rest).
+
+| split | IS 2017-23 | OOS 2024+ |
+|---|---|---|
+| own part of the drop under 17.9% | 83 / 9.64 / 43% / 5% | 19 / 5.66 / 16% / 5% |
+| own part 17.9-29% | 83 / 7.56 / 35% / 5% | 15 / 2.85 / 13% / 7% |
+| own part over 29% (company problem) | 83 / 6.28 / 27% / 8% | 36 / 2.09 / 14% / 14% |
+| market share of the drop, top third | 83 / 10.21 / 47% / 5% | 12 / 0.21 / 8% / 17% |
+| worst single day in the drop ≤ −12.4% (news gap) | 83 / 10.94 / 52% / 7% | 29 / 2.49 / 10% / 21% |
+
+- The signal works when the market drags the stock down; it fails when the stock falls for its own reasons (own part > 29%:
+  OOS big losses 14%). Small own part holds in both periods; market share and the news-gap day flip out of sample.
+- QQQ below its 200d is the simplest version of the same idea (OOS 25 trades, no big loss) and is when the wheel is weakest.
+- Open: real switch (Sharpe / DD) on the filtered signals, sector factor and earnings dates in the drop.
+  OOS buckets are 12-36 trades: 0 big losses in 25 has ~7% odds at the 10% base rate.
+
+Late entry, 4% day signals entered K sessions after the signal (per trade mean / win / worst; mean dip while held, winners dip; real switch CAGR / Sharpe / DD full | IS | OOS):
+- K=0: 7.21% / 74% / -29.3%; dip -6.0%, winners -3.9%, worst winner -27.4%; switch 12.32 / 0.53 / -23.29 | 7.75 / 0.40 | 18.52 / 0.68
+- K=2: 7.78% / 76% / -31.4%; dip -6.1%, winners -4.5%, worst winner -16.9%; switch 21.08 / 0.78 / -25.04 | 14.79 / 0.62 | 29.74 / 0.97
+- K=5: 8.25% / 74% / -36.0%; dip -4.6%, winners -2.1%, worst winner -15.8%; switch 7.60 / 0.40 / -57.81 | 4.86 / 0.32 | 11.27 / 0.51
+- K=10: 5.47% / 69% / -41.8%; dip -4.9%, winners -2.3%, worst winner -18.6%; switch 11.26 / 0.50 / -61.93 | 3.04 / 0.26 | 22.89 / 0.80
+Waiting 2 sessions helps (both periods) but stays far below the wheel (27.24 / 1.62); waiting longer adds tail losses.
+
+## 2026-12-21 Avoiding the dip on 4% day swing signals (scripts in engine/experiments/swing_wheel/, data backend/swing_dump.py -> engine/.cache/swing_entry.csv)
+Real switch with filters, next-open entry (CAGR / Sharpe / DD full | IS | OOS; wheel alone 27.24 / 1.62 / -10.75):
+- QQQ below 200d (12 switches): 16.46 / 0.79 / -23.00 | 19.90 / 0.99 / -18.92 | 12.15 / 0.58 / -23.00; n 185 mean 9.48 big win 42% big loss 5% worst -21.6
+- QQQ above 200d (30): 18.20 / 0.75 / -23.29 | 16.55 / 0.70 | 20.37 / 0.81; n 84 mean 2.21 big win 12% big loss 8% worst -29.3
+- up day >= 8.6%: 17.61 / 0.68 / -31.36 | 26.47 / 0.89 | 7.04 / 0.38
+Entry confirmations, per trade (IS 2017-23 n / mean / big win >= +15% / big loss <= -10% / mean dip / 10th pct dip | OOS 2024+ same):
+- next open: 249 / 7.83 / 35% / 6% / -5.7 / -15.1 | 66 / 4.19 / 15% / 6% / -5.7 / -11.8
+- 2 sessions late: 249 / 7.43 / 30% / 6% / -6.0 / -12.4 | 66 / 6.75 / 32% / 5% / -5.6 / -10.7
+- breakout (close above the signal day high within 5 / 10): 168 / 5.84 / 21% / 7% | 34 / 2.02 / 15% / 9%; 193 / 5.58 | 47 / 3.71: worse
+- pullback (close 3% below the signal close within 10): 136 / 10.14 / 48% / 7% / -5.7 / -14.2 | 44 / 11.89 / 50% / 2% / -3.7 / -8.3
+- pullback + QQQ < 200d: 101 / 11.90 / 52% / 5% / -5.5 / -14.1 | 30 / 14.91 / 60% / 0% / -3.0 / -7.1
+- pullback + own part of the drop under 17.9%: 47 / 12.68 / 60% / 6% | 14 / 16.48 / 64% / 0% / -2.2 / -6.5
+- low holds 5 sessions + QQQ < 200d: 100 / 9.21 / 39% / 6% / -3.8 / -11.0 | 23 / 16.98 / 74% / 0% / -2.7 / -5.5
+- k0 / k2 + both filters: IS 10.07 / 9.59 | OOS 8.80 / 12.85 (15 trades)
+Pullback entry is the best dip avoider in both periods; breakout confirmation hurts. Real switch on pullback entries: running.

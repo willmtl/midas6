@@ -9,8 +9,7 @@ from youtube.models import Video
 
 GROUP = 200
 SYSTEM = ("For each brand give the US stock ticker of the publicly traded company that owns it (the parent, e.g. "
-          "'Instagram' -> META, 'George Foreman' -> SPB). Foreign parents: their US ADR, OTC included (e.g. "
-          "'BMW' -> BMWYY, 'Sephora' -> LVMUY). '' if private, government, or not a company. "
+          "'Instagram' -> META, 'George Foreman' -> SPB), or '' if private, not US-listed, or not a company. "
           "Use the ticker the company trades under today, or its last ticker if delisted (e.g. Twitter -> TWTR).")
 TOOL = {"name": "tickers", "description": "Ticker per brand", "input_schema": {
     "type": "object", "required": ["brands"], "properties": {

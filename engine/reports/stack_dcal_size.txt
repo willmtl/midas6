@@ -1,0 +1,37 @@
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        31.22/1.83/ -9.56        -0.07  +0.00  -0.15    1.03x    0.0%
+A+D + quarter crash put                 35.18/2.00/ -8.11        39.19/2.01/ -8.94        38.59/1.98/-11.39        38.54/1.98/-11.41        +3.11 +12.65  +3.99    1.16x   24.9%
+A+D x2 calendar + quarter crash put     35.92/2.04/ -8.67        41.12/2.06/ -9.79        40.50/2.03/-11.50        40.46/2.03/-11.52        +4.80 +12.94  +6.45    1.16x   24.9%
+A+D x3 calendar + quarter crash put     36.64/2.08/ -9.87        43.03/2.09/-11.33        42.41/2.06/-11.62        42.36/2.06/-11.63        +6.46 +13.21  +8.89    1.16x   24.9%
+A+D x4 calendar + quarter crash put     37.34/2.10/-11.01        44.94/2.11/-12.86        44.31/2.08/-12.79        44.26/2.08/-12.79        +5.90 +12.32 +11.32    1.16x   24.9%
+A+D x5 calendar + quarter crash put     38.02/2.11/-12.11        46.84/2.11/-14.38        46.20/2.08/-14.31        46.15/2.08/-14.31        +4.22 +12.15 +13.46    1.16x   24.9%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.
+
+Instant gap loss, worst day, % of equity (x1.25 for the 1.25x stack):
+variant                                 -10% gap  -20% gap  -20% at 1.25x
+wheel alone                               -17.1%    -26.5%         -33.2%
+A+D + quarter crash put                   -23.4%    -32.5%         -40.6%
+A+D x2 calendar + quarter crash put       -24.4%    -33.5%         -41.9%
+A+D x3 calendar + quarter crash put       -25.4%    -34.5%         -43.1%
+A+D x4 calendar + quarter crash put       -26.4%    -35.5%         -44.4%
+A+D x5 calendar + quarter crash put       -27.4%    -36.5%         -45.6%
+
+Whole stack levered 1.25x (all-in daily return x L minus (L-1) x T-bill+1.5%): all | IS | OOS, worst day
+wheel alone                             38.38/1.77/-12.92 |  41.35/1.86/-11.48 |  35.64/1.68/-12.92   -7.3%
+A+D + quarter crash put                 47.97/1.93/-15.21 |  50.82/2.08/-10.07 |  46.11/1.81/-15.21   -7.4%
+A+D x2 calendar + quarter crash put     50.50/1.98/-15.35 |  52.73/2.12/-10.49 |  49.60/1.87/-15.35   -8.1%
+A+D x3 calendar + quarter crash put     53.02/2.01/-15.51 |  54.61/2.15/-10.92 |  53.11/1.92/-15.51   -8.8%
+A+D x4 calendar + quarter crash put     55.53/2.03/-15.83 |  56.46/2.17/-11.36 |  56.63/1.95/-15.70   -9.5%
+A+D x5 calendar + quarter crash put     58.02/2.04/-17.67 |  58.29/2.17/-11.80 |  60.17/1.97/-15.90  -10.1%
+
+Calendar alone at 1x (weekly P&L / wheel equity; scale by size), weeks:
+weeks 276, losing 43%, mean +0.03%, worst week -1.18%, longest losing run 6 weeks, worst 4 weeks -1.78%, worst 13 weeks -1.74%, sleeve DD -2.17%
+  2020: +3.22% (losing weeks 42%)
+  2021: -0.38% (losing weeks 61%)
+  2022: +0.62% (losing weeks 38%)
+  2023: +0.50% (losing weeks 38%)
+  2024: +0.77% (losing weeks 41%)
+  2025: +3.34% (losing weeks 41%)
+  2026: +1.48% (losing weeks 43%)

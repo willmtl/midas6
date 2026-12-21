@@ -1,0 +1,15 @@
+Monthly 0.20/0.05 put spread (~30 DTE, held to expiry) on high-vol stocks (trailing 126d vol >= 40%), split each month
+into terciles of the trailing 6-month efficiency ratio (|net move| / path length; low = sideways). Versus the naked 0.20
+put (cash-secured). Chain-cache names (survivor-biased), EOD chains: sell at the bid, buy at the ask, plus a mid row.
+Book: each month equal weight across the tercile's trades; spread return on max risk, naked return on strike. 2026-12-21.
+trades 425, names 27, months 80
+                               all CAGR/Sharpe/DD         | IS 2020-23                 | OOS 2024+                  | trades  P(loss)  P(max loss)
+sideways spread                 -9.66 /  0.45 / -96.33 | -32.99 /  0.18 / -96.33 |  26.42 /  0.80 / -62.53 |    159   15.7%    2.5%
+sideways spread mid             -1.77 /  0.58 / -95.98 | -26.24 /  0.32 / -95.98 |  35.59 /  0.92 / -61.78 |    159   15.7%    2.5%
+sideways naked                   7.71 /  0.78 / -21.23 |   4.74 /  0.47 / -21.23 |  11.15 /  1.21 /  -9.13 |    159   15.1%    0.0%
+mid spread                     -100.00 / -0.22 /    nan | -100.00 / -0.49 /    nan | -24.24 /  0.24 / -76.49 |    133   16.5%    3.8%
+mid spread mid                 -100.00 / -0.11 /    nan | -100.00 / -0.38 /    nan | -17.48 /  0.35 / -72.13 |    133   16.5%    3.8%
+mid naked                       -0.79 /  0.03 / -33.14 |  -5.73 / -0.23 / -33.14 |   5.80 /  0.55 / -11.82 |    133   16.5%    0.0%
+trending spread                -26.97 /  0.27 / -94.92 | -17.73 /  0.30 / -91.81 | -36.12 /  0.23 / -94.67 |    133   15.0%    1.5%
+trending spread mid            -20.21 /  0.39 / -94.50 |  -9.47 /  0.44 / -91.10 | -30.78 /  0.33 / -94.50 |    133   15.0%    1.5%
+trending naked                   5.89 /  0.52 / -25.39 |   8.82 /  1.00 / -15.26 |   2.68 /  0.25 / -25.39 |    133   15.0%    0.0%

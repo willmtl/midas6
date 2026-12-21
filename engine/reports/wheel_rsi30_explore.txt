@@ -1,0 +1,45 @@
+Explore 'hold QQQ instead of the wheel while RSI(14) < 30' further (user: "we need to explore further"), 2026-12-20.
+A. Is the RSI(14) < 30 bounce real? Next-session returns after RSI < 30 vs all days, QQQ/SPY/IWM/DIA, 2014-19 (never used) and 2020-26.
+B. Entry threshold curve 24-36 on the wheel splice (wheel_rsi30_hold.py).
+C. Signal at 15:50 (RSI with the 15:50 QQQ price from 5-minute bars as today's close), executed at the close.
+shortcut: B and C splice daily returns (wheel.py has no buy-shares step); mid fills, put buy-back ignored.
+
+A. Next-session return (%) after a close with RSI(14) < 30 vs all days
+ticker  period  days  episodes  next day  up %  1st day  later days  all days  all up %
+   QQQ 2014-19     8         6      1.70 75.00     0.76        4.51      0.08     58.29
+   QQQ 2020-26    24        13      1.87 70.83     1.80        1.96      0.08     55.49
+   SPY 2014-19    16         9      0.64 62.50     0.74        0.51      0.05     55.92
+   SPY 2020-26    27        15      1.77 59.26     2.28        1.12      0.05     54.34
+   IWM 2014-19    22         5     -0.27 36.36     0.31       -0.43      0.03     54.74
+   IWM 2020-26    54        21     -0.26 55.56    -0.66       -0.01      0.04     52.11
+   DIA 2014-19    10         6      0.67 60.00     0.72        0.60      0.05     55.66
+   DIA 2020-26    40        24      1.41 70.00     1.76        0.88      0.04     53.71
+
+B. Entry threshold, CAGR / Sharpe / max DD (%)
+                   rule  days                   all            IS 2020-23             OOS 2024+
+           wheel (live)     0  31.87 / 1.81 / -9.97  33.95 / 1.89 / -9.42  29.22 / 1.71 / -9.97
+hold QQQ while RSI < 24     2  31.96 / 1.81 / -9.97  34.02 / 1.89 / -9.42  29.35 / 1.71 / -9.97
+hold QQQ while RSI < 26     6 31.93 / 1.81 / -10.04  33.99 / 1.89 / -9.49 29.31 / 1.71 / -10.04
+hold QQQ while RSI < 28     9 33.05 / 1.84 / -10.04  34.00 / 1.89 / -9.46 31.82 / 1.78 / -10.04
+hold QQQ while RSI < 30    22  35.02 / 1.90 / -9.52  36.69 / 1.95 / -9.52  32.88 / 1.82 / -8.75
+hold QQQ while RSI < 32    31 36.58 / 1.93 / -11.35 37.81 / 1.95 / -11.35  35.01 / 1.90 / -8.91
+hold QQQ while RSI < 34    61 38.73 / 1.98 / -11.77 42.89 / 2.11 / -11.77  33.53 / 1.79 / -8.91
+hold QQQ while RSI < 36    97 39.70 / 1.98 / -12.74 44.94 / 2.16 / -12.74  33.19 / 1.73 / -9.97
+
+C. Signal at 15:50 vs at the close (5-minute bars cover 1698/1710 sessions)
+        rule  days                  all           IS 2020-23            OOS 2024+
+close signal    22 35.02 / 1.90 / -9.52 36.69 / 1.95 / -9.52 32.88 / 1.82 / -8.75
+15:50 signal    21 33.99 / 1.88 / -9.52 34.81 / 1.92 / -9.52 32.93 / 1.82 / -8.75
+Days where the two signals disagree:
+            RSI close  RSI 15:50  QQQ next %
+2020-03-12      29.01      30.16        8.47
+2024-08-05      30.25      29.78        0.96
+2025-03-11      28.14      30.76        1.13
+
+D. Without 2020-03-13 and 2026-11-23 (all series)
+                   rule                   all            OOS 2024+
+           wheel (live)  31.15 / 1.78 / -9.97 28.79 / 1.69 / -9.97
+hold QQQ while RSI < 30  32.13 / 1.82 / -9.52 29.92 / 1.73 / -8.75
+hold QQQ while RSI < 32 33.66 / 1.85 / -11.35 32.00 / 1.81 / -8.91
+hold QQQ while RSI < 34 35.77 / 1.90 / -11.77 30.56 / 1.70 / -8.91
+      15:50 signal < 30  32.15 / 1.82 / -9.52 29.97 / 1.73 / -8.75

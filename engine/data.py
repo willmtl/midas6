@@ -217,7 +217,9 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     one bulk quote per session, every expiration <= max_dte. One parquet per ticker-year."""
     def build():
         days = bars(tk, f"{year}-01-01", f"{year}-12-31").index
-        def one(d):
+        def one(d):                                              # per-day cache: a dropped fetch resumes
+            return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}", lambda: fetch(d))
+        def fetch(d):
             for sym, _, _ in _segments(tk, d.date(), d.date()):
                 q = lambda exp: _theta_call(lambda c: _chain_frame(c.option_history_quote(
                     symbol=sym.replace(".", ""), expiration=exp, date=d.date(), interval="1m",
@@ -240,6 +242,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
                 if df is not None and len(df):
                     df = df[(df.expiration - d).dt.days <= max_dte]
                     return df.assign(date=d)[["date", "expiration", "strike", "right", "bid", "ask"]]
+            return pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
         with ThreadPoolExecutor(int(os.environ.get("THREADS", 2))) as ex:
             return pd.concat([x for x in ex.map(one, days) if x is not None], ignore_index=True)
     df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
