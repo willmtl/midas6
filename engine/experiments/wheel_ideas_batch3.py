@@ -57,7 +57,7 @@ def protect(t, bt, d, f, short, cash, log):
     if q is None or abs(q.delta) < PROT[0]:
         return cash, short, None
     if PROT[1] == "close":
-        qf = WH.quote(t, bt, f, short)
+        qf = WH.fquote(t, bt, f, short)
         if qf is None:
             return cash, short, None
         log.append((d, "pclosed"))

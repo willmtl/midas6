@@ -44,7 +44,7 @@ REP = [
      '''log.append((f, "sold " + right, row.strike, row.bid, row.expiration, n))'''),
     ('''        if exit is not None and sh''',
      '''        if BLKX is not None and short and short["right"] == "P" and BLKX.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
-            qf = quote(t, bt, sess[i + 1], short)
+            qf = fquote(t, bt, sess[i + 1], short)
             if qf is not None and (not BLKX_LOSS or qf.ask > short["bid"]):
                 cash -= (qf.ask - fill * (qf.ask - qf.bid) + FEE / 100) * 100 * short["n"]; short = None; log.append((d, "blk"))
         if exit is not None and sh'''),

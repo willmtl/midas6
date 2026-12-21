@@ -40,7 +40,7 @@ from engine.experiments import wheel_batch4 as B
 SRC = B.SRC
 REP = [("        if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day\n",
         '''        if SKX is not None and short and short["right"] == "P" and SKX.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
-            qf = quote(t, bt, sess[i + 1], short)
+            qf = fquote(t, bt, sess[i + 1], short)
             if qf is not None:
                 cash -= px(qf) * 100 * short["n"]; short = None; cool = i + 1 + SKW; log.append((d, "skew exit"))
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day

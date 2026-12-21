@@ -16,7 +16,10 @@ T0, HN = time.time(), SIT['held no call']
 def quote(d, r, k, x, f):
     s = t.surface(d, r, bt.rate.get(d, 0))
     q = s[(s.strike == k) & (s.expiration == x)] if s is not None else []
-    return f(q.iloc[0]) if len(q) else np.nan
+    if len(q):
+        return f(q.iloc[0])
+    raw = t.quote(d, r, k, x)   # the surface drops expiry-day (T=0) rows: use the raw chain
+    return f(pd.Series({"bid": raw[0], "ask": raw[1]})) if raw else np.nan
 
 
 LOG = []   # (entry, exit, short put strike, long put strike or None, shares) of the last path() run

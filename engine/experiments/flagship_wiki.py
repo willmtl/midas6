@@ -34,7 +34,7 @@ def main():
         if x is None:
             return None
         d = pd.Timestamp(r.date)
-        new, old = x[d - pd.Timedelta(days=30):d].mean(), x[d - pd.Timedelta(days=120):d - pd.Timedelta(days=31)].mean()
+        new, old = x[d - pd.Timedelta(days=30):d - pd.Timedelta(days=1)].mean(), x[d - pd.Timedelta(days=120):d - pd.Timedelta(days=31)].mean()
         return new / old if old > 10 else None
     p["att"] = [att(r) for r in p.itertuples()]
     print(f"{len(p)} picks, {p.att.notna().sum()} with an article and views; by year:", p.assign(y=p.date.str[:4]).groupby("y").att.count().to_dict())

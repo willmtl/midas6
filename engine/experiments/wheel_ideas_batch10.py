@@ -101,7 +101,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
     if WH.CBACK is not None and short and short["right"] == "C" and not calls.get(d, False) and S[d] < short["strike"]:
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask < WH.CBACK * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; log.append((d, "bought C")); L.setdefault("cb", []).append((d, short["strike"], short["exp_s"]))
                 short = None
@@ -114,7 +114,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
     if WH.PSTOP and short and short["right"] == "P":
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask >= WH.PSTOP[0] * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; L.setdefault("stop", []).append(d); log.append((d, "stopped P"))
                 short = None; cool = i + 1 + WH.PSTOP[1]

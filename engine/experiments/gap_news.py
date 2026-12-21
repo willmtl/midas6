@@ -2,8 +2,8 @@
 FDA, deals, offerings). Does fading or following it pay? Data = Polygon grouped daily (every ticker that traded that
 day, delisted ones included, unadjusted), 2017+; ticker-days within 10 calendar days of a split are dropped (Polygon
 reference splits). Universe per day: price >= $1 at the prior close, 20-session median dollar volume >= $1M, tickers of
-letters only (no units/warrants/rights suffix check beyond that). Events: |open / prior close - 1| >= GAP and day volume
->= 3x the 20-session median. Outcomes (gross): open->close (day 0), close->next close, open->close of day 5.
+letters only (no units/warrants/rights suffix check beyond that). Events: |open / prior close - 1| >= GAP. Outcomes (gross): open->close (day 0),
+open->close of day 5, and close->next close only when day volume >= 3x the 20-session median (known at the close).
   deck-stack exec backend -- python -m engine.experiments.gap_news"""
 import concurrent.futures as cf, datetime as dt, re
 import numpy as np
@@ -48,10 +48,12 @@ def events(p):
     p["mvol"] = g.volume.transform(lambda v: v.shift().rolling(20, min_periods=10).median())
     p["gap"] = p.open / p.prev - 1
     p["oc"] = p.close / p.open - 1
-    p["next"] = g.close.shift(-1) / p.close - 1
-    p["d5"] = g.close.shift(-5) / p.open - 1
+    span = lambda k: (g.date.shift(-k) - p.date).dt.days       # a split-dropped hole must not stretch the window
+    p["next"] = (g.close.shift(-1) / p.close - 1).where((span(1) <= 4) & (p.volume >= RVOL * p.mvol))
+    p["d5"] = (g.close.shift(-5) / p.open - 1).where(span(5) <= 9)
     p["gapdays"] = g.date.diff().dt.days                       # a long hole = halt/relisting, not a gap
-    ok = (p.prev >= 1) & (p.dvol >= 1e6) & (p.volume >= RVOL * p.mvol) & (p.gapdays <= 4)
+    # day volume is only known at the close: it may gate the close entry (next), not the open entries (oc, d5)
+    ok = (p.prev >= 1) & (p.dvol >= 1e6) & (p.gapdays <= 4)
     return p[ok & (p.gap.abs() >= GAP)].copy()
 
 

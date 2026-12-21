@@ -62,7 +62,7 @@ def extra(t, bt, sess, i, d, S, cash, short, cool, log):
         q = WH.quote(t, bt, d, short)
         if not (S[d] < k * (1 - x) if kind == "px" else q is not None and q.ask >= x * short["bid"]):
             break
-        qf = WH.quote(t, bt, sess[i + 1], short)
+        qf = WH.fquote(t, bt, sess[i + 1], short)
         if qf is None:
             break
         last = short.get("st", 0) == len(WH.STP) - 1

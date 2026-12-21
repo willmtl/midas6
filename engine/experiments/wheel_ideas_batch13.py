@@ -105,7 +105,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, cool, log):
         if q is not None and q.ask < short["bid"]:
             ST.setdefault("blocked", []).append(d)
     if WH.CRD is not None and short and short["right"] == "C" and calls.get(d, False) and S[d] < short["spot"] * (1 - WH.CRD) and nxt < short["exp_s"]:
-        q, qf = WH.quote(t, bt, d, short), WH.quote(t, bt, nxt, short)
+        q, qf = WH.fquote(t, bt, d, short), WH.fquote(t, bt, nxt, short)
         g = t.surface(nxt, "C", bt.rate[nxt])
         g = g[(g.expiration == short["expiration"]) & (g.bid > 0) & (g.strike < short["strike"])] if g is not None else []
         if q is not None and q.ask < short["bid"] and qf is not None and len(g):
@@ -118,7 +118,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, cool, log):
     if WH.PSTOP and short and short["right"] == "P":
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask >= WH.PSTOP[0] * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; log.append((d, "stopped P"))
                 short = None; cool = i + 1 + WH.PSTOP[1]

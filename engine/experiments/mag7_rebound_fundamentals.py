@@ -31,7 +31,7 @@ def snapshot(fund, day):
     """Factor values per name from quarters filed on or before `day` (needs 8 quarters for the YoY)."""
     rows = {}
     for tk, r in fund.items():
-        q = r[r.avail_date <= day].tail(8)
+        q = r[r.avail_date < day].tail(8)   # filed that day may be after the close
         if len(q) < 8:
             continue
         a, b = q.iloc[4:], q.iloc[:4]
