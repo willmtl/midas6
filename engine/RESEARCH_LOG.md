@@ -12991,3 +12991,16 @@ TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down
 - Costs: rebal_timing_score and pick_stop_score dropped the first entry cost. swing_triple_dd DTB3 lag 1. payout_scan window counted the start-bar payout. risk_appetite_check BTC weekend rows stretched the rolling windows. leaps_combo/pmcc crashed with QUOTE/tree (missing tk/divs). wheel_rsi CAP 208623.
 - Left: fetch_insider counts both a Form 4 and its 4/A. Skipping 4/A was tried and reverted, because it would drop corrections and late transactions in the live feed. A proper fix needs accession-level dedupe; user call. Long buy-hold benchmarks are price-only, consistent with wheels holding shares without dividends; wheel.py docstring says otherwise. largecap_criteria P/B split-stale. wheel_iv 60-session warmup in window. near_atl_study full-sample calm filter. leaps QQQ park has no dividends (shared leaps_buy).
 - Not rerun.
+
+### 2026-12-21 Extended floor pivots (S3/S4/S5, R3/R4/R5; daily / weekly / monthly) on QQQ: what happens after a touch (scratchpad piv45.py)
+TradingView 'Traditional': P=(H+L+C)/3, R3=2P+(H-2L), R4=3P+(H-3L), R5=4P+(H-4L), S3=2P-(2H-L), S4=3P-(3H-L), S5=4P-(4H-L), from the
+previous day / week / month. QQQ daily OHLC 1999-03..2026-12 (Yahoo raw). Event = first session in the period that reaches the level
+from the other side (opened above a support / below a resistance). Entry at the level (limit) and at that close. Outcome = excess
+return vs all sessions over 1 / 5 / 21 sessions. Halves 1999-2012 / 2013-2026; HAC t. Pass = same sign, |t| > 2 both halves.
+- **0 of 108 pass.** Event counts: daily S4 296, S5 147, R4 207, R5 74; weekly S4 91, S5 43, R4 54, R5 15; monthly S4 20, S5 10,
+  R4 19, R5 8 (monthly too few to judge).
+- Near-misses: weekly S3 / S4 touches, 5-session excess +1.4..+2.3 / +0.6..+1.0 pts (t 1.7-4.2 / 1.6-2.2) - the generic
+  "buy a sharp weekly dip" drift, under the bar. Daily R5 +1.2 / -0.1 at 5d (first half only). Weekly R4/R5 21d -1.6 / -4.3
+  second half only (n 30 / 8).
+- Strike-selector version (puts at S3-S5, covered calls at R3-R5 vs same-day same-delta controls, real chains 2020-25): running,
+  results in the next entry. SPY and single stocks: next entries.
