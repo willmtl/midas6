@@ -1692,3 +1692,27 @@ Limit at prior close x 1.02 / 1.03 on a day after a WATCH (or the open if it gap
 | +3%, sold at the close if no 4% signal | | | 54.1/−33 | 48.6/−28 | 59.8/−33 |
 
 The +2-3% fill is worth ~5 pts a year on the days that do close +4%, but intraday you can't tell those from the false starts: +2% touches without a 4% signal are 92 a year (+3%: 50) vs ~13 real signals, mean −0.2% / −0.4% each sold the same close (−0.4% / −0.6% after cost), and held 21 days they are ordinary trades with deep losers. Net, buying at +2-3% loses to waiting for the close. Untested: an intraday rule that separates the two (time of day, volume by the hour; needs intraday bars).
+
+## Intraday momentum check (backend/mix_momentum.py)
+
+Can 5-min bars tell a real 4% day from a false start? WATCH days (2nd dip set up, 2017+, Polygon 5-min bars, 2,056 days touching +1%).
+Buy at the first 5-min bar >= +x% that passes the check (above session VWAP, volume pace vs the 20d average, QQQ up, not before a time);
+keep 21d (+20%, no stop) if the day closes >= +3%, else sell at the close. Mix N=5, idle cash in the momentum book, 0.2% cost.
+
+| entry | buys/yr | kept | same-day mean | kept mean | mix 2017+ | 2017-19 | 2020+ |
+|---|---|---|---|---|---|---|---|
+| next open after the 4% close (base) | ~13 | all | | | 59.9/−33 | 50.7/−18 | 64.0/−33 |
+| +1%, no check | 188 | 23% | −0.78% | 6.4% | 42.7/−44 | 40.1/−24 | 43.8/−44 |
+| +1% VWAP + pace 1.5x | 118 | 32% | −1.04% | 6.2% | 47.0/−44 | 40.8/−26 | 49.7/−44 |
+| +1% VWAP + pace 2x | 87 | 36% | −1.19% | 6.6% | 50.1/−37 | | |
+| +1% VWAP + pace 1.5x from 10:00 | 81 | 40% | −1.22% | 5.8% | 49.7/−43 | | |
+| +2% VWAP + pace 1.5x | 66 | 52% | −1.78% | 6.0% | 49.6/−46 | | |
+| +2% VWAP + pace 1.5x from 10:00 | 55 | 55% | −1.77% | 5.6% | 50.3/−45 | 44.2/−25 | 53.0/−45 |
+| +2% VWAP + pace 1.5x from 14:00 | 16 | 76% | −0.94% | 2.6% | 51.8/−48 | 42.0/−25 | 56.2/−48 |
+
+No check works. Volume pace (and VWAP + pace) is the only one that raises the share of days that go on to close +3%
+(23% -> 36-40% at +1%, 40% -> 57% at +2%), but the days it lets through and then fade cost more (−1 to −2% each), and they still
+outnumber the real signals 3-5 to 1. QQQ up and above-VWAP add nothing. Waiting to 14:00 leaves too little of the move (kept mean 2.6%).
+Every variant loses to the base in both periods, and drawdown is deeper (−37 to −48 vs −33). Keep buying at the next open after
+the 4% close (or the ≤3-session confirm from mix_gate.py). Caveats: 2017+ only, hindsight ST list; the scalp's +2% exit
+(mix_intraday.scalp) is optimistic on daily bars and also lost.
