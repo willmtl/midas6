@@ -1,4 +1,4 @@
-"""overlays_live.run() day by day against a fake IBKR (drafts, not --live): S put spread buy days, 4x take profit, expiry,
+"""overlays_live.run() day by day against a fake IBKR (simulated fills and drafts): S put spread buy days, 4x take profit, expiry,
 re-strike after a rally, retired H, D at 3% of equity, and no leg shared with another overlay."""
 import datetime as dt
 import pathlib
@@ -27,29 +27,32 @@ class Fake:
     def ticker(self, right, k, exp=EXP):
         m = self.prices.get((right, k), 1.0) + (exp == EXP)             # ~30 DTE worth 1 more than ~7 DTE
         c = N(conId=hash((right, k, exp)) % 10**8, strike=k, right=right, lastTradeDateOrContractMonth=exp, symbol="QQQ", secType="OPT")
-        return N(bid=m - 0.05, ask=m + 0.05, contract=c)
+        return N(time=W.now_ny(), marketDataType=1, bid=m - 0.05, ask=m + 0.05, contract=c)
 
+    managedAccounts = lambda self: ["paper"]
     reqAllOpenOrders = reqExecutions = portfolio = lambda self: []
     qualifyContracts = lambda self, *c: [N(conId=1, symbol="QQQ")]
-    reqMktData = lambda self, c: N(marketPrice=lambda: self.spot)
+    reqMktData = lambda self, c: N(time=W.now_ny(), marketDataType=1, marketPrice=lambda: self.spot)
     sleep = lambda self, s: None
-    placeOrder = lambda self, bag, o: self.orders.append((o.orderRef, o.args[1], [l["action"] for l in bag.comboLegs])) or N()
-    accountValues = lambda self: [N(tag="CashBalance", currency="USD", value="300000"), N(tag="ExcessLiquidity", currency="USD", value="200000"),
-                                  N(tag="NetLiquidation", currency="USD", value="300000")]
+    placeOrder = lambda self, bag, o: self.orders.append((o.orderRef, o.args[1], [l["action"] for l in bag.comboLegs])) or N(orderStatus=N(status="Filled", filled=o.args[1], avgFillPrice=o.args[2]))
+    accountValues = lambda self: [N(account="paper", tag="CashBalance", currency="USD", value="300000"), N(account="paper", tag="ExcessLiquidity", currency="USD", value="200000"),
+                                  N(account="paper", tag="NetLiquidation", currency="USD", value="300000")]
 
     def positions(self):
-        return [N(contract=N(conId=i, symbol="QQQ", secType="OPT", right="P"), position=q) for i, q in self.pos.items()]
+        return [N(account="paper", contract=N(conId=i, symbol="QQQ", secType="OPT", right="P"), position=q) for i, q in self.pos.items()]
 
 
 class RunTest(unittest.TestCase):
     def setUp(self):
-        for m, k in ((O, "opt"), (O, "near"), (W, "bars"), (W, "pick"), (W, "OVL")):   # patched below: restore for other tests
+        for m, k in ((O, "opt"), (O, "near"), (W, "bars"), (W, "pick"), (W, "OVL"), (W, "now_ny"), (W, "STOP")):   # patched below: restore for other tests
             self.addCleanup(setattr, m, k, getattr(m, k))
         W.OVL = pathlib.Path(tempfile.mkdtemp()) / "ovl.json"
-        self.args = N(dry=False, live=False, reach=0)
+        W.STOP = W.OVL.with_name("STOP")
+        self.args = N(dry=False, live=True, reach=0)
 
     def day(self, ib, today, prev_close):
-        idx = pd.to_datetime([today - dt.timedelta(days=4)])             # a session before today, Dec 31 for Jan 4
+        W.now_ny = lambda: dt.datetime.combine(today, dt.time(15, 45), W.NY)
+        idx = pd.DatetimeIndex([W.CAL.previous_session(today)])
         W.bars = lambda *a: pd.DataFrame({"open": [prev_close], "close": [prev_close]}, idx)
         W.pick = lambda ib_, stk, right, d, spot, t, rng: ib.ticker(right, round(spot * (0.97 if right == "P" else 1.03)), "20261231")
         O.opt = lambda ib_, right, k, exp: ib.ticker(right, k, exp)
@@ -60,6 +63,49 @@ class RunTest(unittest.TestCase):
 
     def hold(self, ib, st):
         ib.pos = {i: 10 * sg for s in st["legs"].values() for i, _, _, _, sg in s["legs"]}
+
+    def test_first_session_rerun_does_not_close_new_spread(self):
+        ib = Fake(600, {("P", 588): 4, ("P", 552): 0})
+        date = dt.date(2027, 1, 4)
+        _, st = self.day(ib, date, 600)
+        self.hold(ib, st)
+        orders, _ = self.day(ib, date, 600)
+        self.assertFalse(any(ref == "ovl-S-close" for ref, _ in orders))
+
+    def test_no_open_without_equity(self):
+        ib = Fake(600, {("P", 588): 4, ("P", 552): 0})
+        ib.accountValues = lambda: []
+        orders, _ = self.day(ib, dt.date(2026, 12, 21), 600)
+        self.assertFalse(orders)
+
+    def test_retry_after_no_pair(self):
+        ib = Fake(600, {})
+        _, st = self.day(ib, dt.date(2026, 12, 21), 600)
+        self.assertNotIn("s_last", st)
+        ib.prices = {("P", 588): 4, ("P", 552): 0}
+        orders, st = self.day(ib, dt.date(2026, 12, 22), 600)
+        self.assertIn(("ovl-S-open", 5), orders)
+        self.assertEqual(st["s_last"], 600)
+
+    def test_draft_close_preserves_old_legs(self):
+        ib = Fake(600, {("P", 588): 4, ("P", 552): 0})
+        _, st = self.day(ib, dt.date(2026, 12, 21), 600)
+        self.hold(ib, st)
+        self.args.live = False
+        orders, next_state = self.day(ib, dt.date(2027, 1, 4), 600)
+        self.assertIn(("ovl-S-close", 10), orders)
+        self.assertNotIn(("ovl-S-open", 5), orders)
+        self.assertEqual(next_state["legs"]["S"], st["legs"]["S"])
+
+    def test_missing_expiry_quote(self):
+        ib = Fake(600, {("P", 588): 4, ("P", 552): 0})
+        _, st = self.day(ib, dt.date(2026, 12, 21), 600)
+        self.hold(ib, st)
+        ticker = ib.ticker
+        ib.ticker = lambda r, k, exp=EXP: None if k == 552 else ticker(r, k, exp)
+        orders, next_state = self.day(ib, dt.date(2027, 1, 22), 600)
+        self.assertFalse(any(ref == "ovl-S-close" for ref, _ in orders))
+        self.assertIn("S", next_state["legs"])
 
     def test_days(self):
         prices = {("P", 588): 4.0, ("P", 552): 0.0, ("P", 606): 4.0, ("P", 569): 0.0}
@@ -83,7 +129,7 @@ class RunTest(unittest.TestCase):
         self.assertNotIn("S", st["legs"])
 
         ib.pos, ib.spot = {}, 618.5                                        # +3% over the last buy day's 600: re-strike
-        o, st = self.day(ib, dt.date(2026, 12, 24), 612)
+        o, st = self.day(ib, dt.date(2026, 12, 28), 612)
         self.assertIn(("ovl-S-open", 5), o)
         self.assertEqual(st["s_last"], 618.5)
 

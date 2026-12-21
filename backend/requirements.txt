@@ -16,3 +16,4 @@ boto3>=1.34   # Polygon/Massive flat-file (S3) access for options + dark-pool hi
 thetadata>=0.9   # ThetaData v3 Python lib — direct API-key connect (no Java terminal); historical OI
 python-dotenv>=1.0   # thetadata dependency
 pyarrow>=15   # thetadata dataframe backend
+exchange-calendars==4.13.4
