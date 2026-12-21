@@ -39,7 +39,7 @@ def request(v):
     text = (f"Title: {v.title}\nChannel: {v.channel}\nTags: {v.tags}\n\nDescription:\n{v.description[:3000]}\n\n"
             f"Transcript (start):\n{(v.transcript or '')[:8000]}")
     return {"custom_id": v.video_id, "params": {
-        "model": MODEL, "max_tokens": 1024, "system": SYSTEM, "tools": [TOOL],
+        "model": MODEL, "max_tokens": 2048, "system": SYSTEM, "tools": [TOOL],
         "tool_choice": {"type": "tool", "name": "label"}, "messages": [{"role": "user", "content": text}]}}
 
 
@@ -61,10 +61,14 @@ class Command(BaseCommand):
                 r = json.loads(line)
                 if r["result"]["type"] != "succeeded":
                     continue  # errored/expired: stays null, retried next run
-                out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
-                main = next((b for b in out["brands"] if b["role"] == "main"), {})
+                try:
+                    out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
+                    main = next((b for b in out["brands"] if b["role"] == "main"), {})
+                    brands, kind = out["brands"], out["kind"]
+                except (TypeError, KeyError, AttributeError, StopIteration):
+                    continue  # malformed or cut-off tool output: stays null, retried next run
                 Video.objects.filter(video_id=r["custom_id"]).update(
-                    brands=out["brands"], kind=out["kind"], main_brand=main.get("brand", "")[:200],
+                    brands=brands, kind=kind, main_brand=main.get("brand", "")[:200],
                     main_product=main.get("product", "")[:200])
                 done += 1
             self.stdout.write(f"batch {batch['id']}: {done} labeled")
