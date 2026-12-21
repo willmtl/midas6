@@ -54,9 +54,9 @@ REP = [
                 cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned")); basis = k - short["bid"]; xp = False; badj = basis
                 if HEDGE:
                     c_, h_ = hedge(t, bt, d, sh, sess, i); cash -= c_; hz += h_'''),
-    ('''            short = None\n        if (roll.get(d''',
+    ('''            short = None\n        opt = 0.0''',
      '''            lastP = (k, short["spot"], S[d]) if short["right"] == "P" and S[d] >= k else None
-            short = None\n        if (roll.get(d'''),
+            short = None\n        opt = 0.0'''),
     ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,"),
     ('''log.append((f, "sold " + right, row.strike, row.bid, row.expiration))''',
      '''log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); lastP = None if right == "P" else lastP
@@ -64,9 +64,13 @@ REP = [
                         if right == "C" and XCS:
                             short, c_ = xcs(t, bt, f, row, short, fill); cash += c_'''),
     ('''                            w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            if long:                                 # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                             cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])''',
      '''                            w = wsel(w, row, wing)
                             if w is not None:
+                                if long:                             # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                    cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                                 cash -= (w.ask - fill * (w.ask - w.bid)) * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])'''),
     ('''* 100 * long["n"] if long else 0)\n''',
      '''* 100 * long["n"] if long else 0) + (max(S[d] - short["k2"], 0) * 100 * short["n"] if short and "k2" in short else 0) + sum(hval(t, d, h) for h in hz)\n'''),
