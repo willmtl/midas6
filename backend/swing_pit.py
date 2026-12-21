@@ -147,7 +147,8 @@ for f in (0, .33, .5, 1):
     qq = [x for x in q if f or x[2] != -2]
     print(f"RSI<25 x{f:<4} " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(qq, N, .002, spy, True, True, w=w)]))
 
-tp = (1 + S0.pct_change().fillna(0) * (S0 > S0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["2017":]   # SPY while above its 200d, else cash
 q = [x for x in q if x[2] != -2]
-for lab, pk in (("idle in SPY", True), ("idle in SPY above 200d, else cash", tp), ("cash idle", False)):
-    print(f"PIT no RSI<25 {lab:<34} " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (5, 7, 10) for r in [sim(q, N, .002, spy, pk, True)]))
+for m in (100, 150, 200):
+    tp = (1 + S0.pct_change().fillna(0) * (S0 > S0.rolling(m).mean()).shift().fillna(False)).cumprod().loc["2017":]   # SPY while above its m-day average, else cash
+    print(f"PIT no RSI<25 idle in SPY above {m}d, else cash " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (5, 7, 10, 15) for r in [sim(q, N, .002, spy, tp, True)]))
+print("PIT no RSI<25 idle in SPY always            " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (5, 7, 10, 15) for r in [sim(q, N, .002, spy, True, True)]))

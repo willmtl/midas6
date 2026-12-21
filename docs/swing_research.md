@@ -1259,3 +1259,17 @@ pre-2017 are the parked SPY in 2008 (cash idle: -29%).
 
 Adopted: ~1-2%/yr less for -33% instead of -49% through 2008 (2017+ crashes were too fast for the 200d to help much).
 The scanner prints SPY vs its 200d and where idle cash goes.
+
+## Cash switch: 100/150/200d average, position count (no RSI < 25, ranked; CAGR / max DD)
+Average now from full SPY history (1999 no longer starts in cash). ST since 1999 (whole | 1999-2016):
+
+| | N=5 | N=7 | N=10 | N=15 |
+|---|---|---|---|---|
+| 100d | 10.1 / -34 \| 6.8 | 10.3 / -34 \| 6.7 | 9.0 / -42 \| 5.1 | 8.1 / -40 \| 4.3 |
+| 150d | 10.5 / -36 \| 7.7 | 10.8 / -36 \| 7.6 | 9.5 / -36 \| 6.1 | 8.7 / -33 \| 5.4 |
+| 200d | 11.0 / -32 \| 8.2 | 11.2 / -33 \| 8.1 | 10.0 / -33 \| 6.6 | 9.2 / -29 \| 5.9 |
+
+PIT 2017+: 100d 15.8 / -22, 17.0 / -20, 17.0 / -18, 16.3 / -15; 150d 15.4 / -30, 16.5 / -29, 16.6 / -25, 16.1 / -24;
+200d 15.7 / -30, 17.0 / -29, 17.2 / -25, 16.5 / -24; always SPY 17.7 / -29, 18.8 / -30, 18.1 / -30, 16.8 / -30.
+100d wins only on 2017+ (fast 2020/2022 drops) and loses ~1%/yr since 1999: kept 200d (longer sample, less fitted).
+N=7 earns most in both samples; N=10 trims the 2017+ drawdown (-25 vs -29) for ~1%/yr less since 1999. Kept ~7.
