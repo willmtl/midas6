@@ -1623,3 +1623,19 @@ Mostly market selloffs: buying crashed names while the market keeps falling. 201
 Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
 
 Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trades, 2013+: momentum alone 57.3/−49/1.40 vs 53.4/−32/1.51; mix N=5 60.4/−49/1.52 vs 58.3/−33/1.59; 2022 −40% vs −17%. Always in adds ~2 pts a year for a 16 pt deeper drawdown.
+
+### Cutting the mix's drawdown (backend/mix_dd.py)
+
+21d swing trades, N=5, idle cash in the momentum book; 2013+ | 2013-19 | 2020+ (CAGR / DD).
+
+| momentum switch | swing | 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|
+| QQQ > 200d, top 2 (base) | no stop | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| same | stop −25 / −15 / −10% | 57.4/−33, 55.9/−38, 57.0/−40 | 52.8, 52.6, 53.7 | 62.1, 59.4, 60.5 |
+| QQQ > 200d, top 3 | no stop | 47.5/−32 | 43.6/−20 | 51.6/−32 |
+| out at 3% below 200d | no stop | 57.7/−37 | 56.1/−26 | 59.4/−37 |
+| out at 5% below 200d | no stop | 56.8/−40 | 53.9/−26 | 59.8/−40 |
+| half invested below 200d | no stop | 59.7/−40 | 55.0/−26 | 64.6/−40 |
+| always in | no stop | 60.4/−49 | 56.9/−26 | 64.1/−49 |
+
+Nothing cuts the −33% without giving up return. Swing stops deepen the drawdown (sold near the low, back into the momentum book); top 3 trims 1 pt of drawdown for 11 pts of return; looser QQQ exits add drawdown. The base (QQQ > 200d, top 2, no stop) stays.
