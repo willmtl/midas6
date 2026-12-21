@@ -1,5 +1,7 @@
 # Midas6 things to try
 
+Before using flagship forward returns to evaluate these ideas, work through the [implementation audit and correction checklist](flagship_audit.md).
+
 These are open research questions. Check the [research log](../engine/RESEARCH_LOG.md) and existing experiments before starting. Link any prior work and record what the new test would add.
 
 ## Suggested first pass
