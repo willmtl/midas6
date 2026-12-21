@@ -11537,3 +11537,15 @@ same 160 trades as stock shorts: mean +32.8%, median +42.1%, worst -141.8%.
 By year put mean / median: 2020 (19) -0.38 / -0.40; 2021 (99) 0.21 / 0.27; 2022 (25) 0.04 / 0.05; 2023 (3) 1.26 / 0.17; 2024 (2) -0.20; 2025 (7) -0.29 / -0.01; 2026 (5) 0.21 / 0.41.
 Read: refuted. Under half the names have puts; the puts are priced at about a third of the stock (borrow already in the premium) and keep about
 a quarter of the stock-short edge; 2024+ has only 14 put trades, mean below 0. Keep the shell book as stock shorts.
+
+### 2026-12-21 Toward Sharpe 4: shell book holding period (`swing_wheel/shell_hold.py`), fee 20%, blend = (1-w) stack+sleeve with vol>40% guard + w shells
+| hold | shells alone | blend 40% | blend 50% |
+|---|---|---|---|
+| 21 | 10.38 / 0.74 / -23.82, OOS 0.73 | 29.24 / 2.47 / -10.84, OOS 2.43 | 26.03 / 2.26, OOS 2.40 |
+| 63 | 22.27 / 1.21 / -23.00, OOS 1.73 | 34.79 / 2.67 / -10.01, OOS 2.78 | 32.80 / 2.49, OOS 2.84 |
+| 126 | 49.39 / 1.97 / -23.75, OOS 2.32 | 46.26 / 3.11 / -10.33, IS 3.23, OOS 3.00 | 47.03 / 2.99 / -12.24, OOS 3.12 |
+| 189 | 55.81 / 1.99 / -26.08, OOS 2.44 / -14.96 | 48.91 / 3.10 / -10.77, IS 3.14, OOS 39.35 / 3.11 | 50.33 / 2.95, OOS 3.21 |
+| 252 | 67.53 / 2.16 / -26.28, IS 2.01, OOS 52.93 / 3.30 / -17.84 | 53.43 / 3.20 / -11.20, IS 3.07, OOS 47.02 / 3.55 | 56.03 / 3.06 / -13.68, IS 2.86, OOS 48.13 / 3.77 |
+Read: Sharpe 4 not reached. Longer holds raise OOS (drift keeps going to a year) but not IS; full-period best 3.20. Unchecked: gross short
+exposure grows with the hold (more names open at 2% each), borrow cost over a year, 2025-26 entries not yet at 252 sessions.
+Math: two streams at corr ~0 combine to about sqrt(S1^2 + S2^2); 2.5 and 2.2 -> 3.3. Sharpe 4 needs a third uncorrelated stream at ~2.4; none in the book (survey).
