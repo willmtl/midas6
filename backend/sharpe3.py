@@ -371,3 +371,16 @@ print(f"\n== round 11b: delta-hedged short straddle ({len(dh)} trades) ==")
 for nm, base in (("stack", w), ("round-4 pick", p4)):
     bw = wk(base); k = max((sw_((bw + a * DH)[:"2022"]), a) for a in np.arange(0, 3.01, .25))[1]; o = bw + k * DH
     print(f"{nm}: sleeve S{sw_(DH):.2f} (IS {sw_(DH[:'2022']):.2f} OOS {sw_(DH['2023':]):.2f}) corr {bw.corr(DH):.2f} | IS k {k} -> all {sw_(o):.2f} IS {sw_(o[:'2022']):.2f} OOS {sw_(o['2023':]):.2f}")
+
+# round 12: no return fitting. (a) rolling 60d inverse-vol (risk parity) weights over the round-4 sleeves, scaled to the stack's vol; (b) vol targeting of p4 (lagged 20/60d vol)
+print("\n== round 12: rolling risk parity + vol targeting ==")
+RS = pd.concat([w.rename("stack"), X6, V.filter(like="XLE"), BK["non-tech 33"].rename("basket")], axis=1).fillna(0).loc[:, lambda d: d.std() > 0]
+for L in (60, 120):
+    iw = (1 / RS.rolling(L).std()).shift(); iw = iw.div(iw.sum(1), axis=0)
+    rp = (RS * iw).sum(1)[L + 1:]
+    rp = rp * w.std() / rp[:"2022"].std()
+    line(f"risk parity {L}d over {list(RS.columns)}", rp)
+for L in (20, 60):
+    v = p4.rolling(L).std().shift()
+    vt = p4 * (p4[:"2022"].std() / v).clip(upper=2)
+    line(f"p4 vol-target {L}d (cap 2x)", vt.dropna())
