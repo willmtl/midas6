@@ -12642,3 +12642,13 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - six_structures zebra docstring said dividends in; the code uses split-only adj_close. Docstring corrected (zebra - shares is biased up by the dividend).
 - Left: bt.rate[d] KeyError risk in 5 files (a crash beats a silent 0 rate).
 - Not rerun.
+
+## (37) 2026-12-21 bug sweep: experiments batch A (never-logged files)
+- leaps_bounce_best: call stops booked exactly -50% / -sl though the daily mid had already gapped through. Now booked at the trigger-day mid (as the stock stop already was). Stop variants were flattered.
+- wheel_flag_conv1/15/3/4/6/8: first rebalance's IWM hedge opening cost was NaN -> 0. Charged now. Short IWM hedge used split-only adj_close, so it never paid IWM's dividend (~1.3%/yr x exposure): now income_etfs.total_return.
+- wheel_ideas_batch8c: rolling(5).max() NaN -> True at the start overcounted "preceded by a signal" weeks (Mar 2020). min_periods=1.
+- wheel_ideas_batch8 test 3: rolled base puts were compared against hold-to-expiry. Skipped.
+- brand_trend_earnings: "next report" counted a report already out by entry day (Monday pre-market). Now strictly after entry.
+- leaps_bounce_best ivr / own_iv_2nd_dip iv: took the oldest cache file of the running year. Newest now.
+- Left: broken() in brand_trend_earnings/breakout_entry/pre_spike looks 60 days after entry to drop bad prints / reused symbols. Documented hygiene filter, but can also drop real crashes: review before trusting spike returns. swing_why reads engine/.cache/swing_why.csv that no script writes: unverifiable.
+- Not rerun.
