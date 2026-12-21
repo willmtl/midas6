@@ -2511,3 +2511,21 @@ Buckets flip between periods, so level rules are noise:
 - Cut calm + 1.5x above: VIX<15 0.5x, 15-35 1.5x: 60.8/-11.1/2.30 (2024+ 2.08); 2x everywhere above 15: 91.9/-14.9/2.25.
 - w = VIX/20 clipped at 1.5 / 2.0: 2.14 / 2.03.
 Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+ at 2.23.
+- **Against the live stack** (15:50 equity `stack_equity.csv` "A+3D take 4x, wait", copied from rotation-ckl-366d as backend/_stack_equity.csv, uncommitted; 44.9% / -11% / S2.36; IS 2020-22 S2.57, OOS 2023+ S2.20):
+  - Correlation with the stack, 2020-22 / 2023+: MR K5 above 200d 0.11 / 0.26; TSMOM 0.04 / 0.35; BTC 20d trend 0.04 / 0.01.
+  - Blends (capital split):
+    - 0.60 stack + 0.40 MR (IS pick): IS 2.71, OOS 2.22, CAGR 29.7%.
+    - TSMOM: IS picks weight 0.
+    - 0.50 stack + 0.50 TLT+GLD: S2.10.
+  - Overlay (stack at 1.0, sleeves added on margin, weights grid-picked on 2020-22):
+    - MR 0.6 + BTC 20d trend 0.15 + TSMOM 0: all S2.60, IS 2.89, OOS 2.38 (stack 2.20), CAGR 61.3%, DD -12%.
+    - MR 0.5 / BTC 0.1 / TS 0.3: all S2.40, OOS 2.22.
+    - BTC 20d trend alone (2020+): 28.8%, -51%, S0.93.
+  - Tails:
+    - Sharpe by year, stack → overlay: 2020 3.13→3.98, 2021 1.09→1.93, 2022 3.25→2.62, 2023 2.67→3.38, 2024 0.40→0.78, 2025 2.69→2.72, 2026 3.09→3.03.
+    - Without the 10 best days: 2.05→2.31.
+- **Verdict: Sharpe 3 is not reached out of sample.**
+  - Best robust candidate: stack + 0.6 MR K5 above 200d + 0.15 BTC 20d trend (2.60 all / 2.38 OOS). It improves 5 of 7 years and survives removing the best days.
+  - It needs margin: the sleeves add about 0.2-0.3x average gross exposure on top of the stack.
+  - IS 2.89 is grid selection. Other sessions (momentum_sharpe3, crypto_momentum) reached the same ceiling of about 2.35-2.5 OOS.
+  - Reaching 3 would need a sleeve with Sharpe ≥1.8 and near-zero correlation to the stack. None of the tested ETF, crypto or momentum streams gets there.
