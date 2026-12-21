@@ -11292,3 +11292,11 @@ CAGR/Sharpe/DD full | IS 2020-23 | OOS 2024+ | assigned:
 - MSFT plain 7d 0.20/0.20: 5.90 / 0.38 / -29.02 | 11.08 / 0.58 | -0.44 / 0.07; monthly 30d: 9.25 / 0.57 / -23.57 | 14.12 / 0.71 | 3.24 / 0.31
 - MSFT buy-hold 15.23 / 0.62 / -37.56. QQQ live rules (same run) 31.76 / 1.81 / -9.97 | 33.95 / 1.89 | 28.98 / 1.70.
 MSFT wheel below MSFT buy-hold on CAGR and far below the QQQ wheel; OOS near zero (MSFT 2024+ slump). Single-name earnings gaps + no diversification.
+
+## 2026-12-21 Mag 7 put after a 10-50% drop from the 1y high (engine/experiments/mag7_drop_puts.py, EOD chains), refuted
+Monthly -0.20 put ~30 DTE, cash-secured, sell at the bid; per-trade return on strike. trades / premium % / mean ret % / P(loss) % / worst % / annualized:
+- any (>= 0%): 497 / 1.53 / 0.36 / 14.3 / -29.40 / 4.4 (IS 0.32, OOS 0.41)
+- >= 10%: 250 / 1.76 / 0.18 / 14.8 / -29.40 / 2.1; >= 20%: 126 / 2.01 / 0.60 / 15.1 / -25.43 / 7.5 (IS 0.32, OOS 1.09)
+- >= 30%: 65 / 2.18 / 0.13 / 21.5 / 1.6 (IS -0.28, OOS 1.63 on 14); >= 40%: 39 / 2.46 / -0.25 / 23.1 / -2.9; >= 50%: 17 / 2.50 / -1.47 / 23.5 / -16.3 (all 2022).
+Premium rises with the drop but losses rise faster: >= 40% and >= 50% lose. Worst: META 2022-02 -29.40%, TSLA 2022-12 (down 51%) -25.43%.
+>= 20% (7.5%/yr) is the only bump, IS 0.32 vs all-months 0.32: no edge in-sample. QQQ wheel ~27-32%/yr.
