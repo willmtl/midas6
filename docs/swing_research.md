@@ -1827,3 +1827,26 @@ Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (wa
 Momentum and mix: every EMA cross is worse; the slow crosses flip late and hold through -48%. Keep sma150.
 Crash-bounce idle cash: EMA 50/100 beats sma200 on all three samples (+1.2, +0.2, +2.0 CAGR, DD within 1 point). The switch only moves the idle SPY cash, so the gain is small and possibly noise. Candidate, not adopted.
 Wheel (put gate): every switch loses, see engine/RESEARCH_LOG.md 2026-12-21.
+
+## Blending the books (2020-03 to 2026-12, `backend/blend_books.py`)
+
+Daily equity of the final QQQ wheel (`engine/experiments/wheel_equity.py`), crash-bounce PIT N=10 (`EQ=` knob) and no-hindsight momentum PIT top 10 (QQQ 150d switch, `mom_pit.py EQ=`). Daily return correlation: wheel–crash-bounce 0.55, wheel–momentum 0.39, crash-bounce–momentum 0.35.
+
+| book | CAGR | DD | Sharpe | worst month | worst year | 2020-23 CAGR/DD | 2024+ CAGR/DD |
+|---|---|---|---|---|---|---|---|
+| wheel | 31.3% | -10% | 1.83 | -5% | +13% | 33.2 / -9 | 28.9 / -10 |
+| crash-bounce | 22.2% | -21% | 1.04 | -8% | +2% | 20.2 / -21 | 24.8 / -11 |
+| momentum | 39.9% | -35% | 1.09 | -19% | -20% | 55.4 / -25 | 22.0 / -35 |
+| QQQ | 19.0% | -35% | 0.82 | -14% | -33% | 18.9 / -35 | 19.2 / -23 |
+| momentum, vol target 20% | 23.7% | -19% | 1.11 | -14% | -9% | 27.7 / -17 | 18.8 / -19 |
+| momentum, own-curve filter 50d | 21.7% | -35% | 0.80 | -19% | -13% | 33.3 / -28 | 8.2 / -35 |
+| 1/3 each, monthly | 32.6% | -18% | 1.53 | -7% | +3% | 37.1 / -15 | 26.9 / -18 |
+| 50 wheel / 25 / 25, monthly | 32.4% | -15% | 1.68 | -6% | +8% | 36.3 / -12 | 27.6 / -15 |
+| **60 wheel / 20 / 20, monthly** | **32.3%** | **-14%** | **1.75** | -6% | +12% | 35.7 / -11 | 27.9 / -14 |
+| 50/25/25 momentum vol-targeted 20%, monthly | 27.7% | -12% | 1.75 | -5% | +11% | 29.1 / -12 | 25.9 / -11 |
+
+Tails (no average verdict): CAGR with the 5 best months removed is wheel 20.5%, momentum 16.1%, 60/20/20 20.4%, 1/3 each 19.7%. 60/20/20 does not depend on a few big months more than the wheel alone does. Worst 3 months: momentum -19/-19/-15, 60/20/20 -6/-5/-5. Both halves (2020-23, 2024+) hold: 60/20/20 beats the wheel's CAGR in 2020-23 and trails it by 1 pt in 2024+, with -11/-14 DD against the momentum book's -25/-35.
+
+Momentum's -35% (2024-12 to 2025-05, QQQ only -5% at the trough) came from the momentum names falling much more than the index, not from a market crash, so the QQQ switch could not catch it. The own-curve filter (cash when the book is below its 50d average) whipsaws and keeps the whole -35%: refuted. Vol targeting does cut it (-19%), but it costs 16 pts of CAGR on its own and 4.6 pts inside the blend.
+
+**Pick: 60 wheel / 20 crash-bounce / 20 momentum, rebalanced monthly.** It keeps the wheel's CAGR, adds 1 pt, cuts drawdown from -35% (momentum) / -21% (crash-bounce) to -14%, and its worst year is +12%. Caveats: the wheel is short QQQ puts, so the wheel and both stock books lose together in a fast crash (2020-03 is the start of the window, so no full crash is tested). The blend is sized on one account: the wheel needs its own margin/cash, so check that at 60% of 600k CAD it still fits the contract count.
