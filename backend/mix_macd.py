@@ -9,11 +9,12 @@ from swing_portfolio import sim
 from swing_scanner import rsi
 
 
-def macd_trades(L=35, w=5, k=4, day=.04, drop=0, fs=(12, 26, 9), ddw=252, so=None, H=21):
-    """fs: MACD fast/slow/signal; ddw: drop vs the ddw-session high; so=(n, lo, hi): the stock's n-session Sortino at the signal within [lo, hi]"""
+def macd_trades(L=35, w=5, k=4, day=.04, drop=0, fs=(12, 26, 9), ddw=252, so=None, H=21, at_close=False, bars=None, live=None, start=2013):
+    """fs: MACD fast/slow/signal; ddw: drop vs the ddw-session high; so=(n, lo, hi): the stock's n-session Sortino at the signal within [lo, hi];
+    at_close: buy at the signal day's close (15:50 proxy) instead of the next open;
+    bars: {ticker: OHLC frame} (default: the ST list); live(t, date): universe membership at the signal"""
     tr = []
-    for t in U:
-        b = px[t].dropna()
+    for t, b in (bars or {t: px[t].dropna() for t in U}).items():
         o, h, l, c = (b[x].values for x in ("Open", "High", "Low", "Close"))
         C = b.Close
         m = C.ewm(span=fs[0], adjust=False).mean() - C.ewm(span=fs[1], adjust=False).mean()
@@ -27,7 +28,13 @@ def macd_trades(L=35, w=5, k=4, day=.04, drop=0, fs=(12, 26, 9), ddw=252, so=Non
             x = (r.rolling(so[0]).mean() / r.clip(upper=0).pow(2).rolling(so[0]).mean().pow(.5) * 252 ** .5).values
             sig &= (x >= so[1]) & (x <= so[2])
         for i in np.flatnonzero(sig):
-            if b.index[i].year >= 2013 and i + H + 1 <= len(b):
+            if b.index[i].year >= start and i + H + 1 <= len(b) and (live is None or live(t, b.index[i])):
+                if at_close:
+                    hit = np.flatnonzero(h[i + 1:i + H + 1] >= c[i] * 1.2)
+                    n = hit[0] + 1 if hit.size else H
+                    r = max(.2, o[i + n] / c[i] - 1) if hit.size else c[i + H] / c[i] - 1
+                    tr.append((b.index[i], b.index[i + n], 0, t, r, pd.Series(c[i:i + n + 1] / c[i], b.index[i:i + n + 1])))
+                    continue
                 n = days(o, h, l, i, H, .2, -9)
                 tr.append((b.index[i + 1], b.index[i + n], 0, t, bracket(o, h, l, c, i, H, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
     return sorted(tr, key=lambda q: q[0])
