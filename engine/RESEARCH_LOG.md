@@ -11900,3 +11900,13 @@ Follow-up grid (320 settings): downside-vol scaling 30%/20d/cap 1.5x beats the b
 - Best IS overlay a=2 b=0.1: 3.02 IS / 1.98 OOS / 2.43 all, dd -12.8% (stack 2.57 / 2.20 / 2.36). a=1 b=0.1: 2.97 / 2.19 / 2.53. IS Sharpe 3 is selection; OOS below stack + BTC20 alone (2.35).
 - Verdict: refuted. Sharpe 3 still not found out of sample.
 
+
+### 2026-12-21 No-short combo (`swing_wheel/no_short_combo.py`): guarded stack + pullback sleeve + RSI(2) 15-ETF dip-buy (long_only_streams2.mr)
+Guard vol>40% -> stack 50%, 0.2% switch cost. Raw Sharpe | excess-of-bills Sharpe (DTB3 subtracted). full | IS 2020-23 | OOS 2024+.
+RSI2 0%: 42.29 / 2.50 / -10.98 | 42.38 / 2.61 | 42.17 / 2.38 / -9.35; excess 2.30 (IS 2.47, OOS 2.10)
+RSI2 20%: 34.48 / 2.57 / -8.95 | 2.67 | 34.97 / 2.47; excess 2.33 (2.50, 2.13)
+RSI2 30%: 30.70 / 2.62 / -7.92 | 2.70 | 31.47 / 2.53; excess 2.34 (2.51, 2.15)
+RSI2 50%: 23.37 / 2.74 / -5.83 | 22.39 / 2.78 / -5.15 | 24.65 / 2.69 / -4.53; excess 2.36 (2.53, 2.18)
+Read: the no-short ceiling is about 2.7 raw / 2.36 excess of bills; the raw gain is mostly idle cash in the RSI2 stream. Sharpe 4 without shorts not found.
+SPY/IWM wheel at 15:50 blocked: ThetaData AuthenticationError on 2026-12-21 (no numbers). data.py fred cache key is now daily: copied
+engine/.cache/fred/*_202612.parquet to *_20261221 because FRED timed out.
