@@ -11362,6 +11362,39 @@ Entry confirmations, per trade (IS 2017-23 n / mean / big win >= +15% / big loss
 - k0 / k2 + both filters: IS 10.07 / 9.59 | OOS 8.80 / 12.85 (15 trades)
 Pullback entry is the best dip avoider in both periods; breakout confirmation hurts. Real switch on pullback entries: running.
 
+### 2026-12-21 Real switch on entry variants, 4% day signals (`swing_wheel/swing_entry_switch.py`, csv `engine/.cache/swing_entry.csv`)
+full CAGR / Sharpe / DD | IS 2020-23 | OOS 2024+ (switches) | per trade n / mean % / worst %. Wheel alone 27.24 / 1.62 / -10.75.
+- pullback10 all: 30.20 / 1.04 / -40.40 | 34.55 / 1.09 / -40.40 | 24.77 / 0.96 / -24.81 (27) | 162 / 11.85 / -35.6
+- pullback10 QQQ<200d: 19.85 / 0.98 / -26.27 | 18.08 / 0.84 / -26.27 | 22.17 / 1.21 / -13.48 (10) | 124 / 13.45 / -17.4
+- pullback10 both (QQQ<200d + own part > -17.9%): 20.25 / 1.03 / -29.77 | 20.88 / 0.96 / -29.77 | 19.43 / 1.20 / -10.65 (7) | 57 / 13.88 / -17.4
+- k0 both: 17.66 / 0.95 / -36.61 | 17.72 / 0.86 / -36.61 | 17.58 / 1.16 / -10.66 (9) | 83 / 10.61 / -16.9
+- hold_low5 QQQ<200d: 17.35 / 1.03 / -26.63 | 18.14 / 0.99 / -26.63 | 16.32 / 1.12 / -10.52 (8) | 101 / 11.65 / -22.1
+- k2 both: 15.36 / 0.82 / -36.04 | 12.93 / 0.65 / -36.04 | 18.60 / 1.20 / -10.54 (9) | 85 / 10.92 / -16.7
+Verdict: the all-in switch keeps a -26 to -40 DD in every variant; the dip comes from putting the whole account in 1-3 names, not from the entry.
+
+### 2026-12-21 Swing sleeve beside the wheel (`swing_wheel/swing_sleeve.py`)
+Wheel keeps (1-w) of the account; sleeve w split in S equal slots, one 4% day trade per slot (skipped when full, cash when idle).
+shortcut: fixed weights rebalanced daily, no restart cost. Control = wheel (1-w) + cash w (same exposure cut, no swing).
+| row | full | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|
+| wheel alone | 27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.75 |
+| control wheel 90% + cash 10% | 24.35 / 1.62 / -9.70 | 29.83 / 1.90 / -9.16 | 17.60 / 1.24 / -9.70 |
+| control wheel 80% + cash 20% | 21.50 / 1.62 / -8.65 | 26.25 / 1.90 / -8.15 | 15.61 / 1.24 / -8.65 |
+| control wheel 70% + cash 30% | 18.68 / 1.62 / -7.60 | 22.73 / 1.90 / -7.14 | 13.62 / 1.24 / -7.60 |
+| pullback10 QQQ<200d w10% S5 | 25.38 / 1.61 / -10.47 | 31.27 / 1.88 / -9.16 | 18.15 / 1.24 / -10.47 |
+| pullback10 QQQ<200d w20% S5 | 23.51 / 1.58 / -10.19 | 29.05 / 1.83 / -8.15 | 16.70 / 1.24 / -10.19 |
+| pullback10 QQQ<200d w30% S10 | 21.26 / 1.59 / -8.76 | 26.19 / 1.81 / -7.14 | 15.15 / 1.27 / -8.76 |
+| pullback10 all w10% S5 | 26.17 / 1.64 / -10.47 | 32.21 / 1.91 / -9.20 | 18.76 / 1.27 / -10.47 |
+| pullback10 all w20% S5 | 25.07 / 1.65 / -10.19 | 30.90 / 1.89 / -8.25 | 17.90 / 1.30 / -10.19 |
+| pullback10 all w30% S10 | 22.51 / 1.65 / -8.76 | 27.74 / 1.87 / -6.99 | 16.04 / 1.33 / -8.76 |
+| k0 all w10% S5 | 25.48 / 1.59 / -11.20 | 31.22 / 1.84 / -9.37 | 18.42 / 1.24 / -11.20 |
+| k0 all w20% S5 | 23.70 / 1.54 / -11.70 | 28.95 / 1.76 / -8.59 | 17.22 / 1.22 / -11.70 |
+| k0 all w30% S10 | 21.30 / 1.51 / -9.90 | 26.28 / 1.70 / -7.70 | 15.14 / 1.23 / -9.90 |
+| hold_low5 QQQ<200d w10% S5 | 24.86 / 1.62 / -9.70 | 30.33 / 1.88 / -9.16 | 18.12 / 1.26 / -9.70 |
+| hold_low5 QQQ<200d w20% S5 | 22.50 / 1.61 / -8.65 | 27.22 / 1.84 / -8.15 | 16.65 / 1.29 / -8.65 |
+| hold_low5 QQQ<200d w30% S10 | 20.23 / 1.62 / -7.60 | 24.09 / 1.83 / -7.14 | 15.40 / 1.33 / -7.60 |
+Read: sleeve DD -7.6 to -11.7 (all-in switch -26 to -40). Pullback10 all beats its control at every weight (w30%: +3.8 CAGR, Sharpe 1.65 vs 1.62, OOS 1.33 vs 1.24) but DD -8.76 vs -7.60. hold_low5 QQQ<200d w30% matches control DD with +1.5 CAGR. Next-open k0 is below control. None beats the full wheel's CAGR: idle sleeve cash.
+Open: fund slots from wheel cash only while a trade is open (no idle sleeve); per-slot stop; per-trade tails inside the sleeve.
 ## 2026-12-21 Avoiding bad playbook trades
 
 Playbook on the point-in-time top 100, 2017+ (464 trades). bad = ≤ −10%, big = ≥ +20% (target). Features at the signal close,
@@ -11399,3 +11432,126 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+### 2026-12-21 Sleeve funded from the wheel only while a trade is open (`swing_wheel/swing_sleeve.py`, "funded" rows)
+Each open trade takes w/S of the account out of the wheel; back to the wheel at its exit (no idle cash). shortcut: daily rebalance, fractional wheel size, no restart cost.
+Wheel alone 27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.75. Rows: full | IS 2020-23 | OOS 2024+ | time in trades.
+| entry, filter | w10% S5 | w20% S5 | w30% S10 |
+|---|---|---|---|
+| pullback10 all | 28.40 / 1.66 / -10.88, IS 34.87 / 1.94, OOS 20.47 / 1.29 (16%) | **29.54 / 1.69 / -11.02, IS 36.24 / 1.95, OOS 21.35 / 1.33 (16%)** | 29.27 / 1.68 / -10.95, IS 36.13 / 1.95, OOS 20.89 / 1.31 (10%) |
+| pullback10 QQQ<200d | 27.62 / 1.62 / -10.88, OOS 19.90 / 1.25 (8%) | 27.99 / 1.62 / -11.02, OOS 20.21 / 1.27 (8%) | 27.99 / 1.62 / -10.95, OOS 20.04 / 1.26 (6%) |
+| k0 next open all | 27.75 / 1.62 / -11.41, OOS 20.21 / 1.27 (25%) | 28.24 / 1.62 / -12.11, OOS 20.81 / 1.29 (25%) | 27.94 / 1.60 / -11.76, OOS 20.51 / 1.28 (17%) |
+| hold_low5 QQQ<200d | 27.17 / 1.61 / -10.75, OOS 19.53 / 1.23 (7%) | 27.10 / 1.60 / -10.75, OOS 19.46 / 1.23 (7%) | 27.26 / 1.61 / -10.75, OOS 19.72 / 1.24 (5%) |
+Answer to "avoid the dip": pullback10 (buy the first close 3% below the 4% day close, within 10 sessions), 5 slots of 4% of the account taken from the wheel:
+beats the wheel on CAGR (+2.3), Sharpe (1.69 vs 1.62) IS and OOS, DD -11.02 vs -10.75. Next-open entry adds CAGR but no Sharpe and a deeper DD.
+Open: whole-contract wheel sizing (fewer QQQ puts while slots are open), per-trade tails inside the sleeve, a cash-funded backtest without the daily-rebalance shortcut.
+
+### 2026-12-21 Live stack + pullback swing sleeve funded from the stack (`swing_wheel/stack_equity_dump.py` -> `engine/.cache/stack_equity.csv`, `swing_wheel/stack_sleeve.py`)
+Stack = stack_iter_check.py all-in (wheel + held-shares put spread + weekly double calendar 3x + 2/8% put spread, re-strike +3%). shortcut: daily rebalance; stack close-based, swing paths 15:50; window cut to the 15:50 wheel sessions (stack OOS here 41.00/2.12 vs logged 42.57/2.20).
+full | IS 2020-23 | OOS 2024+:
+| row | base (mid) | take 4x, wait (live) |
+|---|---|---|
+| stack alone | 43.83 / 2.33 / -10.98 \| 46.06 / 2.50 / -5.99 \| 41.00 / 2.12 / -8.89 | 44.90 / 2.36 / -10.98 \| 46.77 / 2.53 / -7.27 \| 42.52 / 2.17 / -9.19 |
+| + pullback10 w20% S5 | 45.97 / 2.41 / -10.98 \| 48.89 / 2.58 / -5.95 \| 42.27 / 2.21 / -8.89 | 46.98 / 2.44 / -10.98 \| 49.60 / 2.59 / -6.34 \| 43.65 / 2.25 / -9.19 |
+| + pullback10 w30% S5 | 47.01 / 2.43 / -10.98 \| 50.27 / 2.58 / -6.49 \| 42.89 / 2.24 / -8.89 | **47.99 / 2.45 / -10.98 \| 50.99 / 2.59 / -6.98 \| 44.20 / 2.27 / -9.19** |
+| + pullback10 w50% S10 | 47.02 / 2.42 / -10.98 \| 50.65 / 2.58 / -6.31 \| 42.45 / 2.22 / -8.89 | 48.00 / 2.45 / -10.98 \| 51.33 / 2.60 / -6.64 \| 43.79 / 2.25 / -9.19 |
+| + k0 w20% S5 | 43.93 / 2.33 / -10.98 \| 46.53 / 2.48 / -6.29 \| 40.64 / 2.14 / -8.89 | 44.94 / 2.35 / -10.98 \| 47.22 / 2.50 / -6.99 \| 42.04 / 2.18 / -9.19 |
+| + k0 w50% S10 | 43.63 / 2.26 / -10.98 \| 46.50 / 2.37 / -7.35 \| 40.00 / 2.11 / -8.89 | 44.56 / 2.28 / -10.98 \| 47.11 / 2.39 / -7.35 \| 41.31 / 2.15 / -9.19 |
+Read: pullback sleeve 5 slots x 6% lifts the live stack 2.36 -> 2.45 Sharpe, +3.1 CAGR, same DD, IS and OOS. Next-open entry adds nothing.
+
+### Baseline note (2026-12-21): "our wheel" = the full live stack
+The user's wheel is the whole live stack, not the bare put/call wheel: QQQ 7d 0.20-delta puts with 0.50-delta calls on weak days
+(down+intra), held-shares put spread, weekly double calendar 0.15 delta 3x (long ~30 DTE), monthly 2/8% OTM put spread re-bought
+after a +3% rally with 4x take profit. Baseline for every comparison: stack_iter_check.py "A+3D take 4x, wait", 44.90 / 2.36 / -10.98
+(IS 46.77 / 2.53, OOS 42.52 / 2.17) on the 15:50 window; dump with `engine/experiments/swing_wheel/stack_equity_dump.py`.
+The bare-wheel rows above (27.24 / 1.62 / -10.75) understate the bar. Against the stack:
+- all-in switch to swing trades (best: pullback10 30.20 / 1.04 / -40.40): far worse, refuted as a replacement.
+- pullback10 sleeve 5 slots x 6% funded from the stack while open: 47.99 / 2.45 / -10.98, IS 50.99 / 2.59, OOS 44.20 / 2.27: the only swing use that beats it.
+
+### 2026-12-21 Toward Sharpe 3: overlays, ETF wheels, shell short book (scripts in engine/experiments/swing_wheel/)
+Base = live stack + pullback10 sleeve 5 x 6% (47.99 / 2.45 / -10.98 | IS 50.99 / 2.59 | OOS 44.20 / 2.27). full | IS 2020-23 | OOS 2024+.
+Refuted (`stack_overlay.py`, no leverage, cash at 0): vol target 8/10/12/15% 2.16 / 2.24 / 2.27 / 2.35; QQQ<50d -> 50% 2.43, -> 0% 1.87;
+QQQ<200d -> 50% 2.38, -> 0% 1.73; book DD<-5% -> 50% 2.37; beta hedge (book beta 0.33, corr 0.50) 25/50/75/100% 2.48 / 2.45 / 2.34 / 2.15.
+Refuted (`etf_wheels.py`, same wheel, EOD chains, close-based; corr to stack): GLD 9.36 / 0.78 / -21.94 (0.04), TLT 1.56 / 0.22 (0.04),
+XLE 14.40 / 0.72 (0.11), IWM 11.11 / 0.71 (0.26), SPY 16.26 / 0.91 (0.44); best blend stack 70 + GLD 30 33.65 / 2.45 / -8.12.
+Where the stack's variance is (`stack_days.py`): daily vol 16.3%; top 10 days = 23% of variance; worst 2025-04-04 -6.7, 2026-06-05 -5.0,
+2020-09-03 -4.3; Sharpe without the 10 worst days 2.92. Worst months 2024-04 -5.1, 2024-07 -3.8; 21 of 82 months negative.
+Book search (subagent over RESEARCH_LOG): only non-QQQ stream above Sharpe 1.5 is the shell short book (auditor_scan.py, log ~L2130-2195).
+**Shell short book** (`stack_shells.py`, `stack_sleeve_shells.py`; trades engine/.cache/shell_shorts.csv from auditor_scan.py shells,
+$5+, SPY hedged, 2% a trade, 126 sessions): alone fee 0% 57.74 / 2.26 / -23.01 | 83.93 / 2.41 | 29.30 / 2.58, fee 20% 49.41 / 1.97 / -23.75; corr to the stack 0.04.
+| stack + sleeve + shells w | fee 0% | fee 20% | fee 40% |
+|---|---|---|---|
+| 20% | 50.74 / 3.00 / -8.78, OOS 2.59 | 49.13 / 2.91 / -8.80, OOS 2.55 | 47.48 / 2.83 / -8.82, OOS 2.52 |
+| 30% | 51.97 / 3.19 / -7.79, OOS 2.77 | **49.54 / 3.06 / -8.03, IS 58.23 / 3.31, OOS 38.99 / 2.71 / -7.85** | 47.06 / 2.92 / -8.48, OOS 2.65 |
+| 40% | 53.11 / 3.28 / -9.52, OOS 2.96 | 49.85 / 3.09 / -9.98, IS 3.27, OOS 37.21 / 2.86 / -7.49 | 46.53 / 2.90 / -10.53, OOS 2.77 |
+| 50% | 54.14 / 3.24 / -11.39, OOS 37.12 / 3.12 | 50.05 / 3.01 / -11.96 | 45.90 / 2.78 / -12.57, OOS 2.86 |
+30% at fee 20% by year: 2020 53.9, 2021 39.2, 2022 68.8, 2023 60.2, 2024 15.9, 2025 45.7, 2026 56.7.
+Read: Sharpe 3 full period with 30-40% in the shell short book at a 20% borrow fee; OOS 2024+ 2.7-2.9 (3.12 only at 0% fee, 50%).
+Caveats: shell shorts need borrow (median fee ~15%, some names <=10k shares), paper forward test still running; book drawdown -23% alone;
+shell CAGR 2020-23 84% (SPAC boom) vs 29% 2024+; daily rebalance shortcut; stack close-based vs sleeve 15:50.
+
+### 2026-12-21 Stack stress guard + shell per-trade split (`swing_wheel/stack_tail_guard.py`)
+Blend = (1-w) x guard x (stack + pullback10 sleeve 5 x 6%) + w x shell short book (fee 20%). Guard: stack weight cut next day when a signal
+known at the prior close fires; cash otherwise idle. full | IS 2020-23 | OOS 2024+.
+| guard | shells 30% | shells 40% |
+|---|---|---|
+| none | 49.54 / 3.06 / -8.03, OOS 38.99 / 2.71 | 49.85 / 3.09 / -9.98, OOS 37.21 / 2.86 |
+| QQQ day<-2% -> 50% | 45.69 / 3.00 / -7.99, OOS 35.90 / 2.62 | |
+| QQQ day<-3% -> 50% | 47.92 / 3.06 / -7.92, OOS 2.75 | 48.44 / 3.09 / -9.89, OOS 37.01 / 2.91 |
+| QQQ 5d<-5% -> 50% | | 48.52 / 3.17 / -9.60, OOS 35.41 / 2.97 |
+| QQQ 5d vol>35% -> 50% | 45.40 / 3.19 / -8.19, OOS 36.95 / 2.89 | **46.26 / 3.16 / -10.13, IS 55.18 / 3.28, OOS 35.46 / 3.04 / -7.49** |
+| QQQ 5d vol>35% -> 0% | 41.21 / 3.08 / -8.36, OOS 2.88 | 42.62 / 3.05 / -10.27, OOS 33.64 / 3.04 |
+| QQQ 5d vol>50% -> 50% | 47.63 / 3.18 / -8.03, OOS 2.80 | 48.18 / 3.17 / -9.98, OOS 36.10 / 2.95 |
+Robustness, shells 40%, vol guard -> 50%, cost 0.2% of moved stack weight per switch (full | IS | OOS):
+vol>25% 41.00 / 2.98 / -10.67 | 3.02 | 33.35 / 3.01 / -6.55 (176 switches); vol>30% 42.76 / 3.00 / -10.76 | 3.14 | 32.39 / 2.85;
+vol>35% 44.91 / 3.08 / -10.50 | 53.29 / 3.19 | 34.72 / 2.98 (106); vol>40% 46.26 / 3.11 / -10.33 | 54.72 / 3.23 | 35.99 / 3.00 (65);
+vol>45% 46.84 / 3.12 / -10.30 | 56.07 / 3.28 | 35.69 / 2.93 (35). No cost: vol>25/30/35/40/45 OOS 3.15 / 2.95 / 3.04 / 3.03 / 2.94.
+Shell shorts per trade (excess_126 short-side vs SPY, n 345): mean 0.40, median 0.47 (median above mean: not carried by a few wins);
+top 10 trades = 8% of the total, top 20 = 15%; SPAC 0.41 / non-SPAC 0.39; worst trade -1.79 (2024); by year mean 2024 0.36, 2025 0.47, 2026 0.44.
+Read: OOS 2024+ Sharpe 3.0-3.15 at 20% borrow fee with 40% shells + a 5d-vol guard (25-40%), 2.85-2.98 at 30/35/45%: about 3, not robust above it.
+Guard costs CAGR (49.85 -> 44.91-46.26 with cost). Threshold picked looking at OOS (IS also 3.0-3.3). Close-based stack, guard exit cost guessed.
+
+### 2026-12-21 Name: Volatility-Guarded QQQ Options Stack with Swing Sleeve and Shell-Short Book ("Guarded Stack + Shells")
+Research only, not live. Parts: QQQ options stack (our wheel) 60%, with the pullback10 swing sleeve 5 x 6% funded from it while a trade is open;
+shell-short book 40% (auditor_scan.py shells, $5+, SPY hedged, 2% a trade, 126 sessions); guard: QQQ 5d realized vol > 40% -> stack 50% next day.
+Result (fee 20%, 0.2% switch cost): 46.26 / 3.11 / -10.33 | IS 54.72 / 3.23 | OOS 35.99 / 3.00 / -7.49. Script: swing_wheel/stack_tail_guard.py.
+
+### 2026-12-21 QQQ 5d-vol guard on each strategy (`swing_wheel/guard_each.py`)
+Guard: QQQ 5d realized vol > th at prior close -> piece at 50% next day, 0.2% of moved weight per switch. full | IS 2020-23 | OOS 2024+.
+| piece | no guard | vol>30% | vol>40% |
+|---|---|---|---|
+| wheel alone (close-based) | 31.12 / 1.82 / -9.56, OOS 1.71 | 23.84 / 1.76 / -12.90, OOS 1.65 | 27.13 / 1.85 / -9.11, OOS 26.64 / 1.82 |
+| stack | 44.90 / 2.36 / -10.98, OOS 2.17 | 34.08 / 2.22 / -11.14, OOS 2.07 | 39.29 / 2.36 / -10.98, OOS 40.67 / 2.26 |
+| sleeve (6% slots) | 4.67 / 0.99 / -6.34 | 1.80 / 0.53 | 3.25 / 0.87 |
+| stack + sleeve | 47.99 / 2.45 / -10.98, OOS 2.27 | 36.72 / 2.35 / -11.14, OOS 2.19 | 42.29 / 2.50 / -10.98, OOS 42.17 / 2.38 |
+| shell shorts (fee 20%) | 49.39 / 1.97 / -23.75, OOS 2.32 | 46.43 / 2.22 / -20.96, OOS 2.19 | 47.91 / 1.96 / -23.83, OOS 2.38 |
+Blend, guard on stack+sleeve AND shells: 40% shells vol>30% 41.35 / 3.17 / -9.60, OOS 2.79; vol>40% 45.65 / 3.12 / -10.36, OOS 36.09 / 3.03;
+50% vol>30% 42.36 / 3.14 / -11.41, OOS 2.91; 50% vol>40% 46.26 / 2.99 / -12.28, OOS 34.51 / 3.17; 60% vol>30% 43.31 / 3.00, OOS 2.95; 60% vol>40% 46.79 / 2.80 / -14.23, OOS 3.23.
+Read: the guard only helps the QQQ stack at vol>40% (Sharpe flat full, OOS +0.09 to +0.11, CAGR -5); it hurts the sleeve (dip buys are the edge)
+and is mixed on shells. Guarding shells too is no better than the stack-only guard (46.26 / 3.11, OOS 3.00). Not a general tool.
+
+### 2026-12-21 Shell shorts with puts instead of stock? (data from rotation-udz-6bd5 engine/reports/auditor/shell_puts.csv, auditor_scan.py)
+345 shell trades; 160 have a put quote at entry (dte 106-200, median 156). Put cost ask/spot median 0.33 (25-75% 0.26-0.46), bid-ask spread median 21% of mid.
+Put return per trade (to 126 sessions): mean +10.9%, median +9.7%, 25% -55.5%, 75% +68.8%, worst -100%, best +345%;
+same 160 trades as stock shorts: mean +32.8%, median +42.1%, worst -141.8%.
+By year put mean / median: 2020 (19) -0.38 / -0.40; 2021 (99) 0.21 / 0.27; 2022 (25) 0.04 / 0.05; 2023 (3) 1.26 / 0.17; 2024 (2) -0.20; 2025 (7) -0.29 / -0.01; 2026 (5) 0.21 / 0.41.
+Read: refuted. Under half the names have puts; the puts are priced at about a third of the stock (borrow already in the premium) and keep about
+a quarter of the stock-short edge; 2024+ has only 14 put trades, mean below 0. Keep the shell book as stock shorts.
+
+### 2026-12-21 Toward Sharpe 4: shell book holding period (`swing_wheel/shell_hold.py`), fee 20%, blend = (1-w) stack+sleeve with vol>40% guard + w shells
+| hold | shells alone | blend 40% | blend 50% |
+|---|---|---|---|
+| 21 | 10.38 / 0.74 / -23.82, OOS 0.73 | 29.24 / 2.47 / -10.84, OOS 2.43 | 26.03 / 2.26, OOS 2.40 |
+| 63 | 22.27 / 1.21 / -23.00, OOS 1.73 | 34.79 / 2.67 / -10.01, OOS 2.78 | 32.80 / 2.49, OOS 2.84 |
+| 126 | 49.39 / 1.97 / -23.75, OOS 2.32 | 46.26 / 3.11 / -10.33, IS 3.23, OOS 3.00 | 47.03 / 2.99 / -12.24, OOS 3.12 |
+| 189 | 55.81 / 1.99 / -26.08, OOS 2.44 / -14.96 | 48.91 / 3.10 / -10.77, IS 3.14, OOS 39.35 / 3.11 | 50.33 / 2.95, OOS 3.21 |
+| 252 | 67.53 / 2.16 / -26.28, IS 2.01, OOS 52.93 / 3.30 / -17.84 | 53.43 / 3.20 / -11.20, IS 3.07, OOS 47.02 / 3.55 | 56.03 / 3.06 / -13.68, IS 2.86, OOS 48.13 / 3.77 |
+Read: Sharpe 4 not reached. Longer holds raise OOS (drift keeps going to a year) but not IS; full-period best 3.20. Unchecked: gross short
+exposure grows with the hold (more names open at 2% each), borrow cost over a year, 2025-26 entries not yet at 252 sessions.
+Math: two streams at corr ~0 combine to about sqrt(S1^2 + S2^2); 2.5 and 2.2 -> 3.3. Sharpe 4 needs a third uncorrelated stream at ~2.4; none in the book (survey).
+
+### 2026-12-21 Shell book gross short exposure (auditor_scan.book gross, fee 20%, 2020+)
+hold 126: mean 0.32, p95 1.05, max 1.66; by year 2020 0.17, 2021 0.94, 2022 0.50, 2023 0.19, 2024 0.17, 2025 0.15, 2026 0.13.
+hold 189: mean 0.42, p95 1.24, max 1.94; 2021 1.11. hold 252: mean 0.48, p95 1.33, max 2.15; 2021 1.22, 2022 0.79, 2024-26 0.23-0.26.
+Read: in 2021-22 (SPAC boom) the shell book ran ~100-200% gross short on its own sleeve: the 2020-23 shell numbers carry leverage the user
+does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge. User (2026-12-21): reach Sharpe 4 without the shell shorts.
