@@ -11399,3 +11399,6 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+## 2026-12-21: all-in switching between wheel / crash-bounce / momentum (backend/switch_books.py), refuted
+100% in one book, switched monthly by trailing return/Sharpe (1-12m), a QQQ-vs-average regime, or a regime plus the momentum book's own curve. Nothing beats wheel only (31.3%/-10%). Momentum switches hit 44% full-window CAGR, but OOS 2024+ is 17-18% with -35..-40% DD (the 2024-12..2025-05 momentum crash came while QQQ was in an uptrend). Tables in docs/swing_research.md.

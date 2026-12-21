@@ -1989,3 +1989,25 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+### No blending: 100% in one book, switched monthly (`backend/switch_books.py`)
+
+Same three books. Each month's first session puts all equity in one book, chosen from data through the prior day. Switch cost 0.2%. A switch joins the book's running equity (shortcut, see the docstring). IS 2020-03..2023, OOS 2024+. Rules tested:
+- best trailing 1/2/3/6/12-month return or Sharpe, among wheel/momentum or all three;
+- momentum (or wheel) while QQQ is above its 50/100/150/200d average, else wheel (or crash-bounce);
+- momentum only while QQQ is above its 100/200d average AND the momentum book is above its own 50/100/200d average, else wheel.
+
+| rule | 2020-23 CAGR/DD | 2024+ CAGR/DD | full CAGR/DD | 5 best months removed | worst year | worst month |
+|---|---|---|---|---|---|---|
+| **wheel only** | 33.2 / -9 | 28.9 / -10 | **31.3 / -10** | 20.5% | +12% | -5% |
+| momentum only | 55.4 / -25 | 22.0 / -35 | 39.9 / -35 | 16.1% | -21% | -19% |
+| crash-bounce only | 20.2 / -21 | 24.8 / -12 | 22.2 / -21 | 12.7% | +4% | -8% |
+| mom if QQQ>200d else wheel | 69.4 / -25 | 16.8 / -40 | 44.1 / -40 | 21.7% | -19% | -19% |
+| mom if QQQ>200d & mom curve>200d else wheel | 68.1 / -25 | 18.0 / -35 | 44.1 / -35 | 21.7% | -18% | -19% |
+| best trailing 12m Sharpe, wheel/mom | 30.0 / -9 | 31.5 / -35 | 30.6 / -35 | 17.5% | +6% | -19% |
+| best trailing 1m Sharpe, wheel/mom | 38.9 / -18 | 19.3 / -21 | 30.0 / -21 | 12.8% | +5% | -20% |
+| wheel if QQQ>50d else crash-bounce | 32.1 / -21 | 21.7 / -14 | 27.5 / -21 | 17.5% | +18% | -8% |
+
+Every switch that ever moves into momentum keeps its -19% months. Those came while QQQ was above every average and the momentum book was above its own curve (2024-12 to 2025-05, QQQ -5% at the trough), so no switch steps out in time. Switches into crash-bounce add its -21%. Momentum-on-trend switches post 44% CAGR on the full window, but that is 2020-23 only (69%): 2024+ OOS falls to 17-18% with -35 to -40% DD. Refuted.
+
+**All-in verdict: wheel only, 31.3% / -10%, worst year +12%, worst month -5%.** Against the 60/20/20 blend it cuts DD by 4 pts but gives up 1 pt of CAGR. No all-in rule beats it on both. The CAGR edge of the blends (32.3-33.4%) needs holding several books at once.
