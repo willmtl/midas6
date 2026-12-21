@@ -1406,6 +1406,7 @@ def import_candles_eodhd_task(jobs=3):
     NON-DESTRUCTIVE: rows are deleted only AFTER a non-empty fetch, so a failed/429 fetch never wipes history
     and self-heals next run. DB writes are serial."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
+    from django.db import transaction
     from django.db.models import Max
     if config is None:
         logger.error("config module not found"); return
@@ -1450,7 +1451,6 @@ def import_candles_eodhd_task(jobs=3):
             if day:
                 by_date[d] = day
             d += timedelta(days=1)
-        Candle.objects.filter(ticker__in=us_bulk, interval="1d", date__gte=start).delete()  # drop partials in window
         objs = []
         for d, day in by_date.items():
             for tk in us_bulk:
@@ -1459,8 +1459,14 @@ def import_candles_eodhd_task(jobs=3):
                     c = _bulk_candle(tk, r, d.isoformat())
                     if c:
                         objs.append(c)
-        if objs:
-            Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); bulk_bars = len(objs)
+        got = {}                                           # date -> tickers fetched: only those rows are replaced
+        for c in objs:
+            got.setdefault(str(c.date), []).append(c.ticker)
+        with transaction.atomic():                         # readers never see the window half-deleted
+            for dd, tks in got.items():
+                Candle.objects.filter(ticker__in=tks, interval="1d", date=dd).delete()  # drop partials
+            if objs:
+                Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); bulk_bars = len(objs)
         logger.info("EODHD bulk-day: %d US tickers, %s..%s (%d calls) -> %d bars",
                     len(us_bulk), start, today, n_calls, bulk_bars)
 
@@ -1490,12 +1496,13 @@ def import_candles_eodhd_task(jobs=3):
                 objs = []
             if not objs:                                   # empty/failed/429 -> leave existing rows untouched
                 skipped += 1; continue
-            if mode == "full":
-                Candle.objects.filter(ticker=tk, interval="1d").delete()
-                Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); restored += 1
-            else:
-                Candle.objects.filter(ticker=tk, interval="1d", date__gte=since).delete()   # drop partials in window
-                Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); incremental += 1
+            with transaction.atomic():
+                if mode == "full":
+                    Candle.objects.filter(ticker=tk, interval="1d").delete()
+                    Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); restored += 1
+                else:
+                    Candle.objects.filter(ticker=tk, interval="1d", date__gte=since).delete()   # drop partials in window
+                    Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); incremental += 1
 
     fresh_cut = today - timedelta(days=5)
     stale = sorted(r["ticker"] for r in
