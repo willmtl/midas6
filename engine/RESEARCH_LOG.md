@@ -11904,29 +11904,6 @@ Buckets flip between periods, so level rules are noise:
 - Cut calm + 1.5x above: VIX<15 0.5x, 15-35 1.5x: 60.8/-11.1/2.30 (2024+ 2.08); 2x everywhere above 15: 91.9/-14.9/2.25.
 - w = VIX/20 clipped at 1.5 / 2.0: 2.14 / 2.03.
 Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+ at 2.23.
-## 2026-12-21: all-in switching between wheel / crash-bounce / momentum (backend/switch_books.py), refuted
-100% in one book, switched monthly by trailing return/Sharpe (1-12m), a QQQ-vs-average regime, or a regime plus the momentum book's own curve. Nothing beats wheel only (31.3%/-10%). Momentum switches hit 44% full-window CAGR, but OOS 2024+ is 17-18% with -35..-40% DD (the 2024-12..2025-05 momentum crash came while QQQ was in an uptrend). Tables in docs/swing_research.md.
-
-## 2026-12-21: momentum above QQQ 200d, pullback below (backend/pullback.py)
-Below-200d QQQ pullback (3 down closes, exit close > SMA5) is positive IS 1999-2012 (+258%/-28%) and OOS 2013+ (+61%/-8%) at 1x. All 20 rule pairs are positive in both. Plan 2020-03..2026-12: mom >200d else pullback 3x 62.0%/-35% (worst year -6%), else 2x 54.8%/-35%, else wheel 52.5%/-40%. 3x long-history DD is -65%. Per-name TP 10-50% in momentum: refuted (DD -34 vs -38, CAGR lost at 10-30%). Tables in docs/swing_research.md.
-
-## 2026-12-21: cutting drawdown of mom>200d / pullback-2x plan (backend/pullback.py)
-Baseline 2020-03+ 51.9%/-38% (2018+ 48.9/-38). Refuted: per-name fixed/trailing stops 5-25%, book-level stop, faster SMA/EMA 20-100 gate, TP 10-50%. Works: vol-scaled momentum sleeve, 30% target on 20d vol, cap 1.5x, 6%/yr borrow: 50.2/-31, 2024+ 30.6/-31 (vs 25.0/-38), 2018+ 49.3/-38 (the 2018-19 episode deepens -26 to -38), worst year -15% to +1%. Cap 1.25x: 2018+ 48.0/-33. Tables in docs/swing_research.md.
-Follow-up grid (320 settings): downside-vol scaling 30%/20d/cap 1.5x beats the baseline on both CAGR and DD in both windows (2020+ 56.3/-33 vs 51.9/-38; 2018+ 56.5/-34 vs 48.9/-38; worst year ~0 vs -15). Only 7/320 pass the filter, all with 20d windows and pullback 2x; cap 1.25x is the low-leverage fallback (52.4/-32, 51.8/-32).
-
-## 2026-12-21 Cross-asset trend (ETF TSMOM ensemble) beside the stack (`experiments/cross_asset_trend_stack.py`)
-- Ensemble: 15 ETFs (TLT IEF GLD SLV DBC USO UUP FXE FXY EEM EFA VNQ DBA SPY QQQ) x L 21/63/126/252, sign, inverse 60d vol, l/s, 5 bp. Overlay stack + a*trend + b*BTC20d trend, (a, b) picked IS 2020-03..2022.
-- Trend alone: all ETFs 0.80 IS / -0.49 OOS; no equity ETFs 0.94 / -0.61. Corr with stack -0.09 / -0.12. Covid window +3.4% (stack +13.5%), 2022 +4.9% / +8.0% (stack +52.1%): no crash payoff the stack lacks.
-- Best IS overlay a=2 b=0.1: 3.02 IS / 1.98 OOS / 2.43 all, dd -12.8% (stack 2.57 / 2.20 / 2.36). a=1 b=0.1: 2.97 / 2.19 / 2.53. IS Sharpe 3 is selection; OOS below stack + BTC20 alone (2.35).
-- Verdict: refuted. Sharpe 3 still not found out of sample.
-
-
-
-Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
-and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
-bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
-raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
-when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
 
 ## 2026-12-21: month seasonality of the S&P 500 / SPY — can the calendar predict a down month? (`engine/experiments/month_seasonality{,2,3}.py`, `docs/seasonality_research.md`)
 
