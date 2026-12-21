@@ -1212,3 +1212,19 @@ CAGR / max DD (SPY 13.9% / -34%):
 Sectors from yfinance today (334/356 trades; delisted names uncapped). Nothing moves the drawdown; return moves within ~1 pt
 in no consistent direction (cap 2 helps only at N=5). Kept equal size, no cap.
 The scanner now scans ST + this year's point-in-time top 100 (`swing_scanner.pit_top`), the universe the portfolio numbers come from.
+
+## PIT exits and entry filters (no RSI < 25, ranked by rule, idle in SPY; CAGR / max DD)
+Exits (trade mean; N=7; N=10): +20% fixed 7.0%; 18.8 / -30; 18.1 / -30. Per-rule targets (< 35 at +10/15/20%, < 30 at +20/30%)
+land within 18.0-18.7 at N=7; trailing stops (sell after a +10-20% high gives back 5-10%, 21-42d) 14.8-18.4. Kept +20% fixed.
+
+| entry filter | n | trade mean | N=7 | N=10 |
+|---|---|---|---|---|
+| all | 356 | 7.0 | 18.8 / -30 | 18.1 / -30 |
+| SPY above its 200d | 110 | 1.9 | 16.2 / -33 | 15.1 / -33 |
+| SPY below its 200d | 246 | 9.3 | 16.6 / -31 | 16.6 / -30 |
+| next open < +2% gap | 304 | 7.2 | 17.2 / -30 | 17.2 / -30 |
+| next open below signal close | 196 | 8.7 | 16.0 / -30 | 16.4 / -30 |
+
+Signals in a market downtrend pay ~5x more per trade, but filtering either way leaves more cash in SPY and lowers CAGR.
+(200d MA from 2017 data only, so 2017 counts as "below".) Kept no filter.
+Pre-2017 PIT is not possible: DB candles start 2015-11 and the list needs a prior year of dollar volume.

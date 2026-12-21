@@ -87,3 +87,41 @@ for lab, kw in [("equal", {}), ("vol-scaled 0.5-2x", dict(w={x: np.clip(m / s, .
                 ("vol-scaled 0.5-1x", dict(w={x: np.clip(m / s, .5, 1) for x, s in v.items()})),
                 ("sector cap 2", dict(sec=sec, cap=2)), ("sector cap 3", dict(sec=sec, cap=3))]:
     print(f"{lab:<18} " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (5, 7, 10) for r in [sim(q, N, .002, spy, True, True, **kw)]))
+
+
+def trail(o, h, l, c, i, H, a, g):
+    """sessions held, return: once a high is +a over entry, sell when the low gives back g from the highest high (open if gapped through), else close day H"""
+    e, pk = o[i + 1], 0.
+    for j in range(i + 1, i + H + 1):
+        if pk >= e * (1 + a) and l[j] <= pk * (1 - g):
+            return j - i, min(o[j], pk * (1 - g)) / e - 1
+        pk = max(pk, h[j])
+    return H, c[i + H] / e - 1
+
+
+def port(f):
+    """no RSI<25, ranked by rule; f(k, o, h, l, c, i) -> (sessions, return)"""
+    q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, r, pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
+         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k for n, r in [f(k, o, h, l, c, i)]]
+    return f"mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True)])
+
+
+print("\nPIT exits, no RSI<25 (idle in SPY): trade mean, CAGR / max DD")
+fx = lambda tp, H=21: lambda k, o, h, l, c, i: (days(o, h, l, i, H, tp, -9), bracket(o, h, l, c, i, H, tp, -9))
+print(f"{'+20 fixed':<26}", port(fx(.2)))
+for tp35, tp30 in [(.1, .2), (.15, .2), (.15, .3), (.2, .3), (.1, .3)]:
+    print(f"{f'< 35 +{tp35:.0%}, < 30 +{tp30:.0%}':<26}", port(lambda k, o, h, l, c, i: fx(tp35 if "35" in k else tp30)(k, o, h, l, c, i)))
+for a, g, H in [(.1, .05, 21), (.1, .1, 21), (.15, .07, 21), (.2, .1, 30), (.1, .07, 42), (.15, .1, 42)]:
+    print(f"{f'trail +{a:.0%} give {g:.0%} {H}d':<26}", port(lambda k, o, h, l, c, i: trail(o, h, l, c, i, H, a, g)))
+
+print("\nPIT entry filters, no RSI<25, +20 / no stop / 21d (idle in SPY): n, trade mean, CAGR / max DD")
+up200 = spy > spy.rolling(200).mean()
+F = {"all": lambda k, t, ix, o, c, i: True,
+     "SPY above 200d": lambda k, t, ix, o, c, i: up200.asof(ix[i]),
+     "SPY below 200d": lambda k, t, ix, o, c, i: not up200.asof(ix[i]),
+     "next open not gapping up 2%+": lambda k, t, ix, o, c, i: o[i + 1] < c[i] * 1.02,
+     "next open below signal close": lambda k, t, ix, o, c, i: o[i + 1] < c[i]}
+for lab, f in F.items():
+    q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
+         for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k and f(k, t, ix, o, c, i) for n in [days(o, h, l, i, 21, .2, -9)]]
+    print(f"{lab:<30} n {len(q):3}  mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True)]))
