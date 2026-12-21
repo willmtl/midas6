@@ -12652,3 +12652,10 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - leaps_bounce_best ivr / own_iv_2nd_dip iv: took the oldest cache file of the running year. Newest now.
 - Left: broken() in brand_trend_earnings/breakout_entry/pre_spike looks 60 days after entry to drop bad prints / reused symbols. Documented hygiene filter, but can also drop real crashes: review before trusting spike returns. swing_why reads engine/.cache/swing_why.csv that no script writes: unverifiable.
 - Not rerun.
+
+## (38) 2026-12-21 repo-wide sweep of patterns found in (34)-(37)
+- Yearly tables from first session of the year: wheel_ema_gate, wheel_ad_gate, wheel_ha_gate_final, wheel_dd_gate_final. Now from the prior year-end close.
+- rolling(k).max().astype(bool) turns warmup NaN into True: sleeve_sectors, one_dip, top3_sleeve, volume_batch, rsi_divergence, rebound_detectors. min_periods=1 (first k-1 rows only).
+- np.interp on unsorted leverage frontiers (drawdown not monotone in leverage => wrong matched-DD edge): wheel_ratio_overlay, wheel_struct_overlay, wheel_jade_lizard, wheel_ideas10, wheel_vix_hedge, wheel_synth_overlay. Sorted.
+- Left: many scripts map an expiry past the data to sess[-1] via min(searchsorted(...), len-1); only matters for trades open at the sample end. Not changed blind.
+- Not rerun.
