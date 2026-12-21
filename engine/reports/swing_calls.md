@@ -35,7 +35,7 @@ Refuted. No call policy beats no calls: every one lowers CAGR, Sharpe stays 2.42
 3.0 Sharpe is not reachable through anything done on the swing trades. The 2-day near-the-money call (the live MSFT
 question) is the worst kind: IS big-win share 49% -> 21%.
 
-Unchecked: real 1h/4h signals (daily proxy only), 65 trades without chains, 15:50 quotes (EOD used; stock options close 16:00).
+Unchecked: 15:50 quotes (EOD used; stock options close 16:00).
 
 ## Real 1h / 4h momentum (Polygon 5m bars, signal at the last bar, call sold at the close; full rows in swing_calls_intraday.txt)
 Signals while up >= 3%: 1h MACD histogram falling 2 bars (above 0), 4h MACD histogram falling, 1h RSI back under 65 after > 70.
