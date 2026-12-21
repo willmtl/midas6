@@ -2080,3 +2080,24 @@ $5+, SPY hedged, 2% a trade, 126 sessions): alone fee 0% 57.74 / 2.26 / -23.01 |
 Read: Sharpe 3 full period with 30-40% in the shell short book at a 20% borrow fee; OOS 2024+ 2.7-2.9 (3.12 only at 0% fee, 50%).
 Caveats: shell shorts need borrow (median fee ~15%, some names <=10k shares), paper forward test still running; book drawdown -23% alone;
 shell CAGR 2020-23 84% (SPAC boom) vs 29% 2024+; daily rebalance shortcut; stack close-based vs sleeve 15:50.
+
+### 2026-12-21 Stack stress guard + shell per-trade split (`swing_wheel/stack_tail_guard.py`)
+Blend = (1-w) x guard x (stack + pullback10 sleeve 5 x 6%) + w x shell short book (fee 20%). Guard: stack weight cut next day when a signal
+known at the prior close fires; cash otherwise idle. full | IS 2020-23 | OOS 2024+.
+| guard | shells 30% | shells 40% |
+|---|---|---|
+| none | 49.54 / 3.06 / -8.03, OOS 38.99 / 2.71 | 49.85 / 3.09 / -9.98, OOS 37.21 / 2.86 |
+| QQQ day<-2% -> 50% | 45.69 / 3.00 / -7.99, OOS 35.90 / 2.62 | |
+| QQQ day<-3% -> 50% | 47.92 / 3.06 / -7.92, OOS 2.75 | 48.44 / 3.09 / -9.89, OOS 37.01 / 2.91 |
+| QQQ 5d<-5% -> 50% | | 48.52 / 3.17 / -9.60, OOS 35.41 / 2.97 |
+| QQQ 5d vol>35% -> 50% | 45.40 / 3.19 / -8.19, OOS 36.95 / 2.89 | **46.26 / 3.16 / -10.13, IS 55.18 / 3.28, OOS 35.46 / 3.04 / -7.49** |
+| QQQ 5d vol>35% -> 0% | 41.21 / 3.08 / -8.36, OOS 2.88 | 42.62 / 3.05 / -10.27, OOS 33.64 / 3.04 |
+| QQQ 5d vol>50% -> 50% | 47.63 / 3.18 / -8.03, OOS 2.80 | 48.18 / 3.17 / -9.98, OOS 36.10 / 2.95 |
+Robustness, shells 40%, vol guard -> 50%, cost 0.2% of moved stack weight per switch (full | IS | OOS):
+vol>25% 41.00 / 2.98 / -10.67 | 3.02 | 33.35 / 3.01 / -6.55 (176 switches); vol>30% 42.76 / 3.00 / -10.76 | 3.14 | 32.39 / 2.85;
+vol>35% 44.91 / 3.08 / -10.50 | 53.29 / 3.19 | 34.72 / 2.98 (106); vol>40% 46.26 / 3.11 / -10.33 | 54.72 / 3.23 | 35.99 / 3.00 (65);
+vol>45% 46.84 / 3.12 / -10.30 | 56.07 / 3.28 | 35.69 / 2.93 (35). No cost: vol>25/30/35/40/45 OOS 3.15 / 2.95 / 3.04 / 3.03 / 2.94.
+Shell shorts per trade (excess_126 short-side vs SPY, n 345): mean 0.40, median 0.47 (median above mean: not carried by a few wins);
+top 10 trades = 8% of the total, top 20 = 15%; SPAC 0.41 / non-SPAC 0.39; worst trade -1.79 (2024); by year mean 2024 0.36, 2025 0.47, 2026 0.44.
+Read: OOS 2024+ Sharpe 3.0-3.15 at 20% borrow fee with 40% shells + a 5d-vol guard (25-40%), 2.85-2.98 at 30/35/45%: about 3, not robust above it.
+Guard costs CAGR (49.85 -> 44.91-46.26 with cost). Threshold picked looking at OOS (IS also 3.0-3.3). Close-based stack, guard exit cost guessed.
