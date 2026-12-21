@@ -30,6 +30,13 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
 - Breakout entry offset (trading days from the spike-week Monday; 5 = tradable next Monday), 60d vs SPY med/mean:
   -5 (hindsight) -0.7/+2.0, 0 -0.8/+1.5, 5 -1.1/-0.6, 10 -1.1/-0.3, 20 -0.1/+0.3. Whatever move there is happens
   before the spike is known. Removing GOOGL changes nothing.
+- Tails (60d vs SPY, 10,359 events with 60d data): >= +20% 1,011 (9.8%), <= -20% 989 (9.5%), >= +100% 40.
+  Mean +0.47 comes only from the top 1% (their mean +114.8%: Ruby Tuesday 2009 +445, Denny's 2004 +252, AMC 2021
+  +251, GameStop 2020 +239); without them -0.69. Median -0.70. Worst: MoviePass/HMNY 2018 -107.
+- By period: before 2020 mean +0.82 / median +0.10 (n 7,067); 2020+ mean -0.29 / median -2.30 (n 3,292).
+- Pre-spike (`pre_spike.txt`): brand new to the lists (not in any list 1-4 weeks before) 60d median -1.1 vs -0.1 for
+  brands seen before; breakout new brands -1.3. The week before and the spike week are up 50% / 50% of the time:
+  no run-up to front-run. Biggest week-before moves are meme/penny names (MGT 2016 +504%, NKLA 2020, LUNR 2024).
 - Verdict: refuted. Spikes are no better than the same names on random Mondays; breakouts are worse once the spike is public.
 
 ## Engineering findings (bugs found and fixed, 2026-12-21)

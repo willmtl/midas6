@@ -11938,3 +11938,5 @@ IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses
 9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
 (90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
 score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+Tail split: 60d vs SPY >= +20% 9.8% vs <= -20% 9.5%; the +0.47 mean is all top 1% (RT 2009, DENN 2004, AMC 2021,
+GME 2020); without it -0.69. Pre-2020 median +0.10, 2020+ median -2.30. Brands new to the lists: 60d median -1.1.
