@@ -71,7 +71,7 @@ def build(trig):
 cand = build("RSI(2) < 5")
 
 
-def sim(names, tp=None, H=42, minage=1, slots=5, pri=None):  # pri(t, d): higher is bought first; default lowest score
+def sim(names, tp=None, H=42, minage=1, slots=5, pri=None, stop=None):  # pri(t, d): higher is bought first; default lowest score
     eq, sl, trades = np.full(N, np.nan), [[1 / slots, None] for _ in range(slots)], []  # sleeve: [value, open trade]
     held = set()
     by_day = pd.DataFrame(cand, columns=["i", "r", "t"]).groupby("i")
@@ -88,7 +88,7 @@ def sim(names, tp=None, H=42, minage=1, slots=5, pri=None):  # pri(t, d): higher
             g_ = tp(t, i0 - 1) if callable(tp) else tp  # tp(t, signal day): per-trade target
             if g_ and d >= i0 and h[d] >= e * (1 + g_):
                 x = max(e * (1 + g_), o[d])
-            elif d - (i0 - 1) >= H or d == N - 1:
+            elif d - (i0 - 1) >= H or d == N - 1 or (stop and c[d] <= e * (1 - stop)):  # stop: sell at that close
                 x = c[d]
             px_ = x if x is not None else (c[d] if not np.isnan(c[d]) else last)
             s[0] *= px_ / last
