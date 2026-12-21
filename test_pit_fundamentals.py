@@ -98,6 +98,19 @@ def test_shares_panel_follows_split_after_filing():
     assert sh.iloc[0] == 1_000 and sh.iloc[1] == 4_000   # as traded: pre-split count, then post-split count
 
 
+def test_delisting_uses_loaded_daily_without_daily_arg():
+    import seq_fundamental_study as S
+    import trend_stock_studies as T
+    d = pd.Series([10.0, 9.0, 1.0], index=pd.to_datetime(["2022-01-31", "2022-02-10", "2022-02-20"]))
+    S.DAILY_CLOSE["DEAD"] = d
+    try:
+        m = pd.Series([10.0, np.nan], index=pd.to_datetime(["2022-01-31", "2022-02-28"]), name="DEAD")
+        r = T._ret_delist(m, pd.Timestamp("2022-01-31"), pd.Timestamp("2022-02-28"))
+    finally:
+        del S.DAILY_CLOSE["DEAD"]
+    assert abs(r - (-0.9)) < 1e-9   # the crash to 1.0, not 0% at the stale month-end
+
+
 def test_bucket_boundaries():
     assert P.bucket_pb(0.9) == "cheap (<1)"
     assert P.bucket_pb(6.5) == "expensive (>=6)"

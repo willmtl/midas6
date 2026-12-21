@@ -46,6 +46,8 @@ def build_universe():
     have_candles = set(Candle.objects.values_list("ticker", flat=True).distinct())
     return sorted((have_candles & have_fund) - etfs)
 
+DAILY_CLOSE = {}   # ticker -> daily Close from every load_candles call; _ret_delist falls back to it at delistings
+
 
 def load_candles(tickers, interval="1d"):
     import os
@@ -64,6 +66,8 @@ def load_candles(tickers, interval="1d"):
     out = {}
     for tk, g in big.groupby("ticker", sort=False):
         out[tk] = g.sort_values("date").set_index("date")[["Open", "High", "Low", "Close", "Volume"]]
+        if interval == "1d":
+            DAILY_CLOSE[tk] = out[tk]["Close"]
     return out
 
 

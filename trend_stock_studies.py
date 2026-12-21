@@ -202,6 +202,8 @@ def _ret_delist(series, date, end, daily=None):
     if pd.notna(e) and e and e > 0:
         return e / s - 1                        # normal: a valid month-end exit price exists (no delisting)
     # ── DELISTING: realize at the last traded price. Prefer DAILY granularity (see docstring). ──
+    if daily is None and "seq_fundamental_study" in sys.modules:   # callers without daily= still get load_candles' series
+        daily = sys.modules["seq_fundamental_study"].DAILY_CLOSE.get(series.name)
     if daily is not None:
         try:
             d0 = daily[daily.index <= pd.Timestamp(date)].dropna(); d0 = d0[d0 > 0]

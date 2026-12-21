@@ -12340,3 +12340,9 @@ Unsure / not fixed:
 - **Fix:** each filing is first scaled to the adjusted basis with the split factor at its date. It is then forward-filled and divided by the split factor at each month-end, which gives the as-traded count at that month. Test: `test_shares_panel_follows_split_after_filing`.
 - Also: `test_dimensions_are_all_pointintime` expected 29 dims, but there have been 31 since at least `093b36c`. The test was stale, so it was updated.
 - **Rerun needed:** every study using `_pit_monthly_panel` shares (value_ranking_lab, factor_lab, strategy_lab, survivorship, etc.). This is not verified on real data.
+
+### 2026-12-21 (22) — bug review: delisting fallback for every _ret_delist caller
+
+- **Bug:** about 30 `_ret_delist` calls had no `daily=`, mostly ones whose ticker is a computed expression (`px[pb.loc[date, g].idxmin()]`) and so were missed by the batch (20) sed. Examples: fragility_check, sector_entry_*, negbook_study, worst_negbook_study, short_side_study, blend_study, final_portfolio_study, reconcile_harness, rebalance_timing_study, value_ttm_bakeoff, classification_study, stock_concentration, flagship_si_exclusion, trend_stock_studies itself. For these, a delisting that cratered within the final month was booked at the stale month-end price (often about 0%) instead of the crash.
+- **Fix (root):** `seq_fundamental_study.load_candles` now records each ticker's daily Close in `DAILY_CLOSE`. `_ret_delist` falls back to it, keyed on `series.name`, when `daily` is not passed. Explicit `daily=` still wins. Test: `test_delisting_uses_loaded_daily_without_daily_arg`.
+- **Rerun needed:** every study listed above. Delisted picks now book their actual last-trade loss. This is not verified on real data.
