@@ -11927,3 +11927,9 @@ IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses
 9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
 (90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
 score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+
+## 2026-12-21 Covered calls on the 4% day pullback10 swing trades (`swing_wheel/swing_calls.py`, report engine/reports/swing_calls.md)
+97 of 162 trades with chains. Every policy (call at +20% to exit, weekly +3/5/8% OTM, on red day while up >= 3% as the
+1h/4h momentum proxy, 2-day +1% OTM) cuts the big wins (IS >= +15% share 49% -> 15-44%) and leaves the worst trade.
+Stack + sleeve w30% S5: 47.99 / 2.45 / -10.98 no calls; best call policy 2.46 Sharpe at lower CAGR. Ceiling (every losing
+trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wheel's). Refuted; 3 Sharpe not reachable from the sleeve.
