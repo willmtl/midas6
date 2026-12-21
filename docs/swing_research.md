@@ -1076,6 +1076,15 @@ Worst trades go past -20%: gap-downs through the stop.
   lower price beats the on-time buy in 60-78% of pairs. vs QQQ about the same as on time (+1.4 to +2.0; 2013+ about 0).
 - So a missed signal is still a buy while the stock stays down and RSI(2) < 5; it is not a bigger edge vs QQQ.
 
+## How often RSI(2) < 5 fires, and rarer versions (`rsi2_freq.py`; weak spells 1999+, next open, +15% or 42 sessions)
+- Per stock it fires once every 29 weak sessions, but across 68 stocks 61% of weak sessions have at least one signal.
+- Lower RSI is not better: < 1 mean 2.5% (n 51), 1-2.5 3.1%, 2.5-5 3.8%.
+- 5d return at the signal: <= -15% mean 5.8% / median 15% (n 356), -10 to -15% 3.8%, -5 to -10% 3.9%, > -5% 2.8%.
+  vs QQQ since 2013: -1.3 / -0.1 / 0.0 / -1.4. Bigger drops pay more, but not more than QQQ.
+- Signals the same day: 1 alone 1.5%, 2-3 2.5%, 4-9 3.5%, 10+ 5.1% (vs QQQ +0.2). Crowded days are market selloffs: the
+  return is QQQ's bounce, not the stock's.
+- So the trigger mostly times a weak market; no version beats QQQ since 2013 by more than noise.
+
 ## Exit grid on the scanner's BUY rules (backend/swing_exits.py, stocks since 1999; mean per trade, win, 1999-2012 / 2013+, worst, sessions held, mean per session)
 | Rule | +10/+20 tgt, -20 stop, 21d (now) | +20 tgt, no stop, 21d | +20 tgt, no stop, 42d |
 |---|---|---|---|
