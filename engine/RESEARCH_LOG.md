@@ -11405,3 +11405,6 @@ when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered 
 
 ## 2026-12-21: momentum above QQQ 200d, pullback below (backend/pullback.py)
 Below-200d QQQ pullback (3 down closes, exit close > SMA5) is positive IS 1999-2012 (+258%/-28%) and OOS 2013+ (+61%/-8%) at 1x. All 20 rule pairs are positive in both. Plan 2020-03..2026-12: mom >200d else pullback 3x 62.0%/-35% (worst year -6%), else 2x 54.8%/-35%, else wheel 52.5%/-40%. 3x long-history DD is -65%. Per-name TP 10-50% in momentum: refuted (DD -34 vs -38, CAGR lost at 10-30%). Tables in docs/swing_research.md.
+
+## 2026-12-21: cutting drawdown of mom>200d / pullback-2x plan (backend/pullback.py)
+Baseline 2020-03+ 51.9%/-38% (2018+ 48.9/-38). Refuted: per-name fixed/trailing stops 5-25%, book-level stop, faster SMA/EMA 20-100 gate, TP 10-50%. Works: vol-scaled momentum sleeve, 30% target on 20d vol, cap 1.5x, 6%/yr borrow: 50.2/-31, 2024+ 30.6/-31 (vs 25.0/-38), 2018+ 49.3/-38 (the 2018-19 episode deepens -26 to -38), worst year -15% to +1%. Cap 1.25x: 2018+ 48.0/-33. Tables in docs/swing_research.md.

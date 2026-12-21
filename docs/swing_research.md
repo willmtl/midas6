@@ -2053,3 +2053,31 @@ A name is sold at the close once it is up k from its entry close and stays in ca
 | TP 50% | 34.5 / -34 | 22.6 / -34 | 46.7 / -40 | 48.9 / -35 |
 
 Take profit cuts DD by only 3-4 pts (-38 to -34/-35), and 10-30% gives up big CAGR (it sells the winners that make momentum work). 40% roughly ties holding, but the ranking is not monotonic (30% loses, 40% wins, 50% loses), so read it as noise. Refuted: momentum's -35% is a fall from peak on names still held, not unbanked profit.
+
+## Cutting the plan's drawdown without losing CAGR (`backend/pullback.py`, momentum CSV re-downloaded 2026-12-21: momentum alone 37.2% / -38%)
+
+Baseline plan: momentum (PIT top 10, top 2 by 126d) while QQQ closed above its 200d yesterday, else the 3-down-closes pullback at 2x. 2020-03..2026-12: **51.9% / -38%**, 2024+ 25.0% / -38%, worst year -15% (2025), worst month -19%. 2018-06+: 48.9% / -38%.
+Its drawdowns: 2024-12..2025-03 -38% (QQQ -12%), 2026-10..11 -34% (QQQ -20%), 2022-01..02 -34% (QQQ -18%), 2020-02..03 -30%, 2018-09..2019-08 -26% (QQQ -2%). Two-stock concentration falls about 2x as hard as QQQ.
+
+Refuted (all 2020-03+, plan with pullback 2x):
+- **Per-name fixed stop** 5/10/15/20/25% from entry: 47.8/-40, 40.0/-45, 43.7/-42, ~/-40s, 48.7/-42. Sells dips that bounce; DD gets worse.
+- **Per-name trailing stop** 5..25% from the high since entry: 28-47% CAGR, DD -34..-42. Cuts the winners.
+- **Book-level stop** (momentum off once the book is x below its 63d high, 8-20%): 21-45% CAGR, DD -35..-56; whipsaw.
+- **Faster momentum gate** (QQQ above 200d AND above SMA/EMA 20/50/100, pullback whenever off): CAGR 39.7-44%, DD -31..-36 on 2020+, but 2018+ DD up to -48.
+- **Per-name take profit** 10-50%: see above.
+
+**Works: volatility-scaled momentum** (Barroso & Santa-Clara style). Momentum sleeve exposure = 30% / its 20d realised vol (lagged a day), capped, borrowed part pays 6%/yr, 0.1% on exposure changes. Pullback 2x below 200d unchanged.
+
+| momentum sleeve | 2020-03+ CAGR / DD | 2020-23 | 2024+ (OOS-like) | 2018-06+ | worst year | worst month | 5 best months removed | avg exposure |
+|---|---|---|---|---|---|---|---|---|
+| raw (baseline) | 51.9 / -38 | 76.6 / -34 | 25.0 / -38 | 48.9 / -38 | -15% | -19% | 25.6% | 1.00x |
+| vol 30%, cap 1x | 45.9 / -31 | 63.3 / -27 | 26.1 / -31 | 44.3 / -31 | -1% | -15% | 24.9% | 0.78x |
+| vol 30%, cap 1.25x | 49.2 / -31 | 66.9 / -27 | 29.0 / -31 | 48.0 / -33 | +1% | -15% | 26.1% | |
+| **vol 30%, cap 1.5x** | **50.2 / -31** | 67.4 / -27 | **30.6 / -31** | **49.3 / -38** | **+1%** | **-15%** | 25.8% | 0.84x |
+| vol 30%, cap 2x | 52.0 / -31 | 67.8 / -27 | 33.6 / -31 | 50.2 / -42 | +3% | -15% | 25.4% | 0.85x |
+| vol 40-50%, cap 1.5-2x | up to 69% / -43 | | | 2018+ DD to -56 | | -24% | | 1.1-1.3x |
+
+Yearly, baseline vs vol 30% cap 1.5x: 2018 +4 / +1, 2019 +25 / +32, 2020 +235 / +201, 2021 +42 / +41, 2022 +22 / +27, 2023 +106 / +94, 2024 +96 / +66, **2025 -15 / +1**, 2026 +17 / +31.
+Drawdown episodes, vol 30% cap 1.5x: 2018-09..2019-08 **-38%** (QQQ -2%; baseline -26%: leverage after a calm stretch, then the momentum names fell), 2026-10..11 -31%, 2024-12..2025-03 -30% (baseline -38%), 2021-11..2022-02 -27%, 2021-01..05 -24%.
+
+**Pick: vol-scaled momentum, 30% target, cap 1.5x.** CAGR holds (2018+ 49.3% vs 48.9%; 2024+ 30.6% vs 25.0%; 2020+ 50.2% vs 51.9%, -1.7 pt, giving back part of 2020/2023/2024's best runs). DD 2020+ goes -38 to -31. Worst year -15% to +1%, worst month -19% to -15%. Not a cure: the 2018-19 episode deepens to -38%, so the 2018+ max DD is unchanged. If that matters more than CAGR, cap 1.25x: 2018+ 48.0 / -33. Needs margin up to 1.5x on the momentum sleeve. Still no mixing: one sleeve at a time, the momentum sleeve's unused part sits in cash.

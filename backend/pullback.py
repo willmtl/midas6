@@ -102,3 +102,63 @@ for k in M:
     print(line(f"{k} only", x["2020-03-03":]))
     for nm, o in (("wheel", wh), ("pullback 1x", book(P)), ("pullback 2x", book(P, 2))):
         print(line(f"{k} >200d else {nm}", (x.where(up, o) - sw)["2020-03-03":"2026-12-19"]))
+
+# book-level stop: momentum only while the momentum book is less than x below its 63d high (yesterday), else the below-200d sleeve
+print("\nbook-level stop on momentum, from 2020-03-03")
+em = (1 + M["mom"]).cumprod()
+for x in (.08, .1, .12, .15, .2):
+    ok = up & (em / em.rolling(63, min_periods=1).max() - 1 > -x).shift(fill_value=True)
+    s2 = ok.ne(ok.shift()).astype(float) * .002
+    for nm, o in (("wheel", wh), ("pullback 2x", book(P, 2))):
+        print(line(f"mom >200d & book dd<{x:.0%} else {nm}", (M["mom"].where(ok, o) - s2)["2020-03-03":"2026-12-19"]))
+
+# faster exit from momentum: momentum only while QQQ is above its 200d AND its n-day average; the pullback sleeve runs whenever momentum is off
+print("\nmomentum gated by 200d and a faster average, pullback 2x whenever momentum is off, from 2020-03-03 (and 2018-06)")
+for n in (20, 50, 100):
+    for kind in ("sma", "ema"):
+        f = c.rolling(n).mean() if kind == "sma" else c.ewm(span=n).mean()
+        on = (~below & (c > f))
+        upn = on.shift(fill_value=True)
+        Pn = pos(ENTRY["3 down closes"], EXIT["close>sma5"], ~on)
+        s2 = upn.ne(upn.shift()).astype(float) * .002
+        x = M["mom"].where(upn, book(Pn, 2)) - s2
+        print(line(f"mom >200d & >{kind}{n} else pullback 2x", x["2020-03-03":"2026-12-19"]), f"| 2018+ {st(x['2018-06':'2026-12-19'])[2]:.1%} {st(x['2018-06':'2026-12-19'])[1]:.0%}")
+x = M["mom"].where(up, book(P, 2)) - sw
+print(line("baseline mom >200d else pullback 2x", x["2020-03-03":"2026-12-19"]), f"| 2018+ {st(x['2018-06':'2026-12-19'])[2]:.1%} {st(x['2018-06':'2026-12-19'])[1]:.0%}")
+for k, x in (("baseline", M["mom"].where(up, book(P, 2)) - sw),):
+    x = x["2020-03-03":"2026-12-19"]; e = (1 + x).cumprod(); dd = e / e.cummax() - 1
+    for _ in range(4):
+        t = dd.idxmin(); p = e[:t].idxmax(); rec = (e[t:] >= e[p]); end = rec.idxmax() if rec.any() else e.index[-1]
+        print(f"{k} DD {dd[t]:.0%} {p.date()}..{t.date()} rec {end.date()}  mom-days {up[p:t].mean():.0%}  QQQ {c[t] / c[p] - 1:+.0%}")
+        dd[p:end] = 0
+
+# vol-scaled momentum: exposure = target / realised vol (lagged), capped at cap, borrowed part pays 6%/yr
+print("\nvol-scaled momentum sleeve, plan = scaled mom >200d else pullback 2x, from 2020-03-03")
+mo = M["mom"]
+for win in (20, 60):
+    for tgt in (.3, .4, .5):
+        for cap in (1, 1.5, 2):
+            ex = (tgt / (mo.rolling(win).std() * 252 ** .5)).shift().clip(upper=cap).fillna(1)
+            sm = mo * ex - (ex - 1).clip(lower=0) * .06 / 252 - ex.diff().abs().fillna(0) * .001
+            x = sm.where(up, book(P, 2)) - sw
+            print(line(f"vol {win}d tgt {tgt:.0%} cap {cap}x (avg {ex['2020-03':][up['2020-03':]].mean():.2f}x)", x["2020-03-03":"2026-12-19"]), f"| 2018+ {st(x['2018-06':'2026-12-19'])[2]:.1%} {st(x['2018-06':'2026-12-19'])[1]:.0%}")
+print("\nvol-scaled momentum (20d, 30%) + pullback 2x/3x")
+for cap in (1, 1.25, 1.5):
+    ex = (.3 / (mo.rolling(20).std() * 252 ** .5)).shift().clip(upper=cap).fillna(1)
+    sm = mo * ex - (ex - 1).clip(lower=0) * .06 / 252 - ex.diff().abs().fillna(0) * .001
+    for lev in (2, 3):
+        x = sm.where(up, book(P, lev)) - sw
+        print(line(f"cap {cap}x pullback {lev}x", x["2020-03-03":"2026-12-19"]), f"| 2018+ {st(x['2018-06':'2026-12-19'])[2]:.1%} {st(x['2018-06':'2026-12-19'])[1]:.0%}")
+for lev in (2, 3):
+    x = mo.where(up, book(P, lev)) - sw
+    print(line(f"baseline pullback {lev}x", x["2020-03-03":"2026-12-19"]), f"| 2018+ {st(x['2018-06':'2026-12-19'])[2]:.1%} {st(x['2018-06':'2026-12-19'])[1]:.0%}")
+print("\nDD episodes 2018-06+: baseline vs vol-scaled 30% cap 1.5x")
+ex = (.3 / (mo.rolling(20).std() * 252 ** .5)).shift().clip(upper=1.5).fillna(1)
+sm = mo * ex - (ex - 1).clip(lower=0) * .06 / 252 - ex.diff().abs().fillna(0) * .001
+for k, x in (("base", mo.where(up, book(P, 2)) - sw), ("vs1.5", sm.where(up, book(P, 2)) - sw)):
+    x = x["2018-06":"2026-12-19"]; e = (1 + x).cumprod(); dd = e / e.cummax() - 1
+    for _ in range(5):
+        t = dd.idxmin(); p = e[:t].idxmax(); rec = (e[t:] >= e[p]); end = rec.idxmax() if rec.any() else e.index[-1]
+        print(f"{k} DD {dd[t]:.0%} {p.date()}..{t.date()} rec {end.date()}  QQQ {c[t] / c[p] - 1:+.0%}")
+        dd[p:end] = 0
+    print(f"{k} yearly " + " ".join(f"{d.year % 100}:{v:+.0%}" for d, v in ((1 + x).resample('YE').prod() - 1).items()))

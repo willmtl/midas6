@@ -7,11 +7,12 @@ from swing_scanner import pit_top
 sw = trend(Q, "sma200")
 
 
-def tp(W, X, k):
-    """research: sell a name at the close once it is up k from its entry close; it stays in cash until a later month re-picks it"""
+def tp(W, X, k, stop=None, trail=False):
+    """research: sell a name at the close once it is up k from its entry close, or (stop) down stop from its entry close
+    (trail: from its highest close since entry); it stays in cash until a later month re-picks it"""
     W = W.fillna(0)
     B, P, out = W.values, X[W.columns].reindex(W.index).values, W.values.copy()
-    ent, sold = np.full(B.shape[1], np.nan), np.zeros(B.shape[1], bool)
+    ent, sold, hi = np.full(B.shape[1], np.nan), np.zeros(B.shape[1], bool), np.full(B.shape[1], np.nan)
     for i in range(len(B)):
         new = i and W.index[i].month != W.index[i - 1].month
         for j in range(B.shape[1]):
@@ -21,10 +22,11 @@ def tp(W, X, k):
             if new:
                 sold[j] = False
             if np.isnan(ent[j]) and not sold[j]:
-                ent[j] = P[i, j]
+                ent[j] = hi[j] = P[i, j]
+            hi[j] = max(hi[j], P[i, j])
             if sold[j]:
                 out[i, j] = 0
-            elif P[i, j] / ent[j] - 1 >= k:
+            elif P[i, j] / ent[j] - 1 >= k or stop and P[i, j] / (hi[j] if trail else ent[j]) - 1 <= -stop:
                 out[i, j], sold[j], ent[j] = 0, True, np.nan
     return pd.DataFrame(out, W.index, W.columns)
 for N in (10, 20):
@@ -52,7 +54,8 @@ for N in (10, 20):
     V["base + only picks up over 126d"] = base * (X.pct_change(126, fill_method=None) > 0)
     V["base, switch QQQ > 150d"] = mom(X, sw=(Q > Q.rolling(150).mean()).reindex(X.index).fillna(False).astype(float), live=live)
     if os.environ.get("EQ") and N == 10:   # research: save the base book's daily equity for blending
-        e = {"mom": run(base, RX, "2018")} | {f"tp{int(k * 100)}": run(tp(base, X, k), RX, "2018") for k in (.1, .2, .3, .4, .5)}
+        e = {"mom": run(base, RX, "2018")} | {f"tp{int(k * 100)}": run(tp(base, X, k), RX, "2018") for k in (.1, .2, .3, .4, .5)} \
+            | {f"{'t' if t else ''}sl{int(x * 100)}": run(tp(base, X, 9, x, t), RX, "2018") for x in (.05, .1, .15, .2, .25) for t in (False, True)}
         (1 + pd.DataFrame(e)).cumprod().to_csv(os.environ["EQ"])
     for k, W in V.items():
         r = run(W, RX, "2018")
