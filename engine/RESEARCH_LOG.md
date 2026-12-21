@@ -11954,7 +11954,7 @@ Status: 2.50 all-period is reached on one cell, OOS 2.31; threshold neighbours n
 - Tails (c6 a1.5 VIX>13): worst day -7.2%, best +10.1%; Sharpe without best 5 / 10 days 2.38 / 2.23; best+worst 10 cut 2.75;
   worst month -7.0%, 26% negative months; rolling 252d Sharpe min -0.22, median 2.25.
 - Years: 2020 +104% (3.57), 2021 +3% (0.31), 2022 +111% (3.45), 2023 +36% (2.64), 2024 +3% (0.26), 2025 +81% (3.14),
-  2026 +103% (3.42). Two flat years (2021, 2024: calm, VIX mostly 12-20); the Sharpe comes from 5 strong years.
+  2026 +103% (3.42). Two flat years (2021, 2024); the Sharpe comes from 5 strong years.
 - c6 is the top of the tested calendar counts again (c5 a1.5 VIX>15 2.50).
 Verdict: Sharpe 2.5 is reached on the stack alone over 2020-03..2026 (2.50-2.53 gate only, 2.55-2.57 with the VIX/VIX3M cut),
 on a plateau of thresholds. Not reached in any sub-period but IS: 2024+ 2.30-2.49, 2021+ 2.34-2.39, without the best 5 days
