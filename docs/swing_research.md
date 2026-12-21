@@ -1154,6 +1154,23 @@ The fixed list (today's winners) adds about 2-3% per trade; the rules still earn
 hindsight. A wider PIT universe doubles the signals (less idle cash) at a lower mean. Dollar volume alone is unusable:
 adjusted price x raw volume ranks reverse-split penny stocks at the top.
 
+## Target picked per trade, 10-30% (`target_rules.py`; scanner all 68, RSI(2) < 5, 5 slots; CAGR / DD)
+| Target | trades | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|
+| fixed +10% | 493 | 15.7% / -49% | 18.2% / -49% | 13.1% / -31% |
+| fixed +15% | 425 | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+| fixed +20% | 392 | 11.9% / -43% | 12.7% / -43% | 10.8% / -32% |
+| fixed +25% | 383 | 14.1% / -44% | 17.2% / -44% | 10.9% / -36% |
+| fixed +30% | 377 | 13.6% / -51% | 15.8% / -51% | 11.3% / -35% |
+| 1.0 x vol (63d std x sqrt 42) | 415 | 15.0% / -43% | 15.2% / -39% | 14.5% / -43% |
+| 1.5 x vol | 394 | 14.6% / -50% | 19.2% / -50% | 10.0% / -37% |
+| back to the 20d high | 424 | 15.6% / -46% | 16.3% / -46% | 14.7% / -28% |
+| back to the 50d average | 452 | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% |
+- Not monotonic (+15% 19.6, +20% 11.9, +25% 14.1): with 5 slots, which trades get a slot shifts with the target. +15% is
+  a lucky pick; any 10-30% target gives 12-20%, all above SPY 8.3%.
+- Back to the 50d average (clipped 10-30%, median 10%) is the best rule and steady in both halves; the scanner uses it.
+- Judgment per trade can't be backtested; the 12-20% spread is what the target choice is worth.
+
 Portfolio 2017-2026 (swing_pit.py; ranked, 0.2% cost, daily mark-to-market, CAGR / max DD; SPY 13.9% / -34%):
 
 | Universe | N | trades | cash idle | idle in SPY |
@@ -1318,3 +1335,16 @@ Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clear
 | 5% day | 258 | 7.9 | 15.1 / -29 | 15.6 / -26 | 9.2 / -33 |
 
 Nothing beats the playbook in both samples (4% day, RSI 35 / 30 stay). `GRID=1` on swing_portfolio.py prints the ST N=7 cell.
+
+## RSI(2) < 5 vs RSI(14) < 25 (`rsi14_vs_rsi2.py`; scanner all 68, 5 slots; CAGR / DD)
+- Not the same signal: 66% of RSI(14) < 25 signals have RSI(2) < 5 within 3 sessions, but only 11% of the 5243 RSI(2)
+  signals have RSI(14) < 25 (28% have RSI(14) < 30). RSI(14) < 25 is a rarer subset (893): long slides, not short dips.
+| Trigger | Target | trades | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|
+| RSI(2) < 5 | 50d avg | 452 | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% |
+| RSI(2) < 5 | +15% | 425 | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+| RSI(14) < 25 | 50d avg | 241 | 11.4% / -43% | 10.1% / -36% | 12.5% / -43% |
+| RSI(14) < 25 | +15% | 246 | 10.2% / -43% | 7.5% / -43% | 12.7% / -42% |
+| RSI(14) < 30 | 50d avg | 334 | 10.7% / -56% | 10.0% / -56% | 11.1% / -34% |
+- RSI(14) has a higher mean per trade (3.7%) but fires too rarely to keep 5 slots busy; money waits in SPY. Below SPY
+  since 2013 (14.1%). One run with a partial yfinance download gave RSI(2) 15.6% / -56%: results move with the data.
