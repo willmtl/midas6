@@ -12397,3 +12397,47 @@ Unsure / not fixed:
   - return_lab COMBO picks its recipe in-sample.
   - strategy_g TTM can span a missing quarter.
 - **Rerun needed:** every script above. Nothing was verified on real data.
+
+Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
+and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
+bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
+raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
+when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+## 2026-12-21 Weekly double calendar D on single Mag 7 names (`experiments/mag7_dcal.py`, `reports/mag7_dcal.md`)
+- Question: hold a single name (e.g. MSFT from a 4% day swing trade) and run the stack's D calendar on it instead of QQQ?
+- D rules (0.15-delta 7d put + call shorts, same strikes ~30d long, weekly, $0.65/leg), EOD chains 2020-03 to 2026-12-21, 157 cycles per name.
+- Per cycle on debit, mean / median / win, mid | half way to far side: MSFT -5.0 / -2.2 / 46% | -7.6 / -9.6 / 32%;
+  AAPL +4.8 / +2.0 / 52% | -0.9 / -3.4 / 44%; NVDA -1.7 / -2.7 / 45% | -6.5; AMZN +2.3 / +0.7 / 51% | -2.5 / -3.8 / 43%;
+  META +3.4 / +2.6 / 57% | -2.4 / -1.7 / 45%; GOOGL +1.8 / +0.1 / 50% | -8.9 / -9.1; TSLA +4.2 / +2.2 / 55% | +0.8 / -0.4 / 49%.
+  QQQ reference (dcal_keep.py): +3.41% mid, +1.70% at 25% fill.
+- Stock + D 3%/wk vs stock alone (mid): MSFT 13.94/0.55/-43.98 vs 15.23/0.62/-37.56; AAPL 27.38/0.98 vs 24.90/0.88;
+  NVDA 54.69/1.06 vs 55.99/1.09; AMZN 17.52/0.64 vs 15.80/0.59; META 22.05/0.71 vs 20.91/0.65; GOOGL 24.37/0.84 vs 23.00/0.79;
+  TSLA 38.37/0.85 vs 35.69/0.80. Mid gains vanish at half fill (all but TSLA negative).
+- Verdict: refuted, the QQQ edge does not carry to single names once fills are realistic; MSFT loses even at mid.
+- Caveats: weekly booking, not daily marks; pre-2024 rates are annual averages (FRED 403 here, ThetaData free tier rates 2024+ only).
+
+### 2026-12-21 TODO for an agent with the stack/swing data: no-margin full mix, fixed and by market type (not tested)
+Needs `engine/.cache/stack_equity.csv` ("A+3D take 4x, wait", 15:50) and `engine/.cache/swing_entry.csv` (pullback10), both absent from
+the machine that wrote this. Inputs already in the repo or public: XLE / non-tech wheels `engine/reports/wheel_diversify_equity{,2,3}.csv`,
+MR K5 above 200d and BTC 20d trend from `backend/sharpe3.py` (yfinance).
+Constraint (user): **no margin**. Weights sum to 1.0 of equity; whole QQQ contracts; rebalance monthly (also report daily); 0.2% per
+switch of weight. Periods: all 2020-03+ | IS to 2022 (pick here only) | OOS 2023+ | 2024+ | the 2021-11-19..2022-12-28 slide.
+Report CAGR / DD / Sharpe, worst day / month / year, and which sleeve drove the max-DD window.
+1. **Fixed no-margin mix.** The round-4 overlay (stack 1 + MR .4 + BTC .15 + XLE .25 + basket .25 = 2.72 / OOS 2.54 on ~2.05x gross)
+   scaled to 1x: stack .49, MR .20, BTC .07, XLE .12, basket .12. Then the same with the pullback10 sleeve (5 slots x 6%, funded
+   from the stack's share while a trade is open). Expected Sharpe ~2.7-2.8, CAGR ~35% (estimate only).
+   - Fix first: BTC weekend returns are dropped by reindexing to stock sessions (sharpe3.py L92/L94 and indicators). Compound
+     Sat/Sun into Monday and add 10 bp per switch.
+   - The basket is unusable at small account sizes (one contract per name). Also run a 3-4 name version (e.g. KO, PEP, JNJ, XOM).
+2. **Weights by market type** (partial shifts, not all-in: all-in switching is refuted above). Regimes as in the H4 rule:
+   calm rise = QQQ > SMA200 and VXN < its 252d median; choppy = QQQ > SMA200, VXN >= median; slide = QQQ < SMA200 (prior close).
+   Starting grid (pick on IS only):
+   | regime | stack | MR | BTC | XLE + basket |
+   |---|---|---|---|---|
+   | calm rise | .60 (calendars off if VIX < 15) | .15 | .10 | .15 |
+   | choppy | .50 | .20 | .05 | .25 |
+   | slide | .40 (+ H4 call spreads) | .10 | 0-.05 | .30, rest cash for pullback10 |
+   Pass only if it beats the fixed mix of step 1 OOS (2023+) in Sharpe and is not worse in the 2021-22 slide. Fresh-seed or
+   jittered check as for H4. Earlier lessons: vol targeting and rolling risk parity cut Sharpe (they underweight the stack);
+   calendars only when VIX > 15 cut the stack DD from -15 to -11 at higher Sharpe.
