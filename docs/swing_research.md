@@ -1548,3 +1548,13 @@ Swing trades on the playbook rules (+20 / 21d / no stop, ranked, 0.2% cost) take
 | 50/50 swing Mag 7 only N=10 (idle QQQ) + momentum | | 34.0/−26/1.43 | |
 
 Swing trades on the full list add ~6 pts a year on top of the momentum book at about the same drawdown; swing trades on the Mag 7 alone are too rare (32 in 14 years) to matter. Both the Mag 7 and the ST list are chosen with hindsight.
+
+## Biotech (DNA and peers; backend/biotech.py, 2026-12-21)
+
+50 biotech names picked today (survivors only, so optimistic), 2016+, vs XBI.
+
+Crash-bounce trades (+20 / 21d / no stop): 2nd dip < 35: n 167, mean 3.0%, win 56%, worst −62%; 2nd dip < 30: n 47, −1.0%, worst −73%; RSI first < 25: n 232, 3.4%, worst −68%. DNA: 4 trades (−1%, +20%, −28%, −16%). Portfolio, idle in XBI above its 200d: N=10 all rules 6.9/−54, N=7 4.9/−58.
+
+Momentum, monthly (CAGR / DD / Sharpe): XBI 7.9/−64/0.40; equal weight 25.6/−50/0.85 (survivor list); top 2 by 126d 21.1/−81; top 2 by 252d + XBI switch 39.7/−73; top 5 by 126d 50.2/−57/1.03, + switch 36.4/−52; top 5 by 252d 26.0/−59.
+
+Neither technique works on biotech: crash-bounce trades average 3% with −60 to −70% worst cases (binary trial and financing risk; the mega-cap edge is 6.7%), and momentum flips from 21% to 50% with the lookback and holding count, with −50 to −80% drawdowns.
