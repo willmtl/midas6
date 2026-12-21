@@ -274,7 +274,7 @@ def _usd_factor_matrix(tickers, midx):
             fac[tk] = np.nan; continue
         if ccy not in ccy_ser:
             ccy_ser[ccy] = _fx_monthly(ccy, midx, frm)
-        fac[tk] = ccy_ser[ccy].values * (0.01 if suf == "L" else 1.0)
+        fac[tk] = ccy_ser[ccy].values * (0.01 if suf in ("L", "JO") else 1.0)   # LSE pence, JSE cents
     return fac, ccy_ser
 
 
@@ -589,6 +589,12 @@ def build():
                 bankrupt_tk.add(_tk)
         print(f"bankruptcy set: {len(bankrupt_tk)}/{len(delisted_sector)} delisted names flagged distress -> -100% on delist", flush=True)
     stock_m = _monthly_close(stock_daily).reindex(midx)
+    # a name that stopped trading mid-month would carry its stale last close to that month-end: it'd stay
+    # selectable and its hold "end" would look alive. Blank month-ends > 7 days after its last bar.
+    _glast = max((df.index.max() for df in stock_daily.values() if len(df)), default=None)
+    for _tk, _df in stock_daily.items():
+        if _tk in stock_m.columns and len(_df) and _df.index.max() < _glast - pd.Timedelta(days=7):
+            stock_m.loc[stock_m.index > _df.index.max() + pd.Timedelta(days=7), _tk] = np.nan
     smom6 = stock_m.pct_change(6)     # per-stock 6-month price momentum (for the growth-sector 'buy the winner' rule)
     smret_m = stock_m.pct_change()    # per-stock MONTHLY returns (downside-correlation / diversification metric)
     def _rsi10_monthly():
@@ -5112,13 +5118,16 @@ def build():
         # so picks are on record before their returns exist; forward_score.py scores them from raw closes
         _led = Path("/app/.data/studies/forward_ledger.jsonl")
         _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
-        if str(live_month["date"])[:10] <= pd.Timestamp.today().strftime("%Y-%m-%d") and str(live_month["date"])[:10] not in _done:
+        # once the new month has a bar, tr[-1] is that (future) month-end: freeze the latest formation date already passed
+        _today = pd.Timestamp.today().strftime("%Y-%m-%d")
+        _frz = next((t for t in reversed(tr) if str(t["date"])[:10] <= _today), None)
+        if _frz is not None and str(_frz["date"])[:10] not in _done:
             with _led.open("a") as fh:
-                fh.write(json.dumps({"date": str(live_month["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
-                                     "reconciled": _ok, "exposure": live_month.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                fh.write(json.dumps({"date": str(_frz["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
+                                     "reconciled": _ok, "exposure": _frz.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
                                      "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
-                                               for p in live_month["picks"] if p.get("ticker")]}, default=str) + "\n")
-            print(f"forward ledger: froze {str(live_month['date'])[:10]}", flush=True)
+                                               for p in _frz["picks"] if p.get("ticker")]}, default=str) + "\n")
+            print(f"forward ledger: froze {str(_frz['date'])[:10]}", flush=True)
         sys.exit(0)
 
     if os.environ.get("FLAGSHIP_TRACE"):
@@ -6602,6 +6611,7 @@ def main():
         print("Saved BacktestResult[survivorship_smallcap]", flush=True)
     except Exception as e:
         print("DB save failed:", e, flush=True)
+        raise   # non-zero exit so the recompute task reports it
 
 
 if __name__ == "__main__":

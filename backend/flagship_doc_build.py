@@ -666,6 +666,8 @@ def sector_chips(m):
 
 blotter = []
 for m in D["months"]:
+    if m["basket_ret"] is None or m["spy_ret"] is None:
+        continue
     picks = m["picks"]
     npos = sum(1 for p in picks if p["ret"] is not None)
     nskip = len(m["skipped"])

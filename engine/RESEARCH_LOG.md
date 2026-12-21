@@ -12302,3 +12302,27 @@ Unsure / not fixed:
 - **fixed** `ground_earnings.py` guidance_for: window was `abs(days) <= 30`, so a snapshot up to 30d *before* the report counted as guidance; now post-report only `0 <= days <= 30`.
 - **fixed** `backend/backfill_short_interest.py`: foreign tickers (X.TO, X.L) were stripped to X and booked the US namesake's FINRA short interest; now US-only.
 - **unsure / not changed**: backfill_analyst_ratings maps .TO names to US symbols (documented as intended; may hit a different company); forward_score books missing picks as 0% (cash) rather than renormalising (listed in `missing`); tv_push_watchlist delete-before-create; expand_holdings shrink guard; fetch_corp_actions unadjustedValue; h4_c_live_scan pin bypass; ROTATION_REGIME race; fetch_ust_rates 6-week bill.
+
+### 2026-12-21 (19) — bug review: survivorship flagship + scheduled study scripts
+- **fixed** `backend/survivorship_smallcap_study.py`:
+  - Forward ledger froze `tr[-1]`. Once the new month had a bar, that was the future month-end, so nothing froze in most months. It now freezes the latest formation date ≤ today.
+  - Stale delisting prints: a name that stopped trading mid-month kept its last close at that month-end. It stayed selectable, and a bankrupt-set pick escaped −100%. Month-ends more than 7 days after a name's last bar are now blanked (only names that stopped > 7 days before the newest bar).
+  - JSE (.JO) prices are in cents: now scaled ×0.01 like LSE pence.
+  - A failed DB save now re-raises, so the recompute task sees it.
+- **fixed** `vol_shock_study.py`: down-shock `cont_pct` was `100 − wr`, but `wr` already counts f<0 as a win. Continuation and reversal were swapped for every down row.
+- **fixed** `burst_scan.py`: `abs(ts) >= 2` called significantly negative exits robust; now `ts >= 2`.
+- **fixed** `strategy_lab.py` B_value: picked negative-P/B names as cheapest; now P/B > 0.
+- **fixed** `backend/flagship_doc_build.py`: the blotter crashed on a month with `basket_ret`/`spy_ret` None; that month is now skipped.
+- **fixed** `value_ranking_lab.py`, `factor_lab.py`: mktcap used the back-adjusted close (future-split leak into EY/FCF/PS/EV and the size filters); now `as_traded_close × shares`.
+- **fixed** `_ret_delist` now gets `daily=` in value_ranking_lab, factor_lab, portfolio_blender, strategy_lab, backtest_lowpb and profitability_guard_study. Without it, a mid-month delisting crash booked 0%.
+- **fixed** `backend/finviz_rotation_study.py`: returns were taken on the as-traded close, so splits were booked as ±returns and mid-month delistings dropped out. Returns now use the adjusted close via `_ret_delist(daily=)`.
+- **not changed / unsure (needs a decision or a bigger rework)**:
+  - SI% denominator split basis (survivorship line ~1145; feeds live `exclude_si_pct`).
+  - The trap gate `ni.shift(4)` on monthly panels: is the intent the previous quarter or a year ago? The NaN→True under `~` affects 6 scripts.
+  - The stored backtest books the partial current month as a full month.
+  - analyst_revision_book: targets divided by the adjusted close; `fr.notna()` selection survivorship; universe from today's mcap.
+  - P/B mixes post-split price with pre-split reported shares, and price_basis uses the yfinance split cache rather than CorporateAction.
+  - v2_strategy cash slot weight under invvol.
+  - backtest_concept / portfolio_blender / strategy_lab same-close entry.
+  - Smaller items: burst_scan insider_buy_90d label and `or` on a 0 score; vol_shock today-mcap buckets; darkpool forward-fill; congress weekend filing date.
+- Reruns: survivorship flagship (BacktestResult + live picks), all the studies above.

@@ -83,7 +83,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, rev, fcf, debt, gross = map(R, (shares, equity, ni, rev, fcf, debt, gross))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-reported shares (no future-split leak)
 
     # ---- candle-derived panels (A/D accumulation, momentum, vol) ----
     adl_m, vol_m = {}, {}
@@ -155,12 +155,12 @@ def build():
                     if len(row):
                         pick = row.idxmin()
                 if pick is not None:
-                    r = _ret_delist(px[pick], date, ndate)
+                    r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         w = (1.0 / volp.loc[date, pick]) if (invvol and pd.notna(volp.loc[date, pick])
                                                              and volp.loc[date, pick] > 0) else 1.0
                         slot_nf.append(float(r)); w_nf.append(float(w)); slot_fb.append(float(r)); continue
-                er = _ret_delist(etf_m[etf], date, ndate) if etf in etf_m.columns else None
+                er = _ret_delist(etf_m[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None) if etf in etf_m.columns else None
                 if er is not None and np.isfinite(er):
                     slot_fb.append(float(er))
             if slot_nf:
