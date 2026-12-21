@@ -1675,3 +1675,20 @@ Nothing cuts the −33% without giving up return. Swing stops deepen the drawdow
 | wait ≤ 5d: close > signal high | 38, 5.2% | 119, 7.0% | 59.4/−30 | 54.6 | 64.3 |
 
 Market gates all lose: the 4% day signal fires while the market is still weak, and waiting for QQQ or VIX to turn drops the best trades. Waiting for the stock itself to confirm wins in both periods, and every wait of 2-5 sessions beats the base (a plateau, not one lucky setting). Rule: after the 4% day, buy at the next open after the first close above the 4% day's close within 3 sessions; no confirmation, no trade. 60.6/−30 vs 58.3/−33.
+
+### Buying during the 4% day at +2% / +3% (backend/mix_intraday.py)
+
+Limit at prior close x 1.02 / 1.03 on a day after a WATCH (or the open if it gaps above); +20% / 21d / no stop; mix N=5, idle cash in the momentum book. Trades (4% day rules) n, mean, win 2013-19 | 2020+; mix CAGR / DD 2013+ | 2013-19 | 2020+.
+
+| entry | trades 2013-19 | 2020+ | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|
+| next open after the 4% close (base) | 42, 4.9%, 71% | 166, 8.3%, 81% | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| at the 4% day close (15:50) | 37, 6.3%, 74% | 145, 4.2%, 68% | 57.5/−33 | 53.8/−26 | 61.4/−33 |
+| +2% intraday, hindsight: only days that closed 4% | 37, 6.8%, 81% | 142, 10.2%, 87% | 63.2/−31 | 57.2/−26 | 69.4/−31 |
+| +3% intraday, hindsight | 37, 6.2%, 78% | 142, 9.9%, 84% | 62.0/−31 | 56.4/−26 | 67.8/−31 |
+| +2% intraday, every WATCH day, held 21d | 456, 4.0% | 1002, 4.1%, worst −56% | 48.3/−51 | 50.2/−25 | 46.4/−51 |
+| +3% intraday, every WATCH day, held 21d | 251, 4.5% | 622, 5.0%, worst −47% | 50.3/−47 | 51.2/−26 | 49.4/−47 |
+| +2%, sold at the close if no 4% signal | | | 51.7/−32 | 47.9/−27 | 55.6/−32 |
+| +3%, sold at the close if no 4% signal | | | 54.1/−33 | 48.6/−28 | 59.8/−33 |
+
+The +2-3% fill is worth ~5 pts a year on the days that do close +4%, but intraday you can't tell those from the false starts: +2% touches without a 4% signal are 92 a year (+3%: 50) vs ~13 real signals, mean −0.2% / −0.4% each sold the same close (−0.4% / −0.6% after cost), and held 21 days they are ordinary trades with deep losers. Net, buying at +2-3% loses to waiting for the close. Untested: an intraday rule that separates the two (time of day, volume by the hour; needs intraday bars).
