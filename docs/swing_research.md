@@ -1568,3 +1568,11 @@ State entries (n, mean, win, excess vs SPY): BETA UP 2178, 1.2%, 57%, 0.0%; BETA
 While in state, next-day excess vs SPY annualized: BETA UP −0.4%, BETA DOWN 4.2%, DECOUPLING 4.7%, STABLE 4.3%. DECOUPLING is sticky (494 entries, 45,905 days in state).
 
 No edge: every state entry does as well as or worse than a random day. It describes the stock's relationship to SPY; it does not predict returns.
+
+### Beta drift inside existing books (backend/beta_drift_combo.py)
+
+Mag 7 momentum (top 2 by 126d + QQQ switch, 2013+, CAGR / DD / Sharpe): base 53.4/−32/1.51. Skip names at rebalance: DECOUPLING 39.5/−31/1.30, BETA DOWN 47.3/−36/1.39, both 33.1/−39/1.14, only BETA UP 24.7/−46/0.86. Drop a held name to cash on the day its state turns: DECOUPLING 35.6/−28, BETA DOWN 47.7/−32, both 30.6/−30. Every filter costs return; the small drawdown cuts come from sitting in cash.
+
+Crash-bounce trades (ST list 2013+, +20 / 21d / no stop, n 256): base 8.0%; for trades still open at day 21: hold to 42d 11.5%, hold to 63d 13.6%; stay while BETA UP 8.4%, stay while not BETA DOWN/DECOUPLING (max 42d) 10.5%, (max 63d) 11.9%. The state exits lose to simply holding longer. By state on the signal day: STABLE 137, 8.7%; BETA DOWN 26, 9.4%; DECOUPLING 52, 6.8%; BETA UP 41, 6.4% (small samples).
+
+No use as a hold or combined filter either. The finding is that open bounce trades do better held 42-63 days than 21.
