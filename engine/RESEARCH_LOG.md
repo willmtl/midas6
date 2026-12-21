@@ -12035,3 +12035,8 @@ trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wh
 - `wheel_held_spread` / `wheel_overlay_grid`: options closed early (rolled, took, stopped) still marked open until their expiry, so the "idle" and "put/call open" masks were wrong. The overlay_grid row cache key now includes a crc32 of the SIT/GATE names, so new gates no longer reuse stale rows.
 - `wheel_held_spread` / `wheel_batch16_common`: `np.interp` matched-DD benchmarks ran on unsorted DD arrays (leverage order is not DD order at the ends), so the result was garbage there. The arrays are now sorted.
 - Not fixed, noted: `gex_regime` AT=15:50 decisions use same-day close GEX and volume (same class as the QUOTE gate look-ahead). `activist_13d`: EDGAR form.idx lists each 13D under both the subject and the filer. A corporate filer with Form 345 issuer records becomes a false event on its own ticker. No clean fix from form.idx alone (the accession prefix is often a filing agent).
+
+Real 1h/4h follow-up (Polygon 5m: 1h/4h MACD histogram fading, 1h RSI off > 70, while up >= 3%): 9 rules 2.44-2.46 Sharpe,
+CAGR -0.1 to -0.4, DD -10.98. Refuted. Missing 65 chains irrelevant: the ceiling uses all 162 trades.
+Long calls / spreads instead of shares (swing_longcalls.py): leverage only, 10% ITM call w5% 49.47 / 2.33, ATM w5% 52.90 / 2.28 / -12.11,
+spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing slot open: no swing-period overlay can cut it.

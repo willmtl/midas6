@@ -86,3 +86,39 @@ g = G.copy(); los = g.r < 0
 g.loc[los, 'path'] = [' '.join(['1.00000'] * len(p.split())) for p in g.loc[los, 'path']]; g.loc[los, 'r'] = 0.0
 for w, S in ((.3, 5), (.5, 5), (1.0, 5)):
     R, N = sleeve(g, S); print(f"{f'ceiling: losers flattened, w{w:.0%} S{S}':66s} {st(CAP * (1 + (1 - w * N) * sr + w * R).cumprod())}")
+
+# real 1h / 4h momentum slowing (Polygon 5m bars, signal read at the session's last bar, call sold at the close), covered trades
+def macd_h(c): m = c.ewm(span=12).mean() - c.ewm(span=26).mean(); return m - m.ewm(span=9).mean()
+def rsi(c, n=14): d = c.diff(); return 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / n).mean() / (-d.clip(upper=0)).ewm(alpha=1 / n).mean())
+def intraday(x):
+    i0 = sess.get_loc(x.d_in); idx = sess[max(0, i0 - 15):i0 + len(x.path.split())]
+    b = pd.concat([D.bars_5m(x.t, f'{d:%Y-%m-%d}') for d in idx]).close
+    h1 = b.resample('60min', offset='30min').last().dropna(); h4 = b.resample('240min', offset='30min').last().dropna()   # 4h: 9:30-13:30, 13:30-16:00
+    m1, m4, r1 = macd_h(h1), macd_h(h4), rsi(h1)
+    day = lambda s: s.groupby(s.index.date).last()
+    f = pd.DataFrame({'h1_fall': day((m1 > 0) & (m1 < m1.shift()) & (m1.shift() < m1.shift(2))),
+                      'h4_fall': day((m4 > 0) & (m4 < m4.shift())),
+                      'h1_rsi': day((r1 < 65) & (r1.rolling(7).max() > 70))})
+    f.index = pd.to_datetime(f.index); return f.reindex(sess[i0:i0 + len(x.path.split())]).fillna(False).values
+SIG = {}
+for i in cov:
+    try: SIG[i] = intraday(G.loc[i])
+    except Exception as e: print('no 5m', G.loc[i, 't'], e)
+cur = {}
+POL2 = {}
+for j, nm in enumerate(('1h MACD fading', '4h MACD fading', '1h RSI off >70')):
+    for lbl, rule in (('weekly +5%', (4, 9, 1.05)), ('weekly +3%', (4, 9, 1.03)), ('2-day +1%', (1, 4, 1.01))):
+        POL2[f'{lbl} on {nm}, up >=3%'] = (lambda j, rule: lambda k, s, p: rule if up(s, .03) and cur['s'][k, j] else None)(j, rule)
+print()
+tails({i: base[i][-1] - 1 for i in SIG}, 'no calls (5m covered)')
+rows2 = []
+for lbl, pol in POL2.items():
+    P = {}
+    for i in SIG: cur['s'] = SIG[i]; P[i] = overlay(G.loc[i], pol)
+    tails({i: v[-1] - 1 for i, v in P.items()}, lbl)
+    g = G.copy()
+    for i, v in P.items(): g.at[i, 'path'] = ' '.join(f'{a:.5f}' for a in v); g.at[i, 'r'] = v[-1] - 1
+    rows2.append((lbl, g))
+for w, S in ((.3, 5), (.5, 5)):
+    for lbl, g in [('no calls', G)] + rows2:
+        R, N = sleeve(g, S); print(f"{f'+ sleeve w{w:.0%} S{S} {lbl}':66s} {st(CAP * (1 + (1 - w * N) * sr + w * R).cumprod())}")
