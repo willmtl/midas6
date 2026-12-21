@@ -11458,3 +11458,12 @@ full | IS 2020-23 | OOS 2024+:
 | + k0 w20% S5 | 43.93 / 2.33 / -10.98 \| 46.53 / 2.48 / -6.29 \| 40.64 / 2.14 / -8.89 | 44.94 / 2.35 / -10.98 \| 47.22 / 2.50 / -6.99 \| 42.04 / 2.18 / -9.19 |
 | + k0 w50% S10 | 43.63 / 2.26 / -10.98 \| 46.50 / 2.37 / -7.35 \| 40.00 / 2.11 / -8.89 | 44.56 / 2.28 / -10.98 \| 47.11 / 2.39 / -7.35 \| 41.31 / 2.15 / -9.19 |
 Read: pullback sleeve 5 slots x 6% lifts the live stack 2.36 -> 2.45 Sharpe, +3.1 CAGR, same DD, IS and OOS. Next-open entry adds nothing.
+
+### Baseline note (2026-12-21): "our wheel" = the full live stack
+The user's wheel is the whole live stack, not the bare put/call wheel: QQQ 7d 0.20-delta puts with 0.50-delta calls on weak days
+(down+intra), held-shares put spread, weekly double calendar 0.15 delta 3x (long ~30 DTE), monthly 2/8% OTM put spread re-bought
+after a +3% rally with 4x take profit. Baseline for every comparison: stack_iter_check.py "A+3D take 4x, wait", 44.90 / 2.36 / -10.98
+(IS 46.77 / 2.53, OOS 42.52 / 2.17) on the 15:50 window; dump with `engine/experiments/swing_wheel/stack_equity_dump.py`.
+The bare-wheel rows above (27.24 / 1.62 / -10.75) understate the bar. Against the stack:
+- all-in switch to swing trades (best: pullback10 30.20 / 1.04 / -40.40): far worse, refuted as a replacement.
+- pullback10 sleeve 5 slots x 6% funded from the stack while open: 47.99 / 2.45 / -10.98, IS 50.99 / 2.59, OOS 44.20 / 2.27: the only swing use that beats it.
