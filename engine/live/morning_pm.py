@@ -77,13 +77,13 @@ def real(day, exp, strike, below=None):
     return q.iloc[np.abs(q.strike - strike).argmin()] if len(q) else None
 
 
-def morning(bt, f, row, dl):
+def morning(bt, f, row, dl, right="P"):  # right: the shared MORN_CODE passes it; puts only here
     """The put sold pre-market instead of at the close: same expiration, delta at the pre-market spot nearest dl."""
     p = quotes(f, row.expiration)
     if p is None or p.empty:
         return None
     r = p.iloc[np.abs(np.abs(vol.bs_delta(WH.O[f], p.strike, p["T"], p.iv, "P", bt.rate[f])) - dl).argmin()]
-    return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
+    return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, iv=r.iv, expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
 
 
 def main():

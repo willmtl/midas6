@@ -3,7 +3,7 @@
 Only videos whose transcript was already fetched (transcript not null), so each video is analyzed once.
 shortcut: waits for each batch in-process; if killed mid-wait that batch's results are dropped and re-bought next run.
 """
-import json, os, time, urllib.request
+import json, os, re, time, urllib.error, urllib.request
 
 from django.core.management.base import BaseCommand
 
@@ -11,7 +11,7 @@ from youtube.models import Video
 
 API = "https://api.anthropic.com/v1/messages/batches"
 MODEL = "claude-haiku-5-5"
-CHUNK = 5000  # requests per batch, ~60 MB (limit 256 MB)
+CHUNK = 500  # requests per batch: full transcripts reach ~400 KB each (batch limit 256 MB)
 KINDS = ["review", "unboxing", "comparison", "haul", "tutorial", "ad", "other"]
 SYSTEM = ("You label YouTube videos for brand analysis. List every commercial brand or product mentioned "
           "(companies, products, apps, games, films, shows; not people or places unless they are the brand). "
@@ -35,38 +35,69 @@ def call(url, body=None):
         return r.read().decode()
 
 
+def spread(b, t, slices=10):
+    """Mentions of the brand (or its product) in the FULL transcript, and the share of the video's tenths they fall in:
+    ~1.0 = the video is about it, 0.1 = said once."""
+    if not t:
+        return {}  # no transcript: unknown, not "never said"
+    names = "|".join(re.escape(x.lower()) for x in (b["brand"], b["product"]) if x)
+    hits = [m.start() for m in re.finditer(rf"(?<!\w)(?:{names})(?!\w)", t.lower())] if names else []
+    return {"count": len(hits), "share": len({h * slices // len(t) for h in hits}) / slices}
+
+
 def request(v):
     text = (f"Title: {v.title}\nChannel: {v.channel}\nTags: {v.tags}\n\nDescription:\n{v.description[:3000]}\n\n"
-            f"Transcript (start):\n{(v.transcript or '')[:8000]}")
+            f"Full transcript:\n{(v.transcript or '')[:400_000]}")   # ~100k tokens: a 10-hour stream at most
     return {"custom_id": v.video_id, "params": {
-        "model": MODEL, "max_tokens": 1024, "system": SYSTEM, "tools": [TOOL],
+        "model": MODEL, "max_tokens": 4096, "system": SYSTEM, "tools": [TOOL],
         "tool_choice": {"type": "tool", "name": "label"}, "messages": [{"role": "user", "content": text}]}}
 
 
 class Command(BaseCommand):
     help = "Fill Video.brands/main_brand/main_product/kind with Claude Haiku"
 
-    def handle(self, **_):
+    def add_arguments(self, parser):
+        parser.add_argument("--batch", help="collect an already-bought batch (e.g. after a crash) before buying new ones")
+
+    def handle(self, batch=None, **_):
+        failed = set()  # this run's failures: not bought again in the next batch, retried next run
         while True:
-            videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False)[:CHUNK])
-            if not videos:
-                return
-            batch = json.loads(call(API, {"requests": [request(v) for v in videos]}))
-            self.stdout.write(f"batch {batch['id']}: {len(videos)} videos")
+            if batch:
+                batch = json.loads(call(f"{API}/{batch}"))
+            else:
+                videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False).exclude(video_id__in=failed)[:CHUNK])
+                if not videos:
+                    return
+                batch = json.loads(call(API, {"requests": [request(v) for v in videos]}))
+                self.stdout.write(f"batch {batch['id']}: {len(videos)} videos")
             while batch["processing_status"] != "ended":
                 time.sleep(60)
-                batch = json.loads(call(f"{API}/{batch['id']}"))
+                try:
+                    batch = json.loads(call(f"{API}/{batch['id']}"))
+                except urllib.error.URLError as e:   # network blip: the paid batch is still there, keep waiting
+                    self.stderr.write(f"poll {batch['id']}: {e}")
             done = 0
             for line in call(batch["results_url"]).splitlines():
                 r = json.loads(line)
-                if r["result"]["type"] != "succeeded":
-                    continue  # errored/expired: stays null, retried next run
-                out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
-                main = next((b for b in out["brands"] if b["role"] == "main"), {})
+                failed.add(r["custom_id"])
+                if r["result"]["type"] != "succeeded" or r["result"]["message"].get("stop_reason") == "max_tokens":
+                    continue  # errored/expired/cut off: stays null, retried next run
+                try:
+                    out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
+                    brands = out.get("brands")
+                    brands = json.loads(brands) if isinstance(brands, str) else brands   # Haiku sometimes sends the list as text
+                    brands = [b for b in brands if isinstance(b, dict) and b.get("brand") and isinstance(b["brand"], str)]
+                except (TypeError, ValueError, KeyError, AttributeError, StopIteration):
+                    continue  # malformed or cut-off tool output: stays null, retried next run
+                t = Video.objects.values_list("transcript", flat=True).get(video_id=r["custom_id"]) or ""
+                out["brands"] = [{**b, **spread({"product": "", **b}, t)} for b in brands]
+                main = next((b for b in out["brands"] if b.get("role") == "main"), {})
                 Video.objects.filter(video_id=r["custom_id"]).update(
-                    brands=out["brands"], kind=out["kind"], main_brand=main.get("brand", "")[:200],
-                    main_product=main.get("product", "")[:200])
+                    brands=out["brands"], kind=out.get("kind", ""), main_brand=str(main.get("brand") or "")[:200],
+                    main_product=str(main.get("product") or "")[:200])   # Haiku sometimes sends null
+                failed.discard(r["custom_id"])
                 done += 1
             self.stdout.write(f"batch {batch['id']}: {done} labeled")
+            batch = None
             if not done:
                 return  # whole batch failed: don't loop forever

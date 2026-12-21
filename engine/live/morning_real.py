@@ -106,8 +106,9 @@ def morning(bt, f, row, dl, right="P"):
     T = row["T"] + T_OPEN
     iv = vol.implied_vol((p.bid + p.ask) / 2, S0, p.strike, T, right, bt.rate[f])
     dlt = np.abs(vol.bs_delta(S0, p.strike, T, np.nan_to_num(np.asarray(iv, float), nan=0.3), right, bt.rate[f]))
-    r = p.iloc[np.abs(dlt - dl).argmin()]
-    return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
+    k = np.abs(dlt - dl).argmin()
+    r = p.iloc[k]
+    return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, iv=np.asarray(iv, float)[k], expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
 
 
 def main():
