@@ -11955,6 +11955,11 @@ IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses
 9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
 (90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
 score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+  - vs live stack (S2.36; IS 2.57 / OOS 2.20): best overlay, IS-picked, is stack + 0.6 MR K5 above 200d + 0.15 BTC 20d trend: all 2.60, IS 2.89, OOS 2.38, CAGR 61%, DD -12%.
+    - Better in 5 of 7 years (worse in 2022: 3.25→2.62). Without the 10 best days: 2.31 vs 2.05.
+    - Blend 0.6 stack / 0.4 MR: OOS 2.22. TSMOM weight 0. TLT+GLD S2.10.
+  - Verdict: Sharpe 3 not reachable OOS. Keep the overlay as a candidate (+0.18 OOS Sharpe, needs margin).
+  - stack_equity_dump.py dropped: stack_equity.csv already exists in other worktrees.
 
 ## 2026-12-21: bug sweep, fixes that move past results (re-run before trusting older numbers)
 - Wheel (`engine/experiments/wheel.py`): equity was booked before the next-session fills (a session early, fed sizing); an open wing was overwritten on roll without being cashed; splits left the short leg's bid/spot unscaled (false rolls/takes); same-close fills settled a session late. All wheel/stack baselines before this date are off by these.
@@ -12040,3 +12045,20 @@ Real 1h/4h follow-up (Polygon 5m: 1h/4h MACD histogram fading, 1h RSI off > 70, 
 CAGR -0.1 to -0.4, DD -10.98. Refuted. Missing 65 chains irrelevant: the ceiling uses all 162 trades.
 Long calls / spreads instead of shares (swing_longcalls.py): leverage only, 10% ITM call w5% 49.47 / 2.33, ATM w5% 52.90 / 2.28 / -12.11,
 spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing slot open: no swing-period overlay can cut it.
+
+- 2026-12-21 Sharpe-3 rounds 2-5 (docs/swing_research.md):
+  - Refuted: hedged MR, residual reversion, vol-timing the stack, beta hedge.
+  - Plain 'down' wheels: XLE S1.05 (corr 0.1 with stack). A 23 non-tech wheel basket gets S1.33 (corr 0.18).
+  - Best overlay: stack + MR .4 + BTC20 .15 + XLE .25 + basket .25 = daily 2.72 / OOS 2.54, monthly 2.94 / OOS 2.73, CAGR 70%, DD -12%. Same without LLY.
+  - Fixes: FRED cache keys use today's date and fred.stlouisfed.org timed out, so today's keys were seeded from the *_202612 parquet copies. CAT has no full chain cache.
+
+- **Round 6: wider baskets.**
+  - 33 non-tech wheels S1.28 (IS 1.38 / OOS 1.22, corr 0.21); tech 16 S0.88 (IS 0.49, corr 0.29/0.37, IS picks weight 0); all 50 S1.24 (corr 0.28/0.34).
+  - Stack + MR .4 + BTC .15 + XLE .25 + nt33 .25: 2.71 / IS 2.95 / OOS 2.52; monthly 2.92 (OOS 2.71). Equal-risk sleeves (no return fit) k0.25: 2.67 / OOS 2.47, DD -14%.
+  - Wider basket adds nothing: wheels' positive corr with the stack caps the gain.
+- **Round 7: upper bound, long-only tangency over 62 streams** (stack, MR, BTC, TSMOM, TLT+GLD, 50 wheels).
+  - Full-sample fit (hindsight): S3.13 all, 2023+ 3.08, monthly 3.28, DD -5%; weights stack .34, KO .17, IBM .09, LLY .08, XLE .07, BTC .06. Sharpe 3 exists only in hindsight.
+  - IS-fit (2020-22): IS 3.93, OOS 1.34; piles into XLI .44 / XLP .33. Overfit.
+- **Round 8: walk-forward tangency** (refit yearly, expanding window), weight caps 1 / .3 / .2 / .1: 2023+ S1.86-2.04, below the stack alone (2.20; 2021+ 2.24). 2022 ≈ -0.1. Refuted.
+- **Round 9: long-vol hedge.** VIXY S-0.47 corr -0.23 (break-even -0.55); TAIL S-0.49 corr -0.29 (break-even -0.69). Best stack + 0.05 TAIL 2.36 / OOS 2.19 = no gain; VIXY lowers Sharpe. Refuted.
+- **Status after round 9:** best honest result stays stack + MR .4 + BTC .15 + XLE .25 + basket .25 = daily 2.72 / OOS 2.54, monthly 2.94 / OOS 2.73. Sharpe 3 reached only with hindsight weights (round 7); every out-of-sample fitting method lands at 1.3-2.5.

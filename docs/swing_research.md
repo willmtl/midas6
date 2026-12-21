@@ -2559,3 +2559,100 @@ Arithmetic: blending in an uncorrelated stream of Sharpe S2 gives √(S1²+S2²)
   - TSMOM on 8 ETFs (SPY EFA EEM TLT IEF GLD DBC UUP; 12-1 sign, inverse-vol, ~10% vol, monthly): Sharpe 0.34 in 2020+.
   - TLT+GLD only while SPY < 200d: Sharpe -0.04 in 2020+. Correlation with the wheel is -0.03 (2020-22) and 0.08 (2023+).
   - Both are too weak to lift the blend. **Refuted.**
+
+### Sharpe 2.5 on the live stack alone, no mixing (2026-12-21)
+
+Goal (user): "reach sharpe 2.5 without mixing". Base = live stack "A+3D take 4x, wait" (wheel + held-shares put spread +
+weekly double calendar 0.15 x3 + 2/8% put spread take 4x), daily equity `engine/.cache/stack_equity.csv` (copied from
+the rotation-ckl-366d dump), 2020-03-02..2026-12-18. Columns: CAGR% / DD% / Sharpe; periods all | to 2023 | 2024+ | 2021+.
+
+Stack variants already in the dump, Sharpe all | to 2023 | 2024+: wheel alone 1.82|1.91|1.71; A+3D base (mid) 2.33|2.50|2.12;
+take 3x 2.23|2.28|2.18; **take 4x 2.36|2.53|2.17**; take 5x 2.33|2.49|2.15; take 6x 2.33|2.50|2.13; held spread x0.5
+2.36|2.47|2.22; held spread x1.5 2.35|2.57|2.11. Plateau 2.23-2.36; 2024+ never above 2.22.
+
+**Exposure guards** (`backend/stack_guard.py`; signal on the prior close, exposure cut to w, rest in BIL, 0.2% cost per unit
+of exposure change; shortcut: splice on daily returns, a real cut means closing option legs):
+- stack 44.9/-11.0/2.36 | 46.8/-7.3/2.53 | 42.5/-9.2/2.17 | 38.0/-11.0/2.24.
+- Stack daily mean/std/Sharpe by prior-day quintile. QQQ 5d vol: 0.01-0.11 +5bp/1.02, 0.11-0.16 3.22, 0.16-0.21 3.98,
+  0.21-0.29 0.35, 0.29+ 3.25. VIX: <15.5 0.54, 15.5-17.5 1.55, 17.5-20.6 2.87, 20.6-25.3 4.44, 25.3+ 2.69.
+  VIX/VIX3M: <0.84 0.63, 0.84-0.87 2.67, 0.87-0.90 2.00, 0.90-0.95 2.87, 0.95+ 3.29. The stack earns most in stress.
+- High-vol guards lose: QQQ 5d vol >0.25/0.30/0.35/0.40/0.50 to 0.5x: Sharpe 2.25/2.23/2.33/2.36/2.39; to 0x worse
+  (1.65 at >0.25). VIX>25/30/35 also no gain.
+- VIX/VIX3M >1.05 to 0.5x: 42.6/-11.0/2.47 | 44.7/-7.3/2.68 | 39.9/-9.2/2.23 | 36.7/-11.0/2.29 (to 0x: 2.43). >1.0 to 0x 2.11,
+  >1.1 to 0.5x 2.39. Best of the grid, but one threshold, gain mostly pre-2024; not adopted.
+- Own drawdown < -3/-5/-7% to 0.5x: 2.10/2.25/2.29. Refuted.
+
+**VIX-level sizing** (`backend/stack_vix.py`, same splice, leverage borrowed at BIL). Stack by prior VIX, Sharpe to 2023 | 2024+:
+VIX <14 1.28|0.73, 14-16 5.49|-0.77, 16-18 1.04|2.47, 18-20 1.72|3.60, 20-25 3.56|5.75, 25-30 1.26|4.86, 30+ 4.20|2.18.
+Buckets flip between periods, so level rules are noise:
+- VIX<14/15/16/17 to 0.5x: Sharpe 2.36/2.36/2.37/2.33 (DD improves to -7.5..-8.0, CAGR -1.8..-4.9 pts); to 0x 2.15-2.32.
+- Cut calm + 1.5x above: VIX<15 0.5x, 15-35 1.5x: 60.8/-11.1/2.30 (2024+ 2.08); 2x everywhere above 15: 91.9/-14.9/2.25.
+- w = VIX/20 clipped at 1.5 / 2.0: 2.14 / 2.03.
+Verdict: no market-state rule takes the stack alone to 2.5; best 2.47 with 2024+ at 2.23.
+- **Against the live stack** (15:50 equity `stack_equity.csv` "A+3D take 4x, wait", copied from rotation-ckl-366d as backend/_stack_equity.csv, uncommitted; 44.9% / -11% / S2.36; IS 2020-22 S2.57, OOS 2023+ S2.20):
+  - Correlation with the stack, 2020-22 / 2023+: MR K5 above 200d 0.11 / 0.26; TSMOM 0.04 / 0.35; BTC 20d trend 0.04 / 0.01.
+  - Blends (capital split):
+    - 0.60 stack + 0.40 MR (IS pick): IS 2.71, OOS 2.22, CAGR 29.7%.
+    - TSMOM: IS picks weight 0.
+    - 0.50 stack + 0.50 TLT+GLD: S2.10.
+  - Overlay (stack at 1.0, sleeves added on margin, weights grid-picked on 2020-22):
+    - MR 0.6 + BTC 20d trend 0.15 + TSMOM 0: all S2.60, IS 2.89, OOS 2.38 (stack 2.20), CAGR 61.3%, DD -12%.
+    - MR 0.5 / BTC 0.1 / TS 0.3: all S2.40, OOS 2.22.
+    - BTC 20d trend alone (2020+): 28.8%, -51%, S0.93.
+  - Tails:
+    - Sharpe by year, stack → overlay: 2020 3.13→3.98, 2021 1.09→1.93, 2022 3.25→2.62, 2023 2.67→3.38, 2024 0.40→0.78, 2025 2.69→2.72, 2026 3.09→3.03.
+    - Without the 10 best days: 2.05→2.31.
+- **Verdict: Sharpe 3 is not reached out of sample.**
+  - Best robust candidate: stack + 0.6 MR K5 above 200d + 0.15 BTC 20d trend (2.60 all / 2.38 OOS). It improves 5 of 7 years and survives removing the best days.
+  - It needs margin: the sleeves add about 0.2-0.3x average gross exposure on top of the stack.
+  - IS 2.89 is grid selection. Other sessions (momentum_sharpe3, crypto_momentum) reached the same ceiling of about 2.35-2.5 OOS.
+  - Reaching 3 would need a sleeve with Sharpe ≥1.8 and near-zero correlation to the stack. None of the tested ETF, crypto or momentum streams gets there.
+  - Both are too weak to lift the blend. **Refuted.**
+
+### Sharpe 3 search, rounds 2-5 (2026-12-21, backend/sharpe3.py, engine/experiments/wheel_diversify.py)
+Stack 2.36 all / IS 2020-22 2.57 / OOS 2023+ 2.20. Overlay weights are grid-picked on IS only.
+- **Round 2: refuted.**
+  - Beta-hedged MR sleeves: OOS Sharpe -0.3..+0.1.
+  - Sector/country residual reversion vs SPY (L 3-10, z 1.5-2): OOS -0.2..+0.3. Stack + 0.3 hedged MR K3: 2.40 / OOS 2.23.
+  - Vol-timing the stack (10/20/60d, target 15/25%, cap 2x): ≤2.30 all, OOS ≤2.22.
+- **Measurement:** stack daily lag-1 autocorrelation is -0.14 (mid marks).
+  - Stack: weekly Sharpe 2.51, monthly 2.42, quarterly 1.97.
+  - Round-1 overlay (MR .6 + BTC .15): monthly 2.80 (OOS 2.47).
+  - Daily is not understated.
+- **Round 3: plain 'down' wheels** (0.25-delta puts, engine wheel(), EOD chains, 2020-03+). Columns: Sharpe; corr with the stack 2020-22 / 2023+.
+
+  | Wheel | Sharpe | Corr with stack |
+  |---|---|---|
+  | GLD | 0.45 | 0.05 / 0.13 |
+  | TLT | -0.02 (-36% DD) | 0.04 / 0.08 |
+  | XLE | 1.05 (IS 1.06 / OOS 1.04) | 0.08 / 0.12 |
+  | IWM | 0.67 | 0.30 / 0.28 |
+
+  - The 'down+intra' rule is slightly worse.
+  - Stack + 0.25 XLE (IS pick): 2.49 / OOS 2.33.
+- **Round 4: equal-weight basket of 23 non-tech large-cap 'down' wheels** (sector choice, not performance):
+  - Names: CVX KO MCD JNJ MRK ABBV LLY LIN JPM PG PEP WMT UNH XOM HD COST V MA BRK.B GS ABT DIS IBM. CAT has no full cache.
+  - Average pairwise correlation 0.20.
+  - Basket: S1.33 (IS 1.39 / OOS 1.29), 11.8% CAGR, -10% DD, corr with the stack 0.19 / 0.17.
+  - Stack + 0.7 basket: 2.53 / OOS 2.38.
+  - **Best overlay: stack + MR K5 above 200d 0.4 + BTC 20d trend 0.15 + XLE wheel 0.25 + basket 0.25.**
+    - Daily Sharpe: 2.72 all, IS 2.96, OOS 2.54. CAGR 70.5%, DD -12%.
+    - Monthly Sharpe: 2.94 (OOS 2.73).
+    - By year: 2020 4.06, 2021 2.05, 2022 2.68, 2023 3.68, 2024 0.98, 2025 2.47, 2026 3.64.
+    - Without the 10 best days: 2.46.
+    - About +1.05x gross notional on margin.
+  - Without LLY (the hindsight winner, 7x): basket S1.23, overlay monthly 2.92 (OOS 2.71). Robust to LLY.
+- **Round 5: beta hedge.**
+  - Stack corr with QQQ 0.42 / 0.45.
+  - Short h × rolling beta of QQQ or SPY: IS picks h ≤ 0.25, OOS unchanged. A full hedge drops OOS to 1.73-2.13 (QQQ drift). Refuted.
+- **Status:** monthly Sharpe 2.94 overall; daily OOS 2.54. Not 3 out of sample yet.
+- **Round 6: wider baskets.**
+  - 33 non-tech wheels S1.28 (IS 1.38 / OOS 1.22, corr 0.21); tech 16 S0.88 (IS 0.49, corr 0.29/0.37, IS picks weight 0); all 50 S1.24 (corr 0.28/0.34).
+  - Stack + MR .4 + BTC .15 + XLE .25 + nt33 .25: 2.71 / IS 2.95 / OOS 2.52; monthly 2.92 (OOS 2.71). Equal-risk sleeves (no return fit) k0.25: 2.67 / OOS 2.47, DD -14%.
+  - Wider basket adds nothing: wheels' positive corr with the stack caps the gain.
+- **Round 7: upper bound, long-only tangency over 62 streams** (stack, MR, BTC, TSMOM, TLT+GLD, 50 wheels).
+  - Full-sample fit (hindsight): S3.13 all, 2023+ 3.08, monthly 3.28, DD -5%; weights stack .34, KO .17, IBM .09, LLY .08, XLE .07, BTC .06. Sharpe 3 exists only in hindsight.
+  - IS-fit (2020-22): IS 3.93, OOS 1.34; piles into XLI .44 / XLP .33. Overfit.
+- **Round 8: walk-forward tangency** (refit yearly, expanding window), weight caps 1 / .3 / .2 / .1: 2023+ S1.86-2.04, below the stack alone (2.20; 2021+ 2.24). 2022 ≈ -0.1. Refuted.
+- **Round 9: long-vol hedge.** VIXY S-0.47 corr -0.23 (break-even -0.55); TAIL S-0.49 corr -0.29 (break-even -0.69). Best stack + 0.05 TAIL 2.36 / OOS 2.19 = no gain; VIXY lowers Sharpe. Refuted.
+- **Status after round 9:** best honest result stays stack + MR .4 + BTC .15 + XLE .25 + basket .25 = daily 2.72 / OOS 2.54, monthly 2.94 / OOS 2.73. Sharpe 3 reached only with hindsight weights (round 7); every out-of-sample fitting method lands at 1.3-2.5.
