@@ -20,9 +20,7 @@ warnings.filterwarnings("ignore")
 from exits import exits, ride
 H = int(__import__("os").environ.get("H", 42))   # sessions to hit the target
 
-ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
-      "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
-      "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
+from swing_scanner import ST   # the 69 large caps
 TS, TI = (.1, .2, .3, .4), (.05, .1, .15, .2)
 BANDS = {False: (-.2, -.25, -.3, -.4, -.5), True: (-.1, -.15, -.2, -.3)}
 KEY = {-.2: "g1", -.25: "g1", -.3: "g2", -.4: "g2", -.5: "g3"}  # what a drop that deep can give: +10 / +20 / +30%; index: g1
