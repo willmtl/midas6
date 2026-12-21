@@ -60,6 +60,8 @@ def main():
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_ret_s = spy_c.pct_change()
     spy_ma50 = spy_c.rolling(50).mean()
+    from price_basis import load_splits
+    splits = load_splits()   # reported shares are as-traded; candle closes are split-adjusted
 
     FEATS = ["mom20", "rsi10", "vol20", "beta60", "dvol", "pb", "prof", "prev_up", "regime", "spy_win"]
     rows = []            # dict per trade
@@ -120,7 +122,11 @@ def main():
                         if ni is not None and j >= 3:
                             prof = 1.0 if np.nansum(ni[j - 3:j + 1]) > 0 else 0.0
                         if te is not None and shs is not None and np.isfinite(te[j]) and te[j] > 0 and np.isfinite(shs[j]):
-                            pbv = (shs[j] * pa) / te[j]
+                            fm = 1.0   # adj -> as-traded price at entry
+                            for sd_, sr_ in (splits.get(tk) or {}).items():
+                                if sd_ > str(pd.Timestamp(dates[a]).date()) and sr_ and float(sr_) > 0:
+                                    fm *= float(sr_)
+                            pbv = (shs[j] * pa * fm) / te[j]
                 rows.append(dict(ret=ret, exc=exc,
                                  mom20=close[a] / close[a - 20] - 1.0 if close[a - 20] > 0 else np.nan,
                                  rsi10=rsi[a], vol20=vol20[a], beta60=beta[a], dvol=dvol20[a],

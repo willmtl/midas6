@@ -59,7 +59,8 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                        columns=["date", "close"])
     spy["date"] = pd.to_datetime(spy["date"]); spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-    bull = (spy_c > spy_c.rolling(200).mean())
+    # PRIOR-session regime: an intraday bar on date d cannot know SPY's close on d
+    bull = (spy_c > spy_c.rolling(200).mean()).shift(1).fillna(False).astype(bool)
     bull_by_date = {d.date(): bool(v) for d, v in bull.items()}
 
     sig_keys = [k for k in SIGNALS if k not in SKIP]

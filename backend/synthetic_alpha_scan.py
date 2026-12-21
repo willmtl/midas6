@@ -38,7 +38,7 @@ def indicators(r):
     out["rsi10_os20"] = (r10.shift(1) < 20) & (r10 >= 20)
     out["rsi14_ob80"] = (r14.shift(1) > 80) & (r14 <= 80)                  # overbought fade (down-cross)
     pm = c.shift(1).rolling(252, min_periods=200).max()                   # prior 252d high (excl today)
-    out["rs_newhi252"] = (c > pm) & (c.shift(1) <= pm.shift(0))           # RS breakout to new 1y high
+    out["rs_newhi252"] = (c > pm) & (c.shift(1) <= pm.shift(1))           # RS breakout to new 1y high (yesterday was not one)
     s20, s100 = sma(c, 20), sma(c, 100)
     out["rs_ma_gx"] = (s20 > s100) & (s20.shift(1) <= s100.shift(1))      # RS golden cross (20>100)
     out["rs_reclaim100"] = (c > s100) & (c.shift(1) <= s100.shift(1))     # reclaim the 100d RS mean
@@ -81,8 +81,9 @@ def main():
             for H in HZS:
                 sfwd = sc.shift(-H) / sc - 1.0
                 rfwd = r["c"].shift(-H) / r["c"] - 1.0
+                fwd_end = pd.Series(dates, index=dates).shift(-H)   # H1 fwd window must END by SPLIT (no leak into H2)
                 for half, mask in [("full", pd.Series(True, index=dates)),
-                                   ("H1", dates <= SPLIT), ("H2", dates > SPLIT)]:
+                                   ("H1", (fwd_end <= SPLIT).to_numpy()), ("H2", dates > SPLIT)]:
                     hm = pd.Series(mask, index=dates) if not isinstance(mask, pd.Series) else mask
                     base[(pair, H, half)].extend(sfwd[hm & sfwd.notna()].tolist())
                     for ind, s in sig.items():

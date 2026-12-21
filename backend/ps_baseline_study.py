@@ -31,6 +31,8 @@ spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", interval="1d", date_
                    columns=["date", "close"])
 spy["date"] = pd.to_datetime(spy["date"])
 spy_m = spy.set_index("date")["close"].astype(float).resample("ME").last()
+if spy["date"].max() < spy["date"].max() + pd.offsets.BMonthEnd(0):   # data ends mid-month: drop the partial last month
+    spy_m = spy_m.iloc[:-1]
 midx = spy_m.index
 
 tickers = sorted(frs)

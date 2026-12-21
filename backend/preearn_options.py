@@ -163,6 +163,9 @@ def main():
                 open_book.append((exitd, stake, r))
             curve[day] = nav
         s = pd.Series(curve).sort_index()
+        # curve only has event days; put it on every session so daily vol / sqrt(252) is a real daily series
+        sess = spy_c.index[(spy_c.index >= s.index[0]) & (spy_c.index <= s.index[-1])]
+        s = s.reindex(s.index.union(sess)).ffill().reindex(sess)
         dret = s.pct_change().dropna()
         if len(dret) < 30:
             return None

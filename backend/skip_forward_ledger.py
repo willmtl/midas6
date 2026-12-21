@@ -55,7 +55,7 @@ def main():
     from django.db import connection
     with connection.cursor() as cur:
         cur.execute("SET max_parallel_workers_per_gather = 0")
-    rows = Candle.objects.filter(ticker__in=skip_etfs).values_list("ticker", "date", "close")
+    rows = Candle.objects.filter(ticker__in=skip_etfs, interval="1d").values_list("ticker", "date", "close")
     df = pd.DataFrame(list(rows), columns=["ticker", "date", "close"])
     df["date"] = pd.to_datetime(df["date"])
     df["close"] = pd.to_numeric(df["close"], errors="coerce")

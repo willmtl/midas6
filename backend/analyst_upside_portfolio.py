@@ -57,6 +57,9 @@ def main():
         return pd.DataFrame(out)
     closes = monthly_close(tickers)
     spy = monthly_close(["SPY"])["SPY"]
+    last = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        closes = closes[closes.index < last.to_period("M").to_timestamp("M")]   # current month is partial: never book it as a full month
     midx = closes.index
     print(f"monthly panel: {closes.shape[1]} tickers x {len(midx)} months", flush=True)
 
@@ -83,7 +86,9 @@ def main():
         tgt[tk] = m
     tgt = pd.DataFrame(tgt).reindex(index=midx, columns=closes.columns)
 
-    upside = (tgt / closes.where(closes > 0)) - 1        # implied upside per name per month (PIT)
+    import price_basis   # targets are nominal; Candle.close is split-adjusted -> compare to the as-traded close
+    at_close = price_basis.as_traded_close(closes)
+    upside = (tgt / at_close.where(at_close > 0)) - 1    # implied upside per name per month (PIT)
 
     # monthly quintile portfolios (equal-weight, next-month return)
     qret = {q: [] for q in range(5)}

@@ -31,7 +31,11 @@ ANCHORS = (7, 15, 22, 31)   # 31 = month-end
 def _monthly_at(close, day):
     """Daily close frame -> one row per month: last close on/before `day` of that month."""
     s = close[close.index.day <= day]
-    return s.groupby(s.index.to_period("M")).tail(1)
+    s = s.groupby(s.index.to_period("M")).tail(1)
+    end = close.index[-1]                       # data ends before this month's anchor -> partial row, drop it
+    anchor = min(end.replace(day=1) + pd.offsets.MonthEnd(0), end.replace(day=1) + pd.Timedelta(days=day - 1))
+    anchor = anchor - pd.offsets.BDay(0) if anchor.weekday() < 5 else anchor - pd.offsets.BDay(1)
+    return s.iloc[:-1] if len(s) and s.index[-1].to_period("M") == end.to_period("M") and end < anchor else s
 
 
 def _signals(m):
@@ -58,7 +62,7 @@ def _stats(book, ew, spy, turn):
         n=n, ann=round(ann(b), 1), ann_ew=round(ann(e), 1), ann_spy=round(ann(np.asarray(spy)), 1),
         net_ann=round(ann(b - np.asarray(turn) * COST), 1),
         sharpe=round(float(b.mean() / b.std(ddof=1) * np.sqrt(12)), 2),
-        dd=round(float((eq / np.maximum.accumulate(eq) - 1).min() * 100), 1),
+        dd=round(float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100), 1),
         xs_ann=round(float(x.mean() * 12 * 100), 2), xs_t=round(tstat(x), 2),
         xs_t_h1=round(tstat(x[:h]), 2), xs_t_h2=round(tstat(x[h:]), 2),
         hit=round(float((x > 0).mean() * 100), 1), turn=round(float(np.mean(turn) * 100), 1))

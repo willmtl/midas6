@@ -104,7 +104,8 @@ def main():
     mrows = robust(lambda: list(MacroSeries.objects.filter(series="BAMLH0A0HYM2").values("date", "value"))) or []
     hy = pd.DataFrame(mrows)
     hy["date"] = pd.to_datetime(hy["date"])
-    hy = hy.set_index("date")["value"].sort_index().reindex(master, method="ffill").astype(float)
+    # FRED daily series post the next day: lag 1 session so the close-d entry only sees d-1's print
+    hy = hy.set_index("date")["value"].sort_index().reindex(master, method="ffill").astype(float).shift(1)
     reg_hy_elevated = (hy > hy.rolling(252, min_periods=60).median())
 
     reps = robust(lambda: load_financial_reports(tks)) or {}

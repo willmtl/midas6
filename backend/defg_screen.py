@@ -88,12 +88,12 @@ for tk, p in PX.items():
     c, o, dvol, annv = p["c"], p["o"], p["dvol"], p["annv"]
     n = len(c)
     for i in range(1, n):
-        if dvol[i] < DVOL_FLOOR or o[i] <= 0 or c[i - 1] <= 0:
+        if dvol[i - 1] < DVOL_FLOOR or o[i] <= 0 or c[i - 1] <= 0:   # gates read at the prior close (entry)
             continue
         onr = (o[i] - c[i - 1]) / c[i - 1] * 100      # overnight
         inr = (c[i] - o[i]) / o[i] * 100              # intraday
         on_all.append(onr); in_all.append(inr)
-        if np.isfinite(annv[i]) and annv[i] >= 0.50:
+        if np.isfinite(annv[i - 1]) and annv[i - 1] >= 0.50:
             on_hiv.append(onr); in_hiv.append(inr)
         prev_in = (c[i - 1] - o[i - 1]) / o[i - 1] if o[i - 1] > 0 else 0
         (on_afterup if prev_in > 0 else on_afterdn).append(onr)

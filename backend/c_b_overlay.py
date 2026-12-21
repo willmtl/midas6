@@ -17,12 +17,23 @@ from intraday_data import get_4h
 
 # ---- C monthly returns (flagship adaptive) ----
 Cj = json.load(open("/app/.data/studies/flagship_history.json"))
+# Use the DEPLOYED net series (monthly_net: exposure/hedge/cost-adjusted; basket_ret is NOT exposure-scaled). It is
+# labelled by FORMATION month (label M = return earned in M+1) -> relabel to the EARNED month so it lines up with B's
+# trades, which are bucketed by the month they occur.
+def _next_month(ym):
+    y, mo = int(ym[:4]), int(ym[5:7])
+    return f"{y + (mo == 12)}-{mo % 12 + 1:02d}"
+
+
 c_month = {}
-for m in Cj.get("months", []):
-    d = str(m.get("date"))[:7]        # YYYY-MM
-    br = m.get("basket_ret")
-    if d and br is not None:
-        c_month[d] = float(br)
+for d, r in (Cj.get("monthly_net") or []):
+    if d and r is not None:
+        c_month[_next_month(str(d)[:7])] = float(r)
+if not c_month:                       # fallback: per-month basket_ret x exposure, labelled by its hold (ndate) month
+    for m in Cj.get("months", []):
+        br, nd = m.get("basket_ret"), m.get("ndate")
+        if nd and br is not None:
+            ex = m.get("exposure"); c_month[str(nd)[:7]] = float(br) * (1.0 if ex is None else float(ex))
 
 # ---- B trades: capitulation w15 -> gap-up @3b, bucket returns (fraction) by month ----
 _n, seq_fn = STUDY_SIGNALS["seq_rsi20_ad_rising_rsi"]
@@ -37,7 +48,7 @@ for tk, df in daily.items():
     for i in np.flatnonzero(sig.values):
         if dv.iloc[i] < 5e6:
             continue
-        for j in range(i, min(i + 15, len(idx))):
+        for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         allowed[tk] = s

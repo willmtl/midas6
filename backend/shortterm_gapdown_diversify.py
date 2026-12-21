@@ -80,7 +80,7 @@ def main():
             net = gross - cost / 1e4
             eq = float(np.prod(1 + net) - 1)
             cagr = ((1 + eq) ** (1 / span) - 1) * 100 if span > 0 else None
-            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(ec) - 1).min() * 100)
+            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(np.maximum(ec, 1.0)) - 1).min() * 100)
             res[f"cagr_{cost}bps"] = round(cagr, 1) if cagr is not None else None
             res[f"maxdd_{cost}bps"] = round(maxdd, 1)
             if cost == 5:

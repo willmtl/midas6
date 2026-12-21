@@ -35,9 +35,19 @@ def main():
                              .values_list("ticker", "date", "iv_skew")), columns=["ticker", "date", "iv_skew"])
     snap = snap[snap["ticker"].isin(set(universe))]
     snap["date"] = pd.to_datetime(snap["date"])
-    thr = float(np.nanpercentile(snap["iv_skew"].values, 80))     # top-quintile skew (fear-priced)
-    print(f"iv_skew snapshots {len(snap)}; top-quintile threshold (q80) = {thr:.2f}", flush=True)
-    hi = snap[snap["iv_skew"] >= thr]
+    # top-quintile skew (fear-priced): PIT EXPANDING q80 of all snapshots dated before each month (a full-sample
+    # pooled q80 used future snapshots to calibrate the gate = look-ahead). Warmup months (<1000 prior) trade nothing.
+    snap = snap.sort_values("date").reset_index(drop=True)
+    _sv = snap["iv_skew"].to_numpy(dtype=float); _sd = snap["date"].values
+    _mon = snap["date"].dt.to_period("M")
+    _thr_m = {}
+    for m in _mon.unique():
+        k = int(np.searchsorted(_sd, np.datetime64(m.start_time), side="left"))
+        _thr_m[m] = float(np.nanpercentile(_sv[:k], 80)) if k >= 1000 else np.nan
+    snap["thr"] = _mon.map(_thr_m).astype(float)
+    thr = float(snap["thr"].dropna().iloc[-1]) if snap["thr"].notna().any() else float("nan")
+    print(f"iv_skew snapshots {len(snap)}; PIT expanding top-quintile threshold (latest q80) = {thr:.2f}", flush=True)
+    hi = snap[snap["iv_skew"] >= snap["thr"]]
     tickers = sorted(set(hi["ticker"]))
     print(f"high-skew name-days {len(hi)} over {len(tickers)} names", flush=True)
 
@@ -51,7 +61,7 @@ def main():
     col = {t: i for i, t in enumerate(close.columns)}
 
     spy = daily["SPY"]["Close"].reindex(idx, method="ffill")
-    regime_up = (spy > spy.rolling(200).mean()).fillna(False).values
+    regime_up = (spy > spy.rolling(200).mean()).shift(1).fillna(False).astype(bool).values   # regime known at prior close (day-t close regime is correlated with day-t P&L)
     spy_ret = spy.pct_change().fillna(0.0)
 
     # high-skew events -> entry bar (next trading day on/after snapshot date)
@@ -83,7 +93,7 @@ def main():
         eq = (1 + net).cumprod(); yrs = len(net) / 252.0
         return dict(total=round((eq.iloc[-1] - 1) * 100, 1),
                     cagr=round((eq.iloc[-1] ** (1 / yrs) - 1) * 100, 1) if eq.iloc[-1] > 0 else -100.0,
-                    dd=round(((eq / eq.cummax()) - 1).min() * 100, 1),
+                    dd=round(((eq / eq.cummax().clip(lower=1)) - 1).min() * 100, 1),
                     sharpe=round(net.mean() / net.std() * np.sqrt(252), 2) if net.std() > 0 else 0.0)
 
     def run(cap_floor, hold):
@@ -108,7 +118,7 @@ def main():
 
     spy_eq = (1 + spy_ret).cumprod()
     spy_tot = round((spy_eq.iloc[-1] - 1) * 100, 1)
-    spy_dd = round(((spy_eq / spy_eq.cummax()) - 1).min() * 100, 1)
+    spy_dd = round(((spy_eq / spy_eq.cummax().clip(lower=1)) - 1).min() * 100, 1)
     print(f"\nwindow {idx[0].date()}..{idx[-1].date()}  SPY {spy_tot:+.0f}% DD {spy_dd:.1f}%\n", flush=True)
     print("APPLES-TO-APPLES on the LIVE options window (2022-09+): book vs SPY, both fully live.\n", flush=True)
     print(f"  {'variant':16}{'hold':>5}{'trades':>7} | {'ERA book%':>10}{'CAGR':>6}{'DD':>6}{'Sh':>5}"

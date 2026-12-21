@@ -38,6 +38,9 @@ def main():
     spy = pd.Series({pd.Timestamp(d): float(c) for d, c in
                      Candle.objects.filter(ticker="SPY", interval="1d").order_by("date").values_list("date", "close")}).sort_index().resample("ME").last()
     px = pd.DataFrame(cols)
+    last = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        px = px[px.index < last.to_period("M").to_timestamp("M")]   # current month is partial: never book it as a full month
     midx = px.index
     print(f"commodity ETFs with data: {list(px.columns)} ({px.shape[1]}) x {len(midx)} months", flush=True)
 

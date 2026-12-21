@@ -31,7 +31,9 @@ print(f"universe {len(universe)} ({len(delisted)} delisted)", flush=True)
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
 spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-spy_w = spy_c.resample("W-FRI").last(); widx = spy_w.index
+spy_w = spy_c.resample("W-FRI").last()
+spy_w = spy_w[spy_w.index <= spy_c.index[-1]]     # drop a PARTIAL last week (data ends mid-week) -- not a full week
+widx = spy_w.index
 spy_bull_w = (spy_c > spy_c.rolling(200).mean()).resample("W-FRI").last().reindex(widx).fillna(False)
 spy_fwd1w = spy_w.shift(-1) / spy_w - 1.0
 
@@ -63,27 +65,42 @@ for i in range(0, len(universe), 300):
     print(f"  loaded {min(i+300,len(universe))}/{len(universe)}", flush=True)
 
 FIRED = pd.DataFrame(FIRED).fillna(False); WCL = pd.DataFrame(WCL).reindex(columns=FIRED.columns)
-fwd1 = WCL.shift(-1) / WCL - 1.0; fwd2 = WCL.shift(-2) / WCL - 1.0
+fwd1 = WCL.shift(-1) / WCL - 1.0
 print(f"weeks {widx[0].date()}..{widx[-1].date()}  names {FIRED.shape[1]}", flush=True)
 
 
 def run_book(regime, hold_w, cost_bps):
-    fwd = fwd1 if hold_w == 1 else fwd2
-    pr, turns, held, prev = [], [], [], set()
-    for d in widx[:-hold_w]:
-        if regime == "bear" and bool(spy_bull_w.get(d, False)):
-            pr.append(0.0); held.append(0); continue
-        if regime == "bull" and not bool(spy_bull_w.get(d, False)):
-            pr.append(0.0); held.append(0); continue
-        row = FIRED.loc[d].astype(bool); frow = fwd.loc[d]
+    """hold_w-week holds via hold_w OVERLAPPING weekly tranches (each 1/hold_w of capital), so the weekly book return is
+    the mean of the live tranches' 1-week returns -- not hold_w-week returns compounded every week."""
+    def cohort(f):                     # names fired at formation week f (regime-gated at formation), or None
+        bull = bool(spy_bull_w.get(f, False))
+        if (regime == "bear" and bull) or (regime == "bull" and not bull):
+            return None
+        row = FIRED.loc[f].astype(bool); frow = fwd1.loc[f]
         names = [t for t in row.index if bool(row[t]) and pd.notna(frow[t])]
-        if len(names) < 5:
-            pr.append(0.0); held.append(0); prev = set(); continue
-        r = fwd.loc[d, names].clip(-1.0, 1.5).mean()
-        cur = set(names); turn = len(cur ^ prev) / (2 * max(len(cur), 1))   # one-way turnover of the book
-        pr.append(float(r) - turn * 2 * cost_bps / 1e4 / hold_w); turns.append(turn); prev = cur
-        held.append(len(names))
-    return pd.Series(pr, index=widx[:-hold_w]), (np.mean(turns) if turns else 0), (np.mean([h for h in held if h]) if any(held) else 0)
+        return names if len(names) >= 5 else None
+    pr, turns, held = [], [], []
+    coh, prev = {}, {}
+    for j, d in enumerate(widx[:-1]):
+        coh[d] = cohort(d)
+        k = j % hold_w                                          # tranche slot refreshed this week
+        cur = set(coh[d] or [])
+        cost = 0.0
+        if coh[d] is not None:
+            turn = len(cur ^ prev.get(k, set())) / (2 * max(len(cur), 1))   # one-way turnover of this tranche
+            cost = turn * 2 * cost_bps / 1e4 / hold_w; turns.append(turn)
+        elif prev.get(k):
+            cost = 1.0 * cost_bps / 1e4 / hold_w                 # liquidate the expiring tranche to cash
+        prev[k] = cur
+        r = 0.0
+        for lag in range(hold_w):
+            if j - lag < 0:
+                continue
+            names = coh[widx[j - lag]]
+            if names:
+                r += fwd1.loc[d, names].clip(-1.0, 1.5).mean() / hold_w
+        pr.append(float(r) - cost); held.append(len(cur))
+    return pd.Series(pr, index=widx[:-1]), (np.mean(turns) if turns else 0), (np.mean([h for h in held if h]) if any(held) else 0)
 
 
 def perf(pr, label, turn=None, nnm=None):

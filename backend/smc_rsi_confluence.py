@@ -54,6 +54,8 @@ def main():
             data[tk] = g.sort_values("date").set_index("date")
     spy_m = data["SPY"]["close"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    if data["SPY"].index[-1] + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
     cm = pd.DataFrame({tk: data[tk]["close"].resample("ME").last().reindex(midx) for tk in tickers if tk in data})
     fret = cm.shift(-1) / cm - 1.0
     spy_fwd = spy_m.reindex(midx).shift(-1) / spy_m.reindex(midx) - 1.0
@@ -139,7 +141,7 @@ def main():
         eq = np.cumprod(1 + pr.values); yrs = len(pr) / 12.0
         o = {"n": int(len(pr)), "cagr_pct": float((eq[-1] ** (1 / yrs) - 1) * 100) if eq[-1] > 0 else -100.0,
              "sharpe": float(pr.mean() / pr.std() * math.sqrt(12)) if pr.std() > 0 else 0.0,
-             "maxdd_pct": float((eq / np.maximum.accumulate(eq) - 1).min() * 100)}
+             "maxdd_pct": float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100)}
         if bench is not None:
             b = bench.reindex(pr.index).fillna(0.0); o["vs_spy_pp"] = float(((eq[-1] - 1) - (np.cumprod(1 + b.values)[-1] - 1)) * 100)
         return o

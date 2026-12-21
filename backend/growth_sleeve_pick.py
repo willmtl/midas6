@@ -47,6 +47,9 @@ def main():
     def mclose(d):
         return d["Close"].resample("ME").last()
     etf_m = pd.DataFrame({n: mclose(etf_daily[e]) for n, e in all_etfs.items() if e in etf_daily and etf_daily[e] is not None})
+    _last = etf_daily["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     midx = etf_m.index[etf_m.index >= "2016-01-01"]
     spy_m = etf_daily["SPY"]["Close"].resample("ME").last().reindex(midx)

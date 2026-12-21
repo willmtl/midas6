@@ -13046,3 +13046,116 @@ QQQ days at/through weekly S3: 112, R3: 107 (counted every day beyond the level,
 Read: refuted. The pooled S3 bounce is real on average, but in a slide QQQ keeps closing through its weekly S3, so the switch
 sells ATM puts all the way down (DD -11 -> -19, 2022 slide +9 -> -2.5). Same failure as the earlier drawdown-based ATM rule.
 The bounce belongs in the swing sleeve (bounded size, stop by time), not in the put delta.
+
+## (50) 2026-12-21 bug sweep: scripts 541-600 (3 agents)
+- Max DD `clip(lower=1)` / 1.0 base: trend_claims Turtle, sortino_value_combo, flagship_si_exclusion, decouple_rebound_walkforward, accel_robustness_study, weekly_sortino_rsi_cross, _lcfill_compare, sortino_dualcross/ddunder book(), synthetic_strategy, sortino_tail_chart (JS).
+- Benchmark/window starts: SPY/QQQ bench now based at the close before the first return day in sortino_value_combo, sortino_dualcross, sortino_ddunder and weekly_sortino_rsi_cross (also buy-hold and SPY CAGR).
+- Partial periods: trend_claims TSMOM, flagship_si_exclusion (its 122-month self-check may now print MISMATCH), ps_baseline_study, accel_robustness_study anchors, weekly_sortino_rsi_cross partial W-FRI bar.
+- Expiries past data end: strangle_window (also catches splits during the trade), cc_takeprofit_study, cc_top20_study D; cc_earnings_study settled at report+5 instead of expiry when the expiry had no bar.
+- Look-ahead: btc_live_viz and meta_sortino_viz earned the entry day's return while buying at its close; overbought_put full-history vol median, now expanding; flagship_theme_event veto now uses news < buy date; _worst_dd counted the entry-day low before the close fill; post_earnings DTB3 lag 1 (+ holiday ffill).
+- Other: synthetic_strategy flagship correlation off by one month (formation-date labels); _tail_vs_buy bankrupt names now -100%; labels in sortino_charts_page (Ulcer threshold), _pine_fidelity, synthetic_strategy UPTURN.
+- Left:
+  - fetch_opra_etf hard-coded end 2026-01-01, so 2026 OPRA is never fetched.
+  - fetch_nport_rosters keyed by report period: users need a ~60d publication lag; NPORT-P/A may overwrite.
+  - _build_potential_site (celery, live watchlist) says "~month" but the scan's CROSS_WIN is 10 bars.
+  - backend/seq_fundamental_study.py has been 0 bytes since the baseline commit.
+  - scrape_finviz_universe is today's taxonomy (survivorship).
+  - synthetic_strategy _count ignores filters; missing mktcap passes the gate.
+  - ps_baseline_study drops names delisting within the horizon.
+  - iv_timing depends on chain_5m stamps and vol.* being past-only (unchecked).
+- Not rerun.
+
+## (51) 2026-12-21 bug sweep: scripts 601-660 (3 agents)
+- Formation vs holding labels:
+  - holiday_timing_study treated the label month as the sell month.
+  - growth_regime_overlay peryear and rs_momentum_decompose per-year now use the holding year.
+  - multi_book_blend: FDA `_monthly` is holding-labelled, flagship/book2 formation-labelled; FDA is shifted one month back.
+- Look-ahead:
+  - synthetic_alpha_scan rs_newhi252 was always true (shift(0)); its H1 forward windows crossed SPLIT.
+  - flagship_option_strategies/options_roll/atm_options/iv_selection: the IV lookup reached 3-5 days past the date.
+  - flagship_regime_switch m2_high used the full-sample median; now expanding.
+  - macro_event_sector_drift FRED publish lags.
+  - smc_signal_study weekly TV events entered at the week-start close.
+  - smc_oversold_into PIT key now the prior month-end; squeeze_timing PIT mask shift(1).
+  - rsi14_overlay_altdata entered on the signal close.
+  - rs_vs_spy_book and rs_momentum_decompose: the fret.notna filter dropped names that delisted later.
+- Overlapping holds: moneyflow/rsi_divergence_timeframes and smc_bos_ob_book compounded the full multi-bar return every bar; now staggered tranches. The divergence scripts' SPY 200d MA warmup was read as bear in 2014-15.
+- fda_book: idle days were dropped (CAGR/Sharpe on invested days only) and the entry cost was usually lost.
+- Partial last month/week dropped in about 17 scripts: macro_event_sector_drift, growth_*, winner_sig_by_category, book_blend_study, analyst_breadth_book, rs_*, smc_*, synthetic_ratio_study.weekly, holiday_slippage_study, the divergence timeframes.
+- Expiries past the data end skipped in the flagship option scripts. Their stock benchmark now uses only optionable picks; growth_momentum_book/pit vs QQQ use the same months.
+- Max DD clipped at a 1.0 base in about 20 scripts.
+- Labels: build_served_page (RSI of CLOSE, sign format), meta_sortino_png.
+- Left:
+  - multi_book_blend inverse-vol weights use full-sample vol.
+  - fetch_delisted_growth stores EODHD dividend-adjusted close with raw volume, a different basis from the other candles.
+  - fetch_edgar_filing_dates: an 8-K 2.02 from a late filer may be the next period's release.
+  - sync_etf_rosters (live) and build_fda_ticker_map (name matching) not touched.
+  - FDA studies use approved events only, and fda_acceptance_book's entry date is backed out from the approval date (outcome knowledge).
+  - flagship_vol/iv_selection terciles cut over the full sample.
+  - shortterm_gapdown_distribution drops |overnight|>50% nights.
+  - (Correction to logs 50-51: backend/seq_fundamental_study.py and the other 0-byte backend files are placeholders. docker-compose bind-mounts the root copies over them, so nothing is broken.)
+- Not rerun.
+
+## (52) 2026-12-21 bug sweep: scripts 661-720 (3 agents)
+- Splits on option and target bases:
+  - preearn_iron_condor, preearn_straddle and preearn_runup_opt put split-adjusted spot against as-traded strikes; now scaled by future splits. Old cached rows with a split are skipped.
+  - P/B now uses the as-traded close in preearn_runup_robust, preearn_winloss_profile and shortterm_gapdown_valuefilter.
+  - Analyst targets: analyst_gap_book adjusts for later splits; loss_attribution uses adjusted_price_target.
+- Look-ahead:
+  - Full-sample cutoffs, now expanding: preearn_runup_robust P/B median, uoa_skew_book iv_skew top 20%, f_insider_book big-buy p75.
+  - Regime read from the same close, now the prior close: uoa_skew_book, signal_discovery_h4, h4_segmented_8h, strategy_intraday_gap(+_book).
+  - Same-session entry or IV: b_backspread IV snapshot; c_b_overlay and b_curve B windows.
+  - Gate timing: preearn_runup liquidity and cap gate read on the event day, now the entry bar; rsi14_pit_membership HY OAS lag 1.
+  - Today's mcap fallback removed in h4_segmented_8h and strategy_intraday_gap(+_book).
+- Survivorship/end of data: signal_discovery and signal_discovery_seg booked live names' open trades at the last bar; analyst_gap_book dropped delisted names and used stale last values; rsi_period_test dropped delisted events within the horizon; explore_13g and strategy_13g_book dropped weekend filings.
+- Overlapping holds: strategy_divergence_book compounded the 2-week forward return weekly; now tranches.
+- flagship_credit_stress lagged the regime twice (flagship_monthly is formation-labelled); c_b_overlay C series moved to the earning month.
+- Calendars: freq="B" books (holidays as 0-return days) moved to SPY sessions in strategy_13g_book, preearn_runup_book, preearn_amc_day/prevsign/history, preearn_runup_robust, strategy_intraday_gap_book. preearn_options curve on SPY sessions.
+- Partial last month or week: strategy_followups, analyst_gap_book, strategy_divergence_book.
+- Expiries past the data end: preearn_iron_condor.
+- Hedge dividends: a_curve, a_rs_curve and the strategy_followups short SPY.
+- Warmup: strategy_d_validate.
+- Max DD 1.0 base in about 14 scripts.
+- Crash: uoa_screen print on a None spread.
+- Labels: exec_timing_study, signal_discovery_seg.
+- Left:
+  - Shared intraday_data.get_4h: EODHD 1h bars are possibly not split-adjusted (unverified).
+  - Shared h4_on_signals_study _windows_B/_B_plus/_A_plus start on the signal day (root file, queued).
+  - 4h vol annualised with sqrt(252) per bar.
+  - strategy_g.py: month-end last values, drops delisted names, keeps the partial month. It feeds the live picks file (strategy_g_scan); user call.
+  - flagship_adr_screen writes adr_candidates.json for the flagship from a current snapshot.
+  - preearn_morning_exit treats the 16:00 UTC 4h bar as the close (wrong in EST winter).
+  - Pre-earnings expiry choice can miss an after-close print.
+  - rsi14_pit_membership PIT mcap is split-stale.
+  - strategy_followups single-stock shorts pay no dividends.
+- Not rerun.
+
+## (53) 2026-12-21 bug sweep: scripts 721-780 (3 agents)
+- Look-ahead:
+  - B windows from the daily seq signal started on the signal day, so their 4h bars came before the day-i close; they now start the next session: b2_overlap, b_mktcap, b_loss, b_gapup_names, overlay_all, ab_method_sweep (build_A/_gap/_newhi/B).
+  - Overnight gates read at day t's close, now day t-1: d_overnight_book, defg_screen (D).
+  - Same-day iv_skew snapshot for 4h entries, now the prior day: b_amplify, b_winrate, root h4_c_final (+ 20d dollar-volume floor shift 1).
+  - opt_intersection iv_asof fell back to a future snapshot; now None.
+  - Full-sample median low-vol cut in vol_pop_exit_study, now that month's cross-section; vol_multiday_takeprofit_study trailing vol included the pop window (shift 5).
+  - After-close announcements and ratings entered before the news: ma_exit_study, analyst_ratings_study (time >= 16:00, now the next close).
+  - c_runners_study exit dated at the label of the last held month (formation-labelled), now that month's end.
+- Splits:
+  - Nominal targets vs split-adjusted close: analyst_upside_portfolio, analyst_ratings_study, analyst_gap_study (ported the analyst_gap_book fixes).
+  - value_ttm_bakeoff mktcap used adjusted price × as-traded shares; now as_traded_close.
+  - opt_intersection_pit spot vs as-traded strikes; now scaled by later splits.
+- Survivorship: vol_multiday_takeprofit_study, vol_pop_reversion_study and analyst_gap_study dropped names delisting inside the horizon; they now realise at the last print.
+- Missing first-day return (window started after the buy close): intramonth_seasonality_study, intramonth_cash_study.
+- Partial Dec 2026 month dropped: value_ttm_bakeoff, analyst_upside_portfolio, commodity_rule_study, c_guidance_screen, intramonth_seasonality_study, analyst_gap_study.
+- flagship_daily_dd: calendar month-end trace dates skipped the entry close on weekend month-ends; DD bases.
+- Warmup: fire_freq era cut before rolling features; SMA50 warm-up bars counted as downtrend in candle_ta_h4_study, engulf_study, engulf_major.
+- engulf_study/engulf_major 4h vol annualised as one bar per day.
+- takeprofit_hold_study: +100% exit ignored gap-through; 18-month cap allowed 19.
+- Smaller: c_losers_study missing ROE counted as profitable; intramonth_week_study long-short not compounded; b_loss printed p75 as the 25th; skip_forward_ledger and analyst_gap_study Candle queries lacked interval="1d"; DD bases in d_overnight_book, overlay_all, value_ttm_bakeoff, ma_exit_study; vol_pop_exit_study docstring.
+- Left:
+  - ensure_universe_data (celery): `getattr(sector_holdings, "ETF_SET", set())`; no ETF_SET exists, so ETFs are never excluded.
+  - fetch_ticker_names: TIGHT regex narrower than ma_extract's; keeps the oldest eodhd symbol.
+  - b_options prices with same-day IV; a_catalyst accepts same-day events for 4h bars (no time of day).
+  - defg_screen F/G enter at the filing/flow-date close; full-sample descriptive cutoffs.
+  - vol_pop_reversion_study single-day pops overlap (t-stat inflated); b_winrate compounds overlapping trades; takeprofit_hold_study first episode only.
+- All three agents briefly started host `python3 -` with empty input (no code ran); prompt tightened.
+- Not rerun.

@@ -35,7 +35,7 @@ bars_yr = len(idx) / max(0.1, (idx[-1] - idx[0]).days / 365.25)
 
 
 def book(sig_mask):
-    on = overnight.where(sig_mask); return on.mean(axis=1)     # equal-weight across qualifying names each day
+    on = overnight.where(sig_mask.shift(1, fill_value=False)); return on.mean(axis=1)     # mask known at the prior close (entry)
 
 
 def stats(r, cost_bps):
@@ -46,17 +46,17 @@ def stats(r, cost_bps):
     tot = (eq.iloc[-1] - 1) * 100
     yrs = (r.index[-1] - r.index[0]).days / 365.25
     cagr = (eq.iloc[-1] ** (1 / yrs) - 1) * 100 if yrs > 0 else float("nan")
-    dd = ((eq / eq.cummax()) - 1).min() * 100
+    dd = ((eq / eq.cummax().clip(lower=1)) - 1).min() * 100
     sh = r.mean() / r.std() * np.sqrt(bars_yr) if r.std() > 0 else 0
     return tot, cagr, dd, sh
 
 
 on_all = book(liq)
 on_hiv = book(liq & (annv >= 0.50))
-fd_all = fullday.where(liq).mean(axis=1)
+fd_all = fullday.where(liq.shift(1, fill_value=False)).mean(axis=1)
 print(f"window {idx[0].date()}..{idx[-1].date()}  names~{close.shape[1]}", flush=True)
 print(f"  gross/night: overnight ALL {on_all.mean()*1e4:+.1f}bp  hi-vol {on_hiv.mean()*1e4:+.1f}bp  "
-      f"(intraday ALL {intraday.where(liq).mean(axis=1).mean()*1e4:+.1f}bp)\n", flush=True)
+      f"(intraday ALL {intraday.where(liq.shift(1, fill_value=False)).mean(axis=1).mean()*1e4:+.1f}bp)\n", flush=True)
 print(f"  {'book':22}{'half-spread':>12}{'CAGR%':>8}{'total%':>9}{'maxDD%':>9}{'Sharpe':>8}", flush=True)
 for lab, series in (("overnight ALL", on_all), ("overnight hi-vol", on_hiv)):
     for hs in (0, 1, 2, 5, 10):

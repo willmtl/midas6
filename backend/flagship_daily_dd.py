@@ -26,8 +26,8 @@ from seq_fundamental_study import load_candles
 TRACE = Path("/app/.data/studies/flagship_history.json")
 
 
-def _maxdd(eq):
-    eq = np.asarray(eq, float)
+def _maxdd(eq, base=None):
+    eq = np.asarray(eq, float) if base is None else np.r_[base, np.asarray(eq, float)]   # base = value at the prior close
     return float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
 
 
@@ -53,7 +53,10 @@ def main():
         picks = [(p["ticker"], float(p["weight"])) for p in m["picks"] if p.get("ticker") and p.get("weight")]
         if not picks:
             continue
-        days = spy.loc[d0:d1].index                    # trading-day calendar for the hold window (incl d0)
+        _d0 = spy.index[spy.index <= d0]               # d0 is a CALENDAR month-end (may be a weekend): enter at the last close <= d0
+        if not len(_d0):
+            continue
+        days = spy.loc[_d0[-1]:d1].index               # trading-day calendar for the hold window (incl entry close)
         if len(days) < 2:
             continue
         w = pd.Series(dict(picks), dtype=float)
@@ -89,10 +92,10 @@ def main():
     print("\n  WORST SINGLE-DAY book returns (daily mark-to-market):", flush=True)
     for _i in sorted(_order, key=lambda k: _dr[k]):
         print(f"    {dts[_i + 1].date()}  {_dr[_i] * 100:+6.1f}%", flush=True)
-    daily_dd = _maxdd(deq)
-    monthly_dd = _maxdd([v for _, v in mcurve])
+    daily_dd = _maxdd(deq, base=1.0)
+    monthly_dd = _maxdd([v for _, v in mcurve], base=1.0)
     # worst peak-to-trough episode on daily marks
-    eq = np.asarray(deq); peak = np.maximum.accumulate(eq); ddser = eq / peak - 1
+    eq = np.asarray(deq); peak = np.maximum(np.maximum.accumulate(eq), 1.0); ddser = eq / peak - 1
     ti = int(ddser.argmin()); trough_dt = dts[ti]
     pk_i = int(np.argmax(eq[:ti + 1])); peak_dt = dts[pk_i]
     # per-calendar-year worst daily DD
@@ -107,7 +110,7 @@ def main():
     _cov0, _cov1 = pd.Timestamp("2020-01-16"), pd.Timestamp("2020-06-30")
     pre = df.loc[:_cov0, "v"].values
     post = df.loc[_cov1:, "v"].values
-    dd_pre = _maxdd(pre) if len(pre) > 1 else 0.0
+    dd_pre = _maxdd(pre, base=1.0) if len(pre) > 1 else 0.0
     dd_post = _maxdd(post) if len(post) > 1 else 0.0
     dd_excov = min(dd_pre, dd_post)
     # worst ex-covid episode (whichever segment) + its dates
@@ -116,14 +119,15 @@ def main():
     _ti = int(_dd.argmin()); _pi = int(np.argmax(_e[:_ti + 1]))
     excov_peak, excov_trough = seg.index[_pi], seg.index[_ti]
     # post-2021 (fully modern regime, no COVID at all)
-    dd_2021 = _maxdd(df.loc["2021-01-01":, "v"].values)
+    _pv = lambda t: (df.loc[df.index < t, "v"].iloc[-1] if (df.index < t).any() else 1.0)   # prior close = DD base
+    dd_2021 = _maxdd(df.loc["2021-01-01":, "v"].values, base=_pv(pd.Timestamp("2021-01-01")))
     print(f"\n  EX-COVID DD (exclude Jan-Jun 2020):          {dd_excov:6.1f}%   "
           f"({excov_peak.date()} -> {excov_trough.date()})", flush=True)
     print(f"  2021+ only (fully modern regime):            {dd_2021:6.1f}%", flush=True)
     print("\n  worst DAILY drawdown by calendar year:", flush=True)
     for y, g in df.groupby(df.index.year):
         e = g["v"].values
-        print(f"    {y}: {_maxdd(e):6.1f}%", flush=True)
+        print(f"    {y}: {_maxdd(e, base=_pv(pd.Timestamp(int(y), 1, 1))):6.1f}%", flush=True)
 
     # ── STOP-LOSS SIM (user): liquidate to CASH for the rest of the month when the book (a) drops >=X% in a SINGLE
     # DAY, or (b) is down >=X% from month-entry (intra-month drawdown), then re-enter at next month-end. ──
@@ -133,7 +137,7 @@ def main():
             v *= (1.0 + trig(bk)); eq.append(v)
         r = np.array([eq[0] - 1] + [eq[i] / eq[i - 1] - 1 for i in range(1, len(eq))])
         sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-        return (v - 1) * 100, sh, _maxdd(eq)
+        return (v - 1) * 100, sh, _maxdd(eq, base=1.0)
     def _none(bk): return float(bk.iloc[-1])
     def _cum(thr):                                   # exit first day book (since entry) <= thr; realize that level
         def f(bk):
@@ -162,7 +166,7 @@ def main():
         from django.utils import timezone
         payload = {"daily_dd_pct": daily_dd, "monthly_dd_pct": monthly_dd,
                    "worst_peak": str(peak_dt.date()), "worst_trough": str(trough_dt.date()),
-                   "by_year": {int(y): _maxdd(g["v"].values) for y, g in df.groupby(df.index.year)},
+                   "by_year": {int(y): _maxdd(g["v"].values, base=_pv(pd.Timestamp(int(y), 1, 1))) for y, g in df.groupby(df.index.year)},
                    "monthly_total_pct": D["perf"]["total"], "n_months": len(months)}
         BacktestResult.objects.update_or_create(
             kind="flagship_daily_dd", defaults={"payload": json.loads(json.dumps(payload, default=str)),

@@ -54,7 +54,7 @@ def main():
             seen.add(key)
             # fallout month: first j>i where etf not in top-10
             j = i
-            while j + 1 < len(months) and (j + 1 - i) <= CAP_MONTHS and p["etf"] in topset[j + 1]:
+            while j + 1 < len(months) and (j + 2 - i) <= CAP_MONTHS and p["etf"] in topset[j + 1]:
                 j += 1
             positions.append({"tk": p["ticker"], "etf": p["etf"], "entry": mdates[i], "exit_m": mdates[min(j + 1, len(months) - 1)]})
     tickers = sorted({p["tk"] for p in positions})
@@ -98,7 +98,7 @@ def main():
         ride = float(cum.iloc[-1])                          # exit at sector-fallout
         doubled = bool((cum >= 1.0).any())
         rec.append({"tk": p["tk"], "hold_m": round((p["exit_m"] - p["entry"]).days / 30.4, 1),
-                    "ride": ride, "tp": (1.0 if doubled else ride), "peak": float(cum.max()), "doubled": doubled,
+                    "ride": ride, "tp": (float(cum[cum >= 1.0].iloc[0]) if doubled else ride), "peak": float(cum.max()), "doubled": doubled,
                     "trail_15": trail_exit(pv, e, 0.15),
                     "trail_20": trail_exit(pv, e, 0.20),
                     "trail_30": trail_exit(pv, e, 0.30),
