@@ -18,7 +18,8 @@ mb = (1 + mr).cumprod()
 cal = mb.index.to_series()
 
 
-def trades(H, skip=(), sl=-9):
+def trades(H, skip=(), sl=-9, gate=None, wait=0, above="h"):
+    """gate(t, signal date) -> bool; wait > 0: buy only after a close above the signal day's high (above='h'), close ('c') or mid-range ('m') within wait sessions"""
     tr = []
     for t in U:
         b = px[t].dropna()
@@ -26,7 +27,12 @@ def trades(H, skip=(), sl=-9):
         st = STATE[t].reindex(b.index).fillna(0)
         for d, _, k, *_ in scan(t, b.Close, len(b)):
             i = b.index.get_loc(pd.Timestamp(d))
-            if d.year >= 2013 and i + H + 1 <= len(b) and "WATCH" not in k and NAME[int(st.iloc[i])] not in skip:
+            if wait:
+                j = next((j for j in range(i + 1, min(i + wait + 1, len(b))) if c[j] > (h[i] if above == "h" else c[i] if above == "c" else (h[i] + l[i]) / 2)), None)
+                if j is None:
+                    continue
+                i = j
+            if d.year >= 2013 and i + H + 1 <= len(b) and "WATCH" not in k and NAME[int(st.iloc[i])] not in skip and (gate is None or gate(t, b.index[i])):
                 n = days(o, h, l, i, H, .2, sl)
                 tr.append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, H, .2, sl),
                            pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))

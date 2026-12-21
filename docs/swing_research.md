@@ -1639,3 +1639,24 @@ Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trade
 | always in | no stop | 60.4/−49 | 56.9/−26 | 64.1/−49 |
 
 Nothing cuts the −33% without giving up return. Swing stops deepen the drawdown (sold near the low, back into the momentum book); top 3 trims 1 pt of drawdown for 11 pts of return; looser QQQ exits add drawdown. The base (QQQ > 200d, top 2, no stop) stays.
+
+### Only the rebounds that work: market gates vs stock confirmation (backend/mix_gate.py)
+
+21d 4% day swing trades, mix N=5 with idle cash in the momentum book. Trades: n, mean, win, worst 2013-19 | 2020+; mix CAGR / DD 2013+ | 2013-19 | 2020+.
+
+| gate on the signal day | trades 2013-19 | trades 2020+ | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|
+| none (base) | 47, 4.7%, 68% | 195, 8.4%, 79% | 58.3/−33 | 52.9/−26 | 64.0/−33 |
+| QQQ > 10d avg | 17, 3.3% | 92, 7.4% | 57.0/−32 | 50.8 | 63.6 |
+| QQQ > 20d avg | 7, 4.0% | 32, 4.9% | 52.8/−32 | 50.3 | 55.3 |
+| QQQ 5d return > 0 | 18, 4.0% | 84, 6.7% | 55.0/−34 | 50.7 | 59.5 |
+| QQQ > 200d | 13, 6.1% | 41, 4.6% | 54.9/−33 | 50.4 | 59.6 |
+| VIX < 10d avg | 22, 5.0% | 89, 7.2% | 55.3/−33 | 51.1 | 59.6 |
+| VIX 15% off 20d high | 33, 5.2% | 119, 8.7% | 56.5/−34 | 51.9 | 61.2 |
+| wait ≤ 2d: close > signal close | 36, 5.6% | 112, 7.9% | 60.3/−33 | 56.1 | 64.7 |
+| wait ≤ 3d: close > signal close | 38, 5.8%, 76% | 128, 7.5%, 80% | 60.6/−30 | 56.1/−26 | 65.3/−30 |
+| wait ≤ 4d: close > signal close | 39, 5.6% | 131, 7.7% | 61.0/−30 | 56.2/−26 | 65.9/−30 |
+| wait ≤ 3d: close > signal high | 35, 5.6% | 104, 6.9% | 59.7/−30 | 55.4 | 64.1 |
+| wait ≤ 5d: close > signal high | 38, 5.2% | 119, 7.0% | 59.4/−30 | 54.6 | 64.3 |
+
+Market gates all lose: the 4% day signal fires while the market is still weak, and waiting for QQQ or VIX to turn drops the best trades. Waiting for the stock itself to confirm wins in both periods, and every wait of 2-5 sessions beats the base (a plateau, not one lucky setting). Rule: after the 4% day, buy at the next open after the first close above the 4% day's close within 3 sessions; no confirmation, no trade. 60.6/−30 vs 58.3/−33.
