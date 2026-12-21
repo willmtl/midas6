@@ -69,8 +69,10 @@ for e in real.itertuples():
     R.setdefault("ivr", []).append(ivr(e.tk, e.entry))
     R.setdefault("iv/rv20", []).append(R["iv"][-1] / (c.pct_change().iloc[-20:].std() * 252 ** .5))
     Q = setup("QQQ").adj_close[:e.entry]
+    qx = setup("QQQ").adj_close.reindex(mid.index).ffill()
     W.append((e.tk, e.entry.date(), e.band, end, px.min() / px.iloc[0] - 1, px.iloc[-1] / px.iloc[0] - 1, R["iv"][-1], R["ivr"][-1],
-              Q.iloc[-1] / Q.iloc[-50:].mean() - 1, Q.iloc[-1] / Q.iloc[-252:].max() - 1, c.iloc[-1] / c.iloc[-6] - 1))
+              Q.iloc[-1] / Q.iloc[-50:].mean() - 1, Q.iloc[-1] / Q.iloc[-252:].max() - 1, c.iloc[-1] / c.iloc[-6] - 1,
+              qx.min() / qx.iloc[0] - 1, qx.iloc[-1] / qx.iloc[0] - 1))
 print("\nexits inside 21 sessions, per trade:")
 for k, v in R.items():
     v = pd.Series(v)
@@ -84,12 +86,17 @@ for v in ("iv", "iv/rv20", "ivr"):
     print(g.mean().T.map("{:+.0%}".format).to_string())
 
 # Worst trades: what they share (stock low / day 21 within 21 sessions; QQQ vs its 50d avg and 252d high; stock 5d return into entry)
-W = pd.DataFrame(W, columns=["tk", "entry", "band", "hold21", "stock low", "stock d21", "iv", "ivr", "QQQ/50d", "QQQ off high", "stock 5d"])
+W = pd.DataFrame(W, columns=["tk", "entry", "band", "hold21", "stock low", "stock d21", "iv", "ivr", "QQQ/50d", "QQQ off high", "stock 5d",
+                      "QQQ low", "QQQ d21"])
 print("\nworst 12 by hold 21 (bid):")
 print(W.sort_values("hold21").head(12).round(2).to_string(index=False))
 print("\nmedians, worst 12 vs the rest:")
 w = W.hold21.rank() <= 12
 print(pd.concat([W[w].median(numeric_only=True), W[~w].median(numeric_only=True)], axis=1, keys=["worst 12", "rest"]).round(2).T.to_string())
+# Did QQQ keep falling? hold 21 by QQQ's move over the same 21 sessions (hindsight, not a filter)
+print("\nhold 21 by QQQ over the trade (n, mean, median, worst):")
+print(W.groupby(pd.cut(W["QQQ d21"], [-1, -.05, 0, .05, 1]), observed=True).hold21.agg(["size", "mean", "median", "min"]).round(2).to_string())
+print(f"corr hold21 vs QQQ d21 {W.hold21.corr(W['QQQ d21']):.2f}, vs stock d21 {W.hold21.corr(W['stock d21']):.2f}")
 
 # Filters against the worst trades: mean / median / worst hold 21 and call +25%, kept vs skipped
 W["tp25"] = R["call +25%"].values
