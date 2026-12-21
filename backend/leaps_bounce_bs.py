@@ -139,9 +139,11 @@ for bands, gate, w, cap, *rest in RUNS:
     for e in q.itertuples():
         for p in [p for p in pos if p[0] <= e.entry]:
             cash += p[1] * (1 + p[2]); pos.remove(p); eq[p[0]] = cash + sum(o[1] for o in pos)
+        if any(o[3] == e.t for o in pos):                 # one open call per name: bands re-fire on the same drawdown
+            continue
         nav = cash + sum(o[1] for o in pos)
         amt = max(min((w[e.band] if isinstance(w, dict) else w) * nav, cash, cap * nav - sum(o[1] for o in pos)), 0)   # cap = most of equity in open calls
-        cash -= amt; pos.append((e.out, amt, e.ret)); book.append((e.entry, e.out, amt, e.ret, e.path))
+        cash -= amt; pos.append((e.out, amt, e.ret, e.t)); book.append((e.entry, e.out, amt, e.ret, e.path))
         top = max(top, sum(o[1] for o in pos) / max(nav, 1e-12))
     for p in sorted(pos):
         cash += p[1] * (1 + p[2]); eq[p[0]] = cash + sum(o[1] for o in pos if o[0] > p[0])
@@ -150,6 +152,6 @@ for bands, gate, w, cap, *rest in RUNS:
     days = pd.bdate_range(q.entry.iloc[0], s.index[-1])
     m = pd.Series(1.0, days)
     for f, o, a, rt, pth in book:
-        m += a * ((1 + rt) * (days >= o) - (days >= f)) + a * pth.reindex(days).ffill().where((days >= f) & (days < o)).fillna(0)
+        m += a * ((1 + rt) * (days >= o) - (days >= f)) + a * (pth - hc).reindex(days).ffill().where((days >= f) & (days < o)).fillna(0)
     print(f"bands {bands} {gate} w {'by band' if isinstance(w, dict) else f'{w:.0%}'} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(m / m.cummax() - 1).min() * 100:6.1f}"
-          f"  real. DD {(s / s.cummax() - 1).min() * 100:6.1f}  worst year {m.resample('YE').last().pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
+          f"  real. DD {(s / s.cummax() - 1).min() * 100:6.1f}  worst year {pd.concat([m.iloc[:1], m.resample('YE').last()]).pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")

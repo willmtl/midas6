@@ -202,12 +202,12 @@ for t in ST + ["SPY", "QQQ"]:
                 continue
             b = min(x for x in bands if dd[i] <= x)
             row = dict(t=t, i=i, idx=idx, band=b, trig=tg, **{g: bool(a[i]) for g, a in G.items()})
-            if i >= N - 64:
+            if i >= N - max(64, H + 2):                       # exits reads h[i+1:i+H+1]: no truncated windows
                 now.append(row)
                 continue
             rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, H, -.2, TI if idx else TS))))
 r = pd.DataFrame(rows)
-r["late"] = cal[r.i].year >= 2013
+r["late"] = cal[np.minimum(r.i + H, N - 1)].year >= 2013   # by outcome-window end: late-2012 signals look into 2013
 if __import__("os").environ.get("REG"):                                  # regime split: base trigger per band, each market gate on / off
     for b, tg in ((-.3, "RSI first < 30"), (-.3, "RSI > 30 on a 4%+ day"), (-.4, "RSI first < 30"), (-.5, "RSI first < 25"), (-.5, "RSI first < 30")):
         z = r[~r.idx & (r.band == b) & (r.trig == tg)]

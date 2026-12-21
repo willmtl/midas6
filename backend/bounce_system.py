@@ -81,7 +81,7 @@ for t, x in D.items():
             r42 = (x["c"][k + 42] / x["o"][k + 1] - 1) * 100
             rows += [(t, k, cal[k].year, idx, float(e.split("%")[0]) / 100, e, *b, r42) for e in en]
 r = pd.DataFrame(rows, columns=["t", "i", "yr", "idx", "lv", "entry", "best", "g1", "g2", "g3", "g4", "r42"])
-r["late"] = r.yr >= 2013
+r["late"] = cal[r.i + 42].year >= 2013   # by outcome-window end: late-2012 signals look into 2013
 NY = 2026 - 1999 + 1
 pd.set_option("display.width", 250)
 

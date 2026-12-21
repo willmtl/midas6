@@ -12441,3 +12441,16 @@ Report CAGR / DD / Sharpe, worst day / month / year, and which sleeve drove the 
    Pass only if it beats the fixed mix of step 1 OOS (2023+) in Sharpe and is not worse in the 2021-22 slide. Fresh-seed or
    jittered check as for H4. Earlier lessons: vol targeting and rolling risk parity cut Sharpe (they underweight the stack);
    calendars only when VIX > 15 cut the stack DD from -15 to -11 at higher Sharpe.
+
+### 2026-12-21 (26) bug sweep: sortino-RSI / covered overlay / SI book / bounce / LEAPS
+Fixed (code only, nothing rerun):
+- sortinorsitechnique: RSI no longer fed `fillna(0)` prices (fake -100% bars); run_concentrated ranks on the prior close `s=t-1` and fills at this close (was same-close).
+- strategy_covered_overlay: `runup=RUNUPS` NameError made every DB save fail; runup call priced on remaining time `(xi-r)/252` with vol at sale, net 5% premium friction; +G hit on the exit bar = no call.
+- cc_select_study: cycles skipped unless data reaches expiry (old `x>=len(c)` guard let short histories settle on the last close).
+- si_book: SPY comparison used the back month (`pct_change()`); now `pct_change().shift(-1)` like the book's forward returns.
+- bounce_gates / bounce_system: late (test) half split by outcome-window end, so Oct-Dec 2012 signals no longer leak 2013 into the walk-forward picks; bounce_gates `now` cutoff `N-max(64,H+2)` (H>63 truncated windows).
+- leaps_bounce_bs portfolio: one open call per name (bands -50/-40 re-fired on the same drawdown = double exposure); cost `hc` now in daily marks (max DD/worst year left it out); worst year includes the first year.
+- decouple_rebound_cache: dropped `len(d) < 400` (survivorship; el already needs 300 bars).
+- rs_sector: unfinished current month dropped. fair_value_scan: 3:2 splits (exactly 1.5x) now trip the share-jump check.
+Open (not fixed): leaps_bounce_bs prices dividend payers on total-return closes with no yield (overstates calls); sortino_clean_backtest same-close entry + in-trade-only grid (Sharpe inflated) + delisted survivorship; si_screen/si_book delisted survivorship + SI/shares split basis; bounce earnings-gap gate always True before earn_*.pkl coverage; bounce_system slots rebalance daily; qqq_weak_who overlapping 42d windows (t inflated); sortino_entry, weak_alpha_dips, rank_rotation (delisting, DROP_JUMPS off, same-close rank) survivor/timing issues; preearn_by_stock pooled terciles + in-sample RUN; cc_select_study features at close i; ha_msft_streak "close" columns are same-close (labelled).
+Rerun before trusting: sortinorsitechnique, covered_overlay (flagship+sortino), cc_select_study, si_book, bounce_gates, bounce_system, leaps_bounce_bs, decouple_rebound_cache -> decouple_rebound_strategy, rs_sector, fair_value_scan.
