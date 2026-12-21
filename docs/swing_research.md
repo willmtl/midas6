@@ -1654,3 +1654,23 @@ Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trade
 | always in | no stop | 60.4/−49 | 56.9/−26 | 64.1/−49 |
 
 Nothing cuts the −33% without giving up return. Swing stops deepen the drawdown (sold near the low, back into the momentum book); top 3 trims 1 pt of drawdown for 11 pts of return; looser QQQ exits add drawdown. The base (QQQ > 200d, top 2, no stop) stays.
+
+## Improving momentum without hindsight (`python mom_pit.py`)
+
+Each year's top N by prior-year dollar volume (DB, 2018+), monthly, QQQ switch, 0.1% cost. CAGR / DD / Sharpe, 2018+ | 2021+.
+
+| variant | N=10 | N=20 |
+|---|---|---|
+| top 2 by 126d, QQQ > 200d (base) | 36.5 / -38 / 1.04 \| 25.2 / -38 | 37.3 / -43 / 0.97 \| 19.6 / -43 |
+| top 3 by 126d | 30.8 / -34 \| 26.2 / -33 | 26.2 / -45 \| 17.4 |
+| top 2 by 63d | 44.8 / -43 \| 37.4 | 27.5 / -54 \| 20.8 |
+| top 2 by 189d | 30.7 / -51 \| 18.8 | 34.1 / -56 \| 19.7 |
+| top 2 by 252d | 40.1 / -37 \| 40.7 / -34 | 24.2 / -57 \| 14.7 |
+| top 2 by blended 63/126/252d rank | 38.3 / -35 \| 32.4 | 31.0 / -51 \| 18.7 |
+| inverse-vol weights | 30.2 / -35 \| 22.5 | 36.3 / -42 \| 22.8 |
+| rank by 126d return / vol | 32.7 / -36 \| 22.2 | 24.6 / -47 \| 14.6 |
+| only picks up over 126d | 34.9 / -38 \| 23.2 | 37.5 / -43 \| 19.9 |
+| **QQQ > 150d switch** | **39.9 / -35 / 1.12 \| 30.3 / -35** | **37.4 / -40 / 0.98 \| 21.6 / -40** |
+| QQQ 2018+ | 18.3 / -35 \| 14.4 / -35 | |
+
+Lookback and weighting changes flip sign between N=10 and N=20: noise. The 150d switch is the only change that helps on the Mag 7 (54.6 / -29 vs 53.4 / -32), PIT N=10 and PIT N=20, and drawdown is lower in all three: **adopt QQQ > 150d as the momentum switch**.
