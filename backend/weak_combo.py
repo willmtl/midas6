@@ -85,8 +85,9 @@ def sim(names, tp=None, H=42, minage=1, slots=5, pri=None):  # pri(t, d): higher
             t, e, i0, last = tr
             o, h, c = D[t].Open.values, D[t].High.values, D[t].Close.values
             x = None
-            if tp and d >= i0 and h[d] >= e * (1 + tp):
-                x = max(e * (1 + tp), o[d])
+            g_ = tp(t, i0 - 1) if callable(tp) else tp  # tp(t, signal day): per-trade target
+            if g_ and d >= i0 and h[d] >= e * (1 + g_):
+                x = max(e * (1 + g_), o[d])
             elif d - (i0 - 1) >= H or d == N - 1:
                 x = c[d]
             px_ = x if x is not None else (c[d] if not np.isnan(c[d]) else last)

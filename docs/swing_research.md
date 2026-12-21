@@ -1153,3 +1153,20 @@ Point-in-time universe: top 100 by prior-year dollar volume among $5B+ revenue c
 The fixed list (today's winners) adds about 2-3% per trade; the rules still earn +4-6% per trade on names picked without
 hindsight. A wider PIT universe doubles the signals (less idle cash) at a lower mean. Dollar volume alone is unusable:
 adjusted price x raw volume ranks reverse-split penny stocks at the top.
+
+## Target picked per trade, 10-30% (`target_rules.py`; scanner all 68, RSI(2) < 5, 5 slots; CAGR / DD)
+| Target | trades | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|
+| fixed +10% | 493 | 15.7% / -49% | 18.2% / -49% | 13.1% / -31% |
+| fixed +15% | 425 | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+| fixed +20% | 392 | 11.9% / -43% | 12.7% / -43% | 10.8% / -32% |
+| fixed +25% | 383 | 14.1% / -44% | 17.2% / -44% | 10.9% / -36% |
+| fixed +30% | 377 | 13.6% / -51% | 15.8% / -51% | 11.3% / -35% |
+| 1.0 x vol (63d std x sqrt 42) | 415 | 15.0% / -43% | 15.2% / -39% | 14.5% / -43% |
+| 1.5 x vol | 394 | 14.6% / -50% | 19.2% / -50% | 10.0% / -37% |
+| back to the 20d high | 424 | 15.6% / -46% | 16.3% / -46% | 14.7% / -28% |
+| back to the 50d average | 452 | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% |
+- Not monotonic (+15% 19.6, +20% 11.9, +25% 14.1): with 5 slots, which trades get a slot shifts with the target. +15% is
+  a lucky pick; any 10-30% target gives 12-20%, all above SPY 8.3%.
+- Back to the 50d average (clipped 10-30%, median 10%) is the best rule and steady in both halves; the scanner uses it.
+- Judgment per trade can't be backtested; the 12-20% spread is what the target choice is worth.
