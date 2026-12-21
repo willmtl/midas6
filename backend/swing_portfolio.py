@@ -46,3 +46,11 @@ if __name__ == "__main__":
         for N in (3, 5):
             r = [sim(tr, N, .002, spy, pk, rk) for pk in (False, True) for rk in (False, True)]
             print(f"{x:<24} {N:>2}  {r[0][0]:>4}  " + "   ".join(f"{c:5.1f}% {m:4.0f}%" for _, c, m in r))
+    print("\ncurrent playbook on ST since 1999 (+20 / no stop / 21d, ranked, idle in SPY): CAGR / max DD, whole and 1999-2016")
+    for lab, tr in (("all rules", T[list(EX)[-1]]), ("no RSI<25", [q for q in T[list(EX)[-1]] if q[2] != -2])):
+        print(f"{lab:<10} " + "  ".join(f"N={N:<2} {a[1]:5.1f}% {a[2]:4.0f}% | {b[1]:5.1f}% {b[2]:4.0f}%" for N in (5, 7, 10)
+              for a, b in [(sim(tr, N, .002, spy, True, True), sim([q for q in tr if q[0].year < 2017], N, .002, spy.loc[:"2016"], True, True))]))
+        print(f"{lab:<10} cash idle " + "  ".join(f"N={N:<2} {a[1]:5.1f}% {a[2]:4.0f}% | {b[1]:5.1f}% {b[2]:4.0f}%" for N in (5, 7, 10)
+              for a, b in [(sim(tr, N, .002, spy, False, True), sim([q for q in tr if q[0].year < 2017], N, .002, spy.loc[:"2016"], False, True))]))
+    print(f"SPY        {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}% | "
+          f"{100 * ((spy.loc[:'2016'].iloc[-1] / spy.iloc[0]) ** (365.25 / (pd.Timestamp('2016-12-31') - spy.index[0]).days) - 1):.1f}%")

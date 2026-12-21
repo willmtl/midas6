@@ -115,7 +115,8 @@ for a, g, H in [(.1, .05, 21), (.1, .1, 21), (.15, .07, 21), (.2, .1, 30), (.1, 
     print(f"{f'trail +{a:.0%} give {g:.0%} {H}d':<26}", port(lambda k, o, h, l, c, i: trail(o, h, l, c, i, H, a, g)))
 
 print("\nPIT entry filters, no RSI<25, +20 / no stop / 21d (idle in SPY): n, trade mean, CAGR / max DD")
-up200 = spy > spy.rolling(200).mean()
+S0 = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(float).sort_index()
+up200 = (S0 > S0.rolling(200).mean()).loc["2017":]
 F = {"all": lambda k, t, ix, o, c, i: True,
      "SPY above 200d": lambda k, t, ix, o, c, i: up200.asof(ix[i]),
      "SPY below 200d": lambda k, t, ix, o, c, i: not up200.asof(ix[i]),
@@ -125,3 +126,23 @@ for lab, f in F.items():
     q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
          for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k and f(k, t, ix, o, c, i) for n in [days(o, h, l, i, 21, .2, -9)]]
     print(f"{lab:<30} n {len(q):3}  mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True)]))
+
+print("\nPIT shorter holds, no RSI<25 (idle in SPY)")
+for H in (5, 10, 15, 21):
+    print(f"{f'+20 or {H}d':<26}", port(fx(.2, H)))
+    print(f"{f'+10 or {H}d':<26}", port(fx(.1, H)))
+
+print("\nPIT size by market trend, no RSI<25, +20 / 21d (idle in SPY)")
+q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
+     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k for n in [days(o, h, l, i, 21, .2, -9)]]
+for lo, hi in [(1, 1), (.5, 1), (.5, 1.5), (1, 1.5), (1, 2), (.5, 2)]:
+    w = {(x[3], x[0]): lo if up200.asof(x[0]) else hi for x in q}
+    print(f"SPY>200d x{lo}, below x{hi}   " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True, w=w)]))
+
+print("\nPIT RSI<25 at a fraction of a slot (+20 / 21d, ranked, idle in SPY)")
+q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
+     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit for n in [days(o, h, l, i, 21, .2, -9)]]
+for f in (0, .33, .5, 1):
+    w = {(x[3], x[0]): f for x in q if x[2] == -2}
+    qq = [x for x in q if f or x[2] != -2]
+    print(f"RSI<25 x{f:<4} " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(qq, N, .002, spy, True, True, w=w)]))

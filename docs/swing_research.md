@@ -1228,3 +1228,22 @@ land within 18.0-18.7 at N=7; trailing stops (sell after a +10-20% high gives ba
 Signals in a market downtrend pay ~5x more per trade, but filtering either way leaves more cash in SPY and lowers CAGR.
 (200d MA from 2017 data only, so 2017 counts as "below".) Kept no filter.
 Pre-2017 PIT is not possible: DB candles start 2015-11 and the list needs a prior year of dollar volume.
+
+## Shorter holds, trend-scaled size, RSI < 25 at part size, ST since 1999 (CAGR / max DD)
+200d MA now from full SPY history (2017 no longer all "below"): SPY above 112 signals, 1.7%/trade; below 244, 9.4%. Filters still lose.
+
+- PIT shorter holds (no RSI < 25; N=7): +20 or 5d 15.2 / -32, 10d 13.5 / -30, 15d 16.6 / -30, 21d 18.8 / -30; +10% target the same or worse. 21d stays.
+- PIT size x0.5-1 when SPY is above its 200d, x1-2 below: 16.8-18.4 at N=7 vs 18.8 equal. Equal size stays.
+- PIT RSI < 25 at 1/3, 1/2, full slot, N=7: 17.6 / -32, 17.8 / -34, 18.2 / -37 vs skipped 18.8 / -30. Skip stays.
+- ST list since 1999, current playbook, idle in SPY (SPY 8.4% | 5.3% to 2016):
+
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| all rules, whole / 1999-2016 | 12.8 / -56 \| 9.4 / -56 | 12.6 / -50 \| 9.2 / -50 | 11.4 / -50 \| 8.0 / -50 |
+| no RSI < 25 | 11.6 / -50 \| 7.7 / -50 | 11.8 / -49 \| 7.9 / -49 | 10.5 / -52 \| 6.7 / -52 |
+| all rules, cash idle | 6.7 / -35 | 6.6 / -29 | 5.5 / -27 |
+| no RSI < 25, cash idle | 4.8 / -30 | 5.0 / -29 | 3.7 / -26 |
+
+On ST since 1999 RSI < 25 adds ~1-1.5%/yr at no extra drawdown, but ST is today's survivors: a -50% crash that ended in delisting
+is exactly the trade it can't contain (PIT 2017+, delisted names included, shows the -62% trades). Skip kept; the -50% drawdowns
+pre-2017 are the parked SPY in 2008 (cash idle: -29%).
