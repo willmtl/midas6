@@ -31,7 +31,7 @@ print(f"{'final wheel':40s} {f(e)} | {f(e[IS])} | {f(e[OOS])}")
 for name, leg in (('overnight', on), ('intraday (control)', intra)):
     for C in (0.0001, 0.0003):
         for w in (0.5, 1.0):
-            r = rw + (w * (leg - C * 2)).where(idle, 0)
+            r = rw + (w * (leg - C * 2 - (tb if name == 'overnight' else 0))).where(idle, 0)   # overnight cash forgoes the T-bill wheel equity already earns
             v = eq(r)
             print(f"{f'+ {w:.1f}x {name}, {C * 1e4:.0f} bp/side':40s} {f(v)} | {f(v[IS])} | {f(v[OOS])}")
 print(f"overnight on idle days {on[idle].mean() * 1e4:.1f} bp (n {idle.sum()}), on held days {on[~idle].mean() * 1e4:.1f} bp; "

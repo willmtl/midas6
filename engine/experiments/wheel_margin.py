@@ -15,12 +15,14 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 sess = pd.DatetimeIndex(bt.sessions)
 IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))
-q = bt.t['QQQ'].ind.adj.reindex(sess).ffill()
+qa = bt.t['QQQ'].ind.adj   # full history: the 200d SMA and 52w high warm up before the sample (wheel_lev_ath)
+q = qa.reindex(sess).ffill()
 vix = data.fred('VIXCLS').reindex(sess).ffill()
 ts = vix / data.fred('VXVCLS').reindex(sess).ffill()
-dd52 = q / q.rolling(252, min_periods=20).max() - 1
-rv = np.log(q).diff().rolling(20).std() * 252 ** .5 * 100
-C = {'QQQ > 200d SMA': q > q.rolling(200).mean(), 'QQQ < 200d SMA': q < q.rolling(200).mean(),
+dd52 = (qa / qa.rolling(252, min_periods=20).max() - 1).reindex(sess).ffill()
+sma = qa.rolling(200).mean().reindex(sess).ffill()
+rv = np.log(qa).diff().rolling(20).std() * 252 ** .5 * 100; rv = rv.reindex(sess).ffill()
+C = {'QQQ > 200d SMA': q > sma, 'QQQ < 200d SMA': q < sma,
      'no down+intra signal': ~base['calls'].reindex(sess).fillna(False),
      'VIX > 20': vix > 20, 'VIX < 15': vix < 15, 'VIX 15-25': vix.between(15, 25),
      'VIX/VIX3M < 1 (contango)': ts < 1, 'VIX - RV20 > 5 (rich premium)': vix - rv > 5,

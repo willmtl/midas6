@@ -12250,3 +12250,18 @@ Not changed (by design or unsure):
 - Covered-call floor uses basis = spot at assignment, not the put strike paid.
 - overlays_live:223 sizes at least 1 spread even when equity can't fund it.
 - _year_key `built` flag counts any of today's files incl. the other _dteNN variant.
+
+### 2026-12-21 (15): wheel_* review, chunk 3
+Fixed (rerun needed for each):
+- wheel_weekday: put mask was on the signal day, fill is next session, so "Mon" sold Tuesday etc.; mask shifted so the label = fill weekday.
+- wheel_nfp: "session before NFP" lev applied to the fill on NFP day itself (after the release); now shift(-2) so puts fill the session before.
+- wheel_margin: indicators computed after reindexing to 2020-03-02 sessions -> 200d SMA NaN till ~Dec 2020, 52w-high gate missed the Mar-2020 crash; now full history (as wheel_lev_ath).
+- wheel_overnight: T-bill `tb` computed but never subtracted from the overnight leg, though the docstring says it is; overstated ~w*rate/252 per idle night.
+- wheel_ten_checks t_parity: dividends inferred from split-only adj_close (always ~0, early exercise never fired); now t.divs.
+- wheel_iwm_final: per-year returns last/first of year dropped the year-end -> first-session move; now chained from prior year-end.
+- wheel_netliq_explore: `cons.get(avg) or ...` on a Series raised when two lev pairs share an average.
+Unsure / not changed:
+- Buy-hold on split-only adj (dividends missing, B&H understated; TLT ~3-4%/yr): wheel_stocks, wheel_tlt, wheel_tqqq, wheel_uso, wheel_vwap (+ wheel_etfs/fill from chunk 1).
+- wheel_stack_late: offsetting long legs closed on the roll/stop log day while the wheel buys back next session (one un-offset session).
+- Same-close signal and fill: wheel_ten_checks t_spread2, wheel_ten TP at closing bid, wheel_ten2_options volgap, wheel_synth_crash, wheel_vix_regime, wiki_views_moat (UTC views + 2bp vs "1bp" docstring).
+- wheel_overnight_split first night after assignment (depends on night-date convention), wheel_macro_skip treats rolled puts as held, wheel_skip_fill pre_dte at f, wheel_reentry base-run call-away mask, np.interp frontier clamping (ten_checks, vix_hedge), wheel_vix_hedge `xs > sess[-1]` never true (1 trade), M=1.422 hard-coded (synth_hedge, synth_crash_rules), synth_crash_gated borrow 0.015 vs 0.01.

@@ -30,7 +30,7 @@ for tk in ('QQQ', 'SPY'):
         print(f"{tk} {a} from {r.index[0].date()}: release days n {o.sum()} {z[o].mean() * 1e4:+.1f} bp, others {z[~o].mean() * 1e4:+.1f} bp,"
               f" t {d / (z[o].var() / o.sum() + z[~o].var() / (~o).sum()) ** .5:+.1f}")
 s = pd.Series(sess, sess)
-pre = s.shift(-1).isin(nfp)
+pre = s.shift(-2).isin(nfp)   # lev is read on the signal day and the put fills next session: fill on the session before NFP
 wk = pd.Series(sess.to_period('W').isin(nfp.to_period('W')), sess)
 C = {'session before NFP': pre, 'NFP week': wk, 'not NFP week (control)': ~wk}
 f = lambda x: f"{x['cagr'] * 100:6.2f} / {x['sharpe']:.2f} / {x['max_dd'] * 100:6.2f}"
