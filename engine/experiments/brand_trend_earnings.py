@@ -28,9 +28,12 @@ ev['week'] = pd.to_datetime(ev['week'])
 spy = data.bars('SPY', start=START)['adj_close']
 
 
-def gap(px, a, z):
-    """Days a..z span a trading pause over 30 days: often a reused symbol (BBBY: Bed Bath to 2023, Beyond from 2025)."""
-    return px.index[max(a, 0):min(z, len(px) - 1) + 1].to_series().diff().max() > pd.Timedelta(days=30)
+def broken(px, a, z):
+    """Days a..z hold a trading pause over 30 days (often a reused symbol: BBBY, Bed Bath to 2023, Beyond from 2025)
+    or a one-day move over 5x either way (bad print or symbol switch: SSNLF 2000x, BBI 9.6x; AMC's real 4x day passes)."""
+    w = px.iloc[max(a, 0):min(z, len(px) - 1) + 1]
+    r = w / w.shift()
+    return w.index.to_series().diff().max() > pd.Timedelta(days=30) or ((r > 5) | (r < .2)).any()
 
 
 def fwd(px, i):
@@ -58,13 +61,17 @@ for tk, g in ev.groupby('ticker'):
     if px.empty:
         continue
     s = spy.reindex(px.index).ffill()
-    er = er.assign(report_date=pd.to_datetime(er['report_date']),
+    er = er.assign(report_date=pd.to_datetime(er['report_date']).astype('datetime64[ns]'),   # same unit as date - 365 days, for merge_asof
                    eps_estimate=er['eps_estimate'].astype(float)).sort_values('report_date').reset_index(drop=True)
-    er['yoy'] = (er['eps_actual'] > er['eps_actual'].shift(4)).where(er.index >= 4)
+    # same quarter last year by date, not 4 rows back: EODHD skips quarters
+    ago = pd.merge_asof(er[['report_date']].assign(t=er['report_date'] - pd.Timedelta(days=365)),
+                        er[['report_date', 'eps_actual']].rename(columns={'report_date': 't', 'eps_actual': 'ago'}),
+                        on='t', direction='nearest', tolerance=pd.Timedelta(days=45))['ago']
+    er['yoy'] = (er['eps_actual'] > ago).where(ago.notna())
     er['beat'] = (er['eps_actual'] > er['eps_estimate']).where(er['eps_estimate'].notna())
     base_earn.append(er[er['report_date'] >= g['week'].min()])
     for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
-        if gap(px, i, i + 60):
+        if broken(px, i, i + 60):
             continue
         base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
     last = None
@@ -73,7 +80,7 @@ for tk, g in ev.groupby('ticker'):
             continue
         last = e['week']
         i = px.index.searchsorted(e['week'] + pd.Timedelta(days=7))
-        if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14) or gap(px, i, i + 60):   # no prices yet at the spike (listed later)
+        if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14) or broken(px, i, i + 60):   # no prices yet at the spike (listed later)
             continue
         nxt = er[er['report_date'] > e['week'] + pd.Timedelta(days=6)].head(1)
         rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
@@ -83,9 +90,6 @@ for tk, g in ev.groupby('ticker'):
                      **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
 
 R = pd.DataFrame(rows)
-bad = (R[[f'ex{h}' for h in H]].abs() > 5).any(axis=1)   # >500%: bad prints the checks above miss
-print('dropped as bad price data:', R.loc[bad, ['ticker', 'week']].to_dict('records'))
-R = R[~bad]
 B = pd.DataFrame(base_ret)
 E = pd.concat(base_earn)
 pd.set_option('display.width', 250, 'display.max_rows', 500, 'display.max_colwidth', 32)
@@ -107,8 +111,8 @@ print(f'{len(R)} spike events, {R["ticker"].nunique()} tickers, {R["week"].min()
 print('excess return vs SPY after entry (mean, median, % above SPY, t-stat); best high = raw, hindsight; targets = raw, tradable:')
 summary('baseline (same names)', B.assign(beat=E['beat'].mean(), yoy=E['yoy'].mean()))
 summary('all spikes', R)
-summary('breakout (>=5000%)', R[R['growth'] >= 5000])
-summary('growth < 5000%', R[R['growth'] < 5000])
+summary('breakout (>=2500%)', R[R['growth'] >= 2500])
+summary('growth < 2500%', R[R['growth'] < 2500])
 summary('all-searches list', R[R['category'] == 0])
 summary('category lists only', R[R['category'] != 0])
 print()
