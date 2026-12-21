@@ -1833,6 +1833,43 @@ book and loses to the playbook everywhere (fatter left tail: 8% of trades ≤ �
 playbook alone. Realistic no-hindsight mix: PIT top 10 or 20 book + playbook N=10, ~48/−42 to −45 since 2018, vs QQQ 18.5/−35.
 Momentum names come from yfinance (6 delisted tickers missing: FB_OLD, RAD, VIAC, CHK, AGN, X).
 
+## Avoiding bad trades (bad_trades.py, bad_filter.py)
+
+Playbook on the point-in-time top 100, 2017+ (464 trades). bad = ≤ −10%, big = ≥ +20% (target). Features at the signal close,
+split into quintiles with edges from 2017-23, checked on 2024+ (bad%/big% per quintile, low → high):
+
+| feature | 2017-23 | 2024+ |
+|---|---|---|
+| drop from 252d high | 15/42 18/25 7/33 4/29 3/16 | 0/72 9/23 22/11 8/12 6/6 |
+| RSI | 19/33 14/38 6/32 3/23 5/19 | 5/50 20/33 7/13 5/9 12/15 |
+| signal-day return z | 16/40 16/25 8/17 5/33 0/32 | 5/59 5/29 25/5 20/10 0/11 |
+| ATR 20d | 10/11 8/11 8/29 14/37 7/58 | 13/9 7/11 4/24 8/58 17/50 |
+| SPY drawdown | 1/58 5/37 7/23 17/13 16/14 | – 0/100 0/100 5/21 13/21 |
+| SPY 5d return | 4/52 7/35 6/20 16/15 14/23 | 0/86 0/67 0/20 22/8 10/40 |
+| signals the same day | 22/17 7/33 5/29 0/31 1/47 | 15/32 11/11 0/50 – 0/8 |
+
+Stock features (drop, RSI, z, gaps, MA50, r21/r63, volume, CLV) flip between periods: the deep-drop bucket holds both the
+biggest wins and the bad trades. Only market context is stable: bad trades come when SPY is calm/up (a lone stock crash),
+not when the market sells off. By period, SPY 5d ≤ 0: bad 13→9% / 8→7% / 9→4% (2017-19 / 2020-23 / 2024+), big kept or up.
+
+In the no-hindsight mix (playbook N=10, idle cash in the PIT book, 2018+ | 2018-19 | 2020-23 | 2024+):
+
+| filter | trades 17-23 / 24+ | bad | PIT10 | PIT20 |
+|---|---|---|---|---|
+| none | 364 / 100 | 9% / 9% | 49.0/−42 \| 33.4 \| 68.3 \| 36.3/−35 | 47.7/−45 \| 37.4 \| 53.7 \| 46.8/−32 |
+| SPY 5d ≤ −1.2% | 217 / 54 | 6% / 0% | 49.0/−42 \| 32.6 \| 68.1 \| 37.1/−34 | 47.6/−44 \| 34.2 \| 52.5 \| 50.5/−31 |
+| SPY 5d ≤ −0.5% | 240 / 61 | 7% / 5% | 48.3/−42 | 47.1/−44 \| … \| 49.8/−31 |
+| SPY 5d ≤ 0 | 248 / 71 | 7% / 4% | 48.1/−42 | 45.8/−44 |
+| ≥ 2 signals that day | 245 / 53 | 3% / 4% | 51.3/−40 \| 33.8 \| 82.1 \| 28.1/−35 | 49.8/−43 \| 39.0 \| 65.7 \| 37.6/−32 |
+| SPY 5d ≤ 0 and ≥ 2 signals | 181 / 49 | 3% / 4% | 48.7/−36 | 46.1/−39 |
+| SPY below 200d | 259 / 37 | 6% / 3% | 49.6/−40 \| … \| 27.0/−36 | 46.9/−43 |
+| SPY ≥ 10% off high | 222 / 4 | 5% / 0% | 48.5/−40 | 46.3/−43 |
+
+Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
+and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
+bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
+raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
+when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
 ## Blending the books (2020-03 to 2026-12, `backend/blend_books.py`)
 
 Daily equity of the final QQQ wheel (`engine/experiments/wheel_equity.py`), crash-bounce PIT N=10 (`EQ=` knob) and no-hindsight momentum PIT top 10 (QQQ 150d switch, `mom_pit.py EQ=`). Daily return correlation: wheel–crash-bounce 0.55, wheel–momentum 0.39, crash-bounce–momentum 0.35.
@@ -2146,3 +2183,175 @@ hold 126: mean 0.32, p95 1.05, max 1.66; by year 2020 0.17, 2021 0.94, 2022 0.50
 hold 189: mean 0.42, p95 1.24, max 1.94; 2021 1.11. hold 252: mean 0.48, p95 1.33, max 2.15; 2021 1.22, 2022 0.79, 2024-26 0.23-0.26.
 Read: in 2021-22 (SPAC boom) the shell book ran ~100-200% gross short on its own sleeve: the 2020-23 shell numbers carry leverage the user
 does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge. User (2026-12-21): reach Sharpe 4 without the shell shorts.
+
+## Price action on the playbook (price_action.py, price_action2.py, price_action_exit.py)
+
+No-hindsight playbook (PIT top 100, 2017+, 464 trades). Cell = n, bad% (≤ −10%) / big% (≥ +20%), median. Mix = PIT top 10 / 20
+book + playbook N=10, 2018+ CAGR/maxDD, then 2018-19 | 2020-23 | 2024+.
+
+Signal-bar patterns (true vs false, 2017-19 / 2020-23 / 2024+), none clean:
+- Green signal candle: big 15/31/13% vs 19/37/52% when red; median 2024+ +4 vs +20.
+- Close above the prior day's high: big 12/28/12 vs 21/41/48. Higher low: big 12/29/13 vs 23/41/40.
+- Gap-down open on the signal day: big 27/39/40 vs 15/32/19, but bad 18/17/4 vs 12/7/11.
+- Hammer, engulfing, inside/outside bar, NR7, double-bottom retest: under 25 trades in most periods, nothing stable.
+- Down streak, lower lows, 7+ down days of 10, 52w low in the last 5 days, near the 20d low: bad and big move together.
+- Washout score (red + no higher low + no reclaim + gap-down open, 0-4): 3-4 gives the biggest wins (41-56% big) and the most bad
+  trades (15-19%). Higher variance, not better: as a filter (≥1/2/3) 48.6/47.7/48.2 vs base 49.0 on PIT10; as entry priority 49.3 (+0.3).
+
+Entry-day action (only known after day 1, so only usable as an exit or a delayed entry):
+- Day 1 closes green: bad 2/6/8%, big 28/47/45%; red day 1: bad 23/10/10%, big 7/18/10%. The strongest split found.
+- Day 3 up 5%: big 56/68/63%, bad 0/2/0%.
+- But early exits on it all lose in the mix: red trades recover. PIT10 2018+: d1 close below signal low 47.8, d1 down 3% 48.2,
+  d3 below entry 44.1, d5 below entry 43.4, d5 down 5% 45.8, d10 below entry 43.5 (base 49.0).
+- Enter at the day-1 close only if day 1 is green: 46.0/−42, 2024+ 25.9 vs 36.3 (skips too many winners).
+
+Entry timing (all trades, same +20% / 21d bracket from the new entry):
+
+| entry | PIT10 | PIT20 |
+|---|---|---|
+| day-1 open (base) | 49.0/−42 · 33.4 · 68.3 · 36.3 | 47.7/−45 · 37.4 · 53.7 · 46.8 |
+| signal close | 48.1/−44 · 34.9 · 65.3 · 36.1 | 46.7/−47 · 38.6 · 50.9 · 46.7 |
+| day-1 close | 51.3/−42 · 35.2 · 70.4 · 39.0 | 49.5/−44 · 39.8 · 55.3 · 48.5 |
+| day-2 close | 51.2/−38 · 35.3 · 72.7 · 36.1 | 49.1/−40 · 39.7 · 58.3 · 43.8 |
+| day-3 close | 51.7/−39 · 35.0 · 78.9 · 31.3 | 50.3/−42 · 40.5 · 64.7 · 39.1 |
+
+Day-1 close is the only one ahead in every period, by ~2 pts; with a 20-day hold instead of 21 it is 50.4 / 48.4 and loses 2024+ on
+PIT20 (45.1 vs 46.8). Fragile; the first day after the bounce is often a give-back, but not a rule to adopt yet.
+
+Price-action exits on top of +20% / 21d (PIT10 2018+, day-1 open entry; top-10 trades' share of P&L):
+trail 8% from best close 42.5 (28%); trail 12% 42.0; trail 8% once up 10% 47.7; close < prior 2-day low once up 5% 48.9;
+first red close once up 10% 49.5 (2018-19 32.3 vs 33.4, 2024+ 38.0 vs 36.3); breakeven once up 10% 48.7. None beats the plain
+bracket in every period; trailing stops cut the big wins. Same picture from the day-1 close entry.
+
+Verdict: price action at the signal doesn't separate winners from losers out of sample; what it shows (washouts, day-1 colour)
+moves bad and big trades together, and acting on it after entry costs the rebounds. The plain +20% / 21d bracket stays.
+
+## Intraday price action and volume profile (intraday_pa.py, volume_profile.py)
+
+Same no-hindsight setup: PIT top 100 playbook 2017+, mix = PIT top 10 / 20 book + playbook N=10, 2018+ CAGR/maxDD then
+2018-19 | 2020-23 | 2024+. Cells n bad%/big% median, 2017-19 | 2020-23 | 2024+. Quintile edges from 2017-23.
+
+Signal-day 5-min bars (Polygon, 451 of 464 days), features known by 15:50. None holds across periods:
+- Time of the day's low (edges 9:30/9:35/10:10/13:55): low in the last ~2 hours big 29/40/53% but bad 6/15/6%; first 5 min 16/28/12.
+- Bounce off the intraday low: top quintile (≥ +7.6%) big 61% in 2020-23, 11% in 2024+; flips.
+- Last hour return: top quintile big 17/55/25; bottom quintile bad 11/12/21 and big 37/40/38.
+- First 30 min return: worst quintile (≤ −1.9%) big 27/55/54%, bad 9/10/8: a weak open after the 4% day bounce rally but q2 doesn't follow.
+- Close vs VWAP: lowest and highest quintiles both best (U-shape), differs by period.
+- Volume share of the last hour / first 30 min, close location in the day's range: no monotonic or stable split.
+
+Entry on day 1 instead of the open (then +20% / 21 sessions), mix PIT10 / PIT20 2018+ (2024+):
+| entry | PIT10 | PIT20 |
+|---|---|---|
+| open (base, 5-min sample) | 49.2 (36.3) | 47.8 (46.8) |
+| 10:00 | 49.6 (34.2) | 48.0 (44.3) |
+| 30-min range breakout (fills 60%) | 48.0 (28.0) | 44.8 (34.5) |
+| first 5-min close above VWAP | 49.9 (34.2) | 47.4 (41.8) |
+| limit 2% below open (fills 55%) | 45.5 (32.8) | 44.4 (46.2) |
+| 15:55 | 49.1 (34.2) | 47.1 (42.7) |
+No intraday entry beats the open in 2024+. Confirmation entries (breakout, VWAP) miss the strongest gap-and-go trades; dip limits
+fill the losers. The open stays.
+
+Volume profile (60 sessions of daily bars, volume spread over each day's range, 50 bins): POC, 70% value area, supply over the close,
+down-volume share, OBV over 20 sessions.
+- Close vs POC is the one monotonic split: deepest quintile (≥ 30% under the POC) big 38/60/79%, bad 8/13/0%; top quintile
+  (within ~9% of the POC or above it) big 22/20/13%, bad 13/12/10%.
+- Outside the value area: big 19/39/39% vs inside 14/27/11%, bad 15/11/13 vs 11/6/6.
+- Value-area position, supply above, down-volume share, OBV: flip between periods.
+- POC rules in the mix (filter thresholds checked from 0% to 16%, not only the quintile edge):
+| rule | trades | PIT10 2018+ | 2018-19 / 2020-23 / 2024+ | PIT20 2018+ | 2024+ |
+|---|---|---|---|---|---|
+| base | 464 | 49.0/−42 | 33.4 / 68.3 / 36.3 | 47.7/−45 | 46.8 |
+| skip closes above the POC | 438 | 49.6/−42 | 32.6 / 67.4 / 39.5 | 48.1/−45 | 50.7 |
+| only ≥ 3% under the POC | 423 | 51.2/−42 | 32.6 / 71.6 / 39.2 | 50.0/−45 | 51.7 |
+| only ≥ 6% under | 392 | 51.4/−42 | 32.0 / 73.7 / 37.9 | 50.4/−44 | 50.5 |
+| only ≥ 9% under | 360 | 51.4/−42 | 34.1 / 70.1 / 40.4 | 50.5/−44 | 54.1 |
+| only ≥ 12% under | 328 | 50.4/−43 | 33.6 / 68.6 / 39.5 | 49.4/−45 | 53.4 |
+| only ≥ 16% under | 270 | 50.0/−41 | 31.7 / 69.3 / 39.0 | 49.3/−43 | 53.6 |
+| priority: deepest under POC first | 464 | 49.1/−44 | 34.1 / 67.6 / 36.9 | 47.8/−46 | 47.5 |
+
+Verdict: the only price-action rule that survives every check here: skip playbook signals whose close is within ~3-12% of the
+60-day POC (or above it). +1.4 to +2.8 pts 2018+ on both books, +1.6 to +7.3 pts out of sample 2024+, at every threshold; 2018-19 is
+flat to −1.5, DD unchanged. It overlaps the drop-from-high split (a stock still near its heavy-volume price hasn't washed out),
+but the drop quintiles flipped in 2024+ and the POC one didn't. Candidate: "≥ 9% under the 60d POC", worth a forward check.
+
+## Toward Sharpe 2: overlays, diversification, regime switches (regime.py, regime2.py, regime3.py)
+
+Goal: CAGR up, DD down, Sharpe ≥ 2 without hindsight. Core = PIT top 10 book + PIT 100 playbook N=10 filtered to ≥ 9% under the
+60d POC: 51.6/−43 sh 1.30 (2018+); 2018-19 34.1/−20 sh 1.30 | 2020-23 70.7/−43 sh 1.48 | 2024+ 40.4/−36 sh 1.08.
+Unfiltered 49.0/−42 sh 1.27. All overlays use yesterday's data; 0.1% per unit of exposure change; leverage paid at BIL.
+
+Timing overlays on the core (best of each family, park asset in brackets):
+| overlay | 2018+ | 2018-19 | 2020-23 | 2024+ |
+|---|---|---|---|---|
+| none | 51.6/−43 sh 1.30 | 34.1/−20 1.30 | 70.7/−43 1.48 | 40.4/−36 1.08 |
+| vol target 20%, max 1x (GLD) | 37.9/−19 sh 1.48 | 23.4/−18 1.15 | 44.5/−19 1.67 | 39.5/−18 1.43 |
+| vol target 30%, max 1.5x (GLD) | 50.5/−28 sh 1.40 | 30.1/−28 1.03 | 63.4/−24 1.64 | 48.5/−25 1.30 |
+| vol target 40%, max 1.5x (GLD) | 59.4/−35 sh 1.35 | 33.2/−30 1.01 | 80.0/−31 1.63 | 52.7/−35 1.18 |
+| mix equity > 20/50/100d avg | 24.6-38.1, sh 0.84-1.17 | | | |
+| SPY > 200d / QQQ > 150d (BIL) | 37.2/−35 sh 1.13 / 36.9/−40 sh 1.10 | | | |
+| VIX < 30 (BIL) | 44.9/−36 sh 1.26 | | | |
+Vol targeting is smooth across 20-40% and 1x/1.5x and the only overlay that lifts Sharpe; trend filters on the mix's own equity,
+SPY/QQQ and VIX all lose (whipsaw, late re-entry). Gold beats T-bills and TLT as the park asset at every setting.
+
+Diversification (correlation of the core with GLD 0.11, TLT −0.07, IEF −0.06, managed futures DBMF/KMLM 0.19), monthly rebalance:
+| blend | 2018+ | 2018-19 | 2020-23 | 2024+ |
+|---|---|---|---|---|
+| risk parity core + GLD | 26.1/−17 sh 1.45 | 12.5/−8 1.33 | 25.6/−17 1.43 | 36.9/−17 1.61 |
+| same, levered to 20% vol (max 2x) | 33.8/−27 sh 1.48 | 23.2/−15 1.27 | 33.3/−27 1.40 | 42.1/−15 1.73 |
+| risk parity core + GLD + MF | 17.2/−13 sh 1.51 | 11.1/−4 2.19 | 15.2/−13 1.31 | 24.4/−10 1.73 |
+| fixed 50% core / 50% GLD | 32.6/−25 sh 1.42 | 20.9/−9 1.50 | 38.7/−25 1.52 | 32.9/−16 1.33 |
+| risk parity core + GLD + TLT | 14.6/−21 sh 1.21 | | | |
+| monthly switch to best 63d return/vol (1 or 2 streams) | 19.2/−33 sh 0.79, 16.8/−23 sh 0.94 | | | |
+Split streams: PIT10 book alone 39.9/−35 sh 1.12; POC playbook alone (idle in BIL) 11.3/−18 sh 0.76 (N=10), 8.0/−14 sh 0.80 (N=20);
+book/playbook correlation 0.06, but risk parity of the two is only 17.6/−19 sh 1.19 and levering it to a vol target makes it worse
+(23.2-27.7/−36, sh 0.93-1.02: levered up in calm before the 2020 crash).
+
+Verdict:
+- Sharpe ≥ 2 is not reached without hindsight. The 2018+ ceiling is ~1.5 (vol targeting, risk parity with gold and managed
+  futures); 2+ appears only in sub-periods (2018-19, 2024+), which is not a result.
+- The core is the limit: the PIT book has Sharpe 1.1, the playbook 0.8, and the cheap diversifiers add ~0.2.
+- Best CAGR + DD trade-off: vol target 40%, max 1.5x, park GLD: 59.4/−35 vs 51.6/−43 (sh 1.35 vs 1.30); better in 2020-23 and
+  2024+, 2018-19 slightly worse (33.2/−30 vs 34.1/−20). Margin cost at BIL understates a broker's rate by ~1-2%/yr on the levered part.
+
+### Sharpe 2 via new edges: options wheel + flagship small-cap book (2026-12-21)
+
+Scripts: `backend/regime4.py` (wheel x mix), `regime5.py` (wheel + GLD/TLT/managed futures), `regime6.py` (+ flagship),
+`regime7.py` (robustness). Streams, daily, 2020-03-02+ (wheel data starts there):
+- wheel = QQQ wheel from `engine/experiments/wheel_flag_mix_daily.py` (pd 0.20, 7 DTE, mid fills, cap $208,623);
+- mix = PIT10 momentum book + POC-filtered playbook (no hindsight);
+- flag = survivorship-corrected US/CA small-cap flagship (daily book, `studies/flagship_history.json` with `exposure`).
+Blends rebalance monthly with 0.1% turnover cost; leverage is fixed, borrowing at BIL. Columns: CAGR% / DD% / Sharpe.
+
+Correlations (daily): wheel/mix 0.51, wheel/flag 0.39, mix/flag 0.31, GLD 0.13-0.29, MF 0.10-0.19.
+
+| book | 2020-03+ | 2020-03..2023 | 2024+ | 2021+ |
+|---|---|---|---|---|
+| mix PIT10+POC | 52.7 / -35.7 / 1.27 | 62.9 / -29.7 / 1.40 | 40.4 / -35.7 / 1.08 | 42.4 / -35.7 / 1.17 |
+| wheel | 31.4 / -10.5 / 1.85 | 33.4 / -10.5 / 1.93 | 28.9 / -9.3 / 1.74 | |
+| flag | 83.2 / -28.3 / 1.67 | 75.8 / -28.3 / 1.56 | 93.2 / -26.5 / 1.83 | |
+| wheel 90 / mix 10 | 34.1 / -11.5 / 1.88 | 36.9 / -9.4 / 1.98 | 30.6 / -11.5 / ~1.7 | |
+| wheel 60/mix 10/GLD 20/MF 10, 25% vol target | 45.8 / -15.0 / 1.89 | 45.7 / -12.7 / 2.05 | 46.1 / -15.0 / 1.74 | |
+| wheel 80 / flag 20 | 41.3 / -12.6 / 2.07 | 41.8 / -12.4 / 2.06 | 40.6 / -12.6 / 2.09 | |
+| **wheel 70/mix 10/flag 20, 1.5x** | **68.3 / -22.0 / 2.03** | 71.3 / -18.9 / 2.05 | 64.5 / -22.0 / 2.01 | 52.6 / -22.0 / 1.89 |
+| **wheel 45/mix 10/flag 15/GLD 15/MF 15, 1.5x** | **53.3 / -17.3 / 2.03** | 53.1 / -17.3 / 2.03 | 53.7 / -15.9 / 2.03 | 42.4 / -15.9 / 1.91 |
+| wheel 70/mix 10/flag 20, 2x | 95.0 / -28.9 / 2.01 | 100.3 / -24.7 / 2.03 | 88.5 / -28.9 / 1.97 | |
+| RP wheel+mix+flag+GLD | 38.9 / -17.3 / 2.06 | 34.8 / -17.3 / 1.82 | 44.3 / -8.9 / 2.40 | |
+
+Other results (all saved in the scripts' output): wheel+mix vol-targeted 20/25% Sharpe 1.49-1.51; wheel+GLD(+MF)
+risk parity 1.90-1.92 unlevered, lower once vol-targeted (vol targeting cuts Sharpe on every wheel blend); adding TLT
+lowers Sharpe.
+
+Robustness of the 1.5x blends:
+- Weight grid (wheel/mix/flag, 1.5x): flag 0.20-0.30 with mix 0-0.1 gives Sharpe 2.00-2.03 (worst period
+  1.98-2.03); flag 0.10 or mix 0.20 drops to 1.93-1.98. The plateau is narrow but not a single point.
+- Tails, wheel 70/mix 10/flag 20: worst day -9.2%, worst month -8.0%, 24% negative months, best month +31.3%.
+  Sharpe 2.03; 1.85 without the best 5 days, 1.71 without the best 10; 2.34 with the 10 best and 10 worst days cut.
+  Years: 2020 +177% (Sh 2.90), 2021 +30 (1.45), 2022 +41 (1.46), 2023 +54 (2.86), 2024 +40 (1.60),
+  2025 +83 (2.09), 2026 +70 (2.34). Rolling 252d Sharpe: min 0.03, median 2.20.
+- Diversified (with GLD/MF): worst day -8.4%, worst month -7.2%, rolling 252d Sharpe min 0.34, median 2.23.
+
+Verdict: against the mix on the same window, the wheel + flagship blend at 1.5x gives higher CAGR (68.3 vs 52.7),
+lower DD (-22 vs -36) and Sharpe 2.03, with both periods >= 2.01. That is not certain. Without 2020 (the window
+starts at the COVID low), Sharpe is 1.89-1.91. 3 of 7 years are below 1.65. The wheel and flagship settings were
+picked in-sample by earlier studies. Treat the realistic Sharpe as about 1.9-2.0, not a safe 2+.
+Before live use: 1.5x leverage on a cash-secured wheel needs margin, and wheel fills are mid quotes.
