@@ -29,7 +29,7 @@ for e in real.itertuples():
         s = first(mid <= .8 * cost)
         for lv in (.1, .2, .3, .4):
             t = first(mid >= (1 + lv) * cost)
-            for n in (42, 63, 126, 252):
+            for n in (21, 42, 63, 126, 252):
                 tn = mid.index[min(n, len(mid) - 1)]
                 for st, z in (("", None), ("/-20%", s)):
                     x = min(t or tn, z or tn, tn)

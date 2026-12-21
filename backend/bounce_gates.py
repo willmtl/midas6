@@ -20,13 +20,11 @@ warnings.filterwarnings("ignore")
 from exits import exits, ride
 H = int(__import__("os").environ.get("H", 42))   # sessions to hit the target
 
-ST = ("AAPL MSFT NVDA GOOGL META V MA CSCO ORCL INTC IBM ADBE CRM AMD QCOM TXN AVGO AMZN TSLA HD MCD NKE SBUX LOW TGT F GM "
-      "NFLX DIS CMCSA BRK-B JPM GS MS BAC C WFC AXP UNH JNJ MRK ABBV PFE LLY BMY AMGN GILD TMO ABT MDT CVS XOM CVX PG KO "
-      "PEP COST WMT BA CAT GE MMM HON LMT RTX UPS T VZ").split()
+from swing_scanner import ST   # the 69 large caps
 TS, TI = (.1, .2, .3, .4), (.05, .1, .15, .2)
 BANDS = {False: (-.2, -.25, -.3, -.4, -.5), True: (-.1, -.15, -.2, -.3)}
 KEY = {-.2: "g1", -.25: "g1", -.3: "g2", -.4: "g2", -.5: "g3"}  # what a drop that deep can give: +10 / +20 / +30%; index: g1
-px = yf.download(ST + ["QQQ", "SPY", "^VIX"], start="1996-01-01", auto_adjust=True, progress=False, group_by="ticker")
+px = yf.download(ST + ["QQQ", "SPY", "^VIX", "^VXN"], start="1996-01-01", auto_adjust=True, progress=False, group_by="ticker")
 cal = px["SPY"].Close.dropna().index
 N = len(cal)
 
@@ -81,6 +79,7 @@ within = lambda x, k: pd.Series(x).rolling(k, min_periods=1).max().values > 0
 q = px["QQQ"].Close.reindex(cal)
 qdd, qrs = (q / q.rolling(252, min_periods=1).max() - 1).values, wrsi(q)
 vx = px["^VIX"].Close.reindex(cal)
+vn = px["^VXN"].Close.reindex(cal).values   # QQQ implied vol, 2001+
 CL = pd.DataFrame({t: px[t].Close.reindex(cal) for t in ST})
 breadth = (CL > CL.rolling(50).mean()).sum(axis=1).values / CL.notna().sum(axis=1).clip(lower=1).values * 100
 MKT = {"breadth <= 25%": breadth <= 25, "breadth <= 40%": breadth <= 40, "VIX > 25": vx.values > 25, "VIX > 30": vx.values > 30,
@@ -88,6 +87,13 @@ MKT = {"breadth <= 25%": breadth <= 25, "breadth <= 40%": breadth <= 40, "VIX > 
        "QQQ below 200d": (q < q.rolling(200).mean()).values, "QQQ RSI < 30": qrs.values < 30,
        "QQQ RSI x SMA14 in 5d": within(xup(qrs.values, qrs.rolling(14).mean().values), 5),
        "SPY weekly RSI < 40": weekly(px["SPY"].Close.reindex(cal))[0] < 40}
+qh, ql, q50, q200 = px["QQQ"].High.reindex(cal), px["QQQ"].Low.reindex(cal), q.rolling(50).mean(), q.rolling(200).mean()
+tr1 = pd.concat([qh, q.shift()], axis=1).max(axis=1) - pd.concat([ql, q.shift()], axis=1).min(axis=1)
+chop = 100 * np.log10(tr1.rolling(14).sum() / (qh.rolling(14).max() - ql.rolling(14).min())) / np.log10(14)   # choppiness index
+rng = q.rolling(100).max() / q.rolling(100).min() - 1
+MKT |= {"QQQ choppy (CI14 > 60)": (chop > 60).values, "QQQ trending (CI14 < 40)": (chop < 40).values,
+        "QQQ sideways (100d range < 15%)": (rng < .15).values, "QQQ 200d rising": (q200 > q200.shift(20)).values,
+        "QQQ 200d falling": (q200 < q200.shift(20)).values, "QQQ above 50d": (q > q50).values}
 srs = wrsi(px["SPY"].Close.reindex(cal))
 IX = {k: (within(xup(x.values, x.rolling(14).mean().values), 5), within(x.values <= 30, 20)) for k, x in (("QQQ", qrs), ("SPY", srs))}
 
@@ -118,7 +124,54 @@ for t in ST + ["SPY", "QQQ"]:
     tr |= {"RSI 30 then x SMA14": r30 & x14,
            "RSI 30 then x SMA14, QQQ+SPY x SMA14 in 5d": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0],
            "RSI 30 then x SMA14, QQQ+SPY too (30 + x)": r30 & x14 & IX["QQQ"][0] & IX["SPY"][0] & IX["QQQ"][1] & IX["SPY"][1],
+           **{f"RSI {lv} then x SMA14 in {n}d": within(rs <= lv, n) & x14 for lv in (30, 35) for n in (3, 5, 10)},
            "RSI 30 then 3rd x SMA14 in 15d": r30 & x14 & (pd.Series(x14).rolling(15, min_periods=1).sum().values == 3)}
+    hc, ho = (o + h + l + c) / 4, o.copy()                                # Heikin-Ashi
+    for i in range(1, N):
+        ho[i] = (ho[i - 1] + hc[i - 1]) / 2 if ho[i - 1] == ho[i - 1] else o[i]
+    hg = hc > ho
+    ret = c / np.r_[np.nan, c[:-1]] - 1                                  # size of the day that crosses back over 30
+    l30, s = rs <= 30, lambda x: pd.Series(np.where(rs <= 30, x, np.nan)).shift(5).rolling(25, min_periods=1)   # earlier dip: 5-30 sessions ago
+    d2 = dn(rs, 30) & (s(c).count().values > 0)                           # 2nd dip below 30
+    dv2 = l30 & (c < s(c).min().values) & (rs >= s(rs).min().values)    # lower price low, RSI not lower (bullish divergence)
+    tr |= {"2nd dip < 30": d2, "2nd dip < 30, divergence": dv2 & ~sh(dv2).astype(bool),
+           "2nd dip divergence, then RSI > 30 in 10d": within(dv2, 10) & up(rs, 30),
+           "2nd dip divergence, then RSI > 30 on a 4%+ day": within(dv2, 10) & up(rs, 30) & (ret >= .04)}
+    v2 = l30 & (s(c).count().values > 0) & (vx.values < s(vx.values).max().values)   # 2nd dip with VIX below its peak at the earlier dip
+    tr |= {"2nd dip, VIX lower, then RSI x SMA14 in 10d": within(v2, 10) & x14,
+           "2nd dip, VIX not lower, then RSI x SMA14 in 10d": within(l30 & (s(c).count().values > 0) & ~v2, 10) & x14 & ~within(v2, 10),
+           "2nd dip divergence + VIX lower, then RSI x SMA14 in 10d": within(dv2 & v2, 10) & x14,
+           "2nd dip divergence + VIX lower, then RSI > 30 on a 4%+ day": within(dv2 & v2, 10) & up(rs, 30) & (ret >= .04)}
+    n2 = l30 & (s(c).count().values > 0) & (vn < s(vn).max().values)                 # same with VXN
+    tr |= {"2nd dip, VXN lower, then RSI x SMA14 in 10d": within(n2, 10) & x14,
+           "2nd dip, VXN not lower, then RSI x SMA14 in 10d": within(l30 & (s(c).count().values > 0) & ~n2, 10) & x14 & ~within(n2, 10),
+           "2nd dip divergence + VXN lower, then RSI > 30 on a 4%+ day": within(dv2 & n2, 10) & up(rs, 30) & (ret >= .04)}
+    l35, s5 = rs <= 35, lambda x: pd.Series(np.where(rs <= 35, x, np.nan)).shift(5).rolling(25, min_periods=1)   # 2nd dip at RSI 35
+    dv5 = l35 & (c < s5(c).min().values) & (rs >= s5(rs).min().values)
+    tr |= {"2nd dip < 35 divergence, then RSI > 35 on a 4%+ day": within(dv5, 10) & up(rs, 35) & (ret >= .04),
+           "2nd dip < 35 divergence, then RSI x SMA14 in 10d": within(dv5, 10) & x14}
+    for k in (5, 10):   # per-stock threshold: RSI's own k-th percentile over the prior 2 years
+        P = pd.Series(rs).rolling(504, min_periods=250).quantile(k / 100).shift().values
+        lp, sp = rs <= P, lambda x: pd.Series(np.where(rs <= P, x, np.nan)).shift(5).rolling(25, min_periods=1)
+        dvp = lp & (c < sp(c).min().values) & (rs >= sp(rs).min().values)
+        tr |= {f"2nd dip < own RSI p{k} divergence, then RSI > p{k} on a 4%+ day": within(dvp, 10) & (rs > P) & (sh(rs) <= sh(P)) & (ret >= .04),
+               f"RSI > own p{k} on a 4%+ day": (rs > P) & (sh(rs) <= sh(P)) & (ret >= .04)}
+    rh = h / np.r_[np.nan, c[:-1]] - 1                                   # 4% on the intraday high instead of the close
+    tr |= {"RSI > 30, high 4%+ above prior close": up(rs, 30) & (rh >= .04),
+           "RSI > 30, high 4%+ but close < 4% (faded)": up(rs, 30) & (rh >= .04) & (ret < .04),
+           "2nd dip divergence, then RSI > 30, high 4%+": within(dv2, 10) & up(rs, 30) & (rh >= .04),
+           "2nd dip divergence, then RSI > 30, high 4%+ but close < 4%": within(dv2, 10) & up(rs, 30) & (rh >= .04) & (ret < .04)}
+    R_, Q_ = pd.Series(ret), pd.Series(q.pct_change().values)                # 4% relative: vs own vol (sigma) and vs beta x QQQ
+    z = ret / R_.rolling(20).std().shift().values
+    rel = ret - (R_.rolling(60).cov(Q_) / Q_.rolling(60).var()).shift().values * Q_.values
+    tr |= {**{f"RSI > 30 on a {k}s+ day": up(rs, 30) & (z >= k) for k in (1.5, 2, 3)},
+           **{f"RSI > 30 on a {k:.0%}+ beat of beta x QQQ": up(rs, 30) & (rel >= k) for k in (.02, .03, .04)},
+           "RSI > 30 on a 2s+ day and 2%+ beat": up(rs, 30) & (z >= 2) & (rel >= .02),
+           "2nd dip divergence, then RSI > 30 on a 2s+ day": within(dv2, 10) & up(rs, 30) & (z >= 2),
+           "2nd dip divergence, then RSI > 30 on a 2%+ beat": within(dv2, 10) & up(rs, 30) & (rel >= .02)}
+    tr |= {**{f"RSI 30 then 1st green HA in {n}d": within(rs <= 30, n) & hg & ~sh(hg).astype(bool) for n in (5, 10)},
+           **{f"RSI > 30 on a {a:.0%}-{b:.0%} day": up(rs, 30) & (ret >= a) & (ret < b) for a, b in ((0, .02), (.02, .04), (.04, .07), (.07, 9))},
+           "RSI > 30 on a 4%+ day": up(rs, 30) & (ret >= .04)}
     tr |= {"Pine DD BUY": pine_buy & ~sh(pine_buy).astype(bool), "Sortino-RSI x EMA": xup(srsi, se), "DD score > 0": up(score, 0)}
     # gates
     hiday = pd.Series(np.where(c >= C.rolling(252, min_periods=1).max().values, np.arange(N), np.nan)).ffill().values
@@ -155,6 +208,19 @@ for t in ST + ["SPY", "QQQ"]:
             rows.append(row | dict(zip(("best", "g1", "g2", "g3", "g4"), exits(o, h, l, i, H, -.2, TI if idx else TS))))
 r = pd.DataFrame(rows)
 r["late"] = cal[r.i].year >= 2013
+if __import__("os").environ.get("REG"):                                  # regime split: base trigger per band, each market gate on / off
+    for b, tg in ((-.3, "RSI first < 30"), (-.3, "RSI > 30 on a 4%+ day"), (-.4, "RSI first < 30"), (-.5, "RSI first < 25"), (-.5, "RSI first < 30")):
+        z = r[~r.idx & (r.band == b) & (r.trig == tg)]
+        print(f"\n{b} {tg}: n {len(z)}  best {z.best.median():.1f}  +10% {z.g1.mean():.0f}  +20% {z.g2.mean():.0f}  +30% {z.g3.mean():.0f}")
+        st = z["VIX > 30"] | z["breadth <= 25%"]
+        C = {"stress (VIX > 30 or breadth <= 25%)": st, "stress, not sideways": st & ~z["QQQ sideways (100d range < 15%)"],
+             "stress + SPY weekly RSI < 40": st & z["SPY weekly RSI < 40"], "stress + QQQ RSI x SMA14 in 5d": st & z["QQQ RSI x SMA14 in 5d"]}
+        for g in [*MKT, *C]:
+            m = C[g] if g in C else z[g]
+            y, n = z[m], z[~m]
+            print(f"  {g:<34} on {len(y):>4} {y.best.median():>5.1f} {y.g1.mean():>4.0f} {y.g2.mean():>4.0f} {y.g3.mean():>4.0f}   off {len(n):>4} {n.best.median():>5.1f} {n.g1.mean():>4.0f} {n.g2.mean():>4.0f} {n.g3.mean():>4.0f}"
+                  + (f"   +20% 99-12 / 13-26: on {y[~y.late].g2.mean():.0f} / {y[y.late].g2.mean():.0f}  off {n[~n.late].g2.mean():.0f} / {n[n.late].g2.mean():.0f}" if g in C else ""))
+    raise SystemExit
 H == 42 and pd.concat([r, pd.DataFrame(now)]).assign(date=lambda x: cal[x.i]).to_pickle("engine/.cache/bounce_rows.pkl")   # for engine/experiments/leaps_bounce.py
 GATES = list(G)
 NY = 28
@@ -202,7 +268,7 @@ for idx in (False, True):
         print(f"\n===== {'SPY/QQQ' if idx else 'stocks'} {b:.0%} band, key {k}  (g1-g4 = +{'5/10/15/20' if idx else '10/20/30/40'}% before -20%)")
         print("step 1, triggers alone (any market), ranked by the worse half\n" + HDR)
         T = sorted(((score_both(y, k), tg) for tg, y in z.groupby("trig") if len(y) >= nmin), reverse=True)
-        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("RSI 30 then", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
+        for tg in [tg for _, tg in T[:12]] + [tg for _, tg in T[12:] if tg.startswith(("2nd dip", "RSI 30 then", "RSI 35 then", "RSI > 30", "RSI > own", "Pine DD", "DD score", "RSI first"))]:   # + the user's variants
             print(f"{tg:<44}{stats(z[z.trig == tg], k)}")
         if not T:
             continue

@@ -83,6 +83,10 @@ Per weak-QQQ spell (each spell counted once), beta-adjusted 42d alpha:
 | NVDA | 1.46 | +4.1% | 59% | 1.8 | +0.1 (no weak-market edge) |
 | MSFT | 0.79 | -0.1% | 35% | -0.1 | -0.5 |
 
+Best alpha days 30-45 (hindsight: max over days 30-45 of stock high / entry open minus beta x QQQ close / entry open;
+always > 0, so compare 'extra vs all days', not its t): META +13.9% (extra +6.6), NVDA +13.3 (+0.6), AVGO +11.0 (+2.8),
+LOW +10.6 (+4.5), ORCL +10.0 (+4.4), TGT +9.9 (+4.0), NKE +9.0 (+3.8), MSFT +4.4 (-0.2). Same ranking as fixed 42d.
+
 7 of 68 stocks have t > 2 (about 1.6 by chance), but they share the same market episodes. Raw (not beta-adjusted)
 42d returns are highest for high-beta tech (CRM, META, NVDA, AVGO +14-18% when QQQ is 10%+ off its high): that is
 leverage to the rebound, not stock-specific.
@@ -124,6 +128,57 @@ Inside QQQ weak spells, first day an indicator fires, hold 42d:
   alpha vs buying any weak day; it works on the other 63 too, but less.
 - Breakout-style triggers (reclaiming a moving average) add nothing.
 - The edge is smaller since 2013 in every row.
+
+## 10. Sections 7-9 combined: SPY core + weak-market dip buys (`weak_combo.py`)
+
+QQQ weak spell + first RSI(2) < 5 on a stock, buy the next open, exit at a target or day 42; 5 slots of 20%, idle
+slot in SPY. SPY buy and hold: 8.3% CAGR, DD -55% (1999-2012 2.5%, 2013-2026 14.1%).
+
+| Names | target | trades | mean | win | CAGR / DD | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|---|---|
+| core 7 (ORCL NKE TGT LOW IBM META AVGO, in-sample) | none | 222 | 4.8% | 64% | 13.3 / -45 | 9.6 | 16.8 |
+| core 7 (in-sample) | +15% | 248 | 4.5% | 68% | 15.2 / -45 | 11.8 | 18.5 |
+| walk-forward top 7 (past spells only) | none | 164 | 3.3% | 62% | 10.0 / -53 | 5.0 | 14.9 |
+| walk-forward top 7 | +15% | 178 | 2.9% | 62% | 8.5 / -57 | 4.0 | 13.1 |
+| all 68 | none | 365 | 4.1% | 63% | 14.2 / -48 | 16.8 | 11.4 |
+| all 68 | +10% | 493 | 2.8% | 70% | 15.7 / -49 | 18.2 | 13.1 |
+| all 68 | +15% | 425 | 2.9% | 66% | 19.6 / -44 | 16.8 | 22.4 |
+
+- Picking the alpha names honestly (walk-forward) adds nothing: about SPY. The core 7 edge is in-sample. All 68 is best.
+- Waiting for spell day 20 lowers CAGR in every row.
+- All 68, target 12-25% x 3/5/8 slots: CAGR 9-20%, median about 13%; DD -41 to -62%. The 19.6% row is a lucky
+  setting. Honest read: about 12-15% CAGR vs SPY 8.3%, same drawdown as SPY.
+- Dip trigger swapped (all 68, 5 slots, no target / +12 / +15 / +20%): CAGR RSI(2) < 5 12-20, RSI(14) < 30 10-12
+  (DD to -74), 3 down closes 11-15, 5d return <= -8% 11-14, Bollinger z < -2 10-14. No trigger is clearly better: about
+  12-14% for all. With 80-500 signals a year for 5 slots, which stock gets bought is close to random, so one setting can
+  swing 12% to 20%. The edge is buying a large-cap dip while QQQ is weak, not the exact trigger.
+- Survivors flatter dip buys (dead stocks missing), no costs. Walk-forward top 7 at Dec 2026: AVGO CVX IBM META NKE TGT XOM.
+
+- Past alpha as the pick order among same-day signals (all 68, RSI(2) / Bollinger x 4 targets, mean CAGR): lowest
+  score 13.3, trailing 3y alpha 13.4, past weak-spell alpha t 12.9, trailing 1y alpha 12.3, LOWEST trailing 1y alpha
+  13.1. Past alpha does not pick better dips.
+
+## 11. Alpha as an event (`alpha_events.py`)
+
+First day a stock's trailing 21d (or 10d) beta-adjusted alpha vs QQQ is extreme for that stock (z vs its own prior
+252d alpha volatility), buy the next open. Earnings gaps not removed.
+
+| Event | where | n | 42d return | win | 42d alpha | 1999-2012 / 2013-26 alpha |
+|---|---|---|---|---|---|---|
+| 21d alpha z <= -2.5 (stock-specific drop) | all days | 1000 | 4.5% | 64% | +1.4 | 2.6 / 0.6 |
+| 21d alpha z <= -2.5 | QQQ weak | 422 | 8.6% | 71% | +2.8 | 4.6 / 0.9 |
+| 10d alpha z <= -2.5 | QQQ weak | 644 | 6.0% | 64% | +2.1 | 3.4 / 0.4 |
+| 21d alpha z >= +2.5 (stock-specific surge) | QQQ weak | 345 | -0.7% | 51% | -2.5 | -3.1 / -1.8 |
+
+- Stock-specific moves revert: a big drop beyond what beta explains is a buy, a big surge a sell/avoid, strongest in weak
+  spells. The buy side has faded since 2013 (alpha +0.9).
+- Banks in 2008 are the losers (GM -16, WFC -11, C -9, JPM -8 alpha): a drop that is real news keeps going.
+- As the weak_combo trigger (all 68, 5 slots, idle SPY): about 15 signals/yr, mean trade 4.5-5.6%, win 64-70%, but
+  CAGR only 11.2-11.5% (DD -44 to -57) vs about 13% for RSI(2): fewer trades leave more time in SPY.
+- Combined (all 68, 5 slots, no target / +12 / +15 / +20%; CAGR range, worst DD; RSI(2) alone 11.9-19.6, -50):
+  alpha-drop first then RSI(2) 11.8-13.9, -65; alpha-drop first then RSI(14) < 30 8.9-11.7, -73;
+  RSI(2) & alpha z <= -1 10.4-11.2, -52; RSI(14) & alpha z <= -1 9.5-11.1, -69; RSI(14) < 30 alone 9.9-12.0, -74.
+  Nothing beats RSI(2) alone. RSI(14) < 30 fires late (deep in a selloff) and has the worst drawdowns in every version.
 
 ## Current plan / open items
 
@@ -868,3 +923,670 @@ LEAPS (TP+300%/210d, 5%/25%: 27.8 / -18.9) beats the stock with less capital and
 
 ### LEAPS sizing, -50/-40, TP+300%/210d (`S` env)
 10%/40% 45.2 / -32.5; 10%/60% 53.5 / -45.2; 15%/75% 76.3 / -52.9; 20%/100% 97.0 / -68.3; 25%/100% 100.8 / -75.2.
+- RSI 30 (or 35) then RSI x SMA14 within 3/5/10 sessions, 21 sessions: -50 band in 3d (209) median best +17.4%, +10/20/30/40% 70/44/22/11 vs RSI first < 25 +24.2%, 67/51/38/16. -40 band in 3d 49/23/6/2 vs RSI first < 30 59/26/10/4. -20/-25/-30: +10% 33-40%, same as the base triggers. The 35 level changes nothing.
+
+### Real LEAPS quotes on the other triggers (5%/25%, flat; CAGR / max DD %)
+- -30/-25/-20, RSI 30 then x SMA14 with QQQ+SPY too (30 + x), 136 trades: TP+300%/210d 8.0 / -31.3, TP+300% 7.5 / -33.4, RSI>70/42d 3.2 / -18.4, TP+100% 1.1 / -34.1.
+- -50/-40, RSI 30 then 3rd x SMA14 in 15d, 29 trades: TP+300% 11.6 / -27.9, TP+300%/210d 9.6 / -28.8, RSI>70/63d 6.1 / -17.4.
+Both far below the base entry (27.8 / -18.9).
+
+### 30-day best high: Heikin-Ashi and the size of the day RSI crosses back over 30 (`H=21`, 1999-2026)
+Median best high within 21 sessions; +10/20/30/40% before a -20% close.
+- RSI 30 then 1st green HA (5d / 10d): -30 +8.2/+8.4% (41/14 on +10/20%); -40 +10.6/+10.9% (54/19); -50 +17.0/+16.8% (66/43/21/12). No better than RSI first < 30.
+- RSI > 30 cross by that day's gain, 0-2 / 2-4 / 4-7 / 7%+:
+  - -30: +7.2 / +8.4 / +12.1 / +9.0%; +10% 35/43/55/43, +20% 9/13/27/24.
+  - -40: +10.2 / +10.3 / +11.1 / +14.4%; +10% 52/52/56/63, +20% 12/24/27/30.
+  - -50: 0-2% under 10 signals / +14.3 / +19.1 / +19.4%; +20% 31/48/45.
+  A cross on a 4%+ day is the better entry; on -30 a 4-7% day lifts +10% hits from 42% to 55%.
+
+### Calls, best mid within 21 sessions, real quotes 2020+ (`leaps_bounce_best.py`), -50/-40 RSI first < 25/30
+- 45 DTE at the money (68): median best +50%, day-21 mark -14%; +25/50/100/200% reached 65/50/24/12%.
+- 365 DTE 1.1x (73): median best about +27%, day 21 about +10%; +25/50/100% reached about 60/37/10%.
+The 45-day call doubles the upside of the swing but bleeds if you don't sell near the high: the median is -14% by day 21.
+
+### Market regime gates, 30-day best high (`H=21 REG=1 bounce_gates.py`)
+New QQQ gates: choppiness CI14 > 60 / < 40, sideways (100d range < 15%), 200d rising / falling, above 50d. +10% / +20% hit, gate on vs off:
+- Sideways QQQ hurts: -30 RSI first < 30 29/8 vs 49/16; -40 37/10 vs 61/28. QQQ above its 50d also hurts (-40: 40/15 vs 62/28). Choppiness and the 200d slope change little.
+- Stress (VIX > 30 or breadth <= 25%) helps the 30-day swing, in both halves:
+  - -30 RSI first < 30: 53/17 vs 39/13 (+20%: 1999-2012 16 vs 16, 2013-26 17 vs 7).
+  - -30 RSI > 30 on a 4%+ day: +20% 2013-26 40 vs 0.
+  - -40 RSI first < 30: +20% 1999-2012 32 vs 22, 2013-26 36 vs 11.
+  - -50 RSI first < 25: +20% 61/47 vs 36/39.
+  - + QQQ RSI x SMA14 in 5d on -30: 59/27 (109 signals).
+The same stress gate hurt the 210-session LEAPS hold: it helps the first 30 days only.
+- 120 DTE 1.1x (74): median best +41%, day 21 -3%; +25/50/100/200% 61/43/19/11%.
+- 120 DTE at the money (74): median best +36%; +25/50% 63/~34%.
+- 365 DTE 1.2x (73): median best +30%, day 21 +4%; +25/50/100% 59/27/12%.
+- RSI > 30 on a 4%+ day, 45 DTE at the money, -50/-40/-30 (78): median best +37%, day 21 -42%; +25/50/100% 59/45/23%. Worse than the RSI first < 25/30 entry.
+
+## 120 DTE calls: strike-pick fix, 1.1x vs ATM, entry IV (2026-12-20)
+- pick() took strikes far off target on sparse chains (10/74 at 120 DTE, mostly 2020-03: XOM 65 vs spot 34, MS 70 vs 34). Now dropped when strike/spot is >5% off 1+X. Earlier 120 DTE exit means (+20% stock +15%) were inflated by them.
+- Clean, -50/-40 bands, per trade mean: 1.1x n 64 / ATM n 66 are about equal. Hold 21 at the bid +12/+11% (median -10/-5%), stock +15% +8/+8%, trail +8/+8%, call +25% +1/+4% (win 70%).
+- Entry IV (terciles of ~21): IV < ~0.40 wins with every exit (hold 21 +36/+28%, stock +15% +27/+23%); IV > ~0.50 loses with nearly every exit (-12 to -20% for 1.1x). IV / 20d realized vol is not monotonic. Small samples.
+- IV rank (30d ATM call IV on entry vs its prior 252 sessions, from cached EOD chains: 2020+ only, 40 of 64 trades, terciles of 13). Mean per trade, 1.1x / ATM: IVR > 0.52 loses with nearly every exit (hold 21 -27/-20%, stock +15% -21/-16%); IVR 0.30-0.52 is best (stock +15% +25/+21%, hold 21 +14/+12%); IVR < 0.30 is flat (+3 to +7%). Low IVR after a -40% crash often means the drop was slow, not a panic.
+
+## Current playbook: 30-day swing after a crash (2026-12-20, small samples)
+### Entry
+1. Stock down 40% or more from its 52-week high.
+   - At -40%: buy the first day RSI(14) closes below 30.
+   - At -50% or deeper: first close below 25.
+   Shallower drops (-20 to -30%) only give about +7-9% median best over 30 days, too small for a 10-40% target.
+2. Market in stress: VIX above 30, or 25% or fewer stocks above their moving average. Raised the +20% hit rate a lot (-40 band, 2013-26: 36% vs 11%).
+3. Skip it when:
+   - QQQ is sideways (100-day range under 15%): +20% hits fall from 28% to 10%.
+   - QQQ is above its 50-day average.
+4. Optional: waiting for RSI to cross back above 30 on a 4%+ up day works on shares (-50 band: 69% reach +10%), but was worse for the bought 45-day calls (priced in the jump, fast decay).
+
+### Purchase, by IV rank at entry (30d ATM IV vs its prior year)
+| IV rank | Buy | Exit | Mean per trade |
+|---|---|---|---|
+| 0.30-0.52 | 120-day at-the-money call | stock +15%, else sell day 21 | +21% (1.1x strike +25%) |
+| above 0.52 | shares, not calls (calls lose 16-27% here) | +10 to +20%, else sell day 21 | - |
+| below 0.30 | shares, or a 1-year at-the-money call | same | calls only +3-7% |
+
+- At the money vs 1.1x: equal returns, ATM had the better median.
+- 1-year ATM: steadiest over 21 sessions (median +4%, worst -71% vs -92%), less upside.
+- Options: about 5-8% of capital per trade; one in four call trades can lose more than half.
+- Caveats: IV-rank cutoffs come from 13 trades per group; stress/sideways filters tested on shares only, not with the calls.
+
+## 2nd dip with divergence (QQQ Nov 5/Nov 20 2026, MSFT Dec 4/Dec 16 2026 examples), H=21
+Rule: RSI <= 30 again 5-30 sessions after an earlier dip <= 30, at a lower close but RSI not lower; then RSI crosses back above 30 on a 4%+ day within 10 sessions.
+Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3):
+| band | 2nd dip div + 4%+ day | RSI first < 30 | plain 4%+ day |
+|---|---|---|---|
+| -20 | 43, +11.5%, 53/9/2 | 594, +7.0%, 30/5/0 | 126, +8.4%, 43/6/1 |
+| -25 | 62, +10.1%, 48/18/3 | 463, +7.8%, 39/10/1 | 130, +8.9%, 45/15/2 |
+| -30 | 94, +12.1%, 52/28/7 | 677, +9.3%, 46/15/4 | 176, +10.8%, 50/26/6 |
+| -40 | 80, +14.6%, 64/35/10 | 326, +12.3%, 59/26/10 | 149, +12.9%, 59/28/9 |
+| -50 | 112, +18.1%, 71/43/19 | 311, +19.6%, 69/43/23 | RSI first < 25: 140, +24.2%, 67/51/38 |
+- Best trigger in the -20 to -40 bands; at -50 the first dip < 25 stays best. 2nd dip without the 4%+ day adds nothing.
+- SPY/QQQ -30 band: 2nd dip 11 trades, +13.5%, +5/10/15% hits 82/64/36 vs RSI first < 30 83/52/22.
+
+## Avoiding the worst call trade (120 DTE ATM, -50/-40, 66 trades; `X=0 DTE=120 leaps_bounce_best.py`)
+- Worst 12 (hold 21 at the bid -47 to -88%): 9 of 12 in 2022 (ADBE, INTC, TSLA x3, NFLX, NVDA), 2 in March 2020. Medians vs
+  the rest: IV 0.58 vs 0.43, IV rank 0.59 vs 0.41, QQQ 24% vs 14% off its high, stock fell another 18% vs 5% within 21 days.
+- Filters (kept trades: hold 21 mean / worst): IV <= .50 +16% / -88% (skipped +1%); QQQ off high > -20% +15% / -64%
+  (skipped +6%); IV rank <= .52 +9% / -61% (skipped +13%). They raise the mean, but no filter removes the -60 to -90% trades.
+- Stops (hold 21; mean / median / worst): none +11 / -5 / -88; call -40% +6 / -19 / -40; call -30% +7 / -30 / -30;
+  stock -10% +4 / -15 / -74; stock -15% +6 / -7 / -77; call +25% target with -50% stop +3 / +25 / -50.
+  A call stop caps the loss but halves the mean; a stock stop is worse (the call is already down more).
+- Treat the premium as the stop: size each call so a total loss is an acceptable account loss, and skip high IV (> .50)
+  entries in a deep QQQ drawdown, which held most of the losers.
+- Did QQQ keep falling? Partly. QQQ over the same 21 sessions, worst 12 vs rest: median -4% vs +4%, low -9% vs -3%.
+  Hold 21 by QQQ's 21d move: <= -5% n 9 mean -46% (all 9 lost); -5 to 0% n 9 +16%; 0 to +5% n 25 +17%; > +5% n 23 +25%.
+  But 4 of the worst 12 lost with QQQ flat or up (GM, BAC March 2020 with QQQ +10/+17%; TSLA Oct/Nov 2022): the stock
+  itself fell. Correlation of the call result with QQQ 21d 0.29, with the stock 21d 0.88. Hindsight, not a filter.
+
+## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
+- Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
+- Relative to the market (return - beta x QQQ return >= 4%): about equal to raw 4%, slightly better at -25/-30: -25 69, +9.8%, 49/17; -30 98, +11.6%, 51/31/6 (2013-26 +20% hit 41% vs 30%); -40 81, +12.8%, 59/30/9; -50 128, +19.4%, 69/45/23.
+- 2nd dip divergence + raw 4%+ day stays best at -20 and -40; the beta-beat version of it is not better (-40: 58/32/10 vs 64/35/10).
+
+## 2nd dip with lower VIX, then RSI crosses its SMA14 (H=21, stocks; n, best median, +10/20/30%)
+VIX (market IV) at the 2nd dip below its peak during the 1st dip. No edge: worse at -20/-25/-30 (-30: 225, +8.0%, 39/11/2 vs VIX not lower 144, +9.3%, 44/18/4), equal at -40/-50. Adding it to the 2nd dip divergence + 4%+ day: -40 46, 65/33/11 vs 80, 64/35/10; -30 56/20 vs 52/28. VIX, not VXN or the stock's own IV (own IV only cached 2020+).
+
+## Call debit spread vs plain ATM call (120 DTE, buy ATM, sell 1.15x / 1.2x same expiry, 21 sessions, mean per trade)
+| exit | plain ATM (n 66) | spread 1.15x (59) | spread 1.2x (56) |
+|---|---|---|---|
+| call +25% | +4%, win 71% | +5%, 71% | +7%, 75% |
+| stock +15% | +8% | +6% | +5% |
+| hold 21 (bid) | +11%, median -5% | +2%, median +2% | +2%, median +2% |
+| worst | -88% | -84% | -85% |
+Spread: smaller mean, better median, no tail protection. Best by IV rank top tercile (call +25%: +9% / +16%, selling rich IV). With chains now filled (57 trades) the plain call's high-IVR tercile is no longer a loser (hold 21 +6% for all three terciles): the earlier "IVR > .52 loses" (40 trades) does not hold.
+
+## VXN (QQQ implied vol) instead of VIX; 2nd dip at RSI 35 (H=21, stocks; n, best median, +10/20/30%)
+- VXN lower at the 2nd dip: same as VIX, no edge (-30: 191, 36/11 vs VXN not lower 171, 47/16; -50: 138, 67/45/25 vs 78, 65/35/15). SPY/QQQ: 8 cases each side.
+- 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day: 2-3x the signals of the RSI 30 version, same or better at -20..-30: -20 137, 47/11; -25 132, 55/19 (RSI 30 version 61, 48/18); -30 222, 53/26 (94, 52/28). Worse at -40 (183, 51/22 vs 79, 63/34). SPY/QQQ -30: 22, 73/50/23.
+
+## Per-stock RSI threshold (own 5th / 10th percentile of RSI over the prior 2 years) instead of 30/35
+No better than the fixed levels. 2nd dip < own p10 divergence, then RSI back above p10 on a 4%+ day: -20 167, 49/12 (RSI 35 version 139, 47/12); -25 166, 52/17 (133, 55/19); -30 239, 51/26 (224, 53/26); -40 162, 52/25 (RSI 30 version 80, 64/35); -50 193, 70/44/22. Without the 2nd dip ("RSI > own p10 on a 4%+ day") about equal to "RSI > 30 on a 4%+ day" with ~1.5-2x the signals.
+
+## Stock's own IV at the 2nd dip (30d ATM call IV vs its peak 5-45 sessions earlier; stocks 2020+, cached chains; engine/experiments/own_iv_2nd_dip.py)
+Opposite of the idea: own IV NOT lower (as high or higher than at the 1st dip, i.e. capitulation) does better. n, best median, +10/20/30% in 21 sessions:
+| signal | IV not lower | IV lower |
+|---|---|---|
+| 2nd dip < 30, divergence | 110, +11%, 52/27/7 | 191, +8%, 43/10/5 |
+| 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day | 44, +16%, 73/25/2 | 129, +12%, 57/22/9 |
+| 2nd dip divergence, then RSI > 30 on a 4%+ day | 41, +18%, 73/41/12 | 55, +11%, 58/24/5 |
+Holds in every band for the plain divergence (e.g. -40: 59/45/14 vs 45/16/8). Small, 2020-26 only.
+
+## 4% on the close or on the intraday high? (H=21, stocks; n, +10/20%)
+Close. High 4%+ above the prior close (any close) adds signals but is worse or equal: -20 187, 40/6 vs close 126, 43/6; 2nd dip version -20 64, 50/6 vs 43, 53/9; -25 88, 42/16 vs 62, 48/18. Faded days (high 4%+, close < 4%) are the weak part: -20 61, 34/5; -25 45, 36/11.
+
+## Scanner (backend/swing_scanner.py)
+Runs the playbook on the latest closes; Celery beat `swing-scanner-close` weekdays 21:40 UTC, Slack alert via FRESH_ALERT_WEBHOOK
+(task `run_swing_scanner`). Stocks firing get their own-IV check (ThetaData EOD, through the prior session).
+Backtest (backend/swing_backtest.py, yfinance full history, next open, 21 sessions; n, best median, +10/+20 before -20%, bracket mean / worst / win%):
+
+| Rule (since 1999) | n | best | +10/+20 | trade | worst | win |
+|---|---|---|---|---|---|---|
+| 2nd dip < 35 + 4% day (-20..-40) | 498 | +10.8% | 52/20 | +2.4% | -35% | 68% |
+| 2nd dip < 30 + 4% day (-40..-50) | 80 | +14.6% | 64/35 | +4.8% | -33% | 65% |
+| RSI first < 25 (-50+) | 141 | +24.0% | 67/51 | +6.4% | -41% | 65% |
+| SPY/QQQ 2nd dip < 30 (-30+) | 11 | +13.5% | 64/27 | -0.4% | -20% | 36% |
+
+Matches the research counts (79 vs 80, 491 vs 498). All history (pre-1999 included) is weaker: 845 signals 47/16, 149 at 54/28.
+Worst trades go past -20%: gap-downs through the stop.
+
+## Late entry: buying k sessions after the RSI(2) < 5 signal (`late_entry.py`; weak spell, +15% or 42 sessions, per trade)
+- All signals, k = 1..5: mean 3.6 / 3.3 / 3.3 / 3.1 / 3.1%, win 65-66%, vs QQQ +1.4 to +1.5 for every k. Waiting costs
+  about 0.1% a day, nothing more.
+- Only when the stock is still below the day-1 entry with RSI(2) < 5 (the LLY case): k 2..5 mean 4.3 / 4.8 / 4.7 / 4.4%,
+  win 68-70%, +15% hit 37-42% (on time 35%). The same signals entered on time earned +2.3 / +1.4 / 0.0 / -2.5%: the late,
+  lower price beats the on-time buy in 60-78% of pairs. vs QQQ about the same as on time (+1.4 to +2.0; 2013+ about 0).
+- So a missed signal is still a buy while the stock stays down and RSI(2) < 5; it is not a bigger edge vs QQQ.
+
+## How often RSI(2) < 5 fires, and rarer versions (`rsi2_freq.py`; weak spells 1999+, next open, +15% or 42 sessions)
+- Per stock it fires once every 29 weak sessions, but across 68 stocks 61% of weak sessions have at least one signal.
+- Lower RSI is not better: < 1 mean 2.5% (n 51), 1-2.5 3.1%, 2.5-5 3.8%.
+- 5d return at the signal: <= -15% mean 5.8% / median 15% (n 356), -10 to -15% 3.8%, -5 to -10% 3.9%, > -5% 2.8%.
+  vs QQQ since 2013: -1.3 / -0.1 / 0.0 / -1.4. Bigger drops pay more, but not more than QQQ.
+- Signals the same day: 1 alone 1.5%, 2-3 2.5%, 4-9 3.5%, 10+ 5.1% (vs QQQ +0.2). Crowded days are market selloffs: the
+  return is QQQ's bounce, not the stock's.
+- So the trigger mostly times a weak market; no version beats QQQ since 2013 by more than noise.
+
+## Exit grid on the scanner's BUY rules (backend/swing_exits.py, stocks since 1999; mean per trade, win, 1999-2012 / 2013+, worst, sessions held, mean per session)
+| Rule | +10/+20 tgt, -20 stop, 21d (now) | +20 tgt, no stop, 21d | +20 tgt, no stop, 42d |
+|---|---|---|---|
+| 2nd dip < 35 + 4% day (497) | +2.5%, 68%, 0.7/5.1, -35%, 13d | +3.7%, 63%, 0.7/8.1, -41%, 19d | +5.6%, 67%, 2.2/10.8, -48%, 35d |
+| 2nd dip < 30 + 4% day (80) | +4.8%, 65%, 3.7/6.9, -33%, 16d | +6.1%, 68%, 5.4/7.4, -24%, 18d | +6.9%, 70%, 5.9/8.9, -51%, 30d |
+| RSI first < 25 (140) | +6.5%, 65%, 6.1/7.5, -41%, 12d | +9.5%, 72%, 9.8/8.3, -35%, 14d | +12.8%, 84%, 12.7/12.9, -44%, 21d |
+
+- The -20% stop costs money in every rule and both halves; gaps fill it far below -20% anyway (worst -33 to -41% with it).
+- +20% target, no stop, 21 sessions beats the current exits everywhere, at about the same return per session held (0.2-0.7%).
+- 42 sessions adds mean but not per session; it only pays if capital is idle. Size for a -40/-50% worst trade (no stop).
+- RSI 35 rule: almost nothing 1999-2012 (+0.7%), all of it 2013+.
+
+## 2nd dip divergence + RSI > 30 on a 4%+ day, 120 DTE ATM calls (72 trades)
+Call +25%: +3% mean, 71% win, worst -94%. +25% / -50%: +1%. +50%: +6%, 56% win. +100%: +16%, 53% win.
+Median best +46%, day 21 +6%. Shares remain the better vehicle (no -94% tail).
+
+## Portfolio (backend/swing_portfolio.py, stock BUY signals 1999-2026, 719 signals; N max positions of 1/N equity, one per ticker)
+CAGR / max drawdown (first pass: closed-trade equity, understated; daily mark-to-market below); cost per round trip 0.2%. SPY buy & hold: 8.4% / -55%.
+
+| Exit | N | trades taken | cash idle | idle cash in SPY |
+|---|---|---|---|---|
+| old: +10/+20, -20 stop | 3 | 318 | 6.1% / -45% | 13.1% / -47% |
+| old | 5 | 399 | 4.4% / -29% | 11.5% / -43% |
+| new: +20, no stop | 3 | 273 | 10.6% / -26% | 16.8% / -32% |
+| new | 5 | 339 | 7.8% / -19% | 14.2% / -31% |
+| new | 10 | 439 | 5.6% / -18% | 11.6% / -40% |
+
+- New exit beats old at every N. Costs: 0.2% per trade costs about 0.5-0.7% a year.
+- Signals are sparse: cash sits idle most of the time; the edge comes from parking it in SPY and swapping into signals.
+- Fewer, bigger positions win (3-5); 10 dilutes.
+- Survivorship bias: ST is today's large caps, so 1999-era losers that dropped out of the index are missing. Treat the CAGRs as upper bounds.
+
+## Scanner vs simply holding QQQ when it is weak (`qqq_weak_hold.py`; CAGR / DD, 1999-2026 | 1999-2012 | 2013-2026)
+| Strategy | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|
+| SPY buy and hold | 8.3% / -55% | 2.5% / -55% | 14.1% / -34% |
+| QQQ buy and hold | 10.4% / -83% | 2.2% / -83% | 19.0% / -35% |
+| SPY, QQQ while weak + 42d (QQQ 54% of days) | 10.3% / -83% | 2.2% / -83% | 18.6% / -32% |
+| SPY, QQQ only while weak (31% of days) | 8.0% / -80% | -0.6% / -80% | 17.0% / -30% |
+| SPY, cash while weak | 5.8% / -25% | 1.7% / -25% | 9.8% / -19% |
+| scanner all 68 RSI(2), no target | 14.2% / -48% | 16.8% / -48% | 11.4% / -36% |
+| scanner all 68 RSI(2), +15% | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+- Holding QQQ when it is weak is just QQQ buy and hold: it rides 2000-2002 down (-83%). The weak regime is not the edge.
+- The scanner does better with its +15% target (sell into the bounce, money back to SPY). Without a target it trails SPY
+  since 2013. +15% is the best target in the 9-20% robustness range, and the 68 are today's survivors: both inflate it.
+
+Daily mark-to-market (same sim, equity at each close; ranked = strongest rule first when slots are full: RSI < 25, then < 30, then < 35):
+
+| Exit | N | cash idle | ranked | idle in SPY | ranked |
+|---|---|---|---|---|---|
+| old | 3 | 7.0% / -33% | 7.5% / -38% | 12.9% / -52% | 13.6% / -52% |
+| new | 3 | 9.0% / -35% | 10.7% / -34% | 14.7% / -58% | 16.4% / -57% |
+| new | 5 | 5.8% / -36% | 6.7% / -35% | 11.9% / -57% | 12.8% / -56% |
+
+Real drawdowns are -35% (cash) and as deep as SPY's -55% when parked in SPY. Ranking adds 1-2%/yr.
+
+## Survivorship / membership (backend/swing_pit.py, signals 2017-2026, +20 target, no stop, 21d; DB candles incl. delisted)
+Point-in-time universe: top 100 by prior-year dollar volume among $5B+ revenue companies (no ETFs).
+
+| Rule | fixed ST list | PIT universe | PIT names not in ST |
+|---|---|---|---|
+| 2nd dip < 30 + 4% day | 25, +7.5%, 72% win | 55, +5.7%, 69% | 32, +4.4%, 66% |
+| 2nd dip < 35 + 4% day | 175, +8.4%, 82% | 307, +6.7%, 73% | 150, +5.1%, 65% |
+| RSI first < 25 | 32, +7.3%, 66% | 145, +5.7%, 66%, worst -62% | 114, +5.4%, 67% |
+
+The fixed list (today's winners) adds about 2-3% per trade; the rules still earn +4-6% per trade on names picked without
+hindsight. A wider PIT universe doubles the signals (less idle cash) at a lower mean. Dollar volume alone is unusable:
+adjusted price x raw volume ranks reverse-split penny stocks at the top.
+
+## Target picked per trade, 10-30% (`target_rules.py`; scanner all 68, RSI(2) < 5, 5 slots; CAGR / DD)
+| Target | trades | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|
+| fixed +10% | 493 | 15.7% / -49% | 18.2% / -49% | 13.1% / -31% |
+| fixed +15% | 425 | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+| fixed +20% | 392 | 11.9% / -43% | 12.7% / -43% | 10.8% / -32% |
+| fixed +25% | 383 | 14.1% / -44% | 17.2% / -44% | 10.9% / -36% |
+| fixed +30% | 377 | 13.6% / -51% | 15.8% / -51% | 11.3% / -35% |
+| 1.0 x vol (63d std x sqrt 42) | 415 | 15.0% / -43% | 15.2% / -39% | 14.5% / -43% |
+| 1.5 x vol | 394 | 14.6% / -50% | 19.2% / -50% | 10.0% / -37% |
+| back to the 20d high | 424 | 15.6% / -46% | 16.3% / -46% | 14.7% / -28% |
+| back to the 50d average | 452 | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% |
+- Not monotonic (+15% 19.6, +20% 11.9, +25% 14.1): with 5 slots, which trades get a slot shifts with the target. +15% is
+  a lucky pick; any 10-30% target gives 12-20%, all above SPY 8.3%.
+- Back to the 50d average (clipped 10-30%, median 10%) is the best rule and steady in both halves; the scanner uses it.
+- Judgment per trade can't be backtested; the 12-20% spread is what the target choice is worth.
+
+Portfolio 2017-2026 (swing_pit.py; ranked, 0.2% cost, daily mark-to-market, CAGR / max DD; SPY 13.9% / -34%):
+
+| Universe | N | trades | cash idle | idle in SPY |
+|---|---|---|---|---|
+| fixed ST | 3 | 77 | 9.8% / -16% | 21.5% / -25% |
+| fixed ST | 10 | 125 | 6.5% / -11% | 17.4% / -30% |
+| PIT | 3 | 143 | 2.8% / -55% | 13.0% / -49% |
+| PIT | 10 | 262 | 7.5% / -19% | 18.2% / -35% |
+| PIT, no RSI first < 25 | 3 | 111 | 4.6% / -24% | 13.7% / -30% |
+| PIT, no RSI first < 25 | 10 | 202 | 6.0% / -15% | 17.3% / -30% |
+
+- Without hindsight, 3 positions is a bad idea (-55%: concentrated in names that kept crashing); spread to ~10.
+- RSI first < 25 (-50% drops) carries the PIT drawdown; dropping it halves the drawdown at a similar return.
+- Realistic expectation: ~17-18%/yr with idle cash in SPY vs SPY 13.9%, at about SPY's drawdown. The fixed-list 21.5% is
+  inflated by hindsight.
+
+## Own IV in the portfolio (engine/experiments/own_iv_portfolio.py, ST signals 2020-03+, cached chains)
+Only 42 signals have cached IV; 8 IV-not-lower (+11.2% per trade, 75% win) vs 34 lower (+5.2%, 77%).
+As a hard filter it leaves 6 trades (cash idle, 1.5-2.4%/yr); as a rank it changes nothing (9.0% vs 9.6% at N=3).
+Too few signals to use; keep it as an alert note only.
+
+Exits on the PIT universe (swing_pit.py, 2017+, 497 signals; per trade mean / win / worst; portfolio N=10 ranked, idle in SPY):
+
+| Exit | all rules | portfolio | no RSI first < 25 | portfolio |
+|---|---|---|---|---|
+| +20, no stop, 21d | +6.7%, 72%, -62% | 19.0% / -35% | +7.0%, 74%, -29% | 18.1% / -30% |
+| no target, 21d | +7.6%, 70%, -62% | 19.2% / -34% | +6.8%, 72%, -29% | 16.1% / -30% |
+| +20, -30 stop, 21d | +6.0%, 71%, -49% | 16.7% / -37% | +6.7%, 73%, -30% | 17.8% / -30% |
+| +20, no stop, 42d | +8.3%, 73%, -60% | 17.3% / -35% | +8.1%, 72%, -57% | 16.9% / -30% |
+| +30, no stop, 42d | +8.7%, 69%, -60% | 18.1% / -34% | +8.0%, 69%, -57% | 14.3% / -31% |
+
++20% / no stop / 21 sessions stays the pick: 42 sessions earns more per trade but less per year (slots tied up). A -30% stop
+hurts. Scanner and alert now say ~10 positions of ~10%, idle cash in SPY.
+
+## PIT sizing, ranking, RSI < 25 (2017+, +20% / no stop / 21d, idle cash in SPY, 0.2% cost)
+CAGR / max DD (SPY 13.9% / -34%):
+
+| | N=5 | N=7 | N=10 | N=15 | N=20 |
+|---|---|---|---|---|---|
+| all rules, ranked by rule | 16.6 / -41 | 18.2 / -37 | 19.0 / -35 | 17.9 / -35 | 16.5 / -35 |
+| no RSI < 25, ranked by rule | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 | 16.8 / -30 | 15.8 / -32 |
+
+- Ranking (rule, deepest/shallowest drop, lowest RSI, biggest day, none) moves CAGR by at most ~1 pt in any cell: noise.
+- An RSI < 25 stop of its own makes it worse (N=10: -20% 16.3 / -36, -30% 16.8 / -36, -40% 18.7 / -36).
+- Decision: the scanner lists RSI first < 25 as SKIP; size ~7 positions of ~14%, idle cash in SPY.
+
+## PIT vol-scaled size, sector cap (no RSI < 25, ranked by rule, idle in SPY)
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| equal | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 |
+| vol-scaled (median 20d vol / own), 0.5-2x | 16.5 / -29 | 18.2 / -29 | 18.7 / -30 |
+| vol-scaled, 0.5-1x | 18.3 / -29 | 19.1 / -30 | 17.9 / -30 |
+| sector cap 2 | 19.5 / -29 | 19.1 / -30 | 17.9 / -30 |
+| sector cap 3 | 18.1 / -29 | 18.9 / -30 | 18.3 / -30 |
+
+Sectors from yfinance today (334/356 trades; delisted names uncapped). Nothing moves the drawdown; return moves within ~1 pt
+in no consistent direction (cap 2 helps only at N=5). Kept equal size, no cap.
+The scanner now scans ST + this year's point-in-time top 100 (`swing_scanner.pit_top`), the universe the portfolio numbers come from.
+
+## PIT exits and entry filters (no RSI < 25, ranked by rule, idle in SPY; CAGR / max DD)
+Exits (trade mean; N=7; N=10): +20% fixed 7.0%; 18.8 / -30; 18.1 / -30. Per-rule targets (< 35 at +10/15/20%, < 30 at +20/30%)
+land within 18.0-18.7 at N=7; trailing stops (sell after a +10-20% high gives back 5-10%, 21-42d) 14.8-18.4. Kept +20% fixed.
+
+| entry filter | n | trade mean | N=7 | N=10 |
+|---|---|---|---|---|
+| all | 356 | 7.0 | 18.8 / -30 | 18.1 / -30 |
+| SPY above its 200d | 110 | 1.9 | 16.2 / -33 | 15.1 / -33 |
+| SPY below its 200d | 246 | 9.3 | 16.6 / -31 | 16.6 / -30 |
+| next open < +2% gap | 304 | 7.2 | 17.2 / -30 | 17.2 / -30 |
+| next open below signal close | 196 | 8.7 | 16.0 / -30 | 16.4 / -30 |
+
+Signals in a market downtrend pay ~5x more per trade, but filtering either way leaves more cash in SPY and lowers CAGR.
+(200d MA from 2017 data only, so 2017 counts as "below".) Kept no filter.
+Pre-2017 PIT is not possible: DB candles start 2015-11 and the list needs a prior year of dollar volume.
+
+## Shorter holds, trend-scaled size, RSI < 25 at part size, ST since 1999 (CAGR / max DD)
+200d MA now from full SPY history (2017 no longer all "below"): SPY above 112 signals, 1.7%/trade; below 244, 9.4%. Filters still lose.
+
+- PIT shorter holds (no RSI < 25; N=7): +20 or 5d 15.2 / -32, 10d 13.5 / -30, 15d 16.6 / -30, 21d 18.8 / -30; +10% target the same or worse. 21d stays.
+- PIT size x0.5-1 when SPY is above its 200d, x1-2 below: 16.8-18.4 at N=7 vs 18.8 equal. Equal size stays.
+- PIT RSI < 25 at 1/3, 1/2, full slot, N=7: 17.6 / -32, 17.8 / -34, 18.2 / -37 vs skipped 18.8 / -30. Skip stays.
+- ST list since 1999, current playbook, idle in SPY (SPY 8.4% | 5.3% to 2016):
+
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| all rules, whole / 1999-2016 | 12.8 / -56 \| 9.4 / -56 | 12.6 / -50 \| 9.2 / -50 | 11.4 / -50 \| 8.0 / -50 |
+| no RSI < 25 | 11.6 / -50 \| 7.7 / -50 | 11.8 / -49 \| 7.9 / -49 | 10.5 / -52 \| 6.7 / -52 |
+| all rules, cash idle | 6.7 / -35 | 6.6 / -29 | 5.5 / -27 |
+| no RSI < 25, cash idle | 4.8 / -30 | 5.0 / -29 | 3.7 / -26 |
+
+On ST since 1999 RSI < 25 adds ~1-1.5%/yr at no extra drawdown, but ST is today's survivors: a -50% crash that ended in delisting
+is exactly the trade it can't contain (PIT 2017+, delisted names included, shows the -62% trades). Skip kept; the -50% drawdowns
+pre-2017 are the parked SPY in 2008 (cash idle: -29%).
+
+## Idle cash in SPY only above its 200d (no RSI < 25, ranked; CAGR / max DD)
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| ST since 1999: always SPY | 11.6 / -50 | 11.8 / -49 | 10.5 / -52 |
+| ST since 1999: SPY above 200d, else cash | 10.8 / -32 | 11.0 / -33 | 9.8 / -33 |
+| PIT 2017+: always SPY | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 |
+| PIT 2017+: SPY above 200d, else cash | 15.7 / -30 | 17.0 / -29 | 17.2 / -25 |
+| PIT 2017+: cash idle | 7.5 / -22 | 7.6 / -18 | 7.1 / -15 |
+
+Adopted: ~1-2%/yr less for -33% instead of -49% through 2008 (2017+ crashes were too fast for the 200d to help much).
+The scanner prints SPY vs its 200d and where idle cash goes.
+
+## Cash switch: 100/150/200d average, position count (no RSI < 25, ranked; CAGR / max DD)
+Average now from full SPY history (1999 no longer starts in cash). ST since 1999 (whole | 1999-2016):
+
+| | N=5 | N=7 | N=10 | N=15 |
+|---|---|---|---|---|
+| 100d | 10.1 / -34 \| 6.8 | 10.3 / -34 \| 6.7 | 9.0 / -42 \| 5.1 | 8.1 / -40 \| 4.3 |
+| 150d | 10.5 / -36 \| 7.7 | 10.8 / -36 \| 7.6 | 9.5 / -36 \| 6.1 | 8.7 / -33 \| 5.4 |
+| 200d | 11.0 / -32 \| 8.2 | 11.2 / -33 \| 8.1 | 10.0 / -33 \| 6.6 | 9.2 / -29 \| 5.9 |
+
+PIT 2017+: 100d 15.8 / -22, 17.0 / -20, 17.0 / -18, 16.3 / -15; 150d 15.4 / -30, 16.5 / -29, 16.6 / -25, 16.1 / -24;
+200d 15.7 / -30, 17.0 / -29, 17.2 / -25, 16.5 / -24; always SPY 17.7 / -29, 18.8 / -30, 18.1 / -30, 16.8 / -30.
+100d wins only on 2017+ (fast 2020/2022 drops) and loses ~1%/yr since 1999: kept 200d (longer sample, less fitted).
+N=7 earns most in both samples; N=10 trims the 2017+ drawdown (-25 vs -29) for ~1%/yr less since 1999. Kept ~7.
+
+## List size and the up-day threshold (no RSI < 25, idle in SPY above its 200d else cash; CAGR / max DD)
+PIT list size, 2017+ (`PIT_N=` on swing_pit.py; trade mean, N=7, N=10):
+
+| top | signals | trade mean | N=7 | N=10 |
+|---|---|---|---|---|
+| 50 | 175 | 6.2 | 15.0 / -27 | 14.5 / -25 |
+| 100 | 356 | 7.0 | 17.0 / -29 | 17.2 / -25 |
+| 200 | 724 | 6.3 | 17.2 / -33 | 15.6 / -33 |
+| 300 | 1028 | 6.4 | 14.1 / -38 | 14.8 / -36 |
+
+Up-day threshold (`DAY=` on swing_pit.py / swing_portfolio.py), N=7:
+
+| day | PIT 2017+ | ST since 1999 |
+|---|---|---|
+| 2% | 14.9 / -31 | |
+| 3% | 15.7 / -29 | 9.9 / -41 |
+| 4% | 17.0 / -29 | 11.2 / -33 |
+| 5% | 15.1 / -29 | |
+| 6% | 16.6 / -22 | 7.3 / -37 |
+
+Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clearly since 1999.
+
+## Per-rule up-day and RSI levels (no RSI < 25, +20 / 21d, idle in SPY above its 200d else cash; CAGR / max DD)
+`GRID=1` on swing_pit.py prints only this portfolio (~10 s); knobs `DAY` (both rules, or the < 35 rule when `DAY30` is set), `DAY30`, `L35`, `L30`.
+
+| variant | PIT n | trade mean | PIT N=7 | PIT N=10 | ST since 1999 N=7 |
+|---|---|---|---|---|---|
+| playbook: 4% day, RSI 35 / 30 | 356 | 7.0 | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 |
+| < 35 at 3%, < 30 at 5% | 515 | 5.5 | 15.6 / -29 | 17.2 / -26 | 9.6 / -42 |
+| < 35 at 5%, < 30 at 3% | 290 | 7.1 | 15.6 / -29 | 16.0 / -25 | 9.2 / -31 |
+| < 35 at 4%, < 30 at 6% | 329 | 7.3 | 16.5 / -29 | 16.7 / -26 | 10.8 / -34 |
+| < 35 at 3%, < 30 at 6% | 502 | 5.6 | 16.0 / -29 | 17.4 / -26 | 9.6 / -43 |
+| < 35 at 3%, < 30 at 4% | 529 | 5.5 | 16.2 / -29 | 17.4 / -25 | 9.9 / -41 |
+| < 35 at 5%, < 30 at 4% | 272 | 7.7 | 16.1 / -29 | 16.5 / -25 | 9.4 / -33 |
+| RSI 33 instead of 35 | 310 | 6.9 | 13.1 / -44 | 13.5 / -40 | 8.7 / -41 |
+| RSI 37 instead of 35 | 406 | 6.2 | 16.8 / -25 | 16.1 / -21 | 11.2 / -36 |
+| RSI 40 instead of 35 | 478 | 5.1 | 14.6 / -24 | 15.0 / -21 | 10.8 / -35 |
+| RSI 28 instead of 30 | 328 | 7.1 | 15.0 / -30 | 15.6 / -28 | 11.3 / -35 |
+| RSI 32 instead of 30 | 377 | 6.6 | 16.8 / -30 | 16.7 / -27 | 10.5 / -35 |
+| RSI 35 instead of 30 | 409 | 6.0 | 15.4 / -30 | 15.2 / -27 | 9.1 / -38 |
+| 2% day | 837 | 4.2 | 14.9 / -31 | 14.8 / -29 | 10.1 / -44 |
+| 5% day | 258 | 7.9 | 15.1 / -29 | 15.6 / -26 | 9.2 / -33 |
+
+Nothing beats the playbook in both samples (4% day, RSI 35 / 30 stay). `GRID=1` on swing_portfolio.py prints the ST N=7 cell.
+
+## RSI(2) < 5 vs RSI(14) < 25 (`rsi14_vs_rsi2.py`; scanner all 68, 5 slots; CAGR / DD)
+- Not the same signal: 66% of RSI(14) < 25 signals have RSI(2) < 5 within 3 sessions, but only 11% of the 5243 RSI(2)
+  signals have RSI(14) < 25 (28% have RSI(14) < 30). RSI(14) < 25 is a rarer subset (893): long slides, not short dips.
+| Trigger | Target | trades | 1999-2026 | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|
+| RSI(2) < 5 | 50d avg | 452 | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% |
+| RSI(2) < 5 | +15% | 425 | 19.6% / -44% | 16.8% / -44% | 22.4% / -31% |
+| RSI(14) < 25 | 50d avg | 241 | 11.4% / -43% | 10.1% / -36% | 12.5% / -43% |
+| RSI(14) < 25 | +15% | 246 | 10.2% / -43% | 7.5% / -43% | 12.7% / -42% |
+| RSI(14) < 30 | 50d avg | 334 | 10.7% / -56% | 10.0% / -56% | 11.1% / -34% |
+- RSI(14) has a higher mean per trade (3.7%) but fires too rarely to keep 5 slots busy; money waits in SPY. Below SPY
+  since 2013 (14.1%). One run with a partial yfinance download gave RSI(2) 15.6% / -56%: results move with the data.
+
+## Cutting the scanner's drawdown (`drawdown.py`; all 68, RSI(2) < 5, 5 slots, 50d-average target; CAGR / DD)
+| Idle slots | Stock stop (close) | 1999-2026 | 1999-2012 | 2013-2026 | worst DD |
+|---|---|---|---|---|---|
+| SPY alone | | 8.3% / -55% | 2.5% / -55% | 14.1% / -34% | 2007-10 > 2009-03 |
+| SPY | none | 18.4% / -45% | 20.6% / -45% | 16.1% / -30% | 2007-12 > 2008-11 |
+| SPY | -10% | 16.6% / -40% | 17.9% / -40% | 15.1% / -26% | 2007-12 > 2008-11 |
+| SPY | -15% | 18.9% / -37% | 19.8% / -37% | 17.9% / -33% | 2008-05 > 2008-10 |
+| SPY | -20% | 18.4% / -37% | 19.0% / -37% | 17.6% / -26% | 2008-04 > 2008-11 |
+| cash | none | 10.2% / -42% | 15.6% / -42% | 5.0% / -32% | 2007-12 > 2008-11 |
+| cash | -10% | 10.6% / -34% | 15.3% / -34% | 5.9% / -21% | 2007-12 > 2008-11 |
+| SPY > 200d else cash | none | 16.7% / -43% | 18.2% / -43% | 15.2% / -29% | 2007-07 > 2008-11 |
+| SPY > 200d else cash | -10% | 16.1% / -35% | 17.2% / -35% | 14.9% / -26% | 2007-07 > 2008-11 |
+- The worst drawdown is buying dips in the 2008 crash. A -15 to -20% stock stop at the close cuts it to -37% at no CAGR
+  cost; the scanner now prints a -15% stop. Cash or trend-filtered SPY for idle slots costs CAGR for little drawdown.
+- Not buying when QQQ is 25%+ off its high is worse (10.1% / -60%): the deep-bear dips are where the return comes from.
+- To go lower, size it: run the system on part of the account, rest in T-bills (half size roughly halves both).
+
+## Divergence windows; RSI < 25 under the cash switch (+20 / 21d, idle in SPY above its 200d else cash; CAGR / max DD)
+Knobs `A`/`B` (earlier dip A-B sessions back, playbook 5-30) and `W` (4% day within W sessions, playbook 10); `ALL25=1` keeps RSI first < 25.
+
+| variant | PIT n | PIT N=7 | PIT N=10 | ST since 1999 N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| playbook | 356 | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 | 10.0 / -33 |
+| + RSI first < 25 | 497 | 17.1 / -37 | 18.2 / -32 | 12.9 / -31 | 11.8 / -30 |
+| earlier dip 3-30 back | 376 | 15.2 / -29 | 15.9 / -25 | 9.7 / -37 | 9.1 / -37 |
+| 8-30 | 314 | 16.9 / -28 | 16.5 / -25 | 10.8 / -34 | 9.3 / -32 |
+| 5-20 | 324 | 17.0 / -29 | 17.4 / -25 | 11.0 / -32 | 9.7 / -33 |
+| 5-40 | 384 | 16.6 / -29 | 17.8 / -25 | 10.9 / -35 | 10.0 / -33 |
+| 5-60 | 403 | 16.5 / -29 | 17.6 / -25 | 10.6 / -34 | 9.7 / -36 |
+| 4% day within 5 | 332 | 17.0 / -29 | 17.1 / -25 | 11.2 / -32 | 9.9 / -33 |
+| within 15 | 365 | 16.7 / -29 | 17.1 / -25 | 11.0 / -34 | 9.8 / -36 |
+| within 20 | 368 | 16.5 / -29 | 17.1 / -25 | 11.0 / -34 | 9.9 / -36 |
+
+Windows are flat (within ~0.5 pt except 3-30, which is worse): the playbook's stay.
+RSI first < 25: with the cash switch it adds ~1.7%/yr on ST since 1999 at no extra drawdown, but on the PIT list (delisted
+names in) it adds ~0-1%/yr for -37% vs -29% (N=7). ST overstates it (survivors), so it stays SKIP; the case for it is not dead.
+
+## RSI first < 25 at part size under the cash switch; decision (CAGR / max DD; `GRID=1 ALL25=1 W25=`)
+| RSI < 25 size | PIT N=7 | PIT N=10 | ST since 1999 N=7 | ST N=10 |
+|---|---|---|---|---|
+| skipped | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 | 10.0 / -33 |
+| 1/3 slot | 15.9 / -29 | 16.6 / -27 | 11.2 / -27 | 10.4 / -26 |
+| 1/2 slot | 16.2 / -31 | 17.1 / -28 | 11.7 / -27 | 10.8 / -27 |
+| 3/4 slot | 16.7 / -34 | 17.8 / -30 | 12.3 / -29 | 11.3 / -28 |
+| full slot | 17.1 / -37 | 18.4 / -33 | 12.9 / -31 | 11.8 / -30 |
+
+Decision: RSI first < 25 back in as BUY, full size, ~10 positions, ranked first. Against skip-at-7 it earns +1.4%/yr on PIT
+(18.4 vs 17.0, drawdown -33 vs -29) and +0.6%/yr on ST since 1999 (11.8 vs 11.2, drawdown -30 vs -33). Part size only dilutes.
+
+## Exits and holds on the new playbook (RSI<25 in, cash switch, 2026-12-21)
+
+CAGR / max DD, ranked, 0.2% cost, idle cash in SPY only above its 200d. Knobs `TP`, `H`, `SL` on the GRID paths.
+
+| exit | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|
+| **+20%, 21d, no stop (playbook)** | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+| +15%, 21d | 17.9/−37 | 18.5/−33 | 12.4/−31 | 11.3/−30 |
+| +25%, 21d | 15.6/−37 | 17.2/−32 | | |
+| +30%, 21d | 15.3/−37 | 17.4/−32 | 12.4/−32 | 11.6/−31 |
+| no target, 21d | 17.2/−37 | 18.6/−32 | 11.5/−37 | 10.8/−32 |
+| +20%, 15d | 13.1/−37 | 14.3/−33 | 10.1/−29 | 9.8/−26 |
+| +20%, 30d | 19.2/−37 | 18.7/−33 | 12.8/−41 | 12.0/−37 |
+| +20%, 42d | 17.4/−37 | 17.9/−33 | 14.7/−43 | 13.8/−39 |
+| +30%, 42d | 16.3/−37 | 18.1/−32 | 15.0/−45 | 14.4/−41 |
+| +15%, 30d | 15.9/−37 | 17.7/−33 | | |
+| +20%, 21d, −30% stop | 14.4/−41 | 16.2/−35 | 12.0/−31 | 11.1/−30 |
+| +20%, 21d, −20% stop | 15.1/−41 | 15.8/−36 | | |
+
+Playbook stays. Longer holds buy ST return with 7–11 pts deeper drawdown and don't help PIT at 10 positions; stops hurt both; targets are flat within noise.
+
+## Entry filters on the new playbook (RSI<25 in, cash switch, 2026-12-21)
+
+`FILT` = Python expression on the signal day `i` (o/h/l/c arrays, `dd` drop, `ret` day return; `ret` PIT only). CAGR / max DD, +20 / 21d.
+
+| filter | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| **none (playbook)** | 497 | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+| next open > close | 235 | 22.2/−21 | 19.8/−20 | 10.4/−29 | 9.8/−25 |
+| next open ≤ close | 262 | 14.8/−37 | 15.1/−32 | 11.8/−27 | 10.1/−29 |
+| next open > close +0.5% | | | | 9.3/−31 | 8.7/−29 |
+| next open > close −0.5% | | | | 11.0/−36 | 10.0/−29 |
+| next open < close +2% | 419 | 15.5/−37 | 16.8/−32 | | |
+| next open ≥ close +2% | 78 | 16.7/−18 | 15.1/−18 | | |
+| close in top 30% of day range | 310 | 15.4/−29 | 16.2/−25 | | |
+| close below top 30% | 187 | 18.7/−30 | 17.6/−27 | | |
+| up-day < 8% | 373 | 16.9/−37 | 16.7/−36 | | |
+| up-day ≥ 8% | 124 | 15.5/−19 | 14.6/−20 | | |
+| drop shallower than −30% | 169 | 14.1/−30 | 13.7/−27 | | |
+| drop −30% or deeper | 328 | 19.6/−30 | 18.6/−28 | 11.3/−28 | 10.5/−27 |
+| 4% day after an up day | 89 | 15.5/−17 | 14.6/−17 | | |
+
+Playbook stays. The next-open gap-up filter is the PIT winner (22.2/−21) but loses on ST since 1999 (10.4 vs 12.9): a 2017+ artifact. No filter wins on both.
+
+## New entry-signal types (PIT 2017+, new playbook, 2026-12-21)
+
+`NEW` = extra rule as a numpy expression in `scan` (c, rs, dd, ret, C); prio 0. CAGR / max DD, +20 / 21d, cash switch. Playbook: n 497, 17.1/−37 (N=7), 18.4/−33 (N=10).
+
+| new rule | added: n, N=7, N=10 | alone: n, N=7, N=10 |
+|---|---|---|
+| −30%+ drop, first close back above the 20d average | 2471, 6.2/−54, 13.3/−40 | 1974, 3.8/−49, 8.1/−40 |
+| −30%+ drop, RSI crosses back above 30 | 1433, 8.0/−48, 10.9/−41 | 936, 9.3/−45, 12.2/−38 |
+| −25%+ drop, 6%+ up day | 2258, 12.5/−55, 11.2/−50 | 1761, 10.2/−51, 13.1/−41 |
+| −20 to −40%, 4% day within 10 sessions of RSI < 30 (no divergence) | 1109, 13.2/−51, 14.3/−46 | 612, 12.2/−46, 12.6/−43 |
+
+All lose alone and dilute the playbook when added; ST since 1999 not run. The 2nd-dip divergence is what carries the edge.
+
+## Is the 4% day needed? (new playbook, 2026-12-21)
+
+Up-day threshold for both 2nd-dip rules, RSI<25 in, cash switch. CAGR / max DD.
+
+| up-day | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| any (≥ 0%) | 1536 | 9.6/−43 | 12.1/−38 | 11.4/−45 | 11.0/−42 |
+| 2% | 978 | 14.0/−38 | 14.5/−35 | 11.5/−41 | 12.7/−32 |
+| **4% (playbook)** | 497 | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+
+The 4% day is the filter: dropping it triples the trades, halves the mean trade (6.7% to 3.1%) and costs 6 pts a year on PIT with deeper drawdowns.
+
+2% day with a 30-day hold (+20% target): PIT n 978, mean 5.0%, 18.1/−41 (N=7), 16.5/−38 (N=10); ST 12.3/−46, 12.4/−42. 4% day, 30 days: PIT 19.2/−37, 18.7/−33; ST 12.8/−41, 12.0/−37. Longer holds don't rescue the 2% day; drawdowns get deeper.
+
+## Mag 7 alpha (backend/mag7.py, 2026-12-21)
+
+2013–2026, daily, 0.1% cost per turnover. The 7 names are picked with hindsight, so the fair benchmark is holding all 7 equal weight (same bias). CAGR / max DD / Sharpe.
+
+| strategy | 2013–2026 | 2013–2019 | 2020–2026 |
+|---|---|---|---|
+| QQQ | 19.0/−35/0.93 | 19.2/−23/1.17 | 18.8/−35/0.81 |
+| equal weight (benchmark) | 35.9/−49/1.27 | 37.5/−28/1.61 | 34.4/−49/1.09 |
+| momentum top 2, 63d | 50.5/−66/1.30 | 49.2/−42/1.51 | 51.8/−66/1.20 |
+| momentum top 3, 63d | 40.9/−59/1.24 | 39.7/−31/1.47 | 42.2/−59/1.13 |
+| momentum top 2, 126d | 57.1/−49/1.40 | 53.6/−31/1.59 | 60.6/−49/1.31 |
+| momentum top 3, 126d | 45.3/−50/1.32 | 44.9/−29/1.60 | 45.7/−50/1.18 |
+| momentum top 2, 252d | 55.7/−48/1.36 | 53.0/−40/1.54 | 58.4/−48/1.27 |
+| momentum top 3, 252d | 45.3/−45/1.31 | 50.0/−34/1.70 | 40.6/−45/1.08 |
+| momentum top 2, 126d, no NVDA | 42.7/−45/1.22 | 41.6/−31/1.40 | 43.8/−45/1.12 |
+| momentum top 2, 126d, no TSLA | 44.2/−43/1.33 | 43.1/−33/1.53 | 45.3/−43/1.21 |
+| **momentum top 2, 126d, QQQ > 200d else cash** | **53.4/−32/1.51** | 50.1/−26/1.62 | 56.9/−32/1.45 |
+| each above its 200d, else cash | 24.9/−34/1.25 | 26.6/−20/1.55 | 23.1/−34/1.05 |
+| equal weight + RSI(2)<10 dip tilt | 34.2/−50/1.21 | 36.3/−28/1.56 | 32.1/−50/1.02 |
+| equal weight + RSI(2)<20 dip tilt | 32.4/−50/1.16 | 35.4/−29/1.52 | 29.4/−50/0.96 |
+| equal weight, 2x names down 15%+ | 37.2/−51/1.27 | 37.3/−29/1.54 | 37.2/−51/1.12 |
+| equal weight, 2x names down 25%+ | 37.5/−49/1.28 | 38.4/−29/1.59 | 36.6/−49/1.11 |
+
+Momentum beats dip buying on the Mag 7: top 2 by 6-month return, monthly, holds up in both halves and without NVDA or TSLA. With the QQQ 200d cash switch: best Sharpe, drawdown −32 vs −49. Dip tilts add nothing. On 2026-12-18 QQQ is 1.2% below its 200d (switch says cash); top 2 by 126d: META +27%, MSFT +24%.
+
+### Mag 7 momentum: robustness (2026-12-21)
+
+Top K by L-day return, monthly, QQQ > 200d else cash. CAGR / DD / Sharpe, 2013–2026 | 2013–2019 | 2020–2026.
+
+| L | K=1 | K=2 | K=3 |
+|---|---|---|---|
+| 21 | 36.9/−60/0.97 | 44.7/−45/1.38 | 37.7/−33/1.37 |
+| 63 | 63.6/−54/1.35 | 48.5/−44/1.42 | 38.5/−36/1.35 |
+| 126 | 60.7/−49/1.30 | **53.4/−32/1.51** | 41.9/−28/1.45 |
+| 189 | 61.8/−57/1.31 | 54.5/−38/1.52 | 41.0/−35/1.41 |
+| 252 | 51.1/−53/1.14 | 48.5/−36/1.40 | 39.8/−30/1.39 |
+
+Every cell beats holding all 7 (35.9/−49/1.27) except K=1 on 21d. K=2 at 126–189d is the plateau.
+
+| top 2, 126d, switch: variant | 2013–2026 | 2013–2019 | 2020–2026 |
+|---|---|---|---|
+| **monthly, 1st trading day** | 53.4/−32/1.51 | 50.1/−26/1.62 | 56.9/−32/1.45 |
+| monthly, trading day 6 / 11 / 16 | 52.5/−31 · 54.3/−31 · 50.0/−34 | | |
+| weekly | 51.8/−33/1.48 | 46.4/−29/1.54 | 57.3/−33/1.45 |
+| quarterly | 44.9/−35/1.35 | 43.3/−30/1.45 | 46.4/−35/1.28 |
+| skip the last month (126d to 21d ago) | 45.4/−37/1.35 | 38.8/−37/1.31 | 52.3/−31/1.39 |
+| no switch | 57.1/−49/1.40 | 53.6/−31/1.59 | 60.6/−49/1.31 |
+| QQQ > 50d / 100d / 150d | 40.4/−30 · 44.2/−33 · 54.6/−29/1.55 | | |
+| + a pick with a negative 6-month return held as cash | 51.0/−31/1.47 | 49.0/−26/1.60 | 53.0/−31/1.39 |
+
+Rebalance day doesn't matter (50–54%); 150d and 200d switches tie; skip-month hurts (the latest month carries the signal).
+
+**No hindsight**: each year's top N by prior-year dollar volume ($5B+ revenue; `pit_top`, 2018+; delisted names that yfinance lacks drop out, GOOG and GOOGL both count):
+
+| N | equal weight | top 2, no switch | top 2 + switch | top 3 + switch |
+|---|---|---|---|---|
+| 10 | 28.6/−48/0.97 | 39.2/−55/0.98 | **36.5/−38/1.04** | 30.8/−34/1.01 |
+| 20 | 20.0/−45/0.78 | 42.4/−60/0.98 | 37.4/−43/0.97 | 26.2/−45/0.81 |
+| 50 | 16.1/−37/0.76 | 31.8/−51/0.83 | 22.7/−53/0.70 | 21.6/−46/0.71 |
+
+QQQ 2018+: 18.4/−35/0.82. Without hindsight the edge shrinks but holds on the top 10–20 (+8 pts over equal weight, Sharpe 1.04 vs 0.82 for QQQ); on 50 names the switch hurts. Mega caps only.
+
+## Mix: crash-bounce swing trades + Mag 7 momentum as the idle-cash home (backend/mix.py, 2026-12-21)
+
+Swing trades on the playbook rules (+20 / 21d / no stop, ranked, 0.2% cost) take ~1/N slots; idle cash sits in the momentum book (top 2 Mag 7 by 126d, monthly, QQQ > 200d else cash) instead of SPY. 2013–2026, CAGR / DD / Sharpe.
+
+| book | swing trades | CAGR / DD | 2020+ |
+|---|---|---|---|
+| momentum top 2 + switch alone | 0 | 53.4/−32/1.51 | |
+| swing ST list, N=5, idle in QQQ > 200d | 118 | 21.3/−28 | 23.5/−28/1.05 |
+| swing ST list, N=5, idle in momentum | 118 | 58.0/−33 | 62.6/−33/1.52 |
+| swing ST list, N=10, idle in QQQ > 200d | 152 | 20.7/−29 | 24.3/−29/1.15 |
+| **swing ST list, N=10, idle in momentum** | 152 | **59.1/−34** | 65.3/−34/1.58 |
+| 50/50 swing ST N=10 (idle QQQ) + momentum | | 37.1/−29/1.52 | |
+| swing Mag 7 only, N=5, idle in momentum | 32 | 54.0/−32 | 58.5/−32/1.46 |
+| swing Mag 7 only, N=10, idle in momentum | 32 | 53.7/−31 | 57.7/−31/1.46 |
+| 50/50 swing Mag 7 only N=10 (idle QQQ) + momentum | | 34.0/−26/1.43 | |
+
+Swing trades on the full list add ~6 pts a year on top of the momentum book at about the same drawdown; swing trades on the Mag 7 alone are too rare (32 in 14 years) to matter. Both the Mag 7 and the ST list are chosen with hindsight.
+
+## Biotech (DNA and peers; backend/biotech.py, 2026-12-21)
+
+50 biotech names picked today (survivors only, so optimistic), 2016+, vs XBI.
+
+Crash-bounce trades (+20 / 21d / no stop): 2nd dip < 35: n 167, mean 3.0%, win 56%, worst −62%; 2nd dip < 30: n 47, −1.0%, worst −73%; RSI first < 25: n 232, 3.4%, worst −68%. DNA: 4 trades (−1%, +20%, −28%, −16%). Portfolio, idle in XBI above its 200d: N=10 all rules 6.9/−54, N=7 4.9/−58.
+
+Momentum, monthly (CAGR / DD / Sharpe): XBI 7.9/−64/0.40; equal weight 25.6/−50/0.85 (survivor list); top 2 by 126d 21.1/−81; top 2 by 252d + XBI switch 39.7/−73; top 5 by 126d 50.2/−57/1.03, + switch 36.4/−52; top 5 by 252d 26.0/−59.
+
+Neither technique works on biotech: crash-bounce trades average 3% with −60 to −70% worst cases (binary trial and financing risk; the mega-cap edge is 6.7%), and momentum flips from 21% to 50% with the lookback and holding count, with −50 to −80% drawdowns.
+
+## Vol-scaled up-day (is 4% right for every stock's beta?)
+
+Tested volatility rather than beta vs SPY: the confirming up-day must beat k x the stock's 60-day daily std (`VOLK=k`), alone or as a floor on top of 4%. ALL25=1, ranked, 0.2% cost.
+
+| up-day rule | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| 4% (old) | 497 | 17.1% / -37% | 18.4% / -33% | 12.9% / -31% | 11.8% / -30% |
+| k x std only, k=2 | | | 20.6% / -33% | | 10.8% |
+| max(4%, 1.5 x std) | 456 | 18.5% / -37% | 19.4% / -33% | 13.0% / -30% | 11.9% / -26% |
+| max(4%, 2 x std) | | | 19.7% | | 10.3% |
+| max(4%, 2.5 x std) | | | 18.7% | | 9.8% |
+
+Pure k x std wins PIT only. max(4%, 1.5 x std) wins or ties on both samples (ST drawdown -30% to -26%): **adopted as the scan default**. A gain this modest may be noise.
+
+## Rolling Beta Drift Monitor [Pineify] (backend/beta_drift.py, 2026-12-21)
+
+Python port, default inputs (60-bar beta vs SPY, 80-bar drift history, Z 2.0/1.2, correlation floor 0.35, residual Z 1.5/0.7), daily, ST list 2010+. Bought at the next close, held 21 days.
+
+State entries (n, mean, win, excess vs SPY): BETA UP 2178, 1.2%, 57%, 0.0%; BETA DOWN 2083, 1.0%, 59%, +0.1%; DECOUPLING 494, 0.8%, 55%, +0.3%; STABLE 4433, 1.4%, 58%, +0.2%; all days 1.5%, 59%, +0.3%. Excess after BETA UP / BETA DOWN / DECOUPLING entries is positive 2010-17 (0.2% / 0.5% / 1.0%) and negative 2018+ (−0.1% / −0.2% / −0.1%). Beta change over the hold after BETA UP: −0.016 (drift does not persist, slight reversion).
+
+While in state, next-day excess vs SPY annualized: BETA UP −0.4%, BETA DOWN 4.2%, DECOUPLING 4.7%, STABLE 4.3%. DECOUPLING is sticky (494 entries, 45,905 days in state).
+
+No edge: every state entry does as well as or worse than a random day. It describes the stock's relationship to SPY; it does not predict returns.
+
+### Beta drift inside existing books (backend/beta_drift_combo.py)
+
+Mag 7 momentum (top 2 by 126d + QQQ switch, 2013+, CAGR / DD / Sharpe): base 53.4/−32/1.51. Skip names at rebalance: DECOUPLING 39.5/−31/1.30, BETA DOWN 47.3/−36/1.39, both 33.1/−39/1.14, only BETA UP 24.7/−46/0.86. Drop a held name to cash on the day its state turns: DECOUPLING 35.6/−28, BETA DOWN 47.7/−32, both 30.6/−30. Every filter costs return; the small drawdown cuts come from sitting in cash.
+
+Crash-bounce trades (ST list 2013+, +20 / 21d / no stop, n 256): base 8.0%; for trades still open at day 21: hold to 42d 11.5%, hold to 63d 13.6%; stay while BETA UP 8.4%, stay while not BETA DOWN/DECOUPLING (max 42d) 10.5%, (max 63d) 11.9%. The state exits lose to simply holding longer. By state on the signal day: STABLE 137, 8.7%; BETA DOWN 26, 9.4%; DECOUPLING 52, 6.8%; BETA UP 41, 6.4% (small samples).
+
+No use as a hold or combined filter either. The finding is that open bounce trades do better held 42-63 days than 21.

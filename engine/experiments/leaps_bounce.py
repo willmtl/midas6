@@ -40,6 +40,9 @@ def setup(tk):
     return BARS[tk]
 
 
+ROW = {}   # picked contract per leg() call, for its IV
+
+
 def leg(tk, f, x):
     """call bought at f's mid: (cost, mid Series, bid Series, expiry) per pre-split share; expiry day valued at intrinsic"""
     b = setup(tk)
@@ -47,6 +50,7 @@ def leg(tk, f, x):
     row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), 0.5, DTE, (0.0, 1.0), COSTS, "pct", x)
     if row is None:
         return None
+    ROW[tk, f, x] = row
     k, exp, end = row.strike, row.expiration, min(row.expiration, b.index[-1])
     life = b.index[(b.index >= f) & (b.index <= end)]
     bid = marks(tk, exp, k, f, end, SPLIT[tk], "call", "bid").reindex(life).ffill().fillna(row.bid)
