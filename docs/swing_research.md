@@ -1559,6 +1559,20 @@ Momentum, monthly (CAGR / DD / Sharpe): XBI 7.9/−64/0.40; equal weight 25.6/�
 
 Neither technique works on biotech: crash-bounce trades average 3% with −60 to −70% worst cases (binary trial and financing risk; the mega-cap edge is 6.7%), and momentum flips from 21% to 50% with the lookback and holding count, with −50 to −80% drawdowns.
 
+## Vol-scaled up-day (is 4% right for every stock's beta?)
+
+Tested volatility rather than beta vs SPY: the confirming up-day must beat k x the stock's 60-day daily std (`VOLK=k`), alone or as a floor on top of 4%. ALL25=1, ranked, 0.2% cost.
+
+| up-day rule | PIT n | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| 4% (old) | 497 | 17.1% / -37% | 18.4% / -33% | 12.9% / -31% | 11.8% / -30% |
+| k x std only, k=2 | | | 20.6% / -33% | | 10.8% |
+| max(4%, 1.5 x std) | 456 | 18.5% / -37% | 19.4% / -33% | 13.0% / -30% | 11.9% / -26% |
+| max(4%, 2 x std) | | | 19.7% | | 10.3% |
+| max(4%, 2.5 x std) | | | 18.7% | | 9.8% |
+
+Pure k x std wins PIT only. max(4%, 1.5 x std) wins or ties on both samples (ST drawdown -30% to -26%): **adopted as the scan default**. A gain this modest may be noise.
+
 ## Rolling Beta Drift Monitor [Pineify] (backend/beta_drift.py, 2026-12-21)
 
 Python port, default inputs (60-bar beta vs SPY, 80-bar drift history, Z 2.0/1.2, correlation floor 0.35, residual Z 1.5/0.7), daily, ST list 2010+. Bought at the next close, held 21 days.
