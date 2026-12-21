@@ -427,5 +427,6 @@ def _disable_unscheduled_jobs(sender=None, **kwargs):
     from django_celery_beat.models import PeriodicTask, PeriodicTasks
     keep = set(app.conf.beat_schedule) | {"celery.backend_cleanup"}
     n = PeriodicTask.objects.filter(enabled=True).exclude(name__in=keep).update(enabled=False)
+    n += PeriodicTask.objects.filter(enabled=False, name__in=keep).update(enabled=True)  # back in the schedule: update_or_create never resets enabled
     if n:
         PeriodicTasks.update_changed()

@@ -77,7 +77,7 @@ class Ticker:
     def _surface(self, day, right, rate):
         g = self.chain.get(day)
         S = self.close.get(day)
-        if os.environ.get("QUOTE") and g is not None:
+        if os.environ.get("QUOTE") and g is not None and S is not None:   # no close: not a session of this ticker (before FIRST)
             b = data.bars_5m(self.tk, f"{day:%Y-%m-%d}")
             h, m = map(int, os.environ["QUOTE"].split(":"))
             b = b[b.index.time < dt.time(h, m)]
@@ -432,7 +432,7 @@ class Backtest:
             if kind == "buy":
                 _, tk, n = o
                 if n > 0 and not math.isnan(spot[tk]):
-                    n = min(n, int((P.free_cash() - 10) / spot[tk]))
+                    n = min(n, int((P.free_cash() - 10) / (spot[tk] + self.cfg.costs.stock_per_share)))   # fee above $10 past 2,000 shares
                     if n > 0:
                         P.buy(d, tk, n, spot[tk]); held_since.setdefault(tk, d)
             elif kind == "sell":

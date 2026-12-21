@@ -267,7 +267,7 @@ def events(g, px):
     rising = cpi_rising().reindex(d.to_period("M").to_timestamp()).fillna(False).values.astype(bool)
     ev["inflation fear, CPI rising"], ev["inflation fear, CPI not rising"] = d[rising], d[~rising]
     for lab, e in (("QE start / expansion", QE), ("taper", TAPER), ("QT start", QT), ("QT end / slowdown", QT_END)):
-        ev[lab] = pd.DatetimeIndex(list(e)) - pd.Timedelta(days=1)
+        ev[lab] = pd.DatetimeIndex(list(e))   # 2pm statements: measured from the close before, like every other event
     for lab, e in (("US presidential election", US_PRES), ("US midterm", US_MID), ("foreign vote shock", VOTES)):
         ev[lab] = pd.DatetimeIndex(list(e))
     tnx = data._cached("gpr/tnx", lambda: yf.download("^TNX", start="1985-01-01", auto_adjust=True, progress=False)[

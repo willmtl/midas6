@@ -273,7 +273,7 @@ def run(ib, args, today):
             print("No liquid 0.20-delta put near 7 DTE."); return
         n = int(cash * args.lev // (t.contract.strike * 100))
         if args.lev > 1:                                              # margin: refuse when IBKR's cushion is already thin
-            av = {v.tag: float(v.value) for v in ib.accountValues() if v.tag in ("ExcessLiquidity", "NetLiquidation") and v.currency == "BASE"}
+            av = {v.tag: float(v.value) for v in ib.accountValues() if v.tag in ("ExcessLiquidity", "NetLiquidation")}  # base currency, as overlays_live
             if av.get("ExcessLiquidity", 0) < 0.20 * av.get("NetLiquidation", 1e18):
                 print(f"Excess liquidity {av} under 20% of net liquidation: no put on margin."); return
         if args.max:
