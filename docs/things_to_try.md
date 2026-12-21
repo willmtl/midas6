@@ -1,5 +1,7 @@
 # Midas6 things to try
 
+The [experiment guide](experiment_guide.md) covers all 52 entries in the same order. Each plan defines inputs, timing, comparison groups, expected outputs and checks for misleading results.
+
 Before using flagship forward returns to evaluate these ideas, work through the [implementation audit and correction checklist](flagship_audit.md).
 
 These are open research questions. Check the [research log](../engine/RESEARCH_LOG.md) and existing experiments before starting. Link any prior work and record what the new test would add.

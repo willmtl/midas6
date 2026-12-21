@@ -66,6 +66,26 @@ The [Celery configuration](../backend/rotation/celery.py#L386) intentionally dis
 
 ## Implementation follow-up
 
+### How to check a corrected report
+
+1. Record the deployed commit and the report cutoff. Preserve the ledger, historical candle snapshot and previous output together. Check the ledger's first and last formation dates against the intended coverage. The gap check cannot detect months before the first surviving record.
+2. Read each row's formation date, recording timestamp and entry day together. A record at 19:00 UTC on Friday 27 November 2026 came after that shortened session's close. The expected entry is Monday 30 November. A price move on Friday must not appear in that book's return.
+3. Verify a book with unequal weights manually. For raw weights 4 and 1 and exposure 0.5, the invested fractions are 0.40 and 0.10. If the first holding gains 10% and the second loses 5%, their contributions are +4 and −0.5 percentage points. The portfolio gains 3.5% with zero cash yield. Use full precision until display.
+4. Remove the second holding's ending mark in a test fixture. Expect missing weight 0.10, an unavailable portfolio return and an unavailable compounded portfolio total. SPY remains scoreable if both benchmark marks exist. Repeat with only SPY missing and check that the portfolio remains scoreable.
+5. Reconcile the number of frozen records with scored and pending books. A book that has reached its entry close but has no later completed session is still pending. Check duplicate dates, stale source timestamps, unexplained empty portfolios and any missing or zero weights individually.
+6. Compare the original and corrected monthly reports in chronological order. For each difference, isolate the effect of weight normalization, exposure, entry date and missing marks. Compound unrounded monthly returns. A gain of 10% followed by a loss of 50% leaves 55% of starting equity.
+
+### Evidence still needed from deployment
+
+| Check | Evidence to save | When to stop interpreting performance |
+|---|---|---|
+| Scheduler | Effective beat configuration, most recent job ID, exit status and recorded timestamp | No recent freeze despite a scheduled run |
+| Price integrity | Exact quote dates, adjustment basis, split history and settlement evidence for missing tickers | Unresolved mark or inconsistent price basis |
+| Ledger integrity | Book signatures, duplicate and gap checks, reconciliation outcome for each month | Missing or conflicting records |
+| Report parity | Previous and corrected files plus the monthly difference table | Any difference without an identified cause |
+
+The offline tests cover calculation examples. They cannot establish that the deployment has the expected data or that a previous report was complete. Do not fabricate missing historical freezes from today's model output.
+
 The scorer now normalizes weights and applies exposure, uses the first exchange close after recording on or after formation, and aligns the benchmark to those same sessions. It requires exact daily marks. Missing invested weight or benchmark data leaves the corresponding compound return null. A missing delisting settlement remains unresolved until a verified value is available.
 
 The freeze checks conviction, weight and exposure for the month being written. The trace computes synchronized loss from entry and peak drawdown separately. The scoring job fails on duplicate months or gaps after both scheduled retries. Scheduling remains operator-controlled.

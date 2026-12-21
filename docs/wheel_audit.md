@@ -34,6 +34,34 @@ Validate changes with offline tests before paper trading. Compare expiry timing 
 
 ## Implementation follow-up
 
+### Verification sequence
+
+Run the offline suite from the repository root with the project dependencies installed.
+
+```powershell
+python -m pytest engine/tests backend/test_forward_score.py -q
+```
+
+The wheel loop tests use a fake broker and temporary state. The overlay runner tests exercise simulated fills and parked drafts. Neither suite establishes real broker acknowledgement timing, exchange assignment outcomes or historical performance. Use a separate paper account and state directory for any later integration checks.
+
+| Scenario | Starting condition | Expected evidence |
+|---|---|---|
+| Partial roll | Three old puts, two buybacks filled | One old contract remains. No new sale is sent until closing the remaining contract is confirmed. |
+| Parked draft | The broker accepts a deactivated buy order | The pending roll survives. No replacement is inferred from the requested quantity. |
+| Cancellation timeout | The broker never returns a terminal state | The local state records an unconfirmed order and a restart refuses new work. |
+| STOP during repricing | An order is outstanding when STOP appears | No further price change is submitted. Capture the cancellation request and final status independently. |
+| Expiry overlap | Existing short still appears in positions near the close | No replacement solely because the current price is out of the money. Reconcile positions after settlement. |
+| Missing spread leg | One expiry-day leg lacks a usable quote | Retain the entire position record. Check broker exposure manually because the contract may still be assigned. |
+| Repeated monthly run | A spread opened earlier in the same session | The second run must not close it simply because it is the first session of the month. |
+
+### Reconciliation after an interruption
+
+1. Preserve the original state and timestamps before editing anything. Record the account identifier in redacted form, order reference, contract IDs, side, original quantity and last known fills.
+2. Compare broker open orders, execution history and current positions. A cancellation request does not establish a final fill quantity. Match executions by unique execution identifier to avoid double counting.
+3. For each option leg reconcile starting quantity plus buys minus sells and settlement changes to the broker's current position. Check resulting stock and cash movements after assignment. For a combo, inspect every leg.
+4. Compare those quantities with the wheel roll flag and overlay ownership records. Keep the runner stopped while any order is unresolved. Document the discrepancy and the evidence supporting each state correction.
+5. Confirm that restarting with the reconciled state does not submit a duplicate in an isolated test. Archive the test result and original state alongside the incident record.
+
 
 
 The wheel now requires a single managed account and binds its state and orders to that account. Use a separate state directory for each account. A parked draft does not record a fill. Reconcile manually transmitted put sales with the original spot, bid and day before relying on automatic roll checks.
