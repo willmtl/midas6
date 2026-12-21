@@ -13038,5 +13038,5 @@ TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down
   - FDA studies use approved events only, and fda_acceptance_book's entry date is backed out from the approval date (outcome knowledge).
   - flagship_vol/iv_selection terciles cut over the full sample.
   - shortterm_gapdown_distribution drops |overnight|>50% nights.
-  - Many scripts import load_candles from the empty seq_fundamental_study, so they can't run.
+  - (Correction to logs 50-51: backend/seq_fundamental_study.py and the other 0-byte backend files are placeholders. docker-compose bind-mounts the root copies over them, so nothing is broken.)
 - Not rerun.
