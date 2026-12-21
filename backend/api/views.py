@@ -103,7 +103,7 @@ class StudyListView(APIView):
             if regime and ":" in regime:
                 rtype, rkey = regime.split(":", 1)
                 if rtype in REGIME_FIELDS and rkey:
-                    qs = qs.filter(**{f"{rtype}__{rkey}__isnull": False})
+                    qs = qs.filter(**{f"{rtype}__has_key": rkey})
             groups = {}
             for r in qs.values("signal_key", "signal_name", "category", "exit_key", "exit_name",
                                "avg_return", "win_rate", "total_trades", "t_stat", "avg_hold",
@@ -170,7 +170,7 @@ class StudyListView(APIView):
                 rtype, rkey = regime.split(":", 1)
                 if rtype in REGIME_FIELDS and rkey:
                     # Keep only studies carrying that bucket, then sort by its nested numeric stat.
-                    qs = qs.filter(**{f"{rtype}__{rkey}__isnull": False})
+                    qs = qs.filter(**{f"{rtype}__has_key": rkey})
                     order_key = qp.get("ordering", "avg_return")
                     leaf = {"avg_return": "avg_return", "win_rate": "win_rate",
                             "trades": "trades", "total_trades": "trades"}.get(order_key)
@@ -1293,7 +1293,7 @@ class NewsClusterView(APIView):
 
         gap = max(_int("gap", 3), 1)              # max quiet gap (days) that still chains a cluster
         min_items = max(_int("min_items", 4), 2)  # a burst needs at least this many headlines
-        limit = min(_int("limit", 200), 1000)
+        limit = max(1, min(_int("limit", 200), 1000))
         include_junk = str(p.get("include_junk", "1")).lower() in ("1", "true", "yes", "on")
         tick = (p.get("ticker") or "").strip().upper()
 
@@ -1307,7 +1307,7 @@ class NewsClusterView(APIView):
             qs = qs.filter(ticker=tick)
         rows = qs.order_by("ticker", "dt").values_list(
             "ticker", "dt", "title", "cat_llm", "local_dir", "day_abn", "day_effect",
-            "junk", "ret_1m", "ret_3m", "ret_1y")
+            "junk", "ret_1m", "ret_3m", "ret_1y").iterator(chunk_size=5000)  # streamed: the whole table otherwise sits in memory
 
         clusters = []
         for ticker, grp in groupby(rows, key=lambda r: r[0]):
@@ -1489,7 +1489,7 @@ class AdDivergenceChartView(APIView):
         from studies import SIGNALS
         from api.tasks import AD_CAPIT_SIGNALS
 
-        ticker = request.query_params.get("ticker")
+        ticker = (request.query_params.get("ticker") or "").upper()
         if not ticker:
             return Response({"error": "ticker required"}, status=400)
         try:
