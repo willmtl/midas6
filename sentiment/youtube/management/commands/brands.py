@@ -54,14 +54,19 @@ def request(v):
 class Command(BaseCommand):
     help = "Fill Video.brands/main_brand/main_product/kind with Claude Haiku"
 
-    def handle(self, **_):
+    def add_arguments(self, parser):
+        parser.add_argument("--batch", help="collect an already-bought batch (e.g. after a crash) before buying new ones")
+
+    def handle(self, batch=None, **_):
         while True:
-            videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False)[:CHUNK])
-            transcripts = {v.video_id: v.transcript or '' for v in videos}
-            if not videos:
-                return
-            batch = json.loads(call(API, {"requests": [request(v) for v in videos]}))
-            self.stdout.write(f"batch {batch['id']}: {len(videos)} videos")
+            if batch:
+                batch = json.loads(call(f"{API}/{batch}"))
+            else:
+                videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False)[:CHUNK])
+                if not videos:
+                    return
+                batch = json.loads(call(API, {"requests": [request(v) for v in videos]}))
+                self.stdout.write(f"batch {batch['id']}: {len(videos)} videos")
             while batch["processing_status"] != "ended":
                 time.sleep(60)
                 batch = json.loads(call(f"{API}/{batch['id']}"))
@@ -71,13 +76,20 @@ class Command(BaseCommand):
                 if r["result"]["type"] != "succeeded":
                     continue  # errored/expired: stays null, retried next run
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
-                t = transcripts[r["custom_id"]]
-                out["brands"] = [{**b, **spread(b, t)} for b in out["brands"]]
-                main = next((b for b in out["brands"] if b["role"] == "main"), {})
+                brands = out.get("brands")
+                try:
+                    brands = json.loads(brands) if isinstance(brands, str) else brands   # Haiku sometimes sends the list as text
+                    brands = [b for b in brands if isinstance(b, dict) and b.get("brand")]
+                except (TypeError, ValueError):
+                    continue  # malformed tool output: stays null, retried next run
+                t = Video.objects.values_list("transcript", flat=True).get(video_id=r["custom_id"]) or ""
+                out["brands"] = [{**b, **spread({"product": "", **b}, t)} for b in brands]
+                main = next((b for b in out["brands"] if b.get("role") == "main"), {})
                 Video.objects.filter(video_id=r["custom_id"]).update(
-                    brands=out["brands"], kind=out["kind"], main_brand=main.get("brand", "")[:200],
+                    brands=out["brands"], kind=out.get("kind", ""), main_brand=main.get("brand", "")[:200],
                     main_product=main.get("product", "")[:200])
                 done += 1
             self.stdout.write(f"batch {batch['id']}: {done} labeled")
+            batch = None
             if not done:
                 return  # whole batch failed: don't loop forever
