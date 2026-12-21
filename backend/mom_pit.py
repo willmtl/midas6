@@ -1,9 +1,10 @@
 """No-hindsight momentum: each year's top N by prior-year dollar volume (DB, 2018+), monthly, QQQ > 200d else cash. Variants on the top-2-by-126d rule."""
 import pandas as pd, yfinance as yf
 from mag7 import Q, mom, run, stats
+from swing_portfolio import trend
 from swing_scanner import pit_top
 
-sw = Q > Q.rolling(200).mean()
+sw = trend(Q, "sma200")
 for N in (10, 20):
     top = pit_top(N)
     U = sorted({t.replace(".", "-") for s in top.values() for t in s})

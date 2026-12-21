@@ -10895,3 +10895,11 @@ VXX bear call spread 0.30/0.10d ~30 DTE, % of max risk per trade:
 Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: not a pass.
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
+
+## 2026-12-21: moving-average put gate on the final wheel (`engine/experiments/wheel_ema_gate.py`), $208,627, 2020-03 to 2026-12-19
+New puts only while QQQ's switch is on. cagr / sharpe / max dd, all | IS <=2023 | OOS 2024+:
+- final (no gate): 31.31 / 1.83 / -9.56 | 33.20 / 1.91 / -9.11 | 29.68 / 1.77 / -9.56
+- close > SMA150: 11.53 / 1.37 / -9.32; close > SMA200: 10.71 / 1.10 / -17.77
+- EMA 25/50: 11.37 / 1.35 / -9.43; EMA 50/100: 22.45 / 1.67 / -9.11
+- EMA 100/200: 26.48 / 1.69 / -10.03; EMA 50/200: 26.24 / 1.68 / -10.08
+Verdict: refuted. Every gate cuts CAGR and drawdown barely moves (-9.1 to -10.1 vs -9.6; SMA200 -17.8); 2022 drops from 26.6% to 0-3% (the wheel earned its 2022 selling puts in the bear). The cache had chains to 2026-12-19 (no ThetaData key in the container).
