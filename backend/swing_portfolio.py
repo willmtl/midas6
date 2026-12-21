@@ -32,7 +32,7 @@ if __name__ == "__main__":
     for t in ST:
         b = px[t].dropna()
         o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
-        for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30))):
+        for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30)), int(os.environ.get("A", 5)), int(os.environ.get("B", 30)), int(os.environ.get("W", 10))):
             i = b.index.get_loc(pd.Timestamp(d))
             if d.year >= 1999 and i + 22 <= len(b):
                 for x, f in EX.items():
@@ -45,8 +45,8 @@ if __name__ == "__main__":
     if os.environ.get("GRID"):   # quick: only the playbook (no RSI<25, idle in SPY above its 200d), N=7
         s0 = px["SPY"].Close.dropna()
         tp = (1 + s0.pct_change().fillna(0) * (s0 > s0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["1999":]
-        r = sim([q for q in T[list(EX)[-1]] if q[2] != -2], 7, .002, spy, tp, True)
-        raise SystemExit(print(f"GRID N=7 {r[1]:5.1f}% {r[2]:4.0f}%"))
+        tr = [q for q in T[list(EX)[-1]] if q[2] != -2 or os.environ.get("ALL25")]
+        raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy, tp, True)])))
     for x, tr in T.items():
         for N in (3, 5):
             r = [sim(tr, N, .002, spy, pk, rk) for pk in (False, True) for rk in (False, True)]
