@@ -11422,3 +11422,23 @@ the close, entry the next close; lookbacks 5d/20d/60d/126d/12-1, horizons 1..250
   The OOS edge is NVDA alone; the IS edge is 2020-22 (sidestepping the 2022 losers).
 - Verdict: refuted as a continuation edge inside the top 10. Short momentum (5-20d) mean-reverts; 6-month momentum
   helped in 2020-22 only. Not adopted. Next if revisited: 5d/20d reversal sleeve (bottom 3) with costs and IS/OOS tails.
+
+## 2026-12-21 When does a big move in a top-10 S&P stock reverse? (engine/experiments/top10_reversal_events.py, report engine/reports/top10_reversal_events.md)
+Event study, point-in-time top 10 S&P names, 2019-06 .. 2026-12. Event: past 5d excess vs SPY beyond +-5% / +-10%, or
+past 20d beyond +-10% / +-20%; one event per name per L sessions. Path = cumulative excess vs SPY from the next close.
+Medians beside means, IS 2019-22 / OOS 2023+, ex-NVDA, ex-top-10% events. TSLA and NVDA are ~35% of all events.
+- Day 0 (signal close -> next close) is ~0 everywhere (median -0.12..+0.33, n >= 64): no need to act on the same close.
+- 5d drop <= -5% (455): median bounce +0.4% by d3, +0.8% by d10, +1.1% by d20, win 53-55%. OOS only: IS median turns
+  negative from d5 (-1.48% at d40) while OOS climbs (+1.42 d10, +2.49 d40). Ex-top-10% mean fades to ~0 by d20-30.
+  Only d1-d3 bounce agrees in both halves (+0.04..+0.50%).
+- 5d drop <= -10% (86): same shape, noisier: OOS +2.5% by d10, IS -2.3% by d20.
+- 5d rip >= +5% (606): median gives back -0.5..-0.65% over d10-d20, gone by d40. IS -1.42% at d15, OOS ~0 (+0.02).
+  Ex-NVDA -0.6% holds to d30. d1 give-back agrees in both halves (-0.28 / -0.19%, win 55%).
+- 5d rip >= +10% (164): IS fades hard (-1.79 d15, -4.82 d60); OOS doesn't (+0.42 d15, +1.07 d60). Ex-NVDA -1.0 by
+  d10 to -3.9 by d60: non-NVDA spikes fade over 1-3 months.
+- 20d drop <= -10% (131): OOS bounce (+1.95 d10, +3.27 d40), IS keeps falling (-1.57 d10, -2.30 d20). 20d <= -20% (21):
+  too few; OOS +6.5 d15, IS -3.8 d15.
+- 20d rip >= +10% (213) / >= +20% (64): no reversal; median paths ~0 or keep going (+20%: median +2.5% at d30, win 42-52%).
+- Verdict: no turning day that holds in both halves. 2019-22 = drops keep falling, rips fade; 2023+ = drops bounce,
+  rips keep going (buy-the-dip regime). The only parts that agree in both halves are tiny (<0.5%, d1-d3 bounce after
+  a 5d drop, d1 give-back after a 5d rip) and won't clear costs. Not adopted.
