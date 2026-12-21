@@ -22,13 +22,13 @@ def spread(tk, w, pd_=0.20, cap=SLV, mark=False):
     """Weekly put credit spreads on tk (a ticker or a Ticker; see the module doc); returns the sleeve's equity curve.
     mark: value the open spread at the short leg's ask minus the long leg's bid (intrinsic when a quote is missing)."""
     t = bt.t[tk] if isinstance(tk, str) else tk; S = t.close; sess = [d for d in bt.sessions if d in S.index]
-    cash, pos, eq = cap, None, {}
+    cash, pos, eq, free = cap, None, {}, False                          # free: signal at the prior close (flat, no earnings block)
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
         if pos and d >= pos["exp"]:                                     # settle on the expiry close
             cash -= pos["n"] * 100 * (max(pos["k"] - S[d], 0) - max(pos["kw"] - S[d], 0)); pos = None
-        if pos is None and not blk.get(d, False) and i + 1 < len(sess):
-            f = sess[i + 1]; surf = t.surface(f, "P", bt.rate[f])
+        if pos is None and free:                                        # enter at the session after the signal, booked on it
+            f = d; surf = t.surface(f, "P", bt.rate[f])
             row = pick(surf, pd_, 7, (pd_ - 0.1, pd_ + 0.1), bt.cfg.costs)
             if row is not None:
                 g = surf[(surf.expiration == row.expiration) & (surf.strike < row.strike)]
@@ -37,7 +37,8 @@ def spread(tk, w, pd_=0.20, cap=SLV, mark=False):
                     n = int(cash // ((row.strike - lw.strike) * 100))
                     if n:
                         cash += n * 100 * (row.bid - lw.ask)
-                        pos = dict(k=row.strike, kw=lw.strike, n=n, exp=min(row.expiration, sess[-1]))
+                        pos = dict(k=row.strike, kw=lw.strike, n=n, exp=row.expiration)   # past the data end: stays open, marked
+        free = pos is None and not blk.get(d, False)
         v = max(pos["k"] - S[d], 0) - max(pos["kw"] - S[d], 0) if pos else 0
         if pos and mark:
             g = t.surface(d, "P", bt.rate[d])

@@ -7,7 +7,7 @@ from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
 
-CAP = 208_627
+CAP = 208623   # 300k CAD in USD on 2026-12-11 (as the other wheel scripts)
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
 IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close

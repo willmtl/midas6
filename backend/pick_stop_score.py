@@ -17,6 +17,7 @@ def simulate_stop(books, px, stop=None, trail=False, cost=0.0):
         i1 = sw[k + 1][0] if k + 1 < len(sw) else len(days) - 1
         if i1 <= i0:
             continue
+        v0 = v
         v *= 1 - cost * sum(abs(w.get(t, 0) - prev.get(t, 0)) for t in set(w) | set(prev))
         seg = px.iloc[i0:i1 + 1]
         rel = pd.Series(0.0, index=seg.index)
@@ -32,6 +33,7 @@ def simulate_stop(books, px, stop=None, trail=False, cost=0.0):
                     p = p.copy(); p.iloc[j:] = p.iloc[j] * (1 - cost)
             rel += wt * p
         eq.iloc[i0:i1 + 1] = v * rel.values
+        eq.iloc[i0] = v0                                    # switch-day close is pre-trade: the cost lands in the next day's return (incl. the first entry)
         v, prev = v * float(rel.iloc[-1]), w                # shortcut: next turnover vs the target book, not the post-stop book
     return eq.dropna(), n_stop
 

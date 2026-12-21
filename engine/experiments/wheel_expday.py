@@ -26,4 +26,4 @@ for i, k in [(None, 'any expiry (final)')] + list(enumerate(('Mon', 'Tue', 'Wed'
     e = e.reindex(sess)
     s = [x for x in log if str(x[1]) == 'sold P' and x[0] >= pd.Timestamp('2023-01-01')]
     dd = pd.Series([(x[4] - x[0]).days for x in s])
-    print(f"{'puts expire ' + k if i is not None else k:24s} {f(e)} | {f(e['2023':])} | {f(e['2024':])} | puts 2023+ {len(s)}, days out mean {dd.mean():.1f}", flush=True)
+    print(f"{'puts expire ' + k if i is not None else k:24s} {f(e)} | {f(e['2022-12-30':])} | {f(e['2023-12-29':])} | puts 2023+ {len(s)}, days out mean {dd.mean():.1f}", flush=True)
