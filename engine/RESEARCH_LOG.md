@@ -12912,3 +12912,30 @@ Read: refuted. 4h floor and swing pivots give no bounce or fade on QQQ in the ne
 tests: use regular-hours fills (or quote-based fills), never "at the level" on extended-hours bars.
 TODO (other machine, 1-5 min data 2020+): same on 4h built from 5-min regular-hours bars with quote fills; and as put-sale
 timing (sell the 0.20 put after an S1/S2 or swing-low touch vs at 10:30), judged on the wheel with the full metric set.
+
+### 2026-12-21 Pivots as strike selectors (not gates): put strike at S1/S2, call strike at R1/R2 (scratchpad pivstrike.py, callctl.py)
+Real QQQ chains 2020-03..2025-12, ~7d expiry, every session; classic floor pivots from the previous day / previous full week
+(Yahoo raw OHLC). Sold 25% into the spread minus $0.0065, cash-settled at the expiry close. Puts: P&L in bps of strike.
+Calls as covered calls: (min(S_T, K) - S_0 + premium) in bps of spot (shares + call). Halves 2020-22 / 2023-25, 5-day HAC t.
+Raw (per trade, vs the wheel's own delta):
+| strike | avg delta | 2020-22 | 2023-25 | ITM (assigned / called) |
+|---|---|---|---|---|
+| put 0.20 delta (wheel) | 0.20 | 16.9 | 13.8 | 16.5% / 13.4% |
+| put at daily S1 | 0.31-0.33 | 14.9 | 15.3 | 28% / 25% |
+| put at daily S2 | 0.25-0.28 | 19.8 | 13.9 | 22% / 20% |
+| put at weekly S1 | 0.14-0.17 | 10.3 | 12.1 | 14% / 7.5% |
+| put at weekly S2 | 0.10-0.12 | 10.7 | 3.2 | 10% / 6.4% |
+| call 0.50 delta (wheel) | 0.50 | 20.3 | 34.1 | 54% / 61% |
+| call at daily R1 | 0.33-0.37 | 33.2 | 44.7 | 40% / 48% |
+| call at daily R2 | 0.29-0.30 | 33.6 | 48.8 | 34% / 41% |
+| call at weekly R1 | 0.18-0.22 | 12.9 | 57.9 | 21% / 31% |
+| call at weekly R2 | 0.14-0.16 | 20.9 | 59.6 | 15% / 21% |
+A pivot strike is mostly a different delta, so the fair test is **same day, vs the fixed-delta option nearest the pivot
+strike's own delta** (puts 0.10-0.30 from the put-merit frame; calls 0.15-0.50 every day):
+- Puts: daily S1 -1.9 / +1.1 bps, daily S2 +1.1 / +0.5, weekly S1 -1.9 / -1.4, weekly S2 -1.2 / -4.3 (t -3.4). Nothing.
+- Calls: daily R1 -0.8 / 0.0, daily R2 +2.4 / +1.3, weekly R1 +5.2 / +3.5 (t 1.3 / 1.5), weekly R2 +4.5 / +6.3 (t 1.2 / 2.3).
+  Positive but under the bar (|t| > 2 in both halves); a residual from the coarse delta grid could explain a few bps.
+Read: refuted as strike selectors. What looks like a pivot effect is the delta: further-OTM covered calls (0.15-0.35) earned
+more than 0.50 in 2023-25 (rally, shares kept) and about the same in 2020-22. Note: this every-day call test ignores the wheel's
+call timing (down+intra days only, while holding shares); the wheel-level call delta plateau (0.40-0.60) stands until rerun.
+TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down+intra days, with the 0.50 control), full metric set.
