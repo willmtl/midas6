@@ -2140,3 +2140,9 @@ a quarter of the stock-short edge; 2024+ has only 14 put trades, mean below 0. K
 Read: Sharpe 4 not reached. Longer holds raise OOS (drift keeps going to a year) but not IS; full-period best 3.20. Unchecked: gross short
 exposure grows with the hold (more names open at 2% each), borrow cost over a year, 2025-26 entries not yet at 252 sessions.
 Math: two streams at corr ~0 combine to about sqrt(S1^2 + S2^2); 2.5 and 2.2 -> 3.3. Sharpe 4 needs a third uncorrelated stream at ~2.4; none in the book (survey).
+
+### 2026-12-21 Shell book gross short exposure (auditor_scan.book gross, fee 20%, 2020+)
+hold 126: mean 0.32, p95 1.05, max 1.66; by year 2020 0.17, 2021 0.94, 2022 0.50, 2023 0.19, 2024 0.17, 2025 0.15, 2026 0.13.
+hold 189: mean 0.42, p95 1.24, max 1.94; 2021 1.11. hold 252: mean 0.48, p95 1.33, max 2.15; 2021 1.22, 2022 0.79, 2024-26 0.23-0.26.
+Read: in 2021-22 (SPAC boom) the shell book ran ~100-200% gross short on its own sleeve: the 2020-23 shell numbers carry leverage the user
+does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge. User (2026-12-21): reach Sharpe 4 without the shell shorts.
