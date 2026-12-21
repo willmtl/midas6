@@ -11285,3 +11285,10 @@ Book = equal weight per month, spread on max risk (full risk deployed), naked on
 - sideways naked 7.71 / 0.78 / -21.23 | 4.74 / 0.47 | 11.15 / 1.21 / -9.13.
 - mid naked -0.79 / 0.03; trending naked 5.89 / 0.52 / -25.39 (OOS 2.68 / 0.25). Mid and trending spreads -100 / -27 CAGR.
 The 0.05 wing costs most of the credit: spread Sharpe below naked in every tercile. Sideways naked edges trending (0.78 vs 0.52) but stays below QQQ wheel (1.63) and SPY-level returns.
+
+## 2026-12-21 MSFT wheel vs QQQ wheel (engine/experiments/wheel_msft.py, close/EOD chains, MSFT-only earnings skip)
+CAGR/Sharpe/DD full | IS 2020-23 | OOS 2024+ | assigned:
+- MSFT live rules (0.20 put 7d, 0.50 call weak days): 12.29 / 0.67 / -20.74 | 18.36 / 0.83 | 4.90 / 0.39 | 24
+- MSFT plain 7d 0.20/0.20: 5.90 / 0.38 / -29.02 | 11.08 / 0.58 | -0.44 / 0.07; monthly 30d: 9.25 / 0.57 / -23.57 | 14.12 / 0.71 | 3.24 / 0.31
+- MSFT buy-hold 15.23 / 0.62 / -37.56. QQQ live rules (same run) 31.76 / 1.81 / -9.97 | 33.95 / 1.89 | 28.98 / 1.70.
+MSFT wheel below MSFT buy-hold on CAGR and far below the QQQ wheel; OOS near zero (MSFT 2024+ slump). Single-name earnings gaps + no diversification.
