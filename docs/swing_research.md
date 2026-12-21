@@ -1441,3 +1441,16 @@ Playbook stays. Longer holds buy ST return with 7–11 pts deeper drawdown and d
 | 4% day after an up day | 89 | 15.5/−17 | 14.6/−17 | | |
 
 Playbook stays. The next-open gap-up filter is the PIT winner (22.2/−21) but loses on ST since 1999 (10.4 vs 12.9): a 2017+ artifact. No filter wins on both.
+
+## New entry-signal types (PIT 2017+, new playbook, 2026-12-21)
+
+`NEW` = extra rule as a numpy expression in `scan` (c, rs, dd, ret, C); prio 0. CAGR / max DD, +20 / 21d, cash switch. Playbook: n 497, 17.1/−37 (N=7), 18.4/−33 (N=10).
+
+| new rule | added: n, N=7, N=10 | alone: n, N=7, N=10 |
+|---|---|---|
+| −30%+ drop, first close back above the 20d average | 2471, 6.2/−54, 13.3/−40 | 1974, 3.8/−49, 8.1/−40 |
+| −30%+ drop, RSI crosses back above 30 | 1433, 8.0/−48, 10.9/−41 | 936, 9.3/−45, 12.2/−38 |
+| −25%+ drop, 6%+ up day | 2258, 12.5/−55, 11.2/−50 | 1761, 10.2/−51, 13.1/−41 |
+| −20 to −40%, 4% day within 10 sessions of RSI < 30 (no divergence) | 1109, 13.2/−51, 14.3/−46 | 612, 12.2/−46, 12.6/−43 |
+
+All lose alone and dilute the playbook when added; ST since 1999 not run. The 2nd-dip divergence is what carries the edge.

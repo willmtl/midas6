@@ -93,6 +93,8 @@ def scan(t, C, back, day=.04, day30=None, L35=35, L30=30, a=5, b=30, w=10):
                  "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, w) & up(rs, L30) & (ret >= (day30 or day)),
                  "BUY RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
         watch = (dd <= -.2) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
+    if os.environ.get("NEW"):   # research: an extra rule as a numpy expression on c/rs/dd/ret/C
+        rules["BUY new"] = eval(os.environ["NEW"], dict(np=np, pd=pd, c=c, rs=rs, dd=dd, ret=ret, C=C))
     out = [(C.index[i].date(), t, k, dd[i], rs[i], ret[i]) for k, m in rules.items() for i in np.flatnonzero(m[-back:]) + len(c) - back]
     if watch[-1]:
         out.append((C.index[-1].date(), t, "WATCH 2nd dip, waiting for 4% day", dd[-1], rs[-1], ret[-1]))
