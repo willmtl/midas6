@@ -30,10 +30,13 @@ BARS = {t: b.set_index(pd.to_datetime(b.d)).sort_index()[["Open", "High", "Low",
 inpit = lambda t, d: t in top.get(d.year, ())
 play = []
 for t, b in BARS.items():
+    c0 = b.Close
+    if b.index[-1] < Q.index[-1] - pd.Timedelta(days=10):   # delisted: hold through the window at its last traded price (swing_pit.py)
+        b = pd.concat([b, pd.DataFrame({k: b.Close.iloc[-1] for k in ("Open", "High", "Low", "Close")}, index=Q.index[Q.index > b.index[-1]][:63])])
     o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
-    for d, _, k, *_ in scan(t, b.Close, len(b)):
+    for d, _, k, *_ in scan(t, c0, len(c0)):
         i = b.index.get_loc(pd.Timestamp(d))
-        if d.year >= START and i >= 252 and i + 22 <= len(b) and "WATCH" not in k and inpit(t, b.index[i]):
+        if d.year >= START and i >= 252 and i + 1 < len(c0) and i + 22 <= len(b) and "WATCH" not in k and inpit(t, b.index[i]):
             n = days(o, h, l, i, 21, .2, -9)
             play.append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9),
                          pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))

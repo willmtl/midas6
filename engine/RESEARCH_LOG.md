@@ -12364,3 +12364,36 @@ Unsure / not fixed:
 - **Fix:** new `swing_scanner.pit_universe(top)` returns DB daily closes (delisted names kept) plus the membership mask, skipping years past the data. All three callers now use it. Smoke-tested against the DB: SIVB is kept to its last bar on 2023-03-09 and the 2099 key is skipped.
 - **Note:** DB closes are split-adjusted but not dividend-adjusted, while yfinance `auto_adjust` is total return. Momentum ranks and returns now exclude dividends, which costs about 1-2%/yr for these large caps, and the change is uniform across variants. Separately, BRK.B is not in the DB under that ticker; that is a data gap, not fixed here.
 - **Rerun needed:** mom_pit, mag7, mix_pit. This is not verified against the earlier numbers.
+
+### 2026-12-21 (25) — bug review: delisted padding, wheel legs, live-scanner dead names, cost/weight slips
+
+- **swing_dump.py, mix_pit.py (playbook loop):** delisted names dropped every signal within 22 sessions of the last bar (`i + 22 <= len(b)`), so they never booked their final drop. Now they get the swing_pit padding: hold at the last close on the QQQ calendar. Scanning is on the unpadded closes, and entry needs a real bar.
+- **decouple_rebound_strategy.py:** `sr` was only set inside the bankrupt-name `if`, so with no bankrupt names in C it raised a NameError. It is now set at module level.
+- **sector_bottom_backtest.py:** `~(ps >= pxcut)` let a NaN price score pass the cut. Now `ps < pxcut`.
+- **dd_cause_study.py:**
+  - Crossings skipped as pre-1999 or with no sector beta left the episode armed, so a later bar of the same drawdown counted as a new event. It now disarms first.
+  - The alpha benchmark ran from the signal close, `mv[s]`, while the stock ran from the next open. It now runs from `mv[s + 1]`.
+- **fetch_monthly_history.py:** the current partial month was written as a month-end close, and the resumable cache never refreshes it. Bars whose month end is not yet past are now skipped.
+- **wheel_lib.py:** in close_early and roll_all, a put that was not bought back early (OTM 2 days before, or no buyback quote) but expired ITM was charged nothing. Intrinsic value is now charged.
+- **wheel_scanner.py build_legs:**
+  - The strike was solved with T = dte/365, the target, not the chosen expiry (dte-4..dte+7). T is now the real days to expiry.
+  - Legs overlapped (dte 45, sometimes 30). A new leg is now skipped while the previous one is still open.
+- **wheel_data.py:** an empty contract list (possibly a 403 or timeout) was cached as permanent `band=[]`. Those are now retried.
+- **sortino_dd_scanner.py live list:** it used each name's last *valid* bar, so long-delisted names showed up as live BUYs. Names with no bar in the last 3 sessions are now skipped.
+- **strategy_g.py:** the JSON that StrategyGView serves was written in place. It is now written to a temp file and swapped in.
+- **value_screen_now.py:**
+  - Today's price was multiplied by as-filed shares. Shares are now on today's basis (`_future_split_factor` after period_end).
+  - TTM NI and FCF summed NaN quarters, so all-NaN FCF became 0. Now `min_count=4`.
+- **bluechip_dip_stock.py:** the round-trip `COST_BPS` was charged on opens and on closes. Each side now pays half.
+- **v2_stack_study.py variant E:** a pick with no 6-month vol got weight 1.0, against roughly 7–20 for 1/vol. It now gets the median weight.
+- **wheel_shock.py:** `asof` past the last candle booked expiry and horizon prices at the last close. Those cases are now skipped.
+- **Open, not fixed:**
+  - Survivor universes hand-picked from yfinance: dd_cause_study, big_moves, mix_macd, biotech, mix.
+  - Candle closes are dividend-adjusted against raw OPRA strikes: wheel_shock, wheel_scanner/wheel_data, and the strategy_g targets. Fixing this needs as-traded closes, as in cc_top20_study.raw_close.
+  - wheel_scanner's value gate and cap buckets use the latest Fundamental P/B, which is lookahead.
+  - The "concentrated" weights use full-sample vol.
+  - Wheel premiums are daily option closes, not 15:50 quotes.
+  - sortino_dd_scanner drops delisted entries from the fwd and round-trip stats (survivorship).
+  - return_lab COMBO picks its recipe in-sample.
+  - strategy_g TTM can span a missing quarter.
+- **Rerun needed:** every script above. Nothing was verified on real data.

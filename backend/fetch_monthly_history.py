@@ -39,7 +39,7 @@ def one(t):
         for sd, r in sp:
             if sd > d + pd.offsets.MonthEnd(0):
                 f *= r
-        if b.get("close") and b.get("adjusted_close"):
+        if b.get("close") and b.get("adjusted_close") and d + pd.offsets.MonthEnd(0) < pd.Timestamp.today().normalize():   # partial month: not a month-end close (and the cache never refreshes it)
             out[str((d + pd.offsets.MonthEnd(0)).date())] = [round(b["close"] / f, 6), round(b["adjusted_close"], 6)]
     return t, out
 

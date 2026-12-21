@@ -9,6 +9,8 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import pandas as pd
 from core.models import Candle, FinancialReport, Fundamental
+import price_basis
+SPLITS = price_basis.load_splits()
 
 today = dt.date.today()
 # EODHD now returns only SPY's top 10 holdings: proxy the S&P 500 with the top 500 by market cap (filtered below)
@@ -27,8 +29,8 @@ for t in tickers:
     px, hi, last = c.close.iloc[-1], sm.max(), q.iloc[0]
     if not last.shares_outstanding:
         continue
-    mcap = px * last.shares_outstanding
-    ni, fcf, eq = q.net_income.sum(), q.free_cash_flow.sum(), last.total_equity
+    mcap = px * last.shares_outstanding * float(price_basis._future_split_factor(SPLITS.get(t), pd.DatetimeIndex([last.period_end])).iloc[0])   # as-filed shares -> today's basis
+    ni, fcf, eq = q.net_income.sum(min_count=4), q.free_cash_flow.sum(min_count=4), last.total_equity   # a missing quarter is no TTM
     if eq and eq > 0 and t in fpb and not 1 / 3 < mcap / eq / fpb[t] < 3:  # currency mismatch: ratios meaningless
         continue
     rows.append(dict(ticker=t, px=px, dd=100 * (sm.iloc[-1] / hi - 1), last_bar=c.date.iloc[-1],
