@@ -11840,3 +11840,13 @@ lower DD (-22 vs -36) and Sharpe 2.03, with both periods >= 2.01. That is not ce
 starts at the COVID low), Sharpe is 1.89-1.91. 3 of 7 years are below 1.65. The wheel and flagship settings were
 picked in-sample by earlier studies. Treat the realistic Sharpe as about 1.9-2.0, not a safe 2+.
 Before live use: 1.5x leverage on a cash-secured wheel needs margin, and wheel fills are mid quotes.
+
+## 2026-12-21: all-in switching between wheel / crash-bounce / momentum (backend/switch_books.py), refuted
+100% in one book, switched monthly by trailing return/Sharpe (1-12m), a QQQ-vs-average regime, or a regime plus the momentum book's own curve. Nothing beats wheel only (31.3%/-10%). Momentum switches hit 44% full-window CAGR, but OOS 2024+ is 17-18% with -35..-40% DD (the 2024-12..2025-05 momentum crash came while QQQ was in an uptrend). Tables in docs/swing_research.md.
+
+## 2026-12-21: momentum above QQQ 200d, pullback below (backend/pullback.py)
+Below-200d QQQ pullback (3 down closes, exit close > SMA5) is positive IS 1999-2012 (+258%/-28%) and OOS 2013+ (+61%/-8%) at 1x. All 20 rule pairs are positive in both. Plan 2020-03..2026-12: mom >200d else pullback 3x 62.0%/-35% (worst year -6%), else 2x 54.8%/-35%, else wheel 52.5%/-40%. 3x long-history DD is -65%. Per-name TP 10-50% in momentum: refuted (DD -34 vs -38, CAGR lost at 10-30%). Tables in docs/swing_research.md.
+
+## 2026-12-21: cutting drawdown of mom>200d / pullback-2x plan (backend/pullback.py)
+Baseline 2020-03+ 51.9%/-38% (2018+ 48.9/-38). Refuted: per-name fixed/trailing stops 5-25%, book-level stop, faster SMA/EMA 20-100 gate, TP 10-50%. Works: vol-scaled momentum sleeve, 30% target on 20d vol, cap 1.5x, 6%/yr borrow: 50.2/-31, 2024+ 30.6/-31 (vs 25.0/-38), 2018+ 49.3/-38 (the 2018-19 episode deepens -26 to -38), worst year -15% to +1%. Cap 1.25x: 2018+ 48.0/-33. Tables in docs/swing_research.md.
+Follow-up grid (320 settings): downside-vol scaling 30%/20d/cap 1.5x beats the baseline on both CAGR and DD in both windows (2020+ 56.3/-33 vs 51.9/-38; 2018+ 56.5/-34 vs 48.9/-38; worst year ~0 vs -15). Only 7/320 pass the filter, all with 20d windows and pullback 2x; cap 1.25x is the low-leverage fallback (52.4/-32, 51.8/-32).

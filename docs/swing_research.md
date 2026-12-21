@@ -2355,3 +2355,113 @@ lower DD (-22 vs -36) and Sharpe 2.03, with both periods >= 2.01. That is not ce
 starts at the COVID low), Sharpe is 1.89-1.91. 3 of 7 years are below 1.65. The wheel and flagship settings were
 picked in-sample by earlier studies. Treat the realistic Sharpe as about 1.9-2.0, not a safe 2+.
 Before live use: 1.5x leverage on a cash-secured wheel needs margin, and wheel fills are mid quotes.
+
+### No blending: 100% in one book, switched monthly (`backend/switch_books.py`)
+
+Same three books. Each month's first session puts all equity in one book, chosen from data through the prior day. Switch cost 0.2%. A switch joins the book's running equity (shortcut, see the docstring). IS 2020-03..2023, OOS 2024+. Rules tested:
+- best trailing 1/2/3/6/12-month return or Sharpe, among wheel/momentum or all three;
+- momentum (or wheel) while QQQ is above its 50/100/150/200d average, else wheel (or crash-bounce);
+- momentum only while QQQ is above its 100/200d average AND the momentum book is above its own 50/100/200d average, else wheel.
+
+| rule | 2020-23 CAGR/DD | 2024+ CAGR/DD | full CAGR/DD | 5 best months removed | worst year | worst month |
+|---|---|---|---|---|---|---|
+| **wheel only** | 33.2 / -9 | 28.9 / -10 | **31.3 / -10** | 20.5% | +12% | -5% |
+| momentum only | 55.4 / -25 | 22.0 / -35 | 39.9 / -35 | 16.1% | -21% | -19% |
+| crash-bounce only | 20.2 / -21 | 24.8 / -12 | 22.2 / -21 | 12.7% | +4% | -8% |
+| mom if QQQ>200d else wheel | 69.4 / -25 | 16.8 / -40 | 44.1 / -40 | 21.7% | -19% | -19% |
+| mom if QQQ>200d & mom curve>200d else wheel | 68.1 / -25 | 18.0 / -35 | 44.1 / -35 | 21.7% | -18% | -19% |
+| best trailing 12m Sharpe, wheel/mom | 30.0 / -9 | 31.5 / -35 | 30.6 / -35 | 17.5% | +6% | -19% |
+| best trailing 1m Sharpe, wheel/mom | 38.9 / -18 | 19.3 / -21 | 30.0 / -21 | 12.8% | +5% | -20% |
+| wheel if QQQ>50d else crash-bounce | 32.1 / -21 | 21.7 / -14 | 27.5 / -21 | 17.5% | +18% | -8% |
+
+Every switch that ever moves into momentum keeps its -19% months. Those came while QQQ was above every average and the momentum book was above its own curve (2024-12 to 2025-05, QQQ -5% at the trough), so no switch steps out in time. Switches into crash-bounce add its -21%. Momentum-on-trend switches post 44% CAGR on the full window, but that is 2020-23 only (69%): 2024+ OOS falls to 17-18% with -35 to -40% DD. Refuted.
+
+**All-in verdict: wheel only, 31.3% / -10%, worst year +12%, worst month -5%.** Against the 60/20/20 blend it cuts DD by 4 pts but gives up 1 pt of CAGR. No all-in rule beats it on both. The CAGR edge of the blends (32.3-33.4%) needs holding several books at once.
+
+## Momentum above QQQ's 200d, pullback buying below it (`backend/pullback.py`)
+
+### The pullback sleeve alone (QQQ, 1999-2026, only on days QQQ closed below its 200d)
+Signal at the close, entry at the close (MOC, ~15:50), 0.02% per side, flat once QQQ is back above its 200d. IS 1999-2012 (2000-02 and 2008 bear markets), OOS 2013+.
+Holding QQQ while it is below its 200d: IS -23% total, DD -73%; OOS +63%, DD -28%. All 20 entry/exit pairs (RSI(2)<10/<5, 3 down closes, IBS<0.2, 10d low × exits close>SMA5, RSI(2)>70, first up close, IBS>0.8) are positive in both IS and OOS at 1x.
+
+| rule (1x) | trades | win | top-5 trades' share of profit | IS total / DD | OOS total / DD | time in market |
+|---|---|---|---|---|---|---|
+| **3 down closes / close > SMA5** | 129 | 76% | 26% | +258% / -28% | +61% / -8% | 6% |
+| RSI(2)<5 / close > SMA5 | 81 | 75% | 38% | +241% / -24% | +42% / -9% | 4% |
+| RSI(2)<5 / first up close | 90 | 79% | 39% | +171% / -12% | +49% / -7% | 2% |
+| 3 down closes / IBS>0.8 | 137 | 71% | 33% | +216% / -31% | +53% / -10% | 6% |
+
+At 3x (TQQQ-like daily reset): 3 down / SMA5 is IS +1939% with DD **-65%** and OOS +262% with DD -23%. 3x carries real 2000/2008-style risk.
+
+### The plan (2020-03 to 2026-12): momentum book (PIT top 10) while QQQ closed above its 200d yesterday, else the other sleeve, 0.2% per regime switch
+
+| below-200d sleeve | CAGR | DD | 2020-23 | 2024+ | 5 best months removed | worst year | worst month |
+|---|---|---|---|---|---|---|---|
+| cash | 39.0% | -35% | 54.3 / -25 | 21.4 / -35 | 15.4% | -22% | -19% |
+| wheel | 52.5% | -40% | 70.6 / -25 | 32.0 / -40 | 25.7% | -13% | -19% |
+| pullback 1x | 47.0% | -35% | 66.5 / -25 | 25.1 / -35 | 22.0% | -17% | -19% |
+| pullback 2x | 54.8% | -35% | 78.6 / -25 | 28.6 / -35 | 28.4% | -11% | -19% |
+| **pullback 3x** | **62.0%** | **-35%** | 90.1 / -30 | 31.7 / -35 | **34.4%** | **-6%** | -19% |
+
+From 2018-06 (adds the 2018 Q4 sell-off): pullback 3x 59.7% / -35%, 2x 52.6% / -35%, 1x 45.1% / -35%. The wheel's equity starts 2020-03, so it cannot be compared there.
+Verdict: below the 200d, pullback 2x-3x beats the wheel on CAGR, DD and every tail measure, while 2024+ is a tie (3x 31.7% vs the wheel's 32.0%). The -35% is all the momentum book's (2024-12 to 2025-05); the pullback sleeve is in the market only 6% of days. Risk: 3x's long-history DD is -65% (1999-2012), so 2x (TQQQ at 2/3 size, or QLD) is the safer pick.
+
+### Per-name take profit in the momentum book, +10..50% (user ask, `mom_pit.py tp()`)
+A name is sold at the close once it is up k from its entry close and stays in cash until a later month re-picks it. Note: yfinance re-download on 2026-12-21 moved the momentum book to 37.2% / -38% (from 39.9% / -35%); the rows below are all on the new download.
+
+| momentum variant | alone CAGR / DD | 2024+ | >200d else wheel | >200d else pullback 2x |
+|---|---|---|---|---|
+| hold to rebalance | 37.2 / -38 | 18.5 / -38 | 49.7 / -43 | 51.9 / -38 |
+| TP 10% | 14.9 / -35 | 4.0 / -35 | 25.4 / -37 | 27.3 / -34 |
+| TP 20% | 29.0 / -34 | 14.5 / -34 | 40.7 / -40 | 42.8 / -35 |
+| TP 30% | 29.6 / -35 | 18.8 / -35 | 41.4 / -40 | 43.5 / -35 |
+| TP 40% | 37.6 / -34 | 20.9 / -34 | 50.1 / -40 | 52.4 / -35 |
+| TP 50% | 34.5 / -34 | 22.6 / -34 | 46.7 / -40 | 48.9 / -35 |
+
+Take profit cuts DD by only 3-4 pts (-38 to -34/-35), and 10-30% gives up big CAGR (it sells the winners that make momentum work). 40% roughly ties holding, but the ranking is not monotonic (30% loses, 40% wins, 50% loses), so read it as noise. Refuted: momentum's -35% is a fall from peak on names still held, not unbanked profit.
+
+## Cutting the plan's drawdown without losing CAGR (`backend/pullback.py`, momentum CSV re-downloaded 2026-12-21: momentum alone 37.2% / -38%)
+
+Baseline plan: momentum (PIT top 10, top 2 by 126d) while QQQ closed above its 200d yesterday, else the 3-down-closes pullback at 2x. 2020-03..2026-12: **51.9% / -38%**, 2024+ 25.0% / -38%, worst year -15% (2025), worst month -19%. 2018-06+: 48.9% / -38%.
+Its drawdowns: 2024-12..2025-03 -38% (QQQ -12%), 2026-10..11 -34% (QQQ -20%), 2022-01..02 -34% (QQQ -18%), 2020-02..03 -30%, 2018-09..2019-08 -26% (QQQ -2%). Two-stock concentration falls about 2x as hard as QQQ.
+
+Refuted (all 2020-03+, plan with pullback 2x):
+- **Per-name fixed stop** 5/10/15/20/25% from entry: 47.8/-40, 40.0/-45, 43.7/-42, ~/-40s, 48.7/-42. Sells dips that bounce; DD gets worse.
+- **Per-name trailing stop** 5..25% from the high since entry: 28-47% CAGR, DD -34..-42. Cuts the winners.
+- **Book-level stop** (momentum off once the book is x below its 63d high, 8-20%): 21-45% CAGR, DD -35..-56; whipsaw.
+- **Faster momentum gate** (QQQ above 200d AND above SMA/EMA 20/50/100, pullback whenever off): CAGR 39.7-44%, DD -31..-36 on 2020+, but 2018+ DD up to -48.
+- **Per-name take profit** 10-50%: see above.
+
+**Works: volatility-scaled momentum** (Barroso & Santa-Clara style). Momentum sleeve exposure = 30% / its 20d realised vol (lagged a day), capped, borrowed part pays 6%/yr, 0.1% on exposure changes. Pullback 2x below 200d unchanged.
+
+| momentum sleeve | 2020-03+ CAGR / DD | 2020-23 | 2024+ (OOS-like) | 2018-06+ | worst year | worst month | 5 best months removed | avg exposure |
+|---|---|---|---|---|---|---|---|---|
+| raw (baseline) | 51.9 / -38 | 76.6 / -34 | 25.0 / -38 | 48.9 / -38 | -15% | -19% | 25.6% | 1.00x |
+| vol 30%, cap 1x | 45.9 / -31 | 63.3 / -27 | 26.1 / -31 | 44.3 / -31 | -1% | -15% | 24.9% | 0.78x |
+| vol 30%, cap 1.25x | 49.2 / -31 | 66.9 / -27 | 29.0 / -31 | 48.0 / -33 | +1% | -15% | 26.1% | |
+| **vol 30%, cap 1.5x** | **50.2 / -31** | 67.4 / -27 | **30.6 / -31** | **49.3 / -38** | **+1%** | **-15%** | 25.8% | 0.84x |
+| vol 30%, cap 2x | 52.0 / -31 | 67.8 / -27 | 33.6 / -31 | 50.2 / -42 | +3% | -15% | 25.4% | 0.85x |
+| vol 40-50%, cap 1.5-2x | up to 69% / -43 | | | 2018+ DD to -56 | | -24% | | 1.1-1.3x |
+
+Yearly, baseline vs vol 30% cap 1.5x: 2018 +4 / +1, 2019 +25 / +32, 2020 +235 / +201, 2021 +42 / +41, 2022 +22 / +27, 2023 +106 / +94, 2024 +96 / +66, **2025 -15 / +1**, 2026 +17 / +31.
+Drawdown episodes, vol 30% cap 1.5x: 2018-09..2019-08 **-38%** (QQQ -2%; baseline -26%: leverage after a calm stretch, then the momentum names fell), 2026-10..11 -31%, 2024-12..2025-03 -30% (baseline -38%), 2021-11..2022-02 -27%, 2021-01..05 -24%.
+
+**Pick: vol-scaled momentum, 30% target, cap 1.5x.** CAGR holds (2018+ 49.3% vs 48.9%; 2024+ 30.6% vs 25.0%; 2020+ 50.2% vs 51.9%, -1.7 pt, giving back part of 2020/2023/2024's best runs). DD 2020+ goes -38 to -31. Worst year -15% to +1%, worst month -19% to -15%. Not a cure: the 2018-19 episode deepens to -38%, so the 2018+ max DD is unchanged. If that matters more than CAGR, cap 1.25x: 2018+ 48.0 / -33. Needs margin up to 1.5x on the momentum sleeve. Still no mixing: one sleeve at a time, the momentum sleeve's unused part sits in cash.
+
+### Grid: vol target × window × cap × downside-vol × pullback leverage (`env VGRID=1 python pullback.py`)
+
+320 settings: target 30-50%, window 20/40/60/120d, cap 1/1.25/1.5/2x, total or downside (semi-deviation ×√2) vol, pullback 2x/3x. Filter: CAGR ≥ baseline AND DD at least 3 pts better, in both 2020-03+ and 2018-06+. **7 of 320 pass, all with pullback 2x** (thin; selection risk noted).
+
+| setting | 2020-03+ | 2018-06+ | 2018-06..2022 | 2023+ |
+|---|---|---|---|---|
+| baseline (raw momentum, pullback 2x) | 51.9 / -38 | 48.9 / -38 | 55.2 / -34 | 41.9 / -38 |
+| **downside vol 30%, 20d, cap 1.5x** | **56.3 / -33** | **56.5 / -34** | 57.5 / -34 | 55.2 / -33 |
+| downside vol 30%, 20d, cap 1.25x | 52.4 / -32 | 51.8 / -32 | 53.9 / -30 | 49.3 / -32 |
+| downside vol 35%, 20d, cap 1.25x | 55.0 / -34 | 53.7 / -34 | 56.1 / -31 | 50.9 / -34 |
+| total vol 35%, 20d/40d/60d, cap 1.25x | 52.5-53.3 / -34..-35 | 50.7-51.6 / -35 | 53.3-56.7 / -35 | 45.8-48.0 / -34..-35 |
+
+Neighbours (downside vol, 20d, 30%): cap 1x 48.2/-30 (CAGR lost), 1.25x 52.4/-32, 1.5x 56.3/-33, 2x 62.1/-34 but 2018+ DD -40. 40d windows are worse (DD -36..-44). The edge needs the short 20d window and a cap ≤1.5x.
+
+Pick, downside vol 30% / 20d / cap 1.5x, tails: yearly 2018-26 +4 +35 +243 +33 +26 +124 +90 **-0** +33 (baseline +4 +25 +235 +42 +22 +106 +96 **-15** +17). Worst year -15% becomes ~0%. Worst month -19% is unchanged. With the 5 best months removed: 25.1% vs 25.6% (2020+), 29.3% vs 27.6% (2018+). 2020-23 alone is lower (73.1% vs 76.6%); the gain comes from 2025-26. Exposure while momentum is on: average 1.04x, at the 1.5x cap 25% of days, below 0.5x 5% of days. Needs margin; borrow priced at 6%/yr.
+
+**Plan: momentum (PIT top 10, top 2 by 126d) while QQQ > 200d, sized by 30% / downside vol (20d, lagged, cap 1.5x); else 3 down closes / close > SMA5 pullback at 2x.** CAGR is up and drawdown down in both full windows. Caveat: 7/320 pass, so treat cap 1.25x (52.4/-32, lower leverage) as the conservative fallback.
