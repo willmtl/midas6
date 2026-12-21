@@ -291,7 +291,7 @@ MIN_PRICE = 0.0   # NO price floor — a genuine low-priced name is FINE as long
 MIN_PB = 0.1      # P/B SANITY FLOOR: reject sub-0.1 book multiples. These are ~always corrupt fundamentals
                   # (missing shares/equity -> fake ~0 P/B that auto-wins the cheapest-P/B pick, e.g. RTX shown
                   # at $109M mktcap, BKR/PKX/FOXA at $0). Genuine value bottoms out ~0.1-0.4; nothing real is <0.1.
-PHARMA_ETFS = {"XLV", "XBI", "ARKG"}   # healthcare / biotech / genomics
+PHARMA_ETFS = {"XLV", "XBI", "ARKG", "IDNA", "GNOM"}   # healthcare / biotech / genomics (Genomics sleeve is IDNA since 2026-08-17; GNOM via GENO_ETF)
 MICRO_PHARMA_MIN = 5e7   # bar sub-$50M pharma/biotech = nano shells only (NLSP $3M-type). Keeps ALL legit small-
                          # pharma ($350-470M winners FATE/TVTX/CDNA untouched); removes just the true garbage.
                          # ($500M and $250M were too aggressive — sweep: 0/50M/250M/500M documented.)

@@ -29,7 +29,7 @@ from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 import price_basis
-from core.models import OptionSnapshot
+from core.models import OptionSnapshot, DividendHistory
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "deep_itm.json"
 LOOKBACK, TOP_N, R_F = 6, 10, 0.04
@@ -89,7 +89,11 @@ def build():
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
-    pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
+    at = price_basis.as_traded_close(px)
+    pb = (at * shares) / equity.where(equity != 0)
+    divs = pd.DataFrame.from_records(list(DividendHistory.objects.filter(ticker__in=list(common)).values_list(
+        "ticker", "ex_date", "amount")), columns=["ticker", "ex_date", "amount"])
+    divs["ex_date"] = pd.to_datetime(divs["ex_date"])
     trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
@@ -152,7 +156,8 @@ def build():
                 continue
             iv1 = iv1 if iv1 is not None else iv0
             n_opt += 1
-            ST = S0 * (1 + ret)
+            d = divs[(divs.ticker == pick) & (divs.ex_date > date) & (divs.ex_date <= ndate)]
+            ST = S0 * (1 + ret - d.amount.sum() / at.loc[date, pick])   # option holder gets price return, not dividends
             grp = "perfect" if sc >= 4 else None
             B["stock"]["all"].append(ret)
             if grp:

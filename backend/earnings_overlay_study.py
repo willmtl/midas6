@@ -56,6 +56,7 @@ def _earnings_panels(tickers, midx):
     panels = {f: {} for f in ["eps_surp", "gscore", "guid", "rdate_num"]}
     for tk, g in df.groupby("ticker", sort=False):
         g = g.sort_values("rdate").drop_duplicates("rdate", keep="last").set_index("rdate")
+        g.index = g.index + pd.Timedelta(days=1)   # after-close reports on a month-end are not known at that close
         for f in ["eps_surp", "gscore", "guid"]:
             s = pd.to_numeric(g[f], errors="coerce")
             if f != "eps_surp":                 # guidance comes from an estimate snapshot up to 30d after report_date

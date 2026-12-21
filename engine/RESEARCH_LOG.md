@@ -12499,3 +12499,13 @@ Fixed (code only, nothing rerun):
 - api/celery_tasks: subprocess tasks raise on a non-zero exit (`_rc`), so Celery records FAILURE instead of SUCCESS with stale outputs; shell_paper_daily/forward_ledger_freeze raise instead of returning {"error"}; run_market_cap still runs both fetches, then fails.
 Still open: rank_band_exit has no fees (documented caveat; the band exists to cut turnover, so net-of-cost would favour it); regime2 rolling-vol warmup vs "mix alone" start (unverified, needs B's start date); celery ops items from (29).
 Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, turnover_misstilt, regime2/3, indicator_bakeoff, rank_band_exit, beta_drift_combo.
+
+### 2026-12-21 (31) — bug sweep: pharma gate, EV, fees, PIT, dividends, park cash
+- survivorship_smallcap_study `PHARMA_ETFS` still listed ARKG only; the Genomics sleeve is IDNA since 2026-08-17 (GNOM via GENO_ETF), so the micro-pharma (<$50M) gate silently stopped applying to it. Added IDNA, GNOM. **Flagship result may move; not rerun.**
+- value_composite `ev_ebit`: net-cash names (EV<0) gave negative EV/EBIT that ranked "cheapest", and smaller EBIT ranked even cheaper. Now EV<=0 -> NaN (worst), Greenblatt convention.
+- rank_band_exit: bands differ mainly in turnover yet no costs were charged. Now `COST_BPS` (default 20 bp round trip) x monthly turnover.
+- earnings_overlay: report_date shifted +1 day before the month-end ffill (an after-close report on the month-end close wasn't known at that close).
+- deep_itm: option exit price ST used the total-return candle (dividends included); option holders get price return only. Now subtracts DividendHistory ex-dates in (date, ndate] / as-traded price. Stock arm unchanged.
+- swing_portfolio.sim (park mode): entries fill at day-d open but were funded with park units valued at day-d close, so that slice earned the park's day-d return AND the position's. Now funded at the previous close. Affects mix_* / regime* / price_action* callers that park in SPY.
+- sortino_clean_backtest: confirmed-bankrupt open trips had `rt_ret` = last close, while the portfolio path booked -100%. rt now -100.
+- Checked, no change: regime2 warmup (2016 data start covers the 60/63d windows before 2018 reporting; weights shifted 1d); bounce_system 1/slots daily weights (stated model); qqq_weak_who (spells counted once by design).
