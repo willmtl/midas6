@@ -2113,6 +2113,6 @@ down-volume share, OBV over 20 sessions.
 | priority: deepest under POC first | 464 | 49.1/−44 | 34.1 / 67.6 / 36.9 | 47.8/−46 | 47.5 |
 
 Verdict: the only price-action rule that survives every check here: skip playbook signals whose close is within ~3-12% of the
-60-day POC (or above it). +1.5 to +2.8 pts 2018+ on both books, +2 to +7 pts out of sample 2024+, at every threshold; 2018-19 is
+60-day POC (or above it). +1.4 to +2.8 pts 2018+ on both books, +1.6 to +7.3 pts out of sample 2024+, at every threshold; 2018-19 is
 flat to −1.5, DD unchanged. It overlaps the drop-from-high split (a stock still near its heavy-volume price hasn't washed out),
 but the drop quintiles flipped in 2024+ and the POC one didn't. Candidate: "≥ 9% under the 60d POC", worth a forward check.
