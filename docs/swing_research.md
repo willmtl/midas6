@@ -1040,3 +1040,12 @@ Spread: smaller mean, better median, no tail protection. Best by IV rank top ter
 
 ## Per-stock RSI threshold (own 5th / 10th percentile of RSI over the prior 2 years) instead of 30/35
 No better than the fixed levels. 2nd dip < own p10 divergence, then RSI back above p10 on a 4%+ day: -20 167, 49/12 (RSI 35 version 139, 47/12); -25 166, 52/17 (133, 55/19); -30 239, 51/26 (224, 53/26); -40 162, 52/25 (RSI 30 version 80, 64/35); -50 193, 70/44/22. Without the 2nd dip ("RSI > own p10 on a 4%+ day") about equal to "RSI > 30 on a 4%+ day" with ~1.5-2x the signals.
+
+## Stock's own IV at the 2nd dip (30d ATM call IV vs its peak 5-45 sessions earlier; stocks 2020+, cached chains; engine/experiments/own_iv_2nd_dip.py)
+Opposite of the idea: own IV NOT lower (as high or higher than at the 1st dip, i.e. capitulation) does better. n, best median, +10/20/30% in 21 sessions:
+| signal | IV not lower | IV lower |
+|---|---|---|
+| 2nd dip < 30, divergence | 110, +11%, 52/27/7 | 191, +8%, 43/10/5 |
+| 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day | 44, +16%, 73/25/2 | 129, +12%, 57/22/9 |
+| 2nd dip divergence, then RSI > 30 on a 4%+ day | 41, +18%, 73/41/12 | 55, +11%, 58/24/5 |
+Holds in every band for the plain divergence (e.g. -40: 59/45/14 vs 45/16/8). Small, 2020-26 only.
