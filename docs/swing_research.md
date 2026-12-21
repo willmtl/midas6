@@ -1785,30 +1785,6 @@ With windows of 6+ sessions and the −20% drop it edges the playbook in both pe
 2020+ +2 pts), stable across 6-8 sessions. Small: within noise of one rule choice. Any drop / −10% win 2020+ only. Adding it
 on top of the playbook doesn't help (the slots are already full).
 
-### Grid, rolling Sortino, holds, tails (backend/mix_macd_grid.py, mix_macd_so.py)
-
-Drop depth on 6/6 (12/26/9, RSI<35, 4% day): −20% 60.0/−31, −30% 58.3/−40, −40% 54.6/−38, −50% 54.5/−39, −60% 53.6/−37
-(deeper = fewer trades, more idle cash, drifts toward the momentum book alone).
-
-Grid of 864 (RSI 30/35/40, MACD window 6/8/10, 4% window 6/8, up day 3/4/5%, drop −15/−20/−25/−30% vs a 126/252d high,
-MACD 12/26/9 or 8/21/5). Picking on 2013-19 fails out of sample: the top 15 by 2013-19 Sortino make 55-58% in 2020+ vs 64.0.
-162 beat the playbook in 2013-19, only 17 of those also in 2020+. Drop depth flips sign between periods (deeper helps 2013-19,
-hurts 2020+); the windows (6-10) and the MACD speed barely matter. The both-period winners cluster at RSI<35, up day 3%,
-drop −30%/252, MACD 8/21/5: 61.8/−35 (55.2/−25 | 68.7/−35) but with a deeper 2020+ DD than the playbook.
-
-Stock's rolling Sortino (21/63/126d) at the signal as a filter: no window/side beats the unfiltered 6/6 −20%.
-Holds: 30d 60.7/−40, 42d 61.0/−35 (53.3/−27 | 69.1/−35): more return, deeper DD.
-
-Tails and 2020-23 / 2024+ (per-trade %, mix N=5):
-
-| rule | n | q10/25/50/75/90 | >= +20% | <= −15% | 2020-23 | 2024+ |
-|---|---|---|---|---|---|---|
-| playbook | 242 | −6/0/7/20/20 | 26% | 2% | 92.4/−33 | 32.2/−27 |
-| 6/6 −20% | 381 | −10/−4/4/13/20 | 18% | 4% | 91.5/−31 | 37.9/−31 |
-| RSI<35 8/8 3% −30% 8/21/5 | 423 | −10/−4/4/13/20 | 20% | 5% | 98.8/−35 | 35.2/−34 |
-
-The MACD rules trade more often with a fatter left tail; the playbook's trades are better one by one. The mix edge comes from
-filling slots more often. 6/6 −20% stays the most robust pick (wins 2013-19, 2020+ and 2024+, shallowest DD overall).
 Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
 
 ## Moving-average switches: EMA crossovers vs simple averages (`SW=ema50/100` etc.)
