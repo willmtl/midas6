@@ -44,3 +44,14 @@ no calls, DD -10.98 unchanged. Best: weekly +5% on 1h MACD fading 47.91 / 2.46 /
 vs 13.30, OOS big wins 60% -> 48%). Refuted: intraday timing does not rescue the overlay.
 
 The 65 trades without chains cannot change the verdict: the hindsight ceiling above already uses all 162 trades.
+
+## Long calls / call spreads instead of shares (`swing_longcalls.py`, rows in swing_longcalls.txt)
+97 trades, bought at the d_in close ask, sold at the d_out close bid, 30-50 DTE (cached chains stop at 60 DTE).
+Per trade IS mean / q05: shares 10.82 / -11.45; call 10% ITM 31.50 / -85.05; call ATM 43.14 / -99.39; spread ATM/+20% 28.59 / -99.62.
+Stack + sleeve (same 97 trades): shares w30% 47.12 / 2.41 / -10.98; call 10% ITM w5% 49.47 / 2.33 / -10.98, w10% 53.90 / 2.22 / -14.06;
+call ATM w5% 52.90 / 2.28 / -12.11; spreads w5% 40.64 / 2.19 / -11.73 (spread paths are a straight line to the exit value: marks hit 0 on missing quotes).
+Long calls are leverage: CAGR up, Sharpe down, DD deeper. Refuted.
+
+## Where the DD is
+Stack max DD -10.98 runs 2023-12-26 -> 2024-01-04 (recovered 2024-02-22); no swing slot is open in that window. OOS DD -9.19 is
+unchanged by every sleeve variant. No overlay on the swing trades can touch either; IS DD moved -6.98 -> -6.66 at best (weekly +3% always) at -1.7 IS CAGR.
