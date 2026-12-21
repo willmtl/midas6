@@ -11236,3 +11236,13 @@ The base rule (exit at first close RSI >= 30) left after the 2020-03-13 bounce (
 Until QQQ RSI > 50: -20.59% from 2025-03-25 to 2025-04-21 (tariff crash), held 32 sessions 2025-03-11..04-24: stocks +0.41% vs wheel +4.90% same days.
 Base rule (fixed names, exit RSI >= 30): max DD -9.36% 2021-09-07..2022-01-27 is the wheel's own (-7.85%); stocks -1.64%.
 So longer holds lose to second legs down that the wheel's premium cushions; the quick exit is what keeps DD at the wheel's level.
+
+## 2026-12-21 Real RSI switch, live QQQ wheel alone (engine/experiments/wheel_rsi_switch.py, 15:50 chains)
+Live wheel (marks at ask), no switch: 27.24 / 1.62 / -10.75 (IS 33.48 / 1.90, OOS 19.59 / 1.24).
+Switch, 3 most oversold fixed (buy back option at 15:50 ask, sell shares, basket, restart fresh): 23.18 / 1.44 / -12.19 (IS 22.81 / 1.69, OOS 23.66 / 1.26).
+Switch, rebounding names only: 24.34 / 1.53 / -13.00 (IS 32.68 / 1.88, OOS 14.32 / 1.02).
+Keep the open put, basket on margin (rate + 1%): 35.22 / 1.67 / -11.26 (IS 36.23 / 1.95, OOS 33.92 / 1.42).
+Baskets beat QQQ in the hold window (e.g. 2025-04-04 +16.06% vs +10.25%, 2026-11-20 +14.79% vs +7.00%), but the full switch ends at 0.80x no-switch.
+Cause: selling the assigned shares at the bottom and restarting a fresh 0.20 put. A fresh wheel from 2020-03-13 reaches 1.143x by 2020-12-31 vs 1.658x for the continuing wheel; from 2025-04-09 to now 1.244x vs 1.485x; from 2022-10-03 the two match (1.279 vs 1.281).
+The splice (+8 pts) is an artifact: it kept the wheel's held shares through the rebound. Liquidating the wheel on RSI < 30 is a loss; only adding the basket on top of the kept position (leverage) adds CAGR.
+Keep-put margin: peak gross/equity 1.98x; min excess liquidity (approx Reg-T) 55.3% of equity.
