@@ -12069,3 +12069,11 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
 - **Round 8: walk-forward tangency** (refit yearly, expanding window), weight caps 1 / .3 / .2 / .1: 2023+ S1.86-2.04, below the stack alone (2.20; 2021+ 2.24). 2022 ≈ -0.1. Refuted.
 - **Round 9: long-vol hedge.** VIXY S-0.47 corr -0.23 (break-even -0.55); TAIL S-0.49 corr -0.29 (break-even -0.69). Best stack + 0.05 TAIL 2.36 / OOS 2.19 = no gain; VIXY lowers Sharpe. Refuted.
 - **Status after round 9:** best honest result stays stack + MR .4 + BTC .15 + XLE .25 + basket .25 = daily 2.72 / OOS 2.54, monthly 2.94 / OOS 2.73. Sharpe 3 reached only with hindsight weights (round 7); every out-of-sample fitting method lands at 1.3-2.5.
+
+### 2026-12-21 (5): bug fixes, batch 5 (no reruns)
+- `wheel_batch4`: one source-patch target (`else croll_to[1] if rt else dte,`) no longer exists in `wheel()`, so the import-time assert killed the whole script. It now patches `else dte, (dl - 0.1, dl + 0.1)`. `edge()` interpolated over DD in leverage order; it is now sorted.
+- `wheel_ideas_batch6`: the patched sale line called a global `choose`, which `wheel()`'s own `choose=None` parameter shadows, so every run died with a TypeError on the first sale. The helper is now `choose6`.
+- `topn_dip_pick`: "hold to QQQ high" exited on the last underwater close, one session before the new high (same fix as mag7_dip_pick in batch 2, for picks and the QQQ dips-only book).
+- `orb`: the running quarter's 5-min bars were cached forever at the first run's end date, and the missing days became 0 returns. A partial quarter now keys on its end date.
+- `risk_meter`: onsets dated on a non-US session (FX and DXY trade some US holidays) were dropped by the reindex, and the 30-day rule then blocked that episode. They now move to the next US session.
+- Noted, not changed: `mag7_dip_pick`/`topn_dip_pick` "bounce" is 10% off the final trough (hindsight). This is already documented as "bo10h" in `topn_dip_iter`, which has the causal version. `wheel_batch4` FLY with n=1 can never trade, because the fill session is expiry day (no surface), so those rows equal the base. `event_study` stock leg runs to the call's expiry. `wheel_synth_crash` VXN/VIX median is whole-sample while the docstring reads as pre-2001. `income_etfs` would double-count duplicate Polygon dividend records, if any.
