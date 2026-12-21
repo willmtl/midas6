@@ -8,7 +8,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 from exits import bracket, days
-from swing_portfolio import sim
+from swing_portfolio import research, sim
 from swing_scanner import ST, scan, pit_top
 
 top = pit_top(int(os.environ.get("PIT_N", 100)))   # PIT_N=200: a wider list
@@ -37,7 +37,8 @@ if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +2
     q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, *X), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
          for pit, k, t, ix, o, h, l, c, i, dd, rr, ret in S if pit and ("25" not in k or os.environ.get("ALL25")) and eval(F, dict(o=o, h=h, l=l, c=c, i=i, dd=dd, ret=ret, k=k))
          for n in [days(o, h, l, i, *X)]]
-    print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, tp, True, w={(x[3], x[0]): float(os.environ.get("W25", 1)) for x in q if x[2] == -2})]))
+    q, s, w = research(q, spy)
+    print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy[s:], tp[s:], True, w=w)]))
     raise SystemExit
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])
 agg = dict(n=("r", "size"), mean=("r", "mean"), median=("r", "median"), win=("r", lambda x: 100 * (x > 0).mean()), worst=("r", "min"))
