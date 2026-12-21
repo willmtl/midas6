@@ -1102,7 +1102,7 @@ Call +25%: +3% mean, 71% win, worst -94%. +25% / -50%: +1%. +50%: +6%, 56% win. 
 Median best +46%, day 21 +6%. Shares remain the better vehicle (no -94% tail).
 
 ## Portfolio (backend/swing_portfolio.py, stock BUY signals 1999-2026, 719 signals; N max positions of 1/N equity, one per ticker)
-CAGR / max drawdown (closed-trade equity, understated); cost per round trip 0.2%. SPY buy & hold: 8.4% / -55%.
+CAGR / max drawdown (first pass: closed-trade equity, understated; daily mark-to-market below); cost per round trip 0.2%. SPY buy & hold: 8.4% / -55%.
 
 | Exit | N | trades taken | cash idle | idle cash in SPY |
 |---|---|---|---|---|
@@ -1130,3 +1130,26 @@ CAGR / max drawdown (closed-trade equity, understated); cost per round trip 0.2%
 - Holding QQQ when it is weak is just QQQ buy and hold: it rides 2000-2002 down (-83%). The weak regime is not the edge.
 - The scanner does better with its +15% target (sell into the bounce, money back to SPY). Without a target it trails SPY
   since 2013. +15% is the best target in the 9-20% robustness range, and the 68 are today's survivors: both inflate it.
+
+Daily mark-to-market (same sim, equity at each close; ranked = strongest rule first when slots are full: RSI < 25, then < 30, then < 35):
+
+| Exit | N | cash idle | ranked | idle in SPY | ranked |
+|---|---|---|---|---|---|
+| old | 3 | 7.0% / -33% | 7.5% / -38% | 12.9% / -52% | 13.6% / -52% |
+| new | 3 | 9.0% / -35% | 10.7% / -34% | 14.7% / -58% | 16.4% / -57% |
+| new | 5 | 5.8% / -36% | 6.7% / -35% | 11.9% / -57% | 12.8% / -56% |
+
+Real drawdowns are -35% (cash) and as deep as SPY's -55% when parked in SPY. Ranking adds 1-2%/yr.
+
+## Survivorship / membership (backend/swing_pit.py, signals 2017-2026, +20 target, no stop, 21d; DB candles incl. delisted)
+Point-in-time universe: top 100 by prior-year dollar volume among $5B+ revenue companies (no ETFs).
+
+| Rule | fixed ST list | PIT universe | PIT names not in ST |
+|---|---|---|---|
+| 2nd dip < 30 + 4% day | 25, +7.5%, 72% win | 55, +5.7%, 69% | 32, +4.4%, 66% |
+| 2nd dip < 35 + 4% day | 175, +8.4%, 82% | 307, +6.7%, 73% | 150, +5.1%, 65% |
+| RSI first < 25 | 32, +7.3%, 66% | 145, +5.7%, 66%, worst -62% | 114, +5.4%, 67% |
+
+The fixed list (today's winners) adds about 2-3% per trade; the rules still earn +4-6% per trade on names picked without
+hindsight. A wider PIT universe doubles the signals (less idle cash) at a lower mean. Dollar volume alone is unusable:
+adjusted price x raw volume ranks reverse-split penny stocks at the top.
