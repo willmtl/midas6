@@ -11399,3 +11399,26 @@ and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 
 bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
 raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
 when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
+
+## 2026-12-21 Does momentum in a top-10 S&P stock continue, and for how long? (engine/experiments/top10_momentum.py, report engine/reports/top10_momentum.md)
+Universe: point-in-time top 10 S&P 500 names by market cap (top10_pit.py now also writes top10_sp_pit.json without
+TSM/BABA/ASML/NVO/SKHY/SPCX/ANT), 2019-06 .. 2026-12, 20 names. Past and forward returns are excess over SPY; signal at
+the close, entry the next close; lookbacks 5d/20d/60d/126d/12-1, horizons 1..250 sessions. No costs.
+- Time series (name in its own top vs bottom quintile of past excess, expanding rank): no continuation. Top-bottom
+  spread is <= 0 at h <= 120 for every lookback (e.g. 20d L, h=20: -0.47%; 12-1, h=40: -0.77%); winners have lower
+  medians and win rates than losers at short horizons. Ex-NVDA negative everywhere; only h=250 OOS turns positive
+  (2023+ megacap run).
+- Cross section (top 3 minus bottom 3 of the day's 10): 5d/20d slightly negative (short-term reversal, -0.1..-0.5%);
+  126d and 12-1 positive IS 2019-22 (h=20: +1.75 / +1.72%) but ~0 or negative OOS 2023+ at h <= 40 (-0.18 / -0.61%).
+  Signs flip year to year (126d h=20: 2025 -2.38, 2026 -3.08). No t above 2 on non-overlapping samples.
+- How long: where it exists (126d / 12-1 IS) the spread builds to h=40-60 and fades by h=120-250; OOS it shows only at
+  h=120-250 and comes from NVDA.
+- Trade, hold top 3 by momentum, rebalance every H (CAGR / Sharpe / max dd, from 2020-03): equal-weight top 10
+  20.30 / 0.85 / -38.25; SPY 12.97 / 0.71 / -28.74. Best: top 3 126d H=5 31.93 / 1.00 / -38.86 (2020-22 26.11 vs EW
+  4.45; 2023+ 36.66 vs 33.82). Short lookbacks reverse: bottom 3 5d H=5 29.70 / 0.95 beats top 3 5d 13.46 / 0.56;
+  bottom 3 20d H=20 29.58 / 0.95 vs top 13.87.
+- Big-win check, top 3 126d H=5: P&L pts NVDA 72, TSLA 38, META 31, GOOGL 27, AVGO 24 ... MU -10. Without NVDA in the
+  universe: 24.99 / 0.89 / -38.86 vs EW-no-NVDA 18.56 / 0.82 / -35.41; 2020-22 25.07 vs 5.82 but 2023+ 25.25 vs 29.27.
+  The OOS edge is NVDA alone; the IS edge is 2020-22 (sidestepping the 2022 losers).
+- Verdict: refuted as a continuation edge inside the top 10. Short momentum (5-20d) mean-reverts; 6-month momentum
+  helped in 2020-22 only. Not adopted. Next if revisited: 5d/20d reversal sleeve (bottom 3) with costs and IS/OOS tails.
