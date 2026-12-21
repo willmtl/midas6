@@ -11345,3 +11345,37 @@ Entry confirmations, per trade (IS 2017-23 n / mean / big win >= +15% / big loss
 - low holds 5 sessions + QQQ < 200d: 100 / 9.21 / 39% / 6% / -3.8 / -11.0 | 23 / 16.98 / 74% / 0% / -2.7 / -5.5
 - k0 / k2 + both filters: IS 10.07 / 9.59 | OOS 8.80 / 12.85 (15 trades)
 Pullback entry is the best dip avoider in both periods; breakout confirmation hurts. Real switch on pullback entries: running.
+
+### 2026-12-21 Real switch on entry variants, 4% day signals (`swing_wheel/swing_entry_switch.py`, csv `engine/.cache/swing_entry.csv`)
+full CAGR / Sharpe / DD | IS 2020-23 | OOS 2024+ (switches) | per trade n / mean % / worst %. Wheel alone 27.24 / 1.62 / -10.75.
+- pullback10 all: 30.20 / 1.04 / -40.40 | 34.55 / 1.09 / -40.40 | 24.77 / 0.96 / -24.81 (27) | 162 / 11.85 / -35.6
+- pullback10 QQQ<200d: 19.85 / 0.98 / -26.27 | 18.08 / 0.84 / -26.27 | 22.17 / 1.21 / -13.48 (10) | 124 / 13.45 / -17.4
+- pullback10 both (QQQ<200d + own part > -17.9%): 20.25 / 1.03 / -29.77 | 20.88 / 0.96 / -29.77 | 19.43 / 1.20 / -10.65 (7) | 57 / 13.88 / -17.4
+- k0 both: 17.66 / 0.95 / -36.61 | 17.72 / 0.86 / -36.61 | 17.58 / 1.16 / -10.66 (9) | 83 / 10.61 / -16.9
+- hold_low5 QQQ<200d: 17.35 / 1.03 / -26.63 | 18.14 / 0.99 / -26.63 | 16.32 / 1.12 / -10.52 (8) | 101 / 11.65 / -22.1
+- k2 both: 15.36 / 0.82 / -36.04 | 12.93 / 0.65 / -36.04 | 18.60 / 1.20 / -10.54 (9) | 85 / 10.92 / -16.7
+Verdict: the all-in switch keeps a -26 to -40 DD in every variant; the dip comes from putting the whole account in 1-3 names, not from the entry.
+
+### 2026-12-21 Swing sleeve beside the wheel (`swing_wheel/swing_sleeve.py`)
+Wheel keeps (1-w) of the account; sleeve w split in S equal slots, one 4% day trade per slot (skipped when full, cash when idle).
+shortcut: fixed weights rebalanced daily, no restart cost. Control = wheel (1-w) + cash w (same exposure cut, no swing).
+| row | full | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|
+| wheel alone | 27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.75 |
+| control wheel 90% + cash 10% | 24.35 / 1.62 / -9.70 | 29.83 / 1.90 / -9.16 | 17.60 / 1.24 / -9.70 |
+| control wheel 80% + cash 20% | 21.50 / 1.62 / -8.65 | 26.25 / 1.90 / -8.15 | 15.61 / 1.24 / -8.65 |
+| control wheel 70% + cash 30% | 18.68 / 1.62 / -7.60 | 22.73 / 1.90 / -7.14 | 13.62 / 1.24 / -7.60 |
+| pullback10 QQQ<200d w10% S5 | 25.38 / 1.61 / -10.47 | 31.27 / 1.88 / -9.16 | 18.15 / 1.24 / -10.47 |
+| pullback10 QQQ<200d w20% S5 | 23.51 / 1.58 / -10.19 | 29.05 / 1.83 / -8.15 | 16.70 / 1.24 / -10.19 |
+| pullback10 QQQ<200d w30% S10 | 21.26 / 1.59 / -8.76 | 26.19 / 1.81 / -7.14 | 15.15 / 1.27 / -8.76 |
+| pullback10 all w10% S5 | 26.17 / 1.64 / -10.47 | 32.21 / 1.91 / -9.20 | 18.76 / 1.27 / -10.47 |
+| pullback10 all w20% S5 | 25.07 / 1.65 / -10.19 | 30.90 / 1.89 / -8.25 | 17.90 / 1.30 / -10.19 |
+| pullback10 all w30% S10 | 22.51 / 1.65 / -8.76 | 27.74 / 1.87 / -6.99 | 16.04 / 1.33 / -8.76 |
+| k0 all w10% S5 | 25.48 / 1.59 / -11.20 | 31.22 / 1.84 / -9.37 | 18.42 / 1.24 / -11.20 |
+| k0 all w20% S5 | 23.70 / 1.54 / -11.70 | 28.95 / 1.76 / -8.59 | 17.22 / 1.22 / -11.70 |
+| k0 all w30% S10 | 21.30 / 1.51 / -9.90 | 26.28 / 1.70 / -7.70 | 15.14 / 1.23 / -9.90 |
+| hold_low5 QQQ<200d w10% S5 | 24.86 / 1.62 / -9.70 | 30.33 / 1.88 / -9.16 | 18.12 / 1.26 / -9.70 |
+| hold_low5 QQQ<200d w20% S5 | 22.50 / 1.61 / -8.65 | 27.22 / 1.84 / -8.15 | 16.65 / 1.29 / -8.65 |
+| hold_low5 QQQ<200d w30% S10 | 20.23 / 1.62 / -7.60 | 24.09 / 1.83 / -7.14 | 15.40 / 1.33 / -7.60 |
+Read: sleeve DD -7.6 to -11.7 (all-in switch -26 to -40). Pullback10 all beats its control at every weight (w30%: +3.8 CAGR, Sharpe 1.65 vs 1.62, OOS 1.33 vs 1.24) but DD -8.76 vs -7.60. hold_low5 QQQ<200d w30% matches control DD with +1.5 CAGR. Next-open k0 is below control. None beats the full wheel's CAGR: idle sleeve cash.
+Open: fund slots from wheel cash only while a trade is open (no idle sleeve); per-slot stop; per-trade tails inside the sleeve.
