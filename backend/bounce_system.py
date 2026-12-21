@@ -46,11 +46,11 @@ for t in ST + ["SPY", "QQQ"]:
     tr = {TRIG[0]: (rs < 30) & ~np.r_[False, rs[:-1] < 30], TRIG[1]: (rs > 30) & np.r_[False, rs[:-1] <= 30],
           TRIG[2]: (c > m20) & np.r_[False, c[:-1] <= m20[:-1]]}
     hiday = pd.Series(np.where(c >= C.rolling(252, min_periods=1).max().values, np.arange(len(c)), np.nan)).ffill().values
-    earn = np.zeros(len(c), bool)
+    earn = np.zeros(len(c), bool); e0 = len(c)              # e0 = first bar with earnings coverage; before it the gap is unknown -> blocked
     if t in ST and (ed := pd.read_pickle(f"dd_cache/.data/earn_{t}.pkl")) is not None:  # reaction day, as in big_moves.py
         p = [cal.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 12 else "left") for ts in ed[ed["Reported EPS"].notna()].index]
-        earn[[k for k in p if 0 < k < len(c)]] = True
-    egap = pd.Series(earn & (o / np.r_[np.nan, c[:-1]] - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0
+        earn[[k for k in p if 0 < k < len(c)]] = True; e0 = min([k for k in p if 0 < k < len(c)], default=len(c))
+    egap = (pd.Series(earn & (o / np.r_[np.nan, c[:-1]] - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0) | (np.arange(len(c)) < e0)
     D[t] = dict(o=o, h=h, l=l, c=c, rs=rs, dd=dd, tr=tr, fast=np.arange(len(c)) - hiday <= 196, egap=egap)
 
 

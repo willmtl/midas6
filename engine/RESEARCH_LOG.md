@@ -12454,3 +12454,11 @@ Fixed (code only, nothing rerun):
 - rs_sector: unfinished current month dropped. fair_value_scan: 3:2 splits (exactly 1.5x) now trip the share-jump check.
 Open (not fixed): leaps_bounce_bs prices dividend payers on total-return closes with no yield (overstates calls); sortino_clean_backtest same-close entry + in-trade-only grid (Sharpe inflated) + delisted survivorship; si_screen/si_book delisted survivorship + SI/shares split basis; bounce earnings-gap gate always True before earn_*.pkl coverage; bounce_system slots rebalance daily; qqq_weak_who overlapping 42d windows (t inflated); sortino_entry, weak_alpha_dips, rank_rotation (delisting, DROP_JUMPS off, same-close rank) survivor/timing issues; preearn_by_stock pooled terciles + in-sample RUN; cc_select_study features at close i; ha_msft_streak "close" columns are same-close (labelled).
 Rerun before trusting: sortinorsitechnique, covered_overlay (flagship+sortino), cc_select_study, si_book, bounce_gates, bounce_system, leaps_bounce_bs, decouple_rebound_cache -> decouple_rebound_strategy, rs_sector, fair_value_scan.
+
+### 2026-12-21 (27) bug sweep: sortino_clean fill/grid, LEAPS dividends, bounce earnings gate
+Fixed (code only, nothing rerun):
+- sortino_clean_backtest: entry filled at close ei+1 (was the signal close ei); rt/fwd/hold and portfolio path start there; master grid = every trading day from START (was in-trade days only, so cash days vanished and Sharpe/DD were inflated); maxpos admission keyed on fill date.
+- leaps_bounce_bs: prices from yfinance `auto_adjust=False` (split-adjusted, no dividends): a call does not collect dividends, total-return closes overstated calls on XOM/T/VZ/KO/PFE-type names. "stock" column is now price return.
+- bounce_gates / bounce_system: earnings-gap gate is unknown before the first earnings bar in earn_{t}.pkl; unknown no longer passes "no earnings gap" (it silently passed in early years, i.e. the 1999-2012 walk-forward training half).
+Still open: sortino_clean bankrupt open trades get -100% in the book but not in rt; bounce_system slot sizing rebalances daily; qqq_weak_who overlapping windows.
+Rerun: sortino_clean_backtest, leaps_bounce_bs, bounce_gates, bounce_system.

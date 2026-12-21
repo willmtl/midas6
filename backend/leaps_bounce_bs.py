@@ -17,7 +17,7 @@ r = pd.read_pickle("engine/.cache/bounce_rows.pkl")
 r = r[np.array([BASE.get((a, b)) == t for a, b, t in zip(r.idx, r.band, r.trig)])].sort_values("date")
 r["stress"] = r["VIX > 30"] | r["breadth <= 25%"]
 GATES = ["QQQ below 200d", "VIX 15% off its 10d peak", "QQQ RSI x SMA14 in 5d", "SPY weekly RSI < 40", "wRSI > its EMA9", "QQQ <= -20%"]
-px = yf.download(sorted(r.t.unique()) + ["^IRX"], start="1996-01-01", auto_adjust=True, progress=False)["Close"]
+px = yf.download(sorted(r.t.unique()) + ["^IRX"], start="1996-01-01", auto_adjust=False, progress=False)["Close"]   # split-adjusted price only: a call does not get the dividends
 rate = px.pop("^IRX").ffill() / 100
 lr = np.log(px).diff()
 VOLN = int(os.environ.get("VOLN", 63))                                # IV = realized vol over VOLN sessions
