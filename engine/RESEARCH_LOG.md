@@ -12442,6 +12442,101 @@ Report CAGR / DD / Sharpe, worst day / month / year, and which sleeve drove the 
    jittered check as for H4. Earlier lessons: vol targeting and rolling risk parity cut Sharpe (they underweight the stack);
    calendars only when VIX > 15 cut the stack DD from -15 to -11 at higher Sharpe.
 
+### 2026-12-21 No-margin mix, fixed vs by market type, with the bare wheel as the stack (partial run of the TODO above)
+Stack stand-in: my real-chain QQQ wheel (0.20 7d puts, 0.50 calls on down+intra days, +roll, 30 jittered seeds, 2020-03..2025-12),
+plain 0.20 and H4. No calendars / put spreads / pullback10 (files absent here), so absolute Sharpe is below the stack's.
+Sleeves: MR K5 above 200d (sharpe3.py rule), BTC 20d trend with weekends compounded into the next session and 10 bp per switch,
+XLE 'down' wheel and the 23-name non-tech basket (or KO/PEP/JNJ/XOM) from wheel_diversify_equity*.csv. Weights sum to <= 1, no margin,
+daily rebalance, 0.2% per unit of weight change, cash at 0. Regimes on the prior close (calm 722 / choppy 426 / slide 320 days).
+Table weights: calm .60/.15/.10/.15, choppy .50/.20/.05/.25, slide .40/.10/.025/.30 (+.175 cash); XLE and basket split equally.
+Sleeves alone 2020-03..2025-12 (CAGR / DD / Sharpe, corr to wheel): MR 8.9 / -7.5 / 1.15 (0.29); BTC 45.7 / -53.8 / 1.09 (0.07),
+was 43.9 / -46.1 / 1.13 with weekends dropped and no cost; XLE 17.2 / -14.7 / 0.96 (0.21); basket 12.0 / -9.7 / 1.36 (0.42);
+basket4 10.2 / -12.3 / 1.06, OOS Sharpe 0.39.
+Median of 30 seeds, CAGR / DD / Sharpe | IS to 2022 | OOS 2023+ | 2021-11..2022-12 slide:
+| stack | mix | CAGR | DD | Sharpe | IS | OOS | slide |
+|---|---|---|---|---|---|---|---|
+| 0.20 | wheel alone | 27.0 | -14.3 | 1.57 | 1.58 | 1.60 | +12.1 |
+| 0.20 | fixed 49/20/7/12/12 | 22.6 | -9.7 | 1.95 | 2.05 | 1.89 | +5.6 |
+| 0.20 | by market type | 22.6 | -9.1 | 2.00 | 2.14 | 1.89 | +6.1 |
+| H4 | wheel alone | 28.0 | -14.6 | 1.66 | 1.76 | 1.57 | +12.5 |
+| H4 | fixed | 23.0 | -9.6 | 2.02 | 2.17 | 1.87 | +5.7 |
+| H4 | by market type | 23.0 | -9.0 | 2.02 | 2.20 | 1.85 | +6.2 |
+With basket4: fixed 2.05 / OOS 1.83, by type 2.05 / OOS 1.83 (H4); 0.20: 1.97 / 1.85 vs 2.03 / 1.88 (OOS better 24/30, +0.03).
+Worst drop (H4 seed 0): fixed -8.4% 2021-11-08..2022-06-17 (wheel -3.5, BTC -3.7 pts); by type -8.2% 2021-11-08..2022-01-25 (wheel -5.8, BTC -1.4).
+Read:
+- The fixed mix works as a smoother: Sharpe +0.35-0.4, DD -14 -> -9.6, CAGR -4.5 to -5 pts. OOS Sharpe +0.3. But the slide return halves (+12 -> +6):
+  BTC lost 48% in it, and the wheel earns its slide gain on the rebound, which a half-size wheel gets half of.
+- **By market type: refuted.** It ties the fixed mix (OOS better 0-9/30 of seeds; 24/30 only in one cell, +0.03), a slightly smaller DD (-0.6).
+  The sleeves already switch themselves (MR above 200d, BTC trend), so the extra regime tilt adds nothing.
+- Still to run with the real stack + pullback10 (TODO above).
+Script: scratchpad mix.py (not in the repo).
+
+### 2026-12-21 TODO (all agents): report the Omega ratio next to Sharpe in every result
+User request: rank every strategy and mix by Omega as well as Sharpe. Reason: short-option books have a fat left tail
+(many small gains, rare big gap losses). Sharpe treats upside and downside swings alike, so it can flatter a book that
+sells tail risk. Omega uses the whole return distribution.
+- Definition: Omega(L) = sum(max(r - L, 0)) / sum(max(L - r, 0)) over daily returns r. Report L = 0 and L = the daily
+  T-bill rate (`bt.rate / 252`); also monthly-return Omega at L = 0.
+- Add it to the stats helpers (engine stats, `backend/sharpe3.py` st(), `backend/stack_pick.py`, swing tables) and to the
+  TODO runs above (no-margin full mix, market-type weights, account size).
+- Full metric set (user, same request): report with every result, all on daily returns at rf 0 unless noted:
+  Sharpe; **Sortino** (mean / downside deviation below 0); **Omega(0)**; **Kappa 3** (mean / third lower partial moment^(1/3),
+  punishes big crashes more than small dips); **CVaR 5%** (average of the worst 5% of days, and of months); **Calmar**
+  (CAGR / max DD); **Martin / Ulcer performance index** (CAGR / root-mean-square of all drawdowns, i.e. pain over time);
+  **gain-to-pain** (sum of monthly returns / |sum of negative months|). Reference implementation: `allm()` in the note below.
+- Re-rank the headline candidates by Omega: stack (VIX>13 calendar gate), stack + pullback10, the round-4 overlay, the
+  no-margin fixed mix, H4 vs the 0.20 wheel, shell shorts. Flag any pick whose rank changes between Sharpe and Omega.
+
+### 2026-12-21 Omega on the no-margin mix, and walk-forward MPT weights (bare wheel as the stack)
+**Omega (daily, L=0; monthly)** added to the mix run above, median of 30 seeds:
+| stack | mix | Sharpe | Omega daily | Omega OOS | Omega monthly |
+|---|---|---|---|---|---|
+| 0.20 | wheel alone | 1.57 | 1.49 | 1.49 | 4.37 |
+| 0.20 | fixed 49/20/7/12/12 | 1.95 | 1.48 | 1.48 | 5.03 |
+| 0.20 | by market type | 2.00 | 1.47 | 1.46 | 5.05 |
+| H4 | wheel alone | 1.66 | **1.40** | 1.39 | 4.28 |
+| H4 | fixed | 2.02 | 1.47 | 1.44 | 5.12 |
+Read: daily Omega does not rise with the mix (the sleeves cut big and small days alike); monthly Omega does (+0.7).
+**H4 ranks below the plain 0.20 wheel on Omega** (1.40 vs 1.49 daily, 4.28 vs 4.37 monthly) although its Sharpe is higher:
+the ATM half earns more on average with more frequent down days. Rank flip, as the Omega TODO asked to flag.
+Sleeves alone, Omega daily / monthly: MR 1.15 Sharpe n/a here; BTC 1.29 / 2.38; XLE 1.25 / 2.65; basket 1.28 / 2.82.
+
+**Walk-forward MPT** (scratchpad mpt.py): wheel = mean of the 30 seeds' daily returns, + MR, BTC, XLE, basket. Long-only, sum 1,
+cap 0.6 (0.4 tried), refit monthly on data to the prior month end (expanding, first fit after 12 months, so 2021-03+), covariance
+shrunk 50% to its diagonal, 0.2% per unit turnover. Same window for all rows. CAGR / DD / Sharpe / Sharpe 2023+ / Omega daily / Omega monthly / slide:
+| weights | CAGR | DD | Sharpe | OOS | Om d | Om m | slide | avg weights wheel/MR/BTC/XLE/basket |
+|---|---|---|---|---|---|---|---|---|
+| **fixed 49/20/7/12/12** | 16.1 | -9.8 | **1.57** | **1.91** | **1.37** | **3.86** | +5.0 | .49/.20/.07/.12/.12 |
+| equal 1/5 | 14.4 | -14.0 | 1.28 | 1.83 | 1.26 | 2.65 | -3.8 | .20 each |
+| inverse vol | 12.8 | -8.3 | 1.52 | 1.80 | 1.33 | 3.42 | +5.0 | .20/.31/.05/.14/.30 |
+| min variance | 10.3 | -7.2 | 1.38 | 1.55 | 1.30 | 2.98 | +5.1 | .14/.43/.01/.04/.38 |
+| equal risk contribution | 12.9 | -8.5 | 1.52 | 1.82 | 1.32 | 3.39 | +4.4 | .21/.31/.06/.14/.28 |
+| max Sharpe, raw means | 12.6 | -9.0 | 1.42 | 1.78 | 1.31 | 3.16 | +2.1 | .33/.24/.06/.09/.28 |
+| max Sharpe, means shrunk 50% | 11.2 | -7.8 | 1.43 | 1.68 | 1.31 | 3.13 | +4.2 | .21/.36/.03/.06/.35 |
+| max Omega | 14.0 | -10.3 | 1.36 | 1.67 | 1.33 | 3.27 | +1.9 | .57/.21/.05/.08/.10 |
+| wheel alone | 20.3 | -14.1 | 1.42 | 1.63 | 1.40 | 3.71 | +10.9 | |
+Read: **refuted.** Every MPT weighting is below the fixed split on Sharpe, OOS Sharpe and Omega. The covariance-based ones
+(min variance, inverse vol, ERC) underweight the wheel because its daily marks swing most, and the wheel is the best stream;
+mean-based ones chase the last year. Same lesson as rounds 7, 8 and 12 above. Keep fixed weights, wheel near half.
+(Window starts 2021-03, so its CAGRs sit below the 2020-03 mix table; the comparison is within the table.)
+
+### 2026-12-21 TODO for an agent with ThetaData / the stack data (could not be run on the machine that wrote this)
+Report the full metric set (Omega TODO above) on each.
+1. **Stack in a long bear market.** Calendars (weekly double 0.15 x3, long ~30 DTE), held-shares put spread and the 2/8% put
+   spread were only tested 2020-03+. Run the stack on modelled chains for 2000-02 and 2007-09 (VXN/VIX-scaled Black-Scholes as
+   in the H4 estimate runs), and report its worst drop and the leg that drove it. The bare wheel's estimate was -35..-60% in a dot-com path.
+2. **Rerun the stack baseline after today's bug fixes** (wheel expiry-day fills via fquote, wing cash on roll, equity booking).
+   Confirm "A+3D take 4x, wait" = 2.36 and the VIX>13-18 calendar gate plateau (2.50-2.53) still hold.
+3. **Live fills vs the backtest.** Compare real fills of the QQQ 7d 0.20 puts (from the live trade log) with the backtest's fill (25% inside the spread from the bid) on the same days' ThetaData quotes. If live is
+   worse, re-cost the stack with the measured slippage. Needs the live trade log and 2026-12 chains.
+4. **Expiry-day buffer in wheel_live.** It decides ITM/OTM on the ~15:45 spot, so a put a few cents OTM can be replaced and
+   then assigned at the close (2x exposure). Measure on 1-minute QQQ how often the 15:45 -> 16:00 move crosses the strike
+   for 0.20-delta puts, and the cost of a buffer (e.g. treat within 0.3% as ITM: roll or close).
+5. **Shell shorts with real borrow.** From engine/.cache/paper/shell_shorts.jsonl (collecting since 2026-12-13): only names
+   IBKR could short, at the logged fee, sized to the logged shares available. Rerun the stack + sleeve + shells blend
+   (3.06 / OOS 2.71 at a flat 20% fee) on that basis once there are 2+ months.
+Done elsewhere, no action: calendar VIX-gate neighbours (plateau 13-18, entry "Calendar VIX-gate neighbours" above).
+
 ### 2026-12-21 (26) bug sweep: sortino-RSI / covered overlay / SI book / bounce / LEAPS
 Fixed (code only, nothing rerun):
 - sortinorsitechnique: RSI no longer fed `fillna(0)` prices (fake -100% bars); run_concentrated ranks on the prior close `s=t-1` and fills at this close (was same-close).
