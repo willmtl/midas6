@@ -10380,6 +10380,12 @@ Runs after wheel_live.py in the 15:30-16:00 window (`docker compose run --rm ove
 0.10/0.02 on held-no-call days (min(2x, 15%/width) shares), D weekly 0.15 double calendar 7d/30d at 1% debit, H monthly
 30-DTE 3% OTM put 0.5x. One BAG combo per action at mid, orderRef ovl-*, legs in overlays_state.json; wheel_live ignores
 those legs/orders. No A/D when excess liquidity < 20% NetLiq. Unit-tested offline only; paper trade before live.
+## Day after quarterly witching (2026-12-19)
+`calendar_windows.py` new window `post_witching_day`: Fri close to next session close after Mar/Jun/Sep/Dec third Friday.
+- SPX n307 -0.12% win 41%, excess -0.15 t -2.5; eras 1950-92 -0.24 t -3.7 / 1993-08 -0.16 t -1.1 / 2009+ +0.08 t 0.5.
+- NDQ excess -0.15 t -1.7; 2009+ +0.15 t 1.0. RUT -0.18 t -1.5; 2009+ +0.08 t 0.4.
+Verdict: the old post-witching Monday dip was real before 1993, but it has been gone (sign flipped) since 2009. Not tradable either way. Same as the week after witching.
+
 ### Darvas box (youtube Q8DzFbBiC_4, Algo Street): refuted except BTC in-sample (2026-12-19)
 
 `engine/experiments/darvas.py`. Box = high not exceeded for 3 days (top), then lowest low holding 3 days (bottom); buy
