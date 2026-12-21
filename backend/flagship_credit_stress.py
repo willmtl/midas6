@@ -45,7 +45,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(np.maximum(eqc, 1.0))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=len(r))
@@ -77,7 +77,7 @@ def build():
 
     out = {"baseline": base, "regimes": {}}
     for name, reg in regimes.items():
-        prior = reg.shift(1)                              # decide from prior month-end
+        prior = reg   # flagship dates are FORMATION month-ends (ret earned in M+1): reg at M is already the prior month-end (shift(1) lagged it 2 months)
         on_mask = np.array([prior.iloc[i] == True for i in range(len(midx))])   # noqa: E712
         off_mask = np.array([prior.iloc[i] == False for i in range(len(midx))]) # noqa: E712
         # (A) diagnostic: mean monthly ret + mean vs-SPY excess by regime

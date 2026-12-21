@@ -39,6 +39,7 @@ def main():
     candles = pickle.loads(CACHE.read_bytes())
     tks = sorted(candles)
     reps = robust(lambda: load_financial_reports(tks)) or {}
+    splits = price_basis.load_splits()
     print(f"  {len(candles)} tickers, {len(reps)} with reports", flush=True)
 
     # collect gap-down events with PIT P/B + quality flags
@@ -48,6 +49,8 @@ def main():
             continue
         o = df["Open"].values.astype(float); c = df["Close"].values.astype(float)
         idx = df.index; n = len(c)
+        # AS-TRADED close for P/B (candles are split-adjusted; a later split would make past P/B look ~1/N)
+        c_at = c * price_basis._future_split_factor(splits.get(tk, {}), idx).to_numpy(dtype=float)
         dvol = (df["Close"] * df["Volume"]).rolling(20).median().values
         rep = reps.get(tk)
         rad = eqa = sha = nittm = None
@@ -73,7 +76,7 @@ def main():
                     eq = eqa[q] if eqa is not None else np.nan
                     sh = sha[q] if sha is not None else np.nan
                     if np.isfinite(eq) and eq > 0 and np.isfinite(sh) and sh > 0:
-                        pb = c[t] * sh / eq; eq_pos = True
+                        pb = c_at[t] * sh / eq; eq_pos = True
                     prof = bool(nittm is not None and np.isfinite(nittm[q]) and nittm[q] > 0)
             ev.append((idx[t], on, pb, eq_pos, prof))
 
@@ -101,7 +104,7 @@ def main():
             net = gross - cost / 1e4
             eq = float(np.prod(1 + net) - 1)
             cagr = ((1 + eq) ** (1 / span_yrs) - 1) * 100 if span_yrs > 0 else None
-            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(ec) - 1).min() * 100)
+            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(np.maximum(ec, 1.0)) - 1).min() * 100)
             res[f"cagr_{cost}bps"] = round(cagr, 1) if cagr is not None else None
             res[f"maxdd_{cost}bps"] = round(maxdd, 1)
             if cost == 5:

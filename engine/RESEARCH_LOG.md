@@ -13040,3 +13040,37 @@ TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down
   - shortterm_gapdown_distribution drops |overnight|>50% nights.
   - (Correction to logs 50-51: backend/seq_fundamental_study.py and the other 0-byte backend files are placeholders. docker-compose bind-mounts the root copies over them, so nothing is broken.)
 - Not rerun.
+
+## (52) 2026-12-21 bug sweep: scripts 661-720 (3 agents)
+- Splits on option and target bases:
+  - preearn_iron_condor, preearn_straddle and preearn_runup_opt put split-adjusted spot against as-traded strikes; now scaled by future splits. Old cached rows with a split are skipped.
+  - P/B now uses the as-traded close in preearn_runup_robust, preearn_winloss_profile and shortterm_gapdown_valuefilter.
+  - Analyst targets: analyst_gap_book adjusts for later splits; loss_attribution uses adjusted_price_target.
+- Look-ahead:
+  - Full-sample cutoffs, now expanding: preearn_runup_robust P/B median, uoa_skew_book iv_skew top 20%, f_insider_book big-buy p75.
+  - Regime read from the same close, now the prior close: uoa_skew_book, signal_discovery_h4, h4_segmented_8h, strategy_intraday_gap(+_book).
+  - Same-session entry or IV: b_backspread IV snapshot; c_b_overlay and b_curve B windows.
+  - Gate timing: preearn_runup liquidity and cap gate read on the event day, now the entry bar; rsi14_pit_membership HY OAS lag 1.
+  - Today's mcap fallback removed in h4_segmented_8h and strategy_intraday_gap(+_book).
+- Survivorship/end of data: signal_discovery and signal_discovery_seg booked live names' open trades at the last bar; analyst_gap_book dropped delisted names and used stale last values; rsi_period_test dropped delisted events within the horizon; explore_13g and strategy_13g_book dropped weekend filings.
+- Overlapping holds: strategy_divergence_book compounded the 2-week forward return weekly; now tranches.
+- flagship_credit_stress lagged the regime twice (flagship_monthly is formation-labelled); c_b_overlay C series moved to the earning month.
+- Calendars: freq="B" books (holidays as 0-return days) moved to SPY sessions in strategy_13g_book, preearn_runup_book, preearn_amc_day/prevsign/history, preearn_runup_robust, strategy_intraday_gap_book. preearn_options curve on SPY sessions.
+- Partial last month or week: strategy_followups, analyst_gap_book, strategy_divergence_book.
+- Expiries past the data end: preearn_iron_condor.
+- Hedge dividends: a_curve, a_rs_curve and the strategy_followups short SPY.
+- Warmup: strategy_d_validate.
+- Max DD 1.0 base in about 14 scripts.
+- Crash: uoa_screen print on a None spread.
+- Labels: exec_timing_study, signal_discovery_seg.
+- Left:
+  - Shared intraday_data.get_4h: EODHD 1h bars are possibly not split-adjusted (unverified).
+  - Shared h4_on_signals_study _windows_B/_B_plus/_A_plus start on the signal day (root file, queued).
+  - 4h vol annualised with sqrt(252) per bar.
+  - strategy_g.py: month-end last values, drops delisted names, keeps the partial month. It feeds the live picks file (strategy_g_scan); user call.
+  - flagship_adr_screen writes adr_candidates.json for the flagship from a current snapshot.
+  - preearn_morning_exit treats the 16:00 UTC 4h bar as the close (wrong in EST winter).
+  - Pre-earnings expiry choice can miss an after-close print.
+  - rsi14_pit_membership PIT mcap is split-stale.
+  - strategy_followups single-stock shorts pay no dividends.
+- Not rerun.
