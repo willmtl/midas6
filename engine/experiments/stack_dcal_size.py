@@ -19,7 +19,7 @@ exec(src[src.index('import numpy'):].replace("O = t.bars.open", legs, 1)
      .replace("reports/stack_realism.txt", "reports/stack_dcal_size.txt"))
 
 HL = HB['HLOG']
-crash = [(d, (HL[i + 1][0] if i + 1 < len(HL) else x), k, n) for i, (d, k, x, n) in enumerate(HL)]
+crash = [(d, (min(HL[i + 1][0], x) if i + 1 < len(HL) else x), k, n) for i, (d, k, x, n) in enumerate(HL)]
 bk = [(f, c, k, n, -1) for f, k, _, _, c, n in WP]
 bk += [(a, b, sk, n, -1) for a, b, sk, lk, n in logA] + [(a, b, lk, n, 1) for a, b, sk, lk, n in logA if lk is not None]
 def gap(g, m, withA=True, withH=True):

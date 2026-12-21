@@ -16,7 +16,7 @@ A = pd.DataFrame({k: data.bars(k, start='2019-01-01').adj_close for k in ('GLD',
 R = A.pct_change().reindex(sess).fillna(0)
 on = (A > A.rolling(200).mean()).shift(1).reindex(sess).fillna(False)   # held after a close above its SMA200, T-bills otherwise (signal lagged one day)
 trend = lambda k: R[k].where(on[k], tb)
-S = {k: R[k] for k in ('GLD', 'TLT', 'IEF', 'DBMF', 'SCHD', 'VYM', 'DGRO', 'JEPI')}   # dividend ETFs on the dividend-adjusted close; JEPI listed 2020-05 (0 return before) | {f'{k} > SMA200 else T-bills': trend(k) for k in ('GLD', 'TLT', 'DBC')}
+S = {k: R[k] for k in ('GLD', 'TLT', 'IEF', 'DBMF', 'SCHD', 'VYM', 'DGRO', 'JEPI')} | {f'{k} > SMA200 else T-bills': trend(k) for k in ('GLD', 'TLT', 'DBC')}   # dividend ETFs on the dividend-adjusted close; JEPI listed 2020-05 (0 return before)
 S['trend basket GLD/TLT/DBC/UUP/SPY, each > SMA200 else T-bills'] = sum(trend(k) for k in ('GLD', 'TLT', 'DBC', 'UUP', 'SPY')) / 5
 S['GLD/TLT 50/50'] = (R.GLD + R.TLT) / 2
 

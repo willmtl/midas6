@@ -12094,3 +12094,19 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
   - ScanView `?force=true` recomputes inside a GET with an unvalidated interval.
   - NewsEffectChartView clamps news after the last bar onto that bar.
   - NewsClusterView de-dups by news date, not by reaction session.
+
+### 2026-12-21 (8): s–z experiments review (no reruns; past numbers from these scripts are suspect)
+- Crash-put protection window: `stack_dcal3_protect`, `stack_dcal_size`, `stack_iter_check`, `stack_iter_go`, `stack_ma50_switch`, `stack_put_spread_delta`, `stack_put_spread_grid` and `stack_put_spread_restrike:20` ran each put's window to the next buy, even after the put had expired. The instant-gap (-10%/-20%) columns credited payoff from dead puts, most of all in variants that skip months. The window now ends at `min(next buy, expiry)`, as `stack_put_spread_restrike:36` already did.
+- `scenarios`: the per-ticker features were concatenated in ticker order but assigned to `t` by position, so the trend and DD labels landed on the wrong trades. They are now reindexed to `t.index`.
+- `sleeve_nonqqq`: the three `> SMA200 else T-bills` variants were inside a trailing comment and never ran.
+- `topn_dip_iter`: holds stopped one session short of the new QQQ high (the same bug 100e4bc fixed in `topn_dip_pick`).
+- `weekend_theta`: the delta hedge had the wrong sign (`-Σdelta`, with signed BS deltas), which doubled the residual delta. The `hedged`/`quotes` columns were wrong.
+- `xs_darkpool`: the W-FRI volume was shifted +21 days, landing on the next FINRA week (Mon+18). It is now +14.
+- `weakclose_explore`: a 15:50 signal inside an open hold booked day-0 on top of the position (2x). It now books only when flat.
+- `swing_wheel/swing_calls`: the 4h bars were 08:30–12:30/12:30–16:30. With `offset='90min'` they are 09:30–13:30/13:30–16:00.
+- `swing_wheel/stack_put_hedge`:
+  - The signal used d's close but bought the put at d's 15:50 ask (look-ahead). Its entry is now the next session.
+  - Strikes and expiry values came from the adjusted close against raw chain strikes. They now use the raw close.
+- `sector_residual_reversal`: the docstring and comment say "traded at d+1's close", but `shift(1)` earned d→d+1, i.e. a fill at the signal close. It is now `shift(2)`, with the hedge beta to match.
+- `top_pit` (feeds `top10_pit.json` → `top3_sleeve`): the cap used the split-adjusted Candle close × as-reported shares. Future splitters (AMZN, GOOGL, TSLA, AAPL, AVGO, WMT) looked up to 20x smaller, a look-ahead. It now uses `price_basis.as_traded_close`. The candidate stage uses only splits already cached (shortcut). Rerun `top_pit` and then `top3_sleeve`.
+- Unsure, not changed: `sentiment_claims` ICSA release lag, `trend_deviation` same-month CPI called "real-time", `volume_batch` full-sample DIX qcut, `zerodte_long:48` NameError on a 1-row `q`, `xiu_wheel_synth` mutating `w.r` across runs, and `weakclose_explore:107` double entry cost.

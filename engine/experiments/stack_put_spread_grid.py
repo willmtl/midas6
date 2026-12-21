@@ -10,7 +10,7 @@ exec('\\n'.join(L_[:23] + L_[91:123]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[
 def put(otm, r, sg=1):
     HB['HLOG'] = []
     p = HB['overlay_b'](e, otm=otm, ratio=r, k=1e9); L = HB['HLOG']
-    return sg * p, [(d, (L[i + 1][0] if i + 1 < len(L) else x), k, sg * n) for i, (d, k, x, n) in enumerate(L)]
+    return sg * p, [(d, (min(L[i + 1][0], x) if i + 1 < len(L) else x), k, sg * n) for i, (d, k, x, n) in enumerate(L)]
 V = {'wheel alone': 0 * e}
 for lo, so, r in [(lo, so, 1.0) for lo in (0.02, 0.03, 0.05) for so in (0.08, 0.10, 0.15)] + [(0.03, 0.10, 1.25), (0.03, 0.10, 1.5)]:
     (p1, c1), (p2, c2) = put(lo, r), put(so, r, -1)

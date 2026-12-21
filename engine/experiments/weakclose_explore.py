@@ -103,7 +103,8 @@ d0 = pd.Series(0.0, c.index)
 for d in m.index[s50.to_numpy()]:
     i = c.index.get_loc(d)
     pos.iloc[i + 1:i + 6] = 1.0
-    d0.iloc[i] = m.day0[d]
+    if pos.iloc[i] == 0:   # already held: no second day-0 position
+        d0.iloc[i] = m.day0[d]
 r = book(pos) + d0 - COST * (d0 != 0)
 print(f"  15:50 signal           {stats(r, pos, '2017')}")
 pc5 = pos5.copy()
