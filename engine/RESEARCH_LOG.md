@@ -12611,3 +12611,10 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - live/morning_pm.py — at HOURS 8/9 a session with no pre-market QQQ trade fell back to the 09:30 open (after the decision time). Now the prior close. Few days affected.
 - tests/test_overlays_run.py patched O.opt/O.near/W.bars/W.pick/W.OVL without restoring them, so NearTest failed when run in the same process. Now restored via addCleanup. Full `unittest discover engine/tests`: 70 OK.
 - Agent-reviewed with no bug found: backtest.py, portfolio.py, metrics.py, data.py, events.py, indicators.py, vol.py, wheel_live, morning_real, replay, tiebreak, quote_puts, iv_rank, experiments/wheel.py, swing_calls/longcalls, long_only_streams(2), no_short_combo, stack_tail_guard.
+
+## (33) 2026-12-21 bug sweep: split basis in ETF flows / SI%, OOS scheme pick, PIT terciles
+- etf_flow_study: ETF splits multiply shares_out, read as a huge creation/redemption flow. Shares now on today's split basis (price_basis splits).
+- si_screen / si_book: si_pct_float = SI / last-reported shares; a split between the shares report and the SI settlement mis-scaled it by the split ratio. Both put on today's split basis (cached splits only; uncached tickers unadjusted).
+- short_interest_overlay_study: the "best" scheme was picked on the full sample, then its 2nd half called out-of-sample. Now picked on the 1st half only.
+- preearn_by_stock: past-reaction terciles cut on the full-sample distribution (look-ahead). Now ranked within each quarter.
+- Not rerun on data: earlier numbers from these scripts are stale.

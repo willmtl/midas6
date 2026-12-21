@@ -155,10 +155,10 @@ def build():
         print(f"  {k:18} {st['total']:>7}% {st['vs_spy']:>8} {st['sharpe']:>5} {st['dd']:>7}% {st['win']:>5}%", flush=True)
 
     # WALK-FORWARD best short scheme vs equal
-    best = max(("short_2x_med", "short_2x_hi", "short_3x_hi"), key=lambda k: res[k]["sharpe"])
+    h = len(spies) // 2      # scheme chosen on the 1st half only, so the 2nd-half advantage is out-of-sample
+    best = max(("short_2x_med", "short_2x_hi", "short_3x_hi"), key=lambda k: _stats(port[k][:h], spies[:h])["sharpe"])
     df = pd.DataFrame({"date": pd.to_datetime(dts), "eq": port["equal"], "S": port[best], "spy": spies})
     df["yr"] = df["date"].dt.year
-    h = len(df) // 2
     halves = {"eq_1st": round(_tot(df["eq"][:h]), 1), "eq_2nd": round(_tot(df["eq"][h:]), 1),
               "S_1st": round(_tot(df["S"][:h]), 1), "S_2nd": round(_tot(df["S"][h:]), 1)}
     print(f"\n  WALK-FORWARD {best} vs equal (per-year, adv = short − equal):", flush=True)
@@ -187,7 +187,7 @@ def build():
             f"{adv_pos}/{len(peryear)} yrs) — the +1.43pp conditional lift was largely in-sample/small-sample. Keep as a weak "
             "FLAG, not a validated sizing rule. div_2x remains the only validated overlay.")),
         "caveat": "Polygon short-interest bi-monthly PIT-lagged; short%-shares approximates short%-float; foreign tickers NaN. "
-                  "In-sample subperiod split, no fees.",
+                  "Scheme picked on the 1st half (2nd half is OOS); per-year table includes the in-sample half. No fees.",
     }
     return payload
 
