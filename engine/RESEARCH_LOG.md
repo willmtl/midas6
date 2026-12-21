@@ -11985,3 +11985,16 @@ trade flattened, hindsight) 2.62 at w30%, 2.82 at w100%; DD stays -10.98 (the wh
 - `insider_cluster`: holds spanning a split hole forward-filled the unadjusted pre-split close then jumped (2:1 split = -50% in one day); such windows are skipped. 4/A amendments were counted on top of the original Form 4 (doubling value toward MINVAL); only Form 4 kept, quarter cache key bumped (`_no4a`, re-downloads EDGAR). Affects `insider_conviction`, `insider_agg_lev`, `insider_sell_veto`, `activist_13d`, `spinoff` through the shared helpers.
 - `mag7_dip_pick`: the "end" hold exited on the last session below the high, one session before the recovery day; now the new-high session.
 - `mag7_rebound_fundamentals.snapshot`: a filing dated the entry day (possibly after the close) counted at that close; now strictly before.
+
+## 2026-12-21 (3): bug fixes, batch 3 (no reruns: ThetaData unreachable)
+- `backtest.run`: a held ticker with no bar that day (NaN close) made `P.value` NaN, so the sleeve_cap `int()` crashed and equity went NaN. Marks now carry the last close; trading still sees NaN, and `P.expire` still takes its "no bar" path.
+- `data._year_key`: the running year's older copies were deleted before the refetch, so a failed (offline) refetch lost the cache. They are now deleted only once today's copy exists.
+- `data.chain_at`: the per-day cache and the `open_interest` year cache keys left out `max_dte`. A max_dte=800 run reused 60-DTE days, so long legs were silently missing. Non-default max_dte now gets its own key, and those days are re-downloaded once.
+- `leaps_buy`: a missing quote on a forced roll day looped forever; it now skips the day and clears `force`. `ns` gets `tk`/`divs` for the QUOTE and tree models.
+- `no_top_wick`: forward returns crossed a ticker's missing sessions (h rows, not h sessions); they now require exactly h sessions on the union calendar. Caveat: a half-day that every ticker lacks is not in the calendar. `no_top_wick_nextday` picked an arbitrary cached file per ticker; it now takes the longest span.
+- `mega_news`: earnings with `when` unknown or "DuringMarket" were treated as after-close; they are now skipped.
+- `mispricing.wide`: dropping 0-bid legs removed big-move exits (worthless OTM legs), which biased "sell" results upward. 0-bid legs are now kept; ask must be > 0.
+- `wheel_earn_weight`: N-PORT weights were used from the period end; they are now lagged 60 days (publication).
+- `wheel_held_spread` / `wheel_overlay_grid`: options closed early (rolled, took, stopped) still marked open until their expiry, so the "idle" and "put/call open" masks were wrong. The overlay_grid row cache key now includes a crc32 of the SIT/GATE names, so new gates no longer reuse stale rows.
+- `wheel_held_spread` / `wheel_batch16_common`: `np.interp` matched-DD benchmarks ran on unsorted DD arrays (leverage order is not DD order at the ends), so the result was garbage there. The arrays are now sorted.
+- Not fixed, noted: `gex_regime` AT=15:50 decisions use same-day close GEX and volume (same class as the QUOTE gate look-ahead). `activist_13d`: EDGAR form.idx lists each 13D under both the subject and the filer. A corporate filer with Form 345 issuer records becomes a false event on its own ticker. No clean fix from form.idx alone (the accession prefix is often a filing agent).

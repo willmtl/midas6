@@ -30,7 +30,8 @@ def lev_grid(fn=run):
     """CAGR of fn at constant leverage 0.6-1.6 by max DD: matched-DD benchmark."""
     if fn not in _grid:
         g = {L: stats(fn(L=L)[0].reindex(sess).ffill()) for L in np.round(np.arange(0.6, 1.61, 0.1), 2)}
-        _grid[fn] = (np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g]))
+        d, c = np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g])
+        o = np.argsort(d); _grid[fn] = (d[o], c[o])   # np.interp needs ascending x
     return _grid[fn]
 
 

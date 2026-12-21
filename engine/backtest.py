@@ -335,11 +335,12 @@ class Backtest:
         P = Portfolio(cfg.capital, cfg.costs)
         eq, gross, pending, held_since, marks, stress_d = {}, {}, [], {}, {}, {}
         hwm, cool, halved = cfg.capital, 0, False
-        prev = None
+        prev, last = None, {}
         for i, d in enumerate(self.sessions):
             spot = self._spot(d)
             if pol.sleeve:
                 spot[SLEEVE] = spot[pol.sleeve]
+            last |= {k: v for k, v in spot.items() if not math.isnan(v)}   # marks carry the last close over a missing bar
             if prev is not None:
                 P.interest(d, self.rate[prev], (d - prev).days)
             prev = d
@@ -367,7 +368,7 @@ class Backtest:
                 if pol.sleeve_cap and i > 0:                           # regime known at yesterday's close
                     rt = REGIME_TABLE.get(self.regime.get(self.sessions[i - 1]))
                     active = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
-                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(spot, self._ask(d)) - active) / px)))
+                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(last, self._ask(d)) - active) / px)))
                 if tgt < held:
                     P.sell(d, SLEEVE, held - tgt, px)
                 elif tgt > held and P.free_cash() > 2 * buf:
@@ -382,7 +383,7 @@ class Backtest:
                     q = t.quote(d, "C", s.strike, s.expiration)
                     if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid
                         P.assign(d, s, spot[s.tk])
-            v = P.value(spot, self._ask(d))
+            v = P.value(last, self._ask(d))
             eq[d] = v
             ask = self._ask(d)
             marks[d] = {tk: (P.shares.get(tk, 0) * spot[tk],
