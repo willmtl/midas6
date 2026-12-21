@@ -12625,3 +12625,9 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - themes.level(): same lag on the GPR top-decile flag.
 - swing_decomp.py: kept signals on the previous episode's exit close; switch() skips them. Aligned.
 - Not rerun.
+
+## (35) 2026-12-21 bug sweep: yearly tables, wheel_ten d50 spread leak
+- wheel_combo_full / wheel_ten by-year tables: return measured first->last session of the year, dropping each year's first session (Dec close -> 1st Jan close). Now from the prior year-end close (yret).
+- wheel_ten d50 overlay: on the put's last day with no short-put quote the debit spread was never closed (debit booked, exit lost). Now closed at the next session's quotes or intrinsic.
+- Left: wheel_ideas_batch3 computes rich_cpi but sleeves on "rich" (CPI+FOMC median); page text describes the latter, so likely intended.
+- Not rerun.

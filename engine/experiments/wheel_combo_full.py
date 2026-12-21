@@ -48,6 +48,11 @@ for name, p in rows.items():
 
 # gap stress
 S = W.S
+def yret(v, y):   # calendar-year return from the prior year-end close (first session included)
+    p = v[:str(y - 1)]
+    return v[:str(y)].iloc[-1] / (p.iloc[-1] if len(p) else v[str(y)].iloc[0]) - 1
+
+
 def short_puts(entries):                                 # (start, end, strike, shares, sign)
     return entries
 wl = []
@@ -135,7 +140,7 @@ if os.environ.get('PAGE'):   # chart JSONs for the QQQ wheel page's three "best 
         gl = gaps.get(nm, ['wheel'] + [z for z in parts if z in books])
         g10, g20 = (gap(gl, x, 'D' in parts) for x in (0.10, 0.20))
         w10, w20 = gap(['wheel'], 0.10), gap(['wheel'], 0.20)
-        yr = ''.join(f"<tr><td>{y}</td>" + ''.join(f"<td>{(v[str(y)].iloc[-1] / v[str(y)].iloc[0] - 1) * 100:+.1f}%</td>" for v in eq.values()) + "</tr>"
+        yr = ''.join(f"<tr><td>{y}</td>" + ''.join(f"<td>{yret(v, y) * 100:+.1f}%</td>" for v in eq.values()) + "</tr>"
                      for y in sorted(set(sess.year)))
         desc = f"""<p><b>Pick.</b> {nm}: {why[tag]}{' among stacks with no liquidation risk (S0 and L excluded)' if SAFE else ''} (Sharpe first / CAGR first / middle ground tabs use the same stack list). No wheel rule changes.</p>
 <p><b>Rules.</b> Live wheel (7d 0.20-delta puts, +roll, earnings skip, 0.50-delta calls on down+intra days), plus: {'; '.join(RULE[c] for c in parts)}.</p>

@@ -34,6 +34,11 @@ LEV = {L: stats(run(lev=L)[0]) for L in np.arange(0.5, 1.51, 0.1).round(1)}
 f = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
 
 
+def yret(v, y):   # calendar-year return from the prior year-end close (first session included)
+    p = v[:str(y - 1)]
+    return v[:str(y)].iloc[-1] / (p.iloc[-1] if len(p) else v[str(y)].iloc[0]) - 1
+
+
 def edge(s):
     dd, cg = np.array([v['max_dd'] for v in LEV.values()]), np.array([v['cagr'] for v in LEV.values()])
     o = np.argsort(-dd)                                     # interp needs increasing x: -max_dd
@@ -181,7 +186,7 @@ def hedge_test():
                f"{p['n']} contracts, strike {p['k']:g} exp {p['exp'].date()}, " +
                (f"paid {x:.2f} (ask)" if a == 'bought put' else f"sold at {x:.2f} vs cost {p['cost']:.2f}" if x is not None else 'no quote')]
               for d, a, p, x in lg]
-        yr = ''.join(f"<tr><td>{y}</td><td>{(e1[str(y)].iloc[-1] / e1[str(y)].iloc[0] - e0[str(y)].iloc[-1] / e0[str(y)].iloc[0]) * 100:+.2f}%</td></tr>"
+        yr = ''.join(f"<tr><td>{y}</td><td>{(yret(e1, y) - yret(e0, y)) * 100:+.2f}%</td></tr>"
                      for y in sorted(set(sess.year)))
         desc = f"""<p><b>Idea.</b> Insurance next to the live QQQ wheel (no wheel rule changes): one ~30-day QQQ put a little under spot,
 bought every month. It costs about 1 point of CAGR a year and pays in sharp drops; selling half once it has tripled banks part of the crash gain.</p>
@@ -282,7 +287,7 @@ def d50_test():
                     pnl[d] += h['n'] * 100 * (max(h['kl'] - S[d], 0) - max(h['ks'] - S[d], 0)); h = None; continue
                 sp = q(d, o['k'], o['exp'])
                 nxt = sess[sess > d][:1]
-                if sp is None or not len(nxt):
+                if not len(nxt) or (sp is None and not (h and d == days[-1])):   # last day: close the spread even without a short-put quote
                     continue
                 if h is None and abs(sp.delta) >= 0.5 and d < days[-1]:
                     g = t.surface(nxt[0], 'P', bt.rate.get(nxt[0], 0)); g = g[g.expiration == o['exp']] if g is not None else []
@@ -291,7 +296,7 @@ def d50_test():
                         sh = g.iloc[(g.strike - o['k'] * (1 - w)).abs().argmin()]
                         h = dict(kl=o['k'], ks=sh.strike, n=max(1, round(ratio * o['n'])))
                         pnl[nxt[0]] -= h['n'] * 100 * (lo.iloc[0].ask - sh.bid); n_on += 1
-                elif h and (abs(sp.delta) < 0.30 or d == days[-1]):     # recovered or the wheel left the put: close
+                elif h and (d == days[-1] or abs(sp.delta) < 0.30):     # recovered or the wheel left the put: close
                     a1, a2 = q(nxt[0], h['kl'], o['exp']), q(nxt[0], h['ks'], o['exp'])
                     if a1 is not None and a2 is not None:
                         pnl[nxt[0]] += h['n'] * 100 * (a1.bid - a2.ask)
