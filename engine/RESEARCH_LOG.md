@@ -11942,6 +11942,24 @@ prior close; calendars opened only on gated weeks, put spread bought only on gat
   lose (2.04-2.33).
 Status: 2.50 all-period is reached on one cell, OOS 2.31; threshold neighbours next.
 
+**Calendar VIX-gate neighbours** (`engine/experiments/stack_gate_grid2.py`, calendars opened only when prior VIX > 13/14/15/
+16/17/18/20; c4a1.0, c5a1.0, c5a1.5, c6a1.5; m2; put spread every F3 day or only VIX<25; table appended to
+`engine/reports/stack_gate.md`; tails `backend/stack_pick.py`, output `engine/reports/stack_pick.txt`).
+- Plateau, not a lucky threshold. c6 a1.5, Sharpe all | IS | OOS: VIX>13 2.52|2.60|2.42, >14 2.50|2.66|2.30, >15 2.52|2.67|2.33,
+  >16 2.52|2.69|2.31, >17 2.48|2.59|2.33, >18 2.48|2.66|2.24, >20 2.34|2.56|2.02. c5 a1.0: 2.43-2.48 over VIX 13-18.
+  Gating above 18 throws away good weeks (OOS 2.02 at 20).
+- c6 a1.5, VIX>13: 58.4/-12.0/**2.53** | 59.8/-11.8/2.61 | 56.8/-12.0/2.42 | 2021+ 50.0/-12.0/2.35. Plus VIX/VIX3M>1.075 cut
+  to 0.5x: 55.2/-12.0/**2.56** | 2.61 | **2.49** | 2.38. Plus >1.05: 2.57 all, OOS 2.44.
+- With the VIX/VIX3M guard every plateau cell is 2.55-2.57 all-period (VIX>13/15/16, c6 a1.5, spread all or VIX<25).
+- Tails (c6 a1.5 VIX>13): worst day -7.2%, best +10.1%; Sharpe without best 5 / 10 days 2.38 / 2.23; best+worst 10 cut 2.75;
+  worst month -7.0%, 26% negative months; rolling 252d Sharpe min -0.22, median 2.25.
+- Years: 2020 +104% (3.57), 2021 +3% (0.31), 2022 +111% (3.45), 2023 +36% (2.64), 2024 +3% (0.26), 2025 +81% (3.14),
+  2026 +103% (3.42). Two flat years (2021, 2024); the Sharpe comes from 5 strong years.
+- c6 is the top of the tested calendar counts again (c5 a1.5 VIX>15 2.50).
+Verdict: Sharpe 2.5 is reached on the stack alone over 2020-03..2026 (2.50-2.53 gate only, 2.55-2.57 with the VIX/VIX3M cut),
+on a plateau of thresholds. Not reached in any sub-period but IS: 2024+ 2.30-2.49, 2021+ 2.34-2.39, without the best 5 days
+2.37. Treat it as 2.5 full-period, about 2.35-2.4 going forward. shortcut: the VIX/VIX3M cut is a splice on daily returns.
+
 ## 2026-12-21: month seasonality of the S&P 500 / SPY — can the calendar predict a down month? (`engine/experiments/month_seasonality{,2,3}.py`, `docs/seasonality_research.md`)
 
 ^GSPC 1928+, SPY TR 1993+, IS 1950-89 / OOS 1990+, T-bill cash. The asked rule fails: after 3+ up months P(down)
