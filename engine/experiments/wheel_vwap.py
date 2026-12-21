@@ -38,7 +38,7 @@ lines = {'session VWAP (5-min)': sv > 1,
          'monthly anchored VWAP': x.adj > anchored(x.index.to_period('M'))}
 print(f'QQQ bars from {x.index[0]:%Y-%m-%d}, session VWAP days {len(sv)} of {len(sess)}')
 print('[all | 2020-22 | 2023+] cagr / sharpe / max dd')
-show = lambda name, e: print(f"  {name:44s} {f(e)} | {f(e[:'2022'])} | {f(e['2023':])}", flush=True)
+show = lambda name, e: print(f"  {name:44s} {f(e)} | {f(e[:'2022'])} | {f(e['2022-12-30':])}", flush=True)
 show('final wheel 1.0x', run())
 for k, up in lines.items():
     show(f'{k}: puts only above', run(earn & on(up)))
@@ -53,5 +53,7 @@ for a in ('2020-03-02', '2000-01-03'):
         if a < '2020' and k.startswith('session'):
             continue
         w = w.reindex(ret.index).fillna(False).astype(float).shift(2).fillna(0)   # signal at d's close, traded at d+1's close
-        v = (w * ret + (1 - w) * rf - w.diff().abs().fillna(0) * 0.0005)[ret.index >= a]
+        v = w * ret + (1 - w) * rf - w.diff().abs().fillna(0) * 0.0005
+        v = v.iloc[max(ret.index.searchsorted(a) - 1, 0):].copy()   # base at the prior close: stats() drops the first level's return
+        v.iloc[0] = 0
         show(f'QQQ shares from {a[:4]} {k}', (1 + v).cumprod())

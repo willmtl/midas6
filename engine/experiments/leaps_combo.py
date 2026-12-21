@@ -2,7 +2,7 @@
 synthetic long (+C ATM -P ATM), synthetic + short call (-C 20% OTM), risk reversal (+C 10% OTM -P 10% OTM), zero-cost
 collar (shares +P 10% OTM -C 10% OTM) and the plain ATM call. Long legs bought at the ask / marked at the bid, short
 legs the reverse; out at <= 60 DTE, re-entry while the dip lasts. Sized by share exposure (lev x slot / spot).
-shortcut: margin is reported (peak Reg-T short-put requirement / equity), not enforced; collar shares use adj close (dividends included).
+shortcut: margin is reported (peak Reg-T short-put requirement / equity), not enforced; collar shares use adj close (split-adjusted only) plus their cash dividends (ex-date, held as cash).
   deck-stack exec backend -- python -m engine.experiments.leaps_combo [target DTE=365]"""
 import sys, types
 import numpy as np
@@ -25,6 +25,9 @@ def combo(tk, dd, legs, dte=365, exit_dte=60):
     sig = a / a.rolling(252, min_periods=120).max() - 1 <= -dd
     sess, top = list(b.index[b.index >= START]), in_top(tk)
     split = {pd.Timestamp(d): t / f for d, f, t in zip(*data.splits(tk)[["execution_date", "split_from", "split_to"]].T.values)}
+    dv = data.dividends(tk)
+    dps = (dv.groupby(pd.to_datetime(dv.ex_dividend_date)).cash_amount.sum().reindex(b.index, fill_value=0) * a / b.close
+           if len(dv) else pd.Series(0.0, b.index))                   # cash dividend per split-adjusted share
     out, i = [], 0
     while i < len(sess) - 1:
         d, f = sess[i], sess[i + 1]
@@ -34,7 +37,7 @@ def combo(tk, dd, legs, dte=365, exit_dte=60):
         for r, sgn, x in legs:
             if r == "S":
                 continue
-            ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call" if r == "C" else "put")}, close=b.close)
+            ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call" if r == "C" else "put")}, close=b.close, tk=tk, divs={})
             rows.append(pick(Ticker._surface(ns, f, r, leaps_dip.rate.asof(f)), 0.5, dte, (0.35, 0.65), COSTS, "pct", x))
         if any(x is None for x in rows) or len({x.expiration for x in rows}) > 1:
             i += 1; continue
@@ -47,7 +50,7 @@ def combo(tk, dd, legs, dte=365, exit_dte=60):
         und, margin = spot * a.reindex(life) / a[f], pd.Series(0.0, life)
         for r, sgn, x in legs:
             if r == "S":
-                val += spot * a.reindex(life) / a[f]; cost += spot; continue
+                val += spot * (a.reindex(life) + dps.reindex(life).where(pd.Index(life) > f, 0).cumsum()) / a[f]; cost += spot; continue
             row = next(it)
             v = marks(tk, exp, row.strike, f, life[-1], split, "call" if r == "C" else "put", "bid" if sgn > 0 else "ask")
             v = v.reindex(life).ffill().fillna(row.bid if sgn > 0 else row.ask)
@@ -68,6 +71,7 @@ if __name__ == "__main__":
     qret = qqq.pct_change()
     _, names = load_top(10)
     sess = list(qqq.index[qqq.index >= START])
+    based = lambda e: pd.concat([pd.Series(1e6, [qqq.index[qqq.index < e.index[0]][-1]]), e])   # base one session before the window: keeps day one
     res = {}
     for name, legs in LEGS.items():
         tr = [t for tk in names for t in combo(tk, 0.3, legs, dte)]
@@ -75,9 +79,10 @@ if __name__ == "__main__":
             e = portfolio_long(trs := [dict(t) for t in tr], 10, sess, lev, None, park)
             need = sum((t["n"] * 100 * t["margin"]).reindex(e.index, fill_value=0) for t in trs if "n" in t)
             e21 = portfolio_long([dict(t) for t in tr], 10, [d for d in sess if d.year >= 2021], lev, None, park)
-            res[f"{name} lev{lev}" + (" +QQQ" if park is not None else "")] = stats(e) | dict(
-                margin_max=round((need / e).max(), 2), cagr21=stats(e21)["cagr"], dd21=stats(e21)["max_dd"],
+            res[f"{name} lev{lev}" + (" +QQQ" if park is not None else "")] = stats(based(e)) | dict(
+                margin_max=round((need / e).max(), 2), cagr21=stats(based(e21))["cagr"], dd21=stats(based(e21))["max_dd"],
                 trades=len(tr), net_debit_pct=round(np.mean([t["cost"] / t["spot"] for t in tr]), 3),
                 pnl_pct_spot=round(np.mean([(t["val"].iloc[-1] - t["cost"]) / t["spot"] for t in tr]), 3))
-    res["QQQ"] = stats(qqq[qqq.index >= START] / qqq[qqq.index >= START].iloc[0] * 1e6)
+    q0 = qqq[qqq.index < START].index[-1]
+    res["QQQ"] = stats(qqq[qqq.index >= q0] / qqq[q0] * 1e6)
     print(pd.DataFrame(res).T.to_string())

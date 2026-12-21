@@ -70,7 +70,7 @@ def main():
     q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
     q["bad"] = [((allev.ticker == r.ticker) & (allev.filed < pd.Timestamp(r.date)) & (allev.filed > pd.Timestamp(r.date) - pd.Timedelta(days=180))).any() for r in q.itertuples()]
     spyr = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["exposure"] * m["basket_ret"] for m in M})   # official book; q.w carries the same exposure
     veto = base + q[q.bad].assign(d=lambda z: z.w * (z.date.map(spyr) - z.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
     print(f"flagship picks with a notice: {int(q.bad.sum())}/{len(q)}")
     for per, sl in (("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):

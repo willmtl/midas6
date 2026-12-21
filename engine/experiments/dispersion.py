@@ -34,7 +34,10 @@ while i < len(sess):
     f = sess[i]; c = pick(Q.surface(f, 'C', bt.rate[f]), 0.5, 30, (0.4, 0.6), bt.cfg.costs)
     if c is None:
         i += 1; continue
-    E = c.expiration; k = np.searchsorted(sess, E, side='right') - 1; e = sess[k]
+    E = c.expiration
+    if E > sess[-1]:                       # expiry past the data end: would settle at the last close
+        break
+    k =np.searchsorted(sess, E, side='right') - 1; e = sess[k]
     ix = straddle(Q, f, E)
     legs = {}
     for tk in NAMES:

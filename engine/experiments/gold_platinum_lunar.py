@@ -24,6 +24,8 @@ def show(z, k):
 
 d = pd.DataFrame({tk: data.bars(tk, '2016-12-01').adj_close for tk in ('GLD', 'PPLT', 'SPY', 'QQQ')}).dropna()
 m = d.resample('ME').last()
+if d.index[-1] < d.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): not a month-end close
+    m = m[m.index.to_period('M') < d.index[-1].to_period('M')]
 lr = np.log(m.GLD / m.PPLT)
 sig = lr - lr.rolling(12).mean()
 print("gold/platinum ratio: log GLD/PPLT minus trailing 12m mean  [all | <=2021 | 2022+]")

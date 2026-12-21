@@ -27,7 +27,7 @@ def show(x):
 
 
 for tk in ('SPY', 'QQQ'):
-    b = data.bars(tk, '2016-01-01')
+    b = data.bars(tk, '2014-06-01')   # warmup: V (250d) and its 250-obs expanding median valid before 2017
     r = b.adj_close.pct_change()
     lv = np.log(b.volume * b.close / b.adj_close)
     V = lv - lv.rolling(250).mean().shift()

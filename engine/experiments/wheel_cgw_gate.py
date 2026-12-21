@@ -6,6 +6,7 @@ IS <= 2023, OOS 2024+.
 import dataclasses
 import numpy as np
 import pandas as pd
+from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
@@ -15,7 +16,8 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 sess = pd.DatetimeIndex(bt.sessions)
 IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 t = bt.t['QQQ']
-c, v = t.ind.adj, t.bars['volume']
+xb = data.bars('QQQ', '2017-01-01')   # warmup: t.bars starts 2019, so V (250d) + its 126-252d median only formed mid-2020 (gate off through COVID)
+c, v = xb.adj_close, xb.volume
 skip = pd.Series(earnings_block(bt.sessions), sess)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~skip)
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))

@@ -43,12 +43,13 @@ def main():
             y = e[e.dvol <= hi]
             for hold in (21, 63):
                 r = book(y, hold, sess, cl, op)
-                a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                ri = r[:"2020-12-31"]   # from the session before each slice: stats() drops the first level's return
+                a_, b_ = stats((1 + ri.iloc[max(ri.ne(0).values.argmax() - 1, 0):]).cumprod()), stats((1 + r.iloc[len(ri) - 1:]).cumprod())
                 rows.append(dict(R=R, size=size, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                                  oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
+    m = stats((1 + spy.iloc[len(spy[:"2020-12-31"]) - 1:]).cumprod())
     print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}; IS-best cell OOS: {t.iloc[0][['oos_cagr', 'oos_sh', 'oos_dd']].to_dict()}")
 
 

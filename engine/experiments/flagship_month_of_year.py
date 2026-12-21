@@ -18,4 +18,4 @@ worst = a.nsmallest(2).index.tolist()
 for nm, sk in (("always", []), (f"skip first-half worst {worst}", worst)):
     y = r[~half].where(~r.index[~half].month.isin(sk), 0)
     e = (1 + y).cumprod()
-    print(f"  OOS 2021-07+ {nm:30s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}")
+    print(f"  OOS 2021-07+ {nm:30s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}")

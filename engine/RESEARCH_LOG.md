@@ -12939,3 +12939,55 @@ Read: refuted as strike selectors. What looks like a pivot effect is the delta: 
 more than 0.50 in 2023-25 (rally, shares kept) and about the same in 2020-22. Note: this every-day call test ignores the wheel's
 call timing (down+intra days only, while holding shares); the wheel-level call delta plateau (0.40-0.60) stands until rerun.
 TODO (cheap, here or other machine): weekly R2 calls inside the full wheel (down+intra days, with the 0.50 control), full metric set.
+
+## (45) 2026-12-21 bug sweep: scripts 241-300 (3 agents)
+- Window drops its first return: flagship_stop, flagship_dip_add, flagship_hold_days, flagship_news_tilt, flagship_calls_model, flagship_entry_delay, flagship_kw, flagship_sector_hedge/cap, spinoff, wheel_sortino14, vwap_overnight_wheel (base 1 BDay earlier, not exact prior session), insider_conviction, wheel_vwap, wheel_pivots, index_add, wheel_contrarian_addon, weekly_reversal_large.
+- Partial last month/week/year used as full: xs_overnight_jumps, xs_volofvol, xs_daytime_reversal, xs_52wk_low, market_illiq, amihud_market, calendar_batch2, margin_debt, cross_asset_tsmom, cot_positioning (fwd clipped to last session), gold_platinum_lunar, btz_vrp, weekly_reversal_large.
+- Look-ahead: flagship_news_tilt counted formation-date (UTC, post-close) news, now strictly before; margin_debt cash leg used end-of-held-month T-bill; short_interest_index settlements unpublished by data end were clipped to last session, now dropped.
+- Other: order_imbalance shift(±1) skipped half days (reindex to all sessions); cot_positioning 50.4 blocks/yr; weekly_reversal_large first-week turnover cost and fake 0%/cost-only weeks now NaN; flagship_tp_hits docstring.
+- Left: flagship_history.json partial last month (again flagged by 3 agents; entry_delay k>0 falls back to k=0 ret there); xs_* alive-at-month-end mask; spinoff CIK map uses filings up to 365d later; oi_change EOD volume at same close; vwap_overnight_wheel raw open/close (no dividends); wheel_sortino14 "2020-22" label covers 2000-22.
+- Not rerun.
+
+## (46) 2026-12-21 bug sweep: scripts 301-360 (3 agents)
+- Window drops its first return: flagship_invvol, chs_flagship, akbas_flagship_veto, flagship_credit_gate, flagship_beta_hedge, flagship_hedge_lev, flagship_hedge_regime/equity_curve/newsvol (these three now split windows by realised ndate), congress, wheel_sortino_windows, wheel_diversifiers, wheel_overlay_walkforward, etf_flow_reversal, country_etfs benchmarks.
+- Returns labelled by signal period, so year splits leaked one period (lead_lag: Jan-2022 return inside the <=2021 sign fit = look-ahead): country_etfs, oil_predicts, etf_flow_reversal, vpci, lead_lag.
+- Partial last month/week used as full: country_etfs, oil_predicts, lead_lag, box_index, tlt_lead, output_gap, sentiment_claims, epu_timing, macro_timing; sentiment_claims/epu_timing NaN last return was an extra 0% cash month.
+- Publication lags: FRED BAA10Y +1 day (flagship_credit_gate, macro_timing), ICSA +5d, NFCI +5d; macro_timing cash used next month's T-bill.
+- Warmup inside windows: hurst_regime, cgw_volume_reversal (load from 2014-06), wheel_cgw_gate (gate off Mar-Jun 2020), dollar_regime (forced cash to 1974-03; windows now from 1975).
+- Splits/survivorship: flagship_ad_window/ad_score raw volume; wheel_diversifiers raw close (adj_close is split-only, dividends added scaled); ipo_lockup raw close and a 240-session survival filter (look-ahead) removed.
+- Other: flagship_pick_options weekend month-end found no chain; flagship_hedge_regime docstring.
+- Left: flagship formation-date IS/OOS convention (Jan-2021 in 2016-20) elsewhere; chs_flagship veto cuts from full-sample quintiles; FRED revised vintages (INDPRO, GDP, UNRATE); wheel_gap_lev "real-time" claim; nyc_weather full-sample deseasonalising; stale docstrings index_inclusion, dst_effect; DD from first level in vpci/intermarket/oil_predicts.
+- Not rerun.
+
+## (47) 2026-12-21 bug sweep: scripts 361-420 (3 agents)
+- Window drops its first return: flagship_idle_half, flagship_sector_etfs, reverse_split_veto, zerodte_sleeve, wheel_knob_edges, reddit_etfs, orb_news, 2023+ window in wheel_flag_drift/_sameexpo/_nohl/_placebo, wheel_flag_hedge_sector/_vix, wheel_flag_wsweep_cost, wheel_flag_keepw, wheel_flag_band_cost, wheel_delta_tranche.
+- Baseline/variant mismatch: reverse_split_veto and late_filing baseline used unscaled basket_ret while the veto delta used w*exposure (17 half-exposure months); baseline now exposure*basket_ret.
+- wheel_flag_drift/_sameexpo/_nohl: drifted weights divided by official basket return, not the held weights' return. Same (1+br) denominator left in wheel_flag_cap*/capr*/conv*/droplow_* (needs a call on whether w is a share of basket or of capital).
+- Look-ahead/lag: os_ratio full-sample rank, now expanding; wheel_flag_hedge_vix FRED VIX shift(2); fed_regime returns labelled by signal month (now earned month).
+- Partial/edge: fed_regime and dash_for_cash partial Dec 2026; btc_weekend_qqq next-week clipped to last session; wheel_extra_put_boot bootstrap never drew the last block (n-B+1).
+- Labels: wheel_rot_brake adj_close comment; wheel_flag_drift_placebo/_nohl docstrings.
+- Left: fed_regime FEDFUNDS monthly avg published next business day (~1 day); flagship_ratings x.d <= d (Benzinga timestamps); orb_news gaps from shared gap_news.panel unchecked for splits; flagship scripts ignoring exposure entirely (consistent within each, unlevered basket).
+- Tests: 4 modules (test_overlays_live/run, test_wheel_live/loop, from main) fail to import: exchange_calendars not in backend image.
+- Not rerun.
+
+## (48) 2026-12-21 bug sweep: scripts 381-400 (committed in 47) + 421-480 (3 agents)
+- 381-400 (code went in with log 47): reddit_mass long/short went short on undefined trend indicators through warmup (2017 IS; OOS for late listings) and used raw volume with adjusted prices; wheel_vrp_gate FRED VXN lag; wheel_vvix_gate VIX from same-close tv bars; wheel_gold_mix OOS edge vs full-sample frontier (now per-window) and GLD raw close; updown_beta_study partial Dec 2026; maxDD 1.0 base in reddit_mass, updown_beta_study, flagship_sector_attr/prior_spy/month_of_year/exposure_spy.
+- Window starts / 1.0 base: ~33 wheel_flag_* scripts (full, to-2022, 2023+ from 2022-12-30), flagship_self_momo, vix_etp, panic_putwrite, pead OOS, rotate_dd, wheel_ha DD.
+- wheel_flag_iwm_cost/borrow/turnover_cost: all 2016-2020-02 rebalance costs piled onto the first wheel session (hidden in CAGR by the dropped first day, inside Sharpe); now excluded.
+- Short ETF hedges paid no dividends (adj_close split-only): tret() helper in 16 wheel_flag hedge scripts.
+- Warmup/look-ahead: wheel_flag_betahedge rolling beta warmed inside window (h=1 fallback); wheel_flag_hedge_beta warmup filled with full-sample beta 0.74; both now from full flagship history, shifted 1. vix_etp FRED VIX lag. fed_speak 5-min bars by start time read up to 5 min late. stock_factors returns labelled at signal day (crossed IS/OOS split) and members cut at Dec 31 lost the 12-31 return. biotech_near_low N-PORT roster used at period end (now +60d).
+- Past-data-end: vix_etp spreads, dispersion expiries, panic_putwrite puts settled at last close; biotech_near_low partial holds booked as full 12m and "died"; buyback_rule_study mae126 on truncated windows; opex_week / wheel_heikin_weekly partial last week; event_straddles 2026 controls without CPI dates.
+- Other: pead entry cost on a day the position wasn't counted (replaced by T-bill when n=0); opex_week IS/OOS by covered week; wheel_flag_hedge_boot block bootstrap never drew the last block; volume_profile raw 5-min opens made ex-div days look like gaps; docstrings wheel_flag_hedge_ix2/ix3/pickcount/overlay/iwm_cost/borrow/turnover_cost/ddlev, flagship_self_momo.
+- Left: wheel_gates10 reads FRED at the close (wheel close-signal design); flagship pick rets price-only; auditor_scan.prices empty frame on split check makes hedge silently 0; wheel_flag_overlay margin cost on equity; wheel_flag_hedge_tail worst-month includes partial Dec; fed_speak IndexError on after-close headline on last day; wheel.stats max_dd no clip (shared); wheel_synth_hedge in-sample h (documented).
+- Not rerun.
+
+## (49) 2026-12-21 bug sweep: scripts 481-540 (3 agents)
+- Window starts / 1.0 bases: wheel_expday (2023+/OOS), swing_triple_dd, swing_etf_dd, wheel_flag_mix (month one from 208,623 capital), qqq_wheel (2023+ half), leaps_combo, leaps_pmcc, income_etfs (2020-02-28 base).
+- Max DD `clip(lower=1)`: trend_4way.stats (also feeds futures_bonds, trend_ratio), iv_skew.timing, largecap_criteria.st.
+- Warmup: wheel_switch regime signals were computed on the in-window slice, so the first ~126 sessions defaulted to SPY. They now use full history, shift(1).
+- Look-ahead: leaps_pmcc recovery signal now shift(1); leftover.spread booked day-f entry on day d; sleeve_sector_value P/B used split-adjusted close × as-reported shares and now uses as_traded_close; risk_appetite_check tilt sign came from full-sample IC and is now an expanding IC (≥24 months).
+- Partial periods / expiries: wheel_calendar treated partial Dec 2026 as its own month end; futures_bonds seasonality drops the partial month and pre-inception months (prod min_count=1); largecap_criteria forward return into partial Dec is now NaN; option_zoo and spreads_window skip expiries past the data end; leftover keeps them open, marked.
+- Dividends: hedged_vrp delta hedge (and mag7_options) now pays and earns dividends; leaps_combo collar share leg adds dividends, as its docstring already said.
+- Costs: rebal_timing_score and pick_stop_score dropped the first entry cost. swing_triple_dd DTB3 lag 1. payout_scan window counted the start-bar payout. risk_appetite_check BTC weekend rows stretched the rolling windows. leaps_combo/pmcc crashed with QUOTE/tree (missing tk/divs). wheel_rsi CAP 208623.
+- Left: fetch_insider counts both a Form 4 and its 4/A. Skipping 4/A was tried and reverted, because it would drop corrections and late transactions in the live feed. A proper fix needs accession-level dedupe; user call. Long buy-hold benchmarks are price-only, consistent with wheels holding shares without dividends; wheel.py docstring says otherwise. largecap_criteria P/B split-stale. wheel_iv 60-session warmup in window. near_atl_study full-sample calm filter. leaps QQQ park has no dividends (shared leaps_buy).
+- Not rerun.

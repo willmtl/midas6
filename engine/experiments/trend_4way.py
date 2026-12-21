@@ -53,7 +53,7 @@ def stats(r):
     eq = (1 + r).cumprod()
     yrs = len(r) / 252
     return dict(cagr=eq.iloc[-1] ** (1 / yrs) - 1, sharpe=r.mean() / r.std() * np.sqrt(252),
-                mdd=(eq / eq.cummax() - 1).min())
+                mdd=(eq / eq.cummax().clip(lower=1) - 1).min())   # clip: drawdown from the 1.0 start too
 
 
 def run(c, cash, sig):

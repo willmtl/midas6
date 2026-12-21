@@ -46,7 +46,7 @@ for tk in ('SPY', 'QQQ'):
     for i in range(1, len(sess)):
         d0, d1 = sess[i - 1], sess[i]
         kind = next((k for k, v in EVENTS.items() if d1 in v), None)
-        if kind is None and ((d1 - d0).days != 1 or d0 in ALL_EV or d1 in ALL_EV):
+        if kind is None and ((d1 - d0).days != 1 or d0 in ALL_EV or d1 in ALL_EV or d1.year > 2025):   # no CPI dates for 2026
             continue
         r = trade(d0, d1)
         if r:

@@ -2,6 +2,7 @@
 May-Oct vs Nov-Apr seasonality, RSI(2) extremes. Each moves the put delta or the put size. IS <= 2023, OOS 2024+."""
 import dataclasses
 import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
 from engine import indicators as ind
 from engine.backtest import Backtest
 from engine.config import Config
@@ -15,6 +16,8 @@ ER = ~earnings_block(bt.sessions)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=ER)
 m = pd.Series(sess.to_period('M'), sess)
 k = m.groupby(m).cumcount(); n = m.map(m.value_counts())
+L = m.iloc[-1]                                                       # partial last month (data ends mid-month): full session count
+n[m == L] = len(pd.bdate_range(L.start_time, L.end_time.normalize(), freq="C", holidays=USFederalHolidayCalendar().holidays(L.start_time, L.end_time)))
 TOM = pd.Series(((k < 3) | (k >= n - 4)).to_numpy(), sess)          # first 3 / last 4 sessions of the month
 SUMMER = pd.Series(sess.month.isin(range(5, 11)), sess)
 R2 = ind.rsi(bt.t['QQQ'].ind.adj, 2).reindex(sess).ffill()

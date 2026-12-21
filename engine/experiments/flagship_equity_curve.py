@@ -13,11 +13,16 @@ G = {f"past {k}m < 0": (1 + z).rolling(k).apply(np.prod, raw=True) < 1 for k in 
 G.update({f"equity < {k}m avg": eq < eq.rolling(k).mean() for k in (6, 10)})
 
 
-def line(r):
+ND = pd.to_datetime([m["ndate"] for m in M])   # each month's return is realised at ndate
+
+
+def line(r):   # windows by realisation date, equity from the prior close (formation date, base 1.0)
     out = []
+    rr = r.set_axis(ND)
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        st = stats((1 + r[sl]).cumprod())
-        out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
+        x = rr[sl]
+        st = stats(pd.concat([pd.Series([1.0], [r.index[rr.index.get_loc(x.index[0])]]), (1 + x).cumprod()]))
+        out.append(f"{st['cagr'] * 100:6.1f} / {x.mean() / x.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     return " | ".join(out)
 
 

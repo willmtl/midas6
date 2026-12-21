@@ -12,6 +12,10 @@ from engine.metrics import stats
 FIN = 0.06
 
 
+def eq(r):   # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+    return pd.concat([pd.Series(1.0, [r.index[0] - pd.DateOffset(months=1)]), (1 + r).cumprod()])
+
+
 def main():
     M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None and m["date"] >= "2021-07-31"]
     rows = [dict(date=pd.Timestamp(m["date"]), ticker=x["ticker"], ret=x["ret"], w=x["weight"], basket=m["basket_ret"], spy=m["spy_ret"])
@@ -20,7 +24,7 @@ def main():
     n = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(data.ROOT / "news_tk_*.parquet")))])
     n = n[n.ticker.isin(set(p.ticker))].assign(t=lambda x: pd.to_datetime(x.t.str[:10]), s=lambda x: x.sent.map({"positive": 1, "negative": -1}).fillna(0))
     def feat(r):
-        x = n[(n.ticker == r.ticker) & (n.t <= r.date) & (n.t > r.date - pd.Timedelta(days=30))]
+        x = n[(n.ticker == r.ticker) & (n.t < r.date) & (n.t >= r.date - pd.Timedelta(days=30))]
         return len(x), x.s.sum(), (x.s < 0).sum()
     p[["arts", "net", "neg"]] = [feat(r) for r in p.itertuples()]
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
@@ -38,7 +42,7 @@ def main():
         L = 1 + (lev - 1) * low
         for name, l in (("news-timed", L), ("constant", pd.Series(L.mean(), index=L.index))):
             r = l * b - (l - 1) * FIN / 12
-            s = stats((1 + r).cumprod())
+            s = stats(eq(r))
             print(f"lev {lev} {name:10} mean lev {l.mean():.2f} CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
     # robustness: other lookbacks, and a placebo of random month sets of the same size
     x, y = b[low == 1], b[low == 0]
@@ -51,7 +55,7 @@ def main():
     obs = gap(low)
     pl = [gap(pd.Series(rng.permutation(low.values), index=low.index)) for _ in range(2000)]
     print(f"placebo: spread {obs:+.2%}, p {np.mean(np.array(pl) >= obs):.3f}")
-    s = stats((1 + b).cumprod())
+    s = stats(eq(b))
     print(f"baseline 1.0x CAGR {s['cagr']:+.1%} Sharpe {b.mean() / b.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%};"
           f" low-news months {int(low.sum())}/{len(low)}, basket mean low {b[low == 1].mean():+.2%} vs rest {b[low == 0].mean():+.2%}")
 

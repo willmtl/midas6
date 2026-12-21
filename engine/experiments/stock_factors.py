@@ -31,7 +31,7 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-01-10']   # keep the first sessions of y+1 so the 12-31 -> next-session return exists (live mask stays year y)
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue   # need a year of history; ticker reused or gone by February: skip
         cols.setdefault('c', {})[(tk, y)] = b.adj_close
@@ -65,7 +65,7 @@ F = {
     'rsi_low': -(100 - 100 / (1 + gain / loss)), 'ibs_low': -ibs.reindex(c.index),
     'vol_surge': dv.reindex(c.index).rolling(5).mean() / dv.reindex(c.index).rolling(60).mean(),
 }
-ew = r.where(live).mean(axis=1)
+ew = r.where(live).mean(axis=1).shift(1)   # earned-day label (r is next day's return)
 
 
 def book(score, q, side, every):
@@ -76,7 +76,7 @@ def book(score, q, side, every):
     w = w.div(w.sum(axis=1), axis=0)
     w = w.iloc[::every].reindex(w.index).ffill().where(live, 0)
     w = w.div(w.sum(axis=1), axis=0).fillna(0)
-    return (w * r.fillna(0)).sum(axis=1) - w.diff().abs().sum(axis=1) * COST
+    return ((w * r.fillna(0)).sum(axis=1) - w.diff().abs().sum(axis=1) * COST).shift(1)   # labelled by the session it is earned
 
 
 def shp(x):

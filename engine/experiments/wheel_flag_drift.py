@@ -26,7 +26,8 @@ if True:
         new = g[~g.ticker.isin(drift)]
         for i, r in g.iterrows():
             q.loc[i, "w"] = drift[r.ticker] if r.ticker in drift else (r.w / new.w.sum() * free if len(new) and new.w.sum() > 0 else 0)
-        prev = {r.ticker: q.loc[r.Index, "w"] * (1 + r.ret) / (1 + br) for r in q[q.date == dt].itertuples()}
+        h = q[q.date == dt]; gb = 1 + (h.w * h.ret).sum() / h.w.sum() if h.w.sum() > 0 else 1 + br   # basket return of the weights actually held (br is the official weights)
+        prev = {r.ticker: r.w * (1 + r.ret) / gb for r in h.itertuples()}
 
 nd = {m["date"]: m["ndate"] for m in M}
 P = {}
@@ -124,7 +125,7 @@ for name, d, a in (("no add", 0, 0),):
         e = (1 + r).cumprod()
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:40s} {' | '.join(out)}", flush=True)
