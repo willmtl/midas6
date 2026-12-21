@@ -12638,3 +12638,35 @@ Not runnable on the machine that wrote this (no ThetaData login, no index-option
    features) for the put delta. Low priority: walk-forward only, strict multiple-testing control, likely overfit.
 Running here instead: Monte Carlo / bootstrap of the wheel, Kelly sizing, crash-gap scenarios, CAD/USD effect, put skew
 from the cached chains (results below when done).
+
+### 2026-12-21 Monte Carlo, Kelly sizing and crash gaps for the QQQ wheel (scratchpad mc.py)
+Wheel = 0.20 7d puts, 0.50 calls down+intra, +roll; 30 jittered real-chain runs 2020-03..2025-12 (h_real.pkl); estimated-price
+runs (VXN Black-Scholes) for dot-com 2000-03..2002-12 and 2003-2019 (h_est.pkl, 10 seeds). Bootstrap: 21-session blocks, each
+from a random seed and start, 10,000 paths. CAGR / max DD as p5 / p25 / p50 / p75 / p95.
+| pool | horizon | CAGR | max DD | P(losing) | P(DD < -20%) | P(DD < -30%) |
+|---|---|---|---|---|---|---|
+| real 2020-25 | 1 y | 2 / 14 / 24 / 34 / 53 | -15 / -11 / -8 / -6 / -4 | 3% | 1% | 0% |
+| real 2020-25 | 5 y | 13 / 19 / 24 / 28 / 36 | -20 / -16 / -13 / -11 / -9 | 0% | 6% | 0% |
+| + dot-com est (25% of days) | 1 y | -14 / 3 / 16 / 29 / 51 | -27 / -19 / -13 / -9 / -5 | 19% | 20% | 3% |
+| + dot-com est | 5 y | 2 / 10 / 16 / 22 / 31 | -41 / -30 / -24 / -20 / -15 | 3% | 73% | 24% |
+Estimated windows alone: dot-com CAGR -8.3%, DD -44.9%, worst day -8.9%; 2003-19 CAGR 8.4%, DD -32.7% (GFC), worst day -6.5%.
+Read: the 2020-25 history alone says a -20% drawdown is a 1-in-20 five-year event; with a 25% weight on dot-com-like days
+it becomes the median five-year outcome and -30% is 1 in 4. Plan around the second row set, not the first.
+
+**Kelly / leverage** (log growth of daily returns x L, borrow above 1x at 5.5% on real, 3% on est; median across seeds):
+| L | 2020-25 CAGR / DD | dot-com est CAGR / DD | 2003-19 est CAGR / DD |
+|---|---|---|---|
+| 0.5 | 11.7 / -8.2 | -3.2 / -24.7 | 4.3 / -17.5 |
+| 1.0 | 23.8 / -16.1 | -8.3 / -44.9 | 8.4 / -32.7 |
+| 1.5 | 32.3 / -25.2 | -15.7 / -61.4 | 10.5 / -46.3 |
+| 2.0 | 40.7 / -33.6 | -23.9 / -74.4 | 12.2 / -57.7 |
+| 3.0 | 55.7 / -48.4 | -41.3 / -90.0 | 14.0 / -74.8 |
+Continuous Kelly on 2020-25 = 6.7x: meaningless, the sample has no long bear market. In a dot-com path every leverage loses
+and growth peaks below 0.5x; over 2003-19 more leverage still adds CAGR but at -58% DD for 2x. Verdict: no leverage above 1x
+(the user's no-margin rule is right); full Kelly from the recent sample would be ruinous.
+
+**Crash gaps.** QQQ since 1999-03: 59 days <= -5%, 18 <= -7% (all but 2020/2008/2001 in 2000), 1 <= -10% (2020-03-16, -12.0%).
+Instant gap with the wheel fully committed (0.20 7d put ~3% OTM, ~0.6% premium; or 100% shares + ~1% call premium):
+QQQ -7% -> put -3.4% / shares -6.0% of the account; -10% -> -6.4% / -9.0%; -15% -> -11.4% / -14.0%; -20% -> -16.4% / -19.0%;
+-25% -> -21.4% / -24.0%. The wheel is a ~1x long QQQ book on a gap; the 3% OTM cushion only helps while flat. Not covered:
+the stack's calendars and put spreads (TODO above, needs the stack code).
