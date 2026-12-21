@@ -1468,3 +1468,28 @@ Up-day threshold for both 2nd-dip rules, RSI<25 in, cash switch. CAGR / max DD.
 The 4% day is the filter: dropping it triples the trades, halves the mean trade (6.7% to 3.1%) and costs 6 pts a year on PIT with deeper drawdowns.
 
 2% day with a 30-day hold (+20% target): PIT n 978, mean 5.0%, 18.1/−41 (N=7), 16.5/−38 (N=10); ST 12.3/−46, 12.4/−42. 4% day, 30 days: PIT 19.2/−37, 18.7/−33; ST 12.8/−41, 12.0/−37. Longer holds don't rescue the 2% day; drawdowns get deeper.
+
+## Mag 7 alpha (backend/mag7.py, 2026-12-21)
+
+2013–2026, daily, 0.1% cost per turnover. The 7 names are picked with hindsight, so the fair benchmark is holding all 7 equal weight (same bias). CAGR / max DD / Sharpe.
+
+| strategy | 2013–2026 | 2013–2019 | 2020–2026 |
+|---|---|---|---|
+| QQQ | 19.0/−35/0.93 | 19.2/−23/1.17 | 18.8/−35/0.81 |
+| equal weight (benchmark) | 35.9/−49/1.27 | 37.5/−28/1.61 | 34.4/−49/1.09 |
+| momentum top 2, 63d | 50.5/−66/1.30 | 49.2/−42/1.51 | 51.8/−66/1.20 |
+| momentum top 3, 63d | 40.9/−59/1.24 | 39.7/−31/1.47 | 42.2/−59/1.13 |
+| momentum top 2, 126d | 57.1/−49/1.40 | 53.6/−31/1.59 | 60.6/−49/1.31 |
+| momentum top 3, 126d | 45.3/−50/1.32 | 44.9/−29/1.60 | 45.7/−50/1.18 |
+| momentum top 2, 252d | 55.7/−48/1.36 | 53.0/−40/1.54 | 58.4/−48/1.27 |
+| momentum top 3, 252d | 45.3/−45/1.31 | 50.0/−34/1.70 | 40.6/−45/1.08 |
+| momentum top 2, 126d, no NVDA | 42.7/−45/1.22 | 41.6/−31/1.40 | 43.8/−45/1.12 |
+| momentum top 2, 126d, no TSLA | 44.2/−43/1.33 | 43.1/−33/1.53 | 45.3/−43/1.21 |
+| **momentum top 2, 126d, QQQ > 200d else cash** | **53.4/−32/1.51** | 50.1/−26/1.62 | 56.9/−32/1.45 |
+| each above its 200d, else cash | 24.9/−34/1.25 | 26.6/−20/1.55 | 23.1/−34/1.05 |
+| equal weight + RSI(2)<10 dip tilt | 34.2/−50/1.21 | 36.3/−28/1.56 | 32.1/−50/1.02 |
+| equal weight + RSI(2)<20 dip tilt | 32.4/−50/1.16 | 35.4/−29/1.52 | 29.4/−50/0.96 |
+| equal weight, 2x names down 15%+ | 37.2/−51/1.27 | 37.3/−29/1.54 | 37.2/−51/1.12 |
+| equal weight, 2x names down 25%+ | 37.5/−49/1.28 | 38.4/−29/1.59 | 36.6/−49/1.11 |
+
+Momentum beats dip buying on the Mag 7: top 2 by 6-month return, monthly, holds up in both halves and without NVDA or TSLA. With the QQQ 200d cash switch: best Sharpe, drawdown −32 vs −49. Dip tilts add nothing. On 2026-12-18 QQQ is 1.2% below its 200d (switch says cash); top 2 by 126d: META +27%, MSFT +24%.
