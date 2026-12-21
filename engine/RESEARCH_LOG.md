@@ -12290,8 +12290,8 @@ Fixed:
 Rerun: fetch_delisted_fundamentals for existing delisted rows (targets() skips tickers that already have rows, so the bad avail dates and debt values stay until refetched); the survivorship studies.
 Unsure / not fixed:
 - indicators: BTC weekend returns are dropped by reindexing returns to SPY days; the fix would change every BTC metric.
-- weekly Sortino gate: decides whether a week is complete by weekday == 4, so a partial Friday bar counts as a closed week and a Good Friday week is dropped.
-- rates.py: the pickle fallback never expires.
+- (fixed) weekly Sortino gate: a partial Friday bar (before 16:00 ET today) no longer counts as a closed week. A Good Friday week still waits for the next week.
+- (fixed) rates.py: the pickle fallback now expires after a day. A yfinance failure then raises instead of serving stale regimes.
 - data_fetcher: the rescale check tolerance of 1e-3 lets tiny dividends splice two price bases.
 - sector_holdings: Genomics still uses ARKG's holdings while the sleeve is IDNA; the removed sleeves are still tagged.
 - news_classifier: max_tokens is tight for 25-item batches.
