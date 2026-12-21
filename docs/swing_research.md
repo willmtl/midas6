@@ -2101,3 +2101,8 @@ Shell shorts per trade (excess_126 short-side vs SPY, n 345): mean 0.40, median 
 top 10 trades = 8% of the total, top 20 = 15%; SPAC 0.41 / non-SPAC 0.39; worst trade -1.79 (2024); by year mean 2024 0.36, 2025 0.47, 2026 0.44.
 Read: OOS 2024+ Sharpe 3.0-3.15 at 20% borrow fee with 40% shells + a 5d-vol guard (25-40%), 2.85-2.98 at 30/35/45%: about 3, not robust above it.
 Guard costs CAGR (49.85 -> 44.91-46.26 with cost). Threshold picked looking at OOS (IS also 3.0-3.3). Close-based stack, guard exit cost guessed.
+
+### 2026-12-21 Name: Volatility-Guarded QQQ Options Stack with Swing Sleeve and Shell-Short Book ("Guarded Stack + Shells")
+Research only, not live. Parts: QQQ options stack (our wheel) 60%, with the pullback10 swing sleeve 5 x 6% funded from it while a trade is open;
+shell-short book 40% (auditor_scan.py shells, $5+, SPY hedged, 2% a trade, 126 sessions); guard: QQQ 5d realized vol > 40% -> stack 50% next day.
+Result (fee 20%, 0.2% switch cost): 46.26 / 3.11 / -10.33 | IS 54.72 / 3.23 | OOS 35.99 / 3.00 / -7.49. Script: swing_wheel/stack_tail_guard.py.
