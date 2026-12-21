@@ -48,6 +48,13 @@ if __name__ == "__main__":
         s0 = px["SPY"].Close.dropna()
         tp = (1 + s0.pct_change().fillna(0) * (s0 > s0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["1999":]
         tr = [q for q in T[list(EX)[-1]] if q[2] != -2 or os.environ.get("ALL25")]
+        if os.environ.get("DDLOG"):   # research: worst drawdown episodes of the N=10 book vs SPY over the same window
+            e = sim(tr, 10, .002, spy, tp, True)[3]
+            d = e / e.cummax() - 1
+            for _ in range(6):
+                t = d.idxmin(); p = e[:t].idxmax(); up = e[t:] >= e[p]; end = up.idxmax() if up.any() else e.index[-1]
+                print(f"DD {d[t]:5.0%}  peak {p.date()}  trough {t.date()}  recovered {end.date()}  SPY {spy[t] / spy[p] - 1:+4.0%}")
+                d[p:end] = 0
         raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy, tp, True, w={(x[3], x[0]): float(os.environ.get("W25", 1)) for x in tr if x[2] == -2})])))
     for x, tr in T.items():
         for N in (3, 5):
