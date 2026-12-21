@@ -1558,3 +1558,13 @@ Crash-bounce trades (+20 / 21d / no stop): 2nd dip < 35: n 167, mean 3.0%, win 5
 Momentum, monthly (CAGR / DD / Sharpe): XBI 7.9/−64/0.40; equal weight 25.6/−50/0.85 (survivor list); top 2 by 126d 21.1/−81; top 2 by 252d + XBI switch 39.7/−73; top 5 by 126d 50.2/−57/1.03, + switch 36.4/−52; top 5 by 252d 26.0/−59.
 
 Neither technique works on biotech: crash-bounce trades average 3% with −60 to −70% worst cases (binary trial and financing risk; the mega-cap edge is 6.7%), and momentum flips from 21% to 50% with the lookback and holding count, with −50 to −80% drawdowns.
+
+## Rolling Beta Drift Monitor [Pineify] (backend/beta_drift.py, 2026-12-21)
+
+Python port, default inputs (60-bar beta vs SPY, 80-bar drift history, Z 2.0/1.2, correlation floor 0.35, residual Z 1.5/0.7), daily, ST list 2010+. Bought at the next close, held 21 days.
+
+State entries (n, mean, win, excess vs SPY): BETA UP 2178, 1.2%, 57%, 0.0%; BETA DOWN 2083, 1.0%, 59%, +0.1%; DECOUPLING 494, 0.8%, 55%, +0.3%; STABLE 4433, 1.4%, 58%, +0.2%; all days 1.5%, 59%, +0.3%. Excess flips sign between 2010-17 and 2018+ for every state. Beta change over the hold after BETA UP: −0.016 (drift does not persist, slight reversion).
+
+While in state, next-day excess vs SPY annualized: BETA UP −0.4%, BETA DOWN 4.2%, DECOUPLING 4.7%, STABLE 4.3%. DECOUPLING is sticky (494 entries, 45,905 days in state).
+
+No edge: every state entry does as well as or worse than a random day. It describes the stock's relationship to SPY; it does not predict returns.
