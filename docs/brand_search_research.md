@@ -62,6 +62,14 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   backfill. 348 stored music videos (+2,041 trending rows) deleted; backup
   `engine/reports/backup/music_videos_removed.json`.
 
+## Download operations (2026-12-21)
+- `sentiment` service start: the network was not up yet, so every outgoing call in the daily loop (transcripts,
+  brand_tickers, interest) got "Connection refused", then the loop slept 4h. Transient; later connections work.
+- ProtonVPN exit IP is blocked by YouTube (`IpBlocked` on the first video): no transcripts through the VPN.
+- Through the IPRoyal rotating proxy (`proxy.env`, `--threads 8`): 10M+ view videos: 367 transcripts fetched in
+  two passes, 236 without captions, 134 still blocked after 6 tries each (about 1 in 5 attempts passes).
+  The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
+
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`).
 - `interest` refetches brands with no data every run (wastes requests only).
