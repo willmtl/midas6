@@ -59,7 +59,7 @@ for tp, sl, H in ((.2, -9, 21), (9, -9, 21), (.2, -.3, 21), (.2, -9, 42), (.3, -
               pd.Series(c[i + 1:i + days(o, h, l, i, H, tp, sl) + 1] / o[i + 1], ix[i + 1:i + days(o, h, l, i, H, tp, sl) + 1]))
              for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and not (no25 and "25" in k)]
         r = np.array([x[4] for x in q]) * 100
-        _, cg, md = sim(q, 10, .002, spy, True, True)
+        _, cg, md, _ = sim(q, 10, .002, spy, True, True)
         print(f"tp {tp:<3} sl {sl:<4} H {H}  {'no RSI<25' if no25 else 'all rules':<9}  n {len(r):>3}  {r.mean():5.1f}% {(r > 0).mean():4.0%} {r.min():5.0f}%   portfolio {cg:5.1f}% {md:4.0f}%")
 
 print("\nPIT sizing / ranking (+20, no stop, 21d, idle in SPY, 0.2% cost): CAGR / max DD")

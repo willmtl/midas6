@@ -21,7 +21,7 @@ def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
                 s = min(cash * P[d], prev / N * (w or {}).get((t, a), 1)); cash -= s / P[d]; op.append((t, z, s, r, path)); n += 1
         prev = cash * P[d] + sum(p[2] * p[4].asof(d) for p in op); eq.append(prev)
     e = pd.Series(eq, spy.index)
-    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min()
+    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min(), e
 
 
 if __name__ == "__main__":
