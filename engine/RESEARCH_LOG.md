@@ -12616,3 +12616,25 @@ TODO (future, needs Polygon or ThetaData intraday 2020+, not on this machine):
    for oversold closes. Judge on the full metric set (Omega TODO), 2020-23 vs 2024+.
 3. Multiple-testing control: count every feature x target x timeframe and require a pass in both halves plus a
    Bonferroni or false-discovery check before adopting anything.
+
+### 2026-12-21 TODO: untested ideas (from a review of what has not been tried; full metric set on each)
+Not runnable on the machine that wrote this (no ThetaData login, no index-option or intraday 2020+ data, no live account):
+1. **Live paper test of the whole system** (stack + pullback10 sleeve) for 2-3 months: fills, slippage, bot errors, vs the
+   backtest on the same days. The most important check; every number so far is a backtest.
+2. **Index options instead of QQQ** (NDX, XND mini, cash-settled European): no assignment, no early exercise, no dividend
+   risk. Rerun the wheel as pure put selling on NDX/XND chains; compare fees, spreads and the result vs QQQ + assignment.
+3. **Jade lizard / put ratio spreads** on QQQ 7d (e.g. short 0.20 put + short 0.20/0.10 call spread; or 1x2 put ratio
+   0.30/0.15): more premium on the same collateral; check the slide and gap days.
+4. **Selling a call while flat** (cash-secured put + 0.10-0.15 call, i.e. a strangle) in choppy/calm regimes. Needs a
+   margin-type account; check the rally days that hurt it (2023, 2025).
+5. **Fear and breadth signals for the put delta / pullback10:** CBOE equity put/call ratio, AAII bull-bear spread,
+   NAAIM, % of S&P 500 above 50d/200d. Same pass rule as the 46-entry-signal test (both halves, |t|>2).
+6. **Academic intraday effects on QQQ** (needs 2020+ 1-5 min data): (a) intraday momentum, first 30 min return
+   predicting the last 30 min (Gao, Han, Li, Zhou 2018); (b) overnight vs intraday split of returns, and whether selling
+   puts at the close (holding overnight) vs the morning captures it.
+7. **Taxes and account type:** after-tax result of weekly option selling (business vs capital treatment, registered vs
+   margin account, US 1256 index-option treatment where it applies). Needs the user's jurisdiction and account rules.
+8. **Machine-learning combination** of all failed single signals (gradient boosting on the 46 entry features + regime
+   features) for the put delta. Low priority: walk-forward only, strict multiple-testing control, likely overfit.
+Running here instead: Monte Carlo / bootstrap of the wheel, Kelly sizing, crash-gap scenarios, CAD/USD effect, put skew
+from the cached chains (results below when done).
