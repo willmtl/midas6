@@ -12672,3 +12672,14 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - reports/months, experiments/seasonality, month_seasonality2, return_seasonality, september_effect, themes.countries: `resample("ME").last().pct_change()` counted the partial Dec 2026 (data to 12-21) as a full December. Last month dropped before resampling.
 - Left as is: equity-curve Sharpe uses (sharpe3, rebal_timing_score, blend_books, ts_diagnostics, wheel_stack_late, wheel_flag_mix, _cmp_1550_*): partial month is a real partial return there, minor; wheel_monthly.csv is month-to-date by design.
 - Not rerun.
+
+## (41) 2026-12-21 bug sweep: 60 most recently changed unreviewed scripts (3 agents)
+- stack_ad_crash_selective: past-month move included the entry close (look-ahead); now to prior close.
+- dd_beta_split: SPY leg ran close s to s+HOLD vs stock next open; SPY now from the same open.
+- OOS slices started at the first 2024 session (dropped its return): wheel_itm_buyback, wheel_mid_lev, wheel_roll_untested; stack_parts OOS %/yr now sums daily P&L.
+- Expiry/exit past data end booked as finished: dcal_video (skipped), flyagonal (skipped).
+- Partial last period: gap_week_qqq (partial week), calendar_windows (2026-12-21 taken as last day of year).
+- election_winner baseline counted NaN forward windows as False; dropped.
+- ha_msft_streak: 252d high with min_periods=1 (31d high at start), now NaN warmup; buy-hold bp/day exponent off by one.
+- Left: dcal_video CAGR over traded weeks only (book design); no_top_wick_nextday up50/up200 False in warmup; sortino_peak_sell trades signal close (descriptive); stack_new_techniques shared OOS convention; dd_buy_breakdown/ha_crash_rebound_universe 252d high from listing; dumb_money_dips BTC calendar vs Nasdaq trading days; ^IRX unshifted (negligible); zerodte_long crashes on 1-row q.
+- Not rerun.

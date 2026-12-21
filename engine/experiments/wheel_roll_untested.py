@@ -44,7 +44,7 @@ V = {'final wheel (any drop)': None} \
        for x in (0.01, 0.02, 0.03)}
 out, IS = [], lambda e: e[e.index <= '2023-12-31']
 for k, r in V.items():
-    e, log = (e0, log0) if r is None else W(**r); s = stats(e); s1, s2 = stats(IS(e)), stats(e[e.index >= '2024-01-01'])
+    e, log = (e0, log0) if r is None else W(**r); s = stats(e); s1, s2 = stats(IS(e)), stats(e[e.index >= e.index[e.index <= '2023-12-31'][-1]])  # OOS from the prior year-end close
     out.append(f"{k:38s} {s['cagr'] * 100:6.2f} {s['sharpe']:5.2f} {s['max_dd'] * 100:7.2f}   IS {s1['cagr'] * 100:6.2f}/{s1['sharpe']:4.2f}"
                f"  OOS {s2['cagr'] * 100:6.2f}/{s2['sharpe']:4.2f}  rolls {sum(x[1] == 'rolled' for x in log):3d}")
 buys = sorted(x[0] for x in log0 if x[1] in ('rolled', 'rolled C'))

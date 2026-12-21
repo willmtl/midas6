@@ -3,7 +3,7 @@ put spread + weekly double calendar, stack realism all-in, 2026-12-19 (user: "bu
 Placebo: same number of random months, 20 seeds. Months not chosen: no new put (an open one runs to expiry).
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_ad_crash_selective.py"""
 src = open('engine/experiments/stack_realism.py').read()
-legs = """allf = sorted(HB['first']); r21 = S / S.shift(21) - 1
+legs = """allf = sorted(HB['first']); r21 = (S / S.shift(21) - 1).shift(1)  # to the prior close: the put is bought at d's close
 V = {'wheel alone': 0 * e, 'A+D daily': pA + pD, 'A+D + 3% put every month': pA + pD + pH}
 for x in (0.0, 0.03, 0.05, 0.07):
     HB['first'] = set(d for d in allf if r21[d] >= x)
