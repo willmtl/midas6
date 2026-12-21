@@ -1,6 +1,7 @@
 """Leg-size grid on the live stack alone (calendar count c, held spread a, put spread m), wheel with main's bug fixes."""
 import numpy as np, pandas as pd
-G = pd.read_csv('/app/engine/.cache/stack_grid.csv', index_col=0, parse_dates=True)
+import sys
+G = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else '/app/engine/.cache/stack_grid.csv', index_col=0, parse_dates=True)
 def st(y):
     e = (1 + y).cumprod()
     return (e.iloc[-1] ** (252 / len(y)) - 1) * 100, (e / e.cummax() - 1).min() * 100, y.mean() / y.std() * np.sqrt(252)
