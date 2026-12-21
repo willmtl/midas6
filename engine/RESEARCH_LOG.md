@@ -12453,3 +12453,36 @@ sells tail risk. Omega uses the whole return distribution.
   **gain-to-pain** (sum of monthly returns / |sum of negative months|). Reference implementation: `allm()` in the note below.
 - Re-rank the headline candidates by Omega: stack (VIX>13 calendar gate), stack + pullback10, the round-4 overlay, the
   no-margin fixed mix, H4 vs the 0.20 wheel, shell shorts. Flag any pick whose rank changes between Sharpe and Omega.
+
+### 2026-12-21 Omega on the no-margin mix, and walk-forward MPT weights (bare wheel as the stack)
+**Omega (daily, L=0; monthly)** added to the mix run above, median of 30 seeds:
+| stack | mix | Sharpe | Omega daily | Omega OOS | Omega monthly |
+|---|---|---|---|---|---|
+| 0.20 | wheel alone | 1.57 | 1.49 | 1.49 | 4.37 |
+| 0.20 | fixed 49/20/7/12/12 | 1.95 | 1.48 | 1.48 | 5.03 |
+| 0.20 | by market type | 2.00 | 1.47 | 1.46 | 5.05 |
+| H4 | wheel alone | 1.66 | **1.40** | 1.39 | 4.28 |
+| H4 | fixed | 2.02 | 1.47 | 1.44 | 5.12 |
+Read: daily Omega does not rise with the mix (the sleeves cut big and small days alike); monthly Omega does (+0.7).
+**H4 ranks below the plain 0.20 wheel on Omega** (1.40 vs 1.49 daily, 4.28 vs 4.37 monthly) although its Sharpe is higher:
+the ATM half earns more on average with more frequent down days. Rank flip, as the Omega TODO asked to flag.
+Sleeves alone, Omega daily / monthly: MR 1.15 Sharpe n/a here; BTC 1.29 / 2.38; XLE 1.25 / 2.65; basket 1.28 / 2.82.
+
+**Walk-forward MPT** (scratchpad mpt.py): wheel = mean of the 30 seeds' daily returns, + MR, BTC, XLE, basket. Long-only, sum 1,
+cap 0.6 (0.4 tried), refit monthly on data to the prior month end (expanding, first fit after 12 months, so 2021-03+), covariance
+shrunk 50% to its diagonal, 0.2% per unit turnover. Same window for all rows. CAGR / DD / Sharpe / Sharpe 2023+ / Omega daily / Omega monthly / slide:
+| weights | CAGR | DD | Sharpe | OOS | Om d | Om m | slide | avg weights wheel/MR/BTC/XLE/basket |
+|---|---|---|---|---|---|---|---|---|
+| **fixed 49/20/7/12/12** | 16.1 | -9.8 | **1.57** | **1.91** | **1.37** | **3.86** | +5.0 | .49/.20/.07/.12/.12 |
+| equal 1/5 | 14.4 | -14.0 | 1.28 | 1.83 | 1.26 | 2.65 | -3.8 | .20 each |
+| inverse vol | 12.8 | -8.3 | 1.52 | 1.80 | 1.33 | 3.42 | +5.0 | .20/.31/.05/.14/.30 |
+| min variance | 10.3 | -7.2 | 1.38 | 1.55 | 1.30 | 2.98 | +5.1 | .14/.43/.01/.04/.38 |
+| equal risk contribution | 12.9 | -8.5 | 1.52 | 1.82 | 1.32 | 3.39 | +4.4 | .21/.31/.06/.14/.28 |
+| max Sharpe, raw means | 12.6 | -9.0 | 1.42 | 1.78 | 1.31 | 3.16 | +2.1 | .33/.24/.06/.09/.28 |
+| max Sharpe, means shrunk 50% | 11.2 | -7.8 | 1.43 | 1.68 | 1.31 | 3.13 | +4.2 | .21/.36/.03/.06/.35 |
+| max Omega | 14.0 | -10.3 | 1.36 | 1.67 | 1.33 | 3.27 | +1.9 | .57/.21/.05/.08/.10 |
+| wheel alone | 20.3 | -14.1 | 1.42 | 1.63 | 1.40 | 3.71 | +10.9 | |
+Read: **refuted.** Every MPT weighting is below the fixed split on Sharpe, OOS Sharpe and Omega. The covariance-based ones
+(min variance, inverse vol, ERC) underweight the wheel because its daily marks swing most, and the wheel is the best stream;
+mean-based ones chase the last year. Same lesson as rounds 7, 8 and 12 above. Keep fixed weights, wheel near half.
+(Window starts 2021-03, so its CAGRs sit below the 2020-03 mix table; the comparison is within the table.)
