@@ -11442,3 +11442,18 @@ Medians beside means, IS 2019-22 / OOS 2023+, ex-NVDA, ex-top-10% events. TSLA a
 - Verdict: no turning day that holds in both halves. 2019-22 = drops keep falling, rips fade; 2023+ = drops bounce,
   rips keep going (buy-the-dip regime). The only parts that agree in both halves are tiny (<0.5%, d1-d3 bounce after
   a 5d drop, d1 give-back after a 5d rip) and won't clear costs. Not adopted.
+
+## 2026-12-21 Momentum trade with Sharpe 3? Sleeve search beside the live stack (engine/experiments/momentum_sharpe3.py, report engine/reports/momentum_sharpe3.md)
+User goal: a momentum-based trade with Sharpe 3. Already refuted here before (not redone): market intraday momentum
+(Gao et al., 2026-12-15), ORB, TSMOM / SMA / Donchian (Sharpe 0.4-0.9), PEAD (survivorship), top-10 continuation and
+reversal (2026-12-21 above). New: 108 sleeves on the point-in-time top 30 S&P (top10_pit.py now also writes
+top30_sp_pit.json): score raw / residual-vs-SPY / residual over its vol, L = 63/126/252 (skip 21), k = 3/5/10, rebalance
+5/21 sessions, long k best minus beta x SPY or k best minus k worst beta-hedged; 5 bp a side; overlaid on the stack
+(stack_equity.csv 'A+3D take 4x, wait', copied from the rotation-ckl-366d worktree: all 2.36, IS 2.57, OOS 2.20) at
+w = 0.25..2, w picked IS 2020-03..2022.
+- Best standalone sleeve: raw 126d top 3, H=5, long hedged: Sharpe IS 1.47, OOS 0.52 (corr with stack 0.15).
+  Residual momentum no better (res 126d k=3: IS 1.10, OOS 0.69). Long-short books die OOS (-0.4..+0.2).
+- Best overlay: stack + 0.25 x that sleeve: IS 2.84, OOS 2.05, all 2.38, vs stack OOS 2.20. Every one of the 108
+  overlays has OOS below the stack's 2.20 (best 2.13). IS selection picks 2020-22 momentum that didn't persist.
+- Verdict: no momentum trade reaches Sharpe 3, standalone (max 1.47 IS / 0.7 OOS) or as a stack overlay. Momentum on
+  US megacaps is a 2020-22 effect plus NVDA. Not adopted.

@@ -29,6 +29,7 @@ top = {str(d.date()): r.dropna().nlargest(10).index.tolist() for d, r in cap.ite
 json.dump(top, open('engine/.cache/top10_pit.json', 'w'))
 NON_SP = ['TSM', 'BABA', 'ASML', 'NVO', 'SKHY', 'SPCX', 'ANT']   # US-listed but not S&P 500 members (ADRs, fresh IPOs)
 json.dump({str(d.date()): r.drop(NON_SP, errors='ignore').dropna().nlargest(10).index.tolist() for d, r in cap.iterrows()}, open('engine/.cache/top10_sp_pit.json', 'w'))
+json.dump({str(d.date()): r.drop(NON_SP, errors='ignore').dropna().nlargest(30).index.tolist() for d, r in cap.iterrows()}, open('engine/.cache/top30_sp_pit.json', 'w'))   # candidates are the top 40 each quarter: 30 is safe
 for d in ('2020-01-02', '2021-01-04', '2022-01-03', '2023-01-03', '2024-01-02', '2025-01-02', '2026-01-02', max(top)):
     print(d, top.get(d)); 
 print(len(cand), 'candidates')
