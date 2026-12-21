@@ -11461,3 +11461,17 @@ w = 0.25..2, w picked IS 2020-03..2022.
   re-simulated options): exposure hi/lo on QQQ L-day return > 0 or the stack's own trailing L-day return > 0, L =
   21..252. Best IS: stack 63d on 1.5 off 1, 2.61 / OOS 2.19; best OOS QQQ 21d on 1.5 off 1, 2.24 (vs 2.57 / 2.20).
   At most +0.04 Sharpe: noise. Sharpe 3 not reachable with momentum on this data; the stack (2.36) stays the best.
+
+## 2026-12-21 Crypto momentum beside the stack (engine/experiments/crypto_momentum.py, report engine/reports/crypto_momentum.md)
+Sharpe-3 goal, untested market. EODHD daily crypto (Polygon's plan only reaches 2024), 10 coins picked by size today
+(BTC ETH SOL XRP LTC ADA DOGE BCH LINK XLM: survivorship flatters XS), first 90 days per coin dropped, 10 bp a side,
+cash at 0%. Sleeves: TSMOM BTC/ETH L = 10..200, XS top 1/3/5 by L = 7..90 with an absolute filter, two unselected
+ensembles (every coin x L = 10/20/50/100/200, inverse-vol, long/cash and long/short). Overlay stack + w x sleeve
+(weekend P&L on the next session), w picked IS 2018..2022 (stack IS 2.57 / OOS 2.20).
+- Crypto is uncorrelated with the stack (corr -0.09..0.11): first sleeve family that lifts IS to 3.
+- Best IS: ensemble long/short w=1: 3.03 IS / 1.96 OOS; XS top 3 30d w=0.1: 3.01 / 2.22 (all 2.57); XS top 3 7d
+  2.96 / 2.25; XS top 3 14d 2.94 / 2.27. Sleeves alone: XS top 3 30d 1.31 IS / 0.65 OOS (dd -80%); ensembles 1.17-1.20
+  IS / 0.20-0.71 OOS (dd -16..-19%).
+- Most robust sleeve: TSMOM BTC 20d 0.99 IS / 1.01 OOS (dd -54%), overlay w=0.1: 2.72 IS / 2.35 OOS / 2.51 all.
+- Verdict: Sharpe 3 only in-sample (selection over ~35 sleeves); OOS overlays reach 2.35 at best (+0.15 over the
+  stack). Candidate worth keeping: stack + 10% BTC 20d trend (2.51 all), not Sharpe 3.
