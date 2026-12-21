@@ -1,37 +1,74 @@
 """Fetch transcripts for stored videos that don't have one yet (English if available, else the first listed).
 
 Not the Data API (its captions endpoint only serves your own videos): scrapes YouTube, no quota but may be IP-blocked.
+Only the player API answer and the caption text are downloaded, never the watch page or the video.
+--threads N needs a rotating proxy in TRANSCRIPT_PROXY (a new IP per request): a blocked video is retried, not the end.
 """
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from django.core.management.base import BaseCommand
+from django.db import connection
 from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api._transcripts import TranscriptListFetcher
 from youtube_transcript_api.proxies import GenericProxyConfig
 from youtube_transcript_api._errors import CouldNotRetrieveTranscript, NoTranscriptFound, RequestBlocked, YouTubeRequestFailed
 
 from youtube.models import Video
 
+# The library loads the ~330 KB watch page only to read the player API key, which is public and fixed: skip it
+# (~10x less proxy data). shortcut: breaks if YouTube rotates the key; then drop this line.
+TranscriptListFetcher._fetch_video_html = lambda self, video_id: '"INNERTUBE_API_KEY": "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"'
+
 
 class Command(BaseCommand):
     help = "Fill Video.transcript for videos not fetched yet"
 
-    def handle(self, **_):
+    def add_arguments(self, parser):
+        parser.add_argument("--min-views", type=int, default=0)
+        parser.add_argument("--threads", type=int, default=1)
+
+    def handle(self, min_views, threads, **_):
         proxy = os.environ.get("TRANSCRIPT_PROXY")  # the vpn service, so YouTube blocks a VPN address, not the home one
-        api = YouTubeTranscriptApi(proxy_config=GenericProxyConfig(http_url=proxy, https_url=proxy) if proxy else None)
-        for v in Video.objects.filter(transcript__isnull=True).order_by("-week", "-views"):
+        todo = Video.objects.filter(transcript__isnull=True, views__gte=min_views)
+        todo = list(todo.order_by("-views") if threads > 1 else todo.order_by("-week", "-views"))
+
+        def fetch(v):
+            api = YouTubeTranscriptApi(proxy_config=GenericProxyConfig(http_url=proxy, https_url=proxy) if proxy else None)
             try:
-                tl = api.list(v.video_id)
-                try:
-                    t = tl.find_transcript(["en"])
-                except NoTranscriptFound:
-                    t = next(iter(tl))
-                v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()), t.language_code
+                for attempt in range(3 if threads > 1 else 1):
+                    try:
+                        tl = api.list(v.video_id)
+                        try:
+                            t = tl.find_transcript(["en"])
+                        except NoTranscriptFound:
+                            t = next(iter(tl))
+                        v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()), t.language_code
+                        break
+                    except (RequestBlocked, YouTubeRequestFailed) as e:
+                        if threads == 1:
+                            raise
+                        self.stderr.write(f"{v.video_id}: {type(e).__name__}, attempt {attempt + 1}")
+                    except (CouldNotRetrieveTranscript, StopIteration):
+                        v.transcript = ""  # disabled, none, private or age-restricted: don't retry
+                        break
+                else:
+                    return  # blocked on every IP: stays null, retried next run
+                v.save(update_fields=["transcript", "transcript_lang"])
+                self.stdout.write(f"{v.video_id}: {v.transcript_lang or '-'} {len(v.transcript)} chars")
+            finally:
+                if threads > 1:
+                    connection.close()  # one DB connection per worker thread otherwise
+
+        if threads > 1:
+            with ThreadPoolExecutor(threads) as pool:
+                list(pool.map(fetch, todo))
+            return
+        for v in todo:
+            try:
+                fetch(v)
             except (RequestBlocked, YouTubeRequestFailed) as e:
                 self.stderr.write(f"stopped at {v.video_id}: {type(e).__name__}")
                 return
-            except (CouldNotRetrieveTranscript, StopIteration):
-                v.transcript = ""  # disabled, none, private or age-restricted: don't retry
-            v.save(update_fields=["transcript", "transcript_lang"])
-            self.stdout.write(f"{v.video_id}: {v.transcript_lang or '-'} {len(v.transcript)} chars")
             time.sleep(10)  # stay under YouTube's rate limit; when blocked anyway the service retries after its 4h sleep

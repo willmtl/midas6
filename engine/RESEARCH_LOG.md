@@ -10380,6 +10380,12 @@ Runs after wheel_live.py in the 15:30-16:00 window (`docker compose run --rm ove
 0.10/0.02 on held-no-call days (min(2x, 15%/width) shares), D weekly 0.15 double calendar 7d/30d at 1% debit, H monthly
 30-DTE 3% OTM put 0.5x. One BAG combo per action at mid, orderRef ovl-*, legs in overlays_state.json; wheel_live ignores
 those legs/orders. No A/D when excess liquidity < 20% NetLiq. Unit-tested offline only; paper trade before live.
+## Day after quarterly witching (2026-12-19)
+`calendar_windows.py` new window `post_witching_day`: Fri close to next session close after Mar/Jun/Sep/Dec third Friday.
+- SPX n307 -0.12% win 41%, excess -0.15 t -2.5; eras 1950-92 -0.24 t -3.7 / 1993-08 -0.16 t -1.1 / 2009+ +0.08 t 0.5.
+- NDQ excess -0.15 t -1.7; 2009+ +0.15 t 1.0. RUT -0.18 t -1.5; 2009+ +0.08 t 0.4.
+Verdict: the old post-witching Monday dip was real before 1993, but it has been gone (sign flipped) since 2009. Not tradable either way. Same as the week after witching.
+
 ### Darvas box (youtube Q8DzFbBiC_4, Algo Street): refuted except BTC in-sample (2026-12-19)
 
 `engine/experiments/darvas.py`. Box = high not exceeded for 3 days (top), then lowest low holding 3 days (bottom); buy
@@ -11323,6 +11329,8 @@ New puts only while QQQ's switch is on. cagr / sharpe / max dd, all | IS <=2023 
 - EMA 100/200: 26.48 / 1.69 / -10.03; EMA 50/200: 26.24 / 1.68 / -10.08
 Verdict: refuted. Every gate cuts CAGR and drawdown barely moves (-9.1 to -10.1 vs -9.6; SMA200 -17.8); 2022 drops from 26.6% to 0-3% (the wheel earned its 2022 selling puts in the bear). The cache had chains to 2026-12-19 (no ThetaData key in the container).
 
+## 2026-12-21: blending the final wheel with the stock books (backend/blend_books.py)
+2020-03 to 2026-12, monthly rebalance, 0.1% turnover cost. Wheel alone 31.3%/-10%. 60 wheel / 20 crash-bounce / 20 momentum 32.3%/-14%. 90 wheel / 10 momentum (PIT top 10) 32.7%/-12%, Sharpe 1.87, worst year +20%. A weight grid picked on 2020-23 keeps 80-95% wheel and 0-5% crash-bounce. 2024+ OOS: 90/10 28.8% vs wheel 28.9%, so momentum only diversifies. Full tables in docs/swing_research.md.
 ## 2026-12-21 Monthly 0.20/0.05 put spread on sideways high-vol stocks (engine/experiments/hivol_sideways_spread.py), refuted
 Only 27 names / 425 trades / 80 months pass the liquidity filter for a 0.05-delta 30 DTE wing (chain cache, survivor-biased, EOD chains).
 Book = equal weight per month, spread on max risk (full risk deployed), naked on strike. CAGR/Sharpe/DD all | IS 2020-23 | OOS 2024+:
@@ -11390,3 +11398,41 @@ Entry confirmations, per trade (IS 2017-23 n / mean / big win >= +15% / big loss
 - low holds 5 sessions + QQQ < 200d: 100 / 9.21 / 39% / 6% / -3.8 / -11.0 | 23 / 16.98 / 74% / 0% / -2.7 / -5.5
 - k0 / k2 + both filters: IS 10.07 / 9.59 | OOS 8.80 / 12.85 (15 trades)
 Pullback entry is the best dip avoider in both periods; breakout confirmation hurts. Real switch on pullback entries: running.
+
+## 2026-12-21 Avoiding bad playbook trades
+
+Playbook on the point-in-time top 100, 2017+ (464 trades). bad = ≤ −10%, big = ≥ +20% (target). Features at the signal close,
+split into quintiles with edges from 2017-23, checked on 2024+ (bad%/big% per quintile, low → high):
+
+| feature | 2017-23 | 2024+ |
+|---|---|---|
+| drop from 252d high | 15/42 18/25 7/33 4/29 3/16 | 0/72 9/23 22/11 8/12 6/6 |
+| RSI | 19/33 14/38 6/32 3/23 5/19 | 5/50 20/33 7/13 5/9 12/15 |
+| signal-day return z | 16/40 16/25 8/17 5/33 0/32 | 5/59 5/29 25/5 20/10 0/11 |
+| ATR 20d | 10/11 8/11 8/29 14/37 7/58 | 13/9 7/11 4/24 8/58 17/50 |
+| SPY drawdown | 1/58 5/37 7/23 17/13 16/14 | – 0/100 0/100 5/21 13/21 |
+| SPY 5d return | 4/52 7/35 6/20 16/15 14/23 | 0/86 0/67 0/20 22/8 10/40 |
+| signals the same day | 22/17 7/33 5/29 0/31 1/47 | 15/32 11/11 0/50 – 0/8 |
+
+Stock features (drop, RSI, z, gaps, MA50, r21/r63, volume, CLV) flip between periods: the deep-drop bucket holds both the
+biggest wins and the bad trades. Only market context is stable: bad trades come when SPY is calm/up (a lone stock crash),
+not when the market sells off. By period, SPY 5d ≤ 0: bad 13→9% / 8→7% / 9→4% (2017-19 / 2020-23 / 2024+), big kept or up.
+
+In the no-hindsight mix (playbook N=10, idle cash in the PIT book, 2018+ | 2018-19 | 2020-23 | 2024+):
+
+| filter | trades 17-23 / 24+ | bad | PIT10 | PIT20 |
+|---|---|---|---|---|
+| none | 364 / 100 | 9% / 9% | 49.0/−42 \| 33.4 \| 68.3 \| 36.3/−35 | 47.7/−45 \| 37.4 \| 53.7 \| 46.8/−32 |
+| SPY 5d ≤ −1.2% | 217 / 54 | 6% / 0% | 49.0/−42 \| 32.6 \| 68.1 \| 37.1/−34 | 47.6/−44 \| 34.2 \| 52.5 \| 50.5/−31 |
+| SPY 5d ≤ −0.5% | 240 / 61 | 7% / 5% | 48.3/−42 | 47.1/−44 \| … \| 49.8/−31 |
+| SPY 5d ≤ 0 | 248 / 71 | 7% / 4% | 48.1/−42 | 45.8/−44 |
+| ≥ 2 signals that day | 245 / 53 | 3% / 4% | 51.3/−40 \| 33.8 \| 82.1 \| 28.1/−35 | 49.8/−43 \| 39.0 \| 65.7 \| 37.6/−32 |
+| SPY 5d ≤ 0 and ≥ 2 signals | 181 / 49 | 3% / 4% | 48.7/−36 | 46.1/−39 |
+| SPY below 200d | 259 / 37 | 6% / 3% | 49.6/−40 \| … \| 27.0/−36 | 46.9/−43 |
+| SPY ≥ 10% off high | 222 / 4 | 5% / 0% | 48.5/−40 | 46.3/−43 |
+
+Bad trades can be avoided: SPY 5d ≤ −1.2% (skip signals when the market is not down the past week) cuts bad trades 9% → 6% / 0%
+and lifts 2024+ (+1 / +4 pts) with 40% fewer trades, same CAGR overall; 2018-19 loses 1-3 pts. "≥ 2 signals that day" cuts
+bad trades most (3-4%) and wins 2020-23 big, but loses 8-9 pts in 2024+ (it is a crash-day filter: 2024+ has few). None
+raises the mix overall: skipped slots go to the book, which earns about what an average trade does. Pick: SPY 5d ≤ −1.2%
+when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered otherwise.
