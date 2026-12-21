@@ -131,12 +131,12 @@ def bars_5m(tk, day):
 
 
 def splits(tk):
-    return _cached(f"splits/{tk}_{dt.date.today():%Y%m}", lambda: pd.DataFrame(
+    return _cached(f"splits/{tk}_{dt.date.today():%Y%m%d}", lambda: pd.DataFrame(
         _polygon("/v3/reference/splits", ticker=tk, limit=1000), columns=["execution_date", "split_from", "split_to"]))
 
 
 def dividends(tk):
-    return _cached(f"dividends/{tk}_{dt.date.today():%Y%m}", lambda: pd.DataFrame(
+    return _cached(f"dividends/{tk}_{dt.date.today():%Y%m%d}", lambda: pd.DataFrame(
         _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"]))
 
 
@@ -150,7 +150,7 @@ def earnings(tk):
         rows = [(e.get("reportDate"), e.get("beforeAfterMarket"), e.get("epsActual"), e.get("epsEstimate"),
                  e.get("surprisePercent")) for e in hist.values() if e.get("reportDate")]
         return pd.DataFrame(rows, columns=["report_date", "when", "eps_actual", "eps_estimate", "surprise_pct"])
-    return _cached(f"earnings/{tk}_eps_{dt.date.today():%Y%m}", build)
+    return _cached(f"earnings/{tk}_eps_{dt.date.today():%Y%m%d}", build)
 
 
 def fred(series):
@@ -159,7 +159,7 @@ def fred(series):
         df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
         df.columns = ["date", "value"]
         return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
-    return _cached(f"fred/{series}_{dt.date.today():%Y%m}", build).set_index("date")["value"].ffill()
+    return _cached(f"fred/{series}_{dt.date.today():%Y%m%d}", build).set_index("date")["value"].ffill()
 
 
 # ---- options (ThetaData) ----
@@ -247,7 +247,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     """Like chain_eod but the NBBO at hhmm ET (the closing NBBO runs to 16:15 for ETF options, too wide to trade):
     one bulk quote per session, every expiration <= max_dte. One parquet per ticker-year."""
     def build():
-        days = bars(tk, f"{year}-01-01", f"{year}-12-31").index
+        days = bars(tk, f"{year}-01-01", min(f"{year}-12-31", str(dt.date.today() - dt.timedelta(days=1)))).index   # settled sessions; a fixed end cached the first fetch forever
         def one(d):                                              # per-day cache: a dropped fetch resumes
             return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}", lambda: fetch(d))
         def fetch(d):
@@ -269,13 +269,15 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
                             if "Corrupt FIT" not in str(y):
                                 raise
                             print(f"  chain_at {sym} {d:%Y-%m-%d} {e}: corrupt, skipped")
-                    df = pd.concat([q_or_skip(e) for e in exps], ignore_index=True)
+                    parts = [p for p in map(q_or_skip, exps) if p is not None]
+                    df = pd.concat(parts, ignore_index=True) if parts else None
                 if df is not None and len(df):
                     df = df[(df.expiration - d).dt.days <= max_dte]
                     return df.assign(date=d)[["date", "expiration", "strike", "right", "bid", "ask"]]
             return pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
         with ThreadPoolExecutor(int(os.environ.get("THREADS", 2))) as ex:
-            return pd.concat([x for x in ex.map(one, days) if x is not None], ignore_index=True)
+            parts = [x for x in ex.map(one, days) if x is not None]
+            return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
     df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float})
 
