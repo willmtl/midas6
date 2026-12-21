@@ -12408,3 +12408,32 @@ Report CAGR / DD / Sharpe, worst day / month / year, and which sleeve drove the 
    Pass only if it beats the fixed mix of step 1 OOS (2023+) in Sharpe and is not worse in the 2021-22 slide. Fresh-seed or
    jittered check as for H4. Earlier lessons: vol targeting and rolling risk parity cut Sharpe (they underweight the stack);
    calendars only when VIX > 15 cut the stack DD from -15 to -11 at higher Sharpe.
+
+### 2026-12-21 No-margin mix, fixed vs by market type, with the bare wheel as the stack (partial run of the TODO above)
+Stack stand-in: my real-chain QQQ wheel (0.20 7d puts, 0.50 calls on down+intra days, +roll, 30 jittered seeds, 2020-03..2025-12),
+plain 0.20 and H4. No calendars / put spreads / pullback10 (files absent here), so absolute Sharpe is below the stack's.
+Sleeves: MR K5 above 200d (sharpe3.py rule), BTC 20d trend with weekends compounded into the next session and 10 bp per switch,
+XLE 'down' wheel and the 23-name non-tech basket (or KO/PEP/JNJ/XOM) from wheel_diversify_equity*.csv. Weights sum to <= 1, no margin,
+daily rebalance, 0.2% per unit of weight change, cash at 0. Regimes on the prior close (calm 722 / choppy 426 / slide 320 days).
+Table weights: calm .60/.15/.10/.15, choppy .50/.20/.05/.25, slide .40/.10/.025/.30 (+.175 cash); XLE and basket split equally.
+Sleeves alone 2020-03..2025-12 (CAGR / DD / Sharpe, corr to wheel): MR 8.9 / -7.5 / 1.15 (0.29); BTC 45.7 / -53.8 / 1.09 (0.07),
+was 43.9 / -46.1 / 1.13 with weekends dropped and no cost; XLE 17.2 / -14.7 / 0.96 (0.21); basket 12.0 / -9.7 / 1.36 (0.42);
+basket4 10.2 / -12.3 / 1.06, OOS Sharpe 0.39.
+Median of 30 seeds, CAGR / DD / Sharpe | IS to 2022 | OOS 2023+ | 2021-11..2022-12 slide:
+| stack | mix | CAGR | DD | Sharpe | IS | OOS | slide |
+|---|---|---|---|---|---|---|---|
+| 0.20 | wheel alone | 27.0 | -14.3 | 1.57 | 1.58 | 1.60 | +12.1 |
+| 0.20 | fixed 49/20/7/12/12 | 22.6 | -9.7 | 1.95 | 2.05 | 1.89 | +5.6 |
+| 0.20 | by market type | 22.6 | -9.1 | 2.00 | 2.14 | 1.89 | +6.1 |
+| H4 | wheel alone | 28.0 | -14.6 | 1.66 | 1.76 | 1.57 | +12.5 |
+| H4 | fixed | 23.0 | -9.6 | 2.02 | 2.17 | 1.87 | +5.7 |
+| H4 | by market type | 23.0 | -9.0 | 2.02 | 2.20 | 1.85 | +6.2 |
+With basket4: fixed 2.05 / OOS 1.83, by type 2.05 / OOS 1.83 (H4); 0.20: 1.97 / 1.85 vs 2.03 / 1.88 (OOS better 24/30, +0.03).
+Worst drop (H4 seed 0): fixed -8.4% 2021-11-08..2022-06-17 (wheel -3.5, BTC -3.7 pts); by type -8.2% 2021-11-08..2022-01-25 (wheel -5.8, BTC -1.4).
+Read:
+- The fixed mix works as a smoother: Sharpe +0.35-0.4, DD -14 -> -9.6, CAGR -4.5 to -5 pts. OOS Sharpe +0.3. But the slide return halves (+12 -> +6):
+  BTC lost 48% in it, and the wheel earns its slide gain on the rebound, which a half-size wheel gets half of.
+- **By market type: refuted.** It ties the fixed mix (OOS better 0-9/30 of seeds; 24/30 only in one cell, +0.03), a slightly smaller DD (-0.6).
+  The sleeves already switch themselves (MR above 200d, BTC trend), so the extra regime tilt adds nothing.
+- Still to run with the real stack + pullback10 (TODO above).
+Script: scratchpad mix.py (not in the repo).
