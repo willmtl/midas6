@@ -12437,3 +12437,14 @@ Read:
   The sleeves already switch themselves (MR above 200d, BTC trend), so the extra regime tilt adds nothing.
 - Still to run with the real stack + pullback10 (TODO above).
 Script: scratchpad mix.py (not in the repo).
+
+### 2026-12-21 TODO (all agents): report the Omega ratio next to Sharpe in every result
+User request: rank every strategy and mix by Omega as well as Sharpe. Reason: short-option books have a fat left tail
+(many small gains, rare big gap losses). Sharpe treats upside and downside swings alike, so it can flatter a book that
+sells tail risk. Omega uses the whole return distribution.
+- Definition: Omega(L) = sum(max(r - L, 0)) / sum(max(L - r, 0)) over daily returns r. Report L = 0 and L = the daily
+  T-bill rate (`bt.rate / 252`); also monthly-return Omega at L = 0.
+- Add it to the stats helpers (engine stats, `backend/sharpe3.py` st(), `backend/stack_pick.py`, swing tables) and to the
+  TODO runs above (no-margin full mix, market-type weights, account size).
+- Re-rank the headline candidates by Omega: stack (VIX>13 calendar gate), stack + pullback10, the round-4 overlay, the
+  no-margin fixed mix, H4 vs the 0.20 wheel, shell shorts. Flag any pick whose rank changes between Sharpe and Omega.
