@@ -6,8 +6,8 @@ from swing_scanner import ST, scan
 
 
 
-def sim(tr, N, cost, spy, park=False, rank=False):
-    """park: idle cash sits in SPY (bought/sold at the close)"""
+def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
+    """park: idle cash sits in SPY (bought/sold at the close); w: {(ticker, entry): size multiple}; sec: {ticker: sector}, at most cap open per sector"""
     P = spy if park else pd.Series(1., spy.index)
     E = {}
     for q in tr:
@@ -17,8 +17,8 @@ def sim(tr, N, cost, spy, park=False, rank=False):
         for p in [p for p in op if p[1] <= d]:   # a day-1 exit (exit date = entry date) settles the next session
             op.remove(p); cash += p[2] * (1 + p[3] - cost) / P[d]
         for a, z, k, t, r, path in sorted(E.get(d, []), key=lambda q: (q[2] if rank else 0, q[3])):
-            if len(op) < N and t not in {p[0] for p in op}:
-                s = min(cash * P[d], prev / N); cash -= s / P[d]; op.append((t, z, s, r, path)); n += 1
+            if len(op) < N and t not in {p[0] for p in op} and (sec is None or t not in sec or sum(sec.get(p[0]) == sec.get(t) for p in op) < cap):
+                s = min(cash * P[d], prev / N * (w or {}).get((t, a), 1)); cash -= s / P[d]; op.append((t, z, s, r, path)); n += 1
         prev = cash * P[d] + sum(p[2] * p[4].asof(d) for p in op); eq.append(prev)
     e = pd.Series(eq, spy.index)
     return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min()

@@ -3,26 +3,15 @@ average dollar volume among companies with $5B+ revenue reported that year (reve
 penny stocks whose adjusted price x raw volume looks huge; DB candles, delisted names included), signals 2017+, vs the fixed ST list over the same years.
 Next open, +20% target, no stop, 21 sessions."""
 import os
-import numpy as np, pandas as pd
+import yfinance as yf, numpy as np, pandas as pd
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
-from django.db import connection
 from exits import bracket, days
 from swing_portfolio import sim
-from swing_scanner import ST, scan
+from swing_scanner import ST, scan, pit_top
 
-with connection.cursor() as cur:
-    cur.execute("""select ticker, extract(year from date)::int, avg(close * volume) from core_candle where interval = '1d'
-                   group by 1, 2 having count(*) > 150""")
-    dv = pd.DataFrame(cur.fetchall(), columns=["t", "y", "dv"])
-    cur.execute("""select ticker, extract(year from avail_date)::int, sum(revenue) from core_financialreport where avail_date is not null
-                   group by 1, 2 having sum(revenue) >= 5e9""")
-    big = {(t, y) for t, y, _ in cur.fetchall()}
-etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",
-       "XLK", "XLV", "XLI", "XLU", "XLP", "XLY", "XBI", "KRE", "IEF", "SH", "SPXL", "SPXS", "TNA", "TZA", "VOO", "IVV", "VTI", "FXI", "EWZ", "SDS", "SSO", "UPRO"}
-dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
-top = {y + 1: set(g.nlargest(100, "dv").t) for y, g in dv.groupby("y")}
+top = pit_top()
 names = sorted(set().union(*top.values()) | {t.replace("-", ".") for t in ST} | {"SPY"})
 C = pd.DataFrame(list(__import__("core.models", fromlist=["Candle"]).Candle.objects.filter(ticker__in=names, interval="1d")
                       .values_list("ticker", "date", "open", "high", "low", "close")), columns=["t", "d", "o", "h", "l", "c"])
@@ -80,3 +69,21 @@ for sl in (-.2, -.3, -.4):
           pd.Series(c[i + 1:i + days(o, h, l, i, 21, .2, z) + 1] / o[i + 1], ix[i + 1:i + days(o, h, l, i, 21, .2, z) + 1]))
          for pit, k, t, ix, o, h, l, c, i, *_ in S if pit for z in [sl if "25" in k else -9]]
     print(f"stop {sl:.0%}  " + "  ".join(f"N={N:<2} {sim(q, N, .002, spy, True, True)[1]:5.1f}% {sim(q, N, .002, spy, True, True)[2]:4.0f}%" for N in (7, 10)))
+
+print("\nPIT no RSI<25: vol-scaled size / sector cap (ranked by rule, idle in SPY)")
+q = [(ix[i + 1], ix[i + days(o, h, l, i, 21, .2, -9)], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9),
+      pd.Series(c[i + 1:i + days(o, h, l, i, 21, .2, -9) + 1] / o[i + 1], ix[i + 1:i + days(o, h, l, i, 21, .2, -9) + 1]))
+     for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k]
+v = {(t, ix[i + 1]): np.std(np.diff(np.log(c[i - 20:i + 1]))) for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k}
+m = np.median(list(v.values()))
+sec = {}
+for t in {x[3] for x in q}:   # yfinance sector (today's): delisted names get none and no cap
+    try:
+        sec[t] = yf.Ticker(t).info["sector"]
+    except Exception:
+        pass
+print(f"sector known for {sum(x[3] in sec for x in q)}/{len(q)} trades")
+for lab, kw in [("equal", {}), ("vol-scaled 0.5-2x", dict(w={x: np.clip(m / s, .5, 2) for x, s in v.items()})),
+                ("vol-scaled 0.5-1x", dict(w={x: np.clip(m / s, .5, 1) for x, s in v.items()})),
+                ("sector cap 2", dict(sec=sec, cap=2)), ("sector cap 3", dict(sec=sec, cap=3))]:
+    print(f"{lab:<18} " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (5, 7, 10) for r in [sim(q, N, .002, spy, True, True, **kw)]))

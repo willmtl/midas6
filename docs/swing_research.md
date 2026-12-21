@@ -1199,3 +1199,16 @@ CAGR / max DD (SPY 13.9% / -34%):
 - Ranking (rule, deepest/shallowest drop, lowest RSI, biggest day, none) moves CAGR by at most ~1 pt in any cell: noise.
 - An RSI < 25 stop of its own makes it worse (N=10: -20% 16.3 / -36, -30% 16.8 / -36, -40% 18.7 / -36).
 - Decision: the scanner lists RSI first < 25 as SKIP; size ~7 positions of ~14%, idle cash in SPY.
+
+## PIT vol-scaled size, sector cap (no RSI < 25, ranked by rule, idle in SPY)
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| equal | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 |
+| vol-scaled (median 20d vol / own), 0.5-2x | 16.5 / -29 | 18.2 / -29 | 18.7 / -30 |
+| vol-scaled, 0.5-1x | 18.3 / -29 | 19.1 / -30 | 17.9 / -30 |
+| sector cap 2 | 19.5 / -29 | 19.1 / -30 | 17.9 / -30 |
+| sector cap 3 | 18.1 / -29 | 18.9 / -30 | 18.3 / -30 |
+
+Sectors from yfinance today (334/356 trades; delisted names uncapped). Nothing moves the drawdown; return moves within ~1 pt
+in no consistent direction (cap 2 helps only at N=5). Kept equal size, no cap.
+The scanner now scans ST + this year's point-in-time top 100 (`swing_scanner.pit_top`), the universe the portfolio numbers come from.

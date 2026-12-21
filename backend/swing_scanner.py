@@ -11,6 +11,7 @@ and a stop of its own (-20/-30/-40%) only loses more. Still listed, as SKIP.
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
 THETADATA_API_KEY): not lower = the better half (2nd dip < 30 + 4% day 2020+: 73/41% +10/+20 vs 58/24% when lower).
+Universe: ST + this year's point-in-time top 100 (pit_top; needs the DB, else ST only).
 Usage: python swing_scanner.py [days back to list, default 5]
 """
 import os, sys
@@ -56,6 +57,26 @@ def iv_check(t):
         return f"{t:<6} IV n/a: {str(x)[:80]}"
 
 
+def pit_top():
+    """{year: top 100 US names by the prior year's average dollar volume, $5B+ revenue that year, ETFs out} (DB candles + financial reports)"""
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+    import django
+    django.setup()
+    from django.db import connection
+    with connection.cursor() as cur:
+        cur.execute("""select ticker, extract(year from date)::int, avg(close * volume) from core_candle where interval = '1d'
+                       group by 1, 2 having count(*) > 150""")
+        dv = pd.DataFrame(cur.fetchall(), columns=["t", "y", "dv"])
+        cur.execute("""select ticker, extract(year from avail_date)::int, sum(revenue) from core_financialreport where avail_date is not null
+                       group by 1, 2 having sum(revenue) >= 5e9""")
+        big = {(t, y) for t, y, _ in cur.fetchall()}
+    etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",
+           "XLK", "XLV", "XLI", "XLU", "XLP", "XLY", "XBI", "KRE", "IEF", "SH", "SPXL", "SPXS", "TNA", "TZA", "VOO", "IVV", "VTI", "FXI", "EWZ", "SDS", "SSO", "UPRO"}
+    dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
+    top = {y + 1: set(g.nlargest(100, "dv").t) for y, g in dv.groupby("y")}
+    return top
+
+
 def scan(t, C, back):
     c, rs = C.values, rsi(C)
     dd = c / C.rolling(252, min_periods=1).max().values - 1
@@ -78,8 +99,13 @@ def scan(t, C, back):
 
 if __name__ == "__main__":
     back = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-    px = yf.download(ST + ["SPY", "QQQ"], period="2y", auto_adjust=True, progress=False, group_by="ticker")
-    rows = [r for t in ST + ["SPY", "QQQ"] for r in scan(t, px[t].Close.dropna(), back)]
+    try:   # this year's point-in-time top 100 on top of ST (swing_pit.py: same rules, same edge)
+        U = sorted(set(ST) | {t.replace(".", "-") for t in pit_top()[pd.Timestamp.today().year]})
+    except Exception as x:
+        print(f"PIT list n/a ({str(x)[:60]}), ST only")
+        U = list(ST)
+    px = yf.download(U + ["SPY", "QQQ"], period="2y", auto_adjust=True, progress=False, group_by="ticker")
+    rows = [r for t in U + ["SPY", "QQQ"] if px[t].Close.count() > 30 for r in scan(t, px[t].Close.dropna(), back)]
     print(f"last close {px.index[-1].date()}")
     if not rows:
         print("nothing firing")
