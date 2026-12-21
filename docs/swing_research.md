@@ -1170,3 +1170,145 @@ adjusted price x raw volume ranks reverse-split penny stocks at the top.
   a lucky pick; any 10-30% target gives 12-20%, all above SPY 8.3%.
 - Back to the 50d average (clipped 10-30%, median 10%) is the best rule and steady in both halves; the scanner uses it.
 - Judgment per trade can't be backtested; the 12-20% spread is what the target choice is worth.
+
+Portfolio 2017-2026 (swing_pit.py; ranked, 0.2% cost, daily mark-to-market, CAGR / max DD; SPY 13.9% / -34%):
+
+| Universe | N | trades | cash idle | idle in SPY |
+|---|---|---|---|---|
+| fixed ST | 3 | 77 | 9.8% / -16% | 21.5% / -25% |
+| fixed ST | 10 | 125 | 6.5% / -11% | 17.4% / -30% |
+| PIT | 3 | 143 | 2.8% / -55% | 13.0% / -49% |
+| PIT | 10 | 262 | 7.5% / -19% | 18.2% / -35% |
+| PIT, no RSI first < 25 | 3 | 111 | 4.6% / -24% | 13.7% / -30% |
+| PIT, no RSI first < 25 | 10 | 202 | 6.0% / -15% | 17.3% / -30% |
+
+- Without hindsight, 3 positions is a bad idea (-55%: concentrated in names that kept crashing); spread to ~10.
+- RSI first < 25 (-50% drops) carries the PIT drawdown; dropping it halves the drawdown at a similar return.
+- Realistic expectation: ~17-18%/yr with idle cash in SPY vs SPY 13.9%, at about SPY's drawdown. The fixed-list 21.5% is
+  inflated by hindsight.
+
+## Own IV in the portfolio (engine/experiments/own_iv_portfolio.py, ST signals 2020-03+, cached chains)
+Only 42 signals have cached IV; 8 IV-not-lower (+11.2% per trade, 75% win) vs 34 lower (+5.2%, 77%).
+As a hard filter it leaves 6 trades (cash idle, 1.5-2.4%/yr); as a rank it changes nothing (9.0% vs 9.6% at N=3).
+Too few signals to use; keep it as an alert note only.
+
+Exits on the PIT universe (swing_pit.py, 2017+, 497 signals; per trade mean / win / worst; portfolio N=10 ranked, idle in SPY):
+
+| Exit | all rules | portfolio | no RSI first < 25 | portfolio |
+|---|---|---|---|---|
+| +20, no stop, 21d | +6.7%, 72%, -62% | 19.0% / -35% | +7.0%, 74%, -29% | 18.1% / -30% |
+| no target, 21d | +7.6%, 70%, -62% | 19.2% / -34% | +6.8%, 72%, -29% | 16.1% / -30% |
+| +20, -30 stop, 21d | +6.0%, 71%, -49% | 16.7% / -37% | +6.7%, 73%, -30% | 17.8% / -30% |
+| +20, no stop, 42d | +8.3%, 73%, -60% | 17.3% / -35% | +8.1%, 72%, -57% | 16.9% / -30% |
+| +30, no stop, 42d | +8.7%, 69%, -60% | 18.1% / -34% | +8.0%, 69%, -57% | 14.3% / -31% |
+
++20% / no stop / 21 sessions stays the pick: 42 sessions earns more per trade but less per year (slots tied up). A -30% stop
+hurts. Scanner and alert now say ~10 positions of ~10%, idle cash in SPY.
+
+## PIT sizing, ranking, RSI < 25 (2017+, +20% / no stop / 21d, idle cash in SPY, 0.2% cost)
+CAGR / max DD (SPY 13.9% / -34%):
+
+| | N=5 | N=7 | N=10 | N=15 | N=20 |
+|---|---|---|---|---|---|
+| all rules, ranked by rule | 16.6 / -41 | 18.2 / -37 | 19.0 / -35 | 17.9 / -35 | 16.5 / -35 |
+| no RSI < 25, ranked by rule | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 | 16.8 / -30 | 15.8 / -32 |
+
+- Ranking (rule, deepest/shallowest drop, lowest RSI, biggest day, none) moves CAGR by at most ~1 pt in any cell: noise.
+- An RSI < 25 stop of its own makes it worse (N=10: -20% 16.3 / -36, -30% 16.8 / -36, -40% 18.7 / -36).
+- Decision: the scanner lists RSI first < 25 as SKIP; size ~7 positions of ~14%, idle cash in SPY.
+
+## PIT vol-scaled size, sector cap (no RSI < 25, ranked by rule, idle in SPY)
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| equal | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 |
+| vol-scaled (median 20d vol / own), 0.5-2x | 16.5 / -29 | 18.2 / -29 | 18.7 / -30 |
+| vol-scaled, 0.5-1x | 18.3 / -29 | 19.1 / -30 | 17.9 / -30 |
+| sector cap 2 | 19.5 / -29 | 19.1 / -30 | 17.9 / -30 |
+| sector cap 3 | 18.1 / -29 | 18.9 / -30 | 18.3 / -30 |
+
+Sectors from yfinance today (334/356 trades; delisted names uncapped). Nothing moves the drawdown; return moves within ~1 pt
+in no consistent direction (cap 2 helps only at N=5). Kept equal size, no cap.
+The scanner now scans ST + this year's point-in-time top 100 (`swing_scanner.pit_top`), the universe the portfolio numbers come from.
+
+## PIT exits and entry filters (no RSI < 25, ranked by rule, idle in SPY; CAGR / max DD)
+Exits (trade mean; N=7; N=10): +20% fixed 7.0%; 18.8 / -30; 18.1 / -30. Per-rule targets (< 35 at +10/15/20%, < 30 at +20/30%)
+land within 18.0-18.7 at N=7; trailing stops (sell after a +10-20% high gives back 5-10%, 21-42d) 14.8-18.4. Kept +20% fixed.
+
+| entry filter | n | trade mean | N=7 | N=10 |
+|---|---|---|---|---|
+| all | 356 | 7.0 | 18.8 / -30 | 18.1 / -30 |
+| SPY above its 200d | 110 | 1.9 | 16.2 / -33 | 15.1 / -33 |
+| SPY below its 200d | 246 | 9.3 | 16.6 / -31 | 16.6 / -30 |
+| next open < +2% gap | 304 | 7.2 | 17.2 / -30 | 17.2 / -30 |
+| next open below signal close | 196 | 8.7 | 16.0 / -30 | 16.4 / -30 |
+
+Signals in a market downtrend pay ~5x more per trade, but filtering either way leaves more cash in SPY and lowers CAGR.
+(200d MA from 2017 data only, so 2017 counts as "below".) Kept no filter.
+Pre-2017 PIT is not possible: DB candles start 2015-11 and the list needs a prior year of dollar volume.
+
+## Shorter holds, trend-scaled size, RSI < 25 at part size, ST since 1999 (CAGR / max DD)
+200d MA now from full SPY history (2017 no longer all "below"): SPY above 112 signals, 1.7%/trade; below 244, 9.4%. Filters still lose.
+
+- PIT shorter holds (no RSI < 25; N=7): +20 or 5d 15.2 / -32, 10d 13.5 / -30, 15d 16.6 / -30, 21d 18.8 / -30; +10% target the same or worse. 21d stays.
+- PIT size x0.5-1 when SPY is above its 200d, x1-2 below: 16.8-18.4 at N=7 vs 18.8 equal. Equal size stays.
+- PIT RSI < 25 at 1/3, 1/2, full slot, N=7: 17.6 / -32, 17.8 / -34, 18.2 / -37 vs skipped 18.8 / -30. Skip stays.
+- ST list since 1999, current playbook, idle in SPY (SPY 8.4% | 5.3% to 2016):
+
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| all rules, whole / 1999-2016 | 12.8 / -56 \| 9.4 / -56 | 12.6 / -50 \| 9.2 / -50 | 11.4 / -50 \| 8.0 / -50 |
+| no RSI < 25 | 11.6 / -50 \| 7.7 / -50 | 11.8 / -49 \| 7.9 / -49 | 10.5 / -52 \| 6.7 / -52 |
+| all rules, cash idle | 6.7 / -35 | 6.6 / -29 | 5.5 / -27 |
+| no RSI < 25, cash idle | 4.8 / -30 | 5.0 / -29 | 3.7 / -26 |
+
+On ST since 1999 RSI < 25 adds ~1-1.5%/yr at no extra drawdown, but ST is today's survivors: a -50% crash that ended in delisting
+is exactly the trade it can't contain (PIT 2017+, delisted names included, shows the -62% trades). Skip kept; the -50% drawdowns
+pre-2017 are the parked SPY in 2008 (cash idle: -29%).
+
+## Idle cash in SPY only above its 200d (no RSI < 25, ranked; CAGR / max DD)
+| | N=5 | N=7 | N=10 |
+|---|---|---|---|
+| ST since 1999: always SPY | 11.6 / -50 | 11.8 / -49 | 10.5 / -52 |
+| ST since 1999: SPY above 200d, else cash | 10.8 / -32 | 11.0 / -33 | 9.8 / -33 |
+| PIT 2017+: always SPY | 17.7 / -29 | 18.8 / -30 | 18.1 / -30 |
+| PIT 2017+: SPY above 200d, else cash | 15.7 / -30 | 17.0 / -29 | 17.2 / -25 |
+| PIT 2017+: cash idle | 7.5 / -22 | 7.6 / -18 | 7.1 / -15 |
+
+Adopted: ~1-2%/yr less for -33% instead of -49% through 2008 (2017+ crashes were too fast for the 200d to help much).
+The scanner prints SPY vs its 200d and where idle cash goes.
+
+## Cash switch: 100/150/200d average, position count (no RSI < 25, ranked; CAGR / max DD)
+Average now from full SPY history (1999 no longer starts in cash). ST since 1999 (whole | 1999-2016):
+
+| | N=5 | N=7 | N=10 | N=15 |
+|---|---|---|---|---|
+| 100d | 10.1 / -34 \| 6.8 | 10.3 / -34 \| 6.7 | 9.0 / -42 \| 5.1 | 8.1 / -40 \| 4.3 |
+| 150d | 10.5 / -36 \| 7.7 | 10.8 / -36 \| 7.6 | 9.5 / -36 \| 6.1 | 8.7 / -33 \| 5.4 |
+| 200d | 11.0 / -32 \| 8.2 | 11.2 / -33 \| 8.1 | 10.0 / -33 \| 6.6 | 9.2 / -29 \| 5.9 |
+
+PIT 2017+: 100d 15.8 / -22, 17.0 / -20, 17.0 / -18, 16.3 / -15; 150d 15.4 / -30, 16.5 / -29, 16.6 / -25, 16.1 / -24;
+200d 15.7 / -30, 17.0 / -29, 17.2 / -25, 16.5 / -24; always SPY 17.7 / -29, 18.8 / -30, 18.1 / -30, 16.8 / -30.
+100d wins only on 2017+ (fast 2020/2022 drops) and loses ~1%/yr since 1999: kept 200d (longer sample, less fitted).
+N=7 earns most in both samples; N=10 trims the 2017+ drawdown (-25 vs -29) for ~1%/yr less since 1999. Kept ~7.
+
+## List size and the up-day threshold (no RSI < 25, idle in SPY above its 200d else cash; CAGR / max DD)
+PIT list size, 2017+ (`PIT_N=` on swing_pit.py; trade mean, N=7, N=10):
+
+| top | signals | trade mean | N=7 | N=10 |
+|---|---|---|---|---|
+| 50 | 175 | 6.2 | 15.0 / -27 | 14.5 / -25 |
+| 100 | 356 | 7.0 | 17.0 / -29 | 17.2 / -25 |
+| 200 | 724 | 6.3 | 17.2 / -33 | 15.6 / -33 |
+| 300 | 1028 | 6.4 | 14.1 / -38 | 14.8 / -36 |
+
+Up-day threshold (`DAY=` on swing_pit.py / swing_portfolio.py), N=7:
+
+| day | PIT 2017+ | ST since 1999 |
+|---|---|---|
+| 2% | 14.9 / -31 | |
+| 3% | 15.7 / -29 | 9.9 / -41 |
+| 4% | 17.0 / -29 | 11.2 / -33 |
+| 5% | 15.1 / -29 | |
+| 6% | 16.6 / -22 | 7.3 / -37 |
+
+Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clearly since 1999.

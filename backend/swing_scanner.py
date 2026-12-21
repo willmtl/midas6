@@ -1,13 +1,18 @@
 """Crash-bounce scanner: the playbook of docs/swing_research.md on the latest daily closes (yfinance).
 
 drop = close vs its 252-day high close. Buy at the next open; target +20%, no stop (gaps blow through it; it cost money in every rule), sell after 21 sessions. See swing_exits.py.
+Size: up to ~7 positions of ~14% each, idle cash in SPY only while SPY closes above its 200d average, else cash (since 1999: -33% max
+drawdown vs -49% always in SPY, ~1%/yr less; swing_portfolio.py, swing_pit.py); ranking order doesn't matter.
+SKIP RSI first < 25: worst trades (-62% on the point-in-time list); without it 7 slots earn the same as 10 with it (19%/yr) at -30% drawdown vs -35%,
+and a stop of its own (-20/-30/-40%) only loses more. Still listed, as SKIP.
   -20% to -40%: 2nd dip below RSI 35 (lower close, RSI not lower), then RSI back above 35 on a 4%+ close-to-close day
   -40% to -50%: same at RSI 30
-  -50% or more: RSI first below 25
+  -50% or more: RSI first below 25 (SKIP, listed only)
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
 THETADATA_API_KEY): not lower = the better half (2nd dip < 30 + 4% day 2020+: 73/41% +10/+20 vs 58/24% when lower).
+Universe: ST + this year's point-in-time top 100 (pit_top; needs the DB, else ST only).
 Usage: python swing_scanner.py [days back to list, default 5]
 """
 import os, sys
@@ -53,7 +58,27 @@ def iv_check(t):
         return f"{t:<6} IV n/a: {str(x)[:80]}"
 
 
-def scan(t, C, back):
+def pit_top(n=100):
+    """{year: top n US names by the prior year's average dollar volume, $5B+ revenue that year, ETFs out} (DB candles + financial reports)"""
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+    import django
+    django.setup()
+    from django.db import connection
+    with connection.cursor() as cur:
+        cur.execute("""select ticker, extract(year from date)::int, avg(close * volume) from core_candle where interval = '1d'
+                       group by 1, 2 having count(*) > 150""")
+        dv = pd.DataFrame(cur.fetchall(), columns=["t", "y", "dv"])
+        cur.execute("""select ticker, extract(year from avail_date)::int, sum(revenue) from core_financialreport where avail_date is not null
+                       group by 1, 2 having sum(revenue) >= 5e9""")
+        big = {(t, y) for t, y, _ in cur.fetchall()}
+    etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",
+           "XLK", "XLV", "XLI", "XLU", "XLP", "XLY", "XBI", "KRE", "IEF", "SH", "SPXL", "SPXS", "TNA", "TZA", "VOO", "IVV", "VTI", "FXI", "EWZ", "SDS", "SSO", "UPRO"}
+    dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
+    top = {y + 1: set(g.nlargest(n, "dv").t) for y, g in dv.groupby("y")}
+    return top
+
+
+def scan(t, C, back, day=.04):
     c, rs = C.values, rsi(C)
     dd = c / C.rolling(252, min_periods=1).max().values - 1
     ret = c / np.r_[np.nan, c[:-1]] - 1
@@ -63,9 +88,9 @@ def scan(t, C, back):
         watch = np.zeros(len(c), bool)
     else:
         d35, d30 = div2(c, rs, 35), div2(c, rs, 30)
-        rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, 35) & (ret >= .04),
-                 "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, 30) & (ret >= .04),
-                 "BUY RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
+        rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, 35) & (ret >= day),
+                 "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, 30) & (ret >= day),
+                 "SKIP RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
         watch = (dd <= -.2) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
     out = [(C.index[i].date(), t, k, dd[i], rs[i], ret[i]) for k, m in rules.items() for i in np.flatnonzero(m[-back:]) + len(c) - back]
     if watch[-1]:
@@ -75,9 +100,16 @@ def scan(t, C, back):
 
 if __name__ == "__main__":
     back = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-    px = yf.download(ST + ["SPY", "QQQ"], period="2y", auto_adjust=True, progress=False, group_by="ticker")
-    rows = [r for t in ST + ["SPY", "QQQ"] for r in scan(t, px[t].Close.dropna(), back)]
+    try:   # this year's point-in-time top 100 on top of ST (swing_pit.py: same rules, same edge)
+        U = sorted(set(ST) | {t.replace(".", "-") for t in pit_top()[pd.Timestamp.today().year]})
+    except Exception as x:
+        print(f"PIT list n/a ({str(x)[:60]}), ST only")
+        U = list(ST)
+    px = yf.download(U + ["SPY", "QQQ"], period="2y", auto_adjust=True, progress=False, group_by="ticker")
+    rows = [r for t in U + ["SPY", "QQQ"] if px[t].Close.count() > 30 for r in scan(t, px[t].Close.dropna(), back)]
     print(f"last close {px.index[-1].date()}")
+    s = px["SPY"].Close.dropna()
+    print(f"SPY {s.iloc[-1] / s.rolling(200).mean().iloc[-1] - 1:+.1%} vs its 200d: idle cash " + ("in SPY" if s.iloc[-1] > s.rolling(200).mean().iloc[-1] else "held as cash"))
     if not rows:
         print("nothing firing")
     for d, t, k, dd, r, x in sorted(rows):

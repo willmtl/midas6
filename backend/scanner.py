@@ -1,6 +1,7 @@
 """Daily dip scanner (weak_combo.py rules): when QQQ is weak (below its 200d average or 10%+ off its 252d high), list the
 68 large caps whose RSI(2) closed under 5 today for the first time (edge). Buy the next open, lowest RSI first, max 5
-positions (idle cash in SPY); sell at the 50d average, clipped to +10..30% (+15% fixed tested best but is a lucky pick) or the close 42 sessions after entry.
+positions (idle cash in SPY); sell at the 50d average clipped to +10..30% (fixed +15% tested best but is a lucky pick)
+or the close 42 sessions after entry.
 Optional 120 DTE ATM call, 2-4% of the account: skip if IV > .50 and QQQ is 20%+ off its high (leaps_bounce_best.py).
 Run after the close: deck-stack exec backend -- python scanner.py
 """
