@@ -1466,3 +1466,5 @@ Up-day threshold for both 2nd-dip rules, RSI<25 in, cash switch. CAGR / max DD.
 | **4% (playbook)** | 497 | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
 
 The 4% day is the filter: dropping it triples the trades, halves the mean trade (6.7% to 3.1%) and costs 6 pts a year on PIT with deeper drawdowns.
+
+2% day with a 30-day hold (+20% target): PIT n 978, mean 5.0%, 18.1/−41 (N=7), 16.5/−38 (N=10); ST 12.3/−46, 12.4/−42. 4% day, 30 days: PIT 19.2/−37, 18.7/−33; ST 12.8/−41, 12.0/−37. Longer holds don't rescue the 2% day; drawdowns get deeper.
