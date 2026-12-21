@@ -11254,3 +11254,9 @@ Sum of daily return gaps (close - 15:50) = 25.5 pts; by year 2020 -0.6, 2021 +1.
 2026 is one path split: different roll decisions (15:50 rolled 12x in 2026 vs 7x) -> close run assigned 2026-03-27 at 563 near the low, held shares into the Apr-May rally; the 15:50 run kept rolling puts, missed the rally, then was assigned 2026-06-05 at 722.
 Matched put sales: when QQQ fell > 0.15% after 15:50 the close run picked strikes $0.71 lower for $0.09 more bid; rose > 0.15%: $0.84 higher, $0.09 less. Small, symmetric.
 Conclusion: the close edge is mostly one lucky assignment path (2026-03), not a tradable end-of-day effect. Pipeline note: 15:50 runs still solve delta/strike from the 16:00 spot.
+
+## 2026-12-21 Take assignment instead of rolling while RSI is low (engine/experiments/wheel_roll_rsi.py, live wheel alone)
+15:50: live 27.11 / 1.63 / -11.12 (18 assigned); no roll 25.07 / 1.34 / -15.26; no roll while RSI < 30 identical to live (no roll fires below 30);
+< 35 27.07 / 1.62 / -11.15; < 40 27.92 / 1.69 / -9.78 (16 assigned; OOS 19.98 / 1.31); < 45 25.04 / 1.42 / -12.63.
+Close: live 31.76 / 1.81 / -9.97; no roll 26.69 / 1.41 / -17.48; < 30 identical; < 35 31.67 / 1.80; < 40 31.08 / 1.75 / -14.72; < 45 28.24 / 1.60.
+< 40 helps at 15:50 but hurts at the close: sign flips with pricing time = noise, not a fix. Rolling itself earns its keep (no roll loses at both).
