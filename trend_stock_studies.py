@@ -72,6 +72,10 @@ def _point_in_time_beta(daily_close, holdings, spy_daily, window=252):
 def _pit_monthly_panel(reports_map, field, monthly_index):
     """Month x ticker panel of a FinancialReport field, forward-filled by avail_date (PIT)."""
     out = {}
+    splits = {}
+    if field == "shares_outstanding":
+        import price_basis
+        splits = price_basis.load_splits()
     for tk, r in reports_map.items():
         if field not in r.columns:
             continue
@@ -79,6 +83,11 @@ def _pit_monthly_panel(reports_map, field, monthly_index):
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()
+        sp = splits.get(tk)
+        if sp:   # as-filed count -> as-traded basis at each month, so a split after the filing doesn't leave
+            s = s * price_basis._future_split_factor(sp, s.index).values   # stale pre-split shares under a post-split price
+            out[tk] = s.reindex(s.index.union(monthly_index)).ffill().reindex(monthly_index) / price_basis._future_split_factor(sp, monthly_index)
+            continue
         out[tk] = s.reindex(s.index.union(monthly_index)).ffill().reindex(monthly_index)
     return pd.DataFrame(out)
 

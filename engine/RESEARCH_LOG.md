@@ -12333,3 +12333,10 @@ Unsure / not fixed:
 - **fixed** `backend/v2_strategy.py`: under invvol, a bear-gated cash slot had weight 1 against stock weights of 1/vol (~3–5), so it was a tiny slice instead of 1/N. Stock weights are now rescaled to mean 1 before the cash slots are added.
 - **not changed**: analyst_revision `fr.notna()` survivorship is small, because the monthly resample carries the last bar into the delist month. The 180d target median still mixes pre/post-split targets inside the window.
 - Reruns: analyst_revision live + backtest, v2_strategy, any research result built by the 83 scripts.
+
+### 2026-12-21 (21) — bug review: PIT shares panel on as-traded basis
+
+- **Bug:** `trend_stock_studies._pit_monthly_panel("shares_outstanding")` forward-filled the as-filed share count across later splits. About 110 call sites build `mktcap = price_basis.as_traded_close(px) * shares`, so after a split, until the next filing, they multiplied the post-split price by the pre-split share count. A 4:1 split cut market cap and P/B by about 4x for up to one quarter, putting the name falsely into "cheap" or "small-cap" buckets.
+- **Fix:** each filing is first scaled to the adjusted basis with the split factor at its date. It is then forward-filled and divided by the split factor at each month-end, which gives the as-traded count at that month. Test: `test_shares_panel_follows_split_after_filing`.
+- Also: `test_dimensions_are_all_pointintime` expected 29 dims, but there have been 31 since at least `093b36c`. The test was stale, so it was updated.
+- **Rerun needed:** every study using `_pit_monthly_panel` shares (value_ranking_lab, factor_lab, strategy_lab, survivorship, etc.). This is not verified on real data.

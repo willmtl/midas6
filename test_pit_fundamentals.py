@@ -82,6 +82,22 @@ def test_future_split_restores_as_traded_market_cap():
     assert abs(P.pit_row(m, "2022-10-03")["market_cap"] - after * 1_000) < 1e-6
 
 
+
+
+def test_shares_panel_follows_split_after_filing():
+    import price_basis
+    import trend_stock_studies as T
+    orig = price_basis.load_splits
+    price_basis.load_splits = lambda: {"X": {"2022-09-01": 4.0}}   # 4:1 split after the only filing
+    try:
+        rep = pd.DataFrame({"avail_date": [date(2022, 5, 15)], "shares_outstanding": [1_000.0]})
+        midx = pd.DatetimeIndex(["2022-06-30", "2022-10-31"])
+        sh = T._pit_monthly_panel({"X": rep}, "shares_outstanding", midx)["X"]
+    finally:
+        price_basis.load_splits = orig
+    assert sh.iloc[0] == 1_000 and sh.iloc[1] == 4_000   # as traded: pre-split count, then post-split count
+
+
 def test_bucket_boundaries():
     assert P.bucket_pb(0.9) == "cheap (<1)"
     assert P.bucket_pb(6.5) == "expensive (>=6)"
@@ -108,7 +124,7 @@ def test_dimensions_are_all_pointintime():
     assert all(len(t) == 5 for t in S.DIMENSIONS), "DIMENSIONS must be 5-tuples with pit flag"
     snap = [t for t in S.DIMENSIONS if not t[4]]
     assert len(snap) == 0, f"no snapshot/lookahead dims allowed, found {[t[0] for t in snap]}"
-    assert len(S.DIMENSIONS) == 29
+    assert len(S.DIMENSIONS) == 31
 
 
 def _run_all():
