@@ -12813,3 +12813,30 @@ leverage, worth it only if the margin is acceptable.
   (shrunk) 1.47 / 1.71, max Omega 1.33 / 1.69 -> still refuted.
 - Monte Carlo: real 2020-25 pool 5 y CAGR p5/50/95 11 / 20 / 30, DD p5 -19, P(DD < -20%) 3%; with dot-com days 5 y CAGR
   0 / 13 / 27, DD p5 -41, P(DD < -20%) 71%, P(DD < -30%) 23%. Kelly on 2020-25 6.2x (meaningless; leverage verdict unchanged).
+
+### 2026-12-21 Tuning the call-spread slide protector (fixed-code 0.20 wheel, 15 seeds; scratchpad tune.py)
+Overlay: while the trigger holds (prior close), sell a ~7d QQQ call spread, n = size x equity / (spot x 100), short at the
+bid / long at the ask, $0.013 per spread, daily mid marks, settled at expiry; P&L added to the wheel equity. Medians; slide =
+2021-11-19..2022-12-28; "slide better" = seeds not worse than no overlay.
+| version | CAGR (vs none) | DD | Sharpe | Sortino | Omega | Kappa3 | CVaR5 month | Calmar | Martin | gain/pain | slide (vs none) | slide better |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 19.3 | -10.7 | 1.39 | 2.10 | 1.46 | 1.21 | -4.67 | 1.74 | 7.85 | 3.39 | +9.6 | |
+| **below 200d x1 0.20/0.10** | 19.0 (-0.35) | **-9.4** | 1.36 | 2.09 | 1.44 | 1.21 | -4.42 | **1.77** | 7.73 | **3.48** | +12.5 (+2.9) | 15/15 |
+| **below 200d x2 0.20/0.10** | 18.6 (-0.70) | -9.8 | 1.28 | 2.01 | 1.40 | 1.19 | -4.28 | 1.74 | 7.00 | 3.38 | +15.6 (+5.9) | 15/15 |
+| below 200d x3 0.20/0.10 | 18.3 (-1.06) | -10.7 | 1.24 | 1.88 | 1.37 | 1.13 | -4.38 | 1.72 | 5.29 | 2.95 | +18.6 (+8.9) | 15/15 |
+| below 200d x2 0.15/0.05 | 17.8 (-1.62) | -10.8 | 1.22 | 1.82 | 1.37 | 1.10 | -4.58 | 1.59 | 6.08 | 2.85 | +11.3 (+1.5) | 15/15 |
+| below 200d x2 0.25/0.10 | 17.3 (-2.01) | -12.2 | 1.19 | 1.75 | 1.35 | 1.05 | -5.73 | 1.43 | 4.87 | 2.46 | +5.3 (-4.4) | 0/15 |
+| below 200d x2 0.30/0.15 | 18.1 (-1.20) | -10.9 | 1.27 | 1.91 | 1.37 | 1.16 | -5.13 | 1.74 | 6.10 | 2.73 | +11.1 (+1.5) | 15/15 |
+| below 200d & below 50d x2 | 18.8 (-0.50) | -10.7 | 1.29 | 2.04 | 1.42 | 1.21 | -4.51 | 1.75 | 6.96 | 3.20 | +13.5 (+3.8) | 15/15 |
+| below 50d & 200d falling x2 | 18.6 (-0.82) | -10.7 | 1.30 | 2.04 | 1.43 | 1.17 | -4.61 | 1.62 | 6.86 | 3.08 | +13.2 (+3.6) | 15/15 |
+| below 200d & VXN high x2 | 19.0 (-0.28) | -10.5 | 1.32 | 2.09 | 1.43 | 1.23 | -4.35 | 1.82 | 7.67 | 3.41 | +9.5 (-0.1) | 3/15 |
+Estimated prices (VXN Black-Scholes, 0.20/0.10 below 200d, x0 / x1 / x2 / x3; median of 10 seeds):
+- dot-com 2000-03..2002-12: CAGR -8.3 / -6.4 / -4.6 / -2.8; DD -44.9 / -39.2 / -35.9 / -35.8; worst-5% month -16.0 / -14.0 / -12.2 / -11.0.
+- 2003-2019: CAGR 8.4 / 8.2 / 7.9 / 7.7; DD -32.7 / -27.9 / -24.6 / -22.5; GFC 2007-10-31..2009-03-09 -22.4 / -15.0 / -7.0 / +1.7.
+Read:
+- Keep 0.20/0.10 and the plain "below 200d" trigger: every other strike pair or trigger is worse on CAGR, slide or both
+  (0.25/0.10 hurts the slide; the VXN-high filter removes the protection).
+- Size is the trade-off. x1 is the risk-adjusted pick: -0.35 pt/yr, better DD, Calmar and gain/pain, Sharpe/Omega ~unchanged,
+  slide +2.9, GFC -22 -> -15. x2 buys more protection (slide +5.9, GFC -7, dot-com DD -36) for -0.7 pt/yr and Sharpe 1.39 -> 1.28.
+  x3 hedges the GFC fully but costs >1 pt/yr and Martin drops. Protection is consistent: every seed, real and estimated.
+- Needs a spread-enabled (margin-type) account: the long call covers the short, so no extra exposure.
