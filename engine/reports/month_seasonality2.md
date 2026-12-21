@@ -1,3 +1,4 @@
+```text
 
 ==============================================================================================================
 1. Septembers: which ones are bad? (feature known at the end of August)
@@ -186,3 +187,4 @@ skip below 10m MA                CAGR=+6.25% maxDD=-51.4% inMkt=68% skipped mean
 skip Sep or below 10m MA         CAGR=+6.28% maxDD=-46.9% inMkt=62% skipped mean=+0.23% skipped P<-5%=17%
 skip May-Oct only if below MA    CAGR=+6.75% maxDD=-73.6% inMkt=84% skipped mean=+0.10% skipped P<-5%=23%
 skip NB score top 20% (IS cut)   CAGR=+7.83% maxDD=-71.2% inMkt=82% skipped mean=-0.50% skipped P<-5%=17%
+```
