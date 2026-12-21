@@ -11322,3 +11322,10 @@ Market-driven vs own drop (drop from the 252d high split into beta x QQQ move an
 - own part of the drop under 17.9%: IS 9.64 | OOS 5.66 (19 trades, big loss 5%); own part over 29%: IS 6.28 | OOS 2.09 (big loss 14%). Consistent both periods.
 - market share of the drop: IS monotonic (top tercile 10.21) but OOS top tercile 0.21 (12 trades): not stable.
 - worst single day in the drop <= -12.4% (news gap): IS 10.94 but OOS big loss 21%: flips.
+
+Late entry, 4% day signals entered K sessions after the signal (per trade mean / win / worst; mean dip while held, winners dip; real switch CAGR / Sharpe / DD full | IS | OOS):
+- K=0: 7.21% / 74% / -29.3%; dip -6.0%, winners -3.9%, worst winner -27.4%; switch 12.32 / 0.53 / -23.29 | 7.75 / 0.40 | 18.52 / 0.68
+- K=2: 7.78% / 76% / -31.4%; dip -6.1%, winners -4.5%, worst winner -16.9%; switch 21.08 / 0.78 / -25.04 | 14.79 / 0.62 | 29.74 / 0.97
+- K=5: 8.25% / 74% / -36.0%; dip -4.6%, winners -2.1%, worst winner -15.8%; switch 7.60 / 0.40 / -57.81 | 4.86 / 0.32 | 11.27 / 0.51
+- K=10: 5.47% / 69% / -41.8%; dip -4.9%, winners -2.3%, worst winner -18.6%; switch 11.26 / 0.50 / -61.93 | 3.04 / 0.26 | 22.89 / 0.80
+Waiting 2 sessions helps (both periods) but stays far below the wheel (27.24 / 1.62); waiting longer adds tail losses.

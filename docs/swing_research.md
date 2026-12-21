@@ -1865,5 +1865,12 @@ the high) and the stock's own part (the rest).
 - The signal works when the market drags the stock down; it fails when the stock falls for its own reasons (own part > 29%:
   OOS big losses 14%). Small own part holds in both periods; market share and the news-gap day flip out of sample.
 - QQQ below its 200d is the simplest version of the same idea (OOS 25 trades, no big loss) and is when the wheel is weakest.
-- Open: real switch (Sharpe / DD) on the filtered signals, late entry (K = 2/5/10 sessions), earnings dates in the drop.
+- Open: real switch (Sharpe / DD) on the filtered signals, sector factor and earnings dates in the drop.
   OOS buckets are 12-36 trades: 0 big losses in 25 has ~7% odds at the 10% base rate.
+
+Late entry, 4% day signals entered K sessions after the signal (per trade mean / win / worst; mean dip while held, winners dip; real switch CAGR / Sharpe / DD full | IS | OOS):
+- K=0: 7.21% / 74% / -29.3%; dip -6.0%, winners -3.9%, worst winner -27.4%; switch 12.32 / 0.53 / -23.29 | 7.75 / 0.40 | 18.52 / 0.68
+- K=2: 7.78% / 76% / -31.4%; dip -6.1%, winners -4.5%, worst winner -16.9%; switch 21.08 / 0.78 / -25.04 | 14.79 / 0.62 | 29.74 / 0.97
+- K=5: 8.25% / 74% / -36.0%; dip -4.6%, winners -2.1%, worst winner -15.8%; switch 7.60 / 0.40 / -57.81 | 4.86 / 0.32 | 11.27 / 0.51
+- K=10: 5.47% / 69% / -41.8%; dip -4.9%, winners -2.3%, worst winner -18.6%; switch 11.26 / 0.50 / -61.93 | 3.04 / 0.26 | 22.89 / 0.80
+Waiting 2 sessions helps (both periods) but stays far below the wheel (27.24 / 1.62); waiting longer adds tail losses.
