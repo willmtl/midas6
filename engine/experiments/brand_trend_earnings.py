@@ -61,7 +61,7 @@ for tk, g in ev.groupby('ticker'):
     if px.empty:
         continue
     s = spy.reindex(px.index).ffill()
-    er = er.assign(report_date=pd.to_datetime(er['report_date']),
+    er = er.assign(report_date=pd.to_datetime(er['report_date']).astype('datetime64[ns]'),   # same unit as date - 365 days, for merge_asof
                    eps_estimate=er['eps_estimate'].astype(float)).sort_values('report_date').reset_index(drop=True)
     # same quarter last year by date, not 4 rows back: EODHD skips quarters
     ago = pd.merge_asof(er[['report_date']].assign(t=er['report_date'] - pd.Timedelta(days=365)),
