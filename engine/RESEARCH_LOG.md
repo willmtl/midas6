@@ -12217,3 +12217,21 @@ Unsure / not changed:
 - **Round 12: no-return-fit weighting.** Rolling 60d inverse-vol risk parity over the round-4 sleeves (scaled to stack vol): S1.84 / OOS 1.90; it underweights the stack, the highest-Sharpe stream. Vol-targeting the round-4 pick (20d / 60d, cap 2x): OOS 2.30 / 2.34 vs 2.53 untargeted, DD -18/-19%. Refuted.
 - **Round 13: pairs trading basket** (30 linked pairs: oil, gold, payments, banks, staples, utilities, index twins, telecom, rails...; 20d z of the log spread with lagged 60d beta, enter |z|>2, exit |z|<0.5, 2 bp per leg). Corr with stack 0.02, but basket S-0.17 (IS 0.04 / OOS -0.35); best pairs KO/PEP 0.62, WMT/COST 0.44, UPS/FDX 0.40; index twins (XLP/VDC -1.64, XLU/IDU -1.38) lose to costs. IS weight 0. Refuted.
 - **Round 14: crypto 20d trend basket** (12 coins, same rule as the BTC sleeve, 10 bp per switch): S0.81 (IS 1.24 / OOS 0.37), DD -56%, corr stack 0.06, BTC trend 0.67. Replacing BTC .15 in the round-4 pick: OOS 2.37 / 2.30 / 2.19 at k .1 / .2 / .3 vs 2.53. Altcoins add 2020-21 beta, nothing after. Refuted.
+
+### 2026-12-21 (13): wheel_* review, chunks 1-2
+Fixed (all were crashes at import except the flag weight fixes):
+- Stale wheel() anchor `croll_to[1] if rt else dte, (dl` (assert count==1 failed): wheel_dte, wheel_dte_put, wheel_dte_starts, wheel_mix, wheel_skip_fill now anchor on `if sess_dte and right == "P" else dte, (dl`.
+- wheel_ideas_batch12: anchor updated to wheel's `n = ch[1] if ch is not None else ...` line.
+- wheel_ideas_batch7 / batch8b: batch6 renamed the hook to `choose6`; REP strings and `WH.__dict__.update(choose6=...)` updated (NameError before).
+- wheel_combo_full: `L[91:123]` -> `L[93:125]` (same stale overlay_b slice as batch 11; exec'd an `if` with no body).
+- wheel_flag_conv{1,15,3,4,6,8}, cap33/50, capr33/50, droplow_{cash,hedge,redis}: retained picks used target `r.w`, not the drifted `prev[...]` the docstrings promise (= placebo code). conv sweep incl. "official x4.0" row was on the reset-to-target frame. Rerun needed.
+- wheel_flag_cap33/50: new picks rescaled to fill all free exposure, undoing the cap; now `min(..., cap)` so excess goes to cash. Rerun needed.
+Unsure / not changed:
+- weekend_theta:42 Fri row filtered by `~g.wkend` (always empty?).
+- wheel_flag_* drift divides by the official basket return, not the variant book's; docstrings promise band-rebalance costs never applied; iwm_cost etc. first-month hedge cost NaN -> 0.
+- wheel_flag_betahedge:88 hedge = h*ex*IWM with h = sleeve beta already incl. exposure (double).
+- wheel_flag_hedge_beta `.fillna(0.74)` warm-up beta likely full-sample.
+- wheel_gap_lev INDPRO latest vintage called "real-time"; batch15 nfp_dates misses 2nd-Friday releases (2020-05-08, 2021-10-08, 2022-07-08).
+- wheel_batch16a:125 `LO.shift(-1)` fill-session low pauses the order (look-ahead?); batch10b idea 19 sells at release close vs docstring next day.
+- wheel_etfs/wheel_fill buy-hold on split-only adj (dividends missing, B&H understated); wheel_diversifiers tr() raw close + divs (split jumps).
+- wheel_intraday_move "live wheel" baseline lacks fill=0.5 / tied pick; wheel_b4_condor_gap:184 no None check; wheel_ideas_batch16:128 `s["day"]` key unconfirmed.
