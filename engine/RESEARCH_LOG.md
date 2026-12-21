@@ -11555,3 +11555,79 @@ hold 126: mean 0.32, p95 1.05, max 1.66; by year 2020 0.17, 2021 0.94, 2022 0.50
 hold 189: mean 0.42, p95 1.24, max 1.94; 2021 1.11. hold 252: mean 0.48, p95 1.33, max 2.15; 2021 1.22, 2022 0.79, 2024-26 0.23-0.26.
 Read: in 2021-22 (SPAC boom) the shell book ran ~100-200% gross short on its own sleeve: the 2020-23 shell numbers carry leverage the user
 does not want; 2024+ runs 13-26% gross. Longer holds add exposure, not just edge. User (2026-12-21): reach Sharpe 4 without the shell shorts.
+
+## 2026-12-21 Does momentum in a top-10 S&P stock continue, and for how long? (engine/experiments/top10_momentum.py, report engine/reports/top10_momentum.md)
+Universe: point-in-time top 10 S&P 500 names by market cap (top10_pit.py now also writes top10_sp_pit.json without
+TSM/BABA/ASML/NVO/SKHY/SPCX/ANT), 2019-06 .. 2026-12, 20 names. Past and forward returns are excess over SPY; signal at
+the close, entry the next close; lookbacks 5d/20d/60d/126d/12-1, horizons 1..250 sessions. No costs.
+- Time series (name in its own top vs bottom quintile of past excess, expanding rank): no continuation. Top-bottom
+  spread is <= 0 at h <= 120 for every lookback (e.g. 20d L, h=20: -0.47%; 12-1, h=40: -0.77%); winners have lower
+  medians and win rates than losers at short horizons. Ex-NVDA negative everywhere; only h=250 OOS turns positive
+  (2023+ megacap run).
+- Cross section (top 3 minus bottom 3 of the day's 10): 5d/20d slightly negative (short-term reversal, -0.1..-0.5%);
+  126d and 12-1 positive IS 2019-22 (h=20: +1.75 / +1.72%) but ~0 or negative OOS 2023+ at h <= 40 (-0.18 / -0.61%).
+  Signs flip year to year (126d h=20: 2025 -2.38, 2026 -3.08). No t above 2 on non-overlapping samples.
+- How long: where it exists (126d / 12-1 IS) the spread builds to h=40-60 and fades by h=120-250; OOS it shows only at
+  h=120-250 and comes from NVDA.
+- Trade, hold top 3 by momentum, rebalance every H (CAGR / Sharpe / max dd, from 2020-03): equal-weight top 10
+  20.30 / 0.85 / -38.25; SPY 12.97 / 0.71 / -28.74. Best: top 3 126d H=5 31.93 / 1.00 / -38.86 (2020-22 26.11 vs EW
+  4.45; 2023+ 36.66 vs 33.82). Short lookbacks reverse: bottom 3 5d H=5 29.70 / 0.95 beats top 3 5d 13.46 / 0.56;
+  bottom 3 20d H=20 29.58 / 0.95 vs top 13.87.
+- Big-win check, top 3 126d H=5: P&L pts NVDA 72, TSLA 38, META 31, GOOGL 27, AVGO 24 ... MU -10. Without NVDA in the
+  universe: 24.99 / 0.89 / -38.86 vs EW-no-NVDA 18.56 / 0.82 / -35.41; 2020-22 25.07 vs 5.82 but 2023+ 25.25 vs 29.27.
+  The OOS edge is NVDA alone; the IS edge is 2020-22 (sidestepping the 2022 losers).
+- Verdict: refuted as a continuation edge inside the top 10. Short momentum (5-20d) mean-reverts; 6-month momentum
+  helped in 2020-22 only. Not adopted. Next if revisited: 5d/20d reversal sleeve (bottom 3) with costs and IS/OOS tails.
+
+## 2026-12-21 When does a big move in a top-10 S&P stock reverse? (engine/experiments/top10_reversal_events.py, report engine/reports/top10_reversal_events.md)
+Event study, point-in-time top 10 S&P names, 2019-06 .. 2026-12. Event: past 5d excess vs SPY beyond +-5% / +-10%, or
+past 20d beyond +-10% / +-20%; one event per name per L sessions. Path = cumulative excess vs SPY from the next close.
+Medians beside means, IS 2019-22 / OOS 2023+, ex-NVDA, ex-top-10% events. TSLA and NVDA are ~35% of all events.
+- Day 0 (signal close -> next close) is ~0 everywhere (median -0.12..+0.33, n >= 64): no need to act on the same close.
+- 5d drop <= -5% (455): median bounce +0.4% by d3, +0.8% by d10, +1.1% by d20, win 53-55%. OOS only: IS median turns
+  negative from d5 (-1.48% at d40) while OOS climbs (+1.42 d10, +2.49 d40). Ex-top-10% mean fades to ~0 by d20-30.
+  Only d1-d3 bounce agrees in both halves (+0.04..+0.50%).
+- 5d drop <= -10% (86): same shape, noisier: OOS +2.5% by d10, IS -2.3% by d20.
+- 5d rip >= +5% (606): median gives back -0.5..-0.65% over d10-d20, gone by d40. IS -1.42% at d15, OOS ~0 (+0.02).
+  Ex-NVDA -0.6% holds to d30. d1 give-back agrees in both halves (-0.28 / -0.19%, win 55%).
+- 5d rip >= +10% (164): IS fades hard (-1.79 d15, -4.82 d60); OOS doesn't (+0.42 d15, +1.07 d60). Ex-NVDA -1.0 by
+  d10 to -3.9 by d60: non-NVDA spikes fade over 1-3 months.
+- 20d drop <= -10% (131): OOS bounce (+1.95 d10, +3.27 d40), IS keeps falling (-1.57 d10, -2.30 d20). 20d <= -20% (21):
+  too few; OOS +6.5 d15, IS -3.8 d15.
+- 20d rip >= +10% (213) / >= +20% (64): no reversal; median paths ~0 or keep going (+20%: median +2.5% at d30, win 42-52%).
+- Verdict: no turning day that holds in both halves. 2019-22 = drops keep falling, rips fade; 2023+ = drops bounce,
+  rips keep going (buy-the-dip regime). The only parts that agree in both halves are tiny (<0.5%, d1-d3 bounce after
+  a 5d drop, d1 give-back after a 5d rip) and won't clear costs. Not adopted.
+
+## 2026-12-21 Momentum trade with Sharpe 3? Sleeve search beside the live stack (engine/experiments/momentum_sharpe3.py, report engine/reports/momentum_sharpe3.md)
+User goal: a momentum-based trade with Sharpe 3. Already refuted here before (not redone): market intraday momentum
+(Gao et al., 2026-12-15), ORB, TSMOM / SMA / Donchian (Sharpe 0.4-0.9), PEAD (survivorship), top-10 continuation and
+reversal (2026-12-21 above). New: 108 sleeves on the point-in-time top 30 S&P (top10_pit.py now also writes
+top30_sp_pit.json): score raw / residual-vs-SPY / residual over its vol, L = 63/126/252 (skip 21), k = 3/5/10, rebalance
+5/21 sessions, long k best minus beta x SPY or k best minus k worst beta-hedged; 5 bp a side; overlaid on the stack
+(stack_equity.csv 'A+3D take 4x, wait', copied from the rotation-ckl-366d worktree: all 2.36, IS 2.57, OOS 2.20) at
+w = 0.25..2, w picked IS 2020-03..2022.
+- Best standalone sleeve: raw 126d top 3, H=5, long hedged: Sharpe IS 1.47, OOS 0.52 (corr with stack 0.15).
+  Residual momentum no better (res 126d k=3: IS 1.10, OOS 0.69). Long-short books die OOS (-0.4..+0.2).
+- Best overlay: stack + 0.25 x that sleeve: IS 2.84, OOS 2.05, all 2.38, vs stack OOS 2.20. Every one of the 108
+  overlays has OOS below the stack's 2.20 (best 2.13). IS selection picks 2020-22 momentum that didn't persist.
+- Verdict: no momentum trade reaches Sharpe 3, standalone (max 1.47 IS / 0.7 OOS) or as a stack overlay. Momentum on
+  US megacaps is a 2020-22 effect plus NVDA. Not adopted.
+- Momentum as stack sizing (engine/experiments/stack_momentum_sizing.py; shortcut: scales daily stack returns, no
+  re-simulated options): exposure hi/lo on QQQ L-day return > 0 or the stack's own trailing L-day return > 0, L =
+  21..252. Best IS: stack 63d on 1.5 off 1, 2.61 / OOS 2.19; best OOS QQQ 21d on 1.5 off 1, 2.24 (vs 2.57 / 2.20).
+  At most +0.04 Sharpe: noise. Sharpe 3 not reachable with momentum on this data; the stack (2.36) stays the best.
+
+## 2026-12-21 Crypto momentum beside the stack (engine/experiments/crypto_momentum.py, report engine/reports/crypto_momentum.md)
+Sharpe-3 goal, untested market. EODHD daily crypto (Polygon's plan only reaches 2024), 10 coins picked by size today
+(BTC ETH SOL XRP LTC ADA DOGE BCH LINK XLM: survivorship flatters XS), first 90 days per coin dropped, 10 bp a side,
+cash at 0%. Sleeves: TSMOM BTC/ETH L = 10..200, XS top 1/3/5 by L = 7..90 with an absolute filter, two unselected
+ensembles (every coin x L = 10/20/50/100/200, inverse-vol, long/cash and long/short). Overlay stack + w x sleeve
+(weekend P&L on the next session), w picked IS 2018..2022 (stack IS 2.57 / OOS 2.20).
+- Crypto is uncorrelated with the stack (corr -0.09..0.11): first sleeve family that lifts IS to 3.
+- Best IS: ensemble long/short w=1: 3.03 IS / 1.96 OOS; XS top 3 30d w=0.1: 3.01 / 2.22 (all 2.57); XS top 3 7d
+  2.96 / 2.25; XS top 3 14d 2.94 / 2.27. Sleeves alone: XS top 3 30d 1.31 IS / 0.65 OOS (dd -80%); ensembles 1.17-1.20
+  IS / 0.20-0.71 OOS (dd -16..-19%).
+- Most robust sleeve: TSMOM BTC 20d 0.99 IS / 1.01 OOS (dd -54%), overlay w=0.1: 2.72 IS / 2.35 OOS / 2.51 all.
+- Verdict: Sharpe 3 only in-sample (selection over ~35 sleeves); OOS overlays reach 2.35 at best (+0.15 over the
+  stack). Candidate worth keeping: stack + 10% BTC 20d trend (2.51 all), not Sharpe 3.
