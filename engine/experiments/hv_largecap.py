@@ -104,7 +104,7 @@ elif __name__ == '__main__':
     bad = sorted({j[0] for j, r in out.items() if isinstance(r, str)})
     print('names', len(names), 'failed:', {t: next(r for j, r in out.items() if j[0] == t and isinstance(r, str)) for t in bad})
     ok = [t for t in names if t not in bad]
-    act = INU[ok]
+    act = INU[ok].shift(1, fill_value=False)   # membership flips on d's close: held from d+1
     bh = px[ok].pct_change().reindex(SESS)
     spy = data.bars('SPY')['adj_close'].pct_change().reindex(SESS)
     book = lambda R: (R * act).sum(1) / act.sum(1).replace(0, np.nan)

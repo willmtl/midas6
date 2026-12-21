@@ -105,8 +105,8 @@ Same ticker within 90 days = one event. Returns split-adjusted, not dividend-adj
 function tab(n){{document.querySelectorAll('section').forEach((s,i)=>s.style.display=i==n?'':'none')}} tab(0)
 function f(id,q){{q=q.toLowerCase();for(const r of document.querySelectorAll('#'+id+' tbody tr'))r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'}}
 for(const th of document.querySelectorAll('th'))th.onclick=()=>{{const tb=th.closest('table').tBodies[0],i=th.cellIndex,d=th.dataset.d=-(th.dataset.d||-1);
-const v=r=>{{const t=r.cells[i].textContent,n=parseFloat(t);return isNaN(n)?t:n}};
-[...tb.rows].sort((a,b)=>{{const x=v(a),y=v(b);return (x>y?1:x<y?-1:0)*d}}).forEach(r=>tb.appendChild(r))}}
+const v=r=>{{const t=r.cells[i].textContent;return t===''||isNaN(t)?t:+t}};  // not parseFloat: it reads 2020-12-21 as 2020; blanks sort last
+[...tb.rows].sort((a,b)=>{{const x=v(a),y=v(b);return x===''?1:y===''?-1:(x>y?1:x<y?-1:0)*d}}).forEach(r=>tb.appendChild(r))}}
 </script>"""
 open('engine/reports/brand_dashboard.html', 'w').write(page)
 print('engine/reports/brand_dashboard.html', len(R), 'events', len(brands), 'brands')

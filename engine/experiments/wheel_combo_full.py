@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 L = open('engine/experiments/wheel_leads_combo.py').read().splitlines()
 HB = {'HLOG': []}                                    # crash put only: skip its leverage frontier and FRED reads; HLOG = its buys for the page
-exec('\n'.join(L[:23] + L[91:123]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.ask, c.expiration, n))'), HB)
+exec('\n'.join(L[:23] + L[93:125]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.ask, c.expiration, n))'), HB)
 overlay_b = HB['overlay_b']
 s = open('engine/experiments/wheel_dcal_fix.py').read()
 exec(s.split('miss = sorted')[0])                    # e, log, held, W, pA (fractional x2), dc (fixed), fs, edge, IS, OOS

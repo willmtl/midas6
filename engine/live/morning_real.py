@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from engine.data import NO_DATA
 from engine.live import gapdown as G
 from engine.live.gapdown import Backtest, Config, WH, dataclasses, spread, tied, vol
 
@@ -60,7 +61,7 @@ def chain(day, exp):
                 break
             except Exception as x:
                 err = str(x)
-                if "UNAUTH" not in err and "RESOURCE" not in err and "UNAVAILABLE" not in err:   # no data that day: cache empty
+                if any(m in err for m in NO_DATA):                         # definitive no data that day: cache empty (else retry)
                     print("no quotes", day.date(), exp.date(), err[:80]); df = pl.DataFrame({"strike": [], "right": [], "bid": [], "ask": []}); break
                 time.sleep(min(2 ** k, 60))
                 if "UNAUTH" in err:                                        # session taken by another login: log in again
@@ -106,8 +107,9 @@ def morning(bt, f, row, dl, right="P"):
     T = row["T"] + T_OPEN
     iv = vol.implied_vol((p.bid + p.ask) / 2, S0, p.strike, T, right, bt.rate[f])
     dlt = np.abs(vol.bs_delta(S0, p.strike, T, np.nan_to_num(np.asarray(iv, float), nan=0.3), right, bt.rate[f]))
-    r = p.iloc[np.abs(dlt - dl).argmin()]
-    return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
+    k = np.abs(dlt - dl).argmin()
+    r = p.iloc[k]
+    return pd.Series(dict(strike=r.strike, bid=r.bid, ask=r.ask, iv=np.asarray(iv, float)[k], expiration=row.expiration)), r.bid + WH.MORN[1] * (r.ask - r.bid)
 
 
 def main():

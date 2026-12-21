@@ -42,6 +42,8 @@ def main():
     picks_res = BacktestResult.objects.filter(kind="rotation_picks").first()
     if not picks_res:
         print("no rotation_picks basket to snapshot", flush=True); return
+    if not picks_res.computed_at or picks_res.computed_at < timezone.now() - pd.Timedelta(days=7):   # nightly job off: an old basket is not this month's picks
+        print(f"rotation_picks basket is stale (computed {picks_res.computed_at}): refresh it first", flush=True); return
     payload = picks_res.payload
     picks = payload.get("picks", [])
     # latest candle date = 'as of' for this snapshot

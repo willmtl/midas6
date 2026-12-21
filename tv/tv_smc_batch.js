@@ -23,7 +23,7 @@ if (fs.existsSync(arg)) tickers = fs.readFileSync(arg, 'utf8').split(/\s+/).filt
 else tickers = arg.split(',').map((s) => s.trim()).filter(Boolean);
 
 const US = /^(NASDAQ|NYSE|AMEX|NYSE ARCA|BATS|OTC|CBOE)/i;
-const client = new TV.Client({ token: process.env.TV_SESSION, signature: process.env.TV_SIGNATURE });
+const client = new TV.Client(process.env.TV_SESSION ? { token: process.env.TV_SESSION, signature: process.env.TV_SIGNATURE, server: 'prodata' } : {});   // a paid session must use the pro cluster
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function resolve(ticker) {
@@ -78,7 +78,8 @@ function fetchStudy(fullsym, tf, indic) {
     const daily = await fetchStudy(sym, 'D', indic);
     await sleep(200);
     const weekly = await fetchStudy(sym, 'W', indic);
-    if (!daily && !weekly) { fail++; console.error('nodata', tk, sym); }
+    if (!daily || !weekly) { fail++;   // no file: a timed-out timeframe is retried next run
+      console.error('nodata', tk, sym); }
     else { fs.writeFileSync(outPath, JSON.stringify({ ticker: tk, symbol: sym, daily, weekly })); ok++; }
     if ((ok + fail) % 20 === 0) console.error(`progress: ${ok} ok / ${fail} fail / ${skip} skip`);
     await sleep(250);

@@ -52,7 +52,7 @@ REP = [
             q = quote(t, bt, d, short)
             if q is not None:
                 short["lo"] = min(short.get("lo", np.inf), q.ask)
-                qf = quote(t, bt, sess[i + 1], short) if short["lo"] <= TRAIL[0] * short["bid"] and q.ask >= TRAIL[1] * short["bid"] else None
+                qf = fquote(t, bt, sess[i + 1], short) if short["lo"] <= TRAIL[0] * short["bid"] and q.ask >= TRAIL[1] * short["bid"] else None
                 if qf is not None:
                     cash -= (qf.ask - fill * (qf.ask - qf.bid) + FEE / 100) * 100 * short["n"]; log.append((d, "trail"))
                     cool = max(cool, sess.index(short["exp_s"]) if TRAIL[2] and short["exp_s"] in sess else 0); short = None

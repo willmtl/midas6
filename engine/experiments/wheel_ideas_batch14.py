@@ -36,7 +36,7 @@ REP = [
      "        fresh = fresh and sh > 0 and bool(calls.get(d, False))\n"
      "        if exit is not None and sh and short is None"),
     ('"C" if (rt or calls.get(d, False)) and', '"C" if (rt or calls.get(d, False)) and not fresh and'),
-    ("bid=row.bid, spot=S[f])", "bid=row.bid, spot=S[f], f=f)"),
+    ("iv=row.iv, day=f)", "iv=row.iv, day=f, f=f)"),
 ]
 for a, b in REP:
     assert SRC.count(a) == 1, a
@@ -62,7 +62,7 @@ def extra(t, bt, sess, i, d, S, cash, short, cool, log):
         q = WH.quote(t, bt, d, short)
         if not (S[d] < k * (1 - x) if kind == "px" else q is not None and q.ask >= x * short["bid"]):
             break
-        qf = WH.quote(t, bt, sess[i + 1], short)
+        qf = WH.fquote(t, bt, sess[i + 1], short)
         if qf is None:
             break
         last = short.get("st", 0) == len(WH.STP) - 1

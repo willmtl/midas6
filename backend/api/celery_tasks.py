@@ -1012,7 +1012,7 @@ def run_h4_c_live():
             def _line(r):
                 up = f"{r.get('upside_pct'):+.0f}%" if r.get("upside_pct") is not None else "n/a"
                 exp = f"{r.get('expected_3b'):+.2f}%/3b" if r.get("expected_3b") is not None else ""
-                sigs = ",".join(s.get("key") for s in (r.get("fired_signals") or []))
+                sigs = ",".join(str(s.get("key") or "") for s in (r.get("fired_signals") or []))
                 return f"• {r['ticker']} ({r.get('sector')}) — {r.get('conviction')} upside {up} {exp} [{sigs}]"
             text = ("*H4 Dip-Buy — %d C name(s) in an oversold dip now:*\n%s"
                     % (len(firing), "\n".join(_line(r) for r in firing)))
@@ -1058,6 +1058,11 @@ def run_swing_scanner():
         return proc.returncode
     if "nothing firing" in proc.stdout:
         logger.info("swing_scanner: nothing firing")
+        return 0
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    if f"last close {datetime.now(ZoneInfo('America/New_York')).date()}" not in proc.stdout:   # holiday: last bar is the previous session's, already alerted
+        logger.info("swing_scanner: no close today — no alert")
         return 0
     text = "*Crash-bounce scanner* (buy next open, ~10% of the account (up to 10), rest per the SPY line; +20% target, no stop, sell after 21 sessions)\n```" + proc.stdout.strip() + "```"
     webhook = os.environ.get("FRESH_ALERT_WEBHOOK")

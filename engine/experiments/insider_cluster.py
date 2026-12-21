@@ -32,13 +32,13 @@ def quarter(q, code="P"):
         t = t[t.TRANS_CODE == code].assign(value=lambda x: pd.to_numeric(x.TRANS_SHARES, errors="coerce") * pd.to_numeric(x.TRANS_PRICEPERSHARE, errors="coerce"))
         t["shares"], t["owned"] = (pd.to_numeric(t[c], errors="coerce") for c in ("TRANS_SHARES", "SHRS_OWND_FOLWNG_TRANS"))
         t = t.groupby("ACCESSION_NUMBER").agg(value=("value", "sum"), shares=("shares", "sum"), owned=("owned", "max")).reset_index()
-        d = t.merge(s[s.DOCUMENT_TYPE.isin(["4", "4/A"])], on="ACCESSION_NUMBER").merge(o, on="ACCESSION_NUMBER")
+        d = t.merge(s[s.DOCUMENT_TYPE == "4"], on="ACCESSION_NUMBER").merge(o, on="ACCESSION_NUMBER")
         d = d.rename(columns={"ACCESSION_NUMBER": "acc", "FILING_DATE": "filed", "ISSUERTRADINGSYMBOL": "ticker", "RPTOWNERCIK": "owner"})
         d["filed"] = pd.to_datetime(d.filed, format="%d-%b-%Y", errors="coerce")
         d["ticker"] = d.ticker.str.upper().str.strip()
         d["plan"] = d.get("AFF10B5ONE", pd.Series(index=d.index, dtype=str)).map({"1": True, "true": True, "0": False, "false": False})
         return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"] + (["plan"] if code == "S" else [])]
-    return data._cached(f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}", build)
+    return data._cached((f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}") + "_no4a", build)   # _no4a: caches before it counted 4/A twice
 
 
 def events(b, c=CLUSTER):
@@ -58,6 +58,9 @@ def book(e, hold, sess, cl, op):
     r, busy = pd.Series(0.0, index=sess), np.zeros(len(sess), int)
     for x in e[e.i + hold < len(sess)].sort_values(["d_in", "filed"]).itertuples():
         a, z = x.i, x.i + hold
+        c = cl[x.ticker].iloc[a:z + 1]
+        if c.isna().any() and c.iloc[c.isna().values.argmax():].notna().any():   # split hole mid-hold: unadjusted closes jump
+            continue
         if busy[a:z + 1].max() >= K:
             continue
         busy[a:z + 1] += 1

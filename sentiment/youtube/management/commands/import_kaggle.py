@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from django.core.management.base import BaseCommand
 
-from youtube.api import MUSIC
+from youtube.api import MUSIC, is_music
 from youtube.management.commands.trending import REGIONS
 from youtube.models import Trending, Video
 
@@ -33,7 +33,8 @@ class Command(BaseCommand):
             with zf.open(name) as fh:
                 for r in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace")):
                     vid = r["video_id"]
-                    if len(vid) != 11 or (r.get("category_id") or r.get("categoryId")) == MUSIC:
+                    if len(vid) != 11 or (r.get("category_id") or r.get("categoryId")) == MUSIC or is_music(
+                            r["title"], r.get("channel_title") or r["channelTitle"]):
                         continue  # malformed ids (e.g. "#NAME?") and music
                     published = datetime.fromisoformat(r.get("publish_time") or r["publishedAt"])
                     views = int(r.get("views") or r.get("view_count") or 0)
@@ -45,8 +46,7 @@ class Command(BaseCommand):
                             published_at=published, title=r["title"], channel=r.get("channel_title") or r["channelTitle"],
                             description=desc.replace("\\n", "\n") if "publish_time" in r else desc, views=views,
                             tags="" if r["tags"].lower() == "[none]" else r["tags"].replace('"', ""))
-            Video.objects.bulk_create(videos.values(), batch_size=2000, update_conflicts=True, unique_fields=["video_id"],
-                                      update_fields=["title", "description", "channel", "views", "tags"])
+            Video.objects.bulk_create(videos.values(), batch_size=2000, ignore_conflicts=True)   # stored videos keep their newer data (views) over the 2018/2020 dump
             Trending.objects.bulk_create(
                 (Trending(video_id=v, region=region, date=d, views=n) for v, d, n in rows),
                 batch_size=5000, ignore_conflicts=True)

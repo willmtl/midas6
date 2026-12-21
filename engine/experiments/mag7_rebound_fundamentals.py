@@ -31,7 +31,7 @@ def snapshot(fund, day):
     """Factor values per name from quarters filed on or before `day` (needs 8 quarters for the YoY)."""
     rows = {}
     for tk, r in fund.items():
-        q = r[r.avail_date <= day].tail(8)
+        q = r[r.avail_date < day].tail(8)   # filed that day may be after the close
         if len(q) < 8:
             continue
         a, b = q.iloc[4:], q.iloc[:4]
@@ -52,7 +52,7 @@ def episodes(qqq, dd=0.10, bounce=0.10):
             continue
         tr = s.idxmin(); low = s.min()
         after = s[tr:]; hit = after[after >= low * (1 + bounce)]
-        out.append((qqq[:s.index[0]].index[-1], tr, hit.index[0] if len(hit) else None, s.index[-1]))
+        out.append((qqq[:s.index[0]].index[-2], tr, hit.index[0] if len(hit) else None, s.index[-1]))
     return out
 
 

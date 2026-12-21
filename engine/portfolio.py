@@ -62,8 +62,8 @@ class Portfolio:
 
     def sell(self, day, tk, n, px, kind="sell"):
         held = self.shares.get(tk, 0)
-        if n <= 0 or n > held - self.covered_shares(tk):
-            raise ValueError(f"sell {tk} x{n}: would uncover short calls or exceed holdings")
+        if n <= 0 or n > held - self.covered_shares(tk) or not px > 0:   # NaN px (no bar on the fill day) would poison cash
+            raise ValueError(f"sell {tk} x{n}: would uncover short calls, exceed holdings, or no price")
         cost = self.basis[tk] * n / held
         self._book(day, kind, tk, n * px, qty=-n, px=px, realized=n * px - cost)
         self._book(day, "fee", tk, -self._stock_fee(n))
@@ -94,6 +94,8 @@ class Portfolio:
         (OCC auto-exercise), else expires worthless. spot: tk -> raw close."""
         for s in [s for s in self.shorts if s.expiration <= day]:
             S = spot[s.tk]
+            if S != S:                                                 # no bar today: settle on the next one, not as worthless
+                continue
             if (s.right == "P" and S < s.strike - 0.005) or (s.right == "C" and S > s.strike + 0.005):
                 self.assign(day, s, S)
             else:

@@ -3,7 +3,7 @@
 - pre-FOMC drift (Lucca & Moench): the announcement day, close t-1 to close t; split by 20-day realised vol above / below
   its 1-year median (Martello & Ribeiro: drift lives in high-uncertainty periods; VIX unavailable here, realised vol stands in);
 - pre-holiday effect (Quantpedia #0083): the last session before a weekday market holiday, close to close.
-Event days: mean, t of the difference vs all other days, and the book (in on event days only, else T-bills).
+Event days: mean, t of the difference vs all other days.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/calendar_academic.py"""
 import numpy as np
 import pandas as pd
@@ -40,7 +40,7 @@ for tk in ('SPY', 'QQQ'):
     print(f"{tk}: buy-hold {show(r)} | overnight {show(night)} | intraday {show(day)}")
     for per, sl in (('<=2021', slice(None, '2021')), ('2022+', slice('2022', None))):
         print(f"   {per}: overnight {show(night[sl])} | intraday {show(day[sl])}")
-    rv = r.rolling(20).std(); hi = rv > rv.rolling(252).median()
+    rv = r.rolling(20).std().shift(); hi = rv > rv.rolling(252).median()
     fomc = r.index.isin(pd.to_datetime(FOMC))
     r20 = r['2020':]; f20 = fomc[r.index >= '2020-01-01']; h20 = hi['2020':].values
     event(r20, f20, 'FOMC day (2020+)')

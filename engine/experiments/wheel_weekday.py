@@ -18,7 +18,7 @@ f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd', flush=True)
 e = WH.wheel(bt, 'QQQ', **base)[0].reindex(sess); print(f"{'any day (final)':20s} {f(e)} | {f(e[IS])} | {f(e[OOS])}", flush=True)
 for i, wd in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri')):
-    e = WH.wheel(bt, 'QQQ', **(base | dict(puts=er & pd.Series(sess.dayofweek == i, sess))))[0].reindex(sess)
+    e = WH.wheel(bt, 'QQQ', **(base | dict(puts=er & pd.Series(sess.dayofweek == i, sess).shift(-1, fill_value=False))))[0].reindex(sess)   # signal day before: puts fill next session
     print(f"{'puts on ' + wd:20s} {f(e)} | {f(e[IS])} | {f(e[OOS])}", flush=True)
 t, rows = bt.t['QQQ'], []
 for d in sess[sess >= '2023-01-01']:

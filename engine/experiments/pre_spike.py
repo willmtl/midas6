@@ -25,7 +25,7 @@ for _, e in R.iterrows():
     b = data.bars(e['ticker'], start='2004-01-01')
     px, s = b['adj_close'], spy.reindex(b.index).ffill()
     i = b.index.searchsorted(wk)
-    if i < 6 or i + 65 >= len(px) or g['gap'](px, i - 5, i + 65):   # reused symbol
+    if i < 6 or i + 65 >= len(px) or g['broken'](px, i - 5, i + 65):   # reused symbol / bad print
         continue
     ex = lambda a, z: (px.iloc[z] / px.iloc[a] - 1) - (s.iloc[z] / s.iloc[a] - 1)
     rows.append({'ticker': e['ticker'], 'week': wk.date(), 'query': e['query'], 'growth': e['growth'],

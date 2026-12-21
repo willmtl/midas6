@@ -77,7 +77,7 @@ class Ticker:
     def _surface(self, day, right, rate):
         g = self.chain.get(day)
         S = self.close.get(day)
-        if os.environ.get("QUOTE") and g is not None:
+        if os.environ.get("QUOTE") and g is not None and S is not None:   # no close: not a session of this ticker (before FIRST)
             b = data.bars_5m(self.tk, f"{day:%Y-%m-%d}")
             h, m = map(int, os.environ["QUOTE"].split(":"))
             b = b[b.index.time < dt.time(h, m)]
@@ -335,11 +335,12 @@ class Backtest:
         P = Portfolio(cfg.capital, cfg.costs)
         eq, gross, pending, held_since, marks, stress_d = {}, {}, [], {}, {}, {}
         hwm, cool, halved = cfg.capital, 0, False
-        prev = None
+        prev, last = None, {}
         for i, d in enumerate(self.sessions):
             spot = self._spot(d)
             if pol.sleeve:
                 spot[SLEEVE] = spot[pol.sleeve]
+            last |= {k: v for k, v in spot.items() if not math.isnan(v)}   # marks carry the last close over a missing bar
             if prev is not None:
                 P.interest(d, self.rate[prev], (d - prev).days)
             prev = d
@@ -354,7 +355,7 @@ class Backtest:
             buf = 0.01 * cfg.capital
             if pol.sleeve:                                             # sell just enough sleeve to fund the orders
                 need = sum(self._cash_need(d, o, spot) for o in pending) + buf - P.free_cash()
-                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 else 0
+                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 and spot[SLEEVE] > 0 else 0
                 if n > 0:
                     P.sell(d, SLEEVE, n, spot[SLEEVE])
             for o in pending:                                          # yesterday's orders at today's close
@@ -367,7 +368,7 @@ class Backtest:
                 if pol.sleeve_cap and i > 0:                           # regime known at yesterday's close
                     rt = REGIME_TABLE.get(self.regime.get(self.sessions[i - 1]))
                     active = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
-                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(spot, self._ask(d)) - active) / px)))
+                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(last, self._ask(d)) - active) / px)))
                 if tgt < held:
                     P.sell(d, SLEEVE, held - tgt, px)
                 elif tgt > held and P.free_cash() > 2 * buf:
@@ -382,7 +383,7 @@ class Backtest:
                     q = t.quote(d, "C", s.strike, s.expiration)
                     if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid
                         P.assign(d, s, spot[s.tk])
-            v = P.value(spot, self._ask(d))
+            v = P.value(last, self._ask(d))
             eq[d] = v
             ask = self._ask(d)
             marks[d] = {tk: (P.shares.get(tk, 0) * spot[tk],
@@ -432,7 +433,7 @@ class Backtest:
             if kind == "buy":
                 _, tk, n = o
                 if n > 0 and not math.isnan(spot[tk]):
-                    n = min(n, int((P.free_cash() - 10) / spot[tk]))
+                    n = min(n, int((P.free_cash() - 10) / (spot[tk] + self.cfg.costs.stock_per_share)))   # fee above $10 past 2,000 shares
                     if n > 0:
                         P.buy(d, tk, n, spot[tk]); held_since.setdefault(tk, d)
             elif kind == "sell":
@@ -465,7 +466,7 @@ class Backtest:
                     intrinsic = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
                     P.buy_back(d, s, q[1] if q else intrinsic)
                 for tk, n in list(P.shares.items()):
-                    if n:
+                    if n and not math.isnan(spot[tk]):
                         P.sell(d, tk, n, spot[tk])
                 held_since.clear()
         except ValueError:

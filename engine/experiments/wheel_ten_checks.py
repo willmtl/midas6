@@ -101,7 +101,7 @@ def with_overlay(r, e=None):
 
 
 def t_parity():
-    D = (S.shift(1) * t.ind.adj.reindex(S.index) / t.ind.adj.reindex(S.index).shift(1) - S).where(lambda x: x > 0.05, 0).fillna(0)
+    D = pd.Series(t.divs, dtype=float).sort_index()   # ind.adj is split-only adjusted, so it carries no dividend gap
     rows = []
     for f, kind, k, pbid, exp in [l for l in LOG if l[1] == 'sold P']:
         c = chain(f, 'C', exp); m = c[c.strike == k] if c is not None else []

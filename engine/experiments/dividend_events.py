@@ -26,7 +26,7 @@ for y in range(2017, 2027):
         if b.empty or dv.empty:
             continue
         dv = dv.assign(d=pd.to_datetime(dv.ex_dividend_date)).sort_values('d').drop_duplicates('d')
-        c = b['close']
+        c = b['adj_close']
         for i, (d, amt) in enumerate(zip(dv.d, dv.cash_amount)):
             if d.year != y or ((sp <= d) & (sp > d - pd.Timedelta(days=400))).any():
                 continue

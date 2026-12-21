@@ -9,11 +9,11 @@ at 1x / 2x; all-in, 1.25x stack, instant -10% / -20% gap loss on the worst day (
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_dcal3_protect.py"""
 src = open('engine/experiments/stack_realism.py').read()
 legs = """G, CR = {}, {}
-exec('\\n'.join(L_[:23] + L_[91:123]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.expiration, n))'), HB)
+exec('\\n'.join(L_[:23] + L_[93:125]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.expiration, n))'), HB)
 def put(otm, r, sg=1):
     HB['HLOG'] = []
     p = HB['overlay_b'](e, otm=otm, ratio=r, k=1e9); L = HB['HLOG']
-    return sg * p, [(d, (L[i + 1][0] if i + 1 < len(L) else x), k, sg * n) for i, (d, k, x, n) in enumerate(L)]
+    return sg * p, [(d, (min(L[i + 1][0], x) if i + 1 < len(L) else x), k, sg * n) for i, (d, k, x, n) in enumerate(L)]
 up = S > S.rolling(50).mean()
 allf = set(HB['first'])
 wk = pd.Series(0.0, sess)

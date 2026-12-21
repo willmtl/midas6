@@ -65,12 +65,14 @@ def _quarterly_frame(reports_df):
 
 
 def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None, filings=None,
-                        darkpool=None, news=None):
+                        darkpool=None, news=None, splits=None):
     """Return a DataFrame indexed by price_df.index with all point-in-time metric columns.
     Missing inputs yield NaN (never raises). `insider` = Series of open-market buy $ indexed
     by filed_date. `filings` = DataFrame[filed_date, form_group] of 13D/13G filings.
     `darkpool` = DataFrame[off_pct, published_date] of FINRA weekly ATS volume. `news` =
-    Series of sentiment polarity indexed by news datetime."""
+    Series of sentiment polarity indexed by news datetime. `splits` = Series of split ratios
+    indexed by ex_date (see load_splits): Close is split-adjusted to today but EDGAR shares are
+    as reported, so without it market cap (and every ratio on it) reads 1/N before an N:1 split."""
     idx = price_df.index
     close = price_df["Close"].astype(float)
     out = pd.DataFrame(index=idx)
@@ -78,7 +80,8 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
     q = _quarterly_frame(reports_df)
     if q is not None:
         # Forward-fill each quarterly column onto trading days by avail_date (asof).
-        aligned = q.reindex(q.index.union(idx)).sort_index().ffill().reindex(idx)
+        # shift(1): a report filed on day d (often after the close) is usable from bar d+1.
+        aligned = q.reindex(q.index.union(idx)).sort_index().ffill().reindex(idx).shift(1)
         rev = aligned["revenue_ttm"]
         ni = aligned["net_income_ttm"]
         oi = aligned["operating_income_ttm"]
@@ -91,7 +94,8 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
         rev_prior = aligned["revenue_ttm_prior"]
         ni_prior = aligned["net_income_ttm_prior"]
 
-        mcap = close * shares
+        f = _split_factor(idx, splits)
+        mcap = close * f * shares   # as-traded price x as-reported shares
         out["market_cap"] = mcap
         out["float_shares"] = shares      # PIT share count (EDGAR), a point-in-time float proxy
         out["eps_ttm"] = _safe_div(ni, shares)       # TTM EPS from net income (split-safe)
@@ -103,8 +107,9 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
         out["debt_to_equity"] = _safe_div(debt, equity)
         out["current_ratio"] = _safe_div(cur_a, cur_l)
         out["fcf_ttm"] = fcf
-        out["revenue_growth"] = _safe_div(rev, rev_prior) - 1.0
-        out["earnings_growth"] = _safe_div(ni, ni_prior) - 1.0
+        # change over |prior|: a negative base (loss -> profit) must read as growth, not decline
+        out["revenue_growth"] = _safe_div(rev - rev_prior, np.abs(rev_prior))
+        out["earnings_growth"] = _safe_div(ni - ni_prior, np.abs(ni_prior))
         out["peg"] = _safe_div(out["pe"], out["earnings_growth"] * 100.0)
 
         # Phase A: earnings-quality / efficiency / yield metrics.
@@ -124,7 +129,11 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
         out["accruals"] = _safe_div(ni - ocf, assets) if (ocf is not None and assets is not None) else _nan(idx)
         out["fcf_yield"] = _safe_div(fcf, mcap)
         out["cash_ratio"] = _safe_div(cash, cur_l) if cash is not None else _nan(idx)
-        out["buyback_yield"] = _safe_div(shares_prior - shares, shares_prior) if shares_prior is not None else _nan(idx)
+        if shares_prior is not None:   # both counts on today's split basis, so a split is not a dilution
+            f_prior = _split_factor(idx - pd.Timedelta(days=365), splits).set_axis(idx)
+            out["buyback_yield"] = _safe_div(shares_prior * f_prior - shares * f, shares_prior * f_prior)
+        else:
+            out["buyback_yield"] = _nan(idx)
     else:
         for c in ["market_cap", "float_shares", "eps_ttm", "pe", "ps", "pb", "profit_margin",
                   "operating_margin", "debt_to_equity", "current_ratio", "fcf_ttm",
@@ -141,9 +150,10 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
     out["dividend_yield"] = _ttm_dividend_yield(close, dividends)
     out["beta"] = _rolling_beta(close, spy_close)
     out["ad_state"] = _ad_state(price_df)
-    out["insider_buy_intensity"] = _insider_intensity(close, insider, out["market_cap"])
-    out["stake_13d_1y"] = _filings_trailing(close.index, filings, "13D")
-    out["stake_13g_1y"] = _filings_trailing(close.index, filings, "13G")
+    # filed-date events land after the close: usable from the next bar
+    out["insider_buy_intensity"] = _insider_intensity(close, insider, out["market_cap"]).shift(1)
+    out["stake_13d_1y"] = _filings_trailing(close.index, filings, "13D").shift(1)
+    out["stake_13g_1y"] = _filings_trailing(close.index, filings, "13G").shift(1)
     dp_level, dp_trend = _darkpool_features(idx, darkpool)
     out["dp_off_pct"] = dp_level
     out["dp_trend_z"] = dp_trend
@@ -223,6 +233,26 @@ def _insider_intensity(close, insider, mcap):
     daily = s.reindex(s.index.union(close.index)).fillna(0.0).sort_index()
     buy90 = daily.rolling("90D").sum().reindex(close.index)
     return _safe_div(buy90, mcap)
+
+
+def _split_factor(idx, splits):
+    """Product of split ratios with ex_date after each date (1.0 without split data)."""
+    if splits is None or len(splits) == 0:
+        return pd.Series(1.0, index=idx)
+    s = splits.groupby(pd.to_datetime(splits.index)).prod().sort_index()
+    after = s[::-1].cumprod()[::-1]   # product over ex_date >= each ex_date
+    pos = after.index.searchsorted(idx, "right")   # first ex_date > t
+    return pd.Series(np.append(after.values, 1.0)[pos], index=idx)
+
+
+def load_splits(tickers):
+    """{ticker: Series(split_ratio, index=ex_date)} from CorporateAction."""
+    from core.models import CorporateAction
+    out = {}
+    for t, e, r in CorporateAction.objects.filter(action_type="split", ticker__in=list(tickers),
+                                                   split_ratio__gt=0).values_list("ticker", "ex_date", "split_ratio"):
+        out.setdefault(t, {})[e] = r
+    return {t: pd.Series(d) for t, d in out.items()}
 
 
 def _nan(idx):

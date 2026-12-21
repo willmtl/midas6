@@ -21,7 +21,7 @@ for lab, (full, early) in FAM.items():
     fd, ed = first(full.shift(1)), first(early.shift(1))  # event day = session after the trigger close
     t = pd.concat({"early": probs(p.to_frame("S&P 500"), ed).set_index("h")[COLS],
                    "full": probs(p.to_frame("S&P 500"), fd).set_index("h")[COLS]}).round(1)
-    hit = np.mean([((fd > d) & (fd <= d + pd.Timedelta(days=30))).any() for d in ed]) * 100
+    hit_pct = np.mean([((fd > d) & (fd <= d + pd.Timedelta(days=30))).any() for d in ed]) * 100
     lead = [(fd[fd >= d][0] - d).days for d in ed if ((fd >= d) & (fd <= d + pd.Timedelta(days=30))).any()]
     st = []
     for h in (10, 40):
@@ -31,7 +31,7 @@ for lab, (full, early) in FAM.items():
             off.iloc[i + 1:i + 1 + h] = 1
         s = ret * (1 - off)
         st.append(f"cash {h}d after early: Sharpe {sr(s['1995':]):.2f} (2009+ {sr(s['2009':]):.2f}), time in cash {off['1995':].mean() * 100:.0f}%")
-    print(f"\n## {lab}: early triggers turned full within 30 days {hit:.0f}% (median lead {np.median(lead) if lead else np.nan:.0f} days); "
+    print(f"\n## {lab}: early triggers turned full within 30 days {hit_pct:.0f}% (median lead {np.median(lead) if lead else np.nan:.0f} days); "
           f"B&H Sharpe {sr(ret['1995':]):.2f} (2009+ {sr(ret['2009':]):.2f})\n  " + "\n  ".join(st) + "\n", t.to_string())
 
 # B) hand-dated surprise onsets: first session the news could trade (weekend / overnight news = next session).

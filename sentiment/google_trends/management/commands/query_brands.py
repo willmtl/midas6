@@ -45,8 +45,8 @@ class Command(BaseCommand):
             done = 0
             for line in call(batch["results_url"]).splitlines():
                 r = json.loads(line)
-                if r["result"]["type"] != "succeeded":
-                    continue  # errored/expired: stays unlabeled, retried next run
+                if r["result"]["type"] != "succeeded" or r["result"]["message"].get("stop_reason") == "max_tokens":
+                    continue  # errored/expired/cut off (the missing queries would be saved as "no brand"): retried next run
                 group = groups[int(r["custom_id"])]
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
                 # matched by text: numbered lists got labels shifted onto neighbouring queries
@@ -56,8 +56,8 @@ class Command(BaseCommand):
                 except (TypeError, KeyError, AttributeError):
                     continue  # malformed tool output: stays unlabeled, retried next run
                 QueryBrand.objects.bulk_create(
-                    [QueryBrand(query=q, brand=branded.get(q.lower(), {}).get("brand", "")[:200],
-                                product=branded.get(q.lower(), {}).get("product", "")[:200]) for q in group],
+                    [QueryBrand(query=q, brand=str((branded.get(q.lower()) or {}).get("brand") or "")[:200],
+                                product=str((branded.get(q.lower()) or {}).get("product") or "")[:200]) for q in group],   # Haiku sometimes sends null
                     ignore_conflicts=True)
                 done += len(group)
             self.stdout.write(f"batch {batch['id']}: {done} labeled")

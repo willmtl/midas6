@@ -84,7 +84,7 @@ for name, d, a in (("no add", 0, 0),):
             for _, g in rf.groupby(mid):
                 e = (1 + g).cumprod()
                 ref = 1.0
-                hit = (e / ref - 1 >= s).shift(1, fill_value=False).cummax()
+                hit = (e / ref - 1 >= s).shift(2, fill_value=False).cummax()   # breach seen at close t, exit at close t+1
                 out.append(g.where(~hit, 0.0))
                 if hit.any() and s >= 0.15:
                     print(f"    tp{int(s*100)} {g.index[0].date()} hit {hit.idxmax().date()} month {e.iloc[-1]-1:+.3f} after {(1+g[hit]).prod()-1:+.3f}")

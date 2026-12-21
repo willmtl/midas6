@@ -77,6 +77,8 @@ class Command(BaseCommand):
 
             bulk = []
             for c in candles:
+                if not all((c.get(k) or 0) > 0 for k in ("open", "high", "low", "close")):
+                    continue   # a NaN field was dropped on save: a 0 price would book a -100% bar
                 try:
                     bulk.append(Candle(
                         ticker=ticker, date=c["date"][:10], interval="1d",

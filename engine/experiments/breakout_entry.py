@@ -38,7 +38,7 @@ def run(ev):
         px, hi, lo = b['adj_close'].values, b['adj_high'].values, b['adj_low'].values
         s = spy.reindex(b.index).ffill().values
         i0 = b.index.searchsorted(pd.Timestamp(e['week']))   # Monday of the spike week (or next session)
-        if i0 >= len(b) or b.index[i0] > pd.Timestamp(e['week']) + pd.Timedelta(days=7) or g['gap'](b, i0 - 5, i0 + 80):   # no prices yet / reused symbol
+        if i0 >= len(b) or b.index[i0] > pd.Timestamp(e['week']) + pd.Timedelta(days=7) or g['broken'](b['adj_close'], i0 - 5, i0 + 80):   # no prices yet / reused symbol / bad print
             continue
         for o in OFFSETS:
             r = stats(px, hi, lo, s, i0 + o)

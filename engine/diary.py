@@ -132,8 +132,10 @@ def headlines(d, prev, names, n=4):
 
 def regime(x):
     """Labels per week (also used for attribution)."""
-    ff = fred_csv("FEDFUNDS").reindex(x.index, method="ffill")
-    d3 = ff - fred_csv("FEDFUNDS").shift(3).reindex(x.index, method="ffill")
+    f = fred_csv("FEDFUNDS")                                       # monthly average dated the 1st: known once the month is over
+    f.index = f.index + pd.offsets.MonthBegin(1)
+    ff = f.reindex(x.index, method="ffill")
+    d3 = ff - f.shift(3).reindex(x.index, method="ffill")
     return pd.DataFrame({
         "fed": np.select([d3 > .1, d3 < -.1], ["hiking", "cutting"], "hold"),
         "yields": np.select([x.bonds13 < -.02, x.bonds13 > .02], ["yields up", "yields down"], "flat"),

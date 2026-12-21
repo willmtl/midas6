@@ -3,16 +3,19 @@ Background tasks for data import, scan computation, and study execution.
 """
 
 import json
+import os
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import ta
 import yfinance as yf
+from django.db import transaction
 from django.utils import timezone
 
 from core.models import Sector, Candle, Study, Trade, ScanResult, StudySectorResult
@@ -33,6 +36,13 @@ except ImportError:
 
 
 # ── Data Import ──
+
+def _write_json(path, text):
+    """Readers (views, update_paper_trades) never see a half-written file."""
+    tmp = Path(f"{path}.tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
 
 def import_candles_task():
     """Refresh candle data from Yahoo Finance for EVERY tracked ticker — sector ETFs + SPY,
@@ -145,9 +155,6 @@ def _batch_import(tickers, period=None, start=None, replace_since=None):
                        "(self-heals next run; history preserved)", len(tickers))
         return
 
-    if replace_since is not None:
-        Candle.objects.filter(ticker__in=list(tickers), interval="1d", date__gte=replace_since).delete()
-
     bulk = []
     for ticker in tickers:
         try:
@@ -188,7 +195,11 @@ def _batch_import(tickers, period=None, start=None, replace_since=None):
             logger.warning(f"Failed to import {ticker}: {e}")
 
     if bulk:
-        Candle.objects.bulk_create(bulk, ignore_conflicts=True, batch_size=5000)
+        from django.db import transaction
+        with transaction.atomic():
+            if replace_since is not None:   # only tickers that came back: a failed one keeps its history
+                Candle.objects.filter(ticker__in={c.ticker for c in bulk}, interval="1d", date__gte=replace_since).delete()
+            Candle.objects.bulk_create(bulk, ignore_conflicts=True, batch_size=5000)
         logger.info(f"Imported {len(bulk)} candles")
 
 
@@ -280,9 +291,10 @@ def compute_sector_drilldown(sector_name, signal_key, exit_key, recent_window=10
     dfs = _get_dfs(tickers)  # one bulk query for all holdings, not N+1
     stocks = []
     firing_now = []
+    last = max((d.index[-1] for d in dfs.values() if len(d)), default=None)
     for tk in tickers:
         df = dfs.get(tk)
-        if df is None or len(df) < 60:
+        if df is None or len(df) < 60 or df.index[-1] < last - pd.Timedelta(days=5):   # stale: delisted/halted, no live signal
             continue
         _prepare_study_indicators(df)
         try:
@@ -353,6 +365,7 @@ def compute_sector_drilldown(sector_name, signal_key, exit_key, recent_window=10
     }
 
 
+@transaction.atomic   # readers never see the table emptied mid-rebuild
 def compute_scan(interval="1d"):
     """Compute scan results for all sectors."""
     if indicators is None:
@@ -581,6 +594,10 @@ def get_chart_data(ticker, interval="1d", sector_etf=None, period="5y"):
                 elif gd <= -0.5: rec["gap"] = round(float(gd), 2)
         candles.append(rec)
 
+    m = re.fullmatch(r"(\d+)(y|mo|d)", period or "")   # indicators warm up on the full history, then trim
+    if m:
+        cut = str(df.index[-1] - pd.Timedelta(days=int(m[1]) * {"y": 365, "mo": 31, "d": 1}[m[2]]))[:10]
+        candles = [c for c in candles if c["date"] >= cut]
     return {"ticker": ticker, "sector_etf": sector_etf, "candles": candles}
 
 
@@ -900,8 +917,15 @@ def backfill_options_polygon(start, end, tickers=None, r=0.043, dmin=10, dmax=55
     uni = set(tickers) if tickers else set(t for t in build_universe() if "." not in t)
     d0 = datetime.strptime(start, "%Y-%m-%d").date(); d1 = datetime.strptime(end, "%Y-%m-%d").date()
     # underlying closes for the whole window, one query → {(ticker,date): close}
-    cl = {(c["ticker"], c["date"]): c["close"] for c in
-          Candle.objects.filter(ticker__in=uni, interval="1d", date__range=(d0 - timedelta(days=5), d1))
+    # Candle closes are split-adjusted to today but strikes are as traded: undo later splits.
+    # shortcut: the (smaller) dividend adjustment is left in, so S runs a little low on old dates.
+    from core.models import CorporateAction
+    spl = {}
+    for t, e, r in (CorporateAction.objects.filter(action_type="split", ticker__in=uni, split_ratio__gt=0, ex_date__gt=d0)
+                    .values_list("ticker", "ex_date", "split_ratio")):
+        spl.setdefault(t, []).append((e, r))
+    cl = {(c["ticker"], c["date"]): c["close"] * float(np.prod([r for e, r in spl.get(c["ticker"], ()) if e > c["date"]]))
+          for c in Candle.objects.filter(ticker__in=uni, interval="1d", date__range=(d0 - timedelta(days=5), d1))
           .values("ticker", "date", "close")}
     s3 = _s3_massive(); days = 0; saved = 0
     dd = d0
@@ -1079,8 +1103,9 @@ def backfill_darkpool_flatfiles(dates, tickers=None, block_min=5000, chunk_rows=
             block_off_vol=int(boff.get(t, 0)), block_min=block_min, source="polygon_flatfile")
             for t in tot]
         # Clean-replace the day (drops any partial REST rows) so coverage is uniform & full.
-        DarkPoolDay.objects.filter(date=day).delete()
-        DarkPoolDay.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
+        with transaction.atomic():   # only the tickers re-written: a subset run keeps the others' rows
+            DarkPoolDay.objects.filter(date=day, ticker__in=list(tot)).delete()
+            DarkPoolDay.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
         saved += len(rows); days_done += 1
         logger.info("darkpool flatfile %s: %d tickers | %d days done, %d skipped, %d missing",
                     day, len(rows), days_done, skipped, missing)
@@ -1406,6 +1431,7 @@ def import_candles_eodhd_task(jobs=3):
     NON-DESTRUCTIVE: rows are deleted only AFTER a non-empty fetch, so a failed/429 fetch never wipes history
     and self-heals next run. DB writes are serial."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
+    from django.db import transaction
     from django.db.models import Max
     if config is None:
         logger.error("config module not found"); return
@@ -1433,8 +1459,15 @@ def import_candles_eodhd_task(jobs=3):
                       Candle.objects.filter(ticker__in=tickers, interval="1d")
                       .values("ticker").annotate(last=Max("date"))}
 
+    # Stored closes are adjusted as of their fetch: a split after the last stored bar puts the appended bars on a
+    # new basis (fake -50% on a 2:1), so those tickers get a full rebuild. shortcut: a split ex-date bar stored
+    # before run_corp_actions saw the split is missed; dividend drift (small) is not handled.
+    from core.models import CorporateAction
+    resplit = {tk for tk, d in CorporateAction.objects.filter(action_type="split", ticker__in=tickers, ex_date__lte=today)
+               .values_list("ticker", "ex_date") if last_by_ticker.get(tk) and d > last_by_ticker[tk]}
+
     BULK_WINDOW = 20                                       # days back the bulk path will refresh (covers short gaps)
-    us_bulk = [t for t in tickers if "." not in t
+    us_bulk = [t for t in tickers if "." not in t and t not in resplit
                and last_by_ticker.get(t) is not None
                and last_by_ticker[t] >= today - timedelta(days=BULK_WINDOW)]
     us_bulk_set = set(us_bulk)
@@ -1450,7 +1483,6 @@ def import_candles_eodhd_task(jobs=3):
             if day:
                 by_date[d] = day
             d += timedelta(days=1)
-        Candle.objects.filter(ticker__in=us_bulk, interval="1d", date__gte=start).delete()  # drop partials in window
         objs = []
         for d, day in by_date.items():
             for tk in us_bulk:
@@ -1459,15 +1491,21 @@ def import_candles_eodhd_task(jobs=3):
                     c = _bulk_candle(tk, r, d.isoformat())
                     if c:
                         objs.append(c)
-        if objs:
-            Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); bulk_bars = len(objs)
+        got = {}                                           # date -> tickers fetched: only those rows are replaced
+        for c in objs:
+            got.setdefault(str(c.date), []).append(c.ticker)
+        with transaction.atomic():                         # readers never see the window half-deleted
+            for dd, tks in got.items():
+                Candle.objects.filter(ticker__in=tks, interval="1d", date=dd).delete()  # drop partials
+            if objs:
+                Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); bulk_bars = len(objs)
         logger.info("EODHD bulk-day: %d US tickers, %s..%s (%d calls) -> %d bars",
                     len(us_bulk), start, today, n_calls, bulk_bars)
 
     # ── INDIVIDUAL path: full rebuilds + non-US + far-behind US ──
     def _plan(tk):
         last = last_by_ticker.get(tk)
-        if last is None or last < trunc_cut:
+        if last is None or last < trunc_cut or tk in resplit:
             return tk, "full", (today - timedelta(days=int(YEARS * 365.25))).isoformat(), None
         start = last - timedelta(days=3)                   # small trailing window; final replaces partials
         return tk, "inc", start.isoformat(), start
@@ -1490,12 +1528,13 @@ def import_candles_eodhd_task(jobs=3):
                 objs = []
             if not objs:                                   # empty/failed/429 -> leave existing rows untouched
                 skipped += 1; continue
-            if mode == "full":
-                Candle.objects.filter(ticker=tk, interval="1d").delete()
-                Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); restored += 1
-            else:
-                Candle.objects.filter(ticker=tk, interval="1d", date__gte=since).delete()   # drop partials in window
-                Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); incremental += 1
+            with transaction.atomic():
+                if mode == "full":
+                    Candle.objects.filter(ticker=tk, interval="1d").delete()
+                    Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); restored += 1
+                else:
+                    Candle.objects.filter(ticker=tk, interval="1d", date__gte=since).delete()   # drop partials in window
+                    Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000); incremental += 1
 
     fresh_cut = today - timedelta(days=5)
     stale = sorted(r["ticker"] for r in
@@ -1775,9 +1814,10 @@ def import_eodhd_fundamentals(tickers=None, only_missing=True, yf_fallback=True)
                 continue
             filed = i.get("filing_date") or b.get("filing_date") or c.get("filing_date")
             try:
-                avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=45)
+                # no filing date: 90d (10-K deadline; Q4 isn't flagged here) so a year-end report isn't used early
+                avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=90)
             except Exception:
-                avail = pe_d + timedelta(days=45)
+                avail = pe_d + timedelta(days=90)
             tot_debt = _num(b.get("shortLongTermDebtTotal"))
             if tot_debt is None:
                 lt = _num(b.get("longTermDebt")); st = _num(b.get("shortTermDebt"))
@@ -2036,7 +2076,7 @@ def _risk_rating(c):
             s -= 3; drv.append("· VIX elevated")
         elif vr == "spiking":
             s += 15; drv.append("+ VIX SPIKING: market-wide panic = the golden distress window (+27%/78% hist)")
-    elif vr and c.get("mode") == "B":
+    elif vr and c.get("mode") == "B" and not (c.get("below_trend") or c.get("deep_dd")):   # B dips only
         if vr == "spiking":
             s += 8; drv.append("+ VIX spiking: dips bought in fear rebound harder (+9.7%/70% hist)")
         elif vr == "calm":
@@ -2116,12 +2156,16 @@ def compute_commodity_board(recent=10):
     spy63 = spy.pct_change(63) if spy is not None else None
     board, candidates = [], []
     for theme, (anchor, ps) in COMMODITY_THEMES.items():
-        if anchor != "BASKET" and anchor in cd:
+        fresh = lambda t: spy is None or cd[t].index[-1] >= spy.index[-1] - pd.Timedelta(days=5)
+        if anchor != "BASKET" and anchor in cd and fresh(anchor):
             ts = cd[anchor]["Close"]; atag = anchor
-        else:  # no ETF/future data -> fall back to a proxy basket
-            cols = [cd[p]["Close"] for p in ps if p in cd]
-            ts = pd.concat(cols, axis=1).mean(axis=1) if cols else None
+        else:  # no (fresh) ETF/future data -> fall back to an equal-weight proxy basket
+            cols = [cd[p]["Close"] for p in ps if p in cd and fresh(p)]
+            # compounded mean daily return: a price average is dominated by the highest-priced proxy
+            ts = (1 + pd.concat(cols, axis=1).pct_change().mean(axis=1)).cumprod() if cols else None
             atag = "basket"
+        if ts is not None and spy is not None:
+            ts = ts.reindex(spy.index).ffill()   # same dates as SPY, so the 63d RS compares like with like
         if ts is None or len(ts) < 200:
             continue
         abs_up = bool(ts.iloc[-1] > ts.rolling(200).mean().iloc[-1])
@@ -2129,7 +2173,7 @@ def compute_commodity_board(recent=10):
         state = "LEADER" if (abs_up and (rs or 0) > 0) else ("STRONG" if abs_up else ("TURNING" if (rs or 0) > 0 else "OUT"))
         prox = []
         for p in ps:
-            if p not in cd or len(cd[p]) < 200:
+            if p not in cd or len(cd[p]) < 200 or (spy is not None and cd[p].index[-1] < spy.index[-1] - pd.Timedelta(days=5)):
                 continue
             df = cd[p]; pc = df["Close"]
             prox.append({"ticker": p, "last": round(float(pc.iloc[-1]), 2),
@@ -2308,7 +2352,7 @@ def compute_strategy_forward(horizon=90, save=True):
     if save:
         d = Path(__file__).resolve().parent.parent / ".data" / "studies"
         d.mkdir(parents=True, exist_ok=True)
-        (d / "strategy_forward.json").write_text(json.dumps(out, indent=2))
+        _write_json((d / "strategy_forward.json"), json.dumps(out, indent=2))
         logger.info("compute_strategy_forward: saved %d modes", len(out["modes"]))
     return out
 
@@ -2560,7 +2604,7 @@ def compute_research(save=True):
     if save:
         d_ = Path(__file__).resolve().parent.parent / ".data" / "studies"
         d_.mkdir(parents=True, exist_ok=True)
-        (d_ / "research.json").write_text(json.dumps(out))
+        _write_json((d_ / "research.json"), json.dumps(out))
         logger.info("compute_research: %d daily / %d weekly / %d mix entries; %d matrix rows",
                     len(daily), len(weekly), len(mix), len(matrix))
     return out
@@ -2586,6 +2630,9 @@ def compute_playbook(recent=10, save=True):
     etf2gics = {v: k for k, v in GICS2ETF.items()}
     etfs = sorted(set(GICS2ETF.values()))
     mkt = load_candles(etfs + ["SPY", "^VIX"])
+    if "SPY" not in mkt:
+        logger.warning("compute_playbook: no SPY candles, skipped")
+        return {}
     spy = mkt["SPY"]["Close"]
     spy_riskoff = bool(len(spy) >= 200 and spy.iloc[-1] < spy.rolling(200).mean().iloc[-1])  # market bear?
     vix_regime = _vix_regime(mkt["^VIX"]["Close"] if "^VIX" in mkt else None)
@@ -2631,8 +2678,9 @@ def compute_playbook(recent=10, save=True):
     pool = [t for t in tks if GICS2ETF.get(sec.get(t))]
     cd = load_candles(pool)
     cands = []
+    last = max(d.index[-1] for d in cd.values() if len(d))
     for tk, df in cd.items():
-        if len(df) < 260:
+        if len(df) < 260 or df.index[-1] < last - pd.Timedelta(days=5):   # stale: delisted/halted, no live signal
             continue
         gics = sec.get(tk); etf = GICS2ETF.get(gics)
         f = funds.get(tk, {})
@@ -2807,7 +2855,7 @@ def compute_playbook(recent=10, save=True):
     beta_by_sector = {}
     for tk, df in cd.items():
         gics = sec.get(tk)
-        if not gics or GICS2ETF.get(gics) is None or len(df) < 130:
+        if not gics or GICS2ETF.get(gics) is None or len(df) < 130 or df.index[-1] < last - pd.Timedelta(days=5):
             continue
         f = funds.get(tk, {})
         price = float(df["Close"].iloc[-1]); mcap = f.get("market_cap")
@@ -2859,7 +2907,8 @@ def compute_playbook(recent=10, save=True):
                               c["days_ago"] if c["days_ago"] is not None else 99,
                               -(c["hist_avg_return"] or 0)))
     n_a_full = sum(1 for c in cands if c["mode"] == "A")
-    n_b_full = sum(1 for c in cands if c["mode"] == "B")
+    n_b_full = sum(1 for c in cands if c["mode"] == "B" and not (c.get("below_trend") or c.get("deep_dd")))   # those two carry mode B but aren't B dips
+    n_all = len(cands)
     n_offgate_full = sum(1 for c in cands if c.get("off_gate"))
     # Merged Mode B (>200dMA + RSI<30) fires broadly, especially on market-wide pullback days.
     # Serve the top slice of gated candidates so the playbook stays actionable — but ALWAYS keep
@@ -2883,7 +2932,7 @@ def compute_playbook(recent=10, save=True):
            "n_commodity": len(comm_sec),
            "n_a": n_a_full, "n_b": n_b_full, "n_shown": len(cands),
            "n_offgate": n_offgate_full,
-           "n_candidates_total": n_a_full + n_b_full}
+           "n_candidates_total": n_all}
     if save:
         import math
         def _f(v):
@@ -2891,7 +2940,7 @@ def compute_playbook(recent=10, save=True):
         out["candidates"] = [{k: _f(v) for k, v in c.items()} for c in cands]
         d = Path(__file__).resolve().parent.parent / ".data" / "studies"
         d.mkdir(parents=True, exist_ok=True)
-        (d / "playbook.json").write_text(json.dumps(out, indent=2))
+        _write_json((d / "playbook.json"), json.dumps(out, indent=2))
         logger.info("compute_playbook: %d IN / %d TURNING sectors, %d Mode-A / %d Mode-B candidates",
                     out["n_in"], out["n_turning"], out["n_a"], out["n_b"])
     return out
@@ -2944,7 +2993,7 @@ def update_paper_trades(max_new=25):
                 xi = min(ei + 126, len(df) - 1)
             else:
                 xi = _exit_mode_a(_ad_state(df).values, close, ei, len(df))
-            p.peak_price = round(float(close[ei:].max()), 2)
+            p.peak_price = round(float(close[ei:xi + 1].max()), 2)   # not past the exit
             p.last_price = round(float(close[-1]), 2)
             if xi < len(df) - 1:  # exit condition triggered on a past bar -> closed
                 p.status = "closed"; p.exit_date = df.index[xi].date()
@@ -3176,7 +3225,7 @@ def compute_equity_curve(save=True):
     if save:
         dd = Path(__file__).resolve().parent.parent / ".data" / "studies"
         dd.mkdir(parents=True, exist_ok=True)
-        (dd / "equity_curve.json").write_text(json.dumps(out))
+        _write_json((dd / "equity_curve.json"), json.dumps(out))
         _dfn = modes_out.get("defensive", {})
         logger.info("compute_equity_curve: aggressive %d tr CAGR %s | defensive %s tr CAGR %s",
                     agg["n_trades"], agg["full"]["strategy"]["cagr"],
@@ -3223,8 +3272,9 @@ def compute_ad_divergence(recent_window=10, save_db=True):
     edges = _ad_best_edges(AD_CAPIT_SIGNALS)
 
     hits = []
+    last = max((d.index[-1] for d in candles.values() if len(d)), default=None)
     for tk, df in candles.items():
-        if len(df) < 60:
+        if len(df) < 60 or df.index[-1] < last - pd.Timedelta(days=5):   # stale: delisted/halted, no live signal
             continue
         state = _ad_state(df)
         if len(state) == 0 or pd.isna(state.iloc[-1]):
@@ -3260,7 +3310,7 @@ def compute_ad_divergence(recent_window=10, save_db=True):
         return {dim: bfn(f.get(field)) for (dim, field, bfn, _o, pit) in DIMENSIONS if not pit}
 
     today = date.today()
-    ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
+    ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=90))
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sec = {}
     for r in (SecFiling.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
@@ -3694,7 +3744,7 @@ def compute_fresh_and_alert(interval="1d"):
         logger.info(f"No newly fresh sectors. Currently fresh: {len(cur_fresh)}")
 
     FRESH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    FRESH_STATE_PATH.write_text(json.dumps(
+    _write_json(FRESH_STATE_PATH, json.dumps(
         {"as_of": date.today().isoformat(),
          "run_at": datetime.now().isoformat(timespec="seconds"),
          "fresh": current}, indent=2))

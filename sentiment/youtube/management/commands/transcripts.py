@@ -8,12 +8,15 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import requests
+
 from django.core.management.base import BaseCommand
 from django.db import connection
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._transcripts import TranscriptListFetcher
 from youtube_transcript_api.proxies import GenericProxyConfig
-from youtube_transcript_api._errors import CouldNotRetrieveTranscript, NoTranscriptFound, RequestBlocked, YouTubeRequestFailed
+from youtube_transcript_api._errors import (AgeRestricted, InvalidVideoId, NoTranscriptFound, RequestBlocked, TranscriptsDisabled,
+                                            VideoUnavailable, YouTubeRequestFailed)
 
 from youtube.models import Video
 
@@ -37,25 +40,28 @@ class Command(BaseCommand):
         def fetch(v):
             api = YouTubeTranscriptApi(proxy_config=GenericProxyConfig(http_url=proxy, https_url=proxy) if proxy else None)
             try:
-                for attempt in range(3 if threads > 1 else 1):
+                for attempt in range(6 if threads > 1 else 1):   # ~1 in 3 proxy IPs passes YouTube's bot check
                     try:
                         tl = api.list(v.video_id)
                         try:
                             t = tl.find_transcript(["en"])
                         except NoTranscriptFound:
                             t = next(iter(tl))
-                        v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()), t.language_code
+                        v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()).replace("\x00", ""), t.language_code   # Postgres rejects NUL
                         break
-                    except (RequestBlocked, YouTubeRequestFailed) as e:
+                    except (RequestBlocked, YouTubeRequestFailed, requests.RequestException) as e:   # blocked IP or proxy hiccup
                         if threads == 1:
                             raise
                         self.stderr.write(f"{v.video_id}: {type(e).__name__}, attempt {attempt + 1}")
-                    except (CouldNotRetrieveTranscript, StopIteration):
-                        v.transcript = ""  # disabled, none, private or age-restricted: don't retry
+                    except (TranscriptsDisabled, NoTranscriptFound, VideoUnavailable, AgeRestricted, InvalidVideoId, StopIteration):
+                        v.transcript = ""  # disabled, none, gone or age-restricted: don't retry
                         break
+                    except Exception as e:  # YouTube-side change, parse or network error: stays null, retried next run
+                        self.stderr.write(f"{v.video_id}: {type(e).__name__}: {e}"[:300])
+                        return
                 else:
                     return  # blocked on every IP: stays null, retried next run
-                v.save(update_fields=["transcript", "transcript_lang"])
+                Video.objects.filter(pk=v.pk).update(transcript=v.transcript, transcript_lang=v.transcript_lang)   # no error if deleted meanwhile
                 self.stdout.write(f"{v.video_id}: {v.transcript_lang or '-'} {len(v.transcript)} chars")
             finally:
                 if threads > 1:
@@ -68,7 +74,7 @@ class Command(BaseCommand):
         for v in todo:
             try:
                 fetch(v)
-            except (RequestBlocked, YouTubeRequestFailed) as e:
+            except (RequestBlocked, YouTubeRequestFailed, requests.RequestException) as e:
                 self.stderr.write(f"stopped at {v.video_id}: {type(e).__name__}")
                 return
             time.sleep(10)  # stay under YouTube's rate limit; when blocked anyway the service retries after its 4h sleep
