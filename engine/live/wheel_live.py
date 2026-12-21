@@ -101,7 +101,7 @@ def pick(ib, stk, right, delta, spot, today, rng=None):
             if c:
                 ib.cancelMktData(c)
         g = [t for t in ts if t.modelGreeks and t.bid > 0 and t.ask > 0 and t.ask - t.bid <= 0.10 * (t.bid + t.ask) / 2 + 0.05
-             and abs(abs(t.modelGreeks.delta) - delta) <= 0.1]
+             and t.modelGreeks.delta is not None and abs(abs(t.modelGreeks.delta) - delta) <= 0.1]
         if g:
             ok.append(min(g, key=lambda t: abs(abs(t.modelGreeks.delta) - delta)))
     return min(ok, key=lambda t: (t.ask - t.bid) / (t.ask + t.bid)) if ok else None
@@ -224,12 +224,7 @@ def run(ib, args, today):
     if short:
         c = ib.qualifyContracts(short.contract)[0]
         exp, k, n = dt.datetime.strptime(c.lastTradeDateOrContractMonth, "%Y%m%d").date(), c.strike, -int(short.position)
-        if exp <= today:                                           # expires today: OTM -> replace it now (exp_same)
-            if (c.right == "P" and spot < k) or (c.right == "C" and spot > k):
-                print(f"{c.localSymbol} expires in the money today: assignment, nothing to draft."); return
-            short, sig_day = None, q.index[-1]                       # signal on today's forming bar, as the backtest's close
-        # the backtest has no quote on expiry day, so a roll flagged for it lets the put settle instead
-        elif roll.get("id") == str(c.conId) and roll["day"] < today.isoformat():   # flagged on an earlier day's close: buy back now
+        if roll.get("id") == str(c.conId) and roll["day"] < today.isoformat():   # flagged on an earlier day's close: buy back now, expiry day too (backtest fquote)
             t = ib.reqMktData(c); ib.sleep(3)
             if t.bid > 0 and t.ask > 0:
                 f, px = draft(ib, args, "BUY", n, t, "+roll flagged on the last close", today)
@@ -239,6 +234,10 @@ def run(ib, args, today):
                 short = None
             else:
                 print(f"No quote for {c.localSymbol}: +roll not drafted, holding.")
+        elif exp <= today:                                           # expires today: OTM -> replace it now (exp_same)
+            if (c.right == "P" and spot < k) or (c.right == "C" and spot > k):
+                print(f"{c.localSymbol} expires in the money today: assignment, nothing to draft."); return
+            short, sig_day = None, q.index[-1]                       # signal on today's forming bar, as the backtest's close
         elif c.right == "P":                                         # +roll check on this close, bought back next run
             t = ib.reqMktData(c); ib.sleep(3)
             sold, prem, *on = state.get(str(c.conId), (None, None))   # spot and bid at the sale (the backtest's premium), day
@@ -278,7 +277,7 @@ def run(ib, args, today):
                 print(f"Excess liquidity {av} under 20% of net liquidation: no put on margin."); return
         if args.max:
             n = min(n, int(args.max // (t.contract.strike * 100)))
-        if not n:
+        if n <= 0:                                                    # negative cash (overlay debits) must not become a negative order
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
         f, _ = draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today)
         if f and not args.dry:
