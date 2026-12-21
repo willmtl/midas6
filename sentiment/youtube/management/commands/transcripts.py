@@ -8,6 +8,8 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import requests
+
 from django.core.management.base import BaseCommand
 from django.db import connection
 from youtube_transcript_api import YouTubeTranscriptApi
@@ -37,7 +39,7 @@ class Command(BaseCommand):
         def fetch(v):
             api = YouTubeTranscriptApi(proxy_config=GenericProxyConfig(http_url=proxy, https_url=proxy) if proxy else None)
             try:
-                for attempt in range(3 if threads > 1 else 1):
+                for attempt in range(6 if threads > 1 else 1):   # ~1 in 3 proxy IPs passes YouTube's bot check
                     try:
                         tl = api.list(v.video_id)
                         try:
@@ -46,7 +48,7 @@ class Command(BaseCommand):
                             t = next(iter(tl))
                         v.transcript, v.transcript_lang = " ".join(s.text for s in t.fetch()), t.language_code
                         break
-                    except (RequestBlocked, YouTubeRequestFailed) as e:
+                    except (RequestBlocked, YouTubeRequestFailed, requests.RequestException) as e:   # blocked IP or proxy hiccup
                         if threads == 1:
                             raise
                         self.stderr.write(f"{v.video_id}: {type(e).__name__}, attempt {attempt + 1}")

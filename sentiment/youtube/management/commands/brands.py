@@ -3,7 +3,7 @@
 Only videos whose transcript was already fetched (transcript not null), so each video is analyzed once.
 shortcut: waits for each batch in-process; if killed mid-wait that batch's results are dropped and re-bought next run.
 """
-import json, os, time, urllib.request
+import json, os, re, time, urllib.request
 
 from django.core.management.base import BaseCommand
 
@@ -35,9 +35,22 @@ def call(url, body=None):
         return r.read().decode()
 
 
+def sample(t, n=4, size=2000):
+    """~8000 chars from the start, 25%, 50% and 75% of the transcript: a long podcast's opening is its intro and ad read."""
+    return t if len(t) <= n * size else "\n[...]\n".join(t[len(t) * k // n:][:size] for k in range(n))
+
+
+def spread(b, t, slices=10):
+    """Mentions of the brand (or its product) in the FULL transcript, and the share of the video's tenths they fall in:
+    ~1.0 = the video is about it, 0.1 = said once."""
+    names = "|".join(re.escape(x.lower()) for x in (b["brand"], b["product"]) if x)
+    hits = [m.start() for m in re.finditer(rf"\b(?:{names})\b", t.lower())] if names and t else []
+    return {"count": len(hits), "share": len({h * slices // len(t) for h in hits}) / slices}
+
+
 def request(v):
     text = (f"Title: {v.title}\nChannel: {v.channel}\nTags: {v.tags}\n\nDescription:\n{v.description[:3000]}\n\n"
-            f"Transcript (start):\n{(v.transcript or '')[:8000]}")
+            f"Transcript (samples across the video):\n{sample(v.transcript or '')}")
     return {"custom_id": v.video_id, "params": {
         "model": MODEL, "max_tokens": 1024, "system": SYSTEM, "tools": [TOOL],
         "tool_choice": {"type": "tool", "name": "label"}, "messages": [{"role": "user", "content": text}]}}
@@ -49,6 +62,7 @@ class Command(BaseCommand):
     def handle(self, **_):
         while True:
             videos = list(Video.objects.filter(brands__isnull=True, transcript__isnull=False)[:CHUNK])
+            transcripts = {v.video_id: v.transcript or '' for v in videos}
             if not videos:
                 return
             batch = json.loads(call(API, {"requests": [request(v) for v in videos]}))
@@ -62,6 +76,8 @@ class Command(BaseCommand):
                 if r["result"]["type"] != "succeeded":
                     continue  # errored/expired: stays null, retried next run
                 out = next(c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use")
+                t = transcripts[r["custom_id"]]
+                out["brands"] = [{**b, **spread(b, t)} for b in out["brands"]]
                 main = next((b for b in out["brands"] if b["role"] == "main"), {})
                 Video.objects.filter(video_id=r["custom_id"]).update(
                     brands=out["brands"], kind=out["kind"], main_brand=main.get("brand", "")[:200],

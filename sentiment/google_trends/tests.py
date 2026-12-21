@@ -69,3 +69,14 @@ class HistoryProxyTest(TransactionTestCase):  # worker threads write through the
             d.today.return_value = date(2004, 2, 9)
             call_command("history", proxies=1)
         self.assertEqual(WeekQuery.objects.count(), 5)
+
+
+class VideoBrandSpreadTest(TestCase):
+    def test_share_of_video_and_samples(self):
+        from youtube.management.commands.brands import sample, spread
+        t = "nike shoes " + "x" * 980 + " talk about nike"   # 1000 chars: nike in the first and last tenth
+        self.assertEqual(spread({"brand": "Nike", "product": ""}, t), {"count": 2, "share": 0.2})
+        self.assertEqual(spread({"brand": "Apple", "product": ""}, t)["count"], 0)
+        s = sample("a" * 4000 + "b" * 4000 + "c" * 4000, size=10)
+        self.assertEqual(s.count("[...]"), 3)
+        self.assertIn("c" * 10, s)
