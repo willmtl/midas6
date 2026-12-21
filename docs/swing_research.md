@@ -1075,3 +1075,44 @@ Worst trades go past -20%: gap-downs through the stop.
   win 68-70%, +15% hit 37-42% (on time 35%). The same signals entered on time earned +2.3 / +1.4 / 0.0 / -2.5%: the late,
   lower price beats the on-time buy in 60-78% of pairs. vs QQQ about the same as on time (+1.4 to +2.0; 2013+ about 0).
 - So a missed signal is still a buy while the stock stays down and RSI(2) < 5; it is not a bigger edge vs QQQ.
+
+## How often RSI(2) < 5 fires, and rarer versions (`rsi2_freq.py`; weak spells 1999+, next open, +15% or 42 sessions)
+- Per stock it fires once every 29 weak sessions, but across 68 stocks 61% of weak sessions have at least one signal.
+- Lower RSI is not better: < 1 mean 2.5% (n 51), 1-2.5 3.1%, 2.5-5 3.8%.
+- 5d return at the signal: <= -15% mean 5.8% / median 15% (n 356), -10 to -15% 3.8%, -5 to -10% 3.9%, > -5% 2.8%.
+  vs QQQ since 2013: -1.3 / -0.1 / 0.0 / -1.4. Bigger drops pay more, but not more than QQQ.
+- Signals the same day: 1 alone 1.5%, 2-3 2.5%, 4-9 3.5%, 10+ 5.1% (vs QQQ +0.2). Crowded days are market selloffs: the
+  return is QQQ's bounce, not the stock's.
+- So the trigger mostly times a weak market; no version beats QQQ since 2013 by more than noise.
+
+## Exit grid on the scanner's BUY rules (backend/swing_exits.py, stocks since 1999; mean per trade, win, 1999-2012 / 2013+, worst, sessions held, mean per session)
+| Rule | +10/+20 tgt, -20 stop, 21d (now) | +20 tgt, no stop, 21d | +20 tgt, no stop, 42d |
+|---|---|---|---|
+| 2nd dip < 35 + 4% day (497) | +2.5%, 68%, 0.7/5.1, -35%, 13d | +3.7%, 63%, 0.7/8.1, -41%, 19d | +5.6%, 67%, 2.2/10.8, -48%, 35d |
+| 2nd dip < 30 + 4% day (80) | +4.8%, 65%, 3.7/6.9, -33%, 16d | +6.1%, 68%, 5.4/7.4, -24%, 18d | +6.9%, 70%, 5.9/8.9, -51%, 30d |
+| RSI first < 25 (140) | +6.5%, 65%, 6.1/7.5, -41%, 12d | +9.5%, 72%, 9.8/8.3, -35%, 14d | +12.8%, 84%, 12.7/12.9, -44%, 21d |
+
+- The -20% stop costs money in every rule and both halves; gaps fill it far below -20% anyway (worst -33 to -41% with it).
+- +20% target, no stop, 21 sessions beats the current exits everywhere, at about the same return per session held (0.2-0.7%).
+- 42 sessions adds mean but not per session; it only pays if capital is idle. Size for a -40/-50% worst trade (no stop).
+- RSI 35 rule: almost nothing 1999-2012 (+0.7%), all of it 2013+.
+
+## 2nd dip divergence + RSI > 30 on a 4%+ day, 120 DTE ATM calls (72 trades)
+Call +25%: +3% mean, 71% win, worst -94%. +25% / -50%: +1%. +50%: +6%, 56% win. +100%: +16%, 53% win.
+Median best +46%, day 21 +6%. Shares remain the better vehicle (no -94% tail).
+
+## Portfolio (backend/swing_portfolio.py, stock BUY signals 1999-2026, 719 signals; N max positions of 1/N equity, one per ticker)
+CAGR / max drawdown (closed-trade equity, understated); cost per round trip 0.2%. SPY buy & hold: 8.4% / -55%.
+
+| Exit | N | trades taken | cash idle | idle cash in SPY |
+|---|---|---|---|---|
+| old: +10/+20, -20 stop | 3 | 318 | 6.1% / -45% | 13.1% / -47% |
+| old | 5 | 399 | 4.4% / -29% | 11.5% / -43% |
+| new: +20, no stop | 3 | 273 | 10.6% / -26% | 16.8% / -32% |
+| new | 5 | 339 | 7.8% / -19% | 14.2% / -31% |
+| new | 10 | 439 | 5.6% / -18% | 11.6% / -40% |
+
+- New exit beats old at every N. Costs: 0.2% per trade costs about 0.5-0.7% a year.
+- Signals are sparse: cash sits idle most of the time; the edge comes from parking it in SPY and swapping into signals.
+- Fewer, bigger positions win (3-5); 10 dilutes.
+- Survivorship bias: ST is today's large caps, so 1999-era losers that dropped out of the index are missing. Treat the CAGRs as upper bounds.

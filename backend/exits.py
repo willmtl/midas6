@@ -46,3 +46,10 @@ def table(df, by, tg=TG):
     """median best high and % hitting each target before the stop, per group"""
     g = df.groupby(by, sort=False)
     return pd.concat([g.size().rename("n"), g["best"].median().rename("best high med"), g[cols(tg)[1:]].mean()], axis=1).round(0)
+
+
+
+def days(o, h, l, i, H, tp, sl):
+    """sessions held under bracket()"""
+    e, x = o[i + 1], np.flatnonzero((h[i + 1:i + H + 1] >= o[i + 1] * (1 + tp)) | (l[i + 1:i + H + 1] <= o[i + 1] * (1 + sl)))
+    return x[0] + 1 if x.size else H

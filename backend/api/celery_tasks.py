@@ -1059,7 +1059,7 @@ def run_swing_scanner():
     if "nothing firing" in proc.stdout:
         logger.info("swing_scanner: nothing firing")
         return 0
-    text = "*Crash-bounce scanner* (buy next open; +10%/+20% target, -20% stop, 21 sessions)\n```" + proc.stdout.strip() + "```"
+    text = "*Crash-bounce scanner* (buy next open; +20% target, no stop, sell after 21 sessions)\n```" + proc.stdout.strip() + "```"
     webhook = os.environ.get("FRESH_ALERT_WEBHOOK")
     if webhook:
         from api.tasks import _post_slack
