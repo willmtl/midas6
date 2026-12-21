@@ -156,7 +156,7 @@ def _theta_call(fn, label):
                 time.sleep(30)
                 continue
             attempt += 1
-            if attempt == 6:
+            if attempt == 6 or "Corrupt FIT" in str(x):   # decode error repeats on every retry
                 raise
             time.sleep(10 * attempt)
 
@@ -221,9 +221,24 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
             return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}", lambda: fetch(d))
         def fetch(d):
             for sym, _, _ in _segments(tk, d.date(), d.date()):
-                df = _theta_call(lambda c: _chain_frame(c.option_history_quote(
-                    symbol=sym.replace(".", ""), expiration="*", date=d.date(), interval="1m",
-                    start_time=f"{hhmm}:00", end_time=f"{hhmm}:00")), f"chain_at {sym} {d:%Y-%m-%d}")
+                q = lambda exp: _theta_call(lambda c: _chain_frame(c.option_history_quote(
+                    symbol=sym.replace(".", ""), expiration=exp, date=d.date(), interval="1m",
+                    start_time=f"{hhmm}:00", end_time=f"{hhmm}:00")), f"chain_at {sym} {d:%Y-%m-%d} {exp}")
+                try:
+                    df = q("*")
+                except Exception as x:   # some days' whole-chain reply fails to decode every time: fetch it per expiration
+                    if "Corrupt FIT" not in str(x):
+                        raise
+                    exps = _theta_call(lambda c: c.option_list_expirations(symbol=sym.replace(".", "")).to_pandas().iloc[:, -1], f"expirations {sym}")
+                    exps = [e.date() for e in pd.to_datetime(exps) if 0 <= (e - d).days <= max_dte]
+                    def q_or_skip(e):   # shortcut: an expiration that still fails to decode is dropped for that day, logged
+                        try:
+                            return q(e)
+                        except Exception as y:
+                            if "Corrupt FIT" not in str(y):
+                                raise
+                            print(f"  chain_at {sym} {d:%Y-%m-%d} {e}: corrupt, skipped")
+                    df = pd.concat([q_or_skip(e) for e in exps], ignore_index=True)
                 if df is not None and len(df):
                     df = df[(df.expiration - d).dt.days <= max_dte]
                     return df.assign(date=d)[["date", "expiration", "strike", "right", "bid", "ask"]]

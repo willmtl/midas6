@@ -11267,3 +11267,13 @@ Next 21d |return| / vol: sideways 0.78, mid 0.78, trending 0.80 -> chop does not
 P(next 21d < -15%): sideways 11.38%, mid 14.72%, trending 15.12% (IS 10.3 / 14.3 / 14.6; OOS 13.2 / 15.4 / 15.9). Intra-month low < -20%: 10.67 / 13.31 / 16.03%.
 Mean fwd21: 4.93 / 2.24 / 2.88% - survivorship: the chain cache is mostly today's survivors (no Ginkgo-style collapses), so means are inflated.
 Verdict: sideways names have ~3-4 pts fewer big drops, not smaller moves; weak lead, survivor-biased universe.
+## 2026-12-21 VIX ETP, 16:15 vs 15:50
+
+Reports `engine/reports/vix_etp_{1615,1550}.txt`. ETF legs (short VXX, long SVXY) use closes: identical at both.
+VXX bear call spread 0.30/0.10d ~30 DTE, % of max risk per trade:
+- always: -1.84 t -0.92 -> -0.04 t -0.02.
+- filter on: +1.62 t 1.61 (IS +3.99, OOS -2.66) -> +3.22 t 3.78 (IS +5.13, OOS -0.04), n 46.
+- filter off: -6.30 -> -4.33.
+Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: not a pass.
+
+data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
