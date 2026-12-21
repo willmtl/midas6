@@ -36,7 +36,7 @@ e = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same
           puts=~earnings_block(bt.sessions))[0].reindex(ws)
 rw = e.pct_change().fillna(0)
 tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in ws})
-f = lambda r: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats((1 + r).cumprod()))
+f = lambda r: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(pd.concat([pd.Series(1.0, [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])))   # base 1.0 the session before: keep day one
 row = lambda k, r: print(f"{k:44s} {f(r)} | {f(r[:'2023'])} | {f(r['2024':])}", flush=True)
 print('[all 2020-03+ | IS <= 2023 | OOS 2024+] cagr / sharpe / max dd')
 row('final wheel', rw)

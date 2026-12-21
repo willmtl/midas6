@@ -12819,3 +12819,11 @@ Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next
 - Other: 5-session blocks annualised 50.4 not 52 (volume_leadlag, acg_reversal); keller_taa/cape_ecy DD running max floored at 1; analyst_ratings docstring 2017-2020.
 - Left: flagship_history.json last month (11-30 to 12-21) is partial, producer survivorship_smallcap_study by design for live; consumers use it as full month (user decision). xs_batch3/4 delist-month return masked (survivorship); universe ranked on early-Jan volume used from Jan 1; gdelt_tone tone-month lag inconsistent; flagship option hedges short-ETF on raw close; full-sample daily cumprod day-1 drop (same for all books).
 - Not rerun.
+
+## (45) 2026-12-21 bug sweep: scripts 241-300 (3 agents)
+- Window drops its first return: flagship_stop, flagship_dip_add, flagship_hold_days, flagship_news_tilt, flagship_calls_model, flagship_entry_delay, flagship_kw, flagship_sector_hedge/cap, spinoff, wheel_sortino14, vwap_overnight_wheel (base 1 BDay earlier, not exact prior session), insider_conviction, wheel_vwap, wheel_pivots, index_add, wheel_contrarian_addon, weekly_reversal_large.
+- Partial last month/week/year used as full: xs_overnight_jumps, xs_volofvol, xs_daytime_reversal, xs_52wk_low, market_illiq, amihud_market, calendar_batch2, margin_debt, cross_asset_tsmom, cot_positioning (fwd clipped to last session), gold_platinum_lunar, btz_vrp, weekly_reversal_large.
+- Look-ahead: flagship_news_tilt counted formation-date (UTC, post-close) news, now strictly before; margin_debt cash leg used end-of-held-month T-bill; short_interest_index settlements unpublished by data end were clipped to last session, now dropped.
+- Other: order_imbalance shift(±1) skipped half days (reindex to all sessions); cot_positioning 50.4 blocks/yr; weekly_reversal_large first-week turnover cost and fake 0%/cost-only weeks now NaN; flagship_tp_hits docstring.
+- Left: flagship_history.json partial last month (again flagged by 3 agents; entry_delay k>0 falls back to k=0 ret there); xs_* alive-at-month-end mask; spinoff CIK map uses filings up to 365d later; oi_change EOD volume at same close; vwap_overnight_wheel raw open/close (no dividends); wheel_sortino14 "2020-22" label covers 2000-22.
+- Not rerun.

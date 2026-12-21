@@ -31,8 +31,9 @@ m.index = pd.to_datetime(m.index)
 px = pd.DataFrame({tk: data.bars(tk, '2017-06-01').adj_close for tk in ('SPY', 'QQQ')}).dropna()
 idx = px.index
 # signal date: LAG trading days after settlement
-sig = [idx[min(idx.searchsorted(d) + LAG, len(idx) - 1)] for d in m.index]
-m['sig'] = sig
+pos = np.array([idx.searchsorted(d) + LAG for d in m.index])
+m = m[pos < len(idx)]   # not yet published by the data end: drop (clipping to the last session ran it early, truncated the prior period)
+m['sig'] = idx[pos[pos < len(idx)]]
 m = m[~m.sig.duplicated()].set_index('sig')
 print(f"{len(m)} settlements {m.index[0]:%Y-%m-%d}..{m.index[-1]:%Y-%m-%d}")
 for meas in ('dtc_median', 'si_over_adv'):
