@@ -7,6 +7,7 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
+import re
 from pathlib import Path
 
 import numpy as np
@@ -581,6 +582,10 @@ def get_chart_data(ticker, interval="1d", sector_etf=None, period="5y"):
                 elif gd <= -0.5: rec["gap"] = round(float(gd), 2)
         candles.append(rec)
 
+    m = re.fullmatch(r"(\d+)(y|mo|d)", period or "")   # indicators warm up on the full history, then trim
+    if m:
+        cut = str(df.index[-1] - pd.Timedelta(days=int(m[1]) * {"y": 365, "mo": 31, "d": 1}[m[2]]))[:10]
+        candles = [c for c in candles if c["date"] >= cut]
     return {"ticker": ticker, "sector_etf": sector_etf, "candles": candles}
 
 

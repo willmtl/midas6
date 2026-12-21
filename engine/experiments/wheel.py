@@ -97,6 +97,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             for o in (short, long):
                 if o:
                     o["strike"] /= r; o["n"] *= r
+                    if "bid" in o:                                  # short: premium and entry spot per share too
+                        o["bid"] /= r; o["spot"] /= r
         if long and d >= long["exp_s"]:
             cash += max(long["strike"] - S[d], 0) * 100 * long["n"]; long = None
         if part and short and short["right"] == "P" and S[d] < short["strike"] and i + part[1] < len(sess) and sess[i + part[1]] == short["exp_s"] and (len(part) < 3 or long is None or S[d] >= long["strike"]):
@@ -185,12 +187,14 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
-                                     exp_s=sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
+                                     exp_s=sess[min(max(k, sess.index(f) + 1), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
                         cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n
                         w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
                         w = w[w.expiration == row.expiration] if w is not None else []
                         if len(w):
                             w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            if long:                                 # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                             cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)

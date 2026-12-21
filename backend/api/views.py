@@ -371,7 +371,7 @@ class StudyTradesView(APIView):
             return Response({"error": str(e)}, status=500)
 
 
-class RegimeView(APIView):
+class CurrentRegimeView(APIView):
     def get(self, request):
         """Return current market regime data."""
         try:
@@ -725,7 +725,7 @@ class StockStudiesView(APIView):
         except ValueError:
             min_trades = None
         try:
-            limit = int(p.get("limit", 500))
+            limit = max(1, int(p.get("limit", 500)))
         except (TypeError, ValueError):
             limit = 500
 
@@ -886,7 +886,7 @@ class LiveSignalsView(APIView):
         except ValueError:
             max_days = None
         try:
-            limit = int(p.get("limit", 500))
+            limit = max(1, int(p.get("limit", 500)))
         except (TypeError, ValueError):
             limit = 500
         if signal:
@@ -1013,7 +1013,7 @@ class NewsHorizonSignalsView(APIView):
         if p.get("sector"):
             qs = qs.filter(sectors__contains=p["sector"])
         try:
-            limit = int(p.get("limit", 500))
+            limit = max(1, int(p.get("limit", 500)))
         except (TypeError, ValueError):
             limit = 500
         cats = sorted(NewsHorizonSignal.objects.order_by().values_list("cat", flat=True).distinct())
@@ -1125,7 +1125,7 @@ class NewsEffectView(APIView):
         n_total = qs.count()
         n_effect = qs.filter(day_effect=True).count()
         try:
-            limit = min(int(p.get("limit", 200)), 1000)
+            limit = max(1, min(int(p.get("limit", 200)), 1000))
         except (TypeError, ValueError):
             limit = 200
         try:
@@ -1445,7 +1445,7 @@ class AdDivergenceView(APIView):
             return Response({"computed": False, "results": [], "message":
                              "No A/D-divergence scan yet. POST to run it (needs stock studies first)."})
         try:
-            limit = int(request.query_params.get("limit", 1000))
+            limit = max(1, int(request.query_params.get("limit", 1000)))
         except (TypeError, ValueError):
             limit = 1000
         meta = AdDivergenceSignal.objects.order_by("-computed_at").values("computed_at").first()
@@ -1702,7 +1702,7 @@ class SectorStockDrilldownView(APIView):
         signal = request.query_params.get("signal")
         exit_key = request.query_params.get("exit", "6m")
         try:
-            recent = int(request.query_params.get("recent", 10))
+            recent = max(1, int(request.query_params.get("recent", 10)))
         except ValueError:
             recent = 10
         if not sector or not signal:

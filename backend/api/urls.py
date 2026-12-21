@@ -130,7 +130,7 @@ urlpatterns = [
     path("dim-intersection", views.DimIntersectionView.as_view(), name="dim-intersection"),
 
     # Market regime
-    path("regime", views.RegimeView.as_view(), name="regime"),
+    path("regime/current", views.CurrentRegimeView.as_view(), name="regime-current"),
     path("regime/history", views.RegimeHistoryView.as_view(), name="regime-history"),
 
     # Fundamentals
