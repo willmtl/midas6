@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import ta
 import yfinance as yf
+from django.db import transaction
 from django.utils import timezone
 
 from core.models import Sector, Candle, Study, Trade, ScanResult, StudySectorResult
@@ -146,9 +147,6 @@ def _batch_import(tickers, period=None, start=None, replace_since=None):
                        "(self-heals next run; history preserved)", len(tickers))
         return
 
-    if replace_since is not None:
-        Candle.objects.filter(ticker__in=list(tickers), interval="1d", date__gte=replace_since).delete()
-
     bulk = []
     for ticker in tickers:
         try:
@@ -189,7 +187,11 @@ def _batch_import(tickers, period=None, start=None, replace_since=None):
             logger.warning(f"Failed to import {ticker}: {e}")
 
     if bulk:
-        Candle.objects.bulk_create(bulk, ignore_conflicts=True, batch_size=5000)
+        from django.db import transaction
+        with transaction.atomic():
+            if replace_since is not None:   # only tickers that came back: a failed one keeps its history
+                Candle.objects.filter(ticker__in={c.ticker for c in bulk}, interval="1d", date__gte=replace_since).delete()
+            Candle.objects.bulk_create(bulk, ignore_conflicts=True, batch_size=5000)
         logger.info(f"Imported {len(bulk)} candles")
 
 
@@ -281,9 +283,10 @@ def compute_sector_drilldown(sector_name, signal_key, exit_key, recent_window=10
     dfs = _get_dfs(tickers)  # one bulk query for all holdings, not N+1
     stocks = []
     firing_now = []
+    last = max((d.index[-1] for d in dfs.values() if len(d)), default=None)
     for tk in tickers:
         df = dfs.get(tk)
-        if df is None or len(df) < 60:
+        if df is None or len(df) < 60 or df.index[-1] < last - pd.Timedelta(days=5):   # stale: delisted/halted, no live signal
             continue
         _prepare_study_indicators(df)
         try:
@@ -354,6 +357,7 @@ def compute_sector_drilldown(sector_name, signal_key, exit_key, recent_window=10
     }
 
 
+@transaction.atomic   # readers never see the table emptied mid-rebuild
 def compute_scan(interval="1d"):
     """Compute scan results for all sectors."""
     if indicators is None:
@@ -1787,9 +1791,10 @@ def import_eodhd_fundamentals(tickers=None, only_missing=True, yf_fallback=True)
                 continue
             filed = i.get("filing_date") or b.get("filing_date") or c.get("filing_date")
             try:
-                avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=45)
+                # no filing date: 90d (10-K deadline; Q4 isn't flagged here) so a year-end report isn't used early
+                avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=90)
             except Exception:
-                avail = pe_d + timedelta(days=45)
+                avail = pe_d + timedelta(days=90)
             tot_debt = _num(b.get("shortLongTermDebtTotal"))
             if tot_debt is None:
                 lt = _num(b.get("longTermDebt")); st = _num(b.get("shortTermDebt"))
@@ -2048,7 +2053,7 @@ def _risk_rating(c):
             s -= 3; drv.append("· VIX elevated")
         elif vr == "spiking":
             s += 15; drv.append("+ VIX SPIKING: market-wide panic = the golden distress window (+27%/78% hist)")
-    elif vr and c.get("mode") == "B":
+    elif vr and c.get("mode") == "B" and not (c.get("below_trend") or c.get("deep_dd")):   # B dips only
         if vr == "spiking":
             s += 8; drv.append("+ VIX spiking: dips bought in fear rebound harder (+9.7%/70% hist)")
         elif vr == "calm":
@@ -2128,12 +2133,16 @@ def compute_commodity_board(recent=10):
     spy63 = spy.pct_change(63) if spy is not None else None
     board, candidates = [], []
     for theme, (anchor, ps) in COMMODITY_THEMES.items():
-        if anchor != "BASKET" and anchor in cd:
+        fresh = lambda t: spy is None or cd[t].index[-1] >= spy.index[-1] - pd.Timedelta(days=5)
+        if anchor != "BASKET" and anchor in cd and fresh(anchor):
             ts = cd[anchor]["Close"]; atag = anchor
-        else:  # no ETF/future data -> fall back to a proxy basket
-            cols = [cd[p]["Close"] for p in ps if p in cd]
-            ts = pd.concat(cols, axis=1).mean(axis=1) if cols else None
+        else:  # no (fresh) ETF/future data -> fall back to an equal-weight proxy basket
+            cols = [cd[p]["Close"] for p in ps if p in cd and fresh(p)]
+            # compounded mean daily return: a price average is dominated by the highest-priced proxy
+            ts = (1 + pd.concat(cols, axis=1).pct_change().mean(axis=1)).cumprod() if cols else None
             atag = "basket"
+        if ts is not None and spy is not None:
+            ts = ts.reindex(spy.index).ffill()   # same dates as SPY, so the 63d RS compares like with like
         if ts is None or len(ts) < 200:
             continue
         abs_up = bool(ts.iloc[-1] > ts.rolling(200).mean().iloc[-1])
@@ -2141,7 +2150,7 @@ def compute_commodity_board(recent=10):
         state = "LEADER" if (abs_up and (rs or 0) > 0) else ("STRONG" if abs_up else ("TURNING" if (rs or 0) > 0 else "OUT"))
         prox = []
         for p in ps:
-            if p not in cd or len(cd[p]) < 200:
+            if p not in cd or len(cd[p]) < 200 or (spy is not None and cd[p].index[-1] < spy.index[-1] - pd.Timedelta(days=5)):
                 continue
             df = cd[p]; pc = df["Close"]
             prox.append({"ticker": p, "last": round(float(pc.iloc[-1]), 2),
@@ -2598,6 +2607,9 @@ def compute_playbook(recent=10, save=True):
     etf2gics = {v: k for k, v in GICS2ETF.items()}
     etfs = sorted(set(GICS2ETF.values()))
     mkt = load_candles(etfs + ["SPY", "^VIX"])
+    if "SPY" not in mkt:
+        logger.warning("compute_playbook: no SPY candles, skipped")
+        return {}
     spy = mkt["SPY"]["Close"]
     spy_riskoff = bool(len(spy) >= 200 and spy.iloc[-1] < spy.rolling(200).mean().iloc[-1])  # market bear?
     vix_regime = _vix_regime(mkt["^VIX"]["Close"] if "^VIX" in mkt else None)
@@ -2643,8 +2655,9 @@ def compute_playbook(recent=10, save=True):
     pool = [t for t in tks if GICS2ETF.get(sec.get(t))]
     cd = load_candles(pool)
     cands = []
+    last = max(d.index[-1] for d in cd.values() if len(d))
     for tk, df in cd.items():
-        if len(df) < 260:
+        if len(df) < 260 or df.index[-1] < last - pd.Timedelta(days=5):   # stale: delisted/halted, no live signal
             continue
         gics = sec.get(tk); etf = GICS2ETF.get(gics)
         f = funds.get(tk, {})
@@ -2819,7 +2832,7 @@ def compute_playbook(recent=10, save=True):
     beta_by_sector = {}
     for tk, df in cd.items():
         gics = sec.get(tk)
-        if not gics or GICS2ETF.get(gics) is None or len(df) < 130:
+        if not gics or GICS2ETF.get(gics) is None or len(df) < 130 or df.index[-1] < last - pd.Timedelta(days=5):
             continue
         f = funds.get(tk, {})
         price = float(df["Close"].iloc[-1]); mcap = f.get("market_cap")
@@ -2871,7 +2884,8 @@ def compute_playbook(recent=10, save=True):
                               c["days_ago"] if c["days_ago"] is not None else 99,
                               -(c["hist_avg_return"] or 0)))
     n_a_full = sum(1 for c in cands if c["mode"] == "A")
-    n_b_full = sum(1 for c in cands if c["mode"] == "B")
+    n_b_full = sum(1 for c in cands if c["mode"] == "B" and not (c.get("below_trend") or c.get("deep_dd")))   # those two carry mode B but aren't B dips
+    n_all = len(cands)
     n_offgate_full = sum(1 for c in cands if c.get("off_gate"))
     # Merged Mode B (>200dMA + RSI<30) fires broadly, especially on market-wide pullback days.
     # Serve the top slice of gated candidates so the playbook stays actionable — but ALWAYS keep
@@ -2895,7 +2909,7 @@ def compute_playbook(recent=10, save=True):
            "n_commodity": len(comm_sec),
            "n_a": n_a_full, "n_b": n_b_full, "n_shown": len(cands),
            "n_offgate": n_offgate_full,
-           "n_candidates_total": n_a_full + n_b_full}
+           "n_candidates_total": n_all}
     if save:
         import math
         def _f(v):
@@ -3235,8 +3249,9 @@ def compute_ad_divergence(recent_window=10, save_db=True):
     edges = _ad_best_edges(AD_CAPIT_SIGNALS)
 
     hits = []
+    last = max((d.index[-1] for d in candles.values() if len(d)), default=None)
     for tk, df in candles.items():
-        if len(df) < 60:
+        if len(df) < 60 or df.index[-1] < last - pd.Timedelta(days=5):   # stale: delisted/halted, no live signal
             continue
         state = _ad_state(df)
         if len(state) == 0 or pd.isna(state.iloc[-1]):
@@ -3272,7 +3287,7 @@ def compute_ad_divergence(recent_window=10, save_db=True):
         return {dim: bfn(f.get(field)) for (dim, field, bfn, _o, pit) in DIMENSIONS if not pit}
 
     today = date.today()
-    ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
+    ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=90))
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sec = {}
     for r in (SecFiling.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
