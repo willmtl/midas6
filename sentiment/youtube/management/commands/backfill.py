@@ -7,7 +7,7 @@ from datetime import datetime, time, timedelta, timezone
 
 from django.core.management.base import BaseCommand
 
-from youtube.api import MUSIC, get
+from youtube.api import MUSIC, get, is_music
 from youtube.models import Video
 
 
@@ -39,7 +39,7 @@ class Command(BaseCommand):
             except urllib.error.HTTPError as e:
                 self.stderr.write(f"stopped at week {week}: HTTP {e.code} {e.read().decode()[:300]}")
                 return
-            items = [v for v in items if v["snippet"].get("categoryId") != MUSIC]
+            items = [v for v in items if v["snippet"].get("categoryId") != MUSIC and not is_music(v["snippet"]["title"], v["snippet"]["channelTitle"])]
             for v in items:
                 s = v["snippet"]
                 Video.objects.update_or_create(video_id=v["id"], defaults=dict(

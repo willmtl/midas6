@@ -57,7 +57,7 @@ class Command(BaseCommand):
                         break
                 else:
                     return  # blocked on every IP: stays null, retried next run
-                v.save(update_fields=["transcript", "transcript_lang"])
+                Video.objects.filter(pk=v.pk).update(transcript=v.transcript, transcript_lang=v.transcript_lang)   # no error if deleted meanwhile
                 self.stdout.write(f"{v.video_id}: {v.transcript_lang or '-'} {len(v.transcript)} chars")
             finally:
                 if threads > 1:
