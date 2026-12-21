@@ -2106,3 +2106,17 @@ Guard costs CAGR (49.85 -> 44.91-46.26 with cost). Threshold picked looking at O
 Research only, not live. Parts: QQQ options stack (our wheel) 60%, with the pullback10 swing sleeve 5 x 6% funded from it while a trade is open;
 shell-short book 40% (auditor_scan.py shells, $5+, SPY hedged, 2% a trade, 126 sessions); guard: QQQ 5d realized vol > 40% -> stack 50% next day.
 Result (fee 20%, 0.2% switch cost): 46.26 / 3.11 / -10.33 | IS 54.72 / 3.23 | OOS 35.99 / 3.00 / -7.49. Script: swing_wheel/stack_tail_guard.py.
+
+### 2026-12-21 QQQ 5d-vol guard on each strategy (`swing_wheel/guard_each.py`)
+Guard: QQQ 5d realized vol > th at prior close -> piece at 50% next day, 0.2% of moved weight per switch. full | IS 2020-23 | OOS 2024+.
+| piece | no guard | vol>30% | vol>40% |
+|---|---|---|---|
+| wheel alone (close-based) | 31.12 / 1.82 / -9.56, OOS 1.71 | 23.84 / 1.76 / -12.90, OOS 1.65 | 27.13 / 1.85 / -9.11, OOS 26.64 / 1.82 |
+| stack | 44.90 / 2.36 / -10.98, OOS 2.17 | 34.08 / 2.22 / -11.14, OOS 2.07 | 39.29 / 2.36 / -10.98, OOS 40.67 / 2.26 |
+| sleeve (6% slots) | 4.67 / 0.99 / -6.34 | 1.80 / 0.53 | 3.25 / 0.87 |
+| stack + sleeve | 47.99 / 2.45 / -10.98, OOS 2.27 | 36.72 / 2.35 / -11.14, OOS 2.19 | 42.29 / 2.50 / -10.98, OOS 42.17 / 2.38 |
+| shell shorts (fee 20%) | 49.39 / 1.97 / -23.75, OOS 2.32 | 46.43 / 2.22 / -20.96, OOS 2.19 | 47.91 / 1.96 / -23.83, OOS 2.38 |
+Blend, guard on stack+sleeve AND shells: 40% shells vol>30% 41.35 / 3.17 / -9.60, OOS 2.79; vol>40% 45.65 / 3.12 / -10.36, OOS 36.09 / 3.03;
+50% vol>30% 42.36 / 3.14 / -11.41, OOS 2.91; 50% vol>40% 46.26 / 2.99 / -12.28, OOS 34.51 / 3.17; 60% vol>30% 43.31 / 3.00, OOS 2.95; 60% vol>40% 46.79 / 2.80 / -14.23, OOS 3.23.
+Read: the guard only helps the QQQ stack at vol>40% (Sharpe flat full, OOS +0.09 to +0.11, CAGR -5); it hurts the sleeve (dip buys are the edge)
+and is mixed on shells. Guarding shells too is no better than the stack-only guard (46.26 / 3.11, OOS 3.00). Not a general tool.
