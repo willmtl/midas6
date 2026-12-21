@@ -1605,3 +1605,19 @@ ST list, N=10, max(4%, 1.5 x std) up-day, idle in SPY above its 200d. Worst epis
 | -18% | 2010-04-23 | 2010-07-06 | 2011-02-14 | -15% |
 
 Mostly market selloffs: buying crashed names while the market keeps falling. 2011 (SPY -6%, book -23%, two years to recover) and 2000 are stock-specific: crash buys that kept falling.
+
+### Mix + beta drift + longer holds (backend/mix_beta.py)
+
+4% day swing trades (ST list, +20% target, no stop, ranked, 0.2% cost) with idle cash in the Mag 7 momentum book, 2013+ (CAGR / DD / Sharpe). Momentum alone 53.4/−32/1.51.
+
+| hold | entries | N=5 | N=10 |
+|---|---|---|---|
+| 21d | all | 58.1/−33/1.58 | 59.1/−34/1.62 |
+| 21d | skip BETA UP + DECOUPLING | 58.2/−39/1.58 | 57.7/−36/1.58 |
+| 21d | only STABLE | 57.2/−36/1.57 | 57.4/−34/1.58 |
+| 42d | all | 62.8/−33/1.70 | 61.5/−34/1.68 |
+| 42d | skip BETA UP + DECOUPLING | 62.2/−39/1.67 | 58.8/−36/1.62 |
+| 42d | only STABLE | 59.5/−36/1.63 | 58.4/−34/1.61 |
+| 63d | all | 58.0/−34/1.62 | 59.4/−34/1.65 |
+
+Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
