@@ -1012,6 +1012,10 @@ Stocks, 21 sessions, hits +10/20/30/40% before -20% close (n, best median, g1-g3
   A call stop caps the loss but halves the mean; a stock stop is worse (the call is already down more).
 - Treat the premium as the stop: size each call so a total loss is an acceptable account loss, and skip high IV (> .50)
   entries in a deep QQQ drawdown, which held most of the losers.
+- Did QQQ keep falling? Partly. QQQ over the same 21 sessions, worst 12 vs rest: median -4% vs +4%, low -9% vs -3%.
+  Hold 21 by QQQ's 21d move: <= -5% n 9 mean -46% (all 9 lost); -5 to 0% n 9 +16%; 0 to +5% n 25 +17%; > +5% n 23 +25%.
+  But 4 of the worst 12 lost with QQQ flat or up (GM, BAC March 2020 with QQQ +10/+17%; TSLA Oct/Nov 2022): the stock
+  itself fell. Correlation of the call result with QQQ 21d 0.29, with the stock 21d 0.88. Hindsight, not a filter.
 
 ## Is the 4%+ day just beta? (H=21, stocks; n, best median, +10/20/30% hits)
 - Relative to own vol (up day >= 2 sigma of the last 20 days) is worse in every band: -30 129, +7.9%, 37/15/4; -40 83, +10.5%, 53/23/7 (vs 4%+ day 176, +10.8%, 50/26/6 and 149, +12.9%, 59/28/9). Raw 4% favors high-vol stocks, which bounce further.
@@ -1045,3 +1049,29 @@ Opposite of the idea: own IV NOT lower (as high or higher than at the 1st dip, i
 | 2nd dip < 35 divergence, then RSI > 35 on a 4%+ day | 44, +16%, 73/25/2 | 129, +12%, 57/22/9 |
 | 2nd dip divergence, then RSI > 30 on a 4%+ day | 41, +18%, 73/41/12 | 55, +11%, 58/24/5 |
 Holds in every band for the plain divergence (e.g. -40: 59/45/14 vs 45/16/8). Small, 2020-26 only.
+
+## 4% on the close or on the intraday high? (H=21, stocks; n, +10/20%)
+Close. High 4%+ above the prior close (any close) adds signals but is worse or equal: -20 187, 40/6 vs close 126, 43/6; 2nd dip version -20 64, 50/6 vs 43, 53/9; -25 88, 42/16 vs 62, 48/18. Faded days (high 4%+, close < 4%) are the weak part: -20 61, 34/5; -25 45, 36/11.
+
+## Scanner (backend/swing_scanner.py)
+Runs the playbook on the latest closes; Celery beat `swing-scanner-close` weekdays 21:40 UTC, Slack alert via FRESH_ALERT_WEBHOOK
+(task `run_swing_scanner`). Stocks firing get their own-IV check (ThetaData EOD, through the prior session).
+Backtest (backend/swing_backtest.py, yfinance full history, next open, 21 sessions; n, best median, +10/+20 before -20%, bracket mean / worst / win%):
+
+| Rule (since 1999) | n | best | +10/+20 | trade | worst | win |
+|---|---|---|---|---|---|---|
+| 2nd dip < 35 + 4% day (-20..-40) | 498 | +10.8% | 52/20 | +2.4% | -35% | 68% |
+| 2nd dip < 30 + 4% day (-40..-50) | 80 | +14.6% | 64/35 | +4.8% | -33% | 65% |
+| RSI first < 25 (-50+) | 141 | +24.0% | 67/51 | +6.4% | -41% | 65% |
+| SPY/QQQ 2nd dip < 30 (-30+) | 11 | +13.5% | 64/27 | -0.4% | -20% | 36% |
+
+Matches the research counts (79 vs 80, 491 vs 498). All history (pre-1999 included) is weaker: 845 signals 47/16, 149 at 54/28.
+Worst trades go past -20%: gap-downs through the stop.
+
+## Late entry: buying k sessions after the RSI(2) < 5 signal (`late_entry.py`; weak spell, +15% or 42 sessions, per trade)
+- All signals, k = 1..5: mean 3.6 / 3.3 / 3.3 / 3.1 / 3.1%, win 65-66%, vs QQQ +1.4 to +1.5 for every k. Waiting costs
+  about 0.1% a day, nothing more.
+- Only when the stock is still below the day-1 entry with RSI(2) < 5 (the LLY case): k 2..5 mean 4.3 / 4.8 / 4.7 / 4.4%,
+  win 68-70%, +15% hit 37-42% (on time 35%). The same signals entered on time earned +2.3 / +1.4 / 0.0 / -2.5%: the late,
+  lower price beats the on-time buy in 60-78% of pairs. vs QQQ about the same as on time (+1.4 to +2.0; 2013+ about 0).
+- So a missed signal is still a buy while the stock stays down and RSI(2) < 5; it is not a bigger edge vs QQQ.
