@@ -102,7 +102,7 @@ def trade(i, mode, phi, tp=.35, early=2, fomc=False):
         return None
     legs = ((fe, 'P', kp, -1), (be, 'P', kp, 1), (fe, 'C', kc, -1), (be, 'C', kc, 1))
     debit = sum(s * px(d, e, r, k, S, s, phi) for e, r, k, s in legs) + 4 * FEE
-    if debit <= 0:
+    if debit <= 0 or fe > sess[-1]:   # front expiry past the data: not settled
         return None
     fi = sess.searchsorted(fe)
     for j in range(i + 1, min(fi, len(sess) - 1) + 1):

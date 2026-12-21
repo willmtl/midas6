@@ -82,7 +82,7 @@ T = bt.t["QQQ"]
 SESS = pd.DatetimeIndex([d for d in bt.sessions if d in T.close.index])
 BLK = WH.earnings_block(SESS)
 CALL = WH.rules(bt, "QQQ")["down+intra"]
-IS, OOS = slice(None, "2023-12-31"), slice("2024-01-01", None)
+IS, OOS = slice(None, "2023-12-31"), slice("2023-12-29", None)   # from the 2023 year-end close
 
 
 def run(lev=1.0, dt=None, col=None, fly=None):

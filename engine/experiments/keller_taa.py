@@ -15,7 +15,8 @@ from engine import data
 
 COST = 5e-4
 TK = 'SPY EFA IEF VNQ DBC SHY EEM AGG LQD QQQ IWM VGK EWJ GLD TLT HYG VWO BND SHV'.split()
-m = pd.DataFrame({t: data.bars(t, '2015-01-01').adj_close for t in TK}).resample('ME').last()
+m = pd.DataFrame({t: data.bars(t, '2015-01-01').adj_close for t in TK})
+m = m.resample('ME').last()[lambda x: x.index <= m.index[-1]]   # data ends mid-December: drop the partial month
 r = m.pct_change()
 mo = 12 * r + 4 * m.pct_change(3) + 2 * m.pct_change(6) + m.pct_change(12)
 
@@ -56,7 +57,7 @@ w = pd.DataFrame(0.0, m.index, TK); w['SPY'], w['IEF'] = .6, .4; W['60/40 SPY/IE
 def show(x):
     def one(s):
         e = (1 + s).cumprod()
-        return f"CAGR {(e.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 12 ** .5:.2f} DD {(e / e.cummax() - 1).min() * 100:+5.1f}%"
+        return f"CAGR {(e.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 12 ** .5:.2f} DD {(e / e.cummax().clip(lower=1) - 1).min() * 100:+5.1f}%"
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 

@@ -63,6 +63,7 @@ for tk in ['SPY', 'QQQ', 'IWM', 'DIA']:
     raw = yf.download(tk, start='1993-01-01', auto_adjust=True, progress=False, multi_level_index=False)
     for th in THS:
         m = monthly(raw.Open, raw.Close, th).iloc[1:-1]   # drop the first (no prior close) and the running month
+        m.loc[m.index[-1], 'nxt'] = np.nan   # its next period is the running (partial) one
         print(f'\n== {tk} |gap|>{th*100:.2f}%  {m.index[0]:%Y-%m}..{m.index[-1]:%Y-%m}  months {len(m)}'
               f'  avg up {m.up.mean():.1f} / dn {m.dn.mean():.1f} per month (of {m.n.mean():.1f} days)')
         # tercile cut from the expanding history only (no look-ahead), 36-month warm-up
@@ -106,6 +107,7 @@ for y in range(2021, 2027):
         M.append(m.assign(tk=tk))
 P = pd.concat(M).reset_index(names='m').dropna(subset=['nxt'])
 P = P[P.n >= FULL]   # full periods only
+P = P[P.m < P.m.max()]   # the last period's next is the running (partial) one
 print('stock-months', len(P), ' avg up', round(P.up.mean(), 2), 'dn', round(P.dn.mean(), 2))
 spy = data.bars('SPY', start='2020-12-01').adj_close.resample(FREQ).last().pct_change().shift(-1)
 for f in ['up', 'dn', 'net']:

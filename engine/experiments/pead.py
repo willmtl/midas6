@@ -49,6 +49,7 @@ rw = e.pct_change().fillna(0)
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 yr = lambda v: (v.groupby(v.index.year).last() / v.groupby(v.index.year).last().shift(1, fill_value=v.iloc[0]) * 100 - 100).round(1)
 IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+OOSE = slice('2023-12-29', None)   # from the 2023 year-end close (equity levels; OOS stays for returns)
 eq = lambda r: CAP * (1 + r).cumprod()
 
 
@@ -63,11 +64,11 @@ def book(m, N):   # held from close R+1 to close R+1+N: earns days R+2 .. R+1+N,
 
 
 print('\n[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
-print(f"{'wheel alone':40s} {f(e)} | {f(e[IS])} | {f(e[OOS])}  2022 {yr(e).get(2022):5.1f}")
+print(f"{'wheel alone':40s} {f(e)} | {f(e[IS])} | {f(e[OOSE])}  2022 {yr(e).get(2022):5.1f}")
 sb = spy.reindex(ws).ffill(); print(f"{'SPY buy-hold':40s} {f(sb)}")
 for g in ('beat > 5% and up on R', 'gap up > 4% (price only)'):
     for N in (20, 60):
         r, n = book(G[g], N)
         print(f"{g + f', {N}d':40s} {f(eq(r))} | {f(eq(r[IS]))} | {f(eq(r[OOS]))}  2022 {yr(eq(r)).get(2022):5.1f}  names held avg {n.mean():.1f}, empty {(n == 0).mean():.0%}, corr {r.corr(rw):.2f}")
         m = eq(0.8 * rw + 0.2 * r)
-        print(f"{'    20% mix':40s} {f(m)} | {f(m[IS])} | {f(m[OOS])}  2022 {yr(m).get(2022):5.1f}")
+        print(f"{'    20% mix':40s} {f(m)} | {f(m[IS])} | {f(m[OOSE])}  2022 {yr(m).get(2022):5.1f}")

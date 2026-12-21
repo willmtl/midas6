@@ -12,7 +12,7 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 adj = bt.t['QQQ'].ind.adj
 y = yf.download(['^VIX', '^VVIX'], start='2015-01-01', auto_adjust=True, progress=False)['Close']
 y.index = y.index.tz_localize(None)

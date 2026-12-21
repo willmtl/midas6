@@ -13,7 +13,7 @@ exec(SRC.replace(A, 'if sess_dte and right == "P" else (dte.get(f, 7) if isinsta
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 adj = bt.t['QQQ'].ind.adj
 off, r1 = (adj / adj.cummax() - 1).reindex(sess).ffill(), adj.pct_change().reindex(sess).ffill()
 blk = lambda n: ~WH.earnings_block(bt.sessions, days=n)

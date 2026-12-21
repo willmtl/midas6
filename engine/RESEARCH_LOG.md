@@ -12840,3 +12840,41 @@ Read:
   slide +2.9, GFC -22 -> -15. x2 buys more protection (slide +5.9, GFC -7, dot-com DD -36) for -0.7 pt/yr and Sharpe 1.39 -> 1.28.
   x3 hedges the GFC fully but costs >1 pt/yr and Martin drops. Protection is consistent: every seed, real and estimated.
 - Needs a spread-enabled (margin-type) account: the long call covers the short, so no extra exposure.
+
+## (41) 2026-12-21 bug sweep: 60 most recently changed unreviewed scripts (3 agents)
+- stack_ad_crash_selective: past-month move included the entry close (look-ahead); now to prior close.
+- dd_beta_split: SPY leg ran close s to s+HOLD vs stock next open; SPY now from the same open.
+- OOS slices started at the first 2024 session (dropped its return): wheel_itm_buyback, wheel_mid_lev, wheel_roll_untested; stack_parts OOS %/yr now sums daily P&L.
+- Expiry/exit past data end booked as finished: dcal_video (skipped), flyagonal (skipped).
+- Partial last period: gap_week_qqq (partial week), calendar_windows (2026-12-21 taken as last day of year).
+- election_winner baseline counted NaN forward windows as False; dropped.
+- ha_msft_streak: 252d high with min_periods=1 (31d high at start), now NaN warmup; buy-hold bp/day exponent off by one.
+- Left: dcal_video CAGR over traded weeks only (book design); no_top_wick_nextday up50/up200 False in warmup; sortino_peak_sell trades signal close (descriptive); stack_new_techniques shared OOS convention; dd_buy_breakdown/ha_crash_rebound_universe 252d high from listing; dumb_money_dips BTC calendar vs Nasdaq trading days; ^IRX unshifted (negligible); zerodte_long crashes on 1-row q.
+- Not rerun.
+
+## (42) 2026-12-21 bug sweep: scripts 61-120 (3 agents) + repo-wide OOS start
+- Past-data expiries settled at last close, now skipped: wheel_ideas_batch15 (gld, cbelow, bearf, take, fund; span column NaN), wheel_ideas_batch16 (ccancel, hyg, uncap, limit, sqqq, cspread), wheel_earn_why, wheel_pasted3, wheel_pasted3_calls, wheel_strangle book().
+- Look-ahead (signal at d's close/16:15 data traded at d's close): wheel_vix_regime (VXN/VIX FRED close), wheel_gld_spread (30d high), wheel_take_adr (range/ADR gates). Now prior day.
+- Partial last period: gap_who (running week), gap_count_month A and B (running month/period as nxt).
+- oi_expiry: realized vol from raw closes (split inflated rv); now adj_close.
+- OOS start: `slice('2024-01-01', None)` on equity levels dropped the first 2024 session's return. 54 files + shared helpers (wheel_held_spread, wheel_batch16_common, wheel_batch4, wheel_ten, wheel_leads_combo, sleeve_sectors; ~40 importers) now from 2023-12-29; 18 files with mixed use got OOSE for levels only. Per-agent: qqq_put_take50, wheel_netliq_*, wheel_margin_no_tbill, wheel_delta_vol*, wheel_lev_rv, inv_check; wheel_strangle uses WH.stats halves.
+- Left: `stats((1+r[sl]).cumprod())` drops each window's first period (news_sent, news_intraday daily: 1 day; flagship_kw monthly: 1 of ~36 months, partly offset by shorter yrs); full-sample calibrations (xiu_wheel_synth RV ratio, batch10b credit percentiles, oi_expiry buckets); batch10b idea 19 label says "day after" but sells release-day close; descriptive studies trading the signal close (adr_next_day C, xs_pocket_vcp, xs_buy_lows, mega_shock_qqq, bb_rsi_mag7, wheel_held_spread_tiltfix sizing); wiki_views_moat UTC day; trend_deviation same-month CPI; adr_rules intraday bfill.
+- Not rerun.
+
+## (43) 2026-12-21 bug sweep: scripts 121-180 (3 agents)
+- Past-data expiries settled at last close, now skipped/NaN: shared wheel_ideas_batch8.puts (open base puts dropped; feeds batch9, batch16b, strangle), wheel_ideas_batch9 leg/recycle, wheel_b4_condor_gap, xnd_xsp (filter on clipped exp_s was always true), wheel_cbelow_deep, earn_jump_fly, wheel_batch16a stops, hivol_strangle (expiry 1-4d after data), mega_shock_followup.
+- Window start skipped the prior close: wheel_put_stop, reddit_wheel5 (2023+), wheel_uso (21), lead_combo, wheel_flag_rebal/haircut/anchor/grid/mix_daily/gold, flagship_hedge_lev_daily (2023+), activist_13d IS/OOS/SPY, insider_agg_lev and insider_sell_veto monthly slices.
+- Look-ahead: insider_sell_veto counted Form 4s filed on the formation day (`filed <= d`); now `< d` like insider_agg_lev.
+- Partial last period: buyback_backtest (2-month "3m" quarter), era_decay (12-21 as month end).
+- Annualisation: earn_jump_fly (bdate_range/252), hivol_strangle book CAGR over traded periods only (now idle periods in cash; needs hivol/<DTE> cache cleared).
+- mega_30_drivers: dropna over all ETFs cut data to XLC launch (2017+ episodes really mid-2019); best ETF only among full-data ones. mega_resid_mom ex-2020 CAGR filtered levels before pct_change.
+- Left: rsi70_cross_trade dollar volume adj close x raw volume; full-sample (1+r).cumprod() drops day 1 (same for all books); wheel_b4_condor_gap control IV deciles full-sample; flagship_hedge_lev_daily docstring vs code; hivol_strangle Sharpe over traded periods; xnd_xsp open hedge at data end.
+- Not rerun.
+
+## (44) 2026-12-21 bug sweep: scripts 181-240 (3 agents)
+- Window drops its first return (cumprod/slice from first in-window period instead of prior close / base 1.0): flagship_iwm_puts/calls/putspread/collar, flagship_qqq_calls, flagship_runup_veto, flagship_52wk_high, flagship_tp_limit/takeprofit/tp_daily, flagship_dip_limit/dip_daily, flagship_crash_breaker, flagship_voltarget_daily, gap_short, gap_bounce, analyst_ratings, late_filing, gdelt_tone C, reddit_daily, earn_premium, news_spike, top_mcap. wheel_idle_stretches OOS now from 2023 year-end close. gdelt_tone IS/OOS both held 2020-12-31.
+- Partial last month/week (data ends 12-21) used as full: coskew, xs_cgo, xs_batch3, xs_batch4, xs_price_delay, market_turnover, keller_taa, split_drift, wheel_tailrisk, volume_leadlag; wheel_avgcorr/dispersion fillna(0) on missing next-month returns now dropped.
+- Look-ahead: late_filing veto `filed <= date` now `<`; intraday_momentum volume terciles full-sample rank now expanding; breadth_washout FRED VIX (16:15) shifted to prior close.
+- Other: 5-session blocks annualised 50.4 not 52 (volume_leadlag, acg_reversal); keller_taa/cape_ecy DD running max floored at 1; analyst_ratings docstring 2017-2020.
+- Left: flagship_history.json last month (11-30 to 12-21) is partial, producer survivorship_smallcap_study by design for live; consumers use it as full month (user decision). xs_batch3/4 delist-month return masked (survivorship); universe ranked on early-Jan volume used from Jan 1; gdelt_tone tone-month lag inconsistent; flagship option hedges short-ETF on raw close; full-sample daily cumprod day-1 drop (same for all books).
+- Not rerun.

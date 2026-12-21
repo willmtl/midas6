@@ -184,7 +184,7 @@ print('wrote engine/reports/one_dip.html; hold', hold)
 for k in (PK + ', top 2 names', PK + ', top 3 names', '3-day window -> parked exit, top 2 names', '3-day window -> parked exit, top 3 names', 'QQQ wheel + T-bills (options strategy)'):   # year by year: is the split's gain spread out or one year?
     print(k[:60], yr(EV[k]).round(1).to_dict())
 # walk-forward: pick on 2020-03..2023 by Sharpe among every variant above, then see 2024..now (the variants were designed on the full period, so this is optimistic)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 WF = pd.DataFrame({k: {**{f'is {m}': stats(v[IS])[m] for m in ('cagr', 'sharpe', 'max_dd')}, **{f'oos {m}': stats(v[OOS])[m] for m in ('cagr', 'sharpe', 'max_dd')}}
                    for k, v in EV.items() if not k.startswith('QQQ')}).T.sort_values('is sharpe', ascending=False)
 WF['oos rank'] = WF['oos sharpe'].rank(ascending=False).astype(int)

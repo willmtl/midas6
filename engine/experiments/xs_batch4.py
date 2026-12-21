@@ -51,7 +51,7 @@ beta = (rc.corr(spy) * rc.std().div(spy.rolling(252, min_periods=200).std(), axi
 px = P['p'].reindex(c.index).groupby(mon).last()
 SIGS = {'beta (BAB: Q1 low beta)': beta, 'nominal price (Q1 low price)': px}
 nxt = (1 + r).groupby(mon).prod() - 1
-nxt = nxt.where(live.groupby(mon).last()).shift(-1)
+nxt = nxt.where(live.groupby(mon).last())[:-1].shift(-1)   # data ends mid-December: the partial month is no next month
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")
 for lab, sig in SIGS.items():

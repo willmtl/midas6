@@ -32,7 +32,7 @@ for tk in TICKERS:
     oi = cached('open_interest', tk)
     S = data.bars(tk)['close']
     sp = data.splits(tk); splits = pd.to_datetime(sp['execution_date']) if len(sp) else pd.Series([], dtype='datetime64[ns]')
-    lr = np.log(S).diff()
+    lr = np.log(data.bars(tk)['adj_close']).diff()   # adjusted: a split in the 20-day window would inflate rv
     rv = lr.rolling(20).std()
     sess = S.index
     week = pd.Series(sess, index=sess).dt.to_period('W')

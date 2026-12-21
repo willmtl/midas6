@@ -44,7 +44,8 @@ r = c.pct_change(fill_method=None).where(live)
 rk = dv.where(live & r.notna()).rank(axis=1, pct=True)
 hi, lo = r.where(rk > 2 / 3).mean(1), r.where(rk < 1 / 3).mean(1)
 W = pd.DataFrame({'hi': hi, 'lo': lo})['2017':].dropna()
-W = (1 + W).groupby(np.arange(len(W)) // 5).prod() - 1
+W = W.iloc[:len(W) // 5 * 5]   # drop a partial last week
+W =(1 + W).groupby(np.arange(len(W)) // 5).prod() - 1
 W.index = pd.DataFrame({'hi': hi})['2017':].dropna().index[::5][:len(W)]
 X = pd.DataFrame({'y': W.lo.shift(-1), 'hi': W.hi, 'lo': W.lo}).dropna()
 
@@ -65,7 +66,7 @@ for lab, d in (('all', X), ('<=2021', X[:'2021']), ('2022+', X['2022':])):
 
 def show(x):
     def one(s):
-        return f"CAGR {((1 + s).prod() ** (52 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 52 ** .5:+.2f}"
+        return f"CAGR {((1 + s).prod() ** (50.4 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 50.4 ** .5:+.2f}"   # 252 / 5 five-session blocks a year
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 

@@ -47,13 +47,12 @@ for mm, p in P.items():
 
 
 def show(nm, r):
-    e = (1 + r).cumprod()
-    e.index = pd.to_datetime(e.index)
+    r = r.copy()
+    r.index = pd.to_datetime(r.index)
     out = []
     for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-        x = e[sl]
-        rr = r[e.index.isin(x.index)]
-        st = stats(x)
+        rr = r[sl]   # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+        st = stats(pd.concat([pd.Series(1.0, [rr.index[0] - pd.DateOffset(months=1)]), (1 + rr).cumprod()]))
         out.append(f"{st['cagr'] * 100:6.1f} / {rr.mean() / rr.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {nm:18s} {' | '.join(out)}", flush=True)
 

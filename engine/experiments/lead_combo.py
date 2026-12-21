@@ -9,9 +9,11 @@ from engine.metrics import stats
 with contextlib.redirect_stdout(io.StringIO()):
     from engine.experiments import inv_check, atm_short
 a, s = inv_check.r, atm_short.r - .20 / 252
-x = pd.concat([a, s], axis=1, keys=["inv", "atm"]).fillna(0)["2024":]
+x = pd.concat([a, s], axis=1, keys=["inv", "atm"]).fillna(0)
+x0 = x.index[x.index < "2024"][-1]                       # equity from the 2023 close so the first 2024 return counts
+x = x["2024":]
 print("daily corr", round(x.corr().iloc[0, 1], 2))
 for name, r in (("inv", x.inv), ("atm", x.atm), ("50/50", x.mean(axis=1))):
     for lv in (1, 2, 3):
-        st = stats((1 + lv * r - (lv - 1) * .06 / 252).cumprod())
+        st = stats(pd.concat([pd.Series([1.0], [x0]), (1 + lv * r - (lv - 1) * .06 / 252).cumprod()]))
         print(f"{name:6} {lv}x CAGR {st['cagr']:+.1%} Sharpe {st['sharpe']:.2f} DD {st['max_dd']:+.1%}")

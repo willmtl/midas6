@@ -9,7 +9,7 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ', 'TLT')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-OOS = slice('2024-01-01', None)
+OOS = slice('2023-12-29', None)   # from the 2023 year-end close
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 kw = dict(roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5)
 q = wheel(bt, 'QQQ', calls=rules(bt, 'QQQ')['down+intra'], cap=CAP, puts=~earnings_block(bt.sessions), **kw)[0].reindex(sess)
