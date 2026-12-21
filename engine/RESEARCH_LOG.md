@@ -12670,3 +12670,14 @@ Instant gap with the wheel fully committed (0.20 7d put ~3% OTM, ~0.6% premium; 
 QQQ -7% -> put -3.4% / shares -6.0% of the account; -10% -> -6.4% / -9.0%; -15% -> -11.4% / -14.0%; -20% -> -16.4% / -19.0%;
 -25% -> -21.4% / -24.0%. The wheel is a ~1x long QQQ book on a gap; the 3% OTM cushion only helps while flat. Not covered:
 the stack's calendars and put spreads (TODO above, needs the stack code).
+
+### 2026-12-21 CAD/USD: the wheel measured in Canadian dollars (USD account, CAD reporting)
+Daily wheel returns (30 real-chain runs, 0.20) converted with Yahoo CAD=X (CAD per USD), unhedged; median across seeds.
+| | CAGR | max DD | Sharpe | Omega | 2021-11..2022-12 slide |
+|---|---|---|---|---|---|
+| in USD | 23.8 | -16.1 | 1.42 | 1.45 | +12.1 |
+| in CAD (unhedged) | 25.5 | -15.2 | 1.33 | 1.32 | +20.0 |
+USD/CAD rose 2.1% over 2020-03..2025 and 7.3% in the slide. Daily correlation with QQQ is ~0 (0.03, close timing differs), but
+in slides the USD tends to rise vs the CAD (2022 here; ~+25% in 2008), so the unhedged USD position cushions a CAD-based
+investor's worst period. FX adds daily noise (Sharpe / Omega lower) but cuts the max DD and improves the slide.
+Read: keep the account in USD, do not hedge the currency. Hedging would remove the one built-in crash cushion.
