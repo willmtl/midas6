@@ -156,6 +156,30 @@ def blocked(ib, action, today):
         return f"{len(week)} buybacks in the last 7 days {week}: check the account by hand"
 
 
+def work_order(ib, args, today, c, o, tr, px, far, state, persist, reference):
+    """Monitor one submitted order. Never release the next leg on a cancellation timeout."""
+    terminal = {"Filled", "Cancelled", "ApiCancelled"}
+    for second in range(1, 121):
+        if tr.orderStatus.status in terminal:
+            break
+        ib.sleep(1)
+        if tr.orderStatus.status in terminal or not allowed(today):
+            break
+        if second in (30, 60, 90) and args.reach and tr.orderStatus.status == "Submitted":
+            o.lmtPrice = round(px + (far - px) * args.reach * second / 90, 2)
+            ib.placeOrder(c, o)
+    if tr.orderStatus.status not in terminal:
+        ib.cancelOrder(o)
+        for _ in range(15):
+            if tr.orderStatus.status in terminal:
+                break
+            ib.sleep(1)
+        if tr.orderStatus.status not in terminal:
+            state["unconfirmed"] = [today.isoformat(), reference]
+            persist(state)
+            raise RuntimeError("Cancellation unconfirmed. Reconcile broker fills and local state before resuming.")
+
+
 def draft(ib, args, action, n, t, why, today):
     """Draft at mid; with --live, transmit and work it: mid, then 3 steps --reach of the way to the far side, 30 s each, cancel the rest.
     Returns (contracts filled, average price)."""
@@ -183,26 +207,7 @@ def draft(ib, args, action, n, t, why, today):
         print("Draft parked. Confirm fills with broker before continuing.")
         return 0, 0.0
     far = t.bid if action == "SELL" else t.ask
-    terminal = {"Filled", "Cancelled", "ApiCancelled"}
-    for second in range(1, 121):
-        if tr.orderStatus.status in terminal:
-            break
-        ib.sleep(1)
-        if tr.orderStatus.status in terminal or not allowed(today):
-            break
-        if second in (30, 60, 90) and args.reach and tr.orderStatus.status == "Submitted":
-            o.lmtPrice = round(px + (far - px) * args.reach * second / 90, 2)
-            ib.placeOrder(c, o)
-    if tr.orderStatus.status not in terminal:
-        ib.cancelOrder(o)
-        for _ in range(15):
-            if tr.orderStatus.status in terminal:
-                break
-            ib.sleep(1)
-        if tr.orderStatus.status not in terminal:
-            state["unconfirmed"] = [today.isoformat(), action, c.conId]
-            save(state)
-            raise RuntimeError("Cancellation unconfirmed. Reconcile broker fills and wheel_state.json before resuming.")
+    work_order(ib, args, today, c, o, tr, px, far, state, save, [action, c.conId])
     f, avg = int(tr.orderStatus.filled), tr.orderStatus.avgFillPrice
     state["orders"][-1][3] = f; save(state)
     print(f"{'FILLED' if f == n else 'PARTIAL' if f else 'UNFILLED'} {f}/{n} @ {avg}")
