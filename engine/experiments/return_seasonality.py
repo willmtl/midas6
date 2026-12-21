@@ -39,7 +39,7 @@ for y in range(2017, 2027):
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
-mr = c.resample('ME').last().pct_change(fill_method=None)
+mr = c[c.index < c.index[-1].to_period('M').to_timestamp()].resample('ME').last().pct_change(fill_method=None)   # drop the (possibly partial) last month
 alive = live.resample('ME').last()
 nxt = mr.shift(-1).where(alive)
 lags = [mr.shift(12 * k - 1) for k in range(1, 6)]   # at month end t: return in month t+1-12k

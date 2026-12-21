@@ -33,6 +33,7 @@ from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 TOP_N = 10                                   # entry threshold + max simultaneous positions
 CONVICTION_MULT = 2.0
 MIN_DVOL = 5e6
+COST_BPS = float(os.environ.get("COST_BPS", 20))   # round-trip bps on turned-over basket fraction (bands differ in turnover)
 EXIT_BANDS = [10, 15, 20, 25, 30, 40]        # K: exit when sector accel-rank > K (10 == binary baseline)
 TARGETS = ["AVGO", "MTH", "GOLD", "GOOGL", "ANET", "NVDA"]   # the clipped winners
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rank_band_exit.json"
@@ -176,9 +177,9 @@ def build():
             held = live
             if wsum <= 0:
                 continue
-            rets.append(rr / wsum); spies.append(float(sp))
             cur = set(held.keys())
             turns.append(1.0 - len(prev_names & cur) / max(len(cur), 1)); prev_names = cur
+            rets.append(rr / wsum - COST_BPS / 1e4 * turns[-1]); spies.append(float(sp))
         perf = _perf(rets, spies)
         perf["avg_hold_months"] = round(float(np.mean(hold_lens)), 2) if hold_lens else None
         perf["avg_turnover_pct"] = round(float(np.mean(turns)) * 100, 1) if turns else None
@@ -261,7 +262,7 @@ def build():
         "verdict": verdict,
         "caveat": "Holds the SAME name once bought (rides the winner) while its sector stays in the exit band; a "
                   "wider band means slots stay occupied by rank 11-K sectors, so fewer fresh top-10 entries -- that "
-                  "opportunity cost IS reflected in the returns. PIT, no fees, present-day-holdings survivorship. "
+                  "opportunity cost IS reflected in the returns. PIT, COST_BPS round-trip on turnover, present-day-holdings survivorship. "
                   "as-traded P/B for ranking, adjusted close for returns. K=10 holds the same name (deployed strat "
                   "re-picks monthly), so band_K10 is ~ but not identical to the live +313%.",
     }

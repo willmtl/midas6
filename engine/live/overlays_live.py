@@ -195,7 +195,7 @@ def run(ib, args, today):
 
     # H: retired, close only
     if held.get("H", 0) > 0 and (first or exp_today("H")):
-        if close("H", "first session of the month" if first else "expires today") or not args.live:
+        if close("H", "first session of the month" if first else "expires today"):
             st["legs"].pop("H", None)
 
     # S: 2%/8% OTM put spread, re-struck after a 3% rally, sold at 4x its debit
@@ -205,7 +205,7 @@ def run(ib, args, today):
         val = sum(-sg * (t.bid + t.ask) / 2 for t, sg in lg) if all(t is not None for t, _ in lg) else 0.0
         why = "buy day" if buy else "expires today" if exp_today("S") else \
             f"worth {val:.2f} >= 4x debit {st['legs']['S']['debit']:.2f}" if val >= 4 * st["legs"]["S"]["debit"] else None
-        if why and (close("S", why) or not args.live):
+        if why and close("S", why):
             st["legs"].pop("S", None)
     if buy:
         st["s_last"] = spot
@@ -228,7 +228,7 @@ def run(ib, args, today):
 
     # D: weekly double calendar
     if held.get("D", 0) > 0 and exp_today("D"):
-        if close("D", "shorts expire today") or not args.live:
+        if close("D", "shorts expire today"):
             st["legs"].pop("D", None); held.pop("D")
     if "D" not in st["legs"] and not thin:
         p, c = W.pick(ib, stk, "P", 0.15, spot, today, PUT_R), W.pick(ib, stk, "C", 0.15, spot, today, CALL_R)

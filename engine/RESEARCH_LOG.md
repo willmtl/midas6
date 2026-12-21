@@ -12703,3 +12703,81 @@ Read: refuted. Put skew on QQQ 7d does not predict the put's outcome or the next
   wing/splits, eb7228d). On current code the same 0.20 rule gives CAGR ~19.0 vs ~23.8 before. Relative comparisons inside
   each table share the same wheel, but absolute CAGRs are too high and H4's edge must be re-checked. Rerun in progress
   (h_real_v2); results and corrected tables follow.
+
+### 2026-12-21 (31) — bug sweep: pharma gate, EV, fees, PIT, dividends, park cash
+- survivorship_smallcap_study `PHARMA_ETFS` still listed ARKG only; the Genomics sleeve is IDNA since 2026-08-17 (GNOM via GENO_ETF), so the micro-pharma (<$50M) gate silently stopped applying to it. Added IDNA, GNOM. **Flagship result may move; not rerun.**
+- value_composite `ev_ebit`: net-cash names (EV<0) gave negative EV/EBIT that ranked "cheapest", and smaller EBIT ranked even cheaper. Now EV<=0 -> NaN (worst), Greenblatt convention.
+- rank_band_exit: bands differ mainly in turnover yet no costs were charged. Now `COST_BPS` (default 20 bp round trip) x monthly turnover.
+- earnings_overlay: report_date shifted +1 day before the month-end ffill (an after-close report on the month-end close wasn't known at that close).
+- deep_itm: option exit price ST used the total-return candle (dividends included); option holders get price return only. Now subtracts DividendHistory ex-dates in (date, ndate] / as-traded price. Stock arm unchanged.
+- swing_portfolio.sim (park mode): entries fill at day-d open but were funded with park units valued at day-d close, so that slice earned the park's day-d return AND the position's. Now funded at the previous close. Affects mix_* / regime* / price_action* callers that park in SPY.
+- sortino_clean_backtest: confirmed-bankrupt open trips had `rt_ret` = last close, while the portfolio path booked -100%. rt now -100.
+- Checked, no change: regime2 warmup (2016 data start covers the 60/63d windows before 2018 reporting; weights shifted 1d); bounce_system 1/slots daily weights (stated model); qqq_weak_who (spells counted once by design).
+
+### 2026-12-21 (32) — engine/ review: crash, live state, pre-market look-ahead
+- experiments/swing_wheel/stack_put_hedge.py:12 — commit 14c5668 pasted the "raw close" comment mid-line, so `qr`/`vol5` lived inside the comment: NameError on load. Split back into two lines.
+- live/overlays_live.py (draft mode) — `close(...) or not args.live` popped a sleeve even when close() returned False (unquoted non-expiring leg "kept, retried", or loop guard). The legs stayed open at IBKR, untracked by overlays, and wheel_live could then treat the overlay short as its own. Now pops only on a real close; a successful draft still returns held[s] and pops.
+- live/morning_pm.py — at HOURS 8/9 a session with no pre-market QQQ trade fell back to the 09:30 open (after the decision time). Now the prior close. Few days affected.
+- tests/test_overlays_run.py patched O.opt/O.near/W.bars/W.pick/W.OVL without restoring them, so NearTest failed when run in the same process. Now restored via addCleanup. Full `unittest discover engine/tests`: 70 OK.
+- Agent-reviewed with no bug found: backtest.py, portfolio.py, metrics.py, data.py, events.py, indicators.py, vol.py, wheel_live, morning_real, replay, tiebreak, quote_puts, iv_rank, experiments/wheel.py, swing_calls/longcalls, long_only_streams(2), no_short_combo, stack_tail_guard.
+
+## (33) 2026-12-21 bug sweep: split basis in ETF flows / SI%, OOS scheme pick, PIT terciles
+- etf_flow_study: ETF splits multiply shares_out, read as a huge creation/redemption flow. Shares now on today's split basis (price_basis splits).
+- si_screen / si_book: si_pct_float = SI / last-reported shares; a split between the shares report and the SI settlement mis-scaled it by the split ratio. Both put on today's split basis (cached splits only; uncached tickers unadjusted).
+- short_interest_overlay_study: the "best" scheme was picked on the full sample, then its 2nd half called out-of-sample. Now picked on the 1st half only.
+- preearn_by_stock: past-reaction terciles cut on the full-sample distribution (look-ahead). Now ranked within each quarter.
+- Not rerun on data: earlier numbers from these scripts are stale.
+
+## (34) 2026-12-21 bug sweep: sleeve entry cost, GPR one-day look-ahead
+- swing_wheel/swing_sleeve.py: entry cost sat on both v[0] and v[1] so it cancelled; only the exit was charged (+0.1%/trade). Inherited by stack_sleeve, stack_sleeve_shells, stack_overlay, stack_tail_guard, guard_each, shell_hold. Fixed: v[0] = 1.
+- regimes.py: gpr_z used day-t GPR at close t, and war-news/tariff flags landed on the GPR day itself. themes.py's own convention is the session after (index counts that day's articles). gpr_z lagged a day; news-count flags one session later. Tree/boosting AUCs were optimistic.
+- themes.level(): same lag on the GPR top-decile flag.
+- swing_decomp.py: kept signals on the previous episode's exit close; switch() skips them. Aligned.
+- Not rerun.
+
+## (35) 2026-12-21 bug sweep: yearly tables, wheel_ten d50 spread leak
+- wheel_combo_full / wheel_ten by-year tables: return measured first->last session of the year, dropping each year's first session (Dec close -> 1st Jan close). Now from the prior year-end close (yret).
+- wheel_ten d50 overlay: on the put's last day with no short-put quote the debit spread was never closed (debit booked, exit lost). Now closed at the next session's quotes or intrinsic.
+- Left: wheel_ideas_batch3 computes rich_cpi but sleeves on "rich" (CPI+FOMC median); page text describes the latter, so likely intended.
+- Not rerun.
+
+## (36) 2026-12-21 bug sweep: experiments batch B (never-logged files)
+- Partial periods: six_structures chain(), wheel_b4_order_assign exdiv_test, wheel_ten2_flow earn: expiries past the data were settled at the last close. Now skipped.
+- Yearly tables from the prior year-end close: wheel_gate_hedges (W.yret), wheel_gate_misc.
+- wheel_b4_order_assign per-event check: buy-back vs assigned used max(k - s0, 0); the difference needs signed k - s0 (lag 1 rows, put OTM the day before).
+- hivol_putwrite: new names ranked by screen weeks over the full 2020-26 sample, then reported IS/OOS. Now ranked on IS weeks (<=2023) only.
+- np.interp on unsorted frontiers: wheel_gate_calls (dds), wheel_b4_rs_corr edge(). Sorted.
+- nine_sig: the 2y high for the 30%-down rule restarted with each window. Now taken from the full history.
+- six_structures zebra docstring said dividends in; the code uses split-only adj_close. Docstring corrected (zebra - shares is biased up by the dividend).
+- Left: bt.rate[d] KeyError risk in 5 files (a crash beats a silent 0 rate).
+- Not rerun.
+
+## (37) 2026-12-21 bug sweep: experiments batch A (never-logged files)
+- leaps_bounce_best: call stops booked exactly -50% / -sl though the daily mid had already gapped through. Now booked at the trigger-day mid (as the stock stop already was). Stop variants were flattered.
+- wheel_flag_conv1/15/3/4/6/8: first rebalance's IWM hedge opening cost was NaN -> 0. Charged now. Short IWM hedge used split-only adj_close, so it never paid IWM's dividend (~1.3%/yr x exposure): now income_etfs.total_return.
+- wheel_ideas_batch8c: rolling(5).max() NaN -> True at the start overcounted "preceded by a signal" weeks (Mar 2020). min_periods=1.
+- wheel_ideas_batch8 test 3: rolled base puts were compared against hold-to-expiry. Skipped.
+- brand_trend_earnings: "next report" counted a report already out by entry day (Monday pre-market). Now strictly after entry.
+- leaps_bounce_best ivr / own_iv_2nd_dip iv: took the oldest cache file of the running year. Newest now.
+- Left: broken() in brand_trend_earnings/breakout_entry/pre_spike looks 60 days after entry to drop bad prints / reused symbols. Documented hygiene filter, but can also drop real crashes: review before trusting spike returns. swing_why reads engine/.cache/swing_why.csv that no script writes: unverifiable.
+- Not rerun.
+
+## (38) 2026-12-21 repo-wide sweep of patterns found in (34)-(37)
+- Yearly tables from first session of the year: wheel_ema_gate, wheel_ad_gate, wheel_ha_gate_final, wheel_dd_gate_final. Now from the prior year-end close.
+- rolling(k).max().astype(bool) turns warmup NaN into True: sleeve_sectors, one_dip, top3_sleeve, volume_batch, rsi_divergence, rebound_detectors. min_periods=1 (first k-1 rows only).
+- np.interp on unsorted leverage frontiers (drawdown not monotone in leverage => wrong matched-DD edge): wheel_ratio_overlay, wheel_struct_overlay, wheel_jade_lizard, wheel_ideas10, wheel_vix_hedge, wheel_synth_overlay. Sorted.
+- Left: many scripts map an expiry past the data to sess[-1] via min(searchsorted(...), len-1); only matters for trades open at the sample end. Not changed blind.
+- Not rerun.
+
+## (39) 2026-12-21 bug sweep: engine/reports + shared helpers
+- experiments/wheel.py stats(): "cagr 2020-22" / "cagr 2023+" started at the first close inside the half, dropping that session's return. Now from the prior year-end close. Shared by most wheel/book scripts: every half-CAGR shifts slightly.
+- mag7_rotation book()/rotate(): ranking keys NaN during isortino warmup (new listings, e.g. PLTR) made sorted()/max() order arbitrary, misallocating slots. NaN now ranks last.
+- event_study: expiries past the data settled at the last close (last ~30 days of samples were partial holds). Skipped. Feeds qqq_rsi10, es_smoke, es_digest.
+- reports/prevmonth: partial last month (Dec 2026) counted as a full month. Dropped.
+- Minor, left: per_name buy-hold stats use each name's own window vs the rotation's full window.
+- Not rerun.
+
+## (40) 2026-12-21 bug sweep: partial last month in month-of-year stats
+- reports/months, experiments/seasonality, month_seasonality2, return_seasonality, september_effect, themes.countries: `resample("ME").last().pct_change()` counted the partial Dec 2026 (data to 12-21) as a full December. Last month dropped before resampling.
+- Left as is: equity-curve Sharpe uses (sharpe3, rebal_timing_score, blend_books, ts_diagnostics, wheel_stack_late, wheel_flag_mix, _cmp_1550_*): partial month is a real partial return there, minor; wheel_monthly.csv is month-to-date by design.
+- Not rerun.

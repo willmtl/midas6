@@ -72,6 +72,8 @@ def build():
         print("No ETFFlow data yet — run fetch_etf_flows.py --run first.", flush=True)
         return None
     cov = shares.notna().any().sum()
+    sp = price_basis.refresh_splits(list(shares.columns))   # ETF splits multiply shares_out: put all months on today's basis
+    shares = shares * pd.DataFrame({t: price_basis._future_split_factor(sp.get(t, {}), midx) for t in shares.columns})
     flow_1m = shares.pct_change()
     flow_3m = shares.pct_change(3)
     f0 = flow_3m.dropna(how="all").index.min()   # every arm runs from here: same window as the flow arms

@@ -257,6 +257,8 @@ def defend(e0, log):
                 if S[d] > p["K"] * (1 + th) or f is None or SESS.get_loc(p["es"]) - SESS.get_loc(d) < 2 or f >= p["end"]:
                     continue
                 es, K, n = p["es"], p["K"], p["n"]
+                if p["end"] < es:                                         # base left the put early (roll): hold-to-expiry P&L does not apply
+                    break
                 hold = -max(K - S[es], 0)
                 qc = T.quote(f, "P", K, p["exp"])
                 sf = surf_at(f, "P", (p["exp"] - f).days + 7, (p["exp"] - f).days + 4, (p["exp"] - f).days + 10)

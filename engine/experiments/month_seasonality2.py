@@ -11,7 +11,7 @@ OUT = "engine/reports/month_seasonality2.md"
 IS, OOS = PERIODS["IS 1950-89"], PERIODS["OOS 1990+"]
 
 px = yf.download("^GSPC", start="1927-01-01", auto_adjust=True, progress=False)["Close"].squeeze()
-m = px.resample("ME").last().pct_change().dropna()
+m = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().dropna()   # drop the (possibly partial) last month
 m = m[m.index < pd.Timestamp.today().normalize().replace(day=1)]
 df = frame(m)
 df["ny"] = (df.index + pd.offsets.MonthEnd(1)).year                # year of the month being predicted

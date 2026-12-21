@@ -82,7 +82,7 @@ for tk, g in ev.groupby('ticker'):
         i = px.index.searchsorted(e['week'] + pd.Timedelta(days=7))
         if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14) or broken(px, i, i + 60):   # no prices yet at the spike (listed later)
             continue
-        nxt = er[er['report_date'] > e['week'] + pd.Timedelta(days=6)].head(1)
+        nxt = er[er['report_date'] > px.index[i]]   # reports up to entry day are priced in.head(1)
         rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
                      'beat': nxt['beat'].iloc[0] if len(nxt) else np.nan,
                      'yoy': nxt['yoy'].iloc[0] if len(nxt) else np.nan,

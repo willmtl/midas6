@@ -34,6 +34,7 @@ run = lambda L=1.0, calls=calls0, **kw: wheel(bt, 'QQQ', calls, True, 0.20, dte=
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 grid = {L: stats(run(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(0.6, 1.61, 0.1), 2)}
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 e0, log0 = run()
 e0 = e0.reindex(sess).ffill()
 

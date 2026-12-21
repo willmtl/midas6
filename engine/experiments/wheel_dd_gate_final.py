@@ -23,7 +23,7 @@ def run(puts, lev):
 
 
 def show(name, e):
-    yr = e.groupby(e.index.year).last() / e.groupby(e.index.year).first() - 1
+    yl = e.groupby(e.index.year).last(); yr = yl / yl.shift(1).fillna(e.iloc[0]) - 1   # from the prior year-end close
     print(f"  {name:30s} {f(e)} | {f(e[IS])} | {f(e[OOS])} | " + " ".join(f"{v * 100:5.1f}" for v in yr))
 
 

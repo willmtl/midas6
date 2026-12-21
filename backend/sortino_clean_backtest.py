@@ -67,7 +67,7 @@ for tk in uni:
         ulv, ddv, srv, nrv = ulc[ei], dd[ei], srsi[ei], nr[ei]
         tail = bool(S.tuned_pass(ddv, ulv, bac, cap, srv, nrv, None))
         ep = cl[ei + 1]
-        rt = (cl[xi] / ep - 1.0) * 100.0
+        rt = -100.0 if (isb and open_end) else (cl[xi] / ep - 1.0) * 100.0   # match the portfolio path (-100% bar)
         rec = dict(ticker=tk, sector=sec, cap=cap, date=str(idx[ei].date()),
                    dd_score=float(ddv), ulcer=float(ulv), srsi=float(srv), nrsi=float(nrv),
                    bars_after_cross=int(bac), dist_hi=float(disthi[ei]) if np.isfinite(disthi[ei]) else None,

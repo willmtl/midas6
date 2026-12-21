@@ -19,6 +19,8 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+import price_basis
+SPL = price_basis.load_splits()   # cached splits; uncached tickers stay unadjusted
 from signal_discovery import _universe, PRICE_FLOOR
 
 SI_FILE = Path("/app/.data/short_interest_polygon.jsonl")
@@ -74,6 +76,7 @@ def main():
             return None
         s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
         s = s[~s.index.duplicated(keep="last")].sort_index()
+        s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values   # today's split basis, as SI below
         return s.reindex(s.index.union(pd.DatetimeIndex(dates))).ffill().reindex(pd.DatetimeIndex(dates)).values
 
     # per (month) -> list of (ticker, si_pct_float, cap_dvol, fwd_1m_ret)
@@ -92,6 +95,7 @@ def main():
             sh = shares_ff(reps, tk, cl_m.index)
             obs = si[tk]
             obs_dates = [o[0] for o in obs]
+            fsp = price_basis._future_split_factor(SPL.get(tk, {}), obs_dates).values
             for mi, m in enumerate(cl_m.index):
                 if mi + 1 >= len(cl_m):
                     continue
@@ -110,7 +114,7 @@ def main():
                 k = np.searchsorted(obs_dates, cutoff_date, side="right") - 1
                 if k < 0:
                     continue
-                sint = obs[k][1]
+                sint = obs[k][1] * fsp[k]
                 if sh is None or not np.isfinite(sh[mi]) or sh[mi] <= 0:
                     continue
                 sipf = 100.0 * sint / sh[mi]

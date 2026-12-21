@@ -1,6 +1,6 @@
 """Does the pre-earnings run-up repeat in the same stocks? Run-up = close the day before the report vs the close K days
 earlier, minus SPY over the same days. Out of sample: at each report, the stock's mean run-up over its previous
-8 reports (known before entry) ranks it into terciles across all reports; look at the next run-up by tercile.
+8 reports (known before entry) ranks it into terciles among the same calendar quarter's reports; look at the next run-up by tercile.
 Then each stock's history. Earnings dates: yfinance, cached by dd_signals.py (~100 last reports per stock).
 Same 68 large caps. No costs.
 Run: deck-stack exec backend -- python preearn_by_stock.py
@@ -36,7 +36,8 @@ r["pastwin"] = r.groupby(["K", "t"]).ex.transform(lambda x: (x.shift(1) > 0).rol
 
 for K in (5, 10):
     q = r[(r.K == K) & r.past.notna()].copy()
-    q["terc"] = pd.qcut(q.past, 3, labels=["low past run-up", "mid", "high past run-up"])
+    pct = q.groupby(q.date.dt.to_period("Q")).past.rank(pct=True)   # same-quarter cross-section: no future cut-points
+    q["terc"] = pd.cut(pct, [0, 1 / 3, 2 / 3, 1], labels=["low past run-up", "mid", "high past run-up"])
     print(f"\nK={K}d before the report, excess vs SPY%. All reports: mean {r[r.K == K].ex.mean():.2f}, "
           f"win {(r[r.K == K].ex > 0).mean() * 100:.0f}%, n {(r.K == K).sum()}")
     print(q.groupby("terc", observed=True).ex.agg(n="size", mean="mean", med="median", win=lambda x: (x > 0).mean() * 100).round(2).to_string())

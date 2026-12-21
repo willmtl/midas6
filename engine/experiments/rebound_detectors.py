@@ -115,7 +115,7 @@ vol = P['v'].reindex(cc.index).where(live)
 upv = vol.where(rr > 0).sum(1) / vol.where(rr.notna()).sum(1)
 ema = up.ewm(span=10, adjust=False).mean()
 bt_ = (ema > 0.615) & (ema.rolling(10).min() < 0.40)
-nd = upv.le(0.10).rolling(10).max().astype(bool)
+nd = upv.le(0.10).rolling(10, min_periods=1).max().astype(bool)
 S2 = {**{k: ix[ix >= '2017-03-01'] for k, ix in S.items()},
       "Breadth thrust (proxy)": cool(bt_.reindex(c.index).fillna(False)), "90% up day (proxy)": cool(((upv >= 0.90) & nd).reindex(c.index).fillna(False))}
 print(f"\n== 2017+ incl. breadth proxies; up-volume >= 90% days {int((upv >= .9).sum())}, <= 10% days {int((upv <= .1).sum())}, ema max {ema.max():.2f} min {ema.min():.2f} ==")

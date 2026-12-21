@@ -69,7 +69,7 @@ def main():
     mktcap = as_traded * sh                       # LOCAL-currency mktcap -> all value ratios are currency-neutral
     pb = mktcap / eq.where(eq != 0)
     ev = mktcap + dtb - cash
-    ev_ebit = ev / opinc.where(opinc > 0)         # only positive EBIT
+    ev_ebit = ev.where(ev > 0) / opinc.where(opinc > 0)   # only positive EBIT + EV (net-cash EV<0 inverts the rank: tinier EBIT looked cheaper)
     ey = ni / mktcap.where(mktcap > 0)            # earnings yield (higher better)
     fcfy = fcf / mktcap.where(mktcap > 0)         # fcf yield (higher better)
     ps = mktcap / rev.where(rev > 0)              # price/sales (lower better)

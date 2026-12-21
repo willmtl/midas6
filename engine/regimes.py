@@ -30,11 +30,11 @@ def frame():
     for grp, keys in GROUPS.items():
         flag = pd.Series(0.0, p.index)
         for k in keys:
-            pos = p.index.searchsorted(pd.DatetimeIndex(ev[k]), "left") - 1
+            pos = p.index.searchsorted(pd.DatetimeIndex(ev[k]), "right" if k.startswith(("war news", "tariff")) else "left") - 1   # news counts: known the session after
             flag.iloc[pos[pos >= 0]] = 1
         df[grp] = flag
     r = np.log(p).diff()
-    lg = np.log(g["GPRD"]).reindex(p.index, method="ffill")
+    lg = np.log(g["GPRD"]).shift(1, freq="D").reindex(p.index, method="ffill")
     oil = px["oil"].dropna()
     df = df.assign(ret=r, ret20=p.pct_change(20), vol20=r.rolling(20).std() * np.sqrt(252), dist200=p / p.rolling(200).mean() - 1,
                    tnx126=tnx.diff(126).reindex(p.index, method="ffill"), gpr_z=(lg - lg.rolling(250).mean()) / lg.rolling(250).std(),

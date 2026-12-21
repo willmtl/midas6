@@ -3,9 +3,9 @@ import re, numpy as np, pandas as pd
 src = open('engine/experiments/wheel_swing_switch.py').read()
 exec(src[:src.index('def switch')])
 T = T[T.rule.str.contains('4%')]
-eps, d = [], sess[1]
+eps, d = [], sess[0]
 for s in sorted(T.sig.unique()):
-    if s < d: continue
+    if s <= d or s >= sess[-1]: continue   # as switch(): no re-entry on the exit close
     g = T[T.sig == s]; v = basket(g, 1.0); d1 = v.index[-1]
     eps.append((s, d1, len(g), v.iloc[-1] - 1, e0[d1] / e0[s] - 1, (g.r < 0).sum(), g.r.min())); d = d1
 E = pd.DataFrame(eps, columns=['sig', 'out', 'n', 'basket', 'wheel', 'losers', 'worst'])

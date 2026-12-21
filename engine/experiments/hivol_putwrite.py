@@ -72,7 +72,7 @@ if not SCREEN.exists():
             out.append(x.assign(tk=tk))
     pd.concat(out).rename_axis("d").reset_index().to_parquet(SCREEN)
 scr = pd.read_parquet(SCREEN)
-cnt = scr[~scr.tk.isin(OLD)].groupby("tk").size().sort_values(ascending=False)
+cnt = scr[~scr.tk.isin(OLD) & (scr.d <= "2023-12-31")].groupby("tk")   # pick new names on IS weeks only.size().sort_values(ascending=False)
 NEWS = list(cnt.index[:NNEW])
 months = scr.assign(m=scr.d.dt.to_period("M")).groupby("tk").m.apply(set).to_dict()
 print(f"screen: {scr.tk.nunique()} names, {len(scr)} name-weeks; new picked {len(NEWS)} "
