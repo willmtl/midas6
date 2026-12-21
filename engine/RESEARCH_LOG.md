@@ -11529,3 +11529,11 @@ Blend, guard on stack+sleeve AND shells: 40% shells vol>30% 41.35 / 3.17 / -9.60
 50% vol>30% 42.36 / 3.14 / -11.41, OOS 2.91; 50% vol>40% 46.26 / 2.99 / -12.28, OOS 34.51 / 3.17; 60% vol>30% 43.31 / 3.00, OOS 2.95; 60% vol>40% 46.79 / 2.80 / -14.23, OOS 3.23.
 Read: the guard only helps the QQQ stack at vol>40% (Sharpe flat full, OOS +0.09 to +0.11, CAGR -5); it hurts the sleeve (dip buys are the edge)
 and is mixed on shells. Guarding shells too is no better than the stack-only guard (46.26 / 3.11, OOS 3.00). Not a general tool.
+
+### 2026-12-21 Shell shorts with puts instead of stock? (data from rotation-udz-6bd5 engine/reports/auditor/shell_puts.csv, auditor_scan.py)
+345 shell trades; 160 have a put quote at entry (dte 106-200, median 156). Put cost ask/spot median 0.33 (25-75% 0.26-0.46), bid-ask spread median 21% of mid.
+Put return per trade (to 126 sessions): mean +10.9%, median +9.7%, 25% -55.5%, 75% +68.8%, worst -100%, best +345%;
+same 160 trades as stock shorts: mean +32.8%, median +42.1%, worst -141.8%.
+By year put mean / median: 2020 (19) -0.38 / -0.40; 2021 (99) 0.21 / 0.27; 2022 (25) 0.04 / 0.05; 2023 (3) 1.26 / 0.17; 2024 (2) -0.20; 2025 (7) -0.29 / -0.01; 2026 (5) 0.21 / 0.41.
+Read: refuted. Under half the names have puts; the puts are priced at about a third of the stock (borrow already in the premium) and keep about
+a quarter of the stock-short edge; 2024+ has only 14 put trades, mean below 0. Keep the shell book as stock shorts.
