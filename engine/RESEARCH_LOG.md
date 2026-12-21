@@ -11292,6 +11292,8 @@ New puts only while QQQ's switch is on. cagr / sharpe / max dd, all | IS <=2023 
 - EMA 100/200: 26.48 / 1.69 / -10.03; EMA 50/200: 26.24 / 1.68 / -10.08
 Verdict: refuted. Every gate cuts CAGR and drawdown barely moves (-9.1 to -10.1 vs -9.6; SMA200 -17.8); 2022 drops from 26.6% to 0-3% (the wheel earned its 2022 selling puts in the bear). The cache had chains to 2026-12-19 (no ThetaData key in the container).
 
+## 2026-12-21: blending the final wheel with the stock books (backend/blend_books.py)
+2020-03 to 2026-12, monthly rebalance, 0.1% turnover cost. Wheel alone 31.3%/-10%. 60 wheel / 20 crash-bounce / 20 momentum 32.3%/-14%. 90 wheel / 10 momentum (PIT top 10) 32.7%/-12%, Sharpe 1.87, worst year +20%. A weight grid picked on 2020-23 keeps 80-95% wheel and 0-5% crash-bounce. 2024+ OOS: 90/10 28.8% vs wheel 28.9%, so momentum only diversifies. Full tables in docs/swing_research.md.
 ## 2026-12-21 Monthly 0.20/0.05 put spread on sideways high-vol stocks (engine/experiments/hivol_sideways_spread.py), refuted
 Only 27 names / 425 trades / 80 months pass the liquidity filter for a 0.05-delta 30 DTE wing (chain cache, survivor-biased, EOD chains).
 Book = equal weight per month, spread on max risk (full risk deployed), naked on strike. CAGR/Sharpe/DD all | IS 2020-23 | OOS 2024+:

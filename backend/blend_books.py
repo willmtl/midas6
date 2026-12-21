@@ -1,7 +1,7 @@
 """Blend the books to cut drawdown: QQQ wheel (engine), crash-bounce PIT N=10, no-hindsight momentum PIT top 10 (QQQ 150d switch).
 2020-03 to 2026-12 (the wheel's window). Weights are held constant daily (shortcut: daily rebalance, no blend-level cost; monthly would
 drift a little). Vol targeting scales a book's exposure by target / its 20d realised vol (lagged a day, capped at 1, rest in cash)."""
-import itertools, pandas as pd, yfinance as yf
+import itertools, os, pandas as pd, yfinance as yf
 
 B = pd.concat(sort=True, objs=[pd.read_csv(f"_{f}.csv", index_col=0, parse_dates=True).iloc[:, 0].rename(k) for k, f in
                (("wheel", "wheel_equity"), ("crash-bounce", "eq_cb_pit"), ("momentum", "eq_mom_pit"))], axis=1)
@@ -72,3 +72,24 @@ for k in ("wheel", "momentum", "momentum, vol target 20%", "1/3 each, monthly re
     m = (1 + S[k]).resample("ME").prod() - 1
     cut = m.drop(m.nlargest(5).index)
     print(f"{k:42} {(1 + cut).prod() ** (12 / len(m)) - 1:6.1%}  down {(m < 0).mean():4.0%}  {' '.join(f'{x:+.0%}' for x in m.nsmallest(3))}")
+
+if os.environ.get("WGRID"):
+    # weight grid picked on 2020-23 (IS), judged on 2024+ (OOS); momentum raw or vol-targeted 25%
+    R["mom_vt25"] = vt(R.momentum, .25)
+    rows = []
+    for m in ("momentum", "mom_vt", "mom_vt25"):
+        for a in range(40, 100, 5):
+            for b in range(0, 100 - a + 1, 5):
+                w = {"wheel": a / 100, "crash-bounce": b / 100, m: (100 - a - b) / 100}
+                r = monthly(w)
+                f = lambda x: ((1 + x).prod() ** (252 / len(x)) - 1, ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min())
+                rows.append((m, a, b, *f(r[:"2023"]), *f(r["2024":]), *f(r)))
+    g = pd.DataFrame(rows, columns=["mom", "wheel", "cb", "is_c", "is_dd", "oos_c", "oos_dd", "c", "dd"])
+    g["is_score"] = g.is_c / -g.is_dd
+    print(g.sort_values("is_score", ascending=False).head(12).round(3).to_string())
+    print("beats 60/20/20 on both CAGR and DD (full window):")
+    print(g[(g.c > .323) & (g.dd > -.14)].sort_values("c", ascending=False).head(12).round(3).to_string())
+for k, w in (("90 wheel / 10 momentum, monthly", {"wheel": .9, "momentum": .1}), ("85 wheel / 15 momentum, monthly", {"wheel": .85, "momentum": .15})):
+    r = monthly(w); m = (1 + r).resample("ME").prod() - 1
+    print(f"{k:42} {stats(r)} | {stats(r[:'2023'])[:20]} | {stats(r['2024':])[:20]}")
+    print(f"{'':42} best-5-months-removed {(1 + m.drop(m.nlargest(5).index)).prod() ** (12 / len(m)) - 1:.1%}  down {(m < 0).mean():.0%}  worst 3 {' '.join(f'{x:+.0%}' for x in m.nsmallest(3))}")

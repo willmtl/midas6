@@ -1856,6 +1856,22 @@ Momentum's -35% (2024-12 to 2025-05, QQQ only -5% at the trough) came from the m
 
 **Pick: 60 wheel / 20 crash-bounce / 20 momentum, rebalanced monthly.** It keeps the wheel's CAGR, adds 1 pt, cuts drawdown from -35% (momentum) / -21% (crash-bounce) to -14%, and its worst year is +12%. Caveats: the wheel is short QQQ puts, so the wheel and both stock books lose together in a fast crash (2020-03 is the start of the window, so no full crash is tested). The blend is sized on one account: the wheel needs its own margin/cash, so check that at 60% of 600k CAD it still fits the contract count.
 
+### Weight grid, picked on 2020-23, judged on 2024+ (`env WGRID=1 python blend_books.py`)
+
+Wheel 40-95% in 5% steps, crash-bounce 0 up to the rest, momentum gets the remainder (raw, vol-targeted 20% or 25%), rebalanced monthly. IS score = CAGR / |DD| on 2020-23.
+
+- The IS top 7 are all 80-95% wheel, with 0-5% crash-bounce. **Crash-bounce adds nothing on top of the wheel** (correlation 0.55, and its worst stretch overlaps the wheel's).
+- Vol-targeted momentum has the best IS score (85 wheel / 15 mom vt25: IS 33.9/-8.2, OOS 28.2/-10.9). But it gives up CAGR (31.4% full window), so it does not beat 60/20/20 on return.
+- Raw momentum at 10-15% beats 60/20/20 on both CAGR and DD over the full window, and in 2024+ OOS too:
+
+| book | CAGR | DD | Sharpe | worst month | worst year | 2020-23 | 2024+ | 5 best months removed | worst 3 months |
+|---|---|---|---|---|---|---|---|---|---|
+| wheel | 31.3% | -10% | 1.83 | -5% | +13% | 33.2 / -9 | 28.9 / -10 | 20.5% | -5 -4 -4 |
+| 60 wheel / 20 cb / 20 mom | 32.3% | -14% | 1.75 | -6% | +12% | 35.7 / -11 | 27.9 / -14 | 20.4% | -6 -5 -5 |
+| **90 wheel / 10 momentum** | **32.7%** | **-12%** | **1.87** | -6% | **+20%** | 35.8 / -9 | 28.8 / -12 | 21.2% | -6 -5 -5 |
+| 85 wheel / 15 momentum | 33.4% | -13% | 1.85 | -6% | +19% | 37.1 / -10 | 28.7 / -13 | 21.4% | -6 -5 -5 |
+
+**New pick: 90% wheel / 10% momentum (PIT top 10, QQQ 150d switch), rebalanced monthly.** Against 60/20/20 it is +0.4 pt CAGR, 2 pts less drawdown, and its worst year is +20% instead of +12%. It holds in both halves. Against the wheel alone it is +1.4 pt CAGR for 2 pts more DD (Sharpe 1.87 vs 1.83). The gain does not come from a few months: with the 5 best months removed it still makes 21.2% (wheel 20.5%). 2024+ OOS: 28.8% vs the wheel's 28.9%, so out of sample the momentum sleeve is only a diversifier and adds no return. Caveats: 2020-03 start, so no full crash in the window. The wheel's 90% must still fit its contract count on 600k CAD.
 ## Swing signal vs the QQQ wheel (`engine/experiments/wheel_swing_switch.py`, 15:50 quotes, 2026-12-21)
 
 Signals: the playbook BUY rules on the PIT top-100 universe (`backend/swing_dump.py`; next open, +20% / 21 sessions / no stop).
