@@ -1295,3 +1295,26 @@ Up-day threshold (`DAY=` on swing_pit.py / swing_portfolio.py), N=7:
 | 6% | 16.6 / -22 | 7.3 / -37 |
 
 Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clearly since 1999.
+
+## Per-rule up-day and RSI levels (no RSI < 25, +20 / 21d, idle in SPY above its 200d else cash; CAGR / max DD)
+`GRID=1` on swing_pit.py prints only this portfolio (~10 s); knobs `DAY` (both rules, or the < 35 rule when `DAY30` is set), `DAY30`, `L35`, `L30`.
+
+| variant | PIT n | trade mean | PIT N=7 | PIT N=10 | ST since 1999 N=7 |
+|---|---|---|---|---|---|
+| playbook: 4% day, RSI 35 / 30 | 356 | 7.0 | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 |
+| < 35 at 3%, < 30 at 5% | 515 | 5.5 | 15.6 / -29 | 17.2 / -26 | 9.6 / -42 |
+| < 35 at 5%, < 30 at 3% | 290 | 7.1 | 15.6 / -29 | 16.0 / -25 | 9.2 / -31 |
+| < 35 at 4%, < 30 at 6% | 329 | 7.3 | 16.5 / -29 | 16.7 / -26 | 10.8 / -34 |
+| < 35 at 3%, < 30 at 6% | 502 | 5.6 | 16.0 / -29 | 17.4 / -26 | 9.6 / -43 |
+| < 35 at 3%, < 30 at 4% | 529 | 5.5 | 16.2 / -29 | 17.4 / -25 | 9.9 / -41 |
+| < 35 at 5%, < 30 at 4% | 272 | 7.7 | 16.1 / -29 | 16.5 / -25 | 9.4 / -33 |
+| RSI 33 instead of 35 | 310 | 6.9 | 13.1 / -44 | 13.5 / -40 | 8.7 / -41 |
+| RSI 37 instead of 35 | 406 | 6.2 | 16.8 / -25 | 16.1 / -21 | 11.2 / -36 |
+| RSI 40 instead of 35 | 478 | 5.1 | 14.6 / -24 | 15.0 / -21 | 10.8 / -35 |
+| RSI 28 instead of 30 | 328 | 7.1 | 15.0 / -30 | 15.6 / -28 | 11.3 / -35 |
+| RSI 32 instead of 30 | 377 | 6.6 | 16.8 / -30 | 16.7 / -27 | 10.5 / -35 |
+| RSI 35 instead of 30 | 409 | 6.0 | 15.4 / -30 | 15.2 / -27 | 9.1 / -38 |
+| 2% day | 837 | 4.2 | 14.9 / -31 | 14.8 / -29 | 10.1 / -44 |
+| 5% day | 258 | 7.9 | 15.1 / -29 | 15.6 / -26 | 9.2 / -33 |
+
+Nothing beats the playbook in both samples (4% day, RSI 35 / 30 stay). `GRID=1` on swing_portfolio.py prints the ST N=7 cell.

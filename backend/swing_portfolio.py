@@ -32,7 +32,7 @@ if __name__ == "__main__":
     for t in ST:
         b = px[t].dropna()
         o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
-        for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04))):
+        for d, _, k, dd, *_ in scan(t, b.Close, len(b), float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30))):
             i = b.index.get_loc(pd.Timestamp(d))
             if d.year >= 1999 and i + 22 <= len(b):
                 for x, f in EX.items():
@@ -42,6 +42,11 @@ if __name__ == "__main__":
                                  pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
     print(f"SPY buy & hold 1999+: CAGR {100 * ((spy.iloc[-1] / spy.iloc[0]) ** (365.25 / (spy.index[-1] - spy.index[0]).days) - 1):.1f}%  max DD {100 * (spy / spy.cummax() - 1).min():.0f}%")
     print("exit                     N  trades  cash idle: CAGR maxDD   ranked        idle in SPY   ranked   (cost 0.2%)")
+    if os.environ.get("GRID"):   # quick: only the playbook (no RSI<25, idle in SPY above its 200d), N=7
+        s0 = px["SPY"].Close.dropna()
+        tp = (1 + s0.pct_change().fillna(0) * (s0 > s0.rolling(200).mean()).shift().fillna(False)).cumprod().loc["1999":]
+        r = sim([q for q in T[list(EX)[-1]] if q[2] != -2], 7, .002, spy, tp, True)
+        raise SystemExit(print(f"GRID N=7 {r[1]:5.1f}% {r[2]:4.0f}%"))
     for x, tr in T.items():
         for N in (3, 5):
             r = [sim(tr, N, .002, spy, pk, rk) for pk in (False, True) for rk in (False, True)]

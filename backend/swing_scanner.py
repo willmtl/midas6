@@ -78,7 +78,8 @@ def pit_top(n=100):
     return top
 
 
-def scan(t, C, back, day=.04):
+def scan(t, C, back, day=.04, day30=None, L35=35, L30=30):
+    """day30, L35, L30: research knobs (swing_pit.py env); labels stay the playbook's"""
     c, rs = C.values, rsi(C)
     dd = c / C.rolling(252, min_periods=1).max().values - 1
     ret = c / np.r_[np.nan, c[:-1]] - 1
@@ -87,9 +88,9 @@ def scan(t, C, back, day=.04):
         rules = {"BUY 2nd dip < 30": (dd <= -.3) & e & (rs < 30) & (np.r_[np.nan, rs[:-1]] >= 30)}
         watch = np.zeros(len(c), bool)
     else:
-        d35, d30 = div2(c, rs, 35), div2(c, rs, 30)
-        rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, 35) & (ret >= day),
-                 "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, 30) & (ret >= day),
+        d35, d30 = div2(c, rs, L35), div2(c, rs, L30)
+        rules = {"BUY 2nd dip < 35 + 4% day": (dd <= -.2) & (dd > -.4) & within(d35, 10) & up(rs, L35) & (ret >= day),
+                 "BUY 2nd dip < 30 + 4% day": (dd <= -.4) & (dd > -.5) & within(d30, 10) & up(rs, L30) & (ret >= (day30 or day)),
                  "SKIP RSI first < 25": (dd <= -.5) & (rs < 25) & (np.r_[np.nan, rs[:-1]] >= 25)}
         watch = (dd <= -.2) & np.where(dd > -.4, within(d35, 10) & (rs <= 35), within(d30, 10) & (rs <= 30))
     out = [(C.index[i].date(), t, k, dd[i], rs[i], ret[i]) for k, m in rules.items() for i in np.flatnonzero(m[-back:]) + len(c) - back]
