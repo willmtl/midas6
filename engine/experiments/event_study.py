@@ -58,7 +58,7 @@ def samples(bt, every):
                     continue
                 k = sess.searchsorted(row.expiration, side="right") - 1          # last session on/before expiry
                 e = sess[k] if k >= 0 else None
-                if e is None or e <= d or any(d < s <= e for s in t.splits):
+                if e is None or e <= d or pd.Timestamp(row.expiration) > sess[-1] or any(d < s <= e for s in t.splits):   # expiry past the data: no settle
                     continue
                 ST = t.close.iloc[k]
                 legs[right] = (row.bid - max(row.strike - ST, 0)) / row.strike * 1e4 if right == "P" \

@@ -73,7 +73,7 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
                 right = "C" if (t.ind.rsi.get(d, 0) >= ob if call == "rsi" else t.ind.isortino.get(d, 0) < 0) else None
             else:
                 c = [k for k in names if (k != last or len(names) == 1) and armed[k].get(d, False) and (when is None or when(f)) and f in bt.t[k].close.index]
-                tk = max(c, key=lambda k: -off[k].get(d, 1) if ath == "rank" else bt.t[k].ind.isortino.get(d, -9)) if c else None
+                tk = max(c, key=lambda k: np.nan_to_num(-off[k].get(d, 1) if ath == "rank" else bt.t[k].ind.isortino.get(d, -9), nan=-9)) if c else None   # NaN (warmup) never wins
                 t, right = (bt.t[tk], "P") if tk else (None, None)
             if right and f not in t.splits:                         # no fills on a split day
                 dl = (0.15 if bear and weak.get(d, False) else 0.40 if ath == "delta" and off[tk].get(d, 0) >= 0.20 else pdl) if right == "P" else cd
@@ -189,7 +189,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
         if i + 1 < len(sess):                                       # new puts on the best-scored signals
             free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
             for tk in sorted((k for k in names if k not in pos and k != last and sig[k].get(d, False) and g in bt.t[k].close.index
-                              and g not in bt.t[k].splits), key=lambda k: -(rank[k] if rank else bt.t[k].ind.isortino).get(d, -9))[:slots - len(pos)]:
+                              and g not in bt.t[k].splits), key=lambda k: -np.nan_to_num((rank[k] if rank else bt.t[k].ind.isortino).get(d, -9), nan=-9))[:slots - len(pos)]:   # NaN (warmup) sorts last
                 t = bt.t[tk]
                 dl, days, _ = adapt(tk, d) if adapt else (pdl, (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte, ob)
                 row = pick(t.surface(g, "P", bt.rate[g]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs) if dl else None

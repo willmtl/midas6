@@ -12659,3 +12659,11 @@ Rerun: top5_concentration, short_interest_overlay, alt_data, earnings_overlay, t
 - np.interp on unsorted leverage frontiers (drawdown not monotone in leverage => wrong matched-DD edge): wheel_ratio_overlay, wheel_struct_overlay, wheel_jade_lizard, wheel_ideas10, wheel_vix_hedge, wheel_synth_overlay. Sorted.
 - Left: many scripts map an expiry past the data to sess[-1] via min(searchsorted(...), len-1); only matters for trades open at the sample end. Not changed blind.
 - Not rerun.
+
+## (39) 2026-12-21 bug sweep: engine/reports + shared helpers
+- experiments/wheel.py stats(): "cagr 2020-22" / "cagr 2023+" started at the first close inside the half, dropping that session's return. Now from the prior year-end close. Shared by most wheel/book scripts: every half-CAGR shifts slightly.
+- mag7_rotation book()/rotate(): ranking keys NaN during isortino warmup (new listings, e.g. PLTR) made sorted()/max() order arbitrary, misallocating slots. NaN now ranks last.
+- event_study: expiries past the data settled at the last close (last ~30 days of samples were partial holds). Skipped. Feeds qqq_rsi10, es_smoke, es_digest.
+- reports/prevmonth: partial last month (Dec 2026) counted as a full month. Dropped.
+- Minor, left: per_name buy-hold stats use each name's own window vs the rotation's full window.
+- Not rerun.
