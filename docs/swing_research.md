@@ -1810,3 +1810,60 @@ Tails and 2020-23 / 2024+ (per-trade %, mix N=5):
 The MACD rules trade more often with a fatter left tail; the playbook's trades are better one by one. The mix edge comes from
 filling slots more often. 6/6 −20% stays the most robust pick (wins 2013-19, 2020+ and 2024+, shallowest DD overall).
 Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (was 53.4 / -32 / 1.51); swing ST N=10 with idle cash in momentum 59.2 / -34 / 1.60, 2020+ 65.1 / -34 (was 59.1 / -34 / 1.58). Same result for the mix; the swing trades are what set the -34%.
+
+## Swing signal vs the QQQ wheel (`engine/experiments/wheel_swing_switch.py`, 15:50 quotes, 2026-12-21)
+
+Signals: the playbook BUY rules on the PIT top-100 universe (`backend/swing_dump.py`; next open, +20% / 21 sessions / no stop).
+Switch = at the signal close sell the whole wheel (open option bought back at the ask, shares sold), buy that day's signals
+equal weight, restart the wheel (fresh 0.20 put) at the last exit. CAGR / Sharpe / max DD, full 2020-03+ | IS 2020-23 | OOS 2024+.
+
+| variant | full | IS | OOS |
+|---|---|---|---|
+| **wheel alone** | **27.24 / 1.62 / −10.75** | 33.48 / 1.90 / −10.16 | 19.59 / 1.24 / −10.75 |
+| switch on 4% day signals (38 switches) | 12.32 / 0.53 / −23.29 | 7.75 / 0.40 / −23.29 | 18.52 / 0.68 / −23.16 |
+| switch on all playbook signals incl. RSI<25 (46) | 7.14 / 0.37 / −76.17 | −17.66 / −0.24 / −76.17 | 50.67 / 1.10 / −34.98 |
+| switch, 4% day winners only (hindsight ceiling, 31) | 54.03 / 1.59 / −23.00 | 48.66 / 1.54 / −17.72 | 61.26 / 1.66 / −23.00 |
+
+- Per 4% signal (269): trade mean 7.21%, win 74%, worst −29.3%; the wheel over the same sessions makes 6.13% (worst −4.4%);
+  the trade beats the wheel only 53% of the time. The wheel holds the same dip and earns its rebound.
+- Where the switch loses (38 episodes spliced into one continuous wheel run): basket 1.65% vs wheel 1.54% per episode; losing
+  baskets −103.4 log pts vs the wheel, winning +98.8, so the failures cancel the wins (splice CAGR 26.34). The real switch is
+  12.32: ~14 pts is the cost of selling and restarting the wheel, not the failed trades.
+- Even with perfect hindsight the switch only matches the wheel's Sharpe and doubles the drawdown: a winner can still dip hard
+  before it finishes up, and the whole account sits in 1-3 names.
+
+### Tails and entry-time splits, 4% day signals (per trade; cutoffs = IS 2017-23 terciles, checked OOS 2024+)
+
+Per trade r quantiles: 5% −12.5, 25% −0.5, median 7.1, 75% 17.0, 95% 20.1. Big win = ≥ +15%, big loss = ≤ −10%.
+Count / mean / big win / big loss.
+
+| split | IS 2017-23 | OOS 2024+ |
+|---|---|---|
+| all | 249 / 7.83 / 35% / 6% | 70 / 3.22 / 14% / 10% |
+| QQQ 3.6-8% below its 200d | 46 / 11.32 / 57% / 7% | 25 / 7.94 / 16% / 0% |
+| QQQ more than 8% below its 200d | 123 / 9.90 / 40% / 2% | 0 |
+| QQQ above or near its 200d (> −3.6%) | 78 / 2.89 / 15% / 10% | 45 / 0.60 / 13% / 16% |
+| up day ≥ 8.6% | 83 / 13.21 / 61% / 2% | 28 / 5.43 / 14% / 11% |
+| up day < 5.5% | 83 / 4.91 / 18% / 7% | 20 / 0.80 / 5% / 15% |
+| QQQ RSI(14) < 41 | 84 / 12.12 / 55% / 4% | 6 / 0.23 / 17% / 17% |
+
+Drop depth and the stock's own RSI: no split.
+
+### Market-driven drop vs the stock's own drop
+
+Drop from the 252d high to the signal, split into a market part (beta × QQQ move over the same dates, beta from the year before
+the high) and the stock's own part (the rest).
+
+| split | IS 2017-23 | OOS 2024+ |
+|---|---|---|
+| own part of the drop under 17.9% | 83 / 9.64 / 43% / 5% | 19 / 5.66 / 16% / 5% |
+| own part 17.9-29% | 83 / 7.56 / 35% / 5% | 15 / 2.85 / 13% / 7% |
+| own part over 29% (company problem) | 83 / 6.28 / 27% / 8% | 36 / 2.09 / 14% / 14% |
+| market share of the drop, top third | 83 / 10.21 / 47% / 5% | 12 / 0.21 / 8% / 17% |
+| worst single day in the drop ≤ −12.4% (news gap) | 83 / 10.94 / 52% / 7% | 29 / 2.49 / 10% / 21% |
+
+- The signal works when the market drags the stock down; it fails when the stock falls for its own reasons (own part > 29%:
+  OOS big losses 14%). Small own part holds in both periods; market share and the news-gap day flip out of sample.
+- QQQ below its 200d is the simplest version of the same idea (OOS 25 trades, no big loss) and is when the wheel is weakest.
+- Open: real switch (Sharpe / DD) on the filtered signals, late entry (K = 2/5/10 sessions), earnings dates in the drop.
+  OOS buckets are 12-36 trades: 0 big losses in 25 has ~7% odds at the 10% base rate.
