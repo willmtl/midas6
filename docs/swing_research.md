@@ -1530,3 +1530,21 @@ Rebalance day doesn't matter (50–54%); 150d and 200d switches tie; skip-month 
 | 50 | 16.1/−37/0.76 | 31.8/−51/0.83 | 22.7/−53/0.70 | 21.6/−46/0.71 |
 
 QQQ 2018+: 18.4/−35/0.82. Without hindsight the edge shrinks but holds on the top 10–20 (+8 pts over equal weight, Sharpe 1.04 vs 0.82 for QQQ); on 50 names the switch hurts. Mega caps only.
+
+## Mix: crash-bounce swing trades + Mag 7 momentum as the idle-cash home (backend/mix.py, 2026-12-21)
+
+Swing trades on the playbook rules (+20 / 21d / no stop, ranked, 0.2% cost) take ~1/N slots; idle cash sits in the momentum book (top 2 Mag 7 by 126d, monthly, QQQ > 200d else cash) instead of SPY. 2013–2026, CAGR / DD / Sharpe.
+
+| book | swing trades | CAGR / DD | 2020+ |
+|---|---|---|---|
+| momentum top 2 + switch alone | 0 | 53.4/−32/1.51 | |
+| swing ST list, N=5, idle in QQQ > 200d | 118 | 21.3/−28 | 23.5/−28/1.05 |
+| swing ST list, N=5, idle in momentum | 118 | 58.0/−33 | 62.6/−33/1.52 |
+| swing ST list, N=10, idle in QQQ > 200d | 152 | 20.7/−29 | 24.3/−29/1.15 |
+| **swing ST list, N=10, idle in momentum** | 152 | **59.1/−34** | 65.3/−34/1.58 |
+| 50/50 swing ST N=10 (idle QQQ) + momentum | | 37.1/−29/1.52 | |
+| swing Mag 7 only, N=5, idle in momentum | 32 | 54.0/−32 | 58.5/−32/1.46 |
+| swing Mag 7 only, N=10, idle in momentum | 32 | 53.7/−31 | 57.7/−31/1.46 |
+| 50/50 swing Mag 7 only N=10 (idle QQQ) + momentum | | 34.0/−26/1.43 | |
+
+Swing trades on the full list add ~6 pts a year on top of the momentum book at about the same drawdown; swing trades on the Mag 7 alone are too rare (32 in 14 years) to matter. Both the Mag 7 and the ST list are chosen with hindsight.
