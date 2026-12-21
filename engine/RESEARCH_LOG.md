@@ -11300,3 +11300,11 @@ Monthly -0.20 put ~30 DTE, cash-secured, sell at the bid; per-trade return on st
 - >= 30%: 65 / 2.18 / 0.13 / 21.5 / 1.6 (IS -0.28, OOS 1.63 on 14); >= 40%: 39 / 2.46 / -0.25 / 23.1 / -2.9; >= 50%: 17 / 2.50 / -1.47 / 23.5 / -16.3 (all 2022).
 Premium rises with the drop but losses rise faster: >= 40% and >= 50% lose. Worst: META 2022-02 -29.40%, TSLA 2022-12 (down 51%) -25.43%.
 >= 20% (7.5%/yr) is the only bump, IS 0.32 vs all-months 0.32: no edge in-sample. QQQ wheel ~27-32%/yr.
+
+## 2026-12-21 Switch the wheel into the swing playbook on a signal (engine/experiments/wheel_swing_switch.py, 15:50, refuted)
+Signals from backend/swing_dump.py (PIT top 100, +20% / 21d / no stop). Liquidate the whole wheel at the signal close, buy that day's signals equal weight, restart the wheel at the last exit. CAGR / Sharpe / DD, full | IS 2020-23 | OOS 2024+:
+- wheel alone: 27.24 / 1.62 / -10.75 | 33.48 / 1.90 / -10.16 | 19.59 / 1.24 / -10.75
+- switch on 4% day (2nd dip) signals, 38 switches: 12.32 / 0.53 / -23.29 | 7.75 / 0.40 / -23.29 | 18.52 / 0.68 / -23.16
+- switch on all playbook signals (+ RSI<25), 46 switches: 7.14 / 0.37 / -76.17 | -17.66 / -0.24 / -76.17 | 50.67 / 1.10 / -34.98
+- per 4% signal (269): trade mean 7.21%, win 74%, worst -29.3%; wheel over the same sessions mean 6.13%, worst -4.4%; trade beats wheel 53%.
+The wheel earns almost as much during the signal windows (it holds the dip too) with a fraction of the risk. Keep the wheel; swing only as a small separate sleeve.
