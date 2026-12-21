@@ -1803,3 +1803,32 @@ Mix with the 150d switch (`python mix.py`): momentum alone 54.5 / -29 / 1.55 (wa
 Momentum and mix: every EMA cross is worse; the slow crosses flip late and hold through -48%. Keep sma150.
 Crash-bounce idle cash: EMA 50/100 beats sma200 on all three samples (+1.2, +0.2, +2.0 CAGR, DD within 1 point). The switch only moves the idle SPY cash, so the gain is small and possibly noise. Candidate, not adopted.
 Wheel (put gate): every switch loses, see engine/RESEARCH_LOG.md 2026-12-21.
+
+### Buying the MACD rule at 15:50 instead of the next open
+
+Signal day close as the 15:50 proxy: 58.5/−33 (2013-19 51.6/−26, 2020-23 91.5/−33, 2024+ 36.4/−30) vs next open 60.0/−31
+(53.8/−27, 91.5/−31, 37.9/−31). Per trade 3.9% vs 4.1%: on these signals the next open is on average cheaper than the close.
+(Playbook, earlier: 57.5/−33 at the 4% day close vs 58.3/−33 next open.)
+
+## The mix without hindsight (`python mix_pit.py`, 2018+)
+
+Swing signals on each year's point-in-time top 100 (DB candles, delisted names included), idle cash in a momentum book
+(top 2 by 126d, monthly, QQQ > 150d) on each year's point-in-time top 10 / 20 / 50. CAGR / DD, 2018+ | 2018-19 | 2020-23 | 2024+.
+
+Swing trades on the PIT 100: playbook 51/yr, q10/50/90 −9/8/20%, ≥ +20% 28%, ≤ −15% 5%;
+MACD 6/6 −20% 88/yr, −14/4/20%, 22%, 8%.
+
+| book | alone | + playbook N=5 | + playbook N=10 | + MACD N=10 |
+|---|---|---|---|---|
+| SPY / QQQ buy & hold | 13.6/−34, 18.5/−35 | | | |
+| Mag 7 (hindsight) | 53.3/−29 (88.1 2020-23, 23.5 2024+) | 58.5/−47 | 62.4/−41 | 54.2/−36 |
+| PIT top 10 | 39.9/−35 \| 23.9 \| 64.5 \| 22.0 | 47.1/−49 \| 35.8 \| 51.7 \| 49.0 | 49.0/−42 \| 33.4 \| 68.3 \| 36.3 | 40.0/−43 \| 30.7 \| 56.3 \| 26.4 |
+| PIT top 20 | 37.4/−40 \| 26.5 \| 48.7 \| 30.5 | 44.6/−50 \| 38.0 \| 39.4 \| 56.9 | 47.7/−45 \| 37.4 \| 53.7 \| 46.8 | 37.8/−41 \| 36.9 \| 47.2 \| 26.8 |
+| PIT top 50 | 21.9/−58 \| 20.5 \| 57.6 \| −13.1 | 29.3/−50 | 30.9/−46 \| 30.0 \| 58.4 \| 1.7 | 26.2/−48 |
+
+The Mag 7 list adds ~14 pts a year to the book (53 vs 37-40 on PIT 10/20); top 50 is too diluted and lost 13% a year since 2024.
+The 4% day playbook survives without hindsight: +7 to +10 pts on the PIT 10/20 book in every period except 2020-23 at N=5,
+at the cost of a deeper DD (−42 to −50 vs −35 to −40). The MACD 6/6 −20% rule does not: on the PIT 100 it adds ~0 to the
+book and loses to the playbook everywhere (fatter left tail: 8% of trades ≤ −15%); both rules together are worse than the
+playbook alone. Realistic no-hindsight mix: PIT top 10 or 20 book + playbook N=10, ~48/−42 to −45 since 2018, vs QQQ 18.5/−35.
+Momentum names come from yfinance (6 delisted tickers missing: FB_OLD, RAD, VIAC, CHK, AGN, X).
