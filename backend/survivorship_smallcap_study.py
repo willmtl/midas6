@@ -21,6 +21,7 @@ django.setup()
 
 from pathlib import Path
 import config, sector_holdings, price_basis
+from flagship_checks import basket_risk, signature
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
@@ -2340,9 +2341,8 @@ def build():
                 _mret = max(-0.99, _lev * _mret)
             rets.append(_mret); spies.append(float(sp)); mrets.append((str(pd.Timestamp(date).date()), float(_mret)))
             if tr is not None:
-                # basket worst intra-month drawdown = weighted mean of each holding's max adverse excursion
-                _mw = [(pk.get("mae"), pk.get("weight") or 1.0) for pk in tr["picks"] if pk.get("mae") is not None]
-                tr["basket_mae"] = (sum(mv * wv for mv, wv in _mw) / sum(wv for _, wv in _mw)) if _mw else None
+                tr["basket_mae"], tr["basket_drawdown"] = basket_risk(
+                    tr, stock_daily, etf_daily, _spy_d.index, date, ndate)
                 tr["basket_ret"] = float(rr / wsum); tr["spy_ret"] = float(sp)
                 try:                                   # QQQ (Nasdaq-100 / mega-cap growth) benchmark for the same month
                     _qr = qqq_close_m.iloc[i + _step] / qqq_close_m.iloc[i] - 1
@@ -5099,8 +5099,8 @@ def build():
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
-        _lv = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr}
-        _bt = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr2}
+        _lv = {t["date"]: signature(t) for t in tr}
+        _bt = {t["date"]: signature(t) for t in tr2}
         _common = sorted(set(_lv) & set(_bt))[-1]
         _ok = _lv[_common] == _bt[_common]
         print(f"\n=== LIVE FLAGSHIP PICKS for {live_month['date']} (div4x + drift + tl_support; SAME engine as backtest) ===  exposure {live_month.get('exposure', 1.0)}", flush=True)
@@ -5124,9 +5124,12 @@ def build():
         _today = pd.Timestamp.today().strftime("%Y-%m-%d")
         _frz = next((t for t in reversed(tr) if str(t["date"])[:10] <= _today), None)
         if _frz is not None and str(_frz["date"])[:10] not in _done:
+            key = _frz["date"]
+            if key not in _bt or _lv[key] != _bt[key]:
+                raise RuntimeError(f"Cannot freeze unreconciled flagship book {key}")
             with _led.open("a") as fh:
                 fh.write(json.dumps({"date": str(_frz["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
-                                     "reconciled": _ok, "exposure": _frz.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                                     "reconciled": True, "exposure": _frz.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
                                      "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
                                                for p in _frz["picks"] if p.get("ticker")]}, default=str) + "\n")
             print(f"forward ledger: froze {str(_frz['date'])[:10]}", flush=True)

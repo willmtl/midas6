@@ -1,6 +1,6 @@
 # Flagship implementation audit · 2026-12-21
 
-**Open findings.** Treat forward returns as unverified until the scoring fixes and replay are complete. This review covered the flagship ledger, scorer and related scheduling code. No production ledger was available locally to quantify the impact. The historical engine already divides by total weight and applies pullback exposure.
+**Baseline findings at 1544725.** Treat forward returns as unverified until the scoring fixes and replay are complete. This review covered the flagship ledger, scorer and related scheduling code. No production ledger was available locally to quantify the impact. The historical engine already divides by total weight and applies pullback exposure.
 
 ## P0 — Reproduce and correct the forward score
 
@@ -63,3 +63,11 @@ The [live comparison](../backend/survivorship_smallcap_study.py#L5102) checks ti
 The [Celery configuration](../backend/rotation/celery.py#L386) intentionally disables scheduled updates by default. The limited active list also omits `forward-ledger-monthly`. Manual runs or a full schedule may already cover this in deployment.
 
 - [ ] Verify the deployed schedule and ledger history before changing settings. Detect missed freezes and alert on absent or duplicate monthly records.
+
+## Implementation follow-up
+
+The scorer now normalizes weights and applies exposure, uses the first exchange close after recording on or after formation, and aligns the benchmark to those same sessions. It requires exact daily marks. Missing invested weight or benchmark data leaves the corresponding compound return null. A missing delisting settlement remains unresolved until a verified value is available.
+
+The freeze checks conviction, weight and exposure for the month being written. The trace computes synchronized loss from entry and peak drawdown separately. The scoring job fails on duplicate months or gaps after both scheduled retries. Scheduling remains operator-controlled.
+
+Run `python backend/test_forward_score.py` for the offline cases. After rebuilding the backend, run `python forward_score.py` inside it against the mounted ledger. The first overwrite preserves the existing score as `forward_score.pre_normalization.json`. Compare monthly marks, pending books and compounded results before using the corrected figures. Production recalculation and schedule verification remain outstanding.
