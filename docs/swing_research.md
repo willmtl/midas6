@@ -1313,6 +1313,29 @@ Up-day threshold (`DAY=` on swing_pit.py / swing_portfolio.py), N=7:
 
 Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clearly since 1999.
 
+## Per-rule up-day and RSI levels (no RSI < 25, +20 / 21d, idle in SPY above its 200d else cash; CAGR / max DD)
+`GRID=1` on swing_pit.py prints only this portfolio (~10 s); knobs `DAY` (both rules, or the < 35 rule when `DAY30` is set), `DAY30`, `L35`, `L30`.
+
+| variant | PIT n | trade mean | PIT N=7 | PIT N=10 | ST since 1999 N=7 |
+|---|---|---|---|---|---|
+| playbook: 4% day, RSI 35 / 30 | 356 | 7.0 | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 |
+| < 35 at 3%, < 30 at 5% | 515 | 5.5 | 15.6 / -29 | 17.2 / -26 | 9.6 / -42 |
+| < 35 at 5%, < 30 at 3% | 290 | 7.1 | 15.6 / -29 | 16.0 / -25 | 9.2 / -31 |
+| < 35 at 4%, < 30 at 6% | 329 | 7.3 | 16.5 / -29 | 16.7 / -26 | 10.8 / -34 |
+| < 35 at 3%, < 30 at 6% | 502 | 5.6 | 16.0 / -29 | 17.4 / -26 | 9.6 / -43 |
+| < 35 at 3%, < 30 at 4% | 529 | 5.5 | 16.2 / -29 | 17.4 / -25 | 9.9 / -41 |
+| < 35 at 5%, < 30 at 4% | 272 | 7.7 | 16.1 / -29 | 16.5 / -25 | 9.4 / -33 |
+| RSI 33 instead of 35 | 310 | 6.9 | 13.1 / -44 | 13.5 / -40 | 8.7 / -41 |
+| RSI 37 instead of 35 | 406 | 6.2 | 16.8 / -25 | 16.1 / -21 | 11.2 / -36 |
+| RSI 40 instead of 35 | 478 | 5.1 | 14.6 / -24 | 15.0 / -21 | 10.8 / -35 |
+| RSI 28 instead of 30 | 328 | 7.1 | 15.0 / -30 | 15.6 / -28 | 11.3 / -35 |
+| RSI 32 instead of 30 | 377 | 6.6 | 16.8 / -30 | 16.7 / -27 | 10.5 / -35 |
+| RSI 35 instead of 30 | 409 | 6.0 | 15.4 / -30 | 15.2 / -27 | 9.1 / -38 |
+| 2% day | 837 | 4.2 | 14.9 / -31 | 14.8 / -29 | 10.1 / -44 |
+| 5% day | 258 | 7.9 | 15.1 / -29 | 15.6 / -26 | 9.2 / -33 |
+
+Nothing beats the playbook in both samples (4% day, RSI 35 / 30 stay). `GRID=1` on swing_portfolio.py prints the ST N=7 cell.
+
 ## RSI(2) < 5 vs RSI(14) < 25 (`rsi14_vs_rsi2.py`; scanner all 68, 5 slots; CAGR / DD)
 - Not the same signal: 66% of RSI(14) < 25 signals have RSI(2) < 5 within 3 sessions, but only 11% of the 5243 RSI(2)
   signals have RSI(14) < 25 (28% have RSI(14) < 30). RSI(14) < 25 is a rarer subset (893): long slides, not short dips.
@@ -1342,3 +1365,56 @@ Top 100 and 4% stay: both are the best or tied in each sample, and 4% wins clear
   cost; the scanner now prints a -15% stop. Cash or trend-filtered SPY for idle slots costs CAGR for little drawdown.
 - Not buying when QQQ is 25%+ off its high is worse (10.1% / -60%): the deep-bear dips are where the return comes from.
 - To go lower, size it: run the system on part of the account, rest in T-bills (half size roughly halves both).
+
+## Divergence windows; RSI < 25 under the cash switch (+20 / 21d, idle in SPY above its 200d else cash; CAGR / max DD)
+Knobs `A`/`B` (earlier dip A-B sessions back, playbook 5-30) and `W` (4% day within W sessions, playbook 10); `ALL25=1` keeps RSI first < 25.
+
+| variant | PIT n | PIT N=7 | PIT N=10 | ST since 1999 N=7 | ST N=10 |
+|---|---|---|---|---|---|
+| playbook | 356 | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 | 10.0 / -33 |
+| + RSI first < 25 | 497 | 17.1 / -37 | 18.2 / -32 | 12.9 / -31 | 11.8 / -30 |
+| earlier dip 3-30 back | 376 | 15.2 / -29 | 15.9 / -25 | 9.7 / -37 | 9.1 / -37 |
+| 8-30 | 314 | 16.9 / -28 | 16.5 / -25 | 10.8 / -34 | 9.3 / -32 |
+| 5-20 | 324 | 17.0 / -29 | 17.4 / -25 | 11.0 / -32 | 9.7 / -33 |
+| 5-40 | 384 | 16.6 / -29 | 17.8 / -25 | 10.9 / -35 | 10.0 / -33 |
+| 5-60 | 403 | 16.5 / -29 | 17.6 / -25 | 10.6 / -34 | 9.7 / -36 |
+| 4% day within 5 | 332 | 17.0 / -29 | 17.1 / -25 | 11.2 / -32 | 9.9 / -33 |
+| within 15 | 365 | 16.7 / -29 | 17.1 / -25 | 11.0 / -34 | 9.8 / -36 |
+| within 20 | 368 | 16.5 / -29 | 17.1 / -25 | 11.0 / -34 | 9.9 / -36 |
+
+Windows are flat (within ~0.5 pt except 3-30, which is worse): the playbook's stay.
+RSI first < 25: with the cash switch it adds ~1.7%/yr on ST since 1999 at no extra drawdown, but on the PIT list (delisted
+names in) it adds ~0-1%/yr for -37% vs -29% (N=7). ST overstates it (survivors), so it stays SKIP; the case for it is not dead.
+
+## RSI first < 25 at part size under the cash switch; decision (CAGR / max DD; `GRID=1 ALL25=1 W25=`)
+| RSI < 25 size | PIT N=7 | PIT N=10 | ST since 1999 N=7 | ST N=10 |
+|---|---|---|---|---|
+| skipped | 17.0 / -29 | 17.2 / -25 | 11.2 / -33 | 10.0 / -33 |
+| 1/3 slot | 15.9 / -29 | 16.6 / -27 | 11.2 / -27 | 10.4 / -26 |
+| 1/2 slot | 16.2 / -31 | 17.1 / -28 | 11.7 / -27 | 10.8 / -27 |
+| 3/4 slot | 16.7 / -34 | 17.8 / -30 | 12.3 / -29 | 11.3 / -28 |
+| full slot | 17.1 / -37 | 18.4 / -33 | 12.9 / -31 | 11.8 / -30 |
+
+Decision: RSI first < 25 back in as BUY, full size, ~10 positions, ranked first. Against skip-at-7 it earns +1.4%/yr on PIT
+(18.4 vs 17.0, drawdown -33 vs -29) and +0.6%/yr on ST since 1999 (11.8 vs 11.2, drawdown -30 vs -33). Part size only dilutes.
+
+## Exits and holds on the new playbook (RSI<25 in, cash switch, 2026-12-21)
+
+CAGR / max DD, ranked, 0.2% cost, idle cash in SPY only above its 200d. Knobs `TP`, `H`, `SL` on the GRID paths.
+
+| exit | PIT N=7 | PIT N=10 | ST N=7 | ST N=10 |
+|---|---|---|---|---|
+| **+20%, 21d, no stop (playbook)** | 17.1/−37 | **18.4/−33** | 12.9/−31 | **11.8/−30** |
+| +15%, 21d | 17.9/−37 | 18.5/−33 | 12.4/−31 | 11.3/−30 |
+| +25%, 21d | 15.6/−37 | 17.2/−32 | | |
+| +30%, 21d | 15.3/−37 | 17.4/−32 | 12.4/−32 | 11.6/−31 |
+| no target, 21d | 17.2/−37 | 18.6/−32 | 11.5/−37 | 10.8/−32 |
+| +20%, 15d | 13.1/−37 | 14.3/−33 | 10.1/−29 | 9.8/−26 |
+| +20%, 30d | 19.2/−37 | 18.7/−33 | 12.8/−41 | 12.0/−37 |
+| +20%, 42d | 17.4/−37 | 17.9/−33 | 14.7/−43 | 13.8/−39 |
+| +30%, 42d | 16.3/−37 | 18.1/−32 | 15.0/−45 | 14.4/−41 |
+| +15%, 30d | 15.9/−37 | 17.7/−33 | | |
+| +20%, 21d, −30% stop | 14.4/−41 | 16.2/−35 | 12.0/−31 | 11.1/−30 |
+| +20%, 21d, −20% stop | 15.1/−41 | 15.8/−36 | | |
+
+Playbook stays. Longer holds buy ST return with 7–11 pts deeper drawdown and don't help PIT at 10 positions; stops hurt both; targets are flat within noise.

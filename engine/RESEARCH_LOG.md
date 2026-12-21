@@ -10884,3 +10884,14 @@ Reports `engine/reports/{weekend_theta,panic_putwrite,event_straddles,weakclose_
 - panic_putwrite (CAGR/Sh/DD all): SPY 0.20d VIX>30 5.0/0.66/-17.1 -> 4.8/0.67/-18.3; QQQ 0.20d always 9.8/1.04 -> 11.0/1.18; QQQ 0.20d VIX>30 6.4/0.96 -> 6.4/1.03. Sub-period Sharpes of gated rows drop (SPY 3.00 -> 2.32, 3.69 -> 2.25; QQQ 2.27 -> 1.95, 3.40 -> 2.28). Verdict unchanged.
 - event_straddles (one-night ATM, % of premium): short side worse at 15:50 everywhere (QQQ CPI all -3.18 -> -8.36 t -2.06; SPY control -2.24 -> -2.94); long side also worse (QQQ control -4.48 -> -6.71). No event edge either way. Refuted at both.
 - weakclose_explore: stock legs barely move (hold 5 30.1/0.95 -> 30.1/0.96; first up close 2020+ Sh 1.19 -> 1.21). Options at signal: sell 0.30d put +0.28% t 2.7 -> +0.26% t 2.3; buy 0.50d call +24.3% t 1.6 -> +23.6% t 1.6. Below bar at both.
+
+## 2026-12-21 VIX ETP, 16:15 vs 15:50
+
+Reports `engine/reports/vix_etp_{1615,1550}.txt`. ETF legs (short VXX, long SVXY) use closes: identical at both.
+VXX bear call spread 0.30/0.10d ~30 DTE, % of max risk per trade:
+- always: -1.84 t -0.92 -> -0.04 t -0.02.
+- filter on: +1.62 t 1.61 (IS +3.99, OOS -2.66) -> +3.22 t 3.78 (IS +5.13, OOS -0.04), n 46.
+- filter off: -6.30 -> -4.33.
+Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: not a pass.
+
+data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
