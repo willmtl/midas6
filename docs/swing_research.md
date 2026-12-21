@@ -1606,3 +1606,5 @@ No use as a hold or combined filter either. The finding is that open bounce trad
 | 63d | all | 58.0/−34/1.62 | 59.4/−34/1.65 |
 
 Beta drift filters cut trades and deepen drawdowns; no gain. A 42-day hold beats 21 (62.8 vs 58.1 at N=5, same −33% drawdown) and 63 days; 2020+ 67.0/−33.
+
+Momentum book without the QQQ 200d switch (always in the top 2), 21d swing trades, 2013+: momentum alone 57.3/−49/1.40 vs 53.4/−32/1.51; mix N=5 60.4/−49/1.52 vs 58.3/−33/1.59; 2022 −40% vs −17%. Always in adds ~2 pts a year for a 16 pt deeper drawdown.
