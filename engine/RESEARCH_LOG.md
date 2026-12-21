@@ -11467,3 +11467,25 @@ after a +3% rally with 4x take profit. Baseline for every comparison: stack_iter
 The bare-wheel rows above (27.24 / 1.62 / -10.75) understate the bar. Against the stack:
 - all-in switch to swing trades (best: pullback10 30.20 / 1.04 / -40.40): far worse, refuted as a replacement.
 - pullback10 sleeve 5 slots x 6% funded from the stack while open: 47.99 / 2.45 / -10.98, IS 50.99 / 2.59, OOS 44.20 / 2.27: the only swing use that beats it.
+
+### 2026-12-21 Toward Sharpe 3: overlays, ETF wheels, shell short book (scripts in engine/experiments/swing_wheel/)
+Base = live stack + pullback10 sleeve 5 x 6% (47.99 / 2.45 / -10.98 | IS 50.99 / 2.59 | OOS 44.20 / 2.27). full | IS 2020-23 | OOS 2024+.
+Refuted (`stack_overlay.py`, no leverage, cash at 0): vol target 8/10/12/15% 2.16 / 2.24 / 2.27 / 2.35; QQQ<50d -> 50% 2.43, -> 0% 1.87;
+QQQ<200d -> 50% 2.38, -> 0% 1.73; book DD<-5% -> 50% 2.37; beta hedge (book beta 0.33, corr 0.50) 25/50/75/100% 2.48 / 2.45 / 2.34 / 2.15.
+Refuted (`etf_wheels.py`, same wheel, EOD chains, close-based; corr to stack): GLD 9.36 / 0.78 / -21.94 (0.04), TLT 1.56 / 0.22 (0.04),
+XLE 14.40 / 0.72 (0.11), IWM 11.11 / 0.71 (0.26), SPY 16.26 / 0.91 (0.44); best blend stack 70 + GLD 30 33.65 / 2.45 / -8.12.
+Where the stack's variance is (`stack_days.py`): daily vol 16.3%; top 10 days = 23% of variance; worst 2025-04-04 -6.7, 2026-06-05 -5.0,
+2020-09-03 -4.3; Sharpe without the 10 worst days 2.92. Worst months 2024-04 -5.1, 2024-07 -3.8; 21 of 82 months negative.
+Book search (subagent over RESEARCH_LOG): only non-QQQ stream above Sharpe 1.5 is the shell short book (auditor_scan.py, log ~L2130-2195).
+**Shell short book** (`stack_shells.py`, `stack_sleeve_shells.py`; trades engine/.cache/shell_shorts.csv from auditor_scan.py shells,
+$5+, SPY hedged, 2% a trade, 126 sessions): alone fee 0% 57.74 / 2.26 / -23.01 | 83.93 / 2.41 | 29.30 / 2.58, fee 20% 49.41 / 1.97 / -23.75; corr to the stack 0.04.
+| stack + sleeve + shells w | fee 0% | fee 20% | fee 40% |
+|---|---|---|---|
+| 20% | 50.74 / 3.00 / -8.78, OOS 2.59 | 49.13 / 2.91 / -8.80, OOS 2.55 | 47.48 / 2.83 / -8.82, OOS 2.52 |
+| 30% | 51.97 / 3.19 / -7.79, OOS 2.77 | **49.54 / 3.06 / -8.03, IS 58.23 / 3.31, OOS 38.99 / 2.71 / -7.85** | 47.06 / 2.92 / -8.48, OOS 2.65 |
+| 40% | 53.11 / 3.28 / -9.52, OOS 2.96 | 49.85 / 3.09 / -9.98, IS 3.27, OOS 37.21 / 2.86 / -7.49 | 46.53 / 2.90 / -10.53, OOS 2.77 |
+| 50% | 54.14 / 3.24 / -11.39, OOS 37.12 / 3.12 | 50.05 / 3.01 / -11.96 | 45.90 / 2.78 / -12.57, OOS 2.86 |
+30% at fee 20% by year: 2020 53.9, 2021 39.2, 2022 68.8, 2023 60.2, 2024 15.9, 2025 45.7, 2026 56.7.
+Read: Sharpe 3 full period with 30-40% in the shell short book at a 20% borrow fee; OOS 2024+ 2.7-2.9 (3.12 only at 0% fee, 50%).
+Caveats: shell shorts need borrow (median fee ~15%, some names <=10k shares), paper forward test still running; book drawdown -23% alone;
+shell CAGR 2020-23 84% (SPAC boom) vs 29% 2024+; daily rebalance shortcut; stack close-based vs sleeve 15:50.
