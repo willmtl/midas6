@@ -1767,3 +1767,20 @@ mix N=5 with idle cash in the momentum book, ST list 2013+.
 
 Loses to the playbook in both periods; per trade it earns about half (3-4% vs 7.7%, win 61% vs 77%). The 2nd-dip divergence is
 what the MACD cross doesn't capture. The 4% day is doing the work: without it the rule fires 71 times a year at 3.0%.
+
+6-session windows (MACD green within 6 sessions of RSI < 35, a +4% day in the last 6):
+
+| windows (MACD / 4% day), drop −20% | trades/yr | mean | mix 2013+ | 2013-19 | 2020+ |
+|---|---|---|---|---|---|
+| 5 / 4 | 23 | 4.2% | 55.8/−33 | 52.9/−27 | 58.7/−33 |
+| 6 / 6 | 27 | 4.1% | 60.0/−31 | 53.8/−27 | 66.5/−31 |
+| 6 / 8 | 28 | 4.2% | 59.9/−31 | 53.9/−27 | 66.1/−31 |
+| 8 / 6 | 29 | 4.4% | 60.2/−31 | 54.4/−27 | 66.3/−31 |
+| 8 / 8 | 32 | 4.5% | 59.3/−33 | 54.6/−27 | 64.2/−33 |
+| 6 / 6, any drop | 38 | 3.5% | 58.5/−30 | 48.9/−26 | 68.8/−30 |
+| 6 / 6, drop −10% | 37 | 3.6% | 59.8/−30 | 49.2/−26 | 71.3/−30 |
+| playbook + 6 / 6 −20%, N=5 | | | 57.6/−33 | 53.1/−26 | 62.4/−33 |
+
+With windows of 6+ sessions and the −20% drop it edges the playbook in both periods (60/−31 vs 58.3/−33; 2013-19 +1 pt,
+2020+ +2 pts), stable across 6-8 sessions. Small: within noise of one rule choice. Any drop / −10% win 2020+ only. Adding it
+on top of the playbook doesn't help (the slots are already full).
