@@ -317,3 +317,38 @@ Every 4h variant loses money IS, and all but one lose OOS. A run of green 4h bar
 | +4% | 46 | +30.9 | 6 | +0.9 | -2.4 / -0.7 |
 
 Re-selling adds only 0-2 calls: after a buyback, a new signal with a bid >= 0.8% rarely comes before the old call would have expired. The buyback cost stays. Refuted.
+
+## Covered calls: strike by moneyness instead of delta, and 2-green plus one more 1h condition (2026-12-22)
+
+**2 green 1h bars plus one condition** (`swing_cc_better6.py`, RSI > 78 leg kept, bid >= 0.8%). Rule IS +34.9 / OOS +2.1. All 11 lose IS:
+
+| Extra condition | IS | OOS |
+|---|---|---|
+| day >= +2% / >= +4% / < +2% | +27.4 / +14.2 / +18.0 | +0.2 / +0.2 / +2.1 |
+| 1h RSI > 60 / < 60 | +22.0 / +18.0 | +0.2 / +2.1 |
+| EMA20 ext > 1 / > 2 ATR | +22.3 / +10.8 | +1.4 / +0.2 |
+| after 13:00 / before 13:00 | +17.8 / +24.3 | +0.2 / +2.1 |
+| trade up > 0 / < 0 | +23.7 / +12.4 | +1.4 / +1.0 |
+
+**Strike nearest spot x (1 + m) instead of the 0.20-delta strike** (`swing_cc_better6.py`, `swing_cc_otm.py`, rule triggers, buyback settlement). Per-trade change, pt. Helped/hurt = trades the calls improved or worsened (sum in brackets). Top-3 = sum of the 3 biggest gains.
+
+| Variant | IS sum | IS helped | IS hurt | IS worst | OOS sum | OOS hurt | OOS worst | ex-2020 | top-3 |
+|---|---|---|---|---|---|---|---|---|---|
+| rule (0.20 delta, 0.8%) | +34.9 | 29 (+37.5) | 3 (-2.6) | -2.4 | +2.1 | 1 (-0.7) | -0.7 | +11.8 | +14.0 |
+| +3% OTM, 0.8% | +19.2 | | | -14.9 | -16.5 | | -6.9 | | |
+| +4% OTM, 0.8% | +46.2 | | | -13.0 | +0.4 | | -2.8 | | |
+| +5% OTM, 0.8% | +44.0 | 42 (+73.6) | 8 (-29.6) | -13.5 | +1.3 | 3 (-1.9) | -1.3 | +10.2 | +19.8 |
+| **+6% OTM, 0.8%** | **+44.3** | 41 (+61.5) | 3 (-17.2) | **-13.5** | **+2.4** | 1 (-0.3) | -0.3 | **+13.1** | +17.2 |
+| +6% OTM, 0.5% | +33.3 | 47 (+61.2) | 7 (-27.9) | -13.5 | +2.9 | 2 (-0.5) | -0.3 | +12.2 | +14.5 |
+| +6% OTM, 0.8%, skip up >= 10% | +37.8 | 31 (+51.2) | 1 (-13.5) | -13.5 | +2.4 | 1 (-0.3) | -0.3 | +7.4 | +17.2 |
+| +7% OTM, 0.8% | +28.5 | 32 (+44.0) | 2 (-15.6) | -13.9 | +2.6 | 0 | 0.0 | +12.9 | +16.0 |
+| +7% OTM, 0.5% | +19.6 | 42 (+48.8) | 7 (-29.2) | -13.9 | +5.0 | 0 | 0.0 | +16.4 | +13.3 |
+| +8% OTM, 0.8% | +26.9 | 31 (+38.6) | 1 (-11.7) | -11.7 | +2.4 | 0 | 0.0 | +11.7 | +15.5 |
+
+Per year, IS+OOS sum, pt (2020 / 2021 / 2022 / 2023 / 2024 / 2025 / 2026): rule 25.2 / 2.0 / 6.6 / 1.2 / 0.0 / 1.2 / 0.9; +6% OTM 0.8% 33.6 / 1.6 / 8.5 / 0.6 / 0.0 / 1.8 / 0.6.
+
+- **+6% OTM, bid >= 0.8% is the first variant to beat the rule on IS, OOS and ex-2020** (+44.3 / +2.4 / +13.1 vs +34.9 / +2.1 / +11.8). +5% and +6% form a plateau (+44.0 / +44.3 IS), so it is not one lucky strike.
+- **It pays for that with one bad tail:** 3 IS trades hurt for -17.2 pt, one by -13.5, vs the rule's worst of -2.4. The skip-up-10% filter does not remove it (it is a call sold early in the trade).
+- **The gain over the rule is mostly 2020:** +8.4 of the +9.4 IS extra. Outside 2020 it is +1.3 pt over about 100 trades.
+- Why: in high-IV names the 0.20-delta strike sits far above +6%. A fixed +6% strike is closer, so it collects more premium and accepts more risk. In low-IV names the +6% call's bid is under 0.8%, so no call is sold.
+- Verdict: more premium, not a free improvement. Pick the +6% strike if one -13.5 pt hit to a trade is acceptable. Keep the 0.20 delta if no call should hurt a trade by more than about 2 pt.
