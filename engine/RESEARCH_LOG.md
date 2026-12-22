@@ -14198,3 +14198,10 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Left: celery run_rotation_picks_regime sets ROTATION_REGIME which nothing reads (duplicate run, exits at pin gate); holiday month-end delays rebalance 1 session; get_4h no staleness check (guarded in h4_c_live_scan).
 - ACTION: rerun live_firing_scan --db, signal_firing_scan --db, burst_scan --db, regime_scan, h4_c_live_scan. rotation_picks exposure scaling shows at next month's publish (pin gate) unless BacktestResult[rotation_picks] cleared and rerun.
 - (107b) celery beat rotation-picks-regime-nightly unscheduled: ROTATION_REGIME is read nowhere, so it duplicated the live rotation_picks run (no comparison output). Task kept. ACTION: restart celery beat.
+
+## (108) 2026-12-22 bug sweep pass 2: LIVE engine/live
+- wheel_live: a put's spot/bid at sale (needed by +roll) was saved only after draft() returned, so an unconfirmed cancel after a partial fill (work_order raises) or a crash after a fill lost it and +roll never ran for that put. draft(record=...) now saves it with the order log before placeOrder (parked drafts too).
+- wheel_live: negative QQQ shares (e.g. overlay long put exercised at expiry) fell into the put branch with short-sale proceeds counted as cash; now nothing drafted.
+- replay: fake clock fixed at 15:45 made allowed() block every early-close session; now session close - 15 min.
+- Left: odd lots sell puts live (backtest sells nothing); missed first session of month not caught up; unconfirmed-cancel order log keeps 0 fills; overlay expiry close not filling.
+- Tests: live 34 OK (2 new), engine 111 OK. ACTION: rebuild live image (engine/live: docker compose build wheel); check wheel_state.json for open puts with no conId entry ("No spot at sale" in logs) and add [spot, bid, "YYYY-MM-DD"] by hand; close any short QQQ stock by hand.
