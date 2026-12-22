@@ -249,7 +249,7 @@ def cpi_page(bt, e0):
     r = pd.read_csv("engine/reports/wheel_event_cal.csv", parse_dates=["ev"])
     g = r[(r.kind == "CPI") & r.rich].set_index("ev")
     q = bt.t["QQQ"].close.reindex(e0.index)
-    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2022-12-30":])["cagr"]}   # 2023+ from the 2022 year-end close (stats CAGR base)
     for tag, col, k, name, how, worst in (
             ("cpi", "short_x", 1, "naked short straddle x1", "sell 1 ATM call + 1 ATM put (nearest weekly expiry after the release)",
              "Unlimited: QQQ moves against you 1:1 past the priced move (~1.9%). A 5% CPI gap ~ -3.1% of equity, 10% ~ -8%."),

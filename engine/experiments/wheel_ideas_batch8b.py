@@ -243,6 +243,8 @@ def biddelta_test(bt, log):
     print("\n== 7 0.20 put by bid-IV delta vs mid-IV delta, same chain (base sale days)")
     t, sess = bt.t["QQQ"], bt.sessions; out = []
     for f, _, k, _, exp in sales(log):
+        if pd.Timestamp(exp) > pd.Timestamp(sess[-1]):   # expiry past the data end: no settlement close
+            continue
         g = t.surface(f, "P", bt.rate[f]); g = g[(g.expiration == exp) & (g.bid > 0)].copy()
         S, r = t.close[f], bt.rate[f]
         g["bd"] = vol.bs_delta(S, g.strike, g["T"], vol.implied_vol(g.bid, S, g.strike, g["T"], "P", r), "P", r)
@@ -270,6 +272,8 @@ def jade_test(bt, e0, log):
         for w in (1, 2, 3):
             pnl, n_ok, n_all = {}, 0, 0
             for f, _, k, _, exp in sales(log):
+                if pd.Timestamp(exp) > pd.Timestamp(sess[-1]):   # expiry past the data end
+                    continue
                 p = row_at(t, bt, f, "P", k, exp); g = t.surface(f, "C", bt.rate[f])
                 if p is None or g is None:
                     continue
@@ -302,7 +306,7 @@ def cal3_test(bt, e0):
         p7, p14, p21 = s7[0], s14[0], s21[0]
         ks = p7.index.intersection(p14.index).intersection(p21.index)
         k = np.searchsorted(sess, p7.expiration.iloc[0], side="right") - 2      # day before the 7d expiry
-        if not len(ks) or k <= i:
+        if not len(ks) or k <= i or pd.Timestamp(p7.expiration.iloc[0]) > pd.Timestamp(sess[-1]):   # expiry past the data end
             i += 1; continue
         K = ks[np.abs(ks - t.close[d]).argmin()]; x = sess[k]
         a, b, c = p7.loc[K], p14.loc[K], p21.loc[K]

@@ -99,7 +99,7 @@ for name, d, a in (("no add", 0, 0),):
     rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    ir0 = total_return("IWM", "2014-01-01")[0].pct_change()   # total return: the short hedge pays IWM dividends.reindex(rw.index).fillna(0)
+    ir0 = total_return("IWM", "2014-01-01")[0].pct_change().reindex(rw.index).fillna(0)   # total return: the short hedge pays IWM dividends
     rf00 = rf0 - ex * (ir0 + 0.005 / 252)
     W = q.pivot_table(index="date", columns="ticker", values="w", aggfunc="sum").fillna(0).sort_index()
     to = W.diff().abs().sum(axis=1)
@@ -122,10 +122,10 @@ for name, d, a in (("no add", 0, 0),):
         books["flagship hedged, conviction x8.0"] = rf
         books["80/20 yearly, conviction x8.0"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series([1.0], [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])  # base 1.0 at the prior close
         out = []
-        for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+        for sl, se in ((slice(None), slice(None)), (slice(None, "2022-12-31"), slice(None, "2022-12-31")), (slice("2023-01-01", None), slice("2022-12-30", None))):  # equity windows start at the prior close
+            x = e[se]
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:40s} {' | '.join(out)}", flush=True)

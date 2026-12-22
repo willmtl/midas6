@@ -13446,3 +13446,15 @@ Fixed (nothing rerun; numbers from these scripts are stale):
 - weakclose_explore s3: options expiring after data end settled at intrinsic; now skipped.
 - wheel_batch4 idea_bps10: expiry searchsorted settled the session after a non-trading expiry; now side='right' - 1.
 Left: same short-leg fill in stack_dcal3_protect, stack_ma50_switch, stack_dcal_size, stack_new_techniques; wheel_synth_crash VXN pre-2001 full-sample ratio; stack_put_hedge strike off 16:00 close for 15:50 fill; weekend_theta / wheel_* 16:15 EOD fills; weakclose s2 ~1.5x entry cost; volume_batch full-sample qcut (descriptive); wheel_batch16_common.sales post-end expiries; wheel_swing_switch st DD (row 231, later batch); swing_calls/longcalls EOD fills.
+
+## (61) 2026-12-22 bug sweep: engine/experiments 163-216 of 319 (3 agents) + short-leg fills
+Fixed (nothing rerun; numbers from these scripts are stale):
+- stack_dcal3_protect, stack_ma50_switch: same short-put fill bug as log 60 (sold at ask / bought back at bid); short leg now uses the bid/ask-swapped overlay_b copy HS (ma50 also sets HS['first']).
+- wheel_flag_conv1/15/3/4/6/8: IWM line had a comment pasted mid-line that commented out `.reindex(rw.index).fillna(0)` (NaN hedged returns zero-filled); window equity bases.
+- wheel_flag_cap33/50, capr33/50, droplow_cash/hedge/redis: short IWM hedge now total return (pays dividends); first-month hedge cost was NaN; window bases. droplow_hedge cost on invested weight.
+- wheel_downtrend_calls OOS base; wheel_dte_starts buy-hold CAGR 252/(n-1); wheel_gate_calls / wheel_gate_hedges era bases, gate_hedges yearly columns misaligned on empty years; wheel_ideas_batch3/6 2023+ base.
+- Expiry after data end (2026-12-21) settled at last close as if expired, now skipped: wheel_ideas10 s8, wheel_ideas_batch4 fund/straddle, batch6 dcal_weeks, batch8 backsp, batch8b, batch8c (5 places), batch10, batch11, batch12, batch13 (wide_test, BPS), batch14 stop_report, batch16b legx/gamma.
+- Look-ahead: batch8 BLKX "close only losing" read next-session quote; batch10 touch-gate full-sample quantile -> expanding shifted; batch12 TV floor full-sample -> expanding over earlier candidates; batch8 night leg spot from 16:00 close for 15:55 quotes.
+- batch16b legx double-counted entry slippage+fee in the daily P&L (feeds upcall/fund/oil/callearn overlays). batch11 stall_report mixed index positions.
+- DD clip(lower=1): wheel_ideas_batch4 fund_test, wheel_msft st.
+Left: wheel.py (core) clamps exp_s so every wheel-based script settles post-data-end expiries at the 2026-12-21 close; wheel_earn_weight (diary.py core import) PLTR N-PORT bfill look-ahead; wheel_msft 16:15 EOD (no 15:50 MSFT chains); next-session stop fills booked on day d (matches wheel.py); batch8b placebo full-sample quartile; stack_new_techniques short-leg shortcut (documented).
