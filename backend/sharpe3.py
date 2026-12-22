@@ -425,3 +425,12 @@ print(f"basket corr stack {w.corr(cb):.2f} p4 {p4.corr(cb):.2f} BTC-trend {cbtc.
 p4x = p4 - .15 * cbtc  # round-4 pick without its BTC sleeve
 for k in (.1, .15, .2, .3):
     line(f"p4 with crypto basket {k} instead of BTC .15", p4x + k * cb)
+
+# round 16 (proxy, no option data): do the ETF-wheel candidates' underlyings co-move with the stack? XLE's underlying corr vs its wheel corr calibrates the proxy
+print("\n== round 16: underlying corr with the stack (wheel-basket proxy) ==")
+E16 = "SLV USO EEM FXI EWZ GDX EFA HYG XOP KRE SMH UNG EWJ FXE XLE".split()
+U16 = yf.download(E16, start="2020-03-01", progress=False, auto_adjust=True)["Close"].pct_change().reindex(w.index).fillna(0)
+print("corr all / OOS:", {t: (round(w.corr(U16[t]), 2), round(w["2023":].corr(U16[t]["2023":]), 2)) for t in E16})
+print(f"XLE wheel corr with stack {w.corr(V['XLE down']):.2f} vs XLE underlying {w.corr(U16['XLE']):.2f}")
+eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
+print(f"eq-risk basket of the 14 underlyings: corr stack {w.corr(eb):.2f} (OOS {w['2023':].corr(eb['2023':]):.2f})")
