@@ -84,8 +84,7 @@ The rule above (earnings skipped) under three settlements. "wc" = worst change o
 - Final rule: 2 green 1h bars and 0.20-delta 1-2 DTE call bid >= 0.8% of spot, or 1h RSI > 78; earnings windows
   skipped; ITM on expiry day -> buy back at 15:50. IS +34.9 / OOS +2.1, big-win share unchanged in both, worst single
   trade change -2.4. 0.6% is the cliff (OOS negative), so 0.8% keeps a margin.
-- Stack effect (estimate, not simulated): the sleeve holds a trade at w/S of the account (0.2/5 = 4%), so +35 pt
-  of summed trade return over 2020-23 is about +1.4% of account over 4 years. Small; it changes no stack verdict.
+- Stack effect: simulated below (`swing_cc_stack.py`).
 
 ## Early assignment and RSI-leg timing (`swing_cc_early.py`, `swing_cc_early.txt`)
 - Early assignment: no call of the final rule had an ex-dividend date inside its window with the call ITM at the close
@@ -94,3 +93,20 @@ The rule above (earnings skipped) under three settlements. "wc" = worst change o
 - RSI > 78 leg alone (19 calls, cash shortcut): by sale hour 10:30 n 11 +2.4 (worst -0.8), 11:30 n 4 +1.7,
   12:30 n 3 +1.1, 13:30 n 1 +0.2; by trade session 3: +0.8, 4: +0.9, 5+: n 15 +3.6. Positive everywhere, too few
   calls to justify a timing filter: none added.
+
+## Inside the live stack (`swing_cc_stack.py`, `swing_cc_stack.txt`)
+stack_sleeve.py (stack_equity.csv + pullback10 sleeve funded from the stack), with the final rule's call P&L added to
+each trade's daily path from the settle day on (38 trades with calls, +37.0 pt summed). CAGR % / Sharpe / max DD %:
+
+| stack + sleeve | full 2020-03.. | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|
+| base (mid), w20% S5 | 45.95 / 2.41 / -10.98 | 48.78 / 2.58 / -5.95 | 42.36 / 2.21 / -8.89 |
+| + calls | 46.01 / 2.42 / -10.98 | 48.86 / 2.58 / -5.95 | 42.39 / 2.21 / -8.89 |
+| base (mid), w30% S5 | 46.99 / 2.43 / -10.98 | 50.11 / 2.58 / -6.04 | 43.06 / 2.24 / -8.89 |
+| + calls | 47.08 / 2.43 / -10.98 | 50.23 / 2.59 / -6.04 | 43.11 / 2.24 / -8.89 |
+| take 4x wait, w50% S10 | 48.01 / 2.42 / -10.98 | 51.00 / 2.54 / -6.75 | 44.24 / 2.26 / -9.19 |
+| + calls | 48.17 / 2.43 / -10.98 | 51.26 / 2.55 / -6.65 | 44.26 / 2.26 / -9.19 |
+
+Every stack x sleeve row: CAGR +0.03..+0.26 pt, Sharpe equal or +0.01, max DD equal or slightly smaller, in both
+halves. Does not decrease profit anywhere; the gain is small (the sleeve holds each trade at 4-6% of the account).
+Caches: stack_equity.csv, earnings, dividends, fred, bars copied from other worktrees (EODHD answers 402).
