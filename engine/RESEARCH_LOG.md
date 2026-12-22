@@ -14020,3 +14020,10 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - zerodte_sleeve: corrected the parquet name in the docstring.
 - Left: xiu_wheel_synth in-sample calibration (documented); xnd_xsp open hedge at the data end not marked; xs_price_delay needs 52 live weeks; zerodte SPXW Tue/Thu expiries May-Nov 2022 lost (fewer samples, no bias).
 - Stale until rerun: all 11 xs scripts (bugfix_reruns.md, things_to_try_triage.md buy_lows, ttt_8_registry.md overnight_jumps; "refuted" verdicts likely hold); zerodte_breakeven_ic and zerodte_long book Sharpe/DD; xnd_xsp part 3 overlay CAGR/DD; wheel_gate_hedges reused-hedge flows.
+
+## (98) 2026-12-22 bug sweep: engine/reports ex_17 (first 38 report scripts)
+- dip_sleeve, dip_ad, accel_ad (Mag 7 dip leg): the held QQQ/Mag 7 slot earned a price-only return (adj_close is split-adjusted only), which understated the sleeve against T-bills. It now uses total_return; the 30%-off-ATH trigger still uses price.
+- dd_ref "signal %days": the share was measured from the 2019 bar start instead of the backtest window. Now reindexed to bt.sessions.
+- Left: chart_html formats every non-Sharpe key as a percent (display only); book_combo/book_hold 2026 yearly row is a partial year with no label; fwd forward returns are price-only (uniform across buckets); attr repeats top/bottom-5 rows for ledgers under 10 tickers; call_edge ignores splits inside 7-day calls (documented); buy-hold benchmarks are price-only (known).
+- Stale until rerun: dip_sleeve sleeve and wheel+sleeve rows; dip_ad table; accel_ad second table; dd_ref.csv %days column.
+- 34/38 clean.
