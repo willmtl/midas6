@@ -86,7 +86,8 @@ def build():
                  and pb.loc[date, h] > 0 and not bool(trap.loc[date, h]) and (pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6)]
             g = [x for x in c if bool(low.loc[date, x])] or c
             if g:
-                r = _ret_delist(px[pb.loc[date, g].idxmin()], date, ndate)
+                lp = pb.loc[date, g].idxmin()
+                r = _ret_delist(px[lp], date, ndate, daily=stock_daily[lp]["Close"] if lp in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     lslot.append(float(r))
         # SHORT: most-EXPENSIVE-P/B in BOTTOM accel sectors (short return = -stock return)
@@ -105,7 +106,8 @@ def build():
                     squeeze += 1                            # short squeezed (name popped >40%)
             junk = [h for h in c if bool(trap.loc[date, h])]   # expensive AND value-trap (short the junk)
             if junk:
-                jr = _ret_delist(px[pb.loc[date, junk].idxmax()], date, ndate)
+                jp = pb.loc[date, junk].idxmax()
+                jr = _ret_delist(px[jp], date, ndate, daily=stock_daily[jp]["Close"] if jp in stock_daily else None)
                 if jr is not None and np.isfinite(jr):
                     sj.append(-float(jr))
         if lslot:
@@ -126,7 +128,7 @@ def build():
 
     payload = {
         "computed_at": pd.Timestamp.utcnow().isoformat(),
-        "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
+        "params": {"top_n": TOP_N, "benchmark": BENCH, "months": len(spies)},
         "long": long_b, "short_expensive": short_exp, "short_junk": short_junk, "long_short": ls,
         "squeeze_pct": round(squeeze / max(nshort, 1) * 100, 1),
         "verdict": ("Shorting the opposite MAKES MONEY — the short book is positive and the long-short beats long-only."

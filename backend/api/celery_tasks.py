@@ -13,7 +13,7 @@ def _rc(rc):
     rc = getattr(rc, "returncode", rc)
     if rc not in (0, None):
         raise RuntimeError(f"subprocess exited {rc}")
-    return _rc(rc)
+    return rc
 
 
 @shared_task

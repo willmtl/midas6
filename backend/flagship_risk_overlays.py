@@ -58,10 +58,11 @@ def main():
         thin1.append(0.5 * b + 0.5 * s if n == 1 else b); both.append(0.5 * t if e < 1 else t)
 
     split = len(M) // 2
+    i_oct = next((i for i, m in enumerate(M) if m["date"].startswith("2026-09")), None)   # Oct-2026 hold = 2026-09 label
     res = {}
     for name, r in (("baseline", base), ("liq_half", liq), ("thin_spy50", thin), ("thin1_spy50", thin1), ("both", both)):
         res[name] = dict(full=perf(r, spy), h1=perf(r[:split], spy[:split]), h2=perf(r[split:], spy[split:]),
-                         oct_2026=round(r[-1] * 100, 1) if M[-1]["date"].startswith("2026-09") else None)
+                         oct_2026=round(r[i_oct] * 100, 1) if i_oct is not None else None)
     payload = dict(window=f"{M[0]['date']}..{M[-1]['ndate']}", months=len(M), liq_half_months=n_half,
                    thin_months=n_thin, spy=perf(spy, spy), results=res)
     (STUDIES / "flagship_risk_overlays.json").write_text(json.dumps(payload, indent=2))

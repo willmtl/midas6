@@ -9,7 +9,7 @@ candidate pool. For each (month, in-play growth sleeve) we pick ONE constituent 
 1 month. Target = forward return, measured as EXCESS vs SPY and vs the sleeve equal-weight (does the RULE beat just
 buying the whole sleeve / the index / skipping?).
 
-Criteria tested (PIT, known at month-end): mom3/mom6/mom12 (price momentum, hi & lo), rs3/rs6 (constituent minus
+Criteria tested (PIT, known at month-end): mom3/mom6/mom12 (price momentum, hi & lo), rs3 (constituent minus
 sleeve-ETF return = relative strength, hi & lo), rev1 (1mo reversal = prior-month loser), rsi14 (hi & lo), dvol
 (biggest/smallest name). PHASE 1 descriptive: full-sample mean excess per criterion. PHASE 2 walk-forward: pick the
 BEST criterion on H1 (2016-2020) ONLY, report its H2 (2021-2026) out-of-sample excess — survives only if H2 excess

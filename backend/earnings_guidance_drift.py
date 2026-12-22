@@ -6,7 +6,9 @@ Translates the claim into a testable decomposition using EarningsEvent.grounded_
 (beat/inline/miss  x  guided_up/none/down) plus the numeric guidance_eps_pct (fwd-EPS estimate
 current vs ~30d pre-report). We measure, per bucket, TWO forward windows around the print:
   REACTION : close(t-1) -> close(t+1)      (through the announcement; captures BMO and AMC gaps)
-  DRIFT20  : close(t+1) -> close(t+21)     (post-announcement drift, ~1 trading month, reaction stripped)
+  DRIFT20  : close(t+1) -> close(t+21)     (post-announcement drift, ~1 trading month, reaction stripped;
+             events with guidance_eps_pct start at the first session >= report+31d, when the post-report
+             estimate snapshot behind it is known)
   DRIFT60  : close(t+1) -> close(t+61)     (~3 months)
 t = first trading day >= report_date. Entry gated at the entry bar by PRICE_FLOOR + $5M DVOL floor.
 Each return is net of COST_BPS round-trip and demeaned vs SPY over the identical window (strip beta).
@@ -126,8 +128,14 @@ def main():
                     by_beatsect[win][(sc, b)].append((r, r - sr))
 
                 rec("reaction", t - 1, t + 1)
+                # guidance_eps_pct comes from an estimate snapshot taken up to 30d AFTER the report
+                # (ground_earnings.guidance_for), so a guidance-tagged event is only known ~31d later:
+                # its drift windows start at the first session >= report+31d, not t+1 (lookahead).
+                d0 = t + 1
+                if gp is not None:
+                    d0 = int(np.searchsorted(di, np.datetime64(rd + pd.Timedelta(days=31)), side="left"))
                 for h in DRIFT_HS:
-                    rec(f"drift{h}", t + 1, t + 1 + h)
+                    rec(f"drift{h}", d0, d0 + h)
         done += len(ch)
         print(f"  scanned {done}/{len(names)}", flush=True)
 
@@ -200,7 +208,7 @@ def main():
                    caveat="Beat-and-raise test of 'stocks only go up when they guide forecast up'. "
                    "grounded_label = beat/inline/miss x guided_up/none/down (guided_* = ~13mo LLM slice, "
                    "thin N); guidance_eps_pct numeric fallback (|>=1%|). t=first trading day>=report_date. "
-                   "REACTION close(t-1)->close(t+1); DRIFTh close(t+1)->close(t+1+h). Net cost, demeaned vs "
+                   "REACTION close(t-1)->close(t+1); DRIFTh close(t+1)->close(t+1+h) (guidance-tagged: from report+31d). Net cost, demeaned vs "
                    "SPY same window, $5M DVOL + price gate at entry bar. Guided cells too thin to also "
                    "split cap x sector; cap split shown on coarse guid3, sector split on beat3 only.")
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)

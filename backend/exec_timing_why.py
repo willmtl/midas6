@@ -50,12 +50,11 @@ def me_gap(tk, bd):
     if s is None:
         return None
     bd = pd.Timestamp(bd).normalize()
-    if bd not in s.index:
+    # trace dates are CALENDAR month-ends (weekends too): the buy is the last session on/before bd
+    k = int(s.index.searchsorted(bd, side="right")) - 1
+    if k < 0 or k >= len(s) - 1 or (bd - s.index[k]).days > 5:
         return None
-    fut = s.index[s.index > bd]
-    if len(fut) == 0:
-        return None
-    c = s.at[bd, "Close"]; o = s.at[fut[0], "Open"]
+    c = s["Close"].iloc[k]; o = s["Open"].iloc[k + 1]
     if not (pd.notna(c) and pd.notna(o) and c > 0 and o > 0):
         return None
     return float(o / c - 1)

@@ -142,7 +142,8 @@ def main():
                 rows.append(dict(v=name, tk=tk, date=idx[ei], route=route, hold=end - ei,
                                  why="delisted" if xi < 0 and delisted else why,
                                  rt=(cl[end] / cl[ei] - 1.0) * 100, exs=(cl[end] / cl[ei] - sp[end] / sp[ei]) * 100,
-                                 **{f"f{h}": (cl[ei + h] / cl[ei] - sp[ei + h] / sp[ei]) * 100 if ei + h < n else np.nan
+                                 **{f"f{h}": (cl[ei + h] / cl[ei] - sp[ei + h] / sp[ei]) * 100 if ei + h < n
+                                    else ((cl[-1] / cl[ei] - sp[-1] / sp[ei]) * 100 if delisted else np.nan)   # delisted: exit at last close
                                     for h in HZ}))
 
     t = pd.DataFrame(rows)

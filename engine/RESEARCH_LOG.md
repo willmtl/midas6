@@ -13771,6 +13771,15 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - 10 briefing: `backend/ttt_10_briefing.py` flags 5 stale inputs on 2026-12-22 (DB closes 12-11, FRED 12-11/12-14); 0 earnings within 14 days; live positions not available. `ttt_10_briefing.md`
 - Engineering: duplicate-script audit (91 twins, root copy is mounted and authoritative; 4 differ, root newer) `ttt_eng_duplicate_scripts.md`; root README.md; engine README research/replay/live section; `backend/forward_marks.py` (stale/delisted/missing, recovery 0/50/100%); `backend/test_ttt_regressions.py` (6 cases). Tests: registry 3, briefing 2, forward_marks 3, regressions 6, forward_score 10: all OK.
 
+## (70) 2026-12-22 bug sweep: never-reviewed backend scripts, batches wb_00-wb_09 (wb_06-09 stopped mid-batch: partial)
+- No results re-run; numbers in the affected reports are pre-fix. No live file edited (live check: none of the changed files is imported or run by api/rotation/celery/engine/live).
+- Look-ahead / timing: a_curve, a_rs_curve, b_curve held one bar late (double shift) and the hedge read two bars back; a_return tie-sorted trades on the realised return; b_amplify/b_winrate windows included the signal day and used the same-day analyst target; b_options IV could be the same day's EOD snapshot; analyst_ratings_study weekend/holiday ratings priced at the prior Friday; a_catalyst earnings timing; earnings_guidance_drift guidance-tagged drift now starts at report+31d (estimate snapshot taken up to 30d after).
+- Split basis: analyst_breadth_book targets vs adjusted close.
+- Delisted names: dd_fastslow_backtest, deep_itm_depth_study exit at last close instead of dropping.
+- DD base (`cummax().clip(lower=1)`): analyst_gap_book, bluechip_dip_stock, buyback_backtest/combo/combo_check, c_b_overlay, rank_rotation_backtest and others in the batch.
+- Other: b_winrate $10k now one position at a time; bluechip_dip_stock counted every entry 3x; beta_drift_combo trade at +20% target on day 21 stayed open; c_runners_study incomplete windows; backfill_etfs delete+insert atomic; _diag_gate open trades; _lcfill_compare window labels; cointegration_study pair count; docstrings (cc_top20_study, build_served_page, refresh_splits_eodhd, putcall_gate_study).
+- Left, live (awaiting approval): celery_tasks._rc infinite recursion on rc 0 (every subprocess task ends FAILED; main too); engine/live gap/hedge acting on a put on its own sale day; backtest_lowpb pb_panel split basis + DD + partial Dec; backtest_concept/rotation_lab DD + partial Dec; rotation_history_scan partial Dec; compute_news_effect snap-back may read t+1; backfill_analyst_ratings .TO/.V root collision; wheel_live put sizing ignores overlay max loss; themes GPRC publication lag; crash guards (backtest.py NaN spot, morning_real, quote_puts, iv_rank).
+- Left, non-live: defg_screen F/G enter on filing/flow date close; b_winrate full-sample filter quantiles; dividend_event_study payout-frequency change labelled CUT; cc_takeprofit_study KeyError; commodity_rule_study delisted ETNs.
 ## (69) 2026-12-22 things_to_try chain items on cached QQQ/SPY 16:15 EOD chains (19, 20, 22, 41, 53, 63, 64, 65, 66, 67)
 
 - **19 surface dislocation: refuted as a trade.** Strike-neighbour IV outliers >= 2 vol pts revert next session (93-97%; mid-to-mid fly P&L > 0 passes 13/16 rows) but executable P&L after spread and fees is negative in every row (QQQ -0.29 to -1.04 $/sh, t -3 to -10 both halves). Hard fly arbitrage after fees: 6 of 1.77M QQQ quotes, 2 SPY. Outliers are the quoted spread. [report](reports/ttt_19_surface_dislocation.md)
@@ -13784,3 +13793,13 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - **66 quote density: small but real signal noise.** Same snapshot thinned to the $5 grid or a random half of strikes: ATM IV unbiased (t < 1), |diff| 0.4-0.8 vol pts (q90 0.9-1.5); z > 1 IV signal flips on 1.8-3.4% of days (passes), IV/RV > 1.2 flips 2.4-4.0%. [report](reports/ttt_66_quote_density.md)
 - **67 shortened sessions: priced, harmless for the wheel.** 14 XNYS half days. T to 13:00 instead of 16:00 raises half-day-expiry IV 1.07x at 1 DTE (+1.4 vol pts), 1.01x at 7 DTE, never moves the 0.20-delta strike (0/45). Market prices less variance into half-day expiries (Q 0.70 vs 1.35 at 2 DTE, passes; Thanksgiving holiday confounded); realized half sessions no different. [report](reports/ttt_67_short_sessions.md)
 - **Still blocked (exact input):** 21 and 61 single-stock option chains around earnings; 41 time-of-day, 47, 51 and 57 intraday or 16:00-synchronized option quotes; 48-50 order, rejection, fill and multi-strategy logs; 55 single-stock positions. Not done (time-box, no missing input): 40, 52 replay, 54, 56, 58.
+
+## (70) 2026-12-22 things_to_try 22: assignment recovery (cached QQQ EOD chains)
+- 46 put assignments 2020-02..2026-11 (IS 28 / OOS 18). Per event, % of 100*K, over 63 sessions:
+  - none (hold shares): +2.00 mean, q10 -10.95 / q50 2.36 / q90 14.44, Omega 1.64.
+  - immediate 0.50-delta calls: -1.46 (Omega 0.26). 100% called away; 6.02 forgone upside vs 2.56 premium.
+  - live down+intra rule: +1.91 (Omega 2.05), median recovery 18 sessions.
+- Immediate minus none: -4.62 IS (t -2.00) / -3.97 OOS (t -2.20); BH q 0.02, pass. Partial (half immediate) also passes, the same sign.
+- delay5 and positive-session starts are as bad as immediate. normvol and live are no different from holding: no difference with t > 2 in both halves.
+- Tails, H63 immediate minus none: q10 -0.18 IS / -0.11 OOS, mean without the top 5 -0.041 / -0.044. The loss is spread across events, not driven by one outlier.
+- Verdict: an ATM call written straight after assignment locks in the loss. The live rule's down-day calls are fine. No change. [report](reports/ttt_22_assignment_recovery.md)
