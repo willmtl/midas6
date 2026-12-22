@@ -14321,3 +14321,14 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 
 ## (103) 2026-12-22 new-stream screen (engine/reports/stack_new_streams.md)
 - Bar for OOS 3: uncorrelated stream with OOS Sharpe >= 1.5. 18 new candidates (ETH/SOL trend, leveraged-ETF decay shorts, sector/country momentum, factor ETFs, PIT factors, QQQ trend in calm VIX): none clears it; best lift 0.98 of 2.24 needed. OOS ceiling stays 2.60 (half spread) / 2.77 (mid).
+
+## (77) 2026-12-22 bug-sweep reruns round 2 (non-ThetaData)
+- No verdict changed. Full table: reports/bugfix_reruns.md "Round 2".
+- Fix: no_top_wick_nextday parsed `_old` bar filenames as start='old' (crash); now rsplit. Exact-0 wick next day -10.2bp vs own (t -3.1), -8.4 vs SPY (t -5.6).
+- FRED caches seeded (NASDAQCOM <- ^IXIC); box_index, dst_effect, dollar_regime, calendar_batch2, fed_regime, epu_timing, oil_predicts, output_gap, sentiment_claims: unchanged. box_index 2010+ IPN 1.09 vs B&H 0.92 disagrees with logged 0.84/0.98; still loses 1972-2009.
+- flagship_8k still refuted: 2021+ timed 80.0/1.44 vs constant 90.0/1.69.
+- reddit_daily: QQQ IBS<0.2 IS edge gone (0.93 vs old 1.20); IS loses B&H 4/4 tickers.
+- lead_lag weekly TLT slightly stronger (QQQ t +3.1|+2.3|+1.9), still regime-dependent.
+- cot_positioning now from 2010-07; SPY lev 4w t +3.3|+2.0|+2.7, books 0.17-0.67 vs B&H 0.78/0.91.
+- Blocked: EODHD 402 pre-2016-12 (flagship_credit_gate, macro_timing, gdelt_tone, mega_30_drivers); backend /app/.data/studies root-owned; ThetaData scripts.
+- 11 scripts ran >1h with no result, 16 not started (list in report).
