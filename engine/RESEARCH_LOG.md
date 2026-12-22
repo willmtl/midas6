@@ -13721,3 +13721,13 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
   - 7 sentiment tests pass.
 - Not changed: the `ni > ni.shift(4)` trap guard on monthly panels. It is intentional ("~2 quarters ago", profitability_guard_study.py:94) and in the live flagship (survivorship_smallcap_study:1073, return_lab:86). About 100 studies copy it. A YoY version (shift(12)) would have to change everywhere together; needs user approval.
 - Reruns not done: the etf_flow/flow_accel studies (the split cache in the worktree container is empty) and any book reports.
+
+## (66) 2026-12-22 things_to_try second pass: items 3, 6, 8, 9, 10, 59 + engineering
+
+- 3 market similarity (full, 12-feature analog sessions, 348 queries 2020-11/2026): 0/12 tests pass. Refuted. `ttt_3_market_similarity_full.md`
+- 6 counterfactual (flagship): paired pp/month IS/OOS. delay1 +0.02/-1.11 (t 0.06/-1.95), delay5 +0.16/-1.58, ETF-only -2.79/-5.02 (fails IS t -1.96), SPY -3.24/-5.76 (pass). Sharpe/Omega base 1.10/1.22 IS, 1.78/1.40 OOS. Base-SPY 4.30 pp/month, 3.32 without best 3 months. Wheel part blocked (chains, fill logs). `ttt_6_counterfactual.md`
+- 9 semis earnings contagion (EODHD, 220 events, 57/79 names with closes): same-day peer-minus-control passes (equip +0.40/+1.62, t 2.40/4.87; chips +0.42/+1.03) but it is simultaneous. Tradable drift fails: equip d21 -0.74/-1.53 (t -0.96/-1.05), chips -0.05/-1.09; per-event Omega 0.77-0.93. `ttt_9_earnings_contagion.md`
+- 59 corporate actions: DB-adjusted vs raw Polygon re-adjusted rank corr 0.98-0.99, same (null) Q5-Q1 verdicts; a constant rescale is identical; raw unadjusted moves up to 115 pp/month and flips IS signs. A $5 filter on adjusted prices misclassifies 2.4 names/month (max 11). DB audit: 0/104 unadjusted split jumps. `ttt_59_corporate_actions.md`
+- 8 registry: `backend/ttt_registry.py`, store `engine/registry/studies.jsonl` (11 studies), run() wrapper, variant counts, BH, holdout from 2026-12-01. No old put-sale study records commit, data version or variant count. `ttt_8_registry.md`
+- 10 briefing: `backend/ttt_10_briefing.py` flags 5 stale inputs on 2026-12-22 (DB closes 12-11, FRED 12-11/12-14); 0 earnings within 14 days; live positions not available. `ttt_10_briefing.md`
+- Engineering: duplicate-script audit (91 twins, root copy is mounted and authoritative; 4 differ, root newer) `ttt_eng_duplicate_scripts.md`; root README.md; engine README research/replay/live section; `backend/forward_marks.py` (stale/delisted/missing, recovery 0/50/100%); `backend/test_ttt_regressions.py` (6 cases). Tests: registry 3, briefing 2, forward_marks 3, regressions 6, forward_score 10: all OK.
