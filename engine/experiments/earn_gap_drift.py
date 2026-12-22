@@ -24,7 +24,7 @@ def main():
     p = prices()
     cc = p.pivot(index="date", columns="ticker", values="close").sort_index()
     dv = p.pivot(index="date", columns="ticker", values="dvol").reindex_like(cc)
-    sess, C = cc.index, cc.values
+    sess, C, Cf = cc.index, cc.values, cc.ffill().values
     rank = dv.rank(axis=1, ascending=False)
     e = reports(list(cc.columns))
     i = sess.searchsorted(e.report_date)
@@ -38,7 +38,7 @@ def main():
     e = e[e.ret.abs() < 1].drop_duplicates(["ticker", "date"])
     for n in NS:
         j = np.minimum(e.r + n, len(sess) - 1)
-        f = C[j, cc.columns.get_indexer(e.ticker)] / e.px - 1
+        f = Cf[j, cc.columns.get_indexer(e.ticker)] / e.px - 1   # delisted inside the window: its last close, not NaN
         f[(e.r + n >= len(sess)).values] = np.nan
         for b in ("SPY", "IWM"):
             m = cc[b].values

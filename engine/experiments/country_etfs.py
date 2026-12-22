@@ -30,7 +30,7 @@ def show(z):
     z = z.set_axis(z.index + pd.offsets.MonthEnd(1))   # label each return by its holding month, not the signal month
     def one(s):
         eq = (1 + s).cumprod()
-        return f"CAGR {(eq.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 12 ** .5:.2f} DD {(eq / eq.cummax() - 1).min() * 100:+.0f}%"
+        return f"CAGR {(eq.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 12 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+.0f}%"
     return ' | '.join(one(s) for s in (z, z[:'2021'], z['2022':])) + f"  ({z.index[0]:%Y-%m}+)"
 
 
