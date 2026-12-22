@@ -13987,3 +13987,11 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - 1.0 equity base: mix_daily, rebal (template), hedge_vix, keepw, wsweep_cost. wsweep_cost docstring. regime6 execs mix_daily only up to the flagship book, unaffected.
 - Left: wheel_held_spread/gate_calls/held_collar leverage frontier clamps outside 1.0-2.0 (conservative); iwm_cost/turnover_cost drop the 2020-02-28 rebalance cost; wheel_gex docstring.
 - Stale until rerun: wsweep_cost and keepw first (weight-sweep optimum, keepw-vs-full gap), then hedge_trend, hedge_tail, hedge_vix, putspread, turnover_cost, iwm_cost; mix_daily / rebal small. Recheck hedged-vs-unhedged verdicts.
+
+## (94) 2026-12-22 bug sweep: engine/experiments ex_14
+- wheel_netliq_hold / wheel_netliq_shares: QQQ/QLD/TQQQ share legs were price-only (no dividends); now total_return. All share-leg books stale, incl. the 2026-12-18 "hold QQQ / switch to shares on net-liquidity-up weeks" conclusion.
+- wheel_overnight_split: "shares no call" rows required held[d] and held[p], dropping the first night after every assignment (RESEARCH_LOG.pending.md #9 stale).
+- wheel_ratio_overlay: leverage frontier 1.0-2.0x clamped shallow-DD overlays into a false edge; now 0.5-2.5x as wheel_overlay_grid.
+- wheel_pivots, wheel_sortino14: DTB3 now FRED-lagged (T-bill section only). wheel_rot_brake: 2022 DD now based at 2021 year-end.
+- Left: wheel_rsi_switch price-only switch basket (documented); wheel_skew_delta full-sample qcut (descriptive only); wheel_sndk/wheel_qqq_like price-only buy-hold benchmarks.
+- Stale until rerun: netliq_hold/shares, overnight_split, ratio_overlay edges, rot_brake 2022 DD, pivots/sortino14 T-bill rows.

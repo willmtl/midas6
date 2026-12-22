@@ -48,7 +48,7 @@ for k, fr in (('daily', 'D'), ('weekly', 'W-FRI'), ('monthly', 'M')):
     show(f'{k}: calls also above R1', run(c=calls | on(x.adj > v.R1)))
 
 px = x.adj[x.adj.index >= '2019-01-01']
-rf = (data.fred('DTB3') / 100 / 252).asof(px.index)   # asof: FRED index is datetime64[us], bars are [ns]
+rf = (data.fred('DTB3') / 100 / 252).asof(px.index).shift(1).bfill()   # asof: FRED index is datetime64[us], bars are [ns]; lag 1: posts next day
 ret = px.pct_change().fillna(0)
 for k, fr in (('daily', 'D'), ('weekly', 'W-FRI'), ('monthly', 'M'), ('buy-hold', None)):
     w = pd.Series(1.0, px.index) if fr is None else (px > pivots(fr).P.reindex(px.index)).astype(float)
