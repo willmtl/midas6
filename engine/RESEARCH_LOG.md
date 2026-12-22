@@ -14218,3 +14218,12 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - LIVE pick month with no_cash=True (deployed): if all top-10 sectors skipped, bond parking read etf_m[_bond].iloc[i+_step] past the end -> IndexError crash. Now records the bond ETF with 0 return when ndate is None; same guard on the proxy_etf path.
 - Left: dollar-volume filter = adj close x raw volume (biases against pre-split names, conservative); names delisted <=7 days before month-end pickable (books 0/-100%, pessimistic); approximate turnover cost; tr["exposure"] set only for spy200=="pullback" (deployed mode); trend_stock_studies._pit_monthly_panel dedupes before sort (minor).
 - RERUN: flagship reports only to refresh DD where the worst DD starts in the first month(s).
+
+## (111) 2026-12-22 bug sweep pass 2: engine/reports
+- months.py: SPY by-month table used split-only adj_close (ex-div months Mar/Jun/Sep/Dec understated ~0.35%); now total_return.
+- calls_weak, weak_defs, tqqq_switch: bt.rate (FRED DTB3) used unlagged for the "rates rising" signal (1-day look-ahead); .shift(1).
+- dip_sleeve: QQQ and Mag7 buy-hold benchmarks still price-only vs total-return sleeve (flattered the sleeve); now total_return.
+- tod.py: bp_eq_per_yr divided by hard-coded 6.8 years; now len(sessions)/252.
+- wheel_tod2 / wheel_tod_skew: held-to-expiry rows are daily sales of ~7-day puts (overlapping); t now sqrt(n/5).
+- Left: no report sets QUOTE=15:50 (all options reports price at 16:15 EOD: put_after_down, qqq_earn_straddle, vrp, call_edge, call_predict, book*, wheel*, one_dip/top10_dip wheel leg, qqq_chart, book_chart, accel_ad, dip_sleeve wheel leg) -> rerun with QUOTE=15:50; price-only baselines in book_*/lev_tests/market_leg/fwd/qqq_chart/book_chart (known); top50_new.txt current list = survivorship in book_*/tod/book_chart; mean-only verdicts in fwd, pcr/mkt_pcr, wheel_assign_cycles, wheel_tod2 (3), wheel_tod_skew years; chart_html "$1M start" label.
+- RERUN: months, calls_weak, weak_defs, tqqq_switch, dip_sleeve, tod, wheel_tod2 (sec 1), wheel_tod_skew.

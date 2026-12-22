@@ -87,17 +87,17 @@ df["gap"] = df.spot / df.prev - 1
 df["prev_ret"] = df.prev / S.shift(2).reindex(df.index) - 1
 
 
-def line(name, v):
+def line(name, v, ov=1):   # ov: sessions each trade overlaps (held to a ~7-day expiry = 5), effective n = n / ov
     v = v.dropna() * 100
-    tt = v.mean() / v.std() * np.sqrt(len(v)) if len(v) > 1 else np.nan
+    tt = v.mean() / v.std() * np.sqrt(len(v) / ov) if len(v) > 1 else np.nan
     return f"  {name:34s} n {len(v):4d}  mean {v.mean():+.4f}%  median {v.median():+.4f}%  win {(v > 0).mean():.0%}  t {tt:+.2f}"
 
 
 print("\n(1) sell a 0.20-delta 7-day put at the mark, hold to expiry, P&L % of strike per trade (every session)")
-print(line("close (EOD surface)", df.eod))
+print(line("close (EOD surface)", df.eod, 5))
 for m in MARKS:
-    print(line(m + " held", df[m + " held"]))
-    print(line(m + " held minus close", df[m + " held"] - df.eod))
+    print(line(m + " held", df[m + " held"], 5))
+    print(line(m + " held minus close", df[m + " held"] - df.eod, 5))
 print("\n(2) sell at the mark, buy back at 15:55 (bid in, ask out; mid-to-mid below), % of strike per day")
 for m in MARKS:
     print(line(m + " intraday", df[m + " intraday"]))

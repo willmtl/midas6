@@ -12,7 +12,7 @@ rv = x.adj.pct_change().rolling(20).std()
 lowv = rv < rv.rolling(252).median()
 up = x.adj > ind.ema(x.adj, 200)
 off = 1 - x.adj / x.adj.cummax()
-rate = pd.Series(bt.rate).reindex(x.index).ffill()
+rate = pd.Series(bt.rate).reindex(x.index).ffill().shift(1)   # FRED DTB3 for day d is published after the close: use the prior value
 C = {'never (QQQ only)': pd.Series(False, x.index), 'always (TQQQ only)': pd.Series(True, x.index),
      'SPY strong_bull': bt.regime.reindex(x.index) == 'strong_bull', 'QQQ > EMA200': up, 'low vol': lowv,
      '> EMA200 and low vol': up & lowv, '> EMA200 and EMA50 > EMA200': up & (x.ema50 > ind.ema(x.adj, 200)),

@@ -6,7 +6,7 @@ from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats
 T = ('SPY', 'QQQ', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA')
 bt = Backtest(dataclasses.replace(Config(), universe=T), '2020-03-02')
-rate = pd.Series(bt.rate)
+rate = pd.Series(bt.rate).shift(1)   # FRED DTB3 for day d is published after the close: use the prior value
 res = {}
 for tk in T[1:]:
     x = bt.t[tk].ind
