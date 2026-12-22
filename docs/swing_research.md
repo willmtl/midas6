@@ -2923,3 +2923,17 @@ Nothing beats the rule in-sample. **Skip sales once the trade is up >= 10%** is 
 | stock 75% of the way | +31.6 | +0.7 | 14 | -2.4 |
 
 Every trigger lowers profit IS and OOS, and none improves the worst trade: the losing calls go ITM without a window where they are still in profit. Most calls that are closed early would have expired worthless anyway, so the buyback only pays the ask spread and the remaining time value. Refuted: hold to expiry.
+
+## Covered calls: higher delta with the skip-when-up filter (2026-12-22)
+
+`swing_cc_better4.py`, buyback settlement. Does skipping sales once the trade is up rescue the 0.25/0.30 deltas? Sum of trade-return changes, pt:
+
+| Delta | Bid floor | Skip when up >= | IS sum | IS worst change | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule 0.20 | 0.8% | - | +34.9 | -2.4 | +2.1 | -0.7 |
+| 0.25 | 0.8% | - / 10% / 5% | +37.6 / +33.5 / +29.5 | -11.7 | -7.0 / -4.5 / -2.3 | -6.9 / -6.9 / -2.6 |
+| 0.25 | 1.0% | - / 10% / 5% | +40.6 / +31.5 / +23.9 | -11.7 | +1.1 / +1.8 / -0.2 | -1.3 |
+| 0.30 | 0.8% | - / 10% / 5% | +26.0 / +16.4 / +31.2 | -13.9 | -25.4 / -23.8 / -6.4 | -10.3 / -10.3 / -3.0 |
+| 0.30 | 1.0% | - / 10% / 5% | +53.9 / +42.6 / +43.6 | -7.6 / -7.6 / -5.2 | -12.0 / -8.2 / -3.8 | -8.6 / -8.6 / -4.5 |
+
+No. The skip removes calls but not the big losers: the worst change stays -11.7 at 0.25 and -7.6/-5.2 at 0.30. Higher-delta losses come from calls sold early in the trade, not near the target. The extra in-sample profit at 0.30/1.0% does not survive OOS. The 0.20 rule stands.
