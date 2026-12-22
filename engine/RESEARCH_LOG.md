@@ -13828,3 +13828,10 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - preearn family: prior-reaction feature needed a finished reaction (`tp+1 <= a`: runup_history/prevsign/winloss_profile); runup_opt liquidity read after entry, expiries before exit; preearn_straddle/probe_straddle could pick a same-day expiry for after-close prints; prior_alpha skipped events past the data end. preearn_runup_opt/preearn_straddle .jsonl caches keep the old expiry choice: delete/regenerate before rerun.
 - flagship_daily_dd docstring: price-only closes.
 - Left: preearn_iron_condor same-day expiry on after-close Friday (timing unknown); rsi70_cross_big/dd fmax drops delisted; regime2/3 blend daily-rebalanced with monthly cost; rsi14 entry convention differs across scripts.
+
+## (74) 2026-12-22 bug sweep: wb_10/wb_11 + news drift survivorship
+- Live: scrape_finviz_universe (celery) ignores .partial checkpoints older than 2 days; aborts without writing when a sector returns empty or <90% of Finviz's total. sector_studies_mp sets Study.computed_at.
+- Survivorship (delisted names exit at last close vs benchmark over same window; windows past data end skipped): miss_drift_study, news_drift_material, news_drift_robust_local, rsi70_cross_trade, rsi_ab_divergence_test, rsi_pair_backtest, si_screen. miss_drift / news_drift_robust_local size buckets now use point-in-time cap (filed shares x close x later splits).
+- signal_discovery/_seg: "dead" = last bar >5 sessions before end (was: missing final bar); _seg cap buckets split-consistent. rsi_divergence_timeframes charges exit cost when going to cash.
+- wb_11: smc_oversold_into, smc_signal_study, smc_bos_ob_book, smc_rsi_confluence, smc_structure_book, sortino_entry, sortino_rsi_study, sortino_peak_sell, stock_rsi_timing, stock_sector_ratio_study, strategy_d_validate, strategy_divergence_book (next-session entry / delisted / DD fixes); splitter_hold_study doc.
+- Stale until rerun: the RESEARCH_LOG numbers for miss_drift / news_drift_material / news_drift_robust_local; studies JSON + BacktestResult for rsi_divergence_timeframes, si_screen, signal_discovery(_seg), smc_*, stock_sector_ratio.

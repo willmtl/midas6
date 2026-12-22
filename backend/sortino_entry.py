@@ -21,7 +21,7 @@ def stats(lab, p):
     p = p.loc["1999":]
     eq = (1 + p).cumprod()
     print(f"{lab:<44}{p.mean() / p.std() * 252 ** .5:>7.2f}{(eq.iloc[-1] ** (252 / len(p)) - 1) * 100:>9.1f}"
-          f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}")
+          f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax().clip(lower=1) - 1).min() * 100:>8.1f}")
 
 
 closes, sortino, fast, rows = {}, {}, {}, []

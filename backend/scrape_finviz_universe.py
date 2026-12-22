@@ -123,7 +123,9 @@ def main():
     by_ticker = {}
     # finished sectors are checkpointed so a 403 mid-run resumes instead of restarting
     ckpt = OUT + ".partial"
-    done = json.load(open(ckpt)) if os.path.exists(ckpt) else {}
+    # a checkpoint left by an aborted run days ago would freeze stale sectors into the next universe
+    fresh = os.path.exists(ckpt) and time.time() - os.path.getmtime(ckpt) < 2 * 86400
+    done = json.load(open(ckpt)) if fresh else {}
     print(f"=== Finviz universe scrape :: {len(SECTORS)} sectors ({len(done)} from checkpoint) ===", flush=True)
     for slug, name in SECTORS:
         if name in done:
@@ -131,6 +133,10 @@ def main():
         else:
             print(f"[{name}] starting...", flush=True)
             names, total = scrape_sector(slug, name)
+            # a blocked/redesigned page yields 0 (or few) rows: never checkpoint or publish a sector
+            # that came back empty or well short of its reported total (the 5000-stock floor misses one lost sector)
+            if not names or (total and len(names) < 0.9 * total):
+                raise SystemExit(f"[{name}] only {len(names)} of {total} names scraped: NOT checkpointing / writing {OUT}")
             done[name] = [names, total]
             with open(ckpt, "w") as f:
                 json.dump(done, f)
