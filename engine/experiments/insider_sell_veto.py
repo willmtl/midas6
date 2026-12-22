@@ -38,7 +38,7 @@ def main():
         h = x.ex[x.bad]
         print(f"{name}: picks {len(x)}, sold {len(h)}, excess sold {h.mean():+.2%} (t {h.mean() / (h.std() / len(h) ** .5):.2f}) vs rest {x.ex[~x.bad].mean():+.2%}")
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     veto = base + p[p.bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
     for name, r in (("baseline", base), ("veto", veto)):
         for per, sl in (("all", slice(None)), ("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
@@ -77,7 +77,7 @@ def tilt():
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
     w2 = p.w * (1 + p.buy)
     p["w2"] = w2 / w2.groupby(p.date).transform("sum") * p.expo
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     tl = base + ((p.w2 - p.w) * p.ret).groupby(p.date).sum().reindex(base.index).fillna(0)
     for per, sl in (("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
         x = p[(p.date >= (sl.start or "")) & (p.date <= (sl.stop or "9999"))]
