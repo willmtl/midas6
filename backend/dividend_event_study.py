@@ -39,23 +39,27 @@ def load_div_events():
     for r in rows:
         by.setdefault(r["ticker"], []).append((pd.Timestamp(r["ex_date"]), float(r["dividend"])))
     events = []
+    first_ex = min((seq[0][0] for seq in by.values()), default=None)
     for tk, seq in by.items():
         seq.sort()
         divs = [d for _, d in seq]
+        prev = None                                   # last REGULAR dividend (a dropped special must not be the base)
         for i, (dt_i, d_i) in enumerate(seq):
             # drop special/one-off spikes (>3x trailing median of up to 4 priors)
             trail = divs[max(0, i - 4):i]
             med = np.median(trail) if trail else d_i
             if trail and d_i > 3 * med:
                 continue
-            if i == 0:
+            if prev is None:
+                if dt_i < first_ex + pd.Timedelta(days=400):
+                    prev = d_i; continue                # first record at the backfill start = existing payer, not an initiation
                 lbl, chg = "INITIATION", None
             else:
-                prev = seq[i - 1][1]
                 chg = d_i / prev - 1 if prev > 0 else None
                 if chg is None:
-                    continue
+                    prev = d_i; continue
                 lbl = "CUT" if chg <= CUT else "HIKE" if chg >= HIKE else "FLAT"
+            prev = d_i
             events.append({"ticker": tk, "ex_date": dt_i, "div": d_i, "chg": chg, "label": lbl})
     return events
 
@@ -69,6 +73,7 @@ def build():
     if spy is None:
         print("no SPY candles", flush=True); return None
     spy_c = spy["Close"]
+    data_end = spy_c.index.max()
 
     def mret(series, d0, months):
         s = series.dropna()
@@ -79,6 +84,8 @@ def build():
             return None
         p0 = s.iloc[i0]
         d1 = d0 + pd.DateOffset(months=months)
+        if d1 > data_end:
+            return None                               # horizon runs past the data end: not a full window
         i1 = s.index.searchsorted(d1)
         i1 = min(i1, len(s) - 1)
         if i1 <= i0 or p0 <= 0:

@@ -11284,6 +11284,20 @@ Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: 
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
 
+## 2026-12-22 Brand query labels: films/shows were "no brand"
+- Haiku prompt excluded shows; 59,967 of 84,501 queries no brand (minions movie, jurassic world dominion). Prompt fixed (films, TV, games, apps -> studio/owner); `query_brands --relabel` running. Study results predate it: rerun after relabel + brand_tickers. YouTube trending page via proxy: empty (retired), backfill still needs the Data API key. Details: docs/brand_search_research.md.
+
+## 2026-12-21 Brand search spikes (Google Trends) -> stock: refuted; data and pipeline fixes
+
+Full notes: `docs/brand_search_research.md`. Reports: `engine/reports/{breakout_entry,pre_spike}.txt`, `brand_dashboard.html`.
+10,567 events / 1,084 tickers, 2004..2026. 60d vs SPY mean/median/win: baseline same names +0.8/-0.8/47%;
+all spikes +0.5/-0.7/48% (t 2.2); breakout >=2500% -0.9/-1.1/46%. EPS beat 67.7% vs 66.8% baseline. Breakout
+entry offset 5 (tradable) med -1.1, hindsight offset -5 med -0.7: the move, if any, is before the spike is known.
+Fixes (all in the doc): reused symbols, `broken()` replaces the >5x drop that removed real winners (AMC), EPS y/y
+by date, atomic parquet cache, cut-off Claude answers retried, video brand spread, paid re-buys of failed batch
+items, backfill all-music weeks refetched, interest scale mixing, music outside category 10 (348 videos deleted,
+backup `engine/reports/backup/music_videos_removed.json`).
+
 ## 2026-12-21 Avoiding bad playbook trades
 
 Playbook on the point-in-time top 100, 2017+ (464 trades). bad = ≤ −10%, big = ≥ +20% (target). Features at the signal close,
@@ -11973,6 +11987,8 @@ IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses
 9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
 (90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
 score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+Tail split: 60d vs SPY >= +20% 9.8% vs <= -20% 9.5%; the +0.47 mean is all top 1% (RT 2009, DENN 2004, AMC 2021,
+GME 2020); without it -0.69. Pre-2020 median +0.10, 2020+ median -2.30. Brands new to the lists: 60d median -1.1.
   - vs live stack (S2.36; IS 2.57 / OOS 2.20): best overlay, IS-picked, is stack + 0.6 MR K5 above 200d + 0.15 BTC 20d trend: all 2.60, IS 2.89, OOS 2.38, CAGR 61%, DD -12%.
     - Better in 5 of 7 years (worse in 2022: 3.25→2.62). Without the 10 best days: 2.31 vs 2.05.
     - Blend 0.6 stack / 0.4 MR: OOS 2.22. TSMOM weight 0. TLT+GLD S2.10.
@@ -12029,6 +12045,13 @@ markets, all positive excess: QQQ +4.49, IWM +1.18, EFA +2.30, EWJ +1.13, EWG +3
 ^GDAXI +4.25, ^IXIC +2.51. SPY flagged months: 23, 78% down, mean -3.27%, median -2.55%, clustered in ~5 bear
 markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict: tradable as a low-turnover overlay
 (tax-advantaged account), small effective sample.
+
+## 2026-12-21 Feb/Jun/Sep-below-MA rule mixed with the live stack (engine/experiments/month_seasonality5.py -> engine/reports/month_seasonality5.md)
+Stack A+3D take 4x 2020-03 to 2026-12. Flagged months only 2022-02/06/09 (QQQ); stack +5.3 / -0.9 / +5.7% while QQQ
+-4.5 / -8.9 / -10.5%. Gating the stack to T-bills: 42.76% / Sh 2.30 vs 44.90 / 2.36 (half: 43.85 / 2.34), DD
+unchanged -11.0%: refuted. As a 20% sleeve the rule beats B&H of the same index (QQQ 40.93 / 2.26 vs 39.93 / 2.20;
+SPY 39.57 vs 38.82) but 20% T-bills is best on Sharpe (35.62 / 2.41 / -8.8%). Use: only on plain index exposure held
+outside the stack.
 
 ## 2026-12-21 Covered calls on the 4% day pullback10 swing trades (`swing_wheel/swing_calls.py`, report engine/reports/swing_calls.md)
 97 of 162 trades with chains. Every policy (call at +20% to exit, weekly +3/5/8% OTM, on red day while up >= 3% as the
@@ -13160,7 +13183,64 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
 - All three agents briefly started host `python3 -` with empty input (no code ran); prompt tightened.
 - Not rerun.
 
-## (54) 2026-12-22 TODO run (ThetaData list + untested ideas), part 1
+## (54) 2026-12-21 bug sweep: scripts 781-840 (3 agents; h4 files reviewed via root copies)
+- Look-ahead (h4 family, root files):
+  - h4_on_signals_study: all B/A+/B+/A_rs/A_vol/A_pead/B_climax windows started on the signal day; now the next session. _month_dates [start, end) is now (start, end]: picks form at the start close.
+  - Regime/stress read at the same close for intraday entries, now the prior close: h4_c_enhance _spy, h4_c_portfolio, h4_c_regime, h4_c_ema, h4_vol_ddfix (QQQ MA100).
+  - Same-day end-of-day OptionSnapshot for intraday entries (bisect_right), now strictly before: h4_c_options, h4_c_optstrat.
+  - h4_c_liquidfloor dollar-volume floor included the entry day; h4_c_volpick window included the formation day and excluded the last.
+  - h4_c_short as-of lookups ran on unsorted jsonl records.
+  - country_sector_confluence link map used full-sample correlation; now expanding (>= 12 months).
+  - ts_diagnostics Granger test used FRED on observation date; now lag 1.
+  - h4_c_live_scan (celery) imports none of these; unchanged.
+- Survivorship: putcall_study overlay D, win_rate_study, fundamental_surprise_study, earnings_miss_lag_study dropped delisted picks; now _ret_delist / last trade.
+- Partial Dec 2026 month dropped in about 22 scripts (fragility_check, sector_hitrate, splitter_hold_study, short_interest_study, options_hold_study, rotate_in_test, putcall_study, crisis_backtest, win_rate_study, ts_diagnostics, rebalance_timing_study, ...). splitter_hold_study/earnings_endmonth_study _fwd clipped long horizons at the data end and labelled them full; fundamental_surprise_study and dividend_event_study the same.
+- intramonth_overlay lost day 1 of each hold (the turn-of-month day).
+- dividend_event_study: dropped specials became the cut base; every existing payer at the data start was an "initiation".
+- fresh_worst_study run-length had no warmup; classification_study mktcap adjusted × as-traded shares.
+- commodity_check compared each ETF with SPY over SPY's full history; indicator_standalone SPY benchmark shifted on SPY's calendar.
+- Max DD base 1.0 in h4_c_enhance.simulate (reaches every E.simulate caller), h4_vol_ddfix, h4_c_portfolio, h4_c_conviction, intramonth_overlay and 6 backend scripts.
+- Docstrings: freshness_walkforward, sector_entry_walkforward, ts_diagnostics, putcall_study caveat.
+- test_h4_on_signals: masknoop and maskempty pass; candwindows/cwc can't run under deck-stack exec (/app/.data/studies not writable).
+- Left:
+  - macro_liquidity_study (celery): DD has no 1.0 base; docstring lists an uncomputed T10Y2Y signal.
+  - h4_c_live_scan upside_asof accepts same-day targets (test asserts it); h4_c_short pc_oi keyed on the entry date (fine if OI is prior-day settlement).
+  - Overlapping 3-month holds in fundamental_surprise_study t-stats; win_rate_study "ALL" excludes picks with no RSI; earnings_miss_lag_study has no before-open/after-close flag; rebalance_timing_study mid-month price up to 2 days before the fundamentals date.
+  - deep_itm_depth_study synth_1p5 docstring says delta exposure; code sizes notional.
+- Not rerun.
+
+## (55) 2026-12-21 bug sweep: scripts 841-900 (3 agents)
+- Look-ahead:
+  - h4_study _daily_trend_map: a 4h bar on day d used day d's own daily close vs SMA50; now keyed to the next session, None during warmup. Every h4_* backtest that calls H.run is affected; h4_c_live_scan uses only H.SIGNALS.
+  - earnings_drift_iv, miss_drift_study: with no filing yet, the shares lookup fell back to a later filing; now "unk".
+  - news_price_target: headlines at or after 16:00 ET measured from the prior close; now the next session (UTC converted to New York first).
+  - putcall_gate_study: full-sample put/call terciles, now expanding (6-month warmup).
+- Survivorship: news_price_target, stock_rsi_timing hold delisted names at the last close; oversold_bounce listed dead names' old bars as "firing now".
+- Partial Dec 2026 month dropped: seasonality_longhistory_study, arima_accuracy, stock_concentration, reconcile_harness, entry_signal_study, rs_methods_backtest.
+- Warmup: synthetic_ma_cross counted NaN-MA days as crosses and death state.
+- Splits: rs_methods_backtest $10B filter used adjusted price × as-traded shares.
+- entry_signal_study annualised 2-month holds as monthly; DD base 1.0. diversifier_scan compared sleeves with SPY's full history.
+- news_overreaction: duplicate candle idx crashed the sort (dict comparison) and double-counted.
+- regime_scan NaN-flag fix reverted: rotation_call_scan (celery live job) imports it. Left: rates_up/infl_up treat an unknown 3-month change as "falling" (warmup and TLT gaps only).
+- Left (celery-referenced, not edited):
+  - backtest_lowpb: partial month; delisted names dropped from baskets; 200-MA cash months skipped, not booked as 0.
+  - backtest_concept: partial month; _top_signals ranks by full-sample StockStudy avg_return (selection look-ahead in phases 2-3).
+  - burst_scan: insider_buy_90d filled from 180 days; run() crashes without --db.
+  - profitability_guard_study: DD base; partial month; _etf_ret delist series always None; ni.shift(4) is 4 months not 2 quarters; NaN book_stable counts as a trap.
+  - portfolio_blender: regime read at the end of the held month (look-ahead); DD; partial month; CAP drops names delisted within 10 days.
+  - darkpool_backtest: off_pct ffill without limit; pad-filled 0% returns for delisted names; DD; partial month.
+  - congress_backtest: weekend/holiday report dates map to the earlier month-end close (look-ahead); zombie 0% returns; --limit ranks by full-sample counts; DD; partial month.
+  - factor_lab: DD; partial month; ni.shift(4) on a monthly panel; earn_yield ni*4.
+  - vol_shock_study drops delisted tail events; value_ranking_lab and strategy_lab partial month; strategy_lab _fwd_days drops names with < 11 bars.
+  - fx.py cached rates never refresh without refresh=True.
+- ground_earnings and congress_study not (fully) reviewed; queued.
+- Not rerun.
+
+- **Round 15 (blocked):** wheels on commodity / international / sector ETFs (SLV USO EEM FXI EWZ GDX EFA HYG XOP KRE SMH UNG EWJ FXE, rule down) need new chains; the container's THETADATA_API_KEY fails ThetaData auth (AuthenticationError on SLV). CAT 2020-2025 chains now cached by another session. Pending a valid key in .env.
+- **Round 16: feasibility proxy for the blocked ETF wheel basket** (underlyings' daily returns, yfinance). Corr with the stack all / OOS: SLV .13/.09, USO .05/.01, EEM .35/.37, FXI .20/.18, EWZ .21/.16, GDX .13/.12, EFA .35/.34, XLE .16/.08; equal-risk basket of the 14: .33 / .32. Calibration: XLE wheel corr .10 vs underlying .16.
+  - Math: to lift the round-4 pick (OOS 2.53) to 3, a stream at corr .2 needs Sharpe 2.09; at corr .05 (commodity subset USO/UNG/SLV/GDX/FXE) 1.74. Single wheels run S0.5-1.05 and the commodity names cluster (USO/XOP/XLE, SLV/GDX), so roughly 3 independent bets: a basket at ~1.4 at best. The ETF wheel basket is very unlikely to reach 3 even once the key works.
+
+## (56) 2026-12-22 TODO run (ThetaData list + untested ideas), part 1
 - FRED times out from the stack network. `engine/experiments/_fred_seed.py` seeds the data.fred() cache: DTB3 from ^IRX, VIX/VXN from Yahoo, DEXCAUS from CAD=X, CPIAUCSL from the DB. Delete engine/.cache/fred/ to use the real series. The backend image lacks exchange_calendars: install it with `pip --no-deps --target`.
 - Expiry buffer (`reports/expiry_buffer.md`): QQQ 5-min bars, 15:45->16:00 return, 1711 sessions from 2020-03.
   - P(drop > 0.1%) 0.284, > 0.3% 0.092, > 0.5% 0.035, > 1% 0.006. Fridays: > 0.3% 0.079, > 0.5% 0.032.

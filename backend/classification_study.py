@@ -22,6 +22,7 @@ import django
 django.setup()
 
 from pathlib import Path
+import price_basis
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
@@ -41,7 +42,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -60,6 +61,9 @@ def build():
 
     daily = load_candles(tickers + [BENCH])
     stock_m = _monthly_close({t: d for t, d in daily.items() if t in tickers})
+    last = max(d.index.max() for d in daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        stock_m = stock_m.iloc[:-1]                       # current month is partial: never book it as a full month
     spy_daily = daily.get(BENCH)
     midx = stock_m.index
     spy_m = spy_daily["Close"].resample("ME").last().reindex(midx)
@@ -73,7 +77,7 @@ def build():
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares          # shares are as-traded: split-adjusted px would understate pre-split caps
     pb = mktcap / equity.where(equity != 0)
     trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
     low_debt = (debt / equity.where(equity != 0)) < 1.0

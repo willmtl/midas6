@@ -35,7 +35,7 @@ def _qqq():
     qd = load_candles(["QQQ"]).get("QQQ")
     regime = {}
     if qd is not None and len(qd) > 110:
-        c = qd["Close"]; ma = c.rolling(100).mean()
+        c = qd["Close"].shift(1); ma = c.rolling(100).mean()     # regime for day d = as of the PRIOR close
         for ts, cl, m in zip(pd.to_datetime(qd.index), c.values, ma.values):
             if pd.notna(m):
                 regime[ts.date()] = bool(cl > m)
@@ -95,7 +95,7 @@ def sim(trades, hbar, regime, sdaily, hedge_ratio, hedge_mode, regime_derisk, br
     total = round((eq[-1] - 1) * 100, 1)
     sd = rets.std(ddof=1) if len(rets) > 1 else 0
     sharpe = round(float(rets.mean() / sd * np.sqrt(E.C.BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-    peaks = np.maximum.accumulate(eq); dds = (eq - peaks) / peaks
+    peaks = np.maximum(np.maximum.accumulate(eq), 1.0); dds = (eq - peaks) / peaks
     ti = int(dds.argmin()); pi = int(np.argmax(eq[:ti + 1])) if ti > 0 else 0
     return {"total_return_pct": total, "sharpe": sharpe, "max_dd_pct": round(float(dds.min() * 100), 1),
             "dd_start": str(eq_ts[pi])[:10], "dd_end": str(eq_ts[ti])[:10]}

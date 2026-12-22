@@ -90,7 +90,8 @@ def build():
                             depth[(lo, hi)][h].append(v)
                     break
         # live firing: crossed up through 30 (preferred) or 35 within the last FIRING_LOOKBACK bars
-        for thr in (30, 35):
+        # (only names still trading at the latest session; a delisted stock's last bars are not "now")
+        for thr in ((30, 35) if c.index[-1] >= spy.index[-1] else ()):
             m = ((rsi > thr) & (rsi.shift(1) <= thr)).fillna(False)
             recent = m.iloc[-FIRING_LOOKBACK:]
             if recent.any():

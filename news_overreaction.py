@@ -162,11 +162,14 @@ def build(thr, min_impact):
         for (tk, cls), lst in by_ticker.items():
             if cls != class_key:
                 continue
-            lst.sort()
+            # sort on idx only (dicts don't compare); weekend/holiday reaction dates map to the same
+            # session, so count each session once
+            lst.sort(key=lambda x: x[0])
             keep = _episode_starts([i for i, _ in lst], gap=GAP)
             for idx, fwd in lst:
                 if idx not in keep:
                     continue
+                keep.discard(idx)
                 for H in HZ:
                     v = fwd[H]
                     if v is None:

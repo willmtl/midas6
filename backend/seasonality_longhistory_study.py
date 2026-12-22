@@ -39,6 +39,8 @@ def monthly_returns(sym):
     if len(s) < 24:
         return None
     px = pd.Series(s).sort_index()
+    if px.index[-1].to_period("M") >= pd.Timestamp.today().to_period("M"):
+        px = px.iloc[:-1]                                  # current month still running: partial bar, don't score it
     return px.pct_change().dropna()
 
 

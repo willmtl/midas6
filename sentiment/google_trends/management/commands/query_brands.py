@@ -13,8 +13,9 @@ from youtube.management.commands.brands import API, MODEL, call
 PER_REQUEST = 100  # queries are short: many per request
 CHUNK = 500  # requests per batch
 SYSTEM = ("You label Google search queries for brand analysis. Return only the queries that name or clearly refer to a "
-          "commercial brand, company or branded product (not people, sports teams, shows or events unless they are a "
-          "brand's product). Use the brand's canonical name (e.g. 'Nike', 'Apple') and the product if one is named.")
+          "commercial brand, company or branded product, including films, TV shows, games and apps (brand = the studio "
+          "or franchise owner, e.g. 'minions movie' -> Illumination, product Minions); not people, sports teams or events "
+          "unless they are a brand's product. Use the brand's canonical name (e.g. 'Nike', 'Apple') and the product if one is named.")
 TOOL = {"name": "label", "description": "Branded queries", "input_schema": {
     "type": "object", "required": ["branded"], "properties": {
         "branded": {"type": "array", "items": {"type": "object", "required": ["query", "brand", "product"], "properties": {
@@ -25,14 +26,19 @@ TOOL = {"name": "label", "description": "Branded queries", "input_schema": {
 class Command(BaseCommand):
     help = "Fill QueryBrand for every new search query with Claude Haiku"
 
-    def handle(self, **_):
+    def add_arguments(self, parser):
+        parser.add_argument("--relabel", action="store_true", help="ask again for queries saved without a brand (after a prompt change)")
+
+    def handle(self, relabel=False, **_):
+        asked = set()  # --relabel: queries already re-asked this run
         while True:
             known = QueryBrand.objects.values("query")
-            queries = sorted(set(WeekQuery.objects.exclude(list="none").exclude(query__in=known).values_list("query", flat=True))
+            queries = sorted(set(QueryBrand.objects.filter(brand="").values_list("query", flat=True)) - asked) if relabel else sorted(set(WeekQuery.objects.exclude(list="none").exclude(query__in=known).values_list("query", flat=True))
                              | set(Search.objects.exclude(query__in=known).values_list("query", flat=True)))
             groups = [queries[i:i + PER_REQUEST] for i in range(0, len(queries), PER_REQUEST)][:CHUNK]
             if not groups:
                 return
+            asked.update(queries[:PER_REQUEST * CHUNK])
             batch = json.loads(call(API, {"requests": [{"custom_id": str(g), "params": {
                 "model": MODEL, "max_tokens": 4096, "system": SYSTEM, "tools": [TOOL],
                 "tool_choice": {"type": "tool", "name": "label"},
@@ -58,7 +64,7 @@ class Command(BaseCommand):
                 QueryBrand.objects.bulk_create(
                     [QueryBrand(query=q, brand=str((branded.get(q.lower()) or {}).get("brand") or "")[:200],
                                 product=str((branded.get(q.lower()) or {}).get("product") or "")[:200]) for q in group],   # Haiku sometimes sends null
-                    ignore_conflicts=True)
+                    update_conflicts=True, unique_fields=["query"], update_fields=["brand", "product"])   # --relabel overwrites
                 done += len(group)
             self.stdout.write(f"batch {batch['id']}: {done} labeled")
             if not done:
