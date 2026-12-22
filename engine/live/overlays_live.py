@@ -161,10 +161,13 @@ def run(ib, args, today):
     sh = sum(p.position for p in pos.values() if p.contract.secType == "STK")
     cash = sum(float(v.value) for v in balances if v.tag == "CashBalance" and v.currency == "USD")
     cash += sum(p.marketValue for p in assets if p.contract.symbol == "SGOV")
-    eq = cash + sh * spot
     av = {v.tag: float(v.value) for v in balances if v.tag in ("ExcessLiquidity", "NetLiquidation")}  # base currency
     thin = av.get("ExcessLiquidity", 0) < 0.20 * av.get("NetLiquidation", 1e18)
     ov = {i for s in st["legs"].values() for i, *_ in s["legs"]}
+    # the backtest marks the wheel's short option at intrinsic: deduct it so the sleeves size off the same equity
+    itm = sum(-p.position * 100 * max(0.0, (p.contract.strike - spot) if p.contract.right == "P" else (spot - p.contract.strike))
+              for c, p in pos.items() if p.position < 0 and p.contract.secType == "OPT" and c not in ov)
+    eq = cash + sh * spot - itm
     wheel_call = any(p.position < 0 and p.contract.secType == "OPT" and p.contract.right == "C" and c not in ov for c, p in pos.items())
     print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, equity ${eq:,.0f}, wheel call open {wheel_call}, first of month {first}, "
           f"margin thin {thin} {av}")
