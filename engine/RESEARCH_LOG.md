@@ -14079,6 +14079,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Gain is high-vol stretches (strike > 6% OTM: 22 calls +17.6; March 2020, XPEV 2022); trade below entry: 12 calls +14.2, none lost; trade up 10-15%: weakest (+1.2).
 - All sale hours positive (14:30 best); 1 vs 2 sessions to expiry both fine; 2-session expiry preference = identical.
 - Call spread (long 0.05/0.10 delta at the ask): 0.20/0.05 IS +21.2 / OOS +0.2 vs bare +34.9 / +2.1; no higher delta survives. Refuted.
+- **Brand spikes, 10-20 day holds and 5-day continuation (2026-12-22):** `engine/experiments/short_hold.py`, report `engine/reports/short_hold.txt`. 10d median -0.16 (baseline -0.13), 20d -0.19 (-0.31); 2016+ -0.32 / -0.66. Groups positive both periods: 10d 0/31, 20d 2/31 (chance). First-5-day risers > +5% then lose (day 5->20 median -0.68, both periods). No edge. EODHD 402 Payment Required seen.
 
 ## (96) 2026-12-22 calendar at real fills; stack without calendar / shells (`stack_cal_fill.py`, `swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
 - **Calendar loses at natural fills**: c3 a1 m1 VIX>13 at natural 38.6 / -11.0 / 2.02 (OOS 1.74) < no calendar c0 a1 m1 39.3 / -9.3 / 2.15 (OOS 1.95). Mid 46.2 / 2.35; half-spread 42.4 / 2.18; break-even ~0.85 of the spread. c6 at natural 41.3 / -16.1 / 1.87.
