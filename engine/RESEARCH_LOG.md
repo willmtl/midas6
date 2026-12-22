@@ -14877,3 +14877,21 @@ Read: volume >= 1.3x on the up day improves every threshold in both periods (mea
 With it, a 2-3% up day is nearly as good per trade as the 4% day and gives ~1.5x the trades. Many cells tried, survivor list.
 TODO (other machine): PIT 2018+ cash-switch portfolio N=10 for {2%, 3%, 4%} x {any, vol >= 1.3x}; adopt only if it beats the
 playbook in both 2018-20 and 2021+.
+
+### 2026-12-22 TODO (other machine: Polygon 5-min bars 2017+, ThetaData, EODHD news): intraday model to buy real 4% days early
+Context: mix_momentum.py showed single intraday checks (above VWAP, volume pace 1.5x/2x, QQQ up, time gates, tight same-day stops)
+cannot separate real 4% days from false starts: false starts outnumber real signals 3-5 to 1 and every variant loses to the
+next-open entry in 2017-19 and 2020+ (best 54.1 vs 59.9 CAGR). Untested: a combined model.
+1. Sample: every WATCH day (2nd dip set up) that touches +1% intraday, 2017+, PIT top-100 incl. delisted names.
+   Decision points at 10:00, 10:30, 11:00, 12:00, 13:00, 14:00 (features known at that bar only).
+2. Features: % up so far, time of day, volume pace by half hour vs the 20d same-time average, VWAP distance, high-of-day distance,
+   bars above VWAP, QQQ and sector ETF (SMH / XLK / XLY ...) move so far and their volume pace, stock vs sector, prior-day close
+   location, gap at the open, the daily 4% day volume >= 1.3x finding (2026-12-22 daysize), earnings within 10 sessions,
+   news count / sentiment since 16:00 the prior day (EODHD), option flow so far (ThetaData: call volume vs 20d, call/put
+   volume ratio, near-term ATM IV change, 25d skew change).
+3. Target: day closes >= +4% (real signal) and, separately, the 21-session trade result if bought at that bar.
+4. Model: logistic and gradient boosting, walk-forward by year (fit on prior years only), probability calibrated.
+5. Rule: buy at the decision bar when P(real) >= p*, keep 21d (+20%, no stop) if the close is >= +3%, else sell at the close.
+   Pick p* and the decision time on 2017-2020 only, score 2021+.
+6. Pass: beats the next-open entry (and the <= 3-session confirm entry) in the N=5 mix in both 2017-20 and 2021+, with no deeper
+   drawdown; report buys/yr, precision, false-start cost, kept-trade mean, CAGR / DD / Sharpe, and feature importance.
