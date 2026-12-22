@@ -13368,6 +13368,7 @@ Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), bu
 Full table: `engine/reports/analyst_trend.md`.
 
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+- **Spike reason trait (2026-12-22):** 3,136 spikes labeled (Trends related queries + Haiku). Searched because of the stock (earnings_stock, n257, median -14.1%) or a merger (n34, -21.8%) fail most, negative both periods; deal_promo / recall_safety / bankruptcy_closing positive both periods at 60d but n 43-102 and negative at 180d 2016+. No tradable rule. Details docs/brand_search_research.md.
 
 ## (56) 2026-12-22 bug sweep: scripts 901-960 + ground_earnings, congress_study (3 agents) + None-exit guards
 - Live crash fixed (user chose: Guard api/tasks.py): compute_research fed `_exit_sort_above` = None (studies._timeout_exit from c998405, open at the data end) to max(); now skips the record. Note c998405 also changed live EXITS semantics: open trades are dropped, and tasks.py ~2402 books None as p+1 (1-day trade); left.

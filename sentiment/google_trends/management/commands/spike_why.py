@@ -22,7 +22,8 @@ SYSTEM = ("A query spiked in US Google searches in the given week. From the bran
           "pick the most likely reason people searched for it. launch = new product/film/menu item; ad_event = ad, "
           "sports or TV event, celebrity tie-in; seasonal = holiday/yearly sale or recurring event; other if unclear.")
 TOOL = {"name": "reason", "description": "Reason for the spike", "input_schema": {
-    "type": "object", "required": ["reason"], "properties": {"reason": {"enum": REASONS}}}}
+    "type": "object", "required": ["reason", "why"], "properties": {"reason": {"enum": REASONS},
+    "why": {"type": "string", "description": "the event in one line, e.g. E. coli outbreak at Chipotle stores; empty if unknown"}}}}
 
 
 def related(s):
@@ -59,7 +60,7 @@ class Command(BaseCommand):
             ok = sum(ex.map(one, todo))
         self.stdout.write(f"related: {ok} of {len(todo)} fetched")
 
-        todo = list(SpikeWhy.objects.filter(related__isnull=False, reason=""))
+        todo = list(SpikeWhy.objects.filter(related__isnull=False, why=""))
         if not todo:
             return
         batch = json.loads(call(API, {"requests": [{"custom_id": str(s.pk), "params": {
@@ -79,7 +80,8 @@ class Command(BaseCommand):
             r = json.loads(line)
             if r["result"]["type"] != "succeeded":
                 continue   # stays "", retried next run
-            reason = next((c["input"].get("reason") for c in r["result"]["message"]["content"] if c["type"] == "tool_use"), None)
-            if reason in REASONS:
-                done += SpikeWhy.objects.filter(pk=int(r["custom_id"])).update(reason=reason)
+            out = next((c["input"] for c in r["result"]["message"]["content"] if c["type"] == "tool_use"), {})
+            if out.get("reason") in REASONS:
+                done += SpikeWhy.objects.filter(pk=int(r["custom_id"])).update(
+                    reason=out["reason"], why=str(out.get("why") or "")[:300] or "-")   # "-" = no event known: not re-asked
         self.stdout.write(f"batch {batch['id']}: {done} labeled")
