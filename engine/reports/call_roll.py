@@ -13,6 +13,6 @@ for name, cr, to in V:
     e, log = wheel(bt, 'QQQ', sig, True, 0.20, dte=7, exp_same=True, cd=0.5, croll=cr, croll_to=to)
     s = stats(e); h = len(e) // 2
     res[name] = dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100, h1=stats(e.iloc[:h])['cagr'] * 100,
-                     h2=stats(e.iloc[h:])['cagr'] * 100, rolled=sum(l[1] == 'rolled C' for l in log), called=sum(l[1] == 'called away' for l in log),
+                     h2=stats(e.iloc[h - 1:])['cagr'] * 100, rolled=sum(l[1] == 'rolled C' for l in log), called=sum(l[1] == 'called away' for l in log),
                      calls=sum(l[1] == 'sold C' for l in log))
 print(pd.DataFrame(res).T.round(2).to_string())

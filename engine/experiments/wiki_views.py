@@ -73,7 +73,8 @@ def main():
             ic.COST = abs(ic.COST) * side
             for hold in (5, 21, 63):
                 r = side * ic.book(e, hold, sess, cl, op)
-                a_, b_ = stats((1 + r["2017-01-01":"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                q = (1 + r).cumprod(); p0 = lambda a: q.index[max(q.index.searchsorted(pd.Timestamp(a)) - 1, 0)]   # base at the prior close
+                a_, b_ = stats(q[p0("2017-01-01"):"2020-12-31"]), stats(q[p0("2021-01-01"):])
                 rows.append(dict(mult=mult, side=side, hold=hold, n=len(e), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                                  oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))

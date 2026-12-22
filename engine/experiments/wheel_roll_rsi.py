@@ -9,7 +9,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-0
 C = bt.t['QQQ'].close; d = C.diff()
 RSI = (100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())).reindex(bt.sessions)
 def st(e):
-    r = e.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    r = e.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 out = [DOC, f"{'':36s} full 2020-03..        | IS 2020-23            | OOS 2024+          | assigned"]
 for lbl, roll in [('live (roll always)', True), ('no roll', False)] + [(f'no roll while RSI < {t}', RSI >= t) for t in (30, 35, 40, 45)]:

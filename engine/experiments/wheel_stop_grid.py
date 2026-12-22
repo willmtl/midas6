@@ -18,7 +18,7 @@ for st in [None] + [(x, w) for x in (0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0
     s = s[s.index >= '2026-10-05']
     n = sum('stop' in str(r[1]) for r in log)
     rows.append(('live (no stop)' if st is None else f'{int(100 * st[0])}% under cost, wait {st[1]}', n, f(eq), f(eq[:'2023-12-31']),
-                 f(eq['2024-01-01':]), "%+.2f" % (100 * (s.iloc[-1] / s.iloc[0] - 1))))
+                 f(eq['2023-12-29':]), "%+.2f" % (100 * (s.iloc[-1] / s.iloc[0] - 1))))
     print(rows[-1], flush=True)
 txt = __doc__ + "\n\nCAGR / Sharpe / max DD (%); stops = stop sales 2020-26; last column: started flat on 2026-10-06 like live\n" + pd.DataFrame(
     rows, columns=['rule', 'stops', 'all', 'IS 2020-23', 'OOS 2024+', 'since 10-06 %']).to_string(index=False)
