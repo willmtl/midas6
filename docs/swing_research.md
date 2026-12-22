@@ -2902,3 +2902,8 @@ at the ask with each sale.
 | spread 0.35/0.05, 1.2% | 114 | -81.4 | -16.8 | 14 | -25.7 | -9.5 |
 
 The long call costs more than the tail it saves and does not let a higher delta through. Refuted.
+
+## (96) 2026-12-22 calendar at real fills; stack without calendar / shells (`stack_cal_fill.py`, `swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
+- **Calendar loses at natural fills**: c3 a1 m1 VIX>13 at natural 38.6 / -11.0 / 2.02 (OOS 1.74) < no calendar c0 a1 m1 39.3 / -9.3 / 2.15 (OOS 1.95). Mid 46.2 / 2.35; half-spread 42.4 / 2.18; break-even ~0.85 of the spread. c6 at natural 41.3 / -16.1 / 1.87.
+- **Without calendar and shells**: c0 a1 m1 39.3 / 2.15 / -9.3 (IS 2.29, OOS 1.95); + 4% sleeve 42.6 / 2.26 / -9.9 (IS 2.40, OOS 2.06). Wheel + sleeve 35.0 / 1.87.
+- Calendar only with patient limit orders near mid (<= quarter spread); otherwise drop it.
