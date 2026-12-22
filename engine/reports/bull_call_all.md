@@ -77,3 +77,17 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
 - A full-period Sharpe of 3.0 is reachable only when the sleeves are picked with knowledge of results: either the OOS > 0 filter (OOS +0.07 over the base) or IS selection on hindsight tickers. With IS-only selection, OOS is 2.64 vs 2.65 for the base, and the 3.00 comes entirely from 2020-23.
   With no selection, sleeves cost Sharpe at every weight.
 - Verdict unchanged: no bull call variant lifts out-of-sample Sharpe to 3. The best honest number is still the base without bull call (2.90 / OOS 2.65).
+
+## Ex-ante universe: 10 largest US market caps at 2019-12-31 (AAPL MSFT GOOGL AMZN META BRK.B JPM V JNJ WMT)
+16:15 EOD chains, because 15:50 is not cached and ThetaData was busy with another session's fetch. 2020-03 to 2025-12, OOS 2024-25.
+- Grid: 48,084 variants. 2,138 of the 40,997 with n >= 20 pass (5.2%). Ungated excess over delta-equivalent shares is negative in most ticker/pair/DTE cells.
+- Sleeves on the best base (base 2.90, IS 3.08, OOS 2.65):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 by IS mean only | 3.25 / 4.21 / **1.94** | w10% 2.99 / 3.27 / **2.59**; w20% 3.02 / 3.39 / 2.49 | 3.54 |
+| all 1,470 ungated rows (sleeve Sharpe median -0.12) | degenerate (1,470 series > IS days) | w10% 2.64 / 2.75 / 2.50 | 3.03 |
+
+- With a universe fixed in advance, IS-selected sleeves raise IS and lower OOS: weight fit 2.65 -> 1.94, equal weight 2.65 -> 2.59/2.49. The full-period ~3.0 is all 2020-23 selection.
+- 16:15 quotes are wider than 15:50. A failure here is conclusive enough, so 15:50 was not fetched.
+- Verdict: bull call does not reach Sharpe 3 out of sample on index ETFs, on hindsight stocks, or on an ex-ante stock universe.
