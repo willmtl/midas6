@@ -15119,3 +15119,26 @@ exactly when the wheel's puts are under water (2020, 2022), so both want cash at
 Test (engine + ThetaData QQQ chains 2020-03..2025-12, swing trades from spx.pkl / PIT 500): wheel-only vs fixed sleeves
 {0, 20, 40%} vs the dynamic switch; report CAGR, max drawdown, worst month, cash shortfall days (assignment while swing slots
 are full), CAD-reported.
+
+### Volatility during the 4% day + volume >= 1.3x trades (2026-12-22, ~410 index names, scratchpad tradevol.pkl)
+| | 1999-2020 (1,469) | 2021+ (336) |
+|---|---|---|
+| annualized vol during the trade (median) | 51% (stock's prior year 36%, QQQ 41%) | 34% (prior 35%, QQQ 24%) |
+| typical daily move | 2.7% | 1.7% |
+| worst single day (median / worst 10%) | -5.1% / <= -10.6% | -3.7% / <= -7.8% |
+| lowest point vs entry (median) | -7.6% | -6.1% |
+| trades dipping below -5 / -10 / -20% at some point | 64 / 38 / 14% | 60 / 21 / 4% |
+| highest point vs entry (median) | +12.3% | +10.0% |
+| biggest drop from the trade's own peak (median / worst 10%) | -10.0% / -23.2% | -7.1% / -15.8% |
+| winners that first dipped below -5% / -10% | 48% / 21% | 49% / 7% |
+Read: most trades go under water first (60% touch -5%); half of the winners do. Holding with no stop means sitting through a
+median -6% dip and a -7% pullback from the peak. Position size has to make a -10..-20% swing tolerable. MSFT now: 20d vol 38%.
+
+### NOTE / TODO: scan the whole index every day, and WATCH names near the close (user request)
+WATCH names (2nd dip in place, waiting for the 4% up day) need watching every session: the signal is the 4% close on >= 1.3x
+volume, and the entry is the next open. Today's scanner covers ST + PIT top-100 only; the ~410-name run found 8 WATCH names
+(ADM, CFG, COF, CRM, MTB, RF, TFC, WSM) that ST alone would mostly miss.
+1. Universe: widen the live scanner to the current index (~500), once the PIT 500 test (delisted names) confirms the edge there.
+2. Intraday check near 15:50 on WATCH names: up >= 4% and >= 1.5x 60d std so far, volume pace vs the 50d average; alert so a
+   close order or next-open order can be placed. (Buying before the close loses: see Intraday momentum check; alert only.)
+3. Slack line per WATCH name each day: drop, RSI, days left in the 10-session window, the price that makes +4%.
