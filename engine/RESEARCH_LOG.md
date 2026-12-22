@@ -13847,3 +13847,9 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - synthetic_strategy SWEEP n_trades counted inside the loop (was _count ignoring filters/exits). synthetic_alpha_scan: None half-edge crash. synthetic_ratio_study docstring.
 - Live swing_scanner / tv_push_watchlist reviewed clean (minor: stale per-ticker bar re-lists the previous signal).
 - Stale until rerun: takeprofit_hold JSON + BacktestResult; strategy_intraday_gap_book section 2 (needs 4h parquets); synthetic_strategy sweep n_trades.
+
+## (77) 2026-12-22 bug sweep: root rt_01 (h4_c family, ground_earnings)
+- h4_c_upside.load_targets: Benzinga targets published >=09:30 ET (or untimed) leaked into that day's earlier 4h bars, and same-day duplicates resolved by file order. Now pit=True: available d+1, latest-published kept. Live h4_c_live_scan uses pit=False (unchanged behaviour).
+- h4_c_short._asof: bisect_left (OptionSnapshot strictly before entry day). ground_earnings: revenue_actual computed but never assigned; docstring now matches score e + 2*g. h4_c_portfolio docstring (selloff gate = prior-day SPY).
+- Left: h4_c_options/optstrat/final full-sample quantile thresholds; ground_earnings guidance_for reads revisions up to 30d after report (not PIT).
+- Stale until rerun: every h4_c_* study using load_targets (upside, conviction, portfolio, regime, enhance, ema, fees, liquidfloor, final, optstrat, volpick; also h4_vol_dipbuy/ddfix, a_catalyst if they use it), h4_c_short; ground_earnings rerun to fill revenue_actual.
