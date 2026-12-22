@@ -14736,3 +14736,26 @@ Hold-on return of open 4% trades from a QQQ <= -2% close, by QQQ state at that c
 Read: the big hold-on edge after a QQQ -2% day comes from washed-out markets (QQQ well under its 20d and 5%+ under its 200d).
 A -2% day in a shallow break of the 200d with QQQ still above its 20d (2026-12-22: +1.9% vs 20d, -3.2% vs 200d) has had ~0
 remaining edge, mixed by year. Not a sell rule (n small, never tested as an exit), but no extra reason to hold either.
+
+### 2026-12-22 Hold or exit an open 4% swing trade: state search + exit rules (scratchpad exitstates.py, exitrules.py)
+664 playbook trades 1999+ (ST list, +20% / 21d / no stop), 10,880 held closes. Hold-on = return from that close to the rule's exit.
+Base hold-on IS (<= 2012) +1.88 / OOS +4.32. 35 states; flag = vs the rest of held days, same sign > 1 pt in both halves.
+- **Hold harder (both halves +2..+7 pts vs rest):** stock day <= -4% (+5.85 / +10.62), QQQ 5d <= -5% (+3.78 / +10.32), VIX > 30,
+  QQQ day <= -2%, QQQ < 20d (+3.10 / +7.05), trade < -10% (+4.77 / +8.91), QQQ < -10% vs 200d, gave back 8%+ from the trade high,
+  QQQ RSI < 35, stock < 20d, stock RSI < 40, stock lags QQQ 5d by 5%+, first 5 days, VIX 5d +20%.
+- **Edge mostly used up (IS ~0, OOS +1..+2):** QQQ > 20d (+0.48 / +2.14), stock > 20d (+0.07 / +2.08), VIX 18-25, QQQ > 200d,
+  stock > 50d, day 15+, QQQ 0..-5% under 200d (-0.30 / +1.91), QQQ > 20d & < 200d (+0.09 / +2.98). None is < 0.5 in both halves.
+Exit rules (sell at the first close in the state), per trade, IS / OOS vs playbook +3.88 / +7.65 (18.2 sessions held):
+| exit when | IS | OOS diff (t) | sessions | % per session |
+|---|---|---|---|---|
+| stock > 20d | +3.78 | -3.30 (-7.0) | 7.7 | 0.52 |
+| QQQ > 20d | +2.52 | -3.17 (-6.3) | 6.3 | 0.52 |
+| stock & QQQ > 20d | +4.06 | -2.63 (-6.0) | 9.2 | 0.48 |
+| QQQ > 20d & < 200d | +2.83 | -2.59 (-6.0) | 9.6 | 0.38 |
+| day 15+ | +3.63 | -2.46 (-6.4) | 13.6 | 0.31 |
+| trade >= +10% | +3.33 | -1.48 (-4.8) | 14.8 | 0.30 |
+| QQQ -2% day & QQQ > 20d & < 200d (2026-12-22) | +3.90 | -0.21 (-1.3) | 15.8 | 0.33 |
+Read: every early exit costs per trade since 2013 (t -5..-7); 1999-2012 ~0. Exits on recovery (stock / QQQ back above the 20d) double
+the return per session held (0.52 vs 0.29%) by freeing capital, so they only pay if the freed cash earns > ~0.3%/session (the wheel
+earns ~0.08). Today's state (QQQ -2%, above its 20d, below its 200d) is neutral: exiting costs ~0-0.2 pt per trade.
+Playbook exit stays. Hold harder when the stock or QQQ is washed out; a recovery above the 20d is when the edge is mostly spent.
