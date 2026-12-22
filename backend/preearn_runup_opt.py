@@ -4,7 +4,7 @@ earnings (entry IV still low), then let IV RAMP into the print. Two exits:
   PRE  = sell at t-1 (day before print): harvest run-up drift + IV ramp, NO event risk, NO VRP, NO IV crush.
   POST = sell at t+1 (day after print): adds the realized event move MINUS the IV crush.
 For each option-liquid earnings event (report>=2022-06, Polygon options-aggs coverage): pick expiry nearest
-on/after report (<=report+24d); at entry t-K choose ATM strike nearest entry spot; price CALL and STRADDLE from
+on/after t+1 (<=report+24d); at entry t-K choose ATM strike nearest entry spot; price CALL and STRADDLE from
 real daily contract closes at t-K, t-1, t+1. K in {5 (~1wk), 10 (~2wk)}. Net of per-side spread haircut.
 Resumable JSONL. --summarize aggregates + BacktestResult[preearn_runup_opt].
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/preearn_runup_opt.py [--summarize]"""
@@ -69,7 +69,8 @@ def build_worklist():
                 t = int(np.searchsorted(di, np.datetime64(rd), side="left"))
                 if t - max(KS) < 0 or t + 1 >= n:
                     continue
-                if not (np.isfinite(dvol20[t - 1]) and dvol20[t - 1] >= LIQ_MIN):
+                a0 = t - max(KS)            # liquidity read at the earliest entry (t-1 would peek past entry)
+                if not (np.isfinite(dvol20[a0]) and dvol20[a0] >= LIQ_MIN):
                     continue
                 # entry spot on the AS-TRADED basis (strikes as-of t-K are unadjusted; candles are split-adjusted)
                 sp = {str(K): (round(float(close[t - K]) * _future_split_mult(tk, dates[t - K]), 4), str(dates[t - K].date()))
@@ -77,7 +78,7 @@ def build_worklist():
                 if any(v[0] <= PRICE_FLOOR for v in sp.values()):
                     continue
                 work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), t1=str(dates[t - 1].date()),
-                                 tp1=str(dates[t + 1].date()), entry=sp, liq=liq_tier(float(dvol20[t - 1]))))
+                                 tp1=str(dates[t + 1].date()), entry=sp, liq=liq_tier(float(dvol20[a0]))))
         done += len(ch)
     return work
 
@@ -118,7 +119,9 @@ def fetch_event(w):
             cons = None
         if not cons:
             continue
-        exps = sorted(set(c["expiration_date"] for c in cons))
+        exps = sorted(set(c["expiration_date"] for c in cons if c["expiration_date"] >= tp1))  # must survive the t+1 exit
+        if not exps:
+            continue
         exp = exps[0]
         cand = [c for c in cons if c["expiration_date"] == exp]
         strikes = sorted(set(c["strike_price"] for c in cand))

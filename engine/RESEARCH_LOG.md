@@ -13820,3 +13820,11 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - negbook_walkforward: partial Dec-2026 month dropped. macro_liquidity_study, mag7_dd_relative: DD base clip. intramonth_week_study, ma_exit_study: docstring/comment matched to code.
 - Left, live: live_conviction lets negative P/B into deep_value; miss_drift_study, news_drift_material/robust_local drop delisted names (need 63 forward bars) and bucket size by today's mcap.
 - Left, non-live: fundamental_surprise_study overlapping 3m returns inflate t; growth_momentum_book drops delisted; opt_intersection today's universe.
+
+## (73) 2026-12-22 bug sweep: wb_04/05/08/09 remainder + live DD / P/B fixes
+- Live: root backtest.py _max_drawdown (API backtest) and finviz_rotation_study _max_drawdown + FINVIZ_PARITY _bm had no 1.0 base (first-month loss not a drawdown); fixed. live_conviction: negative P/B no longer counted as deep_value (and excluded from the cheap-tercile cut). flagship_history_enrich comment: closes are split-only.
+- rsi14_overlay_altdata: FRED series used on the observation date; now on release (+1d weekly, +56d M2SL). rsi14_pit_membership, rsi14_overlay_sweep: PIT mcap / pb at as-traded price (split basis).
+- Delisted names kept (exit at last close): rsi70_cross_count, ps_baseline_study.
+- preearn family: prior-reaction feature needed a finished reaction (`tp+1 <= a`: runup_history/prevsign/winloss_profile); runup_opt liquidity read after entry, expiries before exit; preearn_straddle/probe_straddle could pick a same-day expiry for after-close prints; prior_alpha skipped events past the data end. preearn_runup_opt/preearn_straddle .jsonl caches keep the old expiry choice: delete/regenerate before rerun.
+- flagship_daily_dd docstring: price-only closes.
+- Left: preearn_iron_condor same-day expiry on after-close Friday (timing unknown); rsi70_cross_big/dd fmax drops delisted; regime2/3 blend daily-rebalanced with monthly cost; rsi14 entry convention differs across scripts.

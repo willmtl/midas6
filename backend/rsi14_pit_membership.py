@@ -20,6 +20,7 @@ import django
 django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
+import price_basis
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rsi14_pit_membership.json"
 CACHE = Path("/tmp/beat_candles.pkl")
@@ -114,6 +115,7 @@ def main():
     print("building PIT mktcap panel...", flush=True)
     mcap_cols = {}
     shares_daily = {}
+    splits = price_basis.load_splits()
     for t in tks:
         df = candles.get(t); rep = reps.get(t)
         if df is None or len(df) == 0 or rep is None or not len(rep):
@@ -125,6 +127,7 @@ def main():
                        index=pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]))).sort_index()
         sh = sh[~sh.index.duplicated(keep="last")].reindex(master, method="ffill")
         px = df["Close"].reindex(master, method="ffill")
+        px = px * price_basis._future_split_factor(splits.get(t, {}), master).to_numpy(dtype=float)   # as-traded: PIT shares x split-ADJUSTED close understated pre-split caps
         mcap_cols[t] = sh * px
         shares_daily[t] = sh
     mcap_panel = pd.DataFrame(mcap_cols)

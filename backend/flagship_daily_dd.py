@@ -9,7 +9,7 @@ Reads .data/studies/flagship_history.json (the wired tl_rsi flagship, 104,939%).
 -> prints daily vs monthly DD + worst episodes; BacktestResult[flagship_daily_dd].
 Run: docker exec -w /app rotation-backend-1 python -u flagship_daily_dd.py
 
-Caveat: uses each name's (split/div-adjusted) daily CLOSE in its LOCAL currency — a single name's daily return
+Caveat: uses each name's (split-adjusted, price-only: no dividends) daily CLOSE in its LOCAL currency — a single name's daily return
 is ~FX-invariant intra-month, so this is a faithful DD for the US/CA-heavy book (FX drift over a month is
 immaterial to trough depth). Delisted-mid-hold names hold their last traded price (matches _ret_delist)."""
 import os, sys, json, warnings
