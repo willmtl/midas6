@@ -15041,3 +15041,14 @@ with delisted names kept, so stocks that crashed and kept going (to zero, bought
   3. Volume >= 1.3x, 2% / 3% days + volume + prior-day high + QQQ < 20d.
   4. By sector (tech vs the rest) and by year.
 - Adopt any change only if it holds on this universe in both periods.
+
+### 2026-12-22 Playbook on HOOD, COIN, CBRS (Yahoo; recent IPOs, not in ST; playbook exit / 63-session close)
+- HOOD (2021-07 IPO): 2025-04-09 2nd dip < 35 + 4% day (+23.5%, vol 2.0x): +21.3% / +144%. RSI first < 25 in Nov 2021 - Jan 2022
+  (-59..-82% from the IPO high): 5 signals, playbook -35, -28, -24, +20, -14%; 63d -61..-16%. 2026-11-20 RSI25: +6.2%.
+- COIN (2021-04 IPO): 2021-05 4% day -7.1%; 2022-01 2nd dip < 30 (vol 0.86x, LOW VOL) -1.8% / 63d -38.7%; 2022-05 RSI25 -20.5%;
+  2026-02 RSI25 x2 +10.7 / +20.0% (63d +7.6 / +37.9%); 2026-11-20 RSI25 (-63%) -14.3% so far.
+- CBRS (data from 2026-05-14): 2026-06 / 07 4% days -17.2 / +20.0%; 2026-10-19 RSI25 -11.9%; 2026-11-05 RSI25 (-74%) +20.0%, +50% so far.
+Read: on young, high-volatility names the RSI-first-25 rule fires while the stock is still falling and repeats down a
+post-IPO collapse (HOOD 2021-22: 4 of 5 lost, -14..-35%). "Drop from the 1y high" there is a drop from the IPO peak; volume
+ratio is n/a for the first 50 sessions. The 4% rules did better (HOOD 2025 +21%). Supports smaller size / a waiting rule for
+RSI25 on names with < 2 years of history; test on the PIT universe (IPOs within 2 years vs older), TODO.
