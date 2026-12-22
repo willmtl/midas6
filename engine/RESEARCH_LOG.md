@@ -12030,6 +12030,13 @@ markets, all positive excess: QQQ +4.49, IWM +1.18, EFA +2.30, EWJ +1.13, EWG +3
 markets; misses 1998-09 +6.4, 2010-09 +9.0, 2019-02 +3.2, 2019-06 +7.0. Verdict: tradable as a low-turnover overlay
 (tax-advantaged account), small effective sample.
 
+## 2026-12-21 Feb/Jun/Sep-below-MA rule mixed with the live stack (engine/experiments/month_seasonality5.py -> engine/reports/month_seasonality5.md)
+Stack A+3D take 4x 2020-03 to 2026-12. Flagged months only 2022-02/06/09 (QQQ); stack +5.3 / -0.9 / +5.7% while QQQ
+-4.5 / -8.9 / -10.5%. Gating the stack to T-bills: 42.76% / Sh 2.30 vs 44.90 / 2.36 (half: 43.85 / 2.34), DD
+unchanged -11.0%: refuted. As a 20% sleeve the rule beats B&H of the same index (QQQ 40.93 / 2.26 vs 39.93 / 2.20;
+SPY 39.57 vs 38.82) but 20% T-bills is best on Sharpe (35.62 / 2.41 / -8.8%). Use: only on plain index exposure held
+outside the stack.
+
 ## 2026-12-21 Covered calls on the 4% day pullback10 swing trades (`swing_wheel/swing_calls.py`, report engine/reports/swing_calls.md)
 97 of 162 trades with chains. Every policy (call at +20% to exit, weekly +3/5/8% OTM, on red day while up >= 3% as the
 1h/4h momentum proxy, 2-day +1% OTM) cuts the big wins (IS >= +15% share 49% -> 15-44%) and leaves the worst trade.
