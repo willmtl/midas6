@@ -2862,3 +2862,30 @@ at the ask with each sale.
 | spread 0.35/0.05, 1.2% | 114 | -81.4 | -16.8 | 14 | -25.7 | -9.5 |
 
 The long call costs more than the tail it saves and does not let a higher delta through. Refuted.
+
+## Covered calls: one call at the target, and refinements of the rule (2026-12-22)
+
+**One call per trade at the target** (`swing_cc_target.py`, `swing_cc_target_hold.py`): sell one call at the 15:50 bid on the entry day, strike nearest at or above entry x (1 + m), first expiry after 21 sessions. Bought back at the 15:55 ask on the exit day, or held to expiry. Sum of trade-return changes, pt:
+
+| Strike | IS buy back | OOS buy back | IS hold | OOS hold |
+|---|---|---|---|---|
+| +10% | -347 | -138 | -329 | -128 |
+| +15% | -228 | -76 | -207 | -67 |
+| +20% | -137 | -31 | -119 | -11 |
+| +25% | -82 | -13 | -96 | +23 |
+
+The losses all come from trades that hit the +20% target (IS 47 trades, -372 pt at +10%). The other trades gain only +25 to +37 pt. A one-month call caps the winners that make the strategy. Refuted.
+
+**Refinements of the rule** (`swing_cc_better3.py`, buyback settlement):
+
+| Variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule (bid >= 0.8%) | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| skip when trade up >= 15% | 40 | +31.1 | -2.4 | 6 | +2.1 | -0.7 |
+| skip when trade up >= 10% | 30 | +29.2 | 0.0 | 5 | +2.8 | 0.0 |
+| skip when trade up >= 5% | 20 | +22.5 | 0.0 | 2 | +0.8 | 0.0 |
+| trade below entry: bid >= 0.4% | 85 | +32.0 | -3.7 | 20 | +3.6 | -1.7 |
+| trade below entry: bid >= 0.6% | 55 | +34.4 | -3.7 | 8 | +3.4 | -0.7 |
+| skip up >= 10% + below entry 0.6% | 39 | +28.7 | -3.7 | 7 | +4.1 | 0.0 |
+
+Nothing beats the rule in-sample. **Skip sales once the trade is up >= 10%** is the safe variant: no trade ever loses money to a call (worst change 0.0 IS and OOS), for -5.7 pt IS. A lower bid floor while the trade is below entry adds calls but not profit.

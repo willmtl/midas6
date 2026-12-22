@@ -104,10 +104,13 @@ def earn_dates(t):
 def earn_in(t, ts):   # report date between the sale session and 2 sessions later (covers the 1-2 session expiry)
     d = ts.tz_localize(None).normalize(); e = CAL[min(CAL.get_loc(d) + 2, len(CAL) - 1)]
     return ((earn_dates(t) >= d) & (earn_dates(t) <= e)).any()
-def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2, dt=.20, dt2=None, legs=(), far=False):
+def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2, dt=.20, dt2=None, legs=(), far=False, max_up=None, prem_down=None):
     """The rule: n (2) green 1h bars and bid >= prem of spot, or 1h RSI > rsi; one call at a time; earnings windows skipped."""
-    c = sorted(run(x, f, dc, en, green(n), lambda iv, rv, p: p >= prem, dt, far) + run(x, f, dc, en, lambda f: f.rsi > rsi, dt=dt2 or dt, far=far)
+    up = f.set_index('end').up   # trade return at the sale bar; prem_down: bid floor while the trade is below entry
+    c = sorted(run(x, f, dc, en, green(n), lambda iv, rv, p: p >= prem, dt, far)
+               + (run(x, f, dc, en, lambda f: green(n)(f) & (f.up < 0), lambda iv, rv, p: p >= prem_down, dt, far) if prem_down else []) + run(x, f, dc, en, lambda f: f.rsi > rsi, dt=dt2 or dt, far=far)
                + [z for sg, pr in legs for z in run(x, f, dc, en, sg, lambda iv, rv, p, pr=pr: p >= pr, dt)], key=lambda z: z[0])
+    if max_up is not None: c = [z for z in c if up[z[0]] < max_up]
     keep, busy = [], None
     for z in c:   # one call at a time across the two legs (approx: a sale blocks 2 calendar days)
         if busy is None or z[0].normalize() > busy: keep.append(z); busy = z[0].normalize() + pd.Timedelta(days=2)
