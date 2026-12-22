@@ -13948,3 +13948,10 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - swing_etf_dd: DTB3 now FRED-lagged. stack_synth_bear: DD clip.
 - Left: shooting_star/spy_gap_up full-sample demeaning; short_interest_index overlapping-window t; sleeve_sector_value delisted=0 (documented); spinoff IS base.
 - Stale until rerun: stack_iter_check report (any quote from it after gate-grid runs may be gate-grid numbers), stack_regime/call_regime/long_call reports, stack_gate.csv/stack_gate2.csv and any "gating reaches Sharpe ~2.5" or gate-vs-grid comparison, split_drift (drift likely shrinks), stack_synth_bear DD, swing_etf_dd T-bill rows.
+
+## (89) 2026-12-22 bug sweep: engine/experiments ex_08
+- swing_wheel/stack_overlay "book DD cut" overlay: drawdown without the CAP base, so early losses below CAP never triggered; now clip(lower=CAP). The book-DD -> 50% rows change; vol-target, QQQ-trend, beta-hedge rows unaffected.
+- swing_wheel/long_only_streams: st() DD clip (also used by long_only_streams2, no_short_combo); DTB3 cash rate now FRED-lagged.
+- tick_stops: DD clip (DD only; P&L unchanged).
+- Left: top_pit drops NVDA/BABA/TSM/ASML/SKHY by design, so largecap_criteria's top100_pit.json lacks NVDA and `top_pit.py 10` would overwrite top10_pit.json built with NVDA; treasury_auction IEI overlapping 5d windows (verdict "nothing"); swing_longcalls intrinsic fallback marks; swing_cc_size 2-bar frame misses 15:30 bar; swing_why docstring.
+- Stale until rerun: stack_overlay book-DD rows, long_only_streams/2/no_short_combo (DD; Sharpe/CAGR slightly), tick_stops DD.
