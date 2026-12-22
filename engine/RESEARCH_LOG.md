@@ -14168,3 +14168,8 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 ## (97) 2026-12-22 4%-day sleeve funded by margin vs from the stack (`swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
 - Margin (T-bill + 1.5%, stack keeps 100%): +2.5-3 CAGR, -0.1 Sharpe, ~-0.6 DD vs funding the slots from the stack. c0 a1 m1: 42.6 / 2.26 / -9.9 from stack, 45.1 / 2.15 / -10.5 on margin (OOS 2.06 vs 2.00). c3 mid: 49.3 / 2.45 vs 52.3 / 2.34.
 - Funding from the stack has the better Sharpe; margin is plain leverage. Up to +30% borrowing on top of the stack.
+
+## (98) 2026-12-22 allocation by market condition (`swing_wheel/stack_regime.py`, `stack_regime_alloc.py`, report engine/reports/stack_regime_alloc.md)
+- Stack earns most at VIX >= 20 / QQQ < 200d; low-VIX flips IS vs OOS.
+- **Regime rules refuted**: IS picks halve the stack in high-vol regimes, IS Sharpe 3.0-3.15 but OOS 2.04-2.57 vs static 2.31-2.52, CAGR -8 to -14. Vol targeting: no gain either.
+- Best stays static stack + sleeve + 30% shells (fee 20%): c0 40.7 / 2.64 / -7.7 (OOS 2.31); c3 mid 45.3 / 2.80 (OOS 2.52, needs near-mid calendar fills).
