@@ -117,3 +117,8 @@ superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
   same direction as before.
 - Caveat on every round-3 rerun of a stock cross-section (xs_52wk_low included): tickers whose pre-Polygon history is not cached
   are now dropped on 402, so the universe can be smaller than in the original run. Shifts of that size are not evidence of a bug fix.
+- **return_seasonality** (top 500), finished; partial-Dec-2026 fix in. Now 118 months for every signal (5-year signals had 60-84 before).
+  Q5-Q1 next-month, all | <=2021 | 2022+: same month last year +0.53% t +1.2 | +0.51% t +0.9 | +0.55% t +0.8;
+  same month 5y mean +0.05% t +0.1; other months 5y mean +1.11% t +2.0 | +1.51% t +2.1 | +0.70% t +0.8; same minus other -0.31% t -0.8.
+  Verdict unchanged: no same-month seasonality (Heston-Sadka). "Other months" is plain 5-year momentum, t 2.0 overall from the
+  <=2021 half, not significant 2022+; nothing to trade.
