@@ -15103,3 +15103,12 @@ By year (all names): 2020 543 trades +13.0%, 2022 285 +2.4%, 2023 75 +7.2%, 2024
   TFC, WSM: five regional / consumer banks.
 TODO (other machine): same with delisted names (PIT 500), as logged above; consider widening the scanner universe from ST to the
 current index once PIT confirms.
+
+### 2026-12-22 TODO: allocation between the QQQ wheel and the swing book (untested; proposal in use until then)
+Proposal: wheel 5 QQQ contracts (~80%), swing sleeve ~20% = 2 slots of ~10%; deep-crash (-50%+) signals at half size; RSI25 on
+names listed < 2 years skipped; max 2 swing positions per sector; no margin. In sell-offs (QQQ below its 200d, many signals)
+do not reopen expiring wheel puts and move up to 4-5 slots into swing trades. Problem to measure: swing signals cluster
+exactly when the wheel's puts are under water (2020, 2022), so both want cash at the same time.
+Test (engine + ThetaData QQQ chains 2020-03..2025-12, swing trades from spx.pkl / PIT 500): wheel-only vs fixed sleeves
+{0, 20, 40%} vs the dynamic switch; report CAGR, max drawdown, worst month, cash shortfall days (assignment while swing slots
+are full), CAD-reported.
