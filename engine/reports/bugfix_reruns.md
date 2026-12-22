@@ -111,3 +111,9 @@ superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
   Verdict unchanged: stocks at their 52-week low lag a little, never significant OOS; nothing to trade.
 - **ipo_lockup**: dropped at exactly 1 h again (deck-stack exec limit, no PYEXIT); rerun queued with its bars now cached.
 - **gap_count_month** part B: hit the 2 h timeout on 402 retries; rerun queued after the `_get` fix.
+- **breakout_entry**, finished but NOT comparable: 165 breakout events vs 502 in `engine/reports/breakout_entry.txt`. It loads each
+  ticker's bars from 2004 (EODHD history); tickers with no cached 2004 file now get 402 and are skipped (`except: continue`).
+  Kept the old report; rerun needs a paid EODHD plan. In the 165 kept: 60d vs SPY median -2.5% at offset -5 (all 3556 spikes: -0.0%),
+  same direction as before.
+- Caveat on every round-3 rerun of a stock cross-section (xs_52wk_low included): tickers whose pre-Polygon history is not cached
+  are now dropped on 402, so the universe can be smaller than in the original run. Shifts of that size are not evidence of a bug fix.
