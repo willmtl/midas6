@@ -27,10 +27,11 @@ def go(lbl, physical=False, **kw):
         r[i], a = settle(G.loc[i], c, en, physical); asg += a
     h = lambda m: f"calls {n[m].sum():3d} sum {(r[m] - base[m]).sum() * 100:+6.1f} big {(base[m] >= .15).mean() * 100:.0f}%->{(r[m] >= .15).mean() * 100:.0f}% worst {r[m].min() * 100:6.1f} worst change {(r[m] - base[m]).min() * 100:+5.1f}"
     print(f"{lbl:42s} IS {h(~oos)} | OOS {h(oos)} | assigned/bought back (n with a quote: see buyback) {asg}", flush=True)
-go('rule, cash shortcut')
-go('rule, physical assignment', physical='assign')
-go('rule, buy back ITM at 15:50 ask on expiry day', physical='buyback')
-for p in (.006, .008): go(f'bid >= {p:.1%}', physical='buyback', prem=p)
-for v in (75, 80, 82, 200): go(f'RSI > {v}' + (' (RSI leg off)' if v == 200 else ''), physical='buyback', rsi=v)
-go('3 green bars', physical='buyback', n=3)
-go('3 green bars, bid >= 0.6%', physical='buyback', n=3, prem=.006)
+if __name__ == '__main__':
+    go('rule, cash shortcut')
+    go('rule, physical assignment', physical='assign')
+    go('rule, buy back ITM at 15:50 ask on expiry day', physical='buyback')
+    for p in (.006, .008): go(f'bid >= {p:.1%}', physical='buyback', prem=p)
+    for v in (75, 80, 82, 200): go(f'RSI > {v}' + (' (RSI leg off)' if v == 200 else ''), physical='buyback', rsi=v)
+    go('3 green bars', physical='buyback', n=3)
+    go('3 green bars, bid >= 0.6%', physical='buyback', n=3, prem=.006)
