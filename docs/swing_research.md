@@ -2879,3 +2879,108 @@ at the ask with each sale.
 | spread 0.35/0.05, 1.2% | 114 | -81.4 | -16.8 | 14 | -25.7 | -9.5 |
 
 The long call costs more than the tail it saves and does not let a higher delta through. Refuted.
+
+## Covered calls: one call at the target, and refinements of the rule (2026-12-22)
+
+**One call per trade at the target** (`swing_cc_target.py`, `swing_cc_target_hold.py`): sell one call at the 15:50 bid on the entry day, strike nearest at or above entry x (1 + m), first expiry after 21 sessions. Bought back at the 15:55 ask on the exit day, or held to expiry. Sum of trade-return changes, pt:
+
+| Strike | IS buy back | OOS buy back | IS hold | OOS hold |
+|---|---|---|---|---|
+| +10% | -347 | -138 | -329 | -128 |
+| +15% | -228 | -76 | -207 | -67 |
+| +20% | -137 | -31 | -119 | -11 |
+| +25% | -82 | -13 | -96 | +23 |
+
+The losses all come from trades that hit the +20% target (IS 47 trades, -372 pt at +10%). The other trades gain only +25 to +37 pt. A one-month call caps the winners that make the strategy. Refuted.
+
+**Refinements of the rule** (`swing_cc_better3.py`, buyback settlement):
+
+| Variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule (bid >= 0.8%) | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| skip when trade up >= 15% | 40 | +31.1 | -2.4 | 6 | +2.1 | -0.7 |
+| skip when trade up >= 10% | 30 | +29.2 | 0.0 | 5 | +2.8 | 0.0 |
+| skip when trade up >= 5% | 20 | +22.5 | 0.0 | 2 | +0.8 | 0.0 |
+| trade below entry: bid >= 0.4% | 85 | +32.0 | -3.7 | 20 | +3.6 | -1.7 |
+| trade below entry: bid >= 0.6% | 55 | +34.4 | -3.7 | 8 | +3.4 | -0.7 |
+| skip up >= 10% + below entry 0.6% | 39 | +28.7 | -3.7 | 7 | +4.1 | 0.0 |
+
+Nothing beats the rule in-sample. **Skip sales once the trade is up >= 10%** is the safe variant: no trade ever loses money to a call (worst change 0.0 IS and OOS), for -5.7 pt IS. A lower bid floor while the trade is below entry adds calls but not profit.
+
+## Covered calls: early buyback when the stock rises but the call is still in profit (2026-12-22)
+
+`swing_cc_defend.py`: for each call the rule sells, check every 5m bar after the sale until 15:50 on the expiry day (or the trade's exit day, if earlier). Buy the call back at the ask once the trigger fires and the ask is still below the sale bid. Real ThetaData 5m quotes for every session the call is open. Sum of trade-return changes, pt:
+
+| Trigger | IS sum | OOS sum | Closed early | Worst change |
+|---|---|---|---|---|
+| rule (hold) | +34.9 | +2.1 | 0 | -2.4 |
+| stock up >= 1% | +25.0 | +1.0 | 33 | -2.4 |
+| stock up >= 2% | +25.9 | +1.1 | 24 | -2.4 |
+| stock up >= 3% | +28.1 | +1.2 | 19 | -2.4 |
+| stock up >= 4% | +30.9 | +0.9 | 13 | -2.4 |
+| stock 33% of the way to the strike | +22.4 | +0.1 | 33 | -2.4 |
+| stock 50% of the way | +24.5 | +0.7 | 30 | -2.4 |
+| stock 75% of the way | +31.6 | +0.7 | 14 | -2.4 |
+
+Every trigger lowers profit IS and OOS, and none improves the worst trade: the losing calls go ITM without a window where they are still in profit. Most calls that are closed early would have expired worthless anyway, so the buyback only pays the ask spread and the remaining time value. Refuted: hold to expiry.
+
+## Covered calls: higher delta with the skip-when-up filter (2026-12-22)
+
+`swing_cc_better4.py`, buyback settlement. Does skipping sales once the trade is up rescue the 0.25/0.30 deltas? Sum of trade-return changes, pt:
+
+| Delta | Bid floor | Skip when up >= | IS sum | IS worst change | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule 0.20 | 0.8% | - | +34.9 | -2.4 | +2.1 | -0.7 |
+| 0.25 | 0.8% | - / 10% / 5% | +37.6 / +33.5 / +29.5 | -11.7 | -7.0 / -4.5 / -2.3 | -6.9 / -6.9 / -2.6 |
+| 0.25 | 1.0% | - / 10% / 5% | +40.6 / +31.5 / +23.9 | -11.7 | +1.1 / +1.8 / -0.2 | -1.3 |
+| 0.30 | 0.8% | - / 10% / 5% | +26.0 / +16.4 / +31.2 | -13.9 | -25.4 / -23.8 / -6.4 | -10.3 / -10.3 / -3.0 |
+| 0.30 | 1.0% | - / 10% / 5% | +53.9 / +42.6 / +43.6 | -7.6 / -7.6 / -5.2 | -12.0 / -8.2 / -3.8 | -8.6 / -8.6 / -4.5 |
+
+No. The skip removes calls but not the big losers: the worst change stays -11.7 at 0.25 and -7.6/-5.2 at 0.30. Higher-delta losses come from calls sold early in the trade, not near the target. The extra in-sample profit at 0.30/1.0% does not survive OOS. The 0.20 rule stands.
+
+## Covered calls: bid floor on the RSI leg, IV/RV gate, and the full check of skip-when-up-10% (2026-12-22)
+
+**RSI-leg bid floor and IV/RV gate** (`swing_cc_better5.py`, buyback settlement):
+
+| Variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| RSI leg bid >= 0.4% | 39 | +33.9 | -2.4 | 3 | +2.4 | 0.0 |
+| RSI leg bid >= 0.6..1.0% | 31 | +30.4 | -2.4 | 2 | +1.9 | 0.0 |
+| green leg IV >= 0.8 x 1h RV | 41 | +26.5 | -3.8 | 6 | +2.1 | -0.7 |
+| green leg IV >= 1.0 x RV | 30 | +21.8 | -0.2 | 5 | +1.4 | -0.7 |
+| green leg IV >= 1.2 x RV | 21 | +12.5 | -0.2 | 5 | +1.4 | -0.7 |
+| green leg IV >= 1.5 x RV | 18 | +10.7 | -0.9 | 5 | +1.4 | -0.7 |
+
+Neither beats the rule. The IV gate removes winners: high-IV calls are the ones that pay.
+
+**Skip sales once the trade is up >= X%: full check** (`swing_cc_skip10.py`). Per-trade change vs the trade without calls, pt. Helped/hurt = trades the calls improved or worsened (sum in brackets).
+
+| Variant | IS sum | IS helped | IS hurt | IS worst | OOS sum | OOS helped | OOS hurt | ex-2020 sum | top-3 share |
+|---|---|---|---|---|---|---|---|---|---|
+| rule | +34.9 | 29 (+37.5) | 3 (-2.6) | -2.4 | +2.1 | 5 (+2.8) | 1 (-0.7) | +11.8 | 38% |
+| skip up >= 6% | +23.8 | 14 | 1 (-0.0) | 0.0 | +0.8 | 2 | 0 | +4.2 | 55% |
+| skip up >= 8% | +27.2 | 18 | 1 (-0.0) | 0.0 | +2.8 | 5 | 0 | +7.1 | 45% |
+| **skip up >= 10%** | **+29.2** | **19** | **1 (-0.0)** | **0.0** | **+2.8** | **5** | **0** | **+8.1** | **42%** |
+| skip up >= 12% | +30.6 | 20 | 1 (-0.0) | 0.0 | +2.1 | 5 | 1 (-0.7) | +8.5 | 42% |
+| skip up >= 14% | +29.5 | 23 | 2 (-2.4) | -2.4 | +2.1 | 5 | 1 (-0.7) | +9.3 | 43% |
+| skip 10% + RSI leg bid >= 0.4% | +28.3 | 16 | 1 (-0.0) | 0.0 | +2.4 | 3 | 0 | +7.1 | 44% |
+
+Per year, sum in pt:
+
+| Year | rule | skip 6% | skip 8% | skip 10% | skip 12% | skip 14% |
+|---|---|---|---|---|---|---|
+| 2020 | 25.2 | 20.4 | 23.0 | 23.9 | 24.2 | 22.4 |
+| 2021 | 2.0 | 0.0 | 0.4 | 1.5 | 1.5 | 1.5 |
+| 2022 | 6.6 | 3.1 | 3.4 | 3.4 | 4.6 | 5.1 |
+| 2023 | 1.2 | 0.4 | 0.4 | 0.4 | 0.4 | 0.7 |
+| 2024 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 2025 | 1.2 | 0.8 | 1.9 | 1.9 | 1.2 | 1.2 |
+| 2026 | 0.9 | 0.0 | 0.9 | 0.9 | 0.9 | 0.9 |
+
+Verdict:
+- **Skip-when-up works as a safety rule:** from 8% to 12%, no trade is ever made worse by a call, in-sample or out-of-sample. 10% is in the middle of that plateau, so it is not a lucky threshold.
+- **The cost is real:** -5.7 pt in-sample, and -3.7 pt (+11.8 to +8.1) once 2020 is excluded. The cost falls on 2021-2022, where trades that rose 10%+ still let calls expire worthless.
+- **The OOS gain (+2.8 vs +2.1) is one call worth 0.7 pt.** Do not read it as an edge.
+- **2020 makes 72% of the rule's profit (25.2 of 34.9).** Outside 2020 the overlay is worth about +12 pt over 7 years, about 1-2 pt per year.
+- **Choose by preference:** the rule for the most premium, skip-at-10% if a call must never cost a trade money.

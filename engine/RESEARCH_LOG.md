@@ -14120,3 +14120,19 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - rsi_4h_study day_label uses ceil(6.5/tf) bars per day. test_h4_study: session-aligned test + new resample_dst test (8/8 pass; test_h4_c_indicators 3/3, test_h4_c_upside 2/2).
 - Fix has no effect until the cache is rebuilt: get_4h returns cached files. Move .data/intraday/{4h,8h,12h} aside, refetch with ID.get_4h(t,5,True) for every ticker (EODHD key, ~1742 tickers), then rsi_4h_study.py --no-fetch. Do the cache loop before h4_c_live_scan runs (it refreshes with only 1y).
 - RERUN after rebuild: h4_study, h4_on_signals_study, rsi_4h_study, all h4_c_* (upside/indicators/conviction/enhance/ema/final/portfolio/regime/short/options/optstrat/fees/liquidfloor/volpick), h4_vol_*, backend/candle_ta_h4_study, backend/a_*.py. LIVE h4_c_live_scan: expected returns (h4_c_upside) and steep_4x weights (h4_c_enhance/ema) need recalibrating; RECENT_BARS=2 now = exactly one session; ev_open_gap now always the 09:30-13:30 bar.
+
+## (96) 2026-12-22 covered calls on the 4% day trades: one call at the target, rule refinements (`swing_wheel/swing_cc_target.py`, `swing_cc_target_hold.py`, `swing_cc_better3.py`, report engine/reports/swing_cc_intraday.md)
+- One call per trade at entry +10..+25%, about 1 month: IS -347..-82 pt, OOS -138..-13 (held to expiry: +25% OOS +23, IS -96). Losses come from trades that hit the target. Refuted.
+- Skip sales when the trade is up >= 15/10/5%: IS +31.1/+29.2/+22.5 vs the rule's +34.9. At 10% and above, no trade loses to a call (worst change 0.0 IS/OOS).
+- Lower bid floor (0.4/0.6%) while the trade is below entry: IS +32.0/+34.4. No gain.
+
+## (97) 2026-12-22 covered calls on the 4% day trades: early buyback while the call is still in profit (`swing_wheel/swing_cc_defend.py`, report engine/reports/swing_cc_intraday.md)
+- Buy back once the stock is up 1-4% from the sale (or 33-75% of the way to the strike) while the ask is below the sale bid: IS +22.4..+31.6, OOS +0.1..+1.2 vs hold +34.9 / +2.1. The worst change stays -2.4. Refuted: hold to expiry.
+
+## (98) 2026-12-22 covered calls on the 4% day trades: delta 0.25/0.30 plus skip-when-up (`swing_wheel/swing_cc_better4.py`, report engine/reports/swing_cc_intraday.md)
+- Skipping sales once the trade is up 10%/5% does not fix the higher deltas: the worst change stays -11.7 at 0.25, and every 0.30 variant loses OOS (-3.8..-25.4). The 0.20 rule stands.
+
+## (99) 2026-12-22 covered calls on the 4% day trades: RSI-leg bid floor, IV/RV gate, full check of skip-when-up (`swing_wheel/swing_cc_better5.py`, `swing_cc_skip10.py`, report engine/reports/swing_cc_intraday.md)
+- RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
+- Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
+- 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.

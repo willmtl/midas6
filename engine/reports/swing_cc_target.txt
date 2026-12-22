@@ -1,0 +1,29 @@
+  chain_5m META 2020-03-12 2021-07-16: No data found for: option_history_quote(FB,2021-07-16,5m,2020-03-12,*,both,09:30
+  chain_5m META 2020-03-17 2021-07-16: No data found for: option_history_quote(FB,2021-07-16,5m,2020-03-17,*,both,09:30
+  chain_5m FI 2020-03-19 2020-05-15: No data found for: option_history_quote(FI,2020-05-15,5m,2020-03-19,*,both,09:30
+  chain_5m FISV 2020-03-19 2020-05-15: No data found for: option_history_quote(FISV,2020-05-15,5m,2020-03-19,*,both,09:
+  chain_5m RTN 2020-05-01 2020-05-08: No data found for: option_history_quote(RTN,2020-05-08,5m,2020-05-01,*,both,09:3
+  chain_5m META 2020-04-06 2021-07-16: No data found for: option_history_quote(FB,2021-07-16,5m,2020-04-06,*,both,09:30
+  chain_5m TSLA 2026-04-06 2026-05-06: No data found for: option_history_quote(TSLA,2026-05-06,5m,2026-04-06,*,both,09:
+strike +10% IS  n 107 sum -347.2 bid avg 2.91% big 50%->16% worst change -17.1 win 41% | target hit: n 47 sum -372.1 | other exits sum +24.9 | ex-2020 sum -80.2
+strike +10% OOS n  43 sum -138.1 bid avg 2.18% big 51%->16% worst change -11.7 win 37% | target hit: n 18 sum -138.2 | other exits sum +0.1 | ex-2020 sum -138.1
+strike +15% IS  n 107 sum -228.2 bid avg 1.76% big 50%->32% worst change -14.0 win 48% | target hit: n 47 sum -265.4 | other exits sum +37.1 | ex-2020 sum -37.7
+strike +15% OOS n  43 sum  -75.8 bid avg 1.22% big 51%->40% worst change  -9.1 win 40% | target hit: n 18 sum -82.9 | other exits sum +7.1 | ex-2020 sum -75.8
+strike +20% IS  n 102 sum -137.4 bid avg 1.13% big 52%->42% worst change -11.3 win 50% | target hit: n 46 sum -165.6 | other exits sum +28.2 | ex-2020 sum -16.7
+strike +20% OOS n  41 sum  -30.9 bid avg 0.68% big 54%->49% worst change  -7.3 win 49% | target hit: n 18 sum -37.0 | other exits sum +6.1 | ex-2020 sum -30.9
+strike +25% IS  n  94 sum  -82.0 bid avg 0.82% big 51%->41% worst change -12.3 win 53% | target hit: n 42 sum -101.0 | other exits sum +19.0 | ex-2020 sum -4.9
+strike +25% OOS n  40 sum  -12.5 bid avg 0.39% big 52%->50% worst change  -5.1 win 48% | target hit: n 17 sum -16.2 | other exits sum +3.7 | ex-2020 sum -12.5
+ Container deck-rotation-5df245-backend-run-4dfb308b392a Creating 
+ Container deck-rotation-5df245-backend-run-4dfb308b392a Created 
+skip FISV_old 2020-03-19 single positional indexer is out-of-bounds
+skip RTN 2020-04-02 single positional indexer is out-of-bounds
+skip XYZ 2021-12-29 single positional indexer is out-of-bounds
+skip XYZ 2023-10-16 single positional indexer is out-of-bounds
+hold to expiry, strike +10% IS  n 107 sum -329.0 big 50%->21% worst change -34.7 | target trades n 47 sum -353.8 worst -34.7 | ex-2020 -144.9
+hold to expiry, strike +10% OOS n  43 sum -127.5 big 51%->14% worst change -11.8 | target trades n 18 sum -127.6 worst -11.8 | ex-2020 -127.5
+hold to expiry, strike +15% IS  n 107 sum -206.7 big 50%->44% worst change -35.5 | target trades n 47 sum -243.8 worst -35.5 | ex-2020 -104.9
+hold to expiry, strike +15% OOS n  43 sum  -67.4 big 51%->47% worst change -12.7 | target trades n 18 sum -74.5 worst -12.7 | ex-2020 -67.4
+hold to expiry, strike +20% IS  n 102 sum -119.4 big 52%->44% worst change -36.4 | target trades n 46 sum -147.7 worst -36.4 | ex-2020 -88.6
+hold to expiry, strike +20% OOS n  41 sum  -10.9 big 54%->46% worst change -13.3 | target trades n 18 sum -17.0 worst -13.3 | ex-2020 -10.9
+hold to expiry, strike +25% IS  n  94 sum  -95.5 big 51%->38% worst change -36.7 | target trades n 42 sum -114.5 worst -36.7 | ex-2020 -82.8
+hold to expiry, strike +25% OOS n  40 sum  +22.5 big 52%->45% worst change -13.6 | target trades n 17 sum +18.8 worst -13.6 | ex-2020 +22.5
