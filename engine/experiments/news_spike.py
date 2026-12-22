@@ -63,7 +63,7 @@ def main(kw=False):
                 for hold in (5, 21, 63):
                     r = side * ic.book(y, hold, sess, cl, op)
                     # OOS levels from the 2023 close so stats() (base = first level) keeps the first 2024 return
-                    a_, b_ = stats((1 + r["2021-07-01":"2023-12-31"]).cumprod()), stats((1 + r.iloc[len(r[:"2023-12-31"]) - 1:]).cumprod())
+                    a_, b_ = stats(ic.eq(r["2021-07-01":"2023-12-31"])), stats((1 + r.iloc[len(r[:"2023-12-31"]) - 1:]).cumprod())
                     rows.append(dict(mult=mult, size=size, side=side, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                                      oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     t = pd.DataFrame(rows)

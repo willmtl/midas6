@@ -97,7 +97,7 @@ def main():
     if "tmr" in what:
         print("-- 4 tomorrow-open delta for puts")
         for m in ("all", "gap"):
-            run(bt, f"tomorrow delta ({m})", TMR=m)
+            TMRLOG.clear(); run(bt, f"tomorrow delta ({m})", TMR=m)
             g = pd.DataFrame(TMRLOG); ch = g[g.k0 != g.k1]
             print(f"    {len(g)} puts, strike changed {len(ch)} ({(ch.days > 1).sum()} before a weekend/holiday), "
                   f"mean shift {((ch.k1 - ch.k0) / ch.spot).mean() * 100:+.2f}% of spot")

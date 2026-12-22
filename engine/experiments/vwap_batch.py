@@ -68,7 +68,10 @@ for tk in ('QQQ', 'SPY'):
     line('   rel vol > 2.0', (s30 * rr - COST).where(rv > 2.0))
     line('   rel vol < 0.8', (s30 * rr - COST).where(rv < .8))
     above = D.close > D.vwap_close
-    nxt = D.close.shift(-1) / D.close - 1; ovn = D.open.shift(-1) / D.close - 1
+    dv = data.dividends(tk)   # raw 5-min prices: add the next day's ex-dividend cash back (holder keeps it)
+    dvn = (pd.Series(dv.cash_amount.values, pd.to_datetime(dv.ex_dividend_date)).groupby(level=0).sum()
+           if len(dv) else pd.Series(dtype=float)).reindex(D.index).fillna(0).shift(-1)
+    nxt = (D.close.shift(-1) + dvn) / D.close - 1; ovn = (D.open.shift(-1) + dvn) / D.close - 1
     line('4. next day c/c, close above VWAP', nxt.where(above))
     line('   next day c/c, close below VWAP', nxt.where(~above))
     line('   overnight, close above VWAP', ovn.where(above))
@@ -88,4 +91,4 @@ for tk in ('QQQ', 'SPY'):
         x = (ovn - COST).where(m, 0).fillna(0)
         e = (1 + x).cumprod()
         print(f"   book overnight {k:11s}: CAGR {(e.iloc[-1] ** (252 / len(x)) - 1) * 100:5.1f}% Sharpe "
-              f"{x.mean() / x.std() * 252 ** .5:.2f} DD {(e / e.cummax() - 1).min() * 100:5.1f}% in {m.mean():.0%} of nights")
+              f"{x.mean() / x.std() * 252 ** .5:.2f} DD {(e / e.cummax().clip(lower=1) - 1).min() * 100:5.1f}% in {m.mean():.0%} of nights")

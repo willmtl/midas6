@@ -15,7 +15,7 @@ COST = 1e-4
 def show(x):
     def one(s):
         return (f"CAGR {((1 + s).prod() ** (252 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 252 ** .5:+.2f} "
-                f"DD {((1 + s).cumprod() / (1 + s).cumprod().cummax() - 1).min() * 100:6.1f}%")
+                f"DD {((1 + s).cumprod() / (1 + s).cumprod().cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 

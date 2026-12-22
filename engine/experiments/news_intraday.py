@@ -48,7 +48,7 @@ def main():
         r = n.groupby("date").net.sum().div(K).reindex(sess).fillna(0)
         print(name, "mean/trade", f"{n.net.mean():+.3%}", n.groupby([n.date.dt.year, n.sent]).net.mean().round(4).to_dict())
         for nm, sl in (("2021-06..2023", slice(None, "2023-12-31")), ("2024+", slice("2024-01-01", None))):
-            s = stats((1 + r[sl]).cumprod())
+            s = stats(pd.concat([pd.Series([1.0], [r[sl].index[0] - pd.Timedelta(days=1)]), (1 + r[sl]).cumprod()]))   # base before the first session
             print(f"  {nm:14} CAGR {s['cagr']:+.1%} Sharpe {s['sharpe']:.2f} DD {s['max_dd']:+.1%}")
 
 

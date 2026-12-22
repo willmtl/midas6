@@ -2866,3 +2866,39 @@ add calls cut profit: 1 green + bid >= 1.0% IS +28.3; 3 green + bid >= 0.6% IS +
 IS +16.3 (worst change -11.5); day >= +5% any bid IS -21.5 (big share 52 -> 49%); any bar bid >= 1.5% IS +29.0.
 
 Verdict: the 0.20-delta rule stays. It sells about every third trade; the other sale moments tested give the premium back.
+
+## Covered calls: where the rule makes its money, and call spreads (2026-12-22)
+Where the rule makes its money (`swing_cc_anatomy.py`, `swing_cc_anatomy.txt`; the 52 calls of the final rule, buyback
+settlement, P&L in pt of the trade)
+
+**The 2-green-bars leg is the rule: 33 calls, +32.3 pt, 94% expired worthless. The RSI > 78 leg adds only +4.7 on 19 calls.**
+
+| leg | calls | sum | mean | worst | expired worthless |
+|---|---|---|---|---|---|
+| 2 green 1h bars + bid >= 0.8% | 33 | +32.3 | +0.98 | -2.40 | 94% |
+| 1h RSI > 78 | 19 | +4.7 | +0.25 | -0.72 | 84% |
+
+- The money comes from high-volatility stretches: the strike is > 6% above spot in 22 of the 52 calls (+17.6), mostly
+  March 2020 and XPEV 2022. While the trade is still below its entry (12 calls, +14.2) no call lost.
+- Calls sold when the trade was up 10-15% made least (11 calls, +1.2, worst -2.4).
+- Sale hour: all positive; the 14:30 bar best (6 calls, +1.35 mean, none lost).
+- 1 vs 2 sessions to expiry: both positive (11 calls +0.81 mean / 41 calls +0.68). Taking the 2-session expiry when both
+  are listed: identical result.
+- OOS 2024+ is thin because implied vol was low: 6 calls, +0.35 mean.
+- So the 2-green leg is the signal to keep; the RSI leg can be dropped at small cost (RSI leg off, 0.7% floor: IS +19.6
+  / OOS +2.5, settlement table above).
+
+Call spread instead of a bare call (`swing_cc_spread.py`, `swing_cc_spread.txt`): buy a further call (delta 0.05 or 0.10)
+at the ask with each sale.
+
+| short / long delta, bid floor | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| bare 0.20, 0.8% (rule) | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| spread 0.20/0.05, 0.8% | 46 | +21.2 | -2.6 | 6 | +0.2 | -0.8 |
+| spread 0.20/0.10, 0.8% | 46 | +9.1 | -4.5 | 6 | -5.2 | -2.8 |
+| bare 0.25, 1.0% | 54 | +40.6 | -11.7 | 6 | +1.1 | -1.3 |
+| spread 0.25/0.05, 1.0% | 54 | +21.7 | -12.4 | 6 | -0.7 | -1.4 |
+| bare 0.35, 1.2% | 114 | -43.7 | -16.5 | 14 | -20.4 | -9.2 |
+| spread 0.35/0.05, 1.2% | 114 | -81.4 | -16.8 | 14 | -25.7 | -9.5 |
+
+The long call costs more than the tail it saves and does not let a higher delta through. Refuted.

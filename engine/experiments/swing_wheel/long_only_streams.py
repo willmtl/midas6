@@ -7,7 +7,7 @@ import engine.data as D
 COST = 5e-4
 S = pd.read_csv('engine/.cache/stack_equity.csv', index_col=0, parse_dates=True)['A+3D take 4x, wait']
 sr = S.pct_change().dropna(); IDX = sr.index
-rf = (D.fred('DTB3').squeeze() / 100 / 252).reindex(pd.bdate_range('2018-01-01', IDX[-1])).ffill().bfill()
+rf = (D.fred('DTB3').squeeze().shift() / 100 / 252).reindex(pd.bdate_range('2018-01-01', IDX[-1])).ffill().bfill()
 
 def px(tk):  # newest cached bars file starting <= 2019 (no refetch); Polygon via D.bars only if none
     f = sorted([p for p in glob.glob(f'engine/.cache/bars/{tk}_*.parquet') if p.split('_')[-2] <= '2019-01-01'], key=lambda p: p.split('_')[-1])
@@ -20,7 +20,7 @@ def tr(tk):  # daily total return
     return b.adj_close.pct_change() + dv.reindex(b.index).fillna(0) / b.close.shift()
 
 def st(r):
-    f = lambda r: "%6.2f / %5.2f / %6.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    f = lambda r: "%6.2f / %5.2f / %6.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 def run(W, R):  # W target weights at close t (cols = assets), R daily returns -> stream daily returns on IDX
     W = W.reindex(R.index).ffill().fillna(0); h = W.shift().fillna(0)

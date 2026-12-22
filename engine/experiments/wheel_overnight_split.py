@@ -82,7 +82,7 @@ for right, k, x, f, last in pos:
                          err=(model - mo) / S[p] if src == 'quoted' else np.nan))
 busy = {d for *_, f, last in pos for d in sess[(sess > f) & (sess <= last)]}
 for p, d in zip(sess[:-1], sess[1:]):
-    if held[d] and held[p] and d not in busy and np.isfinite(O[d]):
+    if held[d] and d not in busy and np.isfinite(O[d]):
         rows.append(dict(d=d, src='-', state='shares no call', sh_on=O[d] / S[p] - 1, sh_in=(S[d] - O[d]) / S[p], op_on=0.0, op_in=0.0))
 r = pd.DataFrame(rows)
 r['net_on'], r['net_in'] = r.sh_on + r.op_on, r.sh_in + r.op_in

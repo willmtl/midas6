@@ -21,7 +21,7 @@ def stats(r):
     r = r.dropna()
     cagr = (1 + r).prod() ** (252 / len(r)) - 1
     eq = (1 + r).cumprod()
-    return f"CAGR {cagr * 100:5.1f}% Shp {r.mean() / r.std() * 252 ** .5:.2f} DD {(eq / eq.cummax() - 1).min() * 100:5.1f}%"
+    return f"CAGR {cagr * 100:5.1f}% Shp {r.mean() / r.std() * 252 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:5.1f}%"
 
 
 for tk in ('SPY', 'QQQ'):
