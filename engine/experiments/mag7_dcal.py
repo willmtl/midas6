@@ -35,27 +35,28 @@ def fred(series):
 data.fred = fred
 fmt = lambda e: "{cagr:7.2%} / {sharpe:5.2f} / {max_dd:7.2%}".format(**stats(e))
 
-for TK in sys.argv[1:] or [TK]:
-    print(f"\n######## {TK}")
-    bt = Backtest(dataclasses.replace(Config(), universe=[TK]), "2020-03-02")
-    df = dcal_weeks(bt, 0.15, TK)
-    ev = pd.to_datetime(data.earnings(TK).report_date).values
-    df["earn"] = [((ev >= np.datetime64(d)) & (ev <= np.datetime64(x))).any() for d, x in zip(df.index, df.x)]
-    for phi in (0.0, 0.5):
-        r = dcal_ret(df, phi)
-        print(f"\n== {TK} fill phi {phi} (0 = mid, 1 = natural); return on debit per cycle")
-        for name, m in (("all", r.index == r.index), ("IS", r.index < OOS), ("OOS", r.index >= OOS),
-                        ("earnings", df.earn.values), ("no earnings", ~df.earn.values)):
-            x = r[m]
-            print(f"{name:12s} n {len(x):3d} mean {x.mean():+7.1%} median {x.median():+7.1%} win {(x > 0).mean():4.0%} "
-                  f"<= -50% {(x <= -0.5).mean():4.0%} worst {x.min():+6.0%} best {x.max():+6.0%}")
-        top = r.sort_values(ascending=False)
-        print(f"sum of all cycles {r.sum():+.2f}, top 5 {top[:5].sum():+.2f}, without top 5 {top[5:].sum():+.2f}")
-        print("worst 5:", ", ".join(f"{d.date()} {v:+.0%}{' E' if df.earn[d] else ''}" for d, v in r.nsmallest(5).items()))
-        cash = pd.Series(1.0, bt.sessions)
-        hold = bt.t[TK].ind.adj.reindex(bt.sessions).ffill(); hold = hold / hold.iloc[0]
-        noe = overlay(hold, df[~df.earn], r[~df.earn.values], F)
-        for name, e in (("D alone, 3%/wk", overlay(cash, df, r, F)), (TK, hold), (f"{TK} + D 3%/wk", overlay(hold, df, r, F)),
-                        (f"{TK} + D no-earn", noe)):
-            e_oos = e[OOS:] / e[OOS:].iloc[0]
-            print(f"{name:16s} CAGR / Sharpe / DD {fmt(e)} | IS {fmt(e[:'2023'])} | OOS {fmt(e_oos)}")
+if __name__ == "__main__":
+    for TK in sys.argv[1:] or [TK]:
+        print(f"\n######## {TK}")
+        bt = Backtest(dataclasses.replace(Config(), universe=[TK]), "2020-03-02")
+        df = dcal_weeks(bt, 0.15, TK)
+        ev = pd.to_datetime(data.earnings(TK).report_date).values
+        df["earn"] = [((ev >= np.datetime64(d)) & (ev <= np.datetime64(x))).any() for d, x in zip(df.index, df.x)]
+        for phi in (0.0, 0.5):
+            r = dcal_ret(df, phi)
+            print(f"\n== {TK} fill phi {phi} (0 = mid, 1 = natural); return on debit per cycle")
+            for name, m in (("all", r.index == r.index), ("IS", r.index < OOS), ("OOS", r.index >= OOS),
+                            ("earnings", df.earn.values), ("no earnings", ~df.earn.values)):
+                x = r[m]
+                print(f"{name:12s} n {len(x):3d} mean {x.mean():+7.1%} median {x.median():+7.1%} win {(x > 0).mean():4.0%} "
+                      f"<= -50% {(x <= -0.5).mean():4.0%} worst {x.min():+6.0%} best {x.max():+6.0%}")
+            top = r.sort_values(ascending=False)
+            print(f"sum of all cycles {r.sum():+.2f}, top 5 {top[:5].sum():+.2f}, without top 5 {top[5:].sum():+.2f}")
+            print("worst 5:", ", ".join(f"{d.date()} {v:+.0%}{' E' if df.earn[d] else ''}" for d, v in r.nsmallest(5).items()))
+            cash = pd.Series(1.0, bt.sessions)
+            hold = bt.t[TK].ind.adj.reindex(bt.sessions).ffill(); hold = hold / hold.iloc[0]
+            noe = overlay(hold, df[~df.earn], r[~df.earn.values], F)
+            for name, e in (("D alone, 3%/wk", overlay(cash, df, r, F)), (TK, hold), (f"{TK} + D 3%/wk", overlay(hold, df, r, F)),
+                            (f"{TK} + D no-earn", noe)):
+                e_oos = e[OOS:] / e[OOS:].iloc[0]
+                print(f"{name:16s} CAGR / Sharpe / DD {fmt(e)} | IS {fmt(e[:'2023'])} | OOS {fmt(e_oos)}")

@@ -12446,6 +12446,8 @@ when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered 
 - Verdict: refuted, the QQQ edge does not carry to single names once fills are realistic; MSFT loses even at mid.
 - Caveats: weekly booking, not daily marks; pre-2024 rates are annual averages (FRED 403 here, ThetaData free tier rates 2024+ only).
 
+## 2026-12-22 QQQ D real leg spreads
+Measured QQQ calendar legs 2026-12-14..18 (`qqq_dcal_spreads.py`): leg spreads $0.05-0.34, round trip at natural 3.3-5.7% of debit (mean 4.5%). Edge at mid +3.41%/week, so natural fills lose (~-1.1%/wk), half-spread fills keep ~+1.2%/wk. D needs patient limits near mid. Report: `reports/qqq_dcal_spreads.md`.
 ### 2026-12-21 TODO for an agent with the stack/swing data: no-margin full mix, fixed and by market type (not tested)
 Needs `engine/.cache/stack_equity.csv` ("A+3D take 4x, wait", 15:50) and `engine/.cache/swing_entry.csv` (pullback10), both absent from
 the machine that wrote this. Inputs already in the repo or public: XLE / non-tech wheels `engine/reports/wheel_diversify_equity{,2,3}.csv`,
@@ -13247,3 +13249,81 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
   - Math: to lift the round-4 pick (OOS 2.53) to 3, a stream at corr .2 needs Sharpe 2.09; at corr .05 (commodity subset USO/UNG/SLV/GDX/FXE) 1.74. Single wheels run S0.5-1.05 and the commodity names cluster (USO/XOP/XLE, SLV/GDX), so roughly 3 independent bets: a basket at ~1.4 at best. The ETF wheel basket is very unlikely to reach 3 even once the key works.
 
 - **Brand spike success traits (2026-12-22):** `engine/experiments/brand_successes.py`, report `engine/reports/brand_successes.txt`, details `docs/brand_search_research.md`. 60d succ/fail 9.8/9.6%, 180d 19.1/22.1%. Edge (succ-fail) before 2016 +3.1, 2016+ -2.5 (180d +4.7 / -10.6): period dominates. Successes = high volatility / < $5 names that fail as often. Negative both periods: price > $100, 'airlines'/'flight' queries. No tradable trait; reason trait pending spike_why.
+## (56) 2026-12-22 TODO run (ThetaData list + untested ideas), part 1
+- FRED times out from the stack network. `engine/experiments/_fred_seed.py` seeds the data.fred() cache: DTB3 from ^IRX, VIX/VXN from Yahoo, DEXCAUS from CAD=X, CPIAUCSL from the DB. Delete engine/.cache/fred/ to use the real series. The backend image lacks exchange_calendars: install it with `pip --no-deps --target`.
+- Expiry buffer (`reports/expiry_buffer.md`): QQQ 5-min bars, 15:45->16:00 return, 1711 sessions from 2020-03.
+  - P(drop > 0.1%) 0.284, > 0.3% 0.092, > 0.5% 0.035, > 1% 0.006. Fridays: > 0.3% 0.079, > 0.5% 0.032.
+  - 2024+ is calmer: > 0.3% 0.059 vs 0.117 in 2020-23. Worst 2024+ -1.51%; worst 2020-23 -4.55%.
+  - A 0.3% buffer leaves about 1 expiry in 13 still able to finish ITM after 15:45. Strike-based miss counts for 0.20-delta puts still need the chains (pending).
+- Stack in long bear markets (`reports/stack_synth_bear.md`): synthetic BS at VXN x 1.421, flat vol.
+  - The model does NOT reproduce the real 2020-03+ stack (14.98 / 1.51 vs 44.90 / 2.36). Flat vol misprices the H put spread and the calendars, so read only the bear-window ranks.
+  - Dot-com max-DD window 2000-03..2001-01: stack -30.3%, wheel alone -35.7%. Removing each leg: no H -42.6%, no 3D -22.7%, no A -29.3%.
+  - GFC: stack -9.8% vs wheel -17.0% in 2008-09..10. Full GFC 36.38 / -9.76 / 2.30 vs wheel 29.79 / -18.36 / 1.49.
+  - Read: H is the crash protection; 3D deepens a slow bear (dot-com). Candidate: gate 3D off in a long downtrend. Untested on real chains.
+- Intraday states 2020+ (`reports/intraday_states_2020.md`): 30m/1h/4h states built from 5-min bars, 225 tests.
+  - 4 pass BH plus both halves. 4h close RSI<30 -> next close/close +1.16 / +1.29 pts (n 51). 1h down bars in a row -> next gap. 4h close location -> next gap (negative).
+  - The halves disagree overall: single-half |t|>2 hits h1 55, h2 15, against ~10 expected by chance.
+  - (a) Intraday momentum, first 30 min vs last 30 min: corr 0.122 in h1, -0.054 in h2; timing P&L ~0. Refuted after 2023.
+  - (b) Overnight vs intraday flipped: 2020-23 overnight 6.98%/yr vs intraday 11.43; 2024+ overnight 20.51 vs intraday -1.61.
+- Fear / breadth (`reports/fear_breadth_signals.md`, `backend/fear_breadth_signals.py`): PIT top-100 breadth, VIX/VIX3M, VVIX, SKEW, 108 tests.
+  - 9 pass, ALL on put-risk targets (next 5-session worst low, P(low5 < -3%)). None on the next 5-day return.
+  - Strongest: breadth200 in its low quintile -> P(low5 < -3%) +0.27 / +0.17 (t 7.9 / 3.7). Also breadth50 low, VIX high, VIX/VIX3M high and VIX 5d rise.
+  - Vol clustering, not edge. The overlapping 5-day windows inflate the t-stats.
+  - Left: whether breadth adds anything beyond VIX as a put-delta gate (needs a wheel run).
+
+## 2026-12-22 D only when liquid (entry-spread gate)
+`dcal_liquid.py`, QQQ/AAPL/TSLA: trading only the tightest 20%/40% entry-spread weeks does not help. QQQ quintiles are not in order (the widest-spread weeks earn the most at mid); the OOS gain from the 40% gate rests on its top 5 weeks and on spreads tightening after 2024; IS median at natural 0.0. AAPL/TSLA get worse with the gate. Refuted. QQQ D always-on: +4.6/+3.3 mid, +2.3/+1.1 half, ~0 natural (mean/median per cycle). The fill price is the lever. Report: `reports/dcal_liquid.md`. Also: `mag7_dcal.py` main loop is now under `__main__`.
+## (57) 2026-12-22 flagship forward-score audit (`docs/flagship_audit.md`, `reports/flagship_audit_run.md`)
+- No production `forward_ledger.jsonl` / `forward_score.json` on this host. The freeze has never written here, and `live_flagship_picks.json` was last written 2026-10-29. Stand-in: replay of the 122-month trace (2016-08..2026-11) scored from `core_candle` closes to 2026-12-11.
+- Old scorer (1544725) was badly wrong:
+  - Raw weight sums average 6.3 (median 7, max 15), so every month was magnified about 6x.
+  - Median month +19.5% vs +3.9% corrected; worst -118%; compounded equity went negative.
+  - Normalisation is almost the whole effect (mean -24.7pp/month). Exposure adds max 12.7pp (2021-01).
+- Corrected scorer (6e6cd06) at formation-close timing vs engine:
+  - Full: Sharpe 1.94 / Omega 5.56 vs 1.92 / 5.43; +29,514% vs +26,994%.
+  - IS 2020-23: Sharpe 1.75 vs 1.70.
+  - OOS 2024+: Sharpe 2.48 vs 2.43.
+  - The basis gap is a median 0.00pp; the largest gaps are weekend month-end entry shifts.
+- Big wins: dropping the top 5 months gives +7,076% (engine +6,792%). IS +181%, OOS +166% ex-top-5.
+- Scheduled freeze (day 1 23:30 UTC -> day-2 close entry) costs:
+  - Sharpe 1.94 -> 1.78 full, 1.75 -> 1.64 IS, 2.48 -> 2.29 OOS.
+  - Omega 5.56 -> 4.93; win rate 71% -> 65%.
+  - The live record should trail the backtest by about this much (schedule effect, not decay).
+- **fixed** `forward_score.py`: TSX names were marked on NYSE sessions, so Canadian holidays nulled the whole compounded record. They now mark at the last XTSE session (`mark_day`). Provisional months 5 -> 2 (formation timing), 10 -> 3 (scheduled).
+- **fixed** `flagship_checks.basket_risk`: weight-None picks and TSX holidays voided the month. Coverage 106 -> 119/122.
+- Synchronized loss from entry vs old `basket_mae`: median -2.1% vs -5.4%, worst -24.8% vs -28.5%. Peak drawdown (separate) is median -5.9%, worst -28.3%.
+- Tests: 10/10 in container (+3.5% audit example at 3 weight scales, TSX holiday, weight-None).
+- Ticked 1a, 2, 3, 5, 6, 7. Blocked:
+  - 1b: no production ledger.
+  - 4: no verified corporate-action settlement source (MNDT cash takeout 2022-09 unresolved); TSX names score in CAD vs the engine's USD.
+  - 8: beat schedules nothing by default and `forward-ledger-monthly` is not in ACTIVE_JOBS; operator decision, settings unchanged.
+- Left: `flagship_history.json` partial last month (user decision).
+
+## (58) 2026-12-22 things_to_try.md backlog: triage + 16 local-data tests (`reports/things_to_try_triage.md`, `reports/ttt_*.md`, `backend/ttt_*.py`)
+- Triage of the open lines, items 47-58 excluded (ThetaData queue): 10 already answered by earlier entries, 16 run, 30 blocked (21 need ThetaData chains), 15 not done (time-box or engineering: 6, 8, 9, 10, 59, ...).
+- Pass rule: same sign and |t| > 2 in both halves (IS 2020-23 / OOS 2024+) plus BH q < 0.10. Nothing adoptable.
+- Refuted:
+  - 11 failed breakdown: 21-session excess -1.3 / -0.1
+  - 12 bad-news immunity: -0.10 / -0.63
+  - 13 good-news rejection: +1.18 (t 2.0) / -0.18
+  - 14 second wave: the sign flips between halves
+  - 15 quiet accumulation: no effect
+  - 17 former leader: 63-session -0.5 / -7.9 (t -2.35), q 0.14
+  - 18 revenue acceleration: no effect
+  - 31 news vs price: no effect
+  - 39 recovery sequencing: 4 episodes, leave-one-out mostly negative
+- 35 earnings quality: 63-session penalty -1.2 (t -3.3) / -0.9 (t -2.5), a nominal pass. It fails on non-overlapping subsamples, and as a veto on the value book it does not pass. Lead only.
+- 23 staggered rotation: return = the mean of the 4 anchors, but it removes anchor luck (ETF IS CAGR 6.9-16.4 by anchor). Its "beats the worst anchor" is ex-post selection, not counted.
+- 24 ranking margins: turnover 10.9x to 3.5x/yr (ETFs) and 11.7x to 6.6x/yr (stocks), no significant return change. Cost-saving candidate.
+- Inconclusive: 16 panic strength (3 OOS episodes) and 46 signal expiration (weak base signal).
+- 62 announcement-time stamps (stock part): the wrong window gives a median 3-4 pt reaction error and flips the sign about half the time.
+- 68 the earnings jump inflates 20d realised vol for exactly 20 sessions.
+- Needs ThetaData: 19-22, 40, 41, 47-58, 61, 63-67, option parts of 62/68.
+
+## Analyst ratings split by trend (2026-12-22, `analyst_trend`)
+Old `analyst_ratings` pooled every trend. Split by trend the session before entry (up = close > SMA50 > SMA200, down = mirror, else mixed);
+outcome = open -> close h sessions, minus the same-day mean of universe stocks in the same trend (the trend's own drift). IS 2017-2020, OOS 2021+.
+Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), but median -0.47 / -0.03 and mean without the top 1% only +0.32 / +0.39; 52% beat the peer median. So the "faster up" is a few big winners, not a typical stock. Upgrades in a downtrend do not slow the fall: 63d -0.11 IS / -0.99 OOS, median -1.5 / -2.1. pt_up20 and init_buy same pattern or weaker (init_buy up 63d OOS +0.06, median -1.55). Downgrades / target cuts: no clean short in any trend. Verdict: REFUTED as a typical-stock edge in either trend; the uptrend mean is a right tail (lottery). Caveat: t-stats assume independent events (same-day clustering overstates them).
+Full table: `engine/reports/analyst_trend.md`.
+
+- Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
