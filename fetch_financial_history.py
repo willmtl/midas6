@@ -129,7 +129,9 @@ def _collect_flow_cumulative(g, aliases):
                     continue
                 d = by_start.setdefault(f["start"], {})
                 prev = d.get(f["end"])
-                if prev is None or (f.get("filed") and f["filed"] < prev[1]):
+                # prev[1] can be None (fact with no `filed`): str < None raised TypeError, which the
+                # worker's broad except turned into "ERROR" and DROPPED THE WHOLE TICKER's reports.
+                if prev is None or (f.get("filed") and (prev[1] is None or f["filed"] < prev[1])):
                     d[f["end"]] = (f["val"], f.get("filed"))
     out = {}
     for start, ends in by_start.items():

@@ -50,7 +50,7 @@ class Command(BaseCommand):
                     continue
 
                 fields = {
-                    "dividend_yield": _g(info, "dividendYield"),
+                    "dividend_yield": _g(info, "dividendYield") / 100 if _g(info, "dividendYield") is not None else None,   # yfinance 1.x: percent
                     "pe_ratio": _g(info, "trailingPE"),
                     "forward_pe": _g(info, "forwardPE"),
                     "pb_ratio": _g(info, "priceToBook"),
