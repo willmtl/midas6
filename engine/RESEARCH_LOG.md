@@ -14233,3 +14233,12 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - New run_chain task + CHAINS block: surviving entries (after the BEAT_* filter) grouped into candles-hourly (0-21,23 UTC), post-close-nightly (22:00 UTC = 17:00 EST / 18:00 EDT; candles -> scan -> fresh -> swing -> sortino -> rotation-call -> picks -> conviction -> h4 -> finviz-rotation -> flagship-doc -> firing -> AD -> horizon -> playbook -> paper-trades), universe-weekly (Sun 20:05). Failed step logged, rest run, chain fails at end. swing-scanner now daily (alerts only when last close = today NY).
 - wheel_live docstring cron: "(TZ=America/New_York)" in the command line was a shell syntax error and the times ran on host UTC (never in the window); now CRON_TZ line, overlays after the wheel, 12:45 early-close line (allowed() blocks off-window runs).
 - ACTION: when re-enabling beat, restart celery-beat and celery-worker; if scheduling the wheel on the host, use the docstring crontab (with 12:45 line).
+
+## (113) 2026-12-22 bug sweep pass 2: study helpers (PIT fundamentals)
+- `pit_fundamentals.repaired_avail_dates`: 22% of FinancialReport rows (65,764/297,293) have avail_date <= period_end (look-ahead); repaired at read to period_end + 45/90/120d by frequency. `_quarterly_frame` avail = running max in period order (late older quarter can't supersede newer, TTM can't go live before its parts).
+- `prepare_pit_metrics`: shares converted by splits after each filing (`_split_factor_at`); mcap was 1/N between an N:1 split and next filing, fake buyback_yield. Test `test_future_split_restores_as_traded_market_cap` asserted buggy value; fixed.
+- `trend_stock_studies._pit_monthly_panel`: period order explicit, repaired dates, drop quarters available only on/after a newer one (116 rows/54 tickers).
+- `backend/price_basis`: failed split fetch no longer cached as "no splits"; corrupt cache raises instead of {}.
+- `fundamentals.py`: NY date; None annual_revenue print crash.
+- Open: dividend-adjusted closes used as as-traded (needs unadjusted source); avail_date still bad at ingest (api/tasks.py EODHD filing_date, fetch_financial_history.py).
+- Rerun: TrendStudy / factor_lab / lowpb and other users of _pit_monthly_panel / prepare_pit_metrics. Flagship unchanged (repairs its own dates). Live unaffected.
