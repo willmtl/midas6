@@ -2456,8 +2456,9 @@ def compute_research(save=True):
             # light record for the trigger x accumulation grid (superset, sort_gt1 return only)
             if s52r[p] or o20v[p] or o25v[p] or xc[p] or new14[p] or b:
                 mc2 = gq(p)
-                if mc2:
-                    xi2 = _exit_sort_above(df, p, 1); xi2 = min(max(xi2, p + 1), n - 1)
+                # None = still open at the data end (studies._timeout_exit): no finished trade to record
+                if mc2 and (xi2 := _exit_sort_above(df, p, 1)) is not None:
+                    xi2 = min(max(xi2, p + 1), n - 1)
                     trig_recs.append({"tk": tk, "p": p, "s52": bool(s52r[p]), "o20": bool(o20v[p]),
                                       "o25": bool(o25v[p]), "cross20": bool(xc[p]), "new14": bool(new14[p]),
                                       "accum": bool(st[p] == 2), "b": b,
