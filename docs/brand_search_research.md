@@ -68,6 +68,7 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
 - ProtonVPN exit IP is blocked by YouTube (`IpBlocked` on the first video): no transcripts through the VPN.
 - Through the IPRoyal rotating proxy (`proxy.env`, `--threads 8`): 10M+ view videos: 367 transcripts fetched in
   two passes, 236 without captions, 134 still blocked after 6 tries each (about 1 in 5 attempts passes).
+  Haiku labels (batch msgbatch_01GnVa49Wv3imvhqiDQKbpov): 364 of 367 labeled, 3 failed (retried next run).
   The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
 
 ## Open items
