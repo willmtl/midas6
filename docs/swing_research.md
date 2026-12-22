@@ -2756,3 +2756,46 @@ Stack 2.36 all / IS 2020-22 2.57 / OOS 2023+ 2.20. Overlay weights are grid-pick
 - Short-term reversal (rank of −5-day return, weekly rebalance), vol-scaled to 10%: Sharpe all 0.85, IS 1.05, OOS 0.68. By year: 2020 2.67, 2021 0.2, 2022 0.43, 2023 0.93, 2024 1.27, 2025 −0.1, 2026 1.01. Correlation with p4 is 0.29, so the IS-picked k is 0 (k .5 gives OOS 2.50). On top of p4 + .5 EY: + .5 REV OOS 2.61, + 1 REV 2.51 (vs 2.62). Refuted.
 - Earnings drift (SUE = (TTM-quarter NI − NI 4 quarters ago) / 8-quarter std; live for 60 days after filing): gross Sharpe 0.05, and turnover is 0.76 per day because ranks churn as names enter and leave the live set. Net Sharpe is −1.6 OOS. Long leg and short leg both lag the universe (Sharpe −0.63 and −0.64 vs the universe mean). No edge. Refuted.
 - Best result is unchanged: p4 + .5 earnings yield, OOS 2.62 (minus its 10 best days 2.20, weekly 2.79).
+
+## Covered calls during the 4% day swing trade, timed on 1h bars (2026-12-22, `engine/experiments/swing_wheel/swing_cc_*.py`)
+Question: while a 4% day pullback10 trade is open (+20% target, 21 sessions, no stop), when can a 0.20-delta call with
+1-2 sessions to expiry be sold without cutting profit? Full report: `engine/reports/swing_cc_intraday.md`.
+
+Setup: 156 trades 2020-03+ (IS 2020-23: 112, OOS 2024+: 44). Real ThetaData 5m NBBO, sold at the bid at a 1h bar close
+(10:30..15:30). Without calls: share of trades >= +15% 52% IS / 50% OOS, worst trade -28.1 / -12.0.
+
+Rule:
+1. At a 1h bar close, sell the 0.20-delta call expiring in 1-2 sessions when
+   - the last 2 1h bars closed green and the call's bid >= 0.8% of spot, or
+   - the 1h RSI(14) > 78.
+2. Skip it when an earnings date falls before expiry. One short call at a time.
+3. Call ITM on expiry day: buy it back at 15:50 and keep the shares. Never let them be called away.
+
+| | calls | profit change (sum of trade returns, pt) | trades >= +15% | worst change of one trade |
+|---|---|---|---|---|
+| IS 2020-23 | 46 | +34.9 | 52% -> 52% | -2.4 |
+| OOS 2024+ | 6 | +2.1 | 50% -> 50% | -0.7 |
+
+Live stack (stack_sleeve.py, call P&L added to the trade paths): CAGR +0.06..+0.16 pt full period (IS +0.08..+0.26,
+OOS +0.02..+0.05), Sharpe equal or +0.01, max DD equal or smaller, in all 6 stack x sleeve rows. Small: a sleeved
+trade is 4-6% of the account.
+
+What failed:
+- Selling on every bar or on most 1h/4h signals (RSI > 70, MACD fading, EMA + 2 ATR, Bollinger, shooting star, h4
+  RSI/MACD, day >= +3%, trade up >= 10%): -0.2..-1.2% per call, cuts big wins (always 10:30: IS -138 pt, 52% -> 40%).
+- A rich bid alone (any bar): mostly negative. The 2-green pattern and the rich bid work only together.
+- Shares called away at the strike: IS -1.9 / OOS -5.3; the trade loses the rest of its run to +20%.
+- Bid floor 0.6%: OOS negative (the cliff). 0.7%: IS +24.1 / OOS +2.7; 0.8% keeps a margin.
+
+Checks that did not change the rule:
+- Earnings: 14 of 60 calls (2-green leg, 0.7% floor) had one before expiry; skipping them improved both halves.
+- Green bar size: no minimum. 2-bar move < 3%: every call expired worthless; > 3%: 77% worthless, still +8.1 IS.
+- Early assignment: no ex-dividend date inside a call window with the call ITM.
+- RSI > 78 leg timing: positive at every sale hour and trade day (19 calls); no timing filter.
+
+Caveats:
+- OOS has only 6 calls. 2020 makes most of the IS gain; 2026 alone is negative (measured on the 0.7% version).
+- Earnings dates are EODHD's current history, not point-in-time.
+- Not adopted: after a > 3% burst, require bid >= 1% (4 calls, none after 2023).
+- EODHD caches (earnings, dividends, fred, bars) and stack_equity.csv were copied from other worktrees: the EODHD key
+  is valid (paid) but its daily quota was used up on 2026-12-22 (100,000 / 100,000), hence the HTTP 402.
