@@ -14465,3 +14465,7 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - compute_strategy_forward (TTM NI / PIT dates, views.py endpoint), compute_research and compute_equity_curve (celery_tasks beat jobs; the paper-strategy "does it beat the market" curve) used the same raw-avail_date share/TTM pattern as (142-143). Now period-sorted, deduped, repaired_avail_dates. Compiles in Docker.
 - Ruled out: engine/experiments/mag7_rebound_fundamentals (SEC companyfacts filed dates, real); backend/fair_value_scan (gates avail_date <= today, current snapshot only).
 - RERUN: compute_research, compute_equity_curve (restart beat or run by hand), strategy forward endpoint cache.
+
+## (145) 2026-12-22 bug sweep: fair_value_scan avail dates (correction to 144)
+- (144) ruled out backend/fair_value_scan.py too fast: its 60-month baseline multiples index per-share TTM/book by raw avail_date (line 66), so ~22% of quarters entered the baseline history early. Now repaired_avail_dates per ticker after the period dedup, re-filtered to <= today; `today` is the NY date (was UTC). Smoke-tested the groupby repair in Docker.
+- RERUN: fair_value_scan (baseline z-scores shift slightly).
