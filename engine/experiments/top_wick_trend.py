@@ -1,6 +1,7 @@
 """Top-wick overnight signal (green day, upper wick >= 50%) split by the stock's trend: close above/below its 50d and 200d
 mean. 2026-12-19 follow-up to top_wick_overnight.py. Raw and excess (minus the ticker's mean) forward returns from the
-signal close: next open, 3/10/40 sessions; all green days and all days as baselines. Pooled means, t clustered by date.
+signal close: next open, 3/10/40 sessions; all green days and all days as baselines. Pooled means, t clustered by date
+(40d t also scaled by 1/sqrt(40): overlapping windows).
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/top_wick_trend.py"""
 import concurrent.futures as cf
 from pathlib import Path
@@ -33,7 +34,8 @@ def run():
                     r[f'raw {k}d %'] = g[f'f{k}'].mean() * 100
                     r[f'ex {k}d bp'] = g[f'x{k}'].mean() * 1e4
                 r['t ex0'] = tstat(g.x0, g.day)
-                r['t ex40'] = tstat(g.x40.dropna(), g.day[g.x40.notna()])
+                # 40-session windows overlap across signal days (date clustering only handles same-day): t scaled by 1/sqrt(40)
+                r['t ex40'] = tstat(g.x40.dropna(), g.day[g.x40.notna()]) / 40 ** .5
                 r.update({f'ex40 {a[2:]}-{b[2:]}': g.x40[(g.day >= a) & (g.day <= b + '-12-31')].mean() * 1e4 for a, b in ERAS})
                 rows.append(r)
         print(f'\n=== stocks, trend = close vs {tr[2:]}d mean (0d = next open)')

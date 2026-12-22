@@ -6,8 +6,8 @@
    ~0.35 delta strikes on the front. Transform: once selling the back legs and buying W-wide front wings brings the
    total cash to >= W, the rest is an iron condor that cannot lose: held to the front expiry. Stop: DC mark <= -20% of
    the debit. Else closed at the front expiry close.
-Fills: phi = share of the half spread paid (0.5 / 1.0); fees per leg; a missing quote = intrinsic (chain-missing-leg
-bias). Book: weekly, f = 10% of equity on the debit. IS <= 2023 | OOS 2024+. Horizons: book sums over 1/2/8 weeks
+Fills: phi = share of the half spread paid (0.5 / 1.0); fees per leg; a missing quote carries the contract's last quote
+(<= 5 sessions back), else intrinsic. Book: weekly, f = 10% of equity on the debit. IS <= 2023 | OOS 2024+. Horizons: book sums over 1/2/8 weeks
 (~5d/10d/40d; one weekly trade, so no 3d).
   deck-stack exec backend -- env TK=SPY PYTHONPATH=/app python engine/experiments/dcal_video.py"""
 import os
@@ -46,8 +46,12 @@ def spot(d):
 
 
 def px(d, e, r, k, S, sgn, phi):
-    """Fill per share, sgn +1 buy / -1 sell; intrinsic if unquoted or expiring today."""
+    """Fill per share, sgn +1 buy / -1 sell; intrinsic if expiring today; unquoted before expiry: the contract's
+    last quote over the previous 5 sessions, else intrinsic."""
     q = Q.get((d, e, r, k))
+    if e > d and (q is None or q[1] <= 0):
+        i = sess.searchsorted(d)
+        q = next((p for p in (Q.get((x, e, r, k)) for x in sess[max(i - 5, 0):i][::-1]) if p and p[1] > 0), None)
     if e <= d or q is None or q[1] <= 0:
         return max((k - S) if r == 'P' else (S - k), 0)
     m = (q[0] + q[1]) / 2
@@ -145,11 +149,11 @@ for mode, phi, tp, early, fomc in CFG:
     x = pd.DataFrame(rows).set_index('d')
     r = F * x.pnl / x.debit
     eq = (1 + r).cumprod()
-    cagr = eq.iloc[-1] ** (52 / len(r)) - 1
+    cagr = eq.iloc[-1] ** (365.25 / ((sess[mon[-1]] - sess[mon[0]]).days + 7)) - 1   # calendar span: skipped Mondays are flat weeks
     t = x.pnl.mean() / x.pnl.std() * np.sqrt(len(x))
     hz = ' '.join(f"{w}w {r.rolling(w).sum().mean():+.2%}" for w in (1, 2, 8))
     lab = f"{mode} phi {phi}" + (f" tp {tp:.0%} out {early}d fomc {'skip' if fomc else 'no'}" if mode == 'ravish' else '')
     print(f"{lab:42s} n {len(x)} debit {x.debit.mean():.2f} ret/debit {(x.pnl / x.debit).mean():+.1%} (t {t:+.1f}) "
           f"win {(x.pnl > 0).mean():.0%} how {dict(x.how.value_counts(normalize=True).round(2))} | f10%: CAGR {cagr:+.1%} "
-          f"Sharpe {sh(r):+.2f} DD {(eq / eq.cummax() - 1).min():.1%} IS {sh(r[r.index.year <= 2023]):+.2f} "
+          f"Sharpe {sh(r):+.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min():.1%} IS {sh(r[r.index.year <= 2023]):+.2f} "
           f"OOS {sh(r[r.index.year >= 2024]):+.2f} | {hz}", flush=True)

@@ -139,6 +139,8 @@ def build():
 
 def main():
     p = build()
+    if not p["top20"]["periods"]:
+        raise SystemExit("deep_pool: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(p, indent=2, default=str))
     try:

@@ -80,7 +80,8 @@ def stack(m, start, end=None, legs='A3DH'):
             if (month or rally) and i + 21 < len(s):
                 if H is not None:
                     cash += mark(i, H['legs']) - COST * p * H['nl']
-                x = d + pd.Timedelta(days=30); n = eq_now / p
+                # 30 calendar days, snapped back to a session (a weekend/holiday expiry settled at intrinsic a session or more late)
+                x = idx[min(idx.searchsorted(d + pd.Timedelta(days=30), side='right') - 1, len(idx) - 1)]; n = eq_now / p
                 lg = [(0.98 * p, 'P', x, n), (0.92 * p, 'P', x, -n)]
                 deb = mark(i, lg); H = dict(x=x, legs=lg, nl=2 * n, debit=deb); cash -= deb + COST * p * H['nl']; hbuy = p
         w_opt = -(opt[3] * bsT(p, opt[0], sv, ri, opt[1], max(opt[2] - i, 0) * 1.4 / 365)) if opt else 0.0

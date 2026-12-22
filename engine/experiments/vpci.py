@@ -8,6 +8,7 @@ SPY / QQQ daily 2017-2026 (data.bars), long or cash, 1 bp per unit traded, posit
 CAGR / Sharpe / DD [all | <=2021 | 2022+].
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/vpci.py"""
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 COST = 1e-4
 
@@ -22,7 +23,7 @@ def show(x):
 for tk in ('SPY', 'QQQ'):
     b = data.bars(tk, '2016-01-01')
     c, v = b.adj_close, b.volume * b.close / b.adj_close
-    r = c.pct_change()   # labelled by its own date (position from the prior close), so the year splits are exact
+    r = total_return(tk, '2016-01-01')[0].pct_change().reindex(c.index)   # with dividends (adj_close is split-only); labelled by its own date (position from the prior close), so the year splits are exact
     sma = lambda n: c.rolling(n).mean()
     vwma = lambda n: (c * v).rolling(n).sum() / v.rolling(n).sum()
     vpci = lambda s, l: (vwma(l) - sma(l)) * (vwma(s) / sma(s)) * (v.rolling(s).mean() / v.rolling(l).mean())

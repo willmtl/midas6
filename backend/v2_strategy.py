@@ -151,6 +151,8 @@ def build():
 
 def main():
     p = build()
+    if not p["configs"]["baseline"]["periods"]:
+        raise SystemExit("v2_strategy: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(p, indent=2, default=str))
     try:

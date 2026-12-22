@@ -132,7 +132,8 @@ def stats(e):
 
 
 if __name__ == "__main__":
-    qqq = data.bars("QQQ").adj_close
+    from engine.experiments.income_etfs import total_return   # adj_close is split-only: benchmarks with dividends
+    qqq = total_return("QQQ")[0]
     sess = list(qqq.index[qqq.index >= START])
     res, log = {}, []
     for dd in (0.10, 0.20, 0.30):
@@ -150,7 +151,7 @@ if __name__ == "__main__":
         # shares on the same first-signal days, held 252 sessions
         sh = []
         for t in tr:
-            px = data.bars(t["tk"]).adj_close
+            px = total_return(t["tk"])[0]
             ix = px.index.get_loc(t["entry"])
             sh.append(dict(entry=t["entry"], exit=px.index[min(ix + 252, len(px) - 1)], px=px.reindex(sess).ffill()))   # marked on every QQQ session
         for slots in (5, 10):

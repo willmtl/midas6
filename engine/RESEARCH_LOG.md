@@ -14333,6 +14333,71 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Blocked: EODHD 402 pre-2016-12 (flagship_credit_gate, macro_timing, gdelt_tone, mega_30_drivers); backend /app/.data/studies root-owned; ThetaData scripts.
 - 11 scripts ran >1h with no result, 16 not started (list in report).
 
+- (116b) KeyError on holiday/past-end expiry fixed: wheel_crash_take:61 (last session on/before), batch8b early_test (drop non-session expiries).
+
+## (117) 2026-12-22 bug sweep pass 2: UI-served backend studies
+- bear_defense run(): sector with no pick/NaN return booked as cash in all variants (baseline != engine); now skipped everywhere, gate-fail = cash/drop. avg_exposure divides by len(slots).
+- return_lab:100 spy_ma200 NaN warm-up counted risk-off; now risk-on (like spy_ma10). Affects L4 spy_200d_* and COMBO.
+- walk_forward:56 partial last month trimmed (as other studies).
+- All 8 (walk_forward, v2_strategy, bear_defense, return_lab, deep_pool_study, rotation_history_scan, sector_entry_walkforward, freshness_walkforward): main() exits non-zero on 0 realized periods instead of overwriting saved result.
+- Open: same-close trading project-wide (matches live); today's holdings over history (survivorship); return_lab WF nansum.
+- Rerun: bear_defense, return_lab, walk_forward (if last run mid-month). Live unaffected.
+
+## (118) 2026-12-22 bug sweep: frontend display (NOT fixed: frontend/ is a separate repo in the project folder, not in this worktree)
+Lines refer to frontend/src/App.js.
+1. :1772 Indicator Studies fetches `/regime` (macro study) but renders `/regime/current` fields -> "undefined". Use `/regime/current`, ignore `{error}`.
+2. :7660-7709 Rotation Pick ignores `exposure`/`cash_pct`; Alloc sums to 50% in pullback months with no cash line; tooltip says "renormalized to 100%".
+3. :7674-7677, 7709, 7724, 7758 live tab says div_2x / 2x; backend rotation_pick_scan is div_4x. Time Machine div_2x labels are correct.
+4. :7724 tooltip reads `r.price_ret_3m` (not in payload) -> "undefined%".
+5. :7629 (also 7173, 9441, 7795, 7963, 8070, 8165, 9002, 9103, 9234, 9355) Recompute poll stops on `d.computed` (true from old row) -> shows stale data as new; intervals never cleared, no cap. Compare `last_updated`, cap tries, clear on unmount.
+6. :7241/7238 stale H4 rows show "no 4h" and blank conviction.
+7. :2383 `/regime/history` 500 -> charts blank silently.
+8. :9479, 9545 null hit_pct renders bare "%".
+Action: apply in the frontend repo, rebuild/redeploy frontend.
+
+## (119) 2026-12-22 bug sweep pass 2: data ingestion (LIVE backend tasks)
+- fetch_short_interest: opened live archive with "w" (wiped) and keyed only `date`; now merges by ticker+settlement_date, atomic replace, untouched when nothing fetched. h4_c_short reads either key.
+- fetch_insider: 4/A, 5/A amendments skipped (double-counted). fetch_corp_actions: same-ex-date regular+special dividends summed.
+- fetch_delisted: market date from daily candles only; clears delisted_date when a ticker trades again (feed outage marked live names delisted).
+- fetch_financial_history: None guard (TypeError dropped all reports of a ticker). fetch_option_oi/gex_theta: partial days no longer written.
+- api/tasks: `_polygon_paginate` retry + strict (no silent partial); collect_options_polygon cap 8000 -> 60000 strict; collect_darkpool_polygon strict, skip capped tickers; backfill_options_polygon no longer overwrites real snapshots; import_eodhd_analyst_ratings writes non-None only; import_yf_fundamentals dividend yield fraction (yfinance 1.x reports percent). Same /100 in core fetch_fundamentals command and root fundamentals.py.
+- ground_earnings: no EPS surprise = "na" (was "inline"). sector_holdings: get_all_unique_tickers / get_sectors_for_ticker include roster overlay.
+- Open: analyst ratings snapshot on older Fundamental row (look-ahead), ground_earnings guidance_eps_pct estimate up to 30d after report (a_catalyst, defg_screen, earnings_guidance_drift), import_finra_ats split-adjusting raw EODHD volume (unverified), DividendHistory stale (silent except), si_fetch non-strict pagination, import_eodhd_earnings pe+45d Q4, ignore_conflicts in fetch_ust_rates/fetch_market_cap.
+- Re-fetch: short-interest archive (if fetch_short_interest ever ran), InsiderBuy (truncate+reload), CorporateAction dividends, FinancialReport errored tickers, `fetch_delisted.py --date-only`, Fundamental.dividend_yield (re-import or /100), OptionSnapshot days under 8000 cap, option_oi/gex jsonl. Restart celery worker.
+
+## (120) 2026-12-22 bug sweep pass 2: engine/experiments non-wheel (108 files)
+- Price-only adj_close (split-only) used for holdings/benchmarks -> income_etfs.total_return: bond/dividend sleeves (keller_taa, letf_reddit, sleeve_nonqqq, reddit_mass), sector rotations (rotate_dd, rotate_ha, sleeve_sectors, top3_sleeve, factor_etf_rotation), swing_etf_dd, swing_triple_dd, paired_lunar, sector_residual_reversal, macro_timing, volume_indicators, vpci, reddit_daily, reddit_wheel5, treasury_auction, flagship_beta_hedge; B&H rows in leaps_*, pmcc, hivol_putwrite, qqq_put_take50, qqq_strangle_managed, qqq_wheel, panic_putwrite, pead, wheel.py; SPY benchmarks in insider_cluster, insider_conviction, late_filing, short_interest_index, hv_largecap; september_effect, dash_for_cash, dividend_events, div_runup, walls.
+- Overlapping t-stats fixed in ~30 files (box_index, bw_sentiment, cape_ecy, btz_vrp, cot_positioning, congress_trades, bb_rsi_confluence, cross_asset_tsmom, epu_timing, fed_liquidity, era_decay, margin_debt, market_illiq, market_turnover, oi_change, output_gap, overbought_reversal, rebound_detectors, short_interest_index, levetf_sentiment, xs_buy_lows, xs_pocket_vcp, smart_money_index, split_drift, spy_gap_up, strangle_ivr_synth, top_wick_trend, trend_deviation, treasury_auction, weakclose_explore).
+- Look-ahead: weakclose_explore s3 (next-session 15:50 entry), qqq_low_ivr_buy VXN shift(1), oi_change/os_ratio volume lagged, `_chain_common.rate()` DTB3 shift(1) (rebuild ttt_chain_*.parquet via _chain_build.py), iv_timing DTB3, trend_deviation CPI.
+- Missing quote = intrinsic/0: flagship_iwm_calls/qqq_calls/iwm_collar/iwm_puts/iwm_putspread, option_zoo, panic_putwrite, dcal_keep, dcal_video, five_plans, dale_iron_fly, ttt_40, zerodte_breakeven_ic.
+- Holiday expiries: ttt_22/52/53 (break ended replay), six_structures, post_earnings, qqq_put_take50, opex_week, stack_synth_bear.
+- DD from 1.0: `_chain_common.metrics()` (ttt_19,20,22,41,53,63-67), flyagonal, put_52wk, qqq_strike_adjust_check/compare, ttt_58, dcal_video; top10_momentum 2020-03-02 dropped.
+- Other: month_seasonality NaN Jan, stack_momentum_sizing NaN warm-up, flagship_pick_stop/sector_attr ret=None, intraday_momentum prev close after half day, dcal_video CAGR exponent.
+- Open: same-close MOC fills (gap_up_book, adr_next_day C, stack_iter_*, stack_ma50_switch, qqq_ivr_strangle/qqq_strangle_managed under QUOTE=15:50), mom_crash full-sample scaling, xs_* price-only, clustered-trade t-stats (hivol_*, insider_sell_veto, flagship_hold2, no_top_wick), top10_pit/top_pit quarter-start prefilter.
+- Rerun: all files above; rebuild ttt chain cache first. Biggest shifts: dividend sleeves/rotations, weakclose s3, oi_change, os_ratio, overlapping-t studies (t falls ~sqrt(h)).
+
+## (121) 2026-12-22 bug sweep pass 2: API views + fetch_fundamentals (LIVE backend)
+- DrilldownView: `name__icontains().first()` matched "Clean Energy" for "Energy"; exact iexact match first.
+- ChartView: huge period overflowed -> 500; clamped to 100y.
+- DarkPoolView: finra_last_week now from source="finra_ats" only.
+- FundamentalsListView: loaded every snapshot row; now DISTINCT ON (ticker).
+- `_serve_persisted()` (_StudyResultView ~35 subclasses, BacktestLab/Decomp): served stale DB row when the script's DB save failed after writing JSON; now serves JSON when file mtime > row updated_at + 60s.
+- fetch_fundamentals command: same-day partial yfinance response overwrote good fields with None; existing rows take non-None only.
+- Open: unauthenticated POSTs start heavy/destructive jobs and CORS allows all origins (needs user decision); no limit cap on several list endpoints; NewsClusterView reads full NewsItem table; import_json --studies-only overwrites newer stats.
+- Action: restart backend. No migrations.
+
+## (122) 2026-12-22 bug sweep pass 3: root scripts (11 files, 2 LIVE)
+- seq_fundamental_study `_label_trades`: labels now point-in-time (avail_date), not period_end.
+- dim_intersection_study: darkpool/news dims fixed, unknown dim raises, empty-result guard.
+- studies.py run_all: regime/curve/VIX ffill + shift(1) (no same-day look-ahead).
+- congress_study (LIVE, celery): `_eff_ars`/`_episode_starts` t-stats on deduped episodes; limit/empty guard.
+- all_on_all_study: empty early return, no partial file.
+- diversifier_scan: log returns aligned on common dates.
+- rotation_call_scan (LIVE): stale RSI -> None; empty guard.
+- drilldown: None RSI skipped in SMA; study_curves empty guard; entry_signal_study --limit guard.
+- data_store.save_ticker: empty-frame guard, atomic write.
+- Rerun: rotation_call_scan, congress_study, seq_fundamental_study, dim_intersection_study, diversifier_scan, studies recompute. Open: stock_drilldown survivorship.
+
 ## (117) 2026-12-22 covered calls on the 4% day trades: 3- and 5-session expiries (`swing_wheel/swing_cc_dte.py`, report engine/reports/swing_cc_intraday.md)
 - Same rule with expiry up to 3 sessions: IS +9.4..-9.7 (worst change down to -16.9). Weekly (5 sessions), bid >= 0.8%: IS -171.6, OOS -39.5. Refuted: keep 1-2 DTE.
 

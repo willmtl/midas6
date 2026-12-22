@@ -447,6 +447,10 @@ def _line(tag, r):
 
 def main():
     payload = build()
+    if payload["params"].get("limit"):
+        # A --limit subset must not overwrite the full-universe entry_signal payload.
+        print("--limit run: not persisting JSON/DB.", flush=True)
+        return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2, default=str))
     try:

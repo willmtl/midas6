@@ -13,7 +13,8 @@ print(f'stack: all {sh(r):.2f} IS {sh(r[IS]):.2f} OOS {sh(r[OOS]):.2f}')
 eq = (1 + r).cumprod()
 rows = []
 for src, L, (lo, hi) in itertools.product(('QQQ', 'stack'), (21, 63, 126, 252), ((0, 1), (0.5, 1), (0.5, 1.5), (1, 1.5))):
-    s = (q / q.shift(L) - 1 if src == 'QQQ' else eq / eq.shift(L) - 1).reindex(r.index).shift(1) > 0
-    x = r * s.map({True: hi, False: lo})
-    rows.append(dict(rule=f'{src} {L}d on {hi} off {lo}', IS=sh(x[IS]), OOS=sh(x[OOS]), all=sh(x), on=s.mean()))
+    m = (q / q.shift(L) - 1 if src == 'QQQ' else eq / eq.shift(L) - 1).reindex(r.index).shift(1)
+    s = m > 0
+    x = r * s.map({True: hi, False: lo}).where(m.notna(), 1.0)   # warm-up (no L-day history yet): plain stack, not 'off'
+    rows.append(dict(rule=f'{src} {L}d on {hi} off {lo}', IS=sh(x[IS]), OOS=sh(x[OOS]), all=sh(x), on=s[m.notna()].mean()))
 T = pd.DataFrame(rows).sort_values('IS', ascending=False).round(2); print(T.head(12).to_string(index=False))

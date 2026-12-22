@@ -50,11 +50,11 @@ def show(z, rf):   # same as combo_forecast.py
 
 
 ex12 = (1 + g.CRSP_SPvw).rolling(12).apply(np.prod).shift(-12) - (1 + g.Rfree).rolling(12).apply(np.prod).shift(-12)
-print('slope t (overlapping for 12m)  [' + ' | '.join(p for p, _, _ in PER) + ']')
+print('slope t (12m: overlapping windows, t / sqrt(12))  [' + ' | '.join(p for p, _, _ in PER) + ']')
 for lab, s in SIG.items():
     for h, y in ((1, ex), (12, ex12)):
         d = pd.DataFrame({'x': s, 'y': y}).dropna()
-        print(f"  {lab:24s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]):+.1f}" for _, a, b in PER))
+        print(f"  {lab:24s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]) / h ** .5:+.1f}" for _, a, b in PER))   # overlapping h-month windows: t / sqrt(h) (rough)
 print('\nbooks CAGR / excess Sharpe / DD  [' + ' | '.join(p for p, _, _ in PER) + ']')
 m = ex.notna() & cape.notna()
 print(f"  {'buy-and-hold':34s} " + ' | '.join(show(ex[m][a:b], rf[m][a:b]) for _, a, b in PER))

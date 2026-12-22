@@ -5,13 +5,15 @@ Per name and an equal-weight basket of the 7 (idle slots in T-bills), vs buy-hol
 import pandas as pd
 from engine import data, indicators as ind
 from engine.config import Config
+from engine.experiments.income_etfs import total_return
 from engine.experiments.wheel import stats
 
 NAMES = ('AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA')
 cfg = Config().stock
 px = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in NAMES + ('QQQ', 'SPY')}).dropna()
 rf = (data.fred('DTB3') / 100 / 252).asof(px.index).shift(1)   # asof: FRED index is datetime64[us], bars are [ns]; lag 1: posts next day
-ret = px.pct_change()
+# holding returns incl. dividends (adj_close is split-only; T-bills accrue while out, so price-only biased against holding)
+ret = pd.DataFrame({k: total_return(k, start="2016-12-01")[0] for k in NAMES + ("QQQ",)}).reindex(px.index).pct_change(fill_method=None)
 D0 = px.index[px.index < '2020-03-02'][-1]                           # base 1.0 at the prior close (CAGR keeps day one)
 qg = ind.independent(px.QQQ, px.SPY, cfg).isortino > 0
 sg = pd.DataFrame({k: ind.independent(px[k], px.QQQ, cfg).isortino > 0 for k in NAMES})

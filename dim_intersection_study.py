@@ -31,7 +31,8 @@ def _worker(payload):
         pass
     from studies import SIGNALS, EXITS
     from seq_fundamental_study import (load_candles, load_fundamentals, load_financial_reports,
-                                       load_dividends, load_insider, load_filings, label_trade)
+                                       load_dividends, load_insider, load_filings, load_darkpool,
+                                       load_news, label_trade)
     from pit_fundamentals import prepare_pit_metrics, load_splits
     from all_on_all_study import _prepare_alt   # attaches _insider_buy/_filed_13d/_filed_13g
     sig_fn = SIGNALS[signal_key][1]
@@ -42,6 +43,8 @@ def _worker(payload):
     divs = load_dividends(tickers)
     insider = load_insider(tickers)
     filings = load_filings(tickers)
+    darkpool = load_darkpool(tickers)   # Dark-pool dims were silently all-NA (not passed to PIT)
+    news = load_news(tickers)
     splits = load_splits(tickers)
     spy = load_candles(["SPY"]).get("SPY")
     spy = spy["Close"] if spy is not None else None
@@ -61,7 +64,8 @@ def _worker(payload):
             continue
         close = sdf["Close"].values
         n = len(close)
-        pit = prepare_pit_metrics(sdf, reports.get(tk), divs.get(tk), spy, insider.get(tk), filings.get(tk), splits=splits.get(tk))
+        pit = prepare_pit_metrics(sdf, reports.get(tk), divs.get(tk), spy, insider.get(tk), filings.get(tk),
+                                  darkpool.get(tk), news.get(tk), splits.get(tk))
         snap = funds.get(tk, {})
         label_cache = {}
         for idx in idxs:
@@ -95,9 +99,13 @@ def _chunk(seq, n):
 
 
 def run(signal_key, exit_key, dim_names, jobs=DEFAULT_JOBS, limit=None, min_trades=30):
-    from seq_fundamental_study import build_universe
+    from seq_fundamental_study import build_universe, DIMENSIONS
     from studies import SIGNALS, EXITS
     from django.db import connections
+    # An unknown/misspelled dim name silently labelled every trade "NA" (labels.get(d, "NA")).
+    bad = [d for d in dim_names if d not in {x[0] for x in DIMENSIONS}]
+    if bad:
+        raise SystemExit(f"unknown dims {bad}; valid: {[x[0] for x in DIMENSIONS]}")
     uni = build_universe()
     if limit:
         uni = uni[:limit]
@@ -115,6 +123,9 @@ def run(signal_key, exit_key, dim_names, jobs=DEFAULT_JOBS, limit=None, min_trad
                 d = inter.setdefault(k, [0, 0.0, 0])
                 d[0] += s[0]; d[1] += s[1]; d[2] += s[2]
 
+    if not base[0]:
+        print("No trades — leaving existing dim_intersection.json untouched.")
+        return None
     b_avg = base[1] / base[0] if base[0] else 0
     b_wr = base[2] / base[0] * 100 if base[0] else 0
     print(f"\nBASELINE (all trades): {b_avg:+.2f}% avg, {b_wr:.0f}% wr, {base[0]} trades\n")

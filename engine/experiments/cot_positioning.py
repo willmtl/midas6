@@ -4,7 +4,7 @@ contrarian or continuation signal for the index. Traders in Financial Futures re
 fut_fin_txt_YYYY.zip, curl'd into engine/.cache/cot), E-mini S&P 500 (13874A) -> SPY and E-mini Nasdaq-100 (209742)
 -> QQQ. For each group (dealers, asset managers, leveraged funds, non-reportables): net long / open interest, as a
 z-score against its trailing 52 weeks and as a 3-year percentile (COT index). Positions are as of Tuesday, released
-Friday 15:30 (signals use positions from 2010; returns only from 2016-12, where the bars start); the signal is used from the next Monday close. Slope t of the next 1 / 4-week return on the signal
+Friday 15:30 (signals use positions from 2010; returns only from 2016-12, where the bars start); the signal is used from the next Monday close. Slope t of the next 1 / 4-week return (4w overlapping: t / sqrt(4)) on the signal
 [all | <=2021 | 2022+], and a book long when the COT index is below 20 (contrarian) or above 80, else cash, weekly.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/cot_positioning.py"""
 import glob
@@ -46,7 +46,7 @@ for code, tk in (('13874A', 'SPY'), ('209742', 'QQQ')):
         out = []
         for h in (1, 4):
             x = pd.DataFrame({'x': z, 'y': fw[h]}).dropna()
-            out.append(f"z->{h}w t " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (x, x[:'2021'], x['2022':])))
+            out.append(f"z->{h}w t " + ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':])))   # overlapping h-week windows: t / sqrt(h) (rough)
         print(f"  {lab:16s} net/OI {net.mean():+.2f}  " + '   '.join(out))
         for bl, on in (('COT index < 20', ci < 20), ('COT index > 80', ci > 80)):
             r = fw[1].where(on, 0)[ci.notna()].dropna()

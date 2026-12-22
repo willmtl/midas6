@@ -36,7 +36,9 @@ def put_ret(d, n, m):
     else:
         e = G[n0]
         e = e[(e.expiration == k.expiration) & (e.strike == k.strike)]
-        v = e.ask.iloc[0] if len(e) else max(s1 - k.strike, 0)
+        if e.empty:   # no closing quote: skip the month (fillna(0) = unhedged), not intrinsic (ignores time value)
+            return np.nan
+        v = e.ask.iloc[0]
     return (k.bid - v) / s0
 
 
