@@ -14858,3 +14858,22 @@ Read: rolled weeklies cost MORE in total (3-4 premiums, nothing left to sell at 
 its own week; a steady slide of 2-4% a week is never paid). The 30-day 5/15% spread off the entry stays the best protection.
 Live 2026-12-22, MSFT 457.6 (IV ~0.31): 6-day 435 put ask 0.45 (0.10%), 9-day 1.60; Jan 22 430 put ask 6.05 (1.3%). Weeklies look cheap
 per contract on calm names because a 5% move is ~1.2 weekly sigma, i.e. rarely paid; the model average uses signal stocks' 60-80% vol.
+
+### 2026-12-22 Up-day threshold 2% / 3% / 4% x volume on the up day (scratchpad daysize.py, ST 1999+, 2nd-dip rules only)
+scan(day=...) with the 1.5x 60d-std floor kept (playbook) and removed; RSI-first-25 rule excluded. Exit +20% / 21d / no stop.
+Per trade, 1999-2020 | 2021+ (n, mean, win, share <= -10%, p5), with the std floor:
+| up day | volume vs 50d | 1999-2020 | 2021+ |
+|---|---|---|---|
+| 2% | any | 602, +3.35, 61%, 13%, -19.4 | 189, +3.39, 65%, 6%, -10.3 |
+| 2% | >= 1.3x | 350, +4.55, 63%, 12%, -16.2 | 99, +5.29, 75%, 3%, -7.4 |
+| 3% | any | 535, +3.57, 61%, 14%, -19.5 | 153, +3.68, 65%, 7%, -10.3 |
+| 3% | >= 1.3x | 336, +4.73, 63%, 12%, -16.5 | 90, +5.02, 73%, 3%, -7.8 |
+| 4% (playbook) | any | 430, +4.12, 62%, 14%, -19.4 | 92, +4.29, 73%, 4%, -9.4 |
+| 4% | >= 1.3x | 290, +5.51, 65%, 11%, -16.0 | 60, +5.55, 82%, 2%, -6.5 |
+| 4% | >= 1.5x / >= 2x | 193 / 72, +4.91 / +4.90 | 49 / 25, +5.07 / +5.87, 80% / 84% |
+Without the std floor the 2-3% rows get worse (2% any 2021+: 304 trades, +2.74, 10% <= -10%, worst -40.7); with volume >= 1.3x
+they recover (+4.27 / +4.31). Total points 2021+ (n x mean): 2% & vol 1.3x 524, 3% & vol 1.3x 452, 4% & vol 1.3x 333, 4% any 395.
+Read: volume >= 1.3x on the up day improves every threshold in both periods (mean +1.2..+1.9, fewer -10% losers, better p5).
+With it, a 2-3% up day is nearly as good per trade as the 4% day and gives ~1.5x the trades. Many cells tried, survivor list.
+TODO (other machine): PIT 2018+ cash-switch portfolio N=10 for {2%, 3%, 4%} x {any, vol >= 1.3x}; adopt only if it beats the
+playbook in both 2018-20 and 2021+.
