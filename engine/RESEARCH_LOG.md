@@ -15234,3 +15234,22 @@ Crash signal + volume >= 1.3x, +10% or 63 days; cluster counted on the original 
   SPY same period 10.9 / 0.62 / -52. All-cap K10: 2021+ 21.1% / Sharpe 0.93 / -20.9; best years 2022 +53.6, 2025 +31.2, 2016 +29.0; 2020 -4.4.
 - Read: 90% win rate does not mean a high Sharpe. Money sits idle ~80% of the time (Sharpe ~0.6 standalone, ~1.3 while invested), and the rare losers arrive together: max DD -48% (Jun 2019 peak -> 2020-03-18) came from slots filled in the first Feb-Mar 2020 wave that kept falling. Use it as an occasional sleeve on spare cash, not a standalone strategy.
 - TODO: delay entry until the cluster peaks / breadth turns (avoid the first wave), a -30% catastrophe stop, cap total exposure per cluster; mix its equity with the wheel (other computer: wheel equity series).
+
+## 2026-12-22 — Cluster rule mixed with a base (never in cash) + "stock rising on its own" (scratch `swing/clus_mix.py`, `alone_up.py`)
+Never in cash: all money not in a cluster trade sits in the base (QQQ or SPY, open/close prices). Each cluster entry sells base for 1/K of equity (total cluster exposure capped), exits buy the base back. cagr / sharpe / max dd, 2008+ | 2021+:
+| setup | avg in trades | all | 2021+ |
+|---|---|---|---|
+| QQQ alone | 0 | 15.6 / 0.75 / -49.4 | 14.5 / 0.70 / -35.1 |
+| QQQ + ~500 names K10 cap 100% | 4.8% | 23.2 / 0.89 / -49.5 | 27.2 / 0.95 / -34.6 |
+| QQQ + ~500 K10 cap 50% | 3.6% | 20.9 / 0.86 / -43.4 | 21.7 / 0.85 / -34.6 |
+| QQQ + ~500 K20 cap 50% | 2.5% | 19.5 / 0.85 / -45.9 | 20.7 / 0.86 / -30.1 |
+| QQQ + all caps K10 cap 100% | 8.6% | 25.2 / 0.91 / -57.4 | 31.2 / 1.02 / -32.3 |
+| QQQ + all caps K10 cap 50% | 5.3% | 21.8 / 0.89 / -50.3 | 23.9 / 0.93 / -30.7 |
+| QQQ + all caps K10 cap 50% + 30% stop | | 19.0 / 0.82 / -52.1 | 19.6 / 0.82 / -32.6 |
+| SPY alone | 0 | 10.9 / 0.62 / -51.9 | 13.6 / 0.84 / -24.5 |
+| SPY + ~500 K10 cap 100% | 4.8% | 18.7 / 0.79 / -50.2 | 26.6 / 1.04 / -30.4 |
+| SPY + all caps K20 cap 50% | 4.6% | 16.0 / 0.76 / -52.4 | 22.0 / 1.04 / -22.3 |
+- Read: funding cluster trades from the base adds 4-10 pts CAGR and raises Sharpe (QQQ 0.75 -> 0.89, SPY 0.62 -> 0.79) with the same drawdown; only ~5% of money is in trades on average (median 3 days). The 30% stop hurts. Sanity: largest trade +83% (CLSK 2020-03, real gap), no bad prints in the ~500 set.
+- TODO (other computer): same overlay on the final QQQ wheel equity (cluster slot funded by closing / skipping puts, floor+1 sizing, no margin-call risk on a -10% gap).
+- Stock rising on its own (up >= 4% on volume >= 1.5x; "alone" = < 1% of ~1,500 names up 4%+ that day; from next open, vs SPY): all events n 89,906 beat SPY over 63d 49%, +10%/63d win 74%. Alone 48% / 73%; alone + QQQ down 48% / 73%; alone + new 52w high 50% / 73% (2021+ mean +0.1); alone + near high 49% / 71%. Alone + crashed (dd <= -40%) +10.3 vs SPY / 81%. Crowd (>= 10% of names up 4%+) + crashed: +17.8 vs SPY, beat SPY 59%, +10%/63d 88% (pre-2021 mean +23, 2021+ +2.7). Crowd + new high 47% / 68%.
+- Read: a stock rising alone is a coin flip vs SPY (means are lifted by a few big winners and survivor bias). Strength alone is not an edge; the edge is buying crashed stocks when the crowd turns (washout + rebound breadth).
