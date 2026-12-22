@@ -23,9 +23,9 @@ def fetch(tk):
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 time.sleep(2); continue
-            return rows
+            return []   # a failed page: partial history would replace the archived full one (merge keys by ticker)
         except Exception:
-            return rows
+            return []
         for x in r.get("results", []):
             # `settlement_date` is the key every live consumer (si_fetch / flagship_si_exclusion /
             # survivorship) reads; `date` kept for h4_c_short. Settlement != publication (~8-10bd later):
@@ -39,6 +39,8 @@ def fetch(tk):
         if not nxt:
             break
         url = nxt + f"&apiKey={KEY}"
+    else:
+        return []   # ran out of attempts with pages left: incomplete
     return rows
 
 

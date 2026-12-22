@@ -118,10 +118,15 @@ def live():
     import price_basis
     from core.models import FinancialReport
     frs = defaultdict(list)
-    for tk, ad, sh in FinancialReport.objects.filter(
-            ticker__in=tickers, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-        if ad and sh:
-            frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+    _raw = defaultdict(list)
+    for tk, pe, ad, sh in FinancialReport.objects.filter(
+            ticker__in=tickers, shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        if pe and sh:
+            _raw[tk].append((pe, ad, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+    for tk, rows in _raw.items():
+        for ad, (_, _, sh) in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows):
+            frs[tk].append((pd.Timestamp(ad).value, sh))
     shares_m = {}
     for tk in tickers:
         pts = sorted(frs.get(tk, []))
@@ -407,11 +412,11 @@ def main():
         if df is None or df.empty:
             continue
         c = df["Close"]; r = _rsi(c); sm = r.rolling(14).mean(); ab = r > sm
-        cru = ab & (~ab.shift(1).fillna(False))
+        cru = ab & (~ab.shift(1, fill_value=False))
         st_d[tk] = ab.resample("ME").last().reindex(midx)
         cr_d[tk] = (cru.rolling(10).max() > 0).resample("ME").last().reindex(midx)
         cw = c.resample("W").last(); rw = _rsi(cw); smw = rw.rolling(14).mean(); abw = rw > smw
-        crw = abw & (~abw.shift(1).fillna(False))
+        crw = abw & (~abw.shift(1, fill_value=False))
         st_w[tk] = abw.resample("ME").last().reindex(midx)
         cr_w[tk] = (crw.rolling(4).max() > 0).resample("ME").last().reindex(midx)
     st_d = pd.DataFrame(st_d).reindex(columns=large); cr_d = pd.DataFrame(cr_d).reindex(columns=large)
@@ -502,7 +507,7 @@ def main():
         c = df["Close"]
         erm[tk] = _er(c).resample("ME").last().reindex(midx)
         r = _rsi(c); sm = r.rolling(14).mean(); ab = r > sm
-        cru = ab & (~ab.shift(1).fillna(False))
+        cru = ab & (~ab.shift(1, fill_value=False))
         cr5[tk] = (cru.rolling(5).max() > 0).resample("ME").last().reindex(midx)      # cross in last 5 trading days
     erm = pd.DataFrame(erm).reindex(columns=large); cr5 = pd.DataFrame(cr5).reindex(columns=large)
     er_trend = erm > 0.5; er_chop = erm < 0.3

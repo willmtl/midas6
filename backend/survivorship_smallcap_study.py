@@ -1277,7 +1277,7 @@ def build():
             continue
         r = _rsi(d["Close"], 10); s = r.rolling(10).mean()
         bull = r > s
-        cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
+        cross = bull & (~bull.shift(1, fill_value=False))    # RSI crossed above its SMA (dashboard's fresh signal)
         rsi_m[t] = r.pipe(_me).reindex(midx)
         rsi14_m[t] = _rsi(d["Close"], 14).pipe(_me).reindex(midx)
         if {"Open", "High", "Low"} <= set(d.columns):
@@ -5121,7 +5121,7 @@ def build():
         _led = Path("/app/.data/studies/forward_ledger.jsonl")
         _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
         # once the new month has a bar, tr[-1] is that (future) month-end: freeze the latest formation date already passed
-        _today = pd.Timestamp.today().strftime("%Y-%m-%d")
+        _today = pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d")   # NY date: the UTC clock is a day ahead after 20:00 ET
         _frz = next((t for t in reversed(tr) if str(t["date"])[:10] <= _today), None)
         if _frz is not None and str(_frz["date"])[:10] not in _done:
             key = _frz["date"]
@@ -5546,7 +5546,7 @@ def build():
             _oversold = ((_sR.shift(1) < _THR) & (_sR >= _THR)).fillna(False) & (_pr.reindex(_rs.index).fillna(False) if _pr is not None else False)
             _pm = _rs.shift(1).rolling(_BW, min_periods=max(20, _BW // 2)).max()
             _breakout = (_rs > _pm) & (_rs.shift(1) <= _pm)
-            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True)
+            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True).astype(bool)
             _adaptive = (_regd & _oversold.fillna(False)) | ((~_regd) & _breakout.fillna(False))
             _ent = {"oversold": _oversold.fillna(False), "breakout": _breakout.fillna(False), "adaptive": _adaptive.fillna(False)}
             _pbL = pb[_stk].reindex(_rs.index, method="ffill") if _stk in pb.columns else pd.Series(np.nan, index=_rs.index)
@@ -5638,7 +5638,7 @@ def build():
             _green = _hc > _ho
             _s20 = _rc.rolling(20, min_periods=20).mean(); _s50 = _rc.rolling(50, min_periods=50).mean()
             _s100 = _rc.rolling(100, min_periods=100).mean(); _pm = _rc.shift(1).rolling(126, min_periods=100).max()
-            _sig = {"ha_flip": _green & (~_green.shift(1).fillna(False)),
+            _sig = {"ha_flip": _green & (~_green.shift(1, fill_value=False)),
                     "ma_gx": (_s20 > _s50) & (_s20.shift(1) <= _s50.shift(1)),
                     "reclaim100": (_rc > _s100) & (_rc.shift(1) <= _s100.shift(1)),
                     "newhi126": (_rc > _pm) & (_rc.shift(1) <= _pm)}

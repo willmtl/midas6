@@ -278,7 +278,7 @@ def _macd_great(df):
 def sig_macd_great(df):
     """Day the MACD enters its 'great' state (MACD > signal AND MACD > 0)."""
     great = _macd_great(df)
-    return great & (~great.shift(1).fillna(False))
+    return great & (~great.shift(1, fill_value=False))
 
 
 DD_THRESHOLD = 0.30  # min drawdown from running ATH to qualify (0.30 = 30% below high)

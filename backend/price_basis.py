@@ -26,6 +26,13 @@ def load_splits():
     # overwrote the whole cache with only the new tickers); let it raise instead
 
 
+def _save_splits(cache):
+    tmp = SPLIT_CACHE + ".tmp"   # atomic: a killed write must not leave a partial cache (load_splits raises on it)
+    with open(tmp, "w") as fh:
+        json.dump(cache, fh)
+    os.replace(tmp, SPLIT_CACHE)
+
+
 def refresh_splits(tickers):
     """Fetch (yfinance) & cache split history for any ticker not already cached. Returns the full cache."""
     import yfinance as yf
@@ -40,8 +47,8 @@ def refresh_splits(tickers):
             except Exception as e:   # don't cache "no splits" on a transient error: it would stick forever
                 print(f"price_basis: split fetch failed for {t}: {e}", flush=True)
             if (i + 1) % 100 == 0:
-                json.dump(cache, open(SPLIT_CACHE, "w")); time.sleep(0.1)
-        json.dump(cache, open(SPLIT_CACHE, "w"))
+                _save_splits(cache); time.sleep(0.1)
+        _save_splits(cache)
     return cache
 
 

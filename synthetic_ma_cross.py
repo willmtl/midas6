@@ -91,7 +91,7 @@ def build():
             f, s = rs.rolling(fast).mean(), rs.rolling(slow).mean()
             bull = f > s
             ok = s.notna() & s.shift(1).notna()          # warmup: NaN SMA -> False is not a death state / cross
-            cross_up = bull & ~bull.shift(1).fillna(False) & ok
+            cross_up = bull & ~bull.shift(1, fill_value=False) & ok
             cross_dn = (~bull) & bull.shift(1).fillna(False) & ok
             for h in HORIZONS:
                 fwd_rs = rs.shift(-h) / rs - 1                 # relative fwd return (etf minus spy)

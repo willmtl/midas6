@@ -61,10 +61,10 @@ def fetch_1h(sym, years):
             import requests
             r = requests.get(u, timeout=30)
             if r.status_code != 200:
-                break
+                return None   # a failed window mid-history: a truncated frame would be cached as the full one
             j = r.json()
         except Exception:
-            break
+            return None
         if isinstance(j, list) and j:
             frames.append(pd.DataFrame(j))
             earliest = min(x["timestamp"] for x in j)

@@ -30,6 +30,14 @@ for k in (3, 5):
         res[name] = stats(e) | dict(assigned=sum(1 for x_ in log if x_[1] == "assigned"), invested=inv)
         for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
             res[name][f"cagr {h}"] = stats(half(e, a, b))["cagr"]   # base at the prior year-end close
-print(pd.DataFrame({n: dict(n=len(s), mean=s.mean(), win=(s > 0).mean(), t=s.mean() / s.std() * len(s) ** .5)
+def thin(s, gap=21):   # 21-session forward windows overlap: t on observations at least 21 sessions apart
+    keep, last = [], -gap
+    for i, q in enumerate(p.index.get_indexer(s.index)):
+        if q - last >= gap:
+            keep.append(i); last = q
+    return s.iloc[keep]
+
+
+print(pd.DataFrame({n: dict(n=len(s), mean=s.mean(), win=(s > 0).mean(), t=thin(s).mean() / thin(s).std() * len(thin(s)) ** .5)
                     for n, s in ev.items()}).T.round(3).to_string(), "\n")
 print(pd.DataFrame(res).T.round(3).to_string())

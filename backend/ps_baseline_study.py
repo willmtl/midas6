@@ -23,8 +23,11 @@ etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
 frs = defaultdict(list)
 for tk, pe, ad, rev, sh in (FinancialReport.objects.exclude(revenue=None).filter(shares_outstanding__gt=0)
                             .values_list("ticker", "period_end", "avail_date", "revenue", "shares_outstanding")):
-    if tk not in etfs and ad:
-        frs[tk].append((pd.Timestamp(pe), pd.Timestamp(ad), float(rev), float(sh)))
+    if tk not in etfs and pe:
+        frs[tk].append((pd.Timestamp(pe), ad, float(rev), float(sh)))
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+for tk, rows in frs.items():
+    frs[tk] = [(r[0], pd.Timestamp(a), r[2], r[3]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows)]
 print(f"names with revenue+shares {len(frs)}", flush=True)
 
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", interval="1d", date__gte=START).values_list("date", "close")),

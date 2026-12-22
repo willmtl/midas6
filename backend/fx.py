@@ -107,7 +107,7 @@ def to_usd_factor(ticker_ccy, rate_series, daily_index):
         return pd.Series(1.0, index=daily_index)
     r = rate_series.reindex(rate_series.index.union(daily_index)).ffill().reindex(daily_index)
     f = 1.0 / r
-    return f.fillna(method="ffill").fillna(method="bfill").fillna(1.0)
+    return f.ffill().bfill().fillna(1.0)
 
 
 def convert_candles_to_usd(daily, currencies=None):

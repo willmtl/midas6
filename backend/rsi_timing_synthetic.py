@@ -63,7 +63,7 @@ def main():
             "RSI x30 (early)": (rsi > 30) & (rsi.shift(1) <= 30),
             "RSI x35": (rsi > 35) & (rsi.shift(1) <= 35),
             "RSI x50 (sweep)": (rsi > 50) & (rsi.shift(1) <= 50),
-            "SMA 20/50 golden": bull & ~bull.shift(1).fillna(False),
+            "SMA 20/50 golden": bull & ~bull.shift(1, fill_value=False),
         }
         for ev, mask in masks.items():
             m = mask.fillna(False)

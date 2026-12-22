@@ -14447,3 +14447,41 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 ## (121) 2026-12-22 covered calls on the 4% day trades: hybrid strike max(0.20 delta, spot +m%) (`swing_wheel/swing_cc_hybrid.py`, report engine/reports/swing_cc_intraday.md)
 - max(0.20 delta, +5%), bid >= 0.8%: IS +35.5, OOS +2.8, worst trade -1.5, 0 OOS hurt (rule +34.9 / +2.1 / -2.4 / 1). ex-2020 +11.5 vs +11.8. Small, tail-safe improvement; new best rule.
 - The -13.5 of pure +6% OTM was FDX 2020-03-17; the hybrid removes it. Bid floor 0.5% loses with every hybrid.
+
+## (129) 2026-12-22 bug sweep pass 3 (pattern grep): engine/experiments + reports (21 fixes, 20 files)
+- Partial current period cached as final: fed_speak, hivol_putwrite (also NY date), insider_cluster `_final(q, lag)` (+ activist_13d filings13d/issuers), adr_rules m15, orb_rvol open_bars.
+- Price-only -> total return: cross_asset_tsmom, cross_asset_trend_stack.
+- Overlapping t: gold_platinum_lunar (/sqrt h), rsi_divergence (thin 21), mega_shock_qqq (5-session apart), event_diagnosis (events apart >= h), gap_up_search (apart by horizon).
+- Raw avail_date -> repaired_avail_dates: top_pit, top10_pit (experiments + reports), largecap_criteria, sleeve_sector_value (dupes keep latest period_end).
+- Empty writes: smile_ratios (live/state/smile.json), xs_darkpool unpublished FINRA week, wheel_ideas_batch12 skew parquet.
+- Verdicts that could flip: sleeve_sector_value (log ~2099, cheap beats ETF 9-11 pts), event_diagnosis (QE +8% 40d t 2.1). Rerun: those, top_pit 10/20/100 + reports/top10_pit (rebuild .cache/top*_pit.json and dependants), largecap_criteria, fed_speak, hivol_putwrite, insider_cluster/conviction, late_filing, activist_13d, cross_asset_tsmom, cross_asset_trend_stack, gap_up_search. Delete empty engine/.cache/finra weeks and current-period caches.
+- Checked fine: 44 stats((1+r).cumprod()) hits are daily or based at 1.0.
+- Noted: ttt_63_strike_pairs weekday==4 skips Thursday expiries; auditor_scan/month_seasonality2/4 host date; snapshot caches never refresh.
+
+## (130) 2026-12-22 bug sweep pass (pattern grep): backend/*.py + root scripts (33 fixes, 32 files, several LIVE)
+- pandas-3: `~x.shift(1).fillna(False)` stays object dtype; `~` gives -1/-2 so every "fresh cross" was just "state on". Fixed with `shift(1, fill_value=False)`: root entry_signal_study (LIVE study), studies.py:281 MACD great (LIVE), synthetic_ma_cross (LIVE), analyst_revision_book overlays, rotate_in_test, rsi_timing_synthetic, strategy_d_validate, survivorship_smallcap_study research rsi_cross/ha_flip, synthetic_ratio_study. sortino_ml_study NaN mcap floor.
+- Raw avail_date -> repaired: analyst_revision_book live() (LIVE picks may change), ttt_common.fundamentals (all ttt_*), sector_pe_bottom_scan, analyst_breadth_book, moneyflow_divergence_timeframes, fda_acceptance_book, fda_book, fda_runup_study, ps_baseline_study.
+- DD 1.0 base: a_curve, a_rs_curve, b_curve, putcall_gate_study.
+- survivorship_smallcap_study forward-ledger freeze uses NY date (LIVE; UTC could freeze a day early after 20:00 ET).
+- Atomic delete+insert: ensure_universe_data (LIVE beat), sync_etf_rosters, fetch_delisted_candles, fetch_delisted_growth. price_basis split cache atomic write (LIVE). strategy_g_scan no empty overwrite + atomic (LIVE).
+- Failed page != end: root fetch_short_interest keeps archive, si_fetch strict (LIVE nightly), root intraday_data.fetch_1h returns None instead of truncated frame (LIVE h4 scan cache).
+- opt_intersection_pit third_friday: Juneteenth observed Fri 18th. engine ttt_63_strike_pairs: Thursday monthly expiry when Friday is a holiday.
+- Rerun: analyst_revision_book live, studies recompute, entry_signal_study, synthetic_ma_cross, ttt_* series, sector_pe_bottom_scan; cited research above.
+- Noted: sharpe3_factors(2) clamp avail to pe+25d; h4_c_live_scan._refresh_4h overwrites 5y 4h cache with 1y; overlapping event t in ~10 diagnostic studies; ~190 research JSON writes non-atomic.
+
+## (131) 2026-12-22 bug sweep: h4_c_live_scan cache truncation (LIVE)
+- `_refresh_4h` overwrote the shared 5y 4h parquet with a 1y pull, shrinking history for the H4 studies. Now keeps cached bars before the fetched window. Rerun: 4h cache rebuild for the C basket names already truncated (part of the existing 4h rebuild action).
+
+## (132) 2026-12-22 bug sweep: NaN-as-signal stragglers
+- reports/tqqq_switch "rates not rising": `~(d > .0025)` passed NaN rate gaps/warm-up as "not rising"; now `d <= .0025`. Rerun tqqq_switch.
+- experiments/wheel_ideas_batch10 "first close 3% under 20d high": warm-up NaN counted as fresh cross; now explicit `>=`. Minor.
+- engine/experiments ttt_63_strike_pairs counted in log 130.
+
+## (133) 2026-12-22 bug sweep: sharpe3_factors(2) avail clamp
+- Clamp avail_date >= period_end+25d replaced by pit_fundamentals.repaired_avail_dates per ticker (45/90/120d floor). 25d let quarterly numbers in ~20 days early on bad-date rows. Rerun sharpe3_factors / sharpe3_factors2 if cited (Sharpe-3 round 20).
+
+## (134) 2026-12-22 bug sweep: pandas-3 hazards repo-wide (pandas 3.1.2 in container; 3 fixes, none live)
+- backend/fx.to_usd_factor: `fillna(method=)` raises TypeError under pandas 3 -> ffill().bfill(). geo_tier_fx_study was crashing; rerun it.
+- backend/sortinorsitechnique weekly_break exit: reindexed weekly flag stayed object dtype, `~` gave -1/-2 (always truthy) -> every position exited next day. `.astype(bool)`. Rerun weekly_break variant.
+- backend/survivorship_smallcap_study:5549 adaptive oversold/breakout: object `_regd`, `~_regd` always truthy -> breakouts taken in value regimes. `.astype(bool)`. Rerun that research section (not the flagship).
+- Checked fine: chained assignment/CoW, string dtype, removed resample aliases, groupby.apply. Noted: ~10 wheel_* reindexed bool frames safe only while source covers sessions; Timestamp.utcnow deprecated (warns).

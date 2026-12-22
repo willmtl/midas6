@@ -10,6 +10,7 @@ Results [all | <=2021 | 2022+].
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 
 def tstat(x, y):
@@ -24,7 +25,7 @@ def show(z, k):
 
 
 B = {tk: data.bars(tk, '2016-12-01') for tk in ('IEF', 'TLT', 'SPY', 'QQQ', 'IWM')}
-d = pd.DataFrame({tk: b.adj_close for tk, b in B.items()}).dropna()
+d = pd.DataFrame({tk: total_return(tk, '2016-12-01')[0] for tk in B}).dropna()   # total return: the paper's bond signal is a total return (IEF/TLT pay ~2-4%/yr), and so is holding SPY/QQQ
 m = d.resample('ME').last()
 if d.index[-1] < d.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): drop it
     m = m.iloc[:-1]

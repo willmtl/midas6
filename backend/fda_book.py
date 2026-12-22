@@ -60,11 +60,13 @@ def main():
     xbi_ret = xbi.pct_change() if xbi is not None else None
 
     shr = {}
-    for tk, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
-            ).values_list("ticker", "avail_date", "shares_outstanding"):
-        shr.setdefault(tk, []).append((pd.Timestamp(av), float(sh)))
+    for tk, pe, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
+            ).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        shr.setdefault(tk, []).append((pe, av, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
     for tk in shr:
-        shr[tk].sort()
+        rows = shr[tk]
+        shr[tk] = sorted((pd.Timestamp(a), r[2]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows))
 
     def mktcap(tk, when):
         val = None

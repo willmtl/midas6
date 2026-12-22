@@ -297,9 +297,14 @@ from collections import defaultdict
 from core.models import FinancialReport
 mtf = panels['monthly']; midx_m = mtf['idx']; mcols = list(mtf['CL'].columns)
 frs = defaultdict(list)
-for tk, ad, sh in FinancialReport.objects.filter(ticker__in=mcols, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-    if ad and sh:
-        frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+_raw = defaultdict(list)
+for tk, pe, ad, sh in FinancialReport.objects.filter(ticker__in=mcols, shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+    if pe and sh:
+        _raw[tk].append((pe, ad, float(sh)))
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+for tk, rows in _raw.items():
+    for ad, (_, _, sh) in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows):
+        frs[tk].append((pd.Timestamp(ad).value, sh))
 mts = np.array([d.value for d in midx_m], dtype="int64")
 shares_m = {}
 for tk in mcols:
