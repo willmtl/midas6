@@ -61,10 +61,10 @@ def fetch_1h(sym, years):
             import requests
             r = requests.get(u, timeout=30)
             if r.status_code != 200:
-                break
+                return None   # a failed window mid-history: a truncated frame would be cached as the full one
             j = r.json()
         except Exception:
-            break
+            return None
         if isinstance(j, list) and j:
             frames.append(pd.DataFrame(j))
             earliest = min(x["timestamp"] for x in j)
@@ -102,7 +102,9 @@ def get_4h(ticker, years=5, allow_fetch=True):
     if len(df) < MIN_BARS:
         return None
     try:
-        df.to_parquet(p)
+        _tmp = str(p) + ".tmp"
+        df.to_parquet(_tmp)
+        os.replace(_tmp, p)
     except Exception:
         pass
     return df

@@ -4,7 +4,7 @@ Gap = open_t / close_{t-1} - 1 > 0. Close type on the gap day:
   fade    = prev close < close <= open (gap partly given back)
   filled  = close <= prev close (gap fully filled, red day)
 Forward returns from the gap-day close to close t+1/t+3/t+5, minus the all-days mean for the same horizon
-(excess), t-stats on non-overlapping-ish samples (gap days rarely cluster at 5d; t is indicative).
+(excess), t-stats with effective n capped at the non-overlapping h-day windows spanned (gap days cluster).
 Era splits 1993-08 / 09-19 / 20+. ATH tables: distance below ATH at the prior close, excess vs all days in the same ATH bucket.
 Run: deck-stack exec backend -- python -u engine/experiments/spy_gap_up.py"""
 import sys
@@ -38,7 +38,11 @@ print(f'{TICKER} {d.index[0].date()}..{d.index[-1].date()}  days {len(d)}  gap-u
 print('all-days mean fwd %: ' + '  '.join(f'{h}d {base[h]*100:.3f}' for h in H))
 
 
-def t(x): return x.mean() / x.std() * np.sqrt(len(x)) if len(x) > 2 and x.std() > 0 else np.nan
+def t(x, h=1):   # h-day forward windows overlap (gap-up days are ~half of all days): effective n capped at the non-overlapping h-day windows spanned
+    if len(x) <= 2 or not x.std() > 0:
+        return np.nan
+    span = d.index.get_loc(x.index[-1]) - d.index.get_loc(x.index[0]) + h
+    return x.mean() / x.std() * np.sqrt(min(len(x), max(span / h, 1)))
 
 
 def table(x, by, b='b'):
@@ -48,7 +52,7 @@ def table(x, by, b='b'):
         for h in H:
             e = (s[f'f{h}'] - s[f'{b}{h}']).dropna()
             r[f'{h}d_ex%'] = round(e.mean() * 100, 3)
-            r[f'{h}d_t'] = round(t(e), 2)
+            r[f'{h}d_t'] = round(t(e, h), 2)
             r[f'{h}d_hit'] = round((s[f'f{h}'].dropna() > 0).mean(), 2)
         rows.append(r)
     return pd.DataFrame(rows).to_string(index=False)

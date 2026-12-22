@@ -26,7 +26,9 @@ def raw():
     E = pd.concat(parts, ignore_index=True)
     E["report_date"] = pd.to_datetime(E.report_date, errors="coerce")
     E = E[E.report_date >= "2018-06-01"].dropna(subset=["report_date"]).drop_duplicates(["t", "report_date"])
-    pickle.dump(E, open(FN, "wb"))
+    _tmp = str(FN) + ".tmp"
+    pickle.dump(E, open(_tmp, "wb"))
+    os.replace(_tmp, FN)
     return E
 
 

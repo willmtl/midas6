@@ -59,8 +59,10 @@ def run(cash0, rule="floor", fee=FEE, dep=0.0, acash=0.0):
                 c, n = None, 0
             if c is not None and n > 0 and c.expiration <= days[-1]:
                 cash += 100 * n * c.bid - fee * n
-                short = dict(x=c.expiration, K=c.strike, rt=c.right, n=n, e=c.expiration)
-        m = MID.get((d, short["x"], short["K"], short["rt"]), 0.0) * 100 * short["n"] if short else 0.0
+                short = dict(x=c.expiration, K=c.strike, rt=c.right, n=n, e=c.expiration, m=c.mid)
+        if short:                                                     # missing quote: carry the last mark (was 0 = short worth nothing)
+            short["m"] = MID.get((d, short["x"], short["K"], short["rt"]), short["m"])
+        m = short["m"] * 100 * short["n"] if short else 0.0
         eq.append(cash + sh * S - m)
     return pd.Series(eq, days), pd.Series(orders, dtype=float), np.mean(idle), viol
 

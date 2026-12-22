@@ -24,7 +24,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.r_[1.0, np.cumprod(1 + r)]; dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)   # base 1: a first-month loss is a drawdown
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -86,7 +86,7 @@ def build():
     best = max(("contrarian_terc", "momentum_terc", "contrarian_off"), key=lambda k: res[k]["sharpe"])
     helps = res[best]["sharpe"] > base["sharpe"] + 0.05
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "months": int(len(df)), "window": f"{df.index.min().date()}..{df.index.max().date()}"},
         "results": res, "best": best,
         "verdict": (f"Best agg put/call gate = {best} (Sh {res[best]['sharpe']} vs ungated {base['sharpe']}, total {res[best]['total']}% "
@@ -104,7 +104,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/putcall_gate.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/putcall_gate.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(

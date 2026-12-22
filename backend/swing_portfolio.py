@@ -74,7 +74,10 @@ if __name__ == "__main__":
                 print(f"DD {d[t]:5.0%}  peak {p.date()}  trough {t.date()}  recovered {end.date()}  SPY {spy[t] / spy[p] - 1:+4.0%}")
                 d[p:end] = 0
         if os.environ.get("EQ"):   # research: save the N=10 book's daily equity for blending
-            sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(os.environ["EQ"])
+            _dst = os.environ["EQ"]
+            _tmp = str(_dst) + ".tmp"
+            sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(_tmp)
+            os.replace(_tmp, _dst)
         raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy[s:], tp[s:], True, w=w)])))
     for x, tr in T.items():
         for N in (3, 5):

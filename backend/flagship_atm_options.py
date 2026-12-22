@@ -132,7 +132,9 @@ def main():
     res["verdict"] = verdict
     print(f"  VERDICT: {verdict}", flush=True)
 
-    json.dump(res, open("/app/.data/studies/flagship_atm_options.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/flagship_atm_options.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/flagship_atm_options.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

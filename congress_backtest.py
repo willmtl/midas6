@@ -223,7 +223,7 @@ def build(limit=None, hold_months=3):
         strategies[name] = arm
 
     payload = {
-        "computed_at": str(pd.Timestamp.utcnow()),
+        "computed_at": str(pd.Timestamp.now("UTC")),
         "params": {"hold_months": hold_months, "benchmark": BENCH, "rebalance": "monthly",
                    "weighting": "equal_weight", "limit": limit,
                    "universe": {"stocks": int(stock_monthly.shape[1]), "months": int(len(midx))}},
@@ -252,7 +252,9 @@ def main():
     payload = build(limit=args.limit, hold_months=args.hold)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     print(f"\n[congress-bt] wrote {OUT}", flush=True)
 
     try:

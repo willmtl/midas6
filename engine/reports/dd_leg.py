@@ -1,4 +1,5 @@
 """Call signal: swap the DD-score leg for a drawdown-from-high leg (or drop it). Below EMA50 and red day kept. QQQ best config."""
+import os
 import dataclasses, pandas as pd
 from engine import indicators as ind
 from engine.backtest import Backtest
@@ -20,6 +21,8 @@ for tk in T[1:]:
         res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, (e['2026'].iloc[-1] / e['2026'].max() - 1) * 100)
     print(tk, 'done', flush=True)
 df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '2026 off peak']).T
-df.to_csv('engine/reports/dd_leg.csv')
+_tmp = str('engine/reports/dd_leg.csv') + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, 'engine/reports/dd_leg.csv')
 for m in df:
     print(m, '\n', df[m].unstack().assign(avg=lambda d: d.mean(axis=1)).round(2).to_string(), flush=True)

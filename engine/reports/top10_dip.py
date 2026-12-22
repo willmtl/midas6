@@ -2,6 +2,7 @@
 buy a top-10 name the session after it closes >= X% below its all-time high (adj closes since 2016-12), sell the session
 after it closes within 1% of the high; the idle cash is split equally over the names held, T-bills when none
 -> engine/reports/top10_dip.html"""
+import os
 import dataclasses, html, json, sys, pandas as pd
 from engine import data, indicators as ind
 from engine.backtest import Backtest
@@ -145,6 +146,8 @@ page = f"""<!doctype html><meta charset="utf-8"><title>QQQ wheel + top-10 dip sl
 <h3>Sleeve trades ({html.escape(BEST)})</h3>
 {tbl(['name', 'bought', 'price', 'off ATH at signal', 'sold', 'price', 'return', 'days'], sorted(rt, key=lambda r: str(r[1])))}
 <p class="n">Caveats: top-10 membership is point in time, recomputed every session from reported shares. All-time highs since 2016-12. Equal weight rebalanced daily over the names held (real trades would only add or cut on entries and exits). Sleeve gains stay in the sleeve, not used for more puts. Prices are split-adjusted, dividends ignored.</p>"""
-open('engine/reports/top10_dip.html', 'w').write(page)
+_tmp = str('engine/reports/top10_dip.html') + ".tmp"
+open(_tmp, 'w').write(page)
+os.replace(_tmp, 'engine/reports/top10_dip.html')
 print('wrote engine/reports/top10_dip.html;', len(rt), 'trades; now', now)
 print(T[['tk','side','signal','px','off']].round(1).to_string())

@@ -71,7 +71,9 @@ def main():
     # rank most-oversold-vs-SPY first (lowest daily RSI on the ratio)
     sectors.sort(key=lambda s: s["daily"]["rsi"])
     out = {"asof": asof, "qqq_spy": qs, "sectors": sectors}
-    json.dump(out, open(OUT, "w"))
+    _tmp = str(OUT) + ".tmp"
+    json.dump(out, open(_tmp, "w"))
+    os.replace(_tmp, OUT)
 
     def _line(s):
         d = s["daily"]; w = s["weekly"] or {}

@@ -54,8 +54,10 @@ def main():
     for t, objs in results.items():
         if not objs:
             skip += 1; continue
-        Candle.objects.filter(ticker=t, interval="1d").delete()
-        Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
+        from django.db import transaction
+        with transaction.atomic():   # a failed insert must not leave the ticker with no candles
+            Candle.objects.filter(ticker=t, interval="1d").delete()
+            Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
         ins += 1
         if ins % 50 == 0:
             print(f"  ...{ins} inserted / {skip} empty", flush=True)

@@ -23,7 +23,7 @@ for tk in uni:
     if len(d) < 400: continue
     c = d.Close; dv = (c * d.Volume).rolling(63, min_periods=20).mean()
     mc = mc_m[tk].reindex(d.index, method="ffill") if tk in mc_m else pd.Series(np.nan, d.index)
-    el = (pd.Series(np.arange(len(d)) >= 300, d.index)) & (dv >= S.MINVOL) & ~(mc < 1e9)
+    el = (pd.Series(np.arange(len(d)) >= 300, d.index)) & (dv >= S.MINVOL) & (mc >= 1e9)   # NaN mcap is NOT eligible
     C[tk] = c.reindex(idx); D[tk] = dd(d).reindex(idx); EL[tk] = el.reindex(idx).fillna(False)
 C = pd.DataFrame(C); D = pd.DataFrame(D); EL = pd.DataFrame(EL).astype(bool)
 R = C.pct_change(fill_method=None); sr = sc.pct_change()

@@ -152,7 +152,9 @@ def main():
                 show(lab, st)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     print(f"\nwrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

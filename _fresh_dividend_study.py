@@ -180,5 +180,7 @@ for mode, label in (("D", "DAILY fresh"), ("W", "WEEKLY fresh")):
     for g, bs, es in sorted(rowsps, key=lambda r: r[1]["avg"], reverse=True):
         print(f"  {g:24} {bs['n']:>7} {bs['avg']:>7.2f}% {bs['hit']:>5.0f}% {es['avg']:>8.2f}% {bs['avg']-es['avg']:>+6.2f}%")
 
-json.dump(results, open(".data/dividends/fresh_dividend_study.json", "w"), indent=2, default=str)
+_tmp = str(".data/dividends/fresh_dividend_study.json") + ".tmp"
+json.dump(results, open(_tmp, "w"), indent=2, default=str)
+os.replace(_tmp, ".data/dividends/fresh_dividend_study.json")
 print("\nSaved -> .data/dividends/fresh_dividend_study.json")

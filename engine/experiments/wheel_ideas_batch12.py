@@ -165,7 +165,7 @@ def skew_series(bt, tk):
             s = None
         if s is not None and len(s := s[s.iv.notna() & (s.iv > 0)]) > 4:
             out[d] = by_delta(s, 0.25).iv - by_delta(s, 0.50).iv
-    x = pd.Series(out, dtype=float); x.to_frame("skew").to_parquet(fp)
+    x = pd.Series(out, dtype=float); len(x) and x.to_frame("skew").to_parquet(fp)   # no chains: do not cache an empty series
     return x
 
 

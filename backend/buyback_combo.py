@@ -29,8 +29,10 @@ def frame(tag, per):
 
 p = os.path.join(D, "fund.json")
 if not os.path.exists(p):
+    _tmp = str(p) + ".tmp"
     json.dump({f"{t}|{y}": frame(t, f"CY{y}" if t in DUR else f"CY{y}Q4I") for t in DUR + INST for y in range(2018, 2026)},
-              open(p, "w"))
+              open(_tmp, "w"))
+    os.replace(_tmp, p)
 FU = {k: {int(c): v for c, v in m.items()} for k, m in json.load(open(p)).items()}
 px = json.load(open(os.path.join(D, "monthly_px.json")))
 
@@ -119,7 +121,10 @@ if rows2:
     print(f"\n2-way cuts of the top 6 ({len(rows2)} tested):")
     print(pd.DataFrame(rows2).T.round(2).sort_values("is_sh", ascending=False).to_string())
 d["spy3"] = d.fd.map(SPY)
-d.to_csv(os.path.join(D, "buyback_combo_panel.csv"), index=False)
+_dst = os.path.join(D, "buyback_combo_panel.csv")
+_tmp = str(_dst) + ".tmp"
+d.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 # control: the same 2-way cuts without the buyback condition (all stocks / stocks not shrinking and no buyback cash)
 CTRL = {"all stocks": d, "no buyback": d[(d.ns >= 0) & ~(d.pb > 0)]}

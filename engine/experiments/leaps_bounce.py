@@ -5,6 +5,7 @@ stock per 63 sessions. Buy the call nearest 365 DTE, strike nearest 1.1 x spot, 
 +100% / -50% stop (stop at the bid), stock RSI(14) > 70 (mid), and roll-up: at +100% sell, put the original cost into a fresh
 1.2 x spot 365d call held to expiry. Calls not expired yet are marked at the last mid (column open %). Per-trade returns.
   deck-stack exec backend -- env PYTHONPATH=/app THETADATA_API_KEY=... python engine/experiments/leaps_bounce.py"""
+import os
 import types
 import numpy as np
 import pandas as pd
@@ -109,7 +110,9 @@ for (idx, b), g in r.groupby(["idx", "band"]):
                 continue
             if t:
                 rows.append(t | dict(idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress))
-    pd.DataFrame(rows).to_pickle(PKL)       # per band: a dropped run keeps what it did
+    _tmp = str(PKL) + ".tmp"
+    pd.DataFrame(rows).to_pickle(_tmp)       # per band: a dropped run keeps what it did
+    os.replace(_tmp, PKL)
 z = pd.DataFrame(rows)
 EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
 pd.set_option("display.width", 250)

@@ -159,7 +159,7 @@ def main():
                 print(f"{uni_name:16} {win:>4} {hk:>5} {r['trades']:>7} {r['avg_ret']:>+7.2f} "
                       f"{r['win']:>6.1f} {str(r['t_stat']):>6} {r['median_ret']:>+7.2f}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"min_streak": MIN_STREAK, "level": LEVEL, "top_n": TOP_N,
                           "price_floor": PRICE_FLOOR, "dvol_floor": DVOL_FLOOR,
                           "largecap_floor_bn": round(cutoff, 2)},
@@ -168,7 +168,9 @@ def main():
                          "membership). Standalone signal, fixed-horizon exits, in-sample, no fees. RSI(10) "
                          "run on the SAME universe as control to isolate the period effect."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

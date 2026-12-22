@@ -25,6 +25,9 @@ def shares_ff(reps, tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
+    if "period_end" in r.columns:                     # raw avail_date can be <= period_end (look-ahead)
+        from pit_fundamentals import repaired_avail_dates
+        r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
     d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
     if d.empty:
         return None
@@ -139,11 +142,14 @@ def main():
             yr_rows[int(y)] = dict(book=round(b, 1), spy=round(s, 1), excess=round(b - s, 1))
         out[variant]["by_year"] = yr_rows
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), hold_days=H, cost_bps=COST_BPS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), hold_days=H, cost_bps=COST_BPS,
                    small_max=SMALL_MAX, results=out,
                    caveat="Daily EW book of 13G-stake positions, PIT .shift(1) entry, overlapping positions EW, "
                    "round-trip cost on entry+exit, survivorship-aware (delisted exit at last bar). In cash when no marks.")
-    Path("/app/.data/studies/strategy_13g_book.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/strategy_13g_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -12,6 +12,7 @@ import numpy as np, pandas as pd
 from collections import defaultdict
 from studies import SIGNALS
 from seq_fundamental_study import load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from core.models import Candle, Sector, Fundamental
 
 HOLD = 3                      # ~12h
@@ -44,10 +45,11 @@ def shares_ff(tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
-    d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+    d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+    d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
     if d.empty:
         return None
-    s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+    s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
     s = s[~s.index.duplicated(keep="last")].sort_index()
     return s.reindex(s.index.union(dates)).ffill().reindex(dates)
 

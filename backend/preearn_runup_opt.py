@@ -163,7 +163,7 @@ def run_fetch(workers=12):
     done = load_done()
     todo = [w for w in work if (w["tk"], w["report"]) not in done]
     print(f"already done {len(done)} | to fetch {len(todo)}", flush=True)
-    fh = OUT.open("a"); got = miss = 0; t0 = pd.Timestamp.utcnow()
+    fh = OUT.open("a"); got = miss = 0; t0 = pd.Timestamp.now("UTC")
 
     def one(w):
         try:
@@ -177,7 +177,7 @@ def run_fetch(workers=12):
             fh.write(json.dumps(rec) + "\n")
             got += 1 if r else 0; miss += 0 if r else 1
             if (i + 1) % 200 == 0:
-                fh.flush(); el = (pd.Timestamp.utcnow() - t0).total_seconds()
+                fh.flush(); el = (pd.Timestamp.now("UTC") - t0).total_seconds()
                 print(f"  {i+1}/{len(todo)}  ok {got} miss {miss}  {(i+1)/max(el,1):.1f}/s  cache {len(_bar_cache)}", flush=True)
     fh.close()
     print(f"DONE ok {got} miss {miss}", flush=True)
@@ -228,12 +228,15 @@ def summarize():
         yr[y] = dict(n=len(a), mean=round(a.mean(), 2), win=round((a > 0).mean() * 100, 1))
         print(f"  {y}  n{len(a):>5}  mean {a.mean():>+6.2f}%  win {(a>0).mean()*100:>4.1f}%", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), ks=KS, haircut=HAIRCUT, cov_start=COV_START,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), ks=KS, haircut=HAIRCUT, cov_start=COV_START,
                    n_rows=len(df), cells=out, by_year_k10_strad_pre=yr,
                    caveat="Real Polygon daily contract closes. Buy ATM (nearest expiry <=report+24d) at t-K; exits "
                    "PRE=t-1, POST=t+1. Net per-side haircut. PRE avoids event+IV-crush (harvests drift+IV ramp). "
                    "Coverage 2022-06+ (older aggs 403 on plan).")
-    Path("/app/.data/studies/preearn_runup_opt.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_opt.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

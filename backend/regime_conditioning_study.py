@@ -91,7 +91,7 @@ def build():
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     px_at = price_basis.as_traded_close(px, price_basis.refresh_splits(list(common)))
     pb = (px_at * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -172,7 +172,7 @@ def build():
                if helps else
                "Regime conditioning does NOT beat pure acceleration out-of-sample (expanding-window leaders don't "
                "persist forward); the in-sample regime-leadership lift does not survive honest PIT. Accel already prices regime."))
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "favored_k": FAVORED_K, "min_state_obs": MIN_STATE_OBS, "warmup": WARMUP,
                        "pb_basis": "as-traded (split-corrected)"},
             "results": out, "best": best, "verdict": verdict,
@@ -183,7 +183,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/regime_conditioning.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/regime_conditioning.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -70,7 +70,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
 
     # ---- volume feature panels (monthly, from daily OHLCV) ----
@@ -165,7 +165,7 @@ def build():
 
     div, ndiv = _w(cond["ad_divergence"]), _w(cond["no_divergence"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(flag))},
         "conditional": {k: _w(v) for k, v in cond.items()},
         "flagship": fb, "ad_div_tilt": td, "vol_surge_tilt": ts, "ad_div_filter": fd,
@@ -187,7 +187,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/volume_overlay.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/volume_overlay.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

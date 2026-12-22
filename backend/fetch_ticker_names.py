@@ -47,8 +47,9 @@ def main():
     with connection.cursor() as c:
         c.execute("SET max_parallel_workers_per_gather=0")
     from core.models import NewsItem, Fundamental
-    univ = {r["ticker"]: r["eodhd_symbol"] for r in
-            Fundamental.objects.values("ticker", "eodhd_symbol").order_by("ticker", "-date")}
+    univ = {}
+    for r in Fundamental.objects.values("ticker", "eodhd_symbol").order_by("ticker", "-date"):
+        univ.setdefault(r["ticker"], r["eodhd_symbol"])      # newest row wins (a dict comp kept the oldest)
     cand = set(NewsItem.objects.filter(
         (Q(title__iregex=TIGHT) | Q(cat_llm="ma") | Q(cat_auto="ma")) & Q(ticker__in=univ.keys())
     ).values_list("ticker", flat=True).distinct())
@@ -64,9 +65,13 @@ def main():
             if nm:
                 cache[tk] = nm; got += 1
             if i % 100 == 0:
-                OUT.write_text(json.dumps(cache, indent=0))
+                _tmp = OUT.with_name(OUT.name + ".tmp")
+                _tmp.write_text(json.dumps(cache, indent=0))
+                os.replace(_tmp, OUT)
                 print(f"  {i}/{len(todo)}  got={got}", flush=True)
-    OUT.write_text(json.dumps(cache, indent=0))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(cache, indent=0))
+    os.replace(_tmp, OUT)
     print(f"DONE names cached: {len(cache)} (fetched {got}/{len(todo)}) -> {OUT}", flush=True)
     for t in ["GNK", "FATE", "MHK", "WDAY", "INSP"]:
         print(f"  {t} -> {cache.get(t)}", flush=True)

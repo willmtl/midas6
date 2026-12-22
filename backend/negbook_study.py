@@ -67,7 +67,7 @@ def build():
     mktcap = price_basis.as_traded_close(px) * sh       # as-traded price x as-reported shares (px is split-adjusted)
     pb = mktcap / eq.where(eq != 0)
     ps = mktcap / rev.where(rev > 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
                          if t in stock_daily and "Volume" in stock_daily[t]}).reindex(index=midx, columns=common)
@@ -138,7 +138,7 @@ def build():
 
     npr = _wr(cls["neg_book_profitable"]); pos = _wr(cls["pos_book"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "by_class": {k: _wr(v) for k, v in cls.items()},
         "baseline_pb": b, "ps_pos": pp, "ps_ext": pe, "ps_ext_lift_pp": round(pe["vs_spy"] - pp["vs_spy"], 1),
@@ -158,7 +158,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "negbook.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

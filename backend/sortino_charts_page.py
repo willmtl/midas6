@@ -141,5 +141,7 @@ draw();
 </script></body></html>"""
 html = html.replace("__DATA__", DATA).replace("__TKS__", TKS).replace("__UMIN__", f"{S.ULCER_MIN:g}")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, "w", encoding="utf-8").write(html)
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(html)
+os.replace(_tmp, OUT)
 print(f"\nwrote {OUT}  {len(html):,} bytes  ({len(out)} stocks)")

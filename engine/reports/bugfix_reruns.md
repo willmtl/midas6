@@ -68,3 +68,64 @@ wheel_gold_mix, swing_sleeve, qqq_put_take50, panic_putwrite, opex_week, btz_vrp
   qqq_wheel, no_top_wick_nextday, reverse_split_veto, wiki_views_moat, macro_timing.
 - Ran OK but not compared: reddit_mass/daily, top_mcap, news_intraday, mega_resid_mom (rewrote resid_mom_top10.csv), lead_lag.
 - Backend scripts other than the flagship were not run.
+
+## Round 2 (non-ThetaData leftovers)
+
+Run via deck-stack exec, THETADATA_API_KEY empty, no chain-reading scripts. FRED caches seeded (`_fred_seed.py`, NASDAQCOM <- ^IXIC
+proxy); cot / wiki / splits_all caches copied from sibling worktrees (gitignored). Logs: `engine/.cache/runs/*.log`.
+
+| script | old | new | verdict changed? |
+|---|---|---|---|
+| box_index | 2010+ IPN/IPG 0.84 vs B&H 0.98 (as logged) | 2010+ IPN 1.09 / IPG 0.98 vs B&H 0.92; still loses 1972-2009 | no (2010+ numbers disagree with log) |
+| dst_effect, dollar_regime, calendar_batch2, fed_regime, epu_timing, oil_predicts, output_gap, sentiment_claims | refuted | same signs/magnitudes | no |
+| flagship_8k | refuted | 2016-21 low-news +4.32% vs +6.95% (t -1.12); 2021+ +3.75% vs +5.07% (t -0.62); timed 80.0/1.44 vs const 90.0/1.69; veto 71.7 vs 72.0 | no |
+| reddit_daily | QQQ IBS<0.2 IS 1.20/1.14; SPY rule 0.18; EMA200 10d -0.36 t -1.8 | QQQ IBS 0.93/0.98 (IS edge gone); SPY 0.60/0.71; IS loses to B&H on 4/4; 2021+ beats B&H SPY/QQQ/IWM, not DIA; EMA200 10d -0.15 t -1.3 | no (IS fails) |
+| top_mcap 2021+ | conf1 2.7/0.24, conf5 5.4/0.33, QQQ 12.8/0.64, EW 25.7/0.92 | 2.7/0.24, 5.5/0.33, 13.8/0.68, 27.1/0.96 | no |
+| reddit_mass | rank corr 0.19; top20/100/500 OOS excess -0.20/-0.18/-0.22 | 0.20; -0.17/-0.20/-0.21; random -0.19 | no |
+| mega_resid_mom | top10 resid 6%/0.36, raw 20%/0.68 (2018+) | 7%/0.44, raw 22%/0.75 (2017-02+), ex-2020 resid 7.8%; SPY 0.74, QQQ 0.85 | no (csv rewritten, full universe) |
+| lead_lag | weekly TLT->SPY +2.5\|+1.8, ->QQQ +1.9\|+1.9 | +2.7\|+1.8\|+2.0, +3.1\|+2.3\|+1.9; OOS book ~1.0-1.1 vs B&H 0.59 | no (regime/anchor-dependent per tlt_lead), TLT slightly stronger |
+| news_intraday | fade -35.7% | follow -32.7%, fade -35.5% | no |
+| cot_positioning | SPY lev 4w t +3.7\|+2.8\|+2.2 (from 2016-12) | +3.3\|+2.0\|+2.7 (from 2010-07); dealers/AM flip sign; books 0.17-0.67 vs B&H 0.78/0.91 | no |
+| no_top_wick_nextday | exact-0 vs SPY ~-10bp | **bug fixed** (`_old` filenames crashed parse); 1399 tk: exact-0 vs own -10.2bp t -3.1, vs SPY -8.4 t -5.6 | no |
+| wiki_views_moat | L/S 5.4%/0.36 | 4.7%/0.32; long-only 2022+ -0.22..0.36 vs B&H 0.63 | no |
+| reverse_split_veto | base 98.3/2.03, 55.7/1.74 | 0/625 vetoed (no-op); base 91.1/2.04, 58.9/1.82 (12-14 history) | no |
+| gap_count_month (A) | SPY 0.68 vs 0.91 | SPY 0.73 vs 0.95; QQQ 0.30/0.76, IWM -0.04/0.41, DIA 0.49/0.82; part B unfinished | no |
+
+**Blocked**
+- EODHD HTTP 402 for pre-Polygon (pre-2016-12) bars: flagship_credit_gate (HYG 2014), macro_timing (SPY/QQQ 2000), gdelt_tone (QQQ 2016-09),
+  mega_30_drivers (205 tickers skipped, 163 vs 567 episodes; csv restored).
+- Backend studies: PermissionError on root-owned /app/.data/studies.
+- ThetaData: zerodte_long, mag7_options, hedged_vrp, qqq_wheel. BAA10Y not in DB beyond the copied state csv.
+
+**Over 1 h, no result** (exec drops ~1 h; container logging used, still nothing after 1-2.5 h): acg_reversal, pre_spike,
+return_seasonality, split_drift, market_illiq, xs_batch4, xs_52wk_low, ipo_lockup, breakout_entry, xs_batch3, gap_count_month part B.
+**Not started** (lanes stopped): brand_trend_earnings, volume_leadlag, coskew, market_turnover, intraday, breadth_washout, payout_scan,
+orb_news, xs_pocket_vcp, xs_price_delay, xs_volofvol, xs_overnight_jumps, xs_daytime_reversal, xs_buy_lows, xs_cgo, stock_factors.
+
+## Round 3 (2026-12-22, one at a time, timeout inside the container)
+Fixes first: `data._get` no longer retries 4xx (EODHD 402 cost ~7 s per uncached ticker); `data.bars` falls back to a cached
+superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
+
+- **xs_52wk_low** (top 500, 2017+), finished. Price / 52-week low quintiles +0.39 +0.60 +0.92 +0.88 +1.24 (was +0.26 +0.35 +0.78 +0.75 +1.10).
+  Q1-Q5 -0.86% t -1.6 (all) | -1.10% t -2.0 (<=2021) | -0.60% t -0.6 (2022+); was -0.84% t -1.3. Range position Q1-Q5 -0.55% t -1.1.
+  Verdict unchanged: stocks at their 52-week low lag a little, never significant OOS; nothing to trade.
+- **ipo_lockup**: dropped at exactly 1 h again (deck-stack exec limit, no PYEXIT); rerun queued with its bars now cached.
+- **gap_count_month** part B: hit the 2 h timeout on 402 retries; rerun queued after the `_get` fix.
+- **breakout_entry**, finished but NOT comparable: 165 breakout events vs 502 in `engine/reports/breakout_entry.txt`. It loads each
+  ticker's bars from 2004 (EODHD history); tickers with no cached 2004 file now get 402 and are skipped (`except: continue`).
+  Kept the old report; rerun needs a paid EODHD plan. In the 165 kept: 60d vs SPY median -2.5% at offset -5 (all 3556 spikes: -0.0%),
+  same direction as before.
+- Caveat on every round-3 rerun of a stock cross-section (xs_52wk_low included): tickers whose pre-Polygon history is not cached
+  are now dropped on 402, so the universe can be smaller than in the original run. Shifts of that size are not evidence of a bug fix.
+- **return_seasonality** (top 500), finished; partial-Dec-2026 fix in. Now 118 months for every signal (5-year signals had 60-84 before).
+  Q5-Q1 next-month, all | <=2021 | 2022+: same month last year +0.53% t +1.2 | +0.51% t +0.9 | +0.55% t +0.8;
+  same month 5y mean +0.05% t +0.1; other months 5y mean +1.11% t +2.0 | +1.51% t +2.1 | +0.70% t +0.8; same minus other -0.31% t -0.8.
+  Verdict unchanged: no same-month seasonality (Heston-Sadka). "Other months" is plain 5-year momentum, t 2.0 overall from the
+  <=2021 half, not significant 2022+; nothing to trade.
+
+### split_drift (rerun 13:26)
+88 forward splits (was 91; 402 universe caveat), prior-252d decile 6.7. Columns [all | <=2021 | 2022+].
+- 21d vs SPY -0.93% t -1.1 | +0.22% t +0.2 | -1.74% t -1.5 (was -1.20% t -1.4); vs momentum decile -0.41% t -0.5.
+- 63d vs SPY -0.36% t -0.2 (was -1.06%); 126d +0.86% t +0.3; 252d +1.12% t +0.2.
+- Calendar-time 126d book minus matched decile: +0.67%/mo t +1.2 Shp 0.37 | +0.98%/mo t +1.5 Shp 0.67 | +0.35%/mo t +0.4 Shp 0.17
+  (was +0.10%/mo t 0.2). Larger mean but no window significant, both halves weaker than t 2. Verdict unchanged: refuted.

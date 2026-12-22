@@ -147,8 +147,13 @@ def main():
             rec["sectors"] = get_sectors_for_ticker(tk) or []
             rows.append(rec)
 
-    NewsHorizonSignal.objects.all().delete()
-    NewsHorizonSignal.objects.bulk_create([NewsHorizonSignal(computed_at=now, **rec) for rec in rows], batch_size=500)
+    if not news_by_tk:   # zero material labelled news in SCAN_DAYS = classifier/ingest outage, not a real empty book
+        print("no recent labelled news: keeping the previous NewsHorizonSignal rows", flush=True)
+        return {"total": 0, "fade": 0, "skipped": True}
+    from django.db import transaction
+    with transaction.atomic():   # a failed insert must not leave the table wiped
+        NewsHorizonSignal.objects.all().delete()
+        NewsHorizonSignal.objects.bulk_create([NewsHorizonSignal(computed_at=now, **rec) for rec in rows], batch_size=500)
     fades = [r for r in rows if r["stance"] == "FADE"]
     print(f"wrote {len(rows)} news-horizon signals ({len(fades)} FADE / {len(rows)-len(fades)} WATCH)", flush=True)
     from collections import Counter

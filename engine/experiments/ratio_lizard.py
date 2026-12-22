@@ -86,7 +86,10 @@ for name, legs in STRUCT.items():
         i = max(k, i + 1)
 r = pd.DataFrame(rows).set_index('d')
 if os.environ.get('OUT'):   # trades + gates at the decision close, for wheel_struct_overlay.py
-    r.assign(**{gn: gv.reindex(r.c).fillna(False).values for gn, gv in GATES.items()}).to_pickle(os.environ['OUT'])
+    _dst = os.environ['OUT']
+    _tmp = str(_dst) + ".tmp"
+    r.assign(**{gn: gv.reindex(r.c).fillna(False).values for gn, gv in GATES.items()}).to_pickle(_tmp)
+    os.replace(_tmp, _dst)
 print("pnl % of spot per trade  [all | <=2021 | 2022+]")
 for k, g in r.groupby('kind', sort=False):
     print(f"  {k:30s} n {len(g)} rolls {g.rolls.sum()} credit {g.credit.mean():.2f}% win {g.win.mean():.0%} worst {g.pnl.min():+.1f}% | " + ' | '.join(

@@ -100,9 +100,11 @@ def main():
                 if r and r.get("rows"):
                     good = [x for x in r["rows"] if x.get("total_equity") is not None or x.get("net_income") is not None]
                     if good:
-                        FinancialReport.objects.filter(ticker=tk).delete()
-                        FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
-                                                            ignore_conflicts=True, batch_size=2000)
+                        from django.db import transaction
+                        with transaction.atomic():   # a failed insert must not leave the ticker wiped
+                            FinancialReport.objects.filter(ticker=tk).delete()
+                            FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
+                                                                ignore_conflicts=True, batch_size=2000)
                         got += 1
             print(f"  got FinancialReport for {got}/{len(need_f)}", flush=True)
 
@@ -111,12 +113,15 @@ def main():
         prev = {}
         try:
             prev = json.load(open(OVERLAY_PATH))
-        except Exception:
-            pass
+        except FileNotFoundError:
+            pass                       # any OTHER read error must abort: writing {} + today's adds would drop names
         for name, add in overlay.items():
             merged = list(dict.fromkeys((prev.get(name) or []) + add))
             prev[name] = merged
-        json.dump(prev, open(OVERLAY_PATH, "w"), indent=2)
+        tmp = OVERLAY_PATH + ".tmp"    # atomic: get_holdings reads this file live
+        with open(tmp, "w") as fh:
+            json.dump(prev, fh, indent=2)
+        os.replace(tmp, OVERLAY_PATH)
         print(f"\nWROTE {OVERLAY_PATH}: {len(prev)} sleeves, {sum(len(v) for v in prev.values())} overlay names", flush=True)
         try:
             from core.models import BacktestResult

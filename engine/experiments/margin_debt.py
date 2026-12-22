@@ -50,7 +50,7 @@ for tk in ('SPY', 'QQQ'):
         out = []
         for h in (1, 3):
             d = pd.DataFrame({'x': s, 'y': p.shift(-h) / p - 1}).dropna()
-            out.append(f"next {h}m t " + ' | '.join(f"{tstat(z.x, z.y):+.1f}" for z in (d, d[:'2021'], d['2022':])))
+            out.append(f"next {h}m t " + ' | '.join(f"{tstat(z.x, z.y) / h ** .5:+.1f}" for z in (d, d[:'2021'], d['2022':])))   # overlapping h-month windows: t / sqrt(h) (rough)
         print(f"  {lab:26s} " + '   '.join(out))
     for lab, on in (('buy-and-hold', pd.Series(True, p.index)), ('out when 12m growth > 40%', ~(g12.reindex(p.index) > .4)),
                     ('out when growth in top decile', ~(g12 > g12.expanding(60).quantile(.9)).reindex(p.index).fillna(False).astype(bool))):

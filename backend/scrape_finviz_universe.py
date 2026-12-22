@@ -138,8 +138,10 @@ def main():
             if not names or (total and len(names) < 0.9 * total):
                 raise SystemExit(f"[{name}] only {len(names)} of {total} names scraped: NOT checkpointing / writing {OUT}")
             done[name] = [names, total]
-            with open(ckpt, "w") as f:
+            _tmp = str(ckpt) + ".tmp"
+            with open(_tmp, "w") as f:
                 json.dump(done, f)
+            os.replace(_tmp, ckpt)
         # group into industries
         inds = {}
         for t, d in names.items():
@@ -172,8 +174,10 @@ def main():
     if totals["stocks"] < 5000:
         raise SystemExit(f"only {totals['stocks']} stocks scraped (expected ~11,500): NOT overwriting {OUT}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w") as f:
+    _tmp = str(OUT) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(out, f, indent=1)
+    os.replace(_tmp, OUT)
     os.remove(ckpt)
     print("=== SUMMARY ===", flush=True)
     for s, n in totals["by_sector"].items():

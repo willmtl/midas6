@@ -5,6 +5,7 @@ deliberately NO forward P/E: our providers only expose today's estimate, which w
 Reads  /app/.data/studies/flagship_history_enriched.json
 Writes /app/.data/studies/flagship_history.html
 """
+import os
 import json, html
 from pathlib import Path
 
@@ -38,11 +39,10 @@ for _c in CONFIGS:
     except Exception:
         continue
     _f, _s, _pre, _post, _c["curve"] = 100000.0, 100000.0, 1.0, 1.0, []
-    for _m in _t["months"]:
-        if _m.get("basket_ret") is None:
-            continue
-        _f *= 1 + _m["basket_ret"]; _s *= 1 + (_m.get("spy_ret") or 0)
-        _c["curve"].append({"d": _m["date"], "f": round(_f), "s": round(_s)})
+    _spy = {_m["date"]: _m.get("spy_ret") for _m in _t["months"]}
+    for _d, _r in _t["monthly_net"]:      # NET (half-size/costs/leverage), same basis as perf total/dd; basket_ret is gross
+        _f *= 1 + _r; _s *= 1 + (_spy.get(_d) or 0)
+        _c["curve"].append({"d": _d, "f": round(_f), "s": round(_s)})
     for _d, _r in _t["monthly_net"]:
         if _d < "2020": _pre *= 1 + _r
         else: _post *= 1 + _r
@@ -1329,5 +1329,7 @@ document.querySelectorAll("a[href^=\"#\"]").forEach(function(a){{
 </script>
 """
 
-OUT.write_text(HTML, encoding="utf-8")
+_tmp = OUT.with_name(OUT.name + ".tmp")
+_tmp.write_text(HTML, encoding="utf-8")
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  ({len(HTML):,} bytes)")

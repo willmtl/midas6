@@ -1,0 +1,20 @@
+skip FISV_old 2020-03-19 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip RTN 2020-04-02 loop of ufunc does not support argument 0 of type float which has no callable log method
+skip XYZ 2021-12-29 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip XYZ 2023-10-16 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+paths done 52
+rule (hold)                                  IS calls  46 sum  +34.9 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst change  -0.7 | closed early 0
+stock up >= 1%, call in profit               IS calls  46 sum  +25.0 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +1.0 big 50%->50% worst change  -0.7 | closed early 33
+stock up >= 2%, call in profit               IS calls  46 sum  +25.9 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +1.1 big 50%->50% worst change  -0.7 | closed early 24
+stock up >= 3%, call in profit               IS calls  46 sum  +28.1 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +1.2 big 50%->50% worst change  -0.7 | closed early 19
+stock up >= 4%, call in profit               IS calls  46 sum  +30.9 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +0.9 big 50%->50% worst change  -0.7 | closed early 13
+stock 33% of the way to the strike           IS calls  46 sum  +22.4 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +0.1 big 50%->50% worst change  -0.7 | closed early 33
+stock 50% of the way to the strike           IS calls  46 sum  +24.5 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +0.7 big 50%->50% worst change  -0.7 | closed early 30
+stock 75% of the way to the strike           IS calls  46 sum  +31.6 big 52%->52% worst change  -2.4 | OOS calls   6 sum   +0.7 big 50%->50% worst change  -0.7 | closed early 14
+hold (one call until expiry)             IS calls  46 sum  +34.9 worst change  -2.4 | OOS calls   6 sum   +2.1 worst change  -0.7
+buy back at stock +1%, then re-sell      IS calls  48 sum  +25.1 worst change  -2.4 | OOS calls   6 sum   +1.0 worst change  -0.7
+buy back at stock +2%, then re-sell      IS calls  47 sum  +26.8 worst change  -2.4 | OOS calls   6 sum   +1.1 worst change  -0.7
+buy back at stock +3%, then re-sell      IS calls  46 sum  +28.1 worst change  -2.4 | OOS calls   6 sum   +1.2 worst change  -0.7
+buy back at stock +4%, then re-sell      IS calls  46 sum  +30.9 worst change  -2.4 | OOS calls   6 sum   +0.9 worst change  -0.7
+ Container deck-rotation-5df245-backend-run-d95d586f32ab Creating 
+ Container deck-rotation-5df245-backend-run-d95d586f32ab Created

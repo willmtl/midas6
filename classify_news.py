@@ -1,3 +1,4 @@
+import os
 import json
 import re
 
@@ -94,8 +95,10 @@ with open('.data/news_batches/batch_028.json', 'r', encoding='utf-8') as f:
 
 classified = [classify_headline(h) for h in headlines]
 
-with open('.data/news_batches/rated_028.json', 'w', encoding='utf-8') as f:
+_tmp = str('.data/news_batches/rated_028.json') + ".tmp"
+with open(_tmp, 'w', encoding='utf-8') as f:
     json.dump(classified, f, separators=(',', ':'), ensure_ascii=False)
+os.replace(_tmp, '.data/news_batches/rated_028.json')
 
 impact_dist = {0: 0, 1: 0, 2: 0, 3: 0}
 for c in classified:

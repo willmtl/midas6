@@ -26,10 +26,11 @@ F = 3 * FEE / 100                                                     # short op
 
 def side(d, x, L, K, rt, Kl=None):
     """per-share (debit mid, debit nat, exit mid, exit nat) of one calendar side, or None."""
-    s, l, lx = QD.get((d, x, K, rt)), QD.get((d, L, K, rt)), QD.get((x, L, K, rt))
+    xs = days[days.searchsorted(x, side="right") - 1]                  # exit session: a holiday-dated expiry settles the session before
+    s, l, lx = QD.get((d, x, K, rt)), QD.get((d, L, K, rt)), QD.get((xs, L, K, rt))
     if s is None or l is None or lx is None:
         return None
-    S1 = B.close[x]; intr = max(S1 - K, 0) if rt == "C" else max(K - S1, 0)
+    S1 = B.close[xs]; intr = max(S1 - K, 0) if rt == "C" else max(K - S1, 0)
     return l["mid"] - s["mid"], l["ask"] - s["bid"], lx["mid"] - intr, lx["bid"] - intr
 
 
@@ -42,7 +43,7 @@ while i < len(days) - 1:
     if not len(sh):
         i += 1; continue
     x = sh.expiration.iloc[((sh.dte - 7).abs()).argmin()]
-    if x > days[-1] or x not in B.index:
+    if x > days[-1]:                                                  # (a holiday-dated expiry used to end the whole replay here)
         break
     sx = sh[(sh.expiration == x) & (sh.bid > 0) & sh.delta.notna()]
     lg = g[g.dte.between(21, 45) & (g.expiration >= x + pd.Timedelta(days=7))]
@@ -70,7 +71,7 @@ while i < len(days) - 1:
             r[f"{pol}_mid"] = (xm - dm - 2 * F) / dm if dm > 0 else np.nan
             r[f"{pol}_nat"] = (xn - dn - 2 * F) / dn if dn > 0 else np.nan
     rows.append(r)
-    i = days.get_loc(x) if days.get_loc(x) > i else i + 1
+    ix = days.searchsorted(x, side="right") - 1; i = ix if ix > i else i + 1
 R = pd.DataFrame(rows).set_index("d")
 M = R[R.miss]; N = R[~R.miss]
 txt = [f"cycles {len(R)}, short strike missing in the ~30-DTE long expiry {len(M)} ({100 * R.miss.mean():.1f}%; IS "

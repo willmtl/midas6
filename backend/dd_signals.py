@@ -33,7 +33,9 @@ os.makedirs(CACHE, exist_ok=True)
 def cached(name, fetch):
     p = f"{CACHE}/{name}.pkl"
     if not os.path.exists(p):
-        pd.to_pickle(fetch(), p)
+        _tmp = str(p) + ".tmp"
+        pd.to_pickle(fetch(), _tmp)
+        os.replace(_tmp, p)
     return pd.read_pickle(p)
 
 

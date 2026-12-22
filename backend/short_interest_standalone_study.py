@@ -122,7 +122,7 @@ def build():
     best = max(variants, key=lambda k: res[k]["sharpe"])
     beats = res[best]["vs_spy"] > 0 and res[best]["sharpe"] > 0.8
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "min_dvol": MIN_DVOL, "hi_short_pct": HI_SHORT, "months": int(len(spies)), "spy_total": spy_tot},
         "results": res, "best": best,
         "verdict": (f"Standalone short-interest best = {best} ({res[best]['total']}%/vsSPY{res[best]['vs_spy']}/Sh{res[best]['sharpe']}) "
@@ -139,7 +139,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/short_interest_standalone.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_interest_standalone.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

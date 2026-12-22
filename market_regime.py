@@ -11,6 +11,7 @@ Downloads and provides market regime data for study filters:
 All data cached and aligned to trading days.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -127,7 +128,9 @@ def get_market_data(period="5y"):
     if not partial_dl:
         try:
             CACHE_DIR.mkdir(exist_ok=True)
-            df.to_pickle(cache_file)
+            _tmp = str(cache_file) + ".tmp"
+            df.to_pickle(_tmp)
+            os.replace(_tmp, cache_file)
         except Exception:
             pass
 

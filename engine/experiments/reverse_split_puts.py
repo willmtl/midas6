@@ -2,6 +2,7 @@
 the ~180 DTE (min 60) put nearest the money at the ask on the first quote after the execution date and holds it to
 expiry, on every 2020+ event with ThetaData quotes. (2) Borrow: today's IBKR short-stock fee and availability for the
 names that reverse split in the last 180 days."""
+import os
 import pandas as pd
 from engine.experiments.auditor_scan import put_quotes, put_trade, prices, ibkr_borrow
 
@@ -13,7 +14,9 @@ for e in ev[ev.d >= '2020-01-01'].itertuples():
     except Exception:
         pass
 df = pd.DataFrame(rows)
-df.to_parquet('engine/.cache/reverse_split_puts.parquet')
+_tmp = str('engine/.cache/reverse_split_puts.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/reverse_split_puts.parquet')
 t = df[df.put_ret.notna()] if 'put_ret' in df else df.iloc[:0]
 print(f"{(ev.d >= '2020-01-01').sum()} reverse splits 2020+, {len(t)} with a put bought and expired")
 for label, sub in (('all', t), ('IS <=2021', t[t.d.dt.year <= 2021]), ('OOS 2022+', t[t.d.dt.year >= 2022])):

@@ -29,8 +29,12 @@ def _pd(df):
 def third_friday(y, m):
     d = dt.date(y, m, 1)
     # first Friday, then +2 weeks
-    fri = d + dt.timedelta((4 - d.weekday()) % 7)
-    return fri + dt.timedelta(14)
+    fri = d + dt.timedelta((4 - d.weekday()) % 7) + dt.timedelta(14)
+    # exchange holiday on the 3rd Friday (Good Friday, Juneteenth) -> monthlies expire Thursday
+    from dateutil.easter import easter
+    if fri == easter(y) - dt.timedelta(2) or (y >= 2022 and fri.month == 6 and (fri.day == 19 or (fri.day == 18 and dt.date(y, 6, 19).weekday() == 5))):   # Juneteenth, Sat -> observed Fri 18th
+        fri -= dt.timedelta(1)
+    return fri
 
 
 def exp_3mo(D):

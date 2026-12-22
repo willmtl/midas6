@@ -7,6 +7,7 @@ bar that touches both entry and stop counts as stopped. Exit at the close. Size:
 LEV/10 of equity in one name (LEV total). Costs: 5 bps per side + $0.005/share. The paper picks stocks by opening
 5-minute relative volume; the gap ranking here is a stand-in that needs no 14 days of opening bars per ticker.
   deck-stack exec backend -- python -m engine.experiments.orb_news"""
+import os
 import concurrent.futures as cf
 import numpy as np
 import pandas as pd
@@ -103,7 +104,10 @@ def main(c=None, top=TOP):
         t = pd.DataFrame([x for x in ex.map(trade, c.itertuples()) if x])
     t["net"] = t.ret - 2 * COST - 2 * CPS / t.entry
     t["w"] = np.minimum(0.01 / t.stop_pct, LEV / top)
-    t.to_csv(data.ROOT / "orb_trades.csv", index=False)
+    _dst = data.ROOT / "orb_trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    t.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     sess = pd.DatetimeIndex(sorted(c.date.unique()))
     r = (t.w * t.net).groupby(t.date).sum().reindex(sess).fillna(0)
     eq = pd.concat([pd.Series(1.0, [sess[0] - pd.Timedelta(days=1)]), (1 + r).cumprod()])   # base 1.0: stats() measures from the first level

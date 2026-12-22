@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.backtest import Backtest, Ticker, pick
+from engine.experiments.income_etfs import total_return
 
 bt = Backtest(universe=["QQQ"])
 cfg = bt.cfg
@@ -48,7 +49,7 @@ def run(dte, take, stop=0, fill="eod", up=0, dn=0, rule=None):
             E += E * bt.rate[idx[i - 1]] * (d - idx[i - 1]).days / 365
         if pos is not None:
             intr = max(pos["K"] - X, 0)
-            if d >= pos["exp"]:
+            if d >= pos["exp"] or (i + 1 < len(idx) and idx[i + 1] > pos["exp"]):   # expiry close, or the last session before a holiday expiry
                 E -= pos["q"] * intr
                 pos = None
             else:
@@ -106,7 +107,7 @@ def oos(eq):   # OOS from the last IS close, so the first 2024 session's return 
     return eq[eq.index >= eq.index[eq.index < "2024-01-01"][-1]]
 
 
-qqq = t.ind.adj.reindex(idx)
+qqq = total_return("QQQ", "2019-01-01")[0].reindex(idx)   # with dividends (ind.adj is split-only)
 print(f"QQQ cash-secured 0.20d short put, {idx[0].date()}..{idx[-1].date()}  [all | IS <=2023 | OOS 2024+]")
 print(f"  QQQ buy & hold          {stats(qqq)} | {stats(qqq[:'2023-12-31'])} | {stats(oos(qqq))}")
 if os.environ.get("DAYS"):

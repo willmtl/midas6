@@ -28,7 +28,7 @@ def filings13d(q, form="SC 13D"):
             return pd.DataFrame(columns=["cik", "filed", "file"])
         rows = [m.groups() for m in re.finditer(re.escape(form) + r"\s{2,}.+?\s{2,}(\d+)\s+(\d{4}-\d{2}-\d{2})\s+(\S+)", t, re.M) if m.start() == 0 or t[m.start() - 1] == "\n"]
         return pd.DataFrame(rows, columns=["cik", "filed", "file"])
-    return data._cached(f"edgar/13d/{q}" if form == "SC 13D" else f"edgar/form/{form}/{q}", build)
+    return data._cached(f"edgar/13d/{q}" if form == "SC 13D" else f"edgar/form/{form}/{q}", build, final=ic._final(q))   # current quarter's form.idx is partial
 
 
 def issuers(q):
@@ -42,7 +42,7 @@ def issuers(q):
         s["filed"] = pd.to_datetime(s.filed, format="%d-%b-%Y", errors="coerce")
         s["ticker"] = s.ticker.str.upper().str.strip()
         return s.dropna().drop_duplicates(["cik", "ticker"])
-    return data._cached(f"edgar/f345iss/{q}", build)
+    return data._cached(f"edgar/f345iss/{q}", build, final=ic._final(q, 45))
 
 
 def main(form="SC 13D", shift=0, side=1, cut="2020-12-31", f=None):
