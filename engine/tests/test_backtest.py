@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 from types import SimpleNamespace
-from engine.backtest import Backtest, pick
+from engine.backtest import Backtest, Ticker, pick, split_adjusted
 from engine.config import Costs
 
 
@@ -41,6 +41,21 @@ class TestRenames(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StrikeAdjustTest(unittest.TestCase):
+    def test_held_contract_marked_from_adjusted_series(self):
+        d0, d1, x = pd.Timestamp("2023-12-26"), pd.Timestamp("2023-12-27"), pd.Timestamp("2024-01-19")
+        row = lambda d, k, b: dict(date=d, expiration=x, strike=k, right="C", bid=b, ask=b + 0.1)
+        ch = pd.DataFrame([row(d0, 400.0, 5.0), row(d1, 399.78, 5.2), row(d1, 401.0, 4.6)])
+        std, adj = split_adjusted("QQQ", ch)
+        self.assertEqual(list(std.strike), [400.0, 401.0])            # adjusted series never offered for new trades
+        t = Ticker.__new__(Ticker)
+        t.chain = {d: g.reset_index(drop=True) for d, g in std.groupby("date")}
+        t.adj = {d: g.reset_index(drop=True) for d, g in adj.groupby("date")}
+        self.assertEqual(t.quote(d1, "C", 400.0, x), (5.2, 5.3))      # 400 held from d0 -> its 399.78 series
+        self.assertEqual(t.quote(d1, "C", 401.0, x), (4.6, 4.7))
+        self.assertIs(split_adjusted("SPY", ch)[0], ch)
 
 
 class SafePickTest(unittest.TestCase):
