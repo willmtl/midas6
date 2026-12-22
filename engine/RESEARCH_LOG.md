@@ -13995,3 +13995,10 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - wheel_pivots, wheel_sortino14: DTB3 now FRED-lagged (T-bill section only). wheel_rot_brake: 2022 DD now based at 2021 year-end.
 - Left: wheel_rsi_switch price-only switch basket (documented); wheel_skew_delta full-sample qcut (descriptive only); wheel_sndk/wheel_qqq_like price-only buy-hold benchmarks.
 - Stale until rerun: netliq_hold/shares, overnight_split, ratio_overlay edges, rot_brake 2022 DD, pivots/sortino14 T-bill rows.
+
+## (95) 2026-12-22 bug sweep: engine/experiments ex_13 (wheel_i*/l*, wheel_ideas batches)
+- wheel_ideas_batch16b gamma (item 9, delta-hedged long straddle): share hedge was price-only, so a short hedge kept the ex-div drop without paying the dividend. It now adds T.divs on ex-dates. Hedged-band rows were slightly flattered (~0.5% of debit on a few cycles).
+- wheel_ideas_batch7 tmr: TMRLOG was not cleared between the "all" and "gap" runs, so the gap run's strike-change diagnostics also counted the first run. CAGR/Sharpe rows are unaffected.
+- Left (minor): batch16 hyg_test unlagged VIXCLS / price-only HYG (OLS controls only); batch16b oil TLT price-only threshold; callearn 2-day window; replay INIT omits long/cool (same for both arms); ideas10 frontier clamp outside 0.6-1.6x; batch8b possible KeyError past data end; batch8c bwb open position marked at intrinsic at the end; batch12 payout sized off exit equity.
+- Stale until rerun: batch16b gamma hedged rows (`python -m engine.experiments.wheel_ideas_batch16b gamma`); batch7 tmr gap diagnostics (optional).
+- 43/45 files clean.
