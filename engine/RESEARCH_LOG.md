@@ -15052,3 +15052,13 @@ Read: on young, high-volatility names the RSI-first-25 rule fires while the stoc
 post-IPO collapse (HOOD 2021-22: 4 of 5 lost, -14..-35%). "Drop from the 1y high" there is a drop from the IPO peak; volume
 ratio is n/a for the first 50 sessions. The 4% rules did better (HOOD 2025 +21%). Supports smaller size / a waiting rule for
 RSI25 on names with < 2 years of history; test on the PIT universe (IPOs within 2 years vs older), TODO.
+
+### 2026-12-22 Should the drop threshold scale with volatility? (letrun.pkl, ST 1999+, vol = prior-252d annualized std)
+Correlation with the 63-session result: raw drop 0.23, drop / annual vol 0.07, vol alone 0.18. Raw drop is the better measure.
+Drop / vol buckets (-0.3..-0.6 ... < -1.2): 63d +10.5, +8.6, +10.5, +16.2 | 2021+ +8.2, +12.0, +5.5, +16.7: only the extreme
+bucket stands out, weaker than raw -50%+ (+20.4 | +29.4).
+Drop -50%+ by stock vol: < 50% +13.6 (p5 -26) | +20.5; 50-80% +20.9 (p5 -47, 23% < -20%) | +36.9; >= 80% +34.5 (n 20) | n 0.
+Read: for today's survivors, wilder stocks bounce more after a -50% crash, but ST holds only volatile names that survived;
+HOOD / COIN / CBRS (not in ST) show the other side. Market cap not testable here (no historical caps).
+TODO (other machine, PIT 500 with delisted): depth tiers by volatility and by market cap / IPO age; and a signal score for
+ranking when slots are full (drop depth, volume ratio, QQQ < 20d, prior-day high, vol, cap), picked on 2018-20, scored 2021+.
