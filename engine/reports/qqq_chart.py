@@ -28,7 +28,7 @@ d = lambda v: str(v)[:10]
 rows, short, prev = [], None, None
 for l in log + [(e.index[-1], "end")]:
     day, kind = l[0], l[1]
-    if short and kind not in ("assigned", "called away", "rolled"):   # nothing happened to it before the next event: it expired
+    if short and kind not in ("assigned", "called away", "rolled") and not (kind == "end" and short["exp"] > day):   # nothing happened to it before the next event: it expired (still open at the data end: not)
         ex = max(s for s in sess if s <= short["exp"] and s <= day)
         rows.append([d(ex), "expired", short["k"], None, None, round(e[ex]),
                      f"Expiry: QQQ closed {S[ex]:.2f}, {'above' if short['r'] == 'P' else 'below'} the {short['k']:g} strike, so the "

@@ -20,4 +20,4 @@ for start in ('2020-03-02', '2020-09-01', '2021-03-01', '2021-09-01', '2022-03-0
     for n in (5, 6, 7, 8, 9):
         s = WH.stats(WH.wheel(bt, 'QQQ', **(base | dict(dte=n)))[0])
         out.append(f"{n}d {s['cagr'] * 100:5.1f}/{s['max_dd'] * 100:5.1f}")
-    print(start, ' | '.join(out), f"| QQQ {((q.iloc[-1] / q.iloc[0]) ** (252 / len(q)) - 1) * 100:5.1f}", flush=True)
+    print(start, ' | '.join(out), f"| QQQ {((q.iloc[-1] / q.iloc[0]) ** (252 / (len(q) - 1)) - 1) * 100:5.1f}", flush=True)

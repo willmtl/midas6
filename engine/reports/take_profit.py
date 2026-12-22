@@ -12,5 +12,5 @@ for name, kw in [('no take (best)', {}), ('take 50% puts+calls', dict(take=0.5))
     e, log = wheel(bt, 'QQQ', sig, True, 0.20, dte=7, exp_same=True, cd=0.5, **kw)
     s = stats(e); h = len(e) // 2
     res[name] = dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100, h1=stats(e.iloc[:h])['cagr'] * 100,
-                     h2=stats(e.iloc[h:])['cagr'] * 100, took=sum(l[1] == 'took' for l in log), sold=sum(l[1].startswith('sold') for l in log))
+                     h2=stats(e.iloc[h - 1:])['cagr'] * 100, took=sum(l[1] == 'took' for l in log), sold=sum(l[1].startswith('sold') for l in log))
 print(pd.DataFrame(res).T.round(2).to_string())

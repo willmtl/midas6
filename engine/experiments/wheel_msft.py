@@ -6,7 +6,7 @@ from engine.config import Config
 from engine.experiments import wheel as WH
 DOC = __doc__
 def st(e):
-    r = e.pct_change().dropna(); f = lambda r: "%6.2f / %5.2f / %6.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    r = e.pct_change().dropna(); f = lambda r: "%6.2f / %5.2f / %6.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 out = [DOC, f"{'':52s} full 2020-03..           | IS 2020-23               | OOS 2024+                | assigned"]
 for tk in ("MSFT", "QQQ"):

@@ -53,6 +53,8 @@ def strike_test(bt, log):
             continue
         f, k1, _, E = log[j + 1][0], log[j + 1][2], log[j + 1][3], log[j + 1][4]
         k0 = last[2]
+        if pd.Timestamp(E) > sess[-1]:                    # expiry past the data end: no settlement price
+            continue
         s = t.surface(f, "P", bt.rate[f])
         g = s[s.expiration == E] if s is not None else []
         if not len(g):

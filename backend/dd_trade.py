@@ -91,7 +91,7 @@ gates = {"none": r.index == r.index, "own crash": r.own, "market crash": ~r.own,
          "QQQ below 200d": ~r.qqq_up}
 for f in ["days_from_high", "prior_run", "deep", "vol_spike", "vol63", "above_3y_low", "vix", "vix_fade", "breadth", "adx",
           "sortino63", "ibs", "bb", "cci"]:
-    m = r[f].median()
+    m = r[f][~late].median()   # split point from 1999-2012 only, so the 13-26 column is out of sample
     gates |= {f"{f} > median {m:.2f}": r[f] > m, f"{f} <= median": r[f] <= m}
 for f in ["up_close", "macd_turn", "obv_accum", "ha_green", "rsi_div", "earn_crash"]:
     gates |= {f: r[f].astype(bool), f"not {f}": ~r[f].astype(bool)}
@@ -144,7 +144,7 @@ def portfolio(x, idle_spy=False, rule=RULES["hold 42d, no stop"]):
         p += (1 - inv[-len(p):]) * sp.values
     eq = (1 + p).cumprod()
     yr = (1 + p).groupby(p.index.year).prod() - 1
-    return taken, inv[-len(p):].mean() * 100, (eq.iloc[-1] ** (252 / len(p)) - 1) * 100, (eq / eq.cummax() - 1).min() * 100, yr
+    return taken, inv[-len(p):].mean() * 100, (eq.iloc[-1] ** (252 / len(p)) - 1) * 100, (eq / eq.cummax().clip(lower=1) - 1).min() * 100, yr
 
 
 # score = how many of the gates that helped in both halves are on (counting avoids picking one lucky combination)
@@ -156,7 +156,7 @@ for k in range(1, 7):
     print(f"{'score >= ' + str(k):<38}{stat(r[m]):>32}{stat(r[m & ~late]):>30}{stat(r[m & late]):>30}")
 sp = px["SPY"].Close.reindex(cal).pct_change().loc["1999":].fillna(0)
 spe = (1 + sp).cumprod()
-print(f"\nSPY buy and hold: CAGR {(spe.iloc[-1] ** (252 / len(sp)) - 1) * 100:.1f}%, max DD {(spe / spe.cummax() - 1).min() * 100:.0f}%")
+print(f"\nSPY buy and hold: CAGR {(spe.iloc[-1] ** (252 / len(sp)) - 1) * 100:.1f}%, max DD {(spe / spe.cummax().clip(lower=1) - 1).min() * 100:.0f}%")
 yrs = {}
 for lab, m in [("all signals", gates["none"]), ("score >= 3", r.score >= 3), ("score >= 4", r.score >= 4), ("score >= 5", r.score >= 5)]:
     for idle in (False, True):

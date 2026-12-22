@@ -181,8 +181,10 @@ def stall_report(bt, log):
         if s is None:
             continue
         k, prem, ex = s[2], s[3], pd.Timestamp(s[4])
+        if ex > S.index[-1]:                                                # expiry past the data end: outcome unknown
+            continue
         se = S[S.index <= ex].iloc[-1]
-        i = sess.index(S[S.index <= ex].index[-1])
+        i = S.index.get_loc(S[S.index <= ex].index[-1])                     # position in S (its history can start before the sessions)
         later = S.iloc[i:i + 21].max() if se > k else np.nan
         rows.append(dict(away=se > k, prem=prem / k, cap=max(se - k, 0) / k, miss20=(later / k - 1) if se > k else np.nan))
     r = pd.DataFrame(rows)
@@ -202,7 +204,7 @@ def post_blackout(bt):
             continue
         p = L7[0].iloc[(L7[0].delta.abs() - 0.20).abs().argmin()]
         c1 = L14[1].iloc[(L14[1].delta - 0.50).abs().argmin()]; c2 = L14[1].iloc[(L14[1].delta - 0.25).abs().argmin()]
-        if c2.name <= c1.name:
+        if c2.name <= c1.name or max(pd.Timestamp(p.expiration), pd.Timestamp(c1.expiration)) > S.index[-1]:   # no settlement past the data end
             continue
         sp, sc = S[S.index <= p.expiration].iloc[-1], S[S.index <= c1.expiration].iloc[-1]
         put = (mid(p) - max(p.name - sp, 0)) / p.name                      # per $ collateral
@@ -234,7 +236,7 @@ def strip(bt):
                 if L is None:
                     continue
                 k = L[0].index[np.abs(L[0].index - S[d]).argmin()]
-                if k not in L[1].index:
+                if k not in L[1].index or pd.Timestamp(L[0].loc[k].expiration) > S.index[-1]:   # no settlement past the data end
                     continue
                 p, c = L[0].loc[k], L[1].loc[k]
                 px = (lambda r: mid(r)) if fills == "mid" else (lambda r: r.ask)

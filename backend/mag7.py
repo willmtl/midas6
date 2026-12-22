@@ -26,7 +26,7 @@ def mom(P, L=126, K=2, reb=None, sw=None, live=None, lag=0):
 
 def stats(r):
     e = (1 + r).cumprod()
-    return f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax() - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
+    return f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax().clip(lower=1) - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
 
 
 if __name__ == "__main__":

@@ -28,6 +28,6 @@ for tk in T[1:]:
         res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, s['cagr 2020-22'] * 100, s['cagr 2023+'] * 100,
                         (e.iloc[-1] / e['2026-09':].max() - 1) * 100)
     print(tk, 'done', flush=True)
-df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '20-22', '23+', 'from 2026 peak']).T
+df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '20-22', '23+', 'from 2026-09+ peak']).T
 for m in df:
     print(m, '\n', df[m].unstack().assign(avg=lambda d: d.mean(1)).round(2).to_string(), flush=True)

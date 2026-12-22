@@ -184,7 +184,7 @@ def oiflow():
     for f, _, k, bid, ex in sales:
         f, ex = pd.Timestamp(f), pd.Timestamp(ex)
         i = sess.get_loc(f)
-        if i < 21:
+        if i < 21 or ex > sess[-1]:                                # expiry past the data end: P&L unknown
             continue
         p = sess[i - 1]
         end = next((l for l in ends if pd.Timestamp(l[0]) >= f and pd.Timestamp(l[0]) <= ex), None)

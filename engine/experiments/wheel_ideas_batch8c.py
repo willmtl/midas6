@@ -158,12 +158,16 @@ def idea_early():
     for x in (0.0, 0.01, 0.02):
         pnl, rev, n_ev, rows = pd.Series(0.0, SESS), 0, 0, []
         for c in calls.itertuples():
+            if pd.Timestamp(c.exp) > SESS[-1]:                    # expiry past the data end
+                continue
             xs = exp_sess(c.exp); j = SESS.get_loc(xs)
             d = SESS[j - 1]
             if d <= c.f or S[d] < c.k * (1 + x):
                 continue
             row = B.TIE(surf(d), 0.20, 7, (0.10, 0.30), bt.cfg.costs)
             if row is None:
+                continue
+            if S[xs] <= c.k and pd.Timestamp(row.expiration) > SESS[-1]:   # reversal put would settle past the data end
                 continue
             n_ev += 1; prem = mid(row) * 100 * c.n
             if S[xs] > c.k:                                         # called away: put closed at the expiry close
@@ -242,7 +246,7 @@ def idea_monthly():
     rows = []
     for s in sales(LOG0).itertuples():
         m = monthly_near(s.f, s.exp)
-        if m is None:
+        if m is None or pd.Timestamp(s.exp) > SESS[-1] or m > SESS[-1]:   # expiry past the data end
             continue
         g = surf(s.f); h = g[g.expiration == m] if g is not None else []
         if not len(h):
@@ -332,6 +336,8 @@ def idea_callspr():
             n = int(budget / (debit * 100)) if debit > 0 and hi.strike > lo.strike else 0
             if not n:
                 continue
+            if pd.Timestamp(x) > SESS[-1]:                          # expiry past the data end
+                continue
             xe = exp_sess(x); n_tr += 1; spent += debit * 100 * n
             pnl[d] -= debit * 100 * n
             pnl[xe] += (min(max(S[xe] - lo.strike, 0), hi.strike - lo.strike)) * 100 * n
@@ -401,6 +407,8 @@ def idea_tlt():
                 debit = mid(lo) - mid(hi)
                 n = int(dfrac * E0[d] / (debit * 100)) if debit > 0 and lo.strike > hi.strike else 0
                 if not n:
+                    continue
+                if pd.Timestamp(x) > SESS[-1]:                      # expiry past the data end
                     continue
                 xe = exp_sess(x); until = xe; trades += 1
                 pay = min(max(lo.strike - ss[xe], 0), lo.strike - hi.strike) * 100 * n

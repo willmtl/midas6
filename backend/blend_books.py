@@ -13,7 +13,7 @@ def stats(r):
     e = (1 + r).cumprod()
     m = e.resample("ME").last().pct_change().fillna(e.resample("ME").last().iloc[0] - 1)
     y = e.groupby(e.index.year).last().pct_change().fillna(e.groupby(e.index.year).last().iloc[0] - 1)
-    return (f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax() - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
+    return (f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax().clip(lower=1) - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
             f"  worst month {100 * m.min():4.0f}%  worst year {100 * y.min():4.0f}%")
 
 
@@ -82,7 +82,7 @@ if os.environ.get("WGRID"):
             for b in range(0, 100 - a + 1, 5):
                 w = {"wheel": a / 100, "crash-bounce": b / 100, m: (100 - a - b) / 100}
                 r = monthly(w)
-                f = lambda x: ((1 + x).prod() ** (252 / len(x)) - 1, ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min())
+                f = lambda x: ((1 + x).prod() ** (252 / len(x)) - 1, ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min())
                 rows.append((m, a, b, *f(r[:"2023"]), *f(r["2024":]), *f(r)))
     g = pd.DataFrame(rows, columns=["mom", "wheel", "cb", "is_c", "is_dd", "oos_c", "oos_dd", "c", "dd"])
     g["is_score"] = g.is_c / -g.is_dd

@@ -110,8 +110,18 @@ Report `engine/reports/brand_successes.txt`. 11,108 events with 60d data (last s
 - Positive both periods (60d only, small n): words 'com' (138), 'recall' (73), 'menu' (144), 'login' (79); EPS beat
   next report (hindsight, not tradable) +5.6 / +2.4; EPS miss 2016+ -11.7.
 - Repeat winners NFLX 17, ANF 13, NTDOY 12, AAPL 11, AMZN 11: big-name volatility, not a pattern.
-- Verdict: no tradable trait. Reason (why people searched) pending: first `spike_why` run hit the stack restart
-  (`failed to resolve host 'db'`); rerunning.
+- Verdict: no tradable trait.
+- Reason (why people searched): first `spike_why` run hit a stack restart (`failed to resolve host 'db'`); rerun
+  fetched 2,086 of 2,086, Haiku batch msgbatch_01GcoHWjm74VVTXy9zrR83Kn labeled 3,136 of 3,151. Sample = all
+  successes + failures + 1,000 others, so rates are inflated: compare reasons with each other. 60d succ / fail %,
+  edge before 2016 / 2016+:
+  seasonal n1093 36/32 +17.7/-6.5; launch 504 34/31 +13.0/-6.0; ad_event 344 30/37 +7.0/-18.3; other 342 35/29 +8.2/+2.0;
+  earnings_stock 257 37/48 (median -14.1) -7.9/-11.0; outage 133 25/32 +8.6/-13.3; scandal 108 31/37 -2.5/-8.8;
+  deal_promo 102 47/31 +26.0/+5.8; lawsuit_regulation 76 26/37 -13.3/-8.7; bankruptcy_closing 51 45/37 +11.1/+4.2;
+  viral_meme 49 27/35 +42.9/-28.6; recall_safety 43 40/30 +5.3/+12.5; merger 34 21/53 (median -21.8) -42.9/-25.0.
+  Negative both periods: earnings_stock (searched because the stock moved: the move is already in), merger,
+  lawsuit_regulation, scandal. Positive both at 60d: deal_promo, recall_safety, bankruptcy_closing (n 43-102, all
+  turn negative or mixed at 180d in 2016+). Only `other` positive both periods at 180d. Too few events for a rule.
 
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy

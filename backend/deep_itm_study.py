@@ -156,8 +156,7 @@ def build():
                 continue
             iv1 = iv1 if iv1 is not None else iv0
             n_opt += 1
-            d = divs[(divs.ticker == pick) & (divs.ex_date > date) & (divs.ex_date <= ndate)]
-            ST = S0 * (1 + ret - d.amount.sum() / at.loc[date, pick])   # option holder gets price return, not dividends
+            ST = S0 * (1 + ret)   # candle close is split-adjusted only: ret is already the price return the option holder gets
             grp = "perfect" if sc >= 4 else None
             B["stock"]["all"].append(ret)
             if grp:

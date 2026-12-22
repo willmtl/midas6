@@ -17,7 +17,7 @@ pct_52w, beta) from prepare_pit_metrics, plus cap bucket / sector / calendar qua
 VALIDATION = the gate: expanding-window WALK-FORWARD, train on years < Y, predict Y, roll. OUT-OF-SAMPLE ONLY.
 Reported: A -> OOS accuracy / AUC / Brier vs base rate; B -> OOS Spearman rank-IC per year + top-decile
 hold-into-print basket actual mean (net, SPY-excess) BY YEAR and segmented CAP x SECTOR. Univariate
-walk-forward decile sorts per feature show which signals carry any OOS power at all. Saved to
+full-sample decile sorts per feature (descriptive, NOT out-of-sample; by-year sign count) show which signals carry any power. Saved to
 BacktestResult[earnings_predict] (+JSON). If it only works in-sample it is reported REFUTED.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/earnings_predict.py"""
 import os, sys, json
@@ -185,7 +185,7 @@ def main():
     FEATS = [c for c in df.columns if c.startswith("f_")]
     print(f"\nassembled {len(df)} events | {len(FEATS)} features | years {df.year.min()}-{df.year.max()}", flush=True)
 
-    # ---------- univariate walk-forward decile sorts (raw OOS predictive power) ----------
+    # ---------- univariate full-sample decile sorts (descriptive, in-sample: deciles cut on all years) ----------
     print("\n=== UNIVARIATE feature -> reaction (top-decile minus bottom-decile, %/trade, SPY-excess) ===", flush=True)
     print(f"  {'feature':12}{'n':>7}{'D10':>8}{'D1':>8}{'spread':>8}{'IC':>7}{'yr+':>6}", flush=True)
     uni = {}

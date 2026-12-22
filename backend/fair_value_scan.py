@@ -52,7 +52,7 @@ midx = close_m.index
 rows, jumps = [], 0
 for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     q = q.set_index("period_end")
-    # shares are stored split-adjusted like the candles; a ~1.5x+ quarter jump (3:2 included) = as-reported split or big M&A: per-share history breaks
+    # shares are as-reported (candles are split-adjusted); a ~1.5x+ quarter jump (3:2 included) = a split or big M&A: per-share history breaks
     sh = q.shares_outstanding[q.avail_date >= start].astype(float)
     if ((sh / sh.shift()).dropna().pipe(lambda j: (j >= 1.45) | (j <= 1 / 1.45))).any():
         jumps += 1

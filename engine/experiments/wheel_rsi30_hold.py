@@ -17,7 +17,7 @@ def hold(entry, out):                       # in QQQ from the session after RSI 
         on.append(r); n = n + 1 if r else 0
         r = (r and not out(v, n)) or v < entry
     return pd.Series(on, w.index)
-def st(r): return "%.2f / %.2f / %.2f" % ((((1 + r).prod() ** (252 / len(r)) - 1) * 100), r.mean() / r.std() * np.sqrt(252), ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+def st(r): return "%.2f / %.2f / %.2f" % ((((1 + r).prod() ** (252 / len(r)) - 1) * 100), r.mean() / r.std() * np.sqrt(252), ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
 X = {"while RSI < 30": (30, lambda v, n: v >= 30), "until RSI > 40": (30, lambda v, n: v > 40), "until RSI > 50": (30, lambda v, n: v > 50),
      "5 sessions": (30, lambda v, n: n >= 5), "10 sessions": (30, lambda v, n: n >= 10), "20 sessions": (30, lambda v, n: n >= 20),
      "RSI < 25, until RSI > 50": (25, lambda v, n: v > 50), "RSI < 35, until RSI > 50": (35, lambda v, n: v > 50)}
