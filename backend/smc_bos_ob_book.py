@@ -100,7 +100,7 @@ def main():
         rows, prev = [], set()
         didx = midx[:-hold]
         for i, d in enumerate(didx):
-            fr = fretH[hold].loc[d]
+            fr = cm.loc[d]   # priced at formation (was fretH notna = needs survival over the hold: look-ahead)
             names = [t for t in flag_df.columns if pd.notna(fr[t]) and pit_ok(t, d) and bool(flag_df.loc[d, t])]
             if len(names) < 5:
                 rows.append(([], 0.0)); prev = set(); continue
@@ -112,7 +112,7 @@ def main():
         rows = []
         didx = midx[:-hold]
         for i, d in enumerate(didx):
-            fr = fretH[hold].loc[d]
+            fr = cm.loc[d]   # priced at formation (was fretH notna = needs survival over the hold: look-ahead)
             names = [t for t in cm.columns if t != "SPY" and pd.notna(fr[t]) and pit_ok(t, d)]
             rows.append((names if len(names) >= 5 else [], 0.0))
         return _tranche(rows, didx, hold)

@@ -52,6 +52,7 @@ for tk, s in cache.items():
     grp = "etf" if tk in etfs else "stock"
     cv = c.ffill(limit=252).values; base = c.values; n = len(cv)
     bench = ew.reindex(c.index).values
+    dead = c.index[-1] < ew.index[-1] - pd.Timedelta(days=10)   # delisted: last bar well before the data end
     dv = (c * s["volume"]).rolling(20, min_periods=10).mean().values
     r = rsi(c, 14)
     cross = ((r < 70) & (r.shift(1) >= 70)).fillna(False)
@@ -64,10 +65,17 @@ for tk, s in cache.items():
         ym = f"{c.index[k].year}-{c.index[k].month:02d}"
         for hl, h in HZ.items():
             j = k + h
-            if j >= n or not np.isfinite(cv[j]) or not np.isfinite(bench[j]) or bench[j] <= 0:
+            if j < n:
+                cj, bj = cv[j], bench[j]
+            else:   # delisted inside the horizon: exit at the last close, cash after (was dropped = survivorship)
+                p = ew.index.searchsorted(c.index[k]) + h
+                if not dead or p >= len(ew):
+                    continue
+                cj, bj = cv[n - 1], ew.iat[p]
+            if not np.isfinite(cj) or not np.isfinite(bj) or bj <= 0:
                 continue
-            raw = (cv[j] - base[k]) / base[k] * 100.0
-            dem = _w(raw - (bench[j] / bench[k] - 1.0) * 100.0); raw = _w(raw)
+            raw = (cj - base[k]) / base[k] * 100.0
+            dem = _w(raw - (bj / bench[k] - 1.0) * 100.0); raw = _w(raw)
             for b in bks:
                 a = acc[(grp, b, hl, ym)]
                 a[0] += 1; a[1] += dem; a[2] += dem > 0; a[3] += raw; a[4] += raw > 0

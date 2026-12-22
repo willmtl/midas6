@@ -109,6 +109,18 @@ def ovl_ids():
     return {i for s in json.loads(OVL.read_text()).get("legs", {}).values() for i, *_ in s["legs"]} if OVL.exists() else set()
 
 
+def ovl_max_loss(pos):
+    """Worst expiry payoff ($, >= 0) of the open overlay legs (overlays_state.json conIds x IBKR's signed positions), longs at
+    intrinsic only: an A bull put spread = width x 100 x n; S / D (debits already out of cash) = 0 beyond the debit."""
+    legs = [(r, k, p.position) for s in (json.loads(OVL.read_text()).get("legs", {}).values() if OVL.exists() else [])
+            for i, r, k, *_ in s["legs"] for p in pos if p.contract.conId == i and p.position]
+    if not legs:
+        return 0.0
+    ks = sorted({k for _, k, _ in legs})
+    payoff = lambda S: 100 * sum(q * (max(k - S, 0) if r == "P" else max(S - k, 0)) for r, k, q in legs)
+    return max(0.0, -min(payoff(S) for S in [0.0, *ks, 3 * ks[-1]]))
+
+
 def pick(ib, stk, right, delta, spot, today, rng=None):
     """Contract nearest the delta in the expiry closest to DTE days, spread <= 10% of mid + 0.05 (backtest pick());
     two expiries equally close (6 and 8 days): the one whose pick has the tighter spread / mid (engine/live/tiebreak.py)."""
@@ -287,7 +299,9 @@ def run(ib, args, today):
     shorts = [p for p in pos if p.contract.symbol == TK and p.contract.secType == "OPT" and p.position < 0 and p.contract.conId not in ov]
     cash = sum(float(v.value) for v in balances if v.tag == "CashBalance" and v.currency == "USD")
     cash += sum(p.marketValue for p in portfolio if p.contract.symbol == "SGOV")
-    print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, cash+SGOV ${cash:,.0f}, shorts "
+    ovl_risk = ovl_max_loss([p for p in pos if p.contract.symbol == TK and p.contract.secType == "OPT"])
+    cash -= ovl_risk                                                  # overlay legs' max loss is not free to secure a put
+    print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, cash+SGOV less overlay max loss ${ovl_risk:,.0f}: ${cash:,.0f}, shorts "
           f"{[(p.contract.localSymbol, p.position) for p in shorts]}; down+intra {d.date()}: {bool(sig[d])}")
     if len(shorts) > 1:
         print("More than one short QQQ option: not the wheel's state, nothing drafted."); return

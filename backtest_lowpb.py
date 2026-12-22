@@ -70,7 +70,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / pd.Series(eq).cummax().clip(lower=1).values) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy_rets, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
@@ -134,6 +134,9 @@ def build():
     etf_daily = load_candles(etf_tickers + [BENCH])
     etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tickers})
     spy_daily = etf_daily.get(BENCH)
+    _last = max(d.index[-1] for t, d in etf_daily.items() if t in etf_tickers)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        etf_monthly = etf_monthly[etf_monthly.index < _last.to_period("M").to_timestamp()]
     midx = etf_monthly.index
     spy_m = (spy_daily["Close"].resample("ME").last().reindex(midx) if spy_daily is not None
              else pd.Series(index=midx, dtype=float))

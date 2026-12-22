@@ -119,19 +119,19 @@ def main():
         rets, prev, ncount = [], set(), []
         for d in midx[:-1]:
             fr = fret.loc[d]; row = mask.loc[d]
-            names = [t for t in mask.columns if pd.notna(fr[t]) and pit_ok(t, d) and bool(row[t])]
+            names = [t for t in mask.columns if pd.notna(cm.loc[d, t]) and pit_ok(t, d) and bool(row[t])]
             ncount.append(len(names))
             if len(names) < 5:
                 rets.append(np.nan); prev = set(); continue
             cur = set(names); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
-            rets.append(float(fr[names].mean()) - turn * 2 * cost_bps / 1e4); prev = cur
+            rets.append(float(fr[names].fillna(0.0).mean()) - turn * 2 * cost_bps / 1e4); prev = cur
         return pd.Series(rets, index=midx[:-1]), float(np.mean(ncount))
 
     def ctrl():
         rets = []
         for d in midx[:-1]:
-            fr = fret.loc[d]; names = [t for t in cm.columns if t != "SPY" and pd.notna(fr[t]) and pit_ok(t, d)]
-            rets.append(float(fr[names].mean()) if len(names) >= 5 else np.nan)
+            fr = fret.loc[d]; names = [t for t in cm.columns if t != "SPY" and pd.notna(cm.loc[d, t]) and pit_ok(t, d)]   # priced at formation, not survivors of next month
+            rets.append(float(fr[names].fillna(0.0).mean()) if len(names) >= 5 else np.nan)
         return pd.Series(rets, index=midx[:-1])
 
     def stats(pr, bench=None):

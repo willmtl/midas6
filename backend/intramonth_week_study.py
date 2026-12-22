@@ -15,7 +15,7 @@ negative when week1 failed, an early-exit (go to cash) or a short-the-rest overl
 overlays at basket level (mean over all picks):
     hold_all           = full_ret                                   (baseline flagship)
     exit_on_fail(T)     = week1_ret if week1<=T else full_ret        (cash after a failed first week)
-    short_rest(T)       = week1_ret - rest_ret if week1<=T else full_ret   (short the name weeks 2..end)
+    short_rest(T)       = (1+week1_ret)*(1-rest_ret)-1 if week1<=T else full_ret   (short the name weeks 2..end)
 
 Point-in-time: week1_ret is known at buy+5td, before the exit/short decision. No look-ahead.
 Reads /app/.data/studies/flagship_history.json.  -> BacktestResult[intramonth_week] + prints.

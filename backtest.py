@@ -232,7 +232,7 @@ def run_backtest(
 
 
 def _max_drawdown(equity: pd.Series) -> float:
-    peak = equity.cummax()
+    peak = equity.cummax().clip(lower=1)   # equity starts at 1: a first-period loss is a drawdown
     dd = (equity - peak) / peak
     return float(dd.min())
 

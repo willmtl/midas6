@@ -91,22 +91,23 @@ for i in range(0, len(universe), BATCH):
                 pos = cal.get_loc(d)
                 rec = {"ticker": tk, "date": d, "trig": name, "delisted": is_delisted,
                        "bull": bool(spy_bull.get(d, False))}
-                # entry A = buy-the-drop (at close of trigger day); entry B = wait-for-turn (first up-day within 5d)
+                # entry A = buy-the-drop (trigger known at its close -> enter the NEXT session's close);
+                # entry B = wait-for-turn (first up-day within 5d, likewise entered the session after the turn)
                 turn_pos = None
                 for k in range(1, 6):
                     if pos + k < len(cal) and bool(up.get(cal[pos + k], False)):
                         turn_pos = pos + k; break
                 ok = False
                 for h in HORIZONS:
-                    base = c.get(d)
-                    ev = c_ff.get(cal[pos + h]) if pos + h < len(cal) else np.nan
+                    base = c.get(cal[pos + 1]) if pos + 1 < len(cal) else np.nan
+                    ev = c_ff.get(cal[pos + 1 + h]) if pos + 1 + h < len(cal) else np.nan
                     if pd.notna(base) and pd.notna(ev):
-                        rec[f"A{h}"] = clip(ev / base - 1.0 - spy_fwd[h].get(d, 0.0)); ok = True
+                        rec[f"A{h}"] = clip(ev / base - 1.0 - spy_fwd[h].get(cal[pos + 1], 0.0)); ok = True
                     else:
                         rec[f"A{h}"] = np.nan
-                    if turn_pos is not None and turn_pos + h < len(cal):
-                        tb = c.get(cal[turn_pos]); tv = c_ff.get(cal[turn_pos + h])
-                        rec[f"B{h}"] = clip(tv / tb - 1.0 - spy_fwd[h].get(cal[turn_pos], 0.0)) if pd.notna(tb) and pd.notna(tv) else np.nan
+                    if turn_pos is not None and turn_pos + 1 + h < len(cal):
+                        tb = c.get(cal[turn_pos + 1]); tv = c_ff.get(cal[turn_pos + 1 + h])
+                        rec[f"B{h}"] = clip(tv / tb - 1.0 - spy_fwd[h].get(cal[turn_pos + 1], 0.0)) if pd.notna(tb) and pd.notna(tv) else np.nan
                     else:
                         rec[f"B{h}"] = np.nan
                 if ok:

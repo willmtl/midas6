@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """REAL IMPLIED MOVE vs REALIZED for earnings, from Polygon option contract prices. For every option-liquid
 earnings event: on t-1 (day before report) reconstruct the front-week ATM STRADDLE (nearest expiry on/after
-report_date, strike nearest spot) = call_close + put_close from real daily bars -> implied_move% = straddle/spot.
+t+1, strike nearest spot) = call_close + put_close from real daily bars -> implied_move% = straddle/spot.
 Compare to REALIZED signed gap (close[t+1]/close[t-1]-1) and |gap|. This is the earnings vol-risk-premium:
 VRP = |realized| - implied_move ( >0 => buyers win / straddle underpriced ; <0 => sellers win ).
 Resumable: appends one JSON line per event to .data/studies/preearn_straddle.jsonl; rerun to continue; --summarize
@@ -93,7 +93,7 @@ def build_worklist():
                     continue
                 realized = float(close[t + 1]) / adj_spot - 1.0
                 mc = (sh[t - 1] * spot) if (sh is not None and np.isfinite(sh[t - 1])) else None
-                work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), tm1=str(dates[t - 1].date()),
+                work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), tm1=str(dates[t - 1].date()), tp1=str(dates[t + 1].date()),
                                  spot=round(spot, 4), realized=round(realized, 5), basis="as_traded",
                                  cap=cap_bucket(mc), liq=liq_tier(dv)))
         done += len(ch)
@@ -120,7 +120,10 @@ def fetch_straddle(w):
            "strike_price.gte": lo, "strike_price.lte": hi})
     if not contracts:
         return None
-    exps = sorted(set(c["expiration_date"] for c in contracts))
+    # expiry must cover the t+1 close the realized gap is measured to (an AMC print on a report-day expiry is missed)
+    exps = sorted(set(c["expiration_date"] for c in contracts if c["expiration_date"] >= w["tp1"]))
+    if not exps:
+        return None
     exp = exps[0]
     cands = [c for c in contracts if c["expiration_date"] == exp]
     strikes = sorted(set(c["strike_price"] for c in cands))

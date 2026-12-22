@@ -413,7 +413,9 @@ class Backtest:
                 t = self.t[s.tk]
                 if nxt is not None and nxt in t.splits:
                     q = t.quote(d, s.right, s.strike, s.expiration)
-                    P.buy_back(d, s, q[1] if q else max(0.0, (s.strike - spot[s.tk]) * (1 if s.right == "P" else -1)))
+                    px = spot[s.tk] if math.isfinite(spot[s.tk]) else last.get(s.tk, math.nan)   # no bar: carried close
+                    if q or math.isfinite(px):                         # neither quote nor any close: keep the short
+                        P.buy_back(d, s, q[1] if q else max(0.0, (s.strike - px) * (1 if s.right == "P" else -1)))
                 elif s.right == "C" and nxt in t.divs and spot[s.tk] > s.strike:
                     q = t.quote(d, "C", s.strike, s.expiration)
                     if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid

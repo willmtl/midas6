@@ -50,8 +50,10 @@ def main():
     if spy is None or not len(spy):
         print("no SPY"); return
     spy_ret = spy["Close"].pct_change()
+    spy_idx = spy.index; spy_n = len(spy_idx)
     print("loading financial reports ...", flush=True)
     reports = load_financial_reports(tks)
+    import price_basis; splits = price_basis.load_splits()
 
     ev_by_tk = defaultdict(list)
     for e in EarningsEvent.objects.filter(eps_surprise_pct__isnull=False).values(
@@ -60,12 +62,15 @@ def main():
 
     events = []
     for tk, df in cds.items():
-        if tk == "SPY" or df is None or len(df) < BETA_WIN + max(DRIFTS) + 5:
+        if tk == "SPY" or df is None or len(df) < BETA_WIN + 5:
             continue
         evs = ev_by_tk.get(tk)
         if not evs:
             continue
         idx = df.index; close = df["Close"].values; n = len(close)
+        # delisted (last bar >5 sessions before the data end): horizons past the end exit at the last
+        # close (market over the same window) instead of dropping the name — no survivorship
+        dead = int(spy_idx.searchsorted(idx[-1])) < spy_n - 5
         mkt = spy["Close"].reindex(idx).ffill().values
         r = df["Close"].pct_change()
         both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
@@ -86,18 +91,25 @@ def main():
             # uses the report day (empty->BMO was a lookahead — see earnings_drift_study).
             after = "Before" not in (e["before_after"] or "")
             rfrom, rto = (pos, pos + 1) if after else (pos - 1, pos)
-            if rfrom < BETA_WIN or rto >= n or rto + max(DRIFTS) >= n:
+            if rfrom < BETA_WIN or rto >= n:
                 continue
+            if rto + max(DRIFTS) >= n and not dead:
+                continue                   # live name: window runs past the data end
+            if int(spy_idx.searchsorted(idx[rto])) + max(DRIFTS) >= spy_n:
+                continue                   # window runs past the global data end
             if close[rto] < MIN_PRICE or mkt[rto] <= 0:
                 continue
             b = beta[rfrom]; bc = min(max(b if np.isfinite(b) else 1.0, 0.0), 3.0)
             # shares as-of the report date; none published yet -> unk (sh[0] would be a later filing)
             j = int(pdd.searchsorted(rd, "right")) - 1 if (pdd is not None and len(pdd)) else -1
-            m = sh[j] * close[rto] if j >= 0 else None
+            # adj close x splits after the filing: as-traded price x the filed (as-traded) share count
+            m = (sh[j] * close[rto] * np.prod([q for d, q in splits.get(tk, {}).items() if pd.Timestamp(d) > pdd[j]])
+                 if j >= 0 else None)
             abn = {}; ok = True
             for k in DRIFTS:
-                dm = mkt[rto + k] / mkt[rto] - 1.0
-                a = ((close[rto + k] / close[rto] - 1.0) - bc * dm) * 100   # RAW abnormal (not oriented)
+                x = min(rto + k, n - 1)    # delisted: exit at the last close
+                dm = mkt[x] / mkt[rto] - 1.0
+                a = ((close[x] / close[rto] - 1.0) - bc * dm) * 100   # RAW abnormal (not oriented)
                 if not np.isfinite(a):
                     ok = False; break
                 abn[k] = a
