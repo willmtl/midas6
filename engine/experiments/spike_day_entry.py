@@ -24,6 +24,8 @@ with psycopg2.connect('postgres://rotation:rotation@db:5432/sentiment') as c, c.
                     R[['query', 'week']].astype(str).values.tolist())
     D = pd.read_sql("select query, week, daily from google_trends_spikeday where daily is not null", c, parse_dates=['week'])
 print(f'{len(R)} events, {len(D)} with daily interest')
+if D.empty:
+    raise SystemExit('nothing fetched yet: run spike_day in sentiment, then this again')
 
 
 def spike_day(d, week):
