@@ -499,3 +499,16 @@ z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
 for lab, x in (("p4", p4), ("p4 + .5 EY", p4 + .5 * z)):
     o = x["2023":]
     print(f"{lab:12} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")
+
+# round 21: short-term reversal (5d, weekly) and earnings drift (SUE on net income) from sharpe3_factors2.py -> _eq_factor2.csv
+print("\n== round 21: reversal and earnings drift ==")
+R21 = pd.read_csv("_eq_factor2.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
+for k in R21:
+    z = R21[k] * .1 / (R21[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
+z2 = R21["reversal 5d weekly"] * .1 / (R21["reversal 5d weekly"].std() * 252 ** .5)
+for lab, x in (("p4 + .5 EY", p4 + .5 * z), ("p4 + .5 EY + .5 REV", p4 + .5 * z + .5 * z2), ("p4 + .5 EY + 1 REV", p4 + .5 * z + z2)):
+    o = x["2023":]
+    print(f"{lab:20} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")
