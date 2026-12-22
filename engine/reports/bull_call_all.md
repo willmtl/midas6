@@ -89,5 +89,5 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
 | all 1,470 ungated rows (sleeve Sharpe median -0.12) | degenerate (1,470 series > IS days) | w10% 2.64 / 2.75 / 2.50 | 3.03 |
 
 - With a universe fixed in advance, IS-selected sleeves raise IS and lower OOS: weight fit 2.65 -> 1.94, equal weight 2.65 -> 2.59/2.49. The full-period ~3.0 is all 2020-23 selection.
-- 16:15 quotes are wider than 15:50. A failure here is conclusive enough, so 15:50 was not fetched.
+- Correction: 15:50 is slightly better than 16:15 for bull calls. On AAPL/MSFT, which have both, the ungated per-trade median is +0.02 higher and the pass share is +1 pt (AAPL 13.3% vs 12.4%, MSFT 1.4% vs 1.0%). So the 16:15 result is a lower bound. 15:50 chains for the other 8 tickers are being fetched to rerun it.
 - Verdict: bull call does not reach Sharpe 3 out of sample on index ETFs, on hindsight stocks, or on an ex-ante stock universe.
