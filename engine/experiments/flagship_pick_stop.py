@@ -10,8 +10,9 @@ print(f"picks {len(P)}, mae present {mae.notna().mean():.2f}, mae quantiles 10/5
 def book(X, slip):
     r = []
     for m in M:
-        w = np.array([p["weight"] for p in m["picks"]], float)
-        rr = [(-X - slip) if (X and p.get("mae") is not None and p["mae"] <= -X) else p["ret"] for p in m["picks"]]
+        pk = [p for p in m["picks"] if p.get("ret") is not None]   # unpriced picks (ret None) would crash np.dot
+        w = np.array([p["weight"] for p in pk], float)
+        rr = [(-X - slip) if (X and p.get("mae") is not None and p["mae"] <= -X) else p["ret"] for p in pk]
         r.append(m["exposure"] * float(np.dot(w / w.sum(), rr)))
     return pd.Series(r, [pd.Timestamp(m["date"]) for m in M])
 for X in (None, 0.08, 0.10, 0.15, 0.20, 0.25):

@@ -67,7 +67,8 @@ def run(g, C, t0, fill):
             pnl += -iv_(s) + iv_(l)
         elif out[0] == 'stop':
             stops += 1
-            lb = ql.b.get(out[1], 0.0)
+            lb = ql.b.loc[:out[1]].dropna()   # no long quote at the stop mark: its last known bid, not 0
+            lb = lb.iloc[-1] if len(lb) else 0.0
             ev.append(dict(right=r, strike=s, long=l, t=out[1], stop=stop, ask=qs.a[out[1]], lb=lb))
             pnl += -out[2] + lb
             legs += 2

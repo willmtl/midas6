@@ -95,7 +95,8 @@ def portfolio_long(tr, slots, sess, lev, frac=None, park=None):
 
 
 if __name__ == "__main__":
-    qqq = data.bars("QQQ").adj_close
+    from engine.experiments.income_etfs import total_return   # adj_close is split-only: benchmarks / parked cash with dividends
+    qqq = total_return("QQQ")[0]
     qret = qqq.pct_change()
     sess = list(qqq.index[qqq.index >= START])
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
@@ -120,7 +121,7 @@ if __name__ == "__main__":
                 log += [(dd, delta, tp, t["tk"], t["entry"].date(), t["exit"].date(), t["strike"], round(t["spot"], 2),
                          t["cost"], round(t["val"].iloc[-1], 2)) for t in tr]
                 if delta.startswith("d0.5") and tp == 0.0:                        # shares held over the same entry/exit days
-                    sh = [dict(entry=t["entry"], exit=t["exit"], w=t["w"], px=data.bars(t["tk"]).adj_close.reindex(sess).ffill()) for t in tr]   # foreign listings miss some US sessions
+                    sh = [dict(entry=t["entry"], exit=t["exit"], w=t["w"], px=total_return(t["tk"])[0].reindex(sess).ffill()) for t in tr]   # foreign listings miss some US sessions
                     for slots in (5, 10):
                         res[f"dd{dd} SHARES same days {delta[5:]} slots{slots}"] = stats(portfolio(sh, slots, sess, shares=True))
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))

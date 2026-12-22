@@ -46,7 +46,7 @@ def stats(r):
         return dict(CAGR=np.nan, Sharpe=np.nan, Omega=np.nan, maxDD=np.nan, q10=np.nan, q50=np.nan, q90=np.nan, worst=np.nan)
     eq = (1 + r).cumprod(); yrs = (r.index[-1] - r.index[0]).days / 365.25
     return dict(CAGR=100 * (eq.iloc[-1] ** (1 / yrs) - 1), Sharpe=r.mean() / r.std() * 252 ** 0.5,
-                Omega=r.clip(lower=0).sum() / -r.clip(upper=0).sum(), maxDD=100 * (eq / eq.cummax() - 1).min(),
+                Omega=r.clip(lower=0).sum() / -r.clip(upper=0).sum(), maxDD=100 * (eq / eq.cummax().clip(lower=1) - 1).min(),
                 q10=100 * r.quantile(0.1), q50=100 * r.quantile(0.5), q90=100 * r.quantile(0.9), worst=100 * r.min())
 
 saved = dict(backtest.STRIKE_ADJ)

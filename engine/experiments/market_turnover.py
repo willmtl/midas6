@@ -58,7 +58,7 @@ for meas in me:
     for tk in ('SPY', 'QQQ'):
         for h in (1, 3, 6):
             d = pd.DataFrame({'x': x, 'y': pm[tk].shift(-h) / pm[tk] - 1}).dropna()
-            ts = ' | '.join(f"{tstat(s.x.values, s.y.values):+.1f}" for s in (d, d[:'2021'], d['2022':]))
+            ts = ' | '.join(f"{tstat(s.x.values, s.y.values) / h ** .5:+.1f}" for s in (d, d[:'2021'], d['2022':]))   # overlapping h-month windows: t / sqrt(h) (rough)
             hiq = d.x > d.x.quantile(.8)
             print(f"  {tk} next {h}m slope t {ts}; top-quintile months {d.y[hiq].mean() * 100:+.2f}% vs rest {d.y[~hiq].mean() * 100:+.2f}%")
     y = pm.QQQ.shift(-1) / pm.QQQ - 1

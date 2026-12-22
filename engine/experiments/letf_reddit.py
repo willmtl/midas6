@@ -1,5 +1,5 @@
-"""r/LETFs favourites on the real ETFs (Polygon total-return-ish adj_close is split-adjusted only, so dividends are
-left out everywhere: small for QQQ/LETFs, ~3-4%/yr understated for BIL/AGG/ZROZ/TMF):
+"""r/LETFs favourites on the real ETFs (total return: income_etfs.total_return adds the cash dividends that the
+split-only adj_close leaves out, ~3-4%/yr for BIL/AGG/ZROZ/TMF; signals also read the total-return QQQ series):
  sma200  - QQQ close > its 200-day SMA: hold TQQQ (or QLD), else BIL; decided at the close, traded next close.
  voteK2  - 1t7q8or "426-config winner": >= 2 of {QQQ > SMA250, QQQ > SMA100, 21d realized vol < 40%,
            AR(1) of 30 daily returns > 0} at month end -> 100% QLD next month, else ZROZ.
@@ -11,10 +11,11 @@ Benchmarks: QQQ, QLD, TQQQ buy-hold. 1 bp a side. Columns 2017+ | <2021 | 2021+.
 import numpy as np
 import pandas as pd
 from engine import data, metrics
+from engine.experiments.income_etfs import total_return
 
 COST = 1e-4
 TK = ('QQQ', 'QLD', 'TQQQ', 'UPRO', 'TMF', 'BIL', 'AGG', 'ZROZ')
-px = pd.DataFrame({t: data.bars(t, start='2015-10-01')['adj_close'] for t in TK}).dropna()
+px = pd.DataFrame({t: total_return(t, '2015-10-01')[0] for t in TK}).dropna()   # with dividends: adj_close is split-only (BIL/AGG/ZROZ/TMF are mostly yield)
 r = px.pct_change().fillna(0)
 q = px.QQQ
 

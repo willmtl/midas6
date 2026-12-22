@@ -13,6 +13,7 @@ from engine import data
 from engine.metrics import stats
 from engine.experiments.auditor_scan import UA
 from engine.experiments.gap_news import panel
+from engine.experiments.income_etfs import total_return
 
 CLUSTER, MINVAL, K, COST = 3, 1e5, 10, 0.0025
 BASE = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets"
@@ -89,7 +90,7 @@ def main():
     px = p.set_index(["ticker", "date"])
     cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
     op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
-    spy = cl["SPY"].pct_change().fillna(0)
+    spy = total_return("SPY", "2016-01-01")[0].reindex(sess).ffill().pct_change().fillna(0)   # panel close is price-only
     # grid chosen on 2017-2020 only: cluster size x officer among buyers x size (dollar volume) x hold
     rows, books = [], {}
     for c in (2, 3, 4):

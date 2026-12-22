@@ -34,7 +34,8 @@ for bd in ('IEF', 'TLT'):
     for tk in ('SPY', 'QQQ'):
         for h in (1, 3):
             x = pd.DataFrame({'x': s12, 'y': m[tk].shift(-h) / m[tk] - 1}).dropna()
-            print(f"  {bd} 12m -> {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (x, x[:'2021'], x['2022':])) + f" (n {len(x)})")
+            print(f"  {bd} 12m -> {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':]))   # overlapping h-month windows: t / sqrt(h) (rough)
+                  + f" (n {len(x)})")
 for tk in ('SPY', 'QQQ'):
     y = m[tk].pct_change().shift(-1)
     own, bond = np.sign(m[tk].pct_change(12)), np.sign(m.IEF.pct_change(12))

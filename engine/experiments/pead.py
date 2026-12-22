@@ -11,6 +11,7 @@ from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 C, START = 0.001, pd.Timestamp('2020-03-02')
 ETF = {'DIA', 'GLD', 'IVV', 'IWF', 'IWM', 'MGK', 'ONEQ', 'QLD', 'QQEW', 'QQQ', 'QQQE', 'QQQM', 'SCHG', 'SMH', 'SOXX', 'SPY', 'SPYG',
@@ -66,7 +67,7 @@ def book(m, N):   # held from close R+1 to close R+1+N: earns days R+2 .. R+1+N,
 
 print('\n[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
 print(f"{'wheel alone':40s} {f(e)} | {f(e[IS])} | {f(e[OOSE])}  2022 {yr(e).get(2022):5.1f}")
-sb = spy.reindex(ws).ffill(); print(f"{'SPY buy-hold':40s} {f(sb)}")
+sb = total_return('SPY', '2019-06-01')[0].reindex(ws).ffill(); print(f"{'SPY buy-hold':40s} {f(sb)}")
 for g in ('beat > 5% and up on R', 'gap up > 4% (price only)'):
     for N in (20, 60):
         r, n = book(G[g], N)

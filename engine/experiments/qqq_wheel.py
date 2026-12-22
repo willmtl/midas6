@@ -8,6 +8,7 @@ import pandas as pd
 from engine import indicators as ind
 from engine.backtest import Backtest, pick
 from engine.config import Config
+from engine.experiments.income_etfs import total_return
 
 bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
 t, S = bt.t["QQQ"], bt.t["QQQ"].close
@@ -91,6 +92,6 @@ if __name__ == "__main__":
       res[name_] = stats(e) | dict(assigned=sum(1 for x_ in log if x_[1] == "assigned"), invested=inv)
       for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
           res[name_][f"cagr {h}"] = stats(half(e, a, b))["cagr"]
-  bh = t.ind.adj.reindex(sess)
+  bh = total_return("QQQ", "2019-01-01")[0].reindex(sess)   # buy-hold with dividends (ind.adj is split-only)
   res["QQQ buy-hold"] = stats(bh) | {f"cagr {h}": stats(half(bh, a, b))["cagr"] for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items()}
   print(pd.DataFrame(res).T.round(3).to_string())
