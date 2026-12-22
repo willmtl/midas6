@@ -14957,3 +14957,23 @@ Brick size: fixed % (1%, 2%, 3% of price) and ATR(14) x {0.5, 1, 2}; build from 
    N=10 cash-switch portfolio. Pass: beats the playbook in both periods with no deeper drawdown.
 Data: daily bars are enough for close-based bricks (can run here on Yahoo); high/low bricks need intraday bars to know the order
 of high and low within a day (Polygon 5-min, other machine).
+
+### 2026-12-22 Letting trades run to +10-20%: signals, and crash depth (scratchpad letrun.py, ST 1999+, all BUY rules)
+(1) Known at entry, share whose high reaches +10% / +20% within 21 sessions, 1999-2020 | 2021+: all 61/32 | 42/12; 4% rules
+57/24 | 36/8; volume >= 1.3x 60/27 | 37/5; volume >= 2x, up day >= 6%, QQQ < 20d: no better. Crash depth is the only strong one:
+| drop from 1y high | n 99-20 / 21+ | +10% / +20% in 21d, 99-20 | 21+ | median best high in 63d | 21d close mean | 63d hold mean | 63d p5 |
+|---|---|---|---|---|---|---|---|
+| -60% or more | 67 / 10 | 76/70 | 70/40 | +46 / +55 | +11.7 / +16.3 | +23.2 / +42.1 | -41 / +1 |
+| -50..-60% | 51 / 12 | 73/53 | 67/17 | +35 / +24 | +10.3 / +3.5 | +16.7 / +18.9 | -33 / -5 |
+| -40..-50% | 59 / 7 | 66/37 | 43/14 | +25 / +19 | +5.5 / +2.6 | +9.0 / +12.3 | -27 / -4 |
+| -30..-40% | 163 / 31 | 59/28 | 19/10 | +21 / +12 | +3.0 / +1.5 | +7.2 / +1.6 | -30 / -26 |
+| -20..-30% | 208 / 53 | 52/17 | 45/6 | +19 / +16 | +3.7 / +5.8 | +8.3 / +7.3 | -20 / -20 |
+Monotonic in 1999-2020 and (n small) 2021+: the deeper the crash, the bigger the move, and holding 63 sessions pays most there
+(-50%+: +17..+42% mean). The tail is also deeper before 2021 (p5 -33..-41%, 12-15% of trades below -20% at 63 sessions).
+(2) State at day 21 (trades not already sold at +20%) -> return from the day-21 close if held on, 1999-2020 | 2021+:
+all: to d63 +5.0 | +2.8; trail (sell at first close < 20d avg) +0.7 | +2.5. Nothing separates runners consistently:
+new trade high at d21 +11.5 | +2.3 (n 42 / 18), up >= 10% +4.1 | +5.7, above 20d +5.8 | +3.9 vs below +4.2 | +0.7,
+QQQ above 20d +6.3 | +2.1; up >= 5% at day 5 is a bad sign for holding on (-0.3 | -1.7). Mid-trade states flip between periods.
+Read: the size of the move is set at entry by crash depth, not by later signals; -20..-40% drops are ~5% one-month trades.
+TODO (other machine, PIT): depth-tiered holds (-50%+: 63 sessions or a trail, -20..-40%: 21) and sizing (smaller in -50%+ for the
+tail) in the N=10 cash-switch portfolio, both periods.
