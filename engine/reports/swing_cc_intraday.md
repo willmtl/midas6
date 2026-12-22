@@ -104,9 +104,9 @@ each trade's daily path from the settle day on (38 trades with calls, +37.0 pt s
 | + calls | 46.01 / 2.42 / -10.98 | 48.86 / 2.58 / -5.95 | 42.39 / 2.21 / -8.89 |
 | base (mid), w30% S5 | 46.99 / 2.43 / -10.98 | 50.11 / 2.58 / -6.04 | 43.06 / 2.24 / -8.89 |
 | + calls | 47.08 / 2.43 / -10.98 | 50.23 / 2.59 / -6.04 | 43.11 / 2.24 / -8.89 |
-| take 4x wait, w50% S10 | 48.01 / 2.42 / -10.98 | 51.00 / 2.54 / -6.75 | 44.24 / 2.26 / -9.19 |
+| take 4x wait, w50% S10 (6 more rows in the txt) | 48.01 / 2.42 / -10.98 | 51.00 / 2.54 / -6.75 | 44.24 / 2.26 / -9.19 |
 | + calls | 48.17 / 2.43 / -10.98 | 51.26 / 2.55 / -6.65 | 44.26 / 2.26 / -9.19 |
 
-Every stack x sleeve row: CAGR +0.03..+0.26 pt, Sharpe equal or +0.01, max DD equal or slightly smaller, in both
+Every stack x sleeve row: CAGR +0.02..+0.26 pt, Sharpe equal or +0.01, max DD equal or slightly smaller, in both
 halves. Does not decrease profit anywhere; the gain is small (the sleeve holds each trade at 4-6% of the account).
 Caches: stack_equity.csv, earnings, dividends, fred, bars copied from other worktrees (EODHD answers 402).
