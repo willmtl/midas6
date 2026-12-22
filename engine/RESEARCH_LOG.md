@@ -14160,3 +14160,12 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
 - Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
 - 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.
+
+## (100) 2026-12-22 bull call spread, every technique + Sharpe-3 sleeve; Reddit 10-delta bull put
+- Report: engine/reports/bull_call_all.md. Scripts: engine/experiments/bull_call/.
+- Bull call grid: 9,408 variants (pairs x 7/14/30 DTE x 7 exits x ~33 gates, QQQ+SPY, 15:50). 163 of 8,634 (1.9%) pass IS/OOS/trim/excess, which is about chance.
+  Ungated excess over delta-equivalent shares is negative everywhere, so it is leveraged beta minus spread cost.
+- As a sleeve next to stack + pullback10 (Sharpe 2.46), the best blend reaches 2.55, using the SPY-only EMA50-down row. Sleeves have Sharpe <=1.1 and corr +0.2..0.35,
+  so Sharpe 3 is mathematically out of reach (~2.5 max). Sharpe 3 still needs the shell short book.
+- Reddit 30-45 DTE 0.10-delta bull put: 96-97% win, +2% of max risk per trade, 2% of trades lose >=50%, worst -100%. tp50 is worse than hold.
+  The back-to-back 45d 100%-win path is one lucky expiry cycle. This is the wheel's short-put premium with defined risk, so it is not added.

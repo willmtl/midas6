@@ -1,0 +1,47 @@
+# Bull call spread: every technique, sleeve next to the stack, Sharpe-3 goal; Reddit 10-delta bull put (2026-12-22)
+
+Scripts: `engine/experiments/bull_call/bull_call_all.py` (grid), `bull_call_sleeve.py` (sleeve + blend with the stack),
+`bull_put_reddit.py` + `bull_put_paths.py` (Reddit r/options 1kw98a4, title only: the post text could not be fetched).
+QQQ + SPY, 2020-03..2026-12, 15:50 NBBO quotes. Trades go back to back, one open at a time. Long legs fill at the ask and short legs at the bid.
+
+## Bull call grid
+- 9,408 variants: 7 delta pairs x 7/14/30 DTE x 7 exits (hold, tp50, tp100, w80, sl50, tp50+sl50, half time) x ~33 gates
+  (trend, RSI, dips, RV, IV rank, IV vs RV, ATM IV skew, VIX term, MACD, Bollinger, weekly HA, earnings window, combos).
+- 8,634 variants have n>=20. 4,230 of them have mean>0. Only 163 (1.9%) pass all of IS>0, OOS>0, trimmed mean>0 and excess>0. That is about the chance rate.
+- Excess = return on debit minus the P&L of the entry net delta held in shares. Ungated hold excess is negative in every pair x DTE on both tickers (-0.03..-0.17).
+  A bull call is leveraged beta minus the spread cost. Positive ungated means (QQQ 0.30/0.10 30d +0.31) come from beta.
+- Stops and time exits (sl50, tp50+sl50, half time) are mostly negative. 0.70/0.50 is the worst pair. The worst trade is -100% in almost every row. Top-5 share is 0.2-0.77.
+- Rows that hold up on both tickers (placebo p<=0.005): ATM put IV > call IV, 0.50/0.15 14d hold (QQQ +0.159, IS +0.153, OOS +0.167;
+  SPY +0.200). ATM call IV > put IV 0.60/0.40 14d also passes, so the IV-skew sign does not matter. That points to beta timing, not skew.
+  VIX backwardation 0.50/0.15 7d (QQQ +0.382 n35, SPY +0.338). Best single row: SPY 0.30/0.10 14d tp50 | EMA50 down
+  +0.298 t2.94, but QQQ on the same rule is -0.047.
+
+## Sleeve next to the stack (goal: Sharpe 3)
+Base: live stack 'A+3D take 4x, wait' + pullback10 swing sleeve = 48.00% CAGR / Sharpe 2.46 / DD -10.98 (OOS Sharpe 2.28).
+Sleeve = f of sleeve equity per trade, marked to market daily at mid. Blend = (1-w) base + w sleeve.
+- Ungated 0.50/0.25 7d: the sleeve alone loses money (QQQ f10% -11% CAGR, f25% -68%). Every blend lowers Sharpe.
+- Best gated sleeves on their own: Sharpe 0.6-1.1. Correlation to the base is +0.2..+0.35.
+- Best blend: SPY 0.30/0.10 14d tp50 | EMA50 down, f10% w10% = 47.87 / **2.55** / -9.92 (OOS 2.46). That is +0.09 Sharpe,
+  from the row that fails on QQQ. The next best are 2.46 (no better than base).
+- Sharpe 3 cannot be reached with bull calls. Two-asset maximum Sharpe = sqrt((S1²+S2²-2ρS1S2)/(1-ρ²)).
+  With S1 2.46, S2 1.04 and ρ 0.22 that is ~2.5. Even at ρ 0 it is 2.67. Sharpe 3 in this repo still needs the shell short book
+  (docs/swing_research.md, Guarded Stack + Shells 3.11 / OOS 3.00). Bull calls add nothing on top of it.
+
+## Reddit: 30-45 DTE bull put, short ~0.10 delta
+Return = P&L / max risk (width - credit). Pairs (short/long delta) 0.10/0.05, 0.10/0.03, 0.16/0.08, 0.20/0.10, with 30/45 DTE.
+- Win rate matches the title: 96-97% of all entry days win (0.10 short).
+  The edge is small: mean +2.1..+2.5% of risk per trade (QQQ 0.10/0.05 45d hold, IS +2.8%, OOS +2.1%).
+  2.2% of trades lose >=50% of risk. The worst trade is -100%.
+- Back-to-back 45d hold from the first day: 54 trades, 100% win, +5.0% per trade. That is one lucky path. Every start day inside
+  30 sessions lands on the same monthly expiries. On 30d hold every path hits a -100% trade.
+- tp50 (the usual tastytrade exit) is worse than hold in every row, because the big losses stay and the wins get cut.
+  tp50+21dte is about flat on 30d and +0.6..+1.6% per trade on 45d. sl2x helps little.
+- Excess over delta-equivalent shares is about +2% of risk per trade on 45d hold. This is the same short-put premium the live wheel already
+  sells (0.20-delta puts), here with defined risk. It is not a new uncorrelated source. Not added to the stack.
+- Grid: 2,761 variants n>=20, 817 pass IS/OOS/trim/excess. That count is high because the ungated short-put premium is positive.
+  Gated rows that beat the placebo on both tickers: RV high 0.16/0.08 45d hold (QQQ +0.092 p 0.000, SPY +0.085, IS +0.096,
+  OOS +0.073) and ATM put IV > call IV 0.10/0.05 45d hold (QQQ +0.051 p 0.02, SPY +0.039). Both are more premium when IV is rich.
+  That is the known wheel IV result.
+
+Verdict: the bull call is not profitable beyond beta, and no bull call sleeve gets the stack to Sharpe 3 (best 2.55).
+The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk per trade), the tail is -100%, and it duplicates the wheel.
