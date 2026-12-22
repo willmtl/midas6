@@ -14393,3 +14393,8 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 
 ## (131) 2026-12-22 bug sweep: h4_c_live_scan cache truncation (LIVE)
 - `_refresh_4h` overwrote the shared 5y 4h parquet with a 1y pull, shrinking history for the H4 studies. Now keeps cached bars before the fetched window. Rerun: 4h cache rebuild for the C basket names already truncated (part of the existing 4h rebuild action).
+
+## (132) 2026-12-22 bug sweep: NaN-as-signal stragglers
+- reports/tqqq_switch "rates not rising": `~(d > .0025)` passed NaN rate gaps/warm-up as "not rising"; now `d <= .0025`. Rerun tqqq_switch.
+- experiments/wheel_ideas_batch10 "first close 3% under 20d high": warm-up NaN counted as fresh cross; now explicit `>=`. Minor.
+- engine/experiments ttt_63_strike_pairs counted in log 130.
