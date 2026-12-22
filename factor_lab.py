@@ -108,7 +108,8 @@ def build():
     # ---- factor masks (True = candidate is eligible) ----
     book_stable = equity >= equity.shift(12)
     ni_improving = ni > ni.shift(4)
-    trap = (ni < 0) & (~book_stable) & (~ni_improving)
+    # KNOWN shrink / non-improvement only: ~book_stable is True when shift() history is NaN
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     M = {
         "profit_guard": ~trap,                                   # ex_trap_turn (our known win)
         "fcf_positive": fcf > 0,

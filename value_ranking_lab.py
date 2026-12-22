@@ -69,6 +69,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    _last = max(d.index[-1] for t, d in etf_daily.items() if t in etf_tk)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
@@ -88,7 +91,8 @@ def build():
     mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-reported shares (no future-split leak)
     ev = mktcap + debt.fillna(0) - cash.fillna(0)
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    # KNOWN shrink / non-improvement only (~(x >= NaN) is True -> missing history flagged every loser a trap)
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     # metric panels — LOWER = better (negate the yields so argmin picks the best)

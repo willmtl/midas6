@@ -85,7 +85,9 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    # KNOWN shrink / non-improvement only: ~(x >= NaN) is True, which flagged every unprofitable name
+    # a trap wherever the 12mo/4mo history was missing (first panel year, new listings)
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     quality = (pb > 0) & (~trap) & low_debt
 

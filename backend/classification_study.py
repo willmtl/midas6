@@ -79,7 +79,7 @@ def build():
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     mktcap = price_basis.as_traded_close(px) * shares          # shares are as-traded: split-adjusted px would understate pre-split caps
     pb = mktcap / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     stock_mom = px.pct_change(LOOKBACK)
     print(f"months {len(midx)} | stocks with PIT {len(common)}", flush=True)

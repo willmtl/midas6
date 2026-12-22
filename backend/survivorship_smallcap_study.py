@@ -347,7 +347,7 @@ def _perf(r, spy, ppy=12.0):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (ppy / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std(ddof=1) * np.sqrt(ppy)) if r.std(ddof=1) > 1e-9 else 0.0   # ddof=1 (audit 2026-08-19): sample std, not population; raw (not excess) Sharpe
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(np.maximum(eqc, 1.0))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), annual=round(ann, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n)
@@ -1070,7 +1070,7 @@ def build():
           f"{len(unknown)} {unknown[:8]}", flush=True)
     for cur, s in sorted(ccy_ser.items()):
         print(f"  FX {cur}->USD  first={s.iloc[0]:.4g} last={s.iloc[-1]:.4g} min={s.min():.4g} max={s.max():.4g}", flush=True)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (eq > 0) & ((dt / eq.where(eq > 0)) < 1.0)   # D/E<1 among POSITIVE-equity names (neg equity is NOT "low debt")
     # ROE for the PREMIUM-NORMALIZED value test: justified P/B rises with ROE, so raw-cheapest-P/B avoids
     # quality (mega-caps like GOOG never qualify). P/B÷ROE = cheapness PER UNIT of quality (lower = cheaper).
@@ -1963,7 +1963,7 @@ def build():
                         _typ = ("commodity" if etf in COMMODITY_ETFS else "bond" if etf in BOND_ETFS
                                 else "crypto" if etf in CRYPTO_ETFS else "foreign")
                         if (proxy_etf is True) or (_typ in proxy_etf):
-                            re = etf_m[etf].iloc[i + _step] / etf_m[etf].iloc[i] - 1 if etf in etf_m.columns else np.nan
+                            re = (0.0 if ndate is None else etf_m[etf].iloc[i + _step] / etf_m[etf].iloc[i] - 1) if etf in etf_m.columns else np.nan
                             if np.isfinite(re):
                                 proxy_hold[etf] += 1; proxy_contrib += float(re)
                                 wsum += 1.0; rr += 1.0 * float(re)
@@ -2297,7 +2297,7 @@ def build():
                         if e in BOND_ETFS and e in etf_m.columns:
                             _bond = e; break
                     if _bond is not None:
-                        _br = etf_m[_bond].iloc[i + _step] / etf_m[_bond].iloc[i] - 1
+                        _br = 0.0 if ndate is None else etf_m[_bond].iloc[i + _step] / etf_m[_bond].iloc[i] - 1   # LIVE: no forward month (was IndexError)
                         if np.isfinite(_br):
                             wsum = 1.0; rr = float(_br)
                             if tr is not None:
@@ -2687,7 +2687,7 @@ def build():
         def bstats(series):
             s = np.asarray(series, dtype=float)
             eq = np.cumprod(1 + s); total = (eq[-1] - 1) * 100
-            peak = np.maximum.accumulate(eq); dd = float((eq / peak - 1).min()) * 100
+            peak = np.maximum.accumulate(np.maximum(eq, 1.0)); dd = float((eq / peak - 1).min()) * 100
             sharpe = float(np.mean(s) / np.std(s) * np.sqrt(12)) if np.std(s) > 0 else 0.0
             return total, dd, sharpe
 
@@ -3447,7 +3447,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         sc = np.mean([sm[d] for d in dates]) * 100; lc = np.mean([lm[d] for d in dates]) * 100
         print("\n=== LONGSHORT_LAB (honest 2016-2026): long tl_rsi value + short expensive-weak-sector names ===", flush=True)
@@ -3474,7 +3474,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         def _line(lab, maps):
             rets = [np.mean([m[d] for m in maps]) for d in dates]
@@ -3571,7 +3571,7 @@ def build():
         def _stats(r):
             tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             n = len(r); cagr = ((1 + tot / 100) ** (12.0 / n) - 1) * 100 if n else 0.0
             return tot, cagr, sh, dd
 
@@ -3630,7 +3630,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         def _line(lab, rets, n=None):
             t, s, dd = _metrics(rets); nt = f"  ({n})" if n else ""
@@ -3677,7 +3677,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         def _gate(thr, low=True):
             rets = []; nsel = 0
@@ -5929,7 +5929,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); cagr = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(cagr * 100, 1),
                         round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
@@ -6018,7 +6018,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); c = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(c * 100, 1), round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
             return _st(s), _st(s.iloc[:mid]), _st(s.iloc[mid:])
@@ -6055,7 +6055,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); c = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(c * 100, 1), round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
             return _st(s), _st(s.iloc[:mid]), _st(s.iloc[mid:])
@@ -6092,7 +6092,7 @@ def build():
                 if len(x) < 6:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); cagr = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(cagr * 100, 1),
                         round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
@@ -6218,7 +6218,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); cagr = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(cagr * 100, 1),
                         round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2

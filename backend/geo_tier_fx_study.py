@@ -74,7 +74,7 @@ def build():
     px_local = stock_m_local[common]; px_usd = stock_m_usd[common]
     sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px_local) * sh) / eq.where(eq != 0)   # LOCAL as-traded price -> FX-invariant P/B, no future-split look-ahead
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:

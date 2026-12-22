@@ -71,7 +71,7 @@ def build_metric_panels(reps, midx, px, shares, equity, debt, cash, flow_mode):
     mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-traded shares (no future-split leak)
     ev = mktcap + debt.fillna(0) - cash.fillna(0)
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     ev_ebit = ev / opinc.where(opinc > 0)
     fcf_yield = -(fcf / ev.where(ev > 0))

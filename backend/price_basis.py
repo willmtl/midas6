@@ -20,8 +20,10 @@ SPLIT_CACHE = "/app/.data/splits_cache.json"
 def load_splits():
     try:
         return json.load(open(SPLIT_CACHE))
-    except Exception:
+    except FileNotFoundError:
         return {}
+    # a corrupt/partial cache used to read as {} = silently NO split correction (and refresh_splits then
+    # overwrote the whole cache with only the new tickers); let it raise instead
 
 
 def refresh_splits(tickers):
@@ -35,8 +37,8 @@ def refresh_splits(tickers):
             try:
                 sp = yf.Ticker(t).splits
                 cache[t] = {str(pd.Timestamp(d).tz_localize(None).date()): float(r) for d, r in sp.items()} if len(sp) else {}
-            except Exception:
-                cache[t] = {}
+            except Exception as e:   # don't cache "no splits" on a transient error: it would stick forever
+                print(f"price_basis: split fetch failed for {t}: {e}", flush=True)
             if (i + 1) % 100 == 0:
                 json.dump(cache, open(SPLIT_CACHE, "w")); time.sleep(0.1)
         json.dump(cache, open(SPLIT_CACHE, "w"))

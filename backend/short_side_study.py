@@ -64,7 +64,7 @@ def build():
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
                          if t in stock_daily and "Volume" in stock_daily[t]}).reindex(index=midx, columns=common)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
 

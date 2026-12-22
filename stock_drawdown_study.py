@@ -96,7 +96,12 @@ def run_one_exit(exit_key, stock_data, ticker_to_sector):
             tk_trades.append((idx, ret, exit_idx - idx))
         if not tk_trades:
             continue
-        epi = _episode_starts([t[0] for t in tk_trades])   # idxs already ascending from _entries
+        # independent episode = fire >= EFFECTIVE_GAP bars after the last accepted one AND after that
+        # trade's EXIT (a 5-bar gap alone left 4w/12w holds overlapping -> inflated t)
+        epi, last_i, last_exit = set(), -10 ** 9, -10 ** 9
+        for idx, _r, hold in tk_trades:   # idxs already ascending from _entries
+            if idx - last_i >= 5 and idx >= last_exit:
+                epi.add(idx); last_i = idx; last_exit = idx + hold
         sec = ticker_to_sector.get(ticker, "?")
         for idx, ret, hold in tk_trades:
             pair = (ret, idx in epi)

@@ -93,7 +93,9 @@ def build():
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
     book_stable = equity >= equity.shift(12)
     ni_improving = ni > ni.shift(4)
-    trap = (ni < 0) & (~book_stable) & (~ni_improving)
+    # trap needs KNOWN shrink / non-improvement: NaN history (shift(12)/shift(4) at the panel start)
+    # made ~book_stable / ~ni_improving True and flagged every unprofitable name a trap
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     # RSI + A/D monthly for the capitulation sleeve
