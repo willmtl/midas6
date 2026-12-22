@@ -2937,3 +2937,50 @@ Every trigger lowers profit IS and OOS, and none improves the worst trade: the l
 | 0.30 | 1.0% | - / 10% / 5% | +53.9 / +42.6 / +43.6 | -7.6 / -7.6 / -5.2 | -12.0 / -8.2 / -3.8 | -8.6 / -8.6 / -4.5 |
 
 No. The skip removes calls but not the big losers: the worst change stays -11.7 at 0.25 and -7.6/-5.2 at 0.30. Higher-delta losses come from calls sold early in the trade, not near the target. The extra in-sample profit at 0.30/1.0% does not survive OOS. The 0.20 rule stands.
+
+## Covered calls: bid floor on the RSI leg, IV/RV gate, and the full check of skip-when-up-10% (2026-12-22)
+
+**RSI-leg bid floor and IV/RV gate** (`swing_cc_better5.py`, buyback settlement):
+
+| Variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| RSI leg bid >= 0.4% | 39 | +33.9 | -2.4 | 3 | +2.4 | 0.0 |
+| RSI leg bid >= 0.6..1.0% | 31 | +30.4 | -2.4 | 2 | +1.9 | 0.0 |
+| green leg IV >= 0.8 x 1h RV | 41 | +26.5 | -3.8 | 6 | +2.1 | -0.7 |
+| green leg IV >= 1.0 x RV | 30 | +21.8 | -0.2 | 5 | +1.4 | -0.7 |
+| green leg IV >= 1.2 x RV | 21 | +12.5 | -0.2 | 5 | +1.4 | -0.7 |
+| green leg IV >= 1.5 x RV | 18 | +10.7 | -0.9 | 5 | +1.4 | -0.7 |
+
+Neither beats the rule. The IV gate removes winners: high-IV calls are the ones that pay.
+
+**Skip sales once the trade is up >= X%: full check** (`swing_cc_skip10.py`). Per-trade change vs the trade without calls, pt. Helped/hurt = trades the calls improved or worsened (sum in brackets).
+
+| Variant | IS sum | IS helped | IS hurt | IS worst | OOS sum | OOS helped | OOS hurt | ex-2020 sum | top-3 share |
+|---|---|---|---|---|---|---|---|---|---|
+| rule | +34.9 | 29 (+37.5) | 3 (-2.6) | -2.4 | +2.1 | 5 (+2.8) | 1 (-0.7) | +11.8 | 38% |
+| skip up >= 6% | +23.8 | 14 | 1 (-0.0) | 0.0 | +0.8 | 2 | 0 | +4.2 | 55% |
+| skip up >= 8% | +27.2 | 18 | 1 (-0.0) | 0.0 | +2.8 | 5 | 0 | +7.1 | 45% |
+| **skip up >= 10%** | **+29.2** | **19** | **1 (-0.0)** | **0.0** | **+2.8** | **5** | **0** | **+8.1** | **42%** |
+| skip up >= 12% | +30.6 | 20 | 1 (-0.0) | 0.0 | +2.1 | 5 | 1 (-0.7) | +8.5 | 42% |
+| skip up >= 14% | +29.5 | 23 | 2 (-2.4) | -2.4 | +2.1 | 5 | 1 (-0.7) | +9.3 | 43% |
+| skip 10% + RSI leg bid >= 0.4% | +28.3 | 16 | 1 (-0.0) | 0.0 | +2.4 | 3 | 0 | +7.1 | 44% |
+
+Per year, sum in pt:
+
+| Year | rule | skip 6% | skip 8% | skip 10% | skip 12% | skip 14% |
+|---|---|---|---|---|---|---|
+| 2020 | 25.2 | 20.4 | 23.0 | 23.9 | 24.2 | 22.4 |
+| 2021 | 2.0 | 0.0 | 0.4 | 1.5 | 1.5 | 1.5 |
+| 2022 | 6.6 | 3.1 | 3.4 | 3.4 | 4.6 | 5.1 |
+| 2023 | 1.2 | 0.4 | 0.4 | 0.4 | 0.4 | 0.7 |
+| 2024 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 2025 | 1.2 | 0.8 | 1.9 | 1.9 | 1.2 | 1.2 |
+| 2026 | 0.9 | 0.0 | 0.9 | 0.9 | 0.9 | 0.9 |
+
+Verdict:
+- **Skip-when-up works as a safety rule:** from 8% to 12%, no trade is ever made worse by a call, in-sample or out-of-sample. 10% is in the middle of that plateau, so it is not a lucky threshold.
+- **The cost is real:** -5.7 pt in-sample, and -3.7 pt (+11.8 to +8.1) once 2020 is excluded. The cost falls on 2021-2022, where trades that rose 10%+ still let calls expire worthless.
+- **The OOS gain (+2.8 vs +2.1) is one call worth 0.7 pt.** Do not read it as an edge.
+- **2020 makes 72% of the rule's profit (25.2 of 34.9).** Outside 2020 the overlay is worth about +12 pt over 7 years, about 1-2 pt per year.
+- **Choose by preference:** the rule for the most premium, skip-at-10% if a call must never cost a trade money.

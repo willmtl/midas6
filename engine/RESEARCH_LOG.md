@@ -14066,3 +14066,8 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 
 ## (98) 2026-12-22 covered calls on the 4% day trades: delta 0.25/0.30 plus skip-when-up (`swing_wheel/swing_cc_better4.py`, report engine/reports/swing_cc_intraday.md)
 - Skipping sales once the trade is up 10%/5% does not fix the higher deltas: the worst change stays -11.7 at 0.25, and every 0.30 variant loses OOS (-3.8..-25.4). The 0.20 rule stands.
+
+## (99) 2026-12-22 covered calls on the 4% day trades: RSI-leg bid floor, IV/RV gate, full check of skip-when-up (`swing_wheel/swing_cc_better5.py`, `swing_cc_skip10.py`, report engine/reports/swing_cc_intraday.md)
+- RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
+- Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
+- 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.
