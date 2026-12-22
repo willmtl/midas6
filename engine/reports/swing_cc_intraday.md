@@ -109,4 +109,4 @@ each trade's daily path from the settle day on (38 trades with calls, +37.0 pt s
 
 Every stack x sleeve row: CAGR +0.02..+0.26 pt, Sharpe equal or +0.01, max DD equal or slightly smaller, in both
 halves. Does not decrease profit anywhere; the gain is small (the sleeve holds each trade at 4-6% of the account).
-Caches: stack_equity.csv, earnings, dividends, fred, bars copied from other worktrees (EODHD answers 402).
+Caches: stack_equity.csv, earnings, dividends, fred, bars copied from other worktrees (EODHD daily quota of 100,000 used up on 2026-12-22: HTTP 402; the key is valid).
