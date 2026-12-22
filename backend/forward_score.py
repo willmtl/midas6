@@ -9,6 +9,13 @@ import pandas as pd
 
 LEDGER = Path("/app/.data/studies/forward_ledger.jsonl")
 CAL = xc.get_calendar("XNYS")
+LOCAL = {".TO": xc.get_calendar("XTSE"), ".V": xc.get_calendar("XTSE")}
+
+
+def mark_day(ticker, day):
+    """Exact close on the holding's own exchange: a TSX name on a Canadian holiday marks at its last session."""
+    cal = next((c for suffix, c in LOCAL.items() if ticker.endswith(suffix)), None)
+    return day if cal is None else cal.date_to_session(day, direction="previous").date().isoformat()
 
 
 def entry_day(book):
@@ -63,7 +70,7 @@ def score(books, close_on, today):
             raise ValueError("Invested book has no positive weights")
 
         def change(ticker):
-            a, z = close_on(ticker, start), close_on(ticker, end)
+            a, z = close_on(ticker, mark_day(ticker, start)), close_on(ticker, mark_day(ticker, end))
             if a is None or z is None or not (0 < a < math.inf and 0 <= z < math.inf):
                 return None
             return z / a - 1

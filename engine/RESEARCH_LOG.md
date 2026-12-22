@@ -13266,3 +13266,29 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
   - Strongest: breadth200 in its low quintile -> P(low5 < -3%) +0.27 / +0.17 (t 7.9 / 3.7). Also breadth50 low, VIX high, VIX/VIX3M high and VIX 5d rise.
   - Vol clustering, not edge. The overlapping 5-day windows inflate the t-stats.
   - Left: whether breadth adds anything beyond VIX as a put-delta gate (needs a wheel run).
+
+## (57) 2026-12-22 flagship forward-score audit (`docs/flagship_audit.md`, `reports/flagship_audit_run.md`)
+- No production `forward_ledger.jsonl` / `forward_score.json` on this host. The freeze has never written here, and `live_flagship_picks.json` was last written 2026-10-29. Stand-in: replay of the 122-month trace (2016-08..2026-11) scored from `core_candle` closes to 2026-12-11.
+- Old scorer (1544725) was badly wrong:
+  - Raw weight sums average 6.3 (median 7, max 15), so every month was magnified about 6x.
+  - Median month +19.5% vs +3.9% corrected; worst -118%; compounded equity went negative.
+  - Normalisation is almost the whole effect (mean -24.7pp/month). Exposure adds max 12.7pp (2021-01).
+- Corrected scorer (6e6cd06) at formation-close timing vs engine:
+  - Full: Sharpe 1.94 / Omega 5.56 vs 1.92 / 5.43; +29,514% vs +26,994%.
+  - IS 2020-23: Sharpe 1.75 vs 1.70.
+  - OOS 2024+: Sharpe 2.48 vs 2.43.
+  - The basis gap is a median 0.00pp; the largest gaps are weekend month-end entry shifts.
+- Big wins: dropping the top 5 months gives +7,076% (engine +6,792%). IS +181%, OOS +166% ex-top-5.
+- Scheduled freeze (day 1 23:30 UTC -> day-2 close entry) costs:
+  - Sharpe 1.94 -> 1.78 full, 1.75 -> 1.64 IS, 2.48 -> 2.29 OOS.
+  - Omega 5.56 -> 4.93; win rate 71% -> 65%.
+  - The live record should trail the backtest by about this much (schedule effect, not decay).
+- **fixed** `forward_score.py`: TSX names were marked on NYSE sessions, so Canadian holidays nulled the whole compounded record. They now mark at the last XTSE session (`mark_day`). Provisional months 5 -> 2 (formation timing), 10 -> 3 (scheduled).
+- **fixed** `flagship_checks.basket_risk`: weight-None picks and TSX holidays voided the month. Coverage 106 -> 119/122.
+- Synchronized loss from entry vs old `basket_mae`: median -2.1% vs -5.4%, worst -24.8% vs -28.5%. Peak drawdown (separate) is median -5.9%, worst -28.3%.
+- Tests: 10/10 in container (+3.5% audit example at 3 weight scales, TSX holiday, weight-None).
+- Ticked 1a, 2, 3, 5, 6, 7. Blocked:
+  - 1b: no production ledger.
+  - 4: no verified corporate-action settlement source (MNDT cash takeout 2022-09 unresolved); TSX names score in CAD vs the engine's USD.
+  - 8: beat schedules nothing by default and `forward-ledger-monthly` is not in ACTIVE_JOBS; operator decision, settings unchanged.
+- Left: `flagship_history.json` partial last month (user decision).
