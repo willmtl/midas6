@@ -13793,3 +13793,13 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - **66 quote density: small but real signal noise.** Same snapshot thinned to the $5 grid or a random half of strikes: ATM IV unbiased (t < 1), |diff| 0.4-0.8 vol pts (q90 0.9-1.5); z > 1 IV signal flips on 1.8-3.4% of days (passes), IV/RV > 1.2 flips 2.4-4.0%. [report](reports/ttt_66_quote_density.md)
 - **67 shortened sessions: priced, harmless for the wheel.** 14 XNYS half days. T to 13:00 instead of 16:00 raises half-day-expiry IV 1.07x at 1 DTE (+1.4 vol pts), 1.01x at 7 DTE, never moves the 0.20-delta strike (0/45). Market prices less variance into half-day expiries (Q 0.70 vs 1.35 at 2 DTE, passes; Thanksgiving holiday confounded); realized half sessions no different. [report](reports/ttt_67_short_sessions.md)
 - **Still blocked (exact input):** 21 and 61 single-stock option chains around earnings; 41 time-of-day, 47, 51 and 57 intraday or 16:00-synchronized option quotes; 48-50 order, rejection, fill and multi-strategy logs; 55 single-stock positions. Not done (time-box, no missing input): 40, 52 replay, 54, 56, 58.
+
+## (70) 2026-12-22 things_to_try 22: assignment recovery (cached QQQ EOD chains)
+- 46 put assignments 2020-02..2026-11 (IS 28 / OOS 18). Per event, % of 100*K, over 63 sessions:
+  - none (hold shares): +2.00 mean, q10 -10.95 / q50 2.36 / q90 14.44, Omega 1.64.
+  - immediate 0.50-delta calls: -1.46 (Omega 0.26). 100% called away; 6.02 forgone upside vs 2.56 premium.
+  - live down+intra rule: +1.91 (Omega 2.05), median recovery 18 sessions.
+- Immediate minus none: -4.62 IS (t -2.00) / -3.97 OOS (t -2.20); BH q 0.02, pass. Partial (half immediate) also passes, the same sign.
+- delay5 and positive-session starts are as bad as immediate. normvol and live are no different from holding: no difference with t > 2 in both halves.
+- Tails, H63 immediate minus none: q10 -0.18 IS / -0.11 OOS, mean without the top 5 -0.041 / -0.044. The loss is spread across events, not driven by one outlier.
+- Verdict: an ATM call written straight after assignment locks in the loss. The live rule's down-day calls are fine. No change. [report](reports/ttt_22_assignment_recovery.md)
