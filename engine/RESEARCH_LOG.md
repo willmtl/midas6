@@ -14684,3 +14684,14 @@ Verdict: catch-up is real (beats placebo in both universes) but small (+0.3-0.4 
 heavy-volume deep laggards rebound most (~+0.5-0.9 own pt / 20d since 2013, not significant). Not a standalone swing.
 TODO (other machine): same test on a point-in-time top-500 incl. delisted (DB candles), and as a put-selling filter on real
 chains (sell 0.20 puts on fresh deep laggards vs leaders).
+
+### 2026-12-22 Deep-laggard catch-up as a strategy, picked IS / scored OOS (scratchpad lagstrat.py, Yahoo, 136 survivor large caps)
+Rules: first cross of the 20d own-gap z vs SPY below cut (-2 / -2.5 / -3), optional slide volume >= 1.5x, optional SPY > 200d;
+enter next close; exit after 10 / 20 sessions or when z >= 0 (max 30); long only or hedged (minus beta x SPY); 8 slots x 12.5%,
+10 bp/side per leg. 72 variants; pick = best Sharpe 2002-2012, score 2013-2026.
+| | pick | trades | win | avg/trade | IS Sharpe | OOS CAGR / Sharpe / DD | median OOS Sharpe of all 36 | IS-OOS rank corr |
+|---|---|---|---|---|---|---|---|---|
+| long only | -3, H10 | 557 | 62% | +1.87% | 0.57 | 3.7 / 0.41 / -34.7 | 0.43 | -0.12 |
+| hedged | -3, H10 | 557 | 56% | +1.37% | 0.80 | 0.7 / 0.16 / -15.4 | 0.14 | +0.21 |
+SPY B&H OOS 14.3 / 0.88 / -33.7; QQQ 19.1 / 0.93 / -35.1. Best OOS cell by hindsight: -2, exit z>=0, long only 14.7 / 0.86
+(= SPY, invested 97%). Refuted as a strategy: the IS pick decays OOS, IS ranks do not carry over, hedged edge ~0 since 2013.
