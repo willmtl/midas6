@@ -45,3 +45,11 @@ Return = P&L / max risk (width - credit). Pairs (short/long delta) 0.10/0.05, 0.
 
 Verdict: the bull call is not profitable beyond beta, and no bull call sleeve gets the stack to Sharpe 3 (best 2.55).
 The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk per trade), the tail is -100%, and it duplicates the wheel.
+
+## Sharpe-3 follow-up: on Guarded Stack + Shells, gate portfolio, hindsight bound (`bull_call_shells.py`)
+- Guarded Stack + Shells rebuilt here (60% stack + pullback10, cut to half after QQQ 5d vol > 40%, 40% shells at 20% fee): 40.33 / 2.80 / -10.12, OOS 2.69.
+  docs/swing_research.md had 3.11 on an older data end; the same code on this cache gives 2.80.
+- The 9 cross-ticker sleeves (f 10%) at w 5/10/20%: best is SPY 0.30/0.10 14d tp50 EMA50-down. On Guarded that reaches 2.87 (OOS 2.84-2.90), and on stack + sleeve 2.55.
+  An equal-weight portfolio of all 9 sleeves (Sharpe 1.13, corr +0.28) gives 2.81-2.82 on Guarded and 2.81 on stack + sleeve at w 10%, with full-period CAGR down from 48.0 to 39.6.
+- Upper bound: the in-sample tangency mix (any weights, shorts allowed, full hindsight) of base + 9 sleeves gives **2.62** on stack + sleeve and **2.94** on Guarded Stack + Shells,
+  with the base taking ~90% of the weight. No weighting of these bull call sleeves reaches Sharpe 3, even with look-ahead.
