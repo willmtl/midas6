@@ -352,3 +352,21 @@ Per year, IS+OOS sum, pt (2020 / 2021 / 2022 / 2023 / 2024 / 2025 / 2026): rule 
 - **The gain over the rule is mostly 2020:** +8.4 of the +9.4 IS extra. Outside 2020 it is +1.3 pt over about 100 trades.
 - Why: in high-IV names the 0.20-delta strike sits far above +6%. A fixed +6% strike is closer, so it collects more premium and accepts more risk. In low-IV names the +6% call's bid is under 0.8%, so no call is sold.
 - Verdict: more premium, not a free improvement. Pick the +6% strike if one -13.5 pt hit to a trade is acceptable. Keep the 0.20 delta if no call should hurt a trade by more than about 2 pt.
+
+## Covered calls: hybrid strike, the higher of the 0.20-delta strike and spot +m% (2026-12-22)
+
+`swing_cc_hybrid.py` (flag `HYB` in `swing_cc_intraday.py`), rule triggers, buyback settlement. Per-trade change, pt. Hurt = trades the calls worsened (sum).
+
+| Variant | IS sum | IS hurt | IS worst | OOS sum | OOS hurt | ex-2020 | top-3 |
+|---|---|---|---|---|---|---|---|
+| rule (0.20 delta, 0.8%) | +34.9 | 3 (-2.6) | -2.4 | +2.1 | 1 (-0.7) | +11.8 | +14.0 |
+| +6% OTM, 0.8% | +44.3 | 3 (-17.2) | -13.5 | +2.4 | 1 (-0.3) | +13.1 | +17.2 |
+| max(0.20 delta, +4%), 0.8% | +34.1 | 2 (-2.4) | -2.4 | +2.9 | 0 | +11.8 | +14.0 |
+| **max(0.20 delta, +5%), 0.8%** | **+35.5** | **1 (-1.5)** | **-1.5** | **+2.8** | **0** | +11.5 | +14.0 |
+| max(0.20 delta, +6%), 0.8% | +35.1 | 1 (-1.5) | -1.5 | +2.5 | 0 | +10.9 | +14.0 |
+| max(0.20 delta, +7%), 0.8% | +34.9 | 1 (-1.5) | -1.5 | +2.4 | 0 | +10.7 | +14.0 |
+| max(0.20 delta, +4..7%), 0.5% | -5.2..+13.7 | 7-17 | -11.4 | +0.2..+4.7 | 0-3 | -6.0..+14.2 | |
+
+- The -13.5 trade of +6% OTM is FDX 2020-03-17 (strike +6% was below the 0.20-delta strike in the Covid crash, the stock then ran through it). The hybrid removes it.
+- Hybrid +5%, 0.8%: IS +0.6, OOS +0.7, worst trade -1.5 instead of -2.4, no OOS trade hurt. ex-2020 -0.3. Same top-3. A small but clean improvement on tails, not a profit jump: the +9.4 IS extra of pure +6% OTM came from taking the FDX-type risk.
+- Bid floor 0.5% loses with any hybrid (more sales at the lower strike floor in 2020).
