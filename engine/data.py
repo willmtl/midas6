@@ -83,6 +83,7 @@ def bars(tk, start="2019-01-01", end=None):
     """Daily bars: open/high/low/close raw (option strikes are raw) + adj_close (split-adjusted, NOT
     dividend-adjusted; indicators use it). Index = session date. Bars keyed by UTC date (recent Polygon
     daily bars are stamped 02:00 UTC; NY conversion would shift them a day)."""
+    final = end is None or _settled(end)   # an explicit end of today / later would cache a partial bar for good
     end = end or str(dt.date.today() - dt.timedelta(days=1))         # settled sessions only, no partial bar
 
     def build():
@@ -121,7 +122,7 @@ def bars(tk, start="2019-01-01", end=None):
                             "volume": old["volume"], "adj_close": old["close"] / factor, "adj_open": old["open"] / factor,
                             "adj_high": old["high"] / factor, "adj_low": old["low"] / factor})
         return pd.concat([old[old.index < df.index.min()] if len(df) else old, df]).dropna(subset=["close"])
-    return _cached(f"bars/{tk}_{start}_{end}", build)
+    return _cached(f"bars/{tk}_{start}_{end}", build, final)
 
 
 def bars_5m(tk, day):

@@ -401,7 +401,7 @@ class CurrentRegimeView(APIView):
                 "season": str(last_m.get("sell_in_may", "?")),
             })
         except Exception as e:
-            return Response({"error": str(e)})
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class RegimeHistoryView(APIView):
@@ -453,7 +453,7 @@ class RegimeHistoryView(APIView):
 
             return Response({"data": points})
         except Exception as e:
-            return Response({"error": str(e)})
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class DarkPoolView(APIView):
@@ -1157,6 +1157,7 @@ class NewsEffectView(APIView):
         # show the hard-data verdict (beat_guided_down etc.) so headline sentiment isn't the last word.
         from core.models import EarningsEvent
         from datetime import timedelta as _td
+        from zoneinfo import ZoneInfo as _ZI
         _ge = {}
         for etk, erd, glab, gsc in (EarningsEvent.objects.filter(
                 ticker__in={r["ticker"] for r in rows}).exclude(grounded_label="")
@@ -1167,7 +1168,8 @@ class NewsEffectView(APIView):
             return None if (isinstance(v, float) and not math.isfinite(v)) else v
         clean = []
         for r in rows:
-            nd = r["dt"].date() if r["dt"] else None
+            # the news day in New York (dt is stored UTC: a 21:00 ET headline is the next UTC day)
+            nd = r["dt"].astimezone(_ZI("America/New_York")).date() if r["dt"] else None
             r["grounded_label"], r["grounded_score"] = None, None
             if nd and r["ticker"] in _ge:
                 for erd, glab, gsc in _ge[r["ticker"]]:
@@ -1277,6 +1279,25 @@ class NewsEffectChartView(APIView):
         })
 
 
+_XNYS = None
+
+
+def _next_nyse_session(d):
+    """d if it is an NYSE session, else the next one (skips weekends AND exchange holidays). Outside the
+    calendar's date range falls back to a plain weekend roll."""
+    global _XNYS
+    from datetime import timedelta
+    try:
+        import exchange_calendars as xc
+        import pandas as pd
+        _XNYS = _XNYS or xc.get_calendar("XNYS")
+        return _XNYS.date_to_session(pd.Timestamp(d), direction="next").date()
+    except Exception:
+        while d.weekday() >= 5:
+            d += timedelta(days=1)
+        return d
+
+
 class NewsClusterView(APIView):
     """Detect and analyze NEWS CLUSTERS — bursts of headlines on one ticker in a short window, the
     footprint of a promotion / "propping" campaign (user: "sometimes news come in like a bunch of
@@ -1347,9 +1368,7 @@ class NewsClusterView(APIView):
                 _et = [r[1].astimezone(ZoneInfo("America/New_York")) for r in run]
                 def _react_day(e):
                     d = e.date() + timedelta(days=e.hour >= 16)
-                    while d.weekday() >= 5:   # Fri-after-close / Sat / Sun news all react on Monday
-                        d += timedelta(days=1)
-                    return d
+                    return _next_nyse_session(d)   # Fri-after-close / weekend / holiday news reacts next session
                 _abn_by_day = {_react_day(e): r[5]
                                for r, e in zip(run, _et) if r[5] is not None}
                 net_abn = round(sum(_abn_by_day.values()), 2) if _abn_by_day else None
@@ -2301,17 +2320,20 @@ class GlobalView(APIView):
 
     def get(self, request):
         from core.models import GlobalSignal
-        from django.db.models import Max
+        from django.db.models import Max, F
         if not GlobalSignal.objects.exists():
             return Response({"computed": False, "results": [],
                              "message": "No burst scan yet. POST to run it (needs stock studies first)."})
-        rows = _clean_rows(list(GlobalSignal.objects.all().values(*self.FIELDS)))
+        rows = _clean_rows(list(GlobalSignal.objects.order_by("-global_score", "ticker").values(*self.FIELDS)))
         last = GlobalSignal.objects.aggregate(m=Max("computed_at"))["m"]
+        # scan-level flag (SPY > 200dMA at scan): read it off the most recent scan, not whichever row ranks first
+        bull = (GlobalSignal.objects.order_by(F("computed_at").desc(nulls_last=True))
+                .values_list("regime_bull", flat=True).first())
         return Response({
             "computed": True, "n_global": len(rows), "results": rows,
             "weights": {"burst": 12, "edge": 12, "ad": 12, "darkpool": 10, "smart_money": 8,
                         "fundamentals": 8, "regime": 8, "news": 15, "intraday": 15},
-            "regime_bull": bool(rows and rows[0].get("regime_bull")),
+            "regime_bull": bool(bull),
             "last_updated": last.isoformat() if last else None,
         })
 
