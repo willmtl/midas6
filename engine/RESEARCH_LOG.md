@@ -14559,3 +14559,6 @@ SectorStockDrilldownView error bodies (UI-only style); wheel_flag_* `ffill().bfi
 entry date, path starts at entry = 1); forward/nearest merges (news_market_study bfill = next session after the event,
 spinoff cik->ticker map); every `sqrt(252)` annualization is on daily series; pandas-3 chained assignment / `.values`
 writes: none. No rerun needed.
+
+## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
+- Full QQQ/SPY 5-min history fetched (Polygon). 16 intraday streams (intraday momentum, end-of-day momentum/reversal, gap fade/go, 30m ORB, calm ORB): none earns OOS after 1 bp/side; no lift. OOS ceiling stays 2.60 / 2.77.
