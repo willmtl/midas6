@@ -13159,3 +13159,25 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
   - vol_pop_reversion_study single-day pops overlap (t-stat inflated); b_winrate compounds overlapping trades; takeprofit_hold_study first episode only.
 - All three agents briefly started host `python3 -` with empty input (no code ran); prompt tightened.
 - Not rerun.
+
+## (54) 2026-12-22 TODO run (ThetaData list + untested ideas), part 1
+- FRED times out from the stack network. `engine/experiments/_fred_seed.py` seeds the data.fred() cache: DTB3 from ^IRX, VIX/VXN from Yahoo, DEXCAUS from CAD=X, CPIAUCSL from the DB. Delete engine/.cache/fred/ to use the real series. The backend image lacks exchange_calendars: install it with `pip --no-deps --target`.
+- Expiry buffer (`reports/expiry_buffer.md`): QQQ 5-min bars, 15:45->16:00 return, 1711 sessions from 2020-03.
+  - P(drop > 0.1%) 0.284, > 0.3% 0.092, > 0.5% 0.035, > 1% 0.006. Fridays: > 0.3% 0.079, > 0.5% 0.032.
+  - 2024+ is calmer: > 0.3% 0.059 vs 0.117 in 2020-23. Worst 2024+ -1.51%; worst 2020-23 -4.55%.
+  - A 0.3% buffer leaves about 1 expiry in 13 still able to finish ITM after 15:45. Strike-based miss counts for 0.20-delta puts still need the chains (pending).
+- Stack in long bear markets (`reports/stack_synth_bear.md`): synthetic BS at VXN x 1.421, flat vol.
+  - The model does NOT reproduce the real 2020-03+ stack (14.98 / 1.51 vs 44.90 / 2.36). Flat vol misprices the H put spread and the calendars, so read only the bear-window ranks.
+  - Dot-com max-DD window 2000-03..2001-01: stack -30.3%, wheel alone -35.7%. Removing each leg: no H -42.6%, no 3D -22.7%, no A -29.3%.
+  - GFC: stack -9.8% vs wheel -17.0% in 2008-09..10. Full GFC 36.38 / -9.76 / 2.30 vs wheel 29.79 / -18.36 / 1.49.
+  - Read: H is the crash protection; 3D deepens a slow bear (dot-com). Candidate: gate 3D off in a long downtrend. Untested on real chains.
+- Intraday states 2020+ (`reports/intraday_states_2020.md`): 30m/1h/4h states built from 5-min bars, 225 tests.
+  - 4 pass BH plus both halves. 4h close RSI<30 -> next close/close +1.16 / +1.29 pts (n 51). 1h down bars in a row -> next gap. 4h close location -> next gap (negative).
+  - The halves disagree overall: single-half |t|>2 hits h1 55, h2 15, against ~10 expected by chance.
+  - (a) Intraday momentum, first 30 min vs last 30 min: corr 0.122 in h1, -0.054 in h2; timing P&L ~0. Refuted after 2023.
+  - (b) Overnight vs intraday flipped: 2020-23 overnight 6.98%/yr vs intraday 11.43; 2024+ overnight 20.51 vs intraday -1.61.
+- Fear / breadth (`reports/fear_breadth_signals.md`, `backend/fear_breadth_signals.py`): PIT top-100 breadth, VIX/VIX3M, VVIX, SKEW, 108 tests.
+  - 9 pass, ALL on put-risk targets (next 5-session worst low, P(low5 < -3%)). None on the next 5-day return.
+  - Strongest: breadth200 in its low quintile -> P(low5 < -3%) +0.27 / +0.17 (t 7.9 / 3.7). Also breadth50 low, VIX high, VIX/VIX3M high and VIX 5d rise.
+  - Vol clustering, not edge. The overlapping 5-day windows inflate the t-stats.
+  - Left: whether breadth adds anything beyond VIX as a put-delta gate (needs a wheel run).
