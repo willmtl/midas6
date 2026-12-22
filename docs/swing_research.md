@@ -3458,3 +3458,21 @@ Dec 1-22: QQQ +3.0% (-11.8% from its high), SPY +0.4%, IWM -2.6%, ARKK +8.9%. Hi
 - Skip signals within ~10 sessions after an earnings gap; test a -30% catastrophe stop on 2008.
 - Cluster threshold as a share of the universe; add "signals this week" + cluster >= 10 alert to the scanner.
 - Mix VTV / XLU / AVUV / VNQ / KMLM / ED / KR with the wheel (`sleeve_nonqqq.py`).
+
+## 2026-12-22 — Cluster rule: market cap and Sharpe (scratch `swing/clus_cap.py`, `clus_sharpe.py`; S&P 400 / 600 lists from Wikipedia, today's members)
+Crash signal + volume >= 1.3x, +10% or 63 days; cluster counted on the original ~500-name signal set.
+- Mid caps (S&P 400): cluster >= 10 win 91% (n 319; pre-2021 90%, 2021+ 98%), 24 months 96% positive; cluster < 10 83%. Losers avg -34%.
+- Small caps (S&P 600): cluster >= 10 win 93% (n 453; 93% / 91%), avg +7.4, 35 months 94% positive; cluster < 10 82%. Losers avg -31%.
+- Works at every size: large 94%, high-vol 94%, mid 91%, small 93%. (One bad Yahoo price inflates the mid-cap "cluster < 10" average; win rates unaffected.)
+- Portfolio, 2008-2026, K equal slots (1/K of equity per entry), cash at 0%, signals taken in date order:
+  | universe | K | trades | win | CAGR | Sharpe | max DD | invested | Sharpe when invested |
+  |---|---|---|---|---|---|---|---|---|
+  | ~500 | 5 | 128 | 91% | 11.2 | 0.59 | -45.6 | 17% | 1.32 |
+  | ~500 | 10 | 191 | 91% | 8.5 | 0.56 | -36.2 | 17% | 1.26 |
+  | ~500 | 20 | 268 | 93% | 6.4 | 0.60 | -28.8 | 17% | 1.38 |
+  | ~500 + mid + small | 5 | 180 | 90% | 13.3 | 0.63 | -54.1 | 20% | 1.32 |
+  | ~500 + mid + small | 10 | 292 | 89% | 10.9 | 0.61 | -47.9 | 21% | 1.31 |
+  | ~500 + mid + small | 20 | 430 | 90% | 8.0 | 0.54 | -43.3 | 21% | 1.17 |
+  SPY same period 10.9 / 0.62 / -52. All-cap K10: 2021+ 21.1% / Sharpe 0.93 / -20.9; best years 2022 +53.6, 2025 +31.2, 2016 +29.0; 2020 -4.4.
+- Read: 90% win rate does not mean a high Sharpe. Money sits idle ~80% of the time (Sharpe ~0.6 standalone, ~1.3 while invested), and the rare losers arrive together: max DD -48% (Jun 2019 peak -> 2020-03-18) came from slots filled in the first Feb-Mar 2020 wave that kept falling. Use it as an occasional sleeve on spare cash, not a standalone strategy.
+- TODO: delay entry until the cluster peaks / breadth turns (avoid the first wave), a -30% catastrophe stop, cap total exposure per cluster; mix its equity with the wheel (other computer: wheel equity series).
