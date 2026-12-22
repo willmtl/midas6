@@ -14205,3 +14205,10 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - replay: fake clock fixed at 15:45 made allowed() block every early-close session; now session close - 15 min.
 - Left: odd lots sell puts live (backtest sells nothing); missed first session of month not caught up; unconfirmed-cancel order log keeps 0 fills; overlay expiry close not filling.
 - Tests: live 34 OK (2 new), engine 111 OK. ACTION: rebuild live image (engine/live: docker compose build wheel); check wheel_state.json for open puts with no conId entry ("No spot at sale" in logs) and add [spot, bid, "YYYY-MM-DD"] by hand; close any short QQQ stock by hand.
+
+## (109) 2026-12-22 bug sweep pass 2: core backtest engine
+- backtest.Ticker: dividends/splits dated off-session (holiday/weekend record, missing bar) were never matched by run()'s `d in t.divs/t.splits` (dividend unpaid, no early-assignment check, split skipped -> wrong share count). New _on_session maps them to the next session. LIVE (Backtest/Ticker shared).
+- Backtest.run: a held short missing from a day's chain marked at intrinsic (OTM short = $0 liability), spiking equity that day (DD, Sharpe, DD-overlay triggers, sleeve sizing). Now carries the last seen ask, floored at intrinsic; never-seen still intrinsic. _ask(d) default unchanged.
+- DD liquidation: no quote and no bar -> max(0, nan) = 0 bought shorts back free; now kept to settle at expiry.
+- Left: QUOTE=15:50 is opt-in (env), default 16:15 EOD chain -> set QUOTE=15:50 per rule; default BS IV ignores dividends (IV_MODEL=tree handles); no early exercise of deep ITM puts; IV rate same-day DTB3 (negligible); experiments/wheel.py pays no dividends (documented).
+- RERUN: Backtest.run reports (engine.run variants A-AE, experiments calling bt.run) where a ticker has off-session dividend/split records or quote gaps on held contracts; DD-overlay variants (J+). Expect higher dividend income, smoother equity, lower max DD.
