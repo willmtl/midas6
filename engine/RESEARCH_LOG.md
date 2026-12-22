@@ -13446,3 +13446,9 @@ Fixed (nothing rerun; numbers from these scripts are stale):
 - weakclose_explore s3: options expiring after data end settled at intrinsic; now skipped.
 - wheel_batch4 idea_bps10: expiry searchsorted settled the session after a non-trading expiry; now side='right' - 1.
 Left: same short-leg fill in stack_dcal3_protect, stack_ma50_switch, stack_dcal_size, stack_new_techniques; wheel_synth_crash VXN pre-2001 full-sample ratio; stack_put_hedge strike off 16:00 close for 15:50 fill; weekend_theta / wheel_* 16:15 EOD fills; weakclose s2 ~1.5x entry cost; volume_batch full-sample qcut (descriptive); wheel_batch16_common.sales post-end expiries; wheel_swing_switch st DD (row 231, later batch); swing_calls/longcalls EOD fills.
+
+## (60) 2026-12-22 1-2 DTE 0.20-delta covered calls on the 4% day trades, timed on 1h bars (`swing_wheel/swing_cc_*.py`, report engine/reports/swing_cc_intraday.md)
+- Real ThetaData 5m NBBO, 156 trades. Selling on most 1h/4h signals or on a rich bid alone loses and cuts big wins.
+- Survivor: after 2 green 1h bars, sell only if the 0.20-delta call's bid >= 0.7% of spot; or when 1h RSI > 78.
+  - Sum IS +31.8 pt (ex-2020 +10.8), OOS +4.5. Big-win share 52->51% / 50->50%. Worst trade unchanged or better.
+- Caveats: few calls (OOS 15), 2020-heavy, 2026 negative, earnings not excluded, cash-settled shortcut, stack effect untested.
