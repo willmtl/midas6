@@ -14275,3 +14275,11 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Open: 10-min look-ahead in QUOTE=15:50 overlay gates (need 15:50 price series); wheel_flag_* daily book on adj_close (no in-month divs); overlay settlement on-or-after vs wheel.py on-or-before on holiday expiry; possible KeyError wheel_crash_take:61, batch8b early_test:161.
 - Rerun: all wheel_flag_* hedged books, wheel_gates10, wheel_vs_hold, wheel_tlt/tqqq/uso/stocks/combo_rsi30, avgcorr/dispersion/tailrisk, take_adr p3, extra_put_boot/real, idle_stretches, earn_hedge, batches 4/6/8/10/10b/13/15/16/16b listed tests.
 - (116b) KeyError on holiday/past-end expiry fixed: wheel_crash_take:61 (last session on/before), batch8b early_test (drop non-session expiries).
+
+## (117) 2026-12-22 bug sweep pass 2: UI-served backend studies
+- bear_defense run(): sector with no pick/NaN return booked as cash in all variants (baseline != engine); now skipped everywhere, gate-fail = cash/drop. avg_exposure divides by len(slots).
+- return_lab:100 spy_ma200 NaN warm-up counted risk-off; now risk-on (like spy_ma10). Affects L4 spy_200d_* and COMBO.
+- walk_forward:56 partial last month trimmed (as other studies).
+- All 8 (walk_forward, v2_strategy, bear_defense, return_lab, deep_pool_study, rotation_history_scan, sector_entry_walkforward, freshness_walkforward): main() exits non-zero on 0 realized periods instead of overwriting saved result.
+- Open: same-close trading project-wide (matches live); today's holdings over history (survivorship); return_lab WF nansum.
+- Rerun: bear_defense, return_lab, walk_forward (if last run mid-month). Live unaffected.
