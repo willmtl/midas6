@@ -42,3 +42,12 @@ for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 mid'):
     for g in (0.1, 0.2, 0.3, 0.5):
         r = base + g * QT - g * mr; x = r[P]
         print(f"  QQQ>200d {g}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# Best pieces together: sleeve slots 12% calm / 3% when QQQ < 200d (stack_regime_alloc.py IS pick) + BTC 0.1, shells 30%.
+dn = (q / q.rolling(200).mean() < 1).reindex(sess, method='ffill').shift(1).fillna(False).values.astype(bool); S5 = np.where(dn, .03, .12) * 5
+print("\nslot 12%/3% by QQQ 200d + BTC 0.1")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0)
+    for b in (0, .1):
+        r = .7 * ((1 - S5 * Ns) * sr + S5 * Rs) + .3 * SH + b * BTC - b * mr; x = r[P]
+        print(f"  {nm[5:]:28s} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))

@@ -19,3 +19,20 @@ raw `stack_mix_mr_btc.txt`. Overlays charged margin on full weight (T-bill + 1.5
 - **Verdict: Sharpe 3 is not reached out of sample with any allocation of current streams** (regime, vol target, MR, BTC, QQQ trend).
   Fitted IS reaches 3.0-3.15; best honest OOS 2.3 (no calendar) / 2.5 (calendar at mid). Best full period: c0 + BTC 0.1 = 2.77.
 - Needed: a stream that earns in low-VIX up years (2024) with corr <= 0.1 and Sharpe >= ~1.5, or calendar fills near mid.
+
+## Left-overs: sleeve size by regime, buffered regime, best pieces together
+
+Sleeve slot size by regime (`stack_regime_alloc.py`), IS pick at every regime definition: 12% slots calm, 3% when VIX >= 20 / QQQ < 200d.
+c0: 2.64 -> 2.70-2.72 all, OOS 2.31 -> 2.36-2.39. c3 mid: 2.80 -> 2.89, OOS 2.52 -> 2.57. VIX buffer (enter 22, leave 18) for the
+stack-size rule: same as without buffer (IS 3.0-3.1, OOS 2.25-2.41). 12% is the grid edge: larger slots not tested (fit risk).
+
+Together: sleeve 12% / 3% by QQQ 200d + BTC 20d trend 0.1 + 30% shells (fee 20%):
+
+| stack | all CAGR / Sharpe / DD | IS | OOS | w/o best 10 days | by year 2020..2026 |
+|---|---|---|---|---|---|
+| c0 (no calendar) | 47.9 / 2.84 / -8.9 | 3.17 | 2.37 | 2.58 | 3.2 3.4 2.5 4.7 1.2 2.1 4.0 |
+| c3 half spread | 50.4 / 2.88 / -9.4 | 3.23 | 2.38 | 2.62 | 3.4 3.2 2.5 4.9 1.1 2.3 3.7 |
+| **c3 mid** | **53.0 / 3.01 / -9.3** | 3.31 | 2.57 | 2.76 | 3.6 3.3 2.6 4.9 1.2 2.5 4.0 |
+
+- Sharpe 3.01 full period only with calendars filled at mid and two IS-picked choices (slot regime, BTC weight). OOS 2.57; 2024 still 1.2.
+- At realistic calendar fills (half spread) 2.88, OOS 2.38. Sharpe 3 out of sample: not reached.
