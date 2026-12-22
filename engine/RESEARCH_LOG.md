@@ -13367,3 +13367,25 @@ Full table: `engine/reports/analyst_trend.md`.
   Rerun them with ThetaData and QUOTE=15:50: wheel, stack_put_hedge, wheel_knob_edges, morning_pm, stack_*.
 - Details: engine/reports/bugfix_reruns.md
 - VXVCLS (VIX3M) added to _fred_seed.py: stack_iter_check reads it through wheel_overlay_grid.
+
+## (57) 2026-12-22 bug sweep: last 25 unreviewed root scripts (3 agents)
+- Compile-check caveat: /app/<root file> in `deck-stack exec backend` is the main checkout's copy, not the worktree's. Earlier sweeps' root-file compiles checked the wrong file; all 105 worktree root .py files were recompiled from a backend/ temp copy: OK.
+- Fixes:
+  - _oival.py (root): stale copy; synced to backend/_oival.py (split-factor price/mcap floors, ThetaData expiry parsing, pc_oi onto existing snapshots).
+  - ad_state_now (root + backend copy): stale/delisted tickers (last bar > 7 days before the latest) reported as "now"; skipped.
+  - _dividend_analysis: candles_asof hard-coded 2026-07-23, now latest bar; fresh_days 0 written blank (`x or ""`).
+  - daily_fresh_alert: fresh-today sectors sorted last (`fresh_days or 99`); docstring still listed MACD.
+  - h4_vol_dipbuy._tag_series: $5M/day floor compared to per-4h-bar mean (≈$10M/day real); now 20-day mean of prior completed sessions' daily dollar volume.
+  - rsi_4h_study.daily_backtest: daily benchmark used full history vs ~5y of 4h data; clipped to each ticker's first 4h date.
+  - classifier: "400 items" hard-coded count; _fresh_dividend_study docstring (no MACD).
+- Left (live-imported or run):
+  - h4_c_upside.upside_asof bisect_right counts same-day targets (look-ahead; h4_c_live_scan imports it); hard-coded coverage note.
+  - h4_c_indicators base_rate_3b not restricted to C windows.
+  - dim_intersection_study (run by tasks.py with --db): manual runs without --db crash; edit reverted.
+  - signal_firing_scan (celery): crashes without --db.
+  - profitability_guard: no-report tickers omitted; "unknown" branch lacks debt keys (callers use .get).
+  - _fresh_dividend_study baskets are today's payers (selection look-ahead/survivorship; design).
+  - h4_c_enhance.simulate exit cost uses size not size*scale when gross capped (slight overcharge).
+  - rsi_4h_study rsi_x_dn drops trades still open at the data end.
+- Clean: _fresh_helpers, _by_category, h4_c_fees, classify_news, data_store, delisted_survivorship, drilldown, h4_vol_universe, oi_manifest, run_macd_studies, study_curves, rotation_pick_scan.
+- Candidate list (1077 rows) exhausted. Not rerun.
