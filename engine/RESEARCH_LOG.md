@@ -14364,3 +14364,8 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 
 ## (127) 2026-12-22 bug sweep: overlays_live equity (LIVE)
 - overlays_live equity was cash + shares*spot, ignoring an in-the-money wheel short (backtest marks it at intrinsic): S/D/A sleeves oversized on those days. Now deducts the intrinsic of non-overlay short options. test_overlays_run mock positions given strike=0. 34 live tests pass. Action: rebuild live overlays image.
+
+## (128) 2026-12-22 bug sweep: engine core modules
+- metrics/portfolio/regimes/events/vol/run/config/backtest/data/indicators reviewed: clean. 111 engine tests OK before/after.
+- diary.load: select_dtypes(include=["object","string"]) (pandas-3 str dtype). themes.events: fillna("") before astype(str) so NaN event isn't counted as labelled. No rerun.
+- Noted: tv.py intraday bars naive UTC; Costs.max_spread_abs unused; split rounding no cash-in-lieu.

@@ -260,7 +260,7 @@ def load():
     if not fp.exists():
         return weeks()
     x = pd.read_csv(fp, index_col=0, parse_dates=True)
-    o = x.select_dtypes(object).columns
+    o = x.select_dtypes(include=["object", "string"]).columns   # pandas 3 reads text as str dtype
     x[o] = x[o].fillna("")
     return x
 

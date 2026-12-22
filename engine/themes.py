@@ -248,7 +248,7 @@ def weekly(index):
     g = gpr_daily()
     w = g[["GPRD", "GPRD_ACT", "GPRD_THREAT"]].resample("W-FRI").mean()
     l = np.log(w["GPRD"])
-    ev = g["event"].astype(str).str.strip().replace("", np.nan).dropna().resample("W-FRI").agg("; ".join)
+    ev = g["event"].fillna("").astype(str).str.strip().replace("", np.nan).dropna().resample("W-FRI").agg("; ".join)
     return pd.DataFrame({"gpr": w["GPRD"], "gpr_z": (l - l.rolling(52).mean().shift()) / l.rolling(52).std().shift(),
                          "gpr_act": w["GPRD_ACT"] / (w["GPRD_ACT"] + w["GPRD_THREAT"]) * 100,
                          "gpr_event": ev}).reindex(index).fillna({"gpr_event": ""})
@@ -260,7 +260,7 @@ def events(g, px):
     ev = {"any day (base rate)": None}
     for col, lab in (("GPRD", "all"), ("GPRD_ACT", "acts"), ("GPRD_THREAT", "threats")):
         ev[f"war news {lab}"] = spikes(g[col].dropna())
-    ev["labelled war events"] = g.index[g["event"].astype(str).str.strip() != ""]
+    ev["labelled war events"] = g.index[g["event"].fillna("").astype(str).str.strip() != ""]
     ev["tariff"] = spikes(tpu_daily().dropna(), z=2)
     tb = data._cached("gpr/tip_ief", lambda: yf.download(["TIP", "IEF"], start="2003-12-01", auto_adjust=True, progress=False)["Close"])
     s = np.log(tb.TIP / tb.IEF).dropna().diff(20).dropna()
