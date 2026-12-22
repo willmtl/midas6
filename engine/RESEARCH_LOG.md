@@ -14724,3 +14724,15 @@ to the rule's exit ("hold on") vs selling at that close (0). 11,302 held trade-d
 First QQQ -2% day per trade (one per trade, n 517): +4.22%, halves +2.58 (t 3.4) / +7.17 (t 10.5; days cluster in the same selloffs).
 Read: a QQQ -2% day is a worse-than-usual moment to bail: holding on earned about twice the normal remaining return and beat QQQ
 over the same window by ~1.2 pts. Selling there gives up the rebound. Survivor list; selloff days overlap across trades.
+
+### 2026-12-22 Same, split by QQQ vs its moving averages (scratchpad qqq2ma.py, qqq2now.py)
+Hold-on return of open 4% trades from a QQQ <= -2% close, by QQQ state at that close (n held days / trades):
+- QQQ below 20d +5.42% (win 68%, 1,756 / 489) vs above 20d **+1.61% (win 53%, 373 / 250)**.
+- QQQ below 200d +4.90% (1,846 / 437) vs above +3.69%. Depth below the 200d: **0 to -5%: -0.36% (win 42%, 103 / 77)**;
+  -5 to -10%: +6.73% (79%); -10 to -20%: +5.21%; < -20%: +4.67%.
+- QQQ -2% day, above its 20d and below its 200d: -0.30% (win 44%, 255 / 181; per trade 1999-2012 -0.24 / 2013+ +1.21).
+- With QQQ below its 200d: stock below its own 50d +5.09% (66%) vs above it +0.59% (49%, n 79).
+- Today-like (QQQ above 20d, below 50d, 0-5% under 200d): 19 drop days, too few; other days in that state +1.96% (63%).
+Read: the big hold-on edge after a QQQ -2% day comes from washed-out markets (QQQ well under its 20d and 5%+ under its 200d).
+A -2% day in a shallow break of the 200d with QQQ still above its 20d (2026-12-22: +1.9% vs 20d, -3.2% vs 200d) has had ~0
+remaining edge, mixed by year. Not a sell rule (n small, never tested as an exit), but no extra reason to hold either.
