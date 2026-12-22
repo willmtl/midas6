@@ -149,3 +149,7 @@ All cols [all | IS | OOS]; none now beats the base on Sharpe by more than noise,
 - wheel_ten: put-spread hedges 1.48-1.50, edge -0.2..+1.35 CAGR, pay in 2020-03 and lose in 2022. Unchanged.
 - morning_pm: 8h base 32.87/1.77; morning gates 1.77-1.79, hedges 1.69-1.79, gap gates 1.09-1.61. Nothing adds. Unchanged.
 - held_spread_tiltfix: tilt rules lose to fixed 2 (mean edge -14.71 / -7.96 vs -6.02). Unchanged.
+
+### xs_batch3 (died 14:26)
+No output, no PYEXIT, killed at exactly 1 h, as ipo_lockup was. Both print only at the end; gap_count_month printed early and ran 2 h.
+Likely an idle-output cutoff on deck-stack exec. Both requeued with a heartbeat line every 4 min (/tmp/runs/hb_rerun.sh).
