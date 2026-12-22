@@ -13540,7 +13540,7 @@ Left: wheel.py (core) clamps exp_s so every wheel-based script settles post-data
 - Bar size (`swing_cc_size.py`): 2-bar move < 3%: all 21 IS / 3 OOS calls expired worthless; > 3%: 77% worthless, still +8.1 IS. No size filter. After a > 3% burst, bid 0.7-1%: n 18, +1.4, worst -3.0 (bid >= 1%: n 4, all worthless; no OOS, not adopted).
 - Settlement (`swing_cc_assign.py`): shares called away = IS -1.9 / OOS -5.3 (loses the run). Buying back ITM at the 15:50 ask on expiry day: +24.1 / +2.7. With bid >= 0.8%: +34.9 / +2.1, big-win share unchanged, worst trade change -2.4 -> final rule. Bid 0.6% is the cliff.
 - Early assignment (`swing_cc_early.py`): zero ex-div cases with the call ITM; RSI>78 leg positive at every sale hour and trade day (19 calls), no timing filter.
-- Stack: ~4% of account per sleeved trade -> about +1.4% over 2020-23; estimate only.
+- Stack (`swing_cc_stack.py`, stack_sleeve with call P&L in the trade paths): every stack x sleeve row CAGR +0.02..+0.26 pt, Sharpe equal or +0.01, max DD equal or smaller, IS and OOS. Never decreases profit; small.
 - Caveats: few calls (OOS 6-7), 2020-heavy, 2026 negative, cash-settled shortcut, stack effect untested.
 
 - **Round 17: real ETF wheel basket refuted** (14 ETFs, "down" rule, ThetaData chains, 2020-03+; `backend/_wheel_div6.csv`, `engine/reports/wheel_diversify_equity6.csv`). Per name S: SLV .44, USO .06, EEM .25, FXI .06, EWZ .34, GDX .35, EFA .41, HYG .64, XOP .82, KRE .30, SMH .66, UNG .08, EWJ .55, FXE .08. Equal-weight basket S0.70 (IS .64 / OOS .80), DD −15%, corr stack .30, **corr p4 .48 (OOS .50)**: the wheels share the short-vol bet, so they co-move with p4 far more than their underlyings did (round 16 proxy assumed ~.2 and S~1.4; real: S0.70 and corr .48). Adding it only lowers p4: k .1 OOS 2.50, .25 2.46, .5 2.38, 1 2.20, 1.5 2.04 (p4 alone 2.53). IS-picked k = 0. Tails: OOS minus 5 / 10 best days unchanged from p4 (2.31 / 2.10). Caveats: the last bars for HYG XOP KRE SMH UNG EWJ FXE come from caches ending 2026-12-14/15 (EODHD quota 402), and FRED/earnings caches were reused from the day before. Verdict: the last untested candidate fails; best honest OOS stays p4 ~2.5 daily / 2.7 weekly-monthly.
@@ -13805,3 +13805,12 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Crash guards: engine/backtest split buy-back with no quote and NaN spot (carried close, else keep short); morning_real empty call side; quote_puts NaN spot / unqualified straddle; iv_rank hi == lo.
 - Tests (worktree engine copy, unittest): test_wheel_live 1, test_overlays_live 4, test_overlays_run 8, test_wheel_loop 19, test_backtest 7: all OK. Nothing rerun.
 - Left: _bz_sym still strips US class shares (BRK.B -> BRK).
+## (70) 2026-12-22 things_to_try 22: assignment recovery (cached QQQ EOD chains)
+- 46 put assignments 2020-02..2026-11 (IS 28 / OOS 18). Per event, % of 100*K, over 63 sessions:
+  - none (hold shares): +2.00 mean, q10 -10.95 / q50 2.36 / q90 14.44, Omega 1.64.
+  - immediate 0.50-delta calls: -1.46 (Omega 0.26). 100% called away; 6.02 forgone upside vs 2.56 premium.
+  - live down+intra rule: +1.91 (Omega 2.05), median recovery 18 sessions.
+- Immediate minus none: -4.62 IS (t -2.00) / -3.97 OOS (t -2.20); BH q 0.02, pass. Partial (half immediate) also passes, the same sign.
+- delay5 and positive-session starts are as bad as immediate. normvol and live are no different from holding: no difference with t > 2 in both halves.
+- Tails, H63 immediate minus none: q10 -0.18 IS / -0.11 OOS, mean without the top 5 -0.041 / -0.044. The loss is spread across events, not driven by one outlier.
+- Verdict: an ATM call written straight after assignment locks in the loss. The live rule's down-day calls are fine. No change. [report](reports/ttt_22_assignment_recovery.md)
