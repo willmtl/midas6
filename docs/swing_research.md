@@ -2906,3 +2906,20 @@ The losses all come from trades that hit the +20% target (IS 47 trades, -372 pt 
 | skip up >= 10% + below entry 0.6% | 39 | +28.7 | -3.7 | 7 | +4.1 | 0.0 |
 
 Nothing beats the rule in-sample. **Skip sales once the trade is up >= 10%** is the safe variant: no trade ever loses money to a call (worst change 0.0 IS and OOS), for -5.7 pt IS. A lower bid floor while the trade is below entry adds calls but not profit.
+
+## Covered calls: early buyback when the stock rises but the call is still in profit (2026-12-22)
+
+`swing_cc_defend.py`: for each call the rule sells, check every 5m bar after the sale until 15:50 on the expiry day (or the trade's exit day, if earlier). Buy the call back at the ask once the trigger fires and the ask is still below the sale bid. Real ThetaData 5m quotes for every session the call is open. Sum of trade-return changes, pt:
+
+| Trigger | IS sum | OOS sum | Closed early | Worst change |
+|---|---|---|---|---|
+| rule (hold) | +34.9 | +2.1 | 0 | -2.4 |
+| stock up >= 1% | +25.0 | +1.0 | 33 | -2.4 |
+| stock up >= 2% | +25.9 | +1.1 | 24 | -2.4 |
+| stock up >= 3% | +28.1 | +1.2 | 19 | -2.4 |
+| stock up >= 4% | +30.9 | +0.9 | 13 | -2.4 |
+| stock 33% of the way to the strike | +22.4 | +0.1 | 33 | -2.4 |
+| stock 50% of the way | +24.5 | +0.7 | 30 | -2.4 |
+| stock 75% of the way | +31.6 | +0.7 | 14 | -2.4 |
+
+Every trigger lowers profit IS and OOS, and none improves the worst trade: the losing calls go ITM without a window where they are still in profit. Most calls that are closed early would have expired worthless anyway, so the buyback only pays the ask spread and the remaining time value. Refuted: hold to expiry.

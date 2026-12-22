@@ -14060,3 +14060,6 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - One call per trade at entry +10..+25%, about 1 month: IS -347..-82 pt, OOS -138..-13 (held to expiry: +25% OOS +23, IS -96). Losses come from trades that hit the target. Refuted.
 - Skip sales when the trade is up >= 15/10/5%: IS +31.1/+29.2/+22.5 vs the rule's +34.9. At 10% and above, no trade loses to a call (worst change 0.0 IS/OOS).
 - Lower bid floor (0.4/0.6%) while the trade is below entry: IS +32.0/+34.4. No gain.
+
+## (97) 2026-12-22 covered calls on the 4% day trades: early buyback while the call is still in profit (`swing_wheel/swing_cc_defend.py`, report engine/reports/swing_cc_intraday.md)
+- Buy back once the stock is up 1-4% from the sale (or 33-75% of the way to the strike) while the ask is below the sale bid: IS +22.4..+31.6, OOS +0.1..+1.2 vs hold +34.9 / +2.1. The worst change stays -2.4. Refuted: hold to expiry.
