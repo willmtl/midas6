@@ -3145,3 +3145,65 @@ Per year, IS+OOS sum, pt (2020 / 2021 / 2022 / 2023 / 2024 / 2025 / 2026): rule 
 
 ## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
 - Full QQQ/SPY 5-min history fetched (Polygon). 16 intraday streams (intraday momentum, end-of-day momentum/reversal, gap fade/go, 30m ORB, calm ORB): none earns OOS after 1 bp/side; no lift. OOS ceiling stays 2.60 / 2.77.
+
+## Swing trade findings, 2026-12-22 (ST list 1999+, Yahoo daily; details in engine/RESEARCH_LOG.md)
+
+All on today's large caps (survivor list) and many cells tried; nothing here changes the playbook until the PIT checks listed at
+the end pass. Per trade = next-open entry, +20% / 21 sessions / no stop unless said otherwise; "1999-2020 | 2021+".
+
+### Crash depth sets the size of the move
+| drop from 1y high at the signal | n | high +10% / +20% within 21d | 21d close mean | held 63 sessions, mean | 63d worst 5% |
+|---|---|---|---|---|---|
+| -60% or more | 67 / 10 | 76/70% / 70/40% | +11.7 / +16.3 | +23.2 / +42.1 | -41 / +1 |
+| -50..-60% | 51 / 12 | 73/53% / 67/17% | +10.3 / +3.5 | +16.7 / +18.9 | -33 / -5 |
+| -40..-50% | 59 / 7 | 66/37% / 43/14% | +5.5 / +2.6 | +9.0 / +12.3 | -27 / -4 |
+| -30..-40% | 163 / 31 | 59/28% / 19/10% | +3.0 / +1.5 | +7.2 / +1.6 | -30 / -26 |
+| -20..-30% | 208 / 53 | 52/17% / 45/6% | +3.7 / +5.8 | +8.3 / +7.3 | -20 / -20 |
+- The deeper the crash, the bigger the move, in both periods. -20..-40% drops are ~5% one-month bounces; +20% within 21 sessions
+  happens 5-12% of the time since 2021. The +10-20%+ moves come from -50%+ crashes (RSI first < 25), best held 2-3 months, but
+  they carry the worst tail (before 2021, 12-15% of them were below -20% at 63 sessions) -> smaller size.
+- Holding every trade longer: 21d +5.1%, 42d +9.5%, 63d +10.4% (2021+): same or lower return per month, more -10% drawdowns.
+
+### Letting trades run: no mid-trade signal works
+State at day 21 (trades not already at +20%) -> return day 21 -> 63: all +5.0 | +2.8. New trade high at d21 +11.5 | +2.3,
+above its 20d +5.8 | +3.9, QQQ above 20d +6.3 | +2.1, RSI > 60 +3.7 | +2.4; up >= 5% after the first week is a bad sign (-0.3 | -1.7).
+SPY rallying: SPY up >= 5% during the trade +7.5 | +3.2 (win 73% | 48%), SPY up 2% in the last week +6.8 | -3.9, SPY within 2% of
+its 1y high +1.6 | -2.7; holding pays more when SPY is still below its 50d (+5.7 | +5.2). Keep the day-21 exit; a rally is no reason to stay.
+
+### Volume on the up day (now shown by the scanner)
+4%-day volume >= 1.3x its prior 50d average: 290 trades +5.51%, 11% lose >= 10% | 60 trades +5.55%, 82% win, 2% lose >= 10%,
+vs all 4% signals +4.12 | +4.29 (73% win). Under 1.3x: +2.8 | +1.7. 1.5x / 2x: no better than 1.3x.
+swing_scanner.py prints `vol 1.36x` on every line and `LOW VOL` on 4%-day BUYs under 1.3x (display only).
+
+### 2% and 3% up days
+| up day | volume >= 1.3x only | + close > prior day high | + QQQ < 20d | + both |
+|---|---|---|---|---|
+| 2% | 350 +4.55 / 99 +5.29 | 296 +4.78 / 92 +5.49 | 275 +5.00 / 64 +5.62 | 226 +5.51 / 59 +5.69 |
+| 3% | 336 +4.73 / 90 +5.02 | 287 +4.85 / 84 +5.26 | 266 +5.25 / 61 +5.52 | 221 +5.61 / 57 +5.64 |
+| 4% | 290 +5.51 / 60 +5.55 | 248 +5.80 / 57 +5.43 | 236 +5.69 / 42 +5.98 | 197 +6.17 / 39 +5.84 |
+Without volume, 2-3% days are worse (2%: +3.35 | +3.39; no std floor +2.74 and a -41% worst in 2021+). With volume + prior-day
+high, 2-3% days earn about what the 4% day does, with ~1.5x the trades. RSI crossing its MA, MACD cross, above EMA10, two up days,
+QQQ up that day: flip or hurt. Confirm entry (close > signal close within 3 sessions) is worse back to 1999 (+2.4..+3.0 vs +4.6..+5.5).
+
+### Entry
+- Entry-day limit 1-2% below the open, else buy at the close: +5.49..+5.56 | +4.90..+5.20 vs +5.40 | +4.64 at the open. Skipping
+  when unfilled loses: the trades that never dip are the best (+6.8..+8.7 in 2021+).
+- Buying intraday at +1-2% before the 4% close (5-min bars, VWAP / volume pace / time checks): loses (see Intraday momentum check).
+
+### Exits and protection (none beat holding)
+- 17 early-exit rules and all stops: cost 1-5 pts per trade in both periods. Losers are mostly stock-specific (2021+ losers -6.0%
+  while QQQ +0.3%).
+- On a QQQ -2% day, open trades held on earn +4.7% vs +2.4% normally; edge only in washed-out markets (stock or QQQ below the 20d,
+  QQQ 5d <= -5%, VIX > 30). With QQQ above its 20d, about 0.
+- QQQ put-spread hedge on the book: drawdown -10.2 -> -7.2 for ~0.3-0.6 pts CAGR.
+- Protective put on the stock (model): 30d 5/15% put spread best (2021+ mean 4.62 -> 2.76, worst -17.9 -> -11.8); plain puts eat
+  the edge; rolled weeklies cost more and protect less.
+
+### Divergences (stock vs QQQ, QQQ vs SPY, META)
+Don't predict direction (0/24-0/72 tests pass), incl. 10-20d swings. Laggard catch-up is real vs placebo but small, mostly pre-2013,
+and untradable OOS. Only gap size is predictable (earnings within 10 days, a correlation break), not its sign.
+
+### Open TODOs (other machine)
+PIT 2018+ N=10 cash-switch portfolio for: {2, 3, 4%} x {any, vol >= 1.3x} (+ prior-day high, QQQ < 20d); depth-tiered hold and
+size (-50%+: 63 sessions / trail, smaller); 42/63-session holds and +10/15% targets by rule; real-chain protective put spreads;
+combined intraday model to buy real 4% days early (5-min bars, sector, news, option flow); Renko brick entries/exits.
