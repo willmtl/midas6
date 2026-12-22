@@ -59,6 +59,11 @@ for tk in ETF:
     for name, s in sig.items():
         for per, m in (('IS', x5.index <= '2014-12-31'), ('OOS', x5.index > '2014-12-31')):
             v = x5[s & m].dropna()
+            keep, last = [], -5
+            for j, p in enumerate(c.index.get_indexer(v.index)):   # non-overlapping 5d windows: clustered signal days inflate t
+                if p - last >= 5:
+                    keep.append(j); last = p
+            v = v.iloc[keep]
             R.append(dict(sig=name, tk=tk, per=per, n=len(v), mean=v.mean(), t=v.mean() / v.std() * np.sqrt(len(v)) if len(v) > 2 else np.nan))
     calm = (a20 < a20.rolling(252, min_periods=60).median()).shift(1, fill_value=False)
     dr = c.pct_change().fillna(0)

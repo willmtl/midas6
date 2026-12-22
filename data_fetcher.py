@@ -42,7 +42,9 @@ def _fetch(
     need_full = []
     need_incremental = {}  # ticker -> last_date
 
-    today = date.today().isoformat()
+    # NY market date (the container clock is UTC: after 20:00 ET date.today() is already tomorrow, so a
+    # post-close save never matched `today` and every run re-fetched)
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 
     for ticker in tickers:
         meta = data_store.get_metadata(ticker, period)

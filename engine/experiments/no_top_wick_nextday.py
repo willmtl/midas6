@@ -22,7 +22,7 @@ def load(path):
     dv = (d.close * d.volume).rolling(20).mean()
     liq = (d.close >= 5) & (dv >= 20e6)
     rng = h - l
-    f = pd.DataFrame({'tk': path.stem.split('_')[0], 'day': d.index, 'green': c > o, 'dv': dv.values, 'w': (h - c) / rng.where(rng > 0),
+    f = pd.DataFrame({'tk': path.stem.rsplit('_', 2)[0], 'day': d.index, 'green': c > o, 'dv': dv.values, 'w': (h - c) / rng.where(rng > 0),
                       'uw': (h - np.maximum(o, c)) / rng.where(rng > 0), 'body': (c - o).abs() / rng.where(rng > 0), 'r10': c / c.shift(10) - 1,
                       'big': rng / c >= (rng / c).rolling(60).median().shift(1),
                       'up50': (c > c.rolling(50).mean()).values, 'up200': (c > c.rolling(200).mean()).values,
@@ -38,7 +38,7 @@ def load(path):
 def run():
     files = {}
     for p in sorted(Path(data.ROOT, 'bars').glob('*.parquet')):   # longest history per ticker
-        tk, start, end = p.stem.split('_')[:3]
+        tk, start, end = p.stem.rsplit('_', 2)
         span = pd.Timestamp(end) - pd.Timestamp(start)
         if tk not in files or span > files[tk][1]:
             files[tk] = (p, span)

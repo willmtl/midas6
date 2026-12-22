@@ -1,4 +1,4 @@
-"""QQQ 0.20-delta ~7-day put sold at the close (bid), by that day's QQQ move: edge = bid - payoff at expiry, % strike."""
+"""QQQ 0.20-delta ~7-day put sold at the close (bid), by that day's QQQ move: edge = bid - payoff at expiry, % strike. Daily entries into ~7-day puts overlap, so t uses n / 5 effective observations."""
 import dataclasses, pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
@@ -16,7 +16,7 @@ for d in bt.sessions:
     pay = max(r.strike - t.close[later[-1]], 0)
     rows.append(dict(d=d, ret=ret[d], edge=(r.bid - pay) / r.strike * 100, prem=r.bid / r.strike * 100, itm=pay > 0))
 v = pd.DataFrame(rows); v['bucket'] = pd.cut(v.ret, [-99, -1, 0, 1, 99], labels=['<-1%', '-1..0', '0..1', '>1%'])
-f = lambda g: pd.Series(dict(n=len(g), prem=g.prem.mean(), edge=g.edge.mean(), t=g.edge.mean() / g.edge.std() * len(g) ** .5, itm_pct=g.itm.mean() * 100, worst=g.edge.min()))
+f = lambda g: pd.Series(dict(n=len(g), prem=g.prem.mean(), edge=g.edge.mean(), t=g.edge.mean() / g.edge.std() * (len(g) / 5) ** .5, itm_pct=g.itm.mean() * 100, worst=g.edge.min()))
 print(v.groupby('bucket', observed=True).apply(f).round(3).to_string())
 v['y23'] = pd.DatetimeIndex(v.d).year >= 2023
 print(v.groupby(['y23', 'bucket'], observed=True).apply(f).round(3).to_string())

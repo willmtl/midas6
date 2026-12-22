@@ -97,7 +97,7 @@ def build():
         R = lambda p: p.reindex(index=midx, columns=common)
         shares, equity, ni, debt = R(shares), R(equity), R(ni), R(debt)
         pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-        trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+        trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
         low_debt = (debt / equity.where(equity != 0)) < 1.0
         rets, spies = [], []
         for i in range(9, len(midx) - 1):

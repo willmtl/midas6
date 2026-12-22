@@ -27,4 +27,4 @@ for same, s in df.groupby("same"):
     s = s[s.eod > 0]
     print("same close" if same else "next session", len(s), "puts")
     print(pd.DataFrame({m: dict(pct=(s[m] / s.eod - 1).median(), mean_pct=(s[m] / s.eod - 1).mean(), win=(s[m] > s.eod).mean(),
-          bp_eq_per_yr=((s[m] - s.eod) * 100 * s.n / s["eq"]).sum() / 6.8 * 1e4) for m in MARKS}).T.round(3).to_string())
+          bp_eq_per_yr=((s[m] - s.eod) * 100 * s.n / s["eq"]).sum() / (len(bt.sessions) / 252) * 1e4) for m in MARKS}).T.round(3).to_string())

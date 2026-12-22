@@ -37,7 +37,7 @@ def trade(g, t0, side, exit_, out_t=None):
     e = a.iloc[0] if ENTRY == 'ask' else (b.iloc[0] + a.iloc[0]) / 2
     if e <= .1:
         return None
-    px = b.iloc[-1]  # 15:55 bid
+    px, t = b.iloc[-1], q.index[0]  # 15:55 bid; t set for a 1-row q
     for t in q.index[1:]:
         if exit_ and b[t] >= e * (1 + exit_[0]):
             px = e * (1 + exit_[0]); break
@@ -92,9 +92,9 @@ def day(d):
 with ThreadPoolExecutor(4) as ex:
     df = pd.DataFrame([r for rs in ex.map(day, days) for r in rs])
 df.to_parquet(f'engine/.cache/zerodte_long_{ENTRY}.parquet')
-alld = pd.DatetimeIndex(sorted(df.d.unique()))
+alld = spy.index[(spy.index >= df.d.min()) & (spy.index <= df.d.max())]   # every session (no-expiry days = 0) for sqrt(252)
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
-print(f"SPXW 0DTE long 1-strike OTM, entry at {ENTRY}, {len(alld)} days. per trade mean/t/hit | daily book "
+print(f"SPXW 0DTE long 1-strike OTM, entry at {ENTRY}, {df.d.nunique()} days. per trade mean/t/hit | daily book "
       f"(premium {RISK:.0%} a trade): CAGR, Sharpe all IS OOS, DD")
 for (s, ex), x in df.groupby(['s', 'ex'], sort=False):
     ret = (RISK * x.groupby('d').ret.sum()).reindex(alld, fill_value=0)
@@ -102,4 +102,4 @@ for (s, ex), x in df.groupby(['s', 'ex'], sort=False):
     yrs = (alld[-1] - alld[0]).days / 365.25
     print(f"  {s:5s} {ex:6s} n {len(x):5d} {x.ret.mean():+.3f} t {x.ret.mean() / x.ret.std() * np.sqrt(len(x)):+5.1f} "
           f"hit {(x.ret > 0).mean():.0%} | CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+6.1f}% Sh {sh(ret):+.2f} "
-          f"{sh(ret[alld.year <= 2023]):+.2f} {sh(ret[alld.year >= 2024]):+.2f} DD {100 * (eq / eq.cummax() - 1).min():.0f}%")
+          f"{sh(ret[alld.year <= 2023]):+.2f} {sh(ret[alld.year >= 2024]):+.2f} DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():.0f}%")

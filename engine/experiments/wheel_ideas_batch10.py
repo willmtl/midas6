@@ -264,6 +264,9 @@ def vega_test(bt, e0):
             if h is not None:
                 g = t.surface(d, "P", bt.rate[d])
                 q = g[(g.strike == h["k"]) & (g.expiration == h["exp"])] if g is not None else []
+                if not len(q) and d < h["exp"]:                           # quote gap before expiry (e.g. 2023-12-27/28 adjusted-only chain): hold, carry the last mark
+                    out[d] = 0.0
+                    continue
                 val = mid(q.iloc[0]) if len(q) else max(h["k"] - S[d], 0)
                 pnl = (val - h["val"]) * h["u"]; h["val"] = val
                 exp = d >= h["exp"] or len(q) == 0

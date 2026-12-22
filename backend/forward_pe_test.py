@@ -102,7 +102,7 @@ def build():
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     mktcap = price_basis.as_traded_close(px) * shares          # as-traded: adj close back-adjusts future splits (look-ahead)
     pb = mktcap / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     print("building forward/trailing 12mo earnings panels...", flush=True)

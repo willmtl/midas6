@@ -44,7 +44,7 @@ YRS = len(sess) / 252
 
 @functools.cache
 def frontier():
-    g = {L: stats(W(lev=L)[0]) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
+    g = {L: stats(W(lev=L)[0]) for L in np.round(np.arange(0.5, 2.51, 0.1), 2)}   # 0.5-2.5x: a 1.0-2.0x grid clamps shallow-DD overlays (stress/corr lev < 1)
     return np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g]), g
 
 

@@ -114,7 +114,7 @@ def main():
 
     W.STATE = pathlib.Path("/tmp/wheel_state.json"); W.STATE.unlink(missing_ok=True)
     W.earnings_soon = lambda d: ["block"] if blk.get(pd.Timestamp(d), False) else []
-    W.now_ny = lambda: pd.Timestamp(ib.d).to_pydatetime().replace(hour=15, minute=45, tzinfo=W.NY)
+    W.now_ny = lambda: (W.CAL.session_close(ib.d) - pd.Timedelta(minutes=15)).tz_convert(W.NY).to_pydatetime()  # 15:45, 12:45 on early closes (else allowed() blocks them)
     ib, eq, log, out = FakeIB(bt), {}, [], io.StringIO()
     sess = [d for d in bt.sessions if d in bt.t["QQQ"].close.index]
     for i, d in enumerate(sess):
