@@ -14469,3 +14469,10 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 ## (145) 2026-12-22 bug sweep: fair_value_scan avail dates (correction to 144)
 - (144) ruled out backend/fair_value_scan.py too fast: its 60-month baseline multiples index per-share TTM/book by raw avail_date (line 66), so ~22% of quarters entered the baseline history early. Now repaired_avail_dates per ticker after the period dedup, re-filtered to <= today; `today` is the NY date (was UTC). Smoke-tested the groupby repair in Docker.
 - RERUN: fair_value_scan (baseline z-scores shift slightly).
+
+## (146) 2026-12-22 bug sweep: final pass, nothing new
+Ruled out: reqMktData streams not cancelled in wheel_live/overlays_live (one-shot scripts, few lines, disconnect at exit);
+SectorStockDrilldownView error bodies (UI-only style); wheel_flag_* `ffill().bfill()` (bfill only covers holidays at the
+entry date, path starts at entry = 1); forward/nearest merges (news_market_study bfill = next session after the event,
+spinoff cik->ticker map); every `sqrt(252)` annualization is on daily series; pandas-3 chained assignment / `.values`
+writes: none. No rerun needed.
