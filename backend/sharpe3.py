@@ -451,3 +451,22 @@ print(f"IS-picked k {kb}: OOS S {sr(pk['2023':]):.2f} vs p4 {sr(p4['2023':]):.2f
 print("by year:", {y: round(sr(g), 2) for y, g in pk.groupby(pk.index.year)})
 for n in (5, 10):  # tails: drop the n best days of the blend, OOS
     o = pk["2023":]; print(f"OOS minus {n} best days S {sr(o.drop(o.nlargest(n).index)):.2f} (p4 {sr(p4['2023':].drop(p4['2023':].nlargest(n).index)):.2f})")
+
+# round 18: own managed-futures trend (yfinance continuous front months, unadjusted rolls): sign of 60d and 250d return, 10% vol target per market, 2 bp per unit turnover
+print("\n== round 18: futures trend (CTA) ==")
+FU = "ES NQ YM RTY ZN ZB ZF GC SI HG PL CL NG HO RB ZC ZS ZW KC SB CC CT LE HE 6E 6J 6B 6A 6C 6S".split()
+FP = yf.download([f + "=F" for f in FU], start="2015-01-01", progress=False, auto_adjust=True)["Close"].ffill()
+FR = FP.pct_change().clip(-.2, .2)  # clip roll jumps
+vol = FR.ewm(span=60).std() * 252 ** .5
+for L in ((60,), (250,), (60, 250)):
+    sig = sum(np.sign(FP / FP.shift(l) - 1) for l in L) / len(L)
+    pos_ = (sig * .1 / vol).clip(-3, 3).shift()
+    ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
+    ct = ct * .1 / (ct.std() * 252 ** .5)  # scale to 10% vol
+    print(f"trend {L}: corr stack {w.corr(ct):.2f} p4 {p4.corr(ct):.2f} (OOS {p4['2023':].corr(ct['2023':]):.2f})"); line(f"CTA {L}", ct)
+    ks18 = (0, .25, .5, 1, 1.5, 2)
+    for k in ks18[1:]:
+        line(f"p4 + CTA{L} {k}", p4 + k * ct)
+    kb = max(ks18, key=lambda k: sr((p4 + k * ct)["2020-03-03":"2022"]))
+    pk = p4 + kb * ct; o = pk["2023":]
+    print(f"IS-picked k {kb}: OOS {sr(o):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f}")
