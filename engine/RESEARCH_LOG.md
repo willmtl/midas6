@@ -14042,3 +14042,9 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Left (minor): batch16 hyg_test unlagged VIXCLS / price-only HYG (OLS controls only); batch16b oil TLT price-only threshold; callearn 2-day window; replay INIT omits long/cool (same for both arms); ideas10 frontier clamp outside 0.6-1.6x; batch8b possible KeyError past data end; batch8c bwb open position marked at intrinsic at the end; batch12 payout sized off exit equity.
 - Stale until rerun: batch16b gamma hedged rows (`python -m engine.experiments.wheel_ideas_batch16b gamma`); batch7 tmr gap diagnostics (optional).
 - 43/45 files clean.
+
+## (85) 2026-12-22 covered calls on the 4% day trades: where the money comes from, call spreads (`swing_wheel/swing_cc_anatomy.py`, `swing_cc_spread.py`, report engine/reports/swing_cc_intraday.md)
+- **2-green-bars leg = the rule: 33 calls, +32.3 pt, 94% expired worthless. RSI > 78 leg: 19 calls, +4.7.**
+- Gain is high-vol stretches (strike > 6% OTM: 22 calls +17.6; March 2020, XPEV 2022); trade below entry: 12 calls +14.2, none lost; trade up 10-15%: weakest (+1.2).
+- All sale hours positive (14:30 best); 1 vs 2 sessions to expiry both fine; 2-session expiry preference = identical.
+- Call spread (long 0.05/0.10 delta at the ask): 0.20/0.05 IS +21.2 / OOS +0.2 vs bare +34.9 / +2.1; no higher delta survives. Refuted.
