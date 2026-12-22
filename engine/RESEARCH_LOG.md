@@ -15077,3 +15077,29 @@ ranking when slots are full (drop depth, volume ratio, QQQ < 20d, prior-day high
 
 - The 2020 numbers come from about 60 days of the crash and are not evidence. Out of sample, no signal comes near the 1.74 needed at zero correlation; for the full 2023+ OOS to reach 1.74, the 18 missing months would need Sharpe above 4. No IS window exists to pick a p4 weight, so no blend was run. Verdict: refuted. The fetch keeps running to fill 2023 to mid-2024 for the record.
 - Best result is unchanged: p4 + .5 earnings yield, OOS 2.62.
+
+### Playbook on ~410 of today's index names, incl. banks (2026-12-22, scratchpad spx.py; today's list, survivor bias remains)
+ST is mostly big tech + 50 old blue chips. On a pasted list of ~410 current index names (342 not in ST), playbook exit,
+1999-2020 | 2021+ (n, mean, win, share <= -10%; 63-session hold mean):
+| group | 1999-2020 | 2021+ |
+|---|---|---|
+| all ~410 | 3,355, +4.25, 64%, 17%; 63d +11.7 | 713, +4.30, 68%, 11%; 63d +11.4 |
+| not in ST (new names) | 2,807, +4.02, 64%, 18% | 597, +4.24, 67%, 12% |
+| 4% rules | 2,445, +3.48, 62% | 560, +4.17, 68% |
+| 4% + volume >= 1.3x | 1,469, +4.53, 65%, 14% | 336, +4.99, 72%, 7% |
+| 4% + volume < 1.3x | 964, +1.85, 57%, 20% | 222, +2.88, 64%, 13% |
+| RSI first < 25 | 910, +6.32, 69%; 63d +21.8 | 153, +4.81, 67%; 63d +16.6 |
+| RSI25, listed < 2 years | 120, +3.11, 58%, 24% | 17, -1.08, 47%, 41%; 63d -5.7 |
+| RSI25, listed >= 2 years | 790, +6.81, 70% | 136, +5.55, 69%; 63d +19.5 |
+| drop -20..-30 / -30..-40 / -40..-50 / -50..-60 / -60%+, 63d | +8.1 / +5.8 / +12.8 / +15.5 / +26.3 | +9.9 / +10.8 / +8.3 / +15.4 / +18.3 |
+By year (all names): 2020 543 trades +13.0%, 2022 285 +2.4%, 2023 75 +7.2%, 2024 36 -0.3%, 2025 167 +7.2%, 2026 103 +5.2%.
+- The edge holds outside big tech (+4.0..+4.2 on names never tested), with a fatter tail (17-18% lose >= 10% vs 14%).
+- The volume filter holds on the new names in both periods (+2.7 / +2.1 pts per trade): the strongest confirmation so far.
+- Deeper crash -> bigger 63-session move holds broadly (-50%+: +15..+26%), with p5 -36..-50%.
+- RSI first < 25 on names listed < 2 years is bad (2021+ n 17, -1.1%, 41% lose >= 10%): skip or wait for a 4% day there.
+- Banks (ST: BAC, JPM, C, WFC, GS, MS, AXP; 21d close / 63d): 1999-2020 87, +5.6 / +9.8 | 2021+ 15, +6.8 (93% win) / +10.1.
+  BAC: 18 signals since 1999; 2008-09 RSI25 at -50 / -60 / -83%: +12 / +59 / -30% at day 21, +40 / +9 / +24% at 63.
+- Live 2026-12-22 (all ~410): BUY MSFT (12-17, vol 1.36x); WATCH (2nd dip, waiting for a 4% day) ADM, CFG, COF, CRM, MTB, RF,
+  TFC, WSM: five regional / consumer banks.
+TODO (other machine): same with delisted names (PIT 500), as logged above; consider widening the scanner universe from ST to the
+current index once PIT confirms.
