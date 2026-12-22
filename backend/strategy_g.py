@@ -110,6 +110,10 @@ def build_panels(uni, tgts):
     mvol = close_d.pct_change().rolling(60, min_periods=20).std().resample("ME").last().reindex(midx)
     fwd = mclose.shift(-1) / mclose - 1.0
     spy_ret = mclose["SPY"].shift(-1) / mclose["SPY"] - 1.0
+    # data ends mid-month -> the last bar is a partial month: its fwd/spy_ret (booked at midx[-2]) is NOT a full
+    # month; blank it. midx/mclose keep the partial bar so latest_picks still sees the most recent close.
+    if len(midx) >= 2 and close_d.index.max() + pd.offsets.BDay(1) <= midx[-1]:
+        fwd.loc[midx[-2]] = np.nan; spy_ret.loc[midx[-2]] = np.nan
     return dict(mclose=mclose, mdvol=mdvol, ups=ups, ttm_ni=ttm_ni, mvol=mvol, fwd=fwd, spy_ret=spy_ret, midx=midx)
 
 
@@ -175,10 +179,12 @@ def perf(ret, spy_ret, posw=None):
     """Summary stats. Percentages as numbers (e.g. 31.1). Returns dict(total,cagr,sharpe,maxdd,hit,beat_spy,n_mo,pos_win)."""
     pr = ret.dropna(); eq = np.cumprod(1 + pr.values)
     yrs = len(pr) / 12.0; sr = spy_ret.reindex(pr.index).values
+    eq1 = np.concatenate([[1.0], eq]); ok = np.isfinite(sr)          # DD from base 1; beat_spy only where SPY known
     return dict(total=(eq[-1] - 1) * 100, cagr=(eq[-1] ** (1 / yrs) - 1) * 100,
                 sharpe=float(pr.mean() / pr.std() * np.sqrt(12)),
-                maxdd=float((eq / np.maximum.accumulate(eq) - 1).min() * 100),
-                hit=float((pr.values > 0).mean() * 100), beat_spy=float(np.nanmean(pr.values > sr) * 100),
+                maxdd=float((eq1 / np.maximum.accumulate(eq1) - 1).min() * 100),
+                hit=float((pr.values > 0).mean() * 100),
+                beat_spy=float((pr.values[ok] > sr[ok]).mean() * 100) if ok.any() else float("nan"),
                 n_mo=int(len(pr)), pos_win=None if posw is None else float(posw * 100))
 
 

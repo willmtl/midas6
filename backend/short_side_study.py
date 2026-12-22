@@ -30,7 +30,7 @@ def _st(rets, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -46,6 +46,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)

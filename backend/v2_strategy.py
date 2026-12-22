@@ -38,7 +38,8 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.concatenate([[1.0], np.cumprod(1 + r)])                  # base 1: a first-month loss is a drawdown
+    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -57,6 +58,8 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    if len(etf_m) and etf_daily[BENCH].index.max() + pd.offsets.BDay(1) <= etf_m.index[-1]:
+        etf_m = etf_m.iloc[:-1]                                       # data ends mid-month: drop the partial last month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_t6 = etf_m.pct_change(LOOKBACK)
@@ -98,7 +101,7 @@ def build():
                 use = ld or cands
                 gated_out = gate and not (pd.notna(etf_t12.loc[date, etf]) and etf_t12.loc[date, etf] > 0)
                 if not use or gated_out:
-                    if gate:
+                    if gated_out:                       # an empty sector is skipped in every config, only a gated one is cash
                         picks.append(RF_M); ws.append(np.nan)   # cash slot under bear gate (weighted as an average slot below)
                     continue
                 pick = pb.loc[date, use].idxmin()
@@ -106,11 +109,13 @@ def build():
                 if r is None or not np.isfinite(r):
                     continue
                 w = 1.0
-                if weight == "invvol" and pd.notna(volp.loc[date, pick]) and volp.loc[date, pick] > 0:
-                    w = 1.0 / volp.loc[date, pick]
+                if weight == "invvol":                  # -1 = no 60d vol yet: gets the median invvol weight below, not 1.0 vs ~1/vol
+                    w = 1.0 / volp.loc[date, pick] if pd.notna(volp.loc[date, pick]) and volp.loc[date, pick] > 0 else -1.0
                 picks.append(float(r)); ws.append(float(w))
             if picks:
-                w = np.array(ws); s = ~np.isnan(w)
+                w = np.array(ws); m = w < 0; ok = ~np.isnan(w) & ~m
+                w[m] = np.median(w[ok]) if ok.any() else 1.0
+                s = ~np.isnan(w)
                 w[s] = w[s] / w[s].mean() if s.any() else w[s]; w[~s] = 1.0; w = w / w.sum()   # invvol weights on a 1/N scale
                 rets.append(float(np.dot(w, picks))); spies.append(float(sp))
         return _stats(rets, spies)

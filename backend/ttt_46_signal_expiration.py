@@ -24,16 +24,16 @@ for k in (0, 1, 3, 5, 10):
         ok = (a < b) & (b < len(idx))
         r = np.full(len(T), np.nan)
         r[ok] = 100 * (A[b[ok], ci[ok]] / A[a[ok], ci[ok]] - 1 - (E[b[ok]] / E[a[ok]] - 1)) - .10
-        out[(mode, k)] = r
+        out[(mode, k)] = r; out[(mode, k, "exp")] = a >= b    # expired = delay reached the exit (not: exit past the data end)
 T = T.assign(d=T.d_in)
 rows, summ = [], []
 for mode in ("fixed exit", "const hold"):
     for k in (0, 1, 3, 5, 10):
-        T[f"x_{k}"] = out[(mode, k)]
+        T[f"x_{k}"] = out[(mode, k)]; T[f"e_{k}"] = out[(mode, k, "exp")]
         sub = T.dropna(subset=[f"x_{k}"])
         for lab, (a, b) in {"2017-19": ("2017-01-01", "2019-12-31"), "IS": C.IS, "OOS": C.OOS}.items():
             s = sub[(sub.d >= a) & (sub.d <= b)][f"x_{k}"]
-            summ.append(dict(mode=mode, delay=k, period=lab, n=len(s), expired=int(T[(T.d >= a) & (T.d <= b)][f"x_{k}"].isna().sum()),
+            summ.append(dict(mode=mode, delay=k, period=lab, n=len(s), expired=int(T[(T.d >= a) & (T.d <= b)][f"e_{k}"].sum()),
                              mean=s.mean(), median=s.median(), win=(s > 0).mean() * 100, p5=s.quantile(.05), p95=s.quantile(.95),
                              t=C.tstat(s.groupby(sub[(sub.d >= a) & (sub.d <= b)].d.dt.to_period("M")).mean())))
     for k in (1, 3, 5, 10):

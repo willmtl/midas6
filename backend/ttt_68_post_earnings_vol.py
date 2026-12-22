@@ -24,8 +24,8 @@ for t, b in zip(E.t.values, E.i.values):
     for k in ks:
         i = j + k
         for w in (20, 60):
-            a, cl = seg[i - w + 1: i + 1], clean[i - w + 1: i + 1]
-            out[k][f"rv{w}"].append(a.std() / (np.sqrt(((cl - cl.mean()) ** 2).sum() / (w - 2))) - 1 if k < w else 0.0)
+            a = seg[i - w + 1: i + 1]                                    # same estimator on the w-1 days without the jump
+            out[k][f"rv{w}"].append(a.std() / np.delete(a, w - 1 - k).std() - 1 if k < w else 0.0)
         out[k]["ewma"].append(np.sqrt(v[i] / vc[i]) - 1)
     real = seg[j + 1: j + 21].std()
     fc.append((seg[j - 19: j + 1].std() / real, clean[j - 19: j + 1][np.arange(20) != 19].std() / real))

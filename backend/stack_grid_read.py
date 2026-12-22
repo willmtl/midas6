@@ -4,7 +4,7 @@ import sys
 G = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else '/app/engine/.cache/stack_grid.csv', index_col=0, parse_dates=True)
 def st(y):
     e = (1 + y).cumprod()
-    return (e.iloc[-1] ** (252 / len(y)) - 1) * 100, (e / e.cummax() - 1).min() * 100, y.mean() / y.std() * np.sqrt(252)
+    return (e.iloc[-1] ** (252 / len(y)) - 1) * 100, (e / e.cummax().clip(lower=1) - 1).min() * 100, y.mean() / y.std() * np.sqrt(252)
 rows = []
 for nm in G:
     r = G[nm].pct_change().fillna(0)

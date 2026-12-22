@@ -51,6 +51,8 @@ def main():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _lastbar = max(d.index.max() for t, d in etf_daily.items() if t in etf_tk and len(d))
+    _partial = int(_lastbar + pd.offsets.BDay(1) <= midx[-1])   # newest month still trading: not a full hold month
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
 
     universe = sorted(all_holds | set(delisted_sector))
@@ -87,7 +89,7 @@ def main():
         return pd.notna(a) and pd.notna(p) and a > 0 and p < 0
 
     trades = []
-    for i in range(9, len(midx) - 1):
+    for i in range(9, len(midx) - 1 - _partial):
         date, ndate = midx[i], midx[i + 1]
         top = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
         held = set()

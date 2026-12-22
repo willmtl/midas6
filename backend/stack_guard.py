@@ -15,7 +15,7 @@ def row(nm, x):
     out = []
     for sl in (slice(None), slice(None, "2023-12-31"), slice("2024-01-01", None), slice("2021-01-01", None)):
         y = x[sl]; e = (1 + y).cumprod()
-        out.append(f"{(e.iloc[-1] ** (252 / len(y)) - 1) * 100:5.1f} {(e / e.cummax() - 1).min() * 100:6.1f} {y.mean() / y.std() * np.sqrt(252):4.2f}")
+        out.append(f"{(e.iloc[-1] ** (252 / len(y)) - 1) * 100:5.1f} {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f} {y.mean() / y.std() * np.sqrt(252):4.2f}")
     print(f"{nm:38s} {' | '.join(out)}", flush=True)
 
 

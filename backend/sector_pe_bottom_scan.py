@@ -244,7 +244,8 @@ df["bottom"] &= ~(df.px_sh >= 0.5)
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
 etf_m = monthly_close(list(ETF.values()), col=1)
-ret = {h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
+etf_m = etf_m[etf_m.index <= pd.Timestamp(today)]  # the in-progress period is partial: no forward return may end on it
+ret ={h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
 for h, r in ret.items():
     rel = r.sub(r.mean(axis=1), axis=0)
     df[f"rel{h}"] = 100 * pd.Series(rel.stack(), dtype=float).reindex(pd.MultiIndex.from_arrays([df.month, df.etf])).values
