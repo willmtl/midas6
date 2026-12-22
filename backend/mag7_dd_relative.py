@@ -62,7 +62,7 @@ def stats(r):
     yrs = len(r) / 252
     cagr = eq.iloc[-1] ** (1 / yrs) - 1
     sh = r.mean() / r.std() * np.sqrt(252) if r.std() > 0 else np.nan
-    return f"{cagr*100:7.1f}% {sh:5.2f} {(eq / eq.cummax() - 1).min()*100:7.1f}%"
+    return f"{cagr*100:7.1f}% {sh:5.2f} {(eq / eq.cummax().clip(lower=1) - 1).min()*100:7.1f}%"
 
 
 def main():
