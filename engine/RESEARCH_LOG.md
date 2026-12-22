@@ -14795,3 +14795,15 @@ Read: no rule helps. Every early exit loses 1-5 pts per trade in both periods (t
 The trades that dip are the ones that later bounce: a price exit sells the dip the entry was built to buy.
 Downside control left to test: position size (N), and a hedge instead of an exit (protective put / put spread at entry, or QQQ
 put spread while QQQ is weak), which needs single-stock chains (other machine) or a QQQ-chain version here.
+
+### 2026-12-22 Can entry-day features flag the losing 4% trades? (scratchpad predloss.py, ST 1999+, 635 trades: 519 to 2020 / 116 2021+)
+Losers 36% / 28%, <= -10% 14% / 4%. 13 features at the signal close, terciles fixed on 1999-2020.
+Consistent in both periods: **low volume on the 4% day** and, weaker, **closing at the very top of the day's range**.
+- Volume < 1.3x 50d avg: lose 41% / 46%, mean +2.78 / +1.70 vs rest +6.78 / +5.99 (t -2.9 / -2.3). Cutoffs 1.2x t -2.0 / -3.0,
+  1.5x -2.0 / -1.5, 1.0x n.s. Skipping them: kept 351 / 79 trades, mean +6.78 / +5.99, losers 33% / 20% (from 36 / 28), but total
+  points fall (2,379 vs 2,846; 473 vs 536) unless the freed slot is reused.
+- Close in the top 5-15% of the day's range: mean -3..-4 pts in 1999-2020 (t -2.7..-3.0), -0.6..-3.5 in 2021+ (t -0.4..-1.4).
+- Not consistent: gap at the open, 4% day size, depth off the high, RSI, stock vs 200d, stock vol, QQQ vs 200d / 20d, QQQ 5d, VIX.
+Caveats: 4 cutoffs x 13 features tried; the earlier PIT entry-filter study (2018+, top-100 incl. delisted) found stock features,
+volume and close location included, flip between periods. Treat "volume < 1.3x" as a candidate, not a rule.
+TODO (other machine): rerun the volume < 1.3x skip on the PIT list 2018+ with the cash-switch portfolio (N=10), reuse of the slot.
