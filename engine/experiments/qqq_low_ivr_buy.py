@@ -40,7 +40,7 @@ for h in (5, 21, 63):
 
 def stats(r):
     eq = (1 + r).cumprod()
-    dd = (eq / eq.cummax() - 1).min()
+    dd = (eq / eq.cummax().clip(lower=1) - 1).min()
     return eq.iloc[-1] ** (252 / len(r)) - 1, r.mean() / r.std() * np.sqrt(252), dd, (r != 0).mean()
 
 
