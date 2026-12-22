@@ -8,7 +8,7 @@ C = bt.t['QQQ'].close
 d = C.diff(); RSI = 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())
 q = C.pct_change().reindex(e.index).fillna(0)
 def st(x):
-    r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 # QQQ names in the PIT top 10 by market cap (list order = rank); shortcut: hand-kept Nasdaq-100 set, BABA/TSM/BRK-B and the rest are not in QQQ
 import json, engine.data as D

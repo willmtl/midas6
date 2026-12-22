@@ -26,7 +26,7 @@ def row(nm, r):
     for sl in (slice(None), slice(None, "2023-12-31"), slice("2024-01-01", None)):
         x = r[sl]
         e = (1 + x).cumprod()
-        out.append(f"{(e.iloc[-1] ** (252 / len(x)) - 1) * 100:6.1f} {(e / e.cummax() - 1).min() * 100:6.1f} {x.mean() / x.std() * np.sqrt(252):5.2f}")
+        out.append(f"{(e.iloc[-1] ** (252 / len(x)) - 1) * 100:6.1f} {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f} {x.mean() / x.std() * np.sqrt(252):5.2f}")
     print(f"{nm:34s} {' | '.join(out)}")
 
 # monthly rebalance, no hindsight: weights drift inside the month

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ETF FUND-FLOW SIGNAL — test whether Polygon-derived sector-ETF fund flows (core.ETFFlow: daily creation/
 redemption from share_class_shares_outstanding) add rotation edge. Monthly net flow % per sector = month-end
-shares_out / prior month-end - 1. Arms (all: cheapest as-traded-P/B guard low-debt $5M pick, TR returns, monthly):
+shares_out / prior month-end - 1. Arms (all: cheapest as-traded-P/B guard low-debt $5M pick, price-only returns, monthly):
 
   baseline          rank sectors by momentum ACCELERATION (the deployed flagship) -> reference.
   flow_rank         rank sectors by trailing 3mo net inflow % (pure flow momentum).
@@ -39,7 +39,9 @@ def load_flow_shares(tickers, midx):
     df = pd.DataFrame(list(rows))
     df["date"] = pd.to_datetime(df["date"])
     piv = df.pivot_table(index="date", columns="ticker", values="shares_out", aggfunc="last").sort_index()
-    return piv.resample("ME").last().reindex(midx).ffill(limit=2)
+    sh = piv.resample("ME").last().reindex(midx).ffill(limit=2)
+    sp = price_basis.load_splits()   # shares_out is as-traded: x later splits so a split is not a fake inflow
+    return sh.apply(lambda c: c * price_basis._future_split_factor(sp.get(c.name) or {}, midx).values)
 
 
 def _perf(r, spy):
@@ -47,7 +49,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n)
@@ -195,7 +197,7 @@ def build():
                    "flow_source": "Polygon share_class_shares_outstanding (core.ETFFlow), monthly net %"},
         "results": results, "verdict": verdict,
         "caveat": "Flow = month-end shares_out / prior month-end - 1 (net creation). PIT, no fees, present-day "
-                  "holdings survivorship, TR returns, as-traded P/B. Recent months' shares can be provisional "
+                  "holdings survivorship, price-only returns (candle close is split-adjusted only), as-traded P/B. Recent months' shares can be provisional "
                   "(Polygon refines with a lag); ffill(limit=2) bridges sparse gaps.",
     }
 

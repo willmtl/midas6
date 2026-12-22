@@ -7,13 +7,15 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS, _exit_sort_above
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 import rates as R
 
 COST, CAP0, MAXPOS, SPREAD = 0.003, 100_000.0, 8, 0.015
 try:
-    rdf = R.get_rates("5y"); col = min(rdf.columns, key=lambda c: rdf[c].dropna().mean())
+    rdf = R.get_rates("5y"); col = 'rate_3m' if 'rate_3m' in rdf.columns else min(rdf.columns, key=lambda c: rdf[c].dropna().mean())
     rff = (rdf[col] / 100.0) if rdf[col].dropna().mean() > 1 else rdf[col]
 except Exception:
     rff = None
@@ -39,7 +41,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -62,6 +64,8 @@ for tk, df in cd.items():
         if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
             continue
         xi = _exit_sort_above(df, p, 1)
+        if xi is None:  # still open at the data end
+            continue
         etf_on = pd.notna(e200.asof(d)) and e.asof(d) > e200.asof(d)
         spy_on = pd.notna(spy200.asof(d)) and spy.asof(d) > spy200.asof(d)
         trades.append({'entry': d, 'conv': 'A' if A[p] else 'B', 'ep': close[p], 'xp': close[xi], 'exit': idx[xi],

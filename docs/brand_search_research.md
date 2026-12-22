@@ -83,12 +83,45 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Opus leaves out brands it doesn't know (test group of 20 obscure brands: 2 answered, both private), and those were
   re-asked (paid) every run. Now a complete answer saves the left-out ones with owners [] ("model did not know"), not re-asked.
 - Study crash after the new mappings: a ticker's close held None / 0 (object dtype, ZeroDivisionError in `broken()`).
-  Prices now cast to numbers; a zero or missing close counts as a bad print in `broken()`.
+  Prices now cast to numbers; a zero or missing close counts as a bad print in `broken()`. Scan: `data.bars` returns
+  object-dtype prices for some tickers (AVG, SRR, RLRN, HSH, ARXT; others empty), with no None/0 in adj_close itself.
 
 ## Why people searched (sources tested 2026-12-22)
 - Google Trends rising related queries for the brand in a 3-week window around the spike, through the IPRoyal proxy:
   works for old weeks. chipotle 2015-10-25..2015-11-14 -> 'chipotle e coli', 'chipotle outbreak' (Breakout).
+- `spike_why` (2026-12-22): table `google_trends_spikewhy` (migration 0007). `brand_successes.py` queues every
+  60d success, every failure and 1,000 random others; the command fetches top + rising related queries for the week
+  before to the week after through IPRoyal (6 tries), then Haiku (batch) picks one reason: launch, scandal,
+  recall_safety, outage, earnings_stock, deal_promo, merger, bankruptcy_closing, lawsuit_regulation, ad_event,
+  viral_meme, seasonal, other. The study then shows reason as a trait.
 - EODHD news by ticker: nothing for CMG 2015-11 or RT 2009-03; AMC 2021-01 only generic headlines. Not usable before ~2018.
+
+## What the successes have in common (`brand_successes.py`, 2026-12-22, after relabel + brand_tickers)
+Report `engine/reports/brand_successes.txt`. 11,108 events with 60d data (last spike week 2026-09-14: later ones lack
+60 trading days), 10,650 with 180d. Success = vs SPY >= +20%, failure <= -20%. Edge = success % - failure %, per period.
+- 60d: success 9.8%, failure 9.6%, median -0.8%. 180d: 19.1% / 22.1%, median -2.4%.
+- Period dominates: before 2016 edge +3.1 (60d) / +4.7 (180d); 2016+ -2.5 / -10.6. Almost every trait is positive
+  before 2016 and negative after: no trait other than hindsight EPS holds in both halves at 180d.
+- Successes come with failures: volatility Q5 21.1% succ / 22.0% fail; Q1 calmest 2.5 / 1.7. Price < $5: 27.8 / 16.5
+  (edge +22.2 before 2016, -6.4 2016+). Momentum Q1 worst and Q5 best both 13-15% each way. Pure plays 12.3 / 13.0.
+  The successes are wild, cheap names, not better ones.
+- Consistently negative both periods: price > $100 (edge -3.8 / -3.9 at 60d, -8 / -13 at 180d); query words
+  'airlines', 'flight', 'status' (outages/delays).
+- Positive both periods (60d only, small n): words 'com' (138), 'recall' (73), 'menu' (144), 'login' (79); EPS beat
+  next report (hindsight, not tradable) +5.6 / +2.4; EPS miss 2016+ -11.7.
+- Repeat winners NFLX 17, ANF 13, NTDOY 12, AAPL 11, AMZN 11: big-name volatility, not a pattern.
+- Verdict: no tradable trait.
+- Reason (why people searched): first `spike_why` run hit a stack restart (`failed to resolve host 'db'`); rerun
+  fetched 2,086 of 2,086, Haiku batch msgbatch_01GcoHWjm74VVTXy9zrR83Kn labeled 3,136 of 3,151. Sample = all
+  successes + failures + 1,000 others, so rates are inflated: compare reasons with each other. 60d succ / fail %,
+  edge before 2016 / 2016+:
+  seasonal n1093 36/32 +17.7/-6.5; launch 504 34/31 +13.0/-6.0; ad_event 344 30/37 +7.0/-18.3; other 342 35/29 +8.2/+2.0;
+  earnings_stock 257 37/48 (median -14.1) -7.9/-11.0; outage 133 25/32 +8.6/-13.3; scandal 108 31/37 -2.5/-8.8;
+  deal_promo 102 47/31 +26.0/+5.8; lawsuit_regulation 76 26/37 -13.3/-8.7; bankruptcy_closing 51 45/37 +11.1/+4.2;
+  viral_meme 49 27/35 +42.9/-28.6; recall_safety 43 40/30 +5.3/+12.5; merger 34 21/53 (median -21.8) -42.9/-25.0.
+  Negative both periods: earnings_stock (searched because the stock moved: the move is already in), merger,
+  lawsuit_regulation, scandal. Positive both at 60d: deal_promo, recall_safety, bankruptcy_closing (n 43-102, all
+  turn negative or mixed at 180d in 2016+). Only `other` positive both periods at 180d. Too few events for a rule.
 
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy

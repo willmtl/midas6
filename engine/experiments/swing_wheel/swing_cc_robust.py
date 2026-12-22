@@ -1,0 +1,46 @@
+# Neighbours and per-year split of the swing_cc_intraday.py survivors: does the 1h pattern matter, or only a rich bid?
+# Per call: n / sum / mean / worst (% of entry); per trade: share >= +15% and worst trade after the overlay; P&L by year.
+import numpy as np, pandas as pd
+from engine.experiments.swing_wheel.swing_cc_intraday import G, FR_build, run, NY, green, earn_in, combined
+FR = FR_build()
+oos = G.d_in[list(FR)] >= '2024-01-01'
+base = G.r[list(FR)]
+def go(lbl, sig, opt=lambda iv, rv, prem: True):
+    r, calls = base.copy(), []
+    for i, (f, dc, en) in FR.items():
+        c = run(G.loc[i], f, dc, en, sig, opt); calls += c; r[i] += sum(z[1] for z in c)
+    if not calls: return print(lbl, 'no calls')
+    z = pd.DataFrame(calls, columns=['ts', 'pnl', 'worthless', 'prem', 'otm', 'exp', 'strike', 'bid'])
+    z['ts'] = pd.to_datetime(z.ts, utc=True).dt.tz_convert(NY)
+    y = z.groupby(z.ts.dt.year).pnl.sum() * 100
+    o = z.ts >= pd.Timestamp('2024-01-01', tz=NY)
+    h = lambda m, t: f"n {m.sum():3d} sum {z.pnl[m].sum() * 100:+6.1f} mean {z.pnl[m].mean() * 100 if m.any() else 0:+5.2f}% worst {z.pnl[m].min() * 100 if m.any() else 0:5.1f} big {(r[t] >= .15).mean() * 100:3.0f}% wt {r[t].min() * 100:5.1f}"
+    print(f"{lbl:40s} IS {h(~o, ~oos)} | OOS {h(o, oos)} | " + ' '.join(f"{a}:{b:+.1f}" for a, b in y.items()), flush=True)
+go('no calls', lambda f: f.rsi > 1e9)
+anyb = lambda f: f.rsi.notna()
+for p in (.005, .006, .007, .008, .01):
+    go(f'any 1h bar, bid >= {p:.1%}', anyb, lambda iv, rv, prem, p=p: prem >= p)
+    go(f'h1 2 green bars, bid >= {p:.1%}', green(2), lambda iv, rv, prem, p=p: prem >= p)
+    go(f'h1 3 green bars, bid >= {p:.1%}', green(3), lambda iv, rv, prem, p=p: prem >= p)
+    go(f'h1 RSI>70, bid >= {p:.1%}', lambda f: f.rsi > 70, lambda iv, rv, prem, p=p: prem >= p)
+    go(f'h1 RSI<40, bid >= {p:.1%}', lambda f: f.rsi < 40, lambda iv, rv, prem, p=p: prem >= p)
+for lv in (75, 78, 80, 82, 85):
+    go(f'h1 RSI>{lv}', lambda f, lv=lv: f.rsi > lv)
+# final rule: 2 green 1h bars and bid >= 0.7% of spot, or 1h RSI > 78; ex-2020 and the trades it hurts most
+def go2(lbl, years, no_earn=False):
+    r, calls = base.copy(), []
+    for i, (f, dc, en) in FR.items():
+        if G.d_in[i].year not in years: continue
+        keep = combined(G.loc[i], f, dc, en, no_earn=no_earn)
+        calls += keep; r[i] += sum(z[1] for z in keep)
+    m = G.d_in[list(FR)].dt.year.isin(years)
+    d = (r - base)[m]
+    print(f"{lbl:30s} trades {m.sum()} calls {len(calls)} sum {d.sum() * 100:+6.1f} big {(base[m] >= .15).mean() * 100:.0f}% -> {(r[m] >= .15).mean() * 100:.0f}% worst {base[m].min() * 100:.1f} -> {r[m].min() * 100:.1f} | most hurt: "
+          + ' '.join(f"{G.t[i]} {G.d_in[i]:%Y-%m-%d} {base[i] * 100:+.1f}->{r[i] * 100:+.1f}" for i in d.nsmallest(3).index))
+go2('combined, IS 2021-23 (ex-2020)', {2021, 2022, 2023})
+go2('combined, IS 2020-23', {2020, 2021, 2022, 2023})
+go2('combined, OOS 2024+', {2024, 2025, 2026})
+print('earnings in window:', sum(earn_in(G.t[i], z[0]) for i, (f, dc, en) in FR.items() for z in run(G.loc[i], f, dc, en, green(2), lambda iv, rv, prem: prem >= .007)), 'of the 2 green + 0.7% calls')
+go2('no earnings, IS 2020-23', {2020, 2021, 2022, 2023}, True)
+go2('no earnings, IS 2021-23', {2021, 2022, 2023}, True)
+go2('no earnings, OOS 2024+', {2024, 2025, 2026}, True)

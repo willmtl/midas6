@@ -152,7 +152,7 @@ print("\nPIT size by market trend, no RSI<25, +20 / 21d (idle in SPY)")
 q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
      for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k for n in [days(o, h, l, i, *X)]]
 for lo, hi in [(1, 1), (.5, 1), (.5, 1.5), (1, 1.5), (1, 2), (.5, 2)]:
-    w = {(x[3], x[0]): lo if up200.asof(x[0]) else hi for x in q}
+    w = {(x[3], x[0]): lo if up200.asof(x[0] - pd.Timedelta(days=1)) else hi for x in q}   # trend at the signal close, not the entry day's
     print(f"SPY>200d x{lo}, below x{hi}   " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True, w=w)]))
 
 print("\nPIT RSI<25 at a fraction of a slot (+20 / 21d, ranked, idle in SPY)")

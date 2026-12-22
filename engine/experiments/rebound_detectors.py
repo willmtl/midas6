@@ -18,7 +18,7 @@ if LONG:
 else:
     q = data.bars('QQQ', '1999-01-01')
     c, v = q.adj_close, q.volume
-vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().reindex(c.index).ffill()
+vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().reindex(c.index).ffill().shift()   # prior close: VIX closes at 16:15, after the 16:00 signal
 dd = c / c.rolling(252, min_periods=20).max() - 1
 lo60 = c.rolling(60).min()
 f20, f60 = c.shift(-20) / c - 1, c.shift(-60) / c - 1

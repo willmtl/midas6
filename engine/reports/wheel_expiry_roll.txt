@@ -1,0 +1,9 @@
+variant                            all CAGR/DD/Sharpe    IS                    OOS                   2021+
+current (fquote)                     31.50/-10.48/1.77   33.57/-10.48/1.83   28.87/ -9.56/1.68   26.33/ -9.56/1.69
+current + no roll day before expiry   31.50/-10.48/1.77   33.57/-10.48/1.83   28.87/ -9.56/1.68   26.33/ -9.56/1.69
+fquote reverted (old)                31.50/-10.48/1.77   33.57/-10.48/1.83   28.87/ -9.56/1.68   26.33/ -9.56/1.69
+current: rolls 64, assigned 16
+no roll day before expiry: rolls 64, assigned 16
+old: rolls 64, assigned 16
+daily return gap rule - current: sum 0.0 pts, days != 0: 0, top 5 days 2020-03-02 +0.00, 2020-03-03 +0.00, 2020-03-04 +0.00, 2020-03-05 +0.00, 2020-03-06 +0.00; top 5 share nan%
+by year: 2020 +0.0, 2021 +0.0, 2022 +0.0, 2023 +0.0, 2024 +0.0, 2025 +0.0, 2026 +0.0

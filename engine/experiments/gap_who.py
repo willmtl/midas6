@@ -24,7 +24,7 @@ TH = 0.0025
 gap = lambda b: b.adj_open / b.adj_close.shift() - 1
 q, spy = data.bars('QQQ', start='2020-06-01'), data.bars('SPY', start='2020-06-01')
 s = q.index
-w = weights(s, BIG, 'nport').shift()   # yesterday's weights
+w = weights(s, BIG, 'nport', pit=True).shift()   # yesterday's weights
 G = pd.DataFrame({k: gap(data.bars(k, start='2020-06-01')) for k in w.columns}).reindex(s).fillna(0)
 gq, gs = gap(q), gap(spy).reindex(s)
 mega = (w * G).sum(axis=1)

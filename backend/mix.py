@@ -1,4 +1,4 @@
-"""Mix: crash-bounce swing trades (drop + RSI playbook) with idle cash in the Mag 7 momentum book (top 2 by 126d, monthly, QQQ > 200d else cash).
+"""Mix: crash-bounce swing trades (drop + RSI playbook) with idle cash in the Mag 7 momentum book (top 2 by 126d, monthly, QQQ > 150d else cash).
 2013+, ranked, 0.2% cost. Swing universe: the ST list, or the Mag 7 only."""
 import pandas as pd, yfinance as yf
 from exits import bracket, days
@@ -9,7 +9,7 @@ from swing_scanner import ST, scan
 sw = trend(Q, "sma150")   # 150d: wins on Mag 7, PIT 10 and PIT 20 (mom_pit.py)
 mr = run(mom(P, sw=sw))   # momentum book daily returns, 2013+
 mb = (1 + mr).cumprod()
-qb = (1 + Q.pct_change().fillna(0) * sw.shift().fillna(False)).cumprod().loc["2013":]   # QQQ only above its 200d
+qb = (1 + Q.pct_change().fillna(0) * sw.shift().fillna(False)).cumprod().loc["2013":]   # QQQ only above its 150d
 U = sorted({t.replace(".", "-") for t in ST} | set(M7))
 px = yf.download(U, start="2011-01-01", progress=False, auto_adjust=True, group_by="ticker")
 tr = []

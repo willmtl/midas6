@@ -108,7 +108,7 @@ for name, mask in (("year " + str(y), df.index.year == y) for y in sorted(set(df
     print("  " + line(name, v[mask]))
 for name, mask in (("gap down < -0.5%", df.gap < -0.005), ("gap -0.5..0.5%", df.gap.abs() <= 0.005), ("gap up > 0.5%", df.gap > 0.005),
                    ("previous day down", df.prev_ret < 0), ("previous day up", df.prev_ret >= 0),
-                   ("IV above median", df.iv > df.iv.median()), ("IV below median", df.iv <= df.iv.median()),
+                   ("IV above median", df.iv > (ivm := df.iv.expanding(20).median().shift(1))), ("IV below median", df.iv <= ivm),   # median of past sessions only (was full-sample: look-ahead)
                    ("spread < 5% of bid", df.spread < 0.05), ("spread >= 5% of bid", df.spread >= 0.05)):
     print("  " + line(name, v[mask]))
 for wd, name in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri"]):

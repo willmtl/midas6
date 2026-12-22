@@ -147,7 +147,7 @@ def metrics(r, rf=0.0):
     dn = ex[ex < 0]
     so = ex.mean() / ((dn ** 2).sum() / len(ex)) ** .5 * 252 ** .5 if len(dn) else np.nan
     om = r[r > 0].sum() / -r[r < 0].sum() if (r < 0).any() else np.nan
-    dd = (eq / eq.cummax() - 1).min()
+    dd = (eq / eq.cummax().clip(lower=1) - 1).min()          # base 1 = the prior close (a first-day loss is a drawdown)
     mon = (1 + r).groupby(r.index.to_period("M")).prod() - 1
     cv = r[r <= r.quantile(.05)].mean()
     return dict(CAGR=100 * cagr, vol=100 * r.std() * 252 ** .5, Sharpe=sh, Sortino=so, Omega=om, MaxDD=100 * dd,

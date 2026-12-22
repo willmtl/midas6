@@ -14,7 +14,7 @@ from engine import data, metrics
 
 COST = 1e-4
 TK = ('QQQ', 'QLD', 'TQQQ', 'UPRO', 'TMF', 'BIL', 'AGG', 'ZROZ')
-px = pd.DataFrame({t: data.bars(t, start='2016-12-01')['adj_close'] for t in TK}).dropna()
+px = pd.DataFrame({t: data.bars(t, start='2015-10-01')['adj_close'] for t in TK}).dropna()
 r = px.pct_change().fillna(0)
 q = px.QQQ
 
@@ -74,11 +74,12 @@ strat['9sig'] = ninesig()
 for t in ('QQQ', 'QLD', 'TQQQ'):
     strat[f'B&H {t}'] = r[t]
 
-start = r.index[200]
+start = r.index[r.index < '2017'][-1]                    # base = last 2016 close; SMA250 warm by then
+y21 = r.index[r.index < '2021'][-1]
 print(f"from {start.date()}; wheel live reference CAGR 31.31%")
 for name, x in strat.items():
-    line = f"{name:16s}"
-    for part, m in (('all', slice(start, None)), ('<2021', slice(start, '2020-12-31')), ('2021+', slice('2021-01-01', None))):
-        s = metrics.stats((1 + x[m]).cumprod())
+    line, e = f"{name:16s}", (1 + x).cumprod()
+    for part, m in (('all', slice(start, None)), ('<2021', slice(start, '2020-12-31')), ('2021+', slice(y21, None))):
+        s = metrics.stats(e[m])                              # each window starts at its base (prior close)
         line += f" | {part:5s} CAGR {s['cagr']*100:5.1f}% Shp {s['sharpe']:.2f} DD {s['max_dd']*100:6.1f}%"
     print(line)

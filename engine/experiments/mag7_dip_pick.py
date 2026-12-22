@@ -1,6 +1,6 @@
 """Which Mag 7 name to buy in a QQQ dip (follow-up to mag7_rebound_fundamentals: the deepest own fall bounced most).
 Episodes: QQQ closes >= dd below its running high (10% and 7%); the episode ends at a new QQQ high. Entries: "dip" =
-the first close at -dd (tradable, still falling), "bounce" = first close 10% above the low (tradable), "trough"
+the first close at -dd (tradable, still falling), "bounce" = first close 10% above the running low after the dip (tradable), "trough"
 (hindsight). Pick rules, all read at the entry close: fall = deepest drop from its own high since the QQQ peak,
 beta = 252d beta to QQQ, asym = 252d up-day minus down-day beta, vol = 60d realized vol, rs = best 60d return before entry (strongest), fund_best /
 fund_worst = EDGAR composite (Mag 7 only). Benchmarks: ew = equal-weight basket, QQQ. Holds: 20/60/120 sessions and
@@ -24,7 +24,7 @@ def episodes(qqq, dd):
         d = dds[s.index]
         if d.min() > -dd:
             continue
-        tr = s.idxmin(); hit = s[tr:][s[tr:] >= s.min() * 1.10]
+        tr = s.idxmin(); hit = s[(s >= s.cummin() * 1.10) & (s.index >= d[d <= -dd].index[0])]   # running low: the final trough is hindsight
         out.append((qqq[:s.index[0]].index[-2], d[d <= -dd].index[0], tr, hit.index[0] if len(hit) else None, s.index[-1]))
     return out
 

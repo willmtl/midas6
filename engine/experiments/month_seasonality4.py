@@ -57,7 +57,7 @@ def perf(df, skip, cost=0.0):
     sw = np.abs(np.diff(np.r_[0, skip.astype(int)]))
     r = r - sw * cost
     eq = np.cumprod(1 + r)
-    return dict(cagr=eq[-1] ** (12 / len(r)) - 1, dd=(eq / np.maximum.accumulate(eq) - 1).min(),
+    return dict(cagr=eq[-1] ** (12 / len(r)) - 1, dd=(eq / np.maximum(np.maximum.accumulate(eq), 1) - 1).min(),
                 sw=sw.sum() / (len(r) / 12), inm=1 - skip.mean())
 
 

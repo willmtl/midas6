@@ -20,7 +20,7 @@ T = pd.read_csv('engine/.cache/swing_trades.csv', parse_dates=['d_in', 'd_out'])
 T = T[(T.d_in > sess[1]) & T.d_in.isin(sess) & T.d_out.isin(sess)]
 T['sig'] = [sess[sess.get_loc(d) - 1] for d in T.d_in]
 def st(x):
-    r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 def basket(g, v):                                     # value path from the entry open to the last exit's close
     idx = sess[sess.get_loc(g.d_in.iloc[0]):sess.get_loc(g.d_out.max()) + 1]; val = pd.Series(0.0, idx)

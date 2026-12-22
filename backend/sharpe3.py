@@ -40,7 +40,7 @@ def st(x):
         return np.nan, np.nan, np.nan
     eq = (1 + x).cumprod()
     yrs = len(x) / 252
-    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax() - 1).min(), x.mean() / x.std() * 252 ** .5
+    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax().clip(lower=1) - 1).min(), x.mean() / x.std() * 252 ** .5
 
 
 def line(k, x):
@@ -251,7 +251,7 @@ for c in (1, .3, .2, .1):
     port = pd.concat(parts)
     yr = port.groupby(port.index.year).apply(lambda r: r.mean() / r.std() * 252 ** .5).round(2).to_dict()
     eq = (1 + port).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
-    print(f"cap {c}: 2021+ S{port.mean() / port.std() * 252 ** .5:.2f} 2023+ S{port['2023':].mean() / port['2023':].std() * 252 ** .5:.2f} monthly 2023+ {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} DD {(eq / eq.cummax() - 1).min():.0%} | {yr}")
+    print(f"cap {c}: 2021+ S{port.mean() / port.std() * 252 ** .5:.2f} 2023+ S{port['2023':].mean() / port['2023':].std() * 252 ** .5:.2f} monthly 2023+ {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min():.0%} | {yr}")
 s21 = w["2021":]; print(f"stack alone 2021+ S{s21.mean() / s21.std() * 252 ** .5:.2f}")
 
 # round 9: long-vol tail hedge. A hedge h raises Sharpe only if its Sharpe > corr * stack Sharpe
@@ -434,3 +434,82 @@ print("corr all / OOS:", {t: (round(w.corr(U16[t]), 2), round(w["2023":].corr(U1
 print(f"XLE wheel corr with stack {w.corr(V['XLE down']):.2f} vs XLE underlying {w.corr(U16['XLE']):.2f}")
 eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
 print(f"eq-risk basket of the 14 underlyings: corr stack {w.corr(eb):.2f} (OOS {w['2023':].corr(eb['2023':]):.2f})")
+
+# round 17: real ETF wheel basket (14 non-correlated ETFs, "down" rule, ThetaData chains). weight picked on 2020-03..2022 only
+print("\n== round 17: ETF wheel basket on the round-4 pick ==")
+E6 = pd.read_csv("_wheel_div6.csv", index_col=0, parse_dates=True).pct_change().reindex(w.index).fillna(0)
+for k in E6:
+    c_, dd, sh = st(E6[k]); print(f"  {k:10} S{sh:5.2f} cagr {c_:6.1%} dd {dd:5.0%} corr stack {w.corr(E6[k]):.2f} p4 {p4.corr(E6[k]):.2f}")
+b6 = E6.mean(1)
+print(f"basket corr stack {w.corr(b6):.2f} p4 {p4.corr(b6):.2f} (OOS {p4['2023':].corr(b6['2023':]):.2f})"); line("ETF wheel basket", b6)
+ks = (0, .1, .25, .5, .75, 1, 1.5)
+for k in ks:
+    line(f"p4 + ETF basket {k}", p4 + k * b6)
+sr = lambda x: x.mean() / x.std() * 252 ** .5
+kb = max(ks, key=lambda k: sr((p4 + k * b6)["2020-03-03":"2022"]))
+pk = p4 + kb * b6
+print(f"IS-picked k {kb}: OOS S {sr(pk['2023':]):.2f} vs p4 {sr(p4['2023':]):.2f}; weekly OOS {sr(pk['2023':].resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f}")
+print("by year:", {y: round(sr(g), 2) for y, g in pk.groupby(pk.index.year)})
+for n in (5, 10):  # tails: drop the n best days of the blend, OOS
+    o = pk["2023":]; print(f"OOS minus {n} best days S {sr(o.drop(o.nlargest(n).index)):.2f} (p4 {sr(p4['2023':].drop(p4['2023':].nlargest(n).index)):.2f})")
+
+# round 18: own managed-futures trend (yfinance continuous front months, unadjusted rolls): sign of 60d and 250d return, 10% vol target per market, 2 bp per unit turnover
+print("\n== round 18: futures trend (CTA) ==")
+FU = "ES NQ YM RTY ZN ZB ZF GC SI HG PL CL NG HO RB ZC ZS ZW KC SB CC CT LE HE 6E 6J 6B 6A 6C 6S".split()
+FP = yf.download([f + "=F" for f in FU], start="2015-01-01", progress=False, auto_adjust=True)["Close"].ffill()
+FR = FP.pct_change().clip(-.2, .2)  # clip roll jumps
+vol = FR.ewm(span=60).std() * 252 ** .5
+for L in ((60,), (250,), (60, 250)):
+    sig = sum(np.sign(FP / FP.shift(l) - 1) for l in L) / len(L)
+    pos_ = (sig * .1 / vol).clip(-3, 3).shift()
+    ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
+    ct = ct * .1 / (ct[:"2022"].std() * 252 ** .5)  # scale to 10% vol (IS vol: the k pick below must not see 2023+)
+    print(f"trend {L}: corr stack {w.corr(ct):.2f} p4 {p4.corr(ct):.2f} (OOS {p4['2023':].corr(ct['2023':]):.2f})"); line(f"CTA {L}", ct)
+    ks18 = (0, .25, .5, 1, 1.5, 2)
+    for k in ks18[1:]:
+        line(f"p4 + CTA{L} {k}", p4 + k * ct)
+    kb = max(ks18, key=lambda k: sr((p4 + k * ct)["2020-03-03":"2022"]))
+    pk = p4 + kb * ct; o = pk["2023":]
+    print(f"IS-picked k {kb}: OOS {sr(o):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f}")
+
+# round 19: calendar / overnight anomalies (SPY QQQ IWM, yfinance OHLC). turn-of-month = last day + first 3 days; overnight = buy close sell open, 1 bp per side
+print("\n== round 19: calendar and overnight ==")
+O3 = yf.download("SPY QQQ IWM".split(), start="2015-01-01", progress=False, auto_adjust=True)
+R19 = {}
+for t in "SPY QQQ IWM".split():
+    c, o = O3["Close"][t], O3["Open"][t]
+    r = c.pct_change()
+    m = pd.Series(c.index.to_period("M"), index=c.index)
+    dn = m.groupby(m).cumcount(); last = m != m.shift(-1)
+    R19[f"{t} turn-of-month"] = r.where(last.shift(fill_value=False) | (dn < 3) & (dn > 0) | last, 0) - .0001 * (last | (dn == 2)).astype(int)
+    R19[f"{t} overnight"] = o / c.shift() - 1 - .0002
+R19 = pd.DataFrame(R19).reindex(w.index).fillna(0)
+for k in R19:
+    z = R19[k] * .1 / (R19[k][:"2022"].std() * 252 ** .5)  # IS vol scale
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+
+# round 20: point-in-time equity factors long/short (EDGAR avail_date, DB candles incl. delisted) from sharpe3_factors.py -> _eq_factor.csv
+print("\n== round 20: PIT equity factors ==")
+R20 = pd.read_csv("_eq_factor.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
+for k in R20:
+    z = R20[k] * .1 / (R20[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
+for lab, x in (("p4", p4), ("p4 + .5 EY", p4 + .5 * z)):
+    o = x["2023":]
+    print(f"{lab:12} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")
+
+# round 21: short-term reversal (5d, weekly) and earnings drift (SUE on net income) from sharpe3_factors2.py -> _eq_factor2.csv
+print("\n== round 21: reversal and earnings drift ==")
+R21 = pd.read_csv("_eq_factor2.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
+for k in R21:
+    z = R21[k] * .1 / (R21[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
+z2 = R21["reversal 5d weekly"] * .1 / (R21["reversal 5d weekly"].std() * 252 ** .5)
+for lab, x in (("p4 + .5 EY", p4 + .5 * z), ("p4 + .5 EY + .5 REV", p4 + .5 * z + .5 * z2), ("p4 + .5 EY + 1 REV", p4 + .5 * z + z2)):
+    o = x["2023":]
+    print(f"{lab:20} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")

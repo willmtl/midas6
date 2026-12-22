@@ -13,7 +13,7 @@ for d in bt.sessions:
     cc, pp = c[c.expiration == ex], p[p.expiration == ex]
     k = cc.strike.iloc[(cc.strike - S).abs().argmin()]; a, b = cc[cc.strike == k], pp[pp.strike == k]
     later = t.close.index[t.close.index <= ex]
-    if b.empty or later[-1] <= d: continue
+    if b.empty or ex > t.close.index[-1] or later[-1] <= d: continue   # expiry past the data end: payoff unknown
     mv = abs(t.close[later[-1]] - k)
     ask, mid = a.ask.iloc[0] + b.ask.iloc[0], (a.bid.iloc[0] + a.ask.iloc[0] + b.bid.iloc[0] + b.ask.iloc[0]) / 2
     rows.append(dict(d=d, win=bool(blk[d]), iv=a.iv.iloc[0], long_ask=(mv - ask) / S * 100, long_mid=(mv - mid) / S * 100,

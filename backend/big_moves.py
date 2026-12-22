@@ -76,7 +76,7 @@ print(f"{'setup':<42}{'n':>6}{'/stk/yr':>8}{'21d%':>6}{'42d%':>6}{'med':>6}{'>=1
       f"{'hi+20':>6}{'brkt%':>6}{'bwin':>5}{'99-12':>7}{'13-26':>6}{'hiVol>=20':>10}")
 for lab, x in r.groupby("lab", sort=False):
     v, late = x[hiv[x.index]], x.date.dt.year >= 2013
-    print(f"{lab:<42}{len(x):>6}{len(x) / len(ST) / 26:>8.2f}{x.r21.mean():>6.1f}{x.r42.mean():>6.1f}{x.r42.median():>6.1f}"
+    print(f"{lab:<42}{len(x):>6}{len(x) / len(ST) / ((r.date.max() - r.date.min()).days / 365.25):>8.2f}{x.r21.mean():>6.1f}{x.r42.mean():>6.1f}{x.r42.median():>6.1f}"
           f"{pct(x.r42 >= 10):>6.0f}{pct(x.r42 >= 20):>6.0f}{pct(x.r42 <= -10):>6.0f}{pct(x.mx >= 20):>6.0f}"
           f"{x.br.mean():>6.1f}{pct(x.br > 0):>5.0f}{x[~late].br.mean():>7.1f}{x[late].br.mean():>6.1f}{pct(v.r42 >= 20):>10.0f}")
 

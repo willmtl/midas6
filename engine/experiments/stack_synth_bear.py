@@ -55,7 +55,8 @@ def stack(m, start, end=None, legs='A3DH'):
                 else: H = None
         if H is not None and mark(i, H['legs']) >= 4 * H['debit']:   # take profit, wait for the next monthly buy
             cash += mark(i, H['legs']) - COST * p * H['nl']; H = None; hbuy = None
-        eq_now = cash + sh * p
+        eq_now = cash + sh * p + sum(mark(i, L['legs']) for L in (A, D, H) if L) \
+            - (opt[3] * bsT(p, opt[0], sv, ri, opt[1], max(opt[2] - i, 0) * 1.4 / 365) if opt else 0.0)   # marked book, as in eq
         if opt is None and i + 5 < len(s) and sh > 0 and (p < s.iloc[i - 1]):
             k = kdelta(p, sv, ri, 'C', 0.5, 7 / 365); cash += bsT(p, k, sv, ri, 'C', 7 / 365) * sh; opt = (k, 'C', i + 5, sh)
         elif opt is None and i + 5 < len(s) and sh == 0:

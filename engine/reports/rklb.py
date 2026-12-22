@@ -21,5 +21,5 @@ q = bt.t['QQQ'].ind
 eq, _ = wheel(bt, 'QQQ', (q.adj < ind.ema(q.adj, 50)) & (q.isortino < 0) & (q.adj < bt.t['QQQ'].bars.adj_open), True, 0.20, dte=7, exp_same=True, cd=0.5)
 s = stats(eq); res['QQQ wheel same period'] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, eq.iloc[-1] / 1e6, 0)
 for y in range(2021, 2027):
-    a = bh[str(y)]; print('year', y, 'RKLB %+.0f%%' % ((a.iloc[-1] / a.iloc[0] - 1) * 100), 'dd %.0f%%' % ((a / a.cummax() - 1).min() * 100))
+    a = bh[:str(y)].iloc[-len(bh[str(y)]) - 1:]; print('year', y, 'RKLB %+.0f%%' % ((a.iloc[-1] / a.iloc[0] - 1) * 100), 'dd %.0f%%' % ((a / a.cummax() - 1).min() * 100))
 print(pd.DataFrame(res, index=['cagr', 'sharpe', 'max_dd', 'x money', 'assigned']).T.round(2).to_string())

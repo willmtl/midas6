@@ -60,7 +60,7 @@ def scores(px, ret, qr, i, peak):
 
 def stats(r):
     eq = (1 + r).cumprod(); yrs = len(r) / 252
-    return f"{eq.iloc[-1] ** (1 / yrs) - 1:+6.1%} Sh {r.mean() / r.std() * 252 ** .5:4.2f} DD {(eq / eq.cummax() - 1).min():6.1%}"
+    return f"{eq.iloc[-1] ** (1 / yrs) - 1:+6.1%} Sh {r.mean() / r.std() * 252 ** .5:4.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min():6.1%}"
 
 
 def hedged(p, rv, m, ivx, h=None, hrv=None, beta=1.0):
@@ -81,7 +81,7 @@ def hedged(p, rv, m, ivx, h=None, hrv=None, beta=1.0):
 
 
 def mdd(r):
-    eq = (1 + r).cumprod(); return (eq / eq.cummax() - 1).min()
+    eq = (1 + r).cumprod(); return (eq / eq.cummax().clip(lower=1) - 1).min()
 
 
 def dd_fixes(bk, full):

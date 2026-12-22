@@ -73,10 +73,10 @@ for l in sorted(log, key=lambda l: l[0]):
         T[tk].append([d(day), kind, s["k"], None, None, round(e[day]), f"Expiry: {tk} closed {S[day]:.2f}, above the {s['k']:g} call strike: "
                       f"shares sold at {s['k']:g} (cost {basis.get(tk, 0):.2f}). Slot free."])
     elif kind == "sold":
-        s = open_.pop(tk, None)
-        T[tk].append([d(day), "sold shares", None, None, None, round(e[day]), f"RSI cross-down signal again on {d(day)} "
-                      f"(RSI {x.rsi[day]:.1f} under signal {x.sg[day]:.1f}, under 50) with the close {S[day]:.2f} above the cost "
-                      f"{basis.get(tk, 0):.2f}: sell the shares next session{' and buy back the call (in profit)' if s else ''}. Slot free."])
+        s = open_.pop(tk, None); sd = prev(day)                    # logged on the fill session; the signal is the session before
+        T[tk].append([d(day), "sold shares", None, None, None, round(e[day]), f"RSI cross-down signal again on {d(sd)} "
+                      f"(RSI {x.rsi[sd]:.1f} under signal {x.sg[sd]:.1f}, under 50) with the close {S[sd]:.2f} above the cost "
+                      f"{basis.get(tk, 0):.2f}: shares sold at this session's close {S[day]:.2f}{' and the call (in profit) bought back' if s else ''}. Slot free."])
 for tk in list(open_):
     expire(tk, e.index[-1])
 names = {}

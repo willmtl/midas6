@@ -3,7 +3,7 @@
 Scope: the 99 unticked lines of `docs/things_to_try.md`, except items 47-58 (ThetaData session owned elsewhere).
 Pass rule: same sign and |t|>2 in IS 2020-23 and OOS 2024+, plus BH q<0.10 across the item's tests. PIT top-500 universe, delisted names kept, last full month Nov 2026.
 
-Counts: (a) already answered or partly answered 10 · (b) run now 16 · (c) blocked 30 (21 of them need ThetaData chains) · not done (time-box or engineering) 15 · excluded 47-58.
+Counts: (a) already answered or partly answered 10 · (b) run now 16, plus 4 studies and 9 tooling lines in the second pass (below) · (c) blocked 30 (21 of them need ThetaData chains) · excluded 47-58.
 
 ## (b) Run now
 
@@ -47,6 +47,14 @@ Counts: (a) already answered or partly answered 10 · (b) run now 16 · (c) bloc
 
 **Needs ThetaData option chains:** 19, 20, 21, 22, 40 (replay), 41, 47-58, 61, 63, 64, 65, 66, 67, and the option parts of 62 and 68.
 
-## Not done (time-box or engineering)
+## Second pass (formerly "not done")
 
-3 (full), 6 (full), 8, 9 (semis peers, testable with EODHD earnings), 10, 59 and the seven engineering lines.
+| item | result | report |
+|---|---|---|
+| 3 market similarity (full) | refuted; 0/12 analog-session tests pass (12-feature daily market state, nearest past sessions vs unconditional) | [ttt_3](ttt_3_market_similarity_full.md) |
+| 6 counterfactual (flagship) | the timing is not luck: delay 1/5 days OOS -1.1/-1.6 pp/month (t -1.95/-1.25) vs IS ~0; SPY instead -3.2/-5.8 (pass); ETF-only fails IS. Wheel part blocked (chains, fill logs) | [ttt_6](ttt_6_counterfactual.md) |
+| 8 registry | `backend/ttt_registry.py` + `engine/registry/studies.jsonl` (11 studies); old put-sale studies findable but none records commit, data version or variant count | [ttt_8](ttt_8_registry.md) |
+| 9 semis earnings contagion | same-day peer move passes (simultaneous, not tradable); the 5/21-day drift fails (equip d21 t -0.96/-1.05, chips -0.05/-1.09) | [ttt_9](ttt_9_earnings_contagion.md) |
+| 10 briefing | `backend/ttt_10_briefing.py`: flags 5 stale inputs on 2026-12-22; live positions not available | [ttt_10](ttt_10_briefing.md) |
+| 59 corporate actions | DB-adjusted = raw re-adjusted (rank corr 0.98-0.99, same verdicts); raw unadjusted flips IS signs; $5 filter needs the traded price; 0/104 unadjusted splits in the DB | [ttt_59](ttt_59_corporate_actions.md) |
+| engineering (7 lines) | runner + variant tracking (registry), duplicate-script audit (root is authoritative), root README, engine README section, `forward_marks.py`, `test_ttt_regressions.py` | [duplicates](ttt_eng_duplicate_scripts.md) |

@@ -41,7 +41,7 @@ def returns():
 def main():
     q, r, earn = returns()
     sess = q.index
-    w = weights(sess, BIG, "nport").reindex(sess).ffill()
+    w = weights(sess, BIG, "nport", pit=True).reindex(sess).ffill()
     qr = q.pct_change()
     F = pd.DataFrame({"d0": qr, "f1": fwd(q, 1), "f5": fwd(q, 5), "f7": fwd(q, 7),
                       "min7": q[::-1].rolling(7, min_periods=7).min()[::-1].shift(-1) / q - 1,

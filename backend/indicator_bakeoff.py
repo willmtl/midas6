@@ -263,7 +263,7 @@ def build():
         tot = float(np.prod(1 + r) - 1) * 100
         sp = float(np.prod(1 + np.asarray(spies)) - 1) * 100
         sh_ = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
         return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh_, 2), dd=round(dd, 1),
                     months=len(r))
 
@@ -278,7 +278,7 @@ def build():
     base_ov = dict(total=round(float(np.prod(1 + br) - 1) * 100, 1),
                    vs_spy=round(float(np.prod(1 + br) - 1) * 100 - float(np.prod(1 + np.asarray(bspies)) - 1) * 100, 1),
                    sharpe=round(float(br.mean() / br.std() * np.sqrt(12)), 2),
-                   dd=round(float(((np.cumprod(1 + br) / np.maximum.accumulate(np.cumprod(1 + br))) - 1).min() * 100), 1),
+                   dd=round(float(((np.cumprod(1 + br) / np.maximum(np.maximum.accumulate(np.cumprod(1 + br)), 1)) - 1).min() * 100), 1),
                    months=len(br))
 
     results = {}

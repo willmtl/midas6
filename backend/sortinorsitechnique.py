@@ -149,12 +149,14 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
     total = float(eq.iloc[-1] - 1) * 100; yrs = (days[-1] - days[1]).days / 365.25
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    dd = float((eq / eq.cummax().clip(lower=1) - 1).min()) * 100
     inv = float((dcnt[1:] > 0).mean()) * 100; avg = float(dcnt[dcnt > 0].mean()) if (dcnt > 0).any() else 0.0
     corr = None
     if flm:
-        mo = (1 + pr).resample("ME").prod() - 1; idx = [str(x.date()) for x in mo.index]
-        fv = np.array([flm.get(d, np.nan) for d in idx]); mv = mo.values.astype(float)
+        mo = (1 + pr).resample("ME").prod() - 1
+        # flagship monthly_net is labelled by FORMATION date (month M label = return earned in M+1): shift +1 month
+        fser = pd.Series({pd.Timestamp(d).to_period("M") + 1: float(r) for d, r in flm.items()})
+        fv = np.array([fser.get(x.to_period("M"), np.nan) for x in mo.index], dtype=float); mv = mo.values.astype(float)
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
@@ -198,10 +200,10 @@ def run_concentrated(sig_np, cross_np, rank_np, exit_np, scl, days, del_sector, 
                 trail_hit = trail_pct > 0 and px[t, c] <= openpos[c]["hi"] * (1.0 - trail_pct)
             else:
                 trail_hit = False
-            if ei < t and (bool(exit_np[t, c]) or trail_hit or t >= last_valid[c]):
+            if ei < t and (bool(exit_np[t - 1, c]) or trail_hit or t >= last_valid[c]):   # exit signal on the prior close, filled at this close (as entries)
                 xr = min(t, last_valid[c]); ret = px[xr, c] / openpos[c]["ep"] - 1.0
                 daily[xr] -= (cost_bps / 1e4) / maxpos                                      # exit transaction cost (per slot)
-                is_bank = (t >= last_valid[c]) and not bool(exit_np[t, c]) and (cols[c] in bankrupt_tk) and (last_valid[c] < n - 3)
+                is_bank = (t >= last_valid[c]) and not bool(exit_np[t - 1, c]) and (cols[c] in bankrupt_tk) and (last_valid[c] < n - 3)
                 if is_bank:
                     ret = -1.0
                 trades.append(dict(ticker=cols[c], date=str(days[ei].date()), exit=str(days[min(t, last_valid[c])].date()),
@@ -224,12 +226,14 @@ def run_concentrated(sig_np, cross_np, rank_np, exit_np, scl, days, del_sector, 
     total = float(eq.iloc[-1] - 1) * 100; yrs = (days[-1] - days[1]).days / 365.25
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100 if total > -100 else -100.0
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    dd = float((eq / eq.cummax().clip(lower=1) - 1).min()) * 100
     inv = float((dcnt[1:] > 0).mean()) * 100; avg = float(dcnt[dcnt > 0].mean()) if (dcnt > 0).any() else 0.0
     corr = None
     if flm:
-        mo = (1 + pr).resample("ME").prod() - 1; idx = [str(x.date()) for x in mo.index]
-        fv = np.array([flm.get(d, np.nan) for d in idx]); mv = mo.values.astype(float)
+        mo = (1 + pr).resample("ME").prod() - 1
+        # flagship monthly_net is labelled by FORMATION date (month M label = return earned in M+1): shift +1 month
+        fser = pd.Series({pd.Timestamp(d).to_period("M") + 1: float(r) for d, r in flm.items()})
+        fv = np.array([fser.get(x.to_period("M"), np.nan) for x in mo.index], dtype=float); mv = mo.values.astype(float)
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)

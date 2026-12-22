@@ -4,7 +4,9 @@ get_shares_full empty for ETFs). Polygon's dated ticker-details endpoint returns
 `share_class_shares_outstanding` that updates DAILY with creations/redemptions, so:
 
   flow_shares_t = shares_out_t - shares_out_{prev trading day}   (creation units, +in / -out)
-  flow_usd_t    = flow_shares_t * close_t                        (dollar flow; close = DB adj close)
+  flow_usd_t    = flow_shares_t * close_t                        (dollar flow; close = DB adj close x splits
+                                                                  after t = as-traded, the basis of shares_out)
+  A split between the two days rescales the prior count (prev x ratio) so the split is not a fake creation.
   flow_pct_t    = flow_shares_t / shares_out_{prev}              (price-independent, the clean signal)
 
 Backfills to core.ETFFlow, HARD RULE full 5y history, idempotent (recomputes diffs from the stored share
@@ -26,6 +28,7 @@ django.setup()
 
 import datetime as dt  # noqa: E402
 import config  # noqa: E402
+import price_basis  # noqa: E402
 from trend_stock_studies import CRYPTO  # noqa: E402
 from seq_fundamental_study import load_candles  # noqa: E402
 from core.models import ETFFlow  # noqa: E402
@@ -69,7 +72,11 @@ def month_end_dates(years=5):
     import pandas as pd
     ds = trading_dates(years)
     s = pd.Series(1, index=pd.DatetimeIndex(ds))
-    return [ts.date() for ts in s.groupby([s.index.year, s.index.month]).apply(lambda g: g.index.max())]
+    out = [ts.date() for ts in s.groupby([s.index.year, s.index.month]).apply(lambda g: g.index.max())]
+    last = pd.Timestamp(ds[-1])
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():   # data ends mid-month: no partial
+        out = out[:-1]                                                              # month stored as a month-end
+    return out
 
 
 def etf_universe():
@@ -89,11 +96,26 @@ def _close_maps(tickers):
     return out
 
 
+def _split_maps(tickers):
+    """ticker -> split map {date str: ratio} (price_basis cache; fetched for uncached tickers)."""
+    try:
+        sp = price_basis.refresh_splits(tickers)
+    except Exception:
+        sp = price_basis.load_splits()
+    return {t: sp.get(t) or {} for t in tickers}
+
+
+def _fsplit(spmap, d):
+    """product of split ratios STRICTLY AFTER date d: adj close x this = as-traded close (shares_out's basis)."""
+    return float(price_basis._future_split_factor(spmap, __import__("pandas").DatetimeIndex([d])).iloc[0])
+
+
 def backfill(tickers=None, dates=None, jobs=8, save=True, skip_min=None, full_replace=True):
     tickers = tickers or etf_universe()
     dates = dates or trading_dates()
     dstr = [d.isoformat() for d in dates]
     closes = _close_maps(tickers) if save else {}
+    splits = _split_maps(tickers) if save else {}
     if skip_min:
         have = {r["ticker"]: r["n"] for r in
                 ETFFlow.objects.filter(ticker__in=tickers).values("ticker").annotate(n=__import__("django").db.models.Count("*"))}
@@ -117,25 +139,28 @@ def backfill(tickers=None, dates=None, jobs=8, save=True, skip_min=None, full_re
             continue
         # order by date, compute diffs vs prior STORED trading day
         ser = sorted(shares.items())          # [(date_str, shares), ...]
-        cmap = closes.get(tk, {})
+        cmap, spmap = closes.get(tk, {}), splits.get(tk, {})
         objs = []
         # a --days window diffs its first day against the last stored day, not None (that nulled the
         # oldest day's flow every night)
-        prev = None if full_replace else ETFFlow.objects.filter(ticker=tk, date__lt=ser[0][0]).order_by(
-            "-date").values_list("shares_out", flat=True).first()
+        last = None if full_replace else ETFFlow.objects.filter(ticker=tk, date__lt=ser[0][0]).order_by(
+            "-date").values_list("date", "shares_out").first()
+        prev_d, prev = last if last else (None, None)
         for dstr_i, sh in ser:
             dd = dt.date.fromisoformat(dstr_i)
             fsh = fusd = fpct = None
+            f_dd = _fsplit(spmap, dd)
             if prev is not None:
-                fsh = sh - prev
-                if prev:
-                    fpct = fsh / prev
+                base = prev * _fsplit(spmap, prev_d) / f_dd   # prior count in today's share units (split in between)
+                fsh = round(sh - base)
+                if base:
+                    fpct = fsh / base
                 cl = cmap.get(dd)
                 if cl is not None:
-                    fusd = fsh * cl
+                    fusd = fsh * cl * f_dd                     # as-traded close: same basis as the as-reported shares
             objs.append(ETFFlow(ticker=tk, date=dd, shares_out=sh, close=cmap.get(dd),
                                 flow_shares=fsh, flow_usd=fusd, flow_pct=fpct))
-            prev = sh
+            prev_d, prev = dd, sh
         if save:
             with transaction.atomic():
                 if full_replace:

@@ -32,7 +32,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0, avg_names=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -98,14 +98,13 @@ def build():
             "hi_short_cheap": [t for t in elig if spv[t] >= HI_SHORT and pbv[t] <= pb_cheap],
             "most_shorted_cheap": [t for t in elig if spv[t] >= hi_cut and pbv[t] <= pb_cheap],
         }
-        ok = False
+        row = {}
         for k in variants:
             rr = rets(sel[k])
-            if rr:
-                port[k].append(float(np.mean(rr))); nnm[k].append(len(rr)); ok = True
-            else:
-                port[k].append(0.0); nnm[k].append(0)
-        if ok:
+            row[k] = (float(np.mean(rr)), len(rr)) if rr else (0.0, 0)
+        if any(n for _, n in row.values()):  # append only kept months, so port[k] stays aligned with spies
+            for k in variants:
+                port[k].append(row[k][0]); nnm[k].append(row[k][1])
             spies.append(float(sp))
 
     print(f"\n=== SHORT INTEREST STANDALONE (own selector, $5M floor, {len(spies)} months) ===", flush=True)

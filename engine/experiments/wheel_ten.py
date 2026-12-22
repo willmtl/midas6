@@ -59,7 +59,7 @@ def puts_of(log):
     """(sale day, strike, expiration session, finished ITM) per put sold, held to expiry whatever the wheel did."""
     out = []
     for l in log:
-        if l[1] == 'sold P':
+        if l[1] == 'sold P' and pd.Timestamp(l[4]) <= sess[-1]:   # expiry past the data end: outcome unknown
             k = np.searchsorted(sess, l[4], side='right') - 1
             out.append((l[0], l[2], sess[k], S[sess[k]] < l[2]))
     return pd.DataFrame(out, columns=['d', 'k', 'x', 'itm'])
@@ -239,8 +239,8 @@ Status: lead, not in live.</p>""".replace('{yr}', yr)
             out[yr] = cand[best].diff().fillna(cand[best]).values[yr]
         print('  picks', {y: f'{o:.0%}/{k}x' for y, (o, k) in pick_.items()})
         w = e0 + out.cumsum(); fx = e0 + cand[(0.02, 3)]
-        show('walk-forward pick, 2021+', w['2021':]); show('fixed 2% 50% at 3x, 2021+', fx['2021':])
-        show('plain wheel, 2021+', e0['2021':])
+        show('walk-forward pick, 2021+', w['2020-12-31':]); show('fixed 2% 50% at 3x, 2021+', fx['2020-12-31':])   # from the 2020 year-end close
+        show('plain wheel, 2021+', e0['2020-12-31':])
         return
     for k, frac, otm in grid:
         h, sold = overlay(otm=otm, k=k, frac=frac)
@@ -315,7 +315,7 @@ def d50_test():
 def tom_test():
     head('10. no new call around month end')
     m = pd.Series(sess, sess).groupby(sess.to_period('M'))
-    pos, rpos = m.cumcount(), m.cumcount(ascending=False)
+    pos, rpos = m.cumcount(), m.cumcount(ascending=False).where(sess < sess[-1].to_period('M').start_time, 99)   # partial last month: no month end yet
     win = (pos < 3) | (rpos < 3)
     sold_c = [l[0] for l in log0 if l[1] == 'sold C']
     print(f"  calls sold {len(sold_c)}, in window {sum(win.get(pd.Timestamp(d), False) for d in sold_c)}")

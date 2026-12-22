@@ -27,7 +27,7 @@ PX = pd.DataFrame({t: D.bars(t, '2019-01-01').adj_close for t in NDX})
 RS = PX.apply(lambda c: 100 - 100 / (1 + c.diff().clip(lower=0).ewm(alpha=1 / 14).mean() / (-c.diff().clip(upper=0)).ewm(alpha=1 / 14).mean())).reindex(sess)
 PX = PX.reindex(sess); R = PX.pct_change()
 def st(x):
-    r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 def entry(d, rebound):
     names = [t for t in TOP[d] if not rebound or R.loc[d, t] > 0]
@@ -63,7 +63,7 @@ def keep():                                           # open put kept; basket on
         d = sess[sess.get_loc(d1) + 1] if d1 < sess[-1] else None
     w = run(sess[0], CAP, ~hold)[0]; pnl, gross = pd.Series(0.0, sess), pd.Series(0.0, sess)
     for d0, d1, names in eps:
-        v = w[d0] + pnl[:d0].sum(); com = COM * v / 3 * sum(1 / PX.loc[d0, t] for t in names)
+        v = w[d0] + pnl[:d0].sum(); com = COM * v / len(names) * sum(1 / PX.loc[d0, t] for t in names)
         val, com2 = basket(d0, d1, v, names); val.iloc[-1] += com2
         rate = (bt.rate.reindex(val.index).fillna(0) + 0.01) / 252
         p = val.diff().fillna(val.iloc[0] - v) - rate * v; p.iloc[0] -= com; p.iloc[-1] -= com2

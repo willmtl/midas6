@@ -39,7 +39,7 @@ def book(p, lev=1, cost=.0002):
 def st(x, mask=None):
     e = (1 + x).cumprod()
     yrs = len(x) / 252
-    return e.iloc[-1] - 1, (e / e.cummax() - 1).min(), e.iloc[-1] ** (1 / yrs) - 1
+    return e.iloc[-1] - 1, (e / e.cummax().clip(lower=1) - 1).min(), e.iloc[-1] ** (1 / yrs) - 1
 
 
 rows = []

@@ -19,6 +19,6 @@ bad = bk != live
 print(f"earnings skip, last {N} sessions: backtest {bk.sum()}, live {live.sum()}, mismatches {bad.sum()}")
 for d in sess[bad]:
     print(f"  {d.date()} backtest {bk[d]} live {live[d]}: {earnings_soon(d.date())}")
-nxt = dt.date(2026, 12, 15)
+nxt = (sess[-1] + pd.offsets.BDay()).date()   # the session after the data end (was hard-coded 2026-12-15, stale)
 print(f"{nxt}: live earnings skip {bool(earnings_soon(nxt))} {earnings_soon(nxt)}; "
       f"down+intra on {sess[-1].date()}: {bool(rules(bt, 'QQQ')['down+intra'].get(sess[-1], False))}")

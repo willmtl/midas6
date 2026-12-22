@@ -2405,6 +2405,8 @@ def compute_research(save=True):
 
     daily, weekly, mix, trig_recs = [], [], [], []
     cd = load_candles([t for t in tks if t in t2etf])
+    import price_basis as _pb
+    _splits = _pb.load_splits()
     for tk, df in cd.items():
         if len(df) < 260:
             continue
@@ -2417,6 +2419,8 @@ def compute_research(save=True):
         pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); shv = r2["shares_outstanding"].to_numpy(dtype=float)
         _prepare_indicators(df)
         close = df["Close"].values; n = len(close); idx = df.index
+        # as-traded close for market cap (PIT as-reported shares x split back-adjusted close mixed bases)
+        close_at = close * _pb._future_split_factor(_splits.get(tk, {}), idx).to_numpy(dtype=float)
         st = _ad_state(df).values
         e = mkt[t2etf[tk]]["Close"]; e63 = e.pct_change(63)
         hi = pd.Series(close).rolling(252).max().values; lo = pd.Series(close).rolling(252).min().values
@@ -2445,9 +2449,9 @@ def compute_research(save=True):
             if not (pd.notna(e63.asof(d)) and pd.notna(spy63.asof(d)) and e63.asof(d) > spy63.asof(d)):
                 return None
             j = int(pdd.searchsorted(d, "right")) - 1
-            if j < 0 or np.isnan(shv[j]) or shv[j] * close[p] < 300e6 or close[p] < 5:
+            if j < 0 or np.isnan(shv[j]) or shv[j] * close_at[p] < 300e6 or close[p] < 5:
                 return None
-            return shv[j] * close[p]
+            return shv[j] * close_at[p]
 
         lastd = lastw = lastm = -99
         for p in range(252, n - 2):
@@ -2456,8 +2460,9 @@ def compute_research(save=True):
             # light record for the trigger x accumulation grid (superset, sort_gt1 return only)
             if s52r[p] or o20v[p] or o25v[p] or xc[p] or new14[p] or b:
                 mc2 = gq(p)
-                if mc2:
-                    xi2 = _exit_sort_above(df, p, 1); xi2 = min(max(xi2, p + 1), n - 1)
+                # None = still open at the data end (studies._timeout_exit): no finished trade to record
+                if mc2 and (xi2 := _exit_sort_above(df, p, 1)) is not None:
+                    xi2 = min(max(xi2, p + 1), n - 1)
                     trig_recs.append({"tk": tk, "p": p, "s52": bool(s52r[p]), "o20": bool(o20v[p]),
                                       "o25": bool(o25v[p]), "cross20": bool(xc[p]), "new14": bool(new14[p]),
                                       "accum": bool(st[p] == 2), "b": b,
@@ -3096,6 +3101,8 @@ def compute_equity_curve(save=True):
     # precompute per-ticker arrays once (indicators are the expensive part); gate applied per mode
     PT = []
     cd = load_candles([t for t in tks if t in t2etf])
+    import price_basis as _pb
+    _splits = _pb.load_splits()
     for tk, df in cd.items():
         if len(df) < 260:
             continue
@@ -3113,7 +3120,10 @@ def compute_equity_curve(save=True):
         A = capsig(df) & (st == 2)
         # Mode B = dip in an uptrend (>200dMA + RSI(10)<30); merged old near-high B + commodity C.
         B = (df["_rsi"].values < 30) & (close > sma200)
-        PT.append(dict(etf=t2etf[tk], close=close, n=n, idx=idx, st=st, A=A, B=B, pdd=pdd, sh=sh))
+        # market cap = as-reported (PIT) shares x AS-TRADED close; the candle close is split back-adjusted,
+        # so undo future splits (price_basis) or future splitters look ~1/N as small at past dates.
+        close_at = close * _pb._future_split_factor(_splits.get(tk, {}), idx).to_numpy(dtype=float)
+        PT.append(dict(etf=t2etf[tk], close=close, close_at=close_at, n=n, idx=idx, st=st, A=A, B=B, pdd=pdd, sh=sh))
 
     HOLD_B = 126  # per-mode exit: A exits when accumulation flips to DISTRIBUTION; B rides ~6mo
 
@@ -3122,6 +3132,7 @@ def compute_equity_curve(save=True):
         for P in PT:
             g = egate[P["etf"]][gate_mode]
             A, B, close, n, idx, st, pdd, sh = P["A"], P["B"], P["close"], P["n"], P["idx"], P["st"], P["pdd"], P["sh"]
+            close_at = P["close_at"]
             le = -1
             for p in range(252, n - 2):
                 if p <= le or not (A[p] or B[p]) or close[p] < 5:
@@ -3130,7 +3141,7 @@ def compute_equity_curve(save=True):
                 if not (pd.notna(gv) and bool(gv)):
                     continue
                 j = int(pdd.searchsorted(d, "right")) - 1
-                if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
+                if j < 0 or np.isnan(sh[j]) or sh[j] * close_at[p] < 300e6:
                     continue
                 conv = "A" if A[p] else "B"
                 xi = _exit_mode_a(st, close, p, n) if conv == "A" else min(p + HOLD_B, n - 1)
