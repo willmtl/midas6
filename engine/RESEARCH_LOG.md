@@ -15163,3 +15163,15 @@ Swing slots are funded from the stack (better Sharpe than margin), so: puts = (c
 Slot size 12% when QQQ > 200d and VIX < 20, else 3% (stack_mix_mr_btc.md). Example at ~$416k, K ~650 ($65k a put): no swing
 6+1 = 7 puts; one 3% slot ($12.5k) 6+1 = 7; one 12% slot ($50k) 5+1 = 6. The leftover-cash top-10 dip sleeve does not apply
 under floor + 1 (no leftover). Untested combination: floor + 1 with the 4% sleeve in one run (TODO with the allocation test).
+
+## 2026-12-22 — Swing playbook on ~85 high-volatility growth names (scratch `swing/hivol.py`, `hivol_rsi.py`; today's list, survivor bias)
+Names: RKLB HOOD COIN PLTR SOFI IONQ MSTR AFRM UPST SNOW NET SHOP TSLA MARA RIVN LCID CVNA ASTS OKLO SMCI APP CRWD TTD ENPH PLUG NIO SE RBLX PATH AI CELH HIMS QBTS SOUN GME AMC and others, 2015-2026. Same rules (next-open entry, +20% target or day-21 close, no stop).
+- 2nd-dip + up day, dd -20..-50% (avg / median / win / lose>=15%), volume >= 1.3x vs < 1.3x:
+  - 4% day: all +3.1 / +4.1 / 65% / 13% vs +1.2; 2021+ +3.3 / +4.2 / 70% / 13% vs -1.0 / 47%
+  - 6% day: all +3.8 / +4.3 / 67%; 2021+ +4.4 / +5.6 / 72%
+  - 8% day: all +4.7 / +7.0 / 67%; 2021+ +5.6 / +11.3 / 74% / 16% (n 38). Without volume 2021+ -1.6.
+  - Large caps (ST, 4% + vol, 2021+) for reference: +5.5 / 82% win. High-vol names earn less per trade with more big losers on the 4% day; a bigger up day (8%) brings them back to large-cap quality. Volume is required (no-volume trades lose since 2021).
+  - Depth -40..-50%: +0.1 avg, 20% big losers; -20..-40%: +4.0 / 68%. Listed < 2y: +2.1 / 58% / 19% big losers.
+- RSI first < 25, dd <= -50% (n 427): vol >= 1.3x +5.8 / median +15.3 / 65% / 15% big losers vs < 1.3x +2.5 / 55% / 21%. 2021+ older names +3.4 / 58%, young +7.9 / 66% (63d -2.6). The Oct-Nov 2026 speculative slide gave mostly losers (SOUN, OPEN, MSTR, MARA, QBTS early signals) -> deep-crash knife catching works in V rebounds (Apr 2025, Feb 2026), not in a slow slide.
+- Verdict: usable with stricter rules: 8% up day on >= 1.3x volume (or RSI25 with volume), smaller size (half a large-cap slot: daily moves 2-3x larger). Not a new sleeve. Live 2026-12-22: BUY MSTR (RSI25, dd -73%, vol 1.79x), PATH (RSI25 12-15, 1.76x); HIMS RSI25 on low volume (skip); WATCH PATH, AI.
+- TODO (other computer): rerun on PIT small/mid caps with delisted names (survivor bias is worst exactly here: busted growth names drop out); size by vol; 8% vs 4% threshold by 1y vol.
