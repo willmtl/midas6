@@ -51,3 +51,24 @@ for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+
     for b in (0, .1):
         r = .7 * ((1 - S5 * Ns) * sr + S5 * Rs) + .3 * SH + b * BTC - b * mr; x = r[P]
         print(f"  {nm[5:]:28s} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# New-stream search (user chose "New strategy search", 2026-12-22): the survivorship-corrected flagship small-cap book
+# (engine/.cache/flagship_daily.csv, backend/regime6.py) on top of the best mix; weight f picked on IS, margin-charged.
+FL = pd.read_csv('engine/.cache/flagship_daily.csv', index_col=0, parse_dates=True).iloc[:, 0].reindex(sess).fillna(0)
+print(f"\nflagship alone: all {fmt(FL[P])}  IS {fmt(FL[IS])}  OOS {fmt(FL[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in FL[P].groupby(FL[P].index.year).apply(sh)))
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0)
+    base = .7 * ((1 - S5 * Ns) * sr + S5 * Rs) + .3 * SH + .1 * BTC - .1 * mr
+    print(f"  {nm[5:]}: corr flagship {base[P].corr(FL[P]):.2f}, 2024 corr {base['2024'].corr(FL['2024']):.2f}")
+    for f in (0.1, 0.2, 0.3):
+        r = base + f * FL - f * mr; x = r[P]
+        print(f"    flag {f}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# Joint grid (IS pick): shells w, flagship f, BTC b on stack + sleeve (12%/3% by QQQ 200d).
+print("\njoint grid shells/flagship/BTC, IS top 3")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0); core = (1 - S5 * Ns) * sr + S5 * Rs
+    J = lambda w, f, b: (1 - w) * core + w * SH + (f + b) * -mr + f * FL + b * BTC
+    for _, (w, f, b) in sorted(((sh(J(*p)[IS]), p) for p in itertools.product((.2, .3, .4, .5), (0, .1, .2, .3), (0, .1, .2))), reverse=True)[:3]:
+        r = J(w, f, b); x = r[P]
+        print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} shells {w} flag {f} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))

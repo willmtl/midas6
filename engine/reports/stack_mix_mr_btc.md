@@ -36,3 +36,21 @@ Together: sleeve 12% / 3% by QQQ 200d + BTC 20d trend 0.1 + 30% shells (fee 20%)
 
 - Sharpe 3.01 full period only with calendars filled at mid and two IS-picked choices (slot regime, BTC weight). OOS 2.57; 2024 still 1.2.
 - At realistic calendar fills (half spread) 2.88, OOS 2.38. Sharpe 3 out of sample: not reached.
+
+## New stream: flagship small-cap book (user chose "New strategy search", 2026-12-22)
+
+`engine/.cache/flagship_daily.csv` (survivorship-corrected US/CA small-cap flagship, backend/regime6.py; rows after 2026-12-20 are
+outside the window). Alone: 83.1 / 1.67 / -28.3 (IS 1.56, OOS 1.83), by year 2.9 0.6 1.1 1.1 1.4 2.6 1.4. Corr with the mix 0.25-0.26,
+2024 0.12-0.14. Overlay margin-charged. Joint grid shells {.2-.5} x flagship {0-.3} x BTC {0-.2}, IS pick, on stack + sleeve 12%/3%:
+
+| stack | IS pick | all CAGR / Sharpe / DD | IS | OOS | w/o best 10 days | by year 2020..2026 |
+|---|---|---|---|---|---|---|
+| c0 (no calendar) | shells .3 flag .1 BTC .1 | 57.3 / 2.97 / -9.3 | 3.24 | 2.59 | 2.73 | 3.5 3.3 2.6 4.6 1.5 2.4 4.0 |
+| **c3 half spread** | shells .3 flag .1 BTC .1 | **60.0 / 3.01 / -9.7** | 3.30 | 2.60 | 2.77 | 3.7 3.2 2.6 4.8 1.4 2.6 3.8 |
+| c3 half spread | shells .4 flag .1 BTC .1 | 58.5 / 3.02 / -11.3 | 3.26 | 2.68 | 2.77 | 3.7 3.3 2.5 4.6 1.6 2.6 3.9 |
+| c3 mid | shells .3 flag .1 BTC .1 | 62.8 / 3.13 / -9.7 | 3.38 | 2.77 | | |
+
+- Flagship 10% is the first addition that lifts OOS: +0.2 (2.38 -> 2.60 at half spread) and 2024 1.1 -> 1.4-1.6.
+- **Sharpe 3 reached on the full period at realistic (half-spread) calendar fills: 3.01, survives removing the best 10 days (2.77).
+  OOS alone 2.60-2.68: Sharpe 3 out of sample still not reached.**
+- Caveats: flagship is a small-cap book (capacity, -28% DD alone); 3 IS-picked weights; daily rebalance.
