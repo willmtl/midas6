@@ -3712,7 +3712,7 @@ def _current_fresh_map(interval="1d"):
 
     spy_df = dfs.get(config.BENCHMARK)
     if spy_df is None or len(spy_df) < 30:
-        return {}
+        return None   # no benchmark data: unknown, not "nothing fresh" (caller must not overwrite state)
 
     current = {}
     for sector in sectors:
@@ -3756,6 +3756,10 @@ def compute_fresh_and_alert(interval="1d"):
         return
 
     current = _current_fresh_map(interval)
+    if current is None:
+        # Writing {} here would wipe the state and re-alert every fresh sector as "newly" next run.
+        logger.error("compute_fresh_and_alert: no %s benchmark candles; state left unchanged", config.BENCHMARK)
+        return None
 
     prev = {}
     if FRESH_STATE_PATH.exists():
