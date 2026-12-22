@@ -33,3 +33,20 @@ phi 0 = mid (old results), 0.5 = half the spread, 1 = natural (buy ask / sell bi
 | c3 a1 m1 phi 0.5 + sleeve | 45.7 / 2.30 / -11.1 | 50.1 / 2.47 | 40.1 / 2.08 |
 
 (CAGR / Sharpe / DD.) Without calendar and shells the stack is 39.3 / 2.15, 42.6 / 2.26 with the sleeve. Not checked: by-year tails of c0.
+
+## Sleeve funded by margin instead of from the stack (user 2026-12-22, `stack_nocal_sleeve.py`)
+
+Stack keeps 100% of equity; each open 6% slot is borrowed at T-bill + 1.5%. CAGR / Sharpe / DD.
+
+| row | all | IS | OOS |
+|---|---|---|---|
+| wheel + sleeve from stack | 35.0 / 1.87 / -10.5 | 38.0 / 1.93 | 31.1 / 1.80 |
+| wheel + sleeve on margin | 36.9 / 1.78 / -10.8 | 40.4 / 1.82 | 32.4 / 1.73 |
+| c0 a1 m1 + sleeve from stack | 42.6 / 2.26 / -9.9 | 47.2 / 2.40 | 36.8 / 2.06 |
+| c0 a1 m1 + sleeve on margin | 45.1 / 2.15 / -10.5 | 50.3 / 2.26 | 38.6 / 2.00 |
+| c3 a1 m1 mid + sleeve from stack | 49.3 / 2.45 / -11.1 | 52.7 / 2.57 | 45.1 / 2.29 |
+| c3 a1 m1 mid + sleeve on margin | 52.3 / 2.34 / -11.7 | 56.3 / 2.42 | 47.3 / 2.24 |
+
+- Margin: +2.5-3 CAGR, -0.1 Sharpe, ~-0.6 DD; same direction IS and OOS. No free lunch: more exposure, not better risk.
+- c0 + sleeve on margin (45.1 / 2.15) = same Sharpe as c0 alone (2.15) with +6 CAGR: the sleeve on margin is leverage at ~stack Sharpe.
+- Adds up to 30% more borrowing on top of the stack's 1.0-1.2x cash need. Not checked: margin-call paths when all 5 slots open in a gap.

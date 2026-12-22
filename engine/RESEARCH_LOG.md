@@ -14164,3 +14164,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
 - Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
 - 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.
+
+## (97) 2026-12-22 4%-day sleeve funded by margin vs from the stack (`swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
+- Margin (T-bill + 1.5%, stack keeps 100%): +2.5-3 CAGR, -0.1 Sharpe, ~-0.6 DD vs funding the slots from the stack. c0 a1 m1: 42.6 / 2.26 / -9.9 from stack, 45.1 / 2.15 / -10.5 on margin (OOS 2.06 vs 2.00). c3 mid: 49.3 / 2.45 vs 52.3 / 2.34.
+- Funding from the stack has the better Sharpe; margin is plain leverage. Up to +30% borrowing on top of the stack.
