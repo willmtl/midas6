@@ -13326,3 +13326,29 @@ Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), bu
 Full table: `engine/reports/analyst_trend.md`.
 
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+
+## (56) 2026-12-22 bug sweep: scripts 901-960 + ground_earnings, congress_study (3 agents) + None-exit guards
+- Live crash fixed (user chose: Guard api/tasks.py): compute_research fed `_exit_sort_above` = None (studies._timeout_exit from c998405, open at the data end) to max(); now skips the record. Note c998405 also changed live EXITS semantics: open trades are dropped, and tasks.py ~2402 books None as p+1 (1-day trade); left.
+- None guards for `_exit_sort_above` in research scripts: _blend, _rate_exp, _regime, _leverage, _sector_regime, _rsi14, _rsithresh, _reconcile, _tf, _modeb, _weekly (the _diag_* and _commodity scripts already guarded).
+- Splits: market cap = split-adjusted close × as-filed shares failed the $300M floor before later splits; now × price_basis._future_split_factor in _rate_exp, _regime, _tf, _blend, _portfolio_bt, _sector_regime, _rsi14, _portfolio2, _leverage, _reconcile, _matrix, _weekly, _modeb, _rsithresh, _diag_mpt, _oianalyze, _oival, _diag_mcaprisk, _diag_upside, news_drift_study, news_drift_llm.
+- Look-ahead:
+  - _rate_exp, _blend: FRED series now lag 1; _blend curve dropna.
+  - _leverage: has_sm searchsorted 'right' counted after-close filings at that close; now 'left'.
+  - _rklbB: return measured from p+1.
+  - Shares lookup with no filing yet (j<0) now "unk" (news_drift_*, _diag_*).
+- Survivorship: news_drift_effect, news_drift_horizon dropped names delisting within the horizon; now measured to the last bar. stock_drawdown_study books delisted names at their last bar.
+- _diag_mcaprisk, _diag_upside: trail_exit returns None for still-open trades.
+- _commodity: None guard, shift(1), all-days annualisation.
+- _sector_regime: cash column picked by lowest mean (crashed on text columns, fell back to flat 4.5%); now rate_3m.
+- _portfolio_bt: in-sample window started at SPY's first bar (years of cash); all windows start at the first trade. Cost comment said per side 0.15%, code charges 0.3% per side; comment fixed.
+- _matrix: 10-bar dedup ran across all triggers; now per trigger.
+- trend_studies CAGR uses the calendar span; stock_studies/_v2 paired edge, stops fill at the breaching close; stock_drilldown paired_etf; trend_analyzer docstring (Omega gate).
+- Left:
+  - api/tasks.py ~3133 (live): same as-filed-shares market-cap bug.
+  - news_drift_material (tasks.py imports it): delisting survivorship (t + maxd >= n).
+  - compute_news_effect day_suspect uses t+1.
+  - pit_fundamentals split-date mcap (test L82 locks it in).
+  - congress_study searchsorted side="left" should be "right"; survivorship.
+  - trend_stock_studies insider ffill forever; ground_earnings guidance look-ahead, "inline", revenue_actual; seq_fundamental_study survivorship; sector_holdings overlay mismatch; market_regime / rates entry_date; studies.py labels.
+  - SPY-overlay local stats() start equity on day 1 (includes that day's return).
+- test_stock_drawdown can't run under deck-stack exec (/app/.data/studies PermissionError, file not mounted). Not rerun.

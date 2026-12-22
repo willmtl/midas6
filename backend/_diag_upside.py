@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
-from pit_fundamentals import _ad_state
+from pit_fundamentals import _ad_state, _split_factor, load_splits
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -21,7 +21,7 @@ def trail_exit(close, p, n, trail_pct=TRAIL, max_hold=MAXH):
             peak = close[k]
         if close[k] <= peak * (1 - trail_pct / 100):
             return k
-    return min(p + max_hold, n - 1)
+    return p + max_hold if p + max_hold < n else None  # still open at the data end: drop, not booked
 
 
 tks = build_universe()
@@ -34,7 +34,7 @@ spy = r63['SPY']
 cap = lambda df: (SIGNALS['new_52low'][1](df).fillna(False).values | SIGNALS['rsi_oversold20'][1](df).fillna(False).values)
 
 recs = []
-cd = load_candles([t for t in tks if t in t2etf])
+cd = load_candles([t for t in tks if t in t2etf]); splits = load_splits(list(cd))  # Close is split-adjusted, EDGAR shares as reported
 for tk, df in cd.items():
     if len(df) < 260:
         continue
@@ -45,13 +45,14 @@ for tk, df in cd.items():
         if len(r2):
             pit_dates = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
             pit_sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    sf = _split_factor(df.index, splits.get(tk)).values  # as-traded price = Close*sf
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
     e = r63.get(t2etf[tk])
     A = cap(df) & (st == 2)
     for p in range(252, n - 2):
-        if not A[p] or close[p] < 1 or p + 5 >= n:  # tails back in: only sub-$1 excluded
+        if not A[p] or close[p] * sf[p] < 1 or p + 5 >= n:  # tails back in: only sub-$1 excluded
             continue
         d = idx[p]; rv = e.asof(d); sv = spy.asof(d)
         if not (pd.notna(rv) and pd.notna(sv) and rv > sv):
@@ -60,8 +61,10 @@ for tk, df in cd.items():
         if pit_dates is not None:
             j = int(pit_dates.searchsorted(d, "right")) - 1
             if j >= 0 and not np.isnan(pit_sh[j]):
-                mcap = pit_sh[j] * close[p]
+                mcap = pit_sh[j] * close[p] * sf[p]
         xi = trail_exit(close, p, n)
+        if xi is None:
+            continue
         recs.append({'mcap': mcap, 'ret': (close[xi] - close[p]) / close[p] * 100, 'hold': xi - p})
 
 D = pd.DataFrame(recs)

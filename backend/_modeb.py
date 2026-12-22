@@ -7,6 +7,8 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS, _exit_sort_above
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -29,7 +31,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -48,14 +50,17 @@ for tk, df in cd.items():
         return j >= 0 and not np.isnan(sh[j]) and sh[j] * close[p] >= 300e6 and close[p] >= 5
 
     def leg(p):
-        xi = _exit_sort_above(df, p, 1); xi = min(max(xi, p + 1), n - 1)
+        xi = _exit_sort_above(df, p, 1)
+        if xi is None:  # still open at the data end
+            return None
+        xi = min(max(xi, p + 1), n - 1)
         return {'tk': tk, 'p': p, 'entry': idx[p], 'ep': float(close[p]), 'xp': float(close[xi]),
                 'xd': idx[xi], 'path': pd.Series(close[p:xi + 1], index=idx[p:xi + 1])}
     for p in range(252, n - 2):
         aA = (s52[p] or o20[p]) and (not pd.isna(st[p]) and st[p] == 2)
-        if aA and gq(p):
+        if aA and gq(p) and leg(p) is not None:
             A_recs.append({**leg(p), 'conv': 'A'})
-        if pos[p] >= 0.75 and not np.isnan(rsi[p]) and rsi[p] < 45 and gq(p):
+        if pos[p] >= 0.75 and not np.isnan(rsi[p]) and rsi[p] < 45 and gq(p) and leg(p) is not None:
             B_recs.append({**leg(p), 'conv': 'B', 'rsi': float(rsi[p])})
 print(f"Mode A entries (fixed): {len(A_recs)} | Mode B candidate bars (RSI<45 near-high): {len(B_recs)}")
 

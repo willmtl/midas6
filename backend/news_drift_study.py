@@ -21,6 +21,7 @@ import numpy as np, pandas as pd
 from collections import defaultdict, Counter
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
 from core.models import NewsItem
+from pit_fundamentals import _split_factor, load_splits
 
 DRIFTS = [10, 21, 42]
 BETA_WIN = 60
@@ -69,6 +70,7 @@ def main():
     spy_ret = spy["Close"].pct_change()
     print("loading financial reports ...", flush=True)
     reports = load_financial_reports(tks)
+    splits = load_splits([t for t in cds if t != "SPY"])  # Close is split-adjusted, EDGAR shares as reported
 
     # news grouped by ticker -> list of (date, pos, neg, tags)
     print("loading news ...", flush=True)
@@ -86,6 +88,7 @@ def main():
         if not items:
             continue
         idx = df.index; close = df["Close"].values; n = len(close)
+        sf = _split_factor(idx, splits.get(tk)).values  # as-traded price = Close*sf
         mkt = spy["Close"].reindex(idx).ffill().values
         r = df["Close"].pct_change()
         both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
@@ -116,7 +119,7 @@ def main():
             rfrom, rmid, rto = d0 - 1, d0, d0 + 1
             if rfrom < BETA_WIN or rto + max(DRIFTS) >= n:
                 continue
-            if close[rto] < MIN_PRICE or close[rfrom] <= 0 or mkt[rfrom] <= 0 or mkt[rto] <= 0:
+            if close[rto] * sf[rto] < MIN_PRICE or close[rfrom] <= 0 or mkt[rfrom] <= 0 or mkt[rto] <= 0:
                 continue
             dr = np.sign(ss)
             b = beta[rfrom]; bc = min(max(b if np.isfinite(b) else 1.0, 0.0), 3.0)
@@ -124,8 +127,8 @@ def main():
             R = ((close[rto] / close[rfrom] - 1.0) - bc * react_mkt) * dr
             if not np.isfinite(R):
                 continue
-            m = (sh[max(0, int(pdd.searchsorted(idx[d0], "right")) - 1)] * close[rto]
-                 if (pdd is not None and len(pdd)) else None)
+            j = int(pdd.searchsorted(idx[d0], "right")) - 1 if (pdd is not None and len(pdd)) else -1
+            m = sh[j] * close[rto] * sf[rto] if j >= 0 else None   # no report filed yet -> unk
             cat = categorize(agg["tags"])
             drift = {}; ok = True
             for k in DRIFTS:

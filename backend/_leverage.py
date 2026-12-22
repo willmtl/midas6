@@ -8,6 +8,8 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS, _exit_sort_above
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental, InsiderBuy, SecFiling
 from api.tasks import GICS2ETF
 
@@ -32,7 +34,7 @@ def has_sm(tk, d):
     a = sm.get(tk)
     if a is None:
         return False
-    return np.searchsorted(a, d, 'right') - np.searchsorted(a, d - pd.Timedelta(days=180), 'left') > 0
+    return np.searchsorted(a, d, 'left') -np.searchsorted(a, d - pd.Timedelta(days=180), 'left') > 0
 
 
 trades = []
@@ -46,7 +48,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -69,6 +71,8 @@ for tk, df in cd.items():
         if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
             continue
         xi = _exit_sort_above(df, p, 1)
+        if xi is None:  # still open at the data end
+            continue
         smf = has_sm(tk, d)
         conv = 'HIGH' if (A[p] and smf) else ('MID' if A[p] else 'LOW')
         trades.append({'entry': d, 'conv': conv, 'ret': (close[xi] - close[p]) / close[p] * 100,
