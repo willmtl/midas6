@@ -159,3 +159,10 @@ Completed in ~40 min (part B had timed out at 2 h on 402 retries). B) top 500 PI
 - up count +0.56% t +0.8 (was +0.68 t 1.0) | 2021-23 +0.53 t 0.6 | 2024+ +0.60 t 0.6.
 - down count +0.01 t 0.0 (was -0.42 t -0.6). Net +0.34 t 0.6 (was +0.66 t 1.0) | +0.51 t 0.8 | +0.16 t 0.2.
 - Best book long up-q4 7.3/0.43/-26.3 vs SPY 12.1/0.83/-20.9. Part A unchanged. Verdict unchanged: no edge.
+
+### ipo_lockup (rerun 15:21 with heartbeat; the quiet run had died at 1 h)
+1087 IPOs, but only 283 events at day 180 (IS <=2023 n 49, OOS n 234): EODHD 402 drops most pre-2024 names, not comparable in size.
+Abnormal return vs IWM (short earns minus this) [all | IS | OOS]:
+- day 180 [-5,+5] +4.06% t +1.9 | +1.73% t +1.1 | +4.55% t +1.7; [0,+5] +1.89% t 1.2; [0,+20] -0.76% t -0.4 | +2.74% | -1.49% t -0.7.
+- placebo day 150 [-5,+5] -1.33% t -0.8 (IS -5.24% t -2.5); day 210 [0,+20] -0.45% t -0.2.
+Lockup names rise into expiry, the wrong sign for a short; the 20-day drift is within placebo range. Verdict unchanged: refuted.
