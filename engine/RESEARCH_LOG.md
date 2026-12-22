@@ -14825,3 +14825,20 @@ improve the worst month. Why it is small: the losing trades are often stock-spec
 was +0.3% over the same window (QQQ fell in only 45% of them); 1999-2020 losers -10.2% with QQQ -3.0%. Only the -10%+ losers
 come with QQQ down (QQQ -6% over the window, 75-80%), and they are rare since 2021 (5 of 116).
 Verdict: optional. A x0.5-x1 QQQ 0.30/0.10 put spread while trades are open is cheap crash insurance, not a fix for losers.
+
+### 2026-12-22 Protective put on the stock itself for each 4% swing trade (scratchpad protput.py; MODEL prices, not real chains)
+664 playbook trades 1999+ (548 to 2020 / 116 2021+). Bought at the entry open, ~30 calendar days, sold at the trade's exit.
+Model: Black-Scholes, IV = 1.15 x max(20d, 60d) realized vol, skew +1% relative per 1% OTM, half-spread 3% of premium per side.
+| | mean / win (1999-2020) | p5 / worst | mean / win (2021+) | p5 / worst | avg cost (% of price, 99-20 / 21+) |
+|---|---|---|---|---|---|
+| no protection | +5.40 / 64% | -19.5 / -41.3 | +4.62 / 72% | -9.6 / -17.9 | |
+| put 5% OTM | +1.84 / 53% | -13.2 / -24.2 | +0.68 / 48% | -9.6 / -17.6 | 7.0 / 5.0 |
+| put 10% OTM | +2.30 / 55% | -15.6 / -26.9 | +1.61 / 54% | -11.0 / -20.2 | 5.4 / 3.5 |
+| put spread 5/15% OTM | +4.31 / 57% | -12.8 / -33.5 | +2.76 / 58% | -7.4 / -11.8 | 2.9 / 2.6 |
+| put spread 10/20% OTM | +4.33 / 59% | -13.6 / -33.1 | +3.10 / 62% | -10.4 / -13.7 | 2.2 / 1.8 |
+Read: signal stocks are volatile after their drop, so plain puts cost 3.5-7% of the price and wipe out most of the edge. A 5/15% put
+spread is the best trade-off: -1.1 / -1.9 pts per trade for p5 -19.5 -> -12.8 / -9.6 -> -7.4 and worst -17.9 -> -11.8 since 2021.
+Live check 2026-12-22 (Yahoo chain): MSFT 457, IV 0.30-0.31 near the money for Jan 22 (a 5% OTM put ~1.3% of price, far below
+the model average because MSFT is calmer than the typical signal stock); Jan 29 expiry includes the Jan 27 report (IV 0.37-0.42).
+TODO (other machine, ThetaData single-stock chains): rerun with real quotes at the entry open and exit (5/15% and 10/20% spreads,
+expiry just past day 21 and before earnings), PIT list 2018+, portfolio N=10.
