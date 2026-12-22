@@ -12,7 +12,7 @@ from engine.experiments.gex_regime import gex_series
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 ER = ~earnings_block(bt.sessions)
 G = {tk: gex_series(bt, tk).reindex(sess) for tk in ('QQQ', 'SPY')}
 neg = {tk: (g < 0) for tk, g in G.items()}                                   # NaN -> False: base rule

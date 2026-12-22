@@ -50,7 +50,7 @@ def day(g, C, fill, wc=0, roll=0, k=1.0):
                 try:
                     cost = q.loc[K, 'Ca'] + q.loc[K, 'Pa'] - q.loc[K + W, 'Cb'] - q.loc[K - W, 'Pb']
                 except KeyError:
-                    cost = max(abs(S[tf] - K), 0)  # missing leg: intrinsic of the fly
+                    cost = min(abs(S[tf] - K), W)  # missing leg: intrinsic of the fly
                 f['open'], f['pnl'] = False, f['c'] - cost - 8 * FEE
                 rolled = roll
         if t > LAST or len(flies) >= MAXF:

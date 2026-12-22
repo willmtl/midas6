@@ -11,7 +11,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 sess = pd.DatetimeIndex(bt.sessions)
 c = bt.t['QQQ'].ind.adj
 earn = ~pd.Series(earnings_block(bt.sessions), sess)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 
 
@@ -26,5 +26,5 @@ print("[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd | yearly % " + " ".j
 for k in ("final", "sma150", "sma200", "ema25/50", "ema50/100", "ema100/200", "ema50/200"):
     g = earn if k == "final" else earn & on(k).reindex(sess).fillna(False).astype(bool)
     e = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=g)[0].reindex(sess).ffill().fillna(CAP)
-    yr = e.groupby(e.index.year).last() / e.groupby(e.index.year).first() - 1
+    yl = e.groupby(e.index.year).last(); yr = yl / yl.shift(1).fillna(e.iloc[0]) - 1   # from the prior year-end close
     print(f"  {k:12s} puts on {g.mean():4.0%} {f(e)} | {f(e[IS])} | {f(e[OOS])} | " + " ".join(f"{v * 100:5.1f}" for v in yr))

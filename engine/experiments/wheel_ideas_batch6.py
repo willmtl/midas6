@@ -57,7 +57,7 @@ REP = [
     ('''            short = None\n        opt = 0.0''',
      '''            lastP = (k, short["spot"], S[d]) if short["right"] == "P" and S[d] >= k else None
             short = None\n        opt = 0.0'''),
-    ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,"),
+    ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose6(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,"),
     ('''log.append((f, "sold " + right, row.strike, row.bid, row.expiration))''',
      '''log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); lastP = None if right == "P" else lastP
                         badj -= (row.bid + fill * (row.ask - row.bid)) * 100 * n / sh if right == "C" else 0
@@ -254,9 +254,9 @@ def wheel_runs(bt, what):
     return e0, log
 
 
-def dcal_weeks(bt, D=0.25):
+def dcal_weeks(bt, D=0.25, tk="QQQ"):
     """One double calendar per 7d expiry cycle at short delta D: per side (debit, exit value) at mid and at natural."""
-    t, sess = bt.t["QQQ"], bt.sessions
+    t, sess = bt.t[tk], bt.sessions
     a = t.ind.adj; rv = a.pct_change().rolling(20).std(); quiet = rv < rv.rolling(252).median()
     out, i = [], 0
     while i < len(sess) - 1:
@@ -480,7 +480,8 @@ def main():
     bt = Backtest(dataclasses.replace(Config(), universe=uni), "2020-03-02")
     PICK = WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
-    WH.__dict__.update(choose=choose, wsel=wsel, xcs=xcs, hedge=hedge, hval=hval, hexit=hexit, **FLAGS)
+    WH.__dict__.update(choose6=choose,   # wheel() has its own choose= parameter, which shadows a global "choose"
+                        wsel=wsel, xcs=xcs, hedge=hedge, hval=hval, hexit=hexit, **FLAGS)
     e0, log = wheel_runs(bt, what)
     if "dcal" in what:
         dcal_test(bt, e0)

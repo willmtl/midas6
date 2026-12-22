@@ -66,6 +66,8 @@ def main():
     close = pd.DataFrame(close).sort_index()
     spy_m = close["SPY"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    if close["SPY"].last_valid_index() + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
     cm = close.resample("ME").last().reindex(midx)
     fret = cm.shift(-1) / cm - 1.0
     spy_fwd = spy_m.reindex(midx).shift(-1) / spy_m.reindex(midx) - 1.0
@@ -116,7 +118,7 @@ def main():
         o = {"n": int(len(pr)), "total_pct": float((eq[-1] - 1) * 100),
              "cagr_pct": float((eq[-1] ** (1 / yrs) - 1) * 100) if eq[-1] > 0 else -100.0,
              "sharpe": float(pr.mean() / pr.std() * math.sqrt(12)) if pr.std() > 0 else 0.0,
-             "maxdd_pct": float((eq / np.maximum.accumulate(eq) - 1).min() * 100),
+             "maxdd_pct": float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100),
              "hit_pct": float((pr.values > 0).mean() * 100)}
         if bench is not None:
             b = bench.reindex(pr.index).fillna(0.0)

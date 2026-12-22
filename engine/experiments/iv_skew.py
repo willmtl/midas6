@@ -63,7 +63,7 @@ def timing(name, pct, close, cut=0.8):
     for lab, x in (("buy-hold", r), (f"out when pct>{cut}", r.where(on, 0.0))):
         x = x[pct.first_valid_index():].dropna()
         cagr = (1 + x).prod() ** (252 / len(x)) - 1
-        dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+        dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
         print(f"  {name} {lab:16} CAGR {cagr * 100:5.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:.2f}  maxDD {dd * 100:.1f}%  in-market {(x != 0).mean() * 100:.0f}%")
 
 

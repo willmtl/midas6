@@ -476,7 +476,7 @@ def main():
         if len(li) == 0:
             continue
         last = li[-1]
-        if last < warm:
+        if last < warm or last < n - 3:   # no bar in the last sessions (delisted): not a live name
             continue
         # is a fresh BUY on the last bar? (reuse the trip list -> entry on last bar)
         fresh = any(ei == last for (ei, _, _, _) in trips)

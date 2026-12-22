@@ -133,7 +133,7 @@ def build():
         if len(elig) >= 20:
             svv = sv.loc[date, elig]; hc = svv.quantile(0.8); lc = svv.quantile(0.2)
             def pr(names):
-                rr = [_ret_delist(px[t], date, ndate) for t in names]
+                rr = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in names]
                 return [float(x) for x in rr if x is not None and np.isfinite(x)]
             rm = pr([t for t in elig if svv[t] >= hc]); rl = pr([t for t in elig if svv[t] <= lc])
             most.append(float(np.mean(rm)) if rm else 0.0); least.append(float(np.mean(rl)) if rl else 0.0)

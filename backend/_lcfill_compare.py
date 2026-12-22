@@ -27,7 +27,8 @@ def stats(s):
         return {}
     eq = (1 + s).cumprod()
     yrs = len(s) / 12
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min() * 100)
+    pk = eq.cummax().clip(lower=1.0)
+    dd = float(((eq - pk) / pk).min() * 100)
     return dict(total=round(float(eq.iloc[-1] - 1) * 100, 1),
                 cagr=round(float(eq.iloc[-1] ** (1 / yrs) - 1) * 100, 1) if yrs > 0 else None,
                 sharpe=round(float(s.mean() / s.std() * np.sqrt(12)), 2) if s.std() > 0 else None,

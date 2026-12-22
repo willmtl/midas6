@@ -133,7 +133,7 @@ def build():
             names = selector(date)
             r = []
             for t in names:
-                v = _ret_delist(px[t], date, ndate) if hold == "month" else _fwd_days(t, date)
+                v = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) if hold == "month" else _fwd_days(t, date)
                 if v is not None and np.isfinite(v):
                     r.append(float(v))
             if r:
@@ -171,7 +171,8 @@ def build():
         names = _mask_names(dip, date)
         if not names:
             return []
-        return list(pb.loc[date, names].dropna().nsmallest(TOP_N).index)
+        s = pb.loc[date, names].dropna()
+        return list(s[s > 0].nsmallest(TOP_N).index)   # negative book is not cheap
 
     def sel_Bquality(date):
         return _mask_names(dip, date, extra=quality)

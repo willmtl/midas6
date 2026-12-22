@@ -14,19 +14,20 @@ px = ipo.final_issue_price.fillna(ipo.highest_offer_price)
 ipo = ipo[(px >= 4) & (px != 10)].assign(ld=lambda x: pd.to_datetime(x.listing_date)).dropna(subset=['ld'])
 ipo = ipo[(ipo.ld >= '2019-06-01') & (ipo.ld <= '2026-05-31')].drop_duplicates('ticker')
 print(f"{len(ipo)} IPOs 2019-06..2026-05", flush=True)
-iwm = data.bars('IWM', '2019-01-01')['close']
+iwm = data.bars('IWM', '2019-01-01')['adj_close']
 W = {'[-10,-1]': (-10, -1), '[-5,+5]': (-5, 5), '[0,+5]': (0, 5), '[0,+20]': (0, 20)}
 rows = []
 for tk, ld in zip(ipo.ticker, ipo.ld):
     try:
-        c = data.bars(tk, f'{ld:%Y-%m-%d}')['close']
+        b = data.bars(tk, f'{ld:%Y-%m-%d}')
     except Exception:
         continue
-    if len(c) < 240:
+    c, raw = b['adj_close'], b['close']   # split-adjusted returns (reverse splits are common); raw close for the $3 filter
+    if len(c) < 32:   # the per-event window check below decides; no survive-240-sessions filter (look-ahead)
         continue
     for lag in (150, 180, 210):
         i = c.index.searchsorted(ld + pd.Timedelta(days=lag))
-        if i < 11 or i + 21 > len(c) or c.iloc[i - 1] < 3:
+        if i < 11 or i + 21 > len(c) or raw.iloc[i - 1] < 3:
             continue
         r = {'tk': tk, 'lag': lag, 'd': c.index[i]}
         for k, (a, b) in W.items():

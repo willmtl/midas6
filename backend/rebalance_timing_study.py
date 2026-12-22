@@ -32,7 +32,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), max_drawdown=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -79,6 +79,10 @@ def build():
 
     def run(D):
         etf_m = pd.DataFrame({t: to_monthly(etf_daily[t]["Close"], D) for t in etf_tk if t in etf_daily}).sort_index()
+        last = di.max()
+        if (pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize() if D >= 28
+                else etf_m.index[-1] > last + pd.Timedelta(days=3)):
+            etf_m = etf_m.iloc[:-1]                       # anchor not reached yet in the current month: partial, don't book it
         midx = etf_m.index
         spy_m = to_monthly(spy_close, D).reindex(midx)
         stk_m = pd.DataFrame({t: to_monthly(stock_daily[t]["Close"], D) for t in all_holds

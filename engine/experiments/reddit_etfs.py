@@ -22,5 +22,5 @@ for t in ETFS:
         tr = total_return(t, '2016-12-01')[0]
     except Exception as e:
         print(t, 'skip', e); continue
-    tr = tr[tr.index >= '2017-01-01']
+    tr = tr[tr.index >= '2016-12-30']   # from the 2016 year-end close, so the first 2017 session's return counts
     print(f"{t:5s} {tr.index[0]:%Y-%m}  {line(t, tr)} | {line('SPY', ref['SPY'][tr.index[0]:])} | {line('QQQ', ref['QQQ'][tr.index[0]:])}")

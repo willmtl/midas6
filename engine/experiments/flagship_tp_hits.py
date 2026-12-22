@@ -1,5 +1,5 @@
-"""Flagship take-profit at daily resolution: each pick sold at the close of the first session closing >= +s since
-formation and held in cash to month end (0.1% cost); daily book, flagship_dip_daily frame."""
+"""Flagship take-profit at daily resolution, hit list only (no book): picks whose close first reaches +40% since
+formation before month end; gain = weight x (that close less 0.1% cost - the month-end close), all and by half."""
 import json
 import pandas as pd
 from engine import data

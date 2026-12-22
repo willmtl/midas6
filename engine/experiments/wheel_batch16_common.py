@@ -13,7 +13,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 t = bt.t['QQQ']
 sess = pd.DatetimeIndex(bt.sessions)
 S, O, LO = t.close.reindex(sess), t.bars.open.reindex(sess), t.bars.low.reindex(sess)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 blk = ~pd.Series(earnings_block(bt.sessions), sess)
 calls0 = rules(bt, 'QQQ')['down+intra']
 never, every = pd.Series(False, sess), pd.Series(True, sess)

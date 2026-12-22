@@ -106,7 +106,7 @@ def build_legs(ticker, close, delta, dte, exit_mode, regime, months_allowed=None
     snaps.sort(key=lambda s: s["entry_date"])
     iv = iv_asof(ticker); rv = realized_vol(ticker, close)
     iv_rank = iv_rank_of(ticker, iv)
-    state = "put"; legs = []; n_assign = 0
+    state = "put"; legs = []; n_assign = 0; last_exp = None
     for s in snaps:
         if s["right"] != state:
             continue
@@ -126,7 +126,10 @@ def build_legs(ticker, close, delta, dte, exit_mode, regime, months_allowed=None
             rk = iv_rank.asof(ets)
             if pd.isna(rk) or rk < 0.5:          # only sell when IV in the richer half of its history
                 continue
-        target = W.strike_for_delta(spot, delta, dte / 365.0, max(sig, 0.05), state, R)
+        if last_exp and entry <= last_exp:       # previous leg still open: no overlapping legs
+            continue
+        T = (dt.date.fromisoformat(s["expiry"]) - dt.date.fromisoformat(entry)).days / 365.0   # the chosen expiry, not the dte target
+        target = W.strike_for_delta(spot, delta, max(T, 1 / 365), max(sig, 0.05), state, R)
         be = nearest_strike(s["band"], target)
         if not be:
             continue
@@ -147,6 +150,7 @@ def build_legs(ticker, close, delta, dte, exit_mode, regime, months_allowed=None
                          right=state, strike=be["strike"], entry_px=entry_px,
                          expiry_underlying=underK, buyback_px=bbpx, buyback_underlying=bbund,
                          buyback_date=dt.date.fromisoformat(bbdate) if bbdate else None))
+        last_exp = exp
         if exit_mode == "assign":                 # only the full wheel flips state / takes stock
             if state == "put" and underK < be["strike"]:
                 state = "call"; n_assign += 1

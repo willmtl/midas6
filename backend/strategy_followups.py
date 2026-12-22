@@ -14,7 +14,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from core.models import Candle, Sector, DelistedCompany
-from seq_fundamental_study import load_financial_reports
+from seq_fundamental_study import load_financial_reports, load_dividends
 
 DVOL_FLOOR = 5e6; PRICE_FLOOR = 5.0; BORROW_BPS_YR = 300  # 3%/yr short borrow
 
@@ -35,7 +35,10 @@ print(f"universe {len(universe)} ({len(delisted)} delisted)", flush=True)
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
 spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-spy_m = spy_c.resample("ME").last(); midx = spy_m.index
+spy_m = spy_c.resample("ME").last()
+if spy_c.index[-1] < pd.offsets.BMonthEnd().rollback(spy_m.index[-1]):
+    spy_m = spy_m.iloc[:-1]            # drop the PARTIAL last month (data ends mid-month) -- not a full forward period
+midx = spy_m.index
 spy_bull = (spy_c > spy_c.rolling(200).mean()).resample("ME").last().reindex(midx).fillna(False)
 spy_fwd1 = spy_m.shift(-1) / spy_m - 1.0
 
@@ -93,8 +96,9 @@ for i in range(0, len(universe), BATCH):
         adrise = adl > adl.shift(20)
         firem = lambda b: b.resample("ME").max().reindex(midx).fillna(False).astype(bool)
         liqm = (dvolm >= DVOL_FLOOR).reindex(midx).fillna(False) & (cm > PRICE_FLOOR).reindex(midx).fillna(False)
-        fwd1 = (cff.resample("ME").last().shift(-1) / cm - 1.0).reindex(midx)
-        fwd6 = (cff.resample("ME").last().shift(-6) / cm - 1.0).reindex(midx)
+        cffm = cff.resample("ME").last().reindex(midx); cmm = cm.reindex(midx)   # reindex BEFORE shift: no partial last month
+        fwd1 = cffm.shift(-1) / cmm - 1.0
+        fwd6 = cffm.shift(-6) / cmm - 1.0
         LOW52[tk] = firem(low52) & liqm
         OSOLD[tk] = firem(os30) & liqm
         DD50X[tk] = firem(dd50x) & liqm
@@ -120,7 +124,7 @@ def perf(pr, label, ann=12):
         print(f"  {label:42} (too few months)"); return
     eq = np.cumprod(1 + pr.values); tot = (eq[-1] - 1) * 100; cagr = (eq[-1] ** (ann / len(pr)) - 1) * 100
     sh = pr.mean() / pr.std() * np.sqrt(ann) if pr.std() > 0 else 0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100; hit = (pr.values > 0).mean() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100; hit = (pr.values > 0).mean() * 100
     print(f"  {label:42} TOT {tot:+9.1f}%  CAGR {cagr:+6.1f}%  Sh {sh:4.2f}  DD {dd:6.1f}%  hit {hit:4.1f}%  n {len(pr)}", flush=True)
 
 
@@ -144,7 +148,9 @@ def book(fire_df, direction="long", bear_only=False, hold_fwd=FWD, borrow=False)
 print("\n=== #2 SHORT BOOK (monthly EW short, survivorship-aware, 3%/yr borrow) ===", flush=True)
 perf(book(LOW52, "short", borrow=True), "short new_52low firers")
 perf(book(DD50X, "short", borrow=True), "short deep-DD + RSI-turn firers")
-perf(-spy_fwd1, "(ref) short SPY buy&hold")
+_sd = load_dividends(["SPY"]).get("SPY")   # a short pays the dividends (close is split-adjusted only)
+_spy_div_fwd = (_sd.resample("ME").sum().reindex(midx).fillna(0.0).shift(-1) / spy_m) if _sd is not None else 0.0
+perf(-(spy_fwd1 + _spy_div_fwd), "(ref) short SPY buy&hold")
 
 print("\n=== #3 BEAR-REGIME oversold-bounce (long rsi<30 firers, active only SPY<200dMA) ===", flush=True)
 perf(book(OSOLD, "long", bear_only=True), "bear-only oversold-bounce book")

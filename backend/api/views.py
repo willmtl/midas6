@@ -21,11 +21,12 @@ class SectorListView(APIView):
 class ScanView(APIView):
     def get(self, request):
         interval = request.query_params.get("interval", "1d")
-        force = request.query_params.get("force", "false") == "true"
+        if interval != "1d":   # compute_scan deletes + rebuilds: no arbitrary intervals, no forced rebuild on GET
+            return Response({"error": "bad interval"}, status=400)
 
         results = ScanResult.objects.filter(interval=interval).select_related("sector")
 
-        if not results.exists() or force:
+        if not results.exists():
             # Trigger computation
             from api.tasks import compute_scan
             compute_scan(interval)
@@ -681,7 +682,7 @@ class StockDrilldownListView(APIView):
 
 
 class RefreshView(APIView):
-    def get(self, request):
+    def post(self, request):  # destructive: never on GET (prefetchers/crawlers)
         ScanResult.objects.all().delete()
         return Response({"status": "cleared"})
 
@@ -1333,9 +1334,12 @@ class NewsClusterView(APIView):
                 # day all carry that day's move, so summing per-item multiplied a single +X% day by
                 # the headline count (a 5-PR +10% day read as +50%). r[1] is a DateTimeField, so key
                 # on its .date() — keying on the raw timestamp leaves intraday same-day headlines
-                # un-collapsed and still double-counts.
-                _abn_by_day = {(r[1].date() if hasattr(r[1], "date") else r[1]): r[5]
-                               for r in run if r[5] is not None}
+                # un-collapsed and still double-counts. Key on the ET reaction date (after-close news
+                # reacts next session), not the UTC date, as the chart view does.
+                from zoneinfo import ZoneInfo; from datetime import timedelta
+                _et = [r[1].astimezone(ZoneInfo("America/New_York")) for r in run]
+                _abn_by_day = {e.date() + timedelta(days=e.hour >= 16): r[5]
+                               for r, e in zip(run, _et) if r[5] is not None}
                 net_abn = round(sum(_abn_by_day.values()), 2) if _abn_by_day else None
                 span_days = (run[-1][1] - run[0][1]).days
                 n_dir = n_bull + n_bear

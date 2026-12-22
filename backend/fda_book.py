@@ -41,7 +41,7 @@ def stats(r, bench=None):
     o = {"n_days": int(len(r)), "total_pct": round(float((eq - 1) * 100)),
          "cagr_pct": round(float((eq ** (1 / yrs) - 1) * 100), 1) if eq > 0 else -100.0,
          "sharpe": round(float(r.mean() / r.std() * math.sqrt(252)) if r.std() > 0 else 0.0, 2),
-         "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100), 1)}
+         "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100), 1)}
     if bench is not None:
         b = bench.reindex(r.index).fillna(0.0); beq = (1 + b).prod()
         o["vs_xbi_pp"] = round(float((eq - beq) * 100))
@@ -115,12 +115,18 @@ def main():
             days = all_days[(all_days > p["entry"]) & (all_days <= p["exit"])]
             for dd in days:
                 held_days.setdefault(dd, []).append(p["tk"])
-            enter_on.setdefault(p["entry"], 0); enter_on[p["entry"]] += 1
+            if len(days):                  # entry cost booked on the first held day (n then includes the new name;
+                enter_on[days[0]] = enter_on.get(days[0], 0) + 1   # the entry-close day itself may hold nothing)
             exit_on.setdefault(p["exit"], 0); exit_on[p["exit"]] += 1
-        idx = pd.DatetimeIndex(sorted(held_days))
+        if not held_days:
+            print(f"  {label}: no held days", flush=True); return None
+        # full calendar span (idle/cash days earn 0) so CAGR/Sharpe/vs-XBI are over real elapsed time
+        idx = all_days[(all_days >= min(held_days)) & (all_days <= max(held_days))]
         port = pd.Series(0.0, index=idx); ncon = pd.Series(0, index=idx)
         for dd in idx:
-            names = held_days[dd]
+            names = held_days.get(dd, [])
+            if not names:
+                continue
             rr = np.nanmean([dret[t].get(dd, np.nan) for t in names if t in dret])
             n = len(names)
             turn = (enter_on.get(dd, 0) + exit_on.get(dd, 0)) / max(1, n)

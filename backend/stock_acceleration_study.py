@@ -101,7 +101,7 @@ def build():
                 picks = list(pb.loc[date, acc].nsmallest(TOP_STK).index) if acc else []
             else:                                     # top by acceleration (pure / quality)
                 picks = list(stock_accel.loc[date, ok].nlargest(TOP_STK).index)
-            slot = [_ret_delist(px[p], date, ndate) for p in picks]
+            slot = [_ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None) for p in picks]
             slot = [float(x) for x in slot if x is not None and np.isfinite(x)]
             if slot:
                 rets.append(float(np.mean(slot))); spies.append(float(sp))
@@ -127,7 +127,7 @@ def build():
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); base_pick.append(r)

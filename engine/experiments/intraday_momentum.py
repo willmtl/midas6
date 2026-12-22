@@ -56,7 +56,7 @@ for tk in ('SPY', 'QQQ'):
     line('sign(r1)', s1)
     agree = np.sign(df.r1) == np.sign(df.r12)
     line('sign(r1) when r12 agrees', s1[agree])
-    vq = df.vrel.rank(pct=True)
+    vq = df.vrel.expanding(60).rank(pct=True)   # trailing terciles, as hv below: no full-sample ranks
     for lab, m in (('first 30m volume low tercile', vq < 1 / 3), ('first 30m volume mid', (vq >= 1 / 3) & (vq < 2 / 3)),
                    ('first 30m volume high tercile', vq >= 2 / 3)):
         line(f'sign(r1), {lab}', s1[m])

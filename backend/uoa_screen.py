@@ -135,7 +135,7 @@ def main():
                 out[sname].setdefault(cap, {})[h] = rep
                 qs = rep["quintiles"]
                 cells = " ".join(f"Q{i+1}:{(qs[i]['ex_mean'] if qs[i] else float('nan')):+.2f}(w{qs[i]['win'] if qs[i] else 0:.0f},t{qs[i]['t'] if qs[i] else 0:+.1f})" for i in range(5))
-                print(f"  {cap:14} h{h:<3} n~{sum(q['n'] for q in qs if q):>6}  {cells}  | Q1-Q5={rep['spread_Q1_minus_Q5']:+.2f}", flush=True)
+                print(f"  {cap:14} h{h:<3} n~{sum(q['n'] for q in qs if q):>6}  {cells}  | Q1-Q5={(rep['spread_Q1_minus_Q5'] if rep['spread_Q1_minus_Q5'] is not None else float('nan')):+.2f}", flush=True)
 
     payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), dvol_floor=DVOL_FLOOR, horizons=HORIZONS,
                    winsor=WINSOR, results=out,

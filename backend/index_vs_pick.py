@@ -121,7 +121,7 @@ def main():
                 if not g:
                     continue
                 p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
-                r = _ret_delist(px_usd[p], date, ndate)
+                r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 etf_r = etf_m[etf].iloc[i + 1] / etf_m[etf].iloc[i] - 1     # the sector/country INDEX return

@@ -63,9 +63,12 @@ def main():
             sub = fdf[fdf["form_group"] == "13G"]
             if not len(sub):
                 continue
-            ev = pd.Series(1.0, index=pd.to_datetime(sub["filed_date"]))
-            fired = ev.groupby(ev.index).sum().reindex(sdf.index).shift(1).fillna(0.0).values  # PIT shift
             dates = sdf.index
+            # PIT: enter at the first session strictly AFTER the filing date (reindex dropped filings dated on
+            # non-session days, e.g. Good Friday / weekends)
+            fd = pd.to_datetime(sub["filed_date"]).values
+            pos = dates.searchsorted(fd[fd >= dates.values[0]], side="right")
+            fired = np.bincount(pos[pos < n], minlength=n).astype(float)[:n]
             sh = shares_ff(reps, tk, dates)
             is_delisted = tk in DELISTED
             for i in np.where(fired > 0)[0]:

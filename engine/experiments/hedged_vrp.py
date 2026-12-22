@@ -1,7 +1,7 @@
 """Follow-up of the two mispricing leads (RESEARCH_LOG 2026-12-13): IWM delta-hedged VRP and index skew top tercile.
 Same conventions as mispricing.py (ThetaData EOD closes, sell at the bid / buy at the ask, held to expiry, settled at
 intrinsic, % of spot per trade, t with overlapping trades counted as n/overlap) plus a stock-hedge cost of 1 bp of
-traded notional on every daily rebalance (entry and unwind included).
+traded notional on every daily rebalance (entry and unwind included); the share hedge pays/earns ex-date dividends.
  vrp  - daily-hedged short ATM straddle and short 25d put, ~30 DTE, on 13 cached ETFs: monthly (one at a time) and
         weekly (every 5th session, overlapping); is IWM real or the best of many?
  skew - SPY/QQQ, entered daily: hedged short 25d put and hedged risk reversal (short 25d put, long 25d call) by the
@@ -10,7 +10,7 @@ traded notional on every daily rebalance (entry and unwind included).
 import sys
 import numpy as np
 import pandas as pd
-from engine import vol
+from engine import data, vol
 from engine.experiments.mispricing import wide, pick_exp, ivs, stats, show, splits, spans_split
 
 ETFS = ('SPY', 'QQQ', 'IWM', 'DIA', 'GLD', 'SMH', 'SOXX', 'XLE', 'XLF', 'XLI', 'XLK', 'XLP', 'XLV')
@@ -29,12 +29,16 @@ def hedge(b, d, exp, legs, r):
     T = (exp - idx[i0:i1]).days.to_numpy() / 365
     dlt = sum(s * vol.bs_delta(S, k, T, sig, rt, r) for s, rt, k, sig in legs)
     traded = np.abs(np.diff(np.r_[0.0, dlt, 0.0])) * np.r_[S, S[-1]]
-    return float(np.sum(-dlt * S * (nxt - 1)) - COST * traded.sum())
+    dv = b["div"].to_numpy()[i0 + 1:i1 + 1] if "div" in b else 0.0   # adj_close is price-only: short hedges pay the dividend
+    return float(np.sum(-dlt * (S * (nxt - 1) + dv)) - COST * traded.sum())
 
 
 def legs(tk):
     """Per session, the ~30 DTE expiry's ATM row (a), 25d put (p) and 25d call (c), with mid IVs."""
     w, b = wide(tk)
+    dv = data.dividends(tk)
+    b = b.assign(div=pd.Series(dv.cash_amount.astype(float).to_numpy(), pd.to_datetime(dv.ex_dividend_date))
+                 .groupby(level=0).sum().reindex(b.index).fillna(0.0))   # raw $ per share on its ex-date (S is raw)
     w = w[w.dte > 0]
     g = w.merge(pick_exp(w, 30, 20, 40), on=['date', 'expiration'])
     g = g[(g.strike / g.S).between(.7, 1.3)].reset_index(drop=True)

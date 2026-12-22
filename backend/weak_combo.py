@@ -47,7 +47,7 @@ def dip(t):  # dip triggers, each on the first day it holds
     dc = C.diff()
     rsi = lambda n: 100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / n).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / n).mean())
     return {"RSI(2) < 5": rsi(2), "RSI(14) < 30": rsi(14) - 25, "RSI(14) < 25": rsi(14) - 20, "3 down closes": (dc < 0).rolling(3).sum().rsub(3) * 100,
-            "5d return <= -8%": (C.pct_change(5) * 100 + 8) * 5 / 8, "Bollinger z < -2": ((C - C.rolling(20).mean()) / C.rolling(20).std() + 2) * 5 / 2,
+            "5d return <= -8%": 5 + (C.pct_change(5) * 100 + 8) * 5 / 8, "Bollinger z < -2": 5 + ((C - C.rolling(20).mean()) / C.rolling(20).std() + 2) * 5 / 2,
             "21d alpha z <= -2.5": 7.5 + alpha_z(t),
             "RSI(2) < 5 & alpha z <= -1": rsi(2).where(alpha_z(t) <= -1), "RSI(14) < 30 & alpha z <= -1": (rsi(14) - 25).where(alpha_z(t) <= -1)}
 
@@ -89,7 +89,7 @@ def sim(names, tp=None, H=42, minage=1, slots=5, pri=None, stop=None):  # pri(t,
             if g_ and d >= i0 and h[d] >= e * (1 + g_):
                 x = max(e * (1 + g_), o[d])
             elif d - (i0 - 1) >= H or d == N - 1 or (stop and c[d] <= e * (1 - stop)):  # stop: sell at that close
-                x = c[d]
+                x = c[d] if not np.isnan(c[d]) else last
             px_ = x if x is not None else (c[d] if not np.isnan(c[d]) else last)
             s[0] *= px_ / last
             tr[3] = px_

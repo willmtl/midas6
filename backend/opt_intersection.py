@@ -42,7 +42,7 @@ def iv_asof(t, d):
         return None
     dd = dt.date.fromisoformat(d)
     prior = [iv for (dte, iv) in ser if dte <= dd]
-    return prior[-1] if prior else (ser[0][1] if ser else None)
+    return prior[-1] if prior else None          # no future-snapshot fallback (look-ahead)
 
 
 OPT_START = dt.date(2022, 9, 1)

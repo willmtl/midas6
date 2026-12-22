@@ -79,6 +79,7 @@ def build():
         DCL[t] = d["Close"]
         dvol[t] = (d["Close"] * d["Volume"]).rolling(20).mean().resample("ME").last().reindex(midx)
     dvol = pd.DataFrame(dvol).reindex(index=midx, columns=common)
+    data_end = max(d.index.max() for d in etf_daily.values())
     miss = load_misses(common)
     print(f"months {len(midx)} | stocks {len(common)} | names with a miss {len(miss)}", flush=True)
 
@@ -114,7 +115,9 @@ def build():
                 j = k + N - 1 if N > 0 else k - 1     # N trading days after the print close (N=0 => print-day close)
                 j = max(j, 0)
                 if j >= len(s):
-                    ok = False; break
+                    if s.index[-1] >= data_end - pd.Timedelta(days=10):
+                        ok = False; break                 # lag runs past the data end: not observable yet
+                    j = len(s) - 1                        # delisted inside the lag: exit at the last trade, don't drop it
                 pN = float(s.iloc[j])
                 row[f"total_{N}"] = (pN / p_entry - 1) if p_entry > 0 else None
                 row[f"post_{N}"] = (pN / p_print - 1) if p_print > 0 else None

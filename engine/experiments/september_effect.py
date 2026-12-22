@@ -9,7 +9,8 @@ from engine import data
 from engine.experiments.combo_forecast import g
 
 m = g.CRSP_SPvw.dropna()
-spy = data.bars('SPY', '1993-01-01').adj_close.resample('ME').last().pct_change().dropna()
+spy = data.bars('SPY', '1993-01-01').adj_close
+spy = spy[spy.index < spy.index[-1].to_period('M').to_timestamp()].resample('ME').last().pct_change().dropna()   # drop the (possibly partial) last month
 m = pd.concat([m, spy[spy.index > m.index[-1]]])   # SPY after the CRSP file ends
 rf = g.Rfree.reindex(m.index).fillna(0.003)
 print(f"monthly data {m.index[0]:%Y-%m}..{m.index[-1]:%Y-%m}; recent Septembers:",

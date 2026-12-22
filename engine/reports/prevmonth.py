@@ -3,7 +3,7 @@ from engine import data
 from engine.config import Config
 
 def monthly(a):
-    return a.resample("ME").last().pct_change().dropna()
+    return a[a.index < a.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().dropna()   # drop the (possibly partial) last month
 
 def table(m):
     df = pd.DataFrame({"prev": m.shift(1), "next": m}).dropna()

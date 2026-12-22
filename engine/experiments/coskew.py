@@ -59,7 +59,7 @@ for p, d in ends.items():
     cs[p] = pd.Series((e * (em ** 2)[:, None]).mean(0) / (np.sqrt((e ** 2).mean(0)) * (em ** 2).mean()), r.columns[ok])
 cs = pd.DataFrame(cs).T
 cs.index = pd.PeriodIndex(cs.index, freq='M')
-nxt = (1 + r).groupby(mon).prod() - 1
+nxt = ((1 + r).groupby(mon).prod() - 1).iloc[:-1]   # drop the partial last month (data ends mid-December)
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

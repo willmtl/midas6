@@ -7,7 +7,7 @@ QQQ overlay (that used QQQ>SPY and just held QQQ ~70% of months). Regimes here a
   cpi_cool_l : CPI YoY below its 12-mo average (cooling vs trend)
   m2_accel   : M2 YoY growth RISING (liquidity accelerating)   [user: "also try m2 growth rate"]
   m2_decel   : M2 YoY growth FALLING (liquidity draining)
-  m2_high    : M2 YoY growth above its full-sample median (loose-money regime)
+  m2_high    : M2 YoY growth above its expanding (PIT) median (loose-money regime)
 Vehicles when regime ON: QQQ (growth leads) and CASH (0%, just sit out). Flagship otherwise. Modes FULL / BLEND50.
 Honesty: baseline flagship untouched; per-year (does it fix 2023-24?); both-halves; %months-in-regime. Absolute return
 is the objective (leverage/DD off-table). Saves BacktestResult[flagship_regime_switch].
@@ -30,7 +30,7 @@ def stats(r):
     return {"n": int(len(r)), "total_pct": round(float((eq - 1) * 100)),
             "cagr_pct": round(float((eq ** (1 / yrs) - 1) * 100), 1) if eq > 0 else -100.0,
             "sharpe": round(float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0, 2),
-            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100), 1)}
+            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100), 1)}
 
 
 def peryear(r):
@@ -67,7 +67,7 @@ def main():
         "cpi_cool_l": cpi_yoy_a < cpi_yoy_a.rolling(12).mean(),
         "m2_accel":   m2_yoy_a.diff(1) > 0,
         "m2_decel":   m2_yoy_a.diff(1) < 0,
-        "m2_high":    m2_yoy_a > float(m2_yoy_a.median()),
+        "m2_high":    m2_yoy_a > asof_lagged(m2_yoy.expanding(min_periods=12).median()),   # PIT expanding median (not full-sample)
     }
 
     base = flag.dropna()

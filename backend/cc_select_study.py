@@ -43,7 +43,7 @@ def cycles(tk, close, bps):
             continue
         i = int(dates.searchsorted(pd.Timestamp(r["entry_date"])))
         x = int(dates.searchsorted(pd.Timestamp(r["expiry"]), side="right")) - 1
-        if i < 252 or x <= i or x >= len(c) or not c[i] > 0:
+        if i < 252 or x <= i or dates[-1] < pd.Timestamp(r["expiry"]) or not c[i] > 0:   # data ends before expiry: no settle price
             continue
         sp = option_spots(c, i, x, raw)
         if not sp:

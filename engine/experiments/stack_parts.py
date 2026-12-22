@@ -12,7 +12,7 @@ out = [f"Stack parts, {sess[0]:%Y-%m-%d} to {sess[-1]:%Y-%m-%d}, start {e.iloc[0
 tot = sum(p.iloc[-1] - p.iloc[0] for p in parts.values())
 for nm, p in parts.items():
     d = p.diff().fillna(0) / e.shift(1).bfill()
-    pe = lambda m: (p[m].iloc[-1] - p[m].iloc[0]) / e.iloc[0] / (len(p[m]) / 252) * 100
+    pe = lambda m: p.diff().fillna(0)[m].sum() / e.iloc[0] / (len(p[m]) / 252) * 100   # OOS includes its first day
     out.append(f"{nm:30s} {p.iloc[-1] - p.iloc[0]:12,.0f} {(p.iloc[-1] - p.iloc[0]) / e.iloc[0] / yrs * 100:10.1f}"
                f" {(p.iloc[-1] - p.iloc[0]) / tot:6.0%} {d.mean() / d.std() * 252 ** 0.5:6.2f}  {pe(IS):7.1f} {pe(OOS):8.1f}")
 open('engine/reports/stack_parts.txt', 'w').write('\n'.join(out) + '\n')

@@ -37,11 +37,11 @@ REP = [
      "        cash, short, long, bcs, cool = extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log)\n"
      "        if exit is not None and sh and short is None"),
     ('"C" if (rt or calls.get(d, False)) and', '"C" if (rt or calls.get(d, False)) and i >= aw + CWAIT and'),
-    ("                if row is not None:\n                    n = sh // 100 if right == \"C\" else",
+    ("                if row is not None:\n                    n = ch[1] if ch is not None else sh // 100 if right == \"C\" else",
      "                if row is not None and right == \"P\":\n"
      "                    row, ck = phook(t, bt, f, row, ck)\n"
      "                if row is not None:\n"
-     "                    n = (sh // 100 if NDT is None else ncalls(sh, row)) if right == \"C\" else"),
+     "                    n = ch[1] if ch is not None else (sh // 100 if NDT is None else ncalls(sh, row)) if right == \"C\" else"),
     ('long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])',
      'long = dict(strike=w.strike, n=n, exp_s=short["exp_s"], expiration=w.expiration, right="P")'),
     ('* 100 * long["n"] if long else 0)\n',

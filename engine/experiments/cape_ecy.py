@@ -46,7 +46,7 @@ def tstat(x, y):   # same as epu_timing.py
 
 def show(z, rf):   # same as combo_forecast.py
     eq = (1 + z + rf).cumprod()
-    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
 ex12 = (1 + g.CRSP_SPvw).rolling(12).apply(np.prod).shift(-12) - (1 + g.Rfree).rolling(12).apply(np.prod).shift(-12)

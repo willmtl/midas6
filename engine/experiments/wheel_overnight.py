@@ -12,7 +12,7 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 e, log = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))
 e = e.reindex(sess); rw = e.pct_change().fillna(0)
 held = pd.Series(pd.NA, sess, dtype='boolean')
@@ -31,7 +31,7 @@ print(f"{'final wheel':40s} {f(e)} | {f(e[IS])} | {f(e[OOS])}")
 for name, leg in (('overnight', on), ('intraday (control)', intra)):
     for C in (0.0001, 0.0003):
         for w in (0.5, 1.0):
-            r = rw + (w * (leg - C * 2)).where(idle, 0)
+            r = rw + (w * (leg - C * 2 - (tb if name == 'overnight' else 0))).where(idle, 0)   # overnight cash forgoes the T-bill wheel equity already earns
             v = eq(r)
             print(f"{f'+ {w:.1f}x {name}, {C * 1e4:.0f} bp/side':40s} {f(v)} | {f(v[IS])} | {f(v[OOS])}")
 print(f"overnight on idle days {on[idle].mean() * 1e4:.1f} bp (n {idle.sum()}), on held days {on[~idle].mean() * 1e4:.1f} bp; "

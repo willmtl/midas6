@@ -14,5 +14,6 @@ B = {"cash (official)": 0, "SPY": h.spy_ret, "QQQ": h.qqq_ret, "full basket": h.
 for per, sl in (("all", slice(None)), ("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
     for nm, x in B.items():
         z = (h.exposure * h.basket_ret + (1 - h.exposure) * x)[sl]
-        st = stats((1 + z).cumprod())
+        # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+        st = stats(pd.concat([pd.Series(1.0, [z.index[0] - pd.DateOffset(months=1)]), (1 + z).cumprod()]))
         print(f"  {per:9} idle in {nm:16} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")

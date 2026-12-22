@@ -39,7 +39,10 @@ def show(x):
 
 
 for tk in ('SPY', 'QQQ'):
-    p = data.bars(tk, '1998-01-01').adj_close.resample('ME').last()
+    a = data.bars(tk, '1998-01-01').adj_close
+    p = a.resample('ME').last()
+    if a.index[-1] < a.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): drop it
+        p = p.iloc[:-1]
     nxt = p.pct_change().shift(-1)
     print(f"\n{tk} {p.index[0]:%Y-%m}..  [all | <=2021 | 2022+]")
     for lab, s in sig.items():
@@ -51,5 +54,5 @@ for tk in ('SPY', 'QQQ'):
         print(f"  {lab:26s} " + '   '.join(out))
     for lab, on in (('buy-and-hold', pd.Series(True, p.index)), ('out when 12m growth > 40%', ~(g12.reindex(p.index) > .4)),
                     ('out when growth in top decile', ~(g12 > g12.expanding(60).quantile(.9)).reindex(p.index).fillna(False).astype(bool))):
-        r = nxt.where(on, cash.shift(-1).reindex(p.index)).dropna()
+        r = nxt.where(on, cash.reindex(p.index)).dropna()
         print(f"  {lab:30s} in {on.reindex(r.index).mean():4.0%} {show(r)}")

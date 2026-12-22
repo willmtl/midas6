@@ -100,7 +100,7 @@ def build():
                     continue
                 psz.append(len(use))
                 pick = pb.loc[date, use].idxmin()
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slot.append(float(r))
             if slot:

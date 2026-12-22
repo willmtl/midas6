@@ -12,7 +12,7 @@ M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["mo
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
 spyr = {m["date"]: m["spy_ret"] for m in M}
-base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
 q["spy"] = q.date.map(spyr).astype(float)
 
 nd = {m["date"]: m["ndate"] for m in M}

@@ -162,7 +162,7 @@ def run_news_market_study(min_events=30, exclude_types=_EXCLUDE_TYPES):
                 gap1 = (open_arr[e + 1] / close_arr[e] - 1.0) - b * (spy_open_al[e + 1] / spy_close_al[e] - 1.0)
             else:
                 gap1 = np.nan
-            iv = iv_v[e]
+            iv = iv_v[e - 1]   # prior close's IV: e's snapshot is taken after the reaction (e >= 1 above)
             # surprise ratio: RAW day-0 move in units of the IV-implied 1-sigma daily move. Uses the
             # raw (not abnormal) move because options price the TOTAL move — comparing abnormal to a
             # total-implied benchmark mixes units. This matches the IV-calibration metric.

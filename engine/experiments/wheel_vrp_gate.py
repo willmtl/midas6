@@ -1,10 +1,10 @@
 """Final QQQ wheel, new puts only when the variance risk premium is rich vs only when it is not, read at the close:
-VRP = VXN (FRED VXNCLS, QQQ 30d implied) minus QQQ 20-day realized vol (annualized, %). Gates: VRP > 0, VRP > 1y
+VRP = prior-day VXN (FRED VXNCLS lag 1, QQQ 30d implied) minus QQQ 20-day realized vol (annualized, %). Gates: VRP > 0, VRP > 1y
 median, VXN / RV20 > 1y median, VRP rising over 5d. Same frame as wheel_gates10.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/wheel_vrp_gate.py"""
 src = open('engine/experiments/wheel_gates10.py').read()
 exec(src[:src.index('C = {')])
-vxn = data.fred('VXNCLS').reindex(sess).ffill()
+vxn = data.fred('VXNCLS').shift(1).reindex(sess).ffill()   # FRED posts the next day: yesterday's VXN close
 rv = np.log(c).diff().rolling(20).std() * np.sqrt(252) * 100
 vrp, ratio = vxn - rv, vxn / rv
 C = {'VRP > 0': nan(vrp > 0, vrp),

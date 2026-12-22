@@ -90,7 +90,7 @@ if __name__ == '__main__':
             i = mv[0]; up = c.iloc[i] > o; reg = 'above' if c.iloc[i] > flip else 'below'
             add('move fade', reg, run(b, i, -1 if up else 1))
             add('move follow', reg, run(b, i, 1 if up else -1))
-            add('move fade+flip stop', reg, run(b, i, -1 if up else 1, stop=flip if reg == 'above' else None))
+            add('move fade+flip stop', reg, run(b, i, -1 if up else 1, stop=flip if reg == 'above' and not up else None))   # only the long fade has the flip below as an adverse level
             add('move fade TP open', reg, run(b, i, -1 if up else 1, target=o))
             add('move follow TP', reg, run(b, i, 1 if up else -1, target=o * (1 + (1 if up else -1) * 2 * MOVE / 100)))
         x = np.where(c < flip)[0] if above else np.where(c > flip)[0]

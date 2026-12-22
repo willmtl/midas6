@@ -27,7 +27,7 @@ EXPIRY = '''        if RESCUE and short and d >= short["exp_s"] and short["right
 SRC = inspect.getsource(WH.wheel)
 SRC = SRC.replace('''        if short and d >= short["exp_s"]:                          # expiry: settle on this close\n''', EXPIRY) \
     .replace("xp = rt = False; rx = None", "xp = rt = False; rx = rk = None") \
-    .replace("                if row is not None:\n                    n = sh", "                row = same_k(t.surface(f, right, bt.rate[f]), rk, dte) if rk is not None and right == \"P\" else row\n                if row is not None:\n                    n = sh")
+    .replace("                if row is not None:\n                    n = ch[1]", "                row = same_k(t.surface(f, right, bt.rate[f]), rk, dte) if rk is not None and right == \"P\" else row\n                if row is not None:\n                    n = ch[1]")
 assert SRC.count("rescued") == 1 and SRC.count("same_k(") == 1 and SRC.count("rk = None") == 1
 exec(SRC, WH.__dict__)
 

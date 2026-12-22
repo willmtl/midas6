@@ -11,7 +11,10 @@ from engine import data
 
 ETFS = ('EWJ EWG EWU EWC EWA EWZ EWW EWH EWS EWT EWY EWQ EWI EWP EWL EWN EWD EWM EZA INDA MCHI FXI TUR EIDO THD EPOL '
         'ECH EPHE').split()
-c = pd.DataFrame({tk: data.bars(tk, '2016-12-01').adj_close for tk in ETFS + ['SPY']}).resample('ME').last()
+c = pd.DataFrame({tk: data.bars(tk, '2016-12-01').adj_close for tk in ETFS + ['SPY']})
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): drop it
+    c = c[c.index < c.index[-1].to_period('M').to_timestamp()]
+c = c.resample('ME').last()
 r = c.pct_change()
 lc = np.log(c[ETFS])
 nxt = r[ETFS].shift(-1)
@@ -24,6 +27,7 @@ def book(sig, n=5, low=False):
 
 
 def show(z):
+    z = z.set_axis(z.index + pd.offsets.MonthEnd(1))   # label each return by its holding month, not the signal month
     def one(s):
         eq = (1 + s).cumprod()
         return f"CAGR {(eq.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 12 ** .5:.2f} DD {(eq / eq.cummax() - 1).min() * 100:+.0f}%"
@@ -31,12 +35,12 @@ def show(z):
 
 
 print("[all | <=2021 | 2022+]")
-print(f"  {'EW countries':24s} {show(nxt.mean(1).dropna().iloc[:-1]['2018':])}")
-print(f"  {'SPY':24s} {show(r.SPY.shift(-1).dropna()['2018':])}")
+print(f"  {'EW countries':24s} {show(nxt.mean(1).dropna()['2017-12':])}")
+print(f"  {'SPY':24s} {show(r.SPY.shift(-1).dropna()['2017-12':])}")
 for lab, sig, low in (('12-1 momentum top 5', lc.shift(1) - lc.shift(12), False), ('6-1 momentum top 5', lc.shift(1) - lc.shift(6), False),
                       ('1m losers 5', lc - lc.shift(1), True), ('36-13 losers 5', lc.shift(12) - lc.shift(36), True),
                       ('12-1 momentum bottom 5', lc.shift(1) - lc.shift(12), True)):
     print(f"  {lab:24s} {show(book(sig, low=low))}")
 ts = (lc - lc.shift(12)) > 0   # TSMOM: each ETF held when its own 12m return > 0, equal weight over the held ones
 w = ts.astype(float).div(ts.sum(1).replace(0, np.nan), axis=0).fillna(0)
-print(f"  {'TSMOM 12m, held ones':24s} {show(((w * nxt).sum(1) - w.diff().abs().sum(1) * 5e-4)['2018':].iloc[:-1])}")
+print(f"  {'TSMOM 12m, held ones':24s} {show(((w * nxt).sum(1) - w.diff().abs().sum(1) * 5e-4)['2017-12':].iloc[:-1])}")

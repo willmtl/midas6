@@ -16,6 +16,7 @@ SECTOR = {  # same mapping as dd_cause_study.py
 SEC_OF = {t: e for e, ts in SECTOR.items() for t in ts.split()}
 ST = list(SEC_OF)
 m = yf.download(ST + list(SECTOR), start="1998-01-01", auto_adjust=True, progress=False)["Close"].resample("ME").last()
+m = m[m.index < pd.Timestamp.today().normalize()]   # drop the unfinished current month: its partial return is not a month
 rel = lambda ret: ret[ST] - ret[[SEC_OF[t] for t in ST]].values  # stock minus its sector ETF
 LOOK = {"1m": (1, 0), "3m": (3, 0), "6m": (6, 0), "12m skip last 1m": (12, 1)}
 f1, f6 = rel(m.shift(-1) / m - 1), rel(m.shift(-6) / m - 1)

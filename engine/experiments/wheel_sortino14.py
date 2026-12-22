@@ -32,7 +32,7 @@ cross = lambda m: m & ~m.shift(1, fill_value=False)
 c30, d70, d50 = cross(rs > 30), cross(rs < 70), cross(~up50)
 band = pd.Series(float('nan'), rs.index).mask(c30, 1).mask(d70, 0).ffill().fillna(0) > 0   # in from 30 up-cross to 70 down-cross
 print(f'QQQ bars from {x.index[0]:%Y-%m-%d}'); print('[all | 2020-22 | 2023+] cagr / sharpe / max dd')
-show = lambda name, e: print(f"  {name:40s} {f(e)} | {f(e[:'2022'])} | {f(e['2023':])}", flush=True)
+show = lambda name, e: print(f"  {name:40s} {f(e)} | {f(e[:'2022'])} | {f(e['2022-12-30':])}", flush=True)
 show('final wheel 1.0x', run())
 show('puts only RSI(Sortino) > 50', run(earn & on(up50)))
 show('puts only RSI(Sortino) < 50', run(earn & on(~up50)))
@@ -55,5 +55,6 @@ for a in ('2020-03-02', '2000-01-03'):
                  ('RSI(Sortino) 30-up to 70-down', band.astype(float)),
                  ('RSI(Sortino) > its 14d mean', (rs > rs.rolling(14).mean()).astype(float))):
         w = w.shift(2).fillna(0)                                         # signal at d's close, traded at d+1's close
-        v = (w * ret + (1 - w) * rf - w.diff().abs().fillna(0) * 0.0005)[ret.index >= a]
-        show(f'QQQ shares from {a[:4]} {k}', (1 + v).cumprod())
+        v = (w * ret + (1 - w) * rf - w.diff().abs().fillna(0) * 0.0005)
+        i = max(v.index.searchsorted(pd.Timestamp(a)) - 1, 0)   # from the close before the start: stats() measures from the first level
+        show(f'QQQ shares from {a[:4]} {k}', (1 + v).cumprod().iloc[i:])

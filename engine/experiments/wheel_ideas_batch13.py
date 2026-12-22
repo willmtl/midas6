@@ -33,15 +33,15 @@ FLAGS = dict(CRD=None, CDT=None, BUF=None, RTH3=None, PSTOP=None, BPS=None)
 ST = WH.ST = {}
 SRC = inspect.getsource(WH.wheel)
 REP = [
-    ("S[d] < short[\"spot\"] * (1 - roll_th) and short[\"n\"] == int(short[\"n\"]):",
-     "S[d] < short[\"spot\"] * (1 - (RTH3 if RTH3 is not None and ST['nroll'] >= 2 else roll_th)) and short[\"n\"] == int(short[\"n\"]):"),
+    ("S[d] < short[\"spot\"] * (1 - roll_th) and short[\"n\"] == int(short[\"n\"]) and",
+     "S[d] < short[\"spot\"] * (1 - (RTH3 if RTH3 is not None and ST['nroll'] >= 2 else roll_th)) and short[\"n\"] == int(short[\"n\"]) and"),
     ('short = None; log.append((d, "rolled")); xp = xp or roll_same',
      'short = None; log.append((d, "rolled")); xp = xp or roll_same; ST["nroll"] += 1'),
-    ("            short = None\n        if (roll.get(d", "            short = None; ST['nroll'] = 0\n        if (roll.get(d"),
+    ("            short = None\n        opt = 0.0", "            short = None; ST['nroll'] = 0\n        opt = 0.0"),
     ("        if exit is not None and sh and short is None",
      "        cash, short, cool = extra(t, bt, sess, i, d, S, calls, cash, short, cool, log)\n"
      "        if exit is not None and sh and short is None"),
-    ("croll_to[1] if rt else dte,", "croll_to[1] if rt else (cdte(d, calls) if right == 'C' else dte),"),
+    ('croll_to[1] if rt else cdte if cdte and right == "C" else', "croll_to[1] if rt else cdte_(d, calls) if right == 'C' else"),
     ("int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))",
      "nput((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash, row.strike)"),
     ('* 100 * long["n"] if long else 0)\n', '* 100 * long["n"] if long else 0) + bpv(S[d])\n'),
@@ -262,7 +262,7 @@ def main():
     BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
     CALLS = WH.rules(bt, "QQQ")["down+intra"]
     c = CALLS.astype(int); STREAK = c.groupby((c == 0).cumsum()).cumsum()
-    WH.__dict__.update(extra=extra, bpv=bpv, nput=nput, cdte=cdte, ST=ST, **FLAGS)
+    WH.__dict__.update(extra=extra, bpv=bpv, nput=nput, cdte_=cdte, ST=ST, **FLAGS)
     S = bt.t["QQQ"].close
     print(f"{'run':44s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s} {'2022':>6s} {'2024':>6s}")
     e0, log = run(bt, "base")

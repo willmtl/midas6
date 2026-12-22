@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 f = lambda s: pd.read_csv(f'engine/.cache/fred/{s}.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna()
-nq = f('NASDAQCOM').resample('ME').last()
+nq = f('NASDAQCOM').pipe(lambda s: s.resample('ME').last()[:s.index[-1] + pd.offsets.BDay(1) - pd.offsets.MonthEnd(1)])   # drop a partial last month
 epu = np.log(f('USEPUINDXD').resample('ME').mean())
 emv = f('EMVOVERALLEMV').resample('ME').last().shift(1)   # published with a lag
 SIG = {'EPU shock': epu - epu.rolling(12).mean().shift(), 'EPU level (log)': epu, 'EMV level (lagged)': np.log(emv)}
@@ -39,5 +39,5 @@ print(f"  {'buy-and-hold':30s} " + ' | '.join(show(y['1986':].dropna()[a:b]) for
 for lab, s in SIG.items():
     hi = s > s.expanding(36).median()
     for bl, m in (('top half', hi), ('bottom half', ~hi & s.notna())):
-        z = y.where(m, 0)['1986':].dropna()
+        z = y.where(m, 0)[y.notna()]['1986':]   # NaN next return (last month) is not a cash month
         print(f"  {lab + ' ' + bl:30s} " + ' | '.join(show(z[a:b]) for _, a, b in PER))

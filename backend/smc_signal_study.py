@@ -92,7 +92,14 @@ def main():
                 continue
             d = pd.Timestamp(int(t), unit="s").normalize()
             # map to a trading day in our index (exact, else next available)
-            if d in pos_of:
+            if tf == "weekly":
+                # TV weekly bars are stamped at the week START; the event is only confirmed at the week's last
+                # session close (was: entered at Monday close = up to 4 days of look-ahead)
+                p = idx.searchsorted(d + pd.Timedelta(days=7)) - 1
+                if p < 0 or idx[p] < d or p >= len(idx) - 1 and idx[p] + pd.offsets.BDay(1) < d + pd.Timedelta(days=5):
+                    continue        # no session that week, or week still in progress at data end
+                dd = idx[p]
+            elif d in pos_of:
                 dd = d
             else:
                 p = idx.searchsorted(d)

@@ -42,7 +42,8 @@ def main():
     print(f"veto {sorted(veto)}, tilt {sorted(good)}")
     for name, sl in (("2021-07..2023", slice(None, "2023-12-31")), ("2024+", slice("2024-01-01", None))):
         for nm, r in (("baseline", base[sl]), ("veto", v[sl]), ("tilt", tilt[sl])):
-            s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+            r = r.set_axis(pd.to_datetime(r.index))   # base 1.0 a month before the first return: keep month one
+            s = stats(pd.concat([pd.Series(1.0, [r.index[0] - pd.DateOffset(months=1)]), (1 + r).cumprod()]))
             print(f"{name} {nm:8} CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
 
 

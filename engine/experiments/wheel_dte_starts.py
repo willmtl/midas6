@@ -7,9 +7,9 @@ from engine.config import Config
 from engine.experiments import wheel as WH
 from engine.live.tiebreak import spread, tied
 
-A = "croll_to[1] if rt else dte, (dl"
+A = 'if sess_dte and right == "P" else dte, (dl'
 SRC = inspect.getsource(WH.wheel); assert SRC.count(A) == 1
-exec(SRC.replace(A, "croll_to[1] if rt else (dte if right == 'P' else 7), (dl"), WH.__dict__)   # put DTE only
+exec(SRC.replace(A, 'if sess_dte and right == "P" else (dte if right == "P" else 7), (dl'), WH.__dict__)   # put DTE only
 WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
 print('CAGR % / max DD % to 2026-12, by start date', flush=True)
 for start in ('2020-03-02', '2020-09-01', '2021-03-01', '2021-09-01', '2022-03-01', '2022-09-01', '2023-03-01', '2023-09-01', '2024-03-01', '2024-09-01'):

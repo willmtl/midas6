@@ -32,6 +32,9 @@ def main():
     etfs = [e for e in config.SECTOR_ETFS.values() if e and e not in CRYPTO]
     data = load_candles(etfs + [BENCH])
     spy_m = data[BENCH]["Close"].resample("ME").last()
+    _last = data[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        spy_m = spy_m[spy_m.index < _last.to_period("M").to_timestamp()]
     midx = spy_m.index
 
     groups = ["ROTATE IN", "BULLISH (all)", "BULLISH-only (no cross)", "all (base rate)"]

@@ -22,7 +22,7 @@ if True:
     for dt in sorted(q.date.unique()):
         g = q[q.date == dt]
         br = base.get(dt, 0.0)
-        drift = {r.ticker: r.w for r in g.itertuples() if r.ticker in prev}
+        drift = {r.ticker: prev[r.ticker] for r in g.itertuples() if r.ticker in prev}
         sd = sum(drift.values())
         if sd > g.expo.iloc[0]:
             drift = {k: v * g.expo.iloc[0] / sd for k, v in drift.items()}

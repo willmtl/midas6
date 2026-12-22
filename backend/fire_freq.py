@@ -23,16 +23,16 @@ maxd = ERA
 for tk, df in daily.items():
     if len(df) < 60:
         continue
-    df = df[df.index >= ERA]
-    if len(df) < 5:
+    era = df.index >= ERA                 # features on full history (warmup), count fires in the era only
+    if era.sum() < 5:
         continue
     maxd = max(maxd, df.index.max())
     c = df["Close"]
     vol = c.pct_change().rolling(20).std() * (252 ** 0.5)
     dvol = (c * df["Volume"]).rolling(20).mean()
     gap = c / c.shift(1) - 1.0
-    a = int(((gap >= 0.05) & vol.between(0.5, 3.0) & (dvol >= 5e6)).sum())
-    b = int(((seq_fn(df).fillna(False)) & (dvol >= 5e6)).sum())
+    a = int(((gap >= 0.05) & vol.between(0.5, 3.0) & (dvol >= 5e6))[era].sum())
+    b = int(((seq_fn(df).fillna(False)) & (dvol >= 5e6))[era].sum())
     a_fires += a; b_fires += b
     if a: a_names.add(tk)
     if b: b_names.add(tk)

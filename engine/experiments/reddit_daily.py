@@ -54,7 +54,7 @@ for tk in ('SPY', 'QQQ', 'IWM', 'DIA'):
     for name, en, ex in (('reddit', (b.close < band) & (ibs < .3), b.close > b.high.shift()),
                          ('ibs<0.2 1d', ibs < .2, pd.Series(True, b.index))):
         r, pos = run(b, en, ex)
-        for part, m in (('all', slice(None)), ('<2021', slice(None, '2020-12-31')), ('2021+', slice('2021-01-01', None))):
+        for part, m in (('all', slice(None)), ('<2021', slice(None, '2020-12-31')), ('2021+', slice('2020-12-31', None))):   # from the 2020 close: stats() keeps the first 2021 return
             show(f"{name} {part}", r[m], pos[m], bh[m], trade_rets(r[m], pos[m]))
 
 print("\n== EMA200 break (1l7m5x2), forward return minus the stock's unconditional mean, %")

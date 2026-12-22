@@ -34,7 +34,7 @@ FAM = {"credit HYG/IEF 20d": (hy.pct_change(20) <= -.05, hy.pct_change(20) <= -.
        "oil 20d": (oil.pct_change(20) >= .25, oil.pct_change(20) >= .125),
        "GPR news z": (df.gpr_z > 2.5, df.gpr_z > 1.5)}
 on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
-hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
+hit = pd.DataFrame({lab: pd.Series(1, p.index[np.unique(p.index.searchsorted(ds[ds <= p.index[-1]]))]).reindex(p.index, fill_value=0) for lab, ds in on.items()})   # onsets on non-US sessions move to the next one
 METER = [c for c in FAM if not c.startswith("GPR")]  # user: war news is one-of-a-kind; the meter tracks the non-war families
 
 

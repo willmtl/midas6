@@ -51,7 +51,7 @@ def main():
         s = p[(p.prev >= k["minpx"]) & (p.dvol >= k["mindv"]) & (p.rvol >= k["rvol"]) & (p.ret <= -k["drop"]) & (p.cl <= k["cl"])]
         r = book(s, k["K"], sess)
         eq = (1 + r).cumprod()
-        a, b = eq[:"2021-12-31"], eq["2022-01-01":]
+        a, b = eq[:"2021-12-31"], eq["2021-12-31":]   # OOS from the 2021 year-end close
         b = b / b.iloc[0]
         rows.append(dict(**k, n=len(s), n_per_yr=len(s) / 10, trade=s.nxt.mean() - 2 * COST, med=s.nxt.median(),
                          is_cagr=stats(a)["cagr"], is_sh=stats(a)["sharpe"], oos_cagr=stats(b)["cagr"],

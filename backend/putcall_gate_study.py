@@ -54,14 +54,16 @@ def build():
     # signal uses PRIOR month's agg P/C (known at rebalance): shift
     pc_prev = np.concatenate([[np.nan], pc[:-1]])
     valid = ~np.isnan(pc_prev)
-    lo, hi = np.nanquantile(pc_prev, 1 / 3), np.nanquantile(pc_prev, 2 / 3)
+    WARM = 6                                              # expanding terciles: cuts from P/C values known by month i
 
     def gate(scheme):
         exp = np.ones(len(r))
         for i in range(len(r)):
             p = pc_prev[i]
-            if np.isnan(p):
+            known = pc_prev[:i + 1][valid[:i + 1]]
+            if np.isnan(p) or len(known) < WARM:
                 exp[i] = 1.0; continue
+            lo, hi = np.quantile(known, 1 / 3), np.quantile(known, 2 / 3)
             if scheme == "contrarian_terc":     # high P/C fear -> full; low -> half
                 exp[i] = 1.0 if p >= hi else (0.5 if p <= lo else 0.75)
             elif scheme == "momentum_terc":     # reverse
@@ -92,8 +94,8 @@ def build():
                     if helps else
                     "Aggregate put/call gate does NOT help — market-timing the flagship on universe-wide put/call doesn't beat "
                     "staying fully invested; the flagship's own momentum-accel rotation already handles regime. No edge.")),
-        "caveat": "Options era ~47mo (one+ regime), monthly agg P/C = universe median pc_vol, signal lagged 1mo. Small n for "
-                  "timing. In-sample, no fees.",
+        "caveat": "Options era ~47mo (one+ regime), monthly agg P/C = universe median pc_vol, signal lagged 1mo, expanding terciles "
+                  "(6mo warmup at full exposure). Small n for timing. In-sample, no fees.",
     }
     return payload
 

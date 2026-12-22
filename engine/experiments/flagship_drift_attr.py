@@ -6,7 +6,6 @@ from engine import data
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
-base = pd.Series({m["date"]: m["basket_ret"] for m in M})
 q["wd"] = q.w
 prev, pe = {}, None
 for dt in sorted(q.date.unique()):
@@ -21,7 +20,8 @@ for dt in sorted(q.date.unique()):
     new = g[~g.ticker.isin(drift)]
     for i, r in g.iterrows():
         q.loc[i, "wd"] = drift[r.ticker] if r.ticker in drift else (r.w / new.w.sum() * free if len(new) and new.w.sum() > 0 else 0)
-    prev = {r.ticker: q.loc[r.Index, "wd"] * (1 + r.ret) / (1 + base.get(dt, 0.0)) for r in q[q.date == dt].itertuples()}
+    h = q[q.date == dt]; pr = (h.wd * h.ret).sum()   # return of the drifted book actually held
+    prev = {r.ticker: q.loc[r.Index, "wd"] * (1 + r.ret) / (1 + pr) for r in h.itertuples()}
 q["gap"] = (q.w - q.wd) * q.ret
 q["year"] = pd.to_datetime(q.date).dt.year
 print("gap (target minus drift, month return points) by year:")

@@ -66,7 +66,7 @@ REP = [
                         short = dict(right="C", strike=cr.strike, expiration=ex, n=n, exp_s=xs, bid=cr.bid, spot=S[f]); cash += px(cr, -1) * 100 * n
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
 '''),
-    ("else croll_to[1] if rt else dte,", "else croll_to[1] if rt else DT(d, f, right, dte),"),
+    ("else dte, (dl - 0.1, dl + 0.1)", "else DT(d, f, right, dte), (dl - 0.1, dl + 0.1)"),
     ('''* 100 * long["n"] if long else 0)\n''',
      '''* 100 * long["n"] if long else 0) + sum(max(h["strike"] - S[d], 0) * 100 * h["n"] for h in fl)\n'''),
 ]
@@ -82,7 +82,7 @@ T = bt.t["QQQ"]
 SESS = pd.DatetimeIndex([d for d in bt.sessions if d in T.close.index])
 BLK = WH.earnings_block(SESS)
 CALL = WH.rules(bt, "QQQ")["down+intra"]
-IS, OOS = slice(None, "2023-12-31"), slice("2024-01-01", None)
+IS, OOS = slice(None, "2023-12-31"), slice("2023-12-29", None)   # from the 2023 year-end close
 
 
 def run(lev=1.0, dt=None, col=None, fly=None):
@@ -107,7 +107,8 @@ def frontier():
 
 def edge(s):
     dd, cg = np.array([-g["max_dd"] for g in GRID.values()]), np.array([g["cagr"] for g in GRID.values()])
-    return (s["cagr"] - np.interp(-s["max_dd"], dd, cg)) * 100
+    o = np.argsort(dd)   # np.interp needs ascending x
+    return (s["cagr"] - np.interp(-s["max_dd"], dd[o], cg[o])) * 100
 
 
 def show(name, e, log, extra=""):

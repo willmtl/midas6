@@ -22,7 +22,7 @@ YBIT YBST YBTC YBTY YETH YMAG YMAX YSPY YYY""".split()
 
 def from_capital(px, div):
     """Share of the distributions over the window covered by the price falling (px split-adjusted, div on its scale)."""
-    paid = div.sum()
+    paid = div.iloc[1:].sum()   # a payout on the start bar is already out of its price
     return max(0.0, px.iloc[0] - px.iloc[-1]) / paid if paid > 0 else float("nan")
 
 
@@ -34,7 +34,7 @@ def scan(tk):
     life, last = from_capital(px, div), from_capital(px.iloc[ttm], div.iloc[ttm])
     worst = max(life, last)
     bad = (px.pct_change().abs() > 1).any()  # unadjusted reverse split or a reused ticker: the numbers are wrong
-    return dict(ticker=tk, start=f"{b.index[0]:%Y-%m}", ttm_yield=div.iloc[ttm].sum() / px.iloc[-1],
+    return dict(ticker=tk, start=f"{b.index[0]:%Y-%m}", ttm_yield=div.iloc[-252:].sum() / px.iloc[-1],
                 price_life=px.iloc[-1] / px.iloc[0] - 1, price_12m=px.iloc[-1] / px.iloc[ttm].iloc[0] - 1,
                 capital_life=life, capital_12m=last,
                 verdict="bad data" if bad else "gains" if worst == 0 else "capital" if worst >= 0.5 else "partly" if worst > 0 else "no payout")

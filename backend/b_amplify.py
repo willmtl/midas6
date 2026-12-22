@@ -90,7 +90,7 @@ for tk, dates in allowed.items():
             tgt = asof(ups[tk], d)
             if tgt and px > 0:
                 up = tgt / px - 1.0
-        sk = asof(skew[tk], ts[i].date()) if tk in skew else None
+        sk = asof(skew[tk], ts[i].date() - dt.timedelta(days=1)) if tk in skew else None   # prior-day snapshot (EOD not known intraday)
         rows.append((r3, up, sk))
 
 allr = np.array([r[0] for r in rows], float)

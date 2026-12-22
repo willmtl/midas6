@@ -182,6 +182,24 @@ effective sample is small; it loses in V-shaped recoveries (1998-09, 2010-09, 20
 2010s); in a taxable account each exit realises gains (use an IRA or a tax-free swap such as a futures/put hedge).
 Expect about +1.5-3 pts a year and a much smaller drawdown over a full cycle, nothing in bull-only years.
 
+## Mixing it with the live stack (round 5, `engine/experiments/month_seasonality5.py` -> `engine/reports/month_seasonality5.md`)
+
+Stack = `A+3D take 4x, wait` daily equity 2020-03 to 2026-12 (`engine/.cache/stack_equity.csv` from
+`swing_wheel/stack_equity_dump.py`). Only 3 months were flagged in that window (QQQ signal: 2022-02, 2022-06,
+2022-09; SPY signal: the last two).
+
+- The stack makes money in the flagged months: +5.3% / -0.9% / +5.7% while QQQ fell -4.5% / -8.9% / -10.5%. It sells
+  puts into the fall, the same reason the moving-average put gate was refuted.
+- Moving the stack to T-bills in flagged months lowers it: 42.76% / Sharpe 2.30 vs 44.90% / 2.36. Half stack + half
+  T-bills: 43.85% / 2.34. maxDD -11.0% either way.
+- As a 20% sleeve beside the stack, the rule beats buy-and-hold of the same index: SPY 39.57% vs 38.82%, QQQ 40.93% /
+  2.26 vs 39.93% / 2.20. At 40% QQQ: 36.78% / 1.98 vs 34.82% / 1.87. But 20% T-bills gives the best Sharpe (35.62% /
+  2.41 / maxDD -8.8%). Any equity sleeve dilutes the stack (daily correlation +0.41 to +0.43).
+
+Verdict: never gate the stack with it. Apply it only to plain index exposure held outside the stack (index sleeve,
+retirement account, parked cash in SPY/QQQ): there it adds about 1-3 pts a year. 3 flagged months cannot validate
+anything on the stack itself; the evidence for the rule is still rounds 3-4.
+
 ## Open
 - Live check: SPY Nov 2026 close 730.54 vs 10-month MA 727.82 — barely above, so no skip signal now; next flagged
   months are Feb / Jun / Sep 2027 only if SPY closes Jan / May / Aug below its 10-month MA.

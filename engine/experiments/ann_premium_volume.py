@@ -96,7 +96,7 @@ for g in ('all', 'high'):
     pos = pd.DataFrame(0.0, idx, c.columns)
     for R, x in H.iterrows():
         i = idx.get_loc(R)
-        pos.iloc[x.s + 1:i, pos.columns.get_loc(x.tk)] = 1
+        pos.iloc[x.s:i - 1, pos.columns.get_loc(x.tk)] = 1
     n = pos.sum(axis=1)
     book = (pos.shift().fillna(0) * r.fillna(0)).sum(axis=1) / n.shift().replace(0, np.nan)
     book = (book.fillna(0) - pos.diff().abs().sum(axis=1).div(n.replace(0, np.nan)).fillna(0) * COST / 2)['2017':]

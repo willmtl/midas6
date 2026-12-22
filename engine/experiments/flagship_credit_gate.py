@@ -13,7 +13,7 @@ from engine.metrics import stats
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 dates = pd.to_datetime([m["date"] for m in M])
 b = pd.Series([m["exposure"] * m["basket_ret"] for m in M], dates)
-baa = pd.read_csv("engine/live/state/BAA10Y.csv", index_col=0, parse_dates=True).iloc[:, 0].pipe(pd.to_numeric, errors="coerce").ffill()
+baa = pd.read_csv("engine/live/state/BAA10Y.csv", index_col=0, parse_dates=True).iloc[:, 0].pipe(pd.to_numeric, errors="coerce").ffill().shift()   # FRED posts day d the next day: known at the formation close = prior day
 ratio = prices("HYG", 2014).adj_close / prices("IEF", 2014).adj_close
 at = lambda s: s.reindex(s.index.union(dates)).ffill().reindex(dates)
 sig = {
@@ -26,12 +26,10 @@ sig = {
 
 
 def show(nm, r):
-    e = (1 + r).cumprod()
     out = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        x = e[sl]
-        rr = r[sl]
-        st = stats(x)
+        rr = r[sl]   # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+        st = stats(pd.concat([pd.Series(1.0, [rr.index[0] - pd.DateOffset(months=1)]), (1 + rr).cumprod()]))
         out.append(f"{st['cagr'] * 100:6.1f} / {rr.mean() / rr.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {nm:22s} {' | '.join(out)}", flush=True)
 

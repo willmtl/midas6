@@ -106,7 +106,7 @@ def build():
                 continue
             # baseline pick = cheapest P/B
             bpick = pb.loc[date, use].idxmin()
-            br = _ret_delist(px[bpick], date, ndate)
+            br = _ret_delist(px[bpick], date, ndate, daily=stock_daily[bpick]["Close"] if bpick in stock_daily else None)
             if br is not None and np.isfinite(br):
                 b_slot.append(float(br))
                 w = pd.notna(s_mom6.loc[date, bpick]) and s_mom6.loc[date, bpick] < 0
@@ -117,7 +117,7 @@ def build():
             trans = [c for c in use if (pd.notna(s_mom6.loc[date, c]) and s_mom6.loc[date, c] < 0)
                      and (pd.notna(s_accel.loc[date, c]) and s_accel.loc[date, c] > 0)]
             tpick = pb.loc[date, trans].idxmin() if trans else bpick
-            tr = _ret_delist(px[tpick], date, ndate)
+            tr = _ret_delist(px[tpick], date, ndate, daily=stock_daily[tpick]["Close"] if tpick in stock_daily else None)
             if tr is not None and np.isfinite(tr):
                 t_slot.append(float(tr))
         if b_slot:

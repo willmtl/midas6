@@ -158,7 +158,7 @@ def _short_edges(signal_keys, min_trades=200):
             StockStudy.objects.filter(signal_key__in=signal_keys, exit_key__in=list(SHORT_EXITS),
                                       total_trades__gte=min_trades)
             .values_list("signal_key", "exit_key", "avg_return", "win_rate", "total_trades", "t_stat")):
-        robust = ts is not None and abs(ts) >= 2
+        robust = ts is not None and ts >= 2   # a significantly negative exit is not an edge
         rk = (1 if robust else 0, avg if avg is not None else -1e9)
         cur = best.get(sk)
         if cur is None or rk > cur[0]:

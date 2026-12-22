@@ -56,6 +56,9 @@ def book2_series():
     spy = load_candles(["SPY"]).get("SPY")
     spy_m = spy["Close"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    _last = spy.index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     midx_ts = np.array([d.value for d in midx], dtype="int64")
     close_m, dvol = {}, {}
     for tk, df in cand.items():
@@ -118,7 +121,7 @@ def perf(r, spy=None):
     eq = (1 + r).prod(); yrs = len(r) / 12.0
     o = {"n": int(len(r)), "total_pct": float((eq - 1) * 100), "cagr_pct": float((eq ** (1 / yrs) - 1) * 100) if eq > 0 else -100.0,
          "sharpe": float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0,
-         "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100),
+         "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100),
          "geom_mo_pct": float((eq ** (1 / len(r)) - 1) * 100)}
     if spy is not None:
         b = spy.reindex(r.index).fillna(0.0)

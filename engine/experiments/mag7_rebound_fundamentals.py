@@ -52,7 +52,7 @@ def episodes(qqq, dd=0.10, bounce=0.10):
             continue
         tr = s.idxmin(); low = s.min()
         after = s[tr:]; hit = after[after >= low * (1 + bounce)]
-        out.append((qqq[:s.index[0]].index[-1], tr, hit.index[0] if len(hit) else None, s.index[-1]))
+        out.append((qqq[:s.index[0]].index[-2], tr, hit.index[0] if len(hit) else None, s.index[-1]))
     return out
 
 

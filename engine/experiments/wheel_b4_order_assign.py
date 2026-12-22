@@ -127,7 +127,7 @@ def part_test(bt, base_e, log):
             s0 = S[sess[i - lag]]
             for h in (5, 20):
                 if i + h < len(sess):
-                    rows.append(dict(d=d, lag=lag, h=h, fwd=S[sess[i + h]] / s0 - 1, cost=(q.ask - max(last[2] - s0, 0)) / s0))
+                    rows.append(dict(d=d, lag=lag, h=h, fwd=S[sess[i + h]] / s0 - 1, cost=(q.ask - (last[2] - s0)) / s0))
     df = pd.DataFrame(rows)
     for (lag, h), g in df.groupby(["lag", "h"]):
         print(row(f"  assigned - bought back lag {lag} h {h:2d}", g.fwd + g.cost), f"| fwd {g.fwd.mean() * 100:.2f}% extrinsic+spread {g.cost.mean() * 100:.3f}%")
@@ -158,7 +158,7 @@ def exdiv_test(bt, log):
                 rows.append(dict(X=X, itm=False)); continue
             q = WH.quote(t, bt, c, dict(right="C", strike=k, expiration=E))
             ie = sess[min(sess.searchsorted(E, side="right") - 1, len(sess) - 1)]
-            if q is None:
+            if q is None or E > sess[-1]:             # expiry past the data: no settle
                 continue
             ext = (q.bid + q.ask) / 2 - (S[c] - k)
             SE = S[ie]

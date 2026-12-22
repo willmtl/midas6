@@ -16,6 +16,10 @@ from engine.experiments.insider_cluster import quarter
 HI, FIN = 1.5, 0.06
 
 
+def eq(y):   # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+    return pd.concat([pd.Series(1.0, [y.index[0] - pd.DateOffset(months=1)]), (1 + y).cumprod()])
+
+
 def main():
     M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
     base = pd.Series({pd.Timestamp(m["date"]): m["basket_ret"] for m in M})
@@ -36,7 +40,7 @@ def main():
         print(f"{per}: lev on {on[sl].mean():.0%} of months, basket when on {hi.mean():+.2%} vs off {lo.mean():+.2%}"
               f" (t {(hi.mean() - lo.mean()) / (hi.var() / len(hi) + lo.var() / len(lo)) ** .5:.2f})")
         for name, y in (("timed", x), (f"const {L:.2f}x", c), ("1x", b)):
-            s = stats((1 + y).cumprod())
+            s = stats(eq(y))
             print(f"   {name:11} CAGR {s['cagr']:+.1%} Sharpe {y.mean() / y.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
 
 
@@ -59,7 +63,7 @@ def grid():
                 for per, sl in (("is", slice("2017-01-01", "2020-12-31")), ("oos", slice("2021-01-01", None))):
                     b, L = base[sl], lev[sl].mean()
                     x, c = lev[sl] * b - (lev[sl] - 1) * FIN / 12, L * b - (L - 1) * FIN / 12
-                    sx, sc = stats((1 + x).cumprod()), stats((1 + c).cumprod())
+                    sx, sc = stats(eq(x)), stats(eq(c))
                     row |= {f"{per}_cagr": sx["cagr"], f"{per}_gain": sx["cagr"] - sc["cagr"], f"{per}_sh": x.mean() / x.std() * 12 ** .5}
                 rows.append(row)
     t = pd.DataFrame(rows).sort_values("is_gain", ascending=False)
@@ -83,7 +87,7 @@ def combo():
         print(f"{per}: on {o.mean():.0%} of months, basket on {b[o].mean():+.2%} vs off {b[~o].mean():+.2%}")
         for name, lv in (("combo 2x", L), (f"const {L.mean():.2f}x", L.mean()), ("1x", 1.0)):
             y = lv * b - (lv - 1) * FIN / 12
-            s = stats((1 + y).cumprod())
+            s = stats(eq(y))
             print(f"   {name:11} CAGR {s['cagr']:+.1%} Sharpe {y.mean() / y.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
 
 

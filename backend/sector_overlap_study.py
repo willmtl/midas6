@@ -106,7 +106,7 @@ def build():
     overlap = {}
     print("\n=== (A) OVERLAP of each suspect ETF vs the true sectors ===", flush=True)
     print(f"  {'suspect':<22}{'maxJaccard(with)':<26}{'maxReturnCorr(with)':<26}", flush=True)
-    for e in SUSPECTS:
+    for e in [s for s in SUSPECTS if s in etf_ret.columns]:   # removed from config.SECTOR_ETFS (SPLV, ARKK) -> skip
         js = [(jaccard(e, o), o) for o in others if sector_map[o][1]]
         jbest = max(js, key=lambda x: x[0]) if js else (0.0, None)
         cs = []
@@ -137,7 +137,7 @@ def build():
         return CONV if (pd.notna(a) and pd.notna(p) and a > 0 and p < 0) else 1.0
 
     def run(exclude):
-        keep = [e for e in etf_tk if e not in set(exclude)]
+        keep = [e for e in accel.columns if e not in set(exclude)]
         ac = accel[keep]
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
@@ -152,7 +152,7 @@ def build():
                 if not p:
                     continue
                 held.add(p)
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = wt(p, date); wsum += w; rr += w * float(r)

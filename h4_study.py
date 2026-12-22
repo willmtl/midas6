@@ -349,12 +349,13 @@ def agg_rows(pool, exit_keys, min_trades=20):
 
 
 def _daily_trend_map(daily_df):
-    """{date -> 'up'|'dn'} from a daily OHLCV frame: 'up' when Close >= SMA(50), else 'dn'."""
+    """{date -> 'up'|'dn'} from a daily OHLCV frame: 'up' when Close >= SMA(50), else 'dn'.
+    Keyed to the NEXT session: a 4h bar on date d only knows the prior session's daily close."""
     if daily_df is None or len(daily_df) < 50:
         return {}
     sma = daily_df["Close"].rolling(50).mean()
-    state = np.where(daily_df["Close"] >= sma, "up", "dn")
-    return {d.date(): s for d, s in zip(daily_df.index, state)}
+    state = np.where(sma.isna(), None, np.where(daily_df["Close"] >= sma, "up", "dn"))
+    return {d.date(): s for d, s in zip(daily_df.index[1:], state[:-1])}
 
 
 def _merge_into(dst, src):

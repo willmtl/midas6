@@ -331,7 +331,7 @@ def main():
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
     B6.PICK = WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     B6.BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
-    WH.__dict__.update(choose=B6.choose, wsel=B6.wsel, xcs=B6.xcs, hedge=B6.hedge, hval=B6.hval, hexit=B6.hexit, mid=mid,
+    WH.__dict__.update(choose6=B6.choose, wsel=B6.wsel, xcs=B6.xcs, hedge=B6.hedge, hval=B6.hval, hexit=B6.hexit, mid=mid,
                        RLOG=RLOG, EALOG=EALOG, **B6.FLAGS, **FLAGS)
     exec(SRC, WH.__dict__)
     print(f"{'run':36s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s} {'2022':>6s} {'2024':>6s}")

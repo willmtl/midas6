@@ -89,8 +89,9 @@ for b, f in books.items():
 
 # all low-corr sleeves together on the stack: MR K5 above200 + BTC 20d trend (crypto_momentum.py's most robust sleeve) + TSMOM; weights grid-picked on 2020-22
 btc = yf.download("BTC-USD", start="2017-01-01", progress=False, auto_adjust=True)["Close"].squeeze()
-S["BTC 20d trend"] = btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0)
 w = pd.read_csv("_stack_equity.csv", index_col=0, parse_dates=True).filter(regex="take 4x, wait").iloc[:, 0].pct_change().dropna()
+td = lambda r: (1 + r.fillna(0)).cumprod().reindex(w.index, method="ffill").pct_change().fillna(0)   # calendar-day crypto -> stack days, weekends compounded in
+S["BTC 20d trend"] = td(btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0))
 X = pd.DataFrame({k: S[k].reindex(w.index).fillna(0) for k in ("MR K5 above200", "BTC 20d trend", "TSMOM 8 ETF")})
 print("\n== stack + sleeves overlay (stack weight 1, sleeves added on margin) ==")
 line("BTC 20d trend", S["BTC 20d trend"])
@@ -261,3 +262,175 @@ for t in ("VIXY", "TAIL"):
     print(f"{t}: S{st(h[m])[2]:.2f} corr {w[m].corr(h[m]):.2f} (IS {w[m][:'2022'].corr(h[m][:'2022']):.2f} / OOS {w['2023':].corr(h['2023':]):.2f}) needs S > {w[m].corr(h[m]) * st(w[m])[2]:.2f}")
     for k in (.05, .1, .2):
         line(f"  stack + {k} {t}", w + k * h)
+
+# round 10: other asset classes / strategy ETFs on top of the round-4 pick p4; weight k picked on IS only
+print("\n== round 10: alt-strategy ETFs on top of round-4 pick ==")
+ALT = "DBMF KMLM CTA BTAL MNA SVXY DBV FXY UUP DBC USO UNG CPER SLV GDX TIP SHY BIL EMB HYG BKLN PFIX CAOS QAI ARB".split()
+P = yf.download(ALT, start="2020-03-01", progress=False, auto_adjust=True)["Close"]
+H = P.pct_change().reindex(w.index).fillna(0)
+rows = []
+for t in ALT:
+    h = H[t]
+    if h.ne(0).sum() < 500: continue
+    k = max((st((p4 + a * h)[:"2022"])[2], a) for a in np.arange(0, 1.01, .1))[1]
+    o = p4 + k * h
+    rows.append((t, round(st(h[h.ne(0).idxmax():])[2], 2), round(p4.corr(h), 2), round(k, 1), round(st(o)[2], 2), round(st(o[:"2022"])[2], 2), round(st(o["2023":])[2], 2)))
+R10 = pd.DataFrame(rows, columns="etf S corr_p4 k_IS all IS OOS".split()).sort_values("OOS", ascending=False)
+print(R10.to_string(index=False)); line("round-4 pick p4", p4)
+good = R10[(R10.k_IS > 0)].etf.tolist()
+iv10 = H[good].div(H[good][:"2022"].std()).mean(1) * p4[:"2022"].std()
+for k in (.1, .25, .5):
+    line(f"p4 + {k} eq-risk basket of IS-picked {good}", p4 + k * iv10)
+
+# round 10b: BIL = cash (Sharpe artefact, excluded); CAOS starts 2023-03 so its IS "k=1" is a tie artefact -> fixed weights only
+print("\n== round 10b: joint IS pick UUP/BTAL/KMLM/PFIX on p4, CAOS fixed ==")
+Z = H[["UUP", "BTAL", "KMLM", "PFIX"]]
+b10 = max((st((p4 + Z @ np.array(q))[:"2022"])[2], q) for q in itertools.product(np.arange(0, 1.01, .2), (0, .1, .2, .3), (0, .2, .4), (0, .1, .2)))[1]
+print("IS pick", b10)
+p10 = p4 + Z @ np.array(b10)
+for c in (0, .25, .5, 1):
+    o = p10 + c * H["CAOS"]
+    line(f"p4 + {b10} + {c} CAOS", o)
+    yr = o.groupby(o.index.year).apply(lambda r: r.mean() / r.std() * 252 ** .5).round(2).to_dict()
+    eq = (1 + o).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
+    print(f"    monthly {mo.mean() / mo.std() * 12 ** .5:.2f} OOS {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} | no top10 days {st(o.drop(o.nlargest(10).index))[2]:.2f} | {yr}")
+
+# round 10c: financing. ETF overlays are bought on margin; their returns include T-bill yield, so charge weight x BIL (cash) on every ETF overlay
+print("\n== round 10c: net of financing (weight x BIL) ==")
+fin = H["BIL"]
+for c in (0, .5, 1):
+    q = np.array(b10)
+    o = p10 + c * H["CAOS"] - (q.sum() + c) * fin
+    line(f"p4 + {b10} + {c} CAOS, net", o)
+    eq = (1 + o).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
+    print(f"    monthly {mo.mean() / mo.std() * 12 ** .5:.2f} OOS {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f}")
+line("p4 net of its own sleeves' financing ignored (reference)", p4)
+
+# round 11: SPY option sleeves from the cached EOD chain (copied to _chain_SPY; EOD quotes, no 15:50 SPY cache).
+# Weekly: first session of the week, ATM strike, front = nearest expiry 4-10 DTE, back = expiry 25-40 DTE nearest 30, same strike.
+# Sell at bid / buy at ask; front settles at intrinsic on expiry, the calendar's back leg is sold at bid that day. P&L / spot, booked on expiry.
+import glob
+O = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob("_chain_SPY/*.parquet")))
+O = O[(O.expiration - O.date).dt.days.between(0, 45)]
+k_ = ["date", "expiration", "strike"]
+Q = O[O.right == "C"].set_index(k_)[["bid", "ask"]].join(O[O.right == "P"].set_index(k_)[["bid", "ask"]], lsuffix="c", rsuffix="p", how="inner")
+Q = Q.assign(sb=Q.bidc + Q.bidp, sa=Q.askc + Q.askp).reset_index()
+Q = Q[Q.sb > 0]
+spot = yf.download("SPY", start="2020-01-01", progress=False, auto_adjust=False)["Close"].squeeze()
+days = spot.index
+first = days[pd.Series(days.isocalendar().week.values, days).ne(pd.Series(days.isocalendar().week.values, days).shift()).values]
+QI = Q.set_index(k_).sort_index(); QI = QI[~QI.index.duplicated()]
+tr = []
+for d in first:
+    q = Q[Q.date == d]
+    if q.empty: continue
+    dte = (q.expiration - d).dt.days
+    fr, bk = q[dte.between(4, 10)], q[dte.between(25, 40)]
+    if fr.empty or bk.empty: continue
+    S = spot[d]; fe = fr.expiration.min(); be = bk.expiration.iloc[(bk.expiration - d - pd.Timedelta(days=30)).abs().argmin()]
+    f = fr[fr.expiration == fe]; K = f.strike.iloc[(f.strike - S).abs().argmin()]
+    if (d, be, K) not in QI.index or fe not in spot.index: continue
+    F, B = QI.loc[(d, fe, K)], QI.loc[(d, be, K)]
+    intr = abs(spot[fe] - K)
+    bx = QI.loc[(fe, be, K)].sb if (fe, be, K) in QI.index else np.nan
+    tr.append((fe, (F.sb - intr) / S, (intr - F.sa) / S, (F.sb - intr - B.sa + bx) / S))
+T = pd.DataFrame(tr, columns=["date", "short straddle", "long straddle", "calendar"]).set_index("date")   # no row dropna: a missing calendar leg must not drop the straddles
+wk = lambda r: (1 + r).resample("W-FRI").prod() - 1
+SW = T.groupby(T.index).sum().resample("W-FRI").sum().reindex(wk(w).index).fillna(0)
+sw_ = lambda r: r.mean() / r.std() * 52 ** .5
+print(f"\n== round 11: SPY weekly option sleeves ({len(T)} trades) ==")
+for nm, base in (("stack", w), ("round-4 pick", p4)):
+    bw = wk(base)
+    print(f"{nm} weekly S{sw_(bw):.2f} IS {sw_(bw[:'2022']):.2f} OOS {sw_(bw['2023':]):.2f}")
+    for c in SW:
+        h = SW[c]
+        k = max((sw_((bw + a * h)[:"2022"]), a) for a in np.arange(0, 3.01, .25))[1]
+        o = bw + k * h
+        print(f"  {c}: S{sw_(h):.2f} (IS {sw_(h[:'2022']):.2f} OOS {sw_(h['2023':]):.2f}) corr {bw.corr(h):.2f} | IS k {k} -> all {sw_(o):.2f} IS {sw_(o[:'2022']):.2f} OOS {sw_(o['2023':]):.2f}")
+
+# round 11b: delta-hedged short straddle. Daily: straddle delta 2N(d1)-1, sigma from the straddle mid (~0.8 S sigma sqrt(T)); hedge P&L = -delta x dS (1 bp per rebalance)
+from math import erf, log, sqrt
+Ncdf = lambda x: .5 * (1 + erf(x / sqrt(2)))
+dh = []
+for d in first:
+    q = Q[(Q.date == d)]
+    if q.empty: continue
+    dte = (q.expiration - d).dt.days; fr = q[dte.between(4, 10)]
+    if fr.empty: continue
+    fe = fr.expiration.min(); f = fr[fr.expiration == fe]; S0 = spot[d]; K = f.strike.iloc[(f.strike - S0).abs().argmin()]
+    if fe not in spot.index: continue
+    path = spot[d:fe]; F = QI.loc[(d, fe, K)]; pnl, prev = F.sb - abs(path.iloc[-1] - K), 0.0
+    for t0, t1 in zip(path.index[:-1], path.index[1:]):
+        T_ = max((fe - t0).days, .5) / 365; S = path[t0]
+        mid = QI.loc[(t0, fe, K)][["sb", "sa"]].mean() if (t0, fe, K) in QI.index else F[["sb", "sa"]].mean()
+        sig = max(mid / (.8 * S * sqrt(T_)), .05)
+        dl = -(2 * Ncdf((log(S / K) + sig ** 2 / 2 * T_) / (sig * sqrt(T_))) - 1)  # short straddle delta
+        pnl += -dl * (path[t1] - S) - abs(-dl - prev) * S * 1e-4; prev = -dl
+    dh.append((fe, pnl / S0))
+DH = pd.Series(dict(dh)).sort_index(); DH = DH.groupby(DH.index).sum().resample("W-FRI").sum().reindex(SW.index).fillna(0)
+print(f"\n== round 11b: delta-hedged short straddle ({len(dh)} trades) ==")
+for nm, base in (("stack", w), ("round-4 pick", p4)):
+    bw = wk(base); k = max((sw_((bw + a * DH)[:"2022"]), a) for a in np.arange(0, 3.01, .25))[1]; o = bw + k * DH
+    print(f"{nm}: sleeve S{sw_(DH):.2f} (IS {sw_(DH[:'2022']):.2f} OOS {sw_(DH['2023':]):.2f}) corr {bw.corr(DH):.2f} | IS k {k} -> all {sw_(o):.2f} IS {sw_(o[:'2022']):.2f} OOS {sw_(o['2023':]):.2f}")
+
+# round 12: no return fitting. (a) rolling 60d inverse-vol (risk parity) weights over the round-4 sleeves, scaled to the stack's vol; (b) vol targeting of p4 (lagged 20/60d vol)
+print("\n== round 12: rolling risk parity + vol targeting ==")
+RS = pd.concat([w.rename("stack"), X6, V.filter(like="XLE"), BK["non-tech 33"].rename("basket")], axis=1).fillna(0).loc[:, lambda d: d.std() > 0]
+for L in (60, 120):
+    iw = (1 / RS.rolling(L).std()).shift(); iw = iw.div(iw.sum(1), axis=0)
+    rp = (RS * iw).sum(1)[L + 1:]
+    rp = rp * w.std() / rp[:"2022"].std()
+    line(f"risk parity {L}d over {list(RS.columns)}", rp)
+for L in (20, 60):
+    v = p4.rolling(L).std().shift()
+    vt = p4 * (p4[:"2022"].std() / v).clip(upper=2)
+    line(f"p4 vol-target {L}d (cap 2x)", vt.dropna())
+
+# round 13: pairs trading (market neutral). Linked pairs, log-spread z-score over 20d (hedge ratio = 60d OLS beta, lagged); short spread at z>2, long at z<-2, exit at |z|<0.5; 2 bp per leg per trade
+print("\n== round 13: pairs basket ==")
+PRS = [("XLE", "XOP"), ("XLE", "OIH"), ("XOM", "CVX"), ("KO", "PEP"), ("GLD", "GDX"), ("GLD", "SLV"), ("GDX", "GDXJ"), ("V", "MA"), ("HD", "LOW"), ("UPS", "FDX"),
+       ("JPM", "BAC"), ("GS", "MS"), ("WMT", "COST"), ("MCD", "YUM"), ("PG", "CL"), ("XLU", "IDU"), ("SPY", "RSP"), ("QQQ", "XLK"), ("EWA", "EWC"), ("TLT", "IEF"),
+       ("XLP", "VDC"), ("SMH", "SOXX"), ("KRE", "KBE"), ("IWM", "IJR"), ("EFA", "VEA"), ("XLB", "VAW"), ("DUK", "SO"), ("T", "VZ"), ("LMT", "NOC"), ("UNP", "CSX")]
+PX = yf.download(sorted({t for p in PRS for t in p}), start="2019-06-01", progress=False, auto_adjust=True)["Close"]
+LR = np.log(PX).diff()
+PR = {}
+for a, b in PRS:
+    beta = (LR[a].rolling(60).cov(LR[b]) / LR[b].rolling(60).var()).shift()
+    sp = np.log(PX[a]) - beta * np.log(PX[b])
+    z = (sp - sp.rolling(20).mean()) / sp.rolling(20).std()
+    pos_, cur = [], 0
+    for v in z.values:
+        cur = -1 if v > 2 else 1 if v < -2 else 0 if abs(v) < .5 or np.isnan(v) else cur
+        pos_.append(cur)
+    p_ = pd.Series(pos_, z.index).shift()
+    r = p_ * (LR[a] - beta * LR[b]) / (1 + beta.abs()) - p_.diff().abs() * 4e-4
+    PR[f"{a}/{b}"] = r.reindex(w.index).fillna(0)
+PR = pd.DataFrame(PR)
+pb = PR.mean(1)
+print("per pair S:", PR.apply(lambda r: round(r.mean() / r.std() * 252 ** .5, 2) if r.std() else 0).to_dict())
+print(f"basket corr stack {w.corr(pb):.2f} p4 {p4.corr(pb):.2f}"); line("pairs basket", pb)
+for base, nm in ((w, "stack"), (p4, "round-4 pick")):
+    k = max((st((base + a * pb)[:"2022"])[2], a) for a in np.arange(0, 20.1, 1))[1]
+    line(f"{nm} + IS k {k} pairs", base + k * pb)
+
+# round 14: crypto 20d trend across a basket (same rule as BTC sleeve), equal weight over coins with data; 10 bp per switch
+print("\n== round 14: crypto trend basket ==")
+CO = "BTC ETH SOL XRP BNB ADA DOGE LTC LINK AVAX DOT BCH".split()
+CP = yf.download([c + "-USD" for c in CO], start="2019-06-01", progress=False, auto_adjust=True)["Close"]
+on = (CP > CP.shift(20)).shift(fill_value=False)
+CR = (CP.pct_change().where(on, 0) - on.astype(int).diff().abs() * 1e-3)
+cb = td(CR.where(CP.notna().shift(21, fill_value=False)).mean(1))
+cbtc = X6["BTC 20d trend"].reindex(w.index).fillna(0)
+print(f"basket corr stack {w.corr(cb):.2f} p4 {p4.corr(cb):.2f} BTC-trend {cbtc.corr(cb):.2f}"); line("crypto trend basket", cb)
+p4x = p4 - .15 * cbtc  # round-4 pick without its BTC sleeve
+for k in (.1, .15, .2, .3):
+    line(f"p4 with crypto basket {k} instead of BTC .15", p4x + k * cb)
+
+# round 16 (proxy, no option data): do the ETF-wheel candidates' underlyings co-move with the stack? XLE's underlying corr vs its wheel corr calibrates the proxy
+print("\n== round 16: underlying corr with the stack (wheel-basket proxy) ==")
+E16 = "SLV USO EEM FXI EWZ GDX EFA HYG XOP KRE SMH UNG EWJ FXE XLE".split()
+U16 = yf.download(E16, start="2020-03-01", progress=False, auto_adjust=True)["Close"].pct_change().reindex(w.index).fillna(0)
+print("corr all / OOS:", {t: (round(w.corr(U16[t]), 2), round(w["2023":].corr(U16[t]["2023":]), 2)) for t in E16})
+print(f"XLE wheel corr with stack {w.corr(V['XLE down']):.2f} vs XLE underlying {w.corr(U16['XLE']):.2f}")
+eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
+print(f"eq-risk basket of the 14 underlyings: corr stack {w.corr(eb):.2f} (OOS {w['2023':].corr(eb['2023':]):.2f})")

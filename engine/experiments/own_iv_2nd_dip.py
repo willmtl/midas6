@@ -13,7 +13,7 @@ B = {}
 
 def iv(tk, f):
     """30d ATM call IV, sessions up to f (~70 days back), from cached EOD chains"""
-    g = [pd.read_parquet(q) for y in sorted({f.year - 1, f.year}) for q in sorted((data.ROOT / "chain_eod" / tk).glob(f"{y}*.parquet"))[:1]]
+    g = [pd.read_parquet(q) for y in sorted({f.year - 1, f.year}) for q in sorted((data.ROOT / "chain_eod" / tk).glob(f"{y}*.parquet"))[-1:]]
     if not g:
         return pd.Series(dtype=float)
     g = pd.concat(g).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]"})

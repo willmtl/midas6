@@ -36,7 +36,8 @@ def calls(w):
         return []
     exp = min(c["expiration_date"] for c in cs)
     cs = [c for c in cs if c["expiration_date"] == exp]
-    ST = raw(w["tk"], exp) or raw(w["tk"], w["xday"])
+    ed = dt.date.fromisoformat(exp)                  # settle on the last session on/before expiry (holiday expiries)
+    ST = next((p for k in range(5) if (p := raw(w["tk"], str(ed - dt.timedelta(days=k))))), None)
     out = []
     for B in BUFS:
         c = min(cs, key=lambda c: abs(c["strike_price"] - S0 * (1 + B)))
