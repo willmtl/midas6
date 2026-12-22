@@ -166,3 +166,12 @@ Abnormal return vs IWM (short earns minus this) [all | IS | OOS]:
 - day 180 [-5,+5] +4.06% t +1.9 | +1.73% t +1.1 | +4.55% t +1.7; [0,+5] +1.89% t 1.2; [0,+20] -0.76% t -0.4 | +2.74% | -1.49% t -0.7.
 - placebo day 150 [-5,+5] -1.33% t -0.8 (IS -5.24% t -2.5); day 210 [0,+20] -0.45% t -0.2.
 Lockup names rise into expiry, the wrong sign for a short; the 20-day drift is within placebo range. Verdict unchanged: refuted.
+
+### xs_batch3 (the 14:26 "death" was only the exec's 1 h return timeout; the container finished and wrote its log)
+118 months [all | <=2021 | 2022+], Q5-Q1 = -(Q1-Q5):
+- Echo 12-7 momentum +0.52% t 1.0 | +0.01 | +1.05 t 1.3; standard 12-2 +0.68% t 1.2 (was +0.91 t 1.4); 6-2 +0.36% t 0.7 (was +0.46 t 0.9).
+  12-7 still no better than 12-2: no echo.
+- Correlation with SPY Q1-Q5 -0.68% t -1.4 (was -0.63 t -1.2): low correlation still worse, both halves.
+- 36-13 reversal (94 months) Q1-Q5 +0.28% t 0.5 | -0.37 | +0.69 t 1.0. Verdicts unchanged: all three refuted.
+`deck-stack exec` answers "no answer from Psychosis AI" at 1 h whatever the output, but the container keeps running;
+ipo_lockup's first run also finished in its container (long_ipo_lockup.log). Read script logs under /app, not the exec's return.
