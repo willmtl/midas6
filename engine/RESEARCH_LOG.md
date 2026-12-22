@@ -14397,3 +14397,17 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - drilldown: None RSI skipped in SMA; study_curves empty guard; entry_signal_study --limit guard.
 - data_store.save_ticker: empty-frame guard, atomic write.
 - Rerun: rotation_call_scan, congress_study, seq_fundamental_study, dim_intersection_study, diversifier_scan, studies recompute. Open: stock_drilldown survivorship.
+
+## (117) 2026-12-22 covered calls on the 4% day trades: 3- and 5-session expiries (`swing_wheel/swing_cc_dte.py`, report engine/reports/swing_cc_intraday.md)
+- Same rule with expiry up to 3 sessions: IS +9.4..-9.7 (worst change down to -16.9). Weekly (5 sessions), bid >= 0.8%: IS -171.6, OOS -39.5. Refuted: keep 1-2 DTE.
+
+## (118) 2026-12-22 covered calls on the 4% day trades: 2/3 green 4h bars as the only trigger (`swing_wheel/swing_cc_h4.py`, report engine/reports/swing_cc_intraday.md)
+- h4 2 green: IS -36.6..-3.3; h4 3 green: IS -20.6..-2.9; OOS -17.6..+2.5. All lose IS. The 1h 2-green rule (+34.9 / +2.1) stays.
+
+## (119) 2026-12-22 covered calls on the 4% day trades: early buyback + re-sale (`swing_wheel/swing_cc_resell.py`, report engine/reports/swing_cc_intraday.md)
+- Buy back at stock +1..+4% while in profit, then sell again on the next signal: IS +25.1..+30.9, OOS +0.9..+1.2 vs hold +34.9 / +2.1. Only 0-2 extra calls. Refuted.
+
+## (120) 2026-12-22 covered calls on the 4% day trades: strike by moneyness, 2-green plus one 1h condition (`swing_wheel/swing_cc_better6.py`, `swing_cc_otm.py`, report engine/reports/swing_cc_intraday.md)
+- 2 green + one more condition (day move, RSI, EMA ext, hour, trade up/down): all 11 lose IS (+10.8..+27.4 vs +34.9).
+- Strike +6% OTM instead of 0.20 delta, bid >= 0.8%: IS +44.3, OOS +2.4, ex-2020 +13.1 (rule +34.9 / +2.1 / +11.8). +5% gives +44.0 IS. First variant to beat the rule on all three.
+- Cost: IS worst trade -13.5 (rule -2.4), 3 trades hurt -17.2. 8.4 of the 9.4 extra IS pt are 2020. A trade-off (more premium, one bad tail), not a free gain.
