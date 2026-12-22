@@ -14432,3 +14432,10 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - **fixed** engine/live/replay: did not redirect W.OVL, so an overlays_state.json in the working directory (the live one) was subtracted from the replay's cash. Now points at a removed /tmp file, like W.STATE.
 - **fixed** requirements (backend + root): yfinance floor 0.2.31 -> 0.2.54. Both fundamentals paths treat `dividendYield` as percent (true from 0.2.54); an older install would store yields 100x too low.
 - Ruled out: work_order not treating IBKR "Inactive" as terminal is deliberate (ib_insync DoneStates excludes it; IBKR can reactivate such orders), so failing to manual reconcile is the safe behaviour.
+
+## (139) 2026-12-22 bug sweep: engine core benchmark + yfinance partial rows
+- engine/run.py report(): benchmark was SPY price-only (adj_close reindexed) while variants are paid dividends, so ~1.3-2%/yr of dividends showed as alpha. Now SPY total return via new metrics.total_return(adj, close, divs) (dividend / prior raw close, reinvested on the ex session).
+- engine/themes.py: yfinance downloads cached under gpr/* kept today's still-moving row; new _yf() drops rows dated on or after today (NY) before caching.
+- Tests: engine/tests/test_core_sweep.py (TotalReturnTest, YfinanceSettledTest); engine suite 116 OK.
+- RERUN: every engine/reports/<tag>/REPORT.md built by engine.run, plus experiments earnings.py, strike_selection.py, lag_check.py (only alpha/beta/capture vs SPY change). themes_probs.html / engine.regimes only if a gpr cache was built intraday (delete it to refetch).
+- Suspects left (minor): data.bars default end uses UTC date; _monthly/_year_key UTC; Ticker._surface T to 16:00 under QUOTE=15:50; inflation_overlay 45d CPI lag borderline; Portfolio.split no cash in lieu.

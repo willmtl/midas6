@@ -5,8 +5,8 @@ import os
 import argparse
 from pathlib import Path
 import pandas as pd
-from engine import metrics
-from engine.backtest import Backtest, VARIANTS
+from engine import data, metrics
+from engine.backtest import Backtest, VARIANTS, _on_session
 from engine.config import Config
 
 OUT = Path(__file__).parent / "reports"
@@ -21,7 +21,11 @@ def md_table(df, fmt):
 
 def report(bt, policies, tag, title="Comparative report", note=""):
     """Run each policy on one Backtest; write REPORT.md + ledgers/equity CSVs under reports/<tag>/."""
-    spy = bt.spy_close.reindex(bt.sessions)
+    b, dv, divs = data.bars("SPY"), data.dividends("SPY"), {}   # total-return benchmark: the variants are paid dividends
+    for x, c in zip(dv["ex_dividend_date"], dv["cash_amount"]):
+        k = _on_session(b.index, x)
+        divs[k] = divs.get(k, 0.0) + float(c)
+    spy = metrics.total_return(b["adj_close"], b["close"], divs).reindex(bt.sessions)
     out = OUT / tag
     out.mkdir(parents=True, exist_ok=True)
     rows, attr, runs = [], [], {}
