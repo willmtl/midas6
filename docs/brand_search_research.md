@@ -66,8 +66,9 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Prompt now includes films, TV shows, games and apps (brand = studio / franchise owner). Test on 99 no-brand
   queries (2026-12-22): every Minions query -> Illumination, Jurassic World Dominion -> Universal Pictures,
   'chick fil a gay' -> Chick-fil-A; people, places, news stay no brand. `query_brands --relabel` re-asks the no-brand
-  queries (rows updated, not deleted). The study's results above predate this: rerun after the relabel and
-  `brand_tickers`.
+  queries (rows updated, not deleted). Relabel done 2026-12-22 (2 batches, 59,467 queries): no brand 59,967 -> 51,460
+  (8,507 newly branded; all Minions queries -> Illumination). 6,763 brands, 3,019 new for `brand_tickers` (Opus, running).
+  The study's results above predate this: rerun after `brand_tickers`.
 
 ## Download operations (2026-12-21)
 - `sentiment` service start: the network was not up yet, so every outgoing call in the daily loop (transcripts,
@@ -77,6 +78,11 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   two passes, 236 without captions, 134 still blocked after 6 tries each (about 1 in 5 attempts passes).
   Haiku labels (batch msgbatch_01GnVa49Wv3imvhqiDQKbpov): 364 of 367 labeled, 3 failed (retried next run).
   The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
+
+## Why people searched (sources tested 2026-12-22)
+- Google Trends rising related queries for the brand in a 3-week window around the spike, through the IPRoyal proxy:
+  works for old weeks. chipotle 2015-10-25..2015-11-14 -> 'chipotle e coli', 'chipotle outbreak' (Breakout).
+- EODHD news by ticker: nothing for CMG 2015-11 or RT 2009-03; AMC 2021-01 only generic headlines. Not usable before ~2018.
 
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy

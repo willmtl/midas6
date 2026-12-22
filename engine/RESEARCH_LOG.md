@@ -11284,8 +11284,11 @@ Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: 
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
 
+## 2026-12-22 Brand spikes: why people searched (sources)
+- Trends related rising queries around the spike week work for old weeks (chipotle 2015 -> e coli). EODHD news empty before ~2018 (CMG 2015, RT 2009). Details: docs/brand_search_research.md.
+
 ## 2026-12-22 Brand query labels: films/shows were "no brand"
-- Haiku prompt excluded shows; 59,967 of 84,501 queries no brand (minions movie, jurassic world dominion). Prompt fixed (films, TV, games, apps -> studio/owner); `query_brands --relabel` running. Study results predate it: rerun after relabel + brand_tickers. YouTube trending page via proxy: empty (retired), backfill still needs the Data API key. Details: docs/brand_search_research.md.
+- Haiku prompt excluded shows; 59,967 of 84,501 queries no brand (minions movie, jurassic world dominion). Prompt fixed (films, TV, games, apps -> studio/owner); `query_brands --relabel` done: 8,507 queries newly branded (no brand 59,967 -> 51,460), 3,019 new brands to brand_tickers. Study results predate it: rerun after relabel + brand_tickers. YouTube trending page via proxy: empty (retired), backfill still needs the Data API key. Details: docs/brand_search_research.md.
 
 ## 2026-12-21 Brand search spikes (Google Trends) -> stock: refuted; data and pipeline fixes
 
