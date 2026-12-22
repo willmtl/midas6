@@ -35,7 +35,7 @@ def robust(fn, tries=6):
 def main():
     candles = pickle.loads(CACHE.read_bytes())
     mkt = robust(lambda: load_candles(["SPY", "^VIX"])) or {}
-    spy = mkt["SPY"]["Close"]; vix = mkt["^VIX"]["Close"]
+    spy = mkt["SPY"]["Close"]; vix = mkt["^VIX"]["Close"].shift(1)   # VIX close prints ~16:15, after the MOC entry: use prior close
     spy_ret = spy.pct_change()
     print(f"{len(candles)} tickers", flush=True)
 

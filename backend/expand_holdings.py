@@ -29,6 +29,11 @@ def eod_to_yahoo(code, exch):
 
 
 expanded, tot_new, tot_full = {}, 0, 0
+try:   # prior file: a sector whose EODHD fetch fails keeps its last good roster instead of vanishing
+    prior = json.loads(OUT.read_text()) if OUT.exists() else {}
+except Exception:
+    prior = {}
+failed = 0
 items = list(sector_holdings.HOLDINGS.items())
 if limit:
     items = items[:limit]
@@ -40,6 +45,10 @@ for name, meta in items:
         continue
     data = _eodhd_get(f"fundamentals/{etf}.US")
     if not isinstance(data, dict) or not isinstance(data.get("ETF_Data"), dict):
+        failed += 1
+        if name in prior:
+            expanded[name] = prior[name]
+            print(f"  {name:26} {etf:6} fetch FAILED -> kept prior roster", flush=True)
         continue
     hd = data["ETF_Data"].get("Holdings") or {}
     rows = []
@@ -62,6 +71,8 @@ for name, meta in items:
     tot_new += len(added); tot_full += len(expanded[name]["full_union"])
     print(f"  {name:26} {etf:6} ours {len(ours):>2}  eodhd {len(hd):>3}  +{len(added):>2} new", flush=True)
 
+if not expanded:
+    sys.exit(f"no sector fetched ({failed} failures) — keeping existing {OUT}")   # outage must not wipe the live universe
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(expanded, indent=1))
 uniq_new = sorted({t for s in expanded.values() for t in s["added"]})

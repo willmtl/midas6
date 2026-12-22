@@ -110,8 +110,10 @@ def main():
         res["categories"][cat] = {"events": nev, "winner_signature": sig,
                                   "avg_winner_ret_pct": round(float(np.mean(winrets)) * 100, 1) if winrets else None,
                                   "sleeve_ew_exc_spy_pct": round(float(np.mean(sew_exc)) * 100, 3) if sew_exc else None}
+        _sew = res['categories'][cat]['sleeve_ew_exc_spy_pct']   # None for an empty category: formatting it crashed before the save
         print(f"{cat:>16} {nev:>7} " + " ".join(f"{sig[f]:>6.3f}" if sig[f] is not None else f"{'-':>6}" for f in FEATS)
-              + f"  {np.mean(winrets)*100:>+6.0f}% {res['categories'][cat]['sleeve_ew_exc_spy_pct']:>+7.3f}%", flush=True)
+              + (f"  {np.mean(winrets)*100:>+6.0f}%" if winrets else f"  {'-':>7}")
+              + (f" {_sew:>+7.3f}%" if _sew is not None else f" {'-':>8}"), flush=True)
     print("\n(0.5 = winner's rank is RANDOM in that feature = unpickable ex-ante; >0.6 or <0.4 = a real signature)", flush=True)
 
     open("/app/.data/studies/winner_sig_by_category.json", "w").write(json.dumps(res, indent=2, default=float))

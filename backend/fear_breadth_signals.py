@@ -27,7 +27,7 @@ for n in (50, 200):
     F[f"breadth{n}"] = 100 * above.sum(1) / (members & px.rolling(n, min_periods=n).mean().notna()).sum(1)
 y = yf.download(["^VIX", "^VIX3M", "^VVIX", "^SKEW"], start="2014-01-01", auto_adjust=False, progress=False)["Close"]
 y.index = y.index.tz_localize(None)
-y = y.reindex(F.index).ffill()
+y = y.reindex(F.index).ffill().shift(1)   # CBOE indices settle ~16:15 (SKEW later): only the prior session is known at the 16:00 close
 F["vix_term"], F["vvix"], F["skew"], F["vix"] = y["^VIX"] / y["^VIX3M"], y["^VVIX"], y["^SKEW"], y["^VIX"]
 
 fwd5 = (q.shift(-5) / q - 1) * 100
@@ -44,8 +44,8 @@ for k in F:
 sig = pd.DataFrame(sig)["2020-03-01":]
 
 def tstat(a, b):
-    a, b = a.dropna(), b.dropna()
-    return (a.mean() - b.mean(), (a.mean() - b.mean()) / np.sqrt(a.var() / len(a) + b.var() / len(b)), len(a)) if len(a) > 10 else (np.nan, np.nan, len(a))
+    a, b = a.dropna(), b.dropna()   # targets are 5-session windows sampled daily (overlap): deflate t by sqrt(5)
+    return (a.mean() - b.mean(), (a.mean() - b.mean()) / np.sqrt(a.var() / len(a) + b.var() / len(b)) / np.sqrt(5), len(a)) if len(a) > 10 else (np.nan, np.nan, len(a))
 
 H1, H2 = slice("2020-03-01", "2023-06-30"), slice("2023-07-01", None)
 rows = []

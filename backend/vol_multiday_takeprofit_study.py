@@ -6,7 +6,7 @@ found SINGLE-day pops in low-vol names DON'T revert — they drift up). Two new 
     multi-day version revert where the single-day didn't? Forward f1/f5/f21 from the run's end. Gap-deduped
     (>=5d between events) so overlapping windows don't inflate the t-stat.
 (B) TAKE-PROFIT at +100%: after a stock has DOUBLED over trailing 126d (6mo), does it revert (take-profit
-    smart) or keep running (let it ride)? Buckets 50-100 / 100-200 / >200%. Forward f21/f63. Gap-deduped 21d.
+    smart) or keep running (let it ride)? Buckets 50-100 / 100-200 / >200%. Forward f21/f63. Gap-deduped 63d (non-overlapping f63 per name).
 -> .data/studies/vol_multiday_takeprofit.json + BacktestResult[vol_multiday_takeprofit].
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/vol_multiday_takeprofit_study.py
 """
@@ -80,9 +80,9 @@ def main():
         for i in _dedup(cand, 5):
             pop5.append({"tk": tk, "pop5": float(cum5[i]), "vol": float(tvol[i]),
                          "f1": fwd(i, 1), "f5": fwd(i, 5), "f21": fwd(i, 21)})
-        # (B) runup >=50% over 126d, gap-deduped 21d
+        # (B) runup >=50% over 126d, gap-deduped 63d
         cand = [i for i in range(126, n - 1 if delisted else n - 63) if np.isfinite(run126[i]) and run126[i] >= 0.50]
-        for i in _dedup(cand, 21):
+        for i in _dedup(cand, 63):          # 63 = longest horizon: a 21d gap left f63 windows 3x overlapping (inflated t)
             runup.append({"tk": tk, "runup": float(run126[i]),
                           "f21": fwd(i, 21), "f63": fwd(i, 63)})
     dfp = pd.DataFrame(pop5); dfr = pd.DataFrame(runup)

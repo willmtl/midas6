@@ -94,6 +94,8 @@ def build_panels(uni, tgts):
         for tk, r in _reports.items():
             if field not in r.columns:
                 continue
+            from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+            r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
             d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
             if d.empty:
                 continue

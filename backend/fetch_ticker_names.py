@@ -47,8 +47,9 @@ def main():
     with connection.cursor() as c:
         c.execute("SET max_parallel_workers_per_gather=0")
     from core.models import NewsItem, Fundamental
-    univ = {r["ticker"]: r["eodhd_symbol"] for r in
-            Fundamental.objects.values("ticker", "eodhd_symbol").order_by("ticker", "-date")}
+    univ = {}
+    for r in Fundamental.objects.values("ticker", "eodhd_symbol").order_by("ticker", "-date"):
+        univ.setdefault(r["ticker"], r["eodhd_symbol"])      # newest row wins (a dict comp kept the oldest)
     cand = set(NewsItem.objects.filter(
         (Q(title__iregex=TIGHT) | Q(cat_llm="ma") | Q(cat_auto="ma")) & Q(ticker__in=univ.keys())
     ).values_list("ticker", flat=True).distinct())

@@ -13,6 +13,8 @@ ids = list(NewsItem.objects.filter(title__gt="", dt__lte=cutoff, classified_at__
 random.seed(17); random.shuffle(ids); ids = ids[:N]
 rows = list(NewsItem.objects.filter(id__in=ids).values("id", "ticker", "title"))
 outdir = "/app/.data/news_batches"; os.makedirs(outdir, exist_ok=True)
+if not rows:                     # don't wipe pending batches when the query comes back empty
+    raise SystemExit(f"no unclassified headlines -> left {outdir} untouched")
 for f in os.listdir(outdir):
     if f.endswith(".json"):
         os.remove(os.path.join(outdir, f))

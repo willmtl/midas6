@@ -61,12 +61,16 @@ def main():
     df["close"] = pd.to_numeric(df["close"], errors="coerce")
     panel = df.pivot_table(index="date", columns="ticker", values="close").sort_index()
     didx = pd.to_datetime(dates)
+    # the basket's holding window is date -> ndate (can span >1 month or skip cash months), not date -> next trace row
+    ndidx = pd.to_datetime([m.get("ndate") or (dates[i + 1] if i + 1 < len(dates) else None)
+                            for i, m in enumerate(months)])
+    grid = didx.union(ndidx.dropna())
     # as-of month-end close (reindex forward-fill to the trace month-end grid)
-    me = panel.reindex(panel.index.union(didx)).ffill().reindex(didx)
+    me = panel.reindex(panel.index.union(grid)).ffill().reindex(grid)
 
     ledger = []
-    for i, m in enumerate(months[:-1]):          # need i+1 for the forward month
-        d0, d1 = didx[i], didx[i + 1]
+    for i, m in enumerate(months[:-1]):          # need a forward date
+        d0, d1 = didx[i], ndidx[i]
         basket = m.get("basket_ret")
         spy = m.get("spy_ret")
         for s in m.get("skipped", []):

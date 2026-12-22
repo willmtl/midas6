@@ -52,17 +52,18 @@ EVENTS = {
 ALL_ETFS = sorted({t for f, d in EVENTS.values() for t in (f + d)})
 
 
-def macro_daily(series, lag_days=1):
-    """FRED series re-dated to when it is PUBLIC: daily obs post the next day (lag 1); H.10 USD (DTWEXBGS) posts
-    weekly on Monday for the prior week -> lag 7."""
+def macro_daily(series, lag_days=2):
+    """FRED series re-dated to when it is PUBLIC: daily obs post ~16:15 the NEXT day, i.e. after that day's close (lag 2);
+    WALCL/WTREGEN (Wed obs, Thu 16:30 release) -> usable Fri close (lag 2); H.10 USD (DTWEXBGS) posts
+    weekly on Monday ~16:15 for the prior week -> lag 8."""
     q = MacroSeries.objects.filter(series=series).order_by("date").values_list("date", "value")
     s = pd.Series({pd.Timestamp(d) + pd.Timedelta(days=lag_days): (float(v) if v is not None else np.nan) for d, v in q})
     return s.sort_index()
 
 
-def rate_tenor(tenor):
+def rate_tenor(tenor, lag_days=1):   # Treasury par curve posts ~18:00 ET: not known at the same-day close
     q = TreasuryRate.objects.filter(series="yield", tenor=tenor).order_by("date").values_list("date", "rate")
-    s = pd.Series({pd.Timestamp(d): (float(v) if v is not None else np.nan) for d, v in q})
+    s = pd.Series({pd.Timestamp(d) + pd.Timedelta(days=lag_days): (float(v) if v is not None else np.nan) for d, v in q})
     return s.sort_index()
 
 
@@ -90,7 +91,7 @@ def main():
     oil = asof(ed["CL=F"]["Close"].resample("D").last().ffill())
     t10yie = asof(macro_daily("T10YIE"))
     t10y2y = asof(macro_daily("T10Y2Y"))
-    dtwex = asof(macro_daily("DTWEXBGS", lag_days=7))
+    dtwex = asof(macro_daily("DTWEXBGS", lag_days=8))
     r2y = asof(rate_tenor("2Y"))
     r10y = asof(rate_tenor("10Y"))
     # net liquidity in $B: WALCL is $M -> /1000; RRP & TGA already $B

@@ -7,10 +7,12 @@ from core.models import NewsItem
 B = 400
 d = "/app/.data/news_batches"
 os.makedirs(d, exist_ok=True)
+rows = list(NewsItem.objects.filter(llm_rating__isnull=False).values("id", "ticker", "title").order_by("id"))
+if not rows:                     # don't wipe pending batches when the query comes back empty
+    raise SystemExit(f"no classified headlines -> left {d} untouched")
 for f in os.listdir(d):
     if f.endswith(".json"):
         os.remove(os.path.join(d, f))
-rows = list(NewsItem.objects.filter(llm_rating__isnull=False).values("id", "ticker", "title").order_by("id"))
 nb = 0
 for s in range(0, len(rows), B):
     batch = rows[s:s + B]
