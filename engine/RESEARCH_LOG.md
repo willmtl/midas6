@@ -13793,3 +13793,15 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - **66 quote density: small but real signal noise.** Same snapshot thinned to the $5 grid or a random half of strikes: ATM IV unbiased (t < 1), |diff| 0.4-0.8 vol pts (q90 0.9-1.5); z > 1 IV signal flips on 1.8-3.4% of days (passes), IV/RV > 1.2 flips 2.4-4.0%. [report](reports/ttt_66_quote_density.md)
 - **67 shortened sessions: priced, harmless for the wheel.** 14 XNYS half days. T to 13:00 instead of 16:00 raises half-day-expiry IV 1.07x at 1 DTE (+1.4 vol pts), 1.01x at 7 DTE, never moves the 0.20-delta strike (0/45). Market prices less variance into half-day expiries (Q 0.70 vs 1.35 at 2 DTE, passes; Thanksgiving holiday confounded); realized half sessions no different. [report](reports/ttt_67_short_sessions.md)
 - **Still blocked (exact input):** 21 and 61 single-stock option chains around earnings; 41 time-of-day, 47, 51 and 57 intraday or 16:00-synchronized option quotes; 48-50 order, rejection, fill and multi-strategy logs; 55 single-stock positions. Not done (time-box, no missing input): 40, 52 replay, 54, 56, 58.
+
+## (71) 2026-12-22 live-code fixes (user-approved)
+- backend/api/celery_tasks._rc recursed forever on exit 0: every subprocess Celery task (~43) wrote its outputs, then ended FAILED (RecursionError); run_market_cap re-raised it. Now returns rc.
+- engine/live gapdown/morning/morning_real: GAP/HEDGE rules could buy back/hedge a put at the open of the session it is only sold at the close; now require `short["day"] < d`.
+- backtest_lowpb / backtest_concept (root copies are the ones docker mounts; backend copies kept in step): DD base clip(lower=1), partial Dec-2026 month dropped (rotation_lab, midx); backend pb_panel as-traded close. rotation_history_scan: partial Dec dropped.
+- compute_news_effect: snap-back filter read the NEXT session's abnormal return and dropped exactly the events that reversed (look-ahead feeding news_drift_effect day_suspect); removed. day_suspect/day_effect change only on rerun. ret_1m/3m/1y documented as price-only.
+- themes.countries: GPRC month m is published early m+1; return now m+2 (entry at m+1 close).
+- wheel_live: put sizing cash now less open overlay legs' worst-case expiry loss (A spreads width x 100 x n).
+- backfill_analyst_ratings: .TO/.V skipped (root collided with US tickers); confirmed-empty tickers recorded in .data/analyst_ratings_empty.txt so reruns skip them.
+- Crash guards: engine/backtest split buy-back with no quote and NaN spot (carried close, else keep short); morning_real empty call side; quote_puts NaN spot / unqualified straddle; iv_rank hi == lo.
+- Tests (worktree engine copy, unittest): test_wheel_live 1, test_overlays_live 4, test_overlays_run 8, test_wheel_loop 19, test_backtest 7: all OK. Nothing rerun.
+- Left: _bz_sym still strips US class shares (BRK.B -> BRK).

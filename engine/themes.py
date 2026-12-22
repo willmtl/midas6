@@ -7,7 +7,7 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
    session after the GPR day (the index counts that day's articles). Forward 1/5/20/60 sessions minus the average
    forward return of all days, t on the events; eras 1985-2008 / 2009+.
 2. Level: GPRD 30-day mean in its trailing 5-year top decile vs the rest, forward 20 / 60 sessions.
-3. Countries: monthly GPRC spike (log z vs the trailing 60 months > 2, first in 6 months); next month's return.
+3. Countries: monthly GPRC spike (log z vs the trailing 60 months > 2, first in 6 months); return of the month after it is published (m+2).
 4. Tariffs: Caldara et al. daily Trade Policy Uncertainty (TPUD, newspaper articles on tariffs / trade policy, 2015+),
    same spike study. 5. Inflation fear: 20-session change in log(TIP / IEF) (TIPS vs nominal Treasuries ~ breakeven;
    FRED T5YIE blocked from here, 2004+) z > 2 vs the trailing
@@ -230,14 +230,14 @@ def level(px, g):
 
 
 def countries(px, c):
-    """Next calendar month's return after a country's GPR spike month."""
+    """Return of the month after the GPRC publication month (spike month m -> published early m+1 -> month m+2)."""
     mr = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().shift(-1) * 100   # drop the (possibly partial) last month   # month after the spike month, entry at month-end close
     mr.index = mr.index.to_period("M").to_timestamp()
     rows = []
     for k in c:
         d = spikes(c[k].dropna(), win=60, z=2, gap=180)
         d = d[d >= "1985-01-01"]
-        e = mr.reindex(d)
+        e = mr.reindex(d + pd.DateOffset(months=1))   # GPRC for m is published early m+1: enter at the close of m+1
         rows.append(dict(country=k, spikes=" ".join(f"{x:%Y-%m}" for x in d),
                          **{a: f"{(e[a] - mr[a].mean()).mean():+.2f} (n {e[a].notna().sum()})" for a in px}))
     return pd.DataFrame(rows).set_index("country")
