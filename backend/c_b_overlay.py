@@ -71,7 +71,7 @@ def stats(series):
     r = np.array(series, float)
     tot = (np.prod(1 + r) - 1) * 100
     n = len(r); cagr = ((1 + tot / 100) ** (12.0 / n) - 1) * 100 if n else 0
-    eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+    eq = np.cumprod(1 + r); dd = ((eq / np.maximum(np.maximum.accumulate(eq), 1)) - 1).min() * 100
     sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 0 else 0
     return tot, cagr, dd, sh
 

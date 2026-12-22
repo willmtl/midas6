@@ -76,6 +76,7 @@ def main():
     close_m = pd.DataFrame(close_m); dvol_m = pd.DataFrame(dvol_m)
     tickers = list(close_m.columns)
     fret = close_m.shift(-1) / close_m - 1.0
+    fret = fret.mask(close_m.notna() & close_m.shift(-1).isna(), 0.0)   # candles end -> exit at last price (0%), don't drop the name ex-post
     liquid = dvol_m >= MIN_DVOL
     SIG = {"mom6": close_m / close_m.shift(6) - 1, "mom12": close_m / close_m.shift(12) - 1,
            "mom12_1": close_m.shift(1) / close_m.shift(12) - 1}

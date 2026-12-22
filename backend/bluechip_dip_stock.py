@@ -149,7 +149,7 @@ def run(limit=None):
 
     # ---------- (2) overlapping EW BOOK vs SPY (H=63) ----------
     H = 63
-    book = _book(df[df["drop"] == -0.05], cds, names, spy_c, H)
+    book = _book(df[(df["drop"] == -0.05) & (df["H"] == H)], cds, names, spy_c, H)   # one row per entry (df has one per H)
 
     payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_trades=int(len(df)),
                    n_names=int(df["tk"].nunique()), window=[df["date"].min(), df["date"].max()],
@@ -410,7 +410,7 @@ def _book(sub, cds, names, spy_c, H):
         return dict(total=round(float(eq.iloc[-1] - 1) * 100, 1),
                     cagr=round((float(eq.iloc[-1]) ** (1 / yrs) - 1) * 100, 1),
                     sharpe=round(float(r.mean() / r.std() * np.sqrt(252)), 2) if r.std() > 0 else 0,
-                    maxdd=round(float((eq / eq.cummax() - 1).min()) * 100, 1))
+                    maxdd=round(float((eq / eq.cummax().clip(lower=1) - 1).min()) * 100, 1))
     g, nperf, sp = perf(eq_gross), perf(eq_net), perf(spy_eq)
     print(f"\n=== BOOK (-5% dips, hold {H}d, overlapping EW) vs SPY, same window ===", flush=True)
     print(f"  book GROSS: total {g.get('total')}% CAGR {g.get('cagr')}% Sh {g.get('sharpe')} DD {g.get('maxdd')}%", flush=True)

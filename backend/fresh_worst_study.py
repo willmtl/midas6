@@ -5,7 +5,7 @@ accel = peak-pessimism / capitulation — does it BOUNCE (contrarian buy, the se
 deep-oversold stock) or keep falling? Test both levels:
   (A) ETF forward return: fresh-worst (just entered bottom-10) vs stale-worst (>=3mo in) vs all-worst vs SPY.
   (B) VALUE-PICK sleeve: cheapest-P/B guarded low-debt inside FRESH-worst sectors, equal-weight monthly, vs
-      the same pick in stale-worst / all-worst, vs the FLAGSHIP (fresh-top). Is the deepest-capitulation cheap
+      the same pick in stale-worst / all-worst, vs the same pick in ALL top-10 sectors (flagship proxy; not fresh-filtered). Is the deepest-capitulation cheap
       name the best reversion buy?
 -> BacktestResult[fresh_worst]. Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/fresh_worst_study.py
 """
@@ -165,7 +165,7 @@ def build():
         "pick_sleeves": res,
         "verdict": (f"Freshly-worst-10 ETF forward {fw_etf['mean_pct']}%/{fw_etf['win_pct']}%win vs all-worst "
                     f"{aw_etf['mean_pct']}% vs SPY {spy_w['mean_pct']}%. Value-pick in fresh-worst sectors "
-                    f"{fw_pick['total']}%/Sh{fw_pick['sharpe']} vs flagship (fresh-top) {flag_pick['total']}%/Sh{flag_pick['sharpe']}. "
+                    f"{fw_pick['total']}%/Sh{fw_pick['sharpe']} vs top-10 sectors (all, not fresh-filtered) {flag_pick['total']}%/Sh{flag_pick['sharpe']}. "
                     + ("FRESH-WORST BOUNCES and/or the value pick there rivals the flagship — a real contrarian sleeve."
                        if (fw_etf['mean_pct'] > spy_w['mean_pct'] and fw_pick['sharpe'] > 1.0) else
                        "Fresh-worst does NOT reliably bounce as an ETF; only the value pick inside it carries (if any) — "

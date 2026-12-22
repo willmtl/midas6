@@ -127,7 +127,9 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
         if di >= n or di < open_until.get(t, -1):
             continue
         sub = exit_np[di:, c]                                         # exit-signal for this name from entry onward
-        exit_row = di + int(np.argmax(sub)) if sub.any() else min(di + MAXHOLD, n - 1)
+        exit_row = di + int(np.argmax(sub)) + 1 if sub.any() else di + MAXHOLD   # exit signal on a close -> filled at the NEXT close (as run_concentrated)
+        is_open = exit_row > n - 1                                    # no exit fill before the data end: still OPEN, marked at the last close
+        exit_row = min(exit_row, n - 1)
         sc = scl[t]; seg = sc.iloc[di:exit_row + 1].dropna()
         if len(seg) < 2:
             continue
@@ -136,6 +138,7 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
             j = days.get_loc(d); dws[j] += w * rr; dwt[j] += w; dcnt[j] += 1
         entry_p = float(seg.iloc[0]); exit_p = float(seg.iloc[-1]); hold_ret = exit_p / entry_p - 1.0
         exit_di = days.get_loc(seg.index[-1])
+        is_open = is_open and seg.index[-1] == days[-1]               # (a name whose data ends earlier was delisted: a real exit)
         ended_early = seg.index[-1] < days[-1] and not bool(sub.any())  # data ran out before an exit signal
         is_bank = (t in bankrupt_tk) and ended_early and (sc.iloc[di:].dropna().index[-1] < days[-1] - pd.Timedelta(days=10))
         if is_bank:
@@ -143,7 +146,7 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
         open_until[t] = exit_di + 1
         trades.append(dict(date=str(days[di].date()), exit=str(seg.index[-1].date()), ticker=t,
                            rsi14=round(float(r14e), 1), weight=round(w, 1), hold_days=int(exit_di - di),
-                           ret_pct=round(hold_ret * 100, 2), delisted=(t in del_sector), bankrupt=is_bank))
+                           ret_pct=round(hold_ret * 100, 2), delisted=(t in del_sector), bankrupt=is_bank, open=is_open))
     port = np.where(dwt > 0, dws / np.where(dwt > 0, dwt, 1), 0.0)
     pr = pd.Series(port, index=days).iloc[1:]; eq = (1 + pr).cumprod()
     total = float(eq.iloc[-1] - 1) * 100; yrs = (days[-1] - days[1]).days / 365.25
@@ -160,9 +163,9 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
-    rets = [x["ret_pct"] for x in trades]
+    rets = [x["ret_pct"] for x in trades if not x["open"]]          # finished trades only; open ones counted in n_open
     return dict(total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), dd=round(dd, 1), corr_flagship=corr,
-                n_trades=len(trades), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
+                n_trades=len(trades), n_open=sum(1 for x in trades if x["open"]), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
                 avg_concurrent=round(avg, 1), pct_days_invested=round(inv, 0),
                 mean_ret=round(float(np.mean(rets)) if rets else 0, 2), median_ret=round(float(np.median(rets)) if rets else 0, 2),
                 monthly=[[str(d.date()), float(v)] for d, v in ((1 + pr).resample("ME").prod() - 1).items()]), trades
@@ -202,14 +205,16 @@ def run_concentrated(sig_np, cross_np, rank_np, exit_np, scl, days, del_sector, 
                 trail_hit = False
             if ei < t and (bool(exit_np[t - 1, c]) or trail_hit or t >= last_valid[c]):   # exit signal on the prior close, filled at this close (as entries)
                 xr = min(t, last_valid[c]); ret = px[xr, c] / openpos[c]["ep"] - 1.0
-                daily[xr] -= (cost_bps / 1e4) / maxpos                                      # exit transaction cost (per slot)
+                is_open = last_valid[c] == n - 1 and t == n - 1 and not bool(exit_np[t - 1, c]) and not trail_hit   # data end, no exit: OPEN
+                if not is_open:
+                    daily[xr] -= (cost_bps / 1e4) / maxpos                                  # exit transaction cost (per slot)
                 is_bank = (t >= last_valid[c]) and not bool(exit_np[t - 1, c]) and (cols[c] in bankrupt_tk) and (last_valid[c] < n - 3)
                 if is_bank:
                     ret = -1.0
                 trades.append(dict(ticker=cols[c], date=str(days[ei].date()), exit=str(days[min(t, last_valid[c])].date()),
                                    cross_rsi=round(openpos[c]["cr"], 1), weight=round(max(1.0, GATE - openpos[c]["cr"]) if weighted else 1.0, 1),
                                    hold_days=int(min(t, last_valid[c]) - ei), ret_pct=round(ret * 100, 2),
-                                   delisted=bool(cols[c] in del_sector), bankrupt=bool(is_bank)))
+                                   delisted=bool(cols[c] in del_sector), bankrupt=bool(is_bank), open=bool(is_open)))
                 del openpos[c]
         if len(openpos) < maxpos:                                                          # fill free slots: BEST entry first (rank_np desc)
             s = t - 1                                                                        # signal on the prior close, filled at this close (docstring)
@@ -237,9 +242,9 @@ def run_concentrated(sig_np, cross_np, rank_np, exit_np, scl, days, del_sector, 
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
-    rets = [x["ret_pct"] for x in trades]
+    rets = [x["ret_pct"] for x in trades if not x["open"]]          # finished trades only; open ones counted in n_open
     return dict(total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), dd=round(dd, 1), corr_flagship=corr,
-                n_trades=len(trades), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
+                n_trades=len(trades), n_open=sum(1 for x in trades if x["open"]), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
                 avg_concurrent=round(avg, 1), pct_days_invested=round(inv, 0),
                 mean_ret=round(float(np.mean(rets)) if rets else 0, 2), median_ret=round(float(np.median(rets)) if rets else 0, 2),
                 monthly=[[str(d.date()), float(v)] for d, v in ((1 + pr).resample("ME").prod() - 1).items()]), trades

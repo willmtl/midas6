@@ -21,7 +21,7 @@ fr = fr.sort_values(["ticker", "period_end"])
 g = fr.groupby("ticker")
 fr["ni4"] = g["net_income"].transform(lambda s: s.rolling(4, min_periods=4).sum())
 fr["gp4"] = g["gross_profit"].transform(lambda s: s.rolling(4, min_periods=4).sum())
-fr = fr.sort_values("avail_date")
+fr = fr.sort_values(["avail_date", "period_end"])   # ties: the later period is the latest filing
 
 SPL = price_basis.load_splits()
 rebal = C.loc["2020-01-31":].resample("ME").last().index
@@ -30,7 +30,7 @@ W = {k: [] for k in ("earnings yield", "gross profitability", "momentum 12-1", "
 for d in rebal:
     p = C.loc[d]
     uni = DV.loc[d][(p > 5)].dropna().nlargest(1000).index
-    f = fr[fr["avail_date"] < d].groupby("ticker").last().reindex(uni)  # latest filing already public
+    f = fr[fr["avail_date"] < d].groupby("ticker").tail(1).set_index("ticker").reindex(uni)  # latest filing already public (whole row: .last() mixed filings per column)
     p_at = price_basis.as_traded_close(p[uni].to_frame(d).T, SPL).iloc[0]   # split-as-known-at-d price: candles are back-adjusted for later splits
     mcap = p_at * f["shares_outstanding"]
     i = C.index.get_loc(d)

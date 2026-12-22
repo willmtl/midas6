@@ -34,14 +34,14 @@ for t in U:
         if d.year < 2013 or i + 64 > len(b) or "WATCH" in k:
             continue
         r, n, e = bracket(o, h, l, c, i, 21, .2, -9), days(o, h, l, i, 21, .2, -9), o[i + 1]
-        ext = {}
+        ext, still = {}, n == 21 and h[i + 21] < e * 1.2   # days() returns 21 also when the target is hit on day 21
         for lab, keep in (("hold 42d", None), ("hold 63d", None), ("stay while BETA UP", {2}), ("stay while not DOWN/DECOUP", {1, 2}),
                           ("stay while STABLE/UP, max 63", {1, 2})):
             j, cap = i + 21, i + (63 if "63" in lab else 42)
-            if n == 21:   # target not hit: still open at day 21, exit at the first close out of the state
+            if still:   # target not hit: still open at day 21, exit at the first close out of the state
                 while j < cap and (keep is None or st[j] in keep):
                     j += 1
-            ext[lab] = c[j] / e - 1 if n == 21 else r
+            ext[lab] = c[j] / e - 1 if still else r
         rows.append(dict(t=t, d=d, s=NAME[int(st[i])], base=r, **ext))
 T = pd.DataFrame(rows).assign(d=lambda x: pd.to_datetime(x.d))
 f = lambda s: f"{100 * s.mean():5.1f}% w{100 * (s > 0).mean():3.0f}%"

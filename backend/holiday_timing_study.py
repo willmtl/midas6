@@ -35,7 +35,7 @@ def _grp(name, r):
 
 def main():
     # ---- SPY trading calendar ----
-    spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values("date", "open", "close")))
+    spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", interval="1d").values("date", "open", "close")))
     spy["date"] = pd.to_datetime(spy["date"]); spy = spy.sort_values("date").set_index("date")
     cal = spy.index
     iso = pd.Series(cal, index=cal).dt.isocalendar()
