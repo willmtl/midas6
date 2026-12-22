@@ -50,7 +50,9 @@ def main():
         if s is None or not ds:
             continue
         dt = pd.Timestamp(ds)
-        if str(r.get("time") or "") >= "16:00":       # after-close rating: first tradable close is the next session
+        # after-close rating, or one dated on a non-session (weekend/holiday): the first tradable close is the next
+        # session (a weekend rating priced at Friday's close would bank Monday's reaction)
+        if str(r.get("time") or "") >= "16:00" or dt not in s.index:
             nxt = s.index[s.index > dt]
             if len(nxt) == 0:
                 continue

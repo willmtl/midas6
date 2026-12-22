@@ -25,18 +25,21 @@ for tk, ld in zip(ipo.ticker, ipo.ld):
     c, raw = b['adj_close'], b['close']   # split-adjusted returns (reverse splits are common); raw close for the $3 filter
     if len(c) < 32:   # the per-event window check below decides; no survive-240-sessions filter (look-ahead)
         continue
+    gone = c.index[-1] < iwm.index[-1] - pd.Timedelta(days=7)   # delisted (or halted): a window past its last bar ends there
     for lag in (150, 180, 210):
         i = c.index.searchsorted(ld + pd.Timedelta(days=lag))
-        if i < 11 or i + 21 > len(c) or raw.iloc[i - 1] < 3:
+        if i < 11 or i >= len(c) or raw.iloc[i - 1] < 3:
             continue
         r = {'tk': tk, 'lag': lag, 'd': c.index[i]}
         for k, (a, b) in W.items():
-            d0, d1 = c.index[i + a - 1], c.index[i + b]   # close before the window's first day to its last day
+            if i + b >= len(c) and not gone:   # window not complete yet in the data
+                r[k] = np.nan; continue
+            d0, d1 = c.index[i + a - 1], c.index[min(i + b, len(c) - 1)]   # close before the window's first day to its last day
             r[k] = c[d1] / c[d0] - 1 - (iwm.asof(d1) / iwm.asof(d0) - 1)
         rows.append(r)
 df = pd.DataFrame(rows)
 df.to_parquet('engine/.cache/ipo_lockup.parquet')
-st = lambda r: f"{len(r):4d} {r.mean() * 100:+6.2f}% med {r.median() * 100:+6.2f}% t {r.mean() / r.std() * np.sqrt(len(r)):+5.1f}"
+st = lambda r: (lambda r: f"{len(r):4d} {r.mean() * 100:+6.2f}% med {r.median() * 100:+6.2f}% t {r.mean() / r.std() * np.sqrt(len(r)):+5.1f}")(r.dropna())   # NaN: window not complete in the data
 print("abnormal return vs IWM (short earns minus this): n mean median t | IS <=2023 | OOS 2024+")
 for lag in (150, 180, 210):
     x = df[df.lag == lag]

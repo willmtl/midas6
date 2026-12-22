@@ -63,3 +63,108 @@ so a size cap would cut profit (-8.1 pt IS). Keep no size filter.
 Big bursts (> 3%) by bid: 0.7-1.0%: n 18, +1.4, 72% worthless, worst call -3.0; 1.0-1.5%: n 3, +3.2, all worthless;
 >= 1.5%: n 1, +3.5. After a > 3% burst a bid under 1% is roughly break-even with the only losing calls. Requiring
 bid >= 1% there would cut the tail for -1.4 pt IS, but has 4 calls and no OOS case: noted, not adopted.
+
+## Settlement realism and neighbours (`swing_cc_assign.py`, `swing_cc_assign.txt`)
+The rule above (earnings skipped) under three settlements. "wc" = worst change of one trade's return.
+
+| settlement / variant | IS n | IS sum | big | wc | OOS n | OOS sum | big | wc |
+|---|---|---|---|---|---|---|---|---|
+| cash shortcut (above) | 58 | +32.5 | 52->52% | -3.0 | 7 | +2.9 | 50->50% | -0.8 |
+| physical: shares called away at the strike | 58 | -1.9 | 52->49% | -14.5 | 7 | -5.3 | 50->48% | -5.9 |
+| buy back ITM at the 15:50 ask on expiry day | 58 | +24.1 | 52->51% | -5.3 | 7 | +2.7 | 50->50% | -0.7 |
+| buyback, bid >= 0.6% | 79 | +7.1 | 52->51% | -11.4 | 13 | -1.6 | 50->48% | -5.7 |
+| buyback, bid >= 0.8% | 46 | +34.9 | 52->52% | -2.4 | 6 | +2.1 | 50->50% | -0.7 |
+| buyback, RSI > 75 | 82 | +12.2 | 52->52% | -5.3 | 15 | +0.7 | 50->50% | -2.7 |
+| buyback, RSI > 80 | 52 | +22.2 | 52->51% | -5.3 | 6 | +3.5 | 50->50% | 0.0 |
+| buyback, RSI leg off | 43 | +19.6 | 52->51% | -5.3 | 3 | +2.5 | 50->50% | 0.0 |
+| buyback, 3 green bars | 41 | +14.0 | 52->51% | -5.3 | 6 | +2.2 | 50->50% | -0.7 |
+
+- Letting the shares get called away kills the overlay: the trade loses the rest of its run (the +20% target).
+  The edge needs the shares kept: buy back an ITM call before the close on expiry day.
+- Final rule: 2 green 1h bars and 0.20-delta 1-2 DTE call bid >= 0.8% of spot, or 1h RSI > 78; earnings windows
+  skipped; ITM on expiry day -> buy back at 15:50. IS +34.9 / OOS +2.1, big-win share unchanged in both, worst single
+  trade change -2.4. 0.6% is the cliff (OOS negative), so 0.8% keeps a margin.
+- Stack effect: simulated below (`swing_cc_stack.py`).
+
+## Early assignment and RSI-leg timing (`swing_cc_early.py`, `swing_cc_early.txt`)
+- Early assignment: no call of the final rule had an ex-dividend date inside its window with the call ITM at the close
+  before (Polygon dividends). Booked as assigned it would end the trade at the strike; zero cases, so IS +34.9 /
+  OOS +2.1 unchanged. The other early-exercise trigger (deep ITM, no extrinsic) is covered by the 15:50 buyback.
+- RSI > 78 leg alone (19 calls, cash shortcut): by sale hour 10:30 n 11 +2.4 (worst -0.8), 11:30 n 4 +1.7,
+  12:30 n 3 +1.1, 13:30 n 1 +0.2; by trade session 3: +0.8, 4: +0.9, 5+: n 15 +3.6. Positive everywhere, too few
+  calls to justify a timing filter: none added.
+
+## Inside the live stack (`swing_cc_stack.py`, `swing_cc_stack.txt`)
+stack_sleeve.py (stack_equity.csv + pullback10 sleeve funded from the stack), with the final rule's call P&L added to
+each trade's daily path from the settle day on (38 trades with calls, +37.0 pt summed). CAGR % / Sharpe / max DD %:
+
+| stack + sleeve | full 2020-03.. | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|
+| base (mid), w20% S5 | 45.95 / 2.41 / -10.98 | 48.78 / 2.58 / -5.95 | 42.36 / 2.21 / -8.89 |
+| + calls | 46.01 / 2.42 / -10.98 | 48.86 / 2.58 / -5.95 | 42.39 / 2.21 / -8.89 |
+| base (mid), w30% S5 | 46.99 / 2.43 / -10.98 | 50.11 / 2.58 / -6.04 | 43.06 / 2.24 / -8.89 |
+| + calls | 47.08 / 2.43 / -10.98 | 50.23 / 2.59 / -6.04 | 43.11 / 2.24 / -8.89 |
+| take 4x wait, w50% S10 (6 more rows in the txt) | 48.01 / 2.42 / -10.98 | 51.00 / 2.54 / -6.75 | 44.24 / 2.26 / -9.19 |
+| + calls | 48.17 / 2.43 / -10.98 | 51.26 / 2.55 / -6.65 | 44.26 / 2.26 / -9.19 |
+
+Every stack x sleeve row: CAGR +0.02..+0.26 pt, Sharpe equal or +0.01, max DD equal or slightly smaller, in both
+halves. Does not decrease profit anywhere; the gain is small (the sleeve holds each trade at 4-6% of the account).
+Caches: stack_equity.csv, earnings, dividends, fred, bars copied from other worktrees (EODHD daily quota of 100,000 used up on 2026-12-22: HTTP 402; the key is valid).
+
+## Can the rule do better? (`swing_cc_better.py`, `swing_cc_better2.py`; buyback settlement, earnings skipped; sum of trade-return changes in pt, worst change of one trade)
+
+Strike delta x bid floor (same 1h timing):
+
+| variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule: 0.20, bid >= 0.8% | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| 0.10, bid >= 0.8% | 23 | +14.7 | 0 | 5 | +1.7 | 0 |
+| 0.15, bid >= 0.8% | 24 | +17.0 | 0 | 5 | +0.9 | -0.7 |
+| 0.25, bid >= 0.8% | 81 | +37.6 | -11.7 | 14 | -7.0 | -6.9 |
+| 0.25, bid >= 1.0% | 54 | +40.6 | -11.7 | 6 | +1.1 | -1.3 |
+| 0.30, bid >= 1.0% | 87 | +53.9 | -7.6 | 14 | -12.0 | -8.6 |
+| 2-green leg 0.20, RSI leg 0.30 | 46 | +37.7 | -2.4 | 6 | -2.0 | -2.4 |
+
+Higher delta wins IS, loses OOS and cuts single trades by up to 14 pt. 0.10 never hurt a trade (half the gain).
+
+Extra sale legs on top of the rule: none adds. With a bid floor they almost never fire outside the rule`s own sales
+(h1 RSI > 70, h4 RSI > 70/75, day >= +3%, EMA20 + 2 ATR, BB upper: IS +34.9..+35.4, OOS +2.1, same calls). Legs that do
+add calls cut profit: 1 green + bid >= 1.0% IS +28.3; 3 green + bid >= 0.6% IS +15.3 / OOS +0.6; h4 2 green + bid >= 0.8%
+IS +16.3 (worst change -11.5); day >= +5% any bid IS -21.5 (big share 52 -> 49%); any bar bid >= 1.5% IS +29.0.
+
+Verdict: the 0.20-delta rule stays. It sells about every third trade; the other sale moments tested give the premium back.
+
+## Where the rule makes its money (`swing_cc_anatomy.py`, `swing_cc_anatomy.txt`; the 52 calls of the final rule, buyback
+settlement, P&L in pt of the trade)
+
+**The 2-green-bars leg is the rule: 33 calls, +32.3 pt, 94% expired worthless. The RSI > 78 leg adds only +4.7 on 19 calls.**
+
+| leg | calls | sum | mean | worst | expired worthless |
+|---|---|---|---|---|---|
+| 2 green 1h bars + bid >= 0.8% | 33 | +32.3 | +0.98 | -2.40 | 94% |
+| 1h RSI > 78 | 19 | +4.7 | +0.25 | -0.72 | 84% |
+
+- The money comes from high-volatility stretches: the strike is > 6% above spot in 22 of the 52 calls (+17.6), mostly
+  March 2020 and XPEV 2022. While the trade is still below its entry (12 calls, +14.2) no call lost.
+- Calls sold when the trade was up 10-15% made least (11 calls, +1.2, worst -2.4).
+- Sale hour: all positive; the 14:30 bar best (6 calls, +1.35 mean, none lost).
+- 1 vs 2 sessions to expiry: both positive (11 calls +0.81 mean / 41 calls +0.68). Taking the 2-session expiry when both
+  are listed: identical result.
+- OOS 2024+ is thin because implied vol was low: 6 calls, +0.35 mean.
+- So the 2-green leg is the signal to keep; the RSI leg can be dropped at small cost (RSI leg off, 0.7% floor: IS +19.6
+  / OOS +2.5, settlement table above).
+
+Call spread instead of a bare call (`swing_cc_spread.py`, `swing_cc_spread.txt`): buy a further call (delta 0.05 or 0.10)
+at the ask with each sale.
+
+| short / long delta, bid floor | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| bare 0.20, 0.8% (rule) | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| spread 0.20/0.05, 0.8% | 46 | +21.2 | -2.6 | 6 | +0.2 | -0.8 |
+| spread 0.20/0.10, 0.8% | 46 | +9.1 | -4.5 | 6 | -5.2 | -2.8 |
+| bare 0.25, 1.0% | 54 | +40.6 | -11.7 | 6 | +1.1 | -1.3 |
+| spread 0.25/0.05, 1.0% | 54 | +21.7 | -12.4 | 6 | -0.7 | -1.4 |
+| bare 0.35, 1.2% | 114 | -43.7 | -16.5 | 14 | -20.4 | -9.2 |
+| spread 0.35/0.05, 1.2% | 114 | -81.4 | -16.8 | 14 | -25.7 | -9.5 |
+
+The long call costs more than the tail it saves and does not let a higher delta through. Refuted.

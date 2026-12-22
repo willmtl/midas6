@@ -43,6 +43,8 @@ for m in months:
         continue
     book = (px.div(ent, axis=1) - 1.0).mul(w, axis=1).sum(axis=1) / w.sum()
     vals = val * (1.0 + book)
+    if not dc:
+        dc.append((days[0], val))     # base at the first entry close so pct_change keeps day 1's return
     for ts, v in vals.iloc[1:].items():
         dc.append((ts, float(v)))
     val = float(vals.iloc[-1])

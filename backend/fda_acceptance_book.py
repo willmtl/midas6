@@ -89,7 +89,8 @@ def main():
 
     def px_before(s, ref, back):
         p = pos(s, ref)
-        return (float(s.iloc[p - back]), s.index[p - back]) if (p is not None and p - back >= 0) else (None, None)
+        ok = p is not None and p - back >= 0 and (ref - s.index[p]).days <= 7   # stale: candles end before the action date
+        return (float(s.iloc[p - back]), s.index[p - back]) if ok else (None, None)
 
     def mktcap(tk, when):
         val = None

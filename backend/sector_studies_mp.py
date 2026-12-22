@@ -55,6 +55,7 @@ def _process_group(payload):
     from studies import (SIGNALS, EXITS, CLEAN_MAE_THRESH, trade_mae,
                          _episode_starts, _tstat_from_returns)
     from core.models import Study
+    from django.utils import timezone
     if signal_key not in SIGNALS:
         return (signal_key, 0)
     _, sig_fn = SIGNALS[signal_key]
@@ -120,6 +121,7 @@ def _process_group(payload):
             avg_mae=round(tmae / tt, 2) if tt else 0,
             clean_pct=round(tclean / tt * 100, 1) if tt else 0,
             is_computed=True,
+            computed_at=timezone.now(),   # as run_studies_task sets it
         )
         n_done += 1
     return (signal_key, n_done)

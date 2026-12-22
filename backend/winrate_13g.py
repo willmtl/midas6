@@ -49,8 +49,10 @@ def main():
             sub = fdf[fdf["form_group"] == "13G"]
             if not len(sub):
                 continue
-            ev = pd.Series(1.0, index=pd.to_datetime(sub["filed_date"]))
-            fired = ev.groupby(ev.index).sum().reindex(sdf.index).shift(1).fillna(0.0).values
+            # entry = first session AFTER the filing date (a weekend/holiday filing enters the next session
+            # instead of being dropped by a reindex onto trading days)
+            pos = np.searchsorted(sdf.index.values, pd.to_datetime(sub["filed_date"]).values, side="right")
+            fired = np.zeros(n); np.add.at(fired, pos[pos < n], 1.0)
             dates = sdf.index; sh = shares_ff(reps, tk, dates); is_del = tk in delisted
             for i in np.where(fired > 0)[0]:
                 ep = float(close[i])

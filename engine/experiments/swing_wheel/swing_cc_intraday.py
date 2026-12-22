@@ -69,22 +69,23 @@ SIG = {
     'h1 RSI crosses down 70 & h4 RSI>70': lambda f: (f.rsi_prev > 70) & (f.rsi <= 70) & (f.h4_rsi > 70),
     'h4 star or h1 star, day >= +3%': lambda f: (f.star | f.h4_star) & (f.day >= .03),
 }
-def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True):
+def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True, dt=.20, far=False):
     """Calls sold on trade x when sig fires and opt(iv, 1h rv, bid / spot) holds on the chosen call;
-    [(sale time, pnl per share / entry, expired worthless, bid / spot, strike / spot - 1)]."""
+    [(sale time, pnl per share / entry, expired worthless, bid / spot, strike / spot - 1, expiry, strike, bid)]."""
     ex = pd.to_datetime(expirations(x.t).expiration).drop_duplicates().sort_values()
     out, busy = [], pd.Timestamp.min
     for _, r in f[sig(f).fillna(False)].iterrows():
         if r.d <= busy: continue
         k = CAL.get_loc(r.d); e = ex[(ex > r.d) & (ex <= CAL[min(k + 2, len(CAL) - 1)])]
-        if not len(e) or (q := q_at(x.t, r.d, e.iloc[0], r.end)) is None: continue
-        e = e.iloc[0]; q = q[(q.bid >= .05) & (q.ask > q.bid)]
+        e = e.iloc[-1 if far else 0] if len(e) else None   # far: the 2-session expiry when both are listed
+        if e is None or (q := q_at(x.t, r.d, e, r.end)) is None: continue
+        q = q[(q.bid >= .05) & (q.ask > q.bid)]
         if not len(q): continue
         T = (e + pd.Timedelta('16h') - r.end.tz_localize(None)).total_seconds() / 31_536_000
         dl = bs_delta(r.c, q.strike, T, implied_vol((q.bid + q.ask) / 2, r.c, q.strike, T, 'C'), 'C')
         q = q.assign(dl=dl, iv=implied_vol((q.bid + q.ask) / 2, r.c, q.strike, T, 'C')).dropna(subset=['dl'])
         if not len(q): continue
-        o = q.loc[(q.dl - .20).abs().idxmin()]
+        o = q.loc[(q.dl - dt).abs().idxmin()]
         if not opt(o.iv, r.rv, o.bid / r.c): continue
         if e <= x.d_out:
             cost = max(0, day_close.asof(e) - o.strike)                  # asof: no 5m bar that day (RTN delisted 2020-04-02)
@@ -92,9 +93,25 @@ def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True):
             b = q_at(x.t, x.d_out, e, pd.Timestamp(x.d_out).tz_localize(NY) + pd.Timedelta('15h55min'))
             b = None if b is None else b[b.strike == o.strike]
             cost = b.ask.iloc[0] if b is not None and len(b) and b.ask.iloc[0] > 0 else max(0, day_close.asof(x.d_out) - o.strike)
-        out.append((r.end, (o.bid - cost) / entry, cost == 0, o.bid / r.c, o.strike / r.c - 1))
+        out.append((r.end, (o.bid - cost) / entry, cost == 0, o.bid / r.c, o.strike / r.c - 1, e, o.strike, o.bid))
         busy = min(e, x.d_out)
     return out
+green = lambda n: lambda f: f[[f'g{k}' for k in range(n)]].all(axis=1)
+@lru_cache(None)
+def earn_dates(t):
+    try: return pd.to_datetime(D.earnings(t).report_date)
+    except Exception: return pd.Series(dtype='datetime64[ns]')   # no EODHD history (FISV_old, XYZ, RTN)
+def earn_in(t, ts):   # report date between the sale session and 2 sessions later (covers the 1-2 session expiry)
+    d = ts.tz_localize(None).normalize(); e = CAL[min(CAL.get_loc(d) + 2, len(CAL) - 1)]
+    return ((earn_dates(t) >= d) & (earn_dates(t) <= e)).any()
+def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2, dt=.20, dt2=None, legs=(), far=False):
+    """The rule: n (2) green 1h bars and bid >= prem of spot, or 1h RSI > rsi; one call at a time; earnings windows skipped."""
+    c = sorted(run(x, f, dc, en, green(n), lambda iv, rv, p: p >= prem, dt, far) + run(x, f, dc, en, lambda f: f.rsi > rsi, dt=dt2 or dt, far=far)
+               + [z for sg, pr in legs for z in run(x, f, dc, en, sg, lambda iv, rv, p, pr=pr: p >= pr, dt)], key=lambda z: z[0])
+    keep, busy = [], None
+    for z in c:   # one call at a time across the two legs (approx: a sale blocks 2 calendar days)
+        if busy is None or z[0].normalize() > busy: keep.append(z); busy = z[0].normalize() + pd.Timedelta(days=2)
+    return [z for z in keep if not earn_in(x.t, z[0])] if no_earn else keep
 def FR_build():
     FR = {}
     for i, x in G.iterrows():

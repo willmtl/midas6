@@ -39,7 +39,7 @@ def main():
     # per-ticker daily candles -> DataFrame with its own shortened-week flag
     cand = {}
     for tk in tks:
-        rows = list(Candle.objects.filter(ticker=tk).values("date", "high", "low", "close", "volume"))
+        rows = list(Candle.objects.filter(ticker=tk, interval="1d").values("date", "high", "low", "close", "volume"))
         if not rows:
             continue
         df = pd.DataFrame(rows); df["date"] = pd.to_datetime(df["date"])

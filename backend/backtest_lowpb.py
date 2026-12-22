@@ -41,7 +41,7 @@ django.setup()
 
 from pathlib import Path
 import config
-import sector_holdings
+import price_basis, sector_holdings
 from studies import SIGNALS, _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import (_pit_monthly_panel, _available_at, _ret_delist, CRYPTO)
@@ -69,7 +69,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / pd.Series(eq).cummax().clip(lower=1).values) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "vs_spy": round(total - spy_total, 1), "annual_return": round(ann, 1),
@@ -131,6 +131,9 @@ def build():
     etf_daily = load_candles(etf_tickers + [BENCH])
     etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tickers})
     spy_daily = etf_daily.get(BENCH)
+    _last = max(d.index[-1] for t, d in etf_daily.items() if t in etf_tickers)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        etf_monthly = etf_monthly[etf_monthly.index < _last.to_period("M").to_timestamp()]
     midx = etf_monthly.index
     spy_m = (spy_daily["Close"].resample("ME").last().reindex(midx) if spy_daily is not None
              else pd.Series(index=midx, dtype=float))
@@ -157,7 +160,7 @@ def build():
     shares_p = _pit_monthly_panel(reps, "shares_outstanding", midx)
     equity_p = _pit_monthly_panel(reps, "total_equity", midx)
     common = stock_monthly.columns.intersection(shares_p.columns).intersection(equity_p.columns)
-    pb_panel = (stock_monthly[common] * shares_p[common]) / equity_p[common].where(equity_p[common] != 0)
+    pb_panel = (price_basis.as_traded_close(stock_monthly[common]) * shares_p[common]) / equity_p[common].where(equity_p[common] != 0)
 
     print(f"months {len(midx)} | ETFs {etf_monthly.shape[1]} | stocks {stock_monthly.shape[1]} | "
           f"pb panel {pb_panel.shape}", flush=True)

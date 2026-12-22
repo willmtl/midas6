@@ -104,7 +104,8 @@ def _worker(payload):
             continue
         _prepare_indicators(sdf); _prepare_alt(sdf, insider.get(tk), filings.get(tk))
         dates = sdf.index
-        dead = dates[-1] < ew_level.index[-1]                     # series ended BEFORE the data end = delisted
+        # delisted = last bar >5 sessions before the data end (a live name merely missing the final bar is not dead)
+        dead = int(ew_level.index.searchsorted(dates[-1])) < len(ew_level) - 5
         bench_al = ew_level.reindex(dates).values                 # EW-universe index aligned to this ticker's dates
         bull_al = (spy_c.reindex(dates) > spy_ma.reindex(dates)).values
         exit_cache = {}                                           # (ek, idx) -> exit_idx; the exit depends only on

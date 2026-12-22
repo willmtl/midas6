@@ -69,9 +69,10 @@ def main():
             if len(r) < 120:
                 continue
             sig = signals(r)
+            L = 1 if tf == "daily" else 0                 # daily signal known at close t -> enter next session
             for H in HZ[tf]:
-                sfwd = sc.shift(-H) / sc - 1.0            # STOCK absolute forward return
-                rfwd = r["c"].shift(-H) / r["c"] - 1.0    # ratio (vs-sector) forward return
+                sfwd = sc.shift(-H - L) / sc.shift(-L) - 1.0            # STOCK absolute forward return
+                rfwd = r["c"].shift(-H - L) / r["c"].shift(-L) - 1.0    # ratio (vs-sector) forward return
                 base[(tf, H)].extend(sfwd.dropna().tolist())
                 for ind, s in sig.items():
                     m = s.fillna(False) & sfwd.notna()

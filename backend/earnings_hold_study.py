@@ -13,8 +13,8 @@ OPPORTUNITY-COST of keeping vs rotating:
     delta_N      = keep_ret_N - rotate_ret_N      (>0 => keeping the beater beats rotating)
 
 Point-in-time: the beat is known at ndate (the rotation decision), and the extended hold runs ndate -> ndate+N,
-so there is no look-ahead. We bucket by grounded verdict (strong beat >=2 / mild beat ==1 / inline / miss <=-1 /
-no earnings this month = control) and compare forward continuation across buckets. If strong-beat delta is
+so there is no look-ahead. We bucket by EPS surprise % (huge >=50 / big 25-50 / beat 0-25 / miss-inline <=0 /
+no surprise % / no earnings this month = control; grounded_label only in the per-label table) and compare forward continuation across buckets. If strong-beat delta is
 clearly positive AND beats the no-earnings control, the bet holds and a hold-extension overlay is worth wiring.
 
 Reads /app/.data/studies/flagship_history.json (the 112,950% adaptive flagship trace).

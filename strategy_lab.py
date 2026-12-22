@@ -43,7 +43,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
@@ -107,13 +107,20 @@ def build():
     dip = above200 & (rsi < 45)          # B: dip in the stock's own uptrend
     cap = (rsi < 30) & ad_rising          # A: capitulation + accumulation
 
+    data_end = etf_daily[BENCH].index[-1]
+
     def _fwd_days(t, date, ndays=10):
         d = stock_daily.get(t)
         if d is None:
             return None
-        sub = d["Close"][d["Close"].index >= date]
-        if len(sub) < ndays + 1 or sub.iloc[0] == 0:
+        sub = d["Close"][d["Close"].index >= date].dropna()
+        if len(sub) == 0 or sub.iloc[0] == 0:
             return None
+        if len(sub) < ndays + 1:
+            if d.index[-1] >= data_end:
+                return None                      # window runs past the data end
+            v = float(sub.iloc[-1] / sub.iloc[0] - 1)   # delisted mid-hold: exit at the last close
+            return v if np.isfinite(v) else None
         v = float(sub.iloc[ndays] / sub.iloc[0] - 1)
         return v if np.isfinite(v) else None
 

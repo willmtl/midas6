@@ -1,7 +1,3 @@
-skip FISV_old 2020-03-19 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
-skip RTN 2020-04-02 loop of ufunc does not support argument 0 of type float which has no callable log method
-skip XYZ 2021-12-29 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
-skip XYZ 2023-10-16 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
 no calls no calls
 any 1h bar, bid >= 0.5%                  IS n 187 sum -100.0 mean -0.53% worst -11.4 big  41% wt -25.5 | OOS n  64 sum  -11.8 mean -0.18% worst  -6.2 big  41% wt -12.0 | 2020:-73.0 2021:-0.0 2022:-24.4 2023:-2.6 2024:+2.7 2025:-16.9 2026:+2.4
 h1 2 green bars, bid >= 0.5%             IS n 104 sum   -2.2 mean -0.02% worst -11.4 big  50% wt -26.2 | OOS n  36 sum  -11.6 mean -0.32% worst  -6.2 big  45% wt -12.0 | 2020:+9.5 2021:+1.7 2022:-16.2 2023:+2.7 2024:+1.1 2025:-12.2 2026:-0.5
@@ -40,5 +36,3 @@ earnings in window: 14 of the 2 green + 0.7% calls
 no earnings, IS 2020-23        trades 112 calls 58 sum  +32.5 big 52% -> 52% worst -28.1 -> -27.3 | most hurt: LOW 2020-03-17 +20.0->+17.0 INTC 2020-03-17 +20.0->+18.3 SBUX 2020-03-17 +20.0->+18.3
 no earnings, IS 2021-23        trades 54 calls 21 sum  +12.2 big 31% -> 31% worst -28.1 -> -27.3 | most hurt: ORCL 2022-10-10 +20.0->+19.8 TSLA 2021-03-19 +20.0->+20.0 CCL 2021-07-26 +5.0->+5.0
 no earnings, OOS 2024+         trades 44 calls 7 sum   +2.9 big 50% -> 50% worst -12.0 -> -12.0 | most hurt: TSM 2025-04-11 +20.1->+19.2 BA 2024-02-14 -12.0->-12.0 TSLA 2024-04-03 +20.0->+20.0
- Container deck-rotation-5df245-backend-run-197d428a6d88 Creating 
- Container deck-rotation-5df245-backend-run-197d428a6d88 Created

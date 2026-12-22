@@ -118,8 +118,8 @@ def main():
         if not entry or entry <= 0 or not annp or annd > d1:   # first close after an after-close month-end print is next month
             continue
         base = (exitp / entry - 1) if (exitp and exitp > 0) else p["ret"]   # daily-basis month-end (fallback trace)
-        # only sell into the pop if the announcement price is at/above entry-ish (a real pop, not a crashed
-        # 'withdrawn' print) AND the announcement is before month-end anyway
+        # sell at the first close on/after the announcement (any price; the announcement is before month-end).
+        # dt carries a time, so a pre-market/intraday announcement exits the NEXT close (conservative)
         ma = annp / entry - 1
         repl[(mi, pi)] = {"ma": ma, "base": base, "status": e["status"]}
         detail.append({"date": m["date"], "ticker": p["ticker"], "company": p.get("company"),

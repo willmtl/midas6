@@ -151,7 +151,7 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
     MKT_UP = int(os.environ.get("MKT_UP", 0))                # 1 = only enter when the broad market is above its 50d MA (crash-avoidance)
     n = len(days)
     dsum = np.zeros(n); dcnt = np.zeros(n)
-    open_until = {}; trades = []
+    open_until = {}; trades = []; n_tr = 0
     for ev in D["cands"]:
         if ev["sec_wk"] > CONFL_WK:                          # stage-1 freshness window (the "widen" knob)
             continue
@@ -177,7 +177,7 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
         if is_bank:
             hold_ret = -1.0
             kj = min(exit_di + 1, n - 1); dsum[kj] += -1.0; dcnt[kj] += 1
-        open_until[t] = exit_di + 1
+        open_until[t] = exit_di + 1; n_tr += 1
         if want_trades:
             trades.append(dict(date=str(days[di].date()), exit=str(seg.index[-1].date()), ticker=t, sector=ev["sector"],
                                pb=round(ev["pb"], 3), pe=round(ev["pe"], 1),
@@ -206,7 +206,7 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
     rets = [x["ret_pct"] for x in trades] if want_trades else []
     res = dict(confl_wk=CONFL_WK, hold_d=HOLD_D, total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2),
                dd=round(dd, 1), pct_days_invested=round(inv, 0), avg_concurrent=round(avg_pos, 1),
-               n_trades=(len(trades) if want_trades else int(sum(1 for _ in _count(D, CONFL_WK, HOLD_D)))), corr_flagship=corr)
+               n_trades=n_tr, corr_flagship=corr)
     if want_trades:
         res["win_rate"] = round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1)
         res["mean_ret"] = round(float(np.mean(rets)) if rets else 0.0, 2)

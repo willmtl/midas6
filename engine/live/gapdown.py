@@ -18,7 +18,7 @@ from engine.experiments import wheel as WH
 from engine.live.tiebreak import spread, tied
 
 GAP_CODE = '''
-        if GAP and short and short["right"] == "P" and i and d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - GAP[0]) and (not GAP[1] or O[d] < short["spot"]):
+        if GAP and short and short["right"] == "P" and i and short["day"] < d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - GAP[0]) and (not GAP[1] or O[d] < short["spot"]):
             q0, q1 = quote(t, bt, sess[i - 1], short), quote(t, bt, d, short)
             if q0 is not None and q1 is not None:
                 mid = vol.bs_price(O[d], short["strike"], q1["T"] + 6.5 / 24 / 365.25, max(q0.iv, q1.iv) * IVM, "P", bt.rate[d])

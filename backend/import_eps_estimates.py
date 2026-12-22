@@ -37,8 +37,8 @@ def _f(x):
         return None
 
 
-def _last_close(tk):
-    c = Candle.objects.filter(ticker=tk, interval="1d").order_by("-date").values_list("close", flat=True).first()
+def _last_close(tk, asof):
+    c = Candle.objects.filter(ticker=tk, interval="1d", date__lte=asof).order_by("-date").values_list("close", flat=True).first()
     return float(c) if c is not None else None
 
 
@@ -71,7 +71,7 @@ def main(asof, workers=6):
         if not isinstance(d, dict) or not d:
             return None
         est = {k: _f(d.get(k)) for k in FIELDS}
-        px = _last_close(tk)
+        px = _last_close(tk, asof)                     # close AT the capture date, not whatever the latest candle is
         eny = est["EPSEstimateNextYear"]
         fwd_pe = (px / eny) if (px and eny and eny > 0) else None
         return {"asof": asof, "ticker": tk, "sym": sym, "price": px,

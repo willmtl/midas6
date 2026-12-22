@@ -10,7 +10,7 @@ d = json.load(open(VIZ))
 TK = d.get("ticker", "META"); P = d["params"]; trades = d["trades"]
 b64 = base64.b64encode(open(PNG, "rb").read()).decode()
 
-# ---- stats (full history)
+# ---- stats (trades entered in the viz window: btc_live_viz.py writes trades = vtrades, entry >= START)
 closed = [t for t in trades if not t.get("open")]
 rets = [t["ret_pct"] for t in closed]
 wins = [r for r in rets if r > 0]; losses = [r for r in rets if r <= 0]
@@ -26,7 +26,7 @@ for r in rets:
 compound_pct = (compound - 1) * 100
 profit_factor = (sum(wins) / abs(sum(losses))) if losses else float("inf")
 
-# ---- rows (full history, with running cumulative)
+# ---- rows (viz window, with running cumulative)
 rows = []; cum = 1.0
 for t in trades:
     rp = t["ret_pct"]; cls = "pos" if rp > 0 else "neg"
@@ -104,7 +104,7 @@ turns up from a dip: the RSI-14 of the (smoothed) rel-Sortino crossing up its SM
   <span class="chip">exit = color turns red</span>
 </div>
 
-<div class="card"><h2>Full-history trade stats</h2><div class="grid">{stats}</div></div>
+<div class="card"><h2>Trade stats, entries from {d['dates'][0]}</h2><div class="grid">{stats}</div></div>
 
 <div class="card"><h2>Signal &amp; indicators</h2>
 <img src="data:image/png;base64,{b64}" alt="{TK} Sortino-RSI chart"></div>

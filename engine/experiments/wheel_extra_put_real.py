@@ -43,7 +43,7 @@ for name, m, k, dl in (('no gate put 0.10 x2', HN, 2, 0.10), ('no gate put 0.15 
 print("4) 21-day block bootstrap, 2,000 paths (CAGR p5 / p50 / p95 | P(max DD < -20%) / P(< -30%)):")
 rng = np.random.default_rng(0)
 n, B = len(sess), 21
-starts = rng.integers(0, n - B, size=(2000, n // B + 1))
+starts = rng.integers(0, n - B + 1, size=(2000, n // B + 1))
 for name, g in (('plain wheel 1.0x', E0), ('plain wheel 1.3x', EQ[1.3]), ('plain wheel 1.5x', EQ[1.5]), *keep.items()):
     r = g.pct_change().fillna(0).values
     p = np.stack([np.concatenate([r[s:s + B] for s in row_])[:n] for row_ in starts])

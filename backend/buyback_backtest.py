@@ -189,6 +189,6 @@ for k, s in out.items():
     s = s.dropna()
     eq = (1 + s).cumprod()
     print(f"{k:22s} CAGR {(eq.iloc[-1] ** (4 / len(s)) - 1) * 100:6.2f}%  Sharpe {s.mean() / s.std() * 2:5.2f}  "
-          f"maxDD {((eq / eq.cummax()).min() - 1) * 100:6.1f}%  {MID}+ CAGR "
+          f"maxDD {((eq / eq.cummax().clip(lower=1)).min() - 1) * 100:6.1f}%  {MID}+ CAGR "
           f"{((1 + s[s.index >= MID]).prod() ** (4 / (s.index >= MID).sum()) - 1) * 100:6.2f}%")
 d.to_csv(os.path.join(D, "buyback_panel.csv"), index=False)

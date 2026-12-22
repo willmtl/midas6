@@ -78,8 +78,9 @@ def load_usd_rates(currencies, refresh=False):
         bases.setdefault(base, [])
         bases[base].append((c, mult))
     for base in bases:
-        if base in cache and not refresh:
-            continue
+        if base in cache and not refresh and cache[base] and \
+                pd.Timestamp(max(cache[base])) >= pd.Timestamp.now().normalize() - pd.Timedelta(days=7):
+            continue                                       # fresh cache; a stale one would ffill a flat rate onto newer candles
         s = _yf_close(f"USD{base}=X")
         if s is None:
             print(f"fx: WARN no rate for USD{base}=X (leaving names in local ccy)", flush=True); continue

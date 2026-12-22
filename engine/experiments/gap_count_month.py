@@ -45,7 +45,7 @@ def stats(r, per=PER):   # r: periodic returns
     eq = (1 + r).cumprod()
     cagr = eq.iloc[-1] ** (per / len(r)) - 1
     sh = r.mean() / r.std() * np.sqrt(per) if r.std() > 0 else np.nan
-    return f'{cagr*100:6.1f} / {sh:5.2f} / {(eq / eq.cummax() - 1).min()*100:6.1f}'
+    return f'{cagr*100:6.1f} / {sh:5.2f} / {(eq / eq.cummax().clip(lower=1) - 1).min()*100:6.1f}'
 
 
 def monthly(o, c, th):

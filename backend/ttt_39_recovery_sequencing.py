@@ -32,7 +32,8 @@ sp = [RK.iloc[:, k].rank().corr(RK.iloc[:, k + 1].rank()) for k in range(RK.shap
 wf = []
 for k, e in enumerate(eps):
     if k == 0 or e + 64 >= n: continue
-    prior = RK.iloc[:, :k].mean(1).dropna().sort_values()
+    known = pd.DataFrame({m: REC.iloc[:, m].where(REC.iloc[:, m] + eps[m] <= e) for m in range(k)})   # recoveries seen by e only
+    prior = known.rank(na_option="bottom").mean(1).dropna().sort_values()
     pick = [t for t in prior.index if pd.notna(px[t].iloc[e])][:3]
     alln = [t for t in tk if pd.notna(px[t].iloc[e])]
     g = lambda ts: (px[ts].iloc[e + 64] / px[ts].iloc[e + 1] - 1).mean() * 100

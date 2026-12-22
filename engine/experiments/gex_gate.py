@@ -29,4 +29,4 @@ for name, x in books.items():
         yrs = (full.index[-1] - full.index[0]).days / 365.25
         print(f"  {lab:9s} days {len(r):4d} mean {100 * r.mean():+.3f}%/day | book CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+.1f}% "
               f"Sh {sh(full):.2f} IS {sh(full[full.index.year <= 2023]):.2f} OOS {sh(full[full.index.year >= 2024]):.2f} "
-              f"DD {100 * (eq / eq.cummax() - 1).min():.1f}%")
+              f"DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():.1f}%")

@@ -6,12 +6,14 @@ rebalance every hold_months) with Stock Drilldown (hold a STOCK from each winnin
 instead of the ETF). Three hold modes:
   etf      - hold the sector ETF (baseline == original Trend Studies)
   momentum - hold the highest trailing-return stock in the sector (point-in-time)
-  hibeta   - hold the highest-beta stock in the sector (Fundamental.beta_5y snapshot)
+  hibeta   - hold the highest-beta stock in the sector (trailing 252d beta vs SPY, point-in-time)
+  insider  - hold the stock with the most trailing-3-month insider open-market buying (by filed_date)
+  lowpb    - hold the cheapest positive P/B stock (PIT shares x as-traded price / PIT book equity)
 
 Answers: does swapping the ETF for a stock inside the winning sectors add or destroy alpha?
 
 Run: docker compose run --rm backend python -u trend_stock_studies.py --db
-⚠️ hibeta uses a CURRENT beta snapshot (mild selection lookahead); momentum is fully PIT.
+All stock-pick rules select point-in-time (hibeta = trailing 252d beta, not a current snapshot).
 ⚠️ Survivorship bias: holdings = today's constituents.
 """
 import warnings; warnings.filterwarnings("ignore")
@@ -98,8 +100,11 @@ def _insider_monthly_panel(tickers, monthly_index):
     ins = load_insider(tickers)
     out = {}
     for tk, s in ins.items():
-        m = s.resample("ME").sum().rolling(3, min_periods=1).sum()
-        out[tk] = m.reindex(m.index.union(monthly_index)).ffill().reindex(monthly_index)
+        m = s.resample("ME").sum()
+        # Zero-fill months with no filings BEFORE the rolling sum: ffilling the rolled series carried the
+        # last trailing-3mo total forward forever after a name's final filing (stale "buying" signal).
+        m = m.reindex(m.index.union(monthly_index), fill_value=0.0).rolling(3, min_periods=1).sum()
+        out[tk] = m.reindex(monthly_index)
     return pd.DataFrame(out)
 
 
@@ -118,6 +123,8 @@ def run_mixed(etf_monthly, stock_monthly, panels, sector_map, lookback, hold, to
             continue
         top = ranks.head(top_n).index.tolist()
         end = reb[i + 1] if i + 1 < len(reb) else etf_monthly.index[-1]
+        if end <= date:      # last rebalance on the final bar: zero-length period, not a 0% trade
+            break
 
         picks, port_ret = [], 0.0
         for etf in top:
@@ -139,7 +146,9 @@ def run_mixed(etf_monthly, stock_monthly, panels, sector_map, lookback, hold, to
     if not ec:
         return None
     total = (equity - 1) * 100
-    n_years = len(ec) * hold / 12
+    # Actual span (first rebalance -> last exit): the final period is usually a short stub, so
+    # len(ec) * hold / 12 overstated the years and understated annual_return.
+    n_years = (pd.Timestamp(trades[-1]["end_date"]) - pd.Timestamp(trades[0]["date"])).days / 365.25
     annual = ((equity ** (1 / max(n_years, 0.1))) - 1) * 100 if n_years > 0 else 0
     spy_total = (spy_equity - 1) * 100
     peak = 1.0; max_dd = 0.0

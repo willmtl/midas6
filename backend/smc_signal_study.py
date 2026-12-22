@@ -73,8 +73,9 @@ def main():
         print("no SPY candles", flush=True); return
     spy = close["SPY"]
     idx = close.index
-    fwd = {h: close.shift(-h) / close - 1.0 for h in set(H_DAILY + H_WEEKLY)}
-    spyfwd = {h: spy.shift(-h) / spy - 1.0 for h in set(H_DAILY + H_WEEKLY)}
+    # entry next session after the close-confirmed event (was: entered at the event close itself)
+    fwd = {h: close.shift(-h - 1) / close.shift(-1) - 1.0 for h in set(H_DAILY + H_WEEKLY)}
+    spyfwd = {h: spy.shift(-h - 1) / spy.shift(-1) - 1.0 for h in set(H_DAILY + H_WEEKLY)}
     pos_of = {d: i for i, d in enumerate(idx)}
 
     # accumulate excess returns per (event, timeframe, horizon, cap)

@@ -63,14 +63,14 @@ def build():
         f"Top pair: {pairs[0]['a']} ~ {pairs[0]['b']} (p={pairs[0]['pval']}). "
         "These are relative-value / pairs candidates (long the cheap leg, short the rich leg when the spread "
         "diverges). Market-NEUTRAL -> diversifying but LOWER absolute return; informational under return-priority, "
-        "not wired. Multiple-testing caveat: ~4000 pairs tested, expect ~200 false positives at p<0.05."
+        f"not wired. Multiple-testing caveat: {len(pairs)} pairs tested, expect ~{len(pairs) // 20} false positives at p<0.05."
     )
     print("\n" + verdict, flush=True)
     return {"computed_at": pd.Timestamp.utcnow().isoformat(),
             "n_pairs": len(pairs), "n_sig_p05": len(sig), "n_strong_p01": len(strong),
             "top_pairs": pairs[:25], "verdict": verdict,
-            "caveat": "Engle-Granger coint on daily log-prices, full-history-aligned sectors only. ~4000 pairs -> "
-                      "MULTIPLE-TESTING: expect ~5% (200) false positives at p<0.05; treat individual pairs as "
+            "caveat": f"Engle-Granger coint on daily log-prices, full-history-aligned sectors only. {len(pairs)} pairs -> "
+                      f"MULTIPLE-TESTING: expect ~5% ({len(pairs) // 20}) false positives at p<0.05; treat individual pairs as "
                       "candidates needing OOS spread-stability, not confirmed. Pairs trading market-neutral (low "
                       "abs return). No pairs backtest run (diagnostic only)."}
 

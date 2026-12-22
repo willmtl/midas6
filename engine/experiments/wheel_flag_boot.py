@@ -82,7 +82,7 @@ for name, d, a in (("no add", 0, 0),):
     R = np.vstack([rw.values, rf.values])
     n, L = R.shape[1], 20
     rng = np.random.default_rng(0)
-    starts = rng.integers(0, n - L, (2000, n // L))
+    starts = rng.integers(0, n - L + 1, (2000, n // L))   # high is exclusive: last block start is n - L
     ix = (starts[:, :, None] + np.arange(L)).reshape(2000, -1)
     w, f = R[0][ix], R[1][ix]
     base = sh(w)

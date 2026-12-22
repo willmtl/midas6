@@ -130,7 +130,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
         eq[d] = cash + sh * S[d] - opt + (max(long["strike"] - S[d], 0) * 100 * long["n"] if long else 0)
         att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
-        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]) and (roll_if is None or roll_if(d, short, S[d])):
+        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]) and (roll_if is None or roll_if(d, short, S[d])) and (roll_same or sess[i + (not same)] != short["exp_s"]):   # buy-back would land on expiry day: let it expire (user 2026-12-22)
             q = quote(t, bt, d, short)
             if q is not None and q.ask < roll_cap * short["bid"]:      # still in profit (roll_cap 1) while the stock falls: close it
                 qf = q if roll_same else fquote(t, bt, sess[i + (not same)], short)
@@ -147,7 +147,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             qf = fquote(t, bt, sess[i + 1], short) if q is not None and q.ask >= pstop[0] * short["bid"] else None
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; log.append((d, "stopped P"))
-                cool = max(cool, sess.index(short["exp_s"]) if pstop[1] else 0); short = None
+                cool = max(cool, int(np.searchsorted(sess, short["exp_s"])) if pstop[1] else 0); short = None   # exp_s past the data end -> len(sess)
         if take and short and short["right"] in take_rights and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q = quote(t, bt, d, short)
             qf = fquote(t, bt, sess[i + 1], short) if q is not None and q.ask <= take * short["bid"] else None
@@ -200,8 +200,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                         n = min(n, int((qcap if ncap == "q" else ncap) // (row.strike * 100)))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
+                        xe = pd.Timestamp(row.expiration)               # expiry past the data end: left open (marked), never settled at the last close
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
-                                     exp_s=sess[min(max(k, sess.index(f) + 1), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
+                                     exp_s=xe if xe > sess[-1] else sess[min(max(k, sess.index(f) + 1), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
                         cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n
                         w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
                         w = w[w.expiration == row.expiration] if w is not None else []

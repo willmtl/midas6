@@ -147,7 +147,7 @@ def metrics(r, rf=0.0):
     dn = ex[ex < 0]
     so = ex.mean() / ((dn ** 2).sum() / len(ex)) ** .5 * 252 ** .5 if len(dn) else np.nan
     om = r[r > 0].sum() / -r[r < 0].sum() if (r < 0).any() else np.nan
-    dd = (eq / eq.cummax() - 1).min()
+    dd = (eq / eq.cummax().clip(lower=1) - 1).min()          # base 1 = the prior close (a first-day loss is a drawdown)
     mon = (1 + r).groupby(r.index.to_period("M")).prod() - 1
     cv = r[r <= r.quantile(.05)].mean()
     return dict(CAGR=100 * cagr, vol=100 * r.std() * 252 ** .5, Sharpe=sh, Sortino=so, Omega=om, MaxDD=100 * dd,
@@ -262,7 +262,7 @@ def fundamentals():
     gap4 = (F.period_end - g.period_end.shift(4)).dt.days
     ok4 = gap4.between(330, 400)
     gap1 = (F.period_end - g.period_end.shift(1)).dt.days
-    consec = g.period_end.transform(lambda s: s.diff().dt.days.between(75, 105).astype(float).rolling(4).sum()) == 4
+    consec = g.period_end.transform(lambda s: s.diff().dt.days.between(75, 105).astype(float).rolling(3).sum()) == 3   # 4 reports = 3 quarterly gaps
     F["rev_yoy"] = (F.revenue / g.revenue.shift(4) - 1).where(ok4 & (g.revenue.shift(4) > 0))
     F["rev_acc"] = F.rev_yoy - F.groupby("ticker").rev_yoy.shift(1).where(gap1.between(75, 105))
     for c in ["net_income", "operating_cash_flow"]:

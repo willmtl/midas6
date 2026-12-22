@@ -108,7 +108,7 @@ def run_ticker(tk, start, end, every, cfg, rates):
             continue
         if not np.isclose(b.adj_close[exp] / b.close[exp], b.adj_close[d] / b.close[d], rtol=1e-3):
             continue                                                # split during the hold: strike units change
-        s = slot_series(tk, d.date(), exp.date(), float(rates.get(p, 0.0)), cfg.costs)
+        s = slot_series(tk, d.date(), exp.date(), float(rates.asof(p)) if p >= rates.index[0] else 0.0, cfg.costs)   # asof: a FRED holiday (stocks open) is not a 0% rate
         if s is not None:
             samples.append((d, p, exp, s))
     if not samples:

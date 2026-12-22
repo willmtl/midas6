@@ -33,9 +33,11 @@ for tk, x in rs.groupby('ticker'):
         if j < 1 or j >= len(c) or (c.index[j] - d).days > 5:
             continue
         r = {'tk': tk, 'd': c.index[j], 'ratio': ratio, 'pre': raw.iloc[j - 1]}
+        dead = c.index[-1] < iwm.index[-1] - pd.Timedelta(days=10)   # delisted: held to the last close, not dropped
         for h in H:
-            if j + h < len(c):
-                r[h] = c.iloc[j + h] / c.iloc[j] - iwm.asof(c.index[j + h]) / iwm.asof(c.index[j])
+            if j + h < len(c) or dead:
+                k = min(j + h, len(c) - 1)
+                r[h] = c.iloc[k] / c.iloc[j] - iwm.asof(c.index[k]) / iwm.asof(c.index[j])
         rows.append(r)
 df = pd.DataFrame(rows)
 df.to_parquet('engine/.cache/reverse_split.parquet')

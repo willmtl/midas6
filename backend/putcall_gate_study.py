@@ -51,8 +51,9 @@ def build():
 
     r = df["port"].values; spy = df["spy"].values
     pc = df["agg_pc"].values
-    # signal uses PRIOR month's agg P/C (known at rebalance): shift
-    pc_prev = np.concatenate([[np.nan], pc[:-1]])
+    # rotation_history months are formation-labelled (date = month-end M, return over M->M+1), so month M's agg
+    # P/C (median of snapshots up to the M close) is already known at the rebalance: no extra lag needed
+    pc_prev = pc.copy()
     valid = ~np.isnan(pc_prev)
     WARM = 6                                              # expanding terciles: cuts from P/C values known by month i
 
@@ -94,7 +95,7 @@ def build():
                     if helps else
                     "Aggregate put/call gate does NOT help — market-timing the flagship on universe-wide put/call doesn't beat "
                     "staying fully invested; the flagship's own momentum-accel rotation already handles regime. No edge.")),
-        "caveat": "Options era ~47mo (one+ regime), monthly agg P/C = universe median pc_vol, signal lagged 1mo, expanding terciles "
+        "caveat": "Options era ~47mo (one+ regime), monthly agg P/C = universe median pc_vol, read at the formation month-end, expanding terciles "
                   "(6mo warmup at full exposure). Small n for timing. In-sample, no fees.",
     }
     return payload

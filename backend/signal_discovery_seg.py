@@ -44,6 +44,8 @@ def _worker(payload):
         pass
     candles = load_candles(tickers); insider = load_insider(tickers); filings = load_filings(tickers)
     reps = load_financial_reports(tickers)
+    import price_basis
+    SPL = price_basis.load_splits()
     spy_ma = spy_c.rolling(200).mean()
     exit_fns = {ek: EXITS[ek][1] for ek in exit_keys}
     acc = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])          # (sk,ek,reg,segtype,segval,ym) -> [n,sumdem,sumsq,wins,sumraw]
@@ -56,7 +58,8 @@ def _worker(payload):
             continue
         _prepare_indicators(sdf); _prepare_alt(sdf, insider.get(tk), filings.get(tk))
         dates = sdf.index
-        dead = dates[-1] < ew_level.index[-1]                     # series ended BEFORE the data end = delisted
+        # delisted = last bar >5 sessions before the data end (a live name merely missing the final bar is not dead)
+        dead = int(ew_level.index.searchsorted(dates[-1])) < len(ew_level) - 5
         bench_al = ew_level.reindex(dates).values
         bull_al = (spy_c.reindex(dates) > spy_ma.reindex(dates)).values
         # PIT shares -> cap bucket per bar
@@ -67,6 +70,8 @@ def _worker(payload):
             if not d.empty:
                 s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
                 s = s[~s.index.duplicated(keep="last")].sort_index()
+                # filed shares -> today's split basis, matching the split-adjusted close (else pre-split caps read ~1/N)
+                s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values
                 shares_al = s.reindex(s.index.union(dates)).ffill().reindex(dates).values
         sector = secmap.get(tk, "sec?")
         exit_cache = {}; _MISS = object()
