@@ -13507,3 +13507,13 @@ Fixed (nothing rerun; numbers from these scripts are stale):
 - xs_darkpool: next-month mask dropped names delisted mid-month (survivorship) -> .any(); partial Dec 2026 dropped.
 - reports/attr: top table showed 6 names, bottom 5.
 Left: wheel_swing_switch drops trades open at data end; wheel_ten2_flow roll buy-back may be a day off (unchecked); wheel_ten swap_test intrinsic-only marks, d50_test unclosed hedge; mag7_rotation.book (off-limits) logs post-data-end expiries as events on 2026-12-21 (equity fine); accel_ad unadjusted volume; chart_html edge cases.
+
+## (63) 2026-12-22 bug sweep: engine/reports 271-319 of 319 (3 agents), engine sweep complete
+Fixed (nothing rerun; numbers from these scripts are stale):
+- top10_pit (reports + experiments copy): market cap = split-adjusted close x unadjusted shares, so past caps of later-split names (AAPL, TSLA, AMZN, GOOGL, NVDA) were 1/N too small; now price_basis.as_traded_close (same as top_pit). Feeds .cache top10/top30 PIT JSONs and reports/top10_dip.
+- overnight: split-only adj prices counted each ex-dividend drop as an overnight loss; dividend added back on ex-dates.
+- one_dip: RSI/EMA50/RSI-MA/ER computed on prices cut at 2020-03-02 (no warmup over the crash); now full bars then cut. Caveat text said dividends included (adj_close is split-only).
+- Expiry after data end settled at last close, now skipped: put_after_down, qqq_earn_straddle, vrp; qqq_chart listed open options as expired.
+- Window bases: market_leg year returns, rklb yearly, take_profit second half.
+- wheel_tod2 IV median full-sample -> expanding shifted. wheel_live_parity next session hard-coded 2026-12-15. qqq_after_drop read a nonexistent 'adj' column (QQQ no split since 2003: unchanged). hold_under docstring, exit_wheel label.
+Left: vrp terciles full-sample (descriptive); top10_dip BEST picked on full-sample CAGR (stated); top10 roster survivorship; dip_sleeve/dip_ad first-day return; wheel_tod2 s3 sizing approx.
