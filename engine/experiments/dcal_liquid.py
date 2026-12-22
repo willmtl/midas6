@@ -27,6 +27,9 @@ for tk in sys.argv[1:] or ["QQQ"]:
     m0 = df.Pmid.str[0] + df.Cmid.str[0]
     sp = (df.Pnat.str[0] + df.Cnat.str[0] - m0) / m0
     q = pd.qcut(sp, 5, labels=False)
+    ex = (df.Pmid.str[1] + df.Cmid.str[1] - df.Pnat.str[1] - df.Cnat.str[1]) / m0
+    print(f"cost of natural vs mid, % of mid debit: entry mean {sp.mean():.1%} med {sp.median():.1%} | "
+          f"exit mean {ex.mean():.1%} med {ex.median():.1%}")
     print("entry spread % of debit, quintile edges:", " ".join(f"{v:.1%}" for v in sp.quantile([0, .2, .4, .6, .8, 1])))
     for phi in (0, 0.5, 1):
         r = dcal_ret(df, phi)

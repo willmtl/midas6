@@ -13318,3 +13318,4 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
 - 62 announcement-time stamps (stock part): the wrong window gives a median 3-4 pt reaction error and flips the sign about half the time.
 - 68 the earnings jump inflates 20d realised vol for exactly 20 sessions.
 - Needs ThetaData: 19-22, 40, 41, 47-58, 61, 63-67, option parts of 62/68.
+- Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
