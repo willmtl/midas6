@@ -1,6 +1,7 @@
 """Standalone one-name dip strategy (no options): the whole account sits in the single top-10 US stock by market cap that is
 >= X% below its all-time high with a green DD score (> 0), picking the deepest dip; sold the session after it closes within
 1% of its high, then the next pick; T-bills when nothing qualifies -> engine/reports/one_dip.html"""
+import os
 import dataclasses, html, json, sys, pandas as pd
 from engine import data, indicators as ind
 from engine.backtest import Backtest
@@ -123,5 +124,7 @@ within 1% of its all-time high, then pick again. Nothing qualifies: T-bills. No 
 <p class="n">Caveats: only {len(rt)} trades, so one bad pick changes the result; see the 20-40% thresholds in the table for how sensitive it is.
 Top-10 membership is recomputed every session from reported shares (no hindsight). All-time highs since 2016-12.
 Prices split-adjusted only (dividends not included). One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
-open('engine/reports/one_dip.html', 'w').write(page)
+_tmp = str('engine/reports/one_dip.html') + ".tmp"
+open(_tmp, 'w').write(page)
+os.replace(_tmp, 'engine/reports/one_dip.html')
 print('wrote engine/reports/one_dip.html; hold', hold)

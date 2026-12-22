@@ -100,7 +100,9 @@ def main():
     # keep only sponsors whose ticker is tradeable (has candles)
     tradeable_map = {sp: tk for sp, tk in smap.items() if tk in have}
 
-    json.dump(tradeable_map, open(OUT, "w"), indent=1)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(tradeable_map, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     # event-level coverage (post-2015, where we have prices)
     ev15 = [e for e in events if e["action_date"] >= "2015-01-01"]
     ev_mapped = [e for e in ev15 if tradeable_map.get(e["sponsor_name"])]

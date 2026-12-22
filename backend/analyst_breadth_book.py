@@ -215,7 +215,10 @@ def main():
                   f"{st.get('maxdd_pct',0):>6.1f}% {st.get('vs_spy_pp',0):>+6.0f} {st.get('bull_mean_pct',0):>+5.1f}/{st.get('bear_mean_pct',0):>+4.1f} "
                   f"{ls_st.get('sharpe',0):>6.2f} {hv.get('H1_sh',0):>4.2f}/{hv.get('H2_sh',0):>4.2f}", flush=True)
 
-    Path("/app/.data/studies/analyst_breadth_book.json").write_text(json.dumps(res, indent=2, default=float))
+    _dst = Path("/app/.data/studies/analyst_breadth_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

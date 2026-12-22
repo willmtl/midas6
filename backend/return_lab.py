@@ -297,7 +297,7 @@ def build():
           f"  ||  lab-baseline: tot {base['total_return']}% vsSPY {base['vs_spy']}% n{base['periods']}", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "benchmark": BENCH, "months": int(len(midx)),
                    "rf_monthly": RF_M, "base": "rotation top-10 + guard + low_debt + cheapest-P/B, equal-weight"},
         "baseline": base,
@@ -319,7 +319,9 @@ def main():
     if not p["baseline"]["periods"]:
         raise SystemExit("return_lab: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

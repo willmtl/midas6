@@ -2,6 +2,7 @@
 """Sweep the full studies.py indicator library + dip->confirmation combos as H4 0-3 day entries
 inside daily-C candidate windows. See docs/superpowers/specs/2026-08-17-h4-c-indicator-sweep-design.md.
 Reuses h4_on_signals_study + h4_study + studies read-only. Pure funcs import without Django."""
+import os
 import math
 import numpy as np
 import pandas as pd
@@ -197,7 +198,7 @@ def main():
     args = ap.parse_args()
     print(f"sweeping full library + combos on C candidates (fetch={'off' if args.no_fetch else 'on'})", flush=True)
     payload = sweep(args.years, allow_fetch=not args.no_fetch)
-    payload["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    payload["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     payload["note"] = ("Full studies.py indicator library (singles) + dip->confirmation combos swept as H4 "
                        "0-3 day entries inside daily-C candidate windows. Ranked by t@3b. MULTIPLE COMPARISONS: "
                        f"{payload['n_signals_tested']} signals tested; Bonferroni t~{payload['bonferroni_t']} — "
@@ -205,7 +206,10 @@ def main():
                        "survivorship; only C names with cached 4h included.")
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_indicators.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_indicators.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

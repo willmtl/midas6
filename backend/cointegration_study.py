@@ -66,7 +66,7 @@ def build():
         f"not wired. Multiple-testing caveat: {len(pairs)} pairs tested, expect ~{len(pairs) // 20} false positives at p<0.05."
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "n_pairs": len(pairs), "n_sig_p05": len(sig), "n_strong_p01": len(strong),
             "top_pairs": pairs[:25], "verdict": verdict,
             "caveat": f"Engle-Granger coint on daily log-prices, full-history-aligned sectors only. {len(pairs)} pairs -> "
@@ -78,7 +78,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

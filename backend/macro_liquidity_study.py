@@ -135,7 +135,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"months": int(len(midx)), "signals": "net_liq(WALCL-RRP-TGA), M2 YoY, USD 3mo, HY OAS, curve",
                    "exposure": "from prior month-end signal (no look-ahead), cash=0", "hy_from": "2023-08"},
         "regime_diagnostic": diag, "results": results, "verdict": verdict,
@@ -149,7 +149,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

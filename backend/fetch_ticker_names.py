@@ -65,9 +65,13 @@ def main():
             if nm:
                 cache[tk] = nm; got += 1
             if i % 100 == 0:
-                OUT.write_text(json.dumps(cache, indent=0))
+                _tmp = OUT.with_name(OUT.name + ".tmp")
+                _tmp.write_text(json.dumps(cache, indent=0))
+                os.replace(_tmp, OUT)
                 print(f"  {i}/{len(todo)}  got={got}", flush=True)
-    OUT.write_text(json.dumps(cache, indent=0))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(cache, indent=0))
+    os.replace(_tmp, OUT)
     print(f"DONE names cached: {len(cache)} (fetched {got}/{len(todo)}) -> {OUT}", flush=True)
     for t in ["GNK", "FATE", "MHK", "WDAY", "INSP"]:
         print(f"  {t} -> {cache.get(t)}", flush=True)

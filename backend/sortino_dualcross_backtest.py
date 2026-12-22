@@ -138,9 +138,11 @@ sp = bench("SPY", str(pd.to_datetime(master[0]).date()), str(pd.to_datetime(mast
 qq = bench("QQQ", str(pd.to_datetime(master[0]).date()), str(pd.to_datetime(master[-1]).date()))
 print(f"{'SPY / QQQ':<20}{'':>7}{'':>7}{'':>7}{'':>6}{sp:>+8}{'':>6}{'':>7}{'':>7}{'':>7}{qq:>+7}")
 payload = dict(strategy=f"sortino_dualcross RSI-gate decomposition (align<={ALIGN_WIN}, RSI>{RSI_MIN:g})",
-               computed_at=pd.Timestamp.utcnow().isoformat(), align_win=ALIGN_WIN, rsi_min=RSI_MIN,
+               computed_at=pd.Timestamp.now("UTC").isoformat(), align_win=ALIGN_WIN, rsi_min=RSI_MIN,
                variants=out, spy=sp, qqq=qq)
-json.dump(payload, open("/app/.data/studies/sortino_dualcross.json", "w"), indent=1, default=str)
+_tmp = str("/app/.data/studies/sortino_dualcross.json") + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=1, default=str)
+os.replace(_tmp, "/app/.data/studies/sortino_dualcross.json")
 try:
     from core.models import BacktestResult as BR
     from django.utils import timezone as tz

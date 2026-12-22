@@ -349,7 +349,9 @@ def run(jobs, limit=None, min_trades=20, signal_keys=None, exit_keys=None, save_
     partial = bool(limit) or len(signal_keys) < len([s for s in SIGNALS if s not in SKIP_SIGNALS]) \
         or len(exit_keys) < len(EXITS)
     path = STUDIES_DIR / ("stock_studies_all.partial.json" if partial else "stock_studies_all.json")
-    path.write_text(json.dumps(out, indent=2))
+    _tmp = path.with_name(path.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, path)
     print(f"\nSaved {len(results)} combos (>= {min_trades} trades) -> {path}")
 
     if save_db and limit:

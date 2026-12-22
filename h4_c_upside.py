@@ -2,6 +2,7 @@
 """Bucket the H4-on-C dip-buy by PIT analyst implied-upside (target/price-1) from the dated Benzinga
 archive. See docs/superpowers/specs/2026-08-17-h4-c-upside-design.md. Reuses h4_on_signals_study +
 h4_study + h4_c_indicators read-only. Pure funcs import without Django."""
+import os
 import json
 import bisect
 import datetime as dt
@@ -147,13 +148,16 @@ def main():
     args = ap.parse_args()
     print(f"h4-on-C bucketed by analyst upside (fetch={'off' if args.no_fetch else 'on'})", flush=True)
     payload = sweep(args.years, allow_fetch=not args.no_fetch)
-    payload["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    payload["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     payload["note"] = ("H4-on-C 0-3 day entries bucketed by PIT analyst implied-upside (target/price-1, dated "
                        "Benzinga archive). Tests if the dip-buy pays more on high-upside (deep-value) C names. "
                        "n<30 per-bucket cells are noise; gross of fees; 114/132 C names covered; dated-PIT.")
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_upside.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_upside.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

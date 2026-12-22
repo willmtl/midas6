@@ -42,7 +42,10 @@ if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +2
          for n in [days(o, h, l, i, *X)]]
     q, s, w = research(q, S0)   # full history: the 200d average must exist from 2017's first day
     if os.environ.get("EQ"):   # research: save the N=10 book's daily equity for blending
-        sim(q, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(os.environ["EQ"])
+        _dst = os.environ["EQ"]
+        _tmp = str(_dst) + ".tmp"
+        sim(q, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(_tmp)
+        os.replace(_tmp, _dst)
     print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy[s:], tp[s:], True, w=w)]))
     raise SystemExit
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])

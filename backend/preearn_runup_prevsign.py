@@ -175,12 +175,15 @@ def main():
             print(f"  {K:>3} {bk:10}{bp['total']:>10.1f}{bp['cagr']:>8.1f}{bp['sharpe']:>6.2f}"
                   f"{bp['maxdd']:>8.1f}{bp['inv']:>6.1f}{bp['cagr']-sp['cagr']:>8.1f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS,
                    prev_win=PREV_WIN, results=out, n_events=n_events, n_noprior=n_noprior,
                    caveat="Pre-earnings run-up (buy close t-K, sell close t-1) split by SIGN of prior earnings "
                    "reaction (close[t_prev-1]->close[t_prev+1]). PREV_UP/PREV_DOWN vs ALL. Per-trade + EW "
                    "continuously-invested book, net 5bps, ADV>=100M. First-in-sample prints have no prior -> ALL only.")
-    Path("/app/.data/studies/preearn_runup_prevsign.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_prevsign.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

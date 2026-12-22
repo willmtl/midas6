@@ -78,7 +78,9 @@ out = dict(ticker=TK,
            buy=[bool(x) for x in df["buy"]], sell=[bool(x) for x in df["sell"]], held=[bool(x) for x in df["held"]],
            trades=trades, vtrades=vtrades,
            params=dict(win=WIN, smooth=SMOOTH, rsi14=RSI14, rsi20=RSI20, sma=SMA, green=GREEN_THR, red=RED_THR, gate=GATE))
-json.dump(out, open("/app/.data/studies/meta_sortino_viz.json", "w"))
+_tmp = str("/app/.data/studies/meta_sortino_viz.json") + ".tmp"
+json.dump(out, open(_tmp, "w"))
+os.replace(_tmp, "/app/.data/studies/meta_sortino_viz.json")
 print(TK, "range:", df.index[0].date(), "->", df.index[-1].date(), "| buys:", int(df["buy"].sum()), "| sells:", int(df["sell"].sum()))
 print("full-history round-trips:", len(trades), "| in-window:", len(vtrades))
 print("last 12:", [(t["entry"], t["exit"], f'{t["ret_pct"]:+}%') for t in trades[-12:]])

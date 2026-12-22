@@ -258,14 +258,16 @@ def main():
               f"{bu['n']:>6} {f(bu,'excess_pp')} {bu['beat_pct']:>6.1f} {str(bu['excess_t']):>5} | "
               f"{be['n']:>6} {f(be,'excess_pp')} {be['beat_pct']:>6.1f}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"win": 14, "hold_days": HOLD, "top_n": TOP_N, "base_entries": n_entries},
                "results": results,
                "caveat": "PIT overlays on rsi14 suppressed-cross, large-cap, 6m fwd, excess over SPY, "
                          "in-sample, no fees. Overlaps cluster in selloffs (bear t overstated). Per-trade "
                          "excess, NOT a portfolio book. Overlays with small n (<80) are unreliable."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

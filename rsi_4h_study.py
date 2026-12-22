@@ -63,7 +63,9 @@ def get_tf(ticker, tf, years, allow_fetch):
     if len(df) < MIN_BARS:
         return None
     try:
-        df.to_parquet(p)
+        _tmp = str(p) + ".tmp"
+        df.to_parquet(_tmp)
+        os.replace(_tmp, p)
     except Exception:
         pass
     return df
@@ -201,7 +203,7 @@ def run_tf(tf, etfs, years, allow_fetch):
     earliest = min((s[1] for s in spans), default=None)
     latest = max((s[2] for s in spans), default=None)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"rsi_period": RSI_P, "sma_period": SMA_P, "timeframe": tf,
                    "universe": "93 sector ETFs", "n_with_data": got, "n_daily": n_daily,
                    "episode_gap_bars": GAP, "history": {"from": earliest, "to": latest},
@@ -213,7 +215,10 @@ def run_tf(tf, etfs, years, allow_fetch):
                  "every crossover by the RSI level AT the cross (how oversold). Daily column = same "
                  "RSI(14) crossover on DB daily candles."),
     }
-    (STUD / f"rsi_{tf}_backtest.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / f"rsi_{tf}_backtest.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

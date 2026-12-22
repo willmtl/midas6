@@ -308,7 +308,7 @@ def main():
         raise SystemExit("No SPY candles")
     lab = rotation_lab(dfs, spy_df)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "universe": len(dfs),
         "phase1": {"strategies": lab},   # the sector-rotation lab (ranked)
     }

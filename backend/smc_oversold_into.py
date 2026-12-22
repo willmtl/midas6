@@ -153,7 +153,9 @@ def main():
                 print(f"{setup:>28} {h:>3} {st['n']:>6} {st['mean_exc_pct']:>+9.3f} {st['hit_pct']:>6.1f} {st['t']:>+6.2f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

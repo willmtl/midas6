@@ -180,7 +180,7 @@ def build():
         print(f"    {k:18} vsSPY {v['vs_spy']:>7}%  total {v['total_return']}%  Sh {v['sharpe']}  DD {v['max_drawdown']}%", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)),
                    "score": "deep_value+profitable+very_low_debt+oversold+strong_sector (0-5)"},
         "by_score": score_tbl, "sims": sims, "conviction_monotonic": bool(is_mono),
@@ -197,7 +197,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

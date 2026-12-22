@@ -38,7 +38,9 @@ def path(d, r, k):
     x = pd.DataFrame(dict(t=(ts.hour * 3600 + ts.minute * 60 + ts.second).astype('int32'), b=x.bid.astype('float32'),
                           a=x.ask.astype('float32')))
     f.parent.mkdir(parents=True, exist_ok=True)
-    x.to_parquet(f)
+    _tmp = str(f) + ".tmp"
+    x.to_parquet(_tmp)
+    os.replace(_tmp, f)
     return f
 
 
@@ -78,7 +80,10 @@ for row in cd.to_dict('records'):
         out.append(dict(d=row['d'], credit=row['credit'], pnl1m=row['pnl'], pnl=row['credit'] + sum(x[0] for x in v),
                         stops1m=row['stops'], stops=sum(x[1] for x in v), slip=sum(x[2] for x in v if x[1])))
 x = pd.DataFrame(out)
-x.to_parquet(f'engine/.cache/beic_1s_lat{LAT}.parquet')
+_dst = f'engine/.cache/beic_1s_lat{LAT}.parquet'
+_tmp = str(_dst) + ".tmp"
+x.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"\n{len(x)} of {len(cd)} condors with 1s quotes, latency {LAT}s. Stops per condor 1m {x.stops1m.mean():.2f} vs 1s "
       f"{x.stops.mean():.2f}; 1s fill - stop per stop: mean {x.slip.sum() / x.stops.sum():.3f} "

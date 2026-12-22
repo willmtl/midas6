@@ -95,7 +95,9 @@ def main():
         dates = sorted(have)
         print(f"  {etf:5} quarters {len(dates):3} (+{n_new})  {dates[0] if dates else '-'}..{dates[-1] if dates else '-'}  "
               f"names last {len(have[dates[-1]]) if dates else 0}", flush=True)
-        json.dump(res, open(OUT, "w"))
+        _tmp = str(OUT) + ".tmp"
+        json.dump(res, open(_tmp, "w"))
+        os.replace(_tmp, OUT)
     print("wrote", OUT, flush=True)
 
 

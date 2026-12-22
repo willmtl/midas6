@@ -4,6 +4,7 @@ Was: rolling Sortino (isortino = DD score of SPY-residual returns, its EMA(7) si
 Was: weekly RSI(14) vs its EMA(14) (weekly close, value known at Friday's close, carried through the next week) as a filter on the current rule.
 Was: exit: RSI(14) crosses DOWN its signal while RSI >= 50 -> close the name (buy back the short, sell the shares), move on.
 Current rule otherwise (cross-down <50 puts, regime/ADX-defensive puts, RSI>=70 calls, resell)."""
+import os
 import dataclasses
 import pandas as pd
 from engine import indicators as ind
@@ -62,8 +63,12 @@ for u, nm_ in (("old 26", MAG7 + OTHERS), ("new 23", NEW)):
             EQ[f"{u}: {nm}; {'same' if same else 'next'}"] = e
             res[f"{u}: {nm}; {'same' if same else 'next'}"] = stats(e) | {c: sum(1 for l in log if l[2] == c) for c in ("put", "assigned", "called away", "sold", "exit", "exit loss")} | dict(invested=inv)
             print(list(res)[-1], flush=True)
-pd.DataFrame(res).T.to_csv("engine/reports/mag7_rotation/book_combo.csv")
+_tmp = str("engine/reports/mag7_rotation/book_combo.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/book_combo.csv")
 def yearly(e):
     e = pd.Series(e); e.index = pd.to_datetime(e.index); y = e.resample("YE").last()
     return y.pct_change().fillna(y.iloc[0] / e.iloc[0] - 1)
-pd.DataFrame({k: yearly(e) for k, e in EQ.items()}).T.to_csv("engine/reports/mag7_rotation/book_combo_years.csv")
+_tmp = str("engine/reports/mag7_rotation/book_combo_years.csv") + ".tmp"
+pd.DataFrame({k: yearly(e) for k, e in EQ.items()}).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/book_combo_years.csv")

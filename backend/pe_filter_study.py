@@ -150,7 +150,7 @@ def build():
     best = max((k for k in keys if k != base_k), key=lambda k: res[k]["sharpe"])
     helps = res[best]["sharpe"] > res[base_k]["sharpe"] + 0.03 and res[best]["vs_spy"] > res[base_k]["vs_spy"] - 10
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "caps": [c for c in CAPS], "benchmark": BENCH, "months": int(len(spies))},
         "results": res,
         "verdict": (f"Best P/E cap = {best} (Sh {res[best]['sharpe']} vs flagship {res[base_k]['sharpe']}, vsSPY "
@@ -169,7 +169,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/pe_filter.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/pe_filter.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

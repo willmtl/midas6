@@ -124,5 +124,7 @@ print(df[(df.n >= 3) & (df.rev_g > 0) & (df.both > 0)].nlargest(25, "both")[cols
 print(f"\n== richest vs own history (>=3 methods): top 15")
 print(df[df.n >= 3].nsmallest(15, "upside")[cols].to_string(index=False, formatters=fmt, na_rep="-"))
 out = "/app/.data/fair_value_scan.csv"
-df.sort_values("upside", ascending=False).to_csv(out, index=False)
+_tmp = str(out) + ".tmp"
+df.sort_values("upside", ascending=False).to_csv(_tmp, index=False)
+os.replace(_tmp, out)
 print(f"\nall {len(df)} -> {out}")

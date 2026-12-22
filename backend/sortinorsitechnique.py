@@ -377,11 +377,16 @@ def main():
                         win=WIN, hold_d=HOLD_D, top_mcap=TOP_MCAP, maxpos=MAXPOS, weekly=WEEKLY,
                         **{k: res[k] for k in ("total", "cagr", "sharpe", "dd", "n_trades", "win_rate", "avg_concurrent", "pct_days_invested", "mean_ret", "median_ret")})
             summ["corr_flagship"] = res["corr_flagship"]
-            json.dump(dict(summary=summ, trades=trades), open("/app/.data/studies/sortino_rsi_trades.json", "w"), indent=0)
+            _tmp = str("/app/.data/studies/sortino_rsi_trades.json") + ".tmp"
+            json.dump(dict(summary=summ, trades=trades), open(_tmp, "w"), indent=0)
+            os.replace(_tmp, "/app/.data/studies/sortino_rsi_trades.json")
             if SCENARIO:
                 os.makedirs("/app/.data/studies/scenarios", exist_ok=True)
+                _dst = f"/app/.data/studies/scenarios/{SCENARIO}.json"
+                _tmp = str(_dst) + ".tmp"
                 json.dump(dict(name=SCENARIO, summary=summ, monthly=res["monthly"]),
-                          open(f"/app/.data/studies/scenarios/{SCENARIO}.json", "w"))
+                          open(_tmp, "w"))
+                os.replace(_tmp, _dst)
                 print(f"  scenario saved: {SCENARIO}", flush=True)
             try:
                 from core.models import BacktestResult as BR

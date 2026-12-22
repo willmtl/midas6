@@ -145,7 +145,9 @@ def main():
         print(f"\nanalyst_revision_live series present: {series is not None}", flush=True)
     except Exception as e:
         print("AR corr skipped:", e, flush=True)
-    open("/app/.data/studies/rs_momentum_decompose.json", "w").write(json.dumps(out, indent=2, default=float))
+    _tmp = str("/app/.data/studies/rs_momentum_decompose.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(out, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/rs_momentum_decompose.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -14486,3 +14486,46 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - backend/sortinorsitechnique weekly_break exit: reindexed weekly flag stayed object dtype, `~` gave -1/-2 (always truthy) -> every position exited next day. `.astype(bool)`. Rerun weekly_break variant.
 - backend/survivorship_smallcap_study:5549 adaptive oversold/breakout: object `_regd`, `~_regd` always truthy -> breakouts taken in value regimes. `.astype(bool)`. Rerun that research section (not the flagship).
 - Checked fine: chained assignment/CoW, string dtype, removed resample aliases, groupby.apply. Noted: ~10 wheel_* reindexed bool frames safe only while source covers sessions; Timestamp.utcnow deprecated (warns).
+
+## (135) 2026-12-22 bug sweep: overlapping event t-stats (19 files)
+- **fixed** t-stats computed on overlapping h-day forward returns as if independent (inflates t by ~sqrt(h)). Each now keeps events >= h sessions apart per ticker (or thins months / samples every h-th day): news_overreaction (root, LIVE: dedup gap max(5, H) per horizon), candle_ta_h4_study, defg_screen sections F/G, engulf_study, engulf_major, smc_signal_study, synthetic_ratio_study, stock_rsi_timing (new `_spaced`), rsi_timing_synthetic, uoa_screen, si_screen quintile_report, rsi70_cross_count, rsi_ab_divergence_test, signal_discovery (monthly panel uses months >= ceil(h/21) apart), c_guidance_screen 2mo, engine/experiments dumb_money_dips, no_top_wick t3, reddit_daily EMA200, cgw_volume_reversal 5d.
+- Checked fine: vol_shock_study (already de-overlapped), h=1 targets (gap_*, tlt_lead, lead_lag, oil_predicts, ...), naturally spaced events (monthly 1mo picks, quarterly earnings, wheel trades).
+- Not changed (engine design): h4_study GAP=3 with holds up to 10 bars and studies.py EFFECTIVE_GAP=5 with multi-week exits.
+- **Rerun**: news_overreaction H10/H20, candle_ta_h4, defg F/G, engulf_study/major, smc_signal_study, synthetic_ratio, stock_rsi_timing, rsi_timing_synthetic, uoa_screen, si_screen, rsi70 3mo, rsi_ab_divergence 3mo/6mo, signal_discovery 8w/12w/6m, c_guidance 2mo, dumb_money_dips, no_top_wick t3, reddit_daily, cgw 5d. Expect smaller t; "significant" verdicts may drop.
+
+## (136) 2026-12-22 bug sweep: atomic result/cache writes (~545 sites, 471 files), utcnow, NY dates
+- **fixed** non-atomic writes of JSON/CSV/parquet/pickle results and caches (the API/frontend, celery and live scans read them while a study rewrites them; a crash left truncated files). Now write `<path>.tmp` then `os.replace`. Covers /app/.data/studies outputs, mounted live root scripts (rotation_pick_scan, h4_c_*, burst_scan, rates, market_regime, fundamentals cache), engine/live morning_pm/replay/state cache, fx and other data caches. Left: append-mode logs, ~35 throwaway report .txt/.md/.csv writes, stack_parts, wheel_intraday_late, decouple_rebound_cache/wheel_diversify (target is a call). Shadowed backend copies skipped.
+- **fixed** `pd.Timestamp.utcnow()` (deprecated in pandas 3) -> `pd.Timestamp.now("UTC")`, same value, 214 sites.
+- **fixed** engine/experiments auditor_scan: the current-quarter test used the UTC date, so 00:00-04:00 UTC on a quarter's first day the previous quarter (still open in ET) was cached as final. month_seasonality2/4 month cutoff: same, now NY date.
+- Open: 86 backend/<name>.py copies are stale shadows of root files bind-mounted over them in every compose service (backend/all_on_all_study.py is 0 bytes, fetch_insider.py stale). Stubbing them was not approved yet.
+- No rerun needed (write mechanics only), except auditor_scan if its cache was built in that window.
+
+## (137) 2026-12-22 bug sweep: live overlays expiry close, fresh-alert state wipe
+- **fixed (LIVE)** engine/live/overlays_live: closing a sleeve required a bid on every leg, including shorts being bought back. On expiry day a far-OTM short often shows bid 0 / ask 0.10, so `close("D")` reported "missing quote" and sent nothing; the shorts expired, the 30-DTE longs stayed open unhedged, and D was locked as "fix by hand" so no new calendar opened. Now buy legs need only a fresh finite ask (`buyable`), sell legs still need 0 < bid; mid and the S take-profit value use `bid()` (0 when none). Test `test_expiry_close_with_no_bid_short` (112 engine tests OK). Rebuild the live overlays image.
+- **fixed (LIVE, beat with BEAT_ALL=1)** backend/api/tasks `compute_fresh_and_alert`: missing/short SPY candles made `_current_fresh_map` return {} -> fresh state overwritten with {} and every fresh sector re-alerted to Slack as "newly FRESH" next run. Now returns None and leaves the state.
+- Suspects not changed: overlays/wheel reqMktData streams never cancelled (fine for a per-day process); work_order treats an IBKR "Inactive" (rejected) order as unconfirmed cancel -> manual reconcile (fails safe); replay.py does not redirect W.OVL; RegimeHistoryView O(n^2) filter; SectorStockDrilldownView unknown signal returns 200 + error.
+- Security (user decision): CORS allow-all, ALLOWED_HOSTS default *, dev SECRET_KEY default, unauthenticated POSTs that start subprocesses, RefreshView deletes ScanResult unauthenticated.
+
+## (138) 2026-12-22 bug sweep: suspects from log 137 resolved
+- **fixed (LIVE, beat 23:00 UTC)** backend/api/tasks `update_paper_trades`: `_exit_mode_a` returned n-1 both for "exit on the last bar" and "no exit", and mode B clamped ei+126 to n-1, so a trade whose exit fired on today's (final, post-close) bar stayed open one more run. Exit date/price were right; status/ret lagged a day. `_exit_mode_a` now returns n for no exit (compute_equity_curve already clamps to n-1). Test backend/test_exit_mode_a.py.
+- **fixed** engine/live/replay: did not redirect W.OVL, so an overlays_state.json in the working directory (the live one) was subtracted from the replay's cash. Now points at a removed /tmp file, like W.STATE.
+- **fixed** requirements (backend + root): yfinance floor 0.2.31 -> 0.2.54. Both fundamentals paths treat `dividendYield` as percent (true from 0.2.54); an older install would store yields 100x too low.
+- Ruled out: work_order not treating IBKR "Inactive" as terminal is deliberate (ib_insync DoneStates excludes it; IBKR can reactivate such orders), so failing to manual reconcile is the safe behaviour.
+
+## (139) 2026-12-22 bug sweep: engine core benchmark + yfinance partial rows
+- engine/run.py report(): benchmark was SPY price-only (adj_close reindexed) while variants are paid dividends, so ~1.3-2%/yr of dividends showed as alpha. Now SPY total return via new metrics.total_return(adj, close, divs) (dividend / prior raw close, reinvested on the ex session).
+- engine/themes.py: yfinance downloads cached under gpr/* kept today's still-moving row; new _yf() drops rows dated on or after today (NY) before caching.
+- Tests: engine/tests/test_core_sweep.py (TotalReturnTest, YfinanceSettledTest); engine suite 116 OK.
+- RERUN: every engine/reports/<tag>/REPORT.md built by engine.run, plus experiments earnings.py, strike_selection.py, lag_check.py (only alpha/beta/capture vs SPY change). themes_probs.html / engine.regimes only if a gpr cache was built intraday (delete it to refetch).
+- Suspects left (minor): data.bars default end uses UTC date; _monthly/_year_key UTC; Ticker._surface T to 16:00 under QUOTE=15:50; inflation_overlay 45d CPI lag borderline; Portfolio.split no cash in lieu.
+
+## (140) 2026-12-22 bug sweep: engine/data.py NY date
+- engine/data.py used dt.date.today() (container clock UTC) for the bars default end, monthly/yearly fetch windows and daily cache keys: after 19/20:00 ET it is already tomorrow, so bars() could include and cache today's bar as settled before EODHD finalised it. New _today() = New York date; all 10 sites use it. Engine suite 116 OK.
+- RERUN: none (at most one session's bar cached early; delete engine bars caches built 19:00-24:00 ET if a bar looks off).
+
+## (141) 2026-12-22 bug sweep: live rotation_call pick + finviz PIT TTM
+- rotation_call_scan.py (LIVE): stock pick read P/B only from Fundamental.pb_ratio, a table with 0 rows, so every sector fell through to "hold the ETF" (2026-11-26 result: all 10 picks ETFs - SMH, MAGS, COPX, EPU, XLK, ARGT, TINY, SLX, SLV, IBUY). Missing P/B now computed like backtest_lowpb arm3_lowpb: as-traded close x PIT shares / PIT book equity (repaired avail dates) at the freshest bar; names with candles >7 days stale get none; foreign-reporting ADRs (reporting_ccy.json) skipped (TSM in TWD showed P/B 0.25). Docker dry run on 2026-12-11 data: SWKS, AMZN, INTC, DQ, IPGP, IVPAF, GFS; ARGT stays ETF.
+- backend/finviz_rotation_study.py _pit_ttm_sum: indexed TTM by raw avail_date (~22% of rows dated on/before period_end: look-ahead) and kept duplicate period_ends. Now period-sorted, deduped, repaired_avail_dates like _pit_monthly_panel.
+- Ruled out: _sortino_cross_scan tail uses tuned_pass(mom6=None) like the backtest's tail set (sortino_dd_scanner.py:521); tuned_pass already needs dd>0; an empty scan is a valid "no crosses" output.
+- RERUN: rotation_call live scan (restart beat; candles stale since 2026-12-11 because beat is off); finviz_rotation_study.
+- Note: sector_holdings.py still lists acquired names (HES, MRO, ANSS, ATVI, PARA); stale-candle filter drops them from the P/B pick.

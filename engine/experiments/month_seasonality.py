@@ -3,6 +3,7 @@ Monthly closes of ^GSPC (price, 1928+) and SPY (total return, 1993+) from yfinan
 neutral otherwise (T = 1% unless swept). Every table reports P(down), P(<-5%) tail, mean and quantiles of next month,
 split in-sample 1950-1989 / out-of-sample 1990+ (rules picked IS must hold OOS), plus SPY 1993+ as a check.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/month_seasonality.py"""
+import os
 import math
 import numpy as np
 import pandas as pd
@@ -203,5 +204,7 @@ if __name__ == "__main__":
             flag = f(df).fillna(False)
             say(f"{nm:<24} {perf(df.nxt.where(~flag, 0.0))}")
 
-    open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+    os.replace(_tmp, OUT)
     print("wrote", OUT)

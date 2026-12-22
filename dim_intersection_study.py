@@ -146,7 +146,10 @@ def run(signal_key, exit_key, dim_names, jobs=DEFAULT_JOBS, limit=None, min_trad
                   "wr": round(wr, 1), "lift": round(avg - b_avg, 2)} for k, n, avg, wr in rows[:60]],
     }
     STUDIES_DIR.mkdir(parents=True, exist_ok=True)
-    (STUDIES_DIR / "dim_intersection.json").write_text(json.dumps(out, indent=2))
+    _dst = STUDIES_DIR / "dim_intersection.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, _dst)
     print(f"\nSaved -> {STUDIES_DIR / 'dim_intersection.json'}")
     return out
 

@@ -97,12 +97,15 @@ def main():
     add("$50M liquid + fees(4bps/side)", liq50, 4)
     add("$50M + SKEW-AMPLIFY + fees", [dict(t, opt_mult=_skew_mult(t["iv_skew"])) for t in liq50], 4)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "n_trades": len(trades),
                "note": ("FINAL deployable C dip-buy: steep_4x conviction + QQQ stress-hedge + liquidity floor "
                         "(tier-realistic per-side fees) + IV-skew filter/amplify (fear-priced dips). Skew from "
                         "OptionSnapshot as-of (2022-09+ where available; None=neutral weight). Net of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_final.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_final.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

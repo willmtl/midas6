@@ -7,6 +7,7 @@ managed: half off at +100% (rest to expiry), trailing 30% below the best bid onc
 roll: at 180 days left, below the 1y high, into a new 2-year call (roll/newhigh also sells at the 1y high);
 m45/tp50: 45-day calls sold at each month end or at +50%, rolled the next session while below the 1y high, stock back at its 1y high.
 Best high: the best bid within the hold vs the cost; hit x = the bid reached +x before -20%, reach x = ever reached +x (expiry path)."""
+import os
 import sys
 import numpy as np
 import pandas as pd
@@ -69,4 +70,7 @@ if __name__ == "__main__":
     res["QQQ buy-hold"] = both(qqq.reindex(sess))
     pd.set_option("display.width", 250)
     print(pd.DataFrame(res).T.round(3).to_string())
-    pd.DataFrame(log, columns="tag tk entry exit strike spot cost last".split()).to_csv(data.ROOT / "leaps_crash_calm_trades.csv", index=False)
+    _dst = data.ROOT / "leaps_crash_calm_trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(log, columns="tag tk entry exit strike spot cost last".split()).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

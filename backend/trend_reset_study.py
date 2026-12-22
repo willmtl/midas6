@@ -70,7 +70,10 @@ def main():
         print(f"\nmost stretched by gap%, top {TOP}:")
         print(t.sort_values("gap", ascending=False)[cols].head(TOP).to_string(index=False))
     if os.environ.get("CSV"):
-        t.to_csv(os.environ["CSV"], index=False)
+        _dst = os.environ["CSV"]
+        _tmp = str(_dst) + ".tmp"
+        t.to_csv(_tmp, index=False)
+        os.replace(_tmp, _dst)
 
 
 if __name__ == "__main__":

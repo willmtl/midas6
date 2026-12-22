@@ -111,7 +111,7 @@ def build():
            "seasonality is mostly noise; the 'significant' months are largely in-sample artifacts.")
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"min_years": MIN_YEARS, "n_sectors": len(rets), "source": "EODHD monthly from 1999"},
             "aggregate_by_month_pct": agg, "significant_sector_months": sig_rows[:40],
             "split_half_persistence": persist, "median_persistence": med_persist,
@@ -124,7 +124,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

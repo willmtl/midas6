@@ -5,6 +5,7 @@ above their 50d / 200d SMA; Yahoo ^VIX / ^VIX3M (term ratio), ^VVIX, ^SKEW. Not 
 only, from 2015) and 1-day / 5-day changes. Targets on QQQ: next 5-session return, and the worst low of the next 5 sessions vs
 the close (put risk: P(drop > 3%)). Pass = same sign and |t| > 2 in both halves (2020-03..2023-06 | 2023-07+) and BH q < 0.10.
   cd backend && deck-stack exec backend -- env PYTHONPATH=/app python fear_breadth_signals.py"""
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -73,4 +74,6 @@ for _, r in R[R["pass"]].iterrows():
         a, b = x[h][on[h]].dropna(), x[h][~on[h]].dropna()
         out.append(f"  {r.signal} / {r.target} {lab}: on n {len(a)} q10/50/90 {a.quantile([.1, .5, .9]).round(2).tolist()} | off {b.quantile([.1, .5, .9]).round(2).tolist()}")
 print("\n".join(out))
-open("/app/engine/reports/fear_breadth_signals.md", "w").write(__doc__ + "\n```\n" + "\n".join(out) + "\n```\n")
+_tmp = str("/app/engine/reports/fear_breadth_signals.md") + ".tmp"
+open(_tmp, "w").write(__doc__ + "\n```\n" + "\n".join(out) + "\n```\n")
+os.replace(_tmp, "/app/engine/reports/fear_breadth_signals.md")

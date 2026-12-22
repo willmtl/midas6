@@ -162,7 +162,7 @@ def build():
                f"fresh_hold3 +{out['fresh_hold3']['total']}%/Sh{out['fresh_hold3']['sharpe']}. Best Sharpe = {best}. " + (
                f"'{best}' improves on base (Sh {out[best]['sharpe']} vs {base['sharpe']})." if out[best]['sharpe'] > base['sharpe'] + 0.03 else
                "No variant clearly beats base on the corrected engine — the honest engine is near its ceiling."))
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conviction_mult": CONVICTION_MULT, "min_dvol": MIN_DVOL,
                        "stale_mo": STALE_MO, "pb_basis": "as-traded (split-corrected)"},
             "results": out, "best": best, "verdict": verdict,
@@ -172,7 +172,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/improve_corrected.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/improve_corrected.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

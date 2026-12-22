@@ -3,6 +3,7 @@
 close). path() is linear in k, so one k=1 run per mask gives every rule and the random-day placebo. (a) late-week take +
 re-sell on an up-0.5% day with QQQ > 200d SMA (wheel_intraday_late): add RSI14 < 70 / > 50, Sortino14 > 0, 20d DD < 3%,
 QQQ > 50d SMA (prior close), first trigger per put, and book it on the final wheel as an overlay (1x equity notional)."""
+import os
 import numpy as np
 import pandas as pd
 from engine.indicators import rsi
@@ -111,4 +112,6 @@ for seed in range(12):
 for name in F:
     e = np.array([sub[s, name] for s in range(12)]); w = (e > np.array([sub[s, '200d only'] for s in range(12)])).sum(0)
     say(f"  {name:16s} wins {w[0]:2d}/{w[1]:2d}/{w[2]:2d} mean {e[:, 0].mean():+.2f}")
-open('engine/reports/wheel_gate_late_held.txt', 'w').write('\n'.join(out) + '\n')
+_tmp = str('engine/reports/wheel_gate_late_held.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, 'engine/reports/wheel_gate_late_held.txt')

@@ -80,12 +80,13 @@ def main():
 
     # accumulate excess returns per (event, timeframe, horizon, cap)
     acc = defaultdict(list)
+    last_kept = {}   # (tk, ev, tf, h) -> last kept session pos: per-ticker events >= h sessions apart (non-overlapping t)
 
     def add_events(rec, tf, horizons):
         tk = rec["ticker"]
         if tk not in close.columns:
             return
-        series = rec.get(tf) or []
+        series = sorted((r for r in (rec.get(tf) or []) if r.get("t") is not None), key=lambda r: int(r["t"]))
         cb = cap_bucket(tk)
         for row in series:
             t = row.get("t")
@@ -110,9 +111,12 @@ def main():
             for ev in EVENTS:
                 if nz(row.get(ev)):
                     for h in horizons:
+                        if pos_of[dd] - last_kept.get((tk, ev, tf, h), -10 ** 9) < h:
+                            continue
                         fr = fwd[h].at[dd, tk] if (dd in fwd[h].index and tk in fwd[h].columns) else np.nan
                         sr = spyfwd[h].at[dd] if dd in spyfwd[h].index else np.nan
                         if pd.notna(fr) and pd.notna(sr):
+                            last_kept[(tk, ev, tf, h)] = pos_of[dd]
                             acc[(ev, tf, h, cb)].append(float(fr - sr))
                             acc[(ev, tf, h, "ALL")].append(float(fr - sr))
 
@@ -148,7 +152,9 @@ def main():
         print(f"{ev:>30} {tf:>6} {h:>5} {st['n']:>6} {st['mean_excess_pct']:>+9.3f} {st['hit_pct']:>6.1f} {st['t_stat']:>+6.2f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     print(f"\nwrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

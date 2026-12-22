@@ -160,7 +160,7 @@ def run_fetch(workers=10):
     done = load_done()
     todo = [w for w in work if (w["tk"], w["report"]) not in done]
     print(f"already fetched: {len(done)} | to fetch: {len(todo)}", flush=True)
-    fh = OUT.open("a"); got = miss = 0; t0 = pd.Timestamp.utcnow()
+    fh = OUT.open("a"); got = miss = 0; t0 = pd.Timestamp.now("UTC")
 
     def work_one(w):
         try:
@@ -179,7 +179,7 @@ def run_fetch(workers=10):
             fh.write(json.dumps(rec) + "\n")
             if (i + 1) % 250 == 0:
                 fh.flush()
-                el = (pd.Timestamp.utcnow() - t0).total_seconds()
+                el = (pd.Timestamp.now("UTC") - t0).total_seconds()
                 print(f"  {i+1}/{len(todo)}  got {got} miss {miss}  {(i+1)/max(el,1):.1f}/s", flush=True)
     fh.close()
     print(f"DONE fetch: got {got}  miss {miss}", flush=True)
@@ -231,12 +231,15 @@ def summarize():
         print(f"  {y}  n{len(s):>6}  impl {yr[y]['impl']:>5.2f}%  |real| {yr[y]['absreal']:>5.2f}%  "
               f"VRP {yr[y]['vrp']:>+5.2f}  buyerWin {yr[y]['buyer_win']:>4.1f}%", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_events=len(df),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), n_events=len(df),
                    window=[df["report"].min(), df["report"].max()], segments=out, by_year=yr,
                    caveat="Front-week ATM straddle (nearest expiry <= report+24d, strike nearest spot) priced from "
                    "real Polygon daily contract closes on t-1. implied_move = straddle/spot. VRP = |realized gap| - "
                    "implied. Buyer-win = P(|realized|>implied). Straddle ~= expected move (no 0.8 haircut applied).")
-    Path("/app/.data/studies/preearn_straddle.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_straddle.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

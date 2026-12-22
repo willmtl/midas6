@@ -167,10 +167,13 @@ def run(jobs, limit=None, save_db=True):
             _mrg(f.result())
             print(f"  chunk {i+1}/{len(chunks)} merged (keys {len(acc)})", flush=True)
     rows = _finalize(acc)
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), arm="daily_segmented", universe=len(universe),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), arm="daily_segmented", universe=len(universe),
                    exits=EXIT_SET, rows=rows, caveat="Segmented by cap-bucket (PIT shares x price) AND Finviz sector. "
                    "Survivorship-aware, cross-sectionally demeaned vs EW-universe, winsorized, yearly-panel t, bull/bear.")
-    Path("/app/.data/studies/signal_discovery_seg.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/signal_discovery_seg.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     # LEADERBOARD: top POSITIVE-LONG cells (the hidden edges the average erased)
     pos = [r for r in rows if r["direction"] == "long" and r["t"] and r["t"] >= 3 and r["months"] >= 4
            and r["demeaned"] > 0 and r["abs_ret"] > 0 and r["seg"] not in ("cap?", "sec?")]

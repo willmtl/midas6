@@ -51,7 +51,9 @@ for k, ws in W.items():
     turn = Wt.diff().abs().sum(1)
     out[k] = (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * .001
 out = pd.DataFrame(out)
-out.to_csv("_eq_factor.csv")
+_tmp = str("_eq_factor.csv") + ".tmp"
+out.to_csv(_tmp)
+os.replace(_tmp, "_eq_factor.csv")
 sr = lambda x: x.mean() / x.std() * 252 ** .5
 for k in out:
     x = out[k]["2020-03-03":]

@@ -175,7 +175,9 @@ def main():
 
     res = {"validation_median_err_days": float(errs.median()) if len(errs) else None,
            "validation_n": int(len(errs)), "news_only": news_stats, "estimated_full": est_stats, "segmented": seg}
-    json.dump(res, open("/app/.data/studies/fda_acceptance_book.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_acceptance_book.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_acceptance_book.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

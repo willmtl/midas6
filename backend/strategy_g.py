@@ -230,7 +230,7 @@ def build_payload(P):
     last_d = sorted(r25["holdings"])[-1]
     spy = perf(P["spy_ret"], P["spy_ret"])
     return dict(
-        computed_at=pd.Timestamp.utcnow().isoformat(),
+        computed_at=pd.Timestamp.now("UTC").isoformat(),
         config=dict(top_frac=TOP_FRAC, profit_gate=True, weight="equal", dvol_floor=DVOL_FLOOR,
                     price_floor=PRICE_FLOOR, stale_days=STALE_DAYS, rebalance="monthly"),
         cost_grid=core_grid + smooth_grid, spy=spy,

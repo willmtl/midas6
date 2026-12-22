@@ -137,7 +137,7 @@ def build():
         pairs_out.append(row)
 
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"n_synthetic_candles": n_candles, "benchmark": BENCH,
                    "ma_pairs": [f"{f}/{s}" for f, s in PAIRS], "horizons_days": HORIZONS,
                    "pre_windows_days": PRE_WINDOWS,
@@ -154,7 +154,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "synthetic_ma_cross.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

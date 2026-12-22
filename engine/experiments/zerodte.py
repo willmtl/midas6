@@ -8,6 +8,7 @@ reference. Return = P&L / (width - credit) per trade, the risk capital. Columns 
 index bars). --w = spread width in points, --fee = $ per contract per leg (IBKR all-in), charged at entry and on early
 exits; index legs held to the close settle in cash with no exit fee.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/zerodte.py [--every 1] [--tk SPXW --w 10 --fee 1.25]"""
+import os
 import argparse
 import numpy as np
 import pandas as pd
@@ -124,7 +125,10 @@ for d in days[::args.every]:
         if v is not None:
             rows.append(dict(d=d, te='10:00', struct=f'long{right}', delta=.5, mgmt='scalp', r=v))
 df = pd.DataFrame(rows)
-df.to_parquet(f'/app/engine/.cache/zerodte_{TK}_w{W:g}_f{args.fee:g}_{args.iv}' + ('_mid' if args.mid else '') + '.parquet')
+_dst = f'/app/engine/.cache/zerodte_{TK}_w{W:g}_f{args.fee:g}_{args.iv}' + ('_mid' if args.mid else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 
 
 def stats(x):

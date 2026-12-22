@@ -4,6 +4,7 @@ Reaction = close before the report to close of the report session (events.report
 nearest expiry >= reaction day within 30 DTE, bought at the closing ask before the report, sold at the closing bid of
 the reaction day. Universes are today's names (shortcut: survivorship + hindsight on "who is a star", flatters both).
   deck-stack exec backend -- python -m engine.experiments.underdog_superstar"""
+import os
 import datetime as dt
 import numpy as np
 import pandas as pd
@@ -108,7 +109,10 @@ def main():
         rows += [r for r in opt_rows(x, 'underdog' if t is ud else 'star', right) if r['set'] == 'signal']
     print(md_table(pd.DataFrame(rows), '.2f'))
     sig = pd.concat([ud[ud.sig], st[st.sig]]).sort_values('d')
-    sig.to_csv(data.ROOT / 'underdog_superstar_trades.csv', index=False)
+    _dst = data.ROOT / 'underdog_superstar_trades.csv'
+    _tmp = str(_dst) + ".tmp"
+    sig.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f'{dt.datetime.now():%H:%M} done; signal trades in {data.ROOT}/underdog_superstar_trades.csv')
 
 

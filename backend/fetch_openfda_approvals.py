@@ -79,7 +79,9 @@ def main():
                                "review_priority": s.get("review_priority"),
                                "class_desc": s.get("submission_class_code_description")})
     events.sort(key=lambda e: e["action_date"])
-    json.dump(events, open(OUT, "w"), indent=1)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(events, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     n_orig = sum(1 for e in events if e["kind"] == "ORIG")
     n_snda = sum(1 for e in events if e["kind"] == "sNDA")
     sponsors = len({e["sponsor_name"] for e in events})

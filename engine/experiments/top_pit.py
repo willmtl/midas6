@@ -37,7 +37,10 @@ cap = cap.drop(columns=[c for c in co if c in cap and co[c] in cap] + ['TNT', 'H
 # TNT: broken DB candles (~$8,600 a share in 2021); HEXO: bad share count (top-20 in 2019); BABA, TSM, ASML, SKHY: US companies only;
 # NVDA: excluded by choice as an outlier (a stress test chosen after seeing results)
 top = {str(d.date()): r.dropna().nlargest(N).index.tolist() for d, r in cap.iterrows()}
-json.dump(top, open(f'engine/.cache/top{N}_pit.json', 'w'))
+_dst = f'engine/.cache/top{N}_pit.json'
+_tmp = str(_dst) + ".tmp"
+json.dump(top, open(_tmp, 'w'))
+os.replace(_tmp, _dst)
 for d in ('2020-01-02', '2021-01-04', '2022-01-03', '2023-01-03', '2024-01-02', '2025-01-02', '2026-01-02', max(top)):
     print(d, top.get(d)); 
 print(len(cand), 'candidates')

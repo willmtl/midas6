@@ -4,6 +4,7 @@
 months; (3) the rule as a separate SPY / QQQ sleeve beside the stack (monthly rebalance) vs the same sleeve buy & hold.
 Sharpe = daily mean / std * sqrt(252), no risk-free (same as the stack scripts). Cash = 3-month T-bill (^IRX).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/month_seasonality5.py"""
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -68,5 +69,7 @@ for tk in ("SPY", "QQQ"):
         say(f"{f'stack {1 - w:.0%} + {tk} rule {w:.0%}':<38} {st((1 - w) * sr + w * rule)}")
     say(f"{f'stack 80% + T-bills 20%':<38} {st(0.8 * sr + 0.2 * cash)}")
 
-open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+os.replace(_tmp, OUT)
 print("wrote", OUT)

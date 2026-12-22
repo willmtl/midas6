@@ -232,7 +232,7 @@ def compute(limit=None, horizons=(21, 63, 126)):
     top_members = set(sorted(mem_counts, key=lambda k: mem_counts[k], reverse=True)[:15])
 
     out = {
-        "computed_at": str(pd.Timestamp.utcnow()),
+        "computed_at": str(pd.Timestamp.now("UTC")),
         "benchmark": BENCH,
         "universe_size": len(have),
         "trades_used": used,
@@ -359,8 +359,10 @@ def main():
     outdir = "/app/.data/studies"
     os.makedirs(outdir, exist_ok=True)
     outpath = os.path.join(outdir, "congress_study.json")
-    with open(outpath, "w") as f:
+    _tmp = str(outpath) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(out, f, indent=2, default=str)
+    os.replace(_tmp, outpath)
     print(f"\n[congress] wrote {outpath}")
 
     try:   # persist to Postgres like every other study (JSON-roundtrip for JSONField safety)

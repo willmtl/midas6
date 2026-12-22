@@ -39,7 +39,9 @@ for k, Wt in (("reversal 5d weekly", rev), ("earnings drift SUE", ls(SUE))):
     Wt = Wt.shift().fillna(0).loc["2020-02-01":]
     out[k] = (Wt * R.reindex(Wt.index).fillna(0)).sum(1) - Wt.diff().abs().sum(1) * .001
 out = pd.DataFrame(out)
-out.to_csv("_eq_factor2.csv")
+_tmp = str("_eq_factor2.csv") + ".tmp"
+out.to_csv(_tmp)
+os.replace(_tmp, "_eq_factor2.csv")
 sr = lambda x: x.mean() / x.std() * 252 ** .5
 for k in out:
     x = out[k]["2020-03-03":]

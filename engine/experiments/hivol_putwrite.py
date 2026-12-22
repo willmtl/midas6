@@ -48,7 +48,9 @@ def ref(kind, tks=()):                                   # Polygon reference dat
             out[tk] = j.get("results", {}).get("sic_description") or "?"
         except Exception:
             out[tk] = "?"
-    fp.write_text(json.dumps(out))
+    _tmp = fp.with_name(fp.name + ".tmp")
+    _tmp.write_text(json.dumps(out))
+    os.replace(_tmp, fp)
     return out
 
 
@@ -71,7 +73,9 @@ if not SCREEN.exists():
         x = x[(x.index >= "2020-01-01") & x.rv.between(LO, HI) & (x.S >= 5) & (x.dv >= 20e6)]
         if len(x):
             out.append(x.assign(tk=tk))
-    pd.concat(out).rename_axis("d").reset_index().to_parquet(SCREEN)
+    _tmp = str(SCREEN) + ".tmp"
+    pd.concat(out).rename_axis("d").reset_index().to_parquet(_tmp)
+    os.replace(_tmp, SCREEN)
 scr = pd.read_parquet(SCREEN)
 cnt = scr[~scr.tk.isin(OLD) & (scr.d <= "2023-12-31")].groupby("tk").size().sort_values(ascending=False)   # pick new names on IS weeks only
 NEWS = list(cnt.index[:NNEW])
@@ -153,7 +157,9 @@ for tk in sorted((OLD - ETFS) & set(scr.tk)) + NEWS:
                          put=(r.bid - fee - max(r.strike - t.close.iloc[ix], 0)) / S,
                          ret20=a[d] / a.iloc[max(i - 20, 0)] - 1,
                          earn=bool(t.events and t.events.spans(i, t.sidx.get(e)))))
-    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "dv", "piv", "K", "put", "ret20", "earn"]).to_csv(fp, index=False)
+    _tmp = str(fp) + ".tmp"
+    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "dv", "piv", "K", "put", "ret20", "earn"]).to_csv(_tmp, index=False)
+    os.replace(_tmp, fp)
     rows += mine
     print(tk, len(mine), flush=True)
 
@@ -163,7 +169,10 @@ df["rule"] = df.piv.between(0.8, 1.0) | (df.ret20 <= -0.15)
 df["oos"] = df.d > "2023-12-31"
 sic = ref("sic", df.tk.unique())
 df["sector"] = df.tk.map(sic)
-df.to_csv(C / "hivol_putwrite.csv", index=False)
+_dst = C / "hivol_putwrite.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def tab(x):

@@ -21,7 +21,7 @@ def cached(name, fn):
     if time.time() - T0 > 2400:
         print(f"time budget used, rerun to continue (next: {name})", flush=True); sys.exit(3)
     os.makedirs(os.path.dirname(f), exist_ok=True)
-    v = fn(); pickle.dump(v, open(f, 'wb'))
+    v = fn(); pickle.dump(v, open(f + '.tmp', 'wb')); os.replace(f + '.tmp', f)
     return v
 from engine.experiments.wheel import stats, earnings_block, rules
 from engine.experiments.wheel_held_spread import bt, sess, t, S, x, held, opt, log, overlay, lev, IS, OOS
@@ -173,7 +173,9 @@ def grid_rows(name, dte):
 
 df = pd.DataFrame([r for n in STRUCT for d in (7, 30) for r in cached(f"rows {n.replace('/', '-')} {d}d {zlib.crc32('|'.join([*SIT, *GATE]).encode()):x}", lambda: grid_rows(n, d))])
 if __name__ == "__main__":
-    df.to_csv("engine/live/state/overlay_grid.csv", index=False)
+    _tmp = str("engine/live/state/overlay_grid.csv") + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, "engine/live/state/overlay_grid.csv")
     print(f"\n{len(df)} variants, {(df.edge > 0).sum()} with edge > 0, {((df.edge > 0) & (df.oos_edge > 0)).sum()} also > 0 in OOS")
     pd.set_option('display.width', 250)
     print("\nbest per structure (edge = CAGR points vs leverage at same max DD; all and OOS 2024+ cagr/sharpe/dd)")

@@ -1,5 +1,6 @@
 """QQQ implied-vol smile from the 2020+ close surfaces, for the synthetic crash test (wheel_synth_crash_gated): median of
 IV(right, delta) / IV(0.50-delta put) on the expiry nearest each DTE, every 5th session. Written to engine/live/state/smile.json."""
+import os
 import json
 import numpy as np
 from engine.experiments.wheel_overlay_grid import bt, sess, t
@@ -22,4 +23,6 @@ for dte in (3, 7, 14, 21, 30):
     out.update({k: float(np.median(v)) for k, v in acc.items()})
     print(dte, {k: round(v, 2) for k, v in out.items() if k.endswith(f"_{dte}")}, flush=True)
 if out:   # an empty run (no surfaces) must not wipe the saved ratios
-    json.dump(out, open("engine/live/state/smile.json", "w"), indent=0)
+    _tmp = str("engine/live/state/smile.json") + ".tmp"
+    json.dump(out, open(_tmp, "w"), indent=0)
+    os.replace(_tmp, "engine/live/state/smile.json")

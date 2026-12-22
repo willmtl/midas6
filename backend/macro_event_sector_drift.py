@@ -173,7 +173,9 @@ def main():
     res["persistent_events"] = winners
     print(f"\nPERSISTENT (LS grows to 12mo, adds vs uncond, both 12m halves +): {winners or 'NONE'}", flush=True)
 
-    open("/app/.data/studies/macro_event_sector_drift.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/macro_event_sector_drift.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/macro_event_sector_drift.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

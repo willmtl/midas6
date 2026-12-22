@@ -172,7 +172,7 @@ def build():
                if helps else
                "Regime conditioning does NOT beat pure acceleration out-of-sample (expanding-window leaders don't "
                "persist forward); the in-sample regime-leadership lift does not survive honest PIT. Accel already prices regime."))
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "favored_k": FAVORED_K, "min_state_obs": MIN_STATE_OBS, "warmup": WARMUP,
                        "pb_basis": "as-traded (split-corrected)"},
             "results": out, "best": best, "verdict": verdict,
@@ -183,7 +183,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/regime_conditioning.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/regime_conditioning.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

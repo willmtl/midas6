@@ -8,6 +8,7 @@ bid, buy at the ask. Exit at the reaction-day close at the far side (intrinsic i
 expiry at intrinsic. Return = P&L / max risk. Filters: all (blanket control), ratio > 1.0 / 1.2 / 1.5.
 Book: 1% of equity at risk per trade, start $208,623, P&L booked at exit, no interest. IS <= 2023, OOS 2024+.
   deck-stack exec backend -- python -m engine.experiments.earn_jump_fly"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data, vol
@@ -111,7 +112,10 @@ for tk in NAMES:
                              r_hold=(credit - val(C[xs])) / risk if x1 <= sess[-1] else np.nan))   # expiry past the data: not settled
 
 df = pd.DataFrame(rows)
-df.to_csv(OUT / "earn_jump_fly.csv", index=False)
+_dst = OUT / "earn_jump_fly.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def st(r):
@@ -158,4 +162,6 @@ out.append(f"\ncorr(ratio, r_exit) wings 1.0: {d.ratio.corr(d.r_exit):.3f}; terc
 txt = "\n".join(out)
 print(txt)
 (OUT.parent / "reports" / "earn_jump_fly.txt").write_text(txt + "\n") if False else None
-open("engine/reports/earn_jump_fly.txt", "w").write(txt + "\n")
+_aw_tmp = str("engine/reports/earn_jump_fly.txt") + ".tmp"
+open(_aw_tmp, "w").write(txt + "\n")
+os.replace(_aw_tmp, "engine/reports/earn_jump_fly.txt")

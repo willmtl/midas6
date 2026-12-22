@@ -143,9 +143,13 @@ def run(offset=0, limit=None, jobs=8):
                                                     ignore_conflicts=True, batch_size=2000)
             saved += len(good); names += 1
             if names % 100 == 0:
-                json.dump(gic_map, open(GIC_OUT, "w"))
+                _tmp = str(GIC_OUT) + ".tmp"
+                json.dump(gic_map, open(_tmp, "w"))
+                os.replace(_tmp, GIC_OUT)
                 print(f"  ...{names} names, {saved} rows (gic {len(gic_map)})", flush=True)
-    json.dump(gic_map, open(GIC_OUT, "w"))
+    _tmp = str(GIC_OUT) + ".tmp"
+    json.dump(gic_map, open(_tmp, "w"))
+    os.replace(_tmp, GIC_OUT)
     print(f"DONE: {names} names, {saved} FinancialReport rows; gic_map {len(gic_map)} tickers -> {GIC_OUT}", flush=True)
 
 

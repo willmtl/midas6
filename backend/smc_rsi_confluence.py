@@ -165,7 +165,9 @@ def main():
         print(f"{lab:>24} {avgn:>5.0f} {st.get('cagr_pct',0):>+6.1f}% {st.get('sharpe',0):>5.2f} {st.get('vs_spy_pp',0):>+6.0f} {vc:>+6.1f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

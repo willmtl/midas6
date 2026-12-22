@@ -178,7 +178,7 @@ def build():
            else "Flow acceleration does NOT beat price-accel — it doesn't lead price at the monthly sector level.")
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conv": CONV, "window_start": str(midx[start_i].date()),
                        "months": int(base["months"]), "objective": "MAX TOTAL RETURN",
                        "flow_accel": "shares_out.pct_change(3) - .shift(3) [accel of cumulative creation]"},
@@ -191,7 +191,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -2,6 +2,7 @@
 Each trait: share of its events that are successes AND failures (<= -20%): a trait that only adds volatility raises
 both. Split by period (before 2016 / 2016+) so a trait must hold in both halves.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/brand_successes.py"""
+import os
 import contextlib
 import io
 import re
@@ -96,5 +97,7 @@ p(top['ticker'].value_counts().head(20).to_string(), '\n')
 p('top 1% successes:')
 p(R.nlargest(len(R) // 100, 'ex60')[['week', 'ticker', 'brand', 'query', 'growth', 'category', 'price', 'mom60', 'vol60', 'ex60', 'ex180', 'reason', 'why']]
   .assign(week=lambda d: d['week'].dt.date).round(3).to_string(index=False))
-open('engine/reports/brand_successes.txt', 'w').write(out.getvalue())
+_tmp = str('engine/reports/brand_successes.txt') + ".tmp"
+open(_tmp, 'w').write(out.getvalue())
+os.replace(_tmp, 'engine/reports/brand_successes.txt')
 print(out.getvalue())

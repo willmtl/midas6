@@ -89,7 +89,7 @@ def build():
            "ARIMA shows some tracking — worth a closer look.")
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "n_sector_months": n, "corr_pred_actual": round(corr, 4) if corr is not None else None,
             "sign_accuracy_pct": round(sign * 100, 1) if sign is not None else None,
             "rmse_arima_pct": round(rmse_arima * 100, 2), "rmse_predict0_pct": round(rmse_zero * 100, 2),
@@ -102,7 +102,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

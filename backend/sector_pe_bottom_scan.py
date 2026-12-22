@@ -125,7 +125,10 @@ for sec in members:
         members[sec] += [t for t in tks if t not in members[sec] and t not in ETF.values() and "." not in t]
 print(f"ETFs with N-PORT rosters: {sum(ETF[s] in pit for s in members)}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
-json.dump(members, open(f"{DATA}/sector_pe_bottom_members.json", "w"))  # sector rosters (incl. delisted) for earnings_drift_study
+_dst = f"{DATA}/sector_pe_bottom_members.json"
+_tmp = str(_dst) + ".tmp"
+json.dump(members, open(_tmp, "w"))  # sector rosters (incl. delisted) for earnings_drift_study
+os.replace(_tmp, _dst)
 snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
@@ -271,7 +274,9 @@ now = df[df.month == midx[-1]].sort_values("comp_z")
 print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
 print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
 out = f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.csv"
-df.to_csv(out, index=False)
+_tmp = str(out) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, out)
 rec = df[df.bottom & (df.month > midx[-4])]
 print("\nbottoms, last 3 months:\n" + rec[["month", "sector", "etf", "n", "pe", "pb", "eps_g", "px12", "px_sh", "comp_z"]].round(2).to_string(index=False))
 print(f"\nall sector-months -> {out}")
@@ -301,7 +306,10 @@ document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=docume
 v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 [...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
 </script>"""
-open(f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html", "w").write(html)
+_aw_dst = f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html"
+_aw_tmp = str(_aw_dst) + ".tmp"
+open(_aw_tmp, "w").write(html)
+os.replace(_aw_tmp, _aw_dst)
 print(f"page -> {DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html")
 
 # paper trade (forward test): each run appends the bottoms of the latest COMPLETED month if not yet logged; history stays untouched,

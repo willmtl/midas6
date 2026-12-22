@@ -4,6 +4,7 @@ next open, instead of the same close; (2) 5 bp per switch; (3) MA length 6-14; (
 IS 1950-89 vs OOS 1990+ (is picking months persistent, or is any 3-month set in a downtrend as good?); (5) other
 markets never used to pick the months. Cash = 3-month T-bill (^IRX).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/month_seasonality4.py"""
+import os
 from itertools import combinations
 import numpy as np
 import pandas as pd
@@ -11,7 +12,7 @@ import yfinance as yf
 from engine.experiments.month_seasonality import say, lines
 
 OUT = "engine/reports/month_seasonality4.md"
-CUT = pd.Timestamp.today().normalize().replace(day=1)
+CUT = pd.Timestamp.now("America/New_York").normalize().tz_localize(None).replace(day=1)
 BAD, COST = (2, 6, 9), 0.0005
 
 
@@ -138,4 +139,6 @@ f = S[S.below & S.nmonth.isin(BAD)]
 say("  ".join(f"{(d + pd.offsets.MonthEnd(1)):%Y-%m} {r * 100:+.1f}%" for d, r in f.nxt.items()))
 say(f"n={len(f)} down={(f.nxt < 0).mean():.0%} mean={f.nxt.mean() * 100:+.2f}% median={f.nxt.median() * 100:+.2f}% "
     f"best={f.nxt.max() * 100:+.1f}% worst={f.nxt.min() * 100:+.1f}%")
-open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+os.replace(_tmp, OUT)
