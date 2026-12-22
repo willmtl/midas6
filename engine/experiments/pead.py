@@ -57,7 +57,8 @@ def book(m, N):   # held from close R+1 to close R+1+N: earns days R+2 .. R+1+N,
     on = pd.DataFrame(False, sess, NAMES); cost = pd.Series(0.0, sess)
     for t, i in zip(ev.tk[m], ev.i[m]):
         on.iloc[i + 2:i + 2 + N, NAMES.index(t)] = True
-        cost.iloc[min(i + 2, len(sess) - 1)] += C   # entry cost booked where the position is in n (day R+1 may have n == 0); cost.iloc[min(i + 1 + N, len(sess) - 1)] += C
+        cost.iloc[min(i + 2, len(sess) - 1)] += C   # entry cost booked where the position is in n (day R+1 may have n == 0)
+        cost.iloc[min(i + 1 + N, len(sess) - 1)] += C   # exit cost on the last held day
     n = on.sum(axis=1)
     r = (R.where(on).sum(axis=1) - cost) / n.where(n > 0)
     return r.reindex(ws).fillna(tb).where(n.reindex(ws) > 0, tb), n.reindex(ws)

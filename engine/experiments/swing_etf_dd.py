@@ -9,7 +9,7 @@ from engine.experiments.wheel import stats
 ETFS = ('XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB', 'XLRE', 'XLC', 'QQQ', 'IWM', 'DIA', 'SMH')
 cfg = Config().stock
 px = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in ETFS + ('SPY',)})
-rf = (data.fred('DTB3') / 100 / 252).asof(px.index)   # asof: FRED index is datetime64[us], bars are [ns]
+rf = (data.fred('DTB3') / 100 / 252).asof(px.index).shift(1)   # asof: FRED index is datetime64[us], bars are [ns]; lag 1: posts next day
 ret = px.pct_change()
 green = pd.DataFrame({k: ind.independent(px[k].dropna(), px.SPY, cfg).isortino > 0 for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
 row = lambda e: (lambda s: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100,

@@ -130,7 +130,7 @@ df.to_csv(data.ROOT / f"{TK.lower()}_strangle_managed_{DTE}_{DELTA}_{TAKE}.csv",
 def stats(r):
     eq = (1 + r).cumprod()
     return (f"CAGR {(eq.iloc[-1] ** (12 / len(r)) - 1) * 100:5.1f}%  Sharpe {r.mean() / r.std() * np.sqrt(12):5.2f}  "
-            f"DD {(eq / eq.cummax() - 1).min() * 100:6.1f}%")
+            f"DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
 
 
 print(f"{TK} {DELTA}d strangle {DTE} DTE, monthly, {df.d.min().date()}..{df.d.max().date()}; missing quotes priced: {missing[0]}"

@@ -54,7 +54,7 @@ def stats(r):
     """r = per-period return with 0 on skipped periods."""
     eq = (1 + r).cumprod()
     return (f"CAGR {(eq.iloc[-1] ** (per / len(r)) - 1) * 100:6.1f}%  Sharpe {r.mean() / r.std() * np.sqrt(per):5.2f}  "
-            f"DD {(eq / eq.cummax() - 1).min() * 100:6.1f}%")
+            f"DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
 
 
 def trades(g, col="strangle"):

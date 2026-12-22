@@ -24,5 +24,5 @@ for g in [None, *G_]:
 '''
 src = src[:a] + v + src[b:]
 src = src.replace("ks = [nm for nm in G if 'take' in nm and 'held' not in nm]", "ks = [nm for nm in G if nm != 'wheel alone']")
-src = src.replace("engine/reports/stack_iter_check.txt", "engine/reports/stack_call_regime.txt")
+src = src.replace("reports/stack_iter_check.txt", "reports/stack_call_regime.txt")  # both the realism table (w) and the checks (a)
 exec(src)

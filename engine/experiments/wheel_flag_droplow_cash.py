@@ -30,7 +30,8 @@ if True:
         new = g[~g.ticker.isin(drift)]
         for i, r in g.iterrows():
             q.loc[i, "w"] = drift[r.ticker] if r.ticker in drift else (r.w / new.w.sum() * free if len(new) and new.w.sum() > 0 else 0)
-        prev = {r.ticker: q.loc[r.Index, "w"] * (1 + r.ret) / (1 + br) for r in q[q.date == dt].itertuples()}
+        h = q[q.date == dt]; gb = 1 + (h.w * h.ret).sum() / h.w.sum() if h.w.sum() > 0 else 1 + br   # basket return of the weights actually held (br is the official weights)
+        prev = {r.ticker: r.w * (1 + r.ret) / gb for r in h.itertuples()}
 
 nd = {m["date"]: m["ndate"] for m in M}
 P = {}
@@ -112,7 +113,7 @@ for name, d, a in (("no add", 0, 0),):
     to2.iloc[0] = W.iloc[0].sum()
     print(f"entries/exits only turnover {to2.mean():.2f} vs full {to.mean():.2f}; retained picks per month {keep.sum(axis=1).mean():.2f}, their mean |dw| {W.diff().abs().where(keep).stack().mean():.3f}", flush=True)
     print(f"flagship turnover per month: mean {to.mean():.2f}, median {to.median():.2f} (sum |dw|, both sides)", flush=True)
-    day = {d: rw.index[rw.index > pd.Timestamp(d)][0] for d in to.index if (rw.index > pd.Timestamp(d)).any()}
+    day = {d: rw.index[rw.index > pd.Timestamp(d)][0] for d in to.index if pd.Timestamp(d) >= we.index[0] and (rw.index > pd.Timestamp(d)).any()}   # pre-2020-03 rebalances are outside the window (were all piled onto the first session)
     books = {"wheel only": rw}
     exm = pd.Series({m["date"]: m["exposure"] for m in M}).sort_index()
     for c, ci, iw, bf, mode in [(0.0038, 0.0005, "delta", 0.005, "entries/exits")]:

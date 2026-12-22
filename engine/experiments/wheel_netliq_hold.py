@@ -11,12 +11,13 @@ _i = BK.Backtest.__init__
 BK.Backtest.__init__ = lambda s, *a, **k: _i(s, *a, **{'end': '2026-12-16', **k})
 import pandas as pd
 from engine.experiments.wheel import stats
+from engine.experiments.income_etfs import total_return
 from engine.experiments.wheel_leads_combo import run, IS, OOS, sess, liq_up, edge, bt
 
 fs = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
 oos = lambda e: e[e.index >= e[IS].index[-1]]   # OOS from the last IS close: keeps the first 2024 session's return
 w = run()[0].pct_change().fillna(0)
-q = bt.t['QQQ'].close.reindex(sess).ffill().pct_change().fillna(0)   # price only, no dividends
+q = total_return('QQQ', '2019-12-01')[0].reindex(sess).ffill().pct_change().fillna(0)   # total return: the held shares get dividends
 on = liq_up.shift(1).fillna(False).astype(bool)                       # yesterday's signal for today's return
 books = {"wheel": w, "QQQ buy and hold": q, "QQQ on up wks, wheel else": q.where(on, w), "wheel on up wks, QQQ else": w.where(on, q),
          "QQQ on up wks, cash else": q.where(on, 0.0)}

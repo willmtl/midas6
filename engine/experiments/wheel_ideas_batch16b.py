@@ -537,7 +537,7 @@ def gamma(e0):
                         dlt = (rc.delta.iloc[0] + rp.delta.iloc[0]) * 100
                         if abs(dlt + h) > band * 100:
                             cost += abs(-dlt - h) * 0.01; h = -dlt
-                    hp += h * (S[days[j + 1]] - S[dd])
+                    hp += h * (S[days[j + 1]] - S[dd] + T.divs.get(days[j + 1], 0.0))   # shares held over an ex-date get / pay the cash dividend
                 cost += abs(h) * 0.01
                 row[f"b{band}"] = (payoff - deb + hp - cost) / deb
             res.append(row)
