@@ -14909,3 +14909,22 @@ Unfilled: A = skip the trade, B = buy that day's close. Exit +20% / 21 sessions 
 The trades that never dip are the best ones (open-entry result +6.4..+8.7 when the 1-2% limit does not fill), so skipping them (A)
 loses total points. B (limit 1-2% below the open, else buy at the close) beats the open entry slightly in both periods:
 +0.1..+0.2 / +0.3..+0.6 pts per trade, same win rate and tail. Small, not significance-tested; a plain open entry is ~as good.
+
+### 2026-12-22 Scanner shows volume; extra filters on 2% / 3% / 4% up days with volume >= 1.3x (scratchpad smallday.py, ST 1999+)
+Code: backend/swing_scanner.py now prints the signal day's volume vs its prior 50-day average on every line and marks 4%-day BUYs
+under 1.3x as LOW VOL (display only, nothing filtered; test_swing_scanner_vol.py).
+Filters at the signal close, on top of volume >= 1.3x (2nd-dip rules, 1.5x std floor; exit +20% / 21d / no stop). Per trade
+1999-2020 | 2021+ (n, mean, share <= -10%):
+| up day | volume only | + close > prior day high | + QQQ < its 20d | + both |
+|---|---|---|---|---|
+| 2% | 350 +4.55 12% / 99 +5.29 3% | 296 +4.78 9% / 92 +5.49 2% | 275 +5.00 / 64 +5.62 | 226 +5.51 8% / 59 +5.69 3% |
+| 3% | 336 +4.73 12% / 90 +5.02 3% | 287 +4.85 10% / 84 +5.26 2% | 266 +5.25 / 61 +5.52 | 221 +5.61 9% / 57 +5.64 4% |
+| 4% | 290 +5.51 11% / 60 +5.55 2% | 248 +5.80 9% / 57 +5.43 2% | 236 +5.69 / 42 +5.98 | 197 +6.17 9% / 39 +5.84 3% |
+- Close above the prior day's high: +0.1..+0.3 pt, fewer -10% losers (12 -> 9-10%), keeps ~85% of trades. Consistent.
+- QQQ below its 20d on the signal day: +0.2..+0.5 pt both periods, keeps ~70% (same washout effect as the hold/exit study).
+- Inconsistent (flip or hurt): RSI crossing above its 14-bar MA (2-3% days +0.3 / -0.3), RSI above its MA, MACD above / crossing
+  its signal (1999-2020 +2.7..+3.3 vs 2021+ +7..+8, n 14-55), close above 20d (n 15-24, flips), above EMA10 (worse), two up days
+  (worse), QQQ up that day (mixed), CLV < 0.9 (mixed), confirm entry (close > signal close within 3 sessions: worse 1999-2020,
+  +2.4..+3.0 vs +4.6..+5.5; the 2013+ mix_gate result did not hold back to 1999 on this list).
+Read: with volume + prior-high (+ optionally QQQ < 20d), 2% and 3% days earn about what the 4% day does per trade and give 1.5x the
+signals. Gains per added filter are small and there are many cells: PIT confirmation (TODO above) before any rule change.
