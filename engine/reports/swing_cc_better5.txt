@@ -1,0 +1,15 @@
+skip FISV_old 2020-03-19 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip RTN 2020-04-02 loop of ufunc does not support argument 0 of type float which has no callable log method
+skip XYZ 2021-12-29 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip XYZ 2023-10-16 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+rule                                       IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+RSI leg bid >= 0.4%                        IS calls  39 sum  +33.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   3 sum   +2.4 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+RSI leg bid >= 0.6%                        IS calls  31 sum  +30.4 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   2 sum   +1.9 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+RSI leg bid >= 0.8%                        IS calls  31 sum  +30.4 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   2 sum   +1.9 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+RSI leg bid >= 1.0%                        IS calls  31 sum  +30.4 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   2 sum   +1.9 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+green leg IV >= 0.8 x RV                   IS calls  41 sum  +26.5 big 52%->52% worst  -27.3 worst change  -3.8 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+green leg IV >= 1.0 x RV                   IS calls  30 sum  +21.8 big 52%->52% worst  -27.3 worst change  -0.2 | OOS calls   5 sum   +1.4 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+green leg IV >= 1.2 x RV                   IS calls  21 sum  +12.5 big 52%->52% worst  -28.1 worst change  -0.2 | OOS calls   5 sum   +1.4 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+green leg IV >= 1.5 x RV                   IS calls  18 sum  +10.7 big 52%->52% worst  -28.1 worst change  -0.9 | OOS calls   5 sum   +1.4 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+ Container deck-rotation-5df245-backend-run-a945f72f721f Creating 
+ Container deck-rotation-5df245-backend-run-a945f72f721f Created

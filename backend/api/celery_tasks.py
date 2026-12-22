@@ -29,7 +29,10 @@ def update_candles():
     from api.tasks import import_candles_eodhd_task
     logger.info("Starting hourly candle update (EODHD)")
     result = import_candles_eodhd_task()
+    if result is None:   # it bails with None (config missing): fail the task so frozen prices aren't a silent SUCCESS
+        raise RuntimeError("import_candles_eodhd_task returned None (config module not found)")
     logger.info("Hourly candle update complete: %s", result)
+    return result
 
 
 @shared_task
@@ -353,8 +356,7 @@ def run_backtest_lab():
     import subprocess
     script = "/app/backtest_concept.py"
     if not os.path.exists(script):
-        logger.error("run_backtest_lab: %s not found (mount it in docker-compose)", script)
-        return
+        raise RuntimeError(f"run_backtest_lab: {script} not found (mount it in docker-compose)")
     cmd = ["python", "-u", script]
     logger.info("run_backtest_lab: launching %s", " ".join(cmd))
     proc = subprocess.run(cmd, cwd="/app", capture_output=True, text=True, timeout=1800)
@@ -386,7 +388,7 @@ def _run_fetch(script, *args, timeout=3600):
     path = f"/app/{script}"
     if not os.path.exists(path):
         logger.error("_run_fetch: %s not found (mount it in docker-compose)", path)
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     cmd = ["python", "-u", path, *args]
     logger.info("_run_fetch: %s", " ".join(cmd))
     proc = subprocess.run(cmd, cwd="/app", capture_output=True, text=True, timeout=timeout)
@@ -492,7 +494,7 @@ def run_congress_study():
     BacktestResult[congress_study] (the script persists to DB itself)."""
     import subprocess, os
     if not os.path.exists("/app/congress_study.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/congress_study.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -506,7 +508,7 @@ def run_delisted_survivorship():
     BacktestResult[delisted_survivorship]."""
     import subprocess, os
     if not os.path.exists("/app/delisted_survivorship.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/delisted_survivorship.py"], cwd="/app",
                           capture_output=True, text=True, timeout=600)
     if proc.returncode != 0:
@@ -519,7 +521,7 @@ def run_darkpool_backtest():
     """Nightly: historical dark-pool equity-curve backtest → BacktestResult[darkpool_backtest]."""
     import subprocess, os
     if not os.path.exists("/app/darkpool_backtest.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/darkpool_backtest.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -532,7 +534,7 @@ def run_congress_backtest():
     """Nightly: legislator-trade equity-curve backtest → BacktestResult[congress_backtest]."""
     import subprocess, os
     if not os.path.exists("/app/congress_backtest.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/congress_backtest.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -545,7 +547,7 @@ def run_vol_shock_study():
     """Nightly: vol-normalized shock continuation study → BacktestResult[vol_shock_study]."""
     import subprocess, os
     if not os.path.exists("/app/vol_shock_study.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/vol_shock_study.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -560,7 +562,7 @@ def refresh_analyst_ratings():
     and the blend silently reverts to cheapest-P/B. --refresh re-fetches all (~1-2min)."""
     import subprocess, os
     if not os.path.exists("/app/backfill_analyst_ratings.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/backfill_analyst_ratings.py", "--refresh", "--workers", "10"],
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -576,7 +578,7 @@ def refresh_short_interest():
     signal stays current. --refresh re-fetches all (~1min)."""
     import subprocess, os
     if not os.path.exists("/app/backfill_short_interest.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/backfill_short_interest.py", "--refresh", "--workers", "10"],
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -589,7 +591,7 @@ def run_rotation_picks():
     """Nightly: live rotation-pick basket (cheapest-P/B in each top-momentum sector) → BacktestResult."""
     import subprocess, os
     if not os.path.exists("/app/rotation_pick_scan.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     env = {**os.environ, "EXPANDED_UNIVERSE": "1"}      # live picks use the fuller ETF pool (forward -> no survivorship risk)
     proc = subprocess.run(["python", "-u", "/app/rotation_pick_scan.py"], cwd="/app", env=env,
                           capture_output=True, text=True, timeout=1200)
@@ -604,7 +606,7 @@ def run_rotation_picks_regime():
     for comparison) → BacktestResult[rotation_picks_regime]. Same scan with ROTATION_REGIME=1."""
     import subprocess, os
     if not os.path.exists("/app/rotation_pick_scan.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     env = {**os.environ, "EXPANDED_UNIVERSE": "1", "ROTATION_REGIME": "1"}
     proc = subprocess.run(["python", "-u", "/app/rotation_pick_scan.py"], cwd="/app", env=env,
                           capture_output=True, text=True, timeout=1200)
@@ -619,7 +621,7 @@ def run_rotation_call():
     entry; commodity/foreign sleeves pick a producer/foreign name, else the ETF) → BacktestResult."""
     import subprocess, os
     if not os.path.exists("/app/rotation_call_scan.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     env = {**os.environ, "EXPANDED_UNIVERSE": "1"}      # live picks use the fuller ETF pool (forward -> no survivorship risk)
     proc = subprocess.run(["python", "-u", "/app/rotation_call_scan.py"], cwd="/app", env=env,
                           capture_output=True, text=True, timeout=1200)
@@ -634,7 +636,7 @@ def run_analyst_revision():
     Emits this month's top-quintile tgt_rev_3m picks → BacktestResult[analyst_revision_live]."""
     import subprocess, os
     if not os.path.exists("/app/analyst_revision_book.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     env = {**os.environ, "LIVE_BOOK": "1"}
     proc = subprocess.run(["python", "-u", "/app/analyst_revision_book.py"], cwd="/app", env=env,
                           capture_output=True, text=True, timeout=1800)
@@ -650,7 +652,7 @@ def refresh_expanded_universe():
     Backtests are unaffected — they deliberately stay on the frozen top-20. Read-only vs the DB."""
     import subprocess, os
     if not os.path.exists("/app/expand_holdings.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/expand_holdings.py"], cwd="/app", env={**os.environ},
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -666,7 +668,7 @@ def ensure_universe_data():
     brand-new constituent is otherwise gated out forever). Idempotent / fetch-only-missing → fast after week 1."""
     import subprocess, os
     if not os.path.exists("/app/ensure_universe_data.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/ensure_universe_data.py"], cwd="/app", env={**os.environ},
                           capture_output=True, text=True, timeout=5400)
     if proc.returncode != 0:
@@ -683,7 +685,7 @@ def refresh_finviz_universe():
     .data/finviz_universe.json. Idempotent, ~6min."""
     import subprocess, os
     if not os.path.exists("/app/scrape_finviz_universe.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/scrape_finviz_universe.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -698,7 +700,7 @@ def refresh_finviz_fundamentals():
     the missing set); brand-new listings each week are small/fast."""
     import subprocess, os
     if not os.path.exists("/app/backfill_finviz_fundamentals.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/backfill_finviz_fundamentals.py", "--jobs", "5"],
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=7200)
     if proc.returncode != 0:
@@ -713,7 +715,7 @@ def refresh_finviz_candles():
     only the missing set. No-op without EODHD_API_KEY."""
     import subprocess, os
     if not os.path.exists("/app/backfill_finviz_candles.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/backfill_finviz_candles.py", "--jobs", "8"],
                           cwd="/app", env={**os.environ}, capture_output=True, text=True, timeout=7200)
     if proc.returncode != 0:
@@ -727,7 +729,7 @@ def recompute_finviz_rotation():
     (feeds the Finviz tab of the flagship doc). The parallel version to the ETF flagship."""
     import subprocess, os
     if not os.path.exists("/app/finviz_rotation_study.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/finviz_rotation_study.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -742,7 +744,7 @@ def recompute_survivorship_flagship():
     rebalance) → weekly."""
     import subprocess, os
     if not os.path.exists("/app/survivorship_smallcap_study.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/survivorship_smallcap_study.py"], cwd="/app",
                           capture_output=True, text=True, timeout=5400)
     if proc.returncode != 0:
@@ -768,7 +770,7 @@ def forward_ledger_freeze():
     then forward_score.py scores every frozen month from raw closes -> forward_score.json."""
     import subprocess, os
     if not os.path.exists("/app/survivorship_smallcap_study.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     for cmd, env in ((["python", "-u", "survivorship_smallcap_study.py"], {**os.environ, "LIVE_PICK": "1"}),
                      (["python", "-u", "forward_score.py"], os.environ)):
         proc = subprocess.run(cmd, cwd="/app", env=env, capture_output=True, text=True, timeout=5400)
@@ -784,7 +786,7 @@ def rebuild_flagship_doc():
     for the Finviz tab, so run AFTER recompute_finviz_rotation. Writes .data/studies/flagship_history.html."""
     import subprocess, os
     if not os.path.exists("/app/flagship_doc_build.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     steps = [
         (["python", "-u", "/app/survivorship_smallcap_study.py"], {**os.environ, "FLAGSHIP_TRACE": "1"}, 5400),
         (["python", "-u", "/app/flagship_history_enrich.py"], {**os.environ}, 900),
@@ -805,7 +807,7 @@ def run_profitability_guard():
     Heavy (loads all candles) + slow-moving → weekly. → BacktestResult[profitability_guard]."""
     import subprocess, os
     if not os.path.exists("/app/profitability_guard_study.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/profitability_guard_study.py"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -819,7 +821,7 @@ def run_factor_lab():
     slow-moving → weekly. → BacktestResult[factor_lab]."""
     import subprocess, os
     if not os.path.exists("/app/factor_lab.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/factor_lab.py"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -833,7 +835,7 @@ def run_portfolio_blender():
     → BacktestResult[portfolio_blender]."""
     import subprocess, os
     if not os.path.exists("/app/portfolio_blender.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/portfolio_blender.py"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -846,7 +848,7 @@ def run_strategy_lab():
     """Weekly: strategy lab (can A/B beat C without rotation; do C's rules travel?). Heavy → weekly."""
     import subprocess, os
     if not os.path.exists("/app/strategy_lab.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/strategy_lab.py"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -859,7 +861,7 @@ def run_value_ranking():
     """Weekly: value-ranking lab (which value metric picks the best name). Heavy → weekly."""
     import subprocess, os
     if not os.path.exists("/app/value_ranking_lab.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/value_ranking_lab.py"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -873,7 +875,7 @@ def run_return_lab():
     regime overlays). Heavy → weekly. Script lives in backend/ so it's at /app/return_lab.py."""
     import subprocess, os
     if not os.path.exists("/app/return_lab.py"):
-        return {"error": "missing"}
+        raise RuntimeError("missing: /app/return_lab.py")
     proc = subprocess.run(["python", "-u", "/app/return_lab.py"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -885,7 +887,7 @@ def _run_backend_study(script):
     """Run a backend/ study script (already at /app) and log failure. Returns rc."""
     import subprocess, os
     if not os.path.exists(f"/app/{script}"):
-        return {"error": "missing", "script": script}
+        raise RuntimeError(f"missing: /app/{script}")
     proc = subprocess.run(["python", "-u", f"/app/{script}"], cwd="/app",
                           capture_output=True, text=True, timeout=1800)
     if proc.returncode != 0:
@@ -936,7 +938,7 @@ def run_signal_firing():
     After candles refresh; powers the grouped Studies 'firing now' column."""
     import subprocess, os
     if not os.path.exists("/app/signal_firing_scan.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     # timeout 2h: at the memory-safe --jobs 2 (script OOMs at jobs=4) the full 366-signal ×
     # ~1100-ticker scan runs >60min, so the old 3600s timed out nightly → SignalFiring went
     # stale (stuck Aug-2026). 7200s gives it headroom. See [[stock-sweep-memory-oom]].
@@ -963,7 +965,7 @@ def run_sortino_watchlist():
     for script, extra, args in steps:
         if not os.path.exists(script):
             logger.error("run_sortino_watchlist: %s not mounted", script)
-            return {"error": f"{script} not mounted"}
+            raise RuntimeError(f"{script} not mounted")
         proc = subprocess.run(["python", "-u", script, *args], cwd="/app",
                               env={**os.environ, **extra}, capture_output=True, text=True, timeout=3600)
         if proc.returncode != 0:
@@ -979,7 +981,7 @@ def run_ground_earnings():
     After the earnings (21:05) + financials (21:30) imports so the inputs are fresh."""
     import subprocess, os
     if not os.path.exists("/app/ground_earnings.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/ground_earnings.py"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -993,7 +995,7 @@ def run_burst_scan():
     Runs after the stock sweep (needs StockStudy short-horizon edges) + dark-pool/A-D jobs."""
     import subprocess, os
     if not os.path.exists("/app/burst_scan.py"):
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     proc = subprocess.run(["python", "-u", "/app/burst_scan.py", "--db", "--jobs", "4"], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:
@@ -1010,7 +1012,7 @@ def run_h4_c_live():
     import os, subprocess
     if not os.path.exists("/app/h4_c_live_scan.py"):
         logger.error("run_h4_c_live: /app/h4_c_live_scan.py not found (mount it)")
-        return {"error": "not mounted"}
+        raise RuntimeError("not mounted")   # was returned as SUCCESS: a missing script must show as FAILURE
     env = {**os.environ, "EXPANDED_UNIVERSE": "1"}
     proc = subprocess.run(["python", "-u", "/app/h4_c_live_scan.py"], cwd="/app", env=env,
                           capture_output=True, text=True, timeout=1200)
@@ -1051,8 +1053,7 @@ def run_backtest_decomp():
     import os, subprocess
     script = "/app/backtest_lowpb.py"
     if not os.path.exists(script):
-        logger.error("run_backtest_decomp: %s not found", script)
-        return
+        raise RuntimeError(f"run_backtest_decomp: {script} not found")
     proc = subprocess.run(["python", "-u", script], cwd="/app",
                           capture_output=True, text=True, timeout=3600)
     if proc.returncode != 0:

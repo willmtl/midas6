@@ -84,7 +84,7 @@ class Command(BaseCommand):
                         ticker=ticker, date=c["date"][:10], interval="1d",
                         open=c.get("open", 0), high=c.get("high", 0),
                         low=c.get("low", 0), close=c.get("close", 0),
-                        volume=c.get("volume", 0),
+                        volume=int(c.get("volume") or 0),   # null volume -> NOT NULL violation aborts the ticker's whole batch
                     ))
                 except Exception:
                     continue

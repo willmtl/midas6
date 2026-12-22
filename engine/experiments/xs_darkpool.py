@@ -32,12 +32,12 @@ for y in range(2021, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-02-01']   # + January: next-month return of names that leave the universe
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('v', b.volume)):   # shares as reported, like FINRA
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))   # member in year y only
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P["c"]["2020":]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -92,7 +92,7 @@ for k in list(SIGS)[:5]:
 nxt = (1 + r).groupby(mon).prod() - 1
 if c.index[-1] != c.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): no next-month return
     nxt = nxt.iloc[:-1]
-nxt = nxt.where(live.groupby(mon).any()).shift(-1)   # any(): names delisted mid-month keep their return to the last close
+nxt = nxt.shift(-1).where(live.groupby(mon).last())   # members at formation: leavers and mid-month delistings keep their return to the last close
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [2022+ | 2022-2023 | 2024+]")
 for lab, sig in SIGS.items():

@@ -1,7 +1,7 @@
 """The 15:00 0DTE index condor/spread (zerodte.py rows, IBKR fees inside) as an overlay on the final QQQ wheel: each
 session risk f of equity (width - credit) on the trade, P&L added to the wheel's daily return. The condor's margin is
 its max loss, paid from the wheel's idle cash / margin. Also the condor book alone. IS <= 2023, OOS 2024+.
-  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/zerodte_sleeve.py zerodte_SPXW_w10_f1.25"""
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/zerodte_sleeve.py zerodte_SPXW_w10_f1.25_5m"""
 import sys, dataclasses
 import pandas as pd
 from engine.backtest import Backtest

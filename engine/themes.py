@@ -263,7 +263,10 @@ def events(g, px):
     ev["labelled war events"] = g.index[g["event"].astype(str).str.strip() != ""]
     ev["tariff"] = spikes(tpu_daily().dropna(), z=2)
     tb = data._cached("gpr/tip_ief", lambda: yf.download(["TIP", "IEF"], start="2003-12-01", auto_adjust=True, progress=False)["Close"])
-    d = spikes(np.log(tb.TIP / tb.IEF).dropna().diff(20).dropna(), z=2, log=False)
+    s = np.log(tb.TIP / tb.IEF).dropna().diff(20).dropna()
+    d = spikes(s, z=2, log=False)
+    pos = s.index.searchsorted(d, "right")   # a price trigger fires at a close: the next session is the event day (as trig below)
+    d = s.index[pos[pos < len(s)]]
     rising = cpi_rising().reindex(d.to_period("M").to_timestamp()).fillna(False).values.astype(bool)
     ev["inflation fear, CPI rising"], ev["inflation fear, CPI not rising"] = d[rising], d[~rising]
     for lab, e in (("QE start / expansion", QE), ("taper", TAPER), ("QT start", QT), ("QT end / slowdown", QT_END)):
