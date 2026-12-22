@@ -14379,3 +14379,14 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - Verdicts that could flip: sleeve_sector_value (log ~2099, cheap beats ETF 9-11 pts), event_diagnosis (QE +8% 40d t 2.1). Rerun: those, top_pit 10/20/100 + reports/top10_pit (rebuild .cache/top*_pit.json and dependants), largecap_criteria, fed_speak, hivol_putwrite, insider_cluster/conviction, late_filing, activist_13d, cross_asset_tsmom, cross_asset_trend_stack, gap_up_search. Delete empty engine/.cache/finra weeks and current-period caches.
 - Checked fine: 44 stats((1+r).cumprod()) hits are daily or based at 1.0.
 - Noted: ttt_63_strike_pairs weekday==4 skips Thursday expiries; auditor_scan/month_seasonality2/4 host date; snapshot caches never refresh.
+
+## (130) 2026-12-22 bug sweep pass (pattern grep): backend/*.py + root scripts (33 fixes, 32 files, several LIVE)
+- pandas-3: `~x.shift(1).fillna(False)` stays object dtype; `~` gives -1/-2 so every "fresh cross" was just "state on". Fixed with `shift(1, fill_value=False)`: root entry_signal_study (LIVE study), studies.py:281 MACD great (LIVE), synthetic_ma_cross (LIVE), analyst_revision_book overlays, rotate_in_test, rsi_timing_synthetic, strategy_d_validate, survivorship_smallcap_study research rsi_cross/ha_flip, synthetic_ratio_study. sortino_ml_study NaN mcap floor.
+- Raw avail_date -> repaired: analyst_revision_book live() (LIVE picks may change), ttt_common.fundamentals (all ttt_*), sector_pe_bottom_scan, analyst_breadth_book, moneyflow_divergence_timeframes, fda_acceptance_book, fda_book, fda_runup_study, ps_baseline_study.
+- DD 1.0 base: a_curve, a_rs_curve, b_curve, putcall_gate_study.
+- survivorship_smallcap_study forward-ledger freeze uses NY date (LIVE; UTC could freeze a day early after 20:00 ET).
+- Atomic delete+insert: ensure_universe_data (LIVE beat), sync_etf_rosters, fetch_delisted_candles, fetch_delisted_growth. price_basis split cache atomic write (LIVE). strategy_g_scan no empty overwrite + atomic (LIVE).
+- Failed page != end: root fetch_short_interest keeps archive, si_fetch strict (LIVE nightly), root intraday_data.fetch_1h returns None instead of truncated frame (LIVE h4 scan cache).
+- opt_intersection_pit third_friday: Juneteenth observed Fri 18th. engine ttt_63_strike_pairs: Thursday monthly expiry when Friday is a holiday.
+- Rerun: analyst_revision_book live, studies recompute, entry_signal_study, synthetic_ma_cross, ttt_* series, sector_pe_bottom_scan; cited research above.
+- Noted: sharpe3_factors(2) clamp avail to pe+25d; h4_c_live_scan._refresh_4h overwrites 5y 4h cache with 1y; overlapping event t in ~10 diagnostic studies; ~190 research JSON writes non-atomic.

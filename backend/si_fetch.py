@@ -24,7 +24,7 @@ def main():
     tmp = OUT.with_suffix(".tmp")       # write aside: a failed/empty fetch must not wipe the existing file
     with tmp.open("w") as f:
         for i, tk in enumerate(names):
-            rows = _polygon_paginate("/stocks/v1/short-interest", cap=2000, ticker=tk,
+            rows = _polygon_paginate("/stocks/v1/short-interest", cap=2000, strict=True, ticker=tk,   # strict: no partial history
                                      limit=1000, order="asc", sort="settlement_date")
             if rows:
                 n_have += 1

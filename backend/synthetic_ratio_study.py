@@ -83,7 +83,7 @@ def signals(r):
             out[f"rsi{n}_os{int(lvl)}"] = (rsi.shift(1) < lvl) & (rsi >= lvl)   # cross UP through deep-oversold on RS line
     ha_o, ha_c = heikin_ashi_open(r["o"], r["h"], r["l"], r["c"])
     green = ha_c > ha_o
-    out["ha_flip_up"] = green & (~green.shift(1).fillna(False))
+    out["ha_flip_up"] = green & (~green.shift(1, fill_value=False))
     return out
 
 

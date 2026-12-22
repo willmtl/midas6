@@ -120,9 +120,11 @@ def main():
     for tk in miss_fund:
         good = _fund_rows_for(tk)
         if good:
-            FinancialReport.objects.filter(ticker=tk).delete()
-            FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
-                                                ignore_conflicts=True, batch_size=2000)
+            from django.db import transaction
+            with transaction.atomic():   # a failed insert must not leave the ticker wiped
+                FinancialReport.objects.filter(ticker=tk).delete()
+                FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
+                                                    ignore_conflicts=True, batch_size=2000)
             saved += len(good); names += 1
 
     # report residual coverage (point-lookups; no hypertable DISTINCT)

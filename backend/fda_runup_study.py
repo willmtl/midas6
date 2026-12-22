@@ -53,11 +53,13 @@ def load_close(tickers):
 
 def shares_index(tickers):
     m = {}
-    for tk, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
-            ).values_list("ticker", "avail_date", "shares_outstanding"):
-        m.setdefault(tk, []).append((pd.Timestamp(av), float(sh)))
+    for tk, pe, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
+            ).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        m.setdefault(tk, []).append((pe, av, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
     for tk in m:
-        m[tk].sort()
+        rows = m[tk]
+        m[tk] = sorted((pd.Timestamp(a), r[2]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows))
     return m
 
 

@@ -100,7 +100,7 @@ for tk in uni:
     f.iloc[[t[0] for t in trips], f.columns.get_loc("pine_buy")] = True
     mc = mcap_m[tk].reindex(idx, method="ffill") if (mcap_m is not None and tk in mcap_m.columns) else pd.Series(np.nan, idx)
     f["log_mcap"] = np.log10(mc)
-    keep = (f["since_x"] <= POST) & (pos >= WARM) & (idx >= START) & (dvol >= S.MINVOL) & ~(mc < MCAP_FLOOR) & f["y"].notna()
+    keep = (f["since_x"] <= POST) & (pos >= WARM) & (idx >= START) & (dvol >= S.MINVOL) & ((mc >= MCAP_FLOOR) if mcap_m is not None else True) & f["y"].notna()   # unknown mcap is not eligible (NaN used to pass the floor)
     f = f[keep]
     f["tk"] = tk
     rows.append(f)

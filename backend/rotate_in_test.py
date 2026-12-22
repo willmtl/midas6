@@ -48,7 +48,7 @@ def main():
         rsi = ta.momentum.rsi(c, window=10)
         rsi_sma = rsi.rolling(10).mean()
         above = rsi > rsi_sma
-        cross = above & (~above.shift(1).fillna(False)) & (rsi < 50)
+        cross = above & (~above.shift(1, fill_value=False)) & (rsi < 50)
         fresh3 = cross.rolling(3).max().fillna(0).astype(bool)
         ret = c.pct_change()
         pos = ret.clip(lower=0).rolling(10).sum()

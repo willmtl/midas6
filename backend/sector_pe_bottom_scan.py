@@ -133,6 +133,9 @@ fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_
     "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income", "revenue")))
 fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
 fr = fr[fr.period_end >= START - pd.DateOffset(years=2)].sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+fr["avail_date"] = pd.concat([repaired_avail_dates(g.period_end, g.avail_date) for _, g in fr.groupby("ticker")]) if len(fr) else fr.avail_date
+fr = fr[fr.avail_date <= pd.Timestamp(today)]
 
 px_p = f"{DATA_IN}/monthly_px.json"  # fetch_monthly_history.py: EODHD monthly from 2003; Candle only starts 2015-11
 hist = json.load(open(px_p)) if os.path.exists(px_p) and FREQ == "ME" and os.environ.get("HIST", "1") != "0" else {}
