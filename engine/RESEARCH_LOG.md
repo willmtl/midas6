@@ -14600,3 +14600,12 @@ held-up name; at most a weak tilt toward the names that fell. Agrees with earlie
 (2026-12-15 updown_beta_study: asym rank corr +0.03; top-asym names down-capture 133 next month), asymmetric beta in dip picks
 refuted (2026-12-19), residual drift z > 2 does not continue (147). Divergence size is predictable (earnings within 10 sessions,
 corr break) but direction is not. Caveat: survivor universe (flatters the fallers' rebound).
+
+### 2026-12-22 SPY big day, QQQ doesn't follow (scratchpad spyqqq.py, spyqqq2.py, Yahoo 1999+)
+Follow-up to the stock hold-up test, for QQQ vs SPY. Literal version (QQQ moves < 1/4 of its beta-implied move): too rare to
+test (SPY <= -2%: 3 of 296 days; <= -1.5%: 9 of 508). Relative version: on SPY |move| >= 1 / 1.5 / 2% days, the top 20% of
+QQQ's same-day residual (QQQ - beta*SPY, 252d beta lagged) in the opposite direction (QQQ held up on down days, lagged on
+up days) vs the bottom 20% (QQQ moved more). Next 1/5/21 sessions, QQQ raw and residual, halves <= 2012 / 2013+, events
+thinned to >= h sessions apart. **0 of 30 pass.** Down days: all |t| <= 1.1. Up days: QQQ lagging SPY then lags again in
+1999-2012 (1d -0.96, 5d -1.64 at >= 1%; t -2.1..-2.7) but not in 2013+ (-0.07 / +0.43, t <= 0.7). Agrees with (148): QQQ vs SPY
+direction is not predictable. Refuted.
