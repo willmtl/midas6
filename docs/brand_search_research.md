@@ -66,8 +66,9 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Prompt now includes films, TV shows, games and apps (brand = studio / franchise owner). Test on 99 no-brand
   queries (2026-12-22): every Minions query -> Illumination, Jurassic World Dominion -> Universal Pictures,
   'chick fil a gay' -> Chick-fil-A; people, places, news stay no brand. `query_brands --relabel` re-asks the no-brand
-  queries (rows updated, not deleted). The study's results above predate this: rerun after the relabel and
-  `brand_tickers`.
+  queries (rows updated, not deleted). Relabel done 2026-12-22 (2 batches, 59,467 queries): no brand 59,967 -> 51,460
+  (8,507 newly branded; all Minions queries -> Illumination). 6,763 brands, 3,019 new for `brand_tickers` (Opus, running).
+  The study's results above predate this: rerun after `brand_tickers`.
 
 ## Download operations (2026-12-21)
 - `sentiment` service start: the network was not up yet, so every outgoing call in the daily loop (transcripts,
