@@ -48,9 +48,11 @@ def sortino_trades(tuned_only=True):
         if not e.get("ticker") or not e.get("date"):
             continue
         hd = e.get("hold_days")
+        if e.get("fill_date") and hd:       # scanner fills the session after the signal; hold_days counts from the signal bar
+            hd -= 1
         if not hd or hd <= 0:
             continue
-        tr.append(dict(ticker=e["ticker"], entry=str(e["date"])[:10], hold_days=int(hd)))
+        tr.append(dict(ticker=e["ticker"], entry=str(e.get("fill_date") or e["date"])[:10], hold_days=int(hd)))
     return tr
 
 

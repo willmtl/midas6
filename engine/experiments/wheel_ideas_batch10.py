@@ -125,7 +125,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
             g = c[(c.dte == e) & (c.bid > 0)]
             if abs(e - 7) <= 3 and len(g):
                 a, b = g.iloc[(g.delta - 0.30).abs().argmin()], g.iloc[(g.delta - 0.15).abs().argmin()]
-                if b.strike > a.strike:
+                if b.strike > a.strike and pd.Timestamp(a.expiration) <= sess[-1]:   # expiry past the data end: skip (no settle at the last close)
                     n = max(1, int(WH.BCS * cash / ((b.strike - a.strike) * 100)))     # max loss = BCS x cash
                     cr = (mid(a) - mid(b)) * 100 * n - 2 * FEE * n
                     k = np.searchsorted(sess, a.expiration, side="right") - 1

@@ -13641,3 +13641,38 @@ Nothing rerun; reports from these files are stale (engine/reports/stack_vix13_ch
     - history.py stops on any HTTPError.
     - youtube brands spread() can push a share above 1.0 after lower() lengthens the text.
     - backfill picks the weekly top 50 by today's views (survivorship).
+
+## (67) 2026-12-22 bug sweep: live/celery/core fixes (user-approved "fix all listed")
+
+Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs a run, and the stored ETF flows need a refetch.
+- engine/experiments/wheel.py (core wheel, live replays):
+  - A short expiring after the data end used to be clamped to the last session and settled at the last close, producing a fake assigned/called-away entry or a fake "expired in profit". It now stays open and is marked.
+  - The pstop cooldown uses searchsorted.
+  - The live text-patch anchors were checked.
+  - The same fix went into the copies: qqq_wheel.py; wheel_ideas_batch10 (bcs leg skipped); wheel_ideas_batch6 (sess.index -> searchsorted).
+- backend/fetch_etf_flows.py (celery run_etf_flows):
+  - shares_out (as-reported) was multiplied by a split-adjusted close, and a split showed up as a fake (N-1)x creation. Flows now use the as-traded close, and the prior share count is rescaled across splits.
+  - The partial Dec month-end is dropped.
+  - The first run calls yfinance for uncached splits. Rows already stored keep the old fake flows until refetched.
+- backend/sortino_dd_scanner.py (celery via _sortino_cross_scan):
+  - Union-calendar bug: indicators, state machine, fills and forward returns are now computed on each name's own calendar.
+  - Entry is at the next session's open (else close). New fill_date/fill_px/fill_at columns; rt_ret and fwd are measured from the fill.
+  - Capacity books no longer reuse a slot for a same-day open fill.
+  - DD base 1 for the book and the benchmarks; benchmarks now start at the prior close.
+  - rt_ret bankruptcy check was dead code. Trips open on delisted names now close at the last bar, at -100% if the name went bankrupt.
+  - Readers updated: strategy_covered_overlay and _worst_dd now enter at the fill.
+- strategy_g.py (API):
+  - Partial-month fwd/spy_ret set to NaN.
+  - DD base 1.
+  - beat_spy ignores NaN months.
+  - latest_picks unchanged.
+- v2_strategy, deep_pool_study, bear_defense and analyst_revision_book: partial month dropped, DD base 1. analyst_revision_book live picks are unchanged.
+- return_lab:
+  - DD base 1; partial month dropped.
+  - COMBO picks its concentration by expanding walk-forward (24-month warmup).
+  - The payload adds combo.walk_forward and combo.stats_same_window. combo.stats is the old in-sample pick.
+- switch_books: worst month/year and no_best5 use complete periods only.
+- Left:
+  - etf_flow_study load_flow_shares still reads raw shares_out.
+  - Missing Polygon days collapse into one dated flow.
+  - Importing sortino_dd_scanner in the container fails because studies.py cannot create /app/.data/studies, so it is untested on real data.
