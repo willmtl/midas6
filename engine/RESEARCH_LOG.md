@@ -14346,3 +14346,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - 2 green + one more condition (day move, RSI, EMA ext, hour, trade up/down): all 11 lose IS (+10.8..+27.4 vs +34.9).
 - Strike +6% OTM instead of 0.20 delta, bid >= 0.8%: IS +44.3, OOS +2.4, ex-2020 +13.1 (rule +34.9 / +2.1 / +11.8). +5% gives +44.0 IS. First variant to beat the rule on all three.
 - Cost: IS worst trade -13.5 (rule -2.4), 3 trades hurt -17.2. 8.4 of the 9.4 extra IS pt are 2020. A trade-off (more premium, one bad tail), not a free gain.
+
+## (121) 2026-12-22 covered calls on the 4% day trades: hybrid strike max(0.20 delta, spot +m%) (`swing_wheel/swing_cc_hybrid.py`, report engine/reports/swing_cc_intraday.md)
+- max(0.20 delta, +5%), bid >= 0.8%: IS +35.5, OOS +2.8, worst trade -1.5, 0 OOS hurt (rule +34.9 / +2.1 / -2.4 / 1). ex-2020 +11.5 vs +11.8. Small, tail-safe improvement; new best rule.
+- The -13.5 of pure +6% OTM was FDX 2020-03-17; the hybrid removes it. Bid floor 0.5% loses with every hybrid.
