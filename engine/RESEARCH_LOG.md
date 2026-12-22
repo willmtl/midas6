@@ -13803,3 +13803,9 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - delay5 and positive-session starts are as bad as immediate. normvol and live are no different from holding: no difference with t > 2 in both halves.
 - Tails, H63 immediate minus none: q10 -0.18 IS / -0.11 OOS, mean without the top 5 -0.041 / -0.044. The loss is spread across events, not driven by one outlier.
 - Verdict: an ATM call written straight after assignment locks in the loss. The live rule's down-day calls are fine. No change. [report](reports/ttt_22_assignment_recovery.md)
+
+## (71) 2026-12-22 covered calls on the 4% day trades: can the rule do better? (`swing_wheel/swing_cc_better.py`, `swing_cc_better2.py`, report engine/reports/swing_cc_intraday.md)
+- Final rule of (61) uses bid >= 0.8% (not 0.7%): IS 46 calls +34.9 pt, OOS 6 calls +2.1, big share unchanged, worst change -2.4 / -0.7.
+- Delta 0.25/0.30: IS up to +53.9 but OOS -7..-12 and single trades cut up to 14 pt. Delta 0.10: +14.7 / +1.7, never hurts a trade.
+- 14 extra 1h/4h sale legs: with a bid floor they fire on the rule's own sales (no change); legs that add calls cut profit (IS +15..+29, day >= +5% -21.5).
+- Verdict: 0.20-delta rule unchanged.

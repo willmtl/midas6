@@ -2799,3 +2799,27 @@ Caveats:
 - Not adopted: after a > 3% burst, require bid >= 1% (4 calls, none after 2023).
 - EODHD caches (earnings, dividends, fred, bars) and stack_equity.csv were copied from other worktrees: the EODHD key
   is valid (paid) but its daily quota was used up on 2026-12-22 (100,000 / 100,000), hence the HTTP 402.
+
+## Covered calls: can the rule do better? (2026-12-22)
+Can the rule do better? (`swing_cc_better.py`, `swing_cc_better2.py`; buyback settlement, earnings skipped; sum of trade-return changes in pt, worst change of one trade)
+
+Strike delta x bid floor (same 1h timing):
+
+| variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule: 0.20, bid >= 0.8% | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| 0.10, bid >= 0.8% | 23 | +14.7 | 0 | 5 | +1.7 | 0 |
+| 0.15, bid >= 0.8% | 24 | +17.0 | 0 | 5 | +0.9 | -0.7 |
+| 0.25, bid >= 0.8% | 81 | +37.6 | -11.7 | 14 | -7.0 | -6.9 |
+| 0.25, bid >= 1.0% | 54 | +40.6 | -11.7 | 6 | +1.1 | -1.3 |
+| 0.30, bid >= 1.0% | 87 | +53.9 | -7.6 | 14 | -12.0 | -8.6 |
+| 2-green leg 0.20, RSI leg 0.30 | 46 | +37.7 | -2.4 | 6 | -2.0 | -2.4 |
+
+Higher delta wins IS, loses OOS and cuts single trades by up to 14 pt. 0.10 never hurt a trade (half the gain).
+
+Extra sale legs on top of the rule: none adds. With a bid floor they almost never fire outside the rule`s own sales
+(h1 RSI > 70, h4 RSI > 70/75, day >= +3%, EMA20 + 2 ATR, BB upper: IS +34.9..+35.4, OOS +2.1, same calls). Legs that do
+add calls cut profit: 1 green + bid >= 1.0% IS +28.3; 3 green + bid >= 0.6% IS +15.3 / OOS +0.6; h4 2 green + bid >= 0.8%
+IS +16.3 (worst change -11.5); day >= +5% any bid IS -21.5 (big share 52 -> 49%); any bar bid >= 1.5% IS +29.0.
+
+Verdict: the 0.20-delta rule stays. It sells about every third trade; the other sale moments tested give the premium back.
