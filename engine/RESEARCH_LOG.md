@@ -14197,3 +14197,4 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - data_fetcher/data_store: NY date for the daily-save key (UTC re-fetched every evening run); saved_at aware UTC.
 - Left: celery run_rotation_picks_regime sets ROTATION_REGIME which nothing reads (duplicate run, exits at pin gate); holiday month-end delays rebalance 1 session; get_4h no staleness check (guarded in h4_c_live_scan).
 - ACTION: rerun live_firing_scan --db, signal_firing_scan --db, burst_scan --db, regime_scan, h4_c_live_scan. rotation_picks exposure scaling shows at next month's publish (pin gate) unless BacktestResult[rotation_picks] cleared and rerun.
+- (107b) celery beat rotation-picks-regime-nightly unscheduled: ROTATION_REGIME is read nowhere, so it duplicated the live rotation_picks run (no comparison output). Task kept. ACTION: restart celery beat.
