@@ -14556,3 +14556,12 @@ SectorStockDrilldownView error bodies (UI-only style); wheel_flag_* `ffill().bfi
 entry date, path starts at entry = 1); forward/nearest merges (news_market_study bfill = next session after the event,
 spinoff cik->ticker map); every `sqrt(252)` annualization is on daily series; pandas-3 chained assignment / `.values`
 writes: none. No rerun needed.
+
+## (147) 2026-12-22 early detection of divergences: stock vs QQQ, stock vs SPY, QQQ vs SPY (`backend/discrepancy_signals.py`, `reports/discrepancy_signals.md`)
+User question: META up for weeks while QQQ fell, how to catch that early. PIT top-100 2017+, next-10-session targets, HAC t (lag 10), halves 2017-21 | 2022+, BH. 132 tests, 21 pass.
+- Direction is not predictable. Residual drift z>2 / z<-2 (beta-adjusted, 10d) does not continue: next-10 residual -0.06% / +0.15% vs QQQ (t -0.3 / 0.7), same vs SPY. Corr break, earnings, gap: no direction either.
+- Whether a stock will diverge is predictable. Earnings in the next 10 sessions: opposite-sign event (stock vs bench opposite ways, gap > 5%) +11.5 pts, t 14.5, both halves; |next10 residual| median 4.5% vs 2.7% off (q90 13.1 vs 8.5). 49% of 3-sigma 20d divergence episodes contain an earnings reaction (base 31%); the calendar flags 62% of them a median 16 sessions ahead. Corr break (20d corr - 252d median < -0.3): +3.4 pts opposite-sign vs QQQ (t 4.9), +2.0 vs SPY.
+- Market-wide dispersion is predictable: DSPX high (+6 pts share opposite-sign, t 6.3), trailing realized dispersion high (t 6.4), > 25% of members reporting, >= 3 megacaps reporting. DSPX adds little over realized dispersion (DSPX high & realized not high fails in 2022+, t 1.5).
+- Fails: cap-weight vs equal-weight gap (QQQ-QQEW, SPY-RSP z) predicts nothing; COR1M/COR3M low, with or without falling breadth, nothing; VXN/VIX high nothing. QQQ vs SPY: nothing predicts the spread (5 3-sigma episodes since 2017).
+- Residual |z|>2 is the fastest confirmation once it has started (fires ~10 sessions before the 20d 3-sigma crossing) but precision 8% and no forward edge: a monitor, not a trade.
+Use: alert = earnings within 10 sessions or corr break < -0.3 (divergence likely, size it / skip short-vol on the name), confirm with residual |z| > 2. Live 2026-12-21: META residual z +0.9 vs QQQ (20d +1.7), not flagged; AVGO, CSCO up, PFE, CRM down flagged; DSPX 96th pctile.
