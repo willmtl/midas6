@@ -14770,3 +14770,28 @@ Playbook exit stays. Hold harder when the stock or QQQ is washed out; a recovery
 Exit rules per trade (playbook +5.40 / +4.62, win 64% / 72%): stock > 20d -1.14 / -1.90 (t -2.7); QQQ > 20d -1.86 / -2.79;
 QQQ > 20d & < 200d -1.50 / -2.18; day 15+ -1.01 / -1.29; trade >= +10% -0.99 / -0.40; today's state -0.02 / -0.26 (t -0.8).
 Same conclusions with the 2021 split: playbook exit stays; early exits cost 1-3 pts per trade in both periods; today's state neutral.
+
+### 2026-12-22 17 early-exit rules on the 4% swing trades (scratchpad earlyexit.py, ST 1999+, 664 trades: 548 to 2020 / 116 2021+)
+Base: +20% target / 21d / no stop: per trade +5.40 / +4.62, win 64% / 72%, p5 -19.5 / -9.6, worst -41.3 / -17.9, 17.7 / 20.0 sessions.
+Each rule sells at the close of the first day it fires. Diff vs base per trade (t), 1999-2020 | 2021+; p5 / worst 2021+:
+| rule | 1999-2020 | 2021+ | p5 / worst 2021+ |
+|---|---|---|---|
+| close < 4% day low | -3.98 (-8.2) | -2.98 (-5.0) | -9.6 / -13.1 |
+| close < 4% day open | -4.41 (-8.9) | -3.23 (-4.8) | -9.3 / -13.1 |
+| close < entry -5% / -8% / -12% | -3.31 / -2.99 / -1.82 | -3.08 / -1.87 / -0.67 | -9.2 / -10.9 / -13.4 |
+| day 5 still < entry | -3.33 (-7.0) | -3.80 (-5.6) | -9.3 / -19.1 |
+| day 10 still < entry | -1.33 (-3.7) | -1.95 (-4.5) | -9.9 / -20.8 |
+| close < 10d low | -3.08 | -3.78 | -10.9 / -21.7 |
+| close < EMA5 after +5% | -3.43 | -1.02 (-1.8) | -9.4 / -17.9 |
+| close < EMA10 | -5.01 | -4.29 | **-5.3 / -10.0** |
+| RSI14 crosses below its MA (daily) | -2.46 | -3.14 | -11.2 / -22.4 |
+| MACD crosses below signal | -0.95 (-3.9) | -1.58 (-3.9) | -11.0 / -17.9 |
+| trail 2 / 3 ATR from high | -2.50 / -1.31 | -2.37 / -1.07 | -11.9 / -12.9 |
+| gave back half of a +8% gain | -2.58 (-7.2) | **-0.36 (-1.1)** | -9.6 / -17.9 |
+| QQQ closes < its 20d | -1.96 | -0.91 (-1.8) | -7.3 / -22.6 |
+| stock lags QQQ 5%+ since entry | -2.41 | -0.92 (-2.1) | -9.4 / -14.3 |
+Read: no rule helps. Every early exit loses 1-5 pts per trade in both periods (t -1..-9) and most do not even cut the 2021+ tail
+(p5 already -9.6; gaps). Only close < EMA10 cuts the tail (p5 -5.3, worst -10.0) at a cost of 4.3 pts per trade (mean +0.34).
+The trades that dip are the ones that later bounce: a price exit sells the dip the entry was built to buy.
+Downside control left to test: position size (N), and a hedge instead of an exit (protective put / put spread at entry, or QQQ
+put spread while QQQ is weak), which needs single-stock chains (other machine) or a QQQ-chain version here.
