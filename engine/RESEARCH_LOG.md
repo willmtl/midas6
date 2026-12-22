@@ -14350,3 +14350,8 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 ## (124) 2026-12-22 bug sweep: log-123 open items
 - swing_scanner.pit_top (LIVE scanner universe): $5B revenue year keyed on repaired avail_date (< period_end+10d -> period_end+45d, SQL). Rerun live scanner; universe may shift slightly.
 - fetch_candles_eodhd: per-ticker delete+bulk_create inside transaction.atomic().
+
+## (125) 2026-12-22 bug sweep: backend core/rotation (2 fixes, not live)
+- core fetch_fundamentals `_g`/`_gi`: yfinance "Infinity" stored as inf; int(inf) OverflowError dropped whole ticker. Now non-finite -> None. Optional: refetch to clear stored inf values.
+- core import_json `_import_studies`: no longer overwrites Study rows newer than the JSON file; stamps file mtime, nulls -> 0 defaults.
+- Checked clean: migrations vs models, manage.py check, celery schedule. Noted: Candle managed=False has no id column (all callers use ignore_conflicts); analyst/SI nightly beats (21:50/21:55 UTC) not chained before 22:00 chain (tight race).

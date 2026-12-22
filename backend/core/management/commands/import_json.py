@@ -4,6 +4,7 @@ Usage: python manage.py import_json [--studies-only] [--candles-only]
 """
 
 import json
+from datetime import datetime, timezone as dt_timezone
 from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -109,19 +110,29 @@ class Command(BaseCommand):
         studies = data.get("studies", [])
         self.stdout.write(f"Importing {len(studies)} studies...")
 
+        # results.json is a legacy export (studies.py now writes the DB directly): a row recomputed after the
+        # file was written must not be overwritten by its older stats (t_stat/eff_trades/avg_mae would also
+        # stay from the newer run and no longer match). Stamp imported rows with the file's own time.
+        file_time = datetime.fromtimestamp(studies_file.stat().st_mtime, tz=dt_timezone.utc)
+        newer = {(k, e) for k, e in Study.objects.filter(computed_at__gt=file_time)
+                 .values_list("signal_key", "exit_key")}
         created_count = 0
         updated_count = 0
+        skipped_count = 0
         for sd in studies:
+            if (sd.get("signal", ""), sd.get("exit", "")) in newer:
+                skipped_count += 1
+                continue
             fields = {
                 "name": sd.get("name", ""),
                 "signal_name": sd.get("signal_name", ""),
                 "exit_name": sd.get("exit_name", ""),
                 "category": sd.get("category", ""),
-                "total_trades": sd.get("total_trades", 0),
-                "avg_return": sd.get("avg_return", 0),
-                "win_rate": sd.get("win_rate", 0),
-                "avg_hold": sd.get("avg_hold", 0),
-                "sector_count": sd.get("sector_count", 0),
+                "total_trades": sd.get("total_trades") or 0,   # null (NaN on export) into a NOT NULL column aborted the import
+                "avg_return": sd.get("avg_return") or 0,
+                "win_rate": sd.get("win_rate") or 0,
+                "avg_hold": sd.get("avg_hold") or 0,
+                "sector_count": sd.get("sector_count") or 0,
                 "peak_day": sd.get("peak_day"),
                 "peak_avg": sd.get("peak_avg"),
                 "ret_90d": sd.get("ret_90d"),
@@ -136,7 +147,7 @@ class Command(BaseCommand):
                 "best_sectors": sd.get("best_sectors"),
                 "worst_sectors": sd.get("worst_sectors"),
                 "is_computed": True,
-                "computed_at": timezone.now(),
+                "computed_at": file_time,
             }
 
             study, created = Study.objects.update_or_create(
@@ -150,7 +161,7 @@ class Command(BaseCommand):
             else:
                 updated_count += 1
 
-        self.stdout.write(f"  {created_count} created, {updated_count} updated. Total: {Study.objects.count()}")
+        self.stdout.write(f"  {created_count} created, {updated_count} updated, {skipped_count} skipped (DB row newer than the file). Total: {Study.objects.count()}")
 
     def _import_trades(self):
         """Compute and import trades for all studies into the DB."""
