@@ -14977,3 +14977,10 @@ QQQ above 20d +6.3 | +2.1; up >= 5% at day 5 is a bad sign for holding on (-0.3 
 Read: the size of the move is set at entry by crash depth, not by later signals; -20..-40% drops are ~5% one-month trades.
 TODO (other machine, PIT): depth-tiered holds (-50%+: 63 sessions or a trail, -20..-40%: 21) and sizing (smaller in -50%+ for the
 tail) in the N=10 cash-switch portfolio, both periods.
+
+### 2026-12-22 Hold past day 21 when SPY is rallying? (letrun.pkl + SPY, trades still open at day 21, return day 21 -> 63)
+1999-2020 | 2021+ (n, stock mean, win): all 370 +5.0 62% | 100 +2.8 54%.
+SPY up >= 5% during the trade: 101 +7.5 73% | 44 +3.2 48%. SPY up >= 2% in the last week: 109 +6.8 | 22 -3.9 (win 32%).
+SPY within 2% of its 1y high at day 21: 40 +1.6 | 17 -2.7. SPY above its 50d: 147 +4.1 | 71 +1.9; below its 50d: 223 +5.7 | 29 +5.2.
+Read: a SPY rally is no reason to hold on. A strong SPY during the trade helped before 2021 only; SPY near its high or just up
+2% on the week is worse in 2021+; holding on pays more when SPY is still below its 50d (washout again). Keep the day-21 exit.
