@@ -3,7 +3,9 @@ Cluster rule: RSI14 first < 25 with the close >= 50% below its 252-day high, vol
 across ~500 (or ~1,500 incl. S&P 400/600) names in the 7 days up to the signal; buy next open, sell +10% limit or day-63 close, no stop.
 engine/reports/cluster_sleeve.csv (built from Yahoo OHLC, today's lists): per day f_<v> = fraction of equity in cluster trades, r_<v> = their return.
 Blends daily: switch = (1 - f) * wheel + f * cluster (money comes out of the wheel); margin = wheel + f * (cluster - T-bill) (wheel untouched,
-cluster on margin: check max f against the no-margin-call-on-a-10%-gap rule). IS <= 2023, OOS 2024+."""
+cluster on margin: check max f against the no-margin-call-on-a-10%-gap rule). x_<v> = excess-of-T-bill daily return of the
+low-drawdown book (<= 2 new names a day, slot x min(1, 20/VIX), short IWM = open positions; RESEARCH_LOG 2026-12-22), added to the wheel.
+IS <= 2023, OOS 2024+."""
 import dataclasses
 import pandas as pd
 from engine.backtest import Backtest
@@ -22,6 +24,9 @@ yr = lambda v: (v.groupby(v.index.year).last() / v.groupby(v.index.year).last().
 IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
 print(f"{'wheel alone':34s} {f(e)} | {f(e[IS])} | {f(e[OOS])}  2022 {yr(e).get(2022):5.1f}  2020 {yr(e).get(2020):5.1f}")
+for v in [c[2:] for c in S.columns if c.startswith('x_')]:   # hedged / VIX-scaled books: excess-of-T-bill return per unit of equity
+    m = eq(rw + S[f'x_{v}'])                               # overlay paid from the wheel's T-bill cash (needs idle cash or margin when assigned)
+    print(f"{'overlay ' + v:34s} {f(m)} | {f(m[IS])} | {f(m[OOS])}  2022 {yr(m).get(2022):5.1f}  2020 {yr(m).get(2020):5.1f}  corr {S[f'x_{v}'].corr(rw):.2f}")
 for v in [c[2:] for c in S.columns if c.startswith('f_')]:
     fr, rc = S[f'f_{v}'].clip(0, 1), S[f'r_{v}']
     print(f"{v:34s} avg in trades {fr.mean() * 100:4.1f}%  max {fr.max() * 100:5.1f}%  corr(cluster, wheel) on trade days {rc[fr > 0].corr(rw[fr > 0]):.2f}")
