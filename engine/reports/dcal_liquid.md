@@ -123,3 +123,11 @@ entry spread % of debit, quintile edges: 0.7% 1.8% 2.6% 3.6% 5.6% 24.1%
    gate tightest 40%: IS n   33 mean +0.22% med +5.23% win  55% top5/sum 1937%
                       OOS n   30 mean -0.24% med -1.86% win  47% top5/sum  nan%
 ```
+
+## Entry vs exit cost (2026-12-22, follow-up)
+Cost of natural vs mid, % of mid debit, per cycle:
+| | Entry mean / median | Exit mean / median |
+|---|---|---|
+| QQQ | 2.9% / 1.4% | 1.6% / 0.9% |
+| AAPL | 6.7% / 3.8% | 4.9% / 2.9% |
+TSLA not run (ThetaData session taken by another job). Exit is cheaper than entry: the 7d shorts settle at intrinsic (no spread), only the two ~23d longs are sold. Entry pays all four legs; its mean sits above the median because of a few wide high-vol weeks.
