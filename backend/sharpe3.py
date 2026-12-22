@@ -470,3 +470,20 @@ for L in ((60,), (250,), (60, 250)):
     kb = max(ks18, key=lambda k: sr((p4 + k * ct)["2020-03-03":"2022"]))
     pk = p4 + kb * ct; o = pk["2023":]
     print(f"IS-picked k {kb}: OOS {sr(o):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f}")
+
+# round 19: calendar / overnight anomalies (SPY QQQ IWM, yfinance OHLC). turn-of-month = last day + first 3 days; overnight = buy close sell open, 1 bp per side
+print("\n== round 19: calendar and overnight ==")
+O3 = yf.download("SPY QQQ IWM".split(), start="2015-01-01", progress=False, auto_adjust=True)
+R19 = {}
+for t in "SPY QQQ IWM".split():
+    c, o = O3["Close"][t], O3["Open"][t]
+    r = c.pct_change()
+    m = pd.Series(c.index.to_period("M"), index=c.index)
+    dn = m.groupby(m).cumcount(); last = m != m.shift(-1)
+    R19[f"{t} turn-of-month"] = r.where(last.shift(fill_value=False) | (dn < 3) & (dn > 0) | last, 0) - .0001 * (last | (dn == 2)).astype(int)
+    R19[f"{t} overnight"] = o / c.shift() - 1 - .0002
+R19 = pd.DataFrame(R19).reindex(w.index).fillna(0)
+for k in R19:
+    z = R19[k] * .1 / (R19[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
