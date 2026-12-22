@@ -6,3 +6,6 @@
 1-2%    OOS n   1 sum   +1.1 mean +1.13% worst   1.1 worthless 100%
 2-3%    IS  n   5 sum   +4.8 mean +0.96% worst   0.8 worthless 100%
 >3%     IS  n  22 sum   +8.1 mean +0.37% worst  -3.0 worthless  77%
+> 3% move, bid 0.7%-1.0%: n 18 sum +1.4 worst -3.0 worthless 72% OOS n 0
+> 3% move, bid 1.0%-1.5%: n 3 sum +3.2 worst 1.0 worthless 100% OOS n 0
+> 3% move, bid 1.5%-100.0%: n 1 sum +3.5 worst 3.5 worthless 100% OOS n 0

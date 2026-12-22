@@ -59,3 +59,7 @@ move (close / close 2 bars before - 1, overnight gap included; 4 OOS calls in th
 
 Median move 2.3%. Below 3% every call expired worthless; above 3% calls get hit sometimes but still pay on net,
 so a size cap would cut profit (-8.1 pt IS). Keep no size filter.
+
+Big bursts (> 3%) by bid: 0.7-1.0%: n 18, +1.4, 72% worthless, worst call -3.0; 1.0-1.5%: n 3, +3.2, all worthless;
+>= 1.5%: n 1, +3.5. After a > 3% burst a bid under 1% is roughly break-even with the only losing calls. Requiring
+bid >= 1% there would cut the tail for -1.4 pt IS, but has 4 calls and no OOS case: noted, not adopted.
