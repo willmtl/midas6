@@ -13692,6 +13692,7 @@ Left: vrp terciles full-sample (descriptive); top10_dip BEST picked on full-samp
 - Assigned (close < K) 197. Missed by a 15:45 OTM check (spot > K, close < K): 11 (IS 7, OOS 4).
 - Buffer 0.1%: 8 misses, acts on 11 expiries; 0.3%: 2 misses, acts on 37; 0.5%: 0 misses, acts on 61 (IS 29 / OOS 32). Same shape both halves.
 - Verdict: a 0.3-0.5% "treat as ITM" buffer on expiry day closes the 15:45-16:00 assignment gap at the cost of acting on ~3-5% of expiries. Cost of acting (roll/close price) not modelled: next step is pricing those 37-61 actions with 15:45 quotes (needs ThetaData).
+- **Brand spike: buy on the spike day (2026-12-22):** `engine/experiments/spike_day_entry.py`, report `engine/reports/spike_day_entry.txt`. Daily Trends for 7,601 events. 60d vs SPY median spike-day close -0.42, next-day -0.49, Monday after week -0.55; 2016+ -1.71/-1.81/-1.77; mean ex top 1% -0.64/-0.66/-0.66. Spike day to Monday median 0.00%. Entry timing doesn't matter. Reasons relabeled with a one-line why: earnings_stock/merger negative both periods, small-n positives; top winners are crashed sub-$5 stocks rebounding in 2009/2020. Details docs/brand_search_research.md.
 
 ## (66) 2026-12-22 bug sweep: batches r8-r9 (last of the never-swept files)
 
@@ -14083,3 +14084,83 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - **Calendar loses at natural fills**: c3 a1 m1 VIX>13 at natural 38.6 / -11.0 / 2.02 (OOS 1.74) < no calendar c0 a1 m1 39.3 / -9.3 / 2.15 (OOS 1.95). Mid 46.2 / 2.35; half-spread 42.4 / 2.18; break-even ~0.85 of the spread. c6 at natural 41.3 / -16.1 / 1.87.
 - **Without calendar and shells**: c0 a1 m1 39.3 / 2.15 / -9.3 (IS 2.29, OOS 1.95); + 4% sleeve 42.6 / 2.26 / -9.9 (IS 2.40, OOS 2.06). Wheel + sleeve 35.0 / 1.87.
 - Calendar only with patient limit orders near mid (<= quarter spread); otherwise drop it.
+## (96) 2026-12-22 bug sweep: engine/experiments ex_15 (wheel_s*-wheel_v*, wiki_views)
+- Leverage frontier clamp (1.0-2.0x in np.interp) mis-stated edges of overlays whose drawdown is shallower than 1.0x. Widened to 0.5-2.5x in wheel_struct_overlay (all gated ratio/BWB/jade overlay edges) and wheel_ten_checks frontier() (spread, spread2, fly, stress, corr).
+- Look-ahead: FRED VIXCLS/VXVCLS now .shift(1) in wheel_vixts (all backwardation/contango rows) and wheel_stress_rev (VIX-conditioned signals).
+- wheel_vwap part 2: QQQ share leg now total_return; DTB3 lagged.
+- wiki_views_moat: weekly views were summed Mon-Sun but traded at the Friday close (look-ahead). Now summed Fri-Thu (W-THU) and labelled on the Friday. The short side now uses total_return, and the partial last week is dropped. All Moat 2013 rows and placebos are stale.
+- wheel_strangle: nakedpage re-wrote engine/reports/qqq_wheel_naked_chart.json with the old "candidate" version. It now calls naked(), and the current file (refuted) is unchanged.
+- Left: wheel_synth_crash sim() has no $1 base and backfills IV with the full-sample median (shared, uniform); ten_checks leg_book uses a same-day equity divisor; take_adr fills at the same close with no cost (descriptive); tailrisk drops January delisters; ten2_options exits on a holiday expiry; stack_late worst month includes the partial month; wheel_synth_overlay grid clamps only at the high end.
+- Stale until rerun: struct_overlay, ten_checks (spread/spread2/fly/stress/corr), vixts, stress_rev, vwap part 2, wiki_views_moat.
+
+## (97) 2026-12-22 bug sweep: engine/experiments ex_16 (xs_*, xnd_xsp, zerodte_*)
+- xs monthly sorts (xs_52wk_low, xs_batch3, xs_batch4, xs_cgo, xs_darkpool, xs_daytime_reversal, xs_overnight_jumps, xs_price_delay, xs_volofvol): next-month returns were masked by month-m+1 membership. That dropped year-end universe leavers (Dec to Jan return) and mid-month delistings. Now: the loader keeps leavers' January bars, `live` covers year y only, and `nxt.shift(-1).where(live at formation)` is used. Fixes the "xs_* alive-at-month-end mask" item left open earlier.
+- xs_buy_lows, xs_pocket_vcp: c.shift(-h)/c forward returns were NaN for names that delisted or left the universe inside the window (the likely losers), which inflated the "buy fallen stocks" excess. They now exit at the last close (ffill), and the loader keeps leavers to Apr 15.
+- zerodte_breakeven_ic, zerodte_long: the book held only traded days, so the sqrt(252) Sharpe was inflated (about 1.3x in the 2021-May 2022 Mon/Wed/Fri span). Now reindexed onto all SPY sessions with 0 on no-trade days, and DD uses clip(lower=1). Also fixed the zerodte_long crash on 1-row quote frames.
+- xnd_xsp part (3): the weekly wing payoff was booked on the sale date, a week early. It is now booked at expiry. bid() also valued an expired long hedge at a later date's intrinsic; it now uses intrinsic at its own expiry. wheel_gate_hedges imports X.bid and gets the fix.
+- zerodte_sleeve: corrected the parquet name in the docstring.
+- Left: xiu_wheel_synth in-sample calibration (documented); xnd_xsp open hedge at the data end not marked; xs_price_delay needs 52 live weeks; zerodte SPXW Tue/Thu expiries May-Nov 2022 lost (fewer samples, no bias).
+- Stale until rerun: all 11 xs scripts (bugfix_reruns.md, things_to_try_triage.md buy_lows, ttt_8_registry.md overnight_jumps; "refuted" verdicts likely hold); zerodte_breakeven_ic and zerodte_long book Sharpe/DD; xnd_xsp part 3 overlay CAGR/DD; wheel_gate_hedges reused-hedge flows.
+
+## (98) 2026-12-22 bug sweep: engine/reports ex_17 (first 38 report scripts)
+- dip_sleeve, dip_ad, accel_ad (Mag 7 dip leg): the held QQQ/Mag 7 slot earned a price-only return (adj_close is split-adjusted only), which understated the sleeve against T-bills. It now uses total_return; the 30%-off-ATH trigger still uses price.
+- dd_ref "signal %days": the share was measured from the 2019 bar start instead of the backtest window. Now reindexed to bt.sessions.
+- Left: chart_html formats every non-Sharpe key as a percent (display only); book_combo/book_hold 2026 yearly row is a partial year with no label; fwd forward returns are price-only (uniform across buckets); attr repeats top/bottom-5 rows for ledgers under 10 tickers; call_edge ignores splits inside 7-day calls (documented); buy-hold benchmarks are price-only (known).
+- Stale until rerun: dip_sleeve sleeve and wheel+sleeve rows; dip_ad table; accel_ad second table; dd_ref.csv %days column.
+- 34/38 clean.
+
+## (99) 2026-12-22 bug sweep: engine/reports ex_18 (other 37 report scripts)
+- overnight.py: an inline comment swallowed the `da = ...` statement, so the script crashed with NameError. Fixed. It also now starts each ticker at config FIRST, so GE's 2023/2024 spin-offs (adj_close is split-adjusted only) no longer count as overnight crashes.
+- prevmonth.py: SPY and pooled monthly returns are now total return (they were price-only), pooled names start at FIRST, and the "34 names" label is now computed (37).
+- put_after_down, qqq_earn_straddle: the t-stat treated daily-entered, ~7-day-held overlapping trades as independent. It now uses n/5 effective observations (as qqq_after_drop does), so t falls ~2.2x and "significant" calls need rechecking.
+- Left: wheel_tod2 / wheel_tod_skew "held to expiry" t-stats also overlap (smaller effect, worth a look); top10_dip / one_dip price-only (caveated on page); mkt_pcr / vrp full-sample quintile cuts (descriptive).
+- Stale until rerun: overnight (never ran on current code), prevmonth tables, put_after_down t column, qqq_earn_straddle t_mid/t_short/t_rr.
+- 30/37 clean (some with notes).
+
+## (100) 2026-12-22 bug sweep: engine/live ex_19 (LIVE)
+- wheel_live allowed(): the window was hard-coded to 15:30-16:00 NY, so the wheel never traded on early closes while the backtest trades every close. It is now the last 30 min before CAL.session_close(today) (12:30-13:00 on early closes). It only takes effect if cron also launches the wheel at ~12:45 on early-close days (next one: 2026-12-24).
+- wheel_live put-sale state: since fc19b96a a parked draft returns 0, so the spot and bid at sale were never saved and +roll never checked hand-sent puts. A parked draft now saves state if the contract is not already saved. +roll iterates only over held shorts, so state for drafts never sent is inert. Puts sold before this fix have no entry and must be watched by hand.
+- wheel_live draft(), quote_puts: no longer crash when IB sends modelGreeks with delta/impliedVol None.
+- overlays_live A sleeve: after closing A on expiry day, the same run re-opened a new A in that session. The backtest (wheel_gated_put_check.path) opens it from the next session. Now blocked via a_closed.
+- overlays_live D sleeve: pick()'s short-leg snapshots could be >30 s old at send(), so the freshness check silently skipped D. The legs are now always re-quoted.
+- Left: no new put on expiry day (deliberate, collateral until settlement); morning_pm baseline row dropped when HOURS excludes 8 (cosmetic); morning research scripts use same-day close IV (documented).
+- Tests: 32 live tests pass (test_wheel_loop, test_wheel_live, test_overlays_run, test_overlays_live).
+
+## (101) 2026-12-22 bug sweep: core engine ex_20 + backend ex_21 (LIVE)
+- engine/themes.py events(): "inflation fear" spikes in the 20d change of log(TIP/IEF) are known only at the close, yet the event day was the trigger day, so the outcome included the same-day S&P move (look-ahead). They now map to the next session, like the price triggers in `trig`. Stale: themes __main__ (reports/themes_probs.html, inflation-fear tables), regimes __main__ (shock flags, pooled, survival), and the inflation/shock parts of risk_meter, rsi_ma_reversal, layer_timing and event_diagnosis. Not live.
+- Clean: backtest.py, portfolio.py, vol.py, regimes.py, run.py, tv.py (25 engine unit tests pass). Left as documented design: BS without a dividend yield, European pricing, the DTB3 basis, raw-close support level, reverse-split cash-in-lieu.
+- LIVE settings.py: DJANGO_DEBUG defaulted to "1" while nginx is published on port 3001, which exposed tracebacks and settings. It now defaults to "0". ALLOWED_HOSTS reads DJANGO_ALLOWED_HOSTS (default "*").
+- LIVE news_market_study: all-NaN group averages became NaN, which Postgres jsonb rejects, so the nightly study could crash. They are now None. The IV ffill is capped at 5 bars (it was unlimited, so stale IV was bucketed).
+- LIVE fetch_fundamentals and api/tasks.py (7 sites): date.today() ran on the container's UTC clock, so runs after ~20:00 ET used tomorrow's date (Fundamental.date look-ahead; candle bulk day and freshness cutoff). They now use the America/New_York date. fetch_fundamentals also prints and counts quarterly errors instead of silently passing.
+- LIVE import_json: a null volume aborted a ticker's bulk_create; it now uses `int(... or 0)`. celery update_candles reported SUCCESS when the import returned None (missing config); it now raises.
+- Left: ~30 celery tasks return {"error": "not mounted"} as SUCCESS (deliberate pattern); CORS_ALLOW_ALL_ORIGINS with unauthenticated POST endpoints (/api/refresh, /api/import/*), which needs auth/CSRF in views.py; SECRET_KEY dev fallback; QuarterlyEarnings.date is quarter-end, not the publish date (PIT users must lag it); yfinance dividendYield units vary by version.
+- Action: restart backend and celery. Fundamental rows written after ~20:00 ET carry the next day's date. Re-run run_news_event_study (optional).
+
+## (102) 2026-12-22 bug sweep: leftovers (LIVE celery, wheel put-cancel hook)
+- LIVE api/celery_tasks.py: 30 tasks returned {"error": "not mounted"} (plus "missing" in return_lab/_run_backend_study, a None return in run_backtest_lab/run_backtest_decomp, and run_sortino_watchlist), all recorded as SUCCESS while outputs went stale. They now raise RuntimeError, so the task shows FAILURE. No chains or views read these results.
+- LIVE api/tasks.py candle import: a failed per-ticker fetch (`except Exception: objs = []`) was counted as skipped with no trace. It is now logged with logger.warning.
+- engine/experiments/wheel.py: new `pcancel=None` hook mirroring ccancel. It cancels only next-session put fills, never same-close or exp_same fills. Default results are identical: 8 flag sets on a synthetic market matched equity, log and attrs.
+- wheel_batch16a item 8 (floor): the floor was folded into the puts mask as `~(LO.shift(-1) < S*(1-x))`, which with exp_same=True also blocked expiry-close fills using the next day's low (look-ahead). It now goes through pcancel. Not rerun (no QQQ cache; EODHD 402). Logged "refuted" very likely stands. Caveat: bars.low includes 15:50-16:00 after the 15:50 fill. Rerun: `python -m engine.experiments.wheel_batch16a` (replace the "=== 8" block of reports/wheel_batch16a.txt).
+- Not done: same-origin write guard and closing CORS on unauthenticated POST endpoints (blocked by permission; needs user approval).
+
+## (103) 2026-12-22 bug sweep: 4h bars binned on fixed UTC boundaries (LIVE h4_c)
+- intraday_data.resample_ohlc grouped 4h bars on 12/16/20 UTC: the split moved with DST and winter days got a 30-min 20:00 bar (SPY cache: 1249/1248/418 bars at 12/16/20 UTC). Now bins in America/New_York from 09:30: two bars per session (09:30-13:30, 13:30-16:00), DST-stable; labels stay UTC, same columns/unit/name. 8h/12h now = one bar per session (was a DST-dependent split).
+- rsi_4h_study day_label uses ceil(6.5/tf) bars per day. test_h4_study: session-aligned test + new resample_dst test (8/8 pass; test_h4_c_indicators 3/3, test_h4_c_upside 2/2).
+- Fix has no effect until the cache is rebuilt: get_4h returns cached files. Move .data/intraday/{4h,8h,12h} aside, refetch with ID.get_4h(t,5,True) for every ticker (EODHD key, ~1742 tickers), then rsi_4h_study.py --no-fetch. Do the cache loop before h4_c_live_scan runs (it refreshes with only 1y).
+- RERUN after rebuild: h4_study, h4_on_signals_study, rsi_4h_study, all h4_c_* (upside/indicators/conviction/enhance/ema/final/portfolio/regime/short/options/optstrat/fees/liquidfloor/volpick), h4_vol_*, backend/candle_ta_h4_study, backend/a_*.py. LIVE h4_c_live_scan: expected returns (h4_c_upside) and steep_4x weights (h4_c_enhance/ema) need recalibrating; RECENT_BARS=2 now = exactly one session; ev_open_gap now always the 09:30-13:30 bar.
+
+## (96) 2026-12-22 covered calls on the 4% day trades: one call at the target, rule refinements (`swing_wheel/swing_cc_target.py`, `swing_cc_target_hold.py`, `swing_cc_better3.py`, report engine/reports/swing_cc_intraday.md)
+- One call per trade at entry +10..+25%, about 1 month: IS -347..-82 pt, OOS -138..-13 (held to expiry: +25% OOS +23, IS -96). Losses come from trades that hit the target. Refuted.
+- Skip sales when the trade is up >= 15/10/5%: IS +31.1/+29.2/+22.5 vs the rule's +34.9. At 10% and above, no trade loses to a call (worst change 0.0 IS/OOS).
+- Lower bid floor (0.4/0.6%) while the trade is below entry: IS +32.0/+34.4. No gain.
+
+## (97) 2026-12-22 covered calls on the 4% day trades: early buyback while the call is still in profit (`swing_wheel/swing_cc_defend.py`, report engine/reports/swing_cc_intraday.md)
+- Buy back once the stock is up 1-4% from the sale (or 33-75% of the way to the strike) while the ask is below the sale bid: IS +22.4..+31.6, OOS +0.1..+1.2 vs hold +34.9 / +2.1. The worst change stays -2.4. Refuted: hold to expiry.
+
+## (98) 2026-12-22 covered calls on the 4% day trades: delta 0.25/0.30 plus skip-when-up (`swing_wheel/swing_cc_better4.py`, report engine/reports/swing_cc_intraday.md)
+- Skipping sales once the trade is up 10%/5% does not fix the higher deltas: the worst change stays -11.7 at 0.25, and every 0.30 variant loses OOS (-3.8..-25.4). The 0.20 rule stands.
+
+## (99) 2026-12-22 covered calls on the 4% day trades: RSI-leg bid floor, IV/RV gate, full check of skip-when-up (`swing_wheel/swing_cc_better5.py`, `swing_cc_skip10.py`, report engine/reports/swing_cc_intraday.md)
+- RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
+- Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
+- 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.

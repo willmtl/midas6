@@ -30,12 +30,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-04-15']   # + ~70 sessions: forward returns of names that leave the universe
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))   # member in year y only
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2016':]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -56,7 +56,7 @@ vcp = tt & (rng(10).shift(1) / rng(60).shift(1) < 0.35) & (c > c.rolling(20).max
 S = {'trend template, any day (control)': tt, 'pocket pivot': pp, 'pocket pivot in trend template': pp & tt,
      'VCP breakout on volume': vcp, '20-day high breakout in trend template (no VCP, no volume)': tt & (c > c.rolling(20).max().shift(1))}
 for h in (5, 20, 60):
-    fwd = c.shift(-h) / c - 1
+    fwd = c.ffill().shift(-h) / c - 1   # delisted inside the window: out at the last close
     bm = (1 + rm).rolling(h).apply(np.prod, raw=True).shift(-h) - 1
     ex = fwd.sub(bm, axis=0)
     for lab, s in S.items():

@@ -1,0 +1,28 @@
+7601 events with a spike day. Spike weekday: {'Sat': 1421, 'Sun': 1390, 'Fri': 1327, 'Thu': 1025, 'Wed': 912, 'Tue': 851, 'Mon': 675}
+
+60 trading days vs SPY, %. mean ex top 1% = mean without the best 1% (no-average rule: tails split).
+all
+                        n  median  mean  mean ex top 1%  win %  >= +20% %  <= -20% %
+spike day close    7455.0   -0.42  0.50           -0.64  48.61       9.86       9.23
+next day close     7453.0   -0.49  0.44           -0.66  48.53       9.77       9.51
+Monday after week  7450.0   -0.55  0.43           -0.66  48.58       9.80       9.53 
+
+before 2016
+                        n  median  mean  mean ex top 1%  win %  >= +20% %  <= -20% %
+spike day close    3579.0    0.66  1.76            0.73  51.97       9.50       6.40
+next day close     3579.0    0.82  1.83            0.84  52.58       9.56       6.65
+Monday after week  3578.0    0.91  1.91            0.86  52.46       9.73       6.68 
+
+2016+
+                        n  median  mean  mean ex top 1%  win %  >= +20% %  <= -20% %
+spike day close    3876.0   -1.71 -0.68           -1.90  45.51      10.19      11.84
+next day close     3874.0   -1.81 -0.85           -2.03  44.79       9.96      12.16
+Monday after week  3872.0   -1.77 -0.93           -2.07  44.99       9.87      12.16 
+
+breakout >= 2500%
+                       n  median  mean  mean ex top 1%  win %  >= +20% %  <= -20% %
+spike day close    359.0   -1.14 -1.56           -2.32  46.80       8.64       8.64
+next day close     359.0   -1.27 -1.17           -1.95  47.08       7.80       8.91
+Monday after week  358.0   -1.02 -1.14           -1.89  46.37       8.66       9.78 
+
+stock vs SPY from spike-day close to the Monday entry: median +0.00%, mean +0.04%, up 31% (n 7601)

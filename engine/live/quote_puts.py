@@ -35,9 +35,10 @@ else:
     mv = mid(call) + mid(put[atm])
     print(f"{a.sym} {spot:.2f}  {a.exp} ATM {atm} straddle mid {mv:.2f} ({mv / spot:.2%})  range {spot - mv:.2f}-{spot + mv:.2f}")
 for k, t in sorted(put.items()):
-    d = t.modelGreeks.delta if t.modelGreeks else float("nan")
+    g = t.modelGreeks
+    d = g.delta if g and g.delta is not None else float("nan")       # IBKR sends greeks with None fields before the model runs
     if abs(abs(d) - a.delta) <= 0.08:
-        print(f"P {k:g} bid {t.bid} ask {t.ask} mid {mid(t):.2f} delta {d:.3f} iv {t.modelGreeks.impliedVol:.1%}")
+        print(f"P {k:g} bid {t.bid} ask {t.ask} mid {mid(t):.2f} delta {d:.3f} iv {g.impliedVol if g.impliedVol is not None else float('nan'):.1%}")
 for v in ib.accountSummary():
     if v.tag in ("TotalCashValue", "NetLiquidation", "ExcessLiquidity", "BuyingPower") and v.currency == "USD":
         print(v.tag, v.value)
