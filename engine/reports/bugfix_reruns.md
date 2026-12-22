@@ -136,3 +136,16 @@ Baseline "final wheel" 25.87/1.49/-11.12 (IS 30.82/1.68, OOS 19.75/1.23); round 
 - mid_lev: leverage still trims Sharpe (1.25x 1.46, 1.5x 1.44, 2x 1.41); mid fills add ~0.1-0.3 CAGR only. Unchanged.
 - roll_untested: ATR rolls 24.73/1.38, 27.44/1.44 (DD -16.3), 21.60/1.15; +1 put on resale 26.50/1.50 (+0.01 Sharpe, within noise,
   OOS 19.68/1.25); roll up 1/2/3% 1.37/1.11/1.33. None adopted, unchanged.
+
+### QQQ wheel gate / knob reruns (ThetaData QUOTE=15:50, base 25.87/1.49/-11.12)
+All cols [all | IS | OOS]; none now beats the base on Sharpe by more than noise, so no verdict changes.
+- knob_edges: live 25.4/1.46/-14.2 (was 31.3/1.84). Call delta 0.40-0.55 a plateau (1.46-1.49, 0.55 DD -10.9), 0.60 1.39.
+  DTE 7 still the peak (5 1.13, 6 1.36, 8 1.28, 9 1.28). Fill 0.3-0.6 flat (1.45-1.47).
+- ema_gate: sma150 1.30, sma200 1.24, ema25/50 1.16, ema50/100 1.39, ema100/200 1.42, ema50/200 1.40. All below base; refuted.
+- ad_gate: ad63<0 1.33, obv21<0 1.08, ad-tilted deltas 1.31/1.43/1.48. Refuted.
+- ha_gate_final: gate n4 18.54/1.43 vs base at same DD 27.56/1.48. Refuted.
+- dd_gate_final: sizing variants fixed $210k 1.49, quarterly 1.50, fixed $420k 1.51 (lower CAGR); within noise, unchanged.
+- extra_put_boot: put 0.10 x2 1.56 vs wheel 1.53, P(Sharpe > wheel) 68% (not 95%); bull put 35%. Unchanged: not adopted.
+- wheel_ten: put-spread hedges 1.48-1.50, edge -0.2..+1.35 CAGR, pay in 2020-03 and lose in 2022. Unchanged.
+- morning_pm: 8h base 32.87/1.77; morning gates 1.77-1.79, hedges 1.69-1.79, gap gates 1.09-1.61. Nothing adds. Unchanged.
+- held_spread_tiltfix: tilt rules lose to fixed 2 (mean edge -14.71 / -7.96 vs -6.02). Unchanged.
