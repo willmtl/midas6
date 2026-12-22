@@ -13263,3 +13263,6 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
   - Strongest: breadth200 in its low quintile -> P(low5 < -3%) +0.27 / +0.17 (t 7.9 / 3.7). Also breadth50 low, VIX high, VIX/VIX3M high and VIX 5d rise.
   - Vol clustering, not edge. The overlapping 5-day windows inflate the t-stats.
   - Left: whether breadth adds anything beyond VIX as a put-delta gate (needs a wheel run).
+
+## 2026-12-22 D only when liquid (entry-spread gate)
+`dcal_liquid.py`, QQQ/AAPL/TSLA: trading only the tightest 20%/40% entry-spread weeks does not help. QQQ quintiles are not in order (the widest-spread weeks earn the most at mid); the OOS gain from the 40% gate rests on its top 5 weeks and on spreads tightening after 2024; IS median at natural 0.0. AAPL/TSLA get worse with the gate. Refuted. QQQ D always-on: +4.6/+3.3 mid, +2.3/+1.1 half, ~0 natural (mean/median per cycle). The fill price is the lever. Report: `reports/dcal_liquid.md`. Also: `mag7_dcal.py` main loop is now under `__main__`.
