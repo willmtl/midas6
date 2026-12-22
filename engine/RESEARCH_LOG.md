@@ -11284,8 +11284,14 @@ Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: 
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
 
+## 2026-12-22 brand_tickers waste + study crash
+- Opus leaves out unknown brands (2 of 20 obscure answered); they were re-asked every run: now saved with owners [] once. After relabel mapped 3,744 -> 4,538 brands, 2,322 unknown. New ticker with None/0 closes crashed broken(): cast to numbers, zero/missing close = bad print.
+
+## 2026-12-22 Brand spikes: why people searched (sources)
+- Trends related rising queries around the spike week work for old weeks (chipotle 2015 -> e coli). EODHD news empty before ~2018 (CMG 2015, RT 2009). Details: docs/brand_search_research.md.
+
 ## 2026-12-22 Brand query labels: films/shows were "no brand"
-- Haiku prompt excluded shows; 59,967 of 84,501 queries no brand (minions movie, jurassic world dominion). Prompt fixed (films, TV, games, apps -> studio/owner); `query_brands --relabel` running. Study results predate it: rerun after relabel + brand_tickers. YouTube trending page via proxy: empty (retired), backfill still needs the Data API key. Details: docs/brand_search_research.md.
+- Haiku prompt excluded shows; 59,967 of 84,501 queries no brand (minions movie, jurassic world dominion). Prompt fixed (films, TV, games, apps -> studio/owner); `query_brands --relabel` done: 8,507 queries newly branded (no brand 59,967 -> 51,460), 3,019 new brands to brand_tickers. Study results predate it: rerun after relabel + brand_tickers. YouTube trending page via proxy: empty (retired), backfill still needs the Data API key. Details: docs/brand_search_research.md.
 
 ## 2026-12-21 Brand search spikes (Google Trends) -> stock: refuted; data and pipeline fixes
 
@@ -13266,3 +13272,49 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
 
 ## 2026-12-22 D only when liquid (entry-spread gate)
 `dcal_liquid.py`, QQQ/AAPL/TSLA: trading only the tightest 20%/40% entry-spread weeks does not help. QQQ quintiles are not in order (the widest-spread weeks earn the most at mid); the OOS gain from the 40% gate rests on its top 5 weeks and on spreads tightening after 2024; IS median at natural 0.0. AAPL/TSLA get worse with the gate. Refuted. QQQ D always-on: +4.6/+3.3 mid, +2.3/+1.1 half, ~0 natural (mean/median per cycle). The fill price is the lever. Report: `reports/dcal_liquid.md`. Also: `mag7_dcal.py` main loop is now under `__main__`.
+## (57) 2026-12-22 flagship forward-score audit (`docs/flagship_audit.md`, `reports/flagship_audit_run.md`)
+- No production `forward_ledger.jsonl` / `forward_score.json` on this host. The freeze has never written here, and `live_flagship_picks.json` was last written 2026-10-29. Stand-in: replay of the 122-month trace (2016-08..2026-11) scored from `core_candle` closes to 2026-12-11.
+- Old scorer (1544725) was badly wrong:
+  - Raw weight sums average 6.3 (median 7, max 15), so every month was magnified about 6x.
+  - Median month +19.5% vs +3.9% corrected; worst -118%; compounded equity went negative.
+  - Normalisation is almost the whole effect (mean -24.7pp/month). Exposure adds max 12.7pp (2021-01).
+- Corrected scorer (6e6cd06) at formation-close timing vs engine:
+  - Full: Sharpe 1.94 / Omega 5.56 vs 1.92 / 5.43; +29,514% vs +26,994%.
+  - IS 2020-23: Sharpe 1.75 vs 1.70.
+  - OOS 2024+: Sharpe 2.48 vs 2.43.
+  - The basis gap is a median 0.00pp; the largest gaps are weekend month-end entry shifts.
+- Big wins: dropping the top 5 months gives +7,076% (engine +6,792%). IS +181%, OOS +166% ex-top-5.
+- Scheduled freeze (day 1 23:30 UTC -> day-2 close entry) costs:
+  - Sharpe 1.94 -> 1.78 full, 1.75 -> 1.64 IS, 2.48 -> 2.29 OOS.
+  - Omega 5.56 -> 4.93; win rate 71% -> 65%.
+  - The live record should trail the backtest by about this much (schedule effect, not decay).
+- **fixed** `forward_score.py`: TSX names were marked on NYSE sessions, so Canadian holidays nulled the whole compounded record. They now mark at the last XTSE session (`mark_day`). Provisional months 5 -> 2 (formation timing), 10 -> 3 (scheduled).
+- **fixed** `flagship_checks.basket_risk`: weight-None picks and TSX holidays voided the month. Coverage 106 -> 119/122.
+- Synchronized loss from entry vs old `basket_mae`: median -2.1% vs -5.4%, worst -24.8% vs -28.5%. Peak drawdown (separate) is median -5.9%, worst -28.3%.
+- Tests: 10/10 in container (+3.5% audit example at 3 weight scales, TSX holiday, weight-None).
+- Ticked 1a, 2, 3, 5, 6, 7. Blocked:
+  - 1b: no production ledger.
+  - 4: no verified corporate-action settlement source (MNDT cash takeout 2022-09 unresolved); TSX names score in CAD vs the engine's USD.
+  - 8: beat schedules nothing by default and `forward-ledger-monthly` is not in ACTIVE_JOBS; operator decision, settings unchanged.
+- Left: `flagship_history.json` partial last month (user decision).
+
+## (58) 2026-12-22 things_to_try.md backlog: triage + 16 local-data tests (`reports/things_to_try_triage.md`, `reports/ttt_*.md`, `backend/ttt_*.py`)
+- Triage of the open lines, items 47-58 excluded (ThetaData queue): 10 already answered by earlier entries, 16 run, 30 blocked (21 need ThetaData chains), 15 not done (time-box or engineering: 6, 8, 9, 10, 59, ...).
+- Pass rule: same sign and |t| > 2 in both halves (IS 2020-23 / OOS 2024+) plus BH q < 0.10. Nothing adoptable.
+- Refuted:
+  - 11 failed breakdown: 21-session excess -1.3 / -0.1
+  - 12 bad-news immunity: -0.10 / -0.63
+  - 13 good-news rejection: +1.18 (t 2.0) / -0.18
+  - 14 second wave: the sign flips between halves
+  - 15 quiet accumulation: no effect
+  - 17 former leader: 63-session -0.5 / -7.9 (t -2.35), q 0.14
+  - 18 revenue acceleration: no effect
+  - 31 news vs price: no effect
+  - 39 recovery sequencing: 4 episodes, leave-one-out mostly negative
+- 35 earnings quality: 63-session penalty -1.2 (t -3.3) / -0.9 (t -2.5), a nominal pass. It fails on non-overlapping subsamples, and as a veto on the value book it does not pass. Lead only.
+- 23 staggered rotation: return = the mean of the 4 anchors, but it removes anchor luck (ETF IS CAGR 6.9-16.4 by anchor). Its "beats the worst anchor" is ex-post selection, not counted.
+- 24 ranking margins: turnover 10.9x to 3.5x/yr (ETFs) and 11.7x to 6.6x/yr (stocks), no significant return change. Cost-saving candidate.
+- Inconclusive: 16 panic strength (3 OOS episodes) and 46 signal expiration (weak base signal).
+- 62 announcement-time stamps (stock part): the wrong window gives a median 3-4 pt reaction error and flips the sign about half the time.
+- 68 the earnings jump inflates 20d realised vol for exactly 20 sessions.
+- Needs ThetaData: 19-22, 40, 41, 47-58, 61, 63-67, option parts of 62/68.

@@ -30,6 +30,21 @@ class ForwardTest(unittest.TestCase):
         self.assertEqual(score([book((4, 1))], unequal, "2026-12-01")["total"], 0.08)
         self.assertEqual(score([book(())], price, "2026-12-01")["total"], 0)
 
+    def test_audit_example_and_scale(self):
+        def marks(t, d):                       # A +10%, B -5%
+            return 100 if d == "2026-11-30" else (110 if t == "A" else 95)
+        for weights in [(4, 1), (8, 2), (0.4, 0.1)]:
+            self.assertAlmostEqual(score([book(weights, 0.5)], marks, "2026-12-01")["total"], 0.035)
+
+    def test_tsx_holiday_mark(self):
+        b = dict(date="2024-06-28", recorded_at="2024-06-28T16:00:00Z", exposure=1,
+                 picks=[dict(ticker="CS.TO", weight=1)])
+        def marks(t, d):                       # TSX shut 2024-07-01 (Canada Day); NYSE open
+            return {"2024-06-28": 100, "2024-07-02": 120}.get(d) if t == "CS.TO" else 100
+        result = score([b], marks, "2024-07-01")
+        self.assertEqual(result["total"], 0)
+        self.assertFalse(result["months"][0]["provisional"])
+
     def test_late_freeze_and_early_close(self):
         self.assertEqual(entry_day(book()), "2026-11-30")
         self.assertEqual(completed_day(pd.Timestamp("2026-11-27T17:00Z")), "2026-11-25")
@@ -74,6 +89,8 @@ class ForwardTest(unittest.TestCase):
         data["A"]["Close"] = [100, 120, 120]
         self.assertEqual(risk()[0], 0)
         self.assertAlmostEqual(risk()[1], 1 / 1.2 - 1)
+        dropped = dict(book(), picks=book()["picks"] + [dict(ticker="C", weight=None)])
+        self.assertEqual(basket_risk(dropped, data, {}, days, *days[[0, -1]]), risk())
         del data["A"]
         self.assertEqual(risk(), (None, None))
 
