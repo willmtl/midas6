@@ -11284,6 +11284,20 @@ Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: 
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
 
+## 2026-12-22 Brand query labels: films/shows were "no brand"
+- Haiku prompt excluded shows; 59,967 of 84,501 queries no brand (minions movie, jurassic world dominion). Prompt fixed (films, TV, games, apps -> studio/owner); `query_brands --relabel` running. Study results predate it: rerun after relabel + brand_tickers. YouTube trending page via proxy: empty (retired), backfill still needs the Data API key. Details: docs/brand_search_research.md.
+
+## 2026-12-21 Brand search spikes (Google Trends) -> stock: refuted; data and pipeline fixes
+
+Full notes: `docs/brand_search_research.md`. Reports: `engine/reports/{breakout_entry,pre_spike}.txt`, `brand_dashboard.html`.
+10,567 events / 1,084 tickers, 2004..2026. 60d vs SPY mean/median/win: baseline same names +0.8/-0.8/47%;
+all spikes +0.5/-0.7/48% (t 2.2); breakout >=2500% -0.9/-1.1/46%. EPS beat 67.7% vs 66.8% baseline. Breakout
+entry offset 5 (tradable) med -1.1, hindsight offset -5 med -0.7: the move, if any, is before the spike is known.
+Fixes (all in the doc): reused symbols, `broken()` replaces the >5x drop that removed real winners (AMC), EPS y/y
+by date, atomic parquet cache, cut-off Claude answers retried, video brand spread, paid re-buys of failed batch
+items, backfill all-music weeks refetched, interest scale mixing, music outside category 10 (348 videos deleted,
+backup `engine/reports/backup/music_videos_removed.json`).
+
 ## 2026-12-21 Avoiding bad playbook trades
 
 Playbook on the point-in-time top 100, 2017+ (464 trades). bad = ≤ −10%, big = ≥ +20% (target). Features at the signal close,
@@ -11973,6 +11987,8 @@ IS, 11.8% vs 8.8% OOS, 13.5% vs 10.7% SPY, maxDD -33 / -32% vs -53 / -51%; loses
 9.9% / -22%. Presidential yr3 Nov-Apr 22-24% down both halves. Refuted: January barometer (faded OOS), turn-of-month
 (90% of IS return, 39% OOS), decennial digits, momentum quintiles (tails only = vol regime), naive-Bayes all-feature
 score (AUC OOS 0.54), 3-month U/N/D patterns. Now: SPY Nov close 730.54 vs 10m MA 727.82, no flag.
+Tail split: 60d vs SPY >= +20% 9.8% vs <= -20% 9.5%; the +0.47 mean is all top 1% (RT 2009, DENN 2004, AMC 2021,
+GME 2020); without it -0.69. Pre-2020 median +0.10, 2020+ median -2.30. Brands new to the lists: 60d median -1.1.
   - vs live stack (S2.36; IS 2.57 / OOS 2.20): best overlay, IS-picked, is stack + 0.6 MR K5 above 200d + 0.15 BTC 20d trend: all 2.60, IS 2.89, OOS 2.38, CAGR 61%, DD -12%.
     - Better in 5 of 7 years (worse in 2022: 3.25→2.62). Without the 10 best days: 2.31 vs 2.05.
     - Blend 0.6 stack / 0.4 MR: OOS 2.22. TSMOM weight 0. TLT+GLD S2.10.

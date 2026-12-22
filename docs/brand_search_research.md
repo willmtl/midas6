@@ -1,0 +1,87 @@
+# Brand search spikes (Google Trends) and brand videos (YouTube)
+
+Scripts: `engine/experiments/brand_trend_earnings.py` (events, earnings, returns), `breakout_entry.py` (entry offsets),
+`pre_spike.py` (before the spike), `brand_dashboard.py` (`engine/reports/brand_dashboard.html`).
+Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly top/rising lists per category since
+2004), `querybrand` (Claude labels query -> brand), `brandticker` (Claude Opus owner history), `youtube_video`.
+
+## Design
+- Event: brand in a weekly *rising* list. Stock = owner as of the spike week. Entry = first close after the spike
+  week (week is known by Sunday; no look-ahead). Same ticker within 90 days = one event.
+- Returns split-adjusted, minus SPY. Baseline: every 4th Monday of the same tickers.
+- Earnings: first report after the spike week; beat = EPS > estimate; yoy = EPS > same quarter a year earlier
+  (matched by date ±45 days, not 4 rows back: EODHD skips quarters).
+- Price filter `broken()`: drop a window with a trading pause over 30 days (reused symbol, e.g. BBBY) or a one-day
+  move over 5x either way (bad print: SSNLF 2000x, BBI 9.6x, TOM 656x). Real big moves stay (AMC 4x, 2021-01-27).
+  Same filter for events and baseline.
+
+## Results (2026-12-21 run, all fixes below)
+10,567 events, 1,084 tickers, 2004-01-05 .. 2026-12-07 (36 tickers skipped: HTTP 404).
+
+60 trading days vs SPY (mean / median / % above SPY / t):
+| group | n | mean | median | win | t |
+|---|---|---|---|---|---|
+| baseline, same names | 210,188 | +0.8 | -0.8 | 47% | 8.5 |
+| all spikes | 10,567 | +0.5 | -0.7 | 48% | 2.2 |
+| breakout (rising >= 2500%) | 502 | -0.9 | -1.1 | 46% | -1.2 |
+
+- EPS beat 67.7% after spikes vs 66.8% baseline; yoy up 62.6% vs 60.6%. No earnings edge.
+- Best high within 60d: median +10.8% for spikes and baseline alike; +20% before -20%: 24% both.
+- Breakout entry offset (trading days from the spike-week Monday; 5 = tradable next Monday), 60d vs SPY med/mean:
+  -5 (hindsight) -0.7/+2.0, 0 -0.8/+1.5, 5 -1.1/-0.6, 10 -1.1/-0.3, 20 -0.1/+0.3. Whatever move there is happens
+  before the spike is known. Removing GOOGL changes nothing.
+- Tails (60d vs SPY, 10,359 events with 60d data): >= +20% 1,011 (9.8%), <= -20% 989 (9.5%), >= +100% 40.
+  Mean +0.47 comes only from the top 1% (their mean +114.8%: Ruby Tuesday 2009 +445, Denny's 2004 +252, AMC 2021
+  +251, GameStop 2020 +239); without them -0.69. Median -0.70. Worst: MoviePass/HMNY 2018 -107.
+- By period: before 2020 mean +0.82 / median +0.10 (n 7,067); 2020+ mean -0.29 / median -2.30 (n 3,292).
+- Pre-spike (`pre_spike.txt`): brand new to the lists (not in any list 1-4 weeks before) 60d median -1.1 vs -0.1 for
+  brands seen before; breakout new brands -1.3. The week before and the spike week are up 50% / 50% of the time:
+  no run-up to front-run. Biggest week-before moves are meme/penny names (MGT 2016 +504%, NKLA 2020, LUNR 2024).
+- Verdict: refuted. Spikes are no better than the same names on random Mondays; breakouts are worse once the spike is public.
+
+## Engineering findings (bugs found and fixed, 2026-12-21)
+- Reused ticker symbols mapped events to the wrong company: owner history by date + `broken()` pause check.
+- `gap()` / `abs(ex) > 5` filter dropped real 500%+ winners (AMC); replaced by `broken()`, same rule in baseline.
+- EPS y/y compared 4 rows back; EODHD skips quarters -> now by date (`merge_asof`, both keys `datetime64[ns]`,
+  pandas `MergeError` on us vs s units otherwise).
+- Breakout cutoff was 5000% in some summaries, 2500% in others: 2500% everywhere.
+- Dashboard JS sort used `parseFloat` (read 2020-12-21 as 2020) and sorted blanks first.
+- `engine/data.py` parquet cache now written atomically (a killed run left broken files). 0 corrupt files found.
+- Haiku/Opus answers cut off at `max_tokens` were saved as "no brand": now skipped and retried.
+- Video brand `spread()`: no transcript gave count 0 ("never said"); now unknown. `\b` missed names ending in a symbol
+  (Yahoo!). 195 stored videos recomputed.
+- `brands` command re-bought (paid) its own failed videos in every following batch of a run: now skipped within a
+  run. Null product / non-string brand from Haiku crashed it.
+- `transcripts`: single-thread run crashed on proxy errors; a video deleted mid-run crashed `save(update_fields)`.
+- `history`: a week without a related-queries widget burned proxy requests every run; now stored as `none`.
+- `backfill` counted only weeks with stored non-trending videos as done: all-music weeks (nothing stored) were
+  refetched every run (101 quota units each). Now a `BackfilledWeek` table (migration 0004).
+- `interest`: each fetch rescales the 5-year series; older weeks kept the old scale. Now older weeks are rescaled by the overlap with the new fetch (main's fix, kept at merge 2026-12-22).
+- Music: category 10 was filtered, but artists upload under Entertainment etc. `youtube.api.is_music` (bracketed
+  Official Video/Audio/Lyric tags, VEVO channels; reaction videos kept) now filters trending, Kaggle import and
+  backfill. 348 stored music videos (+2,041 trending rows) deleted; backup
+  `engine/reports/backup/music_videos_removed.json`.
+- Query labels: the Haiku prompt excluded "shows", so film/TV queries were mostly "no brand" ('minions movie',
+  'minions 3', 'jurassic world dominion'; only 'minions' -> Illumination). 59,967 of 84,501 queries had no brand.
+  Prompt now includes films, TV shows, games and apps (brand = studio / franchise owner). Test on 99 no-brand
+  queries (2026-12-22): every Minions query -> Illumination, Jurassic World Dominion -> Universal Pictures,
+  'chick fil a gay' -> Chick-fil-A; people, places, news stay no brand. `query_brands --relabel` re-asks the no-brand
+  queries (rows updated, not deleted). The study's results above predate this: rerun after the relabel and
+  `brand_tickers`.
+
+## Download operations (2026-12-21)
+- `sentiment` service start: the network was not up yet, so every outgoing call in the daily loop (transcripts,
+  brand_tickers, interest) got "Connection refused", then the loop slept 4h. Transient; later connections work.
+- ProtonVPN exit IP is blocked by YouTube (`IpBlocked` on the first video): no transcripts through the VPN.
+- Through the IPRoyal rotating proxy (`proxy.env`, `--threads 8`): 10M+ view videos: 367 transcripts fetched in
+  two passes, 236 without captions, 134 still blocked after 6 tries each (about 1 in 5 attempts passes).
+  Haiku labels (batch msgbatch_01GnVa49Wv3imvhqiDQKbpov): 364 of 367 labeled, 3 failed (retried next run).
+  The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
+
+## Open items
+- YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy
+  route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired
+  the Trending page in 2025), and the web search has no date-range filter, so past weeks' top videos need the Data API.
+- `interest` refetches brands with no data every run (wastes requests only).
+- `brand_tickers` re-asks Opus every run for brands it left out.
+- No unit test for `broken()`.
