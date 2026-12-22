@@ -11284,6 +11284,9 @@ Full-sample t clears 3.4 at 15:50 but OOS 2024+ is flat (-0.04) and n is small: 
 
 data.chain_at: a whole-chain reply that fails to decode ("Corrupt FIT data") is refetched per expiration; an expiration that still fails is skipped and logged. Seen only with the old API key or THREADS>1; the 15:50 VXX fetch with the new key needed no skips.
 
+## 2026-12-22 brand_tickers waste + study crash
+- Opus leaves out unknown brands (2 of 20 obscure answered); they were re-asked every run: now saved with owners [] once. After relabel mapped 3,744 -> 4,538 brands, 2,322 unknown. New ticker with None/0 closes crashed broken(): cast to numbers, zero/missing close = bad print.
+
 ## 2026-12-22 Brand spikes: why people searched (sources)
 - Trends related rising queries around the spike week work for old weeks (chipotle 2015 -> e coli). EODHD news empty before ~2018 (CMG 2015, RT 2009). Details: docs/brand_search_research.md.
 

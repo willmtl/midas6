@@ -79,6 +79,12 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Haiku labels (batch msgbatch_01GnVa49Wv3imvhqiDQKbpov): 364 of 367 labeled, 3 failed (retried next run).
   The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
 
+- `brand_tickers` after the relabel (2026-12-22): 3,203 brands asked, mapped 3,744 -> 4,538; 2,322 still without owners.
+  Opus leaves out brands it doesn't know (test group of 20 obscure brands: 2 answered, both private), and those were
+  re-asked (paid) every run. Now a complete answer saves the left-out ones with owners [] ("model did not know"), not re-asked.
+- Study crash after the new mappings: a ticker's close held None / 0 (object dtype, ZeroDivisionError in `broken()`).
+  Prices now cast to numbers; a zero or missing close counts as a bad print in `broken()`.
+
 ## Why people searched (sources tested 2026-12-22)
 - Google Trends rising related queries for the brand in a 3-week window around the spike, through the IPRoyal proxy:
   works for old weeks. chipotle 2015-10-25..2015-11-14 -> 'chipotle e coli', 'chipotle outbreak' (Breakout).
@@ -89,5 +95,5 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired
   the Trending page in 2025), and the web search has no date-range filter, so past weeks' top videos need the Data API.
 - `interest` refetches brands with no data every run (wastes requests only).
-- `brand_tickers` re-asks Opus every run for brands it left out.
+- (fixed 2026-12-22) `brand_tickers` re-asked Opus every run for brands it left out.
 - No unit test for `broken()`.

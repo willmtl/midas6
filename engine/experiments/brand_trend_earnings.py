@@ -30,10 +30,11 @@ spy = data.bars('SPY', start=START)['adj_close']
 
 def broken(px, a, z):
     """Days a..z hold a trading pause over 30 days (often a reused symbol: BBBY, Bed Bath to 2023, Beyond from 2025)
-    or a one-day move over 5x either way (bad print or symbol switch: SSNLF 2000x, BBI 9.6x; AMC's real 4x day passes)."""
+    or a one-day move over 5x either way (bad print or symbol switch: SSNLF 2000x, BBI 9.6x; AMC's real 4x day passes).
+    A zero or missing close counts as a bad print."""
     w = px.iloc[max(a, 0):min(z, len(px) - 1) + 1]
     r = w / w.shift()
-    return w.index.to_series().diff().max() > pd.Timedelta(days=30) or ((r > 5) | (r < .2)).any()
+    return w.index.to_series().diff().max() > pd.Timedelta(days=30) or ((r > 5) | (r < .2)).any() or not (w > 0).all()
 
 
 def fwd(px, i):
@@ -53,6 +54,7 @@ rows, base_ret, base_earn = [], [], []
 for tk, g in ev.groupby('ticker'):
     try:
         b = data.bars(tk, start=START)
+        b = b.assign(**{k: pd.to_numeric(b[k]) for k in ('adj_close', 'adj_high', 'adj_low')})   # some sources hold None: object dtype
         px = b['adj_close']
         er = data.earnings(tk).dropna(subset=['report_date', 'eps_actual'])
     except Exception as e:
