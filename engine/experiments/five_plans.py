@@ -2,12 +2,13 @@
 1-3-2, synthetic long + short call. SPY and QQQ, 2020-03 to 2026-12, legs from the EOD chain (max DTE in the cache
 is 44-60, so no LEAPS: the PMCP long leg is the ~55-day 0.80 put, a diagonal proxy that is rolled with each short put).
 One trade at a time per ticker and plan. Fill 'mid': entries and profit targets at mid, stops and time exits at bid/ask
-(market order); fill 'ba': everything at bid/ask. Legs without a quote are valued at intrinsic. P&L per trade in % of
+(market order); fill 'ba': everything at bid/ask. Legs without a quote carry their last quote (intrinsic at expiry). P&L per trade in % of
 spot and of capital (max loss at expiry for the defined-risk ones, the net debit for the PMCP, 20% of spot for the big
 lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on the signal day.
 Arg `roll`: tested short leg (|delta| >= .5) rolled out ~40 DTE, same strike or .25 delta, once per leg; `roll@exp` rolls a short leg still ITM on its last session instead. Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
 20% of spot as capital.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more|hold|gates|roll|rich]"""
+import os
 import dataclasses, sys, numpy as np, pandas as pd
 from engine import data
 from engine.backtest import Backtest, pick
@@ -98,7 +99,8 @@ def run(tk, p, fill, gate=None, roll=None):
             o = leg(t, f, r, sel, dte)
             if o is None:
                 break
-            L.append(dict(right=r, strike=o.strike, expiration=o.expiration, q=q, e=mid(o), ba=o.ask if q > 0 else o.bid))
+            L.append(dict(right=r, strike=o.strike, expiration=o.expiration, q=q, e=mid(o), ba=o.ask if q > 0 else o.bid,
+                          last=(mid(o), o.bid if q > 0 else o.ask, o.delta)))
         if len(L) < len(p['legs']):
             i += 1; continue
         tried += 1
@@ -116,9 +118,13 @@ def run(tk, p, fill, gate=None, roll=None):
                 if roll and 'set' not in l and d >= l['expiration']:
                     l['set'] = intr(l['right'], l['strike'], x)
             m = [quote(t, bt, d, l) if d < l['expiration'] else None for l in L]
-            v = [l['set'] if 'set' in l else mid(o) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
-            vb = [l['set'] if 'set' in l else (o.bid if l['q'] > 0 else o.ask) if o is not None else intr(l['right'], l['strike'], x) for o, l in zip(m, L)]
-            dl = [o.delta if o is not None else float(intr(l['right'], l['strike'], x) > 0) for o, l in zip(m, L)]
+            for o, l in zip(m, L):              # unquoted before expiry: carry the leg's last quote (intrinsic only at/after expiry)
+                if o is not None:
+                    l['last'] = (mid(o), o.bid if l['q'] > 0 else o.ask, o.delta)
+            lq = [l['last'] if o is None and d < l['expiration'] else None for o, l in zip(m, L)]
+            v = [l['set'] if 'set' in l else mid(o) if o is not None else c[0] if c else intr(l['right'], l['strike'], x) for o, l, c in zip(m, L, lq)]
+            vb = [l['set'] if 'set' in l else (o.bid if l['q'] > 0 else o.ask) if o is not None else c[1] if c else intr(l['right'], l['strike'], x) for o, l, c in zip(m, L, lq)]
+            dl = [o.delta if o is not None else c[2] if c else float(intr(l['right'], l['strike'], x) > 0) for o, l, c in zip(m, L, lq)]
             pm, pb = sum(l['q'] * a for l, a in zip(L, v)) - cost, sum(l['q'] * a for l, a in zip(L, vb)) - cost
             if roll:                            # tested short leg (|delta| >= .5; 'x' = ITM on its last session): buy back at the ask, sell the new one; once per leg
                 for k, (l, o) in enumerate(zip(L, m)):
@@ -128,7 +134,7 @@ def run(tk, p, fill, gate=None, roll=None):
                         if n is None:
                             continue
                         cost += -l['q'] * o.ask + l['q'] * (mid(n) if fill == 'mid' else n.bid)
-                        L[k] = dict(right=l['right'], strike=n.strike, expiration=n.expiration, q=l['q'], e=mid(n), rolled=True)
+                        L[k] = dict(right=l['right'], strike=n.strike, expiration=n.expiration, q=l['q'], e=mid(n), rolled=True, last=(mid(n), n.ask, n.delta))
                         v[k], vb[k], dl[k] = mid(n), n.ask, n.delta
                 pm, pb = sum(l['q'] * a for l, a in zip(L, v)) - cost, sum(l['q'] * a for l, a in zip(L, vb)) - cost
                 exp = max(l['expiration'] for l in L)
@@ -247,6 +253,9 @@ for name, p in PLANS.items():
                 if len(g):
                     out.append(dict(plan=name, tk=tk, fill=fill, cut=cut, **summ(g), tried=tried, exits=r.why.value_counts().to_dict() if cut == 'all' else ''))
 o = pd.DataFrame(out)
-o.round(3).to_csv(f"engine/reports/five_plans{'_more' if 'more' in sys.argv else ''}.csv", index=False)
+_dst = f"engine/reports/five_plans{'_more' if 'more' in sys.argv else ''}.csv"
+_tmp = str(_dst) + ".tmp"
+o.round(3).to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 pd.set_option('display.width', 300); pd.set_option('display.max_colwidth', 60)
 print(o.round(2).to_string(index=False))

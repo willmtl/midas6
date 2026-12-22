@@ -15,7 +15,13 @@ PAIRS = {"QYLD": "QQQ", "JEPQ": "QQQ", "QQQI": "QQQ", "XYLD": "SPY", "JEPI": "SP
 def total_return(tk, start="2013-01-01"):
     b = data.bars(tk, start)
     d = data.dividends(tk)
-    div = d.groupby(pd.to_datetime(d.ex_dividend_date)).cash_amount.sum().reindex(b.index, fill_value=0) if len(d) else 0
+    if len(d):   # an ex-date that is not one of the bars' sessions (holiday-dated record, missing bar) counts on the next session
+        ex = pd.to_datetime(d.ex_dividend_date)
+        pos = b.index.searchsorted(ex)
+        ok = (ex >= b.index[0]).to_numpy() & (pos < len(b))
+        div = d.cash_amount[ok].groupby(b.index[pos[ok]]).sum().reindex(b.index, fill_value=0)
+    else:
+        div = 0
     r = (b.adj_close + div * b.adj_close / b.close) / b.adj_close.shift() - 1
     tr, px = (1 + r.fillna(0)).cumprod(), b.adj_close / b.adj_close.iloc[0]
     yld = (div * b.adj_close / b.close).rolling(252, min_periods=1).sum().iloc[-1] / b.adj_close.iloc[-1] if len(d) else 0

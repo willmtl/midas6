@@ -43,6 +43,9 @@ def parse(html):
 def main():
     html = urllib.request.urlopen(urllib.request.Request(URL, headers=HDR), timeout=40).read().decode("utf-8", "ignore")
     rows = parse(html)
+    if not rows:      # page layout change / outage: don't wipe the saved calendar + BacktestResult
+        print("parsed 0 RTTNews rows -> keeping existing calendar, nothing written", flush=True)
+        return
     today = max((c for c in Candle.objects.filter(ticker="SPY", interval="1d").values_list("date", flat=True)), default=None)
     today = today or dt.date(2026, 9, 20)
     print(f"parsed {len(rows)} RTTNews calendar rows | today={today}", flush=True)
@@ -54,7 +57,9 @@ def main():
         r["ticker"] = tk
 
     fwd = [r for r in rows if r["ticker"] and dt.date.fromisoformat(r["date"]) >= today and r["outcome"] == "pending"]
-    json.dump({"fetched": today.isoformat(), "rows": rows, "forward_tradeable": fwd}, open(OUT, "w"), indent=1, default=str)
+    _tmp = str(OUT) + ".tmp"
+    json.dump({"fetched": today.isoformat(), "rows": rows, "forward_tradeable": fwd}, open(_tmp, "w"), indent=1, default=str)
+    os.replace(_tmp, OUT)
     print(f"tradeable US/CA rows: {sum(1 for r in rows if r['ticker'])} | FORWARD (future, pending, tradeable): {len(fwd)}", flush=True)
 
     # LIVE SCANNER: trading-days to each future PDUFA (approx via calendar days * 5/7); run-up window = 5..42 td (~7..59 cal days)

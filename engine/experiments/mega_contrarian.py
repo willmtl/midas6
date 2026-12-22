@@ -11,6 +11,7 @@ in 60 sessions in 16% of cases (mega_news, ex-2020) vs about 7% on any day. Chec
 Subsets: the 10 biggest by cap on the year's first session, and the 10 most volatile (252-session vol at the event)
 among each year's members. Reads engine/reports/mega_news/earnings.csv (run mega_news first).
   deck-stack exec backend -- python -m engine.experiments.mega_contrarian"""
+import os
 import datetime as dt
 import numpy as np
 import pandas as pd
@@ -118,7 +119,10 @@ def main(start=2017):
     eq = pd.DataFrame(eqs)
     for t_ in ("SPY", "QQQ"):
         eq[t_] = (1 + data.bars(t_, "2016-01-01").adj_close.pct_change().reindex(eq.index).fillna(0)).cumprod()
-    pd.DataFrame(saved).to_csv(OUT / "mega_news" / "contrarian_book.csv")
+    _dst = OUT / "mega_news" / "contrarian_book.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(saved).to_csv(_tmp)
+    os.replace(_tmp, _dst)
     print(f"\nbooks (5 slots x 20%, 60 sessions), {eq.index[0].date()} to {eq.index[-1].date()}, avg invested "
           + ", ".join(f"{k} {saved[k + '_inv'].mean():.0%}" for k in eqs) + " (2020 events excluded, not 2020 returns)")
     print(pd.DataFrame({k: stats(eq[k], eq.SPY) for k in eq}).T[["cagr", "vol", "max_dd", "sharpe", "beta", "alpha"]]

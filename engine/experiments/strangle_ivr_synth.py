@@ -29,8 +29,10 @@ for tk, vx in PAIRS.items():
         bs = lambda k, cp: cp * (S * norm.cdf(cp * (np.log(S / k) / sd + sd / 2)) - k * norm.cdf(cp * (np.log(S / k) / sd - sd / 2)))
         credit = bs(kp, -1) + bs(kc, 1)
         ST = s.iloc[i + 31]
-        rows.append(dict(d=df.index[i], ivr=ivr.iloc[i], ret=(credit - max(kp - ST, 0) - max(ST - kc, 0)) / S))
+        rows.append(dict(i=i, d=df.index[i], ivr=ivr.iloc[i], ret=(credit - max(kp - ST, 0) - max(ST - kc, 0)) / S))
     r = pd.DataFrame(rows)
+    # 31-session holds entered every 21 sessions overlap: effective n capped at the non-overlapping 31-session windows spanned
+    ne = lambda x: min(len(x), max((r.i[x.index].max() - r.i[x.index].min() + 31) / 31, 1))
     print(f"\n{tk} ({vx}) {r.d.iloc[0]:%Y}-{r.d.iloc[-1]:%Y}, n {len(r)}: mean return per trade % [t] by IVR bucket and era")
     for era, (a, b) in ERAS.items():
         e = r[(r.d.dt.year >= a) & (r.d.dt.year <= b)]
@@ -39,7 +41,7 @@ for tk, vx in PAIRS.items():
         cells = []
         for name, m in [("all", e.ivr >= 0), ("<30", e.ivr < 30), ("30-50", (e.ivr >= 30) & (e.ivr <= 50)), (">50", e.ivr > 50)]:
             x = e.ret[m]
-            cells.append(f"{name} {100 * x.mean():+.2f} [{x.mean() / x.std() * np.sqrt(len(x)):+.1f}] n{len(x)}")
+            cells.append(f"{name} {100 * x.mean():+.2f} [{x.mean() / x.std() * np.sqrt(ne(x)) if len(x) else np.nan:+.1f}] n{len(x)}")
         lo, hi = e.ret[e.ivr < 30], e.ret[e.ivr > 50]
-        diff_t = (lo.mean() - hi.mean()) / np.sqrt(lo.var() / len(lo) + hi.var() / len(hi))
+        diff_t = (lo.mean() - hi.mean()) / np.sqrt(lo.var() / ne(lo) + hi.var() / ne(hi))
         print(f"  {era}: " + " | ".join(cells) + f" | <30 minus >50 t {diff_t:+.1f}")

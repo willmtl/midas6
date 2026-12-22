@@ -67,7 +67,7 @@ def main():
     as_traded = price_basis.as_traded_close(px)
     mktcap = as_traded * sh
     pb = mktcap / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:
@@ -122,8 +122,10 @@ def main():
             })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"config": "with_delisted_small (major-exchange, no price floor)",
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps({"config": "with_delisted_small (major-exchange, no price floor)",
                                "n_trades": len(trades), "trades": trades}, indent=2))
+    os.replace(_tmp, OUT)
     hdr = f"{'date':<12}{'sector':<26}{'ticker':<8}{'entry$':>10}{'mktcap$M':>11}{'P/B':>7}{'wt':>5}{'ret%':>8}  flag"
     print(hdr, flush=True); print("-" * len(hdr), flush=True)
     for t in trades:

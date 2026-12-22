@@ -1,6 +1,7 @@
 """Dashboard of the brand search study: data coverage, results, every spike event, every brand (mapped or not).
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/brand_dashboard.py
 Writes engine/reports/brand_dashboard.html."""
+import os
 import contextlib
 import html
 import io
@@ -108,5 +109,7 @@ for(const th of document.querySelectorAll('th'))th.onclick=()=>{{const tb=th.clo
 const v=r=>{{const t=r.cells[i].textContent;return t===''||isNaN(t)?t:+t}};  // not parseFloat: it reads 2020-12-21 as 2020; blanks sort last
 [...tb.rows].sort((a,b)=>{{const x=v(a),y=v(b);return x===''?1:y===''?-1:(x>y?1:x<y?-1:0)*d}}).forEach(r=>tb.appendChild(r))}}
 </script>"""
-open('engine/reports/brand_dashboard.html', 'w').write(page)
+_tmp = str('engine/reports/brand_dashboard.html') + ".tmp"
+open(_tmp, 'w').write(page)
+os.replace(_tmp, 'engine/reports/brand_dashboard.html')
 print('engine/reports/brand_dashboard.html', len(R), 'events', len(brands), 'brands')

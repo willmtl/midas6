@@ -20,6 +20,7 @@ django.setup()
 
 import config  # noqa: E402
 from api.tasks import _eodhd_get, _eodhd_sym  # noqa: E402
+from django.db import transaction  # noqa: E402
 from core.models import Candle  # noqa: E402
 
 YEARS = int(os.environ.get("CANDLE_YEARS", "11"))    # 2026-08-18: default 11y (~2015) so the backtest trades
@@ -90,8 +91,9 @@ def backfill(tickers, jobs=8):
             skipped += 1
             continue
         # replace only after a good fetch (safe): delete this ticker's rows, insert fresh full history
-        Candle.objects.filter(ticker=tk, interval="1d").delete()
-        Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
+        with transaction.atomic():  # a failed insert must not leave the ticker with no candles
+            Candle.objects.filter(ticker=tk, interval="1d").delete()
+            Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
         restored += 1
         if restored % 100 == 0:
             print(f"  ...{restored} restored / {done} processed", flush=True)

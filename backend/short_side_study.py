@@ -64,7 +64,7 @@ def build():
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
                          if t in stock_daily and "Volume" in stock_daily[t]}).reindex(index=midx, columns=common)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
 
@@ -127,7 +127,7 @@ def build():
     print(f"  short squeezes (name popped >40% against the short): {squeeze}/{nshort} ({round(squeeze/max(nshort,1)*100,1)}%)", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": len(spies)},
         "long": long_b, "short_expensive": short_exp, "short_junk": short_junk, "long_short": ls,
         "squeeze_pct": round(squeeze / max(nshort, 1) * 100, 1),
@@ -147,7 +147,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "short_side.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

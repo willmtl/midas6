@@ -21,9 +21,11 @@ FEATS = ("ivrv", "mom12", "er", "bp", "calm", "spike")
 
 def book_per_share():
     rows = (FinancialReport.objects.exclude(total_equity=None).exclude(shares_outstanding=None)
-            .filter(shares_outstanding__gt=0).values_list("ticker", "avail_date", "total_equity", "shares_outstanding"))
-    df = pd.DataFrame.from_records(list(rows), columns=["tk", "avail", "eq", "sh"]).dropna()
-    df["avail"] = pd.to_datetime(df["avail"])
+            .filter(shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "total_equity", "shares_outstanding"))
+    df = pd.DataFrame.from_records(list(rows), columns=["tk", "pe", "avail", "eq", "sh"]).dropna(subset=["pe", "eq", "sh"])
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+    df["avail"] = pd.concat([repaired_avail_dates(g["pe"], g["avail"]) for _, g in df.groupby("tk")])   # per ticker (freq-aware floor)
+    df = df.dropna(subset=["avail"])
     df["bps"] = df["eq"] / df["sh"]
     return {tk: g.sort_values("avail").set_index("avail")["bps"] for tk, g in df.groupby("tk")}
 

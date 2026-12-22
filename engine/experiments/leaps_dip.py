@@ -5,6 +5,7 @@ buy back at the ask once it is worth <= `tp` of the credit. One open put per nam
 slots, each cash-secured (strike*100*n <= equity/slots at entry); cash earns T-bills; marked at the ask.
 Benchmarks: the same signals buying shares for 252 sessions, QQQ buy-hold.
   deck-stack exec backend -- python -m engine.experiments.leaps_dip"""
+import os
 import json, types
 import numpy as np
 import pandas as pd
@@ -132,7 +133,8 @@ def stats(e):
 
 
 if __name__ == "__main__":
-    qqq = data.bars("QQQ").adj_close
+    from engine.experiments.income_etfs import total_return   # adj_close is split-only: benchmarks with dividends
+    qqq = total_return("QQQ")[0]
     sess = list(qqq.index[qqq.index >= START])
     res, log = {}, []
     for dd in (0.10, 0.20, 0.30):
@@ -150,7 +152,7 @@ if __name__ == "__main__":
         # shares on the same first-signal days, held 252 sessions
         sh = []
         for t in tr:
-            px = data.bars(t["tk"]).adj_close
+            px = total_return(t["tk"])[0]
             ix = px.index.get_loc(t["entry"])
             sh.append(dict(entry=t["entry"], exit=px.index[min(ix + 252, len(px) - 1)], px=px.reindex(sess).ffill()))   # marked on every QQQ session
         for slots in (5, 10):
@@ -158,4 +160,7 @@ if __name__ == "__main__":
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))
     pd.set_option("display.width", 200)
     print(pd.DataFrame(res).T.round(3).to_string())
-    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot credit last".split()).to_csv(data.ROOT / "leaps_dip_trades.csv", index=False)
+    _dst = data.ROOT / "leaps_dip_trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot credit last".split()).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

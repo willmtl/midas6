@@ -57,7 +57,7 @@ def build():
     as_traded = price_basis.as_traded_close(px)
     mktcap = as_traded * sh
     pb = mktcap / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -125,7 +125,9 @@ def main():
     print(f"\n  {len(picks)} delisted picks | median total damage {np.median(dmg):.0f}% | "
           f"{len(wipeouts)} went to <=-80% (near-total wipeout to delisting)", flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"n": len(picks), "picks": picks_sorted}, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps({"n": len(picks), "picks": picks_sorted}, indent=2, default=str))
+    os.replace(_tmp, OUT)
     print(f"\nSaved -> {OUT}", flush=True)
 
 

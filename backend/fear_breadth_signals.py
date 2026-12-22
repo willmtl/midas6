@@ -5,6 +5,7 @@ above their 50d / 200d SMA; Yahoo ^VIX / ^VIX3M (term ratio), ^VVIX, ^SKEW. Not 
 only, from 2015) and 1-day / 5-day changes. Targets on QQQ: next 5-session return, and the worst low of the next 5 sessions vs
 the close (put risk: P(drop > 3%)). Pass = same sign and |t| > 2 in both halves (2020-03..2023-06 | 2023-07+) and BH q < 0.10.
   cd backend && deck-stack exec backend -- env PYTHONPATH=/app python fear_breadth_signals.py"""
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -27,7 +28,7 @@ for n in (50, 200):
     F[f"breadth{n}"] = 100 * above.sum(1) / (members & px.rolling(n, min_periods=n).mean().notna()).sum(1)
 y = yf.download(["^VIX", "^VIX3M", "^VVIX", "^SKEW"], start="2014-01-01", auto_adjust=False, progress=False)["Close"]
 y.index = y.index.tz_localize(None)
-y = y.reindex(F.index).ffill()
+y = y.reindex(F.index).ffill().shift(1)   # CBOE indices settle ~16:15 (SKEW later): only the prior session is known at the 16:00 close
 F["vix_term"], F["vvix"], F["skew"], F["vix"] = y["^VIX"] / y["^VIX3M"], y["^VVIX"], y["^SKEW"], y["^VIX"]
 
 fwd5 = (q.shift(-5) / q - 1) * 100
@@ -44,8 +45,8 @@ for k in F:
 sig = pd.DataFrame(sig)["2020-03-01":]
 
 def tstat(a, b):
-    a, b = a.dropna(), b.dropna()
-    return (a.mean() - b.mean(), (a.mean() - b.mean()) / np.sqrt(a.var() / len(a) + b.var() / len(b)), len(a)) if len(a) > 10 else (np.nan, np.nan, len(a))
+    a, b = a.dropna(), b.dropna()   # targets are 5-session windows sampled daily (overlap): deflate t by sqrt(5)
+    return (a.mean() - b.mean(), (a.mean() - b.mean()) / np.sqrt(a.var() / len(a) + b.var() / len(b)) / np.sqrt(5), len(a)) if len(a) > 10 else (np.nan, np.nan, len(a))
 
 H1, H2 = slice("2020-03-01", "2023-06-30"), slice("2023-07-01", None)
 rows = []
@@ -73,4 +74,6 @@ for _, r in R[R["pass"]].iterrows():
         a, b = x[h][on[h]].dropna(), x[h][~on[h]].dropna()
         out.append(f"  {r.signal} / {r.target} {lab}: on n {len(a)} q10/50/90 {a.quantile([.1, .5, .9]).round(2).tolist()} | off {b.quantile([.1, .5, .9]).round(2).tolist()}")
 print("\n".join(out))
-open("/app/engine/reports/fear_breadth_signals.md", "w").write(__doc__ + "\n```\n" + "\n".join(out) + "\n```\n")
+_tmp = str("/app/engine/reports/fear_breadth_signals.md") + ".tmp"
+open(_tmp, "w").write(__doc__ + "\n```\n" + "\n".join(out) + "\n```\n")
+os.replace(_tmp, "/app/engine/reports/fear_breadth_signals.md")

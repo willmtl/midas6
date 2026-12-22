@@ -212,7 +212,7 @@ def main():
                      "ret_vs_base_pp": round(m["total_return_pct"] - base["total_return_pct"], 1),
                      "dd_vs_base_pp": round(m["max_dd_pct"] - base["max_dd_pct"], 1)})
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "scheme": "steep_2x", "signals": C.COMBINED, "hold_bars": C.HOLD_BARS,
         "params": {"unit": UNIT, "max_gross": MAX_GROSS, "cap_n": CAP_N, "selloff_thr_pct": SELLOFF_THR,
                    "breaker_on_pct": BREAKER_ON, "breaker_off_pct": BREAKER_OFF, "breaker_mult": BREAKER_MULT},
@@ -226,7 +226,10 @@ def main():
     }
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_portfolio.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_portfolio.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

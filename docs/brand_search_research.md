@@ -148,6 +148,36 @@ with a spike day. Spike weekday: Sat 1,421, Sun 1,390, Fri 1,327 ... Mon 675 (we
 - Verdict: entry timing doesn't matter; the weekly list loses nothing. (The earlier offset test's better
   "hindsight" Mondays came from moves before the spike, which caused the searches.)
 
+### Spike-day entry, full set (2026-12-22)
+All 11,335 daily series fetched; 11,172 with a spike day. 60d vs SPY median (mean ex top 1%):
+| entry | all | before 2016 | 2016+ | breakout >= 2500% |
+|---|---|---|---|---|
+| spike-day close | -0.70 (-0.71) | +0.50 (+0.65) | -1.99 (-1.93) | -1.27 (-1.98) |
+| next-day close | -0.74 (-0.74) | +0.56 (+0.71) | -2.03 (-2.05) | -1.56 (-1.75) |
+| Monday after week | -0.82 (-0.77) | +0.59 (+0.72) | -1.95 (-2.10) | -1.16 (-1.69) |
+- Spike-day close to Monday: median +0.00%, up only 30%. Same-day entry gains ~0.1%: noise; no period agrees.
+- 37% of spike days are Sat/Sun (Sun 2,112, Sat 2,079): no same-day trade possible; next session = Monday.
+- Same-day entry live needs intraday Trends (daily data is 1-2 days late). Not worth building: no edge to capture.
+
+## Short holds and 5-day continuation (`short_hold.py`, 2026-12-22)
+Report `engine/reports/short_hold.txt`. vs SPY %, median / mean ex top 1%, against the same names on random Mondays:
+| hold | baseline | all spikes | before 2016 | 2016+ |
+|---|---|---|---|---|
+| 5d | -0.07 / -0.27 | -0.07 / -0.26 | -0.04 / -0.15 | -0.12 / -0.36 |
+| 10d | -0.13 / -0.34 | -0.16 / -0.38 | -0.03 / -0.13 | -0.32 / -0.60 |
+| 20d | -0.31 / -0.52 | -0.19 / -0.49 | +0.25 / -0.03 | -0.66 / -0.90 |
+- Groups (growth band, category, reason; n >= 50 per period) positive on median AND mean ex top 1% in both periods:
+  10d 0 of 31; 20d 2 of 31 (category 78 +0.20 / +0.22 in 2016+, reason other +0.32 / +0.34): what chance gives in 31
+  tests, and under half a percent.
+- Rose in the first 5 days -> keeps rising? No. Buying at day 5 (after seeing the move), day 5 -> 20 vs SPY median:
+  first 5d > +5%: -0.68 (before 2016 -0.72, 2016+ -0.65); 0..+5%: -0.08; -5..0%: -0.21; <= -5%: -0.19. The biggest
+  5-day risers do worst afterwards (mild reversal), in both periods.
+- Verdict: no 10-20 day edge. The "some look good" ones are the random half of a coin flip around SPY.
+- MCD 'home alone meal' 2026-11-30: data had ex5 +4.5%, ex10 -2.3%; only the dashboard HTML was stale (built
+  2026-12-21 18:07, manual). New `brand-dashboard` compose service rebuilds it daily (starts once pushed to main).
+- EODHD answered `HTTP 402 Payment Required` for a fresh MCD price request (2026-12-22): API quota or plan limit;
+  cached prices still work. If it persists, prices stop updating.
+
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy
   route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired

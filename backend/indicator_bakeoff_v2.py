@@ -93,7 +93,7 @@ def main():
     ret_factor = usd_factor_m.fillna(1.0)
     px_usd = px * ret_factor; as_traded_usd = as_traded * ret_factor
     mktcap_usd = mktcap * usd_factor_m
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dtb / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -184,7 +184,9 @@ def main():
 
     payload = {"baseline": base, "results": results, "note": "entry overlay; gate rejects the pick if indicator fails."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

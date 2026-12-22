@@ -96,7 +96,7 @@ def build():
 
     wu = _w(grp["worst_negbook_unprof"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "groups": {k: _w(v) for k, v in grp.items() if k != "spy"}, "spy_month_mean_pct": spy["mean_pct"],
         "verdict": (f"Worst-sector + neg-book-unprofitable (the most-bearish combo) forward mean {wu['mean_pct']}%, "
@@ -115,7 +115,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "worst_negbook.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

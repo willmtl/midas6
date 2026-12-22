@@ -1,4 +1,5 @@
 """Wheel 'down+intra +roll' (QQQ's best) and 'adaptive' on the ETFs with cached chains, next-session vs same-close fills."""
+import os
 import dataclasses
 import pandas as pd
 from engine.backtest import Backtest
@@ -14,4 +15,6 @@ for tk in ("QQQ", "SPY", "IWM", "GLD", "XLE", "XLF", "XLI", "XLP", "XLV"):
         for same in (False, True):
             print(tk, name, same, flush=True)
             res[f"{tk} {name}{' +roll' if roll else ''}; {'same' if same else 'next'}"] = stats(wheel(bt, tk, calls, roll, pd_, same=same)[0])
-pd.DataFrame(res).T.to_csv("engine/reports/wheel/etf_same.csv")
+_tmp = str("engine/reports/wheel/etf_same.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/wheel/etf_same.csv")

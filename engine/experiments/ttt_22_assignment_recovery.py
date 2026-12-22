@@ -60,11 +60,12 @@ while i < len(days):
     if d not in PUTS:
         i += 1; continue
     p = PUTS[d].iloc[0]
-    if p.expiration not in B.index or p.expiration > days[-1]:
+    if p.expiration > days[-1]:
         break
-    if B.close[p.expiration] < p.strike:
-        ev.append(dict(d=p.expiration, K=p.strike, prem=p.bid))
-    i = days.get_loc(p.expiration) + 1
+    x = days[days.searchsorted(p.expiration, side="right") - 1]       # expiry not a session (holiday-dated): settle on the last session before (was: break, ended the replay)
+    if B.close[x] < p.strike:
+        ev.append(dict(d=x, K=p.strike, prem=p.bid))
+    i = days.get_loc(x) + 1
 E = pd.DataFrame(ev)
 
 
@@ -74,7 +75,7 @@ def run(e, H, rule, floor=False):
     shares, cash, prem, short, rec = 100, 0.0, 0.0, None, None
     for j in range(i0 + 1, end + 1):
         d = days[j]; S = B.close[d]
-        if short is not None and d == short[0]:                       # call expiry
+        if short is not None and d >= short[2]:                       # call expiry (snapped to a session: a holiday-dated one never matched)
             if S > short[1]:
                 cash += 100 * short[1]; shares = 0
             short = None
@@ -83,7 +84,7 @@ def run(e, H, rule, floor=False):
             if floor:
                 g = g[g.strike >= e.K]
             if len(g):
-                c = g.iloc[0]; prem += 100 * c.bid - FEE; short = (c.expiration, c.strike)
+                c = g.iloc[0]; prem += 100 * c.bid - FEE; short = (c.expiration, c.strike, days[days.searchsorted(c.expiration, side="right") - 1])
         mark = shares * S + cash + prem
         if short is not None:
             mark -= 100 * MID.get((d, short[0], short[1], "C"), max(S - short[1], 0))

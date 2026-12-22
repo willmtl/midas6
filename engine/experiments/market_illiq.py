@@ -55,7 +55,7 @@ for lab, m in (('market ILLIQ', ill), ('SPY Amihud', sill['2016':])):
     for tk in ('SPY', 'QQQ'):
         for h in (1, 3):
             d = pd.DataFrame({'x': shock, 'y': px[tk].shift(-h) / px[tk] - 1}).dropna()
-            ts = ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':]))
+            ts = ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (d, d[:'2021'], d['2022':]))   # overlapping h-month windows: t / sqrt(h) (rough)
             print(f"  {tk} next {h}m slope t {ts} (n {len(d)})")
         d = pd.DataFrame({'x': shock, 'y': px[tk].pct_change().shift(-1)}).dropna()
         for bl, s in (('buy-and-hold', d.y), ('long after shock > 0', d.y.where(d.x > 0, 0)), ('long after shock <= 0', d.y.where(d.x <= 0, 0))):

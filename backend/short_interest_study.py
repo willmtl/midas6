@@ -56,9 +56,13 @@ def _fetch_short_interest(tickers):
             cache[tk] = rows
         if (i + 1) % 100 == 0:
             print(f"  fetched {i+1}/{len(todo)}", flush=True)
-            json.dump(cache, open(CACHE, "w"))
+            _tmp = str(CACHE) + ".tmp"
+            json.dump(cache, open(_tmp, "w"))
+            os.replace(_tmp, CACHE)
             time.sleep(0.2)
-    json.dump(cache, open(CACHE, "w"))
+    _tmp = str(CACHE) + ".tmp"
+    json.dump(cache, open(_tmp, "w"))
+    os.replace(_tmp, CACHE)
     return {t: cache.get(t, []) for t in tickers}
 
 
@@ -89,7 +93,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -177,7 +181,7 @@ def build():
     sp_b = res.get("level_short_pct_shares", {}).get("buckets")
     spread = round(sp_b[max(sp_b)]["avg"] - sp_b[min(sp_b)]["avg"], 2) if sp_b else None
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "pub_lag_days": PUB_LAG_D, "months": int(len(midx)),
                    "source": "Polygon short-interest (bi-monthly settlements, PIT-lagged)", "stocks_with_data": have},
         "results": res, "short_pct_hi_lo_spread_pp": spread,
@@ -195,8 +199,13 @@ def build():
 
 def main():
     p = build()
+    if not p["params"]["stocks_with_data"]:        # fetch failed (e.g. no API key): don't overwrite the saved result with a null
+        raise SystemExit("no short-interest data for any stock; kept existing short_interest result")
     from pathlib import Path
-    Path("/app/.data/studies/short_interest.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_interest.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

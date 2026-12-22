@@ -248,6 +248,20 @@ class LoopTest(unittest.TestCase):
             self.run_once()
         self.assertEqual(len(self.ib.sent), 1)
 
+    def test_spot_at_sale_survives_unconfirmed_cancel(self):
+        """A partial fill whose cancel is unconfirmed raises: the put's spot at sale must already be saved (+roll check)."""
+        self.ib.fill = 0.67
+        self.ib.cancelOrder = lambda o: None
+        with self.assertRaisesRegex(RuntimeError, "Cancellation"):
+            self.run_once()
+        c = next(iter(self.ib.pos))
+        self.assertEqual(W.load()[str(c)][0], 600 - 0.01)
+
+    def test_short_stock_sells_no_put(self):
+        self.ib.positions = lambda: [NS(account="paper", contract=NS(symbol="QQQ", secType="STK", conId="QQQ"), position=-100)]
+        self.run_once()
+        self.assertFalse(self.ib.sent)
+
     def test_holiday_early_close_and_cutoff(self):
         for day in (26, 27, 30):
             self.ib.day = MON.replace(day=day)

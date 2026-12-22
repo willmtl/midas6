@@ -81,10 +81,24 @@ def _pit_monthly_panel(reports_map, field, monthly_index):
     for tk, r in reports_map.items():
         if field not in r.columns:
             continue
-        s = pd.Series(r[field].values, index=pd.to_datetime(r["avail_date"])).dropna()
+        if "period_end" in r.columns:
+            # period order, impossible avail dates repaired, and a quarter that only became available on/after
+            # a NEWER quarter (late amendment/backfill) dropped, so it can't revert the panel to stale data;
+            # same-day filings thus keep the newest period
+            from pit_fundamentals import repaired_avail_dates
+            r = r.assign(period_end=pd.to_datetime(r["period_end"])).sort_values("period_end", kind="stable")
+            r = r.drop_duplicates("period_end", keep="last")
+            av = repaired_avail_dates(r["period_end"], r["avail_date"])
+            later = av[::-1].cummin()[::-1].shift(-1)
+            keep = later.isna() | (av < later)
+            r, av = r[keep.values], av[keep]
+        else:
+            av = pd.to_datetime(r["avail_date"])
+        s = pd.Series(r[field].values, index=pd.DatetimeIndex(av)).dropna()
         if s.empty:
             continue
-        s = s[~s.index.duplicated(keep="last")].sort_index()
+        s = s.sort_index(kind="stable")
+        s = s[~s.index.duplicated(keep="last")]
         sp = splits.get(tk)
         if sp:   # as-filed count -> as-traded basis at each month, so a split after the filing doesn't leave
             s = s * price_basis._future_split_factor(sp, s.index).values   # stale pre-split shares under a post-split price

@@ -127,7 +127,7 @@ def build():
            "(short sample; the regime EDGE was conditional means, not linear causality).")
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "seasonality_by_month_pct": seasonal, "strongest_sector_months": top_seasonal,
             "stationarity": {"trending_n": len(trending), "meanrev": meanrev, "ratio_meanrev": ratio_mr},
             "granger": granger, "verdict": verdict,
@@ -139,7 +139,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

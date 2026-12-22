@@ -70,7 +70,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = 12
@@ -156,7 +156,7 @@ def build():
     # verdict: compare drop_fading vs surgical on weaker-half robustness
     df, sf = results["drop_fading"], results["drop_stale_and_fading"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "stale_months": STALE, "benchmark": BENCH, "months": int(len(midx))},
         "results": results,
         "verdict": (f"drop_fading full +{df['full']['vs_spy']}% but weaker-half +{df['weaker_half_vs_spy']}% "
@@ -172,8 +172,12 @@ def build():
 
 def main():
     p = build()
+    if not p["results"]["baseline"]["full"]["months"]:
+        raise SystemExit("freshness_walkforward: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

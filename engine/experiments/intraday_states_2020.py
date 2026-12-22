@@ -8,6 +8,7 @@ first half). Halves split at the middle session. Pass = same sign, |t| > 2 in bo
 all tests (pooled p). Also: (a) intraday momentum (first 30 min return incl. overnight vs last 30 min, Gao-Han-Li-Zhou 2018),
 (b) overnight vs intraday split of QQQ returns.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/intraday_states_2020.py"""
+import os
 import numpy as np
 import pandas as pd
 from math import erf, sqrt
@@ -123,4 +124,6 @@ for lab, a, b_ in (('all', None, None), ('2020-23', None, '2023'), ('2024+', '20
     out.append(f"  {lab}: overnight {ann(x):.2f}%/yr (Sharpe {x.mean() / x.std() * 252 ** .5:.2f}, worst {100 * x.min():.2f}%), "
                f"intraday {ann(y):.2f}%/yr (Sharpe {y.mean() / y.std() * 252 ** .5:.2f}, worst {100 * y.min():.2f}%)")
 print("\n".join(out))
-open('engine/reports/intraday_states_2020.md', 'w').write("```\n" + __doc__ + "\n" + "\n".join(out) + "\n```\n")
+_tmp = str('engine/reports/intraday_states_2020.md') + ".tmp"
+open(_tmp, 'w').write("```\n" + __doc__ + "\n" + "\n".join(out) + "\n```\n")
+os.replace(_tmp, 'engine/reports/intraday_states_2020.md')

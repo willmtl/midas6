@@ -10,6 +10,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 from core.models import FinancialReport, Candle
+from django.db import transaction
 
 TKS = sorted(json.load(open("/app/.data/adr_candidates.json")))
 print(f"=== INGEST {len(TKS)} ADRs ===", flush=True)
@@ -30,9 +31,10 @@ for tk in TKS:
         continue
     good = [row for row in r["rows"] if row.get("total_equity") is not None or row.get("net_income") is not None]
     if good:
-        FinancialReport.objects.filter(ticker=tk).delete()
-        FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
-                                            ignore_conflicts=True, batch_size=2000)
+        with transaction.atomic():                 # a failed insert must not leave the ticker wiped
+            FinancialReport.objects.filter(ticker=tk).delete()
+            FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
+                                                ignore_conflicts=True, batch_size=2000)
         saved += len(good); names += 1
 
 # report coverage

@@ -1,5 +1,6 @@
 """Range rule: sideways (ADX low) -> put on RSI(14) crossing DOWN its signal near 50; holding shares -> call on RSI crossing
 UP its signal near 50 while sideways (optionally also RSI>=70). 10-slot book, current put sizing (regime defensive)."""
+import os
 import dataclasses
 import pandas as pd
 from engine import indicators as ind
@@ -40,4 +41,6 @@ for u, nm_ in (("old 26", MAG7 + OTHERS), ("new 23", NEW)):
             e, log, inv = book(bt, nm_, 10, adapt=base, same=same, entry=en, calls=ca)
             res[f"{u}: {nm}; {'same' if same else 'next'}"] = stats(e) | {c: sum(1 for l in log if l[2] == c) for c in ("put", "assigned", "called away", "sold")} | dict(invested=inv)
             print(list(res)[-1], flush=True)
-pd.DataFrame(res).T.to_csv("engine/reports/mag7_rotation/book_range.csv")
+_tmp = str("engine/reports/mag7_rotation/book_range.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/book_range.csv")

@@ -163,6 +163,19 @@ services:
     environment:
       <<: *backend-env
 
+  # rebuilds engine/reports/brand_dashboard.html daily (after the US close + EODHD update) on the newest prices
+  brand-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: sh -c "while true; do PYTHONPATH=/app python -W ignore engine/experiments/brand_dashboard.py; sleep 24h; done"
+    volumes: *backend-volumes
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+
   celery-worker:
     build:
       context: .

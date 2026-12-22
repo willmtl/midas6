@@ -6,6 +6,7 @@ from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
@@ -14,10 +15,10 @@ e = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same
 rw = e.pct_change().fillna(0)
 A = pd.DataFrame({k: data.bars(k, start='2019-01-01').adj_close for k in ('GLD', 'TLT', 'IEF', 'DBMF', 'DBC', 'UUP', 'SPY', 'SCHD', 'VYM', 'DGRO', 'JEPI')})
 A = A.reindex(A.index[A.index < sess[0]].union(sess)).ffill()   # trading days only before sess[0] (calendar days would shrink the SMA200 warmup)
-R = A.pct_change().reindex(sess).fillna(0)
+R = pd.DataFrame({k: total_return(k, "2019-01-01")[0] for k in A}).pct_change().reindex(sess).fillna(0)   # holding returns incl. dividends (adj_close is split-only)
 on = (A > A.rolling(200).mean()).shift(1).reindex(sess).fillna(False)   # held after a close above its SMA200, T-bills otherwise (signal lagged one day)
 trend = lambda k: R[k].where(on[k], tb)
-S = {k: R[k] for k in ('GLD', 'TLT', 'IEF', 'DBMF', 'SCHD', 'VYM', 'DGRO', 'JEPI')} | {f'{k} > SMA200 else T-bills': trend(k) for k in ('GLD', 'TLT', 'DBC')}   # dividend ETFs on the dividend-adjusted close; JEPI listed 2020-05 (0 return before)
+S = {k: R[k] for k in ('GLD', 'TLT', 'IEF', 'DBMF', 'SCHD', 'VYM', 'DGRO', 'JEPI')} | {f'{k} > SMA200 else T-bills': trend(k) for k in ('GLD', 'TLT', 'DBC')}   # returns incl. dividends (R); JEPI listed 2020-05 (0 return before)
 S['trend basket GLD/TLT/DBC/UUP/SPY, each > SMA200 else T-bills'] = sum(trend(k) for k in ('GLD', 'TLT', 'DBC', 'UUP', 'SPY')) / 5
 S['GLD/TLT 50/50'] = (R.GLD + R.TLT) / 2
 

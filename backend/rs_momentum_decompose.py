@@ -50,10 +50,15 @@ def build_panels():
             close_m[tk] = g["close"].resample("ME").last().reindex(midx)
             dvol_m[tk] = (g["close"] * g["volume"]).resample("ME").median().reindex(midx)
     close_m = pd.DataFrame(close_m); dvol_m = pd.DataFrame(dvol_m); cols = list(close_m.columns)
+    from pit_fundamentals import repaired_avail_dates
+    fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0)
+                           .values_list("ticker", "period_end", "avail_date", "shares_outstanding")), columns=["tk", "pe", "ad", "sh"])
     frs = defaultdict(list)
-    for tk, ad, sh in FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-        if ad and sh:
-            frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+    for tk, g in fr.groupby("tk", sort=False):   # raw avail_date can be <= period_end (look-ahead): repair per ticker
+        g = g.dropna(subset=["pe"])
+        for ad, sh in zip(repaired_avail_dates(g["pe"], g["ad"]), g["sh"]):
+            if pd.notna(ad) and sh:
+                frs[tk].append((pd.Timestamp(ad).value, float(sh)))
     shares_m = {}
     for tk in cols:
         pts = sorted(frs.get(tk, []))
@@ -140,7 +145,9 @@ def main():
         print(f"\nanalyst_revision_live series present: {series is not None}", flush=True)
     except Exception as e:
         print("AR corr skipped:", e, flush=True)
-    open("/app/.data/studies/rs_momentum_decompose.json", "w").write(json.dumps(out, indent=2, default=float))
+    _tmp = str("/app/.data/studies/rs_momentum_decompose.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(out, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/rs_momentum_decompose.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

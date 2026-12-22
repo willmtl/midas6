@@ -107,7 +107,7 @@ def main():
     )
     print("\n" + verdict, flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "months": n, "control": ctrl,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "months": n, "control": ctrl,
                "split_half": {"train_winner": best_tr, "test_winner": best_te,
                               "train_totals": {k: round(v, 1) for k, v in tr_tot.items()},
                               "test_totals": {k: round(v, 1) for k, v in te_tot.items()}},
@@ -115,7 +115,9 @@ def main():
                              "always_control": round(ctrl_after, 1), "picks": dict(pc.most_common())},
                "per_year": peryr, "accel_fade_robust": bool(af_robust), "verdict": verdict}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     BacktestResult.objects.update_or_create(kind="accel_fade_wf",
         defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": django.utils.timezone.now()})
     print("Saved BacktestResult[accel_fade_wf]", flush=True)

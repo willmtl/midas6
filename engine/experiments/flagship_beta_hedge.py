@@ -1,12 +1,12 @@
 """Flagship with a short index hedge: book = official month return - h x exposure x index month return (IWM or SPY,
-close to close over date..ndate), h in 0..1, 0.5%/yr short cost on the hedge. Monthly frame, 2016-12+ (bars)."""
+close to close over date..ndate, total return: a short pays the dividends), h in 0..1, 0.5%/yr short cost on the hedge. Monthly frame, 2016-12+ (bars)."""
 import json
 
 import numpy as np
 import pandas as pd
 
 from engine import data
-from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 from engine.metrics import stats
 
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
@@ -28,7 +28,7 @@ def show(nm, r):
 
 show("no hedge", base)
 for ix in ("IWM", "SPY"):
-    c = prices(ix, 2014).adj_close
+    c = total_return(ix, "2014-01-01")[0]   # total return: the short hedge pays the index dividends
     ir = pd.Series({m["date"]: c.asof(pd.Timestamp(m["ndate"])) / c.asof(pd.Timestamp(m["date"])) - 1 for m in M}).loc["2016-12-01":]
     print(f"{ix} first bar {c.index[0].date()}, nan months {list(ir[ir.isna()].index)}", flush=True)
     b = np.cov(base, ir)[0, 1] / ir.var()

@@ -111,7 +111,9 @@ def pnl_lines(name, pnl):
 def write(name, out):
     p = f"engine/reports/{name}{'_SMOKE' if SMOKE else ''}.md"
     head = "SMOKE RUN (cached 16:15 EOD chains, short window): NOT RESULTS\n" if SMOKE else ""
-    open(p, 'w').write(head + "```\n" + "\n".join(out) + "\n```\n")
+    _tmp = str(p) + ".tmp"
+    open(_tmp, 'w').write(head + "```\n" + "\n".join(out) + "\n```\n")
+    os.replace(_tmp, p)
     print("wrote", p, flush=True)
 
 

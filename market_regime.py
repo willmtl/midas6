@@ -11,6 +11,7 @@ Downloads and provides market regime data for study filters:
 All data cached and aligned to trading days.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -61,10 +62,23 @@ def get_market_data(period="5y"):
         except Exception:
             pass
 
-    if not frames:
+    # vix + spy_close are REQUIRED below (unconditional df["vix"] / df["spy_close"]); a failed download of
+    # either used to KeyError-crash the caller instead of falling back to the stale cache.
+    if not frames or "vix" not in frames or "spy_close" not in frames:
         return stale if stale is not None else pd.DataFrame()
+    partial_dl = len(frames) < len(tickers)   # an optional series failed: serve it, but don't cache it
 
     df = pd.DataFrame(frames).ffill().dropna()
+    # Drop today's still-forming daily bar (yfinance returns the live intraday price as today's Close
+    # during the session) — otherwise it is cached for 24h and tags regimes off a partial day.
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        _now = datetime.now(ZoneInfo("America/New_York"))
+        if len(df) and _now.hour * 60 + _now.minute < 16 * 60 + 15 and df.index[-1].date() == _now.date():
+            df = df.iloc[:-1]
+    except Exception:
+        pass
 
     # VIX regime
     df["vix_regime"] = pd.cut(df["vix"], bins=[0, 15, 25, 100], labels=["LOW_VIX", "MED_VIX", "HIGH_VIX"])
@@ -110,12 +124,15 @@ def get_market_data(period="5y"):
     df["quarter_end"] = df["month"].isin([3, 6, 9, 12]) & (df["day_of_month"] >= 25)
     df["january"] = df["month"] == 1
 
-    # Save cache
-    try:
-        CACHE_DIR.mkdir(exist_ok=True)
-        df.to_pickle(cache_file)
-    except Exception:
-        pass
+    # Save cache (not a partial download — the next call retries the missing series)
+    if not partial_dl:
+        try:
+            CACHE_DIR.mkdir(exist_ok=True)
+            _tmp = str(cache_file) + ".tmp"
+            df.to_pickle(_tmp)
+            os.replace(_tmp, cache_file)
+        except Exception:
+            pass
 
     return df
 

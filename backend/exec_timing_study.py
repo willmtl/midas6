@@ -240,7 +240,9 @@ def main():
                "paired_vs_evening": paired_stats, "period_stability": period_stab,
                "segmented_cap": seg_stats, "verdict": verdict}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump(payload, open(OUT, "w"), indent=2, default=float)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(payload, open(_tmp, "w"), indent=2, default=float)
+    os.replace(_tmp, OUT)
     print(f"\nwrote {OUT}", flush=True)
 
     # ---- persist BacktestResult ----

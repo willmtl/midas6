@@ -254,7 +254,9 @@ def main():
                 corr_flagship=res["corr_flagship"], n_trades=res["n_trades"], win_rate=res["win_rate"],
                 avg_concurrent=res["avg_concurrent"], pct_days_invested=res["pct_days_invested"],
                 mean_ret=res["mean_ret"], median_ret=res["median_ret"])
-    json.dump(dict(summary=summ, trades=trades), open("/app/.data/studies/synth_trades.json", "w"), indent=0)
+    _tmp = str("/app/.data/studies/synth_trades.json") + ".tmp"
+    json.dump(dict(summary=summ, trades=trades), open(_tmp, "w"), indent=0)
+    os.replace(_tmp, "/app/.data/studies/synth_trades.json")
     print(f"saved synth_trades.json ({len(trades)} trades)", flush=True)
     try:
         from core.models import BacktestResult as BR

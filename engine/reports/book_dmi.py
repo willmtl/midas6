@@ -1,4 +1,5 @@
 """ADX / +DI / -DI (daily, 14) as inputs on the book (10 slots, current rule = regime defensive). Split universes."""
+import os
 import dataclasses
 import pandas as pd
 from engine import indicators as ind
@@ -48,4 +49,6 @@ for u, nm_ in (("old 26", MAG7 + OTHERS), ("new 23", NEW)):
             e, log, inv = book(bt, nm_, 10, adapt=f, same=same)
             res[f"{u}: {nm}; {'same' if same else 'next'}"] = stats(e) | dict(assigned=sum(1 for l in log if l[2] == "assigned"), invested=inv)
             print(list(res)[-1], flush=True)
-pd.DataFrame(res).T.to_csv("engine/reports/mag7_rotation/book_dmi.csv")
+_tmp = str("engine/reports/mag7_rotation/book_dmi.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/book_dmi.csv")

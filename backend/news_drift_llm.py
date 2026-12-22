@@ -18,6 +18,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings"); django.set
 import numpy as np, pandas as pd
 from collections import defaultdict, Counter
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from core.models import NewsItem
 from pit_fundamentals import _split_factor, load_splits
 
@@ -76,7 +77,8 @@ def main():
         beta = (both["s"].rolling(BETA_WIN).cov(both["m"]) / both["m"].rolling(BETA_WIN).var()).values
         rep = reports.get(tk)
         if rep is not None and len(rep):
-            r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+            r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+            r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
             pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()) if len(r2) else None
             sh = r2["shares_outstanding"].to_numpy(float) if len(r2) else None
         else:

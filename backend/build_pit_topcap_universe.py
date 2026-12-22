@@ -50,10 +50,15 @@ close_m = pd.DataFrame(close_m)
 cols = list(close_m.columns)
 print(f"names with monthly closes {len(cols)}", flush=True)
 
+from pit_fundamentals import repaired_avail_dates
+_raw = defaultdict(list)
+for tk, pe, ad, sh in FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+    if pe and sh:
+        _raw[tk].append((pe, ad, float(sh)))
 frs = defaultdict(list)
-for tk, ad, sh in FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-    if ad and sh:
-        frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+for tk, rows_ in _raw.items():   # ~22% of raw avail_dates are <= period_end (look-ahead) -> repair
+    av = repaired_avail_dates([r[0] for r in rows_], [r[1] for r in rows_])
+    frs[tk] = [(pd.Timestamp(a).value, r[2]) for a, r in zip(av, rows_)]
 shares_m = {}
 for tk in cols:
     pts = sorted(frs.get(tk, []))
@@ -81,7 +86,10 @@ for d in midx:
         for tk in top:
             union.add(tk); membership_months[tk] += 1
 union = sorted(union)
-open(f"/app/.data/pit_top{N}_membership.json", "w").write(json.dumps(membership))
+_dst = f"/app/.data/pit_top{N}_membership.json"
+_tmp = str(_dst) + ".tmp"
+open(_tmp, "w").write(json.dumps(membership))
+os.replace(_tmp, _dst)
 print(f"saved monthly PIT-top-{N} membership -> /app/.data/pit_top{N}_membership.json", flush=True)
 
 recent = set(Candle.objects.filter(interval="1d", date__gte="2026-09-01").values_list("ticker", flat=True).distinct())
@@ -104,5 +112,7 @@ print(f"\nDELISTED former top-{N} (can't get SMC from TV; the true survivorship 
 for i in range(0, len(gone), 8):
     print("  " + "  ".join(gone[i:i + 8]), flush=True)
 
-open("/app/.data/tv_symbols_pit.txt", "w").write("\n".join(listed) + "\n")
+_tmp = str("/app/.data/tv_symbols_pit.txt") + ".tmp"
+open(_tmp, "w").write("\n".join(listed) + "\n")
+os.replace(_tmp, "/app/.data/tv_symbols_pit.txt")
 print(f"\nwrote {len(listed)} fetchable PIT-top-{N} tickers -> /app/.data/tv_symbols_pit.txt", flush=True)

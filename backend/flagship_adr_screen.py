@@ -48,7 +48,7 @@ def main():
         if code not in cache:
             cache[code] = _fetch(f"{code}.US") or {}
             if i % 50 == 0:
-                CACHE.write_text(json.dumps(cache)); print(f"  fetched {i}/{len(cands)}", flush=True)
+                CACHE.with_name(CACHE.name + ".tmp").write_text(json.dumps(cache)); os.replace(CACHE.with_name(CACHE.name + ".tmp"), CACHE); print(f"  fetched {i}/{len(cands)}", flush=True)
         f = cache[code]
         mc = f.get("Highlights::MarketCapitalization"); pb = f.get("Valuation::PriceBookMRQ")
         exch = f.get("General::Exchange"); sec = f.get("General::Sector"); hq = f.get("General::AddressData::Country")
@@ -61,7 +61,9 @@ def main():
         if not (0.1 < pb < 3.0):                                # value band
             continue
         hits.append((code, s.get("Name", "")[:26], s["Isin"][:2], hq, sec, mc, pb, code in have))
-    CACHE.write_text(json.dumps(cache))
+    _tmp = CACHE.with_name(CACHE.name + ".tmp")
+    _tmp.write_text(json.dumps(cache))
+    os.replace(_tmp, CACHE)
 
     hits.sort(key=lambda x: -x[5])                              # by mktcap desc (liquidity/popularity proxy)
     new = [h for h in hits if not h[7]]
@@ -78,7 +80,10 @@ def main():
         etf = GIC_TO_ETF.get(sec)
         if etf:
             adr_map[code] = etf
-    Path("/app/.data/adr_candidates.json").write_text(json.dumps(adr_map, indent=1))
+    _dst = Path("/app/.data/adr_candidates.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(adr_map, indent=1))
+    os.replace(_tmp, _dst)
     print(f"\nwrote /app/.data/adr_candidates.json: {len(adr_map)} NEW ADRs mapped to sector-ETFs "
           f"({sorted(set(adr_map.values()))})", flush=True)
     print(f"\n=== FOREIGN small-cap VALUE ADRs on NYSE/NASDAQ ($300M-$2B, P/B 0.1-3): {len(hits)} hits, {len(new)} NOT already held ===", flush=True)

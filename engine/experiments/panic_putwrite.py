@@ -7,6 +7,7 @@ import dataclasses, numpy as np, pandas as pd
 from engine import data
 from engine.backtest import Backtest, pick
 from engine.config import Config
+from engine.experiments.income_etfs import total_return
 
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02', '2025-12-31')
 vix = data.fred('VIXCLS').reindex(bt.sessions, method='ffill')
@@ -28,13 +29,15 @@ def run(tk, delta, trig):
             if p is not None:
                 k = np.searchsorted(sess, p.expiration, side='right') - 1
                 q = cash / p.strike; cash += q * p.bid; n += 1
-                pos = dict(K=p.strike, exp=p.expiration, q=q,   # expiry past the data end: never settled, marked at mid
+                pos = dict(K=p.strike, exp=p.expiration, q=q, last=(p.bid + p.ask) / 2,   # expiry past the data end: never settled, marked at mid
                            exp_s=sess[k] if p.expiration <= sess[-1] else pd.Timestamp.max)
         mark = 0.0
         if pos:
             days_in += 1
             qt = t.quote(d, 'P', pos['K'], pos['exp'])
-            mark = pos['q'] * ((qt[0] + qt[1]) / 2 if qt else max(pos['K'] - S[d], 0))
+            if qt:
+                pos['last'] = (qt[0] + qt[1]) / 2
+            mark = pos['q'] * pos['last']   # missing quote: carry the last mid, not intrinsic
         curve[d] = cash - mark
     return pd.Series(curve), n, days_in / len(sess)
 
@@ -48,7 +51,7 @@ WIN = {'all': ('2020-03-02', '2025-12-31'), '2021+': ('2020-12-31', '2025-12-31'
        'IS<=2023': ('2020-03-02', '2023-12-31'), 'OOS 2024+': ('2023-12-29', '2025-12-31')}
 rows = []
 for tk in ('SPY', 'QQQ'):
-    bh = bt.t[tk].ind.adj.reindex(bt.sessions).dropna()
+    bh = total_return(tk, '2019-01-01')[0].reindex(bt.sessions).dropna()   # with dividends (adj_close is split-only)
     rows.append(dict(name=f'{tk} buy-hold', trades=0, invested=1.0,
                      **{w: '%.1f/%.2f/%.1f' % tuple(x * k for x, k in zip(st(bh[a:b]), (100, 1, 100))) for w, (a, b) in WIN.items()}))
     for trig in TRIG:

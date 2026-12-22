@@ -46,7 +46,10 @@ for d in entries:
     rows.append(dict(d=d, ivr=ivr[d], ivp=ivp[d], put=p, call=c))
 df = pd.DataFrame(rows).set_index("d")
 df["strangle"] = df.put + df.call
-df.to_csv(data.ROOT / f"qqq_ivr_strangle_{DTE}.csv")
+_dst = data.ROOT / f"qqq_ivr_strangle_{DTE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, _dst)
 per = 52 if DTE <= 10 else 12
 
 

@@ -176,5 +176,7 @@ if __name__ == "__main__":
             "\n\n## Put-sale search\n\n" + "\n".join(f"- `search('{q}')` -> {v}" for q, v in hits.items()) +
             "\n\nThe put-sale studies are findable, but none records a commit, data version, variant count or held-out result. "
             "Those fields are listed as missing in the store and have to be filled in before registration is automated.\n")
-    open("/app/engine/reports/ttt_8_registry.md", "w").write("# ttt_8_registry\n\n" + __doc__.strip() + "\n\n" + body)
+    _tmp = str("/app/engine/reports/ttt_8_registry.md") + ".tmp"
+    open(_tmp, "w").write("# ttt_8_registry\n\n" + __doc__.strip() + "\n\n" + body)
+    os.replace(_tmp, "/app/engine/reports/ttt_8_registry.md")
     print(body)

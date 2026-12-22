@@ -161,7 +161,9 @@ def main():
     res["beats_stock"] = winners
     print(f"\nstructures beating the STOCK (even frictionless/no-skew): {winners or 'NONE'}", flush=True)
 
-    json.dump(res, open("/app/.data/studies/flagship_option_strategies.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/flagship_option_strategies.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/flagship_option_strategies.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

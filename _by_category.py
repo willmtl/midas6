@@ -59,7 +59,9 @@ for gics in GICS:
                                r["yield"]), reverse=True)
     out[gics] = {"rotation_sector": GICS[gics], "pick": scored[0] if scored else None, "alternates": scored[1:]}
 
-json.dump(out, open(".data/dividends/by_category.json", "w"), indent=2, default=str)
+_tmp = str(".data/dividends/by_category.json") + ".tmp"
+json.dump(out, open(_tmp, "w"), indent=2, default=str)
+os.replace(_tmp, ".data/dividends/by_category.json")
 
 print("\n=== Best SAFE dividend pick per category (fresh = daily / weekly) ===")
 print(f"{'Category (GICS)':24} {'Pick':6} {'Yield':>6} {'Cap':>7} {'PE':>5}  {'FreshD':>8} {'FreshW':>8}  {'Sector':16}")

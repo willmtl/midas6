@@ -231,7 +231,10 @@ for b in buckets:
         res["cap_x_sector"][b][sec] = {"n_names": len(cols), "net_25": st, "avg_fires": float(nm)}
         print(f"  {b:12} {str(sec)[:22]:22} n={len(cols):4} NET25 CAGR {st.get('cagr_pct',0):+6.1f}% Sh {st.get('sharpe',0):4.2f} vsSPY {st.get('vs_spy_pp',0):+.0f}pp", flush=True)
 
-Path(OUT).write_text(json.dumps(res, indent=2, default=float))
+_dst = Path(OUT)
+_tmp = _dst.with_name(_dst.name + ".tmp")
+_tmp.write_text(json.dumps(res, indent=2, default=float))
+os.replace(_tmp, _dst)
 print(f"\nwrote {OUT}", flush=True)
 try:
     from core.models import BacktestResult

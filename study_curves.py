@@ -9,6 +9,7 @@ One run per signal instead of 29 runs per signal x exit.
 Output: per signal, the return curve + peak day + returns at key intervals.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -189,8 +190,14 @@ def run_all_curves():
     }
 
     path = RESULTS_DIR / "curves.json"
-    with open(path, "w") as f:
+    if not results:
+        # Data-fetch outage -> zero signals; don't wipe the served curves.json.
+        print(f"No signal curves computed — leaving {path} untouched.")
+        return
+    _tmp = str(path) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(output, f)
+    os.replace(_tmp, path)
     print(f"Saved to {path}")
 
     # Print top 20

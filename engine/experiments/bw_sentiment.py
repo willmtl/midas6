@@ -30,11 +30,11 @@ df.index = pd.to_datetime(df.A, format='%Y%m') + pd.offsets.MonthEnd(0)
 SIG = {'SENT': pd.to_numeric(df.C, errors='coerce').shift(1), 'SENT^ (orthogonal)': pd.to_numeric(df.B, errors='coerce').shift(1)}
 nq = pd.read_csv('engine/.cache/fred/NASDAQCOM.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().resample('ME').last()
 PER = (('1972-1994', '1972', '1994'), ('1995-2018', '1995', '2018'), ('all', '1972', '2018'))
-print("slope t (overlapping for 12m)  [" + ' | '.join(p for p, _, _ in PER) + "]")
+print("slope t (12m: overlapping windows, t / sqrt(12))  [" + ' | '.join(p for p, _, _ in PER) + "]")
 for lab, s in SIG.items():
     for h in (1, 12):
         d = pd.DataFrame({'x': s, 'y': nq.shift(-h) / nq - 1}).dropna()
-        print(f"  {lab:20s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]):+.1f}" for _, a, b in PER))
+        print(f"  {lab:20s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]) / h ** .5:+.1f}" for _, a, b in PER))   # overlapping h-month windows: t / sqrt(h) (rough)
 print("\nbooks CAGR Sharpe DD  [" + ' | '.join(p for p, _, _ in PER) + "]")
 y = nq.pct_change().shift(-1)
 print(f"  {'buy-and-hold':30s} " + ' | '.join(show(y[a:b].dropna()) for _, a, b in PER))

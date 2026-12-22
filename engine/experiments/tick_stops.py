@@ -51,7 +51,9 @@ with ThreadPoolExecutor(int(os.environ.get('THREADS', 4))) as ex:
         rows.append(r)
         if i % 200 == 0 or i == len(todo):
             done = pd.concat([done, pd.DataFrame(rows)], ignore_index=True) if len(done) else pd.DataFrame(rows)
-            done.to_parquet(OUT)
+            _tmp = str(OUT) + ".tmp"
+            done.to_parquet(_tmp)
+            os.replace(_tmp, OUT)
             rows = []
             print(f"  {i}/{len(todo)}", flush=True)
 

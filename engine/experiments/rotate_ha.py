@@ -7,14 +7,16 @@ import numpy as np
 import pandas as pd
 from engine import data, indicators as ind
 from engine.experiments.wheel import stats
+from engine.experiments.income_etfs import total_return
 
 ETFS = ('QQQ', 'XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB', 'XLRE', 'XLC')
 B = {k: data.bars(k, start='2016-12-01') for k in ETFS}
 px = pd.DataFrame({k: B[k].adj_close for k in ETFS})
 op = pd.DataFrame({k: B[k].adj_open for k in ETFS}).reindex(px.index)
-ret = px.pct_change().fillna(0)
-gap, intra = (op / px.shift() - 1).fillna(0), (px / op - 1).fillna(0)   # close(d-1)->open(d), open(d)->close(d)
-adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split/dividend-adjusted OHLC
+ret = pd.DataFrame({k: total_return(k, "2016-12-01")[0] for k in px}).reindex(px.index).pct_change().fillna(0)   # with dividends (adj_close is split-only)
+intra = (px / op - 1).fillna(0)   # open(d)->close(d)
+gap = (1 + ret) / (1 + intra) - 1   # close(d-1)->open(d), incl. the dividend on its ex-date
+adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split-adjusted OHLC
 HA = {n: pd.DataFrame({k: ind.weighted_ha(*adj(B[k]), n=n) for k in ETFS}).reindex(px.index) for n in (3, 5, 7, 10, 15)}
 row = lambda e: (lambda s: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100,
                                 c20_22=s['cagr 2020-22'] * 100, c23=s['cagr 2023+'] * 100))(stats(e))

@@ -88,12 +88,15 @@ def run(limit=None):
             out[f"H{H}_M{int(M*100)}"] = b
             print(f"  H{H}_M{int(M*100):<4}{'':>3}{b['n']:>7}{b['stock_fwd']:>10.2f}{b['put_ror']:>9.2f}"
                   f"{b['put_win']:>9.1f}{b['put_minus_cash']:>9.2f}{b['put_minus_stock']:>10.2f}{b['assign']:>8.1f}", flush=True)
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_trades=int(len(df)),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), n_trades=int(len(df)),
                    n_names=int(hi_vol_names), vol_floor=VOL_FLOOR, rsi_ob=RSI_OB, by_cell=out,
                    note="Sell OTM put when RSI10>70 on high-vol (realized>=50%) names. Synthetic BS put "
                         "off realized vol. put ROR on collateral; stockFwd=forward return; put-stock = "
                         "put ROR minus buying the stock. Overbought de-clustered (first cross >70).")
-    Path("/app/.data/studies/overbought_put.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/overbought_put.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

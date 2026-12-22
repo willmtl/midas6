@@ -117,5 +117,7 @@ turns up from a dip: the RSI-14 of the (smoothed) rel-Sortino crossing up its SM
 </div></body></html>"""
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, "w", encoding="utf-8").write(html)
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(html)
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  {len(html):,} bytes  ticker={TK}  trades={len(trades)}  wins={nw}/{n}  compounded={compound_pct:+.0f}%")

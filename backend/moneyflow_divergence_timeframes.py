@@ -297,9 +297,14 @@ from collections import defaultdict
 from core.models import FinancialReport
 mtf = panels['monthly']; midx_m = mtf['idx']; mcols = list(mtf['CL'].columns)
 frs = defaultdict(list)
-for tk, ad, sh in FinancialReport.objects.filter(ticker__in=mcols, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-    if ad and sh:
-        frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+_raw = defaultdict(list)
+for tk, pe, ad, sh in FinancialReport.objects.filter(ticker__in=mcols, shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+    if pe and sh:
+        _raw[tk].append((pe, ad, float(sh)))
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+for tk, rows in _raw.items():
+    for ad, (_, _, sh) in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows):
+        frs[tk].append((pd.Timestamp(ad).value, sh))
 mts = np.array([d.value for d in midx_m], dtype="int64")
 shares_m = {}
 for tk in mcols:
@@ -343,7 +348,10 @@ for N in (100, 200):
                   f"{s25.get('sharpe',0):>5.2f} {s25.get('vs_spy_pp',0):>+6.0f} {nm:>8.1f}", flush=True)
 
 res["best_indicator_timeframe"] = {"indicator": bi, "timeframe": btf}
-Path(OUT).write_text(json.dumps(res, indent=2, default=float))
+_dst = Path(OUT)
+_tmp = _dst.with_name(_dst.name + ".tmp")
+_tmp.write_text(json.dumps(res, indent=2, default=float))
+os.replace(_tmp, _dst)
 print(f"\nwrote {OUT}", flush=True)
 try:
     from core.models import BacktestResult

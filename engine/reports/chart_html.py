@@ -1,8 +1,11 @@
 """Render a chart JSON (title, note, desc? (HTML), stats, dates, equity, names{px, adj?, trades, shade, overlay, panels}) to one self-contained HTML page.
 usage: python chart_html.py in.json out.html"""
+import os
 import json, sys
 J = open(sys.argv[1]).read()
-open(sys.argv[2], "w").write("""<!doctype html><html><head><meta charset="utf-8"><title>chart</title>
+_dst = sys.argv[2]
+_tmp = str(_dst) + ".tmp"
+open(_tmp, "w").write("""<!doctype html><html><head><meta charset="utf-8"><title>chart</title>
 <style>body{font:13px system-ui,sans-serif;margin:16px;color:#222}canvas{display:block;width:100%}h3{margin:14px 0 2px}.pt{color:#555;margin:10px 0 0}
 .lg span{margin-right:14px;white-space:nowrap}#tip{position:fixed;pointer-events:none;background:#222;color:#fff;padding:6px 8px;border-radius:4px;font-size:12px;display:none;max-width:520px}
 table{border-collapse:collapse;margin:8px 0;max-width:100%}td,th{white-space:nowrap;padding:2px 10px;text-align:right;border-bottom:1px solid #ddd}td.w{white-space:normal;text-align:left;min-width:420px;width:100%}
@@ -60,3 +63,4 @@ function show(k){const n=J.names[k],t=n.trades;nm.textContent=k;ct.textContent=t
   t.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+f(n.px[at(r[0])])+'</td><td>'+f(r[2])+'</td><td>'+(r[3]==null?'':r[3].toFixed(2))+'</td><td>'+(r[4]||'')+'</td><td>'+f(r[5])+'</td><td class="w">'+r[6]+'</td></tr>').join('')}
 sel.onchange=()=>show(names[sel.selectedIndex]);show(names[0]);onresize=()=>{plot(eq,J.equity,{colors:EC});show(names[sel.selectedIndex])};
 </script></body></html>""")
+os.replace(_tmp, _dst)

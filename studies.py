@@ -278,7 +278,7 @@ def _macd_great(df):
 def sig_macd_great(df):
     """Day the MACD enters its 'great' state (MACD > signal AND MACD > 0)."""
     great = _macd_great(df)
-    return great & (~great.shift(1).fillna(False))
+    return great & (~great.shift(1, fill_value=False))
 
 
 DD_THRESHOLD = 0.30  # min drawdown from running ATH to qualify (0.30 = 30% below high)
@@ -3292,12 +3292,14 @@ def run_all():
         if hasattr(idx, 'tz') and idx.tz is not None:
             idx = idx.tz_localize(None)
 
+        # FRED yields (published next day) and the VIX close (settles 16:15, after the MOC
+        # entry) are not knowable at the entry close -> tag with the PRIOR bar's value.
         if rates_regime is not None:
-            df["_regime"] = rates_regime.reindex(idx, method="ffill").fillna("").values
+            df["_regime"] = rates_regime.reindex(idx, method="ffill").shift(1).fillna("").values
         if rates_curve is not None:
-            df["_curve"] = rates_curve.reindex(idx, method="ffill").fillna("").values
+            df["_curve"] = rates_curve.reindex(idx, method="ffill").shift(1).fillna("").values
         if market_vix is not None:
-            df["_vix"] = market_vix.reindex(idx, method="ffill").fillna("").values
+            df["_vix"] = market_vix.reindex(idx, method="ffill").shift(1).fillna("").values
         if market_spy is not None:
             df["_spy_trend"] = market_spy.reindex(idx, method="ffill").fillna("").values
         if market_season is not None:

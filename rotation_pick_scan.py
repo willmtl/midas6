@@ -72,12 +72,14 @@ def _alt_signals(tickers):
     a cheap value pick that ALSO has insiders or a legislator buying is higher-conviction, 56-62% win)."""
     from core.models import InsiderBuy, CongressTrade
     from django.db.models import Sum, Count
-    from datetime import date, timedelta
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
     out = {t: {"insider_buying": False, "congress_buying": False} for t in tickers}
     if not tickers:
         return out
-    ins_cut = date.today() - timedelta(days=90)
-    cong_cut = date.today() - timedelta(days=180)
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # NY date (container clock is UTC)
+    ins_cut = today - timedelta(days=90)
+    cong_cut = today - timedelta(days=180)
     for r in (InsiderBuy.objects.filter(ticker__in=tickers, filed_date__gte=ins_cut)
               .values("ticker").annotate(b=Sum("buy_value"), s=Sum("sell_value"))):
         if (r["b"] or 0) > (r["s"] or 0):
@@ -156,10 +158,19 @@ def build():
             "pick_sectors": sector_holdings.get_sectors_for_ticker(t),
         })
 
-    # Alloc % = the engine's div_4x conviction weight (A/D-divergence names already carry 4x), renormalized to 100.
+    # Alloc % = the engine's div_4x conviction weight (A/D-divergence names already carry 4x), renormalized to
+    # the engine's EXPOSURE: the flagship half-sizes the book when SPY < 50d but >= 200d at formation
+    # (spy200="pullback" -> exposure 0.5), so the deployable weights then sum to 50% with 50% cash — exactly what
+    # the backtest holds. (Previously always summed to 100%, i.e. 2x the backtested size in pullback months.)
+    try:
+        exposure = float(live.get("exposure", 1.0))
+    except (TypeError, ValueError):
+        exposure = 1.0
+    if not (0.0 <= exposure <= 1.0):
+        exposure = 1.0
     tot_w = sum(p["_weight"] for p in picks) or 1.0
     for p in picks:
-        p["pct_alloc"] = round(p.pop("_weight") / tot_w * 100, 1)
+        p["pct_alloc"] = round(p.pop("_weight") / tot_w * 100 * exposure, 1)
     n_accum = sum(1 for p in picks if p["accumulating"])
 
     picked_etfs = {p["etf"] for p in picks}
@@ -172,10 +183,12 @@ def build():
               f"{[s['etf'] for s in skipped]}", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "as_of_month": date,
         "reconciled": reconciled, "reconcile_month": recon_month,
         "n_accumulating": n_accum,
+        "exposure": exposure,                              # engine book size (0.5 = SPY-pullback half size)
+        "cash_pct": round((1.0 - exposure) * 100, 1),
         "params": {
             "lookback_days": LOOKBACK_D, "top_n_sectors": 10, "flagship": "usca_small drift+div4x+tl_support",
             "universe": ("US+Canada GICS pool per top core-sector ETF (survivorship-de-biased incl. delisted, "
@@ -270,7 +283,8 @@ def _pin_gate():
     Returns the pinned month-end (also exported as AS_OF), or raises SystemExit(0) to keep the last-good basket.
     Override with ROTATION_SKIP_PIN=1 to publish the live partial-month preview instead."""
     import os as _os, datetime as _dt
-    today = _dt.date.today()
+    from zoneinfo import ZoneInfo
+    today = _dt.datetime.now(ZoneInfo("America/New_York")).date()   # NY session date, not the UTC container date
     this_me = (_dt.date(today.year, 12, 31) if today.month == 12
                else _dt.date(today.year, today.month + 1, 1) - _dt.timedelta(days=1))
     last_me = this_me if today >= this_me else (today.replace(day=1) - _dt.timedelta(days=1))
@@ -323,7 +337,9 @@ def main():
     _freshness_gate()
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

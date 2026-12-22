@@ -40,14 +40,17 @@ def main():
             print(f"  round-trip {per_side*2:>3.0f}bps  total {m['total_return_pct']:>9}%  "
                   f"DD {m['max_dd_pct']:>7}  Sh {m['sharpe']:>5}  taken {m['n_taken']}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "n_trades": len(trades),
                "n_high_conv": len(hi),
                "note": ("Transaction-cost sweep on the FINAL C config (steep_4x + QQQ stress-hedge). Per-side "
                         "cost = spread/slippage (commissions ~0). Charged on each dip-buy entry+exit and hedge "
                         "on/off. ~1 round-trip per 0-3 day trade. Everything else point-in-time; C current-"
                         "membership survivorship.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_fees.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_fees.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

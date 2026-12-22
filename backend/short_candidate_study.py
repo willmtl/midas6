@@ -59,7 +59,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     mom6 = px.pct_change(6)
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -122,7 +122,7 @@ def build():
     best = min(profiles, key=lambda k: res[k]["vs_spy"])
     good = res[best]["vs_spy"] < -30 and res[best]["short_total"] > 0
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "min_dvol": MIN_DVOL, "months": int(len(spies)), "spy_total": spy_tot},
         "results": res, "worst_performer": best,
         "verdict": (f"Biggest underperformer = {best} (long {res[best]['long_total']}% vs SPY {spy_tot}%, i.e. {res[best]['vs_spy']}pp; "
@@ -142,7 +142,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/short_candidate.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_candidate.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

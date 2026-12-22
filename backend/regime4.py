@@ -17,7 +17,9 @@ else:
     we, _ = WH.wheel(bt, "QQQ", WH.rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=208623, puts=~blk, fill=0.5)
     we.index = pd.DatetimeIndex(we.index).tz_localize(None).normalize()
     rw = we.pct_change().dropna()
-    rw.to_csv(CSV)
+    _tmp = str(CSV) + ".tmp"
+    rw.to_csv(_tmp)
+    os.replace(_tmp, CSV)
 
 m = mix[10].reindex(rw.index).fillna(0)
 g = R.GLD.reindex(rw.index).fillna(0)

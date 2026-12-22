@@ -48,6 +48,7 @@ TOP_N = 20            # basket size
 FLOOR = 0.10          # min PIT off_pct to qualify for the "High dark-pool share" arm
 LOOKBACK = 2          # months for the accumulation (rise-in-off_pct) trend
 MIN_LEN = 60          # min daily bars for a stock to enter the monthly frame
+MAX_STALE_DAYS = 60   # a PIT off_pct older than this (FINRA publishes weekly) is treated as missing
 # forward-return buckets by off_pct level (does concentration matter?)
 BUCKETS = [
     ("low (<5%)",       0.00, 0.05),
@@ -135,6 +136,11 @@ def _pit_offpct_panel(tickers, monthly_index, asof=None):
         # here, but same publish date means simultaneously-disclosed; last is a safe tie-break).
         s = s[~s.index.duplicated(keep="last")]
         v = s.reindex(s.index.union(cut)).ffill().reindex(cut).values
+        # last publish date in effect at each cut: a name FINRA stopped publishing (delisted /
+        # no ATS volume) must not carry its final off_pct forever -> stale beyond MAX_STALE is NaN
+        pub = pd.Series(s.index, index=s.index).reindex(s.index.union(cut)).ffill().reindex(cut)
+        stale = np.asarray((cut - pd.DatetimeIndex(pub.values)) > pd.Timedelta(days=MAX_STALE_DAYS))
+        v = np.where(stale, np.nan, v)
         out[tk] = pd.Series(v, index=monthly_index)
     return pd.DataFrame(out, index=monthly_index)
 
@@ -164,6 +170,9 @@ def build(limit=None, top_n=TOP_N):
     # PIT off_pct panel on the same monthly calendar.
     off_panel = _pit_offpct_panel(universe, midx, asof=last_sess)
     off_panel = off_panel.reindex(columns=[c for c in stock_monthly.columns if c in off_panel.columns])
+    # only names with a live close at the rebalance are buyable; a dead name with a lingering off_pct
+    # would take a top-N slot and then vanish from the basket (_ret_delist -> None)
+    off_panel = off_panel.where(stock_monthly[off_panel.columns] > 0)
     off_rise = off_panel - off_panel.shift(LOOKBACK)
 
     stock_fwd = stock_monthly.pct_change().shift(-1)
@@ -251,7 +260,7 @@ def build(limit=None, top_n=TOP_N):
         }
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": top_n, "floor": FLOOR, "lookback": LOOKBACK, "benchmark": BENCH,
                    "universe": {"stocks": int(stock_monthly.shape[1]), "months": int(len(midx))}},
         "strategies": strategies,
@@ -288,7 +297,9 @@ def main():
 
     payload = build(limit=args.limit, top_n=args.top)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     _save_db(payload)
 
     print("\n=== DARK-POOL BACKTEST (monthly, equal-weight, PIT on published_date) ===", flush=True)

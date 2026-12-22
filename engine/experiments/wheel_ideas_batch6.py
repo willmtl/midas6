@@ -16,6 +16,7 @@ earnings skip, tighter-spread tie rule, mid fills), 2020-03 to 2026-12. Fees: $0
   10 cap     after a put expires worthless with QQQ up >= x since its sale, the next put's strike <= the old strike.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore -m engine.experiments.wheel_ideas_batch6 [tests]
 """
+import os
 import dataclasses
 import json
 import inspect
@@ -171,8 +172,11 @@ def hval(t, d, h):
     S, v = t.close[d], 0.0
     for k, sg in ((h["k1"], 1), (h["k2"], -1)):
         q = t.quote(d, "P", k, h["exp"]) if d < h["exp_s"] else None
+        if q is None and d < h["exp_s"] and "v" in h:   # quote gap before expiry (e.g. 2023-12-27/28): carry the last mark
+            return h["v"]
         v += sg * (max(k - S, 0) if q is None else (q[0] + q[1]) / 2)
-    return v * 100 * h["n"]
+    h["v"] = v * 100 * h["n"]
+    return h["v"]
 
 
 def hexit(t, d, h):
@@ -345,13 +349,15 @@ keep DD at or below the wheel: 5% 35.52 / 2.01 / -9.68.</p>
 <p><b>Risk.</b> Worst week -75% of debit, 1 week in 20 -39% or worse. Flat years 2021 and 2023. Overlay P&amp;L not compounded on itself; margin with the wheel not modelled.</p>
 <p><b>By year ({D:.2f} delta, mid, % of debit per week).</b></p><table><tr><th>year</th><th>weeks</th><th>mean</th><th>hit</th></tr>{yr}</table>
 <p>Source: <code>engine/experiments/wheel_ideas_batch6.py dcalpage</code>, RESEARCH_LOG batch 6 (2026-12-16). Status: candidate, not in live.</p>"""
+    _tmp = str("engine/reports/qqq_wheel_dcal_chart.json") + ".tmp"
     json.dump(dict(desc=desc, title=f"QQQ wheel + double calendar sleeve ({D:.2f}-delta 7d short / ~30d long, {f:.0%} of equity per week, mid fills, 2020-03 to now)",
                    note=f"One double calendar per 7-day cycle, {len(df)} weeks. Marker = calendar opened at its put strike.",
                    stats={f"wheel + calendar {f:.0%}": st(ov), "wheel": st(e0), f"wheel + calendar {2 * f:.0%}": st(ov2)},
                    dates=[str(d.date()) for d in e0.index],
                    equity={f"wheel + calendar {f:.0%}": list(ov.values), "wheel": list(e0.values), f"wheel + calendar {2 * f:.0%}": list(ov2.values)},
                    names={"QQQ": dict(px=list(q.values), trades=tr, shade=[0] * len(q), panels=[])}),
-              open("engine/reports/qqq_wheel_dcal_chart.json", "w"), default=float)
+              open(_tmp, "w"), default=float)
+    os.replace(_tmp, "engine/reports/qqq_wheel_dcal_chart.json")
 
 
 def dcal_test(bt, e0):
@@ -464,11 +470,11 @@ def zebra_test(bt, log):
     allr = [r for d in sess[:-25:5] if (r := one(d, sess[min(sess.get_loc(d) + 20, len(sess) - 1)]))]
     print(f"\n== 9 ZEBRA (2 x 0.70-delta long, 1 ATM short, ~60d) vs 0.90-delta call vs shares, per $ of QQQ at matched start delta; "
           f"interest on freed cash added, fees in")
-    for lab, df in (("assignment to cycle end", pd.DataFrame(out)), ("every 5th session, 20-session hold", pd.DataFrame(allr))):
+    for lab, df, st in (("assignment to cycle end", pd.DataFrame(out), 1), ("every 5th session, 20-session hold", pd.DataFrame(allr), 4)):   # 20-session holds every 5th session overlap 4x: t on every 4th
         print(f"  {lab}: n {len(df)}, mean days {(df.d1 - df.d0).dt.days.mean():.0f}, time value paid: zebra {df.zebra_tv.mean() * 100:.2f}% deep {df.deep_tv.mean() * 100:.2f}% of spot")
         for c in ("sh", "zebra_mid", "zebra_nat", "deep_mid", "deep_nat"):
             x = df[c]; dn = df.sh < 0
-            print(f"    {c:10s} mean {x.mean() * 100:+.2f}% sd {x.std() * 100:.2f}% | QQQ down {x[dn].mean() * 100:+.2f}% up {x[~dn].mean() * 100:+.2f}% | minus shares {(x - df.sh).mean() * 100:+.2f}% (t {tstat(x - df.sh):.2f})")
+            print(f"    {c:10s} mean {x.mean() * 100:+.2f}% sd {x.std() * 100:.2f}% | QQQ down {x[dn].mean() * 100:+.2f}% up {x[~dn].mean() * 100:+.2f}% | minus shares {(x - df.sh).mean() * 100:+.2f}% (t {tstat((x - df.sh).iloc[::st]):.2f})")
 
 
 BLK = PICK = None

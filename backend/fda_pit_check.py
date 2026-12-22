@@ -168,7 +168,9 @@ def main():
     res["verdict"] = verdict
     print(f"\nVERDICT: run-up on the PIT-clean subset -> {verdict}", flush=True)
 
-    json.dump(res, open("/app/.data/studies/fda_pit_check.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_pit_check.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_pit_check.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -76,5 +76,7 @@ tl, nt = t[t["is_tail"]], t[~t["is_tail"]]
 print(f"TAIL vs non-tail BUY:  median rt {np.median(tl.rt):+.2f}% vs {np.median(nt.rt):+.2f}%  |  "
       f"win {np.mean(tl.rt>0)*100:.0f}% vs {np.mean(nt.rt>0)*100:.0f}%  |  "
       f"big% {np.mean(tl.rt>=50)*100:.1f} vs {np.mean(nt.rt>=50)*100:.1f}")
-t.to_csv("/app/.data/studies/sortino_clean_entries.csv", index=False)
+_tmp = str("/app/.data/studies/sortino_clean_entries.csv") + ".tmp"
+t.to_csv(_tmp, index=False)
+os.replace(_tmp, "/app/.data/studies/sortino_clean_entries.csv")
 print(f"\nwrote /app/.data/studies/sortino_clean_entries.csv ({len(t)} rows)")

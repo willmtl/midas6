@@ -1,5 +1,5 @@
 """Bollinger lower-band + low-RSI confluence: close < BB(20,2) lower band and RSI14 < X, read at the close.
-A) SPX/NDX/SPY/QQQ/IWM (TradingView daily closes, split- not dividend-adjusted) event study: forward 5/10/20d return minus the unconditional mean, events 10+ sessions apart; BB only and
+A) SPX/NDX/SPY/QQQ/IWM (TradingView daily closes, split- not dividend-adjusted) event study: forward 5/10/20d return minus the unconditional mean, events max(10, h)+ sessions apart (non-overlapping windows); BB only and
    RSI only beside the confluence (confluence must beat its parts). Placebo: random days, same count, 2000 draws.
    Halves: first / second half of each series' dates.
 B) Final QQQ wheel: puts sized 1.5x for 10 sessions after a QQQ signal vs final and plain 1.15x (IS <= 2023, OOS 2024+).
@@ -37,7 +37,7 @@ for tk in ('SP:SPX', 'NASDAQ:NDX', 'AMEX:SPY', 'NASDAQ:QQQ', 'AMEX:IWM'):
     for h in (5, 10, 20):
         fwd = c.shift(-h) / c - 1
         for k, m in S.items():
-            ev = spaced(m)
+            ev = spaced(m, max(10, h))   # events h+ sessions apart: non-overlapping forward windows for the t-stat
             cells = [study(fwd[s], ev[(ev >= fwd[s].index[0]) & (ev <= fwd[s].index[-1])], fwd[s].mean())
                      for s in (slice(None), slice(None, mid), slice(mid + pd.Timedelta(days=1), None))]
             print(f"  {h:2d}d {k:12s} " + ' | '.join(cells))
@@ -69,7 +69,7 @@ for tk in sorted({k for v in TOP.values() for k in v}):
     c = c[(g := c.index.to_series().diff().dt.days > 20).cumsum() == g.sum()]   # ticker reused: bars after the last gap
     xs = (c.shift(-20) / c - 1 - spyf.reindex(c.index))
     for k, m in {'BB only': lowbb(c), 'BB & RSI<30': lowbb(c) & (rsi(c) < 30), 'BB & RSI<35': lowbb(c) & (rsi(c) < 35)}.items():
-        for d in spaced(m):
+        for d in spaced(m, 20):   # 20 sessions apart: non-overlapping 20d windows
             if tk in TOP.get(d, []) and pd.notna(xs.get(d)): rows.append((k, d, xs[d]))
     rows += [('all top-10 days', d, xs[d]) for d in xs.index[::20] if tk in TOP.get(d, []) and pd.notna(xs[d])]
 R = pd.DataFrame(rows, columns=['k', 'd', 'x'])
