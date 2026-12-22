@@ -14653,3 +14653,17 @@ Event test (minus same-stock mean, halves <= 2012 / 2013+, t by month): **0 of 2
 no variant beats QQQ out of sample (best OOS 0.87 laggard 20d stock>200d vs 0.93). Refuted as a swing rule.
 The tradable swing edge stays the existing 4% pullback sleeve (pullback10). Direction needs non-price data (options / revisions /
 news TODO above).
+
+### 2026-12-22 Getting in early on a stock's own move (scratchpad early.py, Yahoo 2001+, 48 survivor large caps)
+Own move = beta-residual vs QQQ, signed in the trade direction, per trade; halves <= 2012 / 2013+, t by month; enter next close.
+A) First cross of the 20d own-gap z through +/-1.5 (max(60d,1y) vol), hold 10/20, optional stop (own gap since entry <= -1 or
+-0.5 x 20d own sd). B) News day: own move >= 3 own sd and volume >= 3x 50d avg, hold 10/20.
+- Up crosses (buy the early leader): +0.13..+0.37 / +0.12..+0.34, no pass; stops change nothing; only 3-8% of trades gain > 10 pt.
+- Up news days: 20d +0.96 / +0.70 (t 1.3 / 1.7), the best long-side reading but no pass.
+- **Down crosses pass: the new laggard catches up.** 10d own -0.62 / -0.57 for a short (t -2.3 / -2.8), i.e. +0.6 pt for buying
+  the laggard; 20d +0.56 / +0.96. Same short-term reversal as the hold-up and pooled-pivot results.
+- Down news days: ~0.
+- As a portfolio (5 slots x 20%, buy at first cross <= -1.5, 10 bp/side/leg), 2002+: hedged with beta x QQQ CAGR 1.0-1.4,
+  Sharpe 0.14-0.17 (OOS 0.18-0.31); long only 8.9-9.6 / 0.52-0.57 (OOS 0.75-0.80) vs QQQ B&H 12.8 / 0.64 (OOS 0.93), DD -26..-51.
+  The +0.6 pt is real on average but too small against the own-move noise (~6 pt per 10 days) to trade.
+Verdict: no early-entry edge for leaders; laggard catch-up is a weak, untradable tilt. Survivor universe flatters it.
