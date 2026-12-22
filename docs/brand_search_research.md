@@ -83,7 +83,8 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Opus leaves out brands it doesn't know (test group of 20 obscure brands: 2 answered, both private), and those were
   re-asked (paid) every run. Now a complete answer saves the left-out ones with owners [] ("model did not know"), not re-asked.
 - Study crash after the new mappings: a ticker's close held None / 0 (object dtype, ZeroDivisionError in `broken()`).
-  Prices now cast to numbers; a zero or missing close counts as a bad print in `broken()`.
+  Prices now cast to numbers; a zero or missing close counts as a bad print in `broken()`. Scan: `data.bars` returns
+  object-dtype prices for some tickers (AVG, SRR, RLRN, HSH, ARXT; others empty), with no None/0 in adj_close itself.
 
 ## Why people searched (sources tested 2026-12-22)
 - Google Trends rising related queries for the brand in a 3-week window around the spike, through the IPRoyal proxy:
