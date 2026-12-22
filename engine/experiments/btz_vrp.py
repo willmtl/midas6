@@ -32,7 +32,7 @@ for tk, vix in (('SPY', 'VIXCLS'), ('QQQ', 'VXNCLS')):
     ovn = np.log(b.open / b.close.shift()) ** 2
     rvd = (intr + ovn.reindex(intr.index).fillna(0))
     iv = data.fred(vix)
-    iv = pd.Series(iv.values.ravel() if hasattr(iv, 'values') else iv, iv.index).astype(float).reindex(b.index).ffill()
+    iv = pd.Series(iv.values.ravel() if hasattr(iv, 'values') else iv, iv.index).astype(float).reindex(b.index).ffill().shift()   # FRED lag 1 session
     vrp = (iv / 100) ** 2 / 12 - rvd.rolling(22).sum().reindex(b.index)
     m = pd.DataFrame({'vrp': vrp, 'c': b.adj_close}).resample('ME').last().dropna()
     if b.index[-1] < b.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): not a month-end close

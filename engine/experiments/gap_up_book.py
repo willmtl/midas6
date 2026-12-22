@@ -45,7 +45,7 @@ def stats(r, pos):
     yrs = len(r) / 252
     cagr = (1 + r).prod() ** (1 / yrs) - 1
     sh = r.mean() / r.std() * np.sqrt(252)
-    eq = (1 + r).cumprod(); dd = (eq / eq.cummax() - 1).min()
+    eq = (1 + r).cumprod(); dd = (eq / eq.cummax().clip(lower=1) - 1).min()
     expo = pos.mean()
     return dict(cagr=cagr * 100, sharpe=sh, dd=dd * 100, expo=expo * 100, trades=int((np.diff(np.r_[0, pos]) > 0).sum()),
                 ret_per_expo=cagr / expo * 100 if expo else np.nan)

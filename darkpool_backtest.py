@@ -8,7 +8,7 @@ baskets vs SPY, plus a bucketed forward-return table (does concentration matter?
 
 POINT-IN-TIME: every weekly off_pct is gated on `published_date` (the PUBLIC FINRA
 disclosure date, which already bakes in FINRA's ~2-4wk lag). For each month-end we take
-each stock's MOST-RECENT weekly off_pct whose published_date <= month-end (forward-fill by
+each stock's MOST-RECENT weekly off_pct published BEFORE the month's last session (forward-fill by
 publish date; NaN before a stock's first publish). No lookahead.
 
 Strategies (monthly rebalance, equal-weight, next-month realized return vs SPY):
@@ -17,8 +17,9 @@ Strategies (monthly rebalance, equal-weight, next-month realized return vs SPY):
   3. "Low dark-pool share"    bottom-N by off_pct (contrast arm).
   4. "All-with-data baseline" equal-weight every stock with a PIT off_pct that month.
 
-Universe = stocks with BOTH DB candles AND DarkPoolWeek rows. Baskets realize via next-month
-pct_change (delisted names drop out as NaN). OBSERVATIONAL, not transaction-cost adjusted.
+Universe = stocks with BOTH DB candles AND DarkPoolWeek rows. Baskets realize next-month returns;
+a name delisted mid-month exits at its last trade (_ret_delist), not dropped. The partial last
+month is excluded. OBSERVATIONAL, not transaction-cost adjusted.
 
 Run in the backend container:
   docker exec rotation-backend-1 python -u /app/darkpool_backtest.py
@@ -37,6 +38,7 @@ from pathlib import Path
 import config
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles
+from trend_stock_studies import _ret_delist
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "darkpool_backtest.json"
 BENCH = getattr(config, "BENCHMARK", "SPY")
@@ -67,7 +69,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100)   # peak starts at the 1.0 base
     t = _tstat_from_returns(list(r))
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "vs_spy": round(total - spy_total, 1), "annual_return": round(ann, 1),
@@ -111,9 +113,13 @@ def _darkpool_universe():
     return sorted(have_dp & have_candles)
 
 
-def _pit_offpct_panel(tickers, monthly_index):
-    """Month x ticker panel of the MOST-RECENT weekly off_pct whose published_date <= month-end
-    (forward-fill by PUBLISH date; NaN before first publish). Lookahead-safe."""
+def _pit_offpct_panel(tickers, monthly_index, asof=None):
+    """Month x ticker panel of the MOST-RECENT weekly off_pct whose published_date is BEFORE the
+    month's last session `asof` (default: the label itself). Calendar month-end labels are often
+    weekends after the rebalance close, and a same-day publish is not known at that close, so the
+    ffill is done on asof - 1 day. NaN before first publish. Lookahead-safe."""
+    asof = pd.DatetimeIndex(monthly_index if asof is None else asof)
+    cut = asof - pd.Timedelta(days=1)
     from core.models import DarkPoolWeek
     qs = (DarkPoolWeek.objects.filter(ticker__in=list(tickers), off_pct__isnull=False,
                                       published_date__isnull=False)
@@ -128,8 +134,9 @@ def _pit_offpct_panel(tickers, monthly_index):
         # multiple weeks can share a publish date -> keep the last (most recent week_start order lost
         # here, but same publish date means simultaneously-disclosed; last is a safe tie-break).
         s = s[~s.index.duplicated(keep="last")]
-        out[tk] = s.reindex(s.index.union(monthly_index)).ffill().reindex(monthly_index)
-    return pd.DataFrame(out)
+        v = s.reindex(s.index.union(cut)).ffill().reindex(cut).values
+        out[tk] = pd.Series(v, index=monthly_index)
+    return pd.DataFrame(out, index=monthly_index)
 
 
 def build(limit=None, top_n=TOP_N):
@@ -143,12 +150,19 @@ def build(limit=None, top_n=TOP_N):
     stock_monthly = _monthly_close({t: d for t, d in daily.items() if t in universe})
     if stock_monthly.empty:
         raise SystemExit("no monthly stock data")
+    if spy_daily is not None:
+        _last = spy_daily.index[-1]
+        if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+            stock_monthly = stock_monthly[stock_monthly.index < _last.to_period("M").to_timestamp()]
     midx = stock_monthly.index
     spy_m = (spy_daily["Close"].resample("ME").last().reindex(midx) if spy_daily is not None
              else pd.Series(index=midx, dtype=float))
+    # actual last session of each month (the rebalance close); falls back to the label
+    last_sess = (pd.DatetimeIndex(spy_daily.index.to_series().resample("ME").last().reindex(midx).fillna(
+        pd.Series(midx, index=midx)).values) if spy_daily is not None else midx)
 
     # PIT off_pct panel on the same monthly calendar.
-    off_panel = _pit_offpct_panel(universe, midx)
+    off_panel = _pit_offpct_panel(universe, midx, asof=last_sess)
     off_panel = off_panel.reindex(columns=[c for c in stock_monthly.columns if c in off_panel.columns])
     off_rise = off_panel - off_panel.shift(LOOKBACK)
 
@@ -161,12 +175,18 @@ def build(limit=None, top_n=TOP_N):
 
     warmup = max(LOOKBACK, 1)
 
+    def _name_ret(tk, date):
+        """Next-month return; a name delisted mid-month exits at its last trade (not dropped)."""
+        ndate = midx[midx.get_loc(date) + 1]
+        return _ret_delist(stock_monthly[tk], date, ndate,
+                           daily=daily[tk]["Close"] if tk in daily else None)
+
     def _basket_ret(date, picks):
-        cols = [p for p in picks if p in stock_fwd.columns]
+        cols = [p for p in picks if p in stock_monthly.columns]
         if not cols:
             return None
-        fwd = stock_fwd.loc[date, cols].dropna()
-        return float(fwd.mean()) if len(fwd) else None
+        rr = [r for r in (_name_ret(p, date) for p in cols) if r is not None]
+        return float(np.mean(rr)) if rr else None
 
     # ---- strategy selectors -------------------------------------------------
     def _high(i):
@@ -214,9 +234,8 @@ def build(limit=None, top_n=TOP_N):
         row = off_panel.loc[date].dropna()
         if not len(row):
             continue
-        fwd = stock_fwd.loc[date]
         for tk, ov in row.items():
-            r = fwd.get(tk)
+            r = _name_ret(tk, date) if tk in stock_monthly.columns else None
             if r is None or pd.isna(r):
                 continue
             for label, lo, hi in BUCKETS:

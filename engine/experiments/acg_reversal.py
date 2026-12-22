@@ -43,7 +43,7 @@ r = c.pct_change(fill_method=None)
 ill = (r.abs() / (c * P['v'].reindex(c.index))).rolling(63).mean()
 W = c.index[c.index >= '2017-01-01'][::5]
 cw = c.reindex(W)
-past, nxt = cw.pct_change(fill_method=None).where(live.reindex(W)), (cw.shift(-1) / cw - 1)
+past, nxt = cw.pct_change(fill_method=None).where(live.reindex(W)), (c.ffill(limit=5).reindex(W).shift(-1) / cw - 1)   # delisted mid-week: exit at the last close, not 0
 ir = ill.reindex(W).where(past.notna()).rank(axis=1, pct=True)
 
 

@@ -219,7 +219,7 @@ def run(jobs, recent=2, save_db=True):
     from django.db.models import Sum, Count
     from datetime import date, timedelta
     today = date.today()
-    ins = dict(InsiderBuy.objects.filter(ticker__in=firing, filed_date__gte=today - timedelta(days=180))
+    ins = dict(InsiderBuy.objects.filter(ticker__in=firing, filed_date__gte=today - timedelta(days=90))   # stored as insider_buy_90d
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sec = {}
     for r in (SecFiling.objects.filter(ticker__in=firing, filed_date__gte=today - timedelta(days=180))

@@ -1,5 +1,5 @@
 """Flagship holding period: does a pick keep working in its second month? r2 = adj_close return from the next
-formation date to the one after (picks without bars dropped from month 2). Books: 1-month (history basket_ret), and a
+formation date to the one after (picks without bars dropped from month 2; delisted inside month 2 = last close). Books: 1-month (history basket_ret), and a
 2-month overlapping book = half this month's basket + half last month's picks in their 2nd month (same weights and
 exposure), plus the mean month-2 excess vs SPY."""
 import json
@@ -24,6 +24,7 @@ for tk in q.ticker.unique():
         P[tk] = prices(tk, 2014)['adj_close']
     except Exception:
         P[tk] = pd.Series(dtype=float)
+LAST = max(c.index[-1] for c in P.values() if len(c))   # data end
 
 
 def r2(r):
@@ -31,7 +32,8 @@ def r2(r):
     if c.empty or i + 1 >= len(dates):
         return np.nan
     a, b = pd.Timestamp(nd[r.date]), pd.Timestamp(nd[dates[i + 1]])
-    if c.index[-1] < b or c.index[0] > a:
+    dead = a <= c.index[-1] < min(b, LAST) - pd.Timedelta(days=10)   # delisted in month 2: sold at the last close, not dropped
+    if (c.index[-1] < b and not dead) or c.index[0] > a:
         return np.nan
     return c.asof(b) / c.asof(a) - 1
 
