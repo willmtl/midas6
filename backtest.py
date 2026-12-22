@@ -189,8 +189,9 @@ def run_backtest(
     cash_pct = (np.array(num_sectors_held) == 0).sum() / len(num_sectors_held) * 100
 
     # Monthly returns
-    monthly_strat = strategy_series.resample("ME").sum()
-    monthly_spy = spy_ret_aligned.resample("ME").sum()
+    # compound daily simple returns within the month (summing them misstates the month)
+    monthly_strat = strategy_series.resample("ME").apply(lambda r: (1 + r).prod() - 1)
+    monthly_spy = spy_ret_aligned.resample("ME").apply(lambda r: (1 + r).prod() - 1)
 
     # Count how often we held each sector
     sector_counts = {}
