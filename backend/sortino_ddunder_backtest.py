@@ -99,9 +99,11 @@ def book(trips, maxpos=0, tail_only=False):
     a, z = inv[0], inv[-1]; pr = pd.Series(port[a:z+1], index=pd.to_datetime(master[a:z+1]))
     eq = (1 + pr).cumprod(); yrs = (pr.index[-1] - pr.index[0]).days / 365.25
     return dict(n=len(ts), total=round(float(eq.iloc[-1]-1)*100), sharpe=round(float(pr.mean()/pr.std()*np.sqrt(252)), 2) if pr.std() > 0 else 0,
-                maxdd=round(float(((eq-eq.cummax())/eq.cummax()).min()*100), 1))
+                maxdd=round(float(((eq-eq.cummax().clip(lower=1.0))/eq.cummax().clip(lower=1.0)).min()*100), 1))
 def bench(sym):
-    s = sq.get(sym, {}).get("Close"); s = s.dropna(); s = s[(s.index >= pd.to_datetime(master[0])) & (s.index <= pd.to_datetime(master[-1]))]
+    s = sq.get(sym, {}).get("Close"); s = s.dropna(); a0 = pd.to_datetime(master[0])
+    prev = s.index[s.index < a0]                                        # base = prior close (master[0] is a return date)
+    s = s[(s.index >= (prev[-1] if len(prev) else a0)) & (s.index <= pd.to_datetime(master[-1]))]
     return round(float(s.iloc[-1]/s.iloc[0]-1)*100) if len(s) > 1 else None
 
 print(f"BUY DD-cross-0 after >=N bars UNDER 0 (dual-cross, no RSI gate, align<= {ALIGN_WIN})\n")

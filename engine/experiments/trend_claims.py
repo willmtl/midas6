@@ -98,7 +98,7 @@ def run_turtle(px, label):
     print(f"    2008 {yearly.get(2008, np.nan):+.1%}  2022 {yearly.get(2022, np.nan):+.1%}  "
           f"2011-19 mean {mid.mean():+.1%}/yr ({(mid > 0).sum()}/9 positive)")
     eq = daily.cumsum()
-    print(f"    max drawdown {(eq - eq.cummax()).min():+.1%} of capital")
+    print(f"    max drawdown {(eq - eq.cummax().clip(lower=0)).min():+.1%} of capital")
     return tr
 
 
@@ -106,6 +106,8 @@ def run_tsmom(px, label):
     r = px.pct_change(fill_method=None)
     vol = r.ewm(span=60).std() * np.sqrt(252)
     me = px.resample("ME").last()
+    if px.index[-1] < pd.offsets.BMonthEnd().rollback(me.index[-1]):   # partial last month: not a full month
+        me = me.iloc[:-1]
     sig = np.sign(me.pct_change(12, fill_method=None))
     w = (sig * 0.40 / vol.resample("ME").last()).clip(-5, 5)
     w = w.div(w.notna().sum(axis=1), axis=0)

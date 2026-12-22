@@ -111,7 +111,7 @@ def main():
     for T in THRs:
         fail = w1 <= T
         exit_cash = np.where(fail, w1, full)                     # go to cash after a failed first week
-        short_rest = np.where(fail, w1 - rest, full)             # short the name for weeks 2..end
+        short_rest = np.where(fail, (1 + w1) * (1 - rest) - 1, full)   # short the name for weeks 2..end (compounded)
         e_c, e_s = exit_cash.mean(), short_rest.mean()
         print(f"    exit-to-cash if wk1<={T*100:>+.0f}%{'':10}{e_c*100:>9.2f}%{(e_c-base)*100:>+9.2f}pp", flush=True)
         print(f"    short-rest   if wk1<={T*100:>+.0f}%{'':10}{e_s*100:>9.2f}%{(e_s-base)*100:>+9.2f}pp", flush=True)

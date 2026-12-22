@@ -104,7 +104,7 @@ def main():
     a = ap.parse_args()
     cfg = Config()
     spy = data.bars("SPY").adj_close
-    rates = (data.fred("DTB3") / 100).ffill()
+    rates = (data.fred("DTB3") / 100).asfreq("B").ffill().shift(1)   # every weekday; FRED daily posts the next day
     ev = pd.concat([study(tk, spy, cfg, rates, a.start) for tk in a.tickers.split(",")], ignore_index=True)
     out = OUT / "post_earnings"
     out.mkdir(parents=True, exist_ok=True)

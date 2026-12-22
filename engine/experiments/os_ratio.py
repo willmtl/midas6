@@ -25,6 +25,6 @@ for tk in ('QQQ', 'SPY'):
         print(f"  {h:2d}d  slope t/sqrt(h) {' | '.join(f'{x:+.1f}' for x in t)}   quintile means % " +
               ' '.join(f"{df.y[q == i].mean() * 100:+.2f}" for i in range(5)))
     r = c.pct_change().shift(-1).reindex(z.index).dropna()
-    top = (z.rank(pct=True) > .8).reindex(r.index)   # shortcut: full-sample quintile cut, look-ahead in the threshold only
+    top = (z.dropna().expanding(60).rank(pct=True) > .8).reindex(r.index, fill_value=False)   # top quintile vs history up to each day (no look-ahead)
     for lab, x in (('buy-and-hold', r), ('cash in top O/S quintile', r.where(~top, 0))):
         print(f"  {lab:26s} " + ' | '.join(f"Shp {s.mean() / s.std() * 252 ** .5:.2f}" for s in (x, x[:'2022'], x['2023':])))

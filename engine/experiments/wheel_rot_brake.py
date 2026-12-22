@@ -13,7 +13,7 @@ CAP = 208623   # same start as wheel_ideas (300k CAD)
 ETFS = ('QQQ', 'XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB', 'XLRE', 'XLC')
 cfg = Config()
 B = {k: data.bars(k, start='2016-12-01') for k in ETFS}
-adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split/dividend-adjusted OHLC
+adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split-adjusted OHLC (adj_close is split-only)
 HD = pd.DataFrame({k: ind.weighted_ha(*adj(B[k])) for k in ETFS})
 rank = HD.rank(axis=1, ascending=False).QQQ
 dd = lambda b: ind.independent(B['QQQ'].adj_close, data.bars(b, start='2016-12-01').adj_close, cfg.stock).isortino > 0

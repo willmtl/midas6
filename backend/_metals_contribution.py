@@ -32,6 +32,9 @@ def main():
     daily = load_candles(list(etfs.values()) + [BENCH] + allmin)
     etf_m = _monthly_close({t: d for t, d in daily.items() if t in etfs.values()})
     midx = etf_m.index
+    _last = daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     spy_m = daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
     min_m = _monthly_close({t: d for t, d in daily.items() if t in allmin}).reindex(midx)

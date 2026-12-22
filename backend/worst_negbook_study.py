@@ -68,7 +68,7 @@ def build():
             avail = [h for h in holds if h in px.columns and _available_at(px[h], date)
                      and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6]
             for h in avail:
-                r = _ret_delist(px[h], date, ndate)
+                r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 r = float(r); grp["worst_all_stocks"].append(r)

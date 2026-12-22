@@ -76,7 +76,7 @@ def build():
     def pick_ret(pick, date, ndate, stop):
         """Realized return: if stop set and daily close hits S0*(1-stop) during the hold, exit there;
         else the normal rebalance return."""
-        base = _ret_delist(px[pick], date, ndate)
+        base = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
         if stop is None or pick not in stock_daily:
             return base
         c = stock_daily[pick]["Close"]

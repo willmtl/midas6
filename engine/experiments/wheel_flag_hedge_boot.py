@@ -96,7 +96,7 @@ for name, d, a in (("no add", 0, 0),):
     print("full sample sharpe unhedged / hedged / hedged x1.3 / wheel:", np.round(sh(X), 2), flush=True)
     res = []
     for _ in range(2000):
-        st = rng.integers(0, n - B, n // B + 1)
+        st = rng.integers(0, n - B + 1, n // B + 1)   # high is exclusive: n - B + 1 so the last block can be drawn
         res.append(sh(np.concatenate([X[s:s + B] for s in st])[:n]))
     res = np.array(res)
     for j, nm in ((1, "hedged"), (2, "hedged x1.3"), (0, "unhedged")):

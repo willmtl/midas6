@@ -106,11 +106,11 @@ def main(c=None, top=TOP):
     t.to_csv(data.ROOT / "orb_trades.csv", index=False)
     sess = pd.DatetimeIndex(sorted(c.date.unique()))
     r = (t.w * t.net).groupby(t.date).sum().reindex(sess).fillna(0)
-    eq = (1 + r).cumprod()
+    eq = pd.concat([pd.Series(1.0, [sess[0] - pd.Timedelta(days=1)]), (1 + r).cumprod()])   # base 1.0: stats() measures from the first level
     pct = lambda v: f"{v:+.1%}"
     print(f"{len(t)} trades; mean {t.net.mean():+.3%} (gross {t.ret.mean():+.3%}), win {(t.net > 0).mean():.0%},"
           f" stopped {t.stopped.mean():.0%}, mean weight {t.w.mean():.2f}, R per trade {(t.net / t.stop_pct).mean():+.2f}")
-    for name, e in (("all", eq), ("2018-2021", eq[:"2021-12-31"]), ("2022+", eq["2022-01-01":])):
+    for name, e in (("all", eq), ("2018-2021", eq[:"2021-12-31"]), ("2022+", eq[eq.index[eq.index < "2022-01-01"][-1]:])):   # 2022+ from the 2021 year-end close
         s = stats(e / e.iloc[0])
         print(f"{name:10} CAGR {pct(s['cagr'])} Sharpe {s['sharpe']:.2f} max DD {pct(s['max_dd'])}")
     print((1 + r).groupby(r.index.year).prod().sub(1).to_string(float_format=pct))

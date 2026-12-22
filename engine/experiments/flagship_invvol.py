@@ -42,5 +42,5 @@ print(f"history basket_ret vs rebuilt: corr {base.corr(book(q.w)):.4f}, mean {ba
 for per, sl in (("all", slice(None)), ("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
     for nm, w in V.items():
         z = book(w).set_axis(pd.to_datetime(book(w).index)).sort_index()[sl]
-        st = stats((1 + z).cumprod())
+        st = stats(pd.concat([pd.Series(1.0, [z.index[0] - pd.DateOffset(months=1)]), (1 + z).cumprod()]))   # base 1.0 a month earlier: keep month one
         print(f"  {per:9} {nm:20} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}", flush=True)

@@ -65,7 +65,8 @@ ew = (1.0 + pd.DataFrame(rets).mean(axis=1).fillna(0.0)).cumprod()
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
 spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-bull_by_date = {d.date(): bool(v) for d, v in (spy_c > spy_c.rolling(200).mean()).items()}
+# PRIOR-session regime: an intraday bar on date d cannot know SPY's close on d
+bull_by_date = {d.date(): bool(v) for d, v in (spy_c > spy_c.rolling(200).mean()).shift(1).fillna(False).items()}
 
 
 def _w(x):
@@ -88,7 +89,7 @@ for ni, tk in enumerate(names):
         for i in np.where(sig.values)[0]:
             if close[i] <= 5 or not np.isfinite(bench[i]) or bench[i] <= 0:
                 continue
-            mc = (sh.iloc[i] * close[i]) if (sh is not None and pd.notna(sh.iloc[i])) else mc_static
+            mc = (sh.iloc[i] * close[i]) if (sh is not None and pd.notna(sh.iloc[i])) else None   # no current-snapshot fallback (look-ahead)
             cb = cap_bucket(mc)
             d0 = df.index[i]; reg = "bull" if bull_by_date.get(d0.date(), False) else "bear"
             for h in HBARS:

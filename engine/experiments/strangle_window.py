@@ -15,7 +15,8 @@ for delta, name in ((0.50, 'straddle 0.50'), (0.20, 'strangle 0.20')):
     i = 0
     while i + 1 < len(sess):
         f = sess[i + 1]; legs = [pick(t.surface(f, r, bt.rate[f]), delta, 7, (delta - 0.1, delta + 0.1), bt.cfg.costs) for r in 'PC']
-        if any(l is None for l in legs) or legs[0].expiration != legs[1].expiration or f in t.splits:
+        if any(l is None for l in legs) or legs[0].expiration != legs[1].expiration or legs[0].expiration > sess[-1] \
+                or any(f <= s <= legs[0].expiration for s in t.splits):     # unsettled expiry / split in the hold
             i += 1; continue
         k = np.searchsorted(sess, legs[0].expiration, side='right') - 1; x = S[sess[k]]
         intr = max(legs[0].strike - x, 0) + max(x - legs[1].strike, 0)

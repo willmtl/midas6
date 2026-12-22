@@ -43,7 +43,9 @@ eq, sh = pit('total_equity'), pit('shares_outstanding')
 cap = D['close'].resample('ME').last() * sh
 pb = (cap / eq).where(eq > 0)
 g = sh / sh.shift(12); sh_g12 = (g - 1).where((g > 0.55) & (g < 1.8))          # outside: split, not issuance
-f1, f3 = px.shift(-1) / px - 1, px.shift(-3) / px - 1
+full = px.index.map(pd.offsets.BMonthEnd().rollback) <= D["close"].index.max()   # partial last month: no forward return
+pxf = px.where(pd.Series(full, px.index), axis=0)
+f1, f3 = pxf.shift(-1) / px - 1, pxf.shift(-3) / px - 1
 
 rows = []
 for m, names in uni.items():
@@ -83,7 +85,7 @@ book = P[(P.sec_rank <= 10) & P.cheap & ~(P.sh_g12 > 0.30)]
 bm, ew = book.groupby('m').f1.mean(), P.groupby('m').f1.mean()
 both = pd.DataFrame({'ew': ew.dropna()}); both['book'] = bm.reindex(both.index).fillna(both.ew)   # empty book month: hold the top 100
 print(f"months with an empty book: {bm.reindex(both.index).isna().sum()} of {len(both)}")
-def st(x): return f"total {(1 + x).prod() - 1:+.0%}, Sharpe {x.mean() / x.std() * 12 ** .5:.2f}, DD {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min():.0%}"
+def st(x): return f"total {(1 + x).prod() - 1:+.0%}, Sharpe {x.mean() / x.std() * 12 ** .5:.2f}, DD {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min():.0%}"
 print(f"\nflagship-like book ({book.groupby('m').size().mean():.0f} names avg): {st(both.book)}")
 print(f"equal-weight top 100:              {st(both.ew)}")
 h = len(both) // 2

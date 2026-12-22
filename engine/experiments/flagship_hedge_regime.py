@@ -1,4 +1,4 @@
-"""Flagship alone, IWM-hedged (h 0.5 / 1.0) and levered L x (5%/yr on the borrowed L-1, monthly) to the unhedged DD.
+"""Flagship alone and IWM-hedged (h 0.5 / 1.0; always, or only in half- / full-exposure months).
 Otherwise as flagship_beta_hedge: flagship with a short index hedge: book = official month return - h x exposure x index month return (IWM or SPY,
 close to close over date..ndate), h in 0..1, 0.5%/yr short cost on the hedge. Monthly frame, 2016-12+ (bars)."""
 import json
@@ -17,15 +17,18 @@ base, off = base.loc["2016-12-01":], off.loc["2016-12-01":]   # index bars start
 print(f"check official base (exposure-scaled basket) months {len(base)}", flush=True)
 
 
-def show(nm, r):
-    e = (1 + r).cumprod()
-    e.index = pd.to_datetime(e.index)
+ND = {m["date"]: m["ndate"] for m in M}
+
+
+def show(nm, r):   # each month's return realised at ndate; windows by realisation date, equity from the prior close (base 1.0)
+    r = r.dropna()
+    rr = r.set_axis(pd.to_datetime(r.index.map(ND)))
+    d0 = pd.to_datetime(pd.Series(r.index)).set_axis(rr.index)   # formation date = prior close of each month
     out = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        x = e[sl]
-        rr = r[e.index.isin(x.index)]
-        st = stats(x)
-        out.append(f"{st['cagr'] * 100:6.1f} / {rr.mean() / rr.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
+        x = rr[sl]
+        st = stats(pd.concat([pd.Series([1.0], [d0[x.index[0]]]), (1 + x).cumprod()]))
+        out.append(f"{st['cagr'] * 100:6.1f} / {x.mean() / x.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {nm:18s} {' | '.join(out)}", flush=True)
 
 

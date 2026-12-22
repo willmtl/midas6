@@ -31,6 +31,7 @@ def _spy_regime():
         "ma50_up": (c.rolling(50).mean() > c.rolling(50).mean().shift(10)),
         "ret20": (c / c.shift(20) - 1) * 100,
     })
+    df = df.shift(1)                       # regime for day d = as of the PRIOR close (d's close unknown intraday)
     df.index = pd.to_datetime(spy.index).normalize()
     return df
 

@@ -78,6 +78,8 @@ for tk in os.environ.get('TKS', 'SPY,QQQ,IWM').split(','):
             pnl = val - cost
             if pnl >= TAKE * cap or (fe - d2).days <= OUT_DTE:
                 break
+        else:  # data ends before the exit: trade not finished
+            continue
         pb = sum(s * px(d2, e, r, k, S2, -s) for e, r, k, s in legs[:3]) - bwb
         rows.append(dict(d=d, bwb=pb / cap, diag=(pnl - pb) / cap, mv=S2 / S - 1, ret=pnl / cap, hit=pnl >= TAKE * cap, days=days.index(d2) - i, cap=cap / S))
     r = pd.DataFrame(rows).set_index('d')

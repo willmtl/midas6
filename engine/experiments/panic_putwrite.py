@@ -28,7 +28,8 @@ def run(tk, delta, trig):
             if p is not None:
                 k = np.searchsorted(sess, p.expiration, side='right') - 1
                 q = cash / p.strike; cash += q * p.bid; n += 1
-                pos = dict(K=p.strike, exp=p.expiration, exp_s=sess[k], q=q)
+                pos = dict(K=p.strike, exp=p.expiration, q=q,   # expiry past the data end: never settled, marked at mid
+                           exp_s=sess[k] if p.expiration <= sess[-1] else pd.Timestamp.max)
         mark = 0.0
         if pos:
             days_in += 1
@@ -43,8 +44,8 @@ def st(e):
     return [(e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1, r.mean() / r.std() * 252 ** .5, (e / e.cummax() - 1).min()]
 
 
-WIN = {'all': ('2020-03-02', '2025-12-31'), '2021+': ('2021-01-01', '2025-12-31'),
-       'IS<=2023': ('2020-03-02', '2023-12-31'), 'OOS 2024+': ('2024-01-01', '2025-12-31')}
+WIN = {'all': ('2020-03-02', '2025-12-31'), '2021+': ('2020-12-31', '2025-12-31'),   # from the prior year-end close
+       'IS<=2023': ('2020-03-02', '2023-12-31'), 'OOS 2024+': ('2023-12-29', '2025-12-31')}
 rows = []
 for tk in ('SPY', 'QQQ'):
     bh = bt.t[tk].ind.adj.reindex(bt.sessions).dropna()

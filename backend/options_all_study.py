@@ -138,14 +138,14 @@ def build():
         top5 = set(ranks[:5]); picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is not None and np.isfinite(r):
                 picks.append((etf, pick, float(r)))
         if not picks:
@@ -164,14 +164,18 @@ def build():
                 continue
             iv1 = iv_at(pick, ndate) or iv0
             ST = S0 * (1 + ret)
+            dc = stock_daily[pick]["Close"] if pick in stock_daily else None
+            e35 = date + pd.Timedelta(days=35)                             # 35d options expire at e35, not at ndate
+            ST35 = (S0 * float(dc.asof(e35) / dc.asof(date)) if dc is not None and len(dc) and dc.index[-1] >= e35
+                    and np.isfinite(dc.asof(e35) / dc.asof(date)) else ST)
             stock_m_ret.setdefault(date, []).append(ret)
             out = {}
             # naked call 35d, expiry intrinsic
             c = bs(S0, S0, 35 / 365.0, iv0)
-            out["naked_call_35"] = (max(ST - S0, 0) - c) / c if c > 1e-6 else None
+            out["naked_call_35"] = (max(ST35 - S0, 0) - c) / c if c > 1e-6 else None
             # vertical 35d expiry
             d35 = vspread(S0, S0, S0 * 1.10, 35 / 365.0, iv0)
-            out["vert_exp_35"] = (max(min(ST, S0 * 1.10) - S0, 0) - d35) / d35 if d35 > 1e-6 else None
+            out["vert_exp_35"] = (max(min(ST35, S0 * 1.10) - S0, 0) - d35) / d35 if d35 > 1e-6 else None
             # vertical 45d managed TP50/SL50
             d45 = vspread(S0, S0, S0 * 1.10, 45 / 365.0, iv0)
             if d45 > 1e-6:
@@ -183,10 +187,8 @@ def build():
                     for d in hd:
                         Sd = float(seg.loc[d]); ivd_ = ivd.get(d); ivd_ = float(ivd_) if pd.notna(ivd_) else iv0
                         Td = max((exp45 - d).days, 0) / 365.0; val = vspread(Sd, S0, S0 * 1.10, Td, ivd_); last = val
-                        if val >= 1.5 * d45:
-                            res = 0.5; break
-                        if val <= 0.5 * d45:
-                            res = -0.5; break
+                        if val >= 1.5 * d45 or val <= 0.5 * d45:
+                            res = (val - d45) / d45; break            # fill at the marked value (gaps go past +-50%)
                     if res is None:
                         res = (last - d45) / d45
                 out["vert_managed_45"] = res

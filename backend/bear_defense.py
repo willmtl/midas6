@@ -115,7 +115,7 @@ def build():
                 passed = gate(variant, etf, date)
                 if passed and use:
                     pick = pb.loc[date, use].idxmin()
-                    r = _ret_delist(px[pick], date, ndate)
+                    r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         slots.append(float(r)); invested += 1; continue
                 # gate failed (or no pick): cash for this slot, unless a "drop" variant

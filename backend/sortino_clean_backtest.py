@@ -53,40 +53,41 @@ for tk in uni:
     trips = S.run_state_machine(0, cl, srsi, se, nr, ne, dd, ulc, valid, WARM)
     isb = tk in bankrupt
     dts = idx.to_numpy()
+    all_dates.update(dts[dts >= START.to_datetime64()].tolist())   # full calendar: flat (cash) days count in the book
     sec = sec_of.get(tk) or "?"
     for (ei, xi_raw, reason, bac) in trips:
         if dts[ei] < START.to_datetime64(): continue
         open_end = xi_raw < 0
         xi = (len(cl) - 1) if open_end else xi_raw
-        if xi <= ei: continue
+        if xi <= ei + 1: continue                 # signal at close ei, filled at close ei+1
         if not (dvol[ei] >= S.MINVOL): continue
         mcv = mc[ei] if mc is not None else np.nan
         if not (np.isfinite(mcv) and mcv >= MCAP_FLOOR): continue
         cap = S.cap_bucket(mcv)
         ulv, ddv, srv, nrv = ulc[ei], dd[ei], srsi[ei], nr[ei]
         tail = bool(S.tuned_pass(ddv, ulv, bac, cap, srv, nrv, None))
-        rt = (cl[xi] / cl[ei] - 1.0) * 100.0
+        ep = cl[ei + 1]
+        rt = -100.0 if (isb and open_end) else (cl[xi] / ep - 1.0) * 100.0   # match the portfolio path (-100% bar)
         rec = dict(ticker=tk, sector=sec, cap=cap, date=str(idx[ei].date()),
                    dd_score=float(ddv), ulcer=float(ulv), srsi=float(srv), nrsi=float(nrv),
                    bars_after_cross=int(bac), dist_hi=float(disthi[ei]) if np.isfinite(disthi[ei]) else None,
                    mcap_b=round(float(mcv) / 1e9, 2), mom=float(mom[ei]) if np.isfinite(mom[ei]) else None,
-                   dvol_m=round(float(dvol[ei]) / 1e6, 1), rt_ret=round(rt, 2), hold_days=int(xi - ei),
+                   dvol_m=round(float(dvol[ei]) / 1e6, 1), rt_ret=round(rt, 2), hold_days=int(xi - ei - 1),
                    exit_reason=("open" if open_end else reason), tail_target=tail, full_buy=True)
         for hz in HZ:
-            j = ei + hz
-            rec[f"fwd{hz}"] = round((cl[j] / cl[ei] - 1.0) * 100.0, 2) if (j < len(cl) and cl[j] > 0) else None
+            j = ei + 1 + hz
+            rec[f"fwd{hz}"] = round((cl[j] / ep - 1.0) * 100.0, 2) if (j < len(cl) and cl[j] > 0) else None
         entries.append(rec)
-        # portfolio path: own-calendar daily returns from entry+1..exit
-        seg_d = dts[ei + 1:xi + 1]; seg_r = ret[ei + 1:xi + 1].copy()
+        # portfolio path: own-calendar daily returns from fill (ei+1) to exit
+        seg_d = dts[ei + 2:xi + 1]; seg_r = ret[ei + 2:xi + 1].copy()
         seg_r = np.nan_to_num(seg_r, nan=0.0)
         if isb and open_end and len(seg_r):
             seg_r[-1] = -1.0                      # confirmed-bankrupt still-open -> -100% on last bar
-        trips_pf.append(dict(entry=dts[ei], exit=dts[xi], dates=seg_d, rets=seg_r,
+        trips_pf.append(dict(entry=dts[ei + 1], exit=dts[xi], dates=seg_d, rets=seg_r,
                              ulcer=float(ulv) if np.isfinite(ulv) else 0.0, tail=tail,
                              srsi=float(srv) if np.isfinite(srv) else 999.0, cap=cap,
                              mom=float(mom[ei]) if np.isfinite(mom[ei]) else 999.0,
                              entry_date=str(idx[ei].date())))
-        all_dates.update(seg_d.tolist())
 
 t = pd.DataFrame(entries)
 print(f"CLEAN backtest: {len(t)} BUYs, {t.ticker.nunique()} names, {t.date.min()}..{t.date.max()}\n")

@@ -113,8 +113,9 @@ def main():
             react_mkt = mkt[rto] / mkt[rfrom] - 1.0
             R_abn = (close[rto] / close[rfrom] - 1.0) - bc * react_mkt   # abnormal reaction (unoriented)
             fill = abs(R_abn) / E_iv
-            m = (sh[max(0, int(pdd.searchsorted(rd, "right")) - 1)] * close[rto]
-                 if (pdd is not None and len(pdd)) else None)
+            # shares as-of the report date; none published yet -> unk (sh[0] would be a later filing)
+            j = int(pdd.searchsorted(rd, "right")) - 1 if (pdd is not None and len(pdd)) else -1
+            m = sh[j] * close[rto] if j >= 0 else None
             drift = {}; ok = True
             for k in DRIFTS:
                 dm = mkt[rto + k] / mkt[rto] - 1.0

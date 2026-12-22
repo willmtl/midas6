@@ -110,17 +110,17 @@ def build():
             continue
         top = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
         adsl, pr3, sprow = ad_slope3.loc[date], px_ret3.loc[date], short_pct.loc[date]
-        picks = []      # (ret, short_pct, is_div)
+        picks = []; held = set()      # (ret, short_pct, is_div); one slot per stock
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
-            c = [h for h in holds if h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
+            c = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
                  and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])
                  and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6]
             g = [x for x in c if bool(low.loc[date, x])] or c
             if not g:
                 continue
-            pick = min(g, key=lambda h: pb.loc[date, h])
-            r = _ret_delist(px[pick], date, ndate)
+            pick = min(g, key=lambda h: pb.loc[date, h]); held.add(pick)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick)) and adsl.get(pick) > 0 and pr3.get(pick) < 0)
@@ -155,10 +155,10 @@ def build():
         print(f"  {k:18} {st['total']:>7}% {st['vs_spy']:>8} {st['sharpe']:>5} {st['dd']:>7}% {st['win']:>5}%", flush=True)
 
     # WALK-FORWARD best short scheme vs equal
-    best = max(("short_2x_med", "short_2x_hi", "short_3x_hi"), key=lambda k: res[k]["sharpe"])
+    h = len(spies) // 2      # scheme chosen on the 1st half only, so the 2nd-half advantage is out-of-sample
+    best = max(("short_2x_med", "short_2x_hi", "short_3x_hi"), key=lambda k: _stats(port[k][:h], spies[:h])["sharpe"])
     df = pd.DataFrame({"date": pd.to_datetime(dts), "eq": port["equal"], "S": port[best], "spy": spies})
     df["yr"] = df["date"].dt.year
-    h = len(df) // 2
     halves = {"eq_1st": round(_tot(df["eq"][:h]), 1), "eq_2nd": round(_tot(df["eq"][h:]), 1),
               "S_1st": round(_tot(df["S"][:h]), 1), "S_2nd": round(_tot(df["S"][h:]), 1)}
     print(f"\n  WALK-FORWARD {best} vs equal (per-year, adv = short − equal):", flush=True)
@@ -187,7 +187,7 @@ def build():
             f"{adv_pos}/{len(peryear)} yrs) — the +1.43pp conditional lift was largely in-sample/small-sample. Keep as a weak "
             "FLAG, not a validated sizing rule. div_2x remains the only validated overlay.")),
         "caveat": "Polygon short-interest bi-monthly PIT-lagged; short%-shares approximates short%-float; foreign tickers NaN. "
-                  "In-sample subperiod split, no fees.",
+                  "Scheme picked on the 1st half (2nd half is OOS); per-year table includes the in-sample half. No fees.",
     }
     return payload
 

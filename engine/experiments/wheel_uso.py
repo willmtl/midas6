@@ -11,7 +11,7 @@ CAP, START = 208623, '2020-06-01'
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ', 'USO')), START)
 blk = earnings_block(pd.DatetimeIndex(bt.sessions))
 row = lambda e: (lambda s, s2: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100, c21=s2['cagr'] * 100,
-                                    shp21=s2['sharpe'], dd21=s2['max_dd'] * 100, end=e.iloc[-1] / e.iloc[0] * CAP))(stats(e), stats(e['2021':]))
+                                    shp21=s2['sharpe'], dd21=s2['max_dd'] * 100, end=e.iloc[-1] / e.iloc[0] * CAP))(stats(e), stats(e['2020-12-31':]))
 res = {}
 for tk in ('QQQ', 'USO'):
     for dte in (7, 30):

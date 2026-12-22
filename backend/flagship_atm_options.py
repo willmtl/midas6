@@ -55,6 +55,8 @@ def main():
             seq.append((d0, d1, tks))
     all_tks = {t for _, _, ts in seq for t in ts}
     close = load_close(all_tks)
+    data_end = max(s.index.max() for s in close.values())
+    seq = [x for x in seq if x[1] <= data_end]             # expiry past the data end -> unsettled, drop
 
     # atm_iv panel: ticker -> Series(date->atm_iv)
     iv = {}
@@ -74,7 +76,7 @@ def main():
         s = iv.get(tk)
         if s is None:
             return None
-        w = s[(s.index >= d - pd.Timedelta(days=7)) & (s.index <= d + pd.Timedelta(days=3))]
+        w = s[(s.index >= d - pd.Timedelta(days=7)) & (s.index <= d)]      # PIT: no IV from after formation
         return float(w.iloc[(w.index - d).map(lambda x: abs(x.days)).argmin()]) if len(w) else None
 
     stock_m, call_m = [], []          # monthly EW returns
@@ -89,10 +91,10 @@ def main():
             if not s0 or not s1 or s0 <= 0:
                 continue
             sr = s1 / s0 - 1.0
-            s_rets.append(sr)
             ivv = iv_at(tk, d0)
             if ivv is None:
-                continue                                  # un-optionable pick -> no call leg
+                continue                                  # un-optionable pick -> no call leg (and no stock leg: SAME picks)
+            s_rets.append(sr)
             sig = ivv / 100.0 if ivv > 3 else ivv         # atm_iv stored in % (e.g. 51.8)
             prem = bs_atm_call(s0, sig, T)
             if not prem or prem <= 0:
@@ -114,7 +116,7 @@ def main():
         return {"n_mo": len(r), "total_pct": round(float((eq - 1) * 100)),
                 "cagr_pct": round(float((eq ** (1 / yrs) - 1) * 100), 1) if eq > 0 and yrs > 0 else None,
                 "sharpe": round(float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0, 2),
-                "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100), 1)}
+                "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100), 1)}
 
     st_stock, st_call = stat(stock_m), stat(call_m)
     res = {"window": f"{seq[0][0].date()}..{seq[-1][1].date()}", "n_picks": n_pick, "n_optionable": n_opt,

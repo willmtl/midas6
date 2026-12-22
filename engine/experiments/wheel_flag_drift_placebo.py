@@ -1,4 +1,4 @@
-"""Retained picks keep their drifted weight (return effect included), new picks share the rest of the exposure; costs on entries/exits only. Pick cost 0.38%, borrow 0.5%. Hedged 80/20 (IWM h 1.0) rebalanced when the wheel weight drifts (cost c x traded notional: 0.1% / 0.5% / 1%) more than a band from 0.80 (checked at each close) vs yearly / never.
+"""Placebo for wheel_flag_drift: retained picks keep their target weight (no drift, return effect ignored), new picks share the rest of the exposure; costs on entries/exits only. Pick cost 0.38%, borrow 0.5%. Hedged 80/20 (IWM h 1.0) rebalanced when the wheel weight drifts (cost c x traded notional: 0.1% / 0.5% / 1%) more than a band from 0.80 (checked at each close) vs yearly / never.
 Frame as wheel_flag_delta."""
 import json
 import pandas as pd
@@ -118,13 +118,13 @@ for name, d, a in (("no add", 0, 0),):
                 ti = exm.diff().abs().get(d, exm[d]) if iw == "delta" else 2 * exm[d] if iw == "full" else 0
                 cost[day[d]] += c * t + ci * (0 if pd.isna(ti) else ti)
         rf = (rf0 - ex * (ir0 + bf / 252) - cost).reindex(rw.index).fillna(0)
-        books["flagship hedged, drifted weights"] = rf
-        books["80/20 yearly, drifted weights"] = mix(0.8, rw.index.to_period("Y-DEC"))
+        books["flagship hedged, target weights (placebo)"] = rf
+        books["80/20 yearly, target weights (placebo)"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
         e = (1 + r).cumprod()
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:40s} {' | '.join(out)}", flush=True)

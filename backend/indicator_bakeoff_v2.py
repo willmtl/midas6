@@ -159,7 +159,7 @@ def main():
                 p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
                 if not gate_ok(gate, p, date):
                     continue                                    # indicator gate rejects entry
-                r = _ret_delist(px_usd[p], date, ndate)
+                r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0

@@ -35,8 +35,8 @@ OUT = Path(__file__).resolve().parent / ".data" / "studies" / "earnings_endmonth
 
 
 def _fwd(px_col, midx, i, h):
-    j = min(i + h, len(midx) - 1)
-    if j <= i:
+    j = i + h                         # no clipping: a window past the data end is unavailable, not shorter
+    if j <= i or j >= len(midx):
         return None
     r = _ret_delist(px_col, midx[i], midx[j])
     return float(r) if r is not None and np.isfinite(r) else None
@@ -95,6 +95,9 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _last = etf_daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)

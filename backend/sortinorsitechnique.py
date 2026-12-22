@@ -74,7 +74,7 @@ def adridem_rsi_sma(close_df):
     adj = (1.0 + RF) ** (1.0 / 365.0) - 1.0
     srt = (m - adj) / dsd.replace(0.0, np.nan)
     srt_s = srt.rolling(SMOOTH, min_periods=SMOOTH).mean()
-    r14 = wilder_rsi(srt_s.ffill().fillna(0.0), RSI14)
+    r14 = wilder_rsi(srt_s.ffill(), RSI14)   # no fillna(0): a 0 -> first-value jump pinned new listings' RSI at 0/100
     return r14, r14.rolling(SMA).mean(), srt_s
 
 
@@ -210,14 +210,15 @@ def run_concentrated(sig_np, cross_np, rank_np, exit_np, scl, days, del_sector, 
                                    delisted=bool(cols[c] in del_sector), bankrupt=bool(is_bank)))
                 del openpos[c]
         if len(openpos) < maxpos:                                                          # fill free slots: BEST entry first (rank_np desc)
-            row = np.where(sig_np[t])[0]
-            cands = sorted(((rank_np[t, c], c) for c in row if c not in openpos
-                            and np.isfinite(rank_np[t, c]) and np.isfinite(cross_np[t, c]) and t < last_valid[c]),
+            s = t - 1                                                                        # signal on the prior close, filled at this close (docstring)
+            row = np.where(sig_np[s])[0]
+            cands = sorted(((rank_np[s, c], c) for c in row if c not in openpos
+                            and np.isfinite(rank_np[s, c]) and np.isfinite(cross_np[s, c]) and t < last_valid[c]),
                            key=lambda x: -x[0])
             for sc, c in cands:
                 if len(openpos) >= maxpos:
                     break
-                openpos[c] = dict(ei=t, cr=float(cross_np[t, c]), ep=px[t, c])
+                openpos[c] = dict(ei=t, cr=float(cross_np[s, c]), ep=px[t, c])
                 daily[t] -= (cost_bps / 1e4) / maxpos                                       # entry transaction cost (per slot)
     pr = pd.Series(daily, index=days).iloc[1:]; eq = (1 + pr).cumprod()
     total = float(eq.iloc[-1] - 1) * 100; yrs = (days[-1] - days[1]).days / 365.25

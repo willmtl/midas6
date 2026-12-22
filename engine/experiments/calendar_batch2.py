@@ -27,6 +27,8 @@ diff = r.where(pay).resample('ME').mean() - r.where(~pay).resample('ME').mean()
 print("  monthly diff " + ' | '.join(tt(diff[a:b].dropna()) for _, a, b in PER))
 
 yr = nq.resample('YE').last().pct_change().dropna()
+if nq.index[-1] < nq.index[-1] + pd.offsets.BYearEnd(0):   # data ends mid-year: no partial last year as a full one
+    yr = yr.iloc[:-1]
 ty = (yr.index.year - 1) % 4 + 1   # 1 = post-election year (1973, 1977, ...)
 print("\npresidential cycle: mean annual return % by term year (n)")
 for k in range(1, 5):
@@ -36,6 +38,8 @@ y3 = yr[ty == 3] - yr[ty != 3].mean()
 print(f"  year 3 minus other years: {y3.mean() * 100:+.1f}% t {y3.mean() / y3.std() * len(y3) ** .5:+.1f}")
 
 m = nq.resample('ME').last()
+if nq.index[-1] < nq.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month (Feb-Dec) as a full one
+    m = m.iloc[:-1]
 jan = (m / m.shift(1) - 1)[m.index.month == 1]
 rest = (m.shift(-11) / m - 1)[m.index.month == 1]
 print("\nJanuary barometer: Feb-Dec return after up / down January")

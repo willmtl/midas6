@@ -21,6 +21,7 @@ django.setup()
 
 from pathlib import Path
 import config, sector_holdings, price_basis
+from flagship_checks import basket_risk, signature
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
@@ -274,7 +275,7 @@ def _usd_factor_matrix(tickers, midx):
             fac[tk] = np.nan; continue
         if ccy not in ccy_ser:
             ccy_ser[ccy] = _fx_monthly(ccy, midx, frm)
-        fac[tk] = ccy_ser[ccy].values * (0.01 if suf == "L" else 1.0)
+        fac[tk] = ccy_ser[ccy].values * (0.01 if suf in ("L", "JO") else 1.0)   # LSE pence, JSE cents
     return fac, ccy_ser
 
 
@@ -291,7 +292,7 @@ MIN_PRICE = 0.0   # NO price floor — a genuine low-priced name is FINE as long
 MIN_PB = 0.1      # P/B SANITY FLOOR: reject sub-0.1 book multiples. These are ~always corrupt fundamentals
                   # (missing shares/equity -> fake ~0 P/B that auto-wins the cheapest-P/B pick, e.g. RTX shown
                   # at $109M mktcap, BKR/PKX/FOXA at $0). Genuine value bottoms out ~0.1-0.4; nothing real is <0.1.
-PHARMA_ETFS = {"XLV", "XBI", "ARKG"}   # healthcare / biotech / genomics
+PHARMA_ETFS = {"XLV", "XBI", "ARKG", "IDNA", "GNOM"}   # healthcare / biotech / genomics (Genomics sleeve is IDNA since 2026-08-17; GNOM via GENO_ETF)
 MICRO_PHARMA_MIN = 5e7   # bar sub-$50M pharma/biotech = nano shells only (NLSP $3M-type). Keeps ALL legit small-
                          # pharma ($350-470M winners FATE/TVTX/CDNA untouched); removes just the true garbage.
                          # ($500M and $250M were too aggressive — sweep: 0/50M/250M/500M documented.)
@@ -458,6 +459,8 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _lastbar = max(d.index.max() for t, d in etf_daily.items() if t in etf_tk and len(d))
+    _partial = int(_lastbar + pd.offsets.BDay(1) <= midx[-1])   # newest month still trading: not a full hold month
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     mom6 = etf_m.pct_change(6)          # 6-month momentum LEVEL (trend), for sector-state scenarios
     mom3 = etf_m.pct_change(3)          # 3-month momentum LEVEL
@@ -589,6 +592,12 @@ def build():
                 bankrupt_tk.add(_tk)
         print(f"bankruptcy set: {len(bankrupt_tk)}/{len(delisted_sector)} delisted names flagged distress -> -100% on delist", flush=True)
     stock_m = _monthly_close(stock_daily).reindex(midx)
+    # a name that stopped trading mid-month would carry its stale last close to that month-end: it'd stay
+    # selectable and its hold "end" would look alive. Blank month-ends > 7 days after its last bar.
+    _glast = max((df.index.max() for df in stock_daily.values() if len(df)), default=None)
+    for _tk, _df in stock_daily.items():
+        if _tk in stock_m.columns and len(_df) and _df.index.max() < _glast - pd.Timedelta(days=7):
+            stock_m.loc[stock_m.index > _df.index.max() + pd.Timedelta(days=7), _tk] = np.nan
     smom6 = stock_m.pct_change(6)     # per-stock 6-month price momentum (for the growth-sector 'buy the winner' rule)
     smret_m = stock_m.pct_change()    # per-stock MONTHLY returns (downside-correlation / diversification metric)
     def _rsi10_monthly():
@@ -1142,7 +1151,7 @@ def build():
             _svol[tk] = dd["Close"].pct_change().rolling(126).std().pipe(_me).reindex(midx)
     stock_vol = pd.DataFrame(_svol).reindex(index=midx, columns=common)
     si_days = _short_interest_panel(midx, common)                      # PIT short interest (days-to-cover)
-    si_pct_m = _si_pct_panel(midx, common, sh)                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
+    si_pct_m = _si_pct_panel(midx, common, mktcap / as_traded.where(as_traded > 0))   # as-traded shares: FINRA SI is raw shares at settlement                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
     print(f"short-interest panel: {si_days.notna().any().sum()} names covered, "
           f"{100*float(si_days.notna().mean().mean()):.0f}% cell coverage", flush=True)
     QFACTORS = {
@@ -1674,7 +1683,7 @@ def build():
         _sd = pd.Timestamp(start_date) if start_date else None
         _ed = pd.Timestamp(end_date) if end_date else None
         _i0 = max(6, warmup)
-        for i in range(_i0, len(midx) - (0 if live else _step)):
+        for i in range(_i0, len(midx) - (0 if live else _step + _partial)):
             if ((i - _i0) % _step) != 0:
                 continue                # REBAL cadence: only re-select on rebalance-boundary months (hold between)
             date = midx[i]; ndate = midx[i + _step] if (i + _step) < len(midx) else None   # ndate None = LIVE pick month
@@ -2332,9 +2341,8 @@ def build():
                 _mret = max(-0.99, _lev * _mret)
             rets.append(_mret); spies.append(float(sp)); mrets.append((str(pd.Timestamp(date).date()), float(_mret)))
             if tr is not None:
-                # basket worst intra-month drawdown = weighted mean of each holding's max adverse excursion
-                _mw = [(pk.get("mae"), pk.get("weight") or 1.0) for pk in tr["picks"] if pk.get("mae") is not None]
-                tr["basket_mae"] = (sum(mv * wv for mv, wv in _mw) / sum(wv for _, wv in _mw)) if _mw else None
+                tr["basket_mae"], tr["basket_drawdown"] = basket_risk(
+                    tr, stock_daily, etf_daily, _spy_d.index, date, ndate)
                 tr["basket_ret"] = float(rr / wsum); tr["spy_ret"] = float(sp)
                 try:                                   # QQQ (Nasdaq-100 / mega-cap growth) benchmark for the same month
                     _qr = qqq_close_m.iloc[i + _step] / qqq_close_m.iloc[i] - 1
@@ -4494,8 +4502,8 @@ def build():
                 # MOMENTUM pick = highest trailing 6-month return
                 qm = [x for x in sm if pd.notna(smom6.loc[date, x])]
                 mp = max(qm, key=lambda h: smom6.loc[date, h]) if qm else vp
-                vr = _ret_delist(px_usd[vp], date, ndate)
-                mr = _ret_delist(px_usd[mp], date, ndate)
+                vr = _ret_delist(px_usd[vp], date, ndate, daily=stock_daily[vp]["Close"] if vp in stock_daily else None)
+                mr = _ret_delist(px_usd[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None)
                 nm = etf_name.get(etf, etf)
                 if vr is not None and np.isfinite(vr):
                     agg[nm]["val"].append(float(vr))
@@ -5091,8 +5099,8 @@ def build():
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
-        _lv = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr}
-        _bt = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr2}
+        _lv = {t["date"]: signature(t) for t in tr}
+        _bt = {t["date"]: signature(t) for t in tr2}
         _common = sorted(set(_lv) & set(_bt))[-1]
         _ok = _lv[_common] == _bt[_common]
         print(f"\n=== LIVE FLAGSHIP PICKS for {live_month['date']} (div4x + drift + tl_support; SAME engine as backtest) ===  exposure {live_month.get('exposure', 1.0)}", flush=True)
@@ -5112,13 +5120,19 @@ def build():
         # so picks are on record before their returns exist; forward_score.py scores them from raw closes
         _led = Path("/app/.data/studies/forward_ledger.jsonl")
         _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
-        if str(live_month["date"])[:10] <= pd.Timestamp.today().strftime("%Y-%m-%d") and str(live_month["date"])[:10] not in _done:
+        # once the new month has a bar, tr[-1] is that (future) month-end: freeze the latest formation date already passed
+        _today = pd.Timestamp.today().strftime("%Y-%m-%d")
+        _frz = next((t for t in reversed(tr) if str(t["date"])[:10] <= _today), None)
+        if _frz is not None and str(_frz["date"])[:10] not in _done:
+            key = _frz["date"]
+            if key not in _bt or _lv[key] != _bt[key]:
+                raise RuntimeError(f"Cannot freeze unreconciled flagship book {key}")
             with _led.open("a") as fh:
-                fh.write(json.dumps({"date": str(live_month["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
-                                     "reconciled": _ok, "exposure": live_month.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                fh.write(json.dumps({"date": str(_frz["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
+                                     "reconciled": True, "exposure": _frz.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
                                      "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
-                                               for p in live_month["picks"] if p.get("ticker")]}, default=str) + "\n")
-            print(f"forward ledger: froze {str(live_month['date'])[:10]}", flush=True)
+                                               for p in _frz["picks"] if p.get("ticker")]}, default=str) + "\n")
+            print(f"forward ledger: froze {str(_frz['date'])[:10]}", flush=True)
         sys.exit(0)
 
     if os.environ.get("FLAGSHIP_TRACE"):
@@ -6602,6 +6616,7 @@ def main():
         print("Saved BacktestResult[survivorship_smallcap]", flush=True)
     except Exception as e:
         print("DB save failed:", e, flush=True)
+        raise   # non-zero exit so the recompute task reports it
 
 
 if __name__ == "__main__":

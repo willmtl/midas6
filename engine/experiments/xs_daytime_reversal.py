@@ -45,6 +45,8 @@ pr = ((on < 0) & (day > 0)).astype(float).where(on.notna() & day.notna())
 SIGS = {'NR - PR frequency (Q5 = high)': (nr - pr).groupby(mon).mean(), 'NR frequency': nr.groupby(mon).mean(),
         'NR - PR 12m average': (nr - pr).groupby(mon).mean().rolling(12, min_periods=6).mean()}
 nxt = (1 + r).groupby(mon).prod() - 1
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    nxt = nxt.iloc[:-1]
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

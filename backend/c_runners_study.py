@@ -80,9 +80,9 @@ def runup(tk, pos, nd):
 rows = []
 for tk, run in episodes:
     exit_i, exit_p = run[-1]
-    exit_date = mdates[exit_i]
     if exit_i >= len(mdates) - 2:                          # too close to data end for forward measurement
         continue
+    exit_date = months[exit_i].get("ndate") or mdates[exit_i + 1]   # formation-labelled: last held month ends at ndate
     p_exit, pos = px_at(tk, exit_date)
     if pos is None:
         continue

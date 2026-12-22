@@ -87,7 +87,7 @@ for tk, df in daily.items():
     for i in np.flatnonzero(sig.values):
         if dv.iloc[i] < 5e6:
             continue
-        for j in range(i, min(i + 15, len(idx))):
+        for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         win[tk] = s
@@ -123,7 +123,7 @@ def stat(r):
     tot = (np.prod(1 + r) - 1) * 100
     yrs = (r.index[-1] - r.index[0]).days / 365.25
     cagr = ((1 + tot / 100) ** (1 / yrs) - 1) * 100 if yrs > 0 and tot > -100 else float("nan")
-    eq = (1 + r).cumprod(); dd = ((eq / eq.cummax()) - 1).min() * 100
+    eq = (1 + r).cumprod(); dd = ((eq / eq.cummax().clip(lower=1)) - 1).min() * 100
     sh = r.mean() / r.std() * np.sqrt(252) if r.std() > 0 else 0
     return tot, cagr, dd, sh
 

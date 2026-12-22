@@ -28,3 +28,8 @@ class Trending(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["video", "region", "date"], name="trending_once_per_day")]
+
+
+class BackfilledWeek(models.Model):
+    """A week backfill already fetched, even if every video was music and none was stored."""
+    week = models.DateField(primary_key=True)

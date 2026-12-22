@@ -141,15 +141,15 @@ def build():
             if not np.isfinite(sp):
                 continue
             # --- 1. exits (evaluated at `date`, before earning date->ndate) ---
-            survivors = {}
+            survivors = {}; cut = set()          # cut = exited on miss/max-hold: not re-picked at this date
             for t, pos in held.items():
                 hm = i - pos["entry_i"]           # complete months already held
                 if policy == "rotate_1mo":
                     rot_exits += 1; hold_lens.append(hm + 1); continue
                 if hm >= max_hold:
-                    maxhold_exits += 1; hold_lens.append(hm + 1); continue
+                    maxhold_exits += 1; hold_lens.append(hm + 1); cut.add(t); continue
                 if policy == "cut_on_miss" and missed_between(earn.get(t), pos["entry_date"], date):
-                    miss_exits += 1; hold_lens.append(hm + 1); continue
+                    miss_exits += 1; hold_lens.append(hm + 1); cut.add(t); continue
                 survivors[t] = pos
             # --- 2. fill top-accel sectors not already represented by a survivor ---
             rep_sectors = {p["etf"] for p in survivors.values()}
@@ -159,7 +159,7 @@ def build():
                     break
                 if etf in rep_sectors:
                     continue
-                pick = eligible(etf, date, set(survivors.keys()))
+                pick = eligible(etf, date, set(survivors.keys()) | cut)
                 if pick is None:
                     continue
                 survivors[pick] = {"entry_i": i, "entry_date": date, "etf": etf}
@@ -168,7 +168,7 @@ def build():
             # --- 3. weight (div_2x) + realize date->ndate ---
             wsum = rr = 0.0; live = {}
             for t, pos in held.items():
-                r = _ret_delist(px[t], date, ndate)
+                r = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     hold_lens.append(i - pos["entry_i"] + 1); continue   # delisted -> exits
                 w = divweight(t, date)

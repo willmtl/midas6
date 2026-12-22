@@ -40,11 +40,13 @@ def simulate(books, px, delay=0, cost=0.0):
         i1 = sw[k + 1][0] if k + 1 < len(sw) else len(days) - 1
         if i1 <= i0:
             continue
+        v0 = v
         v *= 1 - cost * sum(abs(w.get(t, 0) - prev.get(t, 0)) for t in set(w) | set(prev))
         seg = px.iloc[i0:i1 + 1]
         live = [t for t in w if t in seg and pd.notna(seg[t].iloc[0])]     # no price at entry: that weight sits in cash
         rel = sum(w[t] * seg[t].ffill() / seg[t].iloc[0] for t in live) + (1 - sum(w[t] for t in live))
         eq.iloc[i0:i1 + 1] = v * rel.values
+        eq.iloc[i0] = v0                                    # switch-day close is pre-trade: the cost lands in the next day's return (incl. the first entry)
         v, prev = v * float(rel.iloc[-1]), w
     return eq.dropna()
 

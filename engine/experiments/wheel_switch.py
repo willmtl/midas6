@@ -14,7 +14,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 bt.t['SPY'].ind['isortino'] = bt.t['SPY'].ind['dd_stock']   # as wheel_ideas: SPY's DD score vs itself is always 0
 W = {tk: wheel(bt, tk, rules(bt, tk)['down+intra'], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP)[0] for tk in ('QQQ', 'SPY')}
 r = pd.DataFrame({tk: e.pct_change().fillna(0) for tk, e in W.items()})
-q, s = (bt.t[tk].ind.adj.reindex(r.index) for tk in ('QQQ', 'SPY'))
+q, s = (bt.t[tk].ind.adj for tk in ('QQQ', 'SPY'))   # full history: no warmup inside the window
 sig = {   # True = QQQ
     'QQQ always': pd.Series(True, r.index),
     'SPY always': pd.Series(False, r.index),
@@ -26,7 +26,7 @@ sig = {   # True = QQQ
 }
 res = {}
 for k, m in sig.items():
-    m = m.shift(1, fill_value=True).astype(bool)
+    m = m.shift(1).reindex(r.index).fillna(True).astype(bool)
     st = stats((1 + r.QQQ.where(m, r.SPY)).cumprod() * CAP)
     res[k] = dict(cagr=st['cagr'] * 100, sharpe=st['sharpe'], max_dd=st['max_dd'] * 100,
                   c2020_22=st['cagr 2020-22'] * 100, c2023=st['cagr 2023+'] * 100, pct_qqq=m.mean() * 100, switches=int(m.diff().abs().sum()))

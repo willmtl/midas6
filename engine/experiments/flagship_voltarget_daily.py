@@ -74,7 +74,7 @@ for name, d, a in (("no add", 0, 0),):
         e = (1 + r).cumprod()
         out = []
         for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2020-12-31":]   # OOS levels from the 2020 close: keep the first 2021 return
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:18s} {' | '.join(out)}", flush=True)

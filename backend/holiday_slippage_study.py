@@ -60,7 +60,7 @@ def main():
             miss += 1; continue
         d = pd.Timestamp(t["date"])
         sub = df.loc[:d]
-        if not len(sub):
+        if not len(sub) or (d - sub.index[-1]).days > 4:   # no candle near the rebalance (past data end / stale)
             miss += 1; continue
         row = sub.iloc[-1]                                   # last trading day <= rebalance date = execution day
         recs.append(dict(ticker=t["ticker"], exec_day=sub.index[-1], month=d.month,

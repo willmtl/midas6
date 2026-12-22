@@ -16,6 +16,8 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+import price_basis
+SPL = price_basis.load_splits()   # cached splits; uncached tickers stay unadjusted
 from signal_discovery import _universe, PRICE_FLOOR
 
 SI_FILE = Path("/app/.data/short_interest_polygon.jsonl")
@@ -57,6 +59,7 @@ def main():
             return None
         s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
         s = s[~s.index.duplicated(keep="last")].sort_index()
+        s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values   # today's split basis, as SI below
         return s.reindex(s.index.union(dates)).ffill().reindex(dates).values
 
     acc = {s: defaultdict(lambda: defaultdict(list)) for s in ("days_to_cover", "si_pct_float", "dtc_change")}
@@ -71,6 +74,7 @@ def main():
             di = dates.values; spy_al = spy_c.reindex(dates).ffill().values
             sh = shares_ff(reps, tk, dates)
             obs = si[tk]
+            fsp = price_basis._future_split_factor(SPL.get(tk, {}), [o[0] for o in obs]).values
             for oi, (sd, dtc, sint, adv) in enumerate(obs):
                 # PIT: settlement -> first trading day, then +PUB_LAG trading days
                 j0 = int(np.searchsorted(di, np.datetime64(sd), side="left"))
@@ -82,7 +86,7 @@ def main():
                 if dtc is not None and np.isfinite(dtc):
                     sigs["days_to_cover"] = float(dtc)
                 if sint and sh is not None and np.isfinite(sh[j]) and sh[j] > 0:
-                    sigs["si_pct_float"] = 100.0 * float(sint) / float(sh[j])
+                    sigs["si_pct_float"] = 100.0 * float(sint) * fsp[oi] / float(sh[j])
                 if oi > 0 and dtc is not None and obs[oi - 1][1] is not None and np.isfinite(dtc) and np.isfinite(obs[oi - 1][1]):
                     sigs["dtc_change"] = float(dtc) - float(obs[oi - 1][1])
                 if not sigs:

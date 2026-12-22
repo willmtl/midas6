@@ -59,7 +59,8 @@ TOP_N_SECTORS = 10
 
 
 # ---- stats (mirror backtest_lowpb) -----------------------------------------
-def _stats(rets, spy_rets):
+def _stats(rets, spy_rets, ppy=12.0):
+    """ppy = periods per year (12 for 1mo holds, 12/h for non-overlapping h-month holds)."""
     r = np.array(rets, dtype=float)
     n = len(r)
     if n == 0:
@@ -67,10 +68,10 @@ def _stats(rets, spy_rets):
                 "sharpe": 0, "max_drawdown": 0, "t_stat": None, "periods": 0}
     total = float(np.prod(1 + r) - 1) * 100
     spy_total = float(np.prod(1 + np.array(spy_rets)) - 1) * 100
-    ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
-    sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
+    ann = (float(np.prod(1 + r)) ** (ppy / n) - 1) * 100
+    sharpe = float(r.mean() / r.std() * np.sqrt(ppy)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "vs_spy": round(total - spy_total, 1), "annual_return": round(ann, 1),
@@ -163,8 +164,11 @@ def build():
     print(f"Loading {len(etf_tickers)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tickers + [BENCH])
     etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tickers})
-    midx = etf_monthly.index
     spy_daily = etf_daily.get(BENCH)
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_monthly) and spy_daily.index[-1] < pd.offsets.BMonthEnd().rollback(etf_monthly.index[-1]):
+        etf_monthly = etf_monthly.iloc[:-1]
+    midx = etf_monthly.index
     spy_m = spy_daily["Close"].resample("ME").last().reindex(midx)
 
     stock_daily = load_candles(all_holds)
@@ -287,7 +291,7 @@ def build():
                             rets.append(float(np.mean(slot_rets))); spies.append(float(sp))
                 i += h
             if len(rets) >= 4:
-                phase_summ.append(_stats(rets, spies))
+                phase_summ.append(_stats(rets, spies, ppy=12.0 / h))
         if not phase_summ:
             return None
 

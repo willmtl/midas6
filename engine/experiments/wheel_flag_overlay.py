@@ -1,5 +1,5 @@
-"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+"""Unhedged 80/20 wheel + flagship (yearly December rebalance) levered L x 1.1-1.3 (daily, 5%/yr on the borrowed L-1) vs
+100% wheel + 10-30% flagship on margin (5%/yr on the borrowed part, yearly reset); no IWM hedge; frames as wheel_flag_hedge."""
 import json
 import pandas as pd
 from engine import data
@@ -91,10 +91,10 @@ for name, d, a in (("no add", 0, 0),):
     for b in (0.1, 0.2, 0.25, 0.3):
         books[f"100 wheel + {int(b*100)} flag margin"] = mixw(1.0, b)
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series([1.0], [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])  # base 1.0 at the prior close
         o = []
-        for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+        for sl, se in ((slice(None), slice(None)), (slice(None, "2022-12-31"), slice(None, "2022-12-31")), (slice("2023-01-01", None), slice("2022-12-30", None))):  # equity windows start at the prior close
+            st = stats(e[se])
             o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:28s} {' | '.join(o)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; yearly reset; 5%/yr on borrowed part")

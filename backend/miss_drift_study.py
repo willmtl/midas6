@@ -91,8 +91,9 @@ def main():
             if close[rto] < MIN_PRICE or mkt[rto] <= 0:
                 continue
             b = beta[rfrom]; bc = min(max(b if np.isfinite(b) else 1.0, 0.0), 3.0)
-            m = (sh[max(0, int(pdd.searchsorted(rd, "right")) - 1)] * close[rto]
-                 if (pdd is not None and len(pdd)) else None)
+            # shares as-of the report date; none published yet -> unk (sh[0] would be a later filing)
+            j = int(pdd.searchsorted(rd, "right")) - 1 if (pdd is not None and len(pdd)) else -1
+            m = sh[j] * close[rto] if j >= 0 else None
             abn = {}; ok = True
             for k in DRIFTS:
                 dm = mkt[rto + k] / mkt[rto] - 1.0

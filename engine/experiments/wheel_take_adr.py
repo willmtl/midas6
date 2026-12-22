@@ -28,16 +28,16 @@ for take in (0.5, 0.25, 0.1):
 b = bt.t['QQQ'].bars.reindex(sess)
 rng = (b.adj_high - b.adj_low) / b.adj_close
 adr = rng.rolling(20).mean()
-hi = adr > adr.rolling(252, min_periods=60).median()
+hi = (adr > adr.rolling(252, min_periods=60).median()).shift(1, fill_value=False)   # prior close: the put is sold at d's close
 print(f"(2) ADR on the wheel: QQQ ADR20 mean {adr.mean():.2%}, high-ADR share {hi.mean():.0%}")
 for lo_d, hi_d in ((0.20, 0.10), (0.20, 0.15), (0.20, 0.30), (0.25, 0.15), (0.30, 0.20), (0.15, 0.25)):
     row(f"put delta low ADR {lo_d:.2f} / high {hi_d:.2f}", run(pd.Series(np.where(hi, hi_d, lo_d), sess))[0].reindex(sess).ffill().dropna())
 for k in (1.5, 2.0, 2.5):
-    gate = earn & ~(rng > k * adr.shift(1))
+    gate = earn & ~(rng > k * adr.shift(1)).shift(1, fill_value=False)
     row(f"skip put after range > {k} x ADR20 ({(~gate & earn).sum()} days)", run(puts=gate)[0].reindex(sess).ffill().dropna())
 for k in (1.0, 1.5):
-    gate = earn & (rng <= k * adr.shift(1))
-    row(f"put only on range <= {k} x ADR20 days", run(puts=gate)[0].reindex(sess).ffill().dropna())
+    gate = earn & (rng <= k * adr.shift(1)).shift(1, fill_value=False)
+    row(f"put only after range <= {k} x ADR20 days", run(puts=gate)[0].reindex(sess).ffill().dropna())
 
 print('(3) ADR standalone, 5d forward return minus unconditional 5d mean, per signal and ETF')
 ETF = ('SPY', 'QQQ', 'IWM', 'DIA', 'XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLY', 'XLP', 'XLU', 'XLB', 'GLD', 'TLT', 'EEM')

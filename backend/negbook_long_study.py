@@ -84,7 +84,7 @@ def build():
                 e_ = eq.loc[date, h]
                 if pd.isna(e_) or e_ >= 0:
                     continue                             # negative-book only
-                r = _ret_delist(px[h], date, ndate)
+                r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 r = float(r); prof = pd.notna(ni.loc[date, h]) and ni.loc[date, h] > 0

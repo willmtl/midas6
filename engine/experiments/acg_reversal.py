@@ -59,7 +59,7 @@ pr = {k: past.where(m).rank(axis=1, pct=True) for k, m in (('illiq', ir > 2 / 3)
 
 def show(x):
     def one(s):
-        return f"{s.mean() * 100:+.2f}%/wk Shp {s.mean() / s.std() * 52 ** .5:+.2f}"
+        return f"{s.mean() * 100:+.2f}%/wk Shp {s.mean() / s.std() * 50.4 ** .5:+.2f}"   # 252 / 5 five-session blocks a year
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 

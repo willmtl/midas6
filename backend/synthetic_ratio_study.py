@@ -60,7 +60,8 @@ def load(tk):
 
 
 def weekly(df):
-    return df.resample("W-FRI").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")).dropna()
+    w = df.resample("W-FRI").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")).dropna()
+    return w[w.index <= df.index[-1]]          # drop the trailing partial week (data ends mid-week)
 
 
 def ratio_ohlc(etf, bench):

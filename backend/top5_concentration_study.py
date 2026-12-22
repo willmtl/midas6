@@ -90,17 +90,17 @@ def build():
                 continue
             top = accel.loc[date].dropna().sort_values(ascending=False).head(top_n).index
             adsl, pr3 = ad_slope3.loc[date], px_ret3.loc[date]
-            picks = []
+            picks = []; held = set()                         # one slot per stock, as the flagship
             for etf in top:
                 _, holds = sector_map.get(etf, (etf, []))
-                c = [h for h in holds if h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
+                c = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
                      and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])
                      and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= MIN_DVOL]
                 g = [x for x in c if bool(low.loc[date, x])] or c
                 if not g:
                     continue
-                pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px[pick], date, ndate)
+                pick = min(g, key=lambda h: pb.loc[date, h]); held.add(pick)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick))

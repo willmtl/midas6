@@ -63,6 +63,8 @@ for m in pd.period_range('2017-01', mon[-1], freq='M'):
     D[m] = pd.Series(1 - r2(L[i, :1], Y.values) / r2(L[i], Y.values), Y.columns)
 SIGS = {'price delay D1 (Q5 = delayed)': pd.DataFrame(D).T}
 nxt = (1 + r).groupby(mon).prod() - 1
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    nxt = nxt.iloc[:-1]
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

@@ -104,6 +104,7 @@ def _worker(payload):
             continue
         _prepare_indicators(sdf); _prepare_alt(sdf, insider.get(tk), filings.get(tk))
         dates = sdf.index
+        dead = dates[-1] < ew_level.index[-1]                     # series ended BEFORE the data end = delisted
         bench_al = ew_level.reindex(dates).values                 # EW-universe index aligned to this ticker's dates
         bull_al = (spy_c.reindex(dates) > spy_ma.reindex(dates)).values
         exit_cache = {}                                           # (ek, idx) -> exit_idx; the exit depends only on
@@ -137,7 +138,9 @@ def _worker(payload):
                         except Exception:
                             xi = None
                         if xi is None or xi >= n:
-                            xi = n - 1                            # SURVIVORSHIP: exit at last bar (delisting outcome)
+                            # SURVIVORSHIP: a delisted name exits at its last bar (delisting outcome); a LIVE name whose
+                            # trade is still open at the data end is dropped (not booked as a truncated finished trade)
+                            xi = n - 1 if dead else -1
                         exit_cache[ck] = xi
                     if xi <= idx:
                         continue

@@ -32,6 +32,8 @@ def build():
     etf_tk = list(etfs.values())
     daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in daily.items() if t in etf_tk})
+    if daily[BENCH].index[-1] + pd.offsets.BDay(1) <= etf_m.index[-1]:
+        etf_m = etf_m.iloc[:-1]                           # data ends mid-month: drop the partial last month
     midx = etf_m.index
     ret = etf_m.pct_change()
     nxt = ret.shift(-1)                                   # actual NEXT-month return (what we're predicting)

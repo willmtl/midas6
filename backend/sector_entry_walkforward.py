@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """WALK-FORWARD the ACCELERATION sector signal vs 6mo momentum — is the +422% real or overfit? Runs
-mom6 (baseline), accel, accel_conf; slices each monthly return series into first/second half, thirds,
+mom6 (baseline), accel, accel_conf; slices each monthly return series into first/second half and
 per-year (vs SPY). Acceleration's +280pp edge must show in BOTH halves and most years to be trusted.
 -> BacktestResult[sector_entry_wf] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/sector_entry_walkforward.py
@@ -47,6 +47,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     m3, m6 = etf_m.pct_change(3), etf_m.pct_change(6)

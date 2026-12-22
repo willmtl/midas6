@@ -21,7 +21,7 @@ from pathlib import Path
 import config, sector_holdings
 import price_basis
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel, _available_at, CRYPTO
+from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "win_rate.json"
@@ -56,6 +56,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
@@ -100,8 +103,9 @@ def build():
             fwd = {}
             for H in HOLDS:
                 j = i + H
-                if j < len(midx) and pd.notna(px.loc[midx[j], pick]):
-                    fwd[H] = float(px.loc[midx[j], pick] / S0 - 1)
+                rH = _ret_delist(px[pick], date, midx[j]) if j < len(midx) else None   # delisted mid-hold = real exit, not dropped
+                if rH is not None and np.isfinite(rH):
+                    fwd[H] = float(rH)
             recs.append((float(r_entry) if pd.notna(r_entry) else None, prof, fwd))
 
     def bucket(entry_fn, qual_fn, H):

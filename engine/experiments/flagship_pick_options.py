@@ -10,14 +10,15 @@ q = pd.DataFrame([dict(date=m["date"], ndate=m["ndate"], ticker=x["ticker"], ret
 q = q[q.date >= "2023-01-01"].sample(15, random_state=0)
 rows = []
 for r in q.itertuples():
-    d = pd.Timestamp(r.date)
+    d = pd.Timestamp(r.date)   # calendar month end (may be a weekend): entry = last chain session <= d
     try:
         ch = data.chain_eod(r.ticker, d.year)
     except Exception as e:
         rows.append((r.ticker, r.date, "err", np.nan, np.nan)); continue
     if ch is None or ch.empty:
         rows.append((r.ticker, r.date, "no chain", np.nan, np.nan)); continue
-    c = ch[(pd.to_datetime(ch.date) == d) & (ch.right == "P") & (pd.to_datetime(ch.expiration) >= pd.Timestamp(r.ndate))]
+    cd = pd.to_datetime(ch.date)
+    c = ch[(cd == cd[(cd <= d) & (cd > d - pd.Timedelta(days=4))].max()) & (ch.right == "P") & (pd.to_datetime(ch.expiration) >= pd.Timestamp(r.ndate))]
     if c.empty:
         rows.append((r.ticker, r.date, "no puts that day", np.nan, np.nan)); continue
     c = c[pd.to_datetime(c.expiration) == pd.to_datetime(c.expiration).min()]

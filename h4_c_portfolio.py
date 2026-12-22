@@ -38,8 +38,8 @@ def _spy_daily(years=5, allow_fetch=False):
     if spy is None or len(spy) < 4:
         return {}
     c = spy["Close"]
-    r1 = (c / c.shift(1) - 1) * 100
-    r3 = (c / c.shift(3) - 1) * 100
+    r1 = (c / c.shift(1) - 1).shift(1) * 100      # as of the PRIOR close: day d's own close is unknown intraday
+    r3 = (c / c.shift(3) - 1).shift(1) * 100
     idx = pd.to_datetime(spy.index)
     out = {}
     for ts, a, b in zip(idx, r1.values, r3.values):
@@ -150,7 +150,7 @@ def simulate(trades, spy, cap=False, gate=None, breaker=False):
     total = round((eq[-1] - 1) * 100, 1)
     sd = rets.std(ddof=1) if len(rets) > 1 else 0
     sharpe = round(float(rets.mean() / sd * np.sqrt(C.BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-    peaks = np.maximum.accumulate(eq)
+    peaks = np.maximum(np.maximum.accumulate(eq), 1.0)      # start capital 1.0 is the first peak
     dd_series = (eq - peaks) / peaks
     trough_i = int(dd_series.argmin())
     peak_i = int(np.argmax(eq[:trough_i + 1])) if trough_i > 0 else 0

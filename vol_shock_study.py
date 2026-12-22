@@ -149,7 +149,7 @@ def build(limit=None):
                     if not st["n"]: continue
                     b = baseline[H]
                     edge = round((st["mean"] - b) if d == "up" else (b - st["mean"]), 3)
-                    cont = st["wr"] if d == "up" else round(100 - st["wr"], 1)
+                    cont = st["wr"]   # wins are already direction-aware (dn: f < 0 = continuation)
                     out[d].append({"thr": thr, "H": H, "episodes": st["n"],
                                    "mean_pct": st["mean"], "cont_pct": cont,
                                    "edge_pct": edge, "t": st["t"]})

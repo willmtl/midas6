@@ -13,7 +13,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 sess = pd.DatetimeIndex(bt.sessions)
 x, b = bt.t['QQQ'].ind, bt.t['QQQ'].bars
 earn = ~pd.Series(earnings_block(bt.sessions), sess)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 
 
@@ -23,7 +23,7 @@ def run(puts, lev):
 
 
 def show(name, e):
-    yr = e.groupby(e.index.year).last() / e.groupby(e.index.year).first() - 1
+    yl = e.groupby(e.index.year).last(); yr = yl / yl.shift(1).fillna(e.iloc[0]) - 1   # from the prior year-end close
     print(f"  {name:30s} {f(e)} | {f(e[IS])} | {f(e[OOS])} | " + " ".join(f"{v * 100:5.1f}" for v in yr))
 
 

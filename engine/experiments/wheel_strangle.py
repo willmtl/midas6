@@ -30,6 +30,8 @@ def book(e0, starts, dl=0.20, mult=1.0, wing=None):
     """Daily $ P&L of short puts sold at (day, expiry, contracts), with a long put at delta `wing` if given; returns pnl, per-put rows."""
     p, ev = defaultdict(float), []
     for f, exp, k in starts:
+        if exp > B.SESS[-1]:
+            continue   # expiry after the data end would settle at the last close
         r = put_at(f, exp, dl)
         if r is None:
             continue
@@ -141,7 +143,7 @@ def page(e0, log, dl=0.20, wg=0.05, m=1.0, naked=False):
     p, ev = book(e0, weekly(e0, ph, dl, n_of), dl, m, wg)
     p2, ev2 = book(e0, weekly(e0, ph, dl, n_of), dl, m)
     ov, nk = B.overlay(e0, p), B.overlay(e0, p2)
-    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    st = WH.stats   # its 2020-22 / 2023+ halves start from the prior year-end close
     S = B.S.reindex(e0.index)
     sh, cv = (ev2, nk) if naked else (ev, ov)
     tr = [[str(r.f.date()), "short put" if naked else "put spread", float(r.K), float(r.credit), str(r.exp.date()), float(cv[B.exp_s(r.exp)]),
@@ -198,7 +200,7 @@ def naked(e0, log, dl=0.20):
             f"Naked put: holding {r.k * 100:.0f} shares, sold 7d put {r.K:g} ({r.K / r.S * 100 - 100:+.1f}%), credit {r.credit:.2f}/share at mid. "
             f"Expired {r.exp.date()}: ${r.pnl:+,.0f} ({r.pnl / r['eq'] * 100:+.2f}% of equity)."] for _, r in ev.iterrows()]
     tr.sort(key=lambda r: r[0])
-    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    st = WH.stats   # its 2020-22 / 2023+ halves start from the prior year-end close
     a, c = st(nk), st(e0)
     f2 = lambda s: f"{s['cagr'] * 100:.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:.2f}"
     n10, n20 = gap_loss(ev, 0.10).max(), gap_loss(ev, 0.20).max()

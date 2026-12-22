@@ -393,7 +393,7 @@ def _book(sub, cds, names, spy_c, H):
     port = (contrib / tot_active.replace(0, np.nan)).fillna(0.0)
     # cost = fraction of the book traded each day (opens+closes)/active * cost_bps (not a flat whole-book drag)
     turnover = ((opens + closes) / tot_active.replace(0, np.nan)).fillna(0.0).clip(upper=1.0)
-    cost_daily = turnover * (COST_BPS / 1e4)
+    cost_daily = turnover * (COST_BPS / 2 / 1e4)   # COST_BPS is round-trip; opens and closes each pay half
     n_trades = sum(len(v) for v in entries.values())
     invested_days = int((tot_active > 0).sum()) or 1
     eq_gross = (1 + port).cumprod()

@@ -218,8 +218,9 @@ def stats(e):
     r = e.pct_change().dropna(); yrs = len(r) / 252
     out = dict(cagr=(e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1, sharpe=r.mean() / r.std() * 252 ** .5,
                max_dd=(e / e.cummax() - 1).min())
-    return out | {f"cagr {h}": (e[a:b].iloc[-1] / e[a:b].iloc[0]) ** (252 / (len(e[a:b]) - 1)) - 1 if len(e[a:b]) > 1 else np.nan
-                 for h, (a, b) in HALVES.items()}
+    half = lambda s: (s.iloc[-1] / s.iloc[0]) ** (252 / (len(s) - 1)) - 1 if len(s) > 1 else np.nan
+    return out | {f"cagr {h}": half(pd.concat([e[e.index < a].iloc[-1:], e[a:b]]))   # from the prior year-end close
+                  for h, (a, b) in HALVES.items()}
 
 
 def earnings_block(sessions, days=10, names=("AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL")):

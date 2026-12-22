@@ -22,13 +22,13 @@ def show(x):
 for tk in ('SPY', 'QQQ'):
     b = data.bars(tk, '2016-01-01')
     c, v = b.adj_close, b.volume * b.close / b.adj_close
-    nxt = c.pct_change().shift(-1)
+    r = c.pct_change()   # labelled by its own date (position from the prior close), so the year splits are exact
     sma = lambda n: c.rolling(n).mean()
     vwma = lambda n: (c * v).rolling(n).sum() / v.rolling(n).sum()
     vpci = lambda s, l: (vwma(l) - sma(l)) * (vwma(s) / sma(s)) * (v.rolling(s).mean() / v.rolling(l).mean())
-    book = lambda m: (lambda p: (p * nxt - p.diff().abs() * COST)['2017':].dropna())(m.astype(float))
+    book = lambda m: (lambda p: (p.shift() * r - p.diff().abs().shift() * COST)['2017':].dropna())(m.astype(float))
     print(f"\n{tk}   [all | <=2021 | 2022+]")
-    print(f"  {'buy-and-hold':34s} {show(nxt['2017':].dropna())}")
+    print(f"  {'buy-and-hold':34s} {show(r['2017':].dropna())}")
     for s, l in ((5, 20), (10, 50)):
         x = sma(s) > sma(l)
         print(f"  {f'SMA {s}/{l}':34s} {show(book(x))}  in {x['2017':].mean():.0%}")

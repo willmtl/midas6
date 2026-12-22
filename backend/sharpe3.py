@@ -89,8 +89,9 @@ for b, f in books.items():
 
 # all low-corr sleeves together on the stack: MR K5 above200 + BTC 20d trend (crypto_momentum.py's most robust sleeve) + TSMOM; weights grid-picked on 2020-22
 btc = yf.download("BTC-USD", start="2017-01-01", progress=False, auto_adjust=True)["Close"].squeeze()
-S["BTC 20d trend"] = btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0)
 w = pd.read_csv("_stack_equity.csv", index_col=0, parse_dates=True).filter(regex="take 4x, wait").iloc[:, 0].pct_change().dropna()
+td = lambda r: (1 + r.fillna(0)).cumprod().reindex(w.index, method="ffill").pct_change().fillna(0)   # calendar-day crypto -> stack days, weekends compounded in
+S["BTC 20d trend"] = td(btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0))
 X = pd.DataFrame({k: S[k].reindex(w.index).fillna(0) for k in ("MR K5 above200", "BTC 20d trend", "TSMOM 8 ETF")})
 print("\n== stack + sleeves overlay (stack weight 1, sleeves added on margin) ==")
 line("BTC 20d trend", S["BTC 20d trend"])
@@ -333,7 +334,7 @@ for d in first:
     intr = abs(spot[fe] - K)
     bx = QI.loc[(fe, be, K)].sb if (fe, be, K) in QI.index else np.nan
     tr.append((fe, (F.sb - intr) / S, (intr - F.sa) / S, (F.sb - intr - B.sa + bx) / S))
-T = pd.DataFrame(tr, columns=["date", "short straddle", "long straddle", "calendar"]).set_index("date").dropna()
+T = pd.DataFrame(tr, columns=["date", "short straddle", "long straddle", "calendar"]).set_index("date")   # no row dropna: a missing calendar leg must not drop the straddles
 wk = lambda r: (1 + r).resample("W-FRI").prod() - 1
 SW = T.groupby(T.index).sum().resample("W-FRI").sum().reindex(wk(w).index).fillna(0)
 sw_ = lambda r: r.mean() / r.std() * 52 ** .5
@@ -418,9 +419,18 @@ CO = "BTC ETH SOL XRP BNB ADA DOGE LTC LINK AVAX DOT BCH".split()
 CP = yf.download([c + "-USD" for c in CO], start="2019-06-01", progress=False, auto_adjust=True)["Close"]
 on = (CP > CP.shift(20)).shift(fill_value=False)
 CR = (CP.pct_change().where(on, 0) - on.astype(int).diff().abs() * 1e-3)
-cb = CR.where(CP.notna().shift(21, fill_value=False)).mean(1).reindex(w.index).fillna(0)
+cb = td(CR.where(CP.notna().shift(21, fill_value=False)).mean(1))
 cbtc = X6["BTC 20d trend"].reindex(w.index).fillna(0)
 print(f"basket corr stack {w.corr(cb):.2f} p4 {p4.corr(cb):.2f} BTC-trend {cbtc.corr(cb):.2f}"); line("crypto trend basket", cb)
 p4x = p4 - .15 * cbtc  # round-4 pick without its BTC sleeve
 for k in (.1, .15, .2, .3):
     line(f"p4 with crypto basket {k} instead of BTC .15", p4x + k * cb)
+
+# round 16 (proxy, no option data): do the ETF-wheel candidates' underlyings co-move with the stack? XLE's underlying corr vs its wheel corr calibrates the proxy
+print("\n== round 16: underlying corr with the stack (wheel-basket proxy) ==")
+E16 = "SLV USO EEM FXI EWZ GDX EFA HYG XOP KRE SMH UNG EWJ FXE XLE".split()
+U16 = yf.download(E16, start="2020-03-01", progress=False, auto_adjust=True)["Close"].pct_change().reindex(w.index).fillna(0)
+print("corr all / OOS:", {t: (round(w.corr(U16[t]), 2), round(w["2023":].corr(U16[t]["2023":]), 2)) for t in E16})
+print(f"XLE wheel corr with stack {w.corr(V['XLE down']):.2f} vs XLE underlying {w.corr(U16['XLE']):.2f}")
+eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
+print(f"eq-risk basket of the 14 underlyings: corr stack {w.corr(eb):.2f} (OOS {w['2023':].corr(eb['2023':]):.2f})")

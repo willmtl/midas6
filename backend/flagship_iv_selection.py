@@ -58,7 +58,7 @@ def main():
         s = iv.get(tk)
         if s is None:
             return None
-        w = s[(s.index >= d - pd.Timedelta(days=7)) & (s.index <= d + pd.Timedelta(days=3))]
+        w = s[(s.index >= d - pd.Timedelta(days=7)) & (s.index <= d)]      # PIT: no IV from after formation
         return float(w.iloc[(w.index - d).map(lambda x: abs(x.days)).argmin()]) if len(w) else None
 
     rows = []

@@ -72,6 +72,10 @@ def _point_in_time_beta(daily_close, holdings, spy_daily, window=252):
 def _pit_monthly_panel(reports_map, field, monthly_index):
     """Month x ticker panel of a FinancialReport field, forward-filled by avail_date (PIT)."""
     out = {}
+    splits = {}
+    if field == "shares_outstanding":
+        import price_basis
+        splits = price_basis.load_splits()
     for tk, r in reports_map.items():
         if field not in r.columns:
             continue
@@ -79,6 +83,11 @@ def _pit_monthly_panel(reports_map, field, monthly_index):
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()
+        sp = splits.get(tk)
+        if sp:   # as-filed count -> as-traded basis at each month, so a split after the filing doesn't leave
+            s = s * price_basis._future_split_factor(sp, s.index).values   # stale pre-split shares under a post-split price
+            out[tk] = s.reindex(s.index.union(monthly_index)).ffill().reindex(monthly_index) / price_basis._future_split_factor(sp, monthly_index)
+            continue
         out[tk] = s.reindex(s.index.union(monthly_index)).ffill().reindex(monthly_index)
     return pd.DataFrame(out)
 
@@ -193,6 +202,8 @@ def _ret_delist(series, date, end, daily=None):
     if pd.notna(e) and e and e > 0:
         return e / s - 1                        # normal: a valid month-end exit price exists (no delisting)
     # ── DELISTING: realize at the last traded price. Prefer DAILY granularity (see docstring). ──
+    if daily is None and "seq_fundamental_study" in sys.modules:   # callers without daily= still get load_candles' series
+        daily = sys.modules["seq_fundamental_study"].DAILY_CLOSE.get(series.name)
     if daily is not None:
         try:
             d0 = daily[daily.index <= pd.Timestamp(date)].dropna(); d0 = d0[d0 > 0]

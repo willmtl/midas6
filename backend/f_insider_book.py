@@ -34,7 +34,15 @@ dvol = (close * volp).rolling(20).mean()
 idx = close.index
 dates = [d.date() for d in idx]
 col = {t: i for i, t in enumerate(close.columns)}
-bvs = np.array([e[2] for e in ev if e[2] > 0]); bv_q75 = np.nanpercentile(bvs, 75)
+# "big" threshold must be POINT-IN-TIME: 75th pct of buy_value over events FILED STRICTLY BEFORE each event (a
+# full-sample percentile uses future filings). Needs >=200 prior buys, else the event is not classed "big".
+_byfd = {}
+for e in ev:
+    _byfd.setdefault(e[1], []).append(e[2])
+_prior, bv_q75 = [], {}
+for _fd in sorted(_byfd):
+    bv_q75[_fd] = float(np.percentile(_prior, 75)) if len(_prior) >= 200 else np.inf
+    _prior.extend(v for v in _byfd[_fd] if v > 0)
 
 spy = daily["SPY"]["Close"].reindex(idx, method="ffill")
 regime_up = (spy > spy.rolling(200).mean()).fillna(False).values     # bull if SPY>200dMA
@@ -50,7 +58,7 @@ def entry_matrix(kind):
             continue
         if kind == "cluster" and bc < 3:
             continue
-        if kind == "big" and bv < bv_q75:
+        if kind == "big" and bv < bv_q75[fd]:
             continue
         j = bisect.bisect_left(dates, fd)       # first bar on/after filed_date
         if j >= len(dates):

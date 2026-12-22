@@ -33,6 +33,9 @@ def main():
     data = load_candles(etfs + [BENCH])
     em = _monthly_close({t: d for t, d in data.items() if t in etfs})
     midx = em.index
+    _last = data[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     spy = data[BENCH]["Close"].resample("ME").last().reindex(midx)
     mom6 = em.pct_change(6)
 

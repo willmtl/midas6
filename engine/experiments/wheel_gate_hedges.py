@@ -33,7 +33,7 @@ YRS = sorted(set(sess.year))
 
 def line(name, e, extra=''):
     s = W.stats(e)
-    yr = ' '.join(f"{(e[str(y)].iloc[-1] / e[str(y)].iloc[0] - e0[str(y)].iloc[-1] / e0[str(y)].iloc[0]) * 100:+5.1f}" for y in sorted(set(e.index.year)))
+    yr = ' '.join(f"{(W.yret(e, y) - W.yret(e0, y)) * 100:+5.1f}" for y in sorted(set(e.index.year)))
     print(f"  {name:34s} {W.f(s)} | {W.f(W.stats(e[IS]))} | {W.f(W.stats(e[OOS]))} | edge {W.edge(s):+6.2f} | {yr} {extra}")
 
 

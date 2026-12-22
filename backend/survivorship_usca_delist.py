@@ -106,7 +106,7 @@ def main():
             # DELISTED WHILE HELD: series ends inside the held month (no price at next rebalance)
             if not (p in delisted_sector and lv is not None and date <= lv < ndate):
                 continue
-            r = _ret_delist(px_usd[p], date, ndate)
+            r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
             m = dl_meta.get(p)
             events.append({
                 "buy_date": str(date.date()), "sector": etf_to_name.get(str(etf), str(etf)),

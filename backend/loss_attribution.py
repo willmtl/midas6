@@ -40,8 +40,10 @@ def main():
                 r = json.loads(line)
             except Exception:
                 continue
-            if r.get("price_target") and r.get("date") and r.get("ticker"):
-                byt[r["ticker"]].append((pd.Timestamp(r["date"]), float(r["price_target"])))
+            # split-ADJUSTED target (candle close is split-adjusted; the raw as-issued target mis-scales upside across splits)
+            _pt = r.get("adjusted_price_target") or r.get("price_target")
+            if _pt and r.get("date") and r.get("ticker"):
+                byt[r["ticker"]].append((pd.Timestamp(r["date"]), float(_pt)))
     for tk in byt:
         byt[tk].sort()
     tickers = sorted({p["tk"] for p in picks})
