@@ -130,7 +130,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             opt = 100 * short["n"] * (q.ask if q is not None and np.isfinite(q.ask) else opt)
         eq[d] = cash + sh * S[d] - opt + (max(long["strike"] - S[d], 0) * 100 * long["n"] if long else 0)
         att["idle"][d] = cash - (short["strike"] * 100 * short["n"] if short and short["right"] == "P" else 0)   # cash not securing a put
-        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]) and (roll_if is None or roll_if(d, short, S[d])):
+        if (roll.get(d, False) if isinstance(roll, pd.Series) else roll) and short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"] * (1 - roll_th) and short["n"] == int(short["n"]) and (roll_if is None or roll_if(d, short, S[d])) and (roll_same or sess[i + (not same)] != short["exp_s"]):   # buy-back would land on expiry day: let it expire (user 2026-12-22)
             q = quote(t, bt, d, short)
             if q is not None and q.ask < roll_cap * short["bid"]:      # still in profit (roll_cap 1) while the stock falls: close it
                 qf = q if roll_same else fquote(t, bt, sess[i + (not same)], short)
