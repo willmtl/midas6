@@ -46,7 +46,7 @@ if __name__ == "__main__":
 class StrikeAdjustTest(unittest.TestCase):
     def test_held_contract_marked_from_adjusted_series(self):
         d0, d1, x = pd.Timestamp("2023-12-26"), pd.Timestamp("2023-12-27"), pd.Timestamp("2024-01-19")
-        row = lambda d, k, b: dict(date=d, expiration=x, strike=k, right="C", bid=b, ask=b + 0.1)
+        row = lambda d, k, b: dict(date=d, expiration=x, strike=k, right="C", bid=b, ask=round(b + 0.1, 2))
         ch = pd.DataFrame([row(d0, 400.0, 5.0), row(d1, 399.78, 5.2), row(d1, 401.0, 4.6)])
         std, adj = split_adjusted("QQQ", ch)
         self.assertEqual(list(std.strike), [400.0, 401.0])            # adjusted series never offered for new trades
