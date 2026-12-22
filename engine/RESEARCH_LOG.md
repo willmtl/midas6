@@ -13345,4 +13345,5 @@ Full table: `engine/reports/analyst_trend.md`.
 - Real ThetaData 5m NBBO, 156 trades. Selling on most 1h/4h signals or on a rich bid alone loses and cuts big wins.
 - Survivor: after 2 green 1h bars, sell only if the 0.20-delta call's bid >= 0.7% of spot; or when 1h RSI > 78.
   - Sum IS +31.8 pt (ex-2020 +10.8), OOS +4.5. Big-win share 52->51% / 50->50%. Worst trade unchanged or better.
-- Caveats: few calls (OOS 15), 2020-heavy, 2026 negative, earnings not excluded, cash-settled shortcut, stack effect untested.
+- Skip sales with an earnings date in the 1-2 session window: IS +32.5 (ex-2020 +12.2), OOS +2.9 (7 calls); big-win share unchanged in every split.
+- Caveats: few calls (OOS 7 without earnings), 2020-heavy, 2026 negative, cash-settled shortcut, stack effect untested.
