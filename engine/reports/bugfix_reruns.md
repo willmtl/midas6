@@ -153,3 +153,9 @@ All cols [all | IS | OOS]; none now beats the base on Sharpe by more than noise,
 ### xs_batch3 (died 14:26)
 No output, no PYEXIT, killed at exactly 1 h, as ipo_lockup was. Both print only at the end; gap_count_month printed early and ran 2 h.
 Likely an idle-output cutoff on deck-stack exec. Both requeued with a heartbeat line every 4 min (/tmp/runs/hb_rerun.sh).
+
+### gap_count_month (rerun 15:08, after the data._get 402 fix)
+Completed in ~40 min (part B had timed out at 2 h on 402 retries). B) top 500 PIT 2021+, 28376 stock-months, q4-q0 next-month excess:
+- up count +0.56% t +0.8 (was +0.68 t 1.0) | 2021-23 +0.53 t 0.6 | 2024+ +0.60 t 0.6.
+- down count +0.01 t 0.0 (was -0.42 t -0.6). Net +0.34 t 0.6 (was +0.66 t 1.0) | +0.51 t 0.8 | +0.16 t 0.2.
+- Best book long up-q4 7.3/0.43/-26.3 vs SPY 12.1/0.83/-20.9. Part A unchanged. Verdict unchanged: no edge.
