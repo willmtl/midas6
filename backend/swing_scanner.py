@@ -69,7 +69,10 @@ def pit_top(n=100):
         cur.execute("""select ticker, extract(year from date)::int, avg(close * volume) from core_candle where interval = '1d'
                        group by 1, 2 having count(*) > 150""")
         dv = pd.DataFrame(cur.fetchall(), columns=["t", "y", "dv"])
-        cur.execute("""select ticker, extract(year from avail_date)::int, sum(revenue) from core_financialreport where avail_date is not null
+        # impossible avail_dates (< period_end+10d) moved to period_end+45d, as pit_fundamentals.repaired_avail_dates
+        # shortcut: always the 45d quarterly floor (annual reporters get 120d there); use the Python repair if it matters
+        cur.execute("""select ticker, extract(year from case when avail_date < period_end + 10 then period_end + 45 else avail_date end)::int,
+                       sum(revenue) from core_financialreport where avail_date is not null
                        group by 1, 2 having sum(revenue) >= 5e9""")
         big = {(t, y) for t, y, _ in cur.fetchall()}
     etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",

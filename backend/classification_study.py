@@ -79,7 +79,7 @@ def build():
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     mktcap = price_basis.as_traded_close(px) * shares          # shares are as-traded: split-adjusted px would understate pre-split caps
     pb = mktcap / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     stock_mom = px.pct_change(LOOKBACK)
     print(f"months {len(midx)} | stocks with PIT {len(common)}", flush=True)
@@ -143,7 +143,7 @@ def build():
 
     best = max(results, key=lambda g: results[g]["vs_spy"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "benchmark": BENCH, "months": int(len(midx)),
                    "grains": GRAINS, "note": "PARALLEL approach; does not replace ETF-membership strategy. "
                    "Groups by intrinsic GICS classification (survivorship-friendly). Current classified "
@@ -164,7 +164,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

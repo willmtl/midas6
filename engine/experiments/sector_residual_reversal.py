@@ -5,10 +5,11 @@ Also the mirror (buy most positive = residual momentum). Polygon daily starts 20
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/sector_residual_reversal.py"""
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 ETFS = ('XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB')
 px = pd.DataFrame({k: data.bars(k, start='1999-01-01').adj_close for k in ETFS + ('SPY',)}).dropna()
-r = px.pct_change().fillna(0)
+r = pd.DataFrame({k: total_return(k, "1999-01-01")[0] for k in px}).reindex(px.index).pct_change().fillna(0)   # with dividends (adj_close is split-only)
 m = r.SPY
 beta = pd.DataFrame({k: r[k].rolling(60).cov(m) / m.rolling(60).var() for k in ETFS})
 res = pd.DataFrame({k: r[k] - beta[k] * m for k in ETFS})

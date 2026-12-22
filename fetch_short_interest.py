@@ -23,11 +23,15 @@ def fetch(tk):
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 time.sleep(2); continue
-            return rows
+            return []   # a failed page: partial history would replace the archived full one (merge keys by ticker)
         except Exception:
-            return rows
+            return []
         for x in r.get("results", []):
-            rows.append({"ticker": tk, "date": x.get("settlement_date"),
+            # `settlement_date` is the key every live consumer (si_fetch / flagship_si_exclusion /
+            # survivorship) reads; `date` kept for h4_c_short. Settlement != publication (~8-10bd later):
+            # consumers must lag it.
+            rows.append({"ticker": tk, "settlement_date": x.get("settlement_date"),
+                         "date": x.get("settlement_date"),
                          "short_interest": x.get("short_interest"),
                          "avg_daily_volume": x.get("avg_daily_volume"),
                          "days_to_cover": x.get("days_to_cover")})
@@ -35,6 +39,8 @@ def fetch(tk):
         if not nxt:
             break
         url = nxt + f"&apiKey={KEY}"
+    else:
+        return []   # ran out of attempts with pages left: incomplete
     return rows
 
 
@@ -50,18 +56,44 @@ def main():
     n_rows = n_ok = 0
     from pathlib import Path
     Path(OUT).parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w") as f:
-        for i, tk in enumerate(names):
-            rows = fetch(tk)
-            if rows:
-                n_ok += 1
-                for r in rows:
-                    if r["date"] and r["short_interest"] is not None:
-                        f.write(json.dumps(r) + "\n"); n_rows += 1
-            if (i + 1) % 50 == 0:
-                print(f"  {i+1}/{len(names)}  names_with_data={n_ok}  rows={n_rows}", flush=True)
-            time.sleep(0.05)
-    print(f"DONE: {n_ok}/{len(names)} names, {n_rows} rows -> {OUT}", flush=True)
+    # The archive is SHARED with the live nightly si_fetch (flagship SI). Merge: keep every existing row
+    # for tickers this run did not (successfully) fetch, replace only fetched tickers, write atomically.
+    # (Previously truncated the shared file with "w" and wrote rows keyed `date` only -> wiped the live
+    # archive and left consumers reading `settlement_date` with nothing.)
+    fresh = {}
+    for i, tk in enumerate(names):
+        rows = [r for r in fetch(tk) if r["settlement_date"] and r["short_interest"] is not None]
+        if rows:
+            n_ok += 1
+            dedup = {r["settlement_date"]: r for r in rows}
+            fresh[tk] = [dedup[k] for k in sorted(dedup)]
+            n_rows += len(dedup)
+        if (i + 1) % 50 == 0:
+            print(f"  {i+1}/{len(names)}  names_with_data={n_ok}  rows={n_rows}", flush=True)
+        time.sleep(0.05)
+    if not fresh:
+        print("no rows fetched — archive left untouched", flush=True)
+        return
+    tmp = OUT + ".tmp"
+    kept = 0
+    with open(tmp, "w") as f:
+        if os.path.exists(OUT):
+            with open(OUT) as old:
+                for line in old:
+                    try:
+                        r = json.loads(line)
+                    except ValueError:
+                        continue
+                    if r.get("ticker") in fresh:
+                        continue
+                    if "settlement_date" not in r and r.get("date"):
+                        r["settlement_date"] = r["date"]
+                    f.write(json.dumps(r) + "\n"); kept += 1
+        for tk in sorted(fresh):
+            for r in fresh[tk]:
+                f.write(json.dumps(r) + "\n")
+    os.replace(tmp, OUT)
+    print(f"DONE: {n_ok}/{len(names)} names, {n_rows} rows (+{kept} kept) -> {OUT}", flush=True)
 
 
 if __name__ == "__main__":

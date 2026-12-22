@@ -23,7 +23,7 @@ _ch = {}
 def chain(tk, d):
     if (tk, d.year) not in _ch:
         cur = sorted((data.ROOT / "chain_eod" / tk).glob(f"{d.year}_*.parquet"))   # running year: reuse the newest copy, no refetch
-        c = pd.read_parquet(cur[-1]) if cur and d.year == pd.Timestamp.today().year else data.chain_eod(tk, d.year)
+        c = pd.read_parquet(cur[-1]) if cur and d.year == pd.Timestamp.now(tz="America/New_York").year else data.chain_eod(tk, d.year)
         _ch[tk, d.year] = {k: g for k, g in c[(c.ask > 0) & (c.ask >= c.bid)].groupby("date")}   # zero bids kept: an exit quote may be worthless
     return _ch[tk, d.year].get(d)
 

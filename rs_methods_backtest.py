@@ -385,7 +385,7 @@ def build():
 
     results.sort(key=lambda r: -(r["vs_spy"] if r["vs_spy"] is not None else -1e9))
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n_sectors": TOP_N, "largecap_min": LARGECAP, "warmup_months": WARMUP,
                    "periods": len(midx),
                    "pick": "cheapest positive-P/B holding, market-cap >= $10B, inside each selected sector",
@@ -405,7 +405,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "rs_methods.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

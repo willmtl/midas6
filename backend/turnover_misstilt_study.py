@@ -69,7 +69,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -223,7 +223,7 @@ def build():
 
     ntb = A["no_trade_band"]; bl = A["baseline_repick"]
     payload_A = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(), "cost_roundtrip": COST, "variants": A,
+        "computed_at": pd.Timestamp.now("UTC").isoformat(), "cost_roundtrip": COST, "variants": A,
         "verdict": (f"No-trade band cuts turnover {bl['turnover_pct']}%->{ntb['turnover_pct']}%/mo; NET Sharpe "
                     f"{bl['net']['sharpe']}->{ntb['net']['sharpe']}, net vsSPY {bl['net']['vs_spy']}->{ntb['net']['vs_spy']}. " + (
                     "The band WINS on net — less churn keeps more return AND (letting winners run) doesn't hurt gross. Adopt it."
@@ -233,7 +233,7 @@ def build():
         "caveat": "Cost=30bps flat (liquid flagship names). In-sample ~5y. Turnover one-sided.",
     }
     payload_B = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(), "variants": B,
+        "computed_at": pd.Timestamp.now("UTC").isoformat(), "variants": B,
         "verdict": (f"Miss-tilt {B['miss_tilt']['vs_spy']-B['baseline']['vs_spy']:+.1f}pp vs flagship, beat-tilt "
                     f"{B['beat_tilt']['vs_spy']-B['baseline']['vs_spy']:+.1f}pp. " + (
                     "Miss-tilt ADDS — buying the recent-misser value name is a real conviction amplifier."
@@ -251,7 +251,10 @@ def main():
     from core.models import BacktestResult
     from django.utils import timezone
     for kind, p in (("turnover_band", pa), ("miss_tilt", pb_)):
-        Path(f"/app/.data/studies/{kind}.json").write_text(json.dumps(p, indent=2, default=str))
+        _dst = Path(f"/app/.data/studies/{kind}.json")
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        _tmp.write_text(json.dumps(p, indent=2, default=str))
+        os.replace(_tmp, _dst)
         try:
             BacktestResult.objects.update_or_create(kind=kind, defaults={"payload": json.loads(json.dumps(p, default=str)), "computed_at": timezone.now()})
             print(f"Saved BacktestResult[{kind}]", flush=True)

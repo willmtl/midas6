@@ -83,7 +83,7 @@ def main():
         with open("/app/.data/short_interest_polygon.jsonl") as fh:
             for line in fh:
                 r = json.loads(line)
-                d = r.get("date")
+                d = r.get("date") or r.get("settlement_date")   # live si_fetch archive keys settlement_date
                 if not d or r.get("days_to_cover") is None:
                     continue
                 rec = si.setdefault(r["ticker"], ([], {"days_to_cover": [], "short_interest": []}))
@@ -156,14 +156,17 @@ def main():
 
     FEATS = ["days_to_cover", "si_change_pct", "pc_oi"]
     out = {f: _bucket(entries, f) for f in FEATS}
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_names": n_names, "n_entries": len(entries),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_names": n_names, "n_entries": len(entries),
                "by_feature": out,
                "note": ("C oversold-dip 3-bar return bucketed by positioning: days_to_cover + si_change_pct "
                         "(DATED short interest from Polygon backfill, as-of with 11d publication lag) and pc_oi "
                         "(put/call OPEN interest, OptionSnapshot — thin history). Each both ways (Q1 low..Q5 high). "
                         "Hypothesis: high days-to-cover / rising short interest into a dip = squeeze fuel. Gross of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_short.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_short.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

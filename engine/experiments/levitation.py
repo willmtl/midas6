@@ -65,7 +65,10 @@ for d in days:
         if o:
             rows.append(dict(d=d, side=side, ts=ts, L=L, **o))
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/levitation_{IV}' + ('_midentry' if MID else '') + '.parquet')
+_dst = f'engine/.cache/levitation_{IV}' + ('_midentry' if MID else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"SPXW Levitation, {IV} marks, mid entries {MID}, {df.d.nunique()} days, entry {T0}, 5-wide ATM")

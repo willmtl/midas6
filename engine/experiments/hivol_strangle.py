@@ -33,7 +33,9 @@ def entry_chain(tk, year, max_dte=60):
                     df["date"] = d
                     out.append(df[COLS])
         f.parent.mkdir(parents=True, exist_ok=True)
-        (pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=COLS)).to_parquet(f)
+        _tmp = str(f) + ".tmp"
+        (pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=COLS)).to_parquet(_tmp)
+        os.replace(_tmp, f)
     return pd.read_parquet(f).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                                       "bid": float, "ask": float})
 
@@ -92,13 +94,19 @@ for tk in sorted(set(os.listdir(data.ROOT / "chain_eod")) | set(NEW.read_text().
                          trend=a[d] > t.ind.ema50[d], ret20=a[d] / a.iloc[max(i - 20, 0)] - 1,
                          earn=bool(t.events and t.events.spans(i, t.sidx.get(L["P"][2])))))
     mine = [r for r in rows if r["tk"] == tk]
-    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "piv", "civ", "put", "call", "trend", "ret20", "earn"]).to_csv(OUT / f"{tk}.csv", index=False)
+    _dst = OUT / f"{tk}.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "piv", "civ", "put", "call", "trend", "ret20", "earn"]).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(tk, len(mine), flush=True)
 
 df = pd.DataFrame(rows)
 df["strangle"] = df.put + df.call
 df["ivrv"] = (df.piv + df.civ) / 2 / df.rv
-df.to_csv(data.ROOT / f"hivol_strangle_{DTE}.csv", index=False)
+_dst = data.ROOT / f"hivol_strangle_{DTE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def tab(g, col="strangle"):

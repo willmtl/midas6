@@ -77,7 +77,7 @@ print("Augmented rotation_picks with conviction", flush=True)
 
 BacktestResult.objects.update_or_create(
     kind="perfect_plays",
-    defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "scored": scored,
+    defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "scored": scored,
                           "cheap_cut": cheap_cut,
                           "perfect_plays": [s["pick"] for s in perfect],
                           "note": "Conviction 0-5 (deep_value+profitable+very_low_debt+oversold+strong_sector). "

@@ -110,7 +110,8 @@ def vrp():
     show('hedged VRP: ~30 DTE to expiry, daily BS-delta hedge, 1 bp hedge cost (% of spot per trade; mid = gross)',
          r.to_dict('records'))
     for (freq, trade), g in r.groupby(['freq', 'trade']):
-        print(f'{freq} {trade}: IWM net t rank {int((g.t > g.t[g.tk == "IWM"].iloc[0]).sum()) + 1}/{len(g)}, '
+        rank = f'{int((g.t > g.t[g.tk == "IWM"].iloc[0]).sum()) + 1}' if (g.tk == 'IWM').any() else 'n/a (IWM skipped)'
+        print(f'{freq} {trade}: IWM net t rank {rank}/{len(g)}, '
               f'tickers net > 0 {int((g.net > 0).sum())}/{len(g)}, OOS > 0 {int((g.OOS > 0).sum())}/{len(g)}, mean net {g.net.mean():.3f}')
     if iwm is not None:                       # return on margin, one IWM straddle at a time
         rom = iwm.straddle / iwm.margin * 100

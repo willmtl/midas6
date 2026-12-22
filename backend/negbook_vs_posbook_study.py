@@ -119,7 +119,7 @@ def build():
 
     d, p = res["distressed_nb"], res["posbook_cheap"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "months": int(len(midx)), "floor_usd": 5e6},
         "results": res,
         "verdict": (f"Apples-to-apples baskets: distressed-negbook {d['total']}% (Sh {d['sharpe']}, DD {d['dd']}%, "
@@ -139,7 +139,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "negbook_vs_posbook.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

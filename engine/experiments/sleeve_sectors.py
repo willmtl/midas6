@@ -6,6 +6,7 @@ from engine import data, indicators as ind
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
@@ -19,7 +20,9 @@ spy = data.bars('SPY', start='2016-12-01').adj_close
 A = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in SEC})
 D = pd.DataFrame({k: ind.independent(A[k].dropna(), spy, Config().stock).isortino for k in SEC}).reindex(sess).ffill()
 RSI = A.apply(lambda a: ind.rsi(a.dropna())); RM = RSI.rolling(14).mean()
-RSI, RM, R = RSI.reindex(sess).ffill(), RM.reindex(sess).ffill(), A.pct_change().reindex(sess).fillna(0)
+RSI, RM = RSI.reindex(sess).ffill(), RM.reindex(sess).ffill()
+# holding returns incl. dividends (adj_close is split-only; the sleeve collects the ETFs' distributions)
+R = pd.DataFrame({k: total_return(k, start='2016-12-01')[0] for k in SEC}).pct_change().reindex(sess).fillna(0)
 up = lambda a, b: (a > b) & (a.shift(1) <= b.shift(1))
 G = D > 0
 N3 = up(RSI, RM).astype(int).rolling(3, min_periods=1).max().astype(bool) & (RSI > RM) & G   # same entry as the top-3 stock sleeve

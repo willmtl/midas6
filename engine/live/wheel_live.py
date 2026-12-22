@@ -15,8 +15,11 @@ named STOP is in the working folder. --lev x sizes puts on x times the cash (mar
 excess liquidity is under 20% of net liquidation). Cash is USD only (USD cash balance + SGOV); CAD is ignored.
 Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
   MAILTO=you@example.com
-  45 15 * * 1-5  cd engine/live && docker compose run --rm wheel --live --max 210000   (TZ=America/New_York)
-  45 12 * * 1-5  same line: on a full session it exits before IB (outside the window); on an early close (13:00) it trades
+  CRON_TZ=America/New_York       (its own line: cronie; on a cron without CRON_TZ set the host clock to New York,
+                                  else 15:45 UTC/host time is outside the window and the wheel never trades)
+  45 15 * * 1-5  cd engine/live && docker compose run --rm wheel --live --max 210000; docker compose run --rm overlays --live
+  45 12 * * 1-5  same line: on a full session both exit before IB (outside the window); on an early close (13:00) they trade
+  (overlays after the wheel on one line, not a later cron minute: they read the wheel's legs and must start inside the window)
 
   python wheel_live.py [--port 4002 (paper) | 4001 (live)] [--host 127.0.0.1] [--dry]
   with Gateway + IBC in Docker (engine/live/docker-compose.yml; .env holds IB_USER, IB_PASSWORD, TRADING_MODE,

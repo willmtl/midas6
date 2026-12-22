@@ -112,7 +112,7 @@ def main():
         return round(float(np.mean(r)) * 100, 2), round(float(np.median(r)) * 100, 2)
 
     rm, rmed = comp("ride"); tm, tmed = comp("tp")
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_positions": int(len(df)),
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_positions": int(len(df)),
            "avg_hold_months": round(float(df["hold_m"].mean()), 1),
            "pct_doubled": round(float(df["doubled"].mean()) * 100, 1),
            "all": {"ride_mean": rm, "tp_mean": tm, "ride_med": rmed, "tp_med": tmed}}
@@ -144,7 +144,9 @@ def main():
         print("\nVERDICT:", out["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="takeprofit_hold",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

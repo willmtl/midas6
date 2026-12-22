@@ -7,6 +7,7 @@
               the buy date (buy day itself excluded) holds SPY in its slot. shortcut: core_newsitem headlines only (sparse, 2018+).
 Stdlib only: python3 -I flagship_theme_event.py <studies_dir> <news.json: [{ticker,d,title}]>
 """
+import os
 import json, sys, re, math, statistics as st
 from datetime import date, timedelta
 from pathlib import Path
@@ -82,7 +83,10 @@ def main():
                    theme_cap2_excess=dict(n=len(capped), avg_ret=avg([r for *_, r in capped])),
                    event_veto=dict(n=len(vetoed), avg_ret=avg([v["ret"] / 100 for v in vetoed]),
                                    avg_spy=avg([v["spy"] / 100 for v in vetoed]), picks=vetoed))
-    (STUDIES / "flagship_theme_event.json").write_text(json.dumps(payload, indent=2))
+    _dst = STUDIES / "flagship_theme_event.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, _dst)
     print(json.dumps({k: v for k, v in payload.items() if k != "event_veto"}, indent=1))
     print({k: v for k, v in payload["event_veto"].items() if k != "picks"})
     for v in vetoed:

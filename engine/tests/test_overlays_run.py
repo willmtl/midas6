@@ -39,7 +39,7 @@ class Fake:
                                   N(account="paper", tag="NetLiquidation", currency="USD", value="300000")]
 
     def positions(self):
-        return [N(account="paper", contract=N(conId=i, symbol="QQQ", secType="OPT", right="P"), position=q) for i, q in self.pos.items()]
+        return [N(account="paper", contract=N(conId=i, symbol="QQQ", secType="OPT", right="P", strike=0), position=q) for i, q in self.pos.items()]
 
 
 class RunTest(unittest.TestCase):
@@ -55,7 +55,7 @@ class RunTest(unittest.TestCase):
         idx = pd.DatetimeIndex([W.CAL.previous_session(today)])
         W.bars = lambda *a: pd.DataFrame({"open": [prev_close], "close": [prev_close]}, idx)
         W.pick = lambda ib_, stk, right, d, spot, t, rng: ib.ticker(right, round(spot * (0.97 if right == "P" else 1.03)), "20261231")
-        O.opt = lambda ib_, right, k, exp: ib.ticker(right, k, exp)
+        O.opt = lambda ib_, right, k, exp, **_: ib.ticker(right, k, exp)
         O.near = lambda ib_, stk, right, k, dte, t: ib.ticker(right, round(k))
         ib.orders = []
         O.run(ib, self.args, today)
@@ -149,6 +149,17 @@ class RunTest(unittest.TestCase):
         o, st = self.day(ib, dt.date(2027, 1, 4), 600)                    # H closed, never re-bought
         self.assertIn(("ovl-H-close", 3), o)
         self.assertNotIn("ovl-H-open", [r for r, _ in o])
+
+    def test_expiry_close_with_no_bid_short(self):
+        """D's expiring short call shows no bid (0 / 0.10): buy-to-close at its ask side still closes all four legs."""
+        ib = Fake(600, {("C", 618): 0.05})                                 # weekly 618 call: bid 0.00, ask 0.10
+        st = {"sent": [], "s_last": 600, "legs": {"D": {"day": "2026-12-11", "legs": [
+            [21, "P", 582, "20261218", -1], [22, "C", 618, "20261218", -1], [23, "P", 582, EXP, 1], [24, "C", 618, EXP, 1]]}}}
+        O.save(st); ib.pos = {21: -10, 22: -10, 23: 10, 24: 10}
+        o, st = self.day(ib, dt.date(2026, 12, 18), 600)
+        self.assertIn(("ovl-D-close", 10), o)
+        sell = ib.ticker("C", 618, "20261218")                              # a zero bid is never sold into
+        self.assertEqual(O.send(ib, self.args, {"sent": []}, "X", "open", [(sell, -1)], 1, "t", dt.date(2026, 12, 18)), 0)
 
     def test_no_shared_leg(self):
         ib = Fake(600, {("P", 587): 4.5, ("P", 552): 1.0})

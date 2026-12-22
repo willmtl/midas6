@@ -99,7 +99,8 @@ def build():
         if g is not None: score += 2.0 * g
         score = max(-3.0, min(3.0, round(score, 2)))
 
-        eps_word = "beat" if (e or 0) > 0 else "miss" if (e or 0) < 0 else "inline"
+        # missing EPS surprise is unknown, not "inline" (was silently bucketed with true in-line prints)
+        eps_word = "na" if e is None else "beat" if e > 0 else "miss" if e < 0 else "inline"
         parts = [eps_word]
         if g is not None and g < 0: parts.append("guided_down")
         elif g is not None and g > 0: parts.append("guided_up")

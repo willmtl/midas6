@@ -60,7 +60,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     mret = px.pct_change()
     vol6 = mret.rolling(6).std()                        # trailing ~6mo monthly-return vol (for inv-vol)
@@ -147,7 +147,7 @@ def build():
     best_ret = max(res, key=lambda k: res[k]["total"])
     base = res["top10_equal"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_ns": TOP_NS, "schemes": SCHEMES, "benchmark": BENCH, "months": int(len(spies))},
         "results": res, "best_sharpe": best_sh, "best_return": best_ret, "baseline_top10_equal": base,
         "verdict": (f"Best Sharpe = {best_sh} (Sh {res[best_sh]['sharpe']}, total {res[best_sh]['total']}%, DD {res[best_sh]['dd']}%); "
@@ -161,7 +161,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/sizing_sweep.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/sizing_sweep.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

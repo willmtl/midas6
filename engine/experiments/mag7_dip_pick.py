@@ -7,6 +7,7 @@ fund_worst = EDGAR composite (Mag 7 only). Benchmarks: ew = equal-weight basket,
 "end" = until QQQ regains its high (open episodes: to the last bar). Paired vs ew: mean excess, t, hit rate.
 OOS: same price rules on 19 non-Mag 7 large caps (mag7_rotation.OTHERS), rules picked on Mag 7.
   deck-stack exec backend -- python -m engine.experiments.mag7_dip_pick"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -70,7 +71,10 @@ def run(names, fund, qqq, label):
         if dd == 0.10:
             show = ep[(ep.hold == 60) & (ep.kind != "trough")]
             print(show[["kind", "day", "ew", "qqq", *rules, *[f"{k}_tk" for k in rules]]].round(2).to_string(index=False))
-        ep.to_csv(data.ROOT / f"mag7_dip_pick_{label}_{int(dd * 100)}.csv", index=False)
+        _dst = data.ROOT / f"mag7_dip_pick_{label}_{int(dd * 100)}.csv"
+        _tmp = str(_dst) + ".tmp"
+        ep.to_csv(_tmp, index=False)
+        os.replace(_tmp, _dst)
 
 
 def main():

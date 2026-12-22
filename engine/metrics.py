@@ -30,6 +30,16 @@ def stats(equity, bench=None, rf=None):
     return out
 
 
+def total_return(adj, close, divs):
+    """Total-return index (base adj.iloc[0]): split-adjusted closes plus cash dividends {ex-session: per share}
+    reinvested at the ex-date close. r_t = adj_t / adj_{t-1} - 1 + div_t / close_{t-1} (raw close: the dividend's
+    share basis). A benchmark for equity curves that are paid dividends (a price-only one books them as alpha)."""
+    d = pd.Series(divs, dtype=float)
+    d = d.groupby(level=0).sum().reindex(adj.index).fillna(0.0) if len(d) else pd.Series(0.0, adj.index)
+    r = adj.pct_change(fill_method=None) + d / close.shift()
+    return adj.iloc[0] * (1 + r.fillna(0.0)).cumprod()
+
+
 def attribution(ledger, equity):
     """Realized P&L by source, plus open (unrealized) remainder so the parts sum to total P&L."""
     if ledger.empty:

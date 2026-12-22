@@ -85,7 +85,7 @@ for tk in TICK:
             else:
                 me = era(m.reindex(x.index).fillna(False).astype(bool), y0, y1)
                 bp, t, n = welch(xe[me], be)
-            rec[en] = (bp, t, n)
+            rec[en] = (bp, t / 5 ** .5 if name.startswith("5d") else t, n)   # overlapping 5d windows: t / sqrt(5) (rough)
         # break test: era C signal excess vs A+B signal excess
         if m is not None:
             mm = m.reindex(x.index).fillna(False).astype(bool)

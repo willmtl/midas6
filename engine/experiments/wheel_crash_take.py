@@ -58,7 +58,7 @@ def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, delay=0, at=None):
                         pos["hit"] = i
                     if pos["hit"] is not None and i - pos["hit"] >= delay:
                         cut = max(1, round(frac * pos["n"])); pos["took"] = True
-                        hold = max(pos["k"] - S[min(pos["exp"], min(x for x in FIRST if x > d) if any(x > d for x in FIRST) else SESS[-1])], 0)
+                        hold = max(pos["k"] - S[:min(pos["exp"], min(x for x in FIRST if x > d) if any(x > d for x in FIRST) else SESS[-1])].iloc[-1], 0)   # last session on/before (holiday expiry)
                         takes.append(dict(buy=pos["d"], take=d, sessions=i - pos["i"], mult=bid / pos["cost"], qqq_dd=S[d] / S[:d].iloc[-60:].max() - 1,
                                           take_usd=bid * 100 * cut, dollars_per_lot_vs_hold=(bid - hold) * 100))
                         pos["n"] -= cut; pnl[d] += mark - prev; prev = mark = bid * 100 * pos["n"]

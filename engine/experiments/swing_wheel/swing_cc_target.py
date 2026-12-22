@@ -2,6 +2,7 @@
 # at or above entry x (1 + m), first expiration on or after the 21-session time stop; bought back at the ask at 15:55 on
 # the trade's exit day (target hit or time stop). The trade itself is unchanged. ThetaData 5m chains (fetched, serial).
 # Output: engine/reports/swing_cc_target.txt
+import os
 import sys, pandas as pd
 import engine.data as D
 from engine.experiments.swing_wheel.swing_cc_fetch import G, CAL, expirations
@@ -30,7 +31,9 @@ for i, x in G.iterrows():
                              dte=(e - x.d_in).days))
     except Exception as err: print('skip', x.t, x.d_in.date(), err, file=sys.stderr, flush=True)
 R = pd.DataFrame(rows); R['pnl'] = R.bid - R.cost; R['new'] = R.r + R.pnl; R['oos'] = R.d_in >= '2024-01-01'
-R.to_csv('engine/reports/swing_cc_target_rows.csv', index=False)
+_tmp = str('engine/reports/swing_cc_target_rows.csv') + ".tmp"
+R.to_csv(_tmp, index=False)
+os.replace(_tmp, 'engine/reports/swing_cc_target_rows.csv')
 for m, g in R.groupby('m'):
     for o, h in g.groupby('oos'):
         print(f"strike +{m:.0%} {'OOS' if o else 'IS '} n {len(h):3d} sum {h.pnl.sum() * 100:+6.1f} bid avg {h.bid.mean() * 100:.2f}% "

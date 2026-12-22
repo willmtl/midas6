@@ -1,5 +1,6 @@
 """Call-signal third leg: DD score < 0 vs z-score of the price (and of price / SPY) over 20 / 50 sessions.
 EMA50 and red-day legs kept. QQQ best wheel (put 0.20, call 0.50, 7-day); 7 names + RKLB with put 0.20, call 0.20."""
+import os
 import dataclasses, pandas as pd
 from engine import indicators as ind
 from engine.backtest import Backtest
@@ -23,7 +24,9 @@ for tk in T[1:]:
         s = stats(e); res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100)
     print(tk, 'done', flush=True)
 df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd']).T
-df.to_csv('engine/reports/zscore.csv')
+_tmp = str('engine/reports/zscore.csv') + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, 'engine/reports/zscore.csv')
 for m in df:
     t = df[m].unstack(); t['avg 7'] = t[list(T[2:9])].mean(axis=1)
     print(m, '\n', t.round(2).to_string(), flush=True)

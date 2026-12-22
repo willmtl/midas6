@@ -60,7 +60,8 @@ if q.index[-1] < q.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month:
 for a, b in (('2017', '2030'), ('2017', '2021'), ('2022', '2030')):
     x, z = lam[a:b], y[a:b].dropna()
     x = x.reindex(z.index)
-    print(f"tail risk -> next-month QQQ {a}-{b}: n {len(x)} corr {np.corrcoef(x, z)[0, 1]:+.2f} t {np.corrcoef(x, z)[0, 1] * (len(x) - 2) ** .5:+.1f}")
+    cr = np.corrcoef(x, z)[0, 1]
+    print(f"tail risk -> next-month QQQ {a}-{b}: n {len(x)} corr {cr:+.2f} t {cr * ((len(x) - 2) / (1 - cr ** 2)) ** .5:+.1f}")
 lam.index = (lam.index + 1).to_timestamp()   # usable from the first day of the next month
 C = {'tail risk > expanding median': lam > lam.expanding(12).median(), 'tail risk > 12m median': lam > lam.rolling(12).median(),
      'tail risk < expanding median (control)': lam < lam.expanding(12).median()}

@@ -34,7 +34,8 @@ def stats(r):
 
 
 def peryear(r):
-    return {int(y): round(((1 + r[r.index.year == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(r.index.year))}
+    hy = (r.index.to_period("M") + 1).year                 # formation label M -> return earned in M+1 (holding year)
+    return {int(y): round(((1 + r[hy == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(hy))}
 
 
 def main():
@@ -59,8 +60,9 @@ def main():
     cpi = macro("CPIAUCSL"); cpi_yoy = cpi / cpi.shift(12) - 1.0
     infl_mom = asof_lagged(cpi_yoy).diff(3)                      # 3-print change in YoY, PIT
     cooling = (infl_mom < 0)
-    cool_turn = cooling & (~cooling.shift(1).fillna(False))      # first month it flips to cooling
-    hot_turn = (~cooling) & (cooling.shift(1).fillna(False))
+    prev = cooling.shift(1, fill_value=False).astype(bool)       # bool dtype: ~ on object-dtype shift gives -1/-2, not a negation
+    cool_turn = cooling & (~prev)                                # first month it flips to cooling
+    hot_turn = (~cooling) & prev
     turns = [d for d in idx if bool(cool_turn.get(d, False))]
     hot_turns = [d for d in idx if bool(hot_turn.get(d, False))]
 
@@ -124,7 +126,9 @@ def main():
     for y in sorted(byb):
         print(f"  {y:>6} {byb[y]:>+9.1f}% {byo.get(y,0):>+13.1f}%", flush=True)
 
-    open("/app/.data/studies/flagship_turn_timing.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/flagship_turn_timing.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/flagship_turn_timing.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

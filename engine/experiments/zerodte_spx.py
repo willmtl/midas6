@@ -4,6 +4,7 @@ ask. Settlement: SPX close = parity spot at 15:55 x SPY daily close / SPY 15:55 
 plan; cash settlement uses the official close, so this is an approximation of a few cents). Commission $0 / $0.65 /
 $1.30 a leg (IBKR SPX ~ $0.65 + CBOE fees). Return on risk per trade; IS <= 2023 | OOS 2024+.
 Rows saved to engine/.cache/zerodte_SPXW.parquet for wheel_condor_sleeve-style sizing."""
+import os
 import numpy as np
 import pandas as pd
 from engine import data, vol
@@ -44,7 +45,9 @@ for d in days:
                 if o:
                     rows.append(dict(d=d, w=W, struct=struct, delta=target, credit=o[0], pay=o[1], legs=o[2]))
 df = pd.DataFrame(rows)
-df.to_parquet('engine/.cache/zerodte_SPXW.parquet')
+_tmp = str('engine/.cache/zerodte_SPXW.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/zerodte_SPXW.parquet')
 print(f"SPXW 15:00 entries, {df.d.nunique()} days. return on risk per trade: n mean t win worst | IS | OOS")
 st = lambda r: f"{len(r):5d} {r.mean() * 100:+6.2f}% t {r.mean() / r.std() * np.sqrt(len(r)):+5.1f} {(r > 0).mean():4.0%} {r.min() * 100:+6.0f}%"
 for (w, s, dl), x in df.groupby(['w', 'struct', 'delta']):

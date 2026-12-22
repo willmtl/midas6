@@ -65,11 +65,13 @@ def scan_stocks_in_sector(
 
         try:
             rsi_data = indicators.compute_rsi_crossover(df)
-            if rsi_data.get("rsi") is None:
+            # A None SMA (warm-up) coerced to 0 made rsi_spread == raw RSI and floated the
+            # name to the top of the picks (same fix as trend_analyzer.analyze).
+            if rsi_data.get("rsi") is None or rsi_data.get("rsi_sma") is None:
                 continue
 
             rsi = rsi_data["rsi"]
-            rsi_sma = rsi_data["rsi_sma"] or 0
+            rsi_sma = rsi_data["rsi_sma"]
             rsi_spread = round(rsi - rsi_sma, 2)
             rsi_above = rsi_data.get("rsi_above_sma", False)
             crossover = rsi_data.get("rsi_crossover", False)

@@ -20,11 +20,11 @@ nq = f('NASDAQCOM')
 
 
 def run(sig, px, per, ann, hs, lab):
-    print(f"\n{lab}  slope t [" + ' | '.join(p for p, _, _ in per) + "]  books CAGR Sharpe DD")
+    print(f"\n{lab}  slope t (h > 1 windows overlap: t / sqrt(h), rough) [" + ' | '.join(p for p, _, _ in per) + "]  books CAGR Sharpe DD")
     for n, s in sig.items():
         for h in hs:
             d = pd.DataFrame({'x': s, 'y': px.shift(-h) / px - 1}).dropna()
-            print(f"  {n:28s} next {h:2d} " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]):+.1f}" for _, a, b in per))
+            print(f"  {n:28s} next {h:2d} " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]) / h ** .5:+.1f}" for _, a, b in per))
     y = px.pct_change().shift(-1)
 
     def show(z):

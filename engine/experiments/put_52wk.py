@@ -55,7 +55,10 @@ for tk in NAMES:
                          put=(r.bid - fee - max(r.strike - t.close.iloc[ix], 0)) / S, itm=t.close.iloc[ix] < r.strike,
                          pos=(a[d] - lo[d]) / (hi[d] - lo[d]), dath=a[d] / ath[d] - 1))
 df = pd.DataFrame(rows)
-df.to_csv(data.ROOT / f"put_52wk_{DTE}.csv", index=False)
+_dst = data.ROOT / f"put_52wk_{DTE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 df["pb"] = pd.cut(df.pos, [-.01, .1, .3, .5, .7, .9, 1.01], labels=["0-10% (at low)", "10-30", "30-50", "50-70", "70-90", "90-100 (at high)"])
 df["ab"] = pd.cut(df.dath, [-1, -.3, -.15, -.05, -.01, 0.001], labels=["ATH -30%+", "-15..-30", "-5..-15", "-1..-5", "within 1% of ATH"])
 
@@ -75,7 +78,7 @@ def book(g, N=10):                                         # cash-secured, 1/N n
     p = g.groupby("d").put.sum().div(N).clip(lower=-1).reindex(fri, fill_value=0.0)
     p = p.iloc[::max(1, round(DTE / 7))]                  # non-overlapping cycles for 30 DTE
     eq, per = (1 + p).cumprod(), 52 / max(1, round(DTE / 7))
-    return (eq.iloc[-1] ** (per / len(p)) - 1) * 100, p.mean() / p.std() * np.sqrt(per), (eq / eq.cummax() - 1).min() * 100, (g.groupby("d").size().reindex(fri).fillna(0).clip(upper=N) / N).mean() * 100
+    return (eq.iloc[-1] ** (per / len(p)) - 1) * 100, p.mean() / p.std() * np.sqrt(per), (eq / eq.cummax().clip(lower=1) - 1).min() * 100, (g.groupby("d").size().reindex(fri).fillna(0).clip(upper=N) / N).mean() * 100
 
 
 print(f"DTE {DTE}, 0.20-delta puts, {df.tk.nunique()} large caps, {len(df)} trades, {df.d.min():%Y-%m-%d}..{df.d.max():%Y-%m-%d}")

@@ -202,11 +202,14 @@ def main():
         print(f"  {y}  " + "".join(f"{c:>13}" for c in cells), flush=True)
     out["by_year"] = yr_out
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
                    caveat="Intraday morning-exit for AMC earnings run-up. Morning = 12:00-UTC 4h bar close (~noon "
                    "ET) on day t. Legs overnight+morning / afternoon; run-up totals under 3 exit rules, demeaned "
                    "vs SPY. 4h parquet coverage ~2021-08+ (SHORT, no pre-COVID; suggestive-only). ADV>=100M AMC.")
-    Path("/app/.data/studies/preearn_morning_exit.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_morning_exit.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

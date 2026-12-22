@@ -65,7 +65,9 @@ def main():
                 use = [e for e in exps if 0 <= (e - d).days <= MAX_DTE][:N_EXP]
                 call_oi = put_oi = 0
                 nx = 0
+                failed = False   # any expiry that errored / stayed rate-limited -> partial sum, don't persist
                 for e in use:
+                    ok = False
                     for attempt in range(3):
                         try:
                             df = c.option_history_open_interest(tk, e, date=d, strike="*", right="both")
@@ -75,13 +77,17 @@ def main():
                                 g = pdf.groupby("right")["open_interest"].sum()
                                 call_oi += int(g.get("CALL", 0)); put_oi += int(g.get("PUT", 0))
                                 nx += 1
+                            ok = True
                             break
                         except Exception as ex:
                             if "429" in str(ex) or "RESOURCE" in str(ex).upper():
                                 time.sleep(2); continue
                             n_err += 1; break
+                    if not ok:
+                        failed = True
                     time.sleep(0.02)
-                if call_oi > 0 or put_oi > 0:
+                # A partial chain (some expiries errored) skews pc_oi and, once written, is marked done forever.
+                if not failed and (call_oi > 0 or put_oi > 0):
                     row = {"ticker": tk, "date": ds, "call_oi": call_oi, "put_oi": put_oi,
                            "pc_oi": round(put_oi / call_oi, 4) if call_oi else None, "n_exp": nx}
                     f.write(json.dumps(row) + "\n"); f.flush(); n_rows += 1

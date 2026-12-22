@@ -3,6 +3,7 @@
 week's floor R2 (and R1) instead of the 0.50 delta control. Strike = listed call nearest the level on the expiry pick() chose,
 never below the spot (raw OHLC, known at the prior Friday close). Full metric set, IS 2020-23 vs OOS 2024+.
   deck-stack exec backend -- env PYTHONPATH=/app QUOTE=15:50 THETADATA_API_KEY=... python -u engine/experiments/pivot_r2_calls.py"""
+import os
 import dataclasses
 import numpy as np
 import pandas as pd
@@ -61,4 +62,6 @@ out.append("call strike picked (OTM % / delta quantiles 10/50/90):")
 for k, g in h.groupby('rule'):
     out.append(f"  {k}: n {len(g)} otm {100 * g.otm.quantile([.1, .5, .9]).round(4).tolist()} delta {g.delta.quantile([.1, .5, .9]).round(2).tolist()}")
 print("\n".join(out[-3:]))
-open('engine/reports/pivot_r2_calls.md', 'w').write("```\n" + "\n".join(out) + "\n```\n")
+_tmp = str('engine/reports/pivot_r2_calls.md') + ".tmp"
+open(_tmp, 'w').write("```\n" + "\n".join(out) + "\n```\n")
+os.replace(_tmp, 'engine/reports/pivot_r2_calls.md')

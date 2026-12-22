@@ -207,7 +207,7 @@ def breadth_test(bt, e0):
     near_hi = S >= 0.98 * S.rolling(252).max()
     sigs = {"breadth: QQQ <=2% off high, QQQE/QQQ 20d <= -2%": near_hi & (rel <= -0.02),
             "breadth: QQQ <=2% off high, QQQE/QQQ 20d <= -3%": near_hi & (rel <= -0.03),
-            "QQQ falling: first close 3% under 20d high": (S < 0.97 * S.rolling(20).max()) & ~(S.shift() < 0.97 * S.rolling(20).max().shift()),
+            "QQQ falling: first close 3% under 20d high": (S < 0.97 * S.rolling(20).max()) & (S.shift() >= 0.97 * S.rolling(20).max().shift()),
             "QQQ falling: close under 50d SMA (cross)": (S < S.rolling(50).mean()) & (S.shift() >= S.rolling(50).mean().shift()),
             "placebo: every 21st session": pd.Series(np.arange(len(S)) % 21 == 0, S.index)}
     t, sess = bt.t["QQQ"], [d for d in bt.sessions if d in S.index]
@@ -264,6 +264,9 @@ def vega_test(bt, e0):
             if h is not None:
                 g = t.surface(d, "P", bt.rate[d])
                 q = g[(g.strike == h["k"]) & (g.expiration == h["exp"])] if g is not None else []
+                if not len(q) and d < h["exp"]:                           # quote gap before expiry (e.g. 2023-12-27/28 adjusted-only chain): hold, carry the last mark
+                    out[d] = 0.0
+                    continue
                 val = mid(q.iloc[0]) if len(q) else max(h["k"] - S[d], 0)
                 pnl = (val - h["val"]) * h["u"]; h["val"] = val
                 exp = d >= h["exp"] or len(q) == 0

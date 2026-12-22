@@ -160,7 +160,7 @@ def build_ctx():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol_d, adl_m = {}, {}
     for t in common:
@@ -255,13 +255,15 @@ def main():
                   if best else "SI data unavailable."))
     print("\n" + verdict, flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "results": results, "verdict": verdict,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "results": results, "verdict": verdict,
                "params": {"top_n": TOP_N, "conv": CONV, "min_dvol": MIN_DVOL, "si_lag_bdays": 10},
                "caveat": "SI% = short_interest / PIT shares_outstanding, FINRA ~10bd publication lag. SI data "
                          "bi-monthly ~2017-12+, so exclusion only binds on the post-2017 portion of the 2016-2026 "
                          "backtest. Same PIT/survivorship as deployed flagship. Return-priority framing (absolute)."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

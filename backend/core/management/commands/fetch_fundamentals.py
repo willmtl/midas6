@@ -3,6 +3,7 @@ Fetch fundamental data for all sector ETFs and their holdings from yfinance.
 Usage: python manage.py fetch_fundamentals
 """
 
+import math
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -50,7 +51,7 @@ class Command(BaseCommand):
                     continue
 
                 fields = {
-                    "dividend_yield": _g(info, "dividendYield"),
+                    "dividend_yield": _g(info, "dividendYield") / 100 if _g(info, "dividendYield") is not None else None,   # yfinance 1.x: percent
                     "pe_ratio": _g(info, "trailingPE"),
                     "forward_pe": _g(info, "forwardPE"),
                     "pb_ratio": _g(info, "priceToBook"),
@@ -89,10 +90,13 @@ class Command(BaseCommand):
                     "industry": info.get("industry"),
                 }
 
+                # same-day re-run: a partial/throttled yfinance .info must not null out the values the
+                # first run stored -> only non-None fields update an existing row
                 Fundamental.objects.update_or_create(
                     ticker=ticker,
                     date=today,
-                    defaults=fields,
+                    defaults={k: v for k, v in fields.items() if v is not None},
+                    create_defaults=fields,
                 )
                 saved += 1
                 cap = f"${info.get('marketCap', 0)/1e9:.1f}B" if info.get('marketCap') else '-'
@@ -122,13 +126,12 @@ class Command(BaseCommand):
                 if qe is not None and hasattr(qe, 'iterrows') and len(qe) > 0:
                     for qdate, row in qe.iterrows():
                         q_date = qdate.date() if hasattr(qdate, 'date') else qdate
+                        vals = {"revenue": _gi_val(row.get("Revenue")),
+                                "earnings": _gi_val(row.get("Earnings"))}
                         QuarterlyEarnings.objects.update_or_create(
                             ticker=ticker,
                             date=q_date,
-                            defaults={
-                                "revenue": _gi_val(row.get("Revenue")),
-                                "earnings": _gi_val(row.get("Earnings")),
-                            }
+                            defaults={k: v for k, v in vals.items() if v is not None},   # never null out stored values
                         )
                         q_saved += 1
 
@@ -166,7 +169,7 @@ def _g(info, key):
         return None
     try:
         f = float(v)
-        return f if f == f else None  # NaN check
+        return f if math.isfinite(f) else None  # NaN and yfinance "Infinity" (e.g. trailingPE at EPS 0) -> None
     except (TypeError, ValueError):
         return None
 
@@ -178,7 +181,7 @@ def _gi(info, key):
         return None
     try:
         return int(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # int(inf) raises OverflowError: it used to drop the whole ticker
         return None
 
 
@@ -188,7 +191,7 @@ def _g_val(v):
         return None
     try:
         f = float(v)
-        return f if f == f else None
+        return f if math.isfinite(f) else None
     except (TypeError, ValueError):
         return None
 
@@ -200,5 +203,5 @@ def _gi_val(v):
     try:
         i = int(float(v))
         return i if float(v) == float(v) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None

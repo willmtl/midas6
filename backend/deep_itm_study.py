@@ -94,7 +94,7 @@ def build():
     divs = pd.DataFrame.from_records(list(DividendHistory.objects.filter(ticker__in=list(common)).values_list(
         "ticker", "ex_date", "amount")), columns=["ticker", "ex_date", "amount"])
     divs["ex_date"] = pd.to_datetime(divs["ex_date"])
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
@@ -195,7 +195,7 @@ def build():
     best = max(cand, key=lambda kv: kv[1]["mean_pct"])[0] if cand else None
     bp = res[best]["perfect"] if best else None
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"structs": [{"label": l, "moneyness": m, "dte": d} for l, m, d in STRUCTS],
                    "avg_leverage": avg_lev, "coverage_pct": cov, "hold": "to monthly rebalance"},
         "results": res, "best_mean_struct": best,
@@ -213,7 +213,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

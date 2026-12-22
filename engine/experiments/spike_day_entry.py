@@ -4,6 +4,7 @@ Entries: close of the spike day (best case: needs a same-day signal), close of t
 1-2 days late, so this is the realistic best), Monday after the week (the weekly list, as in brand_trend_earnings).
 First run queues every event; run `spike_day` in sentiment, then run this again.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/spike_day_entry.py"""
+import os
 import contextlib
 import io
 import runpy
@@ -76,5 +77,7 @@ for name, d in [('all', X), ('before 2016', X[X['period'] == 'before 2016']), ('
 r = X['run-up spike day -> Monday'].dropna()
 p(f'stock vs SPY from spike-day close to the Monday entry: median {r.median():+.2%}, mean {r.mean():+.2%}, '
   f'up {(r > 0).mean():.0%} (n {len(r)})')
-open('engine/reports/spike_day_entry.txt', 'w').write(out.getvalue())
+_tmp = str('engine/reports/spike_day_entry.txt') + ".tmp"
+open(_tmp, 'w').write(out.getvalue())
+os.replace(_tmp, 'engine/reports/spike_day_entry.txt')
 print(out.getvalue())

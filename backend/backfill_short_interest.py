@@ -51,7 +51,8 @@ def main(workers=8, refresh=False):
 
     def work(tk):
         sym = tk.split(".")[0].upper()
-        res = _polygon_paginate("/stocks/v1/short-interest", cap=4000, ticker=sym, limit=1000)
+        # strict: a failed follow-up page would dump a partial history that done_tickers() never refetches
+        res = _polygon_paginate("/stocks/v1/short-interest", cap=4000, strict=True, ticker=sym, limit=1000)
         rows = []
         for r in res or []:
             if not isinstance(r, dict) or not r.get("settlement_date"):

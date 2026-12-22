@@ -58,7 +58,10 @@ class ScanView(APIView):
 class DrilldownView(APIView):
     def get(self, request, sector_name):
         from api.tasks import compute_drilldown
-        sector = Sector.objects.filter(name__icontains=sector_name).first()
+        # exact match first: icontains + name ordering sent "Energy" to "Clean Energy" and
+        # "Infrastructure" to "Digital Infrastructure"
+        sector = (Sector.objects.filter(name__iexact=sector_name).first()
+                  or Sector.objects.filter(name__icontains=sector_name).first())
         if not sector:
             return Response({"error": f"Sector '{sector_name}' not found"}, status=404)
 
@@ -72,6 +75,12 @@ class ChartView(APIView):
         interval = request.query_params.get("interval", "1d")
         sector_etf = request.query_params.get("sector_etf")
         period = request.query_params.get("period", "5y")
+        import re
+        m = re.fullmatch(r"(\d+)(y|mo|d)", period or "")
+        if m and int(m[1]) * {"y": 365, "mo": 31, "d": 1}[m[2]] > 36500:
+            # get_chart_data does last_ts - pd.Timedelta(days=N*...): past ~1677 that is an
+            # OutOfBounds/Overflow 500. >100y already means "everything", so clamp.
+            period = "100y"
 
         result = get_chart_data(ticker.upper(), interval, sector_etf, period)
         if result is None:
@@ -519,7 +528,8 @@ class DarkPoolView(APIView):
         return Response({
             "snapshot": snap, "snapshot_date": str(latest) if latest else None,
             "amplifier": amp,
-            "finra_last_week": str(DarkPoolWeek.objects.aggregate(m=Max("week_start"))["m"] or ""),
+            "finra_last_week": str(DarkPoolWeek.objects.filter(source="finra_ats")
+                                   .aggregate(m=Max("week_start"))["m"] or ""),
             "note": ("Polygon = daily blended off-exchange proxy (ATS+internalizers); FINRA = official "
                      "weekly ATS only, ~2-4wk publication lag."),
         })
@@ -561,13 +571,11 @@ class FundamentalsListView(APIView):
         # ONE query, newest-first, keep the first (latest) row per ticker. Was an N+1: a group-by
         # for the latest date, then a .first() per ticker → ~1000 round-trips per request.
         import math
+        # DISTINCT ON (ticker) in Postgres: was streaming every historical snapshot row into Python
+        # and discarding all but the first per ticker (grows by ~1000 rows per daily fetch).
         result = []
-        seen = set()
-        for row in Fundamental.objects.order_by('ticker', '-date').values(*FIELDS):
-            tk = row['ticker']
-            if tk in seen:
-                continue
-            seen.add(tk)
+        for row in (Fundamental.objects.order_by('ticker', '-date').distinct('ticker')
+                    .values(*FIELDS)):
             row['date'] = str(row['date'])
             # Sanitize non-finite floats (inf/-inf/nan) — some stored ratios are inf and would
             # raise "Out of range float values are not JSON compliant" on serialization.
@@ -1749,29 +1757,48 @@ class SectorStockDrilldownView(APIView):
         return Response(result)
 
 
+def _serve_persisted(kind, json_path, missing_msg):
+    """DB-first, JSON fallback -- but the scripts write the JSON *before* the BacktestResult save and
+    swallow a failed save, so a DB row can be stale while a newer JSON exists. Serve the JSON when it
+    is clearly newer than the row (60 s slack: the JSON lands milliseconds before the DB save)."""
+    import os as _os, json as _json
+    from core.models import BacktestResult
+    row = BacktestResult.objects.filter(kind=kind).first()   # kind is unique
+    json_mtime = None
+    if json_path and _os.path.exists(json_path):
+        json_mtime = _os.path.getmtime(json_path)
+    # updated_at (auto_now) = when the row was saved; computed_at may be stamped at script start
+    if row and (json_mtime is None or json_mtime <= row.updated_at.timestamp() + 60):
+        data = dict(row.payload or {})
+        data["computed"] = True
+        data["last_updated"] = row.computed_at.isoformat()
+        return Response(data)
+    if json_mtime is not None:
+        try:
+            with open(json_path) as f:
+                data = _json.load(f)
+        except (OSError, ValueError):
+            data = None   # half-written / corrupt JSON: fall back to the DB row if there is one
+        if isinstance(data, dict):
+            data["computed"] = True
+            data["last_updated"] = data.get("computed_at")
+            return Response(data)
+        if row:
+            data = dict(row.payload or {})
+            data["computed"] = True
+            data["last_updated"] = row.computed_at.isoformat()
+            return Response(data)
+    return Response({"computed": False, "message": missing_msg})
+
+
 class BacktestLabView(APIView):
     """Sector-rotation lab: many rotation rules backtested vs SPY (phase1) + in/out-of-sample split
     (phase2) + top-signals portfolio (phase3). GET serves the precomputed JSON that
     backtest_concept.py writes; POST triggers a fresh recompute in the background."""
 
     def get(self, request):
-        import os as _os, json as _json
-        from core.models import BacktestResult
-        row = BacktestResult.objects.filter(kind="rotation_lab").first()
-        if row:
-            data = dict(row.payload or {})
-            data["computed"] = True
-            data["last_updated"] = row.computed_at.isoformat()
-            return Response(data)
-        path = "/app/.data/studies/backtest_concept.json"   # JSON fallback (pre-DB runs)
-        if not _os.path.exists(path):
-            return Response({"computed": False,
-                             "message": "Backtest lab not computed yet. POST to run it."})
-        with open(path) as f:
-            data = _json.load(f)
-        data["computed"] = True
-        data["last_updated"] = data.get("computed_at")
-        return Response(data)
+        return _serve_persisted("rotation_lab", "/app/.data/studies/backtest_concept.json",
+                                "Backtest lab not computed yet. POST to run it.")
 
     def post(self, request):
         import threading, subprocess
@@ -1791,23 +1818,8 @@ class BacktestDecompView(APIView):
     POST triggers a fresh recompute in the background."""
 
     def get(self, request):
-        import os as _os, json as _json
-        from core.models import BacktestResult
-        row = BacktestResult.objects.filter(kind="decomposition").first()
-        if row:
-            data = dict(row.payload or {})
-            data["computed"] = True
-            data["last_updated"] = row.computed_at.isoformat()
-            return Response(data)
-        path = "/app/.data/studies/backtest_lowpb.json"     # JSON fallback (pre-DB runs)
-        if not _os.path.exists(path):
-            return Response({"computed": False,
-                             "message": "Decomposition not computed yet. POST to run it."})
-        with open(path) as f:
-            data = _json.load(f)
-        data["computed"] = True
-        data["last_updated"] = data.get("computed_at")
-        return Response(data)
+        return _serve_persisted("decomposition", "/app/.data/studies/backtest_lowpb.json",
+                                "Decomposition not computed yet. POST to run it.")
 
     def post(self, request):
         import threading, subprocess
@@ -1828,21 +1840,8 @@ class _StudyResultView(APIView):
     json_path = None
 
     def get(self, request):
-        import os as _os, json as _json
-        from core.models import BacktestResult
-        row = BacktestResult.objects.filter(kind=self.kind).first()
-        if row:
-            data = dict(row.payload or {})
-            data["computed"] = True
-            data["last_updated"] = row.computed_at.isoformat()
-            return Response(data)
-        if self.json_path and _os.path.exists(self.json_path):
-            with open(self.json_path) as f:
-                data = _json.load(f)
-            data["computed"] = True
-            data["last_updated"] = data.get("computed_at")
-            return Response(data)
-        return Response({"computed": False, "message": f"{self.kind} not computed yet. POST to run it."})
+        return _serve_persisted(self.kind, self.json_path,
+                                f"{self.kind} not computed yet. POST to run it.")
 
     def post(self, request):
         import threading, subprocess

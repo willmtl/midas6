@@ -13,6 +13,7 @@ on fills: the backtest fills a session later):
 Samples with a split before expiry are dropped. t-stats treat samples as independent; they are not (overlapping
 holds, names on the same day move together), so read |t| < ~4 as noise.
   deck-stack exec backend -- python -m engine.experiments.event_study --every 3"""
+import os
 import argparse
 import numpy as np
 import pandas as pd
@@ -125,9 +126,15 @@ if __name__ == "__main__":
     df = samples(bt, a.every)
     out = OUT / "event_study"
     out.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out / "samples.csv", index=False)
+    _dst = out / "samples.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     md = [f"# Event study ({len(df)} name-days, every {a.every} sessions from {a.start})", "", __doc__, ""]
     for col in DIMS:
         md += [f"## {col}", "", md_table(table(df, col), ".2f"), ""]
-    (out / "REPORT.md").write_text("\n".join(md))
+    _dst = out / "REPORT.md"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text("\n".join(md))
+    os.replace(_tmp, _dst)
     print("\n".join(md))
