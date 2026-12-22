@@ -8,7 +8,7 @@ shortcut: gap = shares + wheel puts + held-shares put spread legs at intrinsic (
 src = open('engine/experiments/stack_realism.py').read()
 legs = """G = {}
 HB['HLOG'] = []
-exec('\\n'.join(L_[:23] + L_[91:123]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.expiration, n))'), HB)
+exec('\\n'.join(L_[:23] + L_[93:125]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.expiration, n))'), HB)
 overlay_b = HB['overlay_b']
 pHq = overlay_b(e, otm=0.03, ratio=0.25, k=1e9)
 V = {'wheel alone': 0 * e, 'A+D + quarter crash put': pA + pD + pHq}
