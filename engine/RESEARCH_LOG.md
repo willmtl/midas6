@@ -13326,3 +13326,17 @@ Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), bu
 Full table: `engine/reports/analyst_trend.md`.
 
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+
+## (59) 2026-12-22 Bug-sweep reruns (entries 32-55): no verdict changes
+- Flagship pharma fix (IDNA/GNOM) does nothing: old and new pharma sets give the same monthly returns. The MICRO_PHARMA_MIN gate never binds.
+  Fresh flagship 72.8/1.87/-20.8 (log said 73.5/1.92/-18.6). Sortino 6.58, Omega 4.93, ex-top3 CAGR 58.9.
+  IS 70.2/1.62 (Omega 4.23, ex-top3 39.8); OOS 109.4/2.49/-10.2 (Omega 7.48, ex-top3 71.1).
+- Adaptive config 62.8/1.41/-41.0 vs deployed 58.8/1.38/-39.4. The drift comes from other code changes, not the fix.
+- flagship_dip_add is still a candidate: 10%+0.5 81.3/1.97/-18.5 vs base 71.1/1.85; Sharpe IS 2.19 vs 2.01, OOS 1.79 vs 1.72.
+- flagship_news_tilt is stronger in-sample: +6.43 vs +2.12, t 1.90, p 0.032 (was p 0.077). The OOS refutation still stands; re-check with flagship_8k.
+- chs reverse veto: 2021+ 1.71 to 1.92, 2016-20 1.99 to 1.77. Still fails the first half.
+- Refuted results stay refuted: akbas, ratings, kw, insider_sell, tp_limit, idle_half, beta_hedge, cross_asset_tsmom, analyst_ratings, bb_rsi_mag7. Moves were 0.05 Sharpe or less.
+- Option and wheel scripts have no chain_1550 cache. They fell back to 16:15 EOD, so final wheel 31.2/1.83 became 25.9/1.55. That is the quote basis, not a fix, so these are invalid.
+  Rerun them with ThetaData and QUOTE=15:50: wheel, stack_put_hedge, wheel_knob_edges, morning_pm, stack_*.
+- Details: engine/reports/bugfix_reruns.md
+- VXVCLS (VIX3M) added to _fred_seed.py: stack_iter_check reads it through wheel_overlay_grid.
