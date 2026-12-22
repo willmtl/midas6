@@ -122,3 +122,10 @@ superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
   same month 5y mean +0.05% t +0.1; other months 5y mean +1.11% t +2.0 | +1.51% t +2.1 | +0.70% t +0.8; same minus other -0.31% t -0.8.
   Verdict unchanged: no same-month seasonality (Heston-Sadka). "Other months" is plain 5-year momentum, t 2.0 overall from the
   <=2021 half, not significant 2022+; nothing to trade.
+
+### split_drift (rerun 13:26)
+88 forward splits (was 91; 402 universe caveat), prior-252d decile 6.7. Columns [all | <=2021 | 2022+].
+- 21d vs SPY -0.93% t -1.1 | +0.22% t +0.2 | -1.74% t -1.5 (was -1.20% t -1.4); vs momentum decile -0.41% t -0.5.
+- 63d vs SPY -0.36% t -0.2 (was -1.06%); 126d +0.86% t +0.3; 252d +1.12% t +0.2.
+- Calendar-time 126d book minus matched decile: +0.67%/mo t +1.2 Shp 0.37 | +0.98%/mo t +1.5 Shp 0.67 | +0.35%/mo t +0.4 Shp 0.17
+  (was +0.10%/mo t 0.2). Larger mean but no window significant, both halves weaker than t 2. Verdict unchanged: refuted.
