@@ -90,3 +90,18 @@ class IsMusicTest(TestCase):
         self.assertFalse(is_music("WHY SML GOT SWATTED!!! (Official Video)", "Lance Thirtyacre"))
         self.assertFalse(is_music("REACTING TO SIDEMEN - CHRISTMAS DRILLINGS (OFFICIAL VIDEO)", "SidemenReacts"))
         self.assertFalse(is_music("iPhone 16 Pro review", "MKBHD"))
+
+
+class BrandTickersTest(TestCase):
+    def test_unknown_brand_saved_once(self):
+        from google_trends.models import BrandTicker
+        QueryBrand.objects.bulk_create([QueryBrand(query="nike shoes", brand="Nike"), QueryBrand(query="xyz", brand="Xyzzy")])
+        answer = {"stop_reason": "tool_use", "content": [{"type": "tool_use", "input": {"brands": [
+            {"brand": "Nike", "owners": [{"from": "2004-01-01", "ticker": "nke", "company": "Nike"}]}]}}]}
+        call = mock.Mock(return_value=json.dumps(answer))
+        with mock.patch("google_trends.management.commands.brand_tickers.call", call):
+            call_command("brand_tickers")
+            call_command("brand_tickers")   # nothing left to ask
+        self.assertEqual(call.call_count, 1)
+        self.assertEqual(dict(BrandTicker.objects.values_list("brand", "ticker")), {"Nike": "NKE", "Xyzzy": ""})
+        self.assertEqual(BrandTicker.objects.get(brand="Xyzzy").owners, [])
