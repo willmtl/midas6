@@ -14618,3 +14618,19 @@ month; halves <= 2012 / 2013+ pooled, 2013-19 / 2020+ META). Pooled 48 names (~8
 One-day version for META (QQQ <= -2%, META held up): META held up 9 times (next 5d excess +0.91, 21d +4.75) vs fell 186 times (+0.03 / +0.06): n 9, not testable.
 Live 2026-12-22: META +22.5% vs QQQ +2.5% (20d), -1.7% vs -10.0% (63d), beta 0.79.
 Read: the divergence neither continues nor reverses on average; it is not a signal for META or any large cap. Same as (147).
+
+### 2026-12-22 Predicting the direction of stock-vs-QQQ divergences: news, peer and 52-week features (scratchpad divpredict.py, Yahoo)
+48 large caps (survivors) 2001+, 4,579 divergence episodes (10d beta-residual z, |z| > 2, first day per 10 sessions). Target:
+next 5 / 21d residual signed by the divergence (+ = continues). Base: slight reversal, -0.26 / -0.11 (5d, t -2.2 / -1.1).
+Features split at the IS median, high minus low, halves <= 2012 / 2013+, t clustered by month: **0 of 24 pass.**
+- Volume (news proxy, Chan 2003): heavy-volume DOWN divergences continue in 2001-12 (5d +1.52, t 3.5) but +0.32 (t 1.0) in 2013+.
+- Overnight share (gap = news): +0.54 / -0.21 at 5d, sign flips.
+- Peer group moving too (industry momentum): no; down-divergences shared by peers reverse more (-0.49 / -1.01, t -1.3 / -2.7).
+- 52-week high/low proximity (George-Hwang): nothing (|t| <= 1.7).
+- Linear model on all four, fit 2001-12, scored 2013+: rank IC +0.016 (5d) / -0.014 (21d), sign right 50.2% / 49.8%. A coin.
+Read: with prices and volume alone the direction is not predictable. What is left needs data not on this machine:
+TODO (other machine, ThetaData / EODHD / DB): on the same episodes, test (1) option signals at the close: 25-delta put-call
+skew and its 5d change (Xing-Zhang-Zhao 2010), put-call parity IV spread (Cremers-Weinbaum 2010), call vs put volume and
+open-interest change (Pan-Poteshman 2006); (2) analyst EPS / target revisions in the window; (3) earnings surprise if the
+divergence contains a report (post-earnings drift); (4) news sentiment / count (EODHD news) in the window; (5) short interest
+change. Pass rule as above on a point-in-time top-100 incl. delisted names; report sign-hit rate and rank IC out of sample.
