@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>QQQ wheel stack: strategy and results</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1d1d1f;background:#fafafa}
+h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;background:#fff}
+th,td{border:1px solid #ddd;padding:5px 8px;text-align:right}th{background:#f0f0f3}td:first-child,th:first-child{text-align:left}
+tr.pick td{background:#e8f5e9;font-weight:600}tr.grp td{background:#f0f0f3;font-weight:600;text-align:left}
+.leg{background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px 14px;margin:10px 0}
+.note{color:#555;font-size:13px}.warn{background:#fff4e5;border-left:4px solid #f0a020;padding:8px 12px}
+</style></head><body>
+<h1>QQQ wheel stack: strategy and results</h1>
+<p class="note">2026-12-22. Backtest from 2020-03, daily marks, fees and slippage included, margin interest included ("all-in").
+IS = 2020-03 to 2023-12, OOS = 2024+. Numbers are CAGR % / max drawdown % / Sharpe. Source: <code>engine/reports/stack_after_expiry_rule.md</code>.</p>
+
+<h2>1. The strategy</h2>
+<p>Everything trades QQQ. The stack is <b>wheel + a × held-shares put spread + c × weekly calendar + m × monthly put spread</b>.</p>
+<div class="leg"><b>Wheel (always 1x)</b>: sell 7-day 0.20-delta puts; on weak days sell 0.50-delta calls. If assigned, hold the
+shares and sell calls until called away. A put whose roll buy-back would land on its expiry day is left to expire; the next put
+is sold the next session (rule adopted 2026-12-22).</div>
+<div class="leg"><b>Held-shares put spread (a)</b>: while shares are held, a put spread protects them. a = 1 or 1.5 times size.
+This leg is what pushes cash need over 100% of equity.</div>
+<div class="leg"><b>Weekly double calendar (c)</b>: each week sell the near-week put and call at 0.15 delta, buy the same strikes
+~30 days out. About 1% of equity debit per unit. Earns from the faster decay of the near legs and from volatility rising.
+<b>VIX gate</b>: open a new calendar only if the previous day's VIX close is above the threshold (13 to 18).</div>
+<div class="leg"><b>Monthly put spread (m)</b>: buy a put 2% below the price, sell one 8% below, 30 days. Re-bought after a +3%
+rally; profit taken at 4x the debit. The crash hedge. m = 1 or 2 times size (1x = one equity's notional).</div>
+
+<h2>2. Results: no extra margin vs borrows</h2>
+<table>
+<tr><th>variant</th><th>all</th><th>IS Sharpe</th><th>OOS Sharpe</th><th>2021+ Sharpe</th><th>peak cash need (+ debits)</th><th>days over cap (+ debits)</th></tr>
+<tr class="grp"><td colspan="7">No extra margin (need ≤ 100%)</td></tr>
+<tr><td>wheel alone</td><td>31.5 / -10.5 / 1.77</td><td>1.83</td><td>1.68</td><td>1.70</td><td>1.03x</td><td>0%</td></tr>
+<tr class="grp"><td colspan="7">Borrows (need &gt; 100%), a = 1</td></tr>
+<tr><td>c3 a1 m1, calendars every week (live)</td><td>45.4 / -11.2 / 2.31</td><td>2.40</td><td>2.19</td><td>2.18</td><td>1.16x (1.20x)</td><td>24.9% (34.8%)</td></tr>
+<tr class="pick"><td>c3 a1 m1, calendars VIX&gt;13</td><td>46.3 / -9.2 / 2.37</td><td>2.48</td><td>2.23</td><td>2.25</td><td>1.16x (1.20x)</td><td>24.9% (34.8%)</td></tr>
+<tr><td>c4 a1 m2, calendars VIX&gt;13</td><td>48.4 / -10.7 / 2.44</td><td></td><td></td><td></td><td>1.16x (1.22x)</td><td>24.9% (38.1%)</td></tr>
+<tr class="grp"><td colspan="7">Borrows (need &gt; 100%), a = 1.5</td></tr>
+<tr><td>c5 a1.5 m2, calendars VIX&gt;13</td><td>55.2 / -11.2 / 2.49</td><td>2.60</td><td>2.35</td><td>2.32</td><td>1.23x (1.31x)</td><td>34.2% (43.9%)</td></tr>
+<tr class="pick"><td>c6 a1.5 m2, calendars VIX&gt;13</td><td>57.8 / -12.0 / 2.51</td><td>2.61</td><td>2.39</td><td>2.33</td><td>1.23x (1.32x)</td><td>34.2% (48.4%)</td></tr>
+<tr><td>c6 a1.5 m2, calendars every week</td><td>55.7 / -17.1 / 2.40</td><td>2.46</td><td>2.32</td><td>2.19</td><td>1.23x (1.32x)</td><td>34.2% (48.4%)</td></tr>
+</table>
+<p class="note">Cash need = wheel puts or shares + held-shares put spread widths, as a multiple of equity. Cap = equity + one put
+(100 × QQQ). Calendars and spreads need a margin account (spread margin) at every size.</p>
+<p><b>Cash need check:</b> the first figure counts only the wheel and the held-shares put spread. The figure in brackets adds
+the monthly put spread's debit (m × 1.08% of equity on average while open) and the calendar debits (c × 1%, every day, an
+upper bound). With debits, the live sizes peak at 1.20x and are over the cap 34.8% of days; c6 a1.5 m2 peaks at 1.32x, over
+the cap 48.4% of days. Margin interest on these debits is already charged in the results on share-held days.</p>
+
+<h2>3. VIX gate threshold (c6 a1.5 m2)</h2>
+<table>
+<tr><th>calendars only when VIX &gt;</th><th>all</th><th>IS Sharpe</th><th>OOS Sharpe</th></tr>
+<tr><td>13</td><td>57.8 / -12.0 / 2.51</td><td>2.61</td><td>2.39</td></tr>
+<tr><td>14</td><td>56.9 / -12.0 / 2.48</td><td>2.66</td><td>2.26</td></tr>
+<tr><td>15</td><td>57.3 / -12.2 / 2.51</td><td>2.67</td><td>2.29</td></tr>
+<tr><td>16</td><td>56.9 / -11.9 / 2.51</td><td>2.69</td><td>2.27</td></tr>
+<tr><td>17</td><td>53.8 / -11.1 / 2.47</td><td>2.60</td><td>2.29</td></tr>
+<tr><td>18</td><td>53.3 / -10.0 / 2.47</td><td>2.67</td><td>2.20</td></tr>
+</table>
+<p>A plateau from 13 to 18, not a single lucky threshold. 13 has the best OOS; higher thresholds fit IS better but not OOS.</p>
+
+<h2>4. Gap risk (overnight -20% on the worst day)</h2>
+<table>
+<tr><th>variant</th><th>-10% gap</th><th>-20% gap</th><th>-20% at 1.25x</th><th>equity left / 25% maintenance</th></tr>
+<tr><td>c3 a1 m1, VIX&gt;13 (live sizes)</td><td>-8.3%</td><td>-23.3%</td><td>-33.6%</td><td>58.0% / 27.6%</td></tr>
+<tr><td>c6 a1.5 m2, VIX&gt;13</td><td>-8.8%</td><td>-31.4%</td><td>-41.9%</td><td>47.6% / 29.0%</td></tr>
+</table>
+<p class="note">Shortcut: the gap charges 1% of equity per calendar.</p>
+
+<h2>5. Recommendation and caveats</h2>
+<p><b>Go live with c3 a1 m1 and calendars only when VIX &gt; 13</b> (46.3 / -9.2 / 2.37). Use c6 a1.5 m2 (2.51) only if the
+margin account can take a -31% to -42% hit on a -20% gap.</p>
+<div class="warn"><ul>
+<li>The expiry-day roll rule's gain is mostly 2021 (+8 pts) and 2026 (+21 pts); flat 2022-2025.</li>
+<li>The backtest sells the new put at the expiry close; live sells it the next session. Not modelled.</li>
+<li>Every stack variant borrows; only the plain wheel stays within cash. With debits counted, c6 a1.5 m2 is over the cash cap about half the days.</li>
+<li>No unit test covers the expiry-day branch.</li>
+</ul></div>
+</body></html>
