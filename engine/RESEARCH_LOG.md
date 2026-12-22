@@ -13433,3 +13433,16 @@ Full table: `engine/reports/analyst_trend.md`.
   - momentum_sharpe3 top30 roster ends 2026-12-11 (zero weight last ~6 sessions).
   - scenarios full-sample vol terciles (descriptive); september_effect flat rf after CRSP; seasonality partial-month turn-of-month.
 - Not rerun.
+
+## (60) 2026-12-22 bug sweep: engine/experiments 109-162 of 319 (3 agents)
+Fixed (nothing rerun; numbers from these scripts are stale):
+- stack_put_spread_grid/delta/restrike: short put leg was `-overlay_b` = sold at ask, bought back at bid (gained ~2 spreads/month). Short leg now runs a bid/ask-swapped overlay_b copy (HS). RESEARCH_LOG 2026-12-19 put-spread grid/delta/re-strike numbers need a rerun.
+- stack_sharpe_grid/grid2: margin debit fixed at 3%+2% regardless of leg size; now 0.01*c + 0.02*m. Both wrote 'w' to reports/stack_iter_check.txt (overwrote it); now own report files. swing_wheel/stack_equity_dump also truncated it; now /dev/null. stack_iter_check needs a rerun to restore its report.
+- stack_synth_bear: eq_now (sizing) ignored open leg marks and the wheel option liability.
+- swing_wheel/long_only_streams(2): TLT month-end rule fired in partial Dec 2026; last partial month excluded.
+- top10_momentum s4: `.shift(1)` filled at the signal close; now `.shift(2)`.
+- swing_wheel/stack_shells: st DD clip, blend base, shells window. stack_tail_guard: switch count counted the leading NaN.
+- topn_dip_pick stats/mdd, weakclose_explore stats, wheel_combo_rsi30 st: DD `cummax().clip(lower=1)`.
+- weakclose_explore s3: options expiring after data end settled at intrinsic; now skipped.
+- wheel_batch4 idea_bps10: expiry searchsorted settled the session after a non-trading expiry; now side='right' - 1.
+Left: same short-leg fill in stack_dcal3_protect, stack_ma50_switch, stack_dcal_size, stack_new_techniques; wheel_synth_crash VXN pre-2001 full-sample ratio; stack_put_hedge strike off 16:00 close for 15:50 fill; weekend_theta / wheel_* 16:15 EOD fills; weakclose s2 ~1.5x entry cost; volume_batch full-sample qcut (descriptive); wheel_batch16_common.sales post-end expiries; wheel_swing_switch st DD (row 231, later batch); swing_calls/longcalls EOD fills.
