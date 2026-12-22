@@ -33,7 +33,7 @@ def _stats(r, spy, turn=None):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0, turn=0, net=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1))) - 1).min() * 100)
     tn = float(np.mean(turn)) * 100 if turn is not None and len(turn) else 0.0
     # net: subtract per-month turnover * cost from each month's return
     if turn is not None and len(turn) == n:

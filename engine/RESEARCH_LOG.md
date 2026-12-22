@@ -13517,3 +13517,20 @@ Fixed (nothing rerun; numbers from these scripts are stale):
 - Window bases: market_leg year returns, rklb yearly, take_profit second half.
 - wheel_tod2 IV median full-sample -> expanding shifted. wheel_live_parity next session hard-coded 2026-12-15. qqq_after_drop read a nonexistent 'adj' column (QQQ no split since 2003: unchanged). hold_under docstring, exit_wheel label.
 Left: vrp terciles full-sample (descriptive); top10_dip BEST picked on full-sample CAGR (stated); top10 roster survivorship; dip_sleeve/dip_ad first-day return; wheel_tod2 s3 sizing approx.
+
+## (64) 2026-12-22 bug sweep: never-swept backend files, batches r0-r3
+
+57 backend study files fixed. Nothing rerun, so any printed numbers in these files' reports are stale.
+- Max DD without the 1.0 starting base (clip(lower=1)) in about 40 files, including breadth_test, blend_*, accel_*, arima_*, concentration/conviction/darkpool/earnings_*/estimate_momentum stats, dd_trade, decouple_rebound_strategy, leaps_bounce_bs, mag7 stats, negbook_*, pe_filter_study and options_all_study.
+- Split mismatch (as-reported shares x split-adjusted close) fixed with price_basis.as_traded_close in blend_cost_study, forward_pe_test, geo_tier_fx_study, negbook_study, negbook_vs_posbook_study, otc_pops_study and pe_filter_study.
+- Look-ahead: the dd_trade gate median now comes from 1999-2012 only. In earnings_cut_study and earnings_cut_timing_study, a guided miss is now known at report+31d.
+- Survivorship: mix_macd and mix_pit used padded bars past a delisting; they now take `real=`.
+- Expiries after the data end are skipped in managed_vertical_study, options_all_study and options_overlay_study.
+- deep_itm_study counted dividends twice on a price-only close.
+- delisted_picks_examples used the month-end price instead of the last daily trade.
+- drawdown.py windows now start at the prior close.
+- indicator_bakeoff_v2 holds cash when every pick is rejected.
+- forward_pe_test needs all 4 quarters for NTM.
+- amplifier rev_yoy uses pct_change(12).
+- Labels fixed (price-only, not TR): dividend_basis_study, etf_flow_study and defensive_sleeve_study. earnings_predict deciles are full-sample.
+- Left, live/celery: deep_pool_study DD (run_deep_pool), weak_combo.stats DD. Also left: dd_trade score thresholds fitted on the full sample.

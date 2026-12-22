@@ -164,12 +164,11 @@ def main():
                     continue
                 w = CONV if accumulating(p, date) else 1.0
                 wsum += w; rr += w * float(r)
-            if wsum > 0:
-                rets.append(rr / wsum)
+            rets.append(rr / wsum if wsum > 0 else 0.0)        # gate rejected every sleeve: cash that month, not a dropped month
         r = np.asarray(rets, float); n = len(r)
         tot = float(np.prod(1 + r) - 1) * 100
         shp = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
         return dict(total=round(tot, 1), sharpe=round(shp, 2), dd=round(dd, 1),
                     t=round(_tstat_from_returns(list(r)) or 0, 2), months=n)
 

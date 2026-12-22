@@ -33,7 +33,7 @@ def _st(rets, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0, names=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -66,6 +66,10 @@ def build():
 
     keys = ["nb_all", "nb_profitable", "nb_distressed", "nb_prof_accel", "nb_dist_worst"]
     port = {k: [] for k in keys}; spies = []; nnames = {k: [] for k in keys}
+    owners = {}
+    for etf, (_, holds) in sector_map.items():
+        for h in holds:
+            owners.setdefault(h, set()).add(etf)
     for i in range(9, len(midx) - 1):
         date, ndate = midx[i], midx[i + 1]
         sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
@@ -75,38 +79,37 @@ def build():
         top = set(accd.sort_values(ascending=False).head(TOP_N).index)
         bot = set(accd.sort_values(ascending=True).head(TOP_N).index)
         buckets = {k: [] for k in keys}
-        for etf, (_, holds) in sector_map.items():
-            for h in holds:
-                if h not in px.columns or not _available_at(px[h], date):
-                    continue
-                if not (pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6):
-                    continue
-                e_ = eq.loc[date, h]
-                if pd.isna(e_) or e_ >= 0:
-                    continue                             # negative-book only
-                r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
-                if r is None or not np.isfinite(r):
-                    continue
-                r = float(r); prof = pd.notna(ni.loc[date, h]) and ni.loc[date, h] > 0
-                buckets["nb_all"].append(r)
-                (buckets["nb_profitable"] if prof else buckets["nb_distressed"]).append(r)
-                if prof and etf in top:
-                    buckets["nb_prof_accel"].append(r)
-                if (not prof) and etf in bot:
-                    buckets["nb_dist_worst"].append(r)
-        any_ = False
+        for h, hetfs in owners.items():                  # each name once, even when several sector ETFs hold it
+            if h not in px.columns or not _available_at(px[h], date):
+                continue
+            if not (pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6):
+                continue
+            e_ = eq.loc[date, h]
+            if pd.isna(e_) or e_ >= 0:
+                continue                             # negative-book only
+            r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
+            if r is None or not np.isfinite(r):
+                continue
+            r = float(r); prof = pd.notna(ni.loc[date, h]) and ni.loc[date, h] > 0
+            buckets["nb_all"].append(r)
+            (buckets["nb_profitable"] if prof else buckets["nb_distressed"]).append(r)
+            if prof and hetfs & top:
+                buckets["nb_prof_accel"].append(r)
+            if (not prof) and hetfs & bot:
+                buckets["nb_dist_worst"].append(r)
+        if not any(buckets.values()):
+            continue                                     # no names at all: skip the month for every basket and SPY alike
         for k in keys:
             if buckets[k]:
-                port[k].append(float(np.mean(buckets[k]))); nnames[k].append(len(buckets[k])); any_ = True
+                port[k].append(float(np.mean(buckets[k]))); nnames[k].append(len(buckets[k]))
             else:
                 port[k].append(0.0); nnames[k].append(0)      # flat month if no names (cash)
-        if any_:
-            spies.append(float(sp))
+        spies.append(float(sp))
 
     print("\n=== BUY the negative-book names — portfolios ===", flush=True)
     res = {}
     for k in keys:
-        s = _st(port[k][:len(spies)], spies); s["avg_names"] = round(float(np.mean([x for x in nnames[k] if True])), 1)
+        s = _st(port[k], spies); s["avg_names"] = round(float(np.mean([x for x in nnames[k] if True])), 1)
         res[k] = s
         print(f"  {k:14} total {s['total']:>7}%  vsSPY {s['vs_spy']:>7}%  Sh {s['sharpe']:>5}  DD {s['dd']:>7}%  "
               f"win {s['win']}%  ~{s['avg_names']} names/mo", flush=True)
