@@ -3035,3 +3035,6 @@ Verdict:
 
 ## (102) 2026-12-22 unfitted allocations (engine/reports/stack_mix_mr_btc.md)
 - Walk-forward grid (refit yearly): OOS 2.60 half spread / 2.77 mid, same as IS pick; picks stable (shells .3, flagship .1, BTC .1). Inverse-vol over 5 streams: ~2.5 IS = OOS. Honest OOS ceiling ~2.6; 2024 is the binding year.
+
+## (103) 2026-12-22 new-stream screen (engine/reports/stack_new_streams.md)
+- Bar for OOS 3: uncorrelated stream with OOS Sharpe >= 1.5. 18 new candidates (ETH/SOL trend, leveraged-ETF decay shorts, sector/country momentum, factor ETFs, PIT factors, QQQ trend in calm VIX): none clears it; best lift 0.98 of 2.24 needed. OOS ceiling stays 2.60 (half spread) / 2.77 (mid).
