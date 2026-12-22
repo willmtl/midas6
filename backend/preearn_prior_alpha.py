@@ -92,6 +92,8 @@ def main():
             n_ev = 0
             for t in ts:
                 e = int(t) - K - 1
+                if t >= len(close):                # 8-K after the last bar: t-1 is not the pre-print close
+                    continue
                 if e >= 0 and ok(e) and (r := trade(close, spy_al, e)):
                     ev.append((sdf.index[e], *r))
                     n_ev += 1

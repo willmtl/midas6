@@ -12044,6 +12044,9 @@ expiry day is left to expire: `engine/experiments/wheel.py` roll condition, `eng
   equity left 58.0% vs 27.6% maintenance; c6 a1.5 m2 VIX>13 -31.4% / -41.9%, equity left 47.6% vs 29.0%.
 - Caveats: the rule's gain is mostly 2021 (+8 pts) and 2026 (+21 pts), flat 2022-2025 (`wheel_expiry_roll.md`); backtest sells
   the new put at the expiry close, live the next session (not modeled); no unit test for the expiry-day branch.
+- Cash need (`stack_vix13_check_raw.txt`, need peak / days over equity + 1 put): wheel alone 1.03x / 0.0%, the only row
+  without borrowing. Every a1.0 row 1.16x / 24.9%, every a1.5 row 1.23x / 34.2%. Need moves only with a (held-shares put
+  spread size; the wheel itself is 1x in every row); c and m don't change it (calendars and spreads use spread margin).
 Verdict: adopted by user decision. Go live with c3 a1 m1 + calendars only when VIX > 13 (2.37, DD -9.2); c6 a1.5 m2 only
 if margin allows a -31% (1x) to -42% (1.25x) hit on a -20% gap.
 
@@ -13794,6 +13797,17 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - **67 shortened sessions: priced, harmless for the wheel.** 14 XNYS half days. T to 13:00 instead of 16:00 raises half-day-expiry IV 1.07x at 1 DTE (+1.4 vol pts), 1.01x at 7 DTE, never moves the 0.20-delta strike (0/45). Market prices less variance into half-day expiries (Q 0.70 vs 1.35 at 2 DTE, passes; Thanksgiving holiday confounded); realized half sessions no different. [report](reports/ttt_67_short_sessions.md)
 - **Still blocked (exact input):** 21 and 61 single-stock option chains around earnings; 41 time-of-day, 47, 51 and 57 intraday or 16:00-synchronized option quotes; 48-50 order, rejection, fill and multi-strategy logs; 55 single-stock positions. Not done (time-box, no missing input): 40, 52 replay, 54, 56, 58.
 
+## (71) 2026-12-22 live-code fixes (user-approved)
+- backend/api/celery_tasks._rc recursed forever on exit 0: every subprocess Celery task (~43) wrote its outputs, then ended FAILED (RecursionError); run_market_cap re-raised it. Now returns rc.
+- engine/live gapdown/morning/morning_real: GAP/HEDGE rules could buy back/hedge a put at the open of the session it is only sold at the close; now require `short["day"] < d`.
+- backtest_lowpb / backtest_concept (root copies are the ones docker mounts; backend copies kept in step): DD base clip(lower=1), partial Dec-2026 month dropped (rotation_lab, midx); backend pb_panel as-traded close. rotation_history_scan: partial Dec dropped.
+- compute_news_effect: snap-back filter read the NEXT session's abnormal return and dropped exactly the events that reversed (look-ahead feeding news_drift_effect day_suspect); removed. day_suspect/day_effect change only on rerun. ret_1m/3m/1y documented as price-only.
+- themes.countries: GPRC month m is published early m+1; return now m+2 (entry at m+1 close).
+- wheel_live: put sizing cash now less open overlay legs' worst-case expiry loss (A spreads width x 100 x n).
+- backfill_analyst_ratings: .TO/.V skipped (root collided with US tickers); confirmed-empty tickers recorded in .data/analyst_ratings_empty.txt so reruns skip them.
+- Crash guards: engine/backtest split buy-back with no quote and NaN spot (carried close, else keep short); morning_real empty call side; quote_puts NaN spot / unqualified straddle; iv_rank hi == lo.
+- Tests (worktree engine copy, unittest): test_wheel_live 1, test_overlays_live 4, test_overlays_run 8, test_wheel_loop 19, test_backtest 7: all OK. Nothing rerun.
+- Left: _bz_sym still strips US class shares (BRK.B -> BRK).
 ## (70) 2026-12-22 things_to_try 22: assignment recovery (cached QQQ EOD chains)
 - 46 put assignments 2020-02..2026-11 (IS 28 / OOS 18). Per event, % of 100*K, over 63 sessions:
   - none (hold shares): +2.00 mean, q10 -10.95 / q50 2.36 / q90 14.44, Omega 1.64.
@@ -13804,7 +13818,42 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Tails, H63 immediate minus none: q10 -0.18 IS / -0.11 OOS, mean without the top 5 -0.041 / -0.044. The loss is spread across events, not driven by one outlier.
 - Verdict: an ATM call written straight after assignment locks in the loss. The live rule's down-day calls are fine. No change. [report](reports/ttt_22_assignment_recovery.md)
 
-## (71) 2026-12-22 covered calls on the 4% day trades: can the rule do better? (`swing_wheel/swing_cc_better.py`, `swing_cc_better2.py`, report engine/reports/swing_cc_intraday.md)
+## (72) 2026-12-22 bug sweep: wb_06-07 remainder (never-reviewed backend)
+- news_price_target: entry was the last close ON OR BEFORE the headline (weekend / after-close Friday news entered at Friday's close, before the news); now the first close on/after it, forward window after that close.
+- negbook_walkforward: partial Dec-2026 month dropped. macro_liquidity_study, mag7_dd_relative: DD base clip. intramonth_week_study, ma_exit_study: docstring/comment matched to code.
+- Left, live: live_conviction lets negative P/B into deep_value; miss_drift_study, news_drift_material/robust_local drop delisted names (need 63 forward bars) and bucket size by today's mcap.
+- Left, non-live: fundamental_surprise_study overlapping 3m returns inflate t; growth_momentum_book drops delisted; opt_intersection today's universe.
+
+## (73) 2026-12-22 bug sweep: wb_04/05/08/09 remainder + live DD / P/B fixes
+- Live: root backtest.py _max_drawdown (API backtest) and finviz_rotation_study _max_drawdown + FINVIZ_PARITY _bm had no 1.0 base (first-month loss not a drawdown); fixed. live_conviction: negative P/B no longer counted as deep_value (and excluded from the cheap-tercile cut). flagship_history_enrich comment: closes are split-only.
+- rsi14_overlay_altdata: FRED series used on the observation date; now on release (+1d weekly, +56d M2SL). rsi14_pit_membership, rsi14_overlay_sweep: PIT mcap / pb at as-traded price (split basis).
+- Delisted names kept (exit at last close): rsi70_cross_count, ps_baseline_study.
+- preearn family: prior-reaction feature needed a finished reaction (`tp+1 <= a`: runup_history/prevsign/winloss_profile); runup_opt liquidity read after entry, expiries before exit; preearn_straddle/probe_straddle could pick a same-day expiry for after-close prints; prior_alpha skipped events past the data end. preearn_runup_opt/preearn_straddle .jsonl caches keep the old expiry choice: delete/regenerate before rerun.
+- flagship_daily_dd docstring: price-only closes.
+- Left: preearn_iron_condor same-day expiry on after-close Friday (timing unknown); rsi70_cross_big/dd fmax drops delisted; regime2/3 blend daily-rebalanced with monthly cost; rsi14 entry convention differs across scripts.
+
+## (74) 2026-12-22 bug sweep: wb_10/wb_11 + news drift survivorship
+- Live: scrape_finviz_universe (celery) ignores .partial checkpoints older than 2 days; aborts without writing when a sector returns empty or <90% of Finviz's total. sector_studies_mp sets Study.computed_at.
+- Survivorship (delisted names exit at last close vs benchmark over same window; windows past data end skipped): miss_drift_study, news_drift_material, news_drift_robust_local, rsi70_cross_trade, rsi_ab_divergence_test, rsi_pair_backtest, si_screen. miss_drift / news_drift_robust_local size buckets now use point-in-time cap (filed shares x close x later splits).
+- signal_discovery/_seg: "dead" = last bar >5 sessions before end (was: missing final bar); _seg cap buckets split-consistent. rsi_divergence_timeframes charges exit cost when going to cash.
+- wb_11: smc_oversold_into, smc_signal_study, smc_bos_ob_book, smc_rsi_confluence, smc_structure_book, sortino_entry, sortino_rsi_study, sortino_peak_sell, stock_rsi_timing, stock_sector_ratio_study, strategy_d_validate, strategy_divergence_book (next-session entry / delisted / DD fixes); splitter_hold_study doc.
+- Stale until rerun: the RESEARCH_LOG numbers for miss_drift / news_drift_material / news_drift_robust_local; studies JSON + BacktestResult for rsi_divergence_timeframes, si_screen, signal_discovery(_seg), smc_*, stock_sector_ratio.
+
+## (75) 2026-12-22 bug sweep: wb_13
+- Survivorship (dead names exit at last close vs SPY; windows past data end skipped): news_drift_robust, uoa_screen.
+- value_ttm_bakeoff: TTM sum only over 4 consecutive quarters (a missing quarter spanned 15+ months). vol_target_study: DD base clip. winrate_13g: weekend/holiday 13G filings were dropped; entry now next session after filing.
+- Stale until rerun: uoa_screen, value_ttm_bakeoff, vol_target (DD only) JSON + BacktestResult; winrate_13g / news_drift_robust stdout figures.
+
+## (71) 2026-12-22 things_to_try no-ThetaData batch: 25, 40, 52, 54, 56, 58
+- New input: per-leg daily returns of the live stack (A+3D take 4x, wait; 1x all-in, 2020-03..2026-12, 1712 sessions), rebuilt from stack_iter_check.py by [ttt_stack_legs.py](experiments/ttt_stack_legs.py) into engine/.cache/studies/ttt_stack_legs.parquet (wheel, A, D, H, held mask; matches the stack curve to 2e-15). No ThetaData, no fetch; cached 16:15 EOD QQQ chains only.
+- 25 drawdown attribution: 12 drawdowns deeper than 4% (6 IS / 6 OOS), max -11.22% on 2024-01-04. Summed peak-to-trough: wheel -78.1, A -18.3, D -13.0, H +22.2 pts. The wheel is the largest loss in 11 of 12, H diversifies in 11 (corr with QQQ about -0.95), D and A add to the loss in 10 each. Recovery median 12 sessions, max 150, none open. Consistent with swing_calls (the drawdowns are the wheel's). The deepest episode (2023-12-26..2024-01-04) is D's: one -3.42% D day on 2023-12-27 with QQQ +0.15%; suspected calendar-mark artifact, not verified (D has |D| > 1.5% on only 6 dates). [report](reports/ttt_25_dd_attribution.md)
+- 54 delayed liquidation: per-leg kill switch at k x IS 63-day std (k 1.5 / 2 / 3), halt delay 0-5 sessions with a re-check. The delay changes the survival set (Jaccard vs immediate 0.43-0.81, 1-5 stops cancelled; halt-window leg P&L q10 -0.09 to -0.80%, q90 to +0.66%) but not the stack: CAGR 44.0-45.8, Sharpe 2.18-2.30, Omega 1.59-1.62, MaxDD -10.3 to -12.5 vs no stops 45.28 / 2.31 / 1.62 / -11.22, IS and OOS alike. The wheel never trips. [report](reports/ttt_54_delayed_liquidation.md)
+- 56 expiry concentration: staggering 0.20-delta cash-secured puts across 2-4 weekly expiries cuts the max assignment cash per date from 106-111% of equity to 55 / 39 / 31% and softens the worst week (-7.5 vs -9.1% at 2w; worst-5% weeks 0.17-0.44 pts less loss, corr 0.88-0.91), but returns are not better (CAGR/Sharpe/Omega clustered 8.9/1.04/1.35, 9.1/0.97/1.34, 5.5/0.60/1.20 vs staggered 6.9/0.83/1.25, 6.4/0.75/1.24, 5.5/0.67/1.20). No paired weekly test passes. [report](reports/ttt_56_expiry_concentration.md)
+- 52 double-calendar strike substitution: the short strike is missing in the ~30-DTE long expiry in 90 of 363 cycles (24.8%; IS 26.3 / OOS 22.7%). Strike substitute for all 90 (median 0.31% of S), shared later expiry for 66 (median -3 days). Return on debit, mid: exact 0.042 (ex top 5 0.027), strike substitute 0.016 (-0.003), expiry -0.001; natural: exact -0.001, strike -0.024, expiry -0.040 (OOS -0.125). No test passes; keep skipping. [report](reports/ttt_52_dcal_substitution.md)
+- 58 withdrawals: $100k / $250k / $1M, 4% or 8% a year, monthly / quarterly / yearly. Forced reductions (contract cut or share sale) are rarer in recoveries than outside (monthly 27-41% vs 53-64% of withdrawals; shares held 33% of recovery sessions vs 54%). Recovery to the prior peak lengthens from median 12 to 16-24 sessions (max 150 -> 190-198), all regained. CAGR 45.3 -> 43.4 (4%) / 41.3 (8%), Sharpe 2.31 -> 2.23 / 2.14, IS/OOS 2.29/2.14 and 2.17/2.09; yearly lumps deepen MaxDD to -13.1. A one-year cash reserve removes every forced reduction for 0.8-1.8 CAGR pts. [report](reports/ttt_58_withdrawals.md)
+- 40 contract sizing: whole-contract QQQ wheel replay at thresholds n x 100 x K0 (n 1..10, K0 212). Moving start cash $200, fees 0 / 1.30, +$1k deposit or -$1k assignment cash changes a median 2-6 of 288 orders, 7-8 of 50 perturbed paths never reconverge; median |final diff| 0.48% floor / 0.60% 5% reserve / 0.59% round-nearest; max |MaxDD diff| 4.13 / 4.62 / 2.30 pts. Round-nearest breaks collateral on 129-170 orders, the reserve idles 3-5 pts more cash. At 1-2 contracts the threshold dominates (71-99% idle cash). Keep rounding down. [report](reports/ttt_40_contract_sizing.md)
+- Verdict: nothing to change in the live stack. The drawdowns are the wheel's; halts, staggering, substitutions and sizing rules do not move the outcome; a one-year withdrawal reserve is the cheap fix if withdrawals start. Check the 2023-12-27 D mark.
+## (76) 2026-12-22 covered calls on the 4% day trades: can the rule do better? (`swing_wheel/swing_cc_better.py`, `swing_cc_better2.py`, report engine/reports/swing_cc_intraday.md)
 - Final rule of (61) uses bid >= 0.8% (not 0.7%): IS 46 calls +34.9 pt, OOS 6 calls +2.1, big share unchanged, worst change -2.4 / -0.7.
 - Delta 0.25/0.30: IS up to +53.9 but OOS -7..-12 and single trades cut up to 14 pt. Delta 0.10: +14.7 / +1.7, never hurts a trade.
 - 14 extra 1h/4h sale legs: with a bid floor they fire on the rule's own sales (no change); legs that add calls cut profit (IS +15..+29, day >= +5% -21.5).

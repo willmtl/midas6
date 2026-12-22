@@ -88,10 +88,13 @@ def main():
         past = s[s.index <= dt]
         if len(past) < 2:
             continue
-        px0 = past.iloc[-1]
+        on = s[s.index >= dt.normalize()]       # first session close that knows the headline (weekend/holiday -> next)
+        if not len(on):
+            continue
+        px0 = on.iloc[0]
         if px0 <= 0:
             continue
-        fut = s[s.index > dt]
+        fut = s[s.index > on.index[0]]
         if s.index[-1] < data_end:              # delisted: hold at the last close instead of dropping the event
             if not len(fut):                    # headline after the last print: no tradeable entry
                 continue

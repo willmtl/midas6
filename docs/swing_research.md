@@ -2509,6 +2509,9 @@ expiry day is left to expire: `engine/experiments/wheel.py` roll condition, `eng
   equity left 58.0% vs 27.6% maintenance; c6 a1.5 m2 VIX>13 -31.4% / -41.9%, equity left 47.6% vs 29.0%.
 - Caveats: the rule's gain is mostly 2021 (+8 pts) and 2026 (+21 pts), flat 2022-2025 (`wheel_expiry_roll.md`); backtest sells
   the new put at the expiry close, live the next session (not modeled); no unit test for the expiry-day branch.
+- Cash need (`stack_vix13_check_raw.txt`, need peak / days over equity + 1 put): wheel alone 1.03x / 0.0%, the only row
+  without borrowing. Every a1.0 row 1.16x / 24.9%, every a1.5 row 1.23x / 34.2%. Need moves only with a (held-shares put
+  spread size; the wheel itself is 1x in every row); c and m don't change it (calendars and spreads use spread margin).
 Verdict: adopted by user decision. Go live with c3 a1 m1 + calendars only when VIX > 13 (2.37, DD -9.2); c6 a1.5 m2 only
 if margin allows a -31% (1x) to -42% (1.25x) hit on a -20% gap.
 

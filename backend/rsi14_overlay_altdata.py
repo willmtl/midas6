@@ -119,14 +119,17 @@ def main():
     # macro series -> daily-aligned regime booleans on the trading calendar
     mrows = robust(lambda: list(MacroSeries.objects.values("series", "date", "value"))) or []
     mdf = pd.DataFrame(mrows)
-    def series(name):
+    def series(name, lag_days=1):
+        # FRED prints post after the observation date: shift to the release day so the close-d
+        # read only sees what was published (was: same-day ffill = look-ahead).
         s = mdf[mdf["series"] == name].copy()
-        s["date"] = pd.to_datetime(s["date"])
+        s["date"] = pd.to_datetime(s["date"]) + pd.Timedelta(days=lag_days)
         return (s.set_index("date")["value"].sort_index()
                 .reindex(tidx, method="ffill").astype(float))
     walcl, rrp, tga = series("WALCL"), series("RRPONTSYD"), series("WTREGEN")
     net_liq = walcl - 1000.0 * (rrp + tga)        # WALCL millions; RRP/TGA billions -> millions
-    hy = series("BAMLH0A0HYM2"); m2 = series("M2SL")
+    hy = series("BAMLH0A0HYM2")
+    m2 = series("M2SL", lag_days=56)              # monthly, dated the 1st, released ~4th week of the next month
     reg_net_liq_rising = (net_liq > net_liq.shift(63))
     reg_hy_falling = (hy < hy.shift(21))
     reg_hy_elevated = (hy > hy.rolling(252, min_periods=60).median())

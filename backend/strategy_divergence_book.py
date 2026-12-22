@@ -110,7 +110,7 @@ def perf(pr, label, turn=None, nnm=None):
     eq = np.cumprod(1 + pr.values); tot = (eq[-1] - 1) * 100; yrs = len(pr) / 52.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100
     sh = pr.mean() / pr.std() * np.sqrt(52) if pr.std() > 0 else 0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100; hit = (pr.values > 0).mean() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100; hit = (pr.values > 0).mean() * 100
     extra = f"  turn {turn*100:3.0f}%/wk  n~{nnm:.0f}" if turn is not None else ""
     print(f"  {label:40} CAGR {cagr:+6.1f}%  Sh {sh:4.2f}  DD {dd:6.1f}%  hit {hit:4.1f}%{extra}", flush=True)
 

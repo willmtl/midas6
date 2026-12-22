@@ -16,5 +16,5 @@ for s in a.syms:
         print(s, "no IV history"); continue
     now, lo, hi = iv[-1], min(iv), max(iv)
     pct = sum(v < now for v in iv) / len(iv)
-    print(f"{s:6} IV30 {now:.1%}  1y low {lo:.1%} high {hi:.1%}  IV rank {(now - lo) / (hi - lo):.0%}  IV percentile {pct:.0%}")
+    print(f"{s:6} IV30 {now:.1%}  1y low {lo:.1%} high {hi:.1%}  IV rank {f'{(now - lo) / (hi - lo):.0%}' if hi > lo else 'n/a'}  IV percentile {pct:.0%}")
 ib.disconnect()

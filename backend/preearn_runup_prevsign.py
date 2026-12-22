@@ -132,7 +132,8 @@ def main():
                     tr = (pb - pa) / pa - 2 * COST_HALF
                     sa, sb = spy_al[a], spy_al[b]
                     sr = (sb - sa) / sa if (np.isfinite(sa) and np.isfinite(sb) and sa > 0) else 0.0
-                    targets = ["ALL"] + ([bucket] if bucket else [])
+                    known = bucket and tprev + PREV_WIN <= a     # prior reaction must be closed by the entry close
+                    targets = ["ALL"] + ([bucket] if known else [])
                     for bk in targets:
                         tret[(K, bk)].append(tr); texc[(K, bk)].append(tr - sr)
                         for d in range(a + 1, b + 1):

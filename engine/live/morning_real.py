@@ -104,6 +104,8 @@ def morning(bt, f, row, dl, right="P"):
     if S0 is None:
         return None
     p = q[q.right == right]
+    if p.empty:
+        return None
     T = row["T"] + T_OPEN
     iv = vol.implied_vol((p.bid + p.ask) / 2, S0, p.strike, T, right, bt.rate[f])
     dlt = np.abs(vol.bs_delta(S0, p.strike, T, np.nan_to_num(np.asarray(iv, float), nan=0.3), right, bt.rate[f]))

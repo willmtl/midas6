@@ -22,7 +22,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-from api.tasks import _polygon_paginate
+from api.tasks import _polygon_get, _polygon_paginate
 
 
 def analyst_universe():
@@ -47,15 +47,18 @@ def analyst_universe():
     return sorted((have_fund | fv | dead) - etfs)
 
 OUT = Path("/app/.data/analyst_ratings.jsonl")
+EMPTY = OUT.with_name("analyst_ratings_empty.txt")   # tickers that returned no ratings (kept out of the JSONL: readers expect dated rows)
 KEEP = ("date", "time", "firm", "analyst", "rating", "previous_rating", "rating_action",
         "price_target", "previous_price_target", "adjusted_price_target",
         "previous_adjusted_price_target", "price_target_action", "importance", "company_name")
 
 
 def _bz_sym(tk):
-    """Benzinga is US-listed; map our ticker to a plain symbol. Foreign suffixes (.TO/.V/...) are
-    dropped — coverage will simply be empty for names Benzinga doesn't carry (we keep what we get)."""
-    return tk.split(".")[0].upper() if tk else None
+    """Benzinga is US-listed; map our ticker to a plain symbol. Canadian listings (.TO/.V) are SKIPPED:
+    their root is often a different US company (e.g. a .TO root shared with an unrelated NYSE name)."""
+    if not tk or tk.upper().endswith((".TO", ".V")):
+        return None
+    return tk.split(".")[0].upper()
 
 
 def done_tickers():
@@ -66,6 +69,8 @@ def done_tickers():
                 done.add(json.loads(line)["ticker"])
             except Exception:
                 pass
+    if EMPTY.exists():
+        done.update(EMPTY.read_text(encoding="utf-8").split())
     return done
 
 
@@ -76,13 +81,14 @@ def main(workers=8, refresh=False):
     print(f"universe {len(tickers)} | already dumped: {len(done)} | to fetch: {len(todo)}", flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fh = OUT.open("w" if refresh else "a", encoding="utf-8")
+    fe = EMPTY.open("w" if refresh else "a", encoding="utf-8")
     n_tk = n_rows = n_cov = 0
     t0 = time.time()
 
     def work(tk):
         sym = _bz_sym(tk)
         if not sym:
-            return tk, []
+            return tk, [], False
         # page the full archive for this ticker (follow next_url); ratings are ~few-hundred max per name
         res = _polygon_paginate("/benzinga/v1/ratings", cap=4000, ticker=sym, limit=1000)
         rows = []
@@ -94,22 +100,27 @@ def main(workers=8, refresh=False):
                 if r.get(k) is not None:
                     rec[k] = r[k]
             rows.append(rec)
-        return tk, rows
+        # empty: confirm with one call (a failed GET also yields []) before marking it done for reruns
+        empty = not rows and (_polygon_get("/benzinga/v1/ratings", ticker=sym, limit=1) or {}).get("status") == "OK"
+        return tk, rows, empty
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for tk, rows in ex.map(work, todo):
+        for tk, rows, empty in ex.map(work, todo):
             n_tk += 1
             if rows:
                 n_cov += 1
                 for rec in rows:
                     fh.write(json.dumps(rec) + "\n")
                 n_rows += len(rows)
+            elif empty:                                    # confirmed no ratings -> don't refetch next run
+                fe.write(tk + "\n"); fe.flush()
             fh.flush()
             if n_tk % 100 == 0:
                 rate = n_tk / (time.time() - t0)
                 print(f"  {n_tk}/{len(todo)}  {rate:.1f} tk/s  covered={n_cov} ({100*n_cov/n_tk:.0f}%)  "
                       f"rows={n_rows}", flush=True)
     fh.close()
+    fe.close()
     print(f"DONE {n_tk} tickers in {(time.time()-t0)/60:.1f}m | with-ratings: {n_cov} "
           f"({100*n_cov/max(n_tk,1):.0f}%) | total rows: {n_rows}", flush=True)
     print(f"  -> {OUT}", flush=True)

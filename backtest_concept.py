@@ -75,7 +75,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / pd.Series(eq).cummax().clip(lower=1).values) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "annual_return": round(ann, 1), "sharpe": round(sharpe, 2),
@@ -101,6 +101,10 @@ def rotation_lab(dfs, spy_df):
     """Backtest a MENU of monthly, equal-weight, ETF-holding sector-rotation rules on one calendar,
     each vs SPY, ranked by total return. All start after a 12-month warmup so they're comparable."""
     mclose, spy_m = _monthly_frame(dfs, spy_df)
+    _last = max(df.index[-1] for df in dfs.values() if len(df) >= 60)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        keep = mclose.index < _last.to_period("M").to_timestamp()
+        mclose, spy_m = mclose[keep], spy_m[keep]
     fwd = mclose.pct_change().shift(-1)
     spy_fwd = spy_m.pct_change().shift(-1)
     trail = {k: mclose.pct_change(k) for k in (1, 3, 6, 9, 12)}
