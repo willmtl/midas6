@@ -44,9 +44,10 @@ def main():
     px = q["adj_close"] if "adj_close" in q else q["close"]
     r1, r5 = px.pct_change(), px.shift(-5) / px - 1
     days = px.index
-    # event day: first session whose 16:00 close is after publication
-    ev["day"] = [days[days.searchsorted(ts.tz_localize(None).normalize(), "right")]
-                 if ts.hour >= 16 else days[days.searchsorted(ts.tz_localize(None).normalize())] for ts in ev.ts]
+    # event day: first session whose 16:00 close is after publication (headlines after the last bar have none -> dropped)
+    pos = [days.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 16 else "left") for ts in ev.ts]
+    ev = ev[np.array(pos) < len(days)].copy()
+    ev["day"] = days[[p for p in pos if p < len(days)]]
     ev = ev.drop_duplicates(["who", "day", "side"]).sort_values("ts")
     ev["r1"], ev["r5"] = r1.reindex(ev.day).values, r5.reindex(ev.day).values
     intra = []

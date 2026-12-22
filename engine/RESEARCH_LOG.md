@@ -13887,3 +13887,10 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - DD base clip: dollar_regime, fed_regime, epu_timing, country_etfs, factor_etf_rotation, fed_liquidity.
 - Left: fed_regime monthly FEDFUNDS ~1 day early; crypto UTC days; minor first-day-return conventions.
 - Stale until rerun: dividend_events, congress_trades, coskew, dtc_cross, earn_gap_drift, dollar_regime, epu_timing, fed_regime (DD), dst_effect, fed_liquidity, country_etfs/factor_etf_rotation (DD); bugfix_reruns.md rows for coskew, dollar_regime, epu_timing, fed_regime, dst_effect.
+
+## (83) 2026-12-22 bug sweep: engine/experiments ex_02
+- fed_speak crashed (IndexError) on news after the last bar; such events now dropped (month_news signature kept). Its bugfix_reruns.md result (hawk +5d +0.64pp t 2.25) needs a fresh run.
+- flagship_hold2: picks delisted in month 2 sell at last close (were NaN-dropped). flagship_kw: baseline scaled by exposure to match the exposure-scaled pick weights of the veto/tilt deltas.
+- Base fixes: DD clip in flagship_concentration/exposure_check/pick_count/pick_stop; $1 base for flagship_crash_breaker, flagship_hedge_lev_daily.
+- Left: fip_veto full-sample tercile (documented); flagship_news_tilt/newsvol levers on unscaled basket (relative only).
+- Stale until rerun: fed_speak, flagship_hold2 (second-month entry), flagship_kw baseline numbers (verdict likely holds), crash_breaker/hedge_lev_daily CAGR/DD, DD columns of the four flagship_* scripts.

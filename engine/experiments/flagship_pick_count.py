@@ -15,4 +15,4 @@ for lab, sel in (("first half", h), ("second half", ~h)):
 print(f"corr picks vs excess: first {n[h].corr(x[h]):+.2f}, second {n[~h].corr(x[~h]):+.2f}")
 for nm, sc in (("as is", n * 0 + 1), ("half if picks<=3", np.where(n <= 3, 0.5, 1.0)), ("half if picks>=7", np.where(n >= 7, 0.5, 1.0)), ("1.3x if picks<=3", np.where(n <= 3, 1.3, 1.0)), ("1.5x if picks<=3", np.where(n <= 3, 1.5, 1.0)), ("1.1x always", n * 0 + 1.1)):
     y = (r * sc - (np.asarray(sc) - 1).clip(0) * 0.05 / 12)["2021-07-01":]; e = (1 + y).cumprod()
-    print(f"  2021-07+ {nm:18s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}")
+    print(f"  2021-07+ {nm:18s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}")
