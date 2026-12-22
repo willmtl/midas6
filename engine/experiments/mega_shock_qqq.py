@@ -72,6 +72,11 @@ def main():
             return
         c = ctrl(sub)
         ex = sub.f5 - [ctrl_pool[(ctrl_pool.d0 - x).abs() <= 0.005].f5.mean() for x in sub.d0]
+        pos, keep, last = sess.get_indexer(sub.index), [], -5   # events cluster: t on events >= 5 sessions apart (f5 windows overlap)
+        for i, p_ in enumerate(pos):
+            if p_ - last >= 5:
+                keep.append(i); last = p_
+        ex = ex.iloc[keep] if hasattr(ex, "iloc") else np.asarray(ex)[keep]
         t = ex.mean() / ex.std() * np.sqrt(len(ex))
         print(f"{name:34s} n {len(sub):3d}  QQQd0 {sub.d0.mean()*100:+5.2f}  f1 {sub.f1.mean()*100:+5.2f} ({c.f1*100:+5.2f})  "
               f"f5 {sub.f5.mean()*100:+5.2f} ({c.f5*100:+5.2f}) t {t:+4.1f}  f7 {sub.f7.mean()*100:+5.2f} ({c.f7*100:+5.2f})  "

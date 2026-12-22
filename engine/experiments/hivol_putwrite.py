@@ -84,8 +84,10 @@ if os.environ.get("SCREEN_ONLY"):
 
 
 def month_chain(tk, m):
+    today = pd.Timestamp.now(tz="America/New_York").date()   # NY date, not host/UTC
+
     def build():
-        s, e = m.start_time.date(), min(m.end_time.date(), dt.date.today() - dt.timedelta(days=1))
+        s, e = m.start_time.date(), min(m.end_time.date(), today - dt.timedelta(days=1))
         out = []
         for sym, a, b in data._segments(tk, s, e):
             df = data._theta_call(lambda c: data._chain_frame(c.option_history_eod(
@@ -95,7 +97,7 @@ def month_chain(tk, m):
                 df["date"] = pd.to_datetime(df["created" if "created" in df else "timestamp"]).dt.tz_localize(None).dt.normalize()
                 out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
         return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    return data._cached(f"chain_eod_m/{tk}/{m}_dte12", build)
+    return data._cached(f"chain_eod_m/{tk}/{m}_dte12", build, final=m.end_time.date() < today)   # partial month: no cache
 
 
 def chain_eod(tk, year, max_dte=60):                      # cached full year if any, else only the screened months

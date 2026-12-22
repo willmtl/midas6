@@ -4,7 +4,7 @@ import os, sys, json, django
 sys.path.insert(0, 'backend'); os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'rotation.settings'); django.setup()
 import pandas as pd
 from core.models import Candle, FinancialReport
-rep = pd.DataFrame.from_records(FinancialReport.objects.exclude(shares_outstanding=None).values('ticker', 'avail_date', 'shares_outstanding'))
+rep = pd.DataFrame.from_records(FinancialReport.objects.exclude(shares_outstanding=None).values('ticker', 'period_end', 'avail_date', 'shares_outstanding'))
 # candidates: the 40 largest at every quarter start (and the last session), so later full prices are only loaded for those
 qd = sorted({d for d in Candle.objects.filter(ticker='SPY', interval='1d', date__gte='2019-06-01').values_list('date', flat=True)})
 qd = [d for i, d in enumerate(qd) if i == len(qd) - 1 or qd[i - 1].month != d.month and d.month % 3 == 1]
@@ -12,7 +12,10 @@ snap = pd.DataFrame.from_records(Candle.objects.filter(interval='1d', date__in=q
 from price_basis import as_traded_close, load_splits, refresh_splits   # candles are split-adjusted: a later split shrinks the past cap
 snap['date'] = pd.to_datetime(snap.date)
 snap['close'] = as_traded_close(snap.pivot(index='date', columns='ticker', values='close'), load_splits()).stack().reindex(pd.MultiIndex.from_frame(snap[['date', 'ticker']])).to_numpy()
-rep = rep.dropna().assign(avail_date=lambda r: pd.to_datetime(r.avail_date)).sort_values('avail_date')
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead); per ticker (frequency floor)
+rep = rep.dropna(subset=['period_end', 'shares_outstanding'])
+rep['avail_date'] = pd.concat([repaired_avail_dates(x.period_end, x.avail_date) for _, x in rep.groupby('ticker')])
+rep = rep.drop(columns='period_end').dropna().assign(avail_date=lambda r: pd.to_datetime(r.avail_date)).sort_values('avail_date')
 snap = pd.merge_asof(snap.assign(date=pd.to_datetime(snap.date)).sort_values('date'), rep, left_on='date', right_on='avail_date', by='ticker').dropna()
 cand = sorted({t for _, g in snap.assign(cap=snap.close * snap.shares_outstanding).groupby('date') for t in g.nlargest(40, 'cap').ticker})
 rep = rep[rep.ticker.isin(cand)]

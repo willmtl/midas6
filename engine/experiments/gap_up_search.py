@@ -61,6 +61,17 @@ CLOSE_INFO = {'filled', 'extend', 'oc<-0.5%', 'clv<0.2', 'clv>0.8', 'vixup', 'vi
 def t(x): return x.mean() / x.std() * np.sqrt(len(x)) if len(x) > 5 and x.std() > 0 else np.nan
 
 
+def apart(x, idx, h):   # f3/f5 windows of nearby signal days overlap: t only on signal days >= h sessions apart
+    keep, last = [], -h
+    for i, q in enumerate(idx.get_indexer(x.index)):
+        if q - last >= h:
+            keep.append(i); last = q
+    return x.iloc[keep]
+
+
+H = {'f1': 1, 'f3': 3, 'f5': 5, 'oc': 1, 'on1': 1}
+
+
 def scan(d, base):
     g = d[d.gap > 0]
     m = {k: f(g).fillna(False).astype(bool) for k, f in CONDS.items()}
@@ -72,7 +83,7 @@ def scan(d, base):
         for y in TGT:
             if y == 'oc' and {a, b} & CLOSE_INFO: continue  # look-ahead for the intraday target
             e = s[y] - base[y]
-            rows.append(dict(rule=a + ('&' + b if b else ''), y=y, n=len(s), ex=e.mean() * 100, t=t(e)))
+            rows.append(dict(rule=a + ('&' + b if b else ''), y=y, n=len(s), ex=e.mean() * 100, t=t(apart(e, d.index, H[y]))))
     return pd.DataFrame(rows)
 
 

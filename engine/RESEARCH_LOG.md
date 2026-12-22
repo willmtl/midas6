@@ -14369,3 +14369,13 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - metrics/portfolio/regimes/events/vol/run/config/backtest/data/indicators reviewed: clean. 111 engine tests OK before/after.
 - diary.load: select_dtypes(include=["object","string"]) (pandas-3 str dtype). themes.events: fillna("") before astype(str) so NaN event isn't counted as labelled. No rerun.
 - Noted: tv.py intraday bars naive UTC; Costs.max_spread_abs unused; split rounding no cash-in-lieu.
+
+## (129) 2026-12-22 bug sweep pass 3 (pattern grep): engine/experiments + reports (21 fixes, 20 files)
+- Partial current period cached as final: fed_speak, hivol_putwrite (also NY date), insider_cluster `_final(q, lag)` (+ activist_13d filings13d/issuers), adr_rules m15, orb_rvol open_bars.
+- Price-only -> total return: cross_asset_tsmom, cross_asset_trend_stack.
+- Overlapping t: gold_platinum_lunar (/sqrt h), rsi_divergence (thin 21), mega_shock_qqq (5-session apart), event_diagnosis (events apart >= h), gap_up_search (apart by horizon).
+- Raw avail_date -> repaired_avail_dates: top_pit, top10_pit (experiments + reports), largecap_criteria, sleeve_sector_value (dupes keep latest period_end).
+- Empty writes: smile_ratios (live/state/smile.json), xs_darkpool unpublished FINRA week, wheel_ideas_batch12 skew parquet.
+- Verdicts that could flip: sleeve_sector_value (log ~2099, cheap beats ETF 9-11 pts), event_diagnosis (QE +8% 40d t 2.1). Rerun: those, top_pit 10/20/100 + reports/top10_pit (rebuild .cache/top*_pit.json and dependants), largecap_criteria, fed_speak, hivol_putwrite, insider_cluster/conviction, late_filing, activist_13d, cross_asset_tsmom, cross_asset_trend_stack, gap_up_search. Delete empty engine/.cache/finra weeks and current-period caches.
+- Checked fine: 44 stats((1+r).cumprod()) hits are daily or based at 1.0.
+- Noted: ttt_63_strike_pairs weekday==4 skips Thursday expiries; auditor_scan/month_seasonality2/4 host date; snapshot caches never refresh.

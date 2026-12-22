@@ -64,6 +64,8 @@ def week(typ, w):
             if len(got) < 5000:
                 break
         os.makedirs('engine/.cache/finra', exist_ok=True)
+        if not rows:   # week not published yet: don't cache an empty file forever
+            return pd.Series(dtype=float)
         json.dump(rows, open(fn, 'w'))
     return pd.Series({r['issueSymbolIdentifier']: r['totalWeeklyShareQuantity'] for r in json.load(open(fn))}, dtype=float)
 

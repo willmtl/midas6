@@ -21,4 +21,5 @@ for dte in (3, 7, 14, 21, 30):
                     acc.setdefault(f"{r}{de:.2f}_{dte}", []).append(q.iv.iloc[j.argmin()] / atm)
     out.update({k: float(np.median(v)) for k, v in acc.items()})
     print(dte, {k: round(v, 2) for k, v in out.items() if k.endswith(f"_{dte}")}, flush=True)
-json.dump(out, open("engine/live/state/smile.json", "w"), indent=0)
+if out:   # an empty run (no surfaces) must not wipe the saved ratios
+    json.dump(out, open("engine/live/state/smile.json", "w"), indent=0)

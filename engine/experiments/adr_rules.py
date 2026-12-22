@@ -26,7 +26,7 @@ def m15(tk, y):
     def build():
         rows = data._polygon(f"/v2/aggs/ticker/{tk}/range/15/minute/{y}-01-01/{y}-12-31", adjusted="true", limit=50000)
         return pd.DataFrame(rows or [], columns=list('tohlc'))[list('tohlc')]
-    return data._cached(f"m15/{tk}_{y}", build)
+    return data._cached(f"m15/{tk}_{y}", build, final=int(y) < pd.Timestamp.now(tz="America/New_York").year)   # current year is partial
 
 
 def one(tk, y):
