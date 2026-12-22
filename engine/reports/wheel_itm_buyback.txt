@@ -1,5 +1,5 @@
 variant                                      CAGR Sharpe    DD    IS 2020-23 CAGR/Shp   OOS 2024+
-final wheel (take assignment)               31.22  1.83   -9.56   IS  33.20/1.91  OOS  29.47/1.76  bought   0 assigned  16
-buy back ITM put at expiry close             8.28  1.09  -13.01   IS   7.97/1.06  OOS   8.95/1.16  bought  25 assigned   0
-buy back ITM put the close before expiry    12.48  1.27  -12.07   IS   9.16/1.03  OOS  17.18/1.57  bought  22 assigned   7
-buy back half at expiry close               17.70  1.69   -8.52   IS  17.50/1.67  OOS  18.34/1.76  bought  16 assigned  16
+final wheel (take assignment)               25.87  1.49  -11.12   IS  30.82/1.68  OOS  19.75/1.23  bought   0 assigned  17
+buy back ITM put at expiry close             7.45  1.10   -7.97   IS   6.92/0.93  OOS   8.15/1.43  bought  24 assigned   0
+buy back ITM put the close before expiry    15.51  1.20  -11.07   IS  12.88/1.14  OOS  18.99/1.29  bought  19 assigned  11
+buy back half at expiry close               14.46  1.45   -7.78   IS  16.35/1.52  OOS  12.05/1.36  bought  17 assigned  17

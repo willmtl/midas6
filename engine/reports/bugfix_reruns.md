@@ -129,3 +129,10 @@ superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
 - 63d vs SPY -0.36% t -0.2 (was -1.06%); 126d +0.86% t +0.3; 252d +1.12% t +0.2.
 - Calendar-time 126d book minus matched decile: +0.67%/mo t +1.2 Shp 0.37 | +0.98%/mo t +1.5 Shp 0.67 | +0.35%/mo t +0.4 Shp 0.17
   (was +0.10%/mo t 0.2). Larger mean but no window significant, both halves weaker than t 2. Verdict unchanged: refuted.
+
+### wheel_itm_buyback / wheel_mid_lev / wheel_roll_untested (ThetaData QUOTE=15:50, after the QQQ 2023 strike fix)
+Baseline "final wheel" 25.87/1.49/-11.12 (IS 30.82/1.68, OOS 19.75/1.23); round 2 had 25.92/1.55/-10.48, the 16:15 run 31.22/1.83.
+- itm_buyback: take assignment stays best Sharpe; buy back at expiry 7.45/1.10, close before 15.51/1.20, half 14.46/1.45. Unchanged.
+- mid_lev: leverage still trims Sharpe (1.25x 1.46, 1.5x 1.44, 2x 1.41); mid fills add ~0.1-0.3 CAGR only. Unchanged.
+- roll_untested: ATR rolls 24.73/1.38, 27.44/1.44 (DD -16.3), 21.60/1.15; +1 put on resale 26.50/1.50 (+0.01 Sharpe, within noise,
+  OOS 19.68/1.25); roll up 1/2/3% 1.37/1.11/1.33. None adopted, unchanged.
