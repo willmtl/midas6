@@ -13318,3 +13318,9 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
 - 62 announcement-time stamps (stock part): the wrong window gives a median 3-4 pt reaction error and flips the sign about half the time.
 - 68 the earnings jump inflates 20d realised vol for exactly 20 sessions.
 - Needs ThetaData: 19-22, 40, 41, 47-58, 61, 63-67, option parts of 62/68.
+
+## Analyst ratings split by trend (2026-12-22, `analyst_trend`)
+Old `analyst_ratings` pooled every trend. Split by trend the session before entry (up = close > SMA50 > SMA200, down = mirror, else mixed);
+outcome = open -> close h sessions, minus the same-day mean of universe stocks in the same trend (the trend's own drift). IS 2017-2020, OOS 2021+.
+Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), but median -0.47 / -0.03 and mean without the top 1% only +0.32 / +0.39; 52% beat the peer median. So the "faster up" is a few big winners, not a typical stock. Upgrades in a downtrend do not slow the fall: 63d -0.11 IS / -0.99 OOS, median -1.5 / -2.1. pt_up20 and init_buy same pattern or weaker (init_buy up 63d OOS +0.06, median -1.55). Downgrades / target cuts: no clean short in any trend. Verdict: REFUTED as a typical-stock edge in either trend; the uptrend mean is a right tail (lottery). Caveat: t-stats assume independent events (same-day clustering overstates them).
+Full table: `engine/reports/analyst_trend.md`.
