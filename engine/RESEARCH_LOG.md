@@ -14807,3 +14807,21 @@ Consistent in both periods: **low volume on the 4% day** and, weaker, **closing 
 Caveats: 4 cutoffs x 13 features tried; the earlier PIT entry-filter study (2018+, top-100 incl. delisted) found stock features,
 volume and close location included, flip between periods. Treat "volume < 1.3x" as a candidate, not a rule.
 TODO (other machine): rerun the volume < 1.3x skip on the PIT list 2018+ with the cash-switch portfolio (N=10), reuse of the slot.
+
+### 2026-12-22 QQQ put-spread hedge on the 4% swing book (scratchpad real/swhedge.py, real QQQ chains 2020-03..2025-12)
+Swing book: ST list, playbook exit, 10 slots x 10%, idle cash 0 (so CAGR is the swing part alone): 186 trades, trades open on 41% of
+days, average beta exposure when open 0.24. Hedge: ~7 DTE QQQ put spread bought whenever trades are open (and the condition holds),
+long at the ask / short at the bid + $0.013, size h x open beta exposure, fractional contracts, marked at mid.
+| | CAGR | DD | Sharpe | Sortino | worst month | worst day | 2021-22 slide | 2021+ CAGR |
+|---|---|---|---|---|---|---|---|---|
+| no hedge | 8.27 | -10.21 | 0.76 | 1.31 | -3.81 | -7.11 | +11.9 | 7.35 |
+| always, 0.30/0.10, x0.5 | 7.97 | -8.53 | 0.79 | 1.39 | -3.72 | -5.46 | +11.6 | 6.94 |
+| always, 0.30/0.10, x1 | 7.66 | -7.24 | 0.80 | 1.45 | -4.14 | -4.68 | +11.3 | 6.53 |
+| QQQ < 200d, 0.30/0.10, x1 | 7.75 | -7.52 | 0.81 | 1.46 | -4.14 | -4.63 | +11.0 | 6.75 |
+| QQQ < 20d, 0.30/0.10, x1 | 7.82 | -8.38 | 0.80 | 1.44 | -4.14 | -4.68 | +10.0 | 6.67 |
+| 0.20/0.05 spreads (any trigger) | 7.75-8.16 | -8.4..-9.3 | 0.77-0.79 | | | | | |
+Read: the hedge trims crash days (DD -10.2 -> -7.2, worst day -7.1 -> -4.7, Sharpe +0.04) for ~0.3-0.6 pts of CAGR; it does not
+improve the worst month. Why it is small: the losing trades are often stock-specific. Since 2021 losers averaged -6.0% while QQQ
+was +0.3% over the same window (QQQ fell in only 45% of them); 1999-2020 losers -10.2% with QQQ -3.0%. Only the -10%+ losers
+come with QQQ down (QQQ -6% over the window, 75-80%), and they are rare since 2021 (5 of 116).
+Verdict: optional. A x0.5-x1 QQQ 0.30/0.10 put spread while trades are open is cheap crash insurance, not a fix for losers.
