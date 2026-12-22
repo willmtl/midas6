@@ -89,7 +89,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print("building RSI crossover panels...", flush=True)
     panels = _cross_panels({t: d for t, d in stock_daily.items() if t in set(common)}, midx)

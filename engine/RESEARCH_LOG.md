@@ -14259,3 +14259,9 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - value_ranking_lab: partial last month cut. darkpool_backtest: off_pct stale > 60d dropped, live-close filter.
 - Open: same `~(x >= shift)` NaN pattern in 32 other files (next: backend/sector_entry_walkforward, bear_defense, walk_forward, freshness_walkforward, v2_strategy).
 - Rerun: oversold_bounce, vol_shock_study, news_overreaction, stock_drawdown_study --db, profitability_guard_study, portfolio_blender, strategy_lab, value_ranking_lab, trend_studies, synthetic_ma_cross, rotation_lab (backtest_concept phase3), darkpool_backtest, backtest_lowpb (optional).
+
+## (115) 2026-12-22 bug sweep: NaN-history trap gate (101 files, incl. LIVE flagship)
+- `trap = (ni<0) & ~(eq >= eq.shift(12)) & ~(ni > ni.shift(4))` was True when shifted history was NaN: every loss-maker flagged in the first panel year (~2016-17 backtest artifact) and recent listings. Now `(eq < eq.shift(12)) & (ni <= ni.shift(4))`; identical when history exists. 97 backend copies + daily_rotation_study (shift 252/63), amplifier_study, value_metric_study, factor_lab.
+- LIVE: backend/survivorship_smallcap_study.py:1074 feeds the pick filter (recompute_survivorship_flagship, forward_ledger_freeze LIVE_PICK=1). Live effect limited to loss-making names with <12m equity / <4q NI history; they are no longer auto-excluded. Next forward-ledger freeze may differ.
+- Skipped (correct already): decouple_rebound_strategy:72, orcl_now:23, wheel_take_adr:36 (fill_value=False), wheel_ideas_batch10:210, macro_timing:36,38 (warm-up neutral), tqqq_switch (rate never NaN in window).
+- Rerun: flagship survivorship_smallcap_study first (then forward ledger/docs); walk_forward, sector_entry_walkforward, freshness_walkforward, v2_strategy, bear_defense, factor_lab, return_lab, deep_pool_study; other trap-gate studies (changes mostly 2016-17 and recent IPOs).

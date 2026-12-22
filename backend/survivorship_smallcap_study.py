@@ -1070,7 +1070,7 @@ def build():
           f"{len(unknown)} {unknown[:8]}", flush=True)
     for cur, s in sorted(ccy_ser.items()):
         print(f"  FX {cur}->USD  first={s.iloc[0]:.4g} last={s.iloc[-1]:.4g} min={s.min():.4g} max={s.max():.4g}", flush=True)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (eq > 0) & ((dt / eq.where(eq > 0)) < 1.0)   # D/E<1 among POSITIVE-equity names (neg equity is NOT "low debt")
     # ROE for the PREMIUM-NORMALIZED value test: justified P/B rises with ROE, so raw-cheapest-P/B avoids
     # quality (mega-caps like GOOG never qualify). P/B÷ROE = cheapness PER UNIT of quality (lower = cheaper).

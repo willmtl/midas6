@@ -67,7 +67,7 @@ def build():
     mktcap = price_basis.as_traded_close(px) * sh       # as-traded price x as-reported shares (px is split-adjusted)
     pb = mktcap / eq.where(eq != 0)
     ps = mktcap / rev.where(rev > 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
                          if t in stock_daily and "Volume" in stock_daily[t]}).reindex(index=midx, columns=common)

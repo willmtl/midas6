@@ -62,7 +62,7 @@ def build():
     px = px[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     px_at = price_basis.as_traded_close(px, price_basis.refresh_splits(list(common)))
     pb = (px_at * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(252))) & (~(ni > ni.shift(63)))   # 12mo/1q in trading days
+    trap = (ni < 0) & (eq < eq.shift(252)) & (ni <= ni.shift(63))   # 12mo/1q in trading days
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          for t in common if t in stock_daily and "Volume" in stock_daily[t]}).reindex(index=didx, columns=common)

@@ -77,7 +77,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     volp = pd.DataFrame({t: stock_daily[t]["Close"].pct_change().rolling(60).std().resample("ME").last().reindex(midx)
                          for t in common if t in stock_daily and len(stock_daily[t]) > 70}).reindex(index=midx, columns=common)

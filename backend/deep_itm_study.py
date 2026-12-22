@@ -94,7 +94,7 @@ def build():
     divs = pd.DataFrame.from_records(list(DividendHistory.objects.filter(ticker__in=list(common)).values_list(
         "ticker", "ex_date", "amount")), columns=["ticker", "ex_date", "amount"])
     divs["ex_date"] = pd.to_datetime(divs["ex_date"])
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
