@@ -22,8 +22,8 @@ Start with the registry, then build historical comparisons, strategy health moni
 
 ### 3. Historical market similarity
 
-- [ ] Use [market diary](../engine/diary.py) features such as breadth, volatility, rates, credit spreads and sector leadership to find 20–50 similar past sessions. Use only outcomes available at the query date and space matches apart to avoid counting one episode repeatedly. *Not done (time-box); partly covered by market diary, RESEARCH_LOG 2026-12-18.*
-- [ ] Show matching dates, sample size, 5-, 20- and 60-session return distributions, adverse moves and strategy results. Compare forecast accuracy with unconditional history and simple regime buckets.
+- [x] Use [market diary](../engine/diary.py) features such as breadth, volatility, rates, credit spreads and sector leadership to find 20–50 similar past sessions. Use only outcomes available at the query date and space matches apart to avoid counting one episode repeatedly. **Result:** refuted. K=30 analogs at least 20 sessions apart, SPY/QQQ + FRED 1999+, pool = outcomes complete at the query: 0/12 tests pass; analog vs unconditional h20 tilt t +0.30 / -0.76, h5 skill OOS worse (t -2.14 on the 12-feature DB set). [report](../engine/reports/ttt_3_market_similarity.md), [12-feature set](../engine/reports/ttt_3_market_similarity_full.md)
+- [x] Show matching dates, sample size, 5-, 20- and 60-session return distributions, adverse moves and strategy results. Compare forecast accuracy with unconditional history and simple regime buckets. **Result:** forecasts too narrow (60d outcome above the analog p90 31% IS / 19% OOS), adverse-move forecast corr -0.14 / -0.04; analog tilt Sharpe 0.15 / Omega 1.11 IS, -0.45 / 0.73 OOS vs long SPY 0.63 / 1.56 and 1.01 / 2.03; regime buckets no better. Wheel 'strategy results' need chains (not done). [report](../engine/reports/ttt_3_market_similarity.md)
 
 ### 4. Options execution intelligence
 
@@ -36,7 +36,7 @@ Start with the registry, then build historical comparisons, strategy health moni
 
 ### 6. Counterfactual portfolio simulator
 
-- [ ] Replay trades with a one-day entry delay, five extra holding days, the underlying or a benchmark substitute. Preserve cash, collateral and overlapping position constraints. Report paired return differences and check whether patterns persist in a later period. *Not done (time-box); entry delay covered in RESEARCH_LOG 2026-12-13 rebalance timing.*
+- [x] Replay trades with a one-day entry delay, five extra holding days, the underlying or a benchmark substitute. Preserve cash, collateral and overlapping position constraints. Report paired return differences and check whether patterns persist in a later period. **Result:** flagship rotation book (one pot, no overlap, no leverage): delay1 -0.02 / -1.1 pp/month (t 0.06 / -1.95), hold+5 (= delay5 under the cash constraint) +0.16 / -1.6 (t 0.18 / -1.25): no pass, OOS costs larger. ETF substitute -2.8 / -5.0 pp (t -1.96 / -3.20); SPY substitute -3.2 / -5.8 (t -2.06 / -3.09, pass): the stock picks, not the sectors, carry the book. Wheel cash/collateral replay needs fill logs and chains. [report](../engine/reports/ttt_6_counterfactual.md)
 
 ### 7. Hidden portfolio exposure
 
@@ -44,16 +44,16 @@ Start with the registry, then build historical comparisons, strategy health moni
 
 ### 8. Searchable research registry
 
-- [ ] Index ten existing studies first, including rejected ideas. Record hypothesis, parameters, data version, dates, Git commit, benchmark, metrics, held-out results, number of variants, limitations, verdict and links to code and reports.
-- [ ] Try finding prior put-sale studies by overnight gap, IV and earnings exclusions. Record missing metadata before automating registration for new runs.
+- [x] Index ten existing studies first, including rejected ideas. Record hypothesis, parameters, data version, dates, Git commit, benchmark, metrics, held-out results, number of variants, limitations, verdict and links to code and reports. **Result:** `backend/ttt_registry.py`, store `engine/registry/studies.jsonl` with 11 studies (7 ttt studies + 4 put-sale studies), missing fields listed per entry. [report](../engine/reports/ttt_8_registry.md)
+- [x] Try finding prior put-sale studies by overnight gap, IV and earnings exclusions. Record missing metadata before automating registration for new runs. **Result:** search finds the earnings-put, wheel earnings-exclusion, IV z-gate and overnight-gap studies; none records commit, data version, variant count or held-out result (listed as missing). [report](../engine/reports/ttt_8_registry.md)
 
 ### 9. Earnings contagion
 
-- [ ] Start with semiconductor suppliers after a major chipmaker reports. Define peer groups before each event, align release times with tradable sessions and exclude overlapping peer earnings. Measure immediate reactions, drift and reversals against sector-matched controls. *Not done (time-box); testable with EODHD earnings.*
+- [x] Start with semiconductor suppliers after a major chipmaker reports. Define peer groups before each event, align release times with tradable sessions and exclude overlapping peer earnings. Measure immediate reactions, drift and reversals against sector-matched controls. **Result:** 220 reporter events (8 chipmakers, 2020-01..2026-11). Immediate co-move passes (equipment +0.40 / +1.62 pp per event signed vs tech control, t 2.4 / 4.9) but is simultaneous, not tradable. Drift after the reaction fails: equipment 21d -0.7 / -1.5 pp (t -1.0 / -1.0), chips -0.05 / -1.1; big moves the same. No tradable contagion. [report](../engine/reports/ttt_9_earnings_contagion.md)
 
 ### 10. Daily AI research briefing
 
-- [ ] Generate a premarket summary of overnight changes, regime shifts, strategy health, positions requiring review, new signals, historical matches and upcoming events. Link claims to timestamped calculations, flag stale inputs and audit a sample against the source data.
+- [x] Generate a premarket summary of overnight changes, regime shifts, strategy health, positions requiring review, new signals, historical matches and upcoming events. Link claims to timestamped calculations, flag stale inputs and audit a sample against the source data. **Result:** `backend/ttt_10_briefing.py` (+ test): diary, FRED, DB, flagship, newest reports, analogs, upcoming earnings, every line with its as-of date; 5 stale inputs flagged on 2026-12-22 (DB closes stop 2026-12-11, FRED 12-11/12-14); audit re-reads 6 claims, 6/6 match. Positions: no live position log. [briefing](../engine/reports/ttt_10_briefing.md)
 
 ## Additional experiments
 
@@ -237,7 +237,7 @@ Read the [accounting audit](accounting_audit.md) before comparing archived and r
 
 ### 59. Corporate-action invariance
 
-- [ ] Verify that economically equivalent share and price representations lead to the same research conclusions. *Not done (time-box).*
+- [x] Verify that economically equivalent share and price representations lead to the same research conclusions. **Result:** holds for correct representations, fails for raw. Q5-Q1 momentum / 1m reversal / 52w-high on PIT top-500, 2020+: DB split-adjusted vs raw Polygon re-adjusted with Polygon splits give the same verdicts (rank corr 0.98-0.99; one rev month off by 58 pp from a split missing in the cache); a per-ticker price rescale is exactly invariant. Raw unadjusted prices flip IS momentum (-2.2 vs +0.02 pp/month) and add +-100 pp months. DB audit: 104 split dates, 0 unadjusted jumps. A $5 filter on adjusted prices misclassifies 2.4 names a month: price-level rules must use the traded price. [report](../engine/reports/ttt_59_corporate_actions.md)
 
 ### 60. Cost of rejected orders
 
@@ -281,10 +281,10 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 
 ## Engineering work to support the experiments
 
-- [ ] Create a shared experiment runner that saves registry entries and reproducible results.
-- [ ] Compare duplicate root and backend scripts, then document the authoritative implementation for each workflow.
-- [ ] Add a root README covering architecture, data dependencies and common commands.
-- [ ] Update the [engine README](../engine/README.md) to distinguish research, replay and live capabilities.
-- [ ] Flag stale marks in forward scoring and distinguish missing quotes from confirmed delistings. Report sensitivity to unresolved recovery values.
-- [ ] Add regression cases for duplicate ETF picks, execution timing, financing and partial reporting periods.
-- [ ] Track all tested variants per hypothesis, apply multiple-testing controls and reserve an untouched evaluation period.
+- [x] Create a shared experiment runner that saves registry entries and reproducible results. **Done (minimal):** `ttt_registry.run()` runs a study function, stamps params/commit/data version/dates, counts variants per hypothesis and writes the entry (test: `backend/test_ttt_registry.py`). [report](../engine/reports/ttt_8_registry.md)
+- [x] Compare duplicate root and backend scripts, then document the authoritative implementation for each workflow. **Done:** 91 same-named root/backend scripts; docker-compose mounts the root copy over `/app/<name>.py` for 89 of them, so the root file is authoritative (85 backend copies are empty placeholders, 4 differ and the root is the newer superset, 2 identical). [report](../engine/reports/ttt_eng_duplicate_scripts.md)
+- [x] Add a root README covering architecture, data dependencies and common commands. **Done:** [README](../README.md).
+- [x] Update the [engine README](../engine/README.md) to distinguish research, replay and live capabilities. **Done:** new 'Research, replay and live' section at the top.
+- [x] Flag stale marks in forward scoring and distinguish missing quotes from confirmed delistings. Report sensitivity to unresolved recovery values. **Done (minimal):** [forward_marks.py](../backend/forward_marks.py) classifies each missing mark as stale / confirmed delisted (DelistedCompany) / missing and re-scores at recovery 0 / 50 / 100% of the last close; forward_score.py unchanged (test: `backend/test_forward_marks.py`).
+- [x] Add regression cases for duplicate ETF picks, execution timing, financing and partial reporting periods. **Done:** [test_ttt_regressions.py](../backend/test_ttt_regressions.py), 6 cases (same ETF twice = one pick with summed weight, after-close record enters next session, event book enters the close after the signal, cash earns 0 and exposure > 1 rejected, open month flagged, partial-period metrics).
+- [x] Track all tested variants per hypothesis, apply multiple-testing controls and reserve an untouched evaluation period. **Done (minimal):** registry keeps every variant per hypothesis, BH across a hypothesis family, and refuses runs that touch the holdout (2026-12-01 onward: every existing study already used data through 2026-11-30, so only forward data is untouched). [report](../engine/reports/ttt_8_registry.md)

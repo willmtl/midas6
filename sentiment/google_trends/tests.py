@@ -129,3 +129,14 @@ class SpikeWhyTest(TransactionTestCase):  # the fetch runs in worker threads wit
             call_command("spike_why", threads=1)
         s = SpikeWhy.objects.get()
         self.assertEqual((s.related["rising"], s.reason, s.why), ([["chipotle e coli", "Breakout"]], "recall_safety", "E. coli outbreak"))
+
+
+class SpikeDayTest(TransactionTestCase):  # the fetch runs in worker threads with their own connections
+    def test_daily(self):
+        from google_trends.models import SpikeDay
+        SpikeDay.objects.create(query="chipotle", week=date(2015, 11, 2))
+        points = {"default": {"timelineData": [{"time": "1446422400", "value": [100]}, {"time": "1446508800", "value": [40]}]}}
+        with mock.patch("google_trends.api.client", return_value=lambda path, **_: points), \
+                mock.patch("google_trends.api.widgets", return_value={"TIMESERIES": {"request": {}, "token": "t"}}):
+            call_command("spike_day", threads=1)
+        self.assertEqual(SpikeDay.objects.get().daily, {"2015-11-02": 100, "2015-11-03": 40})

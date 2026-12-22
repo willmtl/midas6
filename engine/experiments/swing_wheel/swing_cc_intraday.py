@@ -71,7 +71,7 @@ SIG = {
 }
 def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True):
     """Calls sold on trade x when sig fires and opt(iv, 1h rv, bid / spot) holds on the chosen call;
-    [(sale time, pnl per share / entry, expired worthless, bid / spot, strike / spot - 1)]."""
+    [(sale time, pnl per share / entry, expired worthless, bid / spot, strike / spot - 1, expiry, strike, bid)]."""
     ex = pd.to_datetime(expirations(x.t).expiration).drop_duplicates().sort_values()
     out, busy = [], pd.Timestamp.min
     for _, r in f[sig(f).fillna(False)].iterrows():
@@ -92,9 +92,24 @@ def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True):
             b = q_at(x.t, x.d_out, e, pd.Timestamp(x.d_out).tz_localize(NY) + pd.Timedelta('15h55min'))
             b = None if b is None else b[b.strike == o.strike]
             cost = b.ask.iloc[0] if b is not None and len(b) and b.ask.iloc[0] > 0 else max(0, day_close.asof(x.d_out) - o.strike)
-        out.append((r.end, (o.bid - cost) / entry, cost == 0, o.bid / r.c, o.strike / r.c - 1))
+        out.append((r.end, (o.bid - cost) / entry, cost == 0, o.bid / r.c, o.strike / r.c - 1, e, o.strike, o.bid))
         busy = min(e, x.d_out)
     return out
+green = lambda n: lambda f: f[[f'g{k}' for k in range(n)]].all(axis=1)
+@lru_cache(None)
+def earn_dates(t):
+    try: return pd.to_datetime(D.earnings(t).report_date)
+    except Exception: return pd.Series(dtype='datetime64[ns]')   # no EODHD history (FISV_old, XYZ, RTN)
+def earn_in(t, ts):   # report date between the sale session and 2 sessions later (covers the 1-2 session expiry)
+    d = ts.tz_localize(None).normalize(); e = CAL[min(CAL.get_loc(d) + 2, len(CAL) - 1)]
+    return ((earn_dates(t) >= d) & (earn_dates(t) <= e)).any()
+def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2):
+    """The rule: n (2) green 1h bars and bid >= prem of spot, or 1h RSI > rsi; one call at a time; earnings windows skipped."""
+    c = sorted(run(x, f, dc, en, green(n), lambda iv, rv, p: p >= prem) + run(x, f, dc, en, lambda f: f.rsi > rsi), key=lambda z: z[0])
+    keep, busy = [], None
+    for z in c:   # one call at a time across the two legs (approx: a sale blocks 2 calendar days)
+        if busy is None or z[0].normalize() > busy: keep.append(z); busy = z[0].normalize() + pd.Timedelta(days=2)
+    return [z for z in keep if not earn_in(x.t, z[0])] if no_earn else keep
 def FR_build():
     FR = {}
     for i, x in G.iterrows():
