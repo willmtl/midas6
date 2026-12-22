@@ -13617,3 +13617,27 @@ Left: vrp terciles full-sample (descriptive); top10_dip BEST picked on full-samp
 - Assigned (close < K) 197. Missed by a 15:45 OTM check (spot > K, close < K): 11 (IS 7, OOS 4).
 - Buffer 0.1%: 8 misses, acts on 11 expiries; 0.3%: 2 misses, acts on 37; 0.5%: 0 misses, acts on 61 (IS 29 / OOS 32). Same shape both halves.
 - Verdict: a 0.3-0.5% "treat as ITM" buffer on expiry day closes the 15:45-16:00 assignment gap at the cost of acting on ~3-5% of expiries. Cost of acting (roll/close price) not modelled: next step is pricing those 37-61 actions with 15:45 quotes (needs ThetaData).
+
+## (66) 2026-12-22 bug sweep: batches r8-r9 (last of the never-swept files)
+
+Nothing rerun; reports from these files are stale (engine/reports/stack_vix13_check.* especially).
+- weak_combo.sim now books the first 1999 session (base 1.0 at the last 1998 close), and the new `W(E,a,b)` starts windows at the prior close. drawdown.py, rsi14_vs_rsi2.py and qqq_weak_hold.py had their own base rows added earlier today; those were removed so the base is not counted twice. target_rules now uses W.
+- wheel_scanner:
+  - Concentrated weights used each name's full-sample vol, which is look-ahead. They now use rolling(63) vol shifted by one day, over the active names only.
+  - Legs expiring after the data end are skipped.
+- wheel_shock: strike_for_delta used the target DTE instead of the chosen expiry's real DTE.
+- worst_negbook_study: the worst_expensive leg dropped delisted names, because _ret_delist got no daily prices.
+- stack_vix13_check: margin interest was a flat 3% (3 calendars); it is now 1% x c.
+- volume_conviction_study, volume_conviction_walkforward, volume_overlay_study, walk_forward_skip and worst_negbook_study: the partial Dec 2026 month is dropped. DD bases also fixed where needed.
+- Left:
+  - walk_forward.py (celery) was not reviewed.
+  - wheel_scanner, wheel_shock and wheel_data fill options at the EOD close, not 15:50. wheel_shock also enters at the trigger close.
+  - wheel_scanner reads the latest P/B; wheel_shock uses a static blue-chip filter.
+  - stack_vix13 put-spread debit is not scaled.
+  - sentiment fetchers (report only):
+    - interest.py stores the partial current week as a full week.
+    - query_brands strips spaces before storing but not on lookup, and has no URLError retry.
+    - spike_why treats data errors as proxy failures.
+    - history.py stops on any HTTPError.
+    - youtube brands spread() can push a share above 1.0 after lower() lengthens the text.
+    - backfill picks the weekly top 50 by today's views (survivorship).

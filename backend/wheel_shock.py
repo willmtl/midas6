@@ -118,8 +118,9 @@ def fetch_trigger(tk, trig, sig, close):
             continue
         if not np.isfinite(underK):
             continue
+        T = max((dt.date.fromisoformat(exp) - td).days, 1) / 365.0   # the chosen expiry, not the dte target
         for delta in DELTAS:
-            target = W.strike_for_delta(spot, delta, dte / 365.0, max(sig, 0.05), "put", R)
+            target = W.strike_for_delta(spot, delta, T, max(sig, 0.05), "put", R)
             c0 = min(cands, key=lambda c: abs(c["strike_price"] - target))
             px = bar_close(c0["ticker"], date_iso)
             if px is None or px <= 0 or px > 0.6 * c0["strike_price"]:

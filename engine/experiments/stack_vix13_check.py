@@ -21,6 +21,8 @@ for c_, a_, m_ in ((3, 1.0, 1), (4, 1.0, 2), (5, 1.5, 2), (6, 1.5, 2)):
 '''
 s = s.replace(old, new).replace("gap(0.10, 3 * a, a, cr, sa), gap(0.20, 3 * a, a, cr, sa)",
     "gap(0.10, NC.get(nm.split(' ', 1)[1], 0) * a, a, cr, sa), gap(0.20, NC.get(nm.split(' ', 1)[1], 0) * a, a, cr, sa)")
+# margin interest on the calendar debit scales with c (stack_iter_check's flat 3% = its 3 calendars, 1% each)
+s = s.replace('"deb = (0.03 + 0.02) * held"', '"deb = (0.01 * NC.get(nm.split(\' \', 1)[1], 3) + 0.02) * held"')
 s = s.replace("W20 = []", "import pandas as pd; pd.DataFrame(G).to_csv(\"engine/.cache/stack_vix13.csv\")\nW20 = []")
 s = s[:s.index("ks = [nm")] + "open('engine/reports/stack_vix13_check.txt', 'w').write('\\n'.join(out) + '\\n')\nprint('\\n'.join(out))\n"
 exec(s.replace("reports/stack_iter_check.txt", "reports/stack_vix13_check_raw.txt"))
