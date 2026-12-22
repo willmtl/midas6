@@ -108,12 +108,16 @@ def build(thr, min_impact):
     by_ticker = {}    # (tk, cls) -> [(idx, {H: fwd})]
     deep_gap, deep_intraday = [], []   # 10-25% good-news crashes: overnight gap % + intraday open->close %
     n_events = 0
+    data_end = max((fr.index[-1] for fr in frames.values() if len(fr)), default=None)
 
     for (tk, rd), e in ev.items():
         f = frames.get(tk)
         if f is None or len(f) < 30:
             continue
         s = f["Close"]; o = f["Open"]
+        # Delisted name (history stops >5d before the data end): a horizon past its last bar realizes
+        # at the last traded close instead of being dropped (dropping it = survivorship, inflates bounce).
+        delisted = data_end is not None and s.index[-1] < data_end - pd.Timedelta(days=5)
         pos = s.index.searchsorted(rd)          # first candle on/after the reaction date
         if pos >= len(s):
             continue
@@ -124,7 +128,12 @@ def build(thr, min_impact):
         fwd = {}
         for H in HZ:
             j = idx + H
-            fwd[H] = (float(s.iloc[j]) / base - 1.0) if j < len(s) else None
+            if j < len(s):
+                fwd[H] = float(s.iloc[j]) / base - 1.0
+            elif delisted and idx < len(s) - 1:
+                fwd[H] = float(s.iloc[-1]) / base - 1.0
+            else:
+                fwd[H] = None
         abn = e["abn"]
         # Prefer the grounded earnings verdict where we have it; else the summed headline sentiment.
         grounded = gv.get((tk, rd))

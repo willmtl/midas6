@@ -14246,3 +14246,16 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 ## (113b) 2026-12-22 bug sweep: avail_date at ingest (LIVE backend)
 - `api/tasks.py` EODHD fundamentals import: filing_date < period_end + 10d (impossible) now stored as period_end + 90d, same as the no-date fallback. EDGAR path (`fetch_financial_history.py`) uses real SEC filed dates; left as is.
 - Action: re-run the EODHD fundamentals import to rewrite existing rows (reads already repaired by log 113). Restart celery worker.
+
+## (114) 2026-12-22 bug sweep pass 2: root study scripts
+- Overlapping-window t-stats: oversold_bounce `_stats`, synthetic_ma_cross (`_tstat`/`_agg`, per-date means, n_eff capped at non-overlapping windows); stock_drawdown_study episodes no longer overlap holds.
+- oversold_bounce prior_min excluded the cross bar (`rsi.shift(1)`).
+- news_overreaction: delisted names realize at last close (was dropped = survivorship).
+- vol_shock_study: mcap map takes latest row (was arbitrary); today's cap still look-ahead (commented).
+- NaN trap test `~book_stable` true on NaN history: profitability_guard_study, portfolio_blender, strategy_lab, value_ranking_lab now `(ni<0)&(equity<equity.shift(12))...`.
+- profitability_guard_study DD from 1.0; `_etf_ret` read stock_daily (no ETFs) in profitability_guard_study and backtest_lowpb, now etf_daily.
+- trend_studies: NaN hold-end price no longer NaNs the curve.
+- backtest_concept phase3: intra-month trades dropped/booked a month late; fixed month overlap test.
+- value_ranking_lab: partial last month cut. darkpool_backtest: off_pct stale > 60d dropped, live-close filter.
+- Open: same `~(x >= shift)` NaN pattern in 32 other files (next: backend/sector_entry_walkforward, bear_defense, walk_forward, freshness_walkforward, v2_strategy).
+- Rerun: oversold_bounce, vol_shock_study, news_overreaction, stock_drawdown_study --db, profitability_guard_study, portfolio_blender, strategy_lab, value_ranking_lab, trend_studies, synthetic_ma_cross, rotation_lab (backtest_concept phase3), darkpool_backtest, backtest_lowpb (optional).
