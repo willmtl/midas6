@@ -2808,7 +2808,8 @@ Setup: 156 trades 2020-03+ (IS 2020-23: 112, OOS 2024+: 44). Real ThetaData 5m N
 (10:30..15:30). Without calls: share of trades >= +15% 52% IS / 50% OOS, worst trade -28.1 / -12.0.
 
 Rule:
-1. At a 1h bar close, sell the 0.20-delta call expiring in 1-2 sessions when
+1. At a 1h bar close, sell the call expiring in 1-2 sessions at the higher of the 0.20-delta strike and the strike
+   nearest spot +5% (updated 2026-12-22, see "hybrid strike" below; was the 0.20-delta strike) when
    - the last 2 1h bars closed green and the call's bid >= 0.8% of spot, or
    - the 1h RSI(14) > 78.
 2. Skip it when an earnings date falls before expiry. One short call at a time.
