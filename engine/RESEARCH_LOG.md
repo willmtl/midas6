@@ -14027,3 +14027,11 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Left: chart_html formats every non-Sharpe key as a percent (display only); book_combo/book_hold 2026 yearly row is a partial year with no label; fwd forward returns are price-only (uniform across buckets); attr repeats top/bottom-5 rows for ledgers under 10 tickers; call_edge ignores splits inside 7-day calls (documented); buy-hold benchmarks are price-only (known).
 - Stale until rerun: dip_sleeve sleeve and wheel+sleeve rows; dip_ad table; accel_ad second table; dd_ref.csv %days column.
 - 34/38 clean.
+
+## (99) 2026-12-22 bug sweep: engine/reports ex_18 (other 37 report scripts)
+- overnight.py: an inline comment swallowed the `da = ...` statement, so the script crashed with NameError. Fixed. It also now starts each ticker at config FIRST, so GE's 2023/2024 spin-offs (adj_close is split-adjusted only) no longer count as overnight crashes.
+- prevmonth.py: SPY and pooled monthly returns are now total return (they were price-only), pooled names start at FIRST, and the "34 names" label is now computed (37).
+- put_after_down, qqq_earn_straddle: the t-stat treated daily-entered, ~7-day-held overlapping trades as independent. It now uses n/5 effective observations (as qqq_after_drop does), so t falls ~2.2x and "significant" calls need rechecking.
+- Left: wheel_tod2 / wheel_tod_skew "held to expiry" t-stats also overlap (smaller effect, worth a look); top10_dip / one_dip price-only (caveated on page); mkt_pcr / vrp full-sample quintile cuts (descriptive).
+- Stale until rerun: overnight (never ran on current code), prevmonth tables, put_after_down t column, qqq_earn_straddle t_mid/t_short/t_rr.
+- 30/37 clean (some with notes).
