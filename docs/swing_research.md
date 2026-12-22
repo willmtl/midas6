@@ -3328,3 +3328,5 @@ Same trades as above, vol >= 1.3x, +20% target / day-21 close. win rate pre-2021
 - Read: deep-crash buys pay when many speculative names wash out together (Mar 2020, Jan/May 2022, Apr 2025, Feb 2026); a lone crash is stock-specific trouble. Clustered months are few (12): treat as a strong lead.
 - Live 2026-12-22: MSTR (12-16), PATH (12-15), HIMS (12-11, low vol) form a cluster of ~3 -> below the 5-8 bar; the Nov 20 cluster (10 RSI25 names, 13 signals that week) went 7 of 10 up.
 - TODO (other computer): PIT small/mid caps with delisted names; cluster measured on the whole universe (count / share of names giving RSI25 in a week); add the cluster count to the scanner alert.
+
+- 2026-12-22 live breadth (scratch `swing/dec.py`): Dec-to-date QQQ +3.0% (-11.8% off 52w high), SPY +0.4%, IWM -2.6%, ARKK +8.9%. 85 high-vol names: Dec median +2.7%, 17% down >10% in Dec, median -41% off 52w high, 45% more than 50% off. ~410 index names: Dec median -1.7%, 8% down >10%. Deep-crash BUY signals per week (high-vol list): Nov 16-22 13 (the washout), then 2 / 3 / 2 in Dec -> December signals are lone (cluster < 5), not a new washout.
