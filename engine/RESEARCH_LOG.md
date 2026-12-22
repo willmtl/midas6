@@ -13392,3 +13392,22 @@ Full table: `engine/reports/analyst_trend.md`.
 - (57 addendum) rsi_4h_study edit reverted: api/views.py:2220 launches it (live). Left: daily benchmark spans full history vs ~5y 4h window; rsi_x_dn drops open trades.
 - h4_c_enhance.simulate: exit cost now on size*scale (capped notional), matching the P&L.
 - SPY-overlay stats() "day 1" item withdrawn: equity is based at the first day's close (units = CAP0/spx[0]), so it's a one-day shorter window, not a return leak.
+
+## (58) 2026-12-22 bug sweep: engine/experiments never on the sweep list, files 1-54 of 319 (3 agents)
+- The earlier candidate list was date-filtered; 319 older engine/experiments + engine/reports files were never reviewed. Core engine/*.py, engine/live, experiments/wheel.py and auditor_scan.py are off-limits (live).
+- Crashes: hivol_putwrite cnt (comment swallowed `.size().sort_values`); flagship_pick_add ret=None picks.
+- Look-ahead:
+  - dcal_liquid spread gate cut on full sample incl. OOS; now IS-only.
+  - flagship_8k filings and flagship_earnings surprises dated on the formation day counted (`<=`); now `<`.
+  - crash_meter forward-min label min_periods=1 labelled the last 40 sessions "no crash"; now NaN.
+- Survivorship/data: ivol_salience Dec formations got 0% January for names leaving next year's list (prices cut at Dec 31, all-NaN prod = 1); gex_regime settled trades expiring past the data end at the last close; leaps_bounce_best ivr picked the `_dte12` cache (no 20-45 DTE, IV rank None).
+- dale_iron_fly: days without SPXW data counted as zero-return days; partial Dec treated as a month end; DD base.
+- flagship_wiki base used unscaled basket_ret vs exposure-scaled deltas.
+- Missing equity base (CAGR/DD drop the first period): fip_veto, flagship_earnings, flagship_hold2, flagship_8k, flagship_month_stop (also 2023+ window from the 2022 close), flagship_month_tp, flagship_wiki, flagship_sent_veto, insider_cluster.
+- DD base clip(lower=1): calendar_academic, cross_asset_trend_stack, crypto_momentum, dd_rsi_flagship, event_onset, fed_liquidity, hivol_putwrite, fomc_volmanaged, hivol_sideways_spread, hv_largecap, dale_iron_fly.
+- Docstrings: dividend_opts (E-11), flagship_month_stop, flagship_month_tp.
+- Left:
+  - 16:15 EOD chains for "tradable" fills: event_onset H, dividend_opts, five_plans, gex_regime/gex_flip (no AT), hivol_putwrite, hivol_sideways_spread, leaps_bounce*.
+  - Survivorship: dividend_events, flagship_hold2 month 2 NaN; hivol_sideways_spread chain-cache universe; overlapping ~30 DTE holds compounded as non-overlapping.
+  - fip_veto full-sample ID tercile (documented); crash_meter onsets on non-QQQ days dropped; topn_dip_pick.stats DD (queued).
+- Not rerun.

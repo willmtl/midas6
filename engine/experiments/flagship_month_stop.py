@@ -1,5 +1,6 @@
-"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+"""Flagship in-month stop: daily flagship book (picks' adj paths, formation to next formation) from 2020-03, with a fixed or
+trailing stop per holding month (breach at close t, flat from close t+1 to the next formation) vs no stop; also the daily
+corr to the QQQ wheel."""
 import json
 import pandas as pd
 from engine import data
@@ -88,10 +89,11 @@ for name, d, a in (("no add", 0, 0),):
                 out.append(g.where(~hit, 0.0))
             books[f"stop {kind} {int(s * 100)}%"] = pd.concat(out).reindex(rf.index).fillna(0)
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series([1.0], [r.index[0] - pd.Timedelta(days=1)]), (1 + r).cumprod()])   # base before the first return
         o = []
-        for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+        for sl, se in ((slice(None), slice(None)), (slice(None, "2022-12-31"), slice(None, "2022-12-31")),
+                       (slice("2023-01-01", None), slice(e[:"2022-12-31"].index[-1], None))):   # 2023+ from the 2022 year-end close
+            st = stats(e[se])
             o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:24s} {' | '.join(o)}  off {(r == 0).mean() - (rf == 0).mean():.2f}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; stop exits at next close, no costs")

@@ -131,7 +131,7 @@ spy = data._cached("gpr/spy_tr", lambda: yf.download("SPY", start="1993-01-01", 
 put = pd.read_csv(data.ROOT / "cboe" / "PUT.csv", index_col=0, parse_dates=True).iloc[:, 0]
 r = pd.DataFrame({"spy": spy.pct_change(), "put": put.pct_change()}).reindex(idx).dropna()["2007":]  # PUT.csv daily from 2007
 c_ = cnt.reindex(r.index).shift(1).fillna(0)
-st = lambda s: {"CAGR %": ((1 + s).prod() ** (252 / len(s)) - 1) * 100, "Sharpe": sr(s), "max DD %": ((1 + s).cumprod() / (1 + s).cumprod().cummax() - 1).min() * 100}
+st = lambda s: {"CAGR %": ((1 + s).prod() ** (252 / len(s)) - 1) * 100, "Sharpe": sr(s), "max DD %": ((1 + s).cumprod() / (1 + s).cumprod().cummax().clip(lower=1) - 1).min() * 100}
 books = {"SPY": r.spy, "PUT": r.put, "50/50 daily": (r.spy + r.put) / 2,
          **{f"PUT while {k}+ families, else SPY": r.put.where(c_ >= k, r.spy) for k in (1, 2, 3)},
          "cash while 3+ families": r.spy.where(c_ < 3, 0)}
@@ -172,7 +172,7 @@ for name, s, ivs in (("SPY", spy, vix), ("QQQ", qqq, vxn.reindex(qqq.index).fill
         prem = K * np.exp(-rr * T) * Nc(-(d1 - v * T ** .5)) - S0 * Nc(-d1)
         csp = pd.Series((prem - np.maximum(K - S1, 0)) / K + rr * 7 / 365, d)
         wst = lambda x: {"CAGR %": ((1 + x).prod() ** (52 / len(x)) - 1) * 100, "Sharpe": x.mean() / x.std() * 52 ** .5,
-                         "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100}
+                         "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min() * 100}
         bk = {"shares": sh, "CSP always": csp, "50/50": (sh + csp) / 2,
               **{f"CSP while {k}+ families": csp.where(k_ >= k, sh) for k in (1, 2, 3)}}
         res = {(lab, era): wst(x[a:b]) for lab, x in bk.items()
@@ -196,7 +196,7 @@ def csp_week(s, ivs, m):
     prem = K * np.exp(-rr * T) * Nc(-(d1 - v * T ** .5)) - S0 * Nc(-d1)
     return pd.Series(S1 / S0 - 1, d), pd.Series((prem - np.maximum(K - S1, 0)) / K + rr * 7 / 365, d)
 wst = lambda x: {"CAGR %": ((1 + x).prod() ** (52 / len(x)) - 1) * 100, "Sharpe": x.mean() / x.std() * 52 ** .5,
-                 "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100}
+                 "max DD %": ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min() * 100}
 vq = vxn.reindex(qqq.index).fillna(vix.reindex(qqq.index) * (vxn / vix).median()).ffill()
 for m in (1.0, .85):
     sh, csp = csp_week(qqq, vq, m)

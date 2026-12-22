@@ -50,5 +50,7 @@ two = 0.5 * base + 0.5 * old.reindex(base.index).fillna(base)
 for per, sl in (("all", slice(None)), ("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
     for nm, r in (("1-month", base), ("2-month overlap", two)):
         s = r.set_axis(pd.to_datetime(r.index)).sort_index()[sl]
-        st = stats((1 + s).cumprod())
+        # formation-labelled: month i is realised at label i+1, base 1 at the first label (CAGR / DD need the base)
+        eq = (1 + s).cumprod().set_axis(pd.DatetimeIndex(list(s.index[1:]) + [s.index[-1] + pd.DateOffset(months=1)]))
+        st = stats(pd.concat([pd.Series([1.0], [s.index[0]]), eq]))
         print(f"  {per:9} {nm:15} CAGR {st['cagr']:+.1%} Sharpe {s.mean() / s.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}", flush=True)

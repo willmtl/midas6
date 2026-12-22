@@ -42,7 +42,7 @@ for n, x in sleeves.items():
     y = on_stack(x)
     comb = {w: stack + w * y for w in (0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3)}
     w, c = max(comb.items(), key=lambda t: sh(t[1][IS], 252))
-    dd = ((1 + x[IS.start:]).cumprod() / (1 + x[IS.start:]).cumprod().cummax() - 1).min()
+    dd = ((1 + x[IS.start:]).cumprod() / (1 + x[IS.start:]).cumprod().cummax().clip(lower=1) - 1).min()
     rows.append(dict(rule=n, IS=sh(x[IS]), OOS=sh(x[OOS]), dd=dd, corr=y.corr(stack), w=w,
                      comb_IS=sh(c[IS], 252), comb_OOS=sh(c[OOS], 252), comb_all=sh(c, 252)))
 T = pd.DataFrame(rows).sort_values('comb_IS', ascending=False).round(2)

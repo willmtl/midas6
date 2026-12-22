@@ -31,7 +31,7 @@ for tk in sorted(set(os.listdir(data.ROOT / 'chain_eod')) - ETFS):
 df = pd.DataFrame(rows, columns=['tk', 'd', 'rv', 'er', 'spread', 'spread mid', 'naked'])
 df['side'] = df.groupby('d').er.transform(lambda e: pd.qcut(e.rank(method='first'), 3, labels=False) if len(e) >= 3 else 1).map({0: 'sideways', 1: 'mid', 2: 'trending'})
 def st(m):
-    f = lambda m: "%6.2f / %5.2f / %6.2f" % (((1 + m).prod() ** (12 / len(m)) - 1) * 100, m.mean() / m.std() * 12 ** .5, ((1 + m).cumprod() / (1 + m).cumprod().cummax() - 1).min() * 100)
+    f = lambda m: "%6.2f / %5.2f / %6.2f" % (((1 + m).prod() ** (12 / len(m)) - 1) * 100, m.mean() / m.std() * 12 ** .5, ((1 + m).cumprod() / (1 + m).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(m)} | {f(m[:'2023'])} | {f(m['2024':])}"
 out = [DOC, f"trades {len(df)}, names {df.tk.nunique()}, months {df.d.nunique()}", f"{'':30s} all CAGR/Sharpe/DD         | IS 2020-23                 | OOS 2024+                  | trades  P(loss)  P(max loss)"]
 for side in ('sideways', 'mid', 'trending'):

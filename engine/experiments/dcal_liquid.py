@@ -37,5 +37,5 @@ for tk in sys.argv[1:] or ["QQQ"]:
         for k in range(5):
             print(f"   Q{k + 1} spread {sp[q == k].median():5.1%}: {row(r[q == k])}")
         for cut in (0.2, 0.4):
-            g = r[sp <= sp.quantile(cut)]
+            g = r[sp <= sp[sp.index < OOS].quantile(cut)]      # threshold from IS only (no OOS look-ahead)
             print(f"   gate tightest {cut:.0%}: IS {row(g[g.index < OOS])}\n{'':22}OOS {row(g[g.index >= OOS])}")
