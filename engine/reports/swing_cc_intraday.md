@@ -86,3 +86,11 @@ The rule above (earnings skipped) under three settlements. "wc" = worst change o
   trade change -2.4. 0.6% is the cliff (OOS negative), so 0.8% keeps a margin.
 - Stack effect (estimate, not simulated): the sleeve holds a trade at w/S of the account (0.2/5 = 4%), so +35 pt
   of summed trade return over 2020-23 is about +1.4% of account over 4 years. Small; it changes no stack verdict.
+
+## Early assignment and RSI-leg timing (`swing_cc_early.py`, `swing_cc_early.txt`)
+- Early assignment: no call of the final rule had an ex-dividend date inside its window with the call ITM at the close
+  before (Polygon dividends). Booked as assigned it would end the trade at the strike; zero cases, so IS +34.9 /
+  OOS +2.1 unchanged. The other early-exercise trigger (deep ITM, no extrinsic) is covered by the 15:50 buyback.
+- RSI > 78 leg alone (19 calls, cash shortcut): by sale hour 10:30 n 11 +2.4 (worst -0.8), 11:30 n 4 +1.7,
+  12:30 n 3 +1.1, 13:30 n 1 +0.2; by trade session 3: +0.8, 4: +0.9, 5+: n 15 +3.6. Positive everywhere, too few
+  calls to justify a timing filter: none added.

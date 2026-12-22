@@ -19,7 +19,7 @@ dn5, up5 = (r5 < 30) & (r5.shift() >= 30), (r5 > 30) & (r5.shift() <= 30)
 
 
 def wheel(trigger, run=False, buy=False, pd_=0.25, cd=0.20):
-    cash, sh, short, eq, log, inv = 1e6, 0, None, {}, [], 0
+    cash, sh, short, eq, log, inv, pend = 1e6, 0, None, {}, [], 0, False
     hold = mom if run is True else run                              # run: True = momentum, or a Series of no-call days
     for i, d in enumerate(sess):
         cash *= 1 + bt.rate.get(d, 0) / 252
@@ -30,9 +30,10 @@ def wheel(trigger, run=False, buy=False, pd_=0.25, cd=0.20):
             elif short["right"] == "C" and S[d] > k:
                 cash += k * 100 * n; sh -= 100 * n; log.append((d, "called away", k))
             short = None
-        if buy and not sh and short is None and i + 1 < len(sess) and not trigger(d):   # no signal: hold QQQ, never cash
-            f = sess[i + 1]; n = int(cash // (S[f] * 100)) * 100
-            cash -= n * S[f]; sh += n
+        if pend and not sh and short is None:                       # yesterday's no-signal buy fills at this close
+            n = int(cash // (S[d] * 100)) * 100
+            cash -= n * S[d]; sh += n
+        pend = buy and not sh and short is None and i + 1 < len(sess) and not trigger(d)   # no signal: hold QQQ, never cash
         if short is None and i + 1 < len(sess):
             right = ("C" if not (run is not False and hold.get(d, False)) else None) if sh else ("P" if trigger(sess[i]) else None)
             if right:

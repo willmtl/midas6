@@ -162,7 +162,8 @@ def hedge(t, bt, d, sh, sess, i):
         return 0, []
     k = min(np.searchsorted(sess, k1.expiration, side="right") - 1, len(sess) - 1)
     n = sh // 100; cost = (mid(k1) - mid(k2)) * 100 * n + 2 * FEE * n
-    return cost, [dict(k1=k1.name, k2=k2.name, exp=k1.expiration, exp_s=sess[k], exit=sess[min(i + H, k)], n=n, cost=cost, d0=d)]
+    xe = pd.Timestamp(k1.expiration)   # past the data end: exited at the last close at its quote, not settled at intrinsic
+    return cost, [dict(k1=k1.name, k2=k2.name, exp=k1.expiration, exp_s=xe if xe > sess[-1] else sess[k], exit=sess[min(i + H, k)], n=n, cost=cost, d0=d)]
 
 
 def hval(t, d, h):

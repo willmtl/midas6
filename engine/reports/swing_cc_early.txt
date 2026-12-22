@@ -1,0 +1,16 @@
+ex-div inside a call window, ITM the close before: []
+IS: sum after early assignment +34.9 big 52%
+OOS: sum after early assignment +2.1 big 50%
+RSI>78 leg by sale hour (day 5 = 5+):
+       n  sum  worst  worthless
+hour                           
+10    11  2.4   -0.8       81.8
+11     4  1.7    0.3       50.0
+12     3  1.1    0.3      100.0
+13     1  0.2    0.2      100.0
+RSI>78 leg by sale day (day 5 = 5+):
+      n  sum  worst  worthless
+day                           
+3     2  0.8    0.3      100.0
+4     2  0.9    0.4      100.0
+5    15  3.6   -0.8       73.3

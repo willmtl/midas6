@@ -47,6 +47,8 @@ def build():
     print(f"Loading candles + {BENCH}...", flush=True)
     bench_daily = load_candles([BENCH])
     midx = _monthly_close(bench_daily).index
+    if len(midx) and bench_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(midx[-1]):
+        midx = midx[:-1]   # drop a trailing PARTIAL month (data ends before that month's last business day)
     spy_m = bench_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)

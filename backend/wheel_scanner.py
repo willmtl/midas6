@@ -205,7 +205,9 @@ def run(limit=None):
         from collections import defaultdict
         pm = defaultdict(set)
         for mo in H.get("months", []):
-            d = str(mo.get("date", ""))[:7]
+            # formation-labelled: picked at the `date` month-end, held to `ndate` -> sell in the holding month only
+            nd = mo.get("ndate") or (pd.Timestamp(mo["date"]) + pd.offsets.MonthEnd(1)).date() if mo.get("date") else ""
+            d = str(nd)[:7]
             for p in (mo.get("picks") or []):
                 if p.get("ticker") and d:
                     pm[p["ticker"]].add(d)

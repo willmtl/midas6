@@ -13394,6 +13394,9 @@ Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), bu
 Full table: `engine/reports/analyst_trend.md`.
 
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+
+## 2026-12-22 D entry cost by time of day
+`dcal_tod.py`, QQQ, 104 Fridays 2022-2026, 1m NBBO: 4-leg half-spread / debit median 1.0% at 09:45, 0.8% 10:30, 0.8% 12:00, 0.7% 14:00, 0.8% 15:30, 2.4% at 15:50 (mean 3.6%, p90 9.0%). Same every year (15:50 mean 1.9-8.7% vs 0.7-0.9% mid-day). Run D at 15:30 (start of the live window), not later. The D backtests priced at the 16:15 close, so their natural-fill results understate D by roughly +0.6% (median) to +2% (mean) of debit per cycle (estimate). Report: `reports/dcal_tod.md`.
 - **Spike reason trait (2026-12-22):** 3,136 spikes labeled (Trends related queries + Haiku). Searched because of the stock (earnings_stock, n257, median -14.1%) or a merger (n34, -21.8%) fail most, negative both periods; deal_promo / recall_safety / bankruptcy_closing positive both periods at 60d but n 43-102 and negative at 180d 2016+. No tradable rule. Details docs/brand_search_research.md.
 
 ## (56) 2026-12-22 bug sweep: scripts 901-960 + ground_earnings, congress_study (3 agents) + None-exit guards
@@ -13536,6 +13539,7 @@ Left: wheel.py (core) clamps exp_s so every wheel-based script settles post-data
 - Skip sales with an earnings date in the 1-2 session window: IS +32.5 (ex-2020 +12.2), OOS +2.9 (7 calls); big-win share unchanged in every split.
 - Bar size (`swing_cc_size.py`): 2-bar move < 3%: all 21 IS / 3 OOS calls expired worthless; > 3%: 77% worthless, still +8.1 IS. No size filter. After a > 3% burst, bid 0.7-1%: n 18, +1.4, worst -3.0 (bid >= 1%: n 4, all worthless; no OOS, not adopted).
 - Settlement (`swing_cc_assign.py`): shares called away = IS -1.9 / OOS -5.3 (loses the run). Buying back ITM at the 15:50 ask on expiry day: +24.1 / +2.7. With bid >= 0.8%: +34.9 / +2.1, big-win share unchanged, worst trade change -2.4 -> final rule. Bid 0.6% is the cliff.
+- Early assignment (`swing_cc_early.py`): zero ex-div cases with the call ITM; RSI>78 leg positive at every sale hour and trade day (19 calls), no timing filter.
 - Stack: ~4% of account per sleeved trade -> about +1.4% over 2020-23; estimate only.
 - Caveats: few calls (OOS 6-7), 2020-heavy, 2026 negative, cash-settled shortcut, stack effect untested.
 
@@ -13724,6 +13728,39 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Not changed: the `ni > ni.shift(4)` trap guard on monthly panels. It is intentional ("~2 quarters ago", profitability_guard_study.py:94) and in the live flagship (survivorship_smallcap_study:1073, return_lab:86). About 100 studies copy it. A YoY version (shift(12)) would have to change everywhere together; needs user approval.
 - Reruns not done: the etf_flow/flow_accel studies (the split cache in the worktree container is empty) and any book reports.
 
+## (69) 2026-12-22 bug sweep pass 2: regressions + missed bugs in the 93 files of logs 65-68
+- Regression from (68): etf_flow_study split-adjusted ETF shares twice, because build() already applies the split factor. load_flow_shares now returns as-traded shares again; flow_accel_study adjusts once.
+- Partial Dec 2026 month dropped in:
+  - etf_flow_study, flow_accel_study
+  - putcall_overlay_study, regime_conditioning_study, sector_overlap_study
+  - sector_timing_study, short_interest_overlay/veto/standalone_study, short_side_study, short_candidate_study, short_volume_study
+  - sizing_sweep_study, speculative_sector_study
+  - volatility_regime_study.flagship_monthly (also fixes flagship_credit_stress)
+- sharpe3 rounds 20/21 used full-sample vol; they now use in-sample vol, like rounds 18/19. sharpe3_factors earnings-yield mcap now uses the as-traded close.
+- short_interest_veto_study picked its best veto on the full sample; it is now picked on the first half only.
+- ttt_common.fundamentals: TTM needed 5 consecutive reports (rolling(4) of the gaps). It now needs 4 (rolling(3)).
+- DD bases clipped to 1: swing_portfolio.sim, gap_who, gap_week_qqq.
+- v2_strategy (live, approved):
+  - A pick without 60d vol got weight 1 against ~1/vol for the others (near zero after normalising); it now gets the median inverse vol.
+  - The gated config now books cash only for sectors the bear gate actually blocked.
+- wheel_scanner flagship selector traded a pick in its formation (label) month; it now uses the holding month.
+- wheel_shock: spot and expiry close were split-adjusted against as-traded strikes; they are now x split_f. Existing jsonl rows for triggers before a split are wrong and need deleting and refetching.
+- qqq_wheel buy=True: shares were paid at the next close but marked at today's close; the buy now fills next session.
+- wheel_ideas_batch10: wings expiring after the data end raised KeyError; they are now skipped.
+- wheel_ideas_batch6: hedge expiries after the data end were clipped to the last session; they are now left open at their quote.
+- book_chart: a call that had expired worthless was still shown as open on "sold" rows.
+- Kept: strategy_covered_overlay marks sortino trades still open at the data end at the last close. A pass-2 edit that dropped them was reverted (mark-to-market is valid).
+- Left:
+  - wheel_scanner --selector value ranks on the latest P/B snapshot (look-ahead).
+  - qqq_wheel credits premium on d but uses day f's chain.
+  - sortinorsitechnique run_portfolio exits at the signal close, run_concentrated at the next close.
+  - strategy_g drops delisted names with a NaN forward return (minor survivorship).
+  - turnover_misstilt held-set and cost alignment.
+  - value_metric EV with NaN cash.
+  - sharpe3_factors groupby.last() mixes filings.
+  - pullback partial months / DD.
+  - Partial-month checks ignore exchange holidays.
+  - news_llm_category is celery-imported; the (68) fix there is outside the original approved list. Revert if unwanted.
 ## (66) 2026-12-22 things_to_try second pass: items 3, 6, 8, 9, 10, 59 + engineering
 
 - 3 market similarity (full, 12-feature analog sessions, 348 queries 2020-11/2026): 0/12 tests pass. Refuted. `ttt_3_market_similarity_full.md`

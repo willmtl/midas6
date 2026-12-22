@@ -38,7 +38,7 @@ def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
             op.remove(p); cash += p[2] * (1 + p[3] - cost) / P[d]   # proceeds free up for the next session, not this one
         prev = cash * P[d] + sum(p[2] * p[4].asof(d) for p in op); eq.append(prev); Pq = P[d]
     e = pd.Series(eq, spy.index)
-    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min(), e
+    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax().clip(lower=1) - 1).min(), e   # base 1 = start cash
 
 
 if __name__ == "__main__":
