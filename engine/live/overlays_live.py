@@ -117,7 +117,7 @@ def main():
     if pathlib.Path("STOP").exists():
         raise SystemExit("STOP file present: nothing done.")
     if args.live and not W.allowed(now.date()):
-        raise SystemExit(f"--live runs only 15:30-16:00 New York on weekdays (now {now:%a %H:%M}).")
+        raise SystemExit(f"--live runs only in the session's last 30 minutes (15:30-16:00 New York, 12:30-13:00 on early closes; now {now:%a %H:%M}).")
     ib = IB(); ib.connect(args.host, args.port, clientId=args.client)
     ib.reqMarketDataType(1)
     run(ib, args, now.date())
@@ -263,9 +263,9 @@ def run(ib, args, today):
         if p and c and p.contract.lastTradeDateOrContractMonth == c.contract.lastTradeDateOrContractMonth:
             lp, lc = near(ib, stk, "P", p.contract.strike, 30, today), near(ib, stk, "C", c.contract.strike, 30, today)
             if lp and lc:                                             # monthly long has $5 strikes only: short moved to it
-                ex7 = p.contract.lastTradeDateOrContractMonth
-                p = p if lp.contract.strike == p.contract.strike else opt(ib, "P", lp.contract.strike, ex7)
-                c = c if lc.contract.strike == c.contract.strike else opt(ib, "C", lc.contract.strike, ex7)
+                ex7 = p.contract.lastTradeDateOrContractMonth           # re-quoted either way: pick()'s snapshot is cancelled
+                p = opt(ib, "P", lp.contract.strike, ex7)               # and can be > 30 s old by now (send() needs fresh quotes)
+                c = opt(ib, "C", lc.contract.strike, ex7)
             if (lp and lc and p and c and lp.contract.strike == p.contract.strike and lc.contract.strike == c.contract.strike
                     and lp.contract.lastTradeDateOrContractMonth == lc.contract.lastTradeDateOrContractMonth
                     and lp.contract.lastTradeDateOrContractMonth > ex7):
@@ -282,9 +282,9 @@ def run(ib, args, today):
             print("D: no 0.15-delta put and call in one ~7-DTE expiry.")
 
     # A: bull put spread on held-share days
-    if held.get("A", 0) > 0 and exp_today("A") and spot < st["legs"]["A"]["legs"][0][2] * 1.005:
-        close("A", "short put near the money at expiry: no assignment")
-    if "A" not in st["legs"] and sh >= 100 and not wheel_call and not thin and 0 < eq < math.inf:
+    a_closed = held.get("A", 0) > 0 and exp_today("A") and spot < st["legs"]["A"]["legs"][0][2] * 1.005 \
+        and close("A", "short put near the money at expiry: no assignment")
+    if "A" not in st["legs"] and not a_closed and sh >= 100 and not wheel_call and not thin and 0 < eq < math.inf:
         s, lng = W.pick(ib, stk, "P", 0.10, spot, today, PUT_R), W.pick(ib, stk, "P", 0.02, spot, today, PUT_R)
         if s and lng and s.contract.lastTradeDateOrContractMonth == lng.contract.lastTradeDateOrContractMonth \
                 and s.contract.strike - lng.contract.strike >= 0.01 * spot:

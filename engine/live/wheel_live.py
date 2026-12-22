@@ -8,7 +8,7 @@ retain their collateral until closed or settled. Signals use the last completed 
 
 Orders are limit at mid, sent with deactivate=True: parked at IBKR, nothing executes until you transmit them in TWS or
 Client Portal (transmit=False orders would be lost on Gateway, which has no window). --dry places nothing.
---live --max USD transmits instead: only 15:30-16:00 New York on weekdays; each order sits at mid for 120 s (--reach x: steps
+--live --max USD transmits instead: only in a session's last 30 minutes (15:30-16:00 New York, 12:30-13:00 on early closes); each order sits at mid for 120 s (--reach x: steps
 x of the way to the far side over 90 s; 1 = the far side) and the rest is cancelled; a +roll sells the new put only once the buyback has filled;
 puts are capped at --max USD of strike notional; nothing trades if the spot is >10% from the last close or a file
 named STOP is in the working folder. --lev x sizes puts on x times the cash (margin account; refused when IBKR's
@@ -16,6 +16,7 @@ excess liquidity is under 20% of net liquidation). Cash is USD only (USD cash ba
 Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
   MAILTO=you@example.com
   45 15 * * 1-5  cd engine/live && docker compose run --rm wheel --live --max 210000   (TZ=America/New_York)
+  45 12 * * 1-5  same line: on a full session it exits before IB (outside the window); on an early close (13:00) it trades
 
   python wheel_live.py [--port 4002 (paper) | 4001 (live)] [--host 127.0.0.1] [--dry]
   with Gateway + IBC in Docker (engine/live/docker-compose.yml; .env holds IB_USER, IB_PASSWORD, TRADING_MODE,
@@ -60,9 +61,12 @@ def now_ny():
 
 
 def allowed(today):
+    """The session's last 30 minutes: 15:30-16:00 New York, 12:30-13:00 on early-close days (the backtest trades every close)."""
     now = now_ny()
-    return (not STOP.exists() and now.date() == today and CAL.is_session(today)
-            and dt.time(15, 30) <= now.time() < dt.time(16) and now < CAL.session_close(today))
+    if STOP.exists() or now.date() != today or not CAL.is_session(today):
+        return False
+    close = CAL.session_close(today)
+    return close - pd.Timedelta(minutes=30) <= now < close
 
 
 def fresh(t):
@@ -204,7 +208,7 @@ def draft(ib, args, action, n, t, why, today):
     if why_not:
         print(f"LOOP GUARD: {why_not}. {action} {n} {TK} {c.strike} {c.right} not sent."); return 0, 0.0
     print(f"{'ORDER' if args.live else 'DRAFT'} {action} {n} {TK} {c.lastTradeDateOrContractMonth} {c.strike} {c.right} @ {px} "
-          f"(bid {t.bid} ask {t.ask}{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks else ''}): {why}")
+          f"(bid {t.bid} ask {t.ask}{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks and t.modelGreeks.delta is not None else ''}): {why}")
     if args.dry:
         return n, px
     o = LimitOrder(action, n, px, tif="DAY", deactivate=not args.live, orderRef="wheel", account=args.account)
@@ -243,7 +247,7 @@ def main():
     if args.live and not args.max:
         ap.error("--live needs --max")
     if args.live and not allowed(now.date()):
-        raise SystemExit(f"--live runs only 15:30-16:00 New York on weekdays (now {now:%a %H:%M}).")
+        raise SystemExit(f"--live runs only in the session's last 30 minutes (15:30-16:00 New York, 12:30-13:00 on early closes; now {now:%a %H:%M}).")
     ib = IB(); ib.connect(args.host, args.port, clientId=args.client)
     ib.reqMarketDataType(1)
     run(ib, args, now.date())
@@ -365,7 +369,8 @@ def run(ib, args, today):
         if n <= 0:                                                    # negative cash (overlay debits) must not become a negative order
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
         f, _ = draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today)
-        if f and not args.dry:
+        # a parked draft returns 0: keep its spot at sale too, else the +roll check never runs on a put transmitted by hand
+        if not args.dry and (f or (not args.live and str(t.contract.conId) not in load())):
             save({k: v for k, v in load().items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid, today.isoformat())})
 
 
