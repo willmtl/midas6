@@ -433,3 +433,21 @@ print("corr all / OOS:", {t: (round(w.corr(U16[t]), 2), round(w["2023":].corr(U1
 print(f"XLE wheel corr with stack {w.corr(V['XLE down']):.2f} vs XLE underlying {w.corr(U16['XLE']):.2f}")
 eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
 print(f"eq-risk basket of the 14 underlyings: corr stack {w.corr(eb):.2f} (OOS {w['2023':].corr(eb['2023':]):.2f})")
+
+# round 17: real ETF wheel basket (14 non-correlated ETFs, "down" rule, ThetaData chains). weight picked on 2020-03..2022 only
+print("\n== round 17: ETF wheel basket on the round-4 pick ==")
+E6 = pd.read_csv("_wheel_div6.csv", index_col=0, parse_dates=True).pct_change().reindex(w.index).fillna(0)
+for k in E6:
+    c_, dd, sh = st(E6[k]); print(f"  {k:10} S{sh:5.2f} cagr {c_:6.1%} dd {dd:5.0%} corr stack {w.corr(E6[k]):.2f} p4 {p4.corr(E6[k]):.2f}")
+b6 = E6.mean(1)
+print(f"basket corr stack {w.corr(b6):.2f} p4 {p4.corr(b6):.2f} (OOS {p4['2023':].corr(b6['2023':]):.2f})"); line("ETF wheel basket", b6)
+ks = (0, .1, .25, .5, .75, 1, 1.5)
+for k in ks:
+    line(f"p4 + ETF basket {k}", p4 + k * b6)
+sr = lambda x: x.mean() / x.std() * 252 ** .5
+kb = max(ks, key=lambda k: sr((p4 + k * b6)["2020-03-03":"2022"]))
+pk = p4 + kb * b6
+print(f"IS-picked k {kb}: OOS S {sr(pk['2023':]):.2f} vs p4 {sr(p4['2023':]):.2f}; weekly OOS {sr(pk['2023':].resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f}")
+print("by year:", {y: round(sr(g), 2) for y, g in pk.groupby(pk.index.year)})
+for n in (5, 10):  # tails: drop the n best days of the blend, OOS
+    o = pk["2023":]; print(f"OOS minus {n} best days S {sr(o.drop(o.nlargest(n).index)):.2f} (p4 {sr(p4['2023':].drop(p4['2023':].nlargest(n).index)):.2f})")
