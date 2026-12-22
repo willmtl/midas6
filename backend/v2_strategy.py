@@ -101,7 +101,7 @@ def build():
                 use = ld or cands
                 gated_out = gate and not (pd.notna(etf_t12.loc[date, etf]) and etf_t12.loc[date, etf] > 0)
                 if not use or gated_out:
-                    if gate:
+                    if gated_out:                       # an empty sector is skipped in every config, only a gated one is cash
                         picks.append(RF_M); ws.append(np.nan)   # cash slot under bear gate (weighted as an average slot below)
                     continue
                 pick = pb.loc[date, use].idxmin()
@@ -109,11 +109,13 @@ def build():
                 if r is None or not np.isfinite(r):
                     continue
                 w = 1.0
-                if weight == "invvol" and pd.notna(volp.loc[date, pick]) and volp.loc[date, pick] > 0:
-                    w = 1.0 / volp.loc[date, pick]
+                if weight == "invvol":                  # -1 = no 60d vol yet: gets the median invvol weight below, not 1.0 vs ~1/vol
+                    w = 1.0 / volp.loc[date, pick] if pd.notna(volp.loc[date, pick]) and volp.loc[date, pick] > 0 else -1.0
                 picks.append(float(r)); ws.append(float(w))
             if picks:
-                w = np.array(ws); s = ~np.isnan(w)
+                w = np.array(ws); m = w < 0; ok = ~np.isnan(w) & ~m
+                w[m] = np.median(w[ok]) if ok.any() else 1.0
+                s = ~np.isnan(w)
                 w[s] = w[s] / w[s].mean() if s.any() else w[s]; w[~s] = 1.0; w = w / w.sum()   # invvol weights on a 1/N scale
                 rets.append(float(np.dot(w, picks))); spies.append(float(sp))
         return _stats(rets, spies)

@@ -262,7 +262,7 @@ def fundamentals():
     gap4 = (F.period_end - g.period_end.shift(4)).dt.days
     ok4 = gap4.between(330, 400)
     gap1 = (F.period_end - g.period_end.shift(1)).dt.days
-    consec = g.period_end.transform(lambda s: s.diff().dt.days.between(75, 105).astype(float).rolling(4).sum()) == 4
+    consec = g.period_end.transform(lambda s: s.diff().dt.days.between(75, 105).astype(float).rolling(3).sum()) == 3   # 4 reports = 3 quarterly gaps
     F["rev_yoy"] = (F.revenue / g.revenue.shift(4) - 1).where(ok4 & (g.revenue.shift(4) > 0))
     F["rev_acc"] = F.rev_yoy - F.groupby("ticker").rev_yoy.shift(1).where(gap1.between(75, 105))
     for c in ["net_income", "operating_cash_flow"]:

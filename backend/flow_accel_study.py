@@ -66,7 +66,7 @@ def build():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
-    midx = etf_m.index
+    midx = etf_m.index[etf_m.index <= max(d.index.max() for d in etf_daily.values())]  # drop the partial last month
     price_accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
 
