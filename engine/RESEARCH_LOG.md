@@ -13319,3 +13319,6 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
 - 68 the earnings jump inflates 20d realised vol for exactly 20 sessions.
 - Needs ThetaData: 19-22, 40, 41, 47-58, 61, 63-67, option parts of 62/68.
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+
+## 2026-12-22 D entry cost by time of day
+`dcal_tod.py`, QQQ, 104 Fridays 2022-2026, 1m NBBO: 4-leg half-spread / debit median 1.0% at 09:45, 0.8% 10:30, 0.8% 12:00, 0.7% 14:00, 0.8% 15:30, 2.4% at 15:50 (mean 3.6%, p90 9.0%). Same every year (15:50 mean 1.9-8.7% vs 0.7-0.9% mid-day). Run D at 15:30 (start of the live window), not later. The D backtests priced at the 16:15 close, so their natural-fill results understate D by roughly +0.6% (median) to +2% (mean) of debit per cycle (estimate). Report: `reports/dcal_tod.md`.
