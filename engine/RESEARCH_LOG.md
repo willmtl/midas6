@@ -14242,3 +14242,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - `fundamentals.py`: NY date; None annual_revenue print crash.
 - Open: dividend-adjusted closes used as as-traded (needs unadjusted source); avail_date still bad at ingest (api/tasks.py EODHD filing_date, fetch_financial_history.py).
 - Rerun: TrendStudy / factor_lab / lowpb and other users of _pit_monthly_panel / prepare_pit_metrics. Flagship unchanged (repairs its own dates). Live unaffected.
+
+## (113b) 2026-12-22 bug sweep: avail_date at ingest (LIVE backend)
+- `api/tasks.py` EODHD fundamentals import: filing_date < period_end + 10d (impossible) now stored as period_end + 90d, same as the no-date fallback. EDGAR path (`fetch_financial_history.py`) uses real SEC filed dates; left as is.
+- Action: re-run the EODHD fundamentals import to rewrite existing rows (reads already repaired by log 113). Restart celery worker.

@@ -1822,6 +1822,8 @@ def import_eodhd_fundamentals(tickers=None, only_missing=True, yf_fallback=True)
                 avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=90)
             except Exception:
                 avail = pe_d + timedelta(days=90)
+            if avail < pe_d + timedelta(days=10):   # EODHD often gives filing_date <= period end (look-ahead)
+                avail = pe_d + timedelta(days=90)
             tot_debt = _num(b.get("shortLongTermDebtTotal"))
             if tot_debt is None:
                 lt = _num(b.get("longTermDebt")); st = _num(b.get("shortTermDebt"))
