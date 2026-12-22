@@ -49,3 +49,17 @@ class BrandTicker(models.Model):
     # owner per period since 2004, oldest first: [{"from": "2017-06-13", "ticker": "VZ", "company": "Verizon"}, ...];
     # ticker "" while private or not US-traded. Each period runs until the next one's "from".
     owners = models.JSONField(default=list)
+
+
+class SpikeWhy(models.Model):
+    """Why a rising query spiked: Trends' rising related queries around the spike week, and a reason label (Claude
+    Haiku). Rows are queued by engine/experiments/brand_successes.py (grp: success / failure / middle at 60d)."""
+    query = models.CharField(max_length=300)
+    week = models.DateField()
+    brand = models.CharField(max_length=200)
+    grp = models.CharField(max_length=10)
+    related = models.JSONField(null=True)  # [[query, rise], ...]; null = not fetched yet
+    reason = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        unique_together = [("query", "week")]

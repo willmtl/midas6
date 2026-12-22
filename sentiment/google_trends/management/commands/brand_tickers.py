@@ -35,7 +35,7 @@ class Command(BaseCommand):
     help = "Fill BrandTicker for every new brand from searches and videos"
 
     def handle(self, **_):
-        known = set(BrandTicker.objects.exclude(owners=[]).values_list("brand", flat=True))
+        known = set(BrandTicker.objects.values_list("brand", flat=True))   # owners [] = model did not know: not re-asked
         brands = sorted((set(QueryBrand.objects.exclude(brand="").values_list("brand", flat=True))
                          | set(Video.objects.exclude(main_brand="").values_list("main_brand", flat=True))) - known)
         for i in range(0, len(brands), GROUP):
@@ -46,7 +46,9 @@ class Command(BaseCommand):
             out = next((c["input"] for c in msg["content"] if c["type"] == "tool_use"), {"brands": []})  # Opus: no forced tool_choice
             got = {b["brand"]: b for b in out["brands"] if isinstance(b, dict) and b.get("brand") in group}
             rows = []
-            for b in got:  # brands missing from the answer stay unmapped, retried next run
+            if msg.get("stop_reason") == "tool_use":   # complete answer: a brand left out is one the model doesn't know
+                rows += [BrandTicker(brand=b) for b in group if b not in got]
+            for b in got:
                 try:
                     owners = sorted(({"from": date.fromisoformat(o["from"]).isoformat(), "ticker": o["ticker"].upper().strip()[:10],
                                       "company": o["company"][:200]} for o in got[b]["owners"]), key=lambda o: o["from"])

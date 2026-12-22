@@ -66,8 +66,9 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Prompt now includes films, TV shows, games and apps (brand = studio / franchise owner). Test on 99 no-brand
   queries (2026-12-22): every Minions query -> Illumination, Jurassic World Dominion -> Universal Pictures,
   'chick fil a gay' -> Chick-fil-A; people, places, news stay no brand. `query_brands --relabel` re-asks the no-brand
-  queries (rows updated, not deleted). The study's results above predate this: rerun after the relabel and
-  `brand_tickers`.
+  queries (rows updated, not deleted). Relabel done 2026-12-22 (2 batches, 59,467 queries): no brand 59,967 -> 51,460
+  (8,507 newly branded; all Minions queries -> Illumination). 6,763 brands, 3,019 new for `brand_tickers` (Opus, running).
+  The study's results above predate this: rerun after `brand_tickers`.
 
 ## Download operations (2026-12-21)
 - `sentiment` service start: the network was not up yet, so every outgoing call in the daily loop (transcripts,
@@ -78,10 +79,44 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Haiku labels (batch msgbatch_01GnVa49Wv3imvhqiDQKbpov): 364 of 367 labeled, 3 failed (retried next run).
   The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
 
+- `brand_tickers` after the relabel (2026-12-22): 3,203 brands asked, mapped 3,744 -> 4,538; 2,322 still without owners.
+  Opus leaves out brands it doesn't know (test group of 20 obscure brands: 2 answered, both private), and those were
+  re-asked (paid) every run. Now a complete answer saves the left-out ones with owners [] ("model did not know"), not re-asked.
+- Study crash after the new mappings: a ticker's close held None / 0 (object dtype, ZeroDivisionError in `broken()`).
+  Prices now cast to numbers; a zero or missing close counts as a bad print in `broken()`. Scan: `data.bars` returns
+  object-dtype prices for some tickers (AVG, SRR, RLRN, HSH, ARXT; others empty), with no None/0 in adj_close itself.
+
+## Why people searched (sources tested 2026-12-22)
+- Google Trends rising related queries for the brand in a 3-week window around the spike, through the IPRoyal proxy:
+  works for old weeks. chipotle 2015-10-25..2015-11-14 -> 'chipotle e coli', 'chipotle outbreak' (Breakout).
+- `spike_why` (2026-12-22): table `google_trends_spikewhy` (migration 0007). `brand_successes.py` queues every
+  60d success, every failure and 1,000 random others; the command fetches top + rising related queries for the week
+  before to the week after through IPRoyal (6 tries), then Haiku (batch) picks one reason: launch, scandal,
+  recall_safety, outage, earnings_stock, deal_promo, merger, bankruptcy_closing, lawsuit_regulation, ad_event,
+  viral_meme, seasonal, other. The study then shows reason as a trait.
+- EODHD news by ticker: nothing for CMG 2015-11 or RT 2009-03; AMC 2021-01 only generic headlines. Not usable before ~2018.
+
+## What the successes have in common (`brand_successes.py`, 2026-12-22, after relabel + brand_tickers)
+Report `engine/reports/brand_successes.txt`. 11,108 events with 60d data (last spike week 2026-09-14: later ones lack
+60 trading days), 10,650 with 180d. Success = vs SPY >= +20%, failure <= -20%. Edge = success % - failure %, per period.
+- 60d: success 9.8%, failure 9.6%, median -0.8%. 180d: 19.1% / 22.1%, median -2.4%.
+- Period dominates: before 2016 edge +3.1 (60d) / +4.7 (180d); 2016+ -2.5 / -10.6. Almost every trait is positive
+  before 2016 and negative after: no trait other than hindsight EPS holds in both halves at 180d.
+- Successes come with failures: volatility Q5 21.1% succ / 22.0% fail; Q1 calmest 2.5 / 1.7. Price < $5: 27.8 / 16.5
+  (edge +22.2 before 2016, -6.4 2016+). Momentum Q1 worst and Q5 best both 13-15% each way. Pure plays 12.3 / 13.0.
+  The successes are wild, cheap names, not better ones.
+- Consistently negative both periods: price > $100 (edge -3.8 / -3.9 at 60d, -8 / -13 at 180d); query words
+  'airlines', 'flight', 'status' (outages/delays).
+- Positive both periods (60d only, small n): words 'com' (138), 'recall' (73), 'menu' (144), 'login' (79); EPS beat
+  next report (hindsight, not tradable) +5.6 / +2.4; EPS miss 2016+ -11.7.
+- Repeat winners NFLX 17, ANF 13, NTDOY 12, AAPL 11, AMZN 11: big-name volatility, not a pattern.
+- Verdict: no tradable trait. Reason (why people searched) pending: first `spike_why` run hit the stack restart
+  (`failed to resolve host 'db'`); rerunning.
+
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy
   route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired
   the Trending page in 2025), and the web search has no date-range filter, so past weeks' top videos need the Data API.
 - `interest` refetches brands with no data every run (wastes requests only).
-- `brand_tickers` re-asks Opus every run for brands it left out.
+- (fixed 2026-12-22) `brand_tickers` re-asked Opus every run for brands it left out.
 - No unit test for `broken()`.
