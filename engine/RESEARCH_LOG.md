@@ -14237,3 +14237,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 
 ## (103) 2026-12-22 new-stream screen (engine/reports/stack_new_streams.md)
 - Bar for OOS 3: uncorrelated stream with OOS Sharpe >= 1.5. 18 new candidates (ETH/SOL trend, leveraged-ETF decay shorts, sector/country momentum, factor ETFs, PIT factors, QQQ trend in calm VIX): none clears it; best lift 0.98 of 2.24 needed. OOS ceiling stays 2.60 (half spread) / 2.77 (mid).
+
+## (104) 2026-12-22 options-stream screen (engine/reports/stack_opt_streams.md)
+- 22 QQQ/SPY option streams at natural fills (1DTE strangles/condors/butterflies/short calls, weekly ratios, call spreads, 30DTE calm-up long calls, tail puts): none clears the OOS-3 bar; best QQQ weekly put ratio 1x2 lifts mix OOS 2.60 -> 2.64. Calm-up long calls fix 2024 (1.6-1.9) but lose elsewhere OOS.
+- Fix: engine/experiments/_run_cached.py passes data._cached final arg (main changed its signature).
