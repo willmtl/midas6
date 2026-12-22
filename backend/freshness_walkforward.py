@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WALK-FORWARD the freshness variants — does each one's edge PERSIST out-of-sample, or is it carried by
 one lucky (concentrated) stretch? Runs every freshness selection variant, then slices its monthly return
-series into first/second half, thirds, per-year, reporting vs-SPY + win rate per slice. A robust edge
+series into first/second half and per-year, reporting vs-SPY + win rate per slice. A robust edge
 beats SPY in BOTH halves and most years; a concentration mirage shows a huge half and a weak/negative one.
 Settles drop_fading (+319% concentrated, 5 names) vs drop_stale_and_fading (+214%, Sharpe 1.45, 8 names).
 -> BacktestResult[freshness_walkforward] + JSON.
@@ -50,6 +50,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     mom6 = etf_m.pct_change(6)

@@ -31,7 +31,7 @@ def _dd(returns):
     if not len(returns):
         return 0.0
     eq = np.cumprod(1 + np.asarray(returns, float))
-    return float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    return float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
 
 
 def _stats(r, spy):
@@ -66,6 +66,8 @@ def _load():
 def build():
     close = _load()
     monthly = close.resample("ME").last()
+    if pd.offsets.BMonthEnd().rollforward(close.index.max()).normalize() > close.index.max().normalize():
+        monthly = monthly.iloc[:-1]                       # current month is partial: never book it as a full month
     sec = [s for s in SECTORS if s in monthly.columns]
     accel = monthly[sec].pct_change(3) - monthly[sec].pct_change(3).shift(3)
     fwd = monthly.pct_change().shift(-1)              # next-month return aligned at month t

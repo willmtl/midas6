@@ -37,6 +37,9 @@ def build():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     stock_daily = load_candles(all_holds)
@@ -68,7 +71,7 @@ def build():
 
     # 1) flagship picks with forward 3-month return
     picks = []
-    for i in range(9, len(midx) - 1):
+    for i in range(9, len(midx) - FWD_M):                # full FWD_M-month horizon only (no truncated last picks)
         date = midx[i]
         top = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
         held = set()
@@ -77,7 +80,7 @@ def build():
             if not p:
                 continue
             held.add(p)
-            r = _ret_delist(px[p], date, midx[min(i + FWD_M, len(midx) - 1)])
+            r = _ret_delist(px[p], date, midx[i + FWD_M])
             if r is not None and np.isfinite(r):
                 picks.append({"date": date, "ticker": p, "fwd": float(r)})
     print(f"{len(picks)} flagship picks; forecasting quarterly revenue (SARIMA) per pick...", flush=True)

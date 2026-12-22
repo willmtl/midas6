@@ -131,7 +131,7 @@ def _replay(trades, wmap, stop):
         total = round((eq[-1] - 1) * 100, 1)
         sd = rets.std(ddof=1) if len(rets) > 1 else 0
         sharpe = round(float(rets.mean() / sd * np.sqrt(BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-        peak = np.maximum.accumulate(eq)
+        peak = np.maximum(np.maximum.accumulate(eq), 1.0)     # start capital 1.0 is the first peak
         dd_series = (eq - peak) / peak
         trough_i = int(dd_series.argmin())
         peak_i = int(np.argmax(eq[:trough_i + 1])) if trough_i > 0 else 0
