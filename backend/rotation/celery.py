@@ -283,10 +283,8 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.run_analyst_revision",
         "schedule": crontab(hour=22, minute=8),
     },
-    "rotation-picks-regime-nightly": {  # opt-in blend+200MA-regime COPY of the live basket (kept for comparison)
-        "task": "api.celery_tasks.run_rotation_picks_regime",
-        "schedule": crontab(hour=22, minute=9),
-    },
+    # rotation-picks-regime-nightly removed: nothing reads ROTATION_REGIME, so it re-ran the live basket into
+    # BacktestResult[rotation_picks] 2 min after the real run (no separate comparison was ever produced).
     "live-conviction-nightly": {        # score live basket 0-5, tag perfect plays — after picks — 22:12 UTC
         "task": "api.celery_tasks.run_live_conviction",
         "schedule": crontab(hour=22, minute=12),

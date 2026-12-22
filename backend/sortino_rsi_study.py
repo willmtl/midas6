@@ -69,6 +69,7 @@ def main():
 
     sortino = rel_sortino_vs_bench(ret, spy_ret, WIN)                     # relative Sortino(WIN) vs SPY
     rsi_sort = wilder_rsi(sortino.ffill().fillna(0.0), RSI_N)             # RSI(RSI_N) of that Sortino
+    rsi_sort = rsi_sort.where(scl.notna())   # no stale ffilled values on days a name has no close (delisted names)
     print(f"built panels: rel-Sortino{WIN} + RSI{RSI_N}-of-Sortino  shape={rsi_sort.shape}  "
           f"names_with_data={int(rsi_sort.notna().any().sum())}", flush=True)
 

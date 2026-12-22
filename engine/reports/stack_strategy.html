@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>QQQ wheel stack: strategy and results</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1d1d1f;background:#fafafa}
+h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;background:#fff}
+th,td{border:1px solid #ddd;padding:5px 8px;text-align:right}th{background:#f0f0f3}td:first-child,th:first-child{text-align:left}
+tr.pick td{background:#e8f5e9;font-weight:600}tr.grp td{background:#f0f0f3;font-weight:600;text-align:left}
+.leg{background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px 14px;margin:10px 0}
+.note{color:#555;font-size:13px}.warn{background:#fff4e5;border-left:4px solid #f0a020;padding:8px 12px}
+</style></head><body>
+<h1>QQQ wheel stack: strategy and results</h1>
+<p class="note">2026-12-22. Backtest from 2020-03, daily marks, fees and slippage included, margin interest included ("all-in").
+IS = 2020-03 to 2023-12, OOS = 2024+. Numbers are CAGR % / max drawdown % / Sharpe. Source: <code>engine/reports/stack_after_expiry_rule.md</code>.</p>
+
+<h2>1. The strategy</h2>
+<p>Everything trades QQQ. The stack is <b>wheel + a × held-shares put spread + c × weekly calendar + m × monthly put spread</b>.</p>
+<div class="leg"><b>Wheel (always 1x)</b>: sell 7-day 0.20-delta puts; on weak days sell 0.50-delta calls. If assigned, hold the
+shares and sell calls until called away. A put whose roll buy-back would land on its expiry day is left to expire; the next put
+is sold the next session (rule adopted 2026-12-22).</div>
+<div class="leg"><b>Held-shares put spread (a)</b>: while shares are held, a put spread protects them. a = 1 or 1.5 times size.
+This leg is what pushes cash need over 100% of equity.</div>
+<div class="leg"><b>Weekly double calendar (c)</b>: each week sell the near-week put and call at 0.15 delta, buy the same strikes
+~30 days out. About 1% of equity debit per unit. Earns from the faster decay of the near legs and from volatility rising.
+<b>VIX gate</b>: open a new calendar only if the previous day's VIX close is above the threshold (13 to 18).</div>
+<div class="leg"><b>Monthly put spread (m)</b>: buy a put 2% below the price, sell one 8% below, 30 days. Re-bought after a +3%
+rally; profit taken at 4x the debit. The crash hedge. m = 1 or 2 times size (1x = one equity's notional).</div>
+<p><b>Mixed in (section 5), outside the stack:</b></p>
+<div class="leg"><b>4%-day swing sleeve</b>: after a stock's 4% up day, buy the pullback (pullback10 entry); 5 slots × 6% of
+equity, funded from the stack while a trade is open. Exit at +20% or after 21 days.</div>
+<div class="leg"><b>Shell short book</b>: short shell companies flagged by the auditor scan, $5+, 2% of equity a trade, held 126
+sessions, hedged with SPY. 20% or 30% of the account; borrow fee 0% or 20% a year tested.</div>
+
+<h2>2. Results: no extra margin vs borrows</h2>
+<table>
+<tr><th>variant</th><th>all</th><th>IS Sharpe</th><th>OOS Sharpe</th><th>2021+ Sharpe</th><th>peak cash need (+ debits)</th><th>days over cap (+ debits)</th></tr>
+<tr class="grp"><td colspan="7">No extra margin (need ≤ 100%)</td></tr>
+<tr><td>wheel alone</td><td>31.5 / -10.5 / 1.77</td><td>1.83</td><td>1.68</td><td>1.70</td><td>1.03x</td><td>0%</td></tr>
+<tr class="grp"><td colspan="7">Borrows (need &gt; 100%), a = 1</td></tr>
+<tr><td>c3 a1 m1, calendars every week (live)</td><td>45.4 / -11.2 / 2.31</td><td>2.40</td><td>2.19</td><td>2.18</td><td>1.16x (1.20x)</td><td>24.9% (34.8%)</td></tr>
+<tr class="pick"><td>c3 a1 m1, calendars VIX&gt;13</td><td>46.3 / -9.2 / 2.37</td><td>2.48</td><td>2.23</td><td>2.25</td><td>1.16x (1.20x)</td><td>24.9% (34.8%)</td></tr>
+<tr><td>c4 a1 m2, calendars VIX&gt;13</td><td>48.4 / -10.7 / 2.44</td><td></td><td></td><td></td><td>1.16x (1.22x)</td><td>24.9% (38.1%)</td></tr>
+<tr class="grp"><td colspan="7">Borrows (need &gt; 100%), a = 1.5</td></tr>
+<tr><td>c5 a1.5 m2, calendars VIX&gt;13</td><td>55.2 / -11.2 / 2.49</td><td>2.60</td><td>2.35</td><td>2.32</td><td>1.23x (1.31x)</td><td>34.2% (43.9%)</td></tr>
+<tr class="pick"><td>c6 a1.5 m2, calendars VIX&gt;13</td><td>57.8 / -12.0 / 2.51</td><td>2.61</td><td>2.39</td><td>2.33</td><td>1.23x (1.32x)</td><td>34.2% (48.4%)</td></tr>
+<tr><td>c6 a1.5 m2, calendars every week</td><td>55.7 / -17.1 / 2.40</td><td>2.46</td><td>2.32</td><td>2.19</td><td>1.23x (1.32x)</td><td>34.2% (48.4%)</td></tr>
+</table>
+<p class="note">Cash need = wheel puts or shares + held-shares put spread widths, as a multiple of equity. Cap = equity + one put
+(100 × QQQ). Calendars and spreads need a margin account (spread margin) at every size.</p>
+<p><b>Cash need check:</b> the first figure counts only the wheel and the held-shares put spread. The figure in brackets adds
+the monthly put spread's debit (m × 1.08% of equity on average while open) and the calendar debits (c × 1%, every day, an
+upper bound). With debits, the live sizes peak at 1.20x and are over the cap 34.8% of days; c6 a1.5 m2 peaks at 1.32x, over
+the cap 48.4% of days. Margin interest on these debits is already charged in the results on share-held days.</p>
+
+<h2>3. VIX gate threshold (c6 a1.5 m2)</h2>
+<table>
+<tr><th>calendars only when VIX &gt;</th><th>all</th><th>IS Sharpe</th><th>OOS Sharpe</th></tr>
+<tr><td>13</td><td>57.8 / -12.0 / 2.51</td><td>2.61</td><td>2.39</td></tr>
+<tr><td>14</td><td>56.9 / -12.0 / 2.48</td><td>2.66</td><td>2.26</td></tr>
+<tr><td>15</td><td>57.3 / -12.2 / 2.51</td><td>2.67</td><td>2.29</td></tr>
+<tr><td>16</td><td>56.9 / -11.9 / 2.51</td><td>2.69</td><td>2.27</td></tr>
+<tr><td>17</td><td>53.8 / -11.1 / 2.47</td><td>2.60</td><td>2.29</td></tr>
+<tr><td>18</td><td>53.3 / -10.0 / 2.47</td><td>2.67</td><td>2.20</td></tr>
+</table>
+<p>A plateau from 13 to 18, not a single lucky threshold. 13 has the best OOS; higher thresholds fit IS better but not OOS.</p>
+
+<h2>4. Gap risk (overnight -20% on the worst day)</h2>
+<table>
+<tr><th>variant</th><th>-10% gap</th><th>-20% gap</th><th>-20% at 1.25x</th><th>equity left / 25% maintenance</th></tr>
+<tr><td>c3 a1 m1, VIX&gt;13 (live sizes)</td><td>-8.3%</td><td>-23.3%</td><td>-33.6%</td><td>58.0% / 27.6%</td></tr>
+<tr><td>c6 a1.5 m2, VIX&gt;13</td><td>-8.8%</td><td>-31.4%</td><td>-41.9%</td><td>47.6% / 29.0%</td></tr>
+</table>
+<p class="note">Shortcut: the gap charges 1% of equity per calendar.</p>
+
+<h2>5. Mixed with the 4%-day swing sleeve and the shell short book</h2>
+<p class="note">Source: <code>engine/reports/stack_mix_new.md</code>. CAGR / Sharpe / DD. Daily rebalance (shortcut).</p>
+<table>
+<tr><th>row</th><th>live sizes c3 a1 m1 VIX&gt;13: all</th><th>IS Sharpe</th><th>OOS CAGR / Sharpe</th><th>c6 a1.5 m2 VIX&gt;13: all</th><th>IS Sharpe</th><th>OOS CAGR / Sharpe</th></tr>
+<tr><td>stack alone</td><td>46.4 / 2.37 / -9.2</td><td>2.48</td><td>43.6 / 2.23</td><td>57.9 / 2.51 / -12.0</td><td>2.61</td><td>55.4 / 2.39</td></tr>
+<tr><td>+ 4% sleeve</td><td>49.5 / 2.47 / -9.8</td><td>2.57</td><td>45.3 / 2.33</td><td>60.7 / 2.66 / -12.0</td><td>2.79</td><td>56.7 / 2.50</td></tr>
+<tr><td>+ sleeve + shells 20%, fee 0%</td><td>48.5 / 2.85 / -7.6</td><td>3.08</td><td>40.0 / 2.53</td><td>57.5 / 3.02 / -8.8</td><td>3.27</td><td>48.9 / 2.68</td></tr>
+<tr><td>+ sleeve + shells 30%, fee 0%</td><td>47.9 / 2.96 / -8.0</td><td>3.19</td><td>37.4 / 2.64</td><td>55.8 / 3.13 / -9.5</td><td>3.37</td><td>45.0 / 2.79</td></tr>
+<tr><td>+ sleeve + shells 20%, fee 20%</td><td>46.9 / 2.76 / -7.6</td><td>2.97</td><td>39.2 / 2.49</td><td>55.8 / 2.94 / -9.4</td><td>3.16</td><td>48.0 / 2.65</td></tr>
+<tr class="pick"><td>+ sleeve + shells 30%, fee 20%</td><td>45.4 / 2.82 / -8.4</td><td>3.01</td><td>36.2 / 2.56</td><td>53.1 / 3.00 / -10.4</td><td>3.20</td><td>43.7 / 2.72</td></tr>
+</table>
+<p>Correlation to the stack: sleeve 0.15-0.29, shells 0.03-0.04. By year (30% shells, fee 20%), every year is positive; 2024 is the
+weakest (9.5% live sizes, 7.0% c6). The sleeve adds about +0.1 Sharpe and +3 CAGR in IS and OOS. The shells add the jump to ~3 and
+cut drawdown, but cost 6-12 pts of CAGR in OOS because the shell book is weaker since 2024.</p>
+
+<h2>5b. Calendar at real fills; stack without calendar and shells</h2>
+<p class="note">Source: <code>engine/reports/stack_cal_fill.md</code>. Fill cost = share of the bid-ask spread paid at entry and exit (0 = mid, 1 = natural). CAGR / DD / Sharpe.</p>
+<table>
+<tr><th>variant</th><th>mid</th><th>half spread</th><th>natural</th><th>OOS Sharpe mid / half / natural</th></tr>
+<tr><td>c0 a1 m1 (no calendar)</td><td>39.3 / -9.3 / 2.15</td><td>same</td><td>same</td><td>1.95</td></tr>
+<tr><td>c3 a1 m1 VIX&gt;13</td><td>46.2 / -10.9 / 2.35</td><td>42.4 / -10.9 / 2.18</td><td>38.6 / -11.0 / 2.02</td><td>2.18 / 1.97 / 1.74</td></tr>
+<tr><td>c6 a1.5 m2 VIX&gt;13</td><td>57.1 / -13.8 / 2.47</td><td>49.0 / -15.0 / 2.18</td><td>41.3 / -16.1 / 1.87</td><td>2.30 / 1.91 / 1.50</td></tr>
+</table>
+<table>
+<tr><th>no calendar, no shells</th><th>all CAGR / Sharpe / DD</th><th>IS CAGR / Sharpe</th><th>OOS CAGR / Sharpe</th></tr>
+<tr><td>wheel + 4% sleeve</td><td>35.0 / 1.87 / -10.5</td><td>38.0 / 1.93</td><td>31.1 / 1.80</td></tr>
+<tr><td>c0 a1 m1</td><td>39.3 / 2.15 / -9.3</td><td>42.8 / 2.29</td><td>34.8 / 1.95</td></tr>
+<tr class="pick"><td>c0 a1 m1 + 4% sleeve</td><td>42.6 / 2.26 / -9.9</td><td>47.2 / 2.40</td><td>36.8 / 2.06</td></tr>
+</table>
+<div class="warn">At natural fills the calendar loses money: c3 is below no calendar. Break-even is about 0.85 of the spread. Trade it only with patient limit orders near mid; otherwise drop it and run c0 a1 m1.</div>
+
+<h2>6. Recommendation and caveats</h2>
+<p><b>Go live with c3 a1 m1 and calendars only when VIX &gt; 13</b> (46.3 / -9.2 / 2.37). Use c6 a1.5 m2 (2.51) only if the
+margin account can take a -31% to -42% hit on a -20% gap. Adding the 4% sleeve and 30% shell shorts lifts live sizes to
+2.82 Sharpe with DD -8.4 (OOS 2.56), at -1 CAGR overall and -7 CAGR in OOS.</p>
+<div class="warn"><ul>
+<li>The expiry-day roll rule's gain is mostly 2021 (+8 pts) and 2026 (+21 pts); flat 2022-2025.</li>
+<li>The backtest sells the new put at the expiry close; live sells it the next session. Not modelled.</li>
+<li>Every stack variant borrows; only the plain wheel stays within cash. With debits counted, c6 a1.5 m2 is over the cash cap about half the days.</li>
+<li>No unit test covers the expiry-day branch.</li>
+<li>Mix: daily rebalance assumed; shell short borrow fees above 20% not tested; shell trades and bars from the 2026-12-20 cache.</li>
+</ul></div>
+</body></html>

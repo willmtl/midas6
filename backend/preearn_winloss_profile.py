@@ -112,7 +112,7 @@ def main():
                 prev_up = np.nan
                 if i > 0:
                     tp = tpos[i - 1]
-                    if 0 <= tp - 1 and tp + 1 < n and np.isfinite(close[tp - 1]) and np.isfinite(close[tp + 1]) and close[tp - 1] > 0:
+                    if 0 <= tp - 1 and tp + 1 <= a and np.isfinite(close[tp - 1]) and np.isfinite(close[tp + 1]) and close[tp - 1] > 0:
                         prev_up = 1.0 if (close[tp + 1] / close[tp - 1] - 1.0) > 0 else 0.0
                 # pb / prof at entry
                 pbv = prof = np.nan

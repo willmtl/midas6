@@ -83,6 +83,7 @@ def build():
     def Rf(p):
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
+    px_x = px.ffill()                    # exit price: a name delisted mid-hold keeps its last close (not dropped)
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
     trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
@@ -134,9 +135,9 @@ def build():
                 continue
             for lab, H, mny, dte in VARIANTS:
                 j = i + H
-                if j >= len(midx) or pd.isna(px.loc[midx[j], pick]):
+                if j >= len(midx) or pd.isna(px_x.loc[midx[j], pick]):
                     continue
-                ret = float(px.loc[midx[j], pick] / S0 - 1)
+                ret = float(px_x.loc[midx[j], pick] / S0 - 1)
                 if mny is None:
                     out[lab].append(ret)
                     continue

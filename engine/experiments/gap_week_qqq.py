@@ -15,7 +15,7 @@ ERAS = [('1999', '2008'), ('2009', '2019'), ('2020', '2020'), ('2021', '2023'), 
 def stats(r):
     r = r.dropna()
     eq = (1 + r).cumprod()
-    return eq.iloc[-1] ** (52 / len(r)) - 1, r.mean() / r.std() * np.sqrt(52), (eq / eq.cummax() - 1).min()
+    return eq.iloc[-1] ** (52 / len(r)) - 1, r.mean() / r.std() * np.sqrt(52), (eq / eq.cummax().clip(lower=1) - 1).min()
 
 
 def fmt(s):

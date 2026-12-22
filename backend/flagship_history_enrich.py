@@ -157,7 +157,7 @@ def main():
     best_picks = sorted(all_picks, key=lambda x: -x["ret"])[:20]
 
     # buy-and-hold-till-TODAY per name: return from the FIRST purchase-month close to the latest close
-    # (never sold). Uses split/div-adjusted closes; delisted names -> to their last traded price.
+    # (never sold). Uses split-adjusted, price-only closes (no dividends); delisted names -> to their last traded price.
     import pandas as pd
     from seq_fundamental_study import load_candles
     _cands = load_candles(list(by_stock.keys()))

@@ -122,6 +122,50 @@ Report `engine/reports/brand_successes.txt`. 11,108 events with 60d data (last s
   Negative both periods: earnings_stock (searched because the stock moved: the move is already in), merger,
   lawsuit_regulation, scandal. Positive both at 60d: deal_promo, recall_safety, bankruptcy_closing (n 43-102, all
   turn negative or mixed at 180d in 2016+). Only `other` positive both periods at 180d. Too few events for a rule.
+- Relabel with one-line `why` (2026-12-22, batch msgbatch_014WdK7jmM6ChsqetRaoNWAT, 3,128 of 3,151; 271 "-" = no
+  event known). Categories shifted; edge 60d before 2016 / 2016+: earnings_stock (262, median -15.2) -2.9/-10.6, merger
+  (37, -23.6) -47.1/-20.0, lawsuit_regulation (52) -13.0/-6.9 negative both; bankruptcy_closing (47, median +19.4)
+  +16.0/+18.2, recall_safety (35) +18.8/+5.3, other (457) +13.4/+4.1 positive both; deal_promo flipped to -6.9 in 2016+.
+  Same verdict: n too small, 180d 2016+ mostly negative. Bug: the study's raw insert left `why` null (NotNullViolation)
+  so one rerun silently reported the old table; fixed.
+- Top 1% winners with their why: Ruby Tuesday 2009 (store closings/coupons), AMC 2020-12 and 2021-04 (meme squeeze),
+  GameStop 2020-11 (PS5 launch), AIG 2009-02 (bailout), Party City 2020 (Halloween; COVID closures), Scripps 2009
+  (Spelling Bee). The winners are crashed sub-$5 stocks in 2009 / 2020 rebounds: the search reason is unrelated.
+
+## Buying on the spike day (`spike_day_entry.py`, 2026-12-22)
+Sentiment `spike_day` fetches daily Trends (US, all categories) for each event's query, 30 days before to 37 after
+the spike week (table `google_trends_spikeday`, migration 0009); spike day = highest daily value inside the week.
+8,234 of 11,335 fetched in the first pass (the run stopped when deck-stack lost the app; resumed); 7,601 events
+with a spike day. Spike weekday: Sat 1,421, Sun 1,390, Fri 1,327 ... Mon 675 (weekend spikes buy Monday anyway).
+60d vs SPY %, median / mean / mean ex top 1% / win %:
+| entry | all | before 2016 | 2016+ | breakout |
+|---|---|---|---|---|
+| spike-day close | -0.42 / +0.50 / -0.64 / 48.6 | +0.66 / +1.76 / +0.73 / 52.0 | -1.71 / -0.68 / -1.90 / 45.5 | -1.14 / -1.56 / -2.32 / 46.8 |
+| next-day close | -0.49 / +0.44 / -0.66 / 48.5 | +0.82 / +1.83 / +0.84 / 52.6 | -1.81 / -0.85 / -2.03 / 44.8 | -1.27 / -1.17 / -1.95 / 47.1 |
+| Monday after week | -0.55 / +0.43 / -0.66 / 48.6 | +0.91 / +1.91 / +0.86 / 52.5 | -1.77 / -0.93 / -2.07 / 45.0 | -1.02 / -1.14 / -1.89 / 46.4 |
+- Spike-day close to Monday entry, stock vs SPY: median +0.00%, mean +0.04%. No move to catch between the spike and
+  the weekly list. Success / failure rates within 0.4 points across entries.
+- Verdict: entry timing doesn't matter; the weekly list loses nothing. (The earlier offset test's better
+  "hindsight" Mondays came from moves before the spike, which caused the searches.)
+
+## Short holds and 5-day continuation (`short_hold.py`, 2026-12-22)
+Report `engine/reports/short_hold.txt`. vs SPY %, median / mean ex top 1%, against the same names on random Mondays:
+| hold | baseline | all spikes | before 2016 | 2016+ |
+|---|---|---|---|---|
+| 5d | -0.07 / -0.27 | -0.07 / -0.26 | -0.04 / -0.15 | -0.12 / -0.36 |
+| 10d | -0.13 / -0.34 | -0.16 / -0.38 | -0.03 / -0.13 | -0.32 / -0.60 |
+| 20d | -0.31 / -0.52 | -0.19 / -0.49 | +0.25 / -0.03 | -0.66 / -0.90 |
+- Groups (growth band, category, reason; n >= 50 per period) positive on median AND mean ex top 1% in both periods:
+  10d 0 of 31; 20d 2 of 31 (category 78 +0.20 / +0.22 in 2016+, reason other +0.32 / +0.34): what chance gives in 31
+  tests, and under half a percent.
+- Rose in the first 5 days -> keeps rising? No. Buying at day 5 (after seeing the move), day 5 -> 20 vs SPY median:
+  first 5d > +5%: -0.68 (before 2016 -0.72, 2016+ -0.65); 0..+5%: -0.08; -5..0%: -0.21; <= -5%: -0.19. The biggest
+  5-day risers do worst afterwards (mild reversal), in both periods.
+- Verdict: no 10-20 day edge. The "some look good" ones are the random half of a coin flip around SPY.
+- MCD 'home alone meal' 2026-11-30: data had ex5 +4.5%, ex10 -2.3%; only the dashboard HTML was stale (built
+  2026-12-21 18:07, manual). New `brand-dashboard` compose service rebuilds it daily (starts once pushed to main).
+- EODHD answered `HTTP 402 Payment Required` for a fresh MCD price request (2026-12-22): API quota or plan limit;
+  cached prices still work. If it persists, prices stop updating.
 
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy

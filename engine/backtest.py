@@ -23,6 +23,21 @@ IV_MODEL = os.environ.get("IV_MODEL", "bs")   # 'tree': IBKR-style 100-step Amer
 
 # ---------------------------------------------------------------- market data per ticker
 
+# OCC-adjusted series in the cached chains: from this day every strike listed before it reappears shifted (QQQ 400 -> 399.78),
+# next to newly listed standard strikes. Keyed by original strike: marks a contract held across the change, never picked anew.
+STRIKE_ADJ = {"QQQ": (pd.Timestamp("2023-12-27"), -0.22)}
+
+
+def split_adjusted(tk, ch):
+    """(standard rows, adjusted rows re-keyed to their original strike) of a chain frame."""
+    if tk not in STRIKE_ADJ or ch.empty:
+        return ch, ch.iloc[:0]
+    d0, off = STRIKE_ADJ[tk]
+    k0 = (ch.strike - off).round(2)                                # the strike as originally listed
+    grid = lambda k: (k * 2).round(6) % 1 == 0                     # standard strikes sit on the $0.50 grid
+    a = (ch.date >= d0) & ~grid(ch.strike) & grid(k0)
+    return ch[~a], ch[a].assign(strike=k0[a])
+
 class Ticker:
     def __init__(self, tk, spy_adj, cfg, years):
         self.tk = tk
@@ -37,7 +52,9 @@ class Ticker:
             wha_w=ind.weekly_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_weekly_len)
         ).join(ind.weekly(a, spy_adj, cfg.stock))
         dv = data.dividends(tk)
-        self.divs = {pd.Timestamp(d): float(x) for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"])}
+        self.divs = {}   # ex-date -> total cash; a regular + special paid on one ex-date are both owed
+        for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"]):
+            self.divs[pd.Timestamp(d)] = self.divs.get(pd.Timestamp(d), 0.0) + float(x)
         sp = data.splits(tk)
         self.splits = {pd.Timestamp(d): f_to / f_from for d, f_from, f_to in
                        zip(sp["execution_date"], sp["split_from"], sp["split_to"])}
@@ -50,6 +67,8 @@ class Ticker:
         self.sidx = {d: i for i, d in enumerate(sessions)}
         ch = pd.concat([data.chain_eod(tk, y) for y in years], ignore_index=True)  # QUOTE=15:50: chain_at NBBO
         ch = ch[(ch.bid >= 0) & (ch.ask > 0) & (ch.ask >= ch.bid)]
+        ch, adj = split_adjusted(tk, ch)
+        self.adj = {d: g.reset_index(drop=True) for d, g in adj.groupby("date")}
         self.chain = {d: g.reset_index(drop=True) for d, g in ch.groupby("date")}
         self.bt = None
         self._surf = {}
@@ -62,9 +81,12 @@ class Ticker:
 
     def quote(self, day, right, strike, exp):
         g = self.chain.get(day)
-        if g is None:
+        if g is None and day not in self.adj:   # 2023-12-27/28: every QQQ row is adjusted, no standard chain that day
             return None
-        m = g[(g.right == right) & (g.strike == strike) & (g.expiration == exp)]
+        m = None if g is None else g[(g.right == right) & (g.strike == strike) & (g.expiration == exp)]
+        if (m is None or m.empty) and day in self.adj:   # held across an OCC strike adjustment: its series now trades as the adjusted one
+            a = self.adj[day]
+            m = a[(a.right == right) & (a.strike == strike) & (a.expiration == exp)]
         if m.empty:
             return None
         bid, ask = float(m.bid.iloc[0]), float(m.ask.iloc[0])
@@ -393,7 +415,9 @@ class Backtest:
                 t = self.t[s.tk]
                 if nxt is not None and nxt in t.splits:
                     q = t.quote(d, s.right, s.strike, s.expiration)
-                    P.buy_back(d, s, q[1] if q else max(0.0, (s.strike - spot[s.tk]) * (1 if s.right == "P" else -1)))
+                    px = spot[s.tk] if math.isfinite(spot[s.tk]) else last.get(s.tk, math.nan)   # no bar: carried close
+                    if q or math.isfinite(px):                         # neither quote nor any close: keep the short
+                        P.buy_back(d, s, q[1] if q else max(0.0, (s.strike - px) * (1 if s.right == "P" else -1)))
                 elif s.right == "C" and nxt in t.divs and spot[s.tk] > s.strike:
                     q = t.quote(d, "C", s.strike, s.expiration)
                     if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid

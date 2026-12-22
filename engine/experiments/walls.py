@@ -25,7 +25,7 @@ def stats(x):
 def perf(r):
     r = r.dropna()
     return f"CAGR {((1 + r).prod() ** (252 / len(r)) - 1) * 100:5.1f}% Sh {r.mean() / r.std() * np.sqrt(252):4.2f} " \
-           f"DD {((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100:5.1f}%"
+           f"DD {((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100:5.1f}%"
 
 
 def split(df, f):

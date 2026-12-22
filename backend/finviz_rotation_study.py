@@ -101,7 +101,7 @@ def _max_drawdown(rets):
     if not rets:
         return 0.0
     eq = np.cumprod([1 + r for r in rets])
-    peak = np.maximum.accumulate(eq)
+    peak = np.maximum(np.maximum.accumulate(eq), 1.0)   # base 1.0: a first-month loss is a drawdown
     return float((eq / peak - 1).min() * 100)
 
 
@@ -398,7 +398,7 @@ def build():
             def _bm(w):
                 r = np.array([(1 - w) * etfm[d] + w * fvm[d] for d in cd])
                 tot = (np.prod(1 + r) - 1) * 100; sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0
-                eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100; return tot, sh, dd
+                eq = np.cumprod(1 + r); dd = ((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100; return tot, sh, dd
             e = np.array([etfm[d] for d in cd]); et = (np.prod(1 + e) - 1) * 100; esh = e.mean() / e.std(ddof=1) * np.sqrt(12)
             fv = np.array([fvm[d] for d in cd]); corr = float(np.corrcoef(e, fv)[0, 1])
             print(f"\n  BLEND with ETF flagship (common {len(cd)}mo {cd[0]}..{cd[-1]}; monthly-return corr {corr:+.2f}):", flush=True)

@@ -90,5 +90,5 @@ for col in ('pnl1m', 'pnl'):
     yrs = (ret.index[-1] - ret.index[0]).days / 365.25
     parts = " ".join(f"{n} {sh(ret[m]):.2f}" for n, m in (('IS', ret.index.year <= 2023), ('OOS', ret.index.year >= 2024)))
     print(f"[{'1-min marks' if col == 'pnl1m' else '1-second'}] P&L {x[col].mean():+.3f} pts/condor, "
-          f"CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+.1f}% Sharpe {sh(ret):.2f} ({parts}) DD {100 * (eq / eq.cummax() - 1).min():.1f}%")
+          f"CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+.1f}% Sharpe {sh(ret):.2f} ({parts}) DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():.1f}%")
     print("   by year %: " + " ".join(f"{y}:{100 * ((1 + r).prod() - 1):+.1f}" for y, r in ret.groupby(ret.index.year)))

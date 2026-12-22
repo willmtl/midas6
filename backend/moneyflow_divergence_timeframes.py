@@ -162,6 +162,8 @@ def run_book(P, ind, regime, hold, cost_bps, cols=None, min_n=5, member=None):
             cur = set(nm); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
             cost = turn * 2 * cost_bps / 1e4 / hold; turns.append(turn); prev = cur
         else:
+            if prev:                                          # book goes to cash: charge the exit side too
+                cost = cost_bps / 1e4 / hold
             prev = set()
         held.append(len(nm)); tr.append(nm)
         k = len(tr) - 1; r = 0.0

@@ -18,7 +18,7 @@ for lab in SP:
     spike.iloc[pos[pos >= 0]] = 1
 vq = df.vol20.expanding(250).rank(pct=True)  # point-in-time vol percentile
 LAYERS = {"under 200d": df.below200 == 1, "over 200d": df.below200 == 0, "10y +0.75 in 6m": df.rates_up == 1,
-          "vol20 top third": vq > 2 / 3, "vol20 bottom third": vq < 1 / 3, "spike in 40d": spike.rolling(40, min_periods=1).max() == 1,
+          "vol20 top third": vq > 2 / 3, "vol20 bottom third": vq < 1 / 3, "spike in 40d": spike.shift(fill_value=0).rolling(40, min_periods=1).max() == 1,   # flags sit on the session before the event
           "under 200d & 10y rising": (df.below200 == 1) & (df.rates_up == 1)}
 COLS = ["n", "indep n", "P up %", "median end %", "P dip 5% %", "+5% first %", "-5% first %"]
 pd.set_option("display.width", 250)

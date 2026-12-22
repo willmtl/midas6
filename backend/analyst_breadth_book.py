@@ -122,6 +122,7 @@ def main():
         return rr, nc, na
 
     ctar = pd.DataFrame({tk: consensus_target(tk) for tk in tickers})
+    ctar = ctar * close_m / price_basis.as_traded_close(close_m)       # nominal targets -> adjusted-close basis (as book #2)
     mag = (ctar - ctar.shift(3)) / close_m.where(close_m > 0)
     RR, NC, NA = {}, {}, {}
     for tk in tickers:

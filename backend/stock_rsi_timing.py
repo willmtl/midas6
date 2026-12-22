@@ -62,7 +62,7 @@ def main():
             continue
         n += 1
         last = c.iloc[-1] if c.index[-1] < data_end else np.nan   # delisted: hold at the last close, don't drop
-        fret = {h: c.shift(-h).fillna(last) / c - 1 for h in HORIZONS}
+        fret = {h: c.shift(-h - 1).fillna(last) / c.shift(-1) - 1 for h in HORIZONS}   # cross known at close t -> enter next session
         for ev in events:
             m = ((rsi > thr[ev]) & (rsi.shift(1) <= thr[ev])).fillna(False)
             for h in HORIZONS:

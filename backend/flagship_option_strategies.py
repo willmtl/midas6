@@ -3,7 +3,7 @@
 (2022-09+, optionable), BS-price every structure from OptionSnapshot.atm_iv (FRICTIONLESS: no bid/ask, no skew -> an
 optimistic upper bound; a structure that fails here is dead). Hold ~1mo to expiry (terminal payoff). Build an EW
 portfolio of each and compare vs holding the STOCK.
-LONG-LEVERAGE (return on cash outlay/premium): deep-ITM/ITM/ATM/OTM calls, bull call spread, LEAPS-style (3mo).
+LONG-LEVERAGE (return on cash outlay/premium): deep-ITM/ITM/ATM/OTM calls, bull call spread (no LEAPS leg is run).
 OTHER: risk reversal (synthetic long), covered call (caps tail), cash-secured put (income).
 Saves BacktestResult[flagship_option_strategies]. NOTE: ignoring skew flatters the short-put structures (RR/CSP) most.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/flagship_option_strategies.py"""

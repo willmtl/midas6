@@ -372,7 +372,7 @@ def main():
                 run(bt, f"wing -{w * 100:.0f}%, sold under {th:.2f} delta", wing=(w, on), WSELL=th)
                 ws = pd.DataFrame(L.get("ws", []))
                 if len(ws):
-                    lost = sum(max(x.k - S[x.exp_s], 0) * 100 * x.n for x in ws.itertuples())
+                    lost = sum(max(x.k - S[x.exp_s], 0) * 100 * x.n for x in ws.itertuples() if x.exp_s in S.index)   # expiry past the data end: still open, not counted
                     print(f"      {len(ws)} wings sold, recovered ${ws.bid.sum():,.0f}, payout given up ${lost:,.0f}")
 
 

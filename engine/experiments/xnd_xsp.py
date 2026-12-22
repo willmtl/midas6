@@ -137,6 +137,8 @@ def far(d, k):
     return r if abs(r.strike / k - 1) <= 0.01 else None
 
 def bid(d, h):
+    if d > h["exp"]:                                                # lapsed before this sale: intrinsic at its expiry close
+        return max(h["k"] - Q[sess[np.searchsorted(sess, h["exp"], side="right") - 1]], 0)
     g = chain('QQQ', d)
     r = g[(g.expiration == h["exp"]) & (g.strike == h["k"])] if g is not None else g
     return r.bid.iloc[0] if r is not None and len(r) else max(h["k"] - Q[d], 0)
@@ -147,7 +149,7 @@ for e in ent.itertuples():
     l = leg('QQQ', e.f, e.exp, 0.95 * e.k, 0.015)
     if l is not None:
         wk["cost"] += e.n * 100 * l.ask + FEE * e.n; pw = e.n * 100 * max(l.strike - Q[e.exp_s], 0)
-        flow += [(e.f, "wing", pw - e.n * 100 * l.ask - FEE * e.n)]
+        flow += [(e.f, "wing", -e.n * 100 * l.ask - FEE * e.n), (e.exp_s, "wing", pw)]   # payoff on the expiry close
         wk["pay"] += pw; wk["n"] += 1; wk["itm"] += pw if e.qloss > 0 else 0
     if h is not None and h["exp"] < e.exp:                          # would lapse before this short put: sell it now
         v = h["n"] * 100 * bid(e.f, h) - FEE * h["n"]; lg["pay"] += v; flow += [(e.f, "long", v)]; h = None

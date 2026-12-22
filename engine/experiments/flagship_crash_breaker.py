@@ -62,6 +62,7 @@ for name, d, a in (("no add", 0, 0),):
         lvl *= book.iloc[-1]
     e = pd.concat(eq)
     e = e[~e.index.duplicated(keep="last")]
+    e = pd.concat([pd.Series(1.0, [pd.Timestamp(q.date.min())]), e])   # base 1 at the first formation: keep day one's return
     r0 = e.pct_change().dropna()
     books = {"base": r0}
     for etf in ("SPY", "QQQ"):
@@ -74,7 +75,7 @@ for name, d, a in (("no add", 0, 0),):
             books[f"{etf} {x:.0%} out"] = r0.where(~out, 0) - first * 0.001
     print(f"out days {[(k, int((v == 0).sum())) for k, v in books.items()]}", flush=True)
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [pd.Timestamp(q.date.min())]), (1 + r).cumprod()])   # base 1: CAGR / DD from the start
         out = []
         for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
             x = e[sl] if sl.start is None else e["2020-12-31":]   # OOS levels from the 2020 close: keep the first 2021 return

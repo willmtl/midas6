@@ -70,7 +70,7 @@ def build():
     as_traded = price_basis.as_traded_close(px)
     mktcap = as_traded * P["shares_outstanding"]
     pb = mktcap / P["total_equity"].where(P["total_equity"] != 0)
-    ev = mktcap + P["total_debt"].fillna(0) - P["cash_and_equivalents"].fillna(0)
+    ev = mktcap + P["total_debt"] - P["cash_and_equivalents"]   # missing debt/cash -> EV NaN (falls back to P/B), not a fake 0
     ev_ebit = ev / P["operating_income"].where(P["operating_income"] > 0)
     fcf_yield = P["free_cash_flow"] / mktcap.where(mktcap > 0)
     earnings_y = P["net_income"] / mktcap.where(mktcap > 0)

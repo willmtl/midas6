@@ -91,7 +91,7 @@ def main():
             continue
         d = pd.Timestamp(e["action_date"])
         p = s.index.searchsorted(d, side="right") - 1
-        if p < 0 or p - T_ENTRY < 0:
+        if p < 0 or p - T_ENTRY < 0 or (d - s.index[p]).days > 7:   # stale: candles end before the action date
             continue
         entry, exit_ = s.index[p - T_ENTRY], s.index[p - T_EXIT]
         if exit_ <= entry:

@@ -125,7 +125,9 @@ def main():
                     for N in NS:
                         if i - N < 0:
                             continue
-                        prior = [reac[i - k] for k in range(1, N + 1)]
+                        # a prior reaction ends at close[tp+1]; only usable if known by the entry close a
+                        prior = [reac[i - k] if (tpos[i - k] is not None and tpos[i - k] + 1 <= a) else np.nan
+                                 for k in range(1, N + 1)]
                         prior = [x for x in prior if np.isfinite(x)]
                         if len(prior) < N:      # require full N history
                             continue

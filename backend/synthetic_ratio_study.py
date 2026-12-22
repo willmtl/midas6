@@ -4,7 +4,7 @@
 move — i.e. does an RS-line signal time rotation INTO that sleeve? Daily AND weekly bars (user 2026-09-21).
 
 Indicators on the ratio:
-  • rsi10_oscross / rsi14_oscross — Wilder RSI crosses UP through 35 (RS turning up from a relative-low)
+  • rsi{10,14}_os{20,30}          — Wilder RSI crosses UP through 20 / 30 (OS_LEVELS; RS turning up from a relative-low)
   • ha_flip_up                    — Heikin-Ashi candle flips red->green on the ratio (RS trend change up)
 Forward measures per signal: ETF absolute return, and ratio (relative) return, over several horizons. Compared to the
 UNCONDITIONAL baseline (all bars) so we see if the signal adds. Pooled across all sleeves; t-stats + win-rates + n.

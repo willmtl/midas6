@@ -98,7 +98,7 @@ def leg_pnl(m, start, end=None):
 
 def metrics(e):
     r_ = e.pct_change().dropna(); yrs = (e.index[-1] - e.index[0]).days / 365.25
-    dd = e / e.cummax() - 1; mo = e.resample('ME').last().pct_change().dropna()
+    dd = e / e.cummax().clip(lower=1) - 1; mo = e.resample('ME').last().pct_change().dropna()
     g, l = r_.clip(lower=0).sum(), -r_.clip(upper=0).sum()
     down = r_[r_ < 0]; c = (e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1
     return dict(cagr=100 * c, dd=100 * dd.min(), sharpe=r_.mean() / r_.std() * 252 ** .5, omega=g / l,
@@ -120,7 +120,7 @@ if __name__ == '__main__':
                         ('stack no A', lambda: stack(m, a, b, '3DH'))):
             x = metrics(f())
             out.append(f"| {lab} | {book} | " + " | ".join(f"{x[k]:.2f}" for k in ('cagr', 'dd', 'sharpe', 'omega', 'sortino', 'cvar5m', 'martin', 'worst_day', 'worst_month')) + " |")
-        e = stack(m, a, b); dd = e / e.cummax() - 1; tr = dd.idxmin(); pk = e[:tr].idxmax()
+        e = stack(m, a, b); dd = e / e.cummax().clip(lower=1) - 1; tr = dd.idxmin(); pk = e[:tr].idxmax()
         legs = {lg: stack(m, a, b, rest) for lg, rest in (('A', '3DH'), ('3D', 'AH'), ('H', 'A3D'))}
         out.append(f"  max-DD window {pk.date()}..{tr.date()} ({100 * dd.min():.1f}%); drop with each leg removed: "
                    + ", ".join(f"no {lg} {100 * (x[tr] / x[pk] - 1):.1f}%" for lg, x in legs.items())

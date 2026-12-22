@@ -32,7 +32,7 @@ def collect():
             b = c[i] / c[i - 2] - 1.0
             if b >= BURST and VOL_LO <= vol[i] <= VOL_HI and dv[i] >= DVOL and c[i] > 0:
                 trades.append((idx[i].value, idx[i + H].value, c[i + H] / c[i] - 1.0, b))
-    trades.sort()
+    trades.sort(key=lambda t: t[0])     # by entry time only: a full-tuple sort breaks ties on the realised return
     return trades, got
 
 

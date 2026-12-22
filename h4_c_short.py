@@ -44,7 +44,7 @@ def _asof(st, tk, d, fields):
     rec = st.get(tk)
     if not rec:
         return None
-    i = bisect.bisect_right(rec[0], d) - 1
+    i = bisect.bisect_left(rec[0], d) - 1          # strictly before d: d's EOD snapshot is unknown at an intraday entry
     return {f: rec[1][f][i] for f in fields} if i >= 0 else None
 
 

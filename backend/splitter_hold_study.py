@@ -10,7 +10,7 @@ low-debt, $5M floor, div_2x, month-end, hold 1mo). Every month a TARGET name is 
   - "runs": consecutive months a name stayed the pick (= how long we actually held before rotating out)
 
 Answers: (a) does extending the hold on these names beat the 1mo rotation? (b) entry/exit dates per run.
-Uses as-traded P/B for RANKING (honest), adjusted close for RETURNS (correct total return).
+Uses as-traded P/B for RANKING (honest), split-adjusted close for RETURNS (price-only: dividends not included).
 -> BacktestResult[splitter_hold] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/splitter_hold_study.py
 """

@@ -50,6 +50,11 @@ def main():
         rsi = wilder_rsi(ohlc4(df), LEN).to_numpy(float)
         sr, sp = (ref.reindex(idx, method="ffill")[k].to_numpy(float) for k in ("srsi", "spy"))
         cl = c.to_numpy(float)
+        # delisted (last bar >5 SPY sessions before the data end): +h horizons past the last bar exit at the last close
+        # (SPY over the same window) instead of going NaN; horizons past the global data end stay NaN
+        dead = int(spy.index.searchsorted(idx[-1])) < len(spy) - 5
+        fx = lambda ei, h: (ei + h if ei + h < n else n - 1 if dead and int(spy.index.searchsorted(idx[ei])) + h < len(spy)
+                            else None)
         dvol = (c * df["Volume"]).rolling(20).mean().to_numpy(float)
         thirty, fifty = np.full(n, 30.0), np.full(n, 50.0)
         rules = {"rs-cross": (cross(rsi, sr), cross(sr, rsi)),
@@ -63,7 +68,7 @@ def main():
                     continue
                 rows.append(dict(v=name, tk=tk, date=idx[ei], hold=end - ei, open=xi < 0,
                                  rt=(cl[end] / cl[ei] - 1) * 100, exs=(cl[end] / cl[ei] - sp[end] / sp[ei]) * 100,
-                                 **{f"f{h}": (cl[ei + h] / cl[ei] - sp[ei + h] / sp[ei]) * 100 if ei + h < n else np.nan
+                                 **{f"f{h}": (cl[x] / cl[ei] - sp[x] / sp[ei]) * 100 if (x := fx(ei, h)) is not None else np.nan
                                     for h in HZ}))
 
     t = pd.DataFrame(rows)

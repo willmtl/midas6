@@ -10,12 +10,13 @@ METHOD (point-in-time, observational):
     / non-US / no-candle names).
   - Monthly calendar comes from the candle history (month-end closes).
   - PIT ENTRY on report_date (PUBLIC disclosure) — a buy only becomes actionable once disclosed,
-    so a name enters the book at the first month-end >= its report_date, NEVER on transaction_date.
+    so a name enters the book at the first month-end session AFTER its report_date, NEVER on
+    transaction_date.
   - HOLD window: a disclosed name stays in the book for `hold_months` months after it becomes
     known, then drops unless re-disclosed. Each rebalance month the book = every name disclosed
     in the trailing `hold_months` months.
-  - Equal-weight the book; realize each name's NEXT-month return (delisted / NaN names drop from
-    the basket that month); roll monthly. Compare to SPY over the identical months.
+  - Equal-weight the book; realize each name's NEXT-month return (a name delisted mid-month exits
+    at its last trade via _ret_delist); roll monthly. Compare to SPY over the identical months.
 
 Strategies:
   1. follow_all_buys   — every stock with a disclosed BUY in the trailing window.
@@ -53,6 +54,7 @@ from pathlib import Path  # noqa: E402
 import config  # noqa: E402
 from seq_fundamental_study import load_candles  # noqa: E402
 from studies import _tstat_from_returns  # noqa: E402
+from trend_stock_studies import _ret_delist  # noqa: E402
 from core.models import CongressTrade  # noqa: E402
 
 BENCH = getattr(config, "BENCHMARK", "SPY")
@@ -71,7 +73,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100)   # peak starts at the 1.0 base
     t = _tstat_from_returns(list(r))
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "vs_spy": round(total - spy_total, 1), "annual_return": round(ann, 1),
@@ -165,8 +167,13 @@ def build(limit=None, hold_months=3):
 
     # ---- monthly calendar from candle history ----
     stock_monthly = _monthly_close({tk: candles[tk] for tk in have})
+    _last = bench_df.index[-1]
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        stock_monthly = stock_monthly[stock_monthly.index < _last.to_period("M").to_timestamp()]
     midx = stock_monthly.index
     spy_m = bench_df["Close"].resample("ME").last().reindex(midx)
+    # actual last session of each month (the month-end label is a calendar date, often a weekend)
+    last_sess = pd.DatetimeIndex(bench_df.index.to_series().resample("ME").last().reindex(midx).values)
 
     # realized NEXT-month returns (index[i] -> index[i+1]); PIT-safe (book uses only past disclosures)
     stock_fwd = stock_monthly.pct_change().shift(-1)
@@ -175,9 +182,10 @@ def build(limit=None, hold_months=3):
           f"stocks={stock_monthly.shape[1]}", flush=True)
 
     # ---- per-strategy: month-position -> set(tickers disclosed & first known that month) ----
-    # A trade first becomes actionable at the first month-end >= its report_date.
+    # A trade first becomes actionable at the first month-end SESSION strictly after its report_date
+    # (a disclosure on/after the month's last session can't be bought at that session's close).
     def _disc_month(report_date):
-        pos = midx.searchsorted(pd.Timestamp(report_date), side="left")
+        pos = last_sess.searchsorted(pd.Timestamp(report_date), side="right")
         return int(pos) if pos < len(midx) else None
 
     disc_by_month = {name: {} for name in STRATEGIES}
@@ -196,11 +204,14 @@ def build(limit=None, hold_months=3):
             book = set()
             for j in range(max(0, i - hold_months + 1), i + 1):
                 book |= dbm.get(j, set())
-            cols = [tk for tk in book if tk in stock_fwd.columns]
+            cols = [tk for tk in book if tk in stock_monthly.columns]
             if not cols:
                 return None
-            fwd = stock_fwd.loc[midx[i], cols].dropna()
-            return float(fwd.mean()) if len(fwd) else None
+            # delisted mid-month -> exit at last trade (_ret_delist), not dropped as NaN (survivorship)
+            rr = [_ret_delist(stock_monthly[tk], midx[i], midx[i + 1], daily=candles[tk]["Close"])
+                  for tk in cols]
+            rr = [r for r in rr if r is not None]
+            return float(np.mean(rr)) if rr else None
         return sel
 
     warmup = max(hold_months, 1)

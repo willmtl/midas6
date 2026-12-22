@@ -4,6 +4,7 @@
   1. analyst implied-UPSIDE level (target/price-1, dated Benzinga archive)   -> reuse h4_c_upside
   2. recent analyst CATALYST: an upgrade OR target-raise in the last ~7 days (rating/price_target_action)
   3. recent EARNINGS surprise sign: last EarningsEvent in ~10 days, grounded_score/eps_surprise good vs bad
+     (AMC/unknown-timing reports count from the next day, BMO from the report day)
 News HEADLINES are NOT testable here (NewsItem not backfilled pre-2025) -> analyst + earnings are the backtestable
 'news-like' catalysts with deep history. Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/a_catalyst.py [--fetch]"""
 import os, sys, json, warnings, datetime as dt
@@ -58,9 +59,10 @@ def recent_catalyst(ev, tk, d, days=7):
 def load_earn(unis):
     from core.models import EarningsEvent
     e = {}
-    for tk, rd, gs, su in EarningsEvent.objects.filter(ticker__in=unis).values_list(
-            "ticker", "report_date", "grounded_score", "eps_surprise_pct"):
-        e.setdefault(tk, []).append((rd, gs, su))
+    for tk, rd, gs, su, ba in EarningsEvent.objects.filter(ticker__in=unis).values_list(
+            "ticker", "report_date", "grounded_score", "eps_surprise_pct", "before_after"):
+        # only an explicit BMO report is known during its report-day bars; AMC/unknown -> known next day
+        e.setdefault(tk, []).append((rd if "Before" in (ba or "") else rd + dt.timedelta(days=1), gs, su))
     for tk in e:
         e[tk].sort()
     return e

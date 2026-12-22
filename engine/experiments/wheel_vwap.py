@@ -11,6 +11,7 @@ from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
@@ -46,8 +47,8 @@ for k, up in lines.items():
     show(f'{k}: puts only 5d after up-cross', run(earn & on(cross(up).astype(int).rolling(5).max() > 0)))
     show(f'{k}: calls also on down-cross', run(c=calls | on(cross(~up))))
 
-ret = x.adj.pct_change().fillna(0)
-rf = (data.fred('DTB3') / 100 / 252).asof(ret.index).fillna(0)
+ret = total_return('QQQ', '1999-01-01')[0].pct_change().reindex(x.index).fillna(0)   # share leg with dividends (adj is split-only)
+rf = (data.fred('DTB3') / 100 / 252).asof(ret.index).shift(1).fillna(0)   # FRED lag 1: posts next day
 for a in ('2020-03-02', '2000-01-03'):
     for k, w in (('buy-hold', pd.Series(1.0, ret.index)), *lines.items()):
         if a < '2020' and k.startswith('session'):

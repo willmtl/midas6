@@ -57,7 +57,7 @@ for tk in c.columns:
     except Exception:
         continue
     lc, vv = np.log(c[tk]), v[tk]
-    prev = []
+    prev, xf = [], (lc - lew).ffill()   # delisted inside the drift window: excess frozen at the last close, not dropped
     for _, x in e.sort_values('report_date').iterrows():
         d = pd.Timestamp(x.report_date)
         if d < idx[70] or d > idx[-3]:
@@ -72,7 +72,7 @@ for tk in c.columns:
                            pre=lc.iloc[R - 1] - lc.iloc[R - 6] - (lew.iloc[R - 1] - lew.iloc[R - 6]) - COST,
                            full=lc.iloc[R] - lc.iloc[R - 6] - (lew.iloc[R] - lew.iloc[R - 6]) - COST,
                            ab=ab, react=lc.iloc[R] - lc.iloc[R - 1] - (lew.iloc[R] - lew.iloc[R - 1]),
-                           post=lc.iloc[min(R + 61, len(idx) - 1)] - lc.iloc[R + 1] - (lew.iloc[min(R + 61, len(idx) - 1)] - lew.iloc[R + 1]) - COST
+                           post=xf.iloc[R + 61] - xf.iloc[R + 1] - COST
                            if R + 61 < len(idx) else np.nan))
         prev.append(ab)
 E = pd.DataFrame(ev).set_index('R').sort_index()

@@ -162,8 +162,7 @@ def build():
         for prev, curr, tolist in ((base_prev, set(base_names.values()), base_to),
                                    (ntb_prev, set(new_ntb.values()), ntb_to),
                                    (band_prev, set(new_band.values()), band_to)):
-            if curr:
-                tolist.append(len(curr - prev) / len(curr))
+            tolist.append(len(curr - prev) / len(curr) if curr else 0.0)   # one entry per return month (net() aligns by position)
         base_prev, ntb_prev, band_prev = set(base_names.values()), set(new_ntb.values()), set(new_band.values())
 
     def net(r, to):
@@ -187,23 +186,31 @@ def build():
         sp = float(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1)
         top = list(accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
         grow = gsc.loc[date] if not gsc.empty else pd.Series(dtype=float)
-        b_slot, m_slot, be_slot = [], [], []; held = set()   # one slot per stock
+        b_slot, m_slot, be_slot = [], [], []; held, held_m, held_be = set(), set(), set()   # one slot per stock, per portfolio
+
+        def tilt(holds, hset, sign):                  # the tilt portfolio's own pick (cheapest miss/beat, else its cheapest)
+            cv = [h for h in holds if h not in hset and qualifies(h, date)]
+            g = [x for x in cv if bool(low.loc[date, x])] or cv
+            tl = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) * sign > 0]
+            p = pb.loc[date, tl].idxmin() if tl else cheapest(cv, date)
+            if p:
+                hset.add(p)
+            return p
+
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
             c = [h for h in holds if h not in held and qualifies(h, date)]
-            base_pick = cheapest(c, date); held.add(base_pick)
+            base_pick = cheapest(c, date)
             if not base_pick:
                 continue
+            held.add(base_pick)
             rb = _ret_delist(px[base_pick], date, ndate, daily=stock_daily[base_pick]["Close"] if base_pick in stock_daily else None)
             if rb is None or not np.isfinite(rb):
                 continue
             b_slot.append(float(rb))
-            g = [x for x in c if bool(low.loc[date, x])] or c
-            miss = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) < 0]
-            beat = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) > 0]
-            mp = pb.loc[date, miss].idxmin() if miss else base_pick
-            bp = pb.loc[date, beat].idxmin() if beat else base_pick
-            rm, rbe = _ret_delist(px[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None), _ret_delist(px[bp], date, ndate, daily=stock_daily[bp]["Close"] if bp in stock_daily else None)
+            mp, bp = tilt(holds, held_m, -1), tilt(holds, held_be, +1)
+            rm = _ret_delist(px[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None) if mp else None
+            rbe = _ret_delist(px[bp], date, ndate, daily=stock_daily[bp]["Close"] if bp in stock_daily else None) if bp else None
             m_slot.append(float(rm) if rm is not None and np.isfinite(rm) else float(rb))
             be_slot.append(float(rbe) if rbe is not None and np.isfinite(rbe) else float(rb))
         if b_slot:

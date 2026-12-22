@@ -65,7 +65,7 @@ def iv_asof(tk, d):
     rec = opt.get(tk)
     if not rec:
         return None
-    i = bisect.bisect_right(rec[0], d) - 1
+    i = bisect.bisect_left(rec[0], d) - 1          # STRICTLY before d: the same-day snapshot is end-of-day (look-ahead intraday)
     return rec[1][i] if i >= 0 else None
 
 

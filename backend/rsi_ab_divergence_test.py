@@ -24,6 +24,7 @@ spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-0
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
 spy_c = spy.set_index("date")["close"].astype(float).sort_index()
 bull = (spy_c > spy_c.rolling(200).mean())
+END = spy_c.index[-1]; SPY_IDX = spy_c.index
 
 
 def rsi(s, n):
@@ -59,6 +60,9 @@ for tk, s in cache.items():
     cff = c.ffill(limit=252); bench = ew.reindex(c.index).values; bull_al = bull.reindex(c.index).values
     dv = (c * s["volume"]).rolling(20, min_periods=10).mean().values
     cv = cff.values; base = c.values; n = len(cv)
+    # delisted (last bar >5 SPY sessions before the data end): horizons past the last bar exit at the last close
+    # (EW bench over the same window); horizons past the global data end stay excluded
+    dead = int(SPY_IDX.searchsorted(c.index[-1])) < len(SPY_IDX) - 5
     for p in (10, 14):
         r = rsi(c, p)
         events = {
@@ -78,7 +82,11 @@ for tk, s in cache.items():
                 ym = f"{c.index[k].year}-{c.index[k].month:02d}"
                 for hl, h in HZ.items():
                     j = k + h
-                    if j >= n or not np.isfinite(bench[j]) or bench[j] <= 0:
+                    if j >= n:
+                        if not dead or int(SPY_IDX.searchsorted(c.index[k])) + h >= len(SPY_IDX):
+                            continue
+                        j = n - 1
+                    if j <= k or not np.isfinite(bench[j]) or bench[j] <= 0:
                         continue
                     dem = _w((cv[j] - base[k]) / base[k] * 100.0 - (bench[j] / bench[k] - 1.0) * 100.0)
                     a = acc[(sk, hl, reg, ym)]

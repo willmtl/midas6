@@ -23,11 +23,11 @@ AT, T_OPEN = "09:35:00", 6.4 / 24 / 365.25          # 9:35 to 16:00 in years
 CACHE = pathlib.Path("engine/live/state/q935")
 TC = None
 GAP_CODE = '''
-        if GAP and short and short["right"] == "P" and i and d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - GAP[0]) and (not GAP[1] or O[d] < short["spot"]):
+        if GAP and short and short["right"] == "P" and i and short["day"] < d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - GAP[0]) and (not GAP[1] or O[d] < short["spot"]):
             q = real(d, short["expiration"], short["strike"])
             if q is not None:
                 cash -= (q.ask - GAP[2] * (q.ask - q.bid)) * 100 * short["n"]; short = None; xp = True; log.append((d, "gap"))
-        if HEDGE and short and short["right"] == "P" and long is None and i and d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - HEDGE[0]):
+        if HEDGE and short and short["right"] == "P" and long is None and i and short["day"] < d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - HEDGE[0]):
             q = real(d, short["expiration"], short["strike"] - HEDGE[1] * O[d], below=short["strike"])
             if q is not None:
                 cash -= (q.ask - HEDGE[2] * (q.ask - q.bid)) * 100 * short["n"]
@@ -104,6 +104,8 @@ def morning(bt, f, row, dl, right="P"):
     if S0 is None:
         return None
     p = q[q.right == right]
+    if p.empty:
+        return None
     T = row["T"] + T_OPEN
     iv = vol.implied_vol((p.bid + p.ask) / 2, S0, p.strike, T, right, bt.rate[f])
     dlt = np.abs(vol.bs_delta(S0, p.strike, T, np.nan_to_num(np.asarray(iv, float), nan=0.3), right, bt.rate[f]))

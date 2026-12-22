@@ -46,5 +46,5 @@ for dl in (0.90, 0.95):                                                # deep IT
 '''
 src = src[:a] + calls + src[b:]
 src = src.replace("ks = [nm for nm in G if 'take' in nm and 'held' not in nm]", "ks = [nm for nm in G if nm != 'wheel alone']")
-src = src.replace("engine/reports/stack_iter_check.txt", "engine/reports/stack_long_call.txt")
+src = src.replace("reports/stack_iter_check.txt", "reports/stack_long_call.txt")  # both the realism table (w) and the checks (a)
 exec(src)

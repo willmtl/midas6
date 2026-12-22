@@ -72,16 +72,16 @@ Start with news versus price reaction and drawdown attribution. Next try stagger
 
 ### Options
 
-- [ ] **19. Volatility surface dislocation.** Test whether outliers relative to nearby strikes and expiries normalize after spreads and fees using synchronized executable quotes. *Blocked: needs ThetaData option chains.*
-- [ ] **20. Expected move exhaustion.** Freeze the implied move at the start of each week. After an early approach to that boundary, measure continuation, reversal and volatility expansion or contraction. *Blocked: needs ThetaData option chains.*
-- [ ] **21. Earnings uncertainty transfer.** Measure changes in implied volatility for peers yet to report after a major company announces. Compare repricing with subsequent realized moves. *Blocked: needs ThetaData option chains.*
-- [ ] **22. Assignment recovery.** Compare immediate, delayed, partial and no covered calls after QQQ assignment. Test waiting for a positive session or normalized volatility. Track recovery time, premium, total return and forgone upside. *Blocked: needs ThetaData option chains.*
+- [x] **19. Volatility surface dislocation.** Test whether outliers relative to nearby strikes and expiries normalize after spreads and fees using synchronized executable quotes. **Result:** refuted as a trade (QQQ/SPY 16:15 EOD); strike outliers >= 2 vol pts revert next session (93-97%, mid-to-mid fly P&L > 0 passes) but executable P&L after spread and fees is negative in every row (QQQ -0.29 to -1.04 $/sh, t -3 to -10 both halves); hard fly arbitrage 6 of 1.77M QQQ quotes. Outliers are the quoted spread. [report](../engine/reports/ttt_19_surface_dislocation.md)
+- [x] **20. Expected move exhaustion.** Freeze the implied move at the start of each week. After an early approach to that boundary, measure continuation, reversal and volatility expansion or contraction. **Result:** refuted; 363 weeks QQQ/SPY, no test passes: after a 0.75-move touch QQQ continuation -0.06 / -0.20 moves IS/OOS (t -0.5 / -1.7), finish-beyond vs frozen-IV odds ~0; down touches lift next-week IV IS only (t 3.9 / 1.6). [report](../engine/reports/ttt_20_expected_move.md)
+- [ ] **21. Earnings uncertainty transfer.** Measure changes in implied volatility for peers yet to report after a major company announces. Compare repricing with subsequent realized moves. *Blocked: needs single-stock option chains (peers' ATM IV around each mega-cap announcement); only QQQ/SPY EOD chains are cached.*
+- [x] **22. Assignment recovery.** Compare immediate, delayed, partial and no covered calls after QQQ assignment. Test waiting for a positive session or normalized volatility. Track recovery time, premium, total return and forgone upside. **Result:** 46 assignments (IS 28 / OOS 18). Over 63 sessions, holding the shares returns +2.00% mean (q10 -10.95, q90 14.44, Omega 1.64). Immediate 0.50-delta calls return -1.46% (Omega 0.26): every lot is called away, and 6.02% of upside is given up for 2.56% premium. Immediate minus none: -4.6 IS / -4.0 OOS, t below -2 in both halves; passes BH. Delayed (5 sessions) and positive-session starts behave the same. The live down+intra rule is level with holding (1.91%, Omega 2.05) but recovers more slowly (median 18 sessions). No change to the live rule. [report](../engine/reports/ttt_22_assignment_recovery.md)
 
 ### Portfolio construction
 
 - [x] **23. Staggered rotation.** Rebalance a quarter of the book in each of the first four weeks. Compare timing sensitivity, turnover, drawdown and net return with [single-date rotation](../backend/rebalance_timing_study.py). **Result:** staggered book = average of anchors (no return gain, t 1.6/0.3) but removes anchor luck (ETF IS CAGR 6.9-16.4 by anchor, staggered 11.9). [report](../engine/reports/ttt_23_staggered_rotation.md)
 - [x] **24. Ranking confidence.** Keep incumbents until a challenger clears a score margin. Compare turnover savings with missed returns. **Result:** no pass; margins/buffers cut turnover 10.9x to 3.5x (ETF) and 11.7x to 6.6x (stocks) with no significant return change. [report](../engine/reports/ttt_24_ranking_confidence.md)
-- [ ] **25. Drawdown source attribution.** List strategy and position losses, inactive strategies, shared exposures, diversifiers and recovery time for each major drawdown. Check against the [swing study](../engine/reports/swing_calls.md). *Blocked: no stack/wheel equity curves or position histories locally.*
+- [x] **25. Drawdown source attribution.** List strategy and position losses, inactive strategies, shared exposures, diversifiers and recovery time for each major drawdown. Check against the [swing study](../engine/reports/swing_calls.md). **Result:** 12 live-stack drawdowns deeper than 4% (6 IS / 6 OOS; 1x max DD -11.22% on 2024-01-04); the wheel is the largest loss in 11 of 12 (summed wheel -78.1 vs A -18.3, D -13.0, H +22.2 pts), H diversifies in 11 (corr with QQQ about -0.95), median recovery 12 sessions (max 150), consistent with swing_calls (the drawdowns are the wheel's); the deepest episode is D's, mostly one -3.42% D mark on 2023-12-27 with QQQ +0.15% (suspected calendar-mark artifact, unverified). Per-leg curves now in engine/.cache/studies/ttt_stack_legs.parquet ([ttt_stack_legs.py](../engine/experiments/ttt_stack_legs.py)). [report](../engine/reports/ttt_25_dd_attribution.md)
 - [ ] **26. Capital recycling.** Measure genuinely idle capital after reserving collateral and settlement cash. Simulate temporary uses and stress concurrent assignments and withdrawals. *Blocked: no collateral/position histories locally; wheel needs chains.*
 
 ### Alternative data and news
@@ -140,13 +140,13 @@ Start with 46 to measure how quickly existing signals lose value. For each study
 
 ### 40. Contract sizing sensitivity
 
-- [ ] Extend the [whole-contract study](../engine/RESEARCH_LOG.md) by replaying identical paths with cash just above and below each additional contract threshold. Perturb deposits, fees and assignment cash independently. *Blocked: wheel replay needs option chains.*
-- [ ] Count changed orders, idle cash, time until paths reconverge and worst drawdown differences. Compare a fixed cash reserve with simple rounding down. Require lower sensitivity without violating collateral limits.
+- [x] Extend the [whole-contract study](../engine/RESEARCH_LOG.md) by replaying identical paths with cash just above and below each additional contract threshold. Perturb deposits, fees and assignment cash independently. **Result:** whole-contract QQQ wheel replay on the cached EOD chains (thresholds n x 100 x K0, n = 1..10, K0 = 212): moving start cash $200 across a threshold, fees 0 / 1.30, a +$1k deposit or -$1k assignment cash changes a median 2-6 of 288 orders (IS and OOS alike), and the paths fail to reconverge (10 agreeing orders) in 7-8 of 50 cases per rule; median |final equity diff| 0.48% (floor), worst assignment-cash case -2.7% and MaxDD -2.5 pts at q10. Below ~3 contracts the threshold dominates: 1 contract leaves 99% of cash idle after the first loss (CAGR 0.1%), 2 contracts 71%. [report](../engine/reports/ttt_40_contract_sizing.md)
+- [x] Count changed orders, idle cash, time until paths reconverge and worst drawdown differences. Compare a fixed cash reserve with simple rounding down. Require lower sensitivity without violating collateral limits. **Result:** a fixed 5% reserve is not less sensitive than rounding down (median |final diff| 0.60% vs 0.48%, max |MaxDD diff| 4.62 vs 4.13 pts) and idles 3-5 pts more cash (n >= 5: 12-18% vs 7-15%) for slightly lower CAGR (5.4-6.0 vs 5.4-6.2%) but shallower MaxDD (-14.4 to -15.9 vs -16.5 to -17.2); round-nearest halves the worst MaxDD difference (2.30 pts) but breaks collateral on 129-170 orders per path, so it is out. Keep rounding down. [report](../engine/reports/ttt_40_contract_sizing.md)
 
 ### 41. Options liquidity deterioration
 
-- [ ] Compare bid-ask spreads with the same underlying, delta, expiry bucket and time of day over the prior month. Remove crossed and stale quotes. Separate underlying volatility from changes in option liquidity. *Blocked: needs ThetaData option chains.*
-- [ ] Test next-session realized volatility and execution cost against an implied-volatility-only model. Evaluate whether skipping unusually wide quotes improves net results after counting missed fills.
+- [x] Compare bid-ask spreads with the same underlying, delta, expiry bucket and time of day over the prior month. Remove crossed and stale quotes. Separate underlying volatility from changes in option liquidity. **Result (EOD part):** wheel bucket (0.20-delta 5-9 DTE put) median relative spread QQQ 2.7%, SPY 1.6%; liquidity residual (after IV, |return|, premium) mean-reverts next session (QQQ -0.35 / -0.77 log, passes). Same-time-of-day comparison still needs intraday chains (chain_5m not cached). [report](../engine/reports/ttt_41_liquidity.md)
+- [x] Test next-session realized volatility and execution cost against an implied-volatility-only model. Evaluate whether skipping unusually wide quotes improves net results after counting missed fills. **Result:** refuted for the wheel; wide QQQ residual does not predict next |r| beyond IV (t 1.2 / 2.6), half-spread cost only +0.01 / +0.03% notional higher, put P&L on wide days no different; waiting out wide days flips sign between halves (QQQ Sharpe 1.03 -> 0.32 IS, 0.62 -> 1.95 OOS). [report](../engine/reports/ttt_41_liquidity.md)
 
 ### 42. Reporting delays and withdrawn guidance
 
@@ -179,32 +179,32 @@ The [overlay audit](wheel_audit.md) identified cases where order timing can chan
 
 ### 47. Cost of waiting for settlement
 
-- [ ] Compare waiting for settlement, buying back before replacement and the historical same-day overlap as a simulation-only reference. Retain intraday quotes, assignments and outstanding collateral at each decision.
+- [ ] Compare waiting for settlement, buying back before replacement and the historical same-day overlap as a simulation-only reference. Retain intraday quotes, assignments and outstanding collateral at each decision. *Blocked: needs intraday option quotes at each decision time and the live assignment and collateral history; only 16:15 EOD QQQ/SPY chains are cached.*
 - [ ] Report idle sessions, execution costs, peak obligations and next-day losses. Compare only policies that stay under the same aggregate cap. Separate near-strike expiries from comfortably out-of-the-money contracts.
 
 ### 48. Protection gaps after a missed spread purchase
 
-- [ ] Record every intended protective spread purchase, missing leg, rejected order and first subsequent executable pair. Compare daily retries with waiting for the next scheduled trigger. Simulate consecutive outages during volatile weeks.
+- [ ] Record every intended protective spread purchase, missing leg, rejected order and first subsequent executable pair. Compare daily retries with waiting for the next scheduled trigger. Simulate consecutive outages during volatile weeks. *Blocked: needs order and rejection logs plus intraday quotes of both spread legs (to measure unprotected hours); none archived.*
 - [ ] Measure unprotected hours, worst market move during each gap, hedge cost and portfolio drawdown. Retain retries if they improve held-out downside protection after costs.
 
 ### 49. Take-profit sensitivity to actual debit
 
-- [ ] For each spread retain the original midpoint, average fill, commissions and exit quotes. Compare the 4x midpoint trigger with 4x actual all-in debit using executable closing proceeds.
+- [ ] For each spread retain the original midpoint, average fill, commissions and exit quotes. Compare the 4x midpoint trigger with 4x actual all-in debit using executable closing proceeds. *Blocked: needs fill records (average fill, commissions, partial fills) per spread; only EOD paper marks exist.*
 - [ ] Count disagreeing exits and compare realized profit, holding time and drawdowns after selling the hedge. Report partial fills separately. Label paper fills separately from observed executions.
 
 ### 50. Competition for the same contract
 
-- [ ] Log cases where the wheel, calendar and protective spread want the same contract. Compare skipping the later trade, moving to an adjacent strike and reserving the contract for the hedge. Keep original risk limits.
+- [ ] Log cases where the wheel, calendar and protective spread want the same contract. Compare skipping the later trade, moving to an adjacent strike and reserving the contract for the hedge. Keep original risk limits. *Blocked: needs multi-strategy order logs (each strategy's intended contract); not archived.*
 - [ ] Compare missed protection, changes in delta, execution costs and portfolio results. Reject any policy that leaves ownership ambiguous or unintentionally offsets another strategy's position.
 
 ### 51. Shortened trading sessions
 
-- [ ] Compare the early-close skip with a simulated decision 15 minutes before the actual close and a next-session decision. Use timestamped quotes and the exchange calendar.
+- [ ] Compare the early-close skip with a simulated decision 15 minutes before the actual close and a next-session decision. Use timestamped quotes and the exchange calendar. *Blocked: needs timestamped option quotes 15 minutes before the 13:00 close (intraday chains not cached); EOD half-day pricing is in [67](../engine/reports/ttt_67_short_sessions.md).*
 - [ ] Compare missed rolls, assignment exposure and execution costs with ordinary sessions matched for volatility and time to expiry. Report event counts and leave the rule unchanged if too few independent holidays are available.
 
 ### 52. Double-calendar strike substitutions
 
-- [ ] When the desired weekly strike is missing in the monthly chain, compare skipping with moving both expiries to the nearest common strike. Require identical strikes per side and a shared later expiry for both long legs.
+- [x] When the desired weekly strike is missing in the monthly chain, compare skipping with moving both expiries to the nearest common strike. Require identical strikes per side and a shared later expiry for both long legs. *Partial: the weekly 0.20-delta put strike is listed and quoted in the next monthly in 86% (QQQ) / 98% (SPY) of sessions ([63](../engine/reports/ttt_63_strike_pairs.md)).* **Result:** replaying the live D leg (0.15-delta double calendar, ~7 / ~30 DTE) over the cached QQQ EOD chains, the short strike is missing in the long expiry in 90 of 363 cycles (24.8%; IS 26.3%, OOS 22.7%); a nearest-common-strike substitute exists for all 90 (median move 0.31% of S), a shared later expiry for 66 (median -3 days). Substitutes earn less than exact trades (return on debit mean at mid 0.016, ex top 5 -0.003, vs exact 0.042 / 0.027; natural -0.024 strike, -0.040 expiry, OOS -0.125, vs exact -0.001) and no test passes: keep skipping. [report](../engine/reports/ttt_52_dcal_substitution.md)
 - [ ] Measure changes in initial delta, debit, bid-ask cost and worst weekly loss across calm and volatile weeks. Accept substitutions only within a predefined delta tolerance and the existing debit budget.
 
 ## Experiments 53–60 from the accounting review
@@ -213,27 +213,27 @@ Read the [accounting audit](accounting_audit.md) before comparing archived and r
 
 ### 53. Option valuation during quote outages
 
-- [ ] Measure how intrinsic-only marks change reported risk relative to executable quotes.
+- [x] Measure how intrinsic-only marks change reported risk relative to executable quotes. **Result:** intrinsic marks hide the open liability, not the curve risk: on the QQQ 0.20-delta weekly put book (ask - intrinsic) is 0.25-0.31% of strike on held days and 0.66-0.72% on >= 2% drop days (passes both halves, SPY same), while vol/VaR/MaxDD stay within ~10% and Omega is overstated 0.03-0.09; executable quote missing on 1.5% of held days. [report](../engine/reports/ttt_53_intrinsic_marks.md)
 
 ### 54. Portfolio resilience to trading halts
 
-- [ ] Test whether delayed liquidation changes which strategies survive a drawdown.
+- [x] Test whether delayed liquidation changes which strategies survive a drawdown. **Result:** yes for the set, not for the outcome: with per-leg kill switches (k = 1.5/2/3 x IS 63-day std) a 1-5 session halt cancels 1-5 stops and moves others (Jaccard vs immediate 0.43-0.81; halt-window leg P&L q10 -0.09 to -0.80%, q90 up to +0.66%), the wheel is never stopped, and stack CAGR/Sharpe/Omega stay within 44.0-45.8 / 2.18-2.30 / 1.59-1.62 (no stops 45.28 / 2.31 / 1.62; MaxDD -10.3 to -12.5 vs -11.22), IS and OOS alike. [report](../engine/reports/ttt_54_delayed_liquidation.md)
 
 ### 55. Earnings concentration across holdings
 
-- [ ] Test whether a shared event budget reduces losses when several issuers report together.
+- [ ] Test whether a shared event budget reduces losses when several issuers report together. *Blocked: needs single-stock option positions and chains around earnings; the wheel holds QQQ only.*
 
 ### 56. Expiry concentration and cash demand
 
-- [ ] Compare clustered and staggered expirations while holding initial option risk approximately constant.
+- [x] Compare clustered and staggered expirations while holding initial option risk approximately constant. **Result:** staggering 0.20-delta cash-secured puts across 2-4 weekly expiries cuts the peak assignment cash demand per expiry date (max 106-111% of equity clustered vs 55% / 39% / 31% staggered-2/3/4w) and slightly softens the worst weeks (worst week -7.5 vs -9.1, -6.4 vs -7.4, -6.2 vs -6.5%; in the clustered book's worst 5% weeks 0.17-0.44 pts less loss, weekly corr 0.88-0.91), but does not improve return: clustered CAGR/Sharpe/Omega 8.9/1.04/1.35 (2w), 9.1/0.97/1.34 (3w), 5.5/0.60/1.20 (4w) vs staggered 6.9/0.83/1.25, 6.4/0.75/1.24, 5.5/0.67/1.20; no paired test passes. [report](../engine/reports/ttt_56_expiry_concentration.md)
 
 ### 57. Dependence on the valuation clock
 
-- [ ] Find out whether apparent diversification comes from pricing the two books at different times.
+- [ ] Find out whether apparent diversification comes from pricing the two books at different times. *Blocked: needs option quotes synchronized with the stock book's 16:00 close (cached chains are 16:15 EOD only; intraday chains not cached).*
 
 ### 58. Cash-flow sequence risk
 
-- [ ] Measure whether scheduled withdrawals force position reductions during recoveries.
+- [x] Measure whether scheduled withdrawals force position reductions during recoveries. **Result:** not more than outside them: on the live stack ($100k / $250k / $1M, 4% or 8% a year) monthly withdrawals force a contract cut or share sale on 27-41% of recovery withdrawals vs 53-64% outside (shares are held less in recoveries, 33% vs 54% of sessions); recovery to the prior peak lengthens from median 12 to 16-24 sessions (max 150 -> 190-198), every drawdown is regained; CAGR 45.3 -> 43.4 (4%) / 41.3 (8%), Sharpe 2.31 -> 2.23 / 2.14, IS and OOS alike; yearly lumps deepen MaxDD to -13.1. A one-year cash reserve removes all forced reductions for 0.8-1.8 CAGR pts. [report](../engine/reports/ttt_58_withdrawals.md)
 
 ### 59. Corporate-action invariance
 
@@ -249,7 +249,7 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 
 ### 61. Earnings shock sensitivity to missing observations
 
-- [ ] Measure how missing reaction prices affect stress estimates and position eligibility. *Blocked: needs ThetaData option chains.*
+- [ ] Measure how missing reaction prices affect stress estimates and position eligibility. *Blocked: needs single-stock option chains around earnings (reaction-day quotes per issuer); only QQQ/SPY EOD chains are cached.*
 
 ### 62. Uncertain announcement times
 
@@ -257,23 +257,23 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 
 ### 63. Strike availability and implied earnings moves
 
-- [ ] Test whether choosing a nearby complete call-put pair introduces bias when the closest strike is incomplete. *Blocked: needs ThetaData option chains.*
+- [x] Test whether choosing a nearby complete call-put pair introduces bias when the closest strike is incomplete. **Result (QQQ/SPY proxy):** closest strike incomplete in <= 0.04% of session-expiries; when forced, the next complete pair biases the implied move +0.2 to +0.7% of the move (substitute above S -0.7 to -1.3%, below S +1.7 to +2.3%, passes both halves); interpolating the bracketing straddles removes it. Single-stock earnings frequencies need single-stock chains. [report](../engine/reports/ttt_63_strike_pairs.md)
 
 ### 64. Reliability of two-expiry event estimates
 
-- [ ] Determine when the two-expiry variance estimate adds predictive information beyond the first straddle. *Blocked: needs ThetaData option chains.*
+- [x] Determine when the two-expiry variance estimate adds predictive information beyond the first straddle. **Result (QQQ/SPY proxy):** refuted; weekly front-vs-next-weekly excess variance adds nothing to the front straddle for front-window realized variance (no split passes; OOS MSE worse, B/A 1.02 QQQ, 1.12 SPY). Earnings version needs single-stock chains. [report](../engine/reports/ttt_64_two_expiry.md)
 
 ### 65. Disagreement between American and European option models
 
-- [ ] Identify contracts where the pricing model changes strike selection or rejects an otherwise plausible signal. *Blocked: needs ThetaData option chains.*
+- [x] Identify contracts where the pricing model changes strike selection or rejects an otherwise plausible signal. **Result:** only with an ex-dividend date inside the ~7-DTE window (8% of sessions): tree-with-dividends vs plain BS moves the QQQ 0.20-delta put to a lower strike in 31% (SPY 76%) and the 0.50 call in 28% (SPY 58%), IV gaps -1.1 / +0.9 vol pts (SPY -2.6 / +2.3); otherwise picks change 0.1-2%. The changed picks do not differ in P&L (t < 2). It is the missing dividend, not early exercise. [report](../engine/reports/ttt_65_american_european.md)
 
 ### 66. Volatility signal sensitivity to quote density
 
-- [ ] Test whether adding more simultaneous contracts changes a signal even when the market has not changed. *Blocked: needs ThetaData option chains.*
+- [x] Test whether adding more simultaneous contracts changes a signal even when the market has not changed. **Result:** yes, modestly; same 16:15 snapshot thinned to the $5 grid or a random half of strikes: 7-DTE ATM IV unbiased (t < 1) but |diff| 0.4-0.8 vol pts (q90 0.9-1.5), z > 1 IV signal flips on 1.8-3.4% of days (passes), IV/RV > 1.2 flips 2.4-4.0%. [report](../engine/reports/ttt_66_quote_density.md)
 
 ### 67. Volatility around shortened sessions
 
-- [ ] Measure sensitivity of same-day implied volatility to the time remaining until the actual expiry cutoff. *Blocked: needs ThetaData option chains.*
+- [x] Measure sensitivity of same-day implied volatility to the time remaining until the actual expiry cutoff. **Result:** 14 XNYS half days; T to 13:00 instead of 16:00 raises IV of half-day expiries 1.07x at 1 DTE (+1.4 vol pts), 1.01x at 7 DTE, never changes the 0.20-delta strike (0/45); market prices less variance into half-day expiries (Q 0.70 vs 1.35 at 2 DTE, passes, Thanksgiving confounded); realized half sessions no different. [report](../engine/reports/ttt_67_short_sessions.md)
 
 ### 68. Post-earnings volatility forecast recovery
 

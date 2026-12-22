@@ -8,7 +8,7 @@ retain their collateral until closed or settled. Signals use the last completed 
 
 Orders are limit at mid, sent with deactivate=True: parked at IBKR, nothing executes until you transmit them in TWS or
 Client Portal (transmit=False orders would be lost on Gateway, which has no window). --dry places nothing.
---live --max USD transmits instead: only 15:30-16:00 New York on weekdays; each order sits at mid for 120 s (--reach x: steps
+--live --max USD transmits instead: only in a session's last 30 minutes (15:30-16:00 New York, 12:30-13:00 on early closes); each order sits at mid for 120 s (--reach x: steps
 x of the way to the far side over 90 s; 1 = the far side) and the rest is cancelled; a +roll sells the new put only once the buyback has filled;
 puts are capped at --max USD of strike notional; nothing trades if the spot is >10% from the last close or a file
 named STOP is in the working folder. --lev x sizes puts on x times the cash (margin account; refused when IBKR's
@@ -16,6 +16,7 @@ excess liquidity is under 20% of net liquidation). Cash is USD only (USD cash ba
 Scheduled, e.g. crontab (MAILTO mails each run's output, failures included):
   MAILTO=you@example.com
   45 15 * * 1-5  cd engine/live && docker compose run --rm wheel --live --max 210000   (TZ=America/New_York)
+  45 12 * * 1-5  same line: on a full session it exits before IB (outside the window); on an early close (13:00) it trades
 
   python wheel_live.py [--port 4002 (paper) | 4001 (live)] [--host 127.0.0.1] [--dry]
   with Gateway + IBC in Docker (engine/live/docker-compose.yml; .env holds IB_USER, IB_PASSWORD, TRADING_MODE,
@@ -60,9 +61,12 @@ def now_ny():
 
 
 def allowed(today):
+    """The session's last 30 minutes: 15:30-16:00 New York, 12:30-13:00 on early-close days (the backtest trades every close)."""
     now = now_ny()
-    return (not STOP.exists() and now.date() == today and CAL.is_session(today)
-            and dt.time(15, 30) <= now.time() < dt.time(16) and now < CAL.session_close(today))
+    if STOP.exists() or now.date() != today or not CAL.is_session(today):
+        return False
+    close = CAL.session_close(today)
+    return close - pd.Timedelta(minutes=30) <= now < close
 
 
 def fresh(t):
@@ -107,6 +111,18 @@ def bars(ib, c, what="ADJUSTED_LAST", span="3 Y"):
 
 def ovl_ids():
     return {i for s in json.loads(OVL.read_text()).get("legs", {}).values() for i, *_ in s["legs"]} if OVL.exists() else set()
+
+
+def ovl_max_loss(pos):
+    """Worst expiry payoff ($, >= 0) of the open overlay legs (overlays_state.json conIds x IBKR's signed positions), longs at
+    intrinsic only: an A bull put spread = width x 100 x n; S / D (debits already out of cash) = 0 beyond the debit."""
+    legs = [(r, k, p.position) for s in (json.loads(OVL.read_text()).get("legs", {}).values() if OVL.exists() else [])
+            for i, r, k, *_ in s["legs"] for p in pos if p.contract.conId == i and p.position]
+    if not legs:
+        return 0.0
+    ks = sorted({k for _, k, _ in legs})
+    payoff = lambda S: 100 * sum(q * (max(k - S, 0) if r == "P" else max(S - k, 0)) for r, k, q in legs)
+    return max(0.0, -min(payoff(S) for S in [0.0, *ks, 3 * ks[-1]]))
 
 
 def pick(ib, stk, right, delta, spot, today, rng=None):
@@ -180,9 +196,10 @@ def work_order(ib, args, today, c, o, tr, px, far, state, persist, reference):
             raise RuntimeError("Cancellation unconfirmed. Reconcile broker fills and local state before resuming.")
 
 
-def draft(ib, args, action, n, t, why, today):
+def draft(ib, args, action, n, t, why, today, record=None):
     """Draft at mid; with --live, transmit and work it: mid, then 3 steps --reach of the way to the far side, 30 s each, cancel the rest.
-    Returns (contracts filled, average price)."""
+    record: state entries saved with the order log before anything is sent (a put's spot at sale), so a crash or an
+    unconfirmed cancellation after a fill cannot lose them. Returns (contracts filled, average price)."""
     if not quoted(t):
         print("Invalid or stale option quote.")
         return 0, 0.0
@@ -192,13 +209,16 @@ def draft(ib, args, action, n, t, why, today):
     if why_not:
         print(f"LOOP GUARD: {why_not}. {action} {n} {TK} {c.strike} {c.right} not sent."); return 0, 0.0
     print(f"{'ORDER' if args.live else 'DRAFT'} {action} {n} {TK} {c.lastTradeDateOrContractMonth} {c.strike} {c.right} @ {px} "
-          f"(bid {t.bid} ask {t.ask}{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks else ''}): {why}")
+          f"(bid {t.bid} ask {t.ask}{f' delta {t.modelGreeks.delta:.2f}' if t.modelGreeks and t.modelGreeks.delta is not None else ''}): {why}")
     if args.dry:
         return n, px
     o = LimitOrder(action, n, px, tif="DAY", deactivate=not args.live, orderRef="wheel", account=args.account)
-    if args.live:                                                    # logged before it is sent: a crash cannot repeat it
+    if args.live or record:                                          # logged before it is sent: a crash cannot repeat it
         state = load()
-        state["orders"] = state.get("orders", [])[-50:] + [[today.isoformat(), action, c.conId, 0]]
+        if record:                                                   # a new put: any older +roll flag is moot
+            state = {k: v for k, v in state.items() if k != "roll"} | record
+        if args.live:
+            state["orders"] = state.get("orders", [])[-50:] + [[today.isoformat(), action, c.conId, 0]]
         save(state)
     if STOP.exists() or (args.live and not allowed(today)) or not quoted(t):
         return 0, 0.0
@@ -231,7 +251,7 @@ def main():
     if args.live and not args.max:
         ap.error("--live needs --max")
     if args.live and not allowed(now.date()):
-        raise SystemExit(f"--live runs only 15:30-16:00 New York on weekdays (now {now:%a %H:%M}).")
+        raise SystemExit(f"--live runs only in the session's last 30 minutes (15:30-16:00 New York, 12:30-13:00 on early closes; now {now:%a %H:%M}).")
     ib = IB(); ib.connect(args.host, args.port, clientId=args.client)
     ib.reqMarketDataType(1)
     run(ib, args, now.date())
@@ -287,8 +307,12 @@ def run(ib, args, today):
     shorts = [p for p in pos if p.contract.symbol == TK and p.contract.secType == "OPT" and p.position < 0 and p.contract.conId not in ov]
     cash = sum(float(v.value) for v in balances if v.tag == "CashBalance" and v.currency == "USD")
     cash += sum(p.marketValue for p in portfolio if p.contract.symbol == "SGOV")
-    print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, cash+SGOV ${cash:,.0f}, shorts "
+    ovl_risk = ovl_max_loss([p for p in pos if p.contract.symbol == TK and p.contract.secType == "OPT"])
+    cash -= ovl_risk                                                  # overlay legs' max loss is not free to secure a put
+    print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, cash+SGOV less overlay max loss ${ovl_risk:,.0f}: ${cash:,.0f}, shorts "
           f"{[(p.contract.localSymbol, p.position) for p in shorts]}; down+intra {d.date()}: {bool(sig[d])}")
+    if sh < 0:                                                        # e.g. an overlay long put exercised at expiry
+        print(f"Short {-sh:.0f} {TK} shares: not the wheel's state (cash holds the short sale), nothing drafted."); return
     if len(shorts) > 1:
         print("More than one short QQQ option: not the wheel's state, nothing drafted."); return
 
@@ -350,9 +374,10 @@ def run(ib, args, today):
             n = min(n, int(args.max // (t.contract.strike * 100)))
         if n <= 0:                                                    # negative cash (overlay debits) must not become a negative order
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
-        f, _ = draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today)
-        if f and not args.dry:
-            save({k: v for k, v in load().items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid, today.isoformat())})
+        # spot and bid at sale saved before the order goes out (parked drafts too: the +roll check must run on a put
+        # transmitted by hand; a crash or unconfirmed cancel after a fill must not lose it)
+        draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today,
+              record={str(t.contract.conId): (spot, t.bid, today.isoformat())})
 
 
 if __name__ == "__main__":

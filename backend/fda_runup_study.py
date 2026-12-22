@@ -80,7 +80,7 @@ def main():
             return None, None
         pos = s.index.searchsorted(ref_pos_date, side="right") - 1     # last trading day <= action_date
         j = pos - back
-        if pos < 0 or j < 0 or pos >= len(s):
+        if pos < 0 or j < 0 or pos >= len(s) or (ref_pos_date - s.index[pos]).days > 7:   # stale: candles end before the date
             return None, None
         return float(s.iloc[j]), s.index[j]
 

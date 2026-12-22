@@ -54,7 +54,7 @@ def perf(ret):
     ret = ret.dropna()
     cagr = (1 + ret).prod() ** (252 / len(ret)) - 1
     eq = (1 + ret).cumprod()
-    return cagr, ret.mean() / ret.std() * np.sqrt(252), (eq / eq.cummax() - 1).min()
+    return cagr, ret.mean() / ret.std() * np.sqrt(252), (eq / eq.cummax().clip(lower=1) - 1).min()
 
 
 for tk in TICKERS:

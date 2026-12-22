@@ -69,8 +69,11 @@ def main():
             S[f"theme_cap{cap}"].append(slot(P, s, lambda x: x["ticker"] in over))
             if cap == 2:
                 capped += [(m["date"], x["ticker"], x["ret"]) for x in P if x["ticker"] in over]
-        lo = (date.fromisoformat(m["date"]) - timedelta(days=30)).isoformat()
-        hit = {x["ticker"]: [t for d, t in news.get(x["ticker"], []) if lo <= d < m["date"]] for x in P}   # date-only stamps: a buy-date headline may post after the close
+        buy = date.fromisoformat(m["date"])
+        while buy.weekday() >= 5:                    # label is a calendar month-end: the buy is the last weekday close
+            buy -= timedelta(days=1)
+        lo, buy = (buy - timedelta(days=30)).isoformat(), buy.isoformat()
+        hit = {x["ticker"]: [t for d, t in news.get(x["ticker"], []) if lo <= d < buy] for x in P}   # date-only stamps: a buy-date headline may post after the close
         S["event_veto"].append(slot(P, s, lambda x: hit[x["ticker"]]))
         vetoed += [dict(date=m["date"], ticker=x["ticker"], ret=round(x["ret"] * 100, 1), spy=round(s * 100, 1),
                         headline=hit[x["ticker"]][0][:100]) for x in P if hit[x["ticker"]]]

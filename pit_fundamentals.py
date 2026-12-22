@@ -54,12 +54,16 @@ def _quarterly_frame(reports_df):
     r["avail_date"] = pd.to_datetime(r["avail_date"])
     r["period_end"] = pd.to_datetime(r["period_end"])
     r = r.sort_values("period_end").drop_duplicates("period_end")
+    # 4 CONSECUTIVE quarters only: a missing quarter would otherwise sum a 15+ month span, and
+    # shift(4) would compare against a period well over a year back
+    consec = r["period_end"].diff(3) <= pd.Timedelta(days=300)
+    yago = r["period_end"].diff(4).between(pd.Timedelta(days=330), pd.Timedelta(days=400))
     for c in _TTM_SUM_COLS:
         if c in r.columns:
-            r[c + "_ttm"] = r[c].rolling(4, min_periods=4).sum()
-            r[c + "_ttm_prior"] = r[c + "_ttm"].shift(4)
+            r[c + "_ttm"] = r[c].rolling(4, min_periods=4).sum().where(consec)
+            r[c + "_ttm_prior"] = r[c + "_ttm"].shift(4).where(yago)
     if "shares_outstanding" in r.columns:
-        r["shares_prior"] = r["shares_outstanding"].shift(4)  # ~1y ago, for buyback yield
+        r["shares_prior"] = r["shares_outstanding"].shift(4).where(yago)  # ~1y ago, for buyback yield
     r = r.sort_values(["avail_date", "period_end"]).drop_duplicates("avail_date", keep="last")
     return r.set_index("avail_date")
 

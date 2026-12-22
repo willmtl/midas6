@@ -56,7 +56,7 @@ for name, d, a in (("no tp", 0, 0), ("tp 12%", 0.12, 0), ("tp 15%", 0.15, 0), ("
             print("nan month", dt, nd[dt], flush=True)
         eq.append(lvl * book.iloc[1:])
         lvl *= book.iloc[-1]
-    e = pd.concat(eq)
+    e = pd.concat([pd.Series([1.0], [pd.Timestamp(q.date.min())])] + eq)   # 1.0 base at the first formation close: day one counts
     e = e[~e.index.duplicated(keep="last")]
     r = e.pct_change().dropna()
     out = []

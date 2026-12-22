@@ -1,0 +1,13 @@
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             31.50/1.77/-10.48        31.50/1.77/-10.48        31.50/1.77/-10.48        31.50/1.77/-10.48        -1.91  -3.57  -0.04    1.03x    0.0%
+A+3D c3 a1.0 m1 cal all                 37.86/2.32/ -9.38        46.20/2.35/-11.29        45.56/2.32/-11.22        45.41/2.31/-11.22       +10.35 +18.42 +14.69    1.16x   24.9%
+A+3D c3 a1.0 m1 cal vix>13              38.16/2.37/ -7.45        47.16/2.41/ -8.61        46.51/2.37/ -9.12        46.36/2.37/ -9.15       +16.40 +19.82 +15.46    1.16x   24.9%
+A+3D c4 a1.0 m2 cal all                 38.55/2.39/-10.11        47.95/2.40/-12.55        47.30/2.37/-12.48        47.12/2.36/-12.49        +9.39 +11.66 +13.95    1.16x   24.9%
+A+3D c4 a1.0 m2 cal vix>13              38.93/2.46/ -9.41        49.24/2.48/-10.66        48.59/2.45/-10.66        48.40/2.44/-10.66       +14.59 +13.57 +14.95    1.16x   24.9%
+A+3D c5 a1.5 m2 cal all                 40.81/2.43/-11.89        54.68/2.45/-15.69        53.66/2.40/-15.58        53.44/2.40/-15.59        +7.81 +15.95 +16.31    1.23x   34.2%
+A+3D c5 a1.5 m2 cal vix>13              41.25/2.51/ -9.39        56.39/2.54/-11.15        55.36/2.50/-11.15        55.13/2.49/-11.15       +20.23 +18.46 +20.00    1.23x   34.2%
+A+3D c6 a1.5 m2 cal all                 41.54/2.42/-12.83        56.95/2.44/-17.17        55.92/2.40/-17.07        55.65/2.39/-17.08        +6.04 +14.11 +17.94    1.23x   34.2%
+A+3D c6 a1.5 m2 cal vix>13              42.05/2.53/ -9.78        59.05/2.56/-12.02        58.00/2.52/-12.02        57.73/2.51/-12.04       +20.97 +17.16 +21.31    1.23x   34.2%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.

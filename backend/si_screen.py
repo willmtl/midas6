@@ -73,6 +73,9 @@ def main():
             dvol20 = pd.Series(close * vol).rolling(20, min_periods=10).mean().values
             di = dates.values; spy_al = spy_c.reindex(dates).ffill().values
             sh = shares_ff(reps, tk, dates)
+            # delisted (last bar >5 SPY sessions before the data end): horizons past the last bar exit at the last
+            # close (SPY over the same window) instead of dropping; horizons past the global data end stay out
+            dead = int(spy_c.index.searchsorted(dates[-1])) < len(spy_c) - 5
             obs = si[tk]
             fsp = price_basis._future_split_factor(SPL.get(tk, {}), [o[0] for o in obs]).values
             for oi, (sd, dtc, sint, adv) in enumerate(obs):
@@ -93,7 +96,11 @@ def main():
                     continue
                 for h in HORIZONS:
                     k = j + h
-                    if k >= n or not np.isfinite(close[k]) or close[j] <= 0:
+                    if k >= n:
+                        if not dead or int(spy_c.index.searchsorted(dates[j])) + h >= len(spy_c):
+                            continue
+                        k = n - 1
+                    if k <= j or not np.isfinite(close[k]) or close[j] <= 0:
                         continue
                     r = close[k] / close[j] - 1.0
                     sr = spy_al[k] / spy_al[j] - 1.0 if (spy_al[j] > 0 and np.isfinite(spy_al[k])) else 0.0

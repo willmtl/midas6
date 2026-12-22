@@ -103,11 +103,11 @@ def main():
         rets, prev = [], set()
         for i, d in enumerate(midx[:-1]):
             fr = fret.loc[d]
-            names = [t for t in cm.columns if t != "SPY" and pd.notna(fr[t]) and pit_ok(t, d) and mask_fn(t, d)]
+            names = [t for t in cm.columns if t != "SPY" and pd.notna(cm.loc[d, t]) and pit_ok(t, d) and mask_fn(t, d)]   # priced at formation (was: next-month survivors)
             if len(names) < 5:
                 rets.append(np.nan); prev = set(); continue
             cur = set(names); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
-            rets.append(float(fr[names].mean()) - turn * 2 * cost_bps / 1e4); prev = cur
+            rets.append(float(fr[names].fillna(0.0).mean()) - turn * 2 * cost_bps / 1e4); prev = cur
         return pd.Series(rets, index=midx[:-1])
 
     def stats(pr, bench=None):

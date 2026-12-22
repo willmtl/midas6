@@ -14,7 +14,7 @@ from engine.experiments.wheel_earn_weight import BIG, weights
 def stats(r):   # as gap_week_qqq.stats (that module runs its study on import)
     r = r.dropna()
     eq = (1 + r).cumprod()
-    return eq.iloc[-1] ** (52 / len(r)) - 1, r.mean() / r.std() * np.sqrt(52), (eq / eq.cummax() - 1).min()
+    return eq.iloc[-1] ** (52 / len(r)) - 1, r.mean() / r.std() * np.sqrt(52), (eq / eq.cummax().clip(lower=1) - 1).min()   # base 1: a first-week loss is a drawdown
 
 
 def fmt(s):

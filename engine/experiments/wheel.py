@@ -30,7 +30,7 @@ from engine.backtest import Backtest, pick
 from engine.config import Config, UNIVERSE
 from engine.run import OUT, md_table
 
-HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}
+HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", None)}   # open-ended: "2023+" keeps 2027+ sessions
 
 
 def quote(t, bt, d, sh):
@@ -46,7 +46,7 @@ def fquote(t, bt, d, sh):
     return pd.Series({"bid": r[0], "ask": r[1]}) if r else q
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None, pcancel=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -85,7 +85,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     ncap: cap on a new put's strike notional (live --max): dollars, or "q" = equity at each quarter's first session.
     part: (frac, lag): a put in the money at the close lag sessions before its expiry buys back round(frac x n) contracts
         at that close's ask; the rest settles as usual (partial assignment); a third item: only at or above the wing strike.
-    ccancel: bool Series, a call signalled on these days is not sold at the next session (order cancelled before the fill)."""
+    ccancel: bool Series, a call signalled on these days is not sold at the next session (order cancelled before the fill).
+    pcancel: the same for puts: a put signalled on these days is not sold at the next session (retried on the next signal);
+        a put filled at this close (same, or exp_same after an expiry) never sees it (no same-close look-ahead)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis, long, cool = cap, 0, None, {}, [], 0, None, 0
@@ -177,6 +179,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
             right = ("C" if (rt or calls.get(d, False)) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if (puts is None or puts.get(d, False)) and i >= cool else None)
             if right == "C" and ccancel is not None and not (same or xp) and ccancel.get(d, False):
+                right = None
+            if right == "P" and pcancel is not None and not (same or xp) and pcancel.get(d, False):
                 right = None
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
