@@ -173,7 +173,7 @@ def simulate(trades, daily, spybar, cfg):
             if p["sched"] and p["sched"][0][0] == t:
                 contrib += p["size"] * scale * p["sched"].popleft()[1]
                 if not p["sched"]:
-                    exit_notional += p["size"]        # position fully closes this bar -> exit cost
+                    exit_notional += p["size"] * scale   # position fully closes this bar -> exit cost on the capped notional
             if p["sched"]:
                 still.append(p)
         open_pos = still

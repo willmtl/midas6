@@ -18,7 +18,7 @@ def stats(x):
     x = x.dropna(); x = x[x.index >= '2000-01-01']
     s = lambda y: (y.mean() / y.std() * 252 ** .5) if y.std() > 0 else 0
     eq = (1 + x).cumprod()
-    return dict(cagr=(eq.iloc[-1] ** (252 / len(x)) - 1) * 100, sharpe=s(x), max_dd=(eq / eq.cummax() - 1).min() * 100,
+    return dict(cagr=(eq.iloc[-1] ** (252 / len(x)) - 1) * 100, sharpe=s(x), max_dd=(eq / eq.cummax().clip(lower=1) - 1).min() * 100,
                 sh_is=s(x[x.index < '2021-07-01']), sh_oos=s(x[x.index >= '2021-07-01']))
 
 out = {}

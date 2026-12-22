@@ -1,7 +1,7 @@
 """Sharpe 2.5 on the live stack alone (user goal 2026-12-21: "reach sharpe 2.5 without mixing"): joint grid of the stack's own
 market-state gates on calendar opens and put spread buys (c4a1/c5a1.5, m2); was: leg sizes, calendar count c (2..6, live 3), held-shares put spread a (1 / 1.5), 2/8% put spread m (0 / 1 / 2, take 4x).
 Copy of stack_iter_check.py with only the variants changed; gap/margin checks dropped. Writes engine/.cache/stack_gate.csv.
-  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_sharpe_grid.py"""
+  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_gate_grid.py"""
 s = open('engine/experiments/stack_iter_check.py').read()
 old = s[s.index("def add(nm, sp, D=None, a=1.0):"):s.index("O = t.bars.open\"\"\"")]
 new = '''def add(nm, sp, D=None, a=1.0, c=3, m=1):

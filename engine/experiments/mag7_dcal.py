@@ -58,5 +58,5 @@ if __name__ == "__main__":
             noe = overlay(hold, df[~df.earn], r[~df.earn.values], F)
             for name, e in (("D alone, 3%/wk", overlay(cash, df, r, F)), (TK, hold), (f"{TK} + D 3%/wk", overlay(hold, df, r, F)),
                             (f"{TK} + D no-earn", noe)):
-                e_oos = e[OOS:] / e[OOS:].iloc[0]
+                e_oos = e[e.index[e.index < OOS][-1]:]              # base at the last IS close
                 print(f"{name:16s} CAGR / Sharpe / DD {fmt(e)} | IS {fmt(e[:'2023'])} | OOS {fmt(e_oos)}")

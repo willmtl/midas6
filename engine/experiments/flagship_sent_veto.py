@@ -29,8 +29,9 @@ def main():
     rules = {"net<=-1": p.net <= -1, "net<=-2": p.net <= -2, "net<=-3": p.net <= -3, "neg>=50%": p.neg >= (p.pos + p.neg).clip(lower=1) * .5}
     def run(r, lv=1.0):
         r = lv * r - (lv - 1) * .06 / 12
-        s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
-        return f"CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}"
+        e = (1 + r).cumprod()   # base 1.0 before the first month (stats() would drop month 1 and its drawdown)
+        cagr, dd = e.iloc[-1] ** (12 / len(r)) - 1, (e / e.cummax().clip(lower=1) - 1).min()
+        return f"CAGR {cagr:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {dd:+.1%}"
     for name, bad in rules.items():
         v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
         print(f"{name:9} vetoed {int(bad.sum())} picks, excess {p.ex[bad].mean():+.2%} t {p.ex[bad].mean() / p.ex[bad].std() * bad.sum() ** .5:+.2f} | dates {sorted(p.date[bad].unique())} | IS {run(v[:'2023-12'])} | OOS {run(v['2024-01':])}")

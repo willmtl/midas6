@@ -77,6 +77,7 @@ def main():
             continue
         idx = df.index; close = df["Close"].values; n = len(close)
         mkt = spy["Close"].reindex(idx).ffill().values
+        dl = idx[-1] < spy.index[-1] - pd.Timedelta(days=10)   # delisted: hold to the last bar, do not drop (survivorship)
         r = df["Close"].pct_change()
         both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
         beta = (both["s"].rolling(BETA_WIN).cov(both["m"]) / both["m"].rolling(BETA_WIN).var()).values
@@ -95,14 +96,15 @@ def main():
         for t, a in day.items():
             if a["net"] == 0 or a["abn"] is None:
                 continue
-            if t < BETA_WIN or t + maxd >= n or close[t] < MIN_PRICE or mkt[t] <= 0:
+            if t < BETA_WIN or (t + maxd >= n and not dl) or t + 1 >= n or close[t] < MIN_PRICE or mkt[t] <= 0:
                 continue
             dr = 1 if a["abn"] > 0 else -1          # orient by the DAY-1 MOVE, not the LLM sign
             bc = min(max(beta[t - 1] if np.isfinite(beta[t - 1]) else 1.0, 0.0), 3.0)
             fwd = {}; ok = True
             for name, k in HZ.items():
-                dm = mkt[t + k] / mkt[t] - 1.0
-                v = ((close[t + k] / close[t] - 1.0) - bc * dm) * 100
+                e = min(t + k, n - 1)
+                dm = mkt[e] / mkt[t] - 1.0
+                v = ((close[e] / close[t] - 1.0) - bc * dm) * 100
                 if not np.isfinite(v):
                     ok = False; break
                 fwd[name] = v * dr

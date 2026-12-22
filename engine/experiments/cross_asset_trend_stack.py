@@ -28,4 +28,4 @@ for n, t in books.items():
     print(f'{n}: alone {sh(t[IS]):.2f} / {sh(t[OOS]):.2f}, corr with stack {t.corr(stack):.2f}, 2020-03 {t["2020-02-20":"2020-04-01"].sum():+.1%} vs stack {stack["2020-02-20":"2020-04-01"].sum():+.1%}, 2022 {t["2022"].sum():+.1%} vs {stack["2022"].sum():+.1%}')
     grid = {(a, c): stack + a * t + c * b20 for a, c in itertools.product((0, .25, .5, 1, 2, 3), (0, .05, .1, .2))}
     for (a, c), x in sorted(grid.items(), key=lambda kv: -sh(kv[1][IS]))[:5]:
-        print(f'   a={a} b={c}: IS {sh(x[IS]):.2f} OOS {sh(x[OOS]):.2f} all {sh(x):.2f} dd {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min():.1%}')
+        print(f'   a={a} b={c}: IS {sh(x[IS]):.2f} OOS {sh(x[OOS]):.2f} all {sh(x):.2f} dd {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min():.1%}')

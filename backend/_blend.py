@@ -7,6 +7,8 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS, _exit_sort_above
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -16,7 +18,7 @@ COST, CAP0, MAXPOS = 0.003, 100_000.0, 8
 def fred(s):
     try:
         df = pd.read_csv(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}", na_values="."); df.columns = ['d', 'v']
-        df['d'] = pd.to_datetime(df['d']); return df.set_index('d')['v'].astype(float).dropna()
+        df['d'] = pd.to_datetime(df['d']); return df.set_index('d')['v'].astype(float).dropna().shift(1).dropna()   # lag 1: day-t print not known at close t
     except Exception:
         return None
 
@@ -29,7 +31,7 @@ reports = load_financial_reports(tks)
 mkt = load_candles(sorted(set(t2etf.values())) + ['SPY'])
 spy = mkt['SPY']['Close']; spy63 = spy.pct_change(63); spy200 = spy.rolling(200).mean(); spret = spy.pct_change()
 cap = lambda df: (SIGNALS['new_52low'][1](df).fillna(False).values | SIGNALS['rsi_oversold20'][1](df).fillna(False).values)
-curve = (dgs10 - dgs3mo) if (dgs10 is not None and dgs3mo is not None) else None
+curve = (dgs10 - dgs3mo).dropna() if (dgs10 is not None and dgs3mo is not None) else None
 
 trades = []
 cd = load_candles([t for t in tks if t in t2etf])
@@ -42,7 +44,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -65,6 +67,8 @@ for tk, df in cd.items():
         if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
             continue
         xi = _exit_sort_above(df, p, 1)
+        if xi is None:  # still open at the data end
+            continue
         trades.append({'entry': d, 'conv': 'A' if A[p] else 'B', 'ep': close[p], 'xp': close[xi], 'exit': idx[xi],
                        'path': pd.Series(close[p:xi + 1], index=idx[p:xi + 1])})
         le = xi
