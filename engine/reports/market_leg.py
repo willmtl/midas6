@@ -24,12 +24,11 @@ for k in (5, 10, 15, 20): V[f'DD<0 and SPY < {k}% off ATH'] = dd & (off < k)
 res = {}
 for name, leg in V.items():
     e, log = wheel(bt, 'QQQ', base & leg, True, 0.20, dte=7, exp_same=True, cd=0.5)
-    s = stats(e); y = lambda yr: (e[str(yr)].iloc[-1] / e[str(yr)].iloc[0] - 1) * 100
+    s = stats(e); y = lambda yr, v=e: (v[str(yr)].iloc[-1] / v[:str(yr - 1)].iloc[-1] - 1) * 100   # base = prior year's last close
     res[name] = dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100, y2022=y(2022), y2025=y(2025), y2026=y(2026),
                      calls=sum(l[1] == 'sold C' for l in log))
 bh = q.adj.reindex(e.index); res['QQQ buy-hold'] = dict(cagr=stats(bh)['cagr'] * 100, sharpe=stats(bh)['sharpe'], max_dd=stats(bh)['max_dd'] * 100,
-                                                       y2022=(bh['2022'].iloc[-1] / bh['2022'].iloc[0] - 1) * 100, y2025=(bh['2025'].iloc[-1] / bh['2025'].iloc[0] - 1) * 100,
-                                                       y2026=(bh['2026'].iloc[-1] / bh['2026'].iloc[0] - 1) * 100, calls=0)
+                                                       y2022=y(2022, bh), y2025=y(2025, bh), y2026=y(2026, bh), calls=0)
 print(pd.DataFrame(res).T.round(2).to_string())
 d = q.index[-1]; S = bt.t['QQQ'].close[d]
 print('SPY off ATH %.1f%%' % off[d], 'VIX', vix[d], vix.index[vix.notna()][-1].date()); print('last session', d.date(), 'QQQ close %.2f' % S, 'DD score %.3f' % q.isortino[d], 'z252 %.2f' % z(252)[d], 'EMA50 %.2f' % (ind.ema(q.adj, 50)[d] * S / q.adj[d]),

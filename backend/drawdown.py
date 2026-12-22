@@ -14,6 +14,8 @@ IDLE = {"SPY": (spy_o, spy_c), "cash": (np.ones(N), np.ones(N)), "SPY > 200d els
 off = (q / q.rolling(252, min_periods=1).max() - 1).values
 ALL, NOCRASH = lambda d: set(ST), lambda d: set() if off[d] <= -.25 else set(ST)
 P = (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))
+W = lambda E, a, b: pd.concat([E[E.index < a].iloc[-1:], E[a:b]])  # window with its base at the prior close (stats uses E[-1]/E[0])
+B0 = pd.Series([1.0], [ix[ix < "1999-01-01"][-1]])  # sim starts with 1.0 at the last 1998 close
 
 
 def dd_when(E):  # peak and trough of the worst drawdown
@@ -24,14 +26,14 @@ def dd_when(E):  # peak and trough of the worst drawdown
 print(f"{'idle':22} {'stop':5} {'QQQ -25%':8} trades  " + "".join(f"{a}-{b[2:]} CAGR / DD   " for a, b in P) + "  worst DD")
 for lab, f in (("SPY", spy), ("cash", None), ("SPY > 200d else cash", pd.Series(trend, ix))):
     if f is not None:
-        E = f["1999":]
-        print(f"{lab + ' alone':22} {'':5} {'':8} {'':6}  " + "".join(f"     {stats(E[a:b])[0]:5.1f}% / {stats(E[a:b])[1]:4.0f}%" for a, b in P) + f"   {dd_when(E)}")
+        E = f[f.index >= ix[ix < "1999-01-01"][-1]]
+        print(f"{lab + ' alone':22} {'':5} {'':8} {'':6}  " + "".join(f"     {stats(W(E, a, b))[0]:5.1f}% / {stats(W(E, a, b))[1]:4.0f}%" for a, b in P) + f"   {dd_when(E)}")
 for lab, (so, sc) in IDLE.items():
     spy_o, spy_c = so, sc
     for st in (None, .1, .15, .2):
         for nm, names in (("buy", ALL), ("skip", NOCRASH)):
             if nm == "skip" and st not in (None, .15):
                 continue
-            E, T = sim(names, t50, stop=st)
+            E, T = sim(names, t50, stop=st); E = pd.concat([B0, E])
             print(f"{lab:22} {'-%d%%' % (st * 100) if st else 'none':5} {nm:8} {len(T):5}  "
-                  + "".join(f"     {stats(E[a:b])[0]:5.1f}% / {stats(E[a:b])[1]:4.0f}%" for a, b in P) + f"   {dd_when(E)}")
+                  + "".join(f"     {stats(W(E, a, b))[0]:5.1f}% / {stats(W(E, a, b))[1]:4.0f}%" for a, b in P) + f"   {dd_when(E)}")

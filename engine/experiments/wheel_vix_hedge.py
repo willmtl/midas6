@@ -61,7 +61,7 @@ for l in log:
         continue
     f, k, bid, xp = pd.Timestamp(l[0]), l[2], l[3], pd.Timestamp(l[4])
     xs = sess[np.searchsorted(sess, xp, side='right') - 1]
-    if xs > sess[-1] or xs <= f or f not in qch:
+    if xp > sess[-1] or xs <= f or f not in qch:
         continue
     n = int(e[f] // (k * 100))
     q = qch[f]; q = q[(q.right == 'P') & (q.expiration == xp) & (q.bid > 0)]

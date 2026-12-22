@@ -12,7 +12,7 @@ for tk in N:
     r = x.adj.pct_change(); rv = r.rolling(20).std() * 252 ** .5; e50 = ind.ema(x.adj, 50)
     sig = (x.adj < e50) & (x.isortino < 0) & (x.adj < b.adj_open)
     for l in wheel(bt, tk, sig, True, 0.20, dte=7, exp_same=True, cd=0.5)[1]:
-        if l[1] != 'sold C': continue
+        if l[1] != 'sold C' or pd.Timestamp(l[4]) > t.close.index[-1]: continue   # expiries past the data end: unsettled
         d, k, bid, ex = l[0], l[2], l[3], l[4]; S = t.close[d]; Sx = t.close[t.close.index[t.close.index <= ex][-1]]
         iv = (bid - max(S - k, 0)) / (0.4 * S * np.sqrt(max((ex - d).days, 1) / 365))   # shortcut: ATM approx of implied vol
         rows.append(dict(tk=tk, edge=(bid - max(Sx - k, 0)) / S * 100, iv_rv=iv / rv[d], prem=bid / S * 100, dd=x.isortino[d],

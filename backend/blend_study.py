@@ -31,7 +31,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1))) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -82,7 +82,8 @@ def build():
                  and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6]
             g = [x for x in c if bool(low.loc[date, x])] or c
             if g:
-                r = _ret_delist(px[pb.loc[date, g].idxmin()], date, ndate)
+                pick = pb.loc[date, g].idxmin()
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     fslot.append(float(r))
         # DISTRESSED (universe-wide, $5M floor)

@@ -4,7 +4,7 @@ Windows overlap, so t uses n / 5 effective observations."""
 import numpy as np, pandas as pd
 from engine import data, indicators as ind
 
-b = data.bars('QQQ', '2003-01-01'); a = b['adj'] if 'adj' in b else b['close']
+b = data.bars('QQQ', '2003-01-01'); a = b['adj_close']
 r1, r5, r10 = (a.pct_change(n) for n in (1, 5, 10))
 off, rsi = a / a.cummax() - 1, ind.rsi(a)
 fwd = a.shift(-5) / a - 1

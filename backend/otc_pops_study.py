@@ -47,7 +47,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    mktcap = px * sh
+    mktcap = price_basis.as_traded_close(px) * sh      # as-traded price x as-reported shares (px is split-adjusted)
     prior12 = px.pct_change(12)
     trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
     low = (dt / eq.where(eq != 0)) < 1.0

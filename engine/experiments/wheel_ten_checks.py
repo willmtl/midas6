@@ -83,7 +83,7 @@ def leg_book(entries):
         cf = -sum(q * (m.ask.iloc[0] if q > 0 else m.bid.iloc[0]) for (_, _, q), m in zip(legs, q0))
         prev, marks = 0.0, {}
         for day in sess[(sess >= d) & (sess <= xs)]:
-            if day == xs:
+            if day == xs and pd.Timestamp(exp) <= sess[-1]:   # expiry past the data end: last mark, not intrinsic
                 v = sum(q * max((k - S[day]) if right == 'P' else (S[day] - k), 0) for right, k, q in legs)
             else:
                 v, c = 0.0, chain(day, legs[0][0], exp)
@@ -228,6 +228,8 @@ def t_corr():
     rows = []
     for f, _, k, b, exp in [l for l in LOG if l[1] == 'sold P']:
         xs = exp_session(exp); prev = sess[max(sess.searchsorted(f) - 1, 0)]
+        if pd.Timestamp(exp) > sess[-1]:     # still open at the data end: no hold-to-expiry P&L
+            continue
         rows.append(dict(day=f, pnl=(b - max(k - S[xs], 0)) / k, lost=S[xs] < k, cor1=c1.asof(prev), cor3=c3.asof(prev), vxn=vx.asof(prev)))
     x = pd.DataFrame(rows).dropna()
     print(f"corr: {len(x)} puts, hold-to-expiry P&L % strike: mean {x.pnl.mean() * 100:+.3f}  loss rate {x.lost.mean() * 100:.1f}%")

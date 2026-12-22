@@ -10,7 +10,7 @@ from engine.experiments.wheel import wheel, rules, earnings_block
 
 def rsi(c):
     d = c.diff(); return 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())
-def st(r): return "%.2f / %.2f / %.2f" % ((((1 + r).prod() ** (252 / len(r)) - 1) * 100), r.mean() / r.std() * np.sqrt(252), ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+def st(r): return "%.2f / %.2f / %.2f" % ((((1 + r).prod() ** (252 / len(r)) - 1) * 100), r.mean() / r.std() * np.sqrt(252), ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
 txt = __doc__ + "\n\nA. Next-session return (%) after a close with RSI(14) < 30 vs all days\n"
 rows = []
 for tk in ("QQQ", "SPY", "IWM", "DIA"):

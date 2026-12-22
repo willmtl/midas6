@@ -238,7 +238,7 @@ if __name__ == "__main__":
                 f, n = l[0], nn[l[0]]
                 s = t.surface(f, "P", bt.rate[f])
                 s = s[s.expiration == l[4]] if s is not None else []
-                if not len(s):
+                if not len(s) or pd.Timestamp(l[4]) > sess[-1]:   # expiry past the data end: no settlement close
                     continue
                 a = s.iloc[(s.delta.abs() - ld).abs().argmin()]; b = s.iloc[(s.delta.abs() - sd_).abs().argmin()]
                 c = a.ask - b.bid

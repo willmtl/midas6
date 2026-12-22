@@ -153,5 +153,5 @@ for bands, gate, w, cap, *rest in RUNS:
     m = pd.Series(1.0, days)
     for f, o, a, rt, pth in book:
         m += a * ((1 + rt) * (days >= o) - (days >= f)) + a * (pth - hc).reindex(days).ffill().where((days >= f) & (days < o)).fillna(0)
-    print(f"bands {bands} {gate} w {'by band' if isinstance(w, dict) else f'{w:.0%}'} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(m / m.cummax() - 1).min() * 100:6.1f}"
-          f"  real. DD {(s / s.cummax() - 1).min() * 100:6.1f}  worst year {pd.concat([m.iloc[:1], m.resample('YE').last()]).pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
+    print(f"bands {bands} {gate} w {'by band' if isinstance(w, dict) else f'{w:.0%}'} cap {cap:.0%}: CAGR {s.iloc[-1] ** (1 / yrs) * 100 - 100:5.1f}  max DD {(m / m.cummax().clip(lower=1) - 1).min() * 100:6.1f}"
+          f"  real. DD {(s / s.cummax().clip(lower=1) - 1).min() * 100:6.1f}  worst year {pd.concat([m.iloc[:1], m.resample('YE').last()]).pct_change().min() * 100:6.1f}  max open {top * 100:3.0f}%  trades {len(q)}")
