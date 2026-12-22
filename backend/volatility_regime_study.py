@@ -41,7 +41,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n)
@@ -58,6 +58,9 @@ def flagship_monthly():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_daily = etf_daily[BENCH]["Close"]
@@ -113,7 +116,7 @@ def flagship_monthly():
             if not p:
                 continue
             held.add(p)
-            r = _ret_delist(px[p], date, ndate)
+            r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             w = wt(p, date); wsum += w; rr += w * float(r)
@@ -156,8 +159,8 @@ def build():
     base = _perf(rets, spies)
 
     def overlay(fvol, mode):
-        """exposure decided at START of month t from fvol as-of month t-1 (shift 1) -> no look-ahead."""
-        f = fvol.shift(1)                                  # use prior month-end forecast for this month
+        """exposure for month dates[i]->next decided from fvol as-of dates[i] (month-end entry close) -> no look-ahead."""
+        f = fvol                                           # forecast as-of entry month-end; shift(1) lagged a month extra
         med = f.expanding(min_periods=6).median()
         out = []
         for i, d in enumerate(dates):
@@ -178,7 +181,7 @@ def build():
             results[f"risk_off_gate_{est}"] = overlay(vols[est], "gate")
 
     # diagnostic: flagship return by vol regime (high = ewma fcast above trailing median)
-    f = vols["ewma"].shift(1); med = f.expanding(min_periods=6).median()
+    f = vols["ewma"]; med = f.expanding(min_periods=6).median()
     hi = [rets[i] for i in range(len(dates)) if np.isfinite(f.iloc[i]) and np.isfinite(med.iloc[i]) and f.iloc[i] > med.iloc[i]]
     lo = [rets[i] for i in range(len(dates)) if np.isfinite(f.iloc[i]) and np.isfinite(med.iloc[i]) and f.iloc[i] <= med.iloc[i]]
     diag = {"high_vol_mean_pct": round(float(np.mean(hi)) * 100, 2) if hi else None, "high_vol_n": len(hi),

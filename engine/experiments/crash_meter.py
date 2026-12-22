@@ -9,7 +9,7 @@ from engine.experiments.risk_meter import chart, dxy, hy, jpy, odds, oil, tnx, v
 from engine.themes import first
 
 q = yc("QQQ", "1999-01-01")
-fwd = q[::-1].rolling(40, min_periods=1).min()[::-1].shift(-1) / q - 1  # worst close in the next 40 sessions
+fwd = q[::-1].rolling(40, min_periods=40).min()[::-1].shift(-1) / q - 1  # worst close in the next 40 sessions (full window: the last 40 days are unlabelled)
 y = (fwd <= -.10)[fwd.notna()]
 peak = q.rolling(250, min_periods=1).max()  # 1-year high, so 2000-02 and 2008 count as separate episodes
 eps = []  # (peak date, first -10% close) of each 15%+ drawdown
@@ -32,7 +32,7 @@ def onsets(s):
 
 def score(z, a, b):
     zz, yy = z[a:b].reindex(y[a:b].index), y[a:b]
-    rec = [bool(z[p_:t].any()) for p_, t in eps if a <= str(p_.date()) <= b]
+    rec = [bool(z[p_:t].any()) for p_, t in eps if a <= str(p_.year) <= b]
     return {"TPR": zz[yy].mean() * 100, "FPR": zz[~yy].mean() * 100, "J": (zz[yy].mean() - zz[~yy].mean()) * 100,
             "P crash | zone": yy[zz].mean() * 100, "base": yy.mean() * 100, "zone time %": zz.mean() * 100,
             "episodes hit": f"{sum(rec)}/{len(rec)}"}

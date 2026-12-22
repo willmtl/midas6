@@ -23,7 +23,7 @@ def cut(g, a, b):
 
 def stats(s):
     eq = (1 + s).cumprod()
-    return dict(cagr=(eq.iloc[-1] ** (4 / len(s)) - 1) * 100, sh=s.mean() / s.std() * 2, dd=((eq / eq.cummax()).min() - 1) * 100)
+    return dict(cagr=(eq.iloc[-1] ** (4 / len(s)) - 1) * 100, sh=s.mean() / s.std() * 2, dd=((eq / eq.cummax().clip(lower=1)).min() - 1) * 100)
 
 
 LEADS = {"shrink + low vol + large": (lambda x: x.ns < -0.02, ("vol", False), ("size", True)),

@@ -46,6 +46,8 @@ def build_universe():
     have_candles = set(Candle.objects.values_list("ticker", flat=True).distinct())
     return sorted((have_candles & have_fund) - etfs)
 
+DAILY_CLOSE = {}   # ticker -> daily Close from every load_candles call; _ret_delist falls back to it at delistings
+
 
 def load_candles(tickers, interval="1d"):
     import os
@@ -64,6 +66,8 @@ def load_candles(tickers, interval="1d"):
     out = {}
     for tk, g in big.groupby("ticker", sort=False):
         out[tk] = g.sort_values("date").set_index("date")[["Open", "High", "Low", "Close", "Volume"]]
+        if interval == "1d":
+            DAILY_CLOSE[tk] = out[tk]["Close"]
     return out
 
 
@@ -195,8 +199,10 @@ def load_fundamentals(tickers):
     # short_pct_float, institution_pct, insider_pct, float_shares) + the live-firing
     # display (market_cap, pe_ratio, profit_margin). PIT dims read the metrics frame, not
     # this snapshot, so their fields are intentionally absent here.
-    rows = (Fundamental.objects.filter(ticker__in=list(tickers))
-            .order_by("ticker", "-date")
+    qs = Fundamental.objects.filter(ticker__in=list(tickers))
+    if os.environ.get("AS_OF"):   # PIT re-run: no snapshot newer than the pinned date
+        qs = qs.filter(date__lte=os.environ["AS_OF"])
+    rows = (qs.order_by("ticker", "-date")
             .values("ticker", "forward_pe", "forward_eps", "short_pct_float",
                     "institution_pct", "insider_pct", "float_shares",
                     "market_cap", "pe_ratio", "profit_margin"))

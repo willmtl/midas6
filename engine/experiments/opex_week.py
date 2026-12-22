@@ -29,6 +29,8 @@ for tk in ('SPY', 'QQQ'):
     lab = label(a.index)
     w = pd.DataFrame({'ret': a.groupby(a.index.to_period('W')).last().pct_change() * 100,
                       'lab': lab.groupby(a.index.to_period('W')).first()}).dropna()
+    if a.index[-1].dayofweek < 4:        # unfinished last week (data ends on a Monday): not a full weekly return
+        w = w.iloc[:-1]
     yr = w.index.year
     for k in ('opex', 'after', 'other'):
         s = w[w.lab == k].ret
@@ -48,7 +50,7 @@ for tk in ('SPY', 'QQQ'):
         if p is None or p.expiration not in S.index or any(d < x <= p.expiration for x in t.splits):
             continue
         nxt = sess[sess > d][0]
-        rows.append(dict(lab=lab[nxt], oos=d.year >= 2024, pnl=(p.bid - max(p.strike - S[p.expiration], 0)) / S[d] * 100))
+        rows.append(dict(lab=lab[nxt], oos=nxt.year >= 2024, pnl=(p.bid - max(p.strike - S[p.expiration], 0)) / S[d] * 100))
     r = pd.DataFrame(rows)
     for k, m in (('always', r.lab.notna()), ('opex', r.lab == 'opex'), ('after', r.lab == 'after'), ('other', r.lab == 'other')):
         s = r[m]

@@ -30,7 +30,7 @@ def _st(rets, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -46,6 +46,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -83,7 +86,8 @@ def build():
                  and pb.loc[date, h] > 0 and not bool(trap.loc[date, h]) and (pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6)]
             g = [x for x in c if bool(low.loc[date, x])] or c
             if g:
-                r = _ret_delist(px[pb.loc[date, g].idxmin()], date, ndate)
+                lp = pb.loc[date, g].idxmin()
+                r = _ret_delist(px[lp], date, ndate, daily=stock_daily[lp]["Close"] if lp in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     lslot.append(float(r))
         # SHORT: most-EXPENSIVE-P/B in BOTTOM accel sectors (short return = -stock return)
@@ -95,14 +99,15 @@ def build():
             if not c:
                 continue
             exp = pb.loc[date, c].idxmax()                 # most expensive
-            r = _ret_delist(px[exp], date, ndate)
+            r = _ret_delist(px[exp], date, ndate, daily=stock_daily[exp]["Close"] if exp in stock_daily else None)
             if r is not None and np.isfinite(r):
                 se.append(-float(r)); nshort += 1
                 if r > 0.4:
                     squeeze += 1                            # short squeezed (name popped >40%)
             junk = [h for h in c if bool(trap.loc[date, h])]   # expensive AND value-trap (short the junk)
             if junk:
-                jr = _ret_delist(px[pb.loc[date, junk].idxmax()], date, ndate)
+                jp = pb.loc[date, junk].idxmax()
+                jr = _ret_delist(px[jp], date, ndate, daily=stock_daily[jp]["Close"] if jp in stock_daily else None)
                 if jr is not None and np.isfinite(jr):
                     sj.append(-float(jr))
         if lslot:
@@ -123,7 +128,7 @@ def build():
 
     payload = {
         "computed_at": pd.Timestamp.utcnow().isoformat(),
-        "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
+        "params": {"top_n": TOP_N, "benchmark": BENCH, "months": len(spies)},
         "long": long_b, "short_expensive": short_exp, "short_junk": short_junk, "long_short": ls,
         "squeeze_pct": round(squeeze / max(nshort, 1) * 100, 1),
         "verdict": ("Shorting the opposite MAKES MONEY — the short book is positive and the long-short beats long-only."

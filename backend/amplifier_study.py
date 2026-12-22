@@ -33,7 +33,7 @@ def _perf(r, spy):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(np.maximum(eqc, 1))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), annual=round(ann, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n)
@@ -64,7 +64,7 @@ def build():
     mktcap = as_traded * P["shares_outstanding"]
     pb = mktcap / P["total_equity"].where(P["total_equity"] != 0)
     pe = as_traded / P["eps_diluted"].where(P["eps_diluted"] > 0)
-    rev_yoy = P["revenue"].pct_change(4)
+    rev_yoy = P["revenue"].pct_change(12)   # monthly panel: 12 rows = YoY
     trap = (P["net_income"] < 0) & (~(P["total_equity"] >= P["total_equity"].shift(12))) & (~(P["net_income"] > P["net_income"].shift(4)))
     low = (P["total_debt"] / P["total_equity"].where(P["total_equity"] != 0)) < 1.0
     dvol, adl_m = {}, {}
@@ -126,7 +126,7 @@ def build():
                 else:
                     p = min(cands, key=lambda h: pb.loc[date, h])
                 held.add(p)
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0

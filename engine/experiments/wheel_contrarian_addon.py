@@ -26,8 +26,8 @@ def run(lev):
 
 
 def show(name, e):
-    s, t = stats(e), stats(e['2021-01-01':])
-    print(f"{name:34} {f(s)}   2021+ {f(t)}   2024+ CAGR {stats(e['2024-01-01':])['cagr'] * 100:6.2f}")
+    s, t = stats(e), stats(e['2020-12-31':])   # windows from the prior year-end close
+    print(f"{name:34} {f(s)}   2021+ {f(t)}   2024+ CAGR {stats(e['2023-12-29':])['cagr'] * 100:6.2f}")
 
 
 wr = run(1.0).pct_change().fillna(0)

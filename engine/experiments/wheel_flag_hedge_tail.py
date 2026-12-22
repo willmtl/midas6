@@ -8,6 +8,16 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+
+
+def tret(tk):
+    """Daily total return of a hedge ETF: split-adjusted close plus the cash dividend on the ex-date (a short pays it)."""
+    b = prices(tk, 2014)
+    c, k = b.adj_close, b.adj_close / b.close
+    dv = data.dividends(tk)
+    d = pd.Series(dv.cash_amount.values, pd.to_datetime(dv.ex_dividend_date)).groupby(level=0).sum() if len(dv) else pd.Series(dtype=float)
+    return (c + d.reindex(c.index).fillna(0) * k) / c.shift(1) - 1
+
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -87,7 +97,7 @@ for name, d, a in (("no add", 0, 0),):
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
     for ix in ("IWM",):
      cc = prices(ix, 2014).adj_close
-     ir0 = cc.pct_change().reindex(rw.index).fillna(0)
+     ir0 = tret(ix).reindex(rw.index).fillna(0)   # total return: the short pays the dividend
      for gate in ("always",):
       on = pd.Series(1.0, rw.index) if gate == "always" else (cc < cc.rolling(gate).mean()).shift(1).reindex(rw.index).fillna(False).astype(float)
       ir = ir0 * on
@@ -101,7 +111,7 @@ for name, d, a in (("no add", 0, 0),):
                 books[f"80/20 h {d} x{L}" + (f" margin {int(mr * 100)}%" if mr != 0.05 else "")] = L * hb - (L - 1) * mr / 252
     for nm in ("wheel only", "80/20 unhedged", "80/20 h 1.0 x1.0", "80/20 h 1.0 x1.3", "80/20 h 0.5 x1.2"):
         r = books[nm]
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
         out = []
         for n in (1, 5, 21):
             x = e.pct_change(n)

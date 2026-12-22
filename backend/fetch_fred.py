@@ -20,6 +20,7 @@ import django  # noqa: E402
 django.setup()
 
 from core.models import MacroSeries  # noqa: E402
+from django.db import transaction  # noqa: E402
 
 SERIES = ["M2SL", "WALCL", "RRPONTSYD", "WTREGEN", "DTWEXBGS", "BAMLH0A0HYM2", "T10Y2Y", "CPIAUCSL", "T10YIE"]
 
@@ -45,19 +46,23 @@ def fetch(series_id):
 
 
 def backfill(save=True, only=None):
-    total = 0
-    for sid in (only or SERIES):
+    total = got = 0
+    todo = only or SERIES
+    for sid in todo:
         obs = fetch(sid)
         if not obs:
             print(f"  {sid}: no data", flush=True)
             continue
         if save:
-            MacroSeries.objects.filter(series=sid).delete()
-            MacroSeries.objects.bulk_create(
-                [MacroSeries(series=sid, date=d, value=v) for d, v in obs], batch_size=5000)
-        total += len(obs)
+            with transaction.atomic():
+                MacroSeries.objects.filter(series=sid).delete()
+                MacroSeries.objects.bulk_create(
+                    [MacroSeries(series=sid, date=d, value=v) for d, v in obs], batch_size=5000)
+        total += len(obs); got += 1
         print(f"  {sid}: {len(obs)} obs  {obs[0][0]} -> {obs[-1][0]}  (last {obs[-1][1]})", flush=True)
-    print(f"FRED backfill: {total} observations across {len(SERIES)} series", flush=True)
+    # count only the series actually requested (--only) AND returned; say so when nothing was written (probe)
+    print(f"FRED {'backfill' if save else 'probe (NOT saved)'}: {total} observations across {got}/{len(todo)} series",
+          flush=True)
     return total
 
 

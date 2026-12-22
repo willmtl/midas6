@@ -13,7 +13,7 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 t = bt.t['QQQ']
 sess = pd.DatetimeIndex(bt.sessions)
 S, O, LO = t.close.reindex(sess), t.bars.open.reindex(sess), t.bars.low.reindex(sess)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 blk = ~pd.Series(earnings_block(bt.sessions), sess)
 calls0 = rules(bt, 'QQQ')['down+intra']
 never, every = pd.Series(False, sess), pd.Series(True, sess)
@@ -30,7 +30,8 @@ def lev_grid(fn=run):
     """CAGR of fn at constant leverage 0.6-1.6 by max DD: matched-DD benchmark."""
     if fn not in _grid:
         g = {L: stats(fn(L=L)[0].reindex(sess).ffill()) for L in np.round(np.arange(0.6, 1.61, 0.1), 2)}
-        _grid[fn] = (np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g]))
+        d, c = np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g])
+        o = np.argsort(d); _grid[fn] = (d[o], c[o])   # np.interp needs ascending x
     return _grid[fn]
 
 

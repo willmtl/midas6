@@ -52,7 +52,7 @@ REP = [
             q = quote(t, bt, d, short)
             if q is not None:
                 short["lo"] = min(short.get("lo", np.inf), q.ask)
-                qf = quote(t, bt, sess[i + 1], short) if short["lo"] <= TRAIL[0] * short["bid"] and q.ask >= TRAIL[1] * short["bid"] else None
+                qf = fquote(t, bt, sess[i + 1], short) if short["lo"] <= TRAIL[0] * short["bid"] and q.ask >= TRAIL[1] * short["bid"] else None
                 if qf is not None:
                     cash -= (qf.ask - fill * (qf.ask - qf.bid) + FEE / 100) * 100 * short["n"]; log.append((d, "trail"))
                     cool = max(cool, sess.index(short["exp_s"]) if TRAIL[2] and short["exp_s"] in sess else 0); short = None
@@ -90,17 +90,17 @@ def legx(tk, pnl, d0, right, K, exp, q):
     """One option leg on tk held to expiry: adds its daily $ P&L to pnl (q contracts, + long); returns (total $, entry $)."""
     T = T_(tk); S = T.close
     es = B.exp_s(exp); qt = T.quote(d0, right, K, exp)
-    if qt is None or es <= d0:
+    if qt is None or es <= d0 or pd.Timestamp(exp) > B.SESS[-1]:   # expiry past the data end: no settlement close
         return None
-    cost = prev = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
+    cost = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
+    v = prev = q * mid(qt)                                 # entry marked at mid: day-0 P&L = mid - fill - fee
+    pnl[d0] += (prev - cost) * 100
     for d in B.SESS[B.SESS.get_loc(d0) + 1:B.SESS.get_loc(es) + 1]:
         if d not in S.index:
             continue
         q1 = None if d == es else T.quote(d, right, K, exp)
         v = q * (WH_intr(right, K, S[d]) if q1 is None else mid(q1))
         pnl[d] += (v - prev) * 100; prev = v
-    pnl[d0] += (q * mid(qt) - cost) * 100 if T.quote(d0, right, K, exp) is not None else 0
-    pnl[d0] -= 0                                           # entry marked at mid: cost - mid already in the first line
     return (v - cost) * 100, cost * 100
 
 
@@ -520,6 +520,8 @@ def gamma(e0):
             qc, qp = T.quote(d, "C", K, exp), T.quote(d, "P", K, exp)
             if qc is None or qp is None:
                 continue
+            if pd.Timestamp(exp) > B.SESS[-1]:        # expiry past the data end: no settlement close
+                continue
             es = B.exp_s(exp); busy = es
             deb = (buy(qc) + buy(qp)) * 100 + 2 * FEE
             days = B.SESS[B.SESS.get_loc(d):B.SESS.get_loc(es) + 1]
@@ -535,7 +537,7 @@ def gamma(e0):
                         dlt = (rc.delta.iloc[0] + rp.delta.iloc[0]) * 100
                         if abs(dlt + h) > band * 100:
                             cost += abs(-dlt - h) * 0.01; h = -dlt
-                    hp += h * (S[days[j + 1]] - S[dd])
+                    hp += h * (S[days[j + 1]] - S[dd] + T.divs.get(days[j + 1], 0.0))   # shares held over an ex-date get / pay the cash dividend
                 cost += abs(h) * 0.01
                 row[f"b{band}"] = (payoff - deb + hp - cost) / deb
             res.append(row)

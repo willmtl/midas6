@@ -13,7 +13,7 @@ from engine.experiments.auditor_scan import prices
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ndate=m["ndate"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m.get("exposure", 1))
                   for m in M for x in m["picks"] if x.get("ret") is not None])
-q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
+q["w"] = q.w / q.groupby("date").w.transform("sum")   # basket_ret = sum(ret w) / sum(w), no exposure scaling (audit_flagship_doc.py)
 pv, earn = [], []
 for r in q.itertuples():
     try:
@@ -41,5 +41,5 @@ for lab, bad in (("calm + earnings", (q.pv < -0.31) & (q.earn == True)), ("loud 
     for per, sl in (("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
         for name, r in (("baseline", base), ("veto", veto)):
             z = r.set_axis(pd.to_datetime(r.index))[sl]
-            st = stats((1 + z).cumprod())
+            st = stats(pd.concat([pd.Series(1.0, [z.index[0] - pd.DateOffset(months=1)]), (1 + z).cumprod()]))   # base 1.0 a month earlier: keep month one
             print(f"  {per} {name:8} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")

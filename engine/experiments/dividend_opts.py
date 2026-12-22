@@ -1,8 +1,8 @@
 """Ex-dividend trades on the dividend payers with cached ThetaData chains, 2020-03..2025-12 (2026 chains skipped: the
 running year is re-fetched daily). Per ex-date E (first session on/after the ex date), P = the session before:
-  stock run-up    buy close E-10, sell close P (sold before ex, no dividend)       [pre-ex run-up anomaly]
+  stock run-up    buy close E-11, sell close P (sold before ex, no dividend)       [pre-ex run-up anomaly]
   stock capture   buy close P, sell close E, + dividend                             [drop smaller than the dividend?]
-  call run-up     ~30 DTE ATM call bought at the ask E-10, sold at the bid P
+  call run-up     ~30 DTE ATM call bought at the ask E-11, sold at the bid P
   call on ex-day  ~30 DTE ATM call bought at the ask at E, sold at the bid 10 sessions later
 Each against a control: the same trade on every 5th session at least 15 sessions from any ex-date. Stock legs pay
 10 bps a side (shortcut, no borrow / tax)."""
@@ -33,7 +33,7 @@ for tk in NAMES:
     dv = data.dividends(tk)
     if dv.empty: continue
     b = data.bars(tk, start='2019-12-01').loc['2020-03-01':'2025-12-31']
-    sess, px = b.index, b.close.to_numpy()
+    sess, px, pa = b.index, b.close.to_numpy(), b.adj_close.to_numpy()   # strikes on raw px, stock legs on split-adjusted pa
     ch = {d: g for d, g in pd.concat([data.chain_eod(tk, y) for y in YEARS]).groupby('date')}
     ex = pd.to_datetime(dv.ex_dividend_date)
     E = {int(np.searchsorted(sess, d)): a for d, a in zip(ex, dv.cash_amount) if sess[0] <= d <= sess[-1]}
@@ -44,7 +44,7 @@ for tk in NAMES:
             if e < 11 or e + 10 >= len(sess): continue
             a = E.get(e, 0)
             rows.append(dict(tk=tk, kind=kind, d=sess[e],
-                             s_run=px[e - 1] / px[e - 11] - 1 - 2 * C, s_cap=(px[e] + a) / px[e - 1] - 1 - 2 * C,
+                             s_run=pa[e - 1] / pa[e - 11] - 1 - 2 * C, s_cap=pa[e] / pa[e - 1] - 1 + a / px[e - 1] - 2 * C,
                              c_run=call_trade(ch, sess, e - 11, e - 1, px), c_ex=call_trade(ch, sess, e, e + 10, px)))
     print(tk, len(E), flush=True)
 

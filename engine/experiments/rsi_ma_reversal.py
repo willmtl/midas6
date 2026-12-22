@@ -18,7 +18,7 @@ for lab in SP:
     spike.iloc[pos[pos >= 0]] = 1
 vq = df.vol20.expanding(250).rank(pct=True)  # point-in-time vol percentile
 LAYERS = {"under 200d": df.below200 == 1, "over 200d": df.below200 == 0, "10y +0.75 in 6m": df.rates_up == 1,
-          "vol20 top third": vq > 2 / 3, "vol20 bottom third": vq < 1 / 3, "spike in 40d": spike.rolling(40, min_periods=1).max() == 1,
+          "vol20 top third": vq > 2 / 3, "vol20 bottom third": vq < 1 / 3, "spike in 40d": spike.shift(fill_value=0).rolling(40, min_periods=1).max() == 1,   # flags sit on the session before the event
           "under 200d & 10y rising": (df.below200 == 1) & (df.rates_up == 1)}
 COLS = ["n", "indep n", "P up %", "median end %", "P dip 5% %", "+5% first %", "-5% first %"]
 pd.set_option("display.width", 250)
@@ -41,7 +41,7 @@ for a in ("S&P 500", "Nasdaq"):
     cu, cd = above & ~above.shift(fill_value=False), ~above & above.shift(fill_value=False)
     dip = p / p.rolling(60).max() - 1 <= -.05
     lay = {k: v.reindex(p.index).fillna(False).astype(bool) for k, v in LAYERS.items()}
-    nxt = lambda m: p.index[np.flatnonzero(m.values) + 1][: -1] if m.values[-1] else p.index[np.flatnonzero(m.values) + 1]
+    nxt = lambda m: p.index[np.flatnonzero(m.values[:-1]) + 1]
     tab = {"all days (base)": probs(p.to_frame(a))}
     for lab, m in {"cross up": cu, "cross up in dip": cu & dip, "cross down": cd, "cross down, not in dip": cd & ~dip,
                    **{f"cross up in dip, {k}": cu & dip & v for k, v in lay.items()},
@@ -68,7 +68,7 @@ for a in ("S&P 500", "Nasdaq"):
             o[f"matched {era}"] = sharpe(ret[x:y])  # constant exposure has B&H Sharpe
         eq = (1 + s["2006":]).cumprod()
         o["CAGR 2006+"] = (eq.iloc[-1] ** (252 / len(eq)) - 1) * 100
-        o["DD 2006+"] = (eq / eq.cummax() - 1).min() * 100
+        o["DD 2006+"] = (eq / eq.cummax().clip(lower=1) - 1).min() * 100
         out[k] = o
     print(f"\n## {a}: standalone long, cash 0 (matched = B&H Sharpe, same for any constant exposure)\n",
           pd.DataFrame(out).T.drop(columns=[c for c in pd.DataFrame(out).columns if c.startswith("matched") and "2006" not in c]).round(2).to_string())

@@ -14,9 +14,15 @@ django.setup()
 
 from api.tasks import _eodhd_get  # noqa: E402
 from core.models import DelistedCompany, Candle, FinancialReport  # noqa: E402
+from django.db import transaction  # noqa: E402
 
 GIC_OUT = "/app/.data/delisted_gic.json"
-LAG = dt.timedelta(days=45)
+LAG = dt.timedelta(days=90)   # no filing date: 10-K deadline for small filers, as api/tasks.py
+
+
+def _first(a, b):
+    """a unless missing: a real 0 (no debt, zero EBIT) must not fall through to b."""
+    return a if a is not None else b
 
 
 def _num(v):
@@ -24,6 +30,22 @@ def _num(v):
         return float(v)
     except (TypeError, ValueError):
         return None
+
+
+def _gross_debt(b):
+    """GROSS total debt, as the live loader (api/tasks.py) stores it: shortLongTermDebtTotal, else
+    longTermDebt + shortTermDebt, else netDebt + cash. netDebt alone is debt MINUS cash (can be negative for a
+    cash-rich name), so storing it as total_debt understated leverage / D/E for exactly these rows."""
+    tot = _num(b.get("shortLongTermDebtTotal"))
+    if tot is not None:
+        return tot
+    lt = _num(b.get("longTermDebt")); st = _num(b.get("shortTermDebt"))
+    if lt is not None or st is not None:
+        return (lt or 0) + (st or 0)
+    nd = _num(b.get("netDebt")); cash = _num(b.get("cash"))
+    if nd is not None and cash is not None:
+        return max(nd + cash, 0.0)
+    return None
 
 
 def _fetch(tk, sym):
@@ -51,7 +73,7 @@ def _fetch(tk, sym):
             ticker=tk, period_end=pe, avail_date=av,
             total_equity=_num(b.get("totalStockholderEquity")),
             shares_outstanding=_num(b.get("commonStockSharesOutstanding")),
-            total_debt=_num(b.get("shortLongTermDebtTotal")) or _num(b.get("netDebt")),
+            total_debt=_gross_debt(b),
             total_assets=_num(b.get("totalAssets")),
             current_assets=_num(b.get("totalCurrentAssets")),
             current_liabilities=_num(b.get("totalCurrentLiabilities")),
@@ -59,7 +81,7 @@ def _fetch(tk, sym):
             inventory=_num(b.get("inventory")),
             net_income=_num(i.get("netIncome")),
             revenue=_num(i.get("totalRevenue")),
-            operating_income=_num(i.get("ebit")) or _num(i.get("operatingIncome")),
+            operating_income=_first(_num(i.get("ebit")), _num(i.get("operatingIncome"))),
             gross_profit=_num(i.get("grossProfit")),
             eps_diluted=_num(i.get("dilutedEPS")),
             free_cash_flow=_num(c.get("freeCashFlow")),
@@ -115,9 +137,10 @@ def run(offset=0, limit=None, jobs=8):
             good = [row for row in r["rows"] if row["total_equity"] is not None or row["net_income"] is not None]
             if not good:
                 continue
-            FinancialReport.objects.filter(ticker=t).delete()
-            FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
-                                                ignore_conflicts=True, batch_size=2000)
+            with transaction.atomic():
+                FinancialReport.objects.filter(ticker=t).delete()
+                FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
+                                                    ignore_conflicts=True, batch_size=2000)
             saved += len(good); names += 1
             if names % 100 == 0:
                 json.dump(gic_map, open(GIC_OUT, "w"))

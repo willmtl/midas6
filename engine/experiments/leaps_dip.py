@@ -20,7 +20,7 @@ def load_top(n):
 
 TOP, NAMES = load_top(10)
 COSTS = Config().costs
-rate = (data.fred("DTB3") / 100)
+rate = (data.fred("DTB3").shift(1) / 100)                            # FRED lag 1: d's print lands after d's close
 START = pd.Timestamp("2020-01-02")
 
 
@@ -58,7 +58,7 @@ def marks(tk, exp, k, a, b, split, right="put", col="ask"):
             out.append(q.assign(ask=q.ask * m, bid=q.bid * m))
             m, x = m * split.get(s, 1), s
         return pd.concat(out, ignore_index=True)
-    q = data._cached(f"leaps/{tk}/c_{exp:%Y%m%d}_{k:g}_{a:%Y%m%d}" + ("" if right == "put" else "_call"), build)
+    q = data._cached(f"leaps/{tk}/c_{exp:%Y%m%d}_{k:g}_{a:%Y%m%d}" + (f"_{b:%Y%m%d}" if b < exp else "") + ("" if right == "put" else "_call"), build)
     q = q[(q.ask > 0) & (q.ask >= q.bid)]
     return q.set_index("date")[col].astype(float)
 
@@ -76,7 +76,7 @@ def trades(tk, dd, delta, tp):
         d, f = sess[i], sess[i + 1]
         if not (sig.get(d, False) and top(d)):
             i += 1; continue
-        ns = types.SimpleNamespace(chain={f: chain_day(tk, f)}, close=S)
+        ns = types.SimpleNamespace(chain={f: chain_day(tk, f)}, close=S, tk=tk, divs={})   # shortcut: tree IVs without dividends
         row = pick(Ticker._surface(ns, f, "P", rate.asof(f)), delta, 365, (delta - 0.15, delta + 0.15), COSTS)
         if row is None:
             i += 1; continue
@@ -152,7 +152,7 @@ if __name__ == "__main__":
         for t in tr:
             px = data.bars(t["tk"]).adj_close
             ix = px.index.get_loc(t["entry"])
-            sh.append(dict(entry=t["entry"], exit=px.index[min(ix + 252, len(px) - 1)], px=px))
+            sh.append(dict(entry=t["entry"], exit=px.index[min(ix + 252, len(px) - 1)], px=px.reindex(sess).ffill()))   # marked on every QQQ session
         for slots in (5, 10):
             res[f"dd{dd:.0%} SHARES 1y slots{slots}"] = stats(portfolio(sh, slots, sess, shares=True)) | dict(trades=len(sh))
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))

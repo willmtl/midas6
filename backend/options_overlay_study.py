@@ -70,6 +70,7 @@ def build():
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    data_end = etf_daily[BENCH].index[-1]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -116,6 +117,8 @@ def build():
         date, ndate = midx[i], midx[i + 1]
         if not np.isfinite(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1):
             continue
+        if date + pd.Timedelta(days=35) > data_end:    # 35d expiry (and the partial last month) past the data end
+            continue
         ranks = list(etf_trail.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
         top5 = set(ranks[:5])
         picks = []
@@ -128,7 +131,7 @@ def build():
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             picks.append((etf, pick, float(r)))

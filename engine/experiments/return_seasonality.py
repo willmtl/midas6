@@ -30,16 +30,16 @@ for y in range(2017, 2027):
             b = prices(tk, y - 6)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-02-01']   # keep January: a December member's next-month return even if it leaves the top 500
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close),):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
-mr = c.resample('ME').last().pct_change(fill_method=None)
+mr = c[c.index < c.index[-1].to_period('M').to_timestamp()].resample('ME').last().pct_change(fill_method=None)   # drop the (possibly partial) last month
 alive = live.resample('ME').last()
 nxt = mr.shift(-1).where(alive)
 lags = [mr.shift(12 * k - 1) for k in range(1, 6)]   # at month end t: return in month t+1-12k

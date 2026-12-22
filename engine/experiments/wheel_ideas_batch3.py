@@ -32,8 +32,8 @@ REP = [
     ('cash += max(long["strike"] - S[d], 0) * 100 * long["n"]; long = None', 'cash += lpay(long, S[d]) * 100 * long["n"]; long = None'),
     ("        if (roll.get(d, False)", "        if PROT and short and short[\"right\"] == \"P\" and long is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:\n"
      "            cash, short, long = protect(t, bt, d, sess[i + 1], short, cash, log)\n        if (roll.get(d, False)"),
-    ('log.append((f, "sold " + right, row.strike, row.bid, row.expiration))\n',
-     'log.append((f, "sold " + right, row.strike, row.bid, row.expiration))\n'
+    ('log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n\n',
+     'log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n\n'
      '                        if right == "C" and CSPR:\n                            long = buy_call(t, bt, f, short, cash) or long\n'
      '                            cash -= long["cost"] if long and long.get("new") else 0\n'
      '                            if long: long["new"] = False\n'),
@@ -57,7 +57,7 @@ def protect(t, bt, d, f, short, cash, log):
     if q is None or abs(q.delta) < PROT[0]:
         return cash, short, None
     if PROT[1] == "close":
-        qf = WH.quote(t, bt, f, short)
+        qf = WH.fquote(t, bt, f, short)
         if qf is None:
             return cash, short, None
         log.append((d, "pclosed"))
@@ -249,7 +249,7 @@ def cpi_page(bt, e0):
     r = pd.read_csv("engine/reports/wheel_event_cal.csv", parse_dates=["ev"])
     g = r[(r.kind == "CPI") & r.rich].set_index("ev")
     q = bt.t["QQQ"].close.reindex(e0.index)
-    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2022-12-30":])["cagr"]}   # 2023+ from the 2022 year-end close (stats CAGR base)
     for tag, col, k, name, how, worst in (
             ("cpi", "short_x", 1, "naked short straddle x1", "sell 1 ATM call + 1 ATM put (nearest weekly expiry after the release)",
              "Unlimited: QQQ moves against you 1:1 past the priced move (~1.9%). A 5% CPI gap ~ -3.1% of equity, 10% ~ -8%."),

@@ -54,16 +54,17 @@ for tk in c.columns:
         continue
     lc, vv = np.log(c[tk]), v[tk]
     xs = lc - lew
+    xf = xs.ffill()   # delisted before R+20: excess frozen at the last close (held as the EW universe after), not dropped
     for _, x in e.sort_values('report_date').iterrows():
         d = pd.Timestamp(x.report_date)
         if d < idx[70] or d > idx[-22]:
             continue
         R = idx.searchsorted(d) + (x.when != 'BeforeMarket')
         base = vv.iloc[R - 60:R - 11].mean()
-        if R + 21 >= len(idx) or not live[tk].iloc[R] or not base > 0 or pd.isna(xs.iloc[R - 2]) or pd.isna(xs.iloc[R + 20]):
+        if R + 21 >= len(idx) or not live[tk].iloc[R] or not base > 0 or pd.isna(xs.iloc[R - 2]) or pd.isna(xf.iloc[R + 20]):
             continue
         ev.append(dict(tk=tk, R=idx[R], pv=np.log(vv.iloc[R - 11:R - 1].mean() / base),
-                       pre_ret=xs.iloc[R - 2] - xs.iloc[R - 12], event=xs.iloc[R] - xs.iloc[R - 2], drift=xs.iloc[R + 20] - xs.iloc[R]))
+                       pre_ret=xs.iloc[R - 2] - xs.iloc[R - 12], event=xs.iloc[R] - xs.iloc[R - 2], drift=xf.iloc[R + 20] - xs.iloc[R]))
 E = pd.DataFrame(ev).set_index('R').sort_index().dropna()
 cuts = E.pv[:'2021'].quantile([.2, .4, .6, .8]).values
 E['q'] = np.searchsorted(cuts, E.pv) + 1

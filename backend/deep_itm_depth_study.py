@@ -22,7 +22,7 @@ django.setup()
 from pathlib import Path
 import config, sector_holdings
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel, _available_at, CRYPTO
+from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 import price_basis
 from core.models import OptionSnapshot
@@ -77,6 +77,9 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _last = etf_daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -137,10 +140,10 @@ def build():
             if sc < 4:
                 continue
             S0 = px.loc[date, pick]; iv0 = iv_at(pick, date)
-            r = _available_at(px[pick], date)
-            if iv0 is None or not (S0 and S0 > 0) or pd.isna(px.loc[ndate, pick]):
+            r = _ret_delist(px[pick], date, ndate)             # delisted mid-hold: exit at last trade, not dropped
+            if iv0 is None or not (S0 and S0 > 0) or r is None or not np.isfinite(r):
                 continue
-            ret = float(px.loc[ndate, pick] / S0 - 1)
+            ret = float(r)
             iv1 = iv_at(pick, ndate) or iv0; ST = S0 * (1 + ret)
             stk.append(ret)
             for lab, mny in DEPTHS:

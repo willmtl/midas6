@@ -78,20 +78,27 @@ def main():
         s = s[~s.index.duplicated(keep="last")].sort_index()
         px[tk] = s
 
+    # trace dates are CALENDAR month-ends (2016-12-31 = Sat); the engine's resample('ME').last() fill is the last
+    # session on/before that date, so look it up there (an exact-date match dropped every weekend/holiday month-end)
+    def _sess(s, d0):
+        d0 = pd.Timestamp(d0).normalize()
+        k = s.index.searchsorted(d0, side="right") - 1
+        return s.index[k] if k >= 0 and (d0 - s.index[k]).days <= 5 else None
+
     def close_on(tk, d0):
         s = px.get(tk)
         if s is None: return None
-        d0 = pd.Timestamp(d0).normalize()
-        if d0 in s.index:
-            v = s.at[d0, "Close"]; return float(v) if pd.notna(v) and v > 0 else None
+        d1 = _sess(s, d0)
+        if d1 is not None:
+            v = s.at[d1, "Close"]; return float(v) if pd.notna(v) and v > 0 else None
         return None
 
     def open_on(tk, d0):
         s = px.get(tk)
         if s is None: return None
-        d0 = pd.Timestamp(d0).normalize()
-        if d0 in s.index:
-            v = s.at[d0, "Open"]; return float(v) if pd.notna(v) and v > 0 else None
+        d1 = _sess(s, d0)
+        if d1 is not None:
+            v = s.at[d1, "Open"]; return float(v) if pd.notna(v) and v > 0 else None
         return None
 
     def next_open(tk, d0):
@@ -159,7 +166,7 @@ def main():
         yrs = len(rets) / 12.0
         cagr = eq[-1] ** (1.0 / yrs) - 1.0 if eq[-1] > 0 else -1.0
         sh = (rets.mean() / rets.std() * math.sqrt(12)) if rets.std() > 0 else 0.0
-        peak = np.maximum.accumulate(eq); dd = (eq / peak - 1.0).min()
+        peak = np.maximum.accumulate(np.maximum(eq, 1.0)); dd = (eq / peak - 1.0).min()
         return {"total_ret": float(total), "cagr": float(cagr), "sharpe": float(sh),
                 "maxdd": float(dd), "final_mult": float(eq[-1])}
 
@@ -207,7 +214,7 @@ def main():
     for c in ("MORNING", "MORNING_OO", "EXIT_NEXTOPEN", "SAMEDAY_OPEN"):
         p = paired_stats[c]
         print(f"  {c:14s} n={p['n']:>4d}  mean={p['mean_bps']:+7.1f} bps  t={p['tstat']:+.2f}", flush=True)
-    print(f"\nMORNING - EVENING per-trade (all 512, uncovered=0): mean={diffs.mean()*1e4:+.1f} bps  t={tstat:+.2f}", flush=True)
+    print(f"\nMORNING - EVENING per-trade (all {len(diffs)}, uncovered=0): mean={diffs.mean()*1e4:+.1f} bps  t={tstat:+.2f}", flush=True)
     print("period stability (both halves must agree for a real edge):", flush=True)
     for c in ("MORNING", "EXIT_NEXTOPEN"):
         for k in halves:

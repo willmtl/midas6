@@ -10,7 +10,7 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 x = bt.t['QQQ'].ind
 f = lambda e: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(e))
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, dte=7, exp_same=True, cd=0.5, cap=208_627,

@@ -7,7 +7,7 @@ import engine.data as D
 COST = 5e-4
 S = pd.read_csv('engine/.cache/stack_equity.csv', index_col=0, parse_dates=True)['A+3D take 4x, wait']
 sr = S.pct_change().dropna(); IDX = sr.index
-rf = (D.fred('DTB3').squeeze() / 100 / 252).reindex(pd.bdate_range('2018-01-01', IDX[-1])).ffill().bfill()
+rf = (D.fred('DTB3').squeeze().shift() / 100 / 252).reindex(pd.bdate_range('2018-01-01', IDX[-1])).ffill().bfill()
 
 def px(tk):  # newest cached bars file starting <= 2019 (no refetch); Polygon via D.bars only if none
     f = sorted([p for p in glob.glob(f'engine/.cache/bars/{tk}_*.parquet') if p.split('_')[-2] <= '2019-01-01'], key=lambda p: p.split('_')[-1])
@@ -20,7 +20,7 @@ def tr(tk):  # daily total return
     return b.adj_close.pct_change() + dv.reindex(b.index).fillna(0) / b.close.shift()
 
 def st(r):
-    f = lambda r: "%6.2f / %5.2f / %6.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)
+    f = lambda r: "%6.2f / %5.2f / %6.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"
 def run(W, R):  # W target weights at close t (cols = assets), R daily returns -> stream daily returns on IDX
     W = W.reindex(R.index).ffill().fillna(0); h = W.shift().fillna(0)
@@ -64,6 +64,7 @@ for t in ('USMV', 'SPLV', 'XLU', 'XLP', 'XLV', 'GLD', 'TLT'):
     W = pd.DataFrame({t: 1.0}, index=R.index[:1]); report(f'{t} buy & hold', run(W, R[[t]])[0], None)
 # ---- 3. calendar: Treasury month-end (long TLT last 5 sessions), FOMC pre-drift (long SPY close t-1 -> FOMC day close)
 pos = R.groupby(R.index.to_period('M')).cumcount(ascending=False)  # 0 = last session of the month
+pos = pos.where((R.index.to_period('M') != R.index[-1].to_period('M')) | (R.index[-1] == R.index[-1] + pd.offsets.BMonthEnd(0)), 99)  # data ends mid-month: its month-end is not in the data
 W = pd.DataFrame({'TLT': (pos <= 4).astype(float).shift(-1)}, index=R.index)  # earn sessions pos 4..0 (calendar, known ahead)
 o = run(W, R[['TLT']]); report('TLT month-end (hold last 5 sessions)', o[0], runs(o[1], R))
 fo = pd.to_datetime(pd.read_parquet('engine/.cache/fomc_1999.parquet').date)

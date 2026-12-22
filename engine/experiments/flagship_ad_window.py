@@ -25,8 +25,9 @@ for L in (21, 42, 126, 252):
         if len(w) < L - 3 or (w.high - w.low).eq(0).all():
             ad.append(np.nan); pc.append(np.nan); continue
         clv = ((w.close - w.low) - (w.high - w.close)) / (w.high - w.low).replace(0, np.nan)
-        flow = (clv.fillna(0) * w.volume).iloc[1:]
-        ad.append(flow.sum() / w.volume.mean() / len(flow))
+        vol = w.volume * w.close / w.adj_close   # split-adjusted volume (raw volume jumps at a split inside the window)
+        flow = (clv.fillna(0) * vol).iloc[1:]
+        ad.append(flow.sum() / vol.mean() / len(flow))
         pc.append(w.adj_close.iloc[-1] / w.adj_close.iloc[0] - 1)
     q = q0.assign(ad=ad, pc=pc).dropna(subset=["ad"])
     q["n"] = q.groupby("date").ad.transform("size")

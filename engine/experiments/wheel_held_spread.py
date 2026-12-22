@@ -14,19 +14,22 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess, t, x = pd.DatetimeIndex(bt.sessions), bt.t['QQQ'], bt.t['QQQ'].ind
 S = t.close.reindex(sess)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 lev = lambda L: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,
                       puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L)
 e, log = lev(1.0)[:2]
 e = e.reindex(sess).ffill()
 held, opt = pd.Series(False, sess), pd.Series(False, sess)
+last = None
 for l in log:
     if l[1] == 'assigned':
         held[l[0]:] = True
     elif l[1] == 'called away':
         held[pd.Timestamp(l[0]) + pd.Timedelta(days=1):] = False
     elif l[1] in ('sold P', 'sold C'):
-        opt[l[0]:pd.Timestamp(l[4])] = True
+        last = pd.Timestamp(l[4]); opt[l[0]:last] = True
+    elif l[1] in ('rolled', 'rolled C', 'took', 'stopped P', 'stopped') and last is not None:   # closed early: not open to its expiry
+        opt[pd.Timestamp(l[0]) + pd.Timedelta(days=1):last] = False
 idle = held & ~opt
 up = (x.adj > ind.ema(x.adj, 50)).reindex(sess).fillna(False)
 
@@ -62,6 +65,7 @@ if __name__ == "__main__":
     fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
     grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
     dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+    o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
     print("leverage frontier: " + "  ".join(f"{L} {grid[L]['cagr'] * 100:.2f}/{grid[L]['max_dd'] * 100:.2f}" for L in grid))
     print("[all | IS | OOS] cagr / sharpe / max dd | n spreads | lev at same DD: cagr | edge cagr pts")
     for gate in ('held', 'held+EMA50 up'):

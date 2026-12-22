@@ -3,7 +3,7 @@
   (#4) SEASONALITY  — mean sector-ETF return by calendar month; which months/sectors reliably rally.
   (#5) STATIONARITY — ADF on each sector's log-price: reject unit root => MEAN-REVERTING (reversal-suited);
                       fail to reject => TRENDING (momentum-suited). Also ADF on the sector/SPY RATIO (pairs).
-  (#2) GRANGER      — does each macro series (USD, HY spread, M2 YoY, net-liquidity) Granger-CAUSE the market
+  (#2) GRANGER      — does each macro series (USD, HY spread, M2 YoY, net-liquidity, 10y-2y curve) Granger-CAUSE the market
                       return? Puts the [[macro-liquidity-regime]] signal on a causal footing (lead vs coincide).
 -> BacktestResult[ts_diagnostics] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/ts_diagnostics.py
@@ -28,7 +28,8 @@ OUT = Path(__file__).resolve().parent / ".data" / "studies" / "ts_diagnostics.js
 def _series(sid):
     from core.models import MacroSeries
     rows = MacroSeries.objects.filter(series=sid).values_list("date", "value")
-    return pd.Series({pd.Timestamp(d): v for d, v in rows}).sort_index() if rows else pd.Series(dtype=float)
+    # lag 1 observation: a FRED print is published after its observation date (no same-period look-ahead)
+    return pd.Series({pd.Timestamp(d): v for d, v in rows}).sort_index().shift(1) if rows else pd.Series(dtype=float)
 
 
 def build():
@@ -37,8 +38,11 @@ def build():
     name_of = {e: n for n, e in etfs.items()}
     daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in daily.items() if t in etf_tk})
-    ret_m = etf_m.pct_change()
     spy_m = daily[BENCH]["Close"].resample("ME").last()
+    last = max(d.index.max() for d in daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m, spy_m = etf_m.iloc[:-1], spy_m.iloc[:-1]   # current month is partial: never book it as a full month
+    ret_m = etf_m.pct_change()
     spy_ret = spy_m.pct_change()
 
     # ---- (#4) SEASONALITY ----
@@ -127,7 +131,7 @@ def build():
             "seasonality_by_month_pct": seasonal, "strongest_sector_months": top_seasonal,
             "stationarity": {"trending_n": len(trending), "meanrev": meanrev, "ratio_meanrev": ratio_mr},
             "granger": granger, "verdict": verdict,
-            "caveat": "Monthly data, ~63 months (short for Granger). ADF on log-price (unit root); sector/SPY ratio "
+            "caveat": f"Monthly data, {int(spy_ret.notna().sum())} months (short for Granger); FRED lagged 1 obs. ADF on log-price (unit root); sector/SPY ratio "
                       "ADF flags relative-value mean-reversion. Seasonality is in-sample averages (no OOS). Granger "
                       "= linear causality only. Diagnostics, not a backtest."}
 

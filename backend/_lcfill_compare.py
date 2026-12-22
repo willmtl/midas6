@@ -27,7 +27,8 @@ def stats(s):
         return {}
     eq = (1 + s).cumprod()
     yrs = len(s) / 12
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min() * 100)
+    pk = eq.cummax().clip(lower=1.0)
+    dd = float(((eq - pk) / pk).min() * 100)
     return dict(total=round(float(eq.iloc[-1] - 1) * 100, 1),
                 cagr=round(float(eq.iloc[-1] ** (1 / yrs) - 1) * 100, 1) if yrs > 0 else None,
                 sharpe=round(float(s.mean() / s.std() * np.sqrt(12)), 2) if s.std() > 0 else None,
@@ -49,7 +50,9 @@ out = {"n": N, "base_computed": base["computed_at"], "alt_computed": alt["comput
 print(f"A/B deployed vs {TAG}  (NET monthly, same snapshot)  base@{base['computed_at'][:16]} alt@{alt['computed_at'][:16]}")
 print(f"{'window':16}{'base total':>13}{'alt total':>13}{'base CAGR':>11}{'alt CAGR':>10}{'base Sh':>9}{'alt Sh':>8}{'base DD':>9}{'alt DD':>8}")
 for k, (lo, hi) in windows.items():
-    m = (idx > lo) & (idx <= hi) if k != "FULL" and k != "H1" else (idx >= lo) & (idx <= hi)
+    # monthly_net is formation-labelled (label 2025-10-31 = Nov 2025 return), so windows include their
+    # start label; only H2 excludes `mid`, which H1 already holds.
+    m = (idx > lo) & (idx <= hi) if k == "H2" else (idx >= lo) & (idx <= hi)
     sb, sa = stats(b[m]), stats(a[m])
     out["windows"][k] = {"base": sb, "alt": sa}
     print(f"{k:16}{sb.get('total'):>12}%{sa.get('total'):>12}%{sb.get('cagr'):>10}%{sa.get('cagr'):>9}%"

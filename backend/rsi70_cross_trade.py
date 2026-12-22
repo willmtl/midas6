@@ -21,6 +21,7 @@ etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
 names = sorted(t for t in set(Candle.objects.values_list("ticker", flat=True).distinct()) - etfs if "." not in t)
 spy = pd.Series(dict(Candle.objects.filter(ticker="SPY", date__gte="2013-06-01").values_list("date", "close")), dtype=float).sort_index()
 spy_up = (spy > spy.rolling(200).mean()).to_dict()
+spy_pos = {d: i for i, d in enumerate(spy.index)}; SPY_N = len(spy)
 print(f"names {len(names)}", flush=True)
 
 
@@ -52,8 +53,13 @@ for i in range(0, len(names), 300):
         dv = (c * g["volume"].reset_index(drop=True)).rolling(20).mean().values
         above = (c > c.rolling(200).mean()).values; sma_ok = c.rolling(200).mean().notna().values
         dates = g["date"].values; cv = c.values
-        for k in range(LOOK, n - H):
+        # delisted (last bar >5 SPY sessions before the data end): keep entries in the last H bars and exit at the last
+        # close instead of dropping them; entries whose 126-session window runs past the data end stay out
+        dead = spy_pos.get(dates[-1], SPY_N) < SPY_N - 5
+        for k in range(LOOK, n - 1 if dead else n - H):
             if not (cross[k] or k % 10 == 0) or cv[k] <= PRICE_FLOOR or not (dv[k] >= DVOL_FLOOR) or not vol_ok[k] or not sma_ok[k]:
+                continue
+            if spy_pos.get(dates[k], SPY_N) + H >= SPY_N:
                 continue
             p = cv[k + 1:k + H + 1] / cv[k] - 1
             if not np.isfinite(p).all():

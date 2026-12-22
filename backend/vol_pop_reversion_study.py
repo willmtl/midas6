@@ -35,6 +35,7 @@ def main():
     etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
     tickers = sorted(set(Fundamental.objects.values_list("ticker", flat=True)) - etfs)
     print(f"universe (stocks w/ fundamentals): {len(tickers)}", flush=True)
+    data_end = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
 
     events = []      # (thr_hit_flags..., vol, fwd returns...) captured per pop day
     n_names = 0
@@ -52,6 +53,8 @@ def main():
         logp = np.log(s)
         # forward cumulative returns at each horizon (from the pop-day close)
         fwd = {h: (s.shift(-h) / s - 1) for h in HORIZONS}
+        if s.index[-1] < data_end - pd.Timedelta(days=10):    # delisted: realize at the last print, don't drop the event
+            fwd = {h: f.fillna(s.iloc[-1] / s - 1) for h, f in fwd.items()}
         # candidate pop days: any single-day return >= smallest threshold, with a valid trailing vol
         mask = (ret >= THRESHOLDS[0]) & tvol.notna() & (tvol > 0)
         idx = s.index[mask]

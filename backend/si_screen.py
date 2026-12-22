@@ -16,6 +16,8 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+import price_basis
+SPL = price_basis.load_splits()   # cached splits; uncached tickers stay unadjusted
 from signal_discovery import _universe, PRICE_FLOOR
 
 SI_FILE = Path("/app/.data/short_interest_polygon.jsonl")
@@ -57,6 +59,7 @@ def main():
             return None
         s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
         s = s[~s.index.duplicated(keep="last")].sort_index()
+        s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values   # today's split basis, as SI below
         return s.reindex(s.index.union(dates)).ffill().reindex(dates).values
 
     acc = {s: defaultdict(lambda: defaultdict(list)) for s in ("days_to_cover", "si_pct_float", "dtc_change")}
@@ -70,7 +73,11 @@ def main():
             dvol20 = pd.Series(close * vol).rolling(20, min_periods=10).mean().values
             di = dates.values; spy_al = spy_c.reindex(dates).ffill().values
             sh = shares_ff(reps, tk, dates)
+            # delisted (last bar >5 SPY sessions before the data end): horizons past the last bar exit at the last
+            # close (SPY over the same window) instead of dropping; horizons past the global data end stay out
+            dead = int(spy_c.index.searchsorted(dates[-1])) < len(spy_c) - 5
             obs = si[tk]
+            fsp = price_basis._future_split_factor(SPL.get(tk, {}), [o[0] for o in obs]).values
             for oi, (sd, dtc, sint, adv) in enumerate(obs):
                 # PIT: settlement -> first trading day, then +PUB_LAG trading days
                 j0 = int(np.searchsorted(di, np.datetime64(sd), side="left"))
@@ -82,14 +89,18 @@ def main():
                 if dtc is not None and np.isfinite(dtc):
                     sigs["days_to_cover"] = float(dtc)
                 if sint and sh is not None and np.isfinite(sh[j]) and sh[j] > 0:
-                    sigs["si_pct_float"] = 100.0 * float(sint) / float(sh[j])
+                    sigs["si_pct_float"] = 100.0 * float(sint) * fsp[oi] / float(sh[j])
                 if oi > 0 and dtc is not None and obs[oi - 1][1] is not None and np.isfinite(dtc) and np.isfinite(obs[oi - 1][1]):
                     sigs["dtc_change"] = float(dtc) - float(obs[oi - 1][1])
                 if not sigs:
                     continue
                 for h in HORIZONS:
                     k = j + h
-                    if k >= n or not np.isfinite(close[k]) or close[j] <= 0:
+                    if k >= n:
+                        if not dead or int(spy_c.index.searchsorted(dates[j])) + h >= len(spy_c):
+                            continue
+                        k = n - 1
+                    if k <= j or not np.isfinite(close[k]) or close[j] <= 0:
                         continue
                     r = close[k] / close[j] - 1.0
                     sr = spy_al[k] / spy_al[j] - 1.0 if (spy_al[j] > 0 and np.isfinite(spy_al[k])) else 0.0

@@ -57,7 +57,7 @@ while i + 1 < len(sess):
     f = sess[i + 1]
     base = pick(t.surface(f, C, bt.rate[f]), .5, 7, (.4, .6), bt.cfg.costs)
     k = np.searchsorted(sess, base.expiration, side='right') - 1 if base is not None else -1
-    if base is None or f in t.splits or k <= i + 1:
+    if base is None or base.expiration > sess[-1] or f in t.splits or k <= i + 1:   # expiry past the data end: no settle price
         i += 1; continue
     e, x = sess[k], S[sess[k]]
     for name, legs in Z.items():

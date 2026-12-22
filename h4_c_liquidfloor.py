@@ -26,7 +26,7 @@ def collect(allowedC, store, sectors):
     dvol_ser = {}
     for tk, d in daily.items():
         if d is not None and "Volume" in d and len(d) > 25:
-            dvol_ser[tk] = (d["Close"] * d["Volume"]).rolling(20).mean()
+            dvol_ser[tk] = (d["Close"] * d["Volume"]).rolling(20).mean().shift(1)   # as of the prior close
     trades = []
     for tk in sorted(allowedC):
         df = ID.get_4h(tk, 5, False)

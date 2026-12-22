@@ -8,7 +8,7 @@ shortcut: gap = shares + wheel puts + held-shares put spread legs at intrinsic (
 src = open('engine/experiments/stack_realism.py').read()
 legs = """G = {}
 HB['HLOG'] = []
-exec('\\n'.join(L_[:23] + L_[91:123]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.expiration, n))'), HB)
+exec('\\n'.join(L_[:23] + L_[93:125]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.expiration, n))'), HB)
 overlay_b = HB['overlay_b']
 pHq = overlay_b(e, otm=0.03, ratio=0.25, k=1e9)
 V = {'wheel alone': 0 * e, 'A+D + quarter crash put': pA + pD + pHq}
@@ -19,7 +19,7 @@ exec(src[src.index('import numpy'):].replace("O = t.bars.open", legs, 1)
      .replace("reports/stack_realism.txt", "reports/stack_dcal_size.txt"))
 
 HL = HB['HLOG']
-crash = [(d, (HL[i + 1][0] if i + 1 < len(HL) else x), k, n) for i, (d, k, x, n) in enumerate(HL)]
+crash = [(d, (min(HL[i + 1][0], x) if i + 1 < len(HL) else x), k, n) for i, (d, k, x, n) in enumerate(HL)]
 bk = [(f, c, k, n, -1) for f, k, _, _, c, n in WP]
 bk += [(a, b, sk, n, -1) for a, b, sk, lk, n in logA] + [(a, b, lk, n, 1) for a, b, sk, lk, n in logA if lk is not None]
 def gap(g, m, withA=True, withH=True):
@@ -55,7 +55,7 @@ for v in wk:
 cum = wk.cumsum()
 out.append(f"weeks {len(wk)}, losing {(wk < 0).mean():.0%}, mean {wk.mean():+.2%}, worst week {wk.min():+.2%}, longest losing run {max(runs)} weeks,"
            f" worst 4 weeks {wk.rolling(4).sum().min():+.2%}, worst 13 weeks {wk.rolling(13).sum().min():+.2%},"
-           f" sleeve DD {(cum - cum.cummax()).min():+.2%}")
+           f" sleeve DD {(cum - cum.cummax().clip(lower=0)).min():+.2%}")
 for y, v in wk.groupby(wk.index.year).sum().items():
     out.append(f"  {y}: {v:+.2%} (losing weeks {(wk[wk.index.year == y] < 0).mean():.0%})")
 open('engine/reports/stack_dcal_size.txt', 'a').write('\n'.join(out) + '\n')

@@ -45,10 +45,13 @@ def build():
         if len(al) < 250:
             continue
         corr = round(float(al["e"].corr(al["s"])), 2)
-        beta = round(float(np.cov(al["e"], al["s"])[0, 1] / np.var(al["s"])), 2)
+        beta = round(float(np.cov(al["e"], al["s"])[0, 1] / np.var(al["s"], ddof=1)), 2)
         ret5y = round(float(c.iloc[-1] / c.iloc[0] - 1) * 100, 1)
+        # vs SPY over the SAME window as the sleeve (a later-listed sleeve has a shorter history)
+        sw = spy.loc[c.index[0]:c.index[-1]]
+        spy_win = round(float(sw.iloc[-1] / sw.iloc[0] - 1) * 100, 1) if len(sw) else spy_5y
         rows.append({"name": name, "etf": e, "commodity": is_commodity(name),
-                     "ret5y": ret5y, "vs_spy": round(ret5y - spy_5y, 1),
+                     "ret5y": ret5y, "vs_spy": round(ret5y - spy_win, 1),
                      "corr": corr, "beta": beta,
                      "ann_vol": round(float(r.std() * np.sqrt(252)) * 100, 1),
                      "good_diversifier": bool(corr < LOWCORR and ret5y > 0)})

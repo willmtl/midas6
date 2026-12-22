@@ -10,14 +10,15 @@ F: model store). Writes NewsItem.cat_llm; effective category = cat_llm or cat_au
 ALSO judges OFF-TICKER: the ticker is passed to the model, which decides whether the headline is
 actually about THIS ticker. If not (a market-wide/macro story, or a story about a DIFFERENT company
 that merely surfaced in this symbol's feed, e.g. a "| Stock Movers" recap), off_ticker is set True and
-the item is dropped from the ticker-specific news views. Both fields are written in one call.
+the item is dropped from the ticker-specific news views. The same single call also returns direction,
+impact (0-3) and horizon -> NewsItem.local_dir / local_impact / local_horizon, plus local_rating = dir*impact.
 
 MOVED-FIRST: rows with day_effect=True (the news that actually moved the stock) are classified before
-the rest, so the valuable subset is done quickly. Idempotent + resumable: only rows not yet judged
-(off_ticker IS NULL) are processed; re-run to continue. Concurrent (ThreadPoolExecutor) — Ollama
+the rest, so the valuable subset is done quickly. Idempotent + resumable: only rows not yet richly judged
+(local_rating IS NULL) are processed; re-run to continue. Concurrent (ThreadPoolExecutor) — Ollama
 serves parallel requests.
 
-Run: docker compose exec -T backend python -u news_llm_category.py [--moved-only] [--limit N]
+Run: docker compose exec -T backend python -u news_llm_category.py [--moved-only] [--overlap-only] [--limit N]
                                                                    [--workers N] [--model qwen2.5:14b]
                                                                    [--host host.docker.internal:11435]
 """
@@ -96,7 +97,7 @@ def normalize(resp):
     every field is recovered by token scanning so a reordered/short reply still parses. Sensible
     defaults (other / on-ticker / flat / impact 0 / '') so a partial reply never crashes the run."""
     t = (resp or "").strip().lower().strip(".:\"' \n\t")
-    toks = [w.strip(".:\"'") for w in t.replace("/", " ").replace(",", " ").split()]
+    toks = [w.strip(".:\"'") for w in t.replace("n/a", "na").replace("/", " ").replace(",", " ").split()]
     toks = [w for w in toks if w]
 
     cat = "other"
@@ -126,9 +127,12 @@ def normalize(resp):
         if w in HZALIAS:
             horizon = HZALIAS[w]; break
 
-    # off-ticker = an explicit 'n' / 'no' token (Y is the safe default). Guard against 'n' being part
-    # of another token by only accepting a lone n/no/off/false.
-    off = any(w in ("n", "no", "off", "false") for w in toks)
+    # off-ticker: read the Y/N answer slot (5th token) when it holds a flag, else the FIRST lone yes/no-type
+    # token (Y is the safe default). The old any('n'/'no' anywhere) let a stray token AFTER an explicit Y
+    # (trailing 'no clear subject' text, an echoed 'Y N') flip an on-ticker headline to off-ticker.
+    YES, NO = ("y", "yes", "on", "true"), ("n", "no", "off", "false")
+    flag = toks[4] if len(toks) > 4 and toks[4] in YES + NO else next((w for w in toks if w in YES + NO), "y")
+    off = flag in NO
     return cat, off, direction, impact, horizon
 
 

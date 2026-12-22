@@ -3,11 +3,9 @@
 Stock Market Trend Bot - Backtester
 
 Simulates the sector rotation strategy historically:
-  - Each day, compute 14-day rolling Sortino for all sector ETFs and SPY
   - Compute 14-day RSI and its 14-period SMA for each sector ETF
-  - Go long (equal-weight) sectors where BOTH:
-      1. Sector Sortino > SPY Sortino
-      2. RSI > 14-SMA of RSI
+  - Go long (equal-weight) sectors where RSI > 14-SMA of RSI
+    (calc_rolling_sortino is not applied: no Sortino filter)
   - If no sectors qualify, hold cash (0% return that day)
   - Rebalance daily
 
@@ -44,7 +42,7 @@ console = Console(width=max(_width, 130))
 # ── Indicator helpers (same logic as indicators.py but vectorized for full history) ──
 
 def calc_daily_returns(close: pd.Series) -> pd.Series:
-    return np.log(close / close.shift(1))
+    return close.pct_change()   # simple returns: the equity curve compounds (1+r) and sectors are averaged
 
 
 def calc_rolling_sortino(returns: pd.Series, window: int) -> pd.Series:
@@ -111,7 +109,7 @@ def run_backtest(
         rsi_sma = rsi_sma.reindex(spy_returns.index)
 
         # Signal: RSI > RSI SMA
-        signal = rsi > rsi_sma
+        signal = (rsi > rsi_sma).where(rsi_sma.notna())   # NaN in warm-up so dropna below finds the start
 
         sector_returns[sector_name] = ret
         sector_signals[sector_name] = signal
@@ -122,7 +120,7 @@ def run_backtest(
     # Drop rows where we don't have enough data for indicators
     valid_start = signals_df.dropna(how="all").index[0]
     returns_df = returns_df.loc[valid_start:]
-    signals_df = signals_df.loc[valid_start:].fillna(False)
+    signals_df = signals_df.loc[valid_start:].fillna(False).astype(bool)
     spy_ret_aligned = spy_returns.reindex(returns_df.index).fillna(0)
 
     # ── Simulate daily strategy ──
@@ -191,8 +189,9 @@ def run_backtest(
     cash_pct = (np.array(num_sectors_held) == 0).sum() / len(num_sectors_held) * 100
 
     # Monthly returns
-    monthly_strat = strategy_series.resample("ME").sum()
-    monthly_spy = spy_ret_aligned.resample("ME").sum()
+    # compound daily simple returns within the month (summing them misstates the month)
+    monthly_strat = strategy_series.resample("ME").apply(lambda r: (1 + r).prod() - 1)
+    monthly_spy = spy_ret_aligned.resample("ME").apply(lambda r: (1 + r).prod() - 1)
 
     # Count how often we held each sector
     sector_counts = {}
@@ -234,7 +233,7 @@ def run_backtest(
 
 
 def _max_drawdown(equity: pd.Series) -> float:
-    peak = equity.cummax()
+    peak = equity.cummax().clip(lower=1)   # equity starts at 1: a first-period loss is a drawdown
     dd = (equity - peak) / peak
     return float(dd.min())
 

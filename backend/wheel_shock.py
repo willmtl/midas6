@@ -24,6 +24,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import wheel_lib as W
+import price_basis
 from api.tasks import _polygon_get, _polygon_paginate
 from seq_fundamental_study import load_candles
 from core.models import OptionSnapshot, Fundamental
@@ -84,6 +85,16 @@ def triggers_for(tk, close):
     return out[-MAX_TRIG_PER_NAME:]
 
 
+def split_f(splits, tk, day):
+    """Candle closes are split-adjusted: product of the splits AFTER `day` puts them back on that day's as-traded basis
+    (the basis of the option strikes listed then)."""
+    f = 1.0
+    for d, r in (splits.get(tk) or {}).items():
+        if pd.Timestamp(d).date() > day:
+            f *= r
+    return f
+
+
 def bar_close(opt_ticker, day):
     d = _polygon_get(f"/v2/aggs/ticker/{opt_ticker}/range/1/day/{day}/{day}", adjusted="true")
     if d and d.get("results"):
@@ -91,10 +102,10 @@ def bar_close(opt_ticker, day):
     return None
 
 
-def fetch_trigger(tk, trig, sig, close):
+def fetch_trigger(tk, trig, sig, close, f=1.0):
     """For one trigger, fetch a put at each (dte,delta) from the chain as-of the trigger date.
     Returns list of leg records with entry premium (trigger-day close) and expiry underlying."""
-    date_iso = trig["date"]; spot = trig["spot"]; td = dt.date.fromisoformat(date_iso)
+    date_iso = trig["date"]; spot = trig["spot"] * f; td = dt.date.fromisoformat(date_iso)   # f: as-traded basis of the trigger day
     recs = []
     for dte in DTES:
         exp_lo = td + dt.timedelta(days=max(1, dte - 7)); exp_hi = td + dt.timedelta(days=dte + 10)
@@ -110,20 +121,23 @@ def fetch_trigger(tk, trig, sig, close):
                       key=lambda e: abs((dt.date.fromisoformat(e) - td).days - dte))
         exp = exps[0]
         cands = [c for c in contracts if c["expiration_date"] == exp]
+        if pd.Timestamp(exp) > close.index[-1]:   # expiry past the data: asof would book the last close
+            continue
         try:
-            underK = float(close.asof(pd.Timestamp(exp)))
+            underK = float(close.asof(pd.Timestamp(exp))) * f          # same basis as the strike
         except Exception:
             continue
         if not np.isfinite(underK):
             continue
+        T = max((dt.date.fromisoformat(exp) - td).days, 1) / 365.0   # the chosen expiry, not the dte target
         for delta in DELTAS:
-            target = W.strike_for_delta(spot, delta, dte / 365.0, max(sig, 0.05), "put", R)
+            target = W.strike_for_delta(spot, delta, T, max(sig, 0.05), "put", R)
             c0 = min(cands, key=lambda c: abs(c["strike_price"] - target))
             px = bar_close(c0["ticker"], date_iso)
             if px is None or px <= 0 or px > 0.6 * c0["strike_price"]:
                 continue
             recs.append(dict(tk=tk, date=date_iso, dte=dte, delta=delta, strike=c0["strike_price"],
-                             entry_px=px, spot=spot, expiry=exp, expiry_underlying=round(underK, 4),
+                             entry_px=px, spot=round(spot, 4), split_f=f, expiry=exp, expiry_underlying=round(underK, 4),
                              ret1d=trig["ret1d"], ret2d=trig["ret2d"], rsi=trig["rsi"],
                              thr5=trig["thr5"], thr10=trig["thr10"], twoday=trig["twoday"],
                              oversold=trig["oversold"]))
@@ -149,6 +163,7 @@ def run_fetch(limit=None, workers=10):
     ivmap = iv_asof_map()
     candles = load_candles(names)
     done = load_done()
+    splits = price_basis.refresh_splits(names)
     fh = OUT.open("a")
     got = 0; nt = 0
     for tk in names:
@@ -174,7 +189,7 @@ def run_fetch(limit=None, workers=10):
 
         def work(t):
             try:
-                return fetch_trigger(tk, t, sig_for(t["date"]), close)
+                return fetch_trigger(tk, t, sig_for(t["date"]), close, split_f(splits, tk, dt.date.fromisoformat(t["date"])))
             except Exception:
                 return []
         with ThreadPoolExecutor(max_workers=workers) as ex:
@@ -211,9 +226,9 @@ def _v2_structures(df, fr=0.02):
         intrinsic = max(0.0, K - underK_exp)
         for H in HORIZONS:
             ch = c.asof(pd.Timestamp(r.date) + pd.Timedelta(days=H))
-            if pd.isna(ch):
+            if pd.isna(ch) or pd.Timestamp(r.date) + pd.Timedelta(days=H) > c.index[-1]:   # horizon past the data
                 continue
-            ch = float(ch)
+            ch = float(ch) * (r.split_f if "split_f" in df and pd.notna(r.split_f) else 1.0)   # strike/spot basis of the trigger day
             buy_dip = ch / spot - 1.0
             csp_only = (prem - intrinsic * (1 + fr)) / K                      # realized at expiry, flat after
             assign_hold = ((prem + ch) / K - 1.0) if assigned else (prem / K)  # own share to H, else cash

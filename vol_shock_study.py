@@ -84,6 +84,7 @@ def build(limit=None):
 
     spy = load_candles(["SPY"]).get("SPY")
     bull_map = {}
+    data_end = spy.index[-1] if spy is not None and len(spy) else None
     if spy is not None:
         spc = spy["Close"]
         bull_map = {d: bool(v) for d, v in (spc.rolling(50).mean() > spc.rolling(200).mean()).items()}
@@ -111,8 +112,13 @@ def build(limit=None):
         avgvol = pd.Series(volu).rolling(WIN).mean().shift(1).values
         hv_arr = (avgvol > 0) & (volu > 1.5 * avgvol)   # volume-confirmed (>1.5x trailing avg)
         mc, sec = fmap.get(tk, (None, "?")); capb = cap_bucket(mc)
+        # Delisted name (history stops >5d before the data end): a shock within H bars of its last trade
+        # realizes at the last traded price instead of being dropped as NaN (survivorship).
+        delisted = data_end is not None and dates[-1] < data_end - pd.Timedelta(days=5)
         for H in HZ:
             fwd = np.full(len(close), np.nan); fwd[:-H] = close[H:] / close[:-H] - 1.0
+            if delisted and len(close) > H:
+                fwd[-H:-1] = close[-1] / close[-H:-1] - 1.0
             ok = np.isfinite(z) & np.isfinite(fwd) & (vv > 0)
             base[H].add(fwd[ok], fwd[ok] > 0)
             for thr in THRS:
@@ -149,7 +155,7 @@ def build(limit=None):
                     if not st["n"]: continue
                     b = baseline[H]
                     edge = round((st["mean"] - b) if d == "up" else (b - st["mean"]), 3)
-                    cont = st["wr"] if d == "up" else round(100 - st["wr"], 1)
+                    cont = st["wr"]   # wins are already direction-aware (dn: f < 0 = continuation)
                     out[d].append({"thr": thr, "H": H, "episodes": st["n"],
                                    "mean_pct": st["mean"], "cont_pct": cont,
                                    "edge_pct": edge, "t": st["t"]})

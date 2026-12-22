@@ -74,6 +74,7 @@ def build():
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    data_end = etf_daily[BENCH].index[-1]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -117,14 +118,14 @@ def build():
         top5 = set(ranks[:5]); picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is not None and np.isfinite(r):
                 picks.append((etf, pick, float(r)))
         if not picks:
@@ -137,13 +138,16 @@ def build():
                   + int(bool(vlow_debt.loc[date, pick])) + int(pd.notna(rsi.loc[date, pick]) and rsi.loc[date, pick] < 45)
                   + int(etf in top5))
             ivd = iv_daily.get(pick); dd = stock_daily.get(pick)
-            if ivd is None or dd is None or date not in ivd.index or pd.isna(ivd.get(date)):
+            if ivd is None or dd is None:
                 continue
-            dser = dd["Close"]
-            if date not in dser.index:
+            dser = dd["Close"]; ivd = ivd.dropna()
+            # month-end can be a weekend/holiday: take the last obs within 5d instead of skipping the month
+            if dser.loc[:date].empty or ivd.loc[:date].empty or (date - max(dser.loc[:date].index[-1], ivd.loc[:date].index[-1])).days > 5:
                 continue
             S0 = float(dser.loc[:date].iloc[-1]); iv0 = float(ivd.loc[:date].iloc[-1])
             if not (S0 > 0 and iv0 > 0):
+                continue
+            if date + pd.Timedelta(days=45) > data_end:    # 45d expiry past the data end: no expiry payoff and a partial hold
                 continue
             n_opt += 1
             K1, K2 = S0, S0 * K2_OTM
@@ -154,6 +158,8 @@ def build():
             hold_days = dser.index[(dser.index > date) & (dser.index <= min(expiry, ndate))]
             # hold-to-expiry payoff (intrinsic at expiry from realized rebalance move)
             ST = S0 * (1 + ret)
+            if dser.index[-1] >= expiry:                       # 45d spread expires after ndate: intrinsic at expiry
+                ST = S0 * float(dser.asof(expiry)) / float(dser.asof(date))
             exp_ret = (max(min(ST, K2) - K1, 0) - debit) / debit
             # managed: walk daily, take profit at +50% (val>=TP*debit); optional -50% stop
             tp_ret = None; tpsl_ret = None; hit_day = None
@@ -165,12 +171,12 @@ def build():
                 val = spread(S_d, K1, K2, T_d, iv_d)
                 last_val = val
                 if tp_ret is None and val >= TP * debit:
-                    tp_ret = TP - 1.0; hit_day = (d - date).days
+                    tp_ret = (val - debit) / debit; hit_day = (d - date).days
                 if tpsl_ret is None:
                     if val >= TP * debit:
-                        tpsl_ret = TP - 1.0
+                        tpsl_ret = (val - debit) / debit    # fill at marked value, gaps go past TP/SL
                     elif val <= SL * debit:
-                        tpsl_ret = SL - 1.0
+                        tpsl_ret = (val - debit) / debit
             if tp_ret is None:
                 tp_ret = (last_val - debit) / debit          # close at rebalance mark
             if tpsl_ret is None:

@@ -13,8 +13,8 @@ bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-0
 sess = pd.DatetimeIndex(bt.sessions)
 run = lambda L=1.0, ps=None: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5,
                                    cap=208_627, puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L, pstop=ps)
-row = lambda e, log: stats(e) | {"IS": stats(e[:'2023-12-31'])["cagr"], "OOS": stats(e['2024-01-01':])["cagr"],
-                                 "IS shp": stats(e[:'2023-12-31'])["sharpe"], "OOS shp": stats(e['2024-01-01':])["sharpe"],
+row = lambda e, log: stats(e) | {"IS": stats(e[:'2023-12-31'])["cagr"], "OOS": stats(e['2023-12-29':])["cagr"],
+                                 "IS shp": stats(e[:'2023-12-31'])["sharpe"], "OOS shp": stats(e['2023-12-29':])["sharpe"],
                                  "stops": sum(l[1] == "stopped P" for l in log), "assigned": sum(l[1] == "assigned" for l in log)}
 base = run()
 res, grid = {"final wheel": row(*base)}, np.arange(1.0, 2.01, 0.1)

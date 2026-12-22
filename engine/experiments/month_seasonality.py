@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-OUT = "engine/reports/month_seasonality.txt"
+OUT = "engine/reports/month_seasonality.md"
 lines = []
 
 
@@ -189,7 +189,7 @@ if __name__ == "__main__":
     def perf(r):
         eq = (1 + r).cumprod()
         yrs = len(r) / 12
-        return f"CAGR={eq.iloc[-1] ** (1 / yrs) - 1:+.2%} maxDD={(eq / eq.cummax() - 1).min():.1%} inMkt={(r != 0).mean():.0%}"
+        return f"CAGR={eq.iloc[-1] ** (1 / yrs) - 1:+.2%} maxDD={(eq / eq.cummax().clip(lower=1) - 1).min():.1%} inMkt={(r != 0).mean():.0%}"
     rules = {"buy&hold": lambda df: pd.Series(False, index=df.index),
              "skip Sep": lambda df: df.nmonth == 9,
              "skip May-Oct": lambda df: df.nmonth.between(5, 10),
@@ -202,5 +202,5 @@ if __name__ == "__main__":
             flag = f(df).fillna(False)
             say(f"{nm:<24} {perf(df.nxt.where(~flag, 0.0))}")
 
-    open(OUT, "w").write("\n".join(lines) + "\n")
+    open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
     print("wrote", OUT)

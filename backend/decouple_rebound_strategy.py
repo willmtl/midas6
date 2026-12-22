@@ -15,7 +15,8 @@ idx = C.index; R = C.pct_change(fill_method=None).clip(-0.9, 3)
 import pickle; BK = pickle.load(open(os.environ.get("PANELS", "/app/.data/panels.pkl"), "rb"))["bankrupt_tk"]
 for tk in set(C.columns) & BK:   # bankrupt: last print -> -100% next day
     li = C[tk].last_valid_index(); p = idx.get_loc(li)
-    if p + 1 < len(idx): R.iloc[p + 1, R.columns.get_loc(tk)] = -1.0; sr = sc.pct_change().fillna(0)
+    if p + 1 < len(idx): R.iloc[p + 1, R.columns.get_loc(tk)] = -1.0
+sr = sc.pct_change().fillna(0)
 sma200 = sc.rolling(200).mean()
 def caps(n):
     up = sr.clip(lower=0).rolling(n).sum(); dn = sr.clip(upper=0).rolling(n).sum()
@@ -75,16 +76,16 @@ def run(cost=0.0, th=0.07, w=10, upmin=1.2, rank="upc", k=10, hold=60, base="spy
         eq = (1 + seg).cumprod().mean(axis=1) * (1 - 2 * cost); r = eq.pct_change(); r.iloc[0] = eq.iloc[0] - 1
         ret.loc[r.index] = r.values; ntr += 1
     full = ret.copy(); ret = ret[ret.index >= "2016-01-01"]; eq = (1 + ret).cumprod(); yrs = len(ret) / 252
-    return dict(cagr=eq.iloc[-1] ** (1 / yrs) - 1, sh=ret.mean() / ret.std() * 252 ** .5, mdd=(eq / eq.cummax() - 1).min(), n=ntr, ret=full,
+    return dict(cagr=eq.iloc[-1] ** (1 / yrs) - 1, sh=ret.mean() / ret.std() * 252 ** .5, mdd=(eq / eq.cummax().clip(lower=1) - 1).min(), n=ntr, ret=full,
                 yr=ret.groupby(ret.index.year).apply(lambda x: (1 + x).prod() - 1))
 spy = sr[sr.index >= "2016-01-01"]; e = (1 + spy).cumprod()
-print(f"SPY  cagr {e.iloc[-1]**(252/len(spy))-1:.1%}  sh {spy.mean()/spy.std()*252**.5:.2f}  mdd {(e/e.cummax()-1).min():.1%}")
+print(f"SPY  cagr {e.iloc[-1]**(252/len(spy))-1:.1%}  sh {spy.mean()/spy.std()*252**.5:.2f}  mdd {(e/e.cummax().clip(lower=1)-1).min():.1%}")
 if __name__ == "__main__":
     c = run(cost=0.002, th="cont", w=40, rank="cr", k=3, hold=40)
     o = run(cost=0.002, th=0.05, w=40, rank="cr", k=2, hold=60, stop="spylow", base=c["ret"])
     off = (sc < sc.rolling(100).mean()).shift(1, fill_value=False) & ~EVM   # regime: base leg to cash below SPY SMA100
     r = o["ret"].where(~off, 0.04 / 252); r = r[r.index >= "2016-01-01"]; e = (1 + r).cumprod()
-    o.update(cagr=e.iloc[-1] ** (252 / len(r)) - 1, sh=r.mean() / r.std() * 252 ** .5, mdd=(e / e.cummax() - 1).min(),
+    o.update(cagr=e.iloc[-1] ** (252 / len(r)) - 1, sh=r.mean() / r.std() * 252 ** .5, mdd=(e / e.cummax().clip(lower=1) - 1).min(),
              yr=r.groupby(r.index.year).apply(lambda x: (1 + x).prod() - 1))
     print(f"strategy cagr {o['cagr']:.1%} sh {o['sh']:.2f} mdd {o['mdd']:.1%}\n", (o["yr"] * 100).round(1).to_string())
     print("latest picks:", PICKS[-1])

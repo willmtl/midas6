@@ -16,7 +16,6 @@ C, D, EL = {}, {}, {}
 for tk in uni:
     if tk not in cd: continue
     d = prep(cd[tk])
-    if len(d) < 400: continue
     c = d.Close; dv = (c * d.Volume).rolling(63, min_periods=20).mean()
     mc = mc_m[tk].reindex(d.index, method="ffill") if tk in mc_m else pd.Series(np.nan, d.index)
     el = (pd.Series(np.arange(len(d)) >= 300, d.index)) & (dv >= S.MINVOL) & (mc >= 1e9)   # unknown mcap is NOT eligible (old ~(mc < 1e9) let NaN-mcap penny stocks like VNUED in)

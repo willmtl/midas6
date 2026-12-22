@@ -41,13 +41,14 @@ def load_miss(tickers):
     from core.models import EarningsEvent
     out = {}
     for r in EarningsEvent.objects.filter(ticker__in=list(tickers)).values(
-            "ticker", "report_date", "grounded_score", "eps_surprise_pct"):
+            "ticker", "report_date", "grounded_score", "eps_surprise_pct", "guidance_eps_pct"):
         if r["report_date"] is None:
             continue
         gs, eps = r["grounded_score"], r["eps_surprise_pct"]
         is_miss = (gs is not None and gs < 0) or (gs is None and eps is not None and eps < -1.0)
-        if is_miss:
-            out.setdefault(r["ticker"], []).append(pd.Timestamp(r["report_date"]))
+        if is_miss:   # a score that includes guidance is only known ~30d after the print (post-report estimate snapshot)
+            lag = pd.Timedelta(days=31) if (gs is not None and r["guidance_eps_pct"] is not None) else pd.Timedelta(0)
+            out.setdefault(r["ticker"], []).append(pd.Timestamp(r["report_date"]) + lag)
     for t in out:
         out[t].sort()
     return out
@@ -58,7 +59,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n, spy_total=round(sp, 1))
@@ -122,7 +123,7 @@ def build():
     def miss_day(name, date, ndate):
         """first miss report in (date, ndate); None otherwise."""
         for rd in miss.get(name, []):
-            if date < rd < ndate:
+            if date < rd <= ndate:
                 return rd
             if rd >= ndate:
                 break
@@ -132,29 +133,29 @@ def build():
         """(month return, exited_this_month, cut_type). exact-day exits the close AFTER the print."""
         md = miss_day(name, date, ndate) if timing != "none" else None
         if md is None:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), False, None
         if timing == "monthend":
-            r = _ret_delist(px[name], date, ndate)          # eat the full month, then exit
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)          # eat the full month, then exit
             return (float(r) if r is not None and np.isfinite(r) else None), True, "monthend"
         # exact-day: exit at the first daily close strictly after the report date
         s = DCL.get(name)
         if s is None or len(s) == 0:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "fallback"
         k = s.index.searchsorted(md, side="right")
         if k >= len(s) or s.index[k] > ndate:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "no_exit_day"
         p0 = s.asof(date)
         p1 = float(s.iloc[k])
         if not (np.isfinite(p0) and p0 > 0 and np.isfinite(p1) and p1 > 0):
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "bad_px"
         return (p1 / p0 - 1), True, "exactday"
 
     def run(policy, max_hold, timing):
-        held = {}
+        held = {}; cut = set()                              # cut = exited on miss (last month) / max-hold: not re-picked now
         rets, spies, turns, hold_lens = [], [], [], []
         cut_ct = maxhold_ct = 0
         prev = set()
@@ -169,7 +170,7 @@ def build():
                 if policy == "rotate_1mo":
                     hold_lens.append(hm); continue
                 if hm >= max_hold:
-                    maxhold_ct += 1; hold_lens.append(hm); continue
+                    maxhold_ct += 1; hold_lens.append(hm); cut.add(t); continue
                 survivors[t] = pos                          # miss handled in realize()
             rep = {p["etf"] for p in survivors.values()}
             ranks = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
@@ -178,12 +179,12 @@ def build():
                     break
                 if etf in rep:
                     continue
-                pick = eligible(etf, date, set(survivors.keys()))
+                pick = eligible(etf, date, set(survivors.keys()) | cut)
                 if pick is None:
                     continue
                 survivors[pick] = {"entry_i": i, "entry_date": date, "etf": etf}
                 rep.add(etf)
-            held = survivors
+            held = survivors; cut = set()
             wsum = rr = 0.0; keep = {}
             for t, pos in held.items():
                 r, exited, ctype = realize(t, date, ndate, timing if policy == "cut_on_miss" else "none")
@@ -192,7 +193,7 @@ def build():
                 w = divweight(t, date)
                 wsum += w; rr += w * r
                 if exited:
-                    cut_ct += 1
+                    cut_ct += 1; cut.add(t)
                 else:
                     keep[t] = pos
             held = keep
@@ -238,7 +239,8 @@ def build():
                    "exact_day_exit": "close of first trading day AFTER report_date; cash to month-end"},
         "results": results, "exactday_minus_monthend_pp": deltas, "verdict": verdict,
         "caveat": "Exit at close the day after the print (not intraday); cash (0%) for the rest of the month, "
-                  "slot refilled next rebalance. report_date used as the event day (before/after-market not modeled). "
+                  "slot refilled next rebalance. report_date used as the event day (before/after-market not modeled); "
+                  "report_date+31d when the score includes guidance (estimate snapshot up to 30d after the print). "
                   "PIT, no fees, present-day-holdings survivorship. as-traded P/B, div_2x.",
     }
 

@@ -18,4 +18,4 @@ print(f"corr prior flagship vs flagship: first {fp[h].corr(r[h]):+.2f}, second {
 lo = ps < ps[h].quantile(1 / 3)
 for nm, sc in (("as is", 1.0), ("1.3x after spy low tercile", np.where(lo, 1.3, 1.0)), ("0.7x after spy low tercile", np.where(lo, 0.7, 1.0))):
     y = (r * sc - np.clip(np.asarray(sc) - 1, 0, None) * 0.05 / 12)["2021-07-01":]; e = (1 + y).cumprod()
-    print(f"  2021-07+ {nm:28s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}")
+    print(f"  2021-07+ {nm:28s} {(e.iloc[-1] ** (12 / len(y)) - 1) * 100:6.1f} / {y.mean() / y.std() * 12 ** 0.5:.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}")

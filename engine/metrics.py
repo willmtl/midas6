@@ -7,7 +7,7 @@ ANN = 252
 
 def stats(equity, bench=None, rf=None):
     """equity/bench: daily value series; rf: annual rate series (decimal) aligned to equity."""
-    r = equity.pct_change().dropna()
+    r = equity.pct_change(fill_method=None).dropna()
     rf_d = (rf.reindex(r.index).fillna(0) / ANN) if rf is not None else 0.0
     ex = r - rf_d
     yrs = (equity.index[-1] - equity.index[0]).days / 365.25
@@ -19,10 +19,11 @@ def stats(equity, bench=None, rf=None):
                sortino=ex.mean() / np.sqrt((down ** 2).sum() / len(ex)) * np.sqrt(ANN) if len(down) else np.nan,
                calmar=cagr / -dd if dd < 0 else np.nan)
     if bench is not None:
-        rb = bench.pct_change().reindex(r.index).dropna()
+        # Match both endpoints before differencing. Missing closes invalidate adjacent returns.
+        rb = bench.reindex(equity.index).pct_change(fill_method=None).reindex(r.index).dropna()
         rr = r.reindex(rb.index)
         xs, xb = ex.reindex(rb.index), rb - (rf_d.reindex(rb.index) if rf is not None else 0.0)  # CAPM on excess
-        beta = np.cov(xs, xb)[0, 1] / xb.var()
+        beta = xs.cov(xb) / xb.var() if len(xb) >= 2 and xb.var() > 0 else np.nan
         out.update(beta=beta, alpha=(xs.mean() - beta * xb.mean()) * ANN,
                    up_capture=rr[rb > 0].mean() / rb[rb > 0].mean(),
                    down_capture=rr[rb < 0].mean() / rb[rb < 0].mean())

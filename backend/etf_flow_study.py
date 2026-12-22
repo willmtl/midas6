@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ETF FUND-FLOW SIGNAL — test whether Polygon-derived sector-ETF fund flows (core.ETFFlow: daily creation/
 redemption from share_class_shares_outstanding) add rotation edge. Monthly net flow % per sector = month-end
-shares_out / prior month-end - 1. Arms (all: cheapest as-traded-P/B guard low-debt $5M pick, TR returns, monthly):
+shares_out / prior month-end - 1. Arms (all: cheapest as-traded-P/B guard low-debt $5M pick, price-only returns, monthly):
 
   baseline          rank sectors by momentum ACCELERATION (the deployed flagship) -> reference.
   flow_rank         rank sectors by trailing 3mo net inflow % (pure flow momentum).
@@ -39,7 +39,7 @@ def load_flow_shares(tickers, midx):
     df = pd.DataFrame(list(rows))
     df["date"] = pd.to_datetime(df["date"])
     piv = df.pivot_table(index="date", columns="ticker", values="shares_out", aggfunc="last").sort_index()
-    return piv.resample("ME").last().reindex(midx).ffill(limit=2)
+    return piv.resample("ME").last().reindex(midx).ffill(limit=2)   # as-traded; build() puts it on today's split basis
 
 
 def _perf(r, spy):
@@ -47,7 +47,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n)
@@ -63,7 +63,7 @@ def build():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
-    midx = etf_m.index
+    midx = etf_m.index[etf_m.index <= max(d.index.max() for d in etf_daily.values())]  # drop the partial last month
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
 
@@ -72,8 +72,11 @@ def build():
         print("No ETFFlow data yet — run fetch_etf_flows.py --run first.", flush=True)
         return None
     cov = shares.notna().any().sum()
+    sp = price_basis.refresh_splits(list(shares.columns))   # ETF splits multiply shares_out: put all months on today's basis
+    shares = shares * pd.DataFrame({t: price_basis._future_split_factor(sp.get(t, {}), midx) for t in shares.columns})
     flow_1m = shares.pct_change()
     flow_3m = shares.pct_change(3)
+    f0 = flow_3m.dropna(how="all").index.min()   # every arm runs from here: same window as the flow arms
     print(f"months {len(midx)} | ETFs with flow data {cov}/{len(etf_tk)} | "
           f"flow rows span {shares.dropna(how='all').index.min().date()}..{shares.dropna(how='all').index.max().date()}",
           flush=True)
@@ -109,6 +112,8 @@ def build():
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
             date, ndate = midx[i], midx[i + 1]
+            if date < f0:
+                continue
             sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
             if not np.isfinite(sp):
                 continue
@@ -125,7 +130,7 @@ def build():
                 if not p:
                     continue
                 held.add(p); n += 1
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = weight_fn(etf, date) if weight_fn else 1.0
@@ -190,7 +195,7 @@ def build():
                    "flow_source": "Polygon share_class_shares_outstanding (core.ETFFlow), monthly net %"},
         "results": results, "verdict": verdict,
         "caveat": "Flow = month-end shares_out / prior month-end - 1 (net creation). PIT, no fees, present-day "
-                  "holdings survivorship, TR returns, as-traded P/B. Recent months' shares can be provisional "
+                  "holdings survivorship, price-only returns (candle close is split-adjusted only), as-traded P/B. Recent months' shares can be provisional "
                   "(Polygon refines with a lag); ffill(limit=2) bridges sparse gaps.",
     }
 

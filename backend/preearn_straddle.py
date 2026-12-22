@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """REAL IMPLIED MOVE vs REALIZED for earnings, from Polygon option contract prices. For every option-liquid
 earnings event: on t-1 (day before report) reconstruct the front-week ATM STRADDLE (nearest expiry on/after
-report_date, strike nearest spot) = call_close + put_close from real daily bars -> implied_move% = straddle/spot.
+t+1, strike nearest spot) = call_close + put_close from real daily bars -> implied_move% = straddle/spot.
 Compare to REALIZED signed gap (close[t+1]/close[t-1]-1) and |gap|. This is the earnings vol-risk-premium:
 VRP = |realized| - implied_move ( >0 => buyers win / straddle underpriced ; <0 => sellers win ).
 Resumable: appends one JSON line per event to .data/studies/preearn_straddle.jsonl; rerun to continue; --summarize
@@ -18,6 +18,18 @@ from concurrent.futures import ThreadPoolExecutor
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
 from api.tasks import _polygon_get, _polygon_paginate
+from price_basis import load_splits
+_SPLITS = load_splits()
+
+
+def _future_split_mult(tk, day):
+    """Candles are split-ADJUSTED but option strikes as-of a past date are AS-TRADED: multiply an adjusted price at
+    `day` by the product of split ratios strictly after `day` to put it on the contract/strike basis."""
+    m, ds = 1.0, str(day)[:10]
+    for d, r in (_SPLITS.get(tk) or {}).items():
+        if d > ds and r and float(r) > 0:
+            m *= float(r)
+    return m
 
 OUT = Path("/app/.data/studies/preearn_straddle.jsonl")
 LIQ_MIN = 50e6                    # option-liquid floor ($ADV) — go a bit wider than 100M to size the small tier
@@ -72,16 +84,17 @@ def build_worklist():
                 t = int(np.searchsorted(di, np.datetime64(rd), side="left"))
                 if t < 1 or t + 1 >= n:
                     continue
-                spot = float(close[t - 1])
+                adj_spot = float(close[t - 1])
+                spot = adj_spot * _future_split_mult(tk, dates[t - 1])   # as-traded: strike/straddle basis
                 if spot <= PRICE_FLOOR or not np.isfinite(spot):
                     continue
                 dv = float(dvol20[t - 1]) if np.isfinite(dvol20[t - 1]) else 0.0
                 if dv < LIQ_MIN:
                     continue
-                realized = float(close[t + 1]) / spot - 1.0
+                realized = float(close[t + 1]) / adj_spot - 1.0
                 mc = (sh[t - 1] * spot) if (sh is not None and np.isfinite(sh[t - 1])) else None
-                work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), tm1=str(dates[t - 1].date()),
-                                 spot=round(spot, 4), realized=round(realized, 5),
+                work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), tm1=str(dates[t - 1].date()), tp1=str(dates[t + 1].date()),
+                                 spot=round(spot, 4), realized=round(realized, 5), basis="as_traded",
                                  cap=cap_bucket(mc), liq=liq_tier(dv)))
         done += len(ch)
         if done % 200 < 40:
@@ -107,7 +120,10 @@ def fetch_straddle(w):
            "strike_price.gte": lo, "strike_price.lte": hi})
     if not contracts:
         return None
-    exps = sorted(set(c["expiration_date"] for c in contracts))
+    # expiry must cover the t+1 close the realized gap is measured to (an AMC print on a report-day expiry is missed)
+    exps = sorted(set(c["expiration_date"] for c in contracts if c["expiration_date"] >= w["tp1"]))
+    if not exps:
+        return None
     exp = exps[0]
     cands = [c for c in contracts if c["expiration_date"] == exp]
     strikes = sorted(set(c["strike_price"] for c in cands))
@@ -173,6 +189,10 @@ def summarize():
     rows = [json.loads(l) for l in OUT.read_text().splitlines() if l.strip()]
     df = pd.DataFrame(rows)
     df = df[df["implied"].notna()].copy()
+    # legacy rows (no basis flag) used split-adjusted spot vs as-traded strikes: drop those with a later split
+    legacy = df["basis"].ne("as_traded") if "basis" in df else pd.Series(True, index=df.index)
+    bad = legacy & np.array([_future_split_mult(tk, d) != 1.0 for tk, d in zip(df["tk"], df["tm1"])], dtype=bool)
+    df = df[~bad].copy()
     df["implied_pct"] = df["implied"] * 100
     df["abs_real"] = df["realized"].abs() * 100
     df["vrp"] = df["abs_real"] - df["implied_pct"]          # |realized| - implied ; >0 buyers win

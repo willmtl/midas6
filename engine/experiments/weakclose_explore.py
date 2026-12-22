@@ -28,7 +28,7 @@ def stats(r, pos, start='2010'):
     r, pos = r[start:], pos[start:]
     eq = (1 + r).cumprod()
     yrs = (r.index[-1] - r.index[0]).days / 365.25
-    return (f"{100 * (eq.iloc[-1] ** (1 / yrs) - 1):6.1f}% Sh {sh(r):5.2f} DD {100 * (eq / eq.cummax() - 1).min():6.1f}% "
+    return (f"{100 * (eq.iloc[-1] ** (1 / yrs) - 1):6.1f}% Sh {sh(r):5.2f} DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():6.1f}% "
             f"in {100 * (pos > 0).mean():3.0f}% n {int((pos.diff() > 0).sum())}")
 
 
@@ -103,7 +103,8 @@ d0 = pd.Series(0.0, c.index)
 for d in m.index[s50.to_numpy()]:
     i = c.index.get_loc(d)
     pos.iloc[i + 1:i + 6] = 1.0
-    d0.iloc[i] = m.day0[d]
+    if pos.iloc[i] == 0:   # already held: no second day-0 position
+        d0.iloc[i] = m.day0[d]
 r = book(pos) + d0 - COST * (d0 != 0)
 print(f"  15:50 signal           {stats(r, pos, '2017')}")
 pc5 = pos5.copy()
@@ -120,7 +121,7 @@ for i, d in enumerate(sess):
     for r_, dl in (('P', .30), ('C', .50)):
         s = t.surface(d, r_, bt.rate[d])
         p = pick(s, dl, 7, (dl - .1, dl + .1), bt.cfg.costs) if s is not None else None
-        if p is None:
+        if p is None or pd.Timestamp(p.expiration) > sess[-1]:   # expiry past the data: no settle
             continue
         k = np.searchsorted(sess, p.expiration, side='right') - 1
         if k <= i:

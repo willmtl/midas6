@@ -41,8 +41,9 @@ def spread(b, t, slices=10):
     if not t:
         return {}  # no transcript: unknown, not "never said"
     names = "|".join(re.escape(x.lower()) for x in (b["brand"], b["product"]) if x)
-    hits = [m.start() for m in re.finditer(rf"(?<!\w)(?:{names})(?!\w)", t.lower())] if names else []
-    return {"count": len(hits), "share": len({h * slices // len(t) for h in hits}) / slices}
+    tl = t.lower()   # lower() can change length (e.g. "İ"): positions and length from the same string
+    hits = [m.start() for m in re.finditer(rf"(?<!\w)(?:{names})(?!\w)", tl)] if names else []
+    return {"count": len(hits), "share": len({h * slices // len(tl) for h in hits}) / slices}
 
 
 def request(v):
@@ -93,7 +94,7 @@ class Command(BaseCommand):
                 out["brands"] = [{**b, **spread({"product": "", **b}, t)} for b in brands]
                 main = next((b for b in out["brands"] if b.get("role") == "main"), {})
                 Video.objects.filter(video_id=r["custom_id"]).update(
-                    brands=out["brands"], kind=out.get("kind", ""), main_brand=str(main.get("brand") or "")[:200],
+                    brands=out["brands"], kind=str(out.get("kind") or "")[:20], main_brand=str(main.get("brand") or "")[:200],
                     main_product=str(main.get("product") or "")[:200])   # Haiku sometimes sends null
                 failed.discard(r["custom_id"])
                 done += 1

@@ -369,7 +369,7 @@ def compute_rsi_of_sortino(df: pd.DataFrame, window: int = config.SORTINO_WINDOW
 
     # Forward-fill NaN then compute RSI on the full series (matches TradingView)
     sortino_filled = sortino_series.ffill().fillna(0)
-    if sortino_filled.notna().sum() < RSI_PERIOD + RSI_SMA_PERIOD + 5:
+    if sortino_series.notna().sum() < RSI_PERIOD + RSI_SMA_PERIOD + 5:
         return {
             "rsi_sort": None, "rsi_sort_sma": None,
             "rsi_sort_above_sma": False, "rsi_sort_crossover": False,
@@ -508,8 +508,11 @@ def compute_fresh_crossovers(df: pd.DataFrame, window: int = 14,
     if sortino_timeframe.upper().startswith("W"):
         wk_close = df["Close"].resample("W-FRI").last().dropna()
         # Drop the in-progress week so confirmation uses only COMPLETED weekly
-        # bars (no repaint). A week is complete once its last daily bar is Friday.
-        if weekly_closed_only and len(df.index) and df.index[-1].dayofweek != 4:
+        # bars (no repaint). A week is complete once its last daily bar is a Friday that has closed
+        # (data_fetcher keeps today's partial bar before 16:00 ET).
+        now_et = pd.Timestamp.now(tz="America/New_York")
+        if weekly_closed_only and len(df.index) and (df.index[-1].dayofweek != 4 or (
+                df.index[-1].date() == now_et.date() and now_et.hour < 16)):
             wk_close = wk_close.iloc[:-1]
         wk_ret = np.log(wk_close / wk_close.shift(1)).dropna()
         wk_sortino = rolling_sortino(wk_ret, config.SORTINO_WINDOW).dropna()

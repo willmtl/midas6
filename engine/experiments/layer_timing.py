@@ -29,7 +29,7 @@ ERAS = {"1995-2008": ("1995", "2008"), "2009-2019": ("2009", "2019"), "2020+": (
 
 def stats(r):
     eq = (1 + r).cumprod()
-    return f"{r.mean() / r.std() * np.sqrt(252):5.2f} {(eq.iloc[-1] ** (252 / len(r)) - 1) * 100:6.1f} {(eq / eq.cummax() - 1).min() * 100:6.1f}"
+    return f"{r.mean() / r.std() * np.sqrt(252):5.2f} {(eq.iloc[-1] ** (252 / len(r)) - 1) * 100:6.1f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:6.1f}"
 
 
 def report(name, e, start="1995"):

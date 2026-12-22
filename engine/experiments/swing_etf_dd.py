@@ -9,18 +9,20 @@ from engine.experiments.wheel import stats
 ETFS = ('XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB', 'XLRE', 'XLC', 'QQQ', 'IWM', 'DIA', 'SMH')
 cfg = Config().stock
 px = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in ETFS + ('SPY',)})
-rf = (data.fred('DTB3') / 100 / 252).asof(px.index)   # asof: FRED index is datetime64[us], bars are [ns]
+rf = (data.fred('DTB3') / 100 / 252).asof(px.index).shift(1)   # asof: FRED index is datetime64[us], bars are [ns]; lag 1: posts next day
 ret = px.pct_change()
 green = pd.DataFrame({k: ind.independent(px[k].dropna(), px.SPY, cfg).isortino > 0 for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
 row = lambda e: (lambda s: dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100,
                                 c20_22=s['cagr 2020-22'] * 100, c23=s['cagr 2023+'] * 100))(stats(e))
 res = {}
+T0 = ret.index[ret.index < '2020-03-02'][-1]          # base 1.0 at the prior close: stats() measures from equity[0]
+eq = lambda x: pd.concat([pd.Series([1.0], [T0]), (1 + x).cumprod()])
 for name, on in {'DD vs SPY green': green, 'buy-hold': green | True}.items():
     w = on.astype(float).shift(2).fillna(0)                           # signal at d's close, traded at d+1's close
     r = (w * ret[list(ETFS)] + (1 - w).mul(rf, axis=0) - w.diff().abs().fillna(0) * 0.0005)[ret.index >= '2020-03-02']
     for k in ETFS:
-        res[(k, name)] = row((1 + r[k]).cumprod()) | dict(in_mkt=w[k][w.index >= '2020-03-02'].mean() * 100)
-    res[('basket', name)] = row((1 + r.mean(axis=1)).cumprod())
+        res[(k, name)] = row(eq(r[k])) | dict(in_mkt=w[k][w.index >= '2020-03-02'].mean() * 100)
+    res[('basket', name)] = row(eq(r.mean(axis=1)))
 df = pd.DataFrame(res).T
 print(df.round(2).to_string())
 print('green minus buy-hold\n', (df.xs('DD vs SPY green', level=1) - df.xs('buy-hold', level=1))[['cagr', 'sharpe', 'max_dd']].round(2).to_string())

@@ -43,19 +43,19 @@ def main():
 
     # positions: first buy of each (ticker, etf) run; hold until the etf leaves top-10 (or +CAP_MONTHS / data end)
     positions = []
-    seen = set()
+    held_to = {}                                   # (ticker, etf) -> last month index of its current episode
     for i, m in enumerate(months):
         for p in m["picks"]:
             if p.get("ret") is None:
                 continue
             key = (p["ticker"], p["etf"])
-            if key in seen:
+            if i <= held_to.get(key, -1):          # still inside an episode; a re-buy after fallout starts a new one
                 continue
-            seen.add(key)
             # fallout month: first j>i where etf not in top-10
             j = i
-            while j + 1 < len(months) and (j + 1 - i) <= CAP_MONTHS and p["etf"] in topset[j + 1]:
+            while j + 1 < len(months) and (j + 2 - i) <= CAP_MONTHS and p["etf"] in topset[j + 1]:
                 j += 1
+            held_to[key] = j
             positions.append({"tk": p["ticker"], "etf": p["etf"], "entry": mdates[i], "exit_m": mdates[min(j + 1, len(months) - 1)]})
     tickers = sorted({p["tk"] for p in positions})
     print(f"positions (first-entry episodes): {len(positions)} | tickers {len(tickers)} | months {len(months)}", flush=True)
@@ -98,7 +98,7 @@ def main():
         ride = float(cum.iloc[-1])                          # exit at sector-fallout
         doubled = bool((cum >= 1.0).any())
         rec.append({"tk": p["tk"], "hold_m": round((p["exit_m"] - p["entry"]).days / 30.4, 1),
-                    "ride": ride, "tp": (1.0 if doubled else ride), "peak": float(cum.max()), "doubled": doubled,
+                    "ride": ride, "tp": (float(cum[cum >= 1.0].iloc[0]) if doubled else ride), "peak": float(cum.max()), "doubled": doubled,
                     "trail_15": trail_exit(pv, e, 0.15),
                     "trail_20": trail_exit(pv, e, 0.20),
                     "trail_30": trail_exit(pv, e, 0.30),

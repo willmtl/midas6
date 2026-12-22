@@ -29,11 +29,11 @@ from engine.live.tiebreak import spread, tied
 FEE = 0.65 / 100                                              # per share-equivalent per leg
 SEMIS = ("NVDA", "AVGO", "AMD", "MU", "QCOM", "TXN", "AMAT", "KLAC")
 SRC = inspect.getsource(WH.wheel)
-A = '                if row is not None:\n                    n = sh // 100 if right == "C" else'
+A = '                if row is not None:\n                    n = ch[1] if ch is not None else sh // 100 if right == "C" else'
 assert SRC.count(A) == 1
 SRC = SRC.replace(A, '''                if row is not None and right == "C" and TVM is not None:
                     TVLOG.append(((row.bid + row.ask) / 2 - max(S[f] - row.strike, 0)) / max((pd.Timestamp(row.expiration) - f).days, 1) / S[f])
-                    row = row if TVLOG[-1] >= TVM else None
+                    row = row if TVM < 0 or len(TVLOG) <= 10 or TVLOG[-1] >= np.percentile(TVLOG[:-1], TVM) else None   # TVM = percentile of earlier candidates (expanding), -1 = log only
 ''' + A)
 exec(SRC, WH.__dict__)
 TVLOG = []
@@ -88,8 +88,8 @@ def tv_test(bt):
     q = np.percentile(TVLOG, [10, 25, 50, 75])
     print(f"  call TV/day % of spot: n {len(TVLOG)} p10/25/50/75 " + "/".join(f"{x * 100:.4f}" for x in q))
     for p, m in zip((10, 25, 50, 75), q):
-        e, log = run(bt, f"TV/day >= p{p} ({m * 100:.4f}%)", tvm=m, quiet=True)
-        pr(f"TV/day >= p{p} ({m * 100:.4f}%) calls {sum(l[1] == 'sold C' for l in log)}", e)
+        e, log = run(bt, f"TV/day >= p{p}", tvm=p, quiet=True)
+        pr(f"TV/day >= expanding p{p} (full-sample {m * 100:.4f}%) calls {sum(l[1] == 'sold C' for l in log)}", e)
 
 
 # 2 -------------------------------------------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ def skew_test(bt, log):
     S = bt.t["QQQ"].close; sess = pd.DatetimeIndex(bt.sessions)
     rows = []
     for l in log:
-        if l[1] == "sold P":
+        if l[1] == "sold P" and pd.Timestamp(l[4]) <= S.index[-1]:   # expiry past the data end: outcome unknown
             f, k, b, x = l[0], l[2], l[3], pd.Timestamp(l[4])
             i = sess.get_loc(f)
             rows.append(dict(d=f, sig=bool(sig.iloc[i - 1]), sig5=bool(sig.iloc[max(i - 5, 0):i].any()),
@@ -224,7 +224,7 @@ def rebound_test(bt, e0):
             if not trig.get(d, False) or i - last < 10:
                 continue
             p = spread_px(t, bt, d, 7, 3, "P", 0.40, 0.20); c = spread_px(t, bt, d, 42, 10, "C", 0.50, 0.25)
-            if p is None or c is None or p["debit"] <= 0 or c["debit"] <= 0:
+            if p is None or c is None or p["debit"] <= 0 or c["debit"] <= 0 or pd.Timestamp(c["exp"]) > S.index[-1]:   # no settlement past the data end
                 continue
             last = i
             rp = payoff(p, S.asof(pd.Timestamp(p["exp"]))) / p["debit"] - 1

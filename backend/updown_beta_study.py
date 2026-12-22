@@ -37,7 +37,7 @@ def stats(ret, spy):
     yrs = len(ret) / 12
     up, dn = s > 0, s < 0
     return dict(cagr=(eq.iloc[-1] ** (1 / yrs) - 1) * 100, sharpe=ret.mean() / ret.std() * 12 ** 0.5,
-                maxdd=(eq / eq.cummax() - 1).min() * 100,
+                maxdd=(eq / eq.cummax().clip(lower=1) - 1).min() * 100,
                 upcap=ret[up].mean() / s[up].mean() * 100, dncap=ret[dn].mean() / s[dn].mean() * 100)
 
 
@@ -70,6 +70,8 @@ def main():
     spy = spy.reindex(idx); m = spy.pct_change().to_numpy()
     me = spy.groupby(idx.to_period("M")).tail(1).index
     me = me[(me >= START) & (np.searchsorted(idx, me) >= WIN)]
+    if idx[-1] < idx[-1] + pd.offsets.BMonthEnd(0):     # data ends mid-month: the last "month-end" is a partial month
+        me = me[:-1]
     print(f"{close.shape[1]} names with history; {len(me)} month-ends {me[0].date()}..{me[-1].date()}", flush=True)
 
     R = rets.to_numpy()

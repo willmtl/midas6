@@ -33,7 +33,7 @@ def main():
         if len(i) >= 5 and t > 1.5: good.add(k)
     print(pd.DataFrame(rows).to_string(index=False, float_format=lambda v: f"{v:+.3f}"))
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     base = base[base.index >= "2021-07"]
     bad, gd = p.th.apply(lambda s: bool(s & veto)), p.th.apply(lambda s: bool(s & good))
     v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy).astype(float) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
@@ -42,7 +42,8 @@ def main():
     print(f"veto {sorted(veto)}, tilt {sorted(good)}")
     for name, sl in (("2021-07..2023", slice(None, "2023-12-31")), ("2024+", slice("2024-01-01", None))):
         for nm, r in (("baseline", base[sl]), ("veto", v[sl]), ("tilt", tilt[sl])):
-            s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+            r = r.set_axis(pd.to_datetime(r.index))   # base 1.0 a month before the first return: keep month one
+            s = stats(pd.concat([pd.Series(1.0, [r.index[0] - pd.DateOffset(months=1)]), (1 + r).cumprod()]))
             print(f"{name} {nm:8} CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
 
 

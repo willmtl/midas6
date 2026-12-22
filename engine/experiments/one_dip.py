@@ -63,8 +63,10 @@ def runn(N, X, P, n, cost=0.0, stop=None):   # same rule over n equal slots: eac
     r -= cost / n * pd.Series([len(x ^ y) for x, y in zip(hs, [frozenset()] + hs[:-1])], sess)   # sides traded that day
     return CAP * (1 + r).cumprod(), pd.Series(pos, sess), pd.DataFrame()   # second: names held after each close's signals
 
-A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
-RSI, EM = A.apply(ind.rsi), A.apply(lambda a: ind.ema(a.dropna(), 50))
+AF = pd.DataFrame({k: b.adj_close for k, b in B.items()}).ffill()   # full history since 2016-12: indicator warmup before 2020-03
+A = AF.reindex(sess).ffill()
+RSIF = AF.apply(ind.rsi)
+RSI, EM = RSIF.reindex(sess), AF.apply(lambda a: ind.ema(a.dropna(), 50)).reindex(sess)
 up = lambda a, b: (a > b) & (a.shift(1) <= getattr(b, 'shift', lambda n: b)(1))   # crosses up
 G, ATH = D > 0, O <= 1
 V = {f'deepest dip >= {x}% with green DD': ((O >= x) & G, ATH, O) for x in (20, 25, 30, 35, 40)}
@@ -74,7 +76,7 @@ for en, m, x, st in (('RSI crosses up through 50', up(RSI, 50), dn(RSI, 50), RSI
                      ('either cross', up(RSI, 50) | up(A, EM), dn(RSI, 50) | dn(A, EM), (RSI < 50) | (A < EM))):
     V[f'green DD + {en} -> red DD + cross down'] = (G & m, ~G & x, D)
     V[f'green DD + {en} -> red DD + below'] = (G & m, ~G & st, D)
-RM = RSI.rolling(14).mean()   # RSI's moving average (TradingView default: SMA 14)
+RM = RSIF.rolling(14).mean().reindex(sess)   # RSI's moving average (TradingView default: SMA 14)
 V['green DD + RSI crosses up through 50 -> RSI crosses down its MA'] = (G & up(RSI, 50), dn(RSI, RM), D)
 V['green DD + RSI crosses up through 50 -> red DD + RSI crosses down its MA'] = (G & up(RSI, 50), ~G & dn(RSI, RM), D)
 V['green DD + RSI crosses up through 50 -> RSI under its MA'] = (G & up(RSI, 50), RSI < RM, D)
@@ -90,15 +92,15 @@ for f, m in SIDE.items():   # sideways filters on the MA-cross entry
     V[f'green DD + RSI crosses up its MA + {f} -> RSI crosses down its MA'] = (G & up(RSI, RM) & m, dn(RSI, RM), D)
 PK, X0 = 'green DD + RSI crosses up its MA -> red DD + RSI crosses down its MA', ~G & dn(RSI, RM)   # the parked rule
 for k in (3, 5, 10):   # green DD within k sessions of the cross: before (DD green at some point in the last k days, green or not today) / after (cross in the last k days, RSI still above its MA, DD green today)
-    V[f'green DD in the {k} days before + RSI crosses up its MA -> parked exit'] = (G.astype(int).rolling(k).max().astype(bool) & up(RSI, RM), X0, D)
-    V[f'RSI crossed up its MA in the last {k} days, still above, green DD -> parked exit'] = (up(RSI, RM).astype(int).rolling(k).max().astype(bool) & (RSI > RM) & G, X0, D)
+    V[f'green DD in the {k} days before + RSI crosses up its MA -> parked exit'] = (G.astype(int).rolling(k, min_periods=1).max().astype(bool) & up(RSI, RM), X0, D)
+    V[f'RSI crossed up its MA in the last {k} days, still above, green DD -> parked exit'] = (up(RSI, RM).astype(int).rolling(k, min_periods=1).max().astype(bool) & (RSI > RM) & G, X0, D)
 for f, m in (('ADX < 20', ADX < 20), ('ADX < 25', ADX < 25), ('ADX falling', ADX < ADX.shift(5))):   # ADX on the exit: also exit on a plain RSI cross down when the trend is weak
     V[f'parked entry -> red DD + RSI crosses down its MA, or RSI crosses down its MA + {f}'] = (G & up(RSI, RM), X0 | (dn(RSI, RM) & m), D)
     V[f'parked entry -> red DD + RSI crosses down its MA + {f}'] = (G & up(RSI, RM), X0 & m, D)
 W3 = 'RSI crossed up its MA in the last 3 days, still above, green DD -> parked exit'
 spy_up = pd.DataFrame({k: bt.regime.reindex(sess).isin(['bull', 'strong_bull', 'sideways']) for k in A})   # SPY above its EMA200
 for k in (3, 5):   # drawdown cuts on the k-day window entry
-    N_ = up(RSI, RM).astype(int).rolling(k).max().astype(bool) & (RSI > RM) & G
+    N_ = up(RSI, RM).astype(int).rolling(k, min_periods=1).max().astype(bool) & (RSI > RM) & G
     V[f'{k}-day window + SPY above EMA200 at entry -> parked exit'] = (N_ & spy_up, X0, D)
     V[f'{k}-day window + SPY above EMA200 at entry -> parked exit, or SPY below EMA200'] = (N_ & spy_up, X0 | ~spy_up, D)
     V[f'{k}-day window -> red DD alone'] = (N_, ~G, D)
@@ -178,13 +180,13 @@ within 1% of its all-time high, then pick again. Nothing qualifies: T-bills. No 
 {tbl(['name', 'bought', 'price', 'off ATH at signal', 'DD at signal', 'sold', 'price', 'return', 'days'], rt)}
 <p class="n">Caveats: only {len(rt)} trades, so one bad pick changes the result; see the 20-40% thresholds in the table for how sensitive it is.
 Top-10 membership is recomputed every session from reported shares (no hindsight). All-time highs since 2016-12.
-Prices split-adjusted, dividends included via adjusted closes. One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
+Prices split-adjusted, dividends excluded (adj_close is split-adjusted only). One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
 open('engine/reports/one_dip.html', 'w').write(page)
 print('wrote engine/reports/one_dip.html; hold', hold)
 for k in (PK + ', top 2 names', PK + ', top 3 names', '3-day window -> parked exit, top 2 names', '3-day window -> parked exit, top 3 names', 'QQQ wheel + T-bills (options strategy)'):   # year by year: is the split's gain spread out or one year?
     print(k[:60], yr(EV[k]).round(1).to_dict())
 # walk-forward: pick on 2020-03..2023 by Sharpe among every variant above, then see 2024..now (the variants were designed on the full period, so this is optimistic)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 WF = pd.DataFrame({k: {**{f'is {m}': stats(v[IS])[m] for m in ('cagr', 'sharpe', 'max_dd')}, **{f'oos {m}': stats(v[OOS])[m] for m in ('cagr', 'sharpe', 'max_dd')}}
                    for k, v in EV.items() if not k.startswith('QQQ')}).T.sort_values('is sharpe', ascending=False)
 WF['oos rank'] = WF['oos sharpe'].rank(ascending=False).astype(int)
@@ -245,7 +247,7 @@ m = e.reindex(sess) + (idle.shift(1).fillna(0) * (rs - tb)).cumsum()
 print('wheel + top-3 on idle cash:', {k: round(v * 100, 2) for k, v in stats(m).items()}, yr(m).round(1).to_dict())
 print('wheel alone:              ', {k: round(v * 100, 2) for k, v in stats(e.reindex(sess)).items()}, yr(e.reindex(sess)).round(1).to_dict())
 # better sleeve criteria, judged by the 30/70 mix with the wheel (daily reset), not the sleeve alone; pick on IS, check OOS
-N3 = up(RSI, RM).astype(int).rolling(3).max().astype(bool) & (RSI > RM) & G
+N3 = up(RSI, RM).astype(int).rolling(3, min_periods=1).max().astype(bool) & (RSI > RM) & G
 rq = bh.pct_change().fillna(0)
 MOM = A.shift(21) / A.shift(252) - 1   # 12-1 month momentum
 CQ = R.apply(lambda c: c.rolling(60).corr(rq))   # 60-day corr to QQQ

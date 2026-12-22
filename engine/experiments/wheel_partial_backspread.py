@@ -41,9 +41,11 @@ REP = [
     ('''cash -= (qf.ask - fill * (qf.ask - qf.bid)) * 100 * short["n"]; rx = short["expiration"]; short = None''',
      '''nr = short["n"] if PART is None else min(short["n"], max(1, round(PART * short["n"])))
                     cash -= (qf.ask - fill * (qf.ask - qf.bid)) * 100 * nr; held += [dict(short, n=short["n"] - nr)] if nr < short["n"] else []; rx = short["expiration"]; short = None'''),
-    (" * cash // (row.strike * 100))", " * (cash - sum(h['strike'] * 100 * h['n'] for h in held)) // (row.strike * 100)); n = max(n, 0)"),
+    ("lev) * cash // (row.strike * 100))", "lev) * (cash - sum(h['strike'] * 100 * h['n'] for h in held)) // (row.strike * 100)); n = max(n, 0)"),
     ('right == "P" and wing and wing[1].get(d, False)', 'right == "P" and wing and (rx is not None if isinstance(wing[1], str) else wing[1].get(d, False))'),
     ('''                            w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            if long:                                 # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                             cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])''',
      '''                            px = lambda r: r.ask - fill * (r.ask - r.bid)
                             w = w[np.isfinite(w.ask) & (w.ask > 0)]

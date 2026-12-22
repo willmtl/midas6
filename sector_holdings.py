@@ -844,8 +844,9 @@ def _expanded_holdings() -> dict:
 
 
 def get_holdings(sector_name: str, expanded=None) -> list[str]:
-    """Get the holdings ticker list for a sector. DEFAULT = hardcoded top-20 ONLY, which preserves the
-    validated backtests (+229% vs SPY) unchanged. Pass expanded=True (or set env EXPANDED_UNIVERSE=1) to
+    """Get the holdings ticker list for a sector. DEFAULT = hardcoded top-20 PLUS the auto-synced roster
+    overlay (union-only, ON unless env ROSTER_OVERLAY=0 — so the default is NOT the bare top-20 any more;
+    set ROSTER_OVERLAY=0 to reproduce the original top-20 backtests). Pass expanded=True (or set env EXPANDED_UNIVERSE=1) to
     union the EODHD-expanded constituents — used by the live scanners / deep-pool study, deliberately NOT
     by the nightly validated backtests (whose numbers must stay on the clean top-20 universe)."""
     data = HOLDINGS.get(sector_name)
@@ -857,7 +858,7 @@ def get_holdings(sector_name: str, expanded=None) -> list[str]:
             if t not in _seen:
                 _seen.add(t); base.append(t)
     if expanded is None:
-        expanded = bool(_os.environ.get("EXPANDED_UNIVERSE"))
+        expanded = _os.environ.get("EXPANDED_UNIVERSE", "") not in ("", "0", "false", "False")
     if expanded:
         ext = _expanded_holdings().get(sector_name)
         if ext and ext.get("added"):

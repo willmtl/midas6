@@ -57,7 +57,7 @@ for tk in c.columns:
     except Exception:
         continue
     lc, vv = np.log(c[tk]), v[tk]
-    prev = []
+    prev, xf = [], (lc - lew).ffill()   # delisted inside the drift window: excess frozen at the last close, not dropped
     for _, x in e.sort_values('report_date').iterrows():
         d = pd.Timestamp(x.report_date)
         if d < idx[70] or d > idx[-3]:
@@ -72,7 +72,7 @@ for tk in c.columns:
                            pre=lc.iloc[R - 1] - lc.iloc[R - 6] - (lew.iloc[R - 1] - lew.iloc[R - 6]) - COST,
                            full=lc.iloc[R] - lc.iloc[R - 6] - (lew.iloc[R] - lew.iloc[R - 6]) - COST,
                            ab=ab, react=lc.iloc[R] - lc.iloc[R - 1] - (lew.iloc[R] - lew.iloc[R - 1]),
-                           post=lc.iloc[min(R + 61, len(idx) - 1)] - lc.iloc[R + 1] - (lew.iloc[min(R + 61, len(idx) - 1)] - lew.iloc[R + 1]) - COST
+                           post=xf.iloc[R + 61] - xf.iloc[R + 1] - COST
                            if R + 61 < len(idx) else np.nan))
         prev.append(ab)
 E = pd.DataFrame(ev).set_index('R').sort_index()
@@ -96,7 +96,7 @@ for g in ('all', 'high'):
     pos = pd.DataFrame(0.0, idx, c.columns)
     for R, x in H.iterrows():
         i = idx.get_loc(R)
-        pos.iloc[x.s + 1:i, pos.columns.get_loc(x.tk)] = 1
+        pos.iloc[x.s:i - 1, pos.columns.get_loc(x.tk)] = 1
     n = pos.sum(axis=1)
     book = (pos.shift().fillna(0) * r.fillna(0)).sum(axis=1) / n.shift().replace(0, np.nan)
     book = (book.fillna(0) - pos.diff().abs().sum(axis=1).div(n.replace(0, np.nan)).fillna(0) * COST / 2)['2017':]

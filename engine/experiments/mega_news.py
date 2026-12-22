@@ -95,6 +95,8 @@ def main(start):
         base.append(o)
         for e in er.dropna(subset=["report_date"]).itertuples():
             rd = pd.Timestamp(e.report_date)
+            if e.when not in ("BeforeMarket", "AfterMarket"):   # unknown timing: the reaction day is unknown
+                continue
             after = b.index[b.index > rd] if e.when == "AfterMarket" else b.index[b.index >= rd]
             q = rev[(rev.index < rd) & (rev.index >= rd - pd.Timedelta(days=100))]
             if after.empty or q.empty or (after[0] - rd).days > 5 or after[0] not in o.index:

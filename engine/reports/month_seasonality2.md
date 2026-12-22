@@ -1,3 +1,4 @@
+```text
 
 ==============================================================================================================
 1. Septembers: which ones are bad? (feature known at the end of August)
@@ -118,8 +119,8 @@ ALL year ends 9              n= 120 Pdown=38% P<-5%=10% mean=+0.87 med=+1.63 q10
 ==============================================================================================================
 IS 1950-89 turn-of-month 4d   n= 1920 Pdown=39.7% mean=+14.7bp q05=-1.12% q95=+1.54% share of total log return=90%
 IS 1950-89 other days         n= 8133 Pdown=47.7% mean=+0.7bp q05=-1.27% q95=+1.23% share of total log return=10%
-OOS 1990+ turn-of-month 4d   n= 1776 Pdown=45.6% mean=+7.4bp q05=-1.68% q95=+1.72% share of total log return=39%
-OOS 1990+ other days         n= 7535 Pdown=46.5% mean=+3.1bp q05=-1.71% q95=+1.62% share of total log return=61%
+OOS 1990+ turn-of-month 4d   n= 1776 Pdown=45.6% mean=+7.4bp q05=-1.68% q95=+1.72% share of total log return=40%
+OOS 1990+ other days         n= 7535 Pdown=46.5% mean=+3.1bp q05=-1.71% q95=+1.62% share of total log return=60%
 Mean bp by trading day of month (1..5, then counting back -5..-1 from month end), IS | OOS:
   day  1:  +8.8 | +19.2  Pdown 42% | 39%
   day  2: +16.5 |  +7.9  Pdown 38% | 43%
@@ -134,7 +135,7 @@ Mean bp by trading day of month (1..5, then counting back -5..-1 from month end)
   back  4:  +4.6 | +15.3  Pdown 44% | 48%
   back  3:  +4.2 |  +6.9  Pdown 45% | 45%
   back  2:  +4.5 | +12.0  Pdown 45% | 42%
-  back  1: +16.5 |  -1.2  Pdown 39% | 53%
+  back  1: +16.5 |  -1.1  Pdown 39% | 53%
 
 ==============================================================================================================
 6. Naive-Bayes down-month score: features fitted IS 1950-89, scored OOS 1990+
@@ -186,3 +187,4 @@ skip below 10m MA                CAGR=+6.25% maxDD=-51.4% inMkt=68% skipped mean
 skip Sep or below 10m MA         CAGR=+6.28% maxDD=-46.9% inMkt=62% skipped mean=+0.23% skipped P<-5%=17%
 skip May-Oct only if below MA    CAGR=+6.75% maxDD=-73.6% inMkt=84% skipped mean=+0.10% skipped P<-5%=23%
 skip NB score top 20% (IS cut)   CAGR=+7.83% maxDD=-71.2% inMkt=82% skipped mean=-0.50% skipped P<-5%=17%
+```

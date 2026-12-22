@@ -106,7 +106,7 @@ qs = [(y, q) for y in YEARS for q in range(1, 5)]
 for i, (y, q) in enumerate(qs):
     qe = pd.Timestamp(y, 3 * q, 1) + pd.offsets.MonthEnd(0)
     fd, xd, x12 = qe + pd.offsets.MonthEnd(3), qe + pd.offsets.MonthEnd(6), qe + pd.offsets.MonthEnd(15)
-    if fd > pd.Timestamp("2026-11-30"):
+    if xd > pd.Timestamp("2026-11-30"):  # last full month-end in monthly_px: no partial 3m holds
         break
     sh = {r[0]: (r[2], r[3]) for r in F.get(f"sh{y}Q{q}", [])}
     sh4 = {r[0]: (r[2], r[3]) for r in F.get(f"sh{y - 1}Q{q}", [])}
@@ -189,6 +189,6 @@ for k, s in out.items():
     s = s.dropna()
     eq = (1 + s).cumprod()
     print(f"{k:22s} CAGR {(eq.iloc[-1] ** (4 / len(s)) - 1) * 100:6.2f}%  Sharpe {s.mean() / s.std() * 2:5.2f}  "
-          f"maxDD {((eq / eq.cummax()).min() - 1) * 100:6.1f}%  {MID}+ CAGR "
+          f"maxDD {((eq / eq.cummax().clip(lower=1)).min() - 1) * 100:6.1f}%  {MID}+ CAGR "
           f"{((1 + s[s.index >= MID]).prod() ** (4 / (s.index >= MID).sum()) - 1) * 100:6.2f}%")
 d.to_csv(os.path.join(D, "buyback_panel.csv"), index=False)

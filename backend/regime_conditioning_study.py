@@ -38,7 +38,7 @@ def _perf(port_rets, spy_rets):
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy_rets)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), periods=n, spy_total=round(sp, 1))
 
@@ -54,7 +54,7 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
-    midx = etf_m.index
+    midx = etf_m.index[etf_m.index <= max(d.index.max() for d in etf_daily.values())]  # drop the partial last month
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
 
@@ -149,7 +149,7 @@ def build():
                 pick, w = pr
                 if mode == "regime_tilt" and fav is not None and etf in fav:
                     w *= REGIME_TILT
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 picks.append((w, float(r)))

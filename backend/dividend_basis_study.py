@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""DIVIDEND BASIS OF THE SIGNAL — candles are auto_adjust=True (total-return: split+dividend adjusted), so the
-momentum-acceleration RANKING partly rewards a sector's dividend YIELD, not just price. High-yield sleeves
-(Utilities, REITs/Mortgage-REITs, Staples, Dividend, bonds TLT/AGG/HYG/TIP, MLPs) get a steady total-return
+"""DIVIDEND BASIS OF THE SIGNAL — does ranking ETFs on a total-return close (split+dividend adjusted) instead of
+price change the momentum-acceleration RANKING? A TR basis partly rewards a sector's dividend YIELD, not just price.
+High-yield sleeves (Utilities, REITs/Mortgage-REITs, Staples, Dividend, bonds TLT/AGG/HYG/TIP, MLPs) get a steady total-return
 tilt that could nudge them up the ranking vs a pure price-momentum read. Test whether excluding dividends from
-the SIGNAL changes selection / performance. Returns stay TOTAL-RETURN (you DO earn dividends -- price-only
-returns would just be mechanically lower and less honest); only the ranking basis changes.
+the SIGNAL changes selection / performance. Stock returns are the DB candle closes (split-adjusted only, i.e. PRICE-only
+in both arms); only the ranking basis changes.
 
-price-only (dividend-excluded, split-included) ETF close = yfinance auto_adjust=False raw Close / future-split
-factor (same split back-adjust price_basis uses). total-return close = yfinance Adj Close. Both from ONE pull so
-the ONLY difference between arms is dividend inclusion. Stock picks + TR stock returns come from the DB, identical
+price-only (dividend-excluded, split-included) ETF close = yfinance auto_adjust=False raw Close (yfinance
+already split-adjusts it). total-return close = yfinance Adj Close. Both from ONE pull so
+the ONLY difference between arms is dividend inclusion. Stock picks + (price-only) stock returns come from the DB, identical
 across arms -- this isolates the ranking-basis effect.
 -> BacktestResult[dividend_basis] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/dividend_basis_study.py
@@ -36,7 +36,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n)
@@ -46,7 +46,6 @@ def fetch_etf_price_bases(etf_tk):
     """Return (tr_monthly, pr_monthly) DataFrames [month-end x etf] from ONE yfinance pull.
     tr = Adj Close (dividend+split adjusted). pr = raw Close split-adjusted only (dividends excluded)."""
     import yfinance as yf
-    splits = price_basis.refresh_splits(etf_tk)
     raw = yf.download(etf_tk, period="6y", auto_adjust=False, progress=False, group_by="ticker", threads=True)
     tr, pr = {}, {}
     for t in etf_tk:
@@ -61,16 +60,7 @@ def fetch_etf_price_bases(etf_tk):
         if adj.empty or rawc.empty:
             continue
         tr[t] = adj
-        # split-adjust the raw close: divide by product of split ratios STRICTLY AFTER each date
-        sm = splits.get(t, {})
-        if sm:
-            items = sorted((pd.Timestamp(d), float(r)) for d, r in sm.items())
-            fac = pd.Series(1.0, index=rawc.index)
-            for d, r in items:
-                fac[rawc.index > d] *= r
-            pr[t] = rawc / fac
-        else:
-            pr[t] = rawc
+        pr[t] = rawc                              # yfinance raw Close is already split-adjusted (only dividends excluded)
     tr_df = pd.DataFrame(tr); pr_df = pd.DataFrame(pr)
     tr_m = tr_df.resample("ME").last()
     pr_m = pr_df.resample("ME").last()
@@ -161,7 +151,7 @@ def build():
                 if not p:
                     continue
                 held.add(p); picked.append((etf, p))
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = wt(p, date); wsum += w; rr += w * float(r)
@@ -187,8 +177,8 @@ def build():
     top_up = shift.head(6)     # price-only ranks BETTER (was penalised by... none; low yield)
     top_dn = shift.tail(6)     # price-only ranks WORSE => dividend was lifting it
 
-    print("\n=== SIGNAL BASIS: total-return vs price-only (returns TR in both) ===", flush=True)
-    for lbl, p in (("rank on TOTAL-RETURN (baseline)", perf_tr), ("rank on PRICE-ONLY", perf_pr)):
+    print("\n=== SIGNAL BASIS: total-return vs price-only (same price-only returns in both) ===", flush=True)
+    for lbl, p in (("rank on TOTAL-RETURN", perf_tr), ("rank on PRICE-ONLY (DB basis)", perf_pr)):
         print(f"  {lbl:<32} {p['total']:>7}%  vsSPY {p['vs_spy']:>7}  Sh {p['sharpe']:>5}  DD {p['dd']:>6}%  t {p['t_stat']}",
               flush=True)
     print(f"\n  selection overlap (same sectors in top-10): {overlap}%", flush=True)
@@ -202,25 +192,25 @@ def build():
         f"Rank on total-return {perf_tr['total']}%/Sh{perf_tr['sharpe']}/DD{perf_tr['dd']}% vs rank on price-only "
         f"{perf_pr['total']}%/Sh{perf_pr['sharpe']}/DD{perf_pr['dd']}% ({d_tot:+.1f}pp). Selection overlap {overlap}%. "
         + ("Excluding dividends from the signal barely changes anything -- the acceleration read is dominated by "
-           "price, dividend yield is second-order over a 3-month window, so the current TR basis is fine."
+           "price, dividend yield is second-order over a 3-month window, so the signal basis does not matter."
            if abs(d_tot) < 15 and (overlap or 0) > 85 else
            "Excluding dividends from the signal MATERIALLY changes selection/return -- the momentum ranking was "
-           "partly a yield tilt; worth switching the signal to price-only while keeping TR returns.")
+           "partly a yield tilt; the signal basis matters.")
     )
     print("\n" + verdict, flush=True)
     return {
         "computed_at": pd.Timestamp.utcnow().isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "conviction_mult": CONV, "benchmark": BENCH,
-                   "months": int(len(midx)), "returns_basis": "total-return (both arms)",
+                   "months": int(len(midx)), "returns_basis": "price-only DB candles (both arms)",
                    "signal_bases": ["total-return", "price-only(split-adj, div-excluded)"]},
         "perf_rank_total_return": perf_tr, "perf_rank_price_only": perf_pr,
         "selection_overlap_pct": overlap, "delta_total_pp": round(d_tot, 1),
         "sectors_lifted_by_dividends": {name_of.get(e, e): round(float(s), 2) for e, s in top_dn.items()},
         "verdict": verdict,
         "caveat": "ETF price bases from a fresh yfinance pull (6y, auto_adjust=False); TR=Adj Close, price-only=raw "
-                  "Close split-adjusted via cached splits. Stock picks + returns from DB (total-return), identical "
-                  "across arms, so this isolates the SIGNAL basis only. Not a price-only-RETURNS test (that would "
-                  "just subtract the picks' yield and is less honest for performance). PIT, no fees, survivorship.",
+                  "Close (yfinance already split-adjusts it). Stock picks + returns from DB (split-adjusted only = price-only), identical "
+                  "across arms, so this isolates the SIGNAL basis only. "
+                  "PIT, no fees, survivorship.",
     }
 
 

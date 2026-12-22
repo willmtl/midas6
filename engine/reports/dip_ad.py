@@ -5,6 +5,7 @@ from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats
+from engine.experiments.income_etfs import total_return   # adj_close is split-only: the held slot earns dividends
 M7 = ('AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'NVDA', 'TSLA')
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = bt.sessions; tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in sess})
@@ -16,7 +17,7 @@ def leg(tk, x, ad):
     pos, inn = [], False
     for d in off.index: inn = (off[d] >= x and (div[d] or not ad)) if not inn else off[d] > 1; pos.append(inn)
     pos = pd.Series(pos, off.index).shift(1, fill_value=False).reindex(sess).fillna(False)
-    return a.pct_change().reindex(sess).fillna(0).where(pos, tb), pos.mean()
+    return total_return(tk, "2019-01-01")[0].pct_change().reindex(sess).fillna(0).where(pos, tb), pos.mean()
 w = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5)[0].pct_change().fillna(0)
 res = {}
 for x in (20, 25, 30):

@@ -98,6 +98,7 @@ def run_stock_drilldown(study_obj, etf_data, stock_data, betas, etf_to_holdings)
     etf_to_sector = {v: k for k, v in config.SECTOR_ETFS.items()}
     stock_returns = []
     etf_returns = []
+    paired_etf = []   # ETF return on the entries that produced a stock trade
     stock_stats = defaultdict(lambda: {"trades": 0, "total_ret": 0, "wins": 0})
 
     for etf, sector_name in etf_to_sector.items():
@@ -174,6 +175,7 @@ def run_stock_drilldown(study_obj, etf_data, stock_data, betas, etf_to_holdings)
                 continue
             s_ret = (s_xp - s_ep) / s_ep * 100
             stock_returns.append(s_ret)
+            paired_etf.append(etf_ret)
 
             # Track per-stock stats
             stock_stats[best_stock]["trades"] += 1
@@ -211,7 +213,7 @@ def run_stock_drilldown(study_obj, etf_data, stock_data, betas, etf_to_holdings)
         "stock_avg_hold": study_obj.avg_hold,
         "stock_max_drawdown": round(max_dd, 2),
         "etf_avg_return": round(etf_avg, 3),
-        "alpha_vs_etf": round(stock_avg - etf_avg, 3),
+        "alpha_vs_etf": round(stock_avg - sum(paired_etf) / len(paired_etf), 3),   # same entries, not etf_avg
         "best_stocks": stock_perf[:5],
         "worst_stocks": stock_perf[-5:] if len(stock_perf) > 5 else [],
     }
@@ -224,8 +226,11 @@ def run_all():
 
     # Get top 10%
     total = Study.objects.filter(is_computed=True).count()
-    cutoff = int(total * 0.1)
+    cutoff = max(1, int(total * 0.1))
     top_studies = list(Study.objects.filter(is_computed=True).order_by('-avg_return')[:cutoff])
+    if not top_studies:
+        print("No computed studies")
+        return
     print(f"Top 10%: {len(top_studies)} studies (avg_return >= {top_studies[-1].avg_return:+.3f}%)")
 
     # Skip already computed

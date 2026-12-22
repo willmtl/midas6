@@ -25,7 +25,7 @@ for tk, df in daily.items():
     for i in np.flatnonzero(sig.values):
         if dv.iloc[i] < 5e6:
             continue
-        for j in range(i, min(i + 15, len(idx))):
+        for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         allowed[tk] = s
@@ -47,4 +47,4 @@ print(f"B gap-up@3b: n={len(a)}  avg {a.mean():+.2f}%  median {np.median(a):+.2f
 print(f"  WINS  {len(w)} ({len(w)/len(a)*100:.0f}%)  avg win  {w.mean():+.2f}%  best {a.max():+.2f}%", flush=True)
 print(f"  LOSSES {len(l)} ({len(l)/len(a)*100:.0f}%) avg loss {l.mean():+.2f}%  worst {a.min():+.2f}%", flush=True)
 print(f"  win/loss size ratio {abs(w.mean()/l.mean()):.2f}  |  expectancy {a.mean():+.2f}% per trade", flush=True)
-print(f"  loss percentiles: 25th {np.percentile(l,75):+.2f}  median {np.median(l):+.2f}  10th(worst) {np.percentile(l,10):+.2f}  5th {np.percentile(l,5):+.2f}", flush=True)
+print(f"  loss percentiles: 25th {np.percentile(l,25):+.2f}  median {np.median(l):+.2f}  10th(worst) {np.percentile(l,10):+.2f}  5th {np.percentile(l,5):+.2f}", flush=True)

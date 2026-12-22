@@ -18,6 +18,7 @@ import django
 django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
+import price_basis
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rsi14_overlay_sweep.json"
 CACHE = Path("/tmp/beat_candles.pkl")
@@ -153,6 +154,7 @@ def main():
                     ca=ca, cl=cl, debt=debt, fcf=fcf, sh=sh)
 
     prepped = {t: prep_reports(reps[t]) for t in largecap if reps.get(t) is not None}
+    splits = price_basis.load_splits()
 
     # accumulate excess per overlay x regime
     acc = {k: {b: {"exc": [], "beat": []} for b in ("all", "bull", "bear")} for k in OVERLAYS}
@@ -213,7 +215,8 @@ def main():
                     c["ni_ttm"] = pr["ni_ttm"][q]
                     c["roe"] = pr["ni_ttm"][q] / eq if np.isfinite(eq) and eq != 0 else np.nan
                     c["de"] = pr["debt"][q] / eq if np.isfinite(eq) and eq != 0 else np.nan
-                    c["pb"] = (ep * sh) / eq if np.isfinite(eq) and eq > 0 and np.isfinite(sh) else np.nan
+                    ep_at = ep * float(np.prod([r for d, r in splits.get(t, {}).items() if pd.Timestamp(d) > d0]))   # as-traded price for PIT shares
+                    c["pb"] = (ep_at * sh) / eq if np.isfinite(eq) and eq > 0 and np.isfinite(sh) else np.nan
                     c["fcf"] = pr["fcf"][q]
                     c["cr"] = pr["ca"][q] / pr["cl"][q] if np.isfinite(pr["cl"][q]) and pr["cl"][q] != 0 else np.nan
                     c["gm"] = pr["gp_ttm"][q] / pr["rev_ttm"][q] if np.isfinite(pr["rev_ttm"][q]) and pr["rev_ttm"][q] != 0 else np.nan

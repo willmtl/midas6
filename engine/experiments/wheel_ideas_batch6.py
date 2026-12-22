@@ -44,7 +44,7 @@ REP = [
             q = t.quote(d, "C", short["strike"], short["expiration"])
             if q is not None and (q[0] + q[1]) / 2 - (S[d] - short["strike"]) <= PKG * S[d]:
                 cash += sh * S[d] - (q[1] - fill * (q[1] - q[0])) * 100 * short["n"]; sh = 0; xp = True
-                log.append((d, "packaged", sess.index(short["exp_s"]) - i)); short = None
+                log.append((d, "packaged", int(np.searchsorted(sess, short["exp_s"])) - i)); short = None
 '''),
     ('''            if short["right"] == "P" and S[d] < k:
                 cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned")); basis = k - short["bid"]; xp = False''',
@@ -54,19 +54,23 @@ REP = [
                 cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned")); basis = k - short["bid"]; xp = False; badj = basis
                 if HEDGE:
                     c_, h_ = hedge(t, bt, d, sh, sess, i); cash -= c_; hz += h_'''),
-    ('''            short = None\n        if (roll.get(d''',
+    ('''            short = None\n        opt = 0.0''',
      '''            lastP = (k, short["spot"], S[d]) if short["right"] == "P" and S[d] >= k else None
-            short = None\n        if (roll.get(d'''),
-    ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,"),
+            short = None\n        opt = 0.0'''),
+    ("row = pick(t.surface(f, right, bt.rate[f]), dl,", "row = choose6(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,"),
     ('''log.append((f, "sold " + right, row.strike, row.bid, row.expiration))''',
      '''log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); lastP = None if right == "P" else lastP
                         badj -= (row.bid + fill * (row.ask - row.bid)) * 100 * n / sh if right == "C" else 0
                         if right == "C" and XCS:
                             short, c_ = xcs(t, bt, f, row, short, fill); cash += c_'''),
     ('''                            w = w.iloc[(w.strike - (1 - wing[0]) * row.strike).abs().argmin()]
+                            if long:                                 # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                             cash -= w.ask * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])''',
      '''                            w = wsel(w, row, wing)
                             if w is not None:
+                                if long:                             # a roll left the old wing open: cash it at intrinsic (shortcut: no bid)
+                                    cash += max(long["strike"] - S[f], 0) * 100 * long["n"]
                                 cash -= (w.ask - fill * (w.ask - w.bid)) * 100 * n; long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])'''),
     ('''* 100 * long["n"] if long else 0)\n''',
      '''* 100 * long["n"] if long else 0) + (max(S[d] - short["k2"], 0) * 100 * short["n"] if short and "k2" in short else 0) + sum(hval(t, d, h) for h in hz)\n'''),
@@ -158,7 +162,8 @@ def hedge(t, bt, d, sh, sess, i):
         return 0, []
     k = min(np.searchsorted(sess, k1.expiration, side="right") - 1, len(sess) - 1)
     n = sh // 100; cost = (mid(k1) - mid(k2)) * 100 * n + 2 * FEE * n
-    return cost, [dict(k1=k1.name, k2=k2.name, exp=k1.expiration, exp_s=sess[k], exit=sess[min(i + H, k)], n=n, cost=cost, d0=d)]
+    xe = pd.Timestamp(k1.expiration)   # past the data end: exited at the last close at its quote, not settled at intrinsic
+    return cost, [dict(k1=k1.name, k2=k2.name, exp=k1.expiration, exp_s=xe if xe > sess[-1] else sess[k], exit=sess[min(i + H, k)], n=n, cost=cost, d0=d)]
 
 
 def hval(t, d, h):
@@ -250,9 +255,9 @@ def wheel_runs(bt, what):
     return e0, log
 
 
-def dcal_weeks(bt, D=0.25):
+def dcal_weeks(bt, D=0.25, tk="QQQ"):
     """One double calendar per 7d expiry cycle at short delta D: per side (debit, exit value) at mid and at natural."""
-    t, sess = bt.t["QQQ"], bt.sessions
+    t, sess = bt.t[tk], bt.sessions
     a = t.ind.adj; rv = a.pct_change().rolling(20).std(); quiet = rv < rv.rolling(252).median()
     out, i = [], 0
     while i < len(sess) - 1:
@@ -260,7 +265,7 @@ def dcal_weeks(bt, D=0.25):
         if s7 is None or s30 is None:
             i += 1; continue
         k = np.searchsorted(sess, s7[0].expiration.iloc[0], side="right") - 1
-        if k <= i or k >= len(sess):
+        if k <= i or pd.Timestamp(s7[0].expiration.iloc[0]) > pd.Timestamp(sess[-1]):   # expiry past the data end
             i += 1; continue
         x = sess[k]; S1 = t.close[x]; r = dict(d=d, x=x, quiet=bool(quiet.get(d, False)))
         for side, j, sg in (("P", 0, -1), ("C", 1, 1)):
@@ -316,7 +321,7 @@ def dcal_page(bt, e0, D=0.15, f=0.01):
     """Chart JSON for the QQQ wheel page's double calendar tab (render: chart_html.py, pack: tabs_html.py)."""
     df = dcal_weeks(bt, D); r = dcal_ret(df); ov, ov2 = overlay(e0, df, r, f), overlay(e0, df, r, 2 * f)
     q = bt.t["QQQ"].close.reindex(e0.index)
-    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    st = WH.stats   # its halves start from the prior year-end close (a bare e["2023":] slice lost the 2022 close base)
     pnl = (f * e0.reindex(r.index).values * r.values)
     tr = [[str(d.date()), "calendar", float(x.PK), float(sum(x[s + "mid"][0] for s in "PC")), str(x.x.date()), float(ov[x.x]),
            f"Sold 7d put {x.PK:g} + call {x.CK:g}, bought the same strikes ~30d; debit {sum(x[s + 'mid'][0] for s in 'PC'):.2f}/share at mid, "
@@ -476,7 +481,8 @@ def main():
     bt = Backtest(dataclasses.replace(Config(), universe=uni), "2020-03-02")
     PICK = WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
-    WH.__dict__.update(choose=choose, wsel=wsel, xcs=xcs, hedge=hedge, hval=hval, hexit=hexit, **FLAGS)
+    WH.__dict__.update(choose6=choose,   # wheel() has its own choose= parameter, which shadows a global "choose"
+                        wsel=wsel, xcs=xcs, hedge=hedge, hval=hval, hexit=hexit, **FLAGS)
     e0, log = wheel_runs(bt, what)
     if "dcal" in what:
         dcal_test(bt, e0)

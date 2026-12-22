@@ -1,0 +1,21 @@
+skip FISV_old 2020-03-19 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip RTN 2020-04-02 loop of ufunc does not support argument 0 of type float which has no callable log method
+skip XYZ 2021-12-29 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip XYZ 2023-10-16 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+rule                                       IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ 1 green, bid >= 1.0%                     IS calls  49 sum  +28.3 big 52%->52% worst  -27.3 worst change  -3.8 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ 1 green, bid >= 1.2%                     IS calls  48 sum  +27.4 big 52%->52% worst  -27.3 worst change  -3.8 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ 3 green, bid >= 0.6%                     IS calls  65 sum  +15.3 big 52%->51% worst  -26.7 worst change  -5.3 | OOS calls   9 sum   +0.6 big 50%->50% worst  -12.0 worst change  -2.8 | assigned/bought back (n with a quote: see buyback) 0
++ h1 RSI > 70, bid >= 0.8%                 IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ h1 RSI > 70, bid >= 1.0%                 IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ h4 RSI > 70, bid >= 0.8%                 IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ h4 RSI > 75, any bid                     IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ day >= +3%, bid >= 0.8%                  IS calls  46 sum  +35.4 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ day >= +5%, any bid                      IS calls 117 sum  -21.5 big 52%->49% worst  -26.3 worst change  -9.6 | OOS calls  24 sum   +2.0 big 50%->50% worst  -12.0 worst change  -3.0 | assigned/bought back (n with a quote: see buyback) 0
++ h1 > EMA20 + 2 ATR, bid >= 0.8%          IS calls  46 sum  +35.4 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ h1 > BB upper, bid >= 0.8%               IS calls  46 sum  +35.4 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ h4 2 green, bid >= 0.8%                  IS calls  50 sum  +16.3 big 52%->50% worst  -26.5 worst change -11.5 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ trade up >= 10%, bid >= 0.8%             IS calls  47 sum  +33.6 big 52%->52% worst  -27.3 worst change  -2.3 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
++ any bar, bid >= 1.5%                     IS calls  47 sum  +29.0 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+ Container deck-rotation-5df245-backend-run-8e58753ade04 Creating 
+ Container deck-rotation-5df245-backend-run-8e58753ade04 Created

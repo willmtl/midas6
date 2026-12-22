@@ -58,7 +58,7 @@ def main():
         for tk, g in df.groupby("ticker", sort=False):
             data[tk] = g.sort_values("date").set_index("date")
     spy = data["SPY"]["close"]
-    spyf = {h: spy.shift(-h) / spy - 1.0 for h in HZ}
+    spyf = {h: spy.shift(-h - 1) / spy.shift(-1) - 1.0 for h in HZ}   # entry next session after the close-t signal
 
     def daily_event_dates(rec, keys):
         s = set()
@@ -79,7 +79,7 @@ def main():
     def pit_ok(tk, dt):
         if not PITMEM:
             return True
-        k = str((dt + pd.offsets.MonthEnd(0)).date())
+        k = str((dt + pd.offsets.MonthEnd(0) - pd.offsets.MonthEnd(1)).date())   # PRIOR month-end membership (was: this month-end = look-ahead)
         return k in PITMEM and tk in PITMEM[k]
 
     acc = defaultdict(lambda: defaultdict(list))   # setup -> horizon -> [excess]
@@ -93,7 +93,7 @@ def main():
         if not pit_ok(tk, dt):
             return
         for h in HZ:
-            fr = c.shift(-h).get(dt); base = c.get(dt)
+            fr = c.shift(-h - 1).get(dt); base = c.shift(-1).get(dt)   # enter next session
             sr = spyf[h].get(dt)
             if fr is not None and base and base > 0 and sr is not None and pd.notna(fr) and pd.notna(sr):
                 acc[setup][h].append(float(fr / base - 1 - sr))

@@ -26,7 +26,7 @@ for y in range(2017, 2027):
         if b.empty or dv.empty:
             continue
         dv = dv.assign(d=pd.to_datetime(dv.ex_dividend_date)).sort_values('d').drop_duplicates('d')
-        c = b['close']
+        c = b['adj_close']
         for i, (d, amt) in enumerate(zip(dv.d, dv.cash_amount)):
             if d.year != y or ((sp <= d) & (sp > d - pd.Timedelta(days=400))).any():
                 continue
@@ -43,9 +43,10 @@ for y in range(2017, 2027):
                 continue
             r = {'tk': tk, 'd': c.index[j], 'kind': kind}
             for h in H:
-                if j + h < len(c):
-                    d1 = c.index[j + h]
-                    r[h] = c.iloc[j + h] / c.iloc[j] - 1 - (spy.asof(d1) / spy.asof(c.index[j]) - 1)
+                k = j + h if j + h < len(c) else len(c) - 1 if c.index[-1] < spy.index[-1] - pd.Timedelta(days=10) else None
+                if k is not None:   # delisted before +h: last close (cash after), not dropped as NaN
+                    d1 = c.index[k]
+                    r[h] = c.iloc[k] / c.iloc[j] - 1 - (spy.asof(d1) / spy.asof(c.index[j]) - 1)
             rows.append(r)
 df = pd.DataFrame(rows).drop_duplicates(['tk', 'd'])
 df.to_parquet('engine/.cache/dividend_events.parquet')

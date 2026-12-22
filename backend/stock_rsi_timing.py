@@ -50,6 +50,7 @@ def main():
     fwd = {ev: {h: [] for h in HORIZONS} for ev in events}
     depth = {b: {h: [] for h in (5, 10)} for b in DEPTH_BUCKETS}   # x30 events bucketed by prior-min RSI
     n = 0
+    data_end = max((d.index[-1] for d in data.values() if d is not None and len(d)), default=None)
 
     for tkr in universe:
         df = data.get(tkr)
@@ -60,7 +61,8 @@ def main():
         if rsi.notna().sum() < 60:
             continue
         n += 1
-        fret = {h: c.shift(-h) / c - 1 for h in HORIZONS}
+        last = c.iloc[-1] if c.index[-1] < data_end else np.nan   # delisted: hold at the last close, don't drop
+        fret = {h: c.shift(-h - 1).fillna(last) / c.shift(-1) - 1 for h in HORIZONS}   # cross known at close t -> enter next session
         for ev in events:
             m = ((rsi > thr[ev]) & (rsi.shift(1) <= thr[ev])).fillna(False)
             for h in HORIZONS:

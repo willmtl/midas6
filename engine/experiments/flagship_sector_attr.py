@@ -20,4 +20,4 @@ def book(drop):
 worst = t[t.n1 >= 5].x1.nsmallest(3).index.tolist()
 for nm, dr in (("all sectors", []), (f"drop worst1 {worst[:1]}", worst[:1]), (f"drop worst3 {worst}", worst)):
     x = book(dr)["2021-07-01":]; e = (1 + x).cumprod()
-    print(f"  OOS 2021-07+ {nm:40s} {(e.iloc[-1] ** (12 / len(x)) - 1) * 100:6.1f} / {x.mean() / x.std() * 12 ** 0.5:.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}", flush=True)
+    print(f"  OOS 2021-07+ {nm:40s} {(e.iloc[-1] ** (12 / len(x)) - 1) * 100:6.1f} / {x.mean() / x.std() * 12 ** 0.5:.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}", flush=True)

@@ -4,7 +4,7 @@ universe). Reuses signal_discovery's universe / EW-index / loaders; the worker a
 shares_outstanding x price) and a Finviz sector to each event and accumulates per segment. Focused exit set
 (2w/4w/12w/6m — the long horizons where a durable edge would live). Finds POSITIVE-LONG edges hidden inside a
 specific (cap x sector) cell that the universe average erased. Survivorship-aware, cross-sectionally demeaned,
-winsorized, monthly-panel t, bull/bear. LONG+SHORT.
+winsorized, yearly-panel t, bull/bear. LONG+SHORT.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/signal_discovery_seg.py --jobs 8 --db"""
 import os, sys, json, math
 sys.path.insert(0, "/app")
@@ -44,6 +44,8 @@ def _worker(payload):
         pass
     candles = load_candles(tickers); insider = load_insider(tickers); filings = load_filings(tickers)
     reps = load_financial_reports(tickers)
+    import price_basis
+    SPL = price_basis.load_splits()
     spy_ma = spy_c.rolling(200).mean()
     exit_fns = {ek: EXITS[ek][1] for ek in exit_keys}
     acc = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])          # (sk,ek,reg,segtype,segval,ym) -> [n,sumdem,sumsq,wins,sumraw]
@@ -56,6 +58,8 @@ def _worker(payload):
             continue
         _prepare_indicators(sdf); _prepare_alt(sdf, insider.get(tk), filings.get(tk))
         dates = sdf.index
+        # delisted = last bar >5 sessions before the data end (a live name merely missing the final bar is not dead)
+        dead = int(ew_level.index.searchsorted(dates[-1])) < len(ew_level) - 5
         bench_al = ew_level.reindex(dates).values
         bull_al = (spy_c.reindex(dates) > spy_ma.reindex(dates)).values
         # PIT shares -> cap bucket per bar
@@ -66,6 +70,8 @@ def _worker(payload):
             if not d.empty:
                 s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
                 s = s[~s.index.duplicated(keep="last")].sort_index()
+                # filed shares -> today's split basis, matching the split-adjusted close (else pre-split caps read ~1/N)
+                s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values
                 shares_al = s.reindex(s.index.union(dates)).ffill().reindex(dates).values
         sector = secmap.get(tk, "sec?")
         exit_cache = {}; _MISS = object()
@@ -99,7 +105,9 @@ def _worker(payload):
                         except Exception:
                             xi = None
                         if xi is None or xi >= n:
-                            xi = n - 1
+                            # delisted -> exit at last bar; a LIVE name still open at the data end is dropped
+                            # (was booked as a truncated "finished" trade)
+                            xi = n - 1 if dead else -1
                         exit_cache[ck] = xi
                     if xi <= idx:
                         continue
@@ -161,7 +169,7 @@ def run(jobs, limit=None, save_db=True):
     rows = _finalize(acc)
     payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), arm="daily_segmented", universe=len(universe),
                    exits=EXIT_SET, rows=rows, caveat="Segmented by cap-bucket (PIT shares x price) AND Finviz sector. "
-                   "Survivorship-aware, cross-sectionally demeaned vs EW-universe, winsorized, monthly-panel t, bull/bear.")
+                   "Survivorship-aware, cross-sectionally demeaned vs EW-universe, winsorized, yearly-panel t, bull/bear.")
     Path("/app/.data/studies/signal_discovery_seg.json").write_text(json.dumps(payload, default=str))
     # LEADERBOARD: top POSITIVE-LONG cells (the hidden edges the average erased)
     pos = [r for r in rows if r["direction"] == "long" and r["t"] and r["t"] >= 3 and r["months"] >= 4

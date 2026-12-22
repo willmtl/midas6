@@ -72,7 +72,7 @@ for name, lo in PERIODS:
 
 # returns: buy next open after the first green, sell next open after the first red HA
 op, cl = d.Open.values, d.Close.values
-bh = lambda lo: (cl[-1] / cl[lo]) ** (1 / (len(d) - lo)) - 1  # buy-and-hold mean daily return
+bh = lambda lo: (cl[-1] / cl[lo]) ** (1 / (len(d) - 1 - lo)) - 1  # buy-and-hold mean daily return
 for name, lo in PERIODS:
     g = [(L, st, body[st]) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and st >= max(lo, 14)]
     q = pd.qcut([b for *_, b in g], 5, labels=False)
@@ -137,7 +137,7 @@ for name, lo in PERIODS:
         print(f"{k:<4}{len(s):>6}{r.mean()*100:>7.2f}{r.median()*100:>7.2f}{(r>0).mean()*100:>6.0f}{days:>6.1f}{r.mean()/days*1e4:>8.1f}")
 
 # events like 2026-06-29: 2nd green after a long red streak, deep in a drawdown, after oversold, 1st green a big up day
-dd = (d.Close / d.Close.rolling(252, min_periods=1).max() - 1).values
+dd = (d.Close / d.Close.rolling(252).max() - 1).values  # NaN in the first year: no full 252d high yet
 chg = d.Close.pct_change().values
 def events(minred, maxdd, maxrsi, minup):
     return [(L, st) for k, (gr, L, st) in enumerate(runs) if gr and k > 0 and L >= 2 and st >= 30

@@ -8,6 +8,7 @@ Downloads historical data. Uses incremental updates:
 """
 
 from datetime import datetime, timedelta, date
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import yfinance as yf
@@ -41,7 +42,9 @@ def _fetch(
     need_full = []
     need_incremental = {}  # ticker -> last_date
 
-    today = date.today().isoformat()
+    # NY market date (the container clock is UTC: after 20:00 ET date.today() is already tomorrow, so a
+    # post-close save never matched `today` and every run re-fetched)
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 
     for ticker in tickers:
         meta = data_store.get_metadata(ticker, period)
@@ -53,7 +56,8 @@ def _fetch(
 
         last_date = meta.get("last_date")
 
-        if last_date == today:
+        # saved before the 16:00 ET close: today's bar was partial, refetch it
+        if last_date == today and datetime.fromisoformat(meta["saved_at"]).astimezone(ZoneInfo("America/New_York")).hour >= 16:
             # Already up to date
             df = data_store.load_ticker(ticker, period)
             if df is not None and not df.empty and len(df) > 20:
@@ -141,6 +145,7 @@ def _incremental_download(
         progress=False,
     )
 
+    redo = []
     if data is not None and not data.empty:
         for ticker in tickers:
             try:
@@ -148,7 +153,12 @@ def _incremental_download(
                     new_df = data.copy()
                 else:
                     new_df = data[ticker].copy()
-                new_df = _clean_df(new_df)
+                new_df = _clean_df(new_df, min_rows=1)   # a daily update is 1-3 bars
+                old = result.get(ticker)
+                common = old.index.intersection(new_df.index) if new_df is not None and old is not None else []
+                if len(common) and abs(new_df.loc[common[0], "Close"] / old.loc[common[0], "Close"] - 1) > 1e-3:
+                    redo.append(ticker)   # split/dividend re-adjusted the history: appending would stitch two scales
+                    continue
                 if new_df is not None:
                     data_store.append_candles(ticker, new_df, period)
                     # Reload full dataset
@@ -160,9 +170,11 @@ def _incremental_download(
                 df = data_store.load_ticker(ticker, period)
                 if df is not None and not df.empty:
                     result[ticker] = df
+    if redo:
+        _batch_download(redo, period, interval, result)
 
 
-def _clean_df(df: pd.DataFrame) -> pd.DataFrame | None:
+def _clean_df(df: pd.DataFrame, min_rows: int = 5) -> pd.DataFrame | None:
     """Flatten MultiIndex columns, drop NaN rows."""
     if isinstance(df.columns, pd.MultiIndex):
         level0 = [c[0] for c in df.columns]
@@ -174,6 +186,6 @@ def _clean_df(df: pd.DataFrame) -> pd.DataFrame | None:
         else:
             df.columns = level0
     df = df.dropna(how="all")
-    if df.empty or len(df) < 5:
+    if df.empty or len(df) < min_rows:
         return None
     return df

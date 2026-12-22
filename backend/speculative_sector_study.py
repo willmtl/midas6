@@ -51,6 +51,9 @@ def main():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
@@ -101,7 +104,7 @@ def main():
         tot = float(np.prod(1 + r) - 1) * 100
         ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
         sh_ = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
         return dict(total=round(tot, 1), annual=round(ann, 1), sharpe=round(sh_, 2), dd=round(dd, 1),
                     t=round(_tstat_from_returns(list(r)) or 0, 2), months=n)
 
@@ -137,7 +140,7 @@ def main():
                 if not g:
                     continue
                 p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
-                r = _ret_delist(px_usd[p], date, ndate)
+                r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0

@@ -36,10 +36,10 @@ DATA.mkdir(parents=True, exist_ok=True)
 STUD = Path(__file__).resolve().parent / ".data" / "studies"
 EOD = os.environ.get("EODHD_API_KEY", "")
 
-TF_HOURS = {"4h": 4, "8h": 8, "12h": 12}   # 8h/12h derive from the cached 4h (aligned bin boundaries)
+TF_HOURS = {"4h": 4, "8h": 8, "12h": 12}   # 8h/12h derive from the cached 4h (09:30-ET anchored; = 1 bar/session)
 RTH_HOURS = 6.5
 
-# Exit ladder in BARS. Day approximations are filled per-timeframe (bars_per_day ≈ RTH/tf_hours).
+# Exit ladder in BARS. Day approximations are filled per-timeframe (bars_per_day = ceil(RTH/tf_hours)).
 FIXED_BARS = [1, 2, 3, 5, 10, 20, 40]
 
 
@@ -70,7 +70,9 @@ def get_tf(ticker, tf, years, allow_fetch):
 
 
 def day_label(bars, tf):
-    days = bars * TF_HOURS[tf] / RTH_HOURS
+    # bins restart at each 09:30 ET session open (intraday_data.resample_ohlc), so a day has
+    # ceil(RTH/tf) bars: 4h -> 2 (09:30-13:30, 13:30-16:00), 8h/12h -> 1.
+    days = bars / -(-RTH_HOURS // TF_HOURS[tf])
     return f"~{days:.1f}d" if days >= 1 else "~½ day"
 
 

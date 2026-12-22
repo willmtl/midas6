@@ -30,6 +30,7 @@ def main():
     tks = build_universe()
     print("loading candles + SPY ...", flush=True)
     cds = load_candles(tks + ["SPY"]); spy = cds.get("SPY"); spy_ret = spy["Close"].pct_change()
+    spy_idx = spy.index; spy_n = len(spy_idx)
     mcap = {f["ticker"]: (f["market_cap"] or 0) for f in Fundamental.objects.values("ticker", "market_cap")}
     news_by_tk = defaultdict(list)
     for r in NewsItem.objects.filter(llm_rating__isnull=False).values("ticker", "dt", "llm_rating", "llm_impact"):
@@ -37,12 +38,15 @@ def main():
 
     ev = []
     for tk, df in cds.items():
-        if tk == "SPY" or df is None or len(df) < BETA_WIN + DRIFT + 5:
+        if tk == "SPY" or df is None or len(df) < BETA_WIN + 5:
             continue
         items = news_by_tk.get(tk)
         if not items:
             continue
         idx = df.index; close = df["Close"].values; n = len(close)
+        # delisted (last bar >5 sessions before the data end): horizons past the end exit at the last
+        # close (market over the same window) instead of dropping the name — no survivorship
+        dead = int(spy_idx.searchsorted(idx[-1])) < spy_n - 5
         mkt = spy["Close"].reindex(idx).ffill().values
         r = df["Close"].pct_change()
         both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
@@ -58,12 +62,17 @@ def main():
             if a["net"] <= 0 or a["maximp"] < 2:      # BULLISH, impact>=2 only
                 continue
             rfrom, rto = d0 - 1, d0 + 1
-            if rfrom < BETA_WIN or rto + DRIFT >= n or close[rto] < MIN_PRICE or mkt[rfrom] <= 0 or mkt[rto] <= 0:
+            if rfrom < BETA_WIN or rto >= n or (rto + DRIFT >= n and not dead):
+                continue
+            if int(spy_idx.searchsorted(idx[rto])) + DRIFT >= spy_n:
+                continue                   # window runs past the global data end
+            if close[rto] < MIN_PRICE or mkt[rfrom] <= 0 or mkt[rto] <= 0:
                 continue
             b = beta[rfrom]; bc = min(max(b if np.isfinite(b) else 1.0, 0.0), 3.0)
             react = ((close[rto] / close[rfrom] - 1.0) - bc * (mkt[rto] / mkt[rfrom] - 1.0)) * 100
-            dm = mkt[rto + DRIFT] / mkt[rto] - 1.0
-            fwd = ((close[rto + DRIFT] / close[rto] - 1.0) - bc * dm) * 100
+            x = min(rto + DRIFT, n - 1)    # delisted: exit at the last close
+            dm = mkt[x] / mkt[rto] - 1.0
+            fwd = ((close[x] / close[rto] - 1.0) - bc * dm) * 100
             if not (np.isfinite(react) and np.isfinite(fwd)):
                 continue
             ev.append(dict(imp=int(a["maximp"]), react_abs=abs(react),

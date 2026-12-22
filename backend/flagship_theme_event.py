@@ -3,8 +3,8 @@
   blend_X     fixed X% flagship + (1-X)% SPY every month.
   theme_capN  at most N picks per theme (metals, energy, clean-tech, health); excess picks, in sector-rank
               (list) order, hold SPY in their slot. shortcut: no next-sector refill — that needs the engine.
-  event_veto  pick with dilution / going-concern / restatement / auditor / fraud headline in the 30 days up to
-              the buy date holds SPY in its slot. shortcut: core_newsitem headlines only (sparse, 2018+).
+  event_veto  pick with dilution / going-concern / restatement / auditor / fraud headline in the 30 days before
+              the buy date (buy day itself excluded) holds SPY in its slot. shortcut: core_newsitem headlines only (sparse, 2018+).
 Stdlib only: python3 -I flagship_theme_event.py <studies_dir> <news.json: [{ticker,d,title}]>
 """
 import json, sys, re, math, statistics as st
@@ -69,8 +69,11 @@ def main():
             S[f"theme_cap{cap}"].append(slot(P, s, lambda x: x["ticker"] in over))
             if cap == 2:
                 capped += [(m["date"], x["ticker"], x["ret"]) for x in P if x["ticker"] in over]
-        lo = (date.fromisoformat(m["date"]) - timedelta(days=30)).isoformat()
-        hit = {x["ticker"]: [t for d, t in news.get(x["ticker"], []) if lo <= d <= m["date"]] for x in P}
+        buy = date.fromisoformat(m["date"])
+        while buy.weekday() >= 5:                    # label is a calendar month-end: the buy is the last weekday close
+            buy -= timedelta(days=1)
+        lo, buy = (buy - timedelta(days=30)).isoformat(), buy.isoformat()
+        hit = {x["ticker"]: [t for d, t in news.get(x["ticker"], []) if lo <= d < buy] for x in P}   # date-only stamps: a buy-date headline may post after the close
         S["event_veto"].append(slot(P, s, lambda x: hit[x["ticker"]]))
         vetoed += [dict(date=m["date"], ticker=x["ticker"], ret=round(x["ret"] * 100, 1), spy=round(s * 100, 1),
                         headline=hit[x["ticker"]][0][:100]) for x in P if hit[x["ticker"]]]

@@ -55,8 +55,8 @@ for name, r in V.items():
     z.index = pd.to_datetime(z.index)
     out = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        e = (1 + z[sl]).cumprod()
-        st = stats(e)
+        rr = z[sl]   # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+        st = stats(pd.concat([pd.Series(1.0, [rr.index[0] - pd.DateOffset(months=1)]), (1 + rr).cumprod()]))
         out.append(f"{st['cagr'] * 100:6.1f} / {z[sl].mean() / z[sl].std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {name:12s} stopped {hit:4.1f}%  {' | '.join(out)}", flush=True)
 print("[all | 2016-2020 | 2021+] cagr / monthly sharpe / max dd (monthly)")

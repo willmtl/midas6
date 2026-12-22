@@ -6,7 +6,7 @@ sessions) as the put trigger of the cash wheel (vs RSI(10) < 30); bearish as the
   deck-stack exec backend -- python -m engine.experiments.rsi_divergence"""
 import pandas as pd
 from engine import indicators as ind
-from engine.experiments.qqq_wheel import wheel, stats, r10, x
+from engine.experiments.qqq_wheel import wheel, stats, r10, x, half
 
 p, r = x.adj, ind.rsi(x.adj, 14)
 
@@ -17,7 +17,7 @@ down = (x.adj < x.ema50) & (x.isortino < 0)
 for k in (3, 5):
     bull, bear = ind.divergence(p, r, k), ind.divergence(-p, -r, k)
     ev[f"bull k{k}"], ev[f"bear k{k}"] = fwd[bull].dropna(), fwd[bear].dropna()
-    bull5, bear5 = bull.rolling(5).max().astype(bool), bear.rolling(5).max().astype(bool)
+    bull5, bear5 = bull.rolling(5, min_periods=1).max().astype(bool), bear.rolling(5, min_periods=1).max().astype(bool)
     runs = {f"cash wheel, put on bull div k{k}": (lambda d, b=bull5: bool(b.get(d, False)), False),
             f"cash wheel, put on bull div k{k} +let run": (lambda d, b=bull5: bool(b.get(d, False)), True),
             f"flagship, calls on bear div k{k} only": (lambda d: True, ~bear5),
@@ -29,7 +29,7 @@ for k in (3, 5):
         e, log, inv = wheel(trig, run)
         res[name] = stats(e) | dict(assigned=sum(1 for x_ in log if x_[1] == "assigned"), invested=inv)
         for h, (a, b) in {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}.items():
-            res[name][f"cagr {h}"] = stats(e[a:b])["cagr"]
+            res[name][f"cagr {h}"] = stats(half(e, a, b))["cagr"]   # base at the prior year-end close
 print(pd.DataFrame({n: dict(n=len(s), mean=s.mean(), win=(s > 0).mean(), t=s.mean() / s.std() * len(s) ** .5)
                     for n, s in ev.items()}).T.round(3).to_string(), "\n")
 print(pd.DataFrame(res).T.round(3).to_string())

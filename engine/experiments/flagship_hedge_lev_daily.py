@@ -87,10 +87,10 @@ for name, d, a in (("no add", 0, 0),):
         for L in (1.0, 1.2, 1.3, 1.4):
             books[f"flagship h {d} x{L}"] = L * hb - (L - 1) * 0.05 / 252
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [r.index[0] - pd.Timedelta(days=1)]), (1 + r).cumprod()])   # base 1: keep day one
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+            st = stats(e[sl] if sl.start is None else e["2022-12-30":])
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:24s} {' | '.join(out)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd")

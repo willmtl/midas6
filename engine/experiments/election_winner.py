@@ -32,8 +32,8 @@ def summ(e):
 
 
 fwd = {h: p.shift(-h) / p - 1 for h in H}
-base = pd.Series({"n": len(p), **{f"P up {h}": (fwd[h] > 0).mean() * 100 for h in H}, **{f"med {h}": fwd[h].median() * 100 for h in H},
-                  **{f"P dip5 {h}": ((p[::-1].rolling(h).min()[::-1].shift(-1) / p - 1) <= -.05).mean() * 100 for h in H}})
+base = pd.Series({"n": len(p), **{f"P up {h}": (fwd[h].dropna() > 0).mean() * 100 for h in H}, **{f"med {h}": fwd[h].median() * 100 for h in H},
+                  **{f"P dip5 {h}": ((p[::-1].rolling(h).min()[::-1].shift(-1) / p - 1).dropna() <= -.05).mean() * 100 for h in H}})
 pr = pd.DataFrame({d: {"party": w, "change": c, **outcomes(d)} for d, (w, c) in PRES.items()}).T
 mid = pd.DataFrame({d: {"lost": l, **outcomes(d)} for d, l in MID.items()}).T
 g = {"all S&P days 1928+": base, "president: all": summ(pr), "R wins": summ(pr[pr.party == "R"]), "D wins": summ(pr[pr.party == "D"]),

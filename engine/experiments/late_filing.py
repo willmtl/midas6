@@ -55,26 +55,28 @@ def main():
         y = e[e.dvol <= hi]
         for hold in (21, 63):
             r = -ic.book(y, hold, sess, cl, op) - BORROW / 252
-            a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+            # cumprod from the session before each slice so stats() (base = first level) keeps the slice's first return
+            ri = r[:"2020-12-31"]
+            a_, b_ = stats((1 + ri.iloc[max(ri.ne(0).values.argmax() - 1, 0):]).cumprod()), stats((1 + r.iloc[len(ri) - 1:]).cumprod())
             rows.append(dict(size=size, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                              oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     ic.COST = cost
     print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
+    m = stats((1 + spy.iloc[len(spy[:"2020-12-31"]) - 1:]).cumprod())
     print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
     # flagship veto
     M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
     q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
     q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
-    q["bad"] = [((allev.ticker == r.ticker) & (allev.filed <= pd.Timestamp(r.date)) & (allev.filed > pd.Timestamp(r.date) - pd.Timedelta(days=180))).any() for r in q.itertuples()]
+    q["bad"] = [((allev.ticker == r.ticker) & (allev.filed < pd.Timestamp(r.date)) & (allev.filed > pd.Timestamp(r.date) - pd.Timedelta(days=180))).any() for r in q.itertuples()]
     spyr = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["exposure"] * m["basket_ret"] for m in M})   # official book; q.w carries the same exposure
     veto = base + q[q.bad].assign(d=lambda z: z.w * (z.date.map(spyr) - z.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
     print(f"flagship picks with a notice: {int(q.bad.sum())}/{len(q)}")
     for per, sl in (("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
         for name, r in (("baseline", base), ("veto", veto)):
             z = r.set_axis(pd.to_datetime(r.index))[sl]
-            st = stats((1 + z).cumprod())
+            st = stats(pd.concat([pd.Series(1.0, [z.index[0] - pd.DateOffset(months=1)]), (1 + z).cumprod()]))   # keep month one
             print(f"{per} {name:8} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}")
 
 

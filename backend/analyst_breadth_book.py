@@ -73,6 +73,8 @@ def main():
     spy = load_candles(["SPY"]).get("SPY")
     spy_m = spy["Close"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    if spy.index[-1] + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month (else Nov's
+        midx = midx[:-1]                                  # forward return = a partial December, scored as a full month)
     midx_ts = np.array([d.value for d in midx], dtype="int64")
     spy_fwd = spy_m.reindex(midx).pct_change().shift(-1)
     spy200 = spy["Close"].rolling(200).mean().resample("ME").last().reindex(midx)
@@ -120,6 +122,7 @@ def main():
         return rr, nc, na
 
     ctar = pd.DataFrame({tk: consensus_target(tk) for tk in tickers})
+    ctar = ctar * close_m / price_basis.as_traded_close(close_m)       # nominal targets -> adjusted-close basis (as book #2)
     mag = (ctar - ctar.shift(3)) / close_m.where(close_m > 0)
     RR, NC, NA = {}, {}, {}
     for tk in tickers:
@@ -160,7 +163,7 @@ def main():
         eq = (1 + r).prod(); yrs = len(r) / 12.0
         o = {"n": int(len(r)), "total_pct": float((eq - 1) * 100), "cagr_pct": float((eq ** (1 / yrs) - 1) * 100) if eq > 0 else -100.0,
              "sharpe": float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0,
-             "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)}
+             "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)}
         if bench is not None:
             b = bench.reindex(r.index).fillna(0.0)
             o["vs_spy_pp"] = float(((eq - 1) - ((1 + b).prod() - 1)) * 100)

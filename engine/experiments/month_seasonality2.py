@@ -7,11 +7,11 @@ import pandas as pd
 import yfinance as yf
 from engine.experiments.month_seasonality import say, lines, stats, fmt, frame, PERIODS
 
-OUT = "engine/reports/month_seasonality2.txt"
+OUT = "engine/reports/month_seasonality2.md"
 IS, OOS = PERIODS["IS 1950-89"], PERIODS["OOS 1990+"]
 
 px = yf.download("^GSPC", start="1927-01-01", auto_adjust=True, progress=False)["Close"].squeeze()
-m = px.resample("ME").last().pct_change().dropna()
+m = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().dropna()   # drop the (possibly partial) last month
 m = m[m.index < pd.Timestamp.today().normalize().replace(day=1)]
 df = frame(m)
 df["ny"] = (df.index + pd.offsets.MonthEnd(1)).year                # year of the month being predicted
@@ -102,7 +102,7 @@ for lab, col, rng in (("day", "tdm", range(1, 8)), ("back", "tdm_back", range(7,
 
 block("6. Naive-Bayes down-month score: features fitted IS 1950-89, scored OOS 1990+")
 feats = {"nmonth": df.nmonth, "cyc": df.cyc, "half": df.nmonth.between(5, 10), "prevcls": df.cls,
-         "cum12neg": df.cum12 < 0, "above10": df.above10.astype(bool), "vol6q": pd.qcut(df.vol6, 3, labels=False)}
+         "cum12neg": df.cum12 < 0, "above10": df.above10.astype(bool), "vol6q": pd.cut(df.vol6, [-np.inf, *df.vol6.loc["1950":"1989"].quantile([1 / 3, 2 / 3]), np.inf], labels=False)}   # IS terciles
 y = df.nxt < 0
 tr, te = df.index <= pd.Timestamp("1989-12-31"), df.index >= pd.Timestamp("1950-01-01")
 tr = tr & te
@@ -154,10 +154,10 @@ for k, (a, b) in PERIODS.items():
         r = np.where(skip.loc[a:b], 0.0, x.nxt)
         eq = np.cumprod(1 + r)
         yrs = len(r) / 12
-        dd_ = (eq / np.maximum.accumulate(eq) - 1).min()
+        dd_ = (eq / np.maximum(np.maximum.accumulate(eq), 1) - 1).min()   # base 1 counts a first-month loss
         missed = x.nxt[skip.loc[a:b]]
         say(f"{name:<32} CAGR={eq[-1] ** (1 / yrs) - 1:+.2%} maxDD={dd_:+.1%} inMkt={1 - skip.loc[a:b].mean():.0%} "
             f"skipped mean={missed.mean() * 100 if len(missed) else 0:+.2f}% skipped P<-5%={(missed < -.05).mean() if len(missed) else 0:.0%}")
 
-open(OUT, "w").write("\n".join(lines) + "\n")
+open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
 print("wrote", OUT)

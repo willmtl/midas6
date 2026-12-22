@@ -30,7 +30,7 @@ def rsi10(ticker):
 
 rp = BacktestResult.objects.get(kind="rotation_picks")
 picks = rp.payload["picks"]
-pbs = sorted([p["pb_ratio"] for p in picks if p.get("pb_ratio")])
+pbs = sorted([p["pb_ratio"] for p in picks if (p.get("pb_ratio") or 0) > 0])   # negative P/B = negative equity, not cheap
 cheap_cut = pbs[max(0, len(pbs) // 3 - 1)] if pbs else 0
 
 scored = []
@@ -41,7 +41,7 @@ for p in picks:
     rank = p.get("rank", 99)
     r = rsi10(p["pick"])
     flags = {
-        "deep_value": bool(pb is not None and pb <= cheap_cut),
+        "deep_value": bool(pb is not None and 0 < pb <= cheap_cut),
         "profitable": bool(ni is not None and ni > 0),
         "very_low_debt": bool(de is not None and de < 0.5),
         "oversold": bool(r is not None and r < 45),

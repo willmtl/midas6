@@ -102,7 +102,8 @@ def _spy(years=5):
     spy = load_candles(["SPY"]).get("SPY")
     daily = {}
     if spy is not None and len(spy) > 4:
-        c = spy["Close"]; r1 = (c / c.shift(1) - 1) * 100; r3 = (c / c.shift(3) - 1) * 100
+        c = spy["Close"]                                  # stress for day d = as of the PRIOR close (known at the open)
+        r1 = (c / c.shift(1) - 1).shift(1) * 100; r3 = (c / c.shift(3) - 1).shift(1) * 100
         for tsx, a, b in zip(pd.to_datetime(spy.index), r1.values, r3.values):
             daily[tsx.date()] = {"r1": float(a) if pd.notna(a) else 0.0, "r3": float(b) if pd.notna(b) else 0.0}
     s4 = get_4h("SPY", years, True)                       # fetch 4h for the hedge leg
@@ -172,7 +173,7 @@ def simulate(trades, daily, spybar, cfg):
             if p["sched"] and p["sched"][0][0] == t:
                 contrib += p["size"] * scale * p["sched"].popleft()[1]
                 if not p["sched"]:
-                    exit_notional += p["size"]        # position fully closes this bar -> exit cost
+                    exit_notional += p["size"] * scale   # position fully closes this bar -> exit cost on the capped notional
             if p["sched"]:
                 still.append(p)
         open_pos = still
@@ -221,7 +222,7 @@ def simulate(trades, daily, spybar, cfg):
     total = round((eq[-1] - 1) * 100, 1)
     sd = rets.std(ddof=1) if len(rets) > 1 else 0
     sharpe = round(float(rets.mean() / sd * np.sqrt(C.BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-    peaks = np.maximum.accumulate(eq)
+    peaks = np.maximum(np.maximum.accumulate(eq), 1.0)      # start capital 1.0 is the first peak
     dd_series = (eq - peaks) / peaks
     trough_i = int(dd_series.argmin())
     peak_i = int(np.argmax(eq[:trough_i + 1])) if trough_i > 0 else 0

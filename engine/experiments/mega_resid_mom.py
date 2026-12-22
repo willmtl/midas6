@@ -69,12 +69,13 @@ def main(start, top):
             books[k].append(daily)
             prev[k] = p
     eq = pd.DataFrame({k: (1 + pd.concat(v)).cumprod() for k, v in books.items()})
+    eq = pd.concat([pd.DataFrame(1.0, [idx[ends[0]]], eq.columns), eq])   # $1 base at the first formation close
     for t in ["SPY", "QQQ"]:
-        eq[t] = np.exp(lr[t].loc[eq.index].cumsum())
+        eq[t] = np.exp(lr[t].loc[eq.index].iloc[1:].cumsum()).reindex(eq.index, fill_value=1.0)
     rows = {k: stats(eq[k], eq.SPY) for k in eq}
     print(f"top {top}, monthly, {eq.index[0].date()} to {eq.index[-1].date()}, 10 bps per side")
     print(pd.DataFrame(rows).T[["cagr", "vol", "max_dd", "sharpe", "beta", "alpha"]].to_string(float_format=lambda v: f"{v:+.2f}"))
-    ex = eq[eq.index.year != 2020].pct_change().dropna()
+    ex = eq.pct_change()[eq.index.year != 2020].dropna()   # returns before the cut: else the 2019->2021 jump holds all of 2020
     print("\nex-2020 CAGR:", {k: f"{(1 + ex[k]).prod() ** (252 / len(ex)) - 1:+.1%}" for k in eq})
     print("\nby year")
     print(eq.resample("YE").last().pct_change().fillna(eq.resample("YE").last().iloc[0] - 1)

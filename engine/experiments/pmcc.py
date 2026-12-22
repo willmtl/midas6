@@ -9,7 +9,7 @@ from engine import data
 from engine.backtest import Backtest, Ticker, pick
 from engine.config import Config
 import sys
-from engine.experiments.wheel import wheel, rules, stats, earnings_block, quote
+from engine.experiments.wheel import wheel, rules, stats, earnings_block, quote, fquote
 from engine.experiments.leaps_dip import COSTS, chain_day, marks
 
 CAP, SLV = 208623, round(208623 * 0.107)
@@ -32,7 +32,7 @@ def pmcc(ld=0.80, cd=0.30, on_sig=False, short=True, dte=365, roll=90, trend=Fal
             if lg and ((lg["exp"] - f).days <= roll or (trend and not up[d])):   # roll / trend exit: sell at the bid
                 cash += lg["val"].asof(f) * 100 * lg["n"]; lg = None
                 if sc:                                                    # buy back the short call at the ask
-                    q = quote(t, bt, f, sc); cash -= (q.ask if q is not None else max(S[f] - sc["strike"], 0)) * 100 * sc["n"]; sc = None
+                    q = fquote(t, bt, f, sc); cash -= (q.ask if q is not None else max(S[f] - sc["strike"], 0)) * 100 * sc["n"]; sc = None
             if lg is None and (up[d] or not trend):
                 ns = types.SimpleNamespace(chain={f: chain_day('QQQ', f, "call")}, close=S)
                 row = pick(Ticker._surface(ns, f, "C", bt.rate.get(f, 0)), ld, dte, (ld - 0.15, ld + 0.15), COSTS)

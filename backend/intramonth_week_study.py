@@ -15,7 +15,7 @@ negative when week1 failed, an early-exit (go to cash) or a short-the-rest overl
 overlays at basket level (mean over all picks):
     hold_all           = full_ret                                   (baseline flagship)
     exit_on_fail(T)     = week1_ret if week1<=T else full_ret        (cash after a failed first week)
-    short_rest(T)       = week1_ret - rest_ret if week1<=T else full_ret   (short the name weeks 2..end)
+    short_rest(T)       = (1+week1_ret)*(1-rest_ret)-1 if week1<=T else full_ret   (short the name weeks 2..end)
 
 Point-in-time: week1_ret is known at buy+5td, before the exit/short decision. No look-ahead.
 Reads /app/.data/studies/flagship_history.json.  -> BacktestResult[intramonth_week] + prints.
@@ -111,7 +111,7 @@ def main():
     for T in THRs:
         fail = w1 <= T
         exit_cash = np.where(fail, w1, full)                     # go to cash after a failed first week
-        short_rest = np.where(fail, w1 - rest, full)             # short the name for weeks 2..end
+        short_rest = np.where(fail, (1 + w1) * (1 - rest) - 1, full)   # short the name for weeks 2..end (compounded)
         e_c, e_s = exit_cash.mean(), short_rest.mean()
         print(f"    exit-to-cash if wk1<={T*100:>+.0f}%{'':10}{e_c*100:>9.2f}%{(e_c-base)*100:>+9.2f}pp", flush=True)
         print(f"    short-rest   if wk1<={T*100:>+.0f}%{'':10}{e_s*100:>9.2f}%{(e_s-base)*100:>+9.2f}pp", flush=True)

@@ -16,11 +16,12 @@ rsi = ind.rsi(c)
 bull = (c > sma(50)) & (c > sma(200)) & rsi.between(50, 70)
 hot = {'RSI>70': rsi > 70, '>3% over SMA20': c > 1.03 * sma(20)}
 hot['either'] = hot['RSI>70'] | hot['>3% over SMA20']
-ERAS = {'2020-21': slice(None, '2021-12-31'), '2022': slice('2022', '2022'), '2023-24': slice('2023', '2024'),
-        '2025-26': slice('2025', None)}
+ERAS = {'2020-21': slice(None, '2021-12-31'), '2022': slice('2021-12-31', '2022'), '2023-24': slice('2022-12-30', '2024'),
+        '2025-26': slice('2024-12-31', None)}   # each era from the prior year-end close (stats CAGR base)
 
 grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 base = overlay([], 1)
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 edge = lambda g: (lambda s: s['cagr'] - np.interp(-s['max_dd'], dds, cg))(stats(g))

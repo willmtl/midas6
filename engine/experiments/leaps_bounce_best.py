@@ -31,7 +31,7 @@ from engine import vol
 def ivr(tk, f):
     """IV rank on f: 30d ATM call IV vs its prior 252 sessions, from cached EOD chains (None if not cached)"""
     p = data.ROOT / "chain_eod" / tk
-    g = [pd.read_parquet(q) for y in (f.year - 1, f.year) for q in sorted(p.glob(f"{y}*.parquet"))[:1]]
+    g = [pd.read_parquet(q) for y in (f.year - 1, f.year) for q in [q for q in sorted(p.glob(f"{y}*.parquet")) if "_dte" not in q.name][-1:]]   # newest cache file of the year (not a short-DTE _dteN copy, which sorts last)
     if not g:
         return None
     g = pd.concat(g).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]"}).query("right == \"C\" and bid > 0 and date <= @f")
@@ -54,14 +54,14 @@ for e in real.itertuples():
     for tp in (.25, .5, 1):
         R.setdefault(f"call +{tp:.0%}", []).append(tp if fst(mid >= (1 + tp) * cost) is not None else end)
         s, t = fst(mid <= .5 * cost), fst(mid >= (1 + tp) * cost)
-        R.setdefault(f"call +{tp:.0%} / -50%", []).append(-.5 if s is not None and (t is None or s < t) else tp if t is not None else end)
+        R.setdefault(f"call +{tp:.0%} / -50%", []).append(mid[s] / cost - 1 if s is not None and (t is None or s < t) else tp if t is not None else end)
     for sg in (.1, .15, .2):
         R.setdefault(f"stock +{sg:.0%}", []).append(sell(fst(px >= (1 + sg) * px.iloc[0])))
     pk = mid.cummax()                                                     # trail: once +50%, sell 25% off the peak
     R.setdefault("trail 25% after +50%", []).append(sell(fst((pk >= 1.5 * cost) & (mid <= .75 * pk))))
     R.setdefault("hold 21 sessions (bid)", []).append(end)
     for sl in (.3, .4):   # call stop at the mid, else hold 21
-        R.setdefault(f"hold 21, call stop -{sl:.0%}", []).append(-sl if fst(mid <= (1 - sl) * cost) is not None else end)
+        R.setdefault(f"hold 21, call stop -{sl:.0%}", []).append(sell(fst(mid <= (1 - sl) * cost)))   # stop fills at the trigger-day mid (gaps through)
     for sl in (.1, .15):  # stock closes sl below entry: sell the call at that day's mid, else hold 21
         R.setdefault(f"hold 21, stock stop -{sl:.0%}", []).append(sell(fst(px <= (1 - sl) * px.iloc[0])))
     c = setup(e.tk).adj_close[:e.entry]

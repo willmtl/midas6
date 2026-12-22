@@ -4,7 +4,8 @@ Usage: python manage.py fetch_fundamentals
 """
 
 import time
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from django.core.management.base import BaseCommand
 from core.models import Fundamental, QuarterlyEarnings
 import config
@@ -37,7 +38,7 @@ class Command(BaseCommand):
         tickers = sorted(tickers)
         self.stdout.write(f"Fetching fundamentals for {len(tickers)} tickers...")
 
-        today = date.today()
+        today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after 19/20:00 ET date.today() is tomorrow -> a look-ahead stamp
         saved = 0
         errors = 0
 
@@ -109,12 +110,15 @@ class Command(BaseCommand):
 
         # Fetch quarterly earnings history
         self.stdout.write("\nFetching quarterly earnings history...")
-        q_saved = 0
+        q_saved = q_errors = 0
         for i, ticker in enumerate(tickers):
             try:
                 t = yf.Ticker(ticker)
                 # Try quarterly earnings
-                qe = getattr(t, 'quarterly_earnings', None)
+                try:
+                    qe = t.quarterly_earnings
+                except Exception:   # newer yfinance raises YFNotImplementedError: still fetch EPS below
+                    qe = None
                 if qe is not None and hasattr(qe, 'iterrows') and len(qe) > 0:
                     for qdate, row in qe.iterrows():
                         q_date = qdate.date() if hasattr(qdate, 'date') else qdate
@@ -144,14 +148,15 @@ class Command(BaseCommand):
                                 date=q_date,
                                 defaults={"eps": eps_val}
                             )
-            except Exception:
-                pass
+            except Exception as e:
+                q_errors += 1
+                self.stdout.write(f"  [{i+1}/{len(tickers)}] {ticker}: quarterly ERROR {e}")
 
             if (i + 1) % 20 == 0:
                 time.sleep(2)
                 self.stdout.write(f"  [{i+1}/{len(tickers)}] quarterly earnings...")
 
-        self.stdout.write(f"Quarterly earnings: {q_saved} records, {QuarterlyEarnings.objects.count()} total")
+        self.stdout.write(f"Quarterly earnings: {q_saved} records, {q_errors} errors, {QuarterlyEarnings.objects.count()} total")
 
 
 def _g(info, key):

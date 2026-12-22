@@ -16,7 +16,7 @@ for tk in N:
         cc, pp = c[c.expiration == ex], p[p.expiration == ex]
         k = cc.strike.iloc[(cc.strike - S).abs().argmin()]; a, b = cc[cc.strike == k], pp[pp.strike == k]
         later = t.close.index[t.close.index <= ex]
-        if b.empty or later[-1] <= d or any(s in t.splits for s in t.close.index[(t.close.index > d) & (t.close.index <= ex)]): continue
+        if b.empty or ex > t.close.index[-1] or later[-1] <= d or any(s in t.splits for s in t.close.index[(t.close.index > d) & (t.close.index <= ex)]): continue   # expiry past the data end: no settlement close
         Sx = t.close[later[-1]]; em = a.iv.iloc[0] * np.sqrt(a['T'].iloc[0]) * S
         bid = a.bid.iloc[0] + b.bid.iloc[0]; mid = (a.bid.iloc[0] + a.ask.iloc[0] + b.bid.iloc[0] + b.ask.iloc[0]) / 2
         mv = abs(Sx - k)

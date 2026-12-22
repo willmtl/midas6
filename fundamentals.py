@@ -145,8 +145,13 @@ def import_to_db():
             market_cap=info.get("market_cap"),
         ))
 
-    Fundamental.objects.all().delete()
-    Fundamental.objects.bulk_create(bulk, batch_size=500)
+    if not bulk:   # a failed fetch must not wipe the table
+        print("No fundamentals fetched; DB left unchanged")
+        return
+    from django.db import transaction
+    with transaction.atomic():
+        Fundamental.objects.all().delete()
+        Fundamental.objects.bulk_create(bulk, batch_size=500)
     print(f"Imported {len(bulk)} fundamentals into DB")
 
 

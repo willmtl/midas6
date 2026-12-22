@@ -1,6 +1,6 @@
 """Mag 7 rebound vs fundamentals: in a QQQ rebound, does the Mag 7 name with the best fundamentals rebound fastest?
 Episodes: QQQ closes >= 10% below its running high; the episode ends at a new high. Two entries per episode: the
-trough close (hindsight) and the first close 10% above the trough low while still in the episode (tradable).
+trough close (hindsight) and the first close 10% above the running low (once 10%+ down) while still in the episode (tradable).
 Fundamentals point-in-time at the entry (SEC EDGAR companyfacts, only quarters filed on or before the entry): TTM
 revenue growth YoY, TTM operating margin, TTM FCF margin, TTM net income growth; composite = mean rank of the four.
 Outcome: each name's return over 20/60/120 sessions after entry minus the Mag 7 equal-weight mean, and sessions to
@@ -31,7 +31,7 @@ def snapshot(fund, day):
     """Factor values per name from quarters filed on or before `day` (needs 8 quarters for the YoY)."""
     rows = {}
     for tk, r in fund.items():
-        q = r[r.avail_date <= day].tail(8)
+        q = r[r.avail_date < day].tail(8)   # filed that day may be after the close
         if len(q) < 8:
             continue
         a, b = q.iloc[4:], q.iloc[:4]
@@ -50,9 +50,9 @@ def episodes(qqq, dd=0.10, bounce=0.10):
     for _, s in qqq[under].groupby(grp[under]):
         if (s / hi[s.index] - 1).min() > -dd:
             continue
-        tr = s.idxmin(); low = s.min()
-        after = s[tr:]; hit = after[after >= low * (1 + bounce)]
-        out.append((qqq[:s.index[0]].index[-1], tr, hit.index[0] if len(hit) else None, s.index[-1]))
+        tr = s.idxmin(); low = s.cummin()                            # running low: the final trough is hindsight
+        hit = s[(s >= low * (1 + bounce)) & (low / hi[s.index] - 1 <= -dd)]
+        out.append((qqq[:s.index[0]].index[-2], tr, hit.index[0] if len(hit) else None, s.index[-1]))
     return out
 
 

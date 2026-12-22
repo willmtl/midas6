@@ -123,9 +123,10 @@ def run_news_market_study(min_events=30, exclude_types=_EXCLUDE_TYPES):
         open_arr = df["Open"].astype(float).values
         spy_open_al = spy_open.reindex(close.index).ffill().values
         spy_close_al = spy_close.reindex(close.index).ffill().values
-        # IV as of each bar (annualized %), forward-filled from the option snapshots
+        # IV as of each bar (annualized %), forward-filled from the option snapshots — at most 5 bars, so a
+        # name whose snapshots stopped (or that left the collector) isn't IV-bucketed on a months-old IV
         ivs = iv_map.get(tk)
-        iv_v = (ivs.reindex(close.index, method="ffill").values
+        iv_v = (ivs[~ivs.index.duplicated()].reindex(close.index, method="ffill", limit=5).values
                 if ivs is not None else np.full(len(close), np.nan))
         n = len(close)
         pos = close.index.get_indexer(g["day"].values, method="bfill")
@@ -162,7 +163,7 @@ def run_news_market_study(min_events=30, exclude_types=_EXCLUDE_TYPES):
                 gap1 = (open_arr[e + 1] / close_arr[e] - 1.0) - b * (spy_open_al[e + 1] / spy_close_al[e] - 1.0)
             else:
                 gap1 = np.nan
-            iv = iv_v[e]
+            iv = iv_v[e - 1]   # prior close's IV: e's snapshot is taken after the reaction (e >= 1 above)
             # surprise ratio: RAW day-0 move in units of the IV-implied 1-sigma daily move. Uses the
             # raw (not abnormal) move because options price the TOTAL move — comparing abnormal to a
             # total-implied benchmark mixes units. This matches the IV-calibration metric.
@@ -194,6 +195,13 @@ def run_news_market_study(min_events=30, exclude_types=_EXCLUDE_TYPES):
             return None
         return round(float(a.mean() / (sd / np.sqrt(len(a)))), 2)
 
+    def _pct(vals):
+        # nanmean x100, or None when nothing is finite: a NaN in the payload makes the jsonb save fail
+        # (Postgres rejects the NaN token), e.g. a group whose events are all too recent for CAR-20.
+        a = np.asarray(vals, float)
+        a = a[np.isfinite(a)]
+        return round(float(a.mean()) * 100, 3) if len(a) else None
+
     def _finalize(d, k0, k1):
         out = []
         for key, s in d.items():
@@ -209,11 +217,11 @@ def run_news_market_study(min_events=30, exclude_types=_EXCLUDE_TYPES):
                 k0: key[0], k1: key[1], "n": int(len(ar0)),
                 "avg_ar_d0": round(float(np.nanmean(ar0)) * 100, 3),
                 "t_ar0": _tstat(ar0),
-                "avg_car5": round(float(np.nanmean(s["car5"])) * 100, 3),
-                "avg_car20": round(float(np.nanmean(s["car20"])) * 100, 3),
+                "avg_car5": _pct(s["car5"]),
+                "avg_car20": _pct(s["car20"]),
                 "n_car20": int(np.isfinite(car20a).sum()),   # true sample behind CAR-20 (< n: recent events lack 20 fwd days)
                 "t_car20": _tstat(s["car20"]),
-                "avg_gap1": round(float(np.nanmean(s["gap1"])) * 100, 3),   # next-morning abnormal gap
+                "avg_gap1": _pct(s["gap1"]),   # next-morning abnormal gap
                 "avg_raw_d0": round(float(np.nanmean(s["raw0"])) * 100, 3),
                 "avg_mkt_d0": round(float(np.nanmean(mkt0)) * 100, 3),
                 "avg_iv": (round(float(np.nanmean(iv)), 1) if np.isfinite(iv).any() else None),

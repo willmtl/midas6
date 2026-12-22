@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 f = lambda s: pd.read_csv(f'engine/.cache/fred/{s}.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna()
-nq = f('NASDAQCOM').resample('ME').last()
+nq = f('NASDAQCOM')
+nq = nq.resample('ME').last()[lambda s, e=nq.index[-1]: s.index.to_period('M') < (e + pd.offsets.BDay(1)).to_period('M')]   # drop a partial last month
 yoy = {s: (lambda x: (x.rolling(3).mean().pct_change(12)).resample('ME').last().shift(1))(f(s)) for s in ('IPN32221S', 'IPG3222S')}
 SIG = {f'{s} YoY': y for s, y in yoy.items()}
 PER = (('1972-1994', '1972', '1994'), ('1995-2009', '1995', '2009'), ('2010+', '2010', '2030'), ('all', '1972', '2030'))
@@ -20,7 +21,7 @@ def tstat(x, y):   # same as epu_timing.py
 
 def show(z):
     eq = (1 + z).cumprod()
-    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
 print("slope t (overlapping for 12m)  [" + ' | '.join(p for p, _, _ in PER) + "]")

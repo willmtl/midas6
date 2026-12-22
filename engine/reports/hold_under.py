@@ -1,4 +1,4 @@
-"""'Assigned -> hold, no calls under cost': wheel down+intra +roll on the 9 ETFs and the 49-name book, next vs same fills."""
+"""'Assigned -> hold, no calls under cost': wheel down+intra +roll on the 9 ETFs, next vs same fills."""
 import dataclasses, sys
 import pandas as pd
 from engine.backtest import Backtest

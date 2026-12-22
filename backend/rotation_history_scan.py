@@ -33,6 +33,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    _last = max(d.index[-1] for t, d in etf_daily.items() if t in etf_tk)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -85,7 +88,7 @@ def build():
             if not g:
                 continue
             pick = min(g, key=lambda h: pb.loc[date, h])
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick))

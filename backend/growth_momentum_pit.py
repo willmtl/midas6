@@ -30,7 +30,7 @@ def stats(r, bench=None, bull=None):
     eq = (1 + r).prod(); yrs = len(r) / 12.0
     o = {"n": int(len(r)), "total_pct": float((eq - 1) * 100), "cagr_pct": float((eq ** (1 / yrs) - 1) * 100) if eq > 0 else -100.0,
          "sharpe": float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0,
-         "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)}
+         "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)}
     if bench is not None:
         b = bench.reindex(r.index).fillna(0.0)
         o["vs_spy_pp"] = float(((eq - 1) - ((1 + b).prod() - 1)) * 100)
@@ -55,6 +55,9 @@ def main():
     ed = load_candles(["SPY", "QQQ"])
     spy_m = ed["SPY"]["Close"].resample("ME").last(); qqq_m = ed["QQQ"]["Close"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    _last = ed["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     spy_m = spy_m.reindex(midx); qqq_m = qqq_m.reindex(midx)
     spy_fwd = spy_m.shift(-1) / spy_m - 1.0; qqq_fwd = qqq_m.shift(-1) / qqq_m - 1.0
     spy200 = ed["SPY"]["Close"].rolling(200).mean().resample("ME").last().reindex(midx); bull = spy_m >= spy200
@@ -73,6 +76,7 @@ def main():
     close_m = pd.DataFrame(close_m); dvol_m = pd.DataFrame(dvol_m)
     tickers = list(close_m.columns)
     fret = close_m.shift(-1) / close_m - 1.0
+    fret = fret.mask(close_m.notna() & close_m.shift(-1).isna(), 0.0)   # candles end -> exit at last price (0%), don't drop the name ex-post
     liquid = dvol_m >= MIN_DVOL
     SIG = {"mom6": close_m / close_m.shift(6) - 1, "mom12": close_m / close_m.shift(12) - 1,
            "mom12_1": close_m.shift(1) / close_m.shift(12) - 1}
@@ -107,7 +111,7 @@ def main():
     for sname, sig in SIG.items():
         lg, n = book(sig, "long"); ls, _ = book(sig, "ls")
         st = stats(lg, bench=spyv, bull=bull); ls_st = stats(ls); hv = halves(lg)
-        eqb = (1 + lg.dropna()).prod(); vq = float((eqb - 1) * 100 - res["qqq"]["total_pct"])
+        eqb = (1 + lg.dropna()).prod(); vq = float((eqb - (1 + qqqv.reindex(lg.dropna().index).fillna(0.0)).prod()) * 100)  # QQQ over the SAME months
         st["avg_names"] = round(n, 0); st["vs_qqq_pp"] = vq; st["ls_sharpe"] = ls_st.get("sharpe", 0); st["halves"] = hv
         res["arms"][sname] = st
         print(f"{sname:>10} {n:>5.0f} {st.get('total_pct',0):>+7.0f}% {st.get('cagr_pct',0):>+5.1f}% {st.get('sharpe',0):>5.2f} "

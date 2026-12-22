@@ -13,7 +13,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 
-import config, sector_holdings, fx
+import config, sector_holdings, fx, price_basis
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
@@ -39,7 +39,7 @@ def _perf(port_rets, spy_rets):
     sp = float(np.prod(1 + np.asarray(spy_rets)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), months=n, spy_total=round(sp, 1))
 
@@ -73,7 +73,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px_local = stock_m_local[common]; px_usd = stock_m_usd[common]
     sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
-    pb = (px_local * sh) / eq.where(eq != 0)          # LOCAL price -> correct FX-invariant P/B
+    pb = (price_basis.as_traded_close(px_local) * sh) / eq.where(eq != 0)   # LOCAL as-traded price -> FX-invariant P/B, no future-split look-ahead
     trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
@@ -113,7 +113,7 @@ def build():
                 if not g:
                     continue
                 pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px_usd[pick], date, ndate)         # USD return
+                r = _ret_delist(px_usd[pick], date, ndate, daily=usd_daily[pick]["Close"] if pick in usd_daily else None)         # USD return (USD daily for a delisting exit)
                 if r is None or not np.isfinite(r):
                     continue
                 is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick))

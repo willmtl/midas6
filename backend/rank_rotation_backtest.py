@@ -43,7 +43,7 @@ def stats(r):
     yrs = len(r) / 252
     return dict(total=(eq.iloc[-1] - 1) * 100, cagr=(eq.iloc[-1] ** (1 / yrs) - 1) * 100,
                 vol=r.std() * np.sqrt(252) * 100, sharpe=r.mean() / r.std() * np.sqrt(252),
-                maxdd=(eq / eq.cummax() - 1).min() * 100)
+                maxdd=(eq / eq.cummax().clip(lower=1) - 1).min() * 100)
 
 
 def main():

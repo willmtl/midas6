@@ -5,7 +5,7 @@ accel = peak-pessimism / capitulation — does it BOUNCE (contrarian buy, the se
 deep-oversold stock) or keep falling? Test both levels:
   (A) ETF forward return: fresh-worst (just entered bottom-10) vs stale-worst (>=3mo in) vs all-worst vs SPY.
   (B) VALUE-PICK sleeve: cheapest-P/B guarded low-debt inside FRESH-worst sectors, equal-weight monthly, vs
-      the same pick in stale-worst / all-worst, vs the FLAGSHIP (fresh-top). Is the deepest-capitulation cheap
+      the same pick in stale-worst / all-worst, vs the same pick in ALL top-10 sectors (flagship proxy; not fresh-filtered). Is the deepest-capitulation cheap
       name the best reversion buy?
 -> BacktestResult[fresh_worst]. Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/fresh_worst_study.py
 """
@@ -31,7 +31,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -53,6 +53,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -80,6 +83,12 @@ def build():
     spies = []
     prev_bottom = set()
     run_len = {e: 0 for e in etf_tk}
+    for k in range(6, 9):                                              # warm up: month 9's "fresh" needs month 8's bottom-10
+        acc0 = accel.loc[midx[k]].dropna()
+        b0 = set(acc0.sort_values(ascending=True).head(TOP_N).index) if not acc0.empty else set()
+        for e in etf_tk:
+            run_len[e] = run_len[e] + 1 if e in b0 else 0
+        prev_bottom = b0
     for i in range(9, len(midx) - 1):
         date = midx[i]
         sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
@@ -156,7 +165,7 @@ def build():
         "pick_sleeves": res,
         "verdict": (f"Freshly-worst-10 ETF forward {fw_etf['mean_pct']}%/{fw_etf['win_pct']}%win vs all-worst "
                     f"{aw_etf['mean_pct']}% vs SPY {spy_w['mean_pct']}%. Value-pick in fresh-worst sectors "
-                    f"{fw_pick['total']}%/Sh{fw_pick['sharpe']} vs flagship (fresh-top) {flag_pick['total']}%/Sh{flag_pick['sharpe']}. "
+                    f"{fw_pick['total']}%/Sh{fw_pick['sharpe']} vs top-10 sectors (all, not fresh-filtered) {flag_pick['total']}%/Sh{flag_pick['sharpe']}. "
                     + ("FRESH-WORST BOUNCES and/or the value pick there rivals the flagship — a real contrarian sleeve."
                        if (fw_etf['mean_pct'] > spy_w['mean_pct'] and fw_pick['sharpe'] > 1.0) else
                        "Fresh-worst does NOT reliably bounce as an ETF; only the value pick inside it carries (if any) — "

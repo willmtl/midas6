@@ -35,13 +35,16 @@ def load_misses(tickers):
     from core.models import EarningsEvent
     out = {}
     for r in EarningsEvent.objects.filter(ticker__in=list(tickers)).values(
-            "ticker", "report_date", "grounded_score", "eps_surprise_pct"):
+            "ticker", "report_date", "grounded_score", "eps_surprise_pct", "guidance_eps_pct", "before_after"):
         if r["report_date"] is None:
             continue
         gs, eps = r["grounded_score"], r["eps_surprise_pct"]
+        if r["guidance_eps_pct"] is not None:   # guidance comes from a snapshot up to 30d after the print:
+            gs = None                           # not known at the print -> classify on EPS surprise only
         is_miss = (gs is not None and gs < 0) or (gs is None and eps is not None and eps < -1.0)
-        if is_miss:
-            out.setdefault(r["ticker"], []).append(pd.Timestamp(r["report_date"]))
+        if is_miss:   # (report date, BMO?) -- AMC/unknown reprices on the NEXT session
+            out.setdefault(r["ticker"], []).append((pd.Timestamp(r["report_date"]),
+                                                    "Before" in (r["before_after"] or "")))
     for t in out:
         out[t].sort()
     return out
@@ -79,6 +82,7 @@ def build():
         DCL[t] = d["Close"]
         dvol[t] = (d["Close"] * d["Volume"]).rolling(20).mean().resample("ME").last().reindex(midx)
     dvol = pd.DataFrame(dvol).reindex(index=midx, columns=common)
+    data_end = max(d.index.max() for d in etf_daily.values())
     miss = load_misses(common)
     print(f"months {len(midx)} | stocks {len(common)} | names with a miss {len(miss)}", flush=True)
 
@@ -96,16 +100,18 @@ def build():
             if not g:
                 continue
             pick = min(g, key=lambda h: pb.loc[date, h])
-            md = next((rd for rd in miss.get(pick, []) if date < rd < ndate), None)
+            md, bmo = next(((rd, b) for rd, b in miss.get(pick, []) if date < rd < ndate), (None, None))
             if md is None:
                 continue
             s = DCL.get(pick)
             if s is None or len(s) == 0:
                 continue
-            k = s.index.searchsorted(md, side="right")   # first close strictly after the report
-            if k >= len(s):
+            # print session = first close that reflects the report: report day if BMO, else the next session
+            # (an AMC miss is unknown at the report-day close, so exiting there would be look-ahead)
+            k = s.index.searchsorted(md, side="left" if bmo else "right") + 1
+            if k > len(s) or k < 1:
                 continue
-            p_entry = s.asof(date); p_print = float(s.iloc[k - 1]) if k > 0 else s.asof(md)
+            p_entry = s.asof(date); p_print = float(s.iloc[k - 1])
             if not (np.isfinite(p_entry) and p_entry > 0):
                 continue
             row = {"ticker": pick, "date": str(date.date()), "print": str(md.date())}
@@ -114,7 +120,9 @@ def build():
                 j = k + N - 1 if N > 0 else k - 1     # N trading days after the print close (N=0 => print-day close)
                 j = max(j, 0)
                 if j >= len(s):
-                    ok = False; break
+                    if s.index[-1] >= data_end - pd.Timedelta(days=10):
+                        ok = False; break                 # lag runs past the data end: not observable yet
+                    j = len(s) - 1                        # delisted inside the lag: exit at the last trade, don't drop it
                 pN = float(s.iloc[j])
                 row[f"total_{N}"] = (pN / p_entry - 1) if p_entry > 0 else None
                 row[f"post_{N}"] = (pN / p_print - 1) if p_print > 0 else None
@@ -147,12 +155,12 @@ def build():
         "computed_at": pd.Timestamp.utcnow().isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "lags_days": LAGS, "benchmark": BENCH,
                    "months": int(len(midx)), "pb_basis": "as-traded",
-                   "miss_rule": "grounded_score<0 (else eps_surprise<-1%)"},
+                   "miss_rule": "grounded_score<0 when it has no guidance leg (else eps_surprise<-1%)"},
         "n_events": len(events), "total_return_by_lag_pct": total_curve, "post_miss_path_by_lag_pct": post_curve,
         "best_lag_days": best_N, "verdict": verdict,
         "caveat": "Single-name path from daily closes; exit at close of print-day+N (N=0 => print-day close). Does "
                   "NOT model opportunity cost of redeployed capital, and lags past month-end aren't realisable in "
-                  "the monthly framework (shown for shape). grounded_score PIT. present-day-holdings survivorship.",
+                  "the monthly framework (shown for shape). Print session = report day (BMO) or next session (AMC/unknown); guidance-scored grounded_score not used (known ~30d later). present-day-holdings survivorship.",
     }
 
 

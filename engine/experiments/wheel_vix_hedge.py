@@ -20,7 +20,7 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess, t = pd.DatetimeIndex(bt.sessions), bt.t['QQQ']
 S = t.close.reindex(sess)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 lev = lambda L: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,
                       puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L)
 e, log = lev(1.0)[:2]
@@ -61,7 +61,7 @@ for l in log:
         continue
     f, k, bid, xp = pd.Timestamp(l[0]), l[2], l[3], pd.Timestamp(l[4])
     xs = sess[np.searchsorted(sess, xp, side='right') - 1]
-    if xs > sess[-1] or xs <= f or f not in qch:
+    if xp > sess[-1] or xs <= f or f not in qch:
         continue
     n = int(e[f] // (k * 100))
     q = qch[f]; q = q[(q.right == 'P') & (q.expiration == xp) & (q.bid > 0)]
@@ -118,6 +118,7 @@ if __name__ == "__main__":
     fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
     grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(0.5, 2.01, 0.1), 2)}
     dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+    o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
     print("leverage frontier: " + "  ".join(f"{L} {grid[L]['cagr'] * 100:.2f}/{grid[L]['max_dd'] * 100:.2f}" for L in grid))
     print(f"put sales {len(T)}, with VIX 1.15/1.6 quote {sum((1.15, 1.6) in v for v in T.v)}, 1.0/1.3 {sum((1.0, 1.3) in v for v in T.v)}")
     print(f"base wheel [all | IS | OOS] {fs(e)} | {fs(e[IS])} | {fs(e[OOS])}")

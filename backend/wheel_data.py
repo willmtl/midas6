@@ -59,7 +59,9 @@ def build_cache(tickers, start, end, dtes=(7, 30, 45), workers=10, band_pct=BAND
         if fp.exists():
             for line in fp.read_text().splitlines():
                 try:
-                    r = json.loads(line); done.add((r["entry_date"], r["dte"], r["right"]))
+                    r = json.loads(line)
+                    if r["band"]:   # empty = maybe a failed call (403/timeout): retried next run
+                        done.add((r["entry_date"], r["dte"], r["right"]))
                 except Exception:
                     pass
         fh = fp.open("a")

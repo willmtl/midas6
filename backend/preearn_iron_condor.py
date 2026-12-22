@@ -18,6 +18,18 @@ from threading import Lock
 from seq_fundamental_study import load_candles, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
 from api.tasks import _polygon_get, _polygon_paginate
+from price_basis import load_splits
+_SPLITS = load_splits()
+
+
+def _future_split_mult(tk, day):
+    """Candles are split-ADJUSTED but option strikes as-of a past date are AS-TRADED: multiply an adjusted price at
+    `day` by the product of split ratios strictly after `day` to put it on the contract/strike basis."""
+    m, ds = 1.0, str(day)[:10]
+    for d, r in (_SPLITS.get(tk) or {}).items():
+        if d > ds and r and float(r) > 0:
+            m *= float(r)
+    return m
 
 OUT = Path("/app/.data/studies/preearn_iron_condor.jsonl")
 LIQ_MIN = 100e6
@@ -63,8 +75,9 @@ def build_worklist():
                     continue
                 if not (np.isfinite(dvol20[t - 1]) and dvol20[t - 1] >= LIQ_MIN):
                     continue
+                mult = _future_split_mult(tk, dates[t - 1])        # adjusted -> as-traded (strike basis)
                 work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), t1=str(dates[t - 1].date()),
-                                 spot=round(spot, 4), liq=liq_tier(float(dvol20[t - 1]))))
+                                 spot=round(spot * mult, 4), mult=mult, liq=liq_tier(float(dvol20[t - 1]))))
     return work
 
 
@@ -83,6 +96,9 @@ def bar_close(opt_ticker, day):
 def spot_on(tk, day):
     """real spot at expiry from candles (as-of; nearest <= day)."""
     from core.models import Candle
+    # expiry after the last bar (data ends 2026-12-21) is unobservable: do NOT settle at the last close
+    if not Candle.objects.filter(ticker=tk, interval="1d", date__gte=day).exists():
+        return None
     c = Candle.objects.filter(ticker=tk, interval="1d", date__lte=day).order_by("-date").values_list("close", flat=True).first()
     return float(c) if c is not None else None
 
@@ -113,7 +129,8 @@ def fetch_event(w):
     exp_spot = spot_on(tk, exp)
     if exp_spot is None:
         return None
-    out = {"exp": exp, "em": round(em, 5), "atm": atm, "exp_spot": round(exp_spot, 4), "legs": {}}
+    exp_spot *= w.get("mult", 1.0)                  # t1 share basis (contracts adjust their deliverable on a split)
+    out = {"basis": "as_traded", "exp": exp, "em": round(em, 5), "atm": atm, "exp_spot": round(exp_spot, 4), "legs": {}}
 
     def nearest(strikes, target):
         return min(strikes, key=lambda k: abs(k - target))
@@ -160,7 +177,7 @@ def run_fetch(workers=12):
         return w, r
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for i, (w, r) in enumerate(ex.map(one, todo)):
-            rec = {"tk": w["tk"], "report": w["report"], "spot": w["spot"], "liq": w["liq"], "r": r}
+            rec = {"tk": w["tk"], "report": w["report"], "t1": w["t1"], "spot": w["spot"], "liq": w["liq"], "r": r}
             fh.write(json.dumps(rec) + "\n"); ok += 1 if r else 0; miss += 0 if r else 1
             if (i + 1) % 200 == 0:
                 fh.flush(); el = (pd.Timestamp.utcnow() - t0).total_seconds()
@@ -189,11 +206,17 @@ def condor_pnl(spot, exp_spot, lg, haircut):
 
 def summarize():
     rows = [json.loads(l) for l in OUT.read_text().splitlines() if l.strip()]
+    from core.models import Candle
+    last_bar = str(Candle.objects.filter(ticker="SPY", interval="1d").order_by("-date").values_list("date", flat=True).first())
     recs = []
     for row in rows:
         r = row.get("r")
         if not r:
             continue
+        if r.get("exp", "9999") > last_bar:          # expiry past the data end: legacy rows settled at last close
+            continue
+        if r.get("basis") != "as_traded" and _future_split_mult(row["tk"], row.get("t1", row["report"])) != 1.0:
+            continue                                  # legacy row: strikes picked off split-adjusted spot
         for m, lg in r.get("legs", {}).items():
             for hc, tag in ((0.0, "gross"), (LEG_HAIRCUT, "net")):
                 res = condor_pnl(row["spot"], r["exp_spot"], lg, hc)

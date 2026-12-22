@@ -74,7 +74,7 @@ def run_stock_study(signal_key, exit_key, period="5y"):
     3. Buy that stock
     4. Compare vs buying the ETF directly
     """
-    from studies import SIGNALS, EXITS, _rolling_sortino, _rolling_omega
+    from studies import SIGNALS, EXITS, _rolling_sortino, _rolling_omega, _rsi_of_sortino
 
     if signal_key not in SIGNALS or exit_key not in EXITS:
         return None
@@ -105,6 +105,8 @@ def run_stock_study(signal_key, exit_key, period="5y"):
         etf_df["_omega"] = _rolling_omega(etf_df)
         etf_df["_rsi"] = ta.momentum.rsi(etf_df["Close"], window=10)
         etf_df["_rsi_sma"] = etf_df["_rsi"].rolling(10).mean()
+        etf_df["_rsi_sort"] = _rsi_of_sortino(etf_df)   # column exits (rs_50_x_dn) silently time out without it
+        etf_df["_rsi_sort_sma"] = etf_df["_rsi_sort"].rolling(10).mean()
 
         try:
             signals = sig_fn(etf_df).fillna(False)
@@ -168,7 +170,7 @@ def run_stock_study(signal_key, exit_key, period="5y"):
                     continue
 
                 # Get beta
-                beta_val = sinfo["beta"].iloc[sidx] if sidx < len(sinfo["beta"]) else np.nan
+                beta_val = sinfo["beta"].reindex(sdf.index).iloc[sidx]   # beta drops the first bar: align by date, not position
                 if np.isnan(beta_val):
                     continue
 
@@ -212,7 +214,8 @@ def run_stock_study(signal_key, exit_key, period="5y"):
         "stock_trades": len(stock_trades),
         "stock_avg_return": round(stock_avg, 3),
         "stock_win_rate": round(stock_wr, 1),
-        "edge": round(stock_avg - etf_avg, 3),
+        # vs the ETF on the SAME entries (etf_avg also covers entries with no stock pick)
+        "edge": round(stock_avg - np.mean([t["etf_return"] for t in stock_trades]), 3) if stock_trades else 0,
         "all_trades": stock_trades,
         "all_etf_trades": etf_trades,
     }

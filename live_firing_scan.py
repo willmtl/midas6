@@ -48,7 +48,7 @@ def top_signals(top_n, min_trades=1000):
                          "avg_mae", "clean_pct", "t_stat")):
         if sk in SKIP_SIGNALS:
             continue
-        robust = ts is not None and abs(ts) >= 2
+        robust = ts is not None and ts >= 2   # a strongly negative t is not a robust long
         rank_key = (1 if robust else 0, avg if avg is not None else -1e9)
         cur = best.get(sk)
         if cur is None or rank_key > cur[0]:   # best (robust, then avg_return) exit for this signal
@@ -57,8 +57,28 @@ def top_signals(top_n, min_trades=1000):
     return [row for _, row in ranked[:top_n]]
 
 
+def market_dates(n=60):
+    """Last `n` market session dates ("YYYY-MM-DD", ascending) from SPY daily candles (AS_OF-aware via
+    load_candles). Used as the reference calendar so a ticker whose candles stopped updating (delisted,
+    halted, failed refresh) is not reported as firing "0 days ago" on its stale last bar."""
+    spy = load_candles(["SPY"]).get("SPY")
+    if spy is None or spy.empty:
+        return []
+    return [d.strftime("%Y-%m-%d") for d in spy.index[-n:]]
+
+
+def stale_lag(last_bar, mdates):
+    """Sessions the ticker's last bar trails the market calendar (0 = current)."""
+    if not mdates:
+        return 0
+    ld = last_bar.strftime("%Y-%m-%d")
+    return sum(1 for d in mdates if d > ld)
+
+
 def _worker(payload):
-    signal_keys, recent_window, tickers = payload
+    # payload: (signal_keys, recent_window, tickers[, mdates]) — mdates optional (back-compat)
+    signal_keys, recent_window, tickers = payload[:3]
+    mdates = payload[3] if len(payload) > 3 else None
     import django
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
     try:
@@ -70,6 +90,11 @@ def _worker(payload):
     for tk, sdf in candles.items():
         if len(sdf) < MIN_BARS:
             continue
+        # Stale ticker (last bar older than the market's latest session): count the missing sessions
+        # toward the recency window so a dead/halted name can't show as firing "0 days ago".
+        lag = stale_lag(sdf.index[-1], mdates)
+        if lag >= recent_window:
+            continue
         _prepare_indicators(sdf)
         close = sdf["Close"].values
         last_close = float(close[-1])
@@ -79,11 +104,11 @@ def _worker(payload):
                 sig = sig_fn(sdf).fillna(False)
             except Exception:
                 continue
-            recent = sig.iloc[-recent_window:].tolist()
+            recent = sig.iloc[-(recent_window - lag):].tolist()
             if not any(recent):
                 continue
-            # bars since most recent True (0 = latest bar)
-            days_ago = next(i for i, v in enumerate(reversed(recent)) if v)
+            # sessions since most recent True (0 = latest market session)
+            days_ago = next(i for i, v in enumerate(reversed(recent)) if v) + lag
             hits.append((tk, sk, days_ago, round(last_close, 2)))
     return hits
 
@@ -103,9 +128,10 @@ def run(jobs, recent_window=10, top_n=12, save_db=True):
     funds = load_fundamentals(tickers)
     print(f"Universe: {len(tickers)} stocks | jobs: {jobs}")
 
+    mdates = market_dates()
     hits = []
     if jobs <= 1:
-        hits = _worker((signal_keys, recent_window, tickers))
+        hits = _worker((signal_keys, recent_window, tickers, mdates))
     else:
         import concurrent.futures as cf
         import multiprocessing as mp
@@ -114,7 +140,7 @@ def run(jobs, recent_window=10, top_n=12, save_db=True):
             connections.close_all()
         except Exception:
             pass
-        payloads = [(signal_keys, recent_window, c) for c in _chunk(tickers, jobs * 3)]
+        payloads = [(signal_keys, recent_window, c, mdates) for c in _chunk(tickers, jobs * 3)]
         ctx = mp.get_context("spawn")
         with cf.ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
             for h in ex.map(_worker, payloads):
@@ -132,9 +158,10 @@ def run(jobs, recent_window=10, top_n=12, save_db=True):
     # open-market buys + recent (180d) 5%+ stake filings.
     from core.models import InsiderBuy, SecFiling
     from django.db.models import Sum, Count
-    from datetime import date, timedelta
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
     firing_tks = list({tk for tk, _, _, _ in hits})
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # NY market date (host/container is UTC)
     # 180d window (not 90): SEC bulk Form 345 lags ~1 quarter, so a 90d-from-today window
     # is usually empty. 180d catches the most recently published quarter's insider buying.
     ins90 = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
@@ -202,8 +229,9 @@ def _save_to_db(rows):
                     "recent_13d": r.get("recent_13d", 0), "recent_13g": r.get("recent_13g", 0),
                 },
             )
-    # Clear stale rows (no longer firing).
-    LiveSignal.objects.exclude(computed_at=now).delete()
+        # Clear stale rows (no longer firing); an empty scan (likely a failure) keeps the old ones.
+        if keep:
+            LiveSignal.objects.exclude(computed_at=now).delete()
     print(f"DB: upserted {len(keep)} LiveSignal rows, cleared stale.")
 
 
@@ -216,8 +244,8 @@ if __name__ == "__main__":
     jobs = int(_opt("--jobs", DEFAULT_JOBS))
     recent = int(_opt("--recent", 10))
     top_n = int(_opt("--top", 12))
-    if "--db" in argv:
-        import django
-        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
-        django.setup()
+    # Django is always needed (top_signals / universe / smart-money queries); --db only controls saving.
+    import django
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+    django.setup()
     run(jobs, recent_window=recent, top_n=top_n, save_db=("--db" in argv and "--no-db-save" not in argv))

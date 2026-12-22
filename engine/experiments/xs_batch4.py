@@ -29,12 +29,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-02-01']   # + January: next-month return of names that leave the universe
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('p', b.close)):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))   # member in year y only
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2016':]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -51,7 +51,7 @@ beta = (rc.corr(spy) * rc.std().div(spy.rolling(252, min_periods=200).std(), axi
 px = P['p'].reindex(c.index).groupby(mon).last()
 SIGS = {'beta (BAB: Q1 low beta)': beta, 'nominal price (Q1 low price)': px}
 nxt = (1 + r).groupby(mon).prod() - 1
-nxt = nxt.where(live.groupby(mon).last()).shift(-1)
+nxt = nxt[:-1].shift(-1).where(live.groupby(mon).last())   # data ends mid-December: the partial month is no next month; members at formation
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")
 for lab, sig in SIGS.items():

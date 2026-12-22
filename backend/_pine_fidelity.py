@@ -74,6 +74,6 @@ for tk, path in PAIRS:
         return hit
     mm = match(btv, beo)
     print(f"BUY signals (ULCER_MIN=10, last ~2y):  TV(=Pine)={len(btv)}  EODHD(scanner)={len(beo)}  "
-          f"matched within 2 bars={mm}")
+          f"matched within 2 cal days={mm}")
     print(f"  TV/Pine BUY dates : {btv}")
     print(f"  EODHD/scan BUY dts: {beo}")

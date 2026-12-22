@@ -25,7 +25,7 @@ exec(SRC, WH.__dict__)
 
 def stats(r):
     e = (1 + r).cumprod()
-    return dict(cagr=e.iloc[-1] ** (252 / len(r)) - 1, sharpe=r.mean() / r.std() * 252 ** .5, max_dd=(e / e.cummax() - 1).min())
+    return dict(cagr=e.iloc[-1] ** (252 / len(r)) - 1, sharpe=r.mean() / r.std() * 252 ** .5, max_dd=(e / e.cummax().clip(lower=1) - 1).min())   # $1 base
 
 
 def bench(w, rq, rf, band, cost):

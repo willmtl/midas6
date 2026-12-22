@@ -75,7 +75,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / pd.Series(eq).cummax().clip(lower=1).values) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
             "annual_return": round(ann, 1), "sharpe": round(sharpe, 2),
@@ -94,6 +94,11 @@ def _monthly_frame(dfs, spy_df):
     m = {e: df["Close"].resample("ME").last() for e, df in dfs.items() if len(df) >= 60}
     mclose = pd.DataFrame(m).sort_index()
     spy_m = spy_df["Close"].resample("ME").last().reindex(mclose.index)
+    # partial last month -> never a full fwd month (shared by rotation_lab and phase3)
+    _last = max(df.index[-1] for df in dfs.values() if len(df) >= 60)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():
+        keep = mclose.index < _last.to_period("M").to_timestamp()
+        mclose, spy_m = mclose[keep], spy_m[keep]
     return mclose, spy_m
 
 

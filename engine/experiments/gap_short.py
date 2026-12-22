@@ -43,7 +43,7 @@ def main():
         s = p[(p.prev >= k["minpx"]) & (p.dvol >= k["mindv"]) & (p.gap <= -k["gap"])]
         r = book(s, k["K"], sess)
         eq = (1 + r).cumprod()
-        a, b = eq[:"2021-12-31"], eq["2022-01-01":]
+        a, b = eq[:"2021-12-31"], eq[eq.index[eq.index < "2022-01-01"][-1]:]   # OOS from the 2021 close
         rows.append(dict(**k, n_yr=len(s) / 10, trade=-s.oc.mean() - 2 * COST, med=-s.oc.median(), win=(s.oc < -2 * COST).mean(),
                          is_cagr=stats(a)["cagr"], is_sh=stats(a)["sharpe"], oos_cagr=stats(b / b.iloc[0])["cagr"],
                          oos_sh=stats(b / b.iloc[0])["sharpe"], oos_dd=stats(b / b.iloc[0])["max_dd"]))

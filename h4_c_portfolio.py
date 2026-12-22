@@ -5,7 +5,7 @@ The -31% drawdown is CORRELATED CLUSTERING (h4_c_regime: 12 losses in 5 days, on
 name at once), not a filterable entry. Per-trade stops and entry filters can't fix it. This tests three
 PORTFOLIO-level controls that act on the running book:
   1. CONCURRENT CAP  — hold at most N dip trades at once; when more fire, take the highest-conviction N.
-  2. SELLOFF GATE    — skip NEW adds on a hard-down market bar (SPY 4h <= -X%): don't buy into the air-pocket.
+  2. SELLOFF GATE    — skip NEW adds after a hard-down market day (SPY prior-day daily <= -X%): don't buy into the air-pocket.
   3. DD CIRCUIT BREAKER — halve position sizing while the book is in a >15% drawdown (restore at -8%),
      like the macro-liquidity halving overlay.
 Plus all-three combined. Simulated bar-by-bar with ABSOLUTE (cash-aware) sizing so de-risking actually cuts
@@ -24,7 +24,7 @@ from h4_c_upside import load_targets, upside_asof, bucket_upside
 UNIT = 0.15            # capital per conviction-unit (w=1 -> 15%, w=2 -> 30%, ...); idle = cash
 MAX_GROSS = 1.0        # hard exposure cap (no leverage) — a fair 1x baseline
 CAP_N = 6              # concurrent-position cap
-SELLOFF_THR = 1.5      # skip new adds when SPY is down more than this on the entry DAY (%)
+SELLOFF_THR = 1.5      # skip new adds when SPY fell more than this on the PRIOR day (%; known at the open)
 BREAKER_ON = -15.0     # enter half-size mode at this book drawdown (%)
 BREAKER_OFF = -8.0     # exit half-size mode when the book recovers to here (%)
 BREAKER_MULT = 0.5
@@ -38,8 +38,8 @@ def _spy_daily(years=5, allow_fetch=False):
     if spy is None or len(spy) < 4:
         return {}
     c = spy["Close"]
-    r1 = (c / c.shift(1) - 1) * 100
-    r3 = (c / c.shift(3) - 1) * 100
+    r1 = (c / c.shift(1) - 1).shift(1) * 100      # as of the PRIOR close: day d's own close is unknown intraday
+    r3 = (c / c.shift(3) - 1).shift(1) * 100
     idx = pd.to_datetime(spy.index)
     out = {}
     for ts, a, b in zip(idx, r1.values, r3.values):
@@ -150,7 +150,7 @@ def simulate(trades, spy, cap=False, gate=None, breaker=False):
     total = round((eq[-1] - 1) * 100, 1)
     sd = rets.std(ddof=1) if len(rets) > 1 else 0
     sharpe = round(float(rets.mean() / sd * np.sqrt(C.BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-    peaks = np.maximum.accumulate(eq)
+    peaks = np.maximum(np.maximum.accumulate(eq), 1.0)      # start capital 1.0 is the first peak
     dd_series = (eq - peaks) / peaks
     trough_i = int(dd_series.argmin())
     peak_i = int(np.argmax(eq[:trough_i + 1])) if trough_i > 0 else 0
@@ -220,7 +220,7 @@ def main():
         "note": ("Portfolio-level drawdown controls on the H4-on-C dip-buy (steep_2x/combined), simulated "
                  "bar-by-bar with absolute cash-aware sizing (size = conviction weight x UNIT of capital, idle "
                  "= cash, gross capped at 1x — no leverage). CAP = max concurrent positions (highest-conviction "
-                 "win); GATE = skip adds when SPY is down > X% on the entry day; BREAKER = half size while book "
+                 "win); GATE = skip adds when SPY fell > X% on the prior day; BREAKER = half size while book "
                  "DD < -15% (restore at -8%). Absolute %s differ from the normalized conviction backtest — read "
                  "the RELATIVE return/DD tradeoff. Gross of fees."),
     }

@@ -19,18 +19,17 @@ day_abn = β-adjusted abnormal return over prior_close(t-1) -> close(t):
 day_effect = |day_abn| >= max(2·σ, 3.0%), σ = trailing-60d std of daily abnormal returns (lagged),
   i.e. a 2-sigma abnormal move (vol-normalized) with a 3% floor for very quiet names.
 
-day_suspect = the move is likely a BAD CANDLE / data artifact, not real news. Two complementary
-detectors (either → suspect):
+day_suspect = the move is likely a BAD CANDLE / data artifact, not real news, using only data known
+at the reaction close (the drift studies measure forward returns FROM that close):
   - ILLIQUID / OTC junk: reaction close < $1, OR trailing-20d median dollar-volume < $250K. These
     names (GTII, AYRWF, ...) have unreliable prints; a "social-impact-report −95%" is not a real move.
-  - SNAP-BACK spike: a large move (|day_abn| >= 25%) that the NEXT session reverses by >= half,
-    opposite-signed — the classic single-bad-print round-trip. A real crash (e.g. CORT −49% on an FDA
-    rejection) stays down and is NOT flagged.
+  (A next-session SNAP-BACK test was dropped: it read pos+1, i.e. it removed exactly the events whose
+  day-1 forward return reversed -- look-ahead that biased the drift/fade measurement.)
 When suspect, day_effect is forced False so the drift studies drop it from BOTH the effect and the
 control groups.
 
-Forward "results since" (ret_1m / ret_3m / ret_1y): raw total return from the reaction-session close
-forward ~21 / 63 / 252 trading days (signed %). Answers "how did the stock actually do after this
+Forward "results since" (ret_1m / ret_3m / ret_1y): PRICE-ONLY return (split-adjusted close,
+no dividends) from the reaction-session close forward ~21 / 63 / 252 trading days (signed %). Answers "how did the stock actually do after this
 news?" in the dashboard. Null when the news is too recent to have the full window yet.
 
 Writes NewsItem.day_abn (%) + day_effect (bool) + day_suspect (bool) + ret_1m/ret_3m/ret_1y (%).
@@ -53,8 +52,6 @@ FLOOR_PCT = 3.0        # ... but never call <3% abnormal an effect (quiet-name f
 # data-quality (suspect) thresholds
 MIN_PX = 1.0           # sub-dollar reaction close -> unreliable print
 MIN_DOLLAR_VOL = 250_000.0   # trailing-20d median $-volume below this = illiquid/OTC junk
-SPIKE_PCT = 25.0       # a move this big ...
-SNAPBACK_FRAC = 0.5    # ... that next session reverses by >= half (opposite sign) = bad-print round-trip
 DV_WIN = 20
 # forward "results since" horizons: trading days ahead of the reaction close (1mo / 3mo / 1yr)
 HORIZONS = {"ret_1m": 21, "ret_3m": 63, "ret_1y": 252}
@@ -121,7 +118,6 @@ def main(limit=None, only_null=False):
         dvol = (close * df["Volume"]).rolling(DV_WIN).median().shift(1)   # trailing $-volume, lagged
         n = len(close)
         c = close.values
-        abn_v = abn.values
 
         items = qs.filter(ticker=tk).values("id", "dt")
         for it in items:
@@ -143,16 +139,12 @@ def main(limit=None, only_null=False):
             dv = dvol.iloc[pos]
             if np.isfinite(dv) and dv < MIN_DOLLAR_VOL:
                 suspect = True
-            if abs(da) >= SPIKE_PCT and pos + 1 < n:
-                an = abn_v[pos + 1]                          # next-session abnormal move
-                if np.isfinite(an) and np.sign(an) == -np.sign(da) and abs(an) >= SNAPBACK_FRAC * abs(da):
-                    suspect = True                           # spike that snapped back = bad print
             sg = sigma.iloc[pos]
             thr = max(SIGMA_K * sg, FLOOR_PCT) if np.isfinite(sg) and sg > 0 else FLOOR_PCT
             de = bool(abs(da) >= thr) and not suspect        # suspect moves never count as effect
             obj = NewsItem(id=it["id"])
             obj.day_abn = round(float(da), 3); obj.day_effect = de; obj.day_suspect = bool(suspect)
-            # forward "results since" — raw total return from the reaction close forward N trading days
+            # forward "results since" — price-only return (split-adj close, ex-dividends) from the reaction close forward N trading days
             base = c[pos]
             for hkey, hn in HORIZONS.items():
                 fp = pos + hn

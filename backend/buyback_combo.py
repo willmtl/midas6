@@ -72,7 +72,7 @@ def stats(s):
     if len(s) < 4:
         return dict(cagr=np.nan, sh=np.nan, dd=np.nan)
     eq = (1 + s).cumprod()
-    return dict(cagr=(eq.iloc[-1] ** (4 / len(s)) - 1) * 100, sh=s.mean() / s.std() * 2, dd=((eq / eq.cummax()).min() - 1) * 100)
+    return dict(cagr=(eq.iloc[-1] ** (4 / len(s)) - 1) * 100, sh=s.mean() / s.std() * 2, dd=((eq / eq.cummax().clip(lower=1)).min() - 1) * 100)
 
 
 def book(g):

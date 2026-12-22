@@ -70,7 +70,7 @@ canvas{width:100%;display:block}
 .tt{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;font-variant-numeric:tabular-nums;opacity:0;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:9;white-space:nowrap}
 </style></head><body><div class="wrap">
 <h1>Sortino-DD &mdash; signals &amp; indicators</h1>
-<p class="sub">BUY = Sortino-RSI crossed up its EMA within 10 bars + DD&gt;0 + Ulcer&gt;10. SELL = Sortino down-cross confirmed by OHLC4-RSI &amp; DD&lt;0 (orange = hard DD&ge;3). ~22 months shown.</p>
+<p class="sub">BUY = Sortino-RSI crossed up its EMA within 10 bars + DD&gt;0 + Ulcer&gt;__UMIN__. SELL = Sortino down-cross confirmed by OHLC4-RSI &amp; DD&lt;0 (orange = hard DD&ge;3). ~22 months shown.</p>
 <div class="bar">
   <select id="pick"></select>
   <div class="legend">
@@ -82,11 +82,11 @@ canvas{width:100%;display:block}
 <div class="card"><div class="plab">Price &amp; signals</div><canvas id="c_price" height="230"></canvas></div>
 <div class="card"><div class="plab">Sortino-RSI(14) &middot; <span style="color:var(--srsi)">RSI</span> vs <span style="color:var(--srsiema)">EMA</span></div><canvas id="c_srsi" height="120"></canvas></div>
 <div class="card"><div class="plab">DD Downside Score &middot; <span style="color:var(--zero)">0</span> / <span style="color:var(--hard)">hard 3</span></div><canvas id="c_dd" height="110"></canvas></div>
-<div class="card"><div class="plab">Ulcer Index &middot; buy gate 10</div><canvas id="c_ulcer" height="100"></canvas></div>
+<div class="card"><div class="plab">Ulcer Index &middot; buy gate __UMIN__</div><canvas id="c_ulcer" height="100"></canvas></div>
 <div class="card"><div class="plab">OHLC4-RSI(14) &middot; <span style="color:var(--nrsi)">RSI</span> vs <span style="color:var(--nrsiema)">EMA</span> (exit confirm)</div><canvas id="c_nrsi" height="120"></canvas></div>
 </div><div class="tt" id="tt"></div>
 <script>
-const DATA=__DATA__, TKS=__TKS__;
+const DATA=__DATA__, TKS=__TKS__, UMIN=__UMIN__;
 const gc=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const pick=document.getElementById('pick');
 pick.innerHTML=TKS.map(t=>`<option>${t}</option>`).join('');
@@ -119,8 +119,8 @@ function draw(){const d=DATA[cur];if(!d)return;const dts=d.dates;
  o.g.strokeStyle=gc('--hard');let y3=yfor(3,lo,hi,o.h);o.g.beginPath();o.g.moveTo(PADL,y3);o.g.lineTo(o.w-PADR,y3);o.g.stroke();o.g.setLineDash([]);
  drawLine(o.g,d.dd,dts,lo,hi,o.w,o.h,gc('--dd'),1.5);
  // ulcer
- o=setup('c_ulcer');[lo,hi]=rng([d.ulcer,[10,10]]);grid(o.g,dts,lo,hi,o.w,o.h,v=>v.toFixed(0));
- o.g.strokeStyle=gc('--mut');o.g.setLineDash([3,3]);let y10=yfor(10,lo,hi,o.h);o.g.beginPath();o.g.moveTo(PADL,y10);o.g.lineTo(o.w-PADR,y10);o.g.stroke();o.g.setLineDash([]);
+ o=setup('c_ulcer');[lo,hi]=rng([d.ulcer,[UMIN,UMIN]]);grid(o.g,dts,lo,hi,o.w,o.h,v=>v.toFixed(0));
+ o.g.strokeStyle=gc('--mut');o.g.setLineDash([3,3]);let y10=yfor(UMIN,lo,hi,o.h);o.g.beginPath();o.g.moveTo(PADL,y10);o.g.lineTo(o.w-PADR,y10);o.g.stroke();o.g.setLineDash([]);
  drawLine(o.g,d.ulcer,dts,lo,hi,o.w,o.h,gc('--ulcer'),1.5);
  // ohlc4-rsi
  o=setup('c_nrsi');[lo,hi]=rng([d.nrsi,d.nrsi_ema]);grid(o.g,dts,lo,hi,o.w,o.h,v=>v.toFixed(0));
@@ -139,7 +139,7 @@ pc.onmouseleave=()=>tt.style.opacity=0;
 function fmt(v){return v==null?'–':(+v).toFixed(1);}
 draw();
 </script></body></html>"""
-html = html.replace("__DATA__", DATA).replace("__TKS__", TKS)
+html = html.replace("__DATA__", DATA).replace("__TKS__", TKS).replace("__UMIN__", f"{S.ULCER_MIN:g}")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, "w", encoding="utf-8").write(html)
 print(f"\nwrote {OUT}  {len(html):,} bytes  ({len(out)} stocks)")

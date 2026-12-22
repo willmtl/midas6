@@ -167,6 +167,9 @@ def build():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
@@ -211,7 +214,7 @@ def build():
             if not p:
                 continue
             held.add(p)
-            r = _ret_delist(px[p], date, ndate)
+            r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             picks.append({"date": date, "i": i, "ticker": p, "ret": float(r), "spy": float(sp)})
@@ -251,8 +254,8 @@ def build():
             by_month.setdefault(p["i"], []).append(p)
         for i, ps in sorted(by_month.items()):
             sel = [p for p in ps if p.get(name) is True]
-            if not sel:
-                continue
+            if not sel:                                    # no pick passes: overlay sits in cash, month still counts
+                rets.append(0.0); spies.append(ps[0]["spy"]); continue
             rets.append(float(np.mean([p["ret"] for p in sel]))); spies.append(ps[0]["spy"])
         if not rets:
             return None
@@ -260,7 +263,7 @@ def build():
         tot = float(np.prod(1 + r) - 1) * 100
         sp = float(np.prod(1 + np.asarray(spies)) - 1) * 100
         sh_ = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
         return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh_, 2), dd=round(dd, 1),
                     months=len(r))
 
@@ -275,7 +278,7 @@ def build():
     base_ov = dict(total=round(float(np.prod(1 + br) - 1) * 100, 1),
                    vs_spy=round(float(np.prod(1 + br) - 1) * 100 - float(np.prod(1 + np.asarray(bspies)) - 1) * 100, 1),
                    sharpe=round(float(br.mean() / br.std() * np.sqrt(12)), 2),
-                   dd=round(float(((np.cumprod(1 + br) / np.maximum.accumulate(np.cumprod(1 + br))) - 1).min() * 100), 1),
+                   dd=round(float(((np.cumprod(1 + br) / np.maximum(np.maximum.accumulate(np.cumprod(1 + br)), 1)) - 1).min() * 100), 1),
                    months=len(br))
 
     results = {}

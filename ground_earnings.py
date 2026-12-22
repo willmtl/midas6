@@ -12,7 +12,7 @@ we already hold:
   Guidance       : EstimateRevision fwd EPS (current vs ~30d pre-report) -> guidance_eps_pct
                    = the market's forward read; the PODD differentiator  (recent)
 
-grounded_score = e + r + 1.5*g  (each of e/r/g in {-1,0,+1}; guidance weighted highest — it's what
+grounded_score = e + 2*g, clipped to [-3,3]  (e/g in {-1,0,+1}; revenue is NOT scored; guidance weighted highest — it's what
 the tape prices). grounded_label e.g. "beat_guided_down". Writes the 5 grounded fields on EarningsEvent.
 
 Run: docker exec rotation-backend-1 python -u /app/ground_earnings.py
@@ -51,7 +51,7 @@ def build():
         rows = fr.get(tk)
         if not rows:
             return None, None
-        # the reported quarter ends BEFORE the report; take the latest period_end < report_date within 120d
+        # the reported quarter ends BEFORE the report; take the latest period_end < report_date within 130d
         cand = [(pe, rv) for pe, rv in rows if report_date - dt.timedelta(days=130) <= pe < report_date]
         if not cand:
             return None, None
@@ -77,7 +77,7 @@ def build():
         # nearest asof within 30d of the report (captures the post-report revision)
         near = sorted(rows, key=lambda r: abs((r[1] - report_date).days))
         for plabel, asof, cur, d30, _ in near:
-            if abs((asof - report_date).days) <= 30 and cur and d30:
+            if 0 <= (asof - report_date).days <= 30 and cur and d30:   # post-report only: a pre-report snapshot is drift, not guidance
                 return round((cur / d30 - 1) * 100, 1)
         return None
 
@@ -105,6 +105,7 @@ def build():
         elif g is not None and g > 0: parts.append("guided_up")
         label = "_".join(parts)
 
+        ev.revenue_actual = rev_act
         ev.revenue_surprise_pct = None
         ev.revenue_yoy_pct = rev_yoy
         ev.guidance_eps_pct = guid

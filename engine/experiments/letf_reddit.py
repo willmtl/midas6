@@ -14,15 +14,15 @@ from engine import data, metrics
 
 COST = 1e-4
 TK = ('QQQ', 'QLD', 'TQQQ', 'UPRO', 'TMF', 'BIL', 'AGG', 'ZROZ')
-px = pd.DataFrame({t: data.bars(t, start='2016-12-01')['adj_close'] for t in TK}).dropna()
+px = pd.DataFrame({t: data.bars(t, start='2015-10-01')['adj_close'] for t in TK}).dropna()
 r = px.pct_change().fillna(0)
 q = px.QQQ
 
 
 def run(w):
-    """Daily target weights decided at the close -> returns from the next session, cost on turnover."""
+    """Daily target weights decided at the close, traded at the next close, cost on turnover."""
     w = w.reindex(r.index).ffill().fillna(0)
-    held = w.shift(1).fillna(0)
+    held = w.shift(2).fillna(0)
     return (held * r[w.columns]).sum(axis=1) - held.diff().abs().sum(axis=1).fillna(0) * COST
 
 
@@ -38,7 +38,8 @@ def rebal(weights, every):
             new = pd.Series(weights) * tot
             tot -= (new - v).abs().sum() * COST
             v = pd.Series(weights) * tot
-        v = v / v.sum()                                      # keep the book normalised to 1 each day
+            out[-1] = tot - 1                                # the day's return net of the rebalance cost
+        v = v / v.sum()                                     # keep the book normalised to 1 each day
     return pd.Series(out, index=r.index)
 
 
@@ -55,6 +56,7 @@ def ninesig():
             move = max(move, -v.AGG)
             v = v + pd.Series({'TQQQ': -move, 'AGG': move}) - abs(move) * COST * pd.Series({'TQQQ': 0, 'AGG': 1})
             target = v.TQQQ
+            out[-1] = v.sum() / before - 1                   # net of the rebalance cost
     return pd.Series(out, index=r.index)
 
 
@@ -72,11 +74,12 @@ strat['9sig'] = ninesig()
 for t in ('QQQ', 'QLD', 'TQQQ'):
     strat[f'B&H {t}'] = r[t]
 
-start = r.index[200]
+start = r.index[r.index < '2017'][-1]                    # base = last 2016 close; SMA250 warm by then
+y21 = r.index[r.index < '2021'][-1]
 print(f"from {start.date()}; wheel live reference CAGR 31.31%")
 for name, x in strat.items():
-    line = f"{name:16s}"
-    for part, m in (('all', slice(start, None)), ('<2021', slice(start, '2020-12-31')), ('2021+', slice('2021-01-01', None))):
-        s = metrics.stats((1 + x[m]).cumprod())
+    line, e = f"{name:16s}", (1 + x).cumprod()
+    for part, m in (('all', slice(start, None)), ('<2021', slice(start, '2020-12-31')), ('2021+', slice(y21, None))):
+        s = metrics.stats(e[m])                              # each window starts at its base (prior close)
         line += f" | {part:5s} CAGR {s['cagr']*100:5.1f}% Shp {s['sharpe']:.2f} DD {s['max_dd']*100:6.1f}%"
     print(line)

@@ -121,7 +121,7 @@ if __name__ == '__main__':
                 if any(l is None for l in legs):
                     continue
             k = np.searchsorted(sess, legs[0].expiration, side='right') - 1
-            if k <= i:
+            if k <= i or legs[0].expiration > sess[-1]:   # expiry past the data end: no settlement close
                 continue
             x = S[sess[k]]; intr = max(legs[0].strike - x, 0) + max(x - legs[1].strike, 0)
             credit = sum((l.bid + l.ask) / 2 if MID else l.bid for l in legs)

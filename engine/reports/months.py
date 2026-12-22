@@ -1,6 +1,6 @@
 from engine import data
 a = data.bars("SPY")["adj_close"]
-m = a.resample("ME").last().pct_change().dropna() * 100
+m = a[a.index < a.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().dropna() * 100   # drop the (possibly partial) last month
 t = m.groupby(m.index.month).agg(["mean", "count", lambda s: (s > 0).mean()]).round(2)
 t.columns = ["avg_pct", "years", "up_share"]
 print(t.to_string())

@@ -35,7 +35,9 @@ def ts(X, y):
 
 for tk in ('SPY', 'QQQ'):
     with ThreadPoolExecutor(8) as ex:
-        df = pd.DataFrame([r for r in ex.map(lambda d: day(tk, d), data.bars(tk, '2017-01-01').index) if r]).set_index('d')
+        idx = data.bars(tk, "2017-01-01").index
+        df = pd.DataFrame([r for r in ex.map(lambda d: day(tk, d), idx) if r]).set_index("d")
+    df = df.reindex(idx)   # all sessions: shift(+-1) must not jump over skipped (half / missing) days
     df['rd'] = df.c / df.c.shift() - 1
     df['on'] = df.o.shift(-1) / df.c - 1
     df['nd'] = df.c.shift(-1) / df.c - 1

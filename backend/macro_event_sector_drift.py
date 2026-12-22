@@ -52,9 +52,11 @@ EVENTS = {
 ALL_ETFS = sorted({t for f, d in EVENTS.values() for t in (f + d)})
 
 
-def macro_daily(series):
+def macro_daily(series, lag_days=1):
+    """FRED series re-dated to when it is PUBLIC: daily obs post the next day (lag 1); H.10 USD (DTWEXBGS) posts
+    weekly on Monday for the prior week -> lag 7."""
     q = MacroSeries.objects.filter(series=series).order_by("date").values_list("date", "value")
-    s = pd.Series({pd.Timestamp(d): (float(v) if v is not None else np.nan) for d, v in q})
+    s = pd.Series({pd.Timestamp(d) + pd.Timedelta(days=lag_days): (float(v) if v is not None else np.nan) for d, v in q})
     return s.sort_index()
 
 
@@ -75,6 +77,9 @@ HORIZONS = [1, 3, 6, 12]                                         # months — pe
 def main():
     ed = load_candles(ALL_ETFS + ["CL=F", "SPY"])
     me = ed["SPY"]["Close"].resample("ME").last().index
+    _last = ed["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        me = me[:-1]
     me = me[me >= START]
     close_m = pd.DataFrame({t: ed[t]["Close"].resample("ME").last().reindex(me) for t in ALL_ETFS if t in ed})
     fwdH = {H: close_m.shift(-H) / close_m - 1.0 for H in HORIZONS}   # cumulative fwd sector returns per horizon
@@ -85,13 +90,13 @@ def main():
     oil = asof(ed["CL=F"]["Close"].resample("D").last().ffill())
     t10yie = asof(macro_daily("T10YIE"))
     t10y2y = asof(macro_daily("T10Y2Y"))
-    dtwex = asof(macro_daily("DTWEXBGS"))
+    dtwex = asof(macro_daily("DTWEXBGS", lag_days=7))
     r2y = asof(rate_tenor("2Y"))
     r10y = asof(rate_tenor("10Y"))
     # net liquidity in $B: WALCL is $M -> /1000; RRP & TGA already $B
     netliq = asof((macro_daily("WALCL") / 1000.0)) - asof(macro_daily("RRPONTSYD")) - asof(macro_daily("WTREGEN"))
     # CPI YoY, publication-lagged: at month-end d only CPI ref-months strictly before this month are public
-    cpi_raw = macro_daily("CPIAUCSL")
+    cpi_raw = macro_daily("CPIAUCSL", lag_days=0)
     cpi_yoy = (cpi_raw / cpi_raw.shift(12) - 1.0)
     cpi_yoy_me = pd.Series(index=me, dtype=float)
     for d in me:

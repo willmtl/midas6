@@ -11,14 +11,14 @@ from engine.live.tiebreak import spread, tied
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 er = ~WH.earnings_block(bt.sessions)
 base = dict(calls=WH.rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=208_623, puts=er)
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(WH.stats(v))
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd', flush=True)
 e = WH.wheel(bt, 'QQQ', **base)[0].reindex(sess); print(f"{'any day (final)':20s} {f(e)} | {f(e[IS])} | {f(e[OOS])}", flush=True)
 for i, wd in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri')):
-    e = WH.wheel(bt, 'QQQ', **(base | dict(puts=er & pd.Series(sess.dayofweek == i, sess))))[0].reindex(sess)
+    e = WH.wheel(bt, 'QQQ', **(base | dict(puts=er & pd.Series(sess.dayofweek == i, sess).shift(-1, fill_value=False))))[0].reindex(sess)   # signal day before: puts fill next session
     print(f"{'puts on ' + wd:20s} {f(e)} | {f(e[IS])} | {f(e[OOS])}", flush=True)
 t, rows = bt.t['QQQ'], []
 for d in sess[sess >= '2023-01-01']:

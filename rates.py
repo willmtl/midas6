@@ -15,6 +15,7 @@ Yield curve:
 """
 
 import warnings
+import time
 warnings.filterwarnings("ignore")
 
 import numpy as np
@@ -89,7 +90,7 @@ def get_rates(period="5y"):
 
     # 2) Cache from a prior yfinance pull.
     try:
-        if cache_file.exists():
+        if cache_file.exists() and time.time() - cache_file.stat().st_mtime < 86400:   # refresh daily
             df = pd.read_pickle(cache_file)
             if len(df) > 100:
                 return df

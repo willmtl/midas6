@@ -30,14 +30,15 @@ spy = data.bars('SPY', start=START)['adj_close']
 
 def broken(px, a, z):
     """Days a..z hold a trading pause over 30 days (often a reused symbol: BBBY, Bed Bath to 2023, Beyond from 2025)
-    or a one-day move over 5x either way (bad print or symbol switch: SSNLF 2000x, BBI 9.6x; AMC's real 4x day passes)."""
+    or a one-day move over 5x either way (bad print or symbol switch: SSNLF 2000x, BBI 9.6x; AMC's real 4x day passes).
+    A zero or missing close counts as a bad print."""
     w = px.iloc[max(a, 0):min(z, len(px) - 1) + 1]
     r = w / w.shift()
-    return w.index.to_series().diff().max() > pd.Timedelta(days=30) or ((r > 5) | (r < .2)).any()
+    return w.index.to_series().diff().max() > pd.Timedelta(days=30) or ((r > 5) | (r < .2)).any() or not (w > 0).all()
 
 
-def fwd(px, i):
-    return [px.iloc[i + h] / px.iloc[i] - 1 if i + h < len(px) else np.nan for h in H]
+def fwd(px, i, dead=False):   # dead: delisted before the data end, exit at the last close (SPY frozen there too)
+    return [px.iloc[min(i + h, len(px) - 1)] / px.iloc[i] - 1 if i + h < len(px) or dead else np.nan for h in H]
 
 
 def path(b, px, i):
@@ -53,6 +54,7 @@ rows, base_ret, base_earn = [], [], []
 for tk, g in ev.groupby('ticker'):
     try:
         b = data.bars(tk, start=START)
+        b = b.assign(**{k: pd.to_numeric(b[k]) for k in ('adj_close', 'adj_high', 'adj_low')})   # some sources hold None: object dtype
         px = b['adj_close']
         er = data.earnings(tk).dropna(subset=['report_date', 'eps_actual'])
     except Exception as e:
@@ -61,6 +63,7 @@ for tk, g in ev.groupby('ticker'):
     if px.empty:
         continue
     s = spy.reindex(px.index).ffill()
+    dead = px.index[-1] < spy.index[-1] - pd.Timedelta(days=10)
     er = er.assign(report_date=pd.to_datetime(er['report_date']).astype('datetime64[ns]'),   # same unit as date - 365 days, for merge_asof
                    eps_estimate=er['eps_estimate'].astype(float)).sort_values('report_date').reset_index(drop=True)
     # same quarter last year by date, not 4 rows back: EODHD skips quarters
@@ -73,7 +76,7 @@ for tk, g in ev.groupby('ticker'):
     for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
         if broken(px, i, i + 60):
             continue
-        base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
+        base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i, dead), fwd(s, i, dead)))}})
     last = None
     for _, e in g.sort_values('week').iterrows():
         if last is not None and e['week'] - last < pd.Timedelta(days=90):
@@ -82,12 +85,12 @@ for tk, g in ev.groupby('ticker'):
         i = px.index.searchsorted(e['week'] + pd.Timedelta(days=7))
         if i >= len(px) or px.index[i] > e['week'] + pd.Timedelta(days=14) or broken(px, i, i + 60):   # no prices yet at the spike (listed later)
             continue
-        nxt = er[er['report_date'] > e['week'] + pd.Timedelta(days=6)].head(1)
+        nxt = er[er['report_date'] > px.index[i]]   # reports up to entry day are priced in.head(1)
         rows.append({**e[['ticker', 'brand', 'query', 'growth', 'category']], 'week': e['week'].date(),
                      'beat': nxt['beat'].iloc[0] if len(nxt) else np.nan,
                      'yoy': nxt['yoy'].iloc[0] if len(nxt) else np.nan,
                      **path(b, px, i),
-                     **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
+                     **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i, dead), fwd(s, i, dead)))}})
 
 R = pd.DataFrame(rows)
 B = pd.DataFrame(base_ret)

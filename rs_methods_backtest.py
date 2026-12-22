@@ -26,7 +26,7 @@ import config, sector_holdings, indicators
 import price_basis
 from backtest_lowpb import _arm, _monthly_close, BENCH, CRYPTO
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel, _available_at
+from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist
 
 LARGECAP, TOP_N, WARMUP = 10e9, 10, 12
 
@@ -41,17 +41,34 @@ def build():
     all_holds = sorted(all_holds); etf_tickers = list(etfs.values())
     etf_daily = load_candles(etf_tickers + [BENCH])
     etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tickers})
+    if etf_daily[BENCH].index[-1] + pd.offsets.BDay(1) <= etf_monthly.index[-1]:
+        etf_monthly = etf_monthly.iloc[:-1]               # data ends mid-month: drop the partial last month
     midx = etf_monthly.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
-    stock_monthly = _monthly_close(load_candles(all_holds)).reindex(midx)
-    stock_fwd = stock_monthly.pct_change().shift(-1)
+    stock_daily = load_candles(all_holds)
+    stock_monthly = _monthly_close(stock_daily).reindex(midx)
+
+    def _fwd(names, i):
+        """mean next-month return of `names` from midx[i]; a name delisted mid-month exits at its last
+        traded price (_ret_delist) instead of dropping out as NaN (survivorship look-ahead)."""
+        if i + 1 >= len(midx):
+            return None
+        out = []
+        for p in names:
+            if p not in stock_monthly.columns:
+                continue
+            v = _ret_delist(stock_monthly[p], midx[i], midx[i + 1],
+                            daily=stock_daily[p]["Close"] if p in stock_daily else None)
+            if v is not None and np.isfinite(v):
+                out.append(float(v))
+        return float(np.mean(out)) if out else None
     spy_fwd = spy_m.pct_change().shift(-1)
     reps = load_financial_reports(all_holds)
     shares_p = _pit_monthly_panel(reps, "shares_outstanding", midx)
     equity_p = _pit_monthly_panel(reps, "total_equity", midx)
     common = stock_monthly.columns.intersection(shares_p.columns).intersection(equity_p.columns)
     pb_panel = (price_basis.as_traded_close(stock_monthly[common]) * shares_p[common]) / equity_p[common].where(equity_p[common] != 0)
-    mktcap_panel = stock_monthly[common] * shares_p[common]
+    mktcap_panel = price_basis.as_traded_close(stock_monthly[common]) * shares_p[common]   # PIT shares are as-traded
 
     # ---- the RS "dynamic bar" (etf/spy) + every trend read on it -------------
     rs = etf_monthly.div(spy_m, axis=0)
@@ -274,8 +291,7 @@ def build():
                     picks.append(p)
             if not picks:
                 return None
-            fwd = stock_fwd.loc[date, [p for p in picks if p in stock_fwd.columns]].dropna()
-            return float(fwd.mean()) if len(fwd) else None
+            return _fwd(picks, i)
         return f
 
     def pick_only(i):   # value floor: cheapest-P/B large-cap over the WHOLE universe, no rotation
@@ -287,8 +303,7 @@ def build():
         row = pb_panel.loc[date, [c for c in cands if c in pb_panel.columns]].dropna(); row = row[row > 0]
         if not len(row):
             return None
-        fwd = stock_fwd.loc[date, [p for p in row.nsmallest(TOP_N).index if p in stock_fwd.columns]].dropna()
-        return float(fwd.mean()) if len(fwd) else None
+        return _fwd(list(row.nsmallest(TOP_N).index), i)
 
     def n_sel(sel_fn):
         cnt = [len(sel_fn(midx[i])) for i in range(WARMUP, len(midx) - 1)]

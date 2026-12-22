@@ -75,9 +75,10 @@ def book(trips, maxpos=0):
     eq = (1 + pr).cumprod(); yrs = (pr.index[-1] - pr.index[0]).days / 365.25
     return dict(n=len(ts), total=round(float(eq.iloc[-1]-1)*100), cagr=round(((eq.iloc[-1])**(1/yrs)-1)*100, 1) if yrs > 0 else 0,
                 sharpe=round(float(pr.mean()/pr.std()*np.sqrt(252)), 2) if pr.std() > 0 else 0,
-                maxdd=round(float(((eq-eq.cummax())/eq.cummax()).min()*100), 1))
+                maxdd=round(float((eq/eq.cummax().clip(lower=1)-1).min()*100), 1))
 def bench(sym):
-    s = sq.get(sym, {}).get("Close"); s = s.dropna(); s = s[(s.index >= pd.to_datetime(master[0])) & (s.index <= pd.to_datetime(master[-1]))]
+    s = sq.get(sym, {}).get("Close"); s = s.dropna(); s = s[s.index <= pd.to_datetime(master[-1])]
+    s = s.iloc[max(int(s.index.searchsorted(pd.to_datetime(master[0]))) - 1, 0):]   # from the close before the first return day
     return round(float(s.iloc[-1]/s.iloc[0]-1)*100) if len(s) > 1 else None
 
 print("VALUE + SORTINO combination (historical, per-ticker, $1B+)\n")

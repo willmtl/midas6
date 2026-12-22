@@ -40,9 +40,17 @@ df = pd.DataFrame(rows, columns=["ticker", "date", "close", "volume"])
 df["date"] = pd.to_datetime(df["date"]); df["close"] = df["close"].astype(float); df["volume"] = df["volume"].astype(float)
 df["dvol"] = df["close"] * df["volume"]
 close_d = df.pivot_table(index="date", columns="ticker", values="close")
+_last = close_d.index.max()                       # drop a PARTIAL last month (data ends mid-month) -- not a full month
+if _last < _last + pd.offsets.BMonthEnd(0):
+    close_d = close_d[close_d.index < _last.replace(day=1)]
 dvol20 = df.pivot_table(index="date", columns="ticker", values="dvol").rolling(20, min_periods=5).mean()
-mclose = close_d.resample("ME").last()
-mdvol = dvol20.resample("ME").last()
+# month-end close = close on the month's LAST SESSION (resample.last() would carry a name that died mid-month as
+# "alive" at month-end and then drop it on its NaN forward return = survivorship look-ahead)
+_lastday = close_d.index.to_series().groupby(close_d.index.to_period("M")).max().values
+mclose = close_d.loc[_lastday]; mclose.index = close_d.resample("ME").last().index
+mdvol = dvol20.reindex(close_d.index).loc[_lastday]; mdvol.index = mclose.index
+# forward month return THROUGH delisting: exit at the last traded close (ffill) instead of dropping the name
+mclose_ff = close_d.ffill().loc[_lastday]; mclose_ff.index = mclose.index
 spy_m = mclose["SPY"]
 midx = mclose.index
 print(f"months {midx[0].date()}..{midx[-1].date()}  tickers {mclose.shape[1]}", flush=True)
@@ -50,12 +58,18 @@ print(f"months {midx[0].date()}..{midx[-1].date()}  tickers {mclose.shape[1]}", 
 # implied-upside panel
 midx_i = np.array([t.value for t in midx], dtype="int64")
 stale = 180 * 86400 * 10**9
+import price_basis
+_splits = price_basis.load_splits()
 ups = pd.DataFrame(np.nan, index=midx, columns=mclose.columns)
 for tk in mclose.columns:
     pts = tgts.get(tk)
     if not pts:
         continue
-    arr = np.array(sorted(pts)); di, tv = arr[:, 0], arr[:, 1]
+    arr = np.array(sorted(pts)); di, tv = arr[:, 0], arr[:, 1].astype(float)
+    sm = _splits.get(tk)
+    if sm:   # targets are raw as-of basis, Candle.close is split-adjusted: divide by splits STRICTLY AFTER target date
+        sd = [(pd.Timestamp(ds).value, float(r)) for ds, r in sm.items()]
+        tv = tv / np.array([np.prod([r for sts, r in sd if sts > x]) for x in di])
     col = np.full(len(midx), np.nan)
     for j, d in enumerate(midx_i):
         a = np.searchsorted(di, d - stale, side="right"); b = np.searchsorted(di, d, side="right")
@@ -93,7 +107,7 @@ equity = _pit_panel("total_equity", False)       # latest book equity
 debt = _pit_panel("total_debt", False)           # latest total debt
 de_ratio = debt / equity.where(equity > 0)       # debt-to-equity (low = healthier balance sheet)
 
-fwd = mclose.shift(-1) / mclose - 1.0
+fwd = (mclose_ff.shift(-1) / mclose - 1.0).where(mclose.notna())
 spy_ret = spy_m.shift(-1) / spy_m - 1.0
 
 # ── Strategy-G DD/win-rate levers ──
@@ -186,7 +200,7 @@ def perf(pr, label, posw=None):
     yrs = len(pr) / 12.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100
     shrp = pr.mean() / pr.std() * np.sqrt(12)
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100   # base 1.0: a first-month loss counts
     hit = (pr.values > 0).mean() * 100                                # monthly hit rate (fraction of up months)
     sr = spy_ret.reindex(pr.index).values
     beat = np.nanmean(pr.values > sr) * 100                           # % of months beating SPY
@@ -227,4 +241,4 @@ print(f"  avg one-way monthly turnover: {turn0*100:.0f}%   (=> ~{turn0*2*12*100:
 for cb in [0, 10, 25, 50, 100]:
     s, n, w, tu = sim(0.05, prof, cost_bps=cb)
     perf(s, f"G-core @ {cb:>3d} bps/side cost (~{n:.0f})", w)
-perf(spy_ret, "SPY (buy & hold, no cost)")
+perf(spy_ret.reindex(s.dropna().index), "SPY (buy & hold, no cost)")   # same months as the book

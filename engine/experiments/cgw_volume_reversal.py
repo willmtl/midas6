@@ -22,12 +22,12 @@ def ols_t(X, y):
 def show(x):
     def one(s):
         return (f"CAGR {((1 + s).prod() ** (252 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 252 ** .5:+.2f} "
-                f"DD {((1 + s).cumprod() / (1 + s).cumprod().cummax() - 1).min() * 100:6.1f}%")
+                f"DD {((1 + s).cumprod() / (1 + s).cumprod().cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 
 for tk in ('SPY', 'QQQ'):
-    b = data.bars(tk, '2016-01-01')
+    b = data.bars(tk, '2014-06-01')   # warmup: V (250d) and its 250-obs expanding median valid before 2017
     r = b.adj_close.pct_change()
     lv = np.log(b.volume * b.close / b.adj_close)
     V = lv - lv.rolling(250).mean().shift()

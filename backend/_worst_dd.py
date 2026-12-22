@@ -24,8 +24,16 @@ for _, r in t.iterrows():
     seg_c = cl.iloc[pos:epos + 1]
     if len(seg_c) < 2:
         continue
-    ep = float(seg_c.iloc[0]); seg_l = lo.reindex(seg_c.index).fillna(seg_c)
-    trough = float(seg_l.min()); mdd = trough / ep - 1.0
+    # scanner fills the next session (fill_px at its open, else close); an open fill's own-day low counts
+    fo = "fill_px" in r and pd.notna(r.fill_px)
+    if fo:
+        seg_c = seg_c.iloc[1:]
+        if len(seg_c) < 2:
+            continue
+    ep = float(r.fill_px) if fo else float(seg_c.iloc[0])
+    s0 = 0 if fo and r.fill_at == "open" else 1
+    seg_l = lo.reindex(seg_c.index[s0:]).fillna(seg_c.iloc[s0:])
+    trough = float(seg_l.min()); mdd = min(trough / ep - 1.0, 0.0)
     tdate = seg_l.idxmin()
     rows.append(dict(ticker=r.ticker, sector=r.sector, entry=r.date, exit=str(seg_c.index[-1].date()),
                      maxdd=mdd * 100, trough=str(tdate.date()), final=r.rt_ret,

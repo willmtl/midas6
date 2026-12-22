@@ -16,6 +16,7 @@ if __name__ == "__main__":
     etfs = sorted(set(dict(config.SECTOR_ETFS).values()))
     c = pd.DataFrame({t: x["Close"] for t, x in load_candles(base + etfs).items()}).sort_index().astype(float)
     c.index = pd.to_datetime(c.index)
+    c = c[c["SPY"].notna()]          # US sessions only: BTC-USD weekend rows would stretch every rolling(252/200/21) window
     b = c[base].ffill()
     me = b.resample("ME").last()
     E = c[etfs].ffill()
@@ -51,17 +52,24 @@ if __name__ == "__main__":
         print(f"{k:20}{ic(s, f):>+7.2f}{ic(s[:h], f[:h]):>+7.2f}{ic(s[h:], f[h:]):>+7.2f}   {by}")
 
     # exposure tilt, no look-ahead: tercile of today's value within the signal's own history so far
-    def tilt(sig, sign, lo, hi):
-        s = sign * F[sig]
-        pct = pd.Series([s[:i + 1].dropna().rank(pct=True).iloc[-1] if s[:i + 1].notna().sum() >= 24 and pd.notna(s.iloc[i]) else np.nan
-                         for i in range(len(s))], index=s.index)
+    # sign too: from the IC over months already realised (y[j] is known once month j+1 closes), not the full sample
+    def tilt(sig, lo, hi):
+        F0, pct = F[sig], []
+        for i in range(len(F0)):
+            past = F0[:i].dropna()
+            s = F0[:i + 1].dropna()
+            if len(past) < 24 or pd.isna(F0.iloc[i]):
+                pct.append(np.nan); continue
+            sign = 1 if ic(past, y.reindex(past.index)) > 0 else -1
+            pct.append((sign * s).rank(pct=True).iloc[-1])
+        pct = pd.Series(pct, index=F0.index)
         w = np.where(pct > 2 / 3, hi, np.where(pct <= 1 / 3, lo, 1.0)); w[np.isnan(pct)] = 1.0
         return y * w, w   # shortcut: leverage cost ignored (exposure > 1 would pay margin interest)
     print(f"\nflagship 1x: total {comp(y):+.0%}  Sharpe {sh(y):.2f}  halves {comp(y[:h]):+.0%} / {comp(y[h:]):+.0%}")
     for sig in ("spy_dd_12m", "iwm_dd_12m", "credit_1m", "breadth_chg_1m", "vol_chg_1m", "beta_vs_lowvol_3m", "btc_3m"):
-        sign = 1 if ic(F[sig].dropna(), y.reindex(F[sig].dropna().index)) > 0 else -1
+        sign = 1 if ic(F[sig].dropna(), y.reindex(F[sig].dropna().index)) > 0 else -1   # full-sample sign: label only
         for lo, hi in ((0.5, 1.0), (1.0, 1.5), (0.5, 1.5)):
-            x, w = tilt(sig, sign, lo, hi)
+            x, w = tilt(sig, lo, hi)
             print(f"  {sig:18}{'+' if sign > 0 else '-'} {lo:.1f}/1/{hi:.1f}x  avg exp {w.mean():.2f}  total {comp(x):+8.0%}  Sharpe {sh(x):.2f}"
                   f"  halves {comp(x[:h]):+6.0%} / {comp(x[h:]):+6.0%}")
 

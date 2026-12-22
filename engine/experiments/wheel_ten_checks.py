@@ -28,6 +28,7 @@ sess = pd.DatetimeIndex([d for d in bt.sessions if d in S.index])
 CALLS = rules(bt, 'QQQ')['down+intra']
 PUTS = ~pd.Series(earnings_block(bt.sessions), pd.DatetimeIndex(bt.sessions))
 IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+OOSE = slice('2023-12-29', None)   # from the 2023 year-end close (equity levels; OOS stays for per-trade means)
 
 
 def W(**k):
@@ -43,13 +44,13 @@ YRS = len(sess) / 252
 
 @functools.cache
 def frontier():
-    g = {L: stats(W(lev=L)[0]) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
+    g = {L: stats(W(lev=L)[0]) for L in np.round(np.arange(0.5, 2.51, 0.1), 2)}   # 0.5-2.5x: a 1.0-2.0x grid clamps shallow-DD overlays (stress/corr lev < 1)
     return np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g]), g
 
 
 def vs_frontier(name, g, fr, extra=""):
     s = stats(g); L = np.interp(-s['max_dd'], fr[0], fr[1])
-    print(f"  {name:28s} {fs(g)} | IS {fs(g[IS])} | OOS {fs(g[OOS])} | lev same DD {L * 100:6.2f} edge {(s['cagr'] - L) * 100:+.2f}{extra}", flush=True)
+    print(f"  {name:28s} {fs(g)} | IS {fs(g[IS])} | OOS {fs(g[OOSE])} | lev same DD {L * 100:6.2f} edge {(s['cagr'] - L) * 100:+.2f}{extra}", flush=True)
 
 
 def exp_session(x):
@@ -82,7 +83,7 @@ def leg_book(entries):
         cf = -sum(q * (m.ask.iloc[0] if q > 0 else m.bid.iloc[0]) for (_, _, q), m in zip(legs, q0))
         prev, marks = 0.0, {}
         for day in sess[(sess >= d) & (sess <= xs)]:
-            if day == xs:
+            if day == xs and pd.Timestamp(exp) <= sess[-1]:   # expiry past the data end: last mark, not intrinsic
                 v = sum(q * max((k - S[day]) if right == 'P' else (S[day] - k), 0) for right, k, q in legs)
             else:
                 v, c = 0.0, chain(day, legs[0][0], exp)
@@ -101,7 +102,7 @@ def with_overlay(r, e=None):
 
 
 def t_parity():
-    D = (S.shift(1) * t.ind.adj.reindex(S.index) / t.ind.adj.reindex(S.index).shift(1) - S).where(lambda x: x > 0.05, 0).fillna(0)
+    D = pd.Series(t.divs, dtype=float).sort_index()   # ind.adj is split-only adjusted, so it carries no dividend gap
     rows = []
     for f, kind, k, pbid, exp in [l for l in LOG if l[1] == 'sold P']:
         c = chain(f, 'C', exp); m = c[c.strike == k] if c is not None else []
@@ -227,6 +228,8 @@ def t_corr():
     rows = []
     for f, _, k, b, exp in [l for l in LOG if l[1] == 'sold P']:
         xs = exp_session(exp); prev = sess[max(sess.searchsorted(f) - 1, 0)]
+        if pd.Timestamp(exp) > sess[-1]:     # still open at the data end: no hold-to-expiry P&L
+            continue
         rows.append(dict(day=f, pnl=(b - max(k - S[xs], 0)) / k, lost=S[xs] < k, cor1=c1.asof(prev), cor3=c3.asof(prev), vxn=vx.asof(prev)))
     x = pd.DataFrame(rows).dropna()
     print(f"corr: {len(x)} puts, hold-to-expiry P&L % strike: mean {x.pnl.mean() * 100:+.3f}  loss rate {x.lost.mean() * 100:.1f}%")
@@ -255,7 +258,7 @@ def t_cad():
     rv = np.log(cu).diff().rolling(21).std() * np.sqrt(252) * 1.1
     base = E * fx
     print(f"cad: corr(wheel USD daily, USDCAD daily) {E.pct_change().corr(fx.pct_change()):+.3f}")
-    print(f"  wheel in CAD {fs(base)} | IS {fs(base[IS])} | OOS {fs(base[OOS])}")
+    print(f"  wheel in CAD {fs(base)} | IS {fs(base[IS])} | OOS {fs(base[OOSE])}")
     months = sess.to_series().groupby(sess.to_period('M')).first()
     for h in (0.25, 0.5, 1.0):
         for up in (0.02, 0.03):
@@ -270,7 +273,7 @@ def t_cad():
                 pay = min(max(cu[b] - k1, 0), k2 - k1)
                 pnl[b] += units * (pay - prem) * fx[b]          # USD per CAD x CAD units, back to CAD
             g = base + pnl.cumsum()
-            print(f"  h {h:.2f} ATM/+{up:.0%} {fs(g)} | IS {fs(g[IS])} | OOS {fs(g[OOS])}")
+            print(f"  h {h:.2f} ATM/+{up:.0%} {fs(g)} | IS {fs(g[IS])} | OOS {fs(g[OOSE])}")
 
 
 def t_placebo(n=100):
@@ -331,7 +334,7 @@ def t_replay():
 
 
 if __name__ == "__main__":
-    print(f"final wheel {fs(E)} | IS {fs(E[IS])} | OOS {fs(E[OOS])}; {sum(l[1] == 'sold P' for l in LOG)} puts, "
+    print(f"final wheel {fs(E)} | IS {fs(E[IS])} | OOS {fs(E[OOSE])}; {sum(l[1] == 'sold P' for l in LOG)} puts, "
           f"{sum(l[1] == 'sold C' for l in LOG)} calls, {sum(l[1] == 'rolled' for l in LOG)} rolls", flush=True)
     for a in sys.argv[1:]:
         globals()[f"t_{a}"]()

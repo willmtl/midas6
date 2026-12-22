@@ -47,7 +47,10 @@ X = {'ILLIQ level': m.illiq, 'ILLIQ innovation': m.illiq - m.illiq.rolling(12).m
      'DV level': m.dv, 'DV innovation': m.dv - m.dv.rolling(12).mean().shift()}
 print(f"days {len(D)}, months {len(m)}")
 for tk in ('SPY', 'QQQ'):
-    c = data.bars(tk, '2016-06-01').adj_close.resample('ME').last()
+    c = data.bars(tk, '2016-06-01').adj_close
+    last, c = c.index[-1], c.resample('ME').last()
+    if last < last + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+        c = c.iloc[:-1]
     nxt, same = c.pct_change().shift(-1), c.pct_change()
     print(f"{tk}: next-month return % by tercile [low / mid / high] (n), slope t; same-month return by tercile")
     for k, x in X.items():

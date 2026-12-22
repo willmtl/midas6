@@ -4,7 +4,7 @@ trades as n / overlap. Multi-day legs use ThetaData EOD closing bid/ask (Theta k
 re-fetch: recheck at 15:50 before acting). The 0DTE scalp uses the cached 5-minute 0DTE NBBO.
  fly    - iron fly ~7 DTE, ATM body, symmetric vs skewed wings (+1/-2%, +2/-1%), to expiry or 25% take profit
  cal    - straddle calendar: sell ~7d ATM straddle, buy ~30d same strike, close at the front expiry; inverted-term split
- zebra  - 2x 0.70-delta call, -1 ATM call, ~55 DTE, 20-session hold, vs 1 SPY share (dividends in)
+ zebra  - 2x 0.70-delta call, -1 ATM call, ~55 DTE, 20-session hold, vs 1 SPY share (price only, split-adjusted: no dividends)
  box    - see mispricing.py box / intraday.py box (re-run: python -m engine.experiments.mispricing box)
  gamma  - 0DTE ATM straddle bought 10:00, delta-hedged in shares at 0.1/0.25/0.5% bands, out at 12:00 or 15:50
  rr     - 30d risk reversal (+0.20d call, -0.20d put), all vs top-tercile put skew, unhedged / hedged / with 0.05d put
@@ -73,7 +73,7 @@ def near(g, x):
 
 def chain(d, target, lo, hi):
     p = pick_exp(W[W.date == d], target, lo, hi)
-    if p.empty:
+    if p.empty or p.expiration.iloc[0] > SESS[-1]:   # expiry past the data: no settle
         return None, None
     e = p.expiration.iloc[0]
     return e, W[(W.date == d) & (W.expiration == e)]
@@ -87,16 +87,20 @@ def deltas(g):
     return g.assign(ivc=ivc, ivp=ivp, dc=vol.bs_delta(*a[:3], ivc, 'C', a[3]), dp=vol.bs_delta(*a[:3], ivp, 'P', a[3]))
 
 
-def row(name, x, overlap=1):
-    s = stats(x, YEARS, overlap)
+def row(name, x, overlap=1, years=YEARS):
+    s = stats(x, years * overlap, overlap)   # Sharpe/yr: overlapping trades are ~overlap correlated units at once
     return {'variant': name, 'n': s['n'], 'mean %': round(s['mean'], 3), 't': round(s['t'], 2), 'win %': round(s['win'], 1),
             'worst %': round(s['worst'], 2), 'sharpe/yr': round(s['sharpe'], 2)}
 
 
+YIS = (pd.Timestamp('2023-12-31') - SESS[0]).days / 365.25
+YOOS = (SESS[-1] - pd.Timestamp('2023-12-31')).days / 365.25
+
+
 def split(name, x, overlap=1):
     x = pd.Series(x).dropna()
-    return [row(name, x, overlap), row(name + ' IS<=2023', x[x.index <= '2023-12-31'], overlap),
-            row(name + ' OOS 2024+', x[x.index >= '2024-01-01'], overlap)]
+    return [row(name, x, overlap), row(name + ' IS<=2023', x[x.index <= '2023-12-31'], overlap, YIS),
+            row(name + ' OOS 2024+', x[x.index >= '2024-01-01'], overlap, YOOS)]
 
 
 # ---------------------------------------------------------------- 1. skewed iron fly
@@ -237,11 +241,12 @@ def gamma():
                         rows.append(dict(d=d, exit=t1, band=band or 0, fill='mid' if m else 'nat', x=x, cheap=cheap_,
                                          pnl=v / S0 * 100))
     r = pd.DataFrame(rows)
+    yrs = (r.d.max() - r.d.min()).days / 365.25   # the 0DTE cache span, not the EOD one
     out = []
     for (t1, band, f, x), y in r.groupby(['exit', 'band', 'fill', 'x']):
-        out.append(row(f'exit {t1} band {band:.2%} {f} {x}', y.set_index('d').pnl))
+        out.append(row(f'exit {t1} band {band:.2%} {f} {x}', y.set_index('d').pnl, years=yrs))
         if x == 'hold':
-            out.append(row(f'exit {t1} band {band:.2%} {f} hold cheap IV', y[y.cheap == True].set_index('d').pnl))
+            out.append(row(f'exit {t1} band {band:.2%} {f} hold cheap IV', y[y.cheap == True].set_index('d').pnl, years=yrs))
     show(f'SPY 0DTE ATM straddle 10:00, delta-hedged, % of spot ({r.d.nunique()} days, 2021+)', out)
 
 

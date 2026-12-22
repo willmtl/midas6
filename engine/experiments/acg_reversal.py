@@ -43,7 +43,7 @@ r = c.pct_change(fill_method=None)
 ill = (r.abs() / (c * P['v'].reindex(c.index))).rolling(63).mean()
 W = c.index[c.index >= '2017-01-01'][::5]
 cw = c.reindex(W)
-past, nxt = cw.pct_change(fill_method=None).where(live.reindex(W)), (cw.shift(-1) / cw - 1)
+past, nxt = cw.pct_change(fill_method=None).where(live.reindex(W)), (c.ffill(limit=5).reindex(W).shift(-1) / cw - 1)   # delisted mid-week: exit at the last close, not 0
 ir = ill.reindex(W).where(past.notna()).rank(axis=1, pct=True)
 
 
@@ -59,7 +59,7 @@ pr = {k: past.where(m).rank(axis=1, pct=True) for k, m in (('illiq', ir > 2 / 3)
 
 def show(x):
     def one(s):
-        return f"{s.mean() * 100:+.2f}%/wk Shp {s.mean() / s.std() * 52 ** .5:+.2f}"
+        return f"{s.mean() * 100:+.2f}%/wk Shp {s.mean() / s.std() * 50.4 ** .5:+.2f}"   # 252 / 5 five-session blocks a year
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 

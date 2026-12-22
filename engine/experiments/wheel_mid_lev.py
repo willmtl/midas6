@@ -4,7 +4,7 @@ fill=0.5: sells and buy-backs at mid; expiry and assignment unchanged.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/wheel_mid_lev.py"""
 from engine.experiments.wheel_roll_untested import W, stats
 
-out, IS, OOS = [], lambda e: e[e.index <= '2023-12-31'], lambda e: e[e.index >= '2024-01-01']
+out, IS, OOS = [], lambda e: e[e.index <= '2023-12-31'], lambda e: e[e.index >= e.index[e.index < '2024'][-1]]
 for f in (0.0, 0.5):
     for lev in (1.0, 1.25, 1.5, 2.0):
         e = W(fill=f, lev=lev)[0]; s, s1, s2 = stats(e), stats(IS(e)), stats(OOS(e))

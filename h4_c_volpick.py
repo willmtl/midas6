@@ -88,7 +88,7 @@ def collect(windows, frames, store, sectors):
             if i + 1 >= n or close[i] <= 0:
                 continue
             d = ts[i]
-            if not any(s <= d < e for s, e in spans):
+            if not any(s.date() < d.date() <= e.date() for s, e in spans):   # picks form at the s close: next session .. e close
                 continue
             up = upside_asof(store, tk, d.date(), float(close[i]))
             sched = [(ts[i + b], float(close[i + b] / close[i + b - 1] - 1))

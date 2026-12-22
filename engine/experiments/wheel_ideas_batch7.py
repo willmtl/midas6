@@ -25,8 +25,8 @@ REP = [
                 cash += (k * n * a + short["k3"] * short["n3"] * b) * 100; sh -= 100 * m; xp = xp and not m
                 if m: log.append((d, "called away" if not sh else "partial"))
             elif short["right"] == "C" and S[d] > k:'''),
-    ("row = choose(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,",
-     "row = choose(right, basis, badj, lastP, tmr(t.surface(f, right, bt.rate[f]), right, f, sess, bt.rate[f]), dl,"),
+    ("row = choose6(right, basis, badj, lastP, t.surface(f, right, bt.rate[f]), dl,",
+     "row = choose6(right, basis, badj, lastP, tmr(t.surface(f, right, bt.rate[f]), right, f, sess, bt.rate[f]), dl,"),
     ('''                        if right == "C" and XCS:''',
      '''                        if right == "C" and SPLIT and n >= 2:
                             short, c_ = split(t, bt, f, row, short, fill); cash += c_
@@ -83,7 +83,7 @@ def main():
     B6.PICK = WH.pick = B6.tied(lambda a, b: a if B6.spread(a) <= B6.spread(b) else b)
     bt = B6.Backtest(B6.dataclasses.replace(B6.Config(), universe=("SPY", "QQQ")), "2020-03-02")
     B6.BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
-    WH.__dict__.update(choose=B6.choose, wsel=B6.wsel, xcs=B6.xcs, hedge=B6.hedge, hval=B6.hval, hexit=B6.hexit,
+    WH.__dict__.update(choose6=B6.choose, wsel=B6.wsel, xcs=B6.xcs, hedge=B6.hedge, hval=B6.hval, hexit=B6.hexit,
                        split=split, tmr=tmr, **B6.FLAGS, **EXTRA)
     print(f"{'run':36s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s} {'2022':>6s} {'2024':>6s}")
     run(bt, "base")
@@ -97,7 +97,7 @@ def main():
     if "tmr" in what:
         print("-- 4 tomorrow-open delta for puts")
         for m in ("all", "gap"):
-            run(bt, f"tomorrow delta ({m})", TMR=m)
+            TMRLOG.clear(); run(bt, f"tomorrow delta ({m})", TMR=m)
             g = pd.DataFrame(TMRLOG); ch = g[g.k0 != g.k1]
             print(f"    {len(g)} puts, strike changed {len(ch)} ({(ch.days > 1).sum()} before a weekend/holiday), "
                   f"mean shift {((ch.k1 - ch.k0) / ch.spot).mean() * 100:+.2f}% of spot")

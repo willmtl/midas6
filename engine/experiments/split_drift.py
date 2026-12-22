@@ -30,10 +30,10 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        bf, b = b, b[b.index < f'{y + 1}-01-01']   # membership = year y; prices kept past it (a cut at year-end dropped later-year leavers' events)
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
-        for k, s in (('c', b.adj_close),):
+        for k, s in (('c', bf.adj_close),):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
         cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
@@ -56,8 +56,9 @@ for _, e in S.iterrows():
         if i + h >= len(c):
             continue
         rs = r[e.ticker].iloc[i:i + h]
-        if rs.isna().any():
+        if rs[rs.index < c[e.ticker].last_valid_index()].isna().any():
             continue
+        rs = rs.fillna(0)   # delisted inside the window: cash after its last close (was dropped: survivorship)
         row[f'spy{h}'] = (1 + rs).prod() - spy.iat[i + h] / spy.iat[i]
         row[f'm{h}'] = (1 + rs).prod() - (1 + ctrl[k].iloc[i:i + h]).prod()
     ev.append(row)
@@ -78,5 +79,7 @@ for d, e in E.iterrows():
 book = ((W * r.fillna(0)).sum(1) - X) / W.sum(1).replace(0, np.nan)
 m = (1 + book.fillna(0)).resample('ME').prod() - 1
 m = m['2017':]
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: drop the partial last month
+    m = m.iloc[:-1]
 print("calendar-time 126d book minus matched decile, monthly: " + ' | '.join(
     f"{s.mean() * 100:+.2f}%/mo t {s.mean() / s.std() * len(s) ** .5:+.1f} Shp {s.mean() / s.std() * 12 ** .5:.2f}" for s in (m, m[:'2021'], m['2022':])))

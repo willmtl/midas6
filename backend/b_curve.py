@@ -29,7 +29,7 @@ for tk, df in daily.items():
     for i in np.flatnonzero(sig.values):
         if dv.iloc[i] < 5e6:
             continue
-        for j in range(i, min(i + 15, len(idx))):
+        for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         winset[tk] = s
@@ -47,7 +47,7 @@ for tk, wd in winset.items():
     for sg, hz in ENTRIES:
         entry, _m = H.SIGNALS[sg]["fn"](df)
         e = pd.Series(entry, index=ts).fillna(False) & inwin
-        h = e.shift(1).rolling(hz, min_periods=1).max().fillna(0) > 0
+        h = e.rolling(hz, min_periods=1).max().fillna(0) > 0   # bought at the signal close; W.shift(1) earns bars i+1..i+hz
         held_any = held_any | h
         if sg == "mo_gap_up":
             held_b = h

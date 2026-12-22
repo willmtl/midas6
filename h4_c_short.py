@@ -44,7 +44,7 @@ def _asof(st, tk, d, fields):
     rec = st.get(tk)
     if not rec:
         return None
-    i = bisect.bisect_right(rec[0], d) - 1
+    i = bisect.bisect_left(rec[0], d) - 1          # strictly before d: d's EOD snapshot is unknown at an intraday entry
     return {f: rec[1][f][i] for f in fields} if i >= 0 else None
 
 
@@ -92,6 +92,9 @@ def main():
                 rec[1]["short_interest"].append(r["short_interest"])
     except FileNotFoundError:
         print("WARN: short_interest_polygon.jsonl not found — run fetch_short_interest.py first", flush=True)
+    for tk, (ds, fv) in list(si.items()):                 # bisect + prev-row change need date order (API order isn't)
+        o = sorted(range(len(ds)), key=ds.__getitem__)
+        si[tk] = ([ds[k] for k in o], {f: [v[k] for k in o] for f, v in fv.items()})
 
     def si_asof(tk, d):
         rec = si.get(tk)

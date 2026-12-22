@@ -31,6 +31,8 @@ spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", interval="1d", date_
                    columns=["date", "close"])
 spy["date"] = pd.to_datetime(spy["date"])
 spy_m = spy.set_index("date")["close"].astype(float).resample("ME").last()
+if spy["date"].max() < spy["date"].max() + pd.offsets.BMonthEnd(0):   # data ends mid-month: drop the partial last month
+    spy_m = spy_m.iloc[:-1]
 midx = spy_m.index
 
 tickers = sorted(frs)
@@ -78,7 +80,7 @@ ok = (mcap >= MIN_MCAP) & (traded_m[cols] >= MIN_PRICE) & disc.notna()
 
 rows = []
 for h in (6, 12):
-    fwd = close_m[cols].shift(-h) / close_m[cols] - 1
+    fwd = close_m[cols].ffill().shift(-h) / close_m[cols] - 1   # delisted inside the horizon: exit at the last price, not dropped as NaN
     spy_fwd = spy_m.shift(-h) / spy_m - 1
     ex = fwd.sub(spy_fwd, axis=0)
     m = ok & ex.notna()
@@ -96,7 +98,7 @@ pd.set_option("display.width", 200)
 print(res.to_string(index=False, float_format=lambda x: f"{x:+.3f}"))
 
 # Monthly portfolio: equal-weight cheapest quintile (with revenue up), held 1 month, vs SPY
-r1 = close_m[cols].shift(-1) / close_m[cols] - 1
+r1 = close_m[cols].ffill().shift(-1) / close_m[cols] - 1   # delisted names exit at the last price
 spy1 = spy_m.shift(-1) / spy_m - 1
 port = {}
 for d in midx[:-1]:

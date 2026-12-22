@@ -21,7 +21,8 @@ spy = C['SPY']
 def state(t):
     """daily DD score (isortino) and RSI(14) minus its SMA14 for ticker t (independent vs SPY; SPY itself: plain dd_stock)"""
     c = C[t]
-    c = c.where(c.pct_change().abs() < 0.65).ffill()          # shortcut: split-like daily jumps dropped (raw closes)
+    r_ = c.pct_change()   # shortcut: daily moves >= 40% treated as splits and zeroed (raw closes); drops real 40% crashes too
+    c = c.iloc[0] * (1 + r_.where(r_.abs() < 0.4, 0).fillna(0)).cumprod()
     x = ind.independent(c, spy, cfg)
     r = ind.rsi(c, cfg.rsi_len)
     return pd.DataFrame({'dd': x.dd_stock if t == 'SPY' else x.isortino, 'dd_raw': x.dd_stock, 'rsi': r, 'rsi_vs_ma': r - r.rolling(14).mean()})
@@ -80,7 +81,7 @@ def book(keep):
     g = P[keep].groupby('dt').apply(lambda x: (x.w * x.ret).sum() / x.w.sum())
     return g.reindex(net.index).fillna(0.0)                   # whole book dropped: cash
 def show(lab, x):
-    print(f"  {lab:34} total {comp(x):+8.0%}  Sharpe {sh(x):.2f}  halves {comp(x[:h]):+6.0%} / {comp(x[h:]):+6.0%}  DD {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min():.0%}")
+    print(f"  {lab:34} total {comp(x):+8.0%}  Sharpe {sh(x):.2f}  halves {comp(x[:h]):+6.0%} / {comp(x[h:]):+6.0%}  DD {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min():.0%}")
 print('\nC. pick filters (gross, from the trace) and IWM RSI timing')
 base = book(P.ret.notna()); show('all picks (gross)', base)
 show('skip RSI < 30', book(~(P.rsi < 30)))

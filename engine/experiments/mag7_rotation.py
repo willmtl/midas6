@@ -20,11 +20,20 @@ import numpy as np
 import pandas as pd
 from engine.backtest import Backtest, pick
 from engine.config import Config
-from engine.experiments.wheel import quote, stats
+from engine.experiments.wheel import fquote, quote, stats
 from engine.run import OUT
 
 MAG7 = ("AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA", "TSLA")
 OTHERS = ("AMD", "AVGO", "MU", "JPM", "GS", "BAC", "V", "XOM", "CVX", "UNH", "LLY", "ABBV", "JNJ", "WMT", "COST", "KO", "CAT", "GE", "HD")
+
+
+def _exp_s(sess, exp, lo):
+    """Settlement session of an option expiring `exp` opened so it settles no earlier than sess[lo]. An expiry past the data
+    end returns the expiry itself, so `d >= exp_s` never fires: left open (marked at intrinsic), never settled at the last close."""
+    xe = pd.Timestamp(exp)
+    if xe > sess[-1]:
+        return xe
+    return sess[min(max(np.searchsorted(sess, xe, side="right") - 1, lo), len(sess) - 1)]
 
 
 def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names=MAG7, bear=False, intra=False, when=None, ath=None, same=False):
@@ -60,19 +69,20 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
             if not sh:
                 tk = t = None
         g = sess[min(i + (not same), len(sess) - 1)]                # fill session
+        pre = (cash, sh, short, t) if g != d else None              # fills land on g's close: mark d without them
         if resell and sh and i + 1 < len(sess) and g not in t.splits and sig[tk].get(d, False) and S > basis:
             q = quote(t, bt, d, short) if short else None
-            qf = quote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
+            qf = fquote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
             if short is None or qf is not None:
                 cash += sh * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
-                sh, short = 0, None; log.append((d, tk, "sold")); tk = t = None
+                sh, short = 0, None; log.append((g, tk, "sold")); tk = t = None      # logged on the fill session, like the expiries
         if short is None and i + 1 < len(sess):
             f = g
             if sh:
                 right = "C" if (t.ind.rsi.get(d, 0) >= ob if call == "rsi" else t.ind.isortino.get(d, 0) < 0) else None
             else:
                 c = [k for k in names if (k != last or len(names) == 1) and armed[k].get(d, False) and (when is None or when(f)) and f in bt.t[k].close.index]
-                tk = max(c, key=lambda k: -off[k].get(d, 1) if ath == "rank" else bt.t[k].ind.isortino.get(d, -9)) if c else None
+                tk = max(c, key=lambda k: np.nan_to_num(-off[k].get(d, 1) if ath == "rank" else bt.t[k].ind.isortino.get(d, -9), nan=-9)) if c else None   # NaN (warmup) never wins
                 t, right = (bt.t[tk], "P") if tk else (None, None)
             if right and f not in t.splits:                         # no fills on a split day
                 dl = (0.15 if bear and weak.get(d, False) else 0.40 if ath == "delta" and off[tk].get(d, 0) >= 0.20 else pdl) if right == "P" else cd
@@ -80,20 +90,26 @@ def rotate(bt, pdl=0.25, cd=0.20, ob=70, dte=30, call="rsi", resell=False, names
                 row = pick(t.surface(f, right, bt.rate[f]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs)
                 n = 0 if row is None else sh // 100 if right == "C" else int(cash // (row.strike * 100))
                 if n:
-                    k = np.searchsorted(sess, row.expiration, side="right") - 1
-                    short = dict(right=right, strike=row.strike, n=n, bid=row.bid, expiration=row.expiration, exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)])
+                    short = dict(right=right, strike=row.strike, n=n, bid=row.bid, expiration=row.expiration, exp_s=_exp_s(sess, row.expiration, i + 1 + (not same)))
                     cash += row.bid * 100 * n
             if not sh and short is None:
                 tk = t = None
-        S = t.close.get(d) if t else None
+        c_, sh_, short_, t_ = pre or (cash, sh, short, t)
+        S = t_.close.get(d) if t_ else None
         opt = 0.0
-        if short:                                                   # mark short at intrinsic (lower bound on liability)
-            opt = max(short["strike"] - S, 0) if short["right"] == "P" else max(S - short["strike"], 0)
-            opt *= 100 * short["n"]
-        eq[d] = cash + (sh * S if sh else 0) - opt
-        inv += bool(sh or short)
+        if short_:                                                  # mark short at intrinsic (lower bound on liability)
+            opt = max(short_["strike"] - S, 0) if short_["right"] == "P" else max(S - short_["strike"], 0)
+            opt *= 100 * short_["n"]
+        eq[d] = c_ + (sh_ * S if sh_ else 0) - opt
+        inv += bool(sh_ or short_)
     return pd.Series(eq), log, inv / len(sess)
 
+
+
+def _mark(p, S):
+    """Shares at S minus the short at intrinsic."""
+    sh, o = p["sh"] * S if p["sh"] else 0, p["short"]
+    return sh - (100 * o["n"] * (max(o["strike"] - S, 0) if o["right"] == "P" else max(S - o["strike"], 0)) if o else 0)
 
 
 def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=False, adapt=None, entry=None, calls=None, exit=None, exit_puts=True, exit_profit=False, exit_armed=None, rank=None, hold_under=False, roll=0):
@@ -124,6 +140,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
         if park:
             cash += max(free, 0) * (spy.get(d, 0) - bt.rate.get(d, 0) / 252)
         g = sess[min(i + (not same), len(sess) - 1)]                # fill session
+        adj = 0.0                                                   # value the g fills add, marked at d: kept out of eq[d]
         for tk, p in list(pos.items()):
             t = bt.t[tk]
             if d in t.splits:
@@ -131,15 +148,16 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 if p["short"]:
                     p["short"]["strike"] /= r; p["short"]["n"] *= r
             S, short = t.close.get(d), p["short"]
+            c0, v0 = cash, _mark(p, S)
             if roll and short and short["right"] == "P" and g >= short["exp_s"] > d and S < short["strike"] and p.get("rolls", 0) < roll:
-                q = quote(t, bt, d, short)                          # ITM put, session before expiry: buy back, sell ~.25d ~35 DTE
-                row = pick(t.surface(d, "P", bt.rate[d]), 0.25, 35, (0.15, 0.35), bt.cfg.costs) if q is not None else None
+                q = fquote(t, bt, g, short)                         # ITM put on d's close, session before expiry: at the fill session buy back, sell ~.25d ~35 DTE
+                row = pick(t.surface(g, "P", bt.rate[g]), 0.25, 35, (0.15, 0.35), bt.cfg.costs) if q is not None else None
                 if row is not None and row.expiration > short["expiration"]:
-                    k = np.searchsorted(sess, row.expiration, side="right") - 1
                     cash += (row.bid - q.ask) * 100 * short["n"]; p["rolls"] = p.get("rolls", 0) + 1
                     # shortcut: the roll debit is not added to the cost basis on a later assignment (only hold_under / resell use it)
-                    p["short"] = short = dict(right="P", strike=row.strike, n=short["n"], bid=row.bid, expiration=row.expiration, exp_s=sess[min(k, len(sess) - 1)])
-                    log.append((d, tk, "rolled", row.strike, row.expiration, row.bid, short["n"]))
+                    p["short"] = short = dict(right="P", strike=row.strike, n=short["n"], bid=row.bid, expiration=row.expiration, exp_s=_exp_s(sess, row.expiration, 0))
+                    log.append((g, tk, "rolled", row.strike, row.expiration, row.bid, short["n"]))
+            adj += cash - c0 + _mark(p, S) - v0
             if short and d >= short["exp_s"]:                      # expiry: settle on this close
                 k, n = short["strike"], short["n"]
                 if short["right"] == "P" and S < k:
@@ -147,45 +165,46 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
                 elif short["right"] == "C" and S > k:
                     cash += k * 100 * n; p["sh"] -= 100 * n; log.append((d, tk, "called away")); last = tk
                 p["short"] = short = None
+            c0, v0 = cash, _mark(p, S)
             if p["sh"] and i + 1 < len(sess) and g not in t.splits and sig[tk].get(d, False) and S > p["basis"]:
                 q = quote(t, bt, d, short) if short else None
-                qf = quote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
+                qf = fquote(t, bt, g, short) if q is not None and q.ask < short["bid"] else None   # call in profit
                 if short is None or qf is not None:
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
-                    p["sh"], p["short"] = 0, None; log.append((d, tk, "sold"))
+                    p["sh"], p["short"] = 0, None; log.append((g, tk, "sold"))     # fill-session date, like put/call/rolled
             p["armed"] = p.get("armed", False) or (exit_armed is not None and t.ind.rsi.get(d, 0) >= exit_armed)
             if exit and (exit_armed is None or p["armed"]) and (p["sh"] or exit_puts) and i + 1 < len(sess) and g not in t.splits and exit[tk].get(d, False):
                 short = p["short"]                                  # may have been cleared by the resell above
-                qf = quote(t, bt, g, short) if short else None
+                qf = fquote(t, bt, g, short) if short else None
                 q = quote(t, bt, d, short) if short and exit_profit else None
                 pnl = p["sh"] * (S - p["basis"]) + ((short["bid"] - q.ask) * 100 * short["n"] if q is not None else 0)
                 if exit_profit and (p["sh"] or short) and pnl <= 0:
                     log.append((d, tk, "exit loss"))
                 elif (p["sh"] or short) and (short is None or qf is not None) and not (exit_profit and short and q is None):
                     cash += p["sh"] * t.close[g] - (qf.ask * 100 * short["n"] if short else 0)
-                    p["sh"], p["short"] = 0, None; log.append((d, tk, "exit"))
+                    p["sh"], p["short"] = 0, None; log.append((g, tk, "exit"))
             if p["sh"] and p["short"] is None and i + 1 < len(sess) and g not in t.splits and not (hold_under and S < p["basis"]) and (calls[tk].get(d, False) if calls else t.ind.rsi.get(d, 0) >= (adapt(tk, d)[2] if adapt else ob)):
                 row = pick(t.surface(g, "C", bt.rate[g]), cd, 30, (cd - 0.1, cd + 0.1), bt.cfg.costs)
                 if row is not None and p["sh"] >= 100:
-                    k = np.searchsorted(sess, row.expiration, side="right") - 1
                     p["short"] = dict(right="C", strike=row.strike, n=p["sh"] // 100, bid=row.bid, expiration=row.expiration,
-                                      exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)])
+                                      exp_s=_exp_s(sess, row.expiration, i + 1 + (not same)))
                     cash += row.bid * 100 * p["short"]["n"]; log.append((g, tk, "call", row.strike, row.expiration, row.bid, p["short"]["n"]))
+            adj += cash - c0 + _mark(p, S) - v0
             if not p["sh"] and p["short"] is None:
                 del pos[tk]
         if i + 1 < len(sess):                                       # new puts on the best-scored signals
             free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
             for tk in sorted((k for k in names if k not in pos and k != last and sig[k].get(d, False) and g in bt.t[k].close.index
-                              and g not in bt.t[k].splits), key=lambda k: -(rank[k] if rank else bt.t[k].ind.isortino).get(d, -9))[:slots - len(pos)]:
+                              and g not in bt.t[k].splits), key=lambda k: -np.nan_to_num((rank[k] if rank else bt.t[k].ind.isortino).get(d, -9), nan=-9))[:slots - len(pos)]:   # NaN (warmup) sorts last
                 t = bt.t[tk]
                 dl, days, _ = adapt(tk, d) if adapt else (pdl, (7 if hv[tk].get(d, False) else 30) if dte == "vol" else dte, ob)
                 row = pick(t.surface(g, "P", bt.rate[g]), dl, days, (dl - 0.1, dl + 0.1), bt.cfg.costs) if dl else None
                 n = 0 if row is None else int(min(free, e0 / slots) // (row.strike * 100))
                 if n:
-                    k = np.searchsorted(sess, row.expiration, side="right") - 1
                     pos[tk] = dict(sh=0, basis=0, short=dict(right="P", strike=row.strike, n=n, bid=row.bid, expiration=row.expiration,
-                                                             exp_s=sess[min(max(k, i + 1 + (not same)), len(sess) - 1)]))
+                                                             exp_s=_exp_s(sess, row.expiration, i + 1 + (not same))))
                     cash += row.bid * 100 * n; free -= row.strike * 100 * n; log.append((g, tk, "put", row.strike, row.expiration, row.bid, n))
+                    adj += row.bid * 100 * n + _mark(pos[tk], t.close.get(d, row.strike))
         free = cash - sum(p["short"]["strike"] * 100 * p["short"]["n"] for p in pos.values() if p["short"] and p["short"]["right"] == "P")
         e0 = cash
         for tk, p in pos.items():                                   # mark shorts at intrinsic
@@ -193,7 +212,7 @@ def book(bt, names, slots=5, pdl=0.25, cd=0.20, ob=70, dte=7, same=False, park=F
             e0 += p["sh"] * S
             if short:
                 e0 -= 100 * short["n"] * (max(short["strike"] - S, 0) if short["right"] == "P" else max(S - short["strike"], 0))
-        eq[d] = e0
+        eq[d] = e0 - (adj if g != d else 0)
         held = {tk: (p["sh"], bt.t[tk].close.get(d)) for tk, p in pos.items() if p["sh"]}
         inv += sum(p["sh"] * bt.t[tk].close.get(d) + (p["short"]["strike"] * 100 * p["short"]["n"] if p["short"] and p["short"]["right"] == "P" else 0)
                    for tk, p in pos.items()) / e0

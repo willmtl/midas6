@@ -83,6 +83,11 @@ def main():
 
     # last valid monthly close date per ticker
     last_valid = {t: (px[t].dropna().index[-1] if px[t].notna().any() else None) for t in common}
+    # last DAILY bar per ticker: a name delisting mid-month still has a (partial) month-end close at ndate, so the
+    # monthly label alone misses it; compare the last daily bar with the last session of the held month instead
+    last_bar = {t: stock_daily[t]["Close"].dropna().index[-1] for t in common
+                if t in stock_daily and stock_daily[t]["Close"].notna().any()}
+    sess = etf_daily[BENCH].index
 
     events = []
     for i in range(9, len(midx) - 1):
@@ -103,10 +108,11 @@ def main():
                 continue
             p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
             lv = last_valid.get(p)
-            # DELISTED WHILE HELD: series ends inside the held month (no price at next rebalance)
-            if not (p in delisted_sector and lv is not None and date <= lv < ndate):
+            lb = last_bar.get(p, lv)
+            # DELISTED WHILE HELD: daily series ends before the held month's last session (no price at next rebalance)
+            if not (p in delisted_sector and lb is not None and lb < sess[sess <= ndate][-1]):
                 continue
-            r = _ret_delist(px_usd[p], date, ndate)
+            r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
             m = dl_meta.get(p)
             events.append({
                 "buy_date": str(date.date()), "sector": etf_to_name.get(str(etf), str(etf)),
@@ -115,7 +121,7 @@ def main():
                 "pb": round(float(pb.loc[date, p]), 3),
                 "entry_mktcap_musd": round(float(mktcap_usd.loc[date, p]) / 1e6, 1),
                 "realized_ret_pct": (round(float(r) * 100, 2) if r is not None and np.isfinite(r) else None),
-                "last_traded_date": str(lv.date()), "last_price_usd": round(float(px_usd[p].dropna().iloc[-1]), 4),
+                "last_traded_date": str(lb.date()), "last_price_usd": round(float(px_usd[p].dropna().iloc[-1]), 4),
                 "delisted_date": (str(m.delisted_date) if m and m.delisted_date else None),
             })
 

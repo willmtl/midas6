@@ -53,6 +53,8 @@ def strike_test(bt, log):
             continue
         f, k1, _, E = log[j + 1][0], log[j + 1][2], log[j + 1][3], log[j + 1][4]
         k0 = last[2]
+        if pd.Timestamp(E) > sess[-1]:                    # expiry past the data end: no settlement price
+            continue
         s = t.surface(f, "P", bt.rate[f])
         g = s[s.expiration == E] if s is not None else []
         if not len(g):
@@ -80,10 +82,12 @@ def straddle_test(bt):
     t, b = bt.t["QQQ"], bt.t["QQQ"].bars
     rng = (b.high - b.low) / b.close.shift()
     pct = rng.rolling(253).apply(lambda x: (x[:-1] < x[-1]).mean(), raw=True)     # today's rank vs the prior 252 days
-    sess = [d for d in bt.sessions if d in t.chain]
+    sess = list(bt.sessions)
     rows = []
     for i, d in enumerate(sess[:-1]):
-        n = sess[i + 1]
+        n = sess[i + 1]                                   # the next session, not the next one with a chain
+        if d not in t.chain or n not in t.chain:
+            continue
         c, p = t.surface(d, "C", bt.rate[d]), t.surface(d, "P", bt.rate[d])
         if c is None or p is None:
             continue
@@ -175,8 +179,10 @@ def limit_test(bt, log, offs=(0.0, 0.25, 0.5)):
             if o == 0:                                    # the runner's at-mid order is assumed filled at once
                 fill, why = lim, "at once"
             for x in later:
-                if np.isfinite(fill) or k not in x.index:
+                if np.isfinite(fill):
                     break
+                if k not in x.index:                      # strike missing at this mark only: keep watching
+                    continue
                 if not 0.10 <= x.loc[k].delta <= 0.30:
                     why = "cancelled"; break
                 if x.loc[k].bid >= lim:
@@ -184,6 +190,8 @@ def limit_test(bt, log, offs=(0.0, 0.25, 0.5)):
             res.append(dict(f=f, off=o, k=k, mid0=mid0, mid_end=mid_end, fill=fill, why=why, spr=q0.ask - q0.bid,
                             fill_qt=lim if any(k in x.index and x.loc[k].bid >= lim for x in later) else np.nan))
     df = pd.DataFrame(res)
+    if df.empty:
+        return df
     n = df.f.nunique()
     print(f"\n== entry limit: {n} put sales with 15:40-16:00 5-min chains (of {len(sales)}); mean 15:40 spread ${df[df.off == 0].spr.mean():.3f}, "
           f"mean mid ${df[df.off == 0].mid0.mean():.2f}")

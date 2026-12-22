@@ -1,0 +1,290 @@
+# Midas6 things to try
+
+The [experiment guide](experiment_guide.md) covers all 68 entries in the same order. Each plan defines inputs, timing, comparison groups, expected outputs and checks for misleading results.
+
+Before using flagship forward returns to evaluate these ideas, work through the [implementation audit and correction checklist](flagship_audit.md).
+
+These are open research questions. Check the [research log](../engine/RESEARCH_LOG.md) and existing experiments before starting. Link any prior work and record what the new test would add.
+
+## Suggested first pass
+
+Start with the registry, then build historical comparisons, strategy health monitoring and a consolidated exposure report. Use those results to design allocation and execution experiments. Start collecting execution observations early so the sample can grow while other work proceeds.
+
+## Research backlog
+
+### 1. Adaptive strategy allocation
+
+- [ ] Test whether regime and strategy health signals improve allocation across rotation, the QQQ wheel, value, momentum and cash. Freeze the allocation rule before each walk-forward window. Compare net returns, drawdown and turnover against fixed weights and equal weights at comparable risk. *Blocked: no stack/wheel equity curves locally; wheel needs chains.*
+
+### 2. Strategy decay detector
+
+- [ ] Extend [forward scoring](../backend/forward_score.py) to compare realized excess returns, drawdown, signal frequency, win rate and payoff distributions with historical expectations. Replay alerts on held-out periods and measure false alarms and detection delay before using them for allocation. *Blocked: no stack/wheel equity curves locally.*
+
+### 3. Historical market similarity
+
+- [x] Use [market diary](../engine/diary.py) features such as breadth, volatility, rates, credit spreads and sector leadership to find 20–50 similar past sessions. Use only outcomes available at the query date and space matches apart to avoid counting one episode repeatedly. **Result:** refuted. K=30 analogs at least 20 sessions apart, SPY/QQQ + FRED 1999+, pool = outcomes complete at the query: 0/12 tests pass; analog vs unconditional h20 tilt t +0.30 / -0.76, h5 skill OOS worse (t -2.14 on the 12-feature DB set). [report](../engine/reports/ttt_3_market_similarity.md), [12-feature set](../engine/reports/ttt_3_market_similarity_full.md)
+- [x] Show matching dates, sample size, 5-, 20- and 60-session return distributions, adverse moves and strategy results. Compare forecast accuracy with unconditional history and simple regime buckets. **Result:** forecasts too narrow (60d outcome above the analog p90 31% IS / 19% OOS), adverse-move forecast corr -0.14 / -0.04; analog tilt Sharpe 0.15 / Omega 1.11 IS, -0.45 / 0.73 OOS vs long SPY 0.63 / 1.56 and 1.01 / 2.03; regime buckets no better. Wheel 'strategy results' need chains (not done). [report](../engine/reports/ttt_3_market_similarity.md)
+
+### 4. Options execution intelligence
+
+- [ ] Extend [wheel replay](../engine/live/replay.py) with observed order and quote histories. Capture submissions, modifications, cancellations, partial fills, unfilled orders and subsequent quotes. Keep simulated and observed fills separate. *Blocked: needs live order and quote histories.*
+- [ ] Compare time of day, midpoint limits, repricing and skipping. Measure fill probability, premium after costs, missed trades and adverse price moves after fills.
+
+### 5. Institutional accumulation signals
+
+- [ ] Test whether sequences of dark pool activity, insider buying, unusual options activity, short interest changes, analyst revisions, holdings changes and price-volume divergence outperform individual signals. Use publication timestamps and remove one input at a time to measure its contribution. *Blocked: dark-pool/13F/short-interest tables empty; insider and FINRA parts refuted (RESEARCH_LOG 2026-12-15/16).*
+
+### 6. Counterfactual portfolio simulator
+
+- [x] Replay trades with a one-day entry delay, five extra holding days, the underlying or a benchmark substitute. Preserve cash, collateral and overlapping position constraints. Report paired return differences and check whether patterns persist in a later period. **Result:** flagship rotation book (one pot, no overlap, no leverage): delay1 -0.02 / -1.1 pp/month (t 0.06 / -1.95), hold+5 (= delay5 under the cash constraint) +0.16 / -1.6 (t 0.18 / -1.25): no pass, OOS costs larger. ETF substitute -2.8 / -5.0 pp (t -1.96 / -3.20); SPY substitute -3.2 / -5.8 (t -2.06 / -3.09, pass): the stock picks, not the sectors, carry the book. Wheel cash/collateral replay needs fill logs and chains. [report](../engine/reports/ttt_6_counterfactual.md)
+
+### 7. Hidden portfolio exposure
+
+- [ ] Combine direct holdings, ETF constituents and option deltas by issuer and sector. Report shared factor exposures, selloff correlations and cash needed for simultaneous assignments. Replay historical crises and hypothetical shocks across all books together. *Blocked: needs option deltas (chains) and ETF constituent history.*
+
+### 8. Searchable research registry
+
+- [x] Index ten existing studies first, including rejected ideas. Record hypothesis, parameters, data version, dates, Git commit, benchmark, metrics, held-out results, number of variants, limitations, verdict and links to code and reports. **Result:** `backend/ttt_registry.py`, store `engine/registry/studies.jsonl` with 11 studies (7 ttt studies + 4 put-sale studies), missing fields listed per entry. [report](../engine/reports/ttt_8_registry.md)
+- [x] Try finding prior put-sale studies by overnight gap, IV and earnings exclusions. Record missing metadata before automating registration for new runs. **Result:** search finds the earnings-put, wheel earnings-exclusion, IV z-gate and overnight-gap studies; none records commit, data version, variant count or held-out result (listed as missing). [report](../engine/reports/ttt_8_registry.md)
+
+### 9. Earnings contagion
+
+- [x] Start with semiconductor suppliers after a major chipmaker reports. Define peer groups before each event, align release times with tradable sessions and exclude overlapping peer earnings. Measure immediate reactions, drift and reversals against sector-matched controls. **Result:** 220 reporter events (8 chipmakers, 2020-01..2026-11). Immediate co-move passes (equipment +0.40 / +1.62 pp per event signed vs tech control, t 2.4 / 4.9) but is simultaneous, not tradable. Drift after the reaction fails: equipment 21d -0.7 / -1.5 pp (t -1.0 / -1.0), chips -0.05 / -1.1; big moves the same. No tradable contagion. [report](../engine/reports/ttt_9_earnings_contagion.md)
+
+### 10. Daily AI research briefing
+
+- [x] Generate a premarket summary of overnight changes, regime shifts, strategy health, positions requiring review, new signals, historical matches and upcoming events. Link claims to timestamped calculations, flag stale inputs and audit a sample against the source data. **Result:** `backend/ttt_10_briefing.py` (+ test): diary, FRED, DB, flagship, newest reports, analogs, upcoming earnings, every line with its as-of date; 5 stale inputs flagged on 2026-12-22 (DB closes stop 2026-12-11, FRED 12-11/12-14); audit re-reads 6 claims, 6/6 match. Positions: no live position log. [briefing](../engine/reports/ttt_10_briefing.md)
+
+## Additional experiments
+
+Start with news versus price reaction and drawdown attribution. Next try staggered rotation, ranking confidence, expected move exhaustion, assignment recovery and corporate language changes, in that order.
+
+### Equity signals
+
+- [x] **11. Failed breakdown recovery.** Compare stocks reclaiming a 52-week low within three sessions with those that stay below it. Start both groups at the same decision time. **Result (2026-12-22):** refuted; reclaimers minus non-reclaimers x21 -1.3 IS / -0.1 OOS (t -0.4/-0.1). [report](../engine/reports/ttt_11_failed_breakdown.md)
+- [x] **12. Bad news immunity.** Test whether stocks holding steady after negative news outperform peers with similar news. **Result:** refuted; misses that held steady minus misses that fell x21 -0.10 / -0.63, all abs t < 1.3. [report](../engine/reports/ttt_12_bad_news_immunity.md)
+- [x] **13. Good news rejection.** Track stocks falling after positive earnings surprises for subsequent weakness. **Result:** refuted; beats that fell minus beats that rose x21 +1.18 (t 2.0) IS / -0.18 OOS, no drift lower. [report](../engine/reports/ttt_13_good_news_rejection.md)
+- [x] **14. Second-wave momentum.** Compare initial breakouts with second breakouts after a rally and consolidation. **Result:** refuted; second minus first breakout x21 -2.1 (t -1.2) / +0.87 (t 1.2), sign flips. [report](../engine/reports/ttt_14_second_wave.md)
+- [x] **15. Quiet accumulation.** Test whether rising volume during range compression predicts expansion and whether direction is predictable. **Result:** refuted; rising volume gives slightly less expansion (abs r21 -2.2, t -1.7 IS) and no direction. [report](../engine/reports/ttt_15_quiet_accumulation.md)
+- [x] **16. Relative strength during panic.** Track recovery leadership among stocks that stay positive through consecutive market selloffs. **Result:** inconclusive; 17 SPY selloffs, only 3 OOS; held-up names x21 +0.35 / -0.6. [report](../engine/reports/ttt_16_panic_rs.md)
+- [x] **17. Former leader resurrection.** Compare recovering former leaders with other rebounds after prolonged underperformance. **Result:** refuted; former leaders lag x63 -0.5 (t -0.3) / -7.9 (t -2.35), q 0.14. [report](../engine/reports/ttt_17_former_leader.md)
+- [x] **18. Fundamental acceleration.** Compare changes in revenue growth with growth levels using only published results. **Result:** refuted; revenue acceleration Q5-Q1 x21 +0.60 (t 1.3) / -0.11; growth level flat too. [report](../engine/reports/ttt_18_fundamental_accel.md)
+
+### Options
+
+- [x] **19. Volatility surface dislocation.** Test whether outliers relative to nearby strikes and expiries normalize after spreads and fees using synchronized executable quotes. **Result:** refuted as a trade (QQQ/SPY 16:15 EOD); strike outliers >= 2 vol pts revert next session (93-97%, mid-to-mid fly P&L > 0 passes) but executable P&L after spread and fees is negative in every row (QQQ -0.29 to -1.04 $/sh, t -3 to -10 both halves); hard fly arbitrage 6 of 1.77M QQQ quotes. Outliers are the quoted spread. [report](../engine/reports/ttt_19_surface_dislocation.md)
+- [x] **20. Expected move exhaustion.** Freeze the implied move at the start of each week. After an early approach to that boundary, measure continuation, reversal and volatility expansion or contraction. **Result:** refuted; 363 weeks QQQ/SPY, no test passes: after a 0.75-move touch QQQ continuation -0.06 / -0.20 moves IS/OOS (t -0.5 / -1.7), finish-beyond vs frozen-IV odds ~0; down touches lift next-week IV IS only (t 3.9 / 1.6). [report](../engine/reports/ttt_20_expected_move.md)
+- [ ] **21. Earnings uncertainty transfer.** Measure changes in implied volatility for peers yet to report after a major company announces. Compare repricing with subsequent realized moves. *Blocked: needs single-stock option chains (peers' ATM IV around each mega-cap announcement); only QQQ/SPY EOD chains are cached.*
+- [x] **22. Assignment recovery.** Compare immediate, delayed, partial and no covered calls after QQQ assignment. Test waiting for a positive session or normalized volatility. Track recovery time, premium, total return and forgone upside. **Result:** 46 assignments (IS 28 / OOS 18). Over 63 sessions, holding the shares returns +2.00% mean (q10 -10.95, q90 14.44, Omega 1.64). Immediate 0.50-delta calls return -1.46% (Omega 0.26): every lot is called away, and 6.02% of upside is given up for 2.56% premium. Immediate minus none: -4.6 IS / -4.0 OOS, t below -2 in both halves; passes BH. Delayed (5 sessions) and positive-session starts behave the same. The live down+intra rule is level with holding (1.91%, Omega 2.05) but recovers more slowly (median 18 sessions). No change to the live rule. [report](../engine/reports/ttt_22_assignment_recovery.md)
+
+### Portfolio construction
+
+- [x] **23. Staggered rotation.** Rebalance a quarter of the book in each of the first four weeks. Compare timing sensitivity, turnover, drawdown and net return with [single-date rotation](../backend/rebalance_timing_study.py). **Result:** staggered book = average of anchors (no return gain, t 1.6/0.3) but removes anchor luck (ETF IS CAGR 6.9-16.4 by anchor, staggered 11.9). [report](../engine/reports/ttt_23_staggered_rotation.md)
+- [x] **24. Ranking confidence.** Keep incumbents until a challenger clears a score margin. Compare turnover savings with missed returns. **Result:** no pass; margins/buffers cut turnover 10.9x to 3.5x (ETF) and 11.7x to 6.6x (stocks) with no significant return change. [report](../engine/reports/ttt_24_ranking_confidence.md)
+- [x] **25. Drawdown source attribution.** List strategy and position losses, inactive strategies, shared exposures, diversifiers and recovery time for each major drawdown. Check against the [swing study](../engine/reports/swing_calls.md). **Result:** 12 live-stack drawdowns deeper than 4% (6 IS / 6 OOS; 1x max DD -11.22% on 2024-01-04); the wheel is the largest loss in 11 of 12 (summed wheel -78.1 vs A -18.3, D -13.0, H +22.2 pts), H diversifies in 11 (corr with QQQ about -0.95), median recovery 12 sessions (max 150), consistent with swing_calls (the drawdowns are the wheel's); the deepest episode is D's, mostly one -3.42% D mark on 2023-12-27 with QQQ +0.15% (suspected calendar-mark artifact, unverified). Per-leg curves now in engine/.cache/studies/ttt_stack_legs.parquet ([ttt_stack_legs.py](../engine/experiments/ttt_stack_legs.py)). [report](../engine/reports/ttt_25_dd_attribution.md)
+- [ ] **26. Capital recycling.** Measure genuinely idle capital after reserving collateral and settlement cash. Simulate temporary uses and stress concurrent assignments and withdrawals. *Blocked: no collateral/position histories locally; wheel needs chains.*
+
+### Alternative data and news
+
+- [ ] **27. Corporate language changes.** Compare risk disclosures and management commentary across consecutive SEC filings. Test returns after publication. *Blocked: secfiling table empty, no disclosure text.*
+- [ ] **28. Analyst disagreement.** Compare rapidly widening and narrowing estimate dispersion, controlling for changes in analyst coverage. *Blocked: no analyst estimate history.*
+- [ ] **29. Supply-chain propagation.** Test whether customer earnings and guidance predict supplier outcomes using relationships known at announcement time. *Blocked: no supplier-customer links.*
+- [ ] **30. Market narrative lifecycle.** Define emergence, acceleration, saturation and exhaustion from news available at each date. Compare subsequent theme returns by phase. *Blocked: newsitem table empty.*
+- [x] **31. News versus price reaction.** Combine items 12 and 13 with positive news followed by gains, negative news followed by losses and neutral news followed by large moves in either direction. Estimate expected reactions from prior events. Test whether the gap between expected and observed reactions predicts returns over 1, 5, 10, 21 and 63 sessions after the reaction window. Control for market, sector, volatility and earnings. **Result:** refuted; reaction-gap Q5-Q1 not significant at 1-63 sessions (best x5 t 1.9/1.5, q 0.10). [report](../engine/reports/ttt_31_news_vs_price.md)
+
+## Experiments 32–46
+
+Review the [wheel execution audit](wheel_audit.md) before interpreting the contract-sizing and liquidity studies.
+
+Start with 46 to measure how quickly existing signals lose value. For each study, freeze the primary horizon and comparison before testing. Use the first tradable observation after publication, include delisted names, deduct costs and reserve a later period for confirmation. Report sample sizes and confidence intervals clustered by event date. Treat inconclusive results as open questions.
+
+### 32. Earnings date changes
+
+- [ ] Archive successive calendar snapshots with retrieval timestamps. Separate company-confirmed changes from vendor estimates and calendar corrections. If historical snapshots are missing, collect prospectively. *Blocked: no archived calendar snapshots.*
+- [ ] Compare five-session sector-relative returns after advances, delays and unchanged dates matched on original reporting week and company size. Keep the signal only if the direction repeats outside the discovery period after excluding simultaneous guidance.
+
+### 33. Buyback credibility
+
+- [ ] Join [8-K buyback announcements](../engine/experiments/buyback_8k.py) to the next four reported quarters of repurchase spending, issuance and split-adjusted shares. Separate companies that retire shares from those offsetting compensation. *Baseline refuted (RESEARCH_LOG 2026-12-16 8-K buyback); program-completion data missing.*
+- [ ] At each new announcement, score only previously completed programs. Compare 63-session returns with the announcement-only baseline and a trailing net-buyback-yield control. Require incremental performance beyond both.
+
+### 34. Management forecast accuracy
+
+- [ ] Save original revenue guidance ranges and first reported actuals on the same fiscal and accounting basis. Score the last eight completed quarters by midpoint error, range width and persistent optimism. *Blocked: no guidance data.*
+- [ ] Compare drift over 21 sessions after similar guidance increases from historically accurate and inaccurate issuers. Match on analyst surprise. Drop the signal if broad guidance ranges or one industry explain the result.
+
+### 35. Earnings quality deterioration
+
+- [x] From as-filed statements, flag rising trailing earnings alongside declining operating cash flow. Split working-capital changes into receivables, inventory and payables. Compare the same fiscal quarters to limit seasonality. **Result:** weak; flagged minus unflagged x63 -1.2 (t -3.3) / -0.9 (t -2.5), nominal pass but fails on non-overlapping subsamples. [report](../engine/reports/ttt_35_earnings_quality.md)
+- [x] Test whether a veto improves the value book over 63 sessions relative to both the unchanged book and its existing accrual factor. Track avoided losses and missed winners separately. **Result:** no pass; value-book veto +0.24 (t 1.8) / +0.14 (t 0.9); receivables/payables not in data.
+
+### 36. Institutional exits
+
+- [ ] Measure worsening reactions to favorable news and abnormal downside volume before the next ownership filing. Use subsequently published reductions in institutional ownership as labels, respecting filing delays and amendments. *Blocked: short-interest/dark-pool tables empty.*
+- [ ] Compare prediction accuracy against volume alone. Separately measure 21-session returns starting when the price signal was known. Retain as a risk flag only if it improves both ownership prediction and downside outcomes.
+
+### 37. Dual-class share divergence
+
+- [ ] Map simultaneous share classes to issuers. Adjust for conversion terms, dividends and splits. Estimate each pair's normal premium from trailing observations and flag unusually wide deviations. *Blocked: needs synchronized executable quotes and borrow.*
+- [ ] Measure five-session convergence using synchronized executable quotes on both legs. Include borrow availability, fees and failed fills. Reject apparent convergence driven by stale quotes or unavailable short inventory.
+
+### 38. Sector leadership persistence
+
+- [ ] For each leading sector, decompose the previous month's gain into the largest three contributors and the remaining historical constituents. Record equal-weight breadth alongside cap-weighted performance. *Blocked: no sector membership history.*
+- [ ] Match sectors on prior momentum and volatility. Compare next-month rank retention and drawdown for narrow versus broad rallies. Require improvement over the [rotation baseline](../engine/experiments/etf_rotation_momentum.py) across multiple sectors.
+
+### 39. Recovery sequencing
+
+- [x] Start an episode at the first 10% benchmark drawdown and classify it using rates, credit and breadth known that day. Measure the order in which sectors regain their prior highs, including unrecovered sectors. **Result:** refuted; recovery order correlation between episodes -0.43 to 0.3. [report](../engine/reports/ttt_39_recovery_sequencing.md)
+- [x] Learn sector order from earlier episodes only. On the next episode compare a fixed 63-session allocation with equal weights. Report results leaving out each crisis in turn and avoid a conclusion from a single recovery. **Result:** walk-forward top-3 +0.74 pt over 4 episodes (lost -8.6 in 2022), leave-one-out mostly negative.
+
+### 40. Contract sizing sensitivity
+
+- [x] Extend the [whole-contract study](../engine/RESEARCH_LOG.md) by replaying identical paths with cash just above and below each additional contract threshold. Perturb deposits, fees and assignment cash independently. **Result:** whole-contract QQQ wheel replay on the cached EOD chains (thresholds n x 100 x K0, n = 1..10, K0 = 212): moving start cash $200 across a threshold, fees 0 / 1.30, a +$1k deposit or -$1k assignment cash changes a median 2-6 of 288 orders (IS and OOS alike), and the paths fail to reconverge (10 agreeing orders) in 7-8 of 50 cases per rule; median |final equity diff| 0.48% (floor), worst assignment-cash case -2.7% and MaxDD -2.5 pts at q10. Below ~3 contracts the threshold dominates: 1 contract leaves 99% of cash idle after the first loss (CAGR 0.1%), 2 contracts 71%. [report](../engine/reports/ttt_40_contract_sizing.md)
+- [x] Count changed orders, idle cash, time until paths reconverge and worst drawdown differences. Compare a fixed cash reserve with simple rounding down. Require lower sensitivity without violating collateral limits. **Result:** a fixed 5% reserve is not less sensitive than rounding down (median |final diff| 0.60% vs 0.48%, max |MaxDD diff| 4.62 vs 4.13 pts) and idles 3-5 pts more cash (n >= 5: 12-18% vs 7-15%) for slightly lower CAGR (5.4-6.0 vs 5.4-6.2%) but shallower MaxDD (-14.4 to -15.9 vs -16.5 to -17.2); round-nearest halves the worst MaxDD difference (2.30 pts) but breaks collateral on 129-170 orders per path, so it is out. Keep rounding down. [report](../engine/reports/ttt_40_contract_sizing.md)
+
+### 41. Options liquidity deterioration
+
+- [x] Compare bid-ask spreads with the same underlying, delta, expiry bucket and time of day over the prior month. Remove crossed and stale quotes. Separate underlying volatility from changes in option liquidity. **Result (EOD part):** wheel bucket (0.20-delta 5-9 DTE put) median relative spread QQQ 2.7%, SPY 1.6%; liquidity residual (after IV, |return|, premium) mean-reverts next session (QQQ -0.35 / -0.77 log, passes). Same-time-of-day comparison still needs intraday chains (chain_5m not cached). [report](../engine/reports/ttt_41_liquidity.md)
+- [x] Test next-session realized volatility and execution cost against an implied-volatility-only model. Evaluate whether skipping unusually wide quotes improves net results after counting missed fills. **Result:** refuted for the wheel; wide QQQ residual does not predict next |r| beyond IV (t 1.2 / 2.6), half-spread cost only +0.01 / +0.03% notional higher, put P&L on wide days no different; waiting out wide days flips sign between halves (QQQ Sharpe 1.03 -> 0.32 IS, 0.62 -> 1.95 OOS). [report](../engine/reports/ttt_41_liquidity.md)
+
+### 42. Reporting delays and withdrawn guidance
+
+- [ ] Distinguish formal postponements, late-filing notices and guidance withdrawals from routine rescheduling in 32. Timestamp the first public notice and group repeated announcements into one episode. *Baseline NT 10-K refuted (RESEARCH_LOG 2026-12-15); guidance withdrawals need guidance data.*
+- [ ] Measure 1-, 5- and 21-session downside relative to matched distressed firms. Compare a temporary exclusion with the [late filing study](../engine/experiments/late_filing.py). Require fewer severe losses after accounting for rebound opportunities.
+
+### 43. Debt maturity pressure
+
+- [ ] Extract debt due within 12 months, unrestricted cash, trailing free cash flow and debt coupons from published filings. Compare the uncovered maturity amount with available refinancing rates at the filing date. *Blocked: no debt-maturity schedule.*
+- [ ] Match on industry, leverage and size. Compare subsequent 126-session drawdowns and equity issuance in rising and falling rate periods. Keep the measure only if it adds information beyond leverage alone.
+
+### 44. Customer concentration
+
+- [ ] Build dated supplier-customer links from disclosed revenue shares. Keep anonymous customers unassigned and expire stale relationships. Tag customer guidance cuts after each disclosure. *Blocked: no supplier-customer links.*
+- [ ] Compare 21-session reactions among suppliers with high and low disclosed exposure to the same customer. Require a consistent relationship with exposure after sector adjustment and excluding supplier earnings dates.
+
+### 45. Strategy capacity
+
+- [ ] Replay frozen orders at increasing portfolio sizes using trailing dollar volume, quoted depth and participation limits. Carry unfilled quantities forward only until signal expiry and count missed trades. *Largely answered: RESEARCH_LOG 2026-12-14 flagship cost/capacity sections.*
+- [ ] Plot net excess return, fill rate and days to liquidate by size. Report the first size at which net excess return disappears or the strategy cannot exit within its holding window. Repeat with lower depth during drawdowns.
+
+### 46. Signal expiration
+
+- [x] Replay each timestamped signal at the first executable price and after 1, 3, 5 and 10 sessions. Keep the original exit fixed in the primary test and repeat with a constant holding period to isolate entry timing. Record signals that expire before entry. **Result:** inconclusive; delays 1/3/5 no significant change, base swing-dip signal weak IS (t -0.1) / OOS +3.1 (t 2.2). [report](../engine/reports/ttt_46_signal_expiration.md)
+- [x] Plot paired net excess returns, drawdowns and sample counts by delay. Estimate the last delay with positive net excess return supported by the held-out confidence interval. Mark uncertain cases unresolved and compare capacity estimates from 45 with this window. **Result:** delay 10 fixed exit +3.0 (t 2.2) IS / +0.6 (t 0.4) OOS, no pass.
+
+## Experiments 47–52 from the overlay review
+
+The [overlay audit](wheel_audit.md) identified cases where order timing can change what the portfolio holds. Replay these studies offline under the same cost and held-out evaluation rules as experiments 32–46.
+
+### 47. Cost of waiting for settlement
+
+- [ ] Compare waiting for settlement, buying back before replacement and the historical same-day overlap as a simulation-only reference. Retain intraday quotes, assignments and outstanding collateral at each decision. *Blocked: needs intraday option quotes at each decision time and the live assignment and collateral history; only 16:15 EOD QQQ/SPY chains are cached.*
+- [ ] Report idle sessions, execution costs, peak obligations and next-day losses. Compare only policies that stay under the same aggregate cap. Separate near-strike expiries from comfortably out-of-the-money contracts.
+
+### 48. Protection gaps after a missed spread purchase
+
+- [ ] Record every intended protective spread purchase, missing leg, rejected order and first subsequent executable pair. Compare daily retries with waiting for the next scheduled trigger. Simulate consecutive outages during volatile weeks. *Blocked: needs order and rejection logs plus intraday quotes of both spread legs (to measure unprotected hours); none archived.*
+- [ ] Measure unprotected hours, worst market move during each gap, hedge cost and portfolio drawdown. Retain retries if they improve held-out downside protection after costs.
+
+### 49. Take-profit sensitivity to actual debit
+
+- [ ] For each spread retain the original midpoint, average fill, commissions and exit quotes. Compare the 4x midpoint trigger with 4x actual all-in debit using executable closing proceeds. *Blocked: needs fill records (average fill, commissions, partial fills) per spread; only EOD paper marks exist.*
+- [ ] Count disagreeing exits and compare realized profit, holding time and drawdowns after selling the hedge. Report partial fills separately. Label paper fills separately from observed executions.
+
+### 50. Competition for the same contract
+
+- [ ] Log cases where the wheel, calendar and protective spread want the same contract. Compare skipping the later trade, moving to an adjacent strike and reserving the contract for the hedge. Keep original risk limits. *Blocked: needs multi-strategy order logs (each strategy's intended contract); not archived.*
+- [ ] Compare missed protection, changes in delta, execution costs and portfolio results. Reject any policy that leaves ownership ambiguous or unintentionally offsets another strategy's position.
+
+### 51. Shortened trading sessions
+
+- [ ] Compare the early-close skip with a simulated decision 15 minutes before the actual close and a next-session decision. Use timestamped quotes and the exchange calendar. *Blocked: needs timestamped option quotes 15 minutes before the 13:00 close (intraday chains not cached); EOD half-day pricing is in [67](../engine/reports/ttt_67_short_sessions.md).*
+- [ ] Compare missed rolls, assignment exposure and execution costs with ordinary sessions matched for volatility and time to expiry. Report event counts and leave the rule unchanged if too few independent holidays are available.
+
+### 52. Double-calendar strike substitutions
+
+- [x] When the desired weekly strike is missing in the monthly chain, compare skipping with moving both expiries to the nearest common strike. Require identical strikes per side and a shared later expiry for both long legs. *Partial: the weekly 0.20-delta put strike is listed and quoted in the next monthly in 86% (QQQ) / 98% (SPY) of sessions ([63](../engine/reports/ttt_63_strike_pairs.md)).* **Result:** replaying the live D leg (0.15-delta double calendar, ~7 / ~30 DTE) over the cached QQQ EOD chains, the short strike is missing in the long expiry in 90 of 363 cycles (24.8%; IS 26.3%, OOS 22.7%); a nearest-common-strike substitute exists for all 90 (median move 0.31% of S), a shared later expiry for 66 (median -3 days). Substitutes earn less than exact trades (return on debit mean at mid 0.016, ex top 5 -0.003, vs exact 0.042 / 0.027; natural -0.024 strike, -0.040 expiry, OOS -0.125, vs exact -0.001) and no test passes: keep skipping. [report](../engine/reports/ttt_52_dcal_substitution.md)
+- [ ] Measure changes in initial delta, debit, bid-ask cost and worst weekly loss across calm and volatile weeks. Accept substitutions only within a predefined delta tolerance and the existing debit budget.
+
+## Experiments 53–60 from the accounting review
+
+Read the [accounting audit](accounting_audit.md) before comparing archived and regenerated reports. Start with 59 as a deterministic control, then run 53 and 57 to quantify uncertainty in the reported figures.
+
+### 53. Option valuation during quote outages
+
+- [x] Measure how intrinsic-only marks change reported risk relative to executable quotes. **Result:** intrinsic marks hide the open liability, not the curve risk: on the QQQ 0.20-delta weekly put book (ask - intrinsic) is 0.25-0.31% of strike on held days and 0.66-0.72% on >= 2% drop days (passes both halves, SPY same), while vol/VaR/MaxDD stay within ~10% and Omega is overstated 0.03-0.09; executable quote missing on 1.5% of held days. [report](../engine/reports/ttt_53_intrinsic_marks.md)
+
+### 54. Portfolio resilience to trading halts
+
+- [x] Test whether delayed liquidation changes which strategies survive a drawdown. **Result:** yes for the set, not for the outcome: with per-leg kill switches (k = 1.5/2/3 x IS 63-day std) a 1-5 session halt cancels 1-5 stops and moves others (Jaccard vs immediate 0.43-0.81; halt-window leg P&L q10 -0.09 to -0.80%, q90 up to +0.66%), the wheel is never stopped, and stack CAGR/Sharpe/Omega stay within 44.0-45.8 / 2.18-2.30 / 1.59-1.62 (no stops 45.28 / 2.31 / 1.62; MaxDD -10.3 to -12.5 vs -11.22), IS and OOS alike. [report](../engine/reports/ttt_54_delayed_liquidation.md)
+
+### 55. Earnings concentration across holdings
+
+- [ ] Test whether a shared event budget reduces losses when several issuers report together. *Blocked: needs single-stock option positions and chains around earnings; the wheel holds QQQ only.*
+
+### 56. Expiry concentration and cash demand
+
+- [x] Compare clustered and staggered expirations while holding initial option risk approximately constant. **Result:** staggering 0.20-delta cash-secured puts across 2-4 weekly expiries cuts the peak assignment cash demand per expiry date (max 106-111% of equity clustered vs 55% / 39% / 31% staggered-2/3/4w) and slightly softens the worst weeks (worst week -7.5 vs -9.1, -6.4 vs -7.4, -6.2 vs -6.5%; in the clustered book's worst 5% weeks 0.17-0.44 pts less loss, weekly corr 0.88-0.91), but does not improve return: clustered CAGR/Sharpe/Omega 8.9/1.04/1.35 (2w), 9.1/0.97/1.34 (3w), 5.5/0.60/1.20 (4w) vs staggered 6.9/0.83/1.25, 6.4/0.75/1.24, 5.5/0.67/1.20; no paired test passes. [report](../engine/reports/ttt_56_expiry_concentration.md)
+
+### 57. Dependence on the valuation clock
+
+- [ ] Find out whether apparent diversification comes from pricing the two books at different times. *Blocked: needs option quotes synchronized with the stock book's 16:00 close (cached chains are 16:15 EOD only; intraday chains not cached).*
+
+### 58. Cash-flow sequence risk
+
+- [x] Measure whether scheduled withdrawals force position reductions during recoveries. **Result:** not more than outside them: on the live stack ($100k / $250k / $1M, 4% or 8% a year) monthly withdrawals force a contract cut or share sale on 27-41% of recovery withdrawals vs 53-64% outside (shares are held less in recoveries, 33% vs 54% of sessions); recovery to the prior peak lengthens from median 12 to 16-24 sessions (max 150 -> 190-198), every drawdown is regained; CAGR 45.3 -> 43.4 (4%) / 41.3 (8%), Sharpe 2.31 -> 2.23 / 2.14, IS and OOS alike; yearly lumps deepen MaxDD to -13.1. A one-year cash reserve removes all forced reductions for 0.8-1.8 CAGR pts. [report](../engine/reports/ttt_58_withdrawals.md)
+
+### 59. Corporate-action invariance
+
+- [x] Verify that economically equivalent share and price representations lead to the same research conclusions. **Result:** holds for correct representations, fails for raw. Q5-Q1 momentum / 1m reversal / 52w-high on PIT top-500, 2020+: DB split-adjusted vs raw Polygon re-adjusted with Polygon splits give the same verdicts (rank corr 0.98-0.99; one rev month off by 58 pp from a split missing in the cache); a per-ticker price rescale is exactly invariant. Raw unadjusted prices flip IS momentum (-2.2 vs +0.02 pp/month) and add +-100 pp months. DB audit: 104 split dates, 0 unadjusted jumps. A $5 filter on adjusted prices misclassifies 2.4 names a month: price-level rules must use the traded price. [report](../engine/reports/ttt_59_corporate_actions.md)
+
+### 60. Cost of rejected orders
+
+- [ ] Quantify how frequently order rejection changes the portfolio path and masks implementation problems. *Blocked: no rejected-order logs.*
+
+## Experiments 61–68 on earnings and volatility
+
+Read the [earnings and volatility audit](event_volatility_audit.md) first. Start with 61 and 62 to verify the event labels. Run 63 before interpreting 64 so both estimates use the same eligible strikes.
+
+### 61. Earnings shock sensitivity to missing observations
+
+- [ ] Measure how missing reaction prices affect stress estimates and position eligibility. *Blocked: needs single-stock option chains around earnings (reaction-day quotes per issuer); only QQQ/SPY EOD chains are cached.*
+
+### 62. Uncertain announcement times
+
+- [x] Quantify how the before-open versus after-close assumption changes event windows and simulated decisions. **Result (stock part):** wrong window gives median 3.1-4.1 pt reaction error, sign flip about 50%; larger-move inference right 70-80%; option part needs ThetaData. [report](../engine/reports/ttt_62_announcement_timing.md)
+
+### 63. Strike availability and implied earnings moves
+
+- [x] Test whether choosing a nearby complete call-put pair introduces bias when the closest strike is incomplete. **Result (QQQ/SPY proxy):** closest strike incomplete in <= 0.04% of session-expiries; when forced, the next complete pair biases the implied move +0.2 to +0.7% of the move (substitute above S -0.7 to -1.3%, below S +1.7 to +2.3%, passes both halves); interpolating the bracketing straddles removes it. Single-stock earnings frequencies need single-stock chains. [report](../engine/reports/ttt_63_strike_pairs.md)
+
+### 64. Reliability of two-expiry event estimates
+
+- [x] Determine when the two-expiry variance estimate adds predictive information beyond the first straddle. **Result (QQQ/SPY proxy):** refuted; weekly front-vs-next-weekly excess variance adds nothing to the front straddle for front-window realized variance (no split passes; OOS MSE worse, B/A 1.02 QQQ, 1.12 SPY). Earnings version needs single-stock chains. [report](../engine/reports/ttt_64_two_expiry.md)
+
+### 65. Disagreement between American and European option models
+
+- [x] Identify contracts where the pricing model changes strike selection or rejects an otherwise plausible signal. **Result:** only with an ex-dividend date inside the ~7-DTE window (8% of sessions): tree-with-dividends vs plain BS moves the QQQ 0.20-delta put to a lower strike in 31% (SPY 76%) and the 0.50 call in 28% (SPY 58%), IV gaps -1.1 / +0.9 vol pts (SPY -2.6 / +2.3); otherwise picks change 0.1-2%. The changed picks do not differ in P&L (t < 2). It is the missing dividend, not early exercise. [report](../engine/reports/ttt_65_american_european.md)
+
+### 66. Volatility signal sensitivity to quote density
+
+- [x] Test whether adding more simultaneous contracts changes a signal even when the market has not changed. **Result:** yes, modestly; same 16:15 snapshot thinned to the $5 grid or a random half of strikes: 7-DTE ATM IV unbiased (t < 1) but |diff| 0.4-0.8 vol pts (q90 0.9-1.5), z > 1 IV signal flips on 1.8-3.4% of days (passes), IV/RV > 1.2 flips 2.4-4.0%. [report](../engine/reports/ttt_66_quote_density.md)
+
+### 67. Volatility around shortened sessions
+
+- [x] Measure sensitivity of same-day implied volatility to the time remaining until the actual expiry cutoff. **Result:** 14 XNYS half days; T to 13:00 instead of 16:00 raises IV of half-day expiries 1.07x at 1 DTE (+1.4 vol pts), 1.01x at 7 DTE, never changes the 0.20-delta strike (0/45); market prices less variance into half-day expiries (Q 0.70 vs 1.35 at 2 DTE, passes, Thanksgiving confounded); realized half sessions no different. [report](../engine/reports/ttt_67_short_sessions.md)
+
+### 68. Post-earnings volatility forecast recovery
+
+- [x] Measure how long a single earnings jump distorts volatility estimates used beyond the announcement. **Result (stock part):** jump inflates 20-day vol median 3% (p90 55%) for exactly 20 sessions; EWMA 9.6% falling to 2.7% by k=20; IV part needs ThetaData. [report](../engine/reports/ttt_68_post_earnings_vol.md)
+
+## Engineering work to support the experiments
+
+- [x] Create a shared experiment runner that saves registry entries and reproducible results. **Done (minimal):** `ttt_registry.run()` runs a study function, stamps params/commit/data version/dates, counts variants per hypothesis and writes the entry (test: `backend/test_ttt_registry.py`). [report](../engine/reports/ttt_8_registry.md)
+- [x] Compare duplicate root and backend scripts, then document the authoritative implementation for each workflow. **Done:** 91 same-named root/backend scripts; docker-compose mounts the root copy over `/app/<name>.py` for 89 of them, so the root file is authoritative (85 backend copies are empty placeholders, 4 differ and the root is the newer superset, 2 identical). [report](../engine/reports/ttt_eng_duplicate_scripts.md)
+- [x] Add a root README covering architecture, data dependencies and common commands. **Done:** [README](../README.md).
+- [x] Update the [engine README](../engine/README.md) to distinguish research, replay and live capabilities. **Done:** new 'Research, replay and live' section at the top.
+- [x] Flag stale marks in forward scoring and distinguish missing quotes from confirmed delistings. Report sensitivity to unresolved recovery values. **Done (minimal):** [forward_marks.py](../backend/forward_marks.py) classifies each missing mark as stale / confirmed delisted (DelistedCompany) / missing and re-scores at recovery 0 / 50 / 100% of the last close; forward_score.py unchanged (test: `backend/test_forward_marks.py`).
+- [x] Add regression cases for duplicate ETF picks, execution timing, financing and partial reporting periods. **Done:** [test_ttt_regressions.py](../backend/test_ttt_regressions.py), 6 cases (same ETF twice = one pick with summed weight, after-close record enters next session, event book enters the close after the signal, cash earns 0 and exposure > 1 rejected, open month flagged, partial-period metrics).
+- [x] Track all tested variants per hypothesis, apply multiple-testing controls and reserve an untouched evaluation period. **Done (minimal):** registry keeps every variant per hypothesis, BH across a hypothesis family, and refuses runs that touch the holdout (2026-12-01 onward: every existing study already used data through 2026-11-30, so only forward data is untouched). [report](../engine/reports/ttt_8_registry.md)

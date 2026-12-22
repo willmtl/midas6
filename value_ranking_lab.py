@@ -45,7 +45,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)  # base 1: a first-period loss counts
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
@@ -85,7 +85,7 @@ def build():
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
     shares, equity, ni, debt, opinc, cash, rev, fcf = map(R, (shares, equity, ni, debt, opinc, cash, rev, fcf))
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-reported shares (no future-split leak)
     ev = mktcap + debt.fillna(0) - cash.fillna(0)
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
     trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
@@ -127,11 +127,11 @@ def build():
                 use = [c for c in use if c in mp.columns and pd.notna(mp.loc[date, c])]
                 pick = mp.loc[date, use].idxmin() if use else None
                 if pick is not None:
-                    r = _ret_delist(px[pick], date, ndate)
+                    r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         slot.append(float(r)); continue
                 if fallback and etf in etf_m.columns:
-                    er = _ret_delist(etf_m[etf], date, ndate)
+                    er = _ret_delist(etf_m[etf], date, ndate, daily=etf_daily[etf]["Close"] if etf in etf_daily else None)
                     if er is not None and np.isfinite(er):
                         slot.append(float(er))
             if slot:

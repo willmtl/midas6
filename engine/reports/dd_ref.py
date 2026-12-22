@@ -17,7 +17,7 @@ for tk in T[2:]:
     for k, c in V.items():
         e, log = wheel(bt, tk, c, True, dte=7, exp_same=True)
         s = stats(e)
-        res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, s['cagr 2020-22'] * 100, s['cagr 2023+'] * 100, c.mean() * 100)
+        res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, s['cagr 2020-22'] * 100, s['cagr 2023+'] * 100, c.reindex(bt.sessions).fillna(False).mean() * 100)   # % of backtest sessions, not since 2019
     print(tk, 'done', flush=True)
 df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '20-22', '23+', 'signal %days']).T
 df.to_csv('engine/reports/dd_ref.csv')

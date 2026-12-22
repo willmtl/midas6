@@ -38,11 +38,12 @@ def load(path):
 def run():
     files = {}
     for p in sorted(Path(data.ROOT, 'bars').glob('*.parquet')):   # longest history per ticker
-        tk, start = p.stem.split('_')[:2]
-        if tk not in files or start < files[tk].stem.split('_')[1]:
-            files[tk] = p
+        tk, start, end = p.stem.split('_')[:3]
+        span = pd.Timestamp(end) - pd.Timestamp(start)
+        if tk not in files or span > files[tk][1]:
+            files[tk] = (p, span)
     with cf.ProcessPoolExecutor(8) as ex:
-        df = pd.concat([r for r in ex.map(load, files.values(), chunksize=50) if r is not None], ignore_index=True)
+        df = pd.concat([r for r in ex.map(load, [v[0] for v in files.values()], chunksize=50) if r is not None], ignore_index=True)
     spy = df[df.tk == 'SPY'].set_index('day').cc
     df['vs_spy'] = df.cc - df.day.map(spy)
     df['wb'] = wick_bucket(df.w)

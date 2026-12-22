@@ -41,7 +41,8 @@ print(f"universe {len(universe)} (covered {len(covered)} + delisted {len(deliste
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"])
 spy["date"] = pd.to_datetime(spy["date"]); spy = spy.set_index("date")["close"].astype(float).sort_index()
-cal = spy.index[spy.index >= pd.Timestamp(START)]
+cal = spy.index                                                   # FULL calendar from 2014-06 so 252d/200d warmups sit BEFORE START
+in_win = pd.Series(cal >= pd.Timestamp(START), index=cal)       # events only fire from START on
 spy_bull = (spy > spy.rolling(200).mean()).reindex(cal)          # regime: SPY above its 200d MA
 spy_c = spy.reindex(cal)
 spy_fwd = {h: spy_c.shift(-h) / spy_c - 1.0 for h in HORIZONS}
@@ -85,27 +86,28 @@ for i in range(0, len(universe), BATCH):
         liq = (dvol20 >= DVOL_FLOOR) & (c > 5.0)                  # liquid AND >$5 (kills penny junk + most bad bars)
         up = ret1 > 0
         for name, st in state.items():
-            fire = st & (~st.shift(1).fillna(False)) & liq & c.notna()   # EDGE-trigger: the day it crosses into capitulation
+            fire = st & (~st.shift(1).fillna(False)) & liq & c.notna() & in_win   # EDGE-trigger: the day it crosses into capitulation
             for d in cal[fire.reindex(cal).fillna(False).values]:
                 pos = cal.get_loc(d)
                 rec = {"ticker": tk, "date": d, "trig": name, "delisted": is_delisted,
                        "bull": bool(spy_bull.get(d, False))}
-                # entry A = buy-the-drop (at close of trigger day); entry B = wait-for-turn (first up-day within 5d)
+                # entry A = buy-the-drop (trigger known at its close -> enter the NEXT session's close);
+                # entry B = wait-for-turn (first up-day within 5d, likewise entered the session after the turn)
                 turn_pos = None
                 for k in range(1, 6):
                     if pos + k < len(cal) and bool(up.get(cal[pos + k], False)):
                         turn_pos = pos + k; break
                 ok = False
                 for h in HORIZONS:
-                    base = c.get(d)
-                    ev = c_ff.get(cal[pos + h]) if pos + h < len(cal) else np.nan
+                    base = c.get(cal[pos + 1]) if pos + 1 < len(cal) else np.nan
+                    ev = c_ff.get(cal[pos + 1 + h]) if pos + 1 + h < len(cal) else np.nan
                     if pd.notna(base) and pd.notna(ev):
-                        rec[f"A{h}"] = clip(ev / base - 1.0 - spy_fwd[h].get(d, 0.0)); ok = True
+                        rec[f"A{h}"] = clip(ev / base - 1.0 - spy_fwd[h].get(cal[pos + 1], 0.0)); ok = True
                     else:
                         rec[f"A{h}"] = np.nan
-                    if turn_pos is not None and turn_pos + h < len(cal):
-                        tb = c.get(cal[turn_pos]); tv = c_ff.get(cal[turn_pos + h])
-                        rec[f"B{h}"] = clip(tv / tb - 1.0 - spy_fwd[h].get(cal[turn_pos], 0.0)) if pd.notna(tb) and pd.notna(tv) else np.nan
+                    if turn_pos is not None and turn_pos + 1 + h < len(cal):
+                        tb = c.get(cal[turn_pos + 1]); tv = c_ff.get(cal[turn_pos + 1 + h])
+                        rec[f"B{h}"] = clip(tv / tb - 1.0 - spy_fwd[h].get(cal[turn_pos + 1], 0.0)) if pd.notna(tb) and pd.notna(tv) else np.nan
                     else:
                         rec[f"B{h}"] = np.nan
                 if ok:

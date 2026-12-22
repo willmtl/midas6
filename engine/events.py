@@ -2,6 +2,7 @@
 trading sessions relative to the report session (session 0 = first session trading on the news:
 the report date if before the open, the next session if after the close)."""
 import bisect
+import exchange_calendars as xc
 import numpy as np
 import pandas as pd
 from engine import vol
@@ -12,13 +13,32 @@ MONITOR, EXPIRE_BEFORE, NO_NEW, OBSERVE, REVERSAL_ONLY, NORMAL = (
 
 def report_sessions(reports, sessions):
     """reports: iterable of (date, 'BeforeMarket'|'AfterMarket'|None). sessions: sorted trading dates.
-    Unknown timing is treated as after the close (the more conservative choice for selling options)."""
+    Unknown timing is treated as after the close. At the left boundary use the
+    preceding US trading session to distinguish an overnight release from an old report."""
+    if not len(sessions):
+        return []
     out = []
+    first = sessions[0]
+    previous = None
     for d, when in reports:
+        if pd.isna(d):
+            continue
         d = pd.Timestamp(d).date()
+        before = isinstance(when, str) and when.strip().lower().startswith(("before", "bmo", "pre"))
+        if d < first:
+            # Only the immediately preceding close or a non-session in between
+            # can produce a reaction on the first observed trading day.
+            if previous is None:
+                cutoff = pd.Timestamp(first) - pd.Timedelta(days=1)
+                cal = xc.get_calendar("XNYS")
+                if not cal.first_session <= cutoff <= cal.last_session:
+                    cal = xc.get_calendar("XNYS", start=cutoff - pd.Timedelta(days=31), end=cutoff + pd.Timedelta(days=1))
+                previous = cal.date_to_session(cutoff, direction="previous").date()
+            if d < previous or (d == previous and before):
+                continue
         i = bisect.bisect_left(sessions, d)
-        if i < len(sessions) and (sessions[i] > d or not (isinstance(when, str) and when.lower().startswith(("before", "bmo", "pre")))):
-            i += 1 if sessions[i] == d else 0
+        if i < len(sessions) and sessions[i] == d and not before:
+            i += 1
         if i < len(sessions):
             out.append(i)
     return sorted(set(out))
@@ -30,7 +50,10 @@ class EventRisk:
         close: split-adjusted closes on `sessions` (for the historical reaction moves)."""
         self.sessions, self.idx, self.cfg = sessions, sorted(report_idx), cfg
         c = None if close is None else np.asarray(close, float)
-        self.moves = {} if c is None else {i: c[i] / c[i - 1] - 1 for i in self.idx if i > 0}
+        self.moves = {} if c is None else {
+            i: c[i] / c[i - 1] - 1 for i in self.idx
+            if i > 0 and 0 < c[i - 1] < np.inf and 0 < c[i] < np.inf
+        }
 
     def to_next(self, i):
         return self._rel(i)[0]
@@ -96,13 +119,19 @@ def implied_event_move(g, S, day, report_day, rate):
     mid / S in the first expiry trading on the report; event move = sqrt of the variance that expiry carries
     above the second one, assuming one diffusive vol across both (sigma1^2 T1 = s^2 T1 + e, same for T2)."""
     out = []
-    for e in sorted(x for x in g.expiration.unique() if x >= report_day)[:2]:
-        h = g[(g.expiration == e) & (g.bid > 0)]
-        k = h.strike.iloc[(h.strike - S).abs().argmin()] if len(h) else None
-        c, p = h[(h.strike == k) & (h.right == "C")], h[(h.strike == k) & (h.right == "P")]
-        if c.empty or p.empty:
+    if not 0 < S < np.inf:
+        return np.nan, np.nan
+    for e in sorted(x for x in g.expiration.unique() if x >= report_day and x > day)[:2]:
+        h = g[(g.expiration == e) & (g.bid > 0) & (g.ask >= g.bid) & np.isfinite(g.ask)
+              & (g.strike > 0) & np.isfinite(g.strike)]
+        common = set(h.loc[h.right == "C", "strike"]) & set(h.loc[h.right == "P", "strike"])
+        if not common:
             break
-        mc, mp = (c.bid.iloc[0] + c.ask.iloc[0]) / 2, (p.bid.iloc[0] + p.ask.iloc[0]) / 2
+        # Lower strike wins exact distance ties. Duplicate quotes use the median mid.
+        k = min(common, key=lambda strike: (abs(strike - S), strike))
+        pair = h[h.strike == k]
+        mids = ((pair.bid + pair.ask) / 2).groupby(pair.right).median()
+        mc, mp = mids["C"], mids["P"]
         T = (e - day).days * 86400 / vol.YEAR_SECONDS
         iv = vol.implied_vol(np.array([mp]), S, np.array([k]), np.array([T]), "P", rate)[0]
         out.append(((mc + mp) / S, iv, T))

@@ -37,11 +37,11 @@ REP = [
      "        cash, short, long, bcs, cool = extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log)\n"
      "        if exit is not None and sh and short is None"),
     ('"C" if (rt or calls.get(d, False)) and', '"C" if (rt or calls.get(d, False)) and i >= aw + CWAIT and'),
-    ("                if row is not None:\n                    n = sh // 100 if right == \"C\" else",
+    ("                if row is not None:\n                    n = ch[1] if ch is not None else sh // 100 if right == \"C\" else",
      "                if row is not None and right == \"P\":\n"
      "                    row, ck = phook(t, bt, f, row, ck)\n"
      "                if row is not None:\n"
-     "                    n = (sh // 100 if NDT is None else ncalls(sh, row)) if right == \"C\" else"),
+     "                    n = ch[1] if ch is not None else (sh // 100 if NDT is None else ncalls(sh, row)) if right == \"C\" else"),
     ('long = dict(strike=w.strike, n=n, exp_s=short["exp_s"])',
      'long = dict(strike=w.strike, n=n, exp_s=short["exp_s"], expiration=w.expiration, right="P")'),
     ('* 100 * long["n"] if long else 0)\n',
@@ -101,7 +101,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
     if WH.CBACK is not None and short and short["right"] == "C" and not calls.get(d, False) and S[d] < short["strike"]:
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask < WH.CBACK * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; log.append((d, "bought C")); L.setdefault("cb", []).append((d, short["strike"], short["exp_s"]))
                 short = None
@@ -114,7 +114,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
     if WH.PSTOP and short and short["right"] == "P":
         q = WH.quote(t, bt, d, short)
         if q is not None and q.ask >= WH.PSTOP[0] * short["bid"]:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None:
                 cash -= mid(qf) * 100 * short["n"]; L.setdefault("stop", []).append(d); log.append((d, "stopped P"))
                 short = None; cool = i + 1 + WH.PSTOP[1]
@@ -125,7 +125,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, long, bcs, cool, log):
             g = c[(c.dte == e) & (c.bid > 0)]
             if abs(e - 7) <= 3 and len(g):
                 a, b = g.iloc[(g.delta - 0.30).abs().argmin()], g.iloc[(g.delta - 0.15).abs().argmin()]
-                if b.strike > a.strike:
+                if b.strike > a.strike and pd.Timestamp(a.expiration) <= sess[-1]:   # expiry past the data end: skip (no settle at the last close)
                     n = max(1, int(WH.BCS * cash / ((b.strike - a.strike) * 100)))     # max loss = BCS x cash
                     cr = (mid(a) - mid(b)) * 100 * n - 2 * FEE * n
                     k = np.searchsorted(sess, a.expiration, side="right") - 1
@@ -170,7 +170,9 @@ def touch_test(bt, log):
     r20 = S.pct_change().rolling(20).std() * 252 ** .5
     rows = []
     for _, x in p.iterrows():
-        end = x.get("end") if isinstance(x.get("end"), pd.Timestamp) else x.exp
+        if x.exp > S.index[-1]:                                         # expiry past the data end: outcome unknown
+            continue
+        end =x.get("end") if isinstance(x.get("end"), pd.Timestamp) else x.exp
         w = lo[(lo.index > x.f) & (lo.index <= end)]
         se = S[S.index <= x.exp].iloc[-1]
         T = max((x.exp - x.f).days, 1) / 365
@@ -191,7 +193,9 @@ def touch_test(bt, log):
     hi = pd.Series(False, bt.t["QQQ"].close.index)
     cut = df.pt.quantile(2 / 3)
     sig = pd.Series(2 * ncdf(np.log(1 - 0.012) / (r20 * (7 / 365) ** .5)), r20.index)     # day-level odds at a typical 0.20-delta 1.2% OTM strike
-    hi |= (sig > cut).reindex(hi.index, fill_value=False)
+    cx = df.set_index("f").pt.expanding(20).quantile(2 / 3).shift(1)                   # gate cutoff from earlier puts only
+    cx = cx[~cx.index.duplicated(keep="last")].reindex(sig.index, method="ffill")
+    hi |= (sig > cx).reindex(hi.index, fill_value=False)
     print(f"  gate: top-tercile cutoff {cut:.2f} = 20d RV above {(sig > cut).groupby(sig > cut).size().get(True, 0)} sessions")
     return hi
 
@@ -221,9 +225,9 @@ def breadth_test(bt, e0):
             if abs(e - 30) > 7 or len(g) < 4:
                 continue
             a, b = g.iloc[(g.delta.abs() - 0.40).abs().argmin()], g.iloc[(g.delta.abs() - 0.20).abs().argmin()]
-            if b.strike >= a.strike:
+            if b.strike >= a.strike or pd.Timestamp(a.expiration) > S.index[-1]:   # no settlement past the data end
                 continue
-            deb = mid(a) - mid(b) + 2 * FEE / 100
+            deb =mid(a) - mid(b) + 2 * FEE / 100
             se = S[S.index <= a.expiration].iloc[-1]
             pay = max(a.strike - se, 0) - max(b.strike - se, 0)
             tr.append(dict(d=f, r=pay / deb - 1, q=se / S[f] - 1, end=a.expiration)); busy = pd.Timestamp(a.expiration)
@@ -368,7 +372,7 @@ def main():
                 run(bt, f"wing -{w * 100:.0f}%, sold under {th:.2f} delta", wing=(w, on), WSELL=th)
                 ws = pd.DataFrame(L.get("ws", []))
                 if len(ws):
-                    lost = sum(max(x.k - S[x.exp_s], 0) * 100 * x.n for x in ws.itertuples())
+                    lost = sum(max(x.k - S[x.exp_s], 0) * 100 * x.n for x in ws.itertuples() if x.exp_s in S.index)   # expiry past the data end: still open, not counted
                     print(f"      {len(ws)} wings sold, recovered ${ws.bid.sum():,.0f}, payout given up ${lost:,.0f}")
 
 

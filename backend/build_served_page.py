@@ -10,7 +10,7 @@ d = json.load(open(VIZ))
 TK = d.get("ticker", "META"); P = d["params"]; trades = d["trades"]
 b64 = base64.b64encode(open(PNG, "rb").read()).decode()
 
-# ---- stats (full history)
+# ---- stats (trades entered in the viz window: btc_live_viz.py writes trades = vtrades, entry >= START)
 closed = [t for t in trades if not t.get("open")]
 rets = [t["ret_pct"] for t in closed]
 wins = [r for r in rets if r > 0]; losses = [r for r in rets if r <= 0]
@@ -26,7 +26,7 @@ for r in rets:
 compound_pct = (compound - 1) * 100
 profit_factor = (sum(wins) / abs(sum(losses))) if losses else float("inf")
 
-# ---- rows (full history, with running cumulative)
+# ---- rows (viz window, with running cumulative)
 rows = []; cum = 1.0
 for t in trades:
     rp = t["ret_pct"]; cls = "pos" if rp > 0 else "neg"
@@ -51,10 +51,10 @@ stats = "".join([
     stat(n, "round-trips"),
     stat(f"{100*nw/n:.0f}%" if n else "–", "win rate"),
     stat(f"{nw}/{n}", "winners"),
-    stat(f"+{compound_pct:,.0f}%", "compounded", "pos" if compound_pct > 0 else "neg"),
+    stat(f"{compound_pct:+,.0f}%", "compounded", "pos" if compound_pct > 0 else "neg"),
     stat(f"+{avg_win:.1f}%", "avg win", "pos"),
     stat(f"{avg_loss:.1f}%", "avg loss", "neg"),
-    stat(f"+{best:.1f}%", "best", "pos"),
+    stat(f"{best:+.1f}%", "best", "pos" if best > 0 else "neg"),
     stat(f"{worst:.1f}%", "worst", "neg"),
     stat(f"{avg_hold:.0f}d", "avg hold"),
     stat(f"{profit_factor:.2f}", "profit factor"),
@@ -92,7 +92,7 @@ tbody tr:hover td{{background:#1a1e2a}}
 .pos{{color:var(--grn)}} .neg{{color:var(--red)}}
 </style></head><body><div class="wrap">
 <h1>Sortino-RSI Technique &mdash; {TK}</h1>
-<p class="sub">Buy when price is in an uptrend (RSI-20 of the HIGH &gt; {P['green']:.0f}) and downside-adjusted outperformance vs SPY
+<p class="sub">Buy when price is in an uptrend (RSI-20 of the CLOSE &gt; {P['green']:.0f}) and downside-adjusted outperformance vs SPY
 turns up from a dip: the RSI-14 of the (smoothed) rel-Sortino crossing up its SMA-{P['sma']} while below {P['gate']:.0f} <b>arms</b> the entry for {P.get('arm_win', 5)} bars, and the buy fires when price confirms green (RSI-20 on Close &gt; {P['green']:.0f}) within that window. Exit when the uptrend color goes red
 (RSI-20 &lt; {P['red']:.0f}). Shaded bands = time in position.</p>
 <div class="rule">
@@ -104,7 +104,7 @@ turns up from a dip: the RSI-14 of the (smoothed) rel-Sortino crossing up its SM
   <span class="chip">exit = color turns red</span>
 </div>
 
-<div class="card"><h2>Full-history trade stats</h2><div class="grid">{stats}</div></div>
+<div class="card"><h2>Trade stats, entries from {d['dates'][0]}</h2><div class="grid">{stats}</div></div>
 
 <div class="card"><h2>Signal &amp; indicators</h2>
 <img src="data:image/png;base64,{b64}" alt="{TK} Sortino-RSI chart"></div>

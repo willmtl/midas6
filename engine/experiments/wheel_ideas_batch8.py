@@ -44,8 +44,8 @@ REP = [
      '''log.append((f, "sold " + right, row.strike, row.bid, row.expiration, n))'''),
     ('''        if exit is not None and sh''',
      '''        if BLKX is not None and short and short["right"] == "P" and BLKX.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
-            qf = quote(t, bt, sess[i + 1], short)
-            if qf is not None and (not BLKX_LOSS or qf.ask > short["bid"]):
+            qf, q0 = fquote(t, bt, sess[i + 1], short), fquote(t, bt, d, short)   # losing = at d's close (qf is tomorrow's fill)
+            if qf is not None and (not BLKX_LOSS or (q0 is not None and q0.ask > short["bid"])):
                 cash -= (qf.ask - fill * (qf.ask - qf.bid) + FEE / 100) * 100 * short["n"]; short = None; log.append((d, "blk"))
         if exit is not None and sh'''),
 ]
@@ -112,6 +112,8 @@ def puts(log):
                 p["end"], p["how"] = nxt(m[0]), m[1]; break
             if m[1] == "assigned":
                 p["how"] = "assigned"; break
+        if p["how"] == "expiry" and pd.Timestamp(p["exp"]) > SESS[-1]:
+            continue   # still open at the data end: not settled
         out.append(p)
     return out
 
@@ -257,6 +259,8 @@ def defend(e0, log):
                 if S[d] > p["K"] * (1 + th) or f is None or SESS.get_loc(p["es"]) - SESS.get_loc(d) < 2 or f >= p["end"]:
                     continue
                 es, K, n = p["es"], p["K"], p["n"]
+                if p["end"] < es:                                         # base left the put early (roll): hold-to-expiry P&L does not apply
+                    break
                 hold = -max(K - S[es], 0)
                 qc = T.quote(f, "P", K, p["exp"])
                 sf = surf_at(f, "P", (p["exp"] - f).days + 7, (p["exp"] - f).days + 4, (p["exp"] - f).days + 10)
@@ -296,6 +300,8 @@ def backsp(e0):
                 continue
             a, b = nearest(g, "delta", 0.50), nearest(g, "delta", 0.25)
             if b.strike <= a.strike:
+                continue
+            if pd.Timestamp(a.expiration) > SESS[-1]:   # expiry past the data end: no settlement close
                 continue
             es = exp_s(a.expiration); ST = S[es]; busy = es
             for fl, tag in ((0.5, "mid"), (0.0, "nat")):
@@ -479,7 +485,7 @@ def day(e0):
         for lab, h0, h1, q1, b1 in (("day", "10:00", "15:55", q, b), ("night", "15:55", "10:00", c5(n1, exp), bars5(n1))):
             if q1 is None or b1 is None or "09:55" not in b1.index:
                 continue
-            S0 = b.loc["09:55"].close if h0 == "10:00" else b.close.iloc[-1]
+            S0 = b.loc["09:55"].close if h0 == "10:00" else b.loc[:"15:50"].close.iloc[-1]   # bar ending 15:55, not the 16:00 close
             ks = spread_at(q, h0, S0, d, exp, BT.rate[d])
             if ks is None:
                 continue

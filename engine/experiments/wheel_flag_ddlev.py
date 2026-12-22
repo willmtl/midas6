@@ -1,5 +1,5 @@
-"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) (h 1.0) levered x1.3 / x1.4 (5%/yr on the
+borrowed L-1), cut to x1.0 while the levered book is more than 3/5/8% under its peak (decided at the close for the next day); frames as wheel_flag_hedge."""
 import json
 import pandas as pd
 from engine import data
@@ -7,6 +7,7 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -84,7 +85,7 @@ for name, d, a in (("no add", 0, 0),):
     rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    ir0 = total_return("IWM", "2014-01-01")[0].pct_change().reindex(rw.index).fillna(0)   # total return: the short hedge pays IWM dividends
     rf = rf - 1.0 * ex * (ir0 + 0.005 / 252)
     hb = mix(0.8, rw.index.to_period("Y-DEC"))
     def ddlev(hi, lo, th):
@@ -100,10 +101,10 @@ for name, d, a in (("no add", 0, 0),):
         books[f"x1.3, x1.0 when dd>{int(th*100)}%"] = ddlev(1.3, 1.0, th)
         books[f"x1.4, x1.0 when dd>{int(th*100)}%"] = ddlev(1.4, 1.0, th)
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
         o = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+            st = stats(e[sl] if sl.start is None else e["2022-12-30":])
             o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:26s} {' | '.join(o)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; IWM h 1.0 on flagship; lev decided at close for next day")

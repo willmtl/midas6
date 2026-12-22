@@ -49,8 +49,8 @@ REP = [
      '''log.append((d, "called away")); xp = False; cash -= buy_cs(t, bt, d, cash + sh * S[d], cs, sess, i) if CSPREAD else 0'''),
     ('''                if qf is not None:\n                    cash -= (qf.ask - fill''',
      '''                if qf is not None and hurdle(t, bt, sess[i + (not same)], short, qf):\n                    cash -= (qf.ask - fill'''),
-    ('''n = sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))''',
-     '''n = max(1, int(sh // 100 * CALLFRAC)) if right == "C" else size(int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100)), row, cash, f, bt)'''),
+    ('''sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))''',
+     '''max(1, int(sh // 100 * CALLFRAC)) if right == "C" else size(int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100)), row, cash, f, bt)'''),
     ('''* 100 * long["n"] if long else 0)\n''',
      '''* 100 * long["n"] if long else 0) + sum((max(S[d] - c["k1"], 0) - max(S[d] - c["k2"], 0)) * 100 * c["n"] for c in cs)\n'''),
 ]
@@ -239,7 +239,7 @@ def fund_test(bt, phis=(0.25, 0.5, 1.0)):
         P2 = p.iloc[(p.delta.abs() - 0.20).abs().argmin()]; P1 = near(p, P2.name * 0.97)
         C1 = c.iloc[(c.delta - 0.30).abs().argmin()]; C2 = near(c, C1.name * 1.02)
         k = np.searchsorted(sess, P2.expiration, side="right") - 1
-        if P1.name >= P2.name or C2.name <= C1.name or k <= i:
+        if P1.name >= P2.name or C2.name <= C1.name or k <= i or pd.Timestamp(P2.expiration) > pd.Timestamp(sess[-1]):   # expiry past the data end
             i += 1; continue
         S = t.close[sess[k]]
         pay_p = -(max(P2.name - S, 0) - max(P1.name - S, 0)); pay_c = max(S - C1.name, 0) - max(S - C2.name, 0)
@@ -261,7 +261,7 @@ def fund_test(bt, phis=(0.25, 0.5, 1.0)):
         r = g.set_index("d").r
         for f in (0.1, 0.2):
             e = (1 + f * r).cumprod(); yrs = (r.index[-1] - r.index[0]).days / 365.25
-            s = f"risk {f:.0%}: CAGR {(e.iloc[-1] ** (1 / yrs) - 1) * 100:6.2f} DD {((e / e.cummax()) - 1).min() * 100:6.1f}"
+            s = f"risk {f:.0%}: CAGR {(e.iloc[-1] ** (1 / yrs) - 1) * 100:6.2f} DD {((e / e.cummax().clip(lower=1)) - 1).min() * 100:6.1f}"
             print(f"  {how} {'call spread alone' if phi < 0 else 'put spread alone' if phi == 0 else f'+ call spread {phi:.0%} of credit':28s} mean {r.mean() * 100:+.2f}% t {tstat(r):5.2f} "
                   f"Sharpe {r.mean() / r.std() * 52 ** .5:5.2f} 2020-22 {r[:'2022'].mean() * 100:+.2f}% 2023+ {r['2023':].mean() * 100:+.2f}% 2022 {r['2022'].mean() * 100:+.2f}%  {s}")
 
@@ -282,7 +282,7 @@ def straddle_test(bt):
         if K not in c.index:
             continue
         k = np.searchsorted(sess, p.loc[K].expiration, side="right") - 1
-        if k <= sess.get_loc(d) or k >= len(sess):
+        if k <= sess.get_loc(d) or pd.Timestamp(p.loc[K].expiration) > sess[-1]:   # expiry past the data end
             continue
         pay = abs(t.close[sess[k]] - K)
         cm, ca = mid(p.loc[K]) + mid(c.loc[K]), p.loc[K].ask + c.loc[K].ask

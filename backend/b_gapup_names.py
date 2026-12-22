@@ -29,7 +29,7 @@ for tk, df in daily.items():
     for i, v in enumerate(sig.values):
         if not v or dvol.iloc[i] < DVOL:
             continue
-        for j in range(i, min(i + WIN, len(idx))):
+        for j in range(i + 1, min(i + 1 + WIN, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         allowed[tk] = s

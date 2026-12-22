@@ -32,13 +32,13 @@ def quarter(q, code="P"):
         t = t[t.TRANS_CODE == code].assign(value=lambda x: pd.to_numeric(x.TRANS_SHARES, errors="coerce") * pd.to_numeric(x.TRANS_PRICEPERSHARE, errors="coerce"))
         t["shares"], t["owned"] = (pd.to_numeric(t[c], errors="coerce") for c in ("TRANS_SHARES", "SHRS_OWND_FOLWNG_TRANS"))
         t = t.groupby("ACCESSION_NUMBER").agg(value=("value", "sum"), shares=("shares", "sum"), owned=("owned", "max")).reset_index()
-        d = t.merge(s[s.DOCUMENT_TYPE.isin(["4", "4/A"])], on="ACCESSION_NUMBER").merge(o, on="ACCESSION_NUMBER")
+        d = t.merge(s[s.DOCUMENT_TYPE == "4"], on="ACCESSION_NUMBER").merge(o, on="ACCESSION_NUMBER")
         d = d.rename(columns={"ACCESSION_NUMBER": "acc", "FILING_DATE": "filed", "ISSUERTRADINGSYMBOL": "ticker", "RPTOWNERCIK": "owner"})
         d["filed"] = pd.to_datetime(d.filed, format="%d-%b-%Y", errors="coerce")
         d["ticker"] = d.ticker.str.upper().str.strip()
         d["plan"] = d.get("AFF10B5ONE", pd.Series(index=d.index, dtype=str)).map({"1": True, "true": True, "0": False, "false": False})
         return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"] + (["plan"] if code == "S" else [])]
-    return data._cached(f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}", build)
+    return data._cached((f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}") + "_no4a", build)   # _no4a: caches before it counted 4/A twice
 
 
 def events(b, c=CLUSTER):
@@ -58,6 +58,9 @@ def book(e, hold, sess, cl, op):
     r, busy = pd.Series(0.0, index=sess), np.zeros(len(sess), int)
     for x in e[e.i + hold < len(sess)].sort_values(["d_in", "filed"]).itertuples():
         a, z = x.i, x.i + hold
+        c = cl[x.ticker].iloc[a:z + 1]
+        if c.isna().any() and c.iloc[c.isna().values.argmax():].notna().any():   # split hole mid-hold: unadjusted closes jump
+            continue
         if busy[a:z + 1].max() >= K:
             continue
         busy[a:z + 1] += 1
@@ -66,6 +69,11 @@ def book(e, hold, sess, cl, op):
         dr[0] -= COST; dr[-1] -= COST
         r.iloc[a:z + 1] += np.nan_to_num(dr) / K
     return r
+
+
+def eq(r):
+    """equity with a 1.0 base at the prior session (stats() measures CAGR / DD from equity[0])."""
+    return pd.concat([pd.Series([1.0], [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])
 
 
 def main():
@@ -97,7 +105,7 @@ def main():
                 x = e[(e.officer | (not off)) & e.dvol.between(lo, hi)]
                 for hold in (5, 21, 63):
                     r = book(x, hold, sess, cl, op)
-                    a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                    a_, b_ = stats(eq(r[:"2020-12-31"])), stats(eq(r["2021-01-01":]))
                     key = (c, off, size, hold)
                     books[key] = r
                     rows.append(dict(cluster=c, officer=off, size=size, hold=hold, n=len(x), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
@@ -105,7 +113,7 @@ def main():
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     pd.set_option("display.width", 200)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
+    m = stats(eq(spy["2021-01-01":]))
     print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}; IS-best cell OOS: {t.iloc[0][['oos_cagr', 'oos_sh', 'oos_dd']].to_dict()}")
 
 if __name__ == "__main__":

@@ -243,6 +243,8 @@ def biddelta_test(bt, log):
     print("\n== 7 0.20 put by bid-IV delta vs mid-IV delta, same chain (base sale days)")
     t, sess = bt.t["QQQ"], bt.sessions; out = []
     for f, _, k, _, exp in sales(log):
+        if pd.Timestamp(exp) > pd.Timestamp(sess[-1]):   # expiry past the data end: no settlement close
+            continue
         g = t.surface(f, "P", bt.rate[f]); g = g[(g.expiration == exp) & (g.bid > 0)].copy()
         S, r = t.close[f], bt.rate[f]
         g["bd"] = vol.bs_delta(S, g.strike, g["T"], vol.implied_vol(g.bid, S, g.strike, g["T"], "P", r), "P", r)
@@ -270,6 +272,8 @@ def jade_test(bt, e0, log):
         for w in (1, 2, 3):
             pnl, n_ok, n_all = {}, 0, 0
             for f, _, k, _, exp in sales(log):
+                if pd.Timestamp(exp) > pd.Timestamp(sess[-1]):   # expiry past the data end
+                    continue
                 p = row_at(t, bt, f, "P", k, exp); g = t.surface(f, "C", bt.rate[f])
                 if p is None or g is None:
                     continue
@@ -302,7 +306,7 @@ def cal3_test(bt, e0):
         p7, p14, p21 = s7[0], s14[0], s21[0]
         ks = p7.index.intersection(p14.index).intersection(p21.index)
         k = np.searchsorted(sess, p7.expiration.iloc[0], side="right") - 2      # day before the 7d expiry
-        if not len(ks) or k <= i:
+        if not len(ks) or k <= i or pd.Timestamp(p7.expiration.iloc[0]) > pd.Timestamp(sess[-1]):   # expiry past the data end
             i += 1; continue
         K = ks[np.abs(ks - t.close[d]).argmin()]; x = sess[k]
         a, b, c = p7.loc[K], p14.loc[K], p21.loc[K]
@@ -331,7 +335,7 @@ def main():
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
     B6.PICK = WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     B6.BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
-    WH.__dict__.update(choose=B6.choose, wsel=B6.wsel, xcs=B6.xcs, hedge=B6.hedge, hval=B6.hval, hexit=B6.hexit, mid=mid,
+    WH.__dict__.update(choose6=B6.choose, wsel=B6.wsel, xcs=B6.xcs, hedge=B6.hedge, hval=B6.hval, hexit=B6.hexit, mid=mid,
                        RLOG=RLOG, EALOG=EALOG, **B6.FLAGS, **FLAGS)
     exec(SRC, WH.__dict__)
     print(f"{'run':36s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s} {'2022':>6s} {'2024':>6s}")

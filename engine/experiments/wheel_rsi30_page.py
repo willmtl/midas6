@@ -11,8 +11,8 @@ e0, log = WH.wheel(bt, "QQQ", calls=WH.rules(bt, "QQQ")["down+intra"], roll=True
 C = bt.t["QQQ"].close
 d = C.diff(); RSI = (100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())).reindex(e0.index)  # warm-up before 2020-03
 w, q = e0.pct_change().fillna(0), C.pct_change().reindex(e0.index).fillna(0); C = C.reindex(e0.index)
-st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"],
-                "sharpe 2020-23": WH.stats(e[:"2023"])["sharpe"], "sharpe 2024+": WH.stats(e["2024":])["sharpe"]}
+st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2022-12-30":])["cagr"],   # from the prior year-end close
+                "sharpe 2020-23": WH.stats(e[:"2023"])["sharpe"], "sharpe 2024+": WH.stats(e["2023-12-29":])["sharpe"]}
 S, ON = {}, {}
 for t in (30, 32):
     on = ON[t] = (RSI < t).shift(1, fill_value=False)    # signal at the close, QQQ return from the next session

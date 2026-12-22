@@ -33,7 +33,7 @@ if __name__ == "__main__":
         except KeyError:                                              # Polygon returns no rows for the symbol
             print("no bars:", tk); return False
     names = [tk for tk in names if has_bars(tk)]
-    both = lambda e: {**stats(e), **{f"{k} 21+": v for k, v in stats(e[e.index >= "2021"]).items() if k in ("cagr", "sharpe", "max_dd")}}
+    both = lambda e: {**stats(e), **{f"{k} 21+": v for k, v in stats(e[e.index >= e.index[e.index < "2021"][-1]]).items() if k in ("cagr", "sharpe", "max_dd")}}   # 21+: base at the last 2020 close keeps day one
     def hit(t, x):
         r = t["val"] / t["cost"] - 1
         up, dn = r.index[r >= x], r.index[r <= -0.2]

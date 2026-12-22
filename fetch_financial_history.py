@@ -219,7 +219,10 @@ def _extract_reports(cf):
     for end in ends:
         r_val, r_filed = rev.get(end, (None, None))
         n_val, n_filed = ni.get(end, (None, None))
-        filed = min([f for f in (r_filed, n_filed) if f], default=None)
+        # The row is only fully public once BOTH headline facts are: each is the earliest filing of
+        # that fact, and they can differ (e.g. one first tagged as a later comparative). min() let the
+        # later fact leak in early under the earlier date; max() is the PIT-safe availability.
+        filed = max([f for f in (r_filed, n_filed) if f], default=None)
         if not filed:
             continue
         lt = _nearest(debt_lt, end)

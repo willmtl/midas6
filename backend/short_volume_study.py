@@ -59,7 +59,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -75,6 +75,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     spy_ret = spy_m.pct_change().shift(-1)
@@ -111,7 +114,9 @@ def build():
     ss = sv.stack(); ff = mkt_adj.stack()
     j = pd.concat([ss.rename("s"), ff.rename("r")], axis=1, join="inner").dropna()
     if len(j) > 150:
-        j["q"] = pd.qcut(j["s"], 5, labels=False, duplicates="drop")
+        # cross-sectional quintiles per month (pooled full-sample cut-offs would use later months' levels)
+        j["q"] = j.groupby(level=0)["s"].transform(lambda x: pd.qcut(x.rank(method="first"), 5, labels=False) if len(x) >= 5 else np.nan)
+        j = j.dropna(subset=["q"])
         b = {int(q): dict(avg=round(float(g["r"].mean()) * 100, 2), win=round(float((g["r"] > 0).mean()) * 100, 1),
                           n=int(len(g)), med=round(float(g["s"].median()), 1)) for q, g in j.groupby("q")}
         res["level_quintiles"] = b
@@ -133,7 +138,7 @@ def build():
         if len(elig) >= 20:
             svv = sv.loc[date, elig]; hc = svv.quantile(0.8); lc = svv.quantile(0.2)
             def pr(names):
-                rr = [_ret_delist(px[t], date, ndate) for t in names]
+                rr = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in names]
                 return [float(x) for x in rr if x is not None and np.isfinite(x)]
             rm = pr([t for t in elig if svv[t] >= hc]); rl = pr([t for t in elig if svv[t] <= lc])
             most.append(float(np.mean(rm)) if rm else 0.0); least.append(float(np.mean(rl)) if rl else 0.0)
@@ -148,8 +153,9 @@ def build():
             g = [x for x in c if bool(low.loc[date, x])] or c
             if not g:
                 continue
-            pick = min(g, key=lambda h: pb.loc[date, h]); rr = fret.loc[date, pick]; svv = svrow.get(pick)
-            if pd.isna(rr) or pd.isna(svv) or pd.isna(med):
+            pick = min(g, key=lambda h: pb.loc[date, h]); svv = svrow.get(pick)
+            rr = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)  # delist-aware, not NaN-dropped
+            if rr is None or not np.isfinite(rr) or pd.isna(svv) or pd.isna(med):
                 continue
             (hi_pick if svv >= med else lo_pick).append(float(rr))
     res["standalone"] = {"most_short_flow": _stats(most, spies), "least_short_flow": _stats(least, spies),

@@ -76,8 +76,9 @@ def build():
         for (fast, slow) in PAIRS:
             f, s = rs.rolling(fast).mean(), rs.rolling(slow).mean()
             bull = f > s
-            cross_up = bull & ~bull.shift(1).fillna(False)
-            cross_dn = (~bull) & bull.shift(1).fillna(False)
+            ok = s.notna() & s.shift(1).notna()          # warmup: NaN SMA -> False is not a death state / cross
+            cross_up = bull & ~bull.shift(1).fillna(False) & ok
+            cross_dn = (~bull) & bull.shift(1).fillna(False) & ok
             for h in HORIZONS:
                 fwd_rs = rs.shift(-h) / rs - 1                 # relative fwd return (etf minus spy)
                 fwd_abs = etf_close.shift(-h) / etf_close - 1  # absolute etf fwd return
@@ -88,10 +89,10 @@ def build():
                 pre_rs = rs / rs.shift(w) - 1                  # relative run-up over the w days INTO the cross
                 pool_pre[(fast, slow)][w] += list(pre_rs[cross_up].dropna().values)
             state_ret[(fast, slow)]["bull"] += list(rs_logret[bull.shift(1).fillna(False)].dropna().values)
-            state_ret[(fast, slow)]["bear"] += list(rs_logret[(~bull).shift(1).fillna(False)].dropna().values)
+            state_ret[(fast, slow)]["bear"] += list(rs_logret[((~bull) & s.notna()).shift(1).fillna(False)].dropna().values)
             # live snapshot
             cur_bull = bool(bull.iloc[-1])
-            flip = bull != bull.shift(1)
+            flip = (bull != bull.shift(1)) & ok
             last_cross_idx = flip[flip].index[-1] if flip.any() else None
             days_since = int((rs.index[-1] - last_cross_idx).days) if last_cross_idx is not None else None
             snapshot[(fast, slow)].append({

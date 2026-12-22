@@ -81,15 +81,20 @@ def main():
                 if pos >= n:                       # future-dated / beyond data
                     continue
                 t = pos
-                ep_ref = float(close[t]) if t < n else None
-                if ep_ref is None or ep_ref <= PRICE_FLOOR or not (dvol20[t] >= DVOL_FLOOR):
-                    continue
-                cap = cap_bucket(float(dvol20[t]) if np.isfinite(dvol20[t]) else None)
+                # liquidity gate + tier are taken at each play's ENTRY bar (day t includes the print's volume spike
+                # and post-run-up price: gating on it is look-ahead for entries at t-K / t-1)
+                def gate(a):
+                    if a < 0 or not (np.isfinite(dvol20[a]) and dvol20[a] >= DVOL_FLOOR):
+                        return None
+                    return cap_bucket(float(dvol20[a]))
                 yr = pd.Timestamp(dates[t]).year
                 # RUN-UP plays: buy close t-K, sell close t-1  (both strictly before the print)
                 for K in RUNUP_KS:
                     a = t - K; b = t - 1
                     if a < 0 or b <= a:
+                        continue
+                    cap = gate(a)
+                    if cap is None:
                         continue
                     pa, pb = float(close[a]), float(close[b])
                     if pa <= PRICE_FLOOR or not np.isfinite(pa) or not np.isfinite(pb):
@@ -101,7 +106,8 @@ def main():
                     ret[(cap, play)].append(r); exc[(cap, play)].append(r - sr)
                     byyear[(cap, play)][yr].append(r)
                 # THROUGH: buy close t-1, sell close t+1  (holds through the print)
-                if t - 1 >= 0 and t + 1 < n:
+                cap = gate(t - 1)
+                if cap is not None and t - 1 >= 0 and t + 1 < n:
                     pa, pb = float(close[t - 1]), float(close[t + 1])
                     if pa > PRICE_FLOOR and np.isfinite(pa) and np.isfinite(pb):
                         r = (pb - pa) / pa - cost

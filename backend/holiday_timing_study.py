@@ -35,7 +35,7 @@ def _grp(name, r):
 
 def main():
     # ---- SPY trading calendar ----
-    spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values("date", "open", "close")))
+    spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", interval="1d").values("date", "open", "close")))
     spy["date"] = pd.to_datetime(spy["date"]); spy = spy.sort_values("date").set_index("date")
     cal = spy.index
     iso = pd.Series(cal, index=cal).dt.isocalendar()
@@ -70,10 +70,11 @@ def main():
 
     rows = []
     for _, r in mn.iterrows():
-        sell = last_td(r["date"])                                       # this month-end = SELL (and rebalance) day
-        prev = (r["date"].replace(day=1) - pd.Timedelta(days=1))        # prior month
-        buy = last_td(prev)                                             # prior month-end = BUY day
-        rows.append(dict(ret=r["ret"], month=r["date"].month,
+        # monthly_net is labelled by FORMATION date: label month M = return earned over M+1
+        buy = last_td(r["date"])                                        # formation month-end = BUY day
+        nxt = r["date"].replace(day=1) + pd.DateOffset(months=1)        # holding month
+        sell = last_td(nxt)                                             # holding month-end = SELL day
+        rows.append(dict(ret=r["ret"], month=nxt.month,
                          buy_short=bool(shortened.get(buy, False)) if buy is not pd.NaT else False,
                          sell_short=bool(shortened.get(sell, False)) if sell is not pd.NaT else False,
                          buy=buy, sell=sell))

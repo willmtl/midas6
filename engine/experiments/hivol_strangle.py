@@ -49,8 +49,8 @@ def legs(t, d, S, exp_close):
             return None
         ix = t.close.index.searchsorted(r.expiration, side="right") - 1
         e = t.close.index[ix]
-        if e <= d or e < r.expiration - pd.Timedelta(days=4) or any(d < s <= e for s in t.splits):
-            return None                                   # no settlement close or a split inside the trade
+        if e <= d or e < r.expiration - pd.Timedelta(days=4) or r.expiration > t.close.index[-1] or any(d < s <= e for s in t.splits):
+            return None                                   # no settlement close (incl. expiry past the data) or a split inside the trade
         X = t.close.iloc[ix]
         pay = max(r.strike - X, 0) if right == "P" else max(X - r.strike, 0)
         out[right] = ((r.bid - fee - pay) / S, r.iv, e)
@@ -126,6 +126,7 @@ for f in ("trend", "earn"):
 p = df.groupby("d").strangle.mean()
 per = 52 if DTE <= 10 else 12
 eq = (1 + p).cumprod()
-cagr = eq.iloc[-1] ** (per / len(p)) - 1
-print(f"\nbook 1x: CAGR {cagr * 100:.1f}%  Sharpe {p.mean() / p.std() * np.sqrt(per):.2f}  maxDD {(eq / eq.cummax() - 1).min() * 100:.1f}%"
-      f"  periods {len(p)} of {len(set(pd.DatetimeIndex(bt.sessions).to_period('W' if DTE <= 10 else 'M')))}  (QQQ wheel 31.31 / 1.83 / -9.56)")
+nper = len(set(pd.DatetimeIndex(bt.sessions).to_period("W" if DTE <= 10 else "M")))
+cagr = eq.iloc[-1] ** (per / nper) - 1                     # over all calendar periods (idle ones in cash), not only traded ones
+print(f"\nbook 1x: CAGR {cagr * 100:.1f}%  Sharpe {p.mean() / p.std() * np.sqrt(per):.2f}  maxDD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:.1f}%"
+      f"  periods {len(p)} of {nper}  (QQQ wheel 31.31 / 1.83 / -9.56)")

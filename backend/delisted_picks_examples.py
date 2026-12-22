@@ -89,10 +89,11 @@ def build():
             held.add(p)
             if p not in delisted_sector:
                 continue
-            r1 = _ret_delist(px[p], date, ndate)                      # realized 1-month (rotation) return
+            r1 = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)                      # realized 1-month (rotation) return
             ser = px[p].dropna()
             entry = float(px.loc[date, p]) if pd.notna(px.loc[date, p]) else (float(ser.loc[:date].iloc[-1]) if len(ser.loc[:date]) else np.nan)
-            after = ser.loc[date:]
+            dser = stock_daily[p]["Close"] if p in stock_daily else ser   # daily: the actual last print, not the last month-end
+            after = dser.loc[date:].dropna(); after = after[after > 0]
             last_px = float(after.iloc[-1]) if len(after) else np.nan
             last_dt = after.index[-1] if len(after) else None
             damage = (last_px / entry - 1) if (entry and np.isfinite(entry) and np.isfinite(last_px)) else np.nan

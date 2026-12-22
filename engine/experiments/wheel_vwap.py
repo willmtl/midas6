@@ -11,6 +11,7 @@ from engine import data
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
@@ -38,7 +39,7 @@ lines = {'session VWAP (5-min)': sv > 1,
          'monthly anchored VWAP': x.adj > anchored(x.index.to_period('M'))}
 print(f'QQQ bars from {x.index[0]:%Y-%m-%d}, session VWAP days {len(sv)} of {len(sess)}')
 print('[all | 2020-22 | 2023+] cagr / sharpe / max dd')
-show = lambda name, e: print(f"  {name:44s} {f(e)} | {f(e[:'2022'])} | {f(e['2023':])}", flush=True)
+show = lambda name, e: print(f"  {name:44s} {f(e)} | {f(e[:'2022'])} | {f(e['2022-12-30':])}", flush=True)
 show('final wheel 1.0x', run())
 for k, up in lines.items():
     show(f'{k}: puts only above', run(earn & on(up)))
@@ -46,12 +47,14 @@ for k, up in lines.items():
     show(f'{k}: puts only 5d after up-cross', run(earn & on(cross(up).astype(int).rolling(5).max() > 0)))
     show(f'{k}: calls also on down-cross', run(c=calls | on(cross(~up))))
 
-ret = x.adj.pct_change().fillna(0)
-rf = (data.fred('DTB3') / 100 / 252).asof(ret.index).fillna(0)
+ret = total_return('QQQ', '1999-01-01')[0].pct_change().reindex(x.index).fillna(0)   # share leg with dividends (adj is split-only)
+rf = (data.fred('DTB3') / 100 / 252).asof(ret.index).shift(1).fillna(0)   # FRED lag 1: posts next day
 for a in ('2020-03-02', '2000-01-03'):
     for k, w in (('buy-hold', pd.Series(1.0, ret.index)), *lines.items()):
         if a < '2020' and k.startswith('session'):
             continue
         w = w.reindex(ret.index).fillna(False).astype(float).shift(2).fillna(0)   # signal at d's close, traded at d+1's close
-        v = (w * ret + (1 - w) * rf - w.diff().abs().fillna(0) * 0.0005)[ret.index >= a]
+        v = w * ret + (1 - w) * rf - w.diff().abs().fillna(0) * 0.0005
+        v = v.iloc[max(ret.index.searchsorted(a) - 1, 0):].copy()   # base at the prior close: stats() drops the first level's return
+        v.iloc[0] = 0
         show(f'QQQ shares from {a[:4]} {k}', (1 + v).cumprod())

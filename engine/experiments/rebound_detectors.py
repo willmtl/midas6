@@ -18,7 +18,7 @@ if LONG:
 else:
     q = data.bars('QQQ', '1999-01-01')
     c, v = q.adj_close, q.volume
-vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().reindex(c.index).ffill()
+vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().reindex(c.index).ffill().shift()   # prior close: VIX closes at 16:15, after the 16:00 signal
 dd = c / c.rolling(252, min_periods=20).max() - 1
 lo60 = c.rolling(60).min()
 f20, f60 = c.shift(-20) / c - 1, c.shift(-60) / c - 1
@@ -115,7 +115,7 @@ vol = P['v'].reindex(cc.index).where(live)
 upv = vol.where(rr > 0).sum(1) / vol.where(rr.notna()).sum(1)
 ema = up.ewm(span=10, adjust=False).mean()
 bt_ = (ema > 0.615) & (ema.rolling(10).min() < 0.40)
-nd = upv.le(0.10).rolling(10).max().astype(bool)
+nd = upv.le(0.10).rolling(10, min_periods=1).max().astype(bool)
 S2 = {**{k: ix[ix >= '2017-03-01'] for k, ix in S.items()},
       "Breadth thrust (proxy)": cool(bt_.reindex(c.index).fillna(False)), "90% up day (proxy)": cool(((upv >= 0.90) & nd).reindex(c.index).fillna(False))}
 print(f"\n== 2017+ incl. breadth proxies; up-volume >= 90% days {int((upv >= .9).sum())}, <= 10% days {int((upv <= .1).sum())}, ema max {ema.max():.2f} min {ema.min():.2f} ==")

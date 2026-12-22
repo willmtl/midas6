@@ -50,6 +50,7 @@ def main():
     etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
     tickers = sorted(set(Fundamental.objects.values_list("ticker", flat=True)) - etfs)
     print(f"universe: {len(tickers)}", flush=True)
+    data_end = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
 
     pop5, runup = [], []
     n_names = 0
@@ -63,21 +64,24 @@ def main():
             continue
         n_names += 1
         arr = s.values
-        tvol = s.pct_change().rolling(60).std().shift(1).values
+        tvol = s.pct_change().rolling(60).std().shift(5).values      # vol BEFORE the 5d window (the pop must not inflate it)
+        delisted = s.index[-1] < data_end - pd.Timedelta(days=10)    # stopped trading: realize at the last print
         cum5 = np.concatenate([[np.nan] * 5, arr[5:] / arr[:-5] - 1])
         run126 = np.concatenate([[np.nan] * 126, arr[126:] / arr[:-126] - 1])
         n = len(arr)
 
         def fwd(i, h):
-            return arr[i + h] / arr[i] - 1 if i + h < n else np.nan
+            if i + h < n:
+                return arr[i + h] / arr[i] - 1
+            return arr[-1] / arr[i] - 1 if delisted else np.nan
         # (A) multi-day 5d pop, low events gap-deduped 5d
-        cand = [i for i in range(126, n - 21) if np.isfinite(cum5[i]) and cum5[i] >= POP5_THR[0]
+        cand = [i for i in range(126, n - 1 if delisted else n - 21) if np.isfinite(cum5[i]) and cum5[i] >= POP5_THR[0]
                 and np.isfinite(tvol[i]) and tvol[i] > 0]
         for i in _dedup(cand, 5):
             pop5.append({"tk": tk, "pop5": float(cum5[i]), "vol": float(tvol[i]),
                          "f1": fwd(i, 1), "f5": fwd(i, 5), "f21": fwd(i, 21)})
         # (B) runup >=50% over 126d, gap-deduped 21d
-        cand = [i for i in range(126, n - 63) if np.isfinite(run126[i]) and run126[i] >= 0.50]
+        cand = [i for i in range(126, n - 1 if delisted else n - 63) if np.isfinite(run126[i]) and run126[i] >= 0.50]
         for i in _dedup(cand, 21):
             runup.append({"tk": tk, "runup": float(run126[i]),
                           "f21": fwd(i, 21), "f63": fwd(i, 63)})

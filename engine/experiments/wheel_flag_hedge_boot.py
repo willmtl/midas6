@@ -8,6 +8,7 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -85,7 +86,7 @@ for name, d, a in (("no add", 0, 0),):
     rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    ir0 = total_return("IWM", "2014-01-01")[0].pct_change().reindex(rw.index).fillna(0)   # total return: the short hedge pays IWM dividends
     un = books["80/20 unhedged"]
     rf = rf0 - ex * (ir0 + 0.005 / 252)
     hb = mix(0.8, rw.index.to_period("Y-DEC"))
@@ -96,7 +97,7 @@ for name, d, a in (("no add", 0, 0),):
     print("full sample sharpe unhedged / hedged / hedged x1.3 / wheel:", np.round(sh(X), 2), flush=True)
     res = []
     for _ in range(2000):
-        st = rng.integers(0, n - B, n // B + 1)
+        st = rng.integers(0, n - B + 1, n // B + 1)   # high is exclusive: n - B + 1 so the last block can be drawn
         res.append(sh(np.concatenate([X[s:s + B] for s in st])[:n]))
     res = np.array(res)
     for j, nm in ((1, "hedged"), (2, "hedged x1.3"), (0, "unhedged")):

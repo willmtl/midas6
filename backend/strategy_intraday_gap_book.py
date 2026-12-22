@@ -36,7 +36,7 @@ reps = load_financial_reports(names)
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
 spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-bull_by_date = {d.date(): bool(v) for d, v in (spy_c > spy_c.rolling(200).mean()).items()}
+bull_by_date = {d.date(): bool(v) for d, v in (spy_c > spy_c.rolling(200).mean()).shift(1).fillna(False).items()}  # prior-close regime (intraday bar on day d cannot see close d)
 print(f"4h stock names: {len(names)}", flush=True)
 
 
@@ -65,7 +65,7 @@ for tk in names:
     for i in np.where(sig.values)[0]:
         if c[i] <= 5 or i + HOLD >= n:
             continue
-        mc = (sh.iloc[i] * c[i]) if (sh is not None and pd.notna(sh.iloc[i])) else mcs
+        mc = (sh.iloc[i] * c[i]) if (sh is not None and pd.notna(sh.iloc[i])) else None   # no PIT shares: skip (static current mcap = look-ahead)
         if mc is None or not np.isfinite(mc) or mc < CAP_MIN:
             continue
         reg = "bull" if bull_by_date.get(idx[i].date(), False) else "bear"
@@ -74,8 +74,8 @@ for tk in names:
             continue
         recs[reg].append((idx[i], ret))
         if reg == "bear":
-            for k in range(1, HOLD + 1):        # spread the position's P&L across the bars it's held
-                bar_pnl[idx[i + k]].append((c[i + k] - c[i + k - 1]) / c[i + k - 1])
+            for k in range(1, HOLD + 1):        # spread the position's P&L across the bars it's held (round-trip cost on its first bar)
+                bar_pnl[idx[i + k]].append((c[i + k] - c[i + k - 1]) / c[i + k - 1] - (COST_BPS / 1e4 if k == 1 else 0.0))
 
 # (1) by-year robustness (bear regime, net)
 print(f"\n=== (1) BY-YEAR robustness — gap_up_large mega/large-cap BEAR ~12h, NET {COST_BPS}bps ===", flush=True)
@@ -94,20 +94,22 @@ print(f"  bull ref: {len(allu)} trades  net {allu.mean():+.3f}%/trade  win {(all
 print(f"\n=== (2) EQUITY CURVE — daily EW book of active bear gap-up positions (net {COST_BPS}bps embedded) ===", flush=True)
 bars = sorted(bar_pnl)
 if bars:
-    # bar-level book return = mean of active positions' bar returns; charge round-trip cost spread over entry (approx already in per-trade; here gross bar returns, cost applied per-trade separately for the curve we use realized per-trade)
-    # Build a DAILY realized-return series from per-trade net returns bucketed by entry day (non-overlapping approx).
-    daily = defaultdict(list)
-    for ts, r in recs["bear"]:
-        daily[ts.normalize()].append(r / 100.0)
-    days = sorted(daily)
-    dret = pd.Series([np.mean(daily[d]) for d in days], index=pd.DatetimeIndex(days))
+    # bar-level book return = EW mean of the active positions' bar returns (cost charged on each position's first bar),
+    # compounded into days. (Was: each entry day's full 12h trade returns compounded day by day, which double-counts
+    # capital when ~1.5-day holds overlap.)
+    bar_ret = pd.Series({b: np.mean(v) for b, v in bar_pnl.items()}).sort_index()
+    if bar_ret.index.tz is not None:
+        bar_ret.index = bar_ret.index.tz_localize(None)
+    dret = (1 + bar_ret).groupby(bar_ret.index.normalize()).prod() - 1
     # fill non-trading (no-signal) days with 0 (in cash) on the full bear-eligible calendar
-    full = pd.date_range(dret.index[0], dret.index[-1], freq="B")
+    if dret.index.tz is not None:
+        dret.index = dret.index.tz_localize(None)
+    full = spy_c.index[(spy_c.index >= dret.index[0]) & (spy_c.index <= dret.index[-1])].union(dret.index)  # session calendar, not freq="B" (holidays)
     dret = dret.reindex(full).fillna(0.0)
     eq = (1 + dret.values).cumprod(); tot = (eq[-1] - 1) * 100
     yrs = len(dret) / 252.0; cagr = (eq[-1] ** (1 / yrs) - 1) * 100
     sh = dret.mean() / dret.std() * np.sqrt(252) if dret.std() > 0 else 0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100
     inv = (dret != 0).mean() * 100
     print(f"  days {len(dret)} ({dret.index[0].date()}..{dret.index[-1].date()})  invested {inv:.0f}% of days", flush=True)
     print(f"  TOTAL {tot:+.1f}%  CAGR {cagr:+.1f}%  Sharpe {sh:.2f}  maxDD {dd:.1f}%  (cash when no signal)", flush=True)
