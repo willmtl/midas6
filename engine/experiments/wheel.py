@@ -1,7 +1,7 @@
 """Wheel per name, never idle: flat -> sell a ~25-delta ~30 DTE put (cash-secured); assigned -> keep the shares and
 sell a ~20-delta ~30 DTE call only on days the rule says (else let it run). Signal at d's close, fill at the next
 session's bid (buy-backs at the ask); expiry settles on the close; splits rescale shares and strikes. Cash earns
-T-bills. No dividends (buy-hold uses the dividend-adjusted close, so it is favoured), no fees beyond the spread.
+T-bills. No dividends (buy-hold is total return, dividends reinvested, so it is favoured), no fees beyond the spread.
 Shorts marked at intrinsic. Calls when:
   never       keep the assigned shares for good
   down        adj close below EMA50 and DD Independent score < 0
@@ -269,7 +269,8 @@ if __name__ == "__main__":
     out = OUT / "wheel"; out.mkdir(parents=True, exist_ok=True)
     for tk in a.tickers:
         bt = Backtest(dataclasses.replace(Config(), universe=tuple(dict.fromkeys(("SPY", tk)))), "2020-03-02")
-        res = {"buy-hold": stats(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())}
+        from engine.experiments.income_etfs import total_return   # bars adj_close is split-only: no dividends
+        res = {"buy-hold": stats(total_return(tk, "2019-01-01")[0].reindex(bt.sessions).dropna())}
         for name, calls in rules(bt, tk).items():
             calls, pd_ = calls if isinstance(calls, tuple) else (calls, 0.25)
             for roll in (False, True) if not a.rules or name in a.rules else ():

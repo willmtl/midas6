@@ -3,7 +3,7 @@ the first 30 minutes, informed money the last hour. SMI = cumulative sum of (las
 SPY / QQQ 5-minute bars 2017-2026 (close_pressure.py loader): first 30 min = open -> 10:00 close, last hour = 15:00 ->
 15:55 (known before the market-on-close cutoff). Signal = 20-day change of SMI; divergence = index up over 20 days
 while SMI down (bearish). Slope t of the next 5 / 21-day return on the 20-day SMI change [all | <=2021 | 2022+]
-(overlapping, read with care); books from the close, 1 bp per switch: long when the 20-day SMI change > 0; long except
+(overlapping windows: t scaled by 1/sqrt(h)); books from the close, 1 bp per switch: long when the 20-day SMI change > 0; long except
 during bearish divergence; vs buy-and-hold.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/smart_money_index.py"""
 from concurrent.futures import ThreadPoolExecutor
@@ -46,7 +46,8 @@ for tk in ('SPY', 'QQQ'):
     print(f"\n{tk} {len(df)} full days  [all | <=2021 | 2022+]")
     for h in (5, 21):
         d = pd.DataFrame({'x': ch, 'y': c.shift(-h) / c - 1}).dropna()
-        print(f"  slope t next {h:2d}d on 20d SMI change: " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':])))
+        # daily rows of overlapping h-day forward returns: effective n = n / h, so the OLS t is scaled by 1/sqrt(h)
+        print(f"  slope t next {h:2d}d on 20d SMI change: " + ' | '.join(f"{tstat(s.x, s.y) / np.sqrt(h):+.1f}" for s in (d, d[:'2021'], d['2022':])))
     print(f"  buy-and-hold                {show(nxt['2017-02':].dropna())}")
     for lab, pos in (('long when SMI 20d change > 0', ch > 0), ('long except bearish divergence', ~((c.pct_change(20) > 0) & (ch < 0)))):
         pos = pos.astype(float)

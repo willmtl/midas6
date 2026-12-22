@@ -9,6 +9,7 @@
 import numpy as np
 import pandas as pd
 from engine import data, metrics
+from engine.experiments.income_etfs import total_return
 
 START, COST = '2010-01-01', 1e-4
 
@@ -26,7 +27,7 @@ def run(b, entry, exit_):
         held = (not exit_.iloc[i]) if held else bool(entry.iloc[i])
         pos[i] = held
     pos = pd.Series(pos, b.index)
-    r = b.close.pct_change().fillna(0)
+    r = b.tr.pct_change().fillna(0)   # with dividends
     return pos.shift().fillna(0) * r - pos.diff().abs().fillna(0) * COST, pos
 
 
@@ -45,10 +46,10 @@ def trade_rets(r, pos):
 
 print("== IBS mean reversion (1rktyiu); halves split at 2021")
 for tk in ('SPY', 'QQQ', 'IWM', 'DIA'):
-    b = bars(tk)
+    b = bars(tk).assign(tr=lambda x: total_return(tk, START)[0].reindex(x.index))
     ibs = (b.close - b.low) / (b.high - b.low).replace(0, np.nan)
     band = b.high.rolling(10).max() - 2.5 * (b.high.rolling(25).mean() - b.low.rolling(25).mean())
-    bh = b.close.pct_change().fillna(0)
+    bh = b.tr.pct_change().fillna(0)
     s = metrics.stats((1 + bh).cumprod())
     print(f"{tk} {b.index[0]:%Y-%m}..  B&H CAGR {s['cagr'] * 100:5.1f}% Shp {s['sharpe']:4.2f} DD {s['max_dd'] * 100:6.1f}%")
     for name, en, ex in (('reddit', (b.close < band) & (ibs < .3), b.close > b.high.shift()),

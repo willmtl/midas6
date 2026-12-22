@@ -28,11 +28,11 @@ def show(z):
     return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
-print("slope t (overlapping for 3m/12m)  [" + ' | '.join(p for p, _, _ in PER) + "]")
+print("slope t (3m/12m windows overlap: t / sqrt(h), rough)  [" + ' | '.join(p for p, _, _ in PER) + "]")
 for lab, s in SIG.items():
     for h in (1, 3, 12):
         d = pd.DataFrame({'x': s, 'y': nq.shift(-h) / nq - 1}).dropna()
-        print(f"  {lab:20s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]):+.1f}" for _, a, b in PER))
+        print(f"  {lab:20s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]) / h ** .5:+.1f}" for _, a, b in PER))
 print("\nbooks CAGR Sharpe DD  [" + ' | '.join(p for p, _, _ in PER) + "]")
 y = nq.pct_change().shift(-1)
 print(f"  {'buy-and-hold':30s} " + ' | '.join(show(y['1986':].dropna()[a:b]) for _, a, b in PER))

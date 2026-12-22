@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.backtest import Backtest, Ticker, pick
+from engine.experiments.income_etfs import total_return
 
 DTE, DELTA = int(os.environ.get("DTE", 45)), float(os.environ.get("DELTA", 0.16))
 TK, TAKE = os.environ.get("TK", "QQQ"), float(os.environ.get("TAKE", 0.5))
@@ -144,6 +145,6 @@ for gate, m in [("all", lambda g: g.ivr > -1), ("IVR > 50", lambda g: g.ivr > 50
         k = g[m(g)]
         print(f"  {name:22s} n {len(k):3d} mean {k.ret.mean() * 100:+.2f}% win {(k.ret > 0).mean() * 100:3.0f}% worst {k.ret.min() * 100:5.1f}%"
               f" rolls {k.rolls.mean():.1f} | {stats(r)} | IS {stats(r[IS])} | OOS {stats(r[~IS])}")
-q = t.ind.adj.reindex([d for d in entries]).pct_change().shift(-1).dropna()
+q = total_return(TK, "2019-01-01")[0].reindex([d for d in entries])   # with dividends (ind.adj is split-only).pct_change().shift(-1).dropna()
 print(f" {TK} buy & hold monthly: {stats(q)}")
 print(" exits (all):", df.groupby("v").exit.value_counts().unstack(fill_value=0).to_dict("index"))

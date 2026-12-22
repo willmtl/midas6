@@ -4,7 +4,8 @@
     and start a new cycle. Baseline 'weekly' = D as in the stack: all four legs closed and reopened every week.
   2 calendars alone as the whole account: f = weekly debit as % of equity, rest in T-bills, no wheel.
 Sizing: a cycle's contracts are fixed at its start so its first net debit = f x equity; P&L booked at each short expiry
-(longs marked at mid there). Fills phi of the way from mid to the far side, $0.65/leg. Missing quotes valued at intrinsic.
+(longs marked at mid there). Fills phi of the way from mid to the far side, $0.65/leg. A long's missing quote carries its last mid;
+other missing quotes (expiring shorts) are valued at intrinsic.
 shortcut: weekly booking (not daily marks) for every variant here, so compare variants with each other, not with the
 2.02 daily-marked stack.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/dcal_keep.py"""
@@ -26,10 +27,13 @@ pA = W.path(W.HN, k=kA, legs=(('P', 0.10, -1), ('P', 0.02, 1)), fee=0.65, slip=0
 t, D, FEE = bt.t['QQQ'], 0.15, 0.0065
 
 
-def px(day, side, K, exp, S1, phi, sgn):
-    """Fill per share: sgn +1 buy, -1 sell; intrinsic when the quote is missing."""
+def px(day, side, K, exp, S1, phi, sgn, last=None):
+    """Fill per share: sgn +1 buy, -1 sell; a missing quote before expiry carries `last` (the leg's last mid),
+    otherwise intrinsic."""
     q = t.quote(day, side, K, exp)
     if q is None:
+        if last is not None and day < exp:
+            return last
         return max((S1 - K) if side == 'C' else (K - S1), 0)
     return (q[0] + q[1]) / 2 + sgn * phi * (q[1] - q[0]) / 2
 
@@ -56,6 +60,7 @@ def cycles(mode, L=30, ROLL=14, phi=0.0):
             S0 = t.close[d]
             lcost = sum(px(d, s, K, x, S0, phi, 1) for s, (K, x) in Kl.items()) + 2 * FEE
             lmark, debit, start, cash = lcost, None, d, -lcost
+            lm = {s: px(d, s, K, x, S0, 0.0, 0) for s, (K, x) in Kl.items()}   # each long's last mid (carried over quote gaps)
             while True:          # weekly shorts against the same longs
                 s7 = legs(t, bt, d, 7)
                 lexp = min(x for _, x in Kl.values())
@@ -74,13 +79,14 @@ def cycles(mode, L=30, ROLL=14, phi=0.0):
                     debit = lcost - credit
                 x = sess[k]; S1 = t.close[x]
                 buyback = sum(px(x, s, K, xx, S1, phi, 1) for s, (K, xx) in ks.items()) + 2 * FEE
-                newmark = sum(px(x, s, K, xx, S1, 0.0, 0) for s, (K, xx) in Kl.items())
+                lm = {s: px(x, s, K, xx, S1, 0.0, 0, lm[s]) for s, (K, xx) in Kl.items()}
+                newmark = sum(lm.values())
                 rows.append((x, start, (credit - buyback + newmark - lmark) / debit))
                 lmark, d, S0 = newmark, x, S1
             if debit is None:
                 i += 1; continue
             # sell the longs at this session: swap the last mark for the fill
-            sale = sum(px(d, s, K, x, t.close[d], phi, -1) for s, (K, x) in Kl.items()) - 2 * FEE
+            sale = sum(px(d, s, K, x, t.close[d], phi, -1, lm[s]) for s, (K, x) in Kl.items()) - 2 * FEE
             b, s0, r = rows[-1]
             rows[-1] = (b, s0, r + (sale - lmark) / debit)
             i = sess.get_loc(d)

@@ -121,10 +121,19 @@ def import_corp_actions(tickers=None, years=5):
             n_new += int(created)
 
         divs = _eodhd_get(f"div/{sym}", **{"from": frm}) or []
+        # Two payouts on one ex-date (regular + special) share the (ticker, type, ex_date) key: upserting
+        # each row kept only the LAST amount. Sum them per ex-date first.
+        by_ex = {}
         for row in divs if isinstance(divs, list) else []:
             parsed = parse_div_row(row)
             if not parsed:
                 continue
+            prev = by_ex.get(parsed["ex_date"])
+            if prev is None:
+                by_ex[parsed["ex_date"]] = parsed
+            else:
+                prev["defaults"]["dividend"] += parsed["defaults"]["dividend"]
+        for parsed in by_ex.values():
             _, created = CorporateAction.objects.update_or_create(
                 ticker=tk, action_type="dividend", ex_date=parsed["ex_date"],
                 defaults=parsed["defaults"])

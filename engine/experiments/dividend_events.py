@@ -3,17 +3,18 @@
 (the change is public by then, typically 2-4 weeks after declaration: this tests the post-announcement drift, not the
 reaction). Cut: payment < 0.75 x median of the previous 4 while those 4 were steady (max/min < 1.3); raise: > 1.25x;
 initiation: first payment on record with >= 2 years of bars before it. Events within 400 days after a split are
-dropped (cash amounts are not split-adjusted). Abnormal return vs SPY from the ex-date close, +20 / +60 / +120
+dropped (cash amounts are not split-adjusted). Abnormal total return vs SPY from the ex-date close, +20 / +60 / +120
 sessions. IS <= 2021 | OOS 2022+ (same split as stock_factors)."""
 import numpy as np
 import pandas as pd
 from engine import data
 from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 
 src = open('engine/experiments/stock_factors.py').read()
 TOP = 500
 exec(src[src.index('def members'):src.index('cols = {}')])
-spy = data.bars('SPY', '2016-01-01')['close']
+spy = total_return('SPY', '2016-01-01')[0]   # total return on both sides: price-only would charge raisers (higher payouts) their ex-day drops
 H = (20, 60, 120)
 rows = []
 for y in range(2017, 2027):
@@ -26,7 +27,7 @@ for y in range(2017, 2027):
         if b.empty or dv.empty:
             continue
         dv = dv.assign(d=pd.to_datetime(dv.ex_dividend_date)).sort_values('d').drop_duplicates('d')
-        c = b['adj_close']
+        c = total_return(tk, '2014-01-01')[0]   # same bars as prices(tk, 2014), dividends reinvested
         for i, (d, amt) in enumerate(zip(dv.d, dv.cash_amount)):
             if d.year != y or ((sp <= d) & (sp > d - pd.Timedelta(days=400))).any():
                 continue

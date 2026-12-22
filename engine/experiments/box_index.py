@@ -24,11 +24,11 @@ def show(z):
     return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
-print("slope t (overlapping for 12m)  [" + ' | '.join(p for p, _, _ in PER) + "]")
+print("slope t (12m: overlapping windows, t / sqrt(12))  [" + ' | '.join(p for p, _, _ in PER) + "]")
 for lab, s in SIG.items():
     for h in (1, 12):
         d = pd.DataFrame({'x': s, 'y': nq.shift(-h) / nq - 1}).dropna()
-        print(f"  {lab:24s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]):+.1f}" for _, a, b in PER))
+        print(f"  {lab:24s} next {h:2d}m " + ' | '.join(f"{tstat(d.x[a:b], d.y[a:b]) / h ** .5:+.1f}" for _, a, b in PER))   # overlapping h-month windows: t / sqrt(h) (rough)
 print("\nbooks CAGR Sharpe DD  [" + ' | '.join(p for p, _, _ in PER) + "]")
 y = nq.pct_change().shift(-1)['1972':].dropna()
 print(f"  {'buy-and-hold':34s} " + ' | '.join(show(y[a:b]) for _, a, b in PER))

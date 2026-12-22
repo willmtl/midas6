@@ -83,7 +83,7 @@ def main():
         with open("/app/.data/short_interest_polygon.jsonl") as fh:
             for line in fh:
                 r = json.loads(line)
-                d = r.get("date")
+                d = r.get("date") or r.get("settlement_date")   # live si_fetch archive keys settlement_date
                 if not d or r.get("days_to_cover") is None:
                     continue
                 rec = si.setdefault(r["ticker"], ([], {"days_to_cover": [], "short_interest": []}))

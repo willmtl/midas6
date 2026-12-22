@@ -134,7 +134,10 @@ def build():
 
 def main():
     p = build()
+    if not p["n_months"]:
+        raise SystemExit("rotation_history: no months reconstructed (data missing?) -- not overwriting the saved result")
     from pathlib import Path
+    Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
     Path("/app/.data/studies/rotation_history.json").write_text(json.dumps(p, indent=2, default=str))
     try:
         from core.models import BacktestResult

@@ -55,7 +55,7 @@ def main():
                     continue
                 d = dt.date.fromisoformat(ds)
                 use = [e for e in exps if 0 <= (e - d).days <= MAX_DTE][:N_EXP]
-                gex = 0.0; spot = None; nx = 0
+                gex = 0.0; spot = None; nx = 0; failed = False
                 for e in use:
                     try:
                         g = c.option_history_greeks_eod(tk, e, start_date=d, end_date=d, strike="*", right="both")
@@ -86,8 +86,10 @@ def main():
                         if "429" in str(ex) or "RESOURCE" in str(ex).upper():
                             time.sleep(2)
                         nerr += 1
+                        failed = True
                     time.sleep(0.02)
-                if nx:
+                # an errored expiry leaves a partial GEX that, once written, is marked done and never retried
+                if nx and not failed:
                     sp = spot or 0.0
                     gex_1pct = gex * (sp ** 2) * 0.01 if sp else None    # $ gamma per 1% move
                     row = {"ticker": tk, "date": ds, "gex_raw": round(gex, 2),

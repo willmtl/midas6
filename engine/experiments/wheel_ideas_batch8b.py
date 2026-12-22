@@ -157,6 +157,7 @@ def early_test(bt, e0, log):
         ea = pd.DataFrame(EALOG, columns=["d", "x", "k", "n", "tv"]).drop_duplicates(["x", "k"])
         if not len(ea):
             print(f"  slack {x * 100:.1f}%: no flags"); continue
+        ea = ea[ea.x.isin(set(sess))]   # expiry on a holiday / past data end: not a session
         ea["left"] = [sess.index(b) - sess.index(a) for a, b in zip(ea.d, ea.x)]
         ea["itm_exp"] = [t.close[b] < k for b, k in zip(ea.x, ea.k)]
         print(f"  slack {x * 100:.1f}%: {len(ea)} flagged puts of {len(sales(log))} sales, sessions left median {ea.left.median():.0f} "

@@ -159,10 +159,11 @@ if __name__ == "__main__":
         yr = (df.index + pd.offsets.MonthEnd(1)).year
         jan = df.r[df.index.month == 1]
         jan.index = jan.index.year
-        janup = pd.Series(yr, index=df.index).map(jan) > 0
+        jr = pd.Series(yr, index=df.index).map(jan)
+        janup, jandn = jr > 0, jr <= 0             # a year with no January return (SPY 1993) is neither, not "Jan down"
         rest = df.nmonth >= 2
         say(fmt(f"{k} Jan up -> Feb-Dec", stats(df.nxt[rest & janup], base[k])))
-        say(fmt(f"{k} Jan dn -> Feb-Dec", stats(df.nxt[rest & ~janup], base[k])))
+        say(fmt(f"{k} Jan dn -> Feb-Dec", stats(df.nxt[rest & jandn], base[k])))
 
     section("9. Rule search: every (calendar month x streak class x N) rule, picked IS (n>=10, Pdown>=60%), checked OOS")
     isd, oos = split(G, "IS 1950-89"), split(G, "OOS 1990+")

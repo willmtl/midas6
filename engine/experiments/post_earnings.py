@@ -27,8 +27,8 @@ def leg_returns(t, e, x, rate, costs):
             out.append(np.nan)
             continue
         K, bid, exp = row.strike, row.bid, row.expiration
-        if exp <= xday and exp in t.sidx:                              # settled at the expiration close
-            Se = t.close[exp]
+        if exp <= xday:                                                # settled at the expiration close
+            Se = t.close.iloc[t.bars.index.searchsorted(exp, side="right") - 1]   # holiday expiry: the prior session
             if right == "P":
                 out.append((bid - fee - max(0.0, K - Se)) / K)
             else:                                                      # called away, or keep stock to exit

@@ -150,6 +150,8 @@ def build():
 
 def main():
     p = build()
+    if not p["results"]["mom6"]["full"]["months"]:
+        raise SystemExit("sector_entry_wf: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(p, indent=2, default=str))
     try:

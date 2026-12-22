@@ -4,7 +4,7 @@ within 5% of the 10-day SMA. VCP breakout: trend template (close > 50 > 150 > 20
 within 25% of the 252-day high, at least 30% above the 252-day low), contraction (10-day range / 60-day range < 0.35),
 then a close above the prior 20-day high on volume >= 1.5x the 50-day average. Top 500 by dollar volume (xs_cgo.py
 loader), 2017+. First signal per stock per 20 sessions; excess next 5/20/60-session return vs the equal-weight live
-universe; t from monthly means [all | 2017-21 | 2022+]; control = trend-template stocks on any day.
+universe; t from monthly means, Newey-West for the overlapping windows [all | 2017-21 | 2022+]; control = trend-template stocks on any day.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/xs_pocket_vcp.py"""
 import numpy as np
 import pandas as pd
@@ -21,6 +21,12 @@ def members(year):   # same as volume_batch.py
             break
     g = [r for r in g if r['T'].isalpha() and r['c'] >= 5]
     return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:TOP]]
+
+
+def nw(m, lag):   # t of the mean, Newey-West: monthly means of h-session forward returns overlap the next months
+    e = m.values - m.mean(); n = len(e)
+    s = e @ e + 2 * sum((1 - k / (lag + 1)) * (e[k:] @ e[:-k]) for k in range(1, min(lag, n - 1) + 1))
+    return m.mean() * n / np.sqrt(s)
 
 
 cols = {}
@@ -68,5 +74,5 @@ for h in (5, 20, 60):
         for a, b in (('2017', '2026'), ('2017', '2021'), ('2022', '2026')):
             z = x.loc[a:b]
             mm = z.groupby(z.index.get_level_values(0).to_period('M')).mean()
-            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {mm.mean() / mm.std() * len(mm) ** .5:+.1f}, n {len(z)})")
+            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {nw(mm, int(np.ceil(h / 21))):+.1f}, n {len(z)})")
         print(f"next {h:2d}d excess  {lab:58s} " + ' | '.join(out), flush=True)

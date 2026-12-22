@@ -11,6 +11,7 @@ Slope t of the next-period SPY / QQQ return on the z-score [all | <=2021 | 2022+
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 LAG = 8
 
@@ -28,7 +29,7 @@ m = pd.DataFrame({'dtc_median': np.log(g.days_to_cover.median()),
                   'si_over_adv': np.log(g.short_interest.sum() / g.avg_daily_volume.sum()), 'n': g.size()})
 m = m[m.n > 1000]
 m.index = pd.to_datetime(m.index)
-px = pd.DataFrame({tk: data.bars(tk, '2017-06-01').adj_close for tk in ('SPY', 'QQQ')}).dropna()
+px = pd.DataFrame({tk: total_return(tk, "2017-06-01")[0] for tk in ('SPY', 'QQQ')}).dropna()
 idx = px.index
 # signal date: LAG trading days after settlement
 pos = np.array([idx.searchsorted(d) + LAG for d in m.index])
@@ -43,7 +44,7 @@ for meas in ('dtc_median', 'si_over_adv'):
         p = px[tk].reindex(m.index)
         for h, lab in ((1, 'next half-month'), (2, 'next month'), (6, 'next 3 months')):
             y = p.shift(-h) / p - 1
-            d = pd.DataFrame({'x': z, 'y': y}).dropna()
+            d = pd.DataFrame({"x": z, "y": y}).dropna().iloc[::h]   # non-overlapping h-period returns, else t is inflated
             ts = ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':]))
             print(f"  {tk} {lab:16s} slope t {ts}  (n {len(d)}); high-SI mean {d.y[d.x > 0].mean() * 100:+.2f}% low-SI {d.y[d.x <= 0].mean() * 100:+.2f}%")
         y = (p.shift(-1) / p - 1)

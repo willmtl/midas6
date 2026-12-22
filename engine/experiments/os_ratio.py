@@ -12,6 +12,7 @@ for tk in ('QQQ', 'SPY'):
     b = data.bars(tk, '2019-06-01')
     z = (ov * 100 / b.volume.reindex(ov.index)).dropna()
     z = z / z.rolling(60).mean().shift()
+    z = z.shift()   # the day's option volume is final only after the 16:00 close: usable from the next close
     c = b.adj_close
     print(f"\n{tk} {z.dropna().index[0]:%Y-%m-%d}..{z.index[-1]:%Y-%m-%d}  O/S median {(ov * 100 / b.volume).median():.2f}")
     for h in (5, 20):

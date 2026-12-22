@@ -32,7 +32,7 @@ def fetch_ticker_fundamentals(ticker):
         result = {
             "ticker": ticker,
             "date": datetime.now(ZoneInfo("America/New_York")).date().isoformat(),
-            "dividend_yield": info.get("dividendYield"),
+            "dividend_yield": info["dividendYield"] / 100 if info.get("dividendYield") is not None else None,   # yfinance 1.x: percent
             "trailing_div_yield": info.get("trailingAnnualDividendYield"),
             "forward_div_yield": info.get("forwardAnnualDividendYield"),
             "annual_revenue": info.get("totalRevenue"),
