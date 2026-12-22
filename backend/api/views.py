@@ -1,3 +1,4 @@
+import math
 import threading
 from datetime import date
 
@@ -123,12 +124,16 @@ class StudyListView(APIView):
                     g["min_ret"] = ar if g["min_ret"] is None else min(g["min_ret"], ar)
                     g["max_ret"] = ar if g["max_ret"] is None else max(g["max_ret"], ar)
                 cur = g["best"]
-                if cur is None or (ar or -1e9) > (cur["avg_return"] or -1e9):
+                # explicit None check: a 0.0 avg_return is a real value and must not rank as -1e9
+                if cur is None or (ar if ar is not None else -1e9) > (cur["avg_return"] if cur["avg_return"] is not None else -1e9):
                     g["best"] = {"exit": r["exit_key"], "exit_name": r["exit_name"], "avg_return": ar,
                                  "win_rate": r["win_rate"], "trades": r["total_trades"],
                                  "t_stat": r["t_stat"], "avg_hold": r["avg_hold"],
                                  "avg_mae": r["avg_mae"], "clean_pct": r["clean_pct"]}
-            grouped = sorted(groups.values(), key=lambda x: -((x["best"] or {}).get("avg_return") or -1e9))
+            def _best_ret(x):
+                v = (x["best"] or {}).get("avg_return")
+                return v if v is not None else -1e9
+            grouped = sorted(groups.values(), key=lambda x: -_best_ret(x))
             # Live 'firing now' count per signal (signal_firing_scan.py) for the firing column.
             from core.models import SignalFiring
             fmap = dict(SignalFiring.objects.values_list("signal_key", "n_firing"))
@@ -532,6 +537,8 @@ class FundamentalsView(APIView):
             if f.name in ('id',):
                 continue
             val = getattr(latest, f.name, None)
+            if isinstance(val, float) and not math.isfinite(val):
+                continue   # inf/NaN ratio (e.g. P/E on ~0 EPS) is not JSON-serialisable -> 500
             if val is not None:
                 fields[f.name] = val
         # Convert date
@@ -1338,7 +1345,12 @@ class NewsClusterView(APIView):
                 # reacts next session), not the UTC date, as the chart view does.
                 from zoneinfo import ZoneInfo; from datetime import timedelta
                 _et = [r[1].astimezone(ZoneInfo("America/New_York")) for r in run]
-                _abn_by_day = {e.date() + timedelta(days=e.hour >= 16): r[5]
+                def _react_day(e):
+                    d = e.date() + timedelta(days=e.hour >= 16)
+                    while d.weekday() >= 5:   # Fri-after-close / Sat / Sun news all react on Monday
+                        d += timedelta(days=1)
+                    return d
+                _abn_by_day = {_react_day(e): r[5]
                                for r, e in zip(run, _et) if r[5] is not None}
                 net_abn = round(sum(_abn_by_day.values()), 2) if _abn_by_day else None
                 span_days = (run[-1][1] - run[0][1]).days

@@ -43,7 +43,15 @@ def _get(url, timeout=60, tries=4):
             time.sleep(2 ** k)
 
 
-def _cached(name, build):
+def _settled(day):
+    """True once `day`'s session is over in New York (a session still trading, or a future day, must not be cached)."""
+    return pd.Timestamp(day).date() < pd.Timestamp.now("America/New_York").date()
+
+
+def _cached(name, build, final=True):
+    """final=False: build and return without reading or writing the cache (a partial / future session)."""
+    if not final:
+        return build()
     fp = ROOT / f"{name}.parquet"
     if fp.exists():
         return pd.read_parquet(fp)
@@ -127,7 +135,7 @@ def bars_5m(tk, day):
         df.index = pd.to_datetime(df["t"], unit="ms", utc=True).dt.tz_convert("America/New_York")
         df = df.rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
         return df.between_time("09:30", "15:55")[["open", "high", "low", "close", "volume"]]
-    return _cached(f"bars5m/{tk}/{day}", build)
+    return _cached(f"bars5m/{tk}/{day}", build, _settled(day))   # today's bars are partial: never cached as final
 
 
 def splits(tk):
@@ -136,8 +144,11 @@ def splits(tk):
 
 
 def dividends(tk):
+    """ex_dividend_date, pay_date, cash_amount. An exact repeat of a record (same ex-date, pay date and amount) is
+    dropped so callers summing by ex-date never count one distribution twice."""
     return _cached(f"dividends/{tk}_{dt.date.today():%Y%m%d}", lambda: pd.DataFrame(
-        _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"]))
+        _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"])
+    ).drop_duplicates(ignore_index=True)
 
 
 def earnings(tk):
@@ -304,7 +315,7 @@ def chain_5m(tk, day, expiration, interval="5m"):
             return pd.DataFrame(columns=["timestamp", "expiration", "strike", "right", "bid", "ask"])
         df["timestamp"] = pd.to_datetime(df["timestamp"])
         return df[["timestamp", "expiration", "strike", "right", "bid", "ask", "bid_size", "ask_size"]]
-    return _cached(f"chain{interval}/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build)
+    return _cached(f"chain{interval}/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build, _settled(day))
 
 
 def main():

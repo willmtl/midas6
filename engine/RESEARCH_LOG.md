@@ -14160,3 +14160,21 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
 - Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
 - 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.
+
+## (104) 2026-12-22 bug sweep pass 2: shared helpers (engine data layer)
+- data.py: 5m bars (bars_5m) and 5m chains (chain_5m) for today/future sessions were cached permanently as partial/empty; new _settled(day) (before today NY) gates the cache. dividends(): exact duplicate records dropped (doubled cash for callers that sum by ex-date).
+- income_etfs.total_return: ex-dates not on a bar session were dropped by reindex; now credited to the next session.
+- wheel.HALVES "2023+" end was hard "2026"; now open-ended (no number changes before 2027 data). LIVE: replay.py uses stats.
+- indicators.dmi: first-bar +DM/-DM were 0 instead of NaN (warm-up only).
+- Left: rsi/ema seed from first value not SMA (bias dies in warm-up); Ticker.divs dict keeps one payout per ex-date; bars() with explicit end>=today caches a partial bar (only put_richness).
+- RERUN (only if the ticker had duplicate dividend records or off-session ex-dates; spot-check QQQ/SPY/IWM first): income_etfs, prevmonth, dip_sleeve, dip_ad, accel_ad, nine_sig, wheel_netliq_*, IWM-hedge wheel_flag_*, overnight, long_only_streams.
+
+## (105) 2026-12-22 bug sweep pass 2: LIVE backend views/tasks
+- tasks.backfill_options_polygon: split loop `for t, e, r in ...` overwrote the risk-free rate r=0.043, so _bs_iv used the last split ratio as rate; polygon_hist ATM IV/skew rows are wrong. Loop var renamed.
+- tasks: NY date in collect_options_polygon, collect_darkpool_polygon, import_eodhd_news, import_eodhd_estimates (record key), compute_fresh_and_alert (run_at aware).
+- tasks.import_finra_ats delete+reinsert per ticker now atomic; run_studies_task deletes old Trade/StudySectorResult rows even when recompute yields zero (stale trades served before), atomic.
+- tasks compute_playbook/compute_ad_divergence and views StudyListView: `(x or -1e9)` treated a 0.0 return as -1e9 when picking best edge; now None-only.
+- celery_tasks._rc accepted None (missing script) as success; now raises.
+- views.FundamentalsView: NaN/inf floats skipped (was 500). NewsClusterView: weekend/after-close headlines keyed by calendar date double-counted Monday's abnormal move in net_abn/prop_score; key rolls to next weekday (holidays not skipped).
+- Left: regime views return {"error"} with 200; GlobalView rows[0] unordered; NewsEffectView UTC date; recompute_scan/run_new_studies None ambiguous.
+- ACTION: restart backend + celery; rerun backfill_options_polygon full range and anything built on polygon_hist IV/skew; optionally rerun import_eodhd_estimates; rerun studies via run_studies_task to purge stale trades.
