@@ -114,6 +114,7 @@ def main():
     want, wlog = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=False, cd=0.5, cap=CAP, puts=~blk, fill=0.5)
 
     W.STATE = pathlib.Path("/tmp/wheel_state.json"); W.STATE.unlink(missing_ok=True)
+    W.OVL = pathlib.Path("/tmp/replay_no_overlays.json"); W.OVL.unlink(missing_ok=True)   # never the live overlays legs
     W.earnings_soon = lambda d: ["block"] if blk.get(pd.Timestamp(d), False) else []
     W.now_ny = lambda: (W.CAL.session_close(ib.d) - pd.Timedelta(minutes=15)).tz_convert(W.NY).to_pydatetime()  # 15:45, 12:45 on early closes (else allowed() blocks them)
     ib, eq, log, out = FakeIB(bt), {}, [], io.StringIO()

@@ -3031,12 +3031,12 @@ def update_paper_trades(max_new=25):
             # flips to DISTRIBUTION (smart money leaves; 30% trail + 189d backstops); Mode B
             # rides the uptrend ~6 months (126 trading days).
             if (p.mode or "A") == "B":
-                xi = min(ei + 126, len(df) - 1)
+                xi = ei + 126
             else:
                 xi = _exit_mode_a(_ad_state(df).values, close, ei, len(df))
             p.peak_price = round(float(close[ei:xi + 1].max()), 2)   # not past the exit
             p.last_price = round(float(close[-1]), 2)
-            if xi < len(df) - 1:  # exit condition triggered on a past bar -> closed
+            if xi < len(df):  # exit triggered, today's (post-close, final) bar included -> closed
                 p.status = "closed"; p.exit_date = df.index[xi].date()
                 p.exit_price = round(float(close[xi]), 2)
                 p.ret_pct = round((close[xi] - p.entry_price) / p.entry_price * 100, 1)
@@ -3083,7 +3083,7 @@ def _exit_mode_a(st, close, p, n, trail=0.30, maxhold=189):
             peak = close[t]
         if st[t] == -1 or close[t] <= peak * (1 - trail) or (t - p) >= maxhold:
             return t
-    return n - 1
+    return n   # no exit yet (not n-1: an exit ON the last bar must stay distinguishable); callers clamp
 
 
 def compute_equity_curve(save=True):
