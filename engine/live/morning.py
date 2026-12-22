@@ -16,7 +16,7 @@ from engine.live.gapdown import Backtest, Config, WH, dataclasses, spread, tied,
 
 T_OPEN = 6.5 / 24 / 365.25          # 9:30 to 16:00 in years
 HEDGE_CODE = '''
-        if HEDGE and short and short["right"] == "P" and long is None and i and d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - HEDGE[0]):
+        if HEDGE and short and short["right"] == "P" and long is None and i and short["day"] < d < short["exp_s"] and d not in t.splits and O[d] < S[sess[i - 1]] * (1 - HEDGE[0]):
             w = t.surface(d, "P", bt.rate[d])
             w = w[(w.expiration == short["expiration"]) & (w.strike < short["strike"])] if w is not None else []
             if len(w):
