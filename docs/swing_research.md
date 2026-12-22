@@ -3040,6 +3040,10 @@ Verdict:
 
 ## (103) 2026-12-22 new-stream screen (engine/reports/stack_new_streams.md)
 - Bar for OOS 3: uncorrelated stream with OOS Sharpe >= 1.5. 18 new candidates (ETH/SOL trend, leveraged-ETF decay shorts, sector/country momentum, factor ETFs, PIT factors, QQQ trend in calm VIX): none clears it; best lift 0.98 of 2.24 needed. OOS ceiling stays 2.60 (half spread) / 2.77 (mid).
+
+## (104) 2026-12-22 options-stream screen (engine/reports/stack_opt_streams.md)
+- 22 QQQ/SPY option streams at natural fills (1DTE strangles/condors/butterflies/short calls, weekly ratios, call spreads, 30DTE calm-up long calls, tail puts): none clears the OOS-3 bar; best QQQ weekly put ratio 1x2 lifts mix OOS 2.60 -> 2.64. Calm-up long calls fix 2024 (1.6-1.9) but lose elsewhere OOS.
+- Fix: engine/experiments/_run_cached.py passes data._cached final arg (main changed its signature).
 ## Covered calls: longer expiries, 3 and 5 sessions (2026-12-22)
 
 `swing_cc_dte.py`, same 0.20 delta and triggers, latest expiry within 3 or 5 sessions (5 = a weekly), one call at a time until its expiry, buyback settlement. Missing chains fetched from ThetaData. Sum of trade-return changes, pt:
@@ -3137,3 +3141,7 @@ Per year, IS+OOS sum, pt (2020 / 2021 / 2022 / 2023 / 2024 / 2025 / 2026): rule 
 - Hybrid +5%, 0.8%: IS +0.6, OOS +0.7, worst trade -1.5 instead of -2.4, no OOS trade hurt. ex-2020 -0.3. Same top-3. A small but clean improvement on tails, not a profit jump: the +9.4 IS extra of pure +6% OTM came from taking the FDX-type risk.
 - Bid floor 0.5% loses with any hybrid (more sales at the lower strike floor in 2020).
 - 2026-12-22: QQQ wheel variants (put delta 0.10/0.20/0.35 x 3/14/30 DTE, 15:50) refuted as Sharpe-4 streams: 0.97-1.25 Sharpe, corr 0.35-0.56; no stack blend above 2.36 full. reports/qqq_wheel_variants.md.
+
+
+## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
+- Full QQQ/SPY 5-min history fetched (Polygon). 16 intraday streams (intraday momentum, end-of-day momentum/reversal, gap fade/go, 30m ORB, calm ORB): none earns OOS after 1 bp/side; no lift. OOS ceiling stays 2.60 / 2.77.
