@@ -1,6 +1,6 @@
 """Search for a momentum trade with Sharpe ~3: momentum sleeves on the point-in-time top 30 S&P names
 (engine/.cache/top30_sp_pit.json from top10_pit.py), standalone and beside the live stack
-(engine/.cache/stack_equity.csv, 'A+3D take 4x, wait', 44.90 / 2.36 / -10.98). Signal at the close, trade the next close,
+(engine/.cache/stack_equity.csv, 'A+3D take 4x, wait', 44.90 / 2.36 / -10.98). Signal at the close, held from that close (earns from the next session),
 5 bp a side. Pick on IS 2020-03..2022 only, read OOS 2023+.
 Run in backend: PYTHONPATH=/app python engine/experiments/momentum_sharpe3.py -> engine/reports/momentum_sharpe3.md"""
 import json, itertools, numpy as np, pandas as pd

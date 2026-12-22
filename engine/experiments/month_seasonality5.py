@@ -28,7 +28,7 @@ def st(r):
     q = (1 + r).cumprod()
     yrs = len(r) / 252
     return (f"CAGR={q.iloc[-1] ** (1 / yrs) - 1:+.2%} sharpe={r.mean() / r.std() * 252 ** .5:.2f} "
-            f"maxDD={(q / q.cummax() - 1).min():.1%} worst month={(1 + r).resample('ME').prod().min() - 1:+.1%}")
+            f"maxDD={(q / q.cummax().clip(lower=1) - 1).min():.1%} worst month={(1 + r).resample('ME').prod().min() - 1:+.1%}")
 
 
 def block(t):

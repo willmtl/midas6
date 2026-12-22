@@ -62,7 +62,7 @@ def run(df, skip, tag):
     r = np.where(skip, df.cash, df.nxt)
     eq = np.cumprod(1 + r)
     yrs = len(r) / 12
-    dd = (eq / np.maximum.accumulate(eq) - 1).min()
+    dd = (eq / np.maximum(np.maximum.accumulate(eq), 1) - 1).min()   # base 1 counts a first-month loss
     # worst 12 months held: shows the tail, not only the mean
     worst = pd.Series(r).nsmallest(5).mean() * 100
     say(f"{tag:<34} CAGR={eq[-1] ** (1 / yrs) - 1:+.2%} maxDD={dd:.1%} inMkt={1 - np.mean(skip):.0%} "

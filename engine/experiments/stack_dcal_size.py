@@ -55,7 +55,7 @@ for v in wk:
 cum = wk.cumsum()
 out.append(f"weeks {len(wk)}, losing {(wk < 0).mean():.0%}, mean {wk.mean():+.2%}, worst week {wk.min():+.2%}, longest losing run {max(runs)} weeks,"
            f" worst 4 weeks {wk.rolling(4).sum().min():+.2%}, worst 13 weeks {wk.rolling(13).sum().min():+.2%},"
-           f" sleeve DD {(cum - cum.cummax()).min():+.2%}")
+           f" sleeve DD {(cum - cum.cummax().clip(lower=0)).min():+.2%}")
 for y, v in wk.groupby(wk.index.year).sum().items():
     out.append(f"  {y}: {v:+.2%} (losing weeks {(wk[wk.index.year == y] < 0).mean():.0%})")
 open('engine/reports/stack_dcal_size.txt', 'a').write('\n'.join(out) + '\n')

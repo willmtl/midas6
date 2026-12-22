@@ -13411,3 +13411,25 @@ Full table: `engine/reports/analyst_trend.md`.
   - Survivorship: dividend_events, flagship_hold2 month 2 NaN; hivol_sideways_spread chain-cache universe; overlapping ~30 DTE holds compounded as non-overlapping.
   - fip_veto full-sample ID tercile (documented); crash_meter onsets on non-QQQ days dropped; topn_dip_pick.stats DD (queued).
 - Not rerun.
+
+## (59) 2026-12-22 bug sweep: engine/experiments 55-108 of 319 (3 agents)
+- Look-ahead:
+  - mag7_dip_pick, mag7_rebound_fundamentals: "tradable" bounce measured off the episode's final low (fired only after the eventual bottom, skipped 2022's false bounces); now the running low.
+  - month_seasonality2 vol6q terciles cut on full sample incl. OOS; now IS 1950-89.
+  - leaps_dip DTB3 (shared via leaps_dip.rate), rebound_detectors VIXCLS: FRED lag 1.
+  - pre_spike: "week before" included the spike's first day (off-by-one).
+- Crashes: leaps_dip, leaps_buy SHARES benchmark KeyError on sessions a name lacks (reindex+ffill).
+- Warmup: one_dip RSI/EMA50 computed from the 2020 backtest start (Mar-May 2020 rebound had no signal); letf_reddit SMA250 NaN until Sep 2017; sleeve_nonqqq calendar-day reindex made SMA200 ≈140 sessions before 2020.
+- Annualisation: six_structures IS/OOS Sharpe used the full span; 0DTE rows the EOD span; overlapping trades (overlap=4) Sharpe overstated ~sqrt(4) (fixed locally; mispricing.stats still ignores overlap).
+- news_sent curves started at panel start (zero-return days before any signal).
+- september_effect counted partial 2026 Q4.
+- Equity base / window from the prior close: news_sent, letf_reddit, mag7_dcal OOS, rsi_divergence. DD base: orb, month_seasonality 1-5, rsi_ma_reversal, sector_residual_reversal, stack_dcal_size.
+- Docstrings/run lines: momentum_sharpe3, stack_iter_go, stack_iter_check, stack_ma50_switch, stack_gate_grid, stack_gate_grid2.
+- Left:
+  - 16:15 EOD fills claimed tradable: pmcc, ratio_lizard, six_structures (documented).
+  - mispricing.stats ignores overlap; RATE unlagged (arguably right for IV).
+  - leaps_dip stats start at first 2020 close; SHARES benchmark uses the last loop's tr.
+  - mag7_dcal earnings flag counts after-close exit-day / pre-open entry-day reports.
+  - momentum_sharpe3 top30 roster ends 2026-12-11 (zero weight last ~6 sessions).
+  - scenarios full-sample vol terciles (descriptive); september_effect flat rf after CRSP; seasonality partial-month turn-of-month.
+- Not rerun.
