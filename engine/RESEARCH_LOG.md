@@ -14223,3 +14223,4 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 ## (99) 2026-12-22 Sharpe 3 goal: MR / BTC / QQQ trend on the new mix (`swing_wheel/stack_mix_mr_btc.py`, report engine/reports/stack_mix_mr_btc.md)
 - MR K5 above200 + BTC 20d trend: IS 3.07-3.14, OOS 2.21-2.32 (mix alone 2.31). QQQ>200d long lowers OOS. Refuted.
 - **Sharpe 3 not reached OOS with any allocation of current streams.** 2024 is the bottleneck (Sharpe ~1 in every row). Best full period c0 mix + BTC 0.1: 46.3 / 2.77 / -8.9 (OOS 2.32).
+- 2026-12-22: SPY/IWM wheel at 15:50 refuted as diversifier: SPY 14.55/0.83 (corr 0.43), IWM 11.17/0.76 (corr 0.28); best blend stack 80 + IWM 20 2.33 full / 2.46 IS / 2.16 OOS vs stack 2.36/2.53/2.17. reports/etf_wheels_1550.md.
