@@ -30,7 +30,7 @@ for lab, s in (('full-sample trend', full), ('real-time trend', rt)):
 def show(r, rf):
     eq = (1 + r).cumprod()
     e = r - rf
-    return f"{(eq.iloc[-1] ** (12 / len(r)) - 1) * 100:+5.1f}% {e.mean() / e.std() * 12 ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+    return f"{(eq.iloc[-1] ** (12 / len(r)) - 1) * 100:+5.1f}% {e.mean() / e.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
 r, rf = d.CRSP_SPvw.shift(-1), d.Rfree.shift(-1)
