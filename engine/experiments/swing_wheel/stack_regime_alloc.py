@@ -45,3 +45,25 @@ for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+
         for w in (0.2, 0.3):
             r = pd.Series((1 - w) * (k * core - np.where(k > 1, (k - 1) * mr, (k - 1) * tb)) + w * SH, sess)
             print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} tv {tv:.2f} w {w}: all {fmt(r[sess >= '2020-03-01'])}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}")
+
+# Left-overs (stop-hook 2026-12-22): (a) sleeve slot size by regime, (b) VIX regime with a buffer (enter >= 22, leave < 18).
+def hyst(v, on, off):
+    s, out = False, []
+    for x in v:
+        s = (x >= on) if not s else not (x < off); out.append(s)
+    return np.array(out)
+REG2 = {'VIX>=20': REG['VIX>=20'], 'QQQ<200d': REG['QQQ<200d'], 'VIX 22/18 buffer': hyst(VX.fillna(0).values, 22, 18)}
+print("\nsleeve slot size by regime (5 slots, from the stack) + shells 30%; and k/w rule on the buffered VIX regime")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0)
+    for rn, hi in REG2.items():
+        best = []
+        for s0, s1 in itertools.product((0.03, 0.06, 0.09, 0.12), repeat=2):
+            S5 = np.where(hi, s1, s0) * 5
+            r = pd.Series(.7 * ((1 - S5 * N) * sr + S5 * R) + .3 * SH, sess); best.append((sh(r[IS]), (s0, s1), r))
+        for _, p, r in sorted(best, key=lambda z: -z[0])[:2]:
+            print(f"  {nm[5:9]} {rn:16s} slot calm/hi {p[0]}/{p[1]}: all {fmt(r[sess >= '2020-03-01'])}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}")
+    core = (1 - .3 * N) * sr + .3 * R; hb = REG2['VIX 22/18 buffer']
+    res = sorted(((sh(mix(core, hb, *p)[IS]), p) for p in itertools.product(K, K, W, W)), reverse=True)[:2]
+    for _, p in res:
+        r = mix(core, hb, *p); print(f"  {nm[5:9]} buffer k {p[0]}/{p[1]} w {p[2]}/{p[3]}: all {fmt(r[sess >= '2020-03-01'])}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}")

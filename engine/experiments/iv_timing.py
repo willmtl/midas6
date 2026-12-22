@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--every", type=int, default=5)
     a = ap.parse_args()
     cfg = Config()
-    rates = (data.fred("DTB3") / 100).ffill()
+    rates = (data.fred("DTB3") / 100).ffill().shift(1)   # FRED posts a day's rate the next business day: not known at p's 10:00 fill on d
     tr = pd.concat([run_ticker(tk, a.start, a.end, a.every, cfg, rates) for tk in a.tickers.split(",")], ignore_index=True)
     OUT.mkdir(parents=True, exist_ok=True)
     tr.to_csv(OUT / "trades.csv", index=False)

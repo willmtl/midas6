@@ -5,6 +5,7 @@ import pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ', 'TLT')), '2020-03-02')
@@ -18,6 +19,7 @@ for dl in (0.20, 0.30):
     print(f"  {f'TLT wheel put {dl:.2f}':28s} {f(e)} | {f(e[OOS])}  log {len(lg)}  corr w/ QQQ wheel {e.pct_change().corr(q.pct_change()):.2f}")
     if dl == 0.20: t = e
 print(f"  {'QQQ wheel (final)':28s} {f(q)} | {f(q[OOS])}")
-h = bt.t['TLT'].ind.adj.reindex(sess).ffill(); print(f"  {'TLT buy and hold':28s} {f(h)} | {f(h[OOS])}")
+h = total_return('TLT', '2020-01-01')[0].reindex(sess).ffill()   # ind.adj is split-only: TLT's ~3%/yr coupon missing
+print(f"  {'TLT buy and hold':28s} {f(h)} | {f(h[OOS])}")
 m = (q.pct_change().fillna(0) * .5 + t.pct_change().fillna(0) * .5).add(1).cumprod(); print(f"  {'50/50 QQQ + TLT wheel':28s} {f(m)} | {f(m[OOS])}")
 m = (q.pct_change().fillna(0) * .8 + t.pct_change().fillna(0) * .2).add(1).cumprod(); print(f"  {'80/20 QQQ + TLT wheel':28s} {f(m)} | {f(m[OOS])}")

@@ -294,8 +294,9 @@ def straddle_test(bt):
     print(f"\n== 10 post-earnings-season straddle: {len(po)} seasons since 2020-03 (entry = session after the last mega-cap report)")
     for name, g in (("all other sessions", df[~df.post]), ("post-season", po), ("post-season, implied < prior realized", po[po.low]),
                     ("post-season, implied >= prior realized", po[~po.low & po.prior_real.notna()])):
+        tt = tstat(g.r_mid.iloc[::5] if name == "all other sessions" else g.r_mid)   # daily 7d straddles overlap ~5x: t on every 5th
         print(f"  {name:40s} n {len(g):4d} implied {g.imp.mean() * 100:.2f}% realized {g.real.mean() * 100:.2f}% "
-              f"ret mid {g.r_mid.mean() * 100:+.1f}% (t {tstat(g.r_mid):.2f}) ask {g.r_ask.mean() * 100:+.1f}% hit {(g.r_mid > 0).mean() * 100:.0f}%")
+              f"ret mid {g.r_mid.mean() * 100:+.1f}% (t {tt:.2f}) ask {g.r_ask.mean() * 100:+.1f}% hit {(g.r_mid > 0).mean() * 100:.0f}%")
 
 
 BLK = None

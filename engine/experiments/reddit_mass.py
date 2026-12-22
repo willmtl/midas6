@@ -12,6 +12,7 @@ import warnings
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 COST, IS, OOS = 1e-4, slice('2017-01-01', '2021-12-31'), slice('2022-01-01', None)
 ETFS = ('SPY QQQ IWM DIA MDY TLT IEF SHY TIP GLD SLV USO UNG DBA DBC CPER UUP FXE FXY FXB FXA HYG LQD EMB EEM EFA EWJ '
@@ -153,7 +154,7 @@ for tk in ETFS + STOCKS:
         print(tk, 'skip', e); continue
     k = raw.adj_close / raw.close
     b = pd.DataFrame({c: raw[c] * k for c in ('open', 'high', 'low', 'close')}).assign(volume=raw.volume / k)   # raw volume -> split-adjusted
-    r = b.close.pct_change().fillna(0)
+    r = total_return(tk, "2016-12-01")[0].reindex(b.index).pct_change().fillna(0)   # with dividends (bond / dividend ETFs)
     grp = 'ETF' if tk in ETFS else 'stock'
     rows.append(dict(tk=tk, grp=grp, fam='buy-hold', p='', side='long', is_shp=sharpe(r[IS]), oos_shp=sharpe(r[OOS]),
                      is_cagr=cagr(r[IS]), oos_cagr=cagr(r[OOS]), expo=1.0))

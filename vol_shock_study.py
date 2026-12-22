@@ -79,7 +79,10 @@ def build(limit=None):
         universe = universe[:limit]
 
     fmap = {}
-    for tk, mc, sec in Fundamental.objects.values_list("ticker", "market_cap", "sector"):
+    # latest row per ticker (unordered values_list gave an arbitrary historical row). NB: this is
+    # TODAY's cap applied to every historical shock - cap slices carry that look-ahead.
+    for tk, mc, sec in (Fundamental.objects.order_by("ticker", "-date")
+                        .values_list("ticker", "market_cap", "sector")):
         if tk not in fmap: fmap[tk] = (mc, sec or "?")
 
     spy = load_candles(["SPY"]).get("SPY")

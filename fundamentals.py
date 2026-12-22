@@ -12,6 +12,7 @@ import json
 import time
 from pathlib import Path
 from datetime import datetime, date
+from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import yfinance as yf
@@ -30,8 +31,8 @@ def fetch_ticker_fundamentals(ticker):
 
         result = {
             "ticker": ticker,
-            "date": date.today().isoformat(),
-            "dividend_yield": info.get("dividendYield"),
+            "date": datetime.now(ZoneInfo("America/New_York")).date().isoformat(),
+            "dividend_yield": info["dividendYield"] / 100 if info.get("dividendYield") is not None else None,   # yfinance 1.x: percent
             "trailing_div_yield": info.get("trailingAnnualDividendYield"),
             "forward_div_yield": info.get("forwardAnnualDividendYield"),
             "annual_revenue": info.get("totalRevenue"),
@@ -134,7 +135,7 @@ def import_to_db():
     for ticker, info in data.items():
         bulk.append(Fundamental(
             ticker=ticker,
-            date=info.get("date", date.today().isoformat()),
+            date=info.get("date", datetime.now(ZoneInfo("America/New_York")).date().isoformat()),
             dividend_yield=info.get("dividend_yield") or info.get("trailing_div_yield"),
             annual_revenue=info.get("annual_revenue"),
             revenue_growth=info.get("revenue_growth"),
@@ -171,4 +172,4 @@ if __name__ == "__main__":
                     key=lambda x: x["dividend_yield"], reverse=True)
     print(f"\nTop 10 dividend yields:")
     for r in by_div[:10]:
-        print(f"  {r['ticker']:6s}  div={r['dividend_yield']*100:.2f}%  rev={r.get('annual_revenue',0)/1e9:.1f}B  analyst={r.get('analyst_rating','?')}")
+        print(f"  {r['ticker']:6s}  div={r['dividend_yield']*100:.2f}%  rev={(r.get('annual_revenue') or 0)/1e9:.1f}B  analyst={r.get('analyst_rating','?')}")

@@ -105,7 +105,7 @@ def build():
 
     pb_adj = (px * sh) / eq.where(eq != 0)          # OLD (buggy) — adjusted close
     pb_raw = (px_raw * sh) / eq.where(eq != 0)      # FIXED — as-traded close
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:

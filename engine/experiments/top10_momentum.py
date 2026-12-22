@@ -85,11 +85,13 @@ out.append('Signal at close, trade next close, no costs. CAGR / Sharpe / max dd 
 R = P.pct_change().reindex(M.index)
 def run(w, H):   # w: target weights frame (signal date); bought at the next close (shift 2: earns close t+1 -> t+2), refreshed every H sessions
     w = w.iloc[::H].reindex(M.index).ffill().shift(2).fillna(0)
-    return (1 + (w * R.fillna(0)).sum(axis=1))['2020-03-02':].cumprod()
+    e = (1 + (w * R.fillna(0)).sum(axis=1)).cumprod()
+    return e[T0:] / e[T0]   # base 1.0 at the prior close: stats() measures CAGR / dd from equity[0], keep 2020-03-02's return
+T0 = M.index[M.index < '2020-03-02'][-1]
 def row(lbl, e):
     s = stats(e); out.append(f'| {lbl} | {s["cagr"]:.2%} | {s["sharpe"]:.2f} | {s["max_dd"]:.2%} | {s["cagr 2020-22"]:.2%} | {s["cagr 2023+"]:.2%} |')
 row('equal-weight top 10 (daily)', run(M.div(M.sum(axis=1), axis=0), 1))
-row('SPY', spy.reindex(M.index)['2020-03-02':] / spy.reindex(M.index)['2020-03-02'])
+row('SPY', spy.reindex(M.index)[T0:] / spy.reindex(M.index)[T0])
 for n in LS:
     r = past[n].where(M).rank(axis=1, ascending=False)
     for H in (5, 20, 60):

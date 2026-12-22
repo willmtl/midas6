@@ -75,7 +75,7 @@ def book(g, N=10):                                         # cash-secured, 1/N n
     p = g.groupby("d").put.sum().div(N).clip(lower=-1).reindex(fri, fill_value=0.0)
     p = p.iloc[::max(1, round(DTE / 7))]                  # non-overlapping cycles for 30 DTE
     eq, per = (1 + p).cumprod(), 52 / max(1, round(DTE / 7))
-    return (eq.iloc[-1] ** (per / len(p)) - 1) * 100, p.mean() / p.std() * np.sqrt(per), (eq / eq.cummax() - 1).min() * 100, (g.groupby("d").size().reindex(fri).fillna(0).clip(upper=N) / N).mean() * 100
+    return (eq.iloc[-1] ** (per / len(p)) - 1) * 100, p.mean() / p.std() * np.sqrt(per), (eq / eq.cummax().clip(lower=1) - 1).min() * 100, (g.groupby("d").size().reindex(fri).fillna(0).clip(upper=N) / N).mean() * 100
 
 
 print(f"DTE {DTE}, 0.20-delta puts, {df.tk.nunique()} large caps, {len(df)} trades, {df.d.min():%Y-%m-%d}..{df.d.max():%Y-%m-%d}")

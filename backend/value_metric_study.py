@@ -75,7 +75,7 @@ def build():
     fcf_yield = P["free_cash_flow"] / mktcap.where(mktcap > 0)
     earnings_y = P["net_income"] / mktcap.where(mktcap > 0)
     mom6 = px.pct_change(6)
-    trap = (P["net_income"] < 0) & (~(P["total_equity"] >= P["total_equity"].shift(12))) & (~(P["net_income"] > P["net_income"].shift(4)))
+    trap = (P["net_income"] < 0) & (P["total_equity"] < P["total_equity"].shift(12)) & (P["net_income"] <= P["net_income"].shift(4))
     low = (P["total_debt"] / P["total_equity"].where(P["total_equity"] != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:

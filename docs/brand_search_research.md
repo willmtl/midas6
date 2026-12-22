@@ -148,6 +148,17 @@ with a spike day. Spike weekday: Sat 1,421, Sun 1,390, Fri 1,327 ... Mon 675 (we
 - Verdict: entry timing doesn't matter; the weekly list loses nothing. (The earlier offset test's better
   "hindsight" Mondays came from moves before the spike, which caused the searches.)
 
+### Spike-day entry, full set (2026-12-22)
+All 11,335 daily series fetched; 11,172 with a spike day. 60d vs SPY median (mean ex top 1%):
+| entry | all | before 2016 | 2016+ | breakout >= 2500% |
+|---|---|---|---|---|
+| spike-day close | -0.70 (-0.71) | +0.50 (+0.65) | -1.99 (-1.93) | -1.27 (-1.98) |
+| next-day close | -0.74 (-0.74) | +0.56 (+0.71) | -2.03 (-2.05) | -1.56 (-1.75) |
+| Monday after week | -0.82 (-0.77) | +0.59 (+0.72) | -1.95 (-2.10) | -1.16 (-1.69) |
+- Spike-day close to Monday: median +0.00%, up only 30%. Same-day entry gains ~0.1%: noise; no period agrees.
+- 37% of spike days are Sat/Sun (Sun 2,112, Sat 2,079): no same-day trade possible; next session = Monday.
+- Same-day entry live needs intraday Trends (daily data is 1-2 days late). Not worth building: no edge to capture.
+
 ## Short holds and 5-day continuation (`short_hold.py`, 2026-12-22)
 Report `engine/reports/short_hold.txt`. vs SPY %, median / mean ex top 1%, against the same names on random Mondays:
 | hold | baseline | all spikes | before 2016 | 2016+ |

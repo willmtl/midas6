@@ -67,7 +67,7 @@ def main():
     as_traded = price_basis.as_traded_close(px)
     mktcap = as_traded * sh
     pb = mktcap / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:

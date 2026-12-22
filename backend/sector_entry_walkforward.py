@@ -67,7 +67,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = 9
@@ -150,6 +150,8 @@ def build():
 
 def main():
     p = build()
+    if not p["results"]["mom6"]["full"]["months"]:
+        raise SystemExit("sector_entry_wf: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(p, indent=2, default=str))
     try:

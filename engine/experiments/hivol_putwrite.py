@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.backtest import Backtest, Ticker, pick
+from engine.experiments.income_etfs import total_return
 
 DTE, LO, HI = 7, 0.60, 0.80
 NNEW = int(os.environ.get("NEW", 200))
@@ -192,7 +193,7 @@ def book(g, N):
     return g.groupby("d").put.sum().div(N).reindex(weeks, fill_value=0.0), g
 
 
-q = data.bars("QQQ").close.reindex(weeks)
+q = total_return("QQQ", "2019-01-01")[0].reindex(weeks)   # total return: bars close is price-only (CBOE PUT/WPUT are TR)
 bench = {"QQQ B&H": q.pct_change().shift(-1).fillna(0)}
 for k in ("WPUT", "PUT"):
     s = pd.read_csv(C / "cboe" / f"{k}.csv", index_col=0, parse_dates=True).iloc[:, 0]

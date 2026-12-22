@@ -778,8 +778,10 @@ def _polygon_get(path, **params):
         return None
 
 
-def _polygon_paginate(path, cap=8000, **params):
-    """Follow next_url pagination, returning the concatenated results[] (up to `cap`)."""
+def _polygon_paginate(path, cap=8000, strict=False, **params):
+    """Follow next_url pagination, returning the concatenated results[] (up to `cap`).
+    A failed follow-up page used to return the pages so far as if complete (a partial option chain /
+    trade tape aggregated as the whole day). strict=True returns [] instead, so callers skip the name."""
     import time as _t
     out = []
     d = _polygon_get(path, **params)
@@ -788,7 +790,14 @@ def _polygon_paginate(path, cap=8000, **params):
         if len(out) >= cap or not d.get("next_url"):
             break
         _t.sleep(0.05)
-        d = _polygon_get(d["next_url"])
+        nxt = d["next_url"]
+        d = _polygon_get(nxt)
+        if d is None:
+            d = _polygon_get(nxt)                      # one retry (transient 429/timeout)
+            if d is None:
+                logger.warning("polygon paginate %s: page fetch failed after %d rows%s", path[:60], len(out),
+                               " - discarding partial" if strict else " - returning partial")
+                return [] if strict else out
     return out
 
 
@@ -811,7 +820,8 @@ def collect_options_polygon(min_mcap=2e9, limit=None):
     today = datetime.now(ZoneInfo("America/New_York")).date(); saved = 0; errs = 0   # NY date (container clock is UTC)
     for tk in us:
         try:
-            rows = _polygon_paginate(f"/v3/snapshot/options/{tk}", limit=250)
+            # default cap=8000 truncated the biggest chains (TSLA/NVDA/AMZN...) mid-expiry -> biased P/C OI + GEX
+            rows = _polygon_paginate(f"/v3/snapshot/options/{tk}", cap=60000, strict=True, limit=250)
             if not rows:
                 continue
             spot = next((float(r["underlying_asset"]["price"]) for r in rows
@@ -971,7 +981,12 @@ def backfill_options_polygon(start, end, tickers=None, r=0.043, dmin=10, dmax=55
                 iv = _bs_iv(close, S, strike, T / 365.0, r, typ)
                 if iv and 0.03 < iv < 3.0:
                     (a["civ"] if typ == "call" else a["piv"]).append(iv)
+        # never clobber a forward snapshot (real OI/GEX/Greeks) with the flat-file row's pc_oi=None/gex=None
+        live = set(OptionSnapshot.objects.filter(date=dd, ticker__in=list(acc)).exclude(source="polygon_hist")
+                   .values_list("ticker", flat=True))
         for und, a in acc.items():
+            if und in live:
+                continue
             atm = a["civ"] + a["piv"]
             OptionSnapshot.objects.update_or_create(
                 ticker=und, date=dd, defaults=dict(
@@ -1004,9 +1019,15 @@ def collect_darkpool_polygon(tickers, day=None, block_min=5000):
     saved = 0; errs = 0
     for tk in tickers:
         try:
-            rows = _polygon_paginate(f"/v3/trades/{tk}", cap=200000,
+            rows = _polygon_paginate(f"/v3/trades/{tk}", cap=200000, strict=True,
                                      timestamp=day, limit=50000, order="asc")
             if not rows:
+                continue
+            if len(rows) >= 200000:
+                # paginate stopped at the cap: rows are only the first part of the session (asc), so
+                # off_pct would be a morning-only sample. Skip; use backfill_darkpool_flatfiles for these.
+                errs += 1
+                logger.warning("polygon darkpool %s %s: >=200k prints (truncated) - skipped", tk, day)
                 continue
             tot = off = boff = 0
             for tr in rows:
@@ -1740,16 +1761,18 @@ def import_eodhd_analyst_ratings(tickers=None):
                 return float(x)
             except (TypeError, ValueError):
                 return None
-        row.analyst_strong_buy = _i(d.get("StrongBuy"))
-        row.analyst_buy = _i(d.get("Buy"))
-        row.analyst_hold = _i(d.get("Hold"))
-        row.analyst_sell = _i(d.get("Sell"))
-        row.analyst_strong_sell = _i(d.get("StrongSell"))
-        row.analyst_rating_mean = _f(d.get("Rating"))
+        # Only write fields EODHD actually returned: a partial block must not null out good values.
+        new = {"analyst_strong_buy": _i(d.get("StrongBuy")), "analyst_buy": _i(d.get("Buy")),
+               "analyst_hold": _i(d.get("Hold")), "analyst_sell": _i(d.get("Sell")),
+               "analyst_strong_sell": _i(d.get("StrongSell")), "analyst_rating_mean": _f(d.get("Rating"))}
         if row.analyst_target is None:
-            row.analyst_target = _f(d.get("TargetPrice"))
-        row.save(update_fields=["analyst_strong_buy", "analyst_buy", "analyst_hold", "analyst_sell",
-                                "analyst_strong_sell", "analyst_rating_mean", "analyst_target"])
+            new["analyst_target"] = _f(d.get("TargetPrice"))
+        new = {k: v for k, v in new.items() if v is not None}
+        if not new:
+            continue
+        for k, v in new.items():
+            setattr(row, k, v)
+        row.save(update_fields=list(new))
         saved += 1
     logger.info("import_eodhd_analyst_ratings: %d rows", saved)
     return {"saved": saved}
@@ -1821,6 +1844,8 @@ def import_eodhd_fundamentals(tickers=None, only_missing=True, yf_fallback=True)
                 # no filing date: 90d (10-K deadline; Q4 isn't flagged here) so a year-end report isn't used early
                 avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=90)
             except Exception:
+                avail = pe_d + timedelta(days=90)
+            if avail < pe_d + timedelta(days=10):   # EODHD often gives filing_date <= period end (look-ahead)
                 avail = pe_d + timedelta(days=90)
             tot_debt = _num(b.get("shortLongTermDebtTotal"))
             if tot_debt is None:
@@ -1920,8 +1945,15 @@ def import_yf_fundamentals(tickers=None, only_missing=True):
             if info.get("marketCap") is None and info.get("trailingEps") is None and info.get("totalRevenue") is None:
                 no_data += 1
                 continue
+            # yfinance >=0.2.54 (installed 1.x) reports `dividendYield` in PERCENT (0.41 = 0.41%), while every
+            # other ratio here (margins, growth, insider_pct) is a FRACTION. Store a fraction: rate/price first,
+            # else dividendYield/100.
+            _rate = _g(info, "dividendRate"); _px = _g(info, "currentPrice") or _g(info, "regularMarketPrice")
+            _dy = _g(info, "dividendYield")
+            div_yield = (_rate / _px if _rate is not None and _px else
+                         (_dy / 100.0 if _dy is not None else None))
             fields = {
-                "dividend_yield": _g(info, "dividendYield"),
+                "dividend_yield": div_yield,
                 "pe_ratio": _g(info, "trailingPE"),
                 "forward_pe": _g(info, "forwardPE"),
                 "pb_ratio": _g(info, "priceToBook"),

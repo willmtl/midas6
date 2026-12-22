@@ -29,7 +29,7 @@ def pre(k, names=NAMES):
     return pd.Series(np.isin(np.arange(len(s)), i[(i >= 0) & (i < len(s))]), s)
 
 
-iv = pd.Series({d: (lambda w: w.iv.iloc[(w.strike - bt.t["QQQ"].ind.adj.get(d, np.nan)).abs().argmin()] if w is not None and len(w) else np.nan)(
+iv = pd.Series({d: (lambda w: w.iv.iloc[(w.strike - bt.t["QQQ"].close.get(d, np.nan)).abs().argmin()] if w is not None and len(w) else np.nan)(
     (lambda w: w[w.dte == w.dte.unique()[np.abs(w.dte.unique() - 7).argmin()]] if w is not None and len(w) else None)(bt.t["QQQ"].surface(d, "P", bt.rate[d])))
     for d in s[::1]})
 for k in (0, 1, 2, 5):

@@ -24,7 +24,7 @@ def spot(tk):
 
 
 def rate():
-    return (data.fred("DTB3") / 100).rename("r")
+    return (data.fred("DTB3").shift(1) / 100).rename("r")                # FRED lag 1: d's print lands after d's close
 
 
 def chain(tk="QQQ", max_dte=45, band=0.25):
@@ -110,7 +110,7 @@ def metrics(r):
         return {}
     eq = (1 + r).cumprod(); yrs = (r.index[-1] - r.index[0]).days / 365.25 or 1
     return dict(CAGR=100 * (eq.iloc[-1] ** (1 / yrs) - 1), Sharpe=r.mean() / r.std() * np.sqrt(len(r) / yrs),
-                Omega=r[r > 0].sum() / -r[r < 0].sum() if (r < 0).any() else np.nan, MaxDD=100 * (eq / eq.cummax() - 1).min())
+                Omega=r[r > 0].sum() / -r[r < 0].sum() if (r < 0).any() else np.nan, MaxDD=100 * (eq / eq.cummax().clip(lower=1) - 1).min())
 
 
 def write(name, doc, body):

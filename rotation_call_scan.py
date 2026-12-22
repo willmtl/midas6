@@ -68,8 +68,14 @@ def build():
     from profitability_guard import guard_flags
     gflags = guard_flags(univ)
 
+    # Freshest bar across the loaded set: a pick whose candles stopped updating (delisted/halted/
+    # fetch gap) used to report its frozen RSI as a live "DIP — enter" call.
+    _ref = max((d.index[-1] for d in px.values() if d is not None and len(d)), default=None)
+
     def _rsi_state(dfp):
         rsi, last = None, None
+        if dfp is not None and len(dfp) and _ref is not None and (_ref - dfp.index[-1]).days > 7:
+            return None, None
         if dfp is not None and len(dfp) >= 15:
             c = dfp["Close"]
             last = float(c.iloc[-1])
@@ -149,6 +155,10 @@ def main():
     from pathlib import Path
     out = Path(__file__).resolve().parent / ".data" / "studies" / "rotation_call.json"
     payload = build()
+    if not payload["picks"]:
+        # Empty regime leaders (data outage) would overwrite the live rotation_call with nothing.
+        print("No picks — keeping the previous rotation_call payload.", flush=True)
+        return
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, default=str))
     try:

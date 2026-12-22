@@ -65,7 +65,7 @@ def build():
     pb = mktcap / P["total_equity"].where(P["total_equity"] != 0)
     pe = as_traded / P["eps_diluted"].where(P["eps_diluted"] > 0)
     rev_yoy = P["revenue"].pct_change(12)   # monthly panel: 12 rows = YoY
-    trap = (P["net_income"] < 0) & (~(P["total_equity"] >= P["total_equity"].shift(12))) & (~(P["net_income"] > P["net_income"].shift(4)))
+    trap = (P["net_income"] < 0) & (P["total_equity"] < P["total_equity"].shift(12)) & (P["net_income"] <= P["net_income"].shift(4))
     low = (P["total_debt"] / P["total_equity"].where(P["total_equity"] != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:

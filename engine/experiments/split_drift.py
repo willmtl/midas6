@@ -3,7 +3,7 @@ outperforming for a year. Polygon market-wide splits (execution dates; announcem
 the trade enters at the close of the first split-adjusted day, after the announcement pop). Forward splits
 (ratio >= 1.5) of top-500-by-dollar-volume members (pairs_ggr.py universe) 2017-2026. Abnormal return vs SPY and vs
 the equal-weight live members in the same prior-252-day-return decile (split stocks have run up; momentum control),
-over 21 / 63 / 126 / 252 days. Mean %, t (events overlap, so t is optimistic) [all | <=2021 | 2022+].
+over 21 / 63 / 126 / 252 days. Mean %, t (events overlap: effective n capped at the non-overlapping h-day windows spanned) [all | <=2021 | 2022+].
 Calendar-time book: hold each split stock 126 days, equal weight, minus the matched decile, monthly Sharpe.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/split_drift.py"""
 import numpy as np
@@ -64,11 +64,20 @@ for _, e in S.iterrows():
     ev.append(row)
 E = pd.DataFrame(ev).set_index('d').sort_index()
 print(f"forward splits in universe {len(E)}, prior-252d decile mean {E.k.mean():.1f} (4.5 = average)")
+
+
+def tev(s, h):   # event windows overlap in calendar time: effective n capped at the non-overlapping h-day windows spanned
+    if len(s) < 3:
+        return np.nan
+    span = c.index.get_loc(s.index[-1]) - c.index.get_loc(s.index[0]) + h
+    return s.mean() / s.std() * min(len(s), max(span / h, 1)) ** .5
+
+
 for h in (21, 63, 126, 252):
     for b in ('spy', 'm'):
         x = E[f'{b}{h}'].dropna()
         print(f"  {h:3d}d vs {'SPY' if b == 'spy' else 'momentum decile':15s} n {len(x):3d} " + ' | '.join(
-            f"{s.mean() * 100:+5.2f}% t {s.mean() / s.std() * len(s) ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':])))
+            f"{s.mean() * 100:+5.2f}% t {tev(s, h):+.1f}" for s in (x, x[:'2021'], x['2022':])))
 W = pd.DataFrame(0.0, c.index, c.columns)
 X = pd.Series(0.0, c.index)
 n = pd.Series(0.0, c.index)

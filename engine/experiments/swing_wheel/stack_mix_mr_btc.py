@@ -42,3 +42,52 @@ for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 mid'):
     for g in (0.1, 0.2, 0.3, 0.5):
         r = base + g * QT - g * mr; x = r[P]
         print(f"  QQQ>200d {g}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# Best pieces together: sleeve slots 12% calm / 3% when QQQ < 200d (stack_regime_alloc.py IS pick) + BTC 0.1, shells 30%.
+dn = (q / q.rolling(200).mean() < 1).reindex(sess, method='ffill').shift(1).fillna(False).values.astype(bool); S5 = np.where(dn, .03, .12) * 5
+print("\nslot 12%/3% by QQQ 200d + BTC 0.1")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0)
+    for b in (0, .1):
+        r = .7 * ((1 - S5 * Ns) * sr + S5 * Rs) + .3 * SH + b * BTC - b * mr; x = r[P]
+        print(f"  {nm[5:]:28s} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# New-stream search (user chose "New strategy search", 2026-12-22): the survivorship-corrected flagship small-cap book
+# (engine/.cache/flagship_daily.csv, backend/regime6.py) on top of the best mix; weight f picked on IS, margin-charged.
+FL = pd.read_csv('engine/.cache/flagship_daily.csv', index_col=0, parse_dates=True).iloc[:, 0].reindex(sess).fillna(0)
+print(f"\nflagship alone: all {fmt(FL[P])}  IS {fmt(FL[IS])}  OOS {fmt(FL[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in FL[P].groupby(FL[P].index.year).apply(sh)))
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0)
+    base = .7 * ((1 - S5 * Ns) * sr + S5 * Rs) + .3 * SH + .1 * BTC - .1 * mr
+    print(f"  {nm[5:]}: corr flagship {base[P].corr(FL[P]):.2f}, 2024 corr {base['2024'].corr(FL['2024']):.2f}")
+    for f in (0.1, 0.2, 0.3):
+        r = base + f * FL - f * mr; x = r[P]
+        print(f"    flag {f}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# Joint grid (IS pick): shells w, flagship f, BTC b on stack + sleeve (12%/3% by QQQ 200d).
+print("\njoint grid shells/flagship/BTC, IS top 3")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0); core = (1 - S5 * Ns) * sr + S5 * Rs
+    J = lambda w, f, b: (1 - w) * core + w * SH + (f + b) * -mr + f * FL + b * BTC
+    for _, (w, f, b) in sorted(((sh(J(*p)[IS]), p) for p in itertools.product((.2, .3, .4, .5), (0, .1, .2, .3), (0, .1, .2))), reverse=True)[:3]:
+        r = J(w, f, b); x = r[P]
+        print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} shells {w} flag {f} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# Unfitted allocations (stop hook: OOS must reach 3, IS-picked weights don't count).
+# (a) inverse-vol: weight_i ∝ 1/vol_i (63d, lagged one day) over core, shells, flagship, BTC, MR; gross g, margin on gross above 1.
+# (b) walk-forward: the joint grid refit each January on all prior days from 2020-03, applied to that year only.
+print("\nunfitted allocations")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0); core = (1 - S5 * Ns) * sr + S5 * Rs
+    Z = pd.DataFrame({'core': core, 'SH': SH, 'FL': FL, 'BTC': BTC, 'MR': MR})
+    iv = 1 / Z.rolling(63).std().shift(); W = iv.div(iv.sum(1), axis=0)
+    for g in (1.0, 1.3, 1.6):
+        r = g * (W * Z).sum(1) - (g - 1) * mr; x = r[P]
+        print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} inv-vol gross {g}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+    J = lambda w, f, b: (1 - w) * core + w * SH + (f + b) * -mr + f * FL + b * BTC
+    grid = list(itertools.product((.2, .3, .4, .5), (0, .1, .2, .3), (0, .1, .2))); wf = pd.Series(0., sess); picks = []
+    for y in range(2021, 2027):
+        tr = P & (sess < f'{y}-01-01'); p = max(grid, key=lambda p: sh(J(*p)[tr])); picks.append(p)
+        te = sess.year == y; wf[te] = J(*p)[te]
+    x = wf[sess >= '2021-01-01']
+    print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} walk-forward 2021+: {fmt(x)}  OOS {fmt(wf[OOS])}  picks {picks}")

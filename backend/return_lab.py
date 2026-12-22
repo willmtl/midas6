@@ -83,7 +83,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     stock_mom = px.pct_change(LOOKBACK)
 
@@ -97,7 +97,9 @@ def build():
     volp = pd.DataFrame(vol_m).reindex(index=midx, columns=common)
 
     # regime filters: SPY above its 200d MA (daily->monthly) and above its 10-month MA
-    spy_ma200 = (spy_close > spy_close.rolling(200).mean()).resample("ME").last().reindex(midx).fillna(False)
+    # <200 bars of history = no signal -> risk-ON (as spy_ma10 below); NaN MA compared False = spurious risk-off
+    _ma200 = spy_close.rolling(200).mean()
+    spy_ma200 = ((spy_close > _ma200) | _ma200.isna()).resample("ME").last().reindex(midx).fillna(True).astype(bool)
     spy_ma10 = (spy_m > spy_m.rolling(10).mean())
 
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
@@ -314,6 +316,8 @@ def _line(tag, s):
 
 def main():
     p = build()
+    if not p["baseline"]["periods"]:
+        raise SystemExit("return_lab: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(p, indent=2, default=str))
     try:

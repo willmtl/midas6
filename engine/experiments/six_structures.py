@@ -299,10 +299,13 @@ def sim(d, legs, m, x_end, rule):
     if c is None:
         return None
     cash, n = -c, 0
+    x_end = SESS[SESS <= x_end][-1]                  # holiday expiry: the prior session (else x == x_end never hits)
     for x in SESS[(SESS > d) & (SESS <= x_end)]:
         S = float(B.close[x])
-        cash += intrinsic(S, [l for l in legs if l[3] <= x])
-        legs = [l for l in legs if l[3] > x]
+        nx = SESS[SESS > x]
+        dead = [l for l in legs if l[3] <= x or (len(nx) and nx[0] > l[3])]   # expires today or before the next session
+        cash += intrinsic(S, dead)
+        legs = [l for l in legs if l not in dead]
         if x == x_end:
             out = cost(x, [(-q, rt, k, e) for q, rt, k, e in legs], m) if legs else 0.0
             return (None if out is None else cash - out), n

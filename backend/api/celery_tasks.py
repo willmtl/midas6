@@ -1089,3 +1089,23 @@ def run_swing_scanner():
     else:
         logger.warning("FRESH_ALERT_WEBHOOK not set — swing_scanner alert logged only:\n%s", text)
     return 0
+
+
+@shared_task
+def run_chain(steps):
+    """Run api.celery_tasks tasks one after another in this worker. Beat cannot make one entry wait for another,
+    so readers scheduled a few minutes after their writer raced it (e.g. books at 22:05 on candles still being
+    fetched since 22:00); a chain starts each step only once the previous one has finished. A failed step is
+    logged and the rest still run on what is on disk, as they did when scheduled alone; the chain fails at the end."""
+    import sys
+    mod, failed = sys.modules[__name__], []
+    for name in steps:
+        logger.info("chain step %s", name)
+        try:
+            getattr(mod, name)()        # calling a task object runs it here, synchronously
+        except Exception:
+            logger.exception("chain step %s failed", name)
+            failed.append(name)
+    if failed:
+        raise RuntimeError(f"chain steps failed: {failed}")
+    return steps

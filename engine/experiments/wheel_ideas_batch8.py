@@ -356,14 +356,17 @@ def hedge(ph, n_of, otm, step, fixed_k=False, mult=1.0):
                 if g is not None:
                     r = nearest(g, "strike", K0 if fixed_k and K0 else S[d] * (1 - otm)); K0 = K0 or r.strike
                     c = (buy((r.bid, r.ask)) + FEE / 100) * 100 * n; cf -= c; prem += c; nb += 1
-                    pos = dict(K=r.strike, exp=r.expiration, es=exp_s(r.expiration), ref=S[d])
+                    xe = pd.Timestamp(r.expiration)                   # past the data end: sold at the last close's quote, not settled at intrinsic
+                    pos = dict(K=r.strike, exp=r.expiration, es=xe if xe > SESS[-1] else exp_s(r.expiration), ref=S[d])
             if pos and d == z:                                            # phase over: sell the put
                 q = T.quote(d, "P", pos["K"], pos["exp"])
                 v = ((sell(q) - FEE / 100) if q else max(pos["K"] - S[d], 0)) * 100 * n; cf += v; prem -= v; pos = None
             val = 0.0
             if pos:
                 q = T.quote(d, "P", pos["K"], pos["exp"])
-                val = (mid(q) if q else max(pos["K"] - S[d], 0)) * 100 * n
+                if q:
+                    pos["v"] = mid(q) * 100 * n
+                val = pos.get("v", max(pos["K"] - S[d], 0) * 100 * n)     # quote gap (e.g. 2023-12-27/28): carry the last mark
             pnl[d] = pnl.get(d, 0) + val - prev + cf; prev = val
     return pd.Series(pnl), prem, nb
 
@@ -547,7 +550,9 @@ def bps_sleeve(e0, reset, otm=(0.03, 0.10), notion=0.5):
         val = 0.0
         if pos:
             q1, q2 = T.quote(d, "P", pos["k1"], pos["exp"]), T.quote(d, "P", pos["k2"], pos["exp"])
-            val = ((mid(q1) - mid(q2)) if q1 and q2 else max(pos["k1"] - S[d], 0) - max(pos["k2"] - S[d], 0)) * 100 * pos["n"]
+            if q1 and q2:
+                pos["v"] = (mid(q1) - mid(q2)) * 100 * pos["n"]
+            val = pos.get("v", (max(pos["k1"] - S[d], 0) - max(pos["k2"] - S[d], 0)) * 100 * pos["n"])   # quote gap: carry the last mark
         pnl[d] = val - prev + cf; prev = val
     return pd.Series(pnl), pd.DataFrame(ev)
 

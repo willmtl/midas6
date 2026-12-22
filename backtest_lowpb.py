@@ -189,7 +189,7 @@ def build():
 
     def _etf_ret(etf, date, ndate):
         if etf in etf_monthly.columns:
-            r = _ret_delist(etf_monthly[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None)
+            r = _ret_delist(etf_monthly[etf], date, ndate, daily=etf_daily[etf]["Close"] if etf in etf_daily else None)
             if r is not None:
                 return r
         return 0.0

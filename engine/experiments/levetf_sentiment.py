@@ -2,7 +2,7 @@
 volume as a crowd-positioning gauge, e.g. the "SQQQ/TQQQ volume ratio" in trader lore): heavy trading in the 3x
 inverse fund relative to the 3x long fund marks fear, which a contrarian buys. Bear share = SQQQ dollar volume /
 (TQQQ + SQQQ dollar volume), SPXU / (UPRO + SPXU) for SPY, and long-VIX UVXY / (SVXY + UVXY) against both; z-score against its trailing 60-day mean / sd. Slope t
-of the next 5- and 21-day QQQ / SPY return on z [all | <=2021 | 2022+] (overlapping, read with care), and a book:
+of the next 5- and 21-day QQQ / SPY return on z [all | <=2021 | 2022+] (overlapping: Newey-West t, lag h), and a book:
 long the index from the close when z > 1 (fear) for 5 days, else cash, and the reverse; 1 bp per switch, vs
 buy-and-hold; and long except in the 5 days after z < -1 (greed).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/levetf_sentiment.py"""
@@ -13,10 +13,12 @@ from engine import data
 COST = 1e-4
 
 
-def tstat(x, y):
-    b = np.polyfit(x, y, 1)
-    e = y - np.polyval(b, x)
-    return b[0] / np.sqrt((e ** 2).sum() / (len(x) - 2) / ((x - x.mean()) ** 2).sum())
+def tstat(x, y, lag):   # OLS slope t, Newey-West SE over `lag` (overlapping h-day forward returns; as iv_skew.nw_t)
+    x, y = x.values - x.values.mean(), y.values - y.values.mean()
+    b = (x @ y) / (x @ x)
+    u = x * (y - b * x)
+    s = u @ u + 2 * sum((1 - k / (lag + 1)) * (u[k:] @ u[:-k]) for k in range(1, lag + 1))
+    return b / (np.sqrt(s) / (x @ x))
 
 
 def show(x):
@@ -34,7 +36,7 @@ for ix, bull, bear in (('QQQ', 'TQQQ', 'SQQQ'), ('SPY', 'UPRO', 'SPXU'), ('QQQ',
     print(f"\n{ix} {bear}/{bull} ({bear} share mean {sh.mean():.2f})  [all | <=2021 | 2022+]")
     for h in (5, 21):
         d = pd.DataFrame({'x': z, 'y': c.shift(-h) / c - 1}).dropna()['2017':]
-        print(f"  slope t next {h:2d}d on z: " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':])))
+        print(f"  slope t next {h:2d}d on z: " + ' | '.join(f"{tstat(s.x, s.y, h):+.1f}" for s in (d, d[:'2021'], d['2022':])))
     print(f"  buy-and-hold          {show(nxt['2017':].dropna())}")
     for lab, m in (('fear z > 1', z > 1), ('greed z < -1', z < -1)):
         pos = m.astype(float).rolling(5).max()

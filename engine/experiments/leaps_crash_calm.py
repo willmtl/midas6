@@ -23,7 +23,8 @@ EXITS = {"dte180": (180, 0, 0, False), "expiry": (0, 0, 0, False), "newhigh": (1
          **{f"tp{x:g}": (180, x / 100, 0, False) for x in (100, 200, 300, 500)}}   # (exit_dte, tp, sl, recover[, trail, roll, month_end, dte=730])
 
 if __name__ == "__main__":
-    qqq = data.bars("QQQ").adj_close
+    from engine.experiments.income_etfs import total_return   # adj_close is split-only: benchmarks / parked cash with dividends
+    qqq = total_return("QQQ")[0]
     qret = qqq.pct_change()
     sess = list(qqq.index[qqq.index >= START])
     leaps_dip.TOP, names = load_top(100)                              # in_top reads leaps_dip.TOP
@@ -61,7 +62,7 @@ if __name__ == "__main__":
                 for slots, lev, frac, park in ((10, 1, None, None), (10, 2, None, None), (10, np.inf, 0.05, qret), (10, np.inf, 0.1, qret)):
                     e = portfolio_long([dict(t) for t in tr], slots, sess, lev, frac, park)
                     res[f"{tag} " + (f"prem{frac:.0%}+QQQ" if frac else f"lev{lev}")] = both(e) | per
-                sh = [dict(entry=t["entry"], exit=t["exit"], px=data.bars(t["tk"]).adj_close.reindex(sess).ffill()) for t in tr]   # foreign listings miss some US sessions
+                sh = [dict(entry=t["entry"], exit=t["exit"], px=total_return(t["tk"])[0].reindex(sess).ffill()) for t in tr]   # foreign listings miss some US sessions
                 res[f"{tag} SHARES same days"] = both(portfolio(sh, 10, sess, shares=True))
                 log += [(tag, t["tk"], t["entry"].date(), t["exit"].date(), t["strike"], round(t["spot"], 2), t["cost"],
                          round(t["val"].iloc[-1], 2)) for t in tr]

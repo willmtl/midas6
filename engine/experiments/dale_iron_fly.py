@@ -46,12 +46,17 @@ def day(g, C, fill, wc=0, roll=0, k=1.0):
     for i, t in enumerate(ts[1:], 1):
         for f in flies:  # stops
             if f['open'] and abs(S[t] - f['K']) >= k * f['c']:
-                tf = ts[min(i + 1, len(ts) - 1)] if fill == 'next' else t
-                q, K, W = x[tf], f['K'], f['W']
-                try:
-                    cost = q.loc[K, 'Ca'] + q.loc[K, 'Pa'] - q.loc[K + W, 'Cb'] - q.loc[K - W, 'Pb']
-                except KeyError:
-                    cost = min(abs(S[tf] - K), W)  # missing leg: intrinsic of the fly
+                j = min(i + 1, len(ts) - 1) if fill == 'next' else i
+                K, W, cost = f['K'], f['W'], None
+                for tf in ts[j::-1]:   # missing leg: the latest minute (back from the fill minute) quoting all four legs
+                    q = x[tf]
+                    try:
+                        cost = q.loc[K, 'Ca'] + q.loc[K, 'Pa'] - q.loc[K + W, 'Cb'] - q.loc[K - W, 'Pb']
+                        break
+                    except KeyError:
+                        continue
+                if cost is None:
+                    cost = min(abs(S[ts[j]] - K), W)  # never quoted: intrinsic of the fly
                 f['open'], f['pnl'] = False, f['c'] - cost - 8 * FEE
                 rolled = roll
         if t > LAST or len(flies) >= MAXF:

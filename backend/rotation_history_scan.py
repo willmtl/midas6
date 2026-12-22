@@ -50,7 +50,7 @@ def build():
     # P/B on AS-TRADED price (undo future-split back-adjustment look-ahead, finding #2); returns stay on adj close
     px_at = price_basis.as_traded_close(px, price_basis.refresh_splits(list(common)))
     pb = (px_at * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     print("building A/D + dollar-volume panels...", flush=True)
     adl_m, dvol = {}, {}
@@ -134,7 +134,10 @@ def build():
 
 def main():
     p = build()
+    if not p["n_months"]:
+        raise SystemExit("rotation_history: no months reconstructed (data missing?) -- not overwriting the saved result")
     from pathlib import Path
+    Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
     Path("/app/.data/studies/rotation_history.json").write_text(json.dumps(p, indent=2, default=str))
     try:
         from core.models import BacktestResult
