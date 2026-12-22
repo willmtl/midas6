@@ -13389,3 +13389,6 @@ Full table: `engine/reports/analyst_trend.md`.
   - rsi_4h_study rsi_x_dn drops trades still open at the data end.
 - Clean: _fresh_helpers, _by_category, h4_c_fees, classify_news, data_store, delisted_survivorship, drilldown, h4_vol_universe, oi_manifest, run_macd_studies, study_curves, rotation_pick_scan.
 - Candidate list (1077 rows) exhausted. Not rerun.
+- (57 addendum) rsi_4h_study edit reverted: api/views.py:2220 launches it (live). Left: daily benchmark spans full history vs ~5y 4h window; rsi_x_dn drops open trades.
+- h4_c_enhance.simulate: exit cost now on size*scale (capped notional), matching the P&L.
+- SPY-overlay stats() "day 1" item withdrawn: equity is based at the first day's close (units = CAP0/spx[0]), so it's a one-day shorter window, not a return leak.

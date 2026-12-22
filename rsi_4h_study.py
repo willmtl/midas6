@@ -157,17 +157,14 @@ def _acc_buckets(bpool, flat, byb):
             bpool[b].setdefault(k, []).extend(v)
 
 
-def daily_backtest(tickers, fixed, starts=None):
-    """Same RSI(14) crossover on DAILY DB candles, same exit bars + RSI-level buckets, as a benchmark.
-    `starts` {ticker: first intraday date} clips each daily series to its intraday span (same window)."""
+def daily_backtest(tickers, fixed):
+    """Same RSI(14) crossover on DAILY DB candles, same exit bars + RSI-level buckets, as a benchmark."""
     from seq_fundamental_study import load_candles
     pool = {}
     bpool = {b[0]: {} for b in RSI_BUCKETS}
     daily = load_candles(tickers)
     n_used = 0
     for tk, df in daily.items():
-        if starts and tk in starts:
-            df = df[df.index >= pd.Timestamp(starts[tk])]
         if len(df) < MIN_BARS:
             continue
         n_used += 1
@@ -198,8 +195,7 @@ def run_tf(tf, etfs, years, allow_fetch):
             print(f"  [{tf}] ...{i + 1}/{len(etfs)} ({got} with data)", flush=True)
     rows = agg_rows(pool, fixed)
     by_rsi = {b: agg_rows(bpool[b], fixed) for b in bpool}
-    rows_d, daily_by_rsi, n_daily = daily_backtest([s[0] for s in spans] or etfs, fixed,
-                                                   starts={s[0]: s[1] for s in spans})
+    rows_d, daily_by_rsi, n_daily = daily_backtest([s[0] for s in spans] or etfs, fixed)
     earliest = min((s[1] for s in spans), default=None)
     latest = max((s[2] for s in spans), default=None)
     payload = {
