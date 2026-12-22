@@ -122,7 +122,7 @@ def build():
     best = min(profiles, key=lambda k: res[k]["vs_spy"])
     good = res[best]["vs_spy"] < -30 and res[best]["short_total"] > 0
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "min_dvol": MIN_DVOL, "months": int(len(spies)), "spy_total": spy_tot},
         "results": res, "worst_performer": best,
         "verdict": (f"Biggest underperformer = {best} (long {res[best]['long_total']}% vs SPY {spy_tot}%, i.e. {res[best]['vs_spy']}pp; "
@@ -142,7 +142,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/short_candidate.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_candidate.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -16,6 +16,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 import price_basis
 SPL = price_basis.load_splits()   # cached splits; uncached tickers stay unadjusted
 from signal_discovery import _universe, PRICE_FLOOR
@@ -54,16 +55,18 @@ def main():
         r = reps.get(tk)
         if r is None or "shares_outstanding" not in r.columns:
             return None
-        d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+        d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+        d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
         if d.empty:
             return None
-        s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+        s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
         s = s[~s.index.duplicated(keep="last")].sort_index()
         s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values   # today's split basis, as SI below
         return s.reindex(s.index.union(dates)).ffill().reindex(dates).values
 
     acc = {s: defaultdict(lambda: defaultdict(list)) for s in ("days_to_cover", "si_pct_float", "dtc_change")}
     done = 0
+    name_ix = {tk: i for i, tk in enumerate(names)}
     for ch in _chunk(names, 40):
         candles = load_candles(ch); reps = load_financial_reports(ch)
         for tk, sdf in candles.items():
@@ -106,12 +109,12 @@ def main():
                     sr = spy_al[k] / spy_al[j] - 1.0 if (spy_al[j] > 0 and np.isfinite(spy_al[k])) else 0.0
                     ex = float(np.clip(r - sr, -WINSOR, WINSOR))
                     for sname, sval in sigs.items():
-                        acc[sname][cap][h].append((sval, ex))
+                        acc[sname][cap][h].append((sval, ex, name_ix[tk], j))
         done += len(ch)
         if done % 200 < 40:
             print(f"  scanned {done}/{len(names)}", flush=True)
 
-    def quintile_report(pairs):
+    def quintile_report(pairs, h):
         if len(pairs) < 250:
             return None
         arr = np.array(pairs, float); v, e = arr[:, 0], arr[:, 1]
@@ -119,9 +122,16 @@ def main():
         if len(qe) < 6:
             return None
         qi = np.clip(np.searchsorted(qe, v, side="right") - 1, 0, 4)
+        # bi-monthly SI vs 21-63d horizons: within each quintile keep a name's entries >= h sessions apart (non-overlapping t)
+        spaced = np.zeros(len(arr), bool)
+        for q in range(5):
+            last = {}
+            for r in np.flatnonzero(qi == q)[np.lexsort((arr[qi == q, 3], arr[qi == q, 2]))]:
+                if arr[r, 3] - last.get(arr[r, 2], -10 ** 9) >= h:
+                    spaced[r] = True; last[arr[r, 2]] = arr[r, 3]
         rows = []
         for q in range(5):
-            m = qi == q
+            m = (qi == q) & spaced
             if m.sum() < 30:
                 rows.append(None); continue
             ee = e[m]
@@ -138,7 +148,7 @@ def main():
         out[sname] = {}
         for cap in CAPS:
             for h in HORIZONS:
-                rep = quintile_report(acc[sname][cap][h])
+                rep = quintile_report(acc[sname][cap][h], h)
                 if not rep:
                     continue
                 out[sname].setdefault(cap, {})[h] = rep
@@ -148,12 +158,15 @@ def main():
                 sp_s = f"{sp:+.2f}" if sp is not None else "  n/a"
                 print(f"  {cap:14} h{h:<3} n~{sum(q['n'] for q in qs if q):>6}  {cells}  | Q1-Q5={sp_s}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), dvol_floor=DVOL_FLOOR, pub_lag=PUB_LAG,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), dvol_floor=DVOL_FLOOR, pub_lag=PUB_LAG,
                    horizons=HORIZONS, winsor=WINSOR, results=out,
                    caveat="Short-interest SCREEN (bi-monthly 2017-12+, multi-regime). Excess-vs-SPY fwd by signal "
                    "quintile within cap tier. PIT entry lagged 10td after settlement (dissemination). $5M floor, "
                    "winsor ±50%. Q1=lowest SI. SCREEN ONLY — needs book+regime gate.")
-    Path("/app/.data/studies/si_screen.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/si_screen.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

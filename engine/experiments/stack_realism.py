@@ -9,6 +9,7 @@
 shortcut: 'all-in' applies 2-4 together on the compounded path; margin interest charged on debits only on share-held days
 (rest of the time the wheel's cash covers them); H debit taken as 0.5% of equity while held (not its exact premium).
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_realism.py"""
+import os
 import numpy as np
 import pandas as pd
 src = open('engine/experiments/wheel_stack_late.py').read()
@@ -75,5 +76,7 @@ for nm, p in V.items():
                f" {edge(g3[OOS], 'oos'):+6.2f}   {nd.max():5.2f}x  {(nd > 1 + cap1).mean():6.1%}")
 out.append("need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.")
 out.append("A spreads and D calendars need a margin account (spread margin); a cash account would block them.")
-open('engine/reports/stack_realism.txt', 'w').write('\n'.join(out) + '\n')
+_tmp = str('engine/reports/stack_realism.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, 'engine/reports/stack_realism.txt')
 print('\n'.join(out))

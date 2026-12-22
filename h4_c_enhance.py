@@ -279,7 +279,7 @@ def main():
     for r in rows:
         r["ret_vs_base_pp"] = round(r["total_return_pct"] - base_m["total_return_pct"], 1)
         r["dd_vs_base_pp"] = round(r["max_dd_pct"] - base_m["max_dd_pct"], 1)
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows,
                "n_base_trades": len(base_trades), "n_exp_trades": len(exp_trades), "candidates": cw,
                "spy_4h_bars": len(spybar),
                "note": ("Six enhancement levers on the H4-on-C dip-buy vs the current best baseline (steep_2x, "
@@ -287,7 +287,10 @@ def main():
                         "(4h leg). Calm leverage lifts gross to 1.5x when not stressed. Gross of fees; "
                         "current-membership; cached-4h. STACK combines the levers.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_enhance.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_enhance.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

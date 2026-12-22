@@ -178,7 +178,7 @@ def build():
                  and d_beats >= ny - 1)
     v2, base = res["D_top5_bear_distress(V2)"], res["A_top10_div2x"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"w_distress": W_DISTRESS, "benchmark": BENCH, "months": int(len(spies)), "spy_total": spy_tot},
         "results": res, "walk_forward": wf, "v2_beats_spy_years": f"{d_beats}/{ny}", "v2_robust": bool(v2_robust),
         "verdict": (
@@ -199,7 +199,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/v2_stack.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/v2_stack.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

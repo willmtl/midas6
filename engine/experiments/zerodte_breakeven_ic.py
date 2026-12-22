@@ -103,8 +103,14 @@ for d in days:
                 evs += [dict(d=d, t0=t0, **e) for e in ev] if fill == 'mark' else []
                 rows.append(dict(d=d, t=t0, fill=fill, C=C, **o))
 df = pd.DataFrame(rows)
-pd.DataFrame(evs).to_parquet(f'engine/.cache/zerodte_beic_stops_{TK}_{IV}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')  # stop events for tick_stops.py
-df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
+_dst = f'engine/.cache/zerodte_beic_stops_{TK}_{IV}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+pd.DataFrame(evs).to_parquet(_tmp)  # stop events for tick_stops.py
+os.replace(_tmp, _dst)
+_dst = f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"{TK} 0DTE break-even IC, {IV} marks, delta {DELTA}, wing {WING:.0f}, {df.d.nunique()} days, times {TIMES}")

@@ -4,6 +4,7 @@ have none). Per item: pick excess over the month basket when present vs absent. 
 distress item (1.03 bankruptcy, 2.06 impairment, 3.01 delisting notice, 3.02 unregistered equity sale,
 4.01 auditor change, 4.02 non-reliance) holds SPY in its slot, the rest of the month as is.
   deck-stack exec backend -- python -m engine.experiments.flagship_8k"""
+import os
 import concurrent.futures as cf, json, time, urllib.request
 import numpy as np
 import pandas as pd
@@ -88,7 +89,10 @@ def main():
     # out-of-sample check of flagship_news_tilt's news-timed leverage, 8-K count as the news-flow measure:
     # 2x when the picks' mean 8-K count is below its trailing 12-month median; borrow 6%/yr; 2016-08..2021-06 is new data
     a = p.dropna(subset=["n8k"]).groupby("date").n8k.mean().reindex(base.index)
-    a.rename("n8k").to_csv(data.ROOT / "studies/flagship_8k_count.csv")      # for insider_agg_lev combo()
+    _dst = data.ROOT / "studies/flagship_8k_count.csv"
+    _tmp = str(_dst) + ".tmp"
+    a.rename("n8k").to_csv(_tmp)      # for insider_agg_lev combo()
+    os.replace(_tmp, _dst)
     low = (a < a.rolling(12, min_periods=6).median().shift()).astype(float)
     rng = np.random.default_rng(0)
     for name, sl in (("2016-08..2021-06 (OOS)", slice(None, "2021-06-30")), ("2021-07+", slice("2021-07-01", None))):

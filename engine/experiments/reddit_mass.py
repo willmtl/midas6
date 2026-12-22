@@ -7,6 +7,7 @@ survivorship flatters every rule and buy-hold alike). Trend rules also long/shor
 Signal at the close, held from the next session, 1 bp a side, cash earns 0, no borrow cost. Polygon daily from 2016-12:
 in-sample 2017-2021, out-of-sample 2022+. Overfitting check: the top in-sample picks vs random picks, out of sample.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/reddit_mass.py"""
+import os
 import itertools
 import warnings
 import numpy as np
@@ -173,7 +174,9 @@ bh = df[df.fam == 'buy-hold'].set_index('tk')
 df = df[df.fam != 'buy-hold'].copy()
 df['is_ex'] = df.is_shp - df.tk.map(bh.is_shp)
 df['oos_ex'] = df.oos_shp - df.tk.map(bh.oos_shp)
-df.to_parquet('/app/engine/.cache/mass.parquet')
+_tmp = str('/app/engine/.cache/mass.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, '/app/engine/.cache/mass.parquet')
 print(f"{len(RULES)} rule configs, {len(df)} rule x ticker x side strategies on {df.tk.nunique()} tickers")
 print(f"rank corr in-sample vs out-of-sample Sharpe excess over buy-hold: {df.is_ex.rank().corr(df.oos_ex.rank()):+.2f}")
 print(f"share beating buy-hold Sharpe: IS {(df.is_ex > 0).mean() * 100:.0f}%  OOS {(df.oos_ex > 0).mean() * 100:.0f}%")

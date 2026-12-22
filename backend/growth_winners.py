@@ -115,7 +115,9 @@ def main():
             print(f"  {f:>7}: winner avg-rank {a.mean():.3f}  (n={len(a)})  winner-in-top-20%: {(a>=0.8).mean()*100:.0f}%  (random=20%)", flush=True)
 
     out = {"n_events": len(rows), "winner_signature": summary, "events": rows}
-    open("/app/.data/studies/growth_winners.json", "w").write(json.dumps(out, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_winners.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(out, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_winners.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

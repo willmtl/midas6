@@ -142,7 +142,7 @@ def build():
             if s and s["mean_pct"] >= base_mean * 0.9 and s["win_pct"] > best_wr:
                 best_wr = s["win_pct"]; best = f"{name} @ {H}"
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "holds": HOLDS,
                    "baseline_1mo_mean_pct": base_mean},
         "results": results, "best_winrate_keeping_edge": best, "best_win_pct": best_wr,
@@ -157,7 +157,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

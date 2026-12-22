@@ -82,7 +82,7 @@ def main():
         return dict(n=int(len(g)), f21=round(float(g["f21"].mean()) * 100, 2),
                     f63=round(float(g["f63"].mean()) * 100, 2), win21=round(float((g["f21"] > 0).mean()) * 100, 1))
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_rows": len(rows), "n_events": int(len(df))}
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_rows": len(rows), "n_events": int(len(df))}
 
     # (1) by rating action
     print("=== forward return by RATING ACTION ===", flush=True)
@@ -132,7 +132,9 @@ def main():
     print("\nVERDICT:", payload["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="analyst_ratings_study",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

@@ -8,6 +8,7 @@ condition, ranks the combos, and writes results to .data/studies/macd_studies.js
 Uses a process pool for true parallelism (data is cached, so each worker loads
 its own copy in well under a second).
 """
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -79,8 +80,10 @@ def main():
     out_dir = Path(__file__).parent / ".data" / "studies"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "macd_studies.json"
-    with open(out_path, "w") as fh:
+    _tmp = str(out_path) + ".tmp"
+    with open(_tmp, "w") as fh:
         json.dump(results, fh, indent=2, default=str)
+    os.replace(_tmp, out_path)
     print(f"\nDone in {time.time() - t0:.1f}s. Saved {len(results)} studies -> {out_path}\n", flush=True)
 
     MIN_TRADES = 30

@@ -15,6 +15,7 @@ optimistic: assumes the 15:45 reading matches the close) instead of the next ses
 names: the rotation basket (OTHERS = the non-Mag 7 stocks, an out-of-sample check of rules picked on Mag 7).
 Call: "rsi" = sell once RSI(14) >= 70; "dd" = sell while the DD Independent score < 0 (hold while >= 0).
   deck-stack exec backend -- python -m engine.experiments.mag7_rotation"""
+import os
 import dataclasses
 import numpy as np
 import pandas as pd
@@ -234,6 +235,12 @@ if __name__ == "__main__":
     res["QQQ buy-hold"] = stats(bt.t["QQQ"].ind.adj.reindex(bt.sessions).dropna())
     df = pd.DataFrame(res).T
     out = OUT / "mag7_rotation"; out.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out / "results.csv")
-    pd.DataFrame([(n,) + l for n, lg in logs.items() for l in lg], columns=["variant", "day", "tk", "event"]).to_csv(out / "trades.csv", index=False)
+    _dst = out / "results.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp)
+    os.replace(_tmp, _dst)
+    _dst = out / "trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame([(n,) + l for n, lg in logs.items() for l in lg], columns=["variant", "day", "tk", "event"]).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(df.round(3).to_string())

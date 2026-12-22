@@ -4,6 +4,7 @@ Paid from capital = max(0, price at start - price at end) / distributions paid o
 Two windows: since launch and the last 252 sessions. A market selloff also shows up as capital (no underlying split):
 read capital_12m against QQQ/SPY over the same year (pass them as tickers).
   deck-stack exec backend -- python -m engine.experiments.payout_scan [TICKER ...]"""
+import os
 import sys
 import pandas as pd
 from engine import data
@@ -51,4 +52,7 @@ if __name__ == "__main__":
     pct = {c: "{:.0%}".format for c in ("ttm_yield", "price_life", "price_12m", "capital_life", "capital_12m")}
     print(df.to_string(index=False, formatters=pct))
     (OUT / "income_etfs").mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "income_etfs" / "payout_scan.csv", index=False)
+    _dst = OUT / "income_etfs" / "payout_scan.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

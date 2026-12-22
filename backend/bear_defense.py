@@ -159,7 +159,7 @@ def build():
                 and (s["bear_mo_avg_%"] or -9) > (base["bear_mo_avg_%"] or -9))
     winners = [v for v in VARIANTS if v != "baseline" and better(v)]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "rf_monthly": RF_M, "benchmark": BENCH,
                    "months": int(len(midx)), "bear_def": "SPY 6mo return < 0"},
         "results": results, "baseline": base, "winners": winners,
@@ -177,7 +177,9 @@ def main():
     if not p["baseline"]["periods"]:
         raise SystemExit("bear_defense: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -5,6 +5,7 @@ distance above SMA200, 60-day volatility (low and high), max daily return (lotte
 Long the top or bottom decile / quintile, equal weight, rebalanced weekly or monthly, 10 bp a side on turnover; also
 decile spread (long minus short). Score = Sharpe of excess over the equal-weight universe. Columns IS 2017-2021 | OOS 2022+.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/stock_factors.py"""
+import os
 import warnings
 import numpy as np
 import pandas as pd
@@ -100,7 +101,9 @@ for name, f in F.items():
                     row |= {f'{per}_shp': shp(xs), f'{per}_cagr': cagr(xs), f'{per}_xs': shp(ex)}
                 rows.append(row)
 df = pd.DataFrame(rows)
-df.to_parquet('/app/engine/.cache/stock_factors.parquet')
+_tmp = str('/app/engine/.cache/stock_factors.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, '/app/engine/.cache/stock_factors.parquet')
 e = ew['2017':]
 print(f"EW universe: IS Shp {shp(e[:'2021']):.2f} CAGR {cagr(e[:'2021']) * 100:.1f}% | OOS Shp {shp(e['2022':]):.2f} "
       f"CAGR {cagr(e['2022':]) * 100:.1f}%")

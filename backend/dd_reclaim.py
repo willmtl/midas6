@@ -34,7 +34,8 @@ for t in ST:
     rsi = (100 - 100 / (1 + dc.clip(lower=0).ewm(alpha=1 / 14).mean() / (-dc.clip(upper=0)).ewm(alpha=1 / 14).mean())).values
     trig = {f"reclaims {k}d MA": edge(c > C.rolling(k).mean().values) for k in (20, 50, 200)}
     trig |= {"RSI(14) crosses above 30": edge(rsi > 30) & (np.r_[np.nan, rsi[:-1]] < 30), "RSI(14) first < 30": edge(rsi < 30)}
-    own = qdd.reindex(d.index).values > -.15
+    qv = qdd.reindex(d.index).values   # QQQ starts 1999-03: no QQQ data -> unknown, not "market"
+    own = np.where(np.isnan(qv), None, qv > -.15)
     for lvl in (.3, .4, .5):
         for tl, s in trig.items():
             for i in np.flatnonzero(s & (dd <= -lvl)):
@@ -45,7 +46,7 @@ for t in ST:
                                  *(bracket(o, h, l, c, i, H, *b) * 100 for b in BR)))
 bc = [f"{tp:+.0%}/{sl:.0%}" if tp < 9 else "hold 42d" for tp, sl in BR]
 r = pd.DataFrame(rows, columns=["t", "dd", "trig", "own", "yr"] + cols() + bc)
-r["crash"] = np.where(r.own, "own", "market")
+r["crash"] = r.own.map({True: "own", False: "market"}).fillna("no QQQ")
 
 print("exits within 42d: best high median %, % hitting each target before a -20% low")
 print(table(r, ["dd", "trig"]).to_string())

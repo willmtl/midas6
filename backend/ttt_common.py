@@ -19,7 +19,9 @@ def panel(n=500, start="2016-01-01", fields=("open", "high", "low", "close", "vo
     if os.path.exists(fn):
         return pickle.load(open(fn, "rb"))
     P = _panel(n, start, fields)
-    pickle.dump(P, open(fn, "wb"))
+    _tmp = str(fn) + ".tmp"
+    pickle.dump(P, open(_tmp, "wb"))
+    os.replace(_tmp, fn)
     return P
 
 
@@ -237,7 +239,10 @@ def first_per(ev, gap=21):
 
 
 def write(name, doc, body):
-    open(f"{REP}/{name}.md", "w").write(f"# {name}\n\n{doc.strip()}\n\n{body}\n")
+    _aw_dst = f"{REP}/{name}.md"
+    _aw_tmp = str(_aw_dst) + ".tmp"
+    open(_aw_tmp, "w").write(f"# {name}\n\n{doc.strip()}\n\n{body}\n")
+    os.replace(_aw_tmp, _aw_dst)
     print(body)
 
 
@@ -256,6 +261,8 @@ def fundamentals():
     F = pd.DataFrame(list(FinancialReport.objects.filter(period_end__gte="2014-01-01").values_list(*cols)), columns=cols)
     F["period_end"] = pd.to_datetime(F.period_end); F["avail_date"] = pd.to_datetime(F.avail_date)
     F = F.sort_values(["ticker", "period_end"]).reset_index(drop=True)
+    from pit_fundamentals import repaired_avail_dates   # raw DB avail_date can be <= period_end (look-ahead)
+    F["avail_date"] = pd.concat([repaired_avail_dates(x.period_end, x.avail_date) for _, x in F.groupby("ticker")]) if len(F) else F.avail_date
     for c in cols[3:]:
         F[c] = F[c].astype(float)
     g = F.groupby("ticker")

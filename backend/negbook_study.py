@@ -138,7 +138,7 @@ def build():
 
     npr = _wr(cls["neg_book_profitable"]); pos = _wr(cls["pos_book"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "by_class": {k: _wr(v) for k, v in cls.items()},
         "baseline_pb": b, "ps_pos": pp, "ps_ext": pe, "ps_ext_lift_pp": round(pe["vs_spy"] - pp["vs_spy"], 1),
@@ -158,7 +158,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "negbook.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

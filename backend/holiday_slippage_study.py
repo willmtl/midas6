@@ -79,7 +79,9 @@ def main():
     res["pct_exec_in_short_week"] = round(float(f.short.mean()) * 100, 1) if len(f) else None
 
     print(json.dumps(res, indent=1, default=str))
-    json.dump(res, open(OUT, "w"), indent=1, default=str)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=1, default=str)
+    os.replace(_tmp, OUT)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(kind="holiday_slippage",

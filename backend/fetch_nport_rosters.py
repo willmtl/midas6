@@ -90,11 +90,14 @@ def main():
             d, tks = holdings(folder, isin2tk)
             if d and len(tks) >= 3:
                 have[d] = tks; n_new += 1
-            res["_seen"][folder] = d
+            if d is not None:      # fetch failed -> retry next run instead of skipping the quarter forever
+                res["_seen"][folder] = d
         dates = sorted(have)
         print(f"  {etf:5} quarters {len(dates):3} (+{n_new})  {dates[0] if dates else '-'}..{dates[-1] if dates else '-'}  "
               f"names last {len(have[dates[-1]]) if dates else 0}", flush=True)
-        json.dump(res, open(OUT, "w"))
+        _tmp = str(OUT) + ".tmp"
+        json.dump(res, open(_tmp, "w"))
+        os.replace(_tmp, OUT)
     print("wrote", OUT, flush=True)
 
 

@@ -73,8 +73,10 @@ def raw_close(tk):
         r = requests.get(f"https://api.polygon.io/v2/aggs/ticker/{tk.replace('-', '.')}/range/1/day/2022-09-01/2026-01-31",
                          params=dict(adjusted="false", limit=50000, apiKey=os.environ["POLYGON_API_KEY"]), timeout=60).json()
         os.makedirs(RAW_DIR, exist_ok=True)
+        _tmp = str(fp) + ".tmp"
         json.dump({str(pd.Timestamp(b["t"], unit="ms").date()): b["c"]   # UTC date: recent bars carry t=02:00 UTC
-                   for b in r.get("results", [])}, open(fp, "w"))
+                   for b in r.get("results", [])}, open(_tmp, "w"))
+        os.replace(_tmp, fp)
     d = json.load(open(fp))
     return pd.Series(d.values(), index=pd.to_datetime(list(d.keys())), dtype=float)
 

@@ -81,7 +81,9 @@ def main():
     for y in sorted(by_base):
         print(f"  {y:>6} {by_base[y]:>+9.1f}% {by_best.get(y,0):>+15.1f}% {qpy.get(y,0):>+7.1f}%", flush=True)
 
-    open("/app/.data/studies/growth_regime_overlay.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_regime_overlay.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_regime_overlay.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

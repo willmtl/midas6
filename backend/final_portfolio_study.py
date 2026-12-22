@@ -138,7 +138,7 @@ def build():
 
     fin = legs[f"+ {int(W_DIST*100)}% DISTRESS (final)"]; c = legs["CORE flagship"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "distress_weight": W_DIST, "warmup": WARMUP, "benchmark": BENCH,
                    "months": int(len(core)), "cash_gated_months": n_cash},
         "legs": legs, "spy": spy_ref, "bear_2022": b22,
@@ -163,7 +163,9 @@ def main():
     from pathlib import Path
     OUT = Path("/app/.data/studies/final_portfolio.json")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -207,7 +207,7 @@ def breadth_test(bt, e0):
     near_hi = S >= 0.98 * S.rolling(252).max()
     sigs = {"breadth: QQQ <=2% off high, QQQE/QQQ 20d <= -2%": near_hi & (rel <= -0.02),
             "breadth: QQQ <=2% off high, QQQE/QQQ 20d <= -3%": near_hi & (rel <= -0.03),
-            "QQQ falling: first close 3% under 20d high": (S < 0.97 * S.rolling(20).max()) & ~(S.shift() < 0.97 * S.rolling(20).max().shift()),
+            "QQQ falling: first close 3% under 20d high": (S < 0.97 * S.rolling(20).max()) & (S.shift() >= 0.97 * S.rolling(20).max().shift()),
             "QQQ falling: close under 50d SMA (cross)": (S < S.rolling(50).mean()) & (S.shift() >= S.rolling(50).mean().shift()),
             "placebo: every 21st session": pd.Series(np.arange(len(S)) % 21 == 0, S.index)}
     t, sess = bt.t["QQQ"], [d for d in bt.sessions if d in S.index]

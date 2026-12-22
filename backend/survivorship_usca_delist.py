@@ -126,8 +126,10 @@ def main():
             })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"config": "usca_small (US+Canada, <$2B USD, P/B>=0.1, FX-USD returns)",
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps({"config": "usca_small (US+Canada, <$2B USD, P/B>=0.1, FX-USD returns)",
                                "n_events": len(events), "events": events}, indent=2))
+    os.replace(_tmp, OUT)
     hdr = (f"{'buy_date':<12}{'sector':<22}{'ticker':<8}{'entry$':>9}{'P/B':>6}{'mcap$M':>9}"
            f"{'realized%':>10}{'last_date':>12}{'last$':>9}  company")
     print(hdr, flush=True); print("-" * len(hdr), flush=True)

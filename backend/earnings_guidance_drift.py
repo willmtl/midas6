@@ -203,7 +203,7 @@ def main():
         print(f"  {sc[:23]:24}{b:7}{s['n']:>7}{s['mean']:>8.3f}{s['excess']:>8.3f}{s['t']:>7.2f}", flush=True)
     out["drift20_by_sector_beat"] = beatsect_out
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), cost_bps=COST_BPS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), cost_bps=COST_BPS,
                    guid_eps_th=GUID_EPS_TH, drift_hs=DRIFT_HS, **out,
                    caveat="Beat-and-raise test of 'stocks only go up when they guide forecast up'. "
                    "grounded_label = beat/inline/miss x guided_up/none/down (guided_* = ~13mo LLM slice, "
@@ -212,7 +212,10 @@ def main():
                    "SPY same window, $5M DVOL + price gate at entry bar. Guided cells too thin to also "
                    "split cap x sector; cap split shown on coarse guid3, sector split on beat3 only.")
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/earnings_guidance_drift.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/earnings_guidance_drift.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

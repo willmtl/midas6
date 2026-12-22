@@ -6,6 +6,7 @@ shortcut: spot is the 16:00 close while the quotes are the 16:15 closing NBBO (E
   leaks into IV/delta (small for QQQ, noted in RESEARCH_LOG for the 15:50 vs 16:15 comparison).
 shortcut: European BS on American options, no dividend yield (QQQ ~0.6%/yr); deep ITM puts' IV biased up, so studies use
   OTM contracts (puts K<=S, calls K>=S) unless they say otherwise."""
+import os
 import numpy as np, pandas as pd
 from statistics import NormalDist
 from engine import data
@@ -51,7 +52,7 @@ def chain(tk="QQQ", max_dte=45, band=0.25):
     C["iv"] = iv
     C["delta"] = np.where(np.isfinite(iv), bs_delta(C.S, C.strike, C["T"], np.nan_to_num(iv, nan=.2), C.right.values, C.r.values), np.nan)
     C = C.reset_index(drop=True)
-    fp.parent.mkdir(parents=True, exist_ok=True); C.to_parquet(fp)
+    fp.parent.mkdir(parents=True, exist_ok=True); C.to_parquet(str(fp) + ".tmp"); os.replace(str(fp) + ".tmp", fp)
     return C
 
 
@@ -114,7 +115,10 @@ def metrics(r):
 
 
 def write(name, doc, body):
-    open(f"{REP}/{name}.md", "w").write(f"# {name}\n\n{doc.strip()}\n\n{body}\n")
+    _dst = f"{REP}/{name}.md"
+    _tmp = str(_dst) + ".tmp"
+    open(_tmp, "w").write(f"# {name}\n\n{doc.strip()}\n\n{body}\n")
+    os.replace(_tmp, _dst)
     print(body)
 
 

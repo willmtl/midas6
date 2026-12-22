@@ -55,6 +55,7 @@ def main():
     # accumulate: sig -> cap -> horizon -> quintile -> list of excess fwd returns
     acc = {s: defaultdict(lambda: defaultdict(lambda: defaultdict(list))) for s in ("pc_vol", "pc_vol_z", "iv_skew")}
     done = 0
+    name_ix = {tk: i for i, tk in enumerate(names)}
     for ch in _chunk(names, 40):
         candles = load_candles(ch)
         for tk, sdf in candles.items():
@@ -68,6 +69,7 @@ def main():
             # close vs SPY over the same window instead of dropping the name (survivorship)
             dead = int(np.searchsorted(spy_di, di[-1])) < spy_n - 5
             g = snap_by_tk[tk]
+            tki = name_ix[tk]
             pcv = g["pc_vol"].values.astype(float)
             pcv_mean = pd.Series(pcv).rolling(60, min_periods=20).mean().values
             pcv_std = pd.Series(pcv).rolling(60, min_periods=20).std().values
@@ -103,21 +105,28 @@ def main():
                     sr = spy_al[k] / spy_al[j] - 1.0 if (spy_al[j] > 0 and np.isfinite(spy_al[k])) else 0.0
                     ex = float(np.clip(r - sr, -WINSOR, WINSOR))
                     for sname, sval in sigs.items():
-                        acc[sname][cap][h][None].append((sval, ex))
+                        acc[sname][cap][h][None].append((sval, ex, tki, j))
         done += len(ch)
         if done % 200 < 40:
             print(f"  scanned {done}/{len(names)}", flush=True)
 
-    def quintile_report(pairs):
+    def quintile_report(pairs, h):
         if len(pairs) < 250:
             return None
         arr = np.array(pairs, float)
         v, e = arr[:, 0], arr[:, 1]
         qe = np.quantile(v, np.linspace(0, 1, 6))
         qi = np.clip(np.searchsorted(qe, v, side="right") - 1, 0, 4)
+        # daily snapshots: within each quintile keep a name's entries >= h sessions apart (non-overlapping t)
+        spaced = np.zeros(len(arr), bool)
+        for q in range(5):
+            last = {}
+            for r in np.flatnonzero(qi == q)[np.lexsort((arr[qi == q, 3], arr[qi == q, 2]))]:
+                if arr[r, 3] - last.get(arr[r, 2], -10 ** 9) >= h:
+                    spaced[r] = True; last[arr[r, 2]] = arr[r, 3]
         rows = []
         for q in range(5):
-            m = qi == q
+            m = (qi == q) & spaced
             if m.sum() < 30:
                 rows.append(None); continue
             ee = e[m]
@@ -139,7 +148,7 @@ def main():
         out[sname] = {}
         for cap in CAPS:
             for h in HORIZONS:
-                rep = quintile_report(acc[sname][cap][h][None])
+                rep = quintile_report(acc[sname][cap][h][None], h)
                 if not rep:
                     continue
                 out[sname].setdefault(cap, {})[h] = rep
@@ -147,12 +156,15 @@ def main():
                 cells = " ".join(f"Q{i+1}:{(qs[i]['ex_mean'] if qs[i] else float('nan')):+.2f}(w{qs[i]['win'] if qs[i] else 0:.0f},t{qs[i]['t'] if qs[i] else 0:+.1f})" for i in range(5))
                 print(f"  {cap:14} h{h:<3} n~{sum(q['n'] for q in qs if q):>6}  {cells}  | Q1-Q5={(rep['spread_Q1_minus_Q5'] if rep['spread_Q1_minus_Q5'] is not None else float('nan')):+.2f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), dvol_floor=DVOL_FLOOR, horizons=HORIZONS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), dvol_floor=DVOL_FLOOR, horizons=HORIZONS,
                    winsor=WINSOR, results=out,
                    caveat="Options-positioning SCREEN (OptionSnapshot 2022-09+). Excess-vs-SPY fwd return by "
                    "signal quintile within cap tier. PIT entry at close of day AFTER snapshot, $5M floor, "
                    "winsorized ±50%. SCREEN ONLY — needs time-stepped book + regime attribution before trust.")
-    Path("/app/.data/studies/uoa_screen.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/uoa_screen.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

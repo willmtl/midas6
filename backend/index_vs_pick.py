@@ -162,7 +162,9 @@ def main():
                                               for nm, d, n in worst if d < 0]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     print(f"\nSaved {OUT}", flush=True)
     print("DONE_INDEX_VS_PICK", flush=True)
 

@@ -157,7 +157,7 @@ def build():
     best_wr = max(MODES, key=lambda m: results[m]["pick_win_pct"])
     helped = results[best]["vs_spy"] > base["vs_spy"] + 5 or results[best_wr]["pick_win_pct"] > base["pick_win_pct"] + 1.5
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "stale_months": STALE, "benchmark": BENCH, "months": int(len(midx))},
         "results": results, "best_return": best, "best_winrate": best_wr,
         "verdict": (f"Freshness filter HELPS: best return={best} ({results[best]['vs_spy']}% vs baseline {base['vs_spy']}%), "
@@ -174,7 +174,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

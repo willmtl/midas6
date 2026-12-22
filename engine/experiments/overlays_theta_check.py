@@ -73,5 +73,7 @@ out = [f"Live overlay picks on ThetaData QQQ chains at 10:00, equity 300k CAD = 
        "s_mid / s_ba = S debit per share at mid / paying the spread; s_4x = take-profit value; s_n = spreads (1x equity).",
        "d_mid / d_ba = D debit per calendar ($); d_n = calendars at 3% of equity; shared = D put strike = S long strike.",
        "old_live = what the live code did before the near() fix (strike picked from all expiries' strikes)."]
-open("engine/reports/overlays_theta_check.txt", "w").write("\n".join(out) + "\n")
+_tmp = str("engine/reports/overlays_theta_check.txt") + ".tmp"
+open(_tmp, "w").write("\n".join(out) + "\n")
+os.replace(_tmp, "engine/reports/overlays_theta_check.txt")
 print("\n".join(out))

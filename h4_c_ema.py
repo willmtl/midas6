@@ -107,13 +107,16 @@ def main():
         rows.append({"filter": name, "n_pool": len(sub), **m})
         print(f"  {name:30} n{len(sub):>6}  total {m['total_return_pct']:>8}%  DD {m['max_dd_pct']:>7}  Sh {m['sharpe']:>5}  taken {m['n_taken']}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "hedge_rows": hedge_rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "hedge_rows": hedge_rows, "n_trades": len(trades),
                "note": ("EMA trend-filter test on the C value-pick H4 dip-buy (steep_4x + hedge). Each filter "
                         "keeps only trades passing an EMA condition (name 4h EMA20/50 level+slope, QQQ daily "
                         "EMA50 regime) then re-runs the same config. Verdict = does any EMA gate beat 'no "
                         "filter' on return/DD/Sharpe. Gross of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_ema.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_ema.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

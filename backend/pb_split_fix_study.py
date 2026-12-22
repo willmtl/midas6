@@ -43,8 +43,10 @@ def _load_splits(tickers):
         except Exception:
             cache[t] = {}
         if (i + 1) % 100 == 0:
-            json.dump(cache, open(SPLIT_CACHE, "w")); print(f"  {i+1}/{len(todo)}", flush=True); time.sleep(0.1)
-    json.dump(cache, open(SPLIT_CACHE, "w"))
+            json.dump(cache, open(str(SPLIT_CACHE) + ".tmp", "w")); os.replace(str(SPLIT_CACHE) + ".tmp", SPLIT_CACHE); print(f"  {i+1}/{len(todo)}", flush=True); time.sleep(0.1)
+    _tmp = str(SPLIT_CACHE) + ".tmp"
+    json.dump(cache, open(_tmp, "w"))
+    os.replace(_tmp, SPLIT_CACHE)
     return cache
 
 
@@ -170,7 +172,7 @@ def build():
     print(f"  future-splitters picked  OLD: {split_in_old}", flush=True)
     print(f"  future-splitters picked  NEW: {split_in_new}", flush=True)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "min_dvol": MIN_DVOL, "months": int(len(midx))},
         "old_adjusted_pb": old_perf, "new_astraded_pb": new_perf,
         "future_splitters_picked_OLD": split_in_old, "future_splitters_picked_NEW": split_in_new,
@@ -190,7 +192,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/pb_split_fix.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/pb_split_fix.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

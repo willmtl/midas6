@@ -16,7 +16,8 @@ C = px.pivot(index="date", columns="ticker", values="close")
 DV = (C * px.pivot(index="date", columns="ticker", values="volume")).rolling(60, min_periods=40).median()
 R = C.pct_change(fill_method=None).clip(-.5, .5)
 fr = q("select ticker, avail_date, period_end, net_income, gross_profit, total_assets, shares_outstanding from core_financialreport where avail_date >= '2018-01-01'")
-fr["avail_date"] = np.maximum(pd.to_datetime(fr["avail_date"]), pd.to_datetime(fr["period_end"]) + pd.Timedelta(days=25))  # lag <= 0 rows are restatements: clamp against look-ahead
+from pit_fundamentals import repaired_avail_dates  # lag < 10d rows are restatements: same floor as every PIT study (45/90/120d by filing frequency)
+fr["avail_date"] = pd.concat([repaired_avail_dates(x.period_end, x.avail_date) for _, x in fr.groupby("ticker")])
 fr = fr.sort_values(["ticker", "period_end"])
 g = fr.groupby("ticker")
 fr["ni4"] = g["net_income"].transform(lambda s: s.rolling(4, min_periods=4).sum())
@@ -50,7 +51,9 @@ for k, ws in W.items():
     turn = Wt.diff().abs().sum(1)
     out[k] = (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * .001
 out = pd.DataFrame(out)
-out.to_csv("_eq_factor.csv")
+_tmp = str("_eq_factor.csv") + ".tmp"
+out.to_csv(_tmp)
+os.replace(_tmp, "_eq_factor.csv")
 sr = lambda x: x.mean() / x.std() * 252 ** .5
 for k in out:
     x = out[k]["2020-03-03":]

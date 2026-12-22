@@ -171,7 +171,7 @@ def build():
                   else "Even on DAILY data ARIMA does NOT beat price momentum — daily returns are ~white noise, "
                        "the 21-day forecast collapses to trailing drift, weaker than acceleration."))
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conv": CONV, "window_days": WINDOW, "horizon_days": HORIZON,
                        "warmup_days": WARMUP_D, "window_start": str(midx[start_i].date()),
                        "months": int(base["months"]), "order": "ARIMA(1,0,1) on daily returns"},
@@ -183,7 +183,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

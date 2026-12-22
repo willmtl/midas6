@@ -304,7 +304,7 @@ def main():
             cells.append(f"{v:+.3f}".rjust(11) if v is not None else "·".rjust(11))
         print(f"  predB_Q{qb:<2}" + "".join(cells), flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), cost_bps=COST_BPS, start_year=START_YEAR,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), cost_bps=COST_BPS, start_year=START_YEAR,
                    n_events=len(df), n_scored=len(scored), features=FEATS,
                    ridge_lambda=RIDGE_LAMBDA,
                    univariate=uni,
@@ -322,7 +322,10 @@ def main():
                    "ridge+logistic; no GBM/SI/revision-momentum in v1. Success gate = year-stable positive OOS IC and "
                    "D10 basket beating SPY most years; else REFUTED.")
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/earnings_predict.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/earnings_predict.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

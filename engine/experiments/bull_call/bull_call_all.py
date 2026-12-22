@@ -18,7 +18,8 @@ from engine.config import Config
 from engine.experiments.wheel import rules, earnings_block
 
 T0 = time.time()
-CACHE = f"engine/live/state/bull_call_cache{os.environ.get('QUOTE', '').replace(':', '')}"
+TKS = tuple(os.environ.get('TK', 'QQQ,SPY').split(','))          # e.g. TK=AAPL,MSFT,NVDA END=2025-12-31 (15:50 chains end 2025)
+CACHE = f"engine/live/state/bull_call_cache{os.environ.get('QUOTE', '').replace(':', '')}" + ('' if TKS == ('QQQ', 'SPY') else '_' + '_'.join(TKS))
 
 
 def cached(name, fn):
@@ -33,7 +34,7 @@ def cached(name, fn):
     return v
 
 
-bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
+bt = Backtest(dataclasses.replace(Config(), universe=tuple(dict.fromkeys(('SPY',) + TKS))), '2020-03-02', os.environ.get('END'))
 sess = pd.DatetimeIndex(bt.sessions)
 OOS0 = pd.Timestamp('2024-01-01')
 PAIRS = [(0.70, 0.50), (0.60, 0.40), (0.60, 0.30), (0.50, 0.25), (0.50, 0.15), (0.40, 0.20), (0.30, 0.10)]
@@ -137,7 +138,7 @@ def row(sp):
 if __name__ == "__main__":
     pd.set_option('display.width', 250); pd.set_option('display.max_rows', 400)
     rows, TRS, GS = [], {}, {}
-    for tk in ('QQQ', 'SPY'):
+    for tk in TKS:
         M = marks(bt.t[tk]); GS[tk] = G = gates(tk)
         print(f"{tk} gate share: " + ", ".join(f"{k} {v.mean():.0%}" for k, v in G.items()), flush=True)
         for ld, sd in PAIRS:
@@ -154,7 +155,7 @@ if __name__ == "__main__":
     f = lambda z: z.round(3).to_string(index=False)
     base = df[df.gate == 'all']
     print("\n== ungated, every strike pair x DTE x exit (mean return on debit per trade)")
-    for tk in ('QQQ', 'SPY'):
+    for tk in TKS:
         print(f"\n{tk}\n" + f(base[base.tk == tk].pivot_table(index=['pair', 'dte'], columns='exit', values='mean')[list(EXITS)].reset_index()))
     print("\n== ungated excess over delta-equivalent shares, hold to expiry")
     print(f(base[base.exit == 'hold'].pivot_table(index=['pair', 'dte'], columns='tk', values='exc').reset_index()))
@@ -171,7 +172,7 @@ if __name__ == "__main__":
     rng = np.random.default_rng(0)
     print("\nplacebo (200 draws: same pair/DTE/exit, random entry days at the gate's rate); p = share of draws with mean >= real")
     for _, r in top.drop_duplicates(['tk', 'gate']).head(12).iterrows():
-        ld, sd = map(float, r.pair.split('/')); gm = GS[r.tk][r.gate]; o = 'SPY' if r.tk == 'QQQ' else 'QQQ'
+        ld, sd = map(float, r.pair.split('/')); gm = GS[r.tk][r.gate]; o = TKS[(TKS.index(r.tk) + 1) % len(TKS)]
         tr = TRS[r.tk, ld, sd, r.dte]
         pl = [np.mean([z[2] for z in chain(tr, pd.Series(rng.random(len(sess)) < gm.mean(), sess), r.exit)] or [0]) for _ in range(200)]
         ot = row(chain(TRS[o, ld, sd, r.dte], GS[o][r.gate], r.exit)) or dict(mean=np.nan, IS=np.nan, OOS=np.nan)

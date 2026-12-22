@@ -6,6 +6,7 @@
 (3) the final wheel's own puts: same-contract gap, delta-matched morning sale to expiry, and on expiry days the old put
     bought back at m's ask first, turned into an approximate CAGR (trade P&L differences compounded into the equity).
 Strike paths after a different fill (assignment changes) are not simulated."""
+import os
 import dataclasses, sys
 import numpy as np
 import pandas as pd
@@ -82,7 +83,9 @@ for i, d in enumerate(sess):
     if i % 100 == 0:
         print(d.date(), len(rows), flush=True)
 df = pd.DataFrame(rows).set_index("d")
-df.to_csv("engine/live/state/tod2_days.csv")
+_tmp = str("engine/live/state/tod2_days.csv") + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, "engine/live/state/tod2_days.csv")
 df["gap"] = df.spot / df.prev - 1
 df["prev_ret"] = df.prev / S.shift(2).reindex(df.index) - 1
 
@@ -150,7 +153,9 @@ for g, _, k, bid, x in sold:
             r[m + " buyback"] = -(ob.ask.iloc[0] - pay(old[2], g)) if len(ob) else np.nan
     out.append(r)
 w = pd.DataFrame(out)
-w.to_csv("engine/live/state/tod2_wheel.csv", index=False)
+_tmp = str("engine/live/state/tod2_wheel.csv") + ".tmp"
+w.to_csv(_tmp, index=False)
+os.replace(_tmp, "engine/live/state/tod2_wheel.csv")
 print(f"\n(3) final wheel puts: {len(w)} ({(w.kind == 'next').sum()} next session, {(w.kind == 'expiry day').sum()} expiry day), $ per share")
 for kind, s in w.groupby("kind"):
     for m in MARKS:

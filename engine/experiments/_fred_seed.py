@@ -28,5 +28,7 @@ for k, s in out.items():
     fp = ROOT / "fred" / f"{k}_{dt.date.today():%Y%m%d}.parquet"
     fp.parent.mkdir(parents=True, exist_ok=True)
     s.index = pd.to_datetime(s.index).tz_localize(None)
-    pd.DataFrame({"date": s.index, "value": s.astype(float).values}).to_parquet(fp)
+    _tmp = str(fp) + ".tmp"
+    pd.DataFrame({"date": s.index, "value": s.astype(float).values}).to_parquet(_tmp)
+    os.replace(_tmp, fp)
     print(k, len(s), s.index.min().date(), s.index.max().date())

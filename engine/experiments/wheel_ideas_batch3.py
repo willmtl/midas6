@@ -10,6 +10,7 @@
           vs the outright short near straddle; bid/ask fills and mid. "rich" = 7d/21d IV above the median of prior events.
 Longs are marked at intrinsic until expiry (understates the call spread's interim value, exact at expiry).
   deck-stack exec backend -- python -m engine.experiments.wheel_ideas_batch3 [el prot cspr civ evcal]"""
+import os
 import dataclasses
 import inspect
 import json
@@ -215,7 +216,9 @@ def evcal(bt):
                 row[f"fly{int(w * 100)}_risk"] = (max(kc - kn, kn - kp) - (n0(bid) - cost0)) / S   # max loss per $ notional
     r = pd.DataFrame(out).sort_values("ev").reset_index(drop=True)
     r["rich"] = r.ratio > r.ratio.expanding().median().shift(1)
-    r.to_csv("engine/reports/wheel_event_cal.csv", index=False)
+    _tmp = str("engine/reports/wheel_event_cal.csv") + ".tmp"
+    r.to_csv(_tmp, index=False)
+    os.replace(_tmp, "engine/reports/wheel_event_cal.csv")
     print(f"\nEvent calendar, QQQ, n {len(r)} ({r.ev.min().date()}..{r.ev.max().date()}), P&L % of spot per straddle pair")
     for name, g in (("all", r), ("rich (7d/21d > prior median)", r[r.rich]), ("not rich", r[~r.rich & r.ratio.expanding().median().shift(1).notna()]),
                     ("rich FOMC", r[r.rich & (r.kind == "FOMC")]), ("rich CPI", r[r.rich & (r.kind == "CPI")]), ("rich CPI <=2022", r[r.rich & (r.kind == "CPI") & (r.ev.dt.year <= 2022)]), ("rich CPI 2023+", r[r.rich & (r.kind == "CPI") & (r.ev.dt.year >= 2023)]),
@@ -282,13 +285,16 @@ max DD {WH.stats(alone)['max_dd'] * 100:.2f}%: it is in the market ~3 nights a y
 candidate, not in live.</p>"""
         print(f"{name}: sleeve alone CAGR {WH.stats(alone)['cagr'] * 100:.2f} Sharpe {WH.stats(alone)['sharpe']:.2f} DD {WH.stats(alone)['max_dd'] * 100:.2f}; "
               f"with wheel {WH.stats(ov)['cagr'] * 100:.2f} / {WH.stats(ov)['sharpe']:.2f}")
+        _dst = f"engine/reports/qqq_wheel_{tag}_chart.json"
+        _tmp = str(_dst) + ".tmp"
         json.dump(dict(desc=desc, title=f"QQQ wheel + CPI {name} (rich nights, prior close to CPI-day close, bid/ask fills, 2020-03 to now)",
                        note=f"{len(g)} rich CPI nights. Marker = CPI day, at the prior close.",
                        stats={f"wheel + CPI {name}": st(ov), "wheel": st(e0), "CPI sleeve alone": st(alone)},
                        dates=[str(d.date()) for d in e0.index],
                        equity={f"wheel + CPI {name}": list(ov.values), "wheel": list(e0.values), "CPI sleeve alone": list(alone.values)},
                        names={"QQQ": dict(px=list(q.values), trades=tr, shade=[0] * len(q), panels=[])}),
-                  open(f"engine/reports/qqq_wheel_{tag}_chart.json", "w"), default=float)
+                  open(_tmp, "w"), default=float)
+        os.replace(_tmp, _dst)
 
 
 def main():

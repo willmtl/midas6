@@ -102,7 +102,7 @@ def main():
                   f"{str(r['calmar5']):>6} | {r['cagr10']:>8} {r['dd10']:>7} | {r['worst_bps']:>6}", flush=True)
         print("", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "results": out,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "results": out,
                "covid_window": [str(COVID[0].date()), str(COVID[1].date())],
                "tariff_window": [str(TARIFF[0].date()), str(TARIFF[1].date())],
                "caveat": "Excluding calendar windows is LOOK-AHEAD, NOT tradeable — diagnostic only for how much "

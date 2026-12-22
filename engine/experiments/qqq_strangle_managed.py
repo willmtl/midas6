@@ -125,7 +125,10 @@ for d in entries:
         if r is not None:
             rows.append(dict(d=d, v=name, ret=r[0], rolls=r[1], exit=r[2], ivr=ivr[d]))
 df = pd.DataFrame(rows)
-df.to_csv(data.ROOT / f"{TK.lower()}_strangle_managed_{DTE}_{DELTA}_{TAKE}.csv", index=False)
+_dst = data.ROOT / f"{TK.lower()}_strangle_managed_{DTE}_{DELTA}_{TAKE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def stats(r):

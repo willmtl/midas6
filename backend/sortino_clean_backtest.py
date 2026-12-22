@@ -204,7 +204,7 @@ for (cap, sc), r in seg.head(15).iterrows():
 OUT = "/app/.data/studies"; os.makedirs(OUT, exist_ok=True)
 def strip(bk): return {k: {kk: vv for kk, vv in v.items() if kk != "eq"} for k, v in bk.items()}
 payload = dict(strategy="sortino_clean_backtest (per-ticker own-calendar; union-bug fixed)",
-               computed_at=pd.Timestamp.utcnow().isoformat(), n_entries=len(t), n_names=int(t.ticker.nunique()),
+               computed_at=pd.Timestamp.now("UTC").isoformat(), n_entries=len(t), n_names=int(t.ticker.nunique()),
                round_trip=dict(all=st.__self__ if False else None),
                headline={f"fwd{h}": {"mean": round(float(t[f'fwd{h}'].mean()), 2)} for h in HZ},
                books=strip(books),
@@ -215,8 +215,14 @@ payload = dict(strategy="sortino_clean_backtest (per-ticker own-calendar; union-
                    nontail=dict(n=int((~t["tail_target"]).sum()), mean=round(float(t[~t["tail_target"]].rt_ret.mean()), 2),
                                 median=round(float(t[~t["tail_target"]].rt_ret.median()), 2),
                                 win=round(float((t[~t["tail_target"]].rt_ret > 0).mean() * 100), 1))))
-json.dump(payload, open(f"{OUT}/sortino_clean_backtest.json", "w"), indent=1, default=str)
-t.to_csv(f"{OUT}/sortino_clean_entries.csv", index=False)
+_dst = f"{OUT}/sortino_clean_backtest.json"
+_tmp = str(_dst) + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=1, default=str)
+os.replace(_tmp, _dst)
+_dst = f"{OUT}/sortino_clean_entries.csv"
+_tmp = str(_dst) + ".tmp"
+t.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 try:
     from core.models import BacktestResult as BR
     from django.utils import timezone as tz

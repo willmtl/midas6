@@ -156,7 +156,7 @@ def main():
             if s.get("n", 0):
                 print(f"  {grp:4} +{h}d  n{s['n']:>6}  {s['mean_bps']:>8} bps  hit {s['hit%']}%  t{s['t']}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "tiers": tier_res, "triggers": trig_res, "bounce": bounce_res,
                "costs_bps": COSTS_BPS,
                "caveat": "Full-history daily OHLC (cached). Overnight = open[t+1]/close[t]-1; adjacent-day so "
@@ -165,7 +165,9 @@ def main():
                          "listed tickers (residual delisted survivorship). Per-night means; a real book holds a "
                          "diversified basket each night so the tier mean ~ the book's gross overnight return."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

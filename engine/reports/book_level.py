@@ -1,4 +1,5 @@
 """RSI(14) cross-down of its signal at different RSI levels (current rule otherwise: regime/ADX-defensive puts)."""
+import os
 import dataclasses
 import pandas as pd
 from engine import indicators as ind
@@ -35,4 +36,6 @@ for u, nm_ in (("old 26", MAG7 + OTHERS), ("new 23", NEW)):
             e, log, inv = book(bt, nm_, 10, adapt=rule, same=same, entry=en)
             res[f"{u}: RSI {nm}; {'same' if same else 'next'}"] = stats(e) | {c: sum(1 for l in log if l[2] == c) for c in ("put", "assigned", "called away", "sold")} | dict(invested=inv)
             print(list(res)[-1], flush=True)
-pd.DataFrame(res).T.to_csv("engine/reports/mag7_rotation/book_level.csv")
+_tmp = str("engine/reports/mag7_rotation/book_level.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/book_level.csv")

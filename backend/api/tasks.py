@@ -2288,7 +2288,7 @@ def compute_strategy_forward(horizon=90, save=True):
     from seq_fundamental_study import build_universe, load_candles
     from studies import SIGNALS
     from all_on_all_study import _prepare_indicators
-    from pit_fundamentals import _ad_state
+    from pit_fundamentals import _ad_state, repaired_avail_dates
     from core.models import Fundamental
 
     tks = build_universe()
@@ -2320,7 +2320,8 @@ def compute_strategy_forward(horizon=90, save=True):
         rep = reports.get(tk)
         if rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         pit_dates = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
@@ -2406,7 +2407,7 @@ def compute_research(save=True):
     from seq_fundamental_study import build_universe, load_candles, load_financial_reports
     from studies import SIGNALS, EXITS, _exit_sort_above
     from all_on_all_study import _prepare_indicators
-    from pit_fundamentals import _ad_state
+    from pit_fundamentals import _ad_state, repaired_avail_dates
     from core.models import Fundamental
 
     COST, CAP0, MAXPOS = 0.003, 100_000.0, 8
@@ -2449,7 +2450,8 @@ def compute_research(save=True):
         rep = reports.get(tk)
         if rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); shv = r2["shares_outstanding"].to_numpy(dtype=float)
@@ -3031,12 +3033,12 @@ def update_paper_trades(max_new=25):
             # flips to DISTRIBUTION (smart money leaves; 30% trail + 189d backstops); Mode B
             # rides the uptrend ~6 months (126 trading days).
             if (p.mode or "A") == "B":
-                xi = min(ei + 126, len(df) - 1)
+                xi = ei + 126
             else:
                 xi = _exit_mode_a(_ad_state(df).values, close, ei, len(df))
             p.peak_price = round(float(close[ei:xi + 1].max()), 2)   # not past the exit
             p.last_price = round(float(close[-1]), 2)
-            if xi < len(df) - 1:  # exit condition triggered on a past bar -> closed
+            if xi < len(df):  # exit triggered, today's (post-close, final) bar included -> closed
                 p.status = "closed"; p.exit_date = df.index[xi].date()
                 p.exit_price = round(float(close[xi]), 2)
                 p.ret_pct = round((close[xi] - p.entry_price) / p.entry_price * 100, 1)
@@ -3083,7 +3085,7 @@ def _exit_mode_a(st, close, p, n, trail=0.30, maxhold=189):
             peak = close[t]
         if st[t] == -1 or close[t] <= peak * (1 - trail) or (t - p) >= maxhold:
             return t
-    return n - 1
+    return n   # no exit yet (not n-1: an exit ON the last bar must stay distinguishable); callers clamp
 
 
 def compute_equity_curve(save=True):
@@ -3098,7 +3100,7 @@ def compute_equity_curve(save=True):
     from seq_fundamental_study import build_universe, load_candles, load_financial_reports
     from studies import SIGNALS, _exit_sort_above
     from all_on_all_study import _prepare_indicators
-    from pit_fundamentals import _ad_state
+    from pit_fundamentals import _ad_state, repaired_avail_dates
     from core.models import Fundamental
 
     COST, CAP0, MAXPOS = 0.003, 100_000.0, 8
@@ -3145,7 +3147,8 @@ def compute_equity_curve(save=True):
         rep = reports.get(tk)
         if rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
@@ -3712,7 +3715,7 @@ def _current_fresh_map(interval="1d"):
 
     spy_df = dfs.get(config.BENCHMARK)
     if spy_df is None or len(spy_df) < 30:
-        return {}
+        return None   # no benchmark data: unknown, not "nothing fresh" (caller must not overwrite state)
 
     current = {}
     for sector in sectors:
@@ -3756,6 +3759,10 @@ def compute_fresh_and_alert(interval="1d"):
         return
 
     current = _current_fresh_map(interval)
+    if current is None:
+        # Writing {} here would wipe the state and re-alert every fresh sector as "newly" next run.
+        logger.error("compute_fresh_and_alert: no %s benchmark candles; state left unchanged", config.BENCHMARK)
+        return None
 
     prev = {}
     if FRESH_STATE_PATH.exists():

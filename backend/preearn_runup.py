@@ -16,6 +16,7 @@ import numpy as np, pandas as pd
 from collections import defaultdict
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, DVOL_FLOOR, PRICE_FLOOR
 
 RUNUP_KS = [3, 5, 10]
@@ -35,10 +36,11 @@ def shares_ff(reps, tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
-    d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+    d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+    d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
     if d.empty:
         return None
-    s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+    s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
     s = s[~s.index.duplicated(keep="last")].sort_index()
     return s.reindex(s.index.union(dates)).ffill().reindex(dates).values
 
@@ -160,11 +162,14 @@ def main():
             print(f"  {y:>6}{len(a):>7}{a.mean():>9.3f}{(a > 0).mean() * 100:>8.1f}", flush=True)
         out["_best_cell"] = f"{best[0]}|{best[1]}"; out["_best_by_year"] = yr_out
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), cost_bps=COST_BPS, runup_ks=RUNUP_KS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), cost_bps=COST_BPS, runup_ks=RUNUP_KS,
                    cells=out, caveat="Pre-earnings run-up (buy t-K, sell t-1) + through-event (t-1..t+1) by cap "
                    "bucket. report_date -> first trading day >= it = t. Net of cost, demeaned vs SPY same window. "
                    "Future-dated events excluded. Not episode-deduped (each earnings date is its own event).")
-    Path("/app/.data/studies/preearn_runup.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

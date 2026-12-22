@@ -130,12 +130,15 @@ def main():
         yr[int(y)] = dict(book=round(bv, 1), spy=round(sv, 1), excess=round(bv - sv, 1))
         print(f"  {y:>6}{bv:>9.1f}{sv:>9.1f}{bv-sv:>9.1f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), ks=KS, liq_floors=LIQ_FLOORS, costs=COSTS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), ks=KS, liq_floors=LIQ_FLOORS, costs=COSTS,
                    variants=out, headline_by_year=yr,
                    caveat="Daily EW book of pre-earnings run-up positions in the STOCK: buy close t-K, sell close "
                    "t-1; overlapping EW; round-trip cost on entry+exit; in cash when none on. Survivorship-aware. "
                    "PIT assumes earnings date known ~K days ahead (scheduled announcement premium; K=5 safest).")
-    Path("/app/.data/studies/preearn_runup_book.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

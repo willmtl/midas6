@@ -3,6 +3,7 @@
 A (pure dip), B (capitulation), C (div_2x flagship). See
 docs/superpowers/specs/2026-08-16-h4-on-daily-signals-design.md. Reuses h4_study + intraday_data;
 modifies nothing. Pure functions import without Django; main() calls django.setup()."""
+import os
 import numpy as np
 import pandas as pd
 import h4_study as H
@@ -500,14 +501,17 @@ def main():
         payload["by_selector"][sel] = run_selector(sel, args.years, allow_fetch=not args.no_fetch, b_limit=args.b_limit)
         c = payload["by_selector"][sel]["candidates"]
         print(f"[{sel}] done: {c}", flush=True)
-    payload["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    payload["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     payload["note"] = ("Daily A/B/C signal selects the name; the H4 engine times a 0-3 day entry inside the "
                        "candidate window. Bucketed by magnitude; benchmarked vs standalone H4 (broad universe) "
                        "and the candidate base rate. Gross of fees; EODHD 1h depth varies (dropped names counted); "
                        "current-membership candidate universe = survivorship bias; small/mid-cap H4 liquidity thinner.")
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_on_signals.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_on_signals.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

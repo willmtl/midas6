@@ -61,3 +61,37 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
   The sleeves fit IS noise.
 - Hindsight full-sample fit (picking among 163 series with look-ahead) peaks at 3.00 on shells 30% + guard 35/40%. The base alone is 2.90 there, so the +0.10 is selection bias, not something to trade.
 - Verdict: no bull call configuration reaches Sharpe 3 out of sample. The best tradeable number is the re-tuned base without bull call (2.90 full, 2.65 OOS).
+
+## Single stocks: AAPL, MSFT, NVDA (`TK=AAPL,MSFT,NVDA END=2025-12-31`, 15:50 chains from rotation-3f5-1d5a, 2020-03 to 2025-12)
+- Grid: 14,553 variants. 1,923 of the 13,201 with n >= 20 pass IS/OOS/trim/excess (14.6%, vs 1.9% on QQQ/SPY).
+  NVDA beats delta-matched shares even ungated (e.g. 0.30/0.10 14d hold +0.33 per trade). AAPL is mixed and MSFT is mostly negative.
+- Caveat: the three tickers are hindsight picks (NVDA rose ~20x over 2020-25). This is survivorship, not an ex-ante rule. A real test needs a universe fixed in 2020 and its 15:50 chains (ThetaData terminal down).
+- Sleeves (f 10%) on the best base (shells 30%, guard vol>35%; base 2.90, IS 3.08, OOS 2024-25 2.65):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight w10% full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 passing (filter uses OOS > 0) | 3.18 / 3.62 / 2.56 | **3.01** / 3.22 / 2.72 | 3.26 |
+| top 150 by IS mean only | 3.15 / 3.63 / 2.45 | **3.00** / 3.25 / 2.64 | 3.27 |
+| all 441 ungated rows (no selection) | 2.97 / 3.19 / 2.66 | 2.66 / 2.81 / 2.45 | 3.01 |
+
+- A full-period Sharpe of 3.0 is reachable only when the sleeves are picked with knowledge of results: either the OOS > 0 filter (OOS +0.07 over the base) or IS selection on hindsight tickers. With IS-only selection, OOS is 2.64 vs 2.65 for the base, and the 3.00 comes entirely from 2020-23.
+  With no selection, sleeves cost Sharpe at every weight.
+- Verdict unchanged: no bull call variant lifts out-of-sample Sharpe to 3. The best honest number is still the base without bull call (2.90 / OOS 2.65).
+
+## Ex-ante universe: 10 largest US market caps at 2019-12-31 (AAPL MSFT GOOGL AMZN META BRK.B JPM V JNJ WMT)
+16:15 EOD chains, because 15:50 is not cached and ThetaData was busy with another session's fetch. 2020-03 to 2025-12, OOS 2024-25.
+- Grid: 48,084 variants. 2,138 of the 40,997 with n >= 20 pass (5.2%). Ungated excess over delta-equivalent shares is negative in most ticker/pair/DTE cells.
+- Sleeves on the best base (base 2.90, IS 3.08, OOS 2.65):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 by IS mean only | 3.25 / 4.21 / **1.94** | w10% 2.99 / 3.27 / **2.59**; w20% 3.02 / 3.39 / 2.49 | 3.54 |
+| all 1,470 ungated rows (sleeve Sharpe median -0.12) | degenerate (1,470 series > IS days) | w10% 2.64 / 2.75 / 2.50 | 3.03 |
+
+- With a universe fixed in advance, IS-selected sleeves raise IS and lower OOS: weight fit 2.65 -> 1.94, equal weight 2.65 -> 2.59/2.49. The full-period ~3.0 is all 2020-23 selection.
+- Correction: 15:50 is slightly better than 16:15 for bull calls. On AAPL/MSFT, which have both, the ungated per-trade median is +0.02 higher and the pass share is +1 pt (AAPL 13.3% vs 12.4%, MSFT 1.4% vs 1.0%). So the 16:15 result is a lower bound. 15:50 chains for the other 8 tickers are being fetched to rerun it.
+- Verdict: bull call does not reach Sharpe 3 out of sample on index ETFs, on hindsight stocks, or on an ex-ante stock universe.
+- Top-5 subset (AAPL MSFT GOOGL AMZN META, the 2019 top-5) at 16:15, the baseline for the 15:50 rerun: 1,619 of 21,602 variants pass (7.5%).
+  - IS-selected 150: fitted mix OOS 2.09 (IS 3.84). Equal weight w10% 2.98 / IS 3.26 / OOS 2.58.
+  - Unselected 735: fitted OOS 2.59. Equal weight w10% 2.59 / OOS 2.43.
+  - Base OOS is 2.65.

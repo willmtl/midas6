@@ -11,7 +11,9 @@ else:
     ns = {}
     exec(src[:src.index("    import dataclasses")], ns)   # flagship daily book only, stops before the wheel
     rf = ns["r0"]
-    rf.to_csv(CSV)
+    _tmp = str(CSV) + ".tmp"
+    rf.to_csv(_tmp)
+    os.replace(_tmp, CSV)
 
 ix = rw.index
 S = pd.DataFrame({"wheel": rw, "mix": m, "flag": rf.reindex(ix), "GLD": R.GLD.reindex(ix), "MF": MF.reindex(ix)}).fillna(0)

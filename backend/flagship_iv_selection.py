@@ -41,6 +41,8 @@ def main():
                     [p["ticker"] for p in months[i].get("picks", []) if p.get("ticker")]))
     all_tks = {t for _, _, ts in seq for t in ts}
     close = load_close(all_tks)
+    data_end = max(s.index.max() for s in close.values())
+    seq = [x for x in seq if x[1] <= data_end]             # exit past the data end -> unsettled (stale close), drop
     iv = {}
     for tk, d, v in OptionSnapshot.objects.filter(ticker__in=list(all_tks)).exclude(atm_iv=None
             ).values_list("ticker", "date", "atm_iv"):
@@ -102,7 +104,9 @@ def main():
            "unoptionable_mean_pct": round(float(unopt["ret"].mean()*100), 2) if len(unopt) else None,
            "iv_terciles": seg, "corr_iv_ret": round(corr, 3),
            "note": "2022-09+ only, optionable subset; small recent sample"}
-    json.dump(res, open("/app/.data/studies/flagship_iv_selection.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/flagship_iv_selection.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/flagship_iv_selection.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

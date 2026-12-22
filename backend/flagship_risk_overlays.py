@@ -8,6 +8,7 @@
 Stdlib only (FRED CSVs over HTTP) so it runs anywhere: python3 -I flagship_risk_overlays.py [studies_dir]
 shortcut: FRED current vintage, not point-in-time (data revisions = mild look-ahead, same as the original study).
 """
+import os
 import json, sys, csv, io, math, statistics as st, urllib.request
 from pathlib import Path
 
@@ -65,7 +66,10 @@ def main():
                          oct_2026=round(r[i_oct] * 100, 1) if i_oct is not None else None)
     payload = dict(window=f"{M[0]['date']}..{M[-1]['ndate']}", months=len(M), liq_half_months=n_half,
                    thin_months=n_thin, spy=perf(spy, spy), results=res)
-    (STUDIES / "flagship_risk_overlays.json").write_text(json.dumps(payload, indent=2))
+    _dst = STUDIES / "flagship_risk_overlays.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, _dst)
     print(json.dumps(payload, indent=1))
 
 

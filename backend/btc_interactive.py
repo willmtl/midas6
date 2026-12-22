@@ -190,5 +190,7 @@ function scenSel(i, btn){{
   cards.forEach(function(c,k){{ c.classList.toggle('sel', i>=0 && k===i); }});
 }}
 </script></body></html>"""
-open("/app/.data/served/index.html", "w", encoding="utf-8").write(doc)
+_tmp = str("/app/.data/served/index.html") + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(doc)
+os.replace(_tmp, "/app/.data/served/index.html")
 print(f"wrote tabbed chart: {[t for t,_,_ in bodies]}  {len(doc):,} bytes")

@@ -201,7 +201,7 @@ def build():
 
     mtp = res["managed_tp"]["perfect"]; st = res["stock"]["perfect"]; ex = res["expiry"]["perfect"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"dte_days": 45, "short_strike_otm": K2_OTM, "take_profit": "+50% on debit", "stop": "-50% (variant)",
                    "coverage_pct": cov, "tp_hit_pct": tp_rate, "avg_tp_day": round(float(np.mean(tp_hits)), 1) if tp_hits else None},
         "results": res,
@@ -218,7 +218,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

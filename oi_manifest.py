@@ -37,7 +37,9 @@ def main():
             man[tk] = dates
             n += len(dates)
     out = Path("/app/.data/oi_manifest.json")
-    out.write_text(json.dumps({"n_names": len(man), "n_dips": n, "manifest": man}, indent=2))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps({"n_names": len(man), "n_dips": n, "manifest": man}, indent=2))
+    os.replace(_tmp, out)
     # also emit distinct dates per name range for sanity
     alld = sorted({d for ds in man.values() for d in ds})
     print(f"manifest: {len(man)} names, {n} dip dates, span {alld[0]}..{alld[-1]} -> {out}", flush=True)
