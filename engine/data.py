@@ -37,8 +37,8 @@ def _get(url, timeout=60, tries=4):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
                 return r.read()
-        except Exception:
-            if k == tries - 1:
+        except Exception as e:   # 4xx other than 429 (EODHD 402 on unpaid history) never succeeds on retry
+            if k == tries - 1 or (isinstance(e, urllib.error.HTTPError) and 400 <= e.code < 500 and e.code != 429):
                 raise
             time.sleep(2 ** k)
 
