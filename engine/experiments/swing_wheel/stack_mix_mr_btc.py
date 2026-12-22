@@ -72,3 +72,22 @@ for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+
     for _, (w, f, b) in sorted(((sh(J(*p)[IS]), p) for p in itertools.product((.2, .3, .4, .5), (0, .1, .2, .3), (0, .1, .2))), reverse=True)[:3]:
         r = J(w, f, b); x = r[P]
         print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} shells {w} flag {f} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+
+# Unfitted allocations (stop hook: OOS must reach 3, IS-picked weights don't count).
+# (a) inverse-vol: weight_i ∝ 1/vol_i (63d, lagged one day) over core, shells, flagship, BTC, MR; gross g, margin on gross above 1.
+# (b) walk-forward: the joint grid refit each January on all prior days from 2020-03, applied to that year only.
+print("\nunfitted allocations")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0); core = (1 - S5 * Ns) * sr + S5 * Rs
+    Z = pd.DataFrame({'core': core, 'SH': SH, 'FL': FL, 'BTC': BTC, 'MR': MR})
+    iv = 1 / Z.rolling(63).std().shift(); W = iv.div(iv.sum(1), axis=0)
+    for g in (1.0, 1.3, 1.6):
+        r = g * (W * Z).sum(1) - (g - 1) * mr; x = r[P]
+        print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} inv-vol gross {g}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))
+    J = lambda w, f, b: (1 - w) * core + w * SH + (f + b) * -mr + f * FL + b * BTC
+    grid = list(itertools.product((.2, .3, .4, .5), (0, .1, .2, .3), (0, .1, .2))); wf = pd.Series(0., sess); picks = []
+    for y in range(2021, 2027):
+        tr = P & (sess < f'{y}-01-01'); p = max(grid, key=lambda p: sh(J(*p)[tr])); picks.append(p)
+        te = sess.year == y; wf[te] = J(*p)[te]
+    x = wf[sess >= '2021-01-01']
+    print(f"  {nm[5:].replace(' a1.0 m1 vix>13', ''):12s} walk-forward 2021+: {fmt(x)}  OOS {fmt(wf[OOS])}  picks {picks}")

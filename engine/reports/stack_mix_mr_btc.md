@@ -54,3 +54,17 @@ outside the window). Alone: 83.1 / 1.67 / -28.3 (IS 1.56, OOS 1.83), by year 2.9
 - **Sharpe 3 reached on the full period at realistic (half-spread) calendar fills: 3.01, survives removing the best 10 days (2.77).
   OOS alone 2.60-2.68: Sharpe 3 out of sample still not reached.**
 - Caveats: flagship is a small-cap book (capacity, -28% DD alone); 3 IS-picked weights; daily rebalance.
+
+## Unfitted allocations (honest OOS check, 2026-12-22)
+
+| stack | inverse-vol gross 1.0 (all / OOS Sharpe) | gross 1.6 | walk-forward grid 2021+ (CAGR / Sharpe / DD) | walk-forward OOS |
+|---|---|---|---|---|
+| c0 | 2.50 / 2.51 | 2.29 / 2.23 | 54.3 / 2.62 / -14.3 | 2.58 |
+| c3 half spread | 2.51 / 2.50 | 2.30 / 2.23 | 55.9 / 2.64 / -14.6 | 2.60 |
+| c3 mid | 2.56 / 2.58 | 2.36 / 2.31 | 57.7 / 2.73 / -13.4 | 2.77 |
+
+- Walk-forward (grid refit each January on prior data) gives the same OOS as the IS pick (2.60 at half spread). Picks settle on
+  shells .3-.4, flagship .1, BTC .1 from 2023 on, so the allocation is stable, not a lucky IS fit.
+- Inverse-vol (no fitting) is IS = OOS (~2.5) but lower: it underweights the core stack.
+- **Honest ceiling with current streams: OOS ~2.6 at half-spread fills (2.77 at mid). OOS 3 needs a new uncorrelated stream
+  earning in calm up years (2024: 1.4-1.7 in every allocation).**
