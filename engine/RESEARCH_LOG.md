@@ -15267,3 +15267,16 @@ Never in cash: all money not in a cluster trade sits in the base (QQQ or SPY, op
 ## 2026-12-22 — TODO (other computer): final wheel + washout cluster trades (`engine/experiments/wheel_cluster.py`, `engine/reports/cluster_sleeve.csv`)
 Cannot run here (no ThetaData chains; none of the committed equity_*.csv is the final wheel). cluster_sleeve.csv holds, per day 2020+, f = fraction of equity in cluster trades and r = their return, for ~500 / all-cap universes, K10 cap 100% / K10 cap 50% / K20 cap 50%, built in a QQQ-base switch sim (blending QQQ with it gives 29.7 / 0.93 / -45.2 vs the sim's 31.0 / 0.97 / -45.2 since 2020-03). The script blends it with the final wheel two ways: switch (money out of the wheel) and margin (wheel untouched, cluster on margin; max f printed for the -10% gap rule). Run: `python -m engine.experiments.wheel_cluster` and paste the table here. Expectation: cluster trades fire in crashes when the wheel is assigned (holding QQQ), so switch means selling assigned QQQ into the trades; watch 2020 and 2022.
 - Cluster book since 2020 (~500, K10 cap 100%): active in 2020-03..06, 2021-12..2023-02, 2023-10..12, 2025-03..04, 2026-02..04, 2026-10..12. Exposure reaches 100% of equity in 2020-03, 2022-05, 2022-11, 2026-11 (the moments the wheel is assigned). Contribution to equity by month: 2020-03 -7.5%, 2020-04 +16.0, 2022-05 +11.0, 2022-06 -7.0, 2022-10 -8.9, 2022-11 +16.9, 2025-04 +18.3. On the wheel, prefer cap 30-50% so the account is never all-in on crashed stocks.
+
+## 2026-12-22 — Goal: cluster rule at Sharpe 2 with idle cash in T-bills (`engine/experiments/swing_cluster/opt*.py`)
+Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 1/K equity; crash signals (vol >= 1.3x, cluster >= 10) on ~500 + S&P 400/600 names; +10% limit or 63d. Sharpe = repo convention (raw daily, as stats()); xs = minus T-bill.
+- Entry indicators (wait up to 10 sessions for a confirmation, then buy next open), 2008+, K10 | K20 (cagr / sharpe / xs / max dd):
+  - now (base): 11.0 / 0.65 / 0.57 / -49.0 | 8.2 / 0.58 / 0.49 / -44.4; 2021+ Sharpe 1.04 | 1.19
+  - stock closes above prior high: 8.5 / 0.52 / -58.8 | 7.1 / 0.57 / -44.6
+  - SPY up > 1%: 7.6 / 0.52 / -48.2 | 6.3 / 0.51 / -47.5
+  - SPY at 5-day high: 6.0 / 0.51 / -38.3 | 4.1 / 0.41 / -41.7
+  - VIX 10% off its 10-day peak: 7.4 / 0.51 / -58.5 | 7.0 / 0.56 / -46.0 (2021+ 1.42 / -6.9)
+  - cluster count at half its 15-day peak: 6.1 / 0.49 | 4.9 / 0.47
+  - RSI back above 30: 7.3 / 0.49 | 6.6 / 0.54
+  - Refuted: every confirmation lowers win rate (87-91% vs 93%) and Sharpe; waiting misses the snap-back.
+- Drawdowns of the base: 2020-03-18 -49% (slots filled in the first Feb-Mar wave), 2009-03 -31%, 2022-05 -21%. Years: 2009 +27.9, 2016 +23.2, 2022 +35.4, 2023 +22.0, 2025 +24.6, 2026 +32.9, 2020 -4.1.
