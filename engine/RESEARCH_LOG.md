@@ -14667,3 +14667,20 @@ A) First cross of the 20d own-gap z through +/-1.5 (max(60d,1y) vol), hold 10/20
   Sharpe 0.14-0.17 (OOS 0.18-0.31); long only 8.9-9.6 / 0.52-0.57 (OOS 0.75-0.80) vs QQQ B&H 12.8 / 0.64 (OOS 0.93), DD -26..-51.
   The +0.6 pt is real on average but too small against the own-move noise (~6 pt per 10 days) to trade.
 Verdict: no early-entry edge for leaders; laggard catch-up is a weak, untradable tilt. Survivor universe flatters it.
+
+### 2026-12-22 Verification of "new laggard catches up" + bigger-swing variants (scratchpad verify_lag.py, verify_lag2.py, Yahoo)
+Fixes vs the first run: own move now minus the name's own average H-day own move (the 48 survivors drift up vs QQQ, which
+inflated the first +0.6). Laggard = first cross of the 20d own-gap z (max(60d,1y) vol) below the cut; enter next close.
+- Original 48 vs QQQ, cut -1.5 H10: +0.42 (was +0.6). Placebo, 200 draws of random days for the same names: mean -0.04,
+  95% -0.28..+0.23, 0% reach +0.42. Positive in 20 of 26 years. Halves +0.63 / +0.31 (t 1.4 / 1.3): real pooled, weak per half.
+- Fresh 88 S&P names (never used) vs SPY: +0.33, placebo 0% reach it, 18 of 27 years positive; but halves +0.79 / +0.08
+  (t 3.4 / 1.5): **the effect has mostly faded since 2013.**
+- 9 SPDR sector ETFs vs SPY (no survivorship): -0.02, placebo 54%: **no effect at sector level**; stock-level only.
+- Grid cut -1.5..-3 x H 10/20: 0 of 16 pass both halves; deeper cuts are bigger only in 2001-12 (-3.0 H20 +4.90 / -0.11).
+- Bigger swings (H20, raw % per trade): deep laggards on heavy volume (cut -2.5/-3, slide volume >= 1.5x) are the biggest:
+  48 names -3.0 own +5.52 / +0.87 (raw mean +5.7%, 28% of trades > +10%, 11% < -10%, n 74); fresh -2.5 +4.57 / +0.41 (t 2.2 / 1.6),
+  -3.0 +3.88 / +0.66 (t 2.0 / 1.7). Quiet-volume and stock>200d versions are weaker. None passes 2013+ at t > 2.
+Verdict: catch-up is real (beats placebo in both universes) but small (+0.3-0.4 pt / 10d) and mostly a pre-2013 effect;
+heavy-volume deep laggards rebound most (~+0.5-0.9 own pt / 20d since 2013, not significant). Not a standalone swing.
+TODO (other machine): same test on a point-in-time top-500 incl. delisted (DB candles), and as a put-selling filter on real
+chains (sell 0.20 puts on fresh deep laggards vs leaders).
