@@ -38,8 +38,10 @@ def _pit_ttm_panel(reports_map, field, midx):
         d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
         if len(d) < 4:
             continue
+        d["period_end"] = pd.to_datetime(d["period_end"])
         d = d.sort_values("period_end")
-        d["ttm"] = d[field].rolling(4).sum()
+        # 4 CONSECUTIVE quarters only: a missing quarter would otherwise sum a 15+ month span
+        d["ttm"] = d[field].rolling(4).sum().where(d["period_end"].diff(3) <= pd.Timedelta(days=300))
         s = pd.Series(d["ttm"].values, index=pd.to_datetime(d["avail_date"])).dropna()
         if s.empty:
             continue

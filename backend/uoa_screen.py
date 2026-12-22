@@ -48,6 +48,7 @@ def main():
 
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
+    spy_di = spy_c.index.values; spy_n = len(spy_di)
 
     snap_by_tk = {tk: g.sort_values("date") for tk, g in snap.groupby("ticker")}
 
@@ -63,6 +64,9 @@ def main():
             dvol20 = pd.Series(close * vol).rolling(20, min_periods=10).mean().values
             di = dates.values
             spy_al = spy_c.reindex(dates).ffill().values
+            # delisted (last bar >5 SPY sessions before the data end): horizons past the end exit at the last
+            # close vs SPY over the same window instead of dropping the name (survivorship)
+            dead = int(np.searchsorted(spy_di, di[-1])) < spy_n - 5
             g = snap_by_tk[tk]
             pcv = g["pc_vol"].values.astype(float)
             pcv_mean = pd.Series(pcv).rolling(60, min_periods=20).mean().values
@@ -86,8 +90,14 @@ def main():
                 if not sigs:
                     continue
                 for h in HORIZONS:
+                    if int(np.searchsorted(spy_di, di[j])) + h >= spy_n:
+                        continue                   # window runs past the global data end
                     k = j + h
-                    if k >= n or not np.isfinite(close[k]) or close[j] <= 0:
+                    if k >= n:
+                        if not dead:
+                            continue
+                        k = n - 1                  # delisted: exit at the last close
+                    if not np.isfinite(close[k]) or close[j] <= 0:
                         continue
                     r = close[k] / close[j] - 1.0
                     sr = spy_al[k] / spy_al[j] - 1.0 if (spy_al[j] > 0 and np.isfinite(spy_al[k])) else 0.0
