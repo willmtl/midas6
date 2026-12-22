@@ -14565,3 +14565,21 @@ writes: none. No rerun needed.
 
 ## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
 - Full QQQ/SPY 5-min history fetched (Polygon). 16 intraday streams (intraday momentum, end-of-day momentum/reversal, gap fade/go, 30m ORB, calm ORB): none earns OOS after 1 bp/side; no lift. OOS ceiling stays 2.60 / 2.77.
+
+
+## (147) 2026-12-22 early detection of divergences: stock vs QQQ, stock vs SPY, QQQ vs SPY (`backend/discrepancy_signals.py`, `reports/discrepancy_signals.md`)
+User question: META up for weeks while QQQ fell, how to catch that early. PIT top-100 2017+, next-10-session targets, HAC t (lag 10), halves 2017-21 | 2022+, BH. 132 tests, 21 pass.
+- Direction is not predictable. Residual drift z>2 / z<-2 (beta-adjusted, 10d) does not continue: next-10 residual -0.06% / +0.15% vs QQQ (t -0.3 / 0.7), same vs SPY. Corr break, earnings, gap: no direction either.
+- Whether a stock will diverge is predictable. Earnings in the next 10 sessions: opposite-sign event (stock vs bench opposite ways, gap > 5%) +11.5 pts, t 14.5, both halves; |next10 residual| median 4.5% vs 2.7% off (q90 13.1 vs 8.5). 49% of 3-sigma 20d divergence episodes contain an earnings reaction (base 31%); the calendar flags 62% of them a median 16 sessions ahead. Corr break (20d corr - 252d median < -0.3): +3.4 pts opposite-sign vs QQQ (t 4.9), +2.0 vs SPY.
+- Market-wide dispersion is predictable: DSPX high (+6 pts share opposite-sign, t 6.3), trailing realized dispersion high (t 6.4), > 25% of members reporting, >= 3 megacaps reporting. DSPX adds little over realized dispersion (DSPX high & realized not high fails in 2022+, t 1.5).
+- Fails: cap-weight vs equal-weight gap (QQQ-QQEW, SPY-RSP z) predicts nothing; COR1M/COR3M low, with or without falling breadth, nothing; VXN/VIX high nothing. QQQ vs SPY: nothing predicts the spread (5 3-sigma episodes since 2017).
+- Residual |z|>2 is the fastest confirmation once it has started (fires ~10 sessions before the 20d 3-sigma crossing) but precision 8% and no forward edge: a monitor, not a trade.
+Use: alert = earnings within 10 sessions or corr break < -0.3 (divergence likely, size it / skip short-vol on the name), confirm with residual |z| > 2. Live 2026-12-21: META residual z +0.9 vs QQQ (20d +1.7), not flagged; AVGO, CSCO up, PFE, CRM down flagged; DSPX 96th pctile.
+
+## (148) 2026-12-22 QQQ vs SPY divergence, wider search (`backend/qqq_spy_divergence.py`, `reports/qqq_spy_divergence.md`)
+Follow-up to (147), where nothing predicted QQQ vs SPY. Yahoo 2004+, target = beta-adjusted residual of QQQ on SPY over the next 10/20 sessions, HAC t, halves 2006-15 | 2016+, BH. 140 tests, 4 pass.
+- Direction: still nothing. Spread momentum 20/60/120d, ratio vs SMA50/200, residual z, semis lead (SMH vs QQQ), 10y yield, dollar, credit (HYG/IEF), VXN-VIX, QQQ-QQEW 60d, earnings-season calendar, intraday morning/afternoon spread and QQQ/SPY dollar-volume share (4h bars 2021-08+): none passes for signed residual.
+- Size: VIX top quintile, QQQ/SPY 120d momentum top quintile, overnight-gap spread (5d, QQQ gaps lag SPY) bottom quintile each pass for |next10 residual|. Combo >= 2 of 3: median |next10 residual| 1.45% vs 0.85% off (q90 3.47 vs 2.35), t 5.9, both halves (combo picked from this run's passers: in-sample).
+- Rare 2.5-sigma episodes (18 since 2006): no detector beats the 6.8% base rate in precision. The detectors forecast a wider spread, not a specific episode.
+- Not tested: QQQ vs SPY options skew (no cached chains; ThetaData terminal down).
+Use, all three pairs: forecast size, not direction. Stock: earnings in 10 sessions / corr break (147). QQQ vs SPY: combo above. Confirm direction once started with residual |z| > 2. Live 2026-12-22: combo off; QQQ/SPY 10d residual z +1.0.
