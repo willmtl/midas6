@@ -13860,3 +13860,9 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Note: /app/<root>.py in deck containers is the MAIN copy; root edits compiled/tested via worktree temp copies (h4 tests 12/12 pass).
 - Left: dim_intersection signal-close entry (all-on-all convention); factor_lab ni.shift(4) monthly proxy; fetch_congress uid ignores owner; fetch_financial_history balance-sheet fields not avail_date-gated.
 - Stale until rerun: backtest_concept (rotation_lab phase 3), backtest_lowpb (ARM1/SMA200), burst_scan signals, congress_backtest, congress_study, darkpool_backtest, factor_lab; FinancialReport avail_date needs full re-backfill, then the PIT fundamental studies.
+
+## (79) 2026-12-22 bug sweep: root rt_03
+- Live (mounted): trend_stock_studies insider panel zero-fills months before the rolling 3m sum (ffill kept stale insider buying forever); run_mixed no zero-length last trade; n_years from real span; docstring (hibeta is PIT trailing beta). value_ranking_lab DD base clip; ETF fallback reads etf_daily (stock_daily never had ETFs). vol_shock_study delisted names realise at last close. study_curves precomputes _rsi_sort/_rsi_sort_sma (~23 signals silently missing from curves.json).
+- classify_news.py (root one-off): word boundaries (war/software, dow/down, trial/industrial, appoint/disappoint).
+- Left: ni.shift(4) monthly "4 quarters" proxy in value_ranking_lab/strategy_lab/portfolio_blender/factor_lab/bear_defense; _fresh_helpers._to_weekly drops a holiday-shortened last week.
+- Stale until rerun: TrendStudy table (trend_stock_studies --db), value_ranking, vol_shock_study, curves.json.
