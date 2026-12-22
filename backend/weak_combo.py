@@ -76,6 +76,7 @@ def sim(names, tp=None, H=42, minage=1, slots=5, pri=None, stop=None):  # pri(t,
     held = set()
     by_day = pd.DataFrame(cand, columns=["i", "r", "t"]).groupby("i")
     start = ix.get_loc(ix[ix >= "1999-01-01"][0])
+    eq[start - 1] = 1.0  # base at the prior close, so the first 1999 session is booked
     for d in range(start, N):
         for s in sl:  # mark / exit
             tr = s[1]
@@ -116,12 +117,16 @@ def sim(names, tp=None, H=42, minage=1, slots=5, pri=None, stop=None):  # pri(t,
     return E, T
 
 
+def W(E, a, b):  # window [a, b] with its base at the prior close (CAGR/DD need the starting equity)
+    return E[E.index[max(E.index.searchsorted(pd.Timestamp(a)) - 1, 0)]:b]
+
+
 def stats(E):
     y = (E.index[-1] - E.index[0]).days / 365.25
     return (E.iloc[-1] / E.iloc[0]) ** (1 / y) * 100 - 100, (E / E.cummax() - 1).min() * 100
 
 
-spy = pd.Series(spy_c, ix)["1999":]
+spy = pd.Series(spy_c, ix)
 rows = []
 for lab, f in {"core 7 (in-sample)": lambda d: set(CORE), "walk-forward top 7": top7, "all 68": lambda d: set(ST)}.items():
     for tp in (None, .1, .15):
@@ -129,10 +134,10 @@ for lab, f in {"core 7 (in-sample)": lambda d: set(CORE), "walk-forward top 7": 
             E, T = sim(f, tp, minage=ma)
             r = [lab, f"+{tp:.0%}" if tp else "none", ma, len(T), T.r.mean() * 100, (T.r > 0).mean() * 100]
             for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026")):
-                r += list(stats(E[a:b]))
+                r += list(stats(W(E, a, b)))
             rows.append(r)
 for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026")):
-    print(f"SPY buy and hold {a}-{b}: CAGR {stats(spy[a:b])[0]:.1f}%, DD {stats(spy[a:b])[1]:.0f}%")
+    print(f"SPY buy and hold {a}-{b}: CAGR {stats(W(spy, a, b))[0]:.1f}%, DD {stats(W(spy, a, b))[1]:.0f}%")
 R = pd.DataFrame(rows, columns=["names", "target", "spell day >=", "trades", "mean%", "win%", "CAGR", "DD",
                                 "CAGR 99-12", "DD 99-12", "CAGR 13-26", "DD 13-26"])
 print(R.round(1).to_string(index=False))
@@ -143,7 +148,7 @@ for tp in (.12, .15, .2, .25):
     for n in (3, 5, 8):
         E, T = sim(lambda d: set(ST), tp, slots=n)
         print(f"  +{tp:.0%} {n} slots: {len(T)} trades, mean {T.r.mean() * 100:.1f}%, " + " | ".join(
-            "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+            "%.1f / %.0f" % stats(W(E, a, b)) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
 
 print("\nall 68, 5 slots: dip trigger x target (signals/yr in weak spells, trades, mean, win, CAGR / DD 99-26 | 99-12 | 13-26)")
 for trig in dip(ST[0]):
@@ -151,7 +156,7 @@ for trig in dip(ST[0]):
     for tp in (None, .12, .15, .2):
         E, T = sim(lambda d: set(ST), tp)
         print(f"  {trig:17} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(cand) / 28:5.0f}/yr {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
-            "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+            "%.1f / %.0f" % stats(W(E, a, b)) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
 
 # past beta-adjusted alpha as the pick order (all 68): trailing 1y / 3y daily alpha vs QQQ (beta same window), past weak-spell alpha t
 TA = {}
@@ -176,7 +181,7 @@ for trig in ("RSI(2) < 5", "Bollinger z < -2", "21d alpha z <= -2.5"):
         for tp in (None, .12, .15, .2):
             E, T = sim(lambda d: set(ST), tp, pri=f)
             print(f"  {trig:16} {lab:24} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
-                "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+                "%.1f / %.0f" % stats(W(E, a, b)) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
 
 print("\nalpha-drop + RSI, all 68, 5 slots (trades, mean, win, CAGR / DD 99-26 | 99-12 | 13-26)")
 ad = [(i, r - 1000, t) for i, r, t in build("21d alpha z <= -2.5")]  # alpha-drops bought first
@@ -188,4 +193,4 @@ for lab, c in {"alpha-drop first, then RSI(2) < 5": ad + build("RSI(2) < 5"),
     for tp in (None, .12, .15, .2):
         E, T = sim(lambda d: set(ST), tp)
         print(f"  {lab:36} {'+%d%%' % (tp * 100) if tp else 'none':5} {len(cand) / 28:4.0f}/yr {len(T):4} {T.r.mean() * 100:5.1f}% {(T.r > 0).mean() * 100:3.0f}%  " + " | ".join(
-            "%.1f / %.0f" % stats(E[a:b]) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))
+            "%.1f / %.0f" % stats(W(E, a, b)) for a, b in (("1999", "2026"), ("1999", "2012"), ("2013", "2026"))))

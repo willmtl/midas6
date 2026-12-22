@@ -43,7 +43,7 @@ def wheel(trigger, run=False, buy=False, pd_=0.25, cd=0.20):
                     n = sh // 100 if right == "C" else int(cash // (row.strike * 100))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
-                        short = dict(right=right, strike=row.strike, n=n, exp_s=sess[max(k, i + 2)], bid=row.bid)
+                        short = dict(right=right, strike=row.strike, n=n, exp_s=xe if (xe := pd.Timestamp(row.expiration)) > sess[-1] else sess[min(max(k, i + 2), len(sess) - 1)], bid=row.bid)   # past the data end: left open (marked), never settled
                         cash += row.bid * 100 * n
         opt = 0.0
         if short:                                                   # mark short at intrinsic (lower bound on liability)

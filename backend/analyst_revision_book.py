@@ -91,6 +91,11 @@ def live():
     ups = ctar / close_m.where(close_m > 0) - 1                         # upside_level (display only)
     liquid = dvol >= MIN_DVOL
     fret = close_m.pct_change().shift(-1)                               # next-month fwd return per name
+    # midx[-1] stays (it is the live selection month), but if it is partial its fwd return booked at midx[-2]
+    # is not a full month -> blank it so the backtest stat below never scores a partial month.
+    _partial = len(midx) >= 2 and spy.index.max() + pd.offsets.BDay(1) <= midx[-1]
+    if _partial:
+        fret.loc[midx[-2]] = np.nan
 
     d = midx[-1]                                                        # latest month-end = this month's book
     s = rev.loc[d]; lq = liquid.loc[d]
@@ -133,6 +138,8 @@ def live():
     mcap_pit = price_basis.as_traded_close(close_m) * shares_m           # PIT market cap panel
     large_pit = mcap_pit >= 2e9
     spy_ret = spy_m.reindex(midx).pct_change().shift(-1)
+    if _partial:
+        spy_ret.loc[midx[-2]] = np.nan
     spyv = spy_ret.reindex(midx[:-1])
 
     def _costed_pit(bps=20.0):
@@ -235,6 +242,8 @@ def main():
     spy = load_candles(["SPY"]).get("SPY")
     spy_m = spy["Close"].resample("ME").last()
     midx = spy_m.index[(spy_m.index >= "2016-01-01")]
+    if len(midx) and spy.index.max() + pd.offsets.BDay(1) <= midx[-1]:
+        midx = midx[:-1]                                          # data ends mid-month: drop the partial last month
     spy_ret = spy_m.reindex(midx).pct_change().shift(-1)          # fwd 1-mo SPY return, aligned to selection month
     spy200 = spy["Close"].rolling(200).mean().resample("ME").last().reindex(midx)
     bull = (spy_m.reindex(midx) >= spy200)                        # PIT bull/bear at each month-end
@@ -314,7 +323,8 @@ def main():
         eq = (1 + r).prod(); yrs = len(r) / 12.0
         cagr = eq ** (1 / yrs) - 1 if eq > 0 else -1
         sh = r.mean() / r.std() * math.sqrt(12) if r.std() > 0 else 0
-        dd = float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min())
+        eqc = np.concatenate([[1.0], (1 + r).cumprod().values])      # base 1: a first-month loss is a drawdown
+        dd = float((eqc / np.maximum.accumulate(eqc) - 1).min())
         out = {"n": int(len(r)), "total_pct": float((eq - 1) * 100), "cagr_pct": float(cagr * 100),
                "sharpe": float(sh), "maxdd_pct": float(dd * 100)}
         if bench is not None:

@@ -35,7 +35,7 @@ if __name__ == "__main__":
             for e, x, rk, t, r, _ in play:
                 q = trade(t, e, j, rule)
                 if q:
-                    b = BARS[t]; n, r2, E = q; a = b.index.get_loc(e) + max(j, 0)
+                    b = BARS[t]; n, r2, E = q; a = b.index.get_loc(e) + (j + 1 if j >= 0 else 0)   # close entry: first held day is the next session (park sold at the entry close)
                     tr.append((b.index[a], b.index[n], rk, t, r2, pd.Series(b.Close.values[a:n + 1] / E, b.index[a:n + 1])))
             tr.sort(key=lambda q: q[0])
             rr = pd.DataFrame({"r": [q[4] for q in tr], "y": [q[0].year for q in tr]})

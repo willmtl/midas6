@@ -18,4 +18,4 @@ print(f"{'target':20} trades  mean%  hit%   " + "".join(f"{a}-{b[2:]} CAGR / DD 
 for k, tp in R.items():
     E, T = sim(lambda d: set(ST), tp)
     print(f"{k:20} {len(T):5} {T.r.mean() * 100:6.1f} {(T.r > .099).mean() * 100:5.0f}   "
-          + "".join(f"     {stats(E[a:b])[0]:5.1f}% / {stats(E[a:b])[1]:4.0f}%" for a, b in P))
+          + "".join(f"     {stats(W(E, a, b))[0]:5.1f}% / {stats(W(E, a, b))[1]:4.0f}%" for a, b in P))

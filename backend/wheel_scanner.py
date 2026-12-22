@@ -137,7 +137,10 @@ def build_legs(ticker, close, delta, dte, exit_mode, regime, months_allowed=None
         # guard against bad OPRA prints: a 0.10-0.30-delta premium above 60% of strike is impossible
         if entry_px is None or entry_px <= 0 or entry_px > 0.6 * be["strike"]:
             continue
-        exp = s["expiry"]; underK = float(close.asof(pd.Timestamp(exp)))
+        exp = s["expiry"]
+        if pd.Timestamp(exp) > close.index[-1]:       # expires after the data end: unresolved, asof would use a stale close
+            continue
+        underK = float(close.asof(pd.Timestamp(exp)))
         if not np.isfinite(underK):
             continue
         bbpx = bbdate = bbund = None
@@ -218,8 +221,11 @@ def run(limit=None):
         if alloc == "ew":
             pr = ret_mat.mean(axis=1)
         else:                                        # concentrated = weight by realized vol
-            w = ret_mat.std().replace(0, np.nan)
-            pr = (ret_mat * w).sum(axis=1) / w.sum()
+            # trailing vol known at the prior close (not the full-sample std = look-ahead); weights only
+            # over names live that day (an inactive name is not a 0-return holding)
+            w = ret_mat.rolling(63, min_periods=20).std().shift(1).replace(0, np.nan)
+            w = w.where(ret_mat.notna())
+            pr = (ret_mat * w).sum(axis=1, min_count=1) / w.sum(axis=1).replace(0, np.nan)
         return (1 + pr.fillna(0)).cumprod()
 
     for (delta, dte, fric, exit_mode, alloc, regime) in combos:

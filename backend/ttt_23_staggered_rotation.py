@@ -56,10 +56,10 @@ def run(name):
     res, turns = {}, {}
     for day in (1, 8, 15, 22):
         tg = {i: topk(S[i], k) for i in anchors(idx, day) if i >= 252}
-        r, tr = sim(Rv, tg, cost); res[f"day {day}"] = pd.Series(r, idx); turns[f"day {day}"] = tr.sum()
+        r, tr = sim(Rv, tg, cost); res[f"day {day}"] = pd.Series(r, idx); turns[f"day {day}"] = pd.Series(tr, idx)
     res["staggered 4x25%"] = sum((1 + res[f"day {d}"]).cumprod() for d in (1, 8, 15, 22)) / 4
     res["staggered 4x25%"] = res["staggered 4x25%"].pct_change().fillna(0)
-    turns["staggered 4x25%"] = np.mean([turns[f"day {d}"] for d in (1, 8, 15, 22)])
+    turns["staggered 4x25%"] = sum(turns[f"day {d}"] for d in (1, 8, 15, 22)) / 4
     hyst, ht = {}, {}
     grid = [("margin", m) for m in (0, 2, 5, 10)] if name == "ETF" else [("buffer", b) for b in (0, 10, 20, 40)]
     for kind, v in grid:
@@ -68,7 +68,7 @@ def run(name):
             if i < 252: continue
             w = topk(S[i], k, inc, margin=v if kind == "margin" else None, buf=v if kind == "buffer" else None)
             tg[i] = w; inc = list(np.nonzero(w)[0])
-        r, tr = sim(Rv, tg, cost); hyst[f"{kind} {v}"] = pd.Series(r, idx); ht[f"{kind} {v}"] = tr.sum()
+        r, tr = sim(Rv, tg, cost); hyst[f"{kind} {v}"] = pd.Series(r, idx); ht[f"{kind} {v}"] = pd.Series(tr, idx)
     return res, turns, hyst, ht
 
 def mret(r):
@@ -80,7 +80,7 @@ def table(series, turns):
         for lab, (a, b) in {"IS": C.IS, "OOS": C.OOS}.items():
             yrs = len(r[a:b]) / 252
             lines.append(C.fmt_metrics(f"{k} {lab}", r[a:b]))
-        lines.append(f"| {k}: turnover {turns[k] / (len(r[C.IS[0]:]) / 252):.1f}x per year (one-way sum of weight changes) |")
+        lines.append(f"| {k}: turnover {turns[k][C.IS[0]:].sum() / (len(r[C.IS[0]:]) / 252):.1f}x per year (sum of |weight changes|, buys + sells) |")
     return "\n".join(lines)
 
 rows23, rows24, out23, out24 = [], [], [], []

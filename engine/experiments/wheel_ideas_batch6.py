@@ -44,7 +44,7 @@ REP = [
             q = t.quote(d, "C", short["strike"], short["expiration"])
             if q is not None and (q[0] + q[1]) / 2 - (S[d] - short["strike"]) <= PKG * S[d]:
                 cash += sh * S[d] - (q[1] - fill * (q[1] - q[0])) * 100 * short["n"]; sh = 0; xp = True
-                log.append((d, "packaged", sess.index(short["exp_s"]) - i)); short = None
+                log.append((d, "packaged", int(np.searchsorted(sess, short["exp_s"])) - i)); short = None
 '''),
     ('''            if short["right"] == "P" and S[d] < k:
                 cash -= k * 100 * n; sh += 100 * n; log.append((d, "assigned")); basis = k - short["bid"]; xp = False''',

@@ -29,7 +29,18 @@ def run(pick, cost=.002):
 
 def stats(r):
     e = (1 + r).cumprod()
-    return (e.iloc[-1] ** (252 / len(r)) - 1, (e / e.cummax() - 1).min())
+    return (e.iloc[-1] ** (252 / len(r)) - 1, (e / e.cummax().clip(lower=1) - 1).min())   # base 1 = the prior close
+
+
+def full(r, f):
+    """compound daily r into periods (f = "M" or "Y"), keeping only periods W covers end to end: the sample starts
+    2020-03-03 (Mar-2020 misses the 2nd, 2020 misses Jan-Feb) and ends 2026-12-18 (Dec-2026 / 2026 still running).
+    Partial periods must not set worst_mo / worst_yr / the best-5 months that no_best5 removes."""
+    x = (1 + r).resample(f + "E").prod() - 1
+    bd = pd.offsets.BDay()
+    keep = [bd.rollforward(t.to_period(f).start_time) >= W.index[0] and bd.rollback(t.to_period(f).end_time.normalize()) <= W.index[-1]
+            for t in x.index]
+    return x[keep]
 
 
 def trail(books, k, f="ret"):
@@ -61,9 +72,9 @@ for n in (50, 100, 150, 200):
 rows = []
 for k, p in rules.items():
     r, _ = run(p)
-    m = (1 + r).resample("ME").prod() - 1
+    m = full(r, "M")
     rows.append((k, *stats(r[:"2023"]), *stats(r["2024":]), *stats(r), (1 + m.drop(m.nlargest(5).index)).prod() ** (12 / len(m)) - 1,
-                 (1 + r).resample("YE").prod().min() - 1, m.min(), int(sum(1 for a, b in zip(r.index[:-1], r.index[1:]) if 0) or 0)))
+                 full(r, "Y").min(), m.min(), int(sum(1 for a, b in zip(r.index[:-1], r.index[1:]) if 0) or 0)))
 g = pd.DataFrame(rows, columns=["rule", "is_c", "is_dd", "oos_c", "oos_dd", "c", "dd", "no_best5", "worst_yr", "worst_mo", "_"]).drop(columns="_")
 g["is_score"] = g.is_c / -g.is_dd
 pd.set_option("display.width", 250)
@@ -76,8 +87,8 @@ for n in (100, 200):
     for m in (50, 100, 200):
         ok = ((q > q.rolling(n).mean()) & (em > em.rolling(m).mean()).reindex(q.index).ffill()).shift()
         r, _ = run(lambda d: "mom" if ok[d] else "wheel")
-        mo = (1 + r).resample("ME").prod() - 1
+        mo = full(r, "M")
         rows.append((f"mom if QQQ>{n}d & mom curve>{m}d else wheel", *stats(r[:"2023"]), *stats(r["2024":]), *stats(r),
-                     (1 + mo.drop(mo.nlargest(5).index)).prod() ** (12 / len(mo)) - 1, (1 + r).resample("YE").prod().min() - 1, mo.min(),
+                     (1 + mo.drop(mo.nlargest(5).index)).prod() ** (12 / len(mo)) - 1, full(r, "Y").min(), mo.min(),
                      (r.index.isin(W.index[first]) & ok.reindex(W.index).astype(bool)).sum()))
 print(pd.DataFrame(rows, columns=["rule", "is_c", "is_dd", "oos_c", "oos_dd", "c", "dd", "no_best5", "worst_yr", "worst_mo", "mom_months"]).round(3).to_string(index=False))

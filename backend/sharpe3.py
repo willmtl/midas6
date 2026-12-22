@@ -40,7 +40,7 @@ def st(x):
         return np.nan, np.nan, np.nan
     eq = (1 + x).cumprod()
     yrs = len(x) / 252
-    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax() - 1).min(), x.mean() / x.std() * 252 ** .5
+    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax().clip(lower=1) - 1).min(), x.mean() / x.std() * 252 ** .5
 
 
 def line(k, x):
@@ -251,7 +251,7 @@ for c in (1, .3, .2, .1):
     port = pd.concat(parts)
     yr = port.groupby(port.index.year).apply(lambda r: r.mean() / r.std() * 252 ** .5).round(2).to_dict()
     eq = (1 + port).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
-    print(f"cap {c}: 2021+ S{port.mean() / port.std() * 252 ** .5:.2f} 2023+ S{port['2023':].mean() / port['2023':].std() * 252 ** .5:.2f} monthly 2023+ {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} DD {(eq / eq.cummax() - 1).min():.0%} | {yr}")
+    print(f"cap {c}: 2021+ S{port.mean() / port.std() * 252 ** .5:.2f} 2023+ S{port['2023':].mean() / port['2023':].std() * 252 ** .5:.2f} monthly 2023+ {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min():.0%} | {yr}")
 s21 = w["2021":]; print(f"stack alone 2021+ S{s21.mean() / s21.std() * 252 ** .5:.2f}")
 
 # round 9: long-vol tail hedge. A hedge h raises Sharpe only if its Sharpe > corr * stack Sharpe
@@ -463,7 +463,7 @@ for L in ((60,), (250,), (60, 250)):
     sig = sum(np.sign(FP / FP.shift(l) - 1) for l in L) / len(L)
     pos_ = (sig * .1 / vol).clip(-3, 3).shift()
     ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
-    ct = ct * .1 / (ct.std() * 252 ** .5)  # scale to 10% vol
+    ct = ct * .1 / (ct[:"2022"].std() * 252 ** .5)  # scale to 10% vol (IS vol: the k pick below must not see 2023+)
     print(f"trend {L}: corr stack {w.corr(ct):.2f} p4 {p4.corr(ct):.2f} (OOS {p4['2023':].corr(ct['2023':]):.2f})"); line(f"CTA {L}", ct)
     ks18 = (0, .25, .5, 1, 1.5, 2)
     for k in ks18[1:]:
@@ -485,7 +485,7 @@ for t in "SPY QQQ IWM".split():
     R19[f"{t} overnight"] = o / c.shift() - 1 - .0002
 R19 = pd.DataFrame(R19).reindex(w.index).fillna(0)
 for k in R19:
-    z = R19[k] * .1 / (R19[k].std() * 252 ** .5)
+    z = R19[k] * .1 / (R19[k][:"2022"].std() * 252 ** .5)  # IS vol scale
     kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
     print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
 

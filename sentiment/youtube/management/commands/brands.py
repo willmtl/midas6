@@ -41,8 +41,9 @@ def spread(b, t, slices=10):
     if not t:
         return {}  # no transcript: unknown, not "never said"
     names = "|".join(re.escape(x.lower()) for x in (b["brand"], b["product"]) if x)
-    hits = [m.start() for m in re.finditer(rf"(?<!\w)(?:{names})(?!\w)", t.lower())] if names else []
-    return {"count": len(hits), "share": len({h * slices // len(t) for h in hits}) / slices}
+    tl = t.lower()   # lower() can change length (e.g. "İ"): positions and length from the same string
+    hits = [m.start() for m in re.finditer(rf"(?<!\w)(?:{names})(?!\w)", tl)] if names else []
+    return {"count": len(hits), "share": len({h * slices // len(tl) for h in hits}) / slices}
 
 
 def request(v):

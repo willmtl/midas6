@@ -39,6 +39,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -79,7 +82,8 @@ def build():
                         grp["worst_negbook_unprof"].append(r)
             g = [h for h in avail if pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0]
             if g:
-                rr = _ret_delist(px[pb.loc[date, g].idxmax()], date, ndate)   # most expensive in worst sector
+                xp = pb.loc[date, g].idxmax()                                 # most expensive in worst sector
+                rr = _ret_delist(px[xp], date, ndate, daily=stock_daily[xp]["Close"] if xp in stock_daily else None)
                 if rr is not None and np.isfinite(rr):
                     grp["worst_expensive"].append(float(rr))
 

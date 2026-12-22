@@ -6,8 +6,10 @@ Name set: 6 mega caps, or 21 large Nasdaq-100 names. Two weightings:
   mcap: point-in-time market cap = Polygon weighted shares as of each month start (v3 reference ?date=, under the
       symbol of the day: FB before 2022-06-09) rescaled to today's split basis x split-adjusted close, weight within
       the set (the 21 names ~ 65-75% of the Nasdaq-100).
-Index membership: of the 21 only PLTR joined in 2020-2026 (2024-12-23, between two N-PORT dates, so it takes the next
-filing's weight scaled back by price from that day); the script prints each name's N-PORT coverage to check.
+Index membership: of the 21 only PLTR joined in 2020-2026 (2024-12-23, between two N-PORT dates). With pit=True (this
+study) it weighs 0 until its first filing is public (forward-fill by availability only); pit=False (diary, descriptive)
+back-fills the next filing's weight scaled back by price from the join day (look-ahead: that filing was not yet public).
+The script prints each name's N-PORT coverage to check.
 Walk-forward: each year from 2021, the (set, threshold) with the best Sharpe on all earlier days (base and no skip
 included), applied that year; the OOS years chained vs the base wheel over the same days.
 shortcut: chaining yearly returns of separate full runs ignores the position carried over a switch at the year end.
@@ -83,7 +85,9 @@ def shares_pit(tk, months):
     return sh
 
 
-def weights(sessions, names, how):
+def weights(sessions, names, how, pit=False):
+    """pit=True: point-in-time, each filing used only from ~60 days after its period end (no back-fill of a name that
+    joined between filings). pit=False keeps the hindsight back-fill for descriptive use (engine.diary)."""
     s = pd.DatetimeIndex(sessions)
     full = pd.DataFrame({k: data.bars(k, start="2019-01-01")["adj_close"] for k in names}).ffill()
     px = full.reindex(s).ffill()
@@ -99,8 +103,8 @@ def weights(sessions, names, how):
     base = W / rel.reindex(W.index, method="ffill")
     rel = rel.reindex(s).ffill()
     w = base.set_axis(base.index + pd.Timedelta(days=60)).reindex(s, method="ffill") * rel   # N-PORT is public ~60 days after the period end
-    for k, d in JOIN.items():   # joined between filings: the next filing's weight, scaled back by price
-        if k in w:
+    for k, d in JOIN.items():   # joined between filings: the next filing's weight, scaled back by price (hindsight; not pit)
+        if k in w and not pit:
             m = (s >= d) & w[k].isna().values
             w.loc[m, k] = (base[k].reindex(s, method="bfill") * rel[k])[m]
     return w.fillna(0)
@@ -145,7 +149,7 @@ def main():
     for how in ("nport", "mcap"):
         curves = dict(common)
         for set_name, names in (("6", MEGA), ("21", BIG)):
-            w = weights(sess, names, how)
+            w = weights(sess, names, how, pit=True)
             ws = weight_block(sess, w)
             print(f"{how} set {set_name}: mean weight of the 6 mega caps {w[[k for k in MEGA if k in w]].sum(axis=1).mean():.2f}, "
                   f"of the set {w.sum(axis=1).mean():.2f}; window weight when >0: median {ws[ws > 0].median():.2f}")

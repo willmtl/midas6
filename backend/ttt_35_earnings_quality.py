@@ -16,7 +16,10 @@ F["accr"] = (F.net_income_ttm - F.operating_cash_flow_ttm) / F.total_assets.wher
 L = C.asof(F, P, ["net_income_ttm", "operating_cash_flow_ttm", "net_income_ttm_yoy", "operating_cash_flow_ttm_yoy", "inv_vs_rev",
                   "accr", "shares_outstanding"], C.month_ends(P))
 cpos = P["close"].index.get_indexer(L.d); ccol = P["close"].columns.get_indexer(L.t)
-L["mcap"] = P["cf"].values[cpos, ccol] * L.shares_outstanding
+import price_basis                                         # cf is split-adjusted to today: put as-filed shares on that basis
+SPL = price_basis.load_splits()                            # (else a later splitter looks N x cheaper on earnings yield)
+fsf = [float(price_basis._future_split_factor(SPL.get(t), pd.DatetimeIndex([a])).iloc[0]) for t, a in zip(L.t, L.avail_date)]
+L["mcap"] = P["cf"].values[cpos, ccol] * L.shares_outstanding * np.array(fsf)
 L["ey"] = L.net_income_ttm / L.mcap.where(L.mcap > 0)
 L = L.dropna(subset=["net_income_ttm_yoy", "operating_cash_flow_ttm_yoy", "ey"])
 L["flag"] = (L.net_income_ttm_yoy > 0) & (L.operating_cash_flow_ttm_yoy < 0)
