@@ -14443,3 +14443,10 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 ## (140) 2026-12-22 bug sweep: engine/data.py NY date
 - engine/data.py used dt.date.today() (container clock UTC) for the bars default end, monthly/yearly fetch windows and daily cache keys: after 19/20:00 ET it is already tomorrow, so bars() could include and cache today's bar as settled before EODHD finalised it. New _today() = New York date; all 10 sites use it. Engine suite 116 OK.
 - RERUN: none (at most one session's bar cached early; delete engine bars caches built 19:00-24:00 ET if a bar looks off).
+
+## (141) 2026-12-22 bug sweep: live rotation_call pick + finviz PIT TTM
+- rotation_call_scan.py (LIVE): stock pick read P/B only from Fundamental.pb_ratio, a table with 0 rows, so every sector fell through to "hold the ETF" (2026-11-26 result: all 10 picks ETFs - SMH, MAGS, COPX, EPU, XLK, ARGT, TINY, SLX, SLV, IBUY). Missing P/B now computed like backtest_lowpb arm3_lowpb: as-traded close x PIT shares / PIT book equity (repaired avail dates) at the freshest bar; names with candles >7 days stale get none; foreign-reporting ADRs (reporting_ccy.json) skipped (TSM in TWD showed P/B 0.25). Docker dry run on 2026-12-11 data: SWKS, AMZN, INTC, DQ, IPGP, IVPAF, GFS; ARGT stays ETF.
+- backend/finviz_rotation_study.py _pit_ttm_sum: indexed TTM by raw avail_date (~22% of rows dated on/before period_end: look-ahead) and kept duplicate period_ends. Now period-sorted, deduped, repaired_avail_dates like _pit_monthly_panel.
+- Ruled out: _sortino_cross_scan tail uses tuned_pass(mom6=None) like the backtest's tail set (sortino_dd_scanner.py:521); tuned_pass already needs dd>0; an empty scan is a valid "no crosses" output.
+- RERUN: rotation_call live scan (restart beat; candles stale since 2026-12-11 because beat is off); finviz_rotation_study.
+- Note: sector_holdings.py still lists acquired names (HES, MRO, ANSS, ATVI, PARA); stale-candle filter drops them from the P/B pick.

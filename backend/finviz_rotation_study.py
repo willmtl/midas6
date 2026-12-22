@@ -48,9 +48,11 @@ def _pit_ttm_sum(reps, field, midx):
         d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
         if len(d) < 4:
             continue
-        d = d.sort_values("period_end")
+        from pit_fundamentals import repaired_avail_dates   # raw avail dates can predate period_end (look-ahead)
+        d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable")
+        d = d.drop_duplicates("period_end", keep="last")
         d["ttm"] = d[field].rolling(4).sum()
-        s = pd.Series(d["ttm"].values, index=pd.to_datetime(d["avail_date"])).dropna()
+        s = pd.Series(d["ttm"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"]))).dropna()
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()
