@@ -13874,3 +13874,14 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
   46.17 / 2.34 / 1.63 / -10.95; IS 47.21 -> 48.61 (Sharpe 2.40 -> 2.47), OOS 43.04 -> 43.29 (2.19 -> 2.17). 681 sessions change,
   none before 2023-12-27. Gain is one IS day plus the next week; OOS tails (q10 -0.81 -> -0.83) barely move. Live rule unchanged.
   Not fixed: scripts that join raw `data.chain_eod` on exact strikes (ttt_22/52/53, flyagonal, straddle, ...; list in the report).
+
+## (77) 2026-12-22 bug-sweep reruns round 2 (non-ThetaData)
+- No verdict changed. Full table: reports/bugfix_reruns.md "Round 2".
+- Fix: no_top_wick_nextday parsed `_old` bar filenames as start='old' (crash); now rsplit. Exact-0 wick next day -10.2bp vs own (t -3.1), -8.4 vs SPY (t -5.6).
+- FRED caches seeded (NASDAQCOM <- ^IXIC); box_index, dst_effect, dollar_regime, calendar_batch2, fed_regime, epu_timing, oil_predicts, output_gap, sentiment_claims: unchanged. box_index 2010+ IPN 1.09 vs B&H 0.92 disagrees with logged 0.84/0.98; still loses 1972-2009.
+- flagship_8k still refuted: 2021+ timed 80.0/1.44 vs constant 90.0/1.69.
+- reddit_daily: QQQ IBS<0.2 IS edge gone (0.93 vs old 1.20); IS loses B&H 4/4 tickers.
+- lead_lag weekly TLT slightly stronger (QQQ t +3.1|+2.3|+1.9), still regime-dependent.
+- cot_positioning now from 2010-07; SPY lev 4w t +3.3|+2.0|+2.7, books 0.17-0.67 vs B&H 0.78/0.91.
+- Blocked: EODHD 402 pre-2016-12 (flagship_credit_gate, macro_timing, gdelt_tone, mega_30_drivers); backend /app/.data/studies root-owned; ThetaData scripts.
+- 11 scripts ran >1h with no result, 16 not started (list in report).
