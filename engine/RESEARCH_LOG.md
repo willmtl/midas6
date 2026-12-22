@@ -13813,3 +13813,19 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - 58 withdrawals: $100k / $250k / $1M, 4% or 8% a year, monthly / quarterly / yearly. Forced reductions (contract cut or share sale) are rarer in recoveries than outside (monthly 27-41% vs 53-64% of withdrawals; shares held 33% of recovery sessions vs 54%). Recovery to the prior peak lengthens from median 12 to 16-24 sessions (max 150 -> 190-198), all regained. CAGR 45.3 -> 43.4 (4%) / 41.3 (8%), Sharpe 2.31 -> 2.23 / 2.14, IS/OOS 2.29/2.14 and 2.17/2.09; yearly lumps deepen MaxDD to -13.1. A one-year cash reserve removes every forced reduction for 0.8-1.8 CAGR pts. [report](reports/ttt_58_withdrawals.md)
 - 40 contract sizing: whole-contract QQQ wheel replay at thresholds n x 100 x K0 (n 1..10, K0 212). Moving start cash $200, fees 0 / 1.30, +$1k deposit or -$1k assignment cash changes a median 2-6 of 288 orders, 7-8 of 50 perturbed paths never reconverge; median |final diff| 0.48% floor / 0.60% 5% reserve / 0.59% round-nearest; max |MaxDD diff| 4.13 / 4.62 / 2.30 pts. Round-nearest breaks collateral on 129-170 orders, the reserve idles 3-5 pts more cash. At 1-2 contracts the threshold dominates (71-99% idle cash). Keep rounding down. [report](reports/ttt_40_contract_sizing.md)
 - Verdict: nothing to change in the live stack. The drawdowns are the wheel's; halts, staggering, substitutions and sizing rules do not move the outcome; a one-year withdrawal reserve is the cheap fix if withdrawals start. Check the 2023-12-27 D mark.
+
+## (76) 2026-12-22 QQQ strike adjustment 2023-12-27: held legs lost by exact-strike marks (fix in Ticker; rerun pending)
+- Data (caller's scan): from 2023-12-27 every pre-existing QQQ strike in the cached EOD chains is listed 0.22 lower
+  (OCC-adjusted series, 400 -> 399.78); off-grid rows 2024 11.5% / 2025 2.2% / 2026 1.2%; SPY clean.
+- Root cause, confirmed in code: `Ticker.quote` matches the strike exactly, so a contract opened at K before 12-27 returns
+  None after. `dcal_weeks` then prices the ~30 DTE long leg at intrinsic on the exit day, which is the -3.42% D-leg day on
+  2023-12-27 (QQQ +0.15%) inside the stack's worst drawdown (-11.22%, trough 2024-01-04). Wheel, A, H and buybacks hit the same miss.
+- Fix: `engine/backtest.py` `STRIKE_ADJ` + `split_adjusted`. Adjusted rows are moved out of the chain and keyed by their
+  original strike. `quote` falls back to them when the exact series is missing. New trades see standard strikes only.
+  Test: `test_backtest.StrikeAdjustTest`.
+- Before/after NOT measured: no cached chains reachable from this session. The deck-stack container mounts another checkout
+  with an empty engine/.cache; there is no ThetaData. To produce the table, run `engine/experiments/qqq_strike_adjust_check.py`
+  (coexistence check + ttt_stack_legs before/after: CAGR/Sharpe/Omega/DD, tails, IS/OOS, D worst days), then
+  stack_iter_check.py on EOD.
+- The affected list (stack family, Ticker.quote users, raw-chain exact-strike scripts not covered by the fix) is in
+  [qqq_strike_adjust_2023.md](reports/qqq_strike_adjust_2023.md). Numbered (76): (72)-(75) already exist on other branches.
