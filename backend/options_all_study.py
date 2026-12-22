@@ -62,7 +62,7 @@ def _pstats(rets, spies):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spies)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), periods=n)
 
@@ -88,6 +88,7 @@ def build():
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    data_end = etf_daily[BENCH].index[-1]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -132,6 +133,8 @@ def build():
     for i in range(warmup, len(midx) - 1):
         date, ndate = midx[i], midx[i + 1]
         if not np.isfinite(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1):
+            continue
+        if date + pd.Timedelta(days=45) > data_end:    # 35/45d expiries (and the partial last month) past the data end
             continue
         hold_days = (ndate - date).days
         ranks = list(etf_trail.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)

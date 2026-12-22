@@ -73,6 +73,7 @@ def run_one_exit(exit_key, stock_data, ticker_to_sector):
     sectors_hit = set()
     per_sector = {}   # sector -> list[ret]
     per_stock = {}    # ticker -> list[ret]
+    data_end = max((d.index[-1] for d in stock_data.values() if len(d)), default=None)
 
     # Collect per-ticker valid trades first, then dedup overlapping fires into independent
     # episodes (>=EFFECTIVE_GAP bars apart) so the significance layer (eff_trades + t_stat)
@@ -84,6 +85,8 @@ def run_one_exit(exit_key, stock_data, ticker_to_sector):
         tk_trades = []  # (idx, ret, hold)
         for idx in _entries(sdf):
             exit_idx = exit_fn(sdf, idx)
+            if exit_idx is None and (data_end - sdf.index[-1]).days > 10 and idx < n - 1:
+                exit_idx = n - 1   # delisted before the exit: book the last trade, don't drop the loser
             if exit_idx is None or exit_idx <= idx or exit_idx >= n:
                 continue
             entry_p = float(close[idx])

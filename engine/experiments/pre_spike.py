@@ -24,7 +24,7 @@ for _, e in R.iterrows():
     prior = seen[(seen['brand'] == e['brand']) & (seen['week'] < wk) & (seen['week'] >= wk - pd.Timedelta(weeks=4))]
     b = data.bars(e['ticker'], start='2004-01-01')
     px, s = b['adj_close'], spy.reindex(b.index).ffill()
-    i = b.index.searchsorted(wk)
+    i = b.index.searchsorted(wk) - 1   # last close before the spike week (week = its Sunday): the base for both windows
     if i < 6 or i + 65 >= len(px) or g['broken'](px, i - 5, i + 65):   # reused symbol / bad print
         continue
     ex = lambda a, z: (px.iloc[z] / px.iloc[a] - 1) - (s.iloc[z] / s.iloc[a] - 1)

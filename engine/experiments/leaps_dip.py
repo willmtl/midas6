@@ -20,7 +20,7 @@ def load_top(n):
 
 TOP, NAMES = load_top(10)
 COSTS = Config().costs
-rate = (data.fred("DTB3") / 100)
+rate = (data.fred("DTB3").shift(1) / 100)                            # FRED lag 1: d's print lands after d's close
 START = pd.Timestamp("2020-01-02")
 
 
@@ -152,7 +152,7 @@ if __name__ == "__main__":
         for t in tr:
             px = data.bars(t["tk"]).adj_close
             ix = px.index.get_loc(t["entry"])
-            sh.append(dict(entry=t["entry"], exit=px.index[min(ix + 252, len(px) - 1)], px=px))
+            sh.append(dict(entry=t["entry"], exit=px.index[min(ix + 252, len(px) - 1)], px=px.reindex(sess).ffill()))   # marked on every QQQ session
         for slots in (5, 10):
             res[f"dd{dd:.0%} SHARES 1y slots{slots}"] = stats(portfolio(sh, slots, sess, shares=True)) | dict(trades=len(sh))
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))

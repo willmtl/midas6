@@ -81,7 +81,7 @@ def book(keep):
     g = P[keep].groupby('dt').apply(lambda x: (x.w * x.ret).sum() / x.w.sum())
     return g.reindex(net.index).fillna(0.0)                   # whole book dropped: cash
 def show(lab, x):
-    print(f"  {lab:34} total {comp(x):+8.0%}  Sharpe {sh(x):.2f}  halves {comp(x[:h]):+6.0%} / {comp(x[h:]):+6.0%}  DD {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min():.0%}")
+    print(f"  {lab:34} total {comp(x):+8.0%}  Sharpe {sh(x):.2f}  halves {comp(x[:h]):+6.0%} / {comp(x[h:]):+6.0%}  DD {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min():.0%}")
 print('\nC. pick filters (gross, from the trace) and IWM RSI timing')
 base = book(P.ret.notna()); show('all picks (gross)', base)
 show('skip RSI < 30', book(~(P.rsi < 30)))

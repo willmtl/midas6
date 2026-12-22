@@ -264,7 +264,7 @@ def dcal_weeks(bt, D=0.25, tk="QQQ"):
         if s7 is None or s30 is None:
             i += 1; continue
         k = np.searchsorted(sess, s7[0].expiration.iloc[0], side="right") - 1
-        if k <= i or k >= len(sess):
+        if k <= i or pd.Timestamp(s7[0].expiration.iloc[0]) > pd.Timestamp(sess[-1]):   # expiry past the data end
             i += 1; continue
         x = sess[k]; S1 = t.close[x]; r = dict(d=d, x=x, quiet=bool(quiet.get(d, False)))
         for side, j, sg in (("P", 0, -1), ("C", 1, 1)):
@@ -320,7 +320,7 @@ def dcal_page(bt, e0, D=0.15, f=0.01):
     """Chart JSON for the QQQ wheel page's double calendar tab (render: chart_html.py, pack: tabs_html.py)."""
     df = dcal_weeks(bt, D); r = dcal_ret(df); ov, ov2 = overlay(e0, df, r, f), overlay(e0, df, r, 2 * f)
     q = bt.t["QQQ"].close.reindex(e0.index)
-    st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"]}
+    st = WH.stats   # its halves start from the prior year-end close (a bare e["2023":] slice lost the 2022 close base)
     pnl = (f * e0.reindex(r.index).values * r.values)
     tr = [[str(d.date()), "calendar", float(x.PK), float(sum(x[s + "mid"][0] for s in "PC")), str(x.x.date()), float(ov[x.x]),
            f"Sold 7d put {x.PK:g} + call {x.CK:g}, bought the same strikes ~30d; debit {sum(x[s + 'mid'][0] for s in 'PC'):.2f}/share at mid, "

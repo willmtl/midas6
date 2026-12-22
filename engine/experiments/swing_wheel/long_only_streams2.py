@@ -71,7 +71,7 @@ for H in (20, 40):
     rep(f'PEAD placebo: surprise <= -5% and reaction down, hold {H}', *pead((ev.sur <= -5) & (ev.gap < 0), H))
 
 # ---- (c) pre-chosen mix of the non-equity / calendar streams + the RSI2 5-ETF stream, equal thirds (daily rebalance)
-pos = R.groupby(R.index.to_period('M')).cumcount(ascending=False); RT = pd.DataFrame({'TLT': tr('TLT')}).reindex(R.index)
+pos = R.groupby(R.index.to_period('M')).cumcount(ascending=False); pos = pos.where((R.index.to_period('M') != R.index[-1].to_period('M')) | (R.index[-1] == R.index[-1] + pd.offsets.BMonthEnd(0)), 99); RT = pd.DataFrame({'TLT': tr('TLT')}).reindex(R.index)
 tlt = run(pd.DataFrame({'TLT': (pos <= 4).astype(float).shift(-1)}, index=R.index), RT)[0]
 XA = ['TLT', 'IEF', 'GLD', 'DBC', 'LQD', 'TIP', 'SLV']; RX = pd.DataFrame({t: tr(t) for t in XA})['2019-01-01':]
 me = RX.index.to_series().groupby(RX.index.to_period('M')).last().values; tri = (1 + RX.fillna(0)).cumprod()

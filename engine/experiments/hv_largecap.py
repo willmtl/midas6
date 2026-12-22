@@ -74,7 +74,7 @@ def sharpe(r):
 
 def row(r):
     e = (1 + r.fillna(0)).cumprod()
-    return f"{(e.iloc[-1] ** (252 / len(e)) - 1) * 100:6.1f} / {sharpe(r):5.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}"
+    return f"{(e.iloc[-1] ** (252 / len(e)) - 1) * 100:6.1f} / {sharpe(r):5.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}"
 
 
 if __name__ == '__main__' and sys.argv[1:] == ['universe']:

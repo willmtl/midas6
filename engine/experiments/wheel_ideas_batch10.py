@@ -170,7 +170,9 @@ def touch_test(bt, log):
     r20 = S.pct_change().rolling(20).std() * 252 ** .5
     rows = []
     for _, x in p.iterrows():
-        end = x.get("end") if isinstance(x.get("end"), pd.Timestamp) else x.exp
+        if x.exp > S.index[-1]:                                         # expiry past the data end: outcome unknown
+            continue
+        end =x.get("end") if isinstance(x.get("end"), pd.Timestamp) else x.exp
         w = lo[(lo.index > x.f) & (lo.index <= end)]
         se = S[S.index <= x.exp].iloc[-1]
         T = max((x.exp - x.f).days, 1) / 365
@@ -191,7 +193,9 @@ def touch_test(bt, log):
     hi = pd.Series(False, bt.t["QQQ"].close.index)
     cut = df.pt.quantile(2 / 3)
     sig = pd.Series(2 * ncdf(np.log(1 - 0.012) / (r20 * (7 / 365) ** .5)), r20.index)     # day-level odds at a typical 0.20-delta 1.2% OTM strike
-    hi |= (sig > cut).reindex(hi.index, fill_value=False)
+    cx = df.set_index("f").pt.expanding(20).quantile(2 / 3).shift(1)                   # gate cutoff from earlier puts only
+    cx = cx[~cx.index.duplicated(keep="last")].reindex(sig.index, method="ffill")
+    hi |= (sig > cx).reindex(hi.index, fill_value=False)
     print(f"  gate: top-tercile cutoff {cut:.2f} = 20d RV above {(sig > cut).groupby(sig > cut).size().get(True, 0)} sessions")
     return hi
 
@@ -221,9 +225,9 @@ def breadth_test(bt, e0):
             if abs(e - 30) > 7 or len(g) < 4:
                 continue
             a, b = g.iloc[(g.delta.abs() - 0.40).abs().argmin()], g.iloc[(g.delta.abs() - 0.20).abs().argmin()]
-            if b.strike >= a.strike:
+            if b.strike >= a.strike or pd.Timestamp(a.expiration) > S.index[-1]:   # no settlement past the data end
                 continue
-            deb = mid(a) - mid(b) + 2 * FEE / 100
+            deb =mid(a) - mid(b) + 2 * FEE / 100
             se = S[S.index <= a.expiration].iloc[-1]
             pay = max(a.strike - se, 0) - max(b.strike - se, 0)
             tr.append(dict(d=f, r=pay / deb - 1, q=se / S[f] - 1, end=a.expiration)); busy = pd.Timestamp(a.expiration)

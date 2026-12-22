@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""P/B BASIS FIX (finding #2) — the pb panel uses dividend/split-ADJUSTED close x as-reported shares. Future
+"""P/B BASIS FIX (finding #2) — the pb panel uses split-ADJUSTED close x as-reported shares. Future
 splits back-adjust the historical price DOWN, so a name that later split 10:1 (NVDA/AVGO) or 50:1 (CMG) shows a
 historical pb ~1/N of reality and gets spuriously picked as 'cheapest P/B' — a LOOK-AHEAD (you couldn't know the
 future split) that pulls mega-cap winners into the 'value' book and inflates returns. FIX: recover the
 as-traded (split-as-known-at-t) price = adj_close x product(future split ratios), and rank pb on THAT. Returns
-still use the adjusted DB close (correct for total return). Re-run the deployed flagship (top-10 div_2x) with
+still use the split-adjusted DB close (price-only: no dividends). Re-run the deployed flagship (top-10 div_2x) with
 corrected pb and compare. Splits cached to /app/.data/splits_cache.json.
 -> BacktestResult[pb_split_fix]. Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/pb_split_fix_study.py
 """
@@ -68,7 +68,7 @@ def _perf(port_rets, spy_rets):
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy_rets)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), months=n, spy_total=round(sp, 1))
 
@@ -181,8 +181,8 @@ def build():
                     + ("MATERIAL — the adjusted-close basis was inflating returns via hindsight splitters; the as-traded basis is honest."
                        if abs(new_perf['total'] - old_perf['total']) > 25 else
                        "Minor — the split look-ahead exists but barely moves the deployed number.")),
-        "caveat": "Split-corrected (dividend drag ~5-10% on some names left uncorrected — small). Returns use adjusted "
-                  "close (correct for total return); only pb RANKING uses as-traded price. PIT, no fees.",
+        "caveat": "Split-corrected. Returns use split-adjusted "
+                  "close (price-only, no dividends); only pb RANKING uses as-traded price. PIT, no fees.",
     }
     return payload
 

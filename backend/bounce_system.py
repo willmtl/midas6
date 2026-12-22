@@ -156,14 +156,14 @@ def system(z, kw, slots, start="1999"):
     p = pd.Series(np.nan_to_num(ret[s0:]), cal[s0:])
     eq, eq2 = (1 + p).cumprod(), (1 + p + (1 - inv[s0:]) * sp[s0:]).cumprod()  # idle cash 0 | idle in SPY
     cg = lambda e_: (e_.iloc[-1] ** (252 / len(p)) - 1) * 100
-    dd_ = lambda e_: (e_ / e_.cummax() - 1).min() * 100
+    dd_ = lambda e_: (e_ / e_.cummax().clip(lower=1) - 1).min() * 100
     yr = (1 + p).groupby(p.index.year).prod() - 1
     return np.array(out), inv[s0:].mean() * 100, cg(eq), dd_(eq), cg(eq2), dd_(eq2), (yr < 0).sum(), len(yr)
 
 
 for start in ("1999", "2013"):
     e_ = (1 + pd.Series(sp[cal.searchsorted(pd.Timestamp(start)):])).cumprod()
-    print(f"\nSPY {start}-2026: CAGR {(e_.iloc[-1] ** (252 / len(e_)) - 1) * 100:.1f}%, DD {(e_ / e_.cummax() - 1).min() * 100:.0f}%")
+    print(f"\nSPY {start}-2026: CAGR {(e_.iloc[-1] ** (252 / len(e_)) - 1) * 100:.1f}%, DD {(e_ / e_.cummax().clip(lower=1) - 1).min() * 100:.0f}%")
 # walk-forward: the top entries per band picked on 1999-2012 only, then traded 2013-2026
 WF = {lv: rank(r[~r.idx & ~r.late & (r.lv == lv)], 20, key).index[:2] for lv, key in KEY.items()}
 print("\nwalk-forward pick (1999-2012):", {f"{k:.0%}": list(v) for k, v in WF.items()})

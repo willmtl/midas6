@@ -64,6 +64,7 @@ for t in ('USMV', 'SPLV', 'XLU', 'XLP', 'XLV', 'GLD', 'TLT'):
     W = pd.DataFrame({t: 1.0}, index=R.index[:1]); report(f'{t} buy & hold', run(W, R[[t]])[0], None)
 # ---- 3. calendar: Treasury month-end (long TLT last 5 sessions), FOMC pre-drift (long SPY close t-1 -> FOMC day close)
 pos = R.groupby(R.index.to_period('M')).cumcount(ascending=False)  # 0 = last session of the month
+pos = pos.where((R.index.to_period('M') != R.index[-1].to_period('M')) | (R.index[-1] == R.index[-1] + pd.offsets.BMonthEnd(0)), 99)  # data ends mid-month: its month-end is not in the data
 W = pd.DataFrame({'TLT': (pos <= 4).astype(float).shift(-1)}, index=R.index)  # earn sessions pos 4..0 (calendar, known ahead)
 o = run(W, R[['TLT']]); report('TLT month-end (hold last 5 sessions)', o[0], runs(o[1], R))
 fo = pd.to_datetime(pd.read_parquet('engine/.cache/fomc_1999.parquet').date)

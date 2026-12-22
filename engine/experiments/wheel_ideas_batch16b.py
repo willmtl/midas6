@@ -90,17 +90,17 @@ def legx(tk, pnl, d0, right, K, exp, q):
     """One option leg on tk held to expiry: adds its daily $ P&L to pnl (q contracts, + long); returns (total $, entry $)."""
     T = T_(tk); S = T.close
     es = B.exp_s(exp); qt = T.quote(d0, right, K, exp)
-    if qt is None or es <= d0:
+    if qt is None or es <= d0 or pd.Timestamp(exp) > B.SESS[-1]:   # expiry past the data end: no settlement close
         return None
-    cost = prev = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
+    cost = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
+    v = prev = q * mid(qt)                                 # entry marked at mid: day-0 P&L = mid - fill - fee
+    pnl[d0] += (prev - cost) * 100
     for d in B.SESS[B.SESS.get_loc(d0) + 1:B.SESS.get_loc(es) + 1]:
         if d not in S.index:
             continue
         q1 = None if d == es else T.quote(d, right, K, exp)
         v = q * (WH_intr(right, K, S[d]) if q1 is None else mid(q1))
         pnl[d] += (v - prev) * 100; prev = v
-    pnl[d0] += (q * mid(qt) - cost) * 100 if T.quote(d0, right, K, exp) is not None else 0
-    pnl[d0] -= 0                                           # entry marked at mid: cost - mid already in the first line
     return (v - cost) * 100, cost * 100
 
 
@@ -519,6 +519,8 @@ def gamma(e0):
             K = B.nearest(c, "strike", S[d]).strike; exp = B.nearest(c, "strike", S[d]).expiration
             qc, qp = T.quote(d, "C", K, exp), T.quote(d, "P", K, exp)
             if qc is None or qp is None:
+                continue
+            if pd.Timestamp(exp) > B.SESS[-1]:        # expiry past the data end: no settlement close
                 continue
             es = B.exp_s(exp); busy = es
             deb = (buy(qc) + buy(qp)) * 100 + 2 * FEE

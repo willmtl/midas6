@@ -68,7 +68,7 @@ for a in ("S&P 500", "Nasdaq"):
             o[f"matched {era}"] = sharpe(ret[x:y])  # constant exposure has B&H Sharpe
         eq = (1 + s["2006":]).cumprod()
         o["CAGR 2006+"] = (eq.iloc[-1] ** (252 / len(eq)) - 1) * 100
-        o["DD 2006+"] = (eq / eq.cummax() - 1).min() * 100
+        o["DD 2006+"] = (eq / eq.cummax().clip(lower=1) - 1).min() * 100
         out[k] = o
     print(f"\n## {a}: standalone long, cash 0 (matched = B&H Sharpe, same for any constant exposure)\n",
           pd.DataFrame(out).T.drop(columns=[c for c in pd.DataFrame(out).columns if c.startswith("matched") and "2006" not in c]).round(2).to_string())

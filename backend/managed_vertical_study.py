@@ -74,6 +74,7 @@ def build():
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    data_end = etf_daily[BENCH].index[-1]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -145,6 +146,8 @@ def build():
                 continue
             S0 = float(dser.loc[:date].iloc[-1]); iv0 = float(ivd.loc[:date].iloc[-1])
             if not (S0 > 0 and iv0 > 0):
+                continue
+            if date + pd.Timedelta(days=45) > data_end:    # 45d expiry past the data end: no expiry payoff and a partial hold
                 continue
             n_opt += 1
             K1, K2 = S0, S0 * K2_OTM

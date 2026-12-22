@@ -115,7 +115,7 @@ class SpikeWhyTest(TransactionTestCase):  # the fetch runs in worker threads wit
         ranked = {"default": {"rankedList": [{"rankedKeyword": [{"query": "chipotle menu", "formattedValue": "100"}]},
                                              {"rankedKeyword": [{"query": "chipotle e coli", "formattedValue": "Breakout"}]}]}}
         result = {"custom_id": "1", "result": {"type": "succeeded", "message": {"content": [
-            {"type": "tool_use", "input": {"reason": "recall_safety"}}]}}}
+            {"type": "tool_use", "input": {"reason": "recall_safety", "why": "E. coli outbreak"}}]}}}
         result["custom_id"] = str(SpikeWhy.objects.get().pk)
 
         def call(url, body=None):
@@ -128,4 +128,4 @@ class SpikeWhyTest(TransactionTestCase):  # the fetch runs in worker threads wit
                 mock.patch("google_trends.management.commands.spike_why.call", call):
             call_command("spike_why", threads=1)
         s = SpikeWhy.objects.get()
-        self.assertEqual((s.related["rising"], s.reason), ([["chipotle e coli", "Breakout"]], "recall_safety"))
+        self.assertEqual((s.related["rising"], s.reason, s.why), ([["chipotle e coli", "Breakout"]], "recall_safety", "E. coli outbreak"))

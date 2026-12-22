@@ -29,7 +29,7 @@ def run(sig, px, per, ann, hs, lab):
 
     def show(z):
         eq = (1 + z).cumprod()
-        return f"{(eq.iloc[-1] ** (ann / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * ann ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+        return f"{(eq.iloc[-1] ** (ann / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * ann ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
     first = min(s.first_valid_index() for s in sig.values())
     print(f"  {'buy-and-hold':34s} " + ' | '.join(show(y[first:].dropna()[a:b]) for _, a, b in per))
     for n, s in sig.items():
