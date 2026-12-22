@@ -44,7 +44,7 @@ def _perf(port_rets, spy_rets):
     sp = float(np.prod(1 + np.asarray(spy_rets)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), months=n, spy_total=round(sp, 1))
 

@@ -28,7 +28,7 @@ for k, kw in V.items():
                                            'cap': 422_594, 'puts': puts, **kw})[0]
     eq, s = run(~earnings_block(bt.sessions)), run(~earnings_block(bt.sessions) & (pd.DatetimeIndex(bt.sessions) >= '2026-10-06'))
     s = s[s.index >= '2026-10-05']
-    rows.append((k, f(eq), f(eq[:'2023-12-31']), f(eq['2024-01-01':]), "%+.2f" % (100 * (s.iloc[-1] / s.iloc[0] - 1))))
+    rows.append((k, f(eq), f(eq[:'2023-12-31']), f(eq['2023-12-29':]), "%+.2f" % (100 * (s.iloc[-1] / s.iloc[0] - 1))))
     print(rows[-1], flush=True)
 txt = __doc__ + "\n\nCAGR / Sharpe / max DD (%); last column: started flat on 2026-10-06 like live\n" + pd.DataFrame(
     rows, columns=['rule', 'all', 'IS 2020-23', 'OOS 2024+', 'since 10-06 %']).to_string(index=False)

@@ -3,7 +3,7 @@
 (`engine/experiments/stack_vix13_check.py`, raw table `engine/reports/stack_vix13_check.txt`, scored with
 `backend/stack_grid_read.py engine/.cache/stack_vix13.csv`). User picked c6 a1.5 m2 VIX>13 (58.4/-12.0/2.53), asked to check
 before going live: VIX>13 gate at the live sizes, and the gap / margin of the bigger legs.
-- Main's fix to `wheel_leads_combo.py` (called-away shares leave at d's close, expiry-day quotes from the raw chain, 3x size
+- (Wrong, see next entry: the copied lines did not change.) Main's fix to `wheel_leads_combo.py` (called-away shares leave at d's close, expiry-day quotes from the raw chain, 3x size
   on a -1% open) added 2 lines; every stack script slices it by line (`L_[91:123]`) and crashed. Re-sliced to `L_[93:125]` in
   the 10 scripts. All stack grids from 2026-12-21 ran on the pre-fix file.
 - Same reader, all-in 1x, all | IS | OOS | 2021+ Sharpe (CAGR / DD for all):

@@ -90,7 +90,9 @@ SIGS = {'ATS (dark pool) share of volume': mo(ats), 'ATS abnormal volume (4w / p
 for k in list(SIGS)[:5]:
     print(f"{k}: median {SIGS[k].stack().median():.3f}")
 nxt = (1 + r).groupby(mon).prod() - 1
-nxt = nxt.where(live.groupby(mon).last()).shift(-1)
+if c.index[-1] != c.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): no next-month return
+    nxt = nxt.iloc[:-1]
+nxt = nxt.where(live.groupby(mon).any()).shift(-1)   # any(): names delisted mid-month keep their return to the last close
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [2022+ | 2022-2023 | 2024+]")
 for lab, sig in SIGS.items():

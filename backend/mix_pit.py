@@ -44,7 +44,8 @@ for t, b in BARS.items():
                          pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
 play.sort(key=lambda q: q[0])
 if __name__ == "__main__":
-    macd = macd_trades(w=6, k=6, drop=-.2, bars={t: b for t, b in BARS.items() if len(b) > 252}, live=inpit, start=2018)
+    macd = macd_trades(w=6, k=6, drop=-.2, bars={t: BARSP[t] for t, b in BARS.items() if len(b) > 252}, live=inpit, start=2018,
+                       real={t: len(b) for t, b in BARS.items()})   # padded bars: a signal in the last 21 sessions before a delisting is kept
     S = {"playbook": play, "MACD 6/6 -20%": macd, "both": sorted(play + macd, key=lambda q: q[0])}
     per = lambda r: f"{stats(r)} | {stats(r[:'2019'])} | {stats(r['2020':'2023'])} | {stats(r['2024':])}"
     print(f"{'':44} 2018+ | 2018-19 | 2020-23 | 2024+  (CAGR / DD / Sharpe)")

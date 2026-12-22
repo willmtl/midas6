@@ -127,7 +127,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, cool, log):
         if g is not None:
             a, c = g.iloc[(g.delta.abs() - 0.40).abs().argmin()], g.iloc[(g.delta.abs() - 0.20).abs().argmin()]
             deb = mid(a) - mid(c) + 2 * FEE / 100
-            if c.strike < a.strike and deb > 0:
+            if c.strike < a.strike and deb > 0 and pd.Timestamp(a.expiration) <= sess[-1]:   # no spread settled at intrinsic past the data end
                 n = max(1, int(WH.BPS * cash / (deb * 100)))
                 k = np.searchsorted(sess, a.expiration, side="right") - 1
                 ST["bps"] = dict(k1=a.strike, k2=c.strike, n=n, deb=deb * 100 * n, exp_s=sess[min(max(k, i + 2), len(sess) - 1)], s0=S[nxt])
@@ -183,7 +183,7 @@ def wide_test(bt):
     for i in range(0, len(sess) - 1, 21):
         d = sess[i]
         g = legs(t, bt, d, "P", 30, 7)
-        if g is None:
+        if g is None or pd.Timestamp(g.expiration.iloc[0]) > S.index[-1]:   # expiry past the data end: no settlement close
             continue
         g = g.set_index("strike"); nr = lambda k: g.iloc[np.abs(g.index - k).argmin()]
         k1, kw, kn = nr(0.97 * S[d]), nr(0.89 * S[d]), nr(0.93 * S[d])

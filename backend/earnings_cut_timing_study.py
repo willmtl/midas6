@@ -41,13 +41,14 @@ def load_miss(tickers):
     from core.models import EarningsEvent
     out = {}
     for r in EarningsEvent.objects.filter(ticker__in=list(tickers)).values(
-            "ticker", "report_date", "grounded_score", "eps_surprise_pct"):
+            "ticker", "report_date", "grounded_score", "eps_surprise_pct", "guidance_eps_pct"):
         if r["report_date"] is None:
             continue
         gs, eps = r["grounded_score"], r["eps_surprise_pct"]
         is_miss = (gs is not None and gs < 0) or (gs is None and eps is not None and eps < -1.0)
-        if is_miss:
-            out.setdefault(r["ticker"], []).append(pd.Timestamp(r["report_date"]))
+        if is_miss:   # a score that includes guidance is only known ~30d after the print (post-report estimate snapshot)
+            lag = pd.Timedelta(days=31) if (gs is not None and r["guidance_eps_pct"] is not None) else pd.Timedelta(0)
+            out.setdefault(r["ticker"], []).append(pd.Timestamp(r["report_date"]) + lag)
     for t in out:
         out[t].sort()
     return out
@@ -58,7 +59,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n, spy_total=round(sp, 1))
@@ -238,7 +239,8 @@ def build():
                    "exact_day_exit": "close of first trading day AFTER report_date; cash to month-end"},
         "results": results, "exactday_minus_monthend_pp": deltas, "verdict": verdict,
         "caveat": "Exit at close the day after the print (not intraday); cash (0%) for the rest of the month, "
-                  "slot refilled next rebalance. report_date used as the event day (before/after-market not modeled). "
+                  "slot refilled next rebalance. report_date used as the event day (before/after-market not modeled); "
+                  "report_date+31d when the score includes guidance (estimate snapshot up to 30d after the print). "
                   "PIT, no fees, present-day-holdings survivorship. as-traded P/B, div_2x.",
     }
 

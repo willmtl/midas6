@@ -28,7 +28,13 @@ for p in (.005, .006, .007, .008, .01):
 for lv in (75, 78, 80, 82, 85):
     go(f'h1 RSI>{lv}', lambda f, lv=lv: f.rsi > lv)
 # final rule: 2 green 1h bars and bid >= 0.7% of spot, or 1h RSI > 78; ex-2020 and the trades it hurts most
-def go2(lbl, years):
+import engine.data as D
+from engine.experiments.swing_wheel.swing_cc_intraday import CAL
+EARN = {t: pd.to_datetime(D.earnings(t).report_date) for t in G.t.unique() if t not in ('FISV_old', 'XYZ', 'RTN')}
+def earn_in(t, ts):   # report date between the sale session and 2 sessions later (covers the 1-2 session expiry)
+    d = ts.tz_localize(None).normalize(); e = CAL[min(CAL.get_loc(d) + 2, len(CAL) - 1)]
+    return t in EARN and ((EARN[t] >= d) & (EARN[t] <= e)).any()
+def go2(lbl, years, no_earn=False):
     r, calls = base.copy(), []
     for i, (f, dc, en) in FR.items():
         if G.d_in[i].year not in years: continue
@@ -37,6 +43,7 @@ def go2(lbl, years):
         c = sorted(a + b, key=lambda z: z[0]); keep, busy = [], None
         for z in c:   # one call at a time: drop a call sold while the other rule's call is still open (same session or overlap: approx by session)
             if busy is None or z[0].normalize() > busy: keep.append(z); busy = z[0].normalize() + pd.Timedelta(days=2)
+        if no_earn: keep = [z for z in keep if not earn_in(G.t[i], z[0])]
         calls += keep; r[i] += sum(z[1] for z in keep)
     m = G.d_in[list(FR)].dt.year.isin(years)
     d = (r - base)[m]
@@ -45,3 +52,7 @@ def go2(lbl, years):
 go2('combined, IS 2021-23 (ex-2020)', {2021, 2022, 2023})
 go2('combined, IS 2020-23', {2020, 2021, 2022, 2023})
 go2('combined, OOS 2024+', {2024, 2025, 2026})
+print('earnings in window:', sum(earn_in(G.t[i], z[0]) for i, (f, dc, en) in FR.items() for z in run(G.loc[i], f, dc, en, green(2), lambda iv, rv, prem: prem >= .007)), 'of the 2 green + 0.7% calls')
+go2('no earnings, IS 2020-23', {2020, 2021, 2022, 2023}, True)
+go2('no earnings, IS 2021-23', {2021, 2022, 2023}, True)
+go2('no earnings, OOS 2024+', {2024, 2025, 2026}, True)

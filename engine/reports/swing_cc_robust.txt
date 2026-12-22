@@ -36,5 +36,9 @@ h1 RSI>85                                IS n   1 sum   +0.3 mean +0.33% worst  
 combined, IS 2021-23 (ex-2020) trades 54 calls 26 sum  +10.8 big 31% -> 30% worst -28.1 -> -27.3 | most hurt: LRCX 2022-10-10 +17.6->+13.4 ORCL 2022-10-10 +20.0->+19.8 TSLA 2021-03-19 +20.0->+20.0
 combined, IS 2020-23           trades 112 calls 64 sum  +31.8 big 52% -> 51% worst -28.1 -> -27.3 | most hurt: LRCX 2022-10-10 +17.6->+13.4 LOW 2020-03-17 +20.0->+17.0 INTC 2020-03-17 +20.0->+18.3
 combined, OOS 2024+            trades 44 calls 15 sum   +4.5 big 50% -> 50% worst -12.0 -> -12.0 | most hurt: SNPS 2026-07-30 +20.0->+15.5 TSM 2025-04-11 +20.1->+19.2 BA 2024-02-14 -12.0->-12.0
- Container deck-rotation-5df245-backend-run-6994d5f6fd5a Creating 
- Container deck-rotation-5df245-backend-run-6994d5f6fd5a Created
+earnings in window: 14 of the 2 green + 0.7% calls
+no earnings, IS 2020-23        trades 112 calls 58 sum  +32.5 big 52% -> 52% worst -28.1 -> -27.3 | most hurt: LOW 2020-03-17 +20.0->+17.0 INTC 2020-03-17 +20.0->+18.3 SBUX 2020-03-17 +20.0->+18.3
+no earnings, IS 2021-23        trades 54 calls 21 sum  +12.2 big 31% -> 31% worst -28.1 -> -27.3 | most hurt: ORCL 2022-10-10 +20.0->+19.8 TSLA 2021-03-19 +20.0->+20.0 CCL 2021-07-26 +5.0->+5.0
+no earnings, OOS 2024+         trades 44 calls 7 sum   +2.9 big 50% -> 50% worst -12.0 -> -12.0 | most hurt: TSM 2025-04-11 +20.1->+19.2 BA 2024-02-14 -12.0->-12.0 TSLA 2024-04-03 +20.0->+20.0
+ Container deck-rotation-5df245-backend-run-197d428a6d88 Creating 
+ Container deck-rotation-5df245-backend-run-197d428a6d88 Created
