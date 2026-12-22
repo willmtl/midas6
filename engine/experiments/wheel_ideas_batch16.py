@@ -222,9 +222,10 @@ def uncap_test(bt, sess, log):
             if not len(r) or r.delta.iloc[0] < 0.75:
                 continue
             r = r.iloc[0]; S, Sx = q.close[d], val(q, sess, x, "C", 0, x)   # strike 0 call = the expiry close
+            dv = sum(c for xd, c in q.divs.items() if d < xd <= x)       # distributions owed on shares held to expiry
             dl = round(r.delta, 2)
-            hold = (Sx - S) - (max(Sx - K, 0) - mid(r))                 # 1 share + short call, marked at mid on d
-            unc = (1 - dl) * (Sx - S) - (r.ask - mid(r)) - FEE - dl * 0.005 + dl * S * bt.rate[d] * (x - d).days / 365
+            hold = (Sx + dv - S) - (max(Sx - K, 0) - mid(r))            # 1 share + short call, marked at mid on d
+            unc = (1 - dl) * (Sx + dv - S) - (r.ask - mid(r)) - FEE - dl * 0.005 + dl * S * bt.rate[d] * (x - d).days / 365
             out.append(dict(d=d, diff=(unc - hold) / S, qret=Sx / S - 1, dl=dl, n=(x - d).days)); break
     df = pd.DataFrame(out).set_index("d")
     print(f"\n== 4 covered call reaching 0.75 delta: buy back + keep (1 - delta) shares vs hold, per $ position to expiry "
@@ -368,8 +369,10 @@ def cspread_test(bt, sess):
     sig = {"rebound": (a.pct_change(5).shift(1) <= -0.03) & (a > a.shift(1)), "breakout": a > a.shift(1).rolling(20).max()}
     fwd = a.shift(-5) / a - 1
     for name, s in sig.items():
-        ev = fwd[s].dropna(); out = []
+        ev = fwd[s].dropna(); out = []; nxt = sess[0]
         for d in sess[s.reindex(sess).fillna(False).values]:
+            if d < nxt:   # one spread open at a time: back-to-back signal days would overlap and inflate the t-stats
+                continue
             past = ev[ev.index < sess[max(sess.searchsorted(d) - 5, 0)]] if d in sess else ev
             past = ev[ev.index <= a.index[a.index.searchsorted(d) - 6]]
             g = chain(q, bt, d, "C", 7)
@@ -390,7 +393,7 @@ def cspread_test(bt, sess):
                     break
                 row[key], row[key + "_w"] = (end - deb - 4 * FEE) / (deb + 2 * FEE), hi.name / S - 1
             else:
-                out.append(row)
+                out.append(row); nxt = x
         df = pd.DataFrame(out).set_index("d")
         print(f"\n== 9 {name} ATM call spread, 7d, per $ debit ({len(df)} signals; upper strike med {df.med_w.mean() * 100:+.1f}% "
               f"p75 {df.p75_w.mean() * 100:+.1f}% fixed {df.fix_w.mean() * 100:+.1f}%)")

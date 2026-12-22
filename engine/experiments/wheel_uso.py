@@ -6,6 +6,7 @@ import dataclasses, pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP, START = 208623, '2020-06-01'
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ', 'USO')), START)
@@ -18,5 +19,5 @@ for tk in ('QQQ', 'USO'):
         for skip in (True, False):
             e, log = wheel(bt, tk, rules(bt, tk)['down+intra'], True, pd_=0.20, dte=dte, exp_same=True, cd=0.5, cap=CAP, puts=~blk if skip else None)
             res[(tk, f'{dte}d ' + ('earnings skip' if skip else 'no skip'))] = row(e)
-    res[(tk, 'buy-hold')] = row(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())
+    res[(tk, 'buy-hold')] = row(total_return(tk, '2020-01-01')[0].reindex(bt.sessions).dropna())   # ind.adj is split-only: no dividends
 print(pd.DataFrame(res).T.round(2).to_string())

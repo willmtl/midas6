@@ -40,8 +40,10 @@ def run(mask, right, delta, dte=7):
         x = pd.Timestamp(o.expiration); busy = x
         sx = S.asof(x)
         p = o.bid - (max(sx - o.strike, 0) if right == 'C' else max(o.strike - sx, 0))
-        out.append((d, p - w.ask + max(w.strike - sx, 0) if w is not None else p))
-    return pd.Series([v for _, v in out], pd.DatetimeIndex([d for d, _ in out]), dtype=float)
+        out.append((d, p - w.ask + max(w.strike - sx, 0) if w is not None else p, x))
+    s = pd.Series([v for _, v, _ in out], pd.DatetimeIndex([d for d, _, _ in out]), dtype=float)
+    s.attrs['exp'] = {d: x for d, _, x in out}
+    return s
 
 
 def stretches(mask):
@@ -70,7 +72,7 @@ sp = run(idle_h, 'PS', 0.20, 7)
 e = e.reindex(sess).ffill()
 f = pd.Series(1.0, sess)
 for d, v in sp.items():
-    x = sess[sess.searchsorted(d) + 5] if sess.searchsorted(d) + 5 < len(sess) else sess[-1]    # ~7 calendar days later
+    x = sess[sess.searchsorted(sp.attrs['exp'][d])]    # booked at its expiry (pick's 7d target can land 4..10 days out)
     f[x:] *= 1 + v * (e[d] / S[d]) / e[x]
 g = e * f
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))

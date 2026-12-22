@@ -14265,3 +14265,12 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - LIVE: backend/survivorship_smallcap_study.py:1074 feeds the pick filter (recompute_survivorship_flagship, forward_ledger_freeze LIVE_PICK=1). Live effect limited to loss-making names with <12m equity / <4q NI history; they are no longer auto-excluded. Next forward-ledger freeze may differ.
 - Skipped (correct already): decouple_rebound_strategy:72, orcl_now:23, wheel_take_adr:36 (fill_value=False), wheel_ideas_batch10:210, macro_timing:36,38 (warm-up neutral), tqqq_switch (rate never NaN in window).
 - Rerun: flagship survivorship_smallcap_study first (then forward ledger/docs); walk_forward, sector_entry_walkforward, freshness_walkforward, v2_strategy, bear_defense, factor_lab, return_lab, deep_pool_study; other trap-gate studies (changes mostly 2016-17 and recent IPOs).
+
+## (116) 2026-12-22 bug sweep pass 2: engine/experiments/wheel_* (51 files)
+- Hedge `tret()` dropped off-session ex-dates (reindex): now next session via searchsorted (24 wheel_flag_* files). wheel_flag_band, wheel_delta_tranche short IWM hedge on split-only adj_close: now total_return.
+- Buy-and-hold benchmarks price-only: wheel_tlt (~3%/yr), wheel_tqqq, wheel_uso, wheel_stocks, wheel_vs_hold, wheel_combo_rsi30 now total_return. batch16 uncap_test adds dividends held.
+- Look-ahead: batch10b early() hook booked before eq[d]; wheel_gates10 FRED VXN/VIX/VXV now shift(1); wheel_idle_stretches BPS P&L booked at actual expiry (was +5 sessions); wheel_earn_hedge NY year.
+- t-stats: correlation t missing sqrt(1-r^2) (avgcorr, dispersion, tailrisk); overlapping samples in batch4 straddle, batch6 zebra, take_adr part 3, batch15 gld, batch16 cspread, batch16b upcall.
+- DD from 1.0: wheel_extra_put_boot, wheel_extra_put_real. Missing pre-expiry quote no longer = intrinsic (batch6 hval, batch8 trail/bps, batch10 vega, batch13 widen, batch16b legx). wheel_earn_iv ATM on raw close.
+- Open: 10-min look-ahead in QUOTE=15:50 overlay gates (need 15:50 price series); wheel_flag_* daily book on adj_close (no in-month divs); overlay settlement on-or-after vs wheel.py on-or-before on holiday expiry; possible KeyError wheel_crash_take:61, batch8b early_test:161.
+- Rerun: all wheel_flag_* hedged books, wheel_gates10, wheel_vs_hold, wheel_tlt/tqqq/uso/stocks/combo_rsi30, avgcorr/dispersion/tailrisk, take_adr p3, extra_put_boot/real, idle_stretches, earn_hedge, batches 4/6/8/10/10b/13/15/16/16b listed tests.

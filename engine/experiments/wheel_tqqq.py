@@ -5,6 +5,7 @@ import pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ', 'TQQQ')), '2020-03-02')
@@ -16,7 +17,7 @@ yr = lambda v: (v.groupby(v.index.year).last() / v.groupby(v.index.year).last().
 run = lambda tk, **k: wheel(bt, tk, rules(bt, tk)['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=ER, **k)[0].reindex(sess).ffill()
 V = {'QQQ (final wheel)': run('QQQ'), 'TQQQ': run('TQQQ'), 'TQQQ, put delta 0.10': wheel(bt, 'TQQQ', rules(bt, 'TQQQ')['down+intra'], True, 0.10, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=ER)[0].reindex(sess).ffill(),
      'QQQ on 1.5x margin': run('QQQ', lev=1.5), 'QQQ on 2x margin': run('QQQ', lev=2.0)}
-for k in ('QQQ', 'TQQQ'): V[f'{k} buy-hold'] = bt.t[k].ind.adj.reindex(sess).ffill() / bt.t[k].ind.adj.reindex(sess).ffill().iloc[0] * CAP
+for k in ('QQQ', 'TQQQ'): V[f'{k} buy-hold'] = (lambda v: v / v.iloc[0] * CAP)(total_return(k, '2020-01-01')[0].reindex(sess).ffill())   # ind.adj is split-only: no dividends
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
 for k, v in V.items(): print(f'{k:24s} {f(v)} | {f(v[IS])} | {f(v[OOS])}  ', yr(v).to_dict())
 # margin financed with SPX box spreads (~T-bills + 0.3%) instead of broker margin (T-bills + 1%); shortcut: flat spread, no box roll cost
