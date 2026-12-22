@@ -41,10 +41,9 @@ for t in trades:
     if s is None:
         continue
     bd = pd.Timestamp(t["bd"]).normalize()
-    if bd not in s.index:
-        continue
-    pos = s.index.get_loc(bd)
-    if isinstance(pos, slice) or pos < 1 or pos >= len(s) - 1:
+    # trace dates are CALENDAR month-ends (weekends too): the buy is the last session on/before bd
+    pos = int(s.index.searchsorted(bd, side="right")) - 1
+    if pos < 1 or pos >= len(s) - 1 or (bd - s.index[pos]).days > 5:
         continue
     c_bd, o_bd = s["Close"].iloc[pos], s["Open"].iloc[pos]
     c_prev = s["Close"].iloc[pos - 1]

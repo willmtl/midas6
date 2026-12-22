@@ -8,6 +8,7 @@ import os, sys
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 from core.models import Candle
+from django.db import transaction
 from fetch_candles_eodhd import _rows, FROM
 
 def main(tickers):
@@ -17,8 +18,9 @@ def main(tickers):
         if not objs:
             print(f"  {tk:6} NO DATA (skipped, existing rows untouched)", flush=True)
             continue
-        Candle.objects.filter(ticker=tk, interval="1d").delete()
-        Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
+        with transaction.atomic():      # a failed insert must not leave the ticker with its rows deleted
+            Candle.objects.filter(ticker=tk, interval="1d").delete()
+            Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
         print(f"  {tk:6} {len(objs)} bars  {objs[0].date} -> {objs[-1].date}  (last {objs[-1].close:.2f})", flush=True)
     print("DONE", flush=True)
 

@@ -50,6 +50,7 @@ print(f"episodes={len(episodes)} across {len(tickers)} tickers; months {mdates[0
 
 daily = load_candles(tickers)
 close = {t: d["Close"].sort_index() for t, d in daily.items() if d is not None and len(d)}
+LAST = max(s.index[-1] for s in close.values())             # data end: a name still trading then has no full window yet
 
 def px_at(tk, dstr):
     s = close.get(tk)
@@ -65,6 +66,8 @@ def fwd(tk, pos, nd):
     s = close.get(tk)
     if s is None or pos is None or pos + 1 >= len(s):
         return None
+    if pos + nd >= len(s) and s.index[-1] >= LAST - pd.Timedelta(days=7):
+        return None                                        # still listed at data end: window not complete yet
     j = min(pos + nd, len(s) - 1)                          # cap at last available (delisted -> last price)
     p0 = float(s.iloc[pos]); p1 = float(s.iloc[j])
     return (p1 / p0 - 1) if p0 > 0 else None
@@ -72,6 +75,8 @@ def fwd(tk, pos, nd):
 def runup(tk, pos, nd):
     s = close.get(tk)
     if s is None or pos is None or pos + 1 >= len(s):
+        return None
+    if pos + nd >= len(s) and s.index[-1] >= LAST - pd.Timedelta(days=7):
         return None
     win = s.iloc[pos + 1: min(pos + 1 + nd, len(s))]
     p0 = float(s.iloc[pos])

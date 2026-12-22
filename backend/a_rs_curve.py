@@ -68,7 +68,7 @@ def entries(kind):
 
 def run(kind, H=8, w_name=0.02, fee=1e-3, hedge=0.0):
     E = entries(kind)
-    held = E.shift(1).rolling(H, min_periods=1).max().fillna(0) > 0
+    held = E.rolling(H, min_periods=1).max().fillna(0) > 0   # bought at the signal close; W.shift(1) below earns bars t+1..t+H (an extra E.shift(1) skipped bar t+1)
     W = held.astype(float) * w_name
     row = W.sum(axis=1)
     scale = np.where(row > 1.0, 1.0 / row.replace(0, np.nan), 1.0)
@@ -78,7 +78,7 @@ def run(kind, H=8, w_name=0.02, fee=1e-3, hedge=0.0):
     net = port - turn * fee
     if hedge:
         qma = qret.add(1).cumprod()
-        regime = (qma < qma.rolling(50).mean()) | (qret.shift(1) < -0.01)
+        regime = (qma < qma.rolling(50).mean()) | (qret < -0.01)   # shifted below -> read at the PRIOR bar
         net = net - hedge * ((qret + qdiv) * regime.shift(1).fillna(False).astype(float))
     eq = (1 + net).cumprod()
     total = (eq.iloc[-1] - 1) * 100

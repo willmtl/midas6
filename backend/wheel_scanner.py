@@ -51,13 +51,35 @@ def cached_snaps(ticker):
 
 
 def fundamentals():
-    """ticker -> (cap_bucket, sector, pb_ratio), from the latest Fundamental row per name."""
+    """ticker -> sector, from the latest Fundamental row per name. Sector is a static classification
+    label (only used for segmentation); valuation/cap come from the point-in-time panels below."""
     if not _fund_cache:
-        for tk, mc, sec, pb in (Fundamental.objects.order_by("ticker", "-date")
-                                .values_list("ticker", "market_cap", "sector", "pb_ratio")):
+        for tk, sec in (Fundamental.objects.order_by("ticker", "-date").values_list("ticker", "sector")):
             if tk not in _fund_cache:
-                _fund_cache[tk] = (cap_bucket(mc), sec or "sector?", pb)
+                _fund_cache[tk] = sec or "sector?"
     return _fund_cache
+
+
+def pit_panels(names, candles):
+    """Month-end x ticker POINT-IN-TIME (P/B, market cap): latest FinancialReport with avail_date <= month-end
+    (trend_stock_studies._pit_monthly_panel) x AS-TRADED close (price_basis; undoes future-split back-adjustment).
+    Replaces the latest-Fundamental-snapshot P/B / market_cap (look-ahead in ranking and segmentation)."""
+    from seq_fundamental_study import load_financial_reports
+    from trend_stock_studies import _pit_monthly_panel
+    import price_basis
+    mpx = pd.DataFrame({t: candles[t]["Close"].resample("ME").last() for t in names
+                        if candles.get(t) is not None and not candles[t].empty}).sort_index()
+    if mpx.empty:
+        return pd.DataFrame(), pd.DataFrame()
+    midx = mpx.index
+    reps = load_financial_reports(list(mpx.columns))
+    shares_p = _pit_monthly_panel(reps, "shares_outstanding", midx)
+    equity_p = _pit_monthly_panel(reps, "total_equity", midx)
+    common = mpx.columns.intersection(shares_p.columns).intersection(equity_p.columns)
+    px_at = price_basis.as_traded_close(mpx[common], price_basis.refresh_splits(list(common)))
+    mcap = px_at * shares_p[common]
+    pb = mcap / equity_p[common].where(equity_p[common] != 0)
+    return pb, mcap
 
 
 def cap_bucket(mc):
@@ -111,6 +133,8 @@ def build_legs(ticker, close, delta, dte, exit_mode, regime, months_allowed=None
         if s["right"] != state:
             continue
         if months_allowed is not None and s["entry_date"][:7] not in months_allowed:
+            continue
+        if not (WINDOW[0] <= dt.date.fromisoformat(s["entry_date"]) < WINDOW[1]):   # bound legs to the reported window
             continue
         entry = s["entry_date"]; ets = pd.Timestamp(entry)
         spot = float(close.asof(ets))
@@ -189,17 +213,30 @@ def run(limit=None):
     _spy_df = candles.get("SPY")
     spy = _spy_df["Close"] if _spy_df is not None and not _spy_df.empty else None
     fmap = fundamentals()
-    cap_of = lambda tk: fmap.get(tk, ("cap?", "sector?", None))[0]
-    sector_of = lambda tk: fmap.get(tk, ("cap?", "sector?", None))[1]
+    pb_p, mcap_p = pit_panels(names, candles)
+    first_entry = {}                                 # per combo: ticker -> first leg entry (cap is read as of then)
+
+    def cap_of(tk):
+        if tk not in mcap_p.columns or tk not in first_entry:
+            return "cap?"
+        m = mcap_p[tk][mcap_p.index < first_entry[tk]].dropna()   # last month-end strictly before the first entry
+        return cap_bucket(float(m.iloc[-1])) if len(m) else "cap?"
+    sector_of = lambda tk: fmap.get(tk, "sector?")
 
     # --- pick selection (intent #1 / value gate). membership = per-ticker allowed 'YYYY-MM' months ---
     membership = None
     if selector == "value":
-        pbs = {tk: fmap[tk][2] for tk in names if fmap.get(tk) and fmap[tk][2] and fmap[tk][2] > 0}
-        if pbs:
-            med = float(np.median(list(pbs.values())))
-            names = [tk for tk in names if tk in pbs and pbs[tk] <= med]   # cheap half by P/B
-            print(f"selector=value: median P/B {med:.2f} -> {len(names)} cheap names", flush=True)
+        from collections import defaultdict
+        pm = defaultdict(set)
+        for d, row in pb_p.iterrows():               # formation at each month-end: cheap half by PIT P/B,
+            pbs = row[row > 0].dropna()              # sell in the FOLLOWING month only (flagship convention)
+            if len(pbs):
+                nd = (d + pd.offsets.MonthEnd(1)).strftime("%Y-%m")
+                for tk in pbs.index[pbs <= pbs.median()]:
+                    pm[tk].add(nd)
+        membership = pm
+        names = [tk for tk in names if tk in pm]
+        print(f"selector=value: point-in-time monthly cheap half by P/B -> {len(names)} names ever picked", flush=True)
     elif selector == "flagship":
         H = json.load(open("/app/.data/studies/flagship_history.json"))
         from collections import defaultdict
@@ -244,6 +281,7 @@ def run(limit=None):
             # bound to the wheel's ACTIVE window [first entry, last expiry] so benchmarks are
             # measured over the same span (else a partial cache compares a short wheel to a long hold)
             lo = pd.Timestamp(min(L["entry_date"] for L in legs))
+            first_entry[tk] = lo
             hi = pd.Timestamp(max(L["expiry"] for L in legs))
             dc = close[(close.index >= lo) & (close.index <= hi)]
             eq = W.simulate_wheel(legs, dc, fric, exit_mode)

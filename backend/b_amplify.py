@@ -39,7 +39,7 @@ for tk, df in daily.items():
     for i in np.flatnonzero(sig.values):
         if dv.iloc[i] < 5e6:
             continue
-        for j in range(i, min(i + 15, len(idx))):
+        for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         allowed[tk] = s
@@ -83,7 +83,7 @@ for tk, dates in allowed.items():
         if not entry[i] or ts[i].date() not in dates:
             continue
         r3 = (c[i + 3] - c[i]) / c[i] * 100
-        d = ts[i].date().isoformat()
+        d = (ts[i].date() - dt.timedelta(days=1)).isoformat()   # targets dated BEFORE the entry day (same-day may post later)
         px = c[i]
         up = None
         if tk in ups:

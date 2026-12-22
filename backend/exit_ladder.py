@@ -40,7 +40,7 @@ def build_A(daily):
         ok = (gap >= 0.05) & vol.between(0.5, 3.0) & (dvol >= 5e6)
         s = set()
         for i in np.flatnonzero(ok.values):
-            for j in range(i, min(i + 5, len(idx))):
+            for j in range(i + 1, min(i + 6, len(idx))):   # from the NEXT session: the daily signal needs day-i close
                 s.add(idx[j].date())
         if s:
             allowed[tk] = s
@@ -59,7 +59,7 @@ def build_B(daily):
         for i in np.flatnonzero(sig.values):
             if dvol.iloc[i] < 5e6:
                 continue
-            for j in range(i, min(i + 15, len(idx))):
+            for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
                 s.add(idx[j].date())
         if s:
             allowed[tk] = s
