@@ -3067,3 +3067,17 @@ Verdict:
 | h4 3 green | 0.8% | 11 / 9 | -6.6 / -9.4 | -9.1 | 0 | 0 | 0 |
 
 Every 4h variant loses money IS, and all but one lose OOS. A run of green 4h bars spans one or two days of rally, and that momentum tends to continue into the next 1-2 days. Two green 1h bars is a short burst that pauses. Refuted: the trigger has to be 1h.
+
+## Covered calls: early buyback, then sell again on the next signal (2026-12-22)
+
+`swing_cc_resell.py`: the rule's signals in time order. A call is open until bought back early (stock up >= X from the sale spot while the ask is below the sale bid, 5m quotes) or until expiry / the trade's exit day. The next signal after that sells a new call. The hold row reproduces the rule (+34.9 / +2.1), which checks the scheduling.
+
+| Variant | IS calls | IS sum | OOS calls | OOS sum | Worst change IS / OOS |
+|---|---|---|---|---|---|
+| hold (rule) | 46 | +34.9 | 6 | +2.1 | -2.4 / -0.7 |
+| buy back at stock +1%, re-sell | 48 | +25.1 | 6 | +1.0 | -2.4 / -0.7 |
+| +2% | 47 | +26.8 | 6 | +1.1 | -2.4 / -0.7 |
+| +3% | 46 | +28.1 | 6 | +1.2 | -2.4 / -0.7 |
+| +4% | 46 | +30.9 | 6 | +0.9 | -2.4 / -0.7 |
+
+Re-selling adds only 0-2 calls: after a buyback, a new signal with a bid >= 0.8% rarely comes before the old call would have expired. The buyback cost stays. Refuted.

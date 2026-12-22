@@ -37,6 +37,7 @@ def frame(x):
     entry = b[b.index.normalize().tz_localize(None) == x.d_in].open.iloc[0]
     f1['up'] = f1.c / entry - 1
     return f1[(f1.d >= x.d_in) & (f1.d < x.d_out) & (f1.end.dt.hour < 16)], day_close, entry
+ALL = False     # True: run() keeps every signal, even while a call is open (re-sale tests)
 FETCH = False   # True: fetch missing chains from ThetaData (serial jobs only)
 @lru_cache(None)
 def calls_of(t, d, e):
@@ -76,7 +77,7 @@ def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True, dt=.20, far=
     ex = pd.to_datetime(expirations(x.t).expiration).drop_duplicates().sort_values()
     out, busy = [], pd.Timestamp.min
     for _, r in f[sig(f).fillna(False)].iterrows():
-        if r.d <= busy: continue
+        if not ALL and r.d <= busy: continue
         k = CAL.get_loc(r.d); e = ex[(ex > r.d) & (ex <= CAL[min(k + ses, len(CAL) - 1)])]   # ses: latest expiry, sessions ahead
         e = e.iloc[-1 if far else 0] if len(e) else None   # far: the 2-session expiry when both are listed
         if e is None or (q := q_at(x.t, r.d, e, r.end)) is None: continue
@@ -113,6 +114,7 @@ def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2, dt=.20, dt2=Non
                + (run(x, f, dc, en, lambda f: green(n)(f) & (f.up < 0), lambda iv, rv, p: p >= prem_down, dt, far) if prem_down else []) + run(x, f, dc, en, lambda f: f.rsi > rsi, lambda iv, rv, p: p >= rsi_prem, dt2 or dt, far, ses)
                + [z for sg, pr in legs for z in run(x, f, dc, en, sg, lambda iv, rv, p, pr=pr: p >= pr, dt)], key=lambda z: z[0])
     if max_up is not None: c = [z for z in c if up[z[0]] < max_up]
+    if ALL: return [z for z in c if not earn_in(x.t, z[0])]   # every candidate; caller schedules
     keep, busy = [], None
     for z in c:   # one call at a time across the two legs (approx: a sale blocks 2 calendar days)
         if busy is None or z[0].normalize() > busy: keep.append(z); busy = max(z[0].normalize() + pd.Timedelta(days=2), z[5].tz_localize(NY) if ses > 2 else z[0])
