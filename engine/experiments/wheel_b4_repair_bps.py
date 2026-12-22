@@ -73,7 +73,7 @@ def run(bt, calls, puts, alt=None, trig="sig", dte_alt=7, k2="zero", legs=(0.50,
         if short and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and S[d] < short["spot"]:   # +roll
             q = WH.quote(t, bt, d, short)
             if q is not None and q.ask < short["bid"]:
-                qf = WH.quote(t, bt, sess[i + 1], short)
+                qf = WH.fquote(t, bt, sess[i + 1], short)
                 if qf is not None:
                     cash -= buy_px(qf) * 100 * short["n"]; short = None
         if short is None and sp is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:

@@ -98,7 +98,7 @@ def weights(sessions, names, how):
     rel = full.div(data.bars("QQQ", start="2019-01-01")["adj_close"], axis=0).ffill()
     base = W / rel.reindex(W.index, method="ffill")
     rel = rel.reindex(s).ffill()
-    w = base.reindex(s, method="ffill") * rel
+    w = base.set_axis(base.index + pd.Timedelta(days=60)).reindex(s, method="ffill") * rel   # N-PORT is public ~60 days after the period end
     for k, d in JOIN.items():   # joined between filings: the next filing's weight, scaled back by price
         if k in w:
             m = (s >= d) & w[k].isna().values

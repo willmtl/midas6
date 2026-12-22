@@ -15,8 +15,8 @@ from engine import data
 M = lambda s: s.resample('ME').last()
 ur = M(data.fred('UNRATE').astype(float)).shift(1)   # March figure is released in early April
 ts = M(data.fred('T10Y3M').astype(float))
-cr = M(data.fred('BAA10Y').astype(float))
-nf = M(data.fred('NFCI').astype(float))
+cr = M(data.fred('BAA10Y').astype(float).shift())   # day d is posted the next day
+nf = M(data.fred('NFCI').astype(float).pipe(lambda s: s.set_axis(s.index + pd.Timedelta(days=5))))   # week ending Fri is released the next Wed
 cash = M(data.fred('DTB3').astype(float)) / 1200
 
 
@@ -29,7 +29,7 @@ def show(x):
 
 
 for tk in ('SPY', 'QQQ'):
-    p = M(data.bars(tk, '2000-01-01').adj_close)
+    p = data.bars(tk, '2000-01-01').adj_close.pipe(lambda s: M(s)[:s.index[-1] + pd.offsets.BDay(1) - pd.offsets.MonthEnd(1)])   # drop a partial last month
     nxt = p.pct_change().shift(-1)
     sma = p > p.rolling(10).mean()
     rules = {'buy-and-hold': pd.Series(True, p.index), '10-month SMA (control)': sma,
@@ -39,5 +39,5 @@ for tk in ('SPY', 'QQQ'):
              'NFCI <= 0': nf.reindex(p.index) <= 0}
     print(f"\n{tk} {p.index[0]:%Y-%m}..  [all | <=2021 | 2022+]")
     for lab, on in rules.items():
-        r = nxt.where(on, cash.shift(-1).reindex(p.index)).dropna()['2001':]
+        r = nxt.where(on, cash.reindex(p.index))[nxt.notna()].dropna()['2001':]   # cash: month-end T-bill rate, known when the month starts
         print(f"  {lab:30s} in {on.reindex(r.index).mean():4.0%} {show(r)}")

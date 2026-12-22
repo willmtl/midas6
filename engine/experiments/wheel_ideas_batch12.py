@@ -29,7 +29,7 @@ from engine.live.tiebreak import spread, tied
 FEE = 0.65 / 100                                              # per share-equivalent per leg
 SEMIS = ("NVDA", "AVGO", "AMD", "MU", "QCOM", "TXN", "AMAT", "KLAC")
 SRC = inspect.getsource(WH.wheel)
-A = '                if row is not None:\n                    n = sh // 100 if right == "C" else'
+A = '                if row is not None:\n                    n = ch[1] if ch is not None else sh // 100 if right == "C" else'
 assert SRC.count(A) == 1
 SRC = SRC.replace(A, '''                if row is not None and right == "C" and TVM is not None:
                     TVLOG.append(((row.bid + row.ask) / 2 - max(S[f] - row.strike, 0)) / max((pd.Timestamp(row.expiration) - f).days, 1) / S[f])

@@ -36,7 +36,7 @@ def build_A(daily, burst_thr, vol_lo, vol_hi, dvol_min, win):
         ok = (d["burst"] >= burst_thr) & (d["vol"].between(vol_lo, vol_hi)) & (d["dvol"] >= dvol_min)
         s = set()
         for i in np.flatnonzero(ok.values):
-            for j in range(i, min(i + win, len(idx))):
+            for j in range(i + 1, min(i + 1 + win, len(idx))):   # next session: day-i close needed
                 s.add(idx[j].date())
         if s:
             allowed[tk] = s
@@ -50,7 +50,7 @@ def build_A_gap(daily, gap_thr, vol_lo, vol_hi, dvol_min, win):
         ok = (d["gap1"] >= gap_thr) & (d["vol"].between(vol_lo, vol_hi)) & (d["dvol"] >= dvol_min)
         s = set()
         for i in np.flatnonzero(ok.values):
-            for j in range(i, min(i + win, len(idx))):
+            for j in range(i + 1, min(i + 1 + win, len(idx))):   # next session: day-i close needed
                 s.add(idx[j].date())
         if s:
             allowed[tk] = s
@@ -64,7 +64,7 @@ def build_A_newhi(daily, vol_lo, vol_hi, dvol_min, win):
         ok = d["new20hi"] & (d["vol"].between(vol_lo, vol_hi)) & (d["dvol"] >= dvol_min)
         s = set()
         for i in np.flatnonzero(ok.values):
-            for j in range(i, min(i + win, len(idx))):
+            for j in range(i + 1, min(i + 1 + win, len(idx))):   # next session: day-i close needed
                 s.add(idx[j].date())
         if s:
             allowed[tk] = s
@@ -79,7 +79,7 @@ def build_B(daily, dvol_min, win):
         for i in np.flatnonzero(sig.values):
             if d["dvol"].iloc[i] < dvol_min:
                 continue
-            for j in range(i, min(i + win, len(idx))):
+            for j in range(i + 1, min(i + 1 + win, len(idx))):   # next session: day-i close needed
                 s.add(idx[j].date())
         if s:
             allowed[tk] = s

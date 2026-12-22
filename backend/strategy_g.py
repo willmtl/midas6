@@ -262,7 +262,8 @@ def main():
     if a.sweep:
         _print_sweep(P)
     p = build_payload(P)
-    OUT.parent.mkdir(parents=True, exist_ok=True); OUT.write_text(json.dumps(p, indent=2, default=str))
+    OUT.parent.mkdir(parents=True, exist_ok=True); tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(p, indent=2, default=str)); tmp.replace(OUT)   # StrategyGView serves OUT live: no half-written reads
     print(f"verdict: {p['walk_forward']['verdict']}", flush=True)
     if a.db:
         try:

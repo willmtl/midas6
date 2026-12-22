@@ -95,7 +95,7 @@ def build():
             if not c:
                 continue
             exp = pb.loc[date, c].idxmax()                 # most expensive
-            r = _ret_delist(px[exp], date, ndate)
+            r = _ret_delist(px[exp], date, ndate, daily=stock_daily[exp]["Close"] if exp in stock_daily else None)
             if r is not None and np.isfinite(r):
                 se.append(-float(r)); nshort += 1
                 if r > 0.4:

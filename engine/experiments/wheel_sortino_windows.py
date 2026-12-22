@@ -26,7 +26,7 @@ sortino = lambda n: (r.rolling(n).mean() / r.clip(upper=0).pow(2).rolling(n).mea
     [float('inf'), -float('inf')], float('nan')).ffill()
 cross = lambda m: m & ~m.shift(1, fill_value=False)
 print('[all | 2020-22 | 2023+] cagr / sharpe / max dd')
-show = lambda name, e: print(f"  {name:44s} {f(e)} | {f(e[:'2022'])} | {f(e['2023':])}", flush=True)
+show = lambda name, e: print(f"  {name:44s} {f(e)} | {f(e[:'2022'])} | {f(e['2022-12-30':])}", flush=True)   # 2023+ from the 2022 year-end close
 show('final wheel 1.0x', run())
 rs = rsi(sortino(14), 14)
 for lo, hi in ((40, 60), (35, 65)):

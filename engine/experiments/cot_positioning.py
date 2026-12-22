@@ -25,9 +25,9 @@ def tstat(x, y):
     return b[0] / np.sqrt((e ** 2).sum() / (len(x) - 2) / ((x - x.mean()) ** 2).sum())
 
 
-def show(x):
+def show(x):   # 5-session blocks: 252 / 5 = 50.4 a year
     def one(s):
-        return f"CAGR {((1 + s).prod() ** (52 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 52 ** .5:.2f}"
+        return f"CAGR {((1 + s).prod() ** (50.4 / len(s)) - 1) * 100:+5.1f}% Shp {s.mean() / s.std() * 50.4 ** .5:.2f}"
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 
@@ -36,7 +36,7 @@ for code, tk in (('13874A', 'SPY'), ('209742', 'QQQ')):
     px = data.bars(tk, '2010-01-01').adj_close   # Polygon daily bars start 2016-12
     mon = (f.index + pd.Timedelta(days=6)).map(lambda t: px.index[px.index.searchsorted(t)] if px.index[0] <= t <= px.index[-1] else pd.NaT)
     p0 = px.reindex(mon).values
-    fw = {h: pd.Series([px.iloc[min(px.index.get_loc(t) + 5 * h, len(px) - 1)] if pd.notna(t) else np.nan for t in mon],
+    fw = {h: pd.Series([px.iloc[px.index.get_loc(t) + 5 * h] if pd.notna(t) and px.index.get_loc(t) + 5 * h < len(px) else np.nan for t in mon],
                        f.index) / p0 - 1 for h in (1, 4)}
     print(f"\n{tk} ({code}) {f.index[0]:%Y-%m}..{f.index[-1]:%Y-%m} weeks {len(f)}  buy-and-hold weekly {show(fw[1].dropna())}")
     for lab, g in GROUPS.items():

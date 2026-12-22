@@ -1,4 +1,4 @@
-"""GLD call-spread sleeve next to the final wheel: when GLD closes at a 30-session high (optionally only while a wheel
+"""GLD call-spread sleeve next to the final wheel: the session after GLD closes at a 30-session high (optionally only while a wheel
 put is open), buy the ~35 DTE call nearest spot at the ask and sell the same-expiry call nearest 1.05 x spot at the bid;
 close both 20 sessions later (long at the bid, short at the ask; intrinsic when unquoted). Non-overlapping. The sleeve
 spends `k` x wheel equity on the debit; its P&L is booked on the exit day (shortcut: no daily marks, so the sleeve's vol
@@ -21,7 +21,7 @@ for l in log:
         put_open[l[0]:pd.Timestamp(l[4])] = True
 g = bt.t['GLD']
 S = g.close.reindex(sess)
-high = S >= S.rolling(30).max()
+high = (S >= S.rolling(30).max()).shift(1, fill_value=False)   # high at the prior close: the spread is bought at d's close
 
 
 def leg(d, k, x):

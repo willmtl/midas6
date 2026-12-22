@@ -49,13 +49,12 @@ print(f"short ATM call {C.mean() * 100:+.2f}%/month; " + ", ".join(f"put {mm} {p
 
 
 def show(nm, r):
-    e = (1 + r).cumprod()
-    e.index = pd.to_datetime(e.index)
+    r = r.copy()
+    r.index = pd.to_datetime(r.index)
     out = []
     for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-        x = e[sl]
-        rr = r[e.index.isin(x.index)]
-        st = stats(x)
+        rr = r[sl]
+        st = stats(pd.concat([pd.Series(1.0, [rr.index[0] - pd.DateOffset(months=1)]), (1 + rr).cumprod()]))   # base 1: keep each slice's first month
         out.append(f"{st['cagr'] * 100:6.1f} / {rr.mean() / rr.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {nm:18s} {' | '.join(out)}", flush=True)
 

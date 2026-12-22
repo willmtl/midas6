@@ -122,7 +122,7 @@ def build():
     def miss_day(name, date, ndate):
         """first miss report in (date, ndate); None otherwise."""
         for rd in miss.get(name, []):
-            if date < rd < ndate:
+            if date < rd <= ndate:
                 return rd
             if rd >= ndate:
                 break
@@ -132,29 +132,29 @@ def build():
         """(month return, exited_this_month, cut_type). exact-day exits the close AFTER the print."""
         md = miss_day(name, date, ndate) if timing != "none" else None
         if md is None:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), False, None
         if timing == "monthend":
-            r = _ret_delist(px[name], date, ndate)          # eat the full month, then exit
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)          # eat the full month, then exit
             return (float(r) if r is not None and np.isfinite(r) else None), True, "monthend"
         # exact-day: exit at the first daily close strictly after the report date
         s = DCL.get(name)
         if s is None or len(s) == 0:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "fallback"
         k = s.index.searchsorted(md, side="right")
         if k >= len(s) or s.index[k] > ndate:
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "no_exit_day"
         p0 = s.asof(date)
         p1 = float(s.iloc[k])
         if not (np.isfinite(p0) and p0 > 0 and np.isfinite(p1) and p1 > 0):
-            r = _ret_delist(px[name], date, ndate)
+            r = _ret_delist(px[name], date, ndate, daily=stock_daily[name]["Close"] if name in stock_daily else None)
             return (float(r) if r is not None and np.isfinite(r) else None), True, "bad_px"
         return (p1 / p0 - 1), True, "exactday"
 
     def run(policy, max_hold, timing):
-        held = {}
+        held = {}; cut = set()                              # cut = exited on miss (last month) / max-hold: not re-picked now
         rets, spies, turns, hold_lens = [], [], [], []
         cut_ct = maxhold_ct = 0
         prev = set()
@@ -169,7 +169,7 @@ def build():
                 if policy == "rotate_1mo":
                     hold_lens.append(hm); continue
                 if hm >= max_hold:
-                    maxhold_ct += 1; hold_lens.append(hm); continue
+                    maxhold_ct += 1; hold_lens.append(hm); cut.add(t); continue
                 survivors[t] = pos                          # miss handled in realize()
             rep = {p["etf"] for p in survivors.values()}
             ranks = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
@@ -178,12 +178,12 @@ def build():
                     break
                 if etf in rep:
                     continue
-                pick = eligible(etf, date, set(survivors.keys()))
+                pick = eligible(etf, date, set(survivors.keys()) | cut)
                 if pick is None:
                     continue
                 survivors[pick] = {"entry_i": i, "entry_date": date, "etf": etf}
                 rep.add(etf)
-            held = survivors
+            held = survivors; cut = set()
             wsum = rr = 0.0; keep = {}
             for t, pos in held.items():
                 r, exited, ctype = realize(t, date, ndate, timing if policy == "cut_on_miss" else "none")
@@ -192,7 +192,7 @@ def build():
                 w = divweight(t, date)
                 wsum += w; rr += w * r
                 if exited:
-                    cut_ct += 1
+                    cut_ct += 1; cut.add(t)
                 else:
                     keep[t] = pos
             held = keep

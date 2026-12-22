@@ -222,8 +222,9 @@ def _year_key(kind, tk, year):
     if year < dt.date.today().year:
         return f"{kind}/{tk}/{year}"
     day = f"{year}_{dt.date.today():%Y%m%d}"
+    built = any((ROOT / kind / tk).glob(f"{day}*.parquet"))   # drop old copies only once today's exists: a failed refetch keeps them
     for old in (ROOT / kind / tk).glob(f"{year}_*.parquet"):
-        if not old.stem.startswith(day):
+        if built and not old.stem.startswith(day):
             old.unlink()
     return f"{kind}/{tk}/{day}"
 
@@ -249,7 +250,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     def build():
         days = bars(tk, f"{year}-01-01", min(f"{year}-12-31", str(dt.date.today() - dt.timedelta(days=1)))).index   # settled sessions; a fixed end cached the first fetch forever
         def one(d):                                              # per-day cache: a dropped fetch resumes
-            return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}", lambda: fetch(d))
+            return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}" + (f"_dte{max_dte}" if max_dte != 60 else ""), lambda: fetch(d))
         def fetch(d):
             for sym, _, _ in _segments(tk, d.date(), d.date()):
                 q = lambda exp: _theta_call(lambda c: _chain_frame(c.option_history_quote(
@@ -288,7 +289,7 @@ def open_interest(tk, year, max_dte=60):
     build = lambda: _monthly(tk, year, lambda c, sym, a, b: c.option_history_open_interest(
         symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "open_interest",
         ["date", "expiration", "strike", "right", "open_interest"])
-    df = _cached(_year_key("open_interest", tk, year), build)
+    df = _cached(_year_key("open_interest", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "open_interest": float})
 
 

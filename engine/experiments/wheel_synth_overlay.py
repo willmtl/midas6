@@ -44,6 +44,7 @@ for m in (1.422, 1.0):
     e = sim(m, True, START)
     grid = {L: sim(m, True, START, lev=L) for L in np.round(np.arange(1.0, 3.01, 0.25), 2)}
     dds, cg = np.array([-dd(g) for g in grid.values()]), np.array([cagr(g) for g in grid.values()])
+    o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
     print(f"m {m}: wheel 1999-2026 {st(e)} | " + ' | '.join(f"{lb} dd {dd(e[a:b]) * 100:.1f}" for lb, a, b in PERIODS))
     print("  cagr / sharpe / max dd 1999-2026 | max dd dot-com, GFC, 2020-03+ | edge vs levered wheel at same DD")
     for name, (n, legs) in STRUCT.items():

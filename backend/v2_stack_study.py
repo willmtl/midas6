@@ -107,12 +107,12 @@ def build():
             if not g:
                 continue
             pick = min(g, key=lambda h: pb.loc[date, h])
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick)) and adsl.get(pick) > 0 and pr3.get(pick) < 0)
             vv = vol6.loc[date, pick]
-            ivw = 1.0 / max(float(vv), 0.02) if pd.notna(vv) and vv > 0 else 1.0
+            ivw = 1.0 / max(float(vv), 0.02) if pd.notna(vv) and vv > 0 else np.nan
             allpicks.append((pick, float(r), is_div, ivw))
         if not allpicks:
             continue
@@ -123,7 +123,7 @@ def build():
             if not (_available_at(px[t], date) and bool(ni.loc[date, t] < 0)
                     and pd.notna(dvol.loc[date, t]) and dvol.loc[date, t] >= 5e6):
                 continue
-            dr = _ret_delist(px[t], date, ndate)
+            dr = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
             if dr is not None and np.isfinite(dr):
                 drs.append(float(dr))
         distress_ret = float(np.mean(drs)) if drs else 0.0
@@ -136,7 +136,8 @@ def build():
         c_ = 0.0 if bear else b                                         # C: top5 + bear gate
         core_d = 0.0 if bear else b
         d_ = (1 - W_DISTRESS) * core_d + W_DISTRESS * distress_ret      # D: + 15% distressed (gated core)
-        e_top10_iv = wsum(top10, [p[3] * (2.0 if p[2] else 1.0) for p in top10])   # top10 inv_vol*div_2x
+        iv_med = np.nanmedian([p[3] for p in top10]) if any(np.isfinite(p[3]) for p in top10) else 1.0   # no 6m vol yet: median weight, not 1.0 vs ~1/vol
+        e_top10_iv = wsum(top10, [(p[3] if np.isfinite(p[3]) else iv_med) * (2.0 if p[2] else 1.0) for p in top10])   # top10 inv_vol*div_2x
         core_e = 0.0 if bear else e_top10_iv
         e_ = (1 - W_DISTRESS) * core_e + W_DISTRESS * distress_ret      # E: Sharpe path + bear + distress
         A.append(a); B.append(b); C.append(c_); D.append(d_); E.append(e_)

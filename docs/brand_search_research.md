@@ -56,7 +56,7 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
 - `history`: a week without a related-queries widget burned proxy requests every run; now stored as `none`.
 - `backfill` counted only weeks with stored non-trending videos as done: all-music weeks (nothing stored) were
   refetched every run (101 quota units each). Now a `BackfilledWeek` table (migration 0004).
-- `interest`: each fetch rescales the 5-year series; older weeks kept the old scale. Now replaces the term's series.
+- `interest`: each fetch rescales the 5-year series; older weeks kept the old scale. Now older weeks are rescaled by the overlap with the new fetch (main's fix, kept at merge 2026-12-22).
 - Music: category 10 was filtered, but artists upload under Entertainment etc. `youtube.api.is_music` (bracketed
   Official Video/Audio/Lyric tags, VEVO channels; reaction videos kept) now filters trending, Kaggle import and
   backfill. 348 stored music videos (+2,041 trending rows) deleted; backup

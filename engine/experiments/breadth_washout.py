@@ -44,7 +44,7 @@ mon = c.index.to_period('M')
 
 br = (c > c.rolling(50).mean()).where(live & c.rolling(50).count().ge(50)).mean(1)
 qc = data.bars('QQQ', '2016-01-01').adj_close.reindex(c.index).ffill()
-vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].reindex(c.index).ffill()
+vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].reindex(c.index).ffill().shift()   # prior close: VIX closes at 16:15, after the 16:00 signal
 dv = (c * P['v'].reindex(c.index)).where(live).rolling(20).mean()
 lead = dv.rank(axis=1, ascending=False) <= 50
 print(f"breadth from {br.dropna().index[0].date()}: median {br.median():.0%}, days < 28%: {(br < 0.28).mean():.1%}")

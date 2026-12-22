@@ -1,7 +1,7 @@
 """Sector sleeve that buys stocks: when the sector rule (sleeve_sectors.py) takes a sector, buy its cheapest stock(s) by
 price-to-book instead of the ETF, picked at entry and held while the sector is held. Point in time: holdings from SEC
 N-PORT (engine/.cache/nport_rosters.json, copy of .data/nport_rosters.json, used 60 days after the quarter end), book
-value and shares from FinancialReport on avail_date, split-adjusted Candle closes (dividends excluded).
+value and shares from FinancialReport on avail_date, P/B on the as-traded price (price_basis), returns on adjusted Candle closes.
 Run: deck-stack exec backend -- sh -c 'cd /app && PYTHONPATH=/app:/app/backend python engine/experiments/sleeve_sector_value.py'"""
 import os, json
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
@@ -18,7 +18,8 @@ C = pd.DataFrame(rows, columns=['t', 'd', 'c']).assign(d=lambda x: pd.to_datetim
 fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=list(C.columns), shares_outstanding__gt=0).values_list('ticker', 'avail_date', 'shares_outstanding', 'total_equity')),
                   columns=['t', 'a', 'sh', 'eq']).assign(a=lambda x: pd.to_datetime(x.a)).dropna().sort_values('a').drop_duplicates(['t', 'a'], keep='last')
 asof = lambda col: fr.pivot_table(col, 'a', 't').reindex(sess.union(fr.a.unique())).ffill().reindex(sess)
-PB = C * asof('sh') / asof('eq').where(lambda x: x > 0)   # price-to-book, positive equity only
+from price_basis import as_traded_close   # as-traded price: split-adjusted C x as-reported shares makes future splitters look cheap
+PB = as_traded_close(C) * asof('sh') / asof('eq').where(lambda x: x > 0)   # price-to-book, positive equity only
 # shortcut: bad candle prints can fake a huge daily move; capped at +-50%, delisted days earn 0
 RA = pd.concat([R, C.pct_change(fill_method=None).clip(-0.5, 0.5).fillna(0)], axis=1)
 print(f'rosters {len(TK)} tickers, {C.shape[1]} with candles, {PB.notna().any().sum()} with P/B')

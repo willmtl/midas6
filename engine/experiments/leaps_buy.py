@@ -39,13 +39,13 @@ def trades(tk, dd, strike, exit_dte, tp, dte=365, lowvol=False, sl=0, recover=Fa
         d, f = sess[i], sess[i + 1]
         if not (force or (sig.get(d, False) and top(d))):
             i += 1; continue
-        ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call")}, close=S)
+        ns = types.SimpleNamespace(chain={f: chain_day(tk, f, "call")}, close=S, tk=tk, divs={})   # shortcut: tree IVs without dividends
         mode, x = strike
         delta = x if mode == "delta" else 0.5
         row = pick(Ticker._surface(ns, f, "C", leaps_dip.rate.asof(f)), delta, dte, (delta - 0.15, delta + 0.15), COSTS,
                    mode, None if mode == "delta" else x)
         if row is None:
-            i += 1; continue
+            force = False; i += 1; continue                 # a failed roll must not stay forced
         k, exp, cost = row.strike, row.expiration, (row.bid + row.ask) / 2 if mid else row.ask
         end = min(exp, sess[-1])
         life = [g for g in sess if f <= g <= end]

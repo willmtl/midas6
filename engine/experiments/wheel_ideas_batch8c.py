@@ -40,7 +40,7 @@ from engine.experiments import wheel_batch4 as B
 SRC = B.SRC
 REP = [("        if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day\n",
         '''        if SKX is not None and short and short["right"] == "P" and SKX.get(d, False) and i + 1 < len(sess) and sess[i + 1] not in t.splits:
-            qf = quote(t, bt, sess[i + 1], short)
+            qf = fquote(t, bt, sess[i + 1], short)
             if qf is not None:
                 cash -= px(qf) * 100 * short["n"]; short = None; cool = i + 1 + SKW; log.append((d, "skew exit"))
         if short is None and i + 1 < len(sess) and sess[i + 1] not in t.splits:   # no fills on a split day
@@ -124,7 +124,7 @@ def idea_skew():
     for q in (0.80, 0.90, 0.95):
         sig = (ds > ds.rolling(252, 60).quantile(q)) & (da < da.rolling(252, 60).median())
         sig = sig.reindex(SESS).fillna(False)
-        pre = sell & sig.rolling(5).max().astype(bool).shift(1, fill_value=False).reindex(SESS)
+        pre = sell & sig.rolling(5, min_periods=1).max().astype(bool).shift(1, fill_value=False).reindex(SESS)
         print(f"  q {q:.2f}: signals {sig.sum():3d}; next 5 after signal {f5[sig].mean() * 100:+.2f}% P(<= -3%) {sell[sig].mean() * 100:.1f}%; "
               f"-3% weeks preceded by a signal {pre.sum()}/{sell.sum()} ({pre.sum() / max(sell.sum(), 1) * 100:.0f}%) vs base rate "
               f"{(1 - (1 - sig.mean()) ** 5) * 100:.0f}%")

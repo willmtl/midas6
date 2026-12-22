@@ -25,13 +25,15 @@ def stat(r):
     return {"n_mo": len(r), "total_pct": round(float((eq - 1) * 100)),
             "cagr_pct": round(float((eq ** (1 / yrs) - 1) * 100), 1) if eq > 0 else -100.0,
             "sharpe": round(float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0, 2),
-            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100), 1)}
+            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1.0) - 1).min() * 100), 1)}
 
 
 def main():
     flag = ser_from(json.load(open("/app/.data/studies/flagship_history.json")).get("monthly_net"))
     book2, _ = book2_series()
     fda = ser_from(json.load(open("/app/.data/studies/fda_book.json")).get("orig", {}).get("_monthly"))
+    # fda _monthly is labelled by HOLDING month (daily resample ME); flagship/book2 by FORMATION month (label M = M+1 return)
+    fda.index = fda.index - pd.offsets.MonthEnd(1)
 
     idx = flag.index                                  # rebalance grid = flagship months
     F = flag.reindex(idx)

@@ -98,7 +98,7 @@ def build():
         }
         ok = False
         for k in profiles:
-            rr = [_ret_delist(px[t], date, ndate) for t in screens[k]]
+            rr = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in screens[k]]
             rr = [float(x) for x in rr if x is not None and np.isfinite(x)]
             if rr:
                 port[k].append(float(np.mean(rr))); nnm[k].append(len(rr)); ok = True

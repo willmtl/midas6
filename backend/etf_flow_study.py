@@ -72,8 +72,11 @@ def build():
         print("No ETFFlow data yet — run fetch_etf_flows.py --run first.", flush=True)
         return None
     cov = shares.notna().any().sum()
+    sp = price_basis.refresh_splits(list(shares.columns))   # ETF splits multiply shares_out: put all months on today's basis
+    shares = shares * pd.DataFrame({t: price_basis._future_split_factor(sp.get(t, {}), midx) for t in shares.columns})
     flow_1m = shares.pct_change()
     flow_3m = shares.pct_change(3)
+    f0 = flow_3m.dropna(how="all").index.min()   # every arm runs from here: same window as the flow arms
     print(f"months {len(midx)} | ETFs with flow data {cov}/{len(etf_tk)} | "
           f"flow rows span {shares.dropna(how='all').index.min().date()}..{shares.dropna(how='all').index.max().date()}",
           flush=True)
@@ -109,6 +112,8 @@ def build():
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
             date, ndate = midx[i], midx[i + 1]
+            if date < f0:
+                continue
             sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
             if not np.isfinite(sp):
                 continue
@@ -125,7 +130,7 @@ def build():
                 if not p:
                     continue
                 held.add(p); n += 1
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = weight_fn(etf, date) if weight_fn else 1.0

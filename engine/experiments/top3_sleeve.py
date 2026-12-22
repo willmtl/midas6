@@ -20,7 +20,7 @@ C = pd.DataFrame({k: b.close for k, b in B.items()}).reindex(sess).ffill()
 RSI = A.apply(ind.rsi); RM = RSI.rolling(14).mean()
 up = lambda a, b: (a > b) & (a.shift(1) <= b.shift(1))
 G = D > 0
-N = up(RSI, RM).astype(int).rolling(3).max().astype(bool) & (RSI > RM) & G   # crossed up in the last 3 sessions, still above, green DD
+N = up(RSI, RM).astype(int).rolling(3, min_periods=1).max().astype(bool) & (RSI > RM) & G   # crossed up in the last 3 sessions, still above, green DD
 X = ~G & up(-RSI, -RM)   # red DD and RSI crosses down its MA the same day
 
 cash, held, sig, eq, trades = SLEEVE, {}, (set(), set()), [], []   # held: name -> [units of adj_close, entry date, entry close]

@@ -18,7 +18,7 @@ BASE = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-
 
 def _quarters(start_year):
     # Up to a safe upper bound; missing future quarters just 404 and are skipped.
-    for y in range(start_year, 2027):
+    for y in range(start_year, datetime.now().year + 1):
         for q in range(1, 5):
             yield f"{y}q{q}"
 

@@ -84,7 +84,7 @@ for name, d, a in (("no add", 0, 0),):
             for _, g in rf.groupby(mid):
                 e = (1 + g).cumprod()
                 ref = e.cummax().clip(lower=1) if kind == "trail" else 1.0
-                hit = (e / ref - 1 <= -s).shift(1, fill_value=False).cummax()
+                hit = (e / ref - 1 <= -s).shift(2, fill_value=False).cummax()   # breach seen at close t, exit at close t+1
                 out.append(g.where(~hit, 0.0))
             books[f"stop {kind} {int(s * 100)}%"] = pd.concat(out).reindex(rf.index).fillna(0)
     for nm, r in books.items():

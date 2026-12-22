@@ -14,7 +14,8 @@ ws = pd.DatetimeIndex(bt.sessions)
 e = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))[0].reindex(ws)
 rw = e.pct_change().fillna(0)['2021':]
 df = pd.read_parquet(f'/app/engine/.cache/{sys.argv[1]}.parquet')
-f = lambda r: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats((1 + r).cumprod()))
+eq = lambda r: pd.concat([pd.Series([1.0], [r.index[0] - pd.Timedelta(days=1)]), (1 + r).cumprod()])   # base 1.0 before day one, so its return counts
+f = lambda r: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(eq(r)))
 row = lambda k, r: print(f"{k:34s} {f(r)} | {f(r[:'2023'])} | {f(r['2024':])}")
 print('[all 2021+ | IS <=2023 | OOS 2024+] cagr / sharpe / max dd')
 row('final wheel', rw)

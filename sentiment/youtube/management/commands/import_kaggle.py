@@ -46,8 +46,7 @@ class Command(BaseCommand):
                             published_at=published, title=r["title"], channel=r.get("channel_title") or r["channelTitle"],
                             description=desc.replace("\\n", "\n") if "publish_time" in r else desc, views=views,
                             tags="" if r["tags"].lower() == "[none]" else r["tags"].replace('"', ""))
-            Video.objects.bulk_create(videos.values(), batch_size=2000, update_conflicts=True, unique_fields=["video_id"],
-                                      update_fields=["title", "description", "channel", "views", "tags"])
+            Video.objects.bulk_create(videos.values(), batch_size=2000, ignore_conflicts=True)   # stored videos keep their newer data (views) over the 2018/2020 dump
             Trending.objects.bulk_create(
                 (Trending(video_id=v, region=region, date=d, views=n) for v, d, n in rows),
                 batch_size=5000, ignore_conflicts=True)

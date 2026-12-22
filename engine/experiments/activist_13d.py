@@ -91,12 +91,14 @@ def run(e, form, shift, side, cut, nf=None):
         for hold in (5, 21, 63):
             r = side * book(y, hold, sess, cl, op)
             books[(size, hold)] = r
-            a_, b_ = stats((1 + r[:cut].loc[r[:cut].ne(0).idxmax():]).cumprod()), stats((1 + r[pd.Timestamp(cut) + pd.Timedelta(days=1):]).cumprod())
+            # cumprod from the session before each slice so stats() (base = first level) keeps the slice's first return
+            ri = r[:cut]
+            a_, b_ = stats((1 + ri.iloc[max(ri.ne(0).values.argmax() - 1, 0):]).cumprod()), stats((1 + r.iloc[len(ri) - 1:]).cumprod())
             rows.append(dict(size=size, hold=hold, n=len(y), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                              oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy[pd.Timestamp(cut) + pd.Timedelta(days=1):]).cumprod())
+    m = stats((1 + spy.iloc[len(spy[:cut]) - 1:]).cumprod())
     print(f"SPY after {cut}: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}")
     return books, spy, e
 

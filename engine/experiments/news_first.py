@@ -16,7 +16,7 @@ def main(side=1):
     n = n.assign(filed=(t - pd.Timedelta(hours=9, minutes=25)).dt.normalize()).sort_values("filed")
     d = n.drop_duplicates(["ticker", "filed"])[["ticker", "filed"]]
     gap = d.groupby("ticker").filed.diff().dt.days
-    e = d[(gap > 90) & (d.filed >= "2021-09-01")]
+    e = d[(gap.isna() | (gap > 90)) & (d.filed >= "2021-09-01")]
     activist_13d.main("first news after 90d", 0, side, "2023-12-31", e)
 
 

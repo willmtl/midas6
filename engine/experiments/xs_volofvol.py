@@ -45,6 +45,8 @@ rv = r.where(live).groupby(mon).std()
 SIGS = {'vol-of-vol 12m (Q5 = high)': rv.rolling(12, min_periods=10).std() / rv.rolling(12, min_periods=10).mean(),
         'realized vol 1m (control)': rv}
 nxt = (1 + r).groupby(mon).prod() - 1
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    nxt = nxt.iloc[:-1]
 nxt = nxt.where(live.groupby(mon).last()).shift(-1)
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

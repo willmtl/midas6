@@ -74,7 +74,7 @@ def main():
         s = cand.get(tk)
         if s is None:
             continue
-        pr = s[(s.index > bd) & (s.index <= nd)].pct_change().dropna()
+        pr = pd.concat([s[s.index <= bd].iloc[-1:], s[(s.index > bd) & (s.index <= nd)]]).pct_change().dropna()   # base = buy close
         if len(pr) < 3:
             continue
         key = str(bd.date())

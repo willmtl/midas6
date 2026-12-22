@@ -1,5 +1,5 @@
 """Option-income ETFs held vs their underlying, dividends reinvested on the ex-date. Each pair is measured over the
-ETF's own life (from its first bar), then everyone again on the wheel window (2020-03-02+) where data allows.
+ETF's own life (from its first bar), then everyone again on the wheel window (2020-03-02+, based at the 2020-02-28 close) where data allows.
 Total return from the split-adjusted close plus the cash dividend rescaled by adj_close/close (YieldMax reverse splits).
 Price-only CAGR shows NAV erosion: what is left if every distribution is spent.
   deck-stack exec backend -- python -m engine.experiments.income_etfs"""
@@ -37,8 +37,8 @@ if __name__ == "__main__":
         rows += [row(etf, tr, px, y) | {"pair": etf},
                  row(und, *(s[t0:] for s in series[und][:2]), series[und][2]) | {"pair": etf}]
     own = pd.DataFrame(rows)
-    w = pd.DataFrame([row(tk, tr["2020-03-02":], px["2020-03-02":], y) for tk, (tr, px, y) in series.items()
-                      if tr.index[0] <= pd.Timestamp("2020-03-02")]).sort_values("cagr", ascending=False)
+    w = pd.DataFrame([row(tk, tr["2020-02-28":], px["2020-02-28":], y) for tk, (tr, px, y) in series.items()
+                      if tr.index[0] <= pd.Timestamp("2020-02-28")]).sort_values("cagr", ascending=False)
     pct = {c: "{:.1%}".format for c in ("cagr", "price_cagr", "max_dd", "ttm_yield")} | {"sharpe": "{:.2f}".format}
     print("Own life (ETF row, then its underlying over the same dates):\n", own.to_string(index=False, formatters=pct))
     print("\nWheel window 2020-03-02+:\n", w.to_string(index=False, formatters=pct))

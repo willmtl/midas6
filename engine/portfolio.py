@@ -3,6 +3,7 @@ interest, commissions. Every cash movement is a ledger row (rolls are a close ro
 netted). Hard rules enforced here, not in strategies: no naked calls, puts fully cash-secured, no
 leverage (cash never < 0)."""
 from dataclasses import dataclass
+from math import isfinite
 
 MULT = 100
 
@@ -52,6 +53,8 @@ class Portfolio:
 
     # ---- stock ----
     def buy(self, day, tk, n, px):
+        if not isfinite(n) or not 0 < px < float("inf"):
+            raise ValueError("invalid stock price")
         fee = self._stock_fee(n)
         if n <= 0 or n * px + fee > self.free_cash() + 1e-6:
             raise ValueError(f"buy {tk} x{n}: insufficient uncommitted cash")
@@ -62,8 +65,8 @@ class Portfolio:
 
     def sell(self, day, tk, n, px, kind="sell"):
         held = self.shares.get(tk, 0)
-        if n <= 0 or n > held - self.covered_shares(tk):
-            raise ValueError(f"sell {tk} x{n}: would uncover short calls or exceed holdings")
+        if not isfinite(n) or n <= 0 or n > held - self.covered_shares(tk) or not 0 < px < float("inf"):
+            raise ValueError(f"sell {tk} x{n}: would uncover short calls, exceed holdings, or no price")
         cost = self.basis[tk] * n / held
         self._book(day, kind, tk, n * px, qty=-n, px=px, realized=n * px - cost)
         self._book(day, "fee", tk, -self._stock_fee(n))
@@ -72,7 +75,8 @@ class Portfolio:
 
     # ---- options ----
     def sell_option(self, day, tk, right, strike, expiration, qty, bid, tag=""):
-        if qty <= 0 or bid <= 0:
+        if (right not in ("P", "C") or not 0 < qty or not isfinite(qty) or int(qty) != qty
+                or not 0 < strike < float("inf") or not 0 < bid < float("inf")):
             raise ValueError("bad option order")
         if right == "P" and strike * qty * MULT > self.free_cash() + 1e-6:
             raise ValueError(f"put {tk} {strike}: not cash-secured")
@@ -83,6 +87,8 @@ class Portfolio:
         self.shorts.append(Short(tk, right, strike, expiration, qty, bid, day, tag))
 
     def buy_back(self, day, short, ask):
+        if not 0 <= ask < float("inf") or short not in self.shorts:
+            raise ValueError("invalid buyback quote or closed position")
         pnl = (short.premium - ask) * short.qty * MULT
         self._book(day, "buyback_" + short.right, short.tk, -ask * short.qty * MULT, qty=short.qty,
                    strike=short.strike, px=ask, realized=pnl)
@@ -94,6 +100,8 @@ class Portfolio:
         (OCC auto-exercise), else expires worthless. spot: tk -> raw close."""
         for s in [s for s in self.shorts if s.expiration <= day]:
             S = spot[s.tk]
+            if S != S:                                                 # no bar today: settle on the next one, not as worthless
+                continue
             if (s.right == "P" and S < s.strike - 0.005) or (s.right == "C" and S > s.strike + 0.005):
                 self.assign(day, s, S)
             else:
@@ -131,17 +139,23 @@ class Portfolio:
             self._book(day, "interest", "", self.cash * annual_rate * days / 365)
 
     def split(self, day, tk, ratio):
+        if not 0 < ratio < float("inf"):
+            raise ValueError("invalid split ratio")
         if self.shares.get(tk):
             self.shares[tk] = int(round(self.shares[tk] * ratio))
             self.ledger.append(dict(day=day, kind="split", tk=tk, amount=0.0, cash=self.cash, ratio=ratio))
 
     # ---- marking ----
-    def value(self, spot, opt_ask):
-        """Mark to market. opt_ask(short) -> executable buyback price (ask); intrinsic if no quote."""
-        v = self.cash + sum(n * spot[t] for t, n in self.shares.items() if n)
+    def marks(self, spot, opt_ask):
+        """Per-ticker stock and signed short values, using intrinsic for absent quotes."""
+        result = {tk: (n * spot[tk], 0.0) for tk, n in self.shares.items() if n}
         for s in self.shorts:
-            a = opt_ask(s)
-            if a is None:
-                a = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
-            v -= a * s.qty * MULT
-        return v
+            stock, options = result.get(s.tk, (0.0, 0.0))
+            ask = opt_ask(s)
+            if ask is None or not isfinite(ask) or ask < 0:
+                ask = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
+            result[s.tk] = (stock, options - ask * s.qty * MULT)
+        return result
+
+    def value(self, spot, opt_ask):
+        return self.cash + sum(stock + options for stock, options in self.marks(spot, opt_ask).values())

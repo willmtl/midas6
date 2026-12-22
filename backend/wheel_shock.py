@@ -110,6 +110,8 @@ def fetch_trigger(tk, trig, sig, close):
                       key=lambda e: abs((dt.date.fromisoformat(e) - td).days - dte))
         exp = exps[0]
         cands = [c for c in contracts if c["expiration_date"] == exp]
+        if pd.Timestamp(exp) > close.index[-1]:   # expiry past the data: asof would book the last close
+            continue
         try:
             underK = float(close.asof(pd.Timestamp(exp)))
         except Exception:
@@ -211,7 +213,7 @@ def _v2_structures(df, fr=0.02):
         intrinsic = max(0.0, K - underK_exp)
         for H in HORIZONS:
             ch = c.asof(pd.Timestamp(r.date) + pd.Timedelta(days=H))
-            if pd.isna(ch):
+            if pd.isna(ch) or pd.Timestamp(r.date) + pd.Timedelta(days=H) > c.index[-1]:   # horizon past the data
                 continue
             ch = float(ch)
             buy_dip = ch / spot - 1.0

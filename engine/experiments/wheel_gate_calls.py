@@ -21,6 +21,7 @@ ERAS = {'2020-21': slice(None, '2021-12-31'), '2022': slice('2022', '2022'), '20
 
 grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 base = overlay([], 1)
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 edge = lambda g: (lambda s: s['cagr'] - np.interp(-s['max_dd'], dds, cg))(stats(g))

@@ -5,7 +5,7 @@ from engine import tv
 src = open('engine/experiments/wheel_gates10.py').read()
 exec(src[:src.index('C = {')])
 vv = tv.bars('CBOE:VVIX').close.pipe(lambda s: s.set_axis(s.index.normalize())).reindex(sess).ffill()   # fetch: deck-stack exec tv -- /repo/tv/tv_fetch.js CBOE:VVIX D 2000
-r = (vv / data.fred('VIXCLS').reindex(sess).ffill())
+r = vv / tv.bars('CBOE:VIX').close.pipe(lambda s: s.set_axis(s.index.normalize())).reindex(sess).ffill()   # same-close VIX (FRED VIXCLS posts a day late)
 C = {'VVIX > 1y median': nan(med(vv), vv.rolling(252, min_periods=126).median()),
      'VVIX/VIX > 1y median': nan(med(r), r.rolling(252, min_periods=126).median()),
      'VVIX > 110': nan(vv > 110, vv),

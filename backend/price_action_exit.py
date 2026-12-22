@@ -12,7 +12,7 @@ def trade(t, e, j, rule):
         return None
     E = o[s] if j < 0 else c[s + j]; a = s if j < 0 else s + j + 1   # first day held overnight-to-close
     best = E
-    for n in range(a, s + max(j, 0) + 21):
+    for n in range(a, a + 21):                                      # 21 held days for both entry timings
         if h[n] >= E * 1.2 and n > (s + j if j >= 0 else s - 1):
             return n, max(.2, o[n] / E - 1) if o[n] >= E * 1.2 else .2, E
         best = max(best, c[n])

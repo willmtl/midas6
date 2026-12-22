@@ -34,6 +34,8 @@ calls = [l for l in log if l[1] == 'sold C']
 for nm in ('long call +2%', 'long call +3%', 'overwrite 2/3'):
     pnl, n, paid = pd.Series(0.0, sess), 0, []
     for d, _, k, bid, x in calls:
+        if pd.Timestamp(x) > sess[-1]:                # expiry past the data: not settled at the last close
+            continue
         xs = sess[sess <= pd.Timestamp(x)][-1]
         if nm.startswith('long'):
             s = t.surface(d, 'C', bt.rate.get(d, 0)); s = s[s.expiration == x] if s is not None else None

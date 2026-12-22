@@ -12,6 +12,7 @@ def main():
     _, M = picks()
     base = pd.Series({m["date"]: m["basket_ret"] for m in M})
     base.index = pd.to_datetime(base.index)
+    ND = {pd.Timestamp(m["date"]): pd.Timestamp(m["ndate"]) for m in M}
     n = pd.Series({pd.Period(m, "M"): month(m)[["t", "title"]].drop_duplicates().shape[0]
                    for m in map(str, pd.period_range("2021-06", pd.Timestamp.today().to_period("M") - 1, freq="M"))})
     # formation at month end d: last complete month is d's month itself (picks at the close), use it
@@ -25,9 +26,10 @@ def main():
             lv = 1 + (H - 1) * on.astype(float)
             for nm, l in ((f"{rule} {H}x", lv), (f"const {lv.mean():.2f}", lv * 0 + lv.mean())):
                 r = (l * base - (l - 1) * .06 / 12).dropna()
+                rr = r.set_axis(r.index.map(ND))   # realised at ndate; windows by realisation date
                 for per, sl in (("IS", slice("2021-07", "2023-12")), ("OOS", slice("2024-01", None))):
-                    x = r[sl]
-                    s = stats((1 + x).cumprod())
+                    x = rr[sl]   # equity from the prior close (formation date of the first month, base 1.0)
+                    s = stats(pd.concat([pd.Series([1.0], [r.index[rr.index.get_loc(x.index[0])]]), (1 + x).cumprod()]))
                     rows.append(dict(rule=nm, per=per, cagr=s["cagr"], sh=x.mean() / x.std() * 12 ** .5, dd=s["max_dd"]))
     print(pd.DataFrame(rows).pivot(index="rule", columns="per").to_string(float_format=lambda v: f"{v:+.2f}"))
 

@@ -59,8 +59,9 @@ def main():
             intra.append((np.nan, np.nan)); continue
         b = b["close"]
         b.index = b.index.tz_localize(None) if b.index.tz is not None else b.index
-        p0 = b[b.index <= t].iloc[-1]
-        intra.append((b[b.index <= t + pd.Timedelta(minutes=60)].iloc[-1] / p0 - 1, b.iloc[-1] / p0 - 1))
+        # index = bar START: a bar is closed (its close known) at start + 5 min
+        p0 = b[b.index <= t - pd.Timedelta(minutes=5)].iloc[-1]
+        intra.append((b[b.index <= t + pd.Timedelta(minutes=55)].iloc[-1] / p0 - 1, b.iloc[-1] / p0 - 1))
     ev["i60"], ev["i_close"] = zip(*intra)
     base = pd.DataFrame({"r1": r1, "r5": r5}).loc[ev.day.min():]
     pd.set_option("display.width", 200, "display.max_colwidth", 110, "display.max_rows", 400)

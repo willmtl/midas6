@@ -55,7 +55,7 @@ def run(names, fund, qqq, label):
                     continue
                 pk, live = picks(px, ret, qr, day, peak, fund); i = px.index.get_loc(day)
                 for h in HOLDS:
-                    j = px.index.get_loc(end) if h == "end" else min(i + h, len(px) - 1)
+                    j = min(px.index.get_loc(end) + 1, len(px) - 1) if h == "end" else min(i + h, len(px) - 1)
                     r = px[live].iloc[j] / px[live].iloc[i] - 1
                     rows.append(dict(dd=dd, kind=kind, day=day.date(), hold=h, ew=r.mean(), qqq=qqq.iloc[j] / qqq.iloc[i] - 1,
                                      **{k: r[v] for k, v in pk.items()}, **{f"{k}_tk": v for k, v in pk.items()}))

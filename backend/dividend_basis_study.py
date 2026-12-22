@@ -6,8 +6,8 @@ tilt that could nudge them up the ranking vs a pure price-momentum read. Test wh
 the SIGNAL changes selection / performance. Returns stay TOTAL-RETURN (you DO earn dividends -- price-only
 returns would just be mechanically lower and less honest); only the ranking basis changes.
 
-price-only (dividend-excluded, split-included) ETF close = yfinance auto_adjust=False raw Close / future-split
-factor (same split back-adjust price_basis uses). total-return close = yfinance Adj Close. Both from ONE pull so
+price-only (dividend-excluded, split-included) ETF close = yfinance auto_adjust=False raw Close (yfinance
+already split-adjusts it). total-return close = yfinance Adj Close. Both from ONE pull so
 the ONLY difference between arms is dividend inclusion. Stock picks + TR stock returns come from the DB, identical
 across arms -- this isolates the ranking-basis effect.
 -> BacktestResult[dividend_basis] + JSON.
@@ -46,7 +46,6 @@ def fetch_etf_price_bases(etf_tk):
     """Return (tr_monthly, pr_monthly) DataFrames [month-end x etf] from ONE yfinance pull.
     tr = Adj Close (dividend+split adjusted). pr = raw Close split-adjusted only (dividends excluded)."""
     import yfinance as yf
-    splits = price_basis.refresh_splits(etf_tk)
     raw = yf.download(etf_tk, period="6y", auto_adjust=False, progress=False, group_by="ticker", threads=True)
     tr, pr = {}, {}
     for t in etf_tk:
@@ -61,16 +60,7 @@ def fetch_etf_price_bases(etf_tk):
         if adj.empty or rawc.empty:
             continue
         tr[t] = adj
-        # split-adjust the raw close: divide by product of split ratios STRICTLY AFTER each date
-        sm = splits.get(t, {})
-        if sm:
-            items = sorted((pd.Timestamp(d), float(r)) for d, r in sm.items())
-            fac = pd.Series(1.0, index=rawc.index)
-            for d, r in items:
-                fac[rawc.index > d] *= r
-            pr[t] = rawc / fac
-        else:
-            pr[t] = rawc
+        pr[t] = rawc                              # yfinance raw Close is already split-adjusted (only dividends excluded)
     tr_df = pd.DataFrame(tr); pr_df = pd.DataFrame(pr)
     tr_m = tr_df.resample("ME").last()
     pr_m = pr_df.resample("ME").last()
@@ -161,7 +151,7 @@ def build():
                 if not p:
                     continue
                 held.add(p); picked.append((etf, p))
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = wt(p, date); wsum += w; rr += w * float(r)
@@ -218,7 +208,7 @@ def build():
         "sectors_lifted_by_dividends": {name_of.get(e, e): round(float(s), 2) for e, s in top_dn.items()},
         "verdict": verdict,
         "caveat": "ETF price bases from a fresh yfinance pull (6y, auto_adjust=False); TR=Adj Close, price-only=raw "
-                  "Close split-adjusted via cached splits. Stock picks + returns from DB (total-return), identical "
+                  "Close (yfinance already split-adjusts it). Stock picks + returns from DB (total-return), identical "
                   "across arms, so this isolates the SIGNAL basis only. Not a price-only-RETURNS test (that would "
                   "just subtract the picks' yield and is less honest for performance). PIT, no fees, survivorship.",
     }

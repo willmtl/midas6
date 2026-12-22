@@ -41,7 +41,8 @@ print(f"universe {len(universe)} (covered {len(covered)} + delisted {len(deliste
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"])
 spy["date"] = pd.to_datetime(spy["date"]); spy = spy.set_index("date")["close"].astype(float).sort_index()
-cal = spy.index[spy.index >= pd.Timestamp(START)]
+cal = spy.index                                                   # FULL calendar from 2014-06 so 252d/200d warmups sit BEFORE START
+in_win = pd.Series(cal >= pd.Timestamp(START), index=cal)       # events only fire from START on
 spy_bull = (spy > spy.rolling(200).mean()).reindex(cal)          # regime: SPY above its 200d MA
 spy_c = spy.reindex(cal)
 spy_fwd = {h: spy_c.shift(-h) / spy_c - 1.0 for h in HORIZONS}
@@ -85,7 +86,7 @@ for i in range(0, len(universe), BATCH):
         liq = (dvol20 >= DVOL_FLOOR) & (c > 5.0)                  # liquid AND >$5 (kills penny junk + most bad bars)
         up = ret1 > 0
         for name, st in state.items():
-            fire = st & (~st.shift(1).fillna(False)) & liq & c.notna()   # EDGE-trigger: the day it crosses into capitulation
+            fire = st & (~st.shift(1).fillna(False)) & liq & c.notna() & in_win   # EDGE-trigger: the day it crosses into capitulation
             for d in cal[fire.reindex(cal).fillna(False).values]:
                 pos = cal.get_loc(d)
                 rec = {"ticker": tk, "date": d, "trig": name, "delisted": is_delisted,

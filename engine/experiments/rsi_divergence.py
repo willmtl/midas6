@@ -17,7 +17,7 @@ down = (x.adj < x.ema50) & (x.isortino < 0)
 for k in (3, 5):
     bull, bear = ind.divergence(p, r, k), ind.divergence(-p, -r, k)
     ev[f"bull k{k}"], ev[f"bear k{k}"] = fwd[bull].dropna(), fwd[bear].dropna()
-    bull5, bear5 = bull.rolling(5).max().astype(bool), bear.rolling(5).max().astype(bool)
+    bull5, bear5 = bull.rolling(5, min_periods=1).max().astype(bool), bear.rolling(5, min_periods=1).max().astype(bool)
     runs = {f"cash wheel, put on bull div k{k}": (lambda d, b=bull5: bool(b.get(d, False)), False),
             f"cash wheel, put on bull div k{k} +let run": (lambda d, b=bull5: bool(b.get(d, False)), True),
             f"flagship, calls on bear div k{k} only": (lambda d: True, ~bear5),

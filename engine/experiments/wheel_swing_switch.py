@@ -27,7 +27,7 @@ def basket(g, v):                                     # value path from the entr
     for _, x in g.iterrows():
         p = np.array(x.path.split(), float); p[-1] = 1 + x.r
         s = pd.Series(p, sess[sess.get_loc(x.d_in):sess.get_loc(x.d_in) + len(p)]).reindex(idx).ffill()
-        s[s.index > x.d_out] = (1 + x.r) * (1 - COST)
+        s[s.index >= x.d_out] = (1 + x.r) * (1 - COST)
         val += v / len(g) * (1 - COST) * s
     return val
 def switch(T):

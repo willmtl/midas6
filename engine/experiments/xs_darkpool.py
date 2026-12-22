@@ -78,7 +78,7 @@ dv = P['v'].reindex(c.index)
 wk = lambda X: X.reindex(columns=c.columns).sort_index()
 A, O = wk(A), wk(O)
 vw = dv.resample('W-FRI').sum()   # exchange + OTC consolidated weekly shares, by Friday
-vw.index = vw.index + pd.Timedelta(days=21)   # same week as FINRA's weekStart (Mon) + 18 days
+vw.index = vw.index + pd.Timedelta(days=14)   # Fri + 14 = Mon + 18: same week as FINRA's weekStart (Mon) + 18 days
 vw = vw.reindex(A.index, method='nearest', tolerance=pd.Timedelta(days=3))
 m4 = lambda X: X.rolling(4, min_periods=3).sum()
 ats, ret = m4(A) / m4(vw), m4(O) / m4(vw)

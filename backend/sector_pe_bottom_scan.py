@@ -16,7 +16,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
 from core.models import Candle, FinancialReport
-import config, sector_holdings
+import config, price_basis, sector_holdings
 
 # scan-only themes missing from config (adding there changes the live rotation universe); BJK has no candles yet -> no backtest
 EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT", "EVRI", "GDEN"]),
@@ -153,10 +153,11 @@ close_m = monthly_close(tickers)
 close_m = close_m[close_m.notna().sum(axis=1) >= 0.5 * close_m.notna().sum(axis=1).max()]
 midx = close_m.index
 mcap, earn, book, sales = {}, {}, {}, {}
+SPLITS = price_basis.load_splits()
 for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     q = q.set_index("period_end")
-    # shares are split-adjusted like the candles; an M&A share jump is real for summed mcap and earnings, so no jump filter
-    sh = q.shares_outstanding.astype(float)
+    # shares are as-filed: put them on the candles' split-adjusted basis at filing; an M&A share jump is real for summed mcap and earnings, so no jump filter
+    sh = q.shares_outstanding.astype(float) * price_basis._future_split_factor(SPLITS.get(tk), pd.DatetimeIndex(q.avail_date)).values
     ttm = q.net_income.astype(float).rolling(4).sum()
     # 4 rows must span ~one year, else a missing quarter makes a fake TTM
     span = (q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300

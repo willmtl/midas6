@@ -24,6 +24,8 @@ def _tdom_maps(cal):
     """cal = DatetimeIndex of trading days. Returns {date: (trading_day_of_month, trading_days_to_month_end)}."""
     df = pd.DataFrame({"d": cal})
     df["ym"] = df["d"].dt.to_period("M")
+    if pd.offsets.BMonthEnd().rollforward(df["d"].iloc[-1]) > df["d"].iloc[-1]:
+        df = df[df["ym"] != df["ym"].iloc[-1]]   # running (partial) month: days-to-month-end unknown
     df["tdom"] = df.groupby("ym").cumcount() + 1
     df["n"] = df.groupby("ym")["d"].transform("count")
     df["tdte"] = df["n"] - df["tdom"]          # 0 = last trading day of month
@@ -104,7 +106,7 @@ def main():
         s = cand.get(tk)
         if s is None:
             continue
-        w = s[(s.index > bd) & (s.index <= nd)]
+        w = pd.concat([s[s.index <= bd].iloc[-1:], s[(s.index > bd) & (s.index <= nd)]])   # base = buy close, keeps day-1 return
         r = w.pct_change().dropna()
         for dt, rv in r.items():
             fh_by_date.setdefault(dt, []).append(float(rv))

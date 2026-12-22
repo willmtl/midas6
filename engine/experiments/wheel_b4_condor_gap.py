@@ -39,6 +39,8 @@ def halves(df, col, label, dcol="d"):
 def expiry_spot(bt, E):
     S = bt.t["QQQ"].close
     sess = S.index
+    if pd.Timestamp(E) > sess[-1]:                 # expires after the data ends: not settled
+        return None
     return S[sess[min(np.searchsorted(sess, E, side="right") - 1, len(sess) - 1)]]
 
 
@@ -67,6 +69,8 @@ def flat_test(bt, log):
         if p.empty or c.empty:
             continue
         se = expiry_spot(bt, E)
+        if se is None:
+            continue
         lp = near(p[p.strike < k], 0.05) if (p.strike < k).any() else None
         sc = near(c, 0.20)
         lc = c[c.strike > sc.strike]
@@ -118,6 +122,8 @@ def rcondor_test(bt):
             continue
         S, E = t.close[d], lp[0].expiration
         se = expiry_spot(bt, E)
+        if se is None:
+            continue
         debit = lp[0].ask - lp[1].bid + lc[0].ask - lc[1].bid
         if debit <= 0:
             continue

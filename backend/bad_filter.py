@@ -5,7 +5,7 @@ from bad_trades import T, tails
 from mix_pit import book, play, stats
 from swing_portfolio import sim
 
-FL = {"all (base)": T.r > -9, "SPY >= 5% below its 252d high": T.spy_dd <= -.05, "SPY >= 10% below its high": T.spy_dd <= -.105,
+FL = {"all (base)": T.r > -9, "SPY >= 5% below its 252d high": T.spy_dd <= -.05, "SPY >= 10% below its high": T.spy_dd <= -.10,
       "SPY below its 200d + 3%": T.spy_200 <= .03, "SPY below its 200d": T.spy_200 <= 0, "SPY 5d return <= 0": T.spy_r5 <= 0, "SPY 5d return <= -0.5%": T.spy_r5 <= -.005, "SPY 5d return <= -1.2%": T.spy_r5 <= -.012,
       "SPY 5d <= 0 and >= 2 signals": (T.spy_r5 <= 0) & (T.same_day >= 2),
       ">= 2 signals that day": T.same_day >= 2, ">= 2 signals or SPY >= 5% off high": (T.same_day >= 2) | (T.spy_dd <= -.05)}

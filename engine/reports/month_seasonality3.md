@@ -1,3 +1,4 @@
+```text
 
 ==============================================================================================================
 1. Calendar month x trend (10-month MA): P(down) / P(<-5%) / mean of that month, IS | OOS
@@ -57,3 +58,4 @@ skip Sep, and below MA             CAGR=+9.60% maxDD=-21.6% inMkt=72% worst5 avg
 skip Feb/Jun/Sep if below MA       CAGR=+13.52% maxDD=-31.5% inMkt=94% worst5 avg=-12.1% skipped-month mean=-3.27%
 below MA, but hold Apr/Oct/Nov     CAGR=+13.00% maxDD=-22.3% inMkt=84% worst5 avg=-11.2% skipped-month mean=-0.76%
    Feb/Jun/Sep-below rule minus buy&hold by decade, pts: 1990s -10.3  2000s +105.6  2010s -28.8  2020s +51.3
+```

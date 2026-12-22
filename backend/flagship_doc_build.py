@@ -666,12 +666,14 @@ def sector_chips(m):
 
 blotter = []
 for m in D["months"]:
+    if m["basket_ret"] is None or m["spy_ret"] is None:
+        continue
     picks = m["picks"]
     npos = sum(1 for p in picks if p["ret"] is not None)
     nskip = len(m["skipped"])
     exc = (m["basket_ret"] - m["spy_ret"]) * 100
     _mae = m.get("basket_mae")
-    _maetxt = (f' · <span class="ddw" title="Worst intra-month drawdown — the deepest the basket sank between the buy and sell dates before recovering. The real risk taken even when the month ended up.">worst −{abs(_mae)*100:.1f}%</span>'
+    _maetxt = (f' · <span class="ddw" title="Largest loss from entry at synchronized daily closes.">worst −{abs(_mae)*100:.1f}%</span>'
                if _mae is not None else "")
     blotter.append(f"""<tr class="mhdr">
       <td class="l mono" colspan="6"><b>bought {esc(m['date'])} close → sold {esc(m.get('ndate',''))} close</b> · {npos} holding{'s' if npos!=1 else ''} · {nskip} skipped{_maetxt}</td>

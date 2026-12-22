@@ -65,7 +65,10 @@ class Ticker:
         if g is None:
             return None
         m = g[(g.right == right) & (g.strike == strike) & (g.expiration == exp)]
-        return None if m.empty else (float(m.bid.iloc[0]), float(m.ask.iloc[0]))
+        if m.empty:
+            return None
+        bid, ask = float(m.bid.iloc[0]), float(m.ask.iloc[0])
+        return (bid, ask) if 0 <= bid <= ask and 0 < ask < math.inf else None
 
     def surface(self, day, right, rate):
         """Day's chain for one right with mid IV, delta, DTE (calendar) added (memoized: variants share it)."""
@@ -89,7 +92,7 @@ class Ticker:
             return None
         T = ((g.expiration + pd.Timedelta(hours=16)) - (day + pd.Timedelta(hours=16))).dt.total_seconds() / vol.YEAR_SECONDS
         g["T"], g["dte"] = T.to_numpy(), (g.expiration - day).dt.days
-        g = g[(g["T"] > 0) & (g.bid > 0)]
+        g = g[(g["T"] > 0) & (g.bid > 0) & (g.bid <= g.ask) & np.isfinite(g.ask)]
         mid = (g.bid + g.ask) / 2
         g["iv"] = vol.implied_vol(mid, S, g.strike, g["T"], right, rate)
         g["delta"] = vol.bs_delta(S, g.strike, g["T"], g["iv"].fillna(0.3), right, rate)
@@ -114,7 +117,8 @@ def pick(surf, target_delta, dte, delta_range, costs, mode="delta", pct=None, su
         return None
     g = surf[surf.dte == best]
     mid = (g.bid + g.ask) / 2
-    g = g[(g.ask - g.bid) <= costs.max_spread_pct * mid + 0.05]           # same rule as Backtest._execute
+    valid = (g.bid > 0) & (g.ask >= g.bid) & np.isfinite(g.ask)
+    g = g[valid & ((g.ask - g.bid) <= costs.max_spread_pct * mid + 0.05)]
     if g.empty:
         return None
     if mode in ("pct", "em"):                     # em: pct = expected-move SDs, from the ATM IV (spec §13)
@@ -269,6 +273,10 @@ SLEEVE = "sleeve"                 # Portfolio.shares key of the cash sleeve (kep
 EARN_MODES = ("block", "exit", "half", "budget", "after", "puts", "span")
 
 
+def _within(distance, limit):
+    return distance is not None and 0 <= distance <= limit
+
+
 def stress(P, tk, S, shock):
     """Loss if tk drops by `shock`: shares plus short puts at assignment (short calls ignored)."""
     return P.shares.get(tk, 0) * S * shock + sum(s.qty * MULT * max(0.0, s.strike - S * (1 - shock))
@@ -335,17 +343,25 @@ class Backtest:
         P = Portfolio(cfg.capital, cfg.costs)
         eq, gross, pending, held_since, marks, stress_d = {}, {}, [], {}, {}, {}
         hwm, cool, halved = cfg.capital, 0, False
-        prev = None
+        prev, last = None, {}
         for i, d in enumerate(self.sessions):
             spot = self._spot(d)
             if pol.sleeve:
                 spot[SLEEVE] = spot[pol.sleeve]
+            last |= {k: v for k, v in spot.items() if not math.isnan(v)}   # marks carry the last close over a missing bar
             if prev is not None:
                 P.interest(d, self.rate[prev], (d - prev).days)
             prev = d
             for tk, t in self.t.items():                               # corporate actions at the open
                 if d in t.splits:
                     P.split(d, tk, t.splits[d])                        # orders sized pre-split: re-decide
+                    if tk == pol.sleeve:
+                        P.split(d, SLEEVE, t.splits[d])
+                    # A carried pre-split mark must change units with the share count.
+                    if math.isnan(spot[tk]) and tk in last:
+                        last[tk] /= t.splits[d]
+                        if tk == pol.sleeve:
+                            last[SLEEVE] = last[tk]
                     pending = [o for o in pending if len(o) < 2 or getattr(o[1], "tk", o[1]) != tk]
                 if d in t.divs:
                     P.dividend(d, tk, t.divs[d])
@@ -354,20 +370,20 @@ class Backtest:
             buf = 0.01 * cfg.capital
             if pol.sleeve:                                             # sell just enough sleeve to fund the orders
                 need = sum(self._cash_need(d, o, spot) for o in pending) + buf - P.free_cash()
-                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 else 0
+                n = min(P.shares.get(SLEEVE, 0), math.ceil(need / spot[SLEEVE])) if need > 0 and spot[SLEEVE] > 0 else 0
                 if n > 0:
                     P.sell(d, SLEEVE, n, spot[SLEEVE])
             for o in pending:                                          # yesterday's orders at today's close
                 self._execute(P, d, o, spot, held_since, pol)
             pending = []
             P.expire(d, spot)
-            if pol.sleeve:
+            if pol.sleeve and 0 < spot[SLEEVE] < math.inf:
                 px, held = spot[SLEEVE], P.shares.get(SLEEVE, 0)
                 tgt = held + int((P.free_cash() - buf) / px) if cool == 0 else held   # not while the overlay sits in cash
                 if pol.sleeve_cap and i > 0:                           # regime known at yesterday's close
                     rt = REGIME_TABLE.get(self.regime.get(self.sessions[i - 1]))
                     active = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
-                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(spot, self._ask(d)) - active) / px)))
+                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(last, self._ask(d)) - active) / px)))
                 if tgt < held:
                     P.sell(d, SLEEVE, held - tgt, px)
                 elif tgt > held and P.free_cash() > 2 * buf:
@@ -382,17 +398,14 @@ class Backtest:
                     q = t.quote(d, "C", s.strike, s.expiration)
                     if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid
                         P.assign(d, s, spot[s.tk])
-            v = P.value(spot, self._ask(d))
+            marks[d] = P.marks(last, self._ask(d))
+            v = P.cash + sum(stock + options for stock, options in marks[d].values())
             eq[d] = v
-            ask = self._ask(d)
-            marks[d] = {tk: (P.shares.get(tk, 0) * spot[tk],
-                             -sum((ask(s) or 0.0) * s.qty * MULT for s in P.shorts if s.tk == tk))
-                        for tk in {k for k, n in P.shares.items() if n} | {s.tk for s in P.shorts}}
             near = [(tk, t) for tk, t in self.t.items() if tk in marks[d] and t.events and d in t.sidx
-                    and (t.events.to_next(t.sidx[d]) or 99) <= 5]           # report within 5 sessions
-            stress_d[d] = {k: sum(stress(P, tk, spot[tk], sh if sh else t.events.shock(t.sidx[d])) for tk, t in near) / v
+                    and _within(t.events.to_next(t.sidx[d]), 5)]           # report within 5 sessions
+            stress_d[d] = {k: sum(stress(P, tk, last[tk], sh if sh else t.events.shock(t.sidx[d])) for tk, t in near) / v
                            for k, sh in (("s10", 0.1), ("s20", 0.2), ("s30", 0.3), ("p95", None))}
-            gross[d] = sum(P.exposure(tk, spot[tk]) for tk in P.shares.keys() | {s.tk for s in P.shorts}) / v
+            gross[d] = sum(P.exposure(tk, last[tk]) for tk in marks[d]) / v
             hwm = max(hwm, v)
             dd = v / hwm - 1
             if pol.dd_overlay:
@@ -446,7 +459,7 @@ class Backtest:
             elif kind == "sell_opt":
                 _, tk, right, strike, exp, qty = o
                 q = self.t[tk].quote(d, right, strike, exp)
-                if q and q[0] > 0 and (q[1] - q[0]) <= self.cfg.costs.max_spread_pct * (q[0] + q[1]) / 2 + 0.05:
+                if q and 0 < q[0] <= q[1] < math.inf and (q[1] - q[0]) <= self.cfg.costs.max_spread_pct * (q[0] + q[1]) / 2 + 0.05:
                     if right == "P":
                         qty = min(qty, int(P.free_cash() // (strike * MULT)))
                     else:
@@ -465,7 +478,7 @@ class Backtest:
                     intrinsic = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
                     P.buy_back(d, s, q[1] if q else intrinsic)
                 for tk, n in list(P.shares.items()):
-                    if n:
+                    if n and not math.isnan(spot[tk]):
                         P.sell(d, tk, n, spot[tk])
                 held_since.clear()
         except ValueError:
@@ -644,7 +657,7 @@ class Backtest:
                         if mode in ("budget", "puts") and ev.spans(si, exp_s):
                             sh = ev.shock(si)
                             used = sum(stress(P, k, spot[k], u.events.shock(u.sidx[d])) for k, u in self.t.items()
-                                       if u.events and d in u.sidx and (u.events.to_next(u.sidx[d]) or 99) <= 30)
+                                       if u.events and d in u.sidx and _within(u.events.to_next(u.sidx[d]), 30))
                             left = min(cfg.earnings.event_budget * equity,
                                        cfg.earnings.combined_budget * equity - used - event_used)
                             per = MULT * max(1e-9, row.strike - S * (1 - sh))

@@ -159,7 +159,7 @@ def part_d(px):
                 continue
             i = int(dates.searchsorted(pd.Timestamp(r["entry_date"])))
             x = int(dates.searchsorted(pd.Timestamp(r["expiry"]), side="right")) - 1
-            if i < 252 or x <= i or x >= len(c):
+            if i < 252 or x <= i or x >= len(c) or pd.Timestamp(r["expiry"]) > dates[-1]:   # unexpired at data end: no settle
                 continue
             sp = option_spots(c, i, x, raw)
             if not sp:

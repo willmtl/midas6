@@ -126,7 +126,7 @@ def build():
                     continue                                       # sector vetoed entirely -> skip slot
                 if c_ is not None and pick != base:
                     vetoed += 1
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slots[k].append(float(r))
         if slots[keys[0]]:

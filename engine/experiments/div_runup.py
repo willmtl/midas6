@@ -14,11 +14,11 @@ NAMES = ('AAPL', 'ABBV', 'ABT', 'AMAT', 'AVGO', 'AXP', 'BAC', 'CAT', 'COST', 'CS
 C, CAP = 0.001, 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 ws = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in ws})
 e = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))[0].reindex(ws)
 rw = e.pct_change().fillna(0)
-P = pd.DataFrame({tk: data.bars(tk, start='2019-12-01').close for tk in NAMES}).reindex(ws)   # unadjusted: never held over ex
+P = pd.DataFrame({tk: data.bars(tk, start='2019-12-01').adj_close for tk in NAMES}).reindex(ws)   # split-adjusted only: never held over ex
 R = P.pct_change(fill_method=None)
 on = pd.DataFrame(False, ws, NAMES); cost = pd.Series(0.0, ws)
 for tk in NAMES:

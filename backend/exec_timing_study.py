@@ -159,7 +159,7 @@ def main():
         yrs = len(rets) / 12.0
         cagr = eq[-1] ** (1.0 / yrs) - 1.0 if eq[-1] > 0 else -1.0
         sh = (rets.mean() / rets.std() * math.sqrt(12)) if rets.std() > 0 else 0.0
-        peak = np.maximum.accumulate(eq); dd = (eq / peak - 1.0).min()
+        peak = np.maximum.accumulate(np.maximum(eq, 1.0)); dd = (eq / peak - 1.0).min()
         return {"total_ret": float(total), "cagr": float(cagr), "sharpe": float(sh),
                 "maxdd": float(dd), "final_mult": float(eq[-1])}
 
@@ -207,7 +207,7 @@ def main():
     for c in ("MORNING", "MORNING_OO", "EXIT_NEXTOPEN", "SAMEDAY_OPEN"):
         p = paired_stats[c]
         print(f"  {c:14s} n={p['n']:>4d}  mean={p['mean_bps']:+7.1f} bps  t={p['tstat']:+.2f}", flush=True)
-    print(f"\nMORNING - EVENING per-trade (all 512, uncovered=0): mean={diffs.mean()*1e4:+.1f} bps  t={tstat:+.2f}", flush=True)
+    print(f"\nMORNING - EVENING per-trade (all {len(diffs)}, uncovered=0): mean={diffs.mean()*1e4:+.1f} bps  t={tstat:+.2f}", flush=True)
     print("period stability (both halves must agree for a real edge):", flush=True)
     for c in ("MORNING", "EXIT_NEXTOPEN"):
         for k in halves:

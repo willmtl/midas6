@@ -6,3 +6,4 @@ protobuf==7.37.0
 tzdata==2026.6
 pandas
 numpy
+exchange-calendars==4.13.4

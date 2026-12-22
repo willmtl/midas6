@@ -108,7 +108,7 @@ def build():
                     ld = [c for c in cands if bool(low_debt.loc[date, c])]
                     use = ld or cands
                     picks = [pb.loc[date, use].idxmin()] if use else []
-                rr = [_ret_delist(px[p], date, ndate) for p in picks]
+                rr = [_ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None) for p in picks]
                 rr = [float(x) for x in rr if x is not None and np.isfinite(x)]
                 if rr:
                     slot.append(float(np.mean(rr)))     # equal-weight within sector

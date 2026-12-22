@@ -74,7 +74,7 @@ def main():
     p["bad"] = p["items"].apply(lambda s: bool(s and s & BAD))
     print("vetoed picks:", p.bad.sum(), "mean excess", f"{p.ex[p.bad].mean():+.2%}")
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     veto = base + p[p.bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
     for name, r in (("baseline", base), ("veto", veto)):
         s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())

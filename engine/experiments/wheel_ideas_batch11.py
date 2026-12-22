@@ -35,20 +35,20 @@ REP = [
     ('if short["right"] == "P" and S[d] < k:', 'if short["right"] == "P" and S[d] < k and n:'),
     ('basis = k - short["bid"]; xp = False', 'basis = k - short["bid"]; xp = False; PO.append(1); asg = True'),
     ('log.append((d, "called away")); xp = False', 'log.append((d, "called away")); xp = False; ca = True'),
-    ("            short = None\n        if (roll.get(d",
-     "            PO.append(0) if short[\"right\"] == \"P\" and S[d] >= k else None\n            short = None\n        if (roll.get(d"),
-    ('short["n"] == int(short["n"]):', 'short["n"] == int(short["n"]) and short["n"] > 0:'),
+    ("            short = None\n        opt = 0.0",
+     "            PO.append(0) if short[\"right\"] == \"P\" and S[d] >= k else None\n            short = None\n        opt = 0.0"),
+    ('short["n"] == int(short["n"]) and (roll_if', 'short["n"] == int(short["n"]) and short["n"] > 0 and (roll_if'),
     ('short = None; log.append((d, "rolled")); xp = xp or roll_same', 'short = None; log.append((d, "rolled")); xp = xp or roll_same; PO.append(0)'),
     ("        if exit is not None and sh and short is None",
      "        cash, sh, short, rt, stall, cool = extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, ca, log, fill, calls)\n"
      "        if exit is not None and sh and short is None"),
-    ("else croll_to[1] if rt else dte, (dl - 0.1", "else croll_to[1] if rt else (PDTE or dte) if right == \"P\" else dte, (dl - 0.1"),
+    ("if sess_dte and right == \"P\" else dte, (dl - 0.1", "if sess_dte and right == \"P\" else (PDTE or dte) if right == \"P\" else dte, (dl - 0.1"),
     ("                rd = (pd.Timestamp(rx) - f).days",
      "                dl = TWO_D if right == \"P\" and TWO is not None else dl\n                rd = (pd.Timestamp(rx) - f).days"),
     ("                    if n:\n                        k = np.searchsorted",
      "                    add = 0\n                    if right == \"P\" and TWO is not None:\n                        add = n - int(round(TWO * n)); n -= add\n"
      "                    if n or add:\n                        k = np.searchsorted"),
-    ("bid=row.bid, spot=S[f])", "bid=row.bid, spot=S[f], add=add)"),
+    ("iv=row.iv, day=f)", "iv=row.iv, day=f, add=add)"),
     ('* 100 * long["n"] if long else 0)\n', '* 100 * long["n"] if long else 0) + hzval(t, bt, d, hz)\n'),
 ]
 for a, b in REP:
@@ -101,13 +101,13 @@ def extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, c
     for g in [g for g in hz if d >= g["exp_s"]]:                      # add-on legs settle on their expiry close
         cash += g["n"] * 100 * intr(g, S[d]); hz.remove(g)
     if CLOSE and short and short["right"] == "P" and ok and (pd.Timestamp(short["expiration"]) - d).days <= CLOSE:
-        qf = WH.quote(t, bt, nxt, short)
+        qf = WH.fquote(t, bt, nxt, short)
         if qf is not None:
             cash -= (qf.ask - fill * (qf.ask - qf.bid)) * 100 * short["n"]; PO.append(int(mid(qf) > short["bid"])); short = None; log.append((d, "closed21"))
     if TWO is not None and short and short["right"] == "P" and short.get("add") and ok:
         q = WH.quote(t, bt, d, short)
         if q is not None and abs(q.delta) >= 0.20:
-            qf = WH.quote(t, bt, nxt, short)
+            qf = WH.fquote(t, bt, nxt, short)
             if qf is not None and qf.bid > 0:
                 a, n = short["add"], short["n"]
                 cash += (qf.bid + fill * (qf.ask - qf.bid)) * 100 * a
@@ -130,7 +130,7 @@ def extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, c
                     EV.append(("hedge", d, cost, 0.0))
         elif hz and not sh:                                            # shares gone: sell the hedge
             for g in list(hz):
-                qf = WH.quote(t, bt, nxt, g)
+                qf = WH.fquote(t, bt, nxt, g)
                 cash += g["n"] * 100 * (mid(qf) if qf is not None and qf.bid > 0 else intr(g, S[nxt])); hz.remove(g)
         elif x and len(hz) == 1 and hz[0]["n"] > 0:                    # convert to a spread once the lower put pays x of the cost
             h = hz[0]; L = legs(t, bt, d, (pd.Timestamp(h["expiration"]) - d).days, tol=0)
@@ -138,7 +138,7 @@ def extra(t, bt, d, i, sess, S, cash, sh, short, rt, stall, cool, hz, PO, asg, c
                 p2 = near(L[0][L[0].index < h["strike"]], h["k2"])
                 if p2.bid >= x * h["cost"]:
                     g = dict(right="P", strike=p2.name, expiration=h["expiration"], n=-h["n"], exp_s=h["exp_s"])
-                    qf = WH.quote(t, bt, nxt, g)
+                    qf = WH.fquote(t, bt, nxt, g)
                     if qf is not None and qf.bid > 0:
                         cash += mid(qf) * 100 * h["n"]; hz.append(g); EV.append(("convert", d, h["cost"], mid(qf)))
     if HALF and asg and ok and sh >= 200:

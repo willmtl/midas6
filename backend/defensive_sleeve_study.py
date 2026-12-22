@@ -113,7 +113,7 @@ def build():
                 p = pick(etf, date, held)
                 if p is not None:
                     held.add(p)
-                    r = _ret_delist(px[p], date, ndate)
+                    r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                     if r is None or not np.isfinite(r):
                         continue
                     w = wt(p, date); wsum += w; rr += w * float(r)

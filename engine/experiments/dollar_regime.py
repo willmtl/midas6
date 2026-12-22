@@ -12,8 +12,8 @@ nq, m, b = f('NASDAQCOM'), f('DTWEXM'), f('DTWEXBGS')
 usd = pd.concat([m[:'2005'], b['2006':] / b['2006':].iloc[0] * m[:'2005'].iloc[-1]])
 d = pd.DataFrame({'nq': nq, 'usd': usd}).dropna()
 r = d.nq.pct_change()
-PER = [('1974-1989', '1974', '1989'), ('1990-1999', '1990', '1999'), ('2000-2009', '2000', '2009'), ('2010-2016', '2010', '2016'),
-       ('2017-2021', '2017', '2021'), ('2022+', '2022', '2030'), ('all 1974+', '1974', '2030')]
+PER = [('1975-1989', '1975', '1989'), ('1990-1999', '1990', '1999'), ('2000-2009', '2000', '2009'), ('2010-2016', '2010', '2016'),
+       ('2017-2021', '2017', '2021'), ('2022+', '2022', '2030'), ('all 1975+', '1975', '2030')]   # 1975+: DTWEXM starts 1973-01, SMA300 warm-up ends 1974-03 (cash before)
 
 
 def show(z):
@@ -31,4 +31,4 @@ print("CAGR Sharpe DD per period (Nasdaq Composite price index)")
 print(f"{'':26s}" + ''.join(f"{p:>20s}" for p, _, _ in PER))
 for lab, pos in RULES.items():
     z = pos.shift() * r - pos.diff().abs() * 2e-4
-    print(f"{lab:26s}" + ''.join(f"{show(z[a:e]):>20s}" for _, a, e in PER) + f"  in {pos['1974':].mean():.0%}")
+    print(f"{lab:26s}" + ''.join(f"{show(z[a:e]):>20s}" for _, a, e in PER) + f"  in {pos['1975':].mean():.0%}")

@@ -113,7 +113,7 @@ def build():
                 if not g:
                     continue
                 pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px_usd[pick], date, ndate)         # USD return
+                r = _ret_delist(px_usd[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)         # USD return
                 if r is None or not np.isfinite(r):
                     continue
                 is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick))

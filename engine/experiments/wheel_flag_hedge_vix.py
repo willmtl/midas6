@@ -101,14 +101,15 @@ for name, d, a in (("no add", 0, 0),):
         rf = rf0 - h * ex * (ir0 + 0.005 / 252)
         books[f"80/20 hedge h {h}"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, s in sigs.items():
-        on = s.shift(1).reindex(rw.index).ffill().fillna(False).astype(float)
+        # FRED posts the close a day late: day-t value known on t+1, sets the hedge from the t+1 close, earns from t+2
+        on = s.reindex(rw.index).ffill().shift(2).fillna(False).astype(float)
         rf = rf0 - on * ex * (ir0 + 0.005 / 252)
         books[f"80/20 hedged when {nm} ({on.mean() * 100:.0f}% on)"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
         e = (1 + r).cumprod()
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:44s} {' | '.join(out)}", flush=True)

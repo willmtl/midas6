@@ -46,6 +46,6 @@ for k in (0, 1, 2, 3, 5):
     line = []
     for per, sl in (("all", slice(None)), ("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
         s = b.set_axis(pd.to_datetime(b.index)).sort_index()[sl]
-        st = stats((1 + s).cumprod())
+        st = stats(pd.concat([pd.Series(1.0, [s.index[0] - pd.DateOffset(months=1)]), (1 + s).cumprod()]))   # base 1.0 a month earlier: keep month one
         line.append(f"{per} {st['cagr']:+.1%} / {s.mean() / s.std() * 12 ** .5:.2f} / {st['max_dd']:+.1%}")
     print(f"  k={k}: pick mean {q[ok][f'r{k}'].mean():+.4f} excess {x.mean():+.4f} | " + " | ".join(line), flush=True)

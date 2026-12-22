@@ -37,7 +37,7 @@ def main():
     daily_env, _sp = E._spy(5)
     qqq_bar, _ = _qqq()
     dcand = load_candles(names)
-    dvol_ser = {t: (d["Close"] * d["Volume"]).rolling(20).mean() for t, d in dcand.items() if d is not None and "Volume" in d}
+    dvol_ser = {t: (d["Close"] * d["Volume"]).rolling(20).mean().shift(1) for t, d in dcand.items() if d is not None and "Volume" in d}
     # iv_skew as-of
     sk = {}
     for r in OptionSnapshot.objects.filter(ticker__in=names).exclude(iv_skew=None).values("ticker", "date", "iv_skew").order_by("ticker", "date"):
@@ -48,7 +48,7 @@ def main():
         rec = sk.get(tk)
         if not rec:
             return None
-        i = bisect.bisect_right(rec[0], d) - 1
+        i = bisect.bisect_left(rec[0], d) - 1          # strictly BEFORE d: the EOD snapshot isn't known at an intraday entry
         return float(rec[1][i]) if i >= 0 else None
 
     trades = []

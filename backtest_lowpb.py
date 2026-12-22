@@ -185,7 +185,7 @@ def build():
 
     def _etf_ret(etf, date, ndate):
         if etf in etf_monthly.columns:
-            r = _ret_delist(etf_monthly[etf], date, ndate)
+            r = _ret_delist(etf_monthly[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None)
             if r is not None:
                 return r
         return 0.0
@@ -227,7 +227,7 @@ def build():
                 _, holds = sector_map.get(etf, (etf, []))
                 pick = _pick_in_sector(holds, date, panel, direction)
                 if pick is not None:
-                    r = _ret_delist(stock_monthly[pick], date, ndate)
+                    r = _ret_delist(stock_monthly[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     rets.append(r if r is not None else _etf_ret(etf, date, ndate))
                 else:                       # no qualifying stock -> hold the ETF (mirror _pick_return)
                     rets.append(_etf_ret(etf, date, ndate))
@@ -274,7 +274,7 @@ def build():
                 _, holds = sector_map.get(etf, (etf, []))
                 pick = _pick_in_sector(holds, date, panel, direction)
                 if pick is not None:
-                    r = _ret_delist(stock_monthly[pick], date, ndate)
+                    r = _ret_delist(stock_monthly[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     rets.append(r if r is not None else _etf_ret(etf, date, ndate))
                 else:
                     rets.append(_etf_ret(etf, date, ndate))
@@ -336,7 +336,7 @@ def build():
             if not len(row):
                 return None
             pick = row.idxmin()
-            r = _ret_delist(stock_monthly[pick], date, ndate)
+            r = _ret_delist(stock_monthly[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             return r if r is not None else None
 
         vxt["signals"].append({

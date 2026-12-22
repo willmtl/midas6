@@ -96,7 +96,7 @@ def normalize(resp):
     every field is recovered by token scanning so a reordered/short reply still parses. Sensible
     defaults (other / on-ticker / flat / impact 0 / '') so a partial reply never crashes the run."""
     t = (resp or "").strip().lower().strip(".:\"' \n\t")
-    toks = [w.strip(".:\"'") for w in t.replace("/", " ").replace(",", " ").split()]
+    toks = [w.strip(".:\"'") for w in t.replace("n/a", "na").replace("/", " ").replace(",", " ").split()]
     toks = [w for w in toks if w]
 
     cat = "other"

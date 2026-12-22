@@ -39,7 +39,7 @@ from seq_fundamental_study import (
     load_dividends, load_insider, load_filings, load_darkpool, load_news, label_trade,
     DIMENSIONS, DEFAULT_JOBS, _chunk, MIN_BARS,
 )
-from pit_fundamentals import prepare_pit_metrics
+from pit_fundamentals import prepare_pit_metrics, load_splits
 
 STUDIES_DIR = Path(__file__).parent / ".data" / "studies"
 STUDIES_DIR.mkdir(parents=True, exist_ok=True)
@@ -130,6 +130,7 @@ def _worker(payload):
     filings = load_filings(tickers)
     darkpool = load_darkpool(tickers)
     news = load_news(tickers)
+    splits = load_splits(tickers)
     spy_close = load_candles(["SPY"]).get("SPY")
     spy_close = spy_close["Close"] if spy_close is not None else None
 
@@ -152,7 +153,7 @@ def _worker(payload):
         # Point-in-time metrics frame for this ticker (indexed by the price dates).
         pit_metrics = prepare_pit_metrics(sdf, reports.get(tk), divs.get(tk), spy_close,
                                           insider.get(tk), filings.get(tk),
-                                          darkpool.get(tk), news.get(tk))
+                                          darkpool.get(tk), news.get(tk), splits.get(tk))
         # Bucket labels depend only on the entry bar's date, so memoize per entry_idx
         # (signals fire on overlapping bars → reused across signals/exits, like exit_cache).
         label_cache = {}
@@ -239,7 +240,7 @@ def _finalize_stat(s):
     return out
 
 
-def _save_to_db(results, universe_size):
+def _save_to_db(results, universe_size, signal_keys, exit_keys):
     """Upsert ranked results into the StockStudy Postgres table (mirrors sector Study)."""
     from core.models import StockStudy
     from django.utils import timezone
@@ -263,7 +264,8 @@ def _save_to_db(results, universe_size):
             )
     # Drop combos that no longer clear the trade floor (keep the table in sync with JSON).
     existing = set(StockStudy.objects.values_list("signal_key", "exit_key"))
-    to_delete = existing - keep
+    # only combos this run covered: a --signals/--limit run must not wipe the others
+    to_delete = {(s, e) for s, e in existing if s in signal_keys and e in exit_keys} - keep
     if to_delete:
         from django.db.models import Q
         q = Q()
@@ -342,7 +344,7 @@ def run(jobs, limit=None, min_trades=20, signal_keys=None, exit_keys=None, save_
     print(f"\nSaved {len(results)} combos (>= {min_trades} trades) -> {path}")
 
     if save_db:
-        _save_to_db(results, len(tickers))
+        _save_to_db(results, len(tickers), signal_keys, exit_keys)
 
     print("\n=== TOP 25 signal × exit by avg return (>= {} trades) ===".format(min_trades))
     for r in results[:25]:

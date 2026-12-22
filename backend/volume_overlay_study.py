@@ -114,7 +114,7 @@ def build():
                 continue
             g_sorted = sorted(g, key=lambda h: pb.loc[date, h])
             pick = g_sorted[0]
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); f_slot.append(r); pt += 1
@@ -134,7 +134,7 @@ def build():
             surge_c = [h for h in g_sorted if pd.notna(rv.get(h)) and rv.get(h) > 1.15]
             for cand_list, slot in ((div_c, td_slot), (surge_c, ts_slot)):
                 tp = cand_list[0] if cand_list else pick     # cheapest-P/B among confirmed, else flagship
-                tr = _ret_delist(px[tp], date, ndate)
+                tr = _ret_delist(px[tp], date, ndate, daily=stock_daily[tp]["Close"] if tp in stock_daily else None)
                 slot.append(float(tr) if tr is not None and np.isfinite(tr) else r)
             # filter: only take pick if IT has divergence
             if adv and (adsl.get(pick) > 0) and (pr3.get(pick) < 0):

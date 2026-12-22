@@ -15,6 +15,7 @@ from engine.experiments.wheel import stats
 from engine.experiments.wheel_leads_combo import run, IS, OOS, sess, liq_up, edge, base
 
 fs = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
+oos = lambda e: e[e.index >= e[IS].index[-1]]   # OOS from the last IS close: keeps the first 2024 session's return
 sw = lambda sig, a, b: pd.Series(np.where(sig, a, b), sess)
 tests = lambda sig: {
     "put delta 0.30/0.20": dict(pd_=sw(sig, 0.30, 0.20)),
@@ -31,4 +32,4 @@ print("cagr / sharpe / max dd | edge | IS | OOS | placebo edges (26/52/78 wk shi
 for nm, k in tests(liq_up).items():
     e, _ = run(**k); s = stats(e)
     pl = [edge(stats(run(**tests(pd.Series(np.roll(liq_up.values, 5 * w), sess))[nm])[0])) for w in (26, 52, 78)]
-    print(f"  {nm:32s} {fs(s)} | {edge(s):+5.2f} | {fs(stats(e[IS]))} | {fs(stats(e[OOS]))} | {' '.join(f'{p:+.2f}' for p in pl)}", flush=True)
+    print(f"  {nm:32s} {fs(s)} | {edge(s):+5.2f} | {fs(stats(e[IS]))} | {fs(stats(oos(e)))} | {' '.join(f'{p:+.2f}' for p in pl)}", flush=True)

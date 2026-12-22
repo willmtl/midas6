@@ -10,6 +10,8 @@ from engine import data
 for tk in ('SPY', 'QQQ'):
     c = data.bars(tk, '2016-11-01').adj_close
     r = c.pct_change()['2017':]
+    if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month: its last day is not the turn of the month
+        r = r[r.index < c.index[-1].to_period('M').start_time]
     m = r.index.to_period('M')
     pos = r.groupby(m).cumcount()
     rel = pos - r.groupby(m).transform('size') + 1   # 0 = last trading day of the month, -1 the day before ...

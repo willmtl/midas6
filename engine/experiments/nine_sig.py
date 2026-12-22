@@ -10,9 +10,9 @@ from engine.experiments.wheel import stats
 from engine.run import OUT
 
 
-def nine_sig(stock, bond, growth=1.09, stick=True, cap=0.6):
+def nine_sig(stock, bond, growth=1.09, stick=True, cap=0.6, hi=None):
     s_val, b_val = 0.6, 0.4
-    hi2 = stock.rolling(504, min_periods=1).max()
+    hi2 = stock.rolling(504, min_periods=1).max() if hi is None else hi   # hi: 2y high from the full history
     q_ends = set(stock.groupby(stock.index.to_period("Q")).tail(1).index[:-1])
     skip, was_down, eq, trades = 0, False, [], []
     for i, d in enumerate(stock.index):
@@ -50,9 +50,9 @@ if __name__ == "__main__":
     tq, agg, qqq = tq[idx], agg[idx], qqq[idx]
     rows = []
     for start in (idx[0], "2020-03-02", "2021-12-31"):  # each window starts the strategy fresh
-        t, a = tq[start:], agg[start:]
-        runs = {"9Sig": nine_sig(t, a)[0], "9Sig no stick-around": nine_sig(t, a, stick=False)[0],
-                "9Sig no bond cap": nine_sig(t, a, cap=None)[0], "TQQQ/AGG 60/40": sixty_forty(t, a),
+        t, a, hi = tq[start:], agg[start:], tq.rolling(504, min_periods=1).max()[start:]
+        runs = {"9Sig": nine_sig(t, a, hi=hi)[0], "9Sig no stick-around": nine_sig(t, a, hi=hi, stick=False)[0],
+                "9Sig no bond cap": nine_sig(t, a, hi=hi, cap=None)[0], "TQQQ/AGG 60/40": sixty_forty(t, a),
                 "TQQQ buy-hold": t, "QQQ buy-hold": qqq[start:]}
         for name, e in runs.items():
             rows.append(dict(window=f"{e.index[0]:%Y-%m}+", strategy=name) | stats(e / e.iloc[0]))

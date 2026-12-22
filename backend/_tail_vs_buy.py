@@ -38,7 +38,8 @@ for tk in uni:
     trips = S.run_state_machine(0, cl, srsi, se, nr, ne, dd, ulc, valid, WARM)
     isb = tk in bankrupt
     for (ei, xi, reason, bac) in trips:
-        if xi < 0: xi = len(cl) - 1                      # still open -> mark to last bar
+        openend = xi < 0
+        if openend: xi = len(cl) - 1                     # still open -> mark to last bar
         if not (dvol[ei] >= S.MINVOL): continue
         mcv = mc[ei] if mc is not None else np.nan
         if not (np.isfinite(mcv) and mcv >= 1e9): continue
@@ -46,6 +47,7 @@ for tk in uni:
         ulv, ddv, srv, nrv = ulc[ei], dd[ei], srsi[ei], nr[ei]
         tail = bool(S.tuned_pass(ddv, ulv, bac, cap, srv, nrv, None))
         rt = (cl[xi] / cl[ei] - 1.0) * 100.0
+        if isb and openend: rt = -100.0                  # held into bankruptcy delisting -> wiped (as in sibling scripts)
         rec = dict(ticker=tk, cap=cap, ulcer=ulv, dd=ddv, is_tail=tail, rt=rt, hold=xi - ei)
         for hz in HZ:
             j = ei + hz

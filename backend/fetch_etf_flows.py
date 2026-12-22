@@ -29,6 +29,7 @@ import config  # noqa: E402
 from trend_stock_studies import CRYPTO  # noqa: E402
 from seq_fundamental_study import load_candles  # noqa: E402
 from core.models import ETFFlow  # noqa: E402
+from django.db import transaction  # noqa: E402
 
 KEY = os.environ.get("POLYGON_API_KEY")
 BASE = "https://api.polygon.io/v3/reference/tickers/"
@@ -118,7 +119,10 @@ def backfill(tickers=None, dates=None, jobs=8, save=True, skip_min=None, full_re
         ser = sorted(shares.items())          # [(date_str, shares), ...]
         cmap = closes.get(tk, {})
         objs = []
-        prev = None
+        # a --days window diffs its first day against the last stored day, not None (that nulled the
+        # oldest day's flow every night)
+        prev = None if full_replace else ETFFlow.objects.filter(ticker=tk, date__lt=ser[0][0]).order_by(
+            "-date").values_list("shares_out", flat=True).first()
         for dstr_i, sh in ser:
             dd = dt.date.fromisoformat(dstr_i)
             fsh = fusd = fpct = None
@@ -133,11 +137,12 @@ def backfill(tickers=None, dates=None, jobs=8, save=True, skip_min=None, full_re
                                 flow_shares=fsh, flow_usd=fusd, flow_pct=fpct))
             prev = sh
         if save:
-            if full_replace:
-                ETFFlow.objects.filter(ticker=tk).delete()               # full-series refresh
-            else:
-                ETFFlow.objects.filter(ticker=tk, date__in=[o.date for o in objs]).delete()  # --days window
-            ETFFlow.objects.bulk_create(objs, ignore_conflicts=True, batch_size=2000)
+            with transaction.atomic():
+                if full_replace:
+                    ETFFlow.objects.filter(ticker=tk).delete()               # full-series refresh
+                else:
+                    ETFFlow.objects.filter(ticker=tk, date__in=[o.date for o in objs]).delete()  # --days window
+                ETFFlow.objects.bulk_create(objs, ignore_conflicts=True, batch_size=2000)
         grand += len(objs)
         avg_pct = sum(abs(o.flow_pct) for o in objs if o.flow_pct is not None) / max(
             sum(1 for o in objs if o.flow_pct is not None), 1)

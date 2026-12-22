@@ -114,7 +114,10 @@ class Command(BaseCommand):
             try:
                 t = yf.Ticker(ticker)
                 # Try quarterly earnings
-                qe = getattr(t, 'quarterly_earnings', None)
+                try:
+                    qe = t.quarterly_earnings
+                except Exception:   # newer yfinance raises YFNotImplementedError: still fetch EPS below
+                    qe = None
                 if qe is not None and hasattr(qe, 'iterrows') and len(qe) > 0:
                     for qdate, row in qe.iterrows():
                         q_date = qdate.date() if hasattr(qdate, 'date') else qdate
