@@ -37,9 +37,10 @@ def frame(x):
     entry = b[b.index.normalize().tz_localize(None) == x.d_in].open.iloc[0]
     f1['up'] = f1.c / entry - 1
     return f1[(f1.d >= x.d_in) & (f1.d < x.d_out) & (f1.end.dt.hour < 16)], day_close, entry
+FETCH = False   # True: fetch missing chains from ThetaData (serial jobs only)
 @lru_cache(None)
 def calls_of(t, d, e):
-    if not (D.ROOT / f"chain5m/{t}/{d:%Y%m%d}_{e:%Y%m%d}.parquet").exists(): return None   # cache only (fetch: swing_cc_fetch.py)
+    if not FETCH and not (D.ROOT / f"chain5m/{t}/{d:%Y%m%d}_{e:%Y%m%d}.parquet").exists(): return None   # cache only (fetch: swing_cc_fetch.py)
     q = D.chain_5m(t, str(d.date()), str(e.date()))
     return None if q is None else q[q.right == 'C']
 def q_at(t, d, e, ts):
@@ -69,14 +70,14 @@ SIG = {
     'h1 RSI crosses down 70 & h4 RSI>70': lambda f: (f.rsi_prev > 70) & (f.rsi <= 70) & (f.h4_rsi > 70),
     'h4 star or h1 star, day >= +3%': lambda f: (f.star | f.h4_star) & (f.day >= .03),
 }
-def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True, dt=.20, far=False):
+def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True, dt=.20, far=False, ses=2):
     """Calls sold on trade x when sig fires and opt(iv, 1h rv, bid / spot) holds on the chosen call;
     [(sale time, pnl per share / entry, expired worthless, bid / spot, strike / spot - 1, expiry, strike, bid)]."""
     ex = pd.to_datetime(expirations(x.t).expiration).drop_duplicates().sort_values()
     out, busy = [], pd.Timestamp.min
     for _, r in f[sig(f).fillna(False)].iterrows():
         if r.d <= busy: continue
-        k = CAL.get_loc(r.d); e = ex[(ex > r.d) & (ex <= CAL[min(k + 2, len(CAL) - 1)])]
+        k = CAL.get_loc(r.d); e = ex[(ex > r.d) & (ex <= CAL[min(k + ses, len(CAL) - 1)])]   # ses: latest expiry, sessions ahead
         e = e.iloc[-1 if far else 0] if len(e) else None   # far: the 2-session expiry when both are listed
         if e is None or (q := q_at(x.t, r.d, e, r.end)) is None: continue
         q = q[(q.bid >= .05) & (q.ask > q.bid)]
@@ -104,17 +105,17 @@ def earn_dates(t):
 def earn_in(t, ts):   # report date between the sale session and 2 sessions later (covers the 1-2 session expiry)
     d = ts.tz_localize(None).normalize(); e = CAL[min(CAL.get_loc(d) + 2, len(CAL) - 1)]
     return ((earn_dates(t) >= d) & (earn_dates(t) <= e)).any()
-def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2, dt=.20, dt2=None, legs=(), far=False, max_up=None, prem_down=None, rsi_prem=0, ivrv=0):
+def combined(x, f, dc, en, prem=.007, rsi=78, no_earn=True, n=2, dt=.20, dt2=None, legs=(), far=False, max_up=None, prem_down=None, rsi_prem=0, ivrv=0, ses=2):
     """The rule: n (2) green 1h bars and bid >= prem of spot, or 1h RSI > rsi; one call at a time; earnings windows skipped."""
     up = f.set_index('end').up   # trade return at the sale bar; prem_down: bid floor while the trade is below entry
     # rsi_prem: bid floor on the RSI leg; ivrv: green leg needs IV >= ivrv x 1h RV
-    c = sorted(run(x, f, dc, en, green(n), lambda iv, rv, p: p >= prem and iv >= ivrv * rv, dt, far)
-               + (run(x, f, dc, en, lambda f: green(n)(f) & (f.up < 0), lambda iv, rv, p: p >= prem_down, dt, far) if prem_down else []) + run(x, f, dc, en, lambda f: f.rsi > rsi, lambda iv, rv, p: p >= rsi_prem, dt2 or dt, far)
+    c = sorted(run(x, f, dc, en, green(n), lambda iv, rv, p: p >= prem and iv >= ivrv * rv, dt, far, ses)
+               + (run(x, f, dc, en, lambda f: green(n)(f) & (f.up < 0), lambda iv, rv, p: p >= prem_down, dt, far) if prem_down else []) + run(x, f, dc, en, lambda f: f.rsi > rsi, lambda iv, rv, p: p >= rsi_prem, dt2 or dt, far, ses)
                + [z for sg, pr in legs for z in run(x, f, dc, en, sg, lambda iv, rv, p, pr=pr: p >= pr, dt)], key=lambda z: z[0])
     if max_up is not None: c = [z for z in c if up[z[0]] < max_up]
     keep, busy = [], None
     for z in c:   # one call at a time across the two legs (approx: a sale blocks 2 calendar days)
-        if busy is None or z[0].normalize() > busy: keep.append(z); busy = z[0].normalize() + pd.Timedelta(days=2)
+        if busy is None or z[0].normalize() > busy: keep.append(z); busy = max(z[0].normalize() + pd.Timedelta(days=2), z[5].tz_localize(NY) if ses > 2 else z[0])
     return [z for z in keep if not earn_in(x.t, z[0])] if no_earn else keep
 def FR_build():
     FR = {}

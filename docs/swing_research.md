@@ -2984,3 +2984,17 @@ Verdict:
 - **The OOS gain (+2.8 vs +2.1) is one call worth 0.7 pt.** Do not read it as an edge.
 - **2020 makes 72% of the rule's profit (25.2 of 34.9).** Outside 2020 the overlay is worth about +12 pt over 7 years, about 1-2 pt per year.
 - **Choose by preference:** the rule for the most premium, skip-at-10% if a call must never cost a trade money.
+
+## Covered calls: longer expiries, 3 and 5 sessions (2026-12-22)
+
+`swing_cc_dte.py`, same 0.20 delta and triggers, latest expiry within 3 or 5 sessions (5 = a weekly), one call at a time until its expiry, buyback settlement. Missing chains fetched from ThetaData. Sum of trade-return changes, pt:
+
+| Expiry | Bid floor | Skip up >= 10% | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|---|---|
+| rule, 1-2 sessions | 0.8% | no | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| 3 sessions | 0.8% | no / yes | 71 / 51 | +9.4 / +5.8 | -14.9 | 8 / 7 | -4.6 / -3.8 | -7.0 |
+| 3 sessions | 1.2% | no / yes | 31 / 15 | -0.1 / -7.0 | -16.9 | 5 / 4 | +0.6 / +1.3 | -0.7 / 0.0 |
+| 3 sessions | 1.6% | no / yes | 27 / 13 | -5.7 / -9.7 | -16.6 | 5 / 4 | +0.6 / +1.3 | -0.7 / 0.0 |
+| 5 sessions | 0.8% | no / yes | 119 / 94 | -171.6 / -169.5 | -19.4 | 34 / 31 | -39.5 / -39.3 | -10.0 / -11.6 |
+
+(5 sessions at 1.2% / 1.6% not run: the job hit its timeout.) Longer expiries give a strong move more time to cross the 0.20-delta strike. The 2-green burst pauses for a day or two, not a week. Refuted: keep 1-2 DTE.
