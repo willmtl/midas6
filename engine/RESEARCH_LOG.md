@@ -15155,3 +15155,11 @@ The "80% wheel / 20% swing, grow swing to 4-5 slots in sell-offs" proposal contr
 - Full mix (stack c3 + sleeve 12/3% + 30% shells + flagship .1 + BTC .1): 60.0 / 3.01 / -9.7, OOS 2.60, but overlays are on
   margin (gross ~1.5-1.6) and shells are shorts: not usable under the no-margin constraint.
 State 2026-12-22: QQQ 669.19 is 2.4% below its 200d, VIX 17.3 -> sleeve rule says 3% slots now.
+
+### 2026-12-22 Swing slots with the "floor + 1" wheel (sizing note, from existing results; no new backtest)
+Wheel sizing in use: floor + 1 = cash // (K x 100) + 1 puts, borrowing only the gap for the extra put (33.59 / 1.81 / -10.56 vs
+floor 31.26 / 1.83 / -9.56; ~1.07x, same as plain leverage; passes the user's "no margin call on a -10% QQQ gap" rule).
+Swing slots are funded from the stack (better Sharpe than margin), so: puts = (cash - open swing positions) // (K x 100) + 1.
+Slot size 12% when QQQ > 200d and VIX < 20, else 3% (stack_mix_mr_btc.md). Example at ~$416k, K ~650 ($65k a put): no swing
+6+1 = 7 puts; one 3% slot ($12.5k) 6+1 = 7; one 12% slot ($50k) 5+1 = 6. The leftover-cash top-10 dip sleeve does not apply
+under floor + 1 (no leftover). Untested combination: floor + 1 with the 4% sleeve in one run (TODO with the allocation test).
