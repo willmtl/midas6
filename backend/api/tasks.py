@@ -8,6 +8,7 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import re
 from pathlib import Path
 
@@ -72,7 +73,7 @@ def import_candles_task():
     except Exception as e:
         logger.warning("build_universe failed in candle import: %s", e); universe = []
     tickers = list(dict.fromkeys(tickers + sorted(comm) + futures + existing + universe))
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
 
     # Find which tickers need updating. ONE aggregate query for the latest bar of every ticker
     # (was an N+1: one .first() per ticker → ~1150 round-trips every hour). Same pattern as the
@@ -702,7 +703,7 @@ def collect_options_snapshot(min_mcap=2e9, limit=None):
     us = [t for t in tks if "." not in t and (funds.get(t, {}).get("market_cap") or 0) >= min_mcap]
     if limit:
         us = us[:limit]
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     saved = 0; errs = 0
     for tk in us:
         try:
@@ -1452,7 +1453,7 @@ def import_candles_eodhd_task(jobs=3):
     # skip futures/indices (=F, ^VIX) — EODHD EOD mapping differs and _eodhd_sym returns None for =F anyway
     tickers = [t for t in dict.fromkeys(tickers + sorted(comm) + existing + universe)
                if "=F" not in t and not t.startswith("^")]
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     trunc_cut = today - timedelta(days=365)               # last bar older than ~1y => treat as truncated/corrupt
 
     last_by_ticker = {r["ticker"]: r["last"] for r in
@@ -1676,7 +1677,7 @@ def import_etf_valuations(etfs=None):
     if not os.environ.get("EODHD_API_KEY"):
         return {"error": "EODHD_API_KEY not set"}
     etfs = etfs or list(config.SECTOR_ETFS.values())
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     saved = 0
 
     def _f(x):
@@ -1907,7 +1908,7 @@ def import_yf_fundamentals(tickers=None, only_missing=True):
         except (TypeError, ValueError):
             return None
 
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     saved = 0; errors = 0; no_data = 0; done = 0
     for tk in tickers:
         done += 1
@@ -2812,7 +2813,7 @@ def compute_playbook(recent=10, save=True):
         })
 
     firing_tks = [c["ticker"] for c in cands]
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sc = {}
@@ -3320,7 +3321,7 @@ def compute_ad_divergence(recent_window=10, save_db=True):
         f = funds.get(tk, {})
         return {dim: bfn(f.get(field)) for (dim, field, bfn, _o, pit) in DIMENSIONS if not pit}
 
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=90))
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sec = {}

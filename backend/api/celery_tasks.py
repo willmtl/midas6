@@ -29,7 +29,10 @@ def update_candles():
     from api.tasks import import_candles_eodhd_task
     logger.info("Starting hourly candle update (EODHD)")
     result = import_candles_eodhd_task()
+    if result is None:   # it bails with None (config missing): fail the task so frozen prices aren't a silent SUCCESS
+        raise RuntimeError("import_candles_eodhd_task returned None (config module not found)")
     logger.info("Hourly candle update complete: %s", result)
+    return result
 
 
 @shared_task
