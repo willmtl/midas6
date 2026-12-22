@@ -64,3 +64,14 @@ class SpikeWhy(models.Model):
 
     class Meta:
         unique_together = [("query", "week")]
+
+
+class SpikeDay(models.Model):
+    """Daily Trends interest of a spiking query, 30 days before to 37 days after its spike week, to find the spike
+    day. Rows are queued by engine/experiments/spike_day_entry.py."""
+    query = models.CharField(max_length=300)
+    week = models.DateField()
+    daily = models.JSONField(null=True)  # {"YYYY-MM-DD": 0-100}; null = not fetched yet
+
+    class Meta:
+        unique_together = [("query", "week")]
