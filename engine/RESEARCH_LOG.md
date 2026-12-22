@@ -13394,6 +13394,9 @@ Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), bu
 Full table: `engine/reports/analyst_trend.md`.
 
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+
+## 2026-12-22 D entry cost by time of day
+`dcal_tod.py`, QQQ, 104 Fridays 2022-2026, 1m NBBO: 4-leg half-spread / debit median 1.0% at 09:45, 0.8% 10:30, 0.8% 12:00, 0.7% 14:00, 0.8% 15:30, 2.4% at 15:50 (mean 3.6%, p90 9.0%). Same every year (15:50 mean 1.9-8.7% vs 0.7-0.9% mid-day). Run D at 15:30 (start of the live window), not later. The D backtests priced at the 16:15 close, so their natural-fill results understate D by roughly +0.6% (median) to +2% (mean) of debit per cycle (estimate). Report: `reports/dcal_tod.md`.
 - **Spike reason trait (2026-12-22):** 3,136 spikes labeled (Trends related queries + Haiku). Searched because of the stock (earnings_stock, n257, median -14.1%) or a merger (n34, -21.8%) fail most, negative both periods; deal_promo / recall_safety / bankruptcy_closing positive both periods at 60d but n 43-102 and negative at 180d 2016+. No tradable rule. Details docs/brand_search_research.md.
 
 ## (56) 2026-12-22 bug sweep: scripts 901-960 + ground_earnings, congress_study (3 agents) + None-exit guards
