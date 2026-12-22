@@ -74,8 +74,8 @@ for tk in names:
             continue
         recs[reg].append((idx[i], ret))
         if reg == "bear":
-            for k in range(1, HOLD + 1):        # spread the position's P&L across the bars it's held
-                bar_pnl[idx[i + k]].append((c[i + k] - c[i + k - 1]) / c[i + k - 1])
+            for k in range(1, HOLD + 1):        # spread the position's P&L across the bars it's held (round-trip cost on its first bar)
+                bar_pnl[idx[i + k]].append((c[i + k] - c[i + k - 1]) / c[i + k - 1] - (COST_BPS / 1e4 if k == 1 else 0.0))
 
 # (1) by-year robustness (bear regime, net)
 print(f"\n=== (1) BY-YEAR robustness — gap_up_large mega/large-cap BEAR ~12h, NET {COST_BPS}bps ===", flush=True)
@@ -94,13 +94,13 @@ print(f"  bull ref: {len(allu)} trades  net {allu.mean():+.3f}%/trade  win {(all
 print(f"\n=== (2) EQUITY CURVE — daily EW book of active bear gap-up positions (net {COST_BPS}bps embedded) ===", flush=True)
 bars = sorted(bar_pnl)
 if bars:
-    # bar-level book return = mean of active positions' bar returns; charge round-trip cost spread over entry (approx already in per-trade; here gross bar returns, cost applied per-trade separately for the curve we use realized per-trade)
-    # Build a DAILY realized-return series from per-trade net returns bucketed by entry day (non-overlapping approx).
-    daily = defaultdict(list)
-    for ts, r in recs["bear"]:
-        daily[ts.normalize()].append(r / 100.0)
-    days = sorted(daily)
-    dret = pd.Series([np.mean(daily[d]) for d in days], index=pd.DatetimeIndex(days))
+    # bar-level book return = EW mean of the active positions' bar returns (cost charged on each position's first bar),
+    # compounded into days. (Was: each entry day's full 12h trade returns compounded day by day, which double-counts
+    # capital when ~1.5-day holds overlap.)
+    bar_ret = pd.Series({b: np.mean(v) for b, v in bar_pnl.items()}).sort_index()
+    if bar_ret.index.tz is not None:
+        bar_ret.index = bar_ret.index.tz_localize(None)
+    dret = (1 + bar_ret).groupby(bar_ret.index.normalize()).prod() - 1
     # fill non-trading (no-signal) days with 0 (in cash) on the full bear-eligible calendar
     if dret.index.tz is not None:
         dret.index = dret.index.tz_localize(None)

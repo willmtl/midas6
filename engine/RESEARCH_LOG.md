@@ -13840,3 +13840,10 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Survivorship (dead names exit at last close vs SPY; windows past data end skipped): news_drift_robust, uoa_screen.
 - value_ttm_bakeoff: TTM sum only over 4 consecutive quarters (a missing quarter spanned 15+ months). vol_target_study: DD base clip. winrate_13g: weekend/holiday 13G filings were dropped; entry now next session after filing.
 - Stale until rerun: uoa_screen, value_ttm_bakeoff, vol_target (DD only) JSON + BacktestResult; winrate_13g / news_drift_robust stdout figures.
+
+## (76) 2026-12-22 bug sweep: wb_12
+- strategy_intraday_gap_book: equity curve compounded overlapping 12h holds per entry day (capital reused); now bar-level equal-weight book, cost on first bar.
+- takeprofit_hold_study: global `seen` kept only the first episode per (ticker, ETF); re-buys after fallout now counted.
+- synthetic_strategy SWEEP n_trades counted inside the loop (was _count ignoring filters/exits). synthetic_alpha_scan: None half-edge crash. synthetic_ratio_study docstring.
+- Live swing_scanner / tv_push_watchlist reviewed clean (minor: stale per-ticker bar re-lists the previous signal).
+- Stale until rerun: takeprofit_hold JSON + BacktestResult; strategy_intraday_gap_book section 2 (needs 4h parquets); synthetic_strategy sweep n_trades.
