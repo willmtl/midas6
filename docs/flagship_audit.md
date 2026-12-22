@@ -15,14 +15,17 @@ Local reproduction used two stocks with raw weights of 1 each. Both rose from 10
 | 100% | 10% | 20% |
 | 50% | 5% | 20% |
 
-- [ ] For a complete book with positive total weight, compute `exposure * sum(weight * return) / sum(weight)`. Define handling for cash-only books, invalid weights and incomplete marks.
+- [x] For a complete book with positive total weight, compute `exposure * sum(weight * return) / sum(weight)`. Define handling for cash-only books, invalid weights and incomplete marks.
+  - 2026-12-22: verified in 6e6cd06 (`forward_score.score`); cash-only book scores 0, negative/non-finite weight or zero-weight invested book raises, missing invested weight nulls the compound. Replay of the 122-month trace: old scorer multiplied returns by the raw weight sum (mean 6.3, max 15), median month +19.5% vs +3.9% corrected, compounded total meaningless (equity went negative). See `engine/reports/flagship_audit_run.md`.
 - [ ] Preserve the original ledger and previous scores. Recompute all available periods, compare old and corrected monthly and compounded returns, and flag periods with unresolved data.
+  - BLOCKED 2026-12-22: no `forward_ledger.jsonl` or `forward_score.json` exists on this host (only `live_flagship_picks.json`, last written 2026-10-29), so there are no production periods to recompute. The backup-on-first-overwrite path is in place. A historical replay (trace books scored old vs new) stands in; see the run report.
 
 ### 2. Test coverage
 
 The [existing test](../backend/test_forward_score.py) passed locally because its weights already sum to one and it never exercises half exposure.
 
-- [ ] Add the two cases above, unequal conviction weights, losses and a multi-month compounding check. Verify that scaling every raw weight by the same positive factor leaves performance unchanged.
+- [x] Add the two cases above, unequal conviction weights, losses and a multi-month compounding check. Verify that scaling every raw weight by the same positive factor leaves performance unchanged.
+  - 2026-12-22: 10/10 pass in container. Added the 4:1 at 0.5 exposure example (+3.5%) at three weight scales, and a TSX-holiday mark case.
 
 ## P1 — Check the evidence behind each return
 
@@ -30,25 +33,29 @@ The [existing test](../backend/test_forward_score.py) passed locally because its
 
 The [freeze step](../backend/survivorship_smallcap_study.py#L5121) can record a prior formation date. The scorer ignores `recorded_at`, so returns earned before recording can enter the forward record. The frequency of late records is unknown.
 
-- [ ] Retain formation, recording and first executable timestamps. Separate retrospective returns from forward results and align benchmark dates. Test a late freeze across a weekend.
+- [x] Retain formation, recording and first executable timestamps. Separate retrospective returns from forward results and align benchmark dates. Test a late freeze across a weekend.
+  - 2026-12-22: rows carry date / recorded_at / entry; SPY uses the same sessions; Fri 27 Nov 19:00 UTC test enters Mon 30 Nov. Replay cost of the day-1 23:30 UTC freeze vs entry at formation: Sharpe 1.94 -> 1.78 full, 2.48 -> 2.29 OOS.
 
 ### 4. Stale prices and delistings
 
 The [price query](../backend/forward_score.py#L41) accepts any earlier close without returning its date. A suspended or delisted holding can keep an old mark indefinitely. The [historical engine](../backend/survivorship_smallcap_study.py#L2148) recognizes total losses for some confirmed distressed delistings.
 
 - [ ] Return quote dates, check freshness against trading sessions and reconcile confirmed corporate actions. Report unresolved marks separately. Test holidays, suspensions and confirmed delistings.
+  - PARTLY DONE / BLOCKED 2026-12-22: exact-session marks only (stale closes rejected, unresolved names listed with missing_weight). Fixed: TSX names were marked on NYSE sessions, so Canada Day / Civic Holiday / 3 Jan 2022 left them unresolved (replay provisional months 5 -> 2 at formation timing, 10 -> 3 at the scheduled timing). Still blocked: no verified settlement source for confirmed corporate actions (e.g. MNDT cash takeout Sep 2022 stays unresolved), and TSX names score in CAD while the engine uses USD.
 
 ### 5. Missing observations
 
 The [scorer](../backend/forward_score.py#L21) lists missing holdings but gives them zero contribution. A missing SPY return compounds as zero.
 
-- [ ] Show missing portfolio weight and benchmark coverage. Mark incomplete periods and affected cumulative comparisons as provisional. Test a missing position with positive weight and a missing benchmark.
+- [x] Show missing portfolio weight and benchmark coverage. Mark incomplete periods and affected cumulative comparisons as provisional. Test a missing position with positive weight and a missing benchmark.
+  - 2026-12-22: verified; `missing_weight`, `provisional` and null `total` / `spy_total` are tested. Replay: 2/122 months stay provisional (MNDT 8.3%, TCNNF 12.5%), so the compounded total is null, as designed.
 
 ### 6. Portfolio drawdown
 
 The [basket MAE calculation](../backend/survivorship_smallcap_study.py#L2344) averages individual worst excursions, which can occur on different dates. For two equal initial holdings with cumulative returns of −20% and +20% on day one and +20% and −20% on day two, the basket is flat at both closes while the average worst excursion is −20%. This finding is specific to `basket_mae`.
 
-- [ ] Build synchronized portfolio equity from daily marks. Measure loss from entry and peak-to-trough drawdown separately. Keep the example as a regression test.
+- [x] Build synchronized portfolio equity from daily marks. Measure loss from entry and peak-to-trough drawdown separately. Keep the example as a regression test.
+  - 2026-12-22: `basket_risk` verified. Fixed two gaps: dropped (weight None) picks voided the month, and TSX holidays voided it (coverage 106 -> 119/122). Old basket_mae vs synchronized loss from entry: median -5.4% -> -2.1%, worst -28.5% -> -24.8%. Peak drawdown is reported separately: median -5.9%, worst -28.3%.
 
 ## P2 — Verify reconciliation and operations
 
@@ -56,13 +63,15 @@ The [basket MAE calculation](../backend/survivorship_smallcap_study.py#L2344) av
 
 The [live comparison](../backend/survivorship_smallcap_study.py#L5102) checks ticker lists for the latest common month. Matching lists can hide different allocations.
 
-- [ ] Compare the exact frozen month, conviction weights, exposure and effective allocations. Test identical tickers with different weights.
+- [x] Compare the exact frozen month, conviction weights, exposure and effective allocations. Test identical tickers with different weights.
+  - 2026-12-22: verified; `signature` covers exposure, weight and conviction, the freeze refuses an unreconciled month, and the test passes. Open edge: a frozen month with a weight-None pick would crash the scorer (0 of 122 trace months).
 
 ### 8. Scheduling
 
 The [Celery configuration](../backend/rotation/celery.py#L386) intentionally disables scheduled updates by default. The limited active list also omits `forward-ledger-monthly`. Manual runs or a full schedule may already cover this in deployment.
 
 - [ ] Verify the deployed schedule and ledger history before changing settings. Detect missed freezes and alert on absent or duplicate monthly records.
+  - BLOCKED 2026-12-22: detection exists (`missing_months` raises on gaps or duplicates after the day-2 retry), but deployment is not verifiable from here. Beat schedules nothing unless BEAT_ACTIVE or BEAT_ALL is set, `forward-ledger-monthly` is not in ACTIVE_JOBS, and no ledger exists locally, so the freeze has likely never run here. The operator needs to confirm the deployed beat config and decide on enabling it; settings left unchanged.
 
 ## Implementation follow-up
 

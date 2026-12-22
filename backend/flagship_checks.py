@@ -15,7 +15,7 @@ def basket_risk(book, stocks, etfs, sessions, start, end):
     returns = pd.Series(0.0, index=dates)
     weight = 0.0
     for pick in book["picks"]:
-        if not pick.get("ticker"):
+        if not pick.get("ticker") or pick.get("weight") is None:   # None = dropped from the basket return
             continue
         name, w = pick["ticker"], pick.get("weight")
         frame = stocks.get(name, etfs.get(name))
@@ -24,6 +24,8 @@ def basket_risk(book, stocks, etfs, sessions, start, end):
         series = frame["Close"]
         base = series.asof(start)
         marks = series.reindex(dates)
+        if name.endswith((".TO", ".V")):                 # Canadian holiday: carry the last TSX close one session
+            marks = series.reindex(series.index.union(dates)).ffill(limit=1).reindex(dates)
         if not base > 0 or marks.isna().any():
             return None, None
         returns += w * (marks / base - 1)
