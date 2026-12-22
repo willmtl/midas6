@@ -22,7 +22,7 @@ def stats(r, pos, start):
     eq = (1 + r).cumprod()
     yrs = len(r) / 252
     return f"{100 * (eq.iloc[-1] ** (1 / yrs) - 1):6.1f}% Sh {r.mean() / r.std() * np.sqrt(252):5.2f} " \
-           f"DD {100 * (eq / eq.cummax() - 1).min():6.1f}% in {100 * (pos > 0).mean():3.0f}%"
+           f"DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():6.1f}% in {100 * (pos > 0).mean():3.0f}%"
 
 
 def line(name, r, pos):

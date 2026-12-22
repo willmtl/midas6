@@ -5,12 +5,13 @@ Question: do US congressional disclosed BUYS have forward edge vs SPY?
 
 METHOD (point-in-time, observational):
   - Universe = distinct US tickers in CongressTrade that have candle history.
-  - For each trade, ENTER at the first trading day whose date >= report_date (the
-    PUBLIC disclosure date — NOT transaction_date). This is the moment the info
-    became public, so it is the only tradeable, non-lookahead entry.
+  - For each trade, ENTER at the close of the first trading day AFTER report_date (the
+    PUBLIC disclosure date — NOT transaction_date; filings post at any hour, so the
+    report_date close pre-dates the info).
   - Forward RAW return over 21 / 63 / 126 trading days (~1m/3m/6m). SPY return over
     the SAME calendar window. Market-adjusted return AR = stock_ret - spy_ret (%).
-  - Drop trades too recent to have the full window, or with no post-entry candles.
+  - Drop trades too recent to have the full window, or with no post-entry candles. A name
+    delisted inside the window exits at its last trade (not dropped).
   - Aggregate AR overall and sliced by transaction_type, chamber, party, amount
     bucket (amount_min), and the top-15 members by trade count. Report n, avg AR%,
     win-rate (%AR>0), t_stat.
@@ -61,8 +62,9 @@ def _fwd_return(close, entry_idx, horizon):
 
 
 def _entry_idx(idx, report_date):
-    """First candle position whose date >= report_date (searchsorted, PIT)."""
-    pos = idx.searchsorted(pd.Timestamp(report_date), side="left")
+    """First candle position whose date > report_date (searchsorted, PIT): disclosures post at
+    any hour on report_date, so its close pre-dates the public info -> enter the NEXT session."""
+    pos = idx.searchsorted(pd.Timestamp(report_date), side="right")
     if pos >= len(idx):
         return None
     return int(pos)
@@ -168,9 +170,20 @@ def compute(limit=None, horizons=(21, 63, 126)):
             "member": t["member"] or "unknown",
         }
         contributed = False
+        delisted = idx[-1] < bench_idx[-1] - pd.Timedelta(days=10)
         for h in horizons:
-            sret = _fwd_return(close, eidx, h)
-            bret = _fwd_return(bench_close, int(beidx), h)
+            if eidx + h < len(close):
+                sret = _fwd_return(close, eidx, h)
+                # SPY over the SAME calendar window: last bench bar on/before the stock's exit date
+                bxidx = int(bench_idx.searchsorted(idx[eidx + h], side="right")) - 1
+                bret = _fwd_return(bench_close, int(beidx), bxidx - int(beidx)) if bxidx > beidx else None
+            elif delisted:
+                # delisted inside the window: realize at the last trade (proceeds to cash), not dropped
+                p0, p1 = close.iloc[eidx], close.iloc[-1]
+                sret = (p1 / p0 - 1.0) * 100.0 if (p0 > 0 and np.isfinite(p1)) else None
+                bret = _fwd_return(bench_close, int(beidx), h)
+            else:
+                continue
             if sret is None or bret is None:
                 continue
             ar = sret - bret

@@ -131,3 +131,44 @@ Cost of natural vs mid, % of mid debit, per cycle:
 | QQQ | 2.9% / 1.4% | 1.6% / 0.9% |
 | AAPL | 6.7% / 3.8% | 4.9% / 2.9% |
 TSLA not run (ThetaData session taken by another job). Exit is cheaper than entry: the 7d shorts settle at intrinsic (no spread), only the two ~23d longs are sold. Entry pays all four legs; its mean sits above the median because of a few wide high-vol weeks.
+
+## Rerun at 15:50 quotes (QUOTE=15:50, 2026-12-22): the runs above priced at the 16:15 close
+```
+
+######## QQQ
+cost of natural vs mid, % of mid debit: entry mean 4.9% med 2.7% | exit mean 3.4% med 1.7%
+entry spread % of debit, quintile edges: 0.7% 1.5% 2.2% 3.4% 7.3% 45.7%
+-- phi 0  all: n  263 mean +3.98% med +2.76% win  57% top5/sum   45%
+   Q1 spread  1.1%: n   53 mean -2.64% med -0.57% win  49% top5/sum  nan%
+   Q2 spread  1.8%: n   52 mean +7.20% med +5.66% win  60% top5/sum   66%
+   Q3 spread  2.7%: n   53 mean +5.63% med +2.96% win  64% top5/sum   61%
+   Q4 spread  4.8%: n   52 mean +1.70% med +4.85% win  54% top5/sum  244%
+   Q5 spread 10.9%: n   53 mean +8.03% med +3.52% win  58% top5/sum   95%
+   gate tightest 20%: IS n   30 mean +0.19% med +1.43% win  57% top5/sum 2706%
+                      OOS n   91 mean +4.18% med +2.29% win  59% top5/sum   73%
+   gate tightest 40%: IS n   59 mean +3.53% med +1.47% win  56% top5/sum   96%
+                      OOS n  110 mean +4.07% med +2.58% win  59% top5/sum   64%
+-- phi 0.5  all: n  263 mean -0.05% med -0.90% win  47% top5/sum  nan%
+   Q1 spread  1.1%: n   53 mean -3.96% med -1.49% win  47% top5/sum  nan%
+   Q2 spread  1.8%: n   52 mean +4.76% med +3.34% win  54% top5/sum   89%
+   Q3 spread  2.7%: n   53 mean +2.91% med +1.19% win  51% top5/sum  111%
+   Q4 spread  4.8%: n   52 mean -2.83% med -0.97% win  48% top5/sum  nan%
+   Q5 spread 10.9%: n   53 mean -1.10% med -4.97% win  36% top5/sum  nan%
+   gate tightest 20%: IS n   30 mean -2.01% med -0.40% win  50% top5/sum  nan%
+                      OOS n   91 mean +2.38% med +0.69% win  52% top5/sum  121%
+   gate tightest 40%: IS n   59 mean +0.84% med -1.03% win  49% top5/sum  354%
+                      OOS n  110 mean +2.10% med +1.24% win  53% top5/sum  117%
+-- phi 1  all: n  263 mean -3.78% med -3.96% win  40% top5/sum  nan%
+   Q1 spread  1.1%: n   53 mean -5.27% med -3.32% win  42% top5/sum  nan%
+   Q2 spread  1.8%: n   52 mean +2.38% med +0.76% win  52% top5/sum  160%
+   Q3 spread  2.7%: n   53 mean +0.26% med -0.53% win  47% top5/sum 1139%
+   Q4 spread  4.8%: n   52 mean -7.15% med -5.76% win  37% top5/sum  nan%
+   Q5 spread 10.9%: n   53 mean -9.05% med -12.42% win  25% top5/sum  nan%
+   gate tightest 20%: IS n   30 mean -4.18% med -2.00% win  43% top5/sum  nan%
+                      OOS n   91 mean +0.60% med -1.04% win  49% top5/sum  447%
+   gate tightest 40%: IS n   59 mean -1.79% med -3.41% win  44% top5/sum  nan%
+                      OOS n  110 mean +0.17% med -0.21% win  50% top5/sum 1366%
+```
+QQQ D at 15:50, per cycle mean / median: mid +3.98 / +2.76, half -0.05 / -0.90, natural -3.78 / -3.96.
+15:50 entry cost median 2.7% (16:15 close: 1.4%), exit 1.7% (0.9%). Gate verdict unchanged (OOS gains rest on top-5 weeks).
+At 15:30 the measured entry cost is ~0.8% median (`dcal_tod.md`); a 15:30 backtest is still to run.

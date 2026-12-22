@@ -13,7 +13,7 @@ from engine.experiments.auditor_scan import prices
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ndate=m["ndate"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m.get("exposure", 1))
                   for m in M for x in m["picks"] if x.get("ret") is not None])
-q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
+q["w"] = q.w / q.groupby("date").w.transform("sum")   # basket_ret = sum(ret w) / sum(w), no exposure scaling (audit_flagship_doc.py)
 pv, earn = [], []
 for r in q.itertuples():
     try:

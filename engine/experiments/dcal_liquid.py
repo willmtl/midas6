@@ -12,7 +12,8 @@ from engine.backtest import Backtest, Config
 from engine.experiments.mag7_dcal import fred
 from engine.experiments.wheel_ideas_batch6 import dcal_ret, dcal_weeks
 
-data.fred = fred
+cached = sorted((data.ROOT / "fred").glob("DTB3_????????.parquet"))   # shortcut: latest real FRED copy if one is cached, else Theta rates
+data.fred = (lambda s: pd.read_parquet(cached[-1]).set_index("date")["value"].ffill() if s == "DTB3" else fred(s)) if cached else fred
 OOS = "2024-01-01"
 
 

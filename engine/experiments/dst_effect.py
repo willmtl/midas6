@@ -14,6 +14,8 @@ def sunday(y, mo, k):   # k-th Sunday (k = -1 last)
 
 
 def changes(y):
+    if y in (1974, 1975):   # energy-crisis year-round DST: spring forward 1974-01-06 / 1975-02-23
+        return pd.Timestamp({1974: '1974-01-06', 1975: '1975-02-23'}[y]), sunday(y, 10, -1)
     if y >= 2007:
         return sunday(y, 3, 1), sunday(y, 11, 0)
     if y >= 1987:

@@ -23,6 +23,6 @@ for nm, f in books.items():
     o = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
         x = r[sl]; e = (1 + x).cumprod()
-        o.append(f"{(e.iloc[-1] ** (12 / len(x)) - 1) * 100:6.1f} / {x.mean() / x.std() * 12 ** 0.5:.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}")
+        o.append(f"{(e.iloc[-1] ** (12 / len(x)) - 1) * 100:6.1f} / {x.mean() / x.std() * 12 ** 0.5:.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}")
     print(f"  {nm:16s} {' | '.join(o)}", flush=True)
 print("[all | to 2020 | 2021+] cagr / monthly sharpe / max dd (monthly)")

@@ -14,9 +14,12 @@ UPSIDE_BUCKETS = [("<0%", -1e9, 0), ("0-25%", 0, 25), ("25-50%", 25, 50),
                   ("50-100%", 50, 100), (">100%", 100, 1e9)]
 
 
-def load_targets(path=ARCHIVE):
+def load_targets(path=ARCHIVE, pit=True):
     """{ticker: (sorted_dates[list[date]], targets[list[float]])} from the jsonl archive. Drops
-    null/<=0 targets; keeps last target per (ticker,date)."""
+    null/<=0 targets. Dates are the AVAILABLE date: a target stamped at/after the 09:30 open (or with no
+    time) is only usable from the next day, so no 4h bar of day d sees a target published later that day.
+    Keeps the latest-published target per (ticker, available date). pit=False (live scan) keeps the
+    publication date so a target issued today counts today."""
     tmp = {}
     with open(path) as f:
         for line in f:
@@ -33,11 +36,16 @@ def load_targets(path=ARCHIVE):
                 continue
             if pt <= 0:
                 continue
-            tmp.setdefault(tk, {})[d] = pt      # last write per date wins
+            tm = str(r.get("time") or "99:99:99")
+            if pit and tm >= "09:30":           # published in/after the session -> usable from the next day
+                d = d + dt.timedelta(days=1)
+            cur = tmp.setdefault(tk, {}).get(d)
+            if cur is None or (ds, tm) >= cur[0]:   # latest-published target per available date wins
+                tmp[tk][d] = ((ds, tm), pt)
     store = {}
     for tk, dmap in tmp.items():
         ds = sorted(dmap)
-        store[tk] = (ds, [dmap[d] for d in ds])
+        store[tk] = (ds, [dmap[d][1] for d in ds])
     return store
 
 

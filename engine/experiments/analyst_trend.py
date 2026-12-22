@@ -45,7 +45,7 @@ def main():
                          index=sess, columns=cl.columns).where(s200.notna()).shift()   # 1 up, -1 down, 0 mixed; known before the entry open
     del s50, s200
     ok = (cl.shift() >= 3) & (dv >= 1e6) & state.notna()
-    fwd = {h: (cl.shift(-(h - 1)) / op - 1).clip(-0.95, 5) for h in HOLDS}   # clip bad prints
+    fwd = {h: (cl.ffill(limit=max(HOLDS)).shift(-(h - 1)) / op - 1).clip(-0.95, 5) for h in HOLDS}   # clip bad prints; delisted inside the hold: exit at the last close
     ST = {"up": 1.0, "down": -1.0, "mixed": 0.0}
     base = {h: {v: fwd[h].where(ok & (state == v)) for v in ST.values()} for h in HOLDS}
     med = {h: {v: x.median(axis=1) for v, x in base[h].items()} for h in HOLDS}   # hit rate vs peer median: skew-neutral

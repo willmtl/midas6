@@ -299,7 +299,10 @@ def _pin_gate():
         from api.tasks import _eodhd_eod
         spy = _eodhd_eod("SPY.US", (today - _dt.timedelta(days=12)).isoformat())
         ltd = _dt.date.fromisoformat(spy[-1]["date"]) if spy else None
-        if ltd and ltd < last_me:
+        # the month's last SESSION, not its calendar last day: a month ending Sat/Sun never gets a bar dated
+        # last_me, so comparing against the calendar date held the rebalance back an extra session
+        last_sess = last_me - _dt.timedelta(days=max(0, last_me.weekday() - 4))
+        if ltd and ltd < last_sess:
             print(f"pin gate: rebalance to {last_me} PENDING — month-end bar not in feed yet "
                   f"(market LTD={ltd}); keeping last-good basket until it posts.", flush=True)
             raise SystemExit(0)

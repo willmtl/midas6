@@ -128,5 +128,5 @@ per = 52 if DTE <= 10 else 12
 eq = (1 + p).cumprod()
 nper = len(set(pd.DatetimeIndex(bt.sessions).to_period("W" if DTE <= 10 else "M")))
 cagr = eq.iloc[-1] ** (per / nper) - 1                     # over all calendar periods (idle ones in cash), not only traded ones
-print(f"\nbook 1x: CAGR {cagr * 100:.1f}%  Sharpe {p.mean() / p.std() * np.sqrt(per):.2f}  maxDD {(eq / eq.cummax() - 1).min() * 100:.1f}%"
+print(f"\nbook 1x: CAGR {cagr * 100:.1f}%  Sharpe {p.mean() / p.std() * np.sqrt(per):.2f}  maxDD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:.1f}%"
       f"  periods {len(p)} of {nper}  (QQQ wheel 31.31 / 1.83 / -9.56)")

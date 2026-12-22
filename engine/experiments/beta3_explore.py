@@ -23,7 +23,7 @@ eps = [e for e in episodes(qqq, 0.10) if e[1] >= START]
 unis = {e[1]: universe(e[1])[:100] for e in eps}
 px = prices(sorted({t for u in unis.values() for t in u}), idx); ret = px.pct_change()
 unis = {d: [t for t in u if t in px][:N] for d, u in unis.items()}  # as topn_dip_iter: drop names without bars, then top N
-tb = (data.fred("DTB3").reindex(idx).ffill() / 100 / 252).fillna(0)
+tb = (data.fred("DTB3").reindex(idx).ffill().shift() / 100 / 252).fillna(0)   # FRED lag 1
 full = qr.loc[START:].fillna(0)
 
 
