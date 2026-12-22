@@ -14928,3 +14928,18 @@ Filters at the signal close, on top of volume >= 1.3x (2nd-dip rules, 1.5x std f
   +2.4..+3.0 vs +4.6..+5.5; the 2013+ mix_gate result did not hold back to 1999 on this list).
 Read: with volume + prior-high (+ optionally QQQ < 20d), 2% and 3% days earn about what the 4% day does per trade and give 1.5x the
 signals. Gains per added filter are small and there are many cells: PIT confirmation (TODO above) before any rule change.
+
+### 2026-12-22 How often do playbook trades reach +10 / +20 / +30%? (ST 1999+, high within H sessions of the next-open entry)
+| rule | period | H | n | high >= +10% | >= +20% | >= +30% | median best | low <= -10% at some point | hold-to-H mean |
+|---|---|---|---|---|---|---|---|---|---|
+| all BUY rules | 1999-2020 | 21 / 42 / 63 | 548 | 61 / 72 / 79% | 32 / 46 / 57% | 14 / 25 / 36% | +13 / +19 / +23 | 42 / 52 / 57% | +5.3 / +8.3 / +10.7 |
+| all BUY rules | 2021+ | 21 / 42 / 63 | 113 | 42 / 72 / 80% | 12 / 29 / 41% | 4 / 14 / 23% | +9 / +15 / +19 | 24 / 34 / 42% | +5.1 / +9.5 / +10.4 |
+| 4% day, vol >= 1.3x | 2021+ | 21 / 42 / 63 | 59 | 37 / 68 / 78% | 5 / 22 / 32% | 2 / 7 / 19% | +9 / +13 / +14 | 19 / 27 / 37% | +5.6 / +8.1 / +7.9 |
+| RSI first < 25 (drop -50%+) | 1999-2020 | 21 / 42 / 63 | 118 | 75 / 88 / 92% | 63 / 73 / 81% | 47 / 62 / 70% | +27 / +35 / +43 | 53 / 60 / 65% | +11.1 / +18.8 / +20.4 |
+| RSI first < 25 | 2021+ | 21 / 42 / 63 | 22 | 68 / 91 / 95% | 27 / 64 / 82% | 18 / 41 / 50% | +13 / +24 / +32 | 32 / 41 / 41% | +9.3 / +19.0 / +29.4 |
+Read: within the 21-session hold the 2nd-dip 4% trades rarely make +20% since 2021 (5-12%); a +10-20% move needs 2-3 months
+(+20% hit by 22-41% at 42-63 sessions), at a similar or lower return per month (21d +5.1, 42d +9.5, 63d +10.4) and with more
+trades seeing -10% on the way. The 10-20%+ moves come from the deepest crashes (RSI first < 25, drop -50%+): 82% reach +20%
+within 63 sessions since 2021, but n 22 and they carry the worst single trades (-62%).
+TODO (other machine, PIT): 42 / 63-session holds and a +10% / +15% target in the N=10 cash-switch portfolio, by rule; and whether
+the RSI-first-25 rule deserves a longer hold than the 4% rules.
