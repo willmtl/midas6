@@ -13920,3 +13920,5 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Delta 0.25/0.30: IS up to +53.9 but OOS -7..-12 and single trades cut up to 14 pt. Delta 0.10: +14.7 / +1.7, never hurts a trade.
 - 14 extra 1h/4h sale legs: with a bid floor they fire on the rule's own sales (no change); legs that add calls cut profit (IS +15..+29, day >= +5% -21.5).
 - Verdict: 0.20-delta rule unchanged.
+
+- 2026-12-22 rerun of `dcal_liquid.py` QQQ at QUOTE=15:50 (the earlier numbers were 16:15 close): D per cycle mean/median mid +3.98/+2.76, half -0.05/-0.90, natural -3.78/-3.96; entry cost median 2.7%, exit 1.7%. Not tradable at 15:50 unless filled at mid. 15:30 entry costs ~0.8% (`dcal_tod.md`); 15:30 backtest pending.
