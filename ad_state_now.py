@@ -21,10 +21,14 @@ tickers = build_universe()
 print(f"Universe: {len(tickers)} stocks\n")
 candles = load_candles(tickers)
 
+latest = max((df.index[-1] for df in candles.values() if len(df)), default=None)
+
 rows = []
 for tk, df in candles.items():
     if len(df) < 60:
         continue
+    if df.index[-1] < latest - pd.Timedelta(days=7):
+        continue  # delisted/stale: its "latest bar" is not right now
     state = _ad_state(df)
     if len(state) == 0 or pd.isna(state.iloc[-1]):
         continue

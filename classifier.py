@@ -197,4 +197,4 @@ impact_counts = {0: 0, 1: 0, 2: 0, 3: 0}
 for r in results:
     impact_counts[r['impact']] += 1
 
-print(f"400 items; impact 0:{impact_counts[0]} 1:{impact_counts[1]} 2:{impact_counts[2]} 3:{impact_counts[3]}")
+print(f"{len(results)} items; impact 0:{impact_counts[0]} 1:{impact_counts[1]} 2:{impact_counts[2]} 3:{impact_counts[3]}")

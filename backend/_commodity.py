@@ -49,8 +49,8 @@ for theme, (anchor, ps) in THEMES.items():
     # ETF trend-follow benchmark: hold anchor while >200dMA
     if anchor != 'BASKET' and anchor in cd:
         r = cd[anchor]['Close'].pct_change()
-        onmask = (ts > tr200).reindex(r.index).fillna(False)
-        etf_bench[theme] = float((1 + r[onmask].fillna(0)).prod() ** (252 / max(onmask.sum(), 1)) - 1) * 100
+        onmask = (ts > tr200).shift(1).reindex(r.index).fillna(False).astype(bool)  # signal at close t-1 -> hold bar t
+        etf_bench[theme] = float((1 + r[onmask].fillna(0)).prod() ** (252 / max(r.notna().sum(), 1)) - 1) * 100
     for p in ps:
         if p not in cd:
             continue
@@ -75,7 +75,10 @@ for theme, (anchor, ps) in THEMES.items():
             aB = o30[q] and pos[q] >= 0.75
             if (aA or aB) and close[q] >= 5 and q - last >= 10:
                 last = q
-                xi = _exit_sort_above(df, q, 1); xi = min(max(xi, q + 1), nn - 1)
+                xi = _exit_sort_above(df, q, 1)
+                if xi is None:  # still open at the data end
+                    continue
+                xi = min(max(xi, q + 1), nn - 1)
                 rows.append({'theme': theme, 'tk': p, 'mode': 'A' if aA else 'B',
                              'ret': (close[xi] - close[q]) / close[q] * 100})
 D = pd.DataFrame(rows)

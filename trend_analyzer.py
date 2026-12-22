@@ -3,7 +3,7 @@ Stock Market Trend Bot - Trend Analyzer
 
 Two conditions for a sector to be bullish:
   1. RSI(14) > its 14-period SMA
-  2. 14-day rolling Sortino > SPY's 14-day rolling Sortino
+  2. rolling Omega ratio > 1 (the Sortino-vs-SPY gate was replaced; sortino_above is informational)
 
 Also computes: Omega, CVaR, Ulcer Index, Upside/Downside Capture.
 """

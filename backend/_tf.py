@@ -7,6 +7,8 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS, _exit_sort_above
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -29,7 +31,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -58,7 +60,10 @@ for tk, df in cd.items():
     def rec(lst, p, conv, last):
         if p - last[0] < 10:
             return
-        xi = _exit_sort_above(df, p, 1); xi = min(max(xi, p + 1), n - 1)
+        xi = _exit_sort_above(df, p, 1)
+        if xi is None:  # still open at the data end
+            return
+        xi = min(max(xi, p + 1), n - 1)
         lst.append({'entry': idx[p], 'conv': conv, 'ep': float(close[p]),
                     'xp': float(close[xi]), 'xd': idx[xi], 'path': pd.Series(close[p:xi + 1], index=idx[p:xi + 1])})
         last[0] = p

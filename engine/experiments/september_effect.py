@@ -22,7 +22,7 @@ for a, b in (('1927', '1949'), ('1950', '1989'), ('1990', '2009'), ('2010', '203
     print(f"{a}-{b[:4]}: Sept mean {s.mean() * 100:+.2f}% down {(s < 0).mean():.0%} of {len(s)} yrs, others {o.mean() * 100:+.2f}%,"
           f" t {(s.mean() - o.mean()) / (s.var() / len(s) + o.var() / len(o)) ** .5:+.1f}, rank {rk:.0f}/12")
 y = m.index.year
-q4 = (1 + m[m.index.month >= 10]).groupby(y[m.index.month >= 10]).prod() - 1
+q4 = (1 + m[m.index.month >= 10]).groupby(y[m.index.month >= 10]).agg(lambda v: v.prod() if len(v) == 3 else np.nan) - 1   # full Q4s only (2026 ends in Dec)
 sp = m[m.index.month == 9].groupby(y[m.index.month == 9]).last()
 d = pd.DataFrame({'sep': sp, 'q4': q4}).dropna()
 for a, b in (('1927', '1989'), ('1990', '2030')):

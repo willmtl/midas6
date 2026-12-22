@@ -17,6 +17,7 @@ GICS = {
 }
 
 rows = []
+last_bar = None
 for tk in top:
     f = fund.get(tk, {})
     y = f.get("dividend_yield") or f.get("trailing_div_yield") or f.get("forward_div_yield")
@@ -26,6 +27,7 @@ for tk in top:
         d_state = d_days = d_since = w_state = w_weeks = w_since = None
         d_missing = w_missing = ["no_data"]
     else:
+        last_bar = df.index[-1] if last_bar is None else max(last_bar, df.index[-1])
         d_state, d_days, d_since, d_missing = daily_fresh(df)
         w_state, w_weeks, w_since, w_missing = weekly_fresh(df)
 
@@ -58,7 +60,7 @@ for tk in top:
 payload = {
     "generated_from": "top100 dividend yield (rotation tracked universe)",
     "fundamentals_asof": json.load(open(".data/fundamentals/all_fundamentals.json")).get("fetched_at"),
-    "candles_asof": "2026-07-23",
+    "candles_asof": str(last_bar.date()) if last_bar is not None else None,
     "safe_filter": "yield<=7% AND market_cap>=$10B AND 0<PE<=40",
     "fresh_windows": {"daily_trading_days": FRESH_WINDOW_D, "weekly_weeks": FRESH_WINDOW_W},
     "count": len(rows),
@@ -75,8 +77,8 @@ with open(".data/dividends/top100_dividends.csv", "w", newline="") as fh:
     for r in rows:
         w.writerow([r["ticker"], r["dividend_yield"],
                     round(r["market_cap"]/1e9, 1) if isinstance(r["market_cap"], (int, float)) else "",
-                    r["pe_ratio"], r["gics_sector"], r["fresh_state"] or "", r["fresh_days"] or "",
-                    r["fresh_w_state"] or "", r["fresh_w_weeks"] or "",
+                    r["pe_ratio"], r["gics_sector"], r["fresh_state"] or "", "" if r["fresh_days"] is None else r["fresh_days"],
+                    r["fresh_w_state"] or "", "" if r["fresh_w_weeks"] is None else r["fresh_w_weeks"],
                     r["rotation_sector"] or "", r["rotation_signal"] or "",
                     r["rotation_sector_fresh"] or "", "Y" if r["safe_dividend"] else ""])
 

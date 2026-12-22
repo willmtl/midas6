@@ -7,11 +7,13 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
 MAXH, TRAIL = 90, 20
-COST = 0.003          # 0.3% round-trip (commission + slippage), per side 0.15%
+COST = 0.003          # 0.3% per side (commission + slippage), charged on entry and on exit
 CAP0 = 100_000.0
 MAXPOS = 8            # max concurrent positions
 TARGET_VOL = 30.0     # inverse-vol sizing reference
@@ -47,7 +49,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -130,7 +132,7 @@ def stats(eq, bench):
 
 
 for label, sl in [('FULL', cal), ('IN-SAMPLE 2021-24', cal[cal < '2025-01-01']), ('OUT-OF-SAMPLE 2025-26', cal[cal >= '2025-01-01'])]:
-    sl = sl[sl >= trades[0]['entry']] if label == 'FULL' else sl
+    sl = sl[sl >= trades[0]['entry']]   # all windows: IS would otherwise start at SPY's first bar (years of idle cash)
     if len(sl) < 30:
         continue
     eq = run_sim(sl)

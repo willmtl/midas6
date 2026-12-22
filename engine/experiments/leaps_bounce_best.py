@@ -31,7 +31,7 @@ from engine import vol
 def ivr(tk, f):
     """IV rank on f: 30d ATM call IV vs its prior 252 sessions, from cached EOD chains (None if not cached)"""
     p = data.ROOT / "chain_eod" / tk
-    g = [pd.read_parquet(q) for y in (f.year - 1, f.year) for q in sorted(p.glob(f"{y}*.parquet"))[-1:]]   # newest cache file of the year
+    g = [pd.read_parquet(q) for y in (f.year - 1, f.year) for q in [q for q in sorted(p.glob(f"{y}*.parquet")) if "_dte" not in q.name][-1:]]   # newest cache file of the year (not a short-DTE _dteN copy, which sorts last)
     if not g:
         return None
     g = pd.concat(g).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]"}).query("right == \"C\" and bid > 0 and date <= @f")

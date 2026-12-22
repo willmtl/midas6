@@ -7,6 +7,8 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS, _exit_sort_above
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -30,7 +32,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -62,9 +64,12 @@ for tk, df in cd.items():
         j = int(pdd.searchsorted(d, "right")) - 1
         if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
             continue
+        sx = _exit_sort_above(df, p, 1)
+        if sx is None:  # still open at the data end
+            continue
         last = p
         ex = {}
-        for name, xi in [('sort_gt1', _exit_sort_above(df, p, 1)), ('daily_rsi80', dexit(p, rsi_d)), ('weekly_rsi80', dexit(p, wk_rsi))]:
+        for name, xi in [('sort_gt1', sx), ('daily_rsi80', dexit(p, rsi_d)), ('weekly_rsi80', dexit(p, wk_rsi))]:
             xi = min(max(xi, p + 1), n - 1)
             ex[name] = (float(close[xi]), idx[xi], pd.Series(close[p:xi + 1], index=idx[p:xi + 1]), xi - p)
         entries.append({'entry': d, 'conv': 'A' if aA else 'B', 'ep': float(close[p]), 'exits': ex})
