@@ -47,7 +47,11 @@ for tk in ('QQQ', 'SPY'):
     with ThreadPoolExecutor(8) as ex:
         S = pd.DataFrame([s for s in ex.map(lambda d: sig(tk, d), b.index) if s], columns=['d', 's1550', 's1555', 'sclose']).set_index('d')
     # return earned on day d's row = overnight from the previous close (signal day) to d's open
-    ovn = (b.open / b.close.shift() - 1).shift(-1).reindex(S.index)
+    # split-only closes: add the ex-dividend cash back on ex-dates (the overnight holder keeps the dividend)
+    dv = data.dividends(tk)
+    dvd = (pd.Series(dv.cash_amount.values, pd.to_datetime(dv.ex_dividend_date)).groupby(level=0).sum()
+           if len(dv) else pd.Series(dtype=float)).reindex(b.index).fillna(0)
+    ovn = ((b.open + dvd) / b.close.shift() - 1).shift(-1).reindex(S.index)
     for k in ('s1550', 's1555', 'sclose'):
         x = (ovn - COST).where(S[k].astype(bool), 0).fillna(0)
         print(f"{tk} {k} alone 2017+: {f(x)} in {S[k].mean():.0%} of nights; 2020-03+: {f(x['2020-03':])}")

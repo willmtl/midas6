@@ -8,6 +8,7 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -87,7 +88,7 @@ for name, d, a in (("no add", 0, 0),):
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
     import collections
     print("pick etfs:", collections.Counter(p.get("etf") for m in M for p in m["picks"]).most_common(15), flush=True)
-    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    ir0 = total_return("IWM", "2014-01-01")[0].pct_change().reindex(rw.index).fillna(0)   # total return: the short hedge pays IWM dividends
     er = {}
     sh = pd.Series(0.0, rw.index)
     miss = 0
@@ -98,7 +99,8 @@ for name, d, a in (("no add", 0, 0),):
             e = p.get("etf")
             if e and e not in er:
                 b = prices(e, 2014)
-                er[e] = b.adj_close.pct_change().reindex(rw.index).fillna(0).where(lambda x: x.abs() <= 0.5, 0) if len(b) else None   # >50% days are bar errors (TINY +29x)
+                er[e] = total_return(e, "2014-01-01")[0].pct_change().reindex(rw.index).fillna(0).where(lambda x: x.abs() <= 0.5, 0) if len(b) else None   # total return (the short pays dividends); >50% days are bar errors (TINY +29x)
+                # was price-only: b.adj_close.pct_change().reindex(rw.index).fillna(0).where(lambda x: x.abs() <= 0.5, 0) if len(b) else None   # >50% days are bar errors (TINY +29x)
             if not e or er.get(e) is None:
                 miss += 1
                 sh[idx] += p["weight"] / ws * m["exposure"] * ir0[idx]   # no ETF: fall back to IWM
@@ -112,7 +114,7 @@ for name, d, a in (("no add", 0, 0),):
         for L in (1.0, 1.3):
             books[f"{nm} x{L}"] = L * hb - (L - 1) * 0.05 / 252
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close (first-day return was lost)
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
             x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close

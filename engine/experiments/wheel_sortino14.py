@@ -48,7 +48,7 @@ for k, v, line in (('Sortino14 vs 0', so, 0), ('Sortino14 vs its 14d mean', so, 
     show(f'{k}: calls also on down-cross', run(c=calls | on(cross(~up))))
 
 ret = x.adj.pct_change().fillna(0)
-rf = (data.fred('DTB3') / 100 / 252).asof(ret.index).fillna(0)
+rf = (data.fred('DTB3') / 100 / 252).asof(ret.index).shift(1).fillna(0)   # FRED lag 1: posts next day
 for a in ('2020-03-02', '2000-01-03'):
     for k, w in (('buy-hold', pd.Series(1.0, ret.index)), ('Sortino14 > 0', (so > 0).astype(float)),
                  ('Sortino14 > 14d mean', (so > sig).astype(float)), ('RSI(Sortino) > 50', up50.astype(float)),

@@ -20,7 +20,7 @@ FIRST = set(pd.Series(SESS, SESS).groupby(SESS.to_period("M")).first())
 LEVS = np.round(np.arange(0.5, 1.61, 0.1), 2)
 CURVES = {L: B.run(L)[0].reindex(SESS).ffill() for L in LEVS}
 E0 = CURVES[1.0]
-WINDOWS = {"all": "2020-03-02", "ex-Mar20": "2020-06-01", "2021+": "2021-01-01"}
+WINDOWS = {"all": "2020-03-02", "ex-Mar20": "2020-05-29", "2021+": "2020-12-31"}   # windows from the prior close (CAGR base)
 SURF = {}
 
 
@@ -58,7 +58,7 @@ def overlay(otm=0.05, dte=30, ratio=0.5, k=None, frac=0.5, delay=0, at=None):
                         pos["hit"] = i
                     if pos["hit"] is not None and i - pos["hit"] >= delay:
                         cut = max(1, round(frac * pos["n"])); pos["took"] = True
-                        hold = max(pos["k"] - S[min(pos["exp"], max(x for x in FIRST if x > d) if any(x > d for x in FIRST) else SESS[-1])], 0)
+                        hold = max(pos["k"] - S[min(pos["exp"], min(x for x in FIRST if x > d) if any(x > d for x in FIRST) else SESS[-1])], 0)
                         takes.append(dict(buy=pos["d"], take=d, sessions=i - pos["i"], mult=bid / pos["cost"], qqq_dd=S[d] / S[:d].iloc[-60:].max() - 1,
                                           take_usd=bid * 100 * cut, dollars_per_lot_vs_hold=(bid - hold) * 100))
                         pos["n"] -= cut; pnl[d] += mark - prev; prev = mark = bid * 100 * pos["n"]
@@ -127,9 +127,9 @@ def main():
         c = max(past, key=past.get)
         oos.append(rets[c][str(y)])
         print(f"  {y}: {c}")
-    wf = (1 + pd.concat(oos)).cumprod()
-    s, ed = edge(wf / wf.iloc[0] * E0["2021-01-01":].iloc[0], "2021-01-01")
-    s0 = WH.stats(E0["2021":])
+    wf = (1 + pd.concat([pd.Series(0.0, [E0[:"2020"].index[-1]])] + oos)).cumprod()   # $1 base at the 2020 year-end close
+    s, ed = edge(wf * E0["2020-12-31":].iloc[0], "2020-12-31")
+    s0 = WH.stats(E0["2020-12-31":])
     print(f"  walk-forward 2021+ {s['cagr'] * 100:.2f}/{s['sharpe']:.2f}/{s['max_dd'] * 100:.2f} edge {ed:+.2f} vs wheel {s0['cagr'] * 100:.2f}/{s0['sharpe']:.2f}/{s0['max_dd'] * 100:.2f}")
 
 

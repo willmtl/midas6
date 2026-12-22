@@ -1,6 +1,6 @@
 """Strategy momentum on the final QQQ wheel (Ehsani & Linnainmaa 2022, JF "Factor momentum and the momentum factor": a
 strategy's own past return predicts its next return; equity-curve trading). The 1.0x wheel's own equity (known at the
-prior close) vs its 50/100-day SMA and its 21/63-day return; puts at 1.5x when the curve is strong (and the reverse as a
+prior close): its 5/10/15/21/30/42-day return > 0; puts at 1.5x when the curve is strong (and the reverse as a
 control), else 1.0x, vs constant leverage at the same average (wheel_margin.py).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/wheel_equity_mom.py"""
 import dataclasses

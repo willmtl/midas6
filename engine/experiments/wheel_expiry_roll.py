@@ -7,7 +7,7 @@ exec('\n'.join(open('engine/experiments/wheel_leads_combo.py').read().splitlines
 nxt = dict(zip(sess[:-1], sess[1:]))
 def row(nm, e):
     out = [nm.ljust(34)]
-    for p in (slice(None), IS, OOS, slice('2021-01-01', None)):
+    for p in (slice(None), IS, OOS, slice('2020-12-31', None)):   # 2021+ from the 2020 year-end close
         s = stats(e[p]); out.append(f"{s['cagr'] * 100:6.2f}/{s['max_dd'] * 100:6.2f}/{s['sharpe']:.2f}")
     return '  '.join(out)
 out = ['variant                            all CAGR/DD/Sharpe    IS                    OOS                   2021+']

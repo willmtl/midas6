@@ -14,7 +14,7 @@ from engine import data
 
 M = lambda s: s.resample('ME').last()
 ur = M(data.fred('UNRATE').astype(float)).shift(1)   # March figure is released in early April
-ts = M(data.fred('T10Y3M').astype(float))
+ts = M(data.fred('T10Y3M').astype(float).shift())   # FRED lag 1: d's print lands after d's close
 cr = M(data.fred('BAA10Y').astype(float).shift())   # day d is posted the next day
 nf = M(data.fred('NFCI').astype(float).pipe(lambda s: s.set_axis(s.index + pd.Timedelta(days=5))))   # week ending Fri is released the next Wed
 cash = M(data.fred('DTB3').astype(float)) / 1200
@@ -24,7 +24,7 @@ def show(x):
     def one(s):
         eq = (1 + s).cumprod()
         return (f"CAGR {(eq.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {(s - cash.reindex(s.index)).mean() / s.std() * 12 ** .5:.2f}"
-                f" DD {(eq / eq.cummax() - 1).min() * 100:+4.0f}%")
+                f" DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}%")
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 

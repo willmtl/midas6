@@ -14,7 +14,7 @@ for tv in (.08, .10, .12, .15): rows.append((f'vol target {tv:.0%}', (tv / vol).
 for n in (50, 200):
     up = (qs > qs.rolling(n).mean()).shift().fillna(True)
     for x in (0, .5): rows.append((f'QQQ<{n}d -> {x:.0%}', b.where(up, x * b)))
-dd = (eq(b) / eq(b).cummax() - 1).shift().fillna(0)
+dd = (eq(b) / eq(b).cummax().clip(lower=CAP) - 1).shift().fillna(0)
 for c in (-.03, -.05): rows.append((f'book DD<{c:.0%} -> 50%', b.where(dd > c, .5 * b)))
 for lbl, r in rows: print(f"{lbl:28s} {st(eq(r))}   exposure {(r.abs() / b.abs().replace(0, np.nan)).mean()*100:.0f}%")
 # beta hedge: short h x (60d beta, known the day before) of QQQ against the book
