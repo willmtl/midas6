@@ -14283,3 +14283,15 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - All 8 (walk_forward, v2_strategy, bear_defense, return_lab, deep_pool_study, rotation_history_scan, sector_entry_walkforward, freshness_walkforward): main() exits non-zero on 0 realized periods instead of overwriting saved result.
 - Open: same-close trading project-wide (matches live); today's holdings over history (survivorship); return_lab WF nansum.
 - Rerun: bear_defense, return_lab, walk_forward (if last run mid-month). Live unaffected.
+
+## (118) 2026-12-22 bug sweep: frontend display (NOT fixed: frontend/ is a separate repo in the project folder, not in this worktree)
+Lines refer to frontend/src/App.js.
+1. :1772 Indicator Studies fetches `/regime` (macro study) but renders `/regime/current` fields -> "undefined". Use `/regime/current`, ignore `{error}`.
+2. :7660-7709 Rotation Pick ignores `exposure`/`cash_pct`; Alloc sums to 50% in pullback months with no cash line; tooltip says "renormalized to 100%".
+3. :7674-7677, 7709, 7724, 7758 live tab says div_2x / 2x; backend rotation_pick_scan is div_4x. Time Machine div_2x labels are correct.
+4. :7724 tooltip reads `r.price_ret_3m` (not in payload) -> "undefined%".
+5. :7629 (also 7173, 9441, 7795, 7963, 8070, 8165, 9002, 9103, 9234, 9355) Recompute poll stops on `d.computed` (true from old row) -> shows stale data as new; intervals never cleared, no cap. Compare `last_updated`, cap tries, clear on unmount.
+6. :7241/7238 stale H4 rows show "no 4h" and blank conviction.
+7. :2383 `/regime/history` 500 -> charts blank silently.
+8. :9479, 9545 null hit_pct renders bare "%".
+Action: apply in the frontend repo, rebuild/redeploy frontend.
