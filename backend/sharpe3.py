@@ -487,3 +487,15 @@ for k in R19:
     z = R19[k] * .1 / (R19[k].std() * 252 ** .5)
     kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
     print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+
+# round 20: point-in-time equity factors long/short (EDGAR avail_date, DB candles incl. delisted) from sharpe3_factors.py -> _eq_factor.csv
+print("\n== round 20: PIT equity factors ==")
+R20 = pd.read_csv("_eq_factor.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
+for k in R20:
+    z = R20[k] * .1 / (R20[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
+for lab, x in (("p4", p4), ("p4 + .5 EY", p4 + .5 * z)):
+    o = x["2023":]
+    print(f"{lab:12} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")
