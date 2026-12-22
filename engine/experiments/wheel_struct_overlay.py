@@ -12,7 +12,7 @@ PICKS = {'put ratio 1x0.30 / 2x0.15': ('all', 'VIX/VXV<0.9'), 'put ratio 1x0.45 
          'put BWB 0.40 / 2x0.25 / 0.05': ('all', 'SPY>200d', 'QQQ>200d'), 'jade lizard P0.20 C0.20/0.10': ('all', 'QQQ>50d'),
          'short put 0.20': ('all',)}
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
-grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
+grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(0.5, 2.51, 0.1), 2)}   # 0.5-2.5x: a 1.0-2.0x grid clamps shallow-DD overlays into a false edge
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
 o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 print(f"final wheel {fs(e)} | {fs(e[IS])} | {fs(e[OOS])}")

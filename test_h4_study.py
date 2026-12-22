@@ -9,8 +9,8 @@ import pandas as pd
 
 
 def _idx(n, start="2023-01-02 08:00", freq="1h"):
-    # start on a 4h wall-clock boundary (08:00 UTC) so 8 1h bars form exactly two 4h bins;
-    # pandas resample bins on fixed boundaries, not from the first timestamp.
+    # 1h UTC index. NOTE resample_ohlc bins in NY wall time anchored at 09:30 ET, so resample tests pass an
+    # explicit session-aligned start (e.g. 14:30 UTC in winter = 09:30 EST).
     return pd.date_range(start, periods=n, freq=freq, tz="UTC")
 
 
@@ -22,13 +22,38 @@ def test_resample():
         "low":    [0, 1, 2, 3, 4, 5, 6, 7],
         "close":  [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5],
         "volume": [10, 10, 10, 10, 20, 20, 20, 20],
-    }, index=_idx(8))
+    }, index=_idx(8, start="2023-01-03 14:30"))     # 09:30 EST: 7 RTH 1h bars + a 16:30 after-hours bar
     out = resample_ohlc(df, 4, from_1h=True)
     assert list(out.columns) == ["Open", "High", "Low", "Close", "Volume"]
-    assert len(out) == 2
+    assert len(out) == 2, out
     assert out.iloc[0]["Open"] == 1 and out.iloc[0]["High"] == 5 and out.iloc[0]["Low"] == 0
     assert out.iloc[0]["Close"] == 4.5 and out.iloc[0]["Volume"] == 40
+    # 13:30-17:30 ET bin: 13:30/14:30/15:30 RTH + the 16:30 after-hours bar (extended rows are kept)
+    assert out.iloc[1]["Open"] == 5 and out.iloc[1]["Close"] == 8.5 and out.iloc[1]["Volume"] == 80
+    assert str(out.index.tz) == "UTC"
+    ny = out.index.tz_convert("America/New_York")
+    assert [t.strftime("%H:%M") for t in ny] == ["09:30", "13:30"]
     print("test_resample OK")
+
+
+def test_resample_ny_session_dst():
+    """4h bins anchored to 09:30 ET in BOTH winter (EST) and summer (EDT): always 09:30-13:30 + 13:30-16:00,
+    never the old fixed-UTC split (12/16/20 UTC) that moved with DST and made a 30-min winter bar."""
+    from intraday_data import resample_ohlc
+    for start in ("2023-01-03 14:30", "2023-07-05 13:30"):          # 09:30 ET in EST / EDT
+        idx = pd.date_range(start, periods=7, freq="1h", tz="UTC")   # 09:30 .. 15:30 ET
+        df = pd.DataFrame({"open": np.arange(7.0) + 1, "high": np.arange(7.0) + 2, "low": np.arange(7.0),
+                           "close": np.arange(7.0) + 1.5, "volume": np.full(7, 10.0)}, index=idx)
+        out = resample_ohlc(df, 4, from_1h=True)
+        ny = out.index.tz_convert("America/New_York")
+        assert [t.strftime("%H:%M") for t in ny] == ["09:30", "13:30"], (start, ny)
+        assert list(out["Volume"]) == [40.0, 30.0]
+        assert all(t.date() == idx[0].date() for t in out.index)      # UTC .date() == session date
+        # 8h/12h from the 4h frame collapse to one session bar per day
+        for h in (8, 12):
+            up = resample_ohlc(out, h)
+            assert len(up) == 1 and up.iloc[0]["Volume"] == 70.0 and up.iloc[0]["Close"] == 7.5
+    print("test_resample_ny_session_dst OK")
 
 
 def _ohlc_from_close(close, idx=None):
@@ -106,7 +131,7 @@ def test_dtrend_split():
     print("test_dtrend_split OK")
 
 
-CHECKS = {"resample": test_resample, "bucket": test_bucket_of,
+CHECKS = {"resample": test_resample, "resample_dst": test_resample_ny_session_dst, "bucket": test_bucket_of,
           "volshock": test_sig_volshock_dn, "ndown": test_sig_ndown, "gap": test_sig_gap_dn,
           "backtest": test_backtest_and_agg, "dtrend": test_dtrend_split}
 

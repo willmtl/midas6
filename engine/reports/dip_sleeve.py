@@ -3,6 +3,7 @@ import dataclasses, pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import stats
+from engine.experiments.income_etfs import total_return   # adj_close is split-only: the held slot earns dividends
 M7 = ('AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'NVDA', 'TSLA')
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ') + M7), '2020-03-02')
 sess = bt.sessions; tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in sess})
@@ -11,7 +12,7 @@ def leg(tk, x, back=1):   # daily return of one slot: in the stock from x% off A
     pos, inn = [], False
     for d in off.index: inn = (off[d] >= x) if not inn else off[d] > back; pos.append(inn)
     pos = pd.Series(pos, off.index).shift(1, fill_value=False).reindex(sess).fillna(False)   # trade on the next session
-    r = a.pct_change().reindex(sess).fillna(0)
+    r = total_return(tk, "2019-01-01")[0].pct_change().reindex(sess).fillna(0)
     return r.where(pos, tb), pos.mean()
 res = {'T-bills': (stats((1 + tb).cumprod()), 0)}
 bh = bt.t['QQQ'].ind.adj.reindex(sess); res['QQQ buy-hold'] = (stats(bh), 1)
