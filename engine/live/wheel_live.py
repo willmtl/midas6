@@ -196,9 +196,10 @@ def work_order(ib, args, today, c, o, tr, px, far, state, persist, reference):
             raise RuntimeError("Cancellation unconfirmed. Reconcile broker fills and local state before resuming.")
 
 
-def draft(ib, args, action, n, t, why, today):
+def draft(ib, args, action, n, t, why, today, record=None):
     """Draft at mid; with --live, transmit and work it: mid, then 3 steps --reach of the way to the far side, 30 s each, cancel the rest.
-    Returns (contracts filled, average price)."""
+    record: state entries saved with the order log before anything is sent (a put's spot at sale), so a crash or an
+    unconfirmed cancellation after a fill cannot lose them. Returns (contracts filled, average price)."""
     if not quoted(t):
         print("Invalid or stale option quote.")
         return 0, 0.0
@@ -212,9 +213,12 @@ def draft(ib, args, action, n, t, why, today):
     if args.dry:
         return n, px
     o = LimitOrder(action, n, px, tif="DAY", deactivate=not args.live, orderRef="wheel", account=args.account)
-    if args.live:                                                    # logged before it is sent: a crash cannot repeat it
+    if args.live or record:                                          # logged before it is sent: a crash cannot repeat it
         state = load()
-        state["orders"] = state.get("orders", [])[-50:] + [[today.isoformat(), action, c.conId, 0]]
+        if record:                                                   # a new put: any older +roll flag is moot
+            state = {k: v for k, v in state.items() if k != "roll"} | record
+        if args.live:
+            state["orders"] = state.get("orders", [])[-50:] + [[today.isoformat(), action, c.conId, 0]]
         save(state)
     if STOP.exists() or (args.live and not allowed(today)) or not quoted(t):
         return 0, 0.0
@@ -307,6 +311,8 @@ def run(ib, args, today):
     cash -= ovl_risk                                                  # overlay legs' max loss is not free to secure a put
     print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, cash+SGOV less overlay max loss ${ovl_risk:,.0f}: ${cash:,.0f}, shorts "
           f"{[(p.contract.localSymbol, p.position) for p in shorts]}; down+intra {d.date()}: {bool(sig[d])}")
+    if sh < 0:                                                        # e.g. an overlay long put exercised at expiry
+        print(f"Short {-sh:.0f} {TK} shares: not the wheel's state (cash holds the short sale), nothing drafted."); return
     if len(shorts) > 1:
         print("More than one short QQQ option: not the wheel's state, nothing drafted."); return
 
@@ -368,10 +374,10 @@ def run(ib, args, today):
             n = min(n, int(args.max // (t.contract.strike * 100)))
         if n <= 0:                                                    # negative cash (overlay debits) must not become a negative order
             print(f"Cash ${cash:,.0f} secures no put at {t.contract.strike}."); return
-        f, _ = draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today)
-        # a parked draft returns 0: keep its spot at sale too, else the +roll check never runs on a put transmitted by hand
-        if not args.dry and (f or (not args.live and str(t.contract.conId) not in load())):
-            save({k: v for k, v in load().items() if k != "roll"} | {str(t.contract.conId): (spot, t.bid, today.isoformat())})
+        # spot and bid at sale saved before the order goes out (parked drafts too: the +roll check must run on a put
+        # transmitted by hand; a crash or unconfirmed cancel after a fill must not lose it)
+        draft(ib, args, "SELL", n, t, f"cash-secured on ${cash:,.0f}{f' x{args.lev:g} margin' if args.lev > 1 else ''}", today,
+              record={str(t.contract.conId): (spot, t.bid, today.isoformat())})
 
 
 if __name__ == "__main__":

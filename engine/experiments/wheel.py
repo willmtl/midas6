@@ -30,7 +30,7 @@ from engine.backtest import Backtest, pick
 from engine.config import Config, UNIVERSE
 from engine.run import OUT, md_table
 
-HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}
+HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", None)}   # open-ended: "2023+" keeps 2027+ sessions
 
 
 def quote(t, bt, d, sh):

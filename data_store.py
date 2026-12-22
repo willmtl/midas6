@@ -10,7 +10,7 @@ only fetch new data from where we left off.
 
 import json
 from pathlib import Path
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 
 import pandas as pd
 
@@ -37,7 +37,8 @@ def save_ticker(ticker: str, df: pd.DataFrame, period: str):
         records.append(rec)
 
     last_date = records[-1]["date"] if records else None
-    today = date.today().isoformat()
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()   # NY market date, not UTC
     # Data is complete if the last candle is today (market may still be open)
     # or if today is a weekend/holiday and last candle is the most recent trading day
     complete = last_date == today
@@ -45,7 +46,9 @@ def save_ticker(ticker: str, df: pd.DataFrame, period: str):
     data = {
         "ticker": ticker,
         "period": period,
-        "saved_at": datetime.now().isoformat(),
+        # tz-aware: data_fetcher converts this to NY to decide whether today's bar was saved after the close;
+        # a naive stamp was read as the container's local (UTC) time only by accident
+        "saved_at": datetime.now(timezone.utc).isoformat(),
         "last_date": last_date,
         "complete": complete,
         "bars": len(records),
