@@ -14398,3 +14398,6 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - reports/tqqq_switch "rates not rising": `~(d > .0025)` passed NaN rate gaps/warm-up as "not rising"; now `d <= .0025`. Rerun tqqq_switch.
 - experiments/wheel_ideas_batch10 "first close 3% under 20d high": warm-up NaN counted as fresh cross; now explicit `>=`. Minor.
 - engine/experiments ttt_63_strike_pairs counted in log 130.
+
+## (133) 2026-12-22 bug sweep: sharpe3_factors(2) avail clamp
+- Clamp avail_date >= period_end+25d replaced by pit_fundamentals.repaired_avail_dates per ticker (45/90/120d floor). 25d let quarterly numbers in ~20 days early on bad-date rows. Rerun sharpe3_factors / sharpe3_factors2 if cited (Sharpe-3 round 20).
