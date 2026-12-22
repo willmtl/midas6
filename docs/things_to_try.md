@@ -81,7 +81,7 @@ Start with news versus price reaction and drawdown attribution. Next try stagger
 
 - [x] **23. Staggered rotation.** Rebalance a quarter of the book in each of the first four weeks. Compare timing sensitivity, turnover, drawdown and net return with [single-date rotation](../backend/rebalance_timing_study.py). **Result:** staggered book = average of anchors (no return gain, t 1.6/0.3) but removes anchor luck (ETF IS CAGR 6.9-16.4 by anchor, staggered 11.9). [report](../engine/reports/ttt_23_staggered_rotation.md)
 - [x] **24. Ranking confidence.** Keep incumbents until a challenger clears a score margin. Compare turnover savings with missed returns. **Result:** no pass; margins/buffers cut turnover 10.9x to 3.5x (ETF) and 11.7x to 6.6x (stocks) with no significant return change. [report](../engine/reports/ttt_24_ranking_confidence.md)
-- [ ] **25. Drawdown source attribution.** List strategy and position losses, inactive strategies, shared exposures, diversifiers and recovery time for each major drawdown. Check against the [swing study](../engine/reports/swing_calls.md). *Blocked: no stack/wheel equity curves or position histories locally.*
+- [x] **25. Drawdown source attribution.** List strategy and position losses, inactive strategies, shared exposures, diversifiers and recovery time for each major drawdown. Check against the [swing study](../engine/reports/swing_calls.md). **Result:** 12 live-stack drawdowns deeper than 4% (6 IS / 6 OOS; 1x max DD -11.22% on 2024-01-04); the wheel is the largest loss in 11 of 12 (summed wheel -78.1 vs A -18.3, D -13.0, H +22.2 pts), H diversifies in 11 (corr with QQQ about -0.95), median recovery 12 sessions (max 150), consistent with swing_calls (the drawdowns are the wheel's); the deepest episode is D's, mostly one -3.42% D mark on 2023-12-27 with QQQ +0.15% (suspected calendar-mark artifact, unverified). Per-leg curves now in engine/.cache/studies/ttt_stack_legs.parquet ([ttt_stack_legs.py](../engine/experiments/ttt_stack_legs.py)). [report](../engine/reports/ttt_25_dd_attribution.md)
 - [ ] **26. Capital recycling.** Measure genuinely idle capital after reserving collateral and settlement cash. Simulate temporary uses and stress concurrent assignments and withdrawals. *Blocked: no collateral/position histories locally; wheel needs chains.*
 
 ### Alternative data and news
@@ -140,8 +140,8 @@ Start with 46 to measure how quickly existing signals lose value. For each study
 
 ### 40. Contract sizing sensitivity
 
-- [ ] Extend the [whole-contract study](../engine/RESEARCH_LOG.md) by replaying identical paths with cash just above and below each additional contract threshold. Perturb deposits, fees and assignment cash independently. *Not done (time-box): QQQ EOD chains are now cached (engine/.cache/chain_eod), so it needs only a whole-contract wheel replay over them with perturbed cash, fees and assignment cash.*
-- [ ] Count changed orders, idle cash, time until paths reconverge and worst drawdown differences. Compare a fixed cash reserve with simple rounding down. Require lower sensitivity without violating collateral limits.
+- [x] Extend the [whole-contract study](../engine/RESEARCH_LOG.md) by replaying identical paths with cash just above and below each additional contract threshold. Perturb deposits, fees and assignment cash independently. **Result:** whole-contract QQQ wheel replay on the cached EOD chains (thresholds n x 100 x K0, n = 1..10, K0 = 212): moving start cash $200 across a threshold, fees 0 / 1.30, a +$1k deposit or -$1k assignment cash changes a median 2-6 of 288 orders (IS and OOS alike), and the paths fail to reconverge (10 agreeing orders) in 7-8 of 50 cases per rule; median |final equity diff| 0.48% (floor), worst assignment-cash case -2.7% and MaxDD -2.5 pts at q10. Below ~3 contracts the threshold dominates: 1 contract leaves 99% of cash idle after the first loss (CAGR 0.1%), 2 contracts 71%. [report](../engine/reports/ttt_40_contract_sizing.md)
+- [x] Count changed orders, idle cash, time until paths reconverge and worst drawdown differences. Compare a fixed cash reserve with simple rounding down. Require lower sensitivity without violating collateral limits. **Result:** a fixed 5% reserve is not less sensitive than rounding down (median |final diff| 0.60% vs 0.48%, max |MaxDD diff| 4.62 vs 4.13 pts) and idles 3-5 pts more cash (n >= 5: 12-18% vs 7-15%) for slightly lower CAGR (5.4-6.0 vs 5.4-6.2%) but shallower MaxDD (-14.4 to -15.9 vs -16.5 to -17.2); round-nearest halves the worst MaxDD difference (2.30 pts) but breaks collateral on 129-170 orders per path, so it is out. Keep rounding down. [report](../engine/reports/ttt_40_contract_sizing.md)
 
 ### 41. Options liquidity deterioration
 
@@ -204,7 +204,7 @@ The [overlay audit](wheel_audit.md) identified cases where order timing can chan
 
 ### 52. Double-calendar strike substitutions
 
-- [ ] When the desired weekly strike is missing in the monthly chain, compare skipping with moving both expiries to the nearest common strike. Require identical strikes per side and a shared later expiry for both long legs. *Partial: the weekly 0.20-delta put strike is listed and quoted in the next monthly in 86% (QQQ) / 98% (SPY) of sessions ([63](../engine/reports/ttt_63_strike_pairs.md)); the substitution replay (calendar overlay leg rules over the cached EOD chains) not done (time-box).*
+- [x] When the desired weekly strike is missing in the monthly chain, compare skipping with moving both expiries to the nearest common strike. Require identical strikes per side and a shared later expiry for both long legs. *Partial: the weekly 0.20-delta put strike is listed and quoted in the next monthly in 86% (QQQ) / 98% (SPY) of sessions ([63](../engine/reports/ttt_63_strike_pairs.md)).* **Result:** replaying the live D leg (0.15-delta double calendar, ~7 / ~30 DTE) over the cached QQQ EOD chains, the short strike is missing in the long expiry in 90 of 363 cycles (24.8%; IS 26.3%, OOS 22.7%); a nearest-common-strike substitute exists for all 90 (median move 0.31% of S), a shared later expiry for 66 (median -3 days). Substitutes earn less than exact trades (return on debit mean at mid 0.016, ex top 5 -0.003, vs exact 0.042 / 0.027; natural -0.024 strike, -0.040 expiry, OOS -0.125, vs exact -0.001) and no test passes: keep skipping. [report](../engine/reports/ttt_52_dcal_substitution.md)
 - [ ] Measure changes in initial delta, debit, bid-ask cost and worst weekly loss across calm and volatile weeks. Accept substitutions only within a predefined delta tolerance and the existing debit budget.
 
 ## Experiments 53–60 from the accounting review
@@ -217,7 +217,7 @@ Read the [accounting audit](accounting_audit.md) before comparing archived and r
 
 ### 54. Portfolio resilience to trading halts
 
-- [ ] Test whether delayed liquidation changes which strategies survive a drawdown. *Not done (time-box): needs no chains; uses per-strategy daily equity.*
+- [x] Test whether delayed liquidation changes which strategies survive a drawdown. **Result:** yes for the set, not for the outcome: with per-leg kill switches (k = 1.5/2/3 x IS 63-day std) a 1-5 session halt cancels 1-5 stops and moves others (Jaccard vs immediate 0.43-0.81; halt-window leg P&L q10 -0.09 to -0.80%, q90 up to +0.66%), the wheel is never stopped, and stack CAGR/Sharpe/Omega stay within 44.0-45.8 / 2.18-2.30 / 1.59-1.62 (no stops 45.28 / 2.31 / 1.62; MaxDD -10.3 to -12.5 vs -11.22), IS and OOS alike. [report](../engine/reports/ttt_54_delayed_liquidation.md)
 
 ### 55. Earnings concentration across holdings
 
@@ -225,7 +225,7 @@ Read the [accounting audit](accounting_audit.md) before comparing archived and r
 
 ### 56. Expiry concentration and cash demand
 
-- [ ] Compare clustered and staggered expirations while holding initial option risk approximately constant. *Not done (time-box): testable on the cached QQQ EOD chains (split the put notional across 1-4 weekly expiries).*
+- [x] Compare clustered and staggered expirations while holding initial option risk approximately constant. **Result:** staggering 0.20-delta cash-secured puts across 2-4 weekly expiries cuts the peak assignment cash demand per expiry date (max 106-111% of equity clustered vs 55% / 39% / 31% staggered-2/3/4w) and slightly softens the worst weeks (worst week -7.5 vs -9.1, -6.4 vs -7.4, -6.2 vs -6.5%; in the clustered book's worst 5% weeks 0.17-0.44 pts less loss, weekly corr 0.88-0.91), but does not improve return: clustered CAGR/Sharpe/Omega 8.9/1.04/1.35 (2w), 9.1/0.97/1.34 (3w), 5.5/0.60/1.20 (4w) vs staggered 6.9/0.83/1.25, 6.4/0.75/1.24, 5.5/0.67/1.20; no paired test passes. [report](../engine/reports/ttt_56_expiry_concentration.md)
 
 ### 57. Dependence on the valuation clock
 
@@ -233,7 +233,7 @@ Read the [accounting audit](accounting_audit.md) before comparing archived and r
 
 ### 58. Cash-flow sequence risk
 
-- [ ] Measure whether scheduled withdrawals force position reductions during recoveries. *Not done (time-box): needs no chains.*
+- [x] Measure whether scheduled withdrawals force position reductions during recoveries. **Result:** not more than outside them: on the live stack ($100k / $250k / $1M, 4% or 8% a year) monthly withdrawals force a contract cut or share sale on 27-41% of recovery withdrawals vs 53-64% outside (shares are held less in recoveries, 33% vs 54% of sessions); recovery to the prior peak lengthens from median 12 to 16-24 sessions (max 150 -> 190-198), every drawdown is regained; CAGR 45.3 -> 43.4 (4%) / 41.3 (8%), Sharpe 2.31 -> 2.23 / 2.14, IS and OOS alike; yearly lumps deepen MaxDD to -13.1. A one-year cash reserve removes all forced reductions for 0.8-1.8 CAGR pts. [report](../engine/reports/ttt_58_withdrawals.md)
 
 ### 59. Corporate-action invariance
 
