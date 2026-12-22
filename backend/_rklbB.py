@@ -36,7 +36,7 @@ for p in range(252, n - 1):
     if rsi[p] < 45 and rsi[p] <= rsi[p - 1] and rsi[p] < rsi[p + 1] and p - last >= 8:
         d = idx[p]
         gate = (pd.notna(e63.asof(d)) and e63.asof(d) > spy63.asof(d)) or (pd.notna(e200.asof(d)) and e.asof(d) > e200.asof(d))
-        # forward 40-bar move (what the dip-buy would have made)
-        fwd = (close[min(p + 40, n - 1)] - close[p]) / close[p] * 100
-        print(f"  {d.date()}  ${close[p]:6.2f}  RSI={rsi[p]:4.0f}  pos={pos[p]*100:3.0f}%  gate={'OK' if gate else 'no'}  fwd40d={fwd:+.0f}%")
+        # forward 40-bar move (what the dip-buy would have made); the trough needs rsi[p+1], so buy at close p+1
+        fwd = (close[min(p + 41, n - 1)] - close[p + 1]) / close[p + 1] * 100
+        print(f"  {d.date()}  ${close[p]:6.2f}  RSI={rsi[p]:4.0f}  pos={pos[p]*100:3.0f}%  gate={'OK' if gate else 'no'}  fwd40d={fwd:+.0f}%{' (partial)' if p + 41 >= n else ''}")
         last = p

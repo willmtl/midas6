@@ -1,8 +1,8 @@
 """Ex-dividend trades on the dividend payers with cached ThetaData chains, 2020-03..2025-12 (2026 chains skipped: the
 running year is re-fetched daily). Per ex-date E (first session on/after the ex date), P = the session before:
-  stock run-up    buy close E-10, sell close P (sold before ex, no dividend)       [pre-ex run-up anomaly]
+  stock run-up    buy close E-11, sell close P (sold before ex, no dividend)       [pre-ex run-up anomaly]
   stock capture   buy close P, sell close E, + dividend                             [drop smaller than the dividend?]
-  call run-up     ~30 DTE ATM call bought at the ask E-10, sold at the bid P
+  call run-up     ~30 DTE ATM call bought at the ask E-11, sold at the bid P
   call on ex-day  ~30 DTE ATM call bought at the ask at E, sold at the bid 10 sessions later
 Each against a control: the same trade on every 5th session at least 15 sessions from any ex-date. Stock legs pay
 10 bps a side (shortcut, no borrow / tax)."""

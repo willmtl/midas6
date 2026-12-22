@@ -1,0 +1,123 @@
+# 0.20-delta covered calls, 1-2 sessions to expiry, sold at a 1h bar close (10:30 .. 15:30) on a 1h/4h signal, on the 4% day
+# pullback10 swing trades (2020-03+). Real ThetaData 5m NBBO (swing_cc_fetch.py): sold at the bid, nearest expiry 1-2 sessions
+# out, strike with BS delta (IV from mid) nearest 0.20; held to expiry (intrinsic at the expiry's last 5m close) or bought back
+# at the ask at 15:55 on the trade's exit day. One short call at a time. P&L per share / entry open added to the trade return.
+# shortcut: cash-settled (an ITM call at expiry is booked as intrinsic, the shares stay); early assignment ignored.
+import numpy as np, pandas as pd
+from functools import lru_cache
+import engine.data as D
+from engine.vol import implied_vol, bs_delta
+from engine.experiments.swing_wheel.swing_cc_fetch import G, CAL, expirations
+NY = 'America/New_York'
+def macd_h(c): m = c.ewm(span=12).mean() - c.ewm(span=26).mean(); return m - m.ewm(span=9).mean()
+def rsi(c, n=14): d = c.diff(); return 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / n).mean() / (-d.clip(upper=0)).ewm(alpha=1 / n).mean())
+def ohlc(b, rule, off):
+    return b.resample(rule, offset=off).agg({'open': 'first', 'high': 'max', 'low': 'min', 'close': 'last'}).dropna()
+def feats(h):
+    """Indicators on bars h (index = bar start); 'end' = bar close time."""
+    c = h.close; tr = pd.concat([h.high - h.low, (h.high - c.shift()).abs(), (h.low - c.shift()).abs()], axis=1).max(axis=1)
+    body = (c - h.open).abs(); m = macd_h(c); r = rsi(c)
+    return pd.DataFrame({'c': c, 'rsi': r, 'rsi_prev': r.shift(), 'mh': m, 'mh1': m.shift(), 'mh2': m.shift(2),
+                         'ext': (c - c.ewm(span=20).mean()) / tr.ewm(alpha=1 / 14).mean(),
+                         'bb': (c - c.rolling(20).mean()) / c.rolling(20).std(),
+                         'rv': np.log(c).diff().rolling(35).std() * np.sqrt(252 * 7),   # 1h realized vol, ~5 sessions
+                         'green3': ((c > h.open) & (c.shift() > h.open.shift()) & (c.shift(2) > h.open.shift(2))),
+                         **{f'g{k}': c.shift(k) > h.open.shift(k) for k in range(4)},
+                         'star': ((h.high - np.maximum(c, h.open)) >= 2 * body) & ((h.high - np.maximum(c, h.open)) >= .005 * c)})
+def frame(x):
+    ss = CAL[(CAL >= CAL[max(CAL.get_loc(x.d_in) - 20, 0)]) & (CAL <= x.d_out)]
+    b = pd.concat([D.bars_5m(x.t, str(d.date())) for d in ss]).sort_index()
+    h1 = ohlc(b, '60min', '30min'); h4 = ohlc(b, '240min', '90min')
+    f1 = feats(h1); f1['end'] = [min(i + pd.Timedelta('60min'), i.normalize() + pd.Timedelta('16h')) for i in f1.index]
+    f4 = feats(h4).add_prefix('h4_'); f4['end'] = [min(i + pd.Timedelta('240min'), i.normalize() + pd.Timedelta('16h')) for i in f4.index]
+    f1 = pd.merge_asof(f1.reset_index(drop=True).sort_values('end'), f4.reset_index(drop=True).sort_values('end'), on='end')
+    day_close = b.close.groupby(b.index.date).last(); day_close.index = pd.to_datetime(day_close.index)
+    f1['d'] = f1.end.dt.tz_localize(None).dt.normalize()
+    f1['day'] = f1.c / f1.d.map(day_close.shift()) - 1
+    entry = b[b.index.normalize().tz_localize(None) == x.d_in].open.iloc[0]
+    f1['up'] = f1.c / entry - 1
+    return f1[(f1.d >= x.d_in) & (f1.d < x.d_out) & (f1.end.dt.hour < 16)], day_close, entry
+@lru_cache(None)
+def calls_of(t, d, e):
+    if not (D.ROOT / f"chain5m/{t}/{d:%Y%m%d}_{e:%Y%m%d}.parquet").exists(): return None   # cache only (fetch: swing_cc_fetch.py)
+    q = D.chain_5m(t, str(d.date()), str(e.date()))
+    return None if q is None else q[q.right == 'C']
+def q_at(t, d, e, ts):
+    q = calls_of(t, d, e)
+    if q is None: return None
+    q = q[q.timestamp == ts]
+    return q if len(q) else None
+SIG = {
+    'always 10:30': lambda f: f.end.dt.hour == 10,
+    'always 15:30': lambda f: f.end.dt.hour == 15,
+    'h1 RSI>70': lambda f: f.rsi > 70, 'h1 RSI>75': lambda f: f.rsi > 75, 'h1 RSI>80': lambda f: f.rsi > 80,
+    'h1 RSI crosses down 70': lambda f: (f.rsi_prev > 70) & (f.rsi <= 70),
+    'h1 MACD hist >0 falling 2 bars': lambda f: (f.mh > 0) & (f.mh < f.mh1) & (f.mh1 < f.mh2),
+    'h1 close > EMA20 + 2 ATR': lambda f: f.ext > 2, 'h1 close > EMA20 + 3 ATR': lambda f: f.ext > 3,
+    'h1 close > BB upper': lambda f: f.bb > 2,
+    'h1 3 green bars': lambda f: f.green3, 'h1 shooting star': lambda f: f.star,
+    'h4 RSI>70': lambda f: f.h4_rsi > 70, 'h4 RSI>75': lambda f: f.h4_rsi > 75,
+    'h4 RSI crosses down 70': lambda f: (f.h4_rsi_prev > 70) & (f.h4_rsi <= 70),
+    'h4 MACD hist >0 falling': lambda f: (f.h4_mh > 0) & (f.h4_mh < f.h4_mh1),
+    'h4 close > EMA20 + 2 ATR': lambda f: f.h4_ext > 2, 'h4 shooting star': lambda f: f.h4_star,
+    'day >= +3%': lambda f: f.day >= .03, 'day >= +5%': lambda f: f.day >= .05,
+    'trade up >= 10%': lambda f: f.up >= .10, 'trade up >= 15%': lambda f: f.up >= .15,
+    'trade below entry': lambda f: f.up < 0, 'h1 RSI<40': lambda f: f.rsi < 40,
+    'h1 RSI>75 & day >= +3%': lambda f: (f.rsi > 75) & (f.day >= .03),
+    'h1 RSI>70 & h4 RSI>70': lambda f: (f.rsi > 70) & (f.h4_rsi > 70),
+    'h1 MACD falling & h4 RSI>70': lambda f: (f.mh > 0) & (f.mh < f.mh1) & (f.mh1 < f.mh2) & (f.h4_rsi > 70),
+    'h1 RSI crosses down 70 & h4 RSI>70': lambda f: (f.rsi_prev > 70) & (f.rsi <= 70) & (f.h4_rsi > 70),
+    'h4 star or h1 star, day >= +3%': lambda f: (f.star | f.h4_star) & (f.day >= .03),
+}
+def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True):
+    """Calls sold on trade x when sig fires and opt(iv, 1h rv, bid / spot) holds on the chosen call;
+    [(sale time, pnl per share / entry, expired worthless, bid / spot, strike / spot - 1)]."""
+    ex = pd.to_datetime(expirations(x.t).expiration).drop_duplicates().sort_values()
+    out, busy = [], pd.Timestamp.min
+    for _, r in f[sig(f).fillna(False)].iterrows():
+        if r.d <= busy: continue
+        k = CAL.get_loc(r.d); e = ex[(ex > r.d) & (ex <= CAL[min(k + 2, len(CAL) - 1)])]
+        if not len(e) or (q := q_at(x.t, r.d, e.iloc[0], r.end)) is None: continue
+        e = e.iloc[0]; q = q[(q.bid >= .05) & (q.ask > q.bid)]
+        if not len(q): continue
+        T = (e + pd.Timedelta('16h') - r.end.tz_localize(None)).total_seconds() / 31_536_000
+        dl = bs_delta(r.c, q.strike, T, implied_vol((q.bid + q.ask) / 2, r.c, q.strike, T, 'C'), 'C')
+        q = q.assign(dl=dl, iv=implied_vol((q.bid + q.ask) / 2, r.c, q.strike, T, 'C')).dropna(subset=['dl'])
+        if not len(q): continue
+        o = q.loc[(q.dl - .20).abs().idxmin()]
+        if not opt(o.iv, r.rv, o.bid / r.c): continue
+        if e <= x.d_out:
+            cost = max(0, day_close.asof(e) - o.strike)                  # asof: no 5m bar that day (RTN delisted 2020-04-02)
+        else:                                                                  # trade exits first: buy back at 15:55
+            b = q_at(x.t, x.d_out, e, pd.Timestamp(x.d_out).tz_localize(NY) + pd.Timedelta('15h55min'))
+            b = None if b is None else b[b.strike == o.strike]
+            cost = b.ask.iloc[0] if b is not None and len(b) and b.ask.iloc[0] > 0 else max(0, day_close.asof(x.d_out) - o.strike)
+        out.append((r.end, (o.bid - cost) / entry, cost == 0, o.bid / r.c, o.strike / r.c - 1))
+        busy = min(e, x.d_out)
+    return out
+def FR_build():
+    FR = {}
+    for i, x in G.iterrows():
+        try: FR[i] = frame(x)
+        except Exception as e: print('skip', x.t, x.d_in.date(), e)   # FISV_old / XYZ: no 5m bars under that symbol; RTN delisted
+    return FR
+if __name__ == '__main__':
+    FR = FR_build()
+    base = G.r[list(FR)]
+    oos = G.d_in[list(FR)] >= '2024-01-01'
+    def line(r, lbl, calls=()):
+        s = lambda m: f"{(r[m] - base[m]).sum() * 100:+7.1f} {(r[m] >= .15).mean() * 100:3.0f}% {r[m].min() * 100:6.1f}"
+        def c(o):
+            z = [k for k in calls if (k[0] >= pd.Timestamp('2024-01-01', tz=NY)) == o]
+            return f"{len(z):4d} {np.mean([k[1] for k in z]) * 100 if z else 0:+5.2f}% {min([k[1] for k in z], default=0) * 100:6.1f}"
+        print(f"{lbl:44s} IS {s(~oos)} {c(False)} | OOS {s(oos)} {c(True)}" + (f" | worthless {np.mean([k[2] for k in calls]) * 100:3.0f}% prem {np.mean([k[3] for k in calls]) * 100:4.2f}% OTM {np.mean([k[4] for k in calls]) * 100:4.1f}%" if calls else ''), flush=True)
+    print(f"trades {len(G)}, with 5m bars {len(FR)} (IS {(~oos).sum()} / OOS {oos.sum()}). Per half: change in summed trade return (pt), share of trades >= +15%, worst trade %, calls, mean pnl per call (% of entry), worst call")
+    line(base, 'no calls')
+    OPT = {'': lambda iv, rv, prem: True, ', IV > 1.3 x 1h RV': lambda iv, rv, prem: iv > 1.3 * rv,
+           ', IV < 1h RV': lambda iv, rv, prem: iv < rv, ', bid >= 0.6% of spot': lambda iv, rv, prem: prem >= .006}
+    for lbl, sig in SIG.items():
+        for ol, opt in OPT.items():
+            r, calls = base.copy(), []
+            for i, (f, dc, en) in FR.items():
+                c = run(G.loc[i], f, dc, en, sig, opt); calls += c; r[i] += sum(z[1] for z in c)
+            line(r, lbl + ol, calls)

@@ -244,7 +244,7 @@ def idea_bps10(base):
                 w = pick(surf, ld, dte, (max(ld - 0.04, 0.01), ld + 0.04), bt.cfg.costs)
                 if o is None or w is None or w.expiration != o.expiration or w.strike >= o.strike or pd.Timestamp(o.expiration) > SESS[-1]:
                     continue
-                xs = SESS[SESS.searchsorted(pd.Timestamp(o.expiration))]; busy = xs; sx = S[xs]
+                xs = SESS[SESS.searchsorted(pd.Timestamp(o.expiration), side="right") - 1]; busy = xs; sx = S[xs]
                 out.append((d, xs, o.bid - max(o.strike - sx, 0) - (w.ask - max(w.strike - sx, 0)), (o.strike - w.strike) / S[d]))
             for k in (1, 2):
                 f = pd.Series(1.0, SESS)

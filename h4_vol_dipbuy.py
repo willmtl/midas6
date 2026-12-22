@@ -24,13 +24,17 @@ VOLWIN = 30
 
 
 def _tag_series(df):
-    """Per-bar point-in-time trailing vol (% annualized) and 20-bar dollar volume."""
+    """Per-bar point-in-time trailing vol (% annualized) and 20-day avg DAILY dollar volume (prior full days)."""
     close = df["Close"].values
     n = len(close)
     ret = np.zeros(n); ret[1:] = close[1:] / close[:-1] - 1
     vol = pd.Series(ret).rolling(VOLWIN).std().values * np.sqrt(2 * 252) * 100
     if "Volume" in df:
-        dv = (df["Close"] * df["Volume"]).rolling(20).mean().values
+        # MIN_DVOL is $/day: sum the 4h bars per session (a per-bar mean is ~1/2 a day's), then 20-day mean
+        # of COMPLETED prior sessions so the floor is known at bar i.
+        dates = pd.Index(df.index.date)
+        daily = (df["Close"] * df["Volume"]).groupby(dates).sum()
+        dv = pd.Series(daily.rolling(20).mean().shift(1).reindex(dates).values).values
     else:
         dv = np.full(n, np.inf)
     return vol, dv

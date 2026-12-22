@@ -52,7 +52,7 @@ def day_trade(g, target):
 def report(name, r):
     eq = (1 + r).cumprod()
     yrs = (r.index[-1] - r.index[0]).days / 365.25
-    dd = (eq / eq.cummax() - 1).min()
+    dd = (eq / eq.cummax().clip(lower=1) - 1).min()   # base 1 at the prior close
     return f"{name:10s} CAGR {(eq.iloc[-1] ** (1 / yrs) - 1) * 100:6.1f}% Shp {r.mean() / r.std() * np.sqrt(252):5.2f} DD {dd * 100:6.1f}%"
 
 

@@ -434,3 +434,57 @@ print("corr all / OOS:", {t: (round(w.corr(U16[t]), 2), round(w["2023":].corr(U1
 print(f"XLE wheel corr with stack {w.corr(V['XLE down']):.2f} vs XLE underlying {w.corr(U16['XLE']):.2f}")
 eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
 print(f"eq-risk basket of the 14 underlyings: corr stack {w.corr(eb):.2f} (OOS {w['2023':].corr(eb['2023':]):.2f})")
+
+# round 17: real ETF wheel basket (14 non-correlated ETFs, "down" rule, ThetaData chains). weight picked on 2020-03..2022 only
+print("\n== round 17: ETF wheel basket on the round-4 pick ==")
+E6 = pd.read_csv("_wheel_div6.csv", index_col=0, parse_dates=True).pct_change().reindex(w.index).fillna(0)
+for k in E6:
+    c_, dd, sh = st(E6[k]); print(f"  {k:10} S{sh:5.2f} cagr {c_:6.1%} dd {dd:5.0%} corr stack {w.corr(E6[k]):.2f} p4 {p4.corr(E6[k]):.2f}")
+b6 = E6.mean(1)
+print(f"basket corr stack {w.corr(b6):.2f} p4 {p4.corr(b6):.2f} (OOS {p4['2023':].corr(b6['2023':]):.2f})"); line("ETF wheel basket", b6)
+ks = (0, .1, .25, .5, .75, 1, 1.5)
+for k in ks:
+    line(f"p4 + ETF basket {k}", p4 + k * b6)
+sr = lambda x: x.mean() / x.std() * 252 ** .5
+kb = max(ks, key=lambda k: sr((p4 + k * b6)["2020-03-03":"2022"]))
+pk = p4 + kb * b6
+print(f"IS-picked k {kb}: OOS S {sr(pk['2023':]):.2f} vs p4 {sr(p4['2023':]):.2f}; weekly OOS {sr(pk['2023':].resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f}")
+print("by year:", {y: round(sr(g), 2) for y, g in pk.groupby(pk.index.year)})
+for n in (5, 10):  # tails: drop the n best days of the blend, OOS
+    o = pk["2023":]; print(f"OOS minus {n} best days S {sr(o.drop(o.nlargest(n).index)):.2f} (p4 {sr(p4['2023':].drop(p4['2023':].nlargest(n).index)):.2f})")
+
+# round 18: own managed-futures trend (yfinance continuous front months, unadjusted rolls): sign of 60d and 250d return, 10% vol target per market, 2 bp per unit turnover
+print("\n== round 18: futures trend (CTA) ==")
+FU = "ES NQ YM RTY ZN ZB ZF GC SI HG PL CL NG HO RB ZC ZS ZW KC SB CC CT LE HE 6E 6J 6B 6A 6C 6S".split()
+FP = yf.download([f + "=F" for f in FU], start="2015-01-01", progress=False, auto_adjust=True)["Close"].ffill()
+FR = FP.pct_change().clip(-.2, .2)  # clip roll jumps
+vol = FR.ewm(span=60).std() * 252 ** .5
+for L in ((60,), (250,), (60, 250)):
+    sig = sum(np.sign(FP / FP.shift(l) - 1) for l in L) / len(L)
+    pos_ = (sig * .1 / vol).clip(-3, 3).shift()
+    ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
+    ct = ct * .1 / (ct.std() * 252 ** .5)  # scale to 10% vol
+    print(f"trend {L}: corr stack {w.corr(ct):.2f} p4 {p4.corr(ct):.2f} (OOS {p4['2023':].corr(ct['2023':]):.2f})"); line(f"CTA {L}", ct)
+    ks18 = (0, .25, .5, 1, 1.5, 2)
+    for k in ks18[1:]:
+        line(f"p4 + CTA{L} {k}", p4 + k * ct)
+    kb = max(ks18, key=lambda k: sr((p4 + k * ct)["2020-03-03":"2022"]))
+    pk = p4 + kb * ct; o = pk["2023":]
+    print(f"IS-picked k {kb}: OOS {sr(o):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f}")
+
+# round 19: calendar / overnight anomalies (SPY QQQ IWM, yfinance OHLC). turn-of-month = last day + first 3 days; overnight = buy close sell open, 1 bp per side
+print("\n== round 19: calendar and overnight ==")
+O3 = yf.download("SPY QQQ IWM".split(), start="2015-01-01", progress=False, auto_adjust=True)
+R19 = {}
+for t in "SPY QQQ IWM".split():
+    c, o = O3["Close"][t], O3["Open"][t]
+    r = c.pct_change()
+    m = pd.Series(c.index.to_period("M"), index=c.index)
+    dn = m.groupby(m).cumcount(); last = m != m.shift(-1)
+    R19[f"{t} turn-of-month"] = r.where(last.shift(fill_value=False) | (dn < 3) & (dn > 0) | last, 0) - .0001 * (last | (dn == 2)).astype(int)
+    R19[f"{t} overnight"] = o / c.shift() - 1 - .0002
+R19 = pd.DataFrame(R19).reindex(w.index).fillna(0)
+for k in R19:
+    z = R19[k] * .1 / (R19[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")

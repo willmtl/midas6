@@ -7,6 +7,8 @@ from seq_fundamental_study import build_universe, load_candles, load_financial_r
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -42,7 +44,7 @@ for tk, df in cd.items():
     r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values

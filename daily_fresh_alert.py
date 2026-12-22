@@ -3,7 +3,7 @@
 Daily "fresh" watcher.
 
 Runs the sector scan, finds which sectors are FRESH today
-(Sortino>0 + RSI crossover + RSI-of-Sortino crossover + green MACD within 14d),
+(weekly Sortino>0 + RSI crossover + RSI-of-Sortino crossover within 14d; MACD removed),
 and alerts on any that became fresh SINCE THE LAST RUN ("suddenly fresh").
 
 State is persisted to .data/fresh_state.json so each run only alerts on the
@@ -115,7 +115,7 @@ def main():
     prev_fresh = set(prev.get("fresh", {}).keys())
     cur_fresh = set(current.keys())
 
-    newly = sorted(cur_fresh - prev_fresh, key=lambda e: current[e].get("fresh_days") or 99)
+    newly = sorted(cur_fresh - prev_fresh, key=lambda e: 99 if current[e].get("fresh_days") is None else current[e]["fresh_days"])
     dropped = sorted(prev_fresh - cur_fresh)
 
     today = date.today().isoformat()

@@ -4,7 +4,7 @@ import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
-from pit_fundamentals import _ad_state
+from pit_fundamentals import _ad_state, _split_factor, load_splits
 from core.models import Fundamental, OptionSnapshot
 from api.tasks import GICS2ETF
 from thetadata import ThetaClient
@@ -21,7 +21,7 @@ reports=load_financial_reports(tks)
 mkt=load_candles(sorted(set(t2etf.values()))+["SPY"]); spy=mkt["SPY"]["Close"]; spy63=spy.pct_change(63)
 H=63; W0=pd.Timestamp("2022-09-08"); W1=pd.Timestamp("2026-05-01")
 events=[]
-cd=load_candles([t for t in tks if t in t2etf])
+cd=load_candles([t for t in tks if t in t2etf]); splits=load_splits(list(cd))  # Close is split-adjusted, EDGAR shares as reported
 for tk,df in cd.items():
     if len(df)<320: continue
     rep=reports.get(tk)
@@ -29,6 +29,7 @@ for tk,df in cd.items():
     r2=rep.dropna(subset=["avail_date","shares_outstanding"]).sort_values("avail_date")
     if not len(r2): continue
     pdd=pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh=r2["shares_outstanding"].to_numpy(float)
+    sf=_split_factor(df.index, splits.get(tk)).values  # as-traded price = Close*sf
     _prepare_indicators(df)
     c=df["Close"].values; n=len(c); idx=df.index; rsi=df["_rsi"].values; st=_ad_state(df).values
     sma=pd.Series(c).rolling(200).mean().values
@@ -40,9 +41,9 @@ for tk,df in cd.items():
         if i-last<=10: last=i; continue
         last=i
         d=idx[i]; dd=d.date() if hasattr(d,'date') else d
-        if d<W0 or d>W1 or c[i]<5 or i+H>=n: continue
+        if d<W0 or d>W1 or c[i]*sf[i]<5 or i+H>=n: continue
         j=int(pdd.searchsorted(d,"right"))-1
-        if j<0 or np.isnan(sh[j]) or sh[j]*c[i]<300e6: continue
+        if j<0 or np.isnan(sh[j]) or sh[j]*c[i]*sf[i]<300e6: continue
         rv=e63.asof(d); sv=spy63.asof(d)
         if not (pd.notna(rv) and pd.notna(sv) and rv>sv): continue
         if (tk,dd) not in poly: continue  # only where we have volume/IV to compare
@@ -55,7 +56,14 @@ def get_exps(sym):
     try:
         e=TC.option_list_expirations(sym); ed=e.to_pandas() if hasattr(e,'to_pandas') else e
         col='expiration' if 'expiration' in ed.columns else ed.columns[-1]
-        expcache[sym]=sorted({x for x in ed[col].tolist()})
+        out=[]
+        for x in ed[col].tolist():
+            if isinstance(x,str):
+                try: out.append(dt.date.fromisoformat(x[:10]))
+                except Exception: pass
+            elif hasattr(x,'date'): out.append(x.date())
+            elif isinstance(x,dt.date): out.append(x)
+        expcache[sym]=sorted(set(out))
     except Exception:
         expcache[sym]=[]
     return expcache[sym]
@@ -76,7 +84,7 @@ res=[]  # (mode, fwd, pc_vol, pc_oi)
 for mode,fwd,tk,dd,pcv in events:
     po=pc_oi(tk,dd)
     if po is not None:
-        OptionSnapshot.objects.update_or_create(ticker=tk,date=dd,source='thetadata_oi',defaults=dict(pc_oi=round(po,3)))
+        OptionSnapshot.objects.filter(ticker=tk,date=dd).update(pc_oi=round(po,3))
         res.append((mode,fwd,pcv,po))
     done+=1
     if done%50==0: print('  priced',done,'/',len(events),flush=True)

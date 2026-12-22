@@ -71,6 +71,11 @@ def book(e, hold, sess, cl, op):
     return r
 
 
+def eq(r):
+    """equity with a 1.0 base at the prior session (stats() measures CAGR / DD from equity[0])."""
+    return pd.concat([pd.Series([1.0], [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])
+
+
 def main():
     qs = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
     b = pd.concat([quarter(q) for q in qs])
@@ -100,7 +105,7 @@ def main():
                 x = e[(e.officer | (not off)) & e.dvol.between(lo, hi)]
                 for hold in (5, 21, 63):
                     r = book(x, hold, sess, cl, op)
-                    a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                    a_, b_ = stats(eq(r[:"2020-12-31"])), stats(eq(r["2021-01-01":]))
                     key = (c, off, size, hold)
                     books[key] = r
                     rows.append(dict(cluster=c, officer=off, size=size, hold=hold, n=len(x), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
@@ -108,7 +113,7 @@ def main():
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     pd.set_option("display.width", 200)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
+    m = stats(eq(spy["2021-01-01":]))
     print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}; IS-best cell OOS: {t.iloc[0][['oos_cagr', 'oos_sh', 'oos_dd']].to_dict()}")
 
 if __name__ == "__main__":

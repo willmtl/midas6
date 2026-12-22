@@ -19,7 +19,7 @@ COST = 1e-4
 
 def show(x):
     s = x.mean() / x.std() * np.sqrt(252) if x.std() > 0 else 0
-    return f"CAGR {((1 + x).prod() ** (252 / len(x)) - 1) * 100:+6.1f}% Shp {s:+.2f} DD {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min() * 100:6.1f}%"
+    return f"CAGR {((1 + x).prod() ** (252 / len(x)) - 1) * 100:+6.1f}% Shp {s:+.2f} DD {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min() * 100:6.1f}%"
 
 
 def event(r, mask, name):

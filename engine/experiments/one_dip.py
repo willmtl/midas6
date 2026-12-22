@@ -63,8 +63,10 @@ def runn(N, X, P, n, cost=0.0, stop=None):   # same rule over n equal slots: eac
     r -= cost / n * pd.Series([len(x ^ y) for x, y in zip(hs, [frozenset()] + hs[:-1])], sess)   # sides traded that day
     return CAP * (1 + r).cumprod(), pd.Series(pos, sess), pd.DataFrame()   # second: names held after each close's signals
 
-A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
-RSI, EM = A.apply(ind.rsi), A.apply(lambda a: ind.ema(a.dropna(), 50))
+AF = pd.DataFrame({k: b.adj_close for k, b in B.items()}).ffill()   # full history since 2016-12: indicator warmup before 2020-03
+A = AF.reindex(sess).ffill()
+RSIF = AF.apply(ind.rsi)
+RSI, EM = RSIF.reindex(sess), AF.apply(lambda a: ind.ema(a.dropna(), 50)).reindex(sess)
 up = lambda a, b: (a > b) & (a.shift(1) <= getattr(b, 'shift', lambda n: b)(1))   # crosses up
 G, ATH = D > 0, O <= 1
 V = {f'deepest dip >= {x}% with green DD': ((O >= x) & G, ATH, O) for x in (20, 25, 30, 35, 40)}
@@ -74,7 +76,7 @@ for en, m, x, st in (('RSI crosses up through 50', up(RSI, 50), dn(RSI, 50), RSI
                      ('either cross', up(RSI, 50) | up(A, EM), dn(RSI, 50) | dn(A, EM), (RSI < 50) | (A < EM))):
     V[f'green DD + {en} -> red DD + cross down'] = (G & m, ~G & x, D)
     V[f'green DD + {en} -> red DD + below'] = (G & m, ~G & st, D)
-RM = RSI.rolling(14).mean()   # RSI's moving average (TradingView default: SMA 14)
+RM = RSIF.rolling(14).mean().reindex(sess)   # RSI's moving average (TradingView default: SMA 14)
 V['green DD + RSI crosses up through 50 -> RSI crosses down its MA'] = (G & up(RSI, 50), dn(RSI, RM), D)
 V['green DD + RSI crosses up through 50 -> red DD + RSI crosses down its MA'] = (G & up(RSI, 50), ~G & dn(RSI, RM), D)
 V['green DD + RSI crosses up through 50 -> RSI under its MA'] = (G & up(RSI, 50), RSI < RM, D)
