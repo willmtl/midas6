@@ -1,0 +1,8 @@
+2-bar move of the calls: quantiles {0.1: -2.31, 0.25: 0.73, 0.5: 2.31, 0.75: 3.86, 0.9: 7.8}
+<0.5%   IS  n   8 sum   +7.3 mean +0.91% worst   0.7 worthless 100%
+<0.5%   OOS n   2 sum   +1.4 mean +0.68% worst   0.6 worthless 100%
+0.5-1%  IS  n   5 sum   +4.9 mean +0.99% worst   0.8 worthless 100%
+1-2%    IS  n   2 sum   +1.6 mean +0.82% worst   0.7 worthless 100%
+1-2%    OOS n   1 sum   +1.1 mean +1.13% worst   1.1 worthless 100%
+2-3%    IS  n   5 sum   +4.8 mean +0.96% worst   0.8 worthless 100%
+>3%     IS  n  22 sum   +8.1 mean +0.37% worst  -3.0 worthless  77%

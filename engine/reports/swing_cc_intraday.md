@@ -44,3 +44,18 @@ So the live rule skips earnings windows.
 - Earnings dates are EODHD's current history (copied cache), not point-in-time.
 - Cash-settled shortcut: ITM at expiry booked as intrinsic, shares kept; early assignment ignored.
 - Effect on the live stack not tested. Supersedes the "refuted" verdict of swing_calls.md only for this narrow rule.
+
+## How big must the 2 green bars be? (`swing_cc_size.py`, `swing_cc_size.txt`)
+No minimum: a bar is green when close > open. Calls of "2 green + bid >= 0.7%", earnings skipped, split by the 2-bar
+move (close / close 2 bars before - 1, overnight gap included; 4 OOS calls in the first 2 bars of a trade have no move):
+
+| 2-bar move | IS n | IS sum | worthless | OOS n | OOS sum |
+|---|---|---|---|---|---|
+| < 0.5% (incl. negative: gap down, then 2 green) | 8 | +7.3 | 100% | 2 | +1.4 |
+| 0.5-1% | 5 | +4.9 | 100% | 0 | |
+| 1-2% | 2 | +1.6 | 100% | 1 | +1.1 |
+| 2-3% | 5 | +4.8 | 100% | 0 | |
+| > 3% | 22 | +8.1 (worst call -3.0) | 77% | 0 | |
+
+Median move 2.3%. Below 3% every call expired worthless; above 3% calls get hit sometimes but still pay on net,
+so a size cap would cut profit (-8.1 pt IS). Keep no size filter.
