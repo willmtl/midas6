@@ -14304,3 +14304,17 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Follow-up (bull_call_shells.py): on Guarded Stack + Shells (2.80 on this cache, not 3.11), the best bull call sleeve reaches 2.87. A portfolio of all 9 sleeves reaches 2.82.
   The hindsight tangency mix (shorts allowed) is 2.62 on stack + sleeve and 2.94 on Guarded, so no weighting of the bull call sleeves gets to Sharpe 3.
 - Follow-up 2 (bull_call_tune.py): all 163 passing variants, base re-tuned (shells 30-60% x vol guard). IS-fit weights lift IS to 3.07-3.25 but lower OOS in all 16 bases (best base 2.90 / OOS 2.65 -> 2.43). The hindsight fit is 3.00 vs base 2.90, which is selection bias. Bull call cannot make Sharpe 3.
+
+## (100) 2026-12-22 sleeve size by regime, buffered regime, best pieces together (report engine/reports/stack_mix_mr_btc.md)
+- Sleeve 12% slots calm / 3% in high-vol: +0.05-0.08 all and OOS. VIX 22/18 buffer: no change.
+- Stack c3 mid + sleeve by regime + BTC 0.1 + 30% shells: **53.0 / 3.01 / -9.3** (IS 3.31, OOS 2.57, w/o best 10 days 2.76) - needs mid calendar fills. Half spread: 2.88 (OOS 2.38). No calendar: 2.84 (OOS 2.37).
+
+## (101) 2026-12-22 flagship small-cap book on the mix (report engine/reports/stack_mix_mr_btc.md)
+- Stack c3 (half-spread calendar) + 4% sleeve 12%/3% by QQQ 200d + shells 30% + flagship 10% + BTC 10%: **60.0 / 3.01 / -9.7**, IS 3.30, OOS 2.60, w/o best 10 days 2.77. At mid 3.13 (OOS 2.77). No calendar 2.97 (OOS 2.59).
+- Flagship is the first stream to lift OOS (+0.2) and 2024 (1.1 -> 1.4-1.6). OOS still < 3.
+
+## (102) 2026-12-22 unfitted allocations (engine/reports/stack_mix_mr_btc.md)
+- Walk-forward grid (refit yearly): OOS 2.60 half spread / 2.77 mid, same as IS pick; picks stable (shells .3, flagship .1, BTC .1). Inverse-vol over 5 streams: ~2.5 IS = OOS. Honest OOS ceiling ~2.6; 2024 is the binding year.
+
+## (103) 2026-12-22 new-stream screen (engine/reports/stack_new_streams.md)
+- Bar for OOS 3: uncorrelated stream with OOS Sharpe >= 1.5. 18 new candidates (ETH/SOL trend, leveraged-ETF decay shorts, sector/country momentum, factor ETFs, PIT factors, QQQ trend in calm VIX): none clears it; best lift 0.98 of 2.24 needed. OOS ceiling stays 2.60 (half spread) / 2.77 (mid).
