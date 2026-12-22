@@ -15142,3 +15142,16 @@ volume, and the entry is the next open. Today's scanner covers ST + PIT top-100 
 2. Intraday check near 15:50 on WATCH names: up >= 4% and >= 1.5x 60d std so far, volume pace vs the 50d average; alert so a
    close order or next-open order can be placed. (Buying before the close loses: see Intraday momentum check; alert only.)
 3. Slack line per WATCH name each day: drop, RSI, days left in the 10-session window, the price that makes +4%.
+
+### 2026-12-22 Correction to the wheel / swing allocation proposal above (checked against the existing mix research)
+The "80% wheel / 20% swing, grow swing to 4-5 slots in sell-offs" proposal contradicts tested results and is withdrawn:
+- Regime allocation of the stack: refuted (stack_regime_alloc.md; by-market-type mix ties the fixed mix; MPT weights all lose).
+- 4%-day sleeve slot size by regime (stack_mix_mr_btc.md): 12% slots when calm, 3% when QQQ < 200d or VIX >= 20 is the IS pick
+  (Sharpe +0.05-0.08, OOS too), i.e. SMALLER slots in sell-offs, not larger. (Per-trade results are best in V recoveries, but
+  at the portfolio level the drawdown cost wins.)
+- Sleeve funded from the stack beats funding on margin on Sharpe (42.6 / 2.26 / -9.9 vs 45.1 / 2.15 / -10.5).
+- No-margin fixed mix (bare-wheel stand-in): wheel .49 / MR K5 .20 / BTC 20d trend .07 / XLE wheel .12 / non-tech basket .12:
+  22.6 / -9.7 / 1.95 vs wheel alone 27.0 / -14.3 / 1.57; the run with the real stack + 4% sleeve is still the open TODO above.
+- Full mix (stack c3 + sleeve 12/3% + 30% shells + flagship .1 + BTC .1): 60.0 / 3.01 / -9.7, OOS 2.60, but overlays are on
+  margin (gross ~1.5-1.6) and shells are shorts: not usable under the no-margin constraint.
+State 2026-12-22: QQQ 669.19 is 2.4% below its 200d, VIX 17.3 -> sleeve rule says 3% slots now.
