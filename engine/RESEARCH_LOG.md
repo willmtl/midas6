@@ -15025,3 +15025,19 @@ Drop -50% or more (mostly the RSI-first-25 rule), 21-session close / 63-session 
 - Bad years before 2021: 2000 (-4% at 63d, worst -44%), 2007 (-19%), 2008 (+3%, worst -52%), 2012 (-16%, worst -50%):
   crashes that kept crashing. The 63-session hold beats 21 in every era, but the tail is real -> hold 2-3 months, smaller size.
 - Caveat: ST is today's survivors; a -60% stock that went to zero is not in it. This bias is largest exactly here.
+
+### 2026-12-22 TODO (other machine, priority): whole S&P 500-size universe, no survivor bias
+Requested: everything above was on ST (today's ~68 large caps, mostly tech). Rerun on a point-in-time ~500-name universe
+with delisted names kept, so stocks that crashed and kept going (to zero, bought out cheap, dropped from the index) count.
+- Universe: pit_top(n=500) by year (prior-year dollar volume, ETFs out); also a version with the $5B revenue floor lowered to
+  $1B, since the S&P 500 holds smaller companies. If a historical S&P 500 membership list is available, use it as a 3rd universe.
+- Prices: pit_universe() gives DB closes only (no open / high / volume). Run (a) close-only: entry at the signal-next close,
+  +20% on closes, 21 / 63 sessions; (b) full OHLCV for the volume filter and the open entry, from Polygon / EODHD daily bars
+  for the same names incl. delisted. A delisted name: exit at its last price (or 0 if it went bankrupt) on the delisting day.
+- Report per trade and N=10 cash-switch portfolio, 2018-2020 | 2021+ (and as far back as the data goes):
+  1. Playbook 4% rules vs ST: does the edge hold outside big tech?
+  2. Crash depth table (-20..-30, -30..-40, -40..-50, -50..-60, -60%+): 21d and 63d mean, win, p5, worst, share < -20%,
+     share delisted within 63 sessions. This is where survivor bias is largest.
+  3. Volume >= 1.3x, 2% / 3% days + volume + prior-day high + QQQ < 20d.
+  4. By sector (tech vs the rest) and by year.
+- Adopt any change only if it holds on this universe in both periods.
