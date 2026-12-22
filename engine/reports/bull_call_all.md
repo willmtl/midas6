@@ -91,3 +91,7 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
 - With a universe fixed in advance, IS-selected sleeves raise IS and lower OOS: weight fit 2.65 -> 1.94, equal weight 2.65 -> 2.59/2.49. The full-period ~3.0 is all 2020-23 selection.
 - Correction: 15:50 is slightly better than 16:15 for bull calls. On AAPL/MSFT, which have both, the ungated per-trade median is +0.02 higher and the pass share is +1 pt (AAPL 13.3% vs 12.4%, MSFT 1.4% vs 1.0%). So the 16:15 result is a lower bound. 15:50 chains for the other 8 tickers are being fetched to rerun it.
 - Verdict: bull call does not reach Sharpe 3 out of sample on index ETFs, on hindsight stocks, or on an ex-ante stock universe.
+- Top-5 subset (AAPL MSFT GOOGL AMZN META, the 2019 top-5) at 16:15, the baseline for the 15:50 rerun: 1,619 of 21,602 variants pass (7.5%).
+  - IS-selected 150: fitted mix OOS 2.09 (IS 3.84). Equal weight w10% 2.98 / IS 3.26 / OOS 2.58.
+  - Unselected 735: fitted OOS 2.59. Equal weight w10% 2.59 / OOS 2.43.
+  - Base OOS is 2.65.

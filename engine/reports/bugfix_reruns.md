@@ -101,3 +101,31 @@ proxy); cot / wiki / splits_all caches copied from sibling worktrees (gitignored
 return_seasonality, split_drift, market_illiq, xs_batch4, xs_52wk_low, ipo_lockup, breakout_entry, xs_batch3, gap_count_month part B.
 **Not started** (lanes stopped): brand_trend_earnings, volume_leadlag, coskew, market_turnover, intraday, breadth_washout, payout_scan,
 orb_news, xs_pocket_vcp, xs_price_delay, xs_volofvol, xs_overnight_jumps, xs_daytime_reversal, xs_buy_lows, xs_cgo, stock_factors.
+
+## Round 3 (2026-12-22, one at a time, timeout inside the container)
+Fixes first: `data._get` no longer retries 4xx (EODHD 402 cost ~7 s per uncached ticker); `data.bars` falls back to a cached
+superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
+
+- **xs_52wk_low** (top 500, 2017+), finished. Price / 52-week low quintiles +0.39 +0.60 +0.92 +0.88 +1.24 (was +0.26 +0.35 +0.78 +0.75 +1.10).
+  Q1-Q5 -0.86% t -1.6 (all) | -1.10% t -2.0 (<=2021) | -0.60% t -0.6 (2022+); was -0.84% t -1.3. Range position Q1-Q5 -0.55% t -1.1.
+  Verdict unchanged: stocks at their 52-week low lag a little, never significant OOS; nothing to trade.
+- **ipo_lockup**: dropped at exactly 1 h again (deck-stack exec limit, no PYEXIT); rerun queued with its bars now cached.
+- **gap_count_month** part B: hit the 2 h timeout on 402 retries; rerun queued after the `_get` fix.
+- **breakout_entry**, finished but NOT comparable: 165 breakout events vs 502 in `engine/reports/breakout_entry.txt`. It loads each
+  ticker's bars from 2004 (EODHD history); tickers with no cached 2004 file now get 402 and are skipped (`except: continue`).
+  Kept the old report; rerun needs a paid EODHD plan. In the 165 kept: 60d vs SPY median -2.5% at offset -5 (all 3556 spikes: -0.0%),
+  same direction as before.
+- Caveat on every round-3 rerun of a stock cross-section (xs_52wk_low included): tickers whose pre-Polygon history is not cached
+  are now dropped on 402, so the universe can be smaller than in the original run. Shifts of that size are not evidence of a bug fix.
+- **return_seasonality** (top 500), finished; partial-Dec-2026 fix in. Now 118 months for every signal (5-year signals had 60-84 before).
+  Q5-Q1 next-month, all | <=2021 | 2022+: same month last year +0.53% t +1.2 | +0.51% t +0.9 | +0.55% t +0.8;
+  same month 5y mean +0.05% t +0.1; other months 5y mean +1.11% t +2.0 | +1.51% t +2.1 | +0.70% t +0.8; same minus other -0.31% t -0.8.
+  Verdict unchanged: no same-month seasonality (Heston-Sadka). "Other months" is plain 5-year momentum, t 2.0 overall from the
+  <=2021 half, not significant 2022+; nothing to trade.
+
+### split_drift (rerun 13:26)
+88 forward splits (was 91; 402 universe caveat), prior-252d decile 6.7. Columns [all | <=2021 | 2022+].
+- 21d vs SPY -0.93% t -1.1 | +0.22% t +0.2 | -1.74% t -1.5 (was -1.20% t -1.4); vs momentum decile -0.41% t -0.5.
+- 63d vs SPY -0.36% t -0.2 (was -1.06%); 126d +0.86% t +0.3; 252d +1.12% t +0.2.
+- Calendar-time 126d book minus matched decile: +0.67%/mo t +1.2 Shp 0.37 | +0.98%/mo t +1.5 Shp 0.67 | +0.35%/mo t +0.4 Shp 0.17
+  (was +0.10%/mo t 0.2). Larger mean but no window significant, both halves weaker than t 2. Verdict unchanged: refuted.
