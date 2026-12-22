@@ -14709,3 +14709,18 @@ SPY B&H OOS 14.3 / 0.88 / -33.7; QQQ 19.1 / 0.93 / -35.1. Best OOS cell by hinds
 - `deck-stack exec` returns "no answer from Psychosis AI" at 1 h whatever the output, but the container finishes; ThetaData runs now carry
   an in-container 55 min limit so the resume loop never overlaps a live session.
 - Still running at writing: dispersion and the rest of the ThetaData queue (stack dump, put_hedge, combo_full, hedged_vrp after chain backfill).
+
+### 2026-12-22 Open 4% swing trades on a QQQ <= -2% day: hold on vs exit (scratchpad qqq2drop.py, swing_scanner.scan, yfinance ST 1999+)
+Playbook trades (buy next open, +20% target, 21 sessions, no stop). For every held close before the exit: return from that close
+to the rule's exit ("hold on") vs selling at that close (0). 11,302 held trade-days, 2,133 on QQQ <= -2% closes.
+| held day | n | hold-on mean | median | win | worst 5% | QQQ same window | days left |
+|---|---|---|---|---|---|---|---|
+| QQQ <= -2% day | 2,133 | **+4.74%** | +3.79% | 65% | -13.7% | +3.51% | 10.7 |
+| other days | 9,169 | +2.40% | +1.75% | 59% | -12.9% | +1.56% | 9.8 |
+| QQQ -2%, 1999-2012 / 2013+ | 1,528 / 605 | +3.24 / **+8.53** | +2.30 / +7.82 | 58% / 84% | -15.6 / -4.9 | +2.00 / +7.35 | |
+| QQQ -2%, trade under water / in profit | 1,381 / 752 | +5.04 / +4.19 | | 65% / 66% | | | |
+| QQQ -2%, stock also -2% / held up (> -1%) | 1,333 / 522 | +5.10 / +4.78 | | 66% / 66% | | | |
+| QQQ -2%, trade day 1-5 / 6+ | 699 / 1,434 | +7.54 / +3.37 | | 73% / 62% | | | |
+First QQQ -2% day per trade (one per trade, n 517): +4.22%, halves +2.58 (t 3.4) / +7.17 (t 10.5; days cluster in the same selloffs).
+Read: a QQQ -2% day is a worse-than-usual moment to bail: holding on earned about twice the normal remaining return and beat QQQ
+over the same window by ~1.2 pts. Selling there gives up the rebound. Survivor list; selloff days overlap across trades.
