@@ -2,7 +2,7 @@
 long/short stock ~ long/short stock, synthetic put ~ long put, cash-backed call ~ long call + T-bills), on QQQ, one
 trade per weekly cycle 2020-03 to 2026-12, split by the market condition on the signal day. Fills at the next session
 (ask to buy, bid to sell; shares at the close); 7-day legs settle at intrinsic on their expiry close, the 30-day leg of a
-calendar is closed there at its quote (bid if long, ask if short; intrinsic if no quote). P&L in % of spot per unit.
+calendar is closed there at its quote (bid if long, ask if short; no quote = cycle skipped for that structure). P&L in % of spot per unit.
 Data-mining guard: ~40 structures x 12 conditions, so a result counts only with |t| >= 3.4 (Bonferroni 5%) AND the
 same sign in 2020-23 and 2024-26. Full table: engine/reports/option_zoo.csv.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/option_zoo.py"""
@@ -75,8 +75,9 @@ while i + 1 < len(sess):
                 g = s[s.dte == s.dte.unique()[np.argmin(np.abs(s.dte.unique() - dte))]]
                 o = g.iloc[(g.strike - k0).abs().argmin()]
                 qq = quote(t, bt, e, dict(right=r, strike=o.strike, expiration=o.expiration))
-                px = (qq.bid if n > 0 else qq.ask) if qq is not None and np.isfinite(qq.bid) and np.isfinite(qq.ask) else intr(r, o.strike, x)
-                pnl += -n * (o.ask if n > 0 else o.bid) + n * px
+                if qq is None or not (np.isfinite(qq.bid) and np.isfinite(qq.ask)):   # no quote: skip, intrinsic drops ~3 weeks of time value
+                    ok = False; break
+                pnl += -n * (o.ask if n > 0 else o.bid) + n * (qq.bid if n > 0 else qq.ask)
         if ok:
             rows.append(dict(kind=name, date=sess[i], pnl=pnl / S[f] * 100, **{c: bool(m.get(sess[i], False)) for c, m in COND.items()}))
     i = k

@@ -1,4 +1,5 @@
 """Call signal DD-score leg with QQQ instead of SPY as the reference (and both < 0). Single names, QQQ best config, 0.20 calls."""
+import os
 import dataclasses, pandas as pd
 from engine import indicators as ind
 from engine.backtest import Backtest
@@ -20,6 +21,8 @@ for tk in T[2:]:
         res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, s['cagr 2020-22'] * 100, s['cagr 2023+'] * 100, c.reindex(bt.sessions).fillna(False).mean() * 100)   # % of backtest sessions, not since 2019
     print(tk, 'done', flush=True)
 df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '20-22', '23+', 'signal %days']).T
-df.to_csv('engine/reports/dd_ref.csv')
+_tmp = str('engine/reports/dd_ref.csv') + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, 'engine/reports/dd_ref.csv')
 for m in df:
     print(m, '\n', df[m].unstack().assign(avg=lambda d: d.mean(axis=1)).round(2).to_string(), flush=True)

@@ -5,12 +5,13 @@
 - Term spread (Estrella & Mishkin 1998; Campbell 1987): 10y - 3m Treasury (T10Y3M); out when inverted.
 - Credit spread (Gilchrist & Zakrajsek 2012): Moody's BAA - 10y (BAA10Y); out when above its 12-month mean + rising.
 - Financial conditions (Chicago Fed NFCI): out when NFCI > 0 (tighter than average).
-Cash earns DTB3. SPY / QQQ total return (data.bars adj_close). CAGR / Sharpe / max DD [all | <=2021 | 2022+],
+Cash earns DTB3. SPY / QQQ total return (income_etfs.total_return: adj_close is split-only). CAGR / Sharpe / max DD [all | <=2021 | 2022+],
 plus a 10-month SMA alone (Faber 2007) as the control.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/macro_timing.py"""
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 M = lambda s: s.resample('ME').last()
 ur = M(data.fred('UNRATE').astype(float)).shift(1)   # March figure is released in early April
@@ -29,7 +30,7 @@ def show(x):
 
 
 for tk in ('SPY', 'QQQ'):
-    p = data.bars(tk, '2000-01-01').adj_close.pipe(lambda s: M(s)[:s.index[-1] + pd.offsets.BDay(1) - pd.offsets.MonthEnd(1)])   # drop a partial last month
+    p = total_return(tk, '2000-01-01')[0].pipe(lambda s: M(s)[:s.index[-1] + pd.offsets.BDay(1) - pd.offsets.MonthEnd(1)])   # drop a partial last month
     nxt = p.pct_change().shift(-1)
     sma = p > p.rolling(10).mean()
     rules = {'buy-and-hold': pd.Series(True, p.index), '10-month SMA (control)': sma,

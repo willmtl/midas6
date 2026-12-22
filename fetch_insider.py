@@ -65,6 +65,10 @@ def _process_quarter(qtr, universe):
             sym = (row.get("ISSUERTRADINGSYMBOL") or "").strip().upper()
             if sym not in universe:
                 continue
+            # Amendments (4/A, 5/A) re-report the original filing's transactions -> counting them too
+            # double-counts buy/sell value on the amendment's filed_date (a fake second "buy" event).
+            if "/A" in (row.get("DOCUMENT_TYPE") or "").upper():
+                continue
             fd = _parse_date(row.get("FILING_DATE"))
             if fd:
                 sub[row["ACCESSION_NUMBER"]] = (sym, fd)

@@ -174,7 +174,8 @@ for tk, evs in ins.items():
     p = PX.get(tk)
     if not p:
         continue
-    for fd, bv, sv, bc in evs:
+    last = {}                                    # (pool, h) -> last kept bar: per-ticker fires >= h bars apart (non-overlapping t)
+    for fd, bv, sv, bc in sorted(evs, key=lambda x: x[0]):
         i = bar_at(tk, fd)
         if i is None or i >= len(p["c"]) or p["dvol"][i] < DVOL_FLOOR:
             continue
@@ -183,12 +184,11 @@ for tk, evs in ins.items():
             r = p["fwd"][h][i]
             if not np.isfinite(r):
                 continue
-            if net_buy:
-                net_all[h].append(r)
-            if bc >= 3 and net_buy:
-                clus[h].append(r)
-            if bv >= bv_q75:
-                big[h].append(r)
+            for key, pool, hit in (("net", net_all, net_buy), ("clus", clus, bc >= 3 and net_buy),
+                                   ("big", big, bv >= bv_q75)):
+                if hit and i - last.get((key, h), -10 ** 9) >= h:
+                    pool[h].append(r)
+                    last[(key, h)] = i
 for h in (10, 20, 40):
     print(f"  net-buyer      @{h}d  {_s(net_all[h], base[h])}", flush=True)
     print(f"  cluster(>=3)   @{h}d  {_s(clus[h], base[h])}", flush=True)
@@ -202,7 +202,7 @@ for tk, d, fp in ETFFlow.objects.values_list("ticker", "date", "flow_pct"):
     if fp is not None:
         fl.setdefault(tk, []).append((d, fp))
 recs = []
-for tk, rows in fl.items():
+for tki, (tk, rows) in enumerate(fl.items()):
     p = PX.get(tk)
     if not p:
         continue
@@ -210,7 +210,7 @@ for tk, rows in fl.items():
         i = bar_at(tk, d)
         if i is None or i >= len(p["c"]):
             continue
-        recs.append((fp, p["fwd"][3][i], p["fwd"][5][i], p["fwd"][10][i]))
+        recs.append((fp, p["fwd"][3][i], p["fwd"][5][i], p["fwd"][10][i], i, tki))
 if recs:
     arr = np.array(recs, float)
     fq = np.nanpercentile(arr[:, 0], [20, 40, 60, 80])
@@ -219,4 +219,13 @@ if recs:
     for hcol, h in ((1, 3), (2, 5), (3, 10)):
         print(f"  -- fwd {h}d ETF return by flow_pct --", flush=True)
         for q in range(5):
-            print(f"     {lab[q]:12} {_s(arr[qi == q, hcol], base[h])}", flush=True)
+            # daily flow rows: keep per-ETF days >= h bars apart so the h-day windows don't overlap (honest t)
+            sel = arr[(qi == q) & np.isfinite(arr[:, hcol])]
+            sel = sel[np.lexsort((sel[:, 4], sel[:, 5]))]
+            keep, last_tk, last_i = [], None, -10 ** 9
+            for row in sel:
+                if row[5] != last_tk:
+                    last_tk, last_i = row[5], -10 ** 9
+                if row[4] - last_i >= h:
+                    keep.append(row[hcol]); last_i = row[4]
+            print(f"     {lab[q]:12} {_s(keep, base[h])}", flush=True)

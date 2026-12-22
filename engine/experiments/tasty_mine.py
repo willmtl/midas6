@@ -3,6 +3,7 @@
 engine/.cache/tasty/text/*.txt -> engine/.cache/tasty/mined/batch_NNN.txt (~BATCH_WORDS words each),
 one block per video: header line, then the merged keyword windows. Feed batches to rule extraction.
 """
+import os
 import re
 from pathlib import Path
 
@@ -54,10 +55,16 @@ def main():
         batch.append(block)
         size += n
         if size >= BATCH_WORDS:
-            (OUT / f'batch_{k:03d}.txt').write_text(''.join(batch))
+            _dst = OUT / f'batch_{k:03d}.txt'
+            _tmp = _dst.with_name(_dst.name + ".tmp")
+            (_tmp).write_text(''.join(batch))
+            os.replace(_tmp, _dst)
             batch, size, k = [], 0, k + 1
     if batch:
-        (OUT / f'batch_{k:03d}.txt').write_text(''.join(batch))
+        _dst = OUT / f'batch_{k:03d}.txt'
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        (_tmp).write_text(''.join(batch))
+        os.replace(_tmp, _dst)
         k += 1
     print(f'{k} batches')
 

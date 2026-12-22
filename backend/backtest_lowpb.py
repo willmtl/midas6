@@ -347,7 +347,7 @@ def build():
         })
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_stocks": TOP_N_STOCKS,
                    "top_n_sectors": TOP_N_SECTORS, "rebalance": "monthly", "benchmark": BENCH,
                    "limit": limit},

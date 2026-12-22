@@ -45,7 +45,8 @@ def overlay(t, rec, delta=0.25, dte=35):
 
 if __name__ == "__main__":
     dte = int(sys.argv[1]) if len(sys.argv) > 1 else 365
-    qqq = data.bars("QQQ").adj_close
+    from engine.experiments.income_etfs import total_return   # adj_close is split-only: benchmarks / parked cash with dividends
+    qqq = total_return("QQQ")[0]
     qret = qqq.pct_change()
     _, names = load_top(10)
     sess = list(qqq.index[qqq.index >= START])

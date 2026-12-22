@@ -13,9 +13,16 @@ from engine import data
 from engine.metrics import stats
 from engine.experiments.auditor_scan import UA
 from engine.experiments.gap_news import panel
+from engine.experiments.income_etfs import total_return
 
 CLUSTER, MINVAL, K, COST = 3, 1e5, 10, 0.0025
 BASE = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets"
+
+
+def _final(q, lag=0):
+    """Quarter q ('2026q4') ended more than `lag` days ago (NY date): only then is its EDGAR data safe to cache.
+    The Form 345 zip for a quarter is posted some days after it ends; a 404 before that must not cache an empty frame."""
+    return pd.Period(q.upper(), "Q").end_time.date() + pd.Timedelta(days=lag) < pd.Timestamp.now(tz="America/New_York").date()
 
 
 def quarter(q, code="P"):
@@ -38,7 +45,7 @@ def quarter(q, code="P"):
         d["ticker"] = d.ticker.str.upper().str.strip()
         d["plan"] = d.get("AFF10B5ONE", pd.Series(index=d.index, dtype=str)).map({"1": True, "true": True, "0": False, "false": False})
         return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"] + (["plan"] if code == "S" else [])]
-    return data._cached((f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}") + "_no4a", build)   # _no4a: caches before it counted 4/A twice
+    return data._cached((f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}") + "_no4a", build, final=_final(q, 45))   # _no4a: caches before it counted 4/A twice
 
 
 def events(b, c=CLUSTER):
@@ -89,7 +96,7 @@ def main():
     px = p.set_index(["ticker", "date"])
     cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
     op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
-    spy = cl["SPY"].pct_change().fillna(0)
+    spy = total_return("SPY", "2016-01-01")[0].reindex(sess).ffill().pct_change().fillna(0)   # panel close is price-only
     # grid chosen on 2017-2020 only: cluster size x officer among buyers x size (dollar volume) x hold
     rows, books = [], {}
     for c in (2, 3, 4):

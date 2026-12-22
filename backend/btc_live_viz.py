@@ -215,7 +215,12 @@ out = dict(ticker=LABEL,
            trades=vtrades, vtrades=vtrades,
            params=dict(win=WIN, smooth=SMOOTH, rsi14=RSI14, rsi20=RSI20, sma=SMA, green=GREEN_THR, red=RED_THR, gate=GATE, arm_win=ARM_WIN))
 _safe = LABEL.replace("/", "_").replace(" ", "_")
-json.dump(out, open(f"/app/.data/studies/viz_{_safe}.json", "w"))
-json.dump(out, open("/app/.data/studies/meta_sortino_viz.json", "w"))   # back-compat (last rendered)
+_dst = f"/app/.data/studies/viz_{_safe}.json"
+_tmp = str(_dst) + ".tmp"
+json.dump(out, open(_tmp, "w"))
+os.replace(_tmp, _dst)
+_tmp = str("/app/.data/studies/meta_sortino_viz.json") + ".tmp"
+json.dump(out, open(_tmp, "w"))   # back-compat (last rendered)
+os.replace(_tmp, "/app/.data/studies/meta_sortino_viz.json")
 print(f"window {df.index[0].date()} -> {df.index[-1].date()}  rows={len(df)}  in-window trades={len(vtrades)}")
 print(f"RSI(OHLC4) last = {df['rsi20'].iloc[-1]:.1f}   RSI14(Sortino) last = {df['rsi14'].iloc[-1]:.1f}")

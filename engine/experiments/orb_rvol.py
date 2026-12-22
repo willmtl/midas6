@@ -22,7 +22,7 @@ def open_bars(tk, year):
         t = pd.to_datetime(pd.Series([r["t"] for r in rows]), unit="ms", utc=True).dt.tz_convert("America/New_York")
         m = (t.dt.hour == 9) & (t.dt.minute == 30)
         return pd.DataFrame({"date": t[m].dt.tz_localize(None).dt.normalize().values, "ovol": [r["v"] for r, k in zip(rows, m) if k]})
-    return data._cached(f"openbar/{tk}_{year}", build).assign(ticker=tk)
+    return data._cached(f"openbar/{tk}_{year}", build, final=int(year) < pd.Timestamp.now(tz="America/New_York").year).assign(ticker=tk)   # current year is partial
 
 
 def candidates():

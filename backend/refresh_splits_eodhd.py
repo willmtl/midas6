@@ -87,6 +87,8 @@ for i, tk in enumerate(tickers):
         time.sleep(0.1)
 
 shutil.copy(CACHE, CACHE + ".bak-refresh") if os.path.exists(CACHE) else None
-json.dump(new, open(CACHE, "w"), indent=0)
+_tmp = str(CACHE) + ".tmp"
+json.dump(new, open(_tmp, "w"), indent=0)
+os.replace(_tmp, CACHE)
 print(f"\nDONE: refreshed {fetched}/{len(tickers)} tickers; {added} new split-dates added vs old cache; "
       f"cache now {len(new)} tickers. Backup at splits_cache.json.bak-refresh", flush=True)

@@ -61,7 +61,12 @@ def table(sigs, start=None, end=None):
         r = pd.DataFrame(r)
         if r.empty: continue
         b60 = f60[base].dropna() * 100
-        x = r.f60.dropna()
+        r["pos"] = c.index.get_indexer(ix)
+        keep, nxt = [], -1
+        for j, p in enumerate(r.pos):                                # t on non-overlapping 60d windows (cooldown is only 20)
+            if p >= nxt:
+                keep.append(j); nxt = p + 60
+        x = r.f60.iloc[keep].dropna()
         t = (x.mean() - b60.mean()) / (x.std(ddof=1) / np.sqrt(len(x))) if len(x) > 2 else np.nan
         rows[k] = dict(n=len(r), held_pct=r.held.mean() * 100, lag_med=r.lag.median(), missed_med=r.missed.median(),
                        fwd20=r.f20.mean(), fwd60=r.f60.mean(), base60=b60.mean(), t_vs_base=t)

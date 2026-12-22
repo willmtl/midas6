@@ -1,0 +1,21 @@
+skip FISV_old 2020-03-19 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip RTN 2020-04-02 loop of ufunc does not support argument 0 of type float which has no callable log method
+skip XYZ 2021-12-29 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip XYZ 2023-10-16 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+rule (1h 2 green or RSI > 78)              IS calls  46 sum  +34.9 big 52%->52% worst  -27.3 worst change  -2.4 | OOS calls   6 sum   +2.1 big 50%->50% worst  -12.0 worst change  -0.7 | assigned/bought back (n with a quote: see buyback) 0
+  chain_5m CRM 2022-03-18 2022-03-18: <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.INVA
+h4 2 green only, bid >= 0.0%               IS calls 200 sum  -36.6 big 52%->50% worst  -26.2 worst change -11.8 | OOS calls  96 sum   -5.7 big 50%->48% worst  -11.4 worst change  -5.8 | assigned/bought back (n with a quote: see buyback) 0
+h4 2 green only, bid >= 0.0%, skip up >= 10% IS calls 153 sum  -43.8 big 52%->50% worst  -26.2 worst change -11.8 | OOS calls  78 sum   +2.5 big 50%->48% worst  -11.4 worst change  -5.8 | assigned/bought back (n with a quote: see buyback) 0
+h4 2 green only, bid >= 0.5%               IS calls  73 sum  -13.0 big 52%->50% worst  -26.2 worst change  -9.8 | OOS calls  19 sum   -5.8 big 50%->48% worst  -12.0 worst change  -4.8 | assigned/bought back (n with a quote: see buyback) 0
+h4 2 green only, bid >= 0.5%, skip up >= 10% IS calls  58 sum  -11.9 big 52%->50% worst  -26.2 worst change  -9.8 | OOS calls  16 sum   -6.0 big 50%->48% worst  -12.0 worst change  -4.8 | assigned/bought back (n with a quote: see buyback) 0
+h4 2 green only, bid >= 0.8%               IS calls  16 sum   -3.3 big 52%->50% worst  -27.3 worst change  -9.1 | OOS calls   0 sum   +0.0 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+h4 2 green only, bid >= 0.8%, skip up >= 10% IS calls  13 sum   -7.2 big 52%->50% worst  -27.3 worst change  -9.1 | OOS calls   0 sum   +0.0 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+h4 3 green only, bid >= 0.0%               IS calls  86 sum  -20.6 big 52%->51% worst  -26.9 worst change  -7.9 | OOS calls  68 sum  -17.6 big 50%->48% worst  -11.8 worst change  -7.6 | assigned/bought back (n with a quote: see buyback) 0
+h4 3 green only, bid >= 0.0%, skip up >= 10% IS calls  74 sum  -24.5 big 52%->51% worst  -26.9 worst change  -7.9 | OOS calls  51 sum  -10.5 big 50%->48% worst  -11.8 worst change  -7.6 | assigned/bought back (n with a quote: see buyback) 0
+h4 3 green only, bid >= 0.5%               IS calls  28 sum   -5.3 big 52%->51% worst  -26.9 worst change  -5.2 | OOS calls  12 sum   -6.2 big 50%->48% worst  -12.0 worst change  -4.8 | assigned/bought back (n with a quote: see buyback) 0
+h4 3 green only, bid >= 0.5%, skip up >= 10% IS calls  26 sum   -2.9 big 52%->51% worst  -26.9 worst change  -5.2 | OOS calls   9 sum   -6.4 big 50%->48% worst  -12.0 worst change  -4.8 | assigned/bought back (n with a quote: see buyback) 0
+h4 3 green only, bid >= 0.8%               IS calls  11 sum   -6.6 big 52%->50% worst  -28.1 worst change  -9.1 | OOS calls   0 sum   +0.0 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+h4 3 green only, bid >= 0.8%, skip up >= 10% IS calls   9 sum   -9.4 big 52%->50% worst  -28.1 worst change  -9.1 | OOS calls   0 sum   +0.0 big 50%->50% worst  -12.0 worst change  +0.0 | assigned/bought back (n with a quote: see buyback) 0
+ Container deck-rotation-5df245-backend-run-661bf071b514 Creating 
+ Container deck-rotation-5df245-backend-run-661bf071b514 Created

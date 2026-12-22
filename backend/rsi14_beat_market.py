@@ -168,7 +168,9 @@ def main():
             connection.close()
             if (k // CH) % 10 == 0:
                 print(f"  {min(k + CH, len(tks))}/{len(tks)}", flush=True)
-        CACHE.write_bytes(pickle.dumps(candles))
+        _tmp = CACHE.with_name(CACHE.name + ".tmp")
+        _tmp.write_bytes(pickle.dumps(candles))
+        os.replace(_tmp, CACHE)
         print(f"  cached {len(candles)} tickers -> {CACHE}", flush=True)
     tks = sorted(candles)
     spy_df = robust_load(["SPY"]).get("SPY")
@@ -224,7 +226,7 @@ def main():
             print(f"  {lab:8} {s['n']:>6} {s.get('avg_streak'):>10} {s['raw_avg']:>+7.2f} "
                   f"{s['excess_pp']:>+8.2f} {s['beat_pct']:>6.1f}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"min_streak": MIN_STREAK, "top_n": TOP_N},
                "results": results,
                "caveat": "Matched-window excess over SPY, in-sample, no fees. Entries cluster in "
@@ -232,7 +234,9 @@ def main():
                          "overlap. Not a portfolio book (ignores capital/concurrency). Bear-bucket "
                          "excess is the alpha tell."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

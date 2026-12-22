@@ -63,12 +63,16 @@ def main():
             "RSI x30 (early)": (rsi > 30) & (rsi.shift(1) <= 30),
             "RSI x35": (rsi > 35) & (rsi.shift(1) <= 35),
             "RSI x50 (sweep)": (rsi > 50) & (rsi.shift(1) <= 50),
-            "SMA 20/50 golden": bull & ~bull.shift(1).fillna(False),
+            "SMA 20/50 golden": bull & ~bull.shift(1, fill_value=False),
         }
         for ev, mask in masks.items():
             m = mask.fillna(False)
             for h in HORIZONS:
-                fwd[ev][h] += list((rs.shift(-h) / rs - 1)[m].dropna().values)
+                fv = (rs.shift(-h) / rs - 1).values
+                last = -10 ** 9                          # keep crosses >= h bars apart: non-overlapping windows for t
+                for i in np.flatnonzero(m.to_numpy(dtype=bool) & np.isfinite(fv)):
+                    if i - last >= h:
+                        fwd[ev][h].append(fv[i]); last = i
             for w in PRE:
                 pre[ev][w] += list((rs / rs.shift(w) - 1)[m].dropna().values)
 

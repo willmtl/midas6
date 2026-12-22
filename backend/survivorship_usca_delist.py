@@ -70,7 +70,7 @@ def main():
     ret_factor = usd_factor_m.fillna(1.0)
     px_usd = px * ret_factor; as_traded_usd = as_traded * ret_factor
     mktcap_usd = mktcap * usd_factor_m
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -126,8 +126,10 @@ def main():
             })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"config": "usca_small (US+Canada, <$2B USD, P/B>=0.1, FX-USD returns)",
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps({"config": "usca_small (US+Canada, <$2B USD, P/B>=0.1, FX-USD returns)",
                                "n_events": len(events), "events": events}, indent=2))
+    os.replace(_tmp, OUT)
     hdr = (f"{'buy_date':<12}{'sector':<22}{'ticker':<8}{'entry$':>9}{'P/B':>6}{'mcap$M':>9}"
            f"{'realized%':>10}{'last_date':>12}{'last$':>9}  company")
     print(hdr, flush=True); print("-" * len(hdr), flush=True)

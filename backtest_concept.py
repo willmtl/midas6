@@ -288,24 +288,27 @@ def phase3(dfs, spy_df, top):
         return None
     _, spy_m = _monthly_frame(dfs, spy_df)
     months = spy_m.index
-    # each month: mean per-trade monthly-ized return over trades OPEN that month (equal weight)
-    open_by_month = {mo: [] for mo in months}
+    # each month: mean per-trade monthly-ized return over trades OPEN during that month (equal weight).
+    # Row i is the forward interval (months[i], months[i+1]] (paired with spy_fwd[i]); a trade counts
+    # there iff it is alive in it: entered before the interval ends and exited after it starts. (The
+    # old test `ed < months[i] <= xd` dropped every trade that never spanned a month-end and booked
+    # the rest one interval late, i.e. in the month AFTER the one they were entered in.)
+    open_by_month = {i: [] for i in range(len(months) - 1)}
     for ed, xd, ret, hold in trades:
         if hold <= 0:
             continue
         months_held = max(1, hold / 21.0)
         g = (1 + ret) ** (1.0 / months_held) - 1
-        for mo in months:
-            if ed < mo <= xd:
-                open_by_month[mo].append(g)
+        for i in range(len(months) - 1):
+            if ed < months[i + 1] and xd > months[i]:
+                open_by_month[i].append(g)
     spy_fwd = spy_m.pct_change().shift(-1)
     rets, spy_rets, idx = [], [], []
     for i in range(len(months) - 1):
-        mo = months[i]
         sp = spy_fwd.iloc[i]
         if pd.isna(sp):
             continue
-        opens = open_by_month.get(mo, [])
+        opens = open_by_month.get(i, [])
         pr = float(np.mean(opens)) if opens else 0.0
         rets.append(pr); spy_rets.append(float(sp)); idx.append(months[i + 1])
     return {"label": f"Equal-weight portfolio of top {len(top)} signals (sector universe)",
@@ -336,7 +339,7 @@ def main():
         raise SystemExit("No SPY candles")
     lab = rotation_lab(dfs, spy_df)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "universe": len(dfs),
         "phase1": {"strategies": lab},   # the sector-rotation lab (ranked)
     }
@@ -346,7 +349,9 @@ def main():
         payload["phase2"] = phase2(dfs, top)
         payload["phase3"] = phase3(dfs, spy_df, top)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, OUT)
     _save_db("rotation_lab", payload)
     print("Rotation lab (ranked by total return):", flush=True)
     for s in lab:

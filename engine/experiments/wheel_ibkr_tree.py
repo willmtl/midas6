@@ -18,5 +18,8 @@ print(os.environ.get('IV_MODEL', 'bs'), {k: round(v * (1 if k == 'sharpe' else 1
 t = bt.t['QQQ']
 rows = [(d, r, g.loc[(g.delta.abs() - (0.2 if r == 'P' else 0.5)).abs().idxmin(), ['strike', 'iv', 'delta']].tolist())
         for (d, r), g in t._surf.items() if g is not None and not g.empty for g in [g[(g.dte >= 5) & (g.dte <= 9)]] if not g.empty]
+_dst = f"engine/.cache/ibkr_tree_{os.environ.get('IV_MODEL', 'bs')}.parquet"
+_tmp = str(_dst) + ".tmp"
 pd.DataFrame([(d, r, *x) for d, r, x in rows], columns=['date', 'right', 'strike', 'iv', 'delta']).to_parquet(
-    f"engine/.cache/ibkr_tree_{os.environ.get('IV_MODEL', 'bs')}.parquet")
+    _tmp)
+os.replace(_tmp, _dst)

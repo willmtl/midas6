@@ -153,9 +153,12 @@ Edge vs the plain wheel at the leverage giving the same DD: {edge(b, 'all'):+.2f
 <p><b>By year.</b></p><table><tr><th>year</th>{''.join(f'<th>{k}</th>' for k in eq)}</tr>{yr}</table>
 <p>Source: <code>engine/experiments/wheel_combo_full.py</code> (PAGE=1), RESEARCH_LOG 2026-12-16 full combo. Status: candidate, not in live.</p>"""
         tr.sort(key=lambda r: r[0])
+        _dst = f'engine/reports/qqq_wheel_combo_{tag}{"_safe" if SAFE else ""}_chart.json'
+        _tmp = str(_dst) + ".tmp"
         json.dump(dict(desc=desc, title=f'QQQ wheel best combo{" (no liquidation risk)" if SAFE else ""}, {tag}: {nm}, 2020-03 to now', note=f"{len(tr)} trades: wheel + every overlay entry. Marker = strike.",
                        stats={k: st(v) for k, v in eq.items()}, dates=[str(d.date()) for d in sess],
                        equity={k: list(v.reindex(sess).values) for k, v in eq.items()},
                        names={'QQQ': dict(px=list(W.S.reindex(sess).values), trades=tr, shade=[0] * len(sess), panels=[])}),
-                  open(f'engine/reports/qqq_wheel_combo_{tag}{"_safe" if SAFE else ""}_chart.json', 'w'), default=float)
+                  open(_tmp, 'w'), default=float)
+        os.replace(_tmp, _dst)
         print(f"page {tag}: {nm}", flush=True)

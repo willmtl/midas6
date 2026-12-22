@@ -1,3 +1,4 @@
+import os
 import dataclasses, sys
 import pandas as pd
 from engine.backtest import Backtest
@@ -12,4 +13,6 @@ for tk in names + ["SPY", "QQQ"]:
     for pdl, dte in ((0.25, 7), (0.40, "vol")):
         e, log, inv = rotate(bt, pdl, dte=dte, resell=True, names=(tk,))
         res[(tk, f"{pdl}d {dte}")] = stats(e) | dict(trades=sum(1 for l in log if l[2] != "assigned"), invested=inv)
-pd.DataFrame(res).T.to_csv("engine/reports/mag7_rotation/per_name.csv")
+_tmp = str("engine/reports/mag7_rotation/per_name.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/per_name.csv")

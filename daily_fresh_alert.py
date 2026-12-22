@@ -44,7 +44,9 @@ def _load_prev_state():
 
 
 def _save_state(state):
-    STATE_FILE.write_text(json.dumps(state, indent=2))
+    _tmp = STATE_FILE.with_name(STATE_FILE.name + ".tmp")
+    _tmp.write_text(json.dumps(state, indent=2))
+    os.replace(_tmp, STATE_FILE)
 
 
 def _fresh_map(results):

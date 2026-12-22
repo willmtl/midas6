@@ -220,6 +220,9 @@ def widen_test(bt, e0):
         out, h, ev = {}, None, []
         for i, d in enumerate(sess):
             pnl = 0.0
+            if h is not None and d < h["exp"] and t.surface(d, "P", bt.rate[d]) is None:   # quote gap (e.g. 2023-12-27/28): carry the last mark
+                out[d] = 0.0
+                continue
             if h is not None:
                 v1, _ = val(d, h["k1"], h["exp"]); v2, q2 = val(d, h["k2"], h["exp"])
                 v = v1 - v2; pnl = (v - h["v"]) * h["u"]; h["v"] = v

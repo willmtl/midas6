@@ -28,6 +28,8 @@ with ThreadPoolExecutor(3) as ex:  # 8 threads hit EODHD 429s
         if r is not None:  # failed (429) -> retried on the next run
             res[t] = r
         if i % 300 == 0:
-            json.dump(res, open(OUT, "w")); print(f"  {i}/{len(todo)}", flush=True)
-json.dump(res, open(OUT, "w"))
+            json.dump(res, open(str(OUT) + ".tmp", "w")); os.replace(str(OUT) + ".tmp", OUT); print(f"  {i}/{len(todo)}", flush=True)
+_tmp = str(OUT) + ".tmp"
+json.dump(res, open(_tmp, "w"))
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}: {sum(bool(v.get('gic_ind') or v.get('ind')) for v in res.values())} of {len(res)} with an industry", flush=True)

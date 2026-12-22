@@ -173,7 +173,9 @@ def gld_test(bt, sess):
     for d in sess[sess.day_of_week == 4]:
         if d not in both.index or not pd.notna(qa.pct_change(20).get(d)):
             continue
-        r = dict(d=d, both=bool(both[d]))
+        r = dict(d=d, both=bool(both[d])); xs = []
+        if d < nxt[r["both"]]:   # one open ~30d spread per state: weekly entries would overlap ~4x and inflate the t-stats
+            continue
         for key, T, w, right in (("gld", gl, 1.05, "C"), ("qqq", q, 0.95, "P")):
             g = chain(T, bt, d, right, 30, tol=8)
             if g is None:
@@ -185,9 +187,9 @@ def gld_test(bt, sess):
             deb, v = book(T, sess, d, lg), book(T, sess, k1.expiration, lg)
             if not deb or deb <= 0 or v is None:
                 break
-            r[key] = (v - deb - 4 * FEE) / (deb + 2 * FEE)
+            r[key] = (v - deb - 4 * FEE) / (deb + 2 * FEE); xs.append(k1.expiration)
         else:
-            out.append(r)
+            out.append(r); nxt[r["both"]] = max(xs)
     df = pd.DataFrame(out).set_index("d")
     print(f"\n== 14 GLD call spread vs QQQ put spread, Fridays, ~30d held to expiry, P&L per $ debit (same debit = compare these)")
     for lab, m in (("QQQ & TLT 20d both down", df.both), ("all other Fridays", ~df.both)):

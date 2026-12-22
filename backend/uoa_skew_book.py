@@ -138,7 +138,10 @@ def main():
                      "hold 10/20d, entry next bar after snapshot. Regime split SPY>200dMA. Options era 2022-09+ "
                      "(single provider, ~4yr one+ regime). Mirrors f_insider_book for comparability.")
     from pathlib import Path
-    Path("/app/.data/studies/uoa_skew_book.json").write_text(json.dumps(out, default=str))
+    _dst = Path("/app/.data/studies/uoa_skew_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(out, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

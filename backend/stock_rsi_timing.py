@@ -31,6 +31,15 @@ def _t(a):
     return round(float(a.mean() / (a.std(ddof=1) / np.sqrt(len(a)))), 1)
 
 
+def _spaced(pos, h):
+    """Ascending positions thinned to >= h bars apart (non-overlapping h-day windows for the t-stat)."""
+    out, last = [], -10 ** 9
+    for i in pos:
+        if i - last >= h:
+            out.append(i); last = i
+    return out
+
+
 def _m(a):
     a = np.asarray(a, float); a = a[~np.isnan(a)]
     return (round(float(a.mean()) * 100, 2), round(float((a > 0).mean()) * 100, 1), len(a)) if len(a) else (None, None, 0)
@@ -66,9 +75,11 @@ def main():
         for ev in events:
             m = ((rsi > thr[ev]) & (rsi.shift(1) <= thr[ev])).fillna(False)
             for h in HORIZONS:
-                fwd[ev][h] += list(fret[h][m].dropna().values)
+                fv = fret[h].values
+                fwd[ev][h] += list(fv[_spaced(np.flatnonzero(m.to_numpy(dtype=bool) & np.isfinite(fv)), h)])
         # depth buckets on the x30 cross: how deep did RSI get in the last 5 bars?
         m30 = ((rsi > 30) & (rsi.shift(1) <= 30)).fillna(False)
+        keep30 = {h: set(_spaced(np.flatnonzero(m30.to_numpy(dtype=bool) & np.isfinite(fret[h].values)), h)) for h in (5, 10)}
         prior_min = rsi.rolling(5).min()
         for idx in np.where(m30.values)[0]:
             pm = prior_min.iloc[idx]
@@ -78,7 +89,7 @@ def main():
                 if lo <= pm < hi:
                     for h in (5, 10):
                         v = fret[h].iloc[idx]
-                        if np.isfinite(v):
+                        if np.isfinite(v) and idx in keep30[h]:
                             depth[(lo, hi)][h].append(v)
                     break
 

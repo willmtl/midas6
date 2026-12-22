@@ -339,10 +339,25 @@ def run(jobs, limit=None, min_trades=20, signal_keys=None, exit_keys=None, save_
         "min_trades": min_trades, "n_results": len(results),
         "results": results,
     }
-    path = STUDIES_DIR / "stock_studies_all.json"
-    path.write_text(json.dumps(out, indent=2))
+    if not results:
+        # An empty sweep (DB outage, bad --signals) must not wipe the JSON / delete every covered
+        # StockStudy row via _save_to_db's stale-combo cleanup.
+        print("\nNo combos cleared the floor — leaving JSON/DB untouched.")
+        return out
+    # A --limit / --signals / --exits run is partial: writing it over stock_studies_all.json
+    # replaced the full sweep with a subset. Partial runs go to a side file.
+    partial = bool(limit) or len(signal_keys) < len([s for s in SIGNALS if s not in SKIP_SIGNALS]) \
+        or len(exit_keys) < len(EXITS)
+    path = STUDIES_DIR / ("stock_studies_all.partial.json" if partial else "stock_studies_all.json")
+    _tmp = path.with_name(path.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, path)
     print(f"\nSaved {len(results)} combos (>= {min_trades} trades) -> {path}")
 
+    if save_db and limit:
+        # A --limit universe slice would upsert truncated-universe stats over the full-universe rows.
+        print("DB save skipped: --limit run covers only part of the universe.")
+        save_db = False
     if save_db:
         _save_to_db(results, len(tickers), signal_keys, exit_keys)
 

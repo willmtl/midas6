@@ -2,6 +2,7 @@
 trend filter? Calendar month x (above / below 10-month MA at the prior month-end), IS 1950-89 / OOS 1990+, then
 strategies with 3-month T-bill (^IRX) as the cash return, on ^GSPC price 1950+ and SPY total return 1993+.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/month_seasonality3.py"""
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -87,5 +88,7 @@ for name, df in (("^GSPC price IS 1960-89", G.loc["1960":"1989"]), ("^GSPC price
     by = (1 + by).groupby(by.index.year // 10 * 10).prod() - 1
     say("   Feb/Jun/Sep-below rule minus buy&hold by decade, pts: " + "  ".join(f"{d}s {(r.rule - r.bh) * 100:+.1f}" for d, r in by.iterrows()))
 
-open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+os.replace(_tmp, OUT)
 print("wrote", OUT)

@@ -364,7 +364,10 @@ def run(jobs, recent=2, save_db=True):
            "n_momentum": sum(1 for r in st_rows if r["burst_type"] == "momentum"),
            "n_reversal": sum(1 for r in st_rows if r["burst_type"] == "reversal"),
            "short_term": st_rows, "global": g_rows}
-    (STUDIES_DIR / "burst_scan.json").write_text(json.dumps(out, indent=2, default=str))
+    _dst = STUDIES_DIR / "burst_scan.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, _dst)
     print(f"\nSHORT-TERM: {len(st_rows)} burst hits "
           f"({out['n_momentum']} momentum / {out['n_reversal']} reversal)", flush=True)
     print(f"GLOBAL: {len(g_rows)} confluence candidates (regime {'BULL' if regime_bull else 'BEAR'})", flush=True)

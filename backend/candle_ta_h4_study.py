@@ -79,10 +79,14 @@ def main():
             s = sig.fillna(False).values
             idx = np.flatnonzero(s)
             for hz in HORIZONS:
+                last = -10 ** 9
                 for i in idx:
+                    if i - last < hz:                          # keep fires >= hz bars apart: non-overlapping fwd windows for t
+                        continue
                     r = fwd[hz][i]
                     if not np.isfinite(r):
                         continue
+                    last = i
                     pooled[p][hz]["all"].append(r)
                     if np.isfinite(sma50[i]):                  # SMA warm-up bars have no trend: don't book them as 'dn'
                         pooled[p][hz]["up" if c[i] > sma50[i] else "dn"].append(r)

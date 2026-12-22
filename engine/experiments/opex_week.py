@@ -47,10 +47,11 @@ for tk in ('SPY', 'QQQ'):
     for d in last.values[:-1]:
         d = pd.Timestamp(d)
         p = pick(t.surface(d, 'P', bt.rate[d]), 0.20, 7, (0.10, 0.30), bt.cfg.costs)
-        if p is None or p.expiration not in S.index or any(d < x <= p.expiration for x in t.splits):
+        if p is None or p.expiration > S.index[-1] or any(d < x <= p.expiration for x in t.splits):
             continue
         nxt = sess[sess > d][0]
-        rows.append(dict(lab=lab[nxt], oos=nxt.year >= 2024, pnl=(p.bid - max(p.strike - S[p.expiration], 0)) / S[d] * 100))
+        se = S[:p.expiration].iloc[-1]   # expiry on a holiday: settle on the previous session
+        rows.append(dict(lab=lab[nxt], oos=nxt.year >= 2024, pnl=(p.bid - max(p.strike - se, 0)) / S[d] * 100))
     r = pd.DataFrame(rows)
     for k, m in (('always', r.lab.notna()), ('opex', r.lab == 'opex'), ('after', r.lab == 'after'), ('other', r.lab == 'other')):
         s = r[m]

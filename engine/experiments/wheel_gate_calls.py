@@ -4,6 +4,7 @@ idea 16); (b) 14d 0.30/0.15 bull put spread while a covered call is open; (c) 7d
 lizard). Gate for (a),(b): QQQ > SMA50 and > SMA200 and 50 <= RSI14 <= 70; for (c): RSI14 > 70 or QQQ > 3% above SMA20.
 Placebo: same number of random entry days from the ungated mask, 300 draws, p = share of draws with edge >= the gate's.
 IS <= 2023, OOS 2024+."""
+import os
 import numpy as np
 from engine import indicators as ind
 from engine.backtest import pick
@@ -108,4 +109,6 @@ for sd, ld in ((0.10, 0.05), (0.15, 0.05), (0.20, 0.10), (0.30, 0.15)):
     for gname, gm in hot.items():
         report(f'(c) {sd:.2f}/{ld:.2f} {gname}', C, cd, [d for d in cd if gm[d]])
 
-open('engine/reports/wheel_gate_calls.txt', 'w').write('\n'.join(lines) + '\n')
+_tmp = str('engine/reports/wheel_gate_calls.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(lines) + '\n')
+os.replace(_tmp, 'engine/reports/wheel_gate_calls.txt')

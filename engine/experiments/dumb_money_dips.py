@@ -22,9 +22,11 @@ def study(name, events):
         for h in H:
             fwd = s.shift(-h) / s - 1
             base = fwd.mean()
+            last = None   # keep a ticker's events >= h sessions apart (death-cross whipsaws overlap at 40d)
             for d in ev:
-                if pd.notna(fwd.get(d)):
+                if pd.notna(fwd.get(d)) and (last is None or s.index.get_loc(d) - last >= h):
                     rows.append(dict(tk=tk, d=d, h=h, x=fwd[d] - base))
+                    last = s.index.get_loc(d)
     df = pd.DataFrame(rows)
     df['era'] = np.where(df.d.dt.year < 2009, 'pre-2009', '2009+')
     print(f'\n{name}: {df[df.h == H[0]].shape[0]} events')
@@ -63,6 +65,12 @@ for name, df in (('death indices', d1), ('death chips', d2), ('dip', d3)):
     if name == 'dip':
         df['nq'] = [nq.shift(-h).asof(d) / nq.asof(d) - 1 - (nq.shift(-h) / nq - 1).mean() for d, h in zip(df.d, df.h)]
     for (era, h), x in df.groupby(['era', 'h']):
+        mo = x.d.dt.to_period('M').map(lambda p: p.ordinal)   # a 40d window spans ~2 months: keep months >= ceil(h/21) apart
+        keep, lastm = set(), None
+        for o in sorted(mo.unique()):
+            if lastm is None or o - lastm >= -(-h // 21):
+                keep.add(o); lastm = o
+        x = x[mo.isin(keep)]
         m = x.groupby(x.d.dt.to_period('M')).x.mean()
         extra = ''
         if name == 'dip':

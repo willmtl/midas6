@@ -24,6 +24,7 @@ django.setup()
 import config, sector_holdings, price_basis
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 
@@ -58,7 +59,7 @@ def _ntm_panel(reps, midx, common, forward, days=365, respect_avail=True):
         d = df.dropna(subset=["period_end"]).copy()
         pe = pd.to_datetime(d["period_end"]).values
         ni = pd.to_numeric(d["net_income"], errors="coerce").values.astype(float)
-        av = (pd.to_datetime(d["avail_date"]).values if "avail_date" in d else pe)
+        av = (repaired_avail_dates(d["period_end"], d["avail_date"]).values if "avail_date" in d else pe)   # raw avail can predate period_end (look-ahead)
         col = np.full(len(md), np.nan)
         for j in range(len(md)):
             if forward:
@@ -102,7 +103,7 @@ def build():
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     mktcap = price_basis.as_traded_close(px) * shares          # as-traded: adj close back-adjusts future splits (look-ahead)
     pb = mktcap / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     print("building forward/trailing 12mo earnings panels...", flush=True)

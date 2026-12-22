@@ -15,6 +15,7 @@ first filing per company; spac = blank check SIC or a former name with "Acquisit
 `deal` flags a blank check (SIC 6770) or a company name change within a year of the filing (EDGAR submissions): SPACs and
 reverse mergers, where the auditor swap is routine. The book: every $5+ resignation shorted for 126 sessions at 2% of
 equity each, against a long SPY leg of the same notional, with a flat borrow fee; no interest on cash or short proceeds."""
+import os
 import argparse, json, re, time, datetime as dt, urllib.parse, urllib.request
 import numpy as np
 import pandas as pd
@@ -73,7 +74,7 @@ def auditor_changes(start, end):
 def quarter_changes(q, fetch=auditor_changes, name="auditor"):
     """fetch for one past quarter (pd.Period), cached; the current quarter is fetched fresh."""
     a, b = str(q.start_time.date()), str(q.end_time.date())
-    if q.end_time.date() >= dt.date.today():
+    if q.end_time.date() >= pd.Timestamp.now("America/New_York").date():   # EDGAR dates are ET
         return fetch(a, b)
     return data._cached(f"edgar/{name}_{q}", lambda: fetch(a, b))
 
@@ -116,8 +117,10 @@ def cik_meta(cik):
             j = json.load(r)
         time.sleep(0.15)
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(json.dumps(dict(sic=j.get("sic") or "", changes=[f["to"][:10] for f in j.get("formerNames", [])],
+        _tmp = fp.with_name(fp.name + ".tmp")
+        _tmp.write_text(json.dumps(dict(sic=j.get("sic") or "", changes=[f["to"][:10] for f in j.get("formerNames", [])],
                                       names=[f["name"] for f in j.get("formerNames", [])])))
+        os.replace(_tmp, fp)
     return json.loads(fp.read_text())
 
 
@@ -129,7 +132,9 @@ def polygon_tickers(cik):
                 for active in ("true", "false") for r in data._polygon("/v3/reference/tickers", cik=cik, active=active, limit=100)
                 if r.get("type") in ("CS", "ADRC", "OS")]
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(json.dumps(rows))
+        _tmp = fp.with_name(fp.name + ".tmp")
+        _tmp.write_text(json.dumps(rows))
+        os.replace(_tmp, fp)
     return json.loads(fp.read_text())
 
 
@@ -187,7 +192,7 @@ def changes(start, end, fetch=auditor_changes, name="auditor"):
 
 
 def study(start):
-    ev = changes(f"{start}-01-01", dt.date.today())
+    ev = changes(f"{start}-01-01", pd.Timestamp.now("America/New_York").date())
     ev = resolve(ev[ev.resignation].drop_duplicates(["cik", "filed"]))
     ev = ev[ev.ticker.notna()]
     spy, rows = data.bars("SPY", f"{start}-01-01"), []
@@ -198,7 +203,10 @@ def study(start):
             print(e.ticker, "skipped:", type(ex).__name__, ex)
     df = pd.DataFrame(rows).drop(columns="Index")
     (OUT / "auditor").mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "auditor" / "resignation_shorts.csv", index=False)
+    _dst = OUT / "auditor" / "resignation_shorts.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"{len(ev)} resignations with a ticker, {df.short_5.notna().sum()} with prices")
     five = df[df.entry_px >= 5]
     for label, sub in (("all", df), ("entry >= $5", five), ("entry < $5", df[df.entry_px < 5]),
@@ -243,7 +251,10 @@ def shells(start):
             print(e.ticker, "skipped:", type(ex).__name__, ex)
     df = pd.DataFrame(rows).drop(columns="Index")
     (OUT / "auditor").mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "auditor" / "shell_shorts.csv", index=False)
+    _dst = OUT / "auditor" / "shell_shorts.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"{len(ev)} shell exits with a ticker, {df.short_5.notna().sum()} with prices")
     five = df[df.entry_px >= 5]
     for label, sub in (("all", df), ("entry >= $5", five), ("entry < $5", df[df.entry_px < 5]),
@@ -311,7 +322,10 @@ def puts(start=2020):
         except Exception as ex:
             print(e.ticker, "skipped:", type(ex).__name__, ex)
     df = pd.DataFrame(rows)
-    df.to_csv(OUT / "auditor" / "shell_puts.csv", index=False)
+    _dst = OUT / "auditor" / "shell_puts.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     t = df[df.put_ret.notna()] if "put_ret" in df else df.iloc[:0]
     print(f"{len(sh)} $5+ shell exits since {start}, {len(t)} with a put bought and expired")
     if t.empty:
@@ -412,7 +426,10 @@ def paper(days=10):
     with PAPER.open("a") as f:
         f.writelines(json.dumps(r) + "\n" for r in new + marks)
     (OUT / "auditor").mkdir(parents=True, exist_ok=True)
-    sc.to_csv(OUT / "auditor" / "shell_paper.csv", index=False)
+    _dst = OUT / "auditor" / "shell_paper.csv"
+    _tmp = str(_dst) + ".tmp"
+    sc.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"{len(new)} new closings recorded, {len(marks)} fee marks\n" + sc.to_string(index=False))
     traded = sc[sc.net.notna()]
     if len(traded):

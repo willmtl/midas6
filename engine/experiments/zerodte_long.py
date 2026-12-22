@@ -91,7 +91,10 @@ def day(d):
 
 with ThreadPoolExecutor(4) as ex:
     df = pd.DataFrame([r for rs in ex.map(day, days) for r in rs])
-df.to_parquet(f'engine/.cache/zerodte_long_{ENTRY}.parquet')
+_dst = f'engine/.cache/zerodte_long_{ENTRY}.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 alld = spy.index[(spy.index >= df.d.min()) & (spy.index <= df.d.max())]   # every session (no-expiry days = 0) for sqrt(252)
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"SPXW 0DTE long 1-strike OTM, entry at {ENTRY}, {df.d.nunique()} days. per trade mean/t/hit | daily book "

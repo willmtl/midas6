@@ -4,6 +4,7 @@ listing + 180d. Abnormal return vs IWM, close-to-close, windows around the event
 Placebo: same windows around listing + 150d and + 210d. Price at event >= $3. No borrow cost (IPO shares are often
 hard to borrow: subtract it before trading). IS <= 2023 | OOS 2024+.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/ipo_lockup.py"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -38,7 +39,9 @@ for tk, ld in zip(ipo.ticker, ipo.ld):
             r[k] = c[d1] / c[d0] - 1 - (iwm.asof(d1) / iwm.asof(d0) - 1)
         rows.append(r)
 df = pd.DataFrame(rows)
-df.to_parquet('engine/.cache/ipo_lockup.parquet')
+_tmp = str('engine/.cache/ipo_lockup.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/ipo_lockup.parquet')
 st = lambda r: (lambda r: f"{len(r):4d} {r.mean() * 100:+6.2f}% med {r.median() * 100:+6.2f}% t {r.mean() / r.std() * np.sqrt(len(r)):+5.1f}")(r.dropna())   # NaN: window not complete in the data
 print("abnormal return vs IWM (short earns minus this): n mean median t | IS <=2023 | OOS 2024+")
 for lag in (150, 180, 210):

@@ -71,7 +71,7 @@ def curve(H_mask, w_name, fee=0.001):
     net = port - turn * fee
     eq = (1 + net).cumprod()
     tot = (eq.iloc[-1] - 1) * 100
-    dd = ((eq / eq.cummax()) - 1).min() * 100
+    dd = ((eq / eq.cummax().clip(lower=1)) - 1).min() * 100
     sd = net.std()
     sh = net.mean() / sd * np.sqrt(bars_per_yr) if sd > 0 else 0.0
     return tot, dd, sh, eq.iloc[-1]

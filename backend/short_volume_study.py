@@ -48,8 +48,10 @@ def _fetch_short_volume(tickers):
             rows = []
         cache[tk] = rows
         if (i + 1) % 100 == 0:
-            print(f"  fetched {i+1}/{len(todo)}", flush=True); json.dump(cache, open(CACHE, "w")); time.sleep(0.2)
-    json.dump(cache, open(CACHE, "w"))
+            print(f"  fetched {i+1}/{len(todo)}", flush=True); json.dump(cache, open(str(CACHE) + ".tmp", "w")); os.replace(str(CACHE) + ".tmp", CACHE); time.sleep(0.2)
+    _tmp = str(CACHE) + ".tmp"
+    json.dump(cache, open(_tmp, "w"))
+    os.replace(_tmp, CACHE)
     return cache
 
 
@@ -91,7 +93,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -168,7 +170,7 @@ def build():
 
     b = res.get("level_quintiles"); spread = round(b[max(b)]["avg"] - b[min(b)]["avg"], 2) if b else None
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "min_dvol": MIN_DVOL, "months": int(len(midx)), "source": "Polygon daily short_volume_ratio"},
         "results": res, "quintile_spread_pp": spread,
         "verdict": (f"Daily short-volume ratio: quintile hi-lo spread {spread}pp; flagship pick lift {lift}pp; standalone most-flow "
@@ -184,7 +186,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/short_volume.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_volume.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

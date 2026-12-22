@@ -27,6 +27,25 @@ def avail_date(period_end):
     return period_end + timedelta(days=REPORT_LAG_DAYS)
 
 
+MIN_FILING_LAG_DAYS = 10   # no 10-Q/10-K/20-F is public within 10 days of period end
+
+
+def repaired_avail_dates(period_end, avail):
+    """FinancialReport.avail_date with IMPOSSIBLE dates repaired. ~22% of DB rows (mostly EODHD
+    filing_date) have avail_date <= period_end, i.e. the quarter was 'public' the day it ended (look-ahead).
+    Those (and any < MIN_FILING_LAG_DAYS after period end) move to period_end + a frequency-aware floor
+    (quarterly 45d / semi-annual 90d / annual 120d, same as the flagship's fallback). Valid dates are kept,
+    so frames already repaired upstream (EDGAR dates, flagship floor) pass through unchanged."""
+    pe = pd.to_datetime(pd.Series(period_end)).reset_index(drop=True)
+    av = pd.to_datetime(pd.Series(avail)).reset_index(drop=True)
+    gap = pe.sort_values().diff().dt.days.median()
+    floor = REPORT_LAG_DAYS if (pd.isna(gap) or gap < 135) else (90 if gap < 270 else 120)
+    bad = av.isna() | (av < pe + pd.Timedelta(days=MIN_FILING_LAG_DAYS))
+    out = av.where(~bad, pe + pd.Timedelta(days=floor))
+    out.index = pd.Series(period_end).index
+    return out
+
+
 def pit_row(metrics, when):
     """Last metrics row on/before `when`, tolerating NaN columns.
 
@@ -54,6 +73,11 @@ def _quarterly_frame(reports_df):
     r["avail_date"] = pd.to_datetime(r["avail_date"])
     r["period_end"] = pd.to_datetime(r["period_end"])
     r = r.sort_values("period_end").drop_duplicates("period_end")
+    # Effective availability: impossible dates repaired, then a running max in period order. A late
+    # (amended/backfilled) older quarter must neither supersede a newer one at its later avail_date
+    # nor let the newer quarter's TTM (which sums it) go live before it was public.
+    r["avail_date"] = repaired_avail_dates(r["period_end"], r["avail_date"]).cummax()
+    r["_avail"] = r["avail_date"]
     # 4 CONSECUTIVE quarters only: a missing quarter would otherwise sum a 15+ month span, and
     # shift(4) would compare against a period well over a year back
     consec = r["period_end"].diff(3) <= pd.Timedelta(days=300)
@@ -64,6 +88,7 @@ def _quarterly_frame(reports_df):
             r[c + "_ttm_prior"] = r[c + "_ttm"].shift(4).where(yago)
     if "shares_outstanding" in r.columns:
         r["shares_prior"] = r["shares_outstanding"].shift(4).where(yago)  # ~1y ago, for buyback yield
+        r["_avail_prior"] = r["_avail"].shift(4).where(yago)               # its split basis
     r = r.sort_values(["avail_date", "period_end"]).drop_duplicates("avail_date", keep="last")
     return r.set_index("avail_date")
 
@@ -98,8 +123,11 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
         rev_prior = aligned["revenue_ttm_prior"]
         ni_prior = aligned["net_income_ttm_prior"]
 
-        f = _split_factor(idx, splits)
-        mcap = close * f * shares   # as-traded price x as-reported shares
+        # Close is split-adjusted to today; shares are as reported at their filing. Put both on today's
+        # basis: shares x (splits after the filing). Close x F(t) x shares was off by N between an N:1
+        # split and the next filing (mcap 1/N, and a fake N-fold "buyback" in buyback_yield).
+        f = _split_factor_at(aligned["_avail"], splits)
+        mcap = close * f * shares
         out["market_cap"] = mcap
         out["float_shares"] = shares      # PIT share count (EDGAR), a point-in-time float proxy
         out["eps_ttm"] = _safe_div(ni, shares)       # TTM EPS from net income (split-safe)
@@ -134,7 +162,7 @@ def prepare_pit_metrics(price_df, reports_df, dividends, spy_close, insider=None
         out["fcf_yield"] = _safe_div(fcf, mcap)
         out["cash_ratio"] = _safe_div(cash, cur_l) if cash is not None else _nan(idx)
         if shares_prior is not None:   # both counts on today's split basis, so a split is not a dilution
-            f_prior = _split_factor(idx - pd.Timedelta(days=365), splits).set_axis(idx)
+            f_prior = _split_factor_at(aligned["_avail_prior"], splits)
             out["buyback_yield"] = _safe_div(shares_prior * f_prior - shares * f, shares_prior * f_prior)
         else:
             out["buyback_yield"] = _nan(idx)
@@ -247,6 +275,16 @@ def _split_factor(idx, splits):
     after = s[::-1].cumprod()[::-1]   # product over ex_date >= each ex_date
     pos = after.index.searchsorted(idx, "right")   # first ex_date > t
     return pd.Series(np.append(after.values, 1.0)[pos], index=idx)
+
+
+def _split_factor_at(when, splits):
+    """_split_factor at each value of `when` (a Series of dates; NaT -> NaN), indexed like `when`."""
+    w = pd.to_datetime(when)
+    out = pd.Series(np.nan, index=w.index)
+    ok = w.notna()
+    if ok.any():
+        out[ok] = _split_factor(pd.DatetimeIndex(w[ok]), splits).values
+    return out
 
 
 def load_splits(tickers):

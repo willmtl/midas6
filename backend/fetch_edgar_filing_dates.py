@@ -52,7 +52,9 @@ def load_cik_map():
     if not m:
         raise SystemExit("could not fetch SEC company_tickers.json")
     t2c = {v["ticker"].upper(): str(v["cik_str"]).zfill(10) for v in m.values()}
-    json.dump(t2c, open(CIK_CACHE, "w"))
+    _tmp = str(CIK_CACHE) + ".tmp"
+    json.dump(t2c, open(_tmp, "w"))
+    os.replace(_tmp, CIK_CACHE)
     print(f"cached {len(t2c)} ticker->CIK", flush=True)
     return t2c
 
@@ -138,8 +140,12 @@ def main():
         done += 1
         if done % 100 == 0:
             print(f"  {done}/{len(mapped)}  ({hit} with data)  last={tk}:{len(rd)} periods", flush=True)
-            json.dump(out, open(OUT, "w"))             # checkpoint
-    json.dump(out, open(OUT, "w"), indent=0)
+            _tmp = str(OUT) + ".tmp"
+            json.dump(out, open(_tmp, "w"))             # checkpoint
+            os.replace(_tmp, OUT)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(out, open(_tmp, "w"), indent=0)
+    os.replace(_tmp, OUT)
     from collections import Counter
     forms = Counter(v["form"] for m in out.values() for v in m.values())
     print(f"WROTE {OUT}: {len(out)} tickers ({hit} fetched this run)", flush=True)

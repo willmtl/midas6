@@ -67,9 +67,12 @@ payload = {
     "stocks": rows,
 }
 os.makedirs(".data/dividends", exist_ok=True)
-json.dump(payload, open(".data/dividends/top100_dividends.json", "w"), indent=2, default=str)
+_tmp = str(".data/dividends/top100_dividends.json") + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=2, default=str)
+os.replace(_tmp, ".data/dividends/top100_dividends.json")
 
-with open(".data/dividends/top100_dividends.csv", "w", newline="") as fh:
+_tmp = str(".data/dividends/top100_dividends.csv") + ".tmp"
+with open(_tmp, "w", newline="") as fh:
     w = csv.writer(fh)
     w.writerow(["ticker", "yield", "mktcap_B", "pe", "gics", "fresh_D", "fresh_D_days",
                 "fresh_W", "fresh_W_weeks", "rotation_sector", "rotation_signal",
@@ -81,6 +84,7 @@ with open(".data/dividends/top100_dividends.csv", "w", newline="") as fh:
                     r["fresh_w_state"] or "", "" if r["fresh_w_weeks"] is None else r["fresh_w_weeks"],
                     r["rotation_sector"] or "", r["rotation_signal"] or "",
                     r["rotation_sector_fresh"] or "", "Y" if r["safe_dividend"] else ""])
+os.replace(_tmp, ".data/dividends/top100_dividends.csv")
 
 # ---- summary ----
 dfresh = [r for r in rows if r["fresh_state"] == "FRESH"]

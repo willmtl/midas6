@@ -94,7 +94,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
@@ -172,7 +172,7 @@ def build():
               f"{o['mean_pct']}/{o['win_pct']}%{'':8}  {s['mean_pct']}/{s['win_pct']}%", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"dte_days": 90, "hold": "~1mo", "synth_target_leverage": SYNTH_LEV, "benchmark": BENCH},
         "stock": stock, "by_depth": res,
         "verdict": ("Deeper ITM -> lower natural leverage, higher delta, win rate climbs back toward the stock's. "
@@ -187,7 +187,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

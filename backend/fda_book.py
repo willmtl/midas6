@@ -60,11 +60,13 @@ def main():
     xbi_ret = xbi.pct_change() if xbi is not None else None
 
     shr = {}
-    for tk, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
-            ).values_list("ticker", "avail_date", "shares_outstanding"):
-        shr.setdefault(tk, []).append((pd.Timestamp(av), float(sh)))
+    for tk, pe, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
+            ).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        shr.setdefault(tk, []).append((pe, av, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
     for tk in shr:
-        shr[tk].sort()
+        rows = shr[tk]
+        shr[tk] = sorted((pd.Timestamp(a), r[2]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows))
 
     def mktcap(tk, when):
         val = None
@@ -150,7 +152,9 @@ def main():
     res["orig_small"] = run_book(lambda p: p["kind"] == "ORIG" and (p["cap"] or 1e18) < 2e9, "ORIG small (<2B)")
     res["params"] = {"t_entry": T_ENTRY, "t_exit": T_EXIT, "cost_bps": COST_BPS}
 
-    json.dump(res, open("/app/.data/studies/fda_book.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_book.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_book.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

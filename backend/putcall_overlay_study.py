@@ -70,7 +70,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -156,7 +156,7 @@ def build():
     helps = res[pcbest]["sharpe"] > base["sharpe"] + 0.05 and res[pcbest]["total"] > base["total"]
     stacks = res["pc_contra_x_div_2x"]["sharpe"] > res["div_2x"]["sharpe"] + 0.05 and res["pc_contra_x_div_2x"]["total"] > res["div_2x"]["total"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "option_months": int(len(spies)),
                    "avg_pc_coverage_pct": round(float(np.mean(cov)) * 100, 1),
                    "window": "2022-09..2026-08 (options era only)"},
@@ -177,7 +177,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/putcall_overlay.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/putcall_overlay.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

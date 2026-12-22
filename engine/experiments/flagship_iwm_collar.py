@@ -38,7 +38,9 @@ def leg(d, n, m, right):
     else:
         e = G[n0]
         e = e[(e.expiration == k.expiration) & (e.strike == k.strike)]
-        v = e[cl].iloc[0] if len(e) else max(sg * (s1 - k.strike), 0)
+        if e.empty:   # no closing quote: skip the month (fillna(0) = unhedged), not intrinsic (ignores time value)
+            return np.nan
+        v = e[cl].iloc[0]
     return (k[op] - v) / s0 if right == "C" else (v - k[op]) / s0
 
 

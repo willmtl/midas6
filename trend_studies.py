@@ -110,8 +110,11 @@ def run_momentum_strategy(prices, returns, lookback_months, hold_months, top_n, 
         for etf in top_sectors:
             if etf in hold_prices.columns:
                 start_p = hold_prices[etf].iloc[0]
-                end_p = hold_prices[etf].iloc[-1]
-                if start_p > 0:
+                # last VALID price in the hold: a NaN final month (ETF data gap/stops) made the
+                # whole equity curve NaN from that rebalance on
+                valid = hold_prices[etf].dropna()
+                end_p = valid.iloc[-1] if len(valid) else np.nan
+                if start_p > 0 and np.isfinite(end_p):
                     port_ret += (end_p / start_p - 1) / top_n
 
         equity *= (1 + port_ret)

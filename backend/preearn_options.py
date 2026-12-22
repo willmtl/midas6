@@ -196,12 +196,15 @@ def main():
             print(f"    f={int(f*100):>3}%  total {p['total']:+9.1f}%  CAGR {p['cagr']:+7.1f}%  "
                   f"maxDD {p['maxdd']:+6.1f}%  Sharpe {p['sharpe']:.2f}  ({p['start']}..{p['end']})", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), method="BSM from OptionSnapshot atm_iv (as-of "
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), method="BSM from OptionSnapshot atm_iv (as-of "
                    "entry+exit), first-pass", k_runup=K_RUNUP, liq_min=LIQ_MIN, dte=DTE, haircut=HAIRCUT,
                    otm_spread=OTM_SPREAD, results=out,
                    caveat="First-pass: BSM-priced from stored ATM IV (2022-09+ only, ~4yr). Captures IV ramp via "
                    "as-of entry+exit IV. Confirm with real OPRA contract fill prices for the definitive number.")
-    Path("/app/.data/studies/preearn_options.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_options.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

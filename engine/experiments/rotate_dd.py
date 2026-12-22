@@ -6,17 +6,18 @@ import pandas as pd
 from engine import data, indicators as ind
 from engine.config import Config
 from engine.experiments.wheel import stats
+from engine.experiments.income_etfs import total_return
 
 ETFS = ('QQQ', 'XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB', 'XLRE', 'XLC')
 cfg = Config().stock
 px = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in ETFS + ('SPY',)})
-ret = px.pct_change().fillna(0)
+ret = pd.DataFrame({k: total_return(k, "2016-12-01")[0] for k in px}).reindex(px.index).pct_change().fillna(0)   # with dividends (adj_close is split-only)
 dd = pd.DataFrame({k: ind.independent(px[k].dropna(), px.SPY, cfg).isortino for k in ETFS}).reindex(px.index)
 X = {k: ind.independent(px[k].dropna(), px.SPY, cfg) for k in ETFS}
 rsi = pd.DataFrame({k: ind.rsi(px[k].dropna(), 14) for k in ETFS}).reindex(px.index)
 up = pd.DataFrame({k: X[k].isortino_rsi > X[k].isortino_rsi_sig for k in ETFS}).reindex(px.index, fill_value=False).astype(bool)
 B = {k: data.bars(k, start='2016-12-01') for k in ETFS}
-adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split/dividend-adjusted OHLC
+adj = lambda b: [b[c] * b.adj_close / b.close for c in ('open', 'high', 'low', 'close')]   # split-adjusted OHLC
 HW = pd.DataFrame({k: ind.weekly_ha(*adj(B[k])) for k in ETFS}).reindex(px.index)   # HA trend in [-1, 1]
 HD = pd.DataFrame({k: ind.weighted_ha(*adj(B[k])) for k in ETFS}).reindex(px.index)
 hw, hd = HW > 0, HD > 0

@@ -30,7 +30,9 @@ def cached(name, fn):
     if os.path.exists(p):
         return json.load(open(p))
     v = fn()
-    json.dump(v, open(p, "w"))
+    _tmp = str(p) + ".tmp"
+    json.dump(v, open(_tmp, "w"))
+    os.replace(_tmp, p)
     return v
 
 
@@ -191,4 +193,7 @@ for k, s in out.items():
     print(f"{k:22s} CAGR {(eq.iloc[-1] ** (4 / len(s)) - 1) * 100:6.2f}%  Sharpe {s.mean() / s.std() * 2:5.2f}  "
           f"maxDD {((eq / eq.cummax().clip(lower=1)).min() - 1) * 100:6.1f}%  {MID}+ CAGR "
           f"{((1 + s[s.index >= MID]).prod() ** (4 / (s.index >= MID).sum()) - 1) * 100:6.2f}%")
-d.to_csv(os.path.join(D, "buyback_panel.csv"), index=False)
+_dst = os.path.join(D, "buyback_panel.csv")
+_tmp = str(_dst) + ".tmp"
+d.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)

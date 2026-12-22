@@ -871,11 +871,12 @@ def get_holdings(sector_name: str, expanded=None) -> list[str]:
 
 
 def get_all_unique_tickers() -> list[str]:
-    """Get all unique stock tickers across all sectors."""
+    """Get all unique stock tickers across all sectors (same default universe as get_holdings(): top-20 +
+    roster overlay; the overlay names were previously skipped, so fundamentals were never fetched for them)."""
     seen = set()
     tickers = []
-    for data in HOLDINGS.values():
-        for t in data["holdings"]:
+    for sector_name in HOLDINGS:
+        for t in get_holdings(sector_name, expanded=False):
             if t not in seen:
                 seen.add(t)
                 tickers.append(t)
@@ -883,9 +884,9 @@ def get_all_unique_tickers() -> list[str]:
 
 
 def get_sectors_for_ticker(ticker: str) -> list[str]:
-    """Find which sectors a ticker appears in."""
+    """Find which sectors a ticker appears in (overlay-aware, consistent with get_holdings())."""
     result = []
-    for sector_name, data in HOLDINGS.items():
-        if ticker in data["holdings"]:
+    for sector_name in HOLDINGS:
+        if ticker in get_holdings(sector_name, expanded=False):
             result.append(sector_name)
     return result

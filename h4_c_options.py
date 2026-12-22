@@ -103,7 +103,7 @@ def main():
                                **_agg(rets[m])}
         out[f] = {"buckets": buckets, "overall": _agg(rets[ok])}
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "n_names": n_names, "n_opt_covered": covered, "n_entries": len(entries),
                "features": FEATURES, "by_feature": out,
                "note": ("C oversold-dip 3-bar return bucketed by option-market state at entry (OptionSnapshot "
@@ -111,7 +111,10 @@ def main():
                         "implied vol, iv_skew = put-vs-call skew, gex = dealer gamma. Tests which option signal "
                         "predicts the bounce. Options history 2022-09+; gross of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_options.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_options.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

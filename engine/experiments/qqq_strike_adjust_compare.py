@@ -13,7 +13,7 @@ for leg in ("tot", "wheel", "A", "D", "H"):
             r = df[leg][sl]; eq = (1 + r).cumprod(); yrs = (r.index[-1] - r.index[0]).days / 365.25
             om = r.clip(lower=0).sum() / -r.clip(upper=0).sum()
             out.append(f"| {leg} | {per} | {tag} | {100 * (eq.iloc[-1] ** (1 / yrs) - 1):.2f} | {r.mean() / r.std() * 252 ** .5:.2f} | {om:.2f} | "
-                       f"{100 * (eq / eq.cummax() - 1).min():.2f} | " + " | ".join(f"{100 * x:.3f}" for x in r.quantile([.1, .5, .9])) + f" | {100 * r.min():.2f} |")
+                       f"{100 * (eq / eq.cummax().clip(lower=1) - 1).min():.2f} | " + " | ".join(f"{100 * x:.3f}" for x in r.quantile([.1, .5, .9])) + f" | {100 * r.min():.2f} |")
 d = (A.tot - B.tot)
 out += ["", f"sessions changed (|diff| > 1e-6): {int((d.abs() > 1e-6).sum())}, all before 2023-12-27: {int((d[:'2023-12-26'].abs() > 1e-6).sum())}",
         "D leg worst 5 days before: " + ", ".join(f"{k:%Y-%m-%d} {100 * v:.2f}%" for k, v in B.D.nsmallest(5).items()),

@@ -85,7 +85,9 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    # KNOWN shrink / non-improvement only: ~(x >= NaN) is True, which flagged every unprofitable name
+    # a trap wherever the 12mo/4mo history was missing (first panel year, new listings)
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     quality = (pb > 0) & (~trap) & low_debt
 
@@ -221,7 +223,7 @@ def build():
     c = results["C_ref"]["vs_spy"]
     beats = [k for k, v in results.items() if k != "C_ref" and v["vs_spy"] > c]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N, "benchmark": BENCH,
                    "months": int(len(midx)), "limit": limit},
         "results": results, "c_ref_vs_spy": c, "beats_C": beats,
@@ -242,7 +244,9 @@ def build():
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

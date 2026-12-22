@@ -1,5 +1,6 @@
 """Which definition of 'weak' works best for the wheel fixes? Each definition drives: exit (sell shares when weak),
 no roll when weak, and the combination (exit + calls 0.35 + no roll when weak). Base: QQQ best config."""
+import os
 import dataclasses, pandas as pd
 from engine import indicators as ind
 from engine.backtest import Backtest
@@ -7,7 +8,7 @@ from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats
 T = ('SPY', 'QQQ', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA')
 bt = Backtest(dataclasses.replace(Config(), universe=T), '2020-03-02')
-rate = pd.Series(bt.rate)
+rate = pd.Series(bt.rate).shift(1)   # FRED DTB3 for day d is published after the close: use the prior value
 res = {}
 for tk in T[1:]:
     x = bt.t[tk].ind
@@ -26,6 +27,8 @@ for tk in T[1:]:
         res[k + (tk,)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, s['cagr 2020-22'] * 100, s['cagr 2023+'] * 100)
     print(tk, 'done', flush=True)
 df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '20-22', '23+']).T
-df.to_csv('engine/reports/weak_defs.csv')
+_tmp = str('engine/reports/weak_defs.csv') + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, 'engine/reports/weak_defs.csv')
 for m in df:
     print(m, '\n', df[m].unstack().assign(avg=lambda d: d.mean(1)).round(2).to_string(), flush=True)

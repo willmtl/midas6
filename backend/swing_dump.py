@@ -48,5 +48,7 @@ for t, b in C[C.t != "QQQ"].groupby("t"):
             n = days(o, h, l, i, 21, .2, -9)
             rows.append((v, t, k, dd, rr, ret, *w, b.index[i + 1].date(), b.index[i + n].date(), bracket(o, h, l, c, i, 21, .2, -9),
                          " ".join(f"{x:.5f}" for x in c[i + 1:i + n + 1] / o[i + 1])))   # close / entry, held sessions
-pd.DataFrame(rows, columns=["entry", "t", "rule", "dd", "rsi", "day", "drop", "mkt_part", "mkt_share", "worst_day", "d_in", "d_out", "r", "path"]).sort_values("d_in").to_csv("swing_trades.csv", index=False)
+_tmp = str("swing_trades.csv") + ".tmp"
+pd.DataFrame(rows, columns=["entry", "t", "rule", "dd", "rsi", "day", "drop", "mkt_part", "mkt_share", "worst_day", "d_in", "d_out", "r", "path"]).sort_values("d_in").to_csv(_tmp, index=False)
+os.replace(_tmp, "swing_trades.csv")
 print(len(rows))

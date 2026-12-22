@@ -42,9 +42,11 @@ for tk in ('QQQ', 'SPY'):
     print(f"\n{tk}  [all | <=2022 | 2023+]\n  buy-and-hold             {show(nxt['2020':].dropna())}")
     for lab, s in (('OI call share', share(oi, 'open_interest')), ('volume call share', share(vo, 'volume'))):
         s = s.reindex(c.index)
+        if lab.startswith('volume'):   # the day's option volume is final only after the 16:00 close: usable from the next close
+            s = s.shift()
         d5 = s - s.shift(5)
         d = pd.DataFrame({'x': d5, 'y': f5}).dropna()
-        ts = ' | '.join(f"{tstat(z.x, z.y):+.1f}" for z in (d, d[:'2022'], d['2023':]))
+        ts = ' | '.join(f"{tstat(z.x, z.y) / 5 ** .5:+.1f}" for z in (d, d[:'2022'], d['2023':]))   # overlapping 5-day windows: t / sqrt(5) (rough)
         print(f"  {lab}: mean {s.mean():.2f}; slope t of next 5d return on 5d change {ts} (overlapping, n {len(d)})")
         pos = (d5 > 0).astype(float)
         print(f"    long when change > 0     {show((pos * nxt - COST * pos.diff().abs())['2020':].dropna())}  in {pos['2020':].mean():.0%}")
