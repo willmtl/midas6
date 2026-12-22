@@ -14895,3 +14895,17 @@ next-open entry in 2017-19 and 2020+ (best 54.1 vs 59.9 CAGR). Untested: a combi
    Pick p* and the decision time on 2017-2020 only, score 2021+.
 6. Pass: beats the next-open entry (and the <= 3-session confirm entry) in the N=5 mix in both 2017-20 and 2021+, with no deeper
    drawdown; report buys/yr, precision, false-start cost, kept-trade mean, CAGR / DD / Sharpe, and feature importance.
+
+### 2026-12-22 Entry-day limit below the open after a 4% day (scratchpad dipentry.py, ST 1999+, 548 / 115 trades)
+Limit x% below the entry-day open (fills if the low reaches it; daily bars, so the day-1 +20% target is ignored after a dip fill).
+Unfilled: A = skip the trade, B = buy that day's close. Exit +20% / 21 sessions / no stop. Per trade 1999-2020 | 2021+ (sum of points):
+| entry | fill rate | A skip if unfilled | B close if unfilled |
+|---|---|---|---|
+| open (rule) | 100% | +5.40 / +4.64 (2,957 / 534) | |
+| 0.5% below open | 87% | +5.68 / +4.67 (2,685 / 481) | +5.43 / +4.71 (2,978 / 542) |
+| 1.0% below | 76% | +6.19 / +4.38 (2,601 / 381) | +5.49 / +4.90 (3,008 / 563) |
+| 1.5% below | 66% | +6.26 / +4.64 (2,305 / 311) | +5.57 / +4.95 (3,051 / 569) |
+| 2.0% below | 55% (48% 2021+) | +6.12 / +4.74 (1,885 / 261) | +5.56 / +5.20 (3,047 / 598) |
+The trades that never dip are the best ones (open-entry result +6.4..+8.7 when the 1-2% limit does not fill), so skipping them (A)
+loses total points. B (limit 1-2% below the open, else buy at the close) beats the open entry slightly in both periods:
++0.1..+0.2 / +0.3..+0.6 pts per trade, same win rate and tail. Small, not significance-tested; a plain open entry is ~as good.
