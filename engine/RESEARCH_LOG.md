@@ -14316,3 +14316,13 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - Other: month_seasonality NaN Jan, stack_momentum_sizing NaN warm-up, flagship_pick_stop/sector_attr ret=None, intraday_momentum prev close after half day, dcal_video CAGR exponent.
 - Open: same-close MOC fills (gap_up_book, adr_next_day C, stack_iter_*, stack_ma50_switch, qqq_ivr_strangle/qqq_strangle_managed under QUOTE=15:50), mom_crash full-sample scaling, xs_* price-only, clustered-trade t-stats (hivol_*, insider_sell_veto, flagship_hold2, no_top_wick), top10_pit/top_pit quarter-start prefilter.
 - Rerun: all files above; rebuild ttt chain cache first. Biggest shifts: dividend sleeves/rotations, weakclose s3, oi_change, os_ratio, overlapping-t studies (t falls ~sqrt(h)).
+
+## (121) 2026-12-22 bug sweep pass 2: API views + fetch_fundamentals (LIVE backend)
+- DrilldownView: `name__icontains().first()` matched "Clean Energy" for "Energy"; exact iexact match first.
+- ChartView: huge period overflowed -> 500; clamped to 100y.
+- DarkPoolView: finra_last_week now from source="finra_ats" only.
+- FundamentalsListView: loaded every snapshot row; now DISTINCT ON (ticker).
+- `_serve_persisted()` (_StudyResultView ~35 subclasses, BacktestLab/Decomp): served stale DB row when the script's DB save failed after writing JSON; now serves JSON when file mtime > row updated_at + 60s.
+- fetch_fundamentals command: same-day partial yfinance response overwrote good fields with None; existing rows take non-None only.
+- Open: unauthenticated POSTs start heavy/destructive jobs and CORS allows all origins (needs user decision); no limit cap on several list endpoints; NewsClusterView reads full NewsItem table; import_json --studies-only overwrites newer stats.
+- Action: restart backend. No migrations.
