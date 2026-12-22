@@ -22,6 +22,7 @@ import config, sector_holdings, price_basis
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
+from pit_fundamentals import repaired_avail_dates
 from backtest_lowpb import _monthly_close, BENCH
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "value_ttm_bakeoff.json"
@@ -39,10 +40,11 @@ def _pit_ttm_panel(reports_map, field, midx):
         if len(d) < 4:
             continue
         d["period_end"] = pd.to_datetime(d["period_end"])
-        d = d.sort_values("period_end")
+        d = d.sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
         # 4 CONSECUTIVE quarters only: a missing quarter would otherwise sum a 15+ month span
         d["ttm"] = d[field].rolling(4).sum().where(d["period_end"].diff(3) <= pd.Timedelta(days=300))
-        s = pd.Series(d["ttm"].values, index=pd.to_datetime(d["avail_date"])).dropna()
+        # raw avail dates can predate period_end (look-ahead) -> repair
+        s = pd.Series(d["ttm"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"]))).dropna()
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()

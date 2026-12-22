@@ -17,6 +17,7 @@ from collections import defaultdict
 from studies import SIGNALS, EXITS, _episode_starts
 from all_on_all_study import _prepare_indicators, _prepare_alt
 from seq_fundamental_study import load_candles, load_insider, load_filings, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, _ew_index, _wins, DVOL_FLOOR, PRICE_FLOOR, SKIP
 
 EXIT_SET = ["2w", "4w", "12w", "6m"]
@@ -66,9 +67,10 @@ def _worker(payload):
         shares_al = None
         r = reps.get(tk)
         if r is not None and "shares_outstanding" in r.columns:
-            d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+            d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+            d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
             if not d.empty:
-                s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+                s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
                 s = s[~s.index.duplicated(keep="last")].sort_index()
                 # filed shares -> today's split basis, matching the split-adjusted close (else pre-split caps read ~1/N)
                 s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values

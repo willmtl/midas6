@@ -14529,3 +14529,29 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - Ruled out: _sortino_cross_scan tail uses tuned_pass(mom6=None) like the backtest's tail set (sortino_dd_scanner.py:521); tuned_pass already needs dd>0; an empty scan is a valid "no crosses" output.
 - RERUN: rotation_call live scan (restart beat; candles stale since 2026-12-11 because beat is off); finviz_rotation_study.
 - Note: sector_holdings.py still lists acquired names (HES, MRO, ANSS, ATVI, PARA); stale-candle filter drops them from the P/B pick.
+
+## (142) 2026-12-22 bug sweep: raw FinancialReport avail_date look-ahead in 14 studies
+- ~22% of FinancialReport.avail_date are on/before period_end. These studies indexed/gated by the raw date: now period-sorted, deduped, pit_fundamentals.repaired_avail_dates (as _pit_monthly_panel). shares_ff series: preearn_straddle, preearn_runup, winrate_13g, explore_13g, si_screen, si_book, strategy_intraday_gap_book, signal_discovery_seg _worker. TTM/balance panels: value_ttm_bakeoff _pit_ttm_panel, analyst_gap_book _pit_panel. Availability gate: pe_filter_study _ttm_ni, forward_pe_test _ntm_panel. rsi14_overlay_sweep prep_reports (re-sorted by repaired date for searchsorted). verify_strategy_c_splits (check tool). All compile in Docker; 5 functions smoke-tested.
+- Ruled out: survivorship_smallcap_study (flagship) overwrites avail_date in build() (EDGAR date or frequency lag + 8 bdays); root _oival.py not mounted (backend copy runs). None LIVE.
+- RERUN: value_ttm_bakeoff, analyst_gap_book, pe_filter_study, forward_pe_test (trailing gated arm), rsi14_overlay_sweep, signal_discovery_seg; small (mcap buckets/floors): si_screen, si_book, winrate_13g, explore_13g, preearn_straddle, preearn_runup, strategy_intraday_gap_book.
+
+## (143) 2026-12-22 bug sweep: raw avail_date look-ahead, 27 more studies
+- Same bug as (142) in the `r2 = rep.dropna(["avail_date","shares_outstanding"]).sort_values("avail_date")` share-count pattern: now period-sorted, deduped, repaired_avail_dates, re-sorted by repaired date. _diag_upside, _leverage, _matrix, _regime, _reconcile, _modeb, _rsi14, _rsithresh, _blend, _diag_mcaprisk, _diag_mpt, _diag_gate, _portfolio2, _portfolio_bt, _tf, _oianalyze, _rate_exp, _weekly, _sector_regime, _oival (backend copy = the one that runs), miss_drift_study, news_drift_study, news_drift_robust_local, news_drift_llm, earnings_drift_iv; rsi14_pit_membership (mcap panel + current ratio); preearn_winloss_profile (NI/equity/shares at each event). Compile in Docker; _oival lines smoke-tested.
+- Ruled out: rsi14_beat_market, rsi14_suppressed_largecap, rsi14_overlay_altdata, _diag_pit (latest share count x today's close only; no date gate). None LIVE.
+- RERUN: larger: rsi14_pit_membership, preearn_winloss_profile. Small (mcap floors/buckets): _regime, _blend, _portfolio_bt, _portfolio2, _rate_exp, _sector_regime, _weekly, _tf, _rsi14, _rsithresh, _modeb, _matrix, _leverage, _reconcile, news_drift_*, miss_drift_study, earnings_drift_iv, _oival, _oianalyze. _diag_* only if wanted.
+
+## (144) 2026-12-22 bug sweep: raw avail_date in backend/api/tasks.py (app-facing)
+- compute_strategy_forward (TTM NI / PIT dates, views.py endpoint), compute_research and compute_equity_curve (celery_tasks beat jobs; the paper-strategy "does it beat the market" curve) used the same raw-avail_date share/TTM pattern as (142-143). Now period-sorted, deduped, repaired_avail_dates. Compiles in Docker.
+- Ruled out: engine/experiments/mag7_rebound_fundamentals (SEC companyfacts filed dates, real); backend/fair_value_scan (gates avail_date <= today, current snapshot only).
+- RERUN: compute_research, compute_equity_curve (restart beat or run by hand), strategy forward endpoint cache.
+
+## (145) 2026-12-22 bug sweep: fair_value_scan avail dates (correction to 144)
+- (144) ruled out backend/fair_value_scan.py too fast: its 60-month baseline multiples index per-share TTM/book by raw avail_date (line 66), so ~22% of quarters entered the baseline history early. Now repaired_avail_dates per ticker after the period dedup, re-filtered to <= today; `today` is the NY date (was UTC). Smoke-tested the groupby repair in Docker.
+- RERUN: fair_value_scan (baseline z-scores shift slightly).
+
+## (146) 2026-12-22 bug sweep: final pass, nothing new
+Ruled out: reqMktData streams not cancelled in wheel_live/overlays_live (one-shot scripts, few lines, disconnect at exit);
+SectorStockDrilldownView error bodies (UI-only style); wheel_flag_* `ffill().bfill()` (bfill only covers holidays at the
+entry date, path starts at entry = 1); forward/nearest merges (news_market_study bfill = next session after the event,
+spinoff cik->ticker map); every `sqrt(252)` annualization is on daily series; pandas-3 chained assignment / `.values`
+writes: none. No rerun needed.

@@ -16,6 +16,7 @@ from pathlib import Path
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, PRICE_FLOOR
 from api.tasks import _polygon_get, _polygon_paginate
 from price_basis import load_splits
@@ -52,10 +53,11 @@ def shares_ff(reps, tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
-    d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+    d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+    d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
     if d.empty:
         return None
-    s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+    s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
     s = s[~s.index.duplicated(keep="last")].sort_index()
     return s.reindex(s.index.union(dates)).ffill().reindex(dates).values
 
