@@ -14080,6 +14080,10 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - All sale hours positive (14:30 best); 1 vs 2 sessions to expiry both fine; 2-session expiry preference = identical.
 - Call spread (long 0.05/0.10 delta at the ask): 0.20/0.05 IS +21.2 / OOS +0.2 vs bare +34.9 / +2.1; no higher delta survives. Refuted.
 
+## (96) 2026-12-22 calendar at real fills; stack without calendar / shells (`stack_cal_fill.py`, `swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
+- **Calendar loses at natural fills**: c3 a1 m1 VIX>13 at natural 38.6 / -11.0 / 2.02 (OOS 1.74) < no calendar c0 a1 m1 39.3 / -9.3 / 2.15 (OOS 1.95). Mid 46.2 / 2.35; half-spread 42.4 / 2.18; break-even ~0.85 of the spread. c6 at natural 41.3 / -16.1 / 1.87.
+- **Without calendar and shells**: c0 a1 m1 39.3 / 2.15 / -9.3 (IS 2.29, OOS 1.95); + 4% sleeve 42.6 / 2.26 / -9.9 (IS 2.40, OOS 2.06). Wheel + sleeve 35.0 / 1.87.
+- Calendar only with patient limit orders near mid (<= quarter spread); otherwise drop it.
 ## (96) 2026-12-22 bug sweep: engine/experiments ex_15 (wheel_s*-wheel_v*, wiki_views)
 - Leverage frontier clamp (1.0-2.0x in np.interp) mis-stated edges of overlays whose drawdown is shallower than 1.0x. Widened to 0.5-2.5x in wheel_struct_overlay (all gated ratio/BWB/jade overlay edges) and wheel_ten_checks frontier() (spread, spread2, fly, stress, corr).
 - Look-ahead: FRED VIXCLS/VXVCLS now .shift(1) in wheel_vixts (all backwardation/contango rows) and wheel_stress_rev (VIX-conditioned signals).
@@ -14205,3 +14209,16 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - replay: fake clock fixed at 15:45 made allowed() block every early-close session; now session close - 15 min.
 - Left: odd lots sell puts live (backtest sells nothing); missed first session of month not caught up; unconfirmed-cancel order log keeps 0 fills; overlay expiry close not filling.
 - Tests: live 34 OK (2 new), engine 111 OK. ACTION: rebuild live image (engine/live: docker compose build wheel); check wheel_state.json for open puts with no conId entry ("No spot at sale" in logs) and add [spot, bid, "YYYY-MM-DD"] by hand; close any short QQQ stock by hand.
+
+## (97) 2026-12-22 4%-day sleeve funded by margin vs from the stack (`swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
+- Margin (T-bill + 1.5%, stack keeps 100%): +2.5-3 CAGR, -0.1 Sharpe, ~-0.6 DD vs funding the slots from the stack. c0 a1 m1: 42.6 / 2.26 / -9.9 from stack, 45.1 / 2.15 / -10.5 on margin (OOS 2.06 vs 2.00). c3 mid: 49.3 / 2.45 vs 52.3 / 2.34.
+- Funding from the stack has the better Sharpe; margin is plain leverage. Up to +30% borrowing on top of the stack.
+
+## (98) 2026-12-22 allocation by market condition (`swing_wheel/stack_regime.py`, `stack_regime_alloc.py`, report engine/reports/stack_regime_alloc.md)
+- Stack earns most at VIX >= 20 / QQQ < 200d; low-VIX flips IS vs OOS.
+- **Regime rules refuted**: IS picks halve the stack in high-vol regimes, IS Sharpe 3.0-3.15 but OOS 2.04-2.57 vs static 2.31-2.52, CAGR -8 to -14. Vol targeting: no gain either.
+- Best stays static stack + sleeve + 30% shells (fee 20%): c0 40.7 / 2.64 / -7.7 (OOS 2.31); c3 mid 45.3 / 2.80 (OOS 2.52, needs near-mid calendar fills).
+
+## (99) 2026-12-22 Sharpe 3 goal: MR / BTC / QQQ trend on the new mix (`swing_wheel/stack_mix_mr_btc.py`, report engine/reports/stack_mix_mr_btc.md)
+- MR K5 above200 + BTC 20d trend: IS 3.07-3.14, OOS 2.21-2.32 (mix alone 2.31). QQQ>200d long lowers OOS. Refuted.
+- **Sharpe 3 not reached OOS with any allocation of current streams.** 2024 is the bottleneck (Sharpe ~1 in every row). Best full period c0 mix + BTC 0.1: 46.3 / 2.77 / -8.9 (OOS 2.32).
