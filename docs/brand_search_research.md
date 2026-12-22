@@ -61,6 +61,13 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   Official Video/Audio/Lyric tags, VEVO channels; reaction videos kept) now filters trending, Kaggle import and
   backfill. 348 stored music videos (+2,041 trending rows) deleted; backup
   `engine/reports/backup/music_videos_removed.json`.
+- Query labels: the Haiku prompt excluded "shows", so film/TV queries were mostly "no brand" ('minions movie',
+  'minions 3', 'jurassic world dominion'; only 'minions' -> Illumination). 59,967 of 84,501 queries had no brand.
+  Prompt now includes films, TV shows, games and apps (brand = studio / franchise owner). Test on 99 no-brand
+  queries (2026-12-22): every Minions query -> Illumination, Jurassic World Dominion -> Universal Pictures,
+  'chick fil a gay' -> Chick-fil-A; people, places, news stay no brand. `query_brands --relabel` re-asks the no-brand
+  queries (rows updated, not deleted). The study's results above predate this: rerun after the relabel and
+  `brand_tickers`.
 
 ## Download operations (2026-12-21)
 - `sentiment` service start: the network was not up yet, so every outgoing call in the daily loop (transcripts,
@@ -72,7 +79,9 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   The service loop still uses the VPN (`TRANSCRIPT_PROXY`); switching it to IPRoyal is the user's call.
 
 ## Open items
-- YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`).
+- YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy
+  route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired
+  the Trending page in 2025), and the web search has no date-range filter, so past weeks' top videos need the Data API.
 - `interest` refetches brands with no data every run (wastes requests only).
 - `brand_tickers` re-asks Opus every run for brands it left out.
 - No unit test for `broken()`.
