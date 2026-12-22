@@ -348,7 +348,10 @@ for N in (100, 200):
                   f"{s25.get('sharpe',0):>5.2f} {s25.get('vs_spy_pp',0):>+6.0f} {nm:>8.1f}", flush=True)
 
 res["best_indicator_timeframe"] = {"indicator": bi, "timeframe": btf}
-Path(OUT).write_text(json.dumps(res, indent=2, default=float))
+_dst = Path(OUT)
+_tmp = _dst.with_name(_dst.name + ".tmp")
+_tmp.write_text(json.dumps(res, indent=2, default=float))
+os.replace(_tmp, _dst)
 print(f"\nwrote {OUT}", flush=True)
 try:
     from core.models import BacktestResult

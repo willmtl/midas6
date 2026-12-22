@@ -183,7 +183,10 @@ def live():
     if not picks:   # data gap (no tgt_rev at the latest month) -> keep last good JSON/DB row, surface as failure
         print(f"LIVE analyst-revision: 0 picks for {d.date()} -- NOT overwriting saved book", flush=True)
         sys.exit(1)
-    Path(OUT.replace("analyst_revision_book", "analyst_revision_live")).write_text(json.dumps(out, indent=2, default=float))
+    _dst = Path(OUT.replace("analyst_revision_book", "analyst_revision_live"))
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=float))
+    os.replace(_tmp, _dst)
     print(f"LIVE analyst-revision picks for {d.date()}: {len(picks)} names (of {int(m.sum())} large-cap candidates)", flush=True)
     for p in picks[:15]:
         print(f"  {p['ticker']:6} rev {p['tgt_rev_3m']:+.1f}%  upside {p['upside_pct']}%  ${p['mktcap_usd']/1e9:.1f}B  ${p['last_close']}", flush=True)
@@ -638,7 +641,10 @@ def main():
         print(f"{lab:>14s} {st.get('total_pct',0):>7.0f}% {st.get('cagr_pct',0):>5.1f}% {st.get('sharpe',0):>5.2f} "
               f"{st.get('vs_spy_pp',0):>+6.0f} {st.get('pos_winrate',0):>6.1f}% {st.get('avg_pos_pct',0):>+6.2f}%", flush=True)
 
-    Path(OUT).write_text(json.dumps(res, indent=2, default=float))
+    _dst = Path(OUT)
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, _dst)
     print(f"\nwrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

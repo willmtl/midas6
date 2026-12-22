@@ -157,7 +157,7 @@ def build():
 
     acc, nacc = _w(cond["accum"]), _w(cond["no_accum"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "lookback": LOOKBACK, "benchmark": BENCH, "months": int(len(flag)),
                    "coverage_pct": round(picks_with_dp / max(picks_total, 1) * 100, 1)},
         "conditional": {k: _w(v) for k, v in cond.items()},
@@ -181,7 +181,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "darkpool_overlay.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

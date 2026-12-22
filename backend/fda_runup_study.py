@@ -156,7 +156,9 @@ def main():
                       f"  | exVsXBI {ex.get('mean_pct',0):>6.2f}% t {ex.get('t',0):>5.2f}", flush=True)
     res["headline_segmented"] = seg
 
-    json.dump(res, open("/app/.data/studies/fda_runup_study.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_runup_study.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_runup_study.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

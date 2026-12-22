@@ -116,7 +116,7 @@ def main():
                   f"CAGR@5 {r['cagr_5bps']}% DD@5 {r['maxdd_5bps']}% Calmar {r['calmar@5']} | "
                   f"CAGR@10 {r['cagr_10bps']}% DD@10 {r['maxdd_10bps']}%", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "total_entries": len(ev), "results": out,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "total_entries": len(ev), "results": out,
                "caveat": "Liquid >$100M, buy close/sell open, nightly equal-weight net, flat spread cost. "
                          "Skipcrash=skip entries when SPY fell >1% that day (as-of close). Looser gap=more names/"
                          "night=more diversification. Calmar=CAGR/|maxDD|. 1-night holds ~survivorship-insensitive."}

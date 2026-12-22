@@ -73,7 +73,10 @@ for tk in NAMES:
     sig.iloc[:252] = False
     for h in (10, 20):
         fwd = c.shift(-h) / c - 1
-        ev += [dict(tk=tk, d=d, h=h, x=fwd[d] - fwd.mean()) for d in sig[sig].index if not np.isnan(fwd[d])]
+        last = -10 ** 9   # EMA200 whipsaws re-fire within h: keep a name's breaks >= h sessions apart
+        for p in np.flatnonzero(sig.to_numpy(dtype=bool)):
+            if not np.isnan(fwd.iat[p]) and p - last >= h:
+                ev.append(dict(tk=tk, d=c.index[p], h=h, x=fwd.iat[p] - fwd.mean())); last = p
 ev = pd.DataFrame(ev)
 for h, x in ev.groupby('h'):
     for part, m in (('all', x.d > '1900'), ('<2021', x.d < '2021'), ('2021+', x.d >= '2021')):

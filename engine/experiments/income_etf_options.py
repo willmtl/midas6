@@ -5,6 +5,7 @@ synthetic short (short call at bid + long put at ask: short the fund with no bor
 Strikes are not adjusted for regular distributions, so a falling NAV shows up straight in the puts.
 Trades spanning a split are dropped (raw strikes vs raw closes).
   deck-stack exec backend -- python -m engine.experiments.income_etf_options [TICKER ...]"""
+import os
 import sys
 import pandas as pd
 from engine import data
@@ -57,4 +58,7 @@ if __name__ == "__main__":
     print(s.to_string(formatters={c: "{:+.1%}".format for c in cols} | {"call_spread": "{:.0%}".format, "n": "{:.0f}".format}))
     print("\nWin rate:", (t[cols] > 0).mean().map("{:.0%}".format).to_dict())
     (OUT / "income_etfs").mkdir(parents=True, exist_ok=True)
-    t.to_csv(OUT / "income_etfs" / "option_trades.csv", index=False)
+    _dst = OUT / "income_etfs" / "option_trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    t.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

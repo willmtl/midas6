@@ -116,7 +116,9 @@ def main():
               + (f" {_sew:>+7.3f}%" if _sew is not None else f" {'-':>8}"), flush=True)
     print("\n(0.5 = winner's rank is RANDOM in that feature = unpickable ex-ante; >0.6 or <0.4 = a real signature)", flush=True)
 
-    open("/app/.data/studies/winner_sig_by_category.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/winner_sig_by_category.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/winner_sig_by_category.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

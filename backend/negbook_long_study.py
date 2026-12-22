@@ -116,7 +116,7 @@ def build():
 
     best_sh = max(keys, key=lambda k: res[k]["sharpe"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "results": res, "best_sharpe": best_sh,
         "verdict": (f"Best risk-adjusted neg-book long = {best_sh} (Sh {res[best_sh]['sharpe']}, vsSPY {res[best_sh]['vs_spy']}%, "
@@ -133,7 +133,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "negbook_long.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

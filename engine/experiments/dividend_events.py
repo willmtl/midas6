@@ -5,6 +5,7 @@ reaction). Cut: payment < 0.75 x median of the previous 4 while those 4 were ste
 initiation: first payment on record with >= 2 years of bars before it. Events within 400 days after a split are
 dropped (cash amounts are not split-adjusted). Abnormal total return vs SPY from the ex-date close, +20 / +60 / +120
 sessions. IS <= 2021 | OOS 2022+ (same split as stock_factors)."""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -50,7 +51,9 @@ for y in range(2017, 2027):
                     r[h] = c.iloc[k] / c.iloc[j] - 1 - (spy.asof(d1) / spy.asof(c.index[j]) - 1)
             rows.append(r)
 df = pd.DataFrame(rows).drop_duplicates(['tk', 'd'])
-df.to_parquet('engine/.cache/dividend_events.parquet')
+_tmp = str('engine/.cache/dividend_events.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/dividend_events.parquet')
 st = lambda r: (lambda r: f"{len(r):4d} {r.mean() * 100:+6.2f}% med {r.median() * 100:+6.2f}% t {r.mean() / r.std() * np.sqrt(len(r)):+5.1f}")(r.dropna().clip(-1, 3))
 print("abnormal return vs SPY from the ex-date close: n mean median t | IS <=2021 | OOS 2022+")
 for kind, x in df.groupby('kind'):

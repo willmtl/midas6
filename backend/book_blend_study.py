@@ -172,7 +172,10 @@ def main():
     print(f"  flagship alone {pf['total_pct']:,.0f}% | book#2 alone {pb['total_pct']:,.0f}% | best blend {best_total:,.0f}%", flush=True)
     res["verdict"] = ("interior_blend_bonus" if interior else "concentrate_no_bonus")
 
-    Path("/app/.data/studies/book_blend.json").write_text(json.dumps(res, indent=2, default=float))
+    _dst = Path("/app/.data/studies/book_blend.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

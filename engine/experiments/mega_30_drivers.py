@@ -6,6 +6,7 @@ market = beta to SPY x SPY log return; sector = beta to the stock's sector ETF (
 sessions before the start. Day concentration: share of the log gain made on earnings reaction days and on the 3 best
 days. Control = the same split over every 60-session window of the same stocks (any outcome).
   deck-stack exec backend -- python -m engine.experiments.mega_30_drivers"""
+import os
 import argparse, datetime as dt
 import numpy as np
 import pandas as pd
@@ -64,7 +65,10 @@ def main(start):
                 nxt = i + H
     ep, ct = pd.DataFrame(eps), pd.DataFrame(ctl)
     (OUT / "mega_news").mkdir(parents=True, exist_ok=True)
-    ep.to_csv(OUT / "mega_news" / "drivers_30.csv", index=False)
+    _dst = OUT / "mega_news" / "drivers_30.csv"
+    _tmp = str(_dst) + ".tmp"
+    ep.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"{len(ep)} episodes of +30% in 60 sessions ({ep.ticker.nunique()} tickers), 2020 out; control {len(ct)} windows")
     parts = ["total", "market", "sector", "own"]
     sh = ep[parts[1:]].div(ep.total, axis=0)

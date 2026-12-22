@@ -174,12 +174,14 @@ def build(thr, min_impact):
             # sort on idx only (dicts don't compare); weekend/holiday reaction dates map to the same
             # session, so count each session once
             lst.sort(key=lambda x: x[0])
-            keep = _episode_starts([i for i, _ in lst], gap=GAP)
+            # per horizon, kept events are >= max(GAP, H) sessions apart so H-day windows don't overlap
+            idxs = [i for i, _ in lst]
+            keeps = {H: _episode_starts(idxs, gap=max(GAP, H)) for H in HZ}
             for idx, fwd in lst:
-                if idx not in keep:
-                    continue
-                keep.discard(idx)
                 for H in HZ:
+                    if idx not in keeps[H]:
+                        continue
+                    keeps[H].discard(idx)
                     v = fwd[H]
                     if v is None:
                         continue
@@ -225,7 +227,7 @@ def build(thr, min_impact):
     }
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"thr_pct": thr, "min_impact": min_impact, "horizons": HZ,
                    "episode_gap_days": GAP, "n_events": n_events},
         "classes": {c: rows_for(acc[c]) for c in CLASSES},
@@ -257,7 +259,9 @@ def main():
     args = ap.parse_args()
     payload = build(args.thr, args.min_impact)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -62,7 +62,7 @@ def build():
     comm = [r for r in rows if r["commodity"]]
     divs = [r for r in rows if r["good_diversifier"]]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "spy_5y_return": spy_5y, "n_sleeves": len(rows),
                    "lowcorr_threshold": LOWCORR,
                    "rule": "rank by correlation to SPY (low = diversifier); good_diversifier = corr<0.35 AND ret5y>0"},
@@ -89,7 +89,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "diversifier.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

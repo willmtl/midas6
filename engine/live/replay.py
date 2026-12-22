@@ -5,6 +5,7 @@ wheel at mid fills (fill=0.5): same trades and the same equity means the live sc
 
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/live/replay.py
 """
+import os
 import contextlib
 import dataclasses
 import io
@@ -143,7 +144,10 @@ def main():
     print("largest gaps:\n", r.assign(diff=diff).nlargest(6, "diff").round(4).to_string())
     print("max equity gap %", f"{(got / want.reindex(got.index) - 1).abs().max() * 100:.2f}")
     pathlib.Path("engine/live/state").mkdir(exist_ok=True)
-    pathlib.Path("engine/live/state/replay.txt").write_text(out.getvalue() + "\n".join(map(str, wlog)))
+    _dst = pathlib.Path("engine/live/state/replay.txt")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(out.getvalue() + "\n".join(map(str, wlog)))
+    os.replace(_tmp, _dst)
     print({k: out.getvalue().count(k) for k in ("No liquid", "+roll flagged", "assignment", "no call signal", "No put")})
 
 

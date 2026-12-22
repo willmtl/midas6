@@ -61,8 +61,10 @@ def get_currencies(tickers, refresh=False):
                 ccy = cache.get(t, "USD")
             cache[t] = ccy; out[t] = ccy
             if (i + 1) % 50 == 0:
-                json.dump(cache, open(CCY_CACHE, "w")); print(f"  {i+1}/{len(todo)}", flush=True); time.sleep(0.1)
-        json.dump(cache, open(CCY_CACHE, "w"))
+                json.dump(cache, open(CCY_CACHE + ".tmp", "w")); os.replace(CCY_CACHE + ".tmp", CCY_CACHE); print(f"  {i+1}/{len(todo)}", flush=True); time.sleep(0.1)
+        _tmp = str(CCY_CACHE) + ".tmp"
+        json.dump(cache, open(_tmp, "w"))
+        os.replace(_tmp, CCY_CACHE)
     return out
 
 
@@ -85,7 +87,9 @@ def load_usd_rates(currencies, refresh=False):
         if s is None:
             print(f"fx: WARN no rate for USD{base}=X (leaving names in local ccy)", flush=True); continue
         cache[base] = {str(d.date()): float(v) for d, v in s.items()}
-    json.dump(cache, open(RATE_CACHE, "w"))
+    _tmp = str(RATE_CACHE) + ".tmp"
+    json.dump(cache, open(_tmp, "w"))
+    os.replace(_tmp, RATE_CACHE)
 
     rates = {"USD": None}
     for c in set(currencies):

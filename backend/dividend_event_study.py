@@ -142,7 +142,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"horizons_months": HORIZONS, "cut_thresh": CUT, "hike_thresh": HIKE, "benchmark": BENCH,
                    "n_events": len(events), "n_tickers": len(tickers), "adjust": "market-adjusted (stock - SPY)"},
         "groups": groups, "verdict": verdict,
@@ -158,7 +158,9 @@ def main():
     if p is None:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

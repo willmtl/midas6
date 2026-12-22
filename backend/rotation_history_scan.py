@@ -117,7 +117,7 @@ def build():
 
     beat = sum(1 for m in months if m["port_ret"] > m["spy_ret"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "conviction_mult": CONVICTION_MULT,
                    "engine": ("PIT reconstruction of the flagship: momentum-ACCELERATION top-10 sectors -> cheapest "
                               "positive-P/B guarded low-debt pick, $5M dvol floor, div_2x A/D-conviction weight. "
@@ -138,7 +138,10 @@ def main():
         raise SystemExit("rotation_history: no months reconstructed (data missing?) -- not overwriting the saved result")
     from pathlib import Path
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/rotation_history.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/rotation_history.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

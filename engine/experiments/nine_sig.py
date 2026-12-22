@@ -4,6 +4,7 @@ quarter's TQQQ balance x 1.09; a shortfall is bought with AGG (as far as AGG las
 Bond cap: AGG above 60% of the portfolio at a quarter end -> back to 60/40. Total return (dividends reinvested),
 no tax or trading costs; quarter-end close fills. Compared with QQQ / TQQQ buy-hold and a quarterly 60/40 rebalance.
   deck-stack exec backend -- python -m engine.experiments.nine_sig"""
+import os
 import pandas as pd
 from engine.experiments.income_etfs import total_return
 from engine.experiments.wheel import stats
@@ -58,6 +59,9 @@ if __name__ == "__main__":
             rows.append(dict(window=f"{e.index[0]:%Y-%m}+", strategy=name) | stats(e / e.iloc[0]))
     out = OUT / "nine_sig"; out.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows); df.to_csv(out / "summary.csv", index=False)
-    nine_sig(tq, agg)[1].to_csv(out / "trades.csv", index=False)
+    _dst = out / "trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    nine_sig(tq, agg)[1].to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     pd.set_option("display.width", 200)
     print(df.round(3).to_string(index=False))

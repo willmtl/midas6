@@ -41,7 +41,9 @@ def bars():
         t = pd.to_datetime([b["t"] for b in out], unit="ms", utc=True).tz_convert(NY)
         df = pd.DataFrame({"t": t.tz_localize(None), "close": [b["c"] for b in out]})
         df = df[(df.t.dt.hour * 60 + df.t.dt.minute >= 450) & (df.t.dt.hour * 60 + df.t.dt.minute <= 570)]
-        df.to_parquet(PM)
+        _tmp = str(PM) + ".tmp"
+        df.to_parquet(_tmp)
+        os.replace(_tmp, PM)
     return pd.read_parquet(PM)
 
 

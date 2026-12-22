@@ -85,7 +85,7 @@ def main():
     cal = spy.index
     tmap = _tdom_maps(cal)
     spy_ret = spy.pct_change().dropna()
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat()}
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat()}
 
     # (A) SPY (the market)
     spy_by_date = {dt: [float(spy_ret[dt])] for dt in spy_ret.index}
@@ -126,7 +126,9 @@ def main():
         print("\nVERDICT:", out["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="intramonth_seasonality",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

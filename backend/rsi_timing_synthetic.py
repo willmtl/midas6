@@ -68,7 +68,11 @@ def main():
         for ev, mask in masks.items():
             m = mask.fillna(False)
             for h in HORIZONS:
-                fwd[ev][h] += list((rs.shift(-h) / rs - 1)[m].dropna().values)
+                fv = (rs.shift(-h) / rs - 1).values
+                last = -10 ** 9                          # keep crosses >= h bars apart: non-overlapping windows for t
+                for i in np.flatnonzero(m.to_numpy(dtype=bool) & np.isfinite(fv)):
+                    if i - last >= h:
+                        fwd[ev][h].append(fv[i]); last = i
             for w in PRE:
                 pre[ev][w] += list((rs / rs.shift(w) - 1)[m].dropna().values)
 

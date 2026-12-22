@@ -5,6 +5,7 @@ deliberately NO forward P/E: our providers only expose today's estimate, which w
 Reads  /app/.data/studies/flagship_history_enriched.json
 Writes /app/.data/studies/flagship_history.html
 """
+import os
 import json, html
 from pathlib import Path
 
@@ -1328,5 +1329,7 @@ document.querySelectorAll("a[href^=\"#\"]").forEach(function(a){{
 </script>
 """
 
-OUT.write_text(HTML, encoding="utf-8")
+_tmp = OUT.with_name(OUT.name + ".tmp")
+_tmp.write_text(HTML, encoding="utf-8")
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  ({len(HTML):,} bytes)")

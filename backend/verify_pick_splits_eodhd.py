@@ -79,7 +79,9 @@ res = dict(
     verdict="CONTAMINATED" if contaminated else ("INCOMPLETE" if errs else "CLEAN"),
     error_list=[dict(ticker=t, error=e) for t, e in errs],
 )
-json.dump(res, open("/app/.data/pick_splits_audit.json", "w"), indent=2)
+_tmp = str("/app/.data/pick_splits_audit.json") + ".tmp"
+json.dump(res, open(_tmp, "w"), indent=2)
+os.replace(_tmp, "/app/.data/pick_splits_audit.json")
 print(f"\n=== EODHD authoritative diff ===", flush=True)
 print(f"checked {len(names)}  errors {len(errs)}  splits missing from cache {len(missing_all)}  "
       f"contaminated picks {len(contaminated)}  VERDICT {res['verdict']}", flush=True)

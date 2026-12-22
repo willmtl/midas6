@@ -164,7 +164,7 @@ def build():
                + ("An alternative value metric beats P/B for return." if b["total"] > base["total"] + 10 and best != "pb"
                   else "P/B is as good or better than the alternatives — keep it."))
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conv": CONV, "months": int(base["months"]), "objective": "MAX TOTAL RETURN"},
             "results": results, "best": best, "verdict": verdict,
             "caveat": "Only the within-sector PICK metric changes; accel top-10, guard, low-debt, div_2x, $5M vol "
@@ -175,7 +175,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

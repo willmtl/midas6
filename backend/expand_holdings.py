@@ -74,7 +74,9 @@ for name, meta in items:
 if not expanded:
     sys.exit(f"no sector fetched ({failed} failures) — keeping existing {OUT}")   # outage must not wipe the live universe
 OUT.parent.mkdir(parents=True, exist_ok=True)
-OUT.write_text(json.dumps(expanded, indent=1))
+_tmp = OUT.with_name(OUT.name + ".tmp")
+_tmp.write_text(json.dumps(expanded, indent=1))
+os.replace(_tmp, OUT)
 uniq_new = sorted({t for s in expanded.values() for t in s["added"]})
 print(f"\nequity sectors expanded: {len(expanded)} | total new (with dupes): {tot_new} | "
       f"UNIQUE new tickers: {len(uniq_new)}", flush=True)

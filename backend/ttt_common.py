@@ -19,7 +19,9 @@ def panel(n=500, start="2016-01-01", fields=("open", "high", "low", "close", "vo
     if os.path.exists(fn):
         return pickle.load(open(fn, "rb"))
     P = _panel(n, start, fields)
-    pickle.dump(P, open(fn, "wb"))
+    _tmp = str(fn) + ".tmp"
+    pickle.dump(P, open(_tmp, "wb"))
+    os.replace(_tmp, fn)
     return P
 
 
@@ -237,7 +239,10 @@ def first_per(ev, gap=21):
 
 
 def write(name, doc, body):
-    open(f"{REP}/{name}.md", "w").write(f"# {name}\n\n{doc.strip()}\n\n{body}\n")
+    _aw_dst = f"{REP}/{name}.md"
+    _aw_tmp = str(_aw_dst) + ".tmp"
+    open(_aw_tmp, "w").write(f"# {name}\n\n{doc.strip()}\n\n{body}\n")
+    os.replace(_aw_tmp, _aw_dst)
     print(body)
 
 

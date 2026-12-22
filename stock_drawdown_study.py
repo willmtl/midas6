@@ -159,7 +159,9 @@ def run_all(loader=None, limit=None):
             print(f"  [{i}/{len(EXITS)}]")
 
     out = STUDIES_DIR / "stock_drawdown.json"
-    out.write_text(json.dumps(results, indent=2))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(results, indent=2))
+    os.replace(_tmp, out)
     print(f"\nSaved {len(results)} exit-results to {out}")
 
     ranked = sorted(results, key=lambda r: r["avg_return"], reverse=True)

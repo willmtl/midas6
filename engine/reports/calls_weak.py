@@ -1,4 +1,5 @@
 """Call delta: 0.20 base, constant 0.40 / 0.50, or 0.50 only while 'weak' (each definition). QQQ best config otherwise."""
+import os
 import dataclasses, numpy as np, pandas as pd
 from engine import indicators as ind
 from engine.backtest import Backtest
@@ -22,6 +23,8 @@ for tk in T[1:]:
         res[(k, tk)] = (s['cagr'] * 100, s['sharpe'], s['max_dd'] * 100, s['cagr 2020-22'] * 100, s['cagr 2023+'] * 100)
     print(tk, 'done', flush=True)
 df = pd.DataFrame(res, index=['cagr', 'sharpe', 'dd', '20-22', '23+']).T
-df.to_csv('engine/reports/calls_weak.csv')
+_tmp = str('engine/reports/calls_weak.csv') + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, 'engine/reports/calls_weak.csv')
 for m in df:
     print(m, '\n', df[m].unstack().assign(avg=lambda d: d.mean(axis=1)).round(2).to_string(), flush=True)

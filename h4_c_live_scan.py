@@ -53,7 +53,9 @@ def _refresh_4h(ticker, years=1):
                         if p.exists():   # keep the older (5y) history the studies share; only the fetched window is replaced
                             old = pd.read_parquet(p)
                             df = pd.concat([old[old.index < df.index[0]], df])
-                        df.to_parquet(p)
+                        _tmp = str(p) + ".tmp"
+                        df.to_parquet(_tmp)
+                        os.replace(_tmp, p)
                     except Exception:
                         pass
                     return df
@@ -238,7 +240,7 @@ def build(refresh=True):
               reverse=True)
 
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "n_basket": len(rows), "n_firing": firing,
         "spy_ret_1d": spy_ret, "spy_ret_3d": spy_ret3d, "market_stress": market_stress,
         "hedge_index": "QQQ", "hedge_pct": HEDGE_PCT,
@@ -266,7 +268,9 @@ def main():
     payload = build(refresh=not args.no_refresh)
     out = Path(__file__).resolve().parent / ".data" / "studies" / "h4_c_live.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

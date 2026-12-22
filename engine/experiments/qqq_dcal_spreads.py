@@ -3,8 +3,10 @@ from thetadata import ThetaClient
 fp = 'engine/.cache/qqq_dcal_spreads.parquet'
 if not os.path.exists(fp):
     c = ThetaClient(api_key=os.environ['K'])
+    _tmp = str(fp) + ".tmp"
     c.option_history_eod(symbol='QQQ', expiration='*', max_dte=45, start_date=dt.date(2026, 12, 14),
-                         end_date=dt.date(2026, 12, 18)).to_pandas().to_parquet(fp)
+                         end_date=dt.date(2026, 12, 18)).to_pandas().to_parquet(_tmp)
+    os.replace(_tmp, fp)
 d = pd.read_parquet(fp)
 d['day'] = pd.to_datetime(pd.to_datetime(d.created).dt.date); d['exp'] = pd.to_datetime(pd.to_datetime(d.expiration).dt.date)
 d['dte'] = (d.exp - d.day).dt.days; d['r'] = d.right.str.upper().str[0]

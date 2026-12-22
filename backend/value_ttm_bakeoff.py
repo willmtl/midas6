@@ -150,7 +150,7 @@ def build():
                 rets.append(float(np.mean(slot))); spies.append(float(sp))
         return _stats(rets, spies)
 
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "params": {"lookback": LOOKBACK, "top_n": TOP_N,
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "params": {"lookback": LOOKBACK, "top_n": TOP_N,
            "months": int(len(midx)), "stocks": int(len(common)), "limit": limit}, "modes": {}}
     print(f"months {len(midx)} | stocks {len(common)}\n", flush=True)
     for mode in ("q", "ttm"):
@@ -195,7 +195,9 @@ def build():
 def main():
     out = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -7,6 +7,7 @@ vs final wheel 32.63 / 1.83 / -10.78, only 20 puts, all winners). Same fills as 
   page      chart JSON for the QQQ wheel page tab (spread 0.20/0.05 x1; render chart_html.py, pack tabs_html.py)
   placebo   same 20-put count on random weeks: inside share phases and anywhere; p of Sharpe >= the real one
   deck-stack exec backend -- python -m engine.experiments.wheel_strangle [events grid every placebo]"""
+import os
 import sys
 from collections import defaultdict
 
@@ -170,6 +171,8 @@ so the edge is the put premium itself, not the timing.</p>
 <p><b>By year.</b></p><table><tr><th>year</th><th>{'puts' if naked else 'spreads'}</th><th>P&amp;L</th><th>win</th><th>worst week</th></tr>{yr}</table>
 <p><b>Not modelled.</b> Assignment (losses paid in cash at expiry), margin with the wheel, natural fills.</p>
 <p>Source: <code>engine/experiments/wheel_strangle.py page</code>, RESEARCH_LOG 2026-12-16 covered strangle. Status: candidate, not in live.</p>"""
+    _dst = f"engine/reports/qqq_wheel_{'naked' if naked else 'strangle'}_chart.json"
+    _tmp = str(_dst) + ".tmp"
     json.dump(dict(desc=desc, title=f"QQQ wheel + naked {dl:.2f}-delta put while holding shares (covered strangle, 7d, {m:.0f} per 100 shares, mid fills, 2020-03 to now)" if naked else
                    f"QQQ wheel + bull put spread while holding shares ({dl:.2f}/{wg:.2f} delta, 7d, {m:.0f} per 100 shares, mid fills, 2020-03 to now)",
                    note=f"{len(sh)} {'puts' if naked else 'spreads'}. Marker = put opened at its short strike.",
@@ -177,7 +180,8 @@ so the edge is the put premium itself, not the timing.</p>
                    dates=[str(d.date()) for d in e0.index],
                    equity={"wheel + spread": list(ov.values), "wheel": list(e0.values), "wheel + naked put": list(nk.values)},
                    names={"QQQ": dict(px=list(S.values), trades=tr, shade=[0] * len(S), panels=[])}),
-              open(f"engine/reports/qqq_wheel_{'naked' if naked else 'strangle'}_chart.json", "w"), default=float)
+              open(_tmp, "w"), default=float)
+    os.replace(_tmp, _dst)
 
 
 def nakedpage(e0, log):   # superseded by naked(): page(naked=True) wrote the same JSON as "candidate", over the refuted tab
@@ -210,12 +214,14 @@ Held to expiry, settled at intrinsic. Mid fills, $0.65 per contract.</p>
 <p><b>Caveat.</b> Optimistic: mid fills and the older base wheel. With fees + slip on the live wheel (wheel_combo_full S0) it is 37.59 / 1.91 / -14.54,
 edge -4.94 vs plain leverage at the same DD. Next-day gap at 1.5x IV, put leg alone: -10% gap {n10:.1f}% of equity, -20% {n20:.1f}% (shares lose about the same again).</p>
 <p>Source: <code>engine/experiments/wheel_strangle.py naked</code>. Status: refuted on realistic fills, not in live.</p>"""
+    _tmp = str("engine/reports/qqq_wheel_naked_chart.json") + ".tmp"
     json.dump(dict(desc=desc, title=f"QQQ wheel + naked {dl:.2f}-delta 7d put while holding shares (mid fills, 2020-03 to now)",
                    note=f"{len(tr)} trades: wheel + every naked put. Marker = strike.",
                    stats={"wheel + naked put": a, "wheel": c}, dates=[str(d.date()) for d in e0.index],
                    equity={"wheel + naked put": list(nk.values), "wheel": list(e0.values)},
                    names={"QQQ": dict(px=list(B.S.reindex(e0.index).values), trades=tr, shade=[0] * len(e0), panels=[])}),
-              open("engine/reports/qqq_wheel_naked_chart.json", "w"), default=float)
+              open(_tmp, "w"), default=float)
+    os.replace(_tmp, "engine/reports/qqq_wheel_naked_chart.json")
     print("naked", f2(a), "wheel", f2(c), len(tr))
 
 

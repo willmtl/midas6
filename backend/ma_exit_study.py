@@ -157,7 +157,9 @@ def main():
            "results": {"baseline_trace": base_trace, "baseline_daily": base_daily,
                        "announced_exit": ann_exit, "announced_plus_rumored_exit": pop_exit},
            "detail": detail}
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
 
     print("\n=== M&A ANNOUNCEMENT-EXIT A/B (same daily price basis; only the exit DATE differs) ===", flush=True)
     print(f"  {'variant':<28}{'total':>9}{'annual':>8}{'Sharpe':>8}{'DD':>8}", flush=True)

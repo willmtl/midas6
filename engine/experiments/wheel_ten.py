@@ -205,13 +205,15 @@ GFC -18.4 -> -7.5 / -11.6. From 2020-01 (before COVID): DD -17.6 -> -8.5 / -9.9 
 <p><b>By year (wheel + put minus wheel, return points).</b></p><table><tr><th>year</th><th>diff</th></tr>{{yr}}</table>
 <p>Source: <code>engine/experiments/wheel_ten.py hedge</code> (PAGE=1, OTM=1, SIZE=1, FILL=1, WF=1), <code>wheel_crash_put_synth.py</code>, RESEARCH_LOG 2026-12-16.
 Status: lead, not in live.</p>""".replace('{yr}', yr)
+        _tmp = str('engine/reports/qqq_wheel_crashput_chart.json') + ".tmp"
         json.dump(dict(desc=desc, title='QQQ wheel + monthly 2% OTM 30-day crash put (x0.5 notional, half sold at 3x), 2020-03 to now',
                        note=f'{len(lg)} put events. Marker = put bought / sold / closed at its strike.',
                        stats={'wheel + put, half at 3x': st(e1), 'wheel': st(e0), 'wheel + put held': st(e2)},
                        dates=[str(d.date()) for d in sess],
                        equity={'wheel + put, half at 3x': list(e1.values), 'wheel': list(e0.values), 'wheel + put held': list(e2.values)},
                        names={'QQQ': dict(px=list(S.reindex(sess).values), trades=tr, shade=[0] * len(sess), panels=[])}),
-                  open('engine/reports/qqq_wheel_crashput_chart.json', 'w'), default=float)
+                  open(_tmp, 'w'), default=float)
+        os.replace(_tmp, 'engine/reports/qqq_wheel_crashput_chart.json')
         return
     if os.environ.get('SIZE'):   # size / take level / take share around the 1-2% lead
         grid = tuple(dict(otm=o, ratio=r, k=k, frac=fr) for o in (0.01, 0.02) for r, k, fr in

@@ -106,7 +106,9 @@ def main():
 
     res = {"n": len(df), "vol_terciles": seg, "corr_vol_ret": round(corr, 3), "beta_check": beta,
            "note": "trailing 63d realized vol; full history; confirms/【refutes】 the 2022+ IV finding"}
-    json.dump(res, open("/app/.data/studies/flagship_vol_selection.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/flagship_vol_selection.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/flagship_vol_selection.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

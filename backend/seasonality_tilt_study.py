@@ -156,7 +156,7 @@ def build():
                   else "Seasonality does NOT add return over momentum — PIT per-sector seasonality is too noisy on "
                        "~5y (only 2-4 samples per sector-month); the in-sample Nov/Sep pattern doesn't survive PIT."))
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conv": CONV, "months": int(base["months"]),
                        "seasonal": "PIT mean of upcoming-month returns over prior years (>=2 samples)"},
             "results": results, "best": best, "verdict": verdict,
@@ -168,7 +168,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

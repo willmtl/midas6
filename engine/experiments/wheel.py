@@ -21,6 +21,7 @@ Shorts marked at intrinsic. Calls when:
               the name's rolling 1-year beta to SPY <= 1.2 (high-beta names rebound too hard to sell at dips)
   --quotes    mark open shorts at the quoted ask (intrinsic when no quote) instead of intrinsic
   deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
+import os
 import argparse
 import dataclasses
 import numpy as np
@@ -279,5 +280,7 @@ if __name__ == "__main__":
         df = pd.DataFrame(res).T
         f = out / f"{tk}.csv"                                   # merge into earlier rows
         df = df.combine_first(pd.read_csv(f, index_col=0)) if f.exists() else df
-        df.to_csv(f)
+        _tmp = str(f) + ".tmp"
+        df.to_csv(_tmp)
+        os.replace(_tmp, f)
         print(tk, "\n", df.round(3).to_string(), flush=True)

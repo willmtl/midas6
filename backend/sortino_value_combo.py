@@ -92,9 +92,11 @@ for k in VARIANTS:
     out[k] = dict(trades=len(rt), mean=round(float(np.mean(rt)), 2), median=round(float(np.median(rt)), 2), all=a, max10=b10)
 print("-" * 80)
 print(f"{'SPY / QQQ':<16}{'':>8}{'':>7}{'':>7}{'':>6}{bench('SPY'):>+8}{'':>6}{'':>6}{'':>7}{bench('QQQ'):>+7}")
-payload = dict(strategy="value+sortino combo (Sortino BUY + PIT P/B/profit gate)", computed_at=pd.Timestamp.utcnow().isoformat(),
+payload = dict(strategy="value+sortino combo (Sortino BUY + PIT P/B/profit gate)", computed_at=pd.Timestamp.now("UTC").isoformat(),
                variants=out, spy=bench("SPY"), qqq=bench("QQQ"))
-json.dump(payload, open("/app/.data/studies/sortino_value_combo.json", "w"), indent=1, default=str)
+_tmp = str("/app/.data/studies/sortino_value_combo.json") + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=1, default=str)
+os.replace(_tmp, "/app/.data/studies/sortino_value_combo.json")
 try:
     from core.models import BacktestResult as BR
     from django.utils import timezone as tz

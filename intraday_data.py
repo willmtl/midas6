@@ -102,7 +102,9 @@ def get_4h(ticker, years=5, allow_fetch=True):
     if len(df) < MIN_BARS:
         return None
     try:
-        df.to_parquet(p)
+        _tmp = str(p) + ".tmp"
+        df.to_parquet(_tmp)
+        os.replace(_tmp, p)
     except Exception:
         pass
     return df

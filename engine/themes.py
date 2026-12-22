@@ -16,6 +16,7 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
 7. weekly(): GPR per diary week (mean, z, act/threat, labelled event) for engine.diary.
 Descriptive: GPR counts articles, so a spike is a news-flow measure, not a forecast of escalation.
   deck-stack exec backend -- python -m engine.themes"""
+import os
 import itertools
 import io
 import re
@@ -332,9 +333,11 @@ if __name__ == "__main__":
     cv = curve(px["S&P 500"].dropna(), ev)
     print("\n## Curve check, S&P: excess pts vs all days at 3/10/40 and the peak over h 1..60\n", cv.to_string())
     out = Path(__file__).parent / "reports" / "themes_probs.html"
-    out.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
                    "worst close within h sessions; base rate = every day.</p>"
                    + "".join(f"<h3>{a}</h3>" + pt.loc[a].round(1).to_html() for a in px)
                    + "<h2>Context inside context: S&P by outer layer at the event</h2>" + lt.round(1).to_html()
                    + "<h2>Check: excess vs all days at h 1..60 (pts), quoted 3/10/40 vs the peak</h2>" + cv.to_html())
+    os.replace(_tmp, out)
     print("wrote", out)

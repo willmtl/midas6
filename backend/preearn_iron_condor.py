@@ -169,7 +169,7 @@ def run_fetch(workers=12):
     done = load_done()
     todo = [w for w in work if (w["tk"], w["report"]) not in done]
     print(f"already {len(done)} | to fetch {len(todo)}", flush=True)
-    fh = OUT.open("a"); ok = miss = 0; t0 = pd.Timestamp.utcnow()
+    fh = OUT.open("a"); ok = miss = 0; t0 = pd.Timestamp.now("UTC")
 
     def one(w):
         try:
@@ -182,7 +182,7 @@ def run_fetch(workers=12):
             rec = {"tk": w["tk"], "report": w["report"], "t1": w["t1"], "spot": w["spot"], "liq": w["liq"], "r": r}
             fh.write(json.dumps(rec) + "\n"); ok += 1 if r else 0; miss += 0 if r else 1
             if (i + 1) % 200 == 0:
-                fh.flush(); el = (pd.Timestamp.utcnow() - t0).total_seconds()
+                fh.flush(); el = (pd.Timestamp.now("UTC") - t0).total_seconds()
                 print(f"  {i+1}/{len(todo)}  ok {ok} miss {miss}  {(i+1)/max(el,1):.1f}/s  cache {len(_bar_cache)}", flush=True)
     fh.close()
     print(f"DONE ok {ok} miss {miss}", flush=True)
@@ -266,12 +266,15 @@ def summarize():
         yr[y] = dict(n=len(a), win=round((a > 0).mean() * 100, 1), mean=round(float(np.mean(a)) * 100, 1))
         print(f"  {y}  n{len(a):>5}  win {yr[y]['win']:>5.1f}%  meanROR {yr[y]['mean']:>+6.1f}%", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), m_grid=M_GRID, wing=WING,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), m_grid=M_GRID, wing=WING,
                    leg_haircut=LEG_HAIRCUT, cov_start=COV_START, cells=out, by_year_m1_net=yr,
                    caveat="Iron condor sold t-1 (peak IV), held to expiry; short strikes at spot+/-m*EM (EM=ATM "
                    "straddle/spot), wings WING*EM further OTM; strikes snapped to listed. ROR=P&L/(width-credit). "
                    "Real Polygon closes; net = per-leg 5% spread haircut. Coverage 2022-06+.")
-    Path("/app/.data/studies/preearn_iron_condor.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_iron_condor.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

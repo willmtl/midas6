@@ -53,7 +53,9 @@ def main():
     if cand and n_ok == 0:      # EODHD outage: don't overwrite the map with {}
         print("no fundamentals fetched -> keeping existing reporting_ccy.json", flush=True)
         return
-    json.dump(mism, open(OUT, "w"), indent=1)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(mism, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     print(f"\nWROTE {OUT}: {len(mism)} reporting!=quote names -> {mism}", flush=True)
 
 

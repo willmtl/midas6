@@ -9,7 +9,9 @@ if not os.path.exists(F):
             v = data.chain_eod(tk, y).groupby(['date', 'right']).volume.sum().unstack()
             o = data.open_interest(tk, y).groupby(['date', 'right']).open_interest.sum().unstack()
             rows.append(pd.DataFrame({'tk': tk, 'pcr_vol': v.P / v.C, 'pcr_oi': o.P / o.C, 'oi': o.P + o.C}))
-    pd.concat(rows).rename_axis('date').to_csv(F)
+    _tmp = str(F) + ".tmp"
+    pd.concat(rows).rename_axis('date').to_csv(_tmp)
+    os.replace(_tmp, F)
 p = pd.read_csv(F, parse_dates=['date']).replace([np.inf, -np.inf], np.nan)
 out, ev = [], []
 for tk in N:

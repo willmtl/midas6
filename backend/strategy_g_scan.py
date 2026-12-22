@@ -9,7 +9,7 @@ import strategy_g as G
 uni, tgts = G.build_universe()
 P = G.build_panels(uni, tgts)
 d, picks = G.latest_picks(P)
-out = dict(computed_at=pd.Timestamp.utcnow().isoformat(), date=d, variant="core", picks=picks)
+out = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), date=d, variant="core", picks=picks)
 if not picks:   # empty book (data outage) must not overwrite the live picks
     raise SystemExit(f"strategy_g_scan: no picks for {d} -- keeping the previous strategy_g_picks.json")
 _out = Path("/app/.data/strategy_g_picks.json"); _tmp = _out.with_suffix(".tmp")

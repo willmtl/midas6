@@ -124,7 +124,9 @@ for k in (PK, f'{PK} @ 10 bps a side'):
     rs = runs[k][0].pct_change().fillna(0)
     runs[f'QQQ wheel, idle cash in: {k}'] = (e + (idle.shift(1).fillna(0) * (rs - tb)).cumsum(), None, pd.DataFrame())
 BEST = sys.argv[2] if len(sys.argv) > 2 else 'deepest dip >= 30% with green DD'; E, Hd, T = runs[BEST]
-E.to_frame('eq').to_parquet('engine/.cache/one_name_eq.parquet')   # for the wheel sleeve test (wheel_ideas.py)
+_tmp = str('engine/.cache/one_name_eq.parquet') + ".tmp"
+E.to_frame('eq').to_parquet(_tmp)   # for the wheel sleeve test (wheel_ideas.py)
+os.replace(_tmp, 'engine/.cache/one_name_eq.parquet')
 EV = {**{k: r[0] for k, r in runs.items()}, 'QQQ wheel + T-bills (options strategy)': e, 'QQQ buy-hold': bh}
 S = {k: stats(v) for k, v in EV.items()}
 for k, s in S.items(): print(f"{k:58} cagr {s['cagr'] * 100:6.2f} sharpe {s['sharpe']:.2f} max dd {s['max_dd'] * 100:6.2f}")
@@ -181,7 +183,9 @@ within 1% of its all-time high, then pick again. Nothing qualifies: T-bills. No 
 <p class="n">Caveats: only {len(rt)} trades, so one bad pick changes the result; see the 20-40% thresholds in the table for how sensitive it is.
 Top-10 membership is recomputed every session from reported shares (no hindsight). All-time highs since 2016-12.
 Prices split-adjusted, dividends excluded (adj_close is split-adjusted only). One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
-open('engine/reports/one_dip.html', 'w').write(page)
+_aw_tmp = str('engine/reports/one_dip.html') + ".tmp"
+open(_aw_tmp, 'w').write(page)
+os.replace(_aw_tmp, 'engine/reports/one_dip.html')
 print('wrote engine/reports/one_dip.html; hold', hold)
 for k in (PK + ', top 2 names', PK + ', top 3 names', '3-day window -> parked exit, top 2 names', '3-day window -> parked exit, top 3 names', 'QQQ wheel + T-bills (options strategy)'):   # year by year: is the split's gain spread out or one year?
     print(k[:60], yr(EV[k]).round(1).to_dict())

@@ -3,6 +3,7 @@ the 0.20-delta put IV minus the 0.20-delta call IV (wing skew) and the ATM put m
 inside the day, and whether a timing rule on it beats selling at 15:45: sell the 0.20 put (or call) at the first mark where
 its side is richer than at the previous close (skew above yesterday's 15:45 value for the put, below for the call),
 else at 15:45, held to expiry, P&L in % of strike. Spot from put-call parity at each mark (wheel_tod2.at)."""
+import os
 import dataclasses
 import numpy as np
 import pandas as pd
@@ -52,7 +53,9 @@ for i, d in enumerate(sess):
     if i % 100 == 0:
         print(d.date(), len(rows), flush=True)
 df = pd.DataFrame(rows)
-df.to_csv("engine/live/state/tod_skew.csv", index=False)
+_tmp = str("engine/live/state/tod_skew.csv") + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, "engine/live/state/tod_skew.csv")
 w = df.pivot(index="d", columns="m", values="wing")
 print(f"\nsessions {len(w)}; wing skew (0.20 put IV - 0.20 call IV, vol points) and ATM put - call IV by mark:")
 for m in MARKS:

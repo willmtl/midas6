@@ -220,7 +220,7 @@ def main():
         a, bu, be = results[k]["all"], results[k]["bull"], results[k]["bear"]
         print(f"{k:18} | {cell(a)} | {cell(bu)} | {cell(be, wide=False)}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"win": 14, "hold_days": HOLD, "top_n": TOP_N, "base_entries": n_entries,
                           "membership": "point_in_time_daily_mktcap_rank"},
                "results": results,
@@ -228,7 +228,9 @@ def main():
                          "survivor MEMBERSHIP bias. Does NOT fix delisted survivorship (cache=currently-listed "
                          "tickers only). In-sample, no fees, per-trade excess vs SPY, not a book."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

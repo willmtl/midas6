@@ -5,6 +5,7 @@ the next session (a roll). Sizing: `lev` x the slot's equity in share exposure (
 premium capped at the slot), the rest in T-bills; `slots` equal slots, marked at the bid.
 Benchmarks: shares on the same entry/exit days, QQQ buy-hold.
   deck-stack exec backend -- python -m engine.experiments.leaps_buy [top_n=10] [dd list=0.1,0.2,0.3] [target DTE=365]"""
+import os
 import sys, types
 import numpy as np
 import pandas as pd
@@ -127,4 +128,7 @@ if __name__ == "__main__":
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))
     pd.set_option("display.width", 200)
     print(pd.DataFrame(res).T.round(3).to_string())
-    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot cost last".split()).to_csv(data.ROOT / (f"leaps_buy_trades_top{n}" + ("" if dte == 365 else f"_{dte}d") + ".csv"), index=False)
+    _dst = data.ROOT / (f"leaps_buy_trades_top{n}" + ("" if dte == 365 else f"_{dte}d") + ".csv")
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot cost last".split()).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

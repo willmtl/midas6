@@ -153,5 +153,8 @@ for lab, mask in (("in-hold UP (>0)", df.inhold > 0), ("in-hold DOWN (<=0)", df.
     sub = df[mask].dropna(subset=["f12"])
     print(f"     {lab:18} n={len(sub):>4}  post-exit f12 median {sub['f12'].median()*100:+6.1f}%  runner-rate {sub['runner'].mean()*100:4.0f}%", flush=True)
 
-Path("/app/.data/studies/c_runners.json").write_text(df.to_json(orient="records"))
+_dst = Path("/app/.data/studies/c_runners.json")
+_tmp = _dst.with_name(_dst.name + ".tmp")
+_tmp.write_text(df.to_json(orient="records"))
+os.replace(_tmp, _dst)
 print("\nwrote /app/.data/studies/c_runners.json", flush=True)

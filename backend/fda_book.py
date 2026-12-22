@@ -152,7 +152,9 @@ def main():
     res["orig_small"] = run_book(lambda p: p["kind"] == "ORIG" and (p["cap"] or 1e18) < 2e9, "ORIG small (<2B)")
     res["params"] = {"t_entry": T_ENTRY, "t_exit": T_EXIT, "cost_bps": COST_BPS}
 
-    json.dump(res, open("/app/.data/studies/fda_book.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_book.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_book.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -1,6 +1,7 @@
 """Run strategy variants and write the comparative report (markdown + per-variant ledgers as CSV).
   deck-stack exec backend -- python -m engine.run --variants A,B,C,D,E,F,G,H,I,J --start 2020-03-02
 Outputs under engine/reports/<tag>/ ."""
+import os
 import argparse
 from pathlib import Path
 import pandas as pd
@@ -32,8 +33,14 @@ def report(bt, policies, tag, title="Comparative report", note=""):
                  time_in_cash=(res["gross"] < 0.01).mean(), avg_gross=res["gross"].mean())
         rows.append(dict(variant=pol.name, **s))
         attr.append(dict(variant=pol.name, **metrics.attribution(res["ledger"], e)))
-        res["ledger"].to_csv(out / f"ledger_{k}.csv", index=False)
-        e.to_csv(out / f"equity_{k}.csv")
+        _dst = out / f"ledger_{k}.csv"
+        _tmp = str(_dst) + ".tmp"
+        res["ledger"].to_csv(_tmp, index=False)
+        os.replace(_tmp, _dst)
+        _dst = out / f"equity_{k}.csv"
+        _tmp = str(_dst) + ".tmp"
+        e.to_csv(_tmp)
+        os.replace(_tmp, _dst)
         print(f"{pol.name}: CAGR {s['cagr']:.2%} maxDD {s['max_dd']:.2%} Sharpe {s['sharpe']:.2f}", flush=True)
     t, at = pd.DataFrame(rows).set_index("variant"), pd.DataFrame(attr).set_index("variant")
     md = [f"# {title} ({tag})", "",
@@ -46,7 +53,10 @@ def report(bt, policies, tag, title="Comparative report", note=""):
     x = diary.load()
     for k, res in runs.items():
         md += [f"## {policies[k].name}: P&L joined to the market diary", "", diary.attribute(res["equity"], x), ""]
-    (out / "REPORT.md").write_text("\n".join(md))
+    _dst = out / "REPORT.md"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text("\n".join(md))
+    os.replace(_tmp, _dst)
     print(out / "REPORT.md")
     return t, at, runs
 

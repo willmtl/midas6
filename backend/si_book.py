@@ -181,7 +181,10 @@ def main():
                      "(=100*SI/shares, PIT). Entry lagged 10td after settlement (dissemination). EW, net 10bps, "
                      "hold 1mo. Regime split SPY>200dMA. 2018-2026 (SI 2017-12+). HIGH-SI leg shown to confirm "
                      "short-side underperformance. vs SPY same months.")
-    Path("/app/.data/studies/si_book.json").write_text(json.dumps(out, default=str))
+    _dst = Path("/app/.data/studies/si_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(out, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

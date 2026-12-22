@@ -202,7 +202,7 @@ def build(limit=None):
         print(f"  backtested {sk}: {len(rows)} exits", flush=True)
 
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"vol_window": WIN, "thresholds": THRS, "horizons": HZ,
                    "slice_thr": SLICE_THR, "slice_hz": SLICE_HZ,
                    "universe": {"names": n_names}},
@@ -237,7 +237,9 @@ def main():
     args = ap.parse_args()
     payload = build(limit=args.limit)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     _save_db(payload)
     print("\n=== VOL-SHOCK CONTINUATION (episode-deduped) ===", flush=True)
     print("baseline fwd:", {f"{H}d": payload["baseline"][H] for H in HZ}, flush=True)

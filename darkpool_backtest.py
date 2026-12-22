@@ -260,7 +260,7 @@ def build(limit=None, top_n=TOP_N):
         }
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": top_n, "floor": FLOOR, "lookback": LOOKBACK, "benchmark": BENCH,
                    "universe": {"stocks": int(stock_monthly.shape[1]), "months": int(len(midx))}},
         "strategies": strategies,
@@ -297,7 +297,9 @@ def main():
 
     payload = build(limit=args.limit, top_n=args.top)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     _save_db(payload)
 
     print("\n=== DARK-POOL BACKTEST (monthly, equal-weight, PIT on published_date) ===", flush=True)

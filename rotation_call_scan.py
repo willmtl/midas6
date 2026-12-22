@@ -131,7 +131,7 @@ def build():
         picks.append(row)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "regime": {"date": reg["now"]["date"], **now_labels},
         "params": {"top_n_sectors": TOP_N_SECTORS, "enter_rsi": ENTER_RSI, "deep_rsi": DEEP_RSI,
                    "rule": ("regime-leader sectors -> cheapest positive-P/B holding -> enter on an "
@@ -160,7 +160,9 @@ def main():
         print("No picks — keeping the previous rotation_call payload.", flush=True)
         return
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

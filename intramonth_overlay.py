@@ -97,7 +97,7 @@ def main():
     span = spy[(spy.index >= spy.index[spy.index < dates[0]].max()) & (spy.index <= dates[-1])]   # base at the prior close
     spy_total = round((float(span.iloc[-1]) / float(span.iloc[0]) - 1) * 100, 1) if len(span) > 1 else None
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "n_days": len(dates), "span": [str(dates[0])[:10], str(dates[-1])[:10]],
                "spy_buyhold_pct": spy_total, "rows": rows,
                "note": ("Turn-of-month exposure overlay on the flagship's realized daily return (equal-weight "
@@ -106,7 +106,9 @@ def main():
                         "is a documented anomaly (more defensible than a random cut) but this is not walk-forward "
                         "validated. Gross of fees / hedge cost.")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="intramonth_overlay",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

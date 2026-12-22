@@ -113,11 +113,14 @@ def main():
         out[f"K{K}"] = dict(quintiles=cells, p_pos_given_top=round(p_pos_given_top, 1),
                             p_pos_baseline=round(p_pos_all, 1), corr_runup_print=round(corr, 4), n=len(arr))
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS, nq=NQ,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS, nq=NQ,
                    results=out, caveat="Run-up (close t-K -> t-1) vs through-print return (close t-1 -> t+1), by "
                    "run-up quintile. corr(runup,print) and P(print>0|top-quintile) test continuation vs priced-in. "
                    "through_total = hold t-K close to t+1 close net one round trip. ADV>=100M.")
-    Path("/app/.data/studies/preearn_runup_cont.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_cont.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -5,6 +5,7 @@ Downloads dividend yield, revenue, analyst ratings for all stock holdings.
 Saves to PostgreSQL via Django ORM or to JSON cache.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -97,12 +98,14 @@ def fetch_all_fundamentals(max_workers=8):
 
     # Save to JSON cache
     cache_file = CACHE_DIR / "all_fundamentals.json"
-    with open(cache_file, "w") as f:
+    _tmp = str(cache_file) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump({
             "fetched_at": datetime.now().isoformat(),
             "count": len(results),
             "tickers": results,
         }, f)
+    os.replace(_tmp, cache_file)
 
     print(f"Saved to {cache_file}")
     return results

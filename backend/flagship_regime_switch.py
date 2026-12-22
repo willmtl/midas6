@@ -112,7 +112,9 @@ def main():
     for y in sorted(byb):
         print(f"  {y:>6} {byb[y]:>+9.1f}% {byo.get(y,0):>+9.1f}% {byq.get(y,0):>+7.1f}%", flush=True)
 
-    open("/app/.data/studies/flagship_regime_switch.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/flagship_regime_switch.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/flagship_regime_switch.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

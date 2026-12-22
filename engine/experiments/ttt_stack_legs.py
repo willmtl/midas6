@@ -6,6 +6,7 @@ engine/.cache/studies/ttt_stack_legs.parquet. Leg return = leg $ P&L / wheel-alo
 shortcut: the late-take L leg (wheel_intraday_late_rows.csv, intraday chains) is not cached; it is not in this variant.
 Report writes of the exec'd scripts go to /dev/null.
   deck-stack exec backend -- env PYTHONPATH=/app python -u -W ignore engine/experiments/_run_cached.py engine/experiments/ttt_stack_legs.py"""
+import os
 import builtins, numpy as np, pandas as pd
 _open, _csv = builtins.open, pd.read_csv
 builtins.open = lambda f, m='r', *a, **k: _open('/dev/null' if 'w' in m or 'a' in m else f, m, *a, **k)
@@ -26,5 +27,7 @@ out = pd.DataFrame({'S': S, 'wheel': e.pct_change().fillna(0), 'A': pA_.diff().f
 out['tot'] = out[['wheel', 'A', 'D', 'H', 'adj', 'mgn']].sum(axis=1)
 chk = (1 + out.tot).cumprod()
 print('rebuild vs G max rel diff', float((chk / out.G - 1).abs().max()))
-out.to_parquet('engine/.cache/studies/ttt_stack_legs.parquet')
+_tmp = str('engine/.cache/studies/ttt_stack_legs.parquet') + ".tmp"
+out.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/studies/ttt_stack_legs.parquet')
 print(out.describe().T.to_string())
