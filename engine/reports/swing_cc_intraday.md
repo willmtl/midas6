@@ -63,3 +63,26 @@ so a size cap would cut profit (-8.1 pt IS). Keep no size filter.
 Big bursts (> 3%) by bid: 0.7-1.0%: n 18, +1.4, 72% worthless, worst call -3.0; 1.0-1.5%: n 3, +3.2, all worthless;
 >= 1.5%: n 1, +3.5. After a > 3% burst a bid under 1% is roughly break-even with the only losing calls. Requiring
 bid >= 1% there would cut the tail for -1.4 pt IS, but has 4 calls and no OOS case: noted, not adopted.
+
+## Settlement realism and neighbours (`swing_cc_assign.py`, `swing_cc_assign.txt`)
+The rule above (earnings skipped) under three settlements. "wc" = worst change of one trade's return.
+
+| settlement / variant | IS n | IS sum | big | wc | OOS n | OOS sum | big | wc |
+|---|---|---|---|---|---|---|---|---|
+| cash shortcut (above) | 58 | +32.5 | 52->52% | -3.0 | 7 | +2.9 | 50->50% | -0.8 |
+| physical: shares called away at the strike | 58 | -1.9 | 52->49% | -14.5 | 7 | -5.3 | 50->48% | -5.9 |
+| buy back ITM at the 15:50 ask on expiry day | 58 | +24.1 | 52->51% | -5.3 | 7 | +2.7 | 50->50% | -0.7 |
+| buyback, bid >= 0.6% | 79 | +7.1 | 52->51% | -11.4 | 13 | -1.6 | 50->48% | -5.7 |
+| buyback, bid >= 0.8% | 46 | +34.9 | 52->52% | -2.4 | 6 | +2.1 | 50->50% | -0.7 |
+| buyback, RSI > 75 | 82 | +12.2 | 52->52% | -5.3 | 15 | +0.7 | 50->50% | -2.7 |
+| buyback, RSI > 80 | 52 | +22.2 | 52->51% | -5.3 | 6 | +3.5 | 50->50% | 0.0 |
+| buyback, RSI leg off | 43 | +19.6 | 52->51% | -5.3 | 3 | +2.5 | 50->50% | 0.0 |
+| buyback, 3 green bars | 41 | +14.0 | 52->51% | -5.3 | 6 | +2.2 | 50->50% | -0.7 |
+
+- Letting the shares get called away kills the overlay: the trade loses the rest of its run (the +20% target).
+  The edge needs the shares kept: buy back an ITM call before the close on expiry day.
+- Final rule: 2 green 1h bars and 0.20-delta 1-2 DTE call bid >= 0.8% of spot, or 1h RSI > 78; earnings windows
+  skipped; ITM on expiry day -> buy back at 15:50. IS +34.9 / OOS +2.1, big-win share unchanged in both, worst single
+  trade change -2.4. 0.6% is the cliff (OOS negative), so 0.8% keeps a margin.
+- Stack effect (estimate, not simulated): the sleeve holds a trade at w/S of the account (0.2/5 = 4%), so +35 pt
+  of summed trade return over 2020-23 is about +1.4% of account over 4 years. Small; it changes no stack verdict.
