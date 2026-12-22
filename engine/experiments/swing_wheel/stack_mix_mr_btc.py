@@ -1,0 +1,44 @@
+# Sharpe 3 goal (user 2026-12-22): the two most robust low-correlation streams of the old Sharpe-3 search (backend/sharpe3.py:
+# MR K5 above200 = ETF mean reversion, BTC 20d trend) on top of the new mix (stack + 4%-day sleeve + 30% shell shorts, fee 20%).
+# Overlays charged margin interest on their full weight (T-bill + 1.5%, conservative). Weights picked on IS 2020-23 only.
+import itertools
+import engine.data as D_
+_b = D_.bars; D_.bars = lambda tk, start="2019-01-01", end=None: _b(tk, start, end or "2026-12-20")   # shortcut: EODHD 402 (quota), bars pinned to the 2026-12-20 cache
+from engine.experiments import auditor_scan as A
+src = open('engine/experiments/swing_wheel/swing_sleeve.py').read()
+exec(src[:src.index('print(')])
+G = pd.read_csv('engine/.cache/stack_cal_fill.csv', index_col=0, parse_dates=True)
+df = pd.read_csv('engine/.cache/shell_shorts.csv', dtype={'filed': str}); clean = df[(df.entry_px >= 5) & df.short_5.notna()]
+SH = A.book(clean, 2015, fee=0.20)[0].pct_change().reindex(sess).fillna(0)
+Rs, Ns = sleeve(T[T.entry == 'pullback10'], 5)
+mr = (D_.fred('DTB3') / 100).reindex(sess).ffill().fillna(0) / 252 + 0.015 / 252
+ns = {}; s3 = open('sharpe3.py').read(); exec(s3[:s3.index('S = {}')], ns)   # ETF basket, sleeve(), up200 (yfinance)
+MR = ns['sleeve'](ns['C'], 5, ns['up200'])[0].reindex(sess).fillna(0)
+btc = ns['yf'].download("BTC-USD", start="2017-01-01", progress=False, auto_adjust=True)["Close"].squeeze()
+bt_ = btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0)
+BTC = (1 + bt_.fillna(0)).cumprod().reindex(sess, method="ffill").pct_change().fillna(0)   # weekends compounded into the next session
+P = sess >= '2020-03-01'; IS, OOS = P & (sess < '2024-01-01'), sess >= '2024-01-01'
+sh = lambda r: r.mean() / r.std() * 252 ** .5
+cg = lambda r: ((1 + r).prod() ** (252 / len(r)) - 1) * 100
+dd = lambda r: ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100
+fmt = lambda r: f"{cg(r):5.1f}/{sh(r):4.2f}/{dd(r):5.1f}"
+print(f"MR K5 above200 all {fmt(MR[P])}  BTC 20d all {fmt(BTC[P])}")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 fill 0.50', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0); base = .7 * ((1 - .3 * Ns) * sr + .3 * Rs) + .3 * SH
+    print(f"\n{nm[5:]} + sleeve + shells 30%: all {fmt(base[P])}  IS {fmt(base[IS])}  OOS {fmt(base[OOS])}   corr MR {base[P].corr(MR[P]):.2f} BTC {base[P].corr(BTC[P]):.2f}")
+    mix = lambda a, b: base + a * MR + b * BTC - (a + b) * mr
+    res = sorted(((sh(mix(a, b)[IS]), (a, b)) for a, b in itertools.product((0, .2, .4, .6, .8, 1.0), (0, .05, .1, .15, .2, .3))), reverse=True)
+    for _, (a, b) in res[:3] + [(0, (.6, .15))]:
+        r = mix(a, b); x = r[P]
+        yr = x.groupby(x.index.year).apply(sh)
+        print(f"  MR {a} BTC {b}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  w/o best 10 days {sh(x.drop(x.nlargest(10).index)):.2f}  by yr " + ' '.join(f"{v:.1f}" for v in yr))
+
+# 2024 is the weak year (Sharpe ~1, low-VIX grind up). Overlay g x QQQ while QQQ > 200d (prior day), margin-charged; g picked on IS.
+qr = q.pct_change().reindex(sess).fillna(0); QT = qr.where((q > q.rolling(200).mean()).reindex(sess, method='ffill').shift(1).fillna(False).astype(bool), 0)
+print(f"\nQQQ>200d long alone: all {fmt(QT[P])}")
+for nm in ('A+3D c0 a1.0 m1 vix>13 mid', 'A+3D c3 a1.0 m1 vix>13 mid'):
+    sr = G[nm].pct_change().fillna(0).reindex(sess).fillna(0); base = .7 * ((1 - .3 * Ns) * sr + .3 * Rs) + .3 * SH
+    print(f"{nm[5:]}: corr {base[P].corr(QT[P]):.2f}")
+    for g in (0.1, 0.2, 0.3, 0.5):
+        r = base + g * QT - g * mr; x = r[P]
+        print(f"  QQQ>200d {g}: all {fmt(x)}  IS {fmt(r[IS])}  OOS {fmt(r[OOS])}  by yr " + ' '.join(f"{v:.1f}" for v in x.groupby(x.index.year).apply(sh)))

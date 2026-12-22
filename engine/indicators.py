@@ -19,8 +19,8 @@ def rsi(close, n=14):
 def dmi(high, low, close, n=14):
     """Wilder's +DI, -DI and ADX."""
     up, dn = high.diff(), -low.diff()
-    pdm = up.where((up > dn) & (up > 0), 0.0)
-    mdm = dn.where((dn > up) & (dn > 0), 0.0)
+    pdm = up.where((up > dn) & (up > 0), 0.0).where(up.notna())       # first bar has no move: NaN, not a 0 DM
+    mdm = dn.where((dn > up) & (dn > 0), 0.0).where(dn.notna())
     tr = pd.concat([high - low, (high - close.shift()).abs(), (low - close.shift()).abs()], axis=1).max(axis=1)
     w = lambda s: s.ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
     atr = w(tr)

@@ -52,7 +52,9 @@ class Ticker:
             wha_w=ind.weekly_ha(b["adj_open"], b["adj_high"], b["adj_low"], a, cfg.stock.ha_weekly_len)
         ).join(ind.weekly(a, spy_adj, cfg.stock))
         dv = data.dividends(tk)
-        self.divs = {pd.Timestamp(d): float(x) for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"])}
+        self.divs = {}   # ex-date -> total cash; a regular + special paid on one ex-date are both owed
+        for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"]):
+            self.divs[pd.Timestamp(d)] = self.divs.get(pd.Timestamp(d), 0.0) + float(x)
         sp = data.splits(tk)
         self.splits = {pd.Timestamp(d): f_to / f_from for d, f_from, f_to in
                        zip(sp["execution_date"], sp["split_from"], sp["split_to"])}

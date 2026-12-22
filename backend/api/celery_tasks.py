@@ -11,7 +11,9 @@ logger = logging.getLogger(__name__)
 def _rc(rc):
     """Fail the task on a non-zero exit: a returned code is recorded as SUCCESS and the outputs silently go stale."""
     rc = getattr(rc, "returncode", rc)
-    if rc not in (0, None):
+    if rc is None:   # the api.tasks run_*_task runners return None only when their script is not mounted
+        raise RuntimeError("script not found (not mounted) — nothing ran")
+    if rc != 0:
         raise RuntimeError(f"subprocess exited {rc}")
     return rc
 
