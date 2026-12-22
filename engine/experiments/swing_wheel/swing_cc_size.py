@@ -1,14 +1,8 @@
 # How big must the 2 green 1h bars be? Calls of "2 green + bid >= 0.7%" (earnings windows skipped) split by the 2-bar
 # move (close now / close 2 bars before - 1, overnight gap included) and by minimum move.
 import pandas as pd
-import engine.data as D
-from engine.experiments.swing_wheel.swing_cc_intraday import G, FR_build, run, NY, CAL
+from engine.experiments.swing_wheel.swing_cc_intraday import G, FR_build, run, NY, green, earn_in
 FR = FR_build()
-green = lambda n: lambda f: f[[f'g{k}' for k in range(n)]].all(axis=1)
-EARN = {t: pd.to_datetime(D.earnings(t).report_date) for t in G.t.unique() if t not in ('FISV_old', 'XYZ', 'RTN')}
-def earn_in(t, ts):   # as swing_cc_robust.py: report date between the sale session and 2 sessions later
-    d = ts.tz_localize(None).normalize(); e = CAL[min(CAL.get_loc(d) + 2, len(CAL) - 1)]
-    return t in EARN and ((EARN[t] >= d) & (EARN[t] <= e)).any()
 rows = []
 for i, (f, dc, en) in FR.items():
     mv = (f.c / f.c.shift(2) - 1).set_axis(f.end)

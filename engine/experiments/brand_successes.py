@@ -52,10 +52,10 @@ R['success'] = R['success60'].astype(bool)
 R['grp'] = np.where(R['success'], 'success', np.where(R['failure60'] == 1, 'failure', 'middle'))
 q = pd.concat([R[R['grp'] != 'middle'], R[R['grp'] == 'middle'].sample(1000, random_state=0)])
 with psycopg2.connect('postgres://rotation:rotation@db:5432/sentiment') as c, c.cursor() as cur:
-    cur.executemany("""insert into google_trends_spikewhy (query, week, brand, grp, reason) values (%s, %s, %s, %s, '')
+    cur.executemany("""insert into google_trends_spikewhy (query, week, brand, grp, reason, why) values (%s, %s, %s, %s, '', '')
                        on conflict (query, week) do nothing""", q[['query', 'week', 'brand', 'grp']].astype(str).values.tolist())
-    why = pd.read_sql("select query, week, reason from google_trends_spikewhy where reason <> ''", c, parse_dates=['week'])
-R = R.merge(why, on=['query', 'week'], how='left').fillna({'reason': 'not asked'})
+    why = pd.read_sql("select query, week, reason, why from google_trends_spikewhy where reason <> ''", c, parse_dates=['week'])
+R = R.merge(why, on=['query', 'week'], how='left').fillna({'reason': 'not asked', 'why': ''})
 
 
 def table(col, d=R, min_n=30):
@@ -71,7 +71,7 @@ def table(col, d=R, min_n=30):
     return g.round(1)
 
 
-pd.set_option('display.width', 250, 'display.max_columns', 30)
+pd.set_option('display.width', 250, 'display.max_columns', 30, 'display.max_colwidth', 120)
 out = io.StringIO()
 p = lambda *a: print(*a, file=out)
 for h in (60, 180):
@@ -94,7 +94,7 @@ top = R[R['success']]
 p('successes by ticker (top 20 by count): one name repeating is luck, not a pattern')
 p(top['ticker'].value_counts().head(20).to_string(), '\n')
 p('top 1% successes:')
-p(R.nlargest(len(R) // 100, 'ex60')[['week', 'ticker', 'brand', 'query', 'growth', 'category', 'price', 'mom60', 'vol60', 'ex60', 'ex180']]
+p(R.nlargest(len(R) // 100, 'ex60')[['week', 'ticker', 'brand', 'query', 'growth', 'category', 'price', 'mom60', 'vol60', 'ex60', 'ex180', 'reason', 'why']]
   .assign(week=lambda d: d['week'].dt.date).round(3).to_string(index=False))
 open('engine/reports/brand_successes.txt', 'w').write(out.getvalue())
 print(out.getvalue())

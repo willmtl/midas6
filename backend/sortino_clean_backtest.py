@@ -136,7 +136,7 @@ def book(trips, maxpos=0, weight_by=None, tail_only=False, cost_side=0.0,
     yrs = (pr.index[-1] - pr.index[0]).days / 365.25
     cagr = ((eq.iloc[-1]) ** (1 / yrs) - 1) * 100 if yrs > 0 else float("nan")
     sharpe = float(pr.mean() / pr.std() * np.sqrt(252)) if pr.std() > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min() * 100)
+    dd = float((eq / eq.cummax().clip(lower=1) - 1).min() * 100)
     return dict(n=len(ts), total=round(total, 0), cagr=round(cagr, 1), sharpe=round(sharpe, 2),
                 maxdd=round(dd, 1), start=str(pr.index[0].date()), end=str(pr.index[-1].date()),
                 eq=eq)
@@ -144,7 +144,8 @@ def book(trips, maxpos=0, weight_by=None, tail_only=False, cost_side=0.0,
 def bench(sym, a, z):
     s = spyqqq.get(sym, {}).get("Close")
     if s is None: return None
-    s = s.dropna(); s = s[(s.index >= pd.Timestamp(a)) & (s.index <= pd.Timestamp(z))]
+    s = s.dropna(); s = s[s.index <= pd.Timestamp(z)]
+    s = s.iloc[max(int(s.index.searchsorted(pd.Timestamp(a))) - 1, 0):]   # base = close before the book's first return day
     if len(s) < 2: return None
     return round(float(s.iloc[-1] / s.iloc[0] - 1) * 100, 0)
 

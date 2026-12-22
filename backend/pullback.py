@@ -39,7 +39,7 @@ def book(p, lev=1, cost=.0002):
 def st(x, mask=None):
     e = (1 + x).cumprod()
     yrs = len(x) / 252
-    return e.iloc[-1] - 1, (e / e.cummax() - 1).min(), e.iloc[-1] ** (1 / yrs) - 1
+    return e.iloc[-1] - 1, (e / e.cummax().clip(lower=1) - 1).min(), e.iloc[-1] ** (1 / yrs) - 1
 
 
 rows = []
@@ -76,6 +76,11 @@ def plan(other, s="2020-03-03"):
 
 def line(k, x):
     m = (1 + x).resample("ME").prod() - 1
+    cal, f0, f1 = c.index, x.index[0], x.index[-1]   # drop partial first/last months (a session of that month outside x, or the data end mid-month)
+    if len(cal[(cal < f0) & (cal.to_period("M") == f0.to_period("M"))]):
+        m = m.iloc[1:]
+    if len(cal[(cal > f1) & (cal.to_period("M") == f1.to_period("M"))]) or (f1 == cal[-1] and f1 != f1 + pd.offsets.BMonthEnd(0)):
+        m = m.iloc[:-1]
     a, b = st(x), st(x[:"2023"]), 
     return (f"{k:44} CAGR {st(x)[2]:6.1%} DD {st(x)[1]:5.0%} | 20-23 {st(x[:'2023'])[2]:6.1%} {st(x[:'2023'])[1]:5.0%} | 24+ {st(x['2024':])[2]:6.1%} {st(x['2024':])[1]:5.0%}"
             f" | no best5 mo {(1 + m.drop(m.nlargest(5).index)).prod() ** (12 / len(m)) - 1:6.1%} worst yr {(1 + x).resample('YE').prod().min() - 1:5.0%} worst mo {m.min():5.0%}")
@@ -126,7 +131,7 @@ for n in (20, 50, 100):
 x = M["mom"].where(up, book(P, 2)) - sw
 print(line("baseline mom >200d else pullback 2x", x["2020-03-03":"2026-12-19"]), f"| 2018+ {st(x['2018-06':'2026-12-19'])[2]:.1%} {st(x['2018-06':'2026-12-19'])[1]:.0%}")
 for k, x in (("baseline", M["mom"].where(up, book(P, 2)) - sw),):
-    x = x["2020-03-03":"2026-12-19"]; e = (1 + x).cumprod(); dd = e / e.cummax() - 1
+    x = x["2020-03-03":"2026-12-19"]; e = (1 + x).cumprod(); dd = e / e.cummax().clip(lower=1) - 1
     for _ in range(4):
         t = dd.idxmin(); p = e[:t].idxmax(); rec = (e[t:] >= e[p]); end = rec.idxmax() if rec.any() else e.index[-1]
         print(f"{k} DD {dd[t]:.0%} {p.date()}..{t.date()} rec {end.date()}  mom-days {up[p:t].mean():.0%}  QQQ {c[t] / c[p] - 1:+.0%}")
@@ -156,7 +161,7 @@ print("\nDD episodes 2018-06+: baseline vs vol-scaled 30% cap 1.5x")
 ex = (.3 / (mo.rolling(20).std() * 252 ** .5)).shift().clip(upper=1.5).fillna(1)
 sm = mo * ex - (ex - 1).clip(lower=0) * .06 / 252 - ex.diff().abs().fillna(0) * .001
 for k, x in (("base", mo.where(up, book(P, 2)) - sw), ("vs1.5", sm.where(up, book(P, 2)) - sw)):
-    x = x["2018-06":"2026-12-19"]; e = (1 + x).cumprod(); dd = e / e.cummax() - 1
+    x = x["2018-06":"2026-12-19"]; e = (1 + x).cumprod(); dd = e / e.cummax().clip(lower=1) - 1
     for _ in range(5):
         t = dd.idxmin(); p = e[:t].idxmax(); rec = (e[t:] >= e[p]); end = rec.idxmax() if rec.any() else e.index[-1]
         print(f"{k} DD {dd[t]:.0%} {p.date()}..{t.date()} rec {end.date()}  QQQ {c[t] / c[p] - 1:+.0%}")

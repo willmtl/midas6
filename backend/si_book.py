@@ -37,7 +37,7 @@ def perf(mret, ann=12):
     eq = (1 + mret.values).cumprod(); yrs = len(mret) / ann
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = mret.mean() / mret.std() * math.sqrt(ann) if mret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100
     return dict(total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
 
 
@@ -63,6 +63,7 @@ def main():
     spy_m = spy_c.resample("ME").last()
     spy_mret = spy_m.pct_change().shift(-1)   # m -> m+1, as the book's rets[m] (fwd = next month-end / this one)
     spy_ma200 = spy_c.rolling(200).mean()
+    data_end = spy_c.index[-1]   # last session: a month whose label lies past it is still in progress
 
     # monthly rebalance dates from SPY
     months = spy_m.index
@@ -97,7 +98,7 @@ def main():
             obs_dates = [o[0] for o in obs]
             fsp = price_basis._future_split_factor(SPL.get(tk, {}), obs_dates).values
             for mi, m in enumerate(cl_m.index):
-                if mi + 1 >= len(cl_m):
+                if mi + 1 >= len(cl_m) or cl_m.index[mi + 1] > data_end:   # no fwd month ending on the partial month
                     continue
                 px = cl_m.iloc[mi]; pxn = cl_m.iloc[mi + 1]
                 if not (np.isfinite(px) and np.isfinite(pxn) and px > PRICE_FLOOR):

@@ -58,8 +58,10 @@ class Command(BaseCommand):
                 try:
                     fetch(get, cat, week)
                 except urllib.error.HTTPError as e:
-                    self.stdout.write(f"stopped at {week} {CATEGORIES[cat]}: {e}")  # 429: rate limited, next run continues
-                    return
+                    if e.code == 429:
+                        self.stdout.write(f"stopped at {week} {CATEGORIES[cat]}: {e}")  # rate limited, next run continues
+                        return
+                    self.stdout.write(f"skipped {week} {CATEGORIES[cat]}: {e!r}")  # other HTTP error: this week only
                 except (OSError, ValueError, KeyError, StopIteration, http.client.HTTPException) as e:  # bad answer for this week: skip it, retried next run
                     self.stdout.write(f"skipped {week} {CATEGORIES[cat]}: {e!r}")
                 self.stdout.write(f"{n}/{len(todo)} {week} {CATEGORIES[cat]}")

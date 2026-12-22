@@ -4,6 +4,7 @@ shortcut: waits for each batch in-process like youtube's brands command; if kill
 """
 import json
 import time
+import urllib.error
 
 from django.core.management.base import BaseCommand
 
@@ -47,7 +48,10 @@ class Command(BaseCommand):
             self.stdout.write(f"batch {batch['id']}: {sum(map(len, groups))} queries")
             while batch["processing_status"] != "ended":
                 time.sleep(60)
-                batch = json.loads(call(f"{API}/{batch['id']}"))
+                try:
+                    batch = json.loads(call(f"{API}/{batch['id']}"))
+                except urllib.error.URLError as e:   # network blip: the paid batch is still there, keep waiting
+                    self.stderr.write(f"poll {batch['id']}: {e}")
             done = 0
             for line in call(batch["results_url"]).splitlines():
                 r = json.loads(line)
@@ -62,8 +66,8 @@ class Command(BaseCommand):
                 except (TypeError, KeyError, AttributeError):
                     continue  # malformed tool output: stays unlabeled, retried next run
                 QueryBrand.objects.bulk_create(
-                    [QueryBrand(query=q, brand=str((branded.get(q.lower()) or {}).get("brand") or "")[:200],
-                                product=str((branded.get(q.lower()) or {}).get("product") or "")[:200]) for q in group],   # Haiku sometimes sends null
+                    [QueryBrand(query=q, brand=str((branded.get(q.strip().lower()) or {}).get("brand") or "")[:200],
+                                product=str((branded.get(q.strip().lower()) or {}).get("product") or "")[:200]) for q in group],   # Haiku sometimes sends null
                     update_conflicts=True, unique_fields=["query"], update_fields=["brand", "product"])   # --relabel overwrites
                 done += len(group)
             self.stdout.write(f"batch {batch['id']}: {done} labeled")

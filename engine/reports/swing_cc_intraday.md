@@ -63,3 +63,50 @@ so a size cap would cut profit (-8.1 pt IS). Keep no size filter.
 Big bursts (> 3%) by bid: 0.7-1.0%: n 18, +1.4, 72% worthless, worst call -3.0; 1.0-1.5%: n 3, +3.2, all worthless;
 >= 1.5%: n 1, +3.5. After a > 3% burst a bid under 1% is roughly break-even with the only losing calls. Requiring
 bid >= 1% there would cut the tail for -1.4 pt IS, but has 4 calls and no OOS case: noted, not adopted.
+
+## Settlement realism and neighbours (`swing_cc_assign.py`, `swing_cc_assign.txt`)
+The rule above (earnings skipped) under three settlements. "wc" = worst change of one trade's return.
+
+| settlement / variant | IS n | IS sum | big | wc | OOS n | OOS sum | big | wc |
+|---|---|---|---|---|---|---|---|---|
+| cash shortcut (above) | 58 | +32.5 | 52->52% | -3.0 | 7 | +2.9 | 50->50% | -0.8 |
+| physical: shares called away at the strike | 58 | -1.9 | 52->49% | -14.5 | 7 | -5.3 | 50->48% | -5.9 |
+| buy back ITM at the 15:50 ask on expiry day | 58 | +24.1 | 52->51% | -5.3 | 7 | +2.7 | 50->50% | -0.7 |
+| buyback, bid >= 0.6% | 79 | +7.1 | 52->51% | -11.4 | 13 | -1.6 | 50->48% | -5.7 |
+| buyback, bid >= 0.8% | 46 | +34.9 | 52->52% | -2.4 | 6 | +2.1 | 50->50% | -0.7 |
+| buyback, RSI > 75 | 82 | +12.2 | 52->52% | -5.3 | 15 | +0.7 | 50->50% | -2.7 |
+| buyback, RSI > 80 | 52 | +22.2 | 52->51% | -5.3 | 6 | +3.5 | 50->50% | 0.0 |
+| buyback, RSI leg off | 43 | +19.6 | 52->51% | -5.3 | 3 | +2.5 | 50->50% | 0.0 |
+| buyback, 3 green bars | 41 | +14.0 | 52->51% | -5.3 | 6 | +2.2 | 50->50% | -0.7 |
+
+- Letting the shares get called away kills the overlay: the trade loses the rest of its run (the +20% target).
+  The edge needs the shares kept: buy back an ITM call before the close on expiry day.
+- Final rule: 2 green 1h bars and 0.20-delta 1-2 DTE call bid >= 0.8% of spot, or 1h RSI > 78; earnings windows
+  skipped; ITM on expiry day -> buy back at 15:50. IS +34.9 / OOS +2.1, big-win share unchanged in both, worst single
+  trade change -2.4. 0.6% is the cliff (OOS negative), so 0.8% keeps a margin.
+- Stack effect: simulated below (`swing_cc_stack.py`).
+
+## Early assignment and RSI-leg timing (`swing_cc_early.py`, `swing_cc_early.txt`)
+- Early assignment: no call of the final rule had an ex-dividend date inside its window with the call ITM at the close
+  before (Polygon dividends). Booked as assigned it would end the trade at the strike; zero cases, so IS +34.9 /
+  OOS +2.1 unchanged. The other early-exercise trigger (deep ITM, no extrinsic) is covered by the 15:50 buyback.
+- RSI > 78 leg alone (19 calls, cash shortcut): by sale hour 10:30 n 11 +2.4 (worst -0.8), 11:30 n 4 +1.7,
+  12:30 n 3 +1.1, 13:30 n 1 +0.2; by trade session 3: +0.8, 4: +0.9, 5+: n 15 +3.6. Positive everywhere, too few
+  calls to justify a timing filter: none added.
+
+## Inside the live stack (`swing_cc_stack.py`, `swing_cc_stack.txt`)
+stack_sleeve.py (stack_equity.csv + pullback10 sleeve funded from the stack), with the final rule's call P&L added to
+each trade's daily path from the settle day on (38 trades with calls, +37.0 pt summed). CAGR % / Sharpe / max DD %:
+
+| stack + sleeve | full 2020-03.. | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|
+| base (mid), w20% S5 | 45.95 / 2.41 / -10.98 | 48.78 / 2.58 / -5.95 | 42.36 / 2.21 / -8.89 |
+| + calls | 46.01 / 2.42 / -10.98 | 48.86 / 2.58 / -5.95 | 42.39 / 2.21 / -8.89 |
+| base (mid), w30% S5 | 46.99 / 2.43 / -10.98 | 50.11 / 2.58 / -6.04 | 43.06 / 2.24 / -8.89 |
+| + calls | 47.08 / 2.43 / -10.98 | 50.23 / 2.59 / -6.04 | 43.11 / 2.24 / -8.89 |
+| take 4x wait, w50% S10 (6 more rows in the txt) | 48.01 / 2.42 / -10.98 | 51.00 / 2.54 / -6.75 | 44.24 / 2.26 / -9.19 |
+| + calls | 48.17 / 2.43 / -10.98 | 51.26 / 2.55 / -6.65 | 44.26 / 2.26 / -9.19 |
+
+Every stack x sleeve row: CAGR +0.02..+0.26 pt, Sharpe equal or +0.01, max DD equal or slightly smaller, in both
+halves. Does not decrease profit anywhere; the gain is small (the sleeve holds each trade at 4-6% of the account).
+Caches: stack_equity.csv, earnings, dividends, fred, bars copied from other worktrees (EODHD answers 402).

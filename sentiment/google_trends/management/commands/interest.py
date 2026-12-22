@@ -17,7 +17,7 @@ class Command(BaseCommand):
 
     def handle(self, **opts):
         get = api.client()
-        fresh = date.today() - timedelta(days=7)
+        fresh = date.today() - timedelta(days=12)  # newest complete week is stored on a Monday 6-12 days ago
         done = dict(Interest.objects.values_list("term").annotate(Max("week")))
         brands = (set(Video.objects.exclude(main_brand="").values_list("main_brand", flat=True))
                   | set(QueryBrand.objects.exclude(brand="").values_list("brand", flat=True)))
@@ -30,7 +30,8 @@ class Command(BaseCommand):
                 self.stdout.write(f"stopped at {term!r}: {e}")  # 429: rate limited, next run continues
                 return
             # Google weeks start on Sunday; stored on the Monday like Video.week
-            new = {datetime.fromtimestamp(int(p["time"]), UTC).date() + timedelta(days=1): p["value"][0] for p in points}
+            new = {datetime.fromtimestamp(int(p["time"]), UTC).date() + timedelta(days=1): p["value"][0] for p in points
+                   if not p.get("isPartial")}  # current week: incomplete, stored once complete on a later run
             with transaction.atomic():
                 if new:
                     # each fetch is 0-100 of its own window's peak: put weeks older than it on the new scale via the overlap

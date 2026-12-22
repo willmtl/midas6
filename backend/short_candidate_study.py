@@ -33,7 +33,7 @@ def _shortstats(r, spy):
     lt = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     st = float(np.prod(1 + sr) - 1) * 100
     ssh = float(sr.mean() / sr.std() * np.sqrt(12)) if sr.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + sr); sdd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + sr); sdd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(long_total=round(lt, 1), vs_spy=round(lt - sp, 1), short_total=round(st, 1),
                 short_sharpe=round(ssh, 2), short_dd=round(sdd, 1), long_win=round((r > 0).mean() * 100, 1))
 
@@ -47,6 +47,8 @@ def build():
     print(f"Loading candles + {BENCH}...", flush=True)
     bench_daily = load_candles([BENCH])
     midx = _monthly_close(bench_daily).index
+    if len(midx) and bench_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(midx[-1]):
+        midx = midx[:-1]   # drop a trailing PARTIAL month (data ends before that month's last business day)
     spy_m = bench_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -96,15 +98,14 @@ def build():
             "falling_trap": sel(lambda t: bool(trap.loc[date, t]) and pd.notna(mom6.loc[date, t]) and mom6.loc[date, t] < 0),
             "shorted_expensive": sel(lambda t: pd.notna(short_pct.loc[date, t]) and short_pct.loc[date, t] >= 10 and pbv[t] >= pb_rich),
         }
-        ok = False
+        row = {}
         for k in profiles:
             rr = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in screens[k]]
             rr = [float(x) for x in rr if x is not None and np.isfinite(x)]
-            if rr:
-                port[k].append(float(np.mean(rr))); nnm[k].append(len(rr)); ok = True
-            else:
-                port[k].append(0.0); nnm[k].append(0)
-        if ok:
+            row[k] = (float(np.mean(rr)), len(rr)) if rr else (0.0, 0)
+        if any(n for _, n in row.values()):  # append only kept months, so port[k] stays aligned with spies
+            for k in profiles:
+                port[k].append(row[k][0]); nnm[k].append(row[k][1])
             spies.append(float(spr)); dts.append(ndate)
 
     spy_tot = round(float(np.prod(1 + np.asarray(spies)) - 1) * 100, 1)

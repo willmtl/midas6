@@ -42,7 +42,8 @@ def _stats(r, spy):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.concatenate([[1.0], np.cumprod(1 + r)])                  # base 1: a first-month loss is a drawdown
+    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), ann=round(ann, 1),
@@ -63,6 +64,8 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    if len(etf_m) and etf_daily[BENCH].index.max() + pd.offsets.BDay(1) <= etf_m.index[-1]:
+        etf_m = etf_m.iloc[:-1]                                       # data ends mid-month: drop the partial last month
     midx = etf_m.index
     spy_close = etf_daily[BENCH]["Close"]
     spy_m = spy_close.resample("ME").last().reindex(midx)
@@ -239,7 +242,26 @@ def build():
     exp = np.array([1.0 if spy_ma200_v[j] else 0.0 for j in valid])
     combo = conc_series * exp + (1 - exp) * RF_M
     a, s = clean(combo)
-    COMBO = {"recipe": f"{best_conc} + spy_200d_cash overlay", "stats": _stats(a, s)}
+    # The L1 pick above is chosen on the FULL sample (look-ahead) -> label it in-sample. Honest version:
+    # expanding walk-forward -- at each month k, pick the L1 cell with the best compounded return over months
+    # strictly before k (those returns are all realized by month k's rebalance date); first WF_MIN months unscored.
+    WF_MIN = 24
+    conc_all = {f"top{n}_{sch}": series_conc(n, sch) for n in (3, 5, 7, 10)
+                for sch in ("equal", "momentum", "cheapness", "inv_vol")}
+    wf, wf_picks = np.full(len(valid), np.nan), {}
+    for k in range(WF_MIN, len(valid)):
+        ok = np.isfinite(spy_series[:k])
+        pick = max(conc_all, key=lambda c: float(np.nansum(np.log1p(conc_all[c][:k][ok]))))
+        wf[k] = conc_all[pick][k]; wf_picks[pick] = wf_picks.get(pick, 0) + 1
+    wf_combo = wf * exp + (1 - exp) * RF_M
+    oos = np.arange(len(valid)) >= WF_MIN
+    COMBO = {"recipe": f"{best_conc} + spy_200d_cash overlay",
+             "stats": _stats(a, s), "stats_note": "IN-SAMPLE: concentration cell picked on the full sample",
+             "stats_same_window": _stats(*clean(np.where(oos, combo, np.nan))),   # in-sample pick, OOS window only
+             "walk_forward": {"stats": _stats(*clean(wf_combo)), "min_train_months": WF_MIN,
+                              "pick_counts": wf_picks,
+                              "note": "expanding window: each month's L1 cell picked on prior months only "
+                                      "+ spy_200d_cash overlay; scored on months after the first WF_MIN"}}
 
     base = _stats(*clean(core10))
 
@@ -323,7 +345,10 @@ def main():
         print(_line(k, v) + f"  off={v.get('months_risk_off')}", flush=True)
     print("\n-- COMBO --", flush=True)
     print("  recipe:", p["combo"]["recipe"], flush=True)
-    print(_line("combo", p["combo"]["stats"]), flush=True)
+    print(_line("combo (in-sample)", p["combo"]["stats"]), flush=True)
+    print(_line("combo IS same window", p["combo"]["stats_same_window"]), flush=True)
+    print(_line("combo walk-forward", p["combo"]["walk_forward"]["stats"]), flush=True)
+    print("   wf picks:", p["combo"]["walk_forward"]["pick_counts"], flush=True)
 
 
 if __name__ == "__main__":

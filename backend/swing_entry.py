@@ -82,7 +82,7 @@ def portfolio(entries, H):
         N[g[b:e + 1]] += 1
     p = pd.Series(np.where(N > 0, S / np.maximum(N, 1), 0), cal).loc["1999":]
     eq = (1 + p).cumprod()
-    return p.mean() / p.std() * 252 ** .5, (eq.iloc[-1] ** (252 / len(p)) - 1) * 100, (eq / eq.cummax() - 1).min() * 100, (N[-len(p):] > 0).mean() * 100
+    return p.mean() / p.std() * 252 ** .5, (eq.iloc[-1] ** (252 / len(p)) - 1) * 100, (eq / eq.cummax().clip(lower=1) - 1).min() * 100, (N[-len(p):] > 0).mean() * 100
 
 
 for H in HOLDS:
@@ -96,7 +96,7 @@ for H in HOLDS:
         late = x[yr >= 2010]
         per = "".join(f"{x[(yr >= a) & (yr <= a + 6)].mean():6.2f}" for a in (1999, 2006, 2013, 2020))
         print(f"{lab:<44}{len(x):>7}{x.mean():>7.2f}{np.median(x):>6.2f}{(x > 0).mean() * 100:>6.0f}{np.quantile(x, .1):>7.1f}"
-              f"{sh:>8.2f}{ann:>6.1f}{mdd:>8.1f}{inv:>6.0f}{len(x) / len(ST) / 26:>8.1f}{late.mean():>9.2f}       {per}")
+              f"{sh:>8.2f}{ann:>6.1f}{mdd:>8.1f}{inv:>6.0f}{len(x) / len(ST) / ((cal[-1] - pd.Timestamp('1999-01-01')).days / 365.25):>8.1f}{late.mean():>9.2f}       {per}")
 
 TS = (.05, .1, .2)
 ex = [(lab, *exits(*closes[t][1:2], *closes[t][3:], i, 21, -.1, TS)) for lab in ons[ST[0]] for t in ST for i in np.flatnonzero(ons[t][lab])

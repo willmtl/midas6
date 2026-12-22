@@ -20,7 +20,7 @@ def trail_exit(close, p, n):
             peak = close[k]
         if close[k] <= peak * (1 - TRAIL / 100):
             return k
-    return min(p + MAXH, n - 1)
+    return p + MAXH if p + MAXH < n else None    # still open at the data end -> dropped, not booked at the last bar
 
 
 tks = build_universe()
@@ -86,6 +86,8 @@ for tk, df in cd.items():
             'lead:RS-up OR accum': (pd.notna(rsup) and rsup > 0) or (ac == 2),
         }
         xi = trail_exit(close, p, n)
+        if xi is None:
+            continue
         ret = (close[xi] - close[p]) / close[p] * 100
         recs.append((gates, ret))
 

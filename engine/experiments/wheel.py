@@ -147,7 +147,7 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             qf = fquote(t, bt, sess[i + 1], short) if q is not None and q.ask >= pstop[0] * short["bid"] else None
             if qf is not None:
                 cash -= qf.ask * 100 * short["n"]; log.append((d, "stopped P"))
-                cool = max(cool, sess.index(short["exp_s"]) if pstop[1] else 0); short = None
+                cool = max(cool, int(np.searchsorted(sess, short["exp_s"])) if pstop[1] else 0); short = None   # exp_s past the data end -> len(sess)
         if take and short and short["right"] in take_rights and i + 1 < len(sess) and sess[i + 1] not in t.splits:
             q = quote(t, bt, d, short)
             qf = fquote(t, bt, sess[i + 1], short) if q is not None and q.ask <= take * short["bid"] else None
@@ -200,8 +200,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                         n = min(n, int((qcap if ncap == "q" else ncap) // (row.strike * 100)))
                     if n:
                         k = np.searchsorted(sess, row.expiration, side="right") - 1
+                        xe = pd.Timestamp(row.expiration)               # expiry past the data end: left open (marked), never settled at the last close
                         short = dict(right=right, strike=row.strike, expiration=row.expiration, n=n,
-                                     exp_s=sess[min(max(k, sess.index(f) + 1), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
+                                     exp_s=xe if xe > sess[-1] else sess[min(max(k, sess.index(f) + 1), len(sess) - 1)], bid=row.bid, spot=S[f], iv=row.iv, day=f)
                         cash += (row.bid + fill * (row.ask - row.bid)) * 100 * n; log.append((f, "sold " + right, row.strike, row.bid, row.expiration)); att["n"][f] = n
                         w = t.surface(f, "P", bt.rate[f]) if right == "P" and wing and wing[1].get(d, False) else None
                         w = w[w.expiration == row.expiration] if w is not None else []

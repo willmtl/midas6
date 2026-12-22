@@ -50,7 +50,9 @@ out = {"n": N, "base_computed": base["computed_at"], "alt_computed": alt["comput
 print(f"A/B deployed vs {TAG}  (NET monthly, same snapshot)  base@{base['computed_at'][:16]} alt@{alt['computed_at'][:16]}")
 print(f"{'window':16}{'base total':>13}{'alt total':>13}{'base CAGR':>11}{'alt CAGR':>10}{'base Sh':>9}{'alt Sh':>8}{'base DD':>9}{'alt DD':>8}")
 for k, (lo, hi) in windows.items():
-    m = (idx > lo) & (idx <= hi) if k != "FULL" and k != "H1" else (idx >= lo) & (idx <= hi)
+    # monthly_net is formation-labelled (label 2025-10-31 = Nov 2025 return), so windows include their
+    # start label; only H2 excludes `mid`, which H1 already holds.
+    m = (idx > lo) & (idx <= hi) if k == "H2" else (idx >= lo) & (idx <= hi)
     sb, sa = stats(b[m]), stats(a[m])
     out["windows"][k] = {"base": sb, "alt": sa}
     print(f"{k:16}{sb.get('total'):>12}%{sa.get('total'):>12}%{sb.get('cagr'):>10}%{sa.get('cagr'):>9}%"

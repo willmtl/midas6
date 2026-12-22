@@ -52,9 +52,14 @@ def main():
         w = np.array([wf, wb, wd]); w = w / w.sum()
         return df["flagship"] * w[0] + df["book2"] * w[1] + df["fda"] * w[2]
 
-    # inverse-vol (risk parity) weights
+    # inverse-vol (risk parity) weights. The static full-sample split is shown for reference only (look-ahead);
+    # the PIT arm re-weights each month from the expanding vol through the PRIOR month (equal weight in the 12mo warmup).
     vols = {c: df[c].std() for c in ["flagship", "book2", "fda"]}
     iv = {c: 1 / vols[c] for c in vols}; sv = sum(iv.values()); ivw = {c: iv[c] / sv for c in iv}
+    ivr = 1.0 / df.expanding(12).std().shift(1).replace(0.0, np.nan)
+    wpit = ivr.div(ivr.sum(axis=1), axis=0).fillna(0.0)
+    wpit[ivr.isna().all(axis=1)] = 1.0 / 3
+    ivpit = (df * wpit).sum(axis=1)
 
     arms = {
         "100% flagship": (1, 0, 0),
@@ -66,8 +71,9 @@ def main():
            "standalone": {c: stat(df[c]) for c in ["flagship", "book2", "fda"]}, "blends": {}}
     print(f"\n{'blend (F/B2/FDA)':>26} {'CAGR':>7} {'Sh':>5} {'DD':>7} {'total%':>13}  {'dCAGR':>7} {'dDD':>6}", flush=True)
     base = stat(df["flagship"])
+    arms["inv-vol PIT (expanding, prior month)"] = None
     for lab, w in arms.items():
-        s = stat(blend(*w)); res["blends"][lab] = {**s, "weights": w}
+        s = stat(ivpit if w is None else blend(*w)); res["blends"][lab] = {**s, "weights": w if w is not None else "pit"}
         print(f"{lab:>26} {s.get('cagr_pct'):>6.1f}% {s.get('sharpe'):>5.2f} {s.get('maxdd_pct'):>6.1f}% {s.get('total_pct'):>13,}  "
               f"{s.get('cagr_pct')-base['cagr_pct']:>+6.1f} {s.get('maxdd_pct')-base['maxdd_pct']:>+5.1f}", flush=True)
 
