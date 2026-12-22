@@ -14984,3 +14984,17 @@ SPY up >= 5% during the trade: 101 +7.5 73% | 44 +3.2 48%. SPY up >= 2% in the l
 SPY within 2% of its 1y high at day 21: 40 +1.6 | 17 -2.7. SPY above its 50d: 147 +4.1 | 71 +1.9; below its 50d: 223 +5.7 | 29 +5.2.
 Read: a SPY rally is no reason to hold on. A strong SPY during the trade helped before 2021 only; SPY near its high or just up
 2% on the week is worse in 2021+; holding on pays more when SPY is still below its 50d (washout again). Keep the day-21 exit.
+
+### 2026-12-22 Swing results by year 2019-2026 (daysize.pkl 4% day with std floor; letrun.pkl for 63-session holds)
+| year | SPY / QQQ | 4% day all: n, mean, win | vol >= 1.3x | all rules held 63d (n) | drop >= 40% held 63d (n) |
+|---|---|---|---|---|---|
+| 2019 | +31 / +39 | 2, +18.8, 100% | 0 | +23.2 (2) | +13.3 (1) |
+| 2020 | +18 / +48 | 74, +13.3, 91% | 72, +13.2, 90% | +28.1 (80) | +38.8 (16) |
+| 2021 | +29 / +27 | 5, +7.8, 80% | 5, +7.8 | -3.6 (5) | - |
+| 2022 | -18 / -33 | 43, +2.7, 65% | 22, +3.1, 77% | +5.3 (59) | +21.8 (18) |
+| 2023 | +26 / +55 | 10, +7.1, 100% | 8, +7.3 | +14.1 (11) | +76.5 (1) |
+| 2024 | +25 / +26 | 6, +0.7, 33% | 2, -4.2 | +3.3 (7) | +8.0 (2) |
+| 2025 | +18 / +21 | 21, +5.2, 81% | 18, +6.8, 89% | +24.6 (24) | +41.3 (5) |
+| 2026 | +8 / +9 | 7, +7.9, 86% | 5, +10.9 | +15.3 (7) | +14.3 (3) |
+Signals cluster in sell-offs (2020: 74, 2022: 43, 2025: 21). In the 2022 bear the trades stayed positive but small (+2.7%, 65%;
+volume filter 77%); the best years are the V-shaped recoveries (2020, 2025). 2021+ averages are mostly 2022 trades.
