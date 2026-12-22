@@ -45,6 +45,8 @@ def main():
             idx[k] = (tk, score)
 
     us = _eodhd_get("exchange-symbol-list/US") or []
+    if not isinstance(us, list) or not us:   # failed fetch would overwrite the map with a delisted-only subset
+        raise SystemExit("EODHD exchange-symbol-list/US fetch failed - not overwriting " + OUT)
     for r in us:
         tk = r.get("Code"); nm = r.get("Name"); typ = r.get("Type")
         if tk and nm:

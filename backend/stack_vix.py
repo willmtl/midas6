@@ -2,7 +2,9 @@
 import numpy as np, pandas as pd
 from stack_guard import r, X, bil, row
 
-v = X["^VIX"].shift(1)
+# r[t] is earned close t-1 -> close t, so w[t] is set at the t-1 MOC; VIX's t-1 close prints ~16:15
+# (after the MOC) -> the last value known at decision time is the t-2 close
+v = X["^VIX"].shift(2)
 
 
 def size(w, cost=.002):

@@ -38,7 +38,7 @@ if __name__ == "__main__":
             V[f"mix equity > its {L}d avg"] = (eq > eq.rolling(L).mean()).astype(float)
         V["SPY > 200d"] = (spy > spy.rolling(200).mean()).astype(float)
         V["QQQ > 150d"] = (qqq > qqq.rolling(150).mean()).astype(float)
-        V["VIX < 30"] = (vix < 30).astype(float)
+        V["VIX < 30"] = (vix.shift(1) < 30).astype(float)   # VIX close prints ~16:15: not known at the same close
         V["mix > 50d & vol target 30% max 1.5x"] = V["mix equity > its 50d avg"] * V["vol target 30% (max 1.5x)"]
         V["mix > 50d & vol target 25% max 1x"] = V["mix equity > its 50d avg"] * V["vol target 25% (max 1x)"]
         print(f"\n== {name if isinstance(name, str) else f'PIT{name} + POC playbook'}: CAGR DD sharpe 2018+ | 2018-19 | 2020-23 | 2024+")

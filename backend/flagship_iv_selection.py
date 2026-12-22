@@ -41,6 +41,8 @@ def main():
                     [p["ticker"] for p in months[i].get("picks", []) if p.get("ticker")]))
     all_tks = {t for _, _, ts in seq for t in ts}
     close = load_close(all_tks)
+    data_end = max(s.index.max() for s in close.values())
+    seq = [x for x in seq if x[1] <= data_end]             # exit past the data end -> unsettled (stale close), drop
     iv = {}
     for tk, d, v in OptionSnapshot.objects.filter(ticker__in=list(all_tks)).exclude(atm_iv=None
             ).values_list("ticker", "date", "atm_iv"):

@@ -36,7 +36,8 @@ def calendar():
                 continue
             cal[k] = sorted({(e["code"][:-3], e["report_date"]) for e in d.get("earnings", [])
                              if e["code"].endswith(".US") and e.get("actual") is not None})
-            json.dump(cal, open(fp, "w"))
+            if m + pd.offsets.MonthEnd() < pd.Timestamp.now(tz="America/New_York").tz_localize(None).normalize():
+                json.dump(cal, open(fp, "w"))            # never cache an unfinished month (later prints would be lost)
             print(k, len(cal[k]), flush=True)
         if k not in cal:
             sys.exit(f"calendar {k} still failing")

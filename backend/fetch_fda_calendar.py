@@ -43,6 +43,9 @@ def parse(html):
 def main():
     html = urllib.request.urlopen(urllib.request.Request(URL, headers=HDR), timeout=40).read().decode("utf-8", "ignore")
     rows = parse(html)
+    if not rows:      # page layout change / outage: don't wipe the saved calendar + BacktestResult
+        print("parsed 0 RTTNews rows -> keeping existing calendar, nothing written", flush=True)
+        return
     today = max((c for c in Candle.objects.filter(ticker="SPY", interval="1d").values_list("date", flat=True)), default=None)
     today = today or dt.date(2026, 9, 20)
     print(f"parsed {len(rows)} RTTNews calendar rows | today={today}", flush=True)

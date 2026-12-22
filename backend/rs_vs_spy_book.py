@@ -93,10 +93,15 @@ def main():
     print(f"names with monthly closes {len(cols)}", flush=True)
 
     # PIT mktcap for cap-bucketing
+    from pit_fundamentals import repaired_avail_dates
+    fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0)
+                           .values_list("ticker", "period_end", "avail_date", "shares_outstanding")), columns=["tk", "pe", "ad", "sh"])
     frs = defaultdict(list)
-    for tk, ad, sh in FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-        if ad and sh:
-            frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+    for tk, g in fr.groupby("tk", sort=False):   # raw avail_date can be <= period_end (look-ahead): repair per ticker
+        g = g.dropna(subset=["pe"])
+        for ad, sh in zip(repaired_avail_dates(g["pe"], g["ad"]), g["sh"]):
+            if pd.notna(ad) and sh:
+                frs[tk].append((pd.Timestamp(ad).value, float(sh)))
     shares_m = {}
     for tk in cols:
         pts = sorted(frs.get(tk, []))

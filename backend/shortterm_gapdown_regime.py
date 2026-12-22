@@ -37,7 +37,7 @@ def robust(fn, tries=6):
 def main():
     candles = pickle.loads(CACHE.read_bytes())
     mkt = robust(lambda: load_candles(["SPY", "^VIX"])) or {}
-    spy = mkt["SPY"]["Close"]; vix = mkt["^VIX"]["Close"]
+    spy = mkt["SPY"]["Close"]; vix = mkt["^VIX"]["Close"].shift(1)   # VIX close prints ~16:15, after the MOC entry: use prior close
     spy200 = spy.rolling(200).mean(); spy_ret = spy.pct_change()
     print(f"{len(candles)} tickers; VIX {vix.index.min().date()}..{vix.index.max().date()}", flush=True)
 
@@ -131,8 +131,8 @@ def main():
               f"| CAGR@10 {r['cagr_10bps']}% DD@10 {r['maxdd_10bps']}%", flush=True)
 
     payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "total_entries": len(ev), "results": out,
-               "caveat": "Regime measured at entry-day CLOSE (VIX close / SPY vs 200sma / SPY day ret) — known "
-                         "when entering MOC, no look-ahead. Nightly equal-weight net, flat spread cost. VIX-scaled "
+               "caveat": "Regime measured at entry-day CLOSE (SPY vs 200sma / SPY day ret, MOC convention) and "
+                         "PRIOR-day VIX close (VIX settles ~16:15, after the MOC entry). Nightly equal-weight net, flat spread cost. VIX-scaled "
                          "sizes exposure = clip(target/VIX,0,1), idle capital=0. 1-night holds ~survivorship-insensitive."}
     try:
         from core.models import BacktestResult
