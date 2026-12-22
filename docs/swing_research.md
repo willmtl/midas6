@@ -2998,3 +2998,19 @@ Verdict:
 | 5 sessions | 0.8% | no / yes | 119 / 94 | -171.6 / -169.5 | -19.4 | 34 / 31 | -39.5 / -39.3 | -10.0 / -11.6 |
 
 (5 sessions at 1.2% / 1.6% not run: the job hit its timeout.) Longer expiries give a strong move more time to cross the 0.20-delta strike. The 2-green burst pauses for a day or two, not a week. Refuted: keep 1-2 DTE.
+
+## Covered calls: 2 or 3 green 4h bars as the only trigger (2026-12-22)
+
+`swing_cc_h4.py`: 0.20-delta 1-2 DTE call sold at the next 1h bar close after 2 or 3 green 4h bars, the 1h triggers off, buyback settlement. Missing chains fetched. Sum of trade-return changes, pt (no skip / skip sales once the trade is up >= 10%):
+
+| Trigger | Bid floor | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|---|
+| rule (1h 2 green or RSI > 78) | 0.8% | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| h4 2 green | none | 200 / 153 | -36.6 / -43.8 | -11.8 | 96 / 78 | -5.7 / +2.5 | -5.8 |
+| h4 2 green | 0.5% | 73 / 58 | -13.0 / -11.9 | -9.8 | 19 / 16 | -5.8 / -6.0 | -4.8 |
+| h4 2 green | 0.8% | 16 / 13 | -3.3 / -7.2 | -9.1 | 0 | 0 | 0 |
+| h4 3 green | none | 86 / 74 | -20.6 / -24.5 | -7.9 | 68 / 51 | -17.6 / -10.5 | -7.6 |
+| h4 3 green | 0.5% | 28 / 26 | -5.3 / -2.9 | -5.2 | 12 / 9 | -6.2 / -6.4 | -4.8 |
+| h4 3 green | 0.8% | 11 / 9 | -6.6 / -9.4 | -9.1 | 0 | 0 | 0 |
+
+Every 4h variant loses money IS, and all but one lose OOS. A run of green 4h bars spans one or two days of rally, and that momentum tends to continue into the next 1-2 days. Two green 1h bars is a short burst that pauses. Refuted: the trigger has to be 1h.
