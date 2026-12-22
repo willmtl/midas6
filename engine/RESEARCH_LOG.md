@@ -14943,3 +14943,17 @@ trades seeing -10% on the way. The 10-20%+ moves come from the deepest crashes (
 within 63 sessions since 2021, but n 22 and they carry the worst single trades (-62%).
 TODO (other machine, PIT): 42 / 63-session holds and a +10% / +15% target in the N=10 cash-switch portfolio, by rule; and whether
 the RSI-first-25 rule deserves a longer hold than the 4% rules.
+
+### 2026-12-22 TODO (later): Renko charts for the swing playbook (requested; not started)
+Renko bricks ignore time and small moves: a new brick only when price moves one brick size past the last brick.
+Brick size: fixed % (1%, 2%, 3% of price) and ATR(14) x {0.5, 1, 2}; build from closes and, separately, from highs/lows.
+1. Entry: on WATCH stocks (2nd-dip divergence, drop -20..-50%), buy the next open after N up bricks in a row (N = 1, 2, 3) or after
+   the first up brick following K+ down bricks (a Renko reversal); compare with the 2% / 3% / 4% up-day signals and their
+   volume >= 1.3x versions (daysize / smallday).
+2. Exit: hold until K down bricks in a row (K = 1, 2, 3), vs the +20% / 21-day rule; also as a trailing exit on the deep-crash
+   rule (RSI first < 25), where moves run +20-40% over 2-3 months.
+3. Filters: volume on the brick-forming day, Renko RSI / Renko moving-average cross on the brick series.
+4. Report per trade (n, mean, win, <= -10%, p5, worst), share reaching +10 / +20%, days held; ST 1999-2020 | 2021+, then PIT 2018+
+   N=10 cash-switch portfolio. Pass: beats the playbook in both periods with no deeper drawdown.
+Data: daily bars are enough for close-based bricks (can run here on Yahoo); high/low bricks need intraday bars to know the order
+of high and low within a day (Polygon 5-min, other machine).
