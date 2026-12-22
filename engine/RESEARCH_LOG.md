@@ -14583,3 +14583,20 @@ Follow-up to (147), where nothing predicted QQQ vs SPY. Yahoo 2004+, target = be
 - Rare 2.5-sigma episodes (18 since 2006): no detector beats the 6.8% base rate in precision. The detectors forecast a wider spread, not a specific episode.
 - Not tested: QQQ vs SPY options skew (no cached chains; ThetaData terminal down).
 Use, all three pairs: forecast size, not direction. Stock: earnings in 10 sessions / corr break (147). QQQ vs SPY: combo above. Confirm direction once started with residual |z| > 2. Live 2026-12-22: combo off; QQQ/SPY 10d residual z +1.0.
+
+### 2026-12-22 Stocks that hold up on a QQQ -2% day (one-day asymmetric beta) (scratchpad holdup.py, Yahoo)
+User question: QQQ -2%, MSFT only -0.3%: does that relative strength mean anything? 48 large caps (Nasdaq-100 leaders + JPM XOM
+KO JNJ WMT PG UNH HD; today's survivors), 2001+. 583 QQQ <= -2% days, 14,412 stock-days with 252d beta >= 0.7 (lagged).
+"Held up" = stock return >= 1/4 of QQQ's (11% of cases); "green" = stock up that day (968). Compared with the same day's other
+names (fell with QQQ), so the market path cancels. Halves <= 2012 / 2013+, t over event days. Excess = beta residual vs QQQ.
+| signal | next 1d | next 5d | next 21d |
+|---|---|---|---|
+| held up, raw | -0.36 / +0.03 | **-0.74 / -0.73 (t -2.4 / -2.1)** | -1.41 / -0.62 |
+| held up, beta excess | -0.34 / +0.03 | -0.75 / -0.59 (t -2.5 / -1.8) | -1.31 / -0.36 |
+| green on the day, raw | -0.42 / +0.32 | -0.50 / -0.50 | -1.22 / -0.31 |
+Read: the opposite of "relative strength persists". Names that held up lag the ones that fell by ~0.7 pts over the next week
+(catch-up / short-term reversal); only the raw 5d passes, the excess version misses (t -1.8 in 2013+). Not a buy signal for the
+held-up name; at most a weak tilt toward the names that fell. Agrees with earlier work: up/down beta asymmetry does not persist
+(2026-12-15 updown_beta_study: asym rank corr +0.03; top-asym names down-capture 133 next month), asymmetric beta in dip picks
+refuted (2026-12-19), residual drift z > 2 does not continue (147). Divergence size is predictable (earnings within 10 sessions,
+corr break) but direction is not. Caveat: survivor universe (flatters the fallers' rebound).
