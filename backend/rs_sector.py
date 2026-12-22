@@ -32,7 +32,7 @@ for name, (a, b) in LOOK.items():
 
 now = pd.DataFrame({n: rel(m.shift(b) / m.shift(a) - 1).iloc[-1] * 100 for n, (a, b) in LOOK.items()})
 now.insert(0, "sector", [SEC_OF[t] for t in now.index])
-print(f"\nnow ({m.index[-1].date()}, last month partial): return vs sector %, sorted by 12m skip last 1m")
+print(f"\nnow ({m.index[-1].date()}, last complete month): return vs sector %, sorted by 12m skip last 1m")
 print(now.sort_values("12m skip last 1m", ascending=False).round(1).to_string())
 
 # beat the sector for 6 months, then lost ground last month: does the lead come back?

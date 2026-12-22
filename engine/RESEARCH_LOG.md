@@ -13534,3 +13534,41 @@ Left: vrp terciles full-sample (descriptive); top10_dip BEST picked on full-samp
 - amplifier rev_yoy uses pct_change(12).
 - Labels fixed (price-only, not TR): dividend_basis_study, etf_flow_study and defensive_sleeve_study. earnings_predict deciles are full-sample.
 - Left, live/celery: deep_pool_study DD (run_deep_pool), weak_combo.stats DD. Also left: dd_trade score thresholds fitted on the full sample.
+
+## (65) 2026-12-22 bug sweep: never-swept backend files, batches r4-r7
+
+52 backend files fixed. Nothing was rerun, so any printed numbers in these files' reports are stale.
+- Max DD missing the 1.0 starting base: fixed in about 30 files, including ttt_common.metrics (used by every ttt_* study), regime4.row (also used by regime5/6/7), sharpe3, stack_guard, si_book, sortino_clean_backtest, sortinorsitechnique, swing_entry and switch_books.
+- swing_portfolio.sim (also used by swing_pit): the slot and cash freed at day d's close were reused at day d's open, allowing N+1 positions. Entries at the open are now processed before exits.
+- Look-ahead:
+  - swing_pit sized positions using the entry day's close; it now uses the signal close.
+  - sharpe3 rounds 18-19 used full-sample vol scaling.
+  - short_volume_study cut quintiles on the full sample.
+  - ttt_39 used recoveries completed after the current episode started.
+  - ttt_35 multiplied today's split-adjusted close by as-filed shares; shares are now scaled by the future split factor.
+- Timing:
+  - price_action_exit took the slot one day early on close entries.
+  - sortinorsitechnique exited at the same close as the exit signal; its flagship correlation was off by one month.
+  - The sortino_clean_backtest benchmark started one day late.
+  - qqq_weak_hold and rsi14_vs_rsi2 windows now start at the prior close.
+- Partial Dec 2026 month (booked as a full month): dropped in about 14 studies (value_*, v2_stack, turnover_misstilt, stock_*, stop_tp, top5_concentration, survivorship_trade_log, rsi_crossover_test, seasonality_tilt, sector_bottom_backtest, sector_pe_bottom_scan, si_book).
+- strategy_covered_overlay: trades still open at the data end are skipped.
+- Pairing: short_candidate_study and short_interest_standalone_study paired returns with the wrong SPY month.
+- Other fixes:
+  - survivorship_usca_delist missed mid-month delistings.
+  - stock_transition put NaN names into quadrants.
+  - ttt_23 turnover per year used the wrong year count.
+  - ttt_46 counted expired trades wrongly.
+  - ttt_68 rv distortion was biased about 5%.
+  - sector_bottom_backtest bootstrap was off by one.
+  - short_volume_study now uses delisting-aware returns.
+- Left, live/celery (needs user OK):
+  - strategy_g.py (run by api/views): partial-month fwd and unbased DD.
+  - v2_strategy.py (celery): partial month and DD.
+  - return_lab.py (celery): DD and in-sample concentration pick.
+  - sortino_dd_scanner.py (via _sortino_cross_scan, celery): union calendar, same-bar fills, DD.
+  - deep_pool_study (r0-r3 left item).
+- Left, research files:
+  - target_rules window base.
+  - switch_books partial-period extremes.
+  - stock_* ni.shift(4) on monthly panels (flagship convention).

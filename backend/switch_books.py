@@ -29,7 +29,7 @@ def run(pick, cost=.002):
 
 def stats(r):
     e = (1 + r).cumprod()
-    return (e.iloc[-1] ** (252 / len(r)) - 1, (e / e.cummax() - 1).min())
+    return (e.iloc[-1] ** (252 / len(r)) - 1, (e / e.cummax().clip(lower=1) - 1).min())   # base 1 = the prior close
 
 
 def trail(books, k, f="ret"):
