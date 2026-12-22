@@ -14842,3 +14842,19 @@ Live check 2026-12-22 (Yahoo chain): MSFT 457, IV 0.30-0.31 near the money for J
 the model average because MSFT is calmer than the typical signal stock); Jan 29 expiry includes the Jan 27 report (IV 0.37-0.42).
 TODO (other machine, ThetaData single-stock chains): rerun with real quotes at the entry open and exit (5/15% and 10/20% spreads,
 expiry just past day 21 and before earnings), PIT list 2018+, portfolio N=10.
+
+### 2026-12-22 Weekly rolled protective puts vs one 30-day put on the 4% swing trades (scratchpad protweekly.py; same MODEL)
+Weekly = 7-day put / spread bought every 5 sessions with the strike set off the current price (roll), sold at the next roll or exit.
+| | mean / p5 / worst 1999-2020 | mean / p5 / worst 2021+ | total premium (% of price, 99-20 / 21+) |
+|---|---|---|---|
+| none | +5.40 / -19.5 / -41.3 | +4.62 / -9.6 / -17.9 | |
+| 30d put 5% OTM | +1.84 / -13.2 / -24.2 | +0.68 / -9.6 / -17.6 | 7.0 / 5.0 |
+| 30d spread 5/15% | +4.31 / -12.8 / -33.5 | +2.76 / -7.4 / -11.8 | 2.9 / 2.6 |
+| weekly put 5% | +0.29 / -19.3 / -51.1 | -0.15 / -13.6 / -32.3 | 8.7 / 6.2 |
+| weekly put 3% | -0.30 / -17.8 / -48.8 | -1.22 / -14.1 / -29.7 | 11.0 / 8.4 |
+| weekly spread 5/15% | +2.49 / -16.9 / -32.1 | +1.09 / -10.5 / -23.8 | 5.9 / 4.9 |
+| weekly spread 3/10% | +3.16 / -15.3 / -35.3 | +1.28 / -9.1 / -18.7 | 6.1 / 5.6 |
+Read: rolled weeklies cost MORE in total (3-4 premiums, nothing left to sell at exit) and protect LESS (each covers only a drop inside
+its own week; a steady slide of 2-4% a week is never paid). The 30-day 5/15% spread off the entry stays the best protection.
+Live 2026-12-22, MSFT 457.6 (IV ~0.31): 6-day 435 put ask 0.45 (0.10%), 9-day 1.60; Jan 22 430 put ask 6.05 (1.3%). Weeklies look cheap
+per contract on calm names because a 5% move is ~1.2 weekly sigma, i.e. rarely paid; the model average uses signal stocks' 60-80% vol.
