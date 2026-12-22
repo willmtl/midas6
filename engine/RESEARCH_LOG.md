@@ -13970,3 +13970,13 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - Base fixes: wheel_delta_bench DD clip; wheel_delta_tranche, wheel_flag_anchor 1.0 base; wheel_expiry_roll 2021+ from 2020-12-31. wheel_equity_mom docstring.
 - Left: wheel.py stats "2023+" half has no 2022-12-30 base (shared helper); flagship-mix picks with ret None dropped (basket_ret convention); wheel_gates10 VIX/VXN/VXV at the close (by design); wheel_earn_hedge idea7 docstring.
 - Stale until rerun: wheel_crash_take (window edges, placebo p, walk-forward, take-vs-hold), wheel_delta_volrise (any "low delta loses"), wheel_expiry_roll 2021+ column, wheel_extra_put_real section-4 CI/p, small CAGR/DD in wheel_delta_bench/tranche/flag_anchor.
+
+## (92) 2026-12-22 bug sweep: engine/experiments ex_11 (wheel_flag_* copies)
+Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only partly.
+- Short IWM hedge was price-only (adj_close split-only), so the short never paid dividends; now total_return. Hedged numbers in band_cost, borrow, callhedge, ddlev, drift*, dte_unh, hedge_beta, hedge_lev (feeds hedge_tail), hedge_boot, hedge_sector were OVERSTATED by ~1.2-1.5%/yr x hedge exposure. hedge_sector sector-ETF shorts also total return.
+- Turnover costs 2016..Feb 2020 were all charged on the first wheel session (log 48 fix not copied): cap33/50, capr33/50, conv1/15/3/4/6/8, drift_nohl, drift_placebo, drift_sameexpo, droplow_cash/hedge/redis.
+- Drifted weights divided by the basket return instead of the held weights' return (as drift.py does): cap*, capr*, conv*, droplow_*.
+- capr33/capr50: new picks were not capped (a lone new pick took the whole free share); now fill().
+- boot: block bootstrap never drew the last block. 1.0 equity base: gold, grid, haircut, band_cost, drift*, hedge_sector.
+- Left: band_cost docstring "never" variant; callhedge books monthly call P&L on month end (documented); flagship pick returns price-only (log 47).
+- Stale until rerun: every script above; cap/conviction/drop-low verdicts can move; IWM h 1.0 hedged 80/20 figures quoted from borrow/ddlev/hedge_lev/hedge_boot are too high.
