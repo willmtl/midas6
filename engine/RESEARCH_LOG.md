@@ -13676,3 +13676,22 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
   - etf_flow_study load_flow_shares still reads raw shares_out.
   - Missing Polygon days collapse into one dated flow.
   - Importing sortino_dd_scanner in the container fails because studies.py cannot create /app/.data/studies, so it is untested on real data.
+
+## (68) 2026-12-22 bug sweep: remaining fetcher, sentiment and study fixes
+- api/tasks.py compute_equity_curve (~3133) and the gq() helper (~2448): the $300M mcap gate used as-reported shares x split back-adjusted close, so names that split later looked 1/N as large and were dropped. Now uses the as-traded close (price_basis._future_split_factor). Returns still use the adjusted close. The $5 price floors still use the adjusted close (not changed).
+- fetch_delisted_fundamentals: total_debt fell back to netDebt (debt minus cash, can be negative). New _gross_debt: shortLongTermDebtTotal, then LT+ST debt (like the live loader), then max(netDebt+cash, 0).
+- fetch_fred: the summary counted every SERIES and said "backfill" in --probe mode. It now counts the series actually returned and labels probe mode.
+- news_llm_category: the off-ticker flag matched "no"/"n" anywhere in the reply. It now reads the Y/N slot. Docstring fixed (resumes on local_rating IS NULL).
+- etf_flow_study / flow_accel_study load_flow_shares: shares_out is as-traded, so a split looked like an inflow. Now x the future split factor.
+- mag7_rotation: "sold"/"exit" events were logged on the signal day, not the fill day. Expiries after the data end are now left open (_exp_s) instead of settled, so no fake assigned/called events. Equity is unchanged. book_chart reads the signal from prev(day).
+- wheel_earn_weight: the PLTR join back-fill took a not-yet-public filing weight. New weights(pit=True) for the study, gap_who and mega_shock_qqq. diary (descriptive, live) keeps pit=False.
+- sentiment fetchers:
+  - query_brands: answer lookup now uses strip().lower(); the poll loop retries on URLError.
+  - brands.spread: position and length both come from t.lower().
+  - spike_why.related: data-shape errors are stored as empty, not retried forever.
+  - history: direct mode stops only on 429; other HTTP errors skip the week.
+  - interest: Google's isPartial current week is not stored, and the fresh window is 12 days.
+  - brand_tickers docstring: 20 brands per request.
+  - 7 sentiment tests pass.
+- Not changed: the `ni > ni.shift(4)` trap guard on monthly panels. It is intentional ("~2 quarters ago", profitability_guard_study.py:94) and in the live flagship (survivorship_smallcap_study:1073, return_lab:86). About 100 studies copy it. A YoY version (shift(12)) would have to change everywhere together; needs user approval.
+- Reruns not done: the etf_flow/flow_accel studies (the split cache in the worktree container is empty) and any book reports.

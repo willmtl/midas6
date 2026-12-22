@@ -1,4 +1,4 @@
-"""Map labeled brands to the US-traded parent company over time, since 2004 (one sync request per 50 brands).
+"""Map labeled brands to the US-traded parent company over time, since 2004 (one sync request per 20 brands).
 
 Opus, not Haiku: Haiku got many parents and acquisition dates wrong (Yahoo -> AABVF, Chivas -> PDD, Planters -> KHC).
 """

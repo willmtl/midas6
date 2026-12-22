@@ -34,10 +34,15 @@ def related(s):
             w = api.widgets(get, s.query, f"{s.week - timedelta(days=7)} {s.week + timedelta(days=13)}").get("RELATED_QUERIES")
             if not w:
                 return {"top": [], "rising": []}   # too few searches for related queries
-            top, rising = get("widgetdata/relatedsearches", req=json.dumps(w["request"]), token=w["token"])["default"]["rankedList"]
-            return {k: [[x["query"], x["formattedValue"]] for x in v["rankedKeyword"]] for k, v in (("top", top), ("rising", rising))}
-        except Exception:   # blocked or dead proxy IP: next IP
+            d = get("widgetdata/relatedsearches", req=json.dumps(w["request"]), token=w["token"])
+        except (OSError, ValueError, KeyError):   # blocked or dead proxy IP (error, HTML or no widgets): next IP
             time.sleep(2)
+            continue
+        try:
+            top, rising = d["default"]["rankedList"]
+            return {k: [[x["query"], x["formattedValue"]] for x in v["rankedKeyword"]] for k, v in (("top", top), ("rising", rising))}
+        except (KeyError, TypeError, ValueError):   # answer of an unexpected shape: a new IP won't change it, don't retry forever
+            return {"top": [], "rising": [], "error": "unexpected shape"}
     return None
 
 

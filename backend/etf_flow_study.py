@@ -39,7 +39,9 @@ def load_flow_shares(tickers, midx):
     df = pd.DataFrame(list(rows))
     df["date"] = pd.to_datetime(df["date"])
     piv = df.pivot_table(index="date", columns="ticker", values="shares_out", aggfunc="last").sort_index()
-    return piv.resample("ME").last().reindex(midx).ffill(limit=2)
+    sh = piv.resample("ME").last().reindex(midx).ffill(limit=2)
+    sp = price_basis.load_splits()   # shares_out is as-traded: x later splits so a split is not a fake inflow
+    return sh.apply(lambda c: c * price_basis._future_split_factor(sp.get(c.name) or {}, midx).values)
 
 
 def _perf(r, spy):
