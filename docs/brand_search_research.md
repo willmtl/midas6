@@ -96,6 +96,23 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
   viral_meme, seasonal, other. The study then shows reason as a trait.
 - EODHD news by ticker: nothing for CMG 2015-11 or RT 2009-03; AMC 2021-01 only generic headlines. Not usable before ~2018.
 
+## What the successes have in common (`brand_successes.py`, 2026-12-22, after relabel + brand_tickers)
+Report `engine/reports/brand_successes.txt`. 11,108 events with 60d data (last spike week 2026-09-14: later ones lack
+60 trading days), 10,650 with 180d. Success = vs SPY >= +20%, failure <= -20%. Edge = success % - failure %, per period.
+- 60d: success 9.8%, failure 9.6%, median -0.8%. 180d: 19.1% / 22.1%, median -2.4%.
+- Period dominates: before 2016 edge +3.1 (60d) / +4.7 (180d); 2016+ -2.5 / -10.6. Almost every trait is positive
+  before 2016 and negative after: no trait other than hindsight EPS holds in both halves at 180d.
+- Successes come with failures: volatility Q5 21.1% succ / 22.0% fail; Q1 calmest 2.5 / 1.7. Price < $5: 27.8 / 16.5
+  (edge +22.2 before 2016, -6.4 2016+). Momentum Q1 worst and Q5 best both 13-15% each way. Pure plays 12.3 / 13.0.
+  The successes are wild, cheap names, not better ones.
+- Consistently negative both periods: price > $100 (edge -3.8 / -3.9 at 60d, -8 / -13 at 180d); query words
+  'airlines', 'flight', 'status' (outages/delays).
+- Positive both periods (60d only, small n): words 'com' (138), 'recall' (73), 'menu' (144), 'login' (79); EPS beat
+  next report (hindsight, not tradable) +5.6 / +2.4; EPS miss 2016+ -11.7.
+- Repeat winners NFLX 17, ANF 13, NTDOY 12, AAPL 11, AMZN 11: big-name volatility, not a pattern.
+- Verdict: no tradable trait. Reason (why people searched) pending: first `spike_why` run hit the stack restart
+  (`failed to resolve host 'db'`); rerunning.
+
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy
   route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired

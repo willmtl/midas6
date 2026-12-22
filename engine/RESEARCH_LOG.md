@@ -13248,6 +13248,7 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
 - **Round 16: feasibility proxy for the blocked ETF wheel basket** (underlyings' daily returns, yfinance). Corr with the stack all / OOS: SLV .13/.09, USO .05/.01, EEM .35/.37, FXI .20/.18, EWZ .21/.16, GDX .13/.12, EFA .35/.34, XLE .16/.08; equal-risk basket of the 14: .33 / .32. Calibration: XLE wheel corr .10 vs underlying .16.
   - Math: to lift the round-4 pick (OOS 2.53) to 3, a stream at corr .2 needs Sharpe 2.09; at corr .05 (commodity subset USO/UNG/SLV/GDX/FXE) 1.74. Single wheels run S0.5-1.05 and the commodity names cluster (USO/XOP/XLE, SLV/GDX), so roughly 3 independent bets: a basket at ~1.4 at best. The ETF wheel basket is very unlikely to reach 3 even once the key works.
 
+- **Brand spike success traits (2026-12-22):** `engine/experiments/brand_successes.py`, report `engine/reports/brand_successes.txt`, details `docs/brand_search_research.md`. 60d succ/fail 9.8/9.6%, 180d 19.1/22.1%. Edge (succ-fail) before 2016 +3.1, 2016+ -2.5 (180d +4.7 / -10.6): period dominates. Successes = high volatility / < $5 names that fail as often. Negative both periods: price > $100, 'airlines'/'flight' queries. No tradable trait; reason trait pending spike_why.
 ## (56) 2026-12-22 TODO run (ThetaData list + untested ideas), part 1
 - FRED times out from the stack network. `engine/experiments/_fred_seed.py` seeds the data.fred() cache: DTB3 from ^IRX, VIX/VXN from Yahoo, DEXCAUS from CAD=X, CPIAUCSL from the DB. Delete engine/.cache/fred/ to use the real series. The backend image lacks exchange_calendars: install it with `pip --no-deps --target`.
 - Expiry buffer (`reports/expiry_buffer.md`): QQQ 5-min bars, 15:45->16:00 return, 1711 sessions from 2020-03.
@@ -13352,3 +13353,17 @@ Full table: `engine/reports/analyst_trend.md`.
   - trend_stock_studies insider ffill forever; ground_earnings guidance look-ahead, "inline", revenue_actual; seq_fundamental_study survivorship; sector_holdings overlay mismatch; market_regime / rates entry_date; studies.py labels.
   - SPY-overlay local stats() start equity on day 1 (includes that day's return).
 - test_stock_drawdown can't run under deck-stack exec (/app/.data/studies PermissionError, file not mounted). Not rerun.
+
+## (59) 2026-12-22 Bug-sweep reruns (entries 32-55): no verdict changes
+- Flagship pharma fix (IDNA/GNOM) does nothing: old and new pharma sets give the same monthly returns. The MICRO_PHARMA_MIN gate never binds.
+  Fresh flagship 72.8/1.87/-20.8 (log said 73.5/1.92/-18.6). Sortino 6.58, Omega 4.93, ex-top3 CAGR 58.9.
+  IS 70.2/1.62 (Omega 4.23, ex-top3 39.8); OOS 109.4/2.49/-10.2 (Omega 7.48, ex-top3 71.1).
+- Adaptive config 62.8/1.41/-41.0 vs deployed 58.8/1.38/-39.4. The drift comes from other code changes, not the fix.
+- flagship_dip_add is still a candidate: 10%+0.5 81.3/1.97/-18.5 vs base 71.1/1.85; Sharpe IS 2.19 vs 2.01, OOS 1.79 vs 1.72.
+- flagship_news_tilt is stronger in-sample: +6.43 vs +2.12, t 1.90, p 0.032 (was p 0.077). The OOS refutation still stands; re-check with flagship_8k.
+- chs reverse veto: 2021+ 1.71 to 1.92, 2016-20 1.99 to 1.77. Still fails the first half.
+- Refuted results stay refuted: akbas, ratings, kw, insider_sell, tp_limit, idle_half, beta_hedge, cross_asset_tsmom, analyst_ratings, bb_rsi_mag7. Moves were 0.05 Sharpe or less.
+- Option and wheel scripts have no chain_1550 cache. They fell back to 16:15 EOD, so final wheel 31.2/1.83 became 25.9/1.55. That is the quote basis, not a fix, so these are invalid.
+  Rerun them with ThetaData and QUOTE=15:50: wheel, stack_put_hedge, wheel_knob_edges, morning_pm, stack_*.
+- Details: engine/reports/bugfix_reruns.md
+- VXVCLS (VIX3M) added to _fred_seed.py: stack_iter_check reads it through wheel_overlay_grid.
