@@ -14002,3 +14002,12 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Left (minor): batch16 hyg_test unlagged VIXCLS / price-only HYG (OLS controls only); batch16b oil TLT price-only threshold; callearn 2-day window; replay INIT omits long/cool (same for both arms); ideas10 frontier clamp outside 0.6-1.6x; batch8b possible KeyError past data end; batch8c bwb open position marked at intrinsic at the end; batch12 payout sized off exit equity.
 - Stale until rerun: batch16b gamma hedged rows (`python -m engine.experiments.wheel_ideas_batch16b gamma`); batch7 tmr gap diagnostics (optional).
 - 43/45 files clean.
+
+## (96) 2026-12-22 bug sweep: engine/experiments ex_15 (wheel_s*-wheel_v*, wiki_views)
+- Leverage frontier clamp (1.0-2.0x in np.interp) mis-stated edges of overlays whose drawdown is shallower than 1.0x. Widened to 0.5-2.5x in wheel_struct_overlay (all gated ratio/BWB/jade overlay edges) and wheel_ten_checks frontier() (spread, spread2, fly, stress, corr).
+- Look-ahead: FRED VIXCLS/VXVCLS now .shift(1) in wheel_vixts (all backwardation/contango rows) and wheel_stress_rev (VIX-conditioned signals).
+- wheel_vwap part 2: QQQ share leg now total_return; DTB3 lagged.
+- wiki_views_moat: weekly views were summed Mon-Sun but traded at the Friday close (look-ahead). Now summed Fri-Thu (W-THU) and labelled on the Friday. The short side now uses total_return, and the partial last week is dropped. All Moat 2013 rows and placebos are stale.
+- wheel_strangle: nakedpage re-wrote engine/reports/qqq_wheel_naked_chart.json with the old "candidate" version. It now calls naked(), and the current file (refuted) is unchanged.
+- Left: wheel_synth_crash sim() has no $1 base and backfills IV with the full-sample median (shared, uniform); ten_checks leg_book uses a same-day equity divisor; take_adr fills at the same close with no cost (descriptive); tailrisk drops January delisters; ten2_options exits on a holiday expiry; stack_late worst month includes the partial month; wheel_synth_overlay grid clamps only at the high end.
+- Stale until rerun: struct_overlay, ten_checks (spread/spread2/fly/stress/corr), vixts, stress_rev, vwap part 2, wiki_views_moat.

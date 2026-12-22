@@ -21,7 +21,7 @@ from engine import data
 
 q = data.bars('QQQ', '2016-01-01').adj_close
 h = data.bars('HYG', '2016-01-01').adj_close.reindex(q.index).ffill()
-vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().reindex(q.index).ffill()
+vix = pd.read_csv('engine/.cache/fred/VIXCLS.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna().shift(1).reindex(q.index).ffill()   # FRED lag 1: posts the next day
 dq, dh, dv = q.pct_change(3), h.pct_change(3), vix.pct_change(3)
 conf = (dh < -0.01) | (dv > 0.25)
 S = {'stress (QQQ & credit/VIX)': (dq < -0.03) & conf, 'equity-only pullback (control)': (dq < -0.03) & ~conf}

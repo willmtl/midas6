@@ -180,8 +180,8 @@ so the edge is the put premium itself, not the timing.</p>
               open(f"engine/reports/qqq_wheel_{'naked' if naked else 'strangle'}_chart.json", "w"), default=float)
 
 
-def nakedpage(e0, log):
-    page(e0, log, naked=True)
+def nakedpage(e0, log):   # superseded by naked(): page(naked=True) wrote the same JSON as "candidate", over the refuted tab
+    naked(e0, log)
 
 
 def naked(e0, log, dl=0.20):
