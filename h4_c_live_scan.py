@@ -48,8 +48,12 @@ def _refresh_4h(ticker, years=1):
             if raw is not None and not raw.empty:
                 df = ID.resample_ohlc(raw, 4, from_1h=True)
                 if len(df) >= ID.MIN_BARS:
+                    p = ID.DATA / "4h" / f"{ticker}.parquet"
                     try:
-                        df.to_parquet(ID.DATA / "4h" / f"{ticker}.parquet")
+                        if p.exists():   # keep the older (5y) history the studies share; only the fetched window is replaced
+                            old = pd.read_parquet(p)
+                            df = pd.concat([old[old.index < df.index[0]], df])
+                        df.to_parquet(p)
                     except Exception:
                         pass
                     return df

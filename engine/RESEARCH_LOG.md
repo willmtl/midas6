@@ -14390,3 +14390,6 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - opt_intersection_pit third_friday: Juneteenth observed Fri 18th. engine ttt_63_strike_pairs: Thursday monthly expiry when Friday is a holiday.
 - Rerun: analyst_revision_book live, studies recompute, entry_signal_study, synthetic_ma_cross, ttt_* series, sector_pe_bottom_scan; cited research above.
 - Noted: sharpe3_factors(2) clamp avail to pe+25d; h4_c_live_scan._refresh_4h overwrites 5y 4h cache with 1y; overlapping event t in ~10 diagnostic studies; ~190 research JSON writes non-atomic.
+
+## (131) 2026-12-22 bug sweep: h4_c_live_scan cache truncation (LIVE)
+- `_refresh_4h` overwrote the shared 5y 4h parquet with a 1y pull, shrinking history for the H4 studies. Now keeps cached bars before the fetched window. Rerun: 4h cache rebuild for the C basket names already truncated (part of the existing 4h rebuild action).
