@@ -113,7 +113,16 @@ def bars(tk, start="2019-01-01", end=None):
                             "volume": old["volume"], "adj_close": old["close"] / factor, "adj_open": old["open"] / factor,
                             "adj_high": old["high"] / factor, "adj_low": old["low"] / factor})
         return pd.concat([old[old.index < df.index.min()] if len(df) else old, df]).dropna(subset=["close"])
-    return _cached(f"bars/{tk}_{start}_{end}", build)
+    try:
+        return _cached(f"bars/{tk}_{start}_{end}", build)
+    except urllib.error.HTTPError as e:
+        # shortcut: EODHD 402 (unpaid pre-Polygon history): slice the cached file starting at or before `start` that ends
+        # latest; it may end a few sessions early and miss a split since. Upgrade the EODHD plan to drop this.
+        fs = [f for f in (ROOT / "bars").glob(f"{tk}_*_*.parquet") if f.stem[len(tk) + 1:].split("_")[0] <= start]
+        if e.code != 402 or not fs:
+            raise
+        df = pd.read_parquet(max(fs, key=lambda f: f.stem.rsplit("_", 1)[1]))
+        return df[(df.index >= pd.Timestamp(start)) & (df.index <= pd.Timestamp(end))]
 
 
 def bars_5m(tk, day):
