@@ -13965,6 +13965,8 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 
 - 2026-12-22 rerun of `dcal_liquid.py` QQQ at QUOTE=15:50 (the earlier numbers were 16:15 close): D per cycle mean/median mid +3.98/+2.76, half -0.05/-0.90, natural -3.78/-3.96; entry cost median 2.7%, exit 1.7%. Not tradable at 15:50 unless filled at mid. 15:30 entry costs ~0.8% (`dcal_tod.md`); 15:30 backtest pending.
 
+## D priced at 15:30 vs 15:50 (2026-12-22, `dcal_1530`)
+`dcal_1530.py`, QQQ, 237 common cycles: entry/exit cost 1.0%/0.7% of debit at 15:30 vs 4.6%/3.3% at 15:50. Mean/median per cycle at 15:30: mid +4.41/+2.45, half +3.48/+1.88, natural +2.58/+1.08 (15:50: half -0.21/-0.90, natural -3.74/-3.47). OOS 2024+ robust at every fill (natural median +2.76, win 57%); IS 2022-23 median negative from half fill on, natural IS profit is 240% top 5. Tradable at 15:30 at half-spread or better; trade D at 15:30, limit at mid. `dcal_1530.md`
 ## (76) 2026-12-22 QQQ strike adjustment 2023-12-27: held legs lost by exact-strike marks (fix in Ticker; measured)
 - Data (caller's scan): from 2023-12-27 every pre-existing QQQ strike in the cached EOD chains is listed 0.22 lower
   (OCC-adjusted series, 400 -> 399.78); off-grid rows 2024 11.5% / 2025 2.2% / 2026 1.2%; SPY clean.
