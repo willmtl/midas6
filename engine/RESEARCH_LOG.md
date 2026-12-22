@@ -14695,3 +14695,17 @@ enter next close; exit after 10 / 20 sessions or when z >= 0 (max 30); long only
 | hedged | -3, H10 | 557 | 56% | +1.37% | 0.80 | 0.7 / 0.16 / -15.4 | 0.14 | +0.21 |
 SPY B&H OOS 14.3 / 0.88 / -33.7; QQQ 19.1 / 0.93 / -35.1. Best OOS cell by hindsight: -2, exit z>=0, long only 14.7 / 0.86
 (= SPY, invested 97%). Refuted as a strategy: the IS pick decays OOS, IS ranks do not carry over, hedged edge ~0 since 2013.
+
+## (78) 2026-12-22 bug-sweep reruns round 3 (one at a time, ThetaData QUOTE=15:50 for option scripts)
+- No verdict changed. Detail: reports/bugfix_reruns.md "Round 3".
+- Fixes: data._get no longer retries 4xx other than 429 (EODHD 402 cost 8.5 s each; gap_count_month B had timed out at 2 h, now 40 min).
+  data.bars on 402 slices the widest cached bars file starting at or before `start` (pivot_r2_calls crashed on 2019-12-01).
+  hedged_vrp IWM rank no longer crashes when IWM has no cached chain.
+- QQQ wheel base on 15:50 quotes with the 2023 strike fix: 25.87 / 1.49 / -11.12 (IS 30.82/1.68, OOS 19.75/1.23); was 31.22/1.83 on 16:15.
+  itm_buyback, mid_lev, roll_untested, knob_edges, ema/ad/ha/dd gates, extra_put_boot, wheel_ten, morning_pm, held_spread_tiltfix:
+  nothing beats the base by more than noise.
+- Stock cross-sections rerun: xs_52wk_low, return_seasonality, split_drift, gap_count_month, ipo_lockup, xs_batch3, all refuted as before.
+  Caveat: EODHD 402 skips uncached / pre-Polygon tickers, so universes shrink (ipo_lockup IS n 49; breakout_entry 165 of 502, old report kept).
+- `deck-stack exec` returns "no answer from Psychosis AI" at 1 h whatever the output, but the container finishes; ThetaData runs now carry
+  an in-container 55 min limit so the resume loop never overlaps a live session.
+- Still running at writing: dispersion and the rest of the ThetaData queue (stack dump, put_hedge, combo_full, hedged_vrp after chain backfill).
