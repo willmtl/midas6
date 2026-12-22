@@ -148,6 +148,25 @@ with a spike day. Spike weekday: Sat 1,421, Sun 1,390, Fri 1,327 ... Mon 675 (we
 - Verdict: entry timing doesn't matter; the weekly list loses nothing. (The earlier offset test's better
   "hindsight" Mondays came from moves before the spike, which caused the searches.)
 
+## Short holds and 5-day continuation (`short_hold.py`, 2026-12-22)
+Report `engine/reports/short_hold.txt`. vs SPY %, median / mean ex top 1%, against the same names on random Mondays:
+| hold | baseline | all spikes | before 2016 | 2016+ |
+|---|---|---|---|---|
+| 5d | -0.07 / -0.27 | -0.07 / -0.26 | -0.04 / -0.15 | -0.12 / -0.36 |
+| 10d | -0.13 / -0.34 | -0.16 / -0.38 | -0.03 / -0.13 | -0.32 / -0.60 |
+| 20d | -0.31 / -0.52 | -0.19 / -0.49 | +0.25 / -0.03 | -0.66 / -0.90 |
+- Groups (growth band, category, reason; n >= 50 per period) positive on median AND mean ex top 1% in both periods:
+  10d 0 of 31; 20d 2 of 31 (category 78 +0.20 / +0.22 in 2016+, reason other +0.32 / +0.34): what chance gives in 31
+  tests, and under half a percent.
+- Rose in the first 5 days -> keeps rising? No. Buying at day 5 (after seeing the move), day 5 -> 20 vs SPY median:
+  first 5d > +5%: -0.68 (before 2016 -0.72, 2016+ -0.65); 0..+5%: -0.08; -5..0%: -0.21; <= -5%: -0.19. The biggest
+  5-day risers do worst afterwards (mild reversal), in both periods.
+- Verdict: no 10-20 day edge. The "some look good" ones are the random half of a coin flip around SPY.
+- MCD 'home alone meal' 2026-11-30: data had ex5 +4.5%, ex10 -2.3%; only the dashboard HTML was stale (built
+  2026-12-21 18:07, manual). New `brand-dashboard` compose service rebuilds it daily (starts once pushed to main).
+- EODHD answered `HTTP 402 Payment Required` for a fresh MCD price request (2026-12-22): API quota or plan limit;
+  cached prices still work. If it persists, prices stop updating.
+
 ## Open items
 - YouTube backfill blocked: `YOUTUBE_API_KEY` not set (only `docker-compose.yml` `${YOUTUBE_API_KEY:-}`). No proxy
   route: `youtube.com/feed/trending` through IPRoyal (2026-12-22) returns an empty shell (0 videos; YouTube retired
