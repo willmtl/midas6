@@ -14326,3 +14326,15 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - fetch_fundamentals command: same-day partial yfinance response overwrote good fields with None; existing rows take non-None only.
 - Open: unauthenticated POSTs start heavy/destructive jobs and CORS allows all origins (needs user decision); no limit cap on several list endpoints; NewsClusterView reads full NewsItem table; import_json --studies-only overwrites newer stats.
 - Action: restart backend. No migrations.
+
+## (122) 2026-12-22 bug sweep pass 3: root scripts (11 files, 2 LIVE)
+- seq_fundamental_study `_label_trades`: labels now point-in-time (avail_date), not period_end.
+- dim_intersection_study: darkpool/news dims fixed, unknown dim raises, empty-result guard.
+- studies.py run_all: regime/curve/VIX ffill + shift(1) (no same-day look-ahead).
+- congress_study (LIVE, celery): `_eff_ars`/`_episode_starts` t-stats on deduped episodes; limit/empty guard.
+- all_on_all_study: empty early return, no partial file.
+- diversifier_scan: log returns aligned on common dates.
+- rotation_call_scan (LIVE): stale RSI -> None; empty guard.
+- drilldown: None RSI skipped in SMA; study_curves empty guard; entry_signal_study --limit guard.
+- data_store.save_ticker: empty-frame guard, atomic write.
+- Rerun: rotation_call_scan, congress_study, seq_fundamental_study, dim_intersection_study, diversifier_scan, studies recompute. Open: stock_drilldown survivorship.

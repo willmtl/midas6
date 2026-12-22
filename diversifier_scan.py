@@ -31,7 +31,6 @@ def build():
     etfs = {n: e for n, e in config.SECTOR_ETFS.items() if e}
     data = load_candles(list(etfs.values()) + [BENCH])
     spy = data[BENCH]["Close"]
-    spy_ret = np.log(spy / spy.shift(1)).dropna()
     spy_5y = round(float(spy.iloc[-1] / spy.iloc[0] - 1) * 100, 1)
 
     rows = []
@@ -41,7 +40,10 @@ def build():
             continue
         c = df["Close"]
         r = np.log(c / c.shift(1)).dropna()
-        al = pd.DataFrame({"e": r, "s": spy_ret}).dropna()
+        # Align PRICES first, then take returns: aligning each series' own returns paired a
+        # multi-day sleeve return (after a missing bar) with SPY's single-day return.
+        px = pd.DataFrame({"e": c, "s": spy}).dropna()
+        al = np.log(px / px.shift(1)).dropna()
         if len(al) < 250:
             continue
         corr = round(float(al["e"].corr(al["s"])), 2)

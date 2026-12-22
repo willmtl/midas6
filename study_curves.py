@@ -189,6 +189,10 @@ def run_all_curves():
     }
 
     path = RESULTS_DIR / "curves.json"
+    if not results:
+        # Data-fetch outage -> zero signals; don't wipe the served curves.json.
+        print(f"No signal curves computed — leaving {path} untouched.")
+        return
     with open(path, "w") as f:
         json.dump(output, f)
     print(f"Saved to {path}")
