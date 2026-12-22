@@ -14439,3 +14439,7 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - Tests: engine/tests/test_core_sweep.py (TotalReturnTest, YfinanceSettledTest); engine suite 116 OK.
 - RERUN: every engine/reports/<tag>/REPORT.md built by engine.run, plus experiments earnings.py, strike_selection.py, lag_check.py (only alpha/beta/capture vs SPY change). themes_probs.html / engine.regimes only if a gpr cache was built intraday (delete it to refetch).
 - Suspects left (minor): data.bars default end uses UTC date; _monthly/_year_key UTC; Ticker._surface T to 16:00 under QUOTE=15:50; inflation_overlay 45d CPI lag borderline; Portfolio.split no cash in lieu.
+
+## (140) 2026-12-22 bug sweep: engine/data.py NY date
+- engine/data.py used dt.date.today() (container clock UTC) for the bars default end, monthly/yearly fetch windows and daily cache keys: after 19/20:00 ET it is already tomorrow, so bars() could include and cache today's bar as settled before EODHD finalised it. New _today() = New York date; all 10 sites use it. Engine suite 116 OK.
+- RERUN: none (at most one session's bar cached early; delete engine bars caches built 19:00-24:00 ET if a bar looks off).
