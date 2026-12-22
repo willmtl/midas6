@@ -296,7 +296,7 @@ def run(ib, args, today):
     if short:
         c = ib.qualifyContracts(short.contract)[0]
         exp, k, n = dt.datetime.strptime(c.lastTradeDateOrContractMonth, "%Y%m%d").date(), c.strike, -int(short.position)
-        if roll.get("id") == str(c.conId) and roll["day"] < today.isoformat():   # flagged on an earlier day's close: buy back now, expiry day too (backtest fquote)
+        if roll.get("id") == str(c.conId) and roll["day"] < today.isoformat() and exp > today:   # flagged on an earlier day's close: buy back now; on expiry day let it expire (backtest wheel.py)
             t = ib.reqMktData(c); ib.sleep(3)
             if quoted(t):
                 f, px = draft(ib, args, "BUY", n, t, "+roll flagged on the last close", today)
