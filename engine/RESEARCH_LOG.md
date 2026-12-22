@@ -14308,6 +14308,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
   The hindsight tangency mix (shorts allowed) is 2.62 on stack + sleeve and 2.94 on Guarded, so no weighting of the bull call sleeves gets to Sharpe 3.
 - Follow-up 2 (bull_call_tune.py): all 163 passing variants, base re-tuned (shells 30-60% x vol guard). IS-fit weights lift IS to 3.07-3.25 but lower OOS in all 16 bases (best base 2.90 / OOS 2.65 -> 2.43). The hindsight fit is 3.00 vs base 2.90, which is selection bias. Bull call cannot make Sharpe 3.
 - Follow-up 3 (TK=AAPL,MSFT,NVDA END=2025-12-31): stock bull calls pass 14.6% of the grid, but the tickers are hindsight winners (NVDA). Equal-weight sleeves at w10% reach a full-period Sharpe of 3.00-3.01 only with selection that uses results: the OOS filter gives OOS 2.72, while IS-only selection gives OOS 2.64 vs base 2.65. Unselected (441 rows) gives 2.66. Sharpe 3 is not reached out of sample.
+- Follow-up 4 (ex-ante universe, 2019 top-10 market caps, EOD chains): 5.2% of the grid passes. IS-selected sleeves lower OOS (fit 1.94, equal weight 2.59 vs base 2.65); unselected sleeves give 2.64 full. Bull call cannot make Sharpe 3 out of sample.
 
 ## (100) 2026-12-22 sleeve size by regime, buffered regime, best pieces together (report engine/reports/stack_mix_mr_btc.md)
 - Sleeve 12% slots calm / 3% in high-vol: +0.05-0.08 all and OOS. VIX 22/18 buffer: no change.
