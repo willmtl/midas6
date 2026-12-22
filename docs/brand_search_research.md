@@ -88,6 +88,11 @@ Data: sentiment DB (`sentiment/` Django app): `google_trends_weekquery` (weekly 
 ## Why people searched (sources tested 2026-12-22)
 - Google Trends rising related queries for the brand in a 3-week window around the spike, through the IPRoyal proxy:
   works for old weeks. chipotle 2015-10-25..2015-11-14 -> 'chipotle e coli', 'chipotle outbreak' (Breakout).
+- `spike_why` (2026-12-22): table `google_trends_spikewhy` (migration 0007). `brand_successes.py` queues every
+  60d success, every failure and 1,000 random others; the command fetches top + rising related queries for the week
+  before to the week after through IPRoyal (6 tries), then Haiku (batch) picks one reason: launch, scandal,
+  recall_safety, outage, earnings_stock, deal_promo, merger, bankruptcy_closing, lawsuit_regulation, ad_event,
+  viral_meme, seasonal, other. The study then shows reason as a trait.
 - EODHD news by ticker: nothing for CMG 2015-11 or RT 2009-03; AMC 2021-01 only generic headlines. Not usable before ~2018.
 
 ## Open items

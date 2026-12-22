@@ -105,3 +105,27 @@ class BrandTickersTest(TestCase):
         self.assertEqual(call.call_count, 1)
         self.assertEqual(dict(BrandTicker.objects.values_list("brand", "ticker")), {"Nike": "NKE", "Xyzzy": ""})
         self.assertEqual(BrandTicker.objects.get(brand="Xyzzy").owners, [])
+
+
+class SpikeWhyTest(TransactionTestCase):  # the fetch runs in worker threads with their own connections
+    def test_fetch_then_label(self):
+        from google_trends.models import SpikeWhy
+        SpikeWhy.objects.create(query="chipotle", week=date(2015, 11, 2), brand="Chipotle", grp="failure")
+        widget = {"RELATED_QUERIES": {"request": {}, "token": "t"}}
+        ranked = {"default": {"rankedList": [{"rankedKeyword": [{"query": "chipotle menu", "formattedValue": "100"}]},
+                                             {"rankedKeyword": [{"query": "chipotle e coli", "formattedValue": "Breakout"}]}]}}
+        result = {"custom_id": "1", "result": {"type": "succeeded", "message": {"content": [
+            {"type": "tool_use", "input": {"reason": "recall_safety"}}]}}}
+        result["custom_id"] = str(SpikeWhy.objects.get().pk)
+
+        def call(url, body=None):
+            if body:
+                self.assertIn("chipotle e coli", body["requests"][0]["params"]["messages"][0]["content"])
+                return json.dumps({"id": "b", "processing_status": "ended", "results_url": "r"})
+            return json.dumps(result)
+        with mock.patch("google_trends.api.client", return_value=lambda path, **_: ranked), \
+                mock.patch("google_trends.api.widgets", return_value=widget), \
+                mock.patch("google_trends.management.commands.spike_why.call", call):
+            call_command("spike_why", threads=1)
+        s = SpikeWhy.objects.get()
+        self.assertEqual((s.related["rising"], s.reason), ([["chipotle e coli", "Breakout"]], "recall_safety"))
