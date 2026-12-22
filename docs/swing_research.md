@@ -3346,3 +3346,115 @@ Every playbook BUY (scanner rules) on both lists, volume >= 1.3x. cluster = BUY 
 - Caveats: today's lists (survivor bias is largest in crashes: 2008 losers that went bust are missing), close-only cluster counts from the two lists, fills at the limit price. Live 2026-12-22: no cluster (2-3 crash signals a week in December; last >= 10 was Nov 16-22).
 - TODO (other computer): rerun on PIT top-1000 with delisted names (OHLCV from the stack DB if available); cluster threshold as a share of the universe; add "signals this week" to the scanner alert and a cluster >= 10 Slack alert.
 - Cluster-rule losers (21 of 336): 11 in Sep-Oct 2008 (market kept falling), OXY/SPG Mar 2020, DOCU/HOOD Dec 2021 and PYPL Feb 2022 (post-earnings collapses), CCL May 2022. No simple filter removes them: dd <= -80% 42/42 wins (small n), volume >= 2x 95%, cluster >= 20 94%, index RSI<25 >= 5% 95%. TODO: skip signals within ~10 sessions after an earnings gap; test a -30% catastrophe stop on the 2008 path.
+
+---
+
+# Summary, 2026-12-22: high-volatility stocks, win-rate filters and the washout cluster rule
+
+All tests use today's stock lists (survivor bias: names that went bust are missing, so real results are lower).
+Entry is the next open. Exit at the target (limit) or the close of the last day, no stop. Volume = signal-day volume / 50-day average.
+
+## 1. The 94% rule: washout cluster
+
+| Step | Rule |
+|---|---|
+| Signal | Stock down more than 50% from its high hits RSI(14) < 25 for the first time, volume >= 1.3x (scanner "BUY RSI first < 25") |
+| Cluster | 10 or more scanner BUY signals across ~500 names (85 high-vol + ~410 index) in the 7 days up to the signal |
+| Entry | Next open |
+| Exit | Limit sell at +10%, else sell at the close of day 63 |
+
+Results 2008-2026:
+
+| | Cluster >= 10 | Same signal, cluster < 10 |
+|---|---|---|
+| Trades | 336 | 317 |
+| Win rate | **94%** | 84% |
+| Before 2021 / 2021+ | 94% / 93% | 85% / 82% |
+| High-vol names / index names | 94% / 94% | |
+| Avg per trade | +8.2% | +3.6% |
+| Median days in trade | 3 | 10 |
+| Gain per day held | +0.72% | +0.16% |
+| Separate months | 34, 31 positive, 25 with every trade winning | |
+
+Target choice (cluster >= 10, max hold 63 days):
+
+| Target | Win rate | Avg |
+|---|---|---|
+| +5% | 98% | +4.6% |
+| +8% | 95% | +6.4% |
+| **+10%** | **94%** | **+8.2%** |
+| +15% | 89% | +11.2% |
+| +20% | 85% | +13.6% |
+| +20%, 21 days (old exit) | 77% | +10.7% |
+
+Why it works: a mass panic sells good and bad stocks together, and the rebound is sharp (median 3 days to +10%).
+A stock crashing alone usually has its own problem: crash signals with fewer than 3 others that week won 46-51% and lost money on average.
+
+Risks:
+- The 6% losers are large: avg -26%, worst -49%. One loser erases ~3 winners. Use half a normal slot and spread over several names.
+- 11 of the 21 losers came in Sep-Oct 2008 (market kept falling). Others: OXY / SPG (Mar 2020), DOCU / HOOD (Dec 2021) and PYPL (Feb 2022) after earnings collapses, CCL (May 2022).
+- No simple filter removed the losers (deeper crash, more volume, bigger cluster all ~94-95%).
+- Rare: ~2 episodes a year.
+- Buying QQQ / IWM on the same breadth signal does not work: 72% win at 21 and 63 days, the same as any day. The edge is in the crashed stocks.
+
+Second rule (fewer recent trades): large-cap 4% up day + volume while >= 5% of index names have RSI < 25: +10% or 63 days, 93% win (n 255), but only 9 trades since 2021.
+
+Live, 2026-12-22: no cluster. December has 2-3 crash signals a week (AI, PATH, HIMS, MSTR: lone signals, skip). The last cluster >= 10 was Nov 16-22 (10 crash names on Nov 20, 7 of 10 up at the old +20% / 21-day exit).
+
+## 2. Swing playbook on 85 high-volatility stocks
+
+RKLB, HOOD, COIN, PLTR, SOFI, MSTR, IONQ, SMCI, TSLA, AFRM, CRWD, HIMS and others, 2015-2026, old exit (+20% or 21 days).
+
+Up-day rule, 2021+, volume >= 1.3x:
+
+| Up day | Avg | Median | Win | Lose 15%+ |
+|---|---|---|---|---|
+| 4% | +3.3% | +4.2% | 70% | 13% |
+| 6% | +4.4% | +5.6% | 72% | 14% |
+| 8% | +5.6% | +11.3% | 74% | 16% |
+| any, volume < 1.3x | -1.0 to -1.6% | | 47-50% | 21-36% |
+| Large caps, 4% + volume | +5.5% | | 82% | |
+
+Filters that raise the win rate (checked in both eras):
+
+| Filter | Win | Before 2021 / 2021+ | Avg |
+|---|---|---|---|
+| Base | 66% | 57% / 70% | +3.2% |
+| Close in top 20% of the day's range | 72% | 65% / 74% | +4.7% |
+| Close top 20% + drop only 20-40% | **76%** | 67% / 79% | +5.3% |
+| + VIX >= 25 or QQQ < 200d | 84% | 33% / 94% | +7.7% (2021+ only: a lead, not a rule) |
+
+Deep-crash rule (down > 50%, RSI < 25), volume >= 1.3x: base 66%; 5+ names the same week 72%; 8+ names 78% (6% lose 15%+); alone 61% (21% lose 15%+).
+
+Wheel / covered calls on these stocks do not work: RKLB wheel lost money while the stock rose 5x; calls get blown through on stock-specific news.
+
+## 3. "Style opposite" funds next to the QQQ wheel
+
+Final QQQ wheel backtest: 31.3% a year, Sharpe 1.83, worst drop -9.6%, 2022 +26.6%.
+
+| Fund | Return/yr (2020-03+) | Worst drop | 2022 | Corr to QQQ |
+|---|---|---|---|---|
+| SCHD | 14.1% | -28% | -3% | 0.63 |
+| VTV | 13.5% | -31% | -2% | 0.70 |
+| AVUV | 16.2% | -39% | -5% | 0.61 |
+| XLU | 7.4% | -34% | +1% | 0.43 |
+| XLP | 8.5% | -23% | -1% | 0.44 |
+| ED | 8.5% | -30% | +16% | 0.13 |
+| KR | 15.5% | -31% | 0% | 0.02 |
+| KMB | -1.0% | -34% | -2% | 0.18 |
+| VNQ | 4.8% | -39% | -26% | 0.58 |
+| DBMF | 8.6% | -20% | +22% | 0.17 |
+| KMLM | 5.4% | -31% | +24% | -0.14 |
+| GLD | 12.4% | -35% | -1% | 0.20 |
+
+They hedge tech, but the wheel already made money in 2022 and earns 2x or more. Tested mixes: 20% SCHD 27.0%; 20% DBMF 25.5% / -11.6%; 20% GLD 28.0% / -8.5% (best). Keep 100% QQQ wheel; gold is the only hedge worth considering.
+
+## 4. December 2026 breadth
+
+Dec 1-22: QQQ +3.0% (-11.8% from its high), SPY +0.4%, IWM -2.6%, ARKK +8.9%. High-vol names: median +2.7% in December but -41% from their highs, 45% more than 50% down. The washout was mid-November, not December.
+
+## Open TODOs (other computer)
+- Rerun the cluster rule on point-in-time top-1000 with delisted names.
+- Skip signals within ~10 sessions after an earnings gap; test a -30% catastrophe stop on 2008.
+- Cluster threshold as a share of the universe; add "signals this week" + cluster >= 10 alert to the scanner.
+- Mix VTV / XLU / AVUV / VNQ / KMLM / ED / KR with the wheel (`sleeve_nonqqq.py`).
