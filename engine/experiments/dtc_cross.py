@@ -31,12 +31,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-02-01']   # through next January: a December formation needs next month's return even if the name leaves the list
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2017':]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -52,7 +52,7 @@ dtc = dtc[~dtc.index.duplicated(keep='last')]
 rows = []
 for t0, t1 in zip(dtc.index[:-1], dtc.index[1:]):
     x = dtc.loc[t0].reindex(c.columns)[live.loc[t0]].dropna()
-    r = (c.loc[t1] / c.loc[t0] - 1).reindex(x.index).dropna()
+    r = (c.loc[t0:t1].ffill().iloc[-1] / c.loc[t0] - 1).reindex(x.index).dropna()   # delisted inside the period: exit at its last close
     x = x.reindex(r.index)
     if len(x) < 200:
         continue

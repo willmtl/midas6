@@ -122,7 +122,7 @@ def build(refresh=True):
     import rotation_pick_scan
     rp = rotation_pick_scan.build()             # current live C basket (div_2x picks)
     picks = [p for p in rp.get("picks", []) if p.get("pick") and not p.get("is_etf_proxy")]
-    store = load_targets()
+    store = load_targets(pit=False)              # live: the latest published target, incl. today's
     exp = _expected_lookup()
     all_sigs = OVERSOLD_SIGS + [COMBO_SIG]
     spy_ret, spy_ret3d = _spy_stress()           # stress -> hedge (short QQQ), NOT skip

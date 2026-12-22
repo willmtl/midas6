@@ -33,7 +33,7 @@ def main():
         if len(i) >= 5 and t > 1.5: good.add(k)
     print(pd.DataFrame(rows).to_string(index=False, float_format=lambda v: f"{v:+.3f}"))
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     base = base[base.index >= "2021-07"]
     bad, gd = p.th.apply(lambda s: bool(s & veto)), p.th.apply(lambda s: bool(s & good))
     v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy).astype(float) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)

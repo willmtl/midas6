@@ -30,12 +30,12 @@ def run(sig, px, per, ann, hs, lab):
     def show(z):
         eq = (1 + z).cumprod()
         return f"{(eq.iloc[-1] ** (ann / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * ann ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
-    first = min(s.first_valid_index() for s in sig.values())
+    first = max(s.dropna().index[60] for s in sig.values())   # one common start for the benchmark and every book
     print(f"  {'buy-and-hold':34s} " + ' | '.join(show(y[first:].dropna()[a:b]) for _, a, b in per))
     for n, s in sig.items():
         hi = s > s.expanding(52 if ann == 52 else 36).median()
         for bl, m in (('top half', hi), ('bottom half', ~hi & s.notna())):
-            z = y.where(m, 0)[s.dropna().index[60]:].dropna()
+            z = y.where(m, 0)[first:].dropna()
             print(f"  {n + ' ' + bl:34s} " + ' | '.join(show(z[a:b]) for _, a, b in per))
 
 

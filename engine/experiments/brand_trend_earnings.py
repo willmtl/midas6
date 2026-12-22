@@ -37,8 +37,8 @@ def broken(px, a, z):
     return w.index.to_series().diff().max() > pd.Timedelta(days=30) or ((r > 5) | (r < .2)).any() or not (w > 0).all()
 
 
-def fwd(px, i):
-    return [px.iloc[i + h] / px.iloc[i] - 1 if i + h < len(px) else np.nan for h in H]
+def fwd(px, i, dead=False):   # dead: delisted before the data end, exit at the last close (SPY frozen there too)
+    return [px.iloc[min(i + h, len(px) - 1)] / px.iloc[i] - 1 if i + h < len(px) or dead else np.nan for h in H]
 
 
 def path(b, px, i):
@@ -63,6 +63,7 @@ for tk, g in ev.groupby('ticker'):
     if px.empty:
         continue
     s = spy.reindex(px.index).ffill()
+    dead = px.index[-1] < spy.index[-1] - pd.Timedelta(days=10)
     er = er.assign(report_date=pd.to_datetime(er['report_date']).astype('datetime64[ns]'),   # same unit as date - 365 days, for merge_asof
                    eps_estimate=er['eps_estimate'].astype(float)).sort_values('report_date').reset_index(drop=True)
     # same quarter last year by date, not 4 rows back: EODHD skips quarters
@@ -75,7 +76,7 @@ for tk, g in ev.groupby('ticker'):
     for i in np.flatnonzero(px.index.dayofweek == 0)[::4]:   # every 4th Monday: baseline entries
         if broken(px, i, i + 60):
             continue
-        base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
+        base_ret.append({**path(b, px, i), **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i, dead), fwd(s, i, dead)))}})
     last = None
     for _, e in g.sort_values('week').iterrows():
         if last is not None and e['week'] - last < pd.Timedelta(days=90):
@@ -89,7 +90,7 @@ for tk, g in ev.groupby('ticker'):
                      'beat': nxt['beat'].iloc[0] if len(nxt) else np.nan,
                      'yoy': nxt['yoy'].iloc[0] if len(nxt) else np.nan,
                      **path(b, px, i),
-                     **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i), fwd(s, i)))}})
+                     **{f'ex{h}': r for h, r in zip(H, np.subtract(fwd(px, i, dead), fwd(s, i, dead)))}})
 
 R = pd.DataFrame(rows)
 B = pd.DataFrame(base_ret)

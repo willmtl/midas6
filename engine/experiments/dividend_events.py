@@ -43,9 +43,10 @@ for y in range(2017, 2027):
                 continue
             r = {'tk': tk, 'd': c.index[j], 'kind': kind}
             for h in H:
-                if j + h < len(c):
-                    d1 = c.index[j + h]
-                    r[h] = c.iloc[j + h] / c.iloc[j] - 1 - (spy.asof(d1) / spy.asof(c.index[j]) - 1)
+                k = j + h if j + h < len(c) else len(c) - 1 if c.index[-1] < spy.index[-1] - pd.Timedelta(days=10) else None
+                if k is not None:   # delisted before +h: last close (cash after), not dropped as NaN
+                    d1 = c.index[k]
+                    r[h] = c.iloc[k] / c.iloc[j] - 1 - (spy.asof(d1) / spy.asof(c.index[j]) - 1)
             rows.append(r)
 df = pd.DataFrame(rows).drop_duplicates(['tk', 'd'])
 df.to_parquet('engine/.cache/dividend_events.parquet')

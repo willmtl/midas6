@@ -56,10 +56,10 @@ def classify_headline(headline):
 
     elif re.search(r'(class action|lawsuit|fraud|investigation|bankruptcy)', title):
         direction = -1; impact = 3 if 'fraud' in title or 'bankruptcy' in title else 2; category = 'legal'; horizon = 'month'
-    elif re.search(r'(strike|union|labor)', title):
+    elif re.search(r'(strike|\bunions?\b|labor)', title):
         direction = -1; impact = 2; category = 'legal'; horizon = 'month'
 
-    elif re.search(r'(appoint|new ceo|ceo.*succession|board.*appoint)', title):
+    elif re.search(r'(\bappoint|new ceo|ceo.*succession|board.*appoint)', title):
         direction = 0; impact = 2; category = 'mgmt'; horizon = '3mo'
 
     elif re.search(r'(dividend|share repurchase|buyback)', title):
@@ -73,10 +73,10 @@ def classify_headline(headline):
 
     elif re.search(r'(fda.*approv|approval|approved)', title):
         direction = 1; impact = 3; category = 'clinical'; horizon = '3mo'
-    elif re.search(r'(clinical|trial|fda)', title):
+    elif re.search(r'(clinical|\btrials?\b|fda)', title):
         direction = 0; impact = 1; category = 'clinical'; horizon = '3mo'
 
-    elif re.search(r'(stock market|market futures|dow|s&p 500|nasdaq|tariff|iran|war|oil prices)', title):
+    elif re.search(r'(stock market|market futures|\bdow\b|s&p 500|nasdaq|tariff|\biran\b|\bwars?\b|oil prices)', title):
         direction = 1 if re.search(r'(gain|rally|pop|surge|soar|boost)', title) else (-1 if re.search(r'(fall|plunge|drop|decline|slip)', title) else 0)
         impact = 0; category = 'macro'; horizon = 'day'
 

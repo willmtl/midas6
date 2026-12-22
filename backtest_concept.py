@@ -94,6 +94,11 @@ def _monthly_frame(dfs, spy_df):
     m = {e: df["Close"].resample("ME").last() for e, df in dfs.items() if len(df) >= 60}
     mclose = pd.DataFrame(m).sort_index()
     spy_m = spy_df["Close"].resample("ME").last().reindex(mclose.index)
+    # partial last month -> never a full fwd month (shared by rotation_lab and phase3)
+    _last = max(df.index[-1] for df in dfs.values() if len(df) >= 60)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():
+        keep = mclose.index < _last.to_period("M").to_timestamp()
+        mclose, spy_m = mclose[keep], spy_m[keep]
     return mclose, spy_m
 
 
@@ -101,10 +106,6 @@ def rotation_lab(dfs, spy_df):
     """Backtest a MENU of monthly, equal-weight, ETF-holding sector-rotation rules on one calendar,
     each vs SPY, ranked by total return. All start after a 12-month warmup so they're comparable."""
     mclose, spy_m = _monthly_frame(dfs, spy_df)
-    _last = max(df.index[-1] for df in dfs.values() if len(df) >= 60)
-    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
-        keep = mclose.index < _last.to_period("M").to_timestamp()
-        mclose, spy_m = mclose[keep], spy_m[keep]
     fwd = mclose.pct_change().shift(-1)
     spy_fwd = spy_m.pct_change().shift(-1)
     trail = {k: mclose.pct_change(k) for k in (1, 3, 6, 9, 12)}

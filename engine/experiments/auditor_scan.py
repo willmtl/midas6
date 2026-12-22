@@ -95,12 +95,14 @@ def short_returns(bars, spy, filed):
     if px.empty or (px.index[0] - pd.Timestamp(filed)).days > 7:
         return {}  # no bars at the filing: ticker reused later, or a split error (prices() empties those)
     out, entry, d0 = {"entry_px": px.open.iloc[0]}, px.adj_open.iloc[0], px.index[0]
+    dead = px.index[-1] < spy.index[-1] - pd.Timedelta(days=10)   # delisted: covered at the last close, not dropped
     for h in HORIZONS:
-        if len(px) <= h:
+        if len(px) <= h and not dead:
             break
-        r = px.adj_close.iloc[h] / entry - 1
+        k = min(h, len(px) - 1)
+        r = px.adj_close.iloc[k] / entry - 1
         s = spy.adj_close
-        rs = s.loc[px.index[h]] / spy.adj_open.loc[d0] - 1 if px.index[h] in s.index and d0 in spy.index else np.nan
+        rs = s.loc[px.index[k]] / spy.adj_open.loc[d0] - 1 if px.index[k] in s.index and d0 in spy.index else np.nan
         out[f"short_{h}"], out[f"excess_{h}"] = -r, -(r - rs)
     return out
 
@@ -219,7 +221,8 @@ def run_book(clean, start, label):
     print(f"\nbook: {len(clean)} trades, {label}, 2% each, hedged with SPY")
     for fee in (0, 0.05, 0.20):
         eq, gross = book(clean, start, fee=fee)
-        for label, e in (("all", eq), ("to 2022", eq[:"2022"]), ("2023+", eq["2023":])):
+        eq = pd.concat([pd.Series(1.0, [eq.index[0] - pd.Timedelta(days=1)]), eq])   # base $1 before the first day: its return and DD count
+        for label, e in (("all", eq), ("to 2022", eq[:"2022"]), ("2023+", pd.concat([eq[:"2022"].iloc[-1:], eq["2023":]]))):
             st = stats(e)
             print(f"  fee {fee:4.0%} {label:8} CAGR {st['cagr']:+.1%}  vol {st['vol']:.1%}  Sharpe {st['sharpe']:+.2f}"
                   f"  max DD {st['max_dd']:.1%}")
@@ -381,7 +384,8 @@ def paper_score(rows):
                 s.update(status="under $5", entry_px=px.open.iloc[0])
             else:
                 net, h = paper_net(px, spy, fee.get(r["ticker"], r["fee"]) or 0)
-                s.update(status="closed" if h == 126 else "open", entry_px=px.close.iloc[0], sessions=h, net=net)
+                dead = px.index[-1] < spy.index[-1] - pd.Timedelta(days=10)   # delisted: covered at the last close
+                s.update(status="closed" if h == 126 or dead else "open", entry_px=px.close.iloc[0], sessions=h, net=net)
         except Exception as ex:
             s["status"] = f"error {type(ex).__name__}"
         out.append(s)
