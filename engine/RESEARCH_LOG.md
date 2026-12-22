@@ -12440,6 +12440,8 @@ when fewer, cleaner trades matter (less turnover, smaller 2024+ DD); unfiltered 
 - Verdict: refuted, the QQQ edge does not carry to single names once fills are realistic; MSFT loses even at mid.
 - Caveats: weekly booking, not daily marks; pre-2024 rates are annual averages (FRED 403 here, ThetaData free tier rates 2024+ only).
 
+## 2026-12-22 QQQ D real leg spreads
+Measured QQQ calendar legs 2026-12-14..18 (`qqq_dcal_spreads.py`): leg spreads $0.05-0.34, round trip at natural 3.3-5.7% of debit (mean 4.5%). Edge at mid +3.41%/week, so natural fills lose (~-1.1%/wk), half-spread fills keep ~+1.2%/wk. D needs patient limits near mid. Report: `reports/qqq_dcal_spreads.md`.
 ### 2026-12-21 TODO for an agent with the stack/swing data: no-margin full mix, fixed and by market type (not tested)
 Needs `engine/.cache/stack_equity.csv` ("A+3D take 4x, wait", 15:50) and `engine/.cache/swing_entry.csv` (pullback10), both absent from
 the machine that wrote this. Inputs already in the repo or public: XLE / non-tech wheels `engine/reports/wheel_diversify_equity{,2,3}.csv`,
