@@ -14160,3 +14160,9 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - RSI-leg bid floor 0.4-1.0%: IS +33.9..+30.4 vs +34.9. IV >= k x RV on the green leg: IS +26.5..+10.7. Both worse.
 - Skip sales once the trade is up >= 8-12%: no trade hurt by a call, IS or OOS. Skip at 10%: IS +29.2 vs +34.9, OOS +2.8 vs +2.1 (one call), ex-2020 +8.1 vs +11.8.
 - 2020 makes 25.2 of the rule's +34.9 pt; other years 0-6.6 pt each.
+
+## 2026-12-22 Flagship lessons on the stack: walk-forward selection and SPY pullback half-size
+`swing_wheel/stack_wf.py` (traces from `stack_wf_dump.py`), report `engine/reports/stack_wf.md`, QUOTE=15:50, bars frozen ~2026-12-19.
+- Walk-forward over 50 lineage variants (stack_iter_check/go, put_spread delta/grid/restrike, dcal3_protect). Pick on IS Sharpe, score OOS: Spearman 0.61. IS-best OOS 1.79, IS top-5 OOS 1.66-1.79, median 1.58. Live 'A+3D take 4x, wait': IS 2.11 (5/50), OOS 1.77 (3/50), OOS ex top-5 months +52.6% (best of the IS top 5). No selection haircut, unlike the flagship (1.82 reported vs 1.3-1.7 honest).
+- Pullback half-size (SPY/QQQ < SMA50 & >= SMA200, month-end or daily signal): refuted. Sharpe falls below same-average constant exposure in every case (SPY month-end all 1.85 vs 1.93, OOS 1.60 vs 1.77). DD -16.41 and worst month -8.46% are unchanged. Stack on signal days: median 6.8 bp, p5 -109 bp; off: 8.5 bp, -151 bp. Pullbacks are not the stack's risk.
+- Shortcut: the overlay scales daily stack returns (idle half earns 0). This is optimistic for held shares and the monthly spread, and still loses.
