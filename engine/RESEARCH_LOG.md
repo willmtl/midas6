@@ -13814,7 +13814,7 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - 40 contract sizing: whole-contract QQQ wheel replay at thresholds n x 100 x K0 (n 1..10, K0 212). Moving start cash $200, fees 0 / 1.30, +$1k deposit or -$1k assignment cash changes a median 2-6 of 288 orders, 7-8 of 50 perturbed paths never reconverge; median |final diff| 0.48% floor / 0.60% 5% reserve / 0.59% round-nearest; max |MaxDD diff| 4.13 / 4.62 / 2.30 pts. Round-nearest breaks collateral on 129-170 orders, the reserve idles 3-5 pts more cash. At 1-2 contracts the threshold dominates (71-99% idle cash). Keep rounding down. [report](reports/ttt_40_contract_sizing.md)
 - Verdict: nothing to change in the live stack. The drawdowns are the wheel's; halts, staggering, substitutions and sizing rules do not move the outcome; a one-year withdrawal reserve is the cheap fix if withdrawals start. Check the 2023-12-27 D mark.
 
-## (76) 2026-12-22 QQQ strike adjustment 2023-12-27: held legs lost by exact-strike marks (fix in Ticker; rerun pending)
+## (76) 2026-12-22 QQQ strike adjustment 2023-12-27: held legs lost by exact-strike marks (fix in Ticker; measured)
 - Data (caller's scan): from 2023-12-27 every pre-existing QQQ strike in the cached EOD chains is listed 0.22 lower
   (OCC-adjusted series, 400 -> 399.78); off-grid rows 2024 11.5% / 2025 2.2% / 2026 1.2%; SPY clean.
 - Root cause, confirmed in code: `Ticker.quote` matches the strike exactly, so a contract opened at K before 12-27 returns
@@ -13829,3 +13829,8 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
   stack_iter_check.py on EOD.
 - The affected list (stack family, Ticker.quote users, raw-chain exact-strike scripts not covered by the fix) is in
   [qqq_strike_adjust_2023.md](reports/qqq_strike_adjust_2023.md). Numbered (76): (72)-(75) already exist on other branches.
+- Measured (ttt_stack_legs rebuilt, `qqq_strike_adjust_compare.py`; quote() also falls back to the adjusted rows on 12-27/28,
+  when no standard QQQ row exists): D leg 2023-12-27 -3.42% -> +0.09%; stack total all 45.28 / 2.31 / Omega 1.62 / DD -11.22 ->
+  46.17 / 2.34 / 1.63 / -10.95; IS 47.21 -> 48.61 (Sharpe 2.40 -> 2.47), OOS 43.04 -> 43.29 (2.19 -> 2.17). 681 sessions change,
+  none before 2023-12-27. Gain is one IS day plus the next week; OOS tails (q10 -0.81 -> -0.83) barely move. Live rule unchanged.
+  Not fixed: scripts that join raw `data.chain_eod` on exact strikes (ttt_22/52/53, flyagonal, straddle, ...; list in the report).

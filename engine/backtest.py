@@ -79,10 +79,10 @@ class Ticker:
 
     def quote(self, day, right, strike, exp):
         g = self.chain.get(day)
-        if g is None:
+        if g is None and day not in self.adj:   # 2023-12-27/28: every QQQ row is adjusted, no standard chain that day
             return None
-        m = g[(g.right == right) & (g.strike == strike) & (g.expiration == exp)]
-        if m.empty and day in self.adj:   # held across an OCC strike adjustment: its series now trades as the adjusted one
+        m = None if g is None else g[(g.right == right) & (g.strike == strike) & (g.expiration == exp)]
+        if (m is None or m.empty) and day in self.adj:   # held across an OCC strike adjustment: its series now trades as the adjusted one
             a = self.adj[day]
             m = a[(a.right == right) & (a.strike == strike) & (a.expiration == exp)]
         if m.empty:

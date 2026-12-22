@@ -42,28 +42,13 @@ before/after rerun is **not done**: no cached chains were reachable from this se
      That is at most $0.22 a share on adjusted contracts that expire ITM.
   3. Scripts that read `data.chain_eod` directly are not covered. See the list below.
 
-## Before / after (not run)
-| run | CAGR all | Sharpe all | Omega all | max DD | IS CAGR/Sharpe/Omega | OOS CAGR/Sharpe/Omega | D worst day 2023-12-27 |
-|---|---|---|---|---|---|---|---|
-| before | n/a | n/a | n/a | -11.22 (ttt_25) | n/a | n/a | -3.42 |
-| after | not run | | | | | | |
-
-- Reference stack (stack_iter_check, EOD path): 44.90 CAGR / 2.36 Sharpe / -10.98 DD.
-- To produce the table, run
-  `deck-stack exec backend -- timeout 1500 env PYTHONPATH=/app:/tmp/pydeps python -u -W ignore engine/experiments/qqq_strike_adjust_check.py`
-  from a checkout whose `engine/.cache` holds the chains. It prints:
-  - CAGR / Sharpe / Omega / max DD and q10/q50/q90/worst daily return for tot, D, A, H and wheel, split all / IS / OOS;
-  - the D leg's worst days, before vs after;
-  - the daily window 2023-12-15..2024-01-31.
-  It saves `studies/ttt_stack_legs_{before,after}.parquet`. Then rerun `stack_iter_check.py` (EOD path, no QUOTE) for the
-  44.90 / 2.36 / -10.98 reference.
-
 ## Status
-- The backend container (`deck-stack exec`) mounts another checkout of the project (its RESEARCH_LOG runs to (75)), not this worktree. Its
-  `engine/.cache` is empty, and `find /` in the container shows no chain parquet.
-- This worktree has no `engine/.cache` either. ThetaData is off limits (no key, session held).
-- The worktree guard rejects passing file contents to `deck-stack exec`. So no engine study and no repo test could run
-  against this branch's code.
+- Measured from this worktree (chains in `engine/.cache`): `cp studies/ttt_stack_legs.parquet ttt_stack_legs_before_adj.parquet`, rebuild with
+  `ttt_stack_legs.py`, then `qqq_strike_adjust_compare.py` (table below). First version still lost the 2023-12-27 D day: `quote()`
+  returned None when the day had no standard rows (12-27/28 every QQQ row is adjusted); fixed by falling back to the adjusted rows then.
+- Result: D leg 2023-12-27 -3.42% -> +0.09%; stack total all 45.28/2.31/1.62 -> 46.17/2.34/1.63, IS 47.21 -> 48.61, OOS 43.04 -> 43.29,
+  max DD -11.22 -> -10.95. The gain sits in IS (one day plus the following week); OOS barely moves. Live rule unchanged.
+
 
 ## Likely affected (multi-day QQQ option positions marked by exact strike across 2023-12-27+; not rerun)
 - Via `Ticker.quote` (fixed by this change once rerun):
@@ -84,3 +69,59 @@ before/after rerun is **not done**: no cached chains were reachable from this se
   - These also see the adjusted rows as tradable strikes.
 - Single-session studies are unaffected: same-day surface, IV and skew snapshots (ttt_19/20/41/63/65/66/67). The exception
   is the off-grid rows entering their strike sets, which is a small effect.
+
+## Measured before / after (stack legs, 16:15 EOD path)
+
+| leg | period | run | CAGR | Sharpe | Omega | maxDD | q10 | q50 | q90 | worst |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tot | all | before | 45.28 | 2.31 | 1.62 | -11.22 | -0.736 | 0.077 | 1.207 | -6.62 |
+| tot | all | after | 46.17 | 2.34 | 1.63 | -10.95 | -0.752 | 0.081 | 1.227 | -6.68 |
+| tot | IS 2020-23 | before | 47.21 | 2.40 | 1.66 | -8.24 | -0.700 | 0.085 | 1.179 | -4.34 |
+| tot | IS 2020-23 | after | 48.61 | 2.47 | 1.69 | -8.24 | -0.687 | 0.086 | 1.179 | -4.34 |
+| tot | OOS 2024+ | before | 43.04 | 2.19 | 1.56 | -9.35 | -0.808 | 0.073 | 1.273 | -6.62 |
+| tot | OOS 2024+ | after | 43.29 | 2.17 | 1.56 | -10.95 | -0.826 | 0.077 | 1.299 | -6.68 |
+| wheel | all | before | 31.43 | 1.77 | 1.55 | -10.48 | -0.730 | 0.017 | 1.024 | -5.86 |
+| wheel | all | after | 31.43 | 1.77 | 1.55 | -10.48 | -0.731 | 0.017 | 1.024 | -5.86 |
+| wheel | IS 2020-23 | before | 33.59 | 1.83 | 1.61 | -10.48 | -0.667 | 0.018 | 0.992 | -4.90 |
+| wheel | IS 2020-23 | after | 33.59 | 1.83 | 1.61 | -10.48 | -0.667 | 0.018 | 0.992 | -4.90 |
+| wheel | OOS 2024+ | before | 28.83 | 1.68 | 1.48 | -9.42 | -0.802 | 0.017 | 1.059 | -5.86 |
+| wheel | OOS 2024+ | after | 28.82 | 1.68 | 1.48 | -9.48 | -0.802 | 0.017 | 1.060 | -5.86 |
+| A | all | before | 6.43 | 1.66 | 1.63 | -5.99 | -0.080 | 0.002 | 0.188 | -1.80 |
+| A | all | after | 6.73 | 1.73 | 1.65 | -5.79 | -0.083 | 0.002 | 0.192 | -1.82 |
+| A | IS 2020-23 | before | 6.16 | 1.92 | 1.88 | -1.92 | -0.037 | 0.002 | 0.124 | -1.56 |
+| A | IS 2020-23 | after | 6.15 | 1.92 | 1.88 | -1.92 | -0.037 | 0.002 | 0.124 | -1.56 |
+| A | OOS 2024+ | before | 6.82 | 1.49 | 1.48 | -5.74 | -0.139 | 0.003 | 0.252 | -1.80 |
+| A | OOS 2024+ | after | 7.50 | 1.62 | 1.52 | -5.79 | -0.137 | 0.003 | 0.263 | -1.82 |
+| D | all | before | 4.76 | 1.09 | 1.30 | -6.94 | -0.201 | 0.000 | 0.261 | -3.42 |
+| D | all | after | 5.17 | 1.23 | 1.32 | -6.12 | -0.203 | 0.000 | 0.258 | -1.63 |
+| D | IS 2020-23 | before | 3.07 | 0.74 | 1.19 | -6.12 | -0.201 | 0.000 | 0.257 | -3.42 |
+| D | IS 2020-23 | after | 4.08 | 1.06 | 1.26 | -6.12 | -0.199 | 0.000 | 0.257 | -1.12 |
+| D | OOS 2024+ | before | 6.99 | 1.52 | 1.44 | -3.85 | -0.200 | 0.000 | 0.262 | -1.63 |
+| D | OOS 2024+ | after | 6.62 | 1.42 | 1.40 | -3.85 | -0.206 | 0.000 | 0.255 | -1.63 |
+| H | all | before | -0.63 | -0.06 | 0.99 | -16.17 | -0.428 | -0.036 | 0.487 | -2.51 |
+| H | all | after | -0.74 | -0.07 | 0.99 | -16.66 | -0.428 | -0.036 | 0.484 | -2.51 |
+| H | IS 2020-23 | before | 0.32 | 0.08 | 1.01 | -16.17 | -0.450 | -0.031 | 0.501 | -2.02 |
+| H | IS 2020-23 | after | 0.30 | 0.08 | 1.01 | -16.17 | -0.450 | -0.032 | 0.501 | -2.02 |
+| H | OOS 2024+ | before | -1.84 | -0.23 | 0.95 | -14.07 | -0.395 | -0.040 | 0.476 | -2.51 |
+| H | OOS 2024+ | after | -2.08 | -0.26 | 0.95 | -14.08 | -0.395 | -0.040 | 0.475 | -2.51 |
+
+sessions changed (|diff| > 1e-6): 681, all before 2023-12-27: 0
+D leg worst 5 days before: 2023-12-27 -3.42%, 2025-04-04 -1.63%, 2026-06-05 -1.22%, 2026-11-05 -1.21%, 2023-09-21 -1.12%
+D leg worst 5 days after:  2025-04-04 -1.63%, 2026-06-05 -1.22%, 2026-11-05 -1.21%, 2023-09-21 -1.12%, 2022-01-07 -0.93%
+tot 2023-12-20..2024-01-10 before/after (%):
+            before  after  D before  D after
+2023-12-20   -1.91  -1.91     -0.53    -0.53
+2023-12-21    1.53   1.53      0.35     0.35
+2023-12-22    0.25   0.25      0.10     0.10
+2023-12-26    0.59   0.59      0.04     0.04
+2023-12-27   -3.25   0.20     -3.42     0.09
+2023-12-28   -0.06  -0.07      0.00     0.00
+2023-12-29   -0.61  -0.48     -0.14     0.00
+2024-01-02   -3.09  -2.71     -0.59    -0.50
+2024-01-03   -3.00  -2.28     -0.87    -0.49
+2024-01-04   -1.72  -1.51      0.00    -0.40
+2024-01-05    0.00   0.33      0.00    -0.14
+2024-01-08    1.85   1.69      0.00    -0.01
+2024-01-09    0.16   0.20      0.00    -0.02
+2024-01-10    0.63   0.54      0.00    -0.16
+
