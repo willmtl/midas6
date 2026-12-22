@@ -15180,3 +15180,21 @@ Names: RKLB HOOD COIN PLTR SOFI IONQ MSTR AFRM UPST SNOW NET SHOP TSLA MARA RIVN
 Standalone cagr / sharpe / max dd / 2022 / corr to QQQ / QQQ 2021-11..2022-12: QQQ 18.8 / 0.81 / -35 / -33 / 1 / -35; SCHD 14.1 / 0.81 / -28 / -3 / .63 / 0; VTV 13.5 / 0.78 / -31 / -2 / .70 / +1; XLU 7.4 / 0.44 / -34 / +1 / .43 / +9; XLP 8.5 / 0.58 / -23 / -1 / .44 / +7; ED 8.5 / 0.47 / -30 / +16 / .13 / +27; KR 15.5 / 0.65 / -31 / 0 / .02 / +11; KMB -1.0 / 0.07 / -34; AVUV 16.2 / 0.68 / -39 / -5 / .61 / -8; VNQ 4.8 / 0.32 / -39 / -26 / .58 / -22; DBMF 8.6 / 0.73 / -20 / +22 / .17 / +21; KMLM 5.4 / 0.43 / -31 / +24 / -.14 / +19; GLD 12.4 / 0.71 / -35.
 - They do hedge QQQ (DBMF, KMLM, ED, KR rose in 2022), but the final wheel already made +26.6% in 2022 at 31.3 / 1.83 / -9.6, and every one earns half or less of it. Earlier mixes (sleeve_nonqqq.py): SCHD 20% 27.0 / 1.71, DBMF 20% 25.5 / 1.82 / -11.6, GLD 20% 28.0 / 1.89 / -8.5 (best). Expect the same dilution here; VNQ fell with QQQ in 2022 (not an opposite).
 - TODO (other computer, ThetaData): add VTV XLU AVUV VNQ KMLM ED KR to engine/experiments/sleeve_nonqqq.py and print the 20/30% mixes to confirm.
+
+## 2026-12-22 — High-vol names: filters that raise the win rate (scratch `swing/hivol2.py`, `hivol2a-c.py`; ~85 names, today's list, survivor bias)
+Same trades as above, vol >= 1.3x, +20% target / day-21 close. win rate pre-2021 (n) / 2021+ (n) shown to reject one-era filters. "cluster" = BUY signals across the 85 names in the 7 days up to the signal (washout breadth).
+- 2nd-dip + up day (base 66%, avg +3.2, pre 57% / 21+ 70%, n 106):
+  - close in the top 20% of the day range: 72% (65 / 74), avg +4.7, med +7.5
+  - dd -20..-40%: 69% (59 / 74), avg +4.2
+  - **close top 20% + dd -20..-40: 76% (67% n15 / 79% n34), avg +5.3, med +8.0, positive in 20 of 28 months** -> best robust rule
+  - + (VIX >= 25 or QQQ < 200d): 84% (33% n3 / 94% n16), avg +7.7, h63 +26 -> works only 2021+ (pre 30-40%): lead, not rule
+  - up >= 6 or 8% adds nothing once close-top-20% is in. Volume >= 2-3x mixed. Listed >= 2y + 1y vol < 60%: 79% (62 / 84).
+- RSI first < 25, dd <= -50% (base 66%, avg +5.9, n 258):
+  - **cluster >= 8 names: 78% (100% n8 / 76% n80), avg +11.8, lose>=15% 6%, h63 +29; 12 separate months, 9 positive**
+  - cluster >= 5: 72%, avg +8.9, lose15 9% (20 months, 15 positive)
+  - alone (cluster < 3): 61%, avg +2.0, lose15 21% -> skip lone deep-crash signals
+  - VIX >= 25: 71% (93 / 68), avg +8.6
+  - close top 20% almost never happens on RSI25 days (n 6).
+- Read: deep-crash buys pay when many speculative names wash out together (Mar 2020, Jan/May 2022, Apr 2025, Feb 2026); a lone crash is stock-specific trouble. Clustered months are few (12): treat as a strong lead.
+- Live 2026-12-22: MSTR (12-16), PATH (12-15), HIMS (12-11, low vol) form a cluster of ~3 -> below the 5-8 bar; the Nov 20 cluster (13 names) went 7 of 11 up.
+- TODO (other computer): PIT small/mid caps with delisted names; cluster measured on the whole universe (count / share of names giving RSI25 in a week); add the cluster count to the scanner alert.

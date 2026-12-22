@@ -3310,3 +3310,21 @@ Names: RKLB HOOD COIN PLTR SOFI IONQ MSTR AFRM UPST SNOW NET SHOP TSLA MARA RIVN
 - RSI first < 25, dd <= -50% (n 427): vol >= 1.3x +5.8 / median +15.3 / 65% / 15% big losers vs < 1.3x +2.5 / 55% / 21%. 2021+ older names +3.4 / 58%, young +7.9 / 66% (63d -2.6). The Oct-Nov 2026 speculative slide gave mostly losers (SOUN, OPEN, MSTR, MARA, QBTS early signals) -> deep-crash knife catching works in V rebounds (Apr 2025, Feb 2026), not in a slow slide.
 - Verdict: usable with stricter rules: 8% up day on >= 1.3x volume (or RSI25 with volume), smaller size (half a large-cap slot: daily moves 2-3x larger). Not a new sleeve. Live 2026-12-22: BUY MSTR (RSI25, dd -73%, vol 1.79x), PATH (RSI25 12-15, 1.76x); HIMS RSI25 on low volume (skip); WATCH PATH, AI.
 - TODO (other computer): rerun on PIT small/mid caps with delisted names (survivor bias is worst exactly here: busted growth names drop out); size by vol; 8% vs 4% threshold by 1y vol.
+
+## 2026-12-22 — High-vol names: filters that raise the win rate (scratch `swing/hivol2.py`, `hivol2a-c.py`; ~85 names, today's list, survivor bias)
+Same trades as above, vol >= 1.3x, +20% target / day-21 close. win rate pre-2021 (n) / 2021+ (n) shown to reject one-era filters. "cluster" = BUY signals across the 85 names in the 7 days up to the signal (washout breadth).
+- 2nd-dip + up day (base 66%, avg +3.2, pre 57% / 21+ 70%, n 106):
+  - close in the top 20% of the day range: 72% (65 / 74), avg +4.7, med +7.5
+  - dd -20..-40%: 69% (59 / 74), avg +4.2
+  - **close top 20% + dd -20..-40: 76% (67% n15 / 79% n34), avg +5.3, med +8.0, positive in 20 of 28 months** -> best robust rule
+  - + (VIX >= 25 or QQQ < 200d): 84% (33% n3 / 94% n16), avg +7.7, h63 +26 -> works only 2021+ (pre 30-40%): lead, not rule
+  - up >= 6 or 8% adds nothing once close-top-20% is in. Volume >= 2-3x mixed. Listed >= 2y + 1y vol < 60%: 79% (62 / 84).
+- RSI first < 25, dd <= -50% (base 66%, avg +5.9, n 258):
+  - **cluster >= 8 names: 78% (100% n8 / 76% n80), avg +11.8, lose>=15% 6%, h63 +29; 12 separate months, 9 positive**
+  - cluster >= 5: 72%, avg +8.9, lose15 9% (20 months, 15 positive)
+  - alone (cluster < 3): 61%, avg +2.0, lose15 21% -> skip lone deep-crash signals
+  - VIX >= 25: 71% (93 / 68), avg +8.6
+  - close top 20% almost never happens on RSI25 days (n 6).
+- Read: deep-crash buys pay when many speculative names wash out together (Mar 2020, Jan/May 2022, Apr 2025, Feb 2026); a lone crash is stock-specific trouble. Clustered months are few (12): treat as a strong lead.
+- Live 2026-12-22: MSTR (12-16), PATH (12-15), HIMS (12-11, low vol) form a cluster of ~3 -> below the 5-8 bar; the Nov 20 cluster (13 names) went 7 of 11 up.
+- TODO (other computer): PIT small/mid caps with delisted names; cluster measured on the whole universe (count / share of names giving RSI25 in a week); add the cluster count to the scanner alert.
