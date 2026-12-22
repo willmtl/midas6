@@ -14643,3 +14643,13 @@ Scale note: a 60d residual vol includes recent earnings gaps and hides splits (M
 is in the top 1.8% of META 20d windows since 2013). Live scans should use max(|z| on 60d vol, |z| on 1y vol).
 Live 2026-12-22 (89 large caps, QQQ 20d +2.4%), |z| > 1.5: up CSCO 3.5, FTNT 3.0, PANW 2.4, IBM 2.4, PLTR 2.3, CHTR 2.1,
 SHOP 1.9, AVGO 1.8, META 1.7; down NVDA -2.1, AMAT -1.9, LRCX -1.8, CRM -1.7. MSFT -1.25 (not flagged). Corr breaks: CPRT, VRTX.
+
+### 2026-12-22 10-20 day swings on stock-vs-QQQ splits (scratchpad swing_div.py, Yahoo 2001+, 48 survivor large caps)
+Signal at close d: 20d own-gap z = beta-residual sum / (max(60d, 1y) residual vol x sqrt 20). Laggard z <= -1.5 (buy catch-up) or
+leader z >= +1.5 (buy continuation); filters none / stock > SMA200 / stock and QQQ > SMA200. Enter next close, hold 10 or 20.
+Event test (minus same-stock mean, halves <= 2012 / 2013+, t by month): **0 of 24 pass** (best laggard 20d stock>200d raw
+-0.17 / +0.99, t -0.2 / 1.7; leaders slightly negative). Win rate 55-58% everywhere = the stocks' normal up drift.
+5-slot portfolio (20% each, 10 bp/side), 2002+: CAGR 1.7-12.0, Sharpe 0.23-0.67 vs QQQ B&H 12.8 / 0.64 (IS 0.33 / OOS 0.93);
+no variant beats QQQ out of sample (best OOS 0.87 laggard 20d stock>200d vs 0.93). Refuted as a swing rule.
+The tradable swing edge stays the existing 4% pullback sleeve (pullback10). Direction needs non-price data (options / revisions /
+news TODO above).
