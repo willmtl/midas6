@@ -110,6 +110,9 @@ def main():
         r = w.pct_change().dropna()
         for dt, rv in r.items():
             fh_by_date.setdefault(dt, []).append(float(rv))
+    # same-day returns of co-held names are cross-correlated: pooling them as independent obs inflates n and t.
+    # Collapse to one equal-weight basket return per date.
+    fh_by_date = {dt: [float(np.mean(v))] for dt, v in fh_by_date.items()}
     _bucket_report(fh_by_date, tmap, "FLAGSHIP holds", out)
 
     # verdict

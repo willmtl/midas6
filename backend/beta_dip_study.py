@@ -21,6 +21,7 @@ import django, os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings"); django.setup()
 import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 
 FWD = [21, 63]
 HI_WIN = 252
@@ -65,6 +66,7 @@ def main():
         dvol = (df["Close"] * df["Volume"]).rolling(20).mean().reindex(spy.index)
         rep = reports.get(tk)
         if rep is not None and len(rep):
+            rep = rep.assign(avail_date=repaired_avail_dates(rep["period_end"], rep["avail_date"]).values)  # raw avail_date can be <= period_end
             r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
             pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
             sh = r2["shares_outstanding"].to_numpy(float)

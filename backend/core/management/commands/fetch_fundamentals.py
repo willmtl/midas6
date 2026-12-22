@@ -3,6 +3,7 @@ Fetch fundamental data for all sector ETFs and their holdings from yfinance.
 Usage: python manage.py fetch_fundamentals
 """
 
+import math
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -168,7 +169,7 @@ def _g(info, key):
         return None
     try:
         f = float(v)
-        return f if f == f else None  # NaN check
+        return f if math.isfinite(f) else None  # NaN and yfinance "Infinity" (e.g. trailingPE at EPS 0) -> None
     except (TypeError, ValueError):
         return None
 
@@ -180,7 +181,7 @@ def _gi(info, key):
         return None
     try:
         return int(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # int(inf) raises OverflowError: it used to drop the whole ticker
         return None
 
 
@@ -190,7 +191,7 @@ def _g_val(v):
         return None
     try:
         f = float(v)
-        return f if f == f else None
+        return f if math.isfinite(f) else None
     except (TypeError, ValueError):
         return None
 
@@ -202,5 +203,5 @@ def _gi_val(v):
     try:
         i = int(float(v))
         return i if float(v) == float(v) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None

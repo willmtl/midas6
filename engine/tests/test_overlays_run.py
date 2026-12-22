@@ -39,7 +39,7 @@ class Fake:
                                   N(account="paper", tag="NetLiquidation", currency="USD", value="300000")]
 
     def positions(self):
-        return [N(account="paper", contract=N(conId=i, symbol="QQQ", secType="OPT", right="P"), position=q) for i, q in self.pos.items()]
+        return [N(account="paper", contract=N(conId=i, symbol="QQQ", secType="OPT", right="P", strike=0), position=q) for i, q in self.pos.items()]
 
 
 class RunTest(unittest.TestCase):

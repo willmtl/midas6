@@ -126,7 +126,8 @@ def build(today):
 
 
 if __name__ == "__main__":
-    day = sys.argv[1] if len(sys.argv) > 1 else f"{dt.date.today():%Y-%m-%d}"
+    from zoneinfo import ZoneInfo   # container clock is UTC: after 19:00/20:00 ET date.today() is already tomorrow
+    day = sys.argv[1] if len(sys.argv) > 1 else f"{dt.datetime.now(ZoneInfo('America/New_York')):%Y-%m-%d}"
     md = build(day)
     open(f"{ROOT}/reports/ttt_10_briefing.md", "w").write(md)
     print(md)

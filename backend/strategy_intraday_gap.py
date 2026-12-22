@@ -45,6 +45,9 @@ def shares_ff(tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
+    if "period_end" in r.columns:                     # raw avail_date can be <= period_end (look-ahead)
+        from pit_fundamentals import repaired_avail_dates
+        r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
     d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
     if d.empty:
         return None

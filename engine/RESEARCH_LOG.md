@@ -14413,3 +14413,38 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - 2 green + one more condition (day move, RSI, EMA ext, hour, trade up/down): all 11 lose IS (+10.8..+27.4 vs +34.9).
 - Strike +6% OTM instead of 0.20 delta, bid >= 0.8%: IS +44.3, OOS +2.4, ex-2020 +13.1 (rule +34.9 / +2.1 / +11.8). +5% gives +44.0 IS. First variant to beat the rule on all three.
 - Cost: IS worst trade -13.5 (rule -2.4), 3 trades hurt -17.2. 8.4 of the 9.4 extra IS pt are 2020. A trade-off (more premium, one bad tail), not a free gain.
+
+## (123) 2026-12-22 bug sweep: top-level backend/*.py (393 files reviewed, 47 fixed, several LIVE)
+- LIVE: analyst_revision_book live() empty picks no longer overwrite JSON/row (exit 1); backfill_analyst_ratings / backfill_short_interest strict pagination, failed fetch != empty; expand_holdings keeps previous roster on outage; flagship_doc_build equity curve/final_100k from monthly_net (was gross); news_horizon_scan skip on empty + atomic replace; strategy_g TTM gate uses repaired_avail_dates (live picks may change); sync_etf_rosters only tolerates missing file, atomic write; fetch_reporting_ccy / fetch_fda_calendar / fetch_nport_rosters / fetch_ticker_names no-wipe / mark-on-success / newest symbol.
+- Look-ahead: same-day VIX shift(1) in fear_breadth_signals, regime.py, shortterm_gapdown_regime/_diversify, stack_vix (shift 2), stack_guard; macro_event_sector_drift FRED release lags; repaired_avail_dates in 13 scripts (incl. build_pit_topcap_universe); preearn_iron_condor non-BMO needs expiry >= report+1.
+- Overlapping t-stats: biotech_near_low, fear_breadth_signals, near_atl_timing, intramonth_seasonality_study, strategy_followups, vol_multiday_takeprofit_study, vol_pop_reversion_study.
+- Other: flagship_turn_timing pandas-3 `~` on object dtype (all turn dates wrong) + holding-year grouping (also flagship_regime_switch); flagship_iv_selection data_end; earnings_drift_study partial month cache; skip_forward_ledger date->ndate; strategy_followups short books TR; opt_intersection_pit holiday Fridays; decouple_rebound NaN mcap; dd_reclaim pre-1999 label; ttt_10_briefing NY date; empty guards (dump_news_sample, dump_reclassify, build_fda_ticker_map, short_interest_study, verify_pick_splits_eodhd INCOMPLETE); ingest_adrs/ingest_metals atomic; winner_sig_by_category empty category.
+- Rerun: fear_breadth_signals, regime.py VIX<30 row, biotech_near_low, macro_event_sector_drift, strategy_g (+test_strategy_g), preearn_iron_condor (purge affected JSONL rows, ThetaData). Optional: flagship_turn_timing, flagship_regime_switch, shortterm_gapdown_*, skip_forward_ledger, strategy_followups, cc_select_study, build_pit_topcap_universe -> SMC backtests, book_blend, intramonth_seasonality, vol_multiday_takeprofit, vol_pop_reversion. Live: refetch partial ratings/SI archives.
+- Open: backend/all_on_all_study.py 0 bytes (breaks _diag_*); backend/fetch_insider.py stale shadowed copy; swing_scanner.pit_top raw avail_date year (live scanner, small); fetch_candles_eodhd.py:93 delete+create outside transaction; survivorship in crash_calls/news_horizon/mix_*/putcall_study/winner_sig_by_category (known limitation).
+
+## (124) 2026-12-22 bug sweep: log-123 open items
+- swing_scanner.pit_top (LIVE scanner universe): $5B revenue year keyed on repaired avail_date (< period_end+10d -> period_end+45d, SQL). Rerun live scanner; universe may shift slightly.
+- fetch_candles_eodhd: per-ticker delete+bulk_create inside transaction.atomic().
+
+## (125) 2026-12-22 bug sweep: backend core/rotation (2 fixes, not live)
+- core fetch_fundamentals `_g`/`_gi`: yfinance "Infinity" stored as inf; int(inf) OverflowError dropped whole ticker. Now non-finite -> None. Optional: refetch to clear stored inf values.
+- core import_json `_import_studies`: no longer overwrites Study rows newer than the JSON file; stamps file mtime, nulls -> 0 defaults.
+- Checked clean: migrations vs models, manage.py check, celery schedule. Noted: Candle managed=False has no id column (all callers use ignore_conflicts); analyst/SI nightly beats (21:50/21:55 UTC) not chained before 22:00 chain (tight race).
+
+## (126) 2026-12-22 bug sweep pass 3: LIVE engine/live
+- overlays_live A sleeve (LIVE): the short leg's quote came from the first W.pick() and was cancelled there; the second pick (0.02-delta put over 70-100% of spot, ~180 strikes qualified + 5 s per tied expiry) often took it past send()'s 30 s freshness limit, so A was skipped as "invalid size or quote" on many held-share days. Same bug fixed for D in log (100); A missed then. Both legs are now re-quoted with opt() before sizing/sending (as D). Overlay tests 34 OK + ad-hoc A open/re-quote test.
+- Checked clean: wheel_live (signal, window, loop guard, +roll state, sizing, ovl max loss), quote_puts, iv_rank, tiebreak, gapdown, morning, morning_real, morning_pm, replay, gateway/compose.
+- Left (not fixed): wheel_live put/call ticker from pick() is not re-quoted before draft (age ~10-15 s with tied expiries, under the 30 s limit; a stale one prints "Invalid or stale option quote", no order); overlays equity = cash + shares x spot, no deduction for an ITM wheel short (backtest e marks shorts at intrinsic; slight oversizing of S/D/A on those days); replay/wheel.py interest uses same-day DTB3 (negligible); morning_pm minute bars stamped at bar start (<= HOUR includes the bar closing 1 min after, negligible); research morning scripts use same-day close / 09:35 IV (documented).
+- RERUN: none (no backtest uses overlays_live; replay unaffected). ACTION: rebuild the live image (engine/live: docker compose build overlays).
+
+## (127) 2026-12-22 bug sweep: overlays_live equity (LIVE)
+- overlays_live equity was cash + shares*spot, ignoring an in-the-money wheel short (backtest marks it at intrinsic): S/D/A sleeves oversized on those days. Now deducts the intrinsic of non-overlay short options. test_overlays_run mock positions given strike=0. 34 live tests pass. Action: rebuild live overlays image.
+
+## (128) 2026-12-22 bug sweep: engine core modules
+- metrics/portfolio/regimes/events/vol/run/config/backtest/data/indicators reviewed: clean. 111 engine tests OK before/after.
+- diary.load: select_dtypes(include=["object","string"]) (pandas-3 str dtype). themes.events: fillna("") before astype(str) so NaN event isn't counted as labelled. No rerun.
+- Noted: tv.py intraday bars naive UTC; Costs.max_spread_abs unused; split rounding no cash-in-lieu.
+
+## (121) 2026-12-22 covered calls on the 4% day trades: hybrid strike max(0.20 delta, spot +m%) (`swing_wheel/swing_cc_hybrid.py`, report engine/reports/swing_cc_intraday.md)
+- max(0.20 delta, +5%), bid >= 0.8%: IS +35.5, OOS +2.8, worst trade -1.5, 0 OOS hurt (rule +34.9 / +2.1 / -2.4 / 1). ex-2020 +11.5 vs +11.8. Small, tail-safe improvement; new best rule.
+- The -13.5 of pure +6% OTM was FDX 2020-03-17; the hybrid removes it. Bid floor 0.5% loses with every hybrid.

@@ -18,6 +18,7 @@ django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
 import price_basis
+from pit_fundamentals import repaired_avail_dates
 
 CACHE = Path("/tmp/beat_candles.pkl")
 LIQ, GAP = 100e6, -0.03
@@ -55,7 +56,9 @@ def main():
         rep = reps.get(tk)
         rad = eqa = sha = nittm = None
         if rep is not None and len(rep):
-            r2 = rep.dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
+            # raw avail_date can be <= period_end (look-ahead) or NaN: repair before use
+            r2 = rep.assign(avail_date=repaired_avail_dates(rep["period_end"], rep["avail_date"]).values)
+            r2 = r2.dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
             rad = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]))
             eqa = pd.to_numeric(r2.get("total_equity"), errors="coerce").to_numpy(dtype=float) if "total_equity" in r2 else None
             sha = pd.to_numeric(r2.get("shares_outstanding"), errors="coerce").to_numpy(dtype=float) if "shares_outstanding" in r2 else None

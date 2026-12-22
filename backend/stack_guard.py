@@ -29,7 +29,9 @@ if __name__ == "__main__":
     row("stack (A+3D take 4x)", r)
     print(f"stack daily return by prior-day state (mean bp / std bp / Sharpe):")
     qv5 = q.rolling(5).std() * np.sqrt(252)
-    for nm, s in (("QQQ 5d vol", qv5), ("VIX", X["^VIX"]), ("VIX/VIX3M", X["^VIX"] / X["^VIX3M"])):
+    # VIX-family closes print ~16:15, after the t-1 MOC that sets w[t]: lag them one extra day (guard() adds the other)
+    vx, vxr = X["^VIX"].shift(1), (X["^VIX"] / X["^VIX3M"]).shift(1)
+    for nm, s in (("QQQ 5d vol", qv5), ("VIX", vx), ("VIX/VIX3M", vxr)):
         b = pd.qcut(s.shift(1), 5, duplicates="drop")
         g = r.groupby(b, observed=True)
         print(f"  {nm}: " + "  ".join(f"{iv.left:.2f}-{iv.right:.2f}: {m * 1e4:+.0f}/{sd * 1e4:.0f}/{m / sd * np.sqrt(252):.2f}" for iv, m, sd in zip(g.mean().index, g.mean(), g.std())))
@@ -38,10 +40,10 @@ if __name__ == "__main__":
             row(f"QQQ 5d vol>{th:.2f} -> {wo:.2f}", guard(qv5 > th, wo))
     for th in (25, 30, 35):
         for wo in (.5, 0):
-            row(f"VIX>{th} -> {wo:.2f}", guard(X["^VIX"] > th, wo))
+            row(f"VIX>{th} -> {wo:.2f}", guard(vx > th, wo))
     for th in (1.0, 1.05, 1.1):
         for wo in (.5, 0):
-            row(f"VIX/VIX3M>{th} -> {wo:.2f}", guard(X["^VIX"] / X["^VIX3M"] > th, wo))
+            row(f"VIX/VIX3M>{th} -> {wo:.2f}", guard(vxr > th, wo))
     dd = E / E.cummax() - 1
     for th in (-.03, -.05, -.07):
         row(f"own DD<{th:.2f} -> 0.50", guard(dd.reindex(r.index) < th, .5))

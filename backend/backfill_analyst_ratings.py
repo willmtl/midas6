@@ -90,7 +90,8 @@ def main(workers=8, refresh=False):
         if not sym:
             return tk, [], False
         # page the full archive for this ticker (follow next_url); ratings are ~few-hundred max per name
-        res = _polygon_paginate("/benzinga/v1/ratings", cap=4000, ticker=sym, limit=1000)
+        # strict: a failed follow-up page must not dump a partial archive that done_tickers() then never refetches
+        res = _polygon_paginate("/benzinga/v1/ratings", cap=4000, strict=True, ticker=sym, limit=1000)
         rows = []
         for r in res or []:
             if not isinstance(r, dict) or not r.get("date"):
@@ -101,7 +102,11 @@ def main(workers=8, refresh=False):
                     rec[k] = r[k]
             rows.append(rec)
         # empty: confirm with one call (a failed GET also yields []) before marking it done for reruns
-        empty = not rows and (_polygon_get("/benzinga/v1/ratings", ticker=sym, limit=1) or {}).get("status") == "OK"
+        if rows:
+            return tk, rows, False
+        chk = _polygon_get("/benzinga/v1/ratings", ticker=sym, limit=1) or {}
+        empty = chk.get("status") == "OK" and not chk.get("results")   # OK-with-results = a failed pull, not empty
+
         return tk, rows, empty
 
     with ThreadPoolExecutor(max_workers=workers) as ex:

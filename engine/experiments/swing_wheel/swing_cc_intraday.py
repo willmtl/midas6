@@ -39,6 +39,7 @@ def frame(x):
     return f1[(f1.d >= x.d_in) & (f1.d < x.d_out) & (f1.end.dt.hour < 16)], day_close, entry
 ALL = False     # True: run() keeps every signal, even while a call is open (re-sale tests)
 OTM = None      # strike nearest spot x (1 + OTM) instead of the delta target
+HYB = False     # True with OTM: the higher of the delta strike and the OTM strike
 FETCH = False   # True: fetch missing chains from ThetaData (serial jobs only)
 @lru_cache(None)
 def calls_of(t, d, e):
@@ -88,7 +89,8 @@ def run(x, f, day_close, entry, sig, opt=lambda iv, rv, prem: True, dt=.20, far=
         dl = bs_delta(r.c, q.strike, T, implied_vol((q.bid + q.ask) / 2, r.c, q.strike, T, 'C'), 'C')
         q = q.assign(dl=dl, iv=implied_vol((q.bid + q.ask) / 2, r.c, q.strike, T, 'C')).dropna(subset=['dl'])
         if not len(q): continue
-        o = q.loc[(q.dl - dt).abs().idxmin()] if OTM is None else q.loc[(q.strike / r.c - 1 - OTM).abs().idxmin()]
+        o = q.loc[(q.dl - dt).abs().idxmin()]
+        if OTM is not None and (o2 := q.loc[(q.strike / r.c - 1 - OTM).abs().idxmin()]).strike > (o.strike if HYB else 0): o = o2
         if not opt(o.iv, r.rv, o.bid / r.c): continue
         if e <= x.d_out:
             cost = max(0, day_close.asof(e) - o.strike)                  # asof: no 5m bar that day (RTN delisted 2020-04-02)

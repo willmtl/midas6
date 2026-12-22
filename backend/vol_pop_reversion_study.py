@@ -57,7 +57,12 @@ def main():
             fwd = {h: f.fillna(s.iloc[-1] / s - 1) for h, f in fwd.items()}
         # candidate pop days: any single-day return >= smallest threshold, with a valid trailing vol
         mask = (ret >= THRESHOLDS[0]) & tvol.notna() & (tvol > 0)
-        idx = s.index[mask]
+        # gap-dedup 5 sessions per name: back-to-back pops gave overlapping f5 windows counted as independent in the t
+        keep, last = [], -10 ** 9
+        for p in np.flatnonzero(mask.values):
+            if p - last >= 5:
+                keep.append(p); last = p
+        idx = s.index[keep]
         for dt in idx:
             r = float(ret[dt]); v = float(tvol[dt])
             row = {"tk": tk, "ret": r, "vol": v}

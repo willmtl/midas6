@@ -16,6 +16,7 @@ from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
+from pit_fundamentals import repaired_avail_dates
 
 LIQ = 100e6
 COST_HALF = (5 / 2) / 1e4
@@ -77,6 +78,8 @@ def main():
             # PIT fundamentals arrays
             r = reps.get(tk); av = ni = te = sh = None
             if r is not None and len(r):
+                # raw avail_date can be <= period_end (look-ahead): repair before as-of lookups
+                r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
                 rr = r.dropna(subset=["avail_date"]).sort_values("avail_date")
                 av = pd.to_datetime(rr["avail_date"]).values
                 ni = rr["net_income"].values if "net_income" in rr else None

@@ -34,7 +34,8 @@ def stats(r):
 
 
 def peryear(r):
-    return {int(y): round(((1 + r[r.index.year == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(r.index.year))}
+    hy = (r.index.to_period("M") + 1).year                 # formation label M -> return earned in M+1 (holding year)
+    return {int(y): round(((1 + r[hy == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(hy))}
 
 
 def main():

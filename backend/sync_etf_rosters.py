@@ -111,12 +111,15 @@ def main():
         prev = {}
         try:
             prev = json.load(open(OVERLAY_PATH))
-        except Exception:
-            pass
+        except FileNotFoundError:
+            pass                       # any OTHER read error must abort: writing {} + today's adds would drop names
         for name, add in overlay.items():
             merged = list(dict.fromkeys((prev.get(name) or []) + add))
             prev[name] = merged
-        json.dump(prev, open(OVERLAY_PATH, "w"), indent=2)
+        tmp = OVERLAY_PATH + ".tmp"    # atomic: get_holdings reads this file live
+        with open(tmp, "w") as fh:
+            json.dump(prev, fh, indent=2)
+        os.replace(tmp, OVERLAY_PATH)
         print(f"\nWROTE {OVERLAY_PATH}: {len(prev)} sleeves, {sum(len(v) for v in prev.values())} overlay names", flush=True)
         try:
             from core.models import BacktestResult

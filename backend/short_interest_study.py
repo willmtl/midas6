@@ -195,6 +195,8 @@ def build():
 
 def main():
     p = build()
+    if not p["params"]["stocks_with_data"]:        # fetch failed (e.g. no API key): don't overwrite the saved result with a null
+        raise SystemExit("no short-interest data for any stock; kept existing short_interest result")
     from pathlib import Path
     Path("/app/.data/studies/short_interest.json").write_text(json.dumps(p, indent=2, default=str))
     try:

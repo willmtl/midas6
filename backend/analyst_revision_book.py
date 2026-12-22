@@ -175,6 +175,9 @@ def live():
            "n_candidates": int(m.sum()), "n_picks": len(picks), "picks": picks, "validated_stats": stats,
            "note": ("2nd book — analyst target-revision momentum, large-cap, ~uncorrelated w/ flagship. "
                     "upside_level dropped (PIT look-ahead). Monthly EW top-quintile, hold to month-end.")}
+    if not picks:   # data gap (no tgt_rev at the latest month) -> keep last good JSON/DB row, surface as failure
+        print(f"LIVE analyst-revision: 0 picks for {d.date()} -- NOT overwriting saved book", flush=True)
+        sys.exit(1)
     Path(OUT.replace("analyst_revision_book", "analyst_revision_live")).write_text(json.dumps(out, indent=2, default=float))
     print(f"LIVE analyst-revision picks for {d.date()}: {len(picks)} names (of {int(m.sum())} large-cap candidates)", flush=True)
     for p in picks[:15]:
