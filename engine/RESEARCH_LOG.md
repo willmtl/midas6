@@ -13885,3 +13885,17 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - cot_positioning now from 2010-07; SPY lev 4w t +3.3|+2.0|+2.7, books 0.17-0.67 vs B&H 0.78/0.91.
 - Blocked: EODHD 402 pre-2016-12 (flagship_credit_gate, macro_timing, gdelt_tone, mega_30_drivers); backend /app/.data/studies root-owned; ThetaData scripts.
 - 11 scripts ran >1h with no result, 16 not started (list in report).
+
+## (78) 2026-12-22 bug-sweep reruns round 3 (one at a time, ThetaData QUOTE=15:50 for option scripts)
+- No verdict changed. Detail: reports/bugfix_reruns.md "Round 3".
+- Fixes: data._get no longer retries 4xx other than 429 (EODHD 402 cost 8.5 s each; gap_count_month B had timed out at 2 h, now 40 min).
+  data.bars on 402 slices the widest cached bars file starting at or before `start` (pivot_r2_calls crashed on 2019-12-01).
+  hedged_vrp IWM rank no longer crashes when IWM has no cached chain.
+- QQQ wheel base on 15:50 quotes with the 2023 strike fix: 25.87 / 1.49 / -11.12 (IS 30.82/1.68, OOS 19.75/1.23); was 31.22/1.83 on 16:15.
+  itm_buyback, mid_lev, roll_untested, knob_edges, ema/ad/ha/dd gates, extra_put_boot, wheel_ten, morning_pm, held_spread_tiltfix:
+  nothing beats the base by more than noise.
+- Stock cross-sections rerun: xs_52wk_low, return_seasonality, split_drift, gap_count_month, ipo_lockup, xs_batch3, all refuted as before.
+  Caveat: EODHD 402 skips uncached / pre-Polygon tickers, so universes shrink (ipo_lockup IS n 49; breakout_entry 165 of 502, old report kept).
+- `deck-stack exec` returns "no answer from Psychosis AI" at 1 h whatever the output, but the container finishes; ThetaData runs now carry
+  an in-container 55 min limit so the resume loop never overlaps a live session.
+- Still running at writing: dispersion and the rest of the ThetaData queue (stack dump, put_hedge, combo_full, hedged_vrp after chain backfill).
