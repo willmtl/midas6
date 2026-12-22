@@ -288,8 +288,12 @@ def run(ib, args, today):
         s, lng = W.pick(ib, stk, "P", 0.10, spot, today, PUT_R), W.pick(ib, stk, "P", 0.02, spot, today, PUT_R)
         if s and lng and s.contract.lastTradeDateOrContractMonth == lng.contract.lastTradeDateOrContractMonth \
                 and s.contract.strike - lng.contract.strike >= 0.01 * spot:
-            n = a_contracts(eq, spot, s.contract.strike, lng.contract.strike)
-            if n:
+            ex = s.contract.lastTradeDateOrContractMonth              # re-quoted as D: pick()'s snapshots are cancelled, the short's
+            s, lng = opt(ib, "P", s.contract.strike, ex), opt(ib, "P", lng.contract.strike, ex)   # is > 30 s old after the 2nd pick
+            n = a_contracts(eq, spot, s.contract.strike, lng.contract.strike) if s and lng else 0
+            if not (s and lng):
+                print("A: no fresh quote on a leg after re-quoting, no spread.")
+            elif n:
                 opened("A", [(s, -1), (lng, 1)], n, f"held shares, no call: max loss ${n * 100 * (s.contract.strike - lng.contract.strike):,.0f}")
         else:
             print("A: no 0.10/0.02-delta put pair (same expiry, width >= 1% of spot).")
