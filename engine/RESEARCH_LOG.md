@@ -11984,7 +11984,7 @@ on a plateau of thresholds. Not reached in any sub-period but IS: 2024+ 2.30-2.4
 (`engine/experiments/stack_vix13_check.py`, raw table `engine/reports/stack_vix13_check.txt`, scored with
 `backend/stack_grid_read.py engine/.cache/stack_vix13.csv`). User picked c6 a1.5 m2 VIX>13 (58.4/-12.0/2.53), asked to check
 before going live: VIX>13 gate at the live sizes, and the gap / margin of the bigger legs.
-- Main's fix to `wheel_leads_combo.py` (called-away shares leave at d's close, expiry-day quotes from the raw chain, 3x size
+- (Wrong, see next entry: the copied lines did not change.) Main's fix to `wheel_leads_combo.py` (called-away shares leave at d's close, expiry-day quotes from the raw chain, 3x size
   on a -1% open) added 2 lines; every stack script slices it by line (`L_[91:123]`) and crashed. Re-sliced to `L_[93:125]` in
   the 10 scripts. All stack grids from 2026-12-21 ran on the pre-fix file.
 - Same reader, all-in 1x, all | IS | OOS | 2021+ Sharpe (CAGR / DD for all):
@@ -12007,6 +12007,19 @@ before going live: VIX>13 gate at the live sizes, and the gap / margin of the bi
   over the cash cap 16.4% vs 26.5%. shortcut: the gap charges 1% of equity per calendar.
 Verdict: refuted for going live. Sharpe 2.5 from the stack alone is gone on fixed code (best 2.16). Keep the VIX>13 calendar
 gate at the live sizes (2.01 to 2.07, DD -11.2 to -10.1); don't raise c / a / m.
+
+**Why the stack lost ~0.35 Sharpe after main's fixes: expiry-day roll fills (2026-12-22)** (`engine/experiments/wheel_expiry_roll.py`,
+output `engine/reports/wheel_expiry_roll.txt`). Correction to the entry above: the copied lines of `wheel_leads_combo.py` did not
+change; the drop is in the wheel itself (wheel alone 31.5/-10.5/1.77 to 25.9/-10.5/1.55, OOS 1.68 to 1.29).
+- Cause: `fquote` (eb7228d). A put rolled on a fall is bought back the next session; when that session is expiry day the old
+  `quote` had no surface row, so the roll was skipped and the put settled. Now it is bought back at the raw chain's ask: 96 rolls
+  instead of 64. Main's 9eaf76b changed `wheel_live.py` the same way (it used to skip it).
+- Rule "don't roll a put that expires next session" (`roll_if`) on current code gives back the old wheel exactly: 31.50/-10.48/1.77,
+  IS 1.83, OOS 1.68, 2021+ 1.69 (same as fquote reverted).
+- Not a steady cost saving: daily return gap rule minus current sums to +30 pts, of which 2026 +21.2, 2021 +8.0, 2022 +1.8,
+  2023-2025 -0.3/-0.3/-0.5. 906 days differ (paths diverge); top 5 days are 25% of it, one of them -2.35.
+Verdict: the 2.53 stack rested on this rule, and the rule's gain is two years (2021, 2026) of path luck, flat 2022-2025. Not
+adopted; the old 2.5 is not recoverable honestly this way. Next: re-run the leg and VIX-gate grids on the fixed wheel.
 
 ## 2026-12-21: month seasonality of the S&P 500 / SPY — can the calendar predict a down month? (`engine/experiments/month_seasonality{,2,3}.py`, `docs/seasonality_research.md`)
 
@@ -13355,6 +13368,7 @@ Upgrades in an uptrend: mean excess 63d +1.67% IS / +1.58% OOS (t 3.8 / 4.8), bu
 Full table: `engine/reports/analyst_trend.md`.
 
 - Follow-up: natural-vs-mid cost split, % of debit. QQQ entry 2.9% mean / 1.4% median, exit 1.6% / 0.9%. AAPL entry 6.7/3.8, exit 4.9/2.9. Exit is the cheaper side (shorts expire at intrinsic); entry pays more.
+- **Spike reason trait (2026-12-22):** 3,136 spikes labeled (Trends related queries + Haiku). Searched because of the stock (earnings_stock, n257, median -14.1%) or a merger (n34, -21.8%) fail most, negative both periods; deal_promo / recall_safety / bankruptcy_closing positive both periods at 60d but n 43-102 and negative at 180d 2016+. No tradable rule. Details docs/brand_search_research.md.
 
 ## (56) 2026-12-22 bug sweep: scripts 901-960 + ground_earnings, congress_study (3 agents) + None-exit guards
 - Live crash fixed (user chose: Guard api/tasks.py): compute_research fed `_exit_sort_above` = None (studies._timeout_exit from c998405, open at the data end) to max(); now skips the record. Note c998405 also changed live EXITS semantics: open trades are dropped, and tasks.py ~2402 books None as p+1 (1-day trade); left.
@@ -13488,15 +13502,18 @@ Fixed (nothing rerun; numbers from these scripts are stale):
 Left: wheel.py (core) clamps exp_s so every wheel-based script settles post-data-end expiries at the 2026-12-21 close; wheel_earn_weight (diary.py core import) PLTR N-PORT bfill look-ahead; wheel_msft 16:15 EOD (no 15:50 MSFT chains); next-session stop fills booked on day d (matches wheel.py); batch8b placebo full-sample quartile; stack_new_techniques short-leg shortcut (documented).
 
 ## (60) 2026-12-22 1-2 DTE 0.20-delta covered calls on the 4% day trades, timed on 1h bars (`swing_wheel/swing_cc_*.py`, report engine/reports/swing_cc_intraday.md)
+
+## (61) 2026-12-22 1-2 DTE 0.20-delta covered calls on the 4% day trades, timed on 1h bars (`swing_wheel/swing_cc_*.py`, report engine/reports/swing_cc_intraday.md)
 - Real ThetaData 5m NBBO, 156 trades. Selling on most 1h/4h signals or on a rich bid alone loses and cuts big wins.
 - Survivor: after 2 green 1h bars, sell only if the 0.20-delta call's bid >= 0.7% of spot; or when 1h RSI > 78.
   - Sum IS +31.8 pt (ex-2020 +10.8), OOS +4.5. Big-win share 52->51% / 50->50%. Worst trade unchanged or better.
-- Caveats: few calls (OOS 15), 2020-heavy, 2026 negative, earnings not excluded, cash-settled shortcut, stack effect untested.
+- Skip sales with an earnings date in the 1-2 session window: IS +32.5 (ex-2020 +12.2), OOS +2.9 (7 calls); big-win share unchanged in every split.
+- Bar size (`swing_cc_size.py`): 2-bar move < 3%: all 21 IS / 3 OOS calls expired worthless; > 3%: 77% worthless, still +8.1 IS. No size filter. After a > 3% burst, bid 0.7-1%: n 18, +1.4, worst -3.0 (bid >= 1%: n 4, all worthless; no OOS, not adopted).
+- Caveats: few calls (OOS 7 without earnings), 2020-heavy, 2026 negative, cash-settled shortcut, stack effect untested.
 
 - **Round 17: real ETF wheel basket refuted** (14 ETFs, "down" rule, ThetaData chains, 2020-03+; `backend/_wheel_div6.csv`, `engine/reports/wheel_diversify_equity6.csv`). Per name S: SLV .44, USO .06, EEM .25, FXI .06, EWZ .34, GDX .35, EFA .41, HYG .64, XOP .82, KRE .30, SMH .66, UNG .08, EWJ .55, FXE .08. Equal-weight basket S0.70 (IS .64 / OOS .80), DD −15%, corr stack .30, **corr p4 .48 (OOS .50)**: the wheels share the short-vol bet, so they co-move with p4 far more than their underlyings did (round 16 proxy assumed ~.2 and S~1.4; real: S0.70 and corr .48). Adding it only lowers p4: k .1 OOS 2.50, .25 2.46, .5 2.38, 1 2.20, 1.5 2.04 (p4 alone 2.53). IS-picked k = 0. Tails: OOS minus 5 / 10 best days unchanged from p4 (2.31 / 2.10). Caveats: the last bars for HYG XOP KRE SMH UNG EWJ FXE come from caches ending 2026-12-14/15 (EODHD quota 402), and FRED/earnings caches were reused from the day before. Verdict: the last untested candidate fails; best honest OOS stays p4 ~2.5 daily / 2.7 weekly-monthly.
 - **Round 18: own managed-futures trend (CTA) refuted** (30 yfinance continuous front-month futures: equity index, rates, metals, energy, grains, softs, livestock, FX; sign of 60d / 250d / both returns, 10% vol target per market, 2 bp turnover cost, scaled to 10% vol; rolls unadjusted, daily returns clipped ±20%). Standalone S 0.93-1.08 over 2020-03+, but **2020-2022 strong, 2023+ negative (S −0.23 to −0.35)**; corr stack −0.03 to −0.10. On p4: IS jumps to 3.08-3.27 while OOS falls monotonically (k .25 2.46-2.48, .5 2.37-2.41, 1 2.15-2.19, 2 1.66-1.69). IS-picked k 0.5-1 gives OOS 2.17-2.37, below p4's 2.53. Same trap as round 10 KMLM: CTA had its regime in 2020-22 inflation trends and none since. Verdict: refuted.
 - **Round 19: calendar / overnight anomalies refuted** (SPY QQQ IWM, 2020-03+, each scaled to 10% vol; turn-of-month = last day + first 3 trading days, overnight = buy close sell open, 1 bp per side). Standalone S 0.12-0.83 (best IWM overnight .83, IS .92 / OOS .76), corr p4 .16-.37. On p4 the IS-picked weight is 0 for all six; at k .5 the OOS is 2.39-2.52 against p4 2.53. Too weak and/or too correlated with p4. Verdict: refuted.
-
 ## (62) 2026-12-22 bug sweep: engine/experiments + engine/reports 217-270 of 319 (3 agents)
 Fixed (nothing rerun; numbers from these scripts are stale):
 - DD clip(lower=1) in st(): wheel_swing_switch, wheel_roll_rsi, wheel_rsi30_explore, wheel_rsi30_hold, wheel_rsi_switch, wheel_vs_hold.
@@ -13572,3 +13589,31 @@ Left: vrp terciles full-sample (descriptive); top10_dip BEST picked on full-samp
   - target_rules window base.
   - switch_books partial-period extremes.
   - stock_* ni.shift(4) on monthly panels (flagship convention).
+
+## Sharpe-3 round 20 (2026-12-22): point-in-time equity factors, a small real gain, not 3
+- Data: SEC EDGAR FinancialReport with avail_date = the real filing date (no look-ahead), and DB candles that include delisted names (3,704 tickers in 2020 vs 1,959 now). Universe: top 1000 by 60-day median dollar volume, price > $5. Monthly rebalance; long top quintile, short bottom quintile; 10 bp per side on turnover. Code: `backend/sharpe3_factors.py` → `_eq_factor.csv`; blend in `backend/sharpe3.py` round 20.
+- Standalone, vol-scaled to 10% (Sharpe):
+
+| factor | all | IS 2020-22 | OOS 2023+ | corr with p4 |
+|---|---|---|---|---|
+| earnings yield (TTM NI / mcap) | 0.37 | 0.51 | 0.25 | -0.15 |
+| gross profitability (TTM GP / assets) | 0.35 | 0.43 | 0.28 | -0.04 |
+| momentum 12-1 | -0.01 | -0.17 | 0.18 | -0.17 |
+| composite (rank mean) | 0.47 | 0.67 | 0.26 | -0.10 |
+
+- p4 + k·factor with k picked on IS, scored on OOS (p4 alone is 2.53): earnings yield (k .5) 2.62; gross profitability (k .25) 2.57; momentum (k .25) 2.56; composite (k .5) 2.61.
+- Tail check for p4 + .5 earnings yield vs p4: OOS 2.62 vs 2.53; OOS minus its 10 best days 2.21 vs 2.10; weekly OOS 2.79 vs 2.69; IS 3.07 vs 2.95. The gain holds in the tails because the factor has a negative correlation with p4; it does not come from a few big days.
+- Verdict: this is the first sleeve since round 4 to improve p4 out of sample, but only by about +0.09. Reaching 3 needs a stream with Sharpe ≥ 1.74 at zero correlation, and these factors are about 0.25 OOS. This is a candidate addition to p4, not a path to 3.
+
+## Sharpe-3 round 21 (2026-12-22): short-term reversal and earnings drift refuted; round 20 look-ahead check passes
+- Data check: FinancialReport eps_diluted is empty (0 non-null since 2016), so SUE uses net income. Filing lag (avail_date - period_end) has median 38 days, but 5% of rows are ≤ 0 days (min −30; restatements). Both factor scripts now clamp avail_date to at least period_end + 25 days. Round 20 results are unchanged by the clamp, so round 20 had no look-ahead.
+- Same universe and costs as round 20 (top 1000 by dollar volume, price > $5, quintile long/short, 10 bp per side). Code: `backend/sharpe3_factors2.py` → `_eq_factor2.csv`; blend in `backend/sharpe3.py` round 21.
+- Short-term reversal (rank of −5-day return, weekly rebalance), vol-scaled to 10%: Sharpe all 0.85, IS 1.05, OOS 0.68. By year: 2020 2.67, 2021 0.2, 2022 0.43, 2023 0.93, 2024 1.27, 2025 −0.1, 2026 1.01. Correlation with p4 is 0.29, so the IS-picked k is 0 (k .5 gives OOS 2.50). On top of p4 + .5 EY: + .5 REV OOS 2.61, + 1 REV 2.51 (vs 2.62). Refuted.
+- Earnings drift (SUE = (TTM-quarter NI − NI 4 quarters ago) / 8-quarter std; live for 60 days after filing): gross Sharpe 0.05, and turnover is 0.76 per day because ranks churn as names enter and leave the live set. Net Sharpe is −1.6 OOS. Long leg and short leg both lag the universe (Sharpe −0.63 and −0.64 vs the universe mean). No edge. Refuted.
+- Best result is unchanged: p4 + .5 earnings yield, OOS 2.62 (minus its 10 best days 2.20, weekly 2.79).
+
+## (65) 2026-12-22 expiry-buffer strike-miss count (`engine/experiments/expiry_buffer_strikes.py`, `engine/reports/expiry_buffer.md`)
+~0.20-delta 7-day QQQ put strike from the cached EOD chain 5 sessions before each expiry (all listed expiries 2020-03-13..2026-12-21, n 1332, so daily expiries included), 15:45 spot vs 16:00 close from 5-min bars.
+- Assigned (close < K) 197. Missed by a 15:45 OTM check (spot > K, close < K): 11 (IS 7, OOS 4).
+- Buffer 0.1%: 8 misses, acts on 11 expiries; 0.3%: 2 misses, acts on 37; 0.5%: 0 misses, acts on 61 (IS 29 / OOS 32). Same shape both halves.
+- Verdict: a 0.3-0.5% "treat as ITM" buffer on expiry day closes the 15:45-16:00 assignment gap at the cost of acting on ~3-5% of expiries. Cost of acting (roll/close price) not modelled: next step is pricing those 37-61 actions with 15:45 quotes (needs ThetaData).

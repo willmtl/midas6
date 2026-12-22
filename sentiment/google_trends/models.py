@@ -60,6 +60,7 @@ class SpikeWhy(models.Model):
     grp = models.CharField(max_length=10)
     related = models.JSONField(null=True)  # [[query, rise], ...]; null = not fetched yet
     reason = models.CharField(max_length=20, blank=True)
+    why = models.CharField(max_length=300, blank=True)  # one-line event, e.g. "E. coli outbreak at Chipotle stores"
 
     class Meta:
         unique_together = [("query", "week")]
