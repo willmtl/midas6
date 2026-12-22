@@ -1525,8 +1525,8 @@ def import_candles_eodhd_task(jobs=3):
             tk, mode, since = futs[f]
             try:
                 objs = f.result()
-            except Exception:
-                objs = []
+            except Exception as e:
+                logger.warning("candle fetch %s failed: %s", tk, e); objs = []
             if not objs:                                   # empty/failed/429 -> leave existing rows untouched
                 skipped += 1; continue
             with transaction.atomic():
