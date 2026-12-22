@@ -14634,3 +14634,12 @@ skew and its 5d change (Xing-Zhang-Zhao 2010), put-call parity IV spread (Cremer
 open-interest change (Pan-Poteshman 2006); (2) analyst EPS / target revisions in the window; (3) earnings surprise if the
 divergence contains a report (post-earnings drift); (4) news sentiment / count (EODHD news) in the window; (5) short interest
 change. Pass rule as above on a point-in-time top-100 incl. delisted names; report sign-hit rate and rank IC out of sample.
+
+### 2026-12-22 Divergence cutoff 1.5 instead of 2 (user request) + live scan
+Same test as "Predicting the direction of stock-vs-QQQ divergences" with |z| > 1.5: 8,757 episodes. Base continuation 5d
+-0.18 / -0.03, 21d -0.18 / -0.21 (no t > 2 both halves); features 0 of 24 pass; model OOS sign hit 50.0% (5d) / 49.4% (21d).
+The lower cutoff changes nothing.
+Scale note: a 60d residual vol includes recent earnings gaps and hides splits (META z 1.66 on 60d; its +18.8 pt 20d own gap
+is in the top 1.8% of META 20d windows since 2013). Live scans should use max(|z| on 60d vol, |z| on 1y vol).
+Live 2026-12-22 (89 large caps, QQQ 20d +2.4%), |z| > 1.5: up CSCO 3.5, FTNT 3.0, PANW 2.4, IBM 2.4, PLTR 2.3, CHTR 2.1,
+SHOP 1.9, AVGO 1.8, META 1.7; down NVDA -2.1, AMAT -1.9, LRCX -1.8, CRM -1.7. MSFT -1.25 (not flagged). Corr breaks: CPRT, VRTX.
