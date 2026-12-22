@@ -21,8 +21,9 @@ RECENT = 3
 
 def run(jobs, recent=RECENT, save_db=True):
     from core.models import Candle
-    from live_firing_scan import _worker
+    from live_firing_scan import _worker, market_dates
     import sector_holdings
+    mdates = market_dates()   # reference session calendar -> stale tickers can't fire "0 days ago"
     signal_keys = [k for k in SIGNALS if k not in SKIP]
     # Curated universe = stocks with fundamentals (build_universe) + the sector/ETF sleeves.
     # NOT every Candle ticker: the Finviz backfill grew core_candle to ~13k tickers, making this
@@ -40,7 +41,7 @@ def run(jobs, recent=RECENT, save_db=True):
         # Serial but CHUNKED so peak memory stays bounded (the shared box SIGKILLs memory spikes).
         chunks = _chunk(tickers, 24)
         for i, c in enumerate(chunks):
-            hits.extend(_worker((signal_keys, recent, c)))
+            hits.extend(_worker((signal_keys, recent, c, mdates)))
             print(f"  chunk {i + 1}/{len(chunks)} done — {len(hits)} hits so far", flush=True)
     else:
         import concurrent.futures as cf
@@ -52,7 +53,7 @@ def run(jobs, recent=RECENT, save_db=True):
             pass
         # Finer chunks (smaller per-worker footprint) — 375 signals × full universe is memory-heavy;
         # the box OOM'd at jobs=4/coarse chunks. Keep jobs low (default 2) and chunks small.
-        payloads = [(signal_keys, recent, c) for c in _chunk(tickers, max(jobs * 8, 24))]
+        payloads = [(signal_keys, recent, c, mdates) for c in _chunk(tickers, max(jobs * 8, 24))]
         ctx = mp.get_context("spawn")
         with cf.ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
             for h in ex.map(_worker, payloads):
@@ -64,7 +65,11 @@ def run(jobs, recent=RECENT, save_db=True):
     secmap = {tk: sector_holdings.get_sectors_for_ticker(tk) for tk in {h[0] for h in hits}}
     print(f"{len(hits)} firings across {len(firing)} signals", flush=True)
 
-    if save_db:
+    if save_db and not hits:
+        # Zero firings across ~375 signals x the whole universe = a failed scan (no candles / DB issue);
+        # don't overwrite every SignalFiring row with n_firing=0.
+        print("No firings at all — likely a failed scan; keeping existing SignalFiring rows.", flush=True)
+    elif save_db:
         _save(signal_keys, firing, secmap, recent)
     for sk in sorted(firing, key=lambda k: -len(firing[k]))[:15]:
         print(f"  {sk:26} {len(firing[sk])} firing", flush=True)
@@ -95,8 +100,7 @@ if __name__ == "__main__":
 
     jobs = int(_opt("--jobs", 2))
     recent = int(_opt("--recent", RECENT))
-    if "--db" in argv:
-        import django
-        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
-        django.setup()
+    import django   # always: the universe/candles come from the DB; --db only controls saving
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+    django.setup()
     run(jobs, recent=recent, save_db=("--db" in argv and "--no-db-save" not in argv))
