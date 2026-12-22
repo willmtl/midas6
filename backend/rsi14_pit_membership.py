@@ -20,6 +20,7 @@ import django
 django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 import price_basis
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rsi14_pit_membership.json"
@@ -120,7 +121,8 @@ def main():
         df = candles.get(t); rep = reps.get(t)
         if df is None or len(df) == 0 or rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         sh = pd.Series(pd.to_numeric(r2["shares_outstanding"], errors="coerce").to_numpy(),
@@ -154,7 +156,8 @@ def main():
         e_mom = etf_mom.get(t2etf.get(t))
         mem_t = member[t] if t in member.columns else None
         # PIT current ratio from reports
-        r2 = reps[t].dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
+        r2 = reps[t].dropna(subset=["period_end"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable").reset_index(drop=True)   # raw avail can predate period_end (look-ahead)
         rad = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]))
         ca = pd.to_numeric(r2.get("current_assets"), errors="coerce").to_numpy(dtype=float) if "current_assets" in r2 else None
         cl = pd.to_numeric(r2.get("current_liabilities"), errors="coerce").to_numpy(dtype=float) if "current_liabilities" in r2 else None
