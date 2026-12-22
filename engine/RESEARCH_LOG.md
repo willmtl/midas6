@@ -14759,3 +14759,14 @@ Read: every early exit costs per trade since 2013 (t -5..-7); 1999-2012 ~0. Exit
 the return per session held (0.52 vs 0.29%) by freeing capital, so they only pay if the freed cash earns > ~0.3%/session (the wheel
 earns ~0.08). Today's state (QQQ -2%, above its 20d, below its 200d) is neutral: exiting costs ~0-0.2 pt per trade.
 Playbook exit stays. Hold harder when the stock or QQQ is washed out; a recovery above the 20d is when the edge is mostly spent.
+
+### 2026-12-22 Same hold/exit study split at 2021 instead of 2013 (user: 2013 is an odd cutoff) (scratchpad split2021.py)
+1999-2020: 548 trades, 8,810 held closes; 2021+: 116 trades, 2,070 closes. Base hold-on +2.82 / +2.78. Hold-on (vs rest, win):
+- Hold harder, both periods: stock day <= -4% +7.66 / +5.32; QQQ 5d <= -5% +5.06 / +6.38 (84%); QQQ day <= -2% +4.72 / +4.90 (74%);
+  VIX > 30 +4.36 / +6.61 (84%); QQQ < 20d +4.30 / +5.17; trade < -10% +5.63 / +6.18; stock < 20d +4.31 / +3.98; days 1-5 +4.64 / +4.61;
+  QQQ -2% & days 1-5 +7.76 / +7.18 (82%); stock held up on a QQQ -2% day +4.83 / +4.46 (77%).
+- Edge mostly spent: QQQ > 20d +1.25 / +0.96; stock > 20d +0.73 / +1.54; QQQ 0..-5% under 200d +1.55 / **-0.49** (49%);
+  QQQ -2% & QQQ > 20d & < 200d (2026-12-22 state) -0.49 / +0.71 (55%, 33 trades); days 15+ +0.84 / +0.84.
+Exit rules per trade (playbook +5.40 / +4.62, win 64% / 72%): stock > 20d -1.14 / -1.90 (t -2.7); QQQ > 20d -1.86 / -2.79;
+QQQ > 20d & < 200d -1.50 / -2.18; day 15+ -1.01 / -1.29; trade >= +10% -0.99 / -0.40; today's state -0.02 / -0.26 (t -0.8).
+Same conclusions with the 2021 split: playbook exit stays; early exits cost 1-3 pts per trade in both periods; today's state neutral.
