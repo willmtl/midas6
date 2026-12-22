@@ -13289,3 +13289,24 @@ The bounce belongs in the swing sleeve (bounded size, stop by time), not in the 
   - 4: no verified corporate-action settlement source (MNDT cash takeout 2022-09 unresolved); TSX names score in CAD vs the engine's USD.
   - 8: beat schedules nothing by default and `forward-ledger-monthly` is not in ACTIVE_JOBS; operator decision, settings unchanged.
 - Left: `flagship_history.json` partial last month (user decision).
+
+## (58) 2026-12-22 things_to_try.md backlog: triage + 16 local-data tests (`reports/things_to_try_triage.md`, `reports/ttt_*.md`, `backend/ttt_*.py`)
+- Triage of the open lines, items 47-58 excluded (ThetaData queue): 10 already answered by earlier entries, 16 run, 30 blocked (21 need ThetaData chains), 15 not done (time-box or engineering: 6, 8, 9, 10, 59, ...).
+- Pass rule: same sign and |t| > 2 in both halves (IS 2020-23 / OOS 2024+) plus BH q < 0.10. Nothing adoptable.
+- Refuted:
+  - 11 failed breakdown: 21-session excess -1.3 / -0.1
+  - 12 bad-news immunity: -0.10 / -0.63
+  - 13 good-news rejection: +1.18 (t 2.0) / -0.18
+  - 14 second wave: the sign flips between halves
+  - 15 quiet accumulation: no effect
+  - 17 former leader: 63-session -0.5 / -7.9 (t -2.35), q 0.14
+  - 18 revenue acceleration: no effect
+  - 31 news vs price: no effect
+  - 39 recovery sequencing: 4 episodes, leave-one-out mostly negative
+- 35 earnings quality: 63-session penalty -1.2 (t -3.3) / -0.9 (t -2.5), a nominal pass. It fails on non-overlapping subsamples, and as a veto on the value book it does not pass. Lead only.
+- 23 staggered rotation: return = the mean of the 4 anchors, but it removes anchor luck (ETF IS CAGR 6.9-16.4 by anchor). Its "beats the worst anchor" is ex-post selection, not counted.
+- 24 ranking margins: turnover 10.9x to 3.5x/yr (ETFs) and 11.7x to 6.6x/yr (stocks), no significant return change. Cost-saving candidate.
+- Inconclusive: 16 panic strength (3 OOS episodes) and 46 signal expiration (weak base signal).
+- 62 announcement-time stamps (stock part): the wrong window gives a median 3-4 pt reaction error and flips the sign about half the time.
+- 68 the earnings jump inflates 20d realised vol for exactly 20 sessions.
+- Needs ThetaData: 19-22, 40, 41, 47-58, 61, 63-67, option parts of 62/68.
