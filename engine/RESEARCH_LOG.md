@@ -14450,3 +14450,8 @@ Action: apply in the frontend repo, rebuild/redeploy frontend.
 - Ruled out: _sortino_cross_scan tail uses tuned_pass(mom6=None) like the backtest's tail set (sortino_dd_scanner.py:521); tuned_pass already needs dd>0; an empty scan is a valid "no crosses" output.
 - RERUN: rotation_call live scan (restart beat; candles stale since 2026-12-11 because beat is off); finviz_rotation_study.
 - Note: sector_holdings.py still lists acquired names (HES, MRO, ANSS, ATVI, PARA); stale-candle filter drops them from the P/B pick.
+
+## (142) 2026-12-22 bug sweep: raw FinancialReport avail_date look-ahead in 14 studies
+- ~22% of FinancialReport.avail_date are on/before period_end. These studies indexed/gated by the raw date: now period-sorted, deduped, pit_fundamentals.repaired_avail_dates (as _pit_monthly_panel). shares_ff series: preearn_straddle, preearn_runup, winrate_13g, explore_13g, si_screen, si_book, strategy_intraday_gap_book, signal_discovery_seg _worker. TTM/balance panels: value_ttm_bakeoff _pit_ttm_panel, analyst_gap_book _pit_panel. Availability gate: pe_filter_study _ttm_ni, forward_pe_test _ntm_panel. rsi14_overlay_sweep prep_reports (re-sorted by repaired date for searchsorted). verify_strategy_c_splits (check tool). All compile in Docker; 5 functions smoke-tested.
+- Ruled out: survivorship_smallcap_study (flagship) overwrites avail_date in build() (EDGAR date or frequency lag + 8 bdays); root _oival.py not mounted (backend copy runs). None LIVE.
+- RERUN: value_ttm_bakeoff, analyst_gap_book, pe_filter_study, forward_pe_test (trailing gated arm), rsi14_overlay_sweep, signal_discovery_seg; small (mcap buckets/floors): si_screen, si_book, winrate_13g, explore_13g, preearn_straddle, preearn_runup, strategy_intraday_gap_book.

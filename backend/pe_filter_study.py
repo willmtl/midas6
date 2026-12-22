@@ -16,6 +16,7 @@ django.setup()
 
 import config, sector_holdings
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 import price_basis
@@ -48,7 +49,7 @@ def _ttm_ni(reps, midx, common, days=365):
         d = df.dropna(subset=["period_end"]).copy()
         pe = pd.to_datetime(d["period_end"]).values
         ni = pd.to_numeric(d["net_income"], errors="coerce").values.astype(float)
-        av = pd.to_datetime(d["avail_date"]).values if "avail_date" in d else pe
+        av = repaired_avail_dates(d["period_end"], d["avail_date"]).values if "avail_date" in d else pe   # raw avail can predate period_end (look-ahead)
         col = np.full(len(md), np.nan)
         for j in range(len(md)):
             m = (pe > los[j]) & (pe <= d0[j]) & (av <= d0[j])

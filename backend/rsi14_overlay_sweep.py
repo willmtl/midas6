@@ -18,6 +18,7 @@ import django
 django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 import price_basis
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rsi14_overlay_sweep.json"
@@ -139,7 +140,10 @@ def main():
 
     # PIT report arrays per ticker
     def prep_reports(rep):
-        r = rep.dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
+        r = rep.dropna(subset=["period_end"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"]))
+        r = r.sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]))   # raw avail can predate period_end (look-ahead)
+        r = r.sort_values("avail_date", kind="stable").reset_index(drop=True)
         if not len(r):
             return None
         ad = pd.DatetimeIndex(pd.to_datetime(r["avail_date"]))
