@@ -320,7 +320,7 @@ def main():
     # EXIT rule (B1 variants):
     if EXIT == "weekly_break":                                         # trend-trailing: HOLD while the WEEKLY Sortino-RSI is above its SMA
         wke = scl.resample("W-FRI").last(); we_r14, we_sma, _ = adridem_rsi_sma(wke)
-        weekly_up = (we_r14 > we_sma).reindex(scl.index, method="ffill").fillna(False)
+        weekly_up = (we_r14 > we_sma).reindex(scl.index, method="ffill").fillna(False).astype(bool)
         exit_sig = (~weekly_up)                                        # exit only when the weekly momentum rolls over
     elif EXIT == "trail":                                             # pure price trailing stop, applied in the runner (TRAIL_PCT)
         exit_sig = pd.DataFrame(False, index=scl.index, columns=scl.columns)

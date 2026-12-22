@@ -5546,7 +5546,7 @@ def build():
             _oversold = ((_sR.shift(1) < _THR) & (_sR >= _THR)).fillna(False) & (_pr.reindex(_rs.index).fillna(False) if _pr is not None else False)
             _pm = _rs.shift(1).rolling(_BW, min_periods=max(20, _BW // 2)).max()
             _breakout = (_rs > _pm) & (_rs.shift(1) <= _pm)
-            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True)
+            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True).astype(bool)
             _adaptive = (_regd & _oversold.fillna(False)) | ((~_regd) & _breakout.fillna(False))
             _ent = {"oversold": _oversold.fillna(False), "breakout": _breakout.fillna(False), "adaptive": _adaptive.fillna(False)}
             _pbL = pb[_stk].reindex(_rs.index, method="ffill") if _stk in pb.columns else pd.Series(np.nan, index=_rs.index)
