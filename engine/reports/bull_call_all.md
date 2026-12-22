@@ -53,3 +53,11 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
   An equal-weight portfolio of all 9 sleeves (Sharpe 1.13, corr +0.28) gives 2.81-2.82 on Guarded and 2.81 on stack + sleeve at w 10%, with full-period CAGR down from 48.0 to 39.6.
 - Upper bound: the in-sample tangency mix (any weights, shorts allowed, full hindsight) of base + 9 sleeves gives **2.62** on stack + sleeve and **2.94** on Guarded Stack + Shells,
   with the base taking ~90% of the weight. No weighting of these bull call sleeves reaches Sharpe 3, even with look-ahead.
+
+## All 163 passing variants, re-tuned base, IS-fit / OOS-scored weights (`bull_call_tune.py`)
+- 163 sleeves (f 10%; f only rescales a sleeve, so the weight fit covers any f): sleeve Sharpe median 0.54, max 1.04.
+- Base re-tuned over shell weight 30/40/50/60% x guard (QQQ 5d vol > 35/40/50%, none). The best base is shells 30% + guard 35-40%: Sharpe 2.90 (IS 3.08, OOS 2.65) with no bull call.
+- Long-only max-Sharpe weights fit on IS 2020-23 put 15-40% into 11-16 sleeves. They lift IS to 3.07-3.25 but **lower OOS in all 16 bases** (e.g. 2.65 -> 2.43, 2.70 -> 2.36, 2.54 -> 1.96).
+  The sleeves fit IS noise.
+- Hindsight full-sample fit (picking among 163 series with look-ahead) peaks at 3.00 on shells 30% + guard 35/40%. The base alone is 2.90 there, so the +0.10 is selection bias, not something to trade.
+- Verdict: no bull call configuration reaches Sharpe 3 out of sample. The best tradeable number is the re-tuned base without bull call (2.90 full, 2.65 OOS).
