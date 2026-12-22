@@ -14615,6 +14615,6 @@ User question: META goes up while QQQ goes down. Signal: stock N-day return > +2
 first day of each episode. Next 5/21/63 sessions, raw and beta excess vs QQQ, minus the same stock's average (t clustered by
 month; halves <= 2012 / 2013+ pooled, 2013-19 / 2020+ META). Pooled 48 names (~800-2,400 episodes per half): **0 of 36 pass**
 (largest: N20 > 5% 5d excess +0.29 / -0.45, signs flip). META alone (12-34 episodes per half): **0 of 36 pass**, signs flip.
-One-day version for META (QQQ <= -2%, META held up): next 5d excess vs META on the other QQQ -2% days in the hold-up file.
+One-day version for META (QQQ <= -2%, META held up): META held up 9 times (next 5d excess +0.91, 21d +4.75) vs fell 186 times (+0.03 / +0.06): n 9, not testable.
 Live 2026-12-22: META +22.5% vs QQQ +2.5% (20d), -1.7% vs -10.0% (63d), beta 0.79.
 Read: the divergence neither continues nor reverses on average; it is not a signal for META or any large cap. Same as (147).
