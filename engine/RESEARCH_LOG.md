@@ -14292,3 +14292,15 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - DD from 1.0: wheel_extra_put_boot, wheel_extra_put_real. Missing pre-expiry quote no longer = intrinsic (batch6 hval, batch8 trail/bps, batch10 vega, batch13 widen, batch16b legx). wheel_earn_iv ATM on raw close.
 - Open: 10-min look-ahead in QUOTE=15:50 overlay gates (need 15:50 price series); wheel_flag_* daily book on adj_close (no in-month divs); overlay settlement on-or-after vs wheel.py on-or-before on holiday expiry; possible KeyError wheel_crash_take:61, batch8b early_test:161.
 - Rerun: all wheel_flag_* hedged books, wheel_gates10, wheel_vs_hold, wheel_tlt/tqqq/uso/stocks/combo_rsi30, avgcorr/dispersion/tailrisk, take_adr p3, extra_put_boot/real, idle_stretches, earn_hedge, batches 4/6/8/10/10b/13/15/16/16b listed tests.
+
+## (109) 2026-12-22 bull call spread, every technique + Sharpe-3 sleeve; Reddit 10-delta bull put
+- Report: engine/reports/bull_call_all.md. Scripts: engine/experiments/bull_call/.
+- Bull call grid: 9,408 variants (pairs x 7/14/30 DTE x 7 exits x ~33 gates, QQQ+SPY, 15:50). 163 of 8,634 (1.9%) pass IS/OOS/trim/excess, which is about chance.
+  Ungated excess over delta-equivalent shares is negative everywhere, so it is leveraged beta minus spread cost.
+- As a sleeve next to stack + pullback10 (Sharpe 2.46), the best blend reaches 2.55, using the SPY-only EMA50-down row. Sleeves have Sharpe <=1.1 and corr +0.2..0.35,
+  so Sharpe 3 is mathematically out of reach (~2.5 max). Sharpe 3 still needs the shell short book.
+- Reddit 30-45 DTE 0.10-delta bull put: 96-97% win, +2% of max risk per trade, 2% of trades lose >=50%, worst -100%. tp50 is worse than hold.
+  The back-to-back 45d 100%-win path is one lucky expiry cycle. This is the wheel's short-put premium with defined risk, so it is not added.
+- Follow-up (bull_call_shells.py): on Guarded Stack + Shells (2.80 on this cache, not 3.11), the best bull call sleeve reaches 2.87. A portfolio of all 9 sleeves reaches 2.82.
+  The hindsight tangency mix (shorts allowed) is 2.62 on stack + sleeve and 2.94 on Guarded, so no weighting of the bull call sleeves gets to Sharpe 3.
+- Follow-up 2 (bull_call_tune.py): all 163 passing variants, base re-tuned (shells 30-60% x vol guard). IS-fit weights lift IS to 3.07-3.25 but lower OOS in all 16 bases (best base 2.90 / OOS 2.65 -> 2.43). The hindsight fit is 3.00 vs base 2.90, which is selection bias. Bull call cannot make Sharpe 3.
