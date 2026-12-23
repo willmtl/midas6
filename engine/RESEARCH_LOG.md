@@ -15746,3 +15746,11 @@ Skips (TQQQ and mean-reversion searches):
 - jMfvWrTSMDk, rxN-pJuChec: TQQQ above/below SMA200 switch, covered at line ~3735 (QQQ > SMA200 -> TQQQ else BIL).
 - WzH_T2Hbvp8: the same SMA200 rule as a DCA schedule; DCA timing is not an edge.
 - ydOnL4xOA3I: Nasdaq stocks mean reversion; rules behind a paywall.
+
+## beat_drop: beat EPS but fell >= 5% (video 2xHsRbm_xiQ) (2026-12-23)
+
+96,361 events, 3,317 tickers from the cache (EODHD earnings + bars, 2000+). Forward excess vs SPY from close R+1. Beat & drop <= -5% (n 9,812): 20d -0.24%, 60d +0.12%, vs all events -0.19% / -0.32% and beat & up +0.04% / +0.17%. No continuation beyond the base rate. The "<50% outperform" is just skew (every bucket is at 45-48%). There is a small 20d tilt in 14-23 only. Refuted; no flagship veto. Report `engine/reports/beat_drop.md`.
+Skips:
+- 3QVb9uUK9Sw: Ali Casey RSI2 on SPY; no captions, and RSI2 is covered.
+- c9-SIpy3dEw: 1-hour Bollinger mean reversion, not our instruments.
+- The other earnings-drift videos (ZyxLqU5DjaY, I7DD4q_6Gog, 6psgGoergSE, 0njyqJm20i8) are PEAD, covered (pead.py, ann_premium_volume, line ~11606).
