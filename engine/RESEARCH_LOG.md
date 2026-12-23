@@ -15857,3 +15857,14 @@ Skips:
 - -gWe_bAVoac (noise band, "-22% after the paper"): our noise_band lead already priced the cost.
 - excSwLapUVs (Supertrend ETF filter): covered by reddit_mass.
 - Dividend capture (6VO4SvPV4YA, 8oXNF7zASk4, 5Jjjr7RUr58, BuGpSFf09u4, scYaA4jsAQ0): ex-dividend drops are covered in the ex-div studies.
+
+## 2026-12-23 Country-ETF seasonality and its front-run (video yNsWPmTiFlQ; engine/experiments/country_seasonality.py)
+Universe: 20 iShares country ETFs, 1997-2026. Ranked on the same calendar month over the prior 5-10 years (classic), or on next month's (front-run).
+- Top 4 minus bottom 4: classic +0.00%/month (t 0.0), front-run +0.14% (t 0.7).
+- Top 4 minus equal weight: +0.11% (t 1.0) for both.
+- Both versions are flat or negative in 2013+, and about zero without their 5 best months.
+Verdict: refuted. Report `engine/reports/country_seasonality.md`.
+Skips:
+- IspOafzN_BQ (Quantpedia, tech bubble): a regime study.
+- Seasonality-chart and gap-fill explainers (2_LjdqRCpfU, ClTPLvFce6U, AbtC8x9xf5k, E3lKVp_DT-U): covered by the seasonality and gap studies.
+- EP4ptjamPYA and xE9ej5yJ5uU (PEAD): covered.
