@@ -15554,3 +15554,9 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - QQQ is weaker (OOS Sh 0.09 on the 15d version), IWM Sh 0.29, DIA tail-driven.
 - Added to the full mix at 0.1-0.3: Sharpe 3.02 -> 2.99-3.01 (SPY), 2.93-2.99 (QQQ); OOS 2.61 -> 2.41-2.58; DD worse.
 - Correlation with the mix is +0.45 on in-trade days: the same dips the wheel already sells puts into.
+
+## 2026-12-23 TTM Squeeze fire on Nasdaq (video su8HzOOiPr0): REFUTED (standard Carter rules; transcript blocked by HTTP 429)
+- Report: `engine/reports/ttm_squeeze.md`. Script: `engine/experiments/ttm_squeeze.py`. QQQ/SPY/IWM adjusted 2000-2026.
+- QQQ squeeze >= 1 day: 140 trades, win 34%, mean -0.80% (t -3.7), OOS -1.12%. SPY -0.27%. Both long and short lose.
+- The only positive row (IWM >= 5 days) is all in its top 5% of trades (+41%) vs -26% for the rest.
+- After the fire, index momentum mean-reverts. Fading it is a lead only, since it overlaps the wheel's dip-selling.
