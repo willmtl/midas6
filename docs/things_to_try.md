@@ -369,3 +369,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Complete option spreads as a flow signal: link legs of large opening trades, classify, test opening put-spread demand for the next QQQ wheel decision vs plain put volume (Cboe data, actual delivery time).
 - [ ] Which midpoint fills are worth getting: actual filled/canceled wheel orders, waiting vs repricing vs skipping, including P&L of missed trades (execution item above, line 28).
 - [ ] Wheel decisions on early-close days: execute 15 min before the actual close vs wait for the next session; net credit, idle collateral, overnight exposure (prior: [ttt_67_short_sessions](../engine/reports/ttt_67_short_sessions.md); replay item above, line 200).
+
+### List 8
+- [ ] Overnight vs Friday protection: on dates with AM- and PM-settled SPX options, same-strike put spreads at Thursday's close, scored on the basket's overnight and full-Friday losses with actual settlement values.
+- [ ] Stock-and-cash benchmark for the whole options book: options' prior-close dollar delta as shares plus cash, same swing positions, rebalancing charged; what options add to return and worst-week protection.
+- [ ] EU carbon put spreads after weak allowance auctions (EEX clearing price vs secondary market), only if follow-through after results are public.
+- [ ] XLU call spreads when utilities hold up much better than their usual yield beta predicts, vs XLU shares and utility momentum.
+- [ ] Debt-ceiling bill spread (bills just before vs after the X-date) to time SPY put spreads; score per impasse.
+- [ ] XLI spreads when ISM new orders strengthen vs inventories, vs headline PMI and XLI shares.
+- [ ] Partial early assignment of deep-ITM puts across the whole cash account (swing + hedges open): reserve cash vs close/reduce assigned shares; forced sales and missed entries (prior: `engine/experiments/wheel_ideas_batch8b.py`).
+- [ ] Spread prices from the exchange package quote (complex order book) vs legged prices for wheel rolls and protective spreads, with displayed size.
+- [ ] Treasury futures options when the cheapest-to-deliver bond changes vs contracts whose deliverable stayed stable, duration-adjusted.
+- [ ] MOVE vs TLT implied vol lag: when MOVE jumps and TLT IV barely moves, does buying TLT vol pay after spreads and delta-hedging.
