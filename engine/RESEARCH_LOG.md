@@ -15892,3 +15892,98 @@ first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each)
 - GauJp7JqDZE (head and shoulders, patternswizard): self-refuting, 2:1 target hit ~1 in 6 vs 1 in 3 needed. Same bench, same skip: NjC9dXeAJU4 (cup and handle), GNHrX8slW0M (10 chart patterns), sLhLNQaAGqE (measured moves), 0JnvQpAB058 (candlesticks; covered by the candlestick studies).
 - 0f2kr2iOXzg (45-DTE put selling), Mfv8KZgsGe0 (options on an S&P account, +13.8% claimed), DBEMZWmStaQ / EEbgB4OWm4Q / TOc1XyCu83I (put selling income): covered by the wheel / put-spread / covered-call work.
 - 1Ct_EGrYBZU, 9AL41xON3hA, ExvoIqNglOk, 3iWFB0nxhWk, RbQaARxEW9o: opinion or no testable rules (box day trading, VWAP+BB+RSI scalping on 1-minute data we do not hold).
+## 2026-12-23 Merger arb via 8-K "definitive agreement to be acquired", long target: REFUTED (`engine/reports/merger_arb.md`)
+179 events. Alone: all/5 -1.03 Sharpe, all/21 -0.14, all/63 0.30 (OOS 0.83 raw, ex 0.32), small/63 0.20; corr to stack 0.08-0.29.
+Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cash" phrase not run (EDGAR HTTP 500).
+
+## 2026-12-23 ATM-offering 8-K short as stack overlay (20% borrow): +0.13 Sharpe, post-hoc cell (`engine/reports/atm_short_vs_stack.md`)
+2097 events; alone Sharpe <= 0.53, DD -32% to -83%; corr to stack -0.11 to -0.26. Only small/21 (picked after seeing 2021+): stack + 0.2x
+49.38 / 2.49 / -12.18, IS 2.61, OOS 2.35 vs stack 2.36 (2.53 / 2.17). Not a path to 4. "per share in cash" merger phrase: EDGAR HTTP 500, not run.
+
+## 2026-12-23 Merger arb, 8-K "per share in cash", long target: REFUTED (`engine/reports/merger_arb_cash.md`)
+955 events (all 122 months after retrying EDGAR 500s). Alone Sharpe -0.59 to 0.21, DD -13% to -38%, corr to stack 0.09-0.25; best stack blend 2.29 vs 2.36.
+
+## 2026-12-23 ETF-residual stat arb (Avellaneda-Lee style) — REFUTED (`engine/reports/etf_resid_statarb.md`)
+14 ETFs, residual vs SPY (60d beta), cross-sectional reversal L=1/3/5/10/21, gross 1, 5bp/side. Gross Sharpe -0.62..0.79, sign flips IS/OOS; net alone Sharpe -2.91 (L=1) to -0.60 (L=10); momentum net -1.78..-0.22. No blend beats the stack's 2.36.
+
+## 2026-12-23 SPAC trust arbitrage (long only) — REFUTED (`engine/reports/spac_trust_arb.md`)
+980 SPAC commons from Polygon grouped bars (unit + warrant siblings), buy < $9.80-9.95, sell >= $10.00-10.10, 20bp/side. Alone CAGR -1.3% to -3.2%, ex-bills Sharpe negative in every era; stack blends 1.90-2.01 ex vs 2.18. Optimistic bound (crash days floored -3%) gross excess +1.50%/yr Sharpe 1.77 (OOS 0.81), cost 5.05%/yr. Far below the 3.2 needed for Sharpe 4.
+
+## 2026-12-23 IV term-slope long-short (Vasquez) — REFUTED (`engine/reports/iv_slope_ls.md`)
+97 stocks, monthly quintile L/S on ATM-straddle IV55 - IV30. Alone -10.75%/yr Sharpe -0.56 (IS -0.47, OOS -0.68); reversed 0.11; corr -0.09; stack + 0.5x = 1.91 vs 2.36.
+
+## 2026-12-23 All overlays, IS-fit weights, OOS check (`engine/reports/combo_is_fit.md`)
+RSI2 + short QQQ + 6 ATM-short cells + ETF resid, weights fit 2020-23. Picks rsi2 1.0, atm all/63 0.05, atm small/21 0.10. Ex Sharpe all 2.39 (stack 2.18), IS 2.60 (2.41), OOS 2.16 (1.91); raw all 2.57; CAGR 51.18%, DD -11.33%. Real OOS gain, Sharpe 4 not reached.
+
+## 2026-12-23 Managed-futures trend proxy on 22 asset-class ETFs — REFUTED (`engine/reports/etf_trend.md`)
+TSMOM L=252/126/63, 10% vol target, weekly. Alone ex Sharpe 0.18 / 0.07 / -0.20 (OOS 0.04 / -0.69 / -0.71), corr -0.10..0.05. Stack + 0.5x = 1.99-2.10 ex vs 2.18. Futures-data purchase for trend not justified.
+
+## 2026-12-23 FX carry, currency ETFs — REFUTED (`engine/reports/fx_carry.md`)
+Top-2/bottom-2 carry from ETF distribution yields vs rf (FRED timed out). Alone ex Sharpe 0.35 (IS -0.10, OOS 0.82), corr 0.06; stack + 0.5x ex 2.19 (IS 2.35, OOS 2.00) vs 2.18 (2.41, 1.91).
+
+## 2026-12-23 CEF discount reversion — REFUTED (`engine/reports/cef_discount.md`)
+EODHD carries CEF NAVs as X<ticker>X.US (free). 81 CEFs 2015-2026, weekly z-score L/S quintile: ex Sharpe 0.57 (2016-19 -0.44, IS 1.91, OOS -0.22), best 3 months = 70% of excess (2020-03 +21.9%). Stack + 1x 2.37 ex all but OOS 1.68 vs 1.91. Tail-driven; OOS negative.
+
+### 2026-12-23: all of today's streams in one IS fit (`swing_wheel/combo_all.py`, `engine/reports/combo_all.md`)
+combo_is_fit's 9 streams + FX carry, 3 CEF books, ETF trend 252/126/63, filtered short VXX; IS-only 0.05-grid weights.
+Fit takes cef L/S quintile 0.65, cef z±1 0.50, etf trend 126 0.30, vix 0.05 on top of rsi2 1.0 / atm 0.05 / 0.10.
+Ex Sharpe all 2.45 / IS 3.26 / OOS 1.41 (stack 2.18 / 2.41 / 1.91; combo_is_fit OOS 2.16). REFUTED: overfit, every
+added IS winner loses OOS. combo_is_fit (OOS 2.16) stays the best legit blend.
+
+### 2026-12-23: Russell reconstitution, bounded not built (`engine/reports/russell_recon_bound.md`)
+No free membership history (iShares holdings CSV returns HTML). Reaching 4 from 2.39 needs an uncorrelated stream with
+Sharpe >= 3.21; a one-event-a-year trade would need no losing year with tiny dispersion. Added Sharpe 2 at zero
+correlation caps the blend at 3.12. Not built.
+
+### 2026-12-23: BTC cash-and-carry, spot minus BITO (`swing_wheel/btc_basis.py`, `engine/reports/btc_basis.md`)
+Excess = spot - BITO - fee - 0.5%/yr roll. OOS 2024+ (IBIT vs BITO, clean): 2.87%/yr, vol 2.70%, Sharpe 1.06; by year
+2024 +5.31%, 2025 +1.82%, 2026 -0.53% (basis closing). IS 2021-23 uses Yahoo BTC-USD with a 4h clock gap: vol 25.6%,
+-0.46, not trustworthy. Corr to stack -0.05; stack + 4x OOS 1.97 vs 1.68. REFUTED for Sharpe 4 (needs >= 3.21).
+
+### 2026-12-23: blend weights up to 3x (`swing_wheel/combo_lev.py`, `engine/reports/combo_lev.md`)
+rsi2 sat at the 1.0 cap in combo_is_fit. Cap 3: 9 streams ex 2.43 / IS 2.62 / OOS 2.23 (cap 1: 2.44 / 2.63 / 2.23);
+all 17 streams 2.41 / 3.25 / 1.31 (overfit). Leverage does not lift Sharpe. Best legit stays ~2.4 ex.
+
+### 2026-12-23: RSI(2) on 30-45 ETFs (`swing_wheel/rsi2_wide.py`, `engine/reports/rsi2_wide.md`)
+Live 15 stream ex 0.92 (IS 0.76, OOS 1.12), stack + 1x 2.43 / 2.59 / 2.24. + countries 0.76, blend OOS 2.08; + industries
+0.77, blend OOS 2.07; all 45 0.65, blend OOS 1.92. REFUTED: wider universes dilute; the live 15 stay best.
+
+### 2026-12-23: RSI(2) dip as a short ATM put (`swing_wheel/rsi2_puts.py`, `engine/reports/rsi2_puts.md`)
+8 ETFs with chains, 2020+. Puts at bid/ask: ex -0.75 (IS -0.75, OOS -0.77), -1.21%/yr; at mid 0.93 / 0.52 / 1.68, 1.45%/yr;
+shares same days 0.92 / 0.51 / 1.74, 2.15%/yr. Stack + 1x: puts 2.22, shares 2.42. REFUTED: no extra premium, spread kills it.
+
+### 2026-12-23: RSI(2) on single stocks, PIT top 500 (`swing_wheel/rsi2_stocks.py`, `engine/reports/rsi2_stocks.md`)
+Ex -0.04 (IS -0.04, OOS -0.04), 1.58%/yr, maxDD -41.35%, 81% invested, corr 0.28; stack + 0.5x 1.58 (OOS 1.37). By year
+2020 +32.05%, 2022 -24.48%, 2026 -10.65%. REFUTED: stock dips are market beta; the ETF version's edge does not carry.
+
+### 2026-12-23: RSI(2) short side on the live 15 ETFs (`swing_wheel/rsi2_short.py`, `engine/reports/rsi2_short.md`)
+Short when RSI(2) > 90 (below SMA200 / any), cover < SMA5, 0.5%/yr borrow. Ex below SMA200 0.01 (IS 0.31, OOS -1.38), any -0.40
+(OOS -0.94); corr stack -0.15. Stack + long + short 2.29 / OOS 1.92 vs stack + long 2.26 / 2.01. REFUTED: no short-side edge.
+
+### 2026-12-23: hindsight Sharpe bound over stack + 17 streams (`swing_wheel/tangency_bound.py`, `engine/reports/tangency_bound.md`)
+Tangency (any weights, shorts, leverage) fitted on its own window: all 3.10, IS 3.89, OOS 3.40 (stack alone 2.19 / 2.42 / 1.91);
+IS-fit weights scored OOS 1.46. Sharpe 4 is out of reach with the tested streams even in hindsight.
+
+### 2026-12-23: Treasury month-end extension (`swing_wheel/tsy_month_end.py`, `engine/reports/tsy_month_end.md`)
+Long TLT/IEF the month's last 1/3/5 days. Best IEF last 3: ex 0.87 since 2008 (pre-2020 1.01, IS 0.68, OOS 0.57), corr -0.01;
+stack + 1x 2.25 / IS 2.49 / OOS 1.96 vs 2.19 / 2.42 / 1.91. TLT last 1 OOS -0.69. Weak, fading; not material.
+
+### 2026-12-23: overnight/intraday legs on GLD TLT SLV USO EEM EFA HYG XLU + BTC weekend (`swing_wheel/night_day_misc.py`, `engine/reports/night_day_misc.md`)
+No stable leg: best night 2010+ SLV 0.30, GLD 0.16; XLU night OOS 1.38 but 2010+ -0.02 (noise). BTC weekend 0.95 vs weekday 0.98
+(OOS 0.84 / 0.20): BTC beta, no weekend edge. REFUTED.
+
+### 2026-12-23: best Sharpe summary + RSI(2) carve-out explained (`engine/reports/best_sharpe_summary.md`)
+Best real: 9-stream blend 2.43 ex (IS 2.62, OOS 2.23); live pick stack + RSI(2) carve-out 2.42 raw (43.96 / -9.97, OOS 2.20).
+Excluded shell shorts 3.06; hindsight ceiling 3.10 ex. Sharpe 4 not reached; only paid data is left.
+
+### 2026-12-23: stack + 4% sleeve + RSI(2) carve-out (`swing_wheel/stack_rsi2_mix.py`, `engine/reports/stack_rsi2_mix.md`, stack_strategy.html 5c)
+Stack 44.90/2.36/-10.98 (OOS 2.17); + sleeve 47.89/2.45 (OOS 2.27); + RSI2 43.93/2.42 (OOS 2.20); + both 46.87/2.49/-9.97
+(IS 2.64, OOS 2.30); + both + shells 30% fee 20% 43.62/2.83/-7.86 (OOS 2.53, OOS CAGR 33.67). Corr sleeve/RSI2 0.07.
+
+### 2026-12-23: put hedge on stress signals rerun at 15:50 (`swing_wheel/stack_put_hedge.py`, `engine/reports/stack_put_hedge.md`)
+16 variants on stack + sleeve (47.83/2.45/-10.98, IS 2.59, OOS 2.27). Best QQQ day<-2%, OTM 3%, 7d, hold 5, budget 0.25%: 46.91/2.46/-10.98,
+IS 2.54, OOS 44.51/2.35/-8.44; hedge alone sum -0.046. Always-on weekly hedges cost 0.12-1.03 Sharpe. Not adopted: OOS-only gain, maxDD same.
+
+### 2026-12-23: engine/techniques.md, every successful technique in one file
+Curated live / adopted-not-live / excluded / open-contradiction tables + the full sweep of RESEARCH_LOG.md and engine/reports/*.md.
+Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 sizing, swing/hybrid covered calls.
