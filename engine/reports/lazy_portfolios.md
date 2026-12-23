@@ -17,7 +17,7 @@ In 2022, 60/40 lost 23.3%, All Weather 18.6% and Golden Butterfly 12.6%.
 | 60/40 | $55.9k | 8.1% | -28% | 7.1 | 4.2% | 7.9% | 8.4% |
 | All Weather | $41.1k | 6.6% | -23% | 5.3 | 3.3% | 6.9% | 6.3% |
 | Permanent | $42.5k | 6.8% | -18% | 4.2 | 3.7% | 6.5% | 7.1% |
-| Golden Butterfly | $48.5k | 7.4% | -20% | 4.4 | 4.3% | 6.9% | see txt |
+| Golden Butterfly | $48.5k | 7.4% | -20% | 4.4 | 4.3% | 6.9% | 8.0% |
 
 The 2022 results match the video: -23.4% for 60/40, -18.6% for All Weather, -12.7% for Golden Butterfly.
 
