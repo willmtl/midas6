@@ -15353,3 +15353,15 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
 ## 2026-12-23 RSI(2) dip-buy hedged with short SPY, levered overlay on stack: REFUTED (`engine/reports/rsi2_hedged_overlay.md`)
 15 ETFs, 1/15 slots (11.8% invested on average), each paired with short SPY. Overlay alone: b=1 -1.46%/yr Sharpe -0.89 (IS -1.55, OOS -0.32);
 rolling-beta -1.32%/yr Sharpe -0.96 (IS -1.38, OOS -0.49); corr to stack about 0. Its long-only edge was market drift; stack + k*overlay only lowers Sharpe.
+### 2026-12-23: video PL7LKUsCgIQ (IQCapital, Chris Creamer, Robbins World Cup micro, July, +100%), no new test
+- Rules: MNQ futures, first 90 min of the NY session, 5-minute footprint candles. Plan before the open: 1h/4h value
+  structure + naive QQQ/NDX GEX regime (negative = moves amplified, positive = breakouts fail). Location: Fibonacci
+  0.705/0.788/0.886 pullback outside the value area, in the trend's discount zone. Entry: absorption (heavy negative delta
+  at the candle's low with no progress), a 400% buy-side imbalance flip, then a second seller failure at a higher level.
+  Stop beyond the failure. Needs buyers back into the value area, else breakeven. Target: swing high or POC, trailed.
+  Skip the trade when MNQ volume < 20k contracts per 5-minute candle. Self-reported 60-65% win rate, PF ~1.8, 1.5-2R, no
+  backtest.
+- Testable part already refuted: GEX predicts vol (QQQ next-day |ret| 1.37% when GEX < 0 vs 0.79% when GEX > 0) but
+  doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
+  Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
+- Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
