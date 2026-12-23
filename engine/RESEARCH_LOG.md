@@ -16109,3 +16109,13 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 ## (153) keep upside after the +20% swing target with calls: refuted (2026-12-23)
 - 71 target exits of the 4% day pullback10 trades (2020-03+). Spending 10% of the gain on 30 DTE calls at 15:50 on the exit day (ATM, ATM/+10%, ATM/+20%) loses -47..-53 pt in total (IS -38..-45, OOS -8.5..-9.2). Median -1.2..-1.4 pt per trade, win rate 25-30%; excess over delta-matched shares -51..-56.
 - The stock after a target exit: median +2.4% over 30 days, mean -1.0%. No continuation. 60 DTE has only 7 trades with quotes. Keep the current exit. Report `engine/reports/swing_target_upside.md`.
+
+## 2026-12-23: SPY volume reverter (`engine/reports/volume_reverter.md`, video II_NU7lTSWw)
+- Video's rule: buy the next open when volume is below its 5-day mean and the close is the lowest of the last 5. Exit at a limit of entry + 2.5 × ATR14, or after 5 bars. Claimed for 2004-2025: 221 trades, +0.8% per trade, 62.9% win rate, 8.3% CAGR at 20% exposure.
+- Ours, 2004-2026, no costs: 224 trades, +0.78% mean, +0.67% median, 62% win rate, PF 2.25, 7.5% CAGR at 22% exposure, max DD -13.7%. Removing the best 5% of trades cuts CAGR to 3.6%. Halves: 2004-14 +0.82% per trade, 2015-26 +0.73%. Without the volume filter: +0.35% per trade. A 5-bar SPY hold from any day: +0.19%. Most of the return came in 2008 (+44.8%) and 2022 (+23.8%).
+- Other indexes: IWM +0.80% per trade (+0.52% in 2015+, max DD -33%), QQQ +0.52%, DIA +0.23%.
+- Verdict: the claim replicates and the edge is real but lumpy. It trails SPY buy-and-hold after 2015 (6.3% vs 11.3%) and doesn't fit the wheel stack. Not adopted.
+- Triage skips from the same searches:
+  - 8vufTzGZqiI (opening-range reversal): discretionary hammer candle.
+  - 976jcCTwHIM (turn of month), OPEX-week videos, intraday momentum videos: already covered by earlier tests (the momentum ones by the noise-band test).
+  - 8QmuOlOprO8 (QQQ RSI + EMA + rolling VWAP): RSI2-type, covered.
