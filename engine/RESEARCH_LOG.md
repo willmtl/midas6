@@ -16504,3 +16504,5 @@ Rebuilt: sentiment = mean of 365d percentile ranks of 7d funding, 7d taker long/
 - Now (2026-12-22): all-account L/S 2.59 vs 90d avg 2.21 (crowd long), sentiment 0.63, OI 7d +5.4%.
 
 - User saved (2026-12-23): near-cost x1.5 sizing and crowd-short filter added to the main BTC sleeve. Combined: BTC Sharpe 1.51 / 1.92 / 1.33 (2014-19 / 2020-23 / 2024+; 2022-23 1.74); mix BTC 0.25 38.1 / 2.37 / -9.7, 2024+ 30.1 / 2.20 / -9.6 (near-cost alone 36.9 / 2.29, crowd alone 34.8 / 2.33). Summary section in docs/swing_research.md; techniques.md updated.
+
+- User (2026-12-23): BTC sleeve size is set by hand depending on market conditions ("i will decide depending on market condition if we buy more or less btc"). The 25% / 37.5% sizes are the tested reference, not a fixed rule; the on/off signals stay as saved.

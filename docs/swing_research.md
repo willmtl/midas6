@@ -3819,3 +3819,5 @@ Not testable free: age-band PnL, UTXO P/L models, BTC Risk Index, miner outflows
 
 ### State on 2026-12-22
 NUPL -0.03 (below 0 since 2026-12-04), crowd long (L/S 2.59 vs 2.21 avg): main sleeve out.
+
+- User (2026-12-23): BTC sleeve size is set by hand depending on market conditions ("i will decide depending on market condition if we buy more or less btc"). The 25% / 37.5% sizes are the tested reference, not a fixed rule; the on/off signals stay as saved.
