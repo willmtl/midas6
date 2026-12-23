@@ -14,3 +14,13 @@ CAGR / Sharpe / MaxDD: full | IS 2020-23 | OOS 2024+; excess = Sharpe over DTB3.
 (slots 0.20 / 0.33 lower again: 0.33 excess 1.94.)
 
 Verdict: carve-out at 1/15 matches the old best excess Sharpe (2.38 vs 2.36) at 41.80 CAGR instead of 23.33; vs base +0.09 excess Sharpe, -0.41 CAGR, MaxDD -9.97 vs -10.98. Bigger slots hurt (concentration in dips that keep falling). Sharpe 4 not reached. Trade costs as in run() (COST per turnover).
+
+## On the live stack alone (no sleeve, no vol guard), 2026-12-23
+
+| version | full | IS | OOS | excess Sharpe (IS, OOS) |
+|---|---|---|---|---|
+| live stack | 44.90 / 2.36 / -10.98 | 46.77 / 2.53 / -7.27 | 42.52 / 2.17 / -9.19 | 2.18 (2.41, 1.91) |
+| carve-out slot 1/15 (avg 12%) | 43.96 / 2.42 / -9.97 | 47.07 / 2.60 / -6.62 | 40.02 / 2.20 / -8.70 | 2.23 (2.47, 1.93) |
+| carve-out slot 0.10 (avg 17%) | 42.96 / 2.37 / -10.90 | 46.81 / 2.56 / -6.93 | 38.11 / 2.13 / -10.90 | 2.19 (2.44, 1.86) |
+
+On the live stack the gain is small: +0.06 Sharpe full, +0.03 OOS, for -0.94 CAGR full and -2.50 OOS. Not worth 15 extra ETF positions in live.
