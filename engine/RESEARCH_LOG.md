@@ -16291,3 +16291,68 @@ engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
 - OOS Sharpe grid median 0.15 (S7 0.32) vs 0.70-1.00 for the four L30/L90 X10 S7 cells; best plateau cell OOS 0.95 but IS 0.25 (L30/L90 IS 0.75-0.83), 80% of its gain from 3 trades.
 - Overlay trend 0.05 + plateau 0.05 OOS 43.8/2.06/-8.9 = the L30 version (corr 0.94, same trades). Keep L30/L90.
 - Tradability (`btc_oi_reset_tradable.py`): 10 bp a side costs ~0.05 Sharpe; entry 1 day late keeps OOS 0.75-0.83, 2 days late 0.63-0.68 (= trend). Every OOS year positive. Tradable at 0.05 weight; gain over trend alone is +0.01 Sharpe, so paper-trade first.
+## Sharpe-3 round 28: every weak stream in one basket (2026-12-23) — refuted
+
+Code: `backend/sharpe3.py` round 28 block. Inputs: every saved candidate stream (`_eq_*.csv`, `_intraday_sig.csv`; level columns converted to returns).
+Selection and weights are fitted on IS (2020-03-03..2022) only: keep a stream if it has ≥ 250 IS days (500 cut the 2021+ factor streams), IS Sharpe > 0.3 and |corr with p4| < cap. Each kept stream is scaled to 10% IS vol. Two baskets: equal weight (k picked from a grid on IS), and IS mean-variance (ridge, shrunk toward equal weight).
+
+| Run | Streams kept | Best blend | IS | OOS | OOS minus 10 best |
+|---|---|---|---|---|---|
+| p4 alone | – | – | 2.95 | 2.53 | 2.10 |
+| corr cap .3 | 10 (EY, profitability, composite, 6 mom_pit variants, USO overnight; average pairwise corr 0.29) | p4 + 1.0 mean-variance | 3.01 | 2.58 | 2.14 |
+| corr cap .3 | same | p4 + 1 equal weight | 2.84 | 2.45 | 2.00 |
+| corr cap .6 | 16 (adds cb_pit, cb_st, reversal 5d, IWM/XLE/XLF overnight; average pairwise corr 0.20) | p4 + 1.25 mean-variance | 2.99 | 2.55 | 2.12 |
+| corr cap .6 | same | p4 + 1 equal weight (the IS grid picks k 0) | 2.83 | 2.46 | 2.01 |
+
+Excluded although their IS Sharpe is > 0.8:
+- cb_pit (1.12, corr p4 0.44)
+- cb_st (0.97, 0.51)
+- reversal 5d weekly (1.05, 0.35)
+- pre-FOMC (1.21, only 22 days)
+- IV cp_spread / iv premium (1.53 / 0.98, only 66 days)
+
+The correlated streams are already in p4's exposure and add little; the short streams have too few days to size on IS.
+
+Verdict: refuted. The weak streams are correlated with each other (0.20-0.29) and with p4; pooling adds at most +0.05 OOS. Best result unchanged: p4 + .5 EY, OOS 2.62.
+
+## Sharpe-3 round 29: earnings-announcement premium and term-structure-timed short vol (2026-12-23) — refuted
+
+Code: `backend/sharpe3_r29.py` (writes `backend/_eq_r29.csv`). p4 daily returns are now saved to `backend/_p4.csv` (from `sharpe3.py`, everything before round 9), so a new stream can be tested in minutes. Blend: stream scaled to 10% IS vol (z), p4 + k·z, with k picked on IS (2020-03-03..2022) from 0..2 in steps of .25.
+
+1. **Earnings-announcement premium** (Frazzini-Lamont, Savor-Wilson). Long each of the 419 names in `_alt/earnings.parquet` (EODHD) for the n trading days ending on the reaction day (the report day if BeforeMarket, else the next day), short SPY beta 1, 5 bp per side. The daily stream is the mean over open positions. Caveat: EODHD gives the realized report date.
+2. **Short vol timed by VIX / VIX3M**: hold SVXY the day after the ratio closed below a threshold, else cash; charged BIL for financing.
+
+| Stream | IS | OOS | OOS minus 10 best | corr p4 | IS k | p4 + k·z IS / OOS | p4 + .5 z OOS |
+|---|---|---|---|---|---|---|---|
+| EA premium 1d | 0.21 | 0.18 | −0.60 | 0.04 | 0 | 2.95 / 2.53 | 2.48 |
+| EA premium 3d | 0.92 | −0.05 | −0.83 | 0.05 | .5 | 2.99 / 2.45 | 2.45 |
+| EA premium 5d | 0.97 | 0.16 | −0.49 | 0.04 | .5 | 3.01 / 2.52 | 2.52 |
+| SVXY VIX/VIX3M < .85 | −0.87 | −0.29 | −0.91 | 0.14 | 0 | 2.95 / 2.53 | 2.42 |
+| SVXY < .90 | 0.10 | −0.30 | −0.72 | 0.21 | 0 | 2.95 / 2.53 | 2.30 |
+| SVXY < .95 | 0.22 | 0.14 | −0.33 | 0.30 | 0 | 2.95 / 2.53 | 2.37 |
+| SVXY < 1 | 0.66 | 0.55 | 0.10 | 0.33 | 0 | 2.95 / 2.53 | 2.43 |
+
+The EA premium's IS Sharpe comes from 2020 (3d: 2.84, 5d: 2.38); in 2021+ it is about 0 in every year. The anomaly is gone in large caps. Timed short vol is correlated with p4 (0.14–0.33) and loses in 2022, 2024 and 2026.
+
+Verdict: refuted. Best result unchanged: p4 + .5 EY, OOS 2.62.
+
+## Sharpe-3 status after round 29 (2026-12-23): not reached, and what reaching it would take
+
+- **Target math.** p4 has OOS Sharpe 2.53. Adding a stream with Sharpe s and correlation 0 at the best weight gives sqrt(2.53² + s²). Reaching 3 OOS needs s ≥ 1.61 at correlation 0; at correlation 0.2 it needs s ≈ 2.1.
+- **Search so far.** 29 rounds, well over 150 candidate streams, all with selection and weights fitted on IS (2020-03-03..2022) only:
+  - wheels on 50 stocks and 14 ETFs;
+  - mean reversion, pairs, and crypto / CTA trend;
+  - alternative-strategy ETFs (net of financing);
+  - calendar and overnight effects, intraday momentum;
+  - point-in-time factors, reversal, earnings drift and the announcement premium;
+  - insider buys, news sentiment, pre-FOMC;
+  - IV signals, straddles and calendars, dispersion, 0DTE condors;
+  - timed short vol;
+  - pooled baskets of all the weak streams.
+- **Best results.** The highest OOS Sharpe of any low-correlation stream (|corr p4| < .2) with enough history is about 1.0 (0DTE condor 0.96, IS 0.68). None comes near 1.61. The best honest blend is p4 + .5 earnings yield, OOS 2.62. Sharpe 3 appears only with hindsight weights (round 7: IS-fit drops to OOS 1.34).
+- **Data still unused.** These need a subscription the keys don't have:
+  - ThetaData Pro flat files: full option-chain history for many names, enabling cross-sectional option strategies at scale;
+  - ThetaData stock Value: intraday stock bars beyond EODHD's 12 ETFs;
+  - futures term-structure / carry data (roll yields across commodities and rates);
+  - short-interest / borrow data (EODHD has none).
+- **Conclusion.** This is not a proof that Sharpe 3 is impossible. With the data now available, no stream close to the needed Sharpe 1.6 at low correlation has been found. The next step needs one of the data sources above.

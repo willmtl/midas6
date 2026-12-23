@@ -531,3 +531,26 @@ for k in R27:
     kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
     o = (p4 + kb * z)["2023":]
     print(f"{k:24} S IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr(o):.2f} minus 10 best {sr(o.drop(o.nlargest(10).index)):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+
+# round 28: every saved candidate stream at once. Selection and weights on IS (2020-03-03..2022) only: keep streams with IS S > .3,
+# corr with p4 < .3 (R28_CORR) and >= 250 IS days; each scaled to 10% IS vol; equal weight k (grid on IS) or IS mean-variance weights (shrunk to equal).
+print("\n== round 28: all weak streams together ==")
+A = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True).add_prefix(f[4:-4] + ": ") for f in sorted(glob.glob("_eq_*.csv")) + ["_intraday_sig.csv"]], axis=1)
+A = A.loc[:, ~A.columns.duplicated()]
+A = A.apply(lambda c: c.pct_change() if c.dropna().min() > .2 else c).reindex(w.index).fillna(0)  # some files hold equity levels, not returns
+I, O = slice("2020-03-03", "2022"), slice("2023", None)
+srs = lambda x: x.mean() / x.std() * 252 ** .5 if x.std() > 0 else 0
+keep = [k for k in A if (A[k][I] != 0).sum() >= 250 and srs(A[k][I]) > float(os.environ.get("R28_MIN", .3)) and abs(A[k][I].corr(p4[I])) < float(os.environ.get("R28_CORR", .3))]
+print("  excluded, IS S > .8:", {k: (round(srs(A[k][I]), 2), round(A[k][I].corr(p4[I]), 2), int((A[k][I] != 0).sum())) for k in A if k not in keep and srs(A[k][I]) > .8})
+Z = pd.DataFrame({k: A[k] * .1 / (A[k][I].std() * 252 ** .5) for k in keep})
+for k in keep:
+    print(f"  {k:45} S IS {srs(Z[k][I]):5.2f} OOS {srs(Z[k][O]):5.2f} corr p4 {Z[k].corr(p4):.2f}")
+print("  avg pairwise corr", round((Z.corr().values.sum() - len(keep)) / max(len(keep) ** 2 - len(keep), 1), 2))
+eqw = Z.mean(1)
+k = max((srs((p4 + b * eqw)[I]), b) for b in np.arange(0, 3.01, .25))[1]
+mv = np.linalg.solve(Z[I].cov().values + np.eye(len(keep)) * Z[I].var().mean(), Z[I].mean().values)  # ridge = shrink to equal
+mvs = Z @ (mv / np.abs(mv).sum())
+k2 = max((srs((p4 + b * mvs)[I]), b) for b in np.arange(0, 3.01, .25))[1]
+for lab, x in (("p4", p4), (f"p4 + {k} equal-weight basket ({len(keep)})", p4 + k * eqw), (f"p4 + {k2} IS mean-variance basket", p4 + k2 * mvs),
+               ("p4 + 1 equal-weight basket", p4 + eqw), ("p4 + 2 equal-weight basket", p4 + 2 * eqw)):
+    print(f"  {lab:42} IS {srs(x[I]):5.2f} OOS {srs(x[O]):5.2f} minus 10 best OOS {srs(x[O].drop(x[O].nlargest(10).index)):5.2f} by year {dict((y, round(srs(v), 2)) for y, v in x[O].groupby(x[O].index.year))}")
