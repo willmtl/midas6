@@ -1,5 +1,5 @@
 """overlays_live.run() day by day against a fake IBKR (simulated fills and drafts): S put spread buy days, 4x take profit, expiry,
-re-strike after a rally, retired H, D at 3% of equity, and no leg shared with another overlay."""
+re-strike after a rally, retired H, D at 3% of equity, P only below the 200d, and no leg shared with another overlay."""
 import datetime as dt
 import pathlib
 import sys
@@ -50,10 +50,11 @@ class RunTest(unittest.TestCase):
         W.STOP = W.OVL.with_name("STOP")
         self.args = N(dry=False, live=True, reach=0)
 
-    def day(self, ib, today, prev_close):
+    def day(self, ib, today, prev_close, closes=()):
         W.now_ny = lambda: dt.datetime.combine(today, dt.time(15, 45), W.NY)
-        idx = pd.DatetimeIndex([W.CAL.previous_session(today)])
-        W.bars = lambda *a: pd.DataFrame({"open": [prev_close], "close": [prev_close]}, idx)
+        closes = [*closes, prev_close]
+        idx = pd.bdate_range(end=W.CAL.previous_session(today), periods=len(closes))
+        W.bars = lambda *a: pd.DataFrame({"open": closes, "close": closes}, idx)
         W.pick = lambda ib_, stk, right, d, spot, t, rng: ib.ticker(right, round(spot * (0.97 if right == "P" else 1.03)), "20261231")
         O.opt = lambda ib_, right, k, exp, **_: ib.ticker(right, k, exp)
         O.near = lambda ib_, stk, right, k, dte, t: ib.ticker(right, round(k))
@@ -168,6 +169,24 @@ class RunTest(unittest.TestCase):
         ib.pos = {D: 5}
         o, st = self.day(ib, dt.date(2026, 12, 21), 600)
         self.assertEqual([k for _, _, k, _, _ in st["legs"]["S"]["legs"]], [587, 552])
+
+
+    def test_p_down_regime_only(self):
+        ib = Fake(600, {})
+        o, st = self.day(ib, dt.date(2027, 1, 11), 600, [500] * 199)      # QQQ above its 200d: no P
+        self.assertNotIn("P", st["legs"])
+        o, st = self.day(ib, dt.date(2027, 1, 12), 600, [700] * 199)      # below, but not the week's first session
+        self.assertNotIn("P", st["legs"])
+
+    def test_p_open_and_expiry(self):
+        ib = Fake(600, {})
+        o, st = self.day(ib, dt.date(2027, 1, 11), 600, [700] * 199)      # Monday, below the 200d
+        self.assertIn(("ovl-P-open", 2), o)                              # int(0.54 x 300k / (100 x 600))
+        self.assertEqual([(k, sg) for _, _, k, _, sg in st["legs"]["P"]["legs"]], [(594, 1), (576, -2)])
+        self.hold(ib, st)                                                # 10 long, 20 short: 10 ratios
+        o, st = self.day(ib, dt.date(2027, 1, 22), 600, [700] * 199)
+        self.assertIn(("ovl-P-close", 10), o)
+        self.assertNotIn("P", st["legs"])
 
 
 if __name__ == "__main__":
