@@ -1,0 +1,20 @@
+81 monthly expirations 2020-01-17..2026-12-18; % of spot per spread; IS 2020-23 / OOS 2024+
+SOQ proxy vs Friday close: median |gap| 0.50%; SPY overnight < -0.5%: 20 Fridays, full Friday < -1%: 20
+
+== ATM / -3%
+  AM n81 cost med 0.244 half-spread med 0.014 | P&L sum -1.83 med -0.147 IS -2.28 OOS +0.44 best +1.07 ex-best -2.90 | pays with SPY overnight<-0.5% n20 +10.866 | SPY full Fri<-1% n20 +4.218 | corr(pay, -QQQ overnight) +0.72 corr(pay, -QQQ full Fri) +0.21
+  PM n81 cost med 0.344 half-spread med 0.006 | P&L sum +5.24 med -0.170 IS +1.27 OOS +3.97 best +2.61 ex-best +2.63 | pays with SPY overnight<-0.5% n20 +5.481 | SPY full Fri<-1% n20 +18.945 | corr(pay, -QQQ overnight) +0.20 corr(pay, -QQQ full Fri) +0.87
+  PM - AM P&L: sum +7.07 med -0.067 IS +3.54 OOS +3.52 | on full-Fri<-1% days +14.73, on overnight<-0.5% days -5.38
+    2020-03-20 SOQ +0.84% PM close -4.34% | AM -0.938 PM +2.013
+    2026-11-20 SOQ -0.32% PM close -3.70% | AM -0.082 PM +2.607
+    2025-02-21 SOQ -0.04% PM close -1.71% | AM -0.076 PM +1.518
+    2022-01-21 SOQ -0.27% PM close -1.89% | AM -0.032 PM +1.477
+
+== -1% / -4%
+  AM n81 cost med 0.031 half-spread med 0.004 | P&L sum -4.71 med -0.028 IS -3.45 OOS -1.26 best +0.36 ex-best -5.07 | pays with SPY overnight<-0.5% n20 -0.192 | SPY full Fri<-1% n20 -1.272 | corr(pay, -QQQ overnight) +0.33 corr(pay, -QQQ full Fri) +0.08
+  PM n81 cost med 0.085 half-spread med 0.003 | P&L sum -1.07 med -0.063 IS -2.74 OOS +1.67 best +2.45 ex-best -3.52 | pays with SPY overnight<-0.5% n20 -0.942 | SPY full Fri<-1% n20 +6.302 | corr(pay, -QQQ overnight) -0.08 corr(pay, -QQQ full Fri) +0.65
+  PM - AM P&L: sum +3.64 med -0.035 IS +0.72 OOS +2.93 | on full-Fri<-1% days +7.57, on overnight<-0.5% days -0.75
+    2020-03-20 SOQ +0.84% PM close -4.34% | AM -0.685 PM +2.025
+    2026-11-20 SOQ -0.32% PM close -3.70% | AM -0.144 PM +2.449
+    2022-01-21 SOQ -0.27% PM close -1.89% | AM -0.118 PM +0.736
+    2025-02-21 SOQ -0.04% PM close -1.71% | AM -0.015 PM +0.653

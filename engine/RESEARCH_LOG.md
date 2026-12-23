@@ -16233,3 +16233,13 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - Shanghai gold lead (`sge_gold_lead`): SGE benchmark 2016+ (free JSON) + FRED CNY. IS, Shanghai up with GLD open flat: GLD falls from open (median -9 bp, n 81; 5d -23 bp). OOS, the open prices ~75% of Shanghai's move; flat-open subset 4-10 events, flips. Refuted.
 - Retail inventories up / sales down → XRT (`retail_inv_xrt`): 148 first-print releases (ALFRED) 2013-07..2026-11. Inventories rose in 33/38 IS sales-down months, so ≈ sales-only. XRT ex-SPY 21d: -0.68% vs -0.74% on sales-up; OOS -0.18% (n 7). Refuted.
 - FRED/ALFRED fetched with curl from the session container (backend container times out to fred.stlouisfed.org).
+
+## (178) List 8 batch: SPX AM/PM mixed; stock-and-cash benchmark done; XLU, debt ceiling, ISM, partial assignment, MOVE/TLT refuted; EU carbon, package quotes, CTD blocked (2026-12-23)
+- SPX AM vs PM settled (`spx_am_pm`): 81 monthly expirations 2020-01..2026-12, put spreads bought Thursday 15:50 on identical strikes (ThetaData Standard has AM SPX). AM ATM/-3% tracks QQQ's overnight drop (corr +0.72) but totals -1.83% of spot (IS -2.28, OOS +0.44). PM +5.24 from 4 bad Fridays (tail, not edge). -1/-4% loses in both. AM settlement estimated from SPY Friday open (median 0.50% from close). No change.
+- Stock-and-cash benchmark (`stack_delta_benchmark`): live stack ~+0.31x equity delta. vs delta-matched shares: CAGR 46.2 vs 33.9, Sharpe 2.34 vs 2.18, maxDD -11.0% vs -9.3%; wins IS and OOS. 20 worst QQQ weeks: stack -14.2% vs +2.7% (11 pt from the 2 March-2020 weeks). The options book adds carry, not protection.
+- XLU yield-beta divergence (`xlu_yield_divergence`): 12 signals 2011+, OOS negative, 20d utility momentum better. Refuted.
+- Debt-ceiling bills (`debt_ceiling_bills`): 8 impasses 2011-2025, kink fired 2015/2017/2023/2025; later drawdowns from unrelated shocks, SPY +7.9% after 2023. Refuted (too few, confounded).
+- ISM new orders minus inventories → XLI (`ism_orders_inventories`): 59 releases; rank corr +0.04 IS vs +0.43 OOS, unstable; top third ≈ holding XLI; revised data. Refuted.
+- Partial early assignment (`stack_partial_assign`): 5/159 wheel puts at risk, all 1-2 sessions before expiry, -0.17% to -0.46% equity; cash account forces nothing. Refuted (margin-account only).
+- MOVE vs TLT IV lag (`move_tlt_iv_lag`): 3 events; VXTLT catch-up = mean reversion; TLT RV-IV median -8.9 vol pts. Refuted.
+- Blocked (reports written): EU carbon (`eu_carbon_auctions`, no EEX results history), package vs legged quotes (`package_vs_legged_quotes`, no complex-order data; backtests already use worst legged price), Treasury CTD (`treasury_ctd_switch`, no futures/per-bond prices).
