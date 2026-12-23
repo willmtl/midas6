@@ -29,3 +29,6 @@ frontend/build/
 # large DB dumps (never commit)
 *.sql
 backend/.pylib/
+
+# data caches: never commit (an autosave pushed 317MB of these on 2026-12-23)
+*.parquet
