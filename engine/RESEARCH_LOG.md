@@ -16172,3 +16172,8 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - Bybit daily OI 2020-08+; 5-17 flushes; most cells have no OOS trade (OI did not recover within 60 days).
 - Best standalone (20%/5% H40) 14.1/0.79/-32.9 vs BTC 20d trend 38.3/1.02/-55.8. Overlays OOS 2.01-2.02 at 0.05 vs base 2.03 and btc 20d trend 0.05 2.05. Keep btc 20d trend.
 - The user's version (OI back down to a previous level, then 7 stable days, then buy): X10% cells OOS Sharpe 0.70-1.00 vs BTC 20d trend 0.61; S3 fails. Overlay: trend 0.05 + reset 0.05 OOS 43.8/2.06/-8.9 vs trend alone 42.5/2.05/-8.5. Candidate, snooped cell (X10% L30 S7 H20).
+
+## 2026-12-23 BTC OI reset to a past plateau level, then stable — REFUTED (`engine/reports/btc_oi_plateau.md`)
+- The user's follow-up: reset target = any past level where OI stabilised (P-day 5% range before the 30d max), instead of OI 30/90 days ago. 256 cells.
+- OOS Sharpe grid median 0.15 (S7 0.32) vs 0.70-1.00 for the four L30/L90 X10 S7 cells; best plateau cell OOS 0.95 but IS 0.25 (L30/L90 IS 0.75-0.83), 80% of its gain from 3 trades.
+- Overlay trend 0.05 + plateau 0.05 OOS 43.8/2.06/-8.9 = the L30 version (corr 0.94, same trades). Keep L30/L90.
