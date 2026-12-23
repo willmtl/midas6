@@ -16274,3 +16274,9 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - Borrow-stripped put screen (`borrow_put_screen`): 9 mega caps on disk are easy to borrow; stripping moves IV ~0.12 pts (rho 0.999); both screens lose OOS (~-60 pt). Hard-to-borrow test blocked on borrow-fee history.
 - FXI after yuan-fixing surprise (`fxi_yuan_fix`): 11 years of CFETS fixings; after the US open |rho| < 0.08, rule loses IS and OOS; OOS weaker yuan → FXI up. Reaction is overnight. Refuted.
 - Blocked (reports written): analyst dispersion (`analyst_dispersion`, point-in-time estimates), SPX autocall clusters (`spx_autocall`, note terms at scale).
+
+## (183) Chip earnings spillover in options: refuted; earnings moved across an expiry: blocked (2026-12-23)
+- `earn_spillover_opt`: 8 chip leaders, 14 peers, ThetaData EOD chains. Peer ATM straddle bought the day the leader reacts, held to the peer's own reaction day (2+ sessions later, within 35 days). Peer straddles do not under-reprice after the leader reports. They are already overpriced for the peer's own move, and the leader's report adds nothing in any tercile of leader move or peer IV change. Tercile edges set on IS (2020-23), checked OOS (2024+). Refuted.
+- The reverse (short) trade shows only the general earnings-straddle premium. Mean -2.0% (IS -5.8, OOS +2.1); worst 5% of trades sum to -95.6 against a total of -12.5. Not a spillover edge; a naked short is not tradable without a cap.
+- Caveats: EOD quotes, not 15:50; EODHD dates are final dates.
+- `earn_date_move_expiry`: blocked. Needs point-in-time earnings-calendar history with revision timestamps (e.g. Wall Street Horizon). The option side is ready (`chain_eod` / `chain_5m`).
