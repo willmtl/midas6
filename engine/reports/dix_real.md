@@ -10,7 +10,7 @@ Method:
 Numbers: `dix_real.txt`.
 
 - **5-day horizon:** no pattern. Q1 (low DIX) is as good as or better than Q5 in 20-23 and 24+.
-- **20-day horizon:** a mild tilt. Q5 averages +1.40% vs +1.00% over all days, and it is the best quintile in 12-13, 14-19 and 24+. In 20-23 it is below average (+1.00% vs +0.93%, 59% up, Q1 better).
+- **20-day horizon:** a mild tilt. Q5 averages +1.40% vs +1.00% over all days, and it is the best quintile in 12-13, 14-19 and 24+. In 20-23 it is only at the average (+1.00% vs +0.93%, 59% up vs 66% for Q1, and Q1 is better).
   - The windows overlap, so the effective sample is about 1/20 of the days.
 - **Book:** trails buy and hold in every era. 20-23: 5.5% vs 10.3%. 24+: 13.0% vs 15.5%. Without the 10 best days it is -7.6% in 20-23. Being out 20-30% of the time loses more than the tilt earns.
 
