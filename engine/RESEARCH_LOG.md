@@ -15653,3 +15653,12 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
   - Daily 0DTE SPX put spread / IC / straddle from minute bid/ask 2016-26: all lose (put spread -$19.9k, 92.9% win). A 2x-credit stop makes it worse, losing in 11 of 11 years at bid/ask but positive in 8-10 of 11 at mid.
   - Fed-day noon straddle, 51 events: 37% win, loses.
   - Relevance for us: fills at mid vs the touch flip the sign for 0DTE. Our wheel's option legs are marked at 15:50 quotes; keep the fill-vs-mid check open (see the calendar paper-trade TODO). No new rule to test.
+
+## pcs7: 7-DTE put credit spreads with VIX buckets and a low-cushion skip (videos UG17h1fe3NU, rlHoqOXOHRY) (2026-12-23)
+Option Income Academy "How I Sell SPX Options Every Week": every Friday sell a 3-6 delta SPX put expiring next Friday, buy one far below; trade every week, only above SMA200, or pick a strategy per VIX bucket (<15, 15-20, 20-40, 40+), and skip "low cushion" weeks whose short strike is closer than the bucket's median. engine/experiments/pcs7.py: SPY 15:50 chains 2020-26 stand in for SPX, delta from the mid's IV, long leg 2% of spot below, held to expiry at intrinsic, touch and mid fills, expanding median for the cushion (no look-ahead). Weekly Sharpe at the touch (all / 2020-23 / 2024+), SPY 0.54 / 0.36 / 0.88:
+- 5 delta every week: 0.25 / 0.83 / -0.22; 2024-26 lose (each 1.4%-of-width credit is wiped by one max loss a year)
+- 5 delta cushion skip 0.35 / 1.65 / -0.04; SMA200 0.16; VIX 20-40 only 0.52 / 6.47 / -0.31
+- 10 delta every week: 0.74 / 0.75 / 0.72, positive every year; SMA200 0.50 (0.13 IS); cushion skip 0.76; VIX 15-20 only -0.05
+- 20 delta every week: 0.40 / 0.11 / 0.96, -62% DD at 25% utilization (2022)
+Refuted: the video's filters add nothing out of sample (SMA200 cuts Sharpe, the cushion skip leaves it, the best VIX bucket flips between IS and OOS), and the 5-delta version it trades loses since 2024. The plain 10-delta weekly spread is steady but is a short-put beta trade: each max loss costs 25% of the account at 25% utilization, and 2020-26 holds few crashes. It sits far below our wheel (mix Sharpe 3.02), and spreads as a cash sleeve were already refuted (leftover.py).
+Bug fixed on the way: SPY lists daily expiries, so a 6-8 day window must take the latest (Friday) expiry; taking the earliest picked Thursday and dodged the 2025-04-04 crash close (5-delta OOS Sharpe 4.4 before the fix, -0.22 after).
