@@ -15374,3 +15374,18 @@ corr to stack 0.18 / 0.11 / 0.18. Stack + 0.5x (N=5) 47.23 / 2.30 / -11.07, OOS 
 - (150) addendum, upper bound: `FILL=mid` (in and out at mid, no spread paid; report `zerodte_straddle_mid.md`). Still 0 of 352 pass.
   - Best: 12:00 entry, out 5 minutes later, previous-day move top 20%: Sharpe 0.94 | 0.83 (halves), 198 trades, median -0.5%, trim -0.1%.
   - The bid/ask spread is not what blocks Sharpe 3: even free of spread, the long-vol edge is about zero.
+
+## (151) earnings straddles bought only when the implied move is cheap: refuted (2026-12-23)
+Script `engine/experiments/earnings_straddle_cheap.py`, report `reports/earnings_straddle_cheap.md`. This is the binary-event follow-up to (149) and (150).
+- Data: the chain_evt cache (57 high-event names, ThetaData closing quotes the session before each report and on the reaction session). 972 reports with at least 4 earlier ones, 2021..2026.
+- Trade: ATM straddle bought at the ask before the report, sold at the bid after it. Weekly book, Sharpe × sqrt(52), halves 2020..2022 | 2023+.
+- All reports: Sharpe −2.36 | −2.35. The move beats the implied move in only 29% of reports (median implied 0.114 vs actual 0.069). Per trade: q10 −0.65, q50 −0.30, q90 +0.52, trimmed mean −0.24.
+- Conditioning, using each name's own past reports only:
+  - "implied / mean past move < 0.8": 0.29 | −0.57 (71 trades).
+  - "< 0.6": negative.
+  - "hits ≥ 0.6": negative.
+  - "last beat": negative.
+  - "< 0.8 + hits ≥ 0.6": best overall at about 0.08 (19 trades).
+  - 0 rows pass.
+- Verdict: options price earnings too richly for a long straddle on these names, and filtering for cheap implied moves does not flip the sign. Shortcut: today's names only (survivorship), which if anything flatters the long side.
+- Overall verdict after (149), (150) and (151), about 3,900 variants: daily index and single-name straddles, FOMC/CPI, term structure, VXX, SPXW 0DTE intraday (with the spread removed too), and conditioned earnings. None reaches Sharpe 3, and the best rows sit below 1 in at least one half. Long vol alone pays a variance risk premium. The only use left for it is as a hedge inside the short-vol stack, not as a standalone Sharpe-3 strategy.
