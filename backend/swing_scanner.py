@@ -11,6 +11,9 @@ RSI first < 25 is back in: under the cash switch at 10 positions it earns 18.4% 
   -50% or more: RSI first below 25
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
+BUY lines show the signal day's volume vs its prior 50-day average; 4%-day signals under 1.3x are marked LOW VOL (display only, nothing
+is filtered): on ST 1999+ the 4% day with volume >= 1.3x earned +5.5% / +5.6% per trade (1999-2020 / 2021+) vs +2.8% / +1.7% under
+1.3x (engine/RESEARCH_LOG.md 2026-12-22, daysize / predloss). Not yet confirmed on the PIT list (TODO there).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
 THETADATA_API_KEY): not lower = the better half (2nd dip < 30 + 4% day 2020+: 73/41% +10/+20 vs 58/24% when lower).
 Universe: ST + this year's point-in-time top 100 (pit_top; needs the DB, else ST only).
@@ -97,6 +100,27 @@ def pit_universe(top, start="2016-01-01"):
     return X, live & X.notna()
 
 
+VOL_MIN = 1.3
+
+
+def vol_ratio(V, d):
+    """signal-day volume / mean of the 50 sessions before it (None if unknown)"""
+    V = V.dropna(); d = pd.Timestamp(d)
+    if d not in V.index:
+        return None
+    i = V.index.get_loc(d)
+    base = V.iloc[max(0, i - 50):i]
+    return float(V.iloc[i] / base.mean()) if len(base) >= 20 and base.mean() > 0 else None
+
+
+def vol_note(k, vr):
+    """text for a scanner line: volume ratio, and LOW VOL on 4%-day BUY signals under VOL_MIN"""
+    if vr is None:
+        return "vol n/a"
+    low = k.startswith("BUY") and "4% day" in k and vr < VOL_MIN
+    return f"vol {vr:.2f}x" + (f"  LOW VOL (<{VOL_MIN}x, weaker)" if low else "")
+
+
 def scan(t, C, back, day=.04, day30=None, L35=35, L30=30, a=5, b=30, w=10, volk=1.5):
     """day30, L35, L30, a/b (earlier dip a-b sessions back), w (4% day within w sessions): research knobs (swing_pit.py env); labels stay the playbook's"""
     c, rs = C.values, rsi(C)
@@ -137,7 +161,7 @@ if __name__ == "__main__":
     if not rows:
         print("nothing firing")
     for d, t, k, dd, r, x in sorted(rows):
-        print(f"{d}  {t:<6} {k:<36} drop {dd:+.0%}  RSI {r:4.1f}  day {x:+.1%}")
+        print(f"{d}  {t:<6} {k:<36} drop {dd:+.0%}  RSI {r:4.1f}  day {x:+.1%}  {vol_note(k, vol_ratio(px[t].Volume, d))}")
     if os.environ.get("THETADATA_API_KEY"):
         for t in sorted({r[1] for r in rows} - {"SPY", "QQQ"}):
             print(iv_check(t))

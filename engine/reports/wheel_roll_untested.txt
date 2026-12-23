@@ -1,11 +1,11 @@
 variant                                  CAGR Sharpe    DD    IS 2020-23 CAGR/Shp   OOS 2024+
-final wheel (any drop)                  31.22  1.83   -9.56   IS  33.20/1.91  OOS  29.47/1.76  rolls  63
-1 roll once 0.25 x ATR14 below sale     24.58  1.47  -15.00   IS  27.75/1.52  OOS  21.32/1.46  rolls  30
-1 roll once 0.5 x ATR14 below sale      26.24  1.52  -16.04   IS  33.38/1.73  OOS  18.24/1.25  rolls  14
-1 roll once 1.0 x ATR14 below sale      26.35  1.43  -17.10   IS  32.99/1.57  OOS  18.94/1.27  rolls   1
-2 +1 put on the roll resale             31.89  1.83   -9.70   IS  33.68/1.91  OOS  30.43/1.76  rolls  63
-2 ref: +1 put on every sale             33.55  1.81  -10.56   IS  35.92/1.89  OOS  31.37/1.74  rolls  63
-4 roll up once 1% above sale            21.85  1.25  -15.06   IS  24.03/1.23  OOS  19.74/1.37  rolls  63
-4 roll up once 2% above sale            25.13  1.36  -15.59   IS  23.98/1.23  OOS  27.37/1.62  rolls  59
-4 roll up once 3% above sale            29.09  1.54  -15.82   IS  28.02/1.41  OOS  31.29/1.80  rolls  59
-3 breaker: 63 buybacks (put + call rolls), 0 would be refused live: []
+final wheel (any drop)                  25.87  1.49  -11.12   IS  30.82/1.68  OOS  19.75/1.23  rolls  55
+1 roll once 0.25 x ATR14 below sale     24.73  1.38  -14.81   IS  26.93/1.47  OOS  21.95/1.26  rolls  36
+1 roll once 0.5 x ATR14 below sale      27.44  1.44  -16.32   IS  29.13/1.47  OOS  25.28/1.40  rolls  17
+1 roll once 1.0 x ATR14 below sale      21.60  1.15  -16.28   IS  23.10/1.13  OOS  19.69/1.19  rolls   3
+2 +1 put on the roll resale             26.50  1.50  -11.03   IS  32.05/1.68  OOS  19.68/1.25  rolls  55
+2 ref: +1 put on every sale             27.60  1.48  -11.78   IS  33.23/1.68  OOS  20.66/1.21  rolls  55
+4 roll up once 1% above sale            24.34  1.37  -13.19   IS  26.09/1.32  OOS  22.11/1.51  rolls  59
+4 roll up once 2% above sale            20.53  1.11  -16.99   IS  22.54/1.10  OOS  17.99/1.16  rolls  51
+4 roll up once 3% above sale            23.61  1.33  -12.66   IS  25.32/1.35  OOS  21.44/1.29  rolls  60
+3 breaker: 55 buybacks (put + call rolls), 0 would be refused live: []
