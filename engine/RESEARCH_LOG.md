@@ -15662,3 +15662,12 @@ Option Income Academy "How I Sell SPX Options Every Week": every Friday sell a 3
 - 20 delta every week: 0.40 / 0.11 / 0.96, -62% DD at 25% utilization (2022)
 Refuted: the video's filters add nothing out of sample (SMA200 cuts Sharpe, the cushion skip leaves it, the best VIX bucket flips between IS and OOS), and the 5-delta version it trades loses since 2024. The plain 10-delta weekly spread is steady but is a short-put beta trade: each max loss costs 25% of the account at 25% utilization, and 2020-26 holds few crashes. It sits far below our wheel (mix Sharpe 3.02), and spreads as a cash sleeve were already refuted (leftover.py).
 Bug fixed on the way: SPY lists daily expiries, so a 6-8 day window must take the latest (Friday) expiry; taking the earliest picked Thursday and dodged the 2025-04-04 crash close (5-delta OOS Sharpe 4.4 before the fix, -0.22 after).
+
+## ovn_split: overnight returns, weekday vs weekend vs holiday nights (video obY8l6-sTnY) (2026-12-23)
+Video: S&P overnight since 2014, weekday +0.036%, weekend +0.011%, holiday -0.042% (n 121); trade weekday nights, drop holidays.
+SPY/QQQ/IWM 1993-2026, per era: weekday nights positive everywhere (t 1.3-3.2); weekends positive except 2020-23; holiday nights ~0, |t| <= 0.62, sign flips by era/ticker.
+Book Sharpe (1 bp/round trip) SPY all/weekday-only/no-holidays 24+: 1.11/0.79/1.16; weekday-only wins only in 2020-23 (all three tickers), loses in 24+.
+Refuted: the holiday effect is noise; weekday-only is a 2020-23 fit. Report `engine/reports/ovn_split.md`.
+Skipped (already covered): s4xx_9L_uEY (Quantified Strategies RSI2 <10 / >80, QS exit, RSI14 momentum: RSI2 and QS exit entries above),
+kcvjb7C-emg (in-sample grid of SPY put spreads, best 35 delta / 40 DTE / TP 50% = a short put; wheel and pcs7 cover it),
+MCOiVEBjFnA (Masonson QQQ book: SMA225 = SMA200 family, Nov-June + MACD = Halloween entry, QQQ/TLT 3-month RS = rot4 / QQQ-IEF rotation).
