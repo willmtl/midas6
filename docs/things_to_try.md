@@ -316,11 +316,12 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] USO second move after the EIA report. Refuted. [report](../engine/reports/eia_uso_second_move.md)
 - [x] ETF creations to pick sector call spreads. Refuted at the ETF level. [report](../engine/reports/etf_creation_follow.md)
 - [x] EWJ/DXJ after Bank of Japan decisions. Refuted. [report](../engine/reports/boj_ewj_session.md)
-- [ ] Bank capital requirement changes. *Running.*
+- [x] Bank capital requirement changes. Refuted; 5 releases, only the untradable overnight gap is positive, 5/20d gone (OOS -0.7/-1.1 pt). [report](../engine/reports/bank_scb.md)
 - [x] RSP/SPY breadth reversal. Refuted. [report](../engine/reports/rsp_spy_breadth_reversal.md)
 - [x] UUP call spreads as a dollar sleeve. Refuted. [report](../engine/reports/uup_dollar_sleeve.md)
-- [ ] IPO lockups sized by shares released. *Running.*
-- [ ] Debit spreads after news halts. *Running.*
+- [x] IPO lockups sized by shares released. Refuted; largest-release third no 5d drop, 20d OOS drop matches the day-210 placebo; size doesn't rank (|rho| ≤ 0.13). [report](../engine/reports/ipo_lockup_shares.md)
+- [x] Debit spreads after news halts. Refuted; up reopens fade like ordinary gaps; put debit spreads lose 75-104% of debit (legs' bid-ask ~16% of spot). [report](../engine/reports/halt_resume.md)
+- [ ] Follow-ups from halts/lockups: (a) stocks keep falling after a down volatility pause (~+3 pt both halves), up pauses fade 5-12 pt; needs borrow cost and fills. (b) IPO day 150 down in every size group, both halves (-1.6 to -4.3 pt); needs real lockup dates from 424B4. [halts](../engine/reports/halt_resume.md) [lockups](../engine/reports/ipo_lockup_shares.md)
 
 ### List 4
 - [x] Temporary put when the monthly QQQ hedge can't fill (see item above at line 185). Works; bridge put tracks the missed spread (+1.8/-0.8/-4.6 bp at 1/3/5-day delay) and covers crashes (+143 vs +96 bp on QQQ ≤ -2% windows). Adopt as an operational rule; fill-failure rate unknown. [report](../engine/reports/hedge_bridge_put.md)
