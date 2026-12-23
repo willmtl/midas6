@@ -54,3 +54,9 @@ Overlay on the base (X10% L30 S7 H20 picked after seeing OOS: snooped):
 | + btc trend 0.05 + reset 0.05 | 58.2/2.74/-6.7 | 43.8/2.06/-8.9 |
 
 Verdict: the reset-then-stable rule is a better standalone BTC timer than the trend OOS, but in the portfolio both add only +0.02-0.03 Sharpe. Trend 0.05 + reset 0.05 (0.10 BTC, cover 2.13x after a -20% QQQ gap) is the candidate.
+
+## Tradability check (2026-12-23, `swing_wheel/btc_oi_reset_tradable.py`)
+X10% S7, 10 bp a side, entry 0/1/2 days after the signal (OOS CAGR/Sharpe/maxDD):
+- L30 H20: no cost 23.9/0.95/-22.7; 10 bp 22.2/0.89/-23.0; 1 day late 19.9/0.83/-25.9; 2 days late 13.7/0.63/-26.6. OOS years 2024 +20%, 2025 +24%, 2026 +22% (10 bp).
+- L90 H40: 1 day late 19.7/0.75/-28.0; 2 days late 17.4/0.68/-30.2. OOS years +28% / +6% / +16%.
+Costs are minor (~6 trades/yr). One day late still beats BTC 20d trend OOS (0.61); two days late is down to the trend. Signal: Bybit public OI API, daily at 00:00 UTC; trade spot BTC or IBIT at the next US open (about 1 day late).

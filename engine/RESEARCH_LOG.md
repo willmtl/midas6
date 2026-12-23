@@ -16177,3 +16177,4 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - The user's follow-up: reset target = any past level where OI stabilised (P-day 5% range before the 30d max), instead of OI 30/90 days ago. 256 cells.
 - OOS Sharpe grid median 0.15 (S7 0.32) vs 0.70-1.00 for the four L30/L90 X10 S7 cells; best plateau cell OOS 0.95 but IS 0.25 (L30/L90 IS 0.75-0.83), 80% of its gain from 3 trades.
 - Overlay trend 0.05 + plateau 0.05 OOS 43.8/2.06/-8.9 = the L30 version (corr 0.94, same trades). Keep L30/L90.
+- Tradability (`btc_oi_reset_tradable.py`): 10 bp a side costs ~0.05 Sharpe; entry 1 day late keeps OOS 0.75-0.83, 2 days late 0.63-0.68 (= trend). Every OOS year positive. Tradable at 0.05 weight; gain over trend alone is +0.01 Sharpe, so paper-trade first.
