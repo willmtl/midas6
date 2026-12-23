@@ -15461,3 +15461,13 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
   - The entry assumes the decision date is known in advance.
   - The sample has approvals only: openFDA does not publish rejection letters, and a rejection moves the stock more, so this one understates the long side.
 - Verdict: the market prices biotech approval risk even more richly than earnings. Binary events do not rescue the long straddle.
+
+## 2026-12-23 Patrick Nill 15-minute range setups (video 2hyqdVF0JVk): REFUTED (`engine/reports/range_pbd.md`)
+- Source: IQCapital, 12x Robbins Cup top 5, trades DAX and oil.
+- His claims: P / b / D ranges valid after 3 touches; trades the range edge, a confirmed breakout, and a failed-breakdown
+  reclaim; RR 3+; 60-75% win rate; PF ~2. His zone rules are secret.
+- Our test: a mechanical stand-in (`engine/experiments/range_pbd.py`) on 15m QQQ, SPY and USO 2020-2026, with N13 and N26
+  ranges, 24 variants.
+- Result: win rate 16-37%, PF mostly below 1, median trade negative everywhere.
+- Best: N26 reclaim (SPY Sh +0.24, OOS +0.05). Its total profit is the top 5% of trades (+18.7% vs rest -8.0%).
+- No DAX data; no volume profile or footprint; his discretion is untested.
