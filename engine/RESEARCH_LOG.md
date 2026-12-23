@@ -15398,3 +15398,6 @@ TSMOM L=252/126/63, 10% vol target, weekly. Alone ex Sharpe 0.18 / 0.07 / -0.20 
 
 ## 2026-12-23 FX carry, currency ETFs — REFUTED (`engine/reports/fx_carry.md`)
 Top-2/bottom-2 carry from ETF distribution yields vs rf (FRED timed out). Alone ex Sharpe 0.35 (IS -0.10, OOS 0.82), corr 0.06; stack + 0.5x ex 2.19 (IS 2.35, OOS 2.00) vs 2.18 (2.41, 1.91).
+
+## 2026-12-23 CEF discount reversion — REFUTED (`engine/reports/cef_discount.md`)
+EODHD carries CEF NAVs as X<ticker>X.US (free). 81 CEFs 2015-2026, weekly z-score L/S quintile: ex Sharpe 0.57 (2016-19 -0.44, IS 1.91, OOS -0.22), best 3 months = 70% of excess (2020-03 +21.9%). Stack + 1x 2.37 ex all but OOS 1.68 vs 1.91. Tail-driven; OOS negative.
