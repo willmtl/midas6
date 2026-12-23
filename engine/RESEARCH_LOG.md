@@ -15584,3 +15584,8 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - With the SMA200 filter: Sharpe 0.51-0.61, positive in 2000-19, IS and OOS on all three; +0.3-0.4%/trade above a random 5-day hold.
 - The tails check passes: the body of trades is positive (SPY rest +57% vs top 5% +43%).
 - Full mix: 3.01-3.02 at any weight (correlation +0.16). It duplicates the wheel's dip exposure, like deep_pullback.
+
+## 2026-12-23 Skipped YouTube videos (no new testable edge)
+- 6EgS8Ge-x-Q "TQQQ $10K to $2.5M": the 9Sig plan (60/40 TQQQ/SGOV, quarterly 9% target growth). It is already tested in `experiments/nine_sig.py` (28.3% CAGR / Sh 0.77 / DD -66%); the video claims 40%/yr, Sh 1.0.
+- zjV3Mq3Bct4 "QQQ vs SPY barbell": treasuries plus deep-ITM LEAPS rolled yearly. That is leveraged buy & hold, and choosing QQQ over SPY is a hindsight comparison. No timing rule to test; LEAPS depth is covered by `backend/deep_itm_depth_study.py`.
+- lrGWnZ_GJvU "LCE model": discretionary liquidity reads, no codable rules.
