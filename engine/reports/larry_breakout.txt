@@ -1,0 +1,28 @@
+Larry Williams volatility breakout (video 0y8yBvqJyXU, NQ futures 5m, 2021-10..2026-11: buy stop at the open + 0.5 x
+
+QQQ 5m bars 2017-01-03..2026-12-22, 2507 sessions
+  k 0.4              n  2161 mean   +3.9bp win  52% PF 1.13 CAGR  +8.0% w/o best 5% -14.9% DD -29.8% Sharpe +0.65
+  k 0.5              n  1897 mean   +3.7bp win  52% PF 1.13 CAGR  +6.5% w/o best 5% -12.8% DD -32.7% Sharpe +0.57
+     2017-21         n   951 mean   -0.0bp win  49% PF 1.00 CAGR  -0.8% w/o best 5% -17.3% DD -32.7% Sharpe -0.01
+     2022+           n   946 mean   +7.5bp win  55% PF 1.27 CAGR +14.5% w/o best 5%  -8.0% DD -13.0% Sharpe +1.12
+     video 2021-10+  n   995 mean   +6.9bp win  55% PF 1.24 CAGR +13.2% w/o best 5%  -8.6% DD -13.0% Sharpe +1.05
+     long            n   953 mean   +3.6bp win  55% PF 1.14 CAGR  +3.1% w/o best 5%  -5.7% DD -23.4% Sharpe +0.42
+     short           n   943 mean   +4.0bp win  49% PF 1.13 CAGR  +3.4% w/o best 5%  -7.1% DD -21.7% Sharpe +0.40
+     both            n 1
+  k 0.6              n  1631 mean   +3.4bp win  51% PF 1.12 CAGR  +5.1% w/o best 5% -11.4% DD -38.3% Sharpe +0.48
+  k 0.7              n  1374 mean   +4.1bp win  52% PF 1.16 CAGR  +5.2% w/o best 5%  -8.4% DD -27.8% Sharpe +0.56
+  QQQ k 0.5 by year: 2017 +0.8%  2018 +27.0%  2019 -3.5%  2020 -24.2%  2021 -0.5%  2022 +30.1%  2023 +8.8%  2024 +7.8%  2025 +16.9%  2026 +7.2%
+
+SPY 5m bars 2017-01-03..2026-12-22, 2507 sessions
+  k 0.4              n  2160 mean   -3.3bp win  46% PF 0.87 CAGR  -7.4% w/o best 5% -22.7% DD -63.9% Sharpe -0.66
+  k 0.5              n  1878 mean   -2.7bp win  49% PF 0.89 CAGR  -5.3% w/o best 5% -18.6% DD -55.3% Sharpe -0.51
+     2017-21         n   938 mean   -6.2bp win  46% PF 0.76 CAGR -11.4% w/o best 5% -23.0% DD -51.5% Sharpe -1.17
+     2022+           n   940 mean   +0.9bp win  51% PF 1.04 CAGR  +1.2% w/o best 5% -13.8% DD -13.8% Sharpe +0.18
+     video 2021-10+  n   988 mean   +0.6bp win  51% PF 1.03 CAGR  +0.7% w/o best 5% -14.0% DD -13.8% Sharpe +0.12
+     long            n   936 mean   -3.5bp win  53% PF 0.85 CAGR  -3.5% w/o best 5%  -9.3% DD -37.5% Sharpe -0.52
+     short           n   942 mean   -1.8bp win  45% PF 0.93 CAGR  -1.9% w/o best 5%  -9.8% DD -35.3% Sharpe -0.23
+     both            n 0
+  k 0.6              n  1603 mean   -2.8bp win  49% PF 0.89 CAGR  -4.8% w/o best 5% -16.1% DD -56.4% Sharpe -0.47
+  k 0.7              n  1347 mean   -1.9bp win  49% PF 0.92 CAGR  -2.8% w/o best 5% -12.5% DD -41.6% Sharpe -0.30
+  SPY k 0.5 by year: 2017 -7.5%  2018 +15.9%  2019 -12.6%  2020 -43.4%  2021 -10.6%  2022 -6.9%  2023 +10.1%  2024 -5.4%  2025 +8.4%  2026 +2.2%
+

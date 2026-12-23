@@ -16182,3 +16182,30 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - Bybit daily OI 2020-08+; 5-17 flushes; most cells have no OOS trade (OI did not recover within 60 days).
 - Best standalone (20%/5% H40) 14.1/0.79/-32.9 vs BTC 20d trend 38.3/1.02/-55.8. Overlays OOS 2.01-2.02 at 0.05 vs base 2.03 and btc 20d trend 0.05 2.05. Keep btc 20d trend.
 - The user's version (OI back down to a previous level, then 7 stable days, then buy): X10% cells OOS Sharpe 0.70-1.00 vs BTC 20d trend 0.61; S3 fails. Overlay: trend 0.05 + reset 0.05 OOS 43.8/2.06/-8.9 vs trend alone 42.5/2.05/-8.5. Candidate, snooped cell (X10% L30 S7 H20).
+## 2026-12-23: 30 DTE SPY iron condor, 10 delta, VIX 15-25, 50% target (`engine/reports/condor_30dte.md`, video BlvQLYEz3JY)
+- The video's pick of about 100 configs: claimed +$18,186 over 5 years. On our 15:50 chains 2020-26 (half-spread fills plus fees, one condor at a time): 82 trades, -0.9% mean on risk, median +4.5%, 89% win. Total +$135 a lot. The Feb 2020 and Apr 2022 full losses erase about 40 wins.
+- The video's choices invert. The VIX 15-25 filter is the worst filter; 20 delta is the best delta, not break-even; holding to expiry (+3.1%) beats the 50% target. Every variant is under about $400 a lot a year. Refuted.
+- Triage skips (ys17): 395YbI3c_tg / zMxwxKQQsXg seasonality (covered), A47MKDm0ip4 (Indian algo platform ad), Em-Ri9IHEmw iron butterfly (butterflies covered), EIQoqercSKA MACD mean reversion (RSI2-type, covered), suaMYTxZIC4 (tooling), NheeZ94_A futures calendar (no futures data).
+
+## 2026-12-23: Larry Williams volatility breakout (`engine/reports/larry_breakout.md`, video 0y8yBvqJyXU)
+- Rule: open +/- 0.5 x yesterday's range, stop at the opposite level, flat at the close. Video, NQ 2021-10..2026-11: PF 1.29.
+- QQQ 5m, 1 bp a side: PF 1.24 in the video window, 1.13 over 2017-26. 2017-21 is PF 1.00, 2020 -24%. Without the best 5% of days, -13% CAGR. SPY loses: PF 0.89, -43% in 2020.
+- Same family as the noise-band momentum lead, nothing new. Not adopted.
+- Triage skips: ys18 (covered calls, ORB, generic breakout videos: all covered); ys19 gap videos (gap fade already tested; 9s7jYZVKNAM is a forecast-service pitch, no rules); other Larry Williams videos (same rule, or on futures).
+
+### Lazy portfolios, video 7m3BJB_qaKw (2026-12-23): replicates, no edge, not adopted
+engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
+- Mixes: SPY, 60/40, All Weather 30/40/15/15, Permanent, Golden Butterfly. Built from SPY/VBR/TLT/SHY/GLD total returns, rebalanced each January, 2004-11..2026-11.
+- Matches the video to within about 4%. $10k ends at: SPY $92.7k, 60/40 $55.9k, Golden Butterfly $48.5k, Permanent $42.5k, All Weather $41.1k. 2022 matches too: 60/40 -23.4%, Golden Butterfly -12.7%.
+- Max drawdown: Golden Butterfly -20% and Permanent -18%, against SPY -55%.
+- Halves flip:
+  - 2004-15: every mix at least matches SPY's 7.2% a year.
+  - 2016-26: SPY 14.4% against 6-8% for the mixes.
+- Without the best 5% of months: SPY 4.9%, Golden Butterfly 4.3%.
+- Sharpe (rf 0) 2004-26: SPY 0.76, 60/40 0.84, All Weather 0.86, Permanent 0.93, Golden Butterfly 0.93. None reaches 1.0. Golden Butterfly holds about 0.9 in both halves; All Weather goes from 1.00 in 2004-15 to 0.74 in 2016-26.
+- Allocation baseline only, nothing to adopt.
+- Triage skips:
+  - ys21 vol targeting / 200-day MA, ys22 BWB: covered.
+  - ys23: 22TBDnsyHDA is generic, covered. A1GHNgP6l0E is data-mined NQ futures breakouts, futures only.
+  - ys24: qevQhWaHAtg overnight edge (covered, line 87 overnight vs session). yK1iQgNDdlA is a backtesting tutorial, no rule. AI1sI4sPj70 has no transcript.
+  - ys24, the rest: crypto/Freqtrade (71EA1u4K_Zk, xA4hvyLAg5c), an ML course, a pitch.
