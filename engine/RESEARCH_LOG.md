@@ -15449,3 +15449,7 @@ stack + 1x 2.25 / IS 2.49 / OOS 1.96 vs 2.19 / 2.42 / 1.91. TLT last 1 OOS -0.69
 ### 2026-12-23: overnight/intraday legs on GLD TLT SLV USO EEM EFA HYG XLU + BTC weekend (`swing_wheel/night_day_misc.py`, `engine/reports/night_day_misc.md`)
 No stable leg: best night 2010+ SLV 0.30, GLD 0.16; XLU night OOS 1.38 but 2010+ -0.02 (noise). BTC weekend 0.95 vs weekday 0.98
 (OOS 0.84 / 0.20): BTC beta, no weekend edge. REFUTED.
+
+### 2026-12-23: best Sharpe summary + RSI(2) carve-out explained (`engine/reports/best_sharpe_summary.md`)
+Best real: 9-stream blend 2.43 ex (IS 2.62, OOS 2.23); live pick stack + RSI(2) carve-out 2.42 raw (43.96 / -9.97, OOS 2.20).
+Excluded shell shorts 3.06; hindsight ceiling 3.10 ex. Sharpe 4 not reached; only paid data is left.
