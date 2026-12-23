@@ -2,7 +2,7 @@
 Universe per day = top 50 by 60d median dollar volume with price > $5 at the previous month-end (DB candles, incl. delisted).
 Per (stock, day): call / put volume, and signed volume = volume x sign(last trade price - mid of the closing quote), a daily quote-rule proxy for
 buyer- vs seller-initiated flow (tick trade_quote takes ~60 s per name-day, too slow). One parquet per day under backend/_flow/; days run in passes
-(every 5th trading day first, then the gaps), so a partial run already covers 2020-2026. A day is saved only if >= 80% of names returned."""
+(every 20th trading day first, then every 5th, then the gaps), so a partial run already covers 2020-2026. A day is saved only if >= 80% of names returned."""
 import os, time, threading, datetime as dt, pathlib, django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 django.setup()
@@ -61,8 +61,8 @@ def one(tk, d):
         r[f"{k}_vol30"], r[f"{k}_svol30"] = s.volume.sum(), (s.volume * s.sgn).sum()
     return r
 
-for p in range(5):
-    for d in days[p::5]:
+for p in [0, 10, 5, 15] + [i for i in range(20) if i % 5]:  # every 20th day over all years first, then the gaps
+    for d in days[p::20]:
         f = OUT / f"{d:%Y%m%d}.parquet"
         if (f.exists() and f.stat().st_size > 4) or d.date() >= dt.date.today():  # 4-byte STOP files stop an older run
             continue
