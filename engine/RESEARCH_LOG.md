@@ -15698,3 +15698,8 @@ Skipped: HHJ6VOG2xBI (covered calls vs buy and hold, 10-delta best: covered, BXM
 ## sector_mom2: top-2 sector ETF momentum 50/30/20 (3/6/12 m) + SPY>SMA200 filter (video WjaPSFGesQg) (2026-12-23)
 US version, 9 SPDRs + GLD + SLV, 2006-26, monthly, 5 bp: top 2 6.7% CAGR / Sharpe 0.45 vs SPY 8.7% / 0.53. Wins only in 06-13 (the SMA200 filter skipping 2008); trails SPY in 14-19, 20-23 and 24+ (top 3 ties SPY in 24+ on gold/silver).
 Refuted: the video's 39% is a 2022-26 window where gold and silver made ~3/4 of the profit. Report `engine/reports/sector_mom2.md`.
+
+## drop_best_years: RIP Backtest "delete the two best years" check, applied to our stack (video w-bPC7_LuQw) (2026-12-23)
+Video: 3 Quantpedia-rebuilt winners keep 1-5% of profit without their 2 best years (>95% in them vs ~2/3 for a steady edge).
+Our wheel + flagship blend at 1.5x (yearly returns from the blend section above): best 2 years (2020, 2025) = 46% of log growth; CAGR 65.5% all, 46.4% without the best 2, 41.0% without the best 3; no losing year. Passes. Report `engine/reports/drop_best_years.md`.
+Skipped: HkDxgHeYQuY (Kelly leverage on the Nasdaq, 1.5x via QQQ+TQQQ vs cash+TQQQ, annual rebalance): leverage sizing covered (wheel at 1.25-1.5x margin, lines ~931-941).
