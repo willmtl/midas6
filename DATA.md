@@ -1,0 +1,76 @@
+# Data map
+
+Where every dataset lives, who writes it, and the rules for reading and refetching it. Read this before fetching
+anything: most data is already on disk. Sources, API keys and tiers: [README.md](README.md#data-dependencies) and
+[engine/README.md](engine/README.md#data-providers); parquet column schemas:
+[engine/README.md](engine/README.md#data-schema-parquet-cache).
+
+## Stores
+
+| Store | Path | Written by | Holds |
+|---|---|---|---|
+| Postgres | compose service `db` (`db:5432`) | Django models `backend/core/models.py`, Celery tasks, `fetch_*.py` | candles, delisted companies, sectors/holdings, financial reports, trades; the backend's source of truth |
+| DB dump | `rotation_db_2026-10-01.sql` (project folder, 4.4G, gitignored) | manual `pg_dump` | snapshot of the DB above; restore only into a fresh database |
+| Engine cache | `engine/.cache/` in **each worktree** (gitignored) | `engine/data.py` `_cached()` and `engine/experiments/*` | parquet market data (bars, option chains, OI, FRED...), study outputs; see below |
+| Legacy data | `.data/` in the project folder (gitignored, mounted at `/app/.data`) | root scripts, `backend/*` studies | JSON candles, intraday bars, TradingView exports, study results; see below |
+
+## engine/.cache (research engine)
+
+Point-in-time, write-once fetch caches (safe to share between worktrees):
+
+| Dir | Content | Source |
+|---|---|---|
+| `bars/`, `bars1m/`, `bars5m/`, `bars5m_q/`, `m15/`, `openbar/`, `grouped/`, `diary_grouped/` | stock/ETF bars (daily, 1m, 5m, 15m, open bar, whole-market grouped days) | Polygon, EODHD before Polygon history |
+| `chain_eod/`, `chain_eod_m/` | option chains, **16:15 EOD** quotes | ThetaData |
+| `chain_1550/` | option chains, **15:50** quotes (the ones to use for fills) | ThetaData |
+| `chain1m/`, `chain5m/`, `q1s/`, `chain_evt/`, `leaps/` | intraday / per-contract option quotes, event and LEAPS chains | ThetaData |
+| `open_interest/` | OI per ticker-year | ThetaData |
+| `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
+| `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
+
+Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
+output or scratch, rewritten in place by its script: worktree-local, never shared.
+
+### Sharing the cache between worktrees
+
+Each session works in its own worktree, so each used to refetch the same data (110 worktrees held 140G for 25G of
+unique files). `engine/cache_share.sh` keeps one copy through hard links in a store beside the worktrees
+(`.claude-deck/vwt/.rotation-cache`), run from the session container at the worktree root:
+
+```sh
+engine/cache_share.sh seed      # first thing in a new worktree: links all cached fetches in, instantly, no disk
+engine/cache_share.sh publish   # after fetching new data: makes it available to the next worktree
+engine/cache_share.sh dedupe    # occasional cleanup: gathers every worktree's fetches, links identical files
+```
+
+Only the write-once dirs above are linked. `engine/data.py` writes tmp + rename, so a refetch replaces the link and
+never alters the shared copy. Never write into a cached file in place (`open(..., "w")`, `to_csv` on an existing path)
+in those dirs. Deleting the store or a worktree loses nothing another worktree still links.
+
+## .data (project folder, legacy scripts)
+
+| Path | Content | Written / read by |
+|---|---|---|
+| `1y/`, `5y/` | daily candles, one JSON per ticker (`{TICKER}.json`); one folder per fetch period (overlapping, not duplicates to merge) | `data_store.py`, `backend/core/management/commands/import_json.py` |
+| `intraday/4h`, `8h`, `12h` | intraday bars per ticker | `intraday_data.py`, `backend/fetch_intraday_expand.py` |
+| `dividends/`, `fundamentals/` | dividend history, fundamentals snapshot | `_dividend_analysis.py`, `_by_category.py`, `backend/fair_value_scan.py` |
+| `news_batches/`, `analyst_ratings.jsonl` | news for LLM classification, analyst rating history | `classify_news.py`, `backend/analyst_*.py` |
+| `tradingview/smc`, `squeeze`, `tvfeed/` | TradingView indicator exports | `backend/smc_*.py`, `backend/_pine_fidelity.py` |
+| `studies/` | study result JSONs (`studies/<name>.json`), `scenarios/`, `wheel_opra/` (OPRA wheel quotes) | `studies.py`, `backend/*` studies, `backend/wheel_data.py` |
+| `served/` | generated HTML pages | `backend/build_served_page.py`, `backend/sortino_*.py` |
+| `results/` | old backtest results | - |
+| top-level `*.json`, `*.pkl`, `*.csv` | caches and results named in code by exact path (`grep -r ".data/<name>"`) | various root scripts |
+| `logs/` | run logs of past studies (`<study>.log`); write new ones here | shell redirects |
+| `archive/` | superseded copies (old `splits_cache.json` backups) | - |
+
+## Rules
+
+- Option fills: 15:50 quotes (`chain_1550`), not the 16:15 EOD chains, except where a study says otherwise.
+- ThetaData: one job at a time (one terminal session per key); wrap long `deck-stack exec` jobs in an in-container
+  `timeout`, killing the exec leaves the container running. The key is options Standard only: no flat files, no
+  intraday stock bars.
+- Before fetching, look for the data: `engine/cache_share.sh seed`, then
+  `ls -d ../rotation-*/engine/.cache/<dir>/<TK>` for anything the store lacks (root-owned caches of old sessions
+  could not be linked).
+- `.data/` is mounted read-only for the `deck-stack exec` user; scripts run through exec write to `engine/.cache`.
+- Findings go to `engine/reports/<name>.md` + `engine/RESEARCH_LOG.md`, not to data folders.
