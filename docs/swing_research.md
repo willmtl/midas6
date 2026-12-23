@@ -3577,3 +3577,6 @@ SPY >200d/100d gates neutral (3.18-3.19 vs 3.20, OOS 2.74-2.75), never triggered
 
 ## (115) Rotation in the live bot (2026-12-23)
 engine/live/overlays_live.py: QQQ 200d regime at the last close; new sleeve P = weekly 1x2 put ratio (buy ~7-DTE put 1% OTM, sell 2 x 4% OTM), Down regime only, first session of the week, 0.54 x equity / (100 x spot) ratios (weight 0.25 x vol scale 2.15), closed on its expiry day. Backtest Down-regime P trades: 65, worst -1.77% / best +1.32% / median -0.04% of equity. Each run prints target weights of net liq for shells, flagship (0 unless SPY > 200d), BTC, wheel+sleeve, placed by hand. ComboLeg ratio now abs(leg sign). Tests: engine/tests/test_overlays_run.py (P opens only below 200d on the week's first session, closes on expiry).
+
+## (116) Rotation improvements (2026-12-23)
+Down stream: 1x1 put spread 1/4% (w .1) = 3.19 / OOS 2.73 vs 1x2 ratio 3.20 / 2.74, without the naked short tail. No Down stream: 3.14 / 2.68 (stream adds ~0.06). Regime QQQ 150/200/250d and SPY 150/200/250d: 3.09-3.24, OOS 2.64-2.74; QQQ 200d robust, keep. Report: engine/reports/stack_rot_improve.md
