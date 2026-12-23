@@ -65,3 +65,12 @@ for tk in ('KR', 'DG'):
     p(R[R['ticker'] == tk][['week', 'query', 'growth', 'pre20', 'ex5', 'ex20', 'ex60']].round(3).to_string())
 open('engine/reports/stock_query.txt', 'w').write(out.getvalue())
 print(out.getvalue())
+# full near-me list, best 60d first, for checking wins vs losses by eye
+nm = R[R['near me']].sort_values('ex60', ascending=False)[['ticker', 'brand', 'query', 'week', 'growth', 'period', 'pre20', 'ex5', 'ex20', 'ex60']]
+nm['week'] = nm['week'].dt.date
+for c in ('pre20', 'ex5', 'ex20', 'ex60'):
+    nm[c] = (nm[c] * 100).round(1)
+open('engine/reports/near_me_spikes.html', 'w').write(
+    '<style>body{font-family:sans-serif}td,th{padding:2px 8px;text-align:right}td:nth-child(-n+4){text-align:left}</style>'
+    f'<h3>"near me" spikes: {len(nm)}, % vs SPY after entry (pre20 = 20 days before), best 60d first</h3>'
+    + nm.to_html(index=False, na_rep=''))
