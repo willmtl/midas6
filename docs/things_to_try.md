@@ -323,16 +323,16 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Debit spreads after news halts. *Running.*
 
 ### List 4
-- [ ] Temporary put when the monthly QQQ hedge can't fill (see item above at line 185).
-- [ ] SPY options around buffer-ETF reset dates.
-- [ ] Leveraged-ETF (TQQQ/SQQQ) rebalance demand into the close, QQQ debit spread.
-- [ ] Weekend IBIT put spread hedge for BTC trend exposure (prior: night_day_misc.md).
-- [ ] XHB put spreads when the mortgage rate diverges from the 10y yield (Freddie Mac archive).
-- [ ] Call spread after a discounted secondary offering holds above the offer price.
-- [ ] Corn vs soybeans after opposite USDA ending-stock revisions.
-- [ ] GDX put spread plus GLD call spread after an oil shock with gold flat.
-- [ ] Equity options after a downgrade to junk (fallen angels).
-- [ ] Insurer put spreads after hurricane forecast shifts, one event per storm.
+- [x] Temporary put when the monthly QQQ hedge can't fill (see item above at line 185). Works; bridge put tracks the missed spread (+1.8/-0.8/-4.6 bp at 1/3/5-day delay) and covers crashes (+143 vs +96 bp on QQQ ≤ -2% windows). Adopt as an operational rule; fill-failure rate unknown. [report](../engine/reports/hedge_bridge_put.md)
+- [ ] SPY options around buffer-ETF reset dates. Refuted at the share level (OOS reset-day effect negative). *Blocked part: no per-series AUM/option notional history.* [report](../engine/reports/buffer_etf_reset.md)
+- [x] Leveraged-ETF (TQQQ/SQQQ) rebalance demand into the close, QQQ debit spread. Refuted; QQQ 15:30-close move signed by day direction |t| ≤ 1.1 in every bucket, no growth with move size. [report](../engine/reports/lev_etf_close.md)
+- [x] Weekend IBIT put spread hedge for BTC trend exposure (prior: night_day_misc.md). Refuted; weekend tails not fatter than weekday; IBIT options only 2024-11+. [report](../engine/reports/btc_weekend_hedge.md)
+- [x] XHB put spreads when the mortgage rate diverges from the 10y yield (Freddie Mac archive). Refuted; correlation +0.01, IS -0.12, OOS -0.01; subset flips by era. [report](../engine/reports/xhb_mortgage_spread.md)
+- [x] Call spread after a discounted secondary offering holds above the offer price. Refuted; held-above n=134 20d excess median -72 bp; paired gap driven by single biotechs. [report](../engine/reports/secondary_above_offer.md)
+- [x] Corn vs soybeans after opposite USDA ending-stock revisions. Refuted; reaction happens before the close (+65 bp), no follow-through after (5d -50 bp). [report](../engine/reports/wasde_corn_soy.md)
+- [x] GDX put spread plus GLD call spread after an oil shock with gold flat. Refuted; wrong direction, GDX beats GLD after oil-up shocks. [report](../engine/reports/gdx_gld_oil_shock.md)
+- [ ] Equity options after a downgrade to junk (fallen angels). *Blocked: no point-in-time rating history; needs NRSRO 17g-7 XBRL files or a ratings feed.* [report](../engine/reports/fallen_angel_options.md)
+- [ ] Insurer put spreads after hurricane forecast shifts, one event per storm. *Blocked: no parsed NHC forecast-cone archive; HURDAT2 landfalls too few.* [report](../engine/reports/hurricane_insurers.md)
 
 ### List 5
 - [ ] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. *Running.*

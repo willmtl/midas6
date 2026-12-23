@@ -1,0 +1,11 @@
+funnel {'hits': 2466, 'nobars': 36, 'illiq': 1550, 'nopx': 73, 'badpx': 14}; usable deals 218 (2017-06-13..2026-11-18), median discount -3.4%, held above offer 61%, broke 26%; bp excess vs beta x SPY from the s2 close
+held above offer x5                n  134 mean  -14.2 med  +29.8 t -0.19 win  51% ex-top5%|abs|  -34.5 | pre20 -140.3/ -82.4 n20 IS  -22.0/ -12.9 n52 OOS  +33.0/+100.7 n62
+held above offer x20               n  134 mean   +6.4 med  -72.1 t +0.05 win  49% ex-top5%|abs|  -74.0 | pre20 -133.9/-132.7 n20 IS  +55.2/+170.1 n52 OOS  +10.8/-129.5 n62
+broke below offer x5               n   56 mean   -3.9 med   +3.4 t -0.05 win  50% ex-top5%|abs|  +53.0 | pre20 +108.3/+355.1 n11 IS  -42.9/-134.1 n30 OOS   -8.4/ -71.5 n15
+broke below offer x20              n   56 mean -308.7 med -381.3 t -1.47 win  38% ex-top5%|abs| -327.4 | pre20 +187.0/-322.1 n11 IS -445.3/-381.3 n30 OOS -398.8/-462.0 n15
+all deals x5                       n  218 mean  -14.0 med  +15.7 t -0.27 win  50% ex-top5%|abs|  -28.5 | pre20  -58.2/ +12.0 n34 IS  -33.4/ -76.3 n92 OOS  +21.7/ +50.0 n92
+all deals x20                      n  218 mean  -65.1 med -198.7 t -0.62 win  44% ex-top5%|abs| -138.7 | pre20  -29.2/-336.9 n34 IS  -72.8/-152.0 n92 OOS  -70.8/-296.5 n92
+held, discount <= -5% x20          n   65 mean +113.5 med  -91.0 t +0.52 win  46% ex-top5%|abs|  -99.7 | pre20 +1097.6/+525.5 n5 IS  -80.4/ -61.6 n29 OOS +136.3/-265.3 n31
+held, discount > -5% x20           n   69 mean  -94.5 med  +85.1 t -0.59 win  51% ex-top5%|abs| -143.6 | pre20 -544.3/-446.9 n15 IS +226.3/+197.3 n23 OOS -114.8/ +85.1 n31
+held minus broke (paired by month) x20 n   27 mean +441.8 med +425.6 t +1.07 win  63% ex-top5%|abs| +266.8 | pre20 -626.9/ -12.0 n4 IS +541.6/+425.6 n13 OOS +739.5/+686.7 n10
+held x20 top-5 |abs|: KURA 2020-12-11 -1665, KURA 2020-12-11 +4942, TNDM 2018-08-07 +4313, AXTI 2026-04-23 +4306, NOVA 2020-12-04 +1718, NOVA 2020-12-04 +3989, VCYT 2021-02-09 -3832

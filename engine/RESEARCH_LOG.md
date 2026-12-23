@@ -16215,3 +16215,14 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - EWJ on Tokyo holidays (`ewj_tokyo_holiday`): fair value from SPY + yen ETF (no Nikkei futures). 159 sessions; no reversion (-3 bp 2016-23, +7 bp 2024+). Refuted.
 - Early-close days (`halfday_decisions`): 39 orders on 9 half days; 3 wheel sales, each better sold at 12:45 than at next session 15:50 (+0.16 to +0.27 pt equity, holiday decay). Book +2.5 pt, half from 2021-11-26, no 2024+ edge. Keep the live 12:30-13:00 rule; adverse-move side untested.
 - Blocked (reports written): LME per-warehouse draws (`lme_copper_fcx`, needs LME data), capped-call strikes (`capped_call_strike`, no deal table), linked spread flow (`linked_spread_flow`, needs Cboe complex-order flags), midpoint fill choice (`midpoint_fill_choice`, no fill/cancel logs; needs forward logging).
+
+## (176) List 4 batch: bridge put works; buffer resets, leveraged-ETF close, IBIT weekend, XHB mortgage, secondaries, corn/soy, GDX/GLD oil refuted; fallen angels, hurricanes blocked (2026-12-23)
+- Bridge put (`hedge_bridge_put`): 158 priced H open days. A put at the H long strike, bought when the spread fails and sold when it fills, tracks the missed spread: bridge minus missed +1.8 bp (t 0.86) / -0.8 / -4.6 bp of hedge notional at 1/3/5-day delay, costing 21/42/66 bp. With a 5-day delay and QQQ ≤ -2% (31 windows) bridge +143 bp vs missed +96 bp, IS and OOS; worst window (QQQ -12%) +992 vs +303. Adopt as the operational fallback; live fill-failure rate unknown (needs order logs).
+- Buffer-ETF resets (`buffer_etf_reset`): reset day +1 at quarter-turns +20.6 bp (t 1.48), OOS -3.4 bp. Refuted at the share level; per-series AUM/notional history missing (blocked part).
+- TQQQ/SQQQ close (`lev_etf_close`): 1966 sessions, signed 15:30-close |t| ≤ 1.1 in every bucket; |move| ≥ 3% days +0.8 bp, OOS flips. Refuted.
+- IBIT weekend put spread (`btc_weekend_hedge`): weekend 5th pct OOS -4.7% vs weekday -9.6% (2017-19); 95/90 pays 0.10%/weekend at intrinsic vs ~0.8% estimated premium. Refuted.
+- XHB mortgage-10y divergence (`xhb_mortgage_spread`): 1042 PMMS weeks, corr +0.01 (IS -0.12, OOS -0.01). Refuted.
+- Secondaries above offer (`secondary_above_offer`): 218 deals; held-above n=134 20d excess median -72 bp; paired +442 bp t 1.07 driven by biotechs. EDGAR 2023-08 missing. Refuted.
+- Corn vs soy on opposite WASDE revisions (`wasde_corn_soy`): 34 reports; report-day close +65 bp (t 2.5) is before any close entry; after it 5d -50 bp, 20d -95 bp. Refuted.
+- GDX/GLD after oil shock (`gdx_gld_oil_shock`): oil-up shocks GDX beats beta×GLD +92 bp 5d, opposite of the idea; oil-down no effect. Refuted.
+- Blocked (reports written): fallen angels (`fallen_angel_options`, no point-in-time ratings), hurricane insurers (`hurricane_insurers`, no NHC cone archive).
