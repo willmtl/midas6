@@ -15421,3 +15421,7 @@ Excess = spot - BITO - fee - 0.5%/yr roll. OOS 2024+ (IBIT vs BITO, clean): 2.87
 ### 2026-12-23: blend weights up to 3x (`swing_wheel/combo_lev.py`, `engine/reports/combo_lev.md`)
 rsi2 sat at the 1.0 cap in combo_is_fit. Cap 3: 9 streams ex 2.43 / IS 2.62 / OOS 2.23 (cap 1: 2.44 / 2.63 / 2.23);
 all 17 streams 2.41 / 3.25 / 1.31 (overfit). Leverage does not lift Sharpe. Best legit stays ~2.4 ex.
+
+### 2026-12-23: RSI(2) on 30-45 ETFs (`swing_wheel/rsi2_wide.py`, `engine/reports/rsi2_wide.md`)
+Live 15 stream ex 0.92 (IS 0.76, OOS 1.12), stack + 1x 2.43 / 2.59 / 2.24. + countries 0.76, blend OOS 2.08; + industries
+0.77, blend OOS 2.07; all 45 0.65, blend OOS 1.92. REFUTED: wider universes dilute; the live 15 stay best.
