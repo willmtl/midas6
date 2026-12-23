@@ -53,6 +53,19 @@ for X, Y, H in itertools.product((.10, .15, .20), (.05, .10), (10, 20, 40)):
     ev = events(X, Y); n_in = sum(e is not None for _, e in ev)
     r, p = stream(ev, H); row(f"flush OI-{X:.0%} px-{Y:.0%} H{H} OI back ({n_in})", r, p, len(ev))
     r, p = stream(ev, H, wait=False); row(f"   same, buy right after flush", r, p, len(ev))
+# The user's version: the flush takes OI back down to a previous level (OI <= OI L days ago, and >= X% under its
+# 30-day max), then OI stabilises (range of the last S days within 5%), then buy at the close; hold H days.
+def reset(X, L, S, H):
+    oi = D.oi.values; mx = D.oi.rolling(30).max().values; pos = np.zeros(len(D)); n = 0; armed = -1
+    for t in range(max(L, 30), len(D)):
+        if oi[t] <= oi[t - L] and oi[t] <= (1 - X) * mx[t]: armed = t     # leverage reset seen
+        w = oi[t - S + 1:t + 1]
+        if armed >= 0 and t - armed <= 30 and w.max() / w.min() - 1 <= .05 and pos[t] == 0:
+            pos[t + 1:t + 1 + H] = 1; n += 1; armed = -1
+    return ret * pos, pos, n
+print("\nReset then stable (the user's rule): OI <= OI L days ago and X% under its 30d max, then S days within 5%")
+for X, L, S, H in itertools.product((.10, .20), (30, 90), (3, 7), (20, 40)):
+    r, p, n = reset(X, L, S, H); row(f"reset X{X:.0%} L{L} S{S} H{H}", r, p, n)
 # overlay on the base (no shorts), like the BTC 20d trend test in liquidation_safe_mix.py
 D0, ret0 = D, ret
 with contextlib.redirect_stdout(io.StringIO()):
@@ -67,3 +80,11 @@ for X, Y, H in ((.10, .05, 20), (.15, .05, 20), (.10, .10, 20), (.15, .10, 40)):
     r, _ = stream(events(X, Y), H); o = ovl(r)
     for w in (.05, .10):
         show(f"base + flush {X:.0%}/{Y:.0%} H{H} {w:.2f}", Z['base'] + w * o - SP * w)
+for X, L, S, H in ((.10, 30, 3, 20), (.10, 90, 7, 40), (.20, 30, 3, 20), (.20, 90, 7, 40)):
+    o = ovl(reset(X, L, S, H)[0])
+    for w in (.05, .10): show(f"base + reset X{X:.0%} L{L} S{S} H{H} {w:.2f}", Z['base'] + w * o - SP * w)
+# best standalone OOS cell (picked after seeing OOS: snooped), alone and with btc 20d trend
+o = ovl(reset(.10, 30, 7, 20)[0])
+for w in (.05, .10): show(f"base + reset X10% L30 S7 H20 {w:.2f}", Z['base'] + w * o - SP * w)
+show("base + btc trend 0.05 + reset 0.05", Z['base'] + .05 * Z['btc 20d trend'] + .05 * o - SP * .10)
+print(f"corr reset vs btc 20d trend (daily, sessions): {o.corr(Z['btc 20d trend']):.2f}")

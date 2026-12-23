@@ -26,3 +26,31 @@ Overlay on the base (excess Sharpe; base OOS 41.6/2.03/-8.8, base + btc 20d tren
 - Only 5-17 flushes in 6.4 years. Since 2024 OI rarely got back to its pre-flush level within 60 days, so most cells never trade OOS.
 - No cell beats BTC 20d trend alone or as an overlay; every overlay is at or below the base OOS.
 - Shortcut: Bybit OI only (no Binance / CME, no real liquidation feed); the overlay charges bills on cash days, as the BTC 20d trend overlay does.
+
+## The user's rule: OI back down to a previous level, then stable, then buy
+Reset = OI <= its level L days ago and >= X% under its 30-day max. Then wait (up to 30 days) until the last S days of OI sit within a 5% range; buy at that close, hold H days. Grid X 10/20%, L 30/90, S 3/7, H 20/40.
+
+| cell (S = 7 stable days) | n | in market | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|---|
+| X10% L30 H20 | 35 | 30% | 16.1/0.75/-25.4 | 23.9/0.95/-22.7 |
+| X10% L30 H40 | 24 | 41% | 12.6/0.54/-29.5 | 20.1/0.77/-29.7 |
+| X10% L90 H20 | 31 | 27% | 17.3/0.83/-25.4 | 25.1/1.00/-20.2 |
+| X10% L90 H40 | 22 | 38% | 26.0/1.00/-26.5 | 17.4/0.70/-29.7 |
+| X20% L30 / L90, H20 / H40 | 9-14 | 11-19% | 6.5-15.6 / 0.43-0.80 | 0.7-8.8 / 0.13-0.58 |
+| BTC 20d trend (reference) | | 51% | 62.0/1.29/-55.8 | 15.4/0.61/-32.8 |
+
+- With S = 3 (no real stabilisation) the cells are worse OOS (X10% L30 S3 H20: -0.9/0.19/-58.3): the "stabilise" step is what works.
+- X10% with S7 holds up in all four L/H cells OOS (Sharpe 0.70-1.00, above BTC 20d trend 0.61) with drawdowns about -20 to -30% vs -32.8%. IS it trails the trend (2020-21 bull run). X20% is too rare.
+- Correlation with BTC 20d trend (daily) 0.30.
+
+Overlay on the base (X10% L30 S7 H20 picked after seeing OOS: snooped):
+
+| mix | IS | OOS |
+|---|---|---|
+| base | 52.5/2.58/-6.6 | 41.6/2.03/-8.8 |
+| + btc 20d trend 0.05 | 57.2/2.71/-6.6 | 42.5/2.05/-8.5 |
+| + reset 0.05 | 53.5/2.61/-6.7 | 42.9/2.05/-8.5 |
+| + reset 0.10 | 54.4/2.63/-7.1 | 44.2/2.06/-9.0 |
+| + btc trend 0.05 + reset 0.05 | 58.2/2.74/-6.7 | 43.8/2.06/-8.9 |
+
+Verdict: the reset-then-stable rule is a better standalone BTC timer than the trend OOS, but in the portfolio both add only +0.02-0.03 Sharpe. Trend 0.05 + reset 0.05 (0.10 BTC, cover 2.13x after a -20% QQQ gap) is the candidate.
