@@ -3580,3 +3580,7 @@ engine/live/overlays_live.py: QQQ 200d regime at the last close; new sleeve P = 
 
 ## (116) Rotation improvements (2026-12-23)
 Down stream: 1x1 put spread 1/4% (w .1) = 3.19 / OOS 2.73 vs 1x2 ratio 3.20 / 2.74, without the naked short tail. No Down stream: 3.14 / 2.68 (stream adds ~0.06). Regime QQQ 150/200/250d and SPY 150/200/250d: 3.09-3.24, OOS 2.64-2.74; QQQ 200d robust, keep. Report: engine/reports/stack_rot_improve.md
+
+### P sleeve mechanics: 1x2 put ratio payoff and assignment (2026-12-23)
+Per unit at spot 600: +1 put 594 (1% OTM), -2 puts 576 (4% OTM), 7 DTE, about zero net premium. Expiry P&L: above 594 about 0; max +18 pts at 576; back to 0 at 558 (~7% OTM); below 558 -1 pt per pt, like a naked short put. At 0.54 x equity / (100 x spot) units (2.7 on $300k): QQQ -10% in a week = -1.6% equity, -20% = -7%. Backtest (65 trades) never reached the tail: worst -1.77%.
+Losses are cash: the bot closes P as a combo on expiry day (no assignment by design). Assignment risk remains from early assignment of deep ITM American QQQ puts after a crash, or an unfilled expiry close: 200 shares per unit at 576 (~$115k a unit). The overlay does not check for early-assigned shares. A 1x1 spread caps both to the debit paid.
