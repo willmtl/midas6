@@ -16280,3 +16280,16 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - The reverse (short) trade shows only the general earnings-straddle premium. Mean -2.0% (IS -5.8, OOS +2.1); worst 5% of trades sum to -95.6 against a total of -12.5. Not a spillover edge; a naked short is not tradable without a cap.
 - Caveats: EOD quotes, not 15:50; EODHD dates are final dates.
 - `earn_date_move_expiry`: blocked. Needs point-in-time earnings-calendar history with revision timestamps (e.g. Wall Street Horizon). The option side is ready (`chain_eod` / `chain_5m`).
+
+## (184) List 9 batch: wheel fill size fine at 1x; UNG LNG-outage lead (n=4); 6 refuted/no signal; MBS, BCOM, card trusts blocked (2026-12-23)
+- Wheel at actual contract count (`list9/wheel_fill_size`): 1,130 of 2,727 legs have a cached 15:50 quote. 1x fits displayed size on 59% of legs (IS 50%, OOS 76%, median displayed size 20). Excess filled one spread worse costs $21.9k (3.6% of premium); one tick worse costs $808. At 2x/5x/10x it fits 39%/13%/6%. No change at current size. Partial fills blocked: need runner logs.
+- Buffer ETF ladder (`buffer_ladder`): Nasdaq ladder 9.2% CAGR / -16.6% maxDD vs 0.44×QQQ + BIL 9.7% / -16.1%; S&P ladder 9.7% / -10.3% vs 0.46×SPY + BIL 9.6% / -11.2%. IS and OOS alike. Refuted: a plain stock + cash mix does the same job. Fund choice by remaining cap/buffer blocked.
+- Airline puts after jet-fuel spikes (`jet_fuel_airlines`): 23 EIA events; 21d median -2.25% vs -1.43% any day; sign flips IS/OOS at 5 and 42 days; IS mostly 2020-03. Refuted.
+- UNG after LNG outages (`ung_lng_outage`): 4 outages, 4/4 down, 5d median -9.9%, 21d -15.4% vs +3.0% / -4.4% control. Restarts: 21d -2.3%, 0/4 up, so calls refuted. Lead only; needs a 15+ event outage list before pricing puts.
+- Guidance withdrawals (`guidance_withdrawal`): 88 8-Ks, 66 in the COVID wave (5d -1.6%, 21d +3.2% rebound). Ex-COVID 21d median -3.3% IS / -3.1% OOS on n 9 / 3, vs -1.1% for same-ticker -5% days. Unproven. Control means broken by split data; medians used.
+- Card-trust filings (`card_metrics`): 10-D parsing blocked (layout per trust). COF 8-K metrics, 26 months: rank correlation -0.14 to -0.20, 1-6 OOS months per group, splits disagree; series changes after the Discover deal. No signal.
+- Merger breaks (`merger_break`): 109 breaks, 76 tickers. Targets keep falling: 63d median -5.5% (IS -1.1, OOS -6.8); still below pre-deal price OOS -11.7%; control -3.4%. Recovery refuted; short side not tested.
+- Strike ends (`strike_end`): 7 producer events, 21d +5.1%, 63d +11.3% (6/7 up), but 1 OOS and 3 are the 2023 UAW strike. Suppliers (4) fell 21d -2.6%: supplier calls refuted. Too few events; needs the BLS work-stoppage file.
+- TLT on MBS duration (`tlt_mbs_extension`): blocked, no MBS duration series. Proxy (MBB extending vs IEF plus IEF -2 sd day), n 7: TLT 5d median -1.45%, 6/7 down vs +0.86% unfiltered; gone by 21d.
+- Commodity-index reweights (`bcom_reweight`): blocked, no BCOM weights. 11-ETF proxy: last year's winners beat losers in the roll window, median +0.7% (IS +0.4, OOS +3.6), opposite of the idea.
+- No options priced: no event effect held IS and OOS without a few top events.
