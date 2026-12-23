@@ -15,7 +15,7 @@ volume >= $2M stands in. Price only (unadjusted closes, no dividends): calm stoc
 | Q1 calmest | +2.2% | +4.1% | +0.6% | -21% | -1.2% |
 | Q3 | +6.4% | +8.5% | +4.7% | -33% | -0.5% |
 | Q4 | +7.3% | +11.2% | +4.3% | -35% | -1.5% |
-| Q5 wildest | +3.1% | +10.1% | weak | -52% | -8.6% |
+| Q5 wildest | +3.1% | +10.1% | -2.2% | -52% | -8.6% |
 
 - Q5 is worst after removing its best months (-8.6%): its return is all tail. That part of the claim holds.
 - Q1 lags the middle by ~4-5%/yr in both halves; dividends close only about half of that gap. The video's "calm earns
