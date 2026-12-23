@@ -15682,3 +15682,8 @@ Video's other two (turn of month, Thanksgiving) already logged. SPY/QQQ/IWM 1993
 - Santa (first Fri >= Dec 15 -> 3rd January session): SPY t 2.8 but 93-13 carries it; QQQ 20-23 0 of 4.
 - Easter eve (Wed -> Thu before Good Friday): t 2.2-2.3, 93-13 carries it; ~0 in 24+ on SPY/QQQ.
 Santa/Easter refuted (decayed). Russell recon: weak candidate, 5 days/yr, overlaps the stack's long equity; not added. Report `engine/reports/seasonal3.md`.
+
+## mr_entries: KAMA(5), stochastic 7/3 < 25, RSI(3)<20 >SMA200 dip entries, QS exit (videos lF_D0WZNBgc, 7RUVOGEtAe0, 5yq3TpRpzuM) (2026-12-23)
+SPY/QQQ 1993-2026, exit close > yesterday's high, 2 bp/round trip: all positive every era (2014-19 weakest). Stochastic and RSI3+SMA200 share 69-100% of in-market days with RSI(2)<10; similar Sharpe (SPY 24+: 0.96 / 1.03 / 1.28, n 31-39). KAMA(5) = looser, PF 1.4-1.8.
+No new edge: the RSI(2) dip buy family, already covered (and in the wheel's down+intra entry). Report `engine/reports/mr_entries.md`.
+Skipped: HHJ6VOG2xBI (covered calls vs buy and hold, 10-delta best: covered, BXM/BXMD and further-OTM covered calls above); 034h7qvVCPs (no captions).
