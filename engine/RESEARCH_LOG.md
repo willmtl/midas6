@@ -16293,3 +16293,10 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - TLT on MBS duration (`tlt_mbs_extension`): blocked, no MBS duration series. Proxy (MBB extending vs IEF plus IEF -2 sd day), n 7: TLT 5d median -1.45%, 6/7 down vs +0.86% unfiltered; gone by 21d.
 - Commodity-index reweights (`bcom_reweight`): blocked, no BCOM weights. 11-ETF proxy: last year's winners beat losers in the roll window, median +0.7% (IS +0.4, OOS +3.6), opposite of the idea.
 - No options priced: no event effect held IS and OOS without a few top events.
+
+## (185) S&P 500 add/drop option volatility: refuted (2026-12-23)
+- `index_add_opt`: 220 events from 2020-03, 89 liquid. ATM straddle bought 4 sessions before the effective date at the ask and sold on the effective date at the bid; control is the same ticker 21 sessions earlier.
+- Adds (n 17): realized move median 5.2% vs 2.0% for the control; IV +2.5 pts. Long straddle median -10.1%; IS -15.1 (n 10), OOS +12.5 (n 7); paired vs control +22%. Short: 6% win, worst -194%.
+- Removes (n 7): long -18.6%, short -3.0%. No edge.
+- Front expiration before the rebalance (n 6) prices about 0 extra event move; the realized move beat implied every time. Too few events.
+- Refuted at ask/bid. Do not short options into adds. Retest only with a larger liquid sample (Russell / Nasdaq-100 changes).

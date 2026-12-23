@@ -303,7 +303,7 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 ### List 2
 - [x] HYG put spread when credit weakens before stocks. Refuted; signal does not lead QQQ. [report](../engine/reports/hyg_credit_putspread.md)
 - [x] IEF after a Treasury auction surprise. Refuted. [report](../engine/reports/ief_auction_surprise.md)
-- [ ] Index rebalance volatility. *Running.*
+- [x] Index rebalance volatility. Refuted; adds move more and long straddles beat the control, but lose after the spread IS (OOS +12.5% median on n 7); do not short adds. [report](../engine/reports/index_add_opt.md)
 - [ ] Earnings moved across an expiration. *Blocked: needs point-in-time earnings-calendar revision timestamps (e.g. Wall Street Horizon).* [report](../engine/reports/earn_date_move_expiry.md)
 - [x] Call spread when a swing entry gaps away. Refuted. [report](../engine/reports/swing_gap_spread.md)
 - [x] Collateral priority, wheel vs swing sleeve. Refuted. [report](../engine/reports/stack_collateral_priority.md)
