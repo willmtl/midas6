@@ -159,6 +159,22 @@ All 11,335 daily series fetched; 11,172 with a spike day. 60d vs SPY median (mea
 - 37% of spike days are Sat/Sun (Sun 2,112, Sat 2,079): no same-day trade possible; next session = Monday.
 - Same-day entry live needs intraday Trends (daily data is 1-2 days late). Not worth building: no edge to capture.
 
+## Stock, near-me and is-open searches (`stock_query.py`, 2026-12-23)
+Report `engine/reports/stock_query.txt`. Query kinds by regex, vs spikes of no listed kind, vs SPY %, median / mean ex top 1%:
+| kind | n before 2016 / 2016+ | 20d 2016+ | 60d before 2016 | 60d 2016+ |
+|---|---|---|---|---|
+| other spikes | 5,319 / 5,297 | -0.56 / -0.74 | +0.64 / +0.75 | -1.95 / -2.08 |
+| stock ("avgo stock") | 5 / 377 | -1.90 / -3.01 | n 5 | -2.15 / -1.98 |
+| near me ("kroger near me") | 32 / 167 | -0.03 / -0.39 | -0.58 / -0.10 | +1.18 / -1.20 |
+| hours / open ("is dollar general open") | 30 / 89 | -1.07 / -1.14 | -1.04 / -2.02 | -2.71 / -3.94 |
+- Stock searches do NOT mark a bottom: worse than other spikes at 5/20d in 2016+, even after the stock fell > 15% in
+  the 20 days before (20d median -2.02, n 40; other spikes after such a fall +0.43). After a rise > 5% (n 197): -2.51.
+- AVGO: 8 stock-search spikes 2024-2026, 60d vs SPY -16% to +17%, 2 of 7 positive. No pattern.
+- Near me: 2016+ 60d median +1.18 but mean ex top 1% -1.20 (a few big wins), before 2016 negative. Not consistent.
+  KR / DG near-me wins are single names; DG 'near me' 2023-04-03 60d -29.5%.
+- Is-open / hours: worst kind, negative in both periods.
+- Verdict: no edge in any of the three. The remembered wins are the lucky half.
+
 ## Short holds and 5-day continuation (`short_hold.py`, 2026-12-22)
 Report `engine/reports/short_hold.txt`. vs SPY %, median / mean ex top 1%, against the same names on random Mondays:
 | hold | baseline | all spikes | before 2016 | 2016+ |
