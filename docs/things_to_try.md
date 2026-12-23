@@ -393,3 +393,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Restart after a major strike ends (ratification plus confirmed production restart): call spreads on the producer and exposed suppliers, after the first jump.
 - [ ] TLT put spreads when estimated MBS duration jumps after yields rise, vs a yield-only trigger.
 - [ ] Commodity-index reweights: pressure from target weight vs pre-implementation weight, options on the largest changes vs volume; priced before the rebalance starts?
+
+### List 10
+- [ ] One longer-dated QQQ put reused across several wheel cycles in place of the monthly put spread, on the full basket with the 4%-day sleeve, equal premium, daily executable marks (prior bare-wheel result, RESEARCH_LOG ~line 8673).
+- [ ] Collateral through the actual IBKR cash ledger: cash vs SGOV vs reserve plus SGOV with IBKR interest tiers and settlement dates; forced sales, lost entries, extra income after costs (prior estimate, RESEARCH_LOG ~line 2032).
+- [ ] ETP premium after the issuer publishes a firm date to resume creations: put spread; split P&L into premium closing vs index falling.
+- [ ] Material federal contract obligations (USAspending, committed dollars, not ceiling) vs segment revenue: call spreads after first disclosure vs headline-only awards.
+- [ ] Pharma put spreads after a major generic actually launches vs patent expiries with delayed entry.
+- [ ] GLD call spreads when real yields fall while nominal yields barely move (breakevens offset) vs a falling-rate rule, dollar controlled.
+- [ ] Stock-borrow data (fee up, availability down before the signal) to split 4%-day recoveries: shares vs call spreads vs skip.
+- [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote.
+- [ ] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526).
+- [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated.
