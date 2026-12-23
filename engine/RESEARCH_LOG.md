@@ -15601,3 +15601,9 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Skipped o0INvuabn7I: a 133k-backtest methodology video (deflated Sharpe, stops reduce DD but are not an edge). No rule to test.
 - Fix: the `*_mix.py` scripts use `MYDOC`, because `stack_gex_all` execs `wheel_swing_switch` and overwrites `DOC`. Mix headers in the .txt files were corrected.
 - RIP Backtest (ripbacktest.com) reports that noise-area breakout passes all gates on NQ only, failing on ES/YM. This matches our noise_band result (QQQ yes, SPY/IWM no).
+
+## 2026-12-23 Initial balance breakout (RIP Backtest / ripbacktest.com, NQ futures): REFUTED on ETFs
+- Report: `engine/reports/ib_break.md`. Script: `ib_break.py`. QQQ/SPY/IWM 1m 2020-2026, 1 bp a side.
+- Rules: 60-minute IB; stop entries at the IB high/low from 10:30; first touch only; no entry after 13:30. X1 = stop at the other side + 1x extension target; CLOSE = no target.
+- QQQ X1: -0.3 bp/trade, t -0.15, PF 0.99. Gross +0.031 R (RIP's NQ figure is +0.044), but that is only about 1.7 bp. SPY: -2.1 bp, negative in every period. IWM: about 0.
+- Longs are slightly positive and shorts negative (same as RIP). Only 2022 carries it. Not adopted; no mix test.
