@@ -15883,3 +15883,7 @@ QQQ / SPY 5-min 2017-2026, 2,487 sessions. Direction: no. corr(h1, 10:30->close)
 SPY +0.03; same sign 53.6% / 51.4%. Follow trade 1bp a side QQQ +1.5bp t 0.8 (2021+ +5.1 t 2.1, mostly 2022), SPY -1.5bp;
 without top 2% |P&L| days QQQ +2.8bp t 1.8. |h1| > 1% tails flip sign by half. Range: yes. Day's high or low set in the
 first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each). Report `engine/reports/first_hour.md`.
+
+## 2026-12-23: Low-volatility anomaly (`engine/reports/low_vol_anomaly.md`, video 3OZULDiezUA)
+- EW monthly vol quintiles 2018-2026, price only: Q1 +2.2%/yr, Q3 +6.4, Q4 +7.3, Q5 +3.1 (DD -52%, -8.6% w/o best 5% months). Wildest is tail-only, calmest lags the middle even after dividends. Lottery stocks: 54% down a year later, median -8%, mean +26%. Partial, not adopted.
+- Triage skips: EjDQCeUty0E, 15JoLK0PbMU, Dx0tYAqXLrU, IU8ejxUgCVg, HULMs-Ld7v8, BD0KOQSnMvg (VIX timing / term structure, covered); 6SxLXeE1gI8, yOvQBxyqX2E, vf1OcK0P2dY, zyEK-aWgtoM, JvJLYhB8YI0 (ETF/sector rotation, covered); ueVIjmC9glg (overnight, covered); I5O2HAuK3o4, 6Lr_xwNw6PA (holiday / January effect, covered); 3N9haKwdAY0 (yen carry, covered).
