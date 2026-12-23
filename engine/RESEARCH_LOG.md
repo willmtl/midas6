@@ -15638,3 +15638,10 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - qO7UGjNKBAk (Trading Geek, part 2): robustness tests of a swing-point liquidity-sweep strategy; the author says PF 1.2 is too thin to trade. The liquidity sweep is already refuted here (QQQ -3.9 bp).
 - -twd56kRfgc (Legends of the Market): a Reddit "failed rally at yesterday's high / gap, short it" setup on the DAX. The video itself refutes it (all profit came from H1 2026; no drop after 1,200 touches of the prior-day high); the rest is methodology.
 - RR-a1gVmkBk, APyaYpeG6tg: no captions (APyaYpeG6tg was tested from standard rules, see sell_rip).
+
+## 2026-12-23 Simple rotation momentum SPY/TLT/EFA/EEM (short mZeD3V_NKVw, Quantified Strategies): REFUTED
+- Report: `engine/reports/rot4.md`. Script: `rot4.py`. Rule: hold the best 3-month performer for the next month, 5 bp per switch.
+- 2003-26: 11.5% CAGR, Sh 0.67, vs SPY 9.4% / 0.58. It roughly replicates the claimed 13.1%.
+- All of the edge is 2003-19. 2020-23: Sh 0.33 vs SPY 0.54. 2024+: 0.44 vs 0.97.
+- 1/6/12-month lookbacks are below SPY over the full period. Same family as keller_taa.
+- Skipped 4dgi-_Lh8b0 (IFVG, V EYCX channel). The video refutes it itself: mechanical win rate 29%, 8 of 10 years 2016-25 lose. Our FVG/sweep tests already refute it.
