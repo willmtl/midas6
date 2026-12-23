@@ -3852,3 +3852,7 @@ Dashboard chart -> rebuilt from: NUPL / MVRV / investor cap / realized price -> 
 
 ## 2026-12-23 — Does the 50d average stall scanner BUY bounces? (engine/experiments/ma50_wall.py, run from backend/)
 Scanner BUY signals 1999+ (662), next open, 21 sessions, no stop. 29% reach the signal-day 50d avg within 21 sessions (41% when it sits 6-14% above entry). After touching it: day-21 close +1.6% above that price (60% above), highest high a median +5.1% beyond it. Hold 21d +5.2% (win 63%) vs sell at the 50d avg +4.7% (64%); 6-14% subset +2.1% (58%) vs +1.4% (61%). REFUTED: the 50d avg is not a resistance level to sell at; keep the +10/+20 / 21-session exits.
+
+## 2026-12-23 — bitbo.io Stock-to-Flow (test_s2f.py)
+bitbo.io (charts.bitbo.io) is behind a Cloudflare Turnstile bot check (HTTP 428), with no robots.txt, terms page or data API: not scraped. Rebuilt from Coin Metrics SplyCur: S2F = supply / new coins over 365d; PlanB model price exp(-1.84) * S2F^3.36. BTC Sharpe 2014-19 / 2020-23 / 2024+, saved sleeve 1.47 / 1.77 / 1.36. On top of it: price < model 1.59 / 1.86 / 1.36; deflection < 0.5 1.29 / 1.59 / 1.52; deflection rising 30d 1.19 / 1.48 / 1.28; < 365d median 1.50 / 1.81 / 1.12. REFUTED. Model broke: price below it since 2021-11; after the 2024 halving it says $1.5-1.7M (now $48k, deflection 0.03), so the filter is always on.
+Data source: Coin Metrics community API (SplyCur, PriceUSD), same as fetch_a.py.
