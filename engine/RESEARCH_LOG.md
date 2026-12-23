@@ -15461,3 +15461,7 @@ Stack 44.90/2.36/-10.98 (OOS 2.17); + sleeve 47.89/2.45 (OOS 2.27); + RSI2 43.93
 ### 2026-12-23: put hedge on stress signals rerun at 15:50 (`swing_wheel/stack_put_hedge.py`, `engine/reports/stack_put_hedge.md`)
 16 variants on stack + sleeve (47.83/2.45/-10.98, IS 2.59, OOS 2.27). Best QQQ day<-2%, OTM 3%, 7d, hold 5, budget 0.25%: 46.91/2.46/-10.98,
 IS 2.54, OOS 44.51/2.35/-8.44; hedge alone sum -0.046. Always-on weekly hedges cost 0.12-1.03 Sharpe. Not adopted: OOS-only gain, maxDD same.
+
+### 2026-12-23: engine/techniques.md, every successful technique in one file
+Curated live / adopted-not-live / excluded / open-contradiction tables + the full sweep of RESEARCH_LOG.md and engine/reports/*.md.
+Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 sizing, swing/hybrid covered calls.
