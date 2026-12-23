@@ -345,3 +345,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Reprice rejected strategies after Penny Interval Program tick changes. *Running.*
 - [ ] Hospital options on the CMS final Medicare rule vs the proposal. *Running.*
 - [ ] Options after a contested board vote is resolved. *Running.*
+
+### List 6
+- [ ] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment).
+- [ ] Treasury month-end signal in IEF call spreads vs IEF shares at the same initial dollar delta (prior: [tsy_month_end](../engine/reports/tsy_month_end.md)).
+- [ ] HYG below NAV, confirmed by trades in the underlying bonds; call spreads on the discount.
+- [ ] SLV options after CME silver margin hikes (announced and effective times) vs equally volatile selloffs with no margin change.
+- [ ] Put spreads after expensive refinancing (new coupon vs replaced coupon, extra interest vs cash flow); cheaper refinancers as controls (related: debt-maturity item above, line 156).
+- [ ] Call spreads after a stock joins the Reg SHO threshold list vs equally shorted breakouts that did not join.
+- [ ] Railroad options when intermodal and carload traffic diverge (weekly AAR data), ranked by freight mix; vs a stock pair.
+- [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward.
+- [ ] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs.
+- [ ] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts).
