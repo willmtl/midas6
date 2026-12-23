@@ -15578,3 +15578,9 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Tails: QQQ top 5% of days +106% vs the rest -50%; long-vol profile, +220 bp (vol-targeted) on the mix's worst 1% of days.
 - Full mix: +0.3 vol-targeted at 1 bp gives Sh 3.02 -> 3.18, OOS 2.61 -> 2.74. At 2 bp no gain; at 3 bp it hurts.
 - Next: paper-trade QQQ signals to measure the cost actually achieved. Also fixed `__doc__` headers in the stack_gex_all / deep_pullback_mix outputs.
+
+## 2026-12-23 3 down days, hold 5 (Quantified Strategies via video SCSrFjp2ks4): REPLICATES, NOT ADOPTED
+- Report: `engine/reports/three_down.md`. Scripts: `three_down.py`, `three_down_mix.py`. SPY/QQQ/IWM 2000-2026.
+- With the SMA200 filter: Sharpe 0.51-0.61, positive in 2000-19, IS and OOS on all three; +0.3-0.4%/trade above a random 5-day hold.
+- The tails check passes: the body of trades is positive (SPY rest +57% vs top 5% +43%).
+- Full mix: 3.01-3.02 at any weight (correlation +0.16). It duplicates the wheel's dip exposure, like deep_pullback.
