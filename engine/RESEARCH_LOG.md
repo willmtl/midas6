@@ -15496,3 +15496,8 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - Put assigned (hold the stock): 4.14-4.17x, no liquidation to -70%. PM: 3.30-3.44x, none. Shares + call / shares + A: none to -70% under any rule set.
 - USD/CAD beta to QQQ 0.004, mean -0.10% on QQQ < -4% days (n 28), worst 5-day USD rise 4.9%: cover down about 0.1x.
 - fx carry gross 1.0x. ETF trend gross mean 4.0x, max 8.4x: correction to the entry above, ETF trend is HIGH (cover 0.43x at 1 unit); margin mixes now need 79-251% (were 97-169%).
+
+## 2026-12-23 Best mix with margin allowed, no liquidation down to a -40% gap (`engine/reports/liquidation_safe_mix.md`)
+- IS-fit under cover >= 1 at -40% and >= 1.5 at -20%: atm short 0.05, btc 20d trend 0.05, shells 20% 0.10 (no base leverage chosen).
+- OOS 45.1/2.19/-8.8 vs base 41.5/2.03/-8.8; IS 64.6/3.01/-6.2 vs 52.6/2.58/-6.6. Cover 1.59x at -20%, 1.07x at -40%.
+- Base levered +0.25: OOS 51.6/2.01/-11.9, cover 1.00x at -40%; +0.50 fails. Squeeze: shorts +200% gives a margin call (0.90x).
