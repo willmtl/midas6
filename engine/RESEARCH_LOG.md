@@ -15560,3 +15560,9 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - QQQ squeeze >= 1 day: 140 trades, win 34%, mean -0.80% (t -3.7), OOS -1.12%. SPY -0.27%. Both long and short lose.
 - The only positive row (IWM >= 5 days) is all in its top 5% of trades (+41%) vs -26% for the rest.
 - After the fire, index momentum mean-reverts. Fading it is a lead only, since it overlaps the wheel's dip-selling.
+
+## 2026-12-23 RSI-50 momentum on 4h crypto (video jvKNDZ0ucSA): PARTLY REPLICATES, NOT ADOPTED
+- Report: `engine/reports/crypto_rsi50.md`. Script: `engine/experiments/crypto_rsi50.py`. 8 coins, EODHD 1h resampled to 4h, 2020-10..2026-12.
+- Fee 0.10%: Sh 1.17 vs B&H 0.85, IS 1.52, OOS 0.63 (B&H 0.18). DD -61%, against the claimed 18.5%.
+- Tails: win 19%, top 5% of trades +4588% vs the rest -981%. Pure trend tails; 2025 -17%, 2026 -10%.
+- Far below the wheel (Sh 3.0), and outside the stack's instruments.
