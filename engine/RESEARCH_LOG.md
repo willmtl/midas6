@@ -15472,6 +15472,13 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Best: N26 reclaim (SPY Sh +0.24, OOS +0.05). Its total profit is the top 5% of trades (+18.7% vs rest -8.0%).
 - No DAX data; no volume profile or footprint; his discretion is untested.
 
+## 2026-12-23 Altimetry "buy the AI dip" (MarketBeat video lBnUjkG25pI): price rule REFUTED (`engine/reports/altimetry_dip.md`)
+- Source: Joel Litman and Rob Spivey (Altimetry) on MarketBeat. AI capex continues. Buy URI, DELL, MTZ; avoid CRWV, ORCL. Buy dips that have "leveled off" and leg in over a few months.
+- Our test (`engine/experiments/altimetry_dip.py`): top-500 stocks 2017-2026 after a 35% or 50% drop from their 252-session high, optionally "flat" (no lower than 21 sessions ago). Measured: excess vs SPY over the next 126 and 252 sessions.
+- Result: every dip variant trails SPY and the random-stock baseline at the median (dd -35% flat, 252 sessions: -6.4% IS, -13.8% OOS vs a baseline of -5.9% and -8.8%), and also with the top 5% of events removed.
+- The positive IS means come only from 2020 and the top 5% of events. 2021, 2023 and 2026 are deeply negative.
+- Their buys (DELL, MTZ) and avoids (CRWV, ORCL) are in the same price state today; their ROA call is untestable here. URI is not in a dip (-8%).
+
 ## 2026-12-23 Cache dedupe, second pass: parquet table-equal files linked (data infra, not a study)
 - `cache_share.sh dedupe` (hardlink -t) only merges byte-identical files. A pyarrow `Table.equals` pass across all 112
   worktrees linked 19,487 more files whose data matches the store copy: 244G -> 232G used (~12G).
