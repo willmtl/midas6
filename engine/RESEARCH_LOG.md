@@ -15453,3 +15453,7 @@ No stable leg: best night 2010+ SLV 0.30, GLD 0.16; XLU night OOS 1.38 but 2010+
 ### 2026-12-23: best Sharpe summary + RSI(2) carve-out explained (`engine/reports/best_sharpe_summary.md`)
 Best real: 9-stream blend 2.43 ex (IS 2.62, OOS 2.23); live pick stack + RSI(2) carve-out 2.42 raw (43.96 / -9.97, OOS 2.20).
 Excluded shell shorts 3.06; hindsight ceiling 3.10 ex. Sharpe 4 not reached; only paid data is left.
+
+### 2026-12-23: stack + 4% sleeve + RSI(2) carve-out (`swing_wheel/stack_rsi2_mix.py`, `engine/reports/stack_rsi2_mix.md`, stack_strategy.html 5c)
+Stack 44.90/2.36/-10.98 (OOS 2.17); + sleeve 47.89/2.45 (OOS 2.27); + RSI2 43.93/2.42 (OOS 2.20); + both 46.87/2.49/-9.97
+(IS 2.64, OOS 2.30); + both + shells 30% fee 20% 43.62/2.83/-7.86 (OOS 2.53, OOS CAGR 33.67). Corr sleeve/RSI2 0.07.
